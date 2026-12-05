@@ -63,8 +63,8 @@ static void pump_server(http_server_http3_t *server, nghttp3_conn *client) {
     bool fin = false;
     nghttp3_vec vectors[8];
     size_t count = 0, bytes = 0;
-    REQUIRE(http_server_http3_write(server, &stream, &fin, vectors, 8, &count) ==
-          ASCIICHAT_OK);
+    REQUIRE(http_server_http3_write(server, &stream, &fin, vectors, 8,
+                                    &count) == ASCIICHAT_OK);
     if (stream < 0)
       return;
     for (size_t j = 0; j < count; ++j) {
@@ -93,8 +93,8 @@ static void pump_client(nghttp3_conn *client, http_server_http3_t *server) {
     for (nghttp3_ssize j = 0; j < count; ++j) {
       size_t consumed = 0;
       REQUIRE((http_server_http3_read(server, stream, vectors[j].base,
-                                    vectors[j].len, fin && j + 1 == count, 0,
-                                    &consumed) == ASCIICHAT_OK));
+                                      vectors[j].len, fin && j + 1 == count, 0,
+                                      &consumed) == ASCIICHAT_OK));
       REQUIRE(consumed == vectors[j].len);
       bytes += vectors[j].len;
     }
@@ -125,8 +125,8 @@ static void pump_client_delayed_settings(nghttp3_conn *client,
       } else {
         size_t consumed = 0;
         REQUIRE((http_server_http3_read(server, stream, vectors[j].base,
-                                      vectors[j].len, fin && j + 1 == count, 0,
-                                      &consumed) == ASCIICHAT_OK));
+                                        vectors[j].len, fin && j + 1 == count,
+                                        0, &consumed) == ASCIICHAT_OK));
         REQUIRE(consumed == vectors[j].len);
       }
       bytes += vectors[j].len;
@@ -137,7 +137,7 @@ static void pump_client_delayed_settings(nghttp3_conn *client,
   REQUIRE((delayed_length > 0 && !http_server_http3_accepted(server, NULL)));
   size_t consumed = 0;
   REQUIRE(http_server_http3_read(server, 2, delayed, delayed_length, false, 0,
-                               &consumed) == ASCIICHAT_OK);
+                                 &consumed) == ASCIICHAT_OK);
   REQUIRE(consumed == delayed_length);
 }
 #define NV(name, value)                                                        \
@@ -147,7 +147,7 @@ static void exchange(unsigned scenario) {
   bool allowed = scenario == 0 || scenario == 5;
   http_server_http3_t *server = NULL;
   REQUIRE(http_server_http3_create("https://client.example", "/acip", 3, 7, 11,
-                                 NULL, NULL, &server) == ASCIICHAT_OK);
+                                   NULL, NULL, &server) == ASCIICHAT_OK);
   client_state_t capture = {0};
   nghttp3_callbacks callbacks = {.recv_header = recv_header,
                                  .end_headers = end_headers,
@@ -159,7 +159,7 @@ static void exchange(unsigned scenario) {
   settings.qpack_encoder_max_dtable_capacity = 0;
   nghttp3_conn *client = NULL;
   REQUIRE(nghttp3_conn_client_new(&client, &callbacks, &settings, NULL,
-                                &capture) == 0);
+                                  &capture) == 0);
   REQUIRE(nghttp3_conn_bind_control_stream(client, 2) == 0);
   REQUIRE(nghttp3_conn_bind_qpack_streams(client, 6, 10) == 0);
   pump_server(server, client);
@@ -188,7 +188,7 @@ static void exchange(unsigned scenario) {
   size_t request_count =
       sizeof(request) / sizeof(request[0]) - (scenario == 3 ? 1 : 0);
   REQUIRE(nghttp3_conn_submit_request(client, 0, request, request_count,
-                                    scenario == 4 ? NULL : &body, NULL) == 0);
+                                      scenario == 4 ? NULL : &body, NULL) == 0);
   if (scenario == 5)
     pump_client_delayed_settings(client, server);
   else
@@ -216,13 +216,13 @@ static uint64_t read_varint(const uint8_t *data, size_t length,
 static void test_output_contract(void) {
   http_server_http3_t *server = NULL;
   REQUIRE(http_server_http3_create("https://client.example", "/acip", 3, 7, 11,
-                                 NULL, NULL, &server) == ASCIICHAT_OK);
+                                   NULL, NULL, &server) == ASCIICHAT_OK);
   nghttp3_vec vectors[2];
   int64_t stream;
   bool fin;
   size_t count;
   REQUIRE(http_server_http3_write(server, &stream, &fin, vectors, 2, &count) ==
-        ASCIICHAT_OK);
+          ASCIICHAT_OK);
   REQUIRE((stream == 3 && !fin && count == 1 && vectors[0].len > 4));
   size_t length = vectors[0].len, first = length / 2;
   size_t offset = 0;
@@ -243,14 +243,15 @@ static void test_output_contract(void) {
   }
   REQUIRE((draft02 && draft07 && datagrams));
   REQUIRE(http_server_http3_write(server, &stream, &fin, vectors, 2, &count) ==
-        ERROR_INVALID_STATE);
+          ERROR_INVALID_STATE);
   REQUIRE(http_server_http3_wrote(server, 7, first) == ERROR_INVALID_PARAM);
-  REQUIRE(http_server_http3_wrote(server, 3, length + 1) == ERROR_INVALID_PARAM);
+  REQUIRE(http_server_http3_wrote(server, 3, length + 1) ==
+          ERROR_INVALID_PARAM);
   REQUIRE(http_server_http3_wrote(server, 3, first) == ASCIICHAT_OK);
   REQUIRE(http_server_http3_ack(server, 3, first + 1) == ERROR_INVALID_PARAM);
   REQUIRE(http_server_http3_ack(server, 3, first) == ASCIICHAT_OK);
   REQUIRE(http_server_http3_write(server, &stream, &fin, vectors, 2, &count) ==
-        ASCIICHAT_OK);
+          ASCIICHAT_OK);
   REQUIRE((stream == 3 && vectors[0].len == length - first));
   REQUIRE(http_server_http3_wrote(server, 3, length - first) == ASCIICHAT_OK);
   REQUIRE(http_server_http3_ack(server, 3, length - first) == ASCIICHAT_OK);
@@ -271,30 +272,30 @@ static void test_discovered_endpoint(void) {
   memcpy(extension + 10, url, sizeof(url) - 1);
   acds_protocol_t protocol = {.state = ACDS_JOINING, .require_webrtc = true};
   REQUIRE(acds_protocol_receive(&protocol, PACKET_TYPE_ACIP_SESSION_JOINED,
-                              response, sizeof(response)) == ASCIICHAT_OK);
+                                response, sizeof(response)) == ASCIICHAT_OK);
   REQUIRE((protocol.quic_port == 27224 &&
-         strcmp(protocol.webtransport_url, url) == 0));
+           strcmp(protocol.webtransport_url, url) == 0));
   protocol = {.state = ACDS_JOINING};
   REQUIRE(acds_protocol_receive(&protocol, PACKET_TYPE_ACIP_SESSION_JOINED,
-                              response, sizeof(joined)) == ASCIICHAT_OK);
+                                response, sizeof(joined)) == ASCIICHAT_OK);
   REQUIRE((!protocol.quic_port && !protocol.webtransport_url[0]));
   for (size_t length = sizeof(joined) + 1; length < sizeof(response);
        ++length) {
     protocol = {.state = ACDS_JOINING};
     REQUIRE(acds_protocol_receive(&protocol, PACKET_TYPE_ACIP_SESSION_JOINED,
-                                response, length) == ERROR_NETWORK_PROTOCOL);
+                                  response, length) == ERROR_NETWORK_PROTOCOL);
   }
   extension[4] = 2;
   protocol = {.state = ACDS_JOINING};
   REQUIRE(acds_protocol_receive(&protocol, PACKET_TYPE_ACIP_SESSION_JOINED,
-                              response,
-                              sizeof(response)) == ERROR_NETWORK_PROTOCOL);
+                                response,
+                                sizeof(response)) == ERROR_NETWORK_PROTOCOL);
   extension[4] = 1;
   extension[10] = 'w';
   protocol = {.state = ACDS_JOINING};
   REQUIRE(acds_protocol_receive(&protocol, PACKET_TYPE_ACIP_SESSION_JOINED,
-                              response,
-                              sizeof(response)) == ERROR_NETWORK_PROTOCOL);
+                                response,
+                                sizeof(response)) == ERROR_NETWORK_PROTOCOL);
 }
 
 static void test_transport_metadata_codec(void) {
@@ -303,42 +304,46 @@ static void test_transport_metadata_codec(void) {
   uint16_t port = 99;
   size_t length = 0;
   REQUIRE((acds_transport_metadata_decode(NULL, 0, &port, url, sizeof(url)) ==
-             ASCIICHAT_OK &&
-         !port && !url[0]));
+               ASCIICHAT_OK &&
+           !port && !url[0]));
   REQUIRE(acds_transport_metadata_encode(30001, "https://example.test:443/acip",
-                                       bytes, sizeof(bytes),
-                                       &length) == ASCIICHAT_OK);
+                                         bytes, sizeof(bytes),
+                                         &length) == ASCIICHAT_OK);
   REQUIRE((acds_transport_metadata_decode(bytes, length, &port, url,
-                                        sizeof(url)) == ASCIICHAT_OK &&
-         port == 30001 && !strcmp(url, "https://example.test:443/acip")));
+                                          sizeof(url)) == ASCIICHAT_OK &&
+           port == 30001 && !strcmp(url, "https://example.test:443/acip")));
   REQUIRE(
       (acds_transport_metadata_decode(bytes, length + 1, &port, url,
                                       sizeof(url)) == ERROR_NETWORK_PROTOCOL &&
        !port && !url[0]));
   bytes[4] = 2;
-  REQUIRE(acds_transport_metadata_decode(bytes, length, &port, url,
-                                       sizeof(url)) == ERROR_NETWORK_PROTOCOL);
+  REQUIRE(
+      acds_transport_metadata_decode(bytes, length, &port, url, sizeof(url)) ==
+      ERROR_NETWORK_PROTOCOL);
   bytes[4] = 1;
   bytes[5] = 1;
-  REQUIRE(acds_transport_metadata_decode(bytes, length, &port, url,
-                                       sizeof(url)) == ERROR_NETWORK_PROTOCOL);
+  REQUIRE(
+      acds_transport_metadata_decode(bytes, length, &port, url, sizeof(url)) ==
+      ERROR_NETWORK_PROTOCOL);
   bytes[5] = 0;
   bytes[12] = 0;
-  REQUIRE(acds_transport_metadata_decode(bytes, length, &port, url,
-                                       sizeof(url)) == ERROR_NETWORK_PROTOCOL);
+  REQUIRE(
+      acds_transport_metadata_decode(bytes, length, &port, url, sizeof(url)) ==
+      ERROR_NETWORK_PROTOCOL);
   REQUIRE(acds_transport_metadata_encode(1, "http://example.test/acip", bytes,
-                                       sizeof(bytes),
-                                       &length) == ERROR_INVALID_PARAM);
+                                         sizeof(bytes),
+                                         &length) == ERROR_INVALID_PARAM);
   REQUIRE(acds_transport_metadata_encode(1, "https://example.test/acip", bytes,
-                                       10, &length) == ERROR_INVALID_PARAM);
+                                         10, &length) == ERROR_INVALID_PARAM);
 }
 
-TEST_CASE("HTTP/3 WebTransport and endpoint metadata", "[unit][network][quic][standalone]") {
+TEST_CASE("HTTP/3 WebTransport and endpoint metadata",
+          "[unit][network][quic][standalone]") {
   log_init(NULL, LOG_ERROR, false, false);
   errno_suppress(true);
   http_server_http3_t *invalid = NULL;
   REQUIRE(http_server_http3_create("http://example", "/acip", 3, 7, 11, NULL,
-                                 NULL, &invalid) == ERROR_INVALID_PARAM);
+                                   NULL, &invalid) == ERROR_INVALID_PARAM);
   REQUIRE(!invalid);
   test_output_contract();
   test_discovered_endpoint();

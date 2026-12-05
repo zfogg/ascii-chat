@@ -39,10 +39,9 @@ capture_capabilities(acip_transport_t *transport,
                      acip_transport_capabilities_t *out) {
   auto *capture = static_cast<capture_t *>(transport->impl_data);
   bool enabled = atomic_load_bool(&capture->datagrams);
-  *out = {
-      .independent_streams = !atomic_load_bool(&capture->blocked),
-      .datagrams = enabled,
-      .max_datagram_payload = enabled ? size_t{1200} : 0};
+  *out = {.independent_streams = !atomic_load_bool(&capture->blocked),
+          .datagrams = enabled,
+          .max_datagram_payload = enabled ? size_t{1200} : 0};
   return ASCIICHAT_OK;
 }
 
@@ -85,7 +84,8 @@ TEST_CASE("ACIP transport traffic metadata", "[unit][network][standalone]") {
   capture_t capture = {0};
   acip_transport_t transport = {.methods = &methods, .impl_data = &capture};
   REQUIRE(acip_outbound_create(&transport) == ASCIICHAT_OK);
-  std::unique_ptr<acip_transport_t, decltype(&acip_outbound_destroy)> outbound(&transport, acip_outbound_destroy);
+  std::unique_ptr<acip_transport_t, decltype(&acip_outbound_destroy)> outbound(
+      &transport, acip_outbound_destroy);
   const struct {
     packet_type_t type;
     acip_traffic_class_t expected;
@@ -100,14 +100,14 @@ TEST_CASE("ACIP transport traffic metadata", "[unit][network][standalone]") {
   const uint8_t keyframe = 1;
   for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
     REQUIRE(packet_send_via_transport(&transport, cases[i].type, &keyframe, 1,
-                                    (uint32_t)i) == ASCIICHAT_OK);
+                                      (uint32_t)i) == ASCIICHAT_OK);
     uint64_t start = time_get_ns();
     while (atomic_load_u64(&capture.count) <= i) {
       REQUIRE(time_get_ns() - start < 2 * NS_PER_SEC_INT);
       platform_sleep_ms(1);
     }
     REQUIRE(atomic_load_u64(&capture.traffic_class) ==
-          (uint64_t)cases[i].expected);
+            (uint64_t)cases[i].expected);
   }
 
   packet_header_t header = {0};
@@ -115,38 +115,38 @@ TEST_CASE("ACIP transport traffic metadata", "[unit][network][standalone]") {
   acip_send_options_t options = {.traffic_class = ACIP_TRAFFIC_AUDIO,
                                  .delivery = ACIP_DELIVERY_DATAGRAM};
   REQUIRE(acip_transport_sendv_ex(&transport, &buffer, 1, &options) ==
-        ERROR_NOT_SUPPORTED);
+          ERROR_NOT_SUPPORTED);
   options.delivery = ACIP_DELIVERY_RELIABLE;
   options.deadline_ns = 1;
   REQUIRE(acip_transport_sendv_ex(&transport, &buffer, 1, &options) ==
-        ERROR_NOT_SUPPORTED);
+          ERROR_NOT_SUPPORTED);
   REQUIRE(atomic_load_u64(&capture.count) == sizeof(cases) / sizeof(cases[0]));
   acip_transport_capabilities_t caps;
   REQUIRE((acip_transport_get_capabilities(&transport, &caps) == ASCIICHAT_OK &&
-         caps.independent_streams && !caps.datagrams &&
-         !caps.max_datagram_payload));
+           caps.independent_streams && !caps.datagrams &&
+           !caps.max_datagram_payload));
   atomic_store_bool(&capture.datagrams, true);
   REQUIRE((acip_transport_get_capabilities(&transport, &caps) == ASCIICHAT_OK &&
-         caps.datagrams && caps.max_datagram_payload == 1200));
+           caps.datagrams && caps.max_datagram_payload == 1200));
   header.type = HOST_TO_NET_U16(PACKET_TYPE_AUDIO_BATCH);
   options.delivery = ACIP_DELIVERY_DATAGRAM;
   options.deadline_ns = time_get_ns() + 2 * NS_PER_SEC_INT;
   REQUIRE(acip_transport_sendv_ex(&transport, &buffer, 1, &options) ==
-        ASCIICHAT_OK);
+          ASCIICHAT_OK);
   uint64_t start = time_get_ns();
   while (atomic_load_u64(&capture.count) == sizeof(cases) / sizeof(cases[0])) {
     REQUIRE(time_get_ns() - start < 2 * NS_PER_SEC_INT);
     platform_sleep_ms(1);
   }
   REQUIRE((atomic_load_u64(&capture.delivery) == ACIP_DELIVERY_DATAGRAM &&
-         atomic_load_u64(&capture.deadline) == options.deadline_ns));
+           atomic_load_u64(&capture.deadline) == options.deadline_ns));
   options.deadline_ns = 1;
   REQUIRE(acip_transport_sendv_ex(&transport, &buffer, 1, &options) ==
-        ERROR_NETWORK_TIMEOUT);
+          ERROR_NETWORK_TIMEOUT);
   options.deadline_ns = 0;
   atomic_store_bool(&capture.fail_datagram, true);
   REQUIRE(acip_transport_sendv_ex(&transport, &buffer, 1, &options) ==
-        ASCIICHAT_OK);
+          ASCIICHAT_OK);
   acip_outbound_stats_t stats;
   start = time_get_ns();
   do {
@@ -157,7 +157,7 @@ TEST_CASE("ACIP transport traffic metadata", "[unit][network][standalone]") {
   } while (!stats.dropped);
   options.delivery = ACIP_DELIVERY_RELIABLE;
   REQUIRE(acip_transport_sendv_ex(&transport, &buffer, 1, &options) ==
-        ASCIICHAT_OK);
+          ASCIICHAT_OK);
   start = time_get_ns();
   while (atomic_load_u64(&capture.count) <
          sizeof(cases) / sizeof(cases[0]) + 2) {
@@ -174,9 +174,9 @@ TEST_CASE("ACIP transport traffic metadata", "[unit][network][standalone]") {
   options.delivery = ACIP_DELIVERY_DATAGRAM;
   options.deadline_ns = time_get_ns() + 50 * NS_PER_MS_INT;
   REQUIRE(acip_transport_sendv_ex(&transport, encoded, 2, &options) ==
-        ASCIICHAT_OK);
-  REQUIRE(!acip_outbound_needs_keyframe(&transport, PACKET_TYPE_IMAGE_FRAME_H264,
-                                      42));
+          ASCIICHAT_OK);
+  REQUIRE(!acip_outbound_needs_keyframe(&transport,
+                                        PACKET_TYPE_IMAGE_FRAME_H264, 42));
   start = time_get_ns();
   while (!acip_outbound_needs_keyframe(&transport, PACKET_TYPE_IMAGE_FRAME_H264,
                                        42)) {
@@ -185,16 +185,16 @@ TEST_CASE("ACIP transport traffic metadata", "[unit][network][standalone]") {
   }
   options.deadline_ns = time_get_ns() + 2 * NS_PER_SEC_INT;
   REQUIRE(acip_transport_sendv_ex(&transport, encoded, 2, &options) ==
-        ASCIICHAT_OK);
+          ASCIICHAT_OK);
   const uint8_t encoded_delta = 0;
   encoded[1].data = &encoded_delta;
   REQUIRE(acip_transport_sendv_ex(&transport, encoded, 2, &options) ==
-        ASCIICHAT_OK);
+          ASCIICHAT_OK);
   REQUIRE(acip_outbound_snapshot(&transport, &stats) == ASCIICHAT_OK);
   uint64_t dropped_before_request = stats.dropped;
   atomic_store_bool(&capture.request_keyframe, true);
   REQUIRE(acip_outbound_needs_keyframe(&transport, PACKET_TYPE_IMAGE_FRAME_H264,
-                                     42));
+                                       42));
   REQUIRE(acip_outbound_snapshot(&transport, &stats) == ASCIICHAT_OK);
   REQUIRE(stats.dropped == dropped_before_request + 2);
   atomic_store_bool(&capture.blocked, false);
@@ -208,7 +208,8 @@ TEST_CASE("ACIP transport traffic metadata", "[unit][network][standalone]") {
                                           .prefer_audio_datagrams = true,
                                           .impl_data = &preferred};
   REQUIRE(acip_outbound_create(&preferred_transport) == ASCIICHAT_OK);
-  std::unique_ptr<acip_transport_t, decltype(&acip_outbound_destroy)> preferred_outbound(&preferred_transport, acip_outbound_destroy);
+  std::unique_ptr<acip_transport_t, decltype(&acip_outbound_destroy)>
+      preferred_outbound(&preferred_transport, acip_outbound_destroy);
   for (unsigned i = 0; i < 6; ++i) {
     atomic_store_bool(&preferred.datagrams, i != 0 && i != 3);
     packet_type_t type = i == 2   ? PACKET_TYPE_PING
@@ -216,7 +217,7 @@ TEST_CASE("ACIP transport traffic metadata", "[unit][network][standalone]") {
                                   : PACKET_TYPE_AUDIO_BATCH;
     uint32_t client_id = i == 5 ? 42 : 0;
     REQUIRE(packet_send_via_transport(&preferred_transport, type, &keyframe, 1,
-                                    client_id) == ASCIICHAT_OK);
+                                      client_id) == ASCIICHAT_OK);
     uint64_t before = time_get_ns();
     while (atomic_load_u64(&preferred.count) <= i) {
       REQUIRE(time_get_ns() - before < 2 * NS_PER_SEC_INT);
@@ -224,7 +225,7 @@ TEST_CASE("ACIP transport traffic metadata", "[unit][network][standalone]") {
     }
     bool datagram = i == 1 || i == 4;
     REQUIRE(atomic_load_u64(&preferred.delivery) ==
-          (datagram ? ACIP_DELIVERY_DATAGRAM : ACIP_DELIVERY_RELIABLE));
+            (datagram ? ACIP_DELIVERY_DATAGRAM : ACIP_DELIVERY_RELIABLE));
     REQUIRE((atomic_load_u64(&preferred.deadline) != 0) == datagram);
   }
   preferred_outbound.reset();

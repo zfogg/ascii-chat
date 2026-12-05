@@ -38,9 +38,9 @@ static void test_datagrams(void) {
   uint8_t fragments[4][128];
   size_t sizes[4];
   for (uint16_t i = 0; i < 4; ++i)
-    REQUIRE(quic_datagram_fragment(ACIP_TRAFFIC_VISUAL, 7, packet, sizeof(packet),
-                                 100, i, fragments[i], sizeof(fragments[i]),
-                                 &sizes[i]) == ASCIICHAT_OK);
+    REQUIRE(quic_datagram_fragment(
+                ACIP_TRAFFIC_VISUAL, 7, packet, sizeof(packet), 100, i,
+                fragments[i], sizeof(fragments[i]), &sizes[i]) == ASCIICHAT_OK);
   quic_datagram_reader_t reader = {0};
   acip_traffic_class_t flow = ACIP_TRAFFIC_CONTROL;
   uint8_t *output = NULL;
@@ -49,7 +49,7 @@ static void test_datagrams(void) {
   for (size_t i = 0; i < sizeof(order) / sizeof(order[0]); ++i) {
     unsigned n = order[i];
     REQUIRE(quic_datagram_read(&reader, fragments[n], sizes[n], 10 + i, &flow,
-                             &output, &output_size) == ASCIICHAT_OK);
+                               &output, &output_size) == ASCIICHAT_OK);
     if (i + 1 < sizeof(order) / sizeof(order[0]))
       REQUIRE(output == NULL);
   }
@@ -57,75 +57,79 @@ static void test_datagrams(void) {
       (output && output_size == sizeof(packet) && flow == ACIP_TRAFFIC_VISUAL));
   REQUIRE((memcmp(output, packet, sizeof(packet)) == 0 && reader.bytes == 0));
   buffer_release(output);
-  REQUIRE(quic_datagram_read(&reader, fragments[0], sizes[0], 20, &flow, &output,
-                           &output_size) == ASCIICHAT_OK);
+  REQUIRE(quic_datagram_read(&reader, fragments[0], sizes[0], 20, &flow,
+                             &output, &output_size) == ASCIICHAT_OK);
   fragments[0][QUIC_DATAGRAM_HEADER_SIZE] ^= 1;
-  REQUIRE(quic_datagram_read(&reader, fragments[0], sizes[0], 21, &flow, &output,
-                           &output_size) == ERROR_NETWORK_PROTOCOL);
+  REQUIRE(quic_datagram_read(&reader, fragments[0], sizes[0], 21, &flow,
+                             &output, &output_size) == ERROR_NETWORK_PROTOCOL);
   fragments[0][QUIC_DATAGRAM_HEADER_SIZE] ^= 1;
   REQUIRE(quic_datagram_read(&reader, fragments[1], sizes[1] - 1, 22, &flow,
-                           &output, &output_size) == ERROR_NETWORK_PROTOCOL);
+                             &output, &output_size) == ERROR_NETWORK_PROTOCOL);
   fragments[1][26] = 1;
-  REQUIRE(quic_datagram_read(&reader, fragments[1], sizes[1], 22, &flow, &output,
-                           &output_size) == ERROR_NETWORK_PROTOCOL);
+  REQUIRE(quic_datagram_read(&reader, fragments[1], sizes[1], 22, &flow,
+                             &output, &output_size) == ERROR_NETWORK_PROTOCOL);
   fragments[1][26] = 0;
-  REQUIRE(quic_datagram_fragment(ACIP_TRAFFIC_CONTROL, 1, packet, sizeof(packet),
-                               100, 0, fragments[1], sizeof(fragments[1]),
-                               &sizes[1]) == ERROR_INVALID_PARAM);
+  REQUIRE(quic_datagram_fragment(ACIP_TRAFFIC_CONTROL, 1, packet,
+                                 sizeof(packet), 100, 0, fragments[1],
+                                 sizeof(fragments[1]),
+                                 &sizes[1]) == ERROR_INVALID_PARAM);
   REQUIRE(quic_datagram_fragment(ACIP_TRAFFIC_AUDIO, 1, packet, sizeof(packet),
-                               100, 4, fragments[1], sizeof(fragments[1]),
-                               &sizes[1]) == ERROR_NETWORK_SIZE);
+                                 100, 4, fragments[1], sizeof(fragments[1]),
+                                 &sizes[1]) == ERROR_NETWORK_SIZE);
   REQUIRE(quic_datagram_fragment(ACIP_TRAFFIC_AUDIO, 1, packet, sizeof(packet),
-                               100, 0, fragments[1], 40,
-                               &sizes[1]) == ERROR_BUFFER_FULL);
-  REQUIRE(quic_datagram_read(&reader, fragments[0], sizes[0], 19, &flow, &output,
-                           &output_size) == ERROR_INVALID_PARAM);
+                                 100, 0, fragments[1], 40,
+                                 &sizes[1]) == ERROR_BUFFER_FULL);
+  REQUIRE(quic_datagram_read(&reader, fragments[0], sizes[0], 19, &flow,
+                             &output, &output_size) == ERROR_INVALID_PARAM);
   REQUIRE(reader.bytes > 0);
   quic_datagram_expire(&reader, 20 + QUIC_DATAGRAM_EXPIRY_NS);
   REQUIRE(reader.bytes == 0);
   for (uint64_t id = 1; id <= 4; ++id) {
     REQUIRE(quic_datagram_fragment(
-              ACIP_TRAFFIC_VISUAL, id, packet, sizeof(packet), 100, 0,
-              fragments[0], sizeof(fragments[0]), &sizes[0]) == ASCIICHAT_OK);
+                ACIP_TRAFFIC_VISUAL, id, packet, sizeof(packet), 100, 0,
+                fragments[0], sizeof(fragments[0]), &sizes[0]) == ASCIICHAT_OK);
     REQUIRE(quic_datagram_read(&reader, fragments[0], sizes[0],
-                             20 + QUIC_DATAGRAM_EXPIRY_NS, &flow, &output,
-                             &output_size) == ASCIICHAT_OK);
+                               20 + QUIC_DATAGRAM_EXPIRY_NS, &flow, &output,
+                               &output_size) == ASCIICHAT_OK);
   }
   REQUIRE(quic_datagram_fragment(ACIP_TRAFFIC_VISUAL, 5, packet, sizeof(packet),
-                               100, 0, fragments[0], sizeof(fragments[0]),
-                               &sizes[0]) == ASCIICHAT_OK);
+                                 100, 0, fragments[0], sizeof(fragments[0]),
+                                 &sizes[0]) == ASCIICHAT_OK);
   REQUIRE(quic_datagram_read(&reader, fragments[0], sizes[0],
-                           20 + QUIC_DATAGRAM_EXPIRY_NS, &flow, &output,
-                           &output_size) == ERROR_BUFFER_FULL);
+                             20 + QUIC_DATAGRAM_EXPIRY_NS, &flow, &output,
+                             &output_size) == ERROR_BUFFER_FULL);
   REQUIRE(quic_datagram_fragment(ACIP_TRAFFIC_AUDIO, 5, packet, sizeof(packet),
-                               100, 0, fragments[0], sizeof(fragments[0]),
-                               &sizes[0]) == ASCIICHAT_OK);
+                                 100, 0, fragments[0], sizeof(fragments[0]),
+                                 &sizes[0]) == ASCIICHAT_OK);
   REQUIRE(quic_datagram_read(&reader, fragments[0], sizes[0],
-                           20 + QUIC_DATAGRAM_EXPIRY_NS, &flow, &output,
-                           &output_size) == ASCIICHAT_OK);
+                             20 + QUIC_DATAGRAM_EXPIRY_NS, &flow, &output,
+                             &output_size) == ASCIICHAT_OK);
   quic_datagram_reset(&reader);
   REQUIRE(reader.bytes == 0);
 }
 
-TEST_CASE("QUIC stream and datagram framing", "[unit][network][quic][standalone]") {
+TEST_CASE("QUIC stream and datagram framing",
+          "[unit][network][quic][standalone]") {
   log_init(NULL, LOG_ERROR, false, false);
   errno_suppress(true);
   struct sockaddr_storage address;
   socklen_t address_length = 0;
   REQUIRE(parse_numeric_socket_address("127.0.0.1", 23456, &address,
-                                     &address_length) == ASCIICHAT_OK);
-  REQUIRE((address.ss_family == AF_INET &&
-         address_length == sizeof(struct sockaddr_in) &&
-         NET_TO_HOST_U16(((struct sockaddr_in *)&address)->sin_port) == 23456));
-  REQUIRE(parse_numeric_socket_address("::1", 23456, &address, &address_length) ==
-        ASCIICHAT_OK);
+                                       &address_length) == ASCIICHAT_OK);
+  REQUIRE(
+      (address.ss_family == AF_INET &&
+       address_length == sizeof(struct sockaddr_in) &&
+       NET_TO_HOST_U16(((struct sockaddr_in *)&address)->sin_port) == 23456));
+  REQUIRE(parse_numeric_socket_address("::1", 23456, &address,
+                                       &address_length) == ASCIICHAT_OK);
   REQUIRE(
       (address.ss_family == AF_INET6 &&
        address_length == sizeof(struct sockaddr_in6) &&
        NET_TO_HOST_U16(((struct sockaddr_in6 *)&address)->sin6_port) == 23456));
-  REQUIRE((parse_numeric_socket_address("localhost", 23456, &address,
-                                      &address_length) == ERROR_INVALID_PARAM &&
-         address_length == 0));
+  REQUIRE(
+      (parse_numeric_socket_address("localhost", 23456, &address,
+                                    &address_length) == ERROR_INVALID_PARAM &&
+       address_length == 0));
   test_datagrams();
   const char payload[] = "video";
   packet_header_t header = {
@@ -147,7 +151,7 @@ TEST_CASE("QUIC stream and datagram framing", "[unit][network][quic][standalone]
     header.type = HOST_TO_NET_U16(type);
     memcpy(packet, &header, sizeof(header));
     REQUIRE(quic_stream_preamble((acip_traffic_class_t)traffic, wire) ==
-          ASCIICHAT_OK);
+            ASCIICHAT_OK);
     memcpy(wire + ACIP_QUIC_STREAM_PREAMBLE_SIZE, packet, sizeof(packet));
     memcpy(wire + ACIP_QUIC_STREAM_PREAMBLE_SIZE + sizeof(packet), packet,
            sizeof(packet));
@@ -160,13 +164,13 @@ TEST_CASE("QUIC stream and datagram framing", "[unit][network][quic][standalone]
         size_t count =
             sizeof(wire) - offset < split ? sizeof(wire) - offset : split;
         REQUIRE(quic_stream_read(&reader, wire + offset, count, capture,
-                               &state) == ASCIICHAT_OK);
+                                 &state) == ASCIICHAT_OK);
         offset += count;
       }
       REQUIRE(state.count == 2);
       REQUIRE(quic_stream_finish(&reader) == ASCIICHAT_OK);
       REQUIRE(quic_stream_read(&reader, NULL, 0, capture, &state) ==
-            ERROR_INVALID_PARAM);
+              ERROR_INVALID_PARAM);
       quic_stream_reset(&reader);
     }
   }
@@ -176,7 +180,7 @@ TEST_CASE("QUIC stream and datagram framing", "[unit][network][quic][standalone]
   uint8_t preamble[ACIP_QUIC_STREAM_PREAMBLE_SIZE];
   REQUIRE(quic_stream_preamble(ACIP_TRAFFIC_VISUAL, preamble) == ASCIICHAT_OK);
   REQUIRE(quic_stream_preamble((acip_traffic_class_t)99, preamble) ==
-        ERROR_INVALID_PARAM);
+          ERROR_INVALID_PARAM);
   capture_t state = {.expected = ACIP_TRAFFIC_VISUAL,
                      .packet = packet,
                      .size = sizeof(packet)};
@@ -186,32 +190,33 @@ TEST_CASE("QUIC stream and datagram framing", "[unit][network][quic][standalone]
                              .type = HOST_TO_NET_U16(PACKET_TYPE_PING)};
     uint8_t control_preamble[ACIP_QUIC_STREAM_PREAMBLE_SIZE];
     REQUIRE(quic_stream_preamble(ACIP_TRAFFIC_CONTROL, control_preamble) ==
-          ASCIICHAT_OK);
+            ASCIICHAT_OK);
     capture_t empty_state = {.expected = ACIP_TRAFFIC_CONTROL,
                              .packet = (const uint8_t *)&empty,
                              .size = sizeof(empty)};
-    REQUIRE(quic_stream_read(&reader, control_preamble, sizeof(control_preamble),
-                           capture, &empty_state) == ASCIICHAT_OK);
+    REQUIRE(quic_stream_read(&reader, control_preamble,
+                             sizeof(control_preamble), capture,
+                             &empty_state) == ASCIICHAT_OK);
     REQUIRE(quic_stream_read(&reader, &empty, sizeof(empty), capture,
-                           &empty_state) == ASCIICHAT_OK);
+                             &empty_state) == ASCIICHAT_OK);
     REQUIRE((empty_state.count == 1 &&
-           quic_stream_finish(&reader) == ASCIICHAT_OK));
+             quic_stream_finish(&reader) == ASCIICHAT_OK));
     quic_stream_reset(&reader);
   }
   for (int traffic = ACIP_TRAFFIC_CONTROL; traffic <= ACIP_TRAFFIC_VISUAL;
        ++traffic) {
     quic_stream_reader_t reader = {0};
     uint8_t wrong_preamble[ACIP_QUIC_STREAM_PREAMBLE_SIZE];
-    REQUIRE(quic_stream_preamble((acip_traffic_class_t)traffic, wrong_preamble) ==
-          ASCIICHAT_OK);
+    REQUIRE(quic_stream_preamble((acip_traffic_class_t)traffic,
+                                 wrong_preamble) == ASCIICHAT_OK);
     header.type = HOST_TO_NET_U16(traffic == ACIP_TRAFFIC_VISUAL
                                       ? PACKET_TYPE_PING
                                       : PACKET_TYPE_IMAGE_FRAME);
     memcpy(packet, &header, sizeof(header));
     REQUIRE(quic_stream_read(&reader, wrong_preamble, sizeof(wrong_preamble),
-                           capture, &state) == ASCIICHAT_OK);
-    REQUIRE(quic_stream_read(&reader, packet, sizeof(packet), capture, &state) ==
-          ERROR_NETWORK_PROTOCOL);
+                             capture, &state) == ASCIICHAT_OK);
+    REQUIRE(quic_stream_read(&reader, packet, sizeof(packet), capture,
+                             &state) == ERROR_NETWORK_PROTOCOL);
     REQUIRE(!state.count);
     quic_stream_reset(&reader);
   }
@@ -225,12 +230,12 @@ TEST_CASE("QUIC stream and datagram framing", "[unit][network][quic][standalone]
                                  .packet = packet,
                                  .size = sizeof(packet)};
     REQUIRE(quic_stream_preamble((acip_traffic_class_t)traffic,
-                               encrypted_preamble) == ASCIICHAT_OK);
+                                 encrypted_preamble) == ASCIICHAT_OK);
     REQUIRE(quic_stream_read(&reader, encrypted_preamble,
-                           sizeof(encrypted_preamble), capture,
-                           &encrypted_state) == ASCIICHAT_OK);
+                             sizeof(encrypted_preamble), capture,
+                             &encrypted_state) == ASCIICHAT_OK);
     REQUIRE(quic_stream_read(&reader, packet, sizeof(packet), capture,
-                           &encrypted_state) == ASCIICHAT_OK);
+                             &encrypted_state) == ASCIICHAT_OK);
     REQUIRE(encrypted_state.count == 1);
     quic_stream_reset(&reader);
   }
@@ -242,7 +247,7 @@ TEST_CASE("QUIC stream and datagram framing", "[unit][network][quic][standalone]
     memcpy(invalid, preamble, sizeof(invalid));
     invalid[i] = i == 5 ? 99 : (uint8_t)(invalid[i] ^ 0xff);
     REQUIRE(quic_stream_read(&reader, invalid, sizeof(invalid), capture,
-                           &state) == ERROR_NETWORK_PROTOCOL);
+                             &state) == ERROR_NETWORK_PROTOCOL);
     REQUIRE(quic_stream_finish(&reader) == ERROR_INVALID_PARAM);
     quic_stream_reset(&reader);
   }
@@ -250,16 +255,16 @@ TEST_CASE("QUIC stream and datagram framing", "[unit][network][quic][standalone]
   for (size_t length = 0; length < sizeof(preamble); ++length) {
     quic_stream_reader_t reader = {0};
     REQUIRE(quic_stream_read(&reader, preamble, length, capture, &state) ==
-          ASCIICHAT_OK);
+            ASCIICHAT_OK);
     REQUIRE(quic_stream_finish(&reader) == ERROR_NETWORK_PROTOCOL);
     quic_stream_reset(&reader);
   }
   for (size_t length = 1; length < sizeof(packet); ++length) {
     quic_stream_reader_t reader = {0};
     REQUIRE(quic_stream_read(&reader, preamble, sizeof(preamble), capture,
-                           &state) == ASCIICHAT_OK);
+                             &state) == ASCIICHAT_OK);
     REQUIRE(quic_stream_read(&reader, packet, length, capture, &state) ==
-          ASCIICHAT_OK);
+            ASCIICHAT_OK);
     REQUIRE(quic_stream_finish(&reader) == ERROR_NETWORK_PROTOCOL);
     quic_stream_reset(&reader);
   }
@@ -267,9 +272,9 @@ TEST_CASE("QUIC stream and datagram framing", "[unit][network][quic][standalone]
     quic_stream_reader_t reader = {0};
     reader.packets.max_payload = sizeof(payload) - 1;
     REQUIRE(quic_stream_read(&reader, preamble, sizeof(preamble), capture,
-                           &state) == ASCIICHAT_OK);
-    REQUIRE(quic_stream_read(&reader, packet, sizeof(packet), capture, &state) ==
-          ERROR_NETWORK_PROTOCOL);
+                             &state) == ASCIICHAT_OK);
+    REQUIRE(quic_stream_read(&reader, packet, sizeof(packet), capture,
+                             &state) == ERROR_NETWORK_PROTOCOL);
     quic_stream_reset(&reader);
   }
   {
@@ -278,18 +283,18 @@ TEST_CASE("QUIC stream and datagram framing", "[unit][network][quic][standalone]
     memcpy(corrupt, packet, sizeof(corrupt));
     corrupt[sizeof(corrupt) - 1] ^= 1;
     REQUIRE(quic_stream_read(&reader, preamble, sizeof(preamble), capture,
-                           &state) == ASCIICHAT_OK);
+                             &state) == ASCIICHAT_OK);
     REQUIRE(quic_stream_read(&reader, corrupt, sizeof(corrupt), capture,
-                           &state) == ERROR_NETWORK_PROTOCOL);
+                             &state) == ERROR_NETWORK_PROTOCOL);
     quic_stream_reset(&reader);
   }
   {
     quic_stream_reader_t reader = {0};
     state.reject = true;
     REQUIRE(quic_stream_read(&reader, preamble, sizeof(preamble), capture,
-                           &state) == ASCIICHAT_OK);
-    REQUIRE(quic_stream_read(&reader, packet, sizeof(packet), capture, &state) ==
-          ERROR_BUFFER_FULL);
+                             &state) == ASCIICHAT_OK);
+    REQUIRE(quic_stream_read(&reader, packet, sizeof(packet), capture,
+                             &state) == ERROR_BUFFER_FULL);
     REQUIRE(quic_stream_finish(&reader) == ERROR_INVALID_PARAM);
     quic_stream_reset(&reader);
   }

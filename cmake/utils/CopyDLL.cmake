@@ -122,7 +122,8 @@ endfunction()
 #   COMMENT    - Description suffix (optional)
 #   ALWAYS     - Refresh a runtime override even if its output is newer
 function(stage_dlls_for_target)
-  cmake_parse_arguments(ARG "ALWAYS" "TARGET;SOURCE_DIR;COMMENT" "NAMES" ${ARGN})
+  cmake_parse_arguments(
+    ARG "ALWAYS" "TARGET;SOURCE_DIR;COMMENT" "NAMES" ${ARGN})
 
   if(NOT ARG_TARGET)
     message(FATAL_ERROR "stage_dlls_for_target: TARGET is required")
@@ -164,8 +165,9 @@ function(stage_dlls_for_target)
     if(ARG_ALWAYS)
       add_custom_target(
         ${_copy_target}
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${_sources}
-                "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/"
+        COMMAND
+          ${CMAKE_COMMAND} -E copy_if_different ${_sources}
+          "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/"
         BYPRODUCTS ${_outputs}
         DEPENDS ${_sources}
         COMMENT "${_comment}"

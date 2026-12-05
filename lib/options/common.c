@@ -645,8 +645,10 @@ static const mode_metadata_t mode_info[] = {
 };
 
 #ifndef EMSCRIPTEN_BUILD
-static void print_positional_arguments(FILE *desc, asciichat_mode_t mode, const mode_metadata_t *metadata) {
-  options_config_t *config = options_preset_unified(metadata->program_name, metadata->description);
+static void print_positional_arguments(FILE *desc, asciichat_mode_t mode,
+                                       const mode_metadata_t *metadata) {
+  options_config_t *config =
+      options_preset_unified(metadata->program_name, metadata->description);
   if (!config)
     return;
 
@@ -695,9 +697,11 @@ void usage(FILE *desc, asciichat_mode_t mode) {
       mode == MODE_DISCOVERY
           ? OPTION_MODE_ALL
           : (option_mode_bitmask_t)(OPTION_MODE_BINARY | (1U << mode));
-  bool rendered = registry_add_all_to_flags_builder(builder, mode_mask) == ASCIICHAT_OK &&
-                  flags_help_write_options(flags_schema_builder_schema(builder), metadata->program_name,
-                                           metadata->description, desc);
+  bool rendered =
+      registry_add_all_to_flags_builder(builder, mode_mask) == ASCIICHAT_OK &&
+      flags_help_write_options(flags_schema_builder_schema(builder),
+                               metadata->program_name, metadata->description,
+                               desc);
   flags_schema_builder_destroy(builder);
   if (!rendered) {
     (void)fprintf(desc, "Error: Failed to render options\n");

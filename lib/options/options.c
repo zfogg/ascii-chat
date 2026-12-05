@@ -1717,23 +1717,30 @@ asciichat_error_t options_validate_libflags(options_t *options) {
 }
 
 // Validate effective environment and CLI values after both sources are applied.
-static asciichat_error_t validate_explicit_options(flags_context_t *context, const options_t *options) {
+static asciichat_error_t validate_explicit_options(flags_context_t *context,
+                                                   const options_t *options) {
   const flags_schema_t *schema = flags_context_schema(context);
   for (size_t i = 0; i < schema->option_count; ++i) {
     const registry_entry_t *entry = schema->options[i].user_data;
-    if (!entry->validate_fn || !flags_was_explicitly_set(context, entry->long_name))
+    if (!entry->validate_fn ||
+        !flags_was_explicitly_set(context, entry->long_name))
       continue;
     const asciichat_errno_scope_t scope = errno_checkpoint();
     if (!entry->validate_fn(options)) {
       asciichat_error_context_t error;
-      return errno_peek_since(scope, &error) ? error.code : SET_ERRNO(ERROR_USAGE, "Invalid value for --%s", entry->long_name);
+      return errno_peek_since(scope, &error)
+                 ? error.code
+                 : SET_ERRNO(ERROR_USAGE, "Invalid value for --%s",
+                             entry->long_name);
     }
   }
   return ASCIICHAT_OK;
 }
 
-static bool flags_option_matches(const flags_option_spec_t *option, const char *name) {
-  if (strcmp(option->name, name) == 0 || (option->short_name && name[0] == option->short_name && !name[1]))
+static bool flags_option_matches(const flags_option_spec_t *option,
+                                 const char *name) {
+  if (strcmp(option->name, name) == 0 ||
+      (option->short_name && name[0] == option->short_name && !name[1]))
     return true;
   for (size_t i = 0; i < option->alias_count; ++i) {
     if (option->aliases[i] && strcmp(option->aliases[i], name) == 0)
@@ -1744,7 +1751,8 @@ static bool flags_option_matches(const flags_option_spec_t *option, const char *
 
 // libflags reports failure without identifying the token. Inspect only failed
 // parses and use its schema and scalar parsers to recover a diagnostic.
-static asciichat_error_t report_flag_parse_error(const flags_context_t *context, int argc, char **argv) {
+static asciichat_error_t report_flag_parse_error(const flags_context_t *context,
+                                                 int argc, char **argv) {
   const flags_schema_t *schema = flags_context_schema(context);
   for (int i = 1; i < argc && strcmp(argv[i], "--") != 0; ++i) {
     const char *arg = argv[i];
@@ -1767,22 +1775,32 @@ static asciichat_error_t report_flag_parse_error(const flags_context_t *context,
       }
     }
     if (!option)
-      return SET_ERRNO(ERROR_USAGE, "Failed to parse command-line options. Unknown option: %.*s", (int)(name_start - arg + length), arg);
+      return SET_ERRNO(
+          ERROR_USAGE,
+          "Failed to parse command-line options. Unknown option: %.*s",
+          (int)(name_start - arg + length), arg);
 
     const char *value = equals ? equals + 1 : NULL;
     if (!value && option->argument_requirement != FLAGS_ARGUMENT_NONE) {
-      if (i + 1 < argc && strcmp(argv[i + 1], "--") != 0 && (option->argument_requirement == FLAGS_ARGUMENT_REQUIRED || argv[i + 1][0] != '-'))
+      if (i + 1 < argc && strcmp(argv[i + 1], "--") != 0 &&
+          (option->argument_requirement == FLAGS_ARGUMENT_REQUIRED ||
+           argv[i + 1][0] != '-'))
         value = argv[++i];
       else if (option->argument_requirement == FLAGS_ARGUMENT_REQUIRED)
-        return SET_ERRNO(ERROR_USAGE, "Option --%s requires a value", option->name);
+        return SET_ERRNO(ERROR_USAGE, "Option --%s requires a value",
+                         option->name);
     }
 
     // Application parse callbacks may mutate the options or schedule actions.
     flags_value_t unused = {0};
-    if (value && !option->parse && !flags_parse_text(context, option->name, value, &unused)) {
+    if (value && !option->parse &&
+        !flags_parse_text(context, option->name, value, &unused)) {
       if (option->type == FLAGS_TYPE_INT64)
-        return SET_ERRNO(ERROR_USAGE, "Option --%s: value is not a valid integer", option->name);
-      return SET_ERRNO(ERROR_USAGE, "Invalid value for option --%s", option->name);
+        return SET_ERRNO(ERROR_USAGE,
+                         "Option --%s: value is not a valid integer",
+                         option->name);
+      return SET_ERRNO(ERROR_USAGE, "Invalid value for option --%s",
+                       option->name);
     }
   }
   return SET_ERRNO(ERROR_USAGE, "Failed to parse command-line options");
@@ -1898,7 +1916,10 @@ static asciichat_error_t parse_mode_options(options_t *opts,
   const asciichat_errno_scope_t parse_scope = errno_checkpoint();
   if (!flags_parse(flags_context, mode_argc, mode_argv, &parsed)) {
     asciichat_error_context_t error;
-    const asciichat_error_t result = errno_peek_since(parse_scope, &error) ? error.code : report_flag_parse_error(flags_context, mode_argc, mode_argv);
+    const asciichat_error_t result =
+        errno_peek_since(parse_scope, &error)
+            ? error.code
+            : report_flag_parse_error(flags_context, mode_argc, mode_argv);
     flags_destroy_preserving_storage(flags_context);
     flags_schema_builder_destroy(flags_builder);
     return result;
@@ -1932,7 +1953,10 @@ static asciichat_error_t parse_mode_options(options_t *opts,
     SAFE_FREE(error_message);
     parsed.positional_argc = 0;
   }
-  asciichat_error_t result = flags_validate(flags_context) ? validate_explicit_options(flags_context, opts) : SET_ERRNO(ERROR_USAGE, "Options violate a libflags dependency");
+  asciichat_error_t result =
+      flags_validate(flags_context)
+          ? validate_explicit_options(flags_context, opts)
+          : SET_ERRNO(ERROR_USAGE, "Options violate a libflags dependency");
   if (result == ASCIICHAT_OK && !flags_explicit_state_merge(flags_context))
     result = SET_ERRNO(ERROR_MEMORY, "Failed to record explicit option state");
   if (result == ASCIICHAT_OK)

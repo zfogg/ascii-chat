@@ -2268,8 +2268,8 @@ if(TARGET ascii-chat-static)
         ${CMAKE_SOURCE_DIR}/tests/standalone/network/quic_stream.cpp)
     add_executable(
       test-quic-http3
-      EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/standalone/network/quic_http3.cpp
-    )
+      EXCLUDE_FROM_ALL
+        ${CMAKE_SOURCE_DIR}/tests/standalone/network/quic_http3.cpp)
     target_link_libraries(
       test-quic-http3
       PRIVATE ascii-chat-static asciichat-quic)
@@ -2360,9 +2360,7 @@ if(TARGET ascii-chat-static)
         quic-cli-fallback
         PROPERTIES LABELS "integration;standalone" TIMEOUT 120)
     endif()
-    target_link_libraries(
-      test-quic-stream
-      PRIVATE ascii-chat-static)
+    target_link_libraries(test-quic-stream PRIVATE ascii-chat-static)
     if(WIN32)
       target_link_libraries(test-quic-stream PRIVATE ws2_32)
     endif()
@@ -2381,9 +2379,7 @@ if(TARGET ascii-chat-static)
     set_tests_properties(
       quic-stream
       PROPERTIES LABELS "unit;standalone" TIMEOUT 30)
-    target_link_libraries(
-      test-traffic-metadata
-      PRIVATE ascii-chat-static)
+    target_link_libraries(test-traffic-metadata PRIVATE ascii-chat-static)
     if(WIN32)
       target_link_libraries(test-traffic-metadata PRIVATE ws2_32)
     endif()
@@ -2453,9 +2449,7 @@ if(TARGET ascii-chat-static)
     test-network-vectors
     EXCLUDE_FROM_ALL
       ${CMAKE_SOURCE_DIR}/tests/standalone/network/vectored_test.c)
-  target_link_libraries(
-    test-network-vectors
-    PRIVATE ascii-chat-static)
+  target_link_libraries(test-network-vectors PRIVATE ascii-chat-static)
   if(WIN32)
     target_link_libraries(test-network-vectors PRIVATE ws2_32)
   endif()
@@ -3537,17 +3531,15 @@ endif()
 
 if(BUILD_TESTS AND WIN32)
   add_executable(
-    test-media-clipboard
-    standalone/media/clipboard_windows_test.cpp
+    test-media-clipboard standalone/media/clipboard_windows_test.cpp
     standalone/media/clipboard_windows_fixture.c)
   asciichat_configure_contract(test-media-clipboard)
-  target_link_libraries(
-    test-media-clipboard
-    PRIVATE ascii-chat-static)
+  target_link_libraries(test-media-clipboard PRIVATE ascii-chat-static)
   target_include_directories(
     test-media-clipboard
-    PRIVATE ${CMAKE_BINARY_DIR}/generated
-            ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libplatform/lib)
+    PRIVATE
+      ${CMAKE_BINARY_DIR}/generated
+      ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libplatform/lib)
   apply_sanitizers_to_target(test-media-clipboard)
   set_target_properties(
     test-media-clipboard
@@ -3636,13 +3628,15 @@ if(BUILD_TESTS AND TARGET ascii-chat-static)
 
   add_test(
     NAME network-media-wire
-    COMMAND test-contract-vectored vectored/media_wire_compatibility
-            --reporter junit::out=${TEST_XML_DIR}/network-media-wire.xml)
+    COMMAND
+      test-contract-vectored vectored/media_wire_compatibility --reporter
+      junit::out=${TEST_XML_DIR}/network-media-wire.xml)
   asciichat_fail_on_lsan_report(network-media-wire)
   set_tests_properties(
     network-media-wire
-    PROPERTIES LABELS "unit;standalone" TIMEOUT 30
-               ENVIRONMENT "TESTING=1;BUILD_DIR=${CMAKE_BINARY_DIR}")
+    PROPERTIES
+      LABELS "unit;standalone" TIMEOUT 30 ENVIRONMENT
+      "TESTING=1;BUILD_DIR=${CMAKE_BINARY_DIR}")
   if(WIN32)
     set_property(
       TEST network-media-wire

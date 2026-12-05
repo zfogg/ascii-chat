@@ -7,7 +7,6 @@
 #include <ascii-chat/util/time.h>
 #include <string.h>
 
-
 static void prepare(crypto_context_t *crypto, const socket_buffer_t *slices,
                     size_t count, size_t size, int transport, bool legacy) {
   // 0: synchronous TCP, 1: async TCP, 2: WebSocket (already contiguous).
@@ -15,7 +14,7 @@ static void prepare(crypto_context_t *crypto, const socket_buffer_t *slices,
     if (!legacy) {
       acip_packet_plan_t plan;
       REQUIRE((acip_packet_plan(NULL, slices, count, &plan) == ASCIICHAT_OK &&
-             !plan.encrypt));
+               !plan.encrypt));
     }
     return;
   }
@@ -24,7 +23,7 @@ static void prepare(crypto_context_t *crypto, const socket_buffer_t *slices,
   size_t capacity = size + CRYPTO_NONCE_SIZE + CRYPTO_MAC_SIZE, length = 0;
   if (!legacy) {
     REQUIRE((acip_packet_plan(crypto, slices, count, &plan) == ASCIICHAT_OK &&
-           plan.encrypt));
+             plan.encrypt));
     capacity = plan.ciphertext_capacity;
   }
   uint8_t *storage = (uint8_t *)buffer_alloc(
@@ -45,8 +44,8 @@ static void prepare(crypto_context_t *crypto, const socket_buffer_t *slices,
       }
       plain = gathered;
     }
-    REQUIRE(crypto_encrypt(crypto, plain, size, ciphertext, capacity, &length) ==
-          CRYPTO_OK);
+    REQUIRE(crypto_encrypt(crypto, plain, size, ciphertext, capacity,
+                           &length) == CRYPTO_OK);
     buffer_release(gathered);
     outer = (packet_header_t){
         .magic = HOST_TO_NET_U64(PACKET_MAGIC),
@@ -64,8 +63,8 @@ static void prepare(crypto_context_t *crypto, const socket_buffer_t *slices,
       memcpy(storage, &outer, sizeof(outer));
     }
   } else {
-    REQUIRE(acip_packet_encrypt(crypto, &plan, NULL, ciphertext, capacity, &outer,
-                              &length) == ASCIICHAT_OK);
+    REQUIRE(acip_packet_encrypt(crypto, &plan, NULL, ciphertext, capacity,
+                                &outer, &length) == ASCIICHAT_OK);
     if (transport != 1)
       memcpy(storage, &outer, sizeof(outer));
   }

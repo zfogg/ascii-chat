@@ -41,9 +41,11 @@ function(stage_windows_vcpkg_runtime TARGET_NAME)
     asciichat_vcpkg_runtime_prefix(VCPKG_INSTALLED)
     if(DEFINED VCPKG_INSTALLED AND DEFINED VCPKG_TARGET_TRIPLET)
       set(DLL_SOURCE_DIR "${VCPKG_INSTALLED}/${VCPKG_TARGET_TRIPLET}/bin")
-      if(CMAKE_BUILD_TYPE MATCHES "^(Debug|Dev)$"
-         AND IS_DIRECTORY "${VCPKG_INSTALLED}/${VCPKG_TARGET_TRIPLET}/debug/bin")
-        set(DLL_SOURCE_DIR "${VCPKG_INSTALLED}/${VCPKG_TARGET_TRIPLET}/debug/bin")
+      if(
+        CMAKE_BUILD_TYPE MATCHES "^(Debug|Dev)$" AND IS_DIRECTORY
+        "${VCPKG_INSTALLED}/${VCPKG_TARGET_TRIPLET}/debug/bin")
+        set(DLL_SOURCE_DIR
+            "${VCPKG_INSTALLED}/${VCPKG_TARGET_TRIPLET}/debug/bin")
       endif()
 
       # Copy every vcpkg runtime DLL. Keeping a hand-written list misses

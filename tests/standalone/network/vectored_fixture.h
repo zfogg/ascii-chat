@@ -26,7 +26,7 @@
 #include <string.h>
 
 #ifndef VECTORED_REQUIRE
-#define VECTORED_REQUIRE(expr)                                                            \
+#define VECTORED_REQUIRE(expr)                                                 \
   do {                                                                         \
     if (!(expr))                                                               \
       FATAL(ERROR_ASSERTION_FAILED, "line %d: %s", __LINE__, #expr);           \
@@ -40,13 +40,15 @@ static inline void pair(socket_t sockets[2]) {
   struct sockaddr_in addr = {.sin_family = AF_INET,
                              .sin_addr.s_addr =
                                  HOST_TO_NET_U32(INADDR_LOOPBACK)};
-  VECTORED_REQUIRE(socket_bind(listener, (struct sockaddr *)&addr, sizeof(addr)) == 0);
+  VECTORED_REQUIRE(
+      socket_bind(listener, (struct sockaddr *)&addr, sizeof(addr)) == 0);
   VECTORED_REQUIRE(socket_listen(listener, 1) == 0);
   socklen_t len = sizeof(addr);
-  VECTORED_REQUIRE(socket_getsockname(listener, (struct sockaddr *)&addr, &len) == 0);
+  VECTORED_REQUIRE(
+      socket_getsockname(listener, (struct sockaddr *)&addr, &len) == 0);
   sockets[0] = socket_create("vector-sender", AF_INET, SOCK_STREAM, 0);
-  VECTORED_REQUIRE(socket_connect(sockets[0], (struct sockaddr *)&addr, sizeof(addr)) ==
-        0);
+  VECTORED_REQUIRE(
+      socket_connect(sockets[0], (struct sockaddr *)&addr, sizeof(addr)) == 0);
   sockets[1] = socket_accept(listener, NULL, NULL, "vector-peer");
   VECTORED_REQUIRE(sockets[1] != INVALID_SOCKET_VALUE);
   socket_close(listener);
@@ -77,7 +79,8 @@ send_wire_vectors(acip_transport_t *transport, packet_type_t type,
       .impl_data = transport->impl_data,
       .user_data = transport->user_data,
   };
-  atomic_store_bool(&wire.packet_security_active, atomic_load_bool(&transport->packet_security_active));
+  atomic_store_bool(&wire.packet_security_active,
+                    atomic_load_bool(&transport->packet_security_active));
   return packet_send_via_transportv(&wire, type, payload, count, client_id);
 }
 static inline asciichat_error_t
@@ -100,12 +103,13 @@ static inline void *receive_packets(void *opaque) {
     void *data = NULL, *allocation = NULL;
     size_t len = 0;
     VECTORED_WORKER_REQUIRE(acip_transport_recv(ctx->transport, &data, &len,
-                                     &allocation) == ASCIICHAT_OK);
+                                                &allocation) == ASCIICHAT_OK);
     VECTORED_WORKER_REQUIRE(data == allocation);
     VECTORED_WORKER_REQUIRE(len == sizeof(packet_header_t) + ctx->len);
     packet_header_t header;
     memcpy(&header, data, sizeof(header));
-    VECTORED_WORKER_REQUIRE(NET_TO_HOST_U16(header.type) == PACKET_TYPE_IMAGE_FRAME);
+    VECTORED_WORKER_REQUIRE(NET_TO_HOST_U16(header.type) ==
+                            PACKET_TYPE_IMAGE_FRAME);
     VECTORED_WORKER_REQUIRE(NET_TO_HOST_U32(header.length) == ctx->len);
     VECTORED_WORKER_REQUIRE(
         memcmp((uint8_t *)data + sizeof(header), ctx->expected, ctx->len) == 0);
@@ -150,7 +154,7 @@ static inline void roundtrip(size_t len, bool encrypted, size_t iterations,
   pair(sockets);
   int small = 4096;
   VECTORED_REQUIRE(socket_setsockopt(sockets[0], SOL_SOCKET, SO_SNDBUF, &small,
-                          sizeof(small)) == 0);
+                                     sizeof(small)) == 0);
   crypto_context_t a, b;
   crypto_pair(&a, &b);
   acip_transport_t *sender = acip_tcp_transport_create(
@@ -158,16 +162,18 @@ static inline void roundtrip(size_t len, bool encrypted, size_t iterations,
   acip_transport_t *receiver = acip_tcp_transport_create(
       "vector-recv", sockets[1], encrypted ? &b : NULL);
   VECTORED_REQUIRE(sender && receiver);
-  VECTORED_REQUIRE(acip_tcp_transport_set_zerocopy(sender, true) == ASCIICHAT_OK);
+  VECTORED_REQUIRE(acip_tcp_transport_set_zerocopy(sender, true) ==
+                   ASCIICHAT_OK);
   uint8_t *payload = (uint8_t *)buffer_alloc(NULL, len ? len : 1);
   VECTORED_REQUIRE(payload);
   for (size_t i = 0; i < len; ++i)
     payload[i] = (uint8_t)(i % 251);
   receive_context_t ctx = {receiver, payload, len, iterations};
   platform_thread_t thread;
-  VECTORED_REQUIRE(platform_thread_create(&thread, "vector-receiver", receive_packets,
-                               &ctx) == 0);
-  uint64_t *durations = (uint64_t *)buffer_alloc(NULL, iterations * sizeof(uint64_t));
+  VECTORED_REQUIRE(platform_thread_create(&thread, "vector-receiver",
+                                          receive_packets, &ctx) == 0);
+  uint64_t *durations =
+      (uint64_t *)buffer_alloc(NULL, iterations * sizeof(uint64_t));
   VECTORED_REQUIRE(durations);
   socket_io_stats_reset();
   uint64_t start = time_get_ns();
@@ -185,15 +191,15 @@ static inline void roundtrip(size_t len, bool encrypted, size_t iterations,
           .client_id = 0};
       memcpy(assembled, &header, sizeof(header));
       memcpy(assembled + sizeof(header), payload, len);
-      VECTORED_REQUIRE(assembled_send(sockets[0], encrypted ? &a : NULL, assembled,
-                           size) == ASCIICHAT_OK);
+      VECTORED_REQUIRE(assembled_send(sockets[0], encrypted ? &a : NULL,
+                                      assembled, size) == ASCIICHAT_OK);
       buffer_release(assembled);
     } else {
       size_t split = len / 3;
       socket_buffer_t slices[] = {
           {payload, split}, {NULL, 0}, {payload + split, len - split}};
-      VECTORED_REQUIRE(send_wire_vectors(sender, PACKET_TYPE_IMAGE_FRAME, slices, 3, 0) ==
-            ASCIICHAT_OK);
+      VECTORED_REQUIRE(send_wire_vectors(sender, PACKET_TYPE_IMAGE_FRAME,
+                                         slices, 3, 0) == ASCIICHAT_OK);
     }
     durations[i] = time_get_ns() - before;
   }
@@ -234,7 +240,8 @@ static inline void crc_vectors(void) {
     crc = asciichat_crc32_update(crc, known + split, 9 - split);
     VECTORED_REQUIRE(crc == 0xe3069283U);
     VECTORED_REQUIRE(asciichat_crc32_sw_update(asciichat_crc32_sw(known, split),
-                                    known + split, 9 - split) == crc);
+                                               known + split,
+                                               9 - split) == crc);
   }
 }
 
@@ -243,18 +250,20 @@ static inline void deadline_and_validation(void) {
   pair(sockets);
   size_t sent = 123;
   socket_buffer_t invalid = {NULL, 1};
-  VECTORED_REQUIRE(socket_sendv(sockets[0], &invalid, 1, &sent) == ERROR_INVALID_PARAM);
+  VECTORED_REQUIRE(socket_sendv(sockets[0], &invalid, 1, &sent) ==
+                   ERROR_INVALID_PARAM);
   VECTORED_REQUIRE(sent == 0);
   CLEAR_ERRNO_ALL();
   invalid = (socket_buffer_t){"x", SIZE_MAX};
-  VECTORED_REQUIRE(socket_sendv(sockets[0], &invalid, 1, &sent) == ERROR_INVALID_PARAM);
-  VECTORED_REQUIRE(socket_sendv(sockets[0], &invalid, SOCKET_IOV_MAX + 1, &sent) ==
-        ERROR_INVALID_PARAM);
+  VECTORED_REQUIRE(socket_sendv(sockets[0], &invalid, 1, &sent) ==
+                   ERROR_INVALID_PARAM);
+  VECTORED_REQUIRE(socket_sendv(sockets[0], &invalid, SOCKET_IOV_MAX + 1,
+                                &sent) == ERROR_INVALID_PARAM);
   int small = 1024;
   VECTORED_REQUIRE(socket_setsockopt(sockets[0], SOL_SOCKET, SO_SNDBUF, &small,
-                          sizeof(small)) == 0);
+                                     sizeof(small)) == 0);
   VECTORED_REQUIRE(socket_setsockopt(sockets[1], SOL_SOCKET, SO_RCVBUF, &small,
-                          sizeof(small)) == 0);
+                                     sizeof(small)) == 0);
   size_t len = 8 * 1024 * 1024;
   uint8_t *data = (uint8_t *)buffer_alloc(NULL, len);
   VECTORED_REQUIRE(data);
@@ -263,10 +272,12 @@ static inline void deadline_and_validation(void) {
   uint64_t before = time_get_ns();
   asciichat_error_t blocked = ASCIICHAT_OK;
   for (size_t i = 0; i < 64 && blocked == ASCIICHAT_OK; ++i)
-    blocked = (asciichat_error_t)socket_sendv_all(sockets[0], slices, 2, 50 * NS_PER_MS_INT);
+    blocked = (asciichat_error_t)socket_sendv_all(sockets[0], slices, 2,
+                                                  50 * NS_PER_MS_INT);
   VECTORED_REQUIRE(blocked != ASCIICHAT_OK);
   VECTORED_REQUIRE(time_get_ns() - before < 2 * NS_PER_SEC_INT);
-  VECTORED_REQUIRE(socket_sendv_all(sockets[0], slices, 2, NS_PER_MS_INT) != ASCIICHAT_OK);
+  VECTORED_REQUIRE(socket_sendv_all(sockets[0], slices, 2, NS_PER_MS_INT) !=
+                   ASCIICHAT_OK);
   buffer_release(data);
   socket_close(sockets[0]);
   socket_close(sockets[1]);
@@ -275,8 +286,9 @@ static inline void deadline_and_validation(void) {
 static inline void *send_concurrent(void *opaque) {
   receive_context_t *ctx = (receive_context_t *)opaque;
   for (size_t i = 0; i < ctx->iterations; ++i)
-    VECTORED_WORKER_REQUIRE(send_wire_packet(ctx->transport, PACKET_TYPE_IMAGE_FRAME,
-                                  ctx->expected, ctx->len, 0) == ASCIICHAT_OK);
+    VECTORED_WORKER_REQUIRE(
+        send_wire_packet(ctx->transport, PACKET_TYPE_IMAGE_FRAME, ctx->expected,
+                         ctx->len, 0) == ASCIICHAT_OK);
   return NULL;
 }
 
@@ -294,11 +306,11 @@ static inline void concurrent_senders(void) {
   receive_context_t send_ctx = {sender, payload, sizeof(payload), 24};
   receive_context_t recv_ctx = {receiver, payload, sizeof(payload), 96};
   platform_thread_t reader, writers[4];
-  VECTORED_REQUIRE(platform_thread_create(&reader, "concurrent-reader", receive_packets,
-                               &recv_ctx) == 0);
+  VECTORED_REQUIRE(platform_thread_create(&reader, "concurrent-reader",
+                                          receive_packets, &recv_ctx) == 0);
   for (size_t i = 0; i < 4; ++i)
     VECTORED_REQUIRE(platform_thread_create(&writers[i], "concurrent-writer",
-                                 send_concurrent, &send_ctx) == 0);
+                                            send_concurrent, &send_ctx) == 0);
   for (size_t i = 0; i < 4; ++i)
     VECTORED_REQUIRE(thread_join(&writers[i], NULL) == 0);
   VECTORED_REQUIRE(thread_join(&reader, NULL) == 0);
@@ -321,17 +333,21 @@ static inline void full_duplex(void) {
   size_t len = 128 * 1024;
   uint8_t *payload = (uint8_t *)buffer_alloc(NULL, len);
   VECTORED_REQUIRE(payload && transports[0] && transports[1]);
-  VECTORED_REQUIRE(acip_tcp_transport_set_zerocopy(transports[0], true) == ASCIICHAT_OK);
-  VECTORED_REQUIRE(acip_tcp_transport_set_zerocopy(transports[1], true) == ASCIICHAT_OK);
+  VECTORED_REQUIRE(acip_tcp_transport_set_zerocopy(transports[0], true) ==
+                   ASCIICHAT_OK);
+  VECTORED_REQUIRE(acip_tcp_transport_set_zerocopy(transports[1], true) ==
+                   ASCIICHAT_OK);
   memset(payload, 0x35, len);
   receive_context_t contexts[] = {{transports[0], payload, len, 8},
                                   {transports[1], payload, len, 8}};
   platform_thread_t readers[2], writers[2];
   for (size_t i = 0; i < 2; ++i) {
     VECTORED_REQUIRE(platform_thread_create(&readers[i], "duplex-receiver",
-                                 receive_packets, &contexts[i]) == 0);
-    VECTORED_REQUIRE(platform_thread_create(&writers[i], "duplex-sender", send_concurrent,
-                                 &contexts[i]) == 0);
+                                            receive_packets,
+                                            &contexts[i]) == 0);
+    VECTORED_REQUIRE(platform_thread_create(&writers[i], "duplex-sender",
+                                            send_concurrent,
+                                            &contexts[i]) == 0);
   }
   for (size_t i = 0; i < 2; ++i) {
     VECTORED_REQUIRE(thread_join(&writers[i], NULL) == 0);
@@ -348,8 +364,8 @@ static inline asciichat_error_t capture_message(acip_transport_t *transport,
                                                 const void *data, size_t len) {
   (void)transport;
   VECTORED_REQUIRE(len == sizeof(packet_header_t) + 9);
-  VECTORED_REQUIRE(memcmp((const char *)data + sizeof(packet_header_t), "123456789", 9) ==
-        0);
+  VECTORED_REQUIRE(memcmp((const char *)data + sizeof(packet_header_t),
+                          "123456789", 9) == 0);
   packet_header_t header;
   memcpy(&header, data, sizeof(header));
   VECTORED_REQUIRE(NET_TO_HOST_U32(header.crc32) == 0xe3069283U);
@@ -361,12 +377,14 @@ static inline void message_fallback(void) {
   acip_transport_methods_t methods = {.send = capture_message};
   acip_transport_t transport = {.methods = &methods};
   socket_buffer_t slices[] = {{"123", 3}, {NULL, 0}, {"456789", 6}};
-  VECTORED_REQUIRE(packet_send_via_transportv(&transport, PACKET_TYPE_IMAGE_FRAME, slices,
-                                   3, 0) == ASCIICHAT_OK);
+  VECTORED_REQUIRE(packet_send_via_transportv(&transport,
+                                              PACKET_TYPE_IMAGE_FRAME, slices,
+                                              3, 0) == ASCIICHAT_OK);
   VECTORED_REQUIRE(capture_calls == 1);
   slices[1] = (socket_buffer_t){NULL, 1};
-  VECTORED_REQUIRE(packet_send_via_transportv(&transport, PACKET_TYPE_IMAGE_FRAME, slices,
-                                   3, 0) != ASCIICHAT_OK);
+  VECTORED_REQUIRE(packet_send_via_transportv(&transport,
+                                              PACKET_TYPE_IMAGE_FRAME, slices,
+                                              3, 0) != ASCIICHAT_OK);
   VECTORED_REQUIRE(capture_calls == 1);
 }
 
@@ -375,17 +393,18 @@ static inline void zerocopy_cancellation(void) {
   pair(sockets);
   int small = 1024;
   VECTORED_REQUIRE(socket_setsockopt(sockets[0], SOL_SOCKET, SO_SNDBUF, &small,
-                          sizeof(small)) == 0);
+                                     sizeof(small)) == 0);
   VECTORED_REQUIRE(socket_setsockopt(sockets[1], SOL_SOCKET, SO_RCVBUF, &small,
-                          sizeof(small)) == 0);
+                                     sizeof(small)) == 0);
   socket_send_buffer_t owned = {0};
-  VECTORED_REQUIRE(socket_send_buffer_alloc(8 * 1024 * 1024, &owned) == ASCIICHAT_OK);
+  VECTORED_REQUIRE(socket_send_buffer_alloc(8 * 1024 * 1024, &owned) ==
+                   ASCIICHAT_OK);
   memset(owned.data, 0xa5, owned.capacity);
   bool supported, copied;
   uint64_t before = time_get_ns();
-  asciichat_error_t result =
-      (asciichat_error_t)socket_send_zerocopy(sockets[0], &owned, owned.capacity,
-                           50 * NS_PER_MS_INT, &supported, &copied);
+  asciichat_error_t result = (asciichat_error_t)socket_send_zerocopy(
+      sockets[0], &owned, owned.capacity, 50 * NS_PER_MS_INT, &supported,
+      &copied);
   VECTORED_REQUIRE(time_get_ns() - before < 2 * NS_PER_SEC_INT);
   if (supported)
     VECTORED_REQUIRE(result == ERROR_NETWORK);
@@ -417,11 +436,12 @@ static inline void malformed_and_disconnect(void) {
       header.magic = 0;
     socket_buffer_t slices[] = {{&header, kind == 3 ? 1 : sizeof(header)},
                                 {"x", (size_t)(kind == 2)}};
-    VECTORED_REQUIRE(socket_sendv_all(sockets[0], slices, 2, BUDGET) == ASCIICHAT_OK);
+    VECTORED_REQUIRE(socket_sendv_all(sockets[0], slices, 2, BUDGET) ==
+                     ASCIICHAT_OK);
     void *data = NULL, *allocation = NULL;
     size_t len = 0;
     VECTORED_REQUIRE(acip_transport_recv(receiver, &data, &len, &allocation) !=
-          ASCIICHAT_OK);
+                     ASCIICHAT_OK);
     VECTORED_REQUIRE(!acip_transport_is_connected(receiver));
     acip_transport_destroy(receiver);
     socket_close(sockets[0]);
@@ -438,7 +458,8 @@ static inline asciichat_error_t check_media(acip_transport_t *transport,
   const uint8_t *body = (const uint8_t *)data + sizeof(packet);
   size_t body_len = len - sizeof(packet);
   VECTORED_REQUIRE(NET_TO_HOST_U32(packet.length) == body_len);
-  VECTORED_REQUIRE(NET_TO_HOST_U32(packet.crc32) == asciichat_crc32(body, body_len));
+  VECTORED_REQUIRE(NET_TO_HOST_U32(packet.crc32) ==
+                   asciichat_crc32(body, body_len));
   switch (NET_TO_HOST_U16(packet.type)) {
   case PACKET_TYPE_AUDIO_BATCH: {
     // Golden network-order PCM32 for 0, +1, -1, and +0.5. This must also
@@ -448,16 +469,17 @@ static inline asciichat_error_t check_media(acip_transport_t *transport,
     audio_batch_packet_t header;
     memcpy(&header, body, sizeof(header));
     VECTORED_REQUIRE(NET_TO_HOST_U32(header.batch_count) == 1 &&
-          NET_TO_HOST_U32(header.total_samples) == 4);
+                     NET_TO_HOST_U32(header.total_samples) == 4);
     VECTORED_REQUIRE(NET_TO_HOST_U32(header.sample_rate) == 48000 &&
-          NET_TO_HOST_U32(header.channels) == 1);
+                     NET_TO_HOST_U32(header.channels) == 1);
     VECTORED_REQUIRE(body_len == sizeof(header) + sizeof(pcm));
     VECTORED_REQUIRE(memcmp(body + sizeof(header), pcm, sizeof(pcm)) == 0);
     float decoded[4];
-    VECTORED_REQUIRE(audio_dequantize_samples(body + sizeof(header), 4, decoded) ==
-          ASCIICHAT_OK);
-    VECTORED_REQUIRE(decoded[0] == 0.0f && decoded[1] > 0.999f && decoded[2] < -0.999f &&
-          decoded[3] > 0.499f && decoded[3] < 0.501f);
+    VECTORED_REQUIRE(audio_dequantize_samples(body + sizeof(header), 4,
+                                              decoded) == ASCIICHAT_OK);
+    VECTORED_REQUIRE(decoded[0] == 0.0f && decoded[1] > 0.999f &&
+                     decoded[2] < -0.999f && decoded[3] > 0.499f &&
+                     decoded[3] < 0.501f);
     break;
   }
   case PACKET_TYPE_AUDIO_OPUS_BATCH: {
@@ -467,7 +489,8 @@ static inline asciichat_error_t check_media(acip_transport_t *transport,
     memcpy(&count, body + 8, sizeof(count));
     memcpy(lengths, body + 16, sizeof(lengths));
     VECTORED_REQUIRE(NET_TO_HOST_U32(count) == 2);
-    VECTORED_REQUIRE(NET_TO_HOST_U16(lengths[0]) == 2 && NET_TO_HOST_U16(lengths[1]) == 4);
+    VECTORED_REQUIRE(NET_TO_HOST_U16(lengths[0]) == 2 &&
+                     NET_TO_HOST_U16(lengths[1]) == 4);
     VECTORED_REQUIRE(memcmp(body + 20, "abcdef", 6) == 0);
     break;
   }
@@ -475,7 +498,7 @@ static inline asciichat_error_t check_media(acip_transport_t *transport,
     image_frame_packet_t header;
     memcpy(&header, body, sizeof(header));
     VECTORED_REQUIRE(NET_TO_HOST_U32(header.width) == 2 &&
-          NET_TO_HOST_U32(header.height) == 2);
+                     NET_TO_HOST_U32(header.height) == 2);
     VECTORED_REQUIRE(body_len == sizeof(header) + 12);
     VECTORED_REQUIRE(memcmp(body + sizeof(header), "abcdefghijkl", 12) == 0);
     break;
@@ -486,8 +509,9 @@ static inline asciichat_error_t check_media(acip_transport_t *transport,
     VECTORED_REQUIRE(NET_TO_HOST_U32(header.original_size) == 4096);
     char decoded[4096];
     if (NET_TO_HOST_U32(header.flags) & FRAME_FLAG_IS_COMPRESSED) {
-      VECTORED_REQUIRE(decompress_data(body + sizeof(header), body_len - sizeof(header),
-                            decoded, sizeof(decoded)) == ASCIICHAT_OK);
+      VECTORED_REQUIRE(decompress_data(body + sizeof(header),
+                                       body_len - sizeof(header), decoded,
+                                       sizeof(decoded)) == ASCIICHAT_OK);
     } else {
       VECTORED_REQUIRE(body_len == sizeof(header) + sizeof(decoded));
       memcpy(decoded, body + sizeof(header), sizeof(decoded));
@@ -495,7 +519,7 @@ static inline asciichat_error_t check_media(acip_transport_t *transport,
     for (size_t i = 0; i < sizeof(decoded); ++i)
       VECTORED_REQUIRE(decoded[i] == 'A');
     VECTORED_REQUIRE(NET_TO_HOST_U32(header.checksum) ==
-          asciichat_crc32(decoded, sizeof(decoded)));
+                     asciichat_crc32(decoded, sizeof(decoded)));
     break;
   }
   default:
@@ -512,17 +536,19 @@ static inline void media_wire_compatibility(void) {
   uint16_t sizes[] = {2, 4};
   char text[4096];
   memset(text, 'A', sizeof(text));
-  VECTORED_REQUIRE(acip_send_audio_batch(&transport, samples, 4, 1) == ASCIICHAT_OK);
+  VECTORED_REQUIRE(acip_send_audio_batch(&transport, samples, 4, 1) ==
+                   ASCIICHAT_OK);
   float invalid[] = {NAN};
   VECTORED_REQUIRE(acip_send_audio_batch(&transport, invalid, 1, 1) ==
-        ERROR_INVALID_PARAM);
-  VECTORED_REQUIRE(acip_send_audio_opus_batch(&transport, "abcdef", 6, sizes, 2, 48000,
-                                   20) == ASCIICHAT_OK);
+                   ERROR_INVALID_PARAM);
+  VECTORED_REQUIRE(acip_send_audio_opus_batch(&transport, "abcdef", 6, sizes, 2,
+                                              48000, 20) == ASCIICHAT_OK);
   VECTORED_REQUIRE(acip_send_image_frame(&transport, "abcdefghijkl", 2, 2, 0) ==
-        ASCIICHAT_OK);
+                   ASCIICHAT_OK);
   acip_frame_workspace_t workspace = {0};
-  VECTORED_REQUIRE(acip_send_ascii_frame(&transport, &workspace, text, sizeof(text), 64,
-                              64, "test") == ASCIICHAT_OK);
+  VECTORED_REQUIRE(acip_send_ascii_frame(&transport, &workspace, text,
+                                         sizeof(text), 64, 64,
+                                         "test") == ASCIICHAT_OK);
   acip_frame_workspace_destroy(&workspace);
   VECTORED_REQUIRE(media_messages == 4);
 }
@@ -533,13 +559,14 @@ static inline void peer_exchange(socket_t sock, bool server) {
   uint8_t peer_key[32];
   socket_buffer_t key = {crypto.public_key, sizeof(peer_key)};
   VECTORED_REQUIRE(socket_sendv_all(sock, &key, 1, BUDGET) == ASCIICHAT_OK);
-  VECTORED_REQUIRE(recv_with_timeout(sock, peer_key, sizeof(peer_key), BUDGET) ==
-        sizeof(peer_key));
+  VECTORED_REQUIRE(recv_with_timeout(sock, peer_key, sizeof(peer_key),
+                                     BUDGET) == sizeof(peer_key));
   VECTORED_REQUIRE(crypto_set_peer_public_key(&crypto, peer_key) == CRYPTO_OK);
   acip_transport_t *transport =
       acip_tcp_transport_create("cross-os-peer", sock, &crypto);
   VECTORED_REQUIRE(transport);
-  VECTORED_REQUIRE(acip_tcp_transport_set_zerocopy(transport, true) == ASCIICHAT_OK);
+  VECTORED_REQUIRE(acip_tcp_transport_set_zerocopy(transport, true) ==
+                   ASCIICHAT_OK);
   uint8_t *payload = (uint8_t *)buffer_alloc(NULL, 256 * 1024);
   VECTORED_REQUIRE(payload);
   for (size_t i = 0; i < 256 * 1024; ++i)
@@ -550,8 +577,9 @@ static inline void peer_exchange(socket_t sock, bool server) {
     receive_context_t ctx = {transport, payload, lengths[i], 1};
     if (server)
       receive_packets(&ctx);
-    VECTORED_REQUIRE(packet_send_via_transport(transport, PACKET_TYPE_IMAGE_FRAME, payload,
-                                    lengths[i], 0) == ASCIICHAT_OK);
+    VECTORED_REQUIRE(packet_send_via_transport(transport,
+                                               PACKET_TYPE_IMAGE_FRAME, payload,
+                                               lengths[i], 0) == ASCIICHAT_OK);
     if (!server)
       receive_packets(&ctx);
   }
@@ -579,7 +607,8 @@ static inline void peer_mode(int argc, char **argv) {
   if (server) {
     addr.sin_addr.s_addr = HOST_TO_NET_U32(INADDR_ANY);
     VECTORED_REQUIRE(socket_set_reuseaddr(sock, true) == 0);
-    VECTORED_REQUIRE(socket_bind(sock, (struct sockaddr *)&addr, sizeof(addr)) == 0);
+    VECTORED_REQUIRE(
+        socket_bind(sock, (struct sockaddr *)&addr, sizeof(addr)) == 0);
     VECTORED_REQUIRE(socket_listen(sock, 1) == 0);
     log_warn("Cross-OS test listener ready on port %u (60 second deadline)",
              port);
