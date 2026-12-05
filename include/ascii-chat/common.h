@@ -86,12 +86,12 @@ typedef unsigned long long uint64_t;
  * ============================================================================
  */
 
-#include "common/buffer_sizes.h" // Standard buffer size constants
-#include "common/limits.h"       // MAX_CLIENTS, FPS limits, display name length
-#include "common/log_rates.h"    // Logging rate limit constants
-#include "common/protocol_constants.h" // Protocol version, features, compression, frames
-#include "common/shutdown.h"           // Shutdown detection system
-#include "common/string_constants.h" // String literal constants (STR_TRUE, STR_FALSE, etc.)
+#include <ascii-chat/common/buffer_sizes.h>       // Standard buffer size constants
+#include <ascii-chat/common/limits.h>             // MAX_CLIENTS, FPS limits, display name length
+#include <ascii-chat/common/log_rates.h>          // Logging rate limit constants
+#include <ascii-chat/common/protocol_constants.h> // Protocol version, features, compression, frames
+#include <ascii-chat/common/shutdown.h>           // Shutdown detection system
+#include <ascii-chat/common/string_constants.h>   // String literal constants (STR_TRUE, STR_FALSE, etc.)
 
 #ifdef __cplusplus
 extern "C" {
