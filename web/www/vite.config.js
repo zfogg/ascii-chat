@@ -67,10 +67,6 @@ export default defineConfig({
         "../../src/web/renderer/src/index.ts",
       ),
       "@ascii-chat/shared": path.resolve(__dirname, "../packages/shared/src"),
-      "mirror-wasm-factory": path.resolve(
-        __dirname,
-        "../web/src/wasm/dist/mirror.js",
-      ),
     },
     extensions: [".ts", ".tsx", ".js", ".jsx"],
     dedupe: ["react", "react-dom"],

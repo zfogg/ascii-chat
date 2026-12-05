@@ -14,16 +14,17 @@ import { playMedia } from "@ascii-chat/shared/devices/playMedia";
 import { captureVisualizationAudio, useCanvasCapture } from "@ascii-chat/shared/hooks";
 import { useCameraExposure } from "@ascii-chat/shared/hooks/useCameraExposure";
 import { type MediaSource, MediaSourceType } from "@ascii-chat/shared/utils";
-import type { EmscriptenModuleFactory } from "@ascii-chat/shared/wasm";
 import {
   cleanupMirrorWasm,
   colorFilterValues,
   colorModeValues,
   convertFrameToAscii,
+  createWasmModule,
   defaultBrowserSettings,
   getMirrorModule,
   initMirrorWasm,
   isWasmReady,
+  type MirrorModule,
   paletteTypes,
   renderAudioVisualization,
   runtimeOptions,
@@ -177,14 +178,7 @@ export default function MirrorDemoWidget({
       return;
     }
 
-    addDebugLog("Loading WASM factory...");
-    // @ts-expect-error - Generated file without types
-    const { default: factory } = await import("mirror-wasm-factory");
-
-    // Use window.location.origin to load WASM from current site
-    // This works whether running on localhost, manjaro-twopal, or production
-    const wasmBaseUrl = window.location.origin;
-    addDebugLog(`Loading WASM from ${wasmBaseUrl}/wasm/`);
+    addDebugLog("Loading WASM module...");
 
     // Build the initial options from the first demo option's settings.
     const initialOptions: Record<string, number | boolean> = {};
@@ -198,12 +192,10 @@ export default function MirrorDemoWidget({
     if (initialOption?.settings?.waveform) initialOptions["waveform"] = true;
     if (initialOption?.settings?.fft) initialOptions["fft"] = true;
 
-    await initMirrorWasm(factory as EmscriptenModuleFactory, {
-      locateFile: (path: string) => `${wasmBaseUrl}/wasm/${path}`,
-      mainScriptUrlOrBlob: `${wasmBaseUrl}/wasm/mirror.js`,
-      initialOptions,
-      pthreadPoolSize: 0,
-    });
+    await initMirrorWasm(
+      (overrides) => createWasmModule<MirrorModule>("mirror", overrides),
+      { initialOptions, pthreadPoolSize: 0 },
+    );
 
     setWasmReady(true);
   }, [addDebugLog, demoOptions, defaultOptionIndex, selectedOption]);
