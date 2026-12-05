@@ -56,6 +56,7 @@ https://github.com/user-attachments/assets/98ea116a-627a-4f4f-a33e-47854473cdf2
   - [Code Coverage](#code-coverage)
   - [Table of Contents](#table-of-contents)
   - [Get ascii-chat](#get-ascii-chat)
+    - [GitHub Releases](#github-releases)
     - [Install from a package manager](#install-from-a-package-manager)
     - [Verify release signatures](#verify-release-signatures)
   - [Build From Source](#build-from-source)
@@ -73,7 +74,13 @@ https://github.com/user-attachments/assets/98ea116a-627a-4f4f-a33e-47854473cdf2
 
 ## Get ascii-chat
 
-Download installers and find release notes at [GitHub Releases](https://github.com/zfogg/ascii-chat/releases/latest).
+### GitHub Releases
+
+GitHub Releases is the source of truth for official ascii-chat releases. Each release
+has version-specific release notes and an Assets list with installers and portable
+archives for Linux, macOS, and Windows, libasciichat development packages, and
+detached `.asc` signatures where available.
+[Download the latest release](https://github.com/zfogg/ascii-chat/releases/latest)
 
 ### Install from a package manager
 
