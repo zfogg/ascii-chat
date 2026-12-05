@@ -370,7 +370,8 @@ static bool options_command_mode(const char *name, asciichat_mode_t *mode) {
     const char *name;
     asciichat_mode_t mode;
   } commands[] = {
-      {"server", MODE_SERVER}, {"client", MODE_CLIENT}, {"mirror", MODE_MIRROR}, {"discovery-service", MODE_DISCOVERY_SERVICE}, {"discovery", MODE_DISCOVERY}, {"mcp-server", MODE_MCP_SERVER}, {"api-server", MODE_API_SERVER},
+      {"server", MODE_SERVER},       {"client", MODE_CLIENT},         {"mirror", MODE_MIRROR},         {"discovery-service", MODE_DISCOVERY_SERVICE},
+      {"discovery", MODE_DISCOVERY}, {"mcp-server", MODE_MCP_SERVER}, {"api-server", MODE_API_SERVER},
   };
   if (!name || !mode)
     return false;
@@ -405,8 +406,7 @@ static asciichat_error_t options_detect_mode(int argc, char **argv, asciichat_mo
     flags_command_destroy(root);
     return SET_ERRNO(ERROR_MEMORY, "Failed to construct command schema");
   }
-  if (!flags_command_set_default(root, discovery) || !flags_command_set_implicit_for_option(root, mirror, "file") ||
-      !flags_command_set_implicit_for_option(root, mirror, "url")) {
+  if (!flags_command_set_default(root, discovery) || !flags_command_set_implicit_for_option(root, mirror, "file") || !flags_command_set_implicit_for_option(root, mirror, "url")) {
     flags_command_destroy(root);
     return SET_ERRNO(ERROR_MEMORY, "Failed to configure command defaults");
   }
@@ -417,7 +417,8 @@ static asciichat_error_t options_detect_mode(int argc, char **argv, asciichat_mo
     return SET_ERRNO(ERROR_CONFIG, "Failed to construct command option schema");
   }
   const flags_schema_t *schema = flags_schema_builder_schema(schema_builder);
-  const option_mode_bitmask_t command_modes[] = {OPTION_MODE_SERVER, OPTION_MODE_CLIENT, OPTION_MODE_MIRROR, OPTION_MODE_DISCOVERY_SVC, OPTION_MODE_DISCOVERY, OPTION_MODE_MCP_SERVER, OPTION_MODE_API_SERVER};
+  const option_mode_bitmask_t command_modes[] = {OPTION_MODE_SERVER,    OPTION_MODE_CLIENT,     OPTION_MODE_MIRROR,    OPTION_MODE_DISCOVERY_SVC,
+                                                 OPTION_MODE_DISCOVERY, OPTION_MODE_MCP_SERVER, OPTION_MODE_API_SERVER};
   flags_command_t *command_nodes[] = {server, client, mirror, discovery_service, discovery, mcp_server, api_server};
   for (size_t i = 0; i < schema->option_count; ++i) {
     const flags_option_spec_t *option = &schema->options[i];
@@ -1668,8 +1669,7 @@ static asciichat_error_t parse_mode_options(options_t *opts, asciichat_mode_t de
   }
   // The application interprets positional addresses and media after flags are parsed.
   const flags_positional_spec_t positionals = {.name = "mode-arguments", .arity = FLAGS_POSITIONAL_ZERO_OR_MORE};
-  if (!flags_schema_builder_add_positional(flags_builder, &positionals) ||
-      !flags_schema_builder_set_argument_order(flags_builder, FLAGS_POSITIONAL_PERMUTE) ||
+  if (!flags_schema_builder_add_positional(flags_builder, &positionals) || !flags_schema_builder_set_argument_order(flags_builder, FLAGS_POSITIONAL_PERMUTE) ||
       !add_ascii_chat_dependencies(flags_builder)) {
     flags_schema_builder_destroy(flags_builder);
     return SET_ERRNO(ERROR_CONFIG, "Failed to configure libflags mode schema");
