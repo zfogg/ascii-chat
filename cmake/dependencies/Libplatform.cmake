@@ -52,6 +52,7 @@ if(NOT TARGET libplatform)
         list(FILTER _libplatform_wasm_sources EXCLUDE
             REGEX "(^|/)lib/wasm/stubs/(actions|crypto|ffmpeg_decoder|log|mode_defaults|network|stats|util|video)\\.c$")
         set_property(TARGET libplatform-objects PROPERTY SOURCES "${_libplatform_wasm_sources}")
+        target_sources(libplatform-objects PRIVATE "${_ascii_chat_libplatform_source}/lib/keyboard.c")
         target_link_libraries(libplatform-objects PRIVATE asciichat-libsodium)
         unset(_libplatform_wasm_sources)
     endif()

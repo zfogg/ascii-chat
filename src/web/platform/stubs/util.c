@@ -11,7 +11,6 @@
 #include <stddef.h>
 #include <stdbool.h>
 #include <libplatform/filesystem.h>
-#include <libplatform/keyboard.h>
 
 void platform_backtrace_print(int skip_frames, void (*write_line)(const char *, void *), void *context) {
   (void)skip_frames;
@@ -24,11 +23,6 @@ void platform_directory_list_destroy(platform_directory_list_t *list) {
     list->candidates = NULL;
     list->count = 0;
   }
-}
-
-keyboard_line_edit_result_t keyboard_read_line_interactive(keyboard_line_edit_opts_t *opts) {
-  (void)opts;
-  return LINE_EDIT_NO_INPUT;
 }
 
 // Backtrace stubs (not supported in WASM)

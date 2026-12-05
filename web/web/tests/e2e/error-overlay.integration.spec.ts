@@ -338,9 +338,13 @@ for (const terminalCode of [48, 53]) {
     await page.evaluate(async () => {
       const engineUrl = "/src/wasm/client.ts";
       const sessionUrl = "/src/network/WebRTCSession.ts";
+      const buildersUrl = "/src/network/packetBuilders.ts";
       const { initClientWasm, BrowserSession, processClientEvent, PacketType } =
         await import(/* @vite-ignore */ engineUrl);
       const { WebRTCSession } = await import(/* @vite-ignore */ sessionUrl);
+      const { VIDEO_CODEC_CAP_RGBA } = await import(
+        /* @vite-ignore */ buildersUrl
+      );
       await initClientWasm();
       const serializePacket = (packetType: number, payload: Uint8Array) => {
         const result = processClientEvent({
@@ -375,9 +379,9 @@ for (const terminalCode of [48, 53]) {
           );
         if (crypto.ready && !acknowledged) {
           acknowledged = true;
-          crypto.sendPacket(
-            serializePacket(PacketType.SERVER_STATE, new Uint8Array()),
-          );
+          const state = new Uint8Array(32);
+          new DataView(state.buffer).setUint32(8, VIDEO_CODEC_CAP_RGBA);
+          crypto.sendPacket(serializePacket(PacketType.SERVER_STATE, state));
         }
       };
       channel.onopen = () => crypto.flush();
