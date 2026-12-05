@@ -56,7 +56,6 @@ https://github.com/user-attachments/assets/98ea116a-627a-4f4f-a33e-47854473cdf2
   - [Code Coverage](#code-coverage)
   - [Table of Contents](#table-of-contents)
   - [Get ascii-chat](#get-ascii-chat)
-    - [Verify release signatures](#verify-release-signatures)
     - [Install from a package manager](#install-from-a-package-manager)
   - [Build From Source](#build-from-source)
   - [Usage and --flags](#usage-and---flags)
@@ -69,36 +68,11 @@ https://github.com/user-attachments/assets/98ea116a-627a-4f4f-a33e-47854473cdf2
   - [Open Source](#open-source)
   - [TODO](#todo)
   - [Notes](#notes)
+  - [Verify release signatures](#verify-release-signatures)
 
 ## Get ascii-chat
 
 Download installers and find release notes at [GitHub Releases](https://github.com/zfogg/ascii-chat/releases/latest).
-
-### Verify release signatures
-
-<!-- release-signing-keys:start -->
-
-- **OpenPGP** (key ID `B95124621822044A`). [Public key](deploy/crypto/release-signing-openpgp-ed25519.asc)
-- **macOS installer** (SHA-256 prefix `ECA145DA7333808C`). [Public certificate](deploy/crypto/macos-installer-signing-x509-rsa.pem)
-
-<!-- release-signing-keys:end -->
-
-Match the full fingerprint against the one in the release notes before verifying
-a download. Each `.asc` signs the release asset with the same filename minus
-`.asc`. [Release notes and verification examples](https://github.com/zfogg/ascii-chat/releases/latest#signing-keys-and-verification)
-
-```bash
-gpg --show-keys --fingerprint release-signing-openpgp-ed25519.asc
-gpg --import release-signing-openpgp-ed25519.asc
-gpg --verify ascii-chat-0.16.118-Linux-amd64.sh.asc ascii-chat-0.16.118-Linux-amd64.sh
-```
-
-Replace the example filenames with the asset and signature you downloaded.
-For macOS installers with an embedded signature, use
-`pkgutil --check-signature path/to/installer.pkg` and compare the certificate’s
-SHA-256 fingerprint. macOS reports the self-signed certificate as untrusted by default.
-
-The [README signing keys workflow](.github/workflows/readme-signing-keys.yml) refreshes the short identifiers when the public key files change.
 
 ### Install from a package manager
 
@@ -777,3 +751,29 @@ build/bin/benchmarks "[benchmark]"
   to the ANSI color codes.
 
 - We don't really save bandwidth by sending color ascii video. I did the math with Claude Code.
+
+## Verify release signatures
+
+<!-- release-signing-keys:start -->
+
+- **OpenPGP** (key ID `B95124621822044A`). [Public key](deploy/crypto/release-signing-openpgp-ed25519.asc)
+- **macOS installer** (SHA-256 prefix `ECA145DA7333808C`). [Public certificate](deploy/crypto/macos-installer-signing-x509-rsa.pem)
+
+<!-- release-signing-keys:end -->
+
+Match the full fingerprint against the one in the release notes before verifying
+a download. Each `.asc` signs the release asset with the same filename minus
+`.asc`. [Release notes and verification examples](https://github.com/zfogg/ascii-chat/releases/latest#signing-keys-and-verification)
+
+```bash
+gpg --show-keys --fingerprint release-signing-openpgp-ed25519.asc
+gpg --import release-signing-openpgp-ed25519.asc
+gpg --verify ascii-chat-0.16.118-Linux-amd64.sh.asc ascii-chat-0.16.118-Linux-amd64.sh
+```
+
+Replace the example filenames with the asset and signature you downloaded.
+For macOS installers with an embedded signature, use
+`pkgutil --check-signature path/to/installer.pkg` and compare the certificate’s
+SHA-256 fingerprint. macOS reports the self-signed certificate as untrusted by default.
+
+The [README signing keys workflow](.github/workflows/readme-signing-keys.yml) refreshes the short identifiers when the public key files change.
