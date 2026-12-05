@@ -146,9 +146,7 @@ asciichat_error_t zalgo_apply(const char *input, size_t length, int level, size_
       col = 0;
     } else if (c == '\t') {
       col = (col / 8 + 1) * 8;
-    } else if ((c >= 0x20 && c < 0x7f) ||
-               (c == 0xe2 && i + 1 < n && (unsigned char)expanded[i] >= 0xa0 && (unsigned char)expanded[i] <= 0xa3 &&
-                ((unsigned char)expanded[i + 1] & 0xc0u) == 0x80u)) {
+    } else if ((c >= 0x20 && c < 0x7f) || (c == 0xe2 && i + 1 < n && (unsigned char)expanded[i] >= 0xa0 && (unsigned char)expanded[i] <= 0xa3 && ((unsigned char)expanded[i + 1] & 0xc0u) == 0x80u)) {
       bool blank = c == ' ';
       if (c == 0xe2) {
         blank = (unsigned char)expanded[i] == 0xa0 && (unsigned char)expanded[i + 1] == 0x80;

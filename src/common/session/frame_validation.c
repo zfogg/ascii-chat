@@ -211,8 +211,8 @@ asciichat_error_t frame_render_contract_decode(const void *wire, size_t availabl
   memcpy(fields, wire, sizeof(fields));
   for (size_t i = 0; i < 5; ++i)
     fields[i] = NET_TO_HOST_U32(fields[i]);
-  if (fields[0] != FRAME_RENDER_CONTRACT_SCHEMA || fields[2] > RENDER_MODE_HALF_BLOCK || (fields[3] & ~(FRAME_RENDER_CONTRACT_RAIN | FRAME_RENDER_CONTRACT_GRID | FRAME_RENDER_CONTRACT_BRAILLE)) || !fields[4] || fields[4] > 255 ||
-      fields[4] > available - FRAME_RENDER_CONTRACT_HEADER)
+  if (fields[0] != FRAME_RENDER_CONTRACT_SCHEMA || fields[2] > RENDER_MODE_HALF_BLOCK || (fields[3] & ~(FRAME_RENDER_CONTRACT_RAIN | FRAME_RENDER_CONTRACT_GRID | FRAME_RENDER_CONTRACT_BRAILLE)) ||
+      !fields[4] || fields[4] > 255 || fields[4] > available - FRAME_RENDER_CONTRACT_HEADER)
     return SET_ERRNO(ERROR_INVALID_FRAME, "Invalid rendered frame contract schema/mode/effects/palette length");
   memset(settings, 0, sizeof(*settings));
   settings->revision = fields[1];

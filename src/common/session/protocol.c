@@ -35,8 +35,7 @@ static void receive_frame(const ascii_frame_packet_t *header, const void *data, 
       return;
     data = (const uint8_t *)data + prefix;
     length -= prefix;
-    if (contract.revision && contract.revision == protocol->settings_revision && protocol->effective_render_settings.palette[0] &&
-        protocol->effective_render_settings.caps.utf8_support &&
+    if (contract.revision && contract.revision == protocol->settings_revision && protocol->effective_render_settings.palette[0] && protocol->effective_render_settings.caps.utf8_support &&
         (strcmp(contract.palette, protocol->effective_render_settings.palette) != 0 ||
          (contract.caps.palette_type == PALETTE_BRAILLE) != (protocol->effective_render_settings.caps.palette_type == PALETTE_BRAILLE))) {
       protocol->callback_result = SET_ERRNO(ERROR_INVALID_FRAME, "Frame palette contradicts acknowledged revision");
