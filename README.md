@@ -56,6 +56,7 @@ https://github.com/user-attachments/assets/98ea116a-627a-4f4f-a33e-47854473cdf2
   - [Code Coverage](#code-coverage)
   - [Table of Contents](#table-of-contents)
   - [Get ascii-chat](#get-ascii-chat)
+    - [Verify release signatures](#verify-release-signatures)
   - [Build From Source](#build-from-source)
   - [Usage and --flags](#usage-and---flags)
   - [MCP Server](#mcp-server)
@@ -127,6 +128,20 @@ On ARM64, use `ascii-chat-arm64`. Development packages are `libasciichat` and
 - All downloads: [GitHub Releases](https://github.com/zfogg/ascii-chat/releases)
 - Documentation: **[ascii-chat.com/man3](https://ascii-chat.com/man3)** — C library API reference and man3 pages
 - Source installation: follow the [Build from source](#build-from-source) steps
+
+### Verify release signatures
+
+Download the release asset and its matching `.asc` signature from GitHub Releases. Download the [release signing public key](release-signing-key.asc).
+
+Check that the key fingerprint is `F315D1B948F33B2102FBD7B6B95124621822044A`.
+
+```bash
+gpg --show-keys --fingerprint release-signing-key.asc
+gpg --import release-signing-key.asc
+gpg --verify ascii-chat-0.16.118-Linux-amd64.sh.asc ascii-chat-0.16.118-Linux-amd64.sh
+```
+
+Replace the example filenames with the asset and signature you downloaded.
 
 ## Build From Source
 
