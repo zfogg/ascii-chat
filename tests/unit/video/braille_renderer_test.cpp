@@ -1,6 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <ascii-chat/common.h>
 #include <ascii-chat/options/parsers.h>
+#include <ascii-chat/options/runtime.h>
 #include <ascii-chat/options/validation.h>
 #include <initializer_list>
 #include <ascii-chat/video/ascii/ascii.h>
@@ -77,10 +78,12 @@ TEST_CASE("Braille selection resolves both names and requires UTF-8", "[unit][br
   CHECK(validate_glyph_palette(&options) == ERROR_USAGE);
 
   options.renderer = ASCII_RENDERER_LUMINANCE;
+  options.renderer_explicit = true;
   CHECK(resolve_render_palette(&options, true, true) == ERROR_USAGE);
 
   options = options_t_new();
   options.renderer = ASCII_RENDERER_BRAILLE;
+  options.renderer_explicit = true;
   REQUIRE(resolve_render_palette(&options, true, false) == ASCIICHAT_OK);
   CHECK(options.palette_type == PALETTE_BRAILLE);
 
@@ -89,6 +92,59 @@ TEST_CASE("Braille selection resolves both names and requires UTF-8", "[unit][br
   terminal_capabilities_t caps = {};
   caps.palette_type = PALETTE_BRAILLE;
   CHECK(ascii_convert_with_buffers(&image, 1, 1, &caps, false, false, PALETTE_BRAILLE_CONTRACT, false, nullptr, nullptr) == nullptr);
+}
+
+TEST_CASE("Runtime Braille palette changes restore only automatic renderers", "[unit][braille]") {
+  options_t current = options_t_new();
+  options_t next = {};
+  options_edit_t edit = {.name = "palette_type", .type = OPTIONS_VALUE_INT, .operation = OPTIONS_ASSIGN, .value = {.integer = PALETTE_BRAILLE}};
+  const options_patch_t patch = {.edits = &edit, .count = 1, .expected_revision = OPTIONS_REVISION_ANY, .origin = OPTIONS_ORIGIN_LOCAL};
+
+  for (ascii_renderer_t renderer : {ASCII_RENDERER_GLYPH, ASCII_RENDERER_LUMINANCE}) {
+    CAPTURE(renderer);
+    current = options_t_new();
+    current.renderer = renderer;
+    edit.value.integer = PALETTE_BRAILLE;
+    REQUIRE(options_prepare_patch(&current, &patch, &next, false) == ASCIICHAT_OK);
+    CHECK(next.renderer == ASCII_RENDERER_BRAILLE);
+    CHECK_FALSE(next.renderer_explicit);
+
+    current = next;
+    edit.value.integer = PALETTE_STANDARD;
+    REQUIRE(options_prepare_patch(&current, &patch, &next, false) == ASCIICHAT_OK);
+    CHECK(next.renderer == renderer);
+    CHECK_FALSE(next.renderer_explicit);
+  }
+
+  // Even selecting the default renderer explicitly gives it priority.
+  current = options_t_new();
+  edit.name = "renderer";
+  edit.value.integer = ASCII_RENDERER_GLYPH;
+  REQUIRE(options_prepare_patch(&current, &patch, &next, false) == ASCIICHAT_OK);
+  REQUIRE(next.renderer_explicit);
+  current = next;
+  edit.name = "palette_type";
+  edit.value.integer = PALETTE_BRAILLE;
+  CHECK(options_prepare_patch(&current, &patch, &next, false) == ERROR_USAGE);
+
+  // A renderer edit can supersede a previous automatic selection.
+  current = options_t_new();
+  REQUIRE(options_prepare_patch(&current, &patch, &next, false) == ASCIICHAT_OK);
+  current = next;
+  edit.name = "renderer";
+  edit.value.integer = ASCII_RENDERER_LUMINANCE;
+  REQUIRE(options_prepare_patch(&current, &patch, &next, false) == ASCIICHAT_OK);
+  CHECK(next.renderer == ASCII_RENDERER_LUMINANCE);
+  CHECK(next.palette_type == PALETTE_STANDARD);
+  REQUIRE(next.renderer_explicit);
+
+  current = next;
+  edit.value.integer = ASCII_RENDERER_BRAILLE;
+  REQUIRE(options_prepare_patch(&current, &patch, &next, false) == ASCIICHAT_OK);
+  current = next;
+  edit.name = "palette_type";
+  edit.value.integer = PALETTE_STANDARD;
+  CHECK(options_prepare_patch(&current, &patch, &next, false) == ERROR_USAGE);
 }
 
 TEST_CASE("Braille retains equi-luminant color edges on light and dark terminals", "[unit][braille]") {

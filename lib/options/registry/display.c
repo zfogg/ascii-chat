@@ -52,17 +52,13 @@ static bool parse_explicit_palette(const char *arg, void *dest, char **error_msg
 }
 
 static bool parse_ascii_renderer(const char *arg, void *dest, char **error_msg) {
-  if (arg && dest && strcmp(arg, "luminance") == 0) {
-    *(ascii_renderer_t *)dest = ASCII_RENDERER_LUMINANCE;
-    return true;
-  }
-  if (arg && dest && strcmp(arg, "glyph") == 0) {
-    *(ascii_renderer_t *)dest = ASCII_RENDERER_GLYPH;
-    return true;
-  }
-  if (arg && dest && strcmp(arg, "braille") == 0) {
-    *(ascii_renderer_t *)dest = ASCII_RENDERER_BRAILLE;
-    return true;
+  for (size_t i = 0; arg && dest && renderer_values[i]; ++i) {
+    if (strcmp(arg, renderer_values[i]) == 0) {
+      options_t *opts = (options_t *)((char *)dest - offsetof(options_t, renderer));
+      opts->renderer = (ascii_renderer_t)renderer_integers[i];
+      opts->renderer_explicit = true;
+      return true;
+    }
   }
   if (error_msg)
     *error_msg = platform_strdup("--renderer requires luminance, glyph, or braille");

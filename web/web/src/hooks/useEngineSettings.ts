@@ -109,6 +109,8 @@ export function useEngineSettings(
           : numeric("renderer") === TextRenderer.Glyph
             ? "glyph"
             : "luminance";
+    if (changed("renderer_explicit"))
+      next.rendererExplicit = !!values["renderer_explicit"];
     if (changed("stabilize")) next.stabilize = !!values["stabilize"];
     if (changed("palette_type"))
       next.palette = paletteName(numeric("palette_type"));

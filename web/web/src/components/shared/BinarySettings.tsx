@@ -44,6 +44,7 @@ export interface BinarySettingsConfig {
   colorFilter: ColorFilter;
   palette: Palette;
   renderer?: "luminance" | "glyph" | "braille";
+  rendererExplicit?: boolean;
   stabilize?: boolean;
   stabilizeExplicit?: boolean;
   paletteExplicit?: boolean;
@@ -480,11 +481,7 @@ export function BinarySettings({
                     renderer: e.target.value as NonNullable<
                       BinarySettingsConfig["renderer"]
                     >,
-                    ...(e.target.value === "braille"
-                      ? { palette: "braille", paletteExplicit: true }
-                      : config.palette === "braille"
-                        ? { palette: "standard", paletteExplicit: false }
-                        : {}),
+                    rendererExplicit: true,
                   })
                 }
                 disabled={disabled}
@@ -502,7 +499,9 @@ export function BinarySettings({
             text={
               disabled
                 ? LOCKED_SETTINGS_HELP
-                : "Enter characters from darkest to brightest. Typing selects Custom after 750 ms."
+                : config.rendererExplicit
+                  ? "Braille works with the Braille renderer. To switch to or from Braille, change the render algorithm first."
+                  : "Enter characters from darkest to brightest. Typing selects Custom after 750 ms."
             }
           >
             <div className="flex-1 min-w-[200px]">
@@ -537,16 +536,14 @@ export function BinarySettings({
                   } else {
                     updateConfig({
                       palette: e.target.value as Palette,
-                      ...(e.target.value === "braille"
-                        ? { renderer: "braille" }
-                        : config.renderer === "braille"
-                          ? { renderer: "luminance" }
-                          : {}),
                       paletteExplicit: true,
                     });
                   }
                 }}
-                disabled={disabled}
+                disabled={
+                  disabled ||
+                  (config.rendererExplicit && config.renderer === "braille")
+                }
                 className="w-full px-2 py-1 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg focus:outline-none focus:border-terminal-4"
               >
                 {config.renderer === "glyph" && (
@@ -559,7 +556,14 @@ export function BinarySettings({
                 <option value="digital">Digital</option>
                 <option value="minimal">Minimal</option>
                 <option value="cool">Cool</option>
-                <option value="braille">Braille</option>
+                <option
+                  value="braille"
+                  disabled={
+                    config.rendererExplicit && config.renderer !== "braille"
+                  }
+                >
+                  Braille
+                </option>
                 <option value="custom">Custom</option>
               </select>
             </div>

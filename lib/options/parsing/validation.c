@@ -22,18 +22,21 @@
 #include <ascii-chat/video/ascii/render/render.h>
 #include <ascii-chat/options/options.h>
 
-asciichat_error_t resolve_render_palette(options_t *opts, bool renderer_explicit, bool palette_explicit) {
+asciichat_error_t resolve_render_palette(options_t *opts, bool renderer_selected, bool palette_selected) {
   bool braille_renderer = opts->renderer == ASCII_RENDERER_BRAILLE;
   bool braille_palette = opts->palette_type == PALETTE_BRAILLE;
   if (braille_renderer == braille_palette)
     return ASCIICHAT_OK;
-  if (renderer_explicit && palette_explicit)
-    return SET_ERRNO(ERROR_USAGE, braille_palette ? "--palette braille conflicts with a different --renderer" : "--renderer braille conflicts with a different --palette");
-  if (renderer_explicit || (!palette_explicit && braille_renderer)) {
+  if (opts->renderer_explicit) {
+    if (!renderer_selected || palette_selected)
+      return SET_ERRNO(ERROR_USAGE, braille_palette ? "--palette braille conflicts with a different --renderer" : "--renderer braille conflicts with a different --palette");
     opts->palette_type = braille_renderer ? PALETTE_BRAILLE : PALETTE_STANDARD;
     opts->palette_explicit = braille_renderer;
+  } else if (braille_palette) {
+    opts->renderer_before_braille = opts->renderer;
+    opts->renderer = ASCII_RENDERER_BRAILLE;
   } else {
-    opts->renderer = braille_palette ? ASCII_RENDERER_BRAILLE : ASCII_RENDERER_LUMINANCE;
+    opts->renderer = opts->renderer_before_braille;
   }
   return ASCIICHAT_OK;
 }

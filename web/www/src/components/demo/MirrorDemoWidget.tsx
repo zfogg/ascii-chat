@@ -86,13 +86,8 @@ function applyDemoOption(
       settings.colorFilter ??
       colorFilterValues[defaultBrowserSettings.colorFilter],
     render_mode: settings.renderMode ?? defaultBrowserSettings.renderMode,
-    renderer:
-      settings.renderer ??
-      (settings.palette === "braille"
-        ? TextRenderer.Braille
-        : defaultBrowserSettings.renderer === "glyph"
-          ? TextRenderer.Glyph
-          : TextRenderer.Luminance),
+    renderer: settings.renderer ?? TextRenderer.Glyph,
+    renderer_explicit: settings.renderer !== undefined,
     stabilize: settings.stabilize ?? defaultBrowserSettings.stabilize,
     palette_type:
       settings.paletteChars !== undefined

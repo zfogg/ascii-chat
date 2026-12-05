@@ -111,8 +111,15 @@ test("the mirror palette and renderer controls select and clear Braille together
   });
   await palette.selectOption("braille");
   await expect(renderer).toHaveValue("braille");
+  await expect(page).not.toHaveURL(/[?&]renderer=/);
+  await palette.selectOption("blocks");
+  await expect(renderer).toHaveValue("glyph");
+  await palette.selectOption("braille");
+  await expect(renderer).toHaveValue("braille");
   await renderer.selectOption("luminance");
   await expect(palette).toHaveValue("standard");
+  await expect(palette.locator('option[value="braille"]')).toBeDisabled();
   await renderer.selectOption("braille");
   await expect(palette).toHaveValue("braille");
+  await expect(palette).toBeDisabled();
 });

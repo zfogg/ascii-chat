@@ -48,7 +48,8 @@ function readFields(
       if (
         name === "renderer" &&
         result[name] !== "luminance" &&
-        result[name] !== "glyph"
+        result[name] !== "glyph" &&
+        result[name] !== "braille"
       )
         result[name] = initial;
       if (name === "zalgo" || name === "renderMode") {
@@ -62,6 +63,13 @@ function readFields(
           result[name] = initial;
       }
     }
+  }
+  if ("rendererExplicit" in defaults) {
+    const renderer = params.get(prefix + "renderer");
+    result["rendererExplicit"] =
+      renderer === "luminance" ||
+      renderer === "glyph" ||
+      renderer === "braille";
   }
   // Selection maps use dynamic service names, with string IDs as their values.
   if (prefix && Object.keys(defaults).length === 0) {
@@ -80,6 +88,15 @@ function writeFields(
 ): void {
   for (const [name, value] of Object.entries(values)) {
     const key = prefix + name;
+    if (name === "rendererExplicit") continue;
+    if (
+      name === "renderer" &&
+      typeof values["rendererExplicit"] === "boolean"
+    ) {
+      if (values["rendererExplicit"]) params.set(key, String(value));
+      else params.delete(key);
+      continue;
+    }
     if (isRecord(value)) {
       const previousKeys = Array.from(params.keys()).filter((existing) =>
         existing.startsWith(`${key}.`),
