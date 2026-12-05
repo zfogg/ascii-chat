@@ -131,7 +131,7 @@ export class VideoUploadEncoder {
     const generation = this.generation;
     if (!VideoUploadEncoder.isSupported())
       throw new Error(
-        `${this.label} encoding is unsupported: WebCodecs VideoEncoder is unavailable. Use ?encoding=raw.`,
+        `${this.label} encoding is unsupported: WebCodecs VideoEncoder is unavailable. Use ?codec=raw.`,
       );
     const config = VideoUploadEncoder.configuration(
       this.codec,
@@ -149,7 +149,7 @@ export class VideoUploadEncoder {
         return;
       }
       throw new Error(
-        `${this.label} encoding is unsupported by this browser/device for the requested video size and frame rate. Use ?encoding=raw.`,
+        `${this.label} encoding is unsupported by this browser/device for the requested video size and frame rate. Use ?codec=raw.`,
       );
     }
     // The old encoder remains authoritative until a supported replacement has
@@ -177,7 +177,7 @@ export class VideoUploadEncoder {
             )
           )
             throw new Error(
-              `Browser did not produce ${this.label} Annex B video. Use ?encoding=raw.`,
+              `Browser did not produce ${this.label} Annex B video. Use ?codec=raw.`,
             );
           this.output({
             timestamp: chunk.timestamp,
@@ -206,7 +206,7 @@ export class VideoUploadEncoder {
         return;
       }
       throw new Error(
-        `${this.label} encoder initialization failed: ${String(error)} Use ?encoding=raw.`,
+        `${this.label} encoder initialization failed: ${String(error)} Use ?codec=raw.`,
         { cause: error },
       );
     }

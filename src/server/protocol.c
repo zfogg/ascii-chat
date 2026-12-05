@@ -151,6 +151,7 @@
 #include <ascii-chat/network/frame_validator.h>
 #include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/acip/server.h>
+#include <ascii-chat/video/h265/decoder.h>
 #include <ascii-chat/util/format.h>
 #include <libplatform/system.h>
 #include <ascii-chat/audio/opus.h>
@@ -1722,6 +1723,7 @@ int send_server_state_to_client(client_info_t *client) {
   net_state.connected_client_count = HOST_TO_NET_U32(state.connected_client_count);
   net_state.active_client_count = HOST_TO_NET_U32(state.active_client_count);
   memset(net_state.reserved, 0, sizeof(net_state.reserved));
+  net_state.video_decode_capabilities = HOST_TO_NET_U32(video_rgb_decoder_capabilities());
 
   // Send server state via ACIP transport
   // Protect socket writes with send_mutex to prevent race with send_thread.

@@ -233,6 +233,7 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
               }
             },
             after,
+            conn.hostVideoCodecCapabilities,
           );
       if (
         !avState.current(generation) ||
@@ -369,7 +370,7 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
               if (encodingPreference !== "auto") {
                 stopWebcam();
                 setError(
-                  `${failedLabel} encoding failed: ${String(error)} Use ?encoding=raw.`,
+                  `${failedLabel} encoding failed: ${String(error)} Use ?codec=raw.`,
                 );
               } else {
                 captureReadyRef.current = false;

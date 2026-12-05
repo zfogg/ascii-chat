@@ -39,6 +39,7 @@
  * @version 1.0
  */
 
+#include <recast/defer.h>
 #include <ascii-chat/tui/notice.h>
 
 #include "main.h"
@@ -59,6 +60,7 @@
 #include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/packet/parsing.h>
 #include <ascii-chat/buffer.h>
+#include <ascii-chat/video/h265/encoder.h>
 #include <ascii-chat/otel.h>
 #include <ascii-chat/app_callbacks.h>
 #include <libplatform/terminal.h>
@@ -94,6 +96,7 @@ typedef struct {
   acip_transport_t *transport;
   session_display_ctx_t *display;
   atomic_t running;
+  atomic_t host_video_caps;
   asciichat_error_t result;
   audio_context_t *audio;
   client_audio_pipeline_t *audio_pipeline;
@@ -274,6 +277,11 @@ static void discovery_host_pong(void *arg) {
 static asciichat_error_t discovery_media_packet(network_connection_t *network, packet_type_t type, const void *payload, size_t length, void *arg) {
   (void)network;
   discovery_video_receiver_t *receiver = arg;
+  if (type == PACKET_TYPE_SERVER_STATE && length == sizeof(server_state_packet_t)) {
+    server_state_packet_t state;
+    memcpy(&state, payload, sizeof(state));
+    atomic_store_u64(&receiver->host_video_caps, NET_TO_HOST_U32(state.video_decode_capabilities) | VIDEO_CODEC_CAP_RGBA);
+  }
   return session_protocol_dispatch(&receiver->protocol, type, payload, length);
 }
 static void *discovery_video_receive_thread(void *arg) {
@@ -665,6 +673,17 @@ role_dispatch:
     acip_transport_t *transport = session_participant_get_transport(participant);
     if (transport) {
       bool quic_disconnected = false;
+      bool fatal_video = false;
+      const char *preference = GET_OPTION(video_codec);
+      const bool automatic_codec = strcmp(preference, "auto") == 0;
+      const video_codec_t requested_codec = strcmp(preference, "raw") == 0 ? VIDEO_CODEC_RGBA : strcmp(preference, "h264") == 0 ? VIDEO_CODEC_H264 : VIDEO_CODEC_H265;
+      h265_encoder_t *encoder = NULL;
+      buffer_workspace_t video_output = {0};
+      uint32_t failed_codecs = 0;
+      video_codec_t selected = VIDEO_CODEC_RGBA;
+      const uint64_t codec_deadline = time_get_ns() + 2 * NS_PER_SEC_INT;
+      defer(h265_encoder_destroy(encoder));
+      defer(buffer_workspace_destroy(&video_output));
       bool enable_audio = GET_OPTION(audio_enabled);
       log_info("Discovery participant audio: %s", enable_audio ? "enabled" : "disabled");
       uint64_t advertised_revision = UINT64_MAX;
@@ -685,6 +704,7 @@ role_dispatch:
           (acip_client_callbacks_t){.on_pong = discovery_host_pong, .app_ctx = g_discovery});
       audio_context_t audio = {0};
       session_connection_init(&receiver.connection, (session_connection_ops_t){discovery_media_interrupt, discovery_media_join, discovery_media_release}, &receiver);
+      NAMED_REGISTER_ATOMIC(&receiver.host_video_caps, "discovery.host_video_caps", NULL);
       NAMED_REGISTER_ATOMIC(&receiver.running, "discovery.media_running", NULL);
       NAMED_REGISTER_ATOMIC(&receiver.connection.state, "discovery.media_state", NULL);
       if (enable_audio) {
@@ -759,7 +779,50 @@ role_dispatch:
           if (processed) {
             processing_end = time_get_ns();
             send_start = processing_end;
-            result = acip_send_image_frame(transport, processed->pixels, processed->w, processed->h, PIXEL_FORMAT_RGB);
+            const uint32_t receive_caps = (uint32_t)atomic_load_u64(&receiver.host_video_caps);
+            const uint32_t usable_caps = receive_caps & ~failed_codecs;
+            video_codec_t codec = requested_codec;
+            if (automatic_codec) {
+              codec = VIDEO_CODEC_RGBA;
+              if ((usable_caps & VIDEO_CODEC_CAP_H265) && video_encoder_is_available(VIDEO_CODEC_H265))
+                codec = VIDEO_CODEC_H265;
+              else if ((usable_caps & VIDEO_CODEC_CAP_H264) && video_encoder_is_available(VIDEO_CODEC_H264))
+                codec = VIDEO_CODEC_H264;
+            }
+            if (codec != selected) {
+              h265_encoder_destroy(encoder);
+              encoder = NULL;
+              selected = codec;
+            }
+            if (!receive_caps && requested_codec != VIDEO_CODEC_RGBA && time_get_ns() < codec_deadline) {
+              // Continue processing signaling while waiting for the host's first SERVER_STATE.
+              result = ASCIICHAT_OK;
+            } else if (codec == VIDEO_CODEC_RGBA) {
+              result = acip_send_image_frame(transport, processed->pixels, processed->w, processed->h, PIXEL_FORMAT_RGB);
+            } else if (!VIDEO_CODEC_SUPPORTED(usable_caps, codec)) {
+              fatal_video = true;
+              result = SET_ERRNO(ERROR_NOT_SUPPORTED, "Discovery host does not advertise %s uploads", codec == VIDEO_CODEC_H264 ? "H.264" : "HEVC");
+            } else {
+              bool encoding_failed = false;
+              if (!encoder) {
+                encoder = video_encoder_create(codec, (uint16_t)processed->w, (uint16_t)processed->h);
+                if (encoder)
+                  log_info("Discovery upload codec: %s", codec == VIDEO_CODEC_H264 ? "H.264" : "HEVC");
+              }
+              if (encoder)
+                result = acip_send_image_frame_encoded(transport, encoder, codec, processed->pixels, processed->w, processed->h, &video_output, &encoding_failed);
+              else {
+                result = GET_ERRNO();
+                encoding_failed = true;
+              }
+              if (encoding_failed && !automatic_codec)
+                fatal_video = true;
+              if (encoding_failed && automatic_codec) {
+                LOG_ERRNO_IF_SET("Trying another discovery upload codec");
+                failed_codecs |= (uint32_t)1 << codec;
+                result = ASCIICHAT_OK;
+              }
+            }
             send_end = time_get_ns();
             image_destroy(processed);
             if (result != ASCIICHAT_OK)
@@ -799,8 +862,11 @@ role_dispatch:
         LOG_ERRNO_IF_SET("Waiting for discovery media workers");
         platform_sleep_ms(10);
       }
+      NAMED_UNREGISTER(&receiver.host_video_caps);
       NAMED_UNREGISTER(&receiver.running);
       NAMED_UNREGISTER(&receiver.connection.state);
+      if (fatal_video)
+        return result;
       bool quic_recoverable = acip_transport_get_type(transport) == ACIP_TRANSPORT_QUIC && (quic_disconnected || g_discovery->handoff_pending || g_discovery->state == DISCOVERY_STATE_MIGRATING) &&
                               (g_discovery->state == DISCOVERY_STATE_ACTIVE || g_discovery->state == DISCOVERY_STATE_MIGRATING) &&
                               (receiver.result == ASCIICHAT_OK || receiver.result == ERROR_NETWORK || receiver.result == ERROR_NETWORK_TIMEOUT) &&

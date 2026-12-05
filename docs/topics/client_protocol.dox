@@ -132,4 +132,17 @@
  * @see src/client/protocol.c
  * @see src/client/protocol.h
  * @see @ref topic_client "Client Overview"
+ *
+ * @section discovery_video Discovery upload codecs
+ *
+ * On joining a discovery host, the participant receives SERVER_STATE over the
+ * authenticated connection. Its first reserved 32-bit word optionally carries
+ * the host's network-order VIDEO_CODEC_CAP_* receive mask. Zero represents a
+ * legacy advertisement. Packet widths and other reserved words keep their
+ * existing encoding. Discovery CLI auto mode uses HEVC, H.264, then raw RGB,
+ * subject to the host's mask and the local encoder. A legacy host permits raw
+ * CLI uploads. An explicit CLI codec reports failure when unavailable.
+ * Handoff creates a new connection and selects against the new host's mask.
+ * Both codecs use their existing ACIP Annex B upload packets. The discovery
+ * host decodes each participant's stream before composing ASCII.
  */

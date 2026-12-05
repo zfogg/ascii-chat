@@ -95,6 +95,7 @@ export class WebRTCSession implements ClientSession {
   private securitySession: BrowserSession | null = null;
   private joined: JoinedSession | null = null;
   private state = ConnectionState.DISCONNECTED;
+  hostVideoCodecCapabilities?: number;
   private stateCallback: ((state: ConnectionState) => void) | null = null;
   private packetCallback:
     | ((packet: ParsedPacket, payload: Uint8Array) => void)
@@ -115,6 +116,18 @@ export class WebRTCSession implements ClientSession {
    * initial SERVER_STATE packet is sent after that registration, so it is the
    * protocol-ready acknowledgement for browser control traffic.
    */
+  private recordHostVideoCapabilities(payload: Uint8Array): void {
+    if (payload.byteLength !== 32) return;
+    // SERVER_STATE keeps its fixed payload size. Zero is a legacy host.
+    const mask = new DataView(
+      payload.buffer,
+      payload.byteOffset,
+      payload.byteLength,
+    ).getUint32(8, false);
+    if (mask) this.hostVideoCodecCapabilities = mask;
+    else delete this.hostVideoCodecCapabilities;
+  }
+
   private completeConnection(): void {
     if (this.closed || this.state === ConnectionState.CONNECTED) return;
     if (this.disconnectedTimer) clearTimeout(this.disconnectedTimer);
@@ -340,7 +353,10 @@ export class WebRTCSession implements ClientSession {
       if (packet.type === PacketType.PING)
         session.sendPacket(PacketType.PONG, payload);
       else {
-        if (packet.type === PacketType.SERVER_STATE) this.completeConnection();
+        if (packet.type === PacketType.SERVER_STATE) {
+          this.recordHostVideoCapabilities(payload);
+          this.completeConnection();
+        }
         this.packetCallback?.(packet, payload);
       }
     });
@@ -474,6 +490,8 @@ export class WebRTCSession implements ClientSession {
               // SERVER_STATE. The first valid ASCII frame proves the data
               // channel and protocol callback are ready, so do not leave
               // the browser stuck in the connection timeout.
+              if (packet.type === PacketType.SERVER_STATE)
+                this.recordHostVideoCapabilities(bytes.subarray(22));
               if (
                 packet.type === PacketType.SERVER_STATE ||
                 packet.type === PacketType.ASCII_FRAME
@@ -544,6 +562,7 @@ export class WebRTCSession implements ClientSession {
     this.closePeer();
     this.joined.hostId = id;
     // Endpoint advertisements belong to the previous host.
+    delete this.hostVideoCodecCapabilities;
     delete this.joined.webtransportUrl;
     delete this.joined.quicPort;
     if (id.every((value, i) => value === this.joined!.participantId[i])) {

@@ -16,10 +16,10 @@ set(X265_VERSION "4.1")
 set(X265_HASH "7d23cdcdbd510728202c0dfbf7c51eda26a395de2096c504c2b10d6035711102")
 
 # =============================================================================
-# Windows: x265 not needed (vcpkg FFmpeg is built without libx265)
+# Windows: x265 supplied through the vcpkg FFmpeg feature
 # =============================================================================
 if(WIN32)
-    message(STATUS "⚠ x265 not needed on Windows (vcpkg FFmpeg uses built-in codecs)")
+    message(STATUS "⚠ x265 supplied by vcpkg FFmpeg")
     add_library(asciichat-x265 INTERFACE)
     return()
 endif()

@@ -623,7 +623,7 @@ for (const mode of ["client", "discovery"] as const)
       width: "80",
       height: "24",
       targetFps: "15",
-      encoding: "raw",
+      codec: "raw",
       colorMode: "truecolor",
     });
     try {

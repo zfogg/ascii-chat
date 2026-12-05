@@ -210,17 +210,17 @@ rebuilds so an open page keeps using matching JavaScript and WASM files.
 
 ## Network video encoding
 
-Both `/client` (WebSocket) and `/discovery` (WebRTC) accept `?encoding=`:
+Both `/client` (WebSocket) and `/discovery` (WebRTC) accept `?codec=`:
 
 - `hevc`: require browser HEVC/H.265 encoding. `hvec` and `h265` are aliases.
   If the browser/device cannot encode the requested configuration, capture stops
-  with a visible error and a suggestion to use `?encoding=raw`. It never silently
+  with a visible error and a suggestion to use `?codec=raw`. It never silently
   sends raw frames for an explicit HEVC request.
 - `H.264`: require browser AVC/H.264 encoding. `h264`, `avc`, and `x264` are aliases (case-insensitive). The native host must include the H.264 network decoder from this change.
 - `raw`: send RGB24 pixel frames without invoking WebCodecs.
 - `auto` (default): try HEVC, then H.264, then raw pixels. Runtime encoder failures advance through the same order. Explicit codec choices never silently fall back.
 
-Examples: `/client?encoding=hevc` and `/discovery?encoding=raw&session=blue-mountain-tiger`.
+Examples: `/client?codec=hevc` and `/discovery?codec=raw&session=blue-mountain-tiger`.
 Invalid values show an error. Mirror mode is local and does not use this setting.
 Compressed-video support is detected with `VideoEncoder.isConfigSupported` for the actual
 size/frame rate and Annex B output; having HEVC playback support is insufficient.
@@ -229,7 +229,7 @@ and renders ASCII. Return traffic remains ASCII frames.
 
 Device setup includes a **Video encoding** selector containing the codecs this browser can encode. It initially selects the best available codec. `useVideoEncodings()` shares capability probing, the supported list, the best/current selection, and encoder creation between the connection, capture, and modal paths.
 
-Selection precedence is `?encoding=` > saved preference > automatic. Pressing **Done** after changing the selector saves `ascii-chat.video-encoding` in local storage and updates the URL. Opening the modal, accepting its unchanged selection, cancelling, and visiting a URL override do not save an encoding. Removing the query override restores the saved preference. A saved or forced codec that becomes unavailable produces an error instead of silently changing the preference.
+Selection precedence is `?codec=` > saved preference > automatic. Pressing **Done** after changing the selector saves `ascii-chat.video-encoding` in local storage and updates the URL. Opening the modal, accepting its unchanged selection, cancelling, and visiting a URL override do not save an encoding. Removing the query override restores the saved preference. A saved or forced codec that becomes unavailable produces an error instead of silently changing the preference.
 
 Browsers use their WebCodecs H.264 encoder. The native host decodes the AVC Annex B stream with FFmpeg; it is compatible with libx264 output. Native recording/export already uses libx264 when available. No libx264 WASM download is required.
 

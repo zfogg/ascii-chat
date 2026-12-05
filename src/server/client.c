@@ -70,11 +70,7 @@
 #include <ascii-chat/log/io.h>
 
 // FFmpeg headers for H.265 decoding
-#include <libavcodec/avcodec.h>
-#include <libavutil/frame.h>
-#include <libavutil/imgutils.h>
-#include <libavutil/pixfmt.h>
-#include <libswscale/swscale.h>
+#include <ascii-chat/video/h265/decoder.h>
 
 // Debug flags
 #define DEBUG_NETWORK 1
@@ -317,6 +313,7 @@ static int start_client_threads(server_context_t *server_ctx, client_info_t *cli
   net_state.connected_client_count = HOST_TO_NET_U32(state.connected_client_count);
   net_state.active_client_count = HOST_TO_NET_U32(state.active_client_count);
   memset(net_state.reserved, 0, sizeof(net_state.reserved));
+  net_state.video_decode_capabilities = HOST_TO_NET_U32(video_rgb_decoder_capabilities());
 
   // Send initial server state via ACIP transport
   asciichat_error_t packet_result = acip_send_server_state(client->transport, &net_state);
@@ -749,6 +746,7 @@ static server_state_packet_t server_state_snapshot(void) {
       ++active;
   state.connected_client_count = HOST_TO_NET_U32(g_client_manager.client_count);
   state.active_client_count = HOST_TO_NET_U32(active);
+  state.video_decode_capabilities = HOST_TO_NET_U32(video_rgb_decoder_capabilities());
   rwlock_rdunlock(&g_client_manager_rwlock);
   return state;
 }
@@ -807,22 +805,8 @@ void cleanup_client_media_buffers(client_info_t *client) {
   }
 
   // Clean up video decoder (persistent per-client decoder)
-  if (client->video_decoder_ctx) {
-    avcodec_free_context((AVCodecContext **)&client->video_decoder_ctx);
-    client->video_decoder_ctx = NULL;
-  }
-  if (client->video_decode_frame) {
-    av_frame_free((AVFrame **)&client->video_decode_frame);
-    client->video_decode_frame = NULL;
-  }
-  if (client->video_rgb_frame) {
-    av_frame_free((AVFrame **)&client->video_rgb_frame);
-    client->video_rgb_frame = NULL;
-  }
-  if (client->video_sws_ctx) {
-    sws_freeContext(client->video_sws_ctx);
-    client->video_sws_ctx = NULL;
-  }
+  video_rgb_decoder_destroy(client->video_decoder);
+  client->video_decoder = NULL;
 }
 
 void cleanup_client_packet_queues(client_info_t *client) {
@@ -1064,142 +1048,56 @@ static void acip_server_on_image_frame(const image_frame_packet_t *header, const
   }
 }
 
-/** Initialize a persistent decoder, replacing it on a codec switch. */
-static asciichat_error_t video_decoder_ensure_initialized(client_info_t *client, enum AVCodecID codec_id) {
-  AVCodecContext *ctx = client->video_decoder_ctx;
-  if (ctx && ctx->codec_id == codec_id && client->video_decode_frame && client->video_rgb_frame)
-    return ASCIICHAT_OK;
-  if (ctx)
-    avcodec_free_context((AVCodecContext **)&client->video_decoder_ctx);
-  const AVCodec *codec = avcodec_find_decoder(codec_id);
-  if (!codec)
-    return SET_ERRNO(ERROR_NOT_SUPPORTED, "Video decoder %s unavailable", avcodec_get_name(codec_id));
-  ctx = avcodec_alloc_context3(codec);
-  if (!ctx)
-    return SET_ERRNO(ERROR_MEMORY, "Failed to allocate video decoder");
-  ctx->max_pixels = 8192 * 8192;
-  if (avcodec_open2(ctx, codec, NULL) < 0) {
-    avcodec_free_context(&ctx);
-    return SET_ERRNO(ERROR_INVALID_STATE, "Failed to open video decoder");
-  }
-  client->video_decoder_ctx = ctx;
-  if (!client->video_decode_frame)
-    client->video_decode_frame = av_frame_alloc();
-  if (!client->video_rgb_frame)
-    client->video_rgb_frame = av_frame_alloc();
-  if (!client->video_decode_frame || !client->video_rgb_frame)
-    return SET_ERRNO(ERROR_MEMORY, "Failed to allocate decoded video frames");
-  return ASCIICHAT_OK;
+typedef struct {
+  client_info_t *client;
+  bool keyframe;
+} server_video_output_t;
+
+static void server_store_decoded_video(const uint8_t *pixels, size_t stride, uint32_t width, uint32_t height, void *context) {
+  const server_video_output_t *output = context;
+  client_info_t *client = output->client;
+  const uint32_t dimensions[] = {HOST_TO_NET_U32(width), HOST_TO_NET_U32(height)};
+  const size_t row_size = (size_t)width * 3;
+  const size_t size = sizeof(dimensions) + row_size * height;
+  if (!client->incoming_video_buffer || size > client->incoming_video_buffer->allocated_buffer_size)
+    return;
+  atomic_store_bool(&client->is_sending_video, true);
+  video_frame_t *frame = video_frame_begin_write(client->incoming_video_buffer);
+  if (!frame || !frame->data)
+    return;
+  memcpy(frame->data, dimensions, sizeof(dimensions));
+  for (uint32_t y = 0; y < height; ++y)
+    memcpy((uint8_t *)frame->data + sizeof(dimensions) + y * row_size, pixels + y * stride, row_size);
+  frame->size = size;
+  frame->width = width;
+  frame->height = height;
+  frame->is_keyframe = output->keyframe;
+  frame->capture_timestamp_ns = time_get_ns();
+  frame->sequence_number = ++client->frames_received;
+  video_frame_commit(client->incoming_video_buffer);
 }
 
-static int server_receive_decoded_frame(AVCodecContext *ctx, AVFrame *frame) {
-  ASCII_OTEL_SCOPE(FFMPEG_FRAME_RECEIVE);
-  int result = avcodec_receive_frame(ctx, frame);
-  if (result < 0 && result != AVERROR(EAGAIN) && result != AVERROR_EOF)
-    ascii_otel_error("FFmpeg server frame receive failed");
-  return result;
-}
-
-static void acip_server_on_encoded_frame(uint32_t width, uint32_t height, uint8_t flags, const void *data, size_t data_len, void *client_ctx, enum AVCodecID codec_id) {
-  ASCII_OTEL_SCOPE(FFMPEG_VIDEO_DECODE);
-  ascii_otel_scope_int(&otel_scope, "media.codec.id", codec_id);
-  ascii_otel_scope_int(&otel_scope, "video.width", width);
-  ascii_otel_scope_int(&otel_scope, "video.height", height);
-  client_info_t *client = client_ctx;
-  video_codec_t capability = codec_id == AV_CODEC_ID_H264 ? VIDEO_CODEC_H264 : VIDEO_CODEC_H265;
-  if (!VIDEO_CODEC_SUPPORTED(client->codec_capabilities_video, capability) || width == 0 || height == 0 || width > 8192 || height > 8192 || !data || data_len == 0 || data_len > INT_MAX) {
-    disconnect_client_for_bad_data(client, "Invalid encoded video frame or unadvertised codec");
+static void acip_server_on_encoded_frame(uint32_t width, uint32_t height, uint8_t flags, const void *data, size_t data_len, client_info_t *client, video_codec_t codec) {
+  if (!VIDEO_CODEC_SUPPORTED(client->codec_capabilities_video, codec)) {
+    disconnect_client_for_bad_data(client, "Unadvertised compressed video codec");
     return;
   }
-  if (video_decoder_ensure_initialized(client, codec_id) != ASCIICHAT_OK) {
-    disconnect_client_for_bad_data(client, "Failed to initialize video decoder");
-    return;
-  }
-  AVCodecContext *ctx = client->video_decoder_ctx;
-  AVFrame *frame = client->video_decode_frame;
-  AVFrame *rgb = client->video_rgb_frame;
-  if (flags & 2)
-    avcodec_flush_buffers(ctx);
-  AVPacket *packet = av_packet_alloc();
-  if (!packet || av_new_packet(packet, (int)data_len) < 0) {
-    av_packet_free(&packet);
-    return;
-  }
-  // FFmpeg allocates the required zero padding after compressed input.
-  memcpy(packet->data, data, data_len);
-  uint64_t decode_start = time_get_ns();
-  int result;
-  {
-    ASCII_OTEL_SCOPE_AS(packet_scope, FFMPEG_PACKET_SEND);
-    result = avcodec_send_packet(ctx, packet);
-    if (result < 0 && result != AVERROR(EAGAIN) && result != AVERROR_EOF)
-      ascii_otel_error("FFmpeg server packet send failed");
-  }
-  av_packet_free(&packet);
-  if (result < 0) {
-    log_warn("%s input decode failed: %d", avcodec_get_name(codec_id), result);
-    return;
-  }
-  while ((result = server_receive_decoded_frame(ctx, frame)) == 0) {
-    stats_duration_record(stats_runtime_scope(), STATS_DURATION_DECODE, time_get_ns() - decode_start);
-    if (frame->width != (int)width || frame->height != (int)height) {
-      disconnect_client_for_bad_data(client, "Decoded video dimensions do not match packet header");
-      return;
-    }
-    struct SwsContext *sws =
-        sws_getCachedContext(client->video_sws_ctx, frame->width, frame->height, frame->format, frame->width, frame->height, AV_PIX_FMT_RGB24, SWS_FAST_BILINEAR, NULL, NULL, NULL);
-    client->video_sws_ctx = sws;
-    if (!sws)
-      return;
-    // swscale SIMD output needs aligned rows, including padding after the last row.
-    int rgb_size = av_image_get_buffer_size(AV_PIX_FMT_RGB24, frame->width, frame->height, 32);
-    size_t packed_size = (size_t)frame->width * frame->height * 3;
-    if (rgb_size <= 0 || !client->incoming_video_buffer || packed_size + 8 > client->incoming_video_buffer->allocated_buffer_size)
-      return;
-    uint8_t *pixels = SAFE_MALLOC((size_t)rgb_size + AV_INPUT_BUFFER_PADDING_SIZE, uint8_t *);
-    if (!pixels)
-      return;
-    av_image_fill_arrays(rgb->data, rgb->linesize, pixels, AV_PIX_FMT_RGB24, frame->width, frame->height, 32);
-    int rows;
-    {
-      ASCII_OTEL_SCOPE_AS(scale_scope, FFMPEG_SCALE);
-      rows = sws_scale(sws, (const uint8_t *const *)frame->data, frame->linesize, 0, frame->height, rgb->data, rgb->linesize);
-      if (rows != frame->height)
-        ascii_otel_error("FFmpeg server frame scale failed");
-    }
-    if (rows == frame->height) {
-      atomic_store_bool(&client->is_sending_video, true);
-      video_frame_t *vf = video_frame_begin_write(client->incoming_video_buffer);
-      if (vf && vf->data) {
-        uint32_t dimensions[2] = {HOST_TO_NET_U32(width), HOST_TO_NET_U32(height)};
-        memcpy(vf->data, dimensions, sizeof(dimensions));
-        for (int y = 0; y < frame->height; y++) {
-          memcpy((uint8_t *)vf->data + sizeof(dimensions) + (size_t)y * width * 3, rgb->data[0] + (size_t)y * rgb->linesize[0], (size_t)width * 3);
-        }
-        vf->size = sizeof(dimensions) + packed_size;
-        vf->width = width;
-        vf->height = height;
-        vf->is_keyframe = (flags & 1) != 0;
-        vf->capture_timestamp_ns = time_get_ns();
-        vf->sequence_number = ++client->frames_received;
-        video_frame_commit(client->incoming_video_buffer);
-        stats_counter_add(stats_runtime_scope(), STATS_COUNTER_FRAMES_DECODED, 1);
-      }
-    }
-    SAFE_FREE(pixels);
-  }
-  if (result != AVERROR(EAGAIN) && result != AVERROR_EOF)
-    log_warn("%s output decode failed: %d", avcodec_get_name(codec_id), result);
+  server_video_output_t output = {.client = client, .keyframe = (flags & 1) != 0};
+  asciichat_error_t result = video_rgb_decode(&client->video_decoder, codec, width, height, flags, data, data_len, server_store_decoded_video, &output);
+  if (result == ERROR_INVALID_PARAM || result == ERROR_NETWORK_PROTOCOL || result == ERROR_NOT_SUPPORTED || result == ERROR_MEDIA_INIT)
+    disconnect_client_for_bad_data(client, "Invalid compressed video frame or unavailable decoder");
+  else if (result != ASCIICHAT_OK)
+    LOG_ERRNO_IF_SET("Discarding compressed video frame");
 }
 
 static void acip_server_on_image_frame_h265(uint32_t width, uint32_t height, uint8_t flags, const void *data, size_t data_len, void *client_ctx, void *app_ctx) {
   (void)app_ctx;
-  acip_server_on_encoded_frame(width, height, flags, data, data_len, client_ctx, AV_CODEC_ID_HEVC);
+  acip_server_on_encoded_frame(width, height, flags, data, data_len, client_ctx, VIDEO_CODEC_H265);
 }
 
 static void acip_server_on_image_frame_h264(uint32_t width, uint32_t height, uint8_t flags, const void *data, size_t data_len, void *client_ctx, void *app_ctx) {
   (void)app_ctx;
-  acip_server_on_encoded_frame(width, height, flags, data, data_len, client_ctx, AV_CODEC_ID_H264);
+  acip_server_on_encoded_frame(width, height, flags, data, data_len, client_ctx, VIDEO_CODEC_H264);
 }
 
 void handle_image_frame_h264_packet(client_info_t *client, const void *data, size_t len) {

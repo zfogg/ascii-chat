@@ -231,7 +231,7 @@ describe("HEVC uploads", () => {
       config,
     }));
     await expect(encoder.initialize(320, 240, 30)).rejects.toThrow(
-      /unsupported.*encoding=raw/,
+      /unsupported.*codec=raw/,
     );
     FakeEncoder.isConfigSupported.mockImplementation(async (config) => ({
       supported: true,
@@ -265,7 +265,7 @@ describe("HEVC uploads", () => {
     vi.stubGlobal("VideoEncoder", FailingEncoder);
     const encoder = new H265Encoder(vi.fn());
     await expect(encoder.initialize(320, 240, 30)).rejects.toThrow(
-      /HEVC.*hardware unavailable.*encoding=raw/,
+      /HEVC.*hardware unavailable.*codec=raw/,
     );
     expect(FakeEncoder.instances[0]!.close).toHaveBeenCalledOnce();
   });
@@ -463,9 +463,9 @@ describe("HEVC uploads", () => {
 it("parses explicit codecs and rejects invalid values", () => {
   expect(getVideoEncoding("")).toBe("auto");
   for (const value of ["hevc", "hvec", "h265"])
-    expect(getVideoEncoding(`?encoding=${value}`)).toBe("hevc");
-  expect(getVideoEncoding("?encoding=raw")).toBe("raw");
-  expect(() => getVideoEncoding("?encoding=bogus")).toThrow(/Unknown encoding/);
+    expect(getVideoEncoding(`?codec=${value}`)).toBe("hevc");
+  expect(getVideoEncoding("?codec=raw")).toBe("raw");
+  expect(() => getVideoEncoding("?codec=bogus")).toThrow(/Unknown encoding/);
 });
 it("advertises HEVC only after a successful per-session probe", () => {
   const defaults = buildCapabilitiesPacket(80, 40);
@@ -487,7 +487,7 @@ it("advertises HEVC only after a successful per-session probe", () => {
 describe("AVC and automatic selection", () => {
   it("accepts H.264 case-insensitively and its common aliases", () => {
     for (const value of ["H.264", "h264", "avc", "x264"])
-      expect(getVideoEncoding(`?encoding=${value}`)).toBe("h264");
+      expect(getVideoEncoding(`?codec=${value}`)).toBe("h264");
   });
   it("uses AVC Annex B with a startup keyframe", async () => {
     const encoder = await selectVideoEncoder("h264", 320, 240, 30, vi.fn());
@@ -540,5 +540,33 @@ describe("AVC and automatic selection", () => {
     await expect(
       selectVideoEncoder("h264", 320, 240, 30, vi.fn()),
     ).rejects.toThrow(/H.264.*unsupported/);
+  });
+  it("uses the host receive mask without changing an explicit request", async () => {
+    const hostSupportsH264 = 1 << 3;
+    const selected = await selectVideoEncoder(
+      "auto",
+      320,
+      240,
+      30,
+      vi.fn(),
+      undefined,
+      hostSupportsH264,
+    );
+    expect(selected?.codec).toBe("h264");
+    selected?.destroy();
+    await expect(
+      selectVideoEncoder(
+        "hevc",
+        320,
+        240,
+        30,
+        vi.fn(),
+        undefined,
+        hostSupportsH264,
+      ),
+    ).rejects.toThrow(/host cannot receive HEVC/);
+    expect(
+      await selectVideoEncoder("auto", 320, 240, 30, vi.fn(), undefined, 1),
+    ).toBeNull();
   });
 });

@@ -19,6 +19,7 @@
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/video/ascii/common.h>
 #include <ascii-chat/video/ascii/palette.h>
+#include <ascii-chat/video/h265/encoder.h>
 
 typedef struct {
   session_protocol_t protocol;
@@ -753,4 +754,49 @@ TEST_CASE("host_render/native_display_backend_renders_borrowed_source_and_can_be
   REQUIRE((platform_dup2(saved, 1)) == (ASCIICHAT_OK));
   platform_close(saved);
   fclose(output);
+}
+
+TEST_CASE("host_render/decodes_and_renders_compressed_discovery_uploads", "[host_render] [contract]") {
+  session_host_config_t config = {.max_clients = 1};
+  session_host_t *host = session_host_create(&config);
+  REQUIRE(host);
+  const uint32_t source = session_host_add_memory_participant(host);
+  REQUIRE(source);
+  display_t display = {.config = {.width = 40, .height = 12, .caps = {.color_level = TERM_COLOR_NONE, .render_mode = RENDER_MODE_FOREGROUND}, .palette = get_builtin_palette(PALETTE_STANDARD)->chars}};
+  session_host_render_target_t target = {.get_config = display_config, .render_frame = display_frame, .context = &display};
+  REQUIRE((session_host_set_render_target(host, &target)) == (ASCIICHAT_OK));
+  REQUIRE((session_host_receive_packet(host, source, PACKET_TYPE_STREAM_START, nullptr, 0)) == (ASCIICHAT_OK));
+
+  uint8_t rgb[64 * 32 * 3], encoded[64 * 32 * 3 + 65536];
+  const video_codec_t codecs[] = {VIDEO_CODEC_H265, VIDEO_CODEC_H264, VIDEO_CODEC_H265};
+  char *previous = nullptr;
+  for (const auto codec : codecs) {
+    CAPTURE(codec);
+    h265_encoder_t *encoder = video_encoder_create(codec, 64, 32);
+    REQUIRE(encoder);
+    for (size_t y = 0; y < 32; ++y) {
+      for (size_t x = 0; x < 64; ++x) {
+        const bool bright = ((x < 32) == (codec == VIDEO_CODEC_H265)) != (y >= 16);
+        memset(rgb + (y * 64 + x) * 3, bright ? 235 : 16, 3);
+      }
+    }
+    const auto packet = codec == VIDEO_CODEC_H264 ? PACKET_TYPE_IMAGE_FRAME_H264 : PACKET_TYPE_IMAGE_FRAME_H265;
+    for (int frame = 0; frame < 3; ++frame) {
+      size_t size = sizeof(encoded);
+      REQUIRE((h265_encode(encoder, 64, 32, rgb, encoded, &size)) == (ASCIICHAT_OK));
+      if (size)
+        REQUIRE((session_host_receive_packet(host, source, packet, encoded, size)) == (ASCIICHAT_OK));
+    }
+    REQUIRE((render_tick(host)) == (ASCIICHAT_OK));
+    REQUIRE(display.sink.frame);
+    if (previous)
+      CHECK(strcmp(display.sink.frame, previous) != 0);
+    SAFE_FREE(previous);
+    SAFE_STRDUP(previous, display.sink.frame);
+    h265_encoder_destroy(encoder);
+  }
+  CHECK(display.sink.frames >= 3);
+  SAFE_FREE(previous);
+  SAFE_FREE(display.sink.frame);
+  REQUIRE((session_host_destroy(host)) == (ASCIICHAT_OK));
 }

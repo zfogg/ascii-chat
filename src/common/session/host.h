@@ -218,6 +218,9 @@ typedef struct {
  */
 session_host_t *session_host_create(const session_host_config_t *config);
 
+/** Set the host's receive capabilities before admitting peers (browser WebCodecs). */
+void session_host_set_video_decode_capabilities(session_host_t *host, uint32_t capabilities);
+
 /**
  * @brief Destroy session host and free resources
  * @param host Host to destroy (can be NULL)

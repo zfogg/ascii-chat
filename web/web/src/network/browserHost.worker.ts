@@ -1,6 +1,9 @@
 import { initClientWasm, getClientModule, PacketType } from "../wasm/client";
 import { buildImageFramePayload } from "./packetBuilders";
-import { BrowserVideoDecoder } from "./BrowserVideoDecoder";
+import {
+  BrowserVideoDecoder,
+  browserVideoDecodeCapabilities,
+} from "./BrowserVideoDecoder";
 import type { BrowserHostBinding } from "@ascii-chat/shared/wasm";
 
 const post = self.postMessage as unknown as (
@@ -66,8 +69,11 @@ function receive(id: number, type: number, bytes: Uint8Array) {
 function receivePacket(id: number, type: number, bytes: Uint8Array) {
   const client = clients.get(id);
   if (!client) return;
-  if (type === PacketType.STREAM_START || type === PacketType.STREAM_STOP)
+  if (type === PacketType.STREAM_START || type === PacketType.STREAM_STOP) {
     videoGenerations.set(id, (videoGenerations.get(id) ?? 0) + 1);
+    decoders.get(id)?.destroy();
+    decoders.delete(id);
+  }
   if (
     type === PacketType.IMAGE_FRAME_H264 ||
     type === PacketType.IMAGE_FRAME_H265
@@ -166,6 +172,9 @@ self.onmessage = (event) => {
         host = new clientModule.BrowserHostBinding();
         if (!host.valid())
           throw new Error("Could not initialize C host worker.");
+        host.setVideoDecodeCapabilities?.(
+          await browserVideoDecodeCapabilities(),
+        );
         post({ kind: "ready" });
         nextFrameAt = performance.now();
         render();

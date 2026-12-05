@@ -252,15 +252,9 @@ TEST_CASE("server_client/encoded_uploads_reuse_the_decoder_and_switch_between_he
     }
     h265_encoder_destroy(encoder);
   }
-  REQUIRE((client->video_decoder_ctx) != nullptr);
-  REQUIRE((client->video_decode_frame) != nullptr);
-  REQUIRE((client->video_rgb_frame) != nullptr);
-  REQUIRE((client->video_sws_ctx) != nullptr);
+  REQUIRE((client->video_decoder) != nullptr);
   cleanup_client_media_buffers(client);
-  REQUIRE((client->video_decoder_ctx) == nullptr);
-  REQUIRE((client->video_decode_frame) == nullptr);
-  REQUIRE((client->video_rgb_frame) == nullptr);
-  REQUIRE((client->video_sws_ctx) == nullptr);
+  REQUIRE((client->video_decoder) == nullptr);
   cleanup_client_media_buffers(client);
 }
 
@@ -275,7 +269,7 @@ TEST_CASE("server_client/unadvertised_encoded_upload_disconnects_without_creatin
   dispatch(client, PACKET_TYPE_IMAGE_FRAME_H265, packet, length);
   REQUIRE(atomic_load_bool(&client->protocol_disconnect_requested));
   REQUIRE(!(atomic_load_bool(&client->active)));
-  REQUIRE((client->video_decoder_ctx) == nullptr);
+  REQUIRE((client->video_decoder) == nullptr);
   REQUIRE((video_frame_get_latest(client->incoming_video_buffer)) == nullptr);
   h265_encoder_destroy(encoder);
 }

@@ -389,9 +389,7 @@ for (const { browserQuic, hostWebRtc } of [
           json: { strings: ["blue-mountain-tiger"] },
         }),
       );
-      await page.goto(
-        `${browserQuic ? pageOrigin : ""}/discovery?encoding=raw`,
-      );
+      await page.goto(`${browserQuic ? pageOrigin : ""}/discovery?codec=raw`);
       await page.getByLabel("Session name", { exact: true }).fill(session);
       await page.getByText("Connection settings", { exact: true }).click();
       await page

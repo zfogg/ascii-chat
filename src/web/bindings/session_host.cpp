@@ -55,6 +55,9 @@ public:
     for (auto &client : clients_)
       client.reset();
   }
+  void setVideoDecodeCapabilities(uint32_t mask) {
+    session_host_set_video_decode_capabilities(host_, mask);
+  }
   uint32_t addClient();
   void removeClient(uint32_t id);
   int setLocalClient(uint32_t id);
@@ -176,6 +179,7 @@ EMSCRIPTEN_BINDINGS(ascii_chat_session_host) {
       .function("valid", &BrowserHostBinding::valid)
       .function("error", &BrowserHostBinding::error)
       .function("close", &BrowserHostBinding::close)
+      .function("setVideoDecodeCapabilities", &BrowserHostBinding::setVideoDecodeCapabilities)
       .function("addClient", &BrowserHostBinding::addClient)
       .function("removeClient", &BrowserHostBinding::removeClient)
       .function("setLocalClient", &BrowserHostBinding::setLocalClient)

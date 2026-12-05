@@ -17,10 +17,10 @@ set(X264_COMMIT "4613ac3c15fd75cebc4b9f65b7fb95e70a3acce1")
 set(X264_HASH "44ce79258656d7dbe06165321cb989cc242a66effa308e25d2f0a197b50f8398")
 
 # =============================================================================
-# Windows: x264 not needed (vcpkg FFmpeg is built without libx264)
+# Windows: x264 supplied through the vcpkg FFmpeg feature
 # =============================================================================
 if(WIN32)
-    message(STATUS "⚠ x264 not needed on Windows (vcpkg FFmpeg uses built-in codecs)")
+    message(STATUS "⚠ x264 supplied by vcpkg FFmpeg")
     add_library(asciichat-x264 INTERFACE)
     return()
 endif()

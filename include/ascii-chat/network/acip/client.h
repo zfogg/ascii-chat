@@ -21,6 +21,7 @@
 #include "../../network/acip/handlers.h"
 #include "../../network/packet/packet.h"
 #include "../../asciichat_errno.h"
+#include "../../buffer.h"
 #include "../../video/h265/encoder.h"
 
 #ifdef __cplusplus
@@ -105,6 +106,10 @@ asciichat_error_t acip_send_image_frame(acip_transport_t *transport, const void 
  * @note Encoder handles frame dimension changes transparently (reconfigures on size change)
  */
 asciichat_error_t acip_send_image_frame_h265(acip_transport_t *transport, h265_encoder_t *encoder, const void *pixel_data, uint32_t width, uint32_t height);
+
+/** Encode and send on the existing ACIP video route using caller-owned workspace. */
+asciichat_error_t acip_send_image_frame_encoded(acip_transport_t *transport, h265_encoder_t *encoder, video_codec_t codec, const void *pixels, uint32_t width, uint32_t height,
+                                                buffer_workspace_t *workspace, bool *encoding_failed);
 
 /**
  * @brief Request to start media streaming (client → server)

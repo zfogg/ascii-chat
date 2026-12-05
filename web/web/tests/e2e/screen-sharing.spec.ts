@@ -790,7 +790,7 @@ for (const mode of ["client", "discovery"]) {
       colorMode: "truecolor",
       // Exercise media correctness independently of the native throughput soak.
       targetFps: "15",
-      encoding: process.env["ASCII_CHAT_SCREEN_ENCODING"] ?? "raw",
+      codec: process.env["ASCII_CHAT_SCREEN_ENCODING"] ?? "raw",
     });
     try {
       const server = [
@@ -937,7 +937,7 @@ for (const mode of ["client", "discovery"]) {
       await expect
         .poll(() =>
           uploadEncodingLogs.some((line) =>
-            line.includes(`Upload encoding: ${query.get("encoding")}`),
+            line.includes(`Upload encoding: ${query.get("codec")}`),
           ),
         )
         .toBe(true);

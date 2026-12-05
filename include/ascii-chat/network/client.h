@@ -73,10 +73,7 @@ typedef struct client_info {
   void *opus_decoder; // opus_codec_t* - Opus decoder for this client's audio
 
   // Video decoder (persistent across frames for proper video decoding)
-  void *video_decoder_ctx;  // AVCodecContext* - H.264/HEVC decoder for this client
-  void *video_decode_frame; // AVFrame* - Persistent frame for video decoding
-  void *video_rgb_frame;    // AVFrame* - RGB frame for color space conversion
-  void *video_sws_ctx;      // SwsContext* - Color space converter for YUV->RGB
+  struct video_rgb_decoder *video_decoder; // Owned persistent H.264/HEVC call decoder.
 
   // Terminal capabilities (for rendering appropriate ASCII frames)
   ascii_stabilizer_t render_stabilizer;

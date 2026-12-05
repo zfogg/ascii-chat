@@ -139,53 +139,36 @@ asciichat_error_t acip_send_image_frame(acip_transport_t *transport, const void 
  */
 asciichat_error_t acip_send_image_frame_h265(acip_transport_t *transport, h265_encoder_t *encoder, const void *pixel_data, uint32_t width, uint32_t height) {
   ASCII_OTEL_SCOPE(ACIP_SEND_IMAGE_FRAME_H265);
-  if (!transport || !encoder || !pixel_data) {
-    log_debug("★ ACIP_SEND_IMAGE_FRAME_H265: Invalid params");
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid transport, encoder, or pixel_data");
-  }
+  buffer_workspace_t workspace = {0};
+  defer(buffer_workspace_destroy(&workspace));
+  bool encoding_failed;
+  return acip_send_image_frame_encoded(transport, encoder, VIDEO_CODEC_H265, pixel_data, width, height, &workspace, &encoding_failed);
+}
 
-  // Allocate output buffer for H.265 encoding
-  // H.265 can produce output larger than input due to codec overhead
-  // Use 2x multiplier to account for worst-case frame content
-  size_t output_buffer_size = 5 + (width * height * 2);
-  log_dev("[ACIP_SEND_H265_1] About to allocate output buffer (%zu bytes)", output_buffer_size);
-  uint8_t *output_buffer = buffer_alloc(NULL, output_buffer_size);
-  log_dev("[ACIP_SEND_H265_2] ✅ Allocated output buffer");
-  if (!output_buffer) {
-    log_debug("★ ACIP_SEND_IMAGE_FRAME_H265: Failed to allocate output buffer");
-    return SET_ERRNO(ERROR_MEMORY, "Failed to allocate H.265 output buffer: %zu bytes", output_buffer_size);
-  }
-  defer(buffer_release(output_buffer));
-
-  // Admission expiry can invalidate a previously accepted reference chain.
+asciichat_error_t acip_send_image_frame_encoded(acip_transport_t *transport, h265_encoder_t *encoder, video_codec_t codec, const void *pixels, uint32_t width, uint32_t height,
+                                                buffer_workspace_t *workspace, bool *encoding_failed) {
+  if (!encoding_failed)
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Missing encoding status");
+  *encoding_failed = false;
+  if (!transport || !encoder || !pixels || !workspace || !width || !height || width > UINT16_MAX || height > UINT16_MAX || (codec != VIDEO_CODEC_H264 && codec != VIDEO_CODEC_H265))
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid compressed video send");
+  size_t capacity;
+  if (checked_size_mul((size_t)width * height, 3, &capacity) != ASCIICHAT_OK || checked_size_add(capacity, 5 + 65536, &capacity) != ASCIICHAT_OK)
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Compressed video workspace exceeds limits");
+  asciichat_error_t result = buffer_workspace_reserve(workspace, NULL, capacity);
+  if (result != ASCIICHAT_OK)
+    return result;
+  const packet_type_t type = codec == VIDEO_CODEC_H264 ? PACKET_TYPE_IMAGE_FRAME_H264 : PACKET_TYPE_IMAGE_FRAME_H265;
 #ifndef __EMSCRIPTEN__
-  if (acip_outbound_needs_keyframe(transport, PACKET_TYPE_IMAGE_FRAME_H265, 0))
+  if (acip_outbound_needs_keyframe(transport, type, 0))
     h265_encoder_request_keyframe(encoder);
 #endif
-  size_t encoded_size = output_buffer_size;
-  log_dev("[ACIP_SEND_H265_3] Calling h265_encode");
-  asciichat_error_t encode_result = h265_encode(encoder, (uint16_t)width, (uint16_t)height, (const uint8_t *)pixel_data, output_buffer, &encoded_size);
-  log_dev("[ACIP_SEND_H265_4] h265_encode returned: %d, encoded_size=%zu", encode_result, encoded_size);
-
-  if (encode_result != ASCIICHAT_OK) {
-    log_error("H.265 encoding failed: %s", asciichat_error_format(NULL, encode_result));
-    return encode_result;
-  }
-
-  // h265_encode includes flags, dimensions, and the encoded picture already.
-  size_t total_size = encoded_size;
-  if (!total_size) {
-    return ASCIICHAT_OK;
-  }
-
-  log_debug("★ ACIP_SEND_IMAGE_FRAME_H265: Encoded %ux%u → %zu bytes", width, height, total_size);
-
-  // Send via transport
-  log_dev("[ACIP_SEND_H265_5] Calling packet_send_via_transport with %zu bytes", total_size);
-  asciichat_error_t result = packet_send_via_transport(transport, PACKET_TYPE_IMAGE_FRAME_H265, output_buffer, total_size, 0);
-  log_dev("[ACIP_SEND_H265_6] packet_send_via_transport returned: %d", result);
-
-  return result;
+  size_t size = capacity;
+  result = h265_encode(encoder, (uint16_t)width, (uint16_t)height, pixels, workspace->data, &size);
+  *encoding_failed = result != ASCIICHAT_OK;
+  if (result != ASCIICHAT_OK || !size)
+    return result;
+  return packet_send_via_transport(transport, type, workspace->data, size, 0);
 }
 
 asciichat_error_t acip_send_stream_start(acip_transport_t *transport, uint8_t stream_types) {

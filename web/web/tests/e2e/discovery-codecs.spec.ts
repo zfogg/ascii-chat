@@ -1,0 +1,239 @@
+import { spawn, type ChildProcess } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { expect, test, type Page } from "@playwright/test";
+import { getRandomPort, waitForPort } from "./server-fixture";
+
+type CodecProbe = {
+  start(
+    create: boolean,
+    name: string,
+    signaling: string,
+    options: { manualVideo: boolean },
+  ): Promise<void>;
+  stop(): void;
+  name: string;
+  art: string;
+  frames: number;
+  sentVideoPackets: number;
+  setCodec(): Promise<string>;
+  emitPattern(blank: boolean, index: number): Promise<void>;
+};
+declare global {
+  interface Window {
+    handoffProbe: CodecProbe;
+  }
+}
+
+async function probePage(page: Page) {
+  await page.goto("/tests/e2e/handoff-probe.html?test");
+  await page.waitForFunction(() => Boolean(window.handoffProbe));
+}
+
+function rightTile(art: string) {
+  return art
+    .trimEnd()
+    .split("\n")
+    .map((row) => row.slice(Math.floor(row.length / 2)))
+    .join("\n");
+}
+
+function changedFraction(left: string, right: string) {
+  const count = Math.max(left.length, right.length);
+  if (!count) return 0;
+  let changed = 0;
+  for (let i = 0; i < count; i++) if (left[i] !== right[i]) changed++;
+  return changed / count;
+}
+
+async function measure(page: Page, codec: "raw" | "h264" | "hevc") {
+  const chosen = await page.evaluate(async (codec) => {
+    const url = new URL(location.href);
+    url.searchParams.set("codec", codec);
+    history.replaceState(null, "", url);
+    return window.handoffProbe.setCodec();
+  }, codec);
+  expect(chosen).toBe(codec);
+  let index = 0;
+  const sample = async (blank: boolean) => {
+    const before = await page.evaluate(() => ({
+      frames: window.handoffProbe.frames,
+      sent: window.handoffProbe.sentVideoPackets,
+    }));
+    for (let frame = 0; frame < 6; frame++) {
+      await page.evaluate(
+        ({ blank, index }) => window.handoffProbe.emitPattern(blank, index),
+        { blank, index: index++ },
+      );
+      await expect
+        .poll(() => page.evaluate(() => window.handoffProbe.sentVideoPackets))
+        .toBeGreaterThan(before.sent + frame);
+    }
+    await expect
+      .poll(() => page.evaluate(() => window.handoffProbe.frames))
+      .toBeGreaterThan(before.frames + 3);
+    return rightTile(await page.evaluate(() => window.handoffProbe.art));
+  };
+  const blank = await sample(true);
+  let rendered = await sample(false);
+  await expect
+    .poll(async () => {
+      rendered = rightTile(await page.evaluate(() => window.handoffProbe.art));
+      return changedFraction(blank, rendered);
+    })
+    .toBeGreaterThan(0.16);
+  expect(new Set(rendered.replace(/\s/g, "")).size).toBeGreaterThan(3);
+  return rendered;
+}
+
+test("both browser codecs render through a browser-to-CLI discovery handoff", async ({
+  browser,
+}, info) => {
+  test.setTimeout(180_000);
+  const root = info.outputPath("peers");
+  mkdirSync(root, { recursive: true });
+  const binary =
+    process.env["ASCII_CHAT_TEST_BINARY"] ||
+    path.resolve(
+      "../../build/bin/ascii-chat" +
+        (process.platform === "win32" ? ".exe" : ""),
+    );
+  expect(existsSync(binary), binary).toBe(true);
+  const processes: ChildProcess[] = [];
+  const start = (name: string, args: string[]) => {
+    const log = path.join(root, name + ".log");
+    const appData = path.join(root, name);
+    mkdirSync(appData);
+    const processHandle = spawn(
+      binary,
+      ["--log-level", "debug", "--log-file", log, ...args],
+      {
+        env: { ...process.env, APPDATA: appData },
+        stdio: ["ignore", "pipe", "pipe"],
+        windowsHide: true,
+      },
+    );
+    processes.push(processHandle);
+    let consoleOutput = "";
+    processHandle.stderr?.on("data", (chunk) => {
+      consoleOutput += String(chunk);
+    });
+    processHandle.stdout?.on("data", (chunk) => {
+      consoleOutput += String(chunk);
+    });
+    processHandle.on("error", (error) => {
+      consoleOutput += String(error);
+    });
+    return () =>
+      (existsSync(log) ? readFileSync(log, "utf8") : "") + consoleOutput;
+  };
+  const signalPort = getRandomPort();
+  const wsPort = getRandomPort([signalPort]);
+  const cliPort = getRandomPort([signalPort, wsPort]);
+  const signaling = "ws://127.0.0.1:" + wsPort;
+  const host = await browser.newPage();
+  const guest = await browser.newPage();
+  try {
+    start("acds", [
+      "discovery-service",
+      "--port",
+      String(signalPort),
+      "--websocket-port",
+      String(wsPort),
+      "--database",
+      path.join(root, "acds.db"),
+      "--status-screen=false",
+    ]);
+    await waitForPort(wsPort, "127.0.0.1");
+    await probePage(host);
+    await host.evaluate(
+      (signaling) =>
+        window.handoffProbe.start(true, "", signaling, { manualVideo: true }),
+      signaling,
+    );
+    const name = await host.evaluate(() => window.handoffProbe.name);
+    expect(name).toMatch(/^[a-z]+-[a-z]+-[a-z]+$/i);
+    const cli = start("cli", [
+      name,
+      "--discovery-service",
+      "127.0.0.1",
+      "--discovery-service-port",
+      String(signalPort),
+      "--port",
+      String(cliPort),
+      "--test-pattern",
+      "--audio=false",
+      "--stun-servers",
+      "",
+      "--turn-servers",
+      "",
+      "--width",
+      "40",
+      "--height",
+      "16",
+      "--fps",
+      "20",
+    ]);
+    await expect
+      .poll(cli, { timeout: 30_000 })
+      .toContain("Discovery upload codec: HEVC");
+    await expect
+      .poll(
+        () =>
+          host.evaluate(
+            () => window.handoffProbe.art.replace(/\s/g, "").length,
+          ),
+        { timeout: 30_000 },
+      )
+      .toBeGreaterThan(30);
+
+    const join = async () => {
+      await probePage(guest);
+      await guest.evaluate(
+        ({ name, signaling }) =>
+          window.handoffProbe.start(false, name, signaling, {
+            manualVideo: true,
+          }),
+        { name, signaling },
+      );
+    };
+    const assertBothCodecs = async () => {
+      const raw = await measure(guest, "raw");
+      for (const codec of ["h264", "hevc"] as const) {
+        await test.step("render the " + codec + " test pattern", async () => {
+          const encoded = await measure(guest, codec);
+          expect(changedFraction(raw, encoded)).toBeLessThan(0.3);
+        });
+      }
+    };
+    await join();
+    await assertBothCodecs();
+    await guest.evaluate(() => window.handoffProbe.stop());
+    let cliIdentity = "";
+    await expect
+      .poll(
+        () => {
+          cliIdentity =
+            cli().match(/Handoff identity=([0-9a-f]{8})/)?.[1] ?? "";
+          return (
+            cliIdentity.length > 0 &&
+            cli().includes("Prepared successor " + cliIdentity)
+          );
+        },
+        { timeout: 35_000 },
+      )
+      .toBe(true);
+    await host.evaluate(() => window.handoffProbe.stop());
+    await host.close();
+    await expect
+      .poll(cli, { timeout: 35_000 })
+      .toContain("Committed successor " + cliIdentity.slice(0, 4));
+    await join();
+    await assertBothCodecs();
+  } finally {
+    await guest.close();
+    if (!host.isClosed()) await host.close();
+    for (const processHandle of processes)
+      if (processHandle.exitCode === null) processHandle.kill();
+  }
+});

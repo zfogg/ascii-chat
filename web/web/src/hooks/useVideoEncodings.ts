@@ -25,7 +25,7 @@ function readPreference(): {
   source: "url" | "saved" | "automatic";
   error: string | null;
 } {
-  if (new URLSearchParams(window.location.search).has("encoding")) {
+  if (new URLSearchParams(window.location.search).has("codec")) {
     try {
       return { preference: getVideoEncoding(), source: "url", error: null };
     } catch (error) {
@@ -36,7 +36,7 @@ function readPreference(): {
     const saved = window.localStorage.getItem(VIDEO_ENCODING_STORAGE_KEY);
     if (saved)
       return {
-        preference: getVideoEncoding(`?encoding=${encodeURIComponent(saved)}`),
+        preference: getVideoEncoding(`?codec=${encodeURIComponent(saved)}`),
         source: "saved",
         error: null,
       };
@@ -104,10 +104,10 @@ export function useVideoEncodings({
     (encoding: VideoEncoding) => {
       if (encoding !== "auto" && !supportedEncodings.includes(encoding))
         throw new Error(
-          `${VIDEO_ENCODING_LABELS[encoding]} encoding is unsupported. Use ?encoding=raw.`,
+          `${VIDEO_ENCODING_LABELS[encoding]} encoding is unsupported. Use ?codec=raw.`,
         );
       window.localStorage.setItem(VIDEO_ENCODING_STORAGE_KEY, encoding);
-      writeUrlValue("encoding", encoding === "h264" ? "H.264" : encoding);
+      writeUrlValue("codec", encoding === "h264" ? "H.264" : encoding);
       window.dispatchEvent(new Event(VIDEO_ENCODING_CHANGED));
     },
     [supportedEncodings],
@@ -119,6 +119,7 @@ export function useVideoEncodings({
       actualFps: number,
       output: (chunk: VideoChunk, codec: CompressedVideoEncoding) => void,
       after?: CompressedVideoEncoding,
+      hostCapabilities?: number,
     ) => {
       validate();
       return selectVideoEncoder(
@@ -128,6 +129,7 @@ export function useVideoEncodings({
         actualFps,
         output,
         after,
+        hostCapabilities,
       );
     },
     [choice.preference, validate],

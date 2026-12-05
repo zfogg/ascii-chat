@@ -14,6 +14,8 @@ export interface ClientSession {
   /** Local host input does not cross a network and needs no codec round trip. */
   sendVideoFrame?(frame: VideoFrame): void;
   videoCodecCapabilities?: number;
+  /** Discovery host receive capabilities, when advertised by SERVER_STATE. */
+  hostVideoCodecCapabilities?: number;
   getBufferedAmount?(): number;
   readonly transportType?: "websocket" | "webrtc" | "webtransport";
   connect(): Promise<void>;

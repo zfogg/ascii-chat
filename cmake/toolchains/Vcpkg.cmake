@@ -55,7 +55,9 @@ endif()
 set(_asciichat_vcpkg_triplet_root
     "${VCPKG_INSTALLED_DIR}/${_asciichat_vcpkg_triplet}")
 if(_asciichat_vcpkg_triplet AND EXISTS "${_asciichat_vcpkg_triplet_root}"
-        AND EXISTS "${_asciichat_vcpkg_triplet_root}/share/libuv/libuvConfig.cmake")
+        AND EXISTS "${_asciichat_vcpkg_triplet_root}/share/libuv/libuvConfig.cmake"
+        AND EXISTS "${_asciichat_vcpkg_triplet_root}/share/x264/copyright"
+        AND EXISTS "${_asciichat_vcpkg_triplet_root}/share/x265/copyright")
     if(CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT BUILD_SHARED_LIBS
             AND EXISTS "${_asciichat_vcpkg_triplet_root}/lib/avcodec.lib"
             AND EXISTS "${_asciichat_vcpkg_triplet_root}/lib/avformat.lib"

@@ -276,7 +276,7 @@ test("two camera clients upload at 60 FPS and preserve fresh received content", 
       pages.map(async (client) => {
         await camera(client);
         await client.goto(
-          "/client?serverUrl=ws%3A%2F%2F127.0.0.1%3A38425&connect=true&encoding=raw&settings=true",
+          "/client?serverUrl=ws%3A%2F%2F127.0.0.1%3A38425&connect=true&codec=raw&settings=true",
         );
         await client.waitForFunction(
           () =>

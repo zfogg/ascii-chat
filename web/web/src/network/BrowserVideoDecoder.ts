@@ -1,5 +1,49 @@
 import { PacketType } from "../wasm/client";
-import { buildImageFramePayload } from "./packetBuilders";
+import {
+  VIDEO_CODEC_CAP_RGBA,
+  VIDEO_CODEC_CAP_H264,
+  VIDEO_CODEC_CAP_H265,
+  buildImageFramePayload,
+} from "./packetBuilders";
+
+function configuration(
+  hevc: boolean,
+  width: number,
+  height: number,
+): VideoDecoderConfig {
+  return {
+    codec: hevc ? "hev1.1.6.L120.B0" : "avc1.42E01F",
+    codedWidth: width,
+    codedHeight: height,
+    optimizeForLatency: true,
+    // WebCodecs expects Annex B for these codecs when description is absent.
+  };
+}
+
+export async function browserVideoDecodeCapabilities(): Promise<number> {
+  if (
+    typeof VideoDecoder === "undefined" ||
+    typeof VideoDecoder.isConfigSupported !== "function"
+  )
+    return VIDEO_CODEC_CAP_RGBA;
+  const bits = await Promise.all(
+    [false, true].map(async (hevc) => {
+      try {
+        const result = await VideoDecoder.isConfigSupported(
+          configuration(hevc, 640, 360),
+        );
+        return result.supported
+          ? hevc
+            ? VIDEO_CODEC_CAP_H265
+            : VIDEO_CODEC_CAP_H264
+          : 0;
+      } catch {
+        return 0;
+      }
+    }),
+  );
+  return VIDEO_CODEC_CAP_RGBA | bits.reduce((mask, bit) => mask | bit, 0);
+}
 
 /** Decode ACIP Annex B uploads; the shared C host owns composition and rendering. */
 export class BrowserVideoDecoder {
@@ -36,6 +80,7 @@ export class BrowserVideoDecoder {
     const signature = `${type}:${width}:${height}`;
     if (signature !== this.signature || payload[0]! & 2) {
       this.destroy();
+      if (!(payload[0]! & 1)) return;
       this.signature = signature;
       const generation = this.generation;
       this.decoder = new VideoDecoder({
@@ -52,21 +97,7 @@ export class BrowserVideoDecoder {
             );
         },
       });
-      this.decoder.configure({
-        codec:
-          type === PacketType.IMAGE_FRAME_H265
-            ? "hev1.1.6.L120.B0"
-            : "avc1.42E01F",
-        codedWidth: width,
-        codedHeight: height,
-        optimizeForLatency: true,
-        ...(type === PacketType.IMAGE_FRAME_H265
-          ? { hevc: { format: "annexb" } }
-          : { avc: { format: "annexb" } }),
-      } as VideoDecoderConfig & {
-        avc?: { format: "annexb" };
-        hevc?: { format: "annexb" };
-      });
+      this.decoder.configure(configuration(label === "HEVC", width, height));
     }
     this.decoder!.decode(
       new EncodedVideoChunk({
