@@ -644,7 +644,7 @@ static const mode_metadata_t mode_info[] = {
     {MODE_DISCOVERY, "💻📸 ascii-chat 🔡💬", "Video chat in your terminal"},
 };
 
-#ifndef EMSCRIPTEN_BUILD
+#ifndef __EMSCRIPTEN__
 static void print_positional_arguments(FILE *desc, asciichat_mode_t mode,
                                        const mode_metadata_t *metadata) {
   options_config_t *config =
@@ -707,7 +707,7 @@ void usage(FILE *desc, asciichat_mode_t mode) {
     (void)fprintf(desc, "Error: Failed to render options\n");
     return;
   }
-#ifndef EMSCRIPTEN_BUILD
+#ifndef __EMSCRIPTEN__
   print_positional_arguments(desc, mode, metadata);
 #endif
 }
