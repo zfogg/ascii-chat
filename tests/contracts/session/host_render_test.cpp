@@ -20,7 +20,6 @@ extern "C" {
 #include <ascii-chat/options/rcu.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/time.h>
-#include <ascii-chat/video/ascii/common.h>
 #include <ascii-chat/video/ascii/palette.h>
 #include <ascii-chat/video/h265/encoder.h>
 
@@ -397,7 +396,6 @@ static void setup(void) {
   values->no_encrypt = true;
   REQUIRE((options_state_set(values)) == (ASCIICHAT_OK));
   SAFE_FREE(values);
-  ascii_simd_init();
 }
 
 static void teardown(void) {

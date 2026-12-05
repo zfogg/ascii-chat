@@ -222,7 +222,7 @@ const probe = {
           PacketType.CLIENT_CAPABILITIES,
           buildCapabilitiesPacket(40, 16, 20),
         );
-        if (!manualVideo)
+        if (create || !manualVideo)
           session!.sendPacket(
             PacketType.STREAM_START,
             buildStreamStartPacket(Boolean(config.audio)),

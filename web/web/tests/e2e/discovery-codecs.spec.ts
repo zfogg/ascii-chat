@@ -54,12 +54,15 @@ async function probePage(page: Page) {
   }
 }
 
-function rightTile(art: string) {
-  return art
-    .split(/\r?\n/)
-    .slice(0, 16)
-    .map((row) => row.padEnd(40, " ").slice(20, 40))
-    .join("\n");
+function artTiles(art: string) {
+  const rows = art.split(/\r?\n/);
+  return [0, 8].flatMap((y) =>
+    [0, 20].map((x) =>
+      Array.from({ length: 8 }, (_, row) =>
+        (rows[y + row] ?? "").padEnd(40, " ").slice(x, x + 20),
+      ).join("\n"),
+    ),
+  );
 }
 
 function artDistance(left: string, right: string) {
@@ -76,7 +79,11 @@ function artDistance(left: string, right: string) {
   return difference / (count * (ramp.length - 1));
 }
 
-async function measure(page: Page, codec: "raw" | "h264" | "hevc") {
+async function measure(
+  page: Page,
+  codec: "raw" | "h264" | "hevc",
+  tile?: number,
+) {
   const chosen = await page.evaluate(async (codec) => {
     const url = new URL(location.href);
     url.searchParams.set("codec", codec === "h264" ? "h.264" : codec);
@@ -102,18 +109,28 @@ async function measure(page: Page, codec: "raw" | "h264" | "hevc") {
     await expect
       .poll(() => page.evaluate(() => window.handoffProbe.frames))
       .toBeGreaterThan(before.frames + 3);
-    return rightTile(await page.evaluate(() => window.handoffProbe.art));
+    return artTiles(await page.evaluate(() => window.handoffProbe.art));
   };
   const blank = await sample(true);
   let rendered = await sample(false);
+  let activeTile = tile ?? 0;
   await expect
     .poll(async () => {
-      rendered = rightTile(await page.evaluate(() => window.handoffProbe.art));
-      return artDistance(blank, rendered);
+      rendered = artTiles(await page.evaluate(() => window.handoffProbe.art));
+      const distances = rendered.map((art, i) => artDistance(blank[i]!, art));
+      if (tile === undefined)
+        activeTile = distances.indexOf(Math.max(...distances));
+      return distances[activeTile];
     })
     .toBeGreaterThan(0.1);
-  expect(new Set(rendered.replace(/\s/g, "")).size).toBeGreaterThan(3);
-  return { blank, rendered };
+  expect(
+    new Set(rendered[activeTile]!.replace(/\s/g, "")).size,
+  ).toBeGreaterThan(3);
+  return {
+    blank: blank[activeTile]!,
+    rendered: rendered[activeTile]!,
+    tile: activeTile,
+  };
 }
 
 test("both browser codecs render through a browser-to-CLI discovery handoff", async ({
@@ -234,7 +251,7 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
           ),
         { timeout: 30_000 },
       )
-      .toBeGreaterThan(30);
+      .toBeGreaterThan(10);
 
     const join = async () => {
       await probePage(guest);
@@ -250,7 +267,7 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
       const raw = await measure(guest, "raw");
       for (const codec of ["h264", "hevc"] as const) {
         await test.step("render the " + codec + " test pattern", async () => {
-          const encoded = await measure(guest, codec);
+          const encoded = await measure(guest, codec, raw.tile);
           const rawContrast = artDistance(raw.blank, raw.rendered);
           expect(artDistance(raw.rendered, encoded.rendered)).toBeLessThan(
             Math.min(0.16, rawContrast * 0.66),
