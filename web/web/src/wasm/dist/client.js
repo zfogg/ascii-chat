@@ -887,7 +887,7 @@ async function ClientModule(moduleArg = {}) {
       typeof ptr === "number",
       `UTF8ToString expects a number (got ${typeof ptr})`,
     );
-    var useCache = maxBytesToRead == null && ptr >= 1024 && ptr < 1733809;
+    var useCache = maxBytesToRead == null && ptr >= 1024 && ptr < 1732993;
     if (useCache) {
       var rtn = UTF8ToString_cache[ptr];
       if (rtn != null) return rtn;
@@ -3308,7 +3308,7 @@ async function ClientModule(moduleArg = {}) {
   var AsciiToString_cache = {};
   var AsciiToString = (ptr) => {
     var origPtr = ptr;
-    var useCache = ptr >= 1024 && ptr < 1733809;
+    var useCache = ptr >= 1024 && ptr < 1732993;
     if (useCache) {
       var rtn = AsciiToString_cache[origPtr];
       if (rtn != null) return rtn;
@@ -5709,6 +5709,8 @@ async function ClientModule(moduleArg = {}) {
     throw "unwind";
   };
   var getHeapMax = () => 268435456;
+  var _emscripten_get_heap_max = () => getHeapMax();
+  var _emscripten_num_logical_cores = () => navigator["hardwareConcurrency"];
   var growMemory = (size) => {
     var oldHeapSize = wasmMemory.buffer.byteLength;
     var pages = ((size - oldHeapSize + 65535) / 65536) | 0;
@@ -6656,8 +6658,8 @@ async function ClientModule(moduleArg = {}) {
     _fd_write,
   ];
   var ASM_CONSTS = {
-    2005102: () => Module.getRandomValue(),
-    2005138: () => {
+    2004318: () => Module.getRandomValue(),
+    2004354: () => {
       if (Module.getRandomValue === void 0)
         try {
           var window_ = "object" === typeof window ? window : self;
@@ -7027,7 +7029,9 @@ async function ClientModule(moduleArg = {}) {
       emscripten_date_now: _emscripten_date_now,
       emscripten_err: _emscripten_err,
       emscripten_exit_with_live_runtime: _emscripten_exit_with_live_runtime,
+      emscripten_get_heap_max: _emscripten_get_heap_max,
       emscripten_get_now: _emscripten_get_now,
+      emscripten_num_logical_cores: _emscripten_num_logical_cores,
       emscripten_resize_heap: _emscripten_resize_heap,
       environ_get: _environ_get,
       environ_sizes_get: _environ_sizes_get,
