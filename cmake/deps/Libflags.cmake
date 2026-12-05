@@ -46,9 +46,9 @@ set(LIBFLAGS_UTF8PROC_SOURCE_DIR "" CACHE PATH
 # target instead of creating a second copy in the embedded dependency.
 set(LIBPLATFORM_UTF8PROC_TARGET utf8proc CACHE STRING
     "utf8proc target supplied by ascii-chat" FORCE)
-set(_asciichat_libflags_revision c51e165b CACHE INTERNAL
+set(_asciichat_libflags_revision 57517f0b2e062cfc1b839138a14ed96f56f4afb2 CACHE INTERNAL
     "Pinned libflags revision" FORCE)
-set(_ascii_chat_libflags_source "${ASCIICHAT_DEPS_CACHE_ROOT}/libflags-src-${CMAKE_BUILD_TYPE}")
+set(_ascii_chat_libflags_source "${ASCIICHAT_DEPS_CACHE_ROOT}/libflags-src-${CMAKE_BUILD_TYPE}-${_asciichat_libflags_revision}")
 if(EXISTS "${_ascii_chat_libflags_source}/CMakeLists.txt")
     execute_process(
         COMMAND git -C "${_ascii_chat_libflags_source}" rev-parse HEAD
@@ -57,7 +57,7 @@ if(EXISTS "${_ascii_chat_libflags_source}/CMakeLists.txt")
         ERROR_QUIET
         RESULT_VARIABLE _asciichat_cached_libflags_result)
     if(NOT _asciichat_cached_libflags_result EQUAL 0
-            OR NOT _asciichat_cached_libflags_revision MATCHES "^${_asciichat_libflags_revision}($|[[:space:]])")
+            OR NOT _asciichat_cached_libflags_revision MATCHES "^${_asciichat_libflags_revision}")
         message(STATUS
             "Rejecting stale libflags checkout at ${_ascii_chat_libflags_source}; "
             "restoring ${_asciichat_libflags_revision}.")
@@ -70,7 +70,7 @@ if(EXISTS "${_ascii_chat_libflags_source}/CMakeLists.txt")
 else()
     asciichat_fetchcontent_declare(libflags
         GIT_REPOSITORY https://github.com/zfogg/libflags.git
-        GIT_TAG c51e165b
+        GIT_TAG "${_asciichat_libflags_revision}"
         SOURCE_DIR "${_ascii_chat_libflags_source}")
 endif()
 FetchContent_MakeAvailable(libflags)

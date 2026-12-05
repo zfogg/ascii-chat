@@ -2,8 +2,13 @@
 # Recast source transformation dependency
 # =============================================================================
 
-include("${CMAKE_SOURCE_DIR}/deps/recast/Recast.cmake")
-include("${CMAKE_SOURCE_DIR}/cmake/utils/HostTools.cmake")
+if(RECAST_SOURCE_ROOT)
+    set(_asciichat_recast_repo_root "${RECAST_SOURCE_ROOT}")
+else()
+    set(_asciichat_recast_repo_root "${CMAKE_SOURCE_DIR}")
+endif()
+include("${_asciichat_recast_repo_root}/deps/recast/Recast.cmake")
+include("${_asciichat_recast_repo_root}/cmake/utils/HostTools.cmake")
 include(ExternalProject)
 
 if(NOT ASCIICHAT_LLVM_DEV_ROOT AND DEFINED ENV{ASCIICHAT_LLVM_DEV_ROOT})

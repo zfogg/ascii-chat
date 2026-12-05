@@ -593,7 +593,8 @@ endif()
 # =============================================================================
 # Project meta stuff like documentation, installation packages, and custom targets like clang-tidy and clang-format
 # =============================================================================
-if(EXISTS ${CMAKE_SOURCE_DIR}/docs)
+option(ASCIICHAT_BUILD_DOCS "Build Doxygen HTML/API documentation" ON)
+if(ASCIICHAT_BUILD_DOCS AND EXISTS "${CMAKE_SOURCE_DIR}/docs")
   include(${CMAKE_SOURCE_DIR}/cmake/install/Documentation.cmake)
 endif()
 include(${CMAKE_SOURCE_DIR}/cmake/install/Install.cmake)

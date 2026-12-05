@@ -5,3 +5,7 @@ lib/discovery/queries_generated.h text eol=lf
 
 # Preserve upstream diff context, including whitespace, in the vendored ICU port.
 vcpkg-overlay/icu/*.patch -whitespace
+
+# Preserve upstream font license text, including its intentional trailing spaces.
+cmake/assets/fonts/LICENSE-DejaVu.txt -whitespace
+lib/video/ascii/DEJAVU-LICENSE -whitespace
