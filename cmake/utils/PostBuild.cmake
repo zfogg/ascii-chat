@@ -35,6 +35,19 @@ function(copy_windows_dlls TARGET_NAME)
 
         include(${CMAKE_SOURCE_DIR}/cmake/utils/CopyDLL.cmake)
 
+        # Telemetry libraries are built outside the application's bin directory.
+        foreach(_telemetry_target IN ITEMS gotel gotel_cxx otlp_c sequel)
+            if(TARGET ${_telemetry_target})
+                get_target_property(_telemetry_type ${_telemetry_target} TYPE)
+                if(_telemetry_type STREQUAL "SHARED_LIBRARY")
+                    add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
+                        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                            "$<TARGET_FILE:${_telemetry_target}>" "$<TARGET_FILE_DIR:${TARGET_NAME}>"
+                        VERBATIM)
+                endif()
+            endif()
+        endforeach()
+
         # Source-built shared dependencies do not pass through vcpkg's
         # applocal/PDB staging.  Keep their PDBs beside the runtime DLLs too,
         # so the debugger can load symbols for the complete process.  Static

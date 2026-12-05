@@ -151,7 +151,7 @@ asciichat_error_t asciichat_shared_init(const char *log_file, bool is_client, bo
       return SET_ERRNO(ERROR_PLATFORM_INIT, "Failed to initialize named.");
     }
     debug_memory_ensure_init();
-    if (symbol_cache_init() != 0) {
+    if (symbol_cache_init(NULL, NULL) != 0) {
       return SET_ERRNO(ERROR_PLATFORM_INIT, "Failed to initialize symbol cache.");
     }
 #endif

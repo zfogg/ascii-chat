@@ -381,6 +381,8 @@ asciichat_error_t session_server_like_run(const session_server_like_config_t *co
       goto cleanup;
     platform_systemd_notify_status("Listener started");
     platform_systemd_notify_ready();
+    if (config->ready_fn)
+      config->ready_fn();
   } else {
     goto cleanup;
   }

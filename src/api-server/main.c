@@ -5,6 +5,7 @@
 #include <ascii-chat/network/quic/quic.h>
 #include <ascii-chat/util/ip.h>
 #include "../common/http_renderer.h"
+#include "windows_service.h"
 #include <libplatform/filesystem.h>
 #include <ascii-chat/util/string.h>
 #include <ascii-chat/util/string.h>
@@ -570,6 +571,7 @@ int api_server_main(void) {
   }
   platform_systemd_notify_status("API HTTP listener started");
   platform_systemd_notify_ready();
+  windows_service_ready();
   while (!APP_CALLBACK_BOOL(should_exit))
     uv_sleep(16);
   http_server_stop(server);
