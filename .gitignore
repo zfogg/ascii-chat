@@ -22,6 +22,7 @@ discovery.json
 *.txt
 !CMakeLists.txt
 !/cmake/install/ProtocolVersion.txt
+!/share/third-party/*.txt
 *.old
 .cache
 *.o
