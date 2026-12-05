@@ -44,12 +44,14 @@
  *
  * In C, ordinary macros may wrap `defer()` through multiple levels. The transformer
  * uses the same wrapper expansion for `defer()` and `closure()`. Native
- * Recast accepts multiline wrapper calls. Pass a local value when an argument
+ * Recast accepts multiline wrapper calls and uses Clang to pre-expand
+ * ordinary macros in their arguments. It rejects recursive argument macros,
+ * macros that use `__COUNTER__` or pragmas, and arguments that mix ordinary
+ * macros with Recast markers. Pass a local value when a multiline argument
  * would otherwise contain `__LINE__`. Wrapper definitions that
  * use stringification, token pasting, `__VA_OPT__`, `_Pragma`, or `__COUNTER__`
- * are rejected, as are arguments containing ordinary macros (use a local value
- * instead). The expanded defer must still be a direct
- * statement in a block. CMake discovers wrappers declared in project headers;
+ * are rejected. The expanded defer must still be a direct statement in a
+ * block. CMake discovers wrappers declared in project headers;
  * set `DEFER_WRAPPER_HEADER_DIRS` to a semicolon-separated list of
  * additional header directories when wrappers are declared outside the project.
  *
