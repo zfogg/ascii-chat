@@ -432,8 +432,17 @@ char *ascii_convert_with_buffers_stabilized(const image_t *original, const ssize
   ascii_stabilizer_t *active_stabilizer = NULL;
   if (stabilizer) {
     uint64_t configuration = 1469598103934665603ULL;
-    const unsigned values[] = {(unsigned)caps->text_renderer, (unsigned)caps->palette_type, (unsigned)caps->color_level, (unsigned)caps->render_mode, (unsigned)caps->color_filter,
-                               (unsigned)explicit_palette,    (unsigned)use_aspect_ratio,   (unsigned)stretch,           (unsigned)contain,           (unsigned)original->w,
+    const unsigned values[] = {(unsigned)caps->text_renderer,
+                               (unsigned)caps->palette_type,
+                               (unsigned)(caps->capabilities & TERM_CAP_LIGHT_BACKGROUND),
+                               (unsigned)caps->color_level,
+                               (unsigned)caps->render_mode,
+                               (unsigned)caps->color_filter,
+                               (unsigned)explicit_palette,
+                               (unsigned)use_aspect_ratio,
+                               (unsigned)stretch,
+                               (unsigned)contain,
+                               (unsigned)original->w,
                                (unsigned)original->h};
     for (size_t i = 0; i < sizeof(values) / sizeof(values[0]); ++i) {
       configuration ^= values[i];

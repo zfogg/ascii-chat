@@ -78,7 +78,9 @@ static braille_fit_t fit_rgb(const rgb_sum_t samples[DOT_COUNT], rgb_sum_t total
   unsigned group_count = 0;
   for (unsigned i = 0; i < DOT_COUNT; ++i) {
     const uint32_t rgb = color_code(samples[i], ASCII_COLOR_TRUE);
-    unsigned group = 0;
+    // Background mode constrains ink contrast against the average fill, so
+    // retain individual samples there when a split straddles that boundary.
+    unsigned group = mode == RENDER_MODE_BACKGROUND ? group_count : 0;
     while (group < group_count && groups[group].rgb != rgb)
       ++group;
     if (group == group_count)
