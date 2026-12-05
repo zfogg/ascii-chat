@@ -80,3 +80,44 @@ test("native CLI producer and browser WebSocket client render near 60 FPS", asyn
     await server.stop();
   }
 });
+
+test("browser sends smaller raw frames after a server upload target", async ({ page, context }) => {
+  test.setTimeout(45_000);
+  const server = new ServerFixture(getRandomPort(), ["--log-level", "dev"]);
+  try {
+    await server.start();
+    await page.setViewportSize({ width: 640, height: 500 });
+    await context.grantPermissions(["camera", "microphone"]);
+    await page.addInitScript(() => {
+      const source = document.createElement("canvas");
+      source.width = 1280;
+      source.height = 720;
+      const ctx = source.getContext("2d")!;
+      let frame = 0;
+      const draw = () => {
+        ctx.fillStyle = "hsl(" + (frame++ % 360) + " 80% 50%)";
+        ctx.fillRect(0, 0, source.width, source.height);
+        requestAnimationFrame(draw);
+      };
+      draw();
+      const stream = source.captureStream(15);
+      const original = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      navigator.mediaDevices.getUserMedia = (constraints) =>
+        constraints?.video ? Promise.resolve(stream) : original(constraints ?? {});
+    });
+    await page.goto("/client?codec=raw&serverUrl=" + encodeURIComponent(server.getUrl()));
+    await page.getByRole("button", { name: "Connect", exact: true }).click();
+    await expect(page.locator(".status")).toHaveText("Connected", { timeout: 15_000 });
+    await page.getByRole("button", { name: "Enable webcam", exact: true }).click();
+    await server.waitForLog(/video upload target/, 15_000);
+    await expect.poll(() => {
+      const uploads = Array.from(server.logs.matchAll(/CALLBACK_IMAGE_FRAME: .*?width=(\d+) height=(\d+)/g));
+      const first = uploads[0];
+      if (!first) return false;
+      const sourcePixels = Number(first[1]) * Number(first[2]);
+      return uploads.slice(1).some((upload) => Number(upload[1]) * Number(upload[2]) < sourcePixels);
+    }, { timeout: 15_000 }).toBe(true);
+  } finally {
+    await server.stop();
+  }
+});

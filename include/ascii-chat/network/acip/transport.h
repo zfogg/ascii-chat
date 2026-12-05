@@ -293,7 +293,8 @@ struct acip_transport {
   crypto_context_t *crypto_ctx;            ///< Optional encryption context
   atomic_t packet_security_active; ///< Publishes the stable post-handshake
                                    ///< crypto owner.
-  atomic_t video_upload_target;            ///< Client-side upload width, height and fit, published together.
+  atomic_t video_upload_target; ///< Client-side dimensions, fit and generation.
+  atomic_t video_upload_encoded_generation; ///< Last queued encoded generation.
   uint64_t receive_timeout_ns;  ///< Optional TCP receive timeout override; zero
                                 ///< uses the normal polling timeout
   bool prefer_visual_datagrams; ///< Select negotiated visual datagrams when

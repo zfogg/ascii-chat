@@ -99,13 +99,20 @@ export function buildCapabilitiesPacket(
   matrixRain = false,
   videoCodecCapabilities = VIDEO_CODEC_CAP_SUPPORTED,
   renderMode = 0,
+  videoUploadTarget = false,
 ): Uint8Array {
   const buf = new ArrayBuffer(CAPABILITIES_PACKET_SIZE);
   const view = new DataView(buf);
   const bytes = new Uint8Array(buf);
 
   // Network byte order (big-endian) - server uses NET_TO_HOST_U32/U16 to read
-  view.setUint32(0, 0x0f | (matrixRain ? TERM_CAP_MATRIX_RAIN : 0), false);
+  view.setUint32(
+    0,
+    0x0f
+      | (matrixRain ? TERM_CAP_MATRIX_RAIN : 0)
+      | (videoUploadTarget ? 0x80000000 : 0),
+    false,
+  );
   const color = getColorCapabilities(colorMode);
   view.setUint32(4, color.level, false); // color_level
   view.setUint32(8, color.count, false); // color_count
@@ -174,6 +181,7 @@ export function buildImageFramePayload(
   rgbaData: Uint8Array,
   width: number,
   height: number,
+  uploadGeneration = 0,
 ): Uint8Array {
   const pixelCount = width * height;
   const rgb24Size = pixelCount * 3;
@@ -191,7 +199,7 @@ export function buildImageFramePayload(
   view.setUint32(8, 1, false); // pixel_format (RGB24)
   view.setUint32(12, 0, false); // compressed_size (raw pixels)
   view.setUint32(16, 0, false); // checksum (unused by current handler)
-  view.setUint32(20, 0, false); // timestamp (same as native sender)
+  view.setUint32(20, uploadGeneration, false); // negotiated upload generation
   // Convert RGBA to RGB24 (strip alpha channel)
   let dstIdx = headerSize;
   for (let i = 0; i < pixelCount; i++) {
@@ -218,20 +226,23 @@ export function buildImageFrameH265Payload(
   width: number,
   height: number,
   h265Data: Uint8Array,
+  uploadGeneration = 0,
 ): Uint8Array {
   const headerSize = 5; // 1 + 2 + 2 bytes
-  const totalSize = headerSize + h265Data.byteLength;
+  const accessUnitEnd = headerSize + h265Data.byteLength;
+  const totalSize = accessUnitEnd + (uploadGeneration ? 4 : 0);
   const buf = new ArrayBuffer(totalSize);
   const view = new DataView(buf);
   const bytes = new Uint8Array(buf);
 
   // Header: flags (1), width (2 BE), height (2 BE)
-  view.setUint8(0, flags);
+  view.setUint8(0, flags | (uploadGeneration ? 4 : 0));
   view.setUint16(1, width, false); // big-endian
   view.setUint16(3, height, false); // big-endian
 
   // H.265 bitstream data
   bytes.set(h265Data, headerSize);
+  if (uploadGeneration) view.setUint32(accessUnitEnd, uploadGeneration);
 
   return bytes;
 }

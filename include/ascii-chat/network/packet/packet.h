@@ -1018,7 +1018,7 @@ typedef struct {
   uint32_t compressed_size;
   /** @brief CRC32 checksum of pixel data */
   uint32_t checksum;
-  /** @brief Timestamp when frame was captured (milliseconds since epoch) */
+  /** @brief Capture timestamp, or target generation when upload sizing was negotiated. */
   uint32_t timestamp;
 } /** @cond */
 PACKED_ATTR /** @endcond */ image_frame_packet_t;
@@ -1068,7 +1068,11 @@ typedef struct {
   uint32_t width;  ///< Horizontal sampling pixels.
   uint32_t height; ///< Vertical sampling pixels.
   uint32_t fit;    ///< 0 for contain (grid tiles), 1 for cover (single source).
+  uint32_t generation; ///< Nonzero and increasing within this connection.
 } video_upload_target_packet_t;
+
+/** An encoded upload ends with a big-endian uint32_t target generation. */
+#define VIDEO_UPLOAD_GENERATION_FLAG 0x04
 
 #define CLIENT_CAP_VIDEO 0x01 /**< @brief Client can send/receive video */
 #define CLIENT_CAP_AUDIO 0x02 /**< @brief Client can send/receive audio */

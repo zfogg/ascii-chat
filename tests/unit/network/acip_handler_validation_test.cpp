@@ -484,11 +484,11 @@ TEST_CASE("acip_upload/video upload targets change raw frame dimensions and byte
   upload_transport.methods = &upload_methods;
   upload_transport.user_data = &records;
   const acip_client_callbacks_t callbacks = {};
-  auto receive = [&](uint32_t width, uint32_t height, uint32_t fit) {
-    video_upload_target_packet_t target = {HOST_TO_NET_U32(width), HOST_TO_NET_U32(height), HOST_TO_NET_U32(fit)};
+  auto receive = [&](uint32_t width, uint32_t height, uint32_t fit, uint32_t generation) {
+    video_upload_target_packet_t target = {HOST_TO_NET_U32(width), HOST_TO_NET_U32(height), HOST_TO_NET_U32(fit), HOST_TO_NET_U32(generation)};
     return acip_handle_client_packet(&upload_transport, PACKET_TYPE_VIDEO_UPLOAD_TARGET, &target, sizeof(target), &callbacks);
   };
-  auto send_and_check = [&](int index, uint32_t width, uint32_t height) {
+  auto send_and_check = [&](int index, uint32_t width, uint32_t height, uint32_t generation) {
     REQUIRE(acip_send_image_frame(&upload_transport, rgb, 80, 60, PIXEL_FORMAT_RGB) == ASCIICHAT_OK);
     const upload_record &record = records.packets.at(index);
     CHECK(record.type == PACKET_TYPE_IMAGE_FRAME);
@@ -497,20 +497,22 @@ TEST_CASE("acip_upload/video upload targets change raw frame dimensions and byte
     memcpy(&header, record.data.data(), sizeof(header));
     CHECK(NET_TO_HOST_U32(header.width) == width);
     CHECK(NET_TO_HOST_U32(header.height) == height);
+    CHECK(NET_TO_HOST_U32(header.timestamp) == generation);
     CHECK(record.data.size() == sizeof(header) + width * height * 3);
   };
-  send_and_check(0, 80, 60);
-  REQUIRE(receive(32, 30, 0) == ASCIICHAT_OK);
-  send_and_check(1, 32, 24);
-  CHECK(receive(32, 0, 0) == ERROR_NETWORK_PROTOCOL);
+  send_and_check(0, 80, 60, 0);
+  REQUIRE(receive(32, 30, 0, 3) == ASCIICHAT_OK);
+  send_and_check(1, 32, 24, 3);
+  CHECK(receive(32, 0, 0, 4) == ERROR_NETWORK_PROTOCOL);
   CLEAR_ERRNO_ALL();
-  send_and_check(2, 32, 24);
-  REQUIRE(receive(32, 30, 1) == ASCIICHAT_OK);
-  send_and_check(3, 40, 30);
-  REQUIRE(receive(400, 300, 1) == ASCIICHAT_OK);
-  send_and_check(4, 80, 60);
-  REQUIRE(receive(0, 0, 0) == ASCIICHAT_OK);
-  send_and_check(5, 80, 60);
+  REQUIRE(receive(40, 30, 1, 2) == ASCIICHAT_OK);
+  send_and_check(2, 32, 24, 3);
+  REQUIRE(receive(32, 30, 1, 4) == ASCIICHAT_OK);
+  send_and_check(3, 40, 30, 4);
+  REQUIRE(receive(400, 300, 1, 5) == ASCIICHAT_OK);
+  send_and_check(4, 80, 60, 5);
+  REQUIRE(receive(0, 0, 0, 6) == ASCIICHAT_OK);
+  send_and_check(5, 80, 60, 6);
 }
 
 TEST_CASE("acip_upload/encoded upload resize emits a keyframe at the new size",
@@ -528,9 +530,11 @@ TEST_CASE("acip_upload/encoded upload resize emits a keyframe at the new size",
   buffer_workspace_t workspace = {};
   auto cleanup_workspace = std::unique_ptr<buffer_workspace_t, decltype(&buffer_workspace_destroy)>(
       &workspace, buffer_workspace_destroy);
-  for (uint16_t width : {320, 400}) {
+  uint32_t generation = 0;
+  for (uint16_t width : {320, 400, 400}) {
+    ++generation;
     const uint16_t height = width * 3 / 4;
-    const video_upload_target_packet_t target = {HOST_TO_NET_U32(width), HOST_TO_NET_U32(height), 0};
+    const video_upload_target_packet_t target = {HOST_TO_NET_U32(width), HOST_TO_NET_U32(height), 0, HOST_TO_NET_U32(generation)};
     REQUIRE(acip_handle_client_packet(&upload_transport, PACKET_TYPE_VIDEO_UPLOAD_TARGET,
                                       &target, sizeof(target), &callbacks) == ASCIICHAT_OK);
     bool failed = true;
@@ -541,7 +545,11 @@ TEST_CASE("acip_upload/encoded upload resize emits a keyframe at the new size",
     REQUIRE(records.packets.size() == index + 1);
     const upload_record &record = records.packets.at(index);
     CHECK(record.type == (codec == VIDEO_CODEC_H264 ? PACKET_TYPE_IMAGE_FRAME_H264 : PACKET_TYPE_IMAGE_FRAME_H265));
-    REQUIRE(record.data.size() > 5);
+    REQUIRE(record.data.size() > 5 + sizeof(uint32_t));
+    CHECK((record.data[0] & VIDEO_UPLOAD_GENERATION_FLAG) != 0);
+    uint32_t sent_generation;
+    memcpy(&sent_generation, record.data.data() + record.data.size() - sizeof(sent_generation), sizeof(sent_generation));
+    CHECK(NET_TO_HOST_U32(sent_generation) == generation);
     CHECK((record.data[0] & H265_ENCODER_FLAG_KEYFRAME) != 0);
     uint16_t sent_width, sent_height;
     memcpy(&sent_width, record.data.data() + 1, sizeof(sent_width));

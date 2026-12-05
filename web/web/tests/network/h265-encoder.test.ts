@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { buildCapabilitiesPacket } from "../../src/network/packetBuilders";
+import {
+  buildCapabilitiesPacket,
+  buildImageFrameH265Payload,
+  buildImageFramePayload,
+} from "../../src/network/packetBuilders";
 import { getVideoEncoding, selectVideoEncoder } from "../../src/network/videoEncoding";
 import { VideoUploadEncoder as H265Encoder } from "../../src/network/VideoUploadEncoder";
+import { parseVideoUploadTarget, videoUploadDimensions } from "../../src/network/VideoUploadTarget";
 
 class FakeEncoder {
   static instances: FakeEncoder[] = [];
@@ -61,6 +66,72 @@ beforeEach(() => {
   );
 });
 afterEach(() => vi.unstubAllGlobals());
+
+describe("server upload targets", () => {
+  it("validates the wire target and tags raw and encoded frames with its generation", () => {
+    const bytes = new Uint8Array(16);
+    const view = new DataView(bytes.buffer);
+    view.setUint32(0, 60);
+    view.setUint32(4, 80);
+    view.setUint32(12, 7);
+    const target = parseVideoUploadTarget(bytes);
+    expect(target).toEqual({
+      width: 60,
+      height: 80,
+      cover: false,
+      generation: 7,
+    });
+    expect(videoUploadDimensions(640, 480, target)).toEqual({
+      width: 60,
+      height: 45,
+    });
+    expect(videoUploadDimensions(32, 24, target)).toEqual({
+      width: 32,
+      height: 24,
+    });
+    view.setUint32(4, 0);
+    expect(parseVideoUploadTarget(bytes)).toBeUndefined();
+    const raw = buildImageFramePayload(new Uint8Array([1, 2, 3, 255]), 1, 1, 7);
+    expect(new DataView(raw.buffer).getUint32(20)).toBe(7);
+    expect(raw.slice(24)).toEqual(new Uint8Array([1, 2, 3]));
+    expect(
+      buildImageFrameH265Payload(1, 60, 46, new Uint8Array([0, 0, 1, 64]), 7),
+    ).toEqual(new Uint8Array([5, 0, 60, 0, 46, 0, 0, 1, 64, 0, 0, 0, 7]));
+  });
+
+  it("keeps in-flight output tagged with the encoder configuration that produced it", async () => {
+    const output = vi.fn();
+    const encoder = new H265Encoder(output, "h264");
+    await encoder.initialize(320, 240, 30);
+    const previous = FakeEncoder.instances[0]!;
+    try {
+      encoder.encode(frame(), 30, false, {
+        width: 160,
+        height: 120,
+        cover: false,
+        generation: 3,
+      });
+      previous.emit();
+      expect(output.mock.lastCall?.[0].uploadGeneration).toBeUndefined();
+      await vi.waitFor(() => expect(FakeEncoder.instances).toHaveLength(2));
+      const current = FakeEncoder.instances[1]!;
+      expect(current.configure).toHaveBeenCalledWith(
+        expect.objectContaining({ width: 160, height: 120 }),
+      );
+      previous.emit();
+      expect(output).toHaveBeenCalledTimes(1);
+      current.emit();
+      expect(output.mock.lastCall?.[0]).toMatchObject({
+        width: 160,
+        height: 120,
+        uploadGeneration: 3,
+        flags: 3,
+      });
+    } finally {
+      encoder.destroy();
+    }
+  });
+});
 
 describe("HEVC uploads", () => {
   it("uses a software-capable H.264 configuration when hardware is unavailable", async () => {

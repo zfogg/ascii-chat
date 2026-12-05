@@ -130,13 +130,14 @@ acip_client_session_process_wire(acip_client_session_t *session,
 
 /* Keep the original frame on allocation failure. Codec-specific alignment
  * and decoder minimums are applied separately after this step. */
-static image_t *acip_downsize_upload(acip_transport_t *transport, const void *pixels, uint32_t width, uint32_t height, bool hevc) {
-  uint64_t target = atomic_load_u64(&transport->video_upload_target);
-  if (!target || !width || !height || width > IMAGE_MAX_WIDTH || height > IMAGE_MAX_HEIGHT)
-    return NULL;
-  uint32_t target_width = (uint16_t)(target >> 16);
+static image_t *acip_downsize_upload(uint64_t target, const void *pixels,
+                                     uint32_t width, uint32_t height, bool hevc) {
+  uint32_t target_width = (uint32_t)(target >> 16) & 0x7fff;
   uint32_t target_height = (uint16_t)target;
-  bool cover = (target >> 32) != 0;
+  bool cover = ((target >> 31) & 1) != 0;
+  if (!target_width || !target_height || !width || !height ||
+      width > IMAGE_MAX_WIDTH || height > IMAGE_MAX_HEIGHT)
+    return NULL;
   bool width_limits = target_width * height <= target_height * width;
   uint32_t scaled_width = width;
   uint32_t scaled_height = height;
@@ -185,7 +186,8 @@ asciichat_error_t acip_send_image_frame(acip_transport_t *transport,
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid transport or pixel_data");
   }
 
-  image_t *resized = pixel_format == PIXEL_FORMAT_RGB ? acip_downsize_upload(transport, pixel_data, width, height, false) : NULL;
+  uint64_t target = atomic_load_u64(&transport->video_upload_target);
+  image_t *resized = pixel_format == PIXEL_FORMAT_RGB ? acip_downsize_upload(target, pixel_data, width, height, false) : NULL;
   defer(image_destroy(resized));
   if (resized) {
     width = (uint32_t)resized->w;
@@ -204,7 +206,7 @@ asciichat_error_t acip_send_image_frame(acip_transport_t *transport,
   header.pixel_format = HOST_TO_NET_U32(pixel_format);
   header.compressed_size = 0;
   header.checksum = 0;
-  header.timestamp = 0;
+  header.timestamp = HOST_TO_NET_U32((uint32_t)(target >> 32));
 
   socket_buffer_t slices[] = {{&header, sizeof(header)},
                               {pixel_data, pixel_size}};
@@ -316,7 +318,10 @@ asciichat_error_t acip_send_image_frame_encoded(
       width > UINT16_MAX || height > UINT16_MAX ||
       (codec != VIDEO_CODEC_H264 && codec != VIDEO_CODEC_H265))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid compressed video send");
-  image_t *upload = acip_downsize_upload(transport, pixels, width, height, codec == VIDEO_CODEC_H265);
+  uint64_t target = atomic_load_u64(&transport->video_upload_target);
+  uint32_t generation = (uint32_t)(target >> 32);
+  image_t *upload = acip_downsize_upload(target, pixels, width, height,
+                                        codec == VIDEO_CODEC_H265);
   defer(image_destroy(upload));
   if (upload) {
     width = (uint32_t)upload->w;
@@ -347,6 +352,10 @@ asciichat_error_t acip_send_image_frame_encoded(
   const packet_type_t type = codec == VIDEO_CODEC_H264
                                  ? PACKET_TYPE_IMAGE_FRAME_H264
                                  : PACKET_TYPE_IMAGE_FRAME_H265;
+  bool new_generation = generation !=
+      atomic_load_u64(&transport->video_upload_encoded_generation);
+  if (new_generation)
+    h265_encoder_request_keyframe(encoder);
 #ifndef __EMSCRIPTEN__
   if (acip_outbound_needs_keyframe(transport, type, 0))
     h265_encoder_request_keyframe(encoder);
@@ -357,7 +366,19 @@ asciichat_error_t acip_send_image_frame_encoded(
   *encoding_failed = result != ASCIICHAT_OK;
   if (result != ASCIICHAT_OK || !size)
     return result;
-  return packet_send_via_transport(transport, type, workspace->data, size, 0);
+  if (!generation)
+    return packet_send_via_transport(transport, type, workspace->data, size, 0);
+  uint8_t *encoded = workspace->data;
+  if (new_generation && !(encoded[0] & H265_ENCODER_FLAG_KEYFRAME))
+    return ASCIICHAT_OK;
+  encoded[0] |= VIDEO_UPLOAD_GENERATION_FLAG;
+  uint32_t generation_net = HOST_TO_NET_U32(generation);
+  socket_buffer_t slices[] = {{workspace->data, size},
+                              {&generation_net, sizeof(generation_net)}};
+  result = packet_send_via_transportv(transport, type, slices, 2, 0);
+  if (result == ASCIICHAT_OK)
+    atomic_store_u64(&transport->video_upload_encoded_generation, generation);
+  return result;
 }
 
 asciichat_error_t acip_send_stream_start(acip_transport_t *transport,

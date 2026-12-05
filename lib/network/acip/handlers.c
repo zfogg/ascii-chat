@@ -244,9 +244,15 @@ acip_handle_client_packet(acip_transport_t *transport, packet_type_t type,
     uint32_t width = NET_TO_HOST_U32(target.width);
     uint32_t height = NET_TO_HOST_U32(target.height);
     uint32_t fit = NET_TO_HOST_U32(target.fit);
-    if (width > IMAGE_MAX_WIDTH || height > IMAGE_MAX_HEIGHT || fit > 1 || (width == 0) != (height == 0) || (!width && fit))
+    uint32_t generation = NET_TO_HOST_U32(target.generation);
+    if (width > IMAGE_MAX_WIDTH || height > IMAGE_MAX_HEIGHT || fit > 1 || (width == 0) != (height == 0) || (!width && fit) || !generation)
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid video upload target dimensions or fit");
-    atomic_store_u64(&transport->video_upload_target, ((uint64_t)fit << 32) | ((uint64_t)width << 16) | height);
+    uint64_t current = atomic_load_u64(&transport->video_upload_target);
+    uint64_t next = ((uint64_t)generation << 32) | ((uint64_t)fit << 31) |
+                    ((uint64_t)width << 16) | height;
+    while (generation > (uint32_t)(current >> 32) &&
+           !atomic_cas_u64(&transport->video_upload_target, &current, next)) {
+    }
     return ASCIICHAT_OK;
   }
 
@@ -1124,6 +1130,12 @@ static asciichat_error_t handle_server_encoded_frame(
   uint8_t flags = bytes[0];
   uint16_t width = ((uint16_t)bytes[1] << 8) | bytes[2];
   uint16_t height = ((uint16_t)bytes[3] << 8) | bytes[4];
+  if (flags & VIDEO_UPLOAD_GENERATION_FLAG) {
+    if (payload_len <= 5 + sizeof(uint32_t))
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Truncated encoded upload generation");
+    payload_len -= sizeof(uint32_t);
+    flags &= (uint8_t)~VIDEO_UPLOAD_GENERATION_FLAG;
+  }
   if (!width || !height || width > 8192 || height > 8192 || (flags & ~3))
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Invalid encoded video dimensions or flags");

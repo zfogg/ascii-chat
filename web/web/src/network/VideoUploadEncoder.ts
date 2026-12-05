@@ -1,8 +1,10 @@
 import { VideoFrameClock } from "../../../packages/shared/src/hooks/videoFrameClock";
 import { type UploadFeedback, UploadQuality } from "./UploadQuality";
+import { videoUploadDimensions, type VideoUploadTarget } from "./VideoUploadTarget";
 /** Browser HEVC/AVC upload encoder. ACIP carries self-contained Annex B access units. */
 export interface VideoChunk {
   timestamp?: number;
+  uploadGeneration?: number;
   flags: number;
   width: number;
   height: number;
@@ -20,6 +22,7 @@ export class VideoUploadEncoder {
   private config: AnnexBConfig | null = null;
   private frameCount = 0;
   private generation = 0;
+  private uploadGeneration = 0;
   private failure: Error | null = null;
   private resizing = false;
   private quality = new UploadQuality();
@@ -127,6 +130,7 @@ export class VideoUploadEncoder {
     fps: number,
     bitrate?: number,
     adaptive = false,
+    uploadGeneration = 0,
   ): Promise<void> {
     const generation = this.generation;
     if (!VideoUploadEncoder.isSupported()) {
@@ -134,7 +138,7 @@ export class VideoUploadEncoder {
         `${this.label} encoding is unsupported: WebCodecs VideoEncoder is unavailable. Use ?codec=raw.`,
       );
     }
-    const config = VideoUploadEncoder.configuration(
+    let config = VideoUploadEncoder.configuration(
       this.codec,
       width,
       height,
@@ -142,16 +146,20 @@ export class VideoUploadEncoder {
     );
     if (bitrate !== undefined) config.bitrate = bitrate;
     const key = this.configurationKey(width, height, fps, config.bitrate!);
-    const supported = await VideoUploadEncoder.supports(config);
+    const supported = !this.rejectedConfigs.has(key)
+      && (await VideoUploadEncoder.supports(config));
     if (generation !== this.generation) return;
     if (!supported) {
-      if (adaptive) {
-        this.rejectConfiguration(key);
-        return;
+      if (!adaptive) {
+        throw new Error(
+          `${this.label} encoding is unsupported by this browser/device for the requested video size and frame rate. Use ?codec=raw.`,
+        );
       }
-      throw new Error(
-        `${this.label} encoding is unsupported by this browser/device for the requested video size and frame rate. Use ?codec=raw.`,
-      );
+      this.rejectConfiguration(key);
+      if (!this.config || uploadGeneration === this.uploadGeneration) return;
+      // Some codecs reject small tiles. Fence the upload using the known-good
+      // configuration and let the server finish the resize in that case.
+      config = this.config;
     }
     // The old encoder remains authoritative until a supported replacement has
     // configured successfully. Its output keeps its original dimensions.
@@ -184,9 +192,10 @@ export class VideoUploadEncoder {
           }
           this.output({
             timestamp: chunk.timestamp,
+            ...(uploadGeneration ? { uploadGeneration } : {}),
             flags: (chunk.type === "key" ? 1 : 0) | (firstOutput ? 2 : 0),
-            width,
-            height,
+            width: config.width!,
+            height: config.height!,
             data,
           });
           firstOutput = false;
@@ -215,6 +224,7 @@ export class VideoUploadEncoder {
     }
     this.destroy();
     this.encoder = candidate;
+    this.uploadGeneration = uploadGeneration;
     this.config = config;
     this.failure = null;
     this.frameCount = 0;
@@ -225,41 +235,31 @@ export class VideoUploadEncoder {
     frame: VideoFrame,
     fps = this.ceilingFps,
     forceKeyframe = false,
+    uploadTarget?: VideoUploadTarget,
   ): void {
     if (this.failure) throw this.failure;
     if (!this.encoder || !this.config) return;
     const now = performance.now();
     this.quality.sample(now, this.feedback, this.encoder.encodeQueueSize);
-    let target = this.quality.target(
+    const source = videoUploadDimensions(
       frame.displayWidth,
       frame.displayHeight,
-      fps ?? 30,
+      uploadTarget,
     );
+    const uploadGeneration = uploadTarget?.generation ?? 0;
+    let target = this.quality.target(source.width, source.height, fps);
     // Avoid bitrate-only restart/keyframe churn for small recovery steps.
     // Always apply the ceiling when recovered, even below the relative threshold.
     const bitrateShift = Math.abs(target.bitrate - this.config.bitrate!) / this.config.bitrate!;
     const atCeiling = target.bitrate
-      === UploadQuality.bitrateCeiling(
-        frame.displayWidth,
-        frame.displayHeight,
-        fps,
-      );
-    if (
-      !this.resizing
-      && !this.rejectedConfigs.has(
-        this.configurationKey(
-          target.width,
-          target.height,
-          target.fps,
-          target.bitrate,
-        ),
-      )
-      && (target.width !== this.config.width
-        || target.height !== this.config.height
-        || target.fps !== this.config.framerate
-        || (target.bitrate !== this.config.bitrate
-          && (bitrateShift >= 0.25 || atCeiling)))
-    ) {
+      === UploadQuality.bitrateCeiling(source.width, source.height, fps);
+    const key = this.configurationKey(target.width, target.height, target.fps, target.bitrate);
+    const settingsChanged = target.width !== this.config.width
+      || target.height !== this.config.height
+      || target.fps !== this.config.framerate
+      || (target.bitrate !== this.config.bitrate && (bitrateShift >= 0.25 || atCeiling));
+    if (!this.resizing && (uploadGeneration !== this.uploadGeneration
+      || (settingsChanged && !this.rejectedConfigs.has(key)))) {
       this.resizing = true;
       // Recreate instead of relabeling pending output with the new dimensions.
       void this.configure(
@@ -268,6 +268,7 @@ export class VideoUploadEncoder {
         target.fps,
         target.bitrate,
         true,
+        uploadGeneration,
       )
         .catch((error: unknown) => {
           this.failure = error instanceof Error ? error : new Error(String(error));

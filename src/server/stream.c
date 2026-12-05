@@ -851,7 +851,12 @@ static void send_video_upload_target(client_info_t *client, uint32_t width, uint
   uint64_t key = ((uint64_t)cover << 32) | ((uint64_t)width << 16) | height;
   mutex_lock(&client->send_mutex);
   if (client->transport && !atomic_load_bool(&client->shutting_down) && atomic_load_bool(&client->event_ready) && key != client->last_video_upload_target) {
-    const video_upload_target_packet_t target = {.width = HOST_TO_NET_U32(width), .height = HOST_TO_NET_U32(height), .fit = HOST_TO_NET_U32(cover ? 1 : 0)};
+    uint32_t generation = (uint32_t)atomic_fetch_add_u64(
+                              &client->video_upload_generation_sent, 1) + 1;
+    const video_upload_target_packet_t target = {
+        .width = HOST_TO_NET_U32(width), .height = HOST_TO_NET_U32(height),
+        .fit = HOST_TO_NET_U32(cover ? 1 : 0),
+        .generation = HOST_TO_NET_U32(generation)};
     if (packet_send_via_transport(client->transport, PACKET_TYPE_VIDEO_UPLOAD_TARGET, &target, sizeof(target), 0) == ASCIICHAT_OK) {
       client->last_video_upload_target = key;
       log_debug("Client %s video upload target %ux%u (cover=%d)", client->client_id, width, height, cover);
