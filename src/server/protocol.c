@@ -555,6 +555,7 @@ void handle_stream_start_packet(client_info_t *client, const void *data,
   VALIDATE_FLAGS_MASK(client, stream_type, VALID_STREAM_MASK, "STREAM_START");
 
   if (stream_type & STREAM_TYPE_VIDEO) {
+    atomic_store_bool(&client->video_upload_stopped, false);
     atomic_store_bool(&client->is_sending_video, true);
   }
   if (stream_type & STREAM_TYPE_AUDIO) {
@@ -644,7 +645,18 @@ void handle_stream_stop_packet(client_info_t *client, const void *data,
   VALIDATE_FLAGS_MASK(client, stream_type, VALID_STREAM_MASK, "STREAM_STOP");
 
   if (stream_type & STREAM_TYPE_VIDEO) {
+    bool upload_targets = atomic_load_bool(&client->supports_video_upload_target);
+    if (upload_targets)
+      mutex_lock(&client->send_mutex);
+    atomic_store_bool(&client->video_upload_stopped, true);
     atomic_store_bool(&client->is_sending_video, false);
+    if (upload_targets) {
+      // Require fresh media after resume, even if the view has the same size.
+      client->video_upload_generation_floor =
+          (uint32_t)atomic_load_u64(&client->video_upload_generation_sent) + 1;
+      client->last_video_upload_target = UINT64_MAX;
+      mutex_unlock(&client->send_mutex);
+    }
   }
   if (stream_type & STREAM_TYPE_AUDIO) {
     atomic_store_bool(&client->is_sending_audio, false);
@@ -1786,6 +1798,7 @@ void handle_client_capabilities_packet(client_info_t *client, const void *data,
   terminal_capabilities_packet_t packet;
   memcpy(&packet, data, sizeof(packet));
   mutex_lock(&client->client_state_mutex);
+  atomic_store_bool(&client->supports_video_upload_target, (NET_TO_HOST_U32(packet.capabilities) & ACIP_CAP_VIDEO_UPLOAD_TARGET) != 0);
   client->codec_capabilities_video =
       NET_TO_HOST_U32(packet.codec_capabilities_video);
   client->codec_capabilities_audio =

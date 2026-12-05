@@ -60,6 +60,7 @@ static inline bool acip_is_control_packet(uint16_t type) {
           type == PACKET_TYPE_PING || type == PACKET_TYPE_PONG ||
           type == PACKET_TYPE_CLEAR_CONSOLE ||
           type == PACKET_TYPE_SERVER_STATE ||
+          type == PACKET_TYPE_VIDEO_UPLOAD_TARGET ||
           type == PACKET_TYPE_CLIENT_CAPABILITIES ||
           type == PACKET_TYPE_PROTOCOL_VERSION);
 }
@@ -110,6 +111,8 @@ static inline size_t acip_get_min_packet_size(uint16_t type) {
     return sizeof(image_frame_packet_t);
   case PACKET_TYPE_AUDIO_BATCH:
     return sizeof(audio_batch_packet_t);
+  case PACKET_TYPE_VIDEO_UPLOAD_TARGET:
+    return sizeof(video_upload_target_packet_t);
   case PACKET_TYPE_SERVER_STATE:
     return sizeof(server_state_packet_t);
   case PACKET_TYPE_ERROR_MESSAGE:

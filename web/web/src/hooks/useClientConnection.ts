@@ -8,11 +8,12 @@ import { BrowserHostSession } from "../network/BrowserHostSession";
 import { clientEndpoint } from "../network/clientEndpoint";
 import { RenderSettingsControl, SETTINGS_ACK } from "../network/RenderSettings";
 import type { ClientSession } from "../network/Transport";
+import { parseVideoUploadTarget } from "../network/VideoUploadTarget";
 import { type DiscoveryOptions, WebRTCSession } from "../network/WebRTCSession";
 import { WebTransportClientSession } from "../network/WebTransportClientSession";
 import { WebTransportFallbackSession } from "../network/WebTransportFallbackSession";
 import type { ClientCryptoOptions } from "../wasm/client";
-import { ConnectionState, PacketType } from "../wasm/client";
+import { ConnectionState, PacketType, supportsVideoUploadTarget } from "../wasm/client";
 import { useVideoEncodings } from "./useVideoEncodings";
 
 const STATE_NAMES: Record<number, string> = {
@@ -254,6 +255,7 @@ export function useClientConnection(options: UseClientConnectionOptions) {
                   settings.matrixRain,
                   conn.videoCodecCapabilities,
                   settings.renderMode,
+                  !conn.sendVideoFrame && supportsVideoUploadTarget(),
                 );
                 console.log(
                   `[Client] Payload size: ${capsPayload.length} bytes`,
@@ -295,6 +297,19 @@ export function useClientConnection(options: UseClientConnectionOptions) {
 
         conn.onPacketReceived((parsed, decryptedPayload) => {
           if (clientRef.current !== conn) return;
+          if (parsed.type === PacketType.VIDEO_UPLOAD_TARGET) {
+            const target = parseVideoUploadTarget(decryptedPayload);
+            const current = conn.videoUploadTarget;
+            if (
+              target
+              && (!current
+                || current.epoch !== conn.videoUploadEpoch
+                || target.generation > current.target.generation)
+            ) {
+              conn.videoUploadTarget = { target, epoch: conn.videoUploadEpoch };
+            }
+            return;
+          }
           if (
             parsed.type === PacketType.AUDIO_BATCH
             || parsed.type === PacketType.AUDIO_OPUS_BATCH

@@ -831,8 +831,42 @@ asciichat_error_t server_dispatch_packet(client_info_t *client,
                                          size_t length) {
   if (type == PACKET_TYPE_ACIP_SETTINGS_SYNC)
     return handle_runtime_settings(client, data, length);
-  return acip_handle_server_packet(client->transport, type, data, length,
-                                   client, &g_acip_server_callbacks);
+  bool encoded = type == PACKET_TYPE_IMAGE_FRAME_H264 ||
+                 type == PACKET_TYPE_IMAGE_FRAME_H265;
+  if ((!encoded && type != PACKET_TYPE_IMAGE_FRAME) || !data ||
+      !atomic_load_bool(&client->supports_video_upload_target))
+    return acip_handle_server_packet(client->transport, type, data, length,
+                                     client, &g_acip_server_callbacks);
+
+  // Reliable controls and visual datagrams can be delivered in either order.
+  if (atomic_load_bool(&client->video_upload_stopped))
+    return ASCIICHAT_OK;
+  uint32_t generation = 0;
+  bool keyframe = false;
+  if (encoded && length > 5 + sizeof(uint32_t)) {
+    const uint8_t *bytes = data;
+    keyframe = (bytes[0] & H265_DECODER_FLAG_KEYFRAME) != 0;
+    if (bytes[0] & VIDEO_UPLOAD_GENERATION_FLAG)
+      memcpy(&generation, bytes + length - sizeof(generation), sizeof(generation));
+  } else if (!encoded && length >= sizeof(image_frame_packet_t)) {
+    const uint8_t *bytes = data;
+    memcpy(&generation, bytes + offsetof(image_frame_packet_t, timestamp),
+           sizeof(generation));
+  }
+  generation = NET_TO_HOST_U32(generation);
+  uint32_t previous = client->video_upload_generation_received;
+  if (generation < previous || generation < client->video_upload_generation_floor ||
+      generation > atomic_load_u64(&client->video_upload_generation_sent) ||
+      (generation > previous && encoded && !keyframe))
+    return ASCIICHAT_OK;
+  asciichat_error_t result = acip_handle_server_packet(
+      client->transport, type, data, length, client, &g_acip_server_callbacks);
+  if (result == ASCIICHAT_OK && generation > previous) {
+    client->video_upload_generation_received = generation;
+    log_debug("Client %s applied video upload generation %u", client->client_id,
+              generation);
+  }
+  return result;
 }
 
 /**

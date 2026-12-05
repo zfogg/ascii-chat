@@ -147,6 +147,7 @@
 #include "stream.h"
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/packet/queue.h>
 #include <ascii-chat/ringbuffer.h>
 #include <ascii-chat/util/aspect_ratio.h>
@@ -846,6 +847,100 @@ static image_t *create_multi_source_composite(
   return composite;
 }
 
+static void send_video_upload_target(client_info_t *client, uint32_t width, uint32_t height, bool cover) {
+  uint64_t key = ((uint64_t)cover << 32) | ((uint64_t)width << 16) | height;
+  mutex_lock(&client->send_mutex);
+  if (client->transport && !atomic_load_bool(&client->shutting_down) && atomic_load_bool(&client->event_ready) && key != client->last_video_upload_target) {
+    uint32_t generation = (uint32_t)atomic_fetch_add_u64(
+                              &client->video_upload_generation_sent, 1) + 1;
+    const video_upload_target_packet_t target = {
+        .width = HOST_TO_NET_U32(width), .height = HOST_TO_NET_U32(height),
+        .fit = HOST_TO_NET_U32(cover ? 1 : 0),
+        .generation = HOST_TO_NET_U32(generation)};
+    if (packet_send_via_transport(client->transport, PACKET_TYPE_VIDEO_UPLOAD_TARGET, &target, sizeof(target), 0) == ASCIICHAT_OK) {
+      client->last_video_upload_target = key;
+      log_debug("Client %s video upload target %ux%u (cover=%d)", client->client_id, width, height, cover);
+    }
+  }
+  mutex_unlock(&client->send_mutex);
+}
+
+/* Every visible sender gets the same tile geometry in a viewer. Use the
+ * largest sampling envelope across viewers and let the sender preserve its
+ * source aspect ratio. One render worker refreshes the shared state at a time. */
+static void update_video_upload_targets(image_source_t *sources, int source_count, int video_count, uint64_t now) {
+  static _Atomic uint64_t next_update;
+  static atomic_flag updating = ATOMIC_FLAG_INIT;
+  if (now < atomic_load_explicit(&next_update, memory_order_relaxed) || atomic_flag_test_and_set_explicit(&updating, memory_order_acquire))
+    return;
+  if (now < atomic_load_explicit(&next_update, memory_order_relaxed)) {
+    atomic_flag_clear_explicit(&updating, memory_order_release);
+    return;
+  }
+  atomic_store_explicit(&next_update, now + 200 * NS_PER_MS_INT, memory_order_relaxed);
+
+  uint32_t width = 0, height = 0;
+  rwlock_rdlock(&g_client_manager_rwlock);
+  if (video_count == 0) {
+    // Give new publishers a usable target before their first capture can fill
+    // the outbound queue. Refine the layout once frames provide their aspects.
+    for (int i = 0; i < MAX_CLIENTS; i++) {
+      client_info_t *client = &g_client_manager.clients[i];
+      if (atomic_load_bool(&client->active) &&
+          atomic_load_bool(&client->is_sending_video)) {
+        video_count = 1;
+        break;
+      }
+    }
+  }
+  bool cover = video_count == 1;
+  for (int i = 0; video_count > 0 && i < MAX_CLIENTS; i++) {
+    client_info_t *viewer = &g_client_manager.clients[i];
+    if (!atomic_load_bool(&viewer->active) || atomic_load_bool(&viewer->shutting_down))
+      continue;
+    mutex_lock(&viewer->client_state_mutex);
+    bool configured = viewer->has_terminal_caps;
+    acip_render_settings_t settings = viewer->render_settings;
+    mutex_unlock(&viewer->client_state_mutex);
+    if (!configured)
+      continue;
+    uint32_t w = settings.width, h = settings.height;
+    if (cover) {
+      // Single-source cover crops to the physical cell aspect (1:2).
+      // Budget enough samples for the cropped area, including glyph masks.
+      bool glyph = settings.caps.text_renderer == ASCII_RENDERER_GLYPH && settings.caps.render_mode != RENDER_MODE_HALF_BLOCK && w <= IMAGE_MAX_WIDTH / 8 && h <= IMAGE_MAX_HEIGHT / 8;
+      w *= glyph ? 8 : 1;
+      h *= glyph ? 16 : 2;
+    } else {
+      int cols, rows;
+      calculate_optimal_grid_layout(sources, source_count, video_count, (int)w, (int)h, &cols, &rows);
+      w /= (uint32_t)cols;
+      h = h * 2 / (uint32_t)rows;
+    }
+    if (w > width)
+      width = w;
+    if (h > height)
+      height = h;
+  }
+  if (width > IMAGE_MAX_WIDTH)
+    width = IMAGE_MAX_WIDTH;
+  if (height > IMAGE_MAX_HEIGHT)
+    height = IMAGE_MAX_HEIGHT;
+  if (!width || !height) {
+    width = height = 0;
+    cover = false;
+  }
+  for (int i = 0; i < MAX_CLIENTS; i++) {
+    client_info_t *sender = &g_client_manager.clients[i];
+    if (atomic_load_bool(&sender->active) && atomic_load_bool(&sender->supports_video_upload_target)) {
+      bool sending = atomic_load_bool(&sender->is_sending_video);
+      send_video_upload_target(sender, sending ? width : 0, sending ? height : 0, sending && cover);
+    }
+  }
+  rwlock_rdunlock(&g_client_manager_rwlock);
+  atomic_flag_clear_explicit(&updating, memory_order_release);
+}
+
 /* FNV-1a intentionally wraps at 64 bits; keep that defined hash operation
  * out of integer-overflow sanitizer diagnostics. */
 #if defined(__clang__)
@@ -1175,6 +1270,9 @@ char *create_mixed_ascii_frame_for_client(
                 "FRAME_GEN_START: target_client=%s sources=%d collect=%.1fms",
                 target_client_id, sources_with_video,
                 (collect_end_ns - collect_start_ns) / NS_PER_MS);
+
+  if (g_client_manager_rwlock_initialized)
+    update_video_upload_targets(sources, source_count, sources_with_video, frame_gen_start_ns);
 
   // Return the source count for debugging/tracking
   if (out_sources_count) {

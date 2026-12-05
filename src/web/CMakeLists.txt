@@ -102,10 +102,8 @@ include(${_cmake_dir}/deps/RNNoise.cmake)
 set(LIB_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../lib)
 set(INCLUDE_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../include)
 set(DEPS_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../deps)
-set(LIBFLAGS_ROOT "${ASCIICHAT_DEPS_CACHE_ROOT}/libflags-src")
-if(NOT EXISTS "${LIBFLAGS_ROOT}/include/libflags/flags.h")
-  set(LIBFLAGS_ROOT "${ASCIICHAT_DEPS_CACHE_ROOT}/../libflags-src")
-endif()
+# Match the libflags API used by the native build at this revision.
+set(LIBFLAGS_ROOT "${DEPS_ROOT}/ascii-chat-deps/libflags")
 
 include(${_cmake_dir}/utils/SourceRoot.cmake)
 get_filename_component(
@@ -203,7 +201,7 @@ include("${LIBFLAGS_ROOT}/cmake/LibflagsTarget.cmake")
 add_subdirectory(
   "${LIBFLAGS_ROOT}/lib" "${CMAKE_CURRENT_BINARY_DIR}/libflags"
   EXCLUDE_FROM_ALL)
-target_compile_options(flags PRIVATE -pthread)
+target_compile_options(libflags PRIVATE -pthread)
 
 # Generated font data (created by cmake/targets/Fonts.cmake at configure time)
 # Fonts are generated in the parent build directory before WASM configure runs
@@ -472,7 +470,7 @@ target_link_libraries(
   wasm-common
   PRIVATE
     asciichat-utf8proc asciichat-libsodium asciichat-pcre2 asciichat-vterm
-    libflags::flags)
+    libflags::libflags)
 
 # Live H.264 and HEVC use browser WebCodecs outside the Emscripten modules.
 

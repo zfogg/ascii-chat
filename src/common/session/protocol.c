@@ -403,7 +403,7 @@ void session_protocol_build_capabilities(
     caps.capabilities |= TERM_CAP_EXPLICIT_PALETTE;
   if (opts->stabilize)
     caps.capabilities |= TERM_CAP_STABILIZE;
-  net_packet.capabilities = HOST_TO_NET_U32(caps.capabilities);
+  net_packet.capabilities = HOST_TO_NET_U32(caps.capabilities | ACIP_CAP_VIDEO_UPLOAD_TARGET);
   net_packet.color_level = HOST_TO_NET_U32(caps.color_level);
   net_packet.color_count = HOST_TO_NET_U32(caps.color_count);
   net_packet.render_mode = HOST_TO_NET_U32(opts->render_mode);
