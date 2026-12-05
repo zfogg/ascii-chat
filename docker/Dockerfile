@@ -110,9 +110,13 @@ WORKDIR /home/ascii
 ENV LD_LIBRARY_PATH="/home/linuxbrew/.linuxbrew/lib:/usr/local/lib:/usr/lib/x86_64-linux-gnu"
 
 # Expose default ports
-# 27224: ascii-chat server
-# 27225: ACDS discovery service
-EXPOSE 27224 27225 27226 27227 443
+# 27224: ascii-chat TCP and QUIC/WebTransport UDP listener
+# 27225: ACDS discovery service TCP listener
+# 27226: ascii-chat WebSocket listener
+# 27227: ACDS discovery-service WebSocket listener
+# 27228: MCP HTTP listener
+# 443: TLS WebSocket listener
+EXPOSE 27224/tcp 27224/udp 27225/tcp 27226/tcp 27227/tcp 27228/tcp 443/tcp
 
 # Set entrypoint script (generates keys if not provided, then runs ascii-chat)
 # Users can override the command in their deployment platform (Coolify, etc)

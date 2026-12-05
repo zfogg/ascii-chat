@@ -97,6 +97,7 @@
 #include "main.h"
 #include "../main.h" // For should_exit() and signal_exit() API
 #include "common/session/server_like.h"
+#include "windows_service.h"
 #include "connections.h"
 #include <ascii-chat/common.h>
 #include <ascii-chat/util/endian.h>
@@ -2116,6 +2117,7 @@ int server_main(void) {
 
   session_server_like_config_t config = {
       .init_fn = server_init_fn,
+      .ready_fn = windows_service_ready,
       .tick_fn = server_tick_fn,
       .init_user_data = NULL,
       .interrupt_fn = server_handle_sigint,
@@ -2146,6 +2148,8 @@ int server_main(void) {
       .fd_limit_target = 65536,
   };
 
+  set_interrupt_callback(session_server_like_request_shutdown);
   asciichat_error_t result = session_server_like_run(&config);
+  set_interrupt_callback(NULL);
   return (result == ASCIICHAT_OK) ? 0 : 1;
 }

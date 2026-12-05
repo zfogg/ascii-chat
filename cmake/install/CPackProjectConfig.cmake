@@ -39,3 +39,26 @@ endif()
 
 # Windows installers don't use CPACK_PACKAGING_INSTALL_PREFIX
 # They use CPACK_PACKAGE_INSTALL_DIRECTORY instead
+
+if(CPACK_GENERATOR STREQUAL "WIX")
+    list(APPEND CPACK_PRE_BUILD_SCRIPTS "${CMAKE_CURRENT_LIST_DIR}/WixRuntimeDlls.cmake")
+endif()
+
+if(CPACK_GENERATOR STREQUAL "NSIS" AND CPACK_ASCIICHAT_NSIS_SERVICES_SCRIPT)
+    string(REPLACE "/" "\\" service_script "${CPACK_ASCIICHAT_NSIS_SERVICES_SCRIPT}")
+    set(service_hook [=[
+    InitPluginsDir
+    File /oname=$PLUGINSDIR\WindowsServices.ps1 "@service_script@"
+    nsExec::ExecToLog '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$PLUGINSDIR\WindowsServices.ps1" -Action @service_action@ -InstallDir "$INSTDIR\."'
+    Pop $0
+    ${If} $0 != "0"
+        SetErrorLevel 1
+        MessageBox MB_OK|MB_ICONSTOP "Could not @service_action@ the ascii-chat Windows services. See the installer details for the error." /SD IDOK
+        Abort
+    ${EndIf}
+]=])
+    set(service_action Install)
+    string(CONFIGURE "${service_hook}" CPACK_NSIS_EXTRA_INSTALL_COMMANDS @ONLY)
+    set(service_action Remove)
+    string(CONFIGURE "${service_hook}" CPACK_NSIS_EXTRA_UNINSTALL_COMMANDS @ONLY)
+endif()

@@ -1,0 +1,64 @@
+param(
+    [Parameter(Mandatory = $true)][ValidateSet('Install', 'Remove')][string]$Action,
+    [Parameter(Mandatory = $true)][string]$InstallDir
+)
+
+$ErrorActionPreference = 'Stop'
+$services = @(
+@ASCIICHAT_NSIS_SERVICES@)
+$executable = [IO.Path]::GetFullPath((Join-Path $InstallDir 'bin\ascii-chat.exe'))
+$command = '"' + $executable + '" '
+$created = @()
+
+try {
+    if ($Action -eq 'Install' -and !(Test-Path -LiteralPath $executable -PathType Leaf)) {
+        throw "The ascii-chat executable is missing from $executable."
+    }
+    foreach ($service in $services) {
+        $name = $service.Name
+        $registered = Get-CimInstance Win32_Service -Filter "Name = '$name'"
+        if ($registered -and !$registered.PathName.StartsWith($command, [StringComparison]::OrdinalIgnoreCase)) {
+            throw "Service $name belongs to an installation at a different path."
+        }
+
+        if ($Action -eq 'Remove') {
+            if (!$registered) { continue }
+            $controller = Get-Service -Name $name
+            try {
+                if ($controller.Status -ne 'Stopped') {
+                    if ($controller.Status -ne 'StopPending') { $controller.Stop() }
+                    $controller.WaitForStatus('Stopped', [TimeSpan]::FromSeconds(30))
+                }
+            } finally {
+                $controller.Dispose()
+            }
+            $result = Invoke-CimMethod -InputObject $registered -MethodName Delete
+        } elseif ($registered) {
+            $result = Invoke-CimMethod -InputObject $registered -MethodName Change -Arguments @{
+                PathName = $command + $service.Arguments
+                DisplayName = $service.DisplayName
+            }
+        } else {
+            $result = Invoke-CimMethod -ClassName Win32_Service -MethodName Create -Arguments @{
+                Name = $name
+                DisplayName = $service.DisplayName
+                PathName = $command + $service.Arguments
+                ServiceType = [byte]16 # Own process
+                ErrorControl = [byte]1 # Normal
+                StartMode = 'Disabled'
+                StartName = 'NT AUTHORITY\LocalService'
+            }
+            if ($result.ReturnValue -eq 0) { $created += $name }
+        }
+        if ($result.ReturnValue -ne 0) {
+            throw "$Action failed for $name (Win32_Service error $($result.ReturnValue))."
+        }
+    }
+} catch {
+    foreach ($name in $created) {
+        Get-CimInstance Win32_Service -Filter "Name = '$name'" |
+            Invoke-CimMethod -MethodName Delete -ErrorAction Continue | Out-Null
+    }
+    [Console]::Error.WriteLine($_)
+    exit 1
+}

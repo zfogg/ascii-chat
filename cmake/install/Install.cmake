@@ -930,6 +930,9 @@ ascii-chat [mode] --help  # Show all options (or for [mode])")
         # All our install() commands use doc/ (not share/doc/) on Windows, so CPack shouldn't create share/
         # Explicitly set CPack to not create empty directories or use share/ structure
         if(WIN32)
+            if(BUILD_EXECUTABLES)
+                include("${CMAKE_CURRENT_LIST_DIR}/WindowsServices.cmake")
+            endif()
             # Detect WiX BEFORE including CPack (required for CPACK_WIX_VERSION to work)
             include("${CMAKE_SOURCE_DIR}/cmake/install/Wix.cmake")
 
@@ -1311,7 +1314,8 @@ ascii-chat [mode] --help  # Show all options (or for [mode])")
         DISPLAY_NAME "Application"
         DESCRIPTION "ascii-chat executable - the main application binary"
         GROUP RuntimeGroup
-        INSTALL_TYPES Full User
+        INSTALL_TYPES Full User Developer
+        REQUIRED
     )
 
     # -------------------------------------------------------------------------

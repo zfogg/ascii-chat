@@ -172,6 +172,14 @@ elseif(WIN32)
         PATHS "${VCPKG_INCLUDE_PATH}" REQUIRED)
     find_library(_asciichat_freetype_library NAMES freetype
         PATHS "${VCPKG_LIB_PATH}" REQUIRED)
+    if(CMAKE_BUILD_TYPE MATCHES "^(Debug|Dev)$")
+        find_library(_asciichat_freetype_debug_library NAMES freetyped
+            PATHS "${VCPKG_LIB_PATH}/../debug/lib" NO_DEFAULT_PATH)
+        if(_asciichat_freetype_debug_library)
+            # Windows runtime staging uses the Debug port's DLLs in these builds.
+            set(_asciichat_freetype_library "${_asciichat_freetype_debug_library}")
+        endif()
+    endif()
     find_library(_asciichat_png_library NAMES png16 libpng16
         PATHS "${VCPKG_LIB_PATH}" REQUIRED)
     find_library(_asciichat_brotli_decode_library NAMES brotlidec

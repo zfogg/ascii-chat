@@ -53,6 +53,10 @@
 
 // Global exit API (exported in main.h)
 #include "main.h"
+#include "windows_service.h"
+#ifdef _WIN32
+#include <uv.h>
+#endif
 
 // Application callbacks for library integration
 #include <ascii-chat/app_callbacks.h>
@@ -541,14 +545,10 @@ static void on_exit_show_cursor(void) {
  * Main Entry Point
  * ============================================================================ */
 
-int main(int argc, char *argv[]) {
+static int run_application(int argc, char *argv[]) {
   // Configure the console before --help or any early option error can emit
   // Unicode text.
   terminal_enable_ansi();
-  if (process_utf8_arguments(&argc, &argv) != ASCIICHAT_OK) {
-    fprintf(stderr, "Failed to convert command-line arguments to UTF-8\n");
-    return 1;
-  }
   // Set global argc/argv for early argv inspection (e.g., in terminal.c)
   g_argc = argc;
   g_argv = argv;
@@ -591,6 +591,21 @@ int main(int argc, char *argv[]) {
   // Register the application identity before options_init() so libplatform's
   // automatic config search uses %APPDATA%\\ascii-chat, not its generic default.
   (void)platform_set_application_config(&platform_config);
+#ifdef _WIN32
+  if (windows_service_is_active()) {
+    // SCM starts services in the system directory. Keep relative paths and
+    // debug logs in the service account's writable application directory.
+    char *service_dir = platform_get_config_dir();
+    if (!service_dir)
+      return SET_ERRNO(ERROR_CONFIG, "Cannot determine the Windows service configuration directory");
+    asciichat_error_t directory_result = platform_mkdir_recursive(service_dir, 0700);
+    if (directory_result == ASCIICHAT_OK && uv_chdir(service_dir) != 0)
+      directory_result = SET_ERRNO(ERROR_CONFIG, "Cannot enter the Windows service configuration directory");
+    SAFE_FREE(service_dir);
+    if (directory_result != ASCIICHAT_OK)
+      return directory_result;
+  }
+#endif
 
   asciichat_error_t title_init_result = platform_process_title_init(argc, &argv);
   if (title_init_result == ASCIICHAT_OK)
@@ -624,7 +639,7 @@ int main(int argc, char *argv[]) {
   for (int i = 1; i < argc; ++i)
     if (!strcmp(argv[i], "--help") || !strcmp(argv[i], "-h"))
       help_requested = true;
-  mcp_mode_early = mcp_mode_early && !help_requested;
+  mcp_mode_early = mcp_mode_early && !help_requested && !windows_service_is_active();
   // Reserve stdout even in HTTP mode: configuration can select the transport later.
   if (mcp_mode_early && mcp_stdio_reserve() != ASCIICHAT_OK)
     return ERROR_FILE_OPERATION;
@@ -922,7 +937,7 @@ int main(int argc, char *argv[]) {
     // Clean up options state before exiting
     options_state_destroy();
 
-    exit(options_result);
+    return options_result;
   }
 
   // Get parsed options
@@ -1117,7 +1132,7 @@ int main(int argc, char *argv[]) {
   }
 
   // Automatic update check in background thread (once per week maximum)
-  if (opts->detected_mode != MODE_MCP_SERVER && !GET_OPTION(no_check_update)) {
+  if (!windows_service_is_active() && opts->detected_mode != MODE_MCP_SERVER && !GET_OPTION(no_check_update)) {
     update_banner_start_check();
   }
 
@@ -1215,9 +1230,21 @@ int main(int argc, char *argv[]) {
   // Named registry cleanup is handled by asciichat_shared_destroy()
   // (called via atexit handler), which runs AFTER the memory report
 
-  if (exit_code == ERROR_USAGE) {
-    exit(ERROR_USAGE);
-  }
-
   return exit_code;
+}
+
+int main(int argc, char *argv[]) {
+  if (process_utf8_arguments(&argc, &argv) != ASCIICHAT_OK) {
+    fprintf(stderr, "Failed to convert command-line arguments to UTF-8\n");
+    return 1;
+  }
+#ifdef _WIN32
+  if (argc > 1 && strcmp(argv[1], "--windows-service") == 0) {
+    if (argc < 3 || (strcmp(argv[2], "server") && strcmp(argv[2], "discovery-service") && strcmp(argv[2], "api-server") && strcmp(argv[2], "mcp-server")))
+      return ERROR_USAGE;
+    argv[1] = argv[0];
+    return windows_service_dispatch(argc - 1, argv + 1, run_application, signal_exit);
+  }
+#endif
+  return run_application(argc, argv);
 }

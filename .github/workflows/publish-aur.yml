@@ -1,0 +1,103 @@
+name: Publish AUR packages
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version without the leading v (for example 0.16.114)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Update AUR packages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve release version
+        id: version
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="${INPUT_VERSION:-${RELEASE_TAG#v}}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Invalid release version: $version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Configure AUR SSH agent
+        env:
+          AUR_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+          AUR_KEY_PASSWORD: ${{ secrets.AUR_SSH_PRIVATE_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          eval "$(ssh-agent -s)"
+          echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+          echo "SSH_AGENT_PID=$SSH_AGENT_PID" >> "$GITHUB_ENV"
+
+          key_file="$(mktemp)"
+          trap 'rm -f "$key_file"' EXIT
+          printf '%s\n' "$AUR_PRIVATE_KEY" > "$key_file"
+          chmod 600 "$key_file"
+
+          if [[ -n "${AUR_KEY_PASSWORD:-}" ]]; then
+            ssh-keygen -p -P "$AUR_KEY_PASSWORD" -N "" -f "$key_file"
+          fi
+          ssh-add "$key_file" < /dev/null
+
+      - name: Trust AUR host key
+        run: |
+          mkdir -p "$HOME/.ssh"
+          ssh-keyscan aur.archlinux.org >> "$HOME/.ssh/known_hosts"
+
+      - name: Clone AUR packages
+        env:
+          AUR_USERNAME: ${{ secrets.AUR_USERNAME }}
+        run: |
+          if [[ -z "$AUR_USERNAME" ]]; then
+            echo "::error::AUR_USERNAME secret is not configured"
+            exit 1
+          fi
+          git clone "ssh://aur@aur.archlinux.org/ascii-chat.git" aur-ascii-chat
+          git clone "ssh://aur@aur.archlinux.org/libasciichat.git" aur-libasciichat
+
+      - name: Update PKGBUILDs and checksums
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          docker run --rm \
+            -e VERSION="$VERSION" \
+            -v "$PWD/aur-ascii-chat:/pkg/ascii-chat" \
+            -v "$PWD/aur-libasciichat:/pkg/libasciichat" \
+            archlinux:latest \
+            bash -euc '
+              pacman -Sy --noconfirm --needed base-devel pacman-contrib
+              useradd --create-home builder
+              chown -R builder:builder /pkg/ascii-chat /pkg/libasciichat
+              su builder -s /bin/bash -c "cd /pkg/ascii-chat; sed -i \\\"s/^pkgver=.*/pkgver=\\$VERSION/\\\" PKGBUILD; updpkgsums; makepkg --printsrcinfo > .SRCINFO; cd /pkg/libasciichat; sed -i \\\"s/^pkgver=.*/pkgver=\\$VERSION/\\\" PKGBUILD; updpkgsums; makepkg --printsrcinfo > .SRCINFO"
+            '
+
+      - name: Publish ascii-chat to AUR
+        run: |
+          cd aur-ascii-chat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add PKGBUILD .SRCINFO
+          git diff --cached --quiet || git commit -m "Update to ${{ steps.version.outputs.version }}"
+          git push origin HEAD
+
+      - name: Publish libasciichat to AUR
+        run: |
+          cd aur-libasciichat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add PKGBUILD .SRCINFO
+          git diff --cached --quiet || git commit -m "Update to ${{ steps.version.outputs.version }}"
+          git push origin HEAD

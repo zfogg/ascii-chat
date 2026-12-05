@@ -6,6 +6,7 @@
 #define MCP_SERVER_HTTP_VERSION_BUFFER_SIZE 64
 
 #include "mcp.h"
+#include "windows_service.h"
 #include <ascii-chat/stats/runtime.h>
 #include <options/options.h>
 #include <ascii-chat/tui/status.h>
@@ -13,6 +14,7 @@
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/network/nat/upnp.h>
+#include <libplatform/systemd.h>
 #include <sodium.h>
 #include <string.h>
 #include <stdlib.h>
@@ -258,6 +260,9 @@ asciichat_error_t mcp_http_run(mcp_server_t *s) {
     http_server_destroy(&s->shared_http);
     return result;
   }
+  platform_systemd_notify_status("MCP HTTP listener started");
+  platform_systemd_notify_ready();
+  windows_service_ready();
   nat_upnp_context_t *mapping = NULL;
   if (GET_OPTION(enable_upnp)) {
     asciichat_error_t err = nat_upnp_open((uint16_t)s->policy.port, "ascii-chat MCP", &mapping);
