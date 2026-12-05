@@ -137,12 +137,15 @@ async function measure(
   };
   const tile = reference?.tile;
   let blank = await sample(true);
-  if (reference) {
+  const waitForBlank = async (tile: number, expected: string) => {
     await expect.poll(async () => {
-      const distance = artDistance(reference.blank, blank[reference.tile]!);
+      const distance = artDistance(expected, blank[tile]!);
       if (distance >= 0.07) blank = await sample(true);
       return distance;
     }, { timeout: 15_000 }).toBeLessThan(0.07);
+  };
+  if (reference) {
+    await waitForBlank(reference.tile, reference.blank);
   }
   let rendered = await sample(false);
   let activeTile = tile ?? 0;
@@ -161,6 +164,12 @@ async function measure(
   expect(
     new Set(rendered[activeTile]!.replace(/\s/g, "")).size,
   ).toBeGreaterThan(3);
+  if (!reference) {
+    // The native host can render a gray placeholder before the first raw
+    // frame arrives. Record a confirmed black frame from the guest's tile.
+    blank = await sample(true);
+    await waitForBlank(activeTile, "");
+  }
   return {
     blank: blank[activeTile]!,
     rendered: rendered[activeTile]!,
