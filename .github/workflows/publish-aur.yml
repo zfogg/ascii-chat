@@ -17,6 +17,8 @@ jobs:
   publish:
     name: Update AUR packages
     runs-on: ubuntu-latest
+    env:
+      AUR_KEY_PASSWORD: ${{ secrets.AUR_SSH_PRIVATE_KEY_PASSWORD }}
     steps:
       - name: Resolve release version
         id: version
@@ -33,17 +35,17 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Configure unencrypted AUR SSH key
-        if: ${{ secrets.AUR_SSH_PRIVATE_KEY_PASSWORD == '' }}
+        if: ${{ env.AUR_KEY_PASSWORD == '' }}
         uses: webfactory/ssh-agent@v0.9.0
         with:
           ssh-private-key: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
 
       - name: Configure password-protected AUR SSH key
-        if: ${{ secrets.AUR_SSH_PRIVATE_KEY_PASSWORD != '' }}
+        if: ${{ env.AUR_KEY_PASSWORD != '' }}
         uses: webfactory/ssh-agent@v0.9.0
         with:
           ssh-private-key: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
-          ssh-passphrase: ${{ secrets.AUR_SSH_PRIVATE_KEY_PASSWORD }}
+          ssh-passphrase: ${{ env.AUR_KEY_PASSWORD }}
 
       - name: Trust AUR host key
         run: |
