@@ -43,17 +43,15 @@
  * @endcode
  *
  * In C, ordinary macros may wrap `defer()` through multiple levels. The transformer
- * expands those wrappers before analyzing cleanup. Wrapper definitions that
+ * uses the same wrapper expansion for `defer()` and `closure()`. Native
+ * Recast accepts multiline wrapper calls. Pass a local value when an argument
+ * would otherwise contain `__LINE__`. Wrapper definitions that
  * use stringification, token pasting, `__VA_OPT__`, `_Pragma`, or `__COUNTER__`
- * are rejected, as are multiline invocations and arguments containing non-defer
- * macros (use a local value instead). The expanded defer must still be a direct
+ * are rejected, as are arguments containing ordinary macros (use a local value
+ * instead). The expanded defer must still be a direct
  * statement in a block. CMake discovers wrappers declared in project headers;
  * set `DEFER_WRAPPER_HEADER_DIRS` to a semicolon-separated list of
  * additional header directories when wrappers are declared outside the project.
- * Keep wrapper calls on one physical line. The dprint and standalone
- * clang-format configurations preserve whitespace inside the two allocation
- * wrappers. Add new wrapper names to both `WhitespaceSensitiveMacros` lists
- * so automatic formatting preserves their calls too.
  *
  * Reaching a defer registers it. Actions run in reverse registration order,
  * with inner blocks cleaned up first. They evaluate their expressions at exit,
