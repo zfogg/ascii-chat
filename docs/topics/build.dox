@@ -241,4 +241,12 @@
  * @see docs/CMakeLists.txt
  * @see topic_dependencies
  * @see topic_testing
+
+ * @section build_library_version Library version
+ *
+ * CMake uses the highest stable lib/vX.Y.Z tag reachable from the checked-out
+ * commit and derives the major, minor, and patch variables from that same tag.
+ * A source archive without Git metadata uses the version in Version.cmake.
+ * Set ASCIICHAT_LIB_VERSION explicitly when configuring an archive with a
+ * different library version.
  */
