@@ -172,19 +172,23 @@ asciichat_error_t asciichat_shared_init(const char *log_file, bool is_client, bo
     sanitizer_log_init(log_file);
     log_init(log_file, LOG_DEBUG, force_stderr, false /* don't use_mmap */);
 
+#ifndef __EMSCRIPTEN__
     // 2. KEYBOARD SYSTEM - Initialize keyboard input AFTER logging (may fail if stdin/tty not available)
     // Failure is not fatal - keyboard_read_nonblocking() safely handles uninitialized state
     if (terminal_is_stdin_tty()) {
       keyboard_init();
     }
+#endif
 
     // 3. PLATFORM - Initialize platform-specific functionality (Winsock, etc)
     if (platform_init() != ASCIICHAT_OK) {
       FATAL(ERROR_PLATFORM_INIT, "Failed to initialize platform");
     }
+#ifndef __EMSCRIPTEN__
     if (socket_init() != 0) {
       FATAL(ERROR_PLATFORM_INIT, "Failed to initialize sockets");
     }
+#endif
 
     // 4. buffer domain - Initialize global shared buffer domain
     buffer_system_init();
