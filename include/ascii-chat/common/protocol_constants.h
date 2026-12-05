@@ -24,7 +24,7 @@ extern "C" {
 #define PROTOCOL_VERSION_MAJOR 2
 
 /** @brief Minor protocol version number */
-#define PROTOCOL_VERSION_MINOR 3
+#define PROTOCOL_VERSION_MINOR 4
 
 /** @brief Patch protocol version number */
 #define PROTOCOL_VERSION_PATCH 0

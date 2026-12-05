@@ -1,3 +1,4 @@
+import { VIDEO_CODEC_CAP_RGBA } from "./packetBuilders";
 import { WebTransportClientSession } from "./WebTransportClientSession";
 import { OutboundQueue } from "./OutboundQueue";
 import {
@@ -117,15 +118,16 @@ export class WebRTCSession implements ClientSession {
    * protocol-ready acknowledgement for browser control traffic.
    */
   private recordHostVideoCapabilities(payload: Uint8Array): void {
-    if (payload.byteLength !== 32) return;
-    // SERVER_STATE keeps its fixed payload size. Zero is a legacy host.
+    if (payload.byteLength !== 32)
+      throw new Error("Invalid discovery host advertisement");
     const mask = new DataView(
       payload.buffer,
       payload.byteOffset,
       payload.byteLength,
     ).getUint32(8, false);
-    if (mask) this.hostVideoCodecCapabilities = mask;
-    else delete this.hostVideoCodecCapabilities;
+    if (!(mask & VIDEO_CODEC_CAP_RGBA))
+      throw new Error("Missing discovery host video decode capabilities");
+    this.hostVideoCodecCapabilities = mask;
   }
 
   private completeConnection(): void {
@@ -354,8 +356,15 @@ export class WebRTCSession implements ClientSession {
         session.sendPacket(PacketType.PONG, payload);
       else {
         if (packet.type === PacketType.SERVER_STATE) {
-          this.recordHostVideoCapabilities(payload);
-          this.completeConnection();
+          try {
+            this.recordHostVideoCapabilities(payload);
+            this.completeConnection();
+          } catch (error) {
+            this.fail(
+              error instanceof Error ? error : new Error(String(error)),
+            );
+            return;
+          }
         }
         this.packetCallback?.(packet, payload);
       }
@@ -486,17 +495,10 @@ export class WebRTCSession implements ClientSession {
               // native host may still be replacing its peer-manager
               // callback with the transport callback, which drops those
               // first packets. SERVER_STATE is emitted after registration.
-              // A legacy/native host may begin streaming before emitting
-              // SERVER_STATE. The first valid ASCII frame proves the data
-              // channel and protocol callback are ready, so do not leave
-              // the browser stuck in the connection timeout.
-              if (packet.type === PacketType.SERVER_STATE)
+              if (packet.type === PacketType.SERVER_STATE) {
                 this.recordHostVideoCapabilities(bytes.subarray(22));
-              if (
-                packet.type === PacketType.SERVER_STATE ||
-                packet.type === PacketType.ASCII_FRAME
-              )
                 this.completeConnection();
+              }
               this.packetCallback?.(packet, bytes.slice(22));
             }
           } catch (error) {

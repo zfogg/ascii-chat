@@ -212,7 +212,7 @@ rebuilds so an open page keeps using matching JavaScript and WASM files.
 
 Both `/client` (WebSocket) and `/discovery` (WebRTC) accept `?codec=`:
 
-- `hevc`: require browser HEVC/H.265 encoding. `hvec` and `h265` are aliases.
+- `hevc`: require browser HEVC/H.265 encoding. `h265` is an alias.
   If the browser/device cannot encode the requested configuration, capture stops
   with a visible error and a suggestion to use `?codec=raw`. It never silently
   sends raw frames for an explicit HEVC request.

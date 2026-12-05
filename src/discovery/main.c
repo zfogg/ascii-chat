@@ -277,10 +277,15 @@ static void discovery_host_pong(void *arg) {
 static asciichat_error_t discovery_media_packet(network_connection_t *network, packet_type_t type, const void *payload, size_t length, void *arg) {
   (void)network;
   discovery_video_receiver_t *receiver = arg;
-  if (type == PACKET_TYPE_SERVER_STATE && length == sizeof(server_state_packet_t)) {
+  if (type == PACKET_TYPE_SERVER_STATE) {
     server_state_packet_t state;
+    if (!payload || length != sizeof(state))
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid discovery host advertisement");
     memcpy(&state, payload, sizeof(state));
-    atomic_store_u64(&receiver->host_video_caps, NET_TO_HOST_U32(state.video_decode_capabilities) | VIDEO_CODEC_CAP_RGBA);
+    const uint32_t caps = NET_TO_HOST_U32(state.video_decode_capabilities);
+    if (!(caps & VIDEO_CODEC_CAP_RGBA))
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Missing discovery host video decode capabilities");
+    atomic_store_u64(&receiver->host_video_caps, caps);
   }
   return session_protocol_dispatch(&receiver->protocol, type, payload, length);
 }
@@ -794,9 +799,13 @@ role_dispatch:
               encoder = NULL;
               selected = codec;
             }
-            if (!receive_caps && requested_codec != VIDEO_CODEC_RGBA && time_get_ns() < codec_deadline) {
-              // Continue processing signaling while waiting for the host's first SERVER_STATE.
-              result = ASCIICHAT_OK;
+            if (!receive_caps) {
+              if (time_get_ns() >= codec_deadline) {
+                fatal_video = true;
+                result = SET_ERRNO(ERROR_NETWORK_TIMEOUT, "Discovery host did not advertise its video decode capabilities");
+              } else {
+                result = ASCIICHAT_OK;
+              }
             } else if (codec == VIDEO_CODEC_RGBA) {
               result = acip_send_image_frame(transport, processed->pixels, processed->w, processed->h, PIXEL_FORMAT_RGB);
             } else if (!VIDEO_CODEC_SUPPORTED(usable_caps, codec)) {
@@ -867,6 +876,8 @@ role_dispatch:
       NAMED_UNREGISTER(&receiver.connection.state);
       if (fatal_video)
         return result;
+      if (receiver.result == ERROR_NETWORK_PROTOCOL)
+        return receiver.result;
       bool quic_recoverable = acip_transport_get_type(transport) == ACIP_TRANSPORT_QUIC && (quic_disconnected || g_discovery->handoff_pending || g_discovery->state == DISCOVERY_STATE_MIGRATING) &&
                               (g_discovery->state == DISCOVERY_STATE_ACTIVE || g_discovery->state == DISCOVERY_STATE_MIGRATING) &&
                               (receiver.result == ASCIICHAT_OK || receiver.result == ERROR_NETWORK || receiver.result == ERROR_NETWORK_TIMEOUT) &&

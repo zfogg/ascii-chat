@@ -12,7 +12,7 @@ export function getVideoEncoding(
 ): VideoEncoding {
   const value = new URLSearchParams(search).get("codec")?.toLowerCase();
   if (value === undefined || value === "auto") return "auto";
-  if (value === "hevc" || value === "hvec" || value === "h265") return "hevc";
+  if (value === "hevc" || value === "h265") return "hevc";
   if (["h264", "h.264", "avc", "x264"].includes(value ?? "")) return "h264";
   if (value === "raw") return "raw";
   throw new Error(

@@ -32,9 +32,9 @@ async function probePage(page: Page) {
 
 function rightTile(art: string) {
   return art
-    .trimEnd()
-    .split("\n")
-    .map((row) => row.slice(Math.floor(row.length / 2)))
+    .split(/\r?\n/)
+    .slice(0, 16)
+    .map((row) => row.padEnd(40, " ").slice(20, 40))
     .join("\n");
 }
 
@@ -83,7 +83,7 @@ async function measure(page: Page, codec: "raw" | "h264" | "hevc") {
     })
     .toBeGreaterThan(0.16);
   expect(new Set(rendered.replace(/\s/g, "")).size).toBeGreaterThan(3);
-  return rendered;
+  return { blank, rendered };
 }
 
 test("both browser codecs render through a browser-to-CLI discovery handoff", async ({
@@ -132,6 +132,13 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
   const cliPort = getRandomPort([signalPort, wsPort]);
   const signaling = "ws://127.0.0.1:" + wsPort;
   const host = await browser.newPage();
+  let compressedFromCLI = 0;
+  host.on("console", (message) => {
+    const count = message
+      .text()
+      .match(/\[BrowserHostTiming\].*"encodedCount":(\d+)/)?.[1];
+    if (count) compressedFromCLI += Number(count);
+  });
   const guest = await browser.newPage();
   try {
     start("acds", [
@@ -178,6 +185,9 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
       .poll(cli, { timeout: 30_000 })
       .toContain("Discovery upload codec: HEVC");
     await expect
+      .poll(() => compressedFromCLI, { timeout: 30_000 })
+      .toBeGreaterThan(0);
+    await expect
       .poll(
         () =>
           host.evaluate(
@@ -202,7 +212,10 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
       for (const codec of ["h264", "hevc"] as const) {
         await test.step("render the " + codec + " test pattern", async () => {
           const encoded = await measure(guest, codec);
-          expect(changedFraction(raw, encoded)).toBeLessThan(0.3);
+          const rawContrast = changedFraction(raw.blank, raw.rendered);
+          expect(changedFraction(raw.rendered, encoded.rendered)).toBeLessThan(
+            Math.min(0.3, rawContrast * 0.66),
+          );
         });
       }
     };

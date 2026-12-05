@@ -166,6 +166,7 @@ static network_connection_t *connect_host(uint16_t port) {
   memcpy(&state, payload, sizeof(state));
   REQUIRE((NET_TO_HOST_U32(state.connected_client_count)) == (1));
   REQUIRE((NET_TO_HOST_U32(state.active_client_count)) == (1));
+  CHECK((NET_TO_HOST_U32(state.video_decode_capabilities) & VIDEO_CODEC_CAP_RGBA) != 0);
   buffer_release(allocation);
   return owner;
 }

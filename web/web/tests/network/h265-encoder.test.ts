@@ -462,8 +462,9 @@ describe("HEVC uploads", () => {
 
 it("parses explicit codecs and rejects invalid values", () => {
   expect(getVideoEncoding("")).toBe("auto");
-  for (const value of ["hevc", "hvec", "h265"])
+  for (const value of ["hevc", "h265"])
     expect(getVideoEncoding(`?codec=${value}`)).toBe("hevc");
+  expect(() => getVideoEncoding("?codec=hvec")).toThrow(/Unknown encoding/);
   expect(getVideoEncoding("?codec=raw")).toBe("raw");
   expect(() => getVideoEncoding("?codec=bogus")).toThrow(/Unknown encoding/);
 });
