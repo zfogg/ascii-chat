@@ -50,7 +50,7 @@ jobs:
           echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
 
       - name: Check out package tooling
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: master
 
@@ -74,7 +74,7 @@ jobs:
           mkdir -p "$work/ascii-chat/tools" "$work/libasciichat/tools"
           export TEMPLATE_ROOT=deploy/package-managers
           export DESCRIPTION='ascii-chat turns your terminal into a tiny enchanted video-chat room: webcams, microphones, multi-person rooms, local and online media, colorful ASCII/glyph/braille rendering, encrypted communication, snapshots, discovery, and modern network transports.'
-          export DISPLAY_TITLE='ascii-chat - Video chat in your terminal'
+          export DISPLAY_TITLE='ascii-chat'
           export MSI_URL="https://github.com/$REPOSITORY/releases/download/v$VERSION/ascii-chat-$VERSION-Windows-amd64.msi"
           export RUNTIME_X64_URL="https://github.com/$REPOSITORY/releases/download/v$VERSION/ascii-chat-$VERSION-Windows-amd64.zip"
           export RUNTIME_ARM64_URL="https://github.com/$REPOSITORY/releases/download/v$VERSION/ascii-chat-$VERSION-Windows-arm64.zip"
@@ -89,6 +89,12 @@ jobs:
           export RUNTIME_ARM64_SHA256="$(sha256sum "$work/downloads/runtime-arm64.zip" | awk '{print tolower($1)}')"
           export LIB_X64_SHA256="$(sha256sum "$work/downloads/lib-x64.zip" | awk '{print tolower($1)}')"
           export LIB_ARM64_SHA256="$(sha256sum "$work/downloads/lib-arm64.zip" | awk '{print tolower($1)}')"
+          for hash_name in RUNTIME_X64_SHA256 RUNTIME_ARM64_SHA256 LIB_X64_SHA256 LIB_ARM64_SHA256; do
+            hash_value="${!hash_name}"
+            hash_value="${hash_value#\\}"
+            printf -v "$hash_name" "%s" "$hash_value"
+            export "$hash_name"
+          done
           gomplate.exe --config="" --file "$TEMPLATE_ROOT/chocolatey/ascii-chat.nuspec.tmpl" --out "$work/ascii-chat/ascii-chat.nuspec"
           gomplate.exe --config="" --file "$TEMPLATE_ROOT/chocolatey/ascii-chat-install.ps1.tmpl" --out "$work/ascii-chat/tools/chocolateyInstall.ps1"
           gomplate.exe --config="" --file "$TEMPLATE_ROOT/chocolatey/libasciichat.nuspec.tmpl" --out "$work/libasciichat/libasciichat.nuspec"
