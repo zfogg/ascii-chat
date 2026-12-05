@@ -28,7 +28,7 @@ typedef struct {
 } sink_t;
 
 static asciichat_error_t receive_frame(const ascii_frame_packet_t *header, const char *text, void *context) {
-  sink_t *sink = context;
+  auto *sink = static_cast<sink_t *>(context);
   REQUIRE((header->width == 40 && header->height == 12));
   SAFE_FREE(sink->frame);
   SAFE_STRDUP(sink->frame, text);
@@ -54,9 +54,9 @@ static asciichat_error_t send_frame(acip_transport_t *transport, const socket_bu
     SAFE_FREE(packet);
     return ASCIICHAT_OK;
   }
-  sink_t *sink = transport->impl_data;
+  auto *sink = static_cast<sink_t *>(transport->impl_data);
   asciichat_error_t result = session_protocol_dispatch(&sink->protocol, PACKET_TYPE_ASCII_FRAME, packet + sizeof(header), length - sizeof(header));
-  asciichat_error_context_t error = {0};
+  asciichat_error_context_t error{};
   errno_has(&error);
   REQUIRE((result) == (ASCIICHAT_OK));
   SAFE_FREE(packet);
@@ -80,7 +80,7 @@ static void patch(session_host_t *host, uint32_t id, const char *json) {
 }
 
 TEST_CASE("host_render/default_remote_fps_is_serialized_as_auto", "[host_render] [contract]") {
-  options_t values = {0};
+  options_t values{};
   char *json = options_values_json(&values, true);
   REQUIRE(json);
   REQUIRE(strstr(json, "\"fps\":0") != NULL);
@@ -89,7 +89,7 @@ TEST_CASE("host_render/default_remote_fps_is_serialized_as_auto", "[host_render]
 
 static void update(session_host_t *host, uint32_t id, const terminal_capabilities_packet_t *caps) {
   REQUIRE((session_host_receive_packet(host, id, PACKET_TYPE_CLIENT_CAPABILITIES, caps, sizeof(*caps))) == (ASCIICHAT_OK));
-  acip_render_settings_t settings = {0};
+  acip_render_settings_t settings{};
   REQUIRE((acip_render_settings_capabilities(&settings, caps)) == (ASCIICHAT_OK));
   options_t *values = SAFE_MALLOC(sizeof(*values), options_t *);
   acip_render_settings_options(&settings, values);
@@ -156,7 +156,7 @@ static network_connection_t *connect_host(uint16_t port) {
   network_connection_ready(owner);
   // A ready host must acknowledge admission before clients send capabilities
   // or stream control. Drain and validate that packet before ping/interrupt tests.
-  packet_type_t type = 0;
+  packet_type_t type{};
   void *payload = NULL, *allocation = NULL;
   size_t length = 0;
   REQUIRE((packet_receive_via_transport(network_connection_transport(owner), &type, &payload, &length, &allocation)) == (ASCIICHAT_OK));
@@ -274,7 +274,7 @@ typedef struct {
   atomic_t entered;
 } receive_wait_t;
 static void *receive_wait(void *context) {
-  receive_wait_t *wait = context;
+  auto *wait = static_cast<receive_wait_t *>(context);
   void *data = NULL, *allocation = NULL;
   size_t size = 0;
   atomic_store_bool(&wait->entered, true);
@@ -323,7 +323,7 @@ static void test_host_listener(void) {
     platform_sleep_ms(1);
   REQUIRE(id);
   REQUIRE((packet_send_via_transport(peer, PACKET_TYPE_PING, NULL, 0, 0)) == (ASCIICHAT_OK));
-  packet_type_t type = 0;
+  packet_type_t type{};
   void *payload = NULL, *allocation = NULL;
   size_t length = 0;
   REQUIRE((packet_receive_via_transport(peer, &type, &payload, &length, &allocation)) == (ASCIICHAT_OK));
@@ -414,11 +414,12 @@ TEST_CASE("host_render/recipient_settings_and_delivery", "[host_render] [contrac
   REQUIRE((session_host_inject_frame(host, source, image)) == (ASCIICHAT_OK));
 
   sink_t sinks[3] = {0};
-  acip_transport_t transports[3];
+  acip_transport_t transports[3]{};
   uint32_t ids[3];
   const acip_transport_methods_t methods = {.sendv = send_frame};
   for (int i = 0; i < 3; ++i) {
-    transports[i] = (acip_transport_t){.methods = &methods, .impl_data = &sinks[i]};
+    transports[i].methods = &methods;
+    transports[i].impl_data = &sinks[i];
     session_protocol_init(&sinks[i].protocol, &transports[i], (session_protocol_media_t){.on_frame = receive_frame, .context = &sinks[i]}, (acip_client_callbacks_t){0});
     ids[i] = session_host_add_client(host, NULL, ACIP_TRANSPORT_BORROWED, "test", 0);
     REQUIRE(ids[i]);
@@ -623,7 +624,7 @@ typedef struct {
   char text[4096];
 } broadcast_sink_t;
 static asciichat_error_t broadcast_frame_received(const ascii_frame_packet_t *header, const char *text, void *context) {
-  broadcast_sink_t *sink = context;
+  auto *sink = static_cast<broadcast_sink_t *>(context);
   REQUIRE((header->width) == (80));
   REQUIRE((header->height) == (24));
   ++sink->frames;
@@ -636,7 +637,7 @@ static asciichat_error_t broadcast_send(acip_transport_t *transport, const void 
   memcpy(&header, data, sizeof(header));
   if (NET_TO_HOST_U16(header.type) != PACKET_TYPE_ASCII_FRAME)
     return ASCIICHAT_OK;
-  broadcast_sink_t *sink = transport->impl_data;
+  auto *sink = static_cast<broadcast_sink_t *>(transport->impl_data);
   if (sink->fail)
     return ERROR_NETWORK;
   session_protocol_t protocol;
@@ -661,11 +662,12 @@ TEST_CASE("host_render/broadcast_and_targeted_frames_preserve_membership_when_on
   REQUIRE((session_host_start(host)) == (ASCIICHAT_OK));
   REQUIRE((session_host_start(host)) == (ASCIICHAT_OK));
   broadcast_sink_t sinks[2] = {0};
-  acip_transport_t transports[2];
+  acip_transport_t transports[2]{};
   uint32_t ids[2];
   const acip_transport_methods_t methods = {.send = broadcast_send};
   for (unsigned i = 0; i < 2; ++i) {
-    transports[i] = (acip_transport_t){.methods = &methods, .impl_data = &sinks[i]};
+    transports[i].methods = &methods;
+    transports[i].impl_data = &sinks[i];
     ids[i] = session_host_add_client(host, &transports[i], ACIP_TRANSPORT_BORROWED, "local", 0);
     REQUIRE((ids[i]) != (0));
   }
