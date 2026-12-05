@@ -1233,8 +1233,11 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
   int zalgo_level = GET_OPTION(zalgo);
   if (zalgo_level > 0 && !binary_stdout) {
     asciichat_error_t err =
-        zalgo_apply(display_frame, frame_len, zalgo_level,
-                    UI_CONTROLLER_MAX_FRAME_BYTES - 7, &zalgo_frame);
+        ctx->snapshot_mode
+            ? zalgo_apply(display_frame, frame_len, zalgo_level, max_frame_len,
+                          &zalgo_frame)
+            : zalgo_apply_animated(display_frame, frame_len, zalgo_level,
+                                  max_frame_len, inspection_done_ns, &zalgo_frame);
     if (err == ASCIICHAT_OK) {
       display_frame = zalgo_frame;
       frame_len = strlen(zalgo_frame);
