@@ -1,6 +1,6 @@
 # Render ascii-chat frames from Rust
 
-`ascii-chat-render` borrows RGB888 pixels from Rust memory and renders them in
+`ascii-chat` borrows RGB888 pixels from Rust memory and renders them in
 process with ascii-chat's native luminance and glyph algorithms. Use
 `Renderer::render` for ANSI text or `Renderer::render_rgba` for an RGBA8888 image
 of the terminal cells.
@@ -28,20 +28,20 @@ In another project's `Cargo.toml`, point the dependency to this checkout:
 
 ```toml
 [dependencies]
-ascii-chat-render = { path = "../ascii-chat/rust" }
+ascii-chat = { path = "../ascii-chat/rust" }
 ```
 
 ## Render and update settings
 
 ```rust
-use ascii_chat_render::{Algorithm, Color, Options, Renderer, RgbFrame};
+use ascii_chat::{Algorithm, Color, Options, Renderer, RgbFrame};
 
 fn render_frames(
     pixels: &[u8],
     width: u32,
     height: u32,
     mut present: impl FnMut(&str),
-) -> Result<(), ascii_chat_render::Error> {
+) -> Result<(), ascii_chat::Error> {
     let mut options = Options::default();
     let mut renderer = Renderer::new(options.clone())?;
     let frame = RgbFrame::new(pixels, width, height)?;

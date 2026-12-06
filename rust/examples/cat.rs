@@ -5,7 +5,7 @@ use std::{
     time::Duration,
 };
 
-use ascii_chat_render::{
+use ascii_chat::{
     Algorithm, Color, Options, Palette, RasterOptions, Renderer, RgbFrame, RgbaFrame,
 };
 use clap::{Parser, ValueEnum};
