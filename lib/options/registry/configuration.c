@@ -3,7 +3,7 @@
  * @brief Configuration file options
  * @ingroup options
  *
- * Options for loading configuration from TOML files and creating
+ * Options for loading configuration files and creating
  * default configuration templates.
  *
  * @author Zachary Fogg <me@zfo.gg>
@@ -24,7 +24,7 @@ const registry_entry_t g_configuration_entries[] = {
      offsetof(options_t, config_file),
      "",
      OPTIONS_BUFF_SIZE,
-     "Load configuration from toml FILE.",
+     "Load configuration from a TOML, JSON, or YAML file.",
      "CONFIGURATION",
      "FILE",
      false,
@@ -42,9 +42,10 @@ const registry_entry_t g_configuration_entries[] = {
      0,
      NULL,
      0,
-     "Create default config file and write to FILE or stdout if not specified.",
+     "Create a configuration template in TOML (default), JSON, or YAML. "
+     "Write to FILE or stdout.",
      "CONFIGURATION",
-     "[FILE]",
+     "[yaml|yml|toml|json] [FILE]",
      false,
      NULL,
      NULL,

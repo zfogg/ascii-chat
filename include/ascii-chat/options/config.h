@@ -1,25 +1,26 @@
 #pragma once
 
 #include <libflags/builder.h>
+#include <libflags/config.h>
 
 /**
  * @defgroup config Config Module
  * @ingroup module_core
- * @brief The toml text file configuration file module.
+ * @brief Configuration file discovery, loading, and template generation.
  *
  * @file config.h
- * @brief TOML configuration file support for ascii-chat
+ * @brief TOML, JSON, and YAML configuration file support for ascii-chat
  * @ingroup config
  * @addtogroup config
  * @{
  *
- * This module provides functionality for loading configuration from TOML files
+ * This module provides functionality for loading configuration files
  * (typically located at ~/.ascii-chat/config.toml). Configuration values are
  * applied to global options, but command-line arguments always take precedence
  * over config file values.
  *
  * The interface provides:
- * - TOML file parsing and validation
+ * - TOML, JSON, and YAML file parsing and validation
  * - Automatic configuration loading from standard location
  * - Non-fatal error handling (missing or malformed config files are ignored)
  * - Support for network, client, palette, crypto, and logging configuration
@@ -67,9 +68,8 @@ extern "C" {
 #endif
 
 /**
- * @brief Load configuration from TOML file and apply to global options
- * @param is_client `true` if loading client configuration, `false` for server
- * configuration
+ * @brief Load configuration from a TOML, JSON, or YAML file
+ * @param detected_mode Mode whose configuration keys are available.
  * @param config_path Optional path to config file (NULL uses default location)
  * @param strict If true, errors are fatal; if false, errors are non-fatal
  * warnings
@@ -132,10 +132,9 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode,
  * @param opts Options structure to write configuration to
  * @return ASCIICHAT_OK on success, error code on failure
  *
- * Loads configuration from two locations in order:
- * 1. System config: ${INSTALL_PREFIX}/etc/ascii-chat/config.toml (non-strict,
- * optional)
- * 2. User config: default location (strictness as specified)
+ * Discovers config.toml, config.json, config.yaml, or config.yml in the
+ * standard locations. Discovery rejects files with different extensions,
+ * including .yaml and .yml. Matching extensions layer in platform priority.
  *
  * User config values override system config values. Both override defaults.
  * This function should be called before options_init() parses command-line
@@ -154,11 +153,12 @@ flags_schema_builder_t *
 options_config_build_flags_schema(option_mode_bitmask_t mode_mask);
 
 /**
- * @brief Create a TOML configuration template with commented settings
+ * @brief Create a configuration template using the output path's extension.
  * @param config_path Path to config file to create (NULL writes to stdout)
  * @return ASCIICHAT_OK on success, error code on failure
  *
- * The generated settings are commented out to preserve runtime defaults.
+ * TOML templates contain commented settings. JSON and YAML templates are
+ * empty mappings, preserving runtime defaults.
  *
  * @note The function will create the directory structure if needed.
  * @note Overwriting an existing file requires confirmation.
@@ -166,6 +166,9 @@ options_config_build_flags_schema(option_mode_bitmask_t mode_mask);
  * @ingroup config
  */
 asciichat_error_t config_create_default(const char *config_path);
+
+/** @brief Create a configuration template in the specified format. */
+asciichat_error_t config_create_default_with_format(const char *config_path, flags_config_format_t format);
 
 /** @} */
 

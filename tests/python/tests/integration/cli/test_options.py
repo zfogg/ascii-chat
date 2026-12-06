@@ -1,15 +1,138 @@
 """Option parsing and validation contracts against a fresh native process."""
 
+import json
 import os
 import subprocess
 import tomllib
 
 import pytest
+from ascii_chat_tests.terminal import CaptureScreen, CaptureStream
 
 pytestmark = [pytest.mark.integration, pytest.mark.cli]
 
 
-@pytest.mark.parametrize("destination", ["file", "stdout"])
+@pytest.mark.parametrize(
+    ("format_name", "prefix"),
+    [("toml", b"#"), ("json", b"{"), ("yaml", b"---"), ("yml", b"---")],
+)
+def test_config_create_format_and_output_path(
+    binary, tmp_path, test_environment, format_name, prefix
+):
+    output = tmp_path / "settings"
+    command = [str(binary), "--config-create", format_name]
+
+    def run(args):
+        return subprocess.run(
+            args, cwd=tmp_path, env=test_environment, capture_output=True, timeout=30
+        )
+
+    stdout = run(command)
+    assert stdout.returncode == 0, stdout.stderr.decode(errors="replace")
+    assert stdout.stdout.startswith(prefix)
+    written = run([*command, str(output)])
+    assert written.returncode == 0, written.stderr.decode(errors="replace")
+    assert output.read_bytes().replace(b"\r\n", b"\n") == stdout.stdout.replace(
+        b"\r\n", b"\n"
+    )
+
+
+def test_config_create_filepath_confirms_overwrite(binary, tmp_path, test_environment):
+    output = tmp_path / "settings.json"
+    output.write_text('{"original": true}', encoding="utf-8")
+    command = [str(binary), "--config-create", str(output)]
+    env = dict(test_environment, CLAUDECODE="1")
+    declined = subprocess.run(
+        command,
+        cwd=tmp_path,
+        env=dict(env, ASCII_CHAT_QUESTION_PROMPT_RESPONSE="n"),
+        capture_output=True,
+        timeout=30,
+    )
+    assert declined.returncode != 0
+    assert json.loads(output.read_text(encoding="utf-8")) == {"original": True}
+    accepted = subprocess.run(
+        command,
+        cwd=tmp_path,
+        env=dict(env, ASCII_CHAT_QUESTION_PROMPT_RESPONSE="y"),
+        capture_output=True,
+        timeout=30,
+    )
+    assert accepted.returncode == 0, accepted.stderr.decode(errors="replace")
+    assert json.loads(output.read_text(encoding="utf-8")) == {}
+
+
+@pytest.mark.parametrize(("first", "second"), [("toml", "json"), ("yaml", "yml")])
+def test_config_discovery_rejects_distinct_extensions(
+    binary, tmp_path, test_environment, first, second
+):
+    for directory in (tmp_path / "ascii-chat", tmp_path / "application"):
+        directory.mkdir(exist_ok=True)
+        for extension in (first, second):
+            (directory / f"config.{extension}").write_text("", encoding="utf-8")
+    result = subprocess.run(
+        [
+            str(binary),
+            "mirror",
+            "--test-pattern",
+            "--audio=false",
+            "--snapshot",
+            "--snapshot-delay",
+            "0",
+            "--renderer",
+            "luminance",
+        ],
+        cwd=tmp_path,
+        env=test_environment,
+        capture_output=True,
+        timeout=30,
+    )
+    assert result.returncode != 0
+    assert b"different extensions" in result.stderr + result.stdout
+
+
+@pytest.mark.parametrize(
+    ("extension", "config"),
+    [
+        ("json", '{"terminal":{"width":34,"height":8}}'),
+        ("yml", "terminal:\n  width: 34\n  height: 8\n"),
+    ],
+)
+@pytest.mark.parametrize("location", ["explicit", "discovered"])
+def test_config_load_selects_format(
+    binary, tmp_path, test_environment, extension, config, location
+):
+    command = [str(binary)]
+    if location == "explicit":
+        path = tmp_path / f"settings.{extension}"
+        path.write_text(config, encoding="utf-8")
+        command.extend(["--config", str(path)])
+    else:
+        for directory in (tmp_path / "ascii-chat", tmp_path / "application"):
+            directory.mkdir(exist_ok=True)
+            (directory / f"config.{extension}").write_text(config, encoding="utf-8")
+    result = subprocess.run(
+        [
+            *command,
+            "mirror",
+            "--test-pattern",
+            "--audio=false",
+            "--snapshot",
+            "--snapshot-delay",
+            "0",
+        ],
+        cwd=tmp_path,
+        env=test_environment,
+        capture_output=True,
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stderr.decode(errors="replace")
+    screen = CaptureScreen(100, 30)
+    frame = "\r\n".join(result.stdout.decode("utf-8").splitlines())
+    CaptureStream(screen).feed(frame)
+    assert max(len(line.rstrip()) for line in screen.display) == 34
+
+
+@pytest.mark.parametrize("destination", ["file", "stdout", "default"])
 def test_fresh_config_runs_without_setting_options(
     binary, tmp_path, test_environment, destination
 ):
@@ -18,7 +141,13 @@ def test_fresh_config_runs_without_setting_options(
         [
             str(binary),
             "--config-create",
-            str(config_path) if destination == "file" else "-",
+            *(
+                [str(config_path)]
+                if destination == "file"
+                else ["-"]
+                if destination == "stdout"
+                else []
+            ),
         ],
         cwd=tmp_path,
         env=test_environment,
@@ -26,7 +155,7 @@ def test_fresh_config_runs_without_setting_options(
         timeout=30,
     )
     assert created.returncode == 0, created.stderr.decode(errors="replace")
-    if destination == "stdout":
+    if destination != "file":
         config_path.write_bytes(created.stdout)
     template = config_path.read_text(encoding="utf-8")
     document = tomllib.loads(template)

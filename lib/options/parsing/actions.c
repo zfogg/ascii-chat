@@ -584,7 +584,7 @@ void action_create_manpage(const char *output_path) {
 // Config Creation Action
 // ============================================================================
 
-void action_create_config(const char *output_path) {
+void action_create_config_with_format(const char *output_path, flags_config_format_t format) {
   const char *config_path = NULL;
 
   // Determine output path: use provided path, or NULL for stdout
@@ -597,7 +597,7 @@ void action_create_config(const char *output_path) {
   }
 
   // Create config with default options
-  asciichat_error_t result = config_create_default(config_path);
+  asciichat_error_t result = config_create_default_with_format(config_path, format);
   if (result != ASCIICHAT_OK) {
     asciichat_error_context_t err_ctx;
     if (HAS_ERRNO(&err_ctx)) {
@@ -614,6 +614,10 @@ void action_create_config(const char *output_path) {
     log_info("Config written to stdout");
   }
   action_exit(0);
+}
+
+void action_create_config(const char *output_path) {
+  action_create_config_with_format(output_path, FLAGS_CONFIG_AUTO);
 }
 
 // ============================================================================

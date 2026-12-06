@@ -1067,6 +1067,7 @@ typedef struct {
   bool create_manpage;
   bool has_action;
   const char *config_create_path;
+  flags_config_format_t config_create_format;
   const char *manpage_create_path;
   bool user_quiet;
   bool check_update_flag_seen;
@@ -1275,14 +1276,24 @@ static asciichat_error_t scan_binary_actions(int argc, char **argv,
         }
         // Flag will be parsed normally later
       }
-      if (strcmp(argv[i], "--config-create") == 0) {
+      if (strcmp(argv[i], "--config-create") == 0 || strncmp(argv[i], "--config-create=", sizeof("--config-create=") - 1) == 0) {
         actions->create_config = true;
         actions->has_action = true;
-        // Check for optional [FILE] argument
-        if (i + 1 < argc && argv[i + 1][0] != '-') {
-          actions->config_create_path = argv[i + 1];
-          i++; // Consume the file path argument
+        const char *argument = strchr(argv[i], '=');
+        if (argument)
+          ++argument;
+        else if (i + 1 < argc)
+          argument = argv[++i];
+        if (argument) {
+          actions->config_create_format = flags_config_format_from_name(argument);
+          if (actions->config_create_format == FLAGS_CONFIG_AUTO)
+            actions->config_create_path = argument;
+          else if (i + 1 < argc)
+            actions->config_create_path = argv[++i];
         }
+        const char *path = actions->config_create_path;
+        if (i + 1 < argc || (path && (!*path || (path[0] == '-' && path[1]))))
+          return SET_ERRNO(ERROR_USAGE, "Usage: --config-create [yaml|yml|toml|json] [FILE]");
         break;
       }
       if (strcmp(argv[i], "--man-page-create") == 0) {
@@ -1426,7 +1437,7 @@ handle_immediate_actions(options_t *opts, const binary_actions_t *actions,
     } else if (actions->create_config) {
 
       // Call action handler which handles all output and prompts properly
-      action_create_config(actions->config_create_path);
+      action_create_config_with_format(actions->config_create_path, actions->config_create_format);
       // action_create_config() calls _Exit(), so we don't reach here
     } else if (actions->create_manpage) {
       // Call action handler which handles all output and prompts properly
@@ -1540,38 +1551,7 @@ handle_fallback_actions(options_t *opts, const binary_actions_t *actions) {
   }
 
   if (actions->create_config) {
-    // Handle --config-create: create default config file and exit
-    // Use provided path or default to user config location
-    char config_path[PLATFORM_MAX_PATH_LENGTH];
-    if (actions->config_create_path) {
-      SAFE_STRNCPY(config_path, actions->config_create_path,
-                   sizeof(config_path));
-    } else {
-      // Use default config path: ~/.ascii-chat/config.toml
-      char *config_dir = get_config_dir();
-      if (!config_dir) {
-        log_error("Failed to determine default config directory");
-        return ERROR_CONFIG;
-      }
-      safe_snprintf(config_path, sizeof(config_path), "%sconfig.toml",
-                    config_dir);
-      SAFE_FREE(config_dir);
-    }
-
-    // Create config with default options
-    asciichat_error_t result = config_create_default(config_path);
-    if (result != ASCIICHAT_OK) {
-      asciichat_error_context_t err_ctx;
-      if (HAS_ERRNO(&err_ctx)) {
-        log_error("Error creating config: %s", err_ctx.context_message);
-      } else {
-        log_error("Failed to create config file at %s", config_path);
-      }
-      return result;
-    }
-
-    log_plain("Created default config file at: %s", config_path);
-    return ASCIICHAT_OK; // Return successfully after creating config
+    return config_create_default_with_format(actions->config_create_path, actions->config_create_format);
   }
 
   if (actions->create_manpage) {
@@ -1672,8 +1652,8 @@ static asciichat_error_t load_options_config(options_t *opts,
   bool saved_flip_y_from_config = opts->flip_y;
   asciichat_error_t config_result =
       config_load_system_and_user(detected_mode, false, opts);
-  (void)config_result; // Continue with defaults and CLI parsing regardless of
-                       // result
+  if (config_result != ASCIICHAT_OK)
+    return config_result;
   if (binary_before_config.config_file[0]) {
     config_result = config_load_and_apply(
         detected_mode, binary_before_config.config_file, true, opts);

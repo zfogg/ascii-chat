@@ -28,6 +28,10 @@ void action_create_config(const char *) {
   // No-op - config file creation not supported in WASM
 }
 
+void action_create_config_with_format(const char *, flags_config_format_t) {
+  // No-op - config file creation not supported in WASM
+}
+
 void action_create_manpage(const char *) {
   // No-op - man page creation not supported in WASM
 }

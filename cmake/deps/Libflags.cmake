@@ -55,7 +55,7 @@ set(LIBFLAGS_UTF8PROC_SOURCE_DIR ""
 # target instead of creating a second copy in the embedded dependency.
 set(LIBPLATFORM_UTF8PROC_TARGET utf8proc
     CACHE STRING "utf8proc target supplied by ascii-chat" FORCE)
-set(_asciichat_libflags_revision 0adb17544bc0bbdcd746408504f681a5675bc1e4
+set(_asciichat_libflags_revision 24ea6d1da658c2335a9d5c560a6e28d448279545
     CACHE INTERNAL "Pinned libflags revision" FORCE)
 set(_ascii_chat_libflags_source
     "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libflags")

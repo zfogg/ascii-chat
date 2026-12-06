@@ -3,14 +3,14 @@
  * @ingroup module_core
  * @ingroup config
  *
- * Command-line argument parsing and TOML-based configuration file management for flexible
+ * Command-line argument parsing and configuration file management for flexible
  * server and client setup.
  *
  * @section config_overview Overview
  *
  * ascii-chat supports two configuration methods:
  * 1. **Command-line arguments**: Quick configuration for ad-hoc usage
- * 2. **TOML configuration files**: Persistent, structured configuration
+ * 2. **TOML, JSON, and YAML configuration files**: Persistent, structured configuration
  *
  * Command-line arguments override configuration file settings, allowing:
  * - Default configuration in `~/.config/ascii-chat/config.toml`
@@ -19,8 +19,9 @@
  *
  * @section config_toml TOML Configuration Files
  *
- * ascii-chat uses TOML (Tom's Obvious, Minimal Language) for configuration files,
- * parsed by the tomlc17 library.
+ * TOML is the default for generated templates. The same schema keys work in
+ * JSON objects and YAML mappings. A setting under `[terminal]` in TOML goes
+ * inside the `terminal` object or mapping in JSON or YAML.
  *
  * @subsection config_toml_format File Format
  *
@@ -274,7 +275,11 @@
  *
  * @section config_default_locations Default Config Locations
  *
- * All ascii-chat data files (config.toml, known_hosts) are stored in a single directory:
+ * ascii-chat discovers `config.toml`, `config.json`, `config.yaml`, and
+ * `config.yml` in the standard user and system configuration locations.
+ * Files with the same extension can layer across locations, with the user
+ * settings taking priority. Different extensions cause a startup error,
+ * including `.yaml` and `.yml` together.
  *
  * **Linux/macOS**:
  * - `$XDG_CONFIG_HOME/ascii-chat/` (if XDG_CONFIG_HOME is set)
@@ -286,16 +291,25 @@
  *
  * **Creating a Config Template**:
  *
- * The generated TOML file is ready to load. Its settings are commented out
- * so each mode uses its normal runtime defaults. Uncomment and edit only the
- * settings you want to override.
+ * `--config-create [yaml|yml|toml|json] [FILE]` writes to stdout when FILE
+ * is omitted or is `-`. With no arguments it writes TOML. A lone file path
+ * selects the format by extension, with TOML as the fallback. When both
+ * arguments are given, the format argument selects the output format.
+ * Existing files require confirmation before they are overwritten.
+ *
+ * TOML templates provide commented settings. JSON and YAML templates start
+ * with an empty mapping. Both approaches preserve runtime defaults until you
+ * add settings.
  *
  * @code{.sh}
  * # Print the config template to stdout
  * ./ascii-chat --config-create
  *
- * # Create config at custom location
- * ./ascii-chat --config-create ~/.my-config.toml
+ * # Print a JSON template to stdout
+ * ./ascii-chat --config-create json
+ *
+ * # Write a YAML template to a file
+ * ./ascii-chat --config-create yaml ~/.my-config.yaml
  *
  * # Overwrite existing config (scripted - supports piped input)
  * yes | ./ascii-chat --config-create /tmp/server.toml
@@ -303,7 +317,7 @@
  *
  * **Using a Config File**:
  * @code{.sh}
- * ./ascii-chat --config ~/.ascii-chat/config.toml server
+ * ./ascii-chat --config ./settings.json server
  * ./ascii-chat --config ~/.ascii-chat/config.toml client example.com
  * @endcode
  *
@@ -317,7 +331,7 @@
  *
  * Settings are applied in this order (later overrides earlier):
  * 1. **Built-in defaults** - Hardcoded default values
- * 2. **Config file** - Values from TOML configuration (if specified with --config)
+ * 2. **Config file** - Values from discovered files and the explicit `--config` file
  * 3. **Environment variables** - LOG_LEVEL, etc.
  * 4. **Command-line arguments** - Highest priority
  *

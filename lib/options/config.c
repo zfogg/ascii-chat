@@ -1,7 +1,7 @@
 /**
  * @file config.c
  * @ingroup config
- * @brief 📋 TOML configuration file parser with schema validation and CLI
+ * @brief 📋 Configuration file parser with schema validation and CLI
  * override support
  */
 
@@ -43,10 +43,10 @@
 #include <sys/stat.h>
 
 /**
- * Build the generic scalar/string portion of ascii-chat's TOML schema.
+ * Build the scalar and string portion of ascii-chat's configuration schema.
  *
  * The application registry remains authoritative for mode filtering and
- * callbacks while libflags owns storage binding and TOML conversion.
+ * callbacks while libflags owns storage binding and format conversion.
  */
 flags_schema_builder_t *
 options_config_build_flags_schema(option_mode_bitmask_t mode_mask) {
@@ -174,12 +174,12 @@ static bool config_write_template(FILE *output,
   return true;
 }
 
-asciichat_error_t config_create_default(const char *config_path) {
+asciichat_error_t config_create_default_with_format(const char *config_path, flags_config_format_t format) {
   char *expanded_path = NULL;
   defer(SAFE_FREE(expanded_path));
 
   const char *output_path = "-";
-  if (config_path && config_path[0] != '\0') {
+  if (config_path && config_path[0] != '\0' && strcmp(config_path, "-") != 0) {
     expanded_path = expand_path(config_path);
     if (!expanded_path)
       expanded_path = platform_strdup(config_path);
@@ -199,6 +199,8 @@ asciichat_error_t config_create_default(const char *config_path) {
 
     struct stat st;
     if (stat(output_path, &st) == 0) {
+      if (!platform_is_regular_file(output_path) || platform_access(output_path, PLATFORM_ACCESS_READ) != 0)
+        return SET_ERRNO(ERROR_CONFIG, "Not a readable configuration file: %s", output_path);
       log_plain("Config file already exists: %s", output_path);
       char question[OPTIONS_CONFIG_QUESTION_BUFFER_SIZE];
       safe_snprintf(question, sizeof(question),
@@ -206,6 +208,8 @@ asciichat_error_t config_create_default(const char *config_path) {
       if (!ui_notice_confirm_kind(UI_PROMPT_CONFIG_OVERWRITE, UI_NOTICE_WARNING,
                                   question, 30))
         return SET_ERRNO(ERROR_CONFIG, "User cancelled overwrite");
+    } else if (errno != ENOENT) {
+      return SET_ERRNO(ERROR_CONFIG, "Unable to access configuration file '%s': %s", output_path, platform_strerror(errno));
     }
 
     char *directory = platform_strdup(output_path);
@@ -225,6 +229,21 @@ asciichat_error_t config_create_default(const char *config_path) {
     }
   }
 
+  if (format == FLAGS_CONFIG_AUTO)
+    format = flags_config_format_from_path(output_path);
+  if (format == FLAGS_CONFIG_JSON || format == FLAGS_CONFIG_YAML) {
+    // A fresh template preserves each mode's runtime defaults.
+    const flags_schema_t schema = {0};
+    flags_context_t *context = flags_create(&schema, NULL, 0);
+    if (!context)
+      return SET_ERRNO(ERROR_MEMORY, "Failed to create configuration context");
+    bool written = flags_config_write(context, output_path, format);
+    flags_destroy(context);
+    if (!written)
+      return SET_ERRNO(ERROR_CONFIG, "Failed to write configuration to '%s'", output_path);
+    return ASCIICHAT_OK;
+  }
+
   options_t defaults = options_t_new();
   flags_schema_builder_t *builder =
       options_config_build_flags_schema(OPTION_MODE_ALL);
@@ -237,9 +256,7 @@ asciichat_error_t config_create_default(const char *config_path) {
     return SET_ERRNO(ERROR_CONFIG, "Failed to create configuration context");
   }
 
-  FILE *output = config_path && config_path[0] != '\0'
-                     ? platform_fopen("file_stream", output_path, "wb")
-                     : stdout;
+  FILE *output = strcmp(output_path, "-") == 0 ? stdout : platform_fopen("file_stream", output_path, "wb");
   bool written = output && config_write_template(output, context);
   if (output == stdout)
     written = fflush(output) == 0 && written;
@@ -251,6 +268,10 @@ asciichat_error_t config_create_default(const char *config_path) {
     return SET_ERRNO(ERROR_CONFIG, "Failed to write configuration to '%s'",
                      output_path);
   return ASCIICHAT_OK;
+}
+
+asciichat_error_t config_create_default(const char *config_path) {
+  return config_create_default_with_format(config_path, FLAGS_CONFIG_AUTO);
 }
 
 asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode,
@@ -291,7 +312,8 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode,
   char previous_transport[sizeof(opts->mcp_transport)];
   SAFE_STRNCPY(previous_transport, opts->mcp_transport,
                sizeof(previous_transport));
-  const bool loaded = flags_config_load_toml(context, config_path);
+  flags_config_format_t format = flags_config_format_from_path(config_path);
+  const bool loaded = flags_config_load(context, config_path, format == FLAGS_CONFIG_AUTO ? FLAGS_CONFIG_TOML : format);
   if (!opts->mcp_transport[0])
     SAFE_STRNCPY(opts->mcp_transport, previous_transport,
                  sizeof(opts->mcp_transport));
@@ -314,47 +336,17 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode,
 
 asciichat_error_t config_load_system_and_user(asciichat_mode_t detected_mode,
                                               bool strict, options_t *opts) {
-  // Use platform abstraction to find all config.toml files across standard
-  // locations
   config_file_list_t config_files = {0};
-  asciichat_error_t search_result =
-      platform_find_config_file("config.toml", &config_files);
+  flags_config_search_result_t search_result = flags_config_discover("config", &config_files, NULL);
   defer(config_file_list_destroy(&config_files));
-
-  // Keep the application config authoritative even when an older platform
-  // runtime is present.  The explicit config path and generated config both
-  // use this directory, so discovery must not silently fall back to the
-  // generic "application" directory.
-  if (search_result == ASCIICHAT_OK && config_files.count == 0) {
-    char *config_dir = get_config_dir();
-    if (config_dir) {
-      size_t dir_len = strlen(config_dir);
-      bool has_separator = dir_len > 0 && (config_dir[dir_len - 1] == '/' ||
-                                           config_dir[dir_len - 1] == '\\');
-      size_t path_len =
-          dir_len + (has_separator ? 0 : 1) + strlen("config.toml") + 1;
-      char *path = SAFE_MALLOC(path_len, char *);
-      if (path) {
-        safe_snprintf(path, path_len, "%s%sconfig.toml", config_dir,
-                      has_separator ? "" : "\\");
-        if (config_files.capacity > config_files.count) {
-          config_file_result_t *file =
-              &config_files.files[config_files.count++];
-          file->path = path;
-          file->priority = 0;
-          file->exists = true;
-          file->is_system_config = false;
-          path = NULL;
-        }
-        SAFE_FREE(path);
-      }
-      SAFE_FREE(config_dir);
-    }
-  }
-
-  if (search_result != ASCIICHAT_OK) {
-    CONFIG_DEBUG("Failed to search for config files: %d", search_result);
-    return search_result;
+  if (search_result == FLAGS_CONFIG_SEARCH_CONFLICT)
+    return SET_ERRNO(ERROR_CONFIG, "Configuration files have different extensions. "
+                                   "Use only one of config.toml, config.json, config.yaml, and config.yml.");
+  if (search_result != FLAGS_CONFIG_SEARCH_OK) {
+    if (strict)
+      return SET_ERRNO(ERROR_CONFIG, "Failed to search for configuration files");
+    CONFIG_DEBUG("Failed to search for configuration files");
+    return ASCIICHAT_OK;
   }
 
   // Cascade load: Load all found configs in reverse order (lowest priority
