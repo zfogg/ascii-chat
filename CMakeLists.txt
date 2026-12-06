@@ -302,7 +302,7 @@ fix_windows_clang_linking()
 find_msvc_libraries()
 include(${CMAKE_SOURCE_DIR}/cmake/platform/Sanitizers.cmake)
 
-if(ASCIICHAT_BUILD_BENCHMARKS)
+if(ASCIICHAT_BENCHMARK_SUBBUILD)
   if(
     NOT
     BUILD_TESTS
@@ -319,7 +319,7 @@ if(ASCIICHAT_BUILD_BENCHMARKS)
     ASCIICHAT_ENABLE_COVERAGE)
     message(
       FATAL_ERROR
-        "Benchmarks require a single-config Release test build with sanitizers and coverage disabled. Use cmake --preset benchmarks."
+        "Benchmarks require a single-config Release test build with sanitizers and coverage disabled. Build the benchmark-tests target from the regular test build."
     )
   endif()
   foreach(kind C CXX EXE_LINKER SHARED_LINKER)

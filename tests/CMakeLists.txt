@@ -125,7 +125,7 @@ if(BUILD_TESTS)
         ${ARGN})
     set_tests_properties(${name} PROPERTIES PROCESSORS ${CPU_CORES} TIMEOUT 300)
   endfunction()
-  if(ASCIICHAT_BUILD_BENCHMARKS)
+  if(ASCIICHAT_BENCHMARK_SUBBUILD)
     add_custom_target(benchmark-tests)
     function(asciichat_set_benchmark_properties name timeout)
       set_tests_properties(
@@ -138,15 +138,32 @@ if(BUILD_TESTS)
       set_property(
         TARGET ${target}
         PROPERTY ASCIICHAT_KEEP_TEST_REGISTRATION TRUE)
-      add_test(
-        NAME ${target}
-        COMMAND
-          ${target} "[benchmark]" --reporter console --reporter
-          junit::out=${TEST_XML_DIR}/${target}.xml)
-      asciichat_set_benchmark_properties(${target} 600 catch2)
-      set_property(
-        TEST ${target}
-        PROPERTY ENVIRONMENT "TESTING=1;BUILD_DIR=${CMAKE_BINARY_DIR}")
+      catch_discover_tests(
+        ${target}
+        TEST_SPEC
+        "[benchmark]"
+        TEST_PREFIX
+        "benchmark."
+        REPORTER
+        junit
+        OUTPUT_DIR
+        "${TEST_XML_DIR}"
+        OUTPUT_SUFFIX
+        ".xml"
+        EXTRA_ARGS
+        --reporter
+        console::out=-
+        DL_PATHS
+        ${_catch2_test_dll_paths}
+        PROPERTIES
+        LABELS
+        benchmarks
+        RUN_SERIAL
+        TRUE
+        TIMEOUT
+        600
+        ENVIRONMENT
+        "TESTING=1;BUILD_DIR=${CMAKE_BINARY_DIR}")
       add_dependencies(benchmark-tests ${target})
     endfunction()
 
@@ -164,6 +181,8 @@ if(BUILD_TESTS)
       asciichat_set_benchmark_properties(${name} 300 python ${ARGN})
       add_dependencies(benchmark-tests ascii-chat)
     endfunction()
+  elseif(NOT CMAKE_CROSSCOMPILING)
+    include(${CMAKE_SOURCE_DIR}/cmake/test/Benchmarks.cmake)
   endif()
   asciichat_add_pytest(python-cmake cmake)
   set_tests_properties(python-cmake PROPERTIES LABELS "unit;python;build")
@@ -763,10 +782,12 @@ if(BUILD_TESTS)
       "${ASCIICHAT_DEPS_CACHE_DIR}/quic-nghttp3/lib")
   endif()
   if(DEFINED VCPKG_INSTALLED_DIR AND DEFINED VCPKG_TARGET_TRIPLET)
-    list(
-      APPEND _catch2_test_dll_paths
-      "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
-      "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin")
+    list(APPEND _catch2_test_dll_paths
+         "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin")
+    if(NOT ASCIICHAT_BENCHMARK_SUBBUILD)
+      list(APPEND _catch2_test_dll_paths
+           "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin")
+    endif()
   endif()
   catch_discover_tests(
     unit_tests
@@ -793,10 +814,9 @@ if(BUILD_TESTS)
     SKIP_RETURN_CODE
     4)
 
-  if(ASCIICHAT_BUILD_BENCHMARKS)
-    # Benchmarks are a single, explicitly serialized Catch2 executable. They
-    # are never scheduled alongside correctness cases because timing results
-    # must not compete for CPU, coverage counters, or shared media resources.
+  if(ASCIICHAT_BENCHMARK_SUBBUILD)
+    # Share a runner for the general Catch2 benchmarks. CTest discovers and
+    # serializes the individual tagged cases.
     add_executable(
       benchmarks ${BENCHMARK_SRCS}
       ${CMAKE_CURRENT_SOURCE_DIR}/catch2_environment.cpp
@@ -860,42 +880,6 @@ if(BUILD_TESTS)
       target_link_libraries(benchmarks PRIVATE winmm)
     endif()
     asciichat_add_catch2_benchmark(benchmarks)
-    # Catch2's discovery helper receives these paths for unit_tests, but the
-    # benchmark is registered explicitly. Keep its process environment
-    # identical so Windows can resolve the QUIC DLLs (and POSIX can resolve
-    # shared dependency builds) when CTest launches it from the build tree.
-    if(WIN32)
-      set_property(
-        TEST benchmarks
-        APPEND
-        PROPERTY
-          ENVIRONMENT_MODIFICATION
-          "PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-nghttp3/lib"
-          "PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-ngtcp2/lib"
-          "PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-ngtcp2/crypto/ossl"
-          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
-      )
-    elseif(APPLE)
-      set_property(
-        TEST benchmarks
-        APPEND
-        PROPERTY
-          ENVIRONMENT_MODIFICATION
-          "DYLD_LIBRARY_PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-nghttp3/lib"
-          "DYLD_LIBRARY_PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-ngtcp2/lib"
-          "DYLD_LIBRARY_PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-ngtcp2/crypto/ossl"
-      )
-    elseif(UNIX)
-      set_property(
-        TEST benchmarks
-        APPEND
-        PROPERTY
-          ENVIRONMENT_MODIFICATION
-          "LD_LIBRARY_PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-nghttp3/lib"
-          "LD_LIBRARY_PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-ngtcp2/lib"
-          "LD_LIBRARY_PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-ngtcp2/crypto/ossl"
-      )
-    endif()
   endif()
 
   # Integration executables retain their process/resource
@@ -2067,7 +2051,7 @@ if(BUILD_TESTS AND TARGET ascii-chat)
   set_tests_properties(
     python-glyph-contracts
     PROPERTIES LABELS "integration;python;media" RUN_SERIAL TRUE)
-  if(ASCIICHAT_BUILD_BENCHMARKS)
+  if(ASCIICHAT_BENCHMARK_SUBBUILD)
     asciichat_add_pytest_benchmark(python-glyph-performance performance/glyph
                                    media)
     asciichat_add_pytest_benchmark(python-fps-performance performance/fps media)
@@ -2171,7 +2155,7 @@ if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
       endif()
     endif()
   endif()
-  if(ASCIICHAT_BUILD_BENCHMARKS)
+  if(ASCIICHAT_BENCHMARK_SUBBUILD)
     add_executable(
       bench-acip-prepare
       EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/benchmarks/acip_prepare.c)
@@ -3358,7 +3342,7 @@ endif()
 
 # Owned plaintext admission, real backend saturation, and codec recovery.
 if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
-  if(ASCIICHAT_BUILD_BENCHMARKS AND UNIX AND NOT APPLE)
+  if(ASCIICHAT_BENCHMARK_SUBBUILD AND UNIX AND NOT APPLE)
     add_executable(
       test-transport-metrics
       EXCLUDE_FROM_ALL standalone/network/transport_metrics.c)
@@ -3393,7 +3377,7 @@ if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
   foreach(outbound_fixture backpressure backpressure-live)
     if(
       NOT BUILD_TESTS OR
-      (outbound_fixture STREQUAL "backpressure-live" AND NOT ASCIICHAT_BUILD_BENCHMARKS)
+      (outbound_fixture STREQUAL "backpressure-live" AND NOT ASCIICHAT_BENCHMARK_SUBBUILD)
     )
       continue()
     endif()
@@ -3951,7 +3935,7 @@ if(
     PROPERTIES LABELS "integration;python;terminal" RUN_SERIAL TRUE)
 endif()
 
-if(ASCIICHAT_BUILD_BENCHMARKS AND TARGET ascii-chat AND NOT WIN32)
+if(ASCIICHAT_BENCHMARK_SUBBUILD AND TARGET ascii-chat AND NOT WIN32)
   asciichat_add_pytest_benchmark(python-terminal-fps integration/terminal_ui
                                  media terminal)
 endif()

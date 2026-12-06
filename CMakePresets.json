@@ -270,25 +270,6 @@
       "binaryDir": "${sourceDir}/build/${presetName}"
     },
     {
-      "name": "benchmarks",
-      "displayName": "Benchmarks (Release)",
-      "description": "Release build of the application, libraries, and benchmark drivers without sanitizer or coverage instrumentation",
-      "inherits": "base",
-      "binaryDir": "${sourceDir}/build/benchmarks",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release",
-        "BUILD_TESTS": "ON",
-        "ASCIICHAT_BUILD_BENCHMARKS": "ON",
-        "ASCIICHAT_ENABLE_SANITIZERS": "OFF",
-        "ASCIICHAT_ENABLE_COVERAGE": "OFF",
-        "ASCIICHAT_ENABLE_ANALYZERS": "OFF",
-        "ASCIICHAT_ENFORCE_STATIC_RELEASE": "OFF",
-        "ASCIICHAT_BUILD_WITH_PANIC": "OFF",
-        "USE_CPACK": "OFF",
-        "USE_MUSL": "OFF"
-      }
-    },
-    {
       "name": "github",
       "displayName": "GitHub CI",
       "description": "GitHub Actions CI configuration with tests, coverage, analyzers disabled, and C23 compilation settings",
@@ -475,11 +456,6 @@
       "targets": ["tests"]
     },
     {
-      "name": "benchmarks",
-      "configurePreset": "benchmarks",
-      "targets": ["benchmark-tests"]
-    },
-    {
       "name": "github",
       "description": "Build the GitHub Actions CI configuration",
       "configurePreset": "github"
@@ -547,19 +523,6 @@
       }
     },
     {
-      "name": "benchmarks",
-      "displayName": "Benchmark Tests",
-      "description": "Run only benchmarks against the uninstrumented Release build",
-      "configurePreset": "benchmarks",
-      "output": { "outputOnFailure": true },
-      "execution": { "jobs": 1, "noTestsAction": "error" },
-      "filter": {
-        "include": {
-          "label": "^benchmarks$"
-        }
-      }
-    },
-    {
       "name": "github-unit",
       "displayName": "Unit Tests (GitHub CI)",
       "description": "Run only unit-labeled tests using the GitHub Actions CI configuration",
@@ -582,12 +545,6 @@
           "label": "^integration$"
         }
       }
-    },
-    {
-      "name": "github-benchmarks",
-      "displayName": "Benchmark Tests (GitHub CI)",
-      "inherits": "benchmarks",
-      "configurePreset": "benchmarks"
     },
     {
       "name": "all",
