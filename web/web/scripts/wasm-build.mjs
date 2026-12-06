@@ -201,9 +201,9 @@ function sourceHash() {
   }
   for (const file of ["CMakeLists.txt", "raplace.toml", "config/option.json"]) {
     digest.update(file);
-    digest.update(readFileSync(resolve(repo, file), "utf8").replaceAll("
-", "
-"));
+    digest.update(
+      readFileSync(resolve(repo, file), "utf8").replaceAll("\r\n", "\n"),
+    );
   }
   return digest.digest("hex");
 }
