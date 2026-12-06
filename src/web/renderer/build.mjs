@@ -1,7 +1,7 @@
 import { copyFile, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { protocolVersion } from "../../../scripts/wasm-protocol-version.mjs";
+import { readWasmProtocolVersion } from "../../../scripts/wasm-protocol-version.mjs";
 
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
 const build = resolve(
@@ -38,7 +38,7 @@ await writeFile(
     JSON.stringify(
       {
         module: "renderer",
-        protocolVersion,
+        protocolVersion: readWasmProtocolVersion(build),
         codecs: ["raw"],
         transports: [],
         rendererModes: ["luminance", "glyph"],

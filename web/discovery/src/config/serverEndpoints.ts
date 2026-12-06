@@ -1,4 +1,4 @@
-import { service } from "@ascii-chat/shared/utils";
+import { service } from "@ascii-chat/shared/service";
 
 export type ServerKind = "webrtc" | "stun" | "turn";
 
