@@ -43,7 +43,7 @@ function(asciichat_configure_templates source)
     EXECUTABLE "${binary}"
     SOURCE_DIR "${source}"
     OUTPUT_DIR "${output}"
-    OUTPUTS ascii-chat/options/value.h raplace/enum.inc raplace/help.inc raplace/help.c "${browser}")
+    OUTPUTS ascii-chat/options/value.h raplace/enum.inc raplace/help.inc raplace/text.inc "${browser}")
   add_custom_target(ascii-chat-template-browser ALL
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${output}/${browser}" "${source}/${browser}"
     VERBATIM)

@@ -445,7 +445,6 @@ add_library(
     ${GENERATED_FONT_SRC})
 
 add_dependencies(wasm-common ascii-chat-template)
-target_sources(wasm-common PRIVATE "${ASCIICHAT_OPTION_OUTPUT}/raplace/help.c")
 
 # Ensure font generation happens before compiling wasm-common
 if(TARGET generate_fonts)
