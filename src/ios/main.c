@@ -1,19 +1,19 @@
 #include "main.h"
 
-#include <ascii-chat/os/ios/render_bridge.h>
 #include "../main.h"
+#include <ascii-chat/options/runtime.h>
+#include <ascii-chat/os/ios/render_bridge.h>
 #include <ascii-chat/platform/ios/stdin_bridge.h>
-#include <ascii-chat/tui/keyboard_help.h>
+#include <ascii-chat/stats/runtime.h>
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/errno_stacks.h>
+#include <ascii-chat/tui/keyboard_help.h>
 #include <ascii-chat/tui/sync.h>
 #include <ascii-chat/tui/update_banner.h>
-#include <ascii-chat/stats/runtime.h>
-#include <ascii-chat/options/runtime.h>
+#include <os/log.h>
+#include <stdatomic.h>
 #include <stddef.h>
 #include <stdio.h>
-#include <stdatomic.h>
-#include <os/log.h>
 #include <string.h>
 
 extern int asciichat_main(int argc, char **argv);
@@ -26,7 +26,8 @@ static char g_ios_server_address[256];
 #define IOS_OPTIONS_JSON_CAPACITY (128U * 1024U)
 static char g_ios_options_json[IOS_OPTIONS_JSON_CAPACITY];
 
-/* Native controls use the same shared help renderer as the terminal shortcut. */
+/* Native controls use the same shared help renderer as the terminal shortcut.
+ */
 void asciichat_ios_toggle_help(void) {
   int fd = ui_controller_active_fd();
   keyboard_help_toggle_terminal(fd);
@@ -97,7 +98,8 @@ void asciichat_ios_set_session_string(const char *session_string) {
     g_ios_session_string[0] = '\0';
     return;
   }
-  snprintf(g_ios_session_string, sizeof(g_ios_session_string), "%s", session_string);
+  snprintf(g_ios_session_string, sizeof(g_ios_session_string), "%s",
+           session_string);
 }
 
 void asciichat_ios_set_server_address(const char *address) {
@@ -116,7 +118,9 @@ void asciichat_ios_set_options_json(const char *json) {
   const size_t length = strlen(json);
   if (length >= sizeof(g_ios_options_json)) {
     g_ios_options_json[0] = '\0';
-    os_log_error(OS_LOG_DEFAULT, "iOS options snapshot is too large (%{public}zu bytes)", length);
+    os_log_error(OS_LOG_DEFAULT,
+                 "iOS options snapshot is too large (%{public}zu bytes)",
+                 length);
     return;
   }
   memcpy(g_ios_options_json, json, length + 1);
@@ -125,10 +129,12 @@ void asciichat_ios_set_options_json(const char *json) {
 void asciichat_ios_apply_pending_options(void) {
   if (g_ios_options_json[0] == '\0')
     return;
-  asciichat_error_t result = options_apply_json(g_ios_options_json, strlen(g_ios_options_json), OPTIONS_REVISION_ANY,
-                                                OPTIONS_ORIGIN_LOCAL, NULL);
+  asciichat_error_t result =
+      options_apply_json(g_ios_options_json, strlen(g_ios_options_json),
+                         OPTIONS_REVISION_ANY, OPTIONS_ORIGIN_LOCAL, NULL);
   if (result != ASCIICHAT_OK)
-    os_log_error(OS_LOG_DEFAULT, "iOS persisted options patch was rejected: %{public}s",
+    os_log_error(OS_LOG_DEFAULT,
+                 "iOS persisted options patch was rejected: %{public}s",
                  asciichat_error_format(NULL, result));
 }
 
@@ -163,7 +169,8 @@ int asciichat_ios_main(asciichat_ios_mode_t mode) {
   int render_cols = 0;
   int render_rows = 0;
   ios_render_bridge_get_dimensions(&render_cols, &render_rows);
-  os_log(OS_LOG_DEFAULT, "iOS native dimensions cols=%d rows=%d", render_cols, render_rows);
+  os_log(OS_LOG_DEFAULT, "iOS native dimensions cols=%d rows=%d", render_cols,
+         render_rows);
   if (render_cols <= 0 || render_rows <= 0) {
     g_ios_last_result = -1;
     return -1;
@@ -178,7 +185,8 @@ int asciichat_ios_main(asciichat_ios_mode_t mode) {
   char *mode_name = mode == ASCIICHAT_IOS_MODE_CLIENT ? client : mirror;
   /* Synthetic frames are a simulator mirror aid; network clients must use
    * their negotiated remote media instead. */
-  char *argv[] = {program, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
+  char *argv[] = {program, NULL, NULL, NULL, NULL, NULL, NULL,
+                  NULL,    NULL, NULL, NULL, NULL, NULL};
   int argc = 1;
   /* --color is a binary-level option and must precede the mode token. */
   argv[argc++] = color_enabled;
@@ -207,7 +215,8 @@ int asciichat_ios_main(asciichat_ios_mode_t mode) {
     argv[argc++] = simulator_test_audio;
   if (mode == ASCIICHAT_IOS_MODE_MIRROR)
     argv[argc++] = simulator_waveform;
-  if (mode == ASCIICHAT_IOS_MODE_CLIENT || mode == ASCIICHAT_IOS_MODE_DISCOVERY) {
+  if (mode == ASCIICHAT_IOS_MODE_CLIENT ||
+      mode == ASCIICHAT_IOS_MODE_DISCOVERY) {
     /* Simulator smoke fixtures have no keychain identity or interactive TOFU
      * prompt. Keep this deterministic while leaving device security defaults
      * and the shared client authentication path intact. */
@@ -233,7 +242,8 @@ int asciichat_ios_main(asciichat_ios_mode_t mode) {
   for (int i = 0; i < argc; i++)
     os_log(OS_LOG_DEFAULT, "iOS argv[%d]=%{public}s", i, argv[i]);
   int result = asciichat_main(argc, argv);
-  snprintf(g_ios_last_error, sizeof(g_ios_last_error), "%s", result == 0 ? "" : asciichat_error_format(NULL, result));
+  snprintf(g_ios_last_error, sizeof(g_ios_last_error), "%s",
+           result == 0 ? "" : asciichat_error_format(NULL, result));
   os_log(OS_LOG_DEFAULT, "iOS native session finished result=%d", result);
   atomic_store_explicit(&g_ios_last_result, result, memory_order_release);
   atomic_store_explicit(&g_ios_running, 0, memory_order_release);
@@ -242,7 +252,9 @@ int asciichat_ios_main(asciichat_ios_mode_t mode) {
 }
 
 int asciichat_ios_mode_available(asciichat_ios_mode_t mode) {
-  return mode == ASCIICHAT_IOS_MODE_MIRROR || mode == ASCIICHAT_IOS_MODE_CLIENT || mode == ASCIICHAT_IOS_MODE_DISCOVERY;
+  return mode == ASCIICHAT_IOS_MODE_MIRROR ||
+         mode == ASCIICHAT_IOS_MODE_CLIENT ||
+         mode == ASCIICHAT_IOS_MODE_DISCOVERY;
 }
 
 const char *asciichat_ios_mode_name(asciichat_ios_mode_t mode) {
@@ -265,10 +277,6 @@ int asciichat_ios_last_result(void) {
   return atomic_load_explicit(&g_ios_last_result, memory_order_acquire);
 }
 
-const char *asciichat_ios_last_error(void) {
-  return g_ios_last_error;
-}
+const char *asciichat_ios_last_error(void) { return g_ios_last_error; }
 
-void asciichat_ios_request_stop(void) {
-  signal_exit();
-}
+void asciichat_ios_request_stop(void) { signal_exit(); }

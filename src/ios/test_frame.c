@@ -1,6 +1,7 @@
 #include "test_frame.h"
 
-int asciichat_ios_test_frame(uint32_t *pixels, size_t capacity, size_t *width, size_t *height) {
+int asciichat_ios_test_frame(uint32_t *pixels, size_t capacity, size_t *width,
+                             size_t *height) {
   const size_t frame_width = 96;
   const size_t frame_height = 64;
   if (!pixels || capacity < frame_width * frame_height || !width || !height) {
@@ -11,7 +12,8 @@ int asciichat_ios_test_frame(uint32_t *pixels, size_t capacity, size_t *width, s
       const uint32_t red = (uint32_t)(x * 255 / frame_width);
       const uint32_t green = (uint32_t)(y * 255 / frame_height);
       const uint32_t blue = ((x / 8 + y / 8) & 1U) ? 0xFFU : 0x40U;
-      pixels[y * frame_width + x] = 0xFF000000U | (red << 16) | (green << 8) | blue;
+      pixels[y * frame_width + x] =
+          0xFF000000U | (red << 16) | (green << 8) | blue;
     }
   }
   *width = frame_width;

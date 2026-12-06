@@ -510,9 +510,10 @@ function(configure_clang_post_project)
   # For self-contained LLVM (Homebrew, git-built), clear CMAKE_OSX_SYSROOT.
   # CMake's project() auto-sets it via xcrun, but these compilers find system
   # headers on their own. The extra -isysroot breaks include ordering.
-  if(NOT PLATFORM_IOS AND (LLVM_SOURCE_NAME MATCHES "Homebrew"
-     OR LLVM_SOURCE_NAME MATCHES "git-built")
-  )
+  if(
+    NOT PLATFORM_IOS AND
+    (LLVM_SOURCE_NAME MATCHES "Homebrew"
+     OR LLVM_SOURCE_NAME MATCHES "git-built"))
     if(CMAKE_OSX_SYSROOT)
       message(
         STATUS

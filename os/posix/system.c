@@ -6,7 +6,8 @@
 /**
  * @file platform/posix/system.c
  * @ingroup platform
- * @brief 🖥️ POSIX system utilities: process management, file I/O, memory mapping, and signal handling
+ * @brief 🖥️ POSIX system utilities: process management, file I/O, memory
+ * mapping, and signal handling
  */
 
 #ifndef _WIN32
@@ -18,48 +19,50 @@
 #include <ascii-chat/os/ios/render_bridge.h>
 #include <ascii-chat/platform/ios/stdin_bridge.h>
 #endif
-#include <ascii-chat/platform/terminal.h>
-#include <ascii-chat/platform/internal.h>
-#include <ascii-chat/debug/named.h>
-#include <ascii-chat/debug/backtrace.h>
+#include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h> // For log_error()
 #include <ascii-chat/common/buffer_sizes.h>
-#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/debug/backtrace.h>
+#include <ascii-chat/debug/named.h>
+#include <ascii-chat/options/options.h> // For options_get()
+#include <ascii-chat/platform/backtrace.h>
+#include <ascii-chat/platform/internal.h>
+#include <ascii-chat/platform/symbols.h> // For symbol cache
+#include <ascii-chat/platform/terminal.h>
 #include <ascii-chat/util/ip.h>
+#include <ascii-chat/util/path.h>
 #include <ascii-chat/util/string.h>
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/util/utf8.h>
-#include <ascii-chat/util/path.h>
-#include <ascii-chat/platform/symbols.h> // For symbol cache
-#include <ascii-chat/platform/backtrace.h>
-#include <ascii-chat/options/options.h> // For options_get()
-#include <unistd.h>
-#include <poll.h>
+#include <errno.h>
 #include <fcntl.h>
+#include <poll.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <strings.h>
-#include <stdlib.h>
-#include <stdio.h>
-#include <signal.h>
-#include <errno.h>
 #include <sys/wait.h>
 #include <termios.h>
+#include <unistd.h>
 // execinfo.h provides backtrace functions - available in glibc
 // For musl, libexecinfo provides it but may not be available during compile
 #ifndef USE_MUSL
 #include <execinfo.h>
 #else
 // Forward declarations for backtrace functions when execinfo.h is not available
-// These functions will either be provided by libexecinfo at link time, or we'll use fallbacks
+// These functions will either be provided by libexecinfo at link time, or we'll
+// use fallbacks
 extern int backtrace(void **buffer, int size) __attribute__((weak));
-extern char **backtrace_symbols(void *const *buffer, int size) __attribute__((weak));
+extern char **backtrace_symbols(void *const *buffer, int size)
+    __attribute__((weak));
 #endif
+#include <ascii-chat/atomic.h>
+#include <netdb.h>
 #include <pthread.h>
 #include <stdarg.h>
-#include <ascii-chat/atomic.h>
-#include <sys/stat.h>
 #include <sys/resource.h>
-#include <netdb.h>
+#include <sys/stat.h>
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
 #endif
@@ -90,7 +93,8 @@ const char *get_username_env(void) {
 asciichat_error_t platform_init(void) {
   // Initialize symbol cache for backtrace resolution
   if (symbol_cache_init() != ASCIICHAT_OK) {
-    return SET_ERRNO_SYS(ERROR_PLATFORM_INIT, "Symbol cache initialization failed");
+    return SET_ERRNO_SYS(ERROR_PLATFORM_INIT,
+                         "Symbol cache initialization failed");
   }
 
   // Initialize Winsock (required before getaddrinfo and socket operations)
@@ -161,9 +165,7 @@ uint64_t platform_get_monotonic_time_us(void) {
  * POSIX implementation uses standard usleep() function.
  * Provides microsecond precision sleep capability.
  */
-void platform_sleep_us(unsigned int usec) {
-  usleep(usec);
-}
+void platform_sleep_us(unsigned int usec) { usleep(usec); }
 
 /**
  * @brief Platform-safe sleep function with nanosecond precision (POSIX)
@@ -188,7 +190,8 @@ asciichat_error_t platform_localtime(const time_t *timer, struct tm *result) {
   }
   struct tm *tm_result = localtime_r(timer, result);
   if (!tm_result) {
-    return SET_ERRNO_SYS(ERROR_PLATFORM_INIT, "Failed to convert time to local time");
+    return SET_ERRNO_SYS(ERROR_PLATFORM_INIT,
+                         "Failed to convert time to local time");
   }
   return ASCIICHAT_OK;
 }
@@ -210,9 +213,7 @@ asciichat_error_t platform_gtime(const time_t *timer, struct tm *result) {
  * @brief Get current username
  * @return Username string or "unknown" if not found
  */
-const char *platform_get_username(void) {
-  return get_username_env();
-}
+const char *platform_get_username(void) { return get_username_env(); }
 
 /**
  * @brief Set signal handler using sigaction (thread-safe POSIX implementation)
@@ -226,7 +227,8 @@ signal_handler_t platform_signal(int sig, signal_handler_t handler) {
   // Set up new signal action
   sa.sa_handler = handler;
   sigemptyset(&sa.sa_mask);
-  sa.sa_flags = 0; // No SA_RESTART - allow system calls to return EINTR for signal handling
+  sa.sa_flags = 0; // No SA_RESTART - allow system calls to return EINTR for
+                   // signal handling
 
   // Install the signal handler
   if (sigaction(sig, &sa, &old_sa) == -1) {
@@ -315,7 +317,8 @@ const char *platform_getenv(const char *name) {
   const char *value = getenv(name);
   if (value && !utf8_is_valid(value)) {
     // Invalid UTF-8 detected - log warning and return NULL
-    log_warn("Environment variable '%s' contains invalid UTF-8, ignoring", name);
+    log_warn("Environment variable '%s' contains invalid UTF-8, ignoring",
+             name);
     return NULL;
   }
   return value;
@@ -331,9 +334,7 @@ int platform_setenv(const char *name, const char *value) {
   return setenv(name, value, 1);
 }
 
-int platform_unsetenv(const char *name) {
-  return unsetenv(name);
-}
+int platform_unsetenv(const char *name) { return unsetenv(name); }
 
 void platform_raise_fd_limit(unsigned int limit) {
 #if defined(__linux__) || defined(__APPLE__)
@@ -354,7 +355,8 @@ void platform_raise_fd_limit(unsigned int limit) {
 
   rl.rlim_cur = target;
   if (setrlimit(RLIMIT_NOFILE, &rl) < 0) {
-    log_warn("Failed to raise fd limit to %llu: %s", (unsigned long long)target, strerror(errno));
+    log_warn("Failed to raise fd limit to %llu: %s", (unsigned long long)target,
+             strerror(errno));
   }
 #endif
 }
@@ -395,15 +397,14 @@ void platform_aligned_free(void *ptr) {
 /**
  * @brief Memory barrier for synchronization
  */
-void platform_memory_barrier(void) {
-  __sync_synchronize();
-}
+void platform_memory_barrier(void) { __sync_synchronize(); }
 
 // ============================================================================
 // Error Handling
 // ============================================================================
 
-// Thread-local storage for error strings (non-static for shared library compatibility)
+// Thread-local storage for error strings (non-static for shared library
+// compatibility)
 __thread char error_buffer[BUFFER_SIZE_SMALL];
 
 /**
@@ -416,7 +417,8 @@ const char *platform_strerror(int errnum) {
 #if defined(__APPLE__) || !defined(__GLIBC__) || defined(USE_MUSL)
   // macOS, musl, and non-glibc use XSI-compliant strerror_r (returns int)
   if (strerror_r(errnum, error_buffer, sizeof(error_buffer)) != 0) {
-    safe_snprintf(error_buffer, sizeof(error_buffer), "Unknown error %d", errnum);
+    safe_snprintf(error_buffer, sizeof(error_buffer), "Unknown error %d",
+                  errnum);
   }
 #else
   // glibc uses GNU strerror_r which returns a char*
@@ -427,7 +429,8 @@ const char *platform_strerror(int errnum) {
     error_buffer[sizeof(error_buffer) - 1] = '\0';
   } else if (result == NULL) {
     // Defensive: handle unexpected NULL return
-    safe_snprintf(error_buffer, sizeof(error_buffer), "Unknown error %d", errnum);
+    safe_snprintf(error_buffer, sizeof(error_buffer), "Unknown error %d",
+                  errnum);
   }
 #endif
   return error_buffer;
@@ -437,17 +440,13 @@ const char *platform_strerror(int errnum) {
  * @brief Get last error code
  * @return Last error code (errno on POSIX)
  */
-int platform_get_last_error(void) {
-  return errno;
-}
+int platform_get_last_error(void) { return errno; }
 
 /**
  * @brief Set last error code
  * @param error Error code to set
  */
-void platform_set_last_error(int error) {
-  errno = error;
-}
+void platform_set_last_error(int error) { errno = error; }
 
 // ============================================================================
 // File Operations
@@ -544,9 +543,7 @@ ssize_t platform_write(int fd, const void *buf, size_t count) {
  * @param fd File descriptor
  * @return 0 on success, -1 on failure
  */
-int platform_close(int fd) {
-  return close(fd);
-}
+int platform_close(int fd) { return close(fd); }
 
 /**
  * @brief Open file with platform-safe mode
@@ -571,18 +568,14 @@ FILE *platform_fopen(const char *name, const char *filename, const char *mode) {
   return stream;
 }
 
-FILE *platform_tmpfile(void) {
-  return tmpfile();
-}
+FILE *platform_tmpfile(void) { return tmpfile(); }
 
 /**
  * @brief Delete file
  * @param pathname File path
  * @return 0 on success, -1 on failure
  */
-int platform_unlink(const char *pathname) {
-  return unlink(pathname);
-}
+int platform_unlink(const char *pathname) { return unlink(pathname); }
 
 /**
  * @brief Change file permissions
@@ -625,11 +618,13 @@ static void crash_handler(int sig, siginfo_t *info, void *context) {
   if (info) {
 #ifndef NDEBUG
     // Only capture backtraces in Debug builds
-    log_error("*** CRASH DETECTED ***\nSignal: %d (%s)\nSignal Info: si_code=%d, si_addr=%p", sig, signal_name,
-              info->si_code, info->si_addr);
+    log_error("*** CRASH DETECTED ***\nSignal: %d (%s)\nSignal Info: "
+              "si_code=%d, si_addr=%p",
+              sig, signal_name, info->si_code, info->si_addr);
     backtrace_log_frames(LOG_ERROR, 0, 1);
 #else
-    log_error("*** CRASH DETECTED ***\nSignal: %d (%s)\nSignal Info: si_code=%d, si_addr=%p\nBacktrace disabled in "
+    log_error("*** CRASH DETECTED ***\nSignal: %d (%s)\nSignal Info: "
+              "si_code=%d, si_addr=%p\nBacktrace disabled in "
               "Release builds",
               sig, signal_name, info->si_code, info->si_addr);
 #endif
@@ -639,7 +634,9 @@ static void crash_handler(int sig, siginfo_t *info, void *context) {
     log_error("*** CRASH DETECTED ***\nSignal: %d (%s)", sig, signal_name);
     backtrace_log_frames(LOG_ERROR, 0, 1);
 #else
-    log_error("*** CRASH DETECTED ***\nSignal: %d (%s)\nBacktrace disabled in Release builds", sig, signal_name);
+    log_error("*** CRASH DETECTED ***\nSignal: %d (%s)\nBacktrace disabled in "
+              "Release builds",
+              sig, signal_name);
 #endif
   }
 
@@ -675,14 +672,17 @@ void platform_install_crash_handler(void) {
 // Safe Memory Functions
 // ============================================================================
 
-asciichat_error_t platform_memcpy(void *dest, size_t dest_size, const void *src, size_t count) {
+asciichat_error_t platform_memcpy(void *dest, size_t dest_size, const void *src,
+                                  size_t count) {
   // Validate parameters
   if (!dest || !src) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid pointers for memcpy");
   }
 
   if (count > dest_size) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Buffer overflow protection: count=%zu > dest_size=%zu", count, dest_size);
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Buffer overflow protection: count=%zu > dest_size=%zu",
+                     count, dest_size);
   }
 
   // Use standard memcpy with bounds checking already done
@@ -690,14 +690,17 @@ asciichat_error_t platform_memcpy(void *dest, size_t dest_size, const void *src,
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t platform_memset(void *dest, size_t dest_size, int ch, size_t count) {
+asciichat_error_t platform_memset(void *dest, size_t dest_size, int ch,
+                                  size_t count) {
   // Validate parameters
   if (!dest) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid pointer for memset");
   }
 
   if (count > dest_size) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Buffer overflow protection: count=%zu > dest_size=%zu", count, dest_size);
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Buffer overflow protection: count=%zu > dest_size=%zu",
+                     count, dest_size);
   }
 
   // Use standard memset with bounds checking already done
@@ -705,14 +708,17 @@ asciichat_error_t platform_memset(void *dest, size_t dest_size, int ch, size_t c
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t platform_memmove(void *dest, size_t dest_size, const void *src, size_t count) {
+asciichat_error_t platform_memmove(void *dest, size_t dest_size,
+                                   const void *src, size_t count) {
   // Validate parameters
   if (!dest || !src) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid pointers for memmove");
   }
 
   if (count > dest_size) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Buffer overflow protection: count=%zu > dest_size=%zu", count, dest_size);
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Buffer overflow protection: count=%zu > dest_size=%zu",
+                     count, dest_size);
   }
 
   // Use standard memmove with bounds checking already done
@@ -723,15 +729,16 @@ asciichat_error_t platform_memmove(void *dest, size_t dest_size, const void *src
 /**
  * Platform-safe strcpy wrapper
  *
- * Uses strcpy_s on Windows when available (C11) and strncpy with bounds checking on POSIX.
- * Always null-terminates the destination string.
+ * Uses strcpy_s on Windows when available (C11) and strncpy with bounds
+ * checking on POSIX. Always null-terminates the destination string.
  *
  * @param dest Destination buffer
  * @param dest_size Size of destination buffer
  * @param src Source string
  * @return 0 on success, non-zero on error
  */
-asciichat_error_t platform_strcpy(char *dest, size_t dest_size, const char *src) {
+asciichat_error_t platform_strcpy(char *dest, size_t dest_size,
+                                  const char *src) {
   if (!dest || !src) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid pointers for strcpy");
   }
@@ -741,8 +748,10 @@ asciichat_error_t platform_strcpy(char *dest, size_t dest_size, const char *src)
 
   size_t src_len = strlen(src);
   if (src_len >= dest_size) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Source string too long for destination buffer: %zu >= %zu", src_len,
-                     dest_size);
+    return SET_ERRNO(
+        ERROR_INVALID_PARAM,
+        "Source string too long for destination buffer: %zu >= %zu", src_len,
+        dest_size);
   }
 
   // Use strncpy with bounds checking and ensure null termination
@@ -758,17 +767,22 @@ asciichat_error_t platform_strcpy(char *dest, size_t dest_size, const char *src)
  * Uses standard POSIX getaddrinfo() function.
  *
  * @param hostname Hostname to resolve (e.g., "example.com")
- * @param ipv4_out Buffer to store the resolved IPv4 address (e.g., "192.168.1.1")
+ * @param ipv4_out Buffer to store the resolved IPv4 address (e.g.,
+ * "192.168.1.1")
  * @param ipv4_out_size Size of the output buffer
  * @return 0 on success, -1 on failure
  */
-asciichat_error_t platform_resolve_hostname_to_ipv4(const char *hostname, char *ipv4_out, size_t ipv4_out_size) {
+asciichat_error_t platform_resolve_hostname_to_ipv4(const char *hostname,
+                                                    char *ipv4_out,
+                                                    size_t ipv4_out_size) {
   if (!hostname || !ipv4_out || ipv4_out_size == 0) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters for hostname resolution");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid parameters for hostname resolution");
   }
 
   char ascii_hostname[HOSTNAME_BUFFER_SIZE];
-  asciichat_error_t normalized = hostname_to_ascii(hostname, ascii_hostname, sizeof(ascii_hostname));
+  asciichat_error_t normalized =
+      hostname_to_ascii(hostname, ascii_hostname, sizeof(ascii_hostname));
   if (normalized != ASCIICHAT_OK)
     return normalized;
   hostname = ascii_hostname;
@@ -790,16 +804,19 @@ asciichat_error_t platform_resolve_hostname_to_ipv4(const char *hostname, char *
       gotel_error(&otel_scope.scope, "dns.error", "DNS lookup failed");
   }
   if (ret != 0) {
-    return SET_ERRNO_SYS(ERROR_NETWORK, "Failed to resolve hostname: %s", hostname);
+    return SET_ERRNO_SYS(ERROR_NETWORK, "Failed to resolve hostname: %s",
+                         hostname);
   }
 
   if (!result) {
     // Note: Don't call freeaddrinfo(NULL) - it's undefined behavior
-    return SET_ERRNO(ERROR_NETWORK, "No address found for hostname: %s", hostname);
+    return SET_ERRNO(ERROR_NETWORK, "No address found for hostname: %s",
+                     hostname);
   }
 
   // Extract IPv4 address from first result
-  asciichat_error_t format_result = format_ip_address(result->ai_family, result->ai_addr, ipv4_out, ipv4_out_size);
+  asciichat_error_t format_result = format_ip_address(
+      result->ai_family, result->ai_addr, ipv4_out, ipv4_out_size);
   freeaddrinfo(result);
 
   if (format_result != ASCIICHAT_OK) {
@@ -820,9 +837,11 @@ asciichat_error_t platform_resolve_hostname_to_ipv4(const char *hostname, char *
  * @param pem_size_out Pointer to receive size of PEM data
  * @return 0 on success, -1 on failure
  */
-asciichat_error_t platform_load_system_ca_certs(char **pem_data_out, size_t *pem_size_out) {
+asciichat_error_t platform_load_system_ca_certs(char **pem_data_out,
+                                                size_t *pem_size_out) {
   if (!pem_data_out || !pem_size_out) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters for CA cert loading");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid parameters for CA cert loading");
   }
 
   const char *env_ca_path = SAFE_GETENV("SSL_CERT_FILE");
@@ -836,7 +855,8 @@ asciichat_error_t platform_load_system_ca_certs(char **pem_data_out, size_t *pem
         char *pem_data = SAFE_MALLOC((size_t)file_size + 1, char *);
         if (!pem_data) {
           fclose(f);
-          return SET_ERRNO(ERROR_MEMORY, "Failed to allocate memory for CA certificates");
+          return SET_ERRNO(ERROR_MEMORY,
+                           "Failed to allocate memory for CA certificates");
         }
         size_t bytes_read = fread(pem_data, 1, (size_t)file_size, f);
         fclose(f);
@@ -854,18 +874,23 @@ asciichat_error_t platform_load_system_ca_certs(char **pem_data_out, size_t *pem
   }
 
   // Common CA certificate bundle paths (ordered by likelihood)
-  // On macOS, prefer Homebrew ca-certificates if installed (more up-to-date than system)
+  // On macOS, prefer Homebrew ca-certificates if installed (more up-to-date
+  // than system)
   static const char *ca_paths[] = {
 #ifdef __APPLE__
-      "/opt/homebrew/opt/ca-certificates/share/ca-certificates/cacert.pem", // Homebrew ca-certificates (Apple Silicon)
-      "/usr/local/opt/ca-certificates/share/ca-certificates/cacert.pem",    // Homebrew ca-certificates (Intel Mac)
+      "/opt/homebrew/opt/ca-certificates/share/ca-certificates/"
+      "cacert.pem", // Homebrew ca-certificates (Apple Silicon)
+      "/usr/local/opt/ca-certificates/share/ca-certificates/"
+      "cacert.pem", // Homebrew ca-certificates (Intel Mac)
 #endif
-      "/etc/ssl/certs/ca-certificates.crt",                // Debian/Ubuntu/Gentoo/Arch
-      "/etc/pki/tls/certs/ca-bundle.crt",                  // RHEL/CentOS/Fedora
-      "/etc/ssl/cert.pem",                                 // OpenBSD/macOS/Alpine
-      "/usr/local/etc/openssl/cert.pem",                   // Homebrew OpenSSL on macOS
-      "/etc/ssl/ca-bundle.pem",                            // OpenSUSE
-      "/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem", // CentOS/RHEL 7+
+      "/etc/ssl/certs/ca-certificates.crt", // Debian/Ubuntu/Gentoo/Arch
+      "/etc/pki/tls/certs/ca-bundle.crt",   // RHEL/CentOS/Fedora
+      "/etc/ssl/cert.pem",                  // OpenBSD/macOS/Alpine
+      "/usr/local/etc/openssl/cert.pem",    // Homebrew OpenSSL on
+                                            // macOS
+      "/etc/ssl/ca-bundle.pem",             // OpenSUSE
+      "/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem", // CentOS/RHEL
+                                                           // 7+
       "/usr/share/ssl/certs/ca-bundle.crt",                // Old Red Hat
       "/usr/local/share/certs/ca-root-nss.crt",            // FreeBSD
       "/etc/openssl/certs/ca-certificates.crt",            // OpenWall (musl)
@@ -893,7 +918,8 @@ asciichat_error_t platform_load_system_ca_certs(char **pem_data_out, size_t *pem
     char *pem_data = SAFE_MALLOC(file_size + 1, char *);
     if (!pem_data) {
       fclose(f);
-      return SET_ERRNO(ERROR_MEMORY, "Failed to allocate memory for CA certificates");
+      return SET_ERRNO(ERROR_MEMORY,
+                       "Failed to allocate memory for CA certificates");
     }
 
     // Read entire file
@@ -902,31 +928,36 @@ asciichat_error_t platform_load_system_ca_certs(char **pem_data_out, size_t *pem
 
     if (bytes_read != (size_t)file_size) {
       SAFE_FREE(pem_data);
-      return SET_ERRNO(ERROR_CRYPTO, "Failed to read complete CA certificate file");
+      return SET_ERRNO(ERROR_CRYPTO,
+                       "Failed to read complete CA certificate file");
     }
 
     // Null-terminate (PEM is text format)
-    // We verified bytes_read == file_size above, and allocated file_size + 1 bytes.
-    // file_size is bounded by the check on line 863 (0 < file_size <= 10MB).
-    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound) - file_size is bounded by allocation
+    // We verified bytes_read == file_size above, and allocated file_size + 1
+    // bytes. file_size is bounded by the check on line 863 (0 < file_size <=
+    // 10MB). NOLINTNEXTLINE(clang-analyzer-security.ArrayBound) - file_size is
+    // bounded by allocation
     pem_data[file_size] = '\0';
 
     // Success!
     *pem_data_out = pem_data;
     *pem_size_out = bytes_read;
-    log_debug("Loaded CA certificates from: %s (%zu bytes)", ca_paths[i], bytes_read);
+    log_debug("Loaded CA certificates from: %s (%zu bytes)", ca_paths[i],
+              bytes_read);
     return ASCIICHAT_OK;
   }
 
   // No CA bundle found
-  return SET_ERRNO(ERROR_CRYPTO, "No CA certificate bundle found in standard locations");
+  return SET_ERRNO(ERROR_CRYPTO,
+                   "No CA certificate bundle found in standard locations");
 }
 #endif
 
 /**
  * @brief Get the system temporary directory path (POSIX implementation)
  *
- * Returns /tmp for Unix systems (Linux/macOS), verifying it exists and is writable.
+ * Returns /tmp for Unix systems (Linux/macOS), verifying it exists and is
+ * writable.
  *
  * @param temp_dir Buffer to store the temporary directory path
  * @param path_size Size of the buffer
@@ -934,7 +965,9 @@ asciichat_error_t platform_load_system_ca_certs(char **pem_data_out, size_t *pem
  */
 bool platform_get_temp_dir(char *temp_dir, size_t path_size) {
   if (temp_dir == NULL || path_size == 0) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: temp_dir=%s, path_size=%zu", temp_dir, path_size);
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Invalid parameters: temp_dir=%s, path_size=%zu", temp_dir,
+              path_size);
     return false;
   }
 
@@ -959,7 +992,8 @@ bool platform_get_temp_dir(char *temp_dir, size_t path_size) {
 
 bool platform_get_cwd(char *cwd, size_t path_size) {
   if (!cwd || path_size == 0) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: cwd=%s, path_size=%zu", cwd, path_size);
+    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: cwd=%s, path_size=%zu",
+              cwd, path_size);
     return false;
   }
 
@@ -1000,7 +1034,8 @@ int platform_access(const char *path, int mode) {
 // ============================================================================
 
 platform_stderr_redirect_handle_t platform_stderr_redirect_to_null(void) {
-  platform_stderr_redirect_handle_t handle = {.original_fd = -1, .devnull_fd = -1};
+  platform_stderr_redirect_handle_t handle = {.original_fd = -1,
+                                              .devnull_fd = -1};
 
   // Save current stderr file descriptor
   handle.original_fd = dup(STDERR_FILENO);
@@ -1009,7 +1044,8 @@ platform_stderr_redirect_handle_t platform_stderr_redirect_to_null(void) {
   }
 
   // Open /dev/null
-  handle.devnull_fd = platform_open("devnull_redirect", "/dev/null", O_WRONLY, 0);
+  handle.devnull_fd =
+      platform_open("devnull_redirect", "/dev/null", O_WRONLY, 0);
   if (handle.devnull_fd < 0) {
     close(handle.original_fd);
     handle.original_fd = -1;
@@ -1058,8 +1094,10 @@ void platform_stdio_redirect_to_null_permanent(void) {
  * Always call platform_stdout_stderr_restore() with the returned handle
  * to restore the original file descriptors.
  */
-platform_stderr_redirect_handle_t platform_stdout_stderr_redirect_to_null(void) {
-  platform_stderr_redirect_handle_t handle = {.original_fd = -1, .devnull_fd = -1};
+platform_stderr_redirect_handle_t
+platform_stdout_stderr_redirect_to_null(void) {
+  platform_stderr_redirect_handle_t handle = {.original_fd = -1,
+                                              .devnull_fd = -1};
 
   // For stdout, we'll use original_fd to store the saved stdout
   // We reuse the same structure but use it differently:
@@ -1102,7 +1140,8 @@ platform_stderr_redirect_handle_t platform_stdout_stderr_redirect_to_null(void) 
 }
 
 /**
- * @brief Restore stdout and stderr after platform_stdout_stderr_redirect_to_null()
+ * @brief Restore stdout and stderr after
+ * platform_stdout_stderr_redirect_to_null()
  * @param handle Handle returned by platform_stdout_stderr_redirect_to_null()
  */
 void platform_stdout_stderr_restore(platform_stderr_redirect_handle_t handle) {
@@ -1124,9 +1163,7 @@ void platform_stdout_stderr_restore(platform_stderr_redirect_handle_t handle) {
  * @param exit_code Exit code to return
  * @note Does not return - process is terminated
  */
-void platform_force_exit(int exit_code) {
-  _exit(exit_code);
-}
+void platform_force_exit(int exit_code) { _exit(exit_code); }
 
 /**
  * @brief Register multiple signal handlers at once (POSIX)
@@ -1137,15 +1174,19 @@ void platform_force_exit(int exit_code) {
  * POSIX implementation registers each signal using platform_signal().
  * Windows implementation handles this differently via console control handlers.
  */
-asciichat_error_t platform_register_signal_handlers(const platform_signal_handler_t *handlers, int count) {
+asciichat_error_t
+platform_register_signal_handlers(const platform_signal_handler_t *handlers,
+                                  int count) {
   if (!handlers || count <= 0) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid handlers or count");
   }
 
   for (int i = 0; i < count; i++) {
-    signal_handler_t old_handler = platform_signal(handlers[i].sig, handlers[i].handler);
+    signal_handler_t old_handler =
+        platform_signal(handlers[i].sig, handlers[i].handler);
     if (old_handler == SIG_ERR) {
-      log_warn("Failed to register signal handler for signal %d", handlers[i].sig);
+      log_warn("Failed to register signal handler for signal %d",
+               handlers[i].sig);
       // Continue registering others instead of failing completely
     }
   }
@@ -1214,8 +1255,8 @@ bool terminal_release_subprocess_gate(int fd) {
   do {
     written = write(fd, "x", 1);
   } while (written < 0 && errno == EINTR);
-  if (written < 0 && errno == EPIPE && !already_pending && sigpending(&pending) == 0 &&
-      sigismember(&pending, SIGPIPE) == 1) {
+  if (written < 0 && errno == EPIPE && !already_pending &&
+      sigpending(&pending) == 0 && sigismember(&pending, SIGPIPE) == 1) {
     int received;
     sigwait(&blocked, &received);
   }
@@ -1223,7 +1264,8 @@ bool terminal_release_subprocess_gate(int fd) {
   return written == 1;
 }
 
-int platform_execute_subprocess(const char *executable, const char **argv, char *output_buffer, size_t output_size,
+int platform_execute_subprocess(const char *executable, const char **argv,
+                                char *output_buffer, size_t output_size,
                                 bool (*cancel)(void *), void *data) {
   if (!executable || !argv || !argv[0]) {
     log_error("Invalid subprocess parameters");
@@ -1235,7 +1277,8 @@ int platform_execute_subprocess(const char *executable, const char **argv, char 
     output_buffer[0] = '\0';
     if (pipe(output_pipe) != 0)
       return -1;
-    if (fcntl(output_pipe[0], F_SETFD, FD_CLOEXEC) < 0 || fcntl(output_pipe[1], F_SETFD, FD_CLOEXEC) < 0) {
+    if (fcntl(output_pipe[0], F_SETFD, FD_CLOEXEC) < 0 ||
+        fcntl(output_pipe[1], F_SETFD, FD_CLOEXEC) < 0) {
       close(output_pipe[0]);
       close(output_pipe[1]);
       return -1;
@@ -1247,11 +1290,14 @@ int platform_execute_subprocess(const char *executable, const char **argv, char 
   if (tty >= 0 && isatty(STDIN_FILENO)) {
     pthread_mutex_lock(&subprocess_terminal_mutex);
     pid_t foreground = tcgetpgrp(tty);
-    gate_open = foreground == getpgrp() || (subprocess_terminal_owner > 0 && foreground == subprocess_terminal_owner);
+    gate_open =
+        foreground == getpgrp() || (subprocess_terminal_owner > 0 &&
+                                    foreground == subprocess_terminal_owner);
     pthread_mutex_unlock(&subprocess_terminal_mutex);
   }
-  if (gate_open && (pipe(start_pipe) != 0 || fcntl(start_pipe[0], F_SETFD, FD_CLOEXEC) < 0 ||
-                    fcntl(start_pipe[1], F_SETFD, FD_CLOEXEC) < 0)) {
+  if (gate_open &&
+      (pipe(start_pipe) != 0 || fcntl(start_pipe[0], F_SETFD, FD_CLOEXEC) < 0 ||
+       fcntl(start_pipe[1], F_SETFD, FD_CLOEXEC) < 0)) {
     if (start_pipe[0] >= 0)
       close(start_pipe[0]);
     if (start_pipe[1] >= 0)
@@ -1378,7 +1424,8 @@ int platform_execute_subprocess(const char *executable, const char **argv, char 
     }
     if (!exited) {
       siginfo_t info = {0};
-      int waited = waitid(P_PID, (id_t)pid, &info, WEXITED | WSTOPPED | WNOHANG | WNOWAIT);
+      int waited = waitid(P_PID, (id_t)pid, &info,
+                          WEXITED | WSTOPPED | WNOHANG | WNOWAIT);
       if (waited == 0 && info.si_pid == pid) {
         if (info.si_code == CLD_STOPPED) {
           // Consume stop notifications so the next wait can observe exit.
@@ -1412,12 +1459,14 @@ int platform_execute_subprocess(const char *executable, const char **argv, char 
         // The application still renders while the child owns input. Prevent a
         // terminal configured with TOSTOP from suspending those writes.
         bool cleared_tostop = false;
-        if (have_terminal_attributes && (terminal_attributes.c_lflag & TOSTOP)) {
+        if (have_terminal_attributes &&
+            (terminal_attributes.c_lflag & TOSTOP)) {
           struct termios foreground_attributes = terminal_attributes;
           foreground_attributes.c_lflag &= ~(tcflag_t)TOSTOP;
           cleared_tostop = tcsetattr(tty, TCSANOW, &foreground_attributes) == 0;
         }
-        if (have_terminal_attributes && (!(terminal_attributes.c_lflag & TOSTOP) || cleared_tostop) &&
+        if (have_terminal_attributes &&
+            (!(terminal_attributes.c_lflag & TOSTOP) || cleared_tostop) &&
             subprocess_set_foreground(tty, pid) == 0) {
           terminal_owned = true;
           subprocess_terminal_owner = pid;
@@ -1455,7 +1504,9 @@ int platform_execute_subprocess(const char *executable, const char **argv, char 
     close(start_pipe[1]);
   if (terminal_owned) {
     pthread_mutex_lock(&subprocess_terminal_mutex);
-    if (tcgetpgrp(tty) == pid && subprocess_set_foreground(tty, getpgrp()) == 0 && have_terminal_attributes)
+    if (tcgetpgrp(tty) == pid &&
+        subprocess_set_foreground(tty, getpgrp()) == 0 &&
+        have_terminal_attributes)
       tcsetattr(tty, TCSANOW, &terminal_attributes);
     if (subprocess_terminal_owner == pid)
       subprocess_terminal_owner = -1;
@@ -1471,6 +1522,8 @@ int platform_execute_subprocess(const char *executable, const char **argv, char 
     if (waited != pid)
       wait_failed = true;
   }
-  return !cancelled && !capture_failed && !wait_failed && WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+  return !cancelled && !capture_failed && !wait_failed && WIFEXITED(status)
+             ? WEXITSTATUS(status)
+             : -1;
 }
 #endif // !_WIN32

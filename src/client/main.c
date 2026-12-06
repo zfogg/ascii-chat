@@ -718,7 +718,8 @@ int client_main(void) {
   // by each connection attempt and by password retry handling.
   const options_t *options = options_get();
   if (options && options->password[0] != '\0')
-    SAFE_STRNCPY(g_client_session.password, options->password, sizeof(g_client_session.password));
+    SAFE_STRNCPY(g_client_session.password, options->password,
+                 sizeof(g_client_session.password));
 
   // Register client interrupt callback (socket shutdown on SIGTERM/Ctrl+C)
   // Global signal handlers (SIGTERM, SIGPIPE, Ctrl+C) are set up in

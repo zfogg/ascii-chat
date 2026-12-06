@@ -4,42 +4,44 @@
  * @ingroup platform
  */
 
-#include <ascii-chat/platform/keyboard.h>
 #include "terminal.h"
-#include <ascii-chat/platform/system.h>
-#include <ascii-chat/util/time.h>
-#include <ascii-chat/platform/terminal.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/platform/init.h>
+#include <ascii-chat/platform/keyboard.h>
+#include <ascii-chat/platform/system.h>
+#include <ascii-chat/platform/terminal.h>
 #include <ascii-chat/util/lifecycle.h>
+#include <ascii-chat/util/time.h>
 #ifdef PLATFORM_IOS
 #include <ascii-chat/platform/ios/stdin_bridge.h>
 #endif
 // utf8.h no longer needed - keyboard thread handles raw bytes
 
-#include <termios.h>
-#include <unistd.h>
-#include <sys/select.h>
-#include <sys/time.h>
-#include <fcntl.h>
-#include <string.h>
-#include <stdio.h>
+#include <ascii-chat/util/time.h>
 #include <ctype.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <pthread.h>
 #include <signal.h>
-#include <ascii-chat/util/time.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/select.h>
+#include <sys/time.h>
+#include <termios.h>
+#include <unistd.h>
 
 /* ============================================================================
  * Constants
- * ============================================================================ */
+ * ============================================================================
+ */
 
 // Timeout for escape sequence detection (in nanoseconds)
 #define KEYBOARD_ESCAPE_TIMEOUT_NS (50LL * NS_PER_MS_INT)
 
 /* ============================================================================
  * Static State
- * ============================================================================ */
+ * ============================================================================
+ */
 
 static struct termios g_original_termios;
 // Keyboard lifecycle (thread-safe init/cleanup)
@@ -51,7 +53,8 @@ static bool g_tty_fd_owned = false;
 
 /* ============================================================================
  * Keyboard Functions
- * ============================================================================ */
+ * ============================================================================
+ */
 
 asciichat_error_t keyboard_init(void) {
 #ifdef PLATFORM_IOS
@@ -65,8 +68,8 @@ asciichat_error_t keyboard_init(void) {
     return ASCIICHAT_OK;
   }
 
-  // Stderr can host interactive overlays while stdout carries redirected output.
-  // Avoid configuring input when neither output is a terminal.
+  // Stderr can host interactive overlays while stdout carries redirected
+  // output. Avoid configuring input when neither output is a terminal.
   if (terminal_is_piped_output() && !platform_isatty(STDERR_FILENO)) {
     log_debug("Skipping (output is piped, non-interactive mode)");
     // LOG_IO may redirect stdout temporarily. Retry initialization on the
@@ -88,14 +91,16 @@ asciichat_error_t keyboard_init(void) {
   bool use_stdin = true;
 
   // Check if stdin is a TTY - if so, use it directly.
-  // This is important for tmux sessions where stdin receives input from tmux send-keys.
-  // Uses platform_isatty() so non-desktop platforms (iOS, WASM) can override.
+  // This is important for tmux sessions where stdin receives input from tmux
+  // send-keys. Uses platform_isatty() so non-desktop platforms (iOS, WASM) can
+  // override.
   if (platform_isatty(STDIN_FILENO)) {
     log_debug("stdin is a TTY - using stdin for keyboard input");
     if (tcgetattr(STDIN_FILENO, &g_original_termios) < 0) {
       log_error("FAILED - tcgetattr(stdin) failed");
       lifecycle_init_abort(&g_keyboard_lc);
-      return SET_ERRNO_SYS(ERROR_PLATFORM_INIT, "Failed to get terminal attributes from stdin");
+      return SET_ERRNO_SYS(ERROR_PLATFORM_INIT,
+                           "Failed to get terminal attributes from stdin");
     }
     config_fd = STDIN_FILENO;
     use_stdin = true;
@@ -117,14 +122,18 @@ asciichat_error_t keyboard_init(void) {
         close(g_tty_fd);
         g_tty_fd = -1;
         g_tty_fd_owned = false;
-        log_error("FAILED - neither stdin nor /dev/tty available for keyboard input");
+        log_error(
+            "FAILED - neither stdin nor /dev/tty available for keyboard input");
         lifecycle_init_abort(&g_keyboard_lc);
-        return SET_ERRNO_SYS(ERROR_PLATFORM_INIT, "Failed to get terminal attributes from both stdin and /dev/tty");
+        return SET_ERRNO_SYS(
+            ERROR_PLATFORM_INIT,
+            "Failed to get terminal attributes from both stdin and /dev/tty");
       }
     } else {
       log_error("FAILED - /dev/tty not available (errno=%d)", errno);
       lifecycle_init_abort(&g_keyboard_lc);
-      return SET_ERRNO_SYS(ERROR_PLATFORM_INIT, "Failed to open /dev/tty and stdin is not a TTY");
+      return SET_ERRNO_SYS(ERROR_PLATFORM_INIT,
+                           "Failed to open /dev/tty and stdin is not a TTY");
     }
   }
 
@@ -141,7 +150,8 @@ asciichat_error_t keyboard_init(void) {
   // VMIN=1: read() blocks until at least 1 byte is available.
   // VTIME=0: no inter-byte timeout.
   // The keyboard thread relies on this to do true blocking reads.
-  // Other callers (client, splash) use select() before read() so they're unaffected.
+  // Other callers (client, splash) use select() before read() so they're
+  // unaffected.
   new_termios.c_cc[VMIN] = 1;
   new_termios.c_cc[VTIME] = 0;
 
@@ -153,7 +163,8 @@ asciichat_error_t keyboard_init(void) {
       g_tty_fd_owned = false;
     }
     lifecycle_init_abort(&g_keyboard_lc);
-    return SET_ERRNO_SYS(ERROR_PLATFORM_INIT, "Failed to set terminal attributes");
+    return SET_ERRNO_SYS(ERROR_PLATFORM_INIT,
+                         "Failed to set terminal attributes");
   }
 
   // Do NOT set O_NONBLOCK. The keyboard thread owns stdin reads via
@@ -164,7 +175,8 @@ asciichat_error_t keyboard_init(void) {
   platform_write_all(STDERR_FILENO, "\033[?2004h", 8);
 
   // Mark as initialized (still under lock-free CAS)
-  log_debug("SUCCESS - using %s for keyboard input", use_stdin ? "stdin" : "/dev/tty");
+  log_debug("SUCCESS - using %s for keyboard input",
+            use_stdin ? "stdin" : "/dev/tty");
   return ASCIICHAT_OK;
 #endif
 }
@@ -181,8 +193,9 @@ void keyboard_destroy(void) {
   platform_write_all(STDERR_FILENO, "\033[?2004l", 8);
   keyboard_stream_reset();
 
-  // Restore original terminal settings to prevent corrupting subsequent shell commands
-  // This is safe to call at process exit time after all output is complete
+  // Restore original terminal settings to prevent corrupting subsequent shell
+  // commands This is safe to call at process exit time after all output is
+  // complete
   if (g_tty_fd_owned && g_tty_fd >= 0) {
     // We were using /dev/tty as fallback - restore and close it
     if (tcsetattr(g_tty_fd, TCSAFLUSH, &g_original_termios) < 0) {
@@ -246,7 +259,8 @@ bool keyboard_request_background(void) {
   int fd = g_tty_fd >= 0 ? g_tty_fd : STDIN_FILENO;
   if (!terminal_input_trylock())
     return false;
-  bool result = isatty(fd) && tcgetpgrp(fd) == getpgrp() && send_background_query();
+  bool result =
+      isatty(fd) && tcgetpgrp(fd) == getpgrp() && send_background_query();
   terminal_input_unlock();
   return result;
 }
@@ -257,7 +271,9 @@ bool keyboard_query_background(uint8_t *r, uint8_t *g, uint8_t *b) {
   int fd = g_tty_fd >= 0 ? g_tty_fd : STDIN_FILENO;
   terminal_input_lock();
   bool foreground = isatty(fd) && tcgetpgrp(fd) == getpgrp();
-  bool result = foreground && keyboard_stream_query_background(keyboard_raw_read, send_background_query, r, g, b);
+  bool result =
+      foreground && keyboard_stream_query_background(
+                        keyboard_raw_read, send_background_query, r, g, b);
   terminal_input_unlock();
   return result;
 }

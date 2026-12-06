@@ -1,5 +1,5 @@
-#include <ascii-chat/platform/ios/stdin_bridge.h>
 #include <ascii-chat/platform/cond.h>
+#include <ascii-chat/platform/ios/stdin_bridge.h>
 #include <ascii-chat/platform/mutex.h>
 #include <string.h>
 
@@ -26,9 +26,12 @@ ssize_t ios_stdin_bridge_push(const void *data, size_t count) {
     return 0;
   ios_stdin_bridge_init();
   mutex_lock(&g_stdin_mutex);
-  size_t accepted = count < IOS_STDIN_BRIDGE_CAPACITY - g_stdin_size ? count : IOS_STDIN_BRIDGE_CAPACITY - g_stdin_size;
-  size_t first =
-      accepted < IOS_STDIN_BRIDGE_CAPACITY - g_stdin_write ? accepted : IOS_STDIN_BRIDGE_CAPACITY - g_stdin_write;
+  size_t accepted = count < IOS_STDIN_BRIDGE_CAPACITY - g_stdin_size
+                        ? count
+                        : IOS_STDIN_BRIDGE_CAPACITY - g_stdin_size;
+  size_t first = accepted < IOS_STDIN_BRIDGE_CAPACITY - g_stdin_write
+                     ? accepted
+                     : IOS_STDIN_BRIDGE_CAPACITY - g_stdin_write;
   memcpy(g_stdin_buffer + g_stdin_write, data, first);
   memcpy(g_stdin_buffer, (const unsigned char *)data + first, accepted - first);
   g_stdin_write = (g_stdin_write + accepted) % IOS_STDIN_BRIDGE_CAPACITY;
@@ -46,7 +49,9 @@ ssize_t ios_stdin_bridge_read(void *buffer, size_t count) {
   while (g_stdin_size == 0)
     cond_wait(&g_stdin_cond, &g_stdin_mutex);
   size_t copied = count < g_stdin_size ? count : g_stdin_size;
-  size_t first = copied < IOS_STDIN_BRIDGE_CAPACITY - g_stdin_read ? copied : IOS_STDIN_BRIDGE_CAPACITY - g_stdin_read;
+  size_t first = copied < IOS_STDIN_BRIDGE_CAPACITY - g_stdin_read
+                     ? copied
+                     : IOS_STDIN_BRIDGE_CAPACITY - g_stdin_read;
   memcpy(buffer, g_stdin_buffer + g_stdin_read, first);
   memcpy((unsigned char *)buffer + first, g_stdin_buffer, copied - first);
   g_stdin_read = (g_stdin_read + copied) % IOS_STDIN_BRIDGE_CAPACITY;

@@ -61,12 +61,16 @@ function(configure_libuv)
     set(LIBUV_BUILD_SHARED OFF CACHE BOOL "" FORCE)
     asciichat_fetchcontent_declare(
       asciichat_libuv
-      BINARY_DIR "${ASCIICHAT_DEPS_CACHE_DIR}/build/libuv-ios"
+      BINARY_DIR
+      "${ASCIICHAT_DEPS_CACHE_DIR}/build/libuv-ios"
       EXCLUDE_FROM_ALL
-      GIT_REPOSITORY https://github.com/libuv/libuv.git
-      GIT_TAG v1.53.0
-      GIT_SHALLOW TRUE)
-    FetchContent_MakeAvailable(asciichat_libuv)
+      GIT_REPOSITORY
+      https://github.com/libuv/libuv.git
+      GIT_TAG
+      v1.53.0
+      GIT_SHALLOW
+      TRUE)
+    fetchcontent_makeavailable(asciichat_libuv)
     if(NOT TARGET uv_a)
       message(FATAL_ERROR "iOS libuv source build did not provide uv_a")
     endif()
