@@ -18,11 +18,11 @@ bun install
 # Start development server (HMR enabled, auto-refresh)
 bun run dev
 
-# Format code with Prettier
-bun run format
+# Format code with dprint
+dprint fmt .
 
 # Check formatting
-bun run format:check
+dprint check .
 
 # Lint with ESLint
 bun run lint
@@ -72,7 +72,7 @@ ascii-chat.com/
 - **React Router 7** - Client-side routing and navigation
 - **TypeScript 5.9** - Type-safe JavaScript
 - **ESLint 10** - Code quality with eslint-plugin-react-hooks, react-refresh
-- **Prettier 3.8** - Code formatting (opinionated)
+- **dprint** - Code formatting with the repository root configuration
 
 ## Build & Deployment
 
@@ -81,7 +81,7 @@ ascii-chat.com/
 The `bun run build` command executes `scripts/build.sh`:
 
 1. TypeScript type-checking (`bun run tsc --noEmit`)
-2. Prettier formatting check (auto-fixes if needed)
+2. dprint formatting check
 3. ESLint linting
 4. Man page generation (skipped on Vercel with `$VERCEL` env var)
 5. Vite bundling to `dist/`
@@ -111,7 +111,7 @@ The `bun run build` command executes `scripts/build.sh`:
 All code must pass before deployment:
 
 ```bash
-bun run format     # Auto-fix with Prettier
+dprint fmt .       # Format the site
 bun run lint       # Check ESLint rules
 bun run type-check # TypeScript validation
 ```
@@ -164,10 +164,10 @@ bun run build:shared   # Build shared package only
 bun run build:websites # Build all 3 sites only
 
 # Code quality (runs on all 3 sites)
-bun run format       # Format all sites
-bun run format:check # Check formatting
-bun run lint         # Lint all sites
-bun run type-check   # Type-check all sites
+dprint fmt .       # Format all sites from web/
+dprint check .     # Check formatting
+bun run lint       # Lint all sites
+bun run type-check # Type-check all sites
 ```
 
 ## Pages & Routes
@@ -309,7 +309,7 @@ When manpage content loads with search results or anchors, the page automaticall
 
 ## Troubleshooting
 
-**Build fails with "prettier not found"**: Run `bun install` from web root
+**Build cannot find dprint**: Install it with the repository dependency installer and put its `bin` directory on PATH.
 **Type errors on startup**: Run `bun run type-check` to see full TypeScript errors
 **Vercel deploy fails**: Check `vercel.json` buildCommand references correct output directory
 **HMR not working**: Ensure dev server is running and browser can access http://localhost:5173

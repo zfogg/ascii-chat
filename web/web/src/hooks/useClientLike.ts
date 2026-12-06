@@ -73,8 +73,7 @@ export interface UseClientLikeReturn {
 export function useClientLike(
   options: UseClientLikeOptions,
 ): UseClientLikeReturn {
-  const { initWasm, isWasmReady, setWasmDimensions, onDimensionsChange } =
-    options;
+  const { initWasm, isWasmReady, setWasmDimensions, onDimensionsChange } = options;
 
   // Refs
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -126,9 +125,9 @@ export function useClientLike(
   // Update WASM terminal dimensions when terminal size changes
   useEffect(() => {
     if (
-      isWasmReady() &&
-      terminalDimensions.cols > 0 &&
-      terminalDimensions.rows > 0
+      isWasmReady()
+      && terminalDimensions.cols > 0
+      && terminalDimensions.rows > 0
     ) {
       try {
         setWasmDimensions(terminalDimensions.cols, terminalDimensions.rows);

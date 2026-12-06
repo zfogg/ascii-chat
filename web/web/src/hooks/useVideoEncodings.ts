@@ -1,14 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  getVideoEncoding,
-  selectVideoEncoder,
-  type VideoEncoding,
-} from "../network/videoEncoding";
-import {
-  type CompressedVideoEncoding,
-  type VideoChunk,
-  VideoUploadEncoder,
-} from "../network/VideoUploadEncoder";
+import { getVideoEncoding, selectVideoEncoder, type VideoEncoding } from "../network/videoEncoding";
+import { type CompressedVideoEncoding, type VideoChunk, VideoUploadEncoder } from "../network/VideoUploadEncoder";
 import { writeUrlValue } from "../utils/urlState";
 
 export const VIDEO_ENCODING_STORAGE_KEY = "ascii-chat.video-encoding";
@@ -95,8 +87,7 @@ export function useVideoEncodings({
     };
   }, [width, height, fps, configurationKey]);
   const bestEncoding = supportedEncodings[0]!;
-  const selectedEncoding =
-    choice.preference === "auto" ? bestEncoding : choice.preference;
+  const selectedEncoding = choice.preference === "auto" ? bestEncoding : choice.preference;
   const validate = useCallback(() => {
     if (choice.error) throw new Error(choice.error);
   }, [choice.error]);

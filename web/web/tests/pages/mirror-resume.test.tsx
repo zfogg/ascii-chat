@@ -1,11 +1,4 @@
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useCallback, useRef, useState } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import type { BinarySettingsConfig } from "../../src/components/shared/BinarySettings";
@@ -255,9 +248,7 @@ test("horizontal orientation is shared across sources while media vertical flip 
     expect.objectContaining({ flipX: false, flipY: true }),
     true,
   );
-  await act(async () =>
-    fireEvent.click(screen.getByRole("button", { name: "Toggle Media" })),
-  );
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Toggle Media" })));
   expect(vertical.getAttribute("aria-pressed")).toBe("false");
   expect(backend.applySettings).toHaveBeenLastCalledWith(
     expect.objectContaining({

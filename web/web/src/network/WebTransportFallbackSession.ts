@@ -1,10 +1,7 @@
 import { ConnectionState, type ParsedPacket } from "../wasm/client";
 import { ClientConnection } from "./ClientConnection";
 import type { ClientSession } from "./Transport";
-import {
-  type WebTransportClientOptions,
-  WebTransportClientSession,
-} from "./WebTransportClientSession";
+import { type WebTransportClientOptions, WebTransportClientSession } from "./WebTransportClientSession";
 
 /** A configured, identity-pinned WSS fallback for a WebTransport connection. */
 export class WebTransportFallbackSession implements ClientSession {
@@ -29,8 +26,8 @@ export class WebTransportFallbackSession implements ClientSession {
       throw new Error("WebTransport fallback requires HTTPS and WSS endpoints");
     }
     if (
-      !options.cryptoOptions?.expectedServerPublicKeyText?.trim() ||
-      options.applicationEncryption === false
+      !options.cryptoOptions?.expectedServerPublicKeyText?.trim()
+      || options.applicationEncryption === false
     ) {
       throw new Error(
         "WebTransport fallback requires application encryption and a pinned server key",

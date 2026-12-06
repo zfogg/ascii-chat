@@ -18,8 +18,7 @@ class PcmCapture extends AudioWorkletProcessor {
     this.port.onmessage = ({ data }) => {
       if (data.port) {
         this.capturePort = data.port;
-        this.capturePort.onmessage = ({ data: frame }) =>
-          this.frames.push(frame);
+        this.capturePort.onmessage = ({ data: frame }) => this.frames.push(frame);
         this.capturePort.start();
       }
     };
@@ -33,18 +32,17 @@ class PcmCapture extends AudioWorkletProcessor {
       throw new Error("Selected microphone input channel is unavailable");
     }
     if (
-      microphone.length > 1 &&
-      this.microphoneChannels === 2 &&
-      this.firstChannel + 1 >= microphone.length
+      microphone.length > 1
+      && this.microphoneChannels === 2
+      && this.firstChannel + 1 >= microphone.length
     ) {
       throw new Error("Selected microphone stereo pair is unavailable");
     }
     for (let frame = 0; frame < frames; frame++) {
       const left = microphone[this.firstChannel]?.[frame] || 0;
-      const right =
-        this.microphoneChannels === 2
-          ? (microphone[this.firstChannel + 1]?.[frame] ?? left)
-          : left;
+      const right = this.microphoneChannels === 2
+        ? (microphone[this.firstChannel + 1]?.[frame] ?? left)
+        : left;
       const mediaLeft = media[0]?.[frame] || 0;
       const mediaRight = media[1]?.[frame] ?? media[0]?.[frame] ?? 0;
       // Output zero stays silent for scheduling. Only the separate recording

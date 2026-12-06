@@ -1,7 +1,4 @@
-import type {
-  ClientWasmBindings,
-  OpusCodecBinding,
-} from "@ascii-chat/shared/wasm";
+import type { ClientWasmBindings, OpusCodecBinding } from "@ascii-chat/shared/wasm";
 import { OPUS_ENCODE_BUFFER_SIZE, OPUS_FRAME_SAMPLES } from "./limits";
 
 export interface OpusEncoderOptions {
@@ -38,8 +35,8 @@ export class OpusEncoder {
     if (!this.binding) throw new Error("Opus encoder not initialized");
     const frameSize = pcmData.length / this.options.channelCount;
     if (
-      !Number.isInteger(frameSize) ||
-      frameSize > Math.ceil(this.options.sampleRate * 0.12)
+      !Number.isInteger(frameSize)
+      || frameSize > Math.ceil(this.options.sampleRate * 0.12)
     ) {
       throw new Error("Opus input exceeds the reusable frame buffer");
     }
@@ -54,10 +51,10 @@ export class OpusEncoder {
   ): Int16Array {
     if (!this.binding) throw new Error("Opus decoder not initialized");
     if (
-      !Number.isInteger(frameSize) ||
-      frameSize <= 0 ||
-      frameSize > Math.ceil(this.options.sampleRate * 0.12) ||
-      opusData.length > OpusEncoder.MAX_OPUS_PACKET_BYTES
+      !Number.isInteger(frameSize)
+      || frameSize <= 0
+      || frameSize > Math.ceil(this.options.sampleRate * 0.12)
+      || opusData.length > OpusEncoder.MAX_OPUS_PACKET_BYTES
     ) {
       throw new Error("Opus packet exceeds the reusable decode buffer");
     }

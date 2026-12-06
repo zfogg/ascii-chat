@@ -172,8 +172,8 @@ cmake -S docs -B build_docs -DASCII_CHAT_SOURCE_DIR="$PWD"
 cmake --build build_docs --target docs
 ```
 
-The formatter workflow has a dependency-free standalone configuration. Changed
-C/C++ files are checked with clang-format in CI, and pushes to master may
+Run `dprint fmt` and `dprint check` from the repository root. CI checks changed
+files with the root `dprint.json`, and pushes to master may
 produce a metadata-only formatting commit. Avoid editing generated HTML or
 browser artifacts by hand; regenerate them through the documented build.
 

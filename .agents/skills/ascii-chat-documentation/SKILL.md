@@ -29,6 +29,10 @@ workflow, inspect the existing Topics and update or create the relevant `.dox`
 page in the same change. Keep related Topics cross-linked and do not copy
 stale implementation claims between them.
 
+Use `dprint fmt` and `dprint check` from the repository root for Markdown and
+other supported files. Preserve the comment structure of authored `.dox`
+topics and the markup boundaries of Doxygen header and footer fragments.
+
 The generated site is built by the standalone CMake project in
 `docs/CMakeLists.txt`. It configures Doxygen without configuring or compiling
 the native application and writes the HTML under the selected build directory.

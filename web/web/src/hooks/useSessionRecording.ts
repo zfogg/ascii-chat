@@ -1,17 +1,7 @@
 import type { AsciiRendererHandle } from "@ascii-chat/shared/components/AsciiRenderer";
-import {
-  type RefObject,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { AudioPipeline } from "../audio/AudioPipeline";
-import {
-  LocalRecording,
-  recordingMimeType,
-  type RecordingState,
-} from "../recording/LocalRecording";
+import { LocalRecording, recordingMimeType, type RecordingState } from "../recording/LocalRecording";
 
 interface Options {
   rendererRef: RefObject<AsciiRendererHandle | null>;
@@ -30,10 +20,12 @@ export function useSessionRecording(options: Options) {
   });
   const [state, setState] = useState<RecordingState>("idle");
   const [error, setError] = useState("");
-  const [download, setDownload] = useState<{
-    url: string;
-    name: string;
-  } | null>(null);
+  const [download, setDownload] = useState<
+    {
+      url: string;
+      name: string;
+    } | null
+  >(null);
   const owner = useRef<LocalRecording | null>(null);
   const audio = useRef<AudioPipeline | null>(null);
   const url = useRef("");
@@ -47,9 +39,9 @@ export function useSessionRecording(options: Options) {
     busy.current = true;
     const request = ++generation.current;
     const current = () =>
-      mounted.current &&
-      request === generation.current &&
-      latest.current.enabled !== false;
+      mounted.current
+      && request === generation.current
+      && latest.current.enabled !== false;
     setError("");
     setState("starting");
     try {
@@ -74,14 +66,11 @@ export function useSessionRecording(options: Options) {
       pipeline.setRecordingMedia(latest.current.fileElement());
       // Starting changes header geometry. Let layout/ResizeObserver commit and
       // wait for the C raster, rather than encoding the cleared resize surface.
-      const readCanvas = () =>
-        latest.current.rendererRef.current?.getCanvas() ?? null;
+      const readCanvas = () => latest.current.rendererRef.current?.getCanvas() ?? null;
       const deadline = performance.now() + 5_000;
       let displayed: HTMLCanvasElement | null;
       do {
-        await new Promise<void>((resolve) =>
-          requestAnimationFrame(() => resolve()),
-        );
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
         if (!current()) {
           pipeline.stopRecording();
           return;
@@ -189,8 +178,7 @@ export function useSessionRecording(options: Options) {
     download,
     start,
     stop,
-    supported:
-      recordingMimeType() !== null &&
-      typeof HTMLCanvasElement.prototype.captureStream === "function",
+    supported: recordingMimeType() !== null
+      && typeof HTMLCanvasElement.prototype.captureStream === "function",
   };
 }

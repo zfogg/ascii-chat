@@ -51,9 +51,7 @@ test.describe("Browser Reconnection with Server Restart", () => {
     }
   };
 
-  test.skip("reconnects to Connected state when server restarts (legacy fake ACIP fixture)", async ({
-    page,
-  }) => {
+  test.skip("reconnects to Connected state when server restarts (legacy fake ACIP fixture)", async ({ page }) => {
     port = 9700 + Math.floor(Math.random() * 200);
     const serverUrl = `ws://localhost:${port}`;
 
@@ -70,7 +68,7 @@ test.describe("Browser Reconnection with Server Restart", () => {
 
     // Find the server URL input and set it
     console.log("[E2E Test] Setting server URL to:", serverUrl);
-    const inputs = page.locator('input[type="text"]');
+    const inputs = page.locator("input[type=\"text\"]");
     const serverUrlInput = inputs.nth(0); // First input should be the server URL
     await serverUrlInput.clear();
     await serverUrlInput.fill(serverUrl);
@@ -125,8 +123,8 @@ test.describe("Browser Reconnection with Server Restart", () => {
       .evaluate((el) => {
         const style = window.getComputedStyle(el);
         return (
-          style.backgroundColor &&
-          style.backgroundColor !== "rgb(107, 114, 128)"
+          style.backgroundColor
+          && style.backgroundColor !== "rgb(107, 114, 128)"
         ); // Not default gray
       })
       .catch(() => false);
@@ -145,8 +143,8 @@ test.describe("Browser Reconnection with Server Restart", () => {
         .evaluate((el) => {
           const style = window.getComputedStyle(el);
           return (
-            style.backgroundColor &&
-            style.backgroundColor !== "rgb(107, 114, 128)"
+            style.backgroundColor
+            && style.backgroundColor !== "rgb(107, 114, 128)"
           );
         })
         .catch(() => false);
@@ -179,8 +177,8 @@ test.describe("Browser Reconnection with Server Restart", () => {
         .evaluate((el) => {
           const style = window.getComputedStyle(el);
           return (
-            style.backgroundColor &&
-            style.backgroundColor !== "rgb(107, 114, 128)"
+            style.backgroundColor
+            && style.backgroundColor !== "rgb(107, 114, 128)"
           );
         })
         .catch(() => false);

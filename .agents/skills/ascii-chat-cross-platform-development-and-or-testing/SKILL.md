@@ -11,6 +11,9 @@ For test selection, Criterion, Python integration, Windows Docker test commands,
 
 ## Environment and source
 
+- Install just the formatter with `bash scripts/install-deps.sh --package dprint`
+  on WSL or `pwsh -File scripts/install-deps.ps1 -Package dprint` on Windows. From
+  the repository root, use `dprint check` to verify formatting.
 - Windows uses Scoop LLVM; macOS prefers Homebrew LLVM; test containers install LLVM and libraries through Linux package managers. Use Clang and Ninja. Verify the selected compiler and CMake cache when reusing a build.
 - Record the checkout, branch, SHA, dirty changes, OS, and architecture tested. A Docker source bind mount includes local edits; an SSH checkout does not. Transfer the intended commit or scoped patch explicitly and verify it arrived before interpreting results.
 - Preserve native `build/`, Docker `build_docker/`, dependency caches, and unrelated work. Reconfigure rather than deleting builds. Separate incompatible architectures, libc variants, and configurations into distinct build/cache trees.

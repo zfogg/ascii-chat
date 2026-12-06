@@ -12,7 +12,6 @@
 #   - ASCIICHAT_CLANG_EXECUTABLE: clang C compiler
 #   - ASCIICHAT_CLANG_PLUS_PLUS_EXECUTABLE: clang++ C++ compiler
 #   - ASCIICHAT_CLANG_TIDY_EXECUTABLE: clang-tidy static analyzer
-#   - ASCIICHAT_CLANG_FORMAT_EXECUTABLE: clang-format code formatter
 #   - ASCIICHAT_CPPCHECK_EXECUTABLE: cppcheck static analyzer
 #   - ASCIICHAT_BASH_EXECUTABLE: bash shell (Git Bash on Windows)
 #   - ASCIICHAT_MAKE_EXECUTABLE: GNU Make (MSYS2/Unix)
@@ -227,7 +226,7 @@ unset(_llvm_config_names)
 
 # Get the LLVM bindir from llvm-config - ALL LLVM tools MUST come from this
 # directory
-# This ensures clang, clang++, clang-tidy, clang-format, llvm-ar, llvm-ranlib,
+# This ensures clang, clang++, clang-tidy, llvm-ar, llvm-ranlib,
 # LLD
 # all come from the same LLVM installation for ABI compatibility.
 set(_llvm_bindir_result "")
@@ -360,10 +359,9 @@ _find_llvm_tool(ASCIICHAT_CLANG_EXECUTABLE clang)
 _find_llvm_tool(ASCIICHAT_CLANG_PLUS_PLUS_EXECUTABLE clang++)
 
 # =============================================================================
-# Clang tools - clang-tidy, clang-format, scan-build
+# Clang tools - clang-tidy and scan-build
 # =============================================================================
 _find_llvm_tool(ASCIICHAT_CLANG_TIDY_EXECUTABLE clang-tidy)
-_find_llvm_tool(ASCIICHAT_CLANG_FORMAT_EXECUTABLE clang-format)
 _find_llvm_tool(ASCIICHAT_SCAN_BUILD_EXECUTABLE scan-build)
 
 # clang-tidy must be from the same LLVM installation as the compiler. A
@@ -816,10 +814,6 @@ if(ASCIICHAT_VERBOSE_FIND_PROGRAMS)
   message(
     STATUS
       "FindPrograms: ASCIICHAT_CLANG_TIDY_EXECUTABLE = ${ASCIICHAT_CLANG_TIDY_EXECUTABLE}"
-  )
-  message(
-    STATUS
-      "FindPrograms: ASCIICHAT_CLANG_FORMAT_EXECUTABLE = ${ASCIICHAT_CLANG_FORMAT_EXECUTABLE}"
   )
   message(
     STATUS

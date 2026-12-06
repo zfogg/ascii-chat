@@ -105,20 +105,14 @@ export function PageControlBar({
               {title && <span className="text-sm font-semibold">{title}</span>}
             </div>
           )}
-          {!statusDotColor && title && (
-            <h2 className="text-sm font-semibold">{title}</h2>
-          )}
+          {!statusDotColor && title && <h2 className="text-sm font-semibold">{title}</h2>}
           {dimensions && dimensions.cols > 0 && (
             <span className="text-xs text-terminal-8 tabular-nums inline-block w-[7ch] shrink-0">
               {dimensions.cols}x{dimensions.rows}
             </span>
           )}
-          {status && (
-            <span className="status text-xs text-terminal-8">{status}</span>
-          )}
-          {isHost && (
-            <span className="text-xs font-semibold text-purple-400">Host</span>
-          )}
+          {status && <span className="status text-xs text-terminal-8">{status}</span>}
+          {isHost && <span className="text-xs font-semibold text-purple-400">Host</span>}
           {fps !== undefined && (
             <span className="inline-flex items-center gap-1 shrink-0">
               <span
@@ -142,46 +136,48 @@ export function PageControlBar({
         </div>
         <div className="ml-auto flex flex-wrap gap-2">
           {/* File playback controls (shown when playing a video file) */}
-          {isWebcamRunning &&
-            mediaSource === MediaSourceType.FILE &&
-            videoRef && (
-              <>
-                <button
-                  onClick={handleTogglePause}
-                  className="px-3 py-2 bg-terminal-4 text-terminal-bg rounded hover:bg-terminal-12 text-sm font-medium"
-                >
-                  Pause/Play
-                </button>
-                <button
-                  onClick={handleRestart}
-                  className="px-3 py-2 bg-terminal-8 text-terminal-fg rounded hover:bg-terminal-7 text-sm"
-                >
-                  Restart
-                </button>
-                <button
-                  onClick={handleToggleMute}
-                  className="px-3 py-2 bg-terminal-8 text-terminal-fg rounded hover:bg-terminal-7 text-sm"
-                >
-                  Mute/Unmute
-                </button>
-              </>
-            )}
-          {showWebcamButton &&
-            (isWebcamRunning ? (
+          {isWebcamRunning
+            && mediaSource === MediaSourceType.FILE
+            && videoRef && (
+            <>
               <button
-                onClick={onStopWebcam}
-                className="px-4 py-2 bg-terminal-1 text-terminal-bg rounded hover:bg-terminal-9 text-sm font-medium"
+                onClick={handleTogglePause}
+                className="px-3 py-2 bg-terminal-4 text-terminal-bg rounded hover:bg-terminal-12 text-sm font-medium"
               >
-                {webcamActionLabels?.stop ?? "Stop"}
+                Pause/Play
               </button>
-            ) : (
               <button
-                onClick={onStartWebcam}
-                className="px-4 py-2 bg-terminal-2 text-terminal-bg rounded hover:bg-terminal-10 text-sm font-medium"
+                onClick={handleRestart}
+                className="px-3 py-2 bg-terminal-8 text-terminal-fg rounded hover:bg-terminal-7 text-sm"
               >
-                {webcamActionLabels?.start ?? "Start Webcam"}
+                Restart
               </button>
-            ))}
+              <button
+                onClick={handleToggleMute}
+                className="px-3 py-2 bg-terminal-8 text-terminal-fg rounded hover:bg-terminal-7 text-sm"
+              >
+                Mute/Unmute
+              </button>
+            </>
+          )}
+          {showWebcamButton
+            && (isWebcamRunning
+              ? (
+                <button
+                  onClick={onStopWebcam}
+                  className="px-4 py-2 bg-terminal-1 text-terminal-bg rounded hover:bg-terminal-9 text-sm font-medium"
+                >
+                  {webcamActionLabels?.stop ?? "Stop"}
+                </button>
+              )
+              : (
+                <button
+                  onClick={onStartWebcam}
+                  className="px-4 py-2 bg-terminal-2 text-terminal-bg rounded hover:bg-terminal-10 text-sm font-medium"
+                >
+                  {webcamActionLabels?.start ?? "Start Webcam"}
+                </button>
+              ))}
           {onFileSelect && <UploadFile onFileSelect={onFileSelect} />}
           {uploadControls}
           {showConnectionButton && (

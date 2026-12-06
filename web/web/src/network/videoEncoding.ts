@@ -1,9 +1,5 @@
 import { VIDEO_CODEC_CAP_H264, VIDEO_CODEC_CAP_H265 } from "./packetBuilders";
-import {
-  type CompressedVideoEncoding,
-  type VideoChunk,
-  VideoUploadEncoder,
-} from "./VideoUploadEncoder";
+import { type CompressedVideoEncoding, type VideoChunk, VideoUploadEncoder } from "./VideoUploadEncoder";
 export type VideoEncoding = "auto" | CompressedVideoEncoding | "raw";
 
 /** Explicit HEVC requests must never silently fall back to raw pixels. */
@@ -30,24 +26,23 @@ export async function selectVideoEncoder(
   after?: CompressedVideoEncoding,
   hostCapabilities?: number,
 ): Promise<VideoUploadEncoder | null> {
-  const candidates: CompressedVideoEncoding[] =
-    encoding === "auto"
-      ? after === "h264"
-        ? []
-        : after === "hevc"
-          ? ["h264"]
-          : ["hevc", "h264"]
-      : encoding === "raw"
-        ? []
-        : [encoding];
+  const candidates: CompressedVideoEncoding[] = encoding === "auto"
+    ? after === "h264"
+      ? []
+      : after === "hevc"
+      ? ["h264"]
+      : ["hevc", "h264"]
+    : encoding === "raw"
+    ? []
+    : [encoding];
   for (const codec of candidates) {
     const bit = codec === "hevc" ? VIDEO_CODEC_CAP_H265 : VIDEO_CODEC_CAP_H264;
     if (hostCapabilities !== undefined && !(hostCapabilities & bit)) {
       if (encoding !== "auto") {
         throw new Error(
-          "The discovery host cannot receive " +
-            (codec === "hevc" ? "HEVC" : "H.264") +
-            " video.",
+          "The discovery host cannot receive "
+            + (codec === "hevc" ? "HEVC" : "H.264")
+            + " video.",
         );
       }
       continue;

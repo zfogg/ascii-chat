@@ -52,11 +52,10 @@ function crc32c(bytes: Uint8Array): number {
 
 function errorPacket(code = 62, text?: string): Buffer {
   const message = Buffer.from(
-    text ??
-      frames
+    text
+      ?? frames
         .map(
-          ([file, fullFile, line, func, text]) =>
-            `${text} (${file}:${line} in ${func}())\tfull-path=${fullFile}`,
+          ([file, fullFile, line, func, text]) => `${text} (${file}:${line} in ${func}())\tfull-path=${fullFile}`,
         )
         .join("\n"),
   );
@@ -75,9 +74,7 @@ function errorPacket(code = 62, text?: string): Buffer {
   return packet;
 }
 
-test("renders a five-frame errno stack as paired source and message rows", async ({
-  page,
-}) => {
+test("renders a five-frame errno stack as paired source and message rows", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,
@@ -147,7 +144,7 @@ test("renders a five-frame errno stack as paired source and message rows", async
       .poll(() =>
         page.evaluate(
           () => (window as Window & { __copiedPath?: string }).__copiedPath,
-        ),
+        )
       )
       .toBe(frames[0][1]);
 
@@ -162,10 +159,7 @@ test("renders a five-frame errno stack as paired source and message rows", async
 // The server endpoint uses the same compiled security engine as browser hosts.
 // Packets still cross a real WebSocket; no crypto or WASM functions are mocked.
 for (const encryption of [false, true]) {
-  test(`remote errors continue, retry and stop over ${encryption ? "encrypted" : "plain"} signaling WebSocket`, async ({
-    page,
-    context,
-  }) => {
+  test(`remote errors continue, retry and stop over ${encryption ? "encrypted" : "plain"} signaling WebSocket`, async ({ page, context }) => {
     const endpoint = await context.newPage();
     const server = new WebSocketServer({ host: "127.0.0.1", port: 0 });
     await new Promise<void>((resolve) => server.once("listening", resolve));
@@ -175,9 +169,7 @@ for (const encryption of [false, true]) {
     let incoming = Promise.resolve();
     const received: number[][] = [];
     const failures: string[] = [];
-    await endpoint.exposeFunction("sendErrorTestPacket", (bytes: number[]) =>
-      socket?.send(Buffer.from(bytes)),
-    );
+    await endpoint.exposeFunction("sendErrorTestPacket", (bytes: number[]) => socket?.send(Buffer.from(bytes)));
     await endpoint.goto("/client");
     await endpoint.evaluate(async () => {
       const url = "/src/wasm/client.ts";
@@ -203,15 +195,15 @@ for (const encryption of [false, true]) {
             (packet: Uint8Array) => {
               // ACDS starts crypto without the media peer's version ACK.
               if (
-                new DataView(packet.buffer, packet.byteOffset).getUint16(8) ===
-                1
+                new DataView(packet.buffer, packet.byteOffset).getUint16(8)
+                === 1
               ) {
                 return;
               }
               void window.sendErrorTestPacket(Array.from(packet));
             },
           );
-        }, encryption),
+        }, encryption)
       );
       next.on("message", (data) => {
         const bytes = Array.from(Buffer.from(data as Buffer));
@@ -245,15 +237,12 @@ for (const encryption of [false, true]) {
           window.addEventListener("ascii-chat:error", (event) => {
             window.__errorReports.push((event as CustomEvent).detail.title);
           });
-          connection.onStateChange((state: number) =>
-            window.__errorStates.push(state),
-          );
+          connection.onStateChange((state: number) => window.__errorStates.push(state));
           await connection.connect();
         },
         { port, encryption },
       );
-      const state = () =>
-        page.evaluate(() => window.__errorConnection!.getState());
+      const state = () => page.evaluate(() => window.__errorConnection!.getState());
       // ConnectionState.CONNECTED is 3.
       await expect.poll(state, { timeout: 15000 }).toBe(3);
       const dialog = page.getByRole("alertdialog", {
@@ -284,8 +273,8 @@ for (const encryption of [false, true]) {
           () =>
             received.filter(
               (bytes) =>
-                new DataView(new Uint8Array(bytes).buffer).getUint16(8) ===
-                2003,
+                new DataView(new Uint8Array(bytes).buffer).getUint16(8)
+                === 2003,
             ).length,
         )
         .toBe(1);
@@ -333,16 +322,15 @@ declare global {
 }
 
 for (const terminalCode of [48, 53]) {
-  test(`encrypted WebRTC errors stay visible and ${terminalCode === 48 ? "allow recovery" : "stop recovery"}`, async ({
-    page,
-  }) => {
+  test(`encrypted WebRTC errors stay visible and ${terminalCode === 48 ? "allow recovery" : "stop recovery"}`, async ({ page }) => {
     await page.goto("/client");
     await page.evaluate(async () => {
       const engineUrl = "/src/wasm/client.ts";
       const sessionUrl = "/src/network/WebRTCSession.ts";
       const buildersUrl = "/src/network/packetBuilders.ts";
-      const { initClientWasm, BrowserSession, processClientEvent, PacketType } =
-        await import(/* @vite-ignore */ engineUrl);
+      const { initClientWasm, BrowserSession, processClientEvent, PacketType } = await import(
+        /* @vite-ignore */ engineUrl
+      );
       const { WebRTCSession } = await import(/* @vite-ignore */ sessionUrl);
       const { VIDEO_CODEC_CAP_RGBA } = await import(
         /* @vite-ignore */ buildersUrl
@@ -414,14 +402,14 @@ for (const terminalCode of [48, 53]) {
         pc.iceGatheringState === "complete"
           ? Promise.resolve()
           : new Promise<void>((resolve) => {
-              const listener = () => {
-                if (pc.iceGatheringState === "complete") {
-                  pc.removeEventListener("icegatheringstatechange", listener);
-                  resolve();
-                }
-              };
-              pc.addEventListener("icegatheringstatechange", listener);
-            });
+            const listener = () => {
+              if (pc.iceGatheringState === "complete") {
+                pc.removeEventListener("icegatheringstatechange", listener);
+                resolve();
+              }
+            };
+            pc.addEventListener("icegatheringstatechange", listener);
+          });
       await gather(peer);
       await remote.setRemoteDescription(peer.localDescription!);
       await remote.setLocalDescription(await remote.createAnswer());

@@ -86,10 +86,10 @@ export function parseAsciiFrame(payload: Uint8Array): AsciiFrame {
   const compressed = (header.flags & FrameFlags.IS_COMPRESSED) !== 0;
   const encodedSize = compressed ? compressedSize : originalSize;
   if (
-    encodedSize > ASCII_FRAME_MAX_BYTES ||
-    (compressed && compressedSize === 0) ||
-    (!compressed && compressedSize !== 0) ||
-    offset + encodedSize !== payload.length
+    encodedSize > ASCII_FRAME_MAX_BYTES
+    || (compressed && compressedSize === 0)
+    || (!compressed && compressedSize !== 0)
+    || offset + encodedSize !== payload.length
   ) {
     const payloadDataSize = payload.length - offset;
     const err = `Frame payload size mismatch: header says ${encodedSize} bytes but payload has ${payloadDataSize}`;

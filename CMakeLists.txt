@@ -467,8 +467,8 @@ foreach(_package_manager HOMEBREW SCOOP AUR)
   endif()
 endforeach()
 
-set(RECAST_TOOL_ROOT "${CMAKE_SOURCE_DIR}/deps/recast" CACHE PATH
-    "Recast source tree")
+set(RECAST_TOOL_ROOT "${CMAKE_SOURCE_DIR}/deps/recast"
+    CACHE PATH "Recast source tree")
 include("${CMAKE_SOURCE_DIR}/deps/recast/Recast.cmake")
 if(RECAST_BACKEND STREQUAL "NATIVE")
   # Recast is always a host-side tool. Build it through the shared host-tools
@@ -517,9 +517,8 @@ foreach(_target IN LISTS _defer_root_targets _defer_src_targets)
 endforeach()
 # Recast reads the same staged headers as the compiler. Both need the
 # external projects to install their headers before processing sources.
-foreach(
-  _dependency IN ITEMS asciichat-ffmpeg-musl asciichat-ffmpeg-release
-                       asciichat-openssl-musl)
+foreach(_dependency IN ITEMS asciichat-ffmpeg-musl asciichat-ffmpeg-release
+        asciichat-openssl-musl)
   if(TARGET "${_dependency}")
     foreach(_target IN LISTS _defer_targets)
       add_dependencies("${_target}" "${_dependency}")
@@ -737,7 +736,7 @@ endif()
 
 # =============================================================================
 # Project meta stuff like documentation, installation packages, and custom
-# targets like clang-tidy and clang-format
+# targets like clang-tidy and dprint formatting
 # =============================================================================
 option(ASCIICHAT_BUILD_DOCS "Build Doxygen HTML/API documentation" ON)
 if(ASCIICHAT_BUILD_DOCS AND EXISTS "${CMAKE_SOURCE_DIR}/docs")

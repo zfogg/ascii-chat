@@ -20,7 +20,11 @@ runs:
 
     - name: Regenerate hosted HTML manpages
       shell: bash
-      run: bash web/www/scripts/manpage-build.sh
+      env:
+        DPRINT_INSTALL: ${{ runner.temp }}/dprint
+      run: |
+        bash scripts/install-deps.sh --package dprint
+        PATH="$DPRINT_INSTALL/bin:$PATH" bash web/www/scripts/manpage-build.sh
 
     - name: Commit and push manpage
       if: inputs.commit == 'true'

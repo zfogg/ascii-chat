@@ -147,11 +147,11 @@ help:
 	@echo "  distclean       - Remove the entire build directory"
 	@echo "  install         - Build and install using CMake"
 	@echo "  ninja           - Run ninja in the build directory"
-	@echo "  format          - Format source code using clang-format"
-	@echo "  format-all      - Format tracked documentation, configuration, and web files"
+	@echo "  format          - Format the repository with dprint"
+	@echo "  format-all      - Alias for format"
 	@echo "  format-docs     - Format documentation in docs/"
 	@echo "  format-config   - Format TOML and Markdown outside docs/"
-	@echo "  format-web      - Format all tracked web projects in parallel"
+	@echo "  format-web      - Format all web projects with dprint"
 	@echo "  format-check    - Check code formatting without modifying files"
 	@echo "  clang-tidy      - Run clang-tidy on sources"
 	@echo "  analyze         - Run static analysis (clang --analyze, cppcheck)"
@@ -159,16 +159,11 @@ help:
 	@echo "  cloc-all-code   - Count lines of code for the whole codebase"
 	@echo "  help            - Show this help message"
 
-format: format-all
-	@echo "Formatting source code..."
-	@find "$(SRC_DIR)" "$(LIB_DIR)" -name "*.c" -o -name "*.h" | \
-		xargs clang-format --Werror -i
-	@echo "Code formatting complete!"
+format:
+	dprint fmt
 
 format-check:
-	@echo "Checking code formatting..."
-	@find "$(SRC_DIR)" "$(LIB_DIR)" -name "*.c" -o -name "*.h" | \
-		xargs clang-format --dry-run --Werror
+	dprint check
 
 clang-tidy: build compile_commands.json
 	@echo "Verifying clang-tidy configuration..."
@@ -230,19 +225,16 @@ fresh-clone: build
 	touch .env
 	cp web/.env.example web/.env
 	cd web && pnpm install && cd ..
-FORMAT_PYTHON ?= uv run --frozen python
-
 format-docs:
-	@$(FORMAT_PYTHON) scripts/format-repo.py docs
+	dprint fmt docs/
 
 format-config:
-	@$(FORMAT_PYTHON) scripts/format-repo.py config
+	dprint fmt '**/*.toml' '**/*.md' '**/*.mdx' --excludes 'docs/**/*.md' 'docs/**/*.mdx'
 
 format-web:
-	@$(FORMAT_PYTHON) scripts/format-repo.py web
+	dprint fmt web/
 
 format-other:
-	@$(FORMAT_PYTHON) scripts/format-repo.py other
+	dprint fmt --excludes 'docs/**' 'web/**' '**/*.toml' '**/*.md' '**/*.mdx'
 
-format-all:
-	@$(FORMAT_PYTHON) scripts/format-repo.py all
+format-all: format

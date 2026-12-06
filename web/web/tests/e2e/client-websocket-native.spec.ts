@@ -1,15 +1,7 @@
 import { expect, test } from "@playwright/test";
-import {
-  expectMeaningful60Fps,
-  getRandomPort,
-  NativeClientFixture,
-  ServerFixture,
-} from "./server-fixture";
+import { expectMeaningful60Fps, getRandomPort, NativeClientFixture, ServerFixture } from "./server-fixture";
 
-test("native CLI producer and browser WebSocket client render near 60 FPS", async ({
-  page,
-  context,
-}) => {
+test("native CLI producer and browser WebSocket client render near 60 FPS", async ({ page, context }) => {
   test.setTimeout(45_000);
   const server = new ServerFixture(getRandomPort(), ["--max-clients", "2"]);
   const cli = new NativeClientFixture(server.getPort(), 60, [
@@ -89,10 +81,7 @@ test("native CLI producer and browser WebSocket client render near 60 FPS", asyn
   }
 });
 
-test("browser sends smaller raw frames after a server upload target", async ({
-  page,
-  context,
-}) => {
+test("browser sends smaller raw frames after a server upload target", async ({ page, context }) => {
   test.setTimeout(45_000);
   const server = new ServerFixture(getRandomPort(), ["--log-level", "dev"]);
   try {
@@ -121,8 +110,8 @@ test("browser sends smaller raw frames after a server upload target", async ({
           : original(constraints ?? {});
     });
     await page.goto(
-      "/client?codec=raw&settings=true&serverUrl=" +
-        encodeURIComponent(server.getUrl()),
+      "/client?codec=raw&settings=true&serverUrl="
+        + encodeURIComponent(server.getUrl()),
     );
     await page.getByRole("button", { name: "Connect", exact: true }).click();
     await expect(page.locator(".status")).toHaveText("Connected", {

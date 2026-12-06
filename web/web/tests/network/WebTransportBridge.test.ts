@@ -80,7 +80,7 @@ describe("WebTransport ACIP bridge", () => {
         "http://localhost:1234/",
         () => {},
         () => {},
-      ),
+      )
     ).toThrow(/HTTPS/);
     vi.stubGlobal("WebTransport", undefined);
     try {
@@ -89,7 +89,7 @@ describe("WebTransport ACIP bridge", () => {
           "https://localhost:1234/",
           () => {},
           () => {},
-        ),
+        )
       ).toThrow(/not available/);
     } finally {
       vi.unstubAllGlobals();
@@ -174,9 +174,7 @@ describe("WebTransport ACIP bridge", () => {
     );
     await bridge.connect();
     const visual = new Uint8Array(1024 * 1024);
-    const pending = Array.from({ length: 6 }, () =>
-      bridge.send(2, "reliable", visual),
-    );
+    const pending = Array.from({ length: 6 }, () => bridge.send(2, "reliable", visual));
     expect(() => bridge.send(2, "reliable", visual)).toThrow(/budget/);
     await bridge.send(0, "reliable", packet(1200));
     expect(fixture.streams[0]).toHaveLength(2);

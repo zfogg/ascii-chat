@@ -14,7 +14,7 @@ declare global {
     processClientEvent(event: object): { code: number };
     processClientEvents(events: object[]): { code: number }[];
     getClientWasmModule(): {
-      ClientSessionBinding: new (options: object) => {
+      ClientSessionBinding: new(options: object) => {
         process(event: object): { code: number };
         processBatch(events: object[]): unknown[];
         close(): void;
@@ -80,7 +80,7 @@ async function setupMasterRenderer(page: import("@playwright/test").Page) {
       locateFile: (name: string) => `/__master_wasm/${name}`,
       getRandomValue: () => crypto.getRandomValues(new Uint32Array(1))[0],
     })) as {
-      AsciiRendererBinding: new (
+      AsciiRendererBinding: new(
         cols: number,
         rows: number,
         fontSize: number,
@@ -102,9 +102,7 @@ test.describe("WASM browser boundary measurements", () => {
   test.beforeEach(async ({ rendererPage }) => setupRenderer(rendererPage));
 
   test("renderer dimensions are one coarse call", async ({ rendererPage }) => {
-    const result = await rendererPage.evaluate(() =>
-      window.__boundary.renderer.dimensions(),
-    );
+    const result = await rendererPage.evaluate(() => window.__boundary.renderer.dimensions());
     expect(result).toEqual({
       cols: 40,
       rows: 20,
@@ -112,19 +110,17 @@ test.describe("WASM browser boundary measurements", () => {
       height: expect.any(Number),
     });
   });
-  test("renderer returns an independent owned pixel buffer", async ({
-    rendererPage,
-  }) => {
+  test("renderer returns an independent owned pixel buffer", async ({ rendererPage }) => {
     const result = await rendererPage.evaluate(() => {
       const r = window.__boundary.renderer;
       const first = r.render("hello", 0);
       const second = r.render("hello", 0);
       return (
-        first instanceof Uint8ClampedArray &&
-        first.length > 0 &&
-        second instanceof Uint8ClampedArray &&
-        second.length > 0 &&
-        first !== second
+        first instanceof Uint8ClampedArray
+        && first.length > 0
+        && second instanceof Uint8ClampedArray
+        && second.length > 0
+        && first !== second
       );
     });
     expect(result).toBe(true);
@@ -144,26 +140,22 @@ test.describe("WASM browser boundary measurements", () => {
       0,
     );
   });
-  test("renderer zalgo mode returns an owned snapshot", async ({
-    rendererPage,
-  }) => {
+  test("renderer zalgo mode returns an owned snapshot", async ({ rendererPage }) => {
     const result = await measure(rendererPage, "zalgo");
     expect(result.resultBytes).toBeGreaterThan(0);
     expect(result.stableResultIdentity).toBe(false);
     expect(result.allResultsUnique).toBe(true);
   });
-  test("renderer dimensions remain stable across frames", async ({
-    rendererPage,
-  }) => {
+  test("renderer dimensions remain stable across frames", async ({ rendererPage }) => {
     expect(
       await rendererPage.evaluate(() => {
         const renderer = window.__boundary.renderer;
         const before = renderer.dimensions();
         const pixels = renderer.render("frame", 0);
         return (
-          pixels instanceof Uint8ClampedArray &&
-          pixels.length > 0 &&
-          JSON.stringify(before) === JSON.stringify(renderer.dimensions())
+          pixels instanceof Uint8ClampedArray
+          && pixels.length > 0
+          && JSON.stringify(before) === JSON.stringify(renderer.dimensions())
         );
       }),
     ).toBe(true);
@@ -174,10 +166,7 @@ test.describe("WASM browser boundary measurements", () => {
     expect(a.resultBytes).toBe(b.resultBytes);
   });
 
-  test("records representative frame and session-event boundary metrics", async ({
-    rendererPage,
-    clientPage,
-  }) => {
+  test("records representative frame and session-event boundary metrics", async ({ rendererPage, clientPage }) => {
     await setupRenderer(rendererPage);
     const frame = await measure(rendererPage, "long", 60);
     await setupClient(clientPage);
@@ -223,9 +212,7 @@ test.describe("WASM browser boundary measurements", () => {
     expect(events.batchMs).toBeGreaterThanOrEqual(0);
   });
 
-  test("compares the same renderer workload with the master artifact", async ({
-    rendererPage,
-  }) => {
+  test("compares the same renderer workload with the master artifact", async ({ rendererPage }) => {
     test.fixme(
       true,
       "master's historical pthread loader cannot initialize through the isolated browser route",
@@ -270,9 +257,7 @@ test.describe("WASM browser boundary measurements", () => {
       }),
     ).toBe(true);
   });
-  test("client module exposes the coarse session boundary", async ({
-    clientPage,
-  }) => {
+  test("client module exposes the coarse session boundary", async ({ clientPage }) => {
     await setupClient(clientPage);
     expect(
       await clientPage.evaluate(
@@ -282,9 +267,7 @@ test.describe("WASM browser boundary measurements", () => {
       ),
     ).toBe("function");
   });
-  test("client event batching measures fewer semantic boundary calls", async ({
-    clientPage,
-  }) => {
+  test("client event batching measures fewer semantic boundary calls", async ({ clientPage }) => {
     await setupClient(clientPage);
     const result = await clientPage.evaluate(async () => {
       const module = window.__clientModule;
@@ -310,21 +293,17 @@ test.describe("WASM browser boundary measurements", () => {
     expect(result.singleMs).toBeGreaterThanOrEqual(0);
     expect(result.batchMs).toBeGreaterThanOrEqual(0);
   });
-  test("renderer no longer exposes the old feed ABI", async ({
-    rendererPage,
-  }) => {
+  test("renderer no longer exposes the old feed ABI", async ({ rendererPage }) => {
     expect(
       await rendererPage.evaluate(() => "feed" in window.__boundary.renderer),
     ).toBe(false);
   });
-  test("renderer boundary measurement returns a typed array", async ({
-    rendererPage,
-  }) => {
+  test("renderer boundary measurement returns a typed array", async ({ rendererPage }) => {
     expect(
       await rendererPage.evaluate(
         () =>
-          window.__boundary.renderer.render("x", 0) instanceof
-          Uint8ClampedArray,
+          window.__boundary.renderer.render("x", 0)
+            instanceof Uint8ClampedArray,
       ),
     ).toBe(true);
   });
@@ -389,8 +368,7 @@ test.describe("WASM browser boundary measurements", () => {
         },
       ]),
     );
-    const countMarker = (bytes: Buffer, marker: string) =>
-      bytes.toString("latin1").split(marker).length - 1;
+    const countMarker = (bytes: Buffer, marker: string) => bytes.toString("latin1").split(marker).length - 1;
     const baselineBytes = Object.fromEntries(
       files.map((file) => [file, readBaseline(file)]),
     ) as Record<(typeof files)[number], Buffer>;

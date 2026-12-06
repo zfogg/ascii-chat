@@ -52,8 +52,7 @@ export function MediaAudioControls({
         data-playback-level={levels.playback}
         className="self-center text-sm text-terminal-8"
       >
-        Input {Math.round(levels.microphone * 100)}% &middot; Playback{" "}
-        {Math.round(levels.playback * 100)}%
+        Input {Math.round(levels.microphone * 100)}% &middot; Playback {Math.round(levels.playback * 100)}%
       </output>
     </>
   );

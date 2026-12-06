@@ -2,10 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { type ChildProcess, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import {
-  VIDEO_CODEC_CAP_H264,
-  VIDEO_CODEC_CAP_H265,
-} from "../../src/network/packetBuilders";
+import { VIDEO_CODEC_CAP_H264, VIDEO_CODEC_CAP_H265 } from "../../src/network/packetBuilders";
 import { getRandomPort, waitForPort } from "./server-fixture";
 
 type CodecProbe = {
@@ -64,8 +61,7 @@ async function probePage(page: Page) {
 async function waitForArt(page: Page) {
   await expect
     .poll(
-      () =>
-        page.evaluate(() => window.handoffProbe.art.replace(/\s/g, "").length),
+      () => page.evaluate(() => window.handoffProbe.art.replace(/\s/g, "").length),
       { timeout: 30_000 },
     )
     .toBeGreaterThan(10);
@@ -75,10 +71,8 @@ function artTiles(art: string) {
   const rows = art.split(/\r?\n/);
   return [0, 8].flatMap((y) =>
     [0, 20].map((x) =>
-      Array.from({ length: 8 }, (_, row) =>
-        (rows[y + row] ?? "").padEnd(40, " ").slice(x, x + 20),
-      ).join("\n"),
-    ),
+      Array.from({ length: 8 }, (_, row) => (rows[y + row] ?? "").padEnd(40, " ").slice(x, x + 20)).join("\n")
+    )
   );
 }
 
@@ -88,8 +82,7 @@ function artDistance(left: string, right: string) {
   const ramp = "   ...',;:clodxkO0KXNWM";
   const count = Math.max(left.length, right.length);
   if (!count) return 0;
-  const density = (glyph: string | undefined) =>
-    Math.max(0, ramp.indexOf(glyph ?? " "));
+  const density = (glyph: string | undefined) => Math.max(0, ramp.indexOf(glyph ?? " "));
   let difference = 0;
   for (let i = 0; i < count; i++) {
     difference += Math.abs(density(left[i]) - density(right[i]));
@@ -127,7 +120,7 @@ async function measure(
               return probe.sentVideoPackets;
             },
             { blank, index: index++, sent: before.sent + frame },
-          ),
+          )
         )
         .toBeGreaterThan(before.sent + frame);
     }
@@ -142,8 +135,8 @@ async function measure(
         // The full-width CLI frame can still be on screen after the guest's
         // first send. Wait until the compositor includes both participants.
         return (
-          output.frames > before.frames + 3 &&
-          art.split(/\r?\n/).filter((row) => row[19] === "|").length >= 8
+          output.frames > before.frames + 3
+          && art.split(/\r?\n/).filter((row) => row[19] === "|").length >= 8
         );
       })
       .toBe(true);
@@ -174,7 +167,7 @@ async function measure(
       const distances = rendered.map((art, i) =>
         new Set(art.replace(/\s/g, "")).size > 3
           ? artDistance(blank[i]!, art)
-          : 0,
+          : 0
       );
       if (tile === undefined) {
         activeTile = distances.indexOf(Math.max(...distances));
@@ -221,11 +214,10 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
       ...Array<Buffer>(20).fill(frame),
     ]),
   );
-  const binary =
-    process.env["ASCII_CHAT_TEST_BINARY"] ||
-    path.resolve(
-      "../../build/bin/ascii-chat" +
-        (process.platform === "win32" ? ".exe" : ""),
+  const binary = process.env["ASCII_CHAT_TEST_BINARY"]
+    || path.resolve(
+      "../../build/bin/ascii-chat"
+        + (process.platform === "win32" ? ".exe" : ""),
     );
   expect(existsSync(binary), binary).toBe(true);
   const processes: ChildProcess[] = [];
@@ -256,8 +248,7 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
     processHandle.on("exit", (code, signal) => {
       consoleOutput += `\n${name} exited with ${code ?? signal}`;
     });
-    return () =>
-      (existsSync(log) ? readFileSync(log, "utf8") : "") + consoleOutput;
+    return () => (existsSync(log) ? readFileSync(log, "utf8") : "") + consoleOutput;
   };
   const signalPort = getRandomPort();
   const wsPort = getRandomPort([signalPort]);
@@ -292,8 +283,7 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
     }
     await probePage(host);
     await host.evaluate(
-      (signaling) =>
-        window.handoffProbe.start(true, "", signaling, { manualVideo: true }),
+      (signaling) => window.handoffProbe.start(true, "", signaling, { manualVideo: true }),
       signaling,
     );
     const name = await host.evaluate(() => window.handoffProbe.name);
@@ -340,14 +330,11 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
       );
     };
     const assertCodecs = async () => {
-      const preferred = await guest.evaluate(() =>
-        window.handoffProbe.preferredUploadCodec(),
-      );
+      const preferred = await guest.evaluate(() => window.handoffProbe.preferredUploadCodec());
       expect(["h264", "hevc"]).toContain(preferred);
-      const codecs =
-        preferred === "hevc"
-          ? (["h264", "hevc"] as const)
-          : (["h264"] as const);
+      const codecs = preferred === "hevc"
+        ? (["h264", "hevc"] as const)
+        : (["h264"] as const);
       const raw = await measure(guest, "raw");
       for (const codec of codecs) {
         await test.step("render the " + codec + " test pattern", async () => {
@@ -378,8 +365,7 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
     await expect
       .poll(
         () => {
-          cliIdentity =
-            cli().match(/Handoff identity=([0-9a-f]{8})/)?.[1] ?? "";
+          cliIdentity = cli().match(/Handoff identity=([0-9a-f]{8})/)?.[1] ?? "";
           // A ready successor can survive the departure of a different peer.
           // Action 3 prepares a candidate, and action 5 confirms its readiness.
           const latestElection = Array.from(
@@ -388,10 +374,10 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
             ),
           ).at(-1);
           return (
-            cliIdentity.length > 0 &&
-            latestElection?.[1] === "5" &&
-            latestElection[3] === cliIdentity.slice(0, 4) &&
-            new RegExp(
+            cliIdentity.length > 0
+            && latestElection?.[1] === "5"
+            && latestElection[3] === cliIdentity.slice(0, 4)
+            && new RegExp(
               `Prepared successor ${cliIdentity} round=${latestElection[2]}\\b`,
             ).test(cli())
           );

@@ -6,6 +6,7 @@ set -e
 if echo "$all_staged" | grep -q "^web/"; then
 	echo "📝 Checking web projects..."
 	cd web
-	node node_modules/vite-plus/bin/vp check
+	dprint check .
+	node node_modules/vite-plus/bin/vp check --no-fmt
 	cd - >/dev/null
 fi

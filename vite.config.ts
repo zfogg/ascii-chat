@@ -2,7 +2,7 @@ import { defineConfig } from "vite-plus";
 
 export default defineConfig({
   staged: {
-    "*": "pnpm --dir web exec vp check --fix",
+    "*": () => "dprint check --staged --allow-no-files",
   },
   lint: {
     ignorePatterns: [

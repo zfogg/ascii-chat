@@ -1,15 +1,7 @@
 import { execFileSync } from "node:child_process";
 import console from "node:console";
 import { createHash } from "node:crypto";
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -91,10 +83,9 @@ export interface PacketOutput { type: number; payload: Uint8Array; }
 export type PacketOutputList = ReadonlyArray<PacketOutput>;
 export interface HostPacket { id: number; bytes: Uint8Array; }
 `;
-  const marker =
-    kind === "client"
-      ? "export type ClientBytes = Uint8Array;"
-      : "export type RgbaBytes = Uint8Array | Uint8ClampedArray;";
+  const marker = kind === "client"
+    ? "export type ClientBytes = Uint8Array;"
+    : "export type RgbaBytes = Uint8Array | Uint8ClampedArray;";
   if (!source.includes("export type WasmRecord =")) {
     source = source.replace(marker, `${marker}${types}`);
   }
@@ -165,9 +156,11 @@ export interface HostPacket { id: number; bytes: Uint8Array; }
 function sourceHash() {
   const digest = createHash("sha256");
   const walk = (directory) => {
-    for (const entry of readdirSync(directory, { withFileTypes: true }).sort(
-      (a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0),
-    )) {
+    for (
+      const entry of readdirSync(directory, { withFileTypes: true }).sort(
+        (a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0),
+      )
+    ) {
       const path = resolve(directory, entry.name);
       // The standalone npm renderer has its own build and dependency tree.
       // It does not contribute sources to the site modules.
@@ -176,8 +169,8 @@ function sourceHash() {
       }
       // version.h is generated for the build machine; version.h.in is the source.
       if (
-        relative(repo, path).replaceAll("\\", "/") ===
-        "include/ascii-chat/version.h"
+        relative(repo, path).replaceAll("\\", "/")
+        === "include/ascii-chat/version.h"
       ) {
         continue;
       }
@@ -208,8 +201,8 @@ function sourceHash() {
 
 const manifestPath = resolve(output, "manifest.json");
 if (
-  process.env.ASCII_CHAT_WASM_USE_PREBUILT === "1" ||
-  process.argv.includes("--publish-only")
+  process.env.ASCII_CHAT_WASM_USE_PREBUILT === "1"
+  || process.argv.includes("--publish-only")
 ) {
   if (!existsSync(manifestPath)) {
     throw new Error(
@@ -218,9 +211,9 @@ if (
   }
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   if (
-    process.env.VERCEL !== "1" &&
-    existsSync(resolve(repo, "src/web")) &&
-    manifest.sourceHash !== sourceHash()
+    process.env.VERCEL !== "1"
+    && existsSync(resolve(repo, "src/web"))
+    && manifest.sourceHash !== sourceHash()
   ) {
     throw new Error(
       `Prebuilt WASM is stale. Rebuild mirror-web and client-web (manifest ${manifest.sourceHash}, sources ${sourceHash()}).`,
@@ -253,8 +246,8 @@ if (
   const source = artifactDirectory
     ? resolve(repo, artifactDirectory)
     : existsSync(resolve(build, "client.wasm"))
-      ? build
-      : resolve(build, "web");
+    ? build
+    : resolve(build, "web");
   const versionHeader = readFileSync(
     resolve(source, "generated/ascii-chat/version.h"),
     "utf8",
@@ -294,14 +287,12 @@ if (
   );
   // Normalize generated glue and declarations before recording their hashes.
   execFileSync(
-    process.execPath,
+    "dprint",
     [
-      resolve(repo, "node_modules/vite-plus/bin/vp"),
       "fmt",
       "--config",
-      resolve(repo, ".oxfmtrc.json"),
-      "--ignore-path",
-      resolve(repo, "scripts/format-empty-ignore"),
+      resolve(repo, ".dprint-generated.json"),
+      "--no-gitignore",
       resolve(output, "mirror.js"),
       resolve(output, "client.js"),
       ...types.map((file) => resolve(typeOutput, file)),

@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "vp dev --port 5174",
     "start:caddy": "caddy run --config /etc/caddy/Caddyfile",
-    "format": "vp fmt .",
-    "format:check": "vp fmt --check .",
+    "format": "dprint fmt .",
+    "format:check": "dprint check .",
     "build": "bash scripts/build.sh",
     "lint": "vp lint . --max-warnings 0",
     "type-check": "pnpm exec tsc --noEmit",

@@ -1,20 +1,6 @@
 import "@testing-library/jest-dom/vitest";
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vite-plus/test";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { DeviceSetupModal } from "../../src/components/DeviceSetupModal";
 
 vi.mock("../../src/hooks/useVideoEncodings", () => ({
@@ -143,8 +129,7 @@ beforeEach(() => {
       }));
       createAnalyser = vi.fn(() => ({
         fftSize: 512,
-        getFloatTimeDomainData: (samples: Float32Array) =>
-          samples.fill(sampleAmplitude),
+        getFloatTimeDomainData: (samples: Float32Array) => samples.fill(sampleAmplitude),
       }));
     },
   );
@@ -153,7 +138,7 @@ beforeEach(() => {
     vi.fn(() => 1),
   );
   vi.stubGlobal("cancelAnimationFrame", vi.fn());
-  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function(
     this: HTMLMediaElement,
   ) {
     this.dispatchEvent(new Event("loadeddata"));
@@ -202,9 +187,7 @@ describe("Device setup with unavailable inputs", () => {
       JSON.stringify({ channels: 1, firstChannel: 2 }),
     );
     view.rerender(<DeviceSetupModal open onClose={vi.fn()} />);
-    await waitFor(() =>
-      expect(screen.getByLabelText("Microphone layout")).toHaveValue("1"),
-    );
+    await waitFor(() => expect(screen.getByLabelText("Microphone layout")).toHaveValue("1"));
     fireEvent.change(screen.getByLabelText("Microphone layout"), {
       target: { value: "2" },
     });
@@ -298,7 +281,7 @@ describe("Device setup with unavailable inputs", () => {
           String(requestedDevice(constraints).exact),
         ),
     );
-    vi.mocked(HTMLMediaElement.prototype.play).mockImplementation(function (
+    vi.mocked(HTMLMediaElement.prototype.play).mockImplementation(function(
       this: HTMLMediaElement,
     ) {
       this.dispatchEvent(new Event("loadeddata"));
@@ -362,20 +345,18 @@ describe("Device setup with unavailable inputs", () => {
       await waitFor(() =>
         expect(
           tracks.find((track) => track.kind === unaffectedKind),
-        ).toBeDefined(),
+        ).toBeDefined()
       );
       const unaffected = tracks.find((track) => track.kind === unaffectedKind)!;
       const input = screen.getByLabelText(label, { exact: true });
       const attempts = () =>
-        getUserMedia.mock.calls.filter(([constraints]) =>
-          kind === "video" ? constraints.video : constraints.audio,
-        );
+        getUserMedia.mock.calls.filter(([constraints]) => kind === "video" ? constraints.video : constraints.audio);
       fireEvent.change(input, { target: { value: other } });
       await waitFor(() => expect(attempts()).toHaveLength(2));
       await waitFor(() =>
         expect(
           screen.queryByRole("button", { name: retry }),
-        ).not.toBeInTheDocument(),
+        ).not.toBeInTheDocument()
       );
       fireEvent.change(input, { target: { value: failed } });
       expect(await screen.findByRole("button", { name: retry })).toBeEnabled();
@@ -390,9 +371,7 @@ describe("Device setup with unavailable inputs", () => {
           ),
       );
       fireEvent.click(screen.getByRole("button", { name: retry }));
-      await waitFor(() =>
-        expect(tracks.filter((track) => track.kind === kind)).toHaveLength(2),
-      );
+      await waitFor(() => expect(tracks.filter((track) => track.kind === kind)).toHaveLength(2));
       expect(attempts()).toHaveLength(4);
       expect(
         screen.queryByRole("button", { name: retry }),
@@ -431,7 +410,7 @@ describe("Device setup with unavailable inputs", () => {
     await waitFor(() =>
       expect(
         screen.getByRole("option", { name: "Fifth webcam" }),
-      ).toBeEnabled(),
+      ).toBeEnabled()
     );
     expect(
       getUserMedia.mock.calls.filter(([constraints]) => constraints.video),
@@ -442,7 +421,7 @@ describe("Device setup with unavailable inputs", () => {
     await waitFor(() =>
       expect(
         screen.queryByText("Starting camera preview…"),
-      ).not.toBeInTheDocument(),
+      ).not.toBeInTheDocument()
     );
     expect(
       getUserMedia.mock.calls.filter(([constraints]) => constraints.video),
@@ -472,7 +451,7 @@ describe("Device setup with unavailable inputs", () => {
     await waitFor(() =>
       expect(
         screen.queryByText("Starting camera preview…"),
-      ).not.toBeInTheDocument(),
+      ).not.toBeInTheDocument()
     );
     expect(
       getUserMedia.mock.calls.filter(([constraints]) => constraints.video),
@@ -559,7 +538,7 @@ describe("Device setup with unavailable inputs", () => {
     await waitFor(() =>
       expect(
         screen.getByRole("button", { name: /^(?:Test microphone|Stop test)$/ }),
-      ).toBeEnabled(),
+      ).toBeEnabled()
     );
   });
 
@@ -573,7 +552,7 @@ describe("Device setup with unavailable inputs", () => {
     await waitFor(() =>
       expect(
         screen.getByRole("button", { name: /^(?:Test microphone|Stop test)$/ }),
-      ).toBeEnabled(),
+      ).toBeEnabled()
     );
     expect(screen.getByLabelText("Microphone", { exact: true })).toHaveValue(
       "",
@@ -623,7 +602,7 @@ describe("Device setup with unavailable inputs", () => {
     await waitFor(() =>
       expect(
         screen.getByRole("button", { name: /^(?:Test microphone|Stop test)$/ }),
-      ).toBeEnabled(),
+      ).toBeEnabled()
     );
     expect(screen.getByRole("button", { name: "Test speakers" })).toBeEnabled();
     expect(
@@ -639,7 +618,7 @@ describe("Device setup with unavailable inputs", () => {
     await waitFor(() =>
       expect(
         screen.queryByText("Camera preview unavailable"),
-      ).not.toBeInTheDocument(),
+      ).not.toBeInTheDocument()
     );
     expect(microphone.stop).not.toHaveBeenCalled();
     expect(
@@ -670,7 +649,7 @@ describe("Device setup with unavailable inputs", () => {
     await waitFor(() =>
       expect(
         screen.getByRole("button", { name: /^(?:Test microphone|Stop test)$/ }),
-      ).toBeEnabled(),
+      ).toBeEnabled()
     );
     expect(camera.stop).not.toHaveBeenCalled();
     fireEvent.click(
@@ -694,7 +673,7 @@ describe("Device setup with unavailable inputs", () => {
     await waitFor(() =>
       expect(
         screen.queryByText("Camera preview unavailable"),
-      ).not.toBeInTheDocument(),
+      ).not.toBeInTheDocument()
     );
     expect(screen.getByRole("option", { name: "Busy webcam" })).toBeEnabled();
     expect(microphone.stop).not.toHaveBeenCalled();
@@ -705,9 +684,7 @@ describe("Device setup with unavailable inputs", () => {
       new DOMException("Permission denied", "NotAllowedError"),
     );
     render(<DeviceSetupModal open onClose={vi.fn()} />);
-    await waitFor(() =>
-      expect(screen.getAllByText(/Access denied/)).toHaveLength(2),
-    );
+    await waitFor(() => expect(screen.getAllByText(/Access denied/)).toHaveLength(2));
     expect(screen.getByLabelText("Camera", { exact: true })).toBeEnabled();
     expect(screen.getByLabelText("Microphone", { exact: true })).toBeEnabled();
     expect(screen.queryByText(/In use/)).not.toBeInTheDocument();
@@ -742,8 +719,7 @@ describe("Device setup with unavailable inputs", () => {
       resolveCamera = resolve;
     });
     getUserMedia.mockImplementation(
-      async (constraints: MediaStreamConstraints) =>
-        constraints.video ? pendingCamera : stream("audio", "mic-one"),
+      async (constraints: MediaStreamConstraints) => constraints.video ? pendingCamera : stream("audio", "mic-one"),
     );
     const view = render(<DeviceSetupModal open onClose={vi.fn()} />);
     await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(2));
@@ -776,7 +752,7 @@ describe("Device setup with unavailable inputs", () => {
     await waitFor(() =>
       expect(
         screen.queryByText("Starting camera preview…"),
-      ).not.toBeInTheDocument(),
+      ).not.toBeInTheDocument()
     );
     const oldStream = stream("video", "camera-busy");
     await act(async () => resolveCamera(oldStream));
@@ -795,14 +771,14 @@ it("offers System default for both inputs and preserves it after preview and sav
     stream(
       constraints.video ? "video" : "audio",
       constraints.video ? "camera-free" : "mic-two",
-    ),
+    )
   );
   render(<DeviceSetupModal open onClose={vi.fn()} />);
   await waitFor(() => expect(tracks).toHaveLength(2));
   await waitFor(() =>
     expect(
       screen.getByRole("button", { name: /^(?:Test microphone|Stop test)$/ }),
-    ).toBeEnabled(),
+    ).toBeEnabled()
   );
   expect(screen.getByLabelText("Camera", { exact: true })).toHaveValue("");
   expect(screen.getByLabelText("Microphone", { exact: true })).toHaveValue("");
@@ -827,8 +803,7 @@ it("offers System default for both inputs and preserves it after preview and sav
 
 describe("shared Device Setup without chat URL policy", () => {
   it("uses saved devices, ignores URL overrides, and saves without changing the URL", async () => {
-    const { DeviceSetupModal: SharedDeviceSetupModal } =
-      await import("@ascii-chat/shared/components/DeviceSetupModal");
+    const { DeviceSetupModal: SharedDeviceSetupModal } = await import("@ascii-chat/shared/components/DeviceSetupModal");
     localStorage.setItem(
       "ascii-chat.media-devices",
       JSON.stringify({
@@ -848,12 +823,12 @@ describe("shared Device Setup without chat URL policy", () => {
     await waitFor(() =>
       expect(screen.getByLabelText("Camera", { exact: true })).toHaveValue(
         "camera-free",
-      ),
+      )
     );
     await waitFor(() =>
       expect(
         screen.getByRole("button", { name: /^(Test microphone|Stop test)$/ }),
-      ).toBeEnabled(),
+      ).toBeEnabled()
     );
     expect(screen.getByLabelText("Microphone", { exact: true })).toHaveValue(
       "mic-two",
@@ -865,7 +840,7 @@ describe("shared Device Setup without chat URL policy", () => {
     await waitFor(() =>
       expect(
         screen.getByRole("button", { name: /^(Test microphone|Stop test)$/ }),
-      ).toBeEnabled(),
+      ).toBeEnabled()
     );
     fireEvent.click(screen.getByRole("button", { name: "Done" }));
     expect(onClose).toHaveBeenCalledOnce();
@@ -879,8 +854,7 @@ describe("shared Device Setup without chat URL policy", () => {
     expect(location.href).toBe(url);
   });
   it("keeps defaults unpinned and releases previews when dismissed without saving", async () => {
-    const { DeviceSetupModal: SharedDeviceSetupModal } =
-      await import("@ascii-chat/shared/components/DeviceSetupModal");
+    const { DeviceSetupModal: SharedDeviceSetupModal } = await import("@ascii-chat/shared/components/DeviceSetupModal");
     getUserMedia.mockImplementation(
       async (constraints: MediaStreamConstraints) =>
         stream(
@@ -894,7 +868,7 @@ describe("shared Device Setup without chat URL policy", () => {
     await waitFor(() =>
       expect(
         screen.getByRole("button", { name: /^(Test microphone|Stop test)$/ }),
-      ).toBeEnabled(),
+      ).toBeEnabled()
     );
     expect(screen.getByLabelText("Camera", { exact: true })).toHaveValue("");
     expect(screen.getByLabelText("Microphone", { exact: true })).toHaveValue(
@@ -909,8 +883,7 @@ describe("shared Device Setup without chat URL policy", () => {
 });
 
 it("restores a saved microphone and speaker while permission hides their IDs", async () => {
-  const { DeviceSetupModal: SharedDeviceSetupModal } =
-    await import("@ascii-chat/shared/components/DeviceSetupModal");
+  const { DeviceSetupModal: SharedDeviceSetupModal } = await import("@ascii-chat/shared/components/DeviceSetupModal");
   localStorage.setItem(
     "ascii-chat.media-devices",
     JSON.stringify({
@@ -928,7 +901,7 @@ it("restores a saved microphone and speaker while permission hides their IDs", a
     stream(
       constraints.video ? "video" : "audio",
       constraints.video ? "camera-free" : "hidden-mic",
-    ),
+    )
   );
   render(<SharedDeviceSetupModal open onClose={vi.fn()} />);
   await waitFor(() =>
@@ -936,12 +909,12 @@ it("restores a saved microphone and speaker while permission hides their IDs", a
       getUserMedia.mock.calls.some(
         ([constraints]) => constraints.audio?.deviceId?.exact === "hidden-mic",
       ),
-    ).toBe(true),
+    ).toBe(true)
   );
   await waitFor(() =>
     expect(screen.getByLabelText("Microphone", { exact: true })).toHaveValue(
       "hidden-mic",
-    ),
+    )
   );
   expect(screen.getByLabelText("Speakers", { exact: true })).toHaveValue(
     "hidden-speaker",

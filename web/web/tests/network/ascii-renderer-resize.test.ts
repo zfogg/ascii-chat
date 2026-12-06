@@ -73,10 +73,9 @@ it.each([false, true])(
           maybeHeight?: number,
         ) {
           void maybeHeight;
-          this.data =
-            dataOrWidth instanceof Uint8ClampedArray
-              ? dataOrWidth
-              : new Uint8ClampedArray(dataOrWidth * widthOrHeight * 4);
+          this.data = dataOrWidth instanceof Uint8ClampedArray
+            ? dataOrWidth
+            : new Uint8ClampedArray(dataOrWidth * widthOrHeight * 4);
         }
       },
     );
@@ -114,9 +113,7 @@ it.each([false, true])(
       onDimensionsChange: undefined,
     } as unknown as Parameters<typeof useAsciiRendererHandle>[0];
     const deleteUi = vi.spyOn(TestSessionUi.prototype, "delete");
-    const { result, unmount } = renderHook(() =>
-      useAsciiRendererHandle(params),
-    );
+    const { result, unmount } = renderHook(() => useAsciiRendererHandle(params));
     const handle = result.current;
     handle.updateDimensions(80, 24);
     expect(ref.current!.writeFrame("old", { cols: 80, rows: 24 })).toBe(true);

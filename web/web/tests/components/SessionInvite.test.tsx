@@ -1,11 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { SessionInvite } from "../../src/components/SessionInvite";
 
@@ -64,7 +58,7 @@ describe("Session invitation", () => {
     await waitFor(() =>
       expect(screen.getByRole("status")).toHaveTextContent(
         "Session name copied.",
-      ),
+      )
     );
     expect(writeText).toHaveBeenLastCalledWith("quiet-river-otter");
     fireEvent.click(screen.getByRole("button", { name: "Copy join link" }));
@@ -96,9 +90,7 @@ describe("Session invitation", () => {
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Copy join link" }));
-    await waitFor(() =>
-      expect(screen.getByRole("status")).toHaveTextContent("Select and copy"),
-    );
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Select and copy"));
     expect(screen.getByLabelText("Join link")).toHaveAttribute("readonly");
     const input = screen.getByLabelText("Join link") as HTMLInputElement;
     expect(new URL(input.value).hash).toBe("");

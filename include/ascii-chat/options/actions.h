@@ -203,7 +203,8 @@ void action_create_manpage(const char *output_path);
  * string = stdout.
  */
 void action_create_config(const char *output_path);
-void action_create_config_with_format(const char *output_path, flags_config_format_t format);
+void action_create_config_with_format(const char *output_path,
+                                      flags_config_format_t format);
 
 /**
  * @brief Generate shell completions and output to stdout or file

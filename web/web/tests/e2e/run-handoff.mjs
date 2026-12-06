@@ -9,14 +9,12 @@ import { pathToFileURL } from "node:url";
 // Both native processes and browser pages use real ACDS and WebRTC transports.
 const { chromium } = await import(
   pathToFileURL(
-    process.env.PLAYWRIGHT_CORE_PATH ||
-      "/app/web/node_modules/.pnpm/playwright-core@1.58.2/node_modules/playwright-core/index.mjs",
+    process.env.PLAYWRIGHT_CORE_PATH
+      || "/app/web/node_modules/.pnpm/playwright-core@1.58.2/node_modules/playwright-core/index.mjs",
   ).href
 );
-const binary =
-  process.env.ASCII_CHAT_TEST_BINARY || "/work/build/bin/ascii-chat";
-const website =
-  process.env.HANDOFF_WEB_URL || "http://host.docker.internal:3080";
+const binary = process.env.ASCII_CHAT_TEST_BINARY || "/work/build/bin/ascii-chat";
+const website = process.env.HANDOFF_WEB_URL || "http://host.docker.internal:3080";
 const directory = process.env.HANDOFF_ARTIFACTS || "/app/.tmp/handoff-e2e";
 fs.mkdirSync(directory, { recursive: true });
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -75,9 +73,7 @@ function native(args, name) {
   child.stderr.on("data", (bytes) => {
     fs.appendFileSync(`${log}.stderr`, bytes);
   });
-  child.on("exit", (code, signal) =>
-    fs.writeFileSync(`${log}.exit.json`, JSON.stringify({ code, signal })),
-  );
+  child.on("exit", (code, signal) => fs.writeFileSync(`${log}.exit.json`, JSON.stringify({ code, signal })));
   const read = () =>
     // Keep offsets chronological: stderr is archived separately and can repeat
     // the same messages. Concatenating it shifts old entries past saved offsets.
@@ -102,12 +98,8 @@ async function page(browser, name) {
   const output = fs.createWriteStream(
     path.join(directory, `${name}-browser.log`),
   );
-  result.on("console", (event) =>
-    output.write(`${event.type()} ${event.text()}\n`),
-  );
-  result.on("pageerror", (error) =>
-    output.write(`PAGE ERROR ${error.stack}\n`),
-  );
+  result.on("console", (event) => output.write(`${event.type()} ${event.text()}\n`));
+  result.on("pageerror", (error) => output.write(`PAGE ERROR ${error.stack}\n`));
   result.on("close", () => output.end());
   await result.goto(`${website}/tests/e2e/handoff-probe.html?test2`);
   await result.waitForFunction(() => Boolean(window.handoffProbe));
@@ -115,8 +107,7 @@ async function page(browser, name) {
 }
 async function startPage(page, create, name, port) {
   await page.evaluate(
-    ({ create, name, port }) =>
-      window.handoffProbe.start(create, name, `ws://127.0.0.1:${port}`),
+    ({ create, name, port }) => window.handoffProbe.start(create, name, `ws://127.0.0.1:${port}`),
     { create, name, port },
   );
 }
@@ -264,14 +255,13 @@ async function scenario(kind) {
       );
       await until(
         () =>
-          a.read().includes(`Prepared successor ${expectedId}`) &&
-          b.read().includes(`Prepared successor ${expectedId}`),
+          a.read().includes(`Prepared successor ${expectedId}`)
+          && b.read().includes(`Prepared successor ${expectedId}`),
         30000,
         "successor acknowledged by both native peers",
       );
       await until(
-        () =>
-          /rendered=[1-9]/.test(a.read()) && /rendered=[1-9]/.test(b.read()),
+        () => /rendered=[1-9]/.test(a.read()) && /rendered=[1-9]/.test(b.read()),
         30000,
         "native media before host death",
       );
@@ -279,8 +269,8 @@ async function scenario(kind) {
       host.child.kill("SIGKILL");
       await until(
         () =>
-          /Committed successor/.test(a.read().slice(offsets[0])) &&
-          /Committed successor/.test(b.read().slice(offsets[1])),
+          /Committed successor/.test(a.read().slice(offsets[0]))
+          && /Committed successor/.test(b.read().slice(offsets[1])),
         20000,
         "committed native successor",
       );
@@ -372,8 +362,8 @@ async function scenario(kind) {
         () =>
           b.evaluate(
             (previous) =>
-              (window.__clientFrameMetrics?.changedReceived || 0) >=
-              previous + 5,
+              (window.__clientFrameMetrics?.changedReceived || 0)
+              >= previous + 5,
             before,
           ),
         30000,
@@ -450,23 +440,11 @@ async function scenario(kind) {
     }
   }
 }
-export {
-  bounded,
-  chromium,
-  delay,
-  directory,
-  launch,
-  media,
-  native,
-  page,
-  peerArgs,
-  startPage,
-  until,
-};
+export { bounded, chromium, delay, directory, launch, media, native, page, peerArgs, startPage, until };
 
 if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
+  process.argv[1]
+  && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
 ) {
   for (const kind of (
     process.env.HANDOFF_SCENARIOS || "native,browser,mixed"

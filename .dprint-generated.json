@@ -1,0 +1,6 @@
+{
+  "plugins": [
+    "npm:@dprint/typescript@0.103.4",
+    "npm:dprint-plugin-markup@0.28.0"
+  ]
+}

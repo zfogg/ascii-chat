@@ -41,8 +41,7 @@ class PcmPlaybackProcessor extends AudioWorkletProcessor {
       for (let i = skip; i < frames; i++) {
         const index = (this.read + this.count) % this.channels[0].length;
         this.channels[0][index] = samples[i * channels];
-        this.channels[1][index] =
-          samples[i * channels + (channels === 2 ? 1 : 0)];
+        this.channels[1][index] = samples[i * channels + (channels === 2 ? 1 : 0)];
         this.count++;
       }
     };

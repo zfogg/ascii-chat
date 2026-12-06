@@ -34,23 +34,33 @@ find_package(Git QUIET)
 set(ASCIICHAT_SOURCE_DIR "${ASCII_CHAT_SOURCE_DIR}")
 include("${ASCII_CHAT_SOURCE_DIR}/cmake/install/ProtocolVersion.cmake")
 set_property(
-  DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-  "${ASCII_CHAT_SOURCE_DIR}/cmake/install/ProtocolVersion.txt")
+  DIRECTORY
+  APPEND
+  PROPERTY
+    CMAKE_CONFIGURE_DEPENDS
+    "${ASCII_CHAT_SOURCE_DIR}/cmake/install/ProtocolVersion.txt")
 protocol_version_detect()
 set(ASCII_CHAT_PROTOCOL_VERSION "${ASCIICHAT_PROTOCOL_VERSION_TAG}")
 if(GIT_EXECUTABLE)
   execute_process(
-    COMMAND "${GIT_EXECUTABLE}" describe --tags --long --dirty --match
-            "${ASCIICHAT_PROTOCOL_VERSION_TAG}"
+    COMMAND
+      "${GIT_EXECUTABLE}"
+      describe
+      --tags
+      --long
+      --dirty
+      --match
+      "${ASCIICHAT_PROTOCOL_VERSION_TAG}"
     WORKING_DIRECTORY "${ASCII_CHAT_SOURCE_DIR}"
-    OUTPUT_VARIABLE protocol_version_description
-    OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+    OUTPUT_VARIABLE
+      protocol_version_description OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
   if(protocol_version_description)
     set(ASCII_CHAT_PROTOCOL_VERSION "${protocol_version_description}")
   endif()
 endif()
 
-# Include the tag, commit distance, and abbreviated hash for each release family.
+# Include the tag, commit distance, and abbreviated hash for each release
+# family.
 if(NOT DEFINED ASCII_CHAT_VERSION OR ASCII_CHAT_VERSION STREQUAL "")
   execute_process(
     COMMAND

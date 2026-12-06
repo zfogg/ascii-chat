@@ -1,16 +1,5 @@
-import {
-  BrowserSession,
-  ConnectionState,
-  PacketType,
-  type ParsedPacket,
-  processClientEvent,
-} from "../wasm/client";
-import {
-  AcdsType,
-  type JoinedSession,
-  parseSignal,
-  signalPacket,
-} from "./acdsProtocol";
+import { BrowserSession, ConnectionState, PacketType, type ParsedPacket, processClientEvent } from "../wasm/client";
+import { AcdsType, type JoinedSession, parseSignal, signalPacket } from "./acdsProtocol";
 import { BrowserHostRuntime } from "./BrowserHostRuntime";
 import { ClientConnection } from "./ClientConnection";
 import { DiscoveryProtocol } from "./DiscoveryProtocol";
@@ -19,10 +8,7 @@ import { HandoffProtocol } from "./HandoffProtocol";
 import { OutboundQueue } from "./OutboundQueue";
 import type { ClientSession } from "./Transport";
 import { WebRTCBridge } from "./WebRTCBridge";
-import {
-  type DiscoveryOptions,
-  discoveryRTCConfiguration,
-} from "./WebRTCSession";
+import { type DiscoveryOptions, discoveryRTCConfiguration } from "./WebRTCSession";
 
 const HOST_START_TIMEOUT_MS = 30_000;
 
@@ -97,26 +83,22 @@ export class BrowserHostSession implements ClientSession {
       if (state === ConnectionState.CONNECTED && !requested) {
         requested = true;
         try {
-          this.discovery = new DiscoveryProtocol((type, payload) =>
-            this.signaling.sendPacket(type, payload),
-          );
+          this.discovery = new DiscoveryProtocol((type, payload) => this.signaling.sendPacket(type, payload));
           this.discovery.enter(true, "", this.options.password);
         } catch (error) {
           this.fail(error);
         }
       } else if (
-        (requested && state === ConnectionState.CONNECTING) ||
-        state === ConnectionState.ERROR ||
-        state === ConnectionState.DISCONNECTED
+        (requested && state === ConnectionState.CONNECTING)
+        || state === ConnectionState.ERROR
+        || state === ConnectionState.DISCONNECTED
       ) {
         this.fail(new Error("Discovery connection closed."));
       }
     });
     this.signaling.onPacketReceived((packet, payload) => {
       this.queue = this.queue
-        .then(() =>
-          this.closed ? undefined : this.signal(packet.type, payload),
-        )
+        .then(() => this.closed ? undefined : this.signal(packet.type, payload))
         .catch((error) => this.fail(error));
     });
     try {
@@ -192,10 +174,10 @@ export class BrowserHostSession implements ClientSession {
                     bytes.byteLength,
                   ).getUint16(8, false);
                   if (
-                    type !== PacketType.IMAGE_FRAME &&
-                    type !== PacketType.ASCII_FRAME &&
-                    type !== PacketType.IMAGE_FRAME_H264 &&
-                    type !== PacketType.IMAGE_FRAME_H265
+                    type !== PacketType.IMAGE_FRAME
+                    && type !== PacketType.ASCII_FRAME
+                    && type !== PacketType.IMAGE_FRAME_H264
+                    && type !== PacketType.IMAGE_FRAME_H265
                   ) {
                     throw new Error("Reliable outbound queue is congested");
                   }
@@ -252,18 +234,18 @@ export class BrowserHostSession implements ClientSession {
       }
       await this.startHosting();
     } else if (
-      (type === AcdsType.SDP || type === AcdsType.ICE) &&
-      this.joined
+      (type === AcdsType.SDP || type === AcdsType.ICE)
+      && this.joined
     ) {
       if (
-        payload.length < 50 ||
-        !this.joined.sessionId.every((v, i) => payload[i] === v)
+        payload.length < 50
+        || !this.joined.sessionId.every((v, i) => payload[i] === v)
       ) {
         return;
       }
       if (
-        payload.subarray(32, 48).some(Boolean) &&
-        !this.joined.participantId.every((v, i) => payload[32 + i] === v)
+        payload.subarray(32, 48).some(Boolean)
+        && !this.joined.participantId.every((v, i) => payload[32 + i] === v)
       ) {
         return;
       }
@@ -292,13 +274,11 @@ export class BrowserHostSession implements ClientSession {
             );
           }
         };
-        pc.ondatachannel = ({ channel }) =>
-          this.attachPeerChannel(key, remote, channel);
+        pc.ondatachannel = ({ channel }) => this.attachPeerChannel(key, remote, channel);
         remote.crypto = await BrowserSession.create(
           {
             ...this.options.cryptoOptions,
-            password:
-              this.options.cryptoOptions?.password || this.options.password,
+            password: this.options.cryptoOptions?.password || this.options.password,
           },
           this.options.applicationEncryption,
           true,
@@ -322,8 +302,8 @@ export class BrowserHostSession implements ClientSession {
           throw new Error("Expected a participant offer.");
         }
         if (
-          !peer.channel &&
-          description.sdp?.split(/\r?\n/).includes('a=dcmap:0 label="acip"')
+          !peer.channel
+          && description.sdp?.split(/\r?\n/).includes("a=dcmap:0 label=\"acip\"")
         ) {
           const channel = peer.pc.createDataChannel("acip", {
             negotiated: true,
@@ -426,9 +406,9 @@ export class BrowserHostSession implements ClientSession {
   private localKeyframes = new Set<number>();
   needsKeyframe(type: number): boolean {
     return (
-      (type === PacketType.IMAGE_FRAME_H264 ||
-        type === PacketType.IMAGE_FRAME_H265) &&
-      !this.localKeyframes.has(type)
+      (type === PacketType.IMAGE_FRAME_H264
+        || type === PacketType.IMAGE_FRAME_H265)
+      && !this.localKeyframes.has(type)
     );
   }
   sendPacket(type: number, payload: Uint8Array) {
@@ -443,15 +423,13 @@ export class BrowserHostSession implements ClientSession {
       ...Array.from(
         this.peers.values(),
         (peer) =>
-          (peer.bridge?.getBufferedAmount() ?? 0) +
-          (peer.outbound?.snapshot().applicationBytes ?? 0),
+          (peer.bridge?.getBufferedAmount() ?? 0)
+          + (peer.outbound?.snapshot().applicationBytes ?? 0),
       ),
     );
   }
   getUploadFeedback() {
-    const snapshots = Array.from(this.peers.values(), (peer) =>
-      peer.outbound?.snapshot(),
-    );
+    const snapshots = Array.from(this.peers.values(), (peer) => peer.outbound?.snapshot());
     return {
       bufferedBytes: this.getBufferedAmount(),
       oldestFrameAgeMs: Math.max(

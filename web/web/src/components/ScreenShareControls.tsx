@@ -25,11 +25,9 @@ export function ScreenShareControls({ capture, disabled = false }: Props) {
       </button>
       <HelpIcon
         label="Share screen"
-        text={
-          capture.supported
-            ? "Choose a tab, window, or desktop. Audio is shared when offered by the browser picker."
-            : "Screen sharing requires a supported browser and HTTPS or localhost."
-        }
+        text={capture.supported
+          ? "Choose a tab, window, or desktop. Audio is shared when offered by the browser picker."
+          : "Screen sharing requires a supported browser and HTTPS or localhost."}
       />
       {(capture.active || capture.selecting) && (
         <button

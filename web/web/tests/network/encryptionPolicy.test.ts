@@ -80,12 +80,11 @@ vi.mock("../../src/wasm/client", async (importOriginal) => ({
       return {
         code: 0,
         state: ConnectionState.CONNECTED,
-        mode:
-          event["encryption"] === -1
-            ? event["wss"]
-              ? 0
-              : 1
-            : event["encryption"],
+        mode: event["encryption"] === -1
+          ? event["wss"]
+            ? 0
+            : 1
+          : event["encryption"],
       };
     }
     if (event["type"] === "set-server") {
@@ -102,10 +101,12 @@ describe("WebSocket encryption defaults", () => {
     vi.clearAllMocks();
     beginHandshake.mockReturnValue(0);
   });
-  it.each([
-    ["ws://localhost:27226", true],
-    ["wss://example.com", false],
-  ] as const)("%s uses the correct default", async (serverUrl, encrypted) => {
+  it.each(
+    [
+      ["ws://localhost:27226", true],
+      ["wss://example.com", false],
+    ] as const,
+  )("%s uses the correct default", async (serverUrl, encrypted) => {
     const connection = new ClientConnection({ serverUrl });
     const states: ConnectionState[] = [];
     connection.onStateChange((state) => states.push(state));
@@ -116,8 +117,7 @@ describe("WebSocket encryption defaults", () => {
       vi
         .mocked(processClientEvent)
         .mock.calls.filter(
-          ([event]) =>
-            event["type"] === "send-packet" && event["encrypt"] === true,
+          ([event]) => event["type"] === "send-packet" && event["encrypt"] === true,
         ),
     ).toHaveLength(encrypted ? 1 : 0);
     expect(new DataView(sockets.sent[0]!.buffer).getUint16(8, false)).toBe(
@@ -138,17 +138,18 @@ describe("WebSocket encryption defaults", () => {
       vi
         .mocked(processClientEvent)
         .mock.calls.filter(
-          ([event]) =>
-            event["type"] === "send-packet" && event["encrypt"] === true,
+          ([event]) => event["type"] === "send-packet" && event["encrypt"] === true,
         ),
     ).toHaveLength(1);
     connection.disconnect();
   });
 
-  it.each([
-    ["ws://localhost:27226", true, ConnectionState.CONNECTING],
-    ["wss://example.com", false, ConnectionState.CONNECTED],
-  ] as const)(
+  it.each(
+    [
+      ["ws://localhost:27226", true, ConnectionState.CONNECTING],
+      ["wss://example.com", false, ConnectionState.CONNECTED],
+    ] as const,
+  )(
     "%s starts the C discovery handshake with the encryption policy",
     async (serverUrl, supportsEncryption, expectedState) => {
       const connection = new ClientConnection({
@@ -212,9 +213,7 @@ describe("WebSocket encryption defaults", () => {
       discoveryHandshake: true,
     });
     const connecting = connection.connect();
-    await vi.waitFor(() =>
-      expect(configureClientCrypto).toHaveBeenCalledOnce(),
-    );
+    await vi.waitFor(() => expect(configureClientCrypto).toHaveBeenCalledOnce());
     expect(sockets.instances).toHaveLength(0);
     expect(sockets.sent).toHaveLength(0);
     finishConfiguration();
@@ -287,17 +286,14 @@ describe("authentication without payload encryption", () => {
         encryption: 0,
       }),
     );
-    expect(() =>
-      connection.sendPacket(PacketType.IMAGE_FRAME, new Uint8Array([1])),
-    ).toThrow("not complete");
+    expect(() => connection.sendPacket(PacketType.IMAGE_FRAME, new Uint8Array([1]))).toThrow("not complete");
     Object.assign(connection, { transportState: ConnectionState.CONNECTED });
     connection.sendPacket(PacketType.IMAGE_FRAME, new Uint8Array([1]));
     expect(
       vi
         .mocked(processClientEvent)
         .mock.calls.filter(
-          ([event]) =>
-            event["type"] === "send-packet" && event["encrypt"] === true,
+          ([event]) => event["type"] === "send-packet" && event["encrypt"] === true,
         ),
     ).toHaveLength(0);
     connection.disconnect();

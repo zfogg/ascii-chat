@@ -1,25 +1,12 @@
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import {
   buildCapabilitiesPacket,
   buildImageFrameH265Payload,
   buildImageFramePayload,
 } from "../../src/network/packetBuilders";
-import {
-  getVideoEncoding,
-  selectVideoEncoder,
-} from "../../src/network/videoEncoding";
+import { getVideoEncoding, selectVideoEncoder } from "../../src/network/videoEncoding";
 import { VideoUploadEncoder as H265Encoder } from "../../src/network/VideoUploadEncoder";
-import {
-  parseVideoUploadTarget,
-  videoUploadDimensions,
-} from "../../src/network/VideoUploadTarget";
+import { parseVideoUploadTarget, videoUploadDimensions } from "../../src/network/VideoUploadTarget";
 
 class FakeEncoder {
   static instances: FakeEncoder[] = [];
@@ -50,8 +37,7 @@ class FakeEncoder {
     );
   }
 }
-const frame = (width = 320, height = 240) =>
-  ({ displayWidth: width, displayHeight: height }) as VideoFrame;
+const frame = (width = 320, height = 240) => ({ displayWidth: width, displayHeight: height }) as VideoFrame;
 
 beforeEach(() => {
   FakeEncoder.instances = [];
@@ -150,9 +136,8 @@ describe("server upload targets", () => {
 describe("HEVC uploads", () => {
   it("uses a software-capable H.264 configuration when hardware is unavailable", async () => {
     FakeEncoder.isConfigSupported.mockImplementation(async (config) => ({
-      supported:
-        config.codec.startsWith("avc1") &&
-        config.hardwareAcceleration !== "prefer-hardware",
+      supported: config.codec.startsWith("avc1")
+        && config.hardwareAcceleration !== "prefer-hardware",
       config,
     }));
     const encoder = await selectVideoEncoder("auto", 300, 150, 60, vi.fn());

@@ -14,11 +14,11 @@
  * keeping only the latest pending run.
  *
  * Native compilation waits for workflow validation, patch whitespace and changed
- * C/C++ formatting checks. Browser tests wait for web type/lint and unit checks.
+ * dprint checks on changed source and documentation files. Browser tests wait for web type/lint and unit checks.
  * Web and container workflows use input-specific path filters; shared native
  * headers, dependencies and build configuration still trigger native checks.
  *
- * The **Format code on master** workflow installs the latest dprint release on
+ * The **Format code on master** workflow installs the repository's pinned dprint release on
  * each run and formats the files covered by the root `dprint.json`. It commits
  * formatting changes to `master` with `[skip ci]`. If another push advances
  * `master`, it reruns the formatter on the new tip before retrying. A manual

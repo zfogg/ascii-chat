@@ -23,14 +23,13 @@ export async function measure(
   return page.evaluate(
     ({ workload, repeats }) => {
       const renderer = window.__boundary.renderer;
-      const frame =
-        workload === "empty"
-          ? ""
-          : workload === "short" || workload === "zalgo"
-            ? "ascii"
-            : workload === "long"
-              ? "x".repeat(800)
-              : "frame";
+      const frame = workload === "empty"
+        ? ""
+        : workload === "short" || workload === "zalgo"
+        ? "ascii"
+        : workload === "long"
+        ? "x".repeat(800)
+        : "frame";
       const zalgo = workload === "zalgo" ? 1 : 0;
       const fn = () => renderer.render(frame, zalgo);
       const warmup = fn();

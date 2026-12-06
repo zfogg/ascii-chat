@@ -27,8 +27,8 @@ const state = vi.hoisted(() => ({
         return { code: 0, outputs: [], state: 1 };
       }
       if (
-        event.type === "quic-event" &&
-        (event.operation === "seal" || event.operation === "open")
+        event.type === "quic-event"
+        && (event.operation === "seal" || event.operation === "open")
       ) {
         const opened = event.packet!.slice(22);
         return {

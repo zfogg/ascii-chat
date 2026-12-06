@@ -2,18 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import {
-  bounded,
-  chromium,
-  delay,
-  directory,
-  launch,
-  media,
-  native,
-  page,
-  peerArgs,
-  until,
-} from "./run-handoff.mjs";
+import { bounded, chromium, delay, directory, launch, media, native, page, peerArgs, until } from "./run-handoff.mjs";
 
 // Browser-only and native-host -> browser-successor audio continuity. Every round
 // adds a replacement, prepares it, kills the current host and checks both survivors.
@@ -26,15 +15,14 @@ const losses = Number(process.env.HANDOFF_LOSSES || 3);
 const dwell = Number(process.env.HANDOFF_DWELL_MS || 30000);
 assert(Number.isInteger(losses) && losses >= 2 && losses <= 20);
 assert(Number.isFinite(dwell) && dwell >= 1000);
-const turn =
-  route === "relay"
-    ? {
-        iceTransportPolicy: "relay",
-        turnServers: [process.env.HANDOFF_TURN_URL],
-        turnUsername: process.env.HANDOFF_TURN_USERNAME,
-        turnCredential: process.env.HANDOFF_TURN_PASSWORD,
-      }
-    : {};
+const turn = route === "relay"
+  ? {
+    iceTransportPolicy: "relay",
+    turnServers: [process.env.HANDOFF_TURN_URL],
+    turnUsername: process.env.HANDOFF_TURN_USERNAME,
+    turnCredential: process.env.HANDOFF_TURN_PASSWORD,
+  }
+  : {};
 if (route === "relay") {
   assert(
     turn.turnServers[0] && turn.turnUsername && turn.turnCredential,
@@ -46,9 +34,9 @@ const nativeFps = Number(process.env.HANDOFF_NATIVE_FPS || 20);
 const promotionDelay = Number(process.env.HANDOFF_PROMOTION_DELAY_MS || 0);
 assert(Number.isInteger(nativeFps) && nativeFps >= 1 && nativeFps <= 120);
 assert(
-  Number.isInteger(promotionDelay) &&
-    promotionDelay >= 0 &&
-    promotionDelay <= 10000,
+  Number.isInteger(promotionDelay)
+    && promotionDelay >= 0
+    && promotionDelay <= 10000,
 );
 const snapshot = (p) =>
   p.evaluate(() => ({
@@ -77,14 +65,14 @@ async function routes(p) {
     async () => {
       const pairs = await p.evaluate(() => window.handoffProbe.routes());
       return (
-        pairs.length &&
-        pairs.every(
+        pairs.length
+        && pairs.every(
           (pair) =>
-            pair.state === "succeeded" &&
-            pair.bytesReceived > 0 &&
-            pair.bytesSent > 0,
-        ) &&
-        pairs
+            pair.state === "succeeded"
+            && pair.bytesReceived > 0
+            && pair.bytesSent > 0,
+        )
+        && pairs
       );
     },
     30000,
@@ -98,11 +86,13 @@ async function routes(p) {
   }
   return value;
 }
-for (const [index, kind] of (
-  process.env.HANDOFF_AUDIO_SCENARIOS || "browser,mixed"
-)
-  .split(",")
-  .entries()) {
+for (
+  const [index, kind] of (
+    process.env.HANDOFF_AUDIO_SCENARIOS || "browser,mixed"
+  )
+    .split(",")
+    .entries()
+) {
   assert(["browser", "mixed"].includes(kind));
   const base = Number(process.env.HANDOFF_PORT || 31000) + index * 20;
   const label = `${kind}-audio-${route}`;
@@ -136,11 +126,10 @@ for (const [index, kind] of (
             const send = this.postMessage.bind(this);
             this.postMessage = (message, ...args) => {
               if (
-                message?.kind === "init" &&
-                window.handoffProbe.migrations > 0
+                message?.kind === "init"
+                && window.handoffProbe.migrations > 0
               ) {
-                window.handoffDelayedPromotions =
-                  (window.handoffDelayedPromotions || 0) + 1;
+                window.handoffDelayedPromotions = (window.handoffDelayedPromotions || 0) + 1;
                 setTimeout(() => send(message, ...args), delayMs);
               } else send(message, ...args);
             };
@@ -279,8 +268,8 @@ for (const [index, kind] of (
           for (const candidate of survivors) {
             const prepared = await candidate.p.evaluate(
               () =>
-                window.handoffProbe.status ===
-                `Successor prepared: ${window.handoffProbe.participant}`,
+                window.handoffProbe.status
+                === `Successor prepared: ${window.handoffProbe.participant}`,
             );
             if (prepared) return candidate;
           }

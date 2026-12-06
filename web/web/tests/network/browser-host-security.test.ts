@@ -207,8 +207,7 @@ it("presents a reporting participant error without retiring the host", async () 
     turnServers: [],
   });
   const reports: Array<{ title: string }> = [];
-  const listener = (event: Event) =>
-    reports.push((event as CustomEvent).detail);
+  const listener = (event: Event) => reports.push((event as CustomEvent).detail);
   window.addEventListener("ascii-chat:error", listener);
   const ready = host.connect();
   harness.packet({ type: 1 }, new Uint8Array());
