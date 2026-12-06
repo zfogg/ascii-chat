@@ -194,7 +194,7 @@ void client_video_test_capture_selection_prioritizes_url_then_stdin_file_test_pa
     REQUIRE((capture_init()) == (0));
     const media_source_type_t expected[] = {MEDIA_SOURCE_FILE, MEDIA_SOURCE_STDIN, MEDIA_SOURCE_FILE, MEDIA_SOURCE_TEST, MEDIA_SOURCE_WEBCAM};
     REQUIRE((chosen_config.type) == (expected[scenario]));
-    REQUIRE((chosen_config.target_fps) == (scenario ? 60 : 144));
+    REQUIRE((chosen_config.target_fps) == (scenario ? 60 : CAPTURE_TARGET_FPS));
     REQUIRE(chosen_config.resize_for_network);
     REQUIRE(chosen_config.enable_audio);
     REQUIRE(chosen_config.audio_fallback_to_mic);

@@ -230,7 +230,7 @@ void media_callbacks_test_error_callback_retains_a_bounded_message_and_requests_
   REQUIRE(strcmp((ui.error), ("Unknown discovery error")) == 0);
   REQUIRE((ui.error_code) == (ERROR_NETWORK));
   REQUIRE((exits) == (1));
-  char large[700];
+  char large[sizeof(ui.error) + 1];
   memset(large, 'x', sizeof(large) - 1);
   large[sizeof(large) - 1] = 0;
   on_discovery_error(ERROR_AUDIO, large, &ui);

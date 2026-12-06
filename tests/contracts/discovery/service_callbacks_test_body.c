@@ -189,12 +189,14 @@ void discovery_service_callbacks_test_setup(void) {
   log_init(NULL, LOG_DEV, false, false);
   log_set_terminal_output(false);
   errno_suppress(true);
+  REQUIRE(socket_init() == ASCIICHAT_OK);
   REQUIRE((options_state_init()) == (ASCIICHAT_OK));
 }
 void discovery_service_callbacks_test_teardown(void) {
   if (authority_ready)
     acds_server_shutdown(&authority);
   network_server_destroy(&service_network);
+  socket_cleanup();
   options_state_destroy();
   CLEAR_ERRNO_ALL();
   log_destroy();

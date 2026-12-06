@@ -1,5 +1,6 @@
 #include <stdatomic.h>
 #include <exception>
+#include <memory>
 #include "client/connection_internal.h"
 #include "client/display.h"
 #include "client/keepalive.h"
@@ -56,7 +57,12 @@ static bool connected(acip_transport_t *transport) {
 static const acip_transport_methods_t methods = {.send = capture_send, .is_connected = connected};
 static acip_transport_t transport = {.methods = &methods};
 struct ClientTransportFixture {
-  client_connection_t connection{};
+private:
+  // The connection owns large buffers that can exceed the default Windows stack.
+  std::unique_ptr<client_connection_t> connection_storage = std::make_unique<client_connection_t>();
+
+public:
+  client_connection_t &connection = *connection_storage;
 
   ClientTransportFixture() {
     log_init(NULL, LOG_DEV, false, false);
@@ -304,8 +310,9 @@ TEST_CASE_METHOD(ClientTransportFixture,
       uint16_t width, height;
       memcpy(&width, records[c * 2 + i].data + 1, sizeof(width));
       memcpy(&height, records[c * 2 + i].data + 3, sizeof(height));
-      REQUIRE((NET_TO_HOST_U16(width)) == (64));
-      REQUIRE((NET_TO_HOST_U16(height)) == (32));
+      // HEVC scales small frames up to its minimum size while retaining aspect ratio.
+      REQUIRE(NET_TO_HOST_U16(width) == (codecs[c] == VIDEO_CODEC_H265 ? 360 : 64));
+      REQUIRE(NET_TO_HOST_U16(height) == (codecs[c] == VIDEO_CODEC_H265 ? 180 : 32));
     }
     h265_encoder_destroy(connection.video_encoder);
     connection.video_encoder = NULL;

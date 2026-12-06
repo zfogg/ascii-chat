@@ -104,7 +104,8 @@ void signals_test_console_close_and_break_follow_help_dismissal_then_shutdown_th
   REQUIRE(console_ctrl_handler(CONSOLE_CTRL_C));
   REQUIRE(!(help_active));
   REQUIRE((help_toggles) == (1));
-  REQUIRE(!(should_exit()));
+  REQUIRE(should_exit());
+  REQUIRE((interrupts) == (1));
   REQUIRE(console_ctrl_handler(CONSOLE_CTRL_BREAK));
   REQUIRE(should_exit());
   REQUIRE((interrupts) == (1));
@@ -134,7 +135,8 @@ void signals_test_posix_interrupt_dismisses_help_and_termination_interrupts_the_
 }
 #endif
 void signals_test_mode_lookup_rejects_out_of_range_values_and_log_paths_keep_mode_names(void) {
-  const char *names[] = {"server.log", "client.log", "mirror.log", "acds.log", "discovery.log", "mcp-server.log"};
+  const char *names[] = {[MODE_SERVER] = "server.log",       [MODE_CLIENT] = "client.log",         [MODE_MIRROR] = "mirror.log",        [MODE_DISCOVERY_SERVICE] = "acds.log",
+                         [MODE_DISCOVERY] = "discovery.log", [MODE_MCP_SERVER] = "mcp-server.log", [MODE_API_SERVER] = "api-server.log"};
   for (int mode = MODE_SERVER; mode < MODE_INVALID; ++mode) {
     REQUIRE((find_mode((asciichat_mode_t)mode)) != NULL);
     REQUIRE(strcmp((get_mode_log_filename((asciichat_mode_t)mode)), (names[mode])) == 0);

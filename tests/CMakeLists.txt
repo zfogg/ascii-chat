@@ -293,6 +293,7 @@ function(asciichat_configure_contract target)
     endif()
   endforeach()
   if(_contract_sources MATCHES "_body\\.c(;|$)")
+    set_property(TARGET ${target} PROPERTY ASCIICHAT_C_CONTRACT TRUE)
     target_sources(
       ${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/catch2_c_assertions.cpp")
     # Fatal Catch2 assertions unwind through C fixture code on the test thread.
@@ -324,9 +325,19 @@ endfunction()
 
 function(asciichat_add_contract_test name target)
   set_property(DIRECTORY APPEND PROPERTY ASCIICHAT_CONTRACT_TESTS ${name})
-  add_test(
-    NAME ${name}
-    COMMAND ${target} --reporter junit::out=${TEST_XML_DIR}/${name}.xml)
+  get_target_property(_c_contract ${target} ASCIICHAT_C_CONTRACT)
+  if(_c_contract)
+    # These fixtures relied on Criterion running each case in its own process.
+    add_test(
+      NAME ${name}
+      COMMAND ${ASCIICHAT_PYTHON3_EXECUTABLE}
+              "${CMAKE_CURRENT_SOURCE_DIR}/python/tools/run_catch2_isolated.py"
+              $<TARGET_FILE:${target}> "${TEST_XML_DIR}/${name}.xml")
+  else()
+    add_test(
+      NAME ${name}
+      COMMAND ${target} --reporter junit::out=${TEST_XML_DIR}/${name}.xml)
+  endif()
   asciichat_fail_on_lsan_report(${name})
   set_tests_properties(
     ${name}
@@ -2022,10 +2033,6 @@ if(BUILD_TESTS)
     discovery-session-process
     ${CMAKE_SOURCE_DIR}/tests/python/tools/run_discovery_catch2.py
     $<TARGET_FILE:test-discovery-session-process>
-    --jobs
-    1
-    --timeout
-    30
     --reporter
     junit::out=${TEST_XML_DIR}/discovery-session-process.xml)
   set_tests_properties(
@@ -2574,10 +2581,6 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
     NAME discovery-nat-refresh
     COMMAND
       test-nat-refresh
-      --jobs
-      1
-      --timeout
-      30
       --reporter
       junit::out=${TEST_XML_DIR}/discovery-nat-refresh.xml)
   asciichat_fail_on_lsan_report(discovery-nat-refresh)

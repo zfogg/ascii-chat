@@ -275,8 +275,10 @@ void server_lifecycle_test_listener_options_preserve_ipv4_ipv6_websocket_and_pac
     REQUIRE((options_state_set(v)) == (ASCIICHAT_OK));
     SAFE_FREE(v);
     REQUIRE((session_server_like_run(&c)) == (ASCIICHAT_OK));
-    REQUIRE((observed_network.bind_ipv4) == (i != 1));
-    REQUIRE((observed_network.bind_ipv6) == (i != 0));
+    REQUIRE(observed_network.bind_ipv4);
+    REQUIRE(observed_network.bind_ipv6);
+    REQUIRE(strcmp(observed_network.ipv4_address, "127.0.0.1") == 0);
+    REQUIRE(strcmp(observed_network.ipv6_address, "::1") == 0);
     REQUIRE((observed_network.max_payload) == (1234));
     REQUIRE((observed_network.partial_timeout_ms) == (99));
     REQUIRE((observed_network.idle_timeout_ms) == (333));

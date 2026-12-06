@@ -16,6 +16,8 @@ _test_sys.path.insert(
     ),
 )
 import _environment  # noqa: F401
+
+_test_sys.path.insert(0, str(_TestPath(__file__).resolve().parents[1]))
 from ascii_chat_tests.cli import clean_environment
 
 from pathlib import Path
