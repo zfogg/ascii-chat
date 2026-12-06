@@ -28,6 +28,12 @@ function(asciichat_configure_rnp)
   # the build of the pinned dependency.
   block()
     set(DISABLE_WERROR ON)
+    # Clang's GNU frontend can target the MSVC ABI without setting CMake's
+    # MSVC variable. json-c uses the pointer-sized Windows SSIZE_T in that ABI.
+    if(WIN32 AND CMAKE_C_COMPILER_TARGET MATCHES "-windows-msvc")
+      set(HAVE_SIZEOF_SSIZE_T TRUE)
+      set(SIZEOF_SSIZE_T "${CMAKE_SIZEOF_VOID_P}")
+    endif()
     fetchcontent_makeavailable(asciichat_json_c)
   endblock()
   add_library(JSON-C::JSON-C ALIAS json-c)
