@@ -186,10 +186,13 @@ function(asciichat_configure_quic)
     # static triplet, pass the release import libraries explicitly too;
     # OPENSSL_SSL_LIBRARY may otherwise be a CMake optimized/debug list,
     # which cannot be represented by a child FILEPATH cache entry.
-    set(_quic_vcpkg_root "${ASCIICHAT_DEPS_CACHE_ROOT}/vcpkg")
+    set(_quic_vcpkg_root "${VCPKG_INSTALLED_DIR}")
+    if(NOT _quic_vcpkg_root)
+      set(_quic_vcpkg_root "${ASCIICHAT_DEPS_CACHE_ROOT}/vcpkg")
+    endif()
     set(_quic_vcpkg_debug_libdir
         "${_quic_vcpkg_root}/${VCPKG_TARGET_TRIPLET}/debug/lib")
-    if(_quic_shared)
+    if(_quic_shared AND NOT VCPKG_BUILD_TYPE STREQUAL "release")
       set(_quic_ssl_file "${_quic_vcpkg_debug_libdir}/libssl.lib")
       set(_quic_crypto_file "${_quic_vcpkg_debug_libdir}/libcrypto.lib")
     else()
