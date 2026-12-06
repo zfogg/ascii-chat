@@ -932,6 +932,8 @@ ascii_otel_operation_t ascii_otel_failure_operation(asciichat_error_t code,
   if (code == ERROR_NETWORK_PROTOCOL || code == ERROR_NETWORK_SIZE ||
       code == ERROR_UNKNOWN_PACKET)
     return ASCII_OTEL_FAILURE_PROTOCOL;
+  if (code == ERROR_FILE_OPERATION || code == ERROR_FILE_NOT_FOUND)
+    return ASCII_OTEL_FAILURE_FILESYSTEM;
   if ((code >= ERROR_SESSION_NOT_FOUND && code <= ERROR_SESSION_FULL) ||
       code == ERROR_ACDS_STRING_TAKEN || code == ERROR_ACDS_STRING_INVALID ||
       (origin && !strncmp(origin, "ascii-chat.discovery.", 21)))
@@ -958,6 +960,8 @@ void ascii_otel_error_code(asciichat_error_t code, const char *message) {
   const char *category = operation == ASCII_OTEL_FAILURE_CRYPTO ? "crypto"
                          : operation == ASCII_OTEL_FAILURE_PROTOCOL
                              ? "protocol"
+                         : operation == ASCII_OTEL_FAILURE_FILESYSTEM
+                             ? "filesystem"
                              : "discovery";
   gotel_context_t parent = ascii_otel_context();
   ascii_otel_scope_t report
