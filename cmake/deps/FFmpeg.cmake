@@ -19,6 +19,11 @@ function(asciichat_configure_ffmpeg)
 
   # iOS build: Build from source for iOS cross-compilation
   if(PLATFORM_IOS)
+    include(ProcessorCount)
+    processorcount(_ios_ffmpeg_jobs)
+    if(NOT _ios_ffmpeg_jobs)
+      set(_ios_ffmpeg_jobs 1)
+    endif()
     message(
       STATUS
         "Configuring ${BoldBlue}FFmpeg${ColorReset} from source (iOS cross-compile)..."
@@ -78,7 +83,7 @@ function(asciichat_configure_ffmpeg)
         BUILD_ALWAYS 0
         CONFIGURE_COMMAND
           bash -c
-          "cd <SOURCE_DIR> && PKG_CONFIG_PATH= PKG_CONFIG_LIBDIR='${X265_PREFIX}/lib/pkgconfig' ./configure \
+          "cd '<SOURCE_DIR>' && env -u LDFLAGS -u CPPFLAGS -u CFLAGS -u CXXFLAGS -u CPATH -u LIBRARY_PATH SDKROOT='${IOS_SDK_PATH}' PKG_CONFIG_PATH= PKG_CONFIG_LIBDIR='${X265_PREFIX}/lib/pkgconfig' ./configure \
                 --prefix=${FFMPEG_PREFIX} \
                 --enable-cross-compile \
                 --target-os=darwin \
@@ -86,9 +91,9 @@ function(asciichat_configure_ffmpeg)
                 --extra-libs=-lc++ \
                 --arch=${CMAKE_OSX_ARCHITECTURES} \
                 --cc='${CMAKE_C_COMPILER}' \
-                --sysroot=${IOS_SDK_PATH} \
-                --extra-cflags='-target ${_ios_compiler_target}' \
-                --extra-ldflags='-target ${_ios_compiler_target}' \
+                --sysroot='${IOS_SDK_PATH}' \
+                --extra-cflags='-isysroot ${IOS_SDK_PATH} -target ${_ios_compiler_target}' \
+                --extra-ldflags='-isysroot ${IOS_SDK_PATH} -target ${_ios_compiler_target}' \
                 --enable-static \
                 --disable-shared \
                 --enable-pic \
@@ -111,7 +116,7 @@ function(asciichat_configure_ffmpeg)
                 --enable-parser=h264,hevc,vp8,vp9,av1,mpeg4video,aac,mpegaudio \
                 --enable-swscale \
                 --enable-swresample"
-        BUILD_COMMAND bash -c "cd <SOURCE_DIR> && make -j"
+        BUILD_COMMAND bash -c "cd <SOURCE_DIR> && make -j${_ios_ffmpeg_jobs}"
         INSTALL_COMMAND bash -c "cd <SOURCE_DIR> && make install"
         BUILD_BYPRODUCTS
           ${FFMPEG_PREFIX}/lib/libavformat.a ${FFMPEG_PREFIX}/lib/libavcodec.a
