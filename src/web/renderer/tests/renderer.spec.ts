@@ -1,6 +1,8 @@
 /// <reference types="node" />
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 test("renderer WASM does not embed oversized zero-filled buffers", () => {
   const wasm = readFileSync("dist/renderer.wasm");
@@ -387,22 +389,23 @@ test("shared rendering constants match the native definitions", async ({ page })
     ),
     "utf8",
   );
+  const artifacts = resolve(
+    fileURLToPath(new URL("../../../../", import.meta.url)),
+    process.env.ASCII_CHAT_WASM_ARTIFACT_DIR ?? "build/web",
+  );
   const palette = readFileSync(
-    new URL(
-      "../../../../include/ascii-chat/video/ascii/palette.h",
-      import.meta.url,
-    ),
+    resolve(artifacts, "raplace/generated/ascii-chat/options/value.h"),
     "utf8",
   );
   const options = readFileSync(
     new URL(
-      "../../../../lib/options/options.h",
+      "../../../../include/ascii-chat/options/options.h",
       import.meta.url,
     ),
     "utf8",
   );
   const render = readFileSync(
-    new URL("../../../../include/ascii-chat/video/ascii/render/render.h", import.meta.url),
+    new URL("../../../../include/ascii-chat/video/ascii/render/types.h", import.meta.url),
     "utf8",
   );
   await page.goto("/");
@@ -466,13 +469,10 @@ test("shared rendering constants match the native definitions", async ({ page })
   if (!paletteLimit) throw new Error("Missing native palette buffer size");
   expect(values.MAX_CUSTOM_PALETTE_BYTES).toBe(Number(paletteLimit[1]) - 1);
   for (const [key, value] of Object.entries(values.defaultPalettes)) {
-    const match = palette.match(
-      new RegExp(
-        "#define PALETTE_CHARS_" + key.toUpperCase() + "\\s+\"([^\"]*)\"",
-      ),
-    );
-    if (!match) throw new Error("Missing native palette " + key);
-    expect(value).toBe(match[1]);
+    const prefix = "#define ASCIICHAT_PALETTE_CHARS_" + key.toUpperCase() + " ";
+    const definition = palette.split("\n").find((line) => line.startsWith(prefix));
+    if (!definition) throw new Error("Missing native palette " + key);
+    expect(value).toBe(JSON.parse(definition.slice(prefix.length)));
   }
 });
 
