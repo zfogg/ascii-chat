@@ -157,6 +157,23 @@
  * requires a fresh generation to resume. Local mirror previews and peers
  * that omit the capability use the original media framing.
  *
+ * @section ordered_render_dimensions Ordered ASCII render dimensions
+ *
+ * Clients advertise ACIP_CAP_ORDERED_RENDER_DIMENSIONS in the terminal
+ * capability word. A supporting server sets flag 0x20 on ASCII_FRAME and
+ * sends RENDER_DIMENSIONS immediately before the first flagged frame and
+ * before each flagged frame whose dimensions differ from the preceding one.
+ * The command carries width and height as two big-endian 32-bit words.
+ *
+ * The outbound worker pairs the command with its frame after queue
+ * coalescing. It sends both on the same reliable ordered channel without
+ * inserting any other packet between them. The receiver validates the
+ * dimensions against the next ASCII frame and applies them when it presents
+ * that frame. An announcement alone leaves the current display intact.
+ * This ordering applies to TCP, WebSocket, and WebRTC. QUIC and peers
+ * without the capability use the dimensions in each ASCII frame header.
+ * Video upload targets are negotiated independently.
+ *
  * @section discovery_video Discovery upload codecs
  *
  * ACIP 2.4 requires a discovery host to announce a nonzero VIDEO_CODEC_CAP_*

@@ -166,9 +166,15 @@ asciichat_error_t acip_send_ascii_frame_contract(
     if (encoded != ASCIICHAT_OK)
       return encoded;
   }
+  // QUIC can deliver control and media on independent streams.
+  bool ordered_dimensions =
+      transport->outbound &&
+      acip_transport_get_type(transport) != ACIP_TRANSPORT_QUIC &&
+      atomic_load_bool(&transport->send_render_dimensions);
   header.flags =
       HOST_TO_NET_U32((is_compressed ? FRAME_FLAG_IS_COMPRESSED : 0) |
-                      (settings ? FRAME_FLAG_RENDER_CONTRACT : 0));
+                      (settings ? FRAME_FLAG_RENDER_CONTRACT : 0) |
+                      (ordered_dimensions ? FRAME_FLAG_ORDERED_DIMENSIONS : 0));
 
   socket_buffer_t slices[3] = {{&header, sizeof(header)}};
   size_t count = 1;

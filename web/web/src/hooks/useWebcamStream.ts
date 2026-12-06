@@ -30,7 +30,7 @@ import { resolveCameraDeviceId } from "../utils/mediaDevicePreferences";
 import { MEDIA_DEVICE_PREFERENCES_CHANGED, type MediaDevicePreferencesChange } from "../utils/mediaDevicePreferences";
 import { orientUpload } from "../utils/orientUpload";
 import { AVState } from "../wasm/AVState";
-import { ConnectionState, PacketType } from "../wasm/client";
+import { ConnectionState, PacketType, supportsOrderedRenderDimensions } from "../wasm/client";
 import { useVideoEncodings } from "./useVideoEncodings";
 
 // Helper to compute simple frame hash
@@ -292,6 +292,7 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
           conn.videoCodecCapabilities,
           settings.renderMode,
           conn.requiresVideoUploadTarget,
+          supportsOrderedRenderDimensions(),
         ),
       );
       uploadEpochRef.current = uploadEpoch;

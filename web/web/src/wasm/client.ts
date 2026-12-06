@@ -135,6 +135,11 @@ export function supportsVideoUploadTarget(): boolean {
   );
 }
 
+export function supportsOrderedRenderDimensions(): boolean {
+  return !!clientSession
+    && getPacketTypes()["RENDER_DIMENSIONS"] === PacketType.RENDER_DIMENSIONS;
+}
+
 let wasmModule: ClientModule | null = null;
 let moduleLoading: Promise<void> | null = null;
 let keyParserWorker: Worker | null = null;

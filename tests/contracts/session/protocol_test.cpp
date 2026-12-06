@@ -1,16 +1,29 @@
 #include "session/frame_validation.h"
 #include "session/participant.h"
 #include "session/protocol.h"
+#include <algorithm>
+#include <array>
 #include <ascii-chat/audio/limits.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/network/acip/backpressure.h>
+#include <ascii-chat/network/acip/send.h>
+#include <ascii-chat/network/acip/server.h>
 #include <ascii-chat/network/compression.h>
 #include <ascii-chat/network/crc32.h>
 #include <ascii-chat/util/endian.h>
+#include <atomic>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <chrono>
+#include <condition_variable>
+#include <memory>
+#include <mutex>
 #include <options/options.h>
 #include <options/rcu.h>
 #include <string.h>
+#include <string>
+#include <thread>
+#include <vector>
 
 typedef struct {
   size_t frames, samples, decodes, pongs, controls;
@@ -706,4 +719,227 @@ extern "C" void test_session_protocol(void) {
   log_info("PASS: shared participant protocol, compressed frames, CRC, PCM, "
            "Opus bounds, error propagation and owner "
            "isolation");
+}
+
+namespace {
+constexpr packet_type_t render_dimensions_type = PACKET_TYPE_RENDER_DIMENSIONS;
+
+struct dimensions_pair {
+  uint32_t width = 0;
+  uint32_t height = 0;
+  bool operator==(const dimensions_pair &) const = default;
+};
+
+struct render_event {
+  packet_type_t type;
+  dimensions_pair size;
+};
+
+struct render_peer {
+  acip_transport_t wire{};
+  acip_frame_workspace_t server_workspace{};
+  session_protocol_t client{};
+  std::mutex mutex;
+  std::condition_variable changed;
+  std::vector<render_event> packets;
+  std::vector<dimensions_pair> rendered;
+  asciichat_error_t error = ASCIICHAT_OK;
+  bool malformed = false;
+  std::atomic<bool> blocked{false};
+  bool enqueue_pong = false;
+
+  static asciichat_error_t display(const ascii_frame_packet_t *header,
+                                   const char *text, void *ctx) {
+    auto &peer = *static_cast<render_peer *>(ctx);
+    const std::string rows(text, header->original_size);
+    size_t count = 0;
+    size_t from = 0;
+    for (size_t pos = rows.find('\n'); pos != std::string::npos;
+         pos = rows.find('\n', from)) {
+      peer.malformed |= pos - from != header->width;
+      peer.malformed |= rows.find_first_not_of('#', from) != pos;
+      ++count;
+      from = pos + 1;
+    }
+    peer.malformed |= from != rows.size() || count != header->height;
+    peer.malformed |= peer.client.rendered_dimensions.width != header->width ||
+                      peer.client.rendered_dimensions.height != header->height;
+    peer.rendered.push_back({header->width, header->height});
+    return ASCIICHAT_OK;
+  }
+
+  static asciichat_error_t send(acip_transport_t *wire, const void *data,
+                                size_t length) {
+    auto &peer = *static_cast<render_peer *>(wire->impl_data);
+    std::lock_guard lock(peer.mutex);
+    packet_header_t header;
+    if (length < sizeof(header)) {
+      peer.malformed = true;
+      return ERROR_NETWORK_PROTOCOL;
+    }
+    memcpy(&header, data, sizeof(header));
+    const auto type = static_cast<packet_type_t>(NET_TO_HOST_U16(header.type));
+    const auto *payload = static_cast<const uint8_t *>(data) + sizeof(header);
+    const size_t size = length - sizeof(header);
+    if (type == PACKET_TYPE_ASCII_FRAME || type == render_dimensions_type) {
+      uint32_t width, height;
+      if (size < sizeof(width) + sizeof(height)) {
+        peer.malformed = true;
+        return ERROR_NETWORK_PROTOCOL;
+      }
+      memcpy(&width, payload, sizeof(width));
+      memcpy(&height, payload + sizeof(width), sizeof(height));
+      peer.packets.push_back(
+          {type, {NET_TO_HOST_U32(width), NET_TO_HOST_U32(height)}});
+    } else {
+      peer.packets.push_back({type, {}});
+    }
+    const auto live = peer.client.rendered_dimensions;
+    peer.error = session_protocol_dispatch(&peer.client, type, payload, size);
+    if (type == render_dimensions_type) {
+      peer.malformed |= peer.client.rendered_dimensions.width != live.width ||
+                        peer.client.rendered_dimensions.height != live.height;
+    }
+    if (type == render_dimensions_type && peer.enqueue_pong) {
+      peer.enqueue_pong = false;
+      if (peer.error == ASCIICHAT_OK)
+        peer.error = acip_send_pong(wire);
+    }
+    peer.changed.notify_all();
+    return peer.error;
+  }
+
+  render_peer() {
+    static const acip_transport_methods_t methods = {
+        .send = send,
+        .close = [](acip_transport_t *) { return ASCIICHAT_OK; },
+        .queued_bytes = [](acip_transport_t *wire) -> size_t {
+          return static_cast<render_peer *>(wire->impl_data)->blocked.load()
+                     ? 1
+                     : 0;
+        },
+    };
+    wire.methods = &methods;
+    wire.impl_data = this;
+    atomic_store_bool(&wire.send_render_dimensions, true);
+    session_protocol_init(&client, &wire,
+                          {.on_frame = display, .context = this}, {});
+    REQUIRE(acip_outbound_create(&wire) == ASCIICHAT_OK);
+  }
+
+  ~render_peer() {
+    acip_outbound_destroy(&wire);
+    acip_frame_workspace_destroy(&server_workspace);
+  }
+
+  void queue(dimensions_pair size) {
+    const std::string row = std::string(size.width, '#') + '\n';
+    std::string text;
+    for (uint32_t i = 0; i < size.height; ++i)
+      text += row;
+    REQUIRE(acip_send_ascii_frame(&wire, &server_workspace, text.data(),
+                                  text.size(), size.width, size.height,
+                                  "render regression") == ASCIICHAT_OK);
+  }
+
+  void wait_for_render(size_t before, dimensions_pair size) {
+    std::unique_lock lock(mutex);
+    REQUIRE(changed.wait_for(lock, std::chrono::seconds(1), [&] {
+      return rendered.size() > before || error != ASCIICHAT_OK;
+    }));
+    REQUIRE(error == ASCIICHAT_OK);
+    REQUIRE_FALSE(malformed);
+    REQUIRE(rendered.back() == size);
+  }
+
+  void submit(dimensions_pair size) {
+    size_t before;
+    {
+      std::lock_guard lock(mutex);
+      before = rendered.size();
+    }
+    queue(size);
+    wait_for_render(before, size);
+  }
+
+  void verify() {
+    std::lock_guard lock(mutex);
+    dimensions_pair previous;
+    size_t index = 0;
+    for (const auto &size : rendered) {
+      while (index < packets.size() && packets[index].type == PACKET_TYPE_PONG)
+        ++index;
+      if (size != previous) {
+        CAPTURE(size.width, size.height, index, rendered.size());
+        REQUIRE(index < packets.size());
+        REQUIRE(packets[index].type == render_dimensions_type);
+        REQUIRE(packets[index++].size == size);
+      }
+      REQUIRE(index < packets.size());
+      REQUIRE(packets[index].type == PACKET_TYPE_ASCII_FRAME);
+      REQUIRE(packets[index++].size == size);
+      previous = size;
+    }
+    while (index < packets.size() && packets[index].type == PACKET_TYPE_PONG)
+      ++index;
+    REQUIRE(index == packets.size());
+  }
+};
+} // namespace
+
+TEST_CASE("session_protocol/dimensions immediately bracket changed frames for "
+          "six joining and leaving clients",
+          "[render_dimensions] [integration]") {
+  using namespace std::chrono_literals;
+  constexpr std::array<unsigned, 10> counts{1, 3, 6, 2, 5, 1, 4, 6, 3, 1};
+  std::array<std::unique_ptr<render_peer>, 6> peers;
+  const auto start = std::chrono::steady_clock::now();
+  for (size_t phase = 0; phase < counts.size(); ++phase) {
+    for (size_t i = 0; i < peers.size(); ++i) {
+      if (i < counts[phase] && !peers[i])
+        peers[i] = std::make_unique<render_peer>();
+      else if (i >= counts[phase] && peers[i]) {
+        peers[i]->verify();
+        peers[i].reset();
+      }
+    }
+    const auto deadline = start + 1500ms * (phase + 1);
+    do {
+      for (size_t i = 0; i < counts[phase]; ++i)
+        peers[i]->submit({16 + 4 * counts[phase] + static_cast<uint32_t>(i),
+                          4 + counts[phase]});
+      std::this_thread::sleep_for(50ms);
+    } while (std::chrono::steady_clock::now() < deadline);
+  }
+  for (const auto &peer : peers) {
+    if (peer)
+      peer->verify();
+  }
+}
+
+TEST_CASE("session_protocol/coalescing and a priority control cannot separate "
+          "frame geometry",
+          "[render_dimensions] [integration]") {
+  auto peer = std::make_unique<render_peer>();
+  peer->submit({20, 5});
+  {
+    std::lock_guard lock(peer->mutex);
+    peer->enqueue_pong = true;
+  }
+  peer->blocked.store(true);
+  peer->queue({24, 6});
+  peer->queue({28, 7});
+  peer->queue({32, 8});
+  peer->blocked.store(false);
+  peer->wait_for_render(1, {32, 8});
+  {
+    std::unique_lock lock(peer->mutex);
+    REQUIRE(peer->changed.wait_for(lock, std::chrono::seconds(1), [&] {
+      return std::any_of(peer->packets.begin(), peer->packets.end(),
+                         [](const render_event &event) {
+                           return event.type == PACKET_TYPE_PONG;
+                         });
+    }));
+  }
+  peer->verify();
 }

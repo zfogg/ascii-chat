@@ -918,7 +918,8 @@ browser_client_validate_frame(browser_transport_t *transport, const char *text,
   if (!state)
     return SET_ERRNO(ERROR_INVALID_STATE,
                      "Browser client transport is not initialized");
-  if (flags & ~(FRAME_FLAG_RENDER_CONTRACT | FRAME_FLAG_IS_COMPRESSED | 1u))
+  if (flags & ~(FRAME_FLAG_RENDER_CONTRACT | FRAME_FLAG_IS_COMPRESSED |
+                FRAME_FLAG_ORDERED_DIMENSIONS | 1u))
     return SET_ERRNO(ERROR_INVALID_FRAME, "Unknown browser frame flags");
   acip_render_settings_t settings;
   uint32_t effects = 0;

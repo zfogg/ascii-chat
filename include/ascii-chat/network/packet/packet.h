@@ -454,6 +454,8 @@ typedef enum {
   PACKET_TYPE_SERVER_STATE = 5008,
   /** @brief Server advises a sender of the required upload sampling size */
   PACKET_TYPE_VIDEO_UPLOAD_TARGET = 5009,
+  /** Geometry for the immediately following ASCII frame. */
+  PACKET_TYPE_RENDER_DIMENSIONS = 5010,
 
   // ============================================================================
   // Discovery Service Protocol (ACDS) (Types 6000+)
@@ -1067,6 +1069,14 @@ PACKED_ATTR /** @endcond */ audio_batch_packet_t;
 /* Optional upload sizing advertised in
  * terminal_capabilities_packet_t.capabilities. */
 #define ACIP_CAP_VIDEO_UPLOAD_TARGET UINT32_C(0x80000000)
+#define ACIP_CAP_ORDERED_RENDER_DIMENSIONS UINT32_C(0x40000000)
+
+/** Big-endian geometry, delivered immediately before a first or changed ASCII
+ * frame. */
+typedef struct {
+  uint32_t width;
+  uint32_t height;
+} render_dimensions_packet_t;
 
 /** Reliable upload target. All fields are big endian. A zero pair clears the
  * target. */
