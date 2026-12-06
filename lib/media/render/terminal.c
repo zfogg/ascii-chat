@@ -129,9 +129,9 @@ static FT_Bitmap *glyph_cache_get(terminal_renderer_t *r, FT_Face face,
   if (entry) {
     // Return cached bitmap
     r->bitmap_view = (FT_Bitmap){.width = entry->width,
-                                .rows = entry->rows,
-                                .pitch = entry->pitch,
-                                .buffer = entry->bitmap_buf};
+                                 .rows = entry->rows,
+                                 .pitch = entry->pitch,
+                                 .buffer = entry->bitmap_buf};
     return &r->bitmap_view;
   }
 
@@ -238,9 +238,9 @@ static FT_Bitmap *glyph_cache_get(terminal_renderer_t *r, FT_Face face,
 
   // Return the cached bitmap
   r->bitmap_view = (FT_Bitmap){.width = entry->width,
-                              .rows = entry->rows,
-                              .pitch = entry->pitch,
-                              .buffer = entry->bitmap_buf};
+                               .rows = entry->rows,
+                               .pitch = entry->pitch,
+                               .buffer = entry->bitmap_buf};
   return &r->bitmap_view;
 }
 
@@ -587,8 +587,7 @@ asciichat_error_t term_renderer_create(const term_renderer_config_t *cfg,
   }
 
   // Raster row offsets and pitches are represented as signed integers.
-  if (r->cell_w > INT_MAX / 4 / r->cols ||
-      r->cell_h > INT_MAX / r->rows ||
+  if (r->cell_w > INT_MAX / 4 / r->cols || r->cell_h > INT_MAX / r->rows ||
       (r->cell_h * r->rows) > INT_MAX / (r->cell_w * r->cols * 4)) {
     FT_Done_Face(r->ft_face);
     FT_Done_FreeType(r->ft_lib);

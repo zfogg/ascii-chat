@@ -3,8 +3,8 @@ name = "ascii-chat"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
-repository = "https://github.com/zfogg/ascii-chat"
 links = "asciichat"
+repository = "https://github.com/zfogg/ascii-chat"
 description = "Render RGB frames with ascii-chat's native luminance and glyph renderers"
 
 [dev-dependencies]

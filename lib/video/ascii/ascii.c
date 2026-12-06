@@ -32,6 +32,7 @@
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
 
+#include "resize.h"
 #include <ascii-chat/common.h>
 #include <ascii-chat/util/aspect_ratio.h>
 #include <ascii-chat/util/overflow.h>
@@ -42,7 +43,6 @@
 #include <ascii-chat/video/ascii/scalar/foreground.h>
 #include <ascii-chat/video/ascii/scalar/halfblock.h>
 #include <ascii-chat/video/rgba/color_filter.h>
-#include "resize.h"
 #include <ascii-chat/video/rgba/image.h>
 #include <ascii-chat/video/webcam/webcam.h>
 #include <options/options.h>
@@ -112,7 +112,8 @@ static void image_resize_cover(const image_t *source, image_t *dest,
       int source_y = crop_y + (int)(((int64_t)y * crop_height) / dest->h);
       rgb_pixel_t *dest_row = dest->pixels + (size_t)y * dest->w + left;
       if (source_y == previous_source_y) {
-        memcpy(dest_row, dest_row - dest->w, (size_t)columns * sizeof(*dest_row));
+        memcpy(dest_row, dest_row - dest->w,
+               (size_t)columns * sizeof(*dest_row));
         continue;
       }
       previous_source_y = source_y;
