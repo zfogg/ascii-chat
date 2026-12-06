@@ -55,6 +55,11 @@ typedef struct {
   uint64_t packets_received;
   uint64_t frames_received;
   uint64_t frames_skipped_viewport;
+  render_dimensions_packet_t
+      pending_dimensions; // Announced, awaiting its frame.
+  render_dimensions_packet_t received_dimensions; // Latest validated geometry.
+  render_dimensions_packet_t
+      rendered_dimensions; // Published only at presentation.
   uint64_t audio_packets_received;
   uint32_t active_client_count;
   bool server_state_initialized;

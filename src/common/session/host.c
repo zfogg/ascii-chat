@@ -654,6 +654,9 @@ asciichat_error_t session_host_receive_packet(session_host_t *host,
         }
         result = acip_render_settings_capabilities(&target->rendering, &packet);
         if (result == ASCIICHAT_OK) {
+          if (target->transport && (NET_TO_HOST_U32(packet.capabilities) &
+                                    ACIP_CAP_ORDERED_RENDER_DIMENSIONS))
+            atomic_store_bool(&target->transport->send_render_dimensions, true);
           uint8_t query[ACIP_SETTINGS_HEADER_SIZE];
           size_t query_length;
           acip_settings_header_t header = {.schema = 1,

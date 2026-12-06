@@ -3,7 +3,7 @@ import { useLayoutEffect } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AsciiRendererHandle, BinarySettingsConfig } from "../components";
 import { buildCapabilitiesPacket, buildStreamStartPacket, ClientConnection, parseAsciiFrame } from "../network";
-import type { AsciiFrame } from "../network/AsciiFrameParser";
+import { type AsciiFrame, FrameFlags, parseRenderDimensions } from "../network/AsciiFrameParser";
 import { BrowserHostSession } from "../network/BrowserHostSession";
 import { clientEndpoint } from "../network/clientEndpoint";
 import { RenderSettingsControl, SETTINGS_ACK } from "../network/RenderSettings";
@@ -13,7 +13,12 @@ import { type DiscoveryOptions, WebRTCSession } from "../network/WebRTCSession";
 import { WebTransportClientSession } from "../network/WebTransportClientSession";
 import { WebTransportFallbackSession } from "../network/WebTransportFallbackSession";
 import type { ClientCryptoOptions } from "../wasm/client";
-import { ConnectionState, PacketType, supportsVideoUploadTarget } from "../wasm/client";
+import {
+  ConnectionState,
+  PacketType,
+  supportsOrderedRenderDimensions,
+  supportsVideoUploadTarget,
+} from "../wasm/client";
 import { useVideoEncodings } from "./useVideoEncodings";
 
 const STATE_NAMES: Record<number, string> = {
@@ -185,6 +190,9 @@ export function useClientConnection(options: UseClientConnectionOptions) {
             return new ClientConnection(directOptions);
           })();
 
+        let pendingDimensions: ReturnType<typeof parseRenderDimensions>;
+        let receivedDimensions: ReturnType<typeof parseRenderDimensions>;
+        let renderEpoch = conn.videoUploadEpoch;
         attempt = conn;
         clientRef.current = conn;
 
@@ -199,6 +207,7 @@ export function useClientConnection(options: UseClientConnectionOptions) {
             state = ConnectionState.ERROR;
           }
           if (state === ConnectionState.CONNECTING) {
+            pendingDimensions = receivedDimensions = undefined;
             delete conn.videoUploadTarget;
             renderControl.current = new RenderSettingsControl(conn);
             if (renderTimeout.current) clearTimeout(renderTimeout.current);
@@ -258,6 +267,7 @@ export function useClientConnection(options: UseClientConnectionOptions) {
                   conn.videoCodecCapabilities,
                   settings.renderMode,
                   conn.requiresVideoUploadTarget,
+                  supportsOrderedRenderDimensions(),
                 );
                 console.log(
                   `[Client] Payload size: ${capsPayload.length} bytes`,
@@ -299,6 +309,16 @@ export function useClientConnection(options: UseClientConnectionOptions) {
 
         conn.onPacketReceived((parsed, decryptedPayload) => {
           if (clientRef.current !== conn) return;
+          if (renderEpoch !== conn.videoUploadEpoch) {
+            renderEpoch = conn.videoUploadEpoch;
+            pendingDimensions = receivedDimensions = undefined;
+          }
+          const expectedDimensions = pendingDimensions ?? receivedDimensions;
+          pendingDimensions = undefined;
+          if (parsed.type === PacketType.RENDER_DIMENSIONS) {
+            pendingDimensions = parseRenderDimensions(decryptedPayload);
+            return;
+          }
           if (parsed.type === PacketType.VIDEO_UPLOAD_TARGET) {
             const target = parseVideoUploadTarget(decryptedPayload);
             const current = conn.videoUploadTarget;
@@ -343,6 +363,16 @@ export function useClientConnection(options: UseClientConnectionOptions) {
 
             try {
               const frame = parseAsciiFrame(decryptedPayload);
+              if (
+                (frame.header.flags & FrameFlags.ORDERED_DIMENSIONS)
+                && (expectedDimensions?.width !== frame.header.width
+                  || expectedDimensions.height !== frame.header.height)
+              ) {
+                return;
+              }
+              // Carry validated geometry on the individual queued frame, so
+              // presentation never sees a resize ahead of the frame it belongs to.
+              if (frame.header.flags & FrameFlags.ORDERED_DIMENSIONS) receivedDimensions = frame.header;
               // Track unique frames at reception (for measuring actual frames from server)
               const frameHash = hashFrame(frame.ansiString);
               const previousFrameHash = receivedFrameHashRef.current;

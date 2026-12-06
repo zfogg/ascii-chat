@@ -35,8 +35,8 @@ static void receive_frame(const ascii_frame_packet_t *header, const void *data,
   acip_render_settings_t contract;
   uint32_t effects = 0;
   bool has_contract = (header->flags & FRAME_FLAG_RENDER_CONTRACT) != 0;
-  if (header->flags &
-      ~(FRAME_FLAG_RENDER_CONTRACT | FRAME_FLAG_IS_COMPRESSED | 1u)) {
+  if (header->flags & ~(FRAME_FLAG_RENDER_CONTRACT | FRAME_FLAG_IS_COMPRESSED |
+                        FRAME_FLAG_ORDERED_DIMENSIONS | 1u)) {
     protocol->callback_result =
         SET_ERRNO(ERROR_INVALID_FRAME, "Unknown participant frame flags");
     return;
@@ -106,6 +106,23 @@ static void receive_frame(const ascii_frame_packet_t *header, const void *data,
   } else if ((protocol->callback_result = session_frame_validate_contract(
                   text, header->original_size, header->width, header->height,
                   has_contract ? &contract : NULL, effects)) == ASCIICHAT_OK) {
+    if (header->flags & FRAME_FLAG_ORDERED_DIMENSIONS) {
+      const render_dimensions_packet_t *pending = &protocol->pending_dimensions;
+      const render_dimensions_packet_t *current =
+          &protocol->received_dimensions;
+      if ((pending->width || pending->height)
+              ? pending->width != header->width ||
+                    pending->height != header->height
+              : current->width != header->width ||
+                    current->height != header->height) {
+        protocol->callback_result =
+            SET_ERRNO(ERROR_INVALID_FRAME,
+                      "ASCII frame lacks its matching render dimensions");
+        goto done;
+      }
+      protocol->received_dimensions =
+          (render_dimensions_packet_t){header->width, header->height};
+    }
     // A valid old frame may arrive after a resize/settings update. Skip it
     // without disconnecting the transport or disturbing audio and recovery.
     if (protocol->media.terminal_output) {
@@ -124,6 +141,8 @@ static void receive_frame(const ascii_frame_packet_t *header, const void *data,
         goto done;
       }
     }
+    protocol->rendered_dimensions =
+        (render_dimensions_packet_t){header->width, header->height};
     protocol->frames_received++;
     if (protocol->media.on_frame)
       protocol->callback_result =
@@ -272,6 +291,25 @@ asciichat_error_t session_protocol_dispatch(session_protocol_t *protocol,
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Invalid participant protocol packet");
   protocol->callback_result = ASCIICHAT_OK;
+  if (type != PACKET_TYPE_ASCII_FRAME)
+    protocol->pending_dimensions = (render_dimensions_packet_t){0};
+  if (type == PACKET_TYPE_RENDER_DIMENSIONS) {
+    if (!payload || length != sizeof(render_dimensions_packet_t))
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+                       "Invalid render dimensions packet");
+    render_dimensions_packet_t dimensions;
+    memcpy(&dimensions, payload, sizeof(dimensions));
+    dimensions.width = NET_TO_HOST_U32(dimensions.width);
+    dimensions.height = NET_TO_HOST_U32(dimensions.height);
+    if (!dimensions.width || !dimensions.height || dimensions.width > 16384 ||
+        dimensions.height > 16384 ||
+        (uint64_t)dimensions.width * dimensions.height > FRAME_RENDER_MAX_BYTES)
+      return SET_ERRNO(ERROR_INVALID_FRAME,
+                       "Invalid announced render geometry");
+    protocol->pending_dimensions = dimensions;
+    ++protocol->packets_received;
+    return ASCIICHAT_OK;
+  }
   if (type == PACKET_TYPE_ACIP_SETTINGS_ACK) {
     acip_settings_header_t header;
     const char *json;
@@ -326,6 +364,8 @@ asciichat_error_t session_protocol_dispatch(session_protocol_t *protocol,
     dispatch.callbacks = common ? media : protocol->control;
     result = acip_client_session_dispatch(&dispatch, type, payload, length);
   }
+  if (type == PACKET_TYPE_ASCII_FRAME)
+    protocol->pending_dimensions = (render_dimensions_packet_t){0};
   if (result == ASCIICHAT_OK)
     result = protocol->callback_result;
   if (result == ASCIICHAT_OK) {
@@ -414,7 +454,8 @@ void session_protocol_build_capabilities(
   if (opts->stabilize)
     caps.capabilities |= TERM_CAP_STABILIZE;
   net_packet.capabilities =
-      HOST_TO_NET_U32(caps.capabilities | ACIP_CAP_VIDEO_UPLOAD_TARGET);
+      HOST_TO_NET_U32(caps.capabilities | ACIP_CAP_VIDEO_UPLOAD_TARGET |
+                      ACIP_CAP_ORDERED_RENDER_DIMENSIONS);
   net_packet.color_level = HOST_TO_NET_U32(caps.color_level);
   net_packet.color_count = HOST_TO_NET_U32(caps.color_count);
   net_packet.render_mode = HOST_TO_NET_U32(opts->render_mode);

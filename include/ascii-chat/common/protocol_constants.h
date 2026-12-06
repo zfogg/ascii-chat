@@ -65,6 +65,7 @@ extern "C" {
 
 /** @brief Explicit versioned render contract precedes encoded ASCII text. */
 #define FRAME_FLAG_RENDER_CONTRACT 0x10
+#define FRAME_FLAG_ORDERED_DIMENSIONS 0x20
 
 /* ============================================================================
  * Pixel Format Constants

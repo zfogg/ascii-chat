@@ -1803,6 +1803,13 @@ void handle_client_capabilities_packet(client_info_t *client, const void *data,
   }
   terminal_capabilities_packet_t packet;
   memcpy(&packet, data, sizeof(packet));
+  if (NET_TO_HOST_U32(packet.capabilities) &
+      ACIP_CAP_ORDERED_RENDER_DIMENSIONS) {
+    mutex_lock(&client->send_mutex);
+    if (client->transport)
+      atomic_store_bool(&client->transport->send_render_dimensions, true);
+    mutex_unlock(&client->send_mutex);
+  }
   mutex_lock(&client->client_state_mutex);
   atomic_store_bool(&client->supports_video_upload_target,
                     (NET_TO_HOST_U32(packet.capabilities) &

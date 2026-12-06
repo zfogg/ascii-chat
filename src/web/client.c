@@ -1199,7 +1199,8 @@ asciichat_error_t client_validate_frame(const char *text, size_t length,
                                         uint32_t checksum, uint32_t flags,
                                         const void *metadata,
                                         size_t metadata_length) {
-  if (flags & ~(FRAME_FLAG_RENDER_CONTRACT | FRAME_FLAG_IS_COMPRESSED | 1u))
+  if (flags & ~(FRAME_FLAG_RENDER_CONTRACT | FRAME_FLAG_IS_COMPRESSED |
+                FRAME_FLAG_ORDERED_DIMENSIONS | 1u))
     return SET_ERRNO(ERROR_INVALID_FRAME, "Unknown browser frame flags");
   acip_render_settings_t settings;
   uint32_t effects = 0;

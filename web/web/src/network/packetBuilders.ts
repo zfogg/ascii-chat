@@ -100,6 +100,7 @@ export function buildCapabilitiesPacket(
   videoCodecCapabilities = VIDEO_CODEC_CAP_SUPPORTED,
   renderMode = 0,
   videoUploadTarget = false,
+  orderedRenderDimensions = false,
 ): Uint8Array {
   const buf = new ArrayBuffer(CAPABILITIES_PACKET_SIZE);
   const view = new DataView(buf);
@@ -110,7 +111,8 @@ export function buildCapabilitiesPacket(
     0,
     0x0f
       | (matrixRain ? TERM_CAP_MATRIX_RAIN : 0)
-      | (videoUploadTarget ? 0x80000000 : 0),
+      | (videoUploadTarget ? 0x80000000 : 0)
+      | (orderedRenderDimensions ? 0x40000000 : 0),
     false,
   );
   const color = getColorCapabilities(colorMode);

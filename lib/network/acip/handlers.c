@@ -860,6 +860,8 @@ const char *acip_packet_type_name(uint16_t type) {
     return "SERVER_STATE";
   case PACKET_TYPE_VIDEO_UPLOAD_TARGET:
     return "VIDEO_UPLOAD_TARGET";
+  case PACKET_TYPE_RENDER_DIMENSIONS:
+    return "RENDER_DIMENSIONS";
   case PACKET_TYPE_ACIP_SESSION_CREATE:
     return "ACIP_SESSION_CREATE";
   case PACKET_TYPE_ACIP_SESSION_CREATED:

@@ -21,6 +21,7 @@ export const FrameFlags = {
   HAS_COLOR: 0x01,
   IS_COMPRESSED: 0x02,
   RENDER_CONTRACT: 0x10,
+  ORDERED_DIMENSIONS: 0x20,
 } as const;
 
 export interface AsciiFrameHeader {
@@ -111,4 +112,15 @@ export function parseAsciiFrame(payload: Uint8Array): AsciiFrame {
   const ansiString = decoder.decode(frameBytes);
 
   return { header, ansiString };
+}
+
+export function parseRenderDimensions(payload: Uint8Array) {
+  if (payload.byteLength !== 8) return undefined;
+  const view = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
+  const width = view.getUint32(0);
+  const height = view.getUint32(4);
+  if (!width || !height || width > 16384 || height > 16384 || width * height > ASCII_FRAME_MAX_BYTES) {
+    return undefined;
+  }
+  return { width, height };
 }
