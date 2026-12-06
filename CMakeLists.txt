@@ -491,15 +491,6 @@ set_source_files_properties(
   PROPERTIES GENERATED TRUE)
 target_sources(ascii-chat-options PRIVATE "${MANPAGE_TEMPLATE_EMBEDDED}")
 
-# Define resource paths for development builds
-# Point to BINARY_DIR where configured templates are located (not SOURCE_DIR raw
-# templates)
-# These are used by embedded_resources.c to locate resources when running from
-# the build directory
-target_compile_definitions(
-  asciichat-project-options
-  INTERFACE ASCIICHAT_RESOURCE_DIR="${CMAKE_BINARY_DIR}")
-
 foreach(_package_manager HOMEBREW SCOOP AUR)
   if(ASCIICHAT_INSTALLED_BY_${_package_manager})
     target_compile_definitions(

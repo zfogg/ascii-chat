@@ -22,6 +22,23 @@ function(configure_worktree_sccache)
     return()
   endif()
 
+  # Set these for each compile, even on an already running server. Direct
+  # mode can reuse a dependency manifest from another checkout.
+  set(_env
+      "${CMAKE_COMMAND}" -E env --unset=SCCACHE_BASEDIRS
+      --unset=CARGO_INCREMENTAL SCCACHE_DIRECT=false)
+  set(_roots "${CMAKE_SOURCE_DIR}" "${CMAKE_BINARY_DIR}"
+      "${ASCIICHAT_DEPS_CACHE_ROOT}" "${ASCIICHAT_DEPS_CACHE_DIR}")
+  list(FILTER _roots EXCLUDE REGEX "^$")
+  foreach(_root IN LISTS _roots)
+    file(REAL_PATH "${_root}" _real_root)
+    list(APPEND _roots "${_real_root}")
+  endforeach()
+  list(REMOVE_DUPLICATES _roots)
+  foreach(_root IN LISTS _roots)
+    list(APPEND _env --modify "SCCACHE_BASEDIRS=path_list_append:${_root}")
+  endforeach()
+
   foreach(_language C CXX OBJC OBJCXX)
     if(NOT CMAKE_${_language}_COMPILER_LOADED)
       continue()
@@ -55,19 +72,6 @@ function(configure_worktree_sccache)
       continue()
     endif()
 
-    # Set these for each compile, even on an already running server. Direct
-    # mode can reuse a dependency manifest from another checkout.
-    set(_env
-        "${CMAKE_COMMAND}" -E env --unset=SCCACHE_BASEDIRS
-        --unset=CARGO_INCREMENTAL SCCACHE_DIRECT=false)
-    set(_roots "${CMAKE_SOURCE_DIR}" "${CMAKE_BINARY_DIR}")
-    file(REAL_PATH "${CMAKE_SOURCE_DIR}" _real_source)
-    file(REAL_PATH "${CMAKE_BINARY_DIR}" _real_build)
-    list(APPEND _roots "${_real_source}" "${_real_build}")
-    list(REMOVE_DUPLICATES _roots)
-    foreach(_root IN LISTS _roots)
-      list(APPEND _env --modify "SCCACHE_BASEDIRS=path_list_append:${_root}")
-    endforeach()
     # Keep the environment in generated commands, not in the user's cache.
     set(CMAKE_${_language}_COMPILER_LAUNCHER "${_env};--;${_launcher}"
         PARENT_SCOPE)
