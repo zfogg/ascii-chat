@@ -56,9 +56,12 @@ https://github.com/user-attachments/assets/98ea116a-627a-4f4f-a33e-47854473cdf2
   - [Code Coverage](#code-coverage)
   - [Table of Contents](#table-of-contents)
   - [Get ascii-chat](#get-ascii-chat)
+    - [GitHub Releases](#github-releases)
+    - [Install from a package manager](#install-from-a-package-manager)
     - [Verify release signatures](#verify-release-signatures)
   - [Build From Source](#build-from-source)
   - [Usage and --flags](#usage-and---flags)
+    - [Features](#features)
   - [MCP Server](#mcp-server)
   - [Cryptography](#cryptography)
   - [Environment Variables](#environment-variables)
@@ -70,6 +73,16 @@ https://github.com/user-attachments/assets/98ea116a-627a-4f4f-a33e-47854473cdf2
   - [Notes](#notes)
 
 ## Get ascii-chat
+
+### GitHub Releases
+
+GitHub Releases is the source of truth for official ascii-chat releases. Each release
+has version-specific release notes and an Assets list with installers and portable
+archives for Linux, macOS, and Windows, libasciichat development packages, and
+detached `.asc` signatures where available.
+[Download the latest release](https://github.com/zfogg/ascii-chat/releases/latest)
+
+### Install from a package manager
 
 **macOS (Homebrew):**
 
@@ -125,15 +138,21 @@ On ARM64, use `ascii-chat-arm64`. Development packages are `libasciichat` and
 
 **All Platforms:**
 
-- All downloads: [GitHub Releases](https://github.com/zfogg/ascii-chat/releases)
 - Documentation: **[ascii-chat.com/man3](https://ascii-chat.com/man3)** — C library API reference and man3 pages
 - Source installation: follow the [Build from source](#build-from-source) steps
 
 ### Verify release signatures
 
-Download the release asset and its matching `.asc` signature from GitHub Releases. Download the [release signing public key](deploy/crypto/release-signing-openpgp-ed25519.asc).
+<!-- release-signing-keys:start -->
 
-Check that the key fingerprint is `F315D1B948F33B2102FBD7B6B95124621822044A`.
+- **OpenPGP** (key ID `B95124621822044A`). [Public key](deploy/crypto/release-signing-openpgp-ed25519.asc)
+- **macOS installer** (SHA-256 prefix `ECA145DA7333808C`). [Public certificate](deploy/crypto/macos-installer-signing-x509-rsa.pem)
+
+<!-- release-signing-keys:end -->
+
+Match the full fingerprint against the one in the release notes before verifying
+a download. Each `.asc` signs the release asset with the same filename minus
+`.asc`. [Release notes and verification examples](https://github.com/zfogg/ascii-chat/releases/latest#signing-keys-and-verification)
 
 ```bash
 gpg --show-keys --fingerprint release-signing-openpgp-ed25519.asc
@@ -142,12 +161,11 @@ gpg --verify ascii-chat-0.16.118-Linux-amd64.sh.asc ascii-chat-0.16.118-Linux-am
 ```
 
 Replace the example filenames with the asset and signature you downloaded.
+For macOS installers with an embedded signature, use
+`pkgutil --check-signature path/to/installer.pkg` and compare the certificate’s
+SHA-256 fingerprint. macOS reports the self-signed certificate as untrusted by default.
 
-GitHub Actions signs macOS `.pkg` installers with this self-signed
-certificate. Use `pkgutil --check-signature path/to/installer.pkg` and compare
-the reported SHA-256 fingerprint with
-`ECA145DA7333808CC89F071129733A37FE4F08E9FFC35E30B6912E80D3926195`.
-macOS reports the certificate as untrusted by default. [macOS installer signing certificate](deploy/crypto/macos-installer-signing-x509-rsa.pem)
+The [README signing keys workflow](.github/workflows/readme-signing-keys.yml) refreshes the short identifiers when the public key files change.
 
 ## Build From Source
 
@@ -188,22 +206,6 @@ For detailed build instructions, configuration options, and troubleshooting, see
 
 See [Dependency builds](docs/dependency-builds.md) for upstream CMake targets,
 static and shared linkage, and the source dependency smoke tests.
-
-### Discovery SQL
-
-Discovery and rate-limit queries live in `lib/discovery/sql/` and
-`lib/network/rate_limit/sql/`. The generated catalog is checked in at
-`lib/discovery/queries_generated.h` and must be updated alongside query changes.
-The binary and intermediate build files are
-ignored by Git. Mmmbed uses its pinned Sequel Go dependency to format SQL, so
-contributors generate the same output without a separate Sequel executable.
-
-Building mmmbed needs Git, Go 1.26, CGo and a C compiler. Go 1.21 or newer can fetch
-the required toolchain automatically; the dependency installers also provision
-the version specified by mmmbed for older Go installations. The make targets
-use Clang on Unix, MinGW GCC on Windows x64, and MinGW Clang on Windows ARM64;
-`GO` and `SQL_CC` can be overridden when invoking make. Set `MMMBED` to use an existing executable instead of
-building the bundled one.
 
 ### Useful CMake Targets
 
@@ -262,27 +264,34 @@ man build/share/man/man5/ascii-chat.5 # File formats
 - [ascii-chat.com/man1](https://ascii-chat.com/man1)
 - [ascii-chat.com/man5](https://ascii-chat.com/man5)
 
-### Zalgo text
+### Features
 
-Use `--zalgo` to add combining marks to terminal text output. The default
-intensity is 7; choose a level from 1 to 10 with, for example, `--zalgo=3`.
-This option is available in client, mirror, and discovery modes.
-
-### Audio visualizations
-
-Use `--waveform` to view the selected audio as a live, volume-shaped waveform, or
-`--fft` to view a scrolling frequency display. The displays replace the video
-image, follow the source selected by `--audio-source` (all by default), and adapt their colors to
-dark and light terminal backgrounds. Choose one visualization at a time.
-
-```bash
-# Inspect the audio track in a local video
-ascii-chat mirror --file music.mp4 --audio-source media --waveform
-ascii-chat mirror --file music.mp4 --audio-source media --fft
-
-# Inspect received call audio
-ascii-chat client --audio-source call --fft
-```
+- **Face Detect** (`--face-follow`) - The camera zooms in on and follows your face.
+- **Group Calls** (`server --max-clients`) - See everyone in a grid of live ASCII video.
+- **Mirror Mode** (`mirror --webcam-index 0`) - Turn your own webcam into ASCII art without starting a call.
+- **Browser Client** (`server --websocket-port`) - Join a call or try the mirror from your browser.
+- **Truecolor** (`--color-mode=truecolor`) - Draw terminal video in full 24-bit color.
+- **Character Palettes** (`--palette`, `--palette-chars`) - Pick the characters that make up your image, from classic ASCII to Braille.
+- **Glyph Rendering** (`--renderer=glyph`) - Match the shape of each part of the image to a character.
+- **Luminance Rendering** (`--renderer=luminance`) - Choose characters based on how light or dark the image is.
+- **Stabilization** (`--stabilize`) - Reduce character flicker between frames.
+- **Terminal Resize** - Video fits the window as you resize it, or set fixed dimensions with `--width` and `--height`.
+- **Matrix Rain** (`--matrix`) - Send cascading characters through the picture.
+- **Animated Zalgo** (`--zalgo`) - Watch Unicode marks ripple through the picture and grow into stacks.
+- **Color Filters** (`--color-filter`) - Tint the image green, magenta, teal, or rainbow.
+- **Waveforms** (`--waveform`, `--audio-source`) - See the shape of your mic, call, or media audio.
+- **Scrolling Spectrum** (`--fft`, `--audio-source`) - Watch the frequencies in your audio change over time.
+- **Local Media** (`--file`) - Play videos or audio files in the terminal.
+- **Online Streams** (`--url`) - Play a direct stream or load a video from a site supported by yt-dlp.
+- **Watch Parties** (`--audio`, `--audio-capture-source=both`) - Share a video and its audio in a call so you can watch together.
+- **Playlists** (`--pause`, `--seek`, `--loop`) - Queue files and URLs, then pause, seek, or loop playback.
+- **Snapshots** (`--snapshot`) - Capture one frame as terminal art.
+- **Video Export** (`--render-file`) - Save your ASCII video as an MP4, WebM, or GIF.
+- **Echo Cancellation** - Keep speaker playback from feeding back through your microphone.
+- **Session Strings** (`server --discovery`) - Join with a name like `bright-forest-river`.
+- **LAN Discovery** (`--scan`) - Find nearby sessions on the same network.
+- **Automatic Reconnect** (`--reconnect-attempts`) - Pick up a call again after a connection drop.
+- **Test Patterns** (`--test-pattern`) - Try the renderers and effects without a webcam.
 
 **Client video uploads:**
 
@@ -670,33 +679,6 @@ ctest --test-dir build -R "buffer-ownership" --output-on-failure
 # List available tests
 ctest --test-dir build -N
 ```
-
-#### Windows Testing
-
-Catch2 v3 is supported by the native Windows Clang build. Use the same CTest labels as Linux and macOS:
-
-```powershell
-# Run all tests
-./tests/tools/run-docker-tests.ps1
-
-# Run specific test category
-./tests/tools/run-docker-tests.ps1 unit
-./tests/tools/run-docker-tests.ps1 integration
-./tests/tools/run-docker-tests.ps1 performance
-
-# Run tests matching a pattern
-./tests/tools/run-docker-tests.ps1 -Filter "*buffer*"
-
-# INFO: powershell doesn't like when you pass -Verbose to a script - use -VerboseOutput
-./tests/tools/run-docker-tests.ps1 unit options -VerboseOutput
-```
-
-The Docker script automatically:
-
-- Builds the test container if needed
-- Mounts your source code for live testing
-- Handles incremental builds
-- Provides the same test interface as the native script
 
 #### Manual Test Execution
 

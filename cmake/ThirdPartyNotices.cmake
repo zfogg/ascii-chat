@@ -170,6 +170,17 @@ ascii_chat_add_third_party(
   "https://github.com/ibireme/yyjson")
 ascii_chat_add_third_party(
   NAME
+  cyaml
+  VERSION
+  "v0.1.4"
+  LICENSE
+  "MIT"
+  LICENSE_FILE
+  "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/cyaml/LICENSE"
+  SOURCE_URL
+  "https://github.com/andrewmd5/cyaml")
+ascii_chat_add_third_party(
+  NAME
   libfacedetection
   VERSION
   "git submodule"
@@ -290,6 +301,7 @@ set(_ASCIICHAT_REQUIRED_THIRD_PARTY_COMPONENTS
     abseil
     bearssl
     bzip2
+    cyaml
     ffmpeg
     fontconfig
     freetype

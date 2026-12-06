@@ -560,7 +560,16 @@ jobs:
           fi
           echo "All required packages found (runtime + development)"
 
+      - name: Read the OpenPGP signing key
+        id: release-gpg-key
+        uses: ./.github/actions/key-fingerprint
+        with:
+          type: openpgp
+          path: deploy/crypto/release-signing-openpgp-ed25519.asc
+
       - name: Sign release packages with GPG
+        env:
+          RELEASE_GPG_FINGERPRINT: ${{ steps.release-gpg-key.outputs.fingerprint }}
         run: |
           # Import GPG key from secrets
           echo "${{ secrets.GPG_PRIVATE_KEY }}" | gpg --import --batch --yes
@@ -569,7 +578,7 @@ jobs:
           cd dist
           for file in *; do
             echo "Signing $file..."
-            gpg --detach-sign --armor --batch --pinentry-mode loopback --passphrase "${{ secrets.GPG_KEY_PASSWORD }}" --local-user F315D1B948F33B2102FBD7B6B95124621822044A "$file"
+            gpg --detach-sign --armor --batch --pinentry-mode loopback --passphrase "${{ secrets.GPG_KEY_PASSWORD }}" --local-user "$RELEASE_GPG_FINGERPRINT" "$file"
           done
 
           # List signatures
@@ -824,7 +833,16 @@ jobs:
           MACOS_INSTALLER_SIGNING_PASSWORD: ${{ secrets.MACOS_INSTALLER_SIGNING_PASSWORD }}
         run: bash scripts/sign-macos-installers.sh deploy/crypto/macos-installer-signing-x509-rsa.pem dist/*.pkg
 
+      - name: Read the OpenPGP signing key
+        id: release-gpg-key
+        uses: ./.github/actions/key-fingerprint
+        with:
+          type: openpgp
+          path: deploy/crypto/release-signing-openpgp-ed25519.asc
+
       - name: Sign release packages with GPG
+        env:
+          RELEASE_GPG_FINGERPRINT: ${{ steps.release-gpg-key.outputs.fingerprint }}
         run: |
           # Import GPG key from secrets
           echo "${{ secrets.GPG_PRIVATE_KEY }}" | gpg --import --batch --yes
@@ -833,7 +851,7 @@ jobs:
           cd dist
           for file in *; do
             echo "Signing $file..."
-            gpg --detach-sign --armor --batch --pinentry-mode loopback --passphrase "${{ secrets.GPG_KEY_PASSWORD }}" --local-user F315D1B948F33B2102FBD7B6B95124621822044A "$file"
+            gpg --detach-sign --armor --batch --pinentry-mode loopback --passphrase "${{ secrets.GPG_KEY_PASSWORD }}" --local-user "$RELEASE_GPG_FINGERPRINT" "$file"
           done
 
           # List signatures
@@ -1078,10 +1096,28 @@ jobs:
           path: release-assets
           merge-multiple: true
 
+      - name: Read the OpenPGP signing key
+        id: openpgp
+        uses: ./.github/actions/key-fingerprint
+        with:
+          type: openpgp
+          path: deploy/crypto/release-signing-openpgp-ed25519.asc
+
+      - name: Read the macOS installer certificate
+        id: macos
+        uses: ./.github/actions/key-fingerprint
+        with:
+          type: x509
+          path: deploy/crypto/macos-installer-signing-x509-rsa.pem
+
       - name: Create and publish release after every package job passes
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ needs.create-release.outputs.version }}
+          RELEASE_OPENPGP_FINGERPRINT: ${{ steps.openpgp.outputs.fingerprint }}
+          RELEASE_OPENPGP_SHORT: ${{ steps.openpgp.outputs.short }}
+          RELEASE_MACOS_FINGERPRINT: ${{ steps.macos.outputs.fingerprint }}
+          RELEASE_MACOS_SHORT: ${{ steps.macos.outputs.short }}
         run: |
           mapfile -t assets < <(find release-assets -maxdepth 1 -type f ! -name 'release-man1' -printf '%p\n' | sort)
           source_tarball=""
@@ -1119,6 +1155,7 @@ jobs:
             printf '%s\n\n' '- **macOS:** choose the `.pkg`, `.tar.gz`, or `.sh` runtime package for your architecture. Only Apple system libraries are permitted.'
             printf '%s\n\n' '- **Windows:** choose the `.zip` runtime package for your architecture, or the amd64 `.msi` installer. Windows ARM64 ships as ZIP because WiX v3 cannot produce an ARM64 MSI.'
             printf 'For example, install Debian/Ubuntu with `sudo dpkg -i ascii-chat-%s-amd64.deb`, install macOS with the matching `.pkg`, or extract the archive for your platform and run `ascii-chat --help`. Linux and macOS self-extracting installers accept `--prefix=/usr/local`.\n\n' "${RELEASE_TAG#v}"
+            bash scripts/release-signature-notes.sh "$RELEASE_TAG" release-assets "$RELEASE_TAG" --macos-signed
             printf '## Improvements breakdown: %s -> %s\n\n' "$previous_tag" "$RELEASE_TAG"
             if [[ "$previous_tag" != "initial release" ]]; then
               for section in \

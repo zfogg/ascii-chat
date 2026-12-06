@@ -24,6 +24,13 @@
  * `master`, it reruns the formatter on the new tip before retrying. A manual
  * run on another branch verifies formatting without pushing a commit.
  *
+ * The **Update README signing keys** workflow extracts the OpenPGP key ID and
+ * macOS installer certificate fingerprint prefix from the public files in
+ * `deploy/crypto` when either file changes on `master`. It commits changes to
+ * the signing section of the README. The release workflow uses the same
+ * key-fingerprint action and lists the full fingerprints alongside the short
+ * identifiers.
+ *
  * ## Full platform validation
  *
  * In GitHub Actions, select **Build** or **Test Suite**, choose **Run workflow**,

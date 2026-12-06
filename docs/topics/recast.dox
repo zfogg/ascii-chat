@@ -1,0 +1,161 @@
+/**
+ * @defgroup recast Recast Transformations
+ * @ingroup module_development
+ * @brief Block-scoped cleanup, C closures, and the Recast build pipeline
+ */
+
+/**
+ * @page topic_recast Recast Transformations
+ * @ingroup recast
+ *
+ * Recast is a source transformer that ascii-chat builds from the pinned
+ * `deps/recast` submodule. It provides block-scoped cleanup for C and
+ * Objective-C, native scope guards for C++ and Objective-C++, and local
+ * closures for C. ascii-chat uses deferred cleanup throughout its C sources.
+ * The native transformer also enables closure lowering by default.
+ *
+ * @section recast_cleanup Block-scoped cleanup
+ *
+ * Include `<recast/defer.h>`. A `defer(action);` registers cleanup when execution
+ * reaches it. Use `defer({ ... });` for multiple statements. An action reads
+ * the current values of variables when it runs. Actions run in reverse
+ * registration order, with inner blocks cleaned up first.
+ *
+ * @code{.c}
+ * FILE *file = fopen(path, "r");
+ * if (file == NULL) {
+ *   return ERROR;
+ * }
+ * defer(fclose(file));
+ * return read_file(file);
+ * @endcode
+ *
+ * Cleanup runs on fallthrough and on `return`, `break`, `continue`, or `goto`
+ * that leaves the block. The return expression is evaluated and converted to
+ * the function's return type before cleanup. `longjmp` and process termination
+ * bypass it. Objective-C uses `@try`/`@finally` to handle exception unwinding
+ * and requires a zero-cost exception runtime with `-fobjc-exceptions`.
+ * C++11 and later use a scope guard whose destructor runs during exception
+ * unwinding. A cleanup action in a C++ guard must never throw.
+ *
+ * Use `defer_named(handle, action);` and `defer_cancel(handle);` when a later
+ * step takes ownership. A handle is a lexical name visible after registration
+ * in the current block and blocks nested inside it. In
+ * `lib/video/rgba/video_frame.c`, buffer creation cancels named frame cleanup
+ * after committing ownership of the allocated frames.
+ *
+ * `<ascii-chat/common.h>` also provides `SAFE_MALLOC_DEFER_FREE` and
+ * `SAFE_CALLOC_DEFER_FREE` for tracked allocations. These helpers register
+ * `SAFE_FREE` on the local pointer. Clear that local pointer after handing off
+ * ownership so the deferred action does not free it.
+ *
+ * Put each cleanup marker directly inside a braced block. Give an `if` arm,
+ * loop body, or `switch` case its own braces before registering cleanup there.
+ * Recast rejects jumps into protected scopes, computed jumps, and backward
+ * jumps that can repeat a registration in the same block. Cleanup actions
+ * cannot contain another registration or transfer control with `return`,
+ * `goto`, `break`, or `continue`.
+ *
+ * @section recast_closures Local C closures
+ *
+ * Include `<recast/closure.h>`, or `<recast/recast.h>` to use both closures and
+ * cleanup. Declare a closure inside a C function using five arguments:
+ * its name, result type, parenthesized parameter list, parenthesized capture
+ * list, and braced body. Call it by name after the declaration.
+ *
+ * @code{.c}
+ * #include <recast/closure.h>
+ *
+ * int accumulate(void) {
+ *   int offset = 10;
+ *   int total = 0;
+ *   closure(add, int, (int x), (copy(offset), ref(total)), {
+ *     total += x + offset;
+ *     return total;
+ *   });
+ *
+ *   offset = 100;
+ *   return add(5);  // Returns 15.
+ * }
+ * @endcode
+ *
+ * `copy(offset)` takes a snapshot when execution reaches the declaration.
+ * `ref(total)` refers to the original local object, so assignments in the
+ * closure affect that object. Use `()` for an empty capture list and `(void)`
+ * for no parameters. Declare a name for every parameter in a nonempty list.
+ *
+ * Recast expands direct calls into GNU C statement expressions. Use a distinct
+ * closure name within the translation unit and call it inside the local
+ * scope where the captures are live. Give a value-returning body one final
+ * return statement. Use an ordinary function and an explicit context pointer
+ * for a callback API. When both
+ * transforms are enabled, closure lowering runs first, so cleanup inside a
+ * closure body can run on exit from that invocation.
+ *
+ * @section recast_build Pipeline in ascii-chat
+ *
+ * The root CMake project includes `deps/recast/Recast.cmake` and calls
+ * `recast_targets()` after setting up the application and library targets.
+ * It registers the test targets separately. The native backend batches
+ * eligible sources using their actual compiler flags and includes from
+ * `compile_commands.json`. The compiler consumes generated translation units
+ * under `recast_transformed/` in the build directory. Original source files
+ * stay in the source tree, and quoted includes resolve from their original paths.
+ *
+ * `cmake/dependencies/Recast.cmake` builds the native executable as a host
+ * tool from the submodule, using the host Clang toolchain and LLVM/libclang
+ * development installation. Set `RECAST_NATIVE_BINARY` to the path of an
+ * existing host executable to reuse it. Native cross builds such as
+ * musl keep Recast on the host. The WASM configure step receives an existing
+ * host executable and registers its own targets with Recast; Emscripten
+ * compiles the resulting sources. With @ref topic_panic "panic instrumentation"
+ * enabled, the native C sources are instrumented before Recast runs.
+ *
+ * Ninja checks source eligibility on successive builds. Adding or removing
+ * the first Recast marker in a source can regenerate the build rules. Native
+ * batches track compiler flags and included files and write dependency stamps
+ * for incremental rebuilds. The build uses a single-config generator.
+ *
+ * | CMake setting | Purpose |
+ * | ------------- | ------- |
+ * | `RECAST_BACKEND` | `NATIVE` is the default. The optional `PYTHON` compatibility backend handles cleanup. Use the native backend for closure lowering. |
+ * | `RECAST_TRANSFORMS` | `all` enables both passes. Use `defer` or `closures` to select one pass. |
+ * | `RECAST_WRAPPER_HEADER_DIRS` | Semicolon-separated extra header roots for discovery of macros that wrap Recast markers. |
+ * | `RECAST_HEADER_OVERLAYS` | `AUTO` detects eligible header functions. `ON` forces per-translation-unit Clang VFS overlays, and `OFF` disables them. |
+ * | `RECAST_SHARED_CACHE` | Optional native transformation cache shared across build directories. |
+ *
+ * Recast discovers ordinary project-header wrappers, including multiline
+ * invocations. Wrapper and argument expansion has restrictions around
+ * stringification, token pasting, pragmas, and counter macros. If a wrapper
+ * fails to transform, try the marker directly and check whether its definition
+ * is in a scanned header. Header overlays let Recast rewrite supported
+ * functions in included headers without editing those headers in the source
+ * tree. The native install can use the resulting materialized headers from
+ * `recast_headers/` in the build directory.
+ *
+ * @section recast_cli Running the transformer directly
+ *
+ * To see the host executable's options, transform a single C file, and
+ * compile the result from the ascii-chat root:
+ *
+ * @code{.sh}
+ * recast --help
+ * recast input.c output.c -- -std=gnu17 -Ideps/recast/include
+ * clang -std=gnu17 -Ideps/recast/include -c output.c -o output.o
+ * @endcode
+ *
+ * Supply the same relevant flags for parsing and compiling. For an existing
+ * build, `--compilation-database build-dir` reads the compile command instead;
+ * `--batch <manifest>` processes input/output pairs separated by tabs.
+ * To diagnose deferred cleanup on a specific exit or inspect the transformed
+ * function at that location:
+ *
+ * @code{.sh}
+ * recast --explain input.c:42 -- -std=gnu17 -Ideps/recast/include
+ * recast --show-transformed input.c:42 -- -std=gnu17 -Ideps/recast/include
+ * @endcode
+ *
+ * See the @ref topic_build "Build System" guide and the
+ * [pinned Recast source and tests](https://github.com/zfogg/recast/tree/618401c138db31fbf4d0968cc50acce358a93729)
+ * for examples and implementation details.
+ */

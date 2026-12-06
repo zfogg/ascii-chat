@@ -64,3 +64,6 @@
 	path = deps/ascii-chat-deps/libflags
 	url = https://github.com/zfogg/libflags.git
 	branch = main
+[submodule "deps/ascii-chat-deps/cyaml"]
+	path = deps/ascii-chat-deps/cyaml
+	url = https://github.com/andrewmd5/cyaml.git

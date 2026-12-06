@@ -116,7 +116,7 @@
  *
  * @subsection panic_build Building with Panic Instrumentation
  *
- * Panic instrumentation runs before the defer transformation. Both tools
+ * Panic instrumentation runs before Recast transformation. Both tools
  * operate on generated copies; edit the original sources as usual.
  *
  * @code{.bash}
@@ -413,7 +413,7 @@
  *
  * @section panic_references References
  *
- * - @ref topic_defer "Defer Statements" - Related tooling for automatic cleanup
+ * - @ref topic_recast "Recast Transformations" - Related tooling for scoped cleanup and closures
  * - @ref topic_build "Build System" - CMake build options including panic instrumentation
  * - Clang libTooling: https://clang.llvm.org/docs/LibTooling.html
  * - SanitizerCoverage: https://clang.llvm.org/docs/SanitizerCoverage.html

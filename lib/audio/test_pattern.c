@@ -1,4 +1,5 @@
 #include <ascii-chat/audio/test_pattern.h>
+#include <ascii-chat/util/random.h>
 #include <math.h>
 
 static double tone(double frequency, double time) {
@@ -11,6 +12,7 @@ void audio_test_pattern(float *output, size_t count, uint64_t position,
     return;
   const uint64_t period = (uint64_t)sample_rate * 20;
   uint64_t current = position;
+  const uint64_t noise_stream = ascii_random_stream(UINT64_C(0x415544494f));
   for (size_t i = 0; i < count; ++i) {
     uint64_t phase = current % period;
     current = current == UINT64_MAX ? 0 : current + 1;
@@ -37,13 +39,8 @@ void audio_test_pattern(float *output, size_t count, uint64_t position,
       value = 0.12 * sin(6.283185307179586 * 150 * (exp(k * u) - 1) / k);
     } else if (section == 3) {
       // Deterministic broadband noise bursts, with a low level and soft edges.
-      // The hash uses the low 32 bits of each product and sum.
-      uint32_t hash =
-          (uint32_t)((uint64_t)(uint32_t)phase * 747796405u + 2891336453u);
-      hash = (uint32_t)((uint64_t)((hash >> ((hash >> 28) + 4)) ^ hash) *
-                        277803737u);
-      hash = (hash >> 22) ^ hash;
-      double noise = (double)hash / 2147483648.0 - 1;
+      double noise =
+          (double)ascii_random_at(noise_stream, phase) / 2147483648.0 - 1;
       double beat = fmod(u, 1.0);
       double envelope = beat < 0.5 ? sin(6.283185307179586 * beat) : 0;
       value = 0.045 * noise * envelope * envelope;

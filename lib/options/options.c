@@ -78,6 +78,7 @@
 #include <ascii-chat/log/grep.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/util/path.h>
+#include <ascii-chat/util/random.h>
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/util/url.h>
 #include <ascii-chat/util/utf8.h>
@@ -682,6 +683,10 @@ options_t options_t_new(void) {
   opts.enable_keepawake = OPT_ENABLE_KEEPAWAKE_DEFAULT;
   opts.disable_keepawake = OPT_DISABLE_KEEPAWAKE_DEFAULT;
   opts.no_check_update = OPT_NO_CHECK_UPDATE_DEFAULT;
+  SAFE_STRNCPY(opts.mcp_transport, OPT_MCP_TRANSPORT_DEFAULT,
+               sizeof(opts.mcp_transport));
+  SAFE_STRNCPY(opts.http_origin, OPT_MCP_HTTP_ORIGIN_DEFAULT,
+               sizeof(opts.http_origin));
 
   // ============================================================================
   // LOGGING CATEGORY - Binary-level logging and output control options
@@ -1091,7 +1096,7 @@ typedef struct {
 
 static asciichat_error_t validate_options_argv(int argc, char **argv) {
   // Validate arguments (safety check for tests)
-  if (argc < 0 || argc > 128) {
+  if (argc < 0 || argc > OPTIONS_ARGV_LIMIT) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid argc: %d", argc);
   }
   if (argv == NULL) {
@@ -1104,6 +1109,67 @@ static asciichat_error_t validate_options_argv(int argc, char **argv) {
                        argc);
     }
   }
+  return ASCIICHAT_OK;
+}
+
+// Consume the root-only seed before legacy action scans inspect argv. This also
+// lets a seed that looks like a mode or another flag remain ordinary UTF-8
+// text.
+asciichat_error_t options_extract_seed(int *argc, char **argv) {
+  registry_init_size();
+  const char *seed = NULL;
+  bool mode_seen = false;
+  int written = 1;
+  for (int i = 1; i < *argc; ++i) {
+    const char *arg = argv[i];
+    if (strcmp(arg, "--") == 0) {
+      while (i < *argc)
+        argv[written++] = argv[i++];
+      break;
+    }
+    if (strcmp(arg, "--seed") == 0 || strncmp(arg, "--seed=", 7) == 0) {
+      if (mode_seen)
+        return SET_ERRNO(ERROR_USAGE, "Pass --seed before the mode");
+      if (arg[6] == '=') {
+        seed = arg + 7;
+      } else {
+        if (i + 1 >= *argc)
+          return SET_ERRNO(ERROR_USAGE, "--seed requires a UTF-8 value");
+        seed = argv[++i];
+      }
+      if (*seed && !utf8_is_valid(seed))
+        return SET_ERRNO(ERROR_USAGE, "--seed requires valid UTF-8");
+      continue;
+    }
+
+    argv[written++] = argv[i];
+    if (*arg != '-') {
+      mode_seen = true;
+      continue;
+    }
+    // Skip another option's operand, which may itself look like a mode or seed.
+    const registry_entry_t *entry = NULL;
+    if (arg[1] == '-') {
+      size_t length = strcspn(arg + 2, "=");
+      char name[OPTIONS_OPT_BUFFER_SIZE];
+      if (arg[2 + length] || length >= sizeof(name))
+        continue;
+      memcpy(name, arg + 2, length);
+      name[length] = '\0';
+      entry = registry_find_entry_by_name(name);
+    } else if (arg[1] && !arg[2]) {
+      entry = registry_find_entry_by_short(arg[1]);
+    }
+    if (entry && entry->type != OPTION_TYPE_BOOL &&
+        entry->type != OPTION_TYPE_ACTION && i + 1 < *argc &&
+        argv[i + 1][0] != '-') {
+      argv[written++] = argv[++i];
+    }
+  }
+  argv[written] = NULL;
+  *argc = written;
+  if (seed)
+    ascii_random_seed(seed);
   return ASCIICHAT_OK;
 }
 
@@ -2493,6 +2559,14 @@ asciichat_error_t options_init(int argc, char **argv) {
   asciichat_error_t result = validate_options_argv(argc, argv);
   if (result != ASCIICHAT_OK) {
     return result;
+  }
+  char *filtered_argv[OPTIONS_ARGV_LIMIT + 1];
+  if (argc > 0) {
+    memcpy(filtered_argv, argv, ((size_t)argc) * sizeof(*argv));
+    result = options_extract_seed(&argc, filtered_argv);
+    if (result != ASCIICHAT_OK)
+      return result;
+    argv = filtered_argv;
   }
   result = options_state_init();
   if (result != ASCIICHAT_OK) {

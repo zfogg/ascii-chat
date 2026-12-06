@@ -19,7 +19,18 @@
  * explicit intensity. Values must be integers from 1 to 10. A following session
  * name is not consumed as the optional number. `ASCII_CHAT_ZALGO` accepts 1-10.
  *
- * | Intensity | Coverage of eligible characters | Marks per affected character |
+ * Live video has soft patches of distortion that drift across the character grid.
+ * The closer an occupied cell gets to a moving center, the more likely it is to
+ * pick up marks. Small strokes appear around the edges, and stronger settings
+ * allow taller stacks in the centers. The patches scale with the display, and
+ * the same foreground glyphs and colors remain underneath them with either the
+ * luminance or glyph renderer.
+ *
+ * Text snapshots use a static pattern. Pass the same `--seed TEXT` before the
+ * mode for the same pattern across runs. Live animation uses the same seed
+ * to select its drifting points and combining marks.
+ *
+ * | Intensity | Snapshot coverage of eligible characters | Marks per affected character |
  * | --------- | ------------------------------- | ---------------------------- |
  * | 1         | 3%                              | 1                            |
  * | 2         | 6%                              | 1                            |
@@ -32,8 +43,7 @@
  * | 9         | 85%                             | 4-7                          |
  * | 10        | 100%                            | 6-10                         |
  *
- * Positions and mark choices remain stable between frames. Increasing intensity
- * adds marks without reshuffling the pattern. Only printable ASCII characters
+ * Only printable ASCII characters
  * other than spaces are decorated. Existing Unicode, spaces, colors, and control
  * sequences are preserved. REP compression is expanded before adding marks.
  *
@@ -58,7 +68,7 @@
  * [display effects demo](https://ascii-chat.com/docs/display#zalgo) starts at 7
  * and offers all ten levels with the demo video or webcam.
  *
- * Browser canvases reuse the native distribution and mark selection. A separate
+ * Browser canvases reuse the drifting field and mark selection. A separate
  * combining font is composited after all cell backgrounds, so marks can cross
  * rows and work alongside Matrix without being erased. The precise glyph
  * stacking can differ from a terminal's font shaping. This is a local display
@@ -66,7 +76,7 @@
  *
  * ## Windows Terminal captures
  *
- * These are actual terminal screenshots, using a 90 by 26 foreground grid and
+ * These screenshots show the fixed pattern before live animation, using a 90 by 26 foreground grid and
  * UTF-8 output. The webcam captures use device 1 (2K Webcam).
  *
  * | Level | Test pattern                                                  | Webcam                                            |

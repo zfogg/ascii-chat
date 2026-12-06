@@ -5,6 +5,7 @@
 #include <ascii-chat/video/ascii/zalgo.h>
 #include <catch2/catch_test_macros.hpp>
 #include <string.h>
+#include <string>
 
 TEST_CASE("zalgo/respects_output_budget", "[zalgo] [unit]") {
   char *output = NULL;
@@ -111,6 +112,60 @@ TEST_CASE("zalgo/deterministic_bounded_and_increasing", "[zalgo] [unit]") {
   }
 }
 
+TEST_CASE("zalgo/animated_field_changes_on_a_static_truecolor_frame",
+          "[zalgo] [unit]") {
+  std::string plain;
+  const std::string row =
+      "\x1b[38;2;70;210;180m@" + std::string(79, '@') + "\x1b[0m\r\n";
+  for (unsigned i = 0; i < 24; i++)
+    plain += row;
+
+  char *first = nullptr, *nearby = nullptr, *later = nullptr;
+  REQUIRE(zalgo_apply_animated(plain.data(), plain.size(), 8, SIZE_MAX, 0,
+                               &first) == ASCIICHAT_OK);
+  REQUIRE(zalgo_apply_animated(plain.data(), plain.size(), 8, SIZE_MAX,
+                               20'000'000, &nearby) == ASCIICHAT_OK);
+  REQUIRE(zalgo_apply_animated(plain.data(), plain.size(), 8, SIZE_MAX,
+                               2'000'000'000, &later) == ASCIICHAT_OK);
+  CHECK(std::strcmp(first, later) != 0);
+
+  // Removing marks byte-for-byte recovers the exact colors, glyphs and layout.
+  for (const char *frame : {first, nearby, later}) {
+    std::string undecorated;
+    for (size_t i = 0; frame[i]; i++) {
+      if ((unsigned char)frame[i] == 0xcc)
+        i++;
+      else
+        undecorated += frame[i];
+    }
+    CHECK(undecorated == plain);
+  }
+
+  // Compare the full mark sequences at each cell, independent of byte position.
+  auto changed_cells = [](const char *a, const char *b) {
+    unsigned changed = 0;
+    for (; *a && *b; a++, b++) {
+      if (*a != '@')
+        continue;
+      std::string marks_a, marks_b;
+      while ((unsigned char)a[1] == 0xcc) {
+        marks_a.append(a + 1, 2);
+        a += 2;
+      }
+      while ((unsigned char)b[1] == 0xcc) {
+        marks_b.append(b + 1, 2);
+        b += 2;
+      }
+      changed += marks_a != marks_b;
+    }
+    return changed;
+  };
+  CHECK(changed_cells(first, nearby) < changed_cells(first, later));
+  SAFE_FREE(first);
+  SAFE_FREE(nearby);
+  SAFE_FREE(later);
+}
+
 TEST_CASE("zalgo/raster_levels_are_distinct_and_disable_restores_frame",
           "[zalgo] [unit]") {
   term_renderer_config_t cfg = {.cols = 80,
@@ -121,10 +176,14 @@ TEST_CASE("zalgo/raster_levels_are_distinct_and_disable_restores_frame",
                                 .font_data_size = g_font_default_size};
   terminal_renderer_t *renderer = NULL;
   REQUIRE((term_renderer_create(&cfg, &renderer)) == (ASCIICHAT_OK));
-  const char *frame = "\x1b[0m\x1b[H\x1b[37m@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@"
-                      "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
-  REQUIRE((term_renderer_feed(renderer, frame, strlen(frame))) ==
-          (ASCIICHAT_OK));
+  std::string frame = "\x1b[0m\x1b[H\x1b[38;2;200;150;250m";
+  for (unsigned i = 0; i < 24; i++) {
+    if (i)
+      frame += "\r\n";
+    frame += std::string(80, '@');
+  }
+  REQUIRE(term_renderer_feed(renderer, frame.data(), frame.size()) ==
+          ASCIICHAT_OK);
   size_t bytes =
       (size_t)term_renderer_pitch(renderer) * term_renderer_height_px(renderer);
   uint8_t *baseline = SAFE_MALLOC(bytes, uint8_t *);
@@ -133,14 +192,14 @@ TEST_CASE("zalgo/raster_levels_are_distinct_and_disable_restores_frame",
   memcpy(previous, baseline, bytes);
   for (int level = 1; level <= 10; level++) {
     REQUIRE((term_renderer_set_zalgo(renderer, level)) == (ASCIICHAT_OK));
-    REQUIRE((term_renderer_feed(renderer, frame, strlen(frame))) ==
+    REQUIRE((term_renderer_feed(renderer, frame.data(), frame.size())) ==
             (ASCIICHAT_OK));
     REQUIRE((memcmp(previous, term_renderer_pixels(renderer), bytes)) != (0));
     memcpy(previous, term_renderer_pixels(renderer), bytes);
   }
   REQUIRE((term_renderer_set_zalgo(renderer, 11)) != (ASCIICHAT_OK));
   REQUIRE((term_renderer_set_zalgo(renderer, 0)) == (ASCIICHAT_OK));
-  REQUIRE((term_renderer_feed(renderer, frame, strlen(frame))) ==
+  REQUIRE((term_renderer_feed(renderer, frame.data(), frame.size())) ==
           (ASCIICHAT_OK));
   REQUIRE((memcmp(baseline, term_renderer_pixels(renderer), bytes)) == (0));
   term_renderer_destroy(renderer);

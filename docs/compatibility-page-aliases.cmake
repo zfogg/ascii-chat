@@ -18,3 +18,16 @@ foreach(page IN LISTS TOPIC_MARKDOWN_PAGES)
     file(WRITE "${DOC_OUTPUT_DIR}/${alias}" "${html}")
   endif()
 endforeach()
+
+if(EXISTS "${DOC_OUTPUT_DIR}/group__recast.html")
+  file(WRITE "${DOC_OUTPUT_DIR}/group__defer.html" [=[
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="refresh" content="0; url=group__recast.html">
+<link rel="canonical" href="group__recast.html">
+<title>Recast Transformations</title>
+<p>This page moved to <a href="group__recast.html">Recast Transformations</a>.</p>
+</html>
+]=])
+endif()

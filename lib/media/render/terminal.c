@@ -25,6 +25,7 @@
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/media/render/renderer.h>
 #include <ascii-chat/uthash.h>
+#include <ascii-chat/util/random.h>
 #include <ascii-chat/video/anim/digital_rain.h>
 #include <ascii-chat/video/ascii/common.h>
 #include <ascii-chat/video/ascii/zalgo.h>
@@ -102,6 +103,7 @@ struct terminal_renderer_s {
   FT_Face ft_face;
   FT_Face zalgo_face;
   int zalgo_level;
+  uint64_t zalgo_frame_index;
   glyph_cache_entry_t *zalgo_cache;
   int cell_w, cell_h, baseline;
   uint8_t *framebuffer;
@@ -662,9 +664,15 @@ asciichat_error_t term_renderer_set_zalgo(terminal_renderer_t *r, int level) {
 
 /** Paint marks after all cell backgrounds, so neighboring rows cannot erase
  * them. */
-static void render_zalgo(terminal_renderer_t *r, int offset_x, int offset_y) {
+static void render_zalgo(terminal_renderer_t *r, int offset_x, int offset_y,
+                         uint64_t time_ns) {
   if (!r->zalgo_level)
     return;
+  time_ns = ascii_random_animation_time(&r->zalgo_frame_index,
+                                        (unsigned)GET_OPTION(fps), time_ns);
+  zalgo_field_t field;
+  zalgo_field_init(&field, (uint32_t)r->cols, (uint32_t)r->rows,
+                   (float)r->cell_h / (float)r->cell_w, time_ns);
   // Reuse the glyph cache machinery with a separate cache for the combining
   // font.
   glyph_cache_entry_t *base_cache = r->glyph_cache;
@@ -676,8 +684,10 @@ static void render_zalgo(terminal_renderer_t *r, int offset_x, int offset_y) {
       if (cell.chars[0] <= ' ' || cell.chars[0] >= 0x7f)
         continue;
       uint16_t marks[ZALGO_MAX_MARKS];
-      unsigned count =
-          zalgo_cell_marks((uint32_t)row, (uint32_t)col, r->zalgo_level, marks);
+      unsigned count = zalgo_field_marks(&field, (uint32_t)row, (uint32_t)col,
+                                         r->zalgo_level, marks);
+      if (!count)
+        continue;
       VTermColor color = cell.fg;
       vterm_screen_convert_color_to_rgb(r->vts, &color);
       int above = 0, below = 0;
@@ -706,7 +716,9 @@ static void render_zalgo(terminal_renderer_t *r, int offset_x, int offset_y) {
             int dx = x + (int)bx;
             if (dx < 0 || dx >= r->width_px)
               continue;
-            unsigned alpha = bitmap->buffer[by * bitmap->pitch + bx];
+            // Keep the base letter legible where the combining glyphs overlap.
+            unsigned alpha =
+                (unsigned)bitmap->buffer[by * bitmap->pitch + bx] * 3 / 4;
             uint8_t *dst = r->framebuffer + dy * r->pitch + dx * 4;
             dst[0] =
                 (uint8_t)((color.rgb.red * alpha + dst[0] * (255 - alpha)) /
@@ -1019,7 +1031,7 @@ asciichat_error_t term_renderer_feed(terminal_renderer_t *r,
       }
     }
   }
-  render_zalgo(r, offset_x, offset_y);
+  render_zalgo(r, offset_x, offset_y, stage_start_ns);
   uint64_t rendered_ns = time_get_ns();
   log_debug_every(
       US_PER_SEC_INT,

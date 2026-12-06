@@ -2,10 +2,56 @@
 
 import os
 import subprocess
+import tomllib
 
 import pytest
 
 pytestmark = [pytest.mark.integration, pytest.mark.cli]
+
+
+@pytest.mark.parametrize("destination", ["file", "stdout"])
+def test_fresh_config_runs_without_setting_options(
+    binary, tmp_path, test_environment, destination
+):
+    config_path = tmp_path / "generated.toml"
+    created = subprocess.run(
+        [
+            str(binary),
+            "--config-create",
+            str(config_path) if destination == "file" else "-",
+        ],
+        cwd=tmp_path,
+        env=test_environment,
+        capture_output=True,
+        timeout=30,
+    )
+    assert created.returncode == 0, created.stderr.decode(errors="replace")
+    if destination == "stdout":
+        config_path.write_bytes(created.stdout)
+    template = config_path.read_text(encoding="utf-8")
+    document = tomllib.loads(template)
+    assert {"display", "logging", "network", "terminal"} <= document.keys()
+    assert all(table == {} for table in document.values())
+
+    snapshot = subprocess.run(
+        [
+            str(binary),
+            "--config",
+            str(config_path),
+            "mirror",
+            "--test-pattern",
+            "--audio=false",
+            "--snapshot",
+            "--snapshot-delay",
+            "0",
+        ],
+        cwd=tmp_path,
+        env=test_environment,
+        capture_output=True,
+        timeout=30,
+    )
+    assert snapshot.returncode == 0, snapshot.stderr.decode(errors="replace")
+    assert len(snapshot.stdout.strip()) > 100
 
 
 def cases():

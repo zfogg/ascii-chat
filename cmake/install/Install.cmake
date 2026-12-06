@@ -318,6 +318,12 @@ install(
   FILES_MATCHING
   PATTERN "*.h")
 
+# cyaml (YAML config file parser)
+install(
+  FILES "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/cyaml/src/cyaml.h"
+  DESTINATION include/ascii-chat-deps/cyaml/src
+  COMPONENT Development)
+
 # tomlc17 (TOML config file parser)
 install(
   DIRECTORY "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/tomlc17/src/"

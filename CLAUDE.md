@@ -288,7 +288,7 @@ an assertion.
 
 Include `<recast/defer.h>` and use `defer(action);` for
 block-scoped cleanup. CMake transforms C and Objective-C sources and supported header functions;
-C++ uses scope guards. Use the C development skill and `docs/topics/defer.dox`
+C++ uses scope guards. Use the C development skill and `docs/topics/recast.dox`
 for scope, header discovery, restrictions, diagnostics, and build requirements.
 Do not assume cleanup runs on `longjmp` or process termination.
 
@@ -1156,7 +1156,7 @@ Ignored Build Step to avoid deployment quota usage.
 
 **SIGTTOU when piping**: Fixed - program now checks terminal control before modifying terminal
 
-**Compilation database for defer tool**: Build system automatically handles this
+**Compilation database for Recast**: Build system automatically handles this
 
 ### Network Issues
 

@@ -17,6 +17,8 @@ on:
       - "include/**/*.c"
       - "include/**/*.h"
       - "docs/**"
+      - "cmake/install/ProtocolVersion.cmake"
+      - "cmake/install/ProtocolVersion.txt"
       - ".gitmodules"
       - ".github/workflows/doxygen.yml"
   workflow_dispatch:

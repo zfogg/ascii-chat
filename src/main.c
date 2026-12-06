@@ -49,6 +49,7 @@
 #include "mirror/main.h"
 #include "server/main.h"
 #include <ascii-chat/discovery/session.h>
+#include <ascii-chat/util/random.h>
 #include <options/registry/core.h>
 
 // Global exit API (exported in main.h)
@@ -571,6 +572,15 @@ static void on_exit_show_cursor(void) {
  * ============================================================================
  */
 
+static bool apply_seed_argument(int *argc, char **argv) {
+  if (options_extract_seed(argc, argv) == ASCIICHAT_OK)
+    return true;
+  asciichat_error_context_t error;
+  fprintf(stderr, "%s\n",
+          HAS_ERRNO(&error) ? error.context_message : "Invalid --seed option");
+  return false;
+}
+
 static int run_application(int argc, char *argv[]) {
   // Configure the console before --help or any early option error can emit
   // Unicode text.
@@ -650,6 +660,15 @@ static int run_application(int argc, char *argv[]) {
   errno_scope_end(title_init_scope, ASCIICHAT_ERRNO_DISMISSED);
   g_argv = argv;
   (void)atexit(platform_process_title_destroy);
+
+  // Keep libplatform's saved argument vector intact for process-title cleanup.
+  char *filtered_argv[OPTIONS_ARGV_LIMIT + 1];
+  if (argc > OPTIONS_ARGV_LIMIT)
+    return SET_ERRNO(ERROR_USAGE, "Too many command-line arguments");
+  memcpy(filtered_argv, argv, (size_t)argc * sizeof(*argv));
+  if (!apply_seed_argument(&argc, filtered_argv))
+    return ERROR_USAGE;
+  argv = filtered_argv;
 
   // Determine the first positional argument without mistaking an option value
   // for a mode.
@@ -1339,7 +1358,10 @@ int main(int argc, char *argv[]) {
     fprintf(stderr, "Failed to convert command-line arguments to UTF-8\n");
     return 1;
   }
+  ascii_random_seed(NULL);
 #ifdef _WIN32
+  if (!apply_seed_argument(&argc, argv))
+    return ERROR_USAGE;
   for (int i = 1; i < argc; ++i) {
     if (strcmp(argv[i], "--windows-service") != 0)
       continue;

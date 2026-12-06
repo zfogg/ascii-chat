@@ -1,0 +1,25 @@
+name: Derive a public key fingerprint
+description: Report the full fingerprint and short identifier of an OpenPGP key or X.509 certificate
+inputs:
+  type:
+    description: Key type (openpgp or x509)
+    required: true
+  path:
+    description: Path to the public key file or PEM certificate
+    required: true
+outputs:
+  fingerprint:
+    description: Full OpenPGP fingerprint or certificate SHA-256 fingerprint
+    value: ${{ steps.derive.outputs.fingerprint }}
+  short:
+    description: OpenPGP key ID or the first 16 hex digits of the certificate fingerprint
+    value: ${{ steps.derive.outputs.short }}
+runs:
+  using: composite
+  steps:
+    - id: derive
+      shell: bash
+      env:
+        KEY_TYPE: ${{ inputs.type }}
+        KEY_PATH: ${{ inputs.path }}
+      run: bash "$GITHUB_ACTION_PATH/fingerprint.sh" "$KEY_TYPE" "$KEY_PATH" >> "$GITHUB_OUTPUT"

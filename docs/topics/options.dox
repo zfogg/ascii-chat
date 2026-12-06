@@ -181,6 +181,29 @@
  * }
  * @endcode
  *
+ * @section options_seed Reproducible randomness
+ *
+ * Pass `--seed TEXT` before the mode to reproduce the same random choices
+ * with the same UTF-8 text. Use quotes for whitespace. The `--seed=TEXT` form
+ * is also supported. All modes use a seed derived from the current time
+ * when the flag is omitted.
+ *
+ * @code{.sh}
+ * ascii-chat --seed "nebula 42" mirror --test-pattern --zalgo=8
+ * ascii-chat --seed "nebula 42" mirror --test-pattern --matrix
+ * @endcode
+ *
+ * The seed controls Zalgo, Matrix rain, synthetic audio noise, reconnect
+ * retry jitter, cosmetic client names, and documentation examples. With an
+ * explicit seed, video
+ * effects use frame order and the target frame rate (30 when set to auto)
+ * to advance their animation. This reproduces the random choices when
+ * frame sizes, settings, and input samples match. Live media, terminal
+ * fonts, and frame delivery still depend on the environment.
+ *
+ * Secure randomness for keys, nonces, discovery identifiers, and opaque MCP
+ * tokens comes from the operating system.
+ *
  * @section options_help Help System
  *
  * **Show Help**:

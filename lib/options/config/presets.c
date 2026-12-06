@@ -12,7 +12,8 @@
 #define OPTIONS_CONFIG_PRESETS_COMBINED_BUF5_BUFFER_SIZE 256
 
 #include <ascii-chat/common.h>
-#include <ascii-chat/discovery/strings.h> // Added for dynamic session string generation
+#include <ascii-chat/discovery/adjectives.h>
+#include <ascii-chat/discovery/nouns.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/options/actions.h>
 #include <ascii-chat/options/builder.h>
@@ -20,6 +21,7 @@
 #include <ascii-chat/options/options.h>
 #include <ascii-chat/options/parsers.h>
 #include <ascii-chat/options/registry.h>
+#include <ascii-chat/util/random.h>
 #include <ascii-chat/video/ascii/palette.h>
 #include <libplatform/terminal.h>
 
@@ -79,72 +81,16 @@ options_config_t *options_preset_unified(const char *program_name,
   // These allow parsing of positional arguments like "192.168.1.1" for client
   // mode and "[bind-address]" for server mode
 
-  // Generate random session strings for examples
-  // Use static buffers so they persist after the function returns
-  static char session_buf1[SESSION_STRING_BUFFER_SIZE];
-  static char session_buf2[SESSION_STRING_BUFFER_SIZE];
-  static char session_buf3[SESSION_STRING_BUFFER_SIZE];
-  static char session_buf4[SESSION_STRING_BUFFER_SIZE];
-  static char session_buf5[SESSION_STRING_BUFFER_SIZE];
-  static char session_buf6[SESSION_STRING_BUFFER_SIZE];
-  static char session_buf7[SESSION_STRING_BUFFER_SIZE];
-  static char session_buf8[SESSION_STRING_BUFFER_SIZE];
-  static char session_buf9[SESSION_STRING_BUFFER_SIZE];
-  static char session_buf10[SESSION_STRING_BUFFER_SIZE];
-
-  // Fallback strings if generation fails
-  const char *example_session_string1 = "adjective-noun-noun";
-  const char *example_session_string2 = "adjective-noun-noun";
-  const char *example_session_string3 = "adjective-noun-noun";
-  const char *example_session_string4 = "adjective-noun-noun";
-  const char *example_session_string5 = "adjective-noun-noun";
-  const char *example_session_string6 = "adjective-noun-noun";
-  const char *example_session_string7 = "adjective-noun-noun";
-  const char *example_session_string8 = "adjective-noun-noun";
-  const char *example_session_string9 = "adjective-noun-noun";
-  const char *example_session_string10 = "adjective-noun-noun";
-
-  // Generate session strings for examples (sodium_init called as needed by
-  // acds_string_generate)
-  acds_string_generate(session_buf1, sizeof(session_buf1));
-  if (session_buf1[0] != '\0') {
-    example_session_string1 = session_buf1;
-  }
-  acds_string_generate(session_buf2, sizeof(session_buf2));
-  if (session_buf2[0] != '\0') {
-    example_session_string2 = session_buf2;
-  }
-  acds_string_generate(session_buf3, sizeof(session_buf3));
-  if (session_buf3[0] != '\0') {
-    example_session_string3 = session_buf3;
-  }
-  acds_string_generate(session_buf4, sizeof(session_buf4));
-  if (session_buf4[0] != '\0') {
-    example_session_string4 = session_buf4;
-  }
-  acds_string_generate(session_buf5, sizeof(session_buf5));
-  if (session_buf5[0] != '\0') {
-    example_session_string5 = session_buf5;
-  }
-  acds_string_generate(session_buf6, sizeof(session_buf6));
-  if (session_buf6[0] != '\0') {
-    example_session_string6 = session_buf6;
-  }
-  acds_string_generate(session_buf7, sizeof(session_buf7));
-  if (session_buf7[0] != '\0') {
-    example_session_string7 = session_buf7;
-  }
-  acds_string_generate(session_buf8, sizeof(session_buf8));
-  if (session_buf8[0] != '\0') {
-    example_session_string8 = session_buf8;
-  }
-  acds_string_generate(session_buf9, sizeof(session_buf9));
-  if (session_buf9[0] != '\0') {
-    example_session_string9 = session_buf9;
-  }
-  acds_string_generate(session_buf10, sizeof(session_buf10));
-  if (session_buf10[0] != '\0') {
-    example_session_string10 = session_buf10;
+  // Examples use their own stream. Live discovery session names use CSPRNG
+  // output.
+  static char example_sessions[10][SESSION_STRING_BUFFER_SIZE];
+  const uint64_t stream = ascii_random_stream(UINT64_C(0x5345535350524556));
+  for (size_t i = 0; i < sizeof(example_sessions) / sizeof(example_sessions[0]);
+       ++i) {
+    safe_snprintf(example_sessions[i], sizeof(example_sessions[i]), "%s-%s-%s",
+                  adjectives[ascii_random_at(stream, 3 * i) % adjectives_count],
+                  nouns[ascii_random_at(stream, 3 * i + 1) % nouns_count],
+                  nouns[ascii_random_at(stream, 3 * i + 2) % nouns_count]);
   }
 
   // Build session string examples dynamically for discovery mode
@@ -161,26 +107,17 @@ options_config_t *options_preset_unified(const char *program_name,
   static char example_buf9[SESSION_STRING_BUFFER_SIZE];
   static char example_buf10[SESSION_STRING_BUFFER_SIZE];
 
-  safe_snprintf(example_buf1, sizeof(example_buf1), "%s",
-                example_session_string1);
-  safe_snprintf(example_buf2, sizeof(example_buf2), "%s",
-                example_session_string2);
-  safe_snprintf(example_buf3, sizeof(example_buf3), "%s",
-                example_session_string3);
-  safe_snprintf(example_buf4, sizeof(example_buf4), "%s",
-                example_session_string4);
-  safe_snprintf(example_buf5, sizeof(example_buf5), "%s",
-                example_session_string5);
-  safe_snprintf(example_buf6, sizeof(example_buf6), "%s",
-                example_session_string6);
-  safe_snprintf(example_buf7, sizeof(example_buf7), "%s",
-                example_session_string7);
-  safe_snprintf(example_buf8, sizeof(example_buf8), "%s",
-                example_session_string8);
-  safe_snprintf(example_buf9, sizeof(example_buf9), "%s",
-                example_session_string9);
+  safe_snprintf(example_buf1, sizeof(example_buf1), "%s", example_sessions[0]);
+  safe_snprintf(example_buf2, sizeof(example_buf2), "%s", example_sessions[1]);
+  safe_snprintf(example_buf3, sizeof(example_buf3), "%s", example_sessions[2]);
+  safe_snprintf(example_buf4, sizeof(example_buf4), "%s", example_sessions[3]);
+  safe_snprintf(example_buf5, sizeof(example_buf5), "%s", example_sessions[4]);
+  safe_snprintf(example_buf6, sizeof(example_buf6), "%s", example_sessions[5]);
+  safe_snprintf(example_buf7, sizeof(example_buf7), "%s", example_sessions[6]);
+  safe_snprintf(example_buf8, sizeof(example_buf8), "%s", example_sessions[7]);
+  safe_snprintf(example_buf9, sizeof(example_buf9), "%s", example_sessions[8]);
   safe_snprintf(example_buf10, sizeof(example_buf10), "%s",
-                example_session_string10);
+                example_sessions[9]);
 
   // Client mode: [address] - can be IP, hostname, hostname:port, or WebSocket
   // URL

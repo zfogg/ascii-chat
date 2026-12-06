@@ -284,16 +284,20 @@
  * - `%APPDATA%\ascii-chat\` (if APPDATA is set)
  * - `~\.ascii-chat\` (default when APPDATA is not set)
  *
- * **Creating a Default Config**:
+ * **Creating a Config Template**:
+ *
+ * The generated TOML file is ready to load. Its settings are commented out
+ * so each mode uses its normal runtime defaults. Uncomment and edit only the
+ * settings you want to override.
+ *
  * @code{.sh}
- * # Create config at default location
+ * # Print the config template to stdout
  * ./ascii-chat --config-create
  *
  * # Create config at custom location
  * ./ascii-chat --config-create ~/.my-config.toml
  *
  * # Overwrite existing config (scripted - supports piped input)
- * echo "y" | ./ascii-chat --config-create
  * yes | ./ascii-chat --config-create /tmp/server.toml
  * @endcode
  *

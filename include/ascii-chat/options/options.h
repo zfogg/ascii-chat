@@ -640,6 +640,8 @@ extern "C" {
 
 /** MCP HTTP listener port. */
 #define OPT_MCP_PORT_DEFAULT 27228
+#define OPT_MCP_TRANSPORT_DEFAULT "stdio"
+#define OPT_MCP_HTTP_ORIGIN_DEFAULT "https://mcp.ascii-chat.com"
 
 /** @brief Default maximum concurrent clients (server only) */
 #define OPT_MAX_CLIENTS_DEFAULT 9

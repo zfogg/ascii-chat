@@ -143,6 +143,7 @@ set(CORE_SRCS
     ${LIB_DIR}/discovery/strings.c
     ${LIB_DIR}/discovery/adjectives.c
     ${LIB_DIR}/discovery/nouns.c
+    ${LIB_DIR}/discovery/client_name.c
     # src/discovery/ (client code that's part of lib)
     ${CMAKE_SOURCE_DIR}/src/discovery/nat.c
     ${CMAKE_SOURCE_DIR}/src/discovery/negotiate.c
