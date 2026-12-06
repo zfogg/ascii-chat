@@ -45,6 +45,10 @@
 #include <ascii-chat/audio/audio.h>
 #include <ascii-chat/audio/client_pipeline.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /**
  * @brief Process received audio samples from server
  *
@@ -64,8 +68,7 @@
  *
  * @ingroup client_audio
  */
-void audio_process_received_samples(client_connection_t *connection,
-                                    const float *samples, int num_samples);
+void audio_process_received_samples(client_connection_t *connection, const float *samples, int num_samples);
 
 /**
  * @brief Initialize audio subsystem
@@ -244,8 +247,7 @@ client_audio_pipeline_t *audio_get_pipeline(client_connection_t *connection);
  *
  * @ingroup client_audio
  */
-int audio_decode_opus(client_connection_t *connection, const uint8_t *opus_data,
-                      size_t opus_len, float *output, int max_samples);
+int audio_decode_opus(client_connection_t *connection, const uint8_t *opus_data, size_t opus_len, float *output, int max_samples);
 
 /**
  * @brief Get the global audio context for use by other subsystems
@@ -264,3 +266,7 @@ int audio_decode_opus(client_connection_t *connection, const uint8_t *opus_data,
 audio_context_t *audio_get_context(void);
 
 asciichat_error_t audio_connection_init(client_connection_t *connection);
+
+#ifdef __cplusplus
+}
+#endif

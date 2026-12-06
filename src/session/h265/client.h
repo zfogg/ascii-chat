@@ -23,6 +23,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct h265_client_context h265_client_context_t;
 typedef struct h265_client_encoder h265_client_encoder_t;
 
@@ -44,8 +48,7 @@ typedef enum {
  * @param height Initial frame height (characters)
  * @return Context handle, or NULL on error
  */
-h265_client_context_t *h265_client_context_create(uint16_t width,
-                                                  uint16_t height);
+h265_client_context_t *h265_client_context_create(uint16_t width, uint16_t height);
 
 /**
  * Destroy the client context and encoder
@@ -70,9 +73,7 @@ void h265_client_context_destroy(h265_client_context_t *ctx);
  * H265_SOURCE_WEBCAM, "/dev/video0") h265_client_init_media_source(ctx,
  * H265_SOURCE_TEST_PATTERN, NULL)
  */
-asciichat_error_t h265_client_init_media_source(h265_client_context_t *ctx,
-                                                h265_media_source_t source_type,
-                                                const char *source_location);
+asciichat_error_t h265_client_init_media_source(h265_client_context_t *ctx, h265_media_source_t source_type, const char *source_location);
 
 /**
  * Capture and encode the next frame
@@ -87,9 +88,7 @@ asciichat_error_t h265_client_init_media_source(h265_client_context_t *ctx,
  *   [flags: u8][width: u16][height: u16][x265_data...]
  * as defined in h265_encoder
  */
-asciichat_error_t h265_client_capture_and_encode(h265_client_context_t *ctx,
-                                                 uint8_t *output_buf,
-                                                 size_t *output_size);
+asciichat_error_t h265_client_capture_and_encode(h265_client_context_t *ctx, uint8_t *output_buf, size_t *output_size);
 
 /**
  * Request a keyframe on the next encode
@@ -107,5 +106,8 @@ void h265_client_request_keyframe(h265_client_context_t *ctx);
  * @param keyframes Output: total keyframes encoded
  * @param avg_bitrate Output: average bitrate in bits per second
  */
-void h265_client_get_stats(h265_client_context_t *ctx, uint64_t *total_frames,
-                           uint64_t *keyframes, uint32_t *avg_bitrate);
+void h265_client_get_stats(h265_client_context_t *ctx, uint64_t *total_frames, uint64_t *keyframes, uint32_t *avg_bitrate);
+
+#ifdef __cplusplus
+}
+#endif

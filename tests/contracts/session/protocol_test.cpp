@@ -386,7 +386,7 @@ static void test_rendered_frame_validation(void) {
   }
 }
 
-void test_session_protocol(void) {
+extern "C" void test_session_protocol(void) {
   test_rendered_frame_validation();
   test_dimensions();
   test_initial_renderer_capabilities();

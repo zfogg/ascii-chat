@@ -1,3 +1,5 @@
+#include <stdatomic.h>
+#include "server/main.h"
 #include "server/client.h"
 #include "server/protocol.h"
 #include "session/h265/server.h"

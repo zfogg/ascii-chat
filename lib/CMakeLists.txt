@@ -1634,6 +1634,10 @@ add_library(ascii-chat-static-lib STATIC IMPORTED GLOBAL)
 set_target_properties(
   ascii-chat-static-lib
   PROPERTIES IMPORTED_LOCATION ${STATIC_LIB_OUTPUT})
+if(WIN32)
+  target_compile_definitions(ascii-chat-static-lib INTERFACE BUILDING_STATIC_LIB)
+  target_link_libraries(ascii-chat-static-lib INTERFACE mf mfplat mfreadwrite mfuuid)
+endif()
 
 # Create a custom target to actually build the archive
 # For musl builds, ensure all musl dependency targets are built first

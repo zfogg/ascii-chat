@@ -299,6 +299,10 @@ function(asciichat_configure_contract target)
     target_compile_options(${target} PRIVATE
       "$<$<COMPILE_LANG_AND_ID:C,Clang,AppleClang,GNU>:-fexceptions>")
   endif()
+  if(WIN32 AND target MATCHES "^test-(entry-signals|discovery-service-callbacks|server-main)$")
+    target_sources(${target} PRIVATE "${CMAKE_SOURCE_DIR}/src/windows_service.c")
+    target_link_libraries(${target} PRIVATE advapi32)
+  endif()
   target_link_directories(${target} PRIVATE)
   set_target_properties(
     ${target}
