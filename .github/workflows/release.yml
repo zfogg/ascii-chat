@@ -997,6 +997,10 @@ jobs:
 
       - name: Build and package with CPack
         shell: pwsh
+        env:
+          # Recast uses libclang in each worker alongside the Ninja jobs.
+          # Bound that parallelism to avoid exhausting Windows commit memory.
+          RECAST_JOBS: "2"
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           cmake --build build_release --target ascii-chat
