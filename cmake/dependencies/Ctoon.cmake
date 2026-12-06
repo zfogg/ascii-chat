@@ -19,7 +19,14 @@ if(NOT TARGET ctoon::ctoon)
     v0.9.0
     GIT_SHALLOW
     TRUE)
-  fetchcontent_makeavailable(ctoon)
+  block(PROPAGATE ctoon_SOURCE_DIR ctoon_BINARY_DIR ctoon_POPULATED)
+    if(PLATFORM_IOS)
+      # Only the library is used on iOS. The upstream CLI installs as a
+      # command-line executable and does not supply an app bundle destination.
+      set(CMAKE_MACOSX_BUNDLE OFF)
+    endif()
+    fetchcontent_makeavailable(ctoon)
+  endblock()
 endif()
 
 if(NOT TARGET ctoon::ctoon)

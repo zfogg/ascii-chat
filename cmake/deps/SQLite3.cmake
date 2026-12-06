@@ -37,6 +37,15 @@ if(PLATFORM_IOS)
   find_path(_asciichat_sqlite3_include sqlite3.h)
 
   if(_asciichat_sqlite3_link AND _asciichat_sqlite3_include)
+    if(NOT TARGET asciichat-sqlite3)
+      add_library(asciichat-sqlite3 INTERFACE)
+      target_link_libraries(
+        asciichat-sqlite3
+        INTERFACE "${_asciichat_sqlite3_link}")
+      target_include_directories(
+        asciichat-sqlite3
+        INTERFACE "${_asciichat_sqlite3_include}")
+    endif()
     set(_asciichat_sqlite3_found TRUE)
     message(
       STATUS
