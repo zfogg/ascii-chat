@@ -48,7 +48,9 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Check generated template snapshots
-        run: cmake -DCHECK=ON -P cmake/tools/Template.cmake
+        run: |
+          git submodule update --init -- deps/raplace
+          cmake -DCHECK=ON -DPACKAGE_DIR=deps/raplace -P deps/raplace/cmake/Raplace.cmake
       - name: Install dprint
         env:
           DPRINT_INSTALL: ${{ runner.temp }}/dprint

@@ -110,8 +110,24 @@ get_filename_component(
   _source_root "${CMAKE_CURRENT_SOURCE_DIR}/../.."
   ABSOLUTE)
 asciichat_configure_source_root("${_source_root}" "${CMAKE_BINARY_DIR}")
-include("${_cmake_dir}/init/Raplace.cmake")
-asciichat_configure_templates("${_source_root}")
+include("${_source_root}/deps/raplace/cmake/Raplace.cmake")
+if(ASCIICHAT_RAPLACE_EXECUTABLE)
+  set(RAPLACE_EXECUTABLE "${ASCIICHAT_RAPLACE_EXECUTABLE}")
+endif()
+if(ASCIICHAT_CARGO_EXECUTABLE AND NOT RAPLACE_CARGO_EXECUTABLE)
+  set(RAPLACE_CARGO_EXECUTABLE "${ASCIICHAT_CARGO_EXECUTABLE}")
+endif()
+raplace_configure_templates(
+  ascii-chat-template
+  SOURCE_DIR
+  "${_source_root}"
+  PACKAGE_DIR
+  "${_source_root}/deps/raplace"
+  OUTPUT_VARIABLE
+  ASCIICHAT_OPTION_OUTPUT
+  EXECUTABLE_VARIABLE
+  ASCIICHAT_RAPLACE_HOST
+  INCLUDE_OUTPUT_DIR)
 
 # Include directories for library headers
 # IMPORTANT: WASM stubs must come FIRST to override native headers

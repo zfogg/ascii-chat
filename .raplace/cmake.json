@@ -1,0 +1,27 @@
+{
+  "outputs": [
+    "ascii-chat/options/value.h",
+    "ascii-chat/options/service.h",
+    "raplace/enum.inc",
+    "raplace/help.inc",
+    "raplace/text.inc",
+    "raplace/service.cmake",
+    "docs/topics/acds.dox"
+  ],
+  "configureDepends": [
+    ".raplace/service.toml",
+    "template/raplace/service.cmake.j2"
+  ],
+  "snapshots": {
+    "web": [
+      "web/packages/shared/src/wasm/catalog.ts",
+      "web/packages/shared/src/service.ts",
+      "web/discovery/src/config/key.ts",
+      "web/discovery/index.html"
+    ],
+    "sdk": [
+      "rust/src/catalog.rs",
+      "tests/python/ascii_chat_tests/service.py"
+    ]
+  }
+}

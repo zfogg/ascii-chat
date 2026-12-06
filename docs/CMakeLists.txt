@@ -28,8 +28,31 @@ get_filename_component(
   ASCII_CHAT_BINARY_DIR "${ASCII_CHAT_BINARY_DIR}"
   ABSOLUTE)
 
-include("${ASCII_CHAT_SOURCE_DIR}/cmake/init/Raplace.cmake")
-asciichat_configure_templates("${ASCII_CHAT_SOURCE_DIR}")
+if(NOT EXISTS "${ASCII_CHAT_SOURCE_DIR}/deps/raplace/cmake/Raplace.cmake")
+  find_package(Git REQUIRED)
+  execute_process(
+    COMMAND "${GIT_EXECUTABLE}" submodule update --init -- deps/raplace
+    WORKING_DIRECTORY "${ASCII_CHAT_SOURCE_DIR}"
+    COMMAND_ERROR_IS_FATAL ANY)
+endif()
+include("${ASCII_CHAT_SOURCE_DIR}/deps/raplace/cmake/Raplace.cmake")
+if(ASCIICHAT_RAPLACE_EXECUTABLE)
+  set(RAPLACE_EXECUTABLE "${ASCIICHAT_RAPLACE_EXECUTABLE}")
+endif()
+if(ASCIICHAT_CARGO_EXECUTABLE AND NOT RAPLACE_CARGO_EXECUTABLE)
+  set(RAPLACE_CARGO_EXECUTABLE "${ASCIICHAT_CARGO_EXECUTABLE}")
+endif()
+raplace_configure_templates(
+  ascii-chat-template
+  SOURCE_DIR
+  "${ASCII_CHAT_SOURCE_DIR}"
+  PACKAGE_DIR
+  "${ASCII_CHAT_SOURCE_DIR}/deps/raplace"
+  OUTPUT_VARIABLE
+  ASCIICHAT_OPTION_OUTPUT
+  EXECUTABLE_VARIABLE
+  ASCIICHAT_RAPLACE_HOST
+  INCLUDE_OUTPUT_DIR)
 
 find_package(Doxygen REQUIRED)
 find_package(Git QUIET)

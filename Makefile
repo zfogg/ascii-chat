@@ -76,12 +76,17 @@ endif
 
 all: build
 
-.PHONY: templates templates-native
-templates:
-	@env MAKEFLAGS= $(CMAKE) -DBUILD_DIR="$(BUILD_DIR)" -P cmake/tools/Template.cmake
+RAPLACE_MODULE := deps/raplace/cmake/Raplace.cmake
 
-templates-native:
-	@env MAKEFLAGS= $(CMAKE) -DBUILD_DIR="$(BUILD_DIR)" -DSCOPE=native -P cmake/tools/Template.cmake
+$(RAPLACE_MODULE):
+	@git submodule update --init -- deps/raplace
+
+.PHONY: templates templates-native
+templates: $(RAPLACE_MODULE)
+	@env MAKEFLAGS= $(CMAKE) -DBUILD_DIR="$(BUILD_DIR)" -DPACKAGE_DIR=deps/raplace -P "$(RAPLACE_MODULE)"
+
+templates-native: $(RAPLACE_MODULE)
+	@env MAKEFLAGS= $(CMAKE) -DBUILD_DIR="$(BUILD_DIR)" -DPACKAGE_DIR=deps/raplace -DSCOPE=native -P "$(RAPLACE_MODULE)"
 
 configure: templates-native
 	@echo "Configuring CMake (build type: $(CMAKE_BUILD_TYPE))..."

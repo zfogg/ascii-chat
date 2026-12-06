@@ -197,7 +197,7 @@ function sourceHash() {
     .filter((entry) => entry.isFile() && entry.name.endsWith(".toml"))
     .map((entry) => ".raplace/" + entry.name)
     .sort();
-  for (const file of [".gitmodules", "CMakeLists.txt", ...config]) {
+  for (const file of [".gitmodules", "CMakeLists.txt", ".raplace/cmake.json", ...config]) {
     digest.update(file);
     digest.update(
       readFileSync(resolve(repo, file), "utf8").replaceAll("\r\n", "\n"),

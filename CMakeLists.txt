@@ -94,8 +94,27 @@ message(
 # Initialization
 # =============================================================================
 if(NOT ASCIICHAT_FORMAT_ONLY)
-  include("${CMAKE_SOURCE_DIR}/cmake/init/Raplace.cmake")
-  asciichat_configure_templates("${CMAKE_SOURCE_DIR}")
+  include("${CMAKE_SOURCE_DIR}/cmake/init/SubmoduleCheck.cmake")
+  include("${CMAKE_SOURCE_DIR}/deps/raplace/cmake/Raplace.cmake")
+  set(ASCIICHAT_RAPLACE_EXECUTABLE ""
+      CACHE FILEPATH "Path to a prebuilt host Raplace executable")
+  if(ASCIICHAT_RAPLACE_EXECUTABLE)
+    set(RAPLACE_EXECUTABLE "${ASCIICHAT_RAPLACE_EXECUTABLE}")
+  endif()
+  if(ASCIICHAT_CARGO_EXECUTABLE AND NOT RAPLACE_CARGO_EXECUTABLE)
+    set(RAPLACE_CARGO_EXECUTABLE "${ASCIICHAT_CARGO_EXECUTABLE}")
+  endif()
+  raplace_configure_templates(
+    ascii-chat-template
+    SOURCE_DIR
+    "${CMAKE_SOURCE_DIR}"
+    PACKAGE_DIR
+    "${CMAKE_SOURCE_DIR}/deps/raplace"
+    OUTPUT_VARIABLE
+    ASCIICHAT_OPTION_OUTPUT
+    EXECUTABLE_VARIABLE
+    ASCIICHAT_RAPLACE_HOST
+    INCLUDE_OUTPUT_DIR)
   include("${ASCIICHAT_OPTION_OUTPUT}/raplace/service.cmake")
 endif()
 include(${CMAKE_SOURCE_DIR}/cmake/ProjectConstants.cmake)
@@ -108,8 +127,6 @@ if(ASCIICHAT_FORMAT_ONLY)
   include(${CMAKE_SOURCE_DIR}/cmake/tools/CustomTargets.cmake)
   return()
 endif()
-
-include(${CMAKE_SOURCE_DIR}/cmake/init/SubmoduleCheck.cmake)
 
 include(${CMAKE_SOURCE_DIR}/cmake/install/Version.cmake)
 version_detect() # Sets PROJECT_VERSION_FROM_GIT and PROJECT_VERSION_DATE
