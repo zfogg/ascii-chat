@@ -40,23 +40,32 @@ if(BUILD_IOS OR BUILD_IOS_SIM)
   # FreeType, libvterm, WebRTC, etc.)
   # Note: ASCIICHAT_DEPS_CACHE_DIR already includes CMAKE_BUILD_TYPE, so just
   # append /ios
-  set(IOS_DEPS_CACHE_DIR "${ASCIICHAT_DEPS_CACHE_DIR}/ios"
+  set(_ios_cache_subdir "ios")
+  if(NOT CMAKE_OSX_ARCHITECTURES STREQUAL "arm64")
+    set(_ios_cache_subdir "ios-${CMAKE_OSX_ARCHITECTURES}")
+  endif()
+  set(IOS_DEPS_CACHE_DIR "${ASCIICHAT_DEPS_CACHE_DIR}/${_ios_cache_subdir}"
       CACHE PATH "iOS deps cache" FORCE)
   file(MAKE_DIRECTORY "${IOS_DEPS_CACHE_DIR}")
 
   if(BUILD_IOS_SIM)
     set(CMAKE_OSX_SYSROOT "iphonesimulator")
     set(IOS_BUILD_VARIANT "sim")
-    set(_ios_compiler_target "${CMAKE_OSX_ARCHITECTURES}-apple-ios${CMAKE_OSX_DEPLOYMENT_TARGET}-simulator")
+    set(_ios_compiler_target
+        "${CMAKE_OSX_ARCHITECTURES}-apple-ios${CMAKE_OSX_DEPLOYMENT_TARGET}-simulator"
+    )
     message(STATUS "Platform: iOS Simulator (${CMAKE_OSX_ARCHITECTURES})")
   else()
     set(CMAKE_OSX_SYSROOT "iphoneos")
     set(IOS_BUILD_VARIANT "device")
-    set(_ios_compiler_target "${CMAKE_OSX_ARCHITECTURES}-apple-ios${CMAKE_OSX_DEPLOYMENT_TARGET}")
+    set(_ios_compiler_target
+        "${CMAKE_OSX_ARCHITECTURES}-apple-ios${CMAKE_OSX_DEPLOYMENT_TARGET}")
     message(STATUS "Platform: iOS Device (arm64)")
   endif()
-  set(CMAKE_C_COMPILER_TARGET "${_ios_compiler_target}" CACHE STRING "iOS C compiler target" FORCE)
-  set(CMAKE_CXX_COMPILER_TARGET "${_ios_compiler_target}" CACHE STRING "iOS C++ compiler target" FORCE)
+  set(CMAKE_C_COMPILER_TARGET "${_ios_compiler_target}"
+      CACHE STRING "iOS C compiler target" FORCE)
+  set(CMAKE_CXX_COMPILER_TARGET "${_ios_compiler_target}"
+      CACHE STRING "iOS C++ compiler target" FORCE)
 
   message(STATUS "iOS deps cache: ${IOS_DEPS_CACHE_DIR}")
 endif()
