@@ -241,9 +241,10 @@ runs:
         New-Item -ItemType Directory -Force -Path $sccacheDir | Out-Null
         Add-Content -Path $env:GITHUB_ENV -Value "SCCACHE_DIR=$sccacheDir"
 
-    # Restore build directory for incremental builds
-    # Same key per branch - Ninja handles rebuilding only changed files
+    # CMake records dependency sources in the build directory. Reuse it
+    # only when the corresponding dependency cache was also restored.
     - name: Restore build directory (All platforms)
+      if: steps.cmake-cache.outputs.cache-hit == 'true'
       id: build-cache-restore
       uses: actions/cache/restore@v5
       with:
