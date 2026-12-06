@@ -1,9 +1,23 @@
 import { HeadingProvider } from "@ascii-chat/shared/components";
-import { brailleGlyphPalette, defaultGlyphPalette, defaultPalettes } from "@ascii-chat/shared/wasm";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  brailleGlyphPalette,
+  defaultGlyphPalette,
+  defaultPalettes,
+} from "@ascii-chat/shared/wasm";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { BinarySettings } from "../../src/components/shared/BinarySettings";
-import { DEFAULT_PALETTE_CHARS, DEFAULT_SETTINGS, PALETTE_INPUT_DEBOUNCE_MS } from "../../src/utils/defaultSettings";
+import {
+  DEFAULT_PALETTE_CHARS,
+  DEFAULT_SETTINGS,
+  PALETTE_INPUT_DEBOUNCE_MS,
+} from "../../src/utils/defaultSettings";
 import { AsciiChatMode } from "../../src/utils/optionsHelp";
 
 vi.mock("../../src/utils", async (importOriginal) => ({
@@ -140,8 +154,8 @@ test.each([
     renderer: "glyph",
   });
   expect(
-    select.compareDocumentPosition(screen.getByText("Palette"))
-      & Node.DOCUMENT_POSITION_FOLLOWING,
+    select.compareDocumentPosition(screen.getByText("Palette")) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy();
 });
 
@@ -299,7 +313,11 @@ test("shows preset characters and preserves custom characters when switching pal
       />,
     );
     expect(input.disabled).toBe(true);
-    expect(input.value).toBe(palette === "braille" && custom.renderer === "glyph" ? brailleGlyphPalette : chars);
+    expect(input.value).toBe(
+      palette === "braille" && custom.renderer === "glyph"
+        ? brailleGlyphPalette
+        : chars,
+    );
   }
   view.rerender(
     <BinarySettings

@@ -191,12 +191,20 @@ set(WASM_RENDERER_SRC
 set(LIBFLAGS_SOURCE_DIR "${LIBFLAGS_ROOT}")
 set(LIBFLAGS_LIBPLATFORM_SOURCE_DIR "${DEPS_ROOT}/ascii-chat-deps/libplatform")
 set(LIBFLAGS_TOMLC17_SOURCE_DIR "${DEPS_ROOT}/ascii-chat-deps/tomlc17")
+set(LIBFLAGS_CYAML_SOURCE_DIR "${DEPS_ROOT}/ascii-chat-deps/cyaml")
 set(LIBFLAGS_PCRE2_TARGET asciichat-pcre2)
+get_target_property(LIBFLAGS_PCRE2_INCLUDE_DIRS asciichat-pcre2
+                    INTERFACE_INCLUDE_DIRECTORIES)
+set(LIBFLAGS_UTF8PROC_TARGET asciichat-utf8proc)
+set(LIBFLAGS_YYJSON_INCLUDE_DIRS "${DEPS_ROOT}/ascii-chat-deps/yyjson/src")
+set(LIBFLAGS_YYJSON_TARGET asciichat-yyjson)
+add_library(asciichat-yyjson STATIC "${LIBFLAGS_YYJSON_INCLUDE_DIRS}/yyjson.c")
 add_library(
   libflags-tomlc17
   STATIC "${LIBFLAGS_TOMLC17_SOURCE_DIR}/src/tomlc17.c")
-target_compile_options(libflags-tomlc17 PRIVATE -pthread)
 
+include("${LIBFLAGS_ROOT}/cmake/LibflagsDependencies.cmake")
+libflags_configure_cyaml()
 include("${LIBFLAGS_ROOT}/cmake/LibflagsTarget.cmake")
 add_subdirectory(
   "${LIBFLAGS_ROOT}/lib" "${CMAKE_CURRENT_BINARY_DIR}/libflags"
@@ -258,7 +266,6 @@ set(LIB_SRC_COMMON
     ${LIB_ROOT}/buffer.c
     ${LIB_ROOT}/video/ascii/rle.c
     # Options system
-    ${LIB_ROOT}/../deps/ascii-chat-deps/yyjson/src/yyjson.c
     ${LIB_ROOT}/options/colorscheme.c
     ${LIB_ROOT}/options/options.c
     ${LIB_ROOT}/options/common.c

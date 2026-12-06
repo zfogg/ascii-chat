@@ -1,5 +1,8 @@
 import { expect, test, vi } from "vite-plus/test";
-import { setFastExposure, supportsFastExposure } from "../../src/utils/cameraExposure";
+import {
+  setFastExposure,
+  supportsFastExposure,
+} from "../../src/utils/cameraExposure";
 
 function camera() {
   const settings = {

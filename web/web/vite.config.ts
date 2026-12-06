@@ -6,13 +6,14 @@ import path from "path";
 import sitemap from "vite-plugin-sitemap";
 import { defineConfig } from "vite-plus";
 
-// Fresh checkouts have only the canonical bundle; publish runtime URLs for
-// development, production builds, and previews without recompiling WASM.
-execFileSync(
-  process.execPath,
-  [path.resolve(__dirname, "scripts/wasm-build.mjs"), "--publish-only"],
-  { stdio: "inherit" },
-);
+// Static checks load this config too. Publish only when Vite serves or builds the app.
+function publishWasmAssets() {
+  execFileSync(
+    process.execPath,
+    [path.resolve(__dirname, "scripts/wasm-build.mjs"), "--publish-only"],
+    { stdio: "inherit" },
+  );
+}
 const wasmManifestPath = path.resolve(__dirname, "src/wasm/dist/manifest.json");
 const wasmVersion = createHash("sha256")
   .update(readFileSync(wasmManifestPath))
@@ -48,8 +49,9 @@ export default defineConfig({
   },
   plugins: [
     {
-      name: "wasm-manifest-reload",
+      name: "wasm-assets",
       configureServer(server) {
+        publishWasmAssets();
         server.watcher.add(wasmManifestPath);
         const reload = (file: string) => {
           if (path.resolve(file) === wasmManifestPath) void server.restart();
@@ -59,6 +61,14 @@ export default defineConfig({
           server.watcher.off("change", reload);
         });
       },
+      configurePreviewServer() {
+        publishWasmAssets();
+      },
+    },
+    {
+      name: "wasm-assets-build",
+      apply: "build",
+      buildStart: publishWasmAssets,
     },
     react(),
     sitemap({

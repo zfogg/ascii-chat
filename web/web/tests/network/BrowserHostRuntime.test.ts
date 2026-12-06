@@ -75,7 +75,9 @@ describe("browser host worker backpressure", () => {
   it("acknowledges output only after delivery", async () => {
     const { runtime, ready, sent, worker, packet } = setup();
     await ready;
-    packet.mockImplementation(() => expect(sent.at(-1)?.["kind"]).not.toBe("presented"));
+    packet.mockImplementation(() =>
+      expect(sent.at(-1)?.["kind"]).not.toBe("presented"),
+    );
     worker.onmessage({
       data: {
         kind: "packets",

@@ -5,6 +5,7 @@
 extern "C" {
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/util/random.h>
 #include <options/options.h>
 #include <options/rcu.h>
 #include <options/runtime.h>
@@ -92,7 +93,13 @@ public:
   }
 };
 
+static int configure_random_seed(bool has_seed, const std::string &seed) {
+  return static_cast<int>(
+      ascii_random_seed_once(has_seed ? seed.data() : nullptr, seed.size()));
+}
+
 EMSCRIPTEN_BINDINGS(ascii_chat_options) {
+  emscripten::function("configureRandomSeed", &configure_random_seed);
   emscripten::register_optional<std::string>();
   emscripten::register_type<OptionsPatch>(
       "OptionsPatch", "Record<string, number | string | boolean>");

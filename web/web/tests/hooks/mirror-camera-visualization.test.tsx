@@ -21,7 +21,7 @@ function track(kind: string) {
   return {
     kind,
     readyState: "live",
-    stop: vi.fn(function(this: { readyState: string }) {
+    stop: vi.fn(function (this: { readyState: string }) {
       this.readyState = "ended";
     }),
   };
@@ -151,7 +151,7 @@ test("starting in FFT requests microphone only and does not wait for video metad
         animationEnabled: true,
         animation: "fft",
       },
-    })
+    }),
   );
   await act(async () => expect(await result.current.startWebcam()).toBe(true));
   expect(getUserMedia.mock.calls[0]![0].video).toBe(false);
@@ -171,8 +171,12 @@ test("an idle display share acquires microphone audio separately from display vi
     configurable: true,
     value: { getUserMedia },
   });
-  const { result, unmount } = renderHook(() => useMirrorWebcam({ ...params, isWebcamRunning: false }));
-  await act(async () => expect(await result.current.startWebcam(shared)).toBe(true));
+  const { result, unmount } = renderHook(() =>
+    useMirrorWebcam({ ...params, isWebcamRunning: false }),
+  );
+  await act(async () =>
+    expect(await result.current.startWebcam(shared)).toBe(true),
+  );
   expect(getUserMedia).toHaveBeenCalledOnce();
   expect(getUserMedia.mock.calls[0]![0].video).toBe(false);
   expect(getUserMedia.mock.calls[0]![0].audio).not.toBe(false);
@@ -197,8 +201,12 @@ test.each(["NotAllowedError", "NotFoundError"])(
       configurable: true,
       value: { getUserMedia },
     });
-    const { result, unmount } = renderHook(() => useMirrorWebcam({ ...params, isWebcamRunning: false }));
-    await act(async () => expect(await result.current.startWebcam(shared)).toBe(true));
+    const { result, unmount } = renderHook(() =>
+      useMirrorWebcam({ ...params, isWebcamRunning: false }),
+    );
+    await act(async () =>
+      expect(await result.current.startWebcam(shared)).toBe(true),
+    );
     expect(display.stop).not.toHaveBeenCalled();
     expect(params.streamRef.current!.getAudioTracks()).toHaveLength(0);
     expect(params.setMediaSource).toHaveBeenCalledWith(MediaSourceType.SCREEN);
@@ -219,7 +227,7 @@ test.each(["waveform", "fft"] as const)(
     });
     vi.stubGlobal(
       "MediaStream",
-      function(tracks: ReturnType<typeof track>[] = []) {
+      function (tracks: ReturnType<typeof track>[] = []) {
         return stream([...tracks]);
       },
     );
@@ -229,9 +237,11 @@ test.each(["waveform", "fft"] as const)(
           ...params,
           mediaSource: MediaSourceType.SCREEN,
           settings: { ...DEFAULT_SETTINGS, animationEnabled: true, animation },
-        })
+        }),
       );
-      await act(async () => expect(await result.current.startWebcam()).toBe(true));
+      await act(async () =>
+        expect(await result.current.startWebcam()).toBe(true),
+      );
       expect(getUserMedia).not.toHaveBeenCalled();
       expect(params.streamRef.current!.getAudioTracks()).toEqual([mic]);
       expect(params.streamRef.current!.getVideoTracks()).toHaveLength(0);
@@ -278,7 +288,7 @@ test("failed camera restoration requests only the selected camera", async () => 
   await waitFor(() =>
     expect(params.setError).toHaveBeenCalledWith(
       expect.stringContaining("Failed to restore webcam"),
-    )
+    ),
   );
   expect(getUserMedia).toHaveBeenCalledTimes(1);
   expect(getUserMedia).toHaveBeenCalledWith({

@@ -8,8 +8,9 @@ import type { RasterWorkerRequest } from "./RasterWorker";
 let workerSession: { delete(): void } | undefined;
 async function initialize(
   clientLikeKind: ClientLikeKind,
+  seed?: string | null,
 ): Promise<TerminalRendererModule> {
-  const module = await createWasmModule<TerminalRendererModule>(clientLikeKind);
+  const module = await createWasmModule<TerminalRendererModule>(clientLikeKind, {}, seed);
   const Session = clientLikeKind === "mirror"
     ? module.MirrorSessionBinding
     : module.ClientSessionBinding;
@@ -32,7 +33,7 @@ let signature = "";
 let queue = Promise.resolve();
 let previousText: string | null = null;
 self.onmessage = (event: MessageEvent<RasterWorkerRequest>) => {
-  initialized ??= initialize(event.data.clientLikeKind);
+  initialized ??= initialize(event.data.clientLikeKind, event.data.seed);
   const ready = initialized;
   queue = queue
     .then(async () => {

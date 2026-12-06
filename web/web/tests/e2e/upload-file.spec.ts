@@ -2,7 +2,9 @@ import path from "node:path";
 import { expect, test } from "./browser-fixture";
 
 for (const mode of ["mirror", "client", "discovery"]) {
-  test(`Upload file on /${mode}: header placement, cancel and real playback`, async ({ page }) => {
+  test(`Upload file on /${mode}: header placement, cancel and real playback`, async ({
+    page,
+  }) => {
     test.setTimeout(120_000);
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -22,8 +24,9 @@ for (const mode of ["mirror", "client", "discovery"]) {
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await upload.click();
-    const file = process.env["UPLOAD_TEST_FILE"]
-      ?? path.resolve("tests/fixtures/media/tone.mp4");
+    const file =
+      process.env["UPLOAD_TEST_FILE"] ??
+      path.resolve("tests/fixtures/media/tone.mp4");
     await page.getByLabel("Choose media file").setInputFiles(file);
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.locator(".status")).toContainText(path.basename(file), {
@@ -42,7 +45,9 @@ for (const mode of ["mirror", "client", "discovery"]) {
       )
       .toBeGreaterThan(0.1);
     await expect
-      .poll(() => video.evaluate((element) => (element as HTMLVideoElement).videoWidth))
+      .poll(() =>
+        video.evaluate((element) => (element as HTMLVideoElement).videoWidth),
+      )
       .toBeGreaterThan(0);
     const canvas = page.locator("canvas.ascii-canvas");
     await expect

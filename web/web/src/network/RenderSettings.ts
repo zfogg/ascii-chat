@@ -40,8 +40,8 @@ export class RenderSettingsControl {
   }
   receive(payload: Uint8Array): RenderSettingsResult | null {
     if (
-      payload.length < SETTINGS_HEADER_SIZE
-      || payload.length > SETTINGS_HEADER_SIZE + SETTINGS_JSON_MAX_BYTES
+      payload.length < SETTINGS_HEADER_SIZE ||
+      payload.length > SETTINGS_HEADER_SIZE + SETTINGS_JSON_MAX_BYTES
     ) {
       throw new Error("Invalid settings reply length");
     }
@@ -56,9 +56,9 @@ export class RenderSettingsControl {
     if (
       request === 0
         ? revision <= this.lastRevision
-        : request !== this.request
-          || request <= this.lastAcceptedRequest
-          || revision < this.lastRevision
+        : request !== this.request ||
+          request <= this.lastAcceptedRequest ||
+          revision < this.lastRevision
     ) {
       return null;
     }

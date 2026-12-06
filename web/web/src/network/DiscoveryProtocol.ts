@@ -23,18 +23,16 @@ export class DiscoveryProtocol {
     if (result) {
       throw snapshot.terminal
         ? new SessionRejectedError(
-          snapshot.error || "Discovery request rejected",
-        )
+            snapshot.error || "Discovery request rejected",
+          )
         : new Error(snapshot.error || "Discovery request failed");
     }
     // Leave C before invoking transport callbacks, which may synchronously fail.
     const outputs = this.getBinding().drainOutputs();
-    for (
-      const output of outputs as unknown as Array<{
-        type: number;
-        payload: Uint8Array;
-      }>
-    ) {
+    for (const output of outputs as unknown as Array<{
+      type: number;
+      payload: Uint8Array;
+    }>) {
       this.send(output.type, output.payload);
     }
     return snapshot;

@@ -1,6 +1,9 @@
 import type { BrowserHostBinding } from "@ascii-chat/shared/wasm";
 import { getClientModule, initClientWasm, PacketType } from "../wasm/client";
-import { browserVideoDecodeCapabilities, BrowserVideoDecoder } from "./BrowserVideoDecoder";
+import {
+  browserVideoDecodeCapabilities,
+  BrowserVideoDecoder,
+} from "./BrowserVideoDecoder";
 import { buildImageFramePayload } from "./packetBuilders";
 
 const post = self.postMessage as unknown as (
@@ -59,7 +62,10 @@ function receive(id: number, type: number, bytes: Uint8Array) {
   if (type === PacketType.IMAGE_FRAME) {
     inputTiming.rawMs += performance.now() - start;
     inputTiming.rawCount++;
-  } else if (type === PacketType.IMAGE_FRAME_H264 || type === PacketType.IMAGE_FRAME_H265) {
+  } else if (
+    type === PacketType.IMAGE_FRAME_H264 ||
+    type === PacketType.IMAGE_FRAME_H265
+  ) {
     inputTiming.encodedMs += performance.now() - start;
     inputTiming.encodedCount++;
   }
@@ -73,8 +79,8 @@ function receivePacket(id: number, type: number, bytes: Uint8Array) {
     decoders.delete(id);
   }
   if (
-    type === PacketType.IMAGE_FRAME_H264
-    || type === PacketType.IMAGE_FRAME_H265
+    type === PacketType.IMAGE_FRAME_H264 ||
+    type === PacketType.IMAGE_FRAME_H265
   ) {
     let decoder = decoders.get(id);
     if (!decoder) {
@@ -94,8 +100,8 @@ function receivePacket(id: number, type: number, bytes: Uint8Array) {
 function drainHostPackets() {
   for (const packet of host.drainPackets()) {
     if (
-      pendingBatches >= 2
-      && new DataView(
+      pendingBatches >= 2 &&
+      new DataView(
         packet.bytes.buffer,
         packet.bytes.byteOffset,
         packet.bytes.byteLength,
@@ -167,7 +173,7 @@ self.onmessage = (event) => {
     .then(async () => {
       const message = event.data;
       if (message.kind === "init") {
-        await initClientWasm();
+        await initClientWasm({}, message.seed);
         clientModule = getClientModule();
         if (!clientModule) throw new Error("Client WASM module is unavailable");
         host = new clientModule.BrowserHostBinding();
@@ -232,9 +238,9 @@ self.onmessage = (event) => {
           })
           .then(() => {
             if (
-              client
-              && clients.get(message.id) === client
-              && (videoGenerations.get(message.id) ?? 0) === generation
+              client &&
+              clients.get(message.id) === client &&
+              (videoGenerations.get(message.id) ?? 0) === generation
             ) {
               receive(
                 message.id,

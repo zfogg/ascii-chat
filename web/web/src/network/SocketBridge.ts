@@ -114,7 +114,9 @@ export class SocketBridge {
       recordDownload(fragment.byteLength);
 
       try {
-        this.decoder.feed(fragment, (packet) => this.onPacketCallback?.(packet));
+        this.decoder.feed(fragment, (packet) =>
+          this.onPacketCallback?.(packet),
+        );
       } catch (error) {
         this.onErrorCallback?.(
           error instanceof Error ? error : new Error(String(error)),
@@ -250,8 +252,8 @@ export class SocketBridge {
       typeof packet === "string"
         ? new TextEncoder().encode(packet).byteLength
         : packet instanceof Blob
-        ? packet.size
-        : packet.byteLength,
+          ? packet.size
+          : packet.byteLength,
     );
   }
 

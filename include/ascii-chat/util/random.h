@@ -1,6 +1,8 @@
 #pragma once
 
+#include <ascii-chat/common/error_codes.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -11,6 +13,9 @@ extern "C" {
  * Call at startup before starting work that consumes random values.
  */
 void ascii_random_seed(const char *text);
+
+/** Initialize an embedded instance once. NULL selects a clock seed. */
+asciichat_error_t ascii_random_seed_once(const char *text, size_t length);
 
 /** Whether startup selected an explicit seed. */
 bool ascii_random_seed_is_explicit(void);

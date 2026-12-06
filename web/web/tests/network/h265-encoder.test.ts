@@ -37,7 +37,8 @@ class FakeEncoder {
     );
   }
 }
-const frame = (width = 320, height = 240) => ({ displayWidth: width, displayHeight: height }) as VideoFrame;
+const frame = (width = 320, height = 240) =>
+  ({ displayWidth: width, displayHeight: height }) as VideoFrame;
 
 beforeEach(() => {
   FakeEncoder.instances = [];
@@ -136,8 +137,9 @@ describe("server upload targets", () => {
 describe("HEVC uploads", () => {
   it("uses a software-capable H.264 configuration when hardware is unavailable", async () => {
     FakeEncoder.isConfigSupported.mockImplementation(async (config) => ({
-      supported: config.codec.startsWith("avc1")
-        && config.hardwareAcceleration !== "prefer-hardware",
+      supported:
+        config.codec.startsWith("avc1") &&
+        config.hardwareAcceleration !== "prefer-hardware",
       config,
     }));
     const encoder = await selectVideoEncoder("auto", 300, 150, 60, vi.fn());

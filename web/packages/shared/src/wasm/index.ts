@@ -10,7 +10,15 @@ export {
   TextRenderer,
 } from "@ascii-chat/shared/wasm/options";
 export type { SessionUiEvent } from "../components/AsciiRenderer/types";
-export { createWasmModule, getWasmAssetUrl, getWasmCapabilities } from "./assetUrl";
+export {
+  configureWasmSeed,
+  createWasmModule,
+  getWasmAssetUrl,
+  getWasmCapabilities,
+  getWasmSeed,
+  setWasmSeedPolicy,
+  type WasmSeedTarget,
+} from "./assetUrl";
 export type { WasmCapabilityManifest } from "./assetUrl";
 export type { ClientLikeKind } from "./assetUrl";
 export type {

@@ -9,11 +9,9 @@ export class HandoffProtocol {
   private stopped = false;
   private prepared = false;
   private preparedHost: BrowserHostBinding | null = null;
-  private binding:
-    | InstanceType<
-      NonNullable<ReturnType<typeof getClientModule>>["HandoffBinding"]
-    >
-    | null = null;
+  private binding: InstanceType<
+    NonNullable<ReturnType<typeof getClientModule>>["HandoffBinding"]
+  > | null = null;
   constructor(
     private joined: JoinedSession,
     private send: (type: number, data: Uint8Array) => void,
@@ -80,8 +78,8 @@ export class HandoffProtocol {
     // browser action required.
     if (!action) return true;
     if (
-      action.kind === 3
-      && action.participant.every(
+      action.kind === 3 &&
+      action.participant.every(
         (value, i) => value === this.joined.participantId[i],
       )
     ) {
@@ -103,9 +101,9 @@ export class HandoffProtocol {
       );
     } else if (action.kind === 5) {
       this.progress?.(
-        `Successor prepared: ${
-          Array.from(action.participant.slice(0, 4), (n) => n.toString(16).padStart(2, "0")).join("")
-        }`,
+        `Successor prepared: ${Array.from(action.participant.slice(0, 4), (n) =>
+          n.toString(16).padStart(2, "0"),
+        ).join("")}`,
       );
     } else if (action.kind === 8) {
       throw new Error(

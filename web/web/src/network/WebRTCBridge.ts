@@ -38,11 +38,12 @@ export class WebRTCBridge implements PacketTransport {
         // frames. Avoid copying it into a temporary merged buffer before the
         // next animation frame; at 60 Hz those copies alone can starve the UI.
         if (this.pending.length === 0 && bytes.length >= 22) {
-          const length = new DataView(
-            bytes.buffer,
-            bytes.byteOffset,
-            bytes.byteLength,
-          ).getUint32(10, false) + 22;
+          const length =
+            new DataView(
+              bytes.buffer,
+              bytes.byteOffset,
+              bytes.byteLength,
+            ).getUint32(10, false) + 22;
           if (length > this.limit) {
             throw new Error("ACIP packet exceeds receive limit");
           }
@@ -59,7 +60,8 @@ export class WebRTCBridge implements PacketTransport {
         merged.set(bytes, this.pending.length);
         let offset = 0;
         while (merged.length - offset >= 22) {
-          const length = new DataView(merged.buffer, offset).getUint32(10, false) + 22;
+          const length =
+            new DataView(merged.buffer, offset).getUint32(10, false) + 22;
           if (length > this.limit) {
             throw new Error("ACIP packet exceeds receive limit");
           }
@@ -72,8 +74,8 @@ export class WebRTCBridge implements PacketTransport {
         const now = performance.now();
         if (now - this.lastReceiveReport >= 2000) {
           console.info(
-            "[WebRTCBridge] receive "
-              + JSON.stringify({
+            "[WebRTCBridge] receive " +
+              JSON.stringify({
                 chunks: this.receivedChunks,
                 bytes: this.receivedBytes,
                 packets: this.receivedPackets,
@@ -93,7 +95,8 @@ export class WebRTCBridge implements PacketTransport {
         this.close();
       }
     };
-    channel.onerror = () => this.onError(new Error("WebRTC DataChannel failed"));
+    channel.onerror = () =>
+      this.onError(new Error("WebRTC DataChannel failed"));
   }
 
   private dispatchCompletePacket(packet: Uint8Array): void {
@@ -103,15 +106,16 @@ export class WebRTCBridge implements PacketTransport {
       packet.byteOffset,
       packet.byteLength,
     ).getUint16(8, false);
-    this.receivedPacketTypes[packetType] = (this.receivedPacketTypes[packetType] ?? 0) + 1;
+    this.receivedPacketTypes[packetType] =
+      (this.receivedPacketTypes[packetType] ?? 0) + 1;
     this.onPacket(packet);
   }
 
   send(packet: Uint8Array): void {
     if (!this.isConnected()) throw new Error("WebRTC DataChannel is not open");
     if (
-      this.queuedBytes + this.channel.bufferedAmount + packet.length
-      > this.limit
+      this.queuedBytes + this.channel.bufferedAmount + packet.length >
+      this.limit
     ) {
       throw new Error("WebRTC send buffer is full");
     }
@@ -127,8 +131,8 @@ export class WebRTCBridge implements PacketTransport {
         const entry = this.queue[0]!;
         const highWaterMark = Math.max(this.sendWindow, entry.packet.length);
         if (
-          entry.offset === 0
-          && this.channel.bufferedAmount + entry.packet.length > highWaterMark
+          entry.offset === 0 &&
+          this.channel.bufferedAmount + entry.packet.length > highWaterMark
         ) {
           // A frame larger than the live window needs an empty channel. The
           // normal low-water event can fire too early and will not fire again

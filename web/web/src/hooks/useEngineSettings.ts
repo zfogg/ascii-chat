@@ -7,9 +7,17 @@ import {
   type RuntimeValues,
   TextRenderer,
 } from "@ascii-chat/shared/wasm";
-import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 import type { BinarySettingsConfig } from "../components";
-import { acknowledgeEngineSettings, applyMirrorWasmSettings } from "./useWasmOptions";
+import {
+  acknowledgeEngineSettings,
+  applyMirrorWasmSettings,
+} from "./useWasmOptions";
 
 const emptySubscribe = () => () => {};
 const emptySnapshot = () => null;
@@ -57,7 +65,8 @@ export function useEngineSettings(
     const { settings, onChange } = current.current;
     const values = snapshot.values;
     const next = { ...settings };
-    const changed = (name: string) => values[name] !== undefined && (!old || old.values[name] !== values[name]);
+    const changed = (name: string) =>
+      values[name] !== undefined && (!old || old.values[name] !== values[name]);
     if (store) acknowledgeEngineSettings(store, values, changed);
     const numeric = (name: string) => Number(values[name]);
     const colors: Record<number, BinarySettingsConfig["colorMode"]> = {
@@ -86,17 +95,18 @@ export function useEngineSettings(
       next.colorMode = colors[numeric("color_mode")] ?? "auto";
     }
     if (
-      changed("color_filter")
-      && !(
-        settings.animationEnabled
-        && ["fft", "waveform"].includes(settings.animation ?? "")
+      changed("color_filter") &&
+      !(
+        settings.animationEnabled &&
+        ["fft", "waveform"].includes(settings.animation ?? "")
       )
     ) {
       next.colorFilter = filters[numeric("color_filter")] ?? "none";
     }
     if (changed("render_mode")) next.renderMode = numeric("render_mode");
     if (changed("renderer")) {
-      next.renderer = numeric("renderer") === TextRenderer.Glyph ? "glyph" : "luminance";
+      next.renderer =
+        numeric("renderer") === TextRenderer.Glyph ? "glyph" : "luminance";
     }
     if (changed("stabilize")) next.stabilize = !!values["stabilize"];
     if (changed("palette_type")) {
@@ -116,22 +126,22 @@ export function useEngineSettings(
     if (changed("fps")) next.targetFps = numeric("fps");
     if (["matrix_rain", "waveform", "fft"].some(changed)) {
       next.animationEnabled = !!(
-        values["matrix_rain"]
-        || values["waveform"]
-        || values["fft"]
+        values["matrix_rain"] ||
+        values["waveform"] ||
+        values["fft"]
       );
       next.matrixRain = !!values["matrix_rain"];
       next.animation = values["waveform"]
         ? "waveform"
         : values["fft"]
-        ? "fft"
-        : "matrix";
+          ? "fft"
+          : "matrix";
     }
     if (
       Object.keys(next).some(
         (key) =>
-          next[key as keyof BinarySettingsConfig]
-          !== settings[key as keyof BinarySettingsConfig],
+          next[key as keyof BinarySettingsConfig] !==
+          settings[key as keyof BinarySettingsConfig],
       )
     ) {
       onChange(next);
@@ -148,9 +158,10 @@ export function renderPreferences(cols: number, rows: number): RuntimeValues {
     width: cols,
     height: rows,
     fps: values["fps"]!,
-    color_mode: values["color_mode"] === ColorMode.Auto
-      ? ColorMode.Truecolor
-      : values["color_mode"]!,
+    color_mode:
+      values["color_mode"] === ColorMode.Auto
+        ? ColorMode.Truecolor
+        : values["color_mode"]!,
     color_filter: values["color_filter"]!,
     render_mode: values["render_mode"]!,
     renderer: values["renderer"]!,

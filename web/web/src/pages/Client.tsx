@@ -1,6 +1,14 @@
 const VISUALIZATION_READ_SAMPLES = 1024;
 import { fetchSessionStrings } from "@ascii-chat/shared/utils";
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { AnimatedPanel, PanelChevron } from "../components/AnimatedPanel";
 import { MediaAudioControls } from "../components/MediaAudioControls";
 import { RecordingControls } from "../components/RecordingControls";
@@ -10,7 +18,10 @@ import { useAutoGridSize } from "../hooks/useAutoGridSize";
 import { useCameraFrameRate } from "../hooks/useCameraFrameRate";
 import { MediaSourceType } from "../hooks/useClientLike";
 import { useDisplayCapture } from "../hooks/useDisplayCapture";
-import { renderPreferences, useEngineSettings } from "../hooks/useEngineSettings";
+import {
+  renderPreferences,
+  useEngineSettings,
+} from "../hooks/useEngineSettings";
 import { useMediaAudio } from "../hooks/useMediaAudio";
 import { useMirrorFile } from "../hooks/useMirrorFile";
 import { useRenderSettings } from "../hooks/useRenderSettings";
@@ -55,7 +66,13 @@ import {
   submitAudioVisualizationSamples,
 } from "@ascii-chat/shared/wasm";
 import type { AsciiRendererHandle, BinarySettingsConfig } from "../components";
-import { AsciiCanvas, AsciiChatWebHead, BinarySettings, ModeHeader, PageLayout } from "../components";
+import {
+  AsciiCanvas,
+  AsciiChatWebHead,
+  BinarySettings,
+  ModeHeader,
+  PageLayout,
+} from "../components";
 import { HelpLabel } from "../components/HelpLabel";
 import { LOCKED_SETTINGS_HELP } from "../components/lockedSettings";
 import { SecuritySetupModal } from "../components/SecuritySetupModal";
@@ -71,7 +88,10 @@ import { buildStreamStartPacket } from "../network";
 import type { AsciiFrame } from "../network/AsciiFrameParser";
 import type { DiscoveryOptions } from "../network/WebRTCSession";
 import { AsciiChatMode, DEFAULT_SETTINGS } from "../utils";
-import type { CryptoSettings, VerificationKeyTarget } from "../utils/cryptoSettings";
+import type {
+  CryptoSettings,
+  VerificationKeyTarget,
+} from "../utils/cryptoSettings";
 import {
   getActivePassword,
   getActivePrivateKey,
@@ -80,9 +100,18 @@ import {
   saveCryptoSettings,
   writeCryptoUrl,
 } from "../utils/cryptoSettings";
-import { MEDIA_DEVICE_PREFERENCES_CHANGED, type MediaDevicePreferencesChange } from "../utils/mediaDevicePreferences";
+import {
+  MEDIA_DEVICE_PREFERENCES_CHANGED,
+  type MediaDevicePreferencesChange,
+} from "../utils/mediaDevicePreferences";
 import type { ClientCryptoOptions } from "../wasm/client";
-import { cleanupClientWasm, ConnectionState, getClientWasmModule, initClientWasm, PacketType } from "../wasm/client";
+import {
+  cleanupClientWasm,
+  ConnectionState,
+  getClientWasmModule,
+  initClientWasm,
+  PacketType,
+} from "../wasm/client";
 
 export function ClientPage({
   discoveryMode = false,
@@ -95,8 +124,9 @@ export function ClientPage({
     "connect",
     false,
   );
-  const requestedConnection = (connectionRequested || (!discoveryMode && isTestMode()))
-    && (!discoveryMode || !!params.get("session")?.trim());
+  const requestedConnection =
+    (connectionRequested || (!discoveryMode && isTestMode())) &&
+    (!discoveryMode || !!params.get("session")?.trim());
   const [sessionName, setSessionName] = useUrlState("session", "");
   const [creatingSession, setCreatingSession] = useState(false);
   const [createdSession, setCreatedSession] = useState("");
@@ -136,7 +166,8 @@ export function ClientPage({
     "signalingUrl",
     DISCOVERY_SERVICE_URL,
   );
-  const [cryptoSettings, setCryptoSettings] = useState<CryptoSettings>(loadCryptoSettings);
+  const [cryptoSettings, setCryptoSettings] =
+    useState<CryptoSettings>(loadCryptoSettings);
   useEffect(() => {
     writeCryptoUrl(cryptoSettings);
   }, [cryptoSettings]);
@@ -164,7 +195,8 @@ export function ClientPage({
       options.password = discoveryCryptoOptions.password;
     }
     if (discoveryCryptoOptions.identityPrivateKeyText) {
-      options.identityPrivateKeyText = discoveryCryptoOptions.identityPrivateKeyText;
+      options.identityPrivateKeyText =
+        discoveryCryptoOptions.identityPrivateKeyText;
     }
     const expected = cryptoSettings.skipServerVerification
       ? undefined
@@ -172,7 +204,8 @@ export function ClientPage({
     if (expected) options.expectedServerPublicKeyText = expected;
     return options;
   }, [cryptoSettings, discoveryCryptoOptions]);
-  const discoveryApplicationEncryption = cryptoSettings.customEncryption ?? undefined;
+  const discoveryApplicationEncryption =
+    cryptoSettings.customEncryption ?? undefined;
   const [stunUrls, setStunUrls] = useUrlState(
     "stunUrls",
     "stun:stun.ascii-chat.com:3478,stun:stun.l.google.com:19302",
@@ -187,10 +220,13 @@ export function ClientPage({
   useEffect(() => {
     displayInputRef.current = displayInput;
   }, [displayInput]);
-  const [deviceSetupOpen, setDeviceSetupOpen] = useState(() => readUrlValue("devices", false));
+  const [deviceSetupOpen, setDeviceSetupOpen] = useState(() =>
+    readUrlValue("devices", false),
+  );
   const [rendererReady, setRendererReady] = useState(false);
   const [rendererError, setRendererError] = useState("");
-  const [rendererRequested, setRendererRequested] = useState(requestedConnection);
+  const [rendererRequested, setRendererRequested] =
+    useState(requestedConnection);
   const pendingConnectRef = useRef(requestedConnection);
   const discoveryJoinGenerationRef = useRef(0);
   useEffect(() => {
@@ -228,8 +264,8 @@ export function ClientPage({
     onMicrophoneSamples: (samples) => {
       const current = settingsRef.current;
       if (
-        current.animationEnabled
-        && (current.animation === "waveform" || current.animation === "fft")
+        current.animationEnabled &&
+        (current.animation === "waveform" || current.animation === "fft")
       ) {
         submitAudioVisualizationSamples(samples, "microphone");
         submitAudioVisualizationSamples(samples, "media");
@@ -238,17 +274,17 @@ export function ClientPage({
     onPlaybackSamples: (samples) => {
       const current = settingsRef.current;
       if (
-        !displayInputRef.current
-        && current.animationEnabled
-        && (current.animation === "waveform" || current.animation === "fft")
+        !displayInputRef.current &&
+        current.animationEnabled &&
+        (current.animation === "waveform" || current.animation === "fft")
       ) {
         submitAudioVisualizationSamples(samples);
       }
     },
     onAudioData: (payload) => {
       if (
-        !audioStreamStartedRef.current
-        || clientRef.current?.getState() !== ConnectionState.CONNECTED
+        !audioStreamStartedRef.current ||
+        clientRef.current?.getState() !== ConnectionState.CONNECTED
       ) {
         return;
       }
@@ -279,9 +315,9 @@ export function ClientPage({
       const previous = previousConnectionState.current;
       previousConnectionState.current = state;
       if (
-        state === ConnectionState.ERROR
-        || (previous === ConnectionState.CONNECTED
-          && state === ConnectionState.CONNECTING)
+        state === ConnectionState.ERROR ||
+        (previous === ConnectionState.CONNECTED &&
+          state === ConnectionState.CONNECTING)
       ) {
         setRecoveringConnection(true);
         frameQueueRef.current.length = 0;
@@ -301,32 +337,32 @@ export function ClientPage({
     () =>
       discoveryMode
         ? {
-          createSession: creatingSession,
-          onCreated: (name: string) => {
-            setSessionName(name);
-            setCreatedSession(name);
-            setCreatingSession(false);
-          },
-          sessionName: sessionName.trim(),
-          password: sessionPassword,
-          signalingUrl,
-          ...(discoveryApplicationEncryption === undefined
-            ? {}
-            : { applicationEncryption: discoveryApplicationEncryption }),
-          cryptoOptions: browserSecurityOptions,
-          signalingCryptoOptions: discoveryCryptoOptions,
-          iceTransportPolicy: connectionRoute,
-          turnUsername,
-          turnCredential,
-          stunServers: stunUrls
-            .split(",")
-            .map((url) => url.trim())
-            .filter(Boolean),
-          turnServers: turnUrls
-            .split(",")
-            .map((url) => url.trim())
-            .filter(Boolean),
-        }
+            createSession: creatingSession,
+            onCreated: (name: string) => {
+              setSessionName(name);
+              setCreatedSession(name);
+              setCreatingSession(false);
+            },
+            sessionName: sessionName.trim(),
+            password: sessionPassword,
+            signalingUrl,
+            ...(discoveryApplicationEncryption === undefined
+              ? {}
+              : { applicationEncryption: discoveryApplicationEncryption }),
+            cryptoOptions: browserSecurityOptions,
+            signalingCryptoOptions: discoveryCryptoOptions,
+            iceTransportPolicy: connectionRoute,
+            turnUsername,
+            turnCredential,
+            stunServers: stunUrls
+              .split(",")
+              .map((url) => url.trim())
+              .filter(Boolean),
+            turnServers: turnUrls
+              .split(",")
+              .map((url) => url.trim())
+              .filter(Boolean),
+          }
         : undefined,
     [
       discoveryMode,
@@ -493,24 +529,26 @@ export function ClientPage({
 
   const uiReconnect = useMemo<SessionReconnectView | undefined>(() => {
     const failed = connectionState === ConnectionState.ERROR;
-    const retrying = recoveringConnection
-      && (connectionState === ConnectionState.CONNECTING
-        || connectionState === ConnectionState.HANDSHAKE
-        || connectionState === ConnectionState.CONNECTED);
+    const retrying =
+      recoveringConnection &&
+      (connectionState === ConnectionState.CONNECTING ||
+        connectionState === ConnectionState.HANDSHAKE ||
+        connectionState === ConnectionState.CONNECTED);
     if (!failed && !retrying) return undefined;
     const normalizedUrl = serverUrl.toLowerCase();
     const transport = discoveryMode
       ? "WebRTC / DTLS"
       : normalizedUrl.startsWith("wss://")
-      ? "WSS / TLS"
-      : normalizedUrl.startsWith("ws://")
-      ? "WebSocket"
-      : "WebTransport / TLS";
-    const encryption = applicationEncryption === false
-      ? "DISABLED"
-      : applicationEncryption === true
-      ? "CUSTOM"
-      : "TRANSPORT ONLY";
+        ? "WSS / TLS"
+        : normalizedUrl.startsWith("ws://")
+          ? "WebSocket"
+          : "WebTransport / TLS";
+    const encryption =
+      applicationEncryption === false
+        ? "DISABLED"
+        : applicationEncryption === true
+          ? "CUSTOM"
+          : "TRANSPORT ONLY";
     return [
       serverUrl,
       failed ? `LOST / ${transport}` : transport,
@@ -518,8 +556,8 @@ export function ClientPage({
       connectionState === ConnectionState.CONNECTED
         ? "COMPLETE"
         : connectionState === ConnectionState.HANDSHAKE
-        ? "ACTIVE"
-        : "WAITING",
+          ? "ACTIVE"
+          : "WAITING",
       connectionState === ConnectionState.CONNECTED ? "READY" : "WAITING",
       failed ? error || status : "",
       0,
@@ -546,8 +584,8 @@ export function ClientPage({
       if (!change) return;
 
       if (
-        change.changedKeys.includes("microphoneId")
-        && micEnabledRef.current
+        change.changedKeys.includes("microphoneId") &&
+        micEnabledRef.current
       ) {
         void audioRef.current
           ?.replaceMicrophone(change.preferences.microphoneId)
@@ -582,9 +620,9 @@ export function ClientPage({
     // A query change on an existing page must arm the same renderer-ready
     // startup path as loading a saved connect=true URL.
     if (
-      requestedConnection
-      && !previousStartupRequest.current
-      && connectionState !== ConnectionState.CONNECTED
+      requestedConnection &&
+      !previousStartupRequest.current &&
+      connectionState !== ConnectionState.CONNECTED
     ) {
       pendingConnectRef.current = true;
       setRendererRequested(true);
@@ -610,9 +648,9 @@ export function ClientPage({
       return;
     }
     if (
-      !rendererReady
-      || terminalDimensions.cols <= 0
-      || terminalDimensions.rows <= 0
+      !rendererReady ||
+      terminalDimensions.cols <= 0 ||
+      terminalDimensions.rows <= 0
     ) {
       return;
     }
@@ -622,8 +660,8 @@ export function ClientPage({
     const joinGeneration = discoveryJoinGenerationRef;
     const timer = window.setTimeout(() => {
       if (
-        !pendingConnectRef.current
-        || generation !== discoveryJoinGenerationRef.current
+        !pendingConnectRef.current ||
+        generation !== discoveryJoinGenerationRef.current
       ) {
         return;
       }
@@ -640,8 +678,8 @@ export function ClientPage({
     return () => {
       window.clearTimeout(timer);
       if (
-        terminalDimensions.cols !== settledDimensions.cols
-        || terminalDimensions.rows !== settledDimensions.rows
+        terminalDimensions.cols !== settledDimensions.cols ||
+        terminalDimensions.rows !== settledDimensions.rows
       ) {
         joinGeneration.current++;
       }
@@ -760,7 +798,8 @@ export function ClientPage({
   }, [connectionState, releaseScreen]);
 
   const applyWasmSettings = useCallback(
-    (next: BinarySettingsConfig) => applyMirrorWasmSettings(next, fileSelected || displayInput),
+    (next: BinarySettingsConfig) =>
+      applyMirrorWasmSettings(next, fileSelected || displayInput),
     [fileSelected, displayInput],
   );
 
@@ -791,8 +830,8 @@ export function ClientPage({
       if (!frame || !canvas) return;
       current.sendFileFrame(frame, canvas);
       if (
-        connectionState !== ConnectionState.CONNECTED
-        && current.rendererReady
+        connectionState !== ConnectionState.CONNECTED &&
+        current.rendererReady
       ) {
         const ascii = convertFrameToAscii(
           frame.data,
@@ -857,8 +896,8 @@ export function ClientPage({
   );
   useEffect(() => {
     if (
-      connectionState === ConnectionState.DISCONNECTED
-      || connectionState === ConnectionState.ERROR
+      connectionState === ConnectionState.DISCONNECTED ||
+      connectionState === ConnectionState.ERROR
     ) {
       // AudioWorklet callbacks may already be queued when a discovery peer is
       // replaced. Gate them before stopping capture so they cannot send stale
@@ -898,13 +937,15 @@ export function ClientPage({
       return false;
     }
   };
-  const toggleMicrophone = () => mediaAudio.toggleMicrophone(() => enableAudio(false));
+  const toggleMicrophone = () =>
+    mediaAudio.toggleMicrophone(() => enableAudio(false));
   const recording = useSessionRecording({
     enabled: connectionState === ConnectionState.CONNECTED,
     rendererRef,
     ensureAudio,
     prepare: () => enableAudio(false),
-    fileElement: () => fileSelected && !displayInput ? fileVideoRef.current : null,
+    fileElement: () =>
+      fileSelected && !displayInput ? fileVideoRef.current : null,
     sourceRevision: `${fileSelected}:${fileMedia.fileName}:${displayInput}`,
   });
 
@@ -926,10 +967,10 @@ export function ClientPage({
   // Send each live rendering update through the shared settings transaction.
   useEffect(() => {
     if (
-      connectionState !== ConnectionState.CONNECTED
-      || terminalDimensions.cols <= 0
-      || terminalDimensions.rows <= 0
-      || !clientRef.current
+      connectionState !== ConnectionState.CONNECTED ||
+      terminalDimensions.cols <= 0 ||
+      terminalDimensions.rows <= 0 ||
+      !clientRef.current
     ) {
       return;
     }
@@ -983,15 +1024,16 @@ export function ClientPage({
 
         {
           const activeSettings = settingsRef.current;
-          const visualAnimation = activeSettings.animationEnabled
-            && (activeSettings.animation === "waveform"
-              || activeSettings.animation === "fft");
+          const visualAnimation =
+            activeSettings.animationEnabled &&
+            (activeSettings.animation === "waveform" ||
+              activeSettings.animation === "fft");
           if (visualAnimation === networkFrame) return;
           const dimensions = visualAnimation
             ? terminalDimensionsRef.current
             : frame
-            ? { cols: frame.header.width, rows: frame.header.height }
-            : null;
+              ? { cols: frame.header.width, rows: frame.header.height }
+              : null;
           if (!dimensions || dimensions.cols <= 0 || dimensions.rows <= 0) {
             return;
           }
@@ -1005,10 +1047,11 @@ export function ClientPage({
               const samples = new Float32Array(VISUALIZATION_READ_SAMPLES);
               const now = performance.now();
               for (let index = 0; index < samples.length; index++) {
-                samples[index] = Math.sin((index / samples.length) * Math.PI * 16 + now / 70)
-                    * 0.68
-                  + Math.sin((index / samples.length) * Math.PI * 53 + now / 31)
-                    * 0.22;
+                samples[index] =
+                  Math.sin((index / samples.length) * Math.PI * 16 + now / 70) *
+                    0.68 +
+                  Math.sin((index / samples.length) * Math.PI * 53 + now / 31) *
+                    0.22;
               }
               submitAudioVisualizationSamples(samples, visualizationSource);
             }
@@ -1038,7 +1081,8 @@ export function ClientPage({
           if (!frameHashesRef.current[frameHash]) {
             cumulativeUniqueFramesRef.current++;
           }
-          frameHashesRef.current[frameHash] = (frameHashesRef.current[frameHash] || 0) + 1;
+          frameHashesRef.current[frameHash] =
+            (frameHashesRef.current[frameHash] || 0) + 1;
 
           frameCountRef.current++;
           diagnosticFrameCountRef.current++;
@@ -1114,9 +1158,9 @@ export function ClientPage({
 
   useEffect(() => {
     if (
-      !discovery
-      || (!audioEnabled && !micEnabled)
-      || connectionState !== ConnectionState.CONNECTED
+      !discovery ||
+      (!audioEnabled && !micEnabled) ||
+      connectionState !== ConnectionState.CONNECTED
     ) {
       return;
     }
@@ -1148,8 +1192,9 @@ export function ClientPage({
     audioRef,
   ]);
 
-  const audioVisualization = !!settings.animationEnabled
-    && (settings.animation === "waveform" || settings.animation === "fft");
+  const audioVisualization =
+    !!settings.animationEnabled &&
+    (settings.animation === "waveform" || settings.animation === "fft");
   const webcamAutoStartedRef = useRef(false);
   useEffect(() => {
     if (connectionState !== ConnectionState.CONNECTED) {
@@ -1222,18 +1267,20 @@ export function ClientPage({
     setConnecting(true);
   };
 
-  const settingsDisabled = creatingSession
-    || connecting
-    || connectionState === ConnectionState.CONNECTING
-    || connectionState === ConnectionState.HANDSHAKE
-    || connectionState === ConnectionState.CONNECTED;
-  const connectionInProgress = connectionState === ConnectionState.CONNECTING
-    || connectionState === ConnectionState.HANDSHAKE;
+  const settingsDisabled =
+    creatingSession ||
+    connecting ||
+    connectionState === ConnectionState.CONNECTING ||
+    connectionState === ConnectionState.HANDSHAKE ||
+    connectionState === ConnectionState.CONNECTED;
+  const connectionInProgress =
+    connectionState === ConnectionState.CONNECTING ||
+    connectionState === ConnectionState.HANDSHAKE;
   const disabledSettingsHelp = settingsDisabled
     ? LOCKED_SETTINGS_HELP
     : undefined;
-  const audioControls = connectionState === ConnectionState.CONNECTED
-    ? (
+  const audioControls =
+    connectionState === ConnectionState.CONNECTED ? (
       <>
         {!screenCapture.active && (
           <button
@@ -1260,8 +1307,7 @@ export function ClientPage({
           levels={audioLevels}
         />
       </>
-    )
-    : undefined;
+    ) : undefined;
 
   return (
     <>
@@ -1299,8 +1345,8 @@ export function ClientPage({
                 />
               </>
             }
-            connectionPanel={discoveryMode
-              ? (
+            connectionPanel={
+              discoveryMode ? (
                 <div className="flex flex-col">
                   <form
                     className={`flex flex-wrap gap-3 items-end ${settingsDisabled ? "settings-locked" : ""}`}
@@ -1323,7 +1369,9 @@ export function ClientPage({
                           aria-label="Discovery service URL"
                           disabled={settingsDisabled}
                           value={signalingUrl}
-                          onChange={(event) => setSignalingUrl(event.target.value)}
+                          onChange={(event) =>
+                            setSignalingUrl(event.target.value)
+                          }
                           className="bg-terminal-bg border border-terminal-8 rounded px-3 py-2 w-full"
                         />
                       </Tooltip>
@@ -1340,7 +1388,9 @@ export function ClientPage({
                           required
                           maxLength={47}
                           value={sessionName}
-                          onChange={(event) => setSessionName(event.target.value)}
+                          onChange={(event) =>
+                            setSessionName(event.target.value)
+                          }
                           className="bg-terminal-bg border border-terminal-8 rounded px-3 py-2 w-full"
                           placeholder={sessionNamePlaceholder}
                         />
@@ -1357,7 +1407,9 @@ export function ClientPage({
                           disabled={settingsDisabled}
                           type="password"
                           value={sessionPassword}
-                          onChange={(event) => setSessionPassword(event.target.value)}
+                          onChange={(event) =>
+                            setSessionPassword(event.target.value)
+                          }
                           className="bg-terminal-bg border border-terminal-8 rounded px-3 py-2 w-full"
                           autoComplete="off"
                         />
@@ -1388,9 +1440,9 @@ export function ClientPage({
                         ? "Creating sessionÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦"
                         : "Create session"}
                     </button>
-                    {(creatingSession
-                      || connecting
-                      || connectionState === ConnectionState.CONNECTED) && (
+                    {(creatingSession ||
+                      connecting ||
+                      connectionState === ConnectionState.CONNECTED) && (
                       <button
                         type="button"
                         onClick={disconnectMedia}
@@ -1406,7 +1458,9 @@ export function ClientPage({
                         type="button"
                         aria-expanded={connectionSettingsOpen}
                         aria-controls={connectionSettingsId}
-                        onClick={() => setConnectionSettingsOpen((open) => !open)}
+                        onClick={() =>
+                          setConnectionSettingsOpen((open) => !open)
+                        }
                         className="flex items-center gap-2 cursor-pointer"
                       >
                         <PanelChevron open={connectionSettingsOpen} />
@@ -1433,7 +1487,8 @@ export function ClientPage({
                                 onChange={(event) =>
                                   setConnectionRoute(
                                     event.target.value as "all" | "relay",
-                                  )}
+                                  )
+                                }
                                 className="bg-terminal-bg border border-terminal-8 rounded px-3 py-2"
                               >
                                 <option value="all">Automatic</option>
@@ -1454,7 +1509,9 @@ export function ClientPage({
                                 aria-label="STUN URLs"
                                 disabled={settingsDisabled}
                                 value={stunUrls}
-                                onChange={(event) => setStunUrls(event.target.value)}
+                                onChange={(event) =>
+                                  setStunUrls(event.target.value)
+                                }
                                 className="bg-terminal-bg border border-terminal-8 rounded px-2 py-1 w-full"
                               />
                             </Tooltip>
@@ -1472,7 +1529,9 @@ export function ClientPage({
                                 aria-label="TURN URLs"
                                 disabled={settingsDisabled}
                                 value={turnUrls}
-                                onChange={(event) => setTurnUrls(event.target.value)}
+                                onChange={(event) =>
+                                  setTurnUrls(event.target.value)
+                                }
                                 className="bg-terminal-bg border border-terminal-8 rounded px-2 py-1 w-full"
                               />
                             </Tooltip>
@@ -1494,7 +1553,9 @@ export function ClientPage({
                                     value={turnUsername}
                                     maxLength={127}
                                     required={!!turnCredential}
-                                    onChange={(event) => setTurnUsername(event.target.value)}
+                                    onChange={(event) =>
+                                      setTurnUsername(event.target.value)
+                                    }
                                     autoComplete="off"
                                     className="bg-terminal-bg border border-terminal-8 rounded px-3 py-2 w-full"
                                   />
@@ -1516,7 +1577,9 @@ export function ClientPage({
                                     value={turnCredential}
                                     maxLength={127}
                                     required={!!turnUsername}
-                                    onChange={(event) => setTurnCredential(event.target.value)}
+                                    onChange={(event) =>
+                                      setTurnCredential(event.target.value)
+                                    }
                                     autoComplete="off"
                                     className="bg-terminal-bg border border-terminal-8 rounded px-3 py-2 w-full"
                                   />
@@ -1545,8 +1608,7 @@ export function ClientPage({
                     />
                   )}
                 </div>
-              )
-              : (
+              ) : (
                 <div className="flex flex-col">
                   <form
                     className={`flex flex-wrap gap-3 items-end ${settingsDisabled ? "settings-locked" : ""}`}
@@ -1577,13 +1639,16 @@ export function ClientPage({
                     </label>
                     {serverUrl.startsWith("https://") && (
                       <label className="flex flex-col gap-1 w-80 max-w-full min-w-0">
-                        WSS fallback URL (optional; requires a pinned server key)
+                        WSS fallback URL (optional; requires a pinned server
+                        key)
                         <Tooltip text={disabledSettingsHelp} className="block">
                           <input
                             aria-label="WSS fallback URL"
                             disabled={settingsDisabled}
                             value={fallbackWebSocketUrl}
-                            onChange={(event) => setFallbackWebSocketUrl(event.target.value)}
+                            onChange={(event) =>
+                              setFallbackWebSocketUrl(event.target.value)
+                            }
                             placeholder="wss://example.com:27226"
                             className="bg-terminal-bg border border-terminal-8 rounded px-3 py-2 w-full font-mono"
                           />
@@ -1626,35 +1691,31 @@ export function ClientPage({
                     >
                       Crypto
                     </button>
-                    {connectionState === ConnectionState.CONNECTED
-                      ? (
-                        <button
-                          type="button"
-                          onClick={disconnectMedia}
-                          className="border border-red-700 bg-red-700 text-white cursor-pointer hover:bg-red-800 hover:border-red-800 rounded px-3 py-2"
-                        >
-                          Disconnect
-                        </button>
-                      )
-                      : connectionInProgress
-                      ? (
-                        <button
-                          type="button"
-                          onClick={disconnectMedia}
-                          className="border border-red-700 bg-red-700 text-white cursor-pointer hover:bg-red-800 hover:border-red-800 rounded px-3 py-2"
-                        >
-                          Cancel
-                        </button>
-                      )
-                      : (
-                        <button
-                          type="submit"
-                          disabled={settingsDisabled}
-                          className="border border-green-700 bg-green-700 text-white enabled:cursor-pointer enabled:hover:bg-green-800 enabled:hover:border-green-800 rounded px-3 py-2 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          Connect
-                        </button>
-                      )}
+                    {connectionState === ConnectionState.CONNECTED ? (
+                      <button
+                        type="button"
+                        onClick={disconnectMedia}
+                        className="border border-red-700 bg-red-700 text-white cursor-pointer hover:bg-red-800 hover:border-red-800 rounded px-3 py-2"
+                      >
+                        Disconnect
+                      </button>
+                    ) : connectionInProgress ? (
+                      <button
+                        type="button"
+                        onClick={disconnectMedia}
+                        className="border border-red-700 bg-red-700 text-white cursor-pointer hover:bg-red-800 hover:border-red-800 rounded px-3 py-2"
+                      >
+                        Cancel
+                      </button>
+                    ) : (
+                      <button
+                        type="submit"
+                        disabled={settingsDisabled}
+                        className="border border-green-700 bg-green-700 text-white enabled:cursor-pointer enabled:hover:bg-green-800 enabled:hover:border-green-800 rounded px-3 py-2 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        Connect
+                      </button>
+                    )}
                     {error && (
                       <p
                         role="alert"
@@ -1666,7 +1727,8 @@ export function ClientPage({
                     )}
                   </form>
                 </div>
-              )}
+              )
+            }
             controlBar={{
               title: discoveryMode ? "Discovery mode" : "Client mode",
               status: fileSelected
@@ -1682,13 +1744,15 @@ export function ClientPage({
                 ? MediaSourceType.FILE
                 : MediaSourceType.WEBCAM,
               videoRef: fileSelected ? fileVideoRef : undefined,
-              isHost: !!createdSession
-                && connectionState === ConnectionState.CONNECTED,
+              isHost:
+                !!createdSession &&
+                connectionState === ConnectionState.CONNECTED,
               statusDotColor: getStatusDotColor(),
               dimensions: terminalDimensions,
               fps,
               targetFps: settings.targetFps,
-              isWebcamRunning: fileRunning || fileMedia.loading || isWebcamRunning,
+              isWebcamRunning:
+                fileRunning || fileMedia.loading || isWebcamRunning,
               showConnectionButton: false,
               onSettingsClick: () => setShowSettings((open) => !open),
               showSettingsButton: true,
@@ -1705,15 +1769,17 @@ export function ClientPage({
               uploadControls: (
                 <ScreenShareControls
                   capture={screenCapture}
-                  disabled={connectionState !== ConnectionState.CONNECTED
-                    || fileMedia.loading}
+                  disabled={
+                    connectionState !== ConnectionState.CONNECTED ||
+                    fileMedia.loading
+                  }
                 />
               ),
             }}
           />
         }
-        renderer={rendererRequested
-          ? (
+        renderer={
+          rendererRequested ? (
             <AsciiCanvas
               clientLikeKind="client"
               ref={rendererRef}
@@ -1721,15 +1787,17 @@ export function ClientPage({
               contentFit={contentFit}
               uiMessage={status}
               uiReconnect={uiReconnect}
-              connectionError={connectionState === ConnectionState.ERROR
-                ? (
-                  status
-                    .replace(/^(?:connection )?error:?\s*/i, "")
-                    .trim() || error
-                )
-                  .replace(/^(?:connection )?error:?\s*/i, "")
-                  .trim()
-                : undefined}
+              connectionError={
+                connectionState === ConnectionState.ERROR
+                  ? (
+                      status
+                        .replace(/^(?:connection )?error:?\s*/i, "")
+                        .trim() || error
+                    )
+                      .replace(/^(?:connection )?error:?\s*/i, "")
+                      .trim()
+                  : undefined
+              }
               onUiAction={(event) => {
                 sessionUiMedia(
                   event,
@@ -1738,12 +1806,15 @@ export function ClientPage({
                 audioRef.current?.setVolume(
                   event.module.SessionUiBinding.volume(),
                 );
-                if (event.action === 3 || (uiReconnect && event.action === 11)) {
+                if (
+                  event.action === 3 ||
+                  (uiReconnect && event.action === 11)
+                ) {
                   disconnectMedia();
                 }
                 if (
-                  event.action === 13
-                  && connectionState === ConnectionState.ERROR
+                  event.action === 13 &&
+                  connectionState === ConnectionState.ERROR
                 ) {
                   void connectToServer({ showErrors: false }).catch(() => {});
                 }
@@ -1753,13 +1824,15 @@ export function ClientPage({
               rows={settings.height}
               onDimensionsChange={handleDimensionsChange}
               onFpsChange={setFps}
-              error={rendererError || (!discoveryMode && !uiReconnect ? error : "")}
+              error={
+                rendererError || (!discoveryMode && !uiReconnect ? error : "")
+              }
               showFps
               connectionState={connectionState}
               wasmModuleReady={rendererReady}
             />
-          )
-          : undefined}
+          ) : undefined
+        }
       />
       <SecuritySetupModal
         open={securityModalOpen}

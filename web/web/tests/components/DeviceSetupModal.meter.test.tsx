@@ -1,6 +1,20 @@
 import "@testing-library/jest-dom/vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
 import { DeviceSetupModal } from "../../src/components/DeviceSetupModal";
 
 vi.mock("../../src/hooks/useVideoEncodings", () => ({
@@ -112,7 +126,8 @@ beforeEach(() => {
       }));
       createAnalyser = vi.fn(() => ({
         fftSize: 512,
-        getFloatTimeDomainData: (samples: Float32Array) => samples.fill(sampleAmplitude),
+        getFloatTimeDomainData: (samples: Float32Array) =>
+          samples.fill(sampleAmplitude),
       }));
     },
   );
@@ -121,7 +136,7 @@ beforeEach(() => {
     vi.fn(() => 1),
   );
   vi.stubGlobal("cancelAnimationFrame", vi.fn());
-  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function(
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (
     this: HTMLMediaElement,
   ) {
     this.dispatchEvent(new Event("loadeddata"));

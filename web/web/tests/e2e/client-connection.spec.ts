@@ -12,7 +12,11 @@ type ClientFrameMetrics = {
   uniqueRendered: number;
   fps?: number;
 };
-import { expectMeaningful60Fps, getRandomPort, ServerFixture } from "./server-fixture";
+import {
+  expectMeaningful60Fps,
+  getRandomPort,
+  ServerFixture,
+} from "./server-fixture";
 
 const WEB_CLIENT_URL = "http://localhost:3000/client";
 
@@ -130,7 +134,9 @@ test.describe("Client Connection to Native Server", () => {
     await page.goto(clientUrl, { waitUntil: "networkidle" });
   });
 
-  test("should auto-connect to native server and complete handshake", async ({ page }) => {
+  test("should auto-connect to native server and complete handshake", async ({
+    page,
+  }) => {
     test.setTimeout(10000);
 
     // Just verify status element is visible (page loaded and initialized)
@@ -147,8 +153,8 @@ test.describe("Client Connection to Native Server", () => {
       consoleLogs.push(text);
       // Log key packets
       if (
-        text.includes("STREAM_START")
-        || text.includes("CLIENT_CAPABILITIES")
+        text.includes("STREAM_START") ||
+        text.includes("CLIENT_CAPABILITIES")
       ) {
         console.log(`[CAPTURE] ${text}`);
       }
@@ -165,17 +171,23 @@ test.describe("Client Connection to Native Server", () => {
     await page.waitForTimeout(2000);
 
     // Check what packets were received
-    const asciiFrameCount = consoleLogs.filter((log) => log.includes("ASCII_FRAME")).length;
+    const asciiFrameCount = consoleLogs.filter((log) =>
+      log.includes("ASCII_FRAME"),
+    ).length;
     const encryptedCount = consoleLogs.filter(
       (log) => log.includes("ENCRYPTED") && log.includes("RECV"),
     ).length;
 
     // Count inner packet types from decrypted packets
-    const audioOpusCount =
-      consoleLogs.filter((log) => log.includes("Inner packet type: 4001 (AUDIO_OPUS_BATCH)")).length;
-    const imageFrameCount = consoleLogs.filter((log) => log.includes("Inner packet type: 3000 (IMAGE_FRAME)")).length;
-    const imageFrameH265Count =
-      consoleLogs.filter((log) => log.includes("Inner packet type: 3002 (IMAGE_FRAME_H265)")).length;
+    const audioOpusCount = consoleLogs.filter((log) =>
+      log.includes("Inner packet type: 4001 (AUDIO_OPUS_BATCH)"),
+    ).length;
+    const imageFrameCount = consoleLogs.filter((log) =>
+      log.includes("Inner packet type: 3000 (IMAGE_FRAME)"),
+    ).length;
+    const imageFrameH265Count = consoleLogs.filter((log) =>
+      log.includes("Inner packet type: 3002 (IMAGE_FRAME_H265)"),
+    ).length;
 
     console.log(
       `Packets received: ENCRYPTED=${encryptedCount}, ASCII_FRAME=${asciiFrameCount}`,
@@ -205,7 +217,9 @@ test.describe("Client Connection to Native Server", () => {
     await expectMeaningful60Fps(page, "client", 3_000);
   });
 
-  test("client maintains stable connection with webcam streaming", async ({ page }) => {
+  test("client maintains stable connection with webcam streaming", async ({
+    page,
+  }) => {
     test.setTimeout(30_000);
 
     // Wait for connection
@@ -234,8 +248,10 @@ test.describe("Client Connection to Native Server", () => {
     console.log("End metrics:", endMetrics);
 
     // Calculate frame delta
-    const renderedDelta = (endMetrics?.rendered || 0) - (startMetrics?.rendered || 0);
-    const uniqueDelta = (endMetrics?.uniqueRendered || 0) - (startMetrics?.uniqueRendered || 0);
+    const renderedDelta =
+      (endMetrics?.rendered || 0) - (startMetrics?.rendered || 0);
+    const uniqueDelta =
+      (endMetrics?.uniqueRendered || 0) - (startMetrics?.uniqueRendered || 0);
 
     console.log(
       `Frames delta: rendered=${renderedDelta}, unique=${uniqueDelta}`,

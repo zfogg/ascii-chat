@@ -1,3 +1,4 @@
+import { getWasmSeed } from "@ascii-chat/shared/wasm";
 import { PacketType } from "../wasm/client";
 
 /** Keeps hosting off the UI thread and bounds raw video waiting for the worker. */
@@ -24,7 +25,8 @@ export class BrowserHostRuntime {
   start(): Promise<void> {
     return new Promise((resolve, reject) => {
       this.rejectReady = reject;
-      this.worker.onerror = (event) => this.fail(new Error(event.message || "Host worker failed."));
+      this.worker.onerror = (event) =>
+        this.fail(new Error(event.message || "Host worker failed."));
       this.worker.onmessage = (event) => {
         if (this.closed) return;
         const message = event.data;
@@ -76,7 +78,7 @@ export class BrowserHostRuntime {
           this.deliveryCount = 0;
         }
       };
-      this.worker.postMessage({ kind: "init" });
+      this.worker.postMessage({ kind: "init", seed: getWasmSeed() });
     });
   }
   addClient(local = false): number {

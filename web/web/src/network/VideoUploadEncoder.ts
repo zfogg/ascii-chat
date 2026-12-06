@@ -104,8 +104,9 @@ export class VideoUploadEncoder {
     let supported = false;
     try {
       const result = await VideoEncoder.isConfigSupported(config);
-      supported = result.supported === true
-        && (result.config as AnnexBConfig)[config.hevc ? "hevc" : "avc"]
+      supported =
+        result.supported === true &&
+        (result.config as AnnexBConfig)[config.hevc ? "hevc" : "avc"]
           ?.format === "annexb";
     } catch {
       /* Unsupported codec/configuration is reported below. */
@@ -168,9 +169,9 @@ export class VideoUploadEncoder {
     const candidate = new VideoEncoder({
       output: (chunk) => {
         if (
-          nextGeneration !== this.generation
-          || this.encoder !== candidate
-          || this.failure
+          nextGeneration !== this.generation ||
+          this.encoder !== candidate ||
+          this.failure
         ) {
           return;
         }
@@ -181,9 +182,9 @@ export class VideoUploadEncoder {
           // send length-prefixed video without its out-of-band decoder config.
           if (
             !(
-              data[0] === 0
-              && data[1] === 0
-              && (data[2] === 1 || (data[2] === 0 && data[3] === 1))
+              data[0] === 0 &&
+              data[1] === 0 &&
+              (data[2] === 1 || (data[2] === 0 && data[3] === 1))
             )
           ) {
             throw new Error(
@@ -200,7 +201,8 @@ export class VideoUploadEncoder {
           });
           firstOutput = false;
         } catch (error) {
-          this.failure = error instanceof Error ? error : new Error(String(error));
+          this.failure =
+            error instanceof Error ? error : new Error(String(error));
         }
       },
       error: (error) => {
@@ -271,7 +273,8 @@ export class VideoUploadEncoder {
         uploadGeneration,
       )
         .catch((error: unknown) => {
-          this.failure = error instanceof Error ? error : new Error(String(error));
+          this.failure =
+            error instanceof Error ? error : new Error(String(error));
         })
         .finally(() => {
           this.resizing = false;
@@ -289,8 +292,8 @@ export class VideoUploadEncoder {
     let scaled: VideoFrame | null = null;
     try {
       if (
-        target.width !== frame.displayWidth
-        || target.height !== frame.displayHeight
+        target.width !== frame.displayWidth ||
+        target.height !== frame.displayHeight
       ) {
         this.scaleCanvas ??= new OffscreenCanvas(target.width, target.height);
         this.scaleCanvas.width = target.width;

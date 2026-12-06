@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { WebSocket, WebSocketServer } from "ws";
 
-test.skip("browser auto-reconnects when server restarts (legacy fake ACIP fixture)", async ({ page }) => {
+test.skip("browser auto-reconnects when server restarts (legacy fake ACIP fixture)", async ({
+  page,
+}) => {
   let wsServer: WebSocketServer | null = null;
   const port = 9900 + Math.floor(Math.random() * 100);
 
@@ -69,8 +71,8 @@ test.skip("browser auto-reconnects when server restarts (legacy fake ACIP fixtur
       .evaluate((el) => {
         const style = window.getComputedStyle(el);
         return (
-          style.backgroundColor !== "rgb(107, 114, 128)"
-          && style.backgroundColor !== "rgba(0, 0, 0, 0)"
+          style.backgroundColor !== "rgb(107, 114, 128)" &&
+          style.backgroundColor !== "rgba(0, 0, 0, 0)"
         );
       })
       .catch(() => false);
@@ -97,8 +99,8 @@ test.skip("browser auto-reconnects when server restarts (legacy fake ACIP fixtur
     .evaluate((el) => {
       const style = window.getComputedStyle(el);
       return (
-        style.backgroundColor !== "rgb(107, 114, 128)"
-        && style.backgroundColor !== "rgba(0, 0, 0, 0)"
+        style.backgroundColor !== "rgb(107, 114, 128)" &&
+        style.backgroundColor !== "rgba(0, 0, 0, 0)"
       );
     })
     .catch(() => false);
@@ -118,8 +120,8 @@ test.skip("browser auto-reconnects when server restarts (legacy fake ACIP fixtur
       .evaluate((el) => {
         const style = window.getComputedStyle(el);
         return (
-          style.backgroundColor !== "rgb(107, 114, 128)"
-          && style.backgroundColor !== "rgba(0, 0, 0, 0)"
+          style.backgroundColor !== "rgb(107, 114, 128)" &&
+          style.backgroundColor !== "rgba(0, 0, 0, 0)"
         );
       })
       .catch(() => false);
@@ -149,8 +151,8 @@ test.skip("browser auto-reconnects when server restarts (legacy fake ACIP fixtur
       .evaluate((el) => {
         const style = window.getComputedStyle(el);
         return (
-          style.backgroundColor !== "rgb(107, 114, 128)"
-          && style.backgroundColor !== "rgba(0, 0, 0, 0)"
+          style.backgroundColor !== "rgb(107, 114, 128)" &&
+          style.backgroundColor !== "rgba(0, 0, 0, 0)"
         );
       })
       .catch(() => false);

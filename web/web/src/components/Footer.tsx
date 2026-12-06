@@ -30,7 +30,8 @@ export function Footer() {
       commitSha={__COMMIT_SHA__}
       extraLine={
         <>
-          ascii-chat · Video chat in your <span className="line-through">terminal</span> browser
+          ascii-chat · Video chat in your{" "}
+          <span className="line-through">terminal</span> browser
         </>
       }
       authorLinkColor="text-terminal-cyan hover:text-terminal-brightCyan"

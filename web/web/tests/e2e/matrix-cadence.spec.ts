@@ -13,7 +13,7 @@ test("Matrix changes raster content above the former ten-FPS ceiling", async ({
     .poll(() =>
       page
         .locator("canvas.ascii-canvas")
-        .evaluate((c: HTMLCanvasElement) => c.height)
+        .evaluate((c: HTMLCanvasElement) => c.height),
     )
     .toBeGreaterThan(300);
   const cadence = await page

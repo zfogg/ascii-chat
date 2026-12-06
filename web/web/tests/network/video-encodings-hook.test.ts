@@ -75,7 +75,9 @@ it("filters unsupported codecs and defaults to H.264 then raw", async () => {
   expect(result.current.bestEncoding).toBe("h264");
   support.mockImplementation(async (config) => ({ supported: false, config }));
   rerender({ fps: 60 });
-  await waitFor(() => expect(result.current.supportedEncodings).toEqual(["raw"]));
+  await waitFor(() =>
+    expect(result.current.supportedEncodings).toEqual(["raw"]),
+  );
   expect(result.current.selectedEncoding).toBe("raw");
   expect(() => result.current.selectEncoding("hevc")).toThrow(/unsupported/);
 });

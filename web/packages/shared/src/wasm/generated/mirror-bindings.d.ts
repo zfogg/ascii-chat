@@ -514,6 +514,7 @@ interface EmbindModule {
   TestPatternBinding: {
     new (_0: number, _1: number): TestPatternBinding;
   };
+  configureRandomSeed(_0: boolean, _1: EmbindString): number;
   OptionsBinding: {
     revision(): number;
     patch(_0: OptionsPatch, _1: number): number;

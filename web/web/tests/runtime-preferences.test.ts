@@ -3,7 +3,10 @@ import { runtimeOptions } from "@ascii-chat/shared/wasm";
 import { act, renderHook } from "@testing-library/react";
 import { useLayoutEffect } from "react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { renderPreferences, useEngineSettings } from "../src/hooks/useEngineSettings";
+import {
+  renderPreferences,
+  useEngineSettings,
+} from "../src/hooks/useEngineSettings";
 import { DEFAULT_SETTINGS } from "../src/utils/defaultSettings";
 
 const engine = vi.hoisted(() => ({
@@ -14,7 +17,10 @@ vi.mock("@ascii-chat/shared/wasm", async (original) => ({
   getMirrorModule: () => engine.module,
   isWasmReady: () => true,
 }));
-import { acknowledgeEngineSettings, applyMirrorWasmSettings } from "../src/hooks/useWasmOptions";
+import {
+  acknowledgeEngineSettings,
+  applyMirrorWasmSettings,
+} from "../src/hooks/useWasmOptions";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -98,7 +104,9 @@ describe("browser preference transactions", () => {
       fps: 15,
     });
     const onChange = vi.fn();
-    const hook = renderHook(() => useEngineSettings(true, DEFAULT_SETTINGS, onChange));
+    const hook = renderHook(() =>
+      useEngineSettings(true, DEFAULT_SETTINGS, onChange),
+    );
     expect(c.patches).toHaveLength(1);
     expect(c.patches[0]).not.toHaveProperty("flip_x");
     expect(onChange).toHaveBeenCalledExactlyOnceWith(
@@ -129,7 +137,9 @@ describe("browser preference transactions", () => {
     applyMirrorWasmSettings(DEFAULT_SETTINGS);
     const store = runtimeOptions(engine.module!);
     const onChange = vi.fn();
-    const hook = renderHook(() => useEngineSettings(true, DEFAULT_SETTINGS, onChange));
+    const hook = renderHook(() =>
+      useEngineSettings(true, DEFAULT_SETTINGS, onChange),
+    );
     act(() => store.applyPatch({ matrix_rain: true }));
     const observed = onChange.mock.calls.at(-1)![0];
     hook.unmount();
@@ -174,7 +184,9 @@ describe("browser preference transactions", () => {
     vi.stubGlobal("requestAnimationFrame", () => 1);
     vi.stubGlobal("cancelAnimationFrame", () => {});
     const c = createEngine();
-    const unsubscribe = runtimeOptions(engine.module!).subscribe(() => applyMirrorWasmSettings(DEFAULT_SETTINGS));
+    const unsubscribe = runtimeOptions(engine.module!).subscribe(() =>
+      applyMirrorWasmSettings(DEFAULT_SETTINGS),
+    );
     applyMirrorWasmSettings(DEFAULT_SETTINGS);
     expect(c.patches).toHaveLength(1);
     unsubscribe();
@@ -194,7 +206,9 @@ describe("browser preference transactions", () => {
     c.change();
     const store = runtimeOptions(engine.module!);
     const values = store.getSnapshot().values;
-    acknowledgeEngineSettings(store, values, (name) => name.startsWith("flip_x"));
+    acknowledgeEngineSettings(store, values, (name) =>
+      name.startsWith("flip_x"),
+    );
     const count = c.patches.length;
     applyMirrorWasmSettings({
       ...DEFAULT_SETTINGS,

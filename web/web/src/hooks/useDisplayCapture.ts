@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 interface Options {
   onStart: (stream: MediaStream, current: () => boolean) => Promise<unknown>;
@@ -20,7 +26,8 @@ export function useDisplayCapture(options: Options) {
   const [active, setActive] = useState(false);
   const [revision, setRevision] = useState(0);
   const [selecting, setSelecting] = useState(false);
-  const supported = typeof navigator.mediaDevices?.getDisplayMedia === "function";
+  const supported =
+    typeof navigator.mediaDevices?.getDisplayMedia === "function";
 
   const release = useCallback(() => {
     generation.current++;
@@ -105,8 +112,8 @@ export function useDisplayCapture(options: Options) {
       } else selected?.getTracks().forEach((track) => track.stop());
       if (
         !(
-          error instanceof DOMException
-          && (error.name === "NotAllowedError" || error.name === "AbortError")
+          error instanceof DOMException &&
+          (error.name === "NotAllowedError" || error.name === "AbortError")
         )
       ) {
         callbacks.current.setError(`Failed to share screen: ${String(error)}`);

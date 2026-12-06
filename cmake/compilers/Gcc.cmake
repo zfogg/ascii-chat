@@ -59,7 +59,6 @@ function(configure_gcc_pre_project)
       PATHS "${_gcc_llvm_libdir}" NO_DEFAULT_PATH
       REQUIRED)
   endif()
-  set(RECAST_BACKEND NATIVE CACHE STRING "Recast transformer backend" FORCE)
   set(RECAST_TOOL_ROOT "${CMAKE_SOURCE_DIR}/deps/recast"
       CACHE PATH "Recast source tree" FORCE)
   set(RECAST_PYTHON_COMMAND "${Python3_EXECUTABLE}"

@@ -1,4 +1,8 @@
-export { ASCII_FRAME_HEADER_SIZE, FrameFlags, parseAsciiFrame } from "./AsciiFrameParser";
+export {
+  ASCII_FRAME_HEADER_SIZE,
+  FrameFlags,
+  parseAsciiFrame,
+} from "./AsciiFrameParser";
 export type { AsciiFrame, AsciiFrameHeader } from "./AsciiFrameParser";
 export { ClientConnection } from "./ClientConnection";
 export type {
@@ -23,5 +27,10 @@ export {
   VIDEO_CODEC_CAP_SUPPORTED,
 } from "./packetBuilders";
 export { SocketBridge } from "./SocketBridge";
-export type { ErrorCallback, PacketCallback, SocketBridgeOptions, StateCallback } from "./SocketBridge";
+export type {
+  ErrorCallback,
+  PacketCallback,
+  SocketBridgeOptions,
+  StateCallback,
+} from "./SocketBridge";
 export { VideoUploadEncoder } from "./VideoUploadEncoder";

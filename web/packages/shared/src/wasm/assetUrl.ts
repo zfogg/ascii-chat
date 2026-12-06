@@ -17,20 +17,53 @@ export function getWasmAssetUrl(file: string): string {
   return new URL(`${base}${file}`, globalThis.location.origin).href;
 }
 
+export interface WasmSeedTarget {
+  configureRandomSeed(hasSeed: boolean, seed: string): number;
+}
+
+let seedPolicy: {
+  read(): string | null;
+  initialized(target: WasmSeedTarget, seed: string | null): void;
+} | undefined;
+
+export function setWasmSeedPolicy(policy: typeof seedPolicy): void {
+  seedPolicy = policy;
+}
+
+/** Read the page seed for a worker initialization message. */
+export function getWasmSeed(): string | null | undefined {
+  return seedPolicy?.read();
+}
+
+export function configureWasmSeed(target: WasmSeedTarget, seed: string | null): void {
+  const code = target.configureRandomSeed(seed !== null, seed ?? "");
+  if (code !== 0) {
+    throw new Error(`WASM seed rejected (${code}). Reload the page to change ?seed=.`);
+  }
+}
+
 /** Load either mode's JavaScript and WASM from the same published artifact set. */
 export async function createWasmModule<T>(
   clientLikeKind: ClientLikeKind,
   overrides: Record<string, unknown> = {},
+  workerSeed?: string | null,
 ): Promise<T> {
   const url = getWasmAssetUrl(`${clientLikeKind}.js`);
   const { default: factory } = (await import(/* @vite-ignore */ url)) as {
     default: (options: Record<string, unknown>) => Promise<T>;
   };
-  return factory({
+  const module = await factory({
     getRandomValue: () => crypto.getRandomValues(new Uint32Array(1))[0],
     ...overrides,
     locateFile: getWasmAssetUrl,
   });
+  const seed = workerSeed === undefined ? getWasmSeed() : workerSeed;
+  if (seed !== undefined) {
+    const target = module as T & WasmSeedTarget;
+    configureWasmSeed(target, seed);
+    seedPolicy?.initialized(target, seed);
+  }
+  return module;
 }
 
 /** Read the capability declaration produced alongside the verified artifacts. */

@@ -75,4 +75,13 @@
  * initialized WASM module and npm package rather than adding another site asset.
  * Its Embind session object runs native cleanup in its destructor when the TypeScript facade is disposed. Its README documents its TypeScript API, ownership, browser isolation headers,
  * build, and real-browser performance test.
+ *
+ * @section wasm_browser_seed URL seed
+ *
+ * Open the web client with `?seed=TEXT` to reproduce the C engine's
+ * non-security random choices. The browser passes the decoded UTF-8 string
+ * to each WASM instance before creating a session or renderer. An empty
+ * value is an explicit seed. Omitting the parameter selects a clock seed.
+ * Within the same page, adding, removing, or changing the seed after startup
+ * produces a browser error. Reload with a new URL to use a different seed.
  */

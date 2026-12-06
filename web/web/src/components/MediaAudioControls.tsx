@@ -25,7 +25,9 @@ export function MediaAudioControls({
       <button
         onClick={onSpeakers}
         className={`border rounded px-3 py-1 cursor-pointer text-white ${
-          speakers ? "border-red-700 bg-red-700 hover:bg-red-800" : "border-terminal-8 bg-transparent"
+          speakers
+            ? "border-red-700 bg-red-700 hover:bg-red-800"
+            : "border-terminal-8 bg-transparent"
         }`}
       >
         {speakers ? "Disable speakers" : "Enable speakers"}
@@ -33,7 +35,9 @@ export function MediaAudioControls({
       <button
         onClick={onMicrophone}
         className={`border rounded px-3 py-1 cursor-pointer text-white ${
-          microphone ? "border-red-700 bg-red-700 hover:bg-red-800" : "border-terminal-8 bg-transparent"
+          microphone
+            ? "border-red-700 bg-red-700 hover:bg-red-800"
+            : "border-terminal-8 bg-transparent"
         }`}
       >
         {microphone ? "Disable microphone" : "Enable microphone"}
@@ -48,7 +52,8 @@ export function MediaAudioControls({
         data-playback-level={levels.playback}
         className="self-center text-sm text-terminal-8"
       >
-        Input {Math.round(levels.microphone * 100)}% &middot; Playback {Math.round(levels.playback * 100)}%
+        Input {Math.round(levels.microphone * 100)}% &middot; Playback{" "}
+        {Math.round(levels.playback * 100)}%
       </output>
     </>
   );

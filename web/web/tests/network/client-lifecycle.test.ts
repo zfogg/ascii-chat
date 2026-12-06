@@ -33,24 +33,25 @@ vi.mock("../../src/wasm/client", async (original) => ({
     harness.events.push(event);
     return event["type"] === "send-packet"
       ? {
-        code: 0,
-        state: ConnectionState.CONNECTED,
-        bytes: new Uint8Array([9]),
-      }
+          code: 0,
+          state: ConnectionState.CONNECTED,
+          bytes: new Uint8Array([9]),
+        }
       : event["type"] === "receive-transport-packet"
-      ? {
-        code: 0,
-        state: ConnectionState.CONNECTED,
-        packet: { type: 2002, length: 3, client_id: 0, crc32: 0 },
-        payload: new Uint8Array([1, 2, 3]),
-      }
-      : event["type"] === "begin-handshake"
-      ? { code: harness.begin(), state: ConnectionState.HANDSHAKE }
-      : event["type"] === "resolve-crypto-policy"
-      ? { code: 0, mode: 1, state: ConnectionState.CONNECTED }
-      : event["type"] === "set-server"
-      ? (harness.address(event["host"], event["port"]), { code: 0, state: ConnectionState.CONNECTED })
-      : { code: 0, state: ConnectionState.CONNECTED };
+        ? {
+            code: 0,
+            state: ConnectionState.CONNECTED,
+            packet: { type: 2002, length: 3, client_id: 0, crc32: 0 },
+            payload: new Uint8Array([1, 2, 3]),
+          }
+        : event["type"] === "begin-handshake"
+          ? { code: harness.begin(), state: ConnectionState.HANDSHAKE }
+          : event["type"] === "resolve-crypto-policy"
+            ? { code: 0, mode: 1, state: ConnectionState.CONNECTED }
+            : event["type"] === "set-server"
+              ? (harness.address(event["host"], event["port"]),
+                { code: 0, state: ConnectionState.CONNECTED })
+              : { code: 0, state: ConnectionState.CONNECTED };
   }),
 }));
 vi.mock("../../src/network/SocketBridge", () => ({
@@ -112,7 +113,7 @@ describe("client startup ownership", () => {
         receivedFrameCountRef: { current: 0 },
         frameReceiptTimesRef: { current: [] },
         onWasmInitialized() {},
-      })
+      }),
     );
     vi.useFakeTimers();
     try {

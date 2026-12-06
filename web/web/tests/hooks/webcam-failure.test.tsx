@@ -98,7 +98,9 @@ it("a failed display startup does not leave the recovered camera marked as displ
     };
   };
   const display = makeStream();
-  await act(async () => expect(await result.current.startVideoStream(display.stream)).toBe(false));
+  await act(async () =>
+    expect(await result.current.startVideoStream(display.stream)).toBe(false),
+  );
   expect(display.track.stop).toHaveBeenCalledOnce();
   const camera = makeStream();
   Object.defineProperty(navigator, "mediaDevices", {
@@ -114,14 +116,14 @@ afterEach(cleanup);
 it("shows an encoded-frame transport error once until sending recovers", async () => {
   let output:
     | ((
-      chunk: {
-        flags: number;
-        width: number;
-        height: number;
-        data: Uint8Array;
-      },
-      codec: string,
-    ) => void)
+        chunk: {
+          flags: number;
+          width: number;
+          height: number;
+          data: Uint8Array;
+        },
+        codec: string,
+      ) => void)
     | undefined;
   media.encoder.mockImplementation(async (_width, _height, _fps, callback) => {
     output = callback;
@@ -204,7 +206,9 @@ it("reselects a discovery encoder for file playback without starting the webcam"
   const conn = options.clientRef.current!;
   const firstEncoder = { codec: "hevc", destroy: vi.fn() };
   const secondEncoder = { codec: "h264", destroy: vi.fn() };
-  media.encoder.mockResolvedValueOnce(firstEncoder).mockResolvedValueOnce(secondEncoder);
+  media.encoder
+    .mockResolvedValueOnce(firstEncoder)
+    .mockResolvedValueOnce(secondEncoder);
   Object.assign(conn, { videoUploadEpoch: 0, hostVideoCodecCapabilities: 5 });
   const frame = { data: new Uint8Array(16), width: 2, height: 2 };
   const canvas = options.canvasRef.current!;

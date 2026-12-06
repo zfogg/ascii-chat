@@ -19,7 +19,7 @@ const pipeline = {
 beforeEach(() => {
   vi.clearAllMocks();
   pipeline.captureActive = false;
-  vi.mocked(AudioPipeline).mockImplementation(function() {
+  vi.mocked(AudioPipeline).mockImplementation(function () {
     return pipeline as unknown as AudioPipeline;
   });
 });

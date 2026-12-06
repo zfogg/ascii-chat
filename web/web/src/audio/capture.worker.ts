@@ -1,4 +1,8 @@
-import { type AudioSessionBinding, type ClientWasmBindings, createWasmModule } from "@ascii-chat/shared/wasm";
+import {
+  type AudioSessionBinding,
+  type ClientWasmBindings,
+  createWasmModule,
+} from "@ascii-chat/shared/wasm";
 import { AUDIO_CHANNELS, OPUS_FRAME_SAMPLES } from "./limits";
 
 const send = (message: unknown, transfer: Transferable[] = []) =>
@@ -10,6 +14,7 @@ self.onmessage = async ({
   data,
 }: MessageEvent<{
   port: MessagePort;
+  seed?: string | null;
   bypass: boolean;
   sampleRate: number;
   encoderChannels: 1 | 2;
@@ -25,7 +30,7 @@ self.onmessage = async ({
     send({ error: error instanceof Error ? error.message : String(error) });
   };
   try {
-    module = await createWasmModule<DspModule>("client");
+    module = await createWasmModule<DspModule>("client", {}, data.seed);
     if (!module) throw new Error("Audio WASM did not initialize");
     session = new module.AudioSessionBinding(
       sampleRate,
@@ -43,8 +48,8 @@ self.onmessage = async ({
       try {
         const input = frame.microphone;
         if (
-          input.length !== OPUS_FRAME_SAMPLES * AUDIO_CHANNELS
-          || frame.media.length !== OPUS_FRAME_SAMPLES * AUDIO_CHANNELS
+          input.length !== OPUS_FRAME_SAMPLES * AUDIO_CHANNELS ||
+          frame.media.length !== OPUS_FRAME_SAMPLES * AUDIO_CHANNELS
         ) {
           throw new Error("Invalid microphone frame size");
         }

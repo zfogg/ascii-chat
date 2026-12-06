@@ -1,4 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
 import { AudioCapture } from "../../src/audio/AudioCapture";
 
 let worker: {
@@ -51,11 +58,12 @@ beforeEach(() => {
           postMessage: vi.fn(() =>
             queueMicrotask(() =>
               worker.onmessage?.({
-                data: mode === "failure"
-                  ? { error: "DSP initialization failed" }
-                  : { ready: true },
-              })
-            )
+                data:
+                  mode === "failure"
+                    ? { error: "DSP initialization failed" }
+                    : { ready: true },
+              }),
+            ),
           ),
         };
         return worker;
