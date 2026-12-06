@@ -9,7 +9,6 @@
 #include <iterator>
 #include <libplatform/terminal.h>
 #include <options/options.h>
-#include <stdatomic.h>
 
 // Custom test suite setup function to initialize globals
 void ascii_custom_init(void) {

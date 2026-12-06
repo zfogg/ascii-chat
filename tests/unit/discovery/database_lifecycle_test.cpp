@@ -3,7 +3,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <libplatform/system.h>
 #include <libplatform/thread.h>
-#include <stdatomic.h>
+#include <atomic>
 #include <string.h>
 
 static sqlite3 *db;
@@ -39,13 +39,13 @@ TEST_CASE_METHOD(DatabaseLifecycleFixture,
 typedef struct {
   sqlite3 *db;
   const uint8_t *session_id;
-  atomic_bool *start;
+  std::atomic_bool *start;
   bool success;
 } concurrent_lookup_t;
 
 static void *concurrent_session_lookup(void *data) {
   concurrent_lookup_t *lookup = static_cast<concurrent_lookup_t *>(data);
-  while (!atomic_load(lookup->start))
+  while (!lookup->start->load())
     platform_sleep_ms(1);
   lookup->success = true;
   for (int i = 0; i < 100; ++i) {
@@ -65,7 +65,7 @@ TEST_CASE_METHOD(
     "database_lifecycle/shared_connection_handles_concurrent_session_lookups",
     "[database_lifecycle] [unit]") {
   enum { WORKERS = 4 };
-  atomic_bool start = false;
+  std::atomic_bool start = false;
   concurrent_lookup_t lookups[WORKERS] = {0};
   platform_thread_t threads[WORKERS];
   int created = 0;
@@ -78,7 +78,7 @@ TEST_CASE_METHOD(
       break;
     ++created;
   }
-  atomic_store(&start, true);
+  start.store(true);
   for (int i = 0; i < created; ++i)
     REQUIRE((thread_join(&threads[i], NULL)) == (ASCIICHAT_OK));
   REQUIRE((created) == (WORKERS));
@@ -288,14 +288,14 @@ TEST_CASE_METHOD(DatabaseLifecycleFixture,
 // on the same connection, even when the two callers repeatedly contend.
 enum { CONCURRENT_HOST_REFRESHES = 128 };
 typedef struct {
-  atomic_bool start;
+  std::atomic_bool start;
   bool refresh_ok, creation_ok;
   uint8_t created[CONCURRENT_HOST_REFRESHES][SESSION_ID_SIZE];
 } host_refresh_race_t;
 
 static void *concurrent_failed_host_refresh(void *data) {
   host_refresh_race_t *race = static_cast<host_refresh_race_t *>(data);
-  while (!atomic_load(&race->start))
+  while (!race->start.load())
     platform_sleep_ms(1);
   race->refresh_ok = true;
   uint8_t host[SESSION_ID_SIZE] = {42};
@@ -313,7 +313,7 @@ static void *concurrent_failed_host_refresh(void *data) {
 
 static void *concurrent_session_creation(void *data) {
   host_refresh_race_t *race = static_cast<host_refresh_race_t *>(data);
-  while (!atomic_load(&race->start))
+  while (!race->start.load())
     platform_sleep_ms(1);
   race->creation_ok = true;
   acip_session_create_t request = {.session_type = SESSION_TYPE_WEBRTC,
@@ -340,14 +340,14 @@ TEST_CASE_METHOD(DatabaseLifecycleFixture,
                          "session_transport_hosts "
                          "BEGIN SELECT RAISE(FAIL, 'test rejection'); END;",
                          NULL, NULL, NULL))) == (SQLITE_OK));
-  host_refresh_race_t race = {0};
+  host_refresh_race_t race{};
   platform_thread_t refresh, creation;
   REQUIRE((platform_thread_create(&refresh, "host_refresh",
                                   concurrent_failed_host_refresh, &race)) ==
           (ASCIICHAT_OK));
   int result = platform_thread_create(&creation, "session_create",
                                       concurrent_session_creation, &race);
-  atomic_store(&race.start, true);
+  race.start.store(true);
   REQUIRE((thread_join(&refresh, NULL)) == (ASCIICHAT_OK));
   if (result == ASCIICHAT_OK)
     REQUIRE((thread_join(&creation, NULL)) == (ASCIICHAT_OK));

@@ -7,7 +7,7 @@
 #include <libplatform/debug/sync.h>
 #include <libplatform/rwlock.h>
 #include <libplatform/thread.h>
-#include <stdatomic.h>
+#include <atomic>
 #include <string.h>
 
 #ifndef NDEBUG
@@ -105,12 +105,12 @@ TEST_CASE(
   REQUIRE((mutex_destroy(&mutex)) == (0));
 }
 
-static atomic_bool stack_stress_running;
+static std::atomic_bool stack_stress_running{false};
 
 static void *change_lock_stack(void *unused) {
   (void)unused;
   uintptr_t key = (uintptr_t)&unused;
-  while (atomic_load(&stack_stress_running)) {
+  while (stack_stress_running.load()) {
     mutex_stack_push_pending(key, "snapshot stress");
     mutex_stack_mark_locked(key);
     mutex_stack_pop(key);
@@ -120,7 +120,7 @@ static void *change_lock_stack(void *unused) {
 
 TEST_CASE("debug_mutex/concurrent_stack_snapshots", "[debug_mutex] [unit]") {
   platform_thread_t writers[4];
-  atomic_store(&stack_stress_running, true);
+  stack_stress_running.store(true);
   for (int i = 0; i < 4; i++)
     REQUIRE((platform_thread_create(&writers[i], "stack_stress",
                                     change_lock_stack, NULL)) ==
@@ -139,7 +139,7 @@ TEST_CASE("debug_mutex/concurrent_stack_snapshots", "[debug_mutex] [unit]") {
     mutex_stack_detect_deadlocks();
   }
 
-  atomic_store(&stack_stress_running, false);
+  stack_stress_running.store(false);
   for (int i = 0; i < 4; i++)
     REQUIRE((thread_join(&writers[i], NULL)) == (ASCIICHAT_OK));
 }

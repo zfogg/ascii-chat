@@ -5,9 +5,12 @@
 
 static void setup(void) { log_init(NULL, LOG_FATAL, false, false); }
 #ifndef _WIN32
-#include <libplatform/terminal.h>
 #include <signal.h>
 #include <unistd.h>
+
+extern "C" {
+#include <deps/ascii-chat-deps/libplatform/lib/posix/terminal.h>
+}
 
 TEST_CASE("subprocess_contract/closed_gate_with_ignored_sigpipe_does_not_block",
           "[subprocess_contract] [unit]") {
@@ -54,8 +57,7 @@ TEST_CASE(
   const char *missing[] = {"missing", NULL};
   REQUIRE(platform_execute_subprocess("/definitely-missing-ascii-chat-program",
                                       missing, output, sizeof(output), NULL,
-                                      NULL),
-          127);
+                                      NULL) == 127);
   REQUIRE(std::strcmp(output, "") == 0);
 }
 TEST_CASE("subprocess_contract/"

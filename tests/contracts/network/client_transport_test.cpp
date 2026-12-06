@@ -15,7 +15,6 @@
 #include <exception>
 #include <math.h>
 #include <memory>
-#include <stdatomic.h>
 #include <string.h>
 
 static atomic_t exit_requested, send_count;

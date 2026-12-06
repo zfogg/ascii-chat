@@ -19,7 +19,8 @@ function(asciichat_check_quic_tls)
   endif()
   set(CMAKE_REQUIRED_INCLUDES "${OPENSSL_INCLUDE_DIR}")
   unset(ASCIICHAT_OPENSSL_QUIC_TLS_LINKS CACHE)
-  check_c_source_compiles([=[
+  check_c_source_compiles(
+    [=[
 #include <stddef.h>
 #include <openssl/ssl.h>
 #if !defined(OPENSSL_VERSION_NUMBER) || OPENSSL_VERSION_NUMBER < 0x30600000L
@@ -28,7 +29,8 @@ function(asciichat_check_quic_tls)
 int main(void) {
   return SSL_set_quic_tls_cbs(NULL, NULL, NULL);
 }
-]=] ASCIICHAT_OPENSSL_QUIC_TLS_LINKS)
+]=]
+    ASCIICHAT_OPENSSL_QUIC_TLS_LINKS)
   cmake_pop_check_state()
 
   if(NOT ASCIICHAT_OPENSSL_QUIC_TLS_LINKS)
