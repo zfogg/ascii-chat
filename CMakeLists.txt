@@ -386,7 +386,9 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/Tomlc17.cmake)
 configure_tomlc17()
 
 include(${CMAKE_SOURCE_DIR}/cmake/deps/LibsodiumBcryptPbkdf.cmake)
-configure_libsodium_bcrypt_pbkdf()
+if(NOT PLATFORM_IOS)
+  configure_libsodium_bcrypt_pbkdf()
+endif()
 
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Uthash.cmake)
 configure_uthash()
