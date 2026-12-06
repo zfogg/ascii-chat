@@ -8,6 +8,18 @@ html {
   --content-maxwidth: max(1050px, min(1600px, calc(100vw - 520px)));
 }
 
+html.dark-mode {
+  --link-color: #8fc7ff;
+  --page-link-color: var(--link-color);
+  --page-visited-link-color: var(--link-color);
+  --page-external-link-color: var(--link-color);
+}
+
+html.dark-mode .contents :is(p, li, td, dd) a:any-link {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
 /*
  * Doxygen 1.18 includes a prefers-color-scheme block in doxygen.css.  It is
  * useful for an untouched Doxygen site, but it also treats `html:not(.dark-mode)`
