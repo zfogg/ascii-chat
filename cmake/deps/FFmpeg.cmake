@@ -80,9 +80,11 @@ function(asciichat_configure_ffmpeg)
           "cd <SOURCE_DIR> && ./configure \
                 --prefix=${FFMPEG_PREFIX} \
                 --enable-cross-compile \
-                --arch=arm64 \
-                --cc=clang \
+                --arch=${CMAKE_OSX_ARCHITECTURES} \
+                --cc='${CMAKE_C_COMPILER}' \
                 --sysroot=${IOS_SDK_PATH} \
+                --extra-cflags='-target ${_ios_compiler_target}' \
+                --extra-ldflags='-target ${_ios_compiler_target}' \
                 --enable-static \
                 --disable-shared \
                 --enable-pic \
@@ -140,6 +142,13 @@ function(asciichat_configure_ffmpeg)
         "-framework AudioToolbox"
         "-framework Security"
         "-liconv")
+
+    add_library(asciichat-ffmpeg INTERFACE)
+    target_include_directories(
+      asciichat-ffmpeg
+      INTERFACE ${FFMPEG_INCLUDE_DIRS})
+    target_link_libraries(asciichat-ffmpeg INTERFACE ${FFMPEG_LIBRARIES})
+    add_dependencies(asciichat-ffmpeg asciichat-ffmpeg-ios)
 
     message(
       STATUS "${BoldGreen}✓${ColorReset} FFmpeg configured (iOS cross-compile):"
