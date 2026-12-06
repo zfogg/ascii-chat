@@ -1,4 +1,5 @@
 #include <stdatomic.h>
+#include <exception>
 #include "client/connection_internal.h"
 #include "client/display.h"
 #include "client/keepalive.h"
@@ -16,7 +17,6 @@
 #include <math.h>
 #include <string.h>
 
-static client_connection_t connection;
 static atomic_t exit_requested, send_count;
 static asciichat_error_t send_result;
 typedef struct {
@@ -55,32 +55,42 @@ static bool connected(acip_transport_t *transport) {
 }
 static const acip_transport_methods_t methods = {.send = capture_send, .is_connected = connected};
 static acip_transport_t transport = {.methods = &methods};
-static void setup(void) {
-  log_init(NULL, LOG_DEV, false, false);
-  log_set_terminal_output(false);
-  REQUIRE((options_state_init()) == (ASCIICHAT_OK));
-  REQUIRE((server_connection_init(&connection)) == (0));
-  server_connection_set_transport(&connection, &transport);
-  send_result = ASCIICHAT_OK;
-}
-static void teardown(void) {
-  server_connection_shutdown(&connection);
-  if (connection.client_worker_pool) {
-    REQUIRE((thread_pool_stop_all(connection.client_worker_pool)) == (ASCIICHAT_OK));
-    keepalive_stop_thread(&connection);
-    thread_pool_destroy(connection.client_worker_pool);
+struct ClientTransportFixture {
+  client_connection_t connection{};
+
+  ClientTransportFixture() {
+    log_init(NULL, LOG_DEV, false, false);
+    log_set_terminal_output(false);
+    REQUIRE((options_state_init()) == (ASCIICHAT_OK));
+    REQUIRE((server_connection_init(&connection)) == (0));
+    server_connection_set_transport(&connection, &transport);
+    atomic_store_bool(&exit_requested, false);
+    atomic_store_u64(&send_count, 0);
+    send_result = ASCIICHAT_OK;
   }
-  h265_encoder_destroy(connection.video_encoder);
-  buffer_workspace_destroy(&connection.encoded_video_workspace);
-  display_cleanup();
-  mutex_destroy(&connection.send_mutex);
-  options_state_destroy();
-  CLEAR_ERRNO_ALL();
-  log_destroy();
-}
-TEST_CASE("client_transport/"
-          "endpoint_metadata_and_transport_selection_are_scoped_to_the_connection",
-          "[client_transport] [contract]") {
+  ~ClientTransportFixture() {
+    server_connection_shutdown(&connection);
+    if (connection.client_worker_pool) {
+      if (thread_pool_stop_all(connection.client_worker_pool) != ASCIICHAT_OK) {
+        FAIL_CHECK("Could not join the client transport fixture worker");
+        std::terminate();
+      }
+      keepalive_stop_thread(&connection);
+      thread_pool_destroy(connection.client_worker_pool);
+    }
+    h265_encoder_destroy(connection.video_encoder);
+    buffer_workspace_destroy(&connection.encoded_video_workspace);
+    display_cleanup();
+    mutex_destroy(&connection.send_mutex);
+    options_state_destroy();
+    CLEAR_ERRNO_ALL();
+    log_destroy();
+  }
+};
+TEST_CASE_METHOD(ClientTransportFixture,
+                 "client_transport/"
+                 "endpoint_metadata_and_transport_selection_are_scoped_to_the_connection",
+                 "[client_transport] [contract]") {
   server_connection_set_ip(&connection, "::1");
   server_connection_set_port(&connection, 27001);
   connection.my_client_id = 42;
@@ -103,10 +113,11 @@ TEST_CASE("client_transport/"
   REQUIRE(!(server_connection_is_active(NULL)));
   REQUIRE(server_connection_is_lost(NULL));
 }
-TEST_CASE("client_transport/"
-          "control_packets_preserve_network_order_and_capability_"
-          "acknowledgement_state",
-          "[client_transport] [contract]") {
+TEST_CASE_METHOD(ClientTransportFixture,
+                 "client_transport/"
+                 "control_packets_preserve_network_order_and_capability_"
+                 "acknowledgement_state",
+                 "[client_transport] [contract]") {
   REQUIRE((threaded_send_ping_packet(&connection)) == (ASCIICHAT_OK));
   REQUIRE((records[0].type) == (PACKET_TYPE_PING));
   REQUIRE((atomic_load_u64(&connection.telemetry_ping_ns)) > (0));
@@ -131,9 +142,10 @@ TEST_CASE("client_transport/"
   REQUIRE((connection.advertised_dimensions.cols) == (80));
   REQUIRE((connection.advertised_dimensions.rows) == (24));
 }
-TEST_CASE("client_transport/"
-          "zero_clock_value_does_not_collide_with_the_no_ping_sentinel",
-          "[client_transport] [contract]") {
+TEST_CASE_METHOD(ClientTransportFixture,
+                 "client_transport/"
+                 "zero_clock_value_does_not_collide_with_the_no_ping_sentinel",
+                 "[client_transport] [contract]") {
   client_connection_mark_ping_sent(&connection, 0);
   REQUIRE((atomic_load_u64(&connection.telemetry_ping_ns)) == (1));
   server_connection_pong_received(&connection);
@@ -145,10 +157,11 @@ TEST_CASE("client_transport/"
   client_connection_mark_ping_sent(&connection, 42);
   REQUIRE((atomic_load_u64(&connection.telemetry_ping_ns)) == (42));
 }
-TEST_CASE("client_transport/"
-          "local_payload_rejection_keeps_the_connection_but_network_failure_"
-          "marks_it_lost",
-          "[client_transport] [contract]") {
+TEST_CASE_METHOD(ClientTransportFixture,
+                 "client_transport/"
+                 "local_payload_rejection_keeps_the_connection_but_network_failure_"
+                 "marks_it_lost",
+                 "[client_transport] [contract]") {
   const uint8_t pixel[3] = {10, 20, 30};
   REQUIRE((threaded_send_image_frame(&connection, NULL, 1, 1, PIXEL_FORMAT_RGB)) == (ERROR_INVALID_PARAM));
   REQUIRE(server_connection_is_active(&connection));
@@ -161,9 +174,10 @@ TEST_CASE("client_transport/"
   REQUIRE(server_connection_is_lost(&connection));
   REQUIRE(!(server_connection_is_active(&connection)));
 }
-TEST_CASE("client_transport/"
-          "single_opus_uses_one_frame_batch_framing_and_batch_keeps_frame_sizes",
-          "[client_transport] [contract]") {
+TEST_CASE_METHOD(ClientTransportFixture,
+                 "client_transport/"
+                 "single_opus_uses_one_frame_batch_framing_and_batch_keeps_frame_sizes",
+                 "[client_transport] [contract]") {
   const uint8_t encoded[6] = {1, 2, 3, 4, 5, 6};
   REQUIRE((threaded_send_audio_opus(&connection, encoded, sizeof(encoded), 48000, 20)) == (ASCIICHAT_OK));
   REQUIRE((records[0].type) == (PACKET_TYPE_AUDIO_OPUS_BATCH));
@@ -183,10 +197,11 @@ TEST_CASE("client_transport/"
   REQUIRE((NET_TO_HOST_U16(on_wire[0])) == (2));
   REQUIRE((NET_TO_HOST_U16(on_wire[1])) == (4));
 }
-TEST_CASE("client_transport/"
-          "inactive_connection_rejects_all_audio_sends_without_touching_the_"
-          "transport",
-          "[client_transport] [contract]") {
+TEST_CASE_METHOD(ClientTransportFixture,
+                 "client_transport/"
+                 "inactive_connection_rejects_all_audio_sends_without_touching_the_"
+                 "transport",
+                 "[client_transport] [contract]") {
   server_connection_set_transport(&connection, NULL);
   float sample = 0;
   uint8_t encoded = 0;
@@ -205,10 +220,11 @@ static void receive_pcm(const audio_batch_packet_t *header, const float *samples
   for (size_t i = 0; i < count; ++i)
     REQUIRE((samples[i]) == Catch::Approx(expected[i]));
 }
-TEST_CASE("client_transport/"
-          "pcm_batches_preserve_signed_samples_and_audio_send_errors_mark_"
-          "connection_loss",
-          "[client_transport] [contract]") {
+TEST_CASE_METHOD(ClientTransportFixture,
+                 "client_transport/"
+                 "pcm_batches_preserve_signed_samples_and_audio_send_errors_mark_"
+                 "connection_loss",
+                 "[client_transport] [contract]") {
   float samples[] = {0.0f, 0.5f, -0.5f, 0.25f};
   REQUIRE((threaded_send_audio_batch_packet(&connection, samples, 4, 1)) == (ASCIICHAT_OK));
   REQUIRE((records[0].type) == (PACKET_TYPE_AUDIO_BATCH));
@@ -235,10 +251,11 @@ TEST_CASE("client_transport/"
   REQUIRE((threaded_send_audio_opus_batch(&connection, &encoded, 1, &size, 1)) == (ERROR_NETWORK));
   REQUIRE(server_connection_is_lost(&connection));
 }
-TEST_CASE("client_transport/"
-          "pcm_sender_bounds_payload_size_clips_finite_samples_and_rejects_nan_"
-          "before_send",
-          "[client_transport] [contract]") {
+TEST_CASE_METHOD(ClientTransportFixture,
+                 "client_transport/"
+                 "pcm_sender_bounds_payload_size_clips_finite_samples_and_rejects_nan_"
+                 "before_send",
+                 "[client_transport] [contract]") {
   float samples[OPUS_FRAME_SAMPLES + 1];
   for (size_t i = 0; i < sizeof(samples) / sizeof(samples[0]); ++i)
     samples[i] = i & 1 ? 2.0f : -2.0f;
@@ -254,20 +271,22 @@ TEST_CASE("client_transport/"
   REQUIRE((acip_send_audio_batch(&transport, samples, UINT32_MAX, 1)) == (ERROR_NETWORK_SIZE));
   REQUIRE((atomic_load_u64(&send_count)) == (1));
 }
-TEST_CASE("client_transport/"
-          "malformed_single_frame_size_is_rejected_before_sending_and_does_not_"
-          "lose_connection",
-          "[client_transport] [contract]") {
+TEST_CASE_METHOD(ClientTransportFixture,
+                 "client_transport/"
+                 "malformed_single_frame_size_is_rejected_before_sending_and_does_not_"
+                 "lose_connection",
+                 "[client_transport] [contract]") {
   uint8_t sample = 0;
   REQUIRE((threaded_send_audio_opus(&connection, &sample, UINT16_MAX + 1u, 48000, 20)) == (ERROR_INVALID_PARAM));
   REQUIRE((atomic_load_u64(&send_count)) == (0));
   REQUIRE(server_connection_is_active(&connection));
   REQUIRE(!(server_connection_is_lost(&connection)));
 }
-TEST_CASE("client_transport/"
-          "encoded_uploads_reuse_workspace_and_report_encoding_failure_"
-          "separately_from_network_failure",
-          "[client_transport] [contract]") {
+TEST_CASE_METHOD(ClientTransportFixture,
+                 "client_transport/"
+                 "encoded_uploads_reuse_workspace_and_report_encoding_failure_"
+                 "separately_from_network_failure",
+                 "[client_transport] [contract]") {
   uint8_t rgb[64 * 32 * 3];
   memset(rgb, 128, sizeof(rgb));
   bool failed = true;
@@ -297,10 +316,11 @@ TEST_CASE("client_transport/"
   REQUIRE(!(failed));
   REQUIRE(server_connection_is_lost(&connection));
 }
-TEST_CASE("client_transport/"
-          "display_cleanup_retains_the_framework_owned_context_and_resets_"
-          "first_frame_state",
-          "[client_transport] [contract]") {
+TEST_CASE_METHOD(ClientTransportFixture,
+                 "client_transport/"
+                 "display_cleanup_retains_the_framework_owned_context_and_resets_"
+                 "first_frame_state",
+                 "[client_transport] [contract]") {
   session_display_config_t config = {.snapshot_mode = true, .palette_type = PALETTE_STANDARD, .color_mode = TERM_COLOR_NONE};
   session_display_ctx_t *display = session_display_create(&config);
   REQUIRE((display) != nullptr);
@@ -322,10 +342,11 @@ TEST_CASE("client_transport/"
   connection.display_context = NULL;
   session_display_destroy(display);
 }
-TEST_CASE("client_transport/"
-          "failed_keepalive_send_exits_its_real_worker_and_repeated_start_is_"
-          "idempotent",
-          "[client_transport] [contract]") {
+TEST_CASE_METHOD(ClientTransportFixture,
+                 "client_transport/"
+                 "failed_keepalive_send_exits_its_real_worker_and_repeated_start_is_"
+                 "idempotent",
+                 "[client_transport] [contract]") {
   connection.client_worker_pool = thread_pool_create("keepalive-contract");
   REQUIRE((connection.client_worker_pool) != nullptr);
   send_result = ERROR_NETWORK;
