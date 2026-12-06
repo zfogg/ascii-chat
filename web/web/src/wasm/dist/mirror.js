@@ -887,7 +887,7 @@ async function MirrorModule(moduleArg = {}) {
       typeof ptr === "number",
       `UTF8ToString expects a number (got ${typeof ptr})`,
     );
-    var useCache = maxBytesToRead == null && ptr >= 1024 && ptr < 1459297;
+    var useCache = maxBytesToRead == null && ptr >= 1024 && ptr < 1461377;
     if (useCache) {
       var rtn = UTF8ToString_cache[ptr];
       if (rtn != null) return rtn;
@@ -3308,7 +3308,7 @@ async function MirrorModule(moduleArg = {}) {
   var AsciiToString_cache = {};
   var AsciiToString = (ptr) => {
     var origPtr = ptr;
-    var useCache = ptr >= 1024 && ptr < 1459297;
+    var useCache = ptr >= 1024 && ptr < 1461377;
     if (useCache) {
       var rtn = AsciiToString_cache[origPtr];
       if (rtn != null) return rtn;
@@ -4903,6 +4903,46 @@ async function MirrorModule(moduleArg = {}) {
         return value;
       },
       readValueFromPointer: floatReadValueFromPointer(name, size),
+    });
+  };
+  var __embind_register_function = (
+    name,
+    argCount,
+    rawArgTypesAddr,
+    signature,
+    rawInvoker,
+    fn,
+    isAsync,
+  ) => {
+    var argTypeIDs = heap32VectorToArray(argCount, rawArgTypesAddr);
+    name = AsciiToString(name);
+    name = getFunctionName(name);
+    rawInvoker = embind__requireFunction(signature, rawInvoker, isAsync);
+    exposePublicSymbol(
+      name,
+      function () {
+        throwUnboundTypeError(
+          `Cannot call ${name} due to unbound types`,
+          argTypeIDs,
+        );
+      },
+      argCount - 1,
+    );
+    whenDependentTypesAreResolved([], argTypeIDs, (argTypes) => {
+      var invokerArgsArray = [argTypes[0], null].concat(argTypes.slice(1));
+      replacePublicSymbol(
+        name,
+        craftInvokerFunction(
+          name,
+          invokerArgsArray,
+          null,
+          rawInvoker,
+          fn,
+          isAsync,
+        ),
+        argCount - 1,
+      );
+      return [];
     });
   };
   var __embind_register_integer = (typeID, name, size, minRange, maxRange) => {
@@ -6781,6 +6821,7 @@ async function MirrorModule(moduleArg = {}) {
       _embind_register_class_function: __embind_register_class_function,
       _embind_register_emval: __embind_register_emval,
       _embind_register_float: __embind_register_float,
+      _embind_register_function: __embind_register_function,
       _embind_register_integer: __embind_register_integer,
       _embind_register_memory_view: __embind_register_memory_view,
       _embind_register_optional: __embind_register_optional,
