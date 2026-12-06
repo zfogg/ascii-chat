@@ -109,6 +109,8 @@ get_filename_component(
   _source_root "${CMAKE_CURRENT_SOURCE_DIR}/../.."
   ABSOLUTE)
 asciichat_configure_source_root("${_source_root}" "${CMAKE_BINARY_DIR}")
+include("${_cmake_dir}/init/Raplace.cmake")
+asciichat_configure_templates("${_source_root}")
 
 # Include directories for library headers
 # IMPORTANT: WASM stubs must come FIRST to override native headers
@@ -441,6 +443,8 @@ add_library(
     ${LIB_SRC_COMMON}
     ${WASM_RENDERER_SRC}
     ${GENERATED_FONT_SRC})
+
+add_dependencies(wasm-common ascii-chat-template)
 
 # Ensure font generation happens before compiling wasm-common
 if(TARGET generate_fonts)

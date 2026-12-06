@@ -1,0 +1,1636 @@
+{
+  "constant": {
+    "OPT_VALUE_AUTO": "auto",
+    "OPT_VALUE_TRUE": "true",
+    "OPT_VALUE_FALSE": "false",
+    "OPT_COMPLETION_SHELL_BASH": "bash",
+    "OPT_COMPLETION_SHELL_FISH": "fish",
+    "OPT_COMPLETION_SHELL_ZSH": "zsh",
+    "OPT_COMPLETION_SHELL_POWERSHELL": "powershell",
+    "OPT_RENDER_THEME_DARK": "dark",
+    "OPT_RENDER_THEME_LIGHT": "light",
+    "OPT_RENDER_THEME_AUTO": "auto",
+    "OPT_LOG_LEVEL_DEV": "dev",
+    "OPT_LOG_LEVEL_DEBUG": "debug",
+    "OPT_LOG_LEVEL_INFO": "info",
+    "OPT_LOG_LEVEL_WARN": "warn",
+    "OPT_LOG_LEVEL_ERROR": "error",
+    "OPT_LOG_LEVEL_FATAL": "fatal",
+    "OPT_COLOR_MODE_AUTO": "auto",
+    "OPT_COLOR_MODE_NONE": "none",
+    "OPT_COLOR_MODE_MONO": "mono",
+    "OPT_COLOR_MODE_16": "16",
+    "OPT_COLOR_MODE_256": "256",
+    "OPT_COLOR_MODE_TRUECOLOR": "truecolor",
+    "OPT_COLOR_FILTER_NONE": "none",
+    "OPT_COLOR_FILTER_BLACK": "black",
+    "OPT_COLOR_FILTER_WHITE": "white",
+    "OPT_COLOR_FILTER_GREEN": "green",
+    "OPT_COLOR_FILTER_MAGENTA": "magenta",
+    "OPT_COLOR_FILTER_FUCHSIA": "fuchsia",
+    "OPT_COLOR_FILTER_ORANGE": "orange",
+    "OPT_COLOR_FILTER_TEAL": "teal",
+    "OPT_COLOR_FILTER_CYAN": "cyan",
+    "OPT_COLOR_FILTER_PINK": "pink",
+    "OPT_COLOR_FILTER_RED": "red",
+    "OPT_COLOR_FILTER_YELLOW": "yellow",
+    "OPT_COLOR_FILTER_RAINBOW": "rainbow",
+    "OPT_PALETTE_STANDARD": "standard",
+    "OPT_PALETTE_BLOCKS": "blocks",
+    "OPT_PALETTE_DIGITAL": "digital",
+    "OPT_PALETTE_MINIMAL": "minimal",
+    "OPT_PALETTE_COOL": "cool",
+    "OPT_PALETTE_BRAILLE": "braille",
+    "OPT_PALETTE_CUSTOM": "custom",
+    "OPT_RENDER_MODE_FOREGROUND": "foreground",
+    "OPT_RENDER_MODE_FG": "fg",
+    "OPT_RENDER_MODE_BACKGROUND": "background",
+    "OPT_RENDER_MODE_BG": "bg",
+    "OPT_RENDER_MODE_HALF_BLOCK": "half-block",
+    "OPT_RECONNECT_OFF": "off",
+    "OPT_RECONNECT_AUTO": "auto",
+    "OPT_AUDIO_SOURCE_ALL": "all",
+    "OPT_AUDIO_SOURCE_CALL": "call",
+    "OPT_AUDIO_SOURCE_MIC": "mic",
+    "OPT_AUDIO_SOURCE_MEDIA": "media",
+    "OPT_AUDIO_SOURCE_AUTO": "auto",
+    "OPT_AUDIO_CAPTURE_SOURCE_AUTO": "auto",
+    "OPT_AUDIO_CAPTURE_SOURCE_MIC": "mic",
+    "OPT_AUDIO_CAPTURE_SOURCE_MEDIA": "media",
+    "OPT_AUDIO_CAPTURE_SOURCE_BOTH": "both",
+    "OPT_AUDIO_CAPTURE_SOURCE_REMOTE": "remote"
+  },
+  "enum": {
+    "log-level": {
+      "stem": "g_log_level",
+      "entries": [
+        {
+          "value": "dev",
+          "macro": "OPT_LOG_LEVEL_DEV",
+          "native": "LOG_DEV",
+          "description": "Development (most verbose, includes function traces)"
+        },
+        {
+          "value": "debug",
+          "macro": "OPT_LOG_LEVEL_DEBUG",
+          "native": "LOG_DEBUG",
+          "description": "Debug (includes internal state tracking)"
+        },
+        {
+          "value": "info",
+          "macro": "OPT_LOG_LEVEL_INFO",
+          "native": "LOG_INFO",
+          "description": "Informational (key lifecycle events)"
+        },
+        {
+          "value": "warn",
+          "macro": "OPT_LOG_LEVEL_WARN",
+          "native": "LOG_WARN",
+          "description": "Warnings (unusual conditions)"
+        },
+        {
+          "value": "error",
+          "macro": "OPT_LOG_LEVEL_ERROR",
+          "native": "LOG_ERROR",
+          "description": "Errors only"
+        },
+        {
+          "value": "fatal",
+          "macro": "OPT_LOG_LEVEL_FATAL",
+          "native": "LOG_FATAL",
+          "description": "Fatal errors only"
+        }
+      ],
+      "integer": true,
+      "description": true
+    },
+    "color": {
+      "stem": "g_color_setting",
+      "entries": [
+        {
+          "value": "auto",
+          "macro": "OPT_VALUE_AUTO",
+          "native": "COLOR_SETTING_AUTO",
+          "description": "Smart detection (colors if TTY and not piping/CLAUDECODE)"
+        },
+        {
+          "value": "true",
+          "macro": "OPT_VALUE_TRUE",
+          "native": "COLOR_SETTING_TRUE",
+          "description": "Force colors ON (override TTY/pipe/CLAUDECODE)"
+        },
+        {
+          "value": "false",
+          "macro": "OPT_VALUE_FALSE",
+          "native": "COLOR_SETTING_FALSE",
+          "description": "Force colors OFF (disable all colors)"
+        }
+      ],
+      "integer": true,
+      "description": true
+    },
+    "utf8": {
+      "stem": "g_utf8_setting",
+      "entries": [
+        {
+          "value": "auto",
+          "macro": "OPT_VALUE_AUTO",
+          "native": "UTF8_SETTING_AUTO",
+          "description": "Auto-detect UTF-8 support from terminal capabilities"
+        },
+        {
+          "value": "true",
+          "macro": "OPT_VALUE_TRUE",
+          "native": "UTF8_SETTING_TRUE",
+          "description": "Force UTF-8 ON (always use UTF-8 regardless of terminal)"
+        },
+        {
+          "value": "false",
+          "macro": "OPT_VALUE_FALSE",
+          "native": "UTF8_SETTING_FALSE",
+          "description": "Force UTF-8 OFF (disable UTF-8 support)"
+        }
+      ],
+      "integer": true,
+      "description": true
+    },
+    "color-mode": {
+      "stem": "g_color_mode",
+      "entries": [
+        {
+          "value": "auto",
+          "macro": "OPT_COLOR_MODE_AUTO",
+          "native": "TERM_COLOR_AUTO",
+          "description": "Auto-detect from terminal",
+          "browser": "Auto",
+          "id": -1,
+          "label": "Auto"
+        },
+        {
+          "value": "none",
+          "macro": "OPT_COLOR_MODE_NONE",
+          "native": "TERM_COLOR_NONE",
+          "description": "Monochrome only",
+          "browser": "None",
+          "id": 0,
+          "label": "Monochrome"
+        },
+        {
+          "value": "mono",
+          "macro": "OPT_COLOR_MODE_MONO",
+          "native": "TERM_COLOR_NONE",
+          "description": "Monochrome only (alias)"
+        },
+        {
+          "value": "16",
+          "macro": "OPT_COLOR_MODE_16",
+          "native": "TERM_COLOR_16",
+          "description": "16 colors (ANSI)",
+          "browser": "Ansi16",
+          "id": 1,
+          "label": "16-color"
+        },
+        {
+          "value": "256",
+          "macro": "OPT_COLOR_MODE_256",
+          "native": "TERM_COLOR_256",
+          "description": "256 colors (xterm)",
+          "browser": "Ansi256",
+          "id": 2,
+          "label": "256-color"
+        },
+        {
+          "value": "truecolor",
+          "macro": "OPT_COLOR_MODE_TRUECOLOR",
+          "native": "TERM_COLOR_TRUECOLOR",
+          "description": "24-bit truecolor (modern terminals)",
+          "browser": "Truecolor",
+          "id": 3,
+          "label": "Truecolor (24-bit)"
+        }
+      ],
+      "integer": true,
+      "description": true,
+      "browser": "ColorMode"
+    },
+    "color-filter": {
+      "stem": "g_color_filter",
+      "entries": [
+        {
+          "value": "none",
+          "macro": "OPT_COLOR_FILTER_NONE",
+          "native": "COLOR_FILTER_NONE",
+          "description": "No filtering (default)",
+          "browser": "None",
+          "id": 0,
+          "label": "None"
+        },
+        {
+          "value": "black",
+          "macro": "OPT_COLOR_FILTER_BLACK",
+          "native": "COLOR_FILTER_BLACK",
+          "description": "Dark content on white background",
+          "browser": "Black",
+          "id": 1,
+          "label": "Black"
+        },
+        {
+          "value": "white",
+          "macro": "OPT_COLOR_FILTER_WHITE",
+          "native": "COLOR_FILTER_WHITE",
+          "description": "White content on black background",
+          "browser": "White",
+          "id": 2,
+          "label": "White"
+        },
+        {
+          "value": "green",
+          "macro": "OPT_COLOR_FILTER_GREEN",
+          "native": "COLOR_FILTER_GREEN",
+          "description": "Green color tint (#00FF41)",
+          "browser": "Green",
+          "id": 3,
+          "label": "Green"
+        },
+        {
+          "value": "magenta",
+          "macro": "OPT_COLOR_FILTER_MAGENTA",
+          "native": "COLOR_FILTER_MAGENTA",
+          "description": "Magenta color tint (#FF00FF)",
+          "browser": "Magenta",
+          "id": 4,
+          "label": "Magenta"
+        },
+        {
+          "value": "fuchsia",
+          "macro": "OPT_COLOR_FILTER_FUCHSIA",
+          "native": "COLOR_FILTER_FUCHSIA",
+          "description": "Fuchsia color tint (#FF00AA)",
+          "browser": "Fuchsia",
+          "id": 5,
+          "label": "Fuchsia"
+        },
+        {
+          "value": "orange",
+          "macro": "OPT_COLOR_FILTER_ORANGE",
+          "native": "COLOR_FILTER_ORANGE",
+          "description": "Orange color tint (#FF8800)",
+          "browser": "Orange",
+          "id": 6,
+          "label": "Orange"
+        },
+        {
+          "value": "teal",
+          "macro": "OPT_COLOR_FILTER_TEAL",
+          "native": "COLOR_FILTER_TEAL",
+          "description": "Teal color tint (#00DDDD)",
+          "browser": "Teal",
+          "id": 7,
+          "label": "Teal"
+        },
+        {
+          "value": "cyan",
+          "macro": "OPT_COLOR_FILTER_CYAN",
+          "native": "COLOR_FILTER_CYAN",
+          "description": "Cyan color tint (#00FFFF)",
+          "browser": "Cyan",
+          "id": 8,
+          "label": "Cyan"
+        },
+        {
+          "value": "pink",
+          "macro": "OPT_COLOR_FILTER_PINK",
+          "native": "COLOR_FILTER_PINK",
+          "description": "Pink color tint (#FFB6C1)",
+          "browser": "Pink",
+          "id": 9,
+          "label": "Pink"
+        },
+        {
+          "value": "red",
+          "macro": "OPT_COLOR_FILTER_RED",
+          "native": "COLOR_FILTER_RED",
+          "description": "Red color tint (#FF3333)",
+          "browser": "Red",
+          "id": 10,
+          "label": "Red"
+        },
+        {
+          "value": "yellow",
+          "macro": "OPT_COLOR_FILTER_YELLOW",
+          "native": "COLOR_FILTER_YELLOW",
+          "description": "Yellow color tint (#FFEB99)",
+          "browser": "Yellow",
+          "id": 11,
+          "label": "Yellow"
+        },
+        {
+          "value": "rainbow",
+          "macro": "OPT_COLOR_FILTER_RAINBOW",
+          "native": "COLOR_FILTER_RAINBOW",
+          "description": "Rainbow color tint",
+          "browser": "Rainbow",
+          "id": 12,
+          "label": "Rainbow (3.5s cycle)"
+        }
+      ],
+      "integer": true,
+      "description": true,
+      "browser": "ColorFilter"
+    },
+    "palette": {
+      "stem": "g_palette",
+      "entries": [
+        {
+          "value": "standard",
+          "macro": "OPT_PALETTE_STANDARD",
+          "native": "PALETTE_STANDARD",
+          "description": "Standard ASCII palette",
+          "browser": "standard",
+          "id": 1,
+          "chars": "   ...',;:clodxkO0KXNWM",
+          "label": "Standard"
+        },
+        {
+          "value": "blocks",
+          "macro": "OPT_PALETTE_BLOCKS",
+          "native": "PALETTE_BLOCKS",
+          "description": "Block characters (full/half/quarter blocks)",
+          "browser": "blocks",
+          "id": 2,
+          "chars": "   ░░▒▒▓▓██",
+          "label": "Blocks"
+        },
+        {
+          "value": "digital",
+          "macro": "OPT_PALETTE_DIGITAL",
+          "native": "PALETTE_DIGITAL",
+          "description": "Digital/computer style",
+          "browser": "digital",
+          "id": 3,
+          "chars": "   -=≡≣▰▱◼",
+          "label": "Digital"
+        },
+        {
+          "value": "minimal",
+          "macro": "OPT_PALETTE_MINIMAL",
+          "native": "PALETTE_MINIMAL",
+          "description": "Minimal palette (light aesthetic)",
+          "browser": "minimal",
+          "id": 4,
+          "chars": "   .-+*#",
+          "label": "Minimal"
+        },
+        {
+          "value": "cool",
+          "macro": "OPT_PALETTE_COOL",
+          "native": "PALETTE_COOL",
+          "description": "Cool/modern style",
+          "browser": "cool",
+          "id": 5,
+          "chars": "   ▁▂▃▄▅▆▇█",
+          "label": "Cool"
+        },
+        {
+          "value": "braille",
+          "macro": "OPT_PALETTE_BRAILLE",
+          "native": "PALETTE_BRAILLE",
+          "description": "Braille dots (UTF-8)",
+          "browser": "braille",
+          "id": 7,
+          "chars": "⠀⠁⢁⢑⢕⢝⣝⣟⣿",
+          "label": "Braille"
+        },
+        {
+          "value": "custom",
+          "macro": "OPT_PALETTE_CUSTOM",
+          "native": "PALETTE_CUSTOM",
+          "description": "Custom user-defined characters",
+          "browser": "custom",
+          "id": 6,
+          "label": "Custom"
+        }
+      ],
+      "integer": true,
+      "description": true,
+      "browser": "Palette"
+    },
+    "render-mode": {
+      "stem": "g_render",
+      "entries": [
+        {
+          "value": "foreground",
+          "macro": "OPT_RENDER_MODE_FOREGROUND",
+          "native": "RENDER_MODE_FOREGROUND",
+          "description": "Render using foreground characters only",
+          "browser": "Foreground",
+          "id": 0,
+          "label": "Foreground"
+        },
+        {
+          "value": "fg",
+          "macro": "OPT_RENDER_MODE_FG",
+          "native": "RENDER_MODE_FOREGROUND",
+          "description": "Render using foreground characters only (alias)"
+        },
+        {
+          "value": "background",
+          "macro": "OPT_RENDER_MODE_BACKGROUND",
+          "native": "RENDER_MODE_BACKGROUND",
+          "description": "Render using background colors only",
+          "browser": "Background",
+          "id": 1,
+          "label": "Background"
+        },
+        {
+          "value": "bg",
+          "macro": "OPT_RENDER_MODE_BG",
+          "native": "RENDER_MODE_BACKGROUND",
+          "description": "Render using background colors only (alias)"
+        },
+        {
+          "value": "half-block",
+          "macro": "OPT_RENDER_MODE_HALF_BLOCK",
+          "native": "RENDER_MODE_HALF_BLOCK",
+          "description": "Use half-block characters for 2x vertical resolution",
+          "browser": "HalfBlock",
+          "id": 2,
+          "label": "Half-block"
+        }
+      ],
+      "integer": true,
+      "description": true,
+      "browser": "RenderMode"
+    },
+    "render-theme": {
+      "stem": "g_render_theme",
+      "entries": [
+        {
+          "value": "dark",
+          "macro": "OPT_RENDER_THEME_DARK",
+          "native": "0",
+          "description": "Dark background (black), light text"
+        },
+        {
+          "value": "light",
+          "macro": "OPT_RENDER_THEME_LIGHT",
+          "native": "1",
+          "description": "Light background (white), dark text"
+        },
+        {
+          "value": "auto",
+          "macro": "OPT_RENDER_THEME_AUTO",
+          "native": "2",
+          "description": "Auto-detect based on system (macOS) or terminal setting (Linux)"
+        }
+      ],
+      "integer": true,
+      "description": true
+    },
+    "audio-source": {
+      "stem": "g_audio_source",
+      "entries": [
+        {
+          "value": "all",
+          "macro": "OPT_AUDIO_SOURCE_ALL",
+          "native": "AUDIO_SOURCE_ALL",
+          "description": "Local microphone, local media, and other call participants (default)",
+          "browser": "All",
+          "id": 0
+        },
+        {
+          "value": "call",
+          "macro": "OPT_AUDIO_SOURCE_CALL",
+          "native": "AUDIO_SOURCE_CALL",
+          "description": "Audio received from other call participants",
+          "browser": "Call",
+          "id": 1
+        },
+        {
+          "value": "mic",
+          "macro": "OPT_AUDIO_SOURCE_MIC",
+          "native": "AUDIO_SOURCE_MIC",
+          "description": "Local microphone only",
+          "browser": "Mic",
+          "id": 2
+        },
+        {
+          "value": "media",
+          "macro": "OPT_AUDIO_SOURCE_MEDIA",
+          "native": "AUDIO_SOURCE_MEDIA",
+          "description": "Local media playback only",
+          "browser": "Media",
+          "id": 3
+        }
+      ],
+      "integer": true,
+      "description": true,
+      "browser": "AudioSource"
+    },
+    "audio-capture-source": {
+      "stem": "g_audio_capture_source",
+      "entries": [
+        {
+          "value": "auto",
+          "macro": "OPT_AUDIO_CAPTURE_SOURCE_AUTO",
+          "native": "AUDIO_CAPTURE_SOURCE_AUTO",
+          "description": "Microphone when no media is playing; media only otherwise (default)"
+        },
+        {
+          "value": "mic",
+          "macro": "OPT_AUDIO_CAPTURE_SOURCE_MIC",
+          "native": "AUDIO_CAPTURE_SOURCE_MIC",
+          "description": "Capture microphone only"
+        },
+        {
+          "value": "media",
+          "macro": "OPT_AUDIO_CAPTURE_SOURCE_MEDIA",
+          "native": "AUDIO_CAPTURE_SOURCE_MEDIA",
+          "description": "Play media audio only"
+        },
+        {
+          "value": "both",
+          "macro": "OPT_AUDIO_CAPTURE_SOURCE_BOTH",
+          "native": "AUDIO_CAPTURE_SOURCE_BOTH",
+          "description": "Capture microphone and play media audio simultaneously"
+        },
+        {
+          "value": "remote",
+          "macro": "OPT_AUDIO_CAPTURE_SOURCE_REMOTE",
+          "native": "AUDIO_CAPTURE_SOURCE_REMOTE",
+          "description": "Do not capture local audio"
+        }
+      ],
+      "integer": true,
+      "description": true
+    },
+    "completions": {
+      "stem": "g_completion_shell",
+      "entries": [
+        {
+          "value": "bash",
+          "macro": "OPT_COMPLETION_SHELL_BASH"
+        },
+        {
+          "value": "fish",
+          "macro": "OPT_COMPLETION_SHELL_FISH"
+        },
+        {
+          "value": "zsh",
+          "macro": "OPT_COMPLETION_SHELL_ZSH"
+        },
+        {
+          "value": "powershell",
+          "macro": "OPT_COMPLETION_SHELL_POWERSHELL"
+        }
+      ],
+      "integer": false,
+      "description": false
+    },
+    "renderer": {
+      "stem": "renderer",
+      "entries": [
+        {
+          "value": "luminance",
+          "native": "ASCII_RENDERER_LUMINANCE",
+          "description": "Map brightness to the selected palette",
+          "browser": "Luminance",
+          "id": 0,
+          "label": "Luminance"
+        },
+        {
+          "value": "glyph",
+          "native": "ASCII_RENDERER_GLYPH",
+          "description": "Experimental glyph shape matching",
+          "browser": "Glyph",
+          "id": 1,
+          "label": "Glyph matching"
+        }
+      ],
+      "integer": true,
+      "description": true,
+      "browser": "TextRenderer"
+    },
+    "test-pattern": {
+      "stem": "pattern",
+      "entries": [
+        {
+          "value": "0"
+        },
+        {
+          "value": "1"
+        }
+      ],
+      "integer": false,
+      "description": false
+    },
+    "transport": {
+      "stem": "g_mcp_transport",
+      "entries": [
+        {
+          "value": "http"
+        },
+        {
+          "value": "stdio"
+        }
+      ],
+      "integer": false,
+      "description": false
+    }
+  },
+  "help": [
+    {
+      "name": "server",
+      "symbol": "OPTION_HELP_GENERAL_SERVER",
+      "text": "Restrict MCP capabilities for cloud deployment (no webcam or caller-selected filesystem paths).",
+      "modes": 32
+    },
+    {
+      "name": "downloads-dir",
+      "symbol": "OPTION_HELP_GENERAL_DOWNLOADS_DIR",
+      "text": "Directory for temporary hosted MCP downloads (default: application data directory).",
+      "modes": 32
+    },
+    {
+      "name": "downloads-url-prefix",
+      "symbol": "OPTION_HELP_GENERAL_DOWNLOADS_URL_PREFIX",
+      "text": "Public HTTP(S) base URL for hosted download links, e.g. https://mcp.example.com.",
+      "modes": 32
+    },
+    {
+      "name": "transport",
+      "symbol": "OPTION_HELP_GENERAL_TRANSPORT",
+      "text": "MCP transport: http or stdio (default). --server independently restricts cloud capabilities.",
+      "modes": 32
+    },
+    {
+      "name": "http-origin",
+      "symbol": "OPTION_HELP_GENERAL_HTTP_ORIGIN",
+      "text": "Allowed browser Origin for MCP HTTP requests.",
+      "modes": 32
+    },
+    {
+      "name": "seed",
+      "symbol": "OPTION_HELP_GENERAL_SEED",
+      "text": "Seed non-security randomness with UTF-8 text. Pass before the mode. Defaults to the current time.",
+      "modes": 256
+    },
+    {
+      "name": "help",
+      "symbol": "OPTION_HELP_GENERAL_HELP",
+      "text": "Show this help message and exit.",
+      "modes": 287
+    },
+    {
+      "name": "version",
+      "symbol": "OPTION_HELP_GENERAL_VERSION",
+      "text": "Show version information and exit.",
+      "modes": 256
+    },
+    {
+      "name": "splash-screen",
+      "symbol": "OPTION_HELP_GENERAL_SPLASH_SCREEN",
+      "text": "Enable or disable splash screen with ASCII art. Overrides CLAUDECODE environment variable.",
+      "modes": 22
+    },
+    {
+      "name": "status-screen",
+      "symbol": "OPTION_HELP_GENERAL_STATUS_SCREEN",
+      "text": "Enable or disable live status screen display. Overrides non-interactive terminal checks.",
+      "modes": 41
+    },
+    {
+      "name": "keepawake",
+      "symbol": "OPTION_HELP_GENERAL_KEEPAWAKE",
+      "text": "Explicitly enable system sleep prevention (keepawake mode).",
+      "modes": 256
+    },
+    {
+      "name": "no-keepawake",
+      "symbol": "OPTION_HELP_GENERAL_NO_KEEPAWAKE",
+      "text": "Disable system sleep prevention (allow OS to sleep).",
+      "modes": 256
+    },
+    {
+      "name": "check-update",
+      "symbol": "OPTION_HELP_GENERAL_CHECK_UPDATE",
+      "text": "Check for updates from GitHub releases and exit.",
+      "modes": 256
+    },
+    {
+      "name": "no-check-update",
+      "symbol": "OPTION_HELP_GENERAL_NO_CHECK_UPDATE",
+      "text": "Disable automatic update checks at startup.",
+      "modes": 383
+    },
+    {
+      "name": "otel-log-level",
+      "symbol": "OPTION_HELP_LOGGING_OTEL_LOG_LEVEL",
+      "text": "Minimum exported log level: dev,debug,info,warn,error,fatal.",
+      "modes": 256
+    },
+    {
+      "name": "otel-endpoint",
+      "symbol": "OPTION_HELP_LOGGING_OTEL_ENDPOINT",
+      "text": "Collector base URL; enables telemetry. OTEL_EXPORTER_OTLP_PROTOCOL selects http/protobuf or grpc.",
+      "modes": 256
+    },
+    {
+      "name": "otel-ca-file",
+      "symbol": "OPTION_HELP_LOGGING_OTEL_CA_FILE",
+      "text": "PEM CA bundle for HTTPS telemetry; replaces system roots.",
+      "modes": 256
+    },
+    {
+      "name": "otel-enabled-telemetry",
+      "symbol": "OPTION_HELP_LOGGING_OTEL_ENABLED_TELEMETRY",
+      "text": "Comma-separated traces,logs,metrics, or none.",
+      "modes": 256
+    },
+    {
+      "name": "otel-realtime-sample-rate",
+      "symbol": "OPTION_HELP_LOGGING_OTEL_REALTIME_SAMPLE_RATE",
+      "text": "Sampling probability for frame/audio/packet operations (0..1).",
+      "modes": 256
+    },
+    {
+      "name": "otel-realtime-max-per-second",
+      "symbol": "OPTION_HELP_LOGGING_OTEL_REALTIME_MAX_PER_SECOND",
+      "text": "Maximum sampled realtime root operations per process per second.",
+      "modes": 256
+    },
+    {
+      "name": "otel-metrics-interval",
+      "symbol": "OPTION_HELP_LOGGING_OTEL_METRICS_INTERVAL",
+      "text": "Metrics export interval in milliseconds.",
+      "modes": 256
+    },
+    {
+      "name": "otel-timeout",
+      "symbol": "OPTION_HELP_LOGGING_OTEL_TIMEOUT",
+      "text": "Export timeout in milliseconds; shutdown flush is capped at 400 ms.",
+      "modes": 256
+    },
+    {
+      "name": "otel-queue-capacity",
+      "symbol": "OPTION_HELP_LOGGING_OTEL_QUEUE_CAPACITY",
+      "text": "Bounded exporter queue capacity (power of two).",
+      "modes": 256
+    },
+    {
+      "name": "stats-interval",
+      "symbol": "OPTION_HELP_LOGGING_STATS_INTERVAL",
+      "text": "Write plain statistics to stdout (stderr for MCP) every N seconds (0 disables). Press = for live statistics.",
+      "modes": 41
+    },
+    {
+      "name": "log-level",
+      "symbol": "OPTION_HELP_LOGGING_LOG_LEVEL",
+      "text": "Set log level: dev, debug, info, warn, error, fatal. Logs at or above this level are written.",
+      "modes": 256
+    },
+    {
+      "name": "verbose",
+      "symbol": "OPTION_HELP_LOGGING_VERBOSE",
+      "text": "Increase log verbosity (stackable: -VV, -VVV).",
+      "modes": 256
+    },
+    {
+      "name": "quiet",
+      "symbol": "OPTION_HELP_LOGGING_QUIET",
+      "text": "Disable console logging (log to file only).",
+      "modes": 256
+    },
+    {
+      "name": "grep",
+      "symbol": "OPTION_HELP_LOGGING_GREP",
+      "text": "Filter console logs with perl compatible regular expressions or fixed strings. Format 1: /pattern/flags (with flags). Format 2: pattern (plain regex, no flags). Flags (format 1 only): i(case-insensitive), m(multiline), s(dotall), x(extended), g(global highlight), I(invert match), F(fixed string), A<n>(n lines after), B<n>(n lines before), C<n>(n lines of context). Multiple --grep allowed (OR).",
+      "modes": 256
+    },
+    {
+      "name": "color-scheme",
+      "symbol": "OPTION_HELP_LOGGING_COLOR_SCHEME",
+      "text": "Color scheme for logging output. Built-in schemes: pastel, nord, solarized, dracula, gruvbox, monokai, base16-default. All schemes with light variants auto-adapt to terminal background.",
+      "modes": 256
+    },
+    {
+      "name": "json",
+      "symbol": "OPTION_HELP_LOGGING_JSON",
+      "text": "Enable JSON logging (machine-readable NDJSON format). Disabled by default (text format).",
+      "modes": 256
+    },
+    {
+      "name": "log-template",
+      "symbol": "OPTION_HELP_LOGGING_LOG_TEMPLATE",
+      "text": "Custom log format string. Format specifiers: %time(fmt) - time with strftime format (see man 3 strftime); %level - log level (DEV/DEBUG/INFO/WARN/ERROR/FATAL); %level_aligned - level padded to 5 chars; %file - full file path; %file_relative - file path relative to project root; %line - line number; %func - function name; %tid - thread ID; %message - log message; %color(LEVEL, text) - colorize text using LEVEL's color from current scheme. Escape %% for literal %, \\\\ for literal backslash.",
+      "modes": 256
+    },
+    {
+      "name": "log-format-console",
+      "symbol": "OPTION_HELP_LOGGING_LOG_FORMAT_CONSOLE",
+      "text": "Apply custom log template (--log-template) only to console output (file logs use default format). See --log-template for supported format specifiers.",
+      "modes": 256
+    },
+    {
+      "name": "width",
+      "symbol": "OPTION_HELP_TERMINAL_WIDTH",
+      "text": "Terminal width in characters. Can be controlled using $COLUMNS. By default your terminal width is detected at runtime and this value is updated automatically.",
+      "modes": 22
+    },
+    {
+      "name": "height",
+      "symbol": "OPTION_HELP_TERMINAL_HEIGHT",
+      "text": "Terminal height in characters. Can be controlled using $ROWS. By default your terminal height is detected at runtime and this value is updated automatically.",
+      "modes": 22
+    },
+    {
+      "name": "color-mode",
+      "symbol": "OPTION_HELP_TERMINAL_COLOR_MODE",
+      "text": "Terminal color level (auto, none, 16, 256, truecolor). This controls what ANSI escape codes ascii-chat will use for console logging and display output if color is enabled. Press 'c' during rendering to cycle. See also --color.",
+      "modes": 383
+    },
+    {
+      "name": "show-capabilities",
+      "symbol": "OPTION_HELP_TERMINAL_SHOW_CAPABILITIES",
+      "text": "Show detected terminal capabilities and exit (useful for debugging and scripting).",
+      "modes": 383
+    },
+    {
+      "name": "utf8",
+      "symbol": "OPTION_HELP_TERMINAL_UTF8",
+      "text": "UTF-8 support setting: 'auto' (default, auto-detect), 'true' (force UTF-8 on), or 'false' (force UTF-8 off).",
+      "modes": 383
+    },
+    {
+      "name": "strip-ansi",
+      "symbol": "OPTION_HELP_TERMINAL_STRIP_ANSI",
+      "text": "Strip ANSI escape sequences from output before printing. Useful for scripting and debugging.",
+      "modes": 22
+    },
+    {
+      "name": "color",
+      "symbol": "OPTION_HELP_TERMINAL_COLOR",
+      "text": "Color output setting: 'auto' (default, smart detection), 'true' (force colors on), or 'false' (force colors off).",
+      "modes": 256
+    },
+    {
+      "name": "config",
+      "symbol": "OPTION_HELP_CONFIGURATION_CONFIG",
+      "text": "Load configuration from a TOML, JSON, or YAML file.",
+      "modes": 256
+    },
+    {
+      "name": "config-create",
+      "symbol": "OPTION_HELP_CONFIGURATION_CONFIG_CREATE",
+      "text": "Create a configuration template in TOML (default), JSON, or YAML. Write to FILE or stdout.",
+      "modes": 256
+    },
+    {
+      "name": "completions",
+      "symbol": "OPTION_HELP_CONFIGURATION_COMPLETIONS",
+      "text": "Generate shell completions (bash, fish, zsh, powershell) and output to stdout (or optional file path).",
+      "modes": 256
+    },
+    {
+      "name": "man-page-create",
+      "symbol": "OPTION_HELP_CONFIGURATION_MAN_PAGE_CREATE",
+      "text": "Generate man page and write to FILE or stdout if not specified.",
+      "modes": 256
+    },
+    {
+      "name": "zalgo",
+      "symbol": "OPTION_HELP_DISPLAY_ZALGO",
+      "text": "Animate combining marks at intensity 1-10 (default when enabled: 7). Omit to disable. Terminal/text output only.",
+      "modes": 22
+    },
+    {
+      "name": "waveform",
+      "symbol": "OPTION_HELP_DISPLAY_WAVEFORM",
+      "text": "Replace the video image with a live waveform of the source selected by --audio-source.",
+      "modes": 22
+    },
+    {
+      "name": "fft",
+      "symbol": "OPTION_HELP_DISPLAY_FFT",
+      "text": "Replace the video image with a live scrolling frequency display for the source selected by --audio-source.",
+      "modes": 22
+    },
+    {
+      "name": "fft-scale",
+      "symbol": "OPTION_HELP_DISPLAY_FFT_SCALE",
+      "text": "FFT amplitude scale: linear, log, or MIN:MAX dB (default -62:-6).",
+      "modes": 22
+    },
+    {
+      "name": "color-filter",
+      "symbol": "OPTION_HELP_DISPLAY_COLOR_FILTER",
+      "text": "Apply a monochromatic color tint to grayscale video. Values: none, black, white, green, magenta, fuchsia, orange, teal, cyan, pink, red, yellow, rainbow. Using --color-filter automatically sets --color-mode to mono.",
+      "modes": 22
+    },
+    {
+      "name": "render-mode",
+      "symbol": "OPTION_HELP_DISPLAY_RENDER_MODE",
+      "text": "Render mode of text for your client to display. Values: foreground, background, half-block. Press 'r' during rendering to cycle.",
+      "modes": 22
+    },
+    {
+      "name": "palette",
+      "symbol": "OPTION_HELP_DISPLAY_PALETTE",
+      "text": "Palette type with which to render images to text art. Values: standard, blocks, digital, minimal, cool, braille, custom. Some require UTF-8 output (--utf8).",
+      "modes": 22
+    },
+    {
+      "name": "palette-chars",
+      "symbol": "OPTION_HELP_DISPLAY_PALETTE_CHARS",
+      "text": "Ordered sequence of characters from darkest to brightest to use with custom palette (--palette=custom) for rendering images to text art for your client. These characters only will be used to create the rendered output. Can be UTF-8 content (see --utf8).",
+      "modes": 22
+    },
+    {
+      "name": "renderer",
+      "symbol": "OPTION_HELP_DISPLAY_RENDERER",
+      "text": "Character selection: glyph (default) or luminance matching. Glyph supports printable ASCII, Unicode block elements, and Braille.",
+      "modes": 22
+    },
+    {
+      "name": "stabilize",
+      "symbol": "OPTION_HELP_DISPLAY_STABILIZE",
+      "text": "Reduce character and color flicker between video frames in all render modes.",
+      "modes": 22
+    },
+    {
+      "name": "stretch",
+      "symbol": "OPTION_HELP_DISPLAY_STRETCH",
+      "text": "Allow aspect ratio distortion of image for rendering ascii output. This can allow the rendered ascii to fill your terminal.",
+      "modes": 22
+    },
+    {
+      "name": "fps",
+      "symbol": "OPTION_HELP_DISPLAY_FPS",
+      "text": "Target framerate for rendering (0 = auto, 1-144).",
+      "modes": 22
+    },
+    {
+      "name": "fps-counter",
+      "symbol": "OPTION_HELP_DISPLAY_FPS_COUNTER",
+      "text": "Show FPS counter overlay in top-right corner. Press '-' to toggle.",
+      "modes": 22
+    },
+    {
+      "name": "snapshot",
+      "symbol": "OPTION_HELP_DISPLAY_SNAPSHOT",
+      "text": "Snapshot mode (one frame and exit).",
+      "modes": 22
+    },
+    {
+      "name": "snapshot-delay",
+      "symbol": "OPTION_HELP_DISPLAY_SNAPSHOT_DELAY",
+      "text": "Snapshot delay in seconds. The timer starts right before the client-side program prints the first frame. --snapshot --snapshot-delay=0 will print the first frame and exit.",
+      "modes": 22
+    },
+    {
+      "name": "matrix",
+      "symbol": "OPTION_HELP_DISPLAY_MATRIX",
+      "text": "Enable Matrix-style digital rain effect. Works with --render-mode truecolor|256 and --color-filter [color].",
+      "modes": 22
+    },
+    {
+      "name": "face-follow",
+      "symbol": "OPTION_HELP_DISPLAY_FACE_FOLLOW",
+      "text": "Automatically zoom and pan to follow your face, with smooth full-frame fallback.",
+      "modes": 22
+    },
+    {
+      "name": "flip-x",
+      "symbol": "OPTION_HELP_DISPLAY_FLIP_X",
+      "text": "Flip video horizontally (X-axis). Webcam defaults to mirrored; media and audio animations do not. Explicit choices apply to all sources until exit.",
+      "modes": 22
+    },
+    {
+      "name": "flip-y",
+      "symbol": "OPTION_HELP_DISPLAY_FLIP_Y",
+      "text": "Flip video vertically (Y-axis). Works with webcam, files, and streams.",
+      "modes": 22
+    },
+    {
+      "name": "webcam-index",
+      "symbol": "OPTION_HELP_WEBCAM_WEBCAM_INDEX",
+      "text": "Webcam device index to use for video input.",
+      "modes": 22
+    },
+    {
+      "name": "test-pattern",
+      "symbol": "OPTION_HELP_WEBCAM_TEST_PATTERN",
+      "text": "Use synthetic video: 0 = gradient and square (default), 1 = rainbow and circle.",
+      "modes": 22
+    },
+    {
+      "name": "list-webcams",
+      "symbol": "OPTION_HELP_WEBCAM_LIST_WEBCAMS",
+      "text": "List available webcam devices by index and exit.",
+      "modes": 256
+    },
+    {
+      "name": "test-audio",
+      "symbol": "OPTION_HELP_AUDIO_TEST_AUDIO",
+      "text": "Send a gentle repeating test signal instead of microphone audio and monitor it on speakers; enables audio.",
+      "modes": 22
+    },
+    {
+      "name": "audio-spectral-agc",
+      "symbol": "OPTION_HELP_AUDIO_AUDIO_SPECTRAL_AGC",
+      "text": "Enable spectral RMS gain control with --spectral-audio.",
+      "modes": 19
+    },
+    {
+      "name": "audio-pitch-correct",
+      "symbol": "OPTION_HELP_AUDIO_AUDIO_PITCH_CORRECT",
+      "text": "Experimental monophonic semitone correction with --spectral-audio.",
+      "modes": 18
+    },
+    {
+      "name": "spectral-audio",
+      "symbol": "OPTION_HELP_AUDIO_SPECTRAL_AUDIO",
+      "text": "Process microphone audio with FFTW (default on; media/test audio bypass it). Disable with --spectral-audio=false.",
+      "modes": 19
+    },
+    {
+      "name": "reduce-noise",
+      "symbol": "OPTION_HELP_AUDIO_REDUCE_NOISE",
+      "text": "Enable neural microphone noise reduction for client-like modes; disable with --reduce-noise=false.",
+      "modes": 22
+    },
+    {
+      "name": "audio-spectral-mixer",
+      "symbol": "OPTION_HELP_AUDIO_AUDIO_SPECTRAL_MIXER",
+      "text": "Opt in to FFTW processing of the entire server mix, including media and test signals (default off).",
+      "modes": 1
+    },
+    {
+      "name": "audio-spectral-gate",
+      "symbol": "OPTION_HELP_AUDIO_AUDIO_SPECTRAL_GATE",
+      "text": "Enable adaptive spectral noise reduction with --spectral-audio.",
+      "modes": 19
+    },
+    {
+      "name": "audio-multiband",
+      "symbol": "OPTION_HELP_AUDIO_AUDIO_MULTIBAND",
+      "text": "Enable four-band compression with --spectral-audio.",
+      "modes": 19
+    },
+    {
+      "name": "audio-adaptive-eq",
+      "symbol": "OPTION_HELP_AUDIO_AUDIO_ADAPTIVE_EQ",
+      "text": "Enable bounded spectral EQ balancing with --spectral-audio.",
+      "modes": 19
+    },
+    {
+      "name": "audio-fft-size",
+      "symbol": "OPTION_HELP_AUDIO_AUDIO_FFT_SIZE",
+      "text": "Spectral FFT size: 512, 1024, or 2048 (latency versus frequency resolution).",
+      "modes": 19
+    },
+    {
+      "name": "audio",
+      "symbol": "OPTION_HELP_AUDIO_AUDIO",
+      "text": "Enable audio streaming (press 'm' during rendering to toggle).",
+      "modes": 22
+    },
+    {
+      "name": "microphone-channels",
+      "symbol": "OPTION_HELP_AUDIO_MICROPHONE_CHANNELS",
+      "text": "Microphone layout: 1 for centered speech, 2 for a stereo pair.",
+      "modes": 22
+    },
+    {
+      "name": "microphone-channel",
+      "symbol": "OPTION_HELP_AUDIO_MICROPHONE_CHANNEL",
+      "text": "First zero-based microphone channel; -1 averages all inputs to mono.",
+      "modes": 22
+    },
+    {
+      "name": "microphone-index",
+      "symbol": "OPTION_HELP_AUDIO_MICROPHONE_INDEX",
+      "text": "Microphone device index for audio input.",
+      "modes": 22
+    },
+    {
+      "name": "speakers-index",
+      "symbol": "OPTION_HELP_AUDIO_SPEAKERS_INDEX",
+      "text": "Speakers device index to use for audio output.",
+      "modes": 18
+    },
+    {
+      "name": "microphone-volume",
+      "symbol": "OPTION_HELP_AUDIO_MICROPHONE_VOLUME",
+      "text": "Microphone volume multiplier (0.0-1.0).",
+      "modes": 22
+    },
+    {
+      "name": "ivolume",
+      "symbol": "OPTION_HELP_AUDIO_IVOLUME",
+      "text": "Alias for --microphone-volume.",
+      "modes": 22
+    },
+    {
+      "name": "speakers-volume",
+      "symbol": "OPTION_HELP_AUDIO_SPEAKERS_VOLUME",
+      "text": "Speakers volume multiplier (0.0-1.0; press =/- during rendering to adjust).",
+      "modes": 22
+    },
+    {
+      "name": "volume",
+      "symbol": "OPTION_HELP_AUDIO_VOLUME",
+      "text": "Alias for --speakers-volume.",
+      "modes": 22
+    },
+    {
+      "name": "audio-source",
+      "symbol": "OPTION_HELP_AUDIO_AUDIO_SOURCE",
+      "text": "Select audio shown by --waveform/--fft: all (default), call, mic, or media.",
+      "modes": 22
+    },
+    {
+      "name": "audio-capture-source",
+      "symbol": "OPTION_HELP_AUDIO_AUDIO_CAPTURE_SOURCE",
+      "text": "Select local audio capture and media playback: auto, mic, media, both, or remote.",
+      "modes": 22
+    },
+    {
+      "name": "audio-analysis",
+      "symbol": "OPTION_HELP_AUDIO_AUDIO_ANALYSIS",
+      "text": "Enable audio analysis (debug).",
+      "modes": 18
+    },
+    {
+      "name": "no-audio-playback",
+      "symbol": "OPTION_HELP_AUDIO_NO_AUDIO_PLAYBACK",
+      "text": "Disable speakers output.",
+      "modes": 22
+    },
+    {
+      "name": "encode-audio",
+      "symbol": "OPTION_HELP_AUDIO_ENCODE_AUDIO",
+      "text": "Enable Opus audio encoding.",
+      "modes": 18
+    },
+    {
+      "name": "no-encode-audio",
+      "symbol": "OPTION_HELP_AUDIO_NO_ENCODE_AUDIO",
+      "text": "Disable Opus audio encoding.",
+      "modes": 18
+    },
+    {
+      "name": "no-audio-mixer",
+      "symbol": "OPTION_HELP_AUDIO_NO_AUDIO_MIXER",
+      "text": "Use simple audio mixing without ducking or compression (debug mode only).",
+      "modes": 1
+    },
+    {
+      "name": "list-microphones",
+      "symbol": "OPTION_HELP_AUDIO_LIST_MICROPHONES",
+      "text": "List available audio input devices by index and exit.",
+      "modes": 256
+    },
+    {
+      "name": "list-speakers",
+      "symbol": "OPTION_HELP_AUDIO_LIST_SPEAKERS",
+      "text": "List available audio output devices by index and exit.",
+      "modes": 256
+    },
+    {
+      "name": "file",
+      "symbol": "OPTION_HELP_MEDIA_FILE",
+      "text": "Append a media file to the playback playlist (repeat --file/--url in order). Stream from media file or stdin (use '-' for stdin). Supported formats: see man ffmpeg-formats; codecs: see man ffmpeg-codecs.",
+      "modes": 22
+    },
+    {
+      "name": "url",
+      "symbol": "OPTION_HELP_MEDIA_URL",
+      "text": "Append a network URL to the playback playlist (repeat --file/--url in order). Direct HTTP/HTTPS/RTSP streams use FFmpeg; complex sites (YouTube, TikTok, etc.) use yt-dlp. Supported formats: see man ffmpeg-formats; codecs: see man ffmpeg-codecs; sites: yt-dlp https://github.com/yt-dlp/yt-dlp/blob/master/README.md#supported-sites.",
+      "modes": 22
+    },
+    {
+      "name": "loop",
+      "symbol": "OPTION_HELP_MEDIA_LOOP",
+      "text": "Loop single media or repeat the complete playlist.",
+      "modes": 22
+    },
+    {
+      "name": "pause",
+      "symbol": "OPTION_HELP_MEDIA_PAUSE",
+      "text": "Start playback paused (toggle with spacebar, requires --file or --url).",
+      "modes": 22
+    },
+    {
+      "name": "seek",
+      "symbol": "OPTION_HELP_MEDIA_SEEK",
+      "text": "Seek to timestamp before playback (format: seconds, MM:SS, or HH:MM:SS.ms).",
+      "modes": 22
+    },
+    {
+      "name": "yt-dlp-options",
+      "symbol": "OPTION_HELP_MEDIA_YT_DLP_OPTIONS",
+      "text": "Arbitrary yt-dlp options passed to the extraction subprocess for URL resolution. Examples: --no-warnings or --proxy socks5://127.0.0.1:1080 or --cookies-from-browser=firefox.",
+      "modes": 22
+    },
+    {
+      "name": "video-codec",
+      "symbol": "OPTION_HELP_MEDIA_VIDEO_CODEC",
+      "text": "Video codec: auto (default) tries HEVC, H.264, then raw RGB. Explicit hevc, h264, or raw never falls back.",
+      "modes": 22
+    },
+    {
+      "name": "render-kitty",
+      "symbol": "OPTION_HELP_MEDIA_RENDER_KITTY",
+      "text": "Display a snapshot using Kitty graphics (requires --snapshot). Combine with --render-file to save it.",
+      "modes": 0
+    },
+    {
+      "name": "render-file",
+      "symbol": "OPTION_HELP_MEDIA_RENDER_FILE",
+      "text": "Render ASCII frames to stdout or video/image file. Use '-' for stdout; extension determines format: .mp4, .mov, .webm, .avi, .gif, .png, .jpg. Named files retain ASCII on stdout and show terminal progress while finishing; redirect stdout to hide it.",
+      "modes": 0
+    },
+    {
+      "name": "render-theme",
+      "symbol": "OPTION_HELP_MEDIA_RENDER_THEME",
+      "text": "Terminal color scheme for rendered output: dark, light, auto.",
+      "modes": 0
+    },
+    {
+      "name": "render-font",
+      "symbol": "OPTION_HELP_MEDIA_RENDER_FONT",
+      "text": "Font for render-file output: bundled names (matrix or default), system font names, or absolute .ttf/.otf path. Default: default (bundled DejaVu Sans Mono). Examples: matrix, default, JetBrains Mono, Nerd Font Mono, /path/to/font.ttf.",
+      "modes": 0
+    },
+    {
+      "name": "render-font-size",
+      "symbol": "OPTION_HELP_MEDIA_RENDER_FONT_SIZE",
+      "text": "Font size in points for render-file output (default: 0, auto-scales video; positive fractional sizes supported).",
+      "modes": 0
+    },
+    {
+      "name": "webtransport-public-url",
+      "symbol": "OPTION_HELP_NETWORK_WEBTRANSPORT_PUBLIC_URL",
+      "text": "Public HTTPS WebTransport endpoint advertised after discovery authentication.",
+      "modes": 17
+    },
+    {
+      "name": "discovery-quic",
+      "symbol": "OPTION_HELP_NETWORK_DISCOVERY_QUIC",
+      "text": "Connect to a disclosed discovery host using its advertised native QUIC endpoint.",
+      "modes": 16
+    },
+    {
+      "name": "quic-fallback-port",
+      "symbol": "OPTION_HELP_NETWORK_QUIC_FALLBACK_PORT",
+      "text": "TCP fallback port after QUIC timeout (requires --server-key; 0 disables fallback).",
+      "modes": 18
+    },
+    {
+      "name": "quic-audio-datagrams",
+      "symbol": "OPTION_HELP_NETWORK_QUIC_AUDIO_DATAGRAMS",
+      "text": "Prefer QUIC datagrams for audio when negotiated; otherwise use reliable streams.",
+      "modes": 19
+    },
+    {
+      "name": "quic-visual-datagrams",
+      "symbol": "OPTION_HELP_NETWORK_QUIC_VISUAL_DATAGRAMS",
+      "text": "Prefer QUIC datagrams for visual media when negotiated; otherwise use reliable streams.",
+      "modes": 19
+    },
+    {
+      "name": "webtransport-bind-address",
+      "symbol": "OPTION_HELP_NETWORK_WEBTRANSPORT_BIND_ADDRESS",
+      "text": "Enable a browser WebTransport listener on a concrete numeric IP address.",
+      "modes": 17
+    },
+    {
+      "name": "webtransport-origin",
+      "symbol": "OPTION_HELP_NETWORK_WEBTRANSPORT_ORIGIN",
+      "text": "Exact HTTPS origin allowed to connect to WebTransport.",
+      "modes": 17
+    },
+    {
+      "name": "webtransport-path",
+      "symbol": "OPTION_HELP_NETWORK_WEBTRANSPORT_PATH",
+      "text": "WebTransport CONNECT path (default: /acip).",
+      "modes": 17
+    },
+    {
+      "name": "quic-bind-address",
+      "symbol": "OPTION_HELP_NETWORK_QUIC_BIND_ADDRESS",
+      "text": "Enable the native QUIC listener on a concrete numeric IPv4 or IPv6 address.",
+      "modes": 25
+    },
+    {
+      "name": "quic-port",
+      "symbol": "OPTION_HELP_NETWORK_QUIC_PORT",
+      "text": "Shared native QUIC and HTTP/3 UDP port (0 uses the server port).",
+      "modes": 17
+    },
+    {
+      "name": "address",
+      "symbol": "OPTION_HELP_NETWORK_ADDRESS",
+      "text": "MCP bind address (IPv4 or IPv6); also accepts positional bind addresses.",
+      "modes": 96
+    },
+    {
+      "name": "address6",
+      "symbol": "OPTION_HELP_NETWORK_ADDRESS6",
+      "text": "Additional MCP IPv6 bind address.",
+      "modes": 96
+    },
+    {
+      "name": "port",
+      "symbol": "OPTION_HELP_NETWORK_PORT",
+      "text": "Port to host a server or discovery-service on, or port to connect to a server as a client (default: 27224 for server/client, 27225 for discovery-service, 27228 for mcp-server).",
+      "modes": 123
+    },
+    {
+      "name": "tls-cert",
+      "symbol": "OPTION_HELP_NETWORK_TLS_CERT",
+      "text": "TLS certificate file path for secure network listeners.",
+      "modes": 121
+    },
+    {
+      "name": "tls-key",
+      "symbol": "OPTION_HELP_NETWORK_TLS_KEY",
+      "text": "TLS private key file path for secure network listeners.",
+      "modes": 121
+    },
+    {
+      "name": "tls-key-password",
+      "symbol": "OPTION_HELP_NETWORK_TLS_KEY_PASSWORD",
+      "text": "Password for password-protected TLS private key (use ASCII_CHAT_TLS_KEY_PASSWORD env var for security).",
+      "modes": 121
+    },
+    {
+      "name": "tls-ca-file",
+      "symbol": "OPTION_HELP_NETWORK_TLS_CA_FILE",
+      "text": "CA certificate file for secure network client verification (default: system trust).",
+      "modes": 18
+    },
+    {
+      "name": "max-clients",
+      "symbol": "OPTION_HELP_NETWORK_MAX_CLIENTS",
+      "text": "Maximum concurrent clients.",
+      "modes": 105
+    },
+    {
+      "name": "reconnect-attempts",
+      "symbol": "OPTION_HELP_NETWORK_RECONNECT_ATTEMPTS",
+      "text": "Number of reconnection attempts before giving up (-1=infinite, 0=none).",
+      "modes": 18
+    },
+    {
+      "name": "port-forwarding",
+      "symbol": "OPTION_HELP_NETWORK_PORT_FORWARDING",
+      "text": "Map active TCP/WebSocket listeners and native WebRTC UDP ports with UPnP/NAT-PMP (router support required).",
+      "modes": 59
+    },
+    {
+      "name": "scan",
+      "symbol": "OPTION_HELP_NETWORK_SCAN",
+      "text": "Scan for servers on local network via mDNS.",
+      "modes": 18
+    },
+    {
+      "name": "compression-level",
+      "symbol": "OPTION_HELP_NETWORK_COMPRESSION_LEVEL",
+      "text": "zstd compression level (1-9).",
+      "modes": 19
+    },
+    {
+      "name": "no-compress",
+      "symbol": "OPTION_HELP_NETWORK_NO_COMPRESS",
+      "text": "Disable compression.",
+      "modes": 19
+    },
+    {
+      "name": "discovery-service",
+      "symbol": "OPTION_HELP_NETWORK_DISCOVERY_SERVICE",
+      "text": "Discovery service URL, including an optional port (for example, ws://host:27225 or wss://host:443).",
+      "modes": 19
+    },
+    {
+      "name": "discovery-service-port",
+      "symbol": "OPTION_HELP_NETWORK_DISCOVERY_SERVICE_PORT",
+      "text": "Override the port in --discovery-service (1-65535).",
+      "modes": 19
+    },
+    {
+      "name": "discovery-expose-ip",
+      "symbol": "OPTION_HELP_NETWORK_DISCOVERY_EXPOSE_IP",
+      "text": "Allow public IP disclosure in discovery sessions (requires confirmation).",
+      "modes": 19
+    },
+    {
+      "name": "discovery",
+      "symbol": "OPTION_HELP_NETWORK_DISCOVERY",
+      "text": "Enable discovery session registration.",
+      "modes": 1
+    },
+    {
+      "name": "webrtc-bind-address",
+      "symbol": "OPTION_HELP_NETWORK_WEBRTC_BIND_ADDRESS",
+      "text": "Bind WebRTC ICE sockets to a local IPv4 or IPv6 address (default: all interfaces).",
+      "modes": 19
+    },
+    {
+      "name": "websocket-port",
+      "symbol": "OPTION_HELP_NETWORK_WEBSOCKET_PORT",
+      "text": "WebSocket server port (default: 27226 for server, 27227 for discovery-service, 443 when TLS cert+key provided).",
+      "modes": 9
+    },
+    {
+      "name": "no-webrtc",
+      "symbol": "OPTION_HELP_NETWORK_NO_WEBRTC",
+      "text": "Disable WebRTC, use direct TCP only.",
+      "modes": 18
+    },
+    {
+      "name": "prefer-webrtc",
+      "symbol": "OPTION_HELP_NETWORK_PREFER_WEBRTC",
+      "text": "Try WebRTC before direct TCP.",
+      "modes": 18
+    },
+    {
+      "name": "webrtc-relay-only",
+      "symbol": "OPTION_HELP_NETWORK_WEBRTC_RELAY_ONLY",
+      "text": "Require TURN relay for WebRTC connections (no direct connection or TCP fallback).",
+      "modes": 19
+    },
+    {
+      "name": "webrtc-skip-stun",
+      "symbol": "OPTION_HELP_NETWORK_WEBRTC_SKIP_STUN",
+      "text": "Skip WebRTC+STUN stage, go straight to TURN relay.",
+      "modes": 18
+    },
+    {
+      "name": "webrtc-disable-turn",
+      "symbol": "OPTION_HELP_NETWORK_WEBRTC_DISABLE_TURN",
+      "text": "Disable WebRTC+TURN relay, use STUN only.",
+      "modes": 18
+    },
+    {
+      "name": "webrtc-skip-host",
+      "symbol": "OPTION_HELP_NETWORK_WEBRTC_SKIP_HOST",
+      "text": "Skip host candidates, force STUN/TURN (for testing).",
+      "modes": 19
+    },
+    {
+      "name": "webrtc-ice-timeout",
+      "symbol": "OPTION_HELP_NETWORK_WEBRTC_ICE_TIMEOUT",
+      "text": "ICE gathering timeout in milliseconds.",
+      "modes": 19
+    },
+    {
+      "name": "stun-servers",
+      "symbol": "OPTION_HELP_NETWORK_STUN_SERVERS",
+      "text": "Comma-separated list of WebRTC+STUN server URLs.",
+      "modes": 27
+    },
+    {
+      "name": "turn-servers",
+      "symbol": "OPTION_HELP_NETWORK_TURN_SERVERS",
+      "text": "Comma-separated list of WebRTC+TURN server URLs.",
+      "modes": 27
+    },
+    {
+      "name": "turn-username",
+      "symbol": "OPTION_HELP_NETWORK_TURN_USERNAME",
+      "text": "Username for WebRTC+TURN authentication.",
+      "modes": 27
+    },
+    {
+      "name": "turn-credential",
+      "symbol": "OPTION_HELP_NETWORK_TURN_CREDENTIAL",
+      "text": "Credential/password for WebRTC+TURN authentication.",
+      "modes": 27
+    },
+    {
+      "name": "turn-secret",
+      "symbol": "OPTION_HELP_NETWORK_TURN_SECRET",
+      "text": "Shared secret for dynamic WebRTC+TURN credential generation (HMAC-SHA1).",
+      "modes": 27
+    },
+    {
+      "name": "encrypt",
+      "symbol": "OPTION_HELP_SECURITY_ENCRYPT",
+      "text": "Explicitly enable ACIP payload encryption, including over WSS.",
+      "modes": 27
+    },
+    {
+      "name": "key",
+      "symbol": "OPTION_HELP_SECURITY_KEY",
+      "text": "Server identity key (SSH Ed25519 or GPG key file, gpg:FINGERPRINT, github:USER[.gpg], gitlab:USER[.gpg], or HTTPS URL like https://example.com/key.pub or .gpg).",
+      "modes": 27
+    },
+    {
+      "name": "password",
+      "symbol": "OPTION_HELP_SECURITY_PASSWORD",
+      "text": "Shared password for authentication (8-256 characters).",
+      "modes": 27
+    },
+    {
+      "name": "no-encrypt",
+      "symbol": "OPTION_HELP_SECURITY_NO_ENCRYPT",
+      "text": "Disable ACIP payload encryption; configured keys/password still authenticate.",
+      "modes": 27
+    },
+    {
+      "name": "no-auth",
+      "symbol": "OPTION_HELP_SECURITY_NO_AUTH",
+      "text": "Disable authentication layer (--no-auth). Use with --no-encrypt to bypass ACIP entirely.",
+      "modes": 27
+    },
+    {
+      "name": "server-key",
+      "symbol": "OPTION_HELP_SECURITY_SERVER_KEY",
+      "text": "Expected server public key for verification. Supports: raw base64 public key (AAAAC3Nz...), SSH/GPG key files, gpg:FINGERPRINT, github:USER[.gpg], gitlab:USER[.gpg], or HTTP(S) URLs like https://github.com/zfogg.[keys|gpg].",
+      "modes": 18
+    },
+    {
+      "name": "client-keys",
+      "symbol": "OPTION_HELP_SECURITY_CLIENT_KEYS",
+      "text": "Allowed client keys (comma-separated). Supports: raw base64 public keys (AAAAC3Nz...), file paths with one key per line, github:USER[.gpg], gitlab:USER[.gpg], gpg:KEYID, or HTTP(S) URLs like https://github.com/zfogg.[keys|gpg].",
+      "modes": 25
+    },
+    {
+      "name": "discovery-insecure",
+      "symbol": "OPTION_HELP_SECURITY_DISCOVERY_INSECURE",
+      "text": "Skip server key verification (MITM-vulnerable, requires explicit opt-in).",
+      "modes": 18
+    },
+    {
+      "name": "discovery-service-key",
+      "symbol": "OPTION_HELP_SECURITY_DISCOVERY_SERVICE_KEY",
+      "text": "Discovery server public key for verification. Supports: raw base64 public key (AAAAC3Nz...), SSH/GPG key files, gpg:FINGERPRINT, github:USER[.gpg], gitlab:USER[.gpg], or HTTP(S) URLs like https://github.com/zfogg.[keys|gpg].",
+      "modes": 19
+    },
+    {
+      "name": "require-server-identity",
+      "symbol": "OPTION_HELP_SECURITY_REQUIRE_SERVER_IDENTITY",
+      "text": "Require servers to provide signed Ed25519 identity.",
+      "modes": 8
+    },
+    {
+      "name": "require-client-identity",
+      "symbol": "OPTION_HELP_SECURITY_REQUIRE_CLIENT_IDENTITY",
+      "text": "Require clients to provide signed Ed25519 identity.",
+      "modes": 8
+    },
+    {
+      "name": "database",
+      "symbol": "OPTION_HELP_DATABASE_DATABASE",
+      "text": "Path to SQLite database for discovery session storage.",
+      "modes": 8
+    },
+    {
+      "name": "face-follow-debug",
+      "symbol": "OPTION_HELP_DEBUG_FACE_FOLLOW_DEBUG",
+      "text": "Outline the selected detected face with a red square (debug builds only).",
+      "modes": 22
+    },
+    {
+      "name": "sync-state",
+      "symbol": "OPTION_HELP_DEBUG_SYNC_STATE",
+      "text": "Print synchronization state and named registry statistics after TIME seconds.",
+      "modes": 383
+    },
+    {
+      "name": "errno-stacks",
+      "symbol": "OPTION_HELP_DEBUG_ERRNO_STACKS",
+      "text": "Print pending errors, handled history, and registry statistics after TIME seconds.",
+      "modes": 383
+    },
+    {
+      "name": "backtrace",
+      "symbol": "OPTION_HELP_DEBUG_BACKTRACE",
+      "text": "Print backtrace with optional time offset (debug builds only).",
+      "modes": 383
+    },
+    {
+      "name": "memory-report",
+      "symbol": "OPTION_HELP_DEBUG_MEMORY_REPORT",
+      "text": "Print memory report periodically at specified interval in seconds (debug builds only).",
+      "modes": 383
+    },
+    {
+      "name": "log-file",
+      "symbol": "OPTION_HELP_LOGGING_LOG_FILE_DEBUG",
+      "modes": 31,
+      "text": "Set FILE as path for log file (default: current directory; filenames: server.log, client.log, mirror.log, acds.log, discovery.log).",
+      "browser": false
+    },
+    {
+      "name": "log-file",
+      "symbol": "OPTION_HELP_LOGGING_LOG_FILE_RELEASE",
+      "modes": 256,
+      "text": "Set FILE as path for log file (default: $TMPDIR/ascii-chat/ or %TEMP%\\ascii-chat\\; filenames: server.log, client.log, mirror.log, acds.log, discovery.log).",
+      "browser": true
+    }
+  ],
+  "braille_glyph": "⠀⠁⠂⠄⠈⠐⠠⡀⢀⠃⠅⠆⠉⠊⠌⠘⠰⡐⡠⢁⢠⣀⠇⠋⠎⠖⠲⠴⡘⡡⡨⢑⢨⣁⣄⠏⠳⠼⡖⡙⡥⡪⢕⢦⢩⣃⣌⣰⠟⠯⡧⡺⡼⢏⢝⢫⣓⣖⣬⣱⣲⠿⡟⡯⡻⢟⢯⢾⣝⣧⣳⣵⣺⣼⡿⢿⣟⣯⣷⣻⣽⣾⣿"
+}

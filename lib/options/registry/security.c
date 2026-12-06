@@ -14,6 +14,7 @@
  * @{
  */
 
+#include <raplace/help.inc>
 #include <options/parsers.h>
 #include <options/registry/common.h>
 #include <string.h>
@@ -29,7 +30,7 @@ const registry_entry_t g_security_entries[] = {
      offsetof(options_t, encrypt_enabled),
      &default_encrypt_enabled_value,
      sizeof(bool),
-     "Explicitly enable ACIP payload encryption, including over WSS.",
+     OPTION_HELP_SECURITY_ENCRYPT,
      "SECURITY",
      NULL,
      false,
@@ -48,9 +49,7 @@ const registry_entry_t g_security_entries[] = {
      offsetof(options_t, encrypt_key),
      "",
      0,
-     "Server identity key (SSH Ed25519 or GPG key file, gpg:FINGERPRINT, "
-     "github:USER[.gpg], gitlab:USER[.gpg], or "
-     "HTTPS URL like https://example.com/key.pub or .gpg).",
+     OPTION_HELP_SECURITY_KEY,
      "SECURITY",
      NULL,
      false,
@@ -69,7 +68,7 @@ const registry_entry_t g_security_entries[] = {
      offsetof(options_t, password),
      "",
      0,
-     "Shared password for authentication (8-256 characters).",
+     OPTION_HELP_SECURITY_PASSWORD,
      "SECURITY",
      NULL,
      false,
@@ -88,8 +87,7 @@ const registry_entry_t g_security_entries[] = {
      offsetof(options_t, no_encrypt),
      &default_no_encrypt_value,
      sizeof(bool),
-     "Disable ACIP payload encryption; configured keys/password still "
-     "authenticate.",
+     OPTION_HELP_SECURITY_NO_ENCRYPT,
      "SECURITY",
      NULL,
      false,
@@ -108,8 +106,7 @@ const registry_entry_t g_security_entries[] = {
      offsetof(options_t, no_auth),
      &default_no_auth_value,
      sizeof(bool),
-     "Disable authentication layer (--no-auth). Use with --no-encrypt to "
-     "bypass ACIP entirely.",
+     OPTION_HELP_SECURITY_NO_AUTH,
      "SECURITY",
      NULL,
      false,
@@ -128,11 +125,7 @@ const registry_entry_t g_security_entries[] = {
      offsetof(options_t, server_key),
      "",
      0,
-     "Expected server public key for verification. Supports: raw base64 public "
-     "key (AAAAC3Nz...), "
-     "SSH/GPG key files, gpg:FINGERPRINT, github:USER[.gpg], "
-     "gitlab:USER[.gpg], "
-     "or HTTP(S) URLs like https://github.com/zfogg.[keys|gpg].",
+     OPTION_HELP_SECURITY_SERVER_KEY,
      "SECURITY",
      NULL,
      false,
@@ -150,11 +143,7 @@ const registry_entry_t g_security_entries[] = {
      offsetof(options_t, client_keys),
      "",
      0,
-     "Allowed client keys (comma-separated). Supports: raw base64 public keys "
-     "(AAAAC3Nz...), "
-     "file paths with one key per line, github:USER[.gpg], gitlab:USER[.gpg], "
-     "gpg:KEYID, "
-     "or HTTP(S) URLs like https://github.com/zfogg.[keys|gpg].",
+     OPTION_HELP_SECURITY_CLIENT_KEYS,
      "SECURITY",
      NULL,
      false,
@@ -172,8 +161,7 @@ const registry_entry_t g_security_entries[] = {
      offsetof(options_t, discovery_insecure),
      &default_discovery_insecure_value,
      sizeof(bool),
-     "Skip server key verification (MITM-vulnerable, requires explicit "
-     "opt-in).",
+     OPTION_HELP_SECURITY_DISCOVERY_INSECURE,
      "SECURITY",
      NULL,
      false,
@@ -191,11 +179,7 @@ const registry_entry_t g_security_entries[] = {
      offsetof(options_t, discovery_service_key),
      "",
      0,
-     "Discovery server public key for verification. Supports: raw base64 "
-     "public key (AAAAC3Nz...), "
-     "SSH/GPG key files, gpg:FINGERPRINT, github:USER[.gpg], "
-     "gitlab:USER[.gpg], "
-     "or HTTP(S) URLs like https://github.com/zfogg.[keys|gpg].",
+     OPTION_HELP_SECURITY_DISCOVERY_SERVICE_KEY,
      "SECURITY",
      NULL,
      false,
@@ -213,7 +197,7 @@ const registry_entry_t g_security_entries[] = {
      offsetof(options_t, require_server_identity),
      NULL,
      sizeof(bool),
-     "Require servers to provide signed Ed25519 identity.",
+     OPTION_HELP_SECURITY_REQUIRE_SERVER_IDENTITY,
      "SECURITY",
      NULL,
      false,
@@ -231,7 +215,7 @@ const registry_entry_t g_security_entries[] = {
      offsetof(options_t, require_client_identity),
      NULL,
      sizeof(bool),
-     "Require clients to provide signed Ed25519 identity.",
+     OPTION_HELP_SECURITY_REQUIRE_CLIENT_IDENTITY,
      "SECURITY",
      NULL,
      false,

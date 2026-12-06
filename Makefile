@@ -76,6 +76,10 @@ endif
 
 all: build
 
+.PHONY: templates
+templates: $(BUILD_DIR)/CMakeCache.txt
+	@env MAKEFLAGS= $(CMAKE) --build "$(BUILD_DIR)" --target ascii-chat-template-browser
+
 configure:
 	@echo "Configuring CMake (build type: $(CMAKE_BUILD_TYPE))..."
 	@env MAKEFLAGS= $(CMAKE) $(CONFIGURE_ARGS)

@@ -101,4 +101,17 @@
  * Authored code atlas files under `web/openai-sites/code-atlas/dist/` remain
  * eligible for formatting. Malva formats CSS embedded in markup. Git checks
  * out `.sh` files with LF line endings on every platform.
- */
+ *
+ * @section cmake_workflows_option_catalog Shared option catalog
+
+Edit config/option.json to change option descriptions, accepted enum spellings,
+and palette data shared by the native CLI, WASM, and browser. CMake builds the
+host Raplace tool from deps/replace with Cargo and renders the catalog during
+configure and build. The native and WASM build directories keep their own
+build/raplace archive and index. A prebuilt host tool can be selected with
+-DASCIICHAT_RAPLACE_EXECUTABLE=/path/to/raplace.
+
+Run @c make @c templates after editing the catalog to update the checked-in
+TypeScript snapshot used by browser-only builds. Commit the source data and
+the refreshed TypeScript together.
+*/

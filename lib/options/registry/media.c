@@ -15,6 +15,7 @@
  * @{
  */
 
+#include <raplace/help.inc>
 #include <ascii-chat/util/string.h>
 #include <math.h>
 #include <options/registry/common.h>
@@ -122,11 +123,7 @@ const registry_entry_t g_media_entries[] = {
      offsetof(options_t, media_file),
      "",
      0,
-     "Append a media file to the playback playlist (repeat --file/--url in "
-     "order). Stream from media file or stdin "
-     "(use '-' for stdin). Supported formats: see man ffmpeg-formats; codecs: "
-     "see man "
-     "ffmpeg-codecs.",
+     OPTION_HELP_MEDIA_FILE,
      "MEDIA",
      NULL,
      false,
@@ -144,12 +141,7 @@ const registry_entry_t g_media_entries[] = {
      offsetof(options_t, media_url),
      "",
      0,
-     "Append a network URL to the playback playlist (repeat --file/--url in "
-     "order). Direct HTTP/HTTPS/RTSP streams use "
-     "FFmpeg; complex sites (YouTube, TikTok, etc.) use "
-     "yt-dlp. Supported formats: see man ffmpeg-formats; codecs: see man "
-     "ffmpeg-codecs; sites: yt-dlp "
-     "https://github.com/yt-dlp/yt-dlp/blob/master/README.md#supported-sites.",
+     OPTION_HELP_MEDIA_URL,
      "MEDIA",
      NULL,
      false,
@@ -167,7 +159,7 @@ const registry_entry_t g_media_entries[] = {
      offsetof(options_t, media_loop),
      &default_media_loop_value,
      sizeof(bool),
-     "Loop single media or repeat the complete playlist.",
+     OPTION_HELP_MEDIA_LOOP,
      "MEDIA",
      NULL,
      false,
@@ -185,7 +177,7 @@ const registry_entry_t g_media_entries[] = {
      offsetof(options_t, pause),
      &default_pause_value,
      sizeof(bool),
-     "Start playback paused (toggle with spacebar, requires --file or --url).",
+     OPTION_HELP_MEDIA_PAUSE,
      "MEDIA",
      NULL,
      false,
@@ -203,8 +195,7 @@ const registry_entry_t g_media_entries[] = {
      offsetof(options_t, media_seek_timestamp),
      &default_media_seek_value,
      sizeof(double),
-     "Seek to timestamp before playback (format: seconds, MM:SS, or "
-     "HH:MM:SS.ms).",
+     OPTION_HELP_MEDIA_SEEK,
      "MEDIA",
      NULL,
      false,
@@ -222,10 +213,7 @@ const registry_entry_t g_media_entries[] = {
      offsetof(options_t, yt_dlp_options),
      NULL,
      sizeof(((options_t *)0)->yt_dlp_options),
-     "Arbitrary yt-dlp options passed to the extraction subprocess for URL "
-     "resolution. "
-     "Examples: --no-warnings or --proxy socks5://127.0.0.1:1080 or "
-     "--cookies-from-browser=firefox.",
+     OPTION_HELP_MEDIA_YT_DLP_OPTIONS,
      "MEDIA",
      NULL,
      false,
@@ -243,8 +231,7 @@ const registry_entry_t g_media_entries[] = {
      offsetof(options_t, video_codec),
      "auto",
      sizeof(((options_t *)0)->video_codec),
-     "Video codec: auto (default) tries HEVC, H.264, then raw RGB. Explicit "
-     "hevc, h264, or raw never falls back.",
+     OPTION_HELP_MEDIA_VIDEO_CODEC,
      "MEDIA",
      "CODEC",
      false,
@@ -267,8 +254,7 @@ const registry_entry_t g_media_entries[] = {
      offsetof(options_t, render_kitty),
      &default_render_kitty_value,
      sizeof(bool),
-     "Display a snapshot using Kitty graphics (requires --snapshot). Combine "
-     "with --render-file to save it.",
+     OPTION_HELP_MEDIA_RENDER_KITTY,
      "MEDIA",
      NULL,
      false,
@@ -288,11 +274,7 @@ const registry_entry_t g_media_entries[] = {
      offsetof(options_t, render_file),
      "",
      sizeof(((options_t *)0)->render_file),
-     "Render ASCII frames to stdout or video/image file. Use '-' for stdout; "
-     "extension determines format: "
-     ".mp4, .mov, .webm, .avi, .gif, .png, .jpg. Named files retain ASCII on "
-     "stdout and show terminal "
-     "progress while finishing; redirect stdout to hide it.",
+     OPTION_HELP_MEDIA_RENDER_FILE,
      "MEDIA",
      "PATH",
      false,
@@ -311,7 +293,7 @@ const registry_entry_t g_media_entries[] = {
      offsetof(options_t, render_theme),
      &default_render_theme_value,
      sizeof(int),
-     "Terminal color scheme for rendered output: dark, light, auto.",
+     OPTION_HELP_MEDIA_RENDER_THEME,
      "MEDIA",
      "THEME",
      false,
@@ -332,11 +314,7 @@ const registry_entry_t g_media_entries[] = {
      offsetof(options_t, render_font),
      "",
      sizeof(((options_t *)0)->render_font),
-     "Font for render-file output: bundled names (matrix or default), system "
-     "font names, or absolute .ttf/.otf path. "
-     "Default: default (bundled DejaVu Sans Mono). "
-     "Examples: matrix, default, JetBrains Mono, Nerd Font Mono, "
-     "/path/to/font.ttf.",
+     OPTION_HELP_MEDIA_RENDER_FONT,
      "MEDIA",
      "FONT",
      false,
@@ -355,8 +333,7 @@ const registry_entry_t g_media_entries[] = {
      offsetof(options_t, render_font_size),
      &default_render_font_size_value,
      sizeof(double),
-     "Font size in points for render-file output (default: 0, auto-scales "
-     "video; positive fractional sizes supported).",
+     OPTION_HELP_MEDIA_RENDER_FONT_SIZE,
      "MEDIA",
      "SIZE",
      false,

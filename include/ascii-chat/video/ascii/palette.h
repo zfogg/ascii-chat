@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ascii-chat/options/value.h>
+
 #include <ascii-chat/api.h>
 
 /**
@@ -183,7 +185,7 @@ typedef struct {
  *
  * @ingroup palette
  */
-#define PALETTE_CHARS_STANDARD "   ...',;:clodxkO0KXNWM"
+#define PALETTE_CHARS_STANDARD ASCIICHAT_PALETTE_CHARS_STANDARD
 
 /**
  * @brief Unicode block palette character string
@@ -192,7 +194,7 @@ typedef struct {
  *
  * @ingroup palette
  */
-#define PALETTE_CHARS_BLOCKS "   ░░▒▒▓▓██"
+#define PALETTE_CHARS_BLOCKS ASCIICHAT_PALETTE_CHARS_BLOCKS
 
 /**
  * @brief Digital/glitch palette character string
@@ -201,7 +203,7 @@ typedef struct {
  *
  * @ingroup palette
  */
-#define PALETTE_CHARS_DIGITAL "   -=≡≣▰▱◼"
+#define PALETTE_CHARS_DIGITAL ASCIICHAT_PALETTE_CHARS_DIGITAL
 
 /**
  * @brief Minimal ASCII palette character string
@@ -210,7 +212,7 @@ typedef struct {
  *
  * @ingroup palette
  */
-#define PALETTE_CHARS_MINIMAL "   .-+*#"
+#define PALETTE_CHARS_MINIMAL ASCIICHAT_PALETTE_CHARS_MINIMAL
 
 /**
  * @brief Cool ascending blocks palette character string
@@ -219,24 +221,15 @@ typedef struct {
  *
  * @ingroup palette
  */
-#define PALETTE_CHARS_COOL "   ▁▂▃▄▅▆▇█"
+#define PALETTE_CHARS_COOL ASCIICHAT_PALETTE_CHARS_COOL
 
 /** One evenly spaced tone per dot count, in increasing luminance order. */
-#define PALETTE_CHARS_BRAILLE "⠀⠁⢁⢑⢕⢝⣝⣟⣿"
+#define PALETTE_CHARS_BRAILLE ASCIICHAT_PALETTE_CHARS_BRAILLE
 
 /** Glyph candidates grouped by dot count. Intermediate groups retain diverse
  * shapes and the luminance ramp's representative. At 249 UTF-8 bytes, the
  * complete candidate set fits in a rendered frame's palette field. */
-#define PALETTE_CHARS_BRAILLE_GLYPH                                            \
-  "⠀"                                                                          \
-  "⠁⠂⠄⠈⠐⠠⡀⢀"                                                                   \
-  "⠃⠅⠆⠉⠊⠌⠘⠰⡐⡠⢁⢠⣀"                                                              \
-  "⠇⠋⠎⠖⠲⠴⡘⡡⡨⢑⢨⣁⣄"                                                              \
-  "⠏⠳⠼⡖⡙⡥⡪⢕⢦⢩⣃⣌⣰"                                                              \
-  "⠟⠯⡧⡺⡼⢏⢝⢫⣓⣖⣬⣱⣲"                                                              \
-  "⠿⡟⡯⡻⢟⢯⢾⣝⣧⣳⣵⣺⣼"                                                              \
-  "⡿⢿⣟⣯⣷⣻⣽⣾"                                                                   \
-  "⣿"
+#define PALETTE_CHARS_BRAILLE_GLYPH ASCIICHAT_BRAILLE_GLYPH
 
 /** Use the shape candidates when glyph matching a named Braille palette. */
 static inline const char *ascii_palette_for_glyphs(palette_type_t type,

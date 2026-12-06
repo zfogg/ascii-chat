@@ -1,0 +1,5 @@
+[[template]]
+root = "template"
+
+[data]
+option = "config/option.json"

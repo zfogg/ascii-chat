@@ -17,6 +17,7 @@ include(${CMAKE_SOURCE_DIR}/cmake/utils/Colors.cmake)
 
 function(check_and_init_git_submodules)
   set(REQUIRED_SUBMODULES
+      "deps/replace/Cargo.toml"
       "deps/ascii-chat-deps/bearssl/Makefile"
       "deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/Makefile"
       "deps/ascii-chat-deps/sokol/sokol_app.h"

@@ -382,7 +382,10 @@ asciichat_enable_analyzers_for_targets()
 # Note: Using include() instead of add_subdirectory() so defer/panic tooling
 # runs in the same scope as source variable definitions
 # =============================================================================
+include(${CMAKE_SOURCE_DIR}/cmake/init/Raplace.cmake)
+asciichat_configure_templates("${CMAKE_SOURCE_DIR}")
 include(${CMAKE_SOURCE_DIR}/lib/CMakeLists.txt)
+add_dependencies(ascii-chat-options ascii-chat-template)
 asciichat_sanitize_musl_include_properties()
 
 # =============================================================================
@@ -646,6 +649,7 @@ if(BUILD_WEB)
         "${WASM_SOURCE_DIR}"
         -DCMAKE_TOOLCHAIN_FILE=${EMSCRIPTEN_TOOLCHAIN_FILE}
         -DFETCHCONTENT_BASE_DIR=${WEB_FETCHCONTENT_BASE_DIR}
+        "-DASCIICHAT_RAPLACE_EXECUTABLE=${ASCIICHAT_RAPLACE_HOST}"
         -DASCIICHAT_DEPS_CACHE_ROOT=${ASCIICHAT_DEPS_CACHE_ROOT}
         -DASCIICHAT_DEPS_CACHE_DIR=${WEB_DEPS_CACHE_DIR}
         -DPARENT_CMAKE_BINARY_DIR=${CMAKE_BINARY_DIR}
