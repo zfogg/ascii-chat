@@ -178,6 +178,6 @@
  *
  * Source-to-source transformation tools for debugging and code quality.
  *
- * - @ref topic_defer "Defer Statements" - 🔄 Go/Zig-style defer statements for automatic cleanup
+ * - @ref topic_recast "Recast Transformations" - Scoped cleanup, C closures, and the build pipeline
  * - @ref topic_panic "Panic Instrumentation" - 🚨 Per-statement logging for crash debugging
  */
