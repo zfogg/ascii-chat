@@ -67,3 +67,6 @@
 [submodule "deps/ascii-chat-deps/cyaml"]
 	path = deps/ascii-chat-deps/cyaml
 	url = https://github.com/andrewmd5/cyaml.git
+[submodule "deps/replace"]
+	path = deps/replace
+	url = https://github.com/zfogg/raplace.git
