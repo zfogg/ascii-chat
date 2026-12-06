@@ -158,6 +158,8 @@ include(${CMAKE_SOURCE_DIR}/deps/cmake-utils/CacheLauncher.cmake)
 # Configure the shared compiler cache launcher after project() has enabled the
 # languages, before any project or dependency targets are created.
 cmake_utils_configure_cache_launcher()
+include(${CMAKE_SOURCE_DIR}/cmake/compilers/Sccache.cmake)
+configure_worktree_sccache()
 
 # This codebase has no C++ module units. Avoid scheduling module dependency
 # scans for ordinary C++ sources, which fail on the Windows Clang toolchain.
@@ -285,6 +287,10 @@ endif()
 # Compiler config
 # =============================================================================
 include(${CMAKE_SOURCE_DIR}/cmake/compilers/Detection.cmake)
+if(ASCIICHAT_WORKTREE_SCCACHE
+   AND NOT CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$")
+  configure_source_path_flags()
+endif()
 configure_base_compiler_flags()
 if(CMAKE_C_COMPILER_ID STREQUAL "Clang")
   configure_clang_post_project()
