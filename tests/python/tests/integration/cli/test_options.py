@@ -61,6 +61,83 @@ def test_config_create_filepath_confirms_overwrite(binary, tmp_path, test_enviro
     assert json.loads(output.read_text(encoding="utf-8")) == {}
 
 
+@pytest.mark.parametrize("answer", [None, "n", "y"])
+def test_config_create_confirms_format_mismatch(
+    binary, tmp_path, test_environment, answer
+):
+    output = tmp_path / "settings.json"
+    env = dict(test_environment, CLAUDECODE="1")
+    if answer is not None:
+        env["ASCII_CHAT_QUESTION_PROMPT_RESPONSE"] = answer
+    result = subprocess.run(
+        [str(binary), "--config-create", "yaml", str(output)],
+        cwd=tmp_path,
+        env=env,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        timeout=30,
+    )
+    if answer == "y":
+        assert result.returncode == 0, result.stderr.decode(errors="replace")
+        assert output.read_bytes().startswith(b"---")
+    else:
+        assert result.returncode != 0
+        assert not output.exists()
+
+
+@pytest.mark.parametrize(
+    ("extension", "siblings"),
+    [("toml", ("json", "yaml", "yml")), ("yml", ("yaml",))],
+)
+@pytest.mark.parametrize("answer", ["n", "y"])
+def test_config_create_confirms_neighboring_config(
+    binary, tmp_path, test_environment, extension, siblings, answer
+):
+    output = tmp_path / f"config.{extension}"
+    existing = [tmp_path / f"config.{suffix}" for suffix in siblings]
+    for path in existing:
+        path.write_bytes(b"original\n")
+    result = subprocess.run(
+        [str(binary), "--config-create", f"./{output.name}"],
+        cwd=tmp_path,
+        env=dict(
+            test_environment, CLAUDECODE="1", ASCII_CHAT_QUESTION_PROMPT_RESPONSE=answer
+        ),
+        capture_output=True,
+        timeout=30,
+    )
+    if answer == "y":
+        assert result.returncode == 0, result.stderr.decode(errors="replace")
+        assert output.read_bytes().startswith(b"#" if extension == "toml" else b"---")
+    else:
+        assert result.returncode != 0
+        assert not output.exists()
+    assert all(path.read_bytes() == b"original\n" for path in existing)
+
+
+@pytest.mark.parametrize(
+    ("format_name", "extension"), [("yaml", "yml"), ("yml", "yaml")]
+)
+def test_config_create_yaml_aliases_match_either_extension(
+    binary, tmp_path, test_environment, format_name, extension
+):
+    output = tmp_path / f"settings.{extension}"
+    existing = tmp_path / f"config.{extension}"
+    existing.write_bytes(b"original\n")
+    result = subprocess.run(
+        [str(binary), "--config-create", format_name, str(output)],
+        cwd=tmp_path,
+        env=dict(
+            test_environment, CLAUDECODE="1", ASCII_CHAT_QUESTION_PROMPT_RESPONSE="n"
+        ),
+        capture_output=True,
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stderr.decode(errors="replace")
+    assert output.read_bytes().startswith(b"---")
+    assert existing.read_bytes() == b"original\n"
+
+
 @pytest.mark.parametrize(("first", "second"), [("toml", "json"), ("yaml", "yml")])
 def test_config_discovery_rejects_distinct_extensions(
     binary, tmp_path, test_environment, first, second

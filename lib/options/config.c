@@ -28,6 +28,7 @@
 #include <libplatform/question.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
+#include <libplatform/util/string.h>
 #include <options/config.h>
 #include <options/enums.h>
 #include <options/options.h>
@@ -174,6 +175,59 @@ static bool config_write_template(FILE *output,
   return true;
 }
 
+static asciichat_error_t config_confirm_write(const char *path,
+                                             flags_config_format_t format) {
+  const char *filename = strrchr(path, PATH_DELIM);
+  filename = filename ? filename + 1 : path;
+  const char *extension = strrchr(filename, '.');
+  if (!extension || !extension[1])
+    return ASCIICHAT_OK;
+
+  char question[OPTIONS_CONFIG_QUESTION_BUFFER_SIZE];
+  if (format != FLAGS_CONFIG_AUTO &&
+      flags_config_format_from_path(filename) != format) {
+    const char *name = format == FLAGS_CONFIG_YAML   ? "YAML"
+                       : format == FLAGS_CONFIG_JSON ? "JSON"
+                                                     : "TOML";
+    safe_snprintf(question, sizeof(question),
+                  "The %s format conflicts with the '%s' file extension. "
+                  "Automatic loading uses the filename extension.\n\nWrite anyway",
+                  name, extension);
+    if (!ui_notice_confirm(UI_NOTICE_WARNING, question, 30))
+      return SET_ERRNO(ERROR_CONFIG, "User declined the format mismatch");
+  }
+
+  static const char *const names[] = {"config.toml", "config.json", "config.yaml",
+                                     "config.yml"};
+  char existing[sizeof("config.toml, config.json, config.yaml, config.yml")] = {0};
+  size_t used = 0;
+  for (size_t i = 0; i < sizeof(names) / sizeof(*names); ++i) {
+    const char *name = names[i];
+    if (platform_strcasecmp(extension, strchr(name, '.')) == 0)
+      continue;
+    char sibling[PLATFORM_MAX_PATH_LENGTH];
+    int length = safe_snprintf(sibling, sizeof(sibling), "%.*s%s",
+                               (int)(filename - path), path, name);
+    if (length < 0 || (size_t)length >= sizeof(sibling))
+      return SET_ERRNO(ERROR_CONFIG, "Configuration directory path is too long");
+    if (!platform_is_regular_file(sibling))
+      continue;
+    used += (size_t)safe_snprintf(existing + used, sizeof(existing) - used,
+                                  "%s%s", used ? ", " : "", name);
+  }
+
+  if (used) {
+    safe_snprintf(question, sizeof(question),
+                  "Config files with different extensions already exist in "
+                  "this directory: %s. Automatic discovery requires one "
+                  "config extension.\n\nWrite anyway",
+                  existing);
+    if (!ui_notice_confirm(UI_NOTICE_WARNING, question, 30))
+      return SET_ERRNO(ERROR_CONFIG, "User declined to write beside an existing config");
+  }
+  return ASCIICHAT_OK;
+}
+
 asciichat_error_t config_create_default_with_format(const char *config_path, flags_config_format_t format) {
   char *expanded_path = NULL;
   defer(SAFE_FREE(expanded_path));
@@ -196,6 +250,10 @@ asciichat_error_t config_create_default_with_format(const char *config_path, fla
     SAFE_FREE(expanded_path);
     expanded_path = validated_path;
     output_path = expanded_path;
+
+    asciichat_error_t confirmation = config_confirm_write(output_path, format);
+    if (confirmation != ASCIICHAT_OK)
+      return confirmation;
 
     struct stat st;
     if (stat(output_path, &st) == 0) {

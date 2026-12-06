@@ -295,7 +295,11 @@
  * is omitted or is `-`. With no arguments it writes TOML. A lone file path
  * selects the format by extension, with TOML as the fallback. When both
  * arguments are given, the format argument selects the output format.
- * Existing files require confirmation before they are overwritten.
+ * Existing files require confirmation before they are overwritten. The command
+ * also asks before writing a format that conflicts with the filename extension
+ * or writing beside a `config.toml`, `config.json`, `config.yaml`, or `config.yml`
+ * with a different extension. These prompts default to No. The `yaml` and `yml`
+ * format names work with either YAML extension.
  *
  * TOML templates provide commented settings. JSON and YAML templates start
  * with an empty mapping. Both approaches preserve runtime defaults until you
