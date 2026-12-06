@@ -94,6 +94,8 @@ static pid_t g_init_pid = -1;
  * @see options_state_destroy() - Clears g_options, this becomes fallback again
  */
 static options_t g_default_options = {
+    .mcp_transport = OPT_MCP_TRANSPORT_DEFAULT,
+    .http_origin = OPT_MCP_HTTP_ORIGIN_DEFAULT,
     // ========================================================================
     // Mode Detection (auto-detected, default here is uninitialized)
     // ========================================================================

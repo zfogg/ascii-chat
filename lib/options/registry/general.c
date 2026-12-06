@@ -49,7 +49,7 @@ const registry_entry_t g_general_entries[] = {
     {.long_name = "transport",
      .type = OPTION_TYPE_STRING,
      .offset = offsetof(options_t, mcp_transport),
-     .default_value = "stdio",
+     .default_value = OPT_MCP_TRANSPORT_DEFAULT,
      .default_value_size = OPTIONS_BUFF_SIZE,
      .help_text = "MCP transport: http or stdio (default). --server "
                   "independently restricts cloud capabilities.",
@@ -61,7 +61,7 @@ const registry_entry_t g_general_entries[] = {
     {.long_name = "http-origin",
      .type = OPTION_TYPE_STRING,
      .offset = offsetof(options_t, http_origin),
-     .default_value = "https://mcp.ascii-chat.com",
+     .default_value = OPT_MCP_HTTP_ORIGIN_DEFAULT,
      .default_value_size = OPTIONS_BUFF_SIZE,
      .help_text = "Allowed browser Origin for MCP HTTP requests.",
      .group = "MCP",

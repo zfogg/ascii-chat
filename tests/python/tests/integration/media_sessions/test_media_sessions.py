@@ -150,14 +150,11 @@ class MediaSessions(unittest.TestCase):
         document = tomllib.loads(template)
         self.assertIn("terminal", document)
         self.assertIn("network", document)
-        # The unified template includes other modes; select the terminal settings for mirror.
-        terminal = re.search(r"(?ms)^\[terminal\]\n.*?(?=^\[|\Z)", template)
-        assert terminal is not None
         configured = re.sub(
-            r"^width = \d+$", "width = 37", terminal[0], flags=re.MULTILINE
+            r"^# width = \d+$", "width = 37", template, flags=re.MULTILINE
         )
         configured = re.sub(
-            r"^height = \d+$", "height = 18", configured, flags=re.MULTILINE
+            r"^# height = \d+$", "height = 18", configured, flags=re.MULTILINE
         )
         path = self.root / "generated.toml"
         path.write_text(configured)

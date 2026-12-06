@@ -361,6 +361,7 @@ class Protocol(unittest.TestCase):
                 valid,
                 (key, address, result.stderr.decode(errors="replace")),
             )
+    def test_generated_and_legacy_configs_start_mcp(self):
         generated = self.directory / "generated.toml"
         created = subprocess.run(
             [str(self.binary), "--config-create", str(generated)],
@@ -368,13 +369,19 @@ class Protocol(unittest.TestCase):
             timeout=15,
         )
         self.assertEqual(created.returncode, 0)
-        result = subprocess.run(
-            [str(self.binary), "--config", str(generated), "mcp-server"],
-            input=b"",
-            capture_output=True,
-            timeout=15,
-        )
-        self.assertEqual(result.returncode, 0, result.stderr.decode(errors="replace"))
+        legacy = self.directory / "legacy-transport.toml"
+        legacy.write_text('[mcp]\ntransport = ""\n', encoding="utf-8")
+        for config_path in (generated, legacy):
+            with self.subTest(config=config_path.name):
+                result = subprocess.run(
+                    [str(self.binary), "--config", str(config_path), "mcp-server"],
+                    input=b"",
+                    capture_output=True,
+                    timeout=15,
+                )
+                self.assertEqual(
+                    result.returncode, 0, result.stderr.decode(errors="replace")
+                )
 
     def test_cancel_ping_and_diagnostic_stream(self):
         c = self.client(("--sync-state", "0.2"))

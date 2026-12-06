@@ -23,6 +23,7 @@
 #include <libflags/builder.h>
 #include <libflags/config.h>
 #include <libflags/explicit.h>
+#include <libflags/format.h>
 #include <libplatform/filesystem.h>
 #include <libplatform/question.h>
 #include <libplatform/system.h>
@@ -33,7 +34,6 @@
 #include <options/rcu.h>
 #include <options/registry/registry.h>
 #include <options/validation.h>
-#include <sys/stat.h>
 #include <util/string.h>
 
 #include <errno.h>
@@ -88,11 +88,85 @@ options_config_build_flags_schema(option_mode_bitmask_t mode_mask) {
 
 /** @} */
 
+static bool config_write_example_string(FILE *output, const char *value) {
+  if (fputc('"', output) == EOF)
+    return false;
+  for (const unsigned char *p = (const unsigned char *)value; *p; ++p) {
+    if (*p < 0x20 || *p == 0x7f) {
+      if (fprintf(output, "\\u%04x", (unsigned int)*p) < 0)
+        return false;
+    } else {
+      if ((*p == '"' || *p == '\\') && fputc('\\', output) == EOF)
+        return false;
+      if (fputc(*p, output) == EOF)
+        return false;
+    }
+  }
+  return fputs("\"\n", output) != EOF;
+}
+
+static bool config_write_template(FILE *output, const flags_context_t *context) {
+  if (fputs("# ascii-chat configuration file\n"
+            "# Leave entries commented to use the runtime defaults for your mode.\n"
+            "# Uncomment and edit the settings you want to override.\n",
+            output) == EOF)
+    return false;
+
+  const flags_schema_t *schema = flags_context_schema(context);
+  const char *group = "";
+  size_t group_length = 0;
+  for (size_t i = 0; i < schema->option_count; ++i) {
+    const flags_option_spec_t *option = &schema->options[i];
+    if (!option->config_key || option->behavior == FLAGS_BEHAVIOR_ACTION || strcmp(option->name, "config") == 0)
+      continue;
+
+    const char *separator = strchr(option->config_key, '.');
+    if (!separator)
+      continue;
+    size_t length = (size_t)(separator - option->config_key);
+    if (length != group_length || strncmp(group, option->config_key, length) != 0) {
+      group = option->config_key;
+      group_length = length;
+      if (fprintf(output, "\n[%.*s]\n", (int)group_length, group) < 0)
+        return false;
+    }
+
+    if (option->description) {
+      int description_length = (int)strcspn(option->description, "\r\n");
+      if (fprintf(output, "# %.*s\n", description_length, option->description) < 0)
+        return false;
+    }
+    if (fprintf(output, "# %s = ", separator + 1) < 0)
+      return false;
+
+    if (option->type == FLAGS_TYPE_CUSTOM) {
+      const char *example = option->enum_value_count ? option->enum_values[0] : "";
+      if (!config_write_example_string(output, example))
+        return false;
+      continue;
+    }
+
+    flags_value_t value = {0};
+    if (!flags_get(context, option->name, &value))
+      return false;
+    if (option->type == FLAGS_TYPE_STRING) {
+      if (!config_write_example_string(output, value.string ? value.string : ""))
+        return false;
+    } else {
+      char example[64] = {0};
+      if (option->type == FLAGS_TYPE_DOUBLE)
+        // Quoted numbers use the option's text parser and keep full precision.
+        snprintf(example, sizeof(example), "\"%.17g\"", value.number);
+      else
+        flags_format_default_value(option->type, &value, example, sizeof(example));
+      if (fprintf(output, "%s\n", example) < 0)
+        return false;
+    }
+  }
+  return true;
+}
+
 asciichat_error_t config_create_default(const char *config_path) {
-  /*
-   * The schema and serializer belong to libflags. ascii-chat only owns the
-   * application-specific destination policy and overwrite confirmation.
-   */
   char *expanded_path = NULL;
   defer(SAFE_FREE(expanded_path));
 
@@ -155,7 +229,14 @@ asciichat_error_t config_create_default(const char *config_path) {
     return SET_ERRNO(ERROR_CONFIG, "Failed to create configuration context");
   }
 
-  const bool written = flags_config_write_toml(context, output_path);
+  FILE *output = config_path && config_path[0] != '\0'
+                     ? platform_fopen("file_stream", output_path, "wb")
+                     : stdout;
+  bool written = output && config_write_template(output, context);
+  if (output == stdout)
+    written = fflush(output) == 0 && written;
+  else if (output)
+    written = fclose(output) == 0 && written;
   flags_destroy(context);
   flags_schema_builder_destroy(builder);
   if (!written)
@@ -198,7 +279,14 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode,
     return SET_ERRNO(ERROR_MEMORY, "Failed to create configuration context");
   }
 
+  // Older generated files used an empty transport as a placeholder.
+  char previous_transport[sizeof(opts->mcp_transport)];
+  SAFE_STRNCPY(previous_transport, opts->mcp_transport,
+               sizeof(previous_transport));
   const bool loaded = flags_config_load_toml(context, config_path);
+  if (!opts->mcp_transport[0])
+    SAFE_STRNCPY(opts->mcp_transport, previous_transport,
+                 sizeof(opts->mcp_transport));
   if (loaded && !flags_explicit_state_merge(context)) {
     flags_destroy_preserving_storage(context);
     flags_schema_builder_destroy(builder);

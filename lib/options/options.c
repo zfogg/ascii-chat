@@ -682,6 +682,10 @@ options_t options_t_new(void) {
   opts.enable_keepawake = OPT_ENABLE_KEEPAWAKE_DEFAULT;
   opts.disable_keepawake = OPT_DISABLE_KEEPAWAKE_DEFAULT;
   opts.no_check_update = OPT_NO_CHECK_UPDATE_DEFAULT;
+  SAFE_STRNCPY(opts.mcp_transport, OPT_MCP_TRANSPORT_DEFAULT,
+               sizeof(opts.mcp_transport));
+  SAFE_STRNCPY(opts.http_origin, OPT_MCP_HTTP_ORIGIN_DEFAULT,
+               sizeof(opts.http_origin));
 
   // ============================================================================
   // LOGGING CATEGORY - Binary-level logging and output control options

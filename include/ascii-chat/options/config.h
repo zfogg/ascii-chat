@@ -154,23 +154,14 @@ flags_schema_builder_t *
 options_config_build_flags_schema(option_mode_bitmask_t mode_mask);
 
 /**
- * @brief Create default configuration file with all default values
- * @param config_path Path to config file to create (NULL uses default location)
- * @param opts Options structure with values to write (use defaults for a
- * "default" config)
+ * @brief Create a TOML configuration template with commented settings
+ * @param config_path Path to config file to create (NULL writes to stdout)
  * @return ASCIICHAT_OK on success, error code on failure
  *
- * Creates a new configuration file at the specified path (or default location
- * if config_path is NULL) with all configuration options set to values from
- * opts.
- *
- * The created file includes:
- * - Version comment at the top (current ascii-chat version)
- * - All supported configuration sections with default values
- * - Comments explaining each option
+ * The generated settings are commented out to preserve runtime defaults.
  *
  * @note The function will create the directory structure if needed.
- * @note If the file already exists, it will not be overwritten (returns error).
+ * @note Overwriting an existing file requires confirmation.
  *
  * @ingroup config
  */
