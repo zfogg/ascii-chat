@@ -18,6 +18,7 @@
 #include <stdint.h>
 
 typedef struct browser_session browser_session_t;
+struct browser_transport;
 
 #ifdef __cplusplus
 extern "C" {
@@ -31,6 +32,8 @@ asciichat_error_t browser_session_start(browser_session_t *peer);
 void browser_session_set_connected(browser_session_t *peer, bool connected);
 void browser_session_destroy(browser_session_t *peer);
 bool browser_session_ready(browser_session_t *peer);
+/** Borrow the peer's transport for caller-driven record operations. */
+struct browser_transport *browser_session_transport(browser_session_t *peer);
 size_t browser_session_queued_bytes(const browser_session_t *peer);
 bool browser_session_writable(const browser_session_t *peer,
                               size_t additional_bytes);

@@ -202,6 +202,8 @@ endif()
 # WASM logging only for Emscripten builds
 if(EMSCRIPTEN)
   list(APPEND CORE_SRCS ${LIB_DIR}/log/wasm.c)
+else()
+  list(APPEND CORE_SRCS ${CMAKE_SOURCE_DIR}/rust/native/discovery.c)
 endif()
 
 # Apple unified logging (os_log) for macOS/iOS
@@ -683,7 +685,7 @@ set(_core_terminal_regex
 set(_core_ui_regex "[/\\\\](tui|ui)[/\\\\].*[.]c$")
 set(_core_session_regex "[/\\\\]src[/\\\\]common[/\\\\]session[/\\\\].*[.]c$")
 set(_core_discovery_regex
-    "[/\\\\](lib[/\\\\]discovery|src[/\\\\]discovery)[/\\\\].*[.]c$")
+    "[/\\\\](lib[/\\\\]discovery|src[/\\\\]discovery)[/\\\\].*[.]c$|[/\\\\]rust[/\\\\]native[/\\\\]discovery[.]c$")
 
 foreach(_core_module IN LISTS _CORE_MODULES)
   set(_module_sources "${CORE_SRCS}")
@@ -774,6 +776,7 @@ endif()
 # Module 10: Network (depends on: util, platform, crypto)
 # -----------------------------------------------------------------------------
 create_ascii_chat_module(ascii-chat-network "${NETWORK_SRCS}")
+target_include_directories(ascii-chat-network PRIVATE "${CMAKE_SOURCE_DIR}/src/common")
 if(WIN32 AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
   set_source_files_properties(
     "${LIB_DIR}/network/webrtc/ice_selected_pair.cpp"
