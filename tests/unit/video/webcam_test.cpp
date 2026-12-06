@@ -3,7 +3,6 @@
 #include <ascii-chat/video/terminal/ansi.h>
 #include <catch2/catch_test_macros.hpp>
 #include <math.h>
-#include <stdatomic.h>
 #include <string.h>
 TEST_CASE("webcam/test_pattern_deterministic_and_independent",
           "[webcam] [unit]") {

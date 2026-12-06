@@ -12,7 +12,6 @@
 #include <ascii-chat/video/ascii/simd/cells.h>
 #include <ascii-chat/video/terminal/ansi.h>
 #include <catch2/catch_test_macros.hpp>
-#include <stdatomic.h>
 #include <string.h>
 #if defined(ASCII_EMISSION_STANDALONE) && defined(__aarch64__)
 #include <sys/prctl.h>

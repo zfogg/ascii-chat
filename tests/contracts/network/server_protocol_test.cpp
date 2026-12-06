@@ -15,7 +15,6 @@
 #include <ascii-chat/video/rgba/video_frame.h>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
-#include <stdatomic.h>
 #include <string.h>
 
 atomic_t g_should_exit;

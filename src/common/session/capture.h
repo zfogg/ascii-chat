@@ -56,11 +56,12 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <ascii-chat/media/source.h>
+#include <ascii-chat/video/rgba/image.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
-#include <ascii-chat/media/source.h>
-#include <ascii-chat/video/rgba/image.h>
 
 /* ============================================================================
  * Session Capture Configuration

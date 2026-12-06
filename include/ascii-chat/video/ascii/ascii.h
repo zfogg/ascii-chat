@@ -549,6 +549,7 @@ char *get_lum_palette(void);
  * ============================================================================
  */
 
+#ifndef __cplusplus
 /**
  * @brief Print string to stdout
  * @param s String literal to print
@@ -563,6 +564,7 @@ char *get_lum_palette(void);
  * @ingroup video
  */
 #define print(s) fwrite(s, 1, sizeof(s) / sizeof((s)[0]), stdout)
+#endif
 
 /* ============================================================================
  * Terminal Operation Macros

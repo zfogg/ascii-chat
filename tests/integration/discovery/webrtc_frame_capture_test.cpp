@@ -1,5 +1,4 @@
 #include <catch2/catch_test_macros.hpp>
-#include <stdatomic.h>
 /**
  * @file webrtc_frame_capture_test.c
  * @brief Integration test for WebRTC frame capture via discovery service
