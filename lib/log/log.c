@@ -50,8 +50,8 @@
 
 int terminal_choose_log_fd(int level);
 
-#include <ascii-chat/debug/backtrace.h>
 #include <ascii-chat/common/sync.h>
+#include <ascii-chat/debug/backtrace.h>
 #include <ascii-chat/log/asan.h>
 #include <ascii-chat/log/colorize.h>
 #include <ascii-chat/log/format.h>
@@ -121,7 +121,7 @@ static struct log_system_t {
   uv_stat_t file_identity;
 #endif
   bool file_outage;
-  atomic_t current_size;              /* Track current file size */
+  atomic_t current_size; /* Track current file size */
 
   /* Terminal output control */
   atomic_t terminal_output_enabled; /* Control stderr output to terminal */
@@ -574,7 +574,8 @@ static void rotate_log_locked(void) {
   uv_stat_t source;
   if (log_file_stat(read_file, &source) != 0 ||
       !same_log_file(&source, &g_log.file_identity) ||
-      lseek(read_file, (off_t)(current_size - keep_size), SEEK_SET) == (off_t)-1) {
+      lseek(read_file, (off_t)(current_size - keep_size), SEEK_SET) ==
+          (off_t)-1) {
     platform_close(read_file);
     return;
   }
@@ -596,7 +597,8 @@ static void rotate_log_locked(void) {
   ssize_t bytes_read;
   size_t new_size = 0;
   while ((bytes_read = platform_read(read_file, buffer, sizeof(buffer))) > 0) {
-    if (platform_write_all(temp_file, buffer, (size_t)bytes_read) != (size_t)bytes_read) {
+    if (platform_write_all(temp_file, buffer, (size_t)bytes_read) !=
+        (size_t)bytes_read) {
       break;
     }
     new_size += (size_t)bytes_read;
@@ -609,7 +611,8 @@ static void rotate_log_locked(void) {
     // Windows may reject replacing the target while its descriptor is open.
     close_log_file_locked();
     uv_fs_t request;
-    int result = uv_fs_rename(NULL, &request, temp_filename, g_log.filename, NULL);
+    int result =
+        uv_fs_rename(NULL, &request, temp_filename, g_log.filename, NULL);
     uv_fs_req_cleanup(&request);
     if (result == 0) {
       int new_fd = open_log_file_locked(O_RDWR | O_APPEND, false);
@@ -617,11 +620,13 @@ static void rotate_log_locked(void) {
         char timestamp[LOG_TIMESTAMP_BUFFER_SIZE];
         get_current_time_formatted(timestamp);
         char marker[LOG_LOG_MSG_BUFFER_SIZE];
-        int marker_len = snprintf(marker, sizeof(marker),
-                                  "[%s] [INFO] Log tail-rotated (kept %zu bytes)\n",
-                                  timestamp, new_size);
+        int marker_len =
+            snprintf(marker, sizeof(marker),
+                     "[%s] [INFO] Log tail-rotated (kept %zu bytes)\n",
+                     timestamp, new_size);
         if (marker_len > 0 && (size_t)marker_len < sizeof(marker)) {
-          size_t written = platform_write_all(new_fd, marker, (size_t)marker_len);
+          size_t written =
+              platform_write_all(new_fd, marker, (size_t)marker_len);
           atomic_fetch_add_u64(&g_log.current_size, written);
         }
       }
@@ -875,7 +880,8 @@ asciichat_error_t log_set_json_file(const char *path) {
   atomic_store_int(&g_log.json_file, -1);
   unlock_log_file();
   return fd >= 0 ? ASCIICHAT_OK
-                 : SET_ERRNO(ERROR_FILE_OPERATION, "Failed to open JSON log: %s", path);
+                 : SET_ERRNO(ERROR_FILE_OPERATION,
+                             "Failed to open JSON log: %s", path);
 }
 
 void log_disable_file_output(void) {
@@ -1030,8 +1036,8 @@ static void write_log_file(bool json, log_file_writer_t write_record,
       outage = true;
     }
 
-    bool report = (outage && !g_log.file_outage) ||
-                  (persisted && g_log.file_outage);
+    bool report =
+        (outage && !g_log.file_outage) || (persisted && g_log.file_outage);
     g_log.file_outage = !persisted;
     char path[PLATFORM_MAX_PATH_LENGTH];
     if (report) {
@@ -1092,7 +1098,7 @@ typedef struct {
 static bool write_json_record(int fd, const void *record) {
   const log_json_record_t *entry = record;
   return log_json_write_record(fd, entry->level, entry->time_ns, entry->file,
-                                entry->line, entry->func, entry->message);
+                               entry->line, entry->func, entry->message);
 }
 
 static void write_to_json_file(log_level_t level, uint64_t time_ns,
@@ -1424,8 +1430,7 @@ static void notice_logv(ui_notice_severity_t severity, bool unfiltered,
       cursor += bytes;
     }
     g_notice_record_only = previous_record_only;
-    if ((unfiltered || level >= log_get_level()) &&
-        !log_json_enabled())
+    if ((unfiltered || level >= log_get_level()) && !log_json_enabled())
       output_notice(level, file, line, func);
   }
   g_notice_text = previous;
@@ -1935,7 +1940,8 @@ static void log_plain_stderr_internal_atomic(const char *fmt, va_list args,
   if (log_mmap_is_active()) {
     log_mmap_write(LOG_INFO, NULL, 0, NULL, "%s", log_buffer);
   } else {
-    write_plain_log_file("log_plain_stderr_msg", log_buffer, msg_len, add_newline);
+    write_plain_log_file("log_plain_stderr_msg", log_buffer, msg_len,
+                         add_newline);
   }
 
   // Terminal output (atomic state checks)
@@ -2011,7 +2017,8 @@ static void log_plain_stdout_internal_atomic(const char *fmt, va_list args,
   if (log_mmap_is_active()) {
     log_mmap_write(LOG_INFO, NULL, 0, NULL, "%s", log_buffer);
   } else {
-    write_plain_log_file("log_plain_stdout_msg", log_buffer, msg_len, add_newline);
+    write_plain_log_file("log_plain_stdout_msg", log_buffer, msg_len,
+                         add_newline);
   }
 
   // Terminal output (atomic state checks)

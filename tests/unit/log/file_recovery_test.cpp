@@ -19,7 +19,8 @@ struct LogRecoveryFixture {
   log_level_t level = log_get_level();
 
   LogRecoveryFixture() {
-    REQUIRE((platform_mkdtemp(temp, sizeof(temp), "log-recovery")) == (ASCIICHAT_OK));
+    REQUIRE((platform_mkdtemp(temp, sizeof(temp), "log-recovery")) ==
+            (ASCIICHAT_OK));
   }
 
   ~LogRecoveryFixture() {
@@ -33,11 +34,13 @@ struct LogRecoveryFixture {
 std::string read_log(const fs::path &path) {
   std::ifstream stream(path, std::ios::binary);
   REQUIRE(stream.is_open());
-  return {std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>()};
+  return {std::istreambuf_iterator<char>(stream),
+          std::istreambuf_iterator<char>()};
 }
 } // namespace
 
-TEST_CASE_METHOD(LogRecoveryFixture, "logging/recreates deleted live log paths", "[logging][log_recovery][unit]") {
+TEST_CASE_METHOD(LogRecoveryFixture, "logging/recreates deleted live log paths",
+                 "[logging][log_recovery][unit]") {
   const fs::path parent = fs::path(temp) / "logs" / "nested";
   const fs::path path = parent / "live.log";
   REQUIRE(fs::create_directories(parent));
@@ -48,9 +51,7 @@ TEST_CASE_METHOD(LogRecoveryFixture, "logging/recreates deleted live log paths",
   REQUIRE(read_log(path).find("record before deletion") != std::string::npos);
 
   REQUIRE(fs::remove(path));
-  SECTION("file only") {
-    REQUIRE(fs::is_directory(parent));
-  }
+  SECTION("file only") { REQUIRE(fs::is_directory(parent)); }
   SECTION("nested parents too") {
     REQUIRE(fs::remove(parent));
     REQUIRE(fs::remove(parent.parent_path()));
@@ -67,10 +68,12 @@ TEST_CASE_METHOD(LogRecoveryFixture, "logging/recreates deleted live log paths",
   CHECK(records.find("record before deletion") == std::string::npos);
   CHECK(records.find("first record after deletion") != std::string::npos);
   CHECK(records.find("second record after deletion\n") != std::string::npos);
-  CHECK(records.find("Log file was removed or replaced, reopened") != std::string::npos);
+  CHECK(records.find("Log file was removed or replaced, reopened") !=
+        std::string::npos);
 }
 
-TEST_CASE_METHOD(LogRecoveryFixture, "logging/reopens replacement JSON log", "[logging][log_recovery][unit]") {
+TEST_CASE_METHOD(LogRecoveryFixture, "logging/reopens replacement JSON log",
+                 "[logging][log_recovery][unit]") {
   const fs::path path = fs::path(temp) / "live.json";
   const fs::path old = fs::path(temp) / "moved.json";
   log_init(nullptr, LOG_INFO, false, false);
@@ -78,7 +81,8 @@ TEST_CASE_METHOD(LogRecoveryFixture, "logging/reopens replacement JSON log", "[l
   log_set_level(LOG_INFO);
   REQUIRE((log_set_json_file(path.string().c_str())) == (ASCIICHAT_OK));
   log_info("old JSON record");
-  REQUIRE(read_log(path).find("\"message\":\"old JSON record\"") != std::string::npos);
+  REQUIRE(read_log(path).find("\"message\":\"old JSON record\"") !=
+          std::string::npos);
   fs::rename(path, old);
   {
     std::ofstream replacement(path, std::ios::binary);
@@ -92,10 +96,13 @@ TEST_CASE_METHOD(LogRecoveryFixture, "logging/reopens replacement JSON log", "[l
   CHECK(records.find("\"message\":\"new JSON record\"") != std::string::npos);
   CHECK(records.find("\"level\":\"WARN\"") != std::string::npos);
   CHECK(read_log(old).find("new JSON record") == std::string::npos);
-  CHECK(ascii_otel_failure_operation(ERROR_FILE_OPERATION, nullptr) == ASCII_OTEL_FAILURE_FILESYSTEM);
+  CHECK(ascii_otel_failure_operation(ERROR_FILE_OPERATION, nullptr) ==
+        ASCII_OTEL_FAILURE_FILESYSTEM);
 }
 
-TEST_CASE_METHOD(LogRecoveryFixture, "logging/retries obstructed path with concurrent writers", "[logging][log_recovery][unit]") {
+TEST_CASE_METHOD(LogRecoveryFixture,
+                 "logging/retries obstructed path with concurrent writers",
+                 "[logging][log_recovery][unit]") {
   const fs::path parent = fs::path(temp) / "logs";
   const fs::path path = parent / "live.log";
   REQUIRE(fs::create_directory(parent));
@@ -122,14 +129,17 @@ TEST_CASE_METHOD(LogRecoveryFixture, "logging/retries obstructed path with concu
     two.join();
     REQUIRE(fs::is_regular_file(path));
     const std::string records = read_log(path);
-    CHECK(records.find("writer one cycle=" + std::to_string(cycle) + "\n") != std::string::npos);
-    CHECK(records.find("writer two cycle=" + std::to_string(cycle) + "\n") != std::string::npos);
+    CHECK(records.find("writer one cycle=" + std::to_string(cycle) + "\n") !=
+          std::string::npos);
+    CHECK(records.find("writer two cycle=" + std::to_string(cycle) + "\n") !=
+          std::string::npos);
     CHECK(records.find("during obstruction") == std::string::npos);
     REQUIRE(fs::remove(path));
   }
 }
 
-TEST_CASE_METHOD(LogRecoveryFixture, "logging/rotates the recovered text log", "[logging][log_recovery][unit]") {
+TEST_CASE_METHOD(LogRecoveryFixture, "logging/rotates the recovered text log",
+                 "[logging][log_recovery][unit]") {
   const fs::path path = fs::path(temp) / "rotated.log";
   log_init(path.string().c_str(), LOG_INFO, false, false);
   log_set_terminal_output(false);

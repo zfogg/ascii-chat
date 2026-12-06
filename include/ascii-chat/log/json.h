@@ -57,7 +57,8 @@ void log_json_write(int fd, log_level_t level, uint64_t time_nanoseconds,
                     const char *file, int line, const char *func,
                     const char *message);
 
-/** @internal Write a JSON record and report whether the full line reached fd. */
+/** @internal Write a JSON record and report whether the full line reached fd.
+ */
 bool log_json_write_record(int fd, log_level_t level, uint64_t time_nanoseconds,
                            const char *file, int line, const char *func,
                            const char *message);

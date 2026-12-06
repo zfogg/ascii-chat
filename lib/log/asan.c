@@ -42,9 +42,7 @@ __attribute__((constructor)) static void init_asan_error_reporting(void) {
   __asan_set_error_report_callback(asan_error_report_callback);
 }
 
-void sanitizer_log_set_fd(int fd) {
-  atomic_store_int(&g_sanitizer_fd, fd);
-}
+void sanitizer_log_set_fd(int fd) { atomic_store_int(&g_sanitizer_fd, fd); }
 #else
 void sanitizer_log_set_fd(int fd) { (void)fd; }
 #endif

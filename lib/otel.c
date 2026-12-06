@@ -957,9 +957,8 @@ void ascii_otel_error_code(asciichat_error_t code, const char *message) {
   ascii_otel_operation_t operation = ascii_otel_failure_operation(code, origin);
   if (operation == ASCII_OTEL_OPERATION_COUNT)
     return;
-  const char *category = operation == ASCII_OTEL_FAILURE_CRYPTO ? "crypto"
-                         : operation == ASCII_OTEL_FAILURE_PROTOCOL
-                             ? "protocol"
+  const char *category = operation == ASCII_OTEL_FAILURE_CRYPTO     ? "crypto"
+                         : operation == ASCII_OTEL_FAILURE_PROTOCOL ? "protocol"
                          : operation == ASCII_OTEL_FAILURE_FILESYSTEM
                              ? "filesystem"
                              : "discovery";
