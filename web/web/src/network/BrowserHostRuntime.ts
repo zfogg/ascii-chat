@@ -1,3 +1,4 @@
+import { getWasmSeed } from "@ascii-chat/shared/wasm";
 import { PacketType } from "../wasm/client";
 
 /** Keeps hosting off the UI thread and bounds raw video waiting for the worker. */
@@ -76,7 +77,7 @@ export class BrowserHostRuntime {
           this.deliveryCount = 0;
         }
       };
-      this.worker.postMessage({ kind: "init" });
+      this.worker.postMessage({ kind: "init", seed: getWasmSeed() });
     });
   }
   addClient(local = false): number {

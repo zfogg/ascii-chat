@@ -102,10 +102,7 @@ include(${_cmake_dir}/deps/RNNoise.cmake)
 set(LIB_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../lib)
 set(INCLUDE_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../include)
 set(DEPS_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../deps)
-set(LIBFLAGS_ROOT "${ASCIICHAT_DEPS_CACHE_ROOT}/libflags-src")
-if(NOT EXISTS "${LIBFLAGS_ROOT}/include/libflags/flags.h")
-  set(LIBFLAGS_ROOT "${ASCIICHAT_DEPS_CACHE_ROOT}/../libflags-src")
-endif()
+set(LIBFLAGS_ROOT "${DEPS_ROOT}/ascii-chat-deps/libflags")
 
 include(${_cmake_dir}/utils/SourceRoot.cmake)
 get_filename_component(
@@ -193,17 +190,24 @@ set(WASM_RENDERER_SRC
 set(LIBFLAGS_SOURCE_DIR "${LIBFLAGS_ROOT}")
 set(LIBFLAGS_LIBPLATFORM_SOURCE_DIR "${DEPS_ROOT}/ascii-chat-deps/libplatform")
 set(LIBFLAGS_TOMLC17_SOURCE_DIR "${DEPS_ROOT}/ascii-chat-deps/tomlc17")
+set(LIBFLAGS_CYAML_SOURCE_DIR "${DEPS_ROOT}/ascii-chat-deps/cyaml")
 set(LIBFLAGS_PCRE2_TARGET asciichat-pcre2)
+get_target_property(LIBFLAGS_PCRE2_INCLUDE_DIRS asciichat-pcre2
+                    INTERFACE_INCLUDE_DIRECTORIES)
+set(LIBFLAGS_UTF8PROC_TARGET asciichat-utf8proc)
+set(LIBFLAGS_YYJSON_INCLUDE_DIRS "${DEPS_ROOT}/ascii-chat-deps/yyjson/src")
+set(LIBFLAGS_YYJSON_TARGET asciichat-yyjson)
+add_library(asciichat-yyjson STATIC "${LIBFLAGS_YYJSON_INCLUDE_DIRS}/yyjson.c")
 add_library(
   libflags-tomlc17
   STATIC "${LIBFLAGS_TOMLC17_SOURCE_DIR}/src/tomlc17.c")
-target_compile_options(libflags-tomlc17 PRIVATE -pthread)
 
+include("${LIBFLAGS_ROOT}/cmake/LibflagsDependencies.cmake")
+libflags_configure_cyaml()
 include("${LIBFLAGS_ROOT}/cmake/LibflagsTarget.cmake")
 add_subdirectory(
   "${LIBFLAGS_ROOT}/lib" "${CMAKE_CURRENT_BINARY_DIR}/libflags"
   EXCLUDE_FROM_ALL)
-target_compile_options(flags PRIVATE -pthread)
 
 # Generated font data (created by cmake/targets/Fonts.cmake at configure time)
 # Fonts are generated in the parent build directory before WASM configure runs
@@ -260,7 +264,6 @@ set(LIB_SRC_COMMON
     ${LIB_ROOT}/buffer.c
     ${LIB_ROOT}/video/ascii/rle.c
     # Options system
-    ${LIB_ROOT}/../deps/ascii-chat-deps/yyjson/src/yyjson.c
     ${LIB_ROOT}/options/colorscheme.c
     ${LIB_ROOT}/options/options.c
     ${LIB_ROOT}/options/common.c
@@ -474,7 +477,7 @@ target_link_libraries(
   wasm-common
   PRIVATE
     asciichat-utf8proc asciichat-libsodium asciichat-pcre2 asciichat-vterm
-    libflags::flags)
+    libflags::libflags)
 
 # Live H.264 and HEVC use browser WebCodecs outside the Emscripten modules.
 

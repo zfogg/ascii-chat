@@ -2568,6 +2568,10 @@ asciichat_error_t options_init(int argc, char **argv) {
       return result;
     argv = filtered_argv;
   }
+#ifdef __EMSCRIPTEN__
+  // A module loaded without a URL seed still locks its clock seed at startup.
+  (void)ascii_random_seed_once(NULL, 0);
+#endif
   result = options_state_init();
   if (result != ASCIICHAT_OK) {
     return result;

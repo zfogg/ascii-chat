@@ -1,3 +1,4 @@
+import { getWasmSeed } from "@ascii-chat/shared/wasm";
 import { AUDIO_CHANNELS, AUDIO_SAMPLE_RATE, OPUS_FRAME_SAMPLES } from "./limits";
 export interface AudioCaptureOptions {
   bypass: boolean;
@@ -83,6 +84,7 @@ export class AudioCapture {
         worker.postMessage(
           {
             port: channel.port2,
+            seed: getWasmSeed(),
             bypass: options.bypass,
             sampleRate: context.sampleRate,
             encoderChannels: AUDIO_CHANNELS,

@@ -1,19 +1,17 @@
 // TypeScript bindings for emscripten-generated code.  Automatically generated at compile time.
 declare namespace RuntimeExports {
-  let HEAPU8: unknown;
+  let HEAPU8: Uint8Array;
   namespace FS {
     export let root: unknown;
     export let mounts: unknown[];
     export let devices: {};
     export let streams: unknown[];
     export let nextInode: number;
-    export let nameTable: unknown;
+    export let nameTable: unknown[];
     export let currentPath: string;
     export let initialized: boolean;
     export let ignorePermissions: boolean;
-    export let filesystems: unknown;
     export let syncFSRequests: number;
-    export let readFiles: {};
     export { ErrnoError };
     export { FSStream };
     export { FSNode };
@@ -38,7 +36,7 @@ declare namespace RuntimeExports {
       parent: unknown,
       name: unknown,
       mode: unknown,
-      rdev: unknown,
+      rdev?: unknown,
     ): unknown;
     export function destroyNode(node: unknown): void;
     export function isRoot(node: unknown): boolean;
@@ -51,7 +49,7 @@ declare namespace RuntimeExports {
     export function isFIFO(mode: unknown): boolean;
     export function isSocket(mode: unknown): boolean;
     export function flagsToPermissionString(flag: unknown): string;
-    export function nodePermissions(node: unknown, perms: unknown): 0 | 2;
+    export function nodePermissions(node: unknown, perms: unknown): unknown;
     export function mayLookup(dir: unknown): unknown;
     export function mayCreate(dir: unknown, name: unknown): unknown;
     export function mayDelete(
@@ -61,7 +59,6 @@ declare namespace RuntimeExports {
     ): unknown;
     export function mayOpen(node: unknown, flags: unknown): unknown;
     export function checkOpExists(op: unknown, err: unknown): unknown;
-    export let MAX_OPEN_FDS: number;
     export function nextfd(): number;
     export function getStreamChecked(fd: unknown): unknown;
     export function getStream(fd: unknown): unknown;
@@ -104,44 +101,49 @@ declare namespace RuntimeExports {
       ffree: number;
       fsid: number;
       flags: number;
-      namelen: number;
+      namelen: unknown;
     };
     export function create(path: unknown, mode?: number): unknown;
-    export function mkdir(path: unknown, mode?: number): unknown;
-    export function mkdirTree(path: unknown, mode: unknown): void;
-    export function mkdev(path: unknown, mode: unknown, dev: unknown): unknown;
+    export function mkdir(path: unknown, mode?: unknown): unknown;
+    export function mkdirTree(path: unknown, mode?: unknown): void;
+    export function mkdev(path: unknown, mode: unknown, dev?: unknown): unknown;
     export function symlink(oldpath: unknown, newpath: unknown): unknown;
+    export function link(
+      oldpath: unknown,
+      newpath: unknown,
+      flags: unknown,
+    ): unknown;
     export function rename(old_path: unknown, new_path: unknown): void;
     export function rmdir(path: unknown): void;
     export function readdir(path: unknown): unknown;
     export function unlink(path: unknown): void;
     export function readlink(path: unknown): unknown;
-    export function stat(path: unknown, dontFollow: unknown): unknown;
+    export function stat(path: unknown, dontFollow?: boolean): unknown;
     export function fstat(fd: unknown): unknown;
     export function lstat(path: unknown): unknown;
     export function doChmod(
       stream: unknown,
       node: unknown,
       mode: unknown,
-      dontFollow: unknown,
+      dontFollow?: boolean,
     ): void;
     export function chmod(
       path: unknown,
       mode: unknown,
-      dontFollow: unknown,
+      dontFollow?: boolean,
     ): void;
     export function lchmod(path: unknown, mode: unknown): void;
     export function fchmod(fd: unknown, mode: unknown): void;
     export function doChown(
       stream: unknown,
       node: unknown,
-      dontFollow: unknown,
+      dontFollow?: boolean,
     ): void;
     export function chown(
       path: unknown,
       uid: unknown,
       gid: unknown,
-      dontFollow: unknown,
+      dontFollow?: boolean,
     ): void;
     export function lchown(path: unknown, uid: unknown, gid: unknown): void;
     export function fchown(fd: unknown, uid: unknown, gid: unknown): void;
@@ -152,7 +154,12 @@ declare namespace RuntimeExports {
     ): void;
     export function truncate(path: unknown, len: unknown): void;
     export function ftruncate(fd: unknown, len: unknown): void;
-    export function utime(path: unknown, atime: unknown, mtime: unknown): void;
+    export function utime(
+      path: unknown,
+      atime: unknown,
+      mtime: unknown,
+      dontFollow?: boolean,
+    ): void;
     export function open(path: unknown, flags: unknown, mode?: number): unknown;
     export function close(stream: unknown): void;
     export function isClosed(stream: unknown): boolean;
@@ -166,15 +173,15 @@ declare namespace RuntimeExports {
       buffer: unknown,
       offset: unknown,
       length: unknown,
-      position: unknown,
+      position?: unknown,
     ): unknown;
     export function write(
       stream: unknown,
       buffer: unknown,
       offset: unknown,
       length: unknown,
-      position: unknown,
-      canOwn: unknown,
+      position?: unknown,
+      canOwn?: unknown,
     ): unknown;
     export function mmap(
       stream: unknown,
@@ -204,15 +211,15 @@ declare namespace RuntimeExports {
       error: unknown,
     ): void;
     export function staticInit(): void;
-    export function init(input: unknown, output: unknown, error: unknown): void;
+    export function init(
+      input?: unknown,
+      output?: unknown,
+      error?: unknown,
+    ): void;
     export function quit(): void;
-    export function findObject(
-      path: unknown,
-      dontResolveLastLink: unknown,
-    ): unknown;
     export function analyzePath(
       path: unknown,
-      dontResolveLastLink: unknown,
+      dontResolveLastLink?: boolean,
     ): {
       isRoot: boolean;
       exists: boolean;
@@ -227,44 +234,38 @@ declare namespace RuntimeExports {
     export function createPath(
       parent: unknown,
       path: unknown,
-      canRead: unknown,
-      canWrite: unknown,
+      canRead?: unknown,
+      canWrite?: unknown,
     ): unknown;
     export function createFile(
       parent: unknown,
       name: unknown,
       properties: unknown,
-      canRead: unknown,
-      canWrite: unknown,
+      canRead?: unknown,
+      canWrite?: unknown,
     ): unknown;
     export function createDataFile(
       parent: unknown,
       name: unknown,
-      data: unknown,
-      canRead: unknown,
-      canWrite: unknown,
-      canOwn: unknown,
+      data?: unknown,
+      canRead?: unknown,
+      canWrite?: unknown,
+      canOwn?: unknown,
     ): void;
     export function createDevice(
       parent: unknown,
       name: unknown,
-      input: unknown,
-      output: unknown,
+      input?: unknown,
+      output?: unknown,
     ): unknown;
     export function forceLoadFile(obj: unknown): boolean;
     export function createLazyFile(
       parent: unknown,
       name: unknown,
       url: unknown,
-      canRead: unknown,
-      canWrite: unknown,
+      canRead?: unknown,
+      canWrite?: unknown,
     ): unknown;
-    export function absolutePath(): void;
-    export function createFolder(): void;
-    export function createLink(): void;
-    export function joinPath(): void;
-    export function mmapAlloc(): void;
-    export function standardizePath(): void;
   }
 }
 declare class ErrnoError extends Error {
@@ -290,7 +291,7 @@ declare class FSNode {
   node_ops: {};
   stream_ops: {};
   readMode: number;
-  writeMode: number;
+  writeMode: unknown;
   mounted: unknown;
   parent: unknown;
   mount: unknown;
@@ -307,6 +308,18 @@ declare class FSNode {
   get write(): boolean;
   get isFolder(): unknown;
   get isDevice(): unknown;
+  addListener(
+    cb: unknown,
+    exclusive?: boolean,
+  ): {
+    listeners: unknown;
+    entry: {
+      cb: unknown;
+      exclusive: boolean;
+    };
+  };
+  notifyListeners(flags: unknown): void;
+  exclTurn: unknown;
 }
 interface WasmModule {}
 
@@ -369,9 +382,9 @@ export interface AsciiRendererBinding extends ClassHandle {
   render(_0: EmbindString, _1: number): Uint8ClampedArray;
 }
 
-type FacePixels = Uint8ClampedArray;
+export type FacePixels = Uint8ClampedArray;
 
-type FaceValues = Float32Array;
+export type FaceValues = Float32Array;
 
 export interface FaceFollowBinding extends ClassHandle {
   valid(): boolean;
@@ -382,7 +395,7 @@ export interface FaceFollowBinding extends ClassHandle {
   tick(_0: number, _1: boolean): FaceValues;
 }
 
-type PatternPixels = Uint8ClampedArray;
+export type PatternPixels = Uint8ClampedArray;
 
 export interface TestPatternBinding extends ClassHandle {
   valid(): boolean;
@@ -398,15 +411,15 @@ export interface TestPatternBinding extends ClassHandle {
   ): boolean;
 }
 
-type AudioSamples = Float32Array;
+export type AudioSamples = Float32Array;
 
-type PcmSamples = Int16Array;
+export type PcmSamples = Int16Array;
 
-type OpusBytes = Uint8Array;
+export type OpusBytes = Uint8Array;
 
-type NullableOpusBytes = Uint8Array | null;
+export type NullableOpusBytes = Uint8Array | null;
 
-type NullablePcmSamples = Int16Array | null;
+export type NullablePcmSamples = Int16Array | null;
 
 export interface AudioProcessorBinding extends ClassHandle {
   valid(): boolean;
@@ -434,9 +447,9 @@ export interface AudioSessionBinding extends ClassHandle {
   process(_0: AudioSamples, _1: AudioSamples): AudioSessionResult;
 }
 
-type PeerBytes = Uint8Array;
+export type PeerBytes = Uint8Array;
 
-type NullablePeerBytes = Uint8Array | null;
+export type NullablePeerBytes = Uint8Array | null;
 
 export interface BrowserSessionBinding extends ClassHandle {
   valid(): boolean;
@@ -447,7 +460,50 @@ export interface BrowserSessionBinding extends ClassHandle {
   processBatch(_0: ReadonlyArray<SessionEvent>): ReadonlyArray<SessionResult>;
 }
 
-type ClientBytes = Uint8Array;
+export type PacketTypes = Readonly<Record<string, number>>;
+export type ClientBytes = Uint8Array;
+export type WasmRecord = Record<string, unknown>;
+export interface RendererDimensions {
+  cols: number;
+  rows: number;
+  width: number;
+  height: number;
+}
+export interface MirrorFrameResult extends WasmRecord {
+  ok: boolean;
+  code: number;
+  message?: string;
+  retryable?: boolean;
+  text: string | null;
+  width: number;
+  height: number;
+  changed: boolean;
+}
+export interface AudioSessionResult {
+  code?: number;
+  samples?: Float32Array;
+  payload?: Uint8Array;
+}
+export type SessionEvent = WasmRecord;
+export interface SessionResult extends WasmRecord {
+  code?: number;
+  json?: string | null;
+  packetTypes?: Readonly<Record<string, number>>;
+  bytes?: Uint8Array;
+  decodeFailed?: boolean;
+}
+export interface ProtocolInfo extends WasmRecord {
+  packetTypes: Readonly<Record<string, number>>;
+}
+export interface PacketOutput {
+  type: number;
+  payload: Uint8Array;
+}
+export type PacketOutputList = ReadonlyArray<PacketOutput>;
+export interface HostPacket {
+  id: number;
+  bytes: Uint8Array;
+}
 
 export interface ClientSessionBinding extends ClassHandle {
   valid(): boolean;
@@ -459,15 +515,15 @@ export interface ClientSessionBinding extends ClassHandle {
   processBatch(_0: ReadonlyArray<SessionEvent>): ReadonlyArray<SessionResult>;
 }
 
-type KeyInput = Uint8Array;
+export type KeyInput = Uint8Array;
 
-type KeyParseResult = {
+export type KeyParseResult = {
   code: number;
   bytes: Uint8Array;
   frames: ErrorFrameResult[];
 };
 
-type ErrorFrameResult = {
+export type ErrorFrameResult = {
   code: number;
   message: string;
   file: string;
@@ -492,7 +548,7 @@ export interface AVStateBinding extends ClassHandle {
   finishStop(): void;
 }
 
-type DiscoverySnapshotValue = {
+export type DiscoverySnapshotValue = {
   state: number;
   terminal: boolean;
   error: string;
@@ -511,7 +567,7 @@ type DiscoverySnapshotValue = {
   };
 };
 
-type ProtocolBytes = Uint8Array;
+export type ProtocolBytes = Uint8Array;
 
 export interface DiscoveryBinding extends ClassHandle {
   valid(): boolean;
@@ -543,18 +599,18 @@ export interface BrowserHostBinding extends ClassHandle {
   receive(_0: number, _1: number, _2: ProtocolBytes): number;
 }
 
-type OptionsPatch = Record<string, number | string | boolean>;
+export type OptionsPatch = Record<string, number | string | boolean>;
 
-type OptionsSnapshot = {
+export type OptionsSnapshot = {
   revision: number;
   values: Record<string, number | string | boolean>;
 } | null;
 
 export interface OptionsBinding extends ClassHandle {}
 
-type RgbaBytes = Uint8Array | Uint8ClampedArray;
+export type RgbaBytes = Uint8Array | Uint8ClampedArray;
 
-type VisualizationSamples = Float32Array;
+export type VisualizationSamples = Float32Array;
 
 export interface MirrorFrameBinding extends ClassHandle {
   valid(): boolean;
@@ -659,6 +715,7 @@ interface EmbindModule {
   BrowserHostBinding: {
     new (): BrowserHostBinding;
   };
+  configureRandomSeed(_0: boolean, _1: EmbindString): number;
   OptionsBinding: {
     revision(): number;
     patch(_0: OptionsPatch, _1: number): number;

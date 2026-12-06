@@ -14,6 +14,7 @@ export default defineConfig({
     "session-ui.spec.ts",
     "mirror-file-upload.spec.ts",
     "wasm-assets.spec.ts",
+    "seed.spec.ts",
     "runtime-settings.spec.ts",
     "face-follow.spec.ts",
     "screen-sharing.spec.ts",

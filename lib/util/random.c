@@ -1,9 +1,11 @@
 #include <ascii-chat/util/random.h>
 #include <libplatform/time.h>
 #include <stdatomic.h>
+#include <string.h>
 
 static _Atomic uint64_t process_seed;
 static atomic_bool explicit_seed;
+static atomic_bool seed_locked;
 
 // SplitMix64 finalizer. Unsigned wraparound is part of the algorithm.
 #if defined(__clang__)
@@ -19,10 +21,10 @@ static uint64_t mix(uint64_t value) {
 #if defined(__clang__)
 __attribute__((no_sanitize("unsigned-integer-overflow")))
 #endif
-static uint64_t hash_text(const unsigned char *text) {
+static uint64_t hash_text(const unsigned char *text, size_t length) {
   uint64_t value = UINT64_C(14695981039346656037);
-  for (; *text; ++text)
-    value = (value ^ *text) * UINT64_C(1099511628211);
+  for (size_t i = 0; i < length; ++i)
+    value = (value ^ text[i]) * UINT64_C(1099511628211);
   return value;
 }
 
@@ -31,12 +33,24 @@ static uint64_t clock_seed(void) {
   return value ? value : UINT64_C(1);
 }
 
-void ascii_random_seed(const char *text) {
+static void select_seed(const char *text, size_t length) {
   uint64_t value =
-      text ? mix(hash_text((const unsigned char *)text)) : clock_seed();
+      text ? mix(hash_text((const unsigned char *)text, length)) : clock_seed();
   atomic_store_explicit(&process_seed, value ? value : UINT64_C(1),
                         memory_order_relaxed);
   atomic_store_explicit(&explicit_seed, text != 0, memory_order_relaxed);
+}
+
+void ascii_random_seed(const char *text) {
+  if (!atomic_load_explicit(&seed_locked, memory_order_relaxed))
+    select_seed(text, text ? strlen(text) : 0);
+}
+
+asciichat_error_t ascii_random_seed_once(const char *text, size_t length) {
+  if (atomic_exchange_explicit(&seed_locked, true, memory_order_relaxed))
+    return ERROR_INVALID_STATE;
+  select_seed(text, length);
+  return ASCIICHAT_OK;
 }
 
 bool ascii_random_seed_is_explicit(void) {

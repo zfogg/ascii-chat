@@ -167,7 +167,7 @@ self.onmessage = (event) => {
     .then(async () => {
       const message = event.data;
       if (message.kind === "init") {
-        await initClientWasm();
+        await initClientWasm({}, message.seed);
         clientModule = getClientModule();
         if (!clientModule) throw new Error("Client WASM module is unavailable");
         host = new clientModule.BrowserHostBinding();

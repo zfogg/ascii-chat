@@ -161,10 +161,10 @@ export interface ParsedPacket {
  * Called early to make help text available for Settings tooltips.
  * Safe to call multiple times - returns early if already loaded.
  */
-export async function ensureWasmModuleLoaded(): Promise<void> {
+export async function ensureWasmModuleLoaded(seed?: string | null): Promise<void> {
   if (wasmModule) return;
   if (moduleLoading) return moduleLoading;
-  moduleLoading = loadWasmModule();
+  moduleLoading = loadWasmModule(seed);
   try {
     await moduleLoading;
   } finally {
@@ -330,7 +330,7 @@ function parseKeyInWorker(
   });
 }
 
-async function loadWasmModule(): Promise<void> {
+async function loadWasmModule(seed?: string | null): Promise<void> {
   if (!globalThis.crossOriginIsolated) {
     throw new Error(
       "WASM requires cross-origin isolation. Serve this page with COOP: same-origin and COEP: require-corp.",
@@ -338,7 +338,7 @@ async function loadWasmModule(): Promise<void> {
   }
 
   console.log("[WASM] Loading module for help text...");
-  wasmModule = await createWasmModule<ClientModule>("client");
+  wasmModule = await createWasmModule<ClientModule>("client", {}, seed);
 
   if (!wasmModule) {
     throw new Error("Failed to load WASM module");
@@ -357,11 +357,12 @@ export function getClientWasmModule(): ClientModule | null {
  */
 export async function initClientWasm(
   options: ClientInitOptions = {},
+  seed?: string | null,
 ): Promise<void> {
   if (clientInitialized) return;
   if (clientInitialization) return clientInitialization;
 
-  clientInitialization = initializeClientWasm(options);
+  clientInitialization = initializeClientWasm(options, seed);
   try {
     await clientInitialization;
   } finally {
@@ -369,9 +370,9 @@ export async function initClientWasm(
   }
 }
 
-async function initializeClientWasm(options: ClientInitOptions): Promise<void> {
+async function initializeClientWasm(options: ClientInitOptions, seed?: string | null): Promise<void> {
   // Ensure WASM module is loaded first (may already be loaded by ensureWasmModuleLoaded)
-  await ensureWasmModuleLoaded();
+  await ensureWasmModuleLoaded(seed);
 
   if (!wasmModule) {
     throw new Error("WASM module failed to load");

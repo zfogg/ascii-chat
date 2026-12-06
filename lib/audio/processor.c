@@ -335,7 +335,8 @@ void audio_processor_destroy(audio_processor_t *p) {
     return;
   spectral_destroy(p->spectral_left);
   spectral_destroy(p->spectral_right);
-  rnnoise_destroy(p->rnnoise);
+  if (p->rnnoise)
+    rnnoise_destroy(p->rnnoise);
   p->rnnoise = NULL;
   p->spectral_left = NULL;
   SAFE_FREE(p);

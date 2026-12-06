@@ -1,4 +1,4 @@
-import type { ClientLikeKind } from "../../wasm/assetUrl";
+import { type ClientLikeKind, getWasmSeed } from "../../wasm/assetUrl";
 
 export interface RasterRequest {
   text: string;
@@ -15,6 +15,7 @@ export interface RasterResult {
 }
 export interface RasterWorkerRequest extends RasterRequest {
   clientLikeKind: ClientLikeKind;
+  seed: string | null | undefined;
 }
 /** Two rasters in flight and one replaceable newest frame; no stale-frame backlog. */
 export class RasterWorker {
@@ -22,6 +23,7 @@ export class RasterWorker {
     type: "module",
   });
   private inFlight = 0;
+  private sentInitialRequest = false;
   private pending: RasterRequest | null = null;
   private closed = false;
   constructor(
@@ -54,8 +56,10 @@ export class RasterWorker {
       {
         ...request,
         clientLikeKind: this.clientLikeKind,
+        seed: this.sentInitialRequest ? undefined : getWasmSeed(),
       } satisfies RasterWorkerRequest,
     );
+    this.sentInitialRequest = true;
   }
   close(): void {
     this.closed = true;

@@ -10,6 +10,7 @@ self.onmessage = async ({
   data,
 }: MessageEvent<{
   port: MessagePort;
+  seed?: string | null;
   bypass: boolean;
   sampleRate: number;
   encoderChannels: 1 | 2;
@@ -25,7 +26,7 @@ self.onmessage = async ({
     send({ error: error instanceof Error ? error.message : String(error) });
   };
   try {
-    module = await createWasmModule<DspModule>("client");
+    module = await createWasmModule<DspModule>("client", {}, data.seed);
     if (!module) throw new Error("Audio WASM did not initialize");
     session = new module.AudioSessionBinding(
       sampleRate,
