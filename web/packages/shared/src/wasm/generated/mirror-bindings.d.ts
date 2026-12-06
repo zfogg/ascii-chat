@@ -15,29 +15,19 @@ declare namespace RuntimeExports {
     export { ErrnoError };
     export { FSStream };
     export { FSNode };
-    export function lookupPath(
-      path: unknown,
-      opts?: {},
-    ):
-      | {
-          path: string;
-          node?: undefined;
-        }
-      | {
-          path: string;
-          node: unknown;
-        };
+    export function lookupPath(path: unknown, opts?: {}): {
+      path: string;
+      node?: undefined;
+    } | {
+      path: string;
+      node: unknown;
+    };
     export function getPath(node: unknown): unknown;
     export function hashName(parentid: unknown, name: unknown): number;
     export function hashAddNode(node: unknown): void;
     export function hashRemoveNode(node: unknown): void;
     export function lookupNode(parent: unknown, name: unknown): unknown;
-    export function createNode(
-      parent: unknown,
-      name: unknown,
-      mode: unknown,
-      rdev?: unknown,
-    ): unknown;
+    export function createNode(parent: unknown, name: unknown, mode: unknown, rdev?: unknown): unknown;
     export function destroyNode(node: unknown): void;
     export function isRoot(node: unknown): boolean;
     export function isMountpoint(node: unknown): boolean;
@@ -52,11 +42,7 @@ declare namespace RuntimeExports {
     export function nodePermissions(node: unknown, perms: unknown): unknown;
     export function mayLookup(dir: unknown): unknown;
     export function mayCreate(dir: unknown, name: unknown): unknown;
-    export function mayDelete(
-      dir: unknown,
-      name: unknown,
-      isdir: unknown,
-    ): unknown;
+    export function mayDelete(dir: unknown, name: unknown, isdir: unknown): unknown;
     export function mayOpen(node: unknown, flags: unknown): unknown;
     export function checkOpExists(op: unknown, err: unknown): unknown;
     export function nextfd(): number;
@@ -65,11 +51,7 @@ declare namespace RuntimeExports {
     export function createStream(stream: unknown, fd?: number): unknown;
     export function closeStream(fd: unknown): void;
     export function dupStream(origStream: unknown, fd?: number): unknown;
-    export function doSetAttr(
-      stream: unknown,
-      node: unknown,
-      attr: unknown,
-    ): void;
+    export function doSetAttr(stream: unknown, node: unknown, attr: unknown): void;
     export namespace chrdev_stream_ops {
       function open(stream: unknown): void;
       function llseek(): never;
@@ -81,11 +63,7 @@ declare namespace RuntimeExports {
     export function getDevice(dev: unknown): unknown;
     export function getMounts(mount: unknown): unknown[];
     export function syncfs(populate: unknown, callback: unknown): void;
-    export function mount(
-      type: unknown,
-      opts: unknown,
-      mountpoint: unknown,
-    ): unknown;
+    export function mount(type: unknown, opts: unknown, mountpoint: unknown): unknown;
     export function unmount(mountpoint: unknown): void;
     export function lookup(parent: unknown, name: unknown): unknown;
     export function mknod(path: unknown, mode: unknown, dev: unknown): unknown;
@@ -108,11 +86,7 @@ declare namespace RuntimeExports {
     export function mkdirTree(path: unknown, mode?: unknown): void;
     export function mkdev(path: unknown, mode: unknown, dev?: unknown): unknown;
     export function symlink(oldpath: unknown, newpath: unknown): unknown;
-    export function link(
-      oldpath: unknown,
-      newpath: unknown,
-      flags: unknown,
-    ): unknown;
+    export function link(oldpath: unknown, newpath: unknown, flags: unknown): unknown;
     export function rename(old_path: unknown, new_path: unknown): void;
     export function rmdir(path: unknown): void;
     export function readdir(path: unknown): unknown;
@@ -121,53 +95,22 @@ declare namespace RuntimeExports {
     export function stat(path: unknown, dontFollow?: boolean): unknown;
     export function fstat(fd: unknown): unknown;
     export function lstat(path: unknown): unknown;
-    export function doChmod(
-      stream: unknown,
-      node: unknown,
-      mode: unknown,
-      dontFollow?: boolean,
-    ): void;
-    export function chmod(
-      path: unknown,
-      mode: unknown,
-      dontFollow?: boolean,
-    ): void;
+    export function doChmod(stream: unknown, node: unknown, mode: unknown, dontFollow?: boolean): void;
+    export function chmod(path: unknown, mode: unknown, dontFollow?: boolean): void;
     export function lchmod(path: unknown, mode: unknown): void;
     export function fchmod(fd: unknown, mode: unknown): void;
-    export function doChown(
-      stream: unknown,
-      node: unknown,
-      dontFollow?: boolean,
-    ): void;
-    export function chown(
-      path: unknown,
-      uid: unknown,
-      gid: unknown,
-      dontFollow?: boolean,
-    ): void;
+    export function doChown(stream: unknown, node: unknown, dontFollow?: boolean): void;
+    export function chown(path: unknown, uid: unknown, gid: unknown, dontFollow?: boolean): void;
     export function lchown(path: unknown, uid: unknown, gid: unknown): void;
     export function fchown(fd: unknown, uid: unknown, gid: unknown): void;
-    export function doTruncate(
-      stream: unknown,
-      node: unknown,
-      len: unknown,
-    ): void;
+    export function doTruncate(stream: unknown, node: unknown, len: unknown): void;
     export function truncate(path: unknown, len: unknown): void;
     export function ftruncate(fd: unknown, len: unknown): void;
-    export function utime(
-      path: unknown,
-      atime: unknown,
-      mtime: unknown,
-      dontFollow?: boolean,
-    ): void;
+    export function utime(path: unknown, atime: unknown, mtime: unknown, dontFollow?: boolean): void;
     export function open(path: unknown, flags: unknown, mode?: number): unknown;
     export function close(stream: unknown): void;
     export function isClosed(stream: unknown): boolean;
-    export function llseek(
-      stream: unknown,
-      offset: unknown,
-      whence: unknown,
-    ): unknown;
+    export function llseek(stream: unknown, offset: unknown, whence: unknown): unknown;
     export function read(
       stream: unknown,
       buffer: unknown,
@@ -183,13 +126,7 @@ declare namespace RuntimeExports {
       position?: unknown,
       canOwn?: unknown,
     ): unknown;
-    export function mmap(
-      stream: unknown,
-      length: unknown,
-      position: unknown,
-      prot: unknown,
-      flags: unknown,
-    ): unknown;
+    export function mmap(stream: unknown, length: unknown, position: unknown, prot: unknown, flags: unknown): unknown;
     export function msync(
       stream: unknown,
       buffer: unknown,
@@ -205,22 +142,11 @@ declare namespace RuntimeExports {
     export function createDefaultDirectories(): void;
     export function createDefaultDevices(): void;
     export function createSpecialDirectories(): void;
-    export function createStandardStreams(
-      input: unknown,
-      output: unknown,
-      error: unknown,
-    ): void;
+    export function createStandardStreams(input: unknown, output: unknown, error: unknown): void;
     export function staticInit(): void;
-    export function init(
-      input?: unknown,
-      output?: unknown,
-      error?: unknown,
-    ): void;
+    export function init(input?: unknown, output?: unknown, error?: unknown): void;
     export function quit(): void;
-    export function analyzePath(
-      path: unknown,
-      dontResolveLastLink?: boolean,
-    ): {
+    export function analyzePath(path: unknown, dontResolveLastLink?: boolean): {
       isRoot: boolean;
       exists: boolean;
       error: number;
@@ -231,12 +157,7 @@ declare namespace RuntimeExports {
       parentPath: unknown;
       parentObject: unknown;
     };
-    export function createPath(
-      parent: unknown,
-      path: unknown,
-      canRead?: unknown,
-      canWrite?: unknown,
-    ): unknown;
+    export function createPath(parent: unknown, path: unknown, canRead?: unknown, canWrite?: unknown): unknown;
     export function createFile(
       parent: unknown,
       name: unknown,
@@ -252,12 +173,7 @@ declare namespace RuntimeExports {
       canWrite?: unknown,
       canOwn?: unknown,
     ): void;
-    export function createDevice(
-      parent: unknown,
-      name: unknown,
-      input?: unknown,
-      output?: unknown,
-    ): unknown;
+    export function createDevice(parent: unknown, name: unknown, input?: unknown, output?: unknown): unknown;
     export function forceLoadFile(obj: unknown): boolean;
     export function createLazyFile(
       parent: unknown,
@@ -308,10 +224,7 @@ declare class FSNode {
   get write(): boolean;
   get isFolder(): unknown;
   get isDevice(): unknown;
-  addListener(
-    cb: unknown,
-    exclusive?: boolean,
-  ): {
+  addListener(cb: unknown, exclusive?: boolean): {
     listeners: unknown;
     entry: {
       cb: unknown;
@@ -321,14 +234,10 @@ declare class FSNode {
   notifyListeners(flags: unknown): void;
   exclTurn: unknown;
 }
-interface WasmModule {}
+interface WasmModule {
+}
 
-type EmbindString =
-  | ArrayBuffer
-  | Uint8Array
-  | Uint8ClampedArray
-  | Int8Array
-  | string;
+type EmbindString = ArrayBuffer | Uint8Array | Uint8ClampedArray | Int8Array | string;
 export interface ClassHandle {
   isAliasOf(other: ClassHandle): boolean;
   delete(): void;
@@ -401,24 +310,15 @@ export interface TestPatternBinding extends ClassHandle {
   valid(): boolean;
   error(): number;
   close(): void;
-  render(
-    _0: number,
-    _1: number,
-    _2: number,
-    _3: number,
-    _4: boolean,
-    _5: PatternPixels,
-  ): boolean;
+  render(_0: number, _1: number, _2: number, _3: number, _4: boolean, _5: PatternPixels): boolean;
 }
 
 export type OptionsPatch = Record<string, number | string | boolean>;
 
-export type OptionsSnapshot = {
-  revision: number;
-  values: Record<string, number | string | boolean>;
-} | null;
+export type OptionsSnapshot = { revision: number; values: Record<string, number | string | boolean> } | null;
 
-export interface OptionsBinding extends ClassHandle {}
+export interface OptionsBinding extends ClassHandle {
+}
 
 export type RgbaBytes = Uint8Array | Uint8ClampedArray;
 export type WasmRecord = Record<string, unknown>;
@@ -471,18 +371,8 @@ export interface MirrorFrameBinding extends ClassHandle {
   error(): number;
   close(): void;
   reset(): void;
-  convert(
-    _0: RgbaBytes,
-    _1: number,
-    _2: number,
-    _3: boolean,
-  ): string | undefined;
-  processFrame(
-    _0: RgbaBytes,
-    _1: number,
-    _2: number,
-    _3: boolean,
-  ): MirrorFrameResult;
+  convert(_0: RgbaBytes, _1: number, _2: number, _3: boolean): string | undefined;
+  processFrame(_0: RgbaBytes, _1: number, _2: number, _3: boolean): MirrorFrameResult;
   transform(_0: RgbaBytes, _1: number, _2: number): number;
   submitAudio(_0: VisualizationSamples, _1: number): void;
   renderAudio(_0: number, _1: number, _2: number): string | undefined;
@@ -490,29 +380,23 @@ export interface MirrorFrameBinding extends ClassHandle {
 
 interface EmbindModule {
   SessionUiBinding: {
-    new (): SessionUiBinding;
-    new (_0: boolean): SessionUiBinding;
+    new(): SessionUiBinding;
+    new(_0: boolean): SessionUiBinding;
     setAudio(_0: number): number;
     fps(): number;
     volume(): number;
   };
   MirrorSessionBinding: {
-    new (_0: OptionsPatch): MirrorSessionBinding;
+    new(_0: OptionsPatch): MirrorSessionBinding;
   };
   AsciiRendererBinding: {
-    new (
-      _0: number,
-      _1: number,
-      _2: number,
-      _3: boolean,
-      _4: number,
-    ): AsciiRendererBinding;
+    new(_0: number, _1: number, _2: number, _3: boolean, _4: number): AsciiRendererBinding;
   };
   FaceFollowBinding: {
-    new (): FaceFollowBinding;
+    new(): FaceFollowBinding;
   };
   TestPatternBinding: {
-    new (_0: number, _1: number): TestPatternBinding;
+    new(_0: number, _1: number): TestPatternBinding;
   };
   configureRandomSeed(_0: boolean, _1: EmbindString): number;
   OptionsBinding: {
@@ -522,12 +406,10 @@ interface EmbindModule {
     help(_0: number, _1: EmbindString): string | undefined;
   };
   MirrorFrameBinding: {
-    new (): MirrorFrameBinding;
+    new(): MirrorFrameBinding;
     transformRequired(): number;
   };
 }
 
 export type MainModule = WasmModule & typeof RuntimeExports & EmbindModule;
-export default function MainModuleFactory(
-  options?: unknown,
-): Promise<MainModule>;
+export default function MainModuleFactory(options?: unknown): Promise<MainModule>;

@@ -131,6 +131,24 @@ describe("server upload targets", () => {
       encoder.destroy();
     }
   });
+  it("never encodes at the old size while a smaller server target is being probed", async () => {
+    const encoder = new H265Encoder(vi.fn(), "h264");
+    await encoder.initialize(320, 240, 30);
+    try {
+      const previous = FakeEncoder.instances[0]!;
+      FakeEncoder.isConfigSupported.mockImplementation(async (config) => ({
+        supported: false,
+        config,
+      }));
+      const target = { width: 32, height: 24, cover: false, generation: 7 };
+      expect(encoder.encode(frame(), 30, false, target)).toBe(true);
+      await vi.waitFor(() => expect(encoder.encode(frame(), 30, false, target)).toBe(false));
+      expect(previous.encode).not.toHaveBeenCalled();
+      expect(FakeEncoder.instances).toHaveLength(1);
+    } finally {
+      encoder.destroy();
+    }
+  });
 });
 
 describe("HEVC uploads", () => {

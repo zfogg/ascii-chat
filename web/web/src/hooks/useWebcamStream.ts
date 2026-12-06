@@ -30,7 +30,7 @@ import { resolveCameraDeviceId } from "../utils/mediaDevicePreferences";
 import { MEDIA_DEVICE_PREFERENCES_CHANGED, type MediaDevicePreferencesChange } from "../utils/mediaDevicePreferences";
 import { orientUpload } from "../utils/orientUpload";
 import { AVState } from "../wasm/AVState";
-import { ConnectionState, PacketType, supportsVideoUploadTarget } from "../wasm/client";
+import { ConnectionState, PacketType } from "../wasm/client";
 import { useVideoEncodings } from "./useVideoEncodings";
 
 // Helper to compute simple frame hash
@@ -121,6 +121,7 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
   const uniqueFrameCountRef = useRef(0);
   const videFrameUpdateCountRef = useRef(0); // Track actual VIDEO updates
 
+  const stoppedUploadTargetRef = useRef<ClientSession["videoUploadTarget"]>(undefined);
   const [isWebcamRunning, setIsWebcamRunning] = useState(false);
   const [captureRevision, setCaptureRevision] = useState(0);
 
@@ -141,6 +142,7 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
         wasRunning
         && clientRef.current?.getState() === ConnectionState.CONNECTED
       ) {
+        stoppedUploadTargetRef.current = clientRef.current.videoUploadTarget;
         try {
           clientRef.current.sendPacket(
             PacketType.STREAM_STOP,
@@ -217,6 +219,17 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
             ) {
               return;
             }
+            const state = conn.videoUploadTarget;
+            if (
+              conn.requiresVideoUploadTarget
+              && (!state?.target.width
+                || !state.target.height
+                || state.epoch !== uploadEpoch
+                || state === stoppedUploadTargetRef.current
+                || state.target.generation !== chunk.uploadGeneration)
+            ) {
+              return;
+            }
             try {
               conn.sendPacket(
                 codec === "hevc"
@@ -278,7 +291,7 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
           settings.matrixRain,
           conn.videoCodecCapabilities,
           settings.renderMode,
-          !conn.sendVideoFrame && supportsVideoUploadTarget(),
+          conn.requiresVideoUploadTarget,
         ),
       );
       uploadEpochRef.current = uploadEpoch;
@@ -378,6 +391,14 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
         if ((conn.getBufferedAmount?.() ?? 0) > 256 * 1024) return;
         const targetState = conn.videoUploadTarget;
         const target = targetState?.epoch === uploadEpoch ? targetState?.target : undefined;
+        if (
+          conn.requiresVideoUploadTarget
+          && (!target?.width
+            || !target.height
+            || targetState === stoppedUploadTargetRef.current)
+        ) {
+          return;
+        }
         let frame = fileFrame
           ?? captureFrame(
             drawVideo,
@@ -426,16 +447,20 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
               videoFrame = new VideoFrame(encoderCanvas, {
                 timestamp: Math.round(now * 1000),
               });
-              videoEncoderRef.current.encode(
-                videoFrame,
-                settings.targetFps,
-                clientRef.current?.needsKeyframe?.(
-                  videoEncoderRef.current.codec === "hevc"
-                    ? PacketType.IMAGE_FRAME_H265
-                    : PacketType.IMAGE_FRAME_H264,
-                ) ?? false,
-                target,
-              );
+              if (
+                videoEncoderRef.current.encode(
+                  videoFrame,
+                  settings.targetFps,
+                  clientRef.current?.needsKeyframe?.(
+                    videoEncoderRef.current.codec === "hevc"
+                      ? PacketType.IMAGE_FRAME_H265
+                      : PacketType.IMAGE_FRAME_H264,
+                  ) ?? false,
+                  target,
+                )
+              ) {
+                return;
+              }
             } catch (error) {
               const failedCodec = videoEncoderRef.current.codec;
               const failedLabel = videoEncoderRef.current.label;
@@ -470,10 +495,11 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
                     }
                   });
               }
+              return;
             } finally {
               videoFrame?.close();
             }
-            return;
+            // Use RGB24 for a target the selected codec cannot represent.
           }
 
           {
@@ -1079,6 +1105,7 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
       console.error("[Client] Error:", err);
       if (avState.current(generation)) {
         if (clientRef.current?.getState() === ConnectionState.CONNECTED) {
+          stoppedUploadTargetRef.current = clientRef.current.videoUploadTarget;
           try {
             clientRef.current.sendPacket(
               PacketType.STREAM_STOP,

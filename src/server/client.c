@@ -865,9 +865,9 @@ asciichat_error_t server_dispatch_packet(client_info_t *client,
   }
   generation = NET_TO_HOST_U32(generation);
   uint32_t previous = client->video_upload_generation_received;
-  if (generation < previous ||
+  if (!generation || generation < previous ||
       generation < client->video_upload_generation_floor ||
-      generation > atomic_load_u64(&client->video_upload_generation_sent) ||
+      generation != atomic_load_u64(&client->video_upload_generation_sent) ||
       (generation > previous && encoded && !keyframe))
     return ASCIICHAT_OK;
   asciichat_error_t result = acip_handle_server_packet(

@@ -133,51 +133,64 @@ acip_client_session_process_wire(acip_client_session_t *session,
 #define ACIP_HEVC_MIN_HEIGHT 180
 #define ACIP_HEVC_MAX_UPSCALED_EDGE 1280
 
-/* Keep the original frame on allocation failure. Codec-specific alignment
- * and decoder minimums are applied separately after this step. */
-static image_t *acip_downsize_upload(uint64_t target, const void *pixels,
-                                     uint32_t width, uint32_t height,
-                                     bool hevc) {
+/* Fit inside the grid envelope, or preserve the samples needed for a cover
+ * crop. */
+static asciichat_error_t acip_downsize_upload(uint64_t target,
+                                              const void *pixels,
+                                              uint32_t width, uint32_t height,
+                                              image_t **resized) {
   uint32_t target_width = (uint32_t)(target >> 16) & 0x7fff;
   uint32_t target_height = (uint16_t)target;
   bool cover = ((target >> 31) & 1) != 0;
-  if (!target_width || !target_height || !width || !height ||
-      width > IMAGE_MAX_WIDTH || height > IMAGE_MAX_HEIGHT)
-    return NULL;
+  if (!target_width || !target_height)
+    return ASCIICHAT_OK;
+  if (!width || !height || width > IMAGE_MAX_WIDTH || height > IMAGE_MAX_HEIGHT)
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid source dimensions for video upload");
   bool width_limits = target_width * height <= target_height * width;
   uint32_t scaled_width = width;
   uint32_t scaled_height = height;
   if (width_limits != cover) {
     if (target_width >= width)
-      return NULL;
+      return ASCIICHAT_OK;
     scaled_width = target_width;
     scaled_height = (height * target_width + width - 1) / width;
   } else {
     if (target_height >= height)
-      return NULL;
+      return ASCIICHAT_OK;
     scaled_height = target_height;
     scaled_width = (width * target_height + height - 1) / height;
   }
-  if (hevc && (scaled_width < ACIP_HEVC_MIN_WIDTH ||
-               scaled_height < ACIP_HEVC_MIN_HEIGHT)) {
-    if (width < ACIP_HEVC_MIN_WIDTH || height < ACIP_HEVC_MIN_HEIGHT)
-      return NULL;
-    if (ACIP_HEVC_MIN_WIDTH * height >= ACIP_HEVC_MIN_HEIGHT * width) {
-      scaled_width = ACIP_HEVC_MIN_WIDTH;
-      scaled_height = (height * scaled_width + width - 1) / width;
-    } else {
-      scaled_height = ACIP_HEVC_MIN_HEIGHT;
-      scaled_width = (width * scaled_height + height - 1) / height;
-    }
-    if (scaled_width == width && scaled_height == height)
-      return NULL;
-  }
   const image_t source = {
       .w = (int)width, .h = (int)height, .pixels = (rgb_pixel_t *)pixels};
-  image_t *resized = image_new(scaled_width, scaled_height);
-  if (resized)
-    image_resize_interpolation(&source, resized);
-  return resized;
+  *resized = image_new(scaled_width, scaled_height);
+  if (!*resized)
+    return SET_ERRNO(ERROR_MEMORY, "Could not allocate resized video upload");
+  image_resize_interpolation(&source, *resized);
+  return ASCIICHAT_OK;
+}
+
+static bool acip_upload_paused(uint64_t target) {
+  return (target >> 32) && !(target & UINT64_C(0x7fffffff));
+}
+
+static asciichat_error_t acip_send_raw_upload(acip_transport_t *transport,
+                                              const void *pixels,
+                                              uint32_t width, uint32_t height,
+                                              uint32_t pixel_format,
+                                              uint64_t target) {
+  if (target != atomic_load_u64(&transport->video_upload_target))
+    return ASCIICHAT_OK;
+  const image_frame_packet_t header = {
+      .width = HOST_TO_NET_U32(width),
+      .height = HOST_TO_NET_U32(height),
+      .pixel_format = HOST_TO_NET_U32(pixel_format),
+      .timestamp = HOST_TO_NET_U32((uint32_t)(target >> 32)),
+  };
+  socket_buffer_t slices[] = {{&header, sizeof(header)},
+                              {pixels, (size_t)width * height * 3}};
+  return packet_send_via_transportv(transport, PACKET_TYPE_IMAGE_FRAME, slices,
+                                    2, 0);
 }
 
 asciichat_error_t acip_send_image_frame(acip_transport_t *transport,
@@ -195,34 +208,26 @@ asciichat_error_t acip_send_image_frame(acip_transport_t *transport,
   }
 
   uint64_t target = atomic_load_u64(&transport->video_upload_target);
-  image_t *resized =
-      pixel_format == PIXEL_FORMAT_RGB
-          ? acip_downsize_upload(target, pixel_data, width, height, false)
-          : NULL;
+  if (acip_upload_paused(target))
+    return ASCIICHAT_OK;
+  image_t *resized = NULL;
   defer(image_destroy(resized));
-  if (resized) {
-    width = (uint32_t)resized->w;
-    height = (uint32_t)resized->h;
-    pixel_data = resized->pixels;
+  if (target >> 32) {
+    if (pixel_format != PIXEL_FORMAT_RGB)
+      return SET_ERRNO(ERROR_INVALID_PARAM,
+                       "Targeted video uploads require RGB24 pixels");
+    asciichat_error_t result =
+        acip_downsize_upload(target, pixel_data, width, height, &resized);
+    if (result != ASCIICHAT_OK)
+      return result;
   }
 
-  // Calculate pixel data size (3 bytes per pixel for RGB24)
-  size_t pixel_size = (size_t)width * height * 3;
-  log_dev("★ ACIP_SEND_IMAGE_FRAME: pixel_size=%zu", pixel_size);
-
-  // Create image frame packet header
-  image_frame_packet_t header;
-  header.width = HOST_TO_NET_U32(width);
-  header.height = HOST_TO_NET_U32(height);
-  header.pixel_format = HOST_TO_NET_U32(pixel_format);
-  header.compressed_size = 0;
-  header.checksum = 0;
-  header.timestamp = HOST_TO_NET_U32((uint32_t)(target >> 32));
-
-  socket_buffer_t slices[] = {{&header, sizeof(header)},
-                              {pixel_data, pixel_size}};
-  return packet_send_via_transportv(transport, PACKET_TYPE_IMAGE_FRAME, slices,
-                                    2, 0);
+  return resized
+             ? acip_send_raw_upload(transport, resized->pixels,
+                                    (uint32_t)resized->w, (uint32_t)resized->h,
+                                    pixel_format, target)
+             : acip_send_raw_upload(transport, pixel_data, width, height,
+                                    pixel_format, target);
 }
 
 /**
@@ -331,9 +336,14 @@ asciichat_error_t acip_send_image_frame_encoded(
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid compressed video send");
   uint64_t target = atomic_load_u64(&transport->video_upload_target);
   uint32_t generation = (uint32_t)(target >> 32);
-  image_t *upload = acip_downsize_upload(target, pixels, width, height,
-                                         codec == VIDEO_CODEC_H265);
+  if (acip_upload_paused(target))
+    return ASCIICHAT_OK;
+  image_t *upload = NULL;
   defer(image_destroy(upload));
+  asciichat_error_t result =
+      acip_downsize_upload(target, pixels, width, height, &upload);
+  if (result != ASCIICHAT_OK)
+    return result;
   if (upload) {
     width = (uint32_t)upload->w;
     height = (uint32_t)upload->h;
@@ -343,8 +353,22 @@ asciichat_error_t acip_send_image_frame_encoded(
       .w = (int)width, .h = (int)height, .pixels = (rgb_pixel_t *)pixels};
   image_t *resized = NULL;
   defer(image_destroy(resized));
-  asciichat_error_t result =
-      acip_prepare_encoded_image(&source, codec, &resized);
+  if (generation &&
+      (width < 2 || height < 2 ||
+       (codec == VIDEO_CODEC_H265 &&
+        (width < ACIP_HEVC_MIN_WIDTH || height < ACIP_HEVC_MIN_HEIGHT))))
+    return acip_send_raw_upload(transport, pixels, width, height,
+                                PIXEL_FORMAT_RGB, target);
+  if (generation && (width % 2 || height % 2)) {
+    // 4:2:0 alignment must stay within the server's sampling dimensions.
+    resized = image_new(width & ~1u, height & ~1u);
+    if (!resized)
+      return SET_ERRNO(ERROR_MEMORY,
+                       "Could not allocate an aligned video upload");
+    image_resize_interpolation(&source, resized);
+  } else if (!generation) {
+    result = acip_prepare_encoded_image(&source, codec, &resized);
+  }
   if (result != ASCIICHAT_OK)
     return result;
   if (resized) {
@@ -378,6 +402,8 @@ asciichat_error_t acip_send_image_frame_encoded(
   *encoding_failed = result != ASCIICHAT_OK;
   if (result != ASCIICHAT_OK || !size)
     return result;
+  if (target != atomic_load_u64(&transport->video_upload_target))
+    return ASCIICHAT_OK;
   if (!generation)
     return packet_send_via_transport(transport, type, workspace->data, size, 0);
   uint8_t *encoded = workspace->data;
