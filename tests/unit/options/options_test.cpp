@@ -30,6 +30,39 @@ static std::vector<char *> make_argv(std::initializer_list<const char *> args) {
   return result;
 }
 
+TEST_CASE("options/http_render_limits_are_available_in_both_server_modes",
+          "[unit][options][http_renderer]") {
+  for (const char *mode : {"api-server", "mcp-server"}) {
+    CAPTURE(mode);
+    auto argv = make_argv({mode, "--http-upload-limit=1.2 GiB",
+                           "--http-renderer-max-output=0.5Mb",
+                           "--http-renderer-max-frames", "17"});
+    REQUIRE(options_init(static_cast<int>(argv.size() - 1), argv.data()) ==
+            ASCIICHAT_OK);
+    const options_t *options = options_get();
+    REQUIRE(options != nullptr);
+    CHECK(options->http_upload_limit == 1288490188);
+    CHECK(options->http_renderer_max_output == 500000);
+    CHECK(options->http_renderer_max_frames == 17);
+  }
+}
+
+TEST_CASE("options/http_render_limits_are_rejected_outside_http_modes",
+          "[unit][options][http_renderer]") {
+  for (const char *mode :
+       {"mirror", "server", "client", "discovery", "discovery-service"}) {
+    for (const char *flag :
+         {"--http-upload-limit", "--http-renderer-max-output",
+          "--http-renderer-max-frames"}) {
+      CAPTURE(mode, flag);
+      auto argv = make_argv({mode, flag, "1024"});
+      CHECK(options_init(static_cast<int>(argv.size() - 1), argv.data()) !=
+            ASCIICHAT_OK);
+      CLEAR_ERRNO_ALL();
+    }
+  }
+}
+
 // Helper function to save and restore RCU options state for test isolation
 // Use the full options_t struct instead of a custom backup struc
 typedef options_t options_backup_t;

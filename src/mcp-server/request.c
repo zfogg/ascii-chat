@@ -175,7 +175,8 @@ static void file_properties(yyjson_mut_doc *d, yyjson_mut_val *s, bool local) {
              "Local media path. Mutually exclusive with data_base64.");
   property(d, s, "data_base64", "string",
            "Base64 encoded media bytes; client must read/encode the file. "
-           "Maximum decoded size 16 MiB.");
+           "Maximum decoded size defaults to 1 GiB. Configurable with "
+           "--http-upload-limit.");
   property(d, s, "mime_type", "string",
            "Media MIME type, e.g. image/png, video/mp4, audio/wav.");
 }
@@ -199,14 +200,15 @@ yyjson_mut_val *mcp_tools_schema(yyjson_mut_doc *d, const mcp_policy_t *p) {
     yyjson_mut_obj_add_str(d, tool, "description", descs[i]);
     yyjson_mut_obj_add_val(d, props, "options", options_schema(d, p));
     property(d, s, "timeout_ms", "integer",
-             "Maximum job time, 1000–60000 ms; default 45000.");
-    if (p->restricted && p->hosted) {
+             "Maximum job time, 1000–900000 ms; default 900000.");
+    {
       property(d, s, "output_format", "string",
                "Output format: png, jpg, jpeg, bmp, webp, gif, mp4, mov, mkv, "
                "webm, avi, flv, ogv, ogg or 3gp. "
                "Defaults to png for a single frame or mp4 for a timed or "
                "continuous render. GIF renders media to EOF "
-               "unless snapshot or snapshot-delay is specified.");
+               "unless snapshot or snapshot-delay is specified. Available for "
+               "hosted downloads and base64 output.");
       yyjson_mut_val *available = yyjson_mut_arr(d);
       for (size_t format_index = 0; mcp_output_formats[format_index];
            ++format_index)
@@ -220,10 +222,11 @@ yyjson_mut_val *mcp_tools_schema(yyjson_mut_doc *d, const mcp_policy_t *p) {
       property(d, s, "output_path", "string",
                "Save rendered ASCII art as an image/video, selected by "
                "extension. Existing files are never replaced.");
-    property(d, s, "output", "string",
-             "Output mode: text or files. Defaults to text unless output_path "
-             "is supplied.");
-    const char *output_modes[] = {"text", "files", NULL};
+    property(
+        d, s, "output", "string",
+        "Output mode: text, files, or base64. Base64 is limited to 0.5 MB. "
+        "Restricted HTTP mode defaults to a temporary download.");
+    const char *output_modes[] = {"text", "files", "base64", NULL};
     enum_strings(d, yyjson_mut_obj_get(props, "output"), output_modes);
     if (i == MCP_FILE)
       file_properties(d, s, !p->restricted);
@@ -283,6 +286,10 @@ yyjson_mut_val *mcp_tools_schema(yyjson_mut_doc *d, const mcp_policy_t *p) {
     property(d, out, "ascii", "string",
              "Rendered text; saved media may have no terminal text.");
     property(d, out, "elapsed_ms", "integer", "Worker wall-clock duration.");
+    property(d, out, "data_base64", "string",
+             "Encoded media for output=base64.");
+    property(d, out, "mime_type", "string",
+             "Media type of the base64 payload.");
     if (p->restricted && p->hosted) {
       property(d, out, "download_url", "string",
                "Temporary URL for the rendered file.");
@@ -321,7 +328,7 @@ yyjson_mut_val *mcp_tools_schema(yyjson_mut_doc *d, const mcp_policy_t *p) {
 static asciichat_error_t arg(http_renderer_process_request_t *r,
                              const char *value) {
   if (r->argc >= MCP_REQUEST_ARGV_CAPACITY - MCP_REQUEST_RESERVED_ARGS ||
-      strlen(value) > MCP_MAX_INPUT)
+      strlen(value) > MCP_MAX_INPUT_DEFAULT)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Too many or oversized options");
   r->argv[r->argc++] = platform_strdup(value);
   r->argv[r->argc] = NULL;
@@ -387,8 +394,7 @@ static asciichat_error_t source_file(const mcp_policy_t *p, yyjson_val *a,
     SAFE_STRNCPY(r->source_path, yyjson_get_str(path), sizeof(r->source_path));
     return option(r, "file", yyjson_get_str(path));
   }
-  if (!yyjson_is_str(data) || yyjson_get_len(data) == 0 ||
-      yyjson_get_len(data) > MCP_MAX_INPUT - 4096)
+  if (!yyjson_is_str(data) || yyjson_get_len(data) == 0)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid or oversized base64 media");
   if (mime && !yyjson_is_str(mime))
     return SET_ERRNO(ERROR_INVALID_PARAM, "mime_type must be a string");
@@ -398,15 +404,19 @@ static asciichat_error_t source_file(const mcp_policy_t *p, yyjson_val *a,
     return err;
   char file[PLATFORM_MAX_PATH_LENGTH];
   SAFE_SNPRINTF(file, sizeof(file), "%s/media", r->upload_dir);
+  size_t limit = p->upload_limit ? p->upload_limit : MCP_UPLOAD_LIMIT_DEFAULT;
   size_t cap = yyjson_get_len(data) / 4 * 3 + 3, len = 0;
+  if (cap > limit)
+    cap = limit;
   unsigned char *bytes = SAFE_MALLOC(cap, unsigned char *);
   int rc =
       sodium_base642bin(bytes, cap, yyjson_get_str(data), yyjson_get_len(data),
                         "\r\n\t ", &len, NULL, sodium_base64_VARIANT_ORIGINAL);
-  if (rc || !len || len > 16 * 1024 * 1024) {
+  if (rc || !len) {
     SAFE_FREE(bytes);
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Invalid base64 or media exceeds 16 MiB");
+    return SET_ERRNO(
+        ERROR_INVALID_PARAM,
+        "Invalid base64 or media exceeds the configured upload limit");
   }
   FILE *f = platform_fopen("mcp-upload", file, "wb");
   if (!f) {
@@ -494,10 +504,14 @@ asciichat_error_t mcp_request_parse(const mcp_policy_t *p, mcp_tool_t tool,
                                     http_renderer_process_request_t *r) {
   memset(r, 0, sizeof(*r));
   r->output_type = HTTP_RENDER_OUTPUT_TEXT;
+  r->max_frames =
+      p->max_frames ? p->max_frames : HTTP_RENDERER_MAX_FRAMES_DEFAULT;
+  r->max_output_bytes = p->max_output_bytes ? p->max_output_bytes
+                                            : HTTP_RENDERER_MAX_OUTPUT_DEFAULT;
   r->options.width = 100;
   r->options.height = 40;
   r->options.color_mode = TERM_COLOR_NONE;
-  r->timeout_ms = 45000;
+  r->timeout_ms = HTTP_RENDERER_TIMEOUT_MS_DEFAULT;
   r->argv = SAFE_CALLOC(MCP_REQUEST_ARGV_CAPACITY, sizeof(char *), char **);
   static const char *const fields[] = {
       "path",          "data_base64",  "mime_type",
@@ -529,8 +543,8 @@ asciichat_error_t mcp_request_parse(const mcp_policy_t *p, mcp_tool_t tool,
   yyjson_val *timeout = mcp_get(a, "timeout_ms");
   if (timeout) {
     if (!yyjson_is_int(timeout) || yyjson_get_sint(timeout) < 1000 ||
-        yyjson_get_sint(timeout) > 60000)
-      return SET_ERRNO(ERROR_INVALID_PARAM, "timeout_ms must be 1000–60000");
+        yyjson_get_sint(timeout) > HTTP_RENDERER_TIMEOUT_MS_DEFAULT)
+      return SET_ERRNO(ERROR_INVALID_PARAM, "timeout_ms must be 1000–900000");
     r->timeout_ms = (unsigned)yyjson_get_uint(timeout);
   }
   char exe[PLATFORM_MAX_PATH_LENGTH];
@@ -544,8 +558,15 @@ asciichat_error_t mcp_request_parse(const mcp_policy_t *p, mcp_tool_t tool,
              *output_mode = mcp_get(a, "output");
   if (output_mode && (!yyjson_is_str(output_mode) ||
                       (strcmp(yyjson_get_str(output_mode), "text") &&
-                       strcmp(yyjson_get_str(output_mode), "files"))))
-    return SET_ERRNO(ERROR_INVALID_PARAM, "output must be text or files");
+                       strcmp(yyjson_get_str(output_mode), "files") &&
+                       strcmp(yyjson_get_str(output_mode), "base64"))))
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "output must be text, files, or base64");
+  r->inline_base64 =
+      output_mode && !strcmp(yyjson_get_str(output_mode), "base64");
+  if (r->inline_base64 && output_value)
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "output=base64 cannot be combined with output_path");
   if (output_mode && !strcmp(yyjson_get_str(output_mode), "text") &&
       output_value)
     return SET_ERRNO(ERROR_INVALID_PARAM,
@@ -769,10 +790,10 @@ asciichat_error_t mcp_request_parse(const mcp_policy_t *p, mcp_tool_t tool,
   if (tool != MCP_WEBCAM && tool != MCP_VISUALIZATION && !test_audio)
     option(r, "audio-capture-source", "media");
   yyjson_val *format = mcp_get(a, "output_format");
-  if (format && (!p->restricted || !p->hosted))
+  if (format && !r->inline_base64 && (!p->restricted || !p->hosted))
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "output_format is available only in HTTP server mode");
-  if (p->restricted && p->hosted) {
+  if ((p->restricted && p->hosted) || r->inline_base64) {
     const char *ext = format && yyjson_is_str(format) ? yyjson_get_str(format)
                       : (yyjson_is_false(mcp_get(opts, "snapshot")) ||
                          yyjson_get_num(mcp_get(opts, "snapshot-delay")) > 0)
@@ -781,6 +802,19 @@ asciichat_error_t mcp_request_parse(const mcp_policy_t *p, mcp_tool_t tool,
     if ((format && !yyjson_is_str(format)) || !mcp_output_mime(ext) ||
         !output_format_available(ext))
       return SET_ERRNO(ERROR_INVALID_PARAM, "Unsupported output_format");
+    if (r->inline_base64) {
+      err = platform_mkdtemp(r->stage_dir, sizeof(r->stage_dir),
+                             "ascii-mcp-base64");
+      if (err)
+        return err;
+      int length = safe_snprintf(r->stage_file, sizeof(r->stage_file),
+                                 "%s/render.%s", r->stage_dir, ext);
+      if (length < 0 || (size_t)length >= sizeof(r->stage_file))
+        return SET_ERRNO(ERROR_INVALID_PARAM, "Inline output path is too long");
+      r->output_type = HTTP_RENDER_OUTPUT_FILE;
+      SAFE_STRNCPY(r->mime_type, mcp_output_mime(ext), sizeof(r->mime_type));
+      return option(r, "render-file", r->stage_file);
+    }
     unsigned char random[16];
     char token[33], path[PLATFORM_MAX_PATH_LENGTH];
     randombytes_buf(random, sizeof(random));

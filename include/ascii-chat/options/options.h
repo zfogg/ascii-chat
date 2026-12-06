@@ -643,6 +643,12 @@ extern "C" {
 /** MCP HTTP listener port. */
 #define OPT_MCP_PORT_DEFAULT 27228
 #define OPT_MCP_TRANSPORT_DEFAULT "stdio"
+#define HTTP_RENDERER_MAX_OUTPUT_DEFAULT 1000000000u
+#define HTTP_RENDERER_MAX_INLINE_OUTPUT_DEFAULT 500000u
+#define HTTP_RENDERER_MAX_TEXT_OUTPUT_DEFAULT (8u * 1024u * 1024u)
+#define HTTP_RENDERER_MAX_FRAMES_DEFAULT (60u * 60u * 10u)
+#define HTTP_RENDERER_TIMEOUT_MS_DEFAULT (15u * 60u * 1000u)
+#define HTTP_UPLOAD_LIMIT_DEFAULT (512u * 1024u * 1024u)
 #define OPT_MCP_HTTP_ORIGIN_DEFAULT "https://mcp.ascii-chat.com"
 
 /** @brief Default maximum concurrent clients (server only) */
@@ -1147,7 +1153,11 @@ typedef struct options_state {
                                                     ///< download links
   char mcp_transport[OPTIONS_BUFF_SIZE]; ///< MCP transport: stdio or http
   char http_origin[OPTIONS_BUFF_SIZE];   ///< Allowed HTTP Origin
-  int discovery_port; ///< discovery server port (default: 27225)
+  uint64_t http_renderer_max_frames;     ///< Maximum number of rendered frames
+  uint64_t http_renderer_max_output; ///< Maximum rendered file size in bytes
+  uint64_t
+      http_upload_limit; ///< Upload size override, or zero for the mode default
+  int discovery_port;    ///< discovery server port (default: 27225)
   char discovery_service_key[OPTIONS_BUFF_SIZE]; ///< discovery server public
                                                  ///< key for trust verification
                                                  ///< (SSH/GPG key or HTTPS URL)

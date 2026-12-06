@@ -188,8 +188,10 @@ typedef enum {
   OPTION_TYPE_STRING,   ///< String value (--name foo)
   OPTION_TYPE_DOUBLE,   ///< Floating point (--ratio 1.5)
   OPTION_TYPE_CALLBACK, ///< Custom parser function
-  OPTION_TYPE_ACTION    ///< Action that executes and may exit (--list-webcams,
+  OPTION_TYPE_ACTION,   ///< Action that executes and may exit (--list-webcams,
                         ///< etc.)
+  OPTION_TYPE_SIZE,     ///< Byte size with optional units
+  OPTION_TYPE_UINT64    ///< Unsigned integer
 } option_type_t;
 
 /**

@@ -355,6 +355,11 @@ struct session_pipeline_s {
 static void *pipeline_capture_thread(void *arg) {
   session_pipeline_t *pipeline = (session_pipeline_t *)arg;
   log_debug("[PIPELINE_CAPTURE] Starting capture thread");
+  const char *worker_limit = SAFE_GETENV("ASCII_CHAT_MCP_WORKER")
+                                 ? SAFE_GETENV("ASCII_CHAT_RENDER_FRAME_LIMIT")
+                                 : NULL;
+  uint64_t max_frames = worker_limit ? strtoull(worker_limit, NULL, 10) : 0;
+  uint64_t rendered_frames = 0;
 
   bool snapshot_mode = GET_OPTION(snapshot_mode);
   uint64_t snapshot_frames_captured = 0;
@@ -483,6 +488,12 @@ static void *pipeline_capture_thread(void *arg) {
 
     // Publish the acquired image before pacing the next acquisition. Sleeping
     // with an already captured frame adds a full interval to live latency.
+    if (max_frames) {
+      rendered_frames = pipeline->has_render_file ? pipeline->frames_accepted
+                                                  : rendered_frames + 1;
+      if (rendered_frames >= max_frames)
+        break;
+    }
     session_capture_sleep_for_fps(pipeline->capture);
 
     // Check snapshot mode elapsed time AFTER queueing frame (ensure at least 1

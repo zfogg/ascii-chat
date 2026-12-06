@@ -37,9 +37,8 @@ static inline yyjson_val *mcp_get(yyjson_val *obj, const char *name) {
   return NULL;
 }
 
-#define MCP_MAX_INPUT (24u * 1024u * 1024u)
-#define MCP_MAX_OUTPUT (8u * 1024u * 1024u)
-#define MCP_MAX_DOWNLOAD (64u * 1024u * 1024u)
+#define MCP_MAX_INPUT_DEFAULT (24u * 1024u * 1024u)
+#define MCP_UPLOAD_LIMIT_DEFAULT (1024u * 1024u * 1024u)
 #define MCP_SESSION_ID_LENGTH 32
 
 typedef enum { MCP_FILE, MCP_URL, MCP_WEBCAM, MCP_VISUALIZATION } mcp_tool_t;
@@ -50,6 +49,9 @@ typedef struct {
   const char *address6;
   const char *tls_cert, *tls_key, *tls_password;
   unsigned max_jobs;
+  size_t max_frames;
+  size_t max_output_bytes;
+  size_t upload_limit;
   const char *origin;
   int port;
   char downloads_dir[PLATFORM_MAX_PATH_LENGTH];
@@ -57,6 +59,19 @@ typedef struct {
   /**
    */
 } mcp_policy_t;
+
+/** JSON framing allowance plus room for an encoded upload. */
+static inline size_t mcp_request_body_limit(const mcp_policy_t *policy) {
+  const size_t overhead = 4096;
+  size_t upload =
+      policy->upload_limit ? policy->upload_limit : MCP_UPLOAD_LIMIT_DEFAULT;
+  size_t groups = upload / 3 + (upload % 3 != 0);
+  if (groups > (SIZE_MAX - overhead - 1) / 4)
+    return SIZE_MAX - 1;
+  size_t body_limit = groups * 4 + overhead;
+  return body_limit > MCP_MAX_INPUT_DEFAULT ? body_limit
+                                            : MCP_MAX_INPUT_DEFAULT;
+}
 
 /**
  * @brief When code needs to work with mcp policy, it keeps `hosted`,

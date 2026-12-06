@@ -36,6 +36,14 @@ static bool registry_flags_validate(const flags_context_t *context,
   (void)error;
   (void)error_size;
   const registry_entry_t *entry = user_data;
+  if (entry && value &&
+      (entry->type == OPTION_TYPE_SIZE || entry->type == OPTION_TYPE_UINT64)) {
+    uint64_t limit =
+        entry->type == OPTION_TYPE_UINT64 ? UINT32_MAX : SIZE_MAX - 1;
+    bool allow_zero = entry->offset == offsetof(options_t, http_upload_limit);
+    return (allow_zero || value->unsigned_integer > 0) &&
+           value->unsigned_integer <= limit;
+  }
   if (!entry || strcmp(entry->long_name, "snapshot-delay") != 0 || !value)
     return true;
   return value->number >= 0.0;
@@ -129,6 +137,12 @@ registry_add_all_to_flags_builder(flags_schema_builder_t *builder,
     case OPTION_TYPE_STRING:
       type = FLAGS_TYPE_STRING;
       break;
+    case OPTION_TYPE_SIZE:
+      type = FLAGS_TYPE_SIZE;
+      break;
+    case OPTION_TYPE_UINT64:
+      type = FLAGS_TYPE_UINT64;
+      break;
     case OPTION_TYPE_CALLBACK:
       type = FLAGS_TYPE_CUSTOM;
       behavior = FLAGS_BEHAVIOR_CALLBACK;
@@ -144,7 +158,9 @@ registry_add_all_to_flags_builder(flags_schema_builder_t *builder,
         .name = entry->long_name,
         .short_name = entry->short_name,
         .description = entry->help_text,
-        .group = entry->group,
+        .group = entry->group && strcmp(entry->group, "NETWORK") == 0
+                     ? "NETWORKING"
+                     : entry->group,
         .required = entry->required,
         .metavar = entry->arg_placeholder,
         .environment_name = entry->env_var_name,
@@ -179,8 +195,11 @@ registry_add_all_to_flags_builder(flags_schema_builder_t *builder,
         .dynamic_string = entry->owns_memory,
         .parse =
             entry->type == OPTION_TYPE_CALLBACK ? registry_flags_parse : NULL,
-        .validate =
-            entry->type == OPTION_TYPE_DOUBLE ? registry_flags_validate : NULL,
+        .validate = (entry->type == OPTION_TYPE_DOUBLE ||
+                     entry->type == OPTION_TYPE_SIZE ||
+                     entry->type == OPTION_TYPE_UINT64)
+                        ? registry_flags_validate
+                        : NULL,
         .validation_regex = entry->metadata.validation_pattern,
         .on_change =
             entry->type == OPTION_TYPE_ACTION ||

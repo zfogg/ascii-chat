@@ -55,6 +55,10 @@ static yyjson_mut_doc *tool_result(yyjson_val *id,
     yyjson_mut_val *data = yyjson_mut_obj(d), *files = yyjson_mut_arr(d),
                    *frames = yyjson_mut_arr(d);
     yyjson_mut_obj_add_strcpy(d, data, "ascii", r->text ? r->text : "");
+    if (r->base64) {
+      yyjson_mut_obj_add_strcpy(d, data, "data_base64", r->base64);
+      yyjson_mut_obj_add_strcpy(d, data, "mime_type", r->mime_type);
+    }
     yyjson_mut_obj_add_uint(d, data, "elapsed_ms", r->elapsed_ms);
     for (size_t i = 0; i < r->frame_count; ++i) {
       const http_render_frame_t *source = &r->frames[i];
@@ -186,6 +190,11 @@ static void run_job(void *arg, atomic_t *cancelled) {
       SAFE_STRNCPY(shared_request.source.path, job->request.source_path,
                    sizeof(shared_request.source.path));
     shared_request.options = job->request.options;
+    shared_request.timeout_ms = job->request.timeout_ms;
+    shared_request.max_frames = job->request.max_frames;
+    shared_request.max_output_bytes = job->request.max_output_bytes;
+    if (shared_request.max_output_bytes > HTTP_RENDERER_MAX_TEXT_OUTPUT_DEFAULT)
+      shared_request.max_output_bytes = HTTP_RENDERER_MAX_TEXT_OUTPUT_DEFAULT;
     http_render_result_t shared_result = {0};
     const char *shared_source = job->request.source_url[0]
                                     ? job->request.source_url

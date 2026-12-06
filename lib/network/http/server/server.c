@@ -104,6 +104,7 @@ struct http_response {
   size_t header_count;
   char *body;
   size_t body_length;
+  size_t body_capacity;
   size_t max_body_length;
   bool finished;
   bool deferred;
@@ -726,6 +727,7 @@ asciichat_error_t http_response_retain(http_response_t *r,
     }
     memcpy(copy->body, r->body, r->body_length);
     copy->body_length = r->body_length;
+    copy->body_capacity = r->body_length;
   }
   copy->retained = true;
   mutex_lock(&r->server->response_mutex);
@@ -781,17 +783,37 @@ asciichat_error_t http_response_write(http_response_t *r, const void *d,
                                       size_t n) {
   if (!r || (!d && n) || r->finished)
     return SET_ERRNO(ERROR_INVALID_STATE, "HTTP response is not writable");
-  if (n > r->max_body_length || r->body_length > r->max_body_length - n)
+  if (n > r->max_body_length || r->body_length > r->max_body_length - n ||
+      r->body_length >= SIZE_MAX - n)
     return SET_ERRNO(ERROR_NETWORK_SIZE,
                      "HTTP response body exceeds configured limit");
-  char *p = SAFE_REALLOC(r->body, r->body_length + n + 1, char *);
-  if (!p)
-    return SET_ERRNO(ERROR_MEMORY, "Cannot allocate HTTP response body");
-  r->body = p;
-  memcpy(p + r->body_length, d, n);
+  if (!n)
+    return ASCIICHAT_OK;
+  size_t required = r->body_length + n + 1;
+  if (required > r->body_capacity) {
+    size_t capacity = r->body_capacity ? r->body_capacity : required;
+    size_t maximum =
+        r->max_body_length < SIZE_MAX ? r->max_body_length + 1 : SIZE_MAX;
+    while (capacity < required)
+      capacity = capacity > maximum / 2 ? maximum : capacity * 2;
+    char *p = SAFE_REALLOC(r->body, capacity, char *);
+    if (!p)
+      return SET_ERRNO(ERROR_MEMORY, "Cannot allocate HTTP response body");
+    r->body = p;
+    r->body_capacity = capacity;
+  }
+  memcpy(r->body + r->body_length, d, n);
   r->body_length += n;
-  p[r->body_length] = 0;
+  r->body[r->body_length] = 0;
   return ASCIICHAT_OK;
+}
+void http_response_clear_body(http_response_t *r) {
+  if (r && !r->finished) {
+    SAFE_FREE(r->body);
+    r->body = NULL;
+    r->body_length = 0;
+    r->body_capacity = 0;
+  }
 }
 size_t http_response_body_length(const http_response_t *r) {
   return r ? r->body_length : 0;
@@ -842,8 +864,8 @@ asciichat_error_t http_response_finish(http_response_t *r) {
     n += safe_snprintf(out + n, cap - (size_t)n, "\r\n");
     if (r->body_length)
       memcpy(out + n, r->body, r->body_length);
-    n += (int)r->body_length;
-    result = client_write_plain(r->client, out, (size_t)n, true);
+    result =
+        client_write_plain(r->client, out, (size_t)n + r->body_length, true);
     SAFE_FREE(out);
   }
   if (r->inflight_accounted && !r->deferred) {

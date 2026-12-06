@@ -15,6 +15,7 @@
 #include <ascii-chat/util/time.h>
 #include <libplatform/filesystem.h>
 #include <signal.h>
+#include <sodium.h>
 #include <string.h>
 #include <uv.h>
 
@@ -28,6 +29,7 @@ typedef struct {
   atomic_t *cancelled;
   http_renderer_process_result_t *result;
   uint64_t started, exit_time;
+  size_t text_limit;
   unsigned timeout;
   bool exited, failed, stopped;
   /**
@@ -56,16 +58,16 @@ static void read_output(uv_stream_t *stream, ssize_t count,
                         const uv_buf_t *buf) {
   render_worker_t *w = stream->data;
   if (count > 0) {
-    if (stream == (uv_stream_t *)&w->output) {
+    if (stream == (uv_stream_t *)&w->output && w->result->text) {
       size_t n = (size_t)count;
-      if (w->result->length + n > HTTP_RENDERER_MAX_OUTPUT)
-        stop_worker(w, "Rendered text exceeds 8 MiB");
+      if (n > w->text_limit - w->result->length)
+        stop_worker(w, "Rendered text exceeds the inline output limit");
       else {
         memcpy(w->result->text + w->result->length, buf->base, n);
         w->result->length += n;
         w->result->text[w->result->length] = '\0';
       }
-    } else if (!w->stopped) {
+    } else if (stream == (uv_stream_t *)&w->errors && !w->stopped) {
       // Keep the tail, which normally contains the most useful decoder error.
       size_t old = strlen(w->result->error), n = (size_t)count,
              cap = sizeof(w->result->error) - 1;
@@ -139,8 +141,12 @@ void http_renderer_process(http_renderer_process_request_t *r,
   render_worker_t w = {.cancelled = cancelled,
                        .result = result,
                        .started = time_get_ns(),
+                       .text_limit = HTTP_RENDERER_MAX_TEXT_OUTPUT_DEFAULT,
                        .timeout = r->timeout_ms};
-  result->text = SAFE_CALLOC(HTTP_RENDERER_MAX_OUTPUT + 1, 1, char *);
+  if (r->max_output_bytes && r->max_output_bytes < w.text_limit)
+    w.text_limit = r->max_output_bytes;
+  if (r->output_type == HTTP_RENDER_OUTPUT_TEXT)
+    result->text = SAFE_CALLOC(w.text_limit + 1, 1, char *);
   if (uv_loop_init(&w.loop)) {
     SAFE_STRNCPY(result->error, "Cannot initialize renderer event loop",
                  sizeof(result->error));
@@ -182,6 +188,11 @@ void http_renderer_process(http_renderer_process_request_t *r,
     ++ne;
   }
   env[ne++] = platform_strdup("ASCII_CHAT_MCP_WORKER=1");
+  char frame_limit[96];
+  SAFE_SNPRINTF(
+      frame_limit, sizeof(frame_limit), "ASCII_CHAT_RENDER_FRAME_LIMIT=%zu",
+      r->max_frames ? r->max_frames : HTTP_RENDERER_MAX_FRAMES_DEFAULT);
+  env[ne++] = platform_strdup(frame_limit);
   env[ne++] = platform_strdup("ASCII_CHAT_OTEL_ENABLED_TELEMETRY=none");
   if (r->capture_webcam)
     env[ne++] = platform_strdup("ASCII_CHAT_MCP_WEBCAM=1");
@@ -219,11 +230,53 @@ void http_renderer_process(http_renderer_process_request_t *r,
   if (r->stage_file[0]) {
     uv_fs_t fs;
     int e = uv_fs_stat(NULL, &fs, r->stage_file, NULL);
-    bool valid = e == 0 && fs.statbuf.st_size > 0;
+    uint64_t size = e == 0 ? fs.statbuf.st_size : 0;
     uv_fs_req_cleanup(&fs);
-    if (!valid) {
+    if (!size) {
       SAFE_STRNCPY(result->error, "Renderer did not create an output file",
                    sizeof(result->error));
+      return;
+    }
+    size_t limit = r->max_output_bytes ? r->max_output_bytes
+                                       : HTTP_RENDERER_MAX_OUTPUT_DEFAULT;
+    if (size > limit) {
+      SAFE_STRNCPY(result->error,
+                   "Rendered file exceeds the configured output limit",
+                   sizeof(result->error));
+      return;
+    }
+    if (r->inline_base64) {
+      if (size > HTTP_RENDERER_MAX_INLINE_OUTPUT_DEFAULT / 4 * 3) {
+        SAFE_STRNCPY(result->error,
+                     "Base64 output exceeds 0.5 MB. Request file output for "
+                     "larger renders.",
+                     sizeof(result->error));
+        return;
+      }
+      FILE *input = platform_fopen("mcp-base64-output", r->stage_file, "rb");
+      if (!input) {
+        SAFE_STRNCPY(result->error, "Cannot open the rendered output",
+                     sizeof(result->error));
+        return;
+      }
+      size_t length = (size_t)size;
+      unsigned char *bytes = SAFE_MALLOC(length, unsigned char *);
+      size_t read = fread(bytes, 1, length, input);
+      int closed = fclose(input);
+      if (read != length || closed) {
+        SAFE_FREE(bytes);
+        SAFE_STRNCPY(result->error, "Cannot read the rendered output",
+                     sizeof(result->error));
+        return;
+      }
+      size_t encoded =
+          sodium_base64_ENCODED_LEN(length, sodium_base64_VARIANT_ORIGINAL);
+      result->base64 = SAFE_MALLOC(encoded, char *);
+      sodium_bin2base64(result->base64, encoded, bytes, length,
+                        sodium_base64_VARIANT_ORIGINAL);
+      SAFE_FREE(bytes);
+      result->length = encoded - 1;
+      SAFE_STRNCPY(result->mime_type, r->mime_type, sizeof(result->mime_type));
       return;
     }
     // Hard-link publication is atomic and fails if any file/symlink already
@@ -244,8 +297,6 @@ void http_renderer_process(http_renderer_process_request_t *r,
   if (result->text && result->length)
     (void)http_render_result_add_text_frame(&frames, result->text,
                                             result->length, 0);
-  if (result->output_path[0])
-    (void)http_render_result_add_file_frame(&frames, result->output_path, 0);
   result->frames = frames.frames;
   result->frame_count = frames.frame_count;
 }
@@ -254,10 +305,13 @@ void http_renderer_process_result_destroy(
     http_renderer_process_result_t *result) {
   if (!result)
     return;
-  for (size_t i = 0; i < result->frame_count; ++i)
+  for (size_t i = 0; i < result->frame_count; ++i) {
     SAFE_FREE(result->frames[i].text);
+    SAFE_FREE(result->frames[i].path);
+  }
   SAFE_FREE(result->frames);
   SAFE_FREE(result->text);
+  SAFE_FREE(result->base64);
   memset(result, 0, sizeof(*result));
 }
 

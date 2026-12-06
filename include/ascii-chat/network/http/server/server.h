@@ -129,6 +129,8 @@ asciichat_error_t http_response_write(http_response_t *response,
                                       const void *data, size_t length);
 /** Return the number of bytes buffered for the response body. */
 size_t http_response_body_length(const http_response_t *response);
+/** Discard a buffered response body before sending a final status. */
+void http_response_clear_body(http_response_t *response);
 asciichat_error_t http_response_finish(http_response_t *response);
 
 #ifdef __cplusplus

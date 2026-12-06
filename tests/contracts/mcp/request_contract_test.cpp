@@ -3,6 +3,19 @@
 #include "../../catch2_c_test.hpp"
 
 ASCIICHAT_C_TEST(
+    request_contract_test_large_upload_default_fits_in_mcp_request_body,
+    "mcp_requests/large_upload_default_fits_in_mcp_request_body",
+    "[mcp_requests][contract]")
+
+ASCIICHAT_C_TEST(
+    request_contract_test_base64_output_uses_private_staging_and_configured_limits,
+    "mcp_requests/base64_output_uses_private_staging_and_configured_limits",
+    "[mcp_requests][contract]")
+ASCIICHAT_C_TEST(request_contract_test_oversized_decoded_upload_is_rejected,
+                 "mcp_requests/oversized_decoded_upload_is_rejected",
+                 "[mcp_requests][contract]")
+
+ASCIICHAT_C_TEST(
     request_contract_test_malformed_arguments_and_incompatible_sources_are_rejected_and_partial_allocations_are_released,
     "mcp_requests/"
     "malformed_arguments_and_incompatible_sources_are_rejected_and_partial_"

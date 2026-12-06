@@ -14,4 +14,10 @@
  * The portable request and response interfaces are in
  * `include/ascii-chat/network/http/server/`. See @ref topic_quic for the
  * HTTP/3 transport.
+ *
+ * The Networking options @c --http-upload-limit, @c --http-renderer-max-output,
+ * and @c --http-renderer-max-frames set the request-body, render-output,
+ * and per-job frame limits. The defaults are 512 MiB, 1 GB, and 36,000 frames.
+ * Byte sizes accept decimal fractions and SI or IEC units, for example
+ * @c 0.5MB, @c 1.2GiB, or @c 1024 bytes.
  */

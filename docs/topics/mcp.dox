@@ -34,7 +34,7 @@
  * - `render_webcam`: optional `video_device` (default 0), `audio_device` (-1 or omitted uses the system microphone), and `volume` (microphone gain, 0 to 1). Timed saved exports capture microphone audio unless `options.audio` is false. `options.test-pattern` uses synthetic video instead.
  * - `render_visualization`: `visualization` is `waveform` or `fft`; optional `audio` selects `{ "type": "test" }` (default), `{ "type": "file", "path": "..." }`, `{ "type": "file", "data_base64": "...", "mime_type": "audio/wav" }`, `{ "type": "url", "url": "..." }`, or local `{ "type": "microphone" }` with top-level `audio_device: 0` and optional `volume` (0-1). Supplying `audio_device` or `volume` without an audio source selects microphone input. Both fields are unavailable with `--server`.
  *
- * Rendering tools accept `options`, `timeout_ms` (1000–60000, default 45000), and a local-only optional `output_path`. Restricted HTTP mode accepts `output_format` instead and automatically produces a temporary download.
+ * Rendering tools accept `options`, `timeout_ms` (1000–900000, default 900000), and a local-only optional `output_path`. Restricted HTTP mode accepts `output_format` instead and automatically produces a temporary download.
  *
  * ```json
  * {
@@ -52,7 +52,13 @@
  * }
  * ```
  *
- * For uploaded media, the client can pass an HTTP(S) media URL to `render_url` or read and base64-encode the bytes for `render_file`; an attachment in a conversation is not automatically accessible to an MCP server. Decoded uploads are limited to 16 MiB; request bodies to 24 MiB; returned ASCII to 8 MiB.
+ * For uploaded media, the client can pass an HTTP(S) media URL to `render_url` or read and base64-encode the bytes for `render_file`; an attachment in a conversation is not automatically accessible to an MCP server. Decoded uploads default to 1 GiB. The request-body limit includes base64 expansion and JSON framing. Set @c --http-upload-limit to override the decoded limit.
+ *
+ * Rendered output files default to a maximum of 1 GB. Set @c --http-renderer-max-output to change the file limit.
+ * With @c output=base64, the result includes @c data_base64 and @c mime_type in structuredContent.
+ * The base64 payload is limited to 500,000 encoded bytes. Larger artifacts can be returned as a local file or hosted download link.
+ * Plain ASCII tool output defaults to an 8 MiB limit.
+ * Each render defaults to at most 36,000 frames. Use @c --http-renderer-max-frames to override that limit.
  *
  * The shared option schema is generated from the CLI registry through an explicit exposure table in `src/mcp-server/request.c` and the shared `src/common/options/json.c` adapter. It covers palette/characters, color/filter/render mode, dimensions, transforms, effects, FPS, snapshot/delay, seek/loop, test pattern/audio, audio processing, and render styling. Local mode additionally exposes custom render fonts and yt-dlp options. Unsupported/unknown arguments are rejected, including arguments hidden from the hosted schema.
  *

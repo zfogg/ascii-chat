@@ -24,8 +24,6 @@
 extern "C" {
 #endif
 
-#define HTTP_RENDERER_MAX_OUTPUT (8u * 1024u * 1024u)
-
 typedef enum {
   HTTP_RENDER_SOURCE_UPLOAD,
   HTTP_RENDER_SOURCE_FILE,
@@ -41,12 +39,10 @@ typedef enum {
   HTTP_RENDER_OUTPUT_FILES
 } http_render_output_type_t;
 
-#define HTTP_RENDERER_MAX_FRAMES 120
-
 typedef struct {
   char *text;
   size_t text_length;
-  char path[PLATFORM_MAX_PATH_LENGTH];
+  char *path;
   uint64_t timestamp_ms;
 } http_render_frame_t;
 
@@ -72,6 +68,7 @@ typedef struct {
   http_render_output_type_t output_type;
   uint32_t timeout_ms;
   size_t max_output_bytes;
+  size_t max_frames;
   bool restricted;
   void *user_data;
 } http_render_request_t;
@@ -82,6 +79,7 @@ typedef struct {
   http_render_frame_t *frames;
   size_t frame_count;
   size_t frame_capacity;
+  size_t max_frames;
   char output_path[PLATFORM_MAX_PATH_LENGTH];
   char mime_type[128];
   uint64_t elapsed_ms;
@@ -117,6 +115,10 @@ typedef struct {
   char stage_file[PLATFORM_MAX_PATH_LENGTH];
   char output_path[PLATFORM_MAX_PATH_LENGTH];
   unsigned timeout_ms;
+  size_t max_frames;
+  size_t max_output_bytes;
+  bool inline_base64;
+  char mime_type[128];
   bool capture_webcam;
   http_render_output_type_t output_type;
   http_render_options_t options;
@@ -131,6 +133,8 @@ typedef struct {
   uint64_t elapsed_ms;
   bool timed_out;
   char output_path[PLATFORM_MAX_PATH_LENGTH];
+  char *base64;
+  char mime_type[128];
 } http_renderer_process_result_t;
 
 typedef void (*http_renderer_job_fn)(void *context, atomic_t *cancelled);

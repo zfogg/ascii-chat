@@ -103,8 +103,9 @@ static bool api_decode_query_component(const char *src, size_t length,
   return true;
 }
 
-static void api_write_result(http_response_t *response, const char *format,
-                             const http_render_result_t *result) {
+static asciichat_error_t api_write_result(http_response_t *response,
+                                          const char *format,
+                                          const http_render_result_t *result) {
   if (!strcmp(format, "files")) {
     static const char boundary[] = "ascii-chat-frame";
     (void)http_response_set_header(
@@ -119,11 +120,19 @@ static void api_write_result(http_response_t *response, const char *format,
           "--%s\r\nContent-Type: text/plain; charset=utf-8\r\n"
           "Content-Disposition: attachment; filename=frame-%zu.txt\r\n\r\n",
           boundary, i);
-      (void)http_response_write(response, header, (size_t)length);
-      (void)http_response_write(response, frame->text, frame->text_length);
-      (void)http_response_write(response, "\r\n", 2);
+      if (length < 0 || (size_t)length >= sizeof(header))
+        return ERROR_BUFFER_OVERFLOW;
+      asciichat_error_t err =
+          http_response_write(response, header, (size_t)length);
+      if (err == ASCIICHAT_OK)
+        err = http_response_write(response, frame->text, frame->text_length);
+      if (err == ASCIICHAT_OK)
+        err = http_response_write(response, "\r\n", 2);
+      if (err != ASCIICHAT_OK)
+        return err;
     }
-    (void)http_response_write(response, "--ascii-chat-frame--\r\n", 22);
+    return http_response_write(response, "--ascii-chat-frame--\r\n",
+                               sizeof("--ascii-chat-frame--\r\n") - 1);
   } else if (!strcmp(format, "json")) {
     size_t cap = 64;
     for (size_t frame_index = 0; frame_index < result->frame_count;
@@ -133,8 +142,7 @@ static void api_write_result(http_response_t *response, const char *format,
       // "\u001f").
       if (cap > SIZE_MAX - 96 ||
           frame->text_length > (SIZE_MAX - cap - 96) / 6) {
-        (void)http_response_set_status(response, 500);
-        return;
+        return ERROR_BUFFER_OVERFLOW;
       }
       cap += frame->text_length * 6 + 96;
     }
@@ -142,8 +150,7 @@ static void api_write_result(http_response_t *response, const char *format,
     int written = safe_snprintf(json, cap, "{\"frames\":[");
     if (written < 0) {
       SAFE_FREE(json);
-      (void)http_response_set_status(response, 500);
-      return;
+      return ERROR_BUFFER_OVERFLOW;
     }
     size_t out = (size_t)written;
     for (size_t frame_index = 0; frame_index < result->frame_count;
@@ -153,8 +160,7 @@ static void api_write_result(http_response_t *response, const char *format,
         written = safe_snprintf(json + out, cap - out, ",");
         if (written < 0) {
           SAFE_FREE(json);
-          (void)http_response_set_status(response, 500);
-          return;
+          return ERROR_BUFFER_OVERFLOW;
         }
         out += (size_t)written;
       }
@@ -163,8 +169,7 @@ static void api_write_result(http_response_t *response, const char *format,
                               (unsigned long long)frame->timestamp_ms);
       if (written < 0) {
         SAFE_FREE(json);
-        (void)http_response_set_status(response, 500);
-        return;
+        return ERROR_BUFFER_OVERFLOW;
       }
       out += (size_t)written;
       for (size_t i = 0; i < frame->text_length && out + 8 < cap; ++i) {
@@ -179,8 +184,7 @@ static void api_write_result(http_response_t *response, const char *format,
           written = safe_snprintf(json + out, cap - out, "\\u%04x", c);
           if (written < 0) {
             SAFE_FREE(json);
-            (void)http_response_set_status(response, 500);
-            return;
+            return ERROR_BUFFER_OVERFLOW;
           }
           out += (size_t)written;
         } else
@@ -189,39 +193,39 @@ static void api_write_result(http_response_t *response, const char *format,
       written = safe_snprintf(json + out, cap - out, "\"}");
       if (written < 0) {
         SAFE_FREE(json);
-        (void)http_response_set_status(response, 500);
-        return;
+        return ERROR_BUFFER_OVERFLOW;
       }
       out += (size_t)written;
     }
     written = safe_snprintf(json + out, cap - out, "]}");
     if (written < 0) {
       SAFE_FREE(json);
-      (void)http_response_set_status(response, 500);
-      return;
+      return ERROR_BUFFER_OVERFLOW;
     }
     out += (size_t)written;
     (void)http_response_set_header(response, "Content-Type",
                                    "application/json");
-    (void)http_response_write(response, json, out);
+    asciichat_error_t err = http_response_write(response, json, out);
     SAFE_FREE(json);
+    return err;
   } else if (!strcmp(format, "html")) {
     (void)http_response_set_header(response, "Content-Type",
                                    "text/html; charset=utf-8");
-    (void)http_response_write(response, "<pre>", 5);
-    for (size_t i = 0; i < result->ascii_length; ++i) {
+    asciichat_error_t err = http_response_write(response, "<pre>", 5);
+    for (size_t i = 0; i < result->ascii_length && err == ASCIICHAT_OK; ++i) {
       const char *escaped = result->ascii[i] == '&'   ? "&amp;"
                             : result->ascii[i] == '<' ? "&lt;"
                             : result->ascii[i] == '>' ? "&gt;"
                                                       : NULL;
-      (void)http_response_write(response, escaped ? escaped : &result->ascii[i],
+      err = http_response_write(response, escaped ? escaped : &result->ascii[i],
                                 escaped ? strlen(escaped) : 1);
     }
-    (void)http_response_write(response, "</pre>", 6);
+    return err == ASCIICHAT_OK ? http_response_write(response, "</pre>", 6)
+                               : err;
   } else {
     (void)http_response_set_header(response, "Content-Type",
                                    "text/plain; charset=utf-8");
-    (void)http_response_write(response, result->ascii, result->ascii_length);
+    return http_response_write(response, result->ascii, result->ascii_length);
   }
 }
 
@@ -262,9 +266,13 @@ static void api_wakeup(void *user_data) {
     *link = pending->next;
     if (pending->response) {
       if (pending->renderer_job->result.error == ASCIICHAT_OK) {
-        api_write_result(pending->response, pending->format,
-                         &pending->renderer_job->result);
-        api_finish(pending->response, 200);
+        asciichat_error_t err = api_write_result(
+            pending->response, pending->format, &pending->renderer_job->result);
+        if (err != ASCIICHAT_OK)
+          http_response_clear_body(pending->response);
+        api_finish(pending->response, err == ASCIICHAT_OK         ? 200
+                                      : err == ERROR_NETWORK_SIZE ? 413
+                                                                  : 500);
       } else {
         log_warn("API render failed: %s",
                  asciichat_error_string(pending->renderer_job->result.error));
@@ -399,7 +407,8 @@ static void api_request(http_request_t *request, http_response_t *response,
   }
   http_render_request_t render_request;
   http_render_request_init(&render_request);
-  render_request.max_output_bytes = 8u * 1024u * 1024u;
+  render_request.max_output_bytes = GET_OPTION(http_renderer_max_output);
+  render_request.max_frames = GET_OPTION(http_renderer_max_frames);
   const char *query = info->query ? info->query : "";
   char format[16] = "text";
   char output[16] = "files";
@@ -501,7 +510,6 @@ static void api_request(http_request_t *request, http_response_t *response,
   render_request.output_type = !strcmp(output, "files")
                                    ? HTTP_RENDER_OUTPUT_FILES
                                    : HTTP_RENDER_OUTPUT_TEXT;
-  render_request.max_output_bytes = 8u * 1024u * 1024u;
   SAFE_STRNCPY(render_request.source.mime_type, content_type,
                sizeof(render_request.source.mime_type));
   api_render_job_t *pending =
@@ -556,21 +564,23 @@ int api_server_main(void) {
     tls_key = NULL;
   if (!tls_password || !*tls_password)
     tls_password = NULL;
-  http_server_config_t config = {.bind_address = GET_OPTION(address),
-                                 .bind_address6 = GET_OPTION(address6),
-                                 .port = (uint16_t)GET_OPTION(port),
-                                 .enable_http1 = true,
-                                 .enable_http2 = true,
-                                 .enable_http3 = false,
-                                 .tls_cert_path = tls_cert,
-                                 .tls_key_path = tls_key,
-                                 .tls_key_password = tls_password,
-                                 .max_connections =
-                                     (size_t)GET_OPTION(max_clients),
-                                 .max_request_body_bytes = 10u * 1024u * 1024u,
-                                 .max_response_body_bytes = 8u * 1024u * 1024u,
-                                 .on_request = api_request,
-                                 .on_wakeup = api_wakeup};
+  http_server_config_t config = {
+      .bind_address = GET_OPTION(address),
+      .bind_address6 = GET_OPTION(address6),
+      .port = (uint16_t)GET_OPTION(port),
+      .enable_http1 = true,
+      .enable_http2 = true,
+      .enable_http3 = false,
+      .tls_cert_path = tls_cert,
+      .tls_key_path = tls_key,
+      .tls_key_password = tls_password,
+      .max_connections = (size_t)GET_OPTION(max_clients),
+      .max_request_body_bytes = GET_OPTION(http_upload_limit)
+                                    ? GET_OPTION(http_upload_limit)
+                                    : HTTP_UPLOAD_LIMIT_DEFAULT,
+      .max_response_body_bytes = GET_OPTION(http_renderer_max_output),
+      .on_request = api_request,
+      .on_wakeup = api_wakeup};
   if (!config.max_connections)
     config.max_connections = 1;
   asciichat_error_t err = ASCIICHAT_OK;
@@ -578,7 +588,7 @@ int api_server_main(void) {
       .max_jobs = (unsigned)config.max_connections,
       .max_input_bytes = config.max_request_body_bytes,
       .max_output_bytes = config.max_response_body_bytes,
-      .timeout_ms = 10000,
+      .timeout_ms = HTTP_RENDERER_TIMEOUT_MS_DEFAULT,
       .restricted = true,
       .on_complete = api_render_complete,
       .on_error = api_render_error,

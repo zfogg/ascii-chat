@@ -101,6 +101,8 @@ static pid_t g_init_pid = -1;
  */
 static options_t g_default_options = {
     .mcp_transport = OPT_MCP_TRANSPORT_DEFAULT,
+    .http_renderer_max_frames = HTTP_RENDERER_MAX_FRAMES_DEFAULT,
+    .http_renderer_max_output = HTTP_RENDERER_MAX_OUTPUT_DEFAULT,
     .http_origin = OPT_MCP_HTTP_ORIGIN_DEFAULT,
     // ========================================================================
     // Mode Detection (auto-detected, default here is uninitialized)

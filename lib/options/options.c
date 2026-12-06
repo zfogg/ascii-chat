@@ -322,7 +322,8 @@ static bool is_binary_level_option_with_args(const char *arg,
   if (opt_len >= sizeof(opt_buffer)) {
     opt_len = sizeof(opt_buffer) - 1;
   }
-  SAFE_STRNCPY(opt_buffer, opt_name, opt_len + 1);
+  memcpy(opt_buffer, opt_name, opt_len);
+  opt_buffer[opt_len] = '\0';
   opt_name = opt_buffer;
 
   // Check option against binary-level options
@@ -692,6 +693,8 @@ options_t options_t_new(void) {
                sizeof(opts.mcp_transport));
   SAFE_STRNCPY(opts.http_origin, OPT_MCP_HTTP_ORIGIN_DEFAULT,
                sizeof(opts.http_origin));
+  opts.http_renderer_max_frames = HTTP_RENDERER_MAX_FRAMES_DEFAULT;
+  opts.http_renderer_max_output = HTTP_RENDERER_MAX_OUTPUT_DEFAULT;
 
   // ============================================================================
   // LOGGING CATEGORY - Binary-level logging and output control options

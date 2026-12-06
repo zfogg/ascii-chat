@@ -4,6 +4,50 @@
 #include <ascii-chat/audio/audio.h>
 #include <ascii-chat/options/rcu.h>
 #include <ascii-chat/video/webcam/webcam.h>
+
+void request_contract_test_large_upload_default_fits_in_mcp_request_body(void) {
+  mcp_policy_t policy = {0};
+  REQUIRE(HTTP_UPLOAD_LIMIT_DEFAULT == 536870912u);
+  REQUIRE(MCP_UPLOAD_LIMIT_DEFAULT == 1073741824u);
+  REQUIRE(mcp_request_body_limit(&policy) == 1431659864u);
+  policy.upload_limit = MCP_UPLOAD_LIMIT_DEFAULT;
+  REQUIRE(mcp_request_body_limit(&policy) == 1431659864u);
+  policy.upload_limit = 1;
+  REQUIRE(mcp_request_body_limit(&policy) == MCP_MAX_INPUT_DEFAULT);
+}
+
+void request_contract_test_base64_output_uses_private_staging_and_configured_limits(
+    void) {
+  const char json[] = "{\"data_base64\":\"YQ==\",\"output\":\"base64\"}";
+  yyjson_doc *doc = yyjson_read(json, strlen(json), 0);
+  REQUIRE(doc != NULL);
+  mcp_policy_t policy = {
+      .max_frames = 9, .max_output_bytes = 1024, .upload_limit = 1};
+  http_renderer_process_request_t request;
+  REQUIRE(mcp_request_parse(&policy, MCP_FILE, yyjson_doc_get_root(doc),
+                            &request) == ASCIICHAT_OK);
+  REQUIRE(request.inline_base64);
+  REQUIRE(request.output_type == HTTP_RENDER_OUTPUT_FILE);
+  REQUIRE(request.output_path[0] == '\0');
+  REQUIRE(request.max_frames == 9);
+  REQUIRE(request.max_output_bytes == 1024);
+  REQUIRE(strcmp(request.mime_type, "image/png") == 0);
+  REQUIRE(request.stage_file[0] != '\0');
+  mcp_request_destroy(&request);
+  yyjson_doc_free(doc);
+}
+
+void request_contract_test_oversized_decoded_upload_is_rejected(void) {
+  const char json[] = "{\"data_base64\":\"YWI=\"}";
+  yyjson_doc *doc = yyjson_read(json, strlen(json), 0);
+  REQUIRE(doc != NULL);
+  mcp_policy_t policy = {.upload_limit = 1};
+  http_renderer_process_request_t request;
+  REQUIRE(mcp_request_parse(&policy, MCP_FILE, yyjson_doc_get_root(doc),
+                            &request) == ERROR_INVALID_PARAM);
+  mcp_request_destroy(&request);
+  yyjson_doc_free(doc);
+}
 static bool devices_fail;
 static asciichat_error_t fixture_cameras(webcam_device_info_t **devices,
                                          unsigned *count) {
@@ -141,7 +185,7 @@ void request_contract_test_malformed_arguments_and_incompatible_sources_are_reje
       {MCP_FILE, "{\"options\":{\"test-pattern\":true,\"snapshot-delay\":-1}}"},
       {MCP_FILE, "{\"options\":{\"test-pattern\":true,\"bad-flag\":true}}"},
       {MCP_FILE, "{\"options\":{\"test-pattern\":true},\"timeout_ms\":999}"},
-      {MCP_FILE, "{\"options\":{\"test-pattern\":true},\"timeout_ms\":60001}"},
+      {MCP_FILE, "{\"options\":{\"test-pattern\":true},\"timeout_ms\":900001}"},
       {MCP_FILE,
        "{\"options\":{\"test-pattern\":true},\"timeout_ms\":\"1000\"}"},
       {MCP_URL, "{\"url\":\"\"}"},

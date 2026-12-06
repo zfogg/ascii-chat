@@ -55,7 +55,9 @@ void mcp_stdio_send(mcp_server_t *s, yyjson_mut_doc *response) {
     atomic_store_bool(&s->stopping, true);
 }
 asciichat_error_t mcp_stdio_run(mcp_server_t *s) {
-  char *line = SAFE_MALLOC(MCP_MAX_INPUT + 1, char *);
+  size_t limit = mcp_request_body_limit(&s->policy);
+  size_t capacity = 4096;
+  char *line = SAFE_MALLOC(capacity, char *);
   size_t n = 0;
   bool overflow = false;
   while (!atomic_load_bool(&s->stopping)) {
@@ -63,9 +65,19 @@ asciichat_error_t mcp_stdio_run(mcp_server_t *s) {
     if (c == EOF)
       break;
     if (c != '\n') {
-      if (n < MCP_MAX_INPUT)
+      if (n < limit) {
+        if (n == capacity) {
+          size_t next = capacity > limit / 2 ? limit : capacity * 2;
+          char *resized = SAFE_REALLOC(line, next, char *);
+          if (!resized) {
+            SAFE_FREE(line);
+            return SET_ERRNO(ERROR_MEMORY, "Cannot grow MCP request buffer");
+          }
+          line = resized;
+          capacity = next;
+        }
         line[n++] = (char)c;
-      else
+      } else
         overflow = true;
       continue;
     }
@@ -79,7 +91,8 @@ asciichat_error_t mcp_stdio_run(mcp_server_t *s) {
     yyjson_mut_doc *response =
         doc ? mcp_dispatch(s, doc, NULL, NULL, &pending)
             : mcp_error(NULL, overflow ? -32600 : -32700,
-                        overflow ? "Request exceeds 24 MiB" : "Parse error");
+                        overflow ? "Request exceeds the configured limit"
+                                 : "Parse error");
     if (response) {
       mcp_stdio_send(s, response);
       yyjson_mut_doc_free(response);
