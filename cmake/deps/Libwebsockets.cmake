@@ -126,9 +126,11 @@ function(asciichat_build_libwebsockets)
   set(LWS_WITH_SSL ON)
   if(PLATFORM_IOS)
     # Use the target archives for upstream feature probes and linkage.
-    set(LWS_OPENSSL_INCLUDE_DIRS "${OPENSSL_INCLUDE_DIR}")
-    set(LWS_OPENSSL_LIBRARIES "${OPENSSL_SSL_LIBRARY};${OPENSSL_CRYPTO_LIBRARY}"
-    )
+    get_target_property(LWS_OPENSSL_INCLUDE_DIRS OpenSSL::SSL
+                        INTERFACE_INCLUDE_DIRECTORIES)
+    get_target_property(_lws_ssl OpenSSL::SSL IMPORTED_LOCATION)
+    get_target_property(_lws_crypto OpenSSL::Crypto IMPORTED_LOCATION)
+    set(LWS_OPENSSL_LIBRARIES "${_lws_ssl};${_lws_crypto}")
   endif()
   set(LWS_WITH_SCHANNEL OFF)
   set(LWS_WITH_MBEDTLS OFF)
