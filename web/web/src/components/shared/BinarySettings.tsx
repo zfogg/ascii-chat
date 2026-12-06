@@ -558,7 +558,7 @@ export function BinarySettings({
                 text={
                   disabled
                     ? LOCKED_SETTINGS_HELP
-                    : getOptionHelp(mode, "palette-chars")
+                    : (getOptionHelp(mode, "palette-chars") ?? "")
                 }
               />
             </div>

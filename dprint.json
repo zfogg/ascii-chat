@@ -67,6 +67,7 @@
     "web/openai-sites/code-atlas/cloudflare-dist/**",
     "web/openai-sites/code-atlas/dist/data.json",
     "web/packages/shared/src/wasm/generated/**",
+    "web/packages/shared/src/wasm/catalog.ts",
     "web/web/**",
     "web/www/dist/**",
     "web/www/public/ascii-chat-man[15].html",

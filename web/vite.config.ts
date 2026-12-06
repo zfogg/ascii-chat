@@ -236,6 +236,7 @@ export default defineConfig({
     printWidth: 80,
     sortPackageJson: false,
     ignorePatterns: [
+      "**/wasm/catalog.ts",
       "**/public/wasm/**",
       "**/src/wasm/dist/**",
       "**/playwright-report/**",

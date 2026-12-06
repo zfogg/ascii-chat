@@ -1,4 +1,5 @@
 {
   "printWidth": 80,
-  "sortPackageJson": false
+  "sortPackageJson": false,
+  "ignorePatterns": ["web/packages/shared/src/wasm/catalog.ts"]
 }

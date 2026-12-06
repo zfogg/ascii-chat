@@ -359,7 +359,7 @@ export const optionHelp: Readonly<Record<string, readonly [number, string]>> = {
   ],
   "palette-chars": [
     22,
-    "Ordered sequence of characters from darkest to brightest to use with custom palette (--palette=custom) for rendering images to text art for your client. These characters only will be used to create the rendered output. Can be UTF-8 content (see --utf8).",
+    "Select Custom in Palette to edit these characters. Enter custom characters from darkest to brightest.",
   ],
   renderer: [
     22,

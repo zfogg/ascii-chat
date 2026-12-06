@@ -943,7 +943,8 @@
       "name": "palette-chars",
       "symbol": "OPTION_HELP_DISPLAY_PALETTE_CHARS",
       "text": "Ordered sequence of characters from darkest to brightest to use with custom palette (--palette=custom) for rendering images to text art for your client. These characters only will be used to create the rendered output. Can be UTF-8 content (see --utf8).",
-      "modes": 22
+      "modes": 22,
+      "tooltip": "Select Custom in Palette to edit these characters. Enter custom characters from darkest to brightest."
     },
     {
       "name": "renderer",

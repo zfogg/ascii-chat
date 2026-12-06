@@ -46,7 +46,7 @@ export const optionHelp: Readonly<Record<string, readonly [number, string]>> = {
 {% for entry in option.help if entry.browser is not defined or entry.browser -%}
 {{ "  " }}{{ entry.name|tojson if "-" in entry.name else entry.name }}: [
     {{ entry.modes }},
-    "{{ entry.text|escape(quote) }}",
+    "{{ (entry.tooltip if entry.tooltip is defined else entry.text)|escape(quote) }}",
   ],
 {% endfor -%}
 };

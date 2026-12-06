@@ -1,6 +1,4 @@
-import { getMirrorModule } from "@ascii-chat/shared/wasm";
 import { optionHelp } from "@ascii-chat/shared/wasm/options";
-import { getClientWasmModule } from "../wasm/client";
 
 export enum AsciiChatMode {
   SERVER = 0,
@@ -8,7 +6,9 @@ export enum AsciiChatMode {
   MIRROR = 2,
   DISCOVERY_SERVICE = 3,
   DISCOVERY = 4,
-  INVALID = 5,
+  MCP_SERVER = 5,
+  API_SERVER = 6,
+  INVALID = 7,
 }
 
 export function getHelpText(
@@ -16,16 +16,6 @@ export function getHelpText(
   optionName: string,
 ): string | null {
   if (mode < AsciiChatMode.SERVER || mode >= AsciiChatMode.INVALID) return null;
-
-  try {
-    const module = getMirrorModule() ?? getClientWasmModule();
-    if (typeof module?.OptionsBinding?.help === "function") {
-      return module.OptionsBinding.help(mode, optionName) || null;
-    }
-  } catch (error) {
-    console.error(`Failed to get WASM help for ${optionName}:`, error);
-  }
-
   if (!Object.hasOwn(optionHelp, optionName)) return null;
   const option = optionHelp[optionName];
   if (!option) return null;
