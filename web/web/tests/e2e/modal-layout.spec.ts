@@ -58,9 +58,7 @@ for (const viewport of [
   { width: 1280, height: 900 },
 ]) {
   for (const { modal, title, last } of modals) {
-    test(`${modal}: reachable content and focus at ${viewport.width}x${viewport.height}`, async ({
-      page,
-    }) => {
+    test(`${modal}: reachable content and focus at ${viewport.width}x${viewport.height}`, async ({ page }) => {
       await page.setViewportSize(viewport);
       await page.goto(`/tests/e2e/modal-harness.html?modal=${modal}`);
       const trigger = page.getByRole("button", {
@@ -128,9 +126,7 @@ for (const viewport of [
   }
 }
 
-test("device meter responds to microphone input without a separate start toggle", async ({
-  page,
-}) => {
+test("device meter responds to microphone input without a separate start toggle", async ({ page }) => {
   test.setTimeout(30_000);
   await page.goto("/mirror");
   await page.getByRole("button", { name: "Device setup", exact: true }).click();

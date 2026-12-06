@@ -14,8 +14,8 @@ function readScalar(raw: string | null, fallback: unknown): unknown {
     return raw === "true" || raw === ""
       ? true
       : raw === "false"
-        ? false
-        : fallback;
+      ? false
+      : fallback;
   }
   if (typeof fallback === "number") {
     const number = Number(raw);
@@ -33,32 +33,31 @@ function readFields(
   for (const [name, initial] of Object.entries(defaults)) {
     const key = prefix + name;
     if (isRecord(initial)) {
-      result[name] =
-        params.get(key) === ""
-          ? {}
-          : readFields(
-              params,
-              [...params.keys()].some((field) => field.startsWith(`${key}.`))
-                ? {}
-                : initial,
-              `${key}.`,
-            );
+      result[name] = params.get(key) === ""
+        ? {}
+        : readFields(
+          params,
+          [...params.keys()].some((field) => field.startsWith(`${key}.`))
+            ? {}
+            : initial,
+          `${key}.`,
+        );
     } else {
       result[name] = readScalar(params.get(key), initial);
       if (
-        name === "renderer" &&
-        result[name] !== "luminance" &&
-        result[name] !== "glyph"
+        name === "renderer"
+        && result[name] !== "luminance"
+        && result[name] !== "glyph"
       ) {
         result[name] = initial;
       }
       if (name === "zalgo" || name === "renderMode") {
         const level = result[name];
         if (
-          typeof level !== "number" ||
-          !Number.isInteger(level) ||
-          level < 0 ||
-          level > (name === "renderMode" ? 2 : 10)
+          typeof level !== "number"
+          || !Number.isInteger(level)
+          || level < 0
+          || level > (name === "renderMode" ? 2 : 10)
         ) {
           result[name] = initial;
         }
@@ -83,9 +82,7 @@ function writeFields(
   for (const [name, value] of Object.entries(values)) {
     const key = prefix + name;
     if (isRecord(value)) {
-      const previousKeys = Array.from(params.keys()).filter((existing) =>
-        existing.startsWith(`${key}.`),
-      );
+      const previousKeys = Array.from(params.keys()).filter((existing) => existing.startsWith(`${key}.`));
       for (const existing of previousKeys) params.delete(existing);
       params.delete(key);
       const initial = defaults[name];
@@ -93,8 +90,8 @@ function writeFields(
       if (Object.keys(value).length === 0) params.set(key, "");
       else writeFields(params, value, `${key}.`);
     } else if (
-      value === null ||
-      ["string", "number", "boolean"].includes(typeof value)
+      value === null
+      || ["string", "number", "boolean"].includes(typeof value)
     ) {
       if (Object.is(value, defaults[name])) params.delete(key);
       else params.set(key, String(value));

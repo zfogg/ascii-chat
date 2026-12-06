@@ -170,7 +170,9 @@ options_config_build_flags_schema(option_mode_bitmask_t mode_mask);
 asciichat_error_t config_create_default(const char *config_path);
 
 /** @brief Create a configuration template in the specified format. */
-asciichat_error_t config_create_default_with_format(const char *config_path, flags_config_format_t format);
+asciichat_error_t
+config_create_default_with_format(const char *config_path,
+                                  flags_config_format_t format);
 
 /** @} */
 

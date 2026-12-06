@@ -16,8 +16,8 @@ const sessionPassword = "webrtc-fps-test-password";
 
 function binaryPath(): string {
   return path.resolve(
-    process.env["ASCII_CHAT_TEST_BINARY"] ||
-      path.join(process.cwd(), "../../build/bin/ascii-chat.exe"),
+    process.env["ASCII_CHAT_TEST_BINARY"]
+      || path.join(process.cwd(), "../../build/bin/ascii-chat.exe"),
   );
 }
 
@@ -74,8 +74,7 @@ function run(command: string, args: string[]): Promise<string> {
     child.once("exit", (code) =>
       code === 0
         ? resolve(output.trim())
-        : reject(new Error(`${command} exited ${code}: ${output}`)),
-    );
+        : reject(new Error(`${command} exited ${code}: ${output}`)));
   });
 }
 
@@ -302,7 +301,7 @@ test("Discovery WebRTC test2 sustains 55+ FPS on a 1920x1080 canvas through TURN
         window as Window & { __webrtcPerfProbe?: typeof probe }
       ).__webrtcPerfProbe = probe;
       const getImageData = CanvasRenderingContext2D.prototype.getImageData;
-      CanvasRenderingContext2D.prototype.getImageData = function (...args) {
+      CanvasRenderingContext2D.prototype.getImageData = function(...args) {
         const start = performance.now();
         try {
           return getImageData.apply(this, args);
@@ -314,7 +313,7 @@ test("Discovery WebRTC test2 sustains 55+ FPS on a 1920x1080 canvas through TURN
         }
       };
       const send = RTCDataChannel.prototype.send;
-      RTCDataChannel.prototype.send = function (data) {
+      RTCDataChannel.prototype.send = function(data) {
         const start = performance.now();
         try {
           return (
@@ -326,12 +325,11 @@ test("Discovery WebRTC test2 sustains 55+ FPS on a 1920x1080 canvas through TURN
         } finally {
           probe.dataChannelSends++;
           probe.dataChannelSendMs += performance.now() - start;
-          probe.dataChannelBytes +=
-            typeof data === "string"
-              ? new TextEncoder().encode(data).byteLength
-              : data instanceof Blob
-                ? data.size
-                : data.byteLength;
+          probe.dataChannelBytes += typeof data === "string"
+            ? new TextEncoder().encode(data).byteLength
+            : data instanceof Blob
+            ? data.size
+            : data.byteLength;
           probe.maxBufferedAmount = Math.max(
             probe.maxBufferedAmount,
             this.bufferedAmount,
@@ -405,18 +403,14 @@ test("Discovery WebRTC test2 sustains 55+ FPS on a 1920x1080 canvas through TURN
         ui: document.body.innerText.match(/FPS:\s*(\d+)\s*\/\s*60/),
       }));
       samples.push({
-        frameFps:
-          ((current.receivedFrames - previous.receivedFrames) * 1000) /
-          (current.time - previous.time),
-        changedReceivedFps:
-          ((current.changedReceived - previous.changedReceived) * 1000) /
-          (current.time - previous.time),
-        uniqueArtFps:
-          ((current.uniqueFrames - previous.uniqueFrames) * 1000) /
-          (current.time - previous.time),
-        repaintFps:
-          ((current.repaints - previous.repaints) * 1000) /
-          (current.time - previous.time),
+        frameFps: ((current.receivedFrames - previous.receivedFrames) * 1000)
+          / (current.time - previous.time),
+        changedReceivedFps: ((current.changedReceived - previous.changedReceived) * 1000)
+          / (current.time - previous.time),
+        uniqueArtFps: ((current.uniqueFrames - previous.uniqueFrames) * 1000)
+          / (current.time - previous.time),
+        repaintFps: ((current.repaints - previous.repaints) * 1000)
+          / (current.time - previous.time),
       });
       previous = current;
     }
@@ -425,29 +419,35 @@ test("Discovery WebRTC test2 sustains 55+ FPS on a 1920x1080 canvas through TURN
       ({ frameFps }) => frameFps >= 59,
     ).length;
     console.log(
-      `[discovery-webrtc-test2-fps] canvas=${Math.round(bounds!.width)}x${Math.round(bounds!.height)} ` +
-        `60fps windows=${nearSixtyWindows}/10; 55+fps windows=${goodWindows}/10; ` +
-        `received/unique-art/repaint=${samples
-          .map(
-            ({ frameFps, uniqueArtFps, repaintFps }) =>
-              `${frameFps}/${uniqueArtFps.toFixed(0)}/${repaintFps.toFixed(0)}`,
-          )
-          .join(",")}`,
+      `[discovery-webrtc-test2-fps] canvas=${Math.round(bounds!.width)}x${Math.round(bounds!.height)} `
+        + `60fps windows=${nearSixtyWindows}/10; 55+fps windows=${goodWindows}/10; `
+        + `received/unique-art/repaint=${
+          samples
+            .map(
+              ({ frameFps, uniqueArtFps, repaintFps }) =>
+                `${frameFps}/${uniqueArtFps.toFixed(0)}/${repaintFps.toFixed(0)}`,
+            )
+            .join(",")
+        }`,
     );
     console.log(
-      `[discovery-webrtc-test2-fps] page=${(
-        await page.locator("body").innerText()
-      )
-        .replace(/\s+/g, " ")
-        .slice(0, 240)} ` +
-        `serverCadence=${(
-          server.logs.match(
-            /Server (?:image ingress|video render|ASCII delivery) .* fps=[\d.]+/g,
-          ) || []
+      `[discovery-webrtc-test2-fps] page=${
+        (
+          await page.locator("body").innerText()
         )
-          .slice(-15)
-          .join(" | ")} ` +
-        `relay=${server.logs.match(/selected local candidate:.*typ relay/i)?.[0] ?? "none"}`,
+          .replace(/\s+/g, " ")
+          .slice(0, 240)
+      } `
+        + `serverCadence=${
+          (
+            server.logs.match(
+              /Server (?:image ingress|video render|ASCII delivery) .* fps=[\d.]+/g,
+            ) || []
+          )
+            .slice(-15)
+            .join(" | ")
+        } `
+        + `relay=${server.logs.match(/selected local candidate:.*typ relay/i)?.[0] ?? "none"}`,
     );
     const browserProbe = await page.evaluate(() => {
       const probe = (
@@ -475,8 +475,8 @@ test("Discovery WebRTC test2 sustains 55+ FPS on a 1920x1080 canvas through TURN
       };
     });
     console.log(
-      "[discovery-webrtc-test2-fps] browserProbe=" +
-        JSON.stringify(browserProbe),
+      "[discovery-webrtc-test2-fps] browserProbe="
+        + JSON.stringify(browserProbe),
     );
     expect(
       goodWindows,

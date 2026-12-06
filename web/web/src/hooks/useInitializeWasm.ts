@@ -12,7 +12,7 @@ export function useInitializeWasm(): void {
         console.error(
           "[useInitializeWasm] Failed to initialize WASM module:",
           error,
-        ),
+        )
       );
   }, [pathname]);
 }

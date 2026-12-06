@@ -99,6 +99,12 @@ if(BUILD_EXECUTABLES)
   )
 endif()
 
+# Runtime-only source trees, such as the Docker build context, still build
+# the CLI manual. The API documentation requires the standalone docs project.
+if(NOT EXISTS "${CMAKE_SOURCE_DIR}/docs/CMakeLists.txt")
+  return()
+endif()
+
 # =============================================================================
 # Man3 Target (API Reference - Doxygen-generated man pages only)
 # =============================================================================

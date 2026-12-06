@@ -20,7 +20,9 @@ foreach(page IN LISTS TOPIC_MARKDOWN_PAGES)
 endforeach()
 
 if(EXISTS "${DOC_OUTPUT_DIR}/group__recast.html")
-  file(WRITE "${DOC_OUTPUT_DIR}/group__defer.html" [=[
+  file(
+    WRITE "${DOC_OUTPUT_DIR}/group__defer.html"
+    [=[
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">

@@ -1,4 +1,3 @@
-#include <stdatomic.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/debug/mutex.h>
 #include <ascii-chat/debug/named.h>
@@ -8,6 +7,7 @@
 #include <libplatform/debug/sync.h>
 #include <libplatform/rwlock.h>
 #include <libplatform/thread.h>
+#include <stdatomic.h>
 #include <string.h>
 
 #ifndef NDEBUG
@@ -15,10 +15,12 @@
 extern "C" {
 extern int mutex_format_state(const mutex_t *mutex, char *buffer, size_t size);
 extern int rwlock_format_state(const rwlock_t *lock, char *buffer, size_t size);
-extern int cond_format_state(const cond_t *condition, char *buffer, size_t size);
+extern int cond_format_state(const cond_t *condition, char *buffer,
+                             size_t size);
 }
 
-TEST_CASE("debug_mutex/formatted_mutex_state_tracks_acquisition_and_release", "[debug_mutex] [unit]") {
+TEST_CASE("debug_mutex/formatted_mutex_state_tracks_acquisition_and_release",
+          "[debug_mutex] [unit]") {
   mutex_t mutex;
   char text[1024];
   REQUIRE((mutex_init(&mutex, "formatted-mutex")) == (0));
@@ -43,7 +45,8 @@ TEST_CASE("debug_mutex/formatted_mutex_state_tracks_acquisition_and_release", "[
     char text[2];
     char guard;
   } short_output = {.guard = 'G'};
-  REQUIRE((mutex_format_state(&mutex, short_output.text, sizeof(short_output.text))) > (1));
+  REQUIRE((mutex_format_state(&mutex, short_output.text,
+                              sizeof(short_output.text))) > (1));
   REQUIRE((short_output.text[1]) == ('\0'));
   REQUIRE((short_output.guard) == ('G'));
   REQUIRE((mutex_destroy(&mutex)) == (0));
@@ -76,7 +79,9 @@ TEST_CASE("debug_mutex/"
   REQUIRE((rwlock_destroy(&lock)) == (0));
 }
 
-TEST_CASE("debug_mutex/formatted_condition_state_tracks_timeout_signal_and_broadcast", "[debug_mutex] [unit]") {
+TEST_CASE(
+    "debug_mutex/formatted_condition_state_tracks_timeout_signal_and_broadcast",
+    "[debug_mutex] [unit]") {
   mutex_t mutex;
   cond_t condition;
   char text[1024];
@@ -117,7 +122,9 @@ TEST_CASE("debug_mutex/concurrent_stack_snapshots", "[debug_mutex] [unit]") {
   platform_thread_t writers[4];
   atomic_store(&stack_stress_running, true);
   for (int i = 0; i < 4; i++)
-    REQUIRE((platform_thread_create(&writers[i], "stack_stress", change_lock_stack, NULL)) == (ASCIICHAT_OK));
+    REQUIRE((platform_thread_create(&writers[i], "stack_stress",
+                                    change_lock_stack, NULL)) ==
+            (ASCIICHAT_OK));
 
   for (int iteration = 0; iteration < 2000; iteration++) {
     mutex_stack_entry_t **stacks = NULL;
@@ -146,12 +153,14 @@ static void *inspect_conditions(void *unused) {
   return NULL;
 }
 
-TEST_CASE("debug_mutex/concurrent_condition_destruction", "[debug_mutex] [unit]") {
+TEST_CASE("debug_mutex/concurrent_condition_destruction",
+          "[debug_mutex] [unit]") {
   // The monitor must not dereference a condition after unregistration frees it.
   NAMED_REGISTER_ATOMIC(&cond_stress_running, "cond_stress_running", NULL);
   atomic_store_bool(&cond_stress_running, true);
   platform_thread_t monitor;
-  REQUIRE((platform_thread_create(&monitor, "cond_monitor", inspect_conditions, NULL)) == (ASCIICHAT_OK));
+  REQUIRE((platform_thread_create(&monitor, "cond_monitor", inspect_conditions,
+                                  NULL)) == (ASCIICHAT_OK));
   for (int i = 0; i < 5000; ++i) {
     cond_t *cond = SAFE_CALLOC(1, sizeof(*cond), cond_t *);
     REQUIRE((cond_init(cond, "condition_lifetime")) == (0));

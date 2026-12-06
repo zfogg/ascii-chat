@@ -78,16 +78,14 @@ async function canDecodeSample({
 
 export async function browserVideoDecodeCapabilities(): Promise<number> {
   if (
-    typeof VideoDecoder === "undefined" ||
-    typeof EncodedVideoChunk === "undefined" ||
-    typeof VideoDecoder.isConfigSupported !== "function"
+    typeof VideoDecoder === "undefined"
+    || typeof EncodedVideoChunk === "undefined"
+    || typeof VideoDecoder.isConfigSupported !== "function"
   ) {
     return VIDEO_CODEC_CAP_RGBA;
   }
   const bits = await Promise.all(
-    decodeSamples.map(async (sample) =>
-      (await canDecodeSample(sample)) ? sample.bit : 0,
-    ),
+    decodeSamples.map(async (sample) => (await canDecodeSample(sample)) ? sample.bit : 0),
   );
   return VIDEO_CODEC_CAP_RGBA | bits.reduce((mask, bit) => mask | bit, 0);
 }

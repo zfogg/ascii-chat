@@ -319,10 +319,11 @@ scripts/            # Build and deployment scripts
 
 ## Deployment
 
-The application is deployed to Vercel and automatically triggers on git pushes to the main branch.
+The application deploys to Vercel through the `deploy-web-web` release branch.
 
-**Pre-commit checks:** TypeScript type checking, Prettier formatting, ESLint, and WASM compilation all run before
-commits are accepted if you setup `../../git-hooks/pre-commit`.
+Run `dprint fmt .` to format the app and `vp check --no-fmt` to check types and
+lint. The optional repository pre-commit hook checks dprint formatting on
+staged files. Vite validates the WASM bundle when serving or building the app.
 
 ## Shared Dependencies
 

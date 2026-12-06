@@ -80,8 +80,8 @@ describe("browser error overlay", () => {
     const outerMetadata = outerPath.parentElement!;
     const outerMessage = screen.getByText("outer failure");
     expect(
-      outerMetadata.compareDocumentPosition(outerMessage) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
+      outerMetadata.compareDocumentPosition(outerMessage)
+        & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(outerMetadata.closest("li")?.className).toContain("border");
     expect(outerPath.textContent).toBe("lib/network/browser/client.c:1196");

@@ -30,21 +30,24 @@ macro(protocol_version_detect)
   protocol_version_from_git("${ASCIICHAT_SOURCE_DIR}"
                             ASCIICHAT_PROTOCOL_VERSION_TAG)
   if(ASCIICHAT_PROTOCOL_VERSION_TAG)
-    message(STATUS "ACIP version from Git tag ${ASCIICHAT_PROTOCOL_VERSION_TAG}")
+    message(
+      STATUS "ACIP version from Git tag ${ASCIICHAT_PROTOCOL_VERSION_TAG}")
   else()
     file(
       STRINGS "${ASCIICHAT_SOURCE_DIR}/cmake/install/ProtocolVersion.txt"
       ASCIICHAT_PROTOCOL_VERSION_TAG
       LIMIT_COUNT 1)
     message(
-      STATUS "ACIP version from recorded Git tag ${ASCIICHAT_PROTOCOL_VERSION_TAG}")
+      STATUS
+        "ACIP version from recorded Git tag ${ASCIICHAT_PROTOCOL_VERSION_TAG}")
   endif()
 
   if(NOT ASCIICHAT_PROTOCOL_VERSION_TAG MATCHES
      "^proto/v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$")
     message(
       FATAL_ERROR
-        "Invalid ACIP tag '${ASCIICHAT_PROTOCOL_VERSION_TAG}'; expected proto/vX.Y.Z")
+        "Invalid ACIP tag '${ASCIICHAT_PROTOCOL_VERSION_TAG}'; expected proto/vX.Y.Z"
+    )
   endif()
   set(ASCIICHAT_PROTOCOL_VERSION_MAJOR "${CMAKE_MATCH_1}")
   set(ASCIICHAT_PROTOCOL_VERSION_MINOR "${CMAKE_MATCH_2}")
@@ -56,8 +59,7 @@ if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
   get_filename_component(source_dir "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
   protocol_version_from_git("${source_dir}" tag)
   if(NOT tag)
-    message(
-      FATAL_ERROR "No stable proto/vX.Y.Z Git tag is reachable from HEAD")
+    message(FATAL_ERROR "No stable proto/vX.Y.Z Git tag is reachable from HEAD")
   endif()
   file(WRITE "${CMAKE_CURRENT_LIST_DIR}/ProtocolVersion.txt" "${tag}\n")
   message(STATUS "Recorded ${tag} for builds without the Git tag")

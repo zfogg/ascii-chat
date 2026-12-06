@@ -181,7 +181,7 @@ static bool config_write_template(FILE *output,
 }
 
 static asciichat_error_t config_confirm_write(const char *path,
-                                             flags_config_format_t format) {
+                                              flags_config_format_t format) {
   const char *filename = strrchr(path, PATH_DELIM);
   filename = filename ? filename + 1 : path;
   const char *extension = strrchr(filename, '.');
@@ -194,17 +194,19 @@ static asciichat_error_t config_confirm_write(const char *path,
     const char *name = format == FLAGS_CONFIG_YAML   ? "YAML"
                        : format == FLAGS_CONFIG_JSON ? "JSON"
                                                      : "TOML";
-    safe_snprintf(question, sizeof(question),
-                  "The %s format conflicts with the '%s' file extension. "
-                  "Automatic loading uses the filename extension.\n\nWrite anyway",
-                  name, extension);
+    safe_snprintf(
+        question, sizeof(question),
+        "The %s format conflicts with the '%s' file extension. "
+        "Automatic loading uses the filename extension.\n\nWrite anyway",
+        name, extension);
     if (!ui_notice_confirm(UI_NOTICE_WARNING, question, 30))
       return SET_ERRNO(ERROR_CONFIG, "User declined the format mismatch");
   }
 
-  static const char *const names[] = {"config.toml", "config.json", "config.yaml",
-                                     "config.yml"};
-  char existing[sizeof("config.toml, config.json, config.yaml, config.yml")] = {0};
+  static const char *const names[] = {"config.toml", "config.json",
+                                      "config.yaml", "config.yml"};
+  char existing[sizeof("config.toml, config.json, config.yaml, config.yml")] = {
+      0};
   size_t used = 0;
   for (size_t i = 0; i < sizeof(names) / sizeof(*names); ++i) {
     const char *name = names[i];
@@ -214,7 +216,8 @@ static asciichat_error_t config_confirm_write(const char *path,
     int length = safe_snprintf(sibling, sizeof(sibling), "%.*s%s",
                                (int)(filename - path), path, name);
     if (length < 0 || (size_t)length >= sizeof(sibling))
-      return SET_ERRNO(ERROR_CONFIG, "Configuration directory path is too long");
+      return SET_ERRNO(ERROR_CONFIG,
+                       "Configuration directory path is too long");
     if (!platform_is_regular_file(sibling))
       continue;
     used += (size_t)safe_snprintf(existing + used, sizeof(existing) - used,
@@ -228,12 +231,15 @@ static asciichat_error_t config_confirm_write(const char *path,
                   "config extension.\n\nWrite anyway",
                   existing);
     if (!ui_notice_confirm(UI_NOTICE_WARNING, question, 30))
-      return SET_ERRNO(ERROR_CONFIG, "User declined to write beside an existing config");
+      return SET_ERRNO(ERROR_CONFIG,
+                       "User declined to write beside an existing config");
   }
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t config_create_default_with_format(const char *config_path, flags_config_format_t format) {
+asciichat_error_t
+config_create_default_with_format(const char *config_path,
+                                  flags_config_format_t format) {
   char *expanded_path = NULL;
   defer(SAFE_FREE(expanded_path));
 
@@ -262,8 +268,10 @@ asciichat_error_t config_create_default_with_format(const char *config_path, fla
 
     struct stat st;
     if (stat(output_path, &st) == 0) {
-      if (!platform_is_regular_file(output_path) || platform_access(output_path, PLATFORM_ACCESS_READ) != 0)
-        return SET_ERRNO(ERROR_CONFIG, "Not a readable configuration file: %s", output_path);
+      if (!platform_is_regular_file(output_path) ||
+          platform_access(output_path, PLATFORM_ACCESS_READ) != 0)
+        return SET_ERRNO(ERROR_CONFIG, "Not a readable configuration file: %s",
+                         output_path);
       log_plain("Config file already exists: %s", output_path);
       char question[OPTIONS_CONFIG_QUESTION_BUFFER_SIZE];
       safe_snprintf(question, sizeof(question),
@@ -272,7 +280,9 @@ asciichat_error_t config_create_default_with_format(const char *config_path, fla
                                   question, 30))
         return SET_ERRNO(ERROR_CONFIG, "User cancelled overwrite");
     } else if (errno != ENOENT) {
-      return SET_ERRNO(ERROR_CONFIG, "Unable to access configuration file '%s': %s", output_path, platform_strerror(errno));
+      return SET_ERRNO(ERROR_CONFIG,
+                       "Unable to access configuration file '%s': %s",
+                       output_path, platform_strerror(errno));
     }
 
     char *directory = platform_strdup(output_path);
@@ -303,7 +313,8 @@ asciichat_error_t config_create_default_with_format(const char *config_path, fla
     bool written = flags_config_write(context, output_path, format);
     flags_destroy(context);
     if (!written)
-      return SET_ERRNO(ERROR_CONFIG, "Failed to write configuration to '%s'", output_path);
+      return SET_ERRNO(ERROR_CONFIG, "Failed to write configuration to '%s'",
+                       output_path);
     return ASCIICHAT_OK;
   }
 
@@ -319,7 +330,9 @@ asciichat_error_t config_create_default_with_format(const char *config_path, fla
     return SET_ERRNO(ERROR_CONFIG, "Failed to create configuration context");
   }
 
-  FILE *output = strcmp(output_path, "-") == 0 ? stdout : platform_fopen("file_stream", output_path, "wb");
+  FILE *output = strcmp(output_path, "-") == 0
+                     ? stdout
+                     : platform_fopen("file_stream", output_path, "wb");
   bool written = output && config_write_template(output, context);
   if (output == stdout)
     written = fflush(output) == 0 && written;
@@ -376,7 +389,9 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode,
   SAFE_STRNCPY(previous_transport, opts->mcp_transport,
                sizeof(previous_transport));
   flags_config_format_t format = flags_config_format_from_path(config_path);
-  const bool loaded = flags_config_load(context, config_path, format == FLAGS_CONFIG_AUTO ? FLAGS_CONFIG_TOML : format);
+  const bool loaded = flags_config_load(
+      context, config_path,
+      format == FLAGS_CONFIG_AUTO ? FLAGS_CONFIG_TOML : format);
   if (!opts->mcp_transport[0])
     SAFE_STRNCPY(opts->mcp_transport, previous_transport,
                  sizeof(opts->mcp_transport));
@@ -400,14 +415,18 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode,
 asciichat_error_t config_load_system_and_user(asciichat_mode_t detected_mode,
                                               bool strict, options_t *opts) {
   config_file_list_t config_files = {0};
-  flags_config_search_result_t search_result = flags_config_discover("config", &config_files, NULL);
+  flags_config_search_result_t search_result =
+      flags_config_discover("config", &config_files, NULL);
   defer(config_file_list_destroy(&config_files));
   if (search_result == FLAGS_CONFIG_SEARCH_CONFLICT)
-    return SET_ERRNO(ERROR_CONFIG, "Configuration files have different extensions. "
-                                   "Use only one of config.toml, config.json, config.yaml, and config.yml.");
+    return SET_ERRNO(ERROR_CONFIG,
+                     "Configuration files have different extensions. "
+                     "Use only one of config.toml, config.json, config.yaml, "
+                     "and config.yml.");
   if (search_result != FLAGS_CONFIG_SEARCH_OK) {
     if (strict)
-      return SET_ERRNO(ERROR_CONFIG, "Failed to search for configuration files");
+      return SET_ERRNO(ERROR_CONFIG,
+                       "Failed to search for configuration files");
     CONFIG_DEBUG("Failed to search for configuration files");
     return ASCIICHAT_OK;
   }

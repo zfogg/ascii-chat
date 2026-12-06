@@ -1,7 +1,4 @@
-import {
-  type RuntimeOptionsModule,
-  RuntimeOptionsStore,
-} from "@ascii-chat/shared/wasm";
+import { type RuntimeOptionsModule, RuntimeOptionsStore } from "@ascii-chat/shared/wasm";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { RenderSettingsControl } from "../src/network/RenderSettings";
 import type { ClientSession } from "../src/network/Transport";
@@ -16,8 +13,8 @@ function engine() {
       read: () => ({ revision, values: { ...values } }),
       patch: (patch, expected) => {
         if (
-          (expected !== -1 && expected !== revision) ||
-          (typeof patch["fps"] === "number" && patch["fps"] < 1)
+          (expected !== -1 && expected !== revision)
+          || (typeof patch["fps"] === "number" && patch["fps"] < 1)
         ) {
           return 1;
         }
@@ -77,7 +74,7 @@ describe("C runtime settings bridge", () => {
 });
 
 function reply(request: number, status = 0, revision = 7) {
-  const json = new TextEncoder().encode('{"fps":30}');
+  const json = new TextEncoder().encode("{\"fps\":30}");
   const payload = new Uint8Array(20 + json.length);
   const view = new DataView(payload.buffer);
   view.setUint32(0, 1);

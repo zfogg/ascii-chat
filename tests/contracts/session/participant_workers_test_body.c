@@ -1,3 +1,4 @@
+#include "../../catch2_c_assertions.h"
 #include "session/audio.h"
 #include "session/capture.h"
 #include "session/participant.h"
@@ -5,7 +6,6 @@
 #include <ascii-chat/audio/opus.h>
 #include <ascii-chat/options/rcu.h>
 #include <ascii-chat/util/endian.h>
-#include "../../catch2_c_assertions.h"
 #include <math.h>
 #include <string.h>
 
@@ -15,7 +15,8 @@ static session_capture_config_t requested_capture;
 static char requested_path[256];
 static image_t *worker_frame;
 static void (*stop_worker)(void);
-static session_capture_ctx_t *worker_capture(const session_capture_config_t *config) {
+static session_capture_ctx_t *
+worker_capture(const session_capture_config_t *config) {
   requested_capture = *config;
   if (config->path) {
     SAFE_STRNCPY(requested_path, config->path, sizeof(requested_path));
@@ -27,7 +28,8 @@ static session_capture_ctx_t *worker_capture(const session_capture_config_t *con
   }
   return session_network_capture_create(config->target_fps);
 }
-static int worker_create(platform_thread_t *thread, const char *name, void *(*fn)(void *), void *arg) {
+static int worker_create(platform_thread_t *thread, const char *name,
+                         void *(*fn)(void *), void *arg) {
   (void)thread;
   REQUIRE((name) != NULL);
   REQUIRE((fn) != NULL);
@@ -58,7 +60,8 @@ static void worker_sleep(unsigned ms) {
   REQUIRE((ms) == (1));
   ++waits;
 }
-static size_t worker_read_audio(session_audio_ctx_t *audio, float *output, size_t capacity) {
+static size_t worker_read_audio(session_audio_ctx_t *audio, float *output,
+                                size_t capacity) {
   REQUIRE((audio) != NULL);
   ++reads;
   if (reads == 1)
@@ -67,7 +70,8 @@ static size_t worker_read_audio(session_audio_ctx_t *audio, float *output, size_
   REQUIRE((capacity) >= (count));
   size_t offset = (reads - 2) * count;
   for (size_t i = 0; i < count; ++i) {
-    double wave = sin(2 * 3.141592653589793 * ((offset + i) / AUDIO_CHANNELS) / 48.0);
+    double wave =
+        sin(2 * 3.141592653589793 * ((offset + i) / AUDIO_CHANNELS) / 48.0);
     output[i] = (float)(wave * ((i % AUDIO_CHANNELS) ? .6 : .2));
   }
   return count;
@@ -98,7 +102,9 @@ static void stop_video_worker(void) {
 static void stop_audio_worker(void) {
   session_av_state_begin_stop(&participant->audio);
 }
-static asciichat_error_t worker_receive_packet(acip_transport_t *transport, const void *data, size_t length) {
+static asciichat_error_t worker_receive_packet(acip_transport_t *transport,
+                                               const void *data,
+                                               size_t length) {
   (void)transport;
   packet_header_t packet;
   REQUIRE((length) >= (sizeof(packet)));
@@ -111,20 +117,25 @@ static asciichat_error_t worker_receive_packet(acip_transport_t *transport, cons
     memcpy(&header, payload, sizeof(header));
     REQUIRE((NET_TO_HOST_U32(header.width)) == (8));
     REQUIRE((NET_TO_HOST_U32(header.height)) == (4));
-    REQUIRE(memcmp((payload + sizeof(header)), (worker_frame->pixels), (8 * 4 * sizeof(rgb_pixel_t))) == 0);
+    REQUIRE(memcmp((payload + sizeof(header)), (worker_frame->pixels),
+                   (8 * 4 * sizeof(rgb_pixel_t))) == 0);
   } else {
     REQUIRE((NET_TO_HOST_U16(packet.type)) == (PACKET_TYPE_AUDIO_OPUS_BATCH));
-    REQUIRE((bytes_read_u32_unaligned(payload)) == (HOST_TO_NET_U32(AUDIO_SAMPLE_RATE)));
+    REQUIRE((bytes_read_u32_unaligned(payload)) ==
+            (HOST_TO_NET_U32(AUDIO_SAMPLE_RATE)));
     REQUIRE((NET_TO_HOST_U32(bytes_read_u32_unaligned(payload + 8))) == (1));
     uint16_t frame_size;
     memcpy(&frame_size, payload + 16, sizeof(frame_size));
     frame_size = NET_TO_HOST_U16(frame_size);
     REQUIRE((length) == (sizeof(packet) + 18 + frame_size));
-    opus_codec_t *decoder = opus_codec_create_decoder_channels(AUDIO_SAMPLE_RATE, participant->opus_encoder->channels);
+    opus_codec_t *decoder = opus_codec_create_decoder_channels(
+        AUDIO_SAMPLE_RATE, participant->opus_encoder->channels);
     REQUIRE((decoder) != NULL);
     float decoded[OPUS_FRAME_SAMPLES * AUDIO_CHANNELS];
-    int expected_samples = OPUS_FRAME_SAMPLES * participant->opus_encoder->channels;
-    REQUIRE((opus_codec_decode(decoder, payload + 18, frame_size, decoded, ARRAY_SIZE(decoded))) == (expected_samples));
+    int expected_samples =
+        OPUS_FRAME_SAMPLES * participant->opus_encoder->channels;
+    REQUIRE((opus_codec_decode(decoder, payload + 18, frame_size, decoded,
+                               ARRAY_SIZE(decoded))) == (expected_samples));
     double energy = 0;
     for (size_t i = 0; i < (size_t)expected_samples; ++i)
       energy += decoded[i] * decoded[i];
@@ -133,9 +144,11 @@ static asciichat_error_t worker_receive_packet(acip_transport_t *transport, cons
       // The fixture's channels have amplitudes 0.2 and 0.6, so their mono
       // average is 0.4. Ignore Opus startup delay in the first half frame.
       double tail_energy = 0;
-      for (size_t i = (size_t)expected_samples / 2; i < (size_t)expected_samples; ++i)
+      for (size_t i = (size_t)expected_samples / 2;
+           i < (size_t)expected_samples; ++i)
         tail_energy += decoded[i] * decoded[i];
-      double rms = sqrt(tail_energy / ((size_t)expected_samples - (size_t)expected_samples / 2));
+      double rms = sqrt(tail_energy / ((size_t)expected_samples -
+                                       (size_t)expected_samples / 2));
       REQUIRE((rms) > (0.20));
       REQUIRE((rms) < (0.37));
     }
@@ -151,7 +164,8 @@ void session_participant_workers_test_setup(void) {
   log_init(NULL, LOG_DEV, false, false);
   log_set_terminal_output(false);
   REQUIRE((options_state_init()) == (ASCIICHAT_OK));
-  session_participant_config_t config = {.enable_video = true, .enable_audio = true};
+  session_participant_config_t config = {.enable_video = true,
+                                         .enable_audio = true};
   participant = session_participant_create(&config);
   REQUIRE((participant) != NULL);
   participant->connected = true;
@@ -165,7 +179,8 @@ void session_participant_workers_test_teardown(void) {
   CLEAR_ERRNO_ALL();
   log_destroy();
 }
-void participant_workers_test_capture_source_selection_preserves_urls_files_stdin_and_webcam_index(void) {
+void participant_workers_test_capture_source_selection_preserves_urls_files_stdin_and_webcam_index(
+    void) {
   const char *files[] = {"fixture.ppm", "-", ""};
   for (size_t i = 0; i < ARRAY_SIZE(files); ++i) {
     options_t *values = SAFE_MALLOC(sizeof(*values), options_t *);
@@ -175,7 +190,9 @@ void participant_workers_test_capture_source_selection_preserves_urls_files_stdi
     REQUIRE((options_state_set(values)) == (ASCIICHAT_OK));
     SAFE_FREE(values);
     REQUIRE((session_participant_start_video(participant)) == (ASCIICHAT_OK));
-    REQUIRE((requested_capture.type) == (i == 0 ? MEDIA_SOURCE_FILE : i == 1 ? MEDIA_SOURCE_STDIN : MEDIA_SOURCE_WEBCAM));
+    REQUIRE((requested_capture.type) == (i == 0   ? MEDIA_SOURCE_FILE
+                                         : i == 1 ? MEDIA_SOURCE_STDIN
+                                                  : MEDIA_SOURCE_WEBCAM));
     if (i != 1)
       REQUIRE(strcmp((requested_capture.path), (i == 0 ? files[i] : "3")) == 0);
     else
@@ -185,16 +202,19 @@ void participant_workers_test_capture_source_selection_preserves_urls_files_stdi
   }
   options_t *values = SAFE_MALLOC(sizeof(*values), options_t *);
   *values = *options_get();
-  SAFE_STRNCPY(values->media_url, "https://example.invalid/fixture", sizeof(values->media_url));
+  SAFE_STRNCPY(values->media_url, "https://example.invalid/fixture",
+               sizeof(values->media_url));
   REQUIRE((options_state_set(values)) == (ASCIICHAT_OK));
   SAFE_FREE(values);
   REQUIRE((session_participant_start_video(participant)) == (ASCIICHAT_OK));
   REQUIRE((requested_capture.type) == (MEDIA_SOURCE_FILE));
-  REQUIRE(strcmp((requested_capture.path), ("https://example.invalid/fixture")) == 0);
+  REQUIRE(strcmp((requested_capture.path),
+                 ("https://example.invalid/fixture")) == 0);
   REQUIRE((created) == (4));
   REQUIRE((joined) == (3));
 }
-void participant_workers_test_failed_start_is_retryable_and_failed_join_retains_the_live_workers_capture(void) {
+void participant_workers_test_failed_start_is_retryable_and_failed_join_retains_the_live_workers_capture(
+    void) {
   fail_capture = true;
   REQUIRE((session_participant_start_video(participant)) == (ERROR_MEDIA_INIT));
   REQUIRE((participant->video_capture) == NULL);
@@ -210,36 +230,53 @@ void participant_workers_test_failed_start_is_retryable_and_failed_join_retains_
   session_participant_stop_video(participant);
   REQUIRE(participant->video_thread_created);
   REQUIRE((participant->video_capture) == (capture));
-  REQUIRE((session_participant_start_video(participant)) == (ERROR_INVALID_STATE));
+  REQUIRE((session_participant_start_video(participant)) ==
+          (ERROR_INVALID_STATE));
   fail_join = false;
   session_participant_stop_video(participant);
   REQUIRE((participant->video_capture) == NULL);
   REQUIRE(!(participant->video_thread_created));
   REQUIRE((session_participant_start_video(participant)) == (ASCIICHAT_OK));
 }
-void participant_workers_test_disabled_or_transitioning_media_cannot_start_or_replace_transport(void) {
+void participant_workers_test_disabled_or_transitioning_media_cannot_start_or_replace_transport(
+    void) {
   participant->enable_video = participant->enable_audio = false;
-  REQUIRE((session_participant_start_video(participant)) == (ERROR_INVALID_STATE));
-  REQUIRE((session_participant_start_audio(participant)) == (ERROR_INVALID_STATE));
+  REQUIRE((session_participant_start_video(participant)) ==
+          (ERROR_INVALID_STATE));
+  REQUIRE((session_participant_start_audio(participant)) ==
+          (ERROR_INVALID_STATE));
   participant->enable_video = participant->enable_audio = true;
   REQUIRE((session_av_state_begin(&participant->video)) != (0));
   REQUIRE((session_av_state_begin(&participant->audio)) != (0));
-  REQUIRE((session_participant_start_video(participant)) == (ERROR_INVALID_STATE));
-  REQUIRE((session_participant_start_audio(participant)) == (ERROR_INVALID_STATE));
-  REQUIRE((session_participant_set_transport(participant, NULL, ACIP_TRANSPORT_BORROWED)) == (ERROR_INVALID_STATE));
+  REQUIRE((session_participant_start_video(participant)) ==
+          (ERROR_INVALID_STATE));
+  REQUIRE((session_participant_start_audio(participant)) ==
+          (ERROR_INVALID_STATE));
+  REQUIRE((session_participant_set_transport(participant, NULL,
+                                             ACIP_TRANSPORT_BORROWED)) ==
+          (ERROR_INVALID_STATE));
   REQUIRE((created) == (0));
 }
-void participant_workers_test_borrowed_transport_cannot_silently_change_ownership(void) {
-  REQUIRE((session_participant_set_transport(participant, &transport, ACIP_TRANSPORT_BORROWED)) == (ASCIICHAT_OK));
-  REQUIRE((session_participant_set_transport(participant, &transport, ACIP_TRANSPORT_OWNED)) == (ERROR_INVALID_STATE));
-  REQUIRE((session_participant_set_transport(participant, &transport, (acip_transport_ownership_t)99)) == (ERROR_INVALID_PARAM));
+void participant_workers_test_borrowed_transport_cannot_silently_change_ownership(
+    void) {
+  REQUIRE((session_participant_set_transport(participant, &transport,
+                                             ACIP_TRANSPORT_BORROWED)) ==
+          (ASCIICHAT_OK));
+  REQUIRE((session_participant_set_transport(participant, &transport,
+                                             ACIP_TRANSPORT_OWNED)) ==
+          (ERROR_INVALID_STATE));
+  REQUIRE((session_participant_set_transport(participant, &transport,
+                                             (acip_transport_ownership_t)99)) ==
+          (ERROR_INVALID_PARAM));
   REQUIRE((session_participant_get_transport(participant)) == (&transport));
   network_connection_t *connection = NULL;
-  REQUIRE((session_participant_take_connection(participant, &connection)) == (ERROR_INVALID_STATE));
+  REQUIRE((session_participant_take_connection(participant, &connection)) ==
+          (ERROR_INVALID_STATE));
   REQUIRE((connection) == NULL);
   REQUIRE((session_participant_create(NULL)) == NULL);
 }
-void participant_workers_test_video_worker_retries_missing_frames_and_keeps_capture_on_failed_delivery(void) {
+void participant_workers_test_video_worker_retries_missing_frames_and_keeps_capture_on_failed_delivery(
+    void) {
   REQUIRE((session_participant_start_video(participant)) == (ASCIICHAT_OK));
   worker_frame = image_new(8, 4);
   REQUIRE((worker_frame) != NULL);
@@ -258,7 +295,8 @@ static void run_audio_worker(bool legacy_mono) {
   REQUIRE((participant->opus_encoder->channels) == (AUDIO_CHANNELS));
   if (legacy_mono) {
     opus_codec_destroy(participant->opus_encoder);
-    participant->opus_encoder = opus_codec_create_encoder_channels(OPUS_APPLICATION_VOIP, AUDIO_SAMPLE_RATE, 24000, 1);
+    participant->opus_encoder = opus_codec_create_encoder_channels(
+        OPUS_APPLICATION_VOIP, AUDIO_SAMPLE_RATE, 24000, 1);
     REQUIRE((participant->opus_encoder) != NULL);
   }
   reject_packet = true;
@@ -271,49 +309,62 @@ static void run_audio_worker(bool legacy_mono) {
   REQUIRE((participant_audio_capture_thread(NULL)) == NULL);
 }
 
-void participant_workers_test_audio_worker_accumulates_partial_stereo_reads_before_sending_one_frame(void) {
+void participant_workers_test_audio_worker_accumulates_partial_stereo_reads_before_sending_one_frame(
+    void) {
   run_audio_worker(false);
 }
-void participant_workers_test_audio_worker_downmixes_stereo_capture_for_an_existing_mono_encoder(void) {
+void participant_workers_test_audio_worker_downmixes_stereo_capture_for_an_existing_mono_encoder(
+    void) {
   run_audio_worker(true);
 }
 
 static unsigned settings_events, error_events;
-static void settings_changed(session_participant_t *p, const session_settings_t *settings, void *context) {
+static void settings_changed(session_participant_t *p,
+                             const session_settings_t *settings,
+                             void *context) {
   REQUIRE((p) == (participant));
   REQUIRE((context) == (&settings_events));
   REQUIRE((settings->width) == (42));
   REQUIRE((settings->version) == (5));
   ++settings_events;
 }
-static void settings_error(session_participant_t *p, asciichat_error_t error, const char *message, void *context) {
+static void settings_error(session_participant_t *p, asciichat_error_t error,
+                           const char *message, void *context) {
   REQUIRE((p) == (participant));
   REQUIRE((context) == (&settings_events));
   REQUIRE((error) == (ERROR_CONFIG));
   REQUIRE(strcmp((message), ("Remote rendering update rejected")) == 0);
   ++error_events;
 }
-void participant_workers_test_rejected_settings_notify_the_caller_but_invalid_payloads_preserve_committed_values(void) {
+void participant_workers_test_rejected_settings_notify_the_caller_but_invalid_payloads_preserve_committed_values(
+    void) {
   participant->callbacks.on_settings_changed = settings_changed;
   participant->callbacks.on_error = settings_error;
   participant->user_data = &settings_events;
   uint8_t payload[1024];
   size_t length;
-  acip_settings_header_t header = {.schema = 1, .revision = 5, .status = ERROR_CONFIG};
-  REQUIRE((acip_settings_encode(&header, "{\"width\":42}", payload, sizeof(payload), &length)) == (ASCIICHAT_OK));
-  REQUIRE((session_participant_receive_settings(participant, payload, length)) == (ASCIICHAT_OK));
+  acip_settings_header_t header = {
+      .schema = 1, .revision = 5, .status = ERROR_CONFIG};
+  REQUIRE((acip_settings_encode(&header, "{\"width\":42}", payload,
+                                sizeof(payload), &length)) == (ASCIICHAT_OK));
+  REQUIRE((session_participant_receive_settings(participant, payload,
+                                                length)) == (ASCIICHAT_OK));
   REQUIRE((settings_events) == (1));
   REQUIRE((error_events) == (1));
-  REQUIRE((session_participant_receive_settings(participant, payload, 1)) != (ASCIICHAT_OK));
+  REQUIRE((session_participant_receive_settings(participant, payload, 1)) !=
+          (ASCIICHAT_OK));
   header.revision = 6;
-  REQUIRE((acip_settings_encode(&header, "{not-json}", payload, sizeof(payload), &length)) == (ASCIICHAT_OK));
-  REQUIRE((session_participant_receive_settings(participant, payload, length)) != (ASCIICHAT_OK));
+  REQUIRE((acip_settings_encode(&header, "{not-json}", payload, sizeof(payload),
+                                &length)) == (ASCIICHAT_OK));
+  REQUIRE((session_participant_receive_settings(participant, payload,
+                                                length)) != (ASCIICHAT_OK));
   REQUIRE((participant->settings.version) == (5));
   REQUIRE((participant->settings.width) == (42));
   REQUIRE((settings_events) == (1));
   REQUIRE((error_events) == (1));
 }
-void participant_workers_test_failed_audio_join_retains_encoder_and_rejects_restart_until_the_worker_is_joined(void) {
+void participant_workers_test_failed_audio_join_retains_encoder_and_rejects_restart_until_the_worker_is_joined(
+    void) {
   REQUIRE((session_participant_start_audio(participant)) == (ASCIICHAT_OK));
   session_audio_ctx_t *audio = participant->audio_capture;
   opus_codec_t *encoder = participant->opus_encoder;
@@ -322,16 +373,23 @@ void participant_workers_test_failed_audio_join_retains_encoder_and_rejects_rest
   REQUIRE(participant->audio_thread_created);
   REQUIRE((participant->audio_capture) == (audio));
   REQUIRE((participant->opus_encoder) == (encoder));
-  REQUIRE((session_participant_start_audio(participant)) == (ERROR_INVALID_STATE));
+  REQUIRE((session_participant_start_audio(participant)) ==
+          (ERROR_INVALID_STATE));
   fail_join = false;
   session_participant_stop_audio(participant);
   REQUIRE((participant->audio_capture) == NULL);
   REQUIRE((participant->opus_encoder) == NULL);
   REQUIRE((session_participant_start_audio(participant)) == (ASCIICHAT_OK));
 }
-void participant_workers_test_constructor_owns_identity_strings_and_rejects_an_out_of_range_endpoint_before_connecting(void) {
-  char address[] = "127.0.0.9", password[] = "fixture-password", key[] = "fixture-server-key";
-  session_participant_config_t config = {.address = address, .port = 65536, .password = password, .server_key = key, .encryption_enabled = true};
+void participant_workers_test_constructor_owns_identity_strings_and_rejects_an_out_of_range_endpoint_before_connecting(
+    void) {
+  char address[] = "127.0.0.9", password[] = "fixture-password",
+       key[] = "fixture-server-key";
+  session_participant_config_t config = {.address = address,
+                                         .port = 65536,
+                                         .password = password,
+                                         .server_key = key,
+                                         .encryption_enabled = true};
   session_participant_t *other = session_participant_create(&config);
   REQUIRE((other) != NULL);
   memset(address, 0, sizeof(address));

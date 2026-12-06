@@ -1,6 +1,6 @@
+#include "../../catch2_c_assertions.h"
 #include <ascii-chat/network/acip/acds_client.h>
 #include <ascii-chat/util/time.h>
-#include "../../catch2_c_assertions.h"
 #include <libplatform/cond.h>
 #include <libplatform/thread.h>
 #include <sodium.h>
@@ -8,7 +8,8 @@
 // Compile the production database implementation with only the expensive Argon2
 // boundary replaced, so a real second thread can inspect/mutate the shared DB
 // during password verification without timing assumptions about hash duration.
-static int password_verify_probe(const char *, const char *, unsigned long long);
+static int password_verify_probe(const char *, const char *,
+                                 unsigned long long);
 #define crypto_pwhash_str_verify password_verify_probe
 #include "../../../lib/discovery/database.c"
 #undef crypto_pwhash_str_verify
@@ -38,10 +39,12 @@ void discovery_password_lock_test_setup(void) {
   mutation_result = SQLITE_OK;
   for (size_t i = 0; i < 2; ++i)
     REQUIRE((crypto_sign_keypair(keys[i], secrets[i])) == (0));
-  acip_session_create_t create = {.total_keys = 2, .max_participants = 2, .has_password = 1};
+  acip_session_create_t create = {
+      .total_keys = 2, .max_participants = 2, .has_password = 1};
   memcpy(create.identity_pubkey, keys[0], sizeof(create.identity_pubkey));
   memcpy(create.password_hash, "probe-hash", sizeof("probe-hash"));
-  REQUIRE((database_session_create_keys(db, &create, keys, 2, &config, &session)) == (ASCIICHAT_OK));
+  REQUIRE((database_session_create_keys(db, &create, keys, 2, &config,
+                                        &session)) == (ASCIICHAT_OK));
 }
 void discovery_password_lock_test_teardown(void) {
   database_close(db);
@@ -50,7 +53,8 @@ void discovery_password_lock_test_teardown(void) {
   sodium_memzero(secrets, sizeof(secrets));
   CLEAR_ERRNO_ALL();
 }
-static int password_verify_probe(const char *hash, const char *password, unsigned long long length) {
+static int password_verify_probe(const char *hash, const char *password,
+                                 unsigned long long length) {
   (void)hash;
   (void)password;
   (void)length;
@@ -76,7 +80,8 @@ static void *other_client(void *unused) {
     cond_wait(&changed, &gate);
   mutex_unlock(&gate);
   acip_session_info_t info;
-  lookup_result = database_session_lookup(db, session.session_string, &config, &info);
+  lookup_result =
+      database_session_lookup(db, session.session_string, &config, &info);
   if (mutation)
     mutation_result = sqlite3_exec(db, mutation, NULL, NULL, NULL);
   mutex_lock(&gate);
@@ -88,19 +93,24 @@ static void *other_client(void *unused) {
 static acip_session_join_t request(void) {
   acip_session_join_t join = {.has_password = 1};
   join.session_string_len = session.session_string_len;
-  memcpy(join.session_string, session.session_string, (size_t)join.session_string_len);
+  memcpy(join.session_string, session.session_string,
+         (size_t)join.session_string_len);
   memcpy(join.identity_pubkey, keys[0], sizeof(join.identity_pubkey));
   SAFE_STRNCPY(join.password, "secret", sizeof(join.password));
   join.timestamp = time_ns_to_ms(time_get_realtime_ns());
-  REQUIRE((acds_sign_session_join(secrets[0], join.timestamp, join.session_string, join.signature)) == (ASCIICHAT_OK));
+  REQUIRE((acds_sign_session_join(secrets[0], join.timestamp,
+                                  join.session_string, join.signature)) ==
+          (ASCIICHAT_OK));
   return join;
 }
 static void run_join(uint8_t expected) {
   acip_session_join_t join = request();
   platform_thread_t worker;
-  REQUIRE((platform_thread_create(&worker, "other-client", other_client, NULL)) == (0));
+  REQUIRE((platform_thread_create(&worker, "other-client", other_client,
+                                  NULL)) == (0));
   acip_session_joined_t response;
-  asciichat_error_t result = database_session_join(db, &join, &config, &response);
+  asciichat_error_t result =
+      database_session_join(db, &join, &config, &response);
   REQUIRE((thread_join(&worker, NULL)) == (0));
   REQUIRE((result) == (ASCIICHAT_OK));
   REQUIRE(progressed);
@@ -109,23 +119,31 @@ static void run_join(uint8_t expected) {
   REQUIRE((password_calls) == (1));
   REQUIRE((response.error_code) == (expected));
   REQUIRE((response.success) == (expected == ACIP_ERROR_NONE));
-  session_entry_t *entry = database_session_find_by_string(db, session.session_string);
+  session_entry_t *entry =
+      database_session_find_by_string(db, session.session_string);
   REQUIRE((entry) != NULL);
-  REQUIRE((entry->current_participants) == (expected == ACIP_ERROR_NONE ? 1 : expected == ACIP_ERROR_SESSION_FULL ? 2 : 0));
+  REQUIRE((entry->current_participants) ==
+          (expected == ACIP_ERROR_NONE           ? 1
+           : expected == ACIP_ERROR_SESSION_FULL ? 2
+                                                 : 0));
   session_entry_destroy(entry);
 }
-void password_lock_test_unrelated_lookup_proceeds_during_password_verification(void) {
+void password_lock_test_unrelated_lookup_proceeds_during_password_verification(
+    void) {
   run_join(ACIP_ERROR_NONE);
 }
-void password_lock_test_revocation_during_password_verification_is_rechecked(void) {
+void password_lock_test_revocation_during_password_verification_is_rechecked(
+    void) {
   mutation = "UPDATE session_identity_keys SET revoked = 1";
   run_join(ACIP_ERROR_INVALID_SIGNATURE);
 }
-void password_lock_test_capacity_during_password_verification_is_rechecked(void) {
+void password_lock_test_capacity_during_password_verification_is_rechecked(
+    void) {
   mutation = "UPDATE sessions SET current_participants = max_participants";
   run_join(ACIP_ERROR_SESSION_FULL);
 }
-void password_lock_test_replaced_session_cannot_inherit_verified_password(void) {
+void password_lock_test_replaced_session_cannot_inherit_verified_password(
+    void) {
   mutation = "UPDATE sessions SET session_id = randomblob(16)";
   run_join(ACIP_ERROR_SESSION_NOT_FOUND);
 }
@@ -137,7 +155,8 @@ void password_lock_test_unlisted_identity_cannot_trigger_password_work(void) {
   acip_session_join_t join = request();
   memset(join.identity_pubkey, 0, sizeof(join.identity_pubkey));
   acip_session_joined_t response;
-  REQUIRE((database_session_join(db, &join, &config, &response)) == (ASCIICHAT_OK));
+  REQUIRE((database_session_join(db, &join, &config, &response)) ==
+          (ASCIICHAT_OK));
   REQUIRE((response.error_code) == (ACIP_ERROR_INVALID_SIGNATURE));
   REQUIRE((password_calls) == (0));
 }

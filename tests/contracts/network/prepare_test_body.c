@@ -18,26 +18,14 @@ void network_prepare_test_teardown(void) {
   REQUIRE((buffer_process_reserved()) == (0));
   log_destroy();
 }
-void prepare_test_wire_headers_and_crc(void) {
-  fixtures();
-}
+void prepare_test_wire_headers_and_crc(void) { fixtures(); }
 
-void prepare_test_retained_async_owners(void) {
-  retained_async_receive();
-}
+void prepare_test_retained_async_owners(void) { retained_async_receive(); }
 
-void prepare_test_sync_plain(void) {
-  tcp_fixture(false, false);
-}
+void prepare_test_sync_plain(void) { tcp_fixture(false, false); }
 
-void prepare_test_sync_encrypted(void) {
-  tcp_fixture(false, true);
-}
+void prepare_test_sync_encrypted(void) { tcp_fixture(false, true); }
 
-void prepare_test_async_plain(void) {
-  tcp_fixture(true, false);
-}
+void prepare_test_async_plain(void) { tcp_fixture(true, false); }
 
-void prepare_test_async_encrypted(void) {
-  tcp_fixture(true, true);
-}
+void prepare_test_async_encrypted(void) { tcp_fixture(true, true); }

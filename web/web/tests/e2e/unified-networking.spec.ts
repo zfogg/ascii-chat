@@ -10,17 +10,14 @@ test.beforeEach(async ({ page }) => {
     route.fulfill({
       headers: { "access-control-allow-origin": "*" },
       json: { strings: ["blue-mountain-tiger"] },
-    }),
-  );
+    }));
 });
 
 async function port(): Promise<number> {
   const server = createServer();
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   const value = (server.address() as { port: number }).port;
-  await new Promise<void>((done, reject) =>
-    server.close((error) => (error ? reject(error) : done())),
-  );
+  await new Promise<void>((done, reject) => server.close((error) => (error ? reject(error) : done())));
   return value;
 }
 function observeConnectionErrors(page: Page): string[] {
@@ -28,8 +25,8 @@ function observeConnectionErrors(page: Page): string[] {
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
     if (
-      message.type() === "error" &&
-      /Options not initialized|Security negotiation is not complete/.test(
+      message.type() === "error"
+      && /Options not initialized|Security negotiation is not complete/.test(
         message.text(),
       )
     ) {
@@ -44,9 +41,8 @@ class Native {
   log: ReturnType<typeof createWriteStream>;
   closed: Promise<void>;
   constructor(info: TestInfo, name: string, args: string[]) {
-    const binary =
-      process.env["ASCII_CHAT_TEST_BINARY"] ||
-      resolve("../../build/bin/ascii-chat.exe");
+    const binary = process.env["ASCII_CHAT_TEST_BINARY"]
+      || resolve("../../build/bin/ascii-chat.exe");
     this.log = createWriteStream(info.outputPath(`${name}.log`));
     const home = info.outputPath("config");
     mkdirSync(home, { recursive: true });
@@ -75,7 +71,7 @@ class Native {
       this.process.once("close", () => {
         this.log.end();
         done();
-      }),
+      })
     );
     for (const stream of [this.process.stdout, this.process.stderr]) {
       stream?.on("data", (data: Buffer) => {
@@ -93,9 +89,9 @@ class Native {
   }
   async stop() {
     if (
-      this.process.pid &&
-      this.process.exitCode === null &&
-      this.process.signalCode === null
+      this.process.pid
+      && this.process.exitCode === null
+      && this.process.signalCode === null
     ) {
       this.process.kill();
     }
@@ -104,22 +100,17 @@ class Native {
   }
 }
 async function rendered(page: Page, info: TestInfo, name: string) {
-  const frames = () =>
-    page.evaluate(() => window.__clientFrameMetrics?.rendered ?? 0);
+  const frames = () => page.evaluate(() => window.__clientFrameMetrics?.rendered ?? 0);
   const initial = await frames();
   await expect.poll(frames, { timeout: 25_000 }).toBeGreaterThan(initial + 10);
   const before = await frames();
   const canvas = page.locator("canvas.ascii-canvas");
-  const imageBefore = await canvas.evaluate((element) =>
-    (element as HTMLCanvasElement).toDataURL(),
-  );
+  const imageBefore = await canvas.evaluate((element) => (element as HTMLCanvasElement).toDataURL());
   await page.waitForTimeout(5_000);
   const delta = (await frames()) - before;
   expect(delta).toBeGreaterThan(100);
   expect(
-    await canvas.evaluate((element) =>
-      (element as HTMLCanvasElement).toDataURL(),
-    ),
+    await canvas.evaluate((element) => (element as HTMLCanvasElement).toDataURL()),
   ).not.toBe(imageBefore);
   console.log(`${name}: ${delta} rendered frames in five seconds`);
   await page.screenshot({
@@ -198,8 +189,8 @@ test("/discovery joins native ACDS over WebSocket and renders an authenticated W
   writeFileSync(
     identity,
     Buffer.from(
-      "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60" +
-        "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+      "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60"
+        + "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
       "hex",
     ),
   );

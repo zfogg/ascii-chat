@@ -549,6 +549,7 @@ set_property(
     "${CMAKE_SOURCE_DIR}/lib/video/ascii/render/glyph.c"
     "${CMAKE_SOURCE_DIR}/lib/video/ascii/stabilize.c"
     "${CMAKE_SOURCE_DIR}/lib/video/ascii/output_buffer.c"
+    "${CMAKE_SOURCE_DIR}/lib/media/render/terminal.c"
     "${CMAKE_SOURCE_DIR}/src/common/session/frame_validation.c"
     "${CMAKE_SOURCE_DIR}/lib/video/ascii/ascii.c"
     "${CMAKE_SOURCE_DIR}/lib/video/rgba/image.c"
@@ -1635,8 +1636,12 @@ set_target_properties(
   ascii-chat-static-lib
   PROPERTIES IMPORTED_LOCATION ${STATIC_LIB_OUTPUT})
 if(WIN32)
-  target_compile_definitions(ascii-chat-static-lib INTERFACE BUILDING_STATIC_LIB)
-  target_link_libraries(ascii-chat-static-lib INTERFACE mf mfplat mfreadwrite mfuuid)
+  target_compile_definitions(
+    ascii-chat-static-lib
+    INTERFACE BUILDING_STATIC_LIB)
+  target_link_libraries(
+    ascii-chat-static-lib
+    INTERFACE mf mfplat mfreadwrite mfuuid)
 endif()
 
 # Create a custom target to actually build the archive

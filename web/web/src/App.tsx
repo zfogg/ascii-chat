@@ -5,21 +5,11 @@ import { ErrorOverlay } from "./components/ErrorOverlay";
 import { Layout } from "./components/Layout";
 import { SessionContent } from "./components/SessionContent";
 import { installJavaScriptErrorForwarding } from "./errors/errorBus";
-const HomePage = lazy(() =>
-  import("./pages/Home").then((m) => ({ default: m.HomePage })),
-);
-const MirrorPage = lazy(() =>
-  import("./pages/Mirror").then((m) => ({ default: m.MirrorPage })),
-);
-const ClientPage = lazy(() =>
-  import("./pages/Client").then((m) => ({ default: m.ClientPage })),
-);
-const DiscoveryPage = lazy(() =>
-  import("./pages/Discovery").then((m) => ({ default: m.DiscoveryPage })),
-);
-const NotFoundPage = lazy(() =>
-  import("./pages/NotFound").then((m) => ({ default: m.NotFoundPage })),
-);
+const HomePage = lazy(() => import("./pages/Home").then((m) => ({ default: m.HomePage })));
+const MirrorPage = lazy(() => import("./pages/Mirror").then((m) => ({ default: m.MirrorPage })));
+const ClientPage = lazy(() => import("./pages/Client").then((m) => ({ default: m.ClientPage })));
+const DiscoveryPage = lazy(() => import("./pages/Discovery").then((m) => ({ default: m.DiscoveryPage })));
+const NotFoundPage = lazy(() => import("./pages/NotFound").then((m) => ({ default: m.NotFoundPage })));
 /** Render lazy routes with shared loading and pathname-reset error recovery. */
 export function App() {
   const { pathname } = useLocation();

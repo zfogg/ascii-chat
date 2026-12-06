@@ -103,12 +103,11 @@ export class OutboundQueue {
     if (video && !encoded) this.discard(type, stream, false);
     // Reserve plaintext, two encryption/wire owners and descriptors together.
     const cost = 3 * (packet.length + 62) + 256;
-    const limit =
-      OUTBOUND_BUDGET -
-      (video ? CONTROL_RESERVE + AUDIO_RESERVE : audio ? CONTROL_RESERVE : 0);
+    const limit = OUTBOUND_BUDGET
+      - (video ? CONTROL_RESERVE + AUDIO_RESERVE : audio ? CONTROL_RESERVE : 0);
     if (
-      this.queue.length >= 512 - (video ? 64 : audio ? 32 : 0) ||
-      this.bytes + this.backendBytes() + cost > limit
+      this.queue.length >= 512 - (video ? 64 : audio ? 32 : 0)
+      || this.bytes + this.backendBytes() + cost > limit
     ) {
       if (encoded) this.discard(type, stream, true);
       this.counters.congestion++;
@@ -130,10 +129,10 @@ export class OutboundQueue {
     if (priority) {
       this.queue.forEach((queued, index) => {
         if (
-          !queued.video &&
-          !queued.audio &&
-          queued.type !== 5001 &&
-          queued.type !== 5002
+          !queued.video
+          && !queued.audio
+          && queued.type !== 5001
+          && queued.type !== 5002
         ) {
           afterBarrier = index + 1;
         }
@@ -141,8 +140,8 @@ export class OutboundQueue {
     }
     const before = priority
       ? this.queue.findIndex(
-          (queued, index) => index >= afterBarrier && queued.video,
-        )
+        (queued, index) => index >= afterBarrier && queued.video,
+      )
       : -1;
     if (before < 0) this.queue.push(entry);
     else this.queue.splice(before, 0, entry);
@@ -175,8 +174,8 @@ export class OutboundQueue {
         // flowing inside a bounded wire window instead of waiting for every
         // previous small packet to reach an exactly empty backend.
         if (
-          buffered !== 0 &&
-          (entry.video || buffered + entry.packet.length > RELIABLE_WIRE_WINDOW)
+          buffered !== 0
+          && (entry.video || buffered + entry.packet.length > RELIABLE_WIRE_WINDOW)
         ) {
           break;
         }

@@ -37,9 +37,9 @@ RUN --mount=type=cache,id=asciichat-deps-${TARGETARCH},target=/build/.deps-cache
     cmake --fresh --preset release-musl \
         -DUSE_MUSL=ON \
         -DASCIICHAT_ENABLE_ANALYZERS=OFF \
-        -DASCIICHAT_BUILD_DOCS=OFF \
+        -DASCIICHAT_BUILD_DOCS=ON \
         -DASCIICHAT_LIB_VERSION=${LIB_VERSION} && \
-    cmake --build build/release-musl && \
+    cmake --build build/release-musl --target ascii-chat man1 && \
     cmake --install build/release-musl --prefix /tmp/install --component Runtime && \
     strip /tmp/install/bin/ascii-chat
 

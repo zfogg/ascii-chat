@@ -1,21 +1,23 @@
 #include "../../../src/common/session/capture.h"
+#include "../../catch2_c_assertions.h"
 #include <ascii-chat/audio/audio.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/util/time.h>
-#include <math.h>
-#include "../../catch2_c_assertions.h"
 #include <libplatform/filesystem.h>
+#include <math.h>
 #include <options/rcu.h>
 
 static media_source_type_t requested_type;
 static char requested_path[PLATFORM_MAX_PATH_LENGTH];
-static bool fail_source, source_sets_error, fail_video, fail_camera, camera_available, has_audio;
+static bool fail_source, source_sets_error, fail_video, fail_camera,
+    camera_available, has_audio;
 static int stop_failure_at, start_failure_at, stop_calls, start_calls;
 static unsigned source_destroys, loader_starts, join_failures;
 static media_source_t *camera_source;
 static void *(*loader_worker)(void *);
 static void *loader_arg;
-static media_source_t *transaction_source_create(media_source_type_t type, const char *path) {
+static media_source_t *transaction_source_create(media_source_type_t type,
+                                                 const char *path) {
   requested_type = type;
   safe_snprintf(requested_path, sizeof(requested_path), "%s", path ? path : "");
   if (fail_source) {
@@ -33,7 +35,10 @@ static media_source_t *transaction_source_create(media_source_type_t type, const
     return media_source_create(MEDIA_SOURCE_TEST, NULL);
   return media_source_create(type, path);
 }
-static media_source_t *transaction_source_create_interruptible(media_source_type_t type, const char *path, bool (*cancel)(void *), void *data) {
+static media_source_t *
+transaction_source_create_interruptible(media_source_type_t type,
+                                        const char *path,
+                                        bool (*cancel)(void *), void *data) {
   (void)cancel;
   (void)data;
   return transaction_source_create(type, path);
@@ -52,7 +57,8 @@ static bool transaction_has_audio(media_source_t *source) {
   (void)source;
   return has_audio;
 }
-static size_t transaction_audio_read(media_source_t *source, float *out, size_t count) {
+static size_t transaction_audio_read(media_source_t *source, float *out,
+                                     size_t count) {
   (void)source;
   for (size_t i = 0; i < count; ++i)
     out[i] = 0.25f;
@@ -68,7 +74,9 @@ static asciichat_error_t transaction_audio_start(audio_context_t *audio) {
   ++start_calls;
   return start_failure_at == start_calls ? ERROR_AUDIO : ASCIICHAT_OK;
 }
-static int transaction_thread_create(platform_thread_t *thread, const char *name, void *(*worker)(void *), void *arg) {
+static int transaction_thread_create(platform_thread_t *thread,
+                                     const char *name, void *(*worker)(void *),
+                                     void *arg) {
   (void)thread;
   (void)name;
   ++loader_starts;
@@ -86,7 +94,8 @@ static int transaction_thread_join(platform_thread_t *thread, void **result) {
   return 0;
 }
 #define media_source_create transaction_source_create
-#define media_source_create_interruptible transaction_source_create_interruptible
+#define media_source_create_interruptible                                      \
+  transaction_source_create_interruptible
 #define media_source_destroy transaction_source_destroy
 #define media_source_start_video transaction_video_start
 #define media_source_has_audio transaction_has_audio
@@ -107,18 +116,21 @@ static int transaction_thread_join(platform_thread_t *thread, void **result) {
 #undef platform_thread_create
 #undef thread_join
 
-static char first_path[PLATFORM_MAX_PATH_LENGTH], second_path[PLATFORM_MAX_PATH_LENGTH];
+static char first_path[PLATFORM_MAX_PATH_LENGTH],
+    second_path[PLATFORM_MAX_PATH_LENGTH];
 static session_capture_ctx_t *current;
 static audio_context_t borrowed_audio;
 static void transaction_file(char *path, rgb_pixel_t color) {
   int fd = -1;
-  REQUIRE((platform_create_temp_file(path, PLATFORM_MAX_PATH_LENGTH, "capture-transaction", &fd)) == (0));
+  REQUIRE((platform_create_temp_file(path, PLATFORM_MAX_PATH_LENGTH,
+                                     "capture-transaction", &fd)) == (0));
   REQUIRE((platform_close(fd)) == (0));
   FILE *file = platform_fopen("transaction", path, "wb");
   REQUIRE((file) != NULL);
   const char header[] = "P6\n2 2\n255\n";
   for (unsigned i = 0; i < 20; ++i) {
-    REQUIRE((fwrite(header, 1, sizeof(header) - 1, file)) == (sizeof(header) - 1));
+    REQUIRE((fwrite(header, 1, sizeof(header) - 1, file)) ==
+            (sizeof(header) - 1));
     for (unsigned p = 0; p < 4; ++p)
       REQUIRE((fwrite(&color, sizeof(color), 1, file)) == (1));
   }
@@ -169,7 +181,8 @@ static image_t *transaction_await_frame(void) {
   return frame;
 }
 static void open_first(void) {
-  session_capture_config_t config = {.type = MEDIA_SOURCE_FILE, .path = first_path, .target_fps = 30};
+  session_capture_config_t config = {
+      .type = MEDIA_SOURCE_FILE, .path = first_path, .target_fps = 30};
   current = session_capture_create(&config);
   REQUIRE((current) != NULL);
   REQUIRE((transaction_await_frame()) != NULL);
@@ -183,7 +196,8 @@ static void pending_replacement(void) {
   REQUIRE((current->loaded_source) != NULL);
   REQUIRE((current->loaded_frame) != NULL);
 }
-void capture_transactions_test_automatic_configuration_selects_each_source_kind_and_preserves_explicit_paths(void) {
+void capture_transactions_test_automatic_configuration_selects_each_source_kind_and_preserves_explicit_paths(
+    void) {
   for (unsigned mode = 0; mode < 4; ++mode) {
     options_t *v = SAFE_MALLOC(sizeof(*v), options_t *);
     *v = *options_get();
@@ -191,7 +205,8 @@ void capture_transactions_test_automatic_configuration_selects_each_source_kind_
     v->media_from_stdin = false;
     v->test_pattern = false;
     if (mode < 2) {
-      SAFE_STRNCPY(v->media_file, mode == 0 ? first_path : "-", sizeof(v->media_file));
+      SAFE_STRNCPY(v->media_file, mode == 0 ? first_path : "-",
+                   sizeof(v->media_file));
       v->media_from_stdin = mode == 1;
     }
     if (mode == 2)
@@ -204,7 +219,9 @@ void capture_transactions_test_automatic_configuration_selects_each_source_kind_
     SAFE_FREE(v);
     current = session_capture_create(NULL);
     REQUIRE((current) != NULL);
-    const media_source_type_t kinds[] = {MEDIA_SOURCE_FILE, MEDIA_SOURCE_STDIN, MEDIA_SOURCE_TEST, MEDIA_SOURCE_WEBCAM};
+    const media_source_type_t kinds[] = {MEDIA_SOURCE_FILE, MEDIA_SOURCE_STDIN,
+                                         MEDIA_SOURCE_TEST,
+                                         MEDIA_SOURCE_WEBCAM};
     REQUIRE((requested_type) == (kinds[mode]));
     if (mode == 0)
       REQUIRE(strcmp((requested_path), (first_path)) == 0);
@@ -216,8 +233,10 @@ void capture_transactions_test_automatic_configuration_selects_each_source_kind_
     camera_source = NULL;
   }
 }
-void capture_transactions_test_source_and_video_start_failures_release_partial_context_and_preserve_error_cause(void) {
-  session_capture_config_t config = {.type = MEDIA_SOURCE_FILE, .path = first_path};
+void capture_transactions_test_source_and_video_start_failures_release_partial_context_and_preserve_error_cause(
+    void) {
+  session_capture_config_t config = {.type = MEDIA_SOURCE_FILE,
+                                     .path = first_path};
   fail_source = true;
   REQUIRE((session_capture_create(&config)) == NULL);
   REQUIRE((GET_ERRNO()) == (ERROR_MEDIA_INIT));
@@ -236,7 +255,8 @@ void capture_transactions_test_source_and_video_start_failures_release_partial_c
   REQUIRE((current) != NULL);
   REQUIRE((current->target_fps) == (60));
 }
-void capture_transactions_test_join_failure_defers_commit_without_releasing_either_source(void) {
+void capture_transactions_test_join_failure_defers_commit_without_releasing_either_source(
+    void) {
   open_first();
   media_source_t *original = current->source;
   uint64_t epoch = session_capture_source_epoch(current);
@@ -256,7 +276,8 @@ void capture_transactions_test_join_failure_defers_commit_without_releasing_eith
   REQUIRE(!(current->loader_created));
   REQUIRE((source_destroys) == (before + 1));
 }
-void capture_transactions_test_audio_stop_failure_discards_candidate_and_retains_presented_source(void) {
+void capture_transactions_test_audio_stop_failure_discards_candidate_and_retains_presented_source(
+    void) {
   open_first();
   REQUIRE((audio_init(&borrowed_audio)) == (ASCIICHAT_OK));
   session_capture_set_audio_context(current, &borrowed_audio);
@@ -273,7 +294,8 @@ void capture_transactions_test_audio_stop_failure_discards_candidate_and_retains
   REQUIRE(!(current->loader_created));
   REQUIRE((start_calls) == (0));
 }
-void capture_transactions_test_replacement_audio_start_failure_restores_previous_audio_and_video(void) {
+void capture_transactions_test_replacement_audio_start_failure_restores_previous_audio_and_video(
+    void) {
   open_first();
   REQUIRE((audio_init(&borrowed_audio)) == (ASCIICHAT_OK));
   session_capture_set_audio_context(current, &borrowed_audio);
@@ -290,7 +312,8 @@ void capture_transactions_test_replacement_audio_start_failure_restores_previous
   REQUIRE((stop_calls) == (2));
   REQUIRE((current->loaded_source) == NULL);
 }
-void capture_transactions_test_failed_stop_of_replacement_audio_retains_the_borrowed_candidate_until_teardown(void) {
+void capture_transactions_test_failed_stop_of_replacement_audio_retains_the_borrowed_candidate_until_teardown(
+    void) {
   open_first();
   REQUIRE((audio_init(&borrowed_audio)) == (ASCIICHAT_OK));
   session_capture_set_audio_context(current, &borrowed_audio);
@@ -338,15 +361,21 @@ static void toggle_roundtrip(bool camera) {
   REQUIRE(borrowed_audio.playback_only);
   REQUIRE(borrowed_audio.monitor_local_media);
 }
-void capture_transactions_test_hiding_file_media_uses_a_synthetic_camera_and_restores_playback(void) {
+void capture_transactions_test_hiding_file_media_uses_a_synthetic_camera_and_restores_playback(
+    void) {
   toggle_roundtrip(true);
 }
-void capture_transactions_test_missing_camera_keeps_animations_available_and_restores_file_playback(void) {
+void capture_transactions_test_missing_camera_keeps_animations_available_and_restores_file_playback(
+    void) {
   toggle_roundtrip(false);
 }
-void capture_transactions_test_file_audio_selection_and_bounded_reads_use_the_selected_source(void) {
+void capture_transactions_test_file_audio_selection_and_bounded_reads_use_the_selected_source(
+    void) {
   has_audio = true;
-  session_capture_config_t config = {.type = MEDIA_SOURCE_FILE, .path = first_path, .enable_audio = true, .target_fps = 30};
+  session_capture_config_t config = {.type = MEDIA_SOURCE_FILE,
+                                     .path = first_path,
+                                     .enable_audio = true,
+                                     .target_fps = 30};
   current = session_capture_create(&config);
   REQUIRE((current) != NULL);
   REQUIRE(session_capture_has_audio(current));

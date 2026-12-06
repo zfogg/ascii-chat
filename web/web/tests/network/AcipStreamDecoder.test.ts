@@ -63,7 +63,7 @@ describe("incremental ACIP streams", () => {
       wrongFlow.feed(
         new Uint8Array([65, 67, 81, 83, 1, 0, 0, 0, ...packet()]),
         () => {},
-      ),
+      )
     ).toThrow("wrong flow");
     const encrypted = new AcipQuicStreamDecoder();
     encrypted.feed(
@@ -72,9 +72,7 @@ describe("incremental ACIP streams", () => {
     );
     encrypted.finish();
     const invalid = new AcipQuicStreamDecoder();
-    expect(() =>
-      invalid.feed(new Uint8Array([65, 67, 81, 83, 1, 3, 0, 0]), () => {}),
-    ).toThrow("preamble");
+    expect(() => invalid.feed(new Uint8Array([65, 67, 81, 83, 1, 3, 0, 0]), () => {})).toThrow("preamble");
     const truncated = new AcipQuicStreamDecoder();
     truncated.feed(new Uint8Array([65, 67, 81]), () => {});
     expect(() => truncated.finish()).toThrow("Truncated");

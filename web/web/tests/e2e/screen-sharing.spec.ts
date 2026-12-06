@@ -1,12 +1,7 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
-import {
-  installOutputMeter,
-  moduleUrl,
-  observeAudioVisualization,
-  selectAudioVisualization,
-} from "./audio-proof";
+import { installOutputMeter, moduleUrl, observeAudioVisualization, selectAudioVisualization } from "./audio-proof";
 import { expect, type Page, test } from "./browser-fixture";
 import { getRandomPort, waitForPort } from "./server-fixture";
 
@@ -206,9 +201,9 @@ async function redPixels(page: Page) {
     let red = 0;
     for (let i = 0; i < pixels.length; i += 4) {
       if (
-        pixels[i]! > 50 &&
-        pixels[i]! > pixels[i + 1]! * 1.5 &&
-        pixels[i]! > pixels[i + 2]! * 1.5
+        pixels[i]! > 50
+        && pixels[i]! > pixels[i + 1]! * 1.5
+        && pixels[i]! > pixels[i + 2]! * 1.5
       ) {
         red++;
       }
@@ -269,9 +264,7 @@ async function fullPageProof(page: Page, file: string, screenVideo = true) {
   const share = page.getByRole("button", { name: "Share screen", exact: true });
   await expect(share).toHaveClass(/bg-terminal-5/);
   expect(
-    await share.evaluate((button) =>
-      button.parentElement?.previousElementSibling?.textContent?.trim(),
-    ),
+    await share.evaluate((button) => button.parentElement?.previousElementSibling?.textContent?.trim()),
   ).toBe("Upload file");
   const uploadBox = await upload.boundingBox(),
     shareBox = await share.boundingBox();
@@ -282,10 +275,10 @@ async function fullPageProof(page: Page, file: string, screenVideo = true) {
       const shareRect = await share.boundingBox(),
         uploadRect = await upload.boundingBox();
       return Math.abs(
-        shareRect!.y +
-          shareRect!.height / 2 -
-          uploadRect!.y -
-          uploadRect!.height / 2,
+        shareRect!.y
+          + shareRect!.height / 2
+          - uploadRect!.y
+          - uploadRect!.height / 2,
       );
     })
     .toBeLessThan(2);
@@ -364,8 +357,8 @@ test("Mirror renders display ASCII, cancels, replaces, ends and restores the mic
       .locator("video[autoplay]")
       .evaluate(
         (video) =>
-          (video as HTMLVideoElement).srcObject instanceof MediaStream &&
-          (
+          (video as HTMLVideoElement).srcObject instanceof MediaStream
+          && (
             (video as HTMLVideoElement).srcObject as MediaStream
           ).getAudioTracks().length,
       ),
@@ -394,7 +387,7 @@ test("Mirror renders display ASCII, cancels, replaces, ends and restores the mic
     .poll(() =>
       page.evaluate(
         () => window.displayTest.streams[0]!.getVideoTracks()[0]!.readyState,
-      ),
+      )
     )
     .toBe("ended");
   await page.getByRole("button", { name: "Stop sharing", exact: true }).click();
@@ -412,7 +405,7 @@ test("Mirror renders display ASCII, cancels, replaces, ends and restores the mic
         ) as HTMLVideoElement;
         return (video.srcObject as MediaStream)?.getVideoTracks()[0]
           ?.readyState;
-      }),
+      })
     )
     .toBe("live");
   expect(await page.evaluate(() => window.retainedMicrophone?.readyState)).toBe(
@@ -448,9 +441,7 @@ test("Mirror renders display ASCII, cancels, replaces, ends and restores the mic
   await page.getByRole("button", { name: "Stop", exact: true }).click();
 });
 
-test("Mirror shares display video when microphone permission is denied", async ({
-  page,
-}) => {
+test("Mirror shares display video when microphone permission is denied", async ({ page }) => {
   await installPicker(page);
   await page.addInitScript(() => {
     navigator.mediaDevices.getUserMedia = async () => {
@@ -479,9 +470,7 @@ test("Mirror shares display video when microphone permission is denied", async (
   ).toBeVisible();
 });
 
-test("Mirror screen sharing from idle returns to idle, and file sharing restores the file", async ({
-  page,
-}) => {
+test("Mirror screen sharing from idle returns to idle, and file sharing restores the file", async ({ page }) => {
   await installPicker(page);
   await page.goto("/mirror");
   await expect(
@@ -528,9 +517,7 @@ test("Mirror screen sharing from idle returns to idle, and file sharing restores
   await expect.poll(() => redPixels(page)).toBeLessThan(100);
 });
 
-test("C resolves source orientation and transforms upload pixels once while preserving local input", async ({
-  page,
-}) => {
+test("C resolves source orientation and transforms upload pixels once while preserving local input", async ({ page }) => {
   await page.goto("/mirror");
   await expect(
     page.getByRole("button", { name: "Share screen", exact: true }),
@@ -550,7 +537,22 @@ test("C resolves source orientation and transforms upload pixels once while pres
     canvas.width = canvas.height = 2;
     const context = canvas.getContext("2d")!;
     const original = new Uint8Array([
-      10, 0, 0, 255, 20, 0, 0, 255, 30, 0, 0, 255, 40, 0, 0, 255,
+      10,
+      0,
+      0,
+      255,
+      20,
+      0,
+      0,
+      255,
+      30,
+      0,
+      0,
+      255,
+      40,
+      0,
+      0,
+      255,
     ]);
     const results = [];
     for (const patch of [
@@ -585,8 +587,8 @@ test("C resolves source orientation and transforms upload pixels once while pres
           return false;
         } catch (error) {
           return (
-            error instanceof Error &&
-            error.message === "Invalid capture dimensions"
+            error instanceof Error
+            && error.message === "Invalid capture dimensions"
           );
         }
       })(),
@@ -602,7 +604,22 @@ test("C resolves source orientation and transforms upload pixels once while pres
   }, moduleUrl);
   expect(proof.fractionalRejected).toBe(true);
   const reversedRows = [
-    20, 0, 0, 255, 10, 0, 0, 255, 40, 0, 0, 255, 30, 0, 0, 255,
+    20,
+    0,
+    0,
+    255,
+    10,
+    0,
+    0,
+    255,
+    40,
+    0,
+    0,
+    255,
+    30,
+    0,
+    0,
+    255,
   ];
   expect(proof.results.map((result: { flip: boolean }) => result.flip)).toEqual(
     [false, true, false, false, true, true],
@@ -619,8 +636,7 @@ test("C resolves source orientation and transforms upload pixels once while pres
   ]);
   expect(
     proof.results.every(
-      (result: { local: number[] }) =>
-        JSON.stringify(result.local) === JSON.stringify(proof.original),
+      (result: { local: number[] }) => JSON.stringify(result.local) === JSON.stringify(proof.original),
     ),
   ).toBe(true);
   expect(proof.invalid).toBe(86);
@@ -680,7 +696,7 @@ test("Mirror visualizes captured audio in waveform and FFT while its enabled spe
         .getAudioTracks()
         .forEach((track) => {
           track.enabled = false;
-        }),
+        })
     );
     await expect
       .poll(() => page.evaluate(() => window.audioProof!.inputRms))
@@ -695,7 +711,7 @@ test("Mirror visualizes captured audio in waveform and FFT while its enabled spe
         .getAudioTracks()
         .forEach((track) => {
           track.enabled = true;
-        }),
+        })
     );
     await expect
       .poll(() => page.evaluate(() => window.audioProof!.inputRms))
@@ -722,9 +738,7 @@ test("Mirror visualizes captured audio in waveform and FFT while its enabled spe
   await page.getByRole("button", { name: "Stop sharing", exact: true }).click();
   expect(
     await page.evaluate(() =>
-      window.displayTest.streams.every((stream) =>
-        stream.getTracks().every((track) => track.readyState === "ended"),
-      ),
+      window.displayTest.streams.every((stream) => stream.getTracks().every((track) => track.readyState === "ended"))
     ),
   ).toBe(true);
   writeFileSync(
@@ -745,9 +759,9 @@ for (const mode of ["client", "discovery"]) {
       try {
         const parsed: unknown = JSON.parse(configuredCommand);
         if (
-          Array.isArray(parsed) &&
-          parsed.length > 0 &&
-          parsed.every((value): value is string => typeof value === "string")
+          Array.isArray(parsed)
+          && parsed.length > 0
+          && parsed.every((value): value is string => typeof value === "string")
         ) {
           command = parsed;
         }
@@ -757,7 +771,7 @@ for (const mode of ["client", "discovery"]) {
     } else if (binary) command = [binary];
     test.skip(
       !command,
-      'Set ASCII_CHAT_TEST_BINARY or JSON ASCII_CHAT_TEST_COMMAND, e.g. ["wsl.exe","-d","Arch","--","/tmp/ascii-chat-native-tests/bin/ascii-chat"]',
+      "Set ASCII_CHAT_TEST_BINARY or JSON ASCII_CHAT_TEST_COMMAND, e.g. [\"wsl.exe\",\"-d\",\"Arch\",\"--\",\"/tmp/ascii-chat-native-tests/bin/ascii-chat\"]",
     );
     const processes: ChildProcess[] = [];
     const clientInitLogs: string[] = [];
@@ -859,8 +873,8 @@ for (const mode of ["client", "discovery"]) {
         await expect
           .poll(
             () =>
-              output.match(/Session created: ([a-z]+-[a-z]+-[a-z]+)/i)?.[1] ??
-              "",
+              output.match(/Session created: ([a-z]+-[a-z]+-[a-z]+)/i)?.[1]
+                ?? "",
             {
               timeout: 30000,
             },
@@ -908,8 +922,7 @@ for (const mode of ["client", "discovery"]) {
       for (const file of ["client.js", "client.wasm"]) {
         expect(
           clientAssets.some(
-            (url) =>
-              new URL(url).pathname === `/wasm/${artifactVersion}/${file}`,
+            (url) => new URL(url).pathname === `/wasm/${artifactVersion}/${file}`,
           ),
         ).toBe(true);
       }
@@ -951,11 +964,7 @@ for (const mode of ["client", "discovery"]) {
         page.getByRole("button", { name: "Stop sharing", exact: true }),
       ).toBeVisible();
       await expect
-        .poll(() =>
-          uploadEncodingLogs.some((line) =>
-            line.includes(`Upload encoding: ${query.get("codec")}`),
-          ),
-        )
+        .poll(() => uploadEncodingLogs.some((line) => line.includes(`Upload encoding: ${query.get("codec")}`)))
         .toBe(true);
       await expect(
         page.getByRole("button", { name: "Switch to webcam", exact: true }),
@@ -1085,7 +1094,7 @@ for (const mode of ["client", "discovery"]) {
           .getAudioTracks()
           .forEach((track) => {
             track.enabled = false;
-          }),
+          })
       );
       await expect
         .poll(
@@ -1110,7 +1119,7 @@ for (const mode of ["client", "discovery"]) {
           .getAudioTracks()
           .forEach((track) => {
             track.enabled = true;
-          }),
+          })
       );
       await expect
         .poll(
@@ -1154,8 +1163,8 @@ for (const mode of ["client", "discovery"]) {
           window.displayTest.streams.every((stream) =>
             stream
               .getVideoTracks()
-              .every((track) => track.readyState === "ended"),
-          ),
+              .every((track) => track.readyState === "ended")
+          )
         ),
       ).toBe(true);
     } finally {

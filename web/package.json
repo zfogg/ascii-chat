@@ -9,8 +9,8 @@
     "build:websites": "pnpm -r --filter './www' --filter './discovery' --filter './web' run build",
     "type-check": "pnpm -r run type-check",
     "lint": "pnpm -r run lint",
-    "format": "pnpm -r run format",
-    "format:check": "pnpm -r run format:check"
+    "format": "dprint fmt .",
+    "format:check": "dprint check ."
   },
   "overrides": {
     "vite": "catalog:",

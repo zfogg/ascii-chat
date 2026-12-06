@@ -21,11 +21,6 @@
  * @{
  */
 
-/* Storage capacities in elements; text buffers include the terminating NUL. */
-#define RENDER_DEBUG_SIGNATURE_ROWS 52
-#define RENDER_DEBUG_SIGNATURE_COLUMNS 4
-#define RENDER_DEBUG_SIGNATURE_BUFFER_SIZE (RENDER_DEBUG_SIGNATURE_COLUMNS + 1)
-
 #include <ascii-chat/font.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/media/render/renderer.h>
@@ -116,6 +111,7 @@ struct terminal_renderer_s {
   term_renderer_theme_t theme;
   bool is_matrix_font;
   glyph_cache_entry_t *glyph_cache; // Per-renderer glyph cache (per-font)
+  FT_Bitmap bitmap_view;
 };
 
 /**
@@ -132,12 +128,11 @@ static FT_Bitmap *glyph_cache_get(terminal_renderer_t *r, FT_Face face,
   HASH_FIND_INT(r->glyph_cache, &codepoint, entry);
   if (entry) {
     // Return cached bitmap
-    static FT_Bitmap cached_result;
-    cached_result.width = entry->width;
-    cached_result.rows = entry->rows;
-    cached_result.pitch = entry->pitch;
-    cached_result.buffer = entry->bitmap_buf;
-    return &cached_result;
+    r->bitmap_view = (FT_Bitmap){.width = entry->width,
+                                 .rows = entry->rows,
+                                 .pitch = entry->pitch,
+                                 .buffer = entry->bitmap_buf};
+    return &r->bitmap_view;
   }
 
   // Not in cache — load and render glyph
@@ -242,12 +237,11 @@ static FT_Bitmap *glyph_cache_get(terminal_renderer_t *r, FT_Face face,
   HASH_ADD_INT(r->glyph_cache, codepoint, entry);
 
   // Return the cached bitmap
-  static FT_Bitmap new_result;
-  new_result.width = entry->width;
-  new_result.rows = entry->rows;
-  new_result.pitch = entry->pitch;
-  new_result.buffer = entry->bitmap_buf;
-  return &new_result;
+  r->bitmap_view = (FT_Bitmap){.width = entry->width,
+                               .rows = entry->rows,
+                               .pitch = entry->pitch,
+                               .buffer = entry->bitmap_buf};
+  return &r->bitmap_view;
 }
 
 static int screen_damage(VTermRect r, void *u) {
@@ -592,6 +586,15 @@ asciichat_error_t term_renderer_create(const term_renderer_config_t *cfg,
     }
   }
 
+  // Raster row offsets and pitches are represented as signed integers.
+  if (r->cell_w > INT_MAX / 4 / r->cols || r->cell_h > INT_MAX / r->rows ||
+      (r->cell_h * r->rows) > INT_MAX / (r->cell_w * r->cols * 4)) {
+    FT_Done_Face(r->ft_face);
+    FT_Done_FreeType(r->ft_lib);
+    SAFE_FREE(r);
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Terminal raster is too large");
+  }
+
   // Position baseline vertically within the cell.
   // Baseline should be positioned at approximately 75% of cell height to allow
   // proper glyph rendering with space both above and below. This prevents
@@ -632,6 +635,14 @@ asciichat_error_t term_renderer_create(const term_renderer_config_t *cfg,
   vterm_screen_set_callbacks(r->vts, &g_vterm_cbs, r);
   // Reset MUST come before any input writing to initialize state correctly
   vterm_screen_reset(r->vts, 1);
+
+  uint8_t red, green, blue;
+  VTermColor foreground, background;
+  terminal_get_default_foreground_color(r->theme, &red, &green, &blue);
+  vterm_color_rgb(&foreground, red, green, blue);
+  terminal_get_default_background_color(r->theme, &red, &green, &blue);
+  vterm_color_rgb(&background, red, green, blue);
+  vterm_screen_set_default_colors(r->vts, &foreground, &background);
 
   // Verify the size was set correctly after reset
   int vt_rows, vt_cols;
@@ -812,32 +823,6 @@ asciichat_error_t term_renderer_feed(terminal_renderer_t *r,
   int grid_height_px = r->rows * r->cell_h;
   int offset_x = (r->width_px - grid_width_px) / 2;
   int offset_y = (r->height_px - grid_height_px) / 2;
-
-  static int frame_count = 0;
-  static char prev_row_sigs[RENDER_DEBUG_SIGNATURE_ROWS]
-                           [RENDER_DEBUG_SIGNATURE_BUFFER_SIZE] = {
-                               0}; // Store signatures of previous frame's rows
-  frame_count++;
-
-  // Log if any row signature changed to detect vertical shifts
-  if (frame_count % 10 == 0) {
-    char curr_row_sigs[RENDER_DEBUG_SIGNATURE_ROWS]
-                      [RENDER_DEBUG_SIGNATURE_BUFFER_SIZE];
-    for (int row = 0; row < r->rows && row < RENDER_DEBUG_SIGNATURE_ROWS;
-         row++) {
-      // Get first 4 chars as signature
-      for (int col = 0; col < RENDER_DEBUG_SIGNATURE_COLUMNS && col < r->cols;
-           col++) {
-        VTermScreenCell cell;
-        vterm_screen_get_cell(r->vts, (VTermPos){row, col}, &cell);
-        curr_row_sigs[row][col] =
-            (char)((cell.chars[0] >= 32 && cell.chars[0] <= 126) ? cell.chars[0]
-                                                                 : '.');
-      }
-      curr_row_sigs[row][RENDER_DEBUG_SIGNATURE_COLUMNS] = 0;
-    }
-    memcpy(prev_row_sigs, curr_row_sigs, sizeof(curr_row_sigs));
-  }
 
   int glyph_rendered_count = 0;
   int occupied_cell_count = 0;

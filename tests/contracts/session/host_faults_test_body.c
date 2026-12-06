@@ -1,17 +1,13 @@
 #include "../../../src/common/session/audio.h"
 #include "../../../src/common/session/host.h"
-#include <ascii-chat/ringbuffer.h>
 #include "../../catch2_c_assertions.h"
+#include <ascii-chat/ringbuffer.h>
 #include <options/rcu.h>
 static uint64_t fault_clock_us = 1000000;
-static uint64_t fault_clock_ns(void) {
-  return fault_clock_us * 1000;
-}
+static uint64_t fault_clock_ns(void) { return fault_clock_us * 1000; }
 static bool fail_image, fail_ring, fail_mutex, fail_thread, fail_join;
 static bool interactive;
-static bool fault_terminal(void) {
-  return interactive;
-}
+static bool fault_terminal(void) { return interactive; }
 static unsigned admission_calls, thread_starts, thread_joins;
 static image_t *fault_image(int width, int height) {
   if (fail_image) {
@@ -26,7 +22,8 @@ static ringbuffer_t *fault_ring(size_t element, size_t capacity) {
 static int fault_mutex(mutex_t *mutex, const char *name) {
   return fail_mutex ? ERROR_THREAD : mutex_init(mutex, name);
 }
-static int fault_thread(platform_thread_t *thread, const char *name, void *(*fn)(void *), void *arg) {
+static int fault_thread(platform_thread_t *thread, const char *name,
+                        void *(*fn)(void *), void *arg) {
   (void)thread;
   (void)name;
   (void)fn;
@@ -93,7 +90,8 @@ static void create(void) {
   owner = session_host_create(&config);
   REQUIRE((owner) != NULL);
 }
-void host_faults_test_mutex_failure_does_not_publish_host_and_configuration_strings_are_owned(void) {
+void host_faults_test_mutex_failure_does_not_publish_host_and_configuration_strings_are_owned(
+    void) {
   session_host_config_t config = configuration();
   fail_mutex = true;
   REQUIRE((session_host_create(&config)) == NULL);
@@ -105,7 +103,8 @@ void host_faults_test_mutex_failure_does_not_publish_host_and_configuration_stri
   REQUIRE(strcmp((owner->key_path), ("fixture-key")) == 0);
   REQUIRE(strcmp((owner->password), ("fixture-password")) == 0);
 }
-void host_faults_test_memory_participant_allocation_failure_does_not_consume_capacity_or_publish_admission(void) {
+void host_faults_test_memory_participant_allocation_failure_does_not_consume_capacity_or_publish_admission(
+    void) {
   create();
   for (unsigned failure = 0; failure < 2; ++failure) {
     fail_image = failure == 0;
@@ -122,12 +121,14 @@ void host_faults_test_memory_participant_allocation_failure_does_not_consume_cap
   REQUIRE((session_host_add_memory_participant(owner)) != (0));
   REQUIRE((admission_calls) == (1));
 }
-void host_faults_test_network_participant_allocation_failure_keeps_caller_transport_and_capacity(void) {
+void host_faults_test_network_participant_allocation_failure_keeps_caller_transport_and_capacity(
+    void) {
   create();
   for (unsigned failure = 0; failure < 2; ++failure) {
     fail_image = failure == 0;
     fail_ring = failure == 1;
-    REQUIRE((session_host_add_client(owner, NULL, ACIP_TRANSPORT_BORROWED, NULL, 0)) == (0));
+    REQUIRE((session_host_add_client(owner, NULL, ACIP_TRANSPORT_BORROWED, NULL,
+                                     0)) == (0));
     REQUIRE((session_host_get_client_count(owner)) == (0));
     REQUIRE((admission_calls) == (0));
     REQUIRE((owner->clients[0].incoming_video) == NULL);
@@ -135,10 +136,12 @@ void host_faults_test_network_participant_allocation_failure_keeps_caller_transp
     CLEAR_ERRNO_ALL();
   }
   fail_image = fail_ring = false;
-  REQUIRE((session_host_add_client(owner, NULL, ACIP_TRANSPORT_BORROWED, NULL, 0)) != (0));
+  REQUIRE((session_host_add_client(owner, NULL, ACIP_TRANSPORT_BORROWED, NULL,
+                                   0)) != (0));
   REQUIRE((admission_calls) == (1));
 }
-void host_faults_test_failed_frame_resize_preserves_the_last_committed_video_buffer_and_pixels(void) {
+void host_faults_test_failed_frame_resize_preserves_the_last_committed_video_buffer_and_pixels(
+    void) {
   create();
   uint32_t id = session_host_add_memory_participant(owner);
   REQUIRE((id) != (0));
@@ -157,24 +160,30 @@ void host_faults_test_failed_frame_resize_preserves_the_last_committed_video_buf
   REQUIRE((((uint8_t *)previous->pixels)[0]) == (91));
   image_destroy(image);
 }
-void host_faults_test_malformed_injected_frame_is_rejected_before_replacing_the_committed_buffer(void) {
+void host_faults_test_malformed_injected_frame_is_rejected_before_replacing_the_committed_buffer(
+    void) {
   create();
   uint32_t id = session_host_add_memory_participant(owner);
   REQUIRE((id) != (0));
   image_t *previous = owner->clients[0].incoming_video;
   image_t invalid = {.w = 2, .h = 2, .pixels = NULL};
-  REQUIRE((session_host_inject_frame(owner, id, &invalid)) == (ERROR_INVALID_PARAM));
+  REQUIRE((session_host_inject_frame(owner, id, &invalid)) ==
+          (ERROR_INVALID_PARAM));
   REQUIRE((owner->clients[0].incoming_video) == (previous));
   rgb_pixel_t pixel = {0};
-  const int dimensions[][2] = {{0, 1}, {1, 0}, {-1, 1}, {1, -1}, {INT_MAX, INT_MAX}};
+  const int dimensions[][2] = {
+      {0, 1}, {1, 0}, {-1, 1}, {1, -1}, {INT_MAX, INT_MAX}};
   for (unsigned i = 0; i < ARRAY_SIZE(dimensions); ++i) {
-    invalid = (image_t){.w = dimensions[i][0], .h = dimensions[i][1], .pixels = &pixel};
-    REQUIRE((session_host_inject_frame(owner, id, &invalid)) == (ERROR_INVALID_PARAM));
+    invalid = (image_t){
+        .w = dimensions[i][0], .h = dimensions[i][1], .pixels = &pixel};
+    REQUIRE((session_host_inject_frame(owner, id, &invalid)) ==
+            (ERROR_INVALID_PARAM));
     REQUIRE((owner->clients[0].incoming_video) == (previous));
     CLEAR_ERRNO_ALL();
   }
 }
-void host_faults_test_render_start_failure_is_retryable_and_failed_stop_retains_worker_owned_audio(void) {
+void host_faults_test_render_start_failure_is_retryable_and_failed_stop_retains_worker_owned_audio(
+    void) {
   create();
   REQUIRE((session_host_start_render(owner)) == (ERROR_INVALID_STATE));
   owner->running = true;
@@ -204,9 +213,7 @@ void host_faults_test_render_start_failure_is_retryable_and_failed_stop_retains_
 }
 
 static unsigned pump_count, local_frames;
-static uint64_t fault_clock(void) {
-  return fault_clock_us;
-}
+static uint64_t fault_clock(void) { return fault_clock_us; }
 static void fault_pump(void) {
   fault_clock_us += 20000;
   ++pump_count;
@@ -217,12 +224,18 @@ static void fault_pump(void) {
   if (pump_count >= 2)
     owner->render_thread_running = false;
 }
-static asciichat_error_t fault_display_config(void *context, session_host_render_config_t *config) {
+static asciichat_error_t
+fault_display_config(void *context, session_host_render_config_t *config) {
   (void)context;
-  *config = (session_host_render_config_t){.width = 40, .height = 12, .caps = {.color_level = TERM_COLOR_NONE}, .palette = "XX"};
+  *config =
+      (session_host_render_config_t){.width = 40,
+                                     .height = 12,
+                                     .caps = {.color_level = TERM_COLOR_NONE},
+                                     .palette = "XX"};
   return ASCIICHAT_OK;
 }
-static void fault_display_frame(void *context, const char *frame, size_t length, int width, int height) {
+static void fault_display_frame(void *context, const char *frame, size_t length,
+                                int width, int height) {
   (void)context;
   REQUIRE((frame) != NULL);
   REQUIRE((length) > (0));
@@ -230,20 +243,23 @@ static void fault_display_frame(void *context, const char *frame, size_t length,
   REQUIRE((height) == (12));
   ++local_frames;
 }
-void host_faults_test_host_renderer_waits_for_peer_capabilities_before_presenting_local_frames(void) {
+void host_faults_test_host_renderer_waits_for_peer_capabilities_before_presenting_local_frames(
+    void) {
   session_host_config_t c = configuration();
   c.max_clients = 2;
   owner = session_host_create(&c);
   REQUIRE((owner) != NULL);
   uint32_t id = session_host_add_memory_participant(owner);
   REQUIRE((id) != (0));
-  REQUIRE((session_host_add_client(owner, NULL, ACIP_TRANSPORT_BORROWED, "peer", 0)) != (0));
+  REQUIRE((session_host_add_client(owner, NULL, ACIP_TRANSPORT_BORROWED, "peer",
+                                   0)) != (0));
   image_t *image = image_new(2, 2);
   REQUIRE((image) != NULL);
   memset(image->pixels, 120, 12);
   REQUIRE((session_host_inject_frame(owner, id, image)) == (ASCIICHAT_OK));
   image_destroy(image);
-  session_host_render_target_t target = {.get_config = fault_display_config, .render_frame = fault_display_frame};
+  session_host_render_target_t target = {.get_config = fault_display_config,
+                                         .render_frame = fault_display_frame};
   REQUIRE((session_host_set_render_target(owner, &target)) == (ASCIICHAT_OK));
   options_t *v = SAFE_MALLOC(sizeof(*v), options_t *);
   *v = *options_get();
@@ -253,7 +269,9 @@ void host_faults_test_host_renderer_waits_for_peer_capabilities_before_presentin
   REQUIRE((options_state_set(v)) == (ASCIICHAT_OK));
   SAFE_FREE(v);
   interactive = true;
-  static app_callbacks_t callbacks = {.platform_get_monotonic_time_us = fault_clock, .platform_pump_events = fault_pump};
+  static app_callbacks_t callbacks = {.platform_get_monotonic_time_us =
+                                          fault_clock,
+                                      .platform_pump_events = fault_pump};
   app_callbacks_register(&callbacks);
   owner->running = true;
   REQUIRE((session_host_start_render(owner)) == (ASCIICHAT_OK));

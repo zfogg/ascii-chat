@@ -39,27 +39,25 @@ endif()
 # Filter out third-party or generated files if needed
 # Note: Objective-C files (.m) are included for Apple platforms
 
-# The runner discovers all owned source files at invocation time and uses a
-# response file to avoid platform command-line limits.
-foreach(_format_target format format-check)
-  if(_format_target STREQUAL "format-check")
-    set(_check_only ON)
-  else()
-    set(_check_only OFF)
-  endif()
-  add_custom_target(
-    ${_format_target}
-    COMMAND
-      ${CMAKE_COMMAND}
-      "-DSOURCE_DIR=${CMAKE_SOURCE_DIR}"
-      "-DCLANG_FORMAT_EXECUTABLE=${ASCIICHAT_CLANG_FORMAT_EXECUTABLE}"
-      "-DRESPONSE_FILE=${CMAKE_BINARY_DIR}/${_format_target}-files.rsp"
-      "-DCHECK_ONLY=${_check_only}"
-      -P
-      "${CMAKE_SOURCE_DIR}/cmake/tools/FormatSources.cmake"
-    COMMENT "Running ${_format_target} on authored sources"
-    VERBATIM)
-endforeach()
+find_program(
+  ASCIICHAT_DPRINT_EXECUTABLE
+  NAMES dprint
+  HINTS
+    "$ENV{DPRINT_INSTALL}/bin" "$ENV{HOME}/.dprint/bin"
+    "$ENV{USERPROFILE}/.dprint/bin")
+if(NOT ASCIICHAT_DPRINT_EXECUTABLE)
+  set(ASCIICHAT_DPRINT_EXECUTABLE dprint)
+endif()
+add_custom_target(
+  format
+  COMMAND "${ASCIICHAT_DPRINT_EXECUTABLE}" fmt
+  WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+  VERBATIM)
+add_custom_target(
+  format-check
+  COMMAND "${ASCIICHAT_DPRINT_EXECUTABLE}" check
+  WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+  VERBATIM)
 if(NOT TARGET clang-format)
   add_custom_target(clang-format DEPENDS format)
 endif()

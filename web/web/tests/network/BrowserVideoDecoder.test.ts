@@ -1,12 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import {
-  browserVideoDecodeCapabilities,
-  BrowserVideoDecoder,
-} from "../../src/network/BrowserVideoDecoder";
-import {
-  VIDEO_CODEC_CAP_H264,
-  VIDEO_CODEC_CAP_RGBA,
-} from "../../src/network/packetBuilders";
+import { browserVideoDecodeCapabilities, BrowserVideoDecoder } from "../../src/network/BrowserVideoDecoder";
+import { VIDEO_CODEC_CAP_H264, VIDEO_CODEC_CAP_RGBA } from "../../src/network/packetBuilders";
 import { PacketType } from "../../src/wasm/client";
 
 function packet(flags = 1) {
@@ -149,12 +143,8 @@ describe("browser host video decoding", () => {
   });
   it("rejects truncated uploads and unavailable WebCodecs", () => {
     const decoder = new BrowserVideoDecoder(vi.fn(), vi.fn());
-    expect(() =>
-      decoder.receive(PacketType.IMAGE_FRAME_H264, new Uint8Array(3)),
-    ).toThrow("Truncated");
+    expect(() => decoder.receive(PacketType.IMAGE_FRAME_H264, new Uint8Array(3))).toThrow("Truncated");
     vi.stubGlobal("VideoDecoder", undefined);
-    expect(() =>
-      decoder.receive(PacketType.IMAGE_FRAME_H265, packet()),
-    ).toThrow("requires WebCodecs");
+    expect(() => decoder.receive(PacketType.IMAGE_FRAME_H265, packet())).toThrow("requires WebCodecs");
   });
 });

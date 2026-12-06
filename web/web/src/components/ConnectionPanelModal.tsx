@@ -52,10 +52,9 @@ export function ConnectionPanelModal({
   isConnected,
 }: ConnectionPanelModalProps) {
   const connectionSecurityLines = getConnectionSecurityLines(serverUrl);
-  const settingsDisabled =
-    isConnected ||
-    connectionState === ConnectionState.CONNECTING ||
-    connectionState === ConnectionState.HANDSHAKE;
+  const settingsDisabled = isConnected
+    || connectionState === ConnectionState.CONNECTING
+    || connectionState === ConnectionState.HANDSHAKE;
   return (
     <Modal
       open={isOpen}
@@ -115,21 +114,23 @@ export function ConnectionPanelModal({
 
         {/* Connect / Disconnect */}
         <div className="mb-4">
-          {!isConnected ? (
-            <button
-              onClick={onConnect}
-              className="w-full px-4 py-2 bg-green-700 text-white rounded hover:bg-green-800 text-sm font-medium"
-            >
-              Connect
-            </button>
-          ) : (
-            <button
-              onClick={onDisconnect}
-              className="w-full px-4 py-2 bg-red-700 text-white rounded hover:bg-red-800 text-sm font-medium"
-            >
-              Disconnect
-            </button>
-          )}
+          {!isConnected
+            ? (
+              <button
+                onClick={onConnect}
+                className="w-full px-4 py-2 bg-green-700 text-white rounded hover:bg-green-800 text-sm font-medium"
+              >
+                Connect
+              </button>
+            )
+            : (
+              <button
+                onClick={onDisconnect}
+                className="w-full px-4 py-2 bg-red-700 text-white rounded hover:bg-red-800 text-sm font-medium"
+              >
+                Disconnect
+              </button>
+            )}
         </div>
 
         {/* Public Key */}

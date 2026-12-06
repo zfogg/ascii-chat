@@ -1,3 +1,4 @@
+#include "../../catch2_c_assertions.h"
 #include "session/display.h"
 #include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/audio/audio.h>
@@ -6,12 +7,13 @@
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/util/endian.h>
 #include <math.h>
-#include "../../catch2_c_assertions.h"
 #include <string.h>
 static bool fail_encoder;
 static unsigned encoder_calls;
 static int encoder_fps;
-static asciichat_error_t delivery_encoder(const char *path, int cols, int rows, int fps, int theme, render_file_ctx_t **out) {
+static asciichat_error_t delivery_encoder(const char *path, int cols, int rows,
+                                          int fps, int theme,
+                                          render_file_ctx_t **out) {
   ++encoder_calls;
   encoder_fps = fps;
   if (fail_encoder)
@@ -20,14 +22,14 @@ static asciichat_error_t delivery_encoder(const char *path, int cols, int rows, 
 }
 static bool delivery_interactive;
 static asciichat_error_t delivery_result;
-static unsigned delivery_writes, delivery_fresh, delivery_retained, delivery_exits;
+static unsigned delivery_writes, delivery_fresh, delivery_retained,
+    delivery_exits;
 static int delivery_fd;
 static char delivery_bytes[32768];
 static size_t delivery_length;
-static bool delivery_terminal_interactive(void) {
-  return delivery_interactive;
-}
-static asciichat_error_t delivery_write(int fd, const char *data, size_t length) {
+static bool delivery_terminal_interactive(void) { return delivery_interactive; }
+static asciichat_error_t delivery_write(int fd, const char *data,
+                                        size_t length) {
   ++delivery_writes;
   delivery_fd = fd;
   REQUIRE((length) < (sizeof(delivery_bytes)));
@@ -36,20 +38,23 @@ static asciichat_error_t delivery_write(int fd, const char *data, size_t length)
   delivery_length = length;
   return delivery_result;
 }
-static asciichat_error_t delivery_present(ui_screen_t screen, int fd, terminal_size_t size, const char *data, size_t length) {
+static asciichat_error_t delivery_present(ui_screen_t screen, int fd,
+                                          terminal_size_t size,
+                                          const char *data, size_t length) {
   REQUIRE((screen) == (UI_SCREEN_MEDIA));
   REQUIRE((size.cols) > (0));
   REQUIRE((size.rows) > (0));
   ++delivery_fresh;
   return delivery_write(fd, data, length);
 }
-static asciichat_error_t delivery_present_retained(ui_screen_t screen, int fd, terminal_size_t size, const char *data, size_t length) {
+static asciichat_error_t delivery_present_retained(ui_screen_t screen, int fd,
+                                                   terminal_size_t size,
+                                                   const char *data,
+                                                   size_t length) {
   ++delivery_retained;
   return delivery_present(screen, fd, size, data, length);
 }
-static void delivery_exit(void) {
-  ++delivery_exits;
-}
+static void delivery_exit(void) { ++delivery_exits; }
 #define render_file_create delivery_encoder
 #define terminal_is_interactive delivery_terminal_interactive
 #define ui_controller_write delivery_write
@@ -90,11 +95,14 @@ void media_display_delivery_test_teardown(void) {
   log_destroy();
 }
 static void create(bool snapshot) {
-  session_display_config_t config = {.snapshot_mode = snapshot, .palette_type = PALETTE_STANDARD, .color_mode = TERM_COLOR_NONE};
+  session_display_config_t config = {.snapshot_mode = snapshot,
+                                     .palette_type = PALETTE_STANDARD,
+                                     .color_mode = TERM_COLOR_NONE};
   display = session_display_create(&config);
   REQUIRE((display) != NULL);
 }
-void display_delivery_test_piped_frames_are_delimited_and_failed_output_is_latched_once(void) {
+void display_delivery_test_piped_frames_are_delimited_and_failed_output_is_latched_once(
+    void) {
   create(false);
   display->has_tty = false;
   delivery_interactive = false;
@@ -112,7 +120,8 @@ void display_delivery_test_piped_frames_are_delimited_and_failed_output_is_latch
   REQUIRE((delivery_writes) == (2));
   REQUIRE((delivery_exits) == (1));
 }
-void display_delivery_test_interactive_pipe_preserves_newline_and_latches_broken_output(void) {
+void display_delivery_test_interactive_pipe_preserves_newline_and_latches_broken_output(
+    void) {
   create(true);
   display->has_tty = false;
   delivery_interactive = true;
@@ -123,7 +132,8 @@ void display_delivery_test_interactive_pipe_preserves_newline_and_latches_broken
   REQUIRE((delivery_exits) == (1));
   REQUIRE(atomic_load_bool(&display->output_failed));
 }
-void display_delivery_test_tty_frames_use_cursor_prefix_reuse_storage_and_distinguish_retained_submissions(void) {
+void display_delivery_test_tty_frames_use_cursor_prefix_reuse_storage_and_distinguish_retained_submissions(
+    void) {
   create(false);
   display->has_tty = true;
   display->tty_info.fd = -1;
@@ -148,7 +158,8 @@ void display_delivery_test_tty_frames_use_cursor_prefix_reuse_storage_and_distin
   REQUIRE((session_display_get_tty_fd(display)) == (-1));
   display->has_tty = false;
 }
-void display_delivery_test_ansi_stripping_expands_rep_before_discarding_color_sequences(void) {
+void display_delivery_test_ansi_stripping_expands_rep_before_discarding_color_sequences(
+    void) {
   create(false);
   display->has_tty = false;
   REQUIRE((options_set_bool("strip_ansi", true)) == (ASCIICHAT_OK));
@@ -156,41 +167,54 @@ void display_delivery_test_ansi_stripping_expands_rep_before_discarding_color_se
   REQUIRE(strcmp((delivery_bytes), ("####\n")) == 0);
   REQUIRE((delivery_length) == (5));
 }
-void display_delivery_test_local_audio_playback_uses_the_borrowed_ring_without_network_jitter(void) {
+void display_delivery_test_local_audio_playback_uses_the_borrowed_ring_without_network_jitter(
+    void) {
   REQUIRE((audio_init(&local_audio)) == (ASCIICHAT_OK));
   audio_ring_buffer_destroy(local_audio.playback_buffer);
   local_audio.playback_buffer = audio_ring_buffer_create_for_capture();
   REQUIRE((local_audio.playback_buffer) != NULL);
-  session_display_config_t config = {.snapshot_mode = true, .palette_type = PALETTE_STANDARD, .color_mode = TERM_COLOR_NONE, .enable_audio_playback = true, .audio_ctx = &local_audio};
+  session_display_config_t config = {.snapshot_mode = true,
+                                     .palette_type = PALETTE_STANDARD,
+                                     .color_mode = TERM_COLOR_NONE,
+                                     .enable_audio_playback = true,
+                                     .audio_ctx = &local_audio};
   display = session_display_create(&config);
   REQUIRE((display) != NULL);
   REQUIRE(session_display_has_audio_playback(display));
   float samples[128];
   for (unsigned i = 0; i < ARRAY_SIZE(samples); ++i)
     samples[i] = i & 1 ? 0.25f : -0.25f;
-  REQUIRE((session_display_write_audio(display, samples, ARRAY_SIZE(samples))) == (ASCIICHAT_OK));
-  REQUIRE((audio_ring_buffer_available_read(local_audio.playback_buffer)) == (ARRAY_SIZE(samples)));
+  REQUIRE((session_display_write_audio(display, samples,
+                                       ARRAY_SIZE(samples))) == (ASCIICHAT_OK));
+  REQUIRE((audio_ring_buffer_available_read(local_audio.playback_buffer)) ==
+          (ARRAY_SIZE(samples)));
   REQUIRE(!(local_audio.playback_buffer->jitter_buffer_enabled));
   float actual[128];
-  REQUIRE((audio_ring_buffer_read(local_audio.playback_buffer, actual, 128)) == (128));
+  REQUIRE((audio_ring_buffer_read(local_audio.playback_buffer, actual, 128)) ==
+          (128));
   REQUIRE(memcmp((actual), (samples), (sizeof(samples))) == 0);
   size_t count = AUDIO_RING_BUFFER_SIZE - 16;
   float *large = SAFE_MALLOC(count * sizeof(float), float *);
   for (size_t i = 0; i < count; ++i)
     large[i] = 0.125f;
-  REQUIRE((session_display_write_audio(display, large, count)) == (ASCIICHAT_OK));
-  REQUIRE((audio_ring_buffer_read(local_audio.playback_buffer, large, count)) == (count));
+  REQUIRE((session_display_write_audio(display, large, count)) ==
+          (ASCIICHAT_OK));
+  REQUIRE((audio_ring_buffer_read(local_audio.playback_buffer, large, count)) ==
+          (count));
   for (size_t i = 0; i < count; ++i)
     REQUIRE(asciichat_test_approx(large[i], 0.125f));
   uint64_t before = atomic_load_u64(&local_audio.playback_buffer->write_index);
-  REQUIRE((session_display_write_audio(display, samples, AUDIO_RING_BUFFER_SIZE)) == (ASCIICHAT_OK));
-  REQUIRE((atomic_load_u64(&local_audio.playback_buffer->write_index)) == (before));
+  REQUIRE((session_display_write_audio(
+              display, samples, AUDIO_RING_BUFFER_SIZE)) == (ASCIICHAT_OK));
+  REQUIRE((atomic_load_u64(&local_audio.playback_buffer->write_index)) ==
+          (before));
   SAFE_FREE(large);
   session_display_destroy(display);
   display = NULL;
   REQUIRE(local_audio.initialized);
 }
-void display_delivery_test_constructor_rejects_incompatible_unicode_policy_and_cancellation_before_allocating(void) {
+void display_delivery_test_constructor_rejects_incompatible_unicode_policy_and_cancellation_before_allocating(
+    void) {
   options_t *v = SAFE_MALLOC(sizeof(*v), options_t *);
   *v = *options_get();
   v->zalgo = 1;
@@ -213,7 +237,8 @@ void display_delivery_test_constructor_rejects_incompatible_unicode_policy_and_c
   REQUIRE(strcmp((session_display_get_palette_chars(display)), (" .#")) == 0);
 }
 
-void display_delivery_test_raw_delivery_preserves_bytes_and_selects_the_owned_terminal_descriptor(void) {
+void display_delivery_test_raw_delivery_preserves_bytes_and_selects_the_owned_terminal_descriptor(
+    void) {
   create(false);
   display->has_tty = false;
   const char bytes[] = {'a', 0, 'b'};
@@ -229,7 +254,8 @@ void display_delivery_test_raw_delivery_preserves_bytes_and_selects_the_owned_te
   display->has_tty = false;
   display->tty_info.fd = -1;
 }
-void display_delivery_test_rain_and_zalgo_effects_are_owned_by_the_display_and_work_for_received_text(void) {
+void display_delivery_test_rain_and_zalgo_effects_are_owned_by_the_display_and_work_for_received_text(
+    void) {
   REQUIRE((options_set_bool("matrix_rain", true)) == (ASCIICHAT_OK));
   create(false);
   REQUIRE((display->digital_rain) != NULL);
@@ -245,7 +271,8 @@ void display_delivery_test_rain_and_zalgo_effects_are_owned_by_the_display_and_w
   REQUIRE((delivery_length) > (5));
   REQUIRE((delivery_bytes[delivery_length - 1]) == ('\n'));
 }
-void display_delivery_test_global_help_cancel_is_consumed_once_and_snapshot_tty_submission_starts_the_clock(void) {
+void display_delivery_test_global_help_cancel_is_consumed_once_and_snapshot_tty_submission_starts_the_clock(
+    void) {
   create(true);
   session_display_set_global_context(display);
   REQUIRE((session_display_get_global_context()) == (display));
@@ -267,7 +294,8 @@ void display_delivery_test_global_help_cancel_is_consumed_once_and_snapshot_tty_
   REQUIRE((g_snapshot_first_frame_rendered_ns) > (0));
   display->has_tty = false;
 }
-void display_delivery_test_invalid_conversion_and_recording_inputs_preserve_existing_display_state(void) {
+void display_delivery_test_invalid_conversion_and_recording_inputs_preserve_existing_display_state(
+    void) {
   create(false);
   image_t *image = image_new(4, 4);
   REQUIRE((image) != NULL);
@@ -277,15 +305,18 @@ void display_delivery_test_invalid_conversion_and_recording_inputs_preserve_exis
   REQUIRE((convert_to_ascii(display, image, false)) == NULL);
   CLEAR_ERRNO_ALL();
   display->initialized = true;
-  REQUIRE((session_display_encode_frame(display, NULL, 0)) == (ERROR_INVALID_PARAM));
+  REQUIRE((session_display_encode_frame(display, NULL, 0)) ==
+          (ERROR_INVALID_PARAM));
   CLEAR_ERRNO_ALL();
   REQUIRE((session_display_encode_frame(display, image, 0)) == (ASCIICHAT_OK));
   session_display_write_ascii_frame(display, NULL, true);
   REQUIRE((delivery_writes) == (0));
   CLEAR_ERRNO_ALL();
-  image_t *workspace = display_image_workspace(&display->filter_workspace, 2, 2);
+  image_t *workspace =
+      display_image_workspace(&display->filter_workspace, 2, 2);
   REQUIRE((workspace) != NULL);
-  REQUIRE((display_image_workspace(&display->filter_workspace, 2, 2)) == (workspace));
+  REQUIRE((display_image_workspace(&display->filter_workspace, 2, 2)) ==
+          (workspace));
   workspace = display_image_workspace(&display->filter_workspace, 3, 4);
   REQUIRE((workspace->w) == (3));
   REQUIRE((workspace->h) == (4));
@@ -300,7 +331,8 @@ static void encoder_options(int fps) {
   REQUIRE((options_state_set(v)) == (ASCIICHAT_OK));
   SAFE_FREE(v);
 }
-void display_delivery_test_encoder_start_failure_rolls_back_constructor_and_preserves_the_cause(void) {
+void display_delivery_test_encoder_start_failure_rolls_back_constructor_and_preserves_the_cause(
+    void) {
   encoder_options(30);
   fail_encoder = true;
   REQUIRE((session_display_create(NULL)) == NULL);
@@ -311,10 +343,14 @@ void display_delivery_test_encoder_start_failure_rolls_back_constructor_and_pres
   REQUIRE((encoder_calls) == (1));
   REQUIRE((encoder_fps) == (30));
 }
-void display_delivery_test_deferred_encoder_selects_media_then_option_then_default_fps_and_remains_retryable(void) {
+void display_delivery_test_deferred_encoder_selects_media_then_option_then_default_fps_and_remains_retryable(
+    void) {
   encoder_options(0);
   fail_encoder = true;
-  session_display_config_t config = {.snapshot_mode = true, .palette_type = PALETTE_STANDARD, .color_mode = TERM_COLOR_NONE, .defer_render_file = true};
+  session_display_config_t config = {.snapshot_mode = true,
+                                     .palette_type = PALETTE_STANDARD,
+                                     .color_mode = TERM_COLOR_NONE,
+                                     .defer_render_file = true};
   display = session_display_create(&config);
   REQUIRE((display) != NULL);
   REQUIRE((encoder_calls) == (0));
@@ -326,7 +362,8 @@ void display_delivery_test_deferred_encoder_selects_media_then_option_then_defau
   REQUIRE((session_display_init_render_file(display, 0)) == (ERROR_MEDIA_INIT));
   REQUIRE((encoder_fps) == (25));
   CLEAR_ERRNO_ALL();
-  REQUIRE((session_display_init_render_file(display, 50)) == (ERROR_MEDIA_INIT));
+  REQUIRE((session_display_init_render_file(display, 50)) ==
+          (ERROR_MEDIA_INIT));
   REQUIRE((encoder_fps) == (50));
   REQUIRE(!(session_display_has_render_file(display)));
   REQUIRE((encoder_calls) == (3));

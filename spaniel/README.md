@@ -52,7 +52,7 @@ their original IDs; their inspector pages show the diagnostic object and `[]`
 respectively.
 
 Validation included the default Windows Clang/ASan build, the native probe,
-clang-format, and the no-export integration test (six media flag/endpoint
+dprint, and the no-export integration test (six media flag/endpoint
 overrides plus MCP stdio/HTTP produced zero OTLP requests). The native Catch2
 unit/contract suites cover wrapper return-code preservation across the supported
 platforms, including Windows.

@@ -1,16 +1,9 @@
 import { Heading } from "@ascii-chat/shared/components/Heading";
-import {
-  brailleGlyphPalette,
-  defaultGlyphPalette,
-  defaultPalettes,
-} from "@ascii-chat/shared/wasm";
+import { brailleGlyphPalette, defaultGlyphPalette, defaultPalettes } from "@ascii-chat/shared/wasm";
 import { useEffect, useId, useRef, useState } from "react";
 import type { useCameraFrameRate } from "../../hooks/useCameraFrameRate";
 import { AsciiChatMode, getOptionHelp } from "../../utils";
-import {
-  DEFAULT_PALETTE_CHARS,
-  PALETTE_INPUT_DEBOUNCE_MS,
-} from "../../utils/defaultSettings";
+import { DEFAULT_PALETTE_CHARS, PALETTE_INPUT_DEBOUNCE_MS } from "../../utils/defaultSettings";
 import { HelpIcon as DimensionHelp } from "../HelpIcon";
 import { LOCKED_SETTINGS_HELP } from "../lockedSettings";
 import { Tooltip } from "../Tooltip";
@@ -123,14 +116,13 @@ export function BinarySettings({
   const minimumFps = adaptiveRate ? 1 : 15;
   const cameraHelp = cameraRate
     ? `Webcam maximum: ${cameraRate.advertisedMaximum ?? "unknown"} FPS. Configured capture: ${
-        cameraRate.configured ?? "unknown"
-      } FPS. Current capture: ${
-        cameraRate.observed ?? "measuring"
-      } FPS. The selectable maximum and C FPS setting follow stable measured capture, rounded near standard rates. Each new camera frame is converted once; idle ticks do not repeat camera frames. Max follows capture changes automatically; a lower selection is preserved. FPS in the control bar counts C frames rendered on the canvas, including identical frames.`
+      cameraRate.configured ?? "unknown"
+    } FPS. Current capture: ${
+      cameraRate.observed ?? "measuring"
+    } FPS. The selectable maximum and C FPS setting follow stable measured capture, rounded near standard rates. Each new camera frame is converted once; idle ticks do not repeat camera frames. Max follows capture changes automatically; a lower selection is preserved. FPS in the control bar counts C frames rendered on the canvas, including identical frames.`
     : "";
-  const audioVisualizationSelected =
-    config.animationEnabled &&
-    (config.animation === "waveform" || config.animation === "fft");
+  const audioVisualizationSelected = config.animationEnabled
+    && (config.animation === "waveform" || config.animation === "fft");
   const updateConfig = (updates: Partial<BinarySettingsConfig>) => {
     if (!disabled) onChange({ ...config, ...updates });
   };
@@ -178,11 +170,9 @@ export function BinarySettings({
               </label>
               <DimensionHelp
                 label="Width"
-                text={
-                  disabled
-                    ? LOCKED_SETTINGS_HELP
-                    : "Width in character columns. Set to 0 to fit automatically."
-                }
+                text={disabled
+                  ? LOCKED_SETTINGS_HELP
+                  : "Width in character columns. Set to 0 to fit automatically."}
               />
             </div>
             <input
@@ -197,8 +187,7 @@ export function BinarySettings({
                     400,
                     Math.max(0, parseInt(e.target.value) || 0),
                   ),
-                })
-              }
+                })}
               disabled={disabled}
               className="w-full px-2 py-1 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg focus:outline-none focus:border-terminal-4"
             />
@@ -214,11 +203,9 @@ export function BinarySettings({
               </label>
               <DimensionHelp
                 label="Height"
-                text={
-                  disabled
-                    ? LOCKED_SETTINGS_HELP
-                    : "Height in character rows. Set to 0 to fit automatically."
-                }
+                text={disabled
+                  ? LOCKED_SETTINGS_HELP
+                  : "Height in character rows. Set to 0 to fit automatically."}
               />
             </div>
             <input
@@ -233,8 +220,7 @@ export function BinarySettings({
                     150,
                     Math.max(0, parseInt(e.target.value) || 0),
                   ),
-                })
-              }
+                })}
               disabled={disabled}
               className="w-full px-2 py-1 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg focus:outline-none focus:border-terminal-4"
             />
@@ -259,8 +245,7 @@ export function BinarySettings({
                   onChange={(event) =>
                     onContentFitChange(
                       event.target.value === "cover" ? "cover" : "contain",
-                    )
-                  }
+                    )}
                   className="w-full px-2 py-1 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg focus:outline-none focus:border-terminal-4"
                 >
                   <option value="contain">Contain</option>
@@ -296,8 +281,7 @@ export function BinarySettings({
                 onChange={(e) =>
                   cameraFps && !separateCameraFps
                     ? cameraFps.select(parseInt(e.target.value))
-                    : updateConfig({ targetFps: parseInt(e.target.value) })
-                }
+                    : updateConfig({ targetFps: parseInt(e.target.value) })}
                 disabled={disabled}
                 className="w-full"
               />
@@ -347,9 +331,7 @@ export function BinarySettings({
                 max={cameraFps.maximum}
                 step={1}
                 value={cameraFps.target}
-                onChange={(event) =>
-                  cameraFps.select(Number(event.target.value))
-                }
+                onChange={(event) => cameraFps.select(Number(event.target.value))}
                 disabled={disabled}
                 className="w-full"
               />
@@ -374,11 +356,9 @@ export function BinarySettings({
 
           <Tooltip
             helpLabel="Color Mode"
-            text={
-              disabled
-                ? LOCKED_SETTINGS_HELP
-                : getOptionHelp(mode, "color-mode")
-            }
+            text={disabled
+              ? LOCKED_SETTINGS_HELP
+              : getOptionHelp(mode, "color-mode")}
           >
             <div className="flex-1 min-w-[200px]">
               <label className="block text-xs font-medium text-terminal-8 mb-1">
@@ -386,9 +366,7 @@ export function BinarySettings({
               </label>
               <select
                 value={config.colorMode}
-                onChange={(e) =>
-                  updateConfig({ colorMode: e.target.value as ColorMode })
-                }
+                onChange={(e) => updateConfig({ colorMode: e.target.value as ColorMode })}
                 disabled={disabled}
                 className="w-full px-2 py-1 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg focus:outline-none focus:border-terminal-4"
               >
@@ -403,11 +381,9 @@ export function BinarySettings({
 
           <Tooltip
             helpLabel="Render Mode"
-            text={
-              disabled
-                ? LOCKED_SETTINGS_HELP
-                : "Foreground colors the text; Background colors each character cell; Half-block uses two vertically stacked pixels per cell for more detail."
-            }
+            text={disabled
+              ? LOCKED_SETTINGS_HELP
+              : "Foreground colors the text; Background colors each character cell; Half-block uses two vertically stacked pixels per cell for more detail."}
           >
             <div className="flex-1 min-w-[200px]">
               <label
@@ -419,9 +395,7 @@ export function BinarySettings({
               <select
                 id={`${dimensionsId}-render-mode`}
                 value={config.renderMode ?? 0}
-                onChange={(e) =>
-                  updateConfig({ renderMode: Number(e.target.value) })
-                }
+                onChange={(e) => updateConfig({ renderMode: Number(e.target.value) })}
                 disabled={disabled}
                 className="w-full px-2 py-1 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg focus:outline-none focus:border-terminal-4"
               >
@@ -434,11 +408,9 @@ export function BinarySettings({
 
           <Tooltip
             helpLabel="Color Filter"
-            text={
-              disabled
-                ? LOCKED_SETTINGS_HELP
-                : getOptionHelp(mode, "color-filter")
-            }
+            text={disabled
+              ? LOCKED_SETTINGS_HELP
+              : getOptionHelp(mode, "color-filter")}
           >
             <div className="flex-1 min-w-[200px]">
               <label className="block text-xs font-medium text-terminal-8 mb-1">
@@ -446,9 +418,7 @@ export function BinarySettings({
               </label>
               <select
                 value={config.colorFilter}
-                onChange={(e) =>
-                  updateConfig({ colorFilter: e.target.value as ColorFilter })
-                }
+                onChange={(e) => updateConfig({ colorFilter: e.target.value as ColorFilter })}
                 disabled={disabled || audioVisualizationSelected}
                 className="w-full px-2 py-1 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg focus:outline-none focus:border-terminal-4"
               >
@@ -486,8 +456,7 @@ export function BinarySettings({
                 onChange={(e) =>
                   updateConfig({
                     renderer: e.target.value as "luminance" | "glyph",
-                  })
-                }
+                  })}
                 disabled={disabled}
                 className="w-full px-2 py-1 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg focus:outline-none focus:border-terminal-4"
               >
@@ -499,11 +468,9 @@ export function BinarySettings({
 
           <Tooltip
             helpLabel="Palette"
-            text={
-              disabled
-                ? LOCKED_SETTINGS_HELP
-                : "Enter characters from darkest to brightest. Typing selects Custom after 750 ms."
-            }
+            text={disabled
+              ? LOCKED_SETTINGS_HELP
+              : "Enter characters from darkest to brightest. Typing selects Custom after 750 ms."}
           >
             <div className="flex-1 min-w-[200px]">
               <label
@@ -514,13 +481,11 @@ export function BinarySettings({
               </label>
               <select
                 id={paletteSelectId}
-                value={
-                  config.renderer === "glyph" &&
-                  !config.paletteExplicit &&
-                  config.palette === "standard"
-                    ? "glyph-default"
-                    : config.palette
-                }
+                value={config.renderer === "glyph"
+                    && !config.paletteExplicit
+                    && config.palette === "standard"
+                  ? "glyph-default"
+                  : config.palette}
                 onChange={(e) => {
                   if (paletteTimerRef.current !== null) {
                     clearTimeout(paletteTimerRef.current);
@@ -570,28 +535,24 @@ export function BinarySettings({
               </label>
               <DimensionHelp
                 label="Palette characters"
-                text={
-                  disabled
-                    ? LOCKED_SETTINGS_HELP
-                    : "Select Custom in Palette to edit these characters. Enter custom characters from darkest to brightest."
-                }
+                text={disabled
+                  ? LOCKED_SETTINGS_HELP
+                  : "Select Custom in Palette to edit these characters. Enter custom characters from darkest to brightest."}
               />
             </div>
             <input
               id={paletteInputId}
               type="text"
-              value={
-                config.palette === "custom"
-                  ? paletteDraft
-                  : config.renderer === "glyph" &&
-                      !config.paletteExplicit &&
-                      config.palette === "standard"
-                    ? defaultGlyphPalette
-                    : config.palette === "braille" &&
-                        config.renderer === "glyph"
-                      ? brailleGlyphPalette
-                      : defaultPalettes[config.palette]
-              }
+              value={config.palette === "custom"
+                ? paletteDraft
+                : config.renderer === "glyph"
+                    && !config.paletteExplicit
+                    && config.palette === "standard"
+                ? defaultGlyphPalette
+                : config.palette === "braille"
+                    && config.renderer === "glyph"
+                ? brailleGlyphPalette
+                : defaultPalettes[config.palette]}
               onChange={(event) => updatePaletteDraft(event.target.value)}
               disabled={disabled || config.palette !== "custom"}
               className="w-full px-2 py-1 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg focus:outline-none focus:border-terminal-4 font-mono"
@@ -600,9 +561,7 @@ export function BinarySettings({
 
           <Tooltip
             helpLabel="Animation"
-            text={
-              disabled ? LOCKED_SETTINGS_HELP : getOptionHelp(mode, "matrix")
-            }
+            text={disabled ? LOCKED_SETTINGS_HELP : getOptionHelp(mode, "matrix")}
           >
             <div className="flex-1 min-w-[200px]">
               <label className="block text-xs font-medium text-terminal-8 mb-1">
@@ -612,17 +571,14 @@ export function BinarySettings({
                 onClick={() =>
                   updateConfig({
                     animationEnabled: !config.animationEnabled,
-                    matrixRain:
-                      !config.animationEnabled &&
-                      (config.animation ?? "matrix") === "matrix",
-                    colorFilter:
-                      !config.animationEnabled &&
-                      ((config.animation ?? "matrix") === "waveform" ||
-                        (config.animation ?? "matrix") === "fft")
-                        ? "none"
-                        : config.colorFilter,
-                  })
-                }
+                    matrixRain: !config.animationEnabled
+                      && (config.animation ?? "matrix") === "matrix",
+                    colorFilter: !config.animationEnabled
+                        && ((config.animation ?? "matrix") === "waveform"
+                          || (config.animation ?? "matrix") === "fft")
+                      ? "none"
+                      : config.colorFilter,
+                  })}
                 disabled={disabled}
                 className={`w-full px-4 py-2 rounded text-sm font-medium transition-colors ${
                   config.animationEnabled
@@ -670,10 +626,9 @@ export function BinarySettings({
                   updateConfig({
                     animation: e.target.value as Animation,
                     matrixRain: e.target.value === "matrix",
-                    colorFilter:
-                      e.target.value === "waveform" || e.target.value === "fft"
-                        ? "none"
-                        : config.colorFilter,
+                    colorFilter: e.target.value === "waveform" || e.target.value === "fft"
+                      ? "none"
+                      : config.colorFilter,
                   });
                 }}
                 disabled={disabled}
@@ -693,11 +648,9 @@ export function BinarySettings({
               </label>
               <DimensionHelp
                 label="Camera Framing"
-                text={
-                  disabled
-                    ? LOCKED_SETTINGS_HELP
-                    : "Automatically zoom and pan to keep your face in view. Widens smoothly when your face is lost."
-                }
+                text={disabled
+                  ? LOCKED_SETTINGS_HELP
+                  : "Automatically zoom and pan to keep your face in view. Widens smoothly when your face is lost."}
               />
             </div>
             <button
@@ -718,13 +671,11 @@ export function BinarySettings({
 
           <Tooltip
             helpLabel="Stabilization"
-            text={
-              disabled
-                ? LOCKED_SETTINGS_HELP
-                : audioVisualizationSelected
-                  ? "Audio visualizations disable temporal stabilization by default. Enable it explicitly to keep it on when switching back to video."
-                  : "Reduce character and color flicker between webcam frames. Enabled by default for video."
-            }
+            text={disabled
+              ? LOCKED_SETTINGS_HELP
+              : audioVisualizationSelected
+              ? "Audio visualizations disable temporal stabilization by default. Enable it explicitly to keep it on when switching back to video."
+              : "Reduce character and color flicker between webcam frames. Enabled by default for video."}
           >
             <div className="flex-1 min-w-[200px]">
               <label className="block text-xs font-medium text-terminal-8 mb-1">
@@ -739,8 +690,7 @@ export function BinarySettings({
                   updateConfig({
                     stabilize: !(config.stabilize ?? true),
                     stabilizeExplicit: true,
-                  })
-                }
+                  })}
                 className={`w-full px-4 py-2 border rounded text-sm font-medium transition-colors ${
                   (config.stabilize ?? true)
                     ? "border-transparent bg-terminal-2 text-terminal-bg hover:bg-terminal-10"
@@ -753,9 +703,7 @@ export function BinarySettings({
           </Tooltip>
           <Tooltip
             helpLabel="Content Horizontal Flip"
-            text={
-              disabled ? LOCKED_SETTINGS_HELP : getOptionHelp(mode, "flip-x")
-            }
+            text={disabled ? LOCKED_SETTINGS_HELP : getOptionHelp(mode, "flip-x")}
           >
             <div className="flex-1 min-w-[200px]">
               <label className="block text-xs font-medium text-terminal-8 mb-1">
@@ -778,9 +726,7 @@ export function BinarySettings({
 
           <Tooltip
             helpLabel="Content Vertical Flip"
-            text={
-              disabled ? LOCKED_SETTINGS_HELP : getOptionHelp(mode, "flip-y")
-            }
+            text={disabled ? LOCKED_SETTINGS_HELP : getOptionHelp(mode, "flip-y")}
           >
             <div className="flex-1 min-w-[200px]">
               <label className="block text-xs font-medium text-terminal-8 mb-1">

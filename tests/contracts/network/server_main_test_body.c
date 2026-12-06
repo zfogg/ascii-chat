@@ -1,14 +1,15 @@
 #include "../../../src/session/h265/server.h"
+#include "../../catch2_c_assertions.h"
 #include <ascii-chat/audio/mixer.h>
 #include <ascii-chat/crypto/keys.h>
 #include <ascii-chat/network/rate_limit/rate_limit.h>
 #include <ascii-chat/options/rcu.h>
-#include "../../catch2_c_assertions.h"
 static bool fail_resource, exit_during_resource;
 static asciichat_error_t contract_validate_key(const char *path) {
   return strncmp(path, "bad", 3) == 0 ? ERROR_CRYPTO_KEY : ASCIICHAT_OK;
 }
-static asciichat_error_t contract_parse_private(const char *path, private_key_t *out) {
+static asciichat_error_t contract_parse_private(const char *path,
+                                                private_key_t *out) {
   if (strstr(path, "parsefail"))
     return ERROR_CRYPTO_KEY;
   memset(out, 0, sizeof(*out));
@@ -17,7 +18,9 @@ static asciichat_error_t contract_parse_private(const char *path, private_key_t 
   memset(out->key.ed25519, 0x24, sizeof(out->key.ed25519));
   return ASCIICHAT_OK;
 }
-static asciichat_error_t contract_parse_public(const char *path, public_key_t *out, size_t *count, size_t max) {
+static asciichat_error_t contract_parse_public(const char *path,
+                                               public_key_t *out, size_t *count,
+                                               size_t max) {
   if (strcmp(path, "bad-whitelist") == 0)
     return ERROR_CRYPTO_KEY;
   if (!max)
@@ -44,14 +47,17 @@ static uint16_t advertisement_port;
 static asciichat_mdns_t *contract_mdns_context(void) {
   return advertisement_context;
 }
-static asciichat_error_t contract_advertise(asciichat_mdns_t *context, const asciichat_mdns_service_t *service) {
+static asciichat_error_t
+contract_advertise(asciichat_mdns_t *context,
+                   const asciichat_mdns_service_t *service) {
   REQUIRE((context) == (advertisement_context));
   REQUIRE((service->name) != NULL);
   REQUIRE((service->host) != NULL);
   REQUIRE(strcmp((service->type), ("_ascii-chat._tcp")) == 0);
   REQUIRE((service->txt_count) == (2));
   for (unsigned i = 0; i < 2; ++i)
-    SAFE_STRNCPY(advertisement_txt[i], service->txt_records[i], sizeof(advertisement_txt[i]));
+    SAFE_STRNCPY(advertisement_txt[i], service->txt_records[i],
+                 sizeof(advertisement_txt[i]));
   advertisement_port = service->port;
   ++advertisement_calls;
   return advertisement_result;
@@ -60,7 +66,9 @@ static bool contract_can_prompt(bool user_setting) {
   (void)user_setting;
   return can_prompt;
 }
-static bool contract_disclosure(ui_prompt_kind_t kind, ui_notice_severity_t severity, const char *text, unsigned timeout) {
+static bool contract_disclosure(ui_prompt_kind_t kind,
+                                ui_notice_severity_t severity, const char *text,
+                                unsigned timeout) {
   REQUIRE((kind) == (UI_PROMPT_IP_DISCLOSURE));
   REQUIRE((severity) == (UI_NOTICE_DANGER));
   REQUIRE((strstr(text, "PUBLIC IP DISCLOSURE")) != NULL);
@@ -72,19 +80,23 @@ static unsigned sdp_calls, ice_calls, adopt_calls, destroyed_channels;
 static const void *forwarded_signal;
 static asciichat_error_t signal_result, adopt_result;
 static char adopted_id[33];
-static asciichat_error_t contract_sdp(webrtc_peer_manager_t *manager, const acip_webrtc_sdp_t *message) {
+static asciichat_error_t contract_sdp(webrtc_peer_manager_t *manager,
+                                      const acip_webrtc_sdp_t *message) {
   REQUIRE((manager) != NULL);
   ++sdp_calls;
   forwarded_signal = message;
   return signal_result;
 }
-static asciichat_error_t contract_ice(webrtc_peer_manager_t *manager, const acip_webrtc_ice_t *message) {
+static asciichat_error_t contract_ice(webrtc_peer_manager_t *manager,
+                                      const acip_webrtc_ice_t *message) {
   (void)manager;
   ++ice_calls;
   forwarded_signal = message;
   return signal_result;
 }
-static asciichat_error_t contract_adopt(network_server_t *server, acip_transport_t *transport, const char *id, bool authenticated) {
+static asciichat_error_t contract_adopt(network_server_t *server,
+                                        acip_transport_t *transport,
+                                        const char *id, bool authenticated) {
   (void)server;
   REQUIRE((transport) != NULL);
   REQUIRE(authenticated);
@@ -136,22 +148,17 @@ static h265_server_context_t *contract_h265_create(void) {
 }
 
 atomic_t g_should_exit;
-bool should_exit(void) {
-  return atomic_load_bool(&g_should_exit);
-}
-void signal_exit(void) {
-  atomic_store_bool(&g_should_exit, true);
-}
-void set_interrupt_callback(void (*callback)(void)) {
-  (void)callback;
-}
+bool should_exit(void) { return atomic_load_bool(&g_should_exit); }
+void signal_exit(void) { atomic_store_bool(&g_should_exit, true); }
+void set_interrupt_callback(void (*callback)(void)) { (void)callback; }
 
 static unsigned contract_sends;
 static packet_type_t contract_type;
 static size_t contract_length;
 static uint8_t contract_payload[16384];
 static asciichat_error_t contract_send_result;
-static asciichat_error_t contract_send(acip_transport_t *transport, const void *data, size_t length) {
+static asciichat_error_t contract_send(acip_transport_t *transport,
+                                       const void *data, size_t length) {
   (void)transport;
   REQUIRE((length) >= (sizeof(packet_header_t)));
   packet_header_t header;
@@ -159,11 +166,13 @@ static asciichat_error_t contract_send(acip_transport_t *transport, const void *
   contract_type = NET_TO_HOST_U16(header.type);
   contract_length = length - sizeof(header);
   REQUIRE((contract_length) <= (sizeof(contract_payload)));
-  memcpy(contract_payload, (const uint8_t *)data + sizeof(header), contract_length);
+  memcpy(contract_payload, (const uint8_t *)data + sizeof(header),
+         contract_length);
   ++contract_sends;
   return contract_send_result;
 }
-static const acip_transport_methods_t contract_methods = {.send = contract_send};
+static const acip_transport_methods_t contract_methods = {.send =
+                                                              contract_send};
 static acip_transport_t contract_transport = {.methods = &contract_methods};
 void network_server_main_test_contract_setup(void) {
   log_init(NULL, LOG_DEV, false, false);
@@ -177,13 +186,16 @@ void network_server_main_test_contract_teardown(void) {
   CLEAR_ERRNO_ALL();
   log_destroy();
 }
-void server_main_test_sdp_relay_preserves_ids_type_and_exact_nonterminated_payload(void) {
+void server_main_test_sdp_relay_preserves_ids_type_and_exact_nonterminated_payload(
+    void) {
   uint8_t session[16] = {1}, recipient[16] = {2};
   g_server_participant_id[0] = 3;
-  REQUIRE((server_send_sdp(session, recipient, "offer", "v=0", NULL)) == (ERROR_INVALID_STATE));
+  REQUIRE((server_send_sdp(session, recipient, "offer", "v=0", NULL)) ==
+          (ERROR_INVALID_STATE));
   CLEAR_ERRNO_ALL();
   g_acds_transport = &contract_transport;
-  REQUIRE((server_send_sdp(session, recipient, "offer", "v=0", NULL)) == (ASCIICHAT_OK));
+  REQUIRE((server_send_sdp(session, recipient, "offer", "v=0", NULL)) ==
+          (ASCIICHAT_OK));
   REQUIRE((contract_type) == (PACKET_TYPE_ACIP_WEBRTC_SDP));
   acip_webrtc_sdp_t header;
   memcpy(&header, contract_payload, sizeof(header));
@@ -194,28 +206,35 @@ void server_main_test_sdp_relay_preserves_ids_type_and_exact_nonterminated_paylo
   REQUIRE((NET_TO_HOST_U16(header.sdp_len)) == (3));
   REQUIRE((contract_length) == (sizeof(header) + 3));
   REQUIRE(memcmp((contract_payload + sizeof(header)), ("v=0"), (3)) == 0);
-  REQUIRE((server_send_sdp(session, recipient, "answer", "answer", NULL)) == (ASCIICHAT_OK));
+  REQUIRE((server_send_sdp(session, recipient, "answer", "answer", NULL)) ==
+          (ASCIICHAT_OK));
   memcpy(&header, contract_payload, sizeof(header));
   REQUIRE((header.sdp_type) == (1));
   unsigned before = contract_sends;
   char oversized[8193];
   memset(oversized, 'x', sizeof(oversized) - 1);
   oversized[sizeof(oversized) - 1] = 0;
-  REQUIRE((server_send_sdp(session, recipient, "offer", "", NULL)) == (ERROR_INVALID_PARAM));
+  REQUIRE((server_send_sdp(session, recipient, "offer", "", NULL)) ==
+          (ERROR_INVALID_PARAM));
   CLEAR_ERRNO_ALL();
-  REQUIRE((server_send_sdp(session, recipient, "offer", oversized, NULL)) == (ERROR_INVALID_PARAM));
+  REQUIRE((server_send_sdp(session, recipient, "offer", oversized, NULL)) ==
+          (ERROR_INVALID_PARAM));
   CLEAR_ERRNO_ALL();
   REQUIRE((contract_sends) == (before));
   contract_send_result = ERROR_NETWORK;
-  REQUIRE((server_send_sdp(session, recipient, "offer", "v=0", NULL)) == (ERROR_NETWORK));
+  REQUIRE((server_send_sdp(session, recipient, "offer", "v=0", NULL)) ==
+          (ERROR_NETWORK));
 }
-void server_main_test_ice_relay_encodes_two_strings_and_bounds_combined_payload(void) {
+void server_main_test_ice_relay_encodes_two_strings_and_bounds_combined_payload(
+    void) {
   uint8_t session[16] = {4}, recipient[16] = {5};
   g_server_participant_id[0] = 6;
-  REQUIRE((server_send_ice(session, recipient, "candidate", "0", NULL)) == (ERROR_INVALID_STATE));
+  REQUIRE((server_send_ice(session, recipient, "candidate", "0", NULL)) ==
+          (ERROR_INVALID_STATE));
   CLEAR_ERRNO_ALL();
   g_acds_transport = &contract_transport;
-  REQUIRE((server_send_ice(session, recipient, "candidate", "0", NULL)) == (ASCIICHAT_OK));
+  REQUIRE((server_send_ice(session, recipient, "candidate", "0", NULL)) ==
+          (ASCIICHAT_OK));
   REQUIRE((contract_type) == (PACKET_TYPE_ACIP_WEBRTC_ICE));
   acip_webrtc_ice_t header;
   memcpy(&header, contract_payload, sizeof(header));
@@ -232,13 +251,16 @@ void server_main_test_ice_relay_encodes_two_strings_and_bounds_combined_payload(
   memset(oversized, 'x', sizeof(oversized) - 1);
   oversized[sizeof(oversized) - 1] = 0;
   unsigned before = contract_sends;
-  REQUIRE((server_send_ice(session, recipient, oversized, "0", NULL)) == (ERROR_INVALID_PARAM));
+  REQUIRE((server_send_ice(session, recipient, oversized, "0", NULL)) ==
+          (ERROR_INVALID_PARAM));
   CLEAR_ERRNO_ALL();
-  REQUIRE((server_send_ice(session, recipient, "x", oversized, NULL)) == (ERROR_INVALID_PARAM));
+  REQUIRE((server_send_ice(session, recipient, "x", oversized, NULL)) ==
+          (ERROR_INVALID_PARAM));
   CLEAR_ERRNO_ALL();
   REQUIRE((contract_sends) == (before));
   contract_send_result = ERROR_NETWORK;
-  REQUIRE((server_send_ice(session, recipient, "candidate", "0", NULL)) == (ERROR_NETWORK));
+  REQUIRE((server_send_ice(session, recipient, "candidate", "0", NULL)) ==
+          (ERROR_NETWORK));
 }
 
 static options_t *server_options(void) {
@@ -250,9 +272,11 @@ static void server_options_commit(options_t *v) {
   REQUIRE((options_state_set(v)) == (ASCIICHAT_OK));
   SAFE_FREE(v);
 }
-void server_main_test_identity_selection_skips_invalid_entries_and_commits_the_complete_loaded_set(void) {
+void server_main_test_identity_selection_skips_invalid_entries_and_commits_the_complete_loaded_set(
+    void) {
   options_t *v = server_options();
-  options_identity_key_t keys[] = {"", "bad-file", "good-first", "gpg:good-second"};
+  options_identity_key_t keys[] = {"", "bad-file", "good-first",
+                                   "gpg:good-second"};
   v->identity_keys = keys;
   v->num_identity_keys = ARRAY_SIZE(keys);
   SAFE_STRNCPY(v->client_keys, "good-whitelist", sizeof(v->client_keys));
@@ -260,11 +284,13 @@ void server_main_test_identity_selection_skips_invalid_entries_and_commits_the_c
   REQUIRE((init_server_crypto()) == (0));
   REQUIRE((g_num_server_identity_keys) == (2));
   REQUIRE((g_num_whitelisted_clients) == (1));
-  REQUIRE(memcmp((&g_server_private_key), (&g_server_identity_keys[0]), (sizeof(g_server_private_key))) == 0);
+  REQUIRE(memcmp((&g_server_private_key), (&g_server_identity_keys[0]),
+                 (sizeof(g_server_private_key))) == 0);
   REQUIRE(g_server_encryption_enabled);
   REQUIRE((g_client_whitelist[0].type) == (KEY_TYPE_ED25519));
 }
-void server_main_test_identity_failures_leave_encryption_disabled_and_report_key_errors(void) {
+void server_main_test_identity_failures_leave_encryption_disabled_and_report_key_errors(
+    void) {
   options_t *v = server_options();
   options_identity_key_t keys[] = {"bad-file", "github:parsefail"};
   v->identity_keys = keys;
@@ -277,7 +303,8 @@ void server_main_test_identity_failures_leave_encryption_disabled_and_report_key
   REQUIRE((GET_ERRNO()) == (ERROR_CRYPTO_KEY));
   CLEAR_ERRNO_ALL();
 }
-void server_main_test_legacy_single_identity_and_whitelist_failures_are_distinct_from_simple_mode(void) {
+void server_main_test_legacy_single_identity_and_whitelist_failures_are_distinct_from_simple_mode(
+    void) {
   options_t *v = server_options();
   v->num_identity_keys = 0;
   SAFE_STRNCPY(v->encrypt_key, "bad-file", sizeof(v->encrypt_key));
@@ -302,12 +329,16 @@ void server_main_test_legacy_single_identity_and_whitelist_failures_are_distinct
   REQUIRE((init_server_crypto()) == (0));
   REQUIRE(g_server_encryption_enabled);
 }
-void server_main_test_discovery_request_preserves_security_policy_and_falls_back_when_mapping_expires(void) {
+void server_main_test_discovery_request_preserves_security_policy_and_falls_back_when_mapping_expires(
+    void) {
   options_t *v = server_options();
   v->max_clients = 3;
   SAFE_STRNCPY(v->address, "127.0.0.1", sizeof(v->address));
   server_options_commit(v);
-  server_discovery_policy_t policy = {.has_identity = true, .has_password = true, .password = "fixture-secret", .expose_ip = false};
+  server_discovery_policy_t policy = {.has_identity = true,
+                                      .has_password = true,
+                                      .password = "fixture-secret",
+                                      .expose_ip = false};
   g_server_encryption_enabled = true;
   memset(g_server_private_key.public_key, 0x42, 32);
   memset(g_server_private_key.key.ed25519, 0x24, 64);
@@ -318,8 +349,10 @@ void server_main_test_discovery_request_preserves_security_policy_and_falls_back
   REQUIRE(params.has_password);
   REQUIRE(strcmp((params.password), ("fixture-secret")) == 0);
   REQUIRE(!(params.acds_expose_ip));
-  REQUIRE(memcmp((params.identity_pubkey), (g_server_private_key.public_key), (32)) == 0);
-  REQUIRE(memcmp((params.identity_seckey), (g_server_private_key.key.ed25519), (64)) == 0);
+  REQUIRE(memcmp((params.identity_pubkey), (g_server_private_key.public_key),
+                 (32)) == 0);
+  REQUIRE(memcmp((params.identity_seckey), (g_server_private_key.key.ed25519),
+                 (64)) == 0);
   policy.has_identity = policy.has_password = false;
   g_server_encryption_enabled = false;
   v = server_options();
@@ -332,14 +365,19 @@ void server_main_test_discovery_request_preserves_security_policy_and_falls_back
   REQUIRE(!(params.has_password));
   REQUIRE(memcmp((params.identity_pubkey), (((uint8_t[32]){0})), (32)) == 0);
 }
-void server_main_test_turn_server_list_requires_credentials_trims_entries_and_bounds_capacity(void) {
+void server_main_test_turn_server_list_requires_credentials_trims_entries_and_bounds_capacity(
+    void) {
   turn_server_t servers[MAX_CONFIGURED_TURN_SERVERS] = {0};
   REQUIRE((server_configure_turn(servers, "", "secret")) == (0));
   REQUIRE((server_configure_turn(servers, "user", "")) == (0));
   options_t *v = server_options();
-  SAFE_STRNCPY(v->turn_servers, " turn:one , \tturn:two\t ,   ,turn:three,turn:four,turn:ignored", sizeof(v->turn_servers));
+  SAFE_STRNCPY(
+      v->turn_servers,
+      " turn:one , \tturn:two\t ,   ,turn:three,turn:four,turn:ignored",
+      sizeof(v->turn_servers));
   server_options_commit(v);
-  REQUIRE((server_configure_turn(servers, "local-user", "local-secret")) == (4));
+  REQUIRE((server_configure_turn(servers, "local-user", "local-secret")) ==
+          (4));
   REQUIRE(strcmp((servers[0].url), ("turn:one")) == 0);
   REQUIRE(strcmp((servers[1].url), ("turn:two")) == 0);
   REQUIRE(strcmp((servers[3].url), ("turn:four")) == 0);
@@ -348,7 +386,8 @@ void server_main_test_turn_server_list_requires_credentials_trims_entries_and_bo
     REQUIRE(strcmp((servers[i].credential), ("local-secret")) == 0);
   }
 }
-void server_main_test_resource_initializers_propagate_failure_and_shutdown_supersedes_startup_errors(void) {
+void server_main_test_resource_initializers_propagate_failure_and_shutdown_supersedes_startup_errors(
+    void) {
   fail_resource = true;
   REQUIRE((server_init_rate_limiter()) == (ERROR_MEMORY));
   CLEAR_ERRNO_ALL();
@@ -379,7 +418,8 @@ void server_main_test_resource_initializers_propagate_failure_and_shutdown_super
   REQUIRE((g_h265_server) != NULL);
 }
 
-void server_main_test_discovery_keepalive_replies_only_while_transport_is_available(void) {
+void server_main_test_discovery_keepalive_replies_only_while_transport_is_available(
+    void) {
   on_acds_ping(NULL);
   REQUIRE((contract_sends) == (0));
   g_acds_transport = &contract_transport;
@@ -393,8 +433,10 @@ void server_main_test_discovery_keepalive_replies_only_while_transport_is_availa
   on_acds_ping(NULL);
   REQUIRE((contract_sends) == (1));
 }
-void server_main_test_per_connection_statistics_include_only_ready_clients_and_preserve_dimensions(void) {
-  acip_transport_t *transport = SAFE_CALLOC(1, sizeof(*transport), acip_transport_t *);
+void server_main_test_per_connection_statistics_include_only_ready_clients_and_preserve_dimensions(
+    void) {
+  acip_transport_t *transport =
+      SAFE_CALLOC(1, sizeof(*transport), acip_transport_t *);
   transport->methods = &contract_methods;
   network_connection_t *connection = NULL;
   REQUIRE((network_connection_adopt(transport, &connection)) == (ASCIICHAT_OK));
@@ -407,7 +449,8 @@ void server_main_test_per_connection_statistics_include_only_ready_clients_and_p
   server_stats_connection(connection, &visit);
   REQUIRE((visit.active) == (0));
   client_info_t *client = &g_client_manager.clients[0];
-  REQUIRE((mutex_init(&client->client_state_mutex, "stats-fixture")) == (ASCIICHAT_OK));
+  REQUIRE((mutex_init(&client->client_state_mutex, "stats-fixture")) ==
+          (ASCIICHAT_OK));
   SAFE_STRNCPY(client->client_id, "stats-client", sizeof(client->client_id));
   client->width = 100;
   client->height = 30;
@@ -445,7 +488,8 @@ void server_main_test_per_connection_statistics_include_only_ready_clients_and_p
   server_status_fn(NULL, &status);
 }
 
-void server_main_test_incoming_signaling_requires_a_peer_manager_and_complete_payload_before_forwarding(void) {
+void server_main_test_incoming_signaling_requires_a_peer_manager_and_complete_payload_before_forwarding(
+    void) {
   struct {
     acip_webrtc_sdp_t header;
     char body[4];
@@ -453,7 +497,8 @@ void server_main_test_incoming_signaling_requires_a_peer_manager_and_complete_pa
   struct {
     acip_webrtc_ice_t header;
     char body[8];
-  } ice = {.header = {.candidate_len = HOST_TO_NET_U16(3)}, .body = {'a', 'b', 'c', 0, 'm', 0}};
+  } ice = {.header = {.candidate_len = HOST_TO_NET_U16(3)},
+           .body = {'a', 'b', 'c', 0, 'm', 0}};
   on_webrtc_sdp_server(NULL, 0, NULL);
   on_webrtc_ice_server(NULL, 0, NULL);
   on_webrtc_sdp_server(&sdp.header, sizeof(sdp), NULL);
@@ -486,12 +531,15 @@ static void channel_destroy(acip_transport_t *transport) {
   ++destroyed_channels;
 }
 static acip_transport_t *channel(void) {
-  static const acip_transport_methods_t methods = {.destroy_impl = channel_destroy};
-  acip_transport_t *transport = SAFE_CALLOC(1, sizeof(*transport), acip_transport_t *);
+  static const acip_transport_methods_t methods = {.destroy_impl =
+                                                       channel_destroy};
+  acip_transport_t *transport =
+      SAFE_CALLOC(1, sizeof(*transport), acip_transport_t *);
   transport->methods = &methods;
   return transport;
 }
-void server_main_test_ready_channels_transfer_ownership_only_after_authenticated_adoption(void) {
+void server_main_test_ready_channels_transfer_ownership_only_after_authenticated_adoption(
+    void) {
   uint8_t peer[16];
   for (unsigned i = 0; i < 16; ++i)
     peer[i] = i;
@@ -516,7 +564,8 @@ void server_main_test_ready_channels_transfer_ownership_only_after_authenticated
   REQUIRE((destroyed_channels) == (4));
 }
 
-void server_main_test_lan_advertisements_preserve_session_identity_port_and_encryption_policy(void) {
+void server_main_test_lan_advertisements_preserve_session_identity_port_and_encryption_policy(
+    void) {
   advertise_mdns_with_session("river-cloud-tree", 27001);
   REQUIRE((advertisement_calls) == (0));
   unsigned opaque = 0;
@@ -525,10 +574,12 @@ void server_main_test_lan_advertisements_preserve_session_identity_port_and_encr
   advertise_mdns_with_session("river-cloud-tree", 27001);
   REQUIRE((advertisement_calls) == (1));
   REQUIRE((advertisement_port) == (27001));
-  REQUIRE(strcmp((advertisement_txt[0]), ("session_string=river-cloud-tree")) == 0);
-  REQUIRE(strcmp((advertisement_txt[1]), ("host_pubkey="
-                                          "0000000000000000000000000000000000000000000000000000000"
-                                          "000000000")) == 0);
+  REQUIRE(strcmp((advertisement_txt[0]), ("session_string=river-cloud-tree")) ==
+          0);
+  REQUIRE(strcmp((advertisement_txt[1]),
+                 ("host_pubkey="
+                  "0000000000000000000000000000000000000000000000000000000"
+                  "000000000")) == 0);
   g_server_encryption_enabled = true;
   for (unsigned i = 0; i < 32; ++i)
     g_server_private_key.public_key[i] = i;
@@ -536,14 +587,17 @@ void server_main_test_lan_advertisements_preserve_session_identity_port_and_encr
   advertise_mdns_with_session("other-session-string", 27002);
   REQUIRE((advertisement_calls) == (2));
   REQUIRE((advertisement_port) == (27002));
-  REQUIRE(strcmp((advertisement_txt[0]), ("session_string=other-session-string")) == 0);
-  REQUIRE(strcmp((advertisement_txt[1]), ("host_pubkey="
-                                          "000102030405060708090a0b0c0d0e0f101112131415161718191a1"
-                                          "b1c1d1e1f")) == 0);
+  REQUIRE(strcmp((advertisement_txt[0]),
+                 ("session_string=other-session-string")) == 0);
+  REQUIRE(strcmp((advertisement_txt[1]),
+                 ("host_pubkey="
+                  "000102030405060708090a0b0c0d0e0f101112131415161718191a1"
+                  "b1c1d1e1f")) == 0);
   REQUIRE(g_server_encryption_enabled);
   advertisement_context = NULL;
 }
-void server_main_test_public_disclosure_requires_confirmation_and_authenticated_discovery_stays_private(void) {
+void server_main_test_public_disclosure_requires_confirmation_and_authenticated_discovery_stays_private(
+    void) {
   can_prompt = true;
   server_discovery_policy_t policy = {.explicit_expose = true};
   REQUIRE(!(server_allow_discovery(&policy)));

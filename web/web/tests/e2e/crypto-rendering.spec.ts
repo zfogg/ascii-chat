@@ -5,19 +5,14 @@ import * as fs from "node:fs";
 import * as net from "node:net";
 import * as os from "node:os";
 import * as path from "node:path";
-import {
-  expectMeaningful60Fps,
-  getRandomPort,
-  ServerFixture,
-  waitForPort,
-} from "./server-fixture";
+import { expectMeaningful60Fps, getRandomPort, ServerFixture, waitForPort } from "./server-fixture";
 
 const PASSWORD = "crypto-e2e-password";
 
 function binaryPath(): string {
   return path.resolve(
-    process.env["ASCII_CHAT_TEST_BINARY"] ||
-      path.join(process.cwd(), "../../build/bin/ascii-chat.exe"),
+    process.env["ASCII_CHAT_TEST_BINARY"]
+      || path.join(process.cwd(), "../../build/bin/ascii-chat.exe"),
   );
 }
 
@@ -57,8 +52,7 @@ function run(command: string, args: string[]): Promise<string> {
     child.once("exit", (code) =>
       code === 0
         ? resolve(output.trim())
-        : reject(new Error(`${command} exited ${code}: ${output}`)),
-    );
+        : reject(new Error(`${command} exited ${code}: ${output}`)));
   });
 }
 
@@ -187,12 +181,12 @@ async function seedCryptoSettings(
         password: settings.password || "",
         privateKeys: settings.identity
           ? [
-              {
-                id: "e2e-identity",
-                name: "E2E identity",
-                contents: settings.identity,
-              },
-            ]
+            {
+              id: "e2e-identity",
+              name: "E2E identity",
+              contents: settings.identity,
+            },
+          ]
           : [],
         activePrivateKeyId: settings.identity ? "e2e-identity" : null,
         verificationKeys: [
@@ -248,22 +242,19 @@ async function runCryptoRenderCase(
   const clientKey = path.join(fixtureKeys, "client-identity");
   const rejectedKey = path.join(fixtureKeys, "rejected-identity");
   const serverKey = path.join(fixtureKeys, "server-identity");
-  const browserIdentity =
-    authCase === "unauthorized-key" && mode === "client"
-      ? fs.readFileSync(rejectedKey, "utf8")
-      : authCase !== "password"
-        ? fs.readFileSync(clientKey, "utf8")
-        : "";
-  const browserServerPublicKey =
-    authCase === "unauthorized-key" && mode === "discovery"
-      ? fs.readFileSync(`${rejectedKey}.pub`, "utf8")
-      : fs.readFileSync(`${serverKey}.pub`, "utf8");
+  const browserIdentity = authCase === "unauthorized-key" && mode === "client"
+    ? fs.readFileSync(rejectedKey, "utf8")
+    : authCase !== "password"
+    ? fs.readFileSync(clientKey, "utf8")
+    : "";
+  const browserServerPublicKey = authCase === "unauthorized-key" && mode === "discovery"
+    ? fs.readFileSync(`${rejectedKey}.pub`, "utf8")
+    : fs.readFileSync(`${serverKey}.pub`, "utf8");
   const rejected = authCase === "unauthorized-key";
   const password = authCase === "password" ? PASSWORD : undefined;
-  const serverAuthArgs =
-    authCase === "password"
-      ? ["--password", PASSWORD]
-      : ["--client-keys", `${clientKey}.pub`];
+  const serverAuthArgs = authCase === "password"
+    ? ["--password", PASSWORD]
+    : ["--client-keys", `${clientKey}.pub`];
   let fixture: ServerFixture | undefined;
   let acds: LoggedProcess | undefined;
   let server: ServerFixture | undefined;
@@ -454,15 +445,16 @@ async function runCryptoRenderCase(
 }
 
 for (const mode of ["client", "discovery"] as const) {
-  for (const authCase of [
-    "authorized-key",
-    "unauthorized-key",
-    "password",
-  ] as const) {
-    const outcome =
-      authCase === "unauthorized-key"
-        ? "rejects without rendering for 5s"
-        : "renders changing frames for 5s";
+  for (
+    const authCase of [
+      "authorized-key",
+      "unauthorized-key",
+      "password",
+    ] as const
+  ) {
+    const outcome = authCase === "unauthorized-key"
+      ? "rejects without rendering for 5s"
+      : "renders changing frames for 5s";
     test(`${mode} custom crypto ${authCase} ${outcome}`, async ({ page }) => {
       await runCryptoRenderCase(page, mode, authCase);
     });

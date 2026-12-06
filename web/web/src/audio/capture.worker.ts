@@ -1,8 +1,4 @@
-import {
-  type AudioSessionBinding,
-  type ClientWasmBindings,
-  createWasmModule,
-} from "@ascii-chat/shared/wasm";
+import { type AudioSessionBinding, type ClientWasmBindings, createWasmModule } from "@ascii-chat/shared/wasm";
 import { AUDIO_CHANNELS, OPUS_FRAME_SAMPLES } from "./limits";
 
 const send = (message: unknown, transfer: Transferable[] = []) =>
@@ -48,8 +44,8 @@ self.onmessage = async ({
       try {
         const input = frame.microphone;
         if (
-          input.length !== OPUS_FRAME_SAMPLES * AUDIO_CHANNELS ||
-          frame.media.length !== OPUS_FRAME_SAMPLES * AUDIO_CHANNELS
+          input.length !== OPUS_FRAME_SAMPLES * AUDIO_CHANNELS
+          || frame.media.length !== OPUS_FRAME_SAMPLES * AUDIO_CHANNELS
         ) {
           throw new Error("Invalid microphone frame size");
         }

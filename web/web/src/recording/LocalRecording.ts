@@ -116,8 +116,7 @@ export class LocalRecording {
       recorder.ondataavailable = ({ data }) => {
         if (this.disposed || this.failure || !data.size) return;
         if (this.bytes + data.size > RECORDING_LIMIT_BYTES) {
-          this.failure =
-            "Recording reached the 128 MiB memory limit. Record a shorter clip.";
+          this.failure = "Recording reached the 128 MiB memory limit. Record a shorter clip.";
           void this.stop();
           return;
         }
@@ -155,8 +154,7 @@ export class LocalRecording {
       clearTimeout(this.deadline);
       cancelAnimationFrame(this.frame);
       this.finalization = setTimeout(() => {
-        this.failure =
-          "The browser did not finish the recording. Try a shorter clip.";
+        this.failure = "The browser did not finish the recording. Try a shorter clip.";
         this.finish();
       }, 10_000);
       if (recorder.state !== "inactive") {
@@ -181,13 +179,12 @@ export class LocalRecording {
     const recorder = this.recorder;
     if (!recorder) return;
     const type = recorder.mimeType;
-    const result =
-      !this.failure && !this.disposed && this.bytes
-        ? {
-            blob: new Blob(this.chunks, { type }),
-            extension: type.includes("mp4") ? "mp4" : "webm",
-          }
-        : null;
+    const result = !this.failure && !this.disposed && this.bytes
+      ? {
+        blob: new Blob(this.chunks, { type }),
+        extension: type.includes("mp4") ? "mp4" : "webm",
+      }
+      : null;
     const failure = this.failure;
     this.cleanup();
     this.recorder = null;

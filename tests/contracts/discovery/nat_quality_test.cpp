@@ -24,26 +24,37 @@ static void teardown(void) {
   log_destroy();
 }
 static struct sockaddr_in bind_loopback(socket_t sock) {
-  struct sockaddr_in address = {.sin_family = AF_INET, .sin_addr.s_addr = htonl(INADDR_LOOPBACK)};
-  REQUIRE((socket_bind(sock, (struct sockaddr *)&address, sizeof(address))) == (0));
+  struct sockaddr_in address = {.sin_family = AF_INET,
+                                .sin_addr.s_addr = htonl(INADDR_LOOPBACK)};
+  REQUIRE((socket_bind(sock, (struct sockaddr *)&address, sizeof(address))) ==
+          (0));
   socklen_t size = sizeof(address);
-  REQUIRE((socket_getsockname(sock, (struct sockaddr *)&address, &size)) == (0));
+  REQUIRE((socket_getsockname(sock, (struct sockaddr *)&address, &size)) ==
+          (0));
   REQUIRE((socket_set_timeout(sock, 2 * NS_PER_SEC_INT)) == (0));
   return address;
 }
 
-TEST_CASE("nat_quality/deterministic_host_selection_respects_tiers_and_tiebreakers", "[nat_quality] [contract]") {
+TEST_CASE(
+    "nat_quality/deterministic_host_selection_respects_tiers_and_tiebreakers",
+    "[nat_quality] [contract]") {
   nat_quality_t worst;
   nat_quality_init(NULL);
   nat_quality_init(&worst);
   REQUIRE((nat_compute_tier(NULL)) == (4));
   REQUIRE((nat_compute_tier(&worst)) == (4));
-  nat_quality_t ranked[] = {{.lan_reachable = true}, {.has_public_ip = true}, {.upnp_available = true}, {.nat_type = ACIP_NAT_TYPE_RESTRICTED}, worst};
+  nat_quality_t ranked[] = {{.lan_reachable = true},
+                            {.has_public_ip = true},
+                            {.upnp_available = true},
+                            {.nat_type = ACIP_NAT_TYPE_RESTRICTED},
+                            worst};
   for (unsigned i = 0; i < 5; ++i) {
     REQUIRE((nat_compute_tier(&ranked[i])) == ((int)i));
     for (unsigned j = 0; j < 5; ++j) {
-      REQUIRE((nat_compare_quality(&ranked[i], &ranked[j], true)) == (i <= j ? -1 : 1));
-      REQUIRE((nat_compare_quality(&ranked[j], &ranked[i], false)) == (j < i ? -1 : 1));
+      REQUIRE((nat_compare_quality(&ranked[i], &ranked[j], true)) ==
+              (i <= j ? -1 : 1));
+      REQUIRE((nat_compare_quality(&ranked[j], &ranked[i], false)) ==
+              (j < i ? -1 : 1));
     }
   }
   nat_quality_t a = worst, b = worst;
@@ -65,14 +76,19 @@ TEST_CASE("nat_quality/deterministic_host_selection_respects_tiers_and_tiebreake
   REQUIRE((nat_compare_quality(&b, &a, true)) == (1));
   REQUIRE((nat_compare_quality(NULL, &b, true)) == (-1));
   REQUIRE((nat_compare_quality(&b, NULL, false)) == (1));
-  const char *names[] = {"Open (Public IP)", "Full Cone", "Restricted Cone", "Port Restricted", "Symmetric"};
+  const char *names[] = {"Open (Public IP)", "Full Cone", "Restricted Cone",
+                         "Port Restricted", "Symmetric"};
   for (unsigned i = 0; i < 5; ++i)
-    REQUIRE(std::strcmp((nat_type_to_string(static_cast<acip_nat_type_t>(i))), (names[i])) == 0);
-  REQUIRE(std::strcmp((nat_type_to_string((acip_nat_type_t)255)), ("Unknown")) == 0);
+    REQUIRE(std::strcmp((nat_type_to_string(static_cast<acip_nat_type_t>(i))),
+                        (names[i])) == 0);
+  REQUIRE(std::strcmp((nat_type_to_string((acip_nat_type_t)255)),
+                      ("Unknown")) == 0);
 }
 
-TEST_CASE("nat_quality/bandwidth_override_does_not_wrap_large_peer_values", "[nat_quality] [contract]") {
-  nat_quality_t a = {.upload_kbps = 3500000000u, .nat_type = ACIP_NAT_TYPE_SYMMETRIC};
+TEST_CASE("nat_quality/bandwidth_override_does_not_wrap_large_peer_values",
+          "[nat_quality] [contract]") {
+  nat_quality_t a = {.upload_kbps = 3500000000u,
+                     .nat_type = ACIP_NAT_TYPE_SYMMETRIC};
   nat_quality_t b = {.upload_kbps = 3500000000u, .lan_reachable = true};
   REQUIRE((nat_compare_quality(&a, &b, true)) == (1));
   REQUIRE((nat_compare_quality(&b, &a, false)) == (-1));
@@ -90,12 +106,16 @@ static void *stun_reply(void *data) {
   uint8_t request[20], reply[40] = {1, 1};
   struct sockaddr_storage peer;
   socklen_t size = sizeof(peer);
-  ASCIICHAT_WORKER_ASSERT(socket_recvfrom(remote, request, sizeof(request), 0, (struct sockaddr *)&peer, &size) == 20);
-  ASCIICHAT_WORKER_ASSERT(request[0] == 0 && request[1] == 1 && request[4] == 0x21 && request[7] == 0x42);
+  ASCIICHAT_WORKER_ASSERT(socket_recvfrom(remote, request, sizeof(request), 0,
+                                          (struct sockaddr *)&peer,
+                                          &size) == 20);
+  ASCIICHAT_WORKER_ASSERT(request[0] == 0 && request[1] == 1 &&
+                          request[4] == 0x21 && request[7] == 0x42);
   memcpy(reply + 4, request + 4, 16);
   // An unknown one-byte attribute exercises four-byte padding before
   // MAPPED-ADDRESS.
-  const uint8_t attrs[] = {0x80, 0x22, 0, 1, 0x11, 0, 0, 0, 0, 1, 0, 8, 0, 1, 0x9c, 0x40, 203, 0, 113, 9};
+  const uint8_t attrs[] = {0x80, 0x22, 0, 1, 0x11, 0,    0,   0, 0,   1,
+                           0,    8,    0, 1, 0x9c, 0x40, 203, 0, 113, 9};
   memcpy(reply + 20, attrs, sizeof(attrs));
   reply[3] = sizeof(attrs);
   size_t length = sizeof(reply);
@@ -114,7 +134,9 @@ static void *stun_reply(void *data) {
     reply[38] ^= 0xa4;
     reply[39] ^= 0x42;
   }
-  ASCIICHAT_WORKER_ASSERT(socket_sendto(remote, reply, length, 0, (struct sockaddr *)&peer, size) == (ssize_t)length);
+  ASCIICHAT_WORKER_ASSERT(socket_sendto(remote, reply, length, 0,
+                                        (struct sockaddr *)&peer,
+                                        size) == (ssize_t)length);
   return NULL;
 }
 
@@ -129,10 +151,12 @@ TEST_CASE("nat_quality/"
     remote = socket_create("nat-stun-peer", AF_INET, SOCK_DGRAM, 0);
     struct sockaddr_in address = bind_loopback(remote);
     char endpoint[64];
-    safe_snprintf(endpoint, sizeof(endpoint), "127.0.0.1:%u", ntohs(address.sin_port));
+    safe_snprintf(endpoint, sizeof(endpoint), "127.0.0.1:%u",
+                  ntohs(address.sin_port));
     response_t response = {.mode = mode};
     platform_thread_t thread;
-    REQUIRE((platform_thread_create(&thread, "nat-stun-reply", stun_reply, &response)) == (0));
+    REQUIRE((platform_thread_create(&thread, "nat-stun-reply", stun_reply,
+                                    &response)) == (0));
     nat_quality_t quality;
     REQUIRE((nat_detect_quality(&quality, endpoint, 0)) == (ASCIICHAT_OK));
     REQUIRE(!(errno_notifications_pending()));
@@ -152,7 +176,8 @@ TEST_CASE("nat_quality/"
     socket_close(remote);
     remote = INVALID_SOCKET_VALUE;
   }
-  REQUIRE((options_set_string("turn_servers", "turn:127.0.0.1:3478")) == (ASCIICHAT_OK));
+  REQUIRE((options_set_string("turn_servers", "turn:127.0.0.1:3478")) ==
+          (ASCIICHAT_OK));
   nat_quality_t quality;
   REQUIRE((nat_detect_quality(&quality, "", 0)) == (ASCIICHAT_OK));
   REQUIRE((quality.has_relay_candidates && quality.has_host_candidates));

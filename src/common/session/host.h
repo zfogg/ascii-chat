@@ -477,8 +477,8 @@ asciichat_error_t session_host_set_display(session_host_t *host,
  * globals. Initialization establishes the handles and sizes; teardown must
  * release any allocation, lock, thread, or callback context recorded in those
  * fields.
-  * @ingroup session
-  */
+ * @ingroup session
+ */
 typedef struct {
   terminal_capabilities_t caps;
   const char *palette;

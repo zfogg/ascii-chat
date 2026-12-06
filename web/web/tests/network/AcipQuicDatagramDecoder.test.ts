@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import {
-  AcipQuicDatagramDecoder,
-  encodeAcipQuicDatagram,
-} from "../../src/network/AcipQuicDatagramDecoder";
+import { AcipQuicDatagramDecoder, encodeAcipQuicDatagram } from "../../src/network/AcipQuicDatagramDecoder";
 
 function fragment(
   flow: 1 | 2,

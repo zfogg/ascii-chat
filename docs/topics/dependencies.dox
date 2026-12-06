@@ -61,6 +61,22 @@
  * `systemd-devel` on yum-based systems, or `systemd-libs` on Arch Linux.
  * To verify a manual installation, run `pkg-config --modversion libsystemd`.
  *
+ * @section dependencies_installers Dependency installers
+ *
+ * Both installers select the complete dependency set by default. To install
+ * only named packages, repeat `--package NAME` on POSIX or `-Package NAME`
+ * on Windows. For example, use `scripts/install-deps.sh --package dprint`
+ * or `scripts/install-deps.ps1 -Package dprint` for the formatter alone.
+ * `--list-packages` and `-ListPackages` list the supported names. Invalid
+ * names and missing values are rejected before installing anything.
+ *
+ * On APT-based systems, the LLVM installer uses the configured package
+ * repositories. When installing LLVM it registers discovered executables in
+ * the versioned LLVM directory with `update-alternatives`. It preserves
+ * manual selections, pre-existing alternatives, and unrelated files or links.
+ * Pass `--update-alternatives-llvm=false` to skip registration entirely. Use
+ * the printed versioned compiler paths to select LLVM explicitly.
+ *
  * @section dependencies_troubleshooting Troubleshooting
  *
  * Inspect the CMake configure summary before changing flags. Clear only the

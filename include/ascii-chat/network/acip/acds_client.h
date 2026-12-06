@@ -238,7 +238,8 @@ typedef struct {
 } acds_session_create_params_t;
 
 /**
- * @brief Generated session identifier and the expiry time of its discovery record.
+ * @brief Generated session identifier and the expiry time of its discovery
+ * record.
  * @ingroup acds_client
  */
 typedef struct {

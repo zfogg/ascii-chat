@@ -28,11 +28,7 @@ import {
   processClientEvent,
   throwWasmError,
 } from "../wasm/client";
-import {
-  encodeBrowserError,
-  presentRemoteError,
-  RemoteErrorAction,
-} from "./errorProtocol";
+import { encodeBrowserError, presentRemoteError, RemoteErrorAction } from "./errorProtocol";
 import { SocketBridge } from "./SocketBridge";
 import type { PacketTransport } from "./Transport";
 
@@ -57,9 +53,9 @@ export class ClientConnection {
   canReconnect = true;
   private socket:
     | (PacketTransport & {
-        connect(): Promise<void>;
-        reconnect(): void;
-      })
+      connect(): Promise<void>;
+      reconnect(): void;
+    })
     | null = null;
   private transportState = ConnectionState.DISCONNECTED;
   private cryptoMode = 0;
@@ -163,12 +159,11 @@ export class ClientConnection {
     const policy = processClientEvent({
       type: "resolve-crypto-policy",
       wss: new URL(this.options.serverUrl).protocol === "wss:",
-      encryption:
-        this.options.applicationEncryption === undefined
-          ? -1
-          : this.options.applicationEncryption
-            ? 1
-            : 0,
+      encryption: this.options.applicationEncryption === undefined
+        ? -1
+        : this.options.applicationEncryption
+        ? 1
+        : 0,
     });
     if (policy.code || policy.mode === undefined) {
       throwWasmError(policy.code || -1, "Invalid crypto policy");
@@ -226,16 +221,15 @@ export class ClientConnection {
           // Keep that retry in progress instead of publishing a fatal failure.
           if (this.retryingRemoteError) return;
           if (
-            !this.isUserDisconnecting &&
-            this.transportState === ConnectionState.ERROR
+            !this.isUserDisconnecting
+            && this.transportState === ConnectionState.ERROR
           ) {
             this.onStateChangeCallback?.(ConnectionState.ERROR);
             return;
           }
-          this.transportState =
-            this.isUserDisconnecting || this.wasEverConnected
-              ? ConnectionState.DISCONNECTED
-              : ConnectionState.ERROR;
+          this.transportState = this.isUserDisconnecting || this.wasEverConnected
+            ? ConnectionState.DISCONNECTED
+            : ConnectionState.ERROR;
           console.log("[ClientConnection] WebSocket closed");
           if (this.isUserDisconnecting) {
             console.log("[ClientConnection] User-initiated disconnect");
@@ -263,8 +257,8 @@ export class ClientConnection {
     if (this.securityTimer) clearInterval(this.securityTimer);
     this.securityTimer = setInterval(() => {
       if (
-        this.transportState !== ConnectionState.CONNECTED ||
-        !this.usesApplicationEncryption
+        this.transportState !== ConnectionState.CONNECTED
+        || !this.usesApplicationEncryption
       ) {
         return;
       }
@@ -351,9 +345,9 @@ export class ClientConnection {
    */
   private handlePacket(rawPacket: Uint8Array): void {
     if (
-      this.isUserDisconnecting ||
-      this.retryingRemoteError ||
-      this.transportState === ConnectionState.ERROR
+      this.isUserDisconnecting
+      || this.retryingRemoteError
+      || this.transportState === ConnectionState.ERROR
     ) {
       return;
     }
@@ -415,8 +409,8 @@ export class ClientConnection {
    */
   getBufferedAmount(): number {
     return (
-      (this.socket?.getBufferedAmount?.() ?? 0) +
-      (this.outbound?.snapshot().applicationBytes ?? 0)
+      (this.socket?.getBufferedAmount?.() ?? 0)
+      + (this.outbound?.snapshot().applicationBytes ?? 0)
     );
   }
 
@@ -473,11 +467,11 @@ export class ClientConnection {
     }
     const admission = this.outbound.submit(result.bytes);
     if (
-      admission === "congested" &&
-      packetType !== PacketType.IMAGE_FRAME &&
-      packetType !== PacketType.ASCII_FRAME &&
-      packetType !== PacketType.IMAGE_FRAME_H264 &&
-      packetType !== PacketType.IMAGE_FRAME_H265
+      admission === "congested"
+      && packetType !== PacketType.IMAGE_FRAME
+      && packetType !== PacketType.ASCII_FRAME
+      && packetType !== PacketType.IMAGE_FRAME_H264
+      && packetType !== PacketType.IMAGE_FRAME_H265
     ) {
       throw new Error("Reliable outbound queue is congested");
     }

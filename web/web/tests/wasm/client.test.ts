@@ -7,11 +7,7 @@
  */
 
 import { describe, expect, it } from "vite-plus/test";
-import {
-  ConnectionState,
-  PacketType,
-  validateReceivedFrame,
-} from "../../src/wasm/client";
+import { ConnectionState, PacketType, validateReceivedFrame } from "../../src/wasm/client";
 
 describe("Client WASM Module Types", () => {
   describe("ConnectionState enum", () => {
@@ -85,7 +81,7 @@ describe("Received frame allocation boundary", () => {
           0,
           new Uint8Array(),
           size,
-        ),
+        )
       ).toThrow("Uncompressed frame size mismatch");
     },
   );
@@ -101,7 +97,7 @@ describe("Received frame allocation boundary", () => {
           2,
           new Uint8Array(),
           size,
-        ),
+        )
       ).toThrow("Received frame allocation exceeds byte budget");
     },
   );

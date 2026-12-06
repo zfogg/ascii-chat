@@ -42,11 +42,13 @@ extern "C" {
  * different failure modes. Zero indicates success.
  */
 typedef enum {
-  CONNECTION_SUCCESS = 0,                ///< Connection established successfully
-  CONNECTION_WARNING_NO_CLIENT_AUTH = 1, ///< Server not using client verification (warning)
-  CONNECTION_ERROR_GENERIC = -1,         ///< Generic error (retry allowed)
-  CONNECTION_ERROR_AUTH_FAILED = -2,     ///< Authentication failure (no retry)
-  CONNECTION_ERROR_HOST_KEY_FAILED = -3  ///< Host key verification failed (no retry)
+  CONNECTION_SUCCESS = 0, ///< Connection established successfully
+  CONNECTION_WARNING_NO_CLIENT_AUTH =
+      1, ///< Server not using client verification (warning)
+  CONNECTION_ERROR_GENERIC = -1,     ///< Generic error (retry allowed)
+  CONNECTION_ERROR_AUTH_FAILED = -2, ///< Authentication failure (no retry)
+  CONNECTION_ERROR_HOST_KEY_FAILED =
+      -3 ///< Host key verification failed (no retry)
 } connection_error_t;
 
 /* ============================================================================
@@ -70,7 +72,8 @@ bool server_connection_is_active(client_connection_t *connection);
  *
  * @ingroup client_connection
  */
-struct acip_transport *server_connection_get_transport(client_connection_t *connection);
+struct acip_transport *
+server_connection_get_transport(client_connection_t *connection);
 
 /**
  * @brief Set ACIP transport instance from connection fallback
@@ -82,7 +85,8 @@ struct acip_transport *server_connection_get_transport(client_connection_t *conn
  *
  * @ingroup client_connection
  */
-void server_connection_set_transport(client_connection_t *connection, struct acip_transport *transport);
+void server_connection_set_transport(client_connection_t *connection,
+                                     struct acip_transport *transport);
 
 /**
  * @brief Get client ID assigned by server
@@ -138,8 +142,10 @@ void server_connection_shutdown(client_connection_t *connection);
  */
 void server_connection_lost(client_connection_t *connection);
 void server_connection_pong_received(client_connection_t *connection);
-void server_connection_set_remote_error(client_connection_t *connection, asciichat_error_t code);
-asciichat_error_t server_connection_get_remote_error(client_connection_t *connection);
+void server_connection_set_remote_error(client_connection_t *connection,
+                                        asciichat_error_t code);
+asciichat_error_t
+server_connection_get_remote_error(client_connection_t *connection);
 
 /**
  * @brief Check if connection loss was detected
@@ -162,7 +168,9 @@ bool server_connection_is_lost(client_connection_t *connection);
  *
  * @ingroup client_connection
  */
-asciichat_error_t threaded_send_packet(client_connection_t *connection, packet_type_t type, const void *data, size_t len);
+asciichat_error_t threaded_send_packet(client_connection_t *connection,
+                                       packet_type_t type, const void *data,
+                                       size_t len);
 
 /**
  * @brief Thread-safe batched audio packet transmission
@@ -174,7 +182,10 @@ asciichat_error_t threaded_send_packet(client_connection_t *connection, packet_t
  *
  * @ingroup client_connection
  */
-asciichat_error_t threaded_send_audio_batch_packet(client_connection_t *connection, const float *samples, int num_samples, int batch_count);
+asciichat_error_t
+threaded_send_audio_batch_packet(client_connection_t *connection,
+                                 const float *samples, int num_samples,
+                                 int batch_count);
 
 /**
  * @brief Thread-safe Opus audio frame transmission
@@ -190,7 +201,10 @@ asciichat_error_t threaded_send_audio_batch_packet(client_connection_t *connecti
  *
  * @ingroup client_connection
  */
-asciichat_error_t threaded_send_audio_opus(client_connection_t *connection, const uint8_t *opus_data, size_t opus_size, int sample_rate, int frame_duration);
+asciichat_error_t threaded_send_audio_opus(client_connection_t *connection,
+                                           const uint8_t *opus_data,
+                                           size_t opus_size, int sample_rate,
+                                           int frame_duration);
 
 /**
  * @brief Thread-safe Opus audio batch packet transmission
@@ -206,7 +220,10 @@ asciichat_error_t threaded_send_audio_opus(client_connection_t *connection, cons
  *
  * @ingroup client_connection
  */
-asciichat_error_t threaded_send_audio_opus_batch(client_connection_t *connection, const uint8_t *opus_data, size_t opus_size, const uint16_t *frame_sizes, int frame_count);
+asciichat_error_t
+threaded_send_audio_opus_batch(client_connection_t *connection,
+                               const uint8_t *opus_data, size_t opus_size,
+                               const uint16_t *frame_sizes, int frame_count);
 
 /**
  * @brief Thread-safe image frame transmission
@@ -222,7 +239,10 @@ asciichat_error_t threaded_send_audio_opus_batch(client_connection_t *connection
  *
  * @ingroup client_connection
  */
-asciichat_error_t threaded_send_image_frame(client_connection_t *connection, const void *pixel_data, uint32_t width, uint32_t height, uint32_t pixel_format);
+asciichat_error_t threaded_send_image_frame(client_connection_t *connection,
+                                            const void *pixel_data,
+                                            uint32_t width, uint32_t height,
+                                            uint32_t pixel_format);
 
 /**
  * @brief Send HEVC/H.264-encoded video frame to server (thread-safe)
@@ -241,7 +261,9 @@ asciichat_error_t threaded_send_image_frame(client_connection_t *connection, con
  *
  * @ingroup client_connection
  */
-asciichat_error_t threaded_send_image_frame_encoded(client_connection_t *connection, const void *pixel_data, uint32_t width, uint32_t height, video_codec_t codec, bool *encoding_failed);
+asciichat_error_t threaded_send_image_frame_encoded(
+    client_connection_t *connection, const void *pixel_data, uint32_t width,
+    uint32_t height, video_codec_t codec, bool *encoding_failed);
 
 /**
  * @brief Thread-safe ping packet transmission
@@ -269,7 +291,9 @@ asciichat_error_t threaded_send_pong_packet(client_connection_t *connection);
  *
  * @ingroup client_connection
  */
-asciichat_error_t threaded_send_stream_start_packet(client_connection_t *connection, uint32_t stream_type);
+asciichat_error_t
+threaded_send_stream_start_packet(client_connection_t *connection,
+                                  uint32_t stream_type);
 
 /**
  * @brief Thread-safe terminal size packet transmission with auto-detection
@@ -280,7 +304,10 @@ asciichat_error_t threaded_send_stream_start_packet(client_connection_t *connect
  *
  * @ingroup client_connection
  */
-asciichat_error_t threaded_send_terminal_size_with_auto_detect(client_connection_t *connection, unsigned short width, unsigned short height);
+asciichat_error_t
+threaded_send_terminal_size_with_auto_detect(client_connection_t *connection,
+                                             unsigned short width,
+                                             unsigned short height);
 
 /**
  * @brief Thread-safe client join packet transmission
@@ -291,7 +318,10 @@ asciichat_error_t threaded_send_terminal_size_with_auto_detect(client_connection
  *
  * @ingroup client_connection
  */
-asciichat_error_t threaded_send_client_join_packet(client_connection_t *connection, const char *display_name, uint32_t capabilities);
+asciichat_error_t
+threaded_send_client_join_packet(client_connection_t *connection,
+                                 const char *display_name,
+                                 uint32_t capabilities);
 
 /* ============================================================================
  * Thread-Safe Packet Sending Functions
@@ -318,7 +348,8 @@ int server_send_packet(packet_type_t type, const void *data, size_t len);
  *
  * @ingroup client_connection
  */
-int server_send_audio_batch(const float *samples, int num_samples, int batch_count);
+int server_send_audio_batch(const float *samples, int num_samples,
+                            int batch_count);
 
 /**
  * @brief Send terminal capabilities to server
@@ -328,7 +359,8 @@ int server_send_audio_batch(const float *samples, int num_samples, int batch_cou
  *
  * @ingroup client_connection
  */
-int server_send_terminal_capabilities(unsigned short width, unsigned short height);
+int server_send_terminal_capabilities(unsigned short width,
+                                      unsigned short height);
 
 /**
  * @brief Send ping keepalive packet

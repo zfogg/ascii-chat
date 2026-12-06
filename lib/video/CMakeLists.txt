@@ -55,7 +55,8 @@ if(TARGET asciichat-ffmpeg)
   list(
     APPEND VIDEO_SRCS ${CMAKE_SOURCE_DIR}/lib/media/render/renderer.c
     ${CMAKE_SOURCE_DIR}/lib/media/kitty/image.c
-    ${CMAKE_SOURCE_DIR}/lib/media/render/terminal.c)
+    ${CMAKE_SOURCE_DIR}/lib/media/render/terminal.c
+    ${CMAKE_SOURCE_DIR}/rust/native/render.c)
 endif()
 
 # SIMD sources (reorganized into ascii/{arch}/{halfblock,foreground,background})

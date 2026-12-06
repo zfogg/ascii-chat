@@ -1,11 +1,4 @@
-import {
-  type SetStateAction,
-  useCallback,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { type SetStateAction, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { BinarySettingsConfig } from "../components";
 import { DEFAULT_SETTINGS } from "../utils/defaultSettings";
 import { useUrlState } from "./useUrlState";
@@ -20,14 +13,13 @@ export function useRenderSettings() {
       if (value !== "auto") return value;
       const params = new URLSearchParams(window.location.search);
       const animation = params.get("animation");
-      const key =
-        params.get("animationEnabled") === "true"
-          ? animation === "waveform"
-            ? "waveformFlipX"
-            : animation === "fft"
-              ? "fftFlipX"
-              : "matrixFlipX"
-          : "webcamFlipX";
+      const key = params.get("animationEnabled") === "true"
+        ? animation === "waveform"
+          ? "waveformFlipX"
+          : animation === "fft"
+          ? "fftFlipX"
+          : "matrixFlipX"
+        : "webcamFlipX";
       const legacy = params.get(key) ?? params.get("flipX");
       return legacy === null ? "auto" : legacy === "true" ? "on" : "off";
     },
@@ -76,12 +68,11 @@ export function useRenderSettings() {
       const { settings, preference } = current.current;
       const next = typeof action === "function" ? action(settings) : action;
       if (next === settings) return;
-      const selected =
-        next.flipX !== settings.flipX
-          ? next.flipX
-            ? "on"
-            : "off"
-          : preference;
+      const selected = next.flipX !== settings.flipX
+        ? next.flipX
+          ? "on"
+          : "off"
+        : preference;
       commitSettings(next, selected);
     },
     [commitSettings],

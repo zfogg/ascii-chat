@@ -34,16 +34,16 @@ export function VideoUploadModal({
     accept: {
       ...(allowImages
         ? {
-            "image/*": [
-              ".gif",
-              ".png",
-              ".jpg",
-              ".jpeg",
-              ".webp",
-              ".avif",
-              ".bmp",
-            ],
-          }
+          "image/*": [
+            ".gif",
+            ".png",
+            ".jpg",
+            ".jpeg",
+            ".webp",
+            ".avif",
+            ".bmp",
+          ],
+        }
         : {}),
       "video/*": [
         ".mp4",
@@ -65,9 +65,7 @@ export function VideoUploadModal({
     maxSize: MAX_MEDIA_FILE_SIZE,
     onDropRejected: (rejections) =>
       setError(
-        rejections.some(({ errors }) =>
-          errors.some(({ code }) => code === "file-too-large"),
-        )
+        rejections.some(({ errors }) => errors.some(({ code }) => code === "file-too-large"))
           ? "Files must be 8 GB or smaller."
           : "Choose one video or image file at a time.",
       ),
@@ -111,9 +109,8 @@ export function VideoUploadModal({
 
         {allowImages && (
           <p className="text-xs text-terminal-8 mt-3">
-            Files open locally; connected sessions share their video frames.
-            Less common video formats are converted in your browser before
-            playback. Maximum file size: 8 GB.
+            Files open locally; connected sessions share their video frames. Less common video formats are converted in
+            your browser before playback. Maximum file size: 8 GB.
           </p>
         )}
         {error && (

@@ -589,7 +589,8 @@ void action_create_manpage(const char *output_path) {
 // Config Creation Action
 // ============================================================================
 
-void action_create_config_with_format(const char *output_path, flags_config_format_t format) {
+void action_create_config_with_format(const char *output_path,
+                                      flags_config_format_t format) {
   const char *config_path = NULL;
 
   // Determine output path: use provided path, or NULL for stdout
@@ -602,7 +603,8 @@ void action_create_config_with_format(const char *output_path, flags_config_form
   }
 
   // Create config with default options
-  asciichat_error_t result = config_create_default_with_format(config_path, format);
+  asciichat_error_t result =
+      config_create_default_with_format(config_path, format);
   if (result != ASCIICHAT_OK) {
     asciichat_error_context_t err_ctx;
     if (HAS_ERRNO(&err_ctx)) {

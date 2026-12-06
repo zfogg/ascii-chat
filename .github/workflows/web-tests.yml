@@ -73,7 +73,7 @@ jobs:
         run: vp install --frozen-lockfile
 
       - name: Check web types and lint
-        run: vp check
+        run: vp check --no-fmt
 
       - name: Run web unit tests
         run: vp test run --maxWorkers=4 --reporter=default --reporter=junit --outputFile.junit=test-results/unit.xml

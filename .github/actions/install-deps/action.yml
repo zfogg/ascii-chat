@@ -77,7 +77,7 @@ runs:
     # =========================================================================
     # CMake 4.2.0 Installation (macOS and Windows only)
     # =========================================================================
-    # NOTE: Ubuntu uses scripts/install-deps.sh which installs CMake via Kitware APT repo
+    # NOTE: Ubuntu uses the configured APT repositories and runner CMake.
 
     # NOTE: macOS CMake is installed via Homebrew in install-deps.sh
 
@@ -241,9 +241,10 @@ runs:
         New-Item -ItemType Directory -Force -Path $sccacheDir | Out-Null
         Add-Content -Path $env:GITHUB_ENV -Value "SCCACHE_DIR=$sccacheDir"
 
-    # Restore build directory for incremental builds
-    # Same key per branch - Ninja handles rebuilding only changed files
+    # CMake records dependency sources in the build directory. Reuse it
+    # only when the corresponding dependency cache was also restored.
     - name: Restore build directory (All platforms)
+      if: steps.cmake-cache.outputs.cache-hit == 'true'
       id: build-cache-restore
       uses: actions/cache/restore@v5
       with:
@@ -358,21 +359,25 @@ runs:
       run: |
         set -euo pipefail
 
-        echo "Running scripts/install-deps.sh to install build dependencies..."
-        # install-deps.sh handles:
-        # - CMake 4.2.0 installation via Kitware APT repository
-        # - All build dependencies, including LLVM 23 and libclang
-        # - LLVM 23 update-alternatives configuration
-        # --dangerously-delete-conflicts: GitHub runners have pre-installed binaries
-        # in /usr/bin that shadow update-alternatives. The flag allows deletion
-        # only when CI=true (set by GitHub Actions).
-        sudo bash scripts/install-deps.sh --dangerously-delete-conflicts
+        sudo bash scripts/install-deps.sh --update-alternatives-llvm=false
 
-        # install-deps.sh also prepares the Python environment with uv. Since
-        # the package installation above runs as root, discard that root-owned
-        # project venv so the following runner-user uv sync can recreate it
-        # against the runner user's uv-managed Python.
-        sudo rm -rf /.venv tests/python/ascii_chat_tests/*.egg-info
+        # Select LLVM for this job without changing the runner's system links.
+        llvm_bin=
+        mapfile -t llvm_candidates < <(printf '%s\n' /usr/lib/llvm-*/bin | sort -Vr)
+        for candidate in "${llvm_candidates[@]}"; do
+          version=${candidate#/usr/lib/llvm-}
+          version=${version%/bin}
+          if [[ ! $version =~ ^[0-9]+$ ]] || (( version < 19 )); then continue; fi
+          if [[ -x "$candidate/clang" && -x "$candidate/clang++" && -x "$candidate/llvm-config" &&
+                -f "$candidate/../include/llvm/Support/CommandLine.h" && -f "$candidate/../include/clang-c/Index.h" ]]; then
+            llvm_bin="$candidate"
+            break
+          fi
+        done
+        test -n "$llvm_bin"
+        echo "$llvm_bin" >> "$GITHUB_PATH"
+        echo "CC=$llvm_bin/clang" >> "$GITHUB_ENV"
+        echo "CXX=$llvm_bin/clang++" >> "$GITHUB_ENV"
 
         # Install any extra packages requested by the workflow
         extra="${{ inputs.extra-packages }}"

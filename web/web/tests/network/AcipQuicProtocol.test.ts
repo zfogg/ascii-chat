@@ -34,9 +34,7 @@ function fixture(tick?: () => { flow: AcipFlow; packet: Uint8Array }[]) {
   const security = {
     ...(tick ? { tick } : {}),
     init: vi.fn(),
-    seal: vi.fn((_flow: AcipFlow, _delivery: Delivery, value: Uint8Array) =>
-      wrap(value),
-    ),
+    seal: vi.fn((_flow: AcipFlow, _delivery: Delivery, value: Uint8Array) => wrap(value)),
     open: vi.fn((_flow: AcipFlow, _delivery: Delivery, value: Uint8Array) => ({
       packet: value.slice(30),
       sequence: new DataView(value.buffer, value.byteOffset).getBigUint64(22),

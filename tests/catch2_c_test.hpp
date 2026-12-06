@@ -26,8 +26,6 @@ static inline void asciichat_run_c_test(void (*test)(void)) {
 #endif
 }
 
-#define ASCIICHAT_C_TEST(test, name, tags) \
-  extern "C" void test(void);              \
-  TEST_CASE(name, tags) {                  \
-    asciichat_run_c_test(test);            \
-  }
+#define ASCIICHAT_C_TEST(test, name, tags)                                     \
+  extern "C" void test(void);                                                  \
+  TEST_CASE(name, tags) { asciichat_run_c_test(test); }

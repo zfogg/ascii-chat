@@ -1,8 +1,4 @@
-import {
-  ConnectionState,
-  drainClientOutputs,
-  processClientEvent,
-} from "../wasm/client";
+import { ConnectionState, drainClientOutputs, processClientEvent } from "../wasm/client";
 import { AcipQuicProtocol } from "./AcipQuicProtocol";
 import {
   createBrowserWebTransportBridge,
@@ -91,8 +87,7 @@ export class WebTransportAcipChannel {
         },
       },
       {
-        send: (flow, delivery, packet, deadline) =>
-          this.bridge.send(flow, delivery, packet, deadline),
+        send: (flow, delivery, packet, deadline) => this.bridge.send(flow, delivery, packet, deadline),
         serialize: (type, payload) => {
           const result = processClientEvent({
             type: "send-packet",
@@ -113,8 +108,7 @@ export class WebTransportAcipChannel {
         packet: (packet) => callbacks.packet(packet),
         ready: () => callbacks.ready(),
         keyframe: (type, stream) => callbacks.keyframe(type, stream),
-        datagramDropped: (type, error) =>
-          callbacks.datagramDropped?.(type, error),
+        datagramDropped: (type, error) => callbacks.datagramDropped?.(type, error),
         failed: (error) => this.fail(error),
       },
     );

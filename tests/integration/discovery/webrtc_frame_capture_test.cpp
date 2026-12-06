@@ -1,5 +1,5 @@
-#include <stdatomic.h>
 #include <catch2/catch_test_macros.hpp>
+#include <stdatomic.h>
 /**
  * @file webrtc_frame_capture_test.c
  * @brief Integration test for WebRTC frame capture via discovery service
@@ -87,7 +87,8 @@ static void cleanup_processes(void) {
  * Searches for "Session String: <session>" pattern in the log
  * Returns 1 on success, 0 on failure
  */
-static int extract_session_string(const char *log_path, char *session_out, size_t session_len) {
+static int extract_session_string(const char *log_path, char *session_out,
+                                  size_t session_len) {
   FILE *f = fopen(log_path, "r");
   if (!f) {
     return 0;
@@ -102,7 +103,8 @@ static int extract_session_string(const char *log_path, char *session_out, size_
       marker += strlen("Session String: ");
       // Extract session string (adjective-noun-noun format)
       char *end = marker;
-      while (*end && *end != ' ' && *end != '\t' && *end != '\n' && *end != '\r' && *end != '\033') {
+      while (*end && *end != ' ' && *end != '\t' && *end != '\n' &&
+             *end != '\r' && *end != '\033') {
         end++;
       }
       *end = '\0';
@@ -133,7 +135,8 @@ static int extract_session_string(const char *log_path, char *session_out, size_
  *
  * Returns 1 if pattern found, 0 on timeout
  */
-static int wait_for_pattern(const char *file_path, const char *pattern, int max_attempts) {
+static int wait_for_pattern(const char *file_path, const char *pattern,
+                            int max_attempts) {
   for (int i = 0; i < max_attempts; i++) {
     FILE *f = fopen(file_path, "r");
     if (f) {
@@ -175,7 +178,8 @@ static int validate_ascii_frame(const char *output) {
   }
   const char *clean_output = stripped;
   size_t stripped_len = strlen(stripped);
-  log_debug("Stripped ANSI codes: %zu -> %zu bytes (removed %zu bytes)", orig_len, stripped_len, orig_len - stripped_len);
+  log_debug("Stripped ANSI codes: %zu -> %zu bytes (removed %zu bytes)",
+            orig_len, stripped_len, orig_len - stripped_len);
 
   // Debug: Save stripped output to file for inspection
   FILE *debug_file = fopen("/tmp/client_snapshot_stripped.txt", "w");
@@ -216,7 +220,8 @@ static int validate_ascii_frame(const char *output) {
       // Line with >80% palette characters is considered an ASCII art line
       // Lowered threshold from 50 to 30 to accommodate narrower test pattern
       // frames
-      if (chars_in_line > 30 && palette_chars_in_line * 100 / chars_in_line > 80) {
+      if (chars_in_line > 30 &&
+          palette_chars_in_line * 100 / chars_in_line > 80) {
         consecutive_art_lines++;
         if (consecutive_art_lines > max_consecutive_art_lines) {
           max_consecutive_art_lines = consecutive_art_lines;
@@ -237,11 +242,13 @@ static int validate_ascii_frame(const char *output) {
     p++;
   }
 
-  int density_percent = total_chars > 0 ? (palette_chars * 100 / total_chars) : 0;
+  int density_percent =
+      total_chars > 0 ? (palette_chars * 100 / total_chars) : 0;
 
   log_debug("ASCII frame validation: %d lines, %d palette chars / %d total "
             "(%d%%), max consecutive art lines: %d",
-            line_count, palette_chars, total_chars, density_percent, max_consecutive_art_lines);
+            line_count, palette_chars, total_chars, density_percent,
+            max_consecutive_art_lines);
 
   // Require:
   // - At least 20 consecutive lines of ASCII art (indicates full frame)
@@ -249,10 +256,12 @@ static int validate_ascii_frame(const char *output) {
   // - Significant palette character count (>500 chars from palette)
   int result = 1;
   if (max_consecutive_art_lines < 20) {
-    log_error("Not enough consecutive ASCII art lines: %d (need 20)", max_consecutive_art_lines);
+    log_error("Not enough consecutive ASCII art lines: %d (need 20)",
+              max_consecutive_art_lines);
     result = 0;
   } else if (density_percent < 60) {
-    log_error("Palette character density too low: %d%% (need 60%%)", density_percent);
+    log_error("Palette character density too low: %d%% (need 60%%)",
+              density_percent);
     result = 0;
   } else if (palette_chars < 500) {
     log_error("Not enough palette characters: %d (need 500)", palette_chars);
@@ -269,11 +278,15 @@ static int validate_ascii_frame(const char *output) {
 static void setup_test(void) {
   char temp_dir[256];
   REQUIRE(platform_get_temp_dir(temp_dir, sizeof(temp_dir)));
-  snprintf(g_acds_log_path, sizeof(g_acds_log_path), "%s/acds_test.log", temp_dir);
+  snprintf(g_acds_log_path, sizeof(g_acds_log_path), "%s/acds_test.log",
+           temp_dir);
   snprintf(g_acds_db_path, sizeof(g_acds_db_path), "%s/acds_test.db", temp_dir);
-  snprintf(g_server_log_path, sizeof(g_server_log_path), "%s/server_test.log", temp_dir);
-  snprintf(g_client_output_path, sizeof(g_client_output_path), "%s/client_snapshot.txt", temp_dir);
-  snprintf(g_client_log_path, sizeof(g_client_log_path), "%s/client_test.log", temp_dir);
+  snprintf(g_server_log_path, sizeof(g_server_log_path), "%s/server_test.log",
+           temp_dir);
+  snprintf(g_client_output_path, sizeof(g_client_output_path),
+           "%s/client_snapshot.txt", temp_dir);
+  snprintf(g_client_log_path, sizeof(g_client_log_path), "%s/client_test.log",
+           temp_dir);
   // Clean up any leftover files from previous runs
   platform_unlink(g_acds_log_path);
   platform_unlink(g_acds_db_path);
@@ -287,8 +300,13 @@ static void setup_test(void) {
   platform_setenv("ASCII_CHAT_AUDIO", "false");
 }
 
-static platform_process_t *spawn_logged(const char *binary_path, const char *const *argv, const char *log_path) {
-  int fd = platform_open("webrtc-frame-log", log_path, PLATFORM_O_WRONLY | PLATFORM_O_CREAT | PLATFORM_O_TRUNC | PLATFORM_O_BINARY, 0600);
+static platform_process_t *spawn_logged(const char *binary_path,
+                                        const char *const *argv,
+                                        const char *log_path) {
+  int fd = platform_open("webrtc-frame-log", log_path,
+                         PLATFORM_O_WRONLY | PLATFORM_O_CREAT |
+                             PLATFORM_O_TRUNC | PLATFORM_O_BINARY,
+                         0600);
   if (fd < 0)
     return NULL;
   platform_process_t *process = NULL;
@@ -302,7 +320,8 @@ static platform_process_t *spawn_logged(const char *binary_path, const char *con
  */
 // Use verbose logging with debug level enabled and stdout/stderr not disabled
 
-TEST_CASE("webrtc_discovery/frame_capture_via_webrtc", "[webrtc_discovery] [integration]") {
+TEST_CASE("webrtc_discovery/frame_capture_via_webrtc",
+          "[webrtc_discovery] [integration]") {
   // Determine binary path based on working directory
   const char *binary_path = test_get_binary_path();
 
@@ -313,7 +332,17 @@ TEST_CASE("webrtc_discovery/frame_capture_via_webrtc", "[webrtc_discovery] [inte
   // Step 1: Start ACDS discovery service on port 27325
   // ========================================================================
   log_info("Starting ACDS discovery service...");
-  const char *acds_argv[] = {binary_path, "--no-check-update", "discovery-service", "127.0.0.1", "::", "--port", "27325", "--database", g_acds_db_path, "--status-screen=false", NULL};
+  const char *acds_argv[] = {binary_path,
+                             "--no-check-update",
+                             "discovery-service",
+                             "127.0.0.1",
+                             "::",
+                             "--port",
+                             "27325",
+                             "--database",
+                             g_acds_db_path,
+                             "--status-screen=false",
+                             NULL};
   g_acds_process = spawn_logged(binary_path, acds_argv, g_acds_log_path);
   REQUIRE(g_acds_process != NULL);
 
@@ -354,7 +383,8 @@ TEST_CASE("webrtc_discovery/frame_capture_via_webrtc", "[webrtc_discovery] [inte
 
   // Wait for server to register and get session string with 10 second timeout
   sleep(2);
-  int server_ready = wait_for_pattern(g_server_log_path, "Session String:", 100);
+  int server_ready =
+      wait_for_pattern(g_server_log_path, "Session String:", 100);
   if (!server_ready) {
     log_error("Server failed to register with ACDS within 10 seconds, killing "
               "processes");
@@ -369,7 +399,8 @@ TEST_CASE("webrtc_discovery/frame_capture_via_webrtc", "[webrtc_discovery] [inte
   // Step 3: Extract session string from server log
   // ========================================================================
   char session_string[64] = {0};
-  int session_found = extract_session_string(g_server_log_path, session_string, sizeof(session_string));
+  int session_found = extract_session_string(g_server_log_path, session_string,
+                                             sizeof(session_string));
   REQUIRE(session_found);
   REQUIRE((session_string[0]) != ('\0'));
   log_info("Extracted session string: %s", session_string);
@@ -401,17 +432,20 @@ TEST_CASE("webrtc_discovery/frame_capture_via_webrtc", "[webrtc_discovery] [inte
                                "--port",
                                "27234",
                                NULL};
-  platform_process_t *client_process = spawn_logged(binary_path, client_argv, g_client_output_path);
+  platform_process_t *client_process =
+      spawn_logged(binary_path, client_argv, g_client_output_path);
   REQUIRE(client_process != NULL);
   int client_result = -1;
-  REQUIRE(platform_process_wait(client_process, 20000, &client_result) == ASCIICHAT_OK);
+  REQUIRE(platform_process_wait(client_process, 20000, &client_result) ==
+          ASCIICHAT_OK);
   platform_process_destroy(client_process);
   REQUIRE(client_result == 0);
 
   // Discovery participant mode intentionally does not render a terminal frame;
   // it hands the established WebRTC transport to the media session. Verify the
   // transport transition directly in the client log instead of stdout.
-  int media_active = wait_for_pattern(g_client_log_path, "WebRTC Media Channel ACTIVE", 1);
+  int media_active =
+      wait_for_pattern(g_client_log_path, "WebRTC Media Channel ACTIVE", 1);
   REQUIRE(media_active);
 
   // Cleanup will be done automatically by .fini = cleanup_processes

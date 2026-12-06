@@ -7,7 +7,7 @@ interface Capture {
   process(inputs: Float32Array[][], outputs?: Float32Array[][]): boolean;
 }
 function capture(channels: 1 | 2, firstChannel = 0) {
-  let Processor!: new (options: object) => Capture;
+  let Processor!: new(options: object) => Capture;
   vi.stubGlobal(
     "AudioWorkletProcessor",
     class {
@@ -117,8 +117,8 @@ describe("stereo capture audio clock", () => {
   });
   it("rejects an incomplete pair on a multichannel interface", () => {
     const { processor } = capture(2, 1);
-    expect(() =>
-      processor.process([[new Float32Array(128), new Float32Array(128)], []]),
-    ).toThrow("stereo pair is unavailable");
+    expect(() => processor.process([[new Float32Array(128), new Float32Array(128)], []])).toThrow(
+      "stereo pair is unavailable",
+    );
   });
 });

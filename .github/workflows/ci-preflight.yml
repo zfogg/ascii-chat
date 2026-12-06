@@ -47,11 +47,13 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - name: Install clang-format
+      - name: Install dprint
+        env:
+          DPRINT_INSTALL: ${{ runner.temp }}/dprint
         run: |
-          python3 -m pip install --user --break-system-packages clang-format==23.1.5
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - name: Check changed C and C++ formatting
+          bash scripts/install-deps.sh --package dprint
+          echo "$DPRINT_INSTALL/bin" >> "$GITHUB_PATH"
+      - name: Check formatting of changed files
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
@@ -61,6 +63,5 @@ jobs:
             base=$(git merge-base HEAD "origin/$DEFAULT_BRANCH")
             if [ "$base" = "$(git rev-parse HEAD)" ]; then base=$(git rev-parse HEAD^); fi
           fi
-          git diff --name-only -z --diff-filter=ACMR "$base" HEAD -- \
-            '*.c' '*.h' '*.cpp' '*.hpp' '*.m' \
-            | xargs -0 --no-run-if-empty clang-format --dry-run -Werror
+          git diff --name-only -z --diff-filter=ACMR "$base" HEAD \
+            | xargs -0 -n 100 --no-run-if-empty dprint check --allow-no-files --

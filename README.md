@@ -202,6 +202,18 @@ ascii-chat server         # Start server
 ascii-chat client         # Connect client (in another terminal)
 ```
 
+To install selected dependencies, repeat `--package` on POSIX or `-Package` on Windows:
+
+```sh
+./scripts/install-deps.sh --package dprint --package llvm
+```
+
+```powershell
+./scripts/install-deps.ps1 -Package dprint -Package opus
+```
+
+Use `--list-packages` or `-ListPackages` to see supported names. On APT-based systems, pass `--update-alternatives-llvm=false` to install LLVM without registering alternatives.
+
 For detailed build instructions, configuration options, and troubleshooting, see the **[Build System Documentation](https://zfogg.github.io/ascii-chat/group__build.html)**.
 
 See [Dependency builds](docs/dependency-builds.md) for upstream CMake targets,
@@ -221,7 +233,7 @@ Common development targets (run with `cmake --build build --target <name>`):
 | `completions`                                                             | Generate shell completions (bash, fish, zsh, powershell)                                                                                                      |
 | `docs`                                                                    | Generate API documentation with Doxygen                                                                                                                       |
 | `docs-open`                                                               | Generate documentation and open in browser                                                                                                                    |
-| `format`                                                                  | Format all C/C++ code with clang-format                                                                                                                       |
+| `format`                                                                  | Format the repository with dprint                                                                                                                             |
 | `format-check`                                                            | Check code formatting without modifying files                                                                                                                 |
 | `scan-build`                                                              | Run Clang static analyzer with detailed reports                                                                                                               |
 | `scan-build-view`                                                         | Run Clang analyzer and open report in browser                                                                                                                 |

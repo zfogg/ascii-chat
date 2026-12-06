@@ -27,10 +27,15 @@ def run_cases(binary: str, report: Path, *, env=None, timeout=None) -> int:
         for case in cases:
             case_report.unlink(missing_ok=True)
             # Catch2 uses backslashes to escape special characters in a test filter.
-            test_filter = ''.join(
-                '\\' + char if char in r'\,*?[]' else char for char in case
+            test_filter = "".join(
+                "\\" + char if char in r"\,*?[]" else char for char in case
             )
-            command = [binary, f'"{test_filter}"', "--reporter", f"junit::out={case_report}"]
+            command = [
+                binary,
+                f'"{test_filter}"',
+                "--reporter",
+                f"junit::out={case_report}",
+            ]
             try:
                 result = subprocess.run(command, env=env, timeout=timeout)
                 returncode = result.returncode
@@ -46,9 +51,7 @@ def run_cases(binary: str, report: Path, *, env=None, timeout=None) -> int:
                     results, "testsuite", name=Path(binary).stem, tests="1", errors="1"
                 )
                 test = ElementTree.SubElement(suite, "testcase", name=case)
-                ElementTree.SubElement(
-                    test, "error", message=error
-                )
+                ElementTree.SubElement(test, "error", message=error)
                 failed = True
                 print(f"{case}: {error}", file=sys.stderr)
             if returncode:
@@ -56,7 +59,9 @@ def run_cases(binary: str, report: Path, *, env=None, timeout=None) -> int:
                 print(f"{case}: failed ({returncode})", file=sys.stderr)
 
     report.parent.mkdir(parents=True, exist_ok=True)
-    ElementTree.ElementTree(results).write(report, encoding="utf-8", xml_declaration=True)
+    ElementTree.ElementTree(results).write(
+        report, encoding="utf-8", xml_declaration=True
+    )
     return int(failed)
 
 

@@ -8,3 +8,6 @@ Install hooks with `scripts/git-hooks.sh`. Run `bash scripts/git-hooks.sh --help
 for installation options, including copying, symlinking, and replacing existing
 hooks. The installer uses Git's configured hooks directory and installs `extra/`
 with every selection of hooks.
+
+The pre-commit hook runs `dprint check` on staged files. Run `dprint fmt` on
+changed paths and stage the results before committing.

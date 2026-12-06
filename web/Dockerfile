@@ -14,7 +14,7 @@ FROM node:22-slim AS base
 ARG SOURCE_COMMIT
 
 # Install bash, curl, git, wget, and pnpm
-RUN apt-get update && apt-get install -y --no-install-recommends bash curl git wget ca-certificates && npm install -g pnpm@10.33.0 && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends bash curl git wget unzip ca-certificates && npm install -g pnpm@10.33.0 && rm -rf /var/lib/apt/lists/*
 
 RUN curl -fsSL "https://vite.plus" | bash && cp ~/.vite-plus/bin/vp /usr/local/bin/vp
 
@@ -32,6 +32,9 @@ RUN pnpm install --frozen-lockfile
 
 # Copy everything (node_modules excluded via .dockerignore)
 COPY . .
+ENV DPRINT_INSTALL=/opt/dprint
+RUN bash scripts/install-deps.sh --package dprint
+ENV PATH=/opt/dprint/bin:$PATH
 
 # Pass SOURCE_COMMIT as environment variable for build-time use
 ENV SOURCE_COMMIT=${SOURCE_COMMIT}
@@ -50,7 +53,7 @@ ENV GPG_PUBLIC_KEY=${GPG_PUBLIC_KEY}
 ENV ASCII_CHAT_WASM_USE_PREBUILT=1
 
 # Run all checks
-RUN cd web && vp check
+RUN dprint check web/ && cd web && vp check --no-fmt
 
 # Build all sites
 RUN cd web && vp run build:websites

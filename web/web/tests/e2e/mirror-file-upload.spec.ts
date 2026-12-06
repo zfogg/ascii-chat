@@ -22,7 +22,7 @@ async function upload(page: Page, name: string) {
           (window as unknown as Record<string, unknown>)[
             "__lastAnsiFrameCount"
           ] ?? 0,
-      ),
+      )
     )
     .toBeGreaterThan(2);
 }
@@ -37,9 +37,7 @@ for (const file of [
   "tone.wmv",
   "hevc.mkv",
 ]) {
-  test(`${file}: ASCII video and decoded audio, pause, restart, mute and stop`, async ({
-    page,
-  }) => {
+  test(`${file}: ASCII video and decoded audio, pause, restart, mute and stop`, async ({ page }) => {
     test.setTimeout(120_000);
     await page.goto("/mirror");
     await upload(page, file);
@@ -66,8 +64,8 @@ for (const file of [
         peakRms = Math.max(
           peakRms,
           Math.sqrt(
-            samples.reduce((sum, sample) => sum + sample * sample, 0) /
-              samples.length,
+            samples.reduce((sum, sample) => sum + sample * sample, 0)
+              / samples.length,
           ),
         );
       }
@@ -97,15 +95,11 @@ for (const file of [
     ).toBeVisible();
     await page.getByRole("button", { name: "Stop", exact: true }).click();
     expect(await video.getAttribute("src")).toBeNull();
-    await video.evaluate((element) =>
-      (element as PlaybackVideo).testAudioContext?.close(),
-    );
+    await video.evaluate((element) => (element as PlaybackVideo).testAudioContext?.close());
   });
 }
 
-test("GIF animates repeatedly and pauses; PNG/JPEG replace it with still ASCII", async ({
-  page,
-}) => {
+test("GIF animates repeatedly and pauses; PNG/JPEG replace it with still ASCII", async ({ page }) => {
   await page.goto("/mirror");
   await upload(page, "loop.gif");
   const pixels = () =>

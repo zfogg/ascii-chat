@@ -94,11 +94,11 @@ function normalizeFrame(frame, sourceRoot) {
     ? { file: frame[0], line: frame[1], function: frame[2], message: frame[3] }
     : frame;
   if (
-    !value ||
-    typeof value.file !== "string" ||
-    !Number.isInteger(value.line) ||
-    typeof value.function !== "string" ||
-    typeof value.message !== "string"
+    !value
+    || typeof value.file !== "string"
+    || !Number.isInteger(value.line)
+    || typeof value.function !== "string"
+    || typeof value.message !== "string"
   ) {
     throw new Error(`Invalid error frame: ${JSON.stringify(frame)}`);
   }

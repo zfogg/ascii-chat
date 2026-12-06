@@ -20,12 +20,12 @@ export function parseVideoUploadTarget(
   const fit = view.getUint32(8);
   const generation = view.getUint32(12);
   if (
-    width > 3840 ||
-    height > 2160 ||
-    fit > 1 ||
-    !generation ||
-    !width !== !height ||
-    (!width && fit)
+    width > 3840
+    || height > 2160
+    || fit > 1
+    || !generation
+    || !width !== !height
+    || (!width && fit)
   ) {
     return;
   }
