@@ -327,7 +327,9 @@ test("shows preset characters and preserves custom characters when switching pal
 
 test("uses catalog help before the WASM engine loads", () => {
   expect(getOptionHelp(AsciiChatMode.MIRROR, "palette")).toContain("braille");
-  expect(getOptionHelp(AsciiChatMode.CLIENT, "renderer")).toContain("luminance");
+  expect(getOptionHelp(AsciiChatMode.CLIENT, "renderer")).toContain(
+    "luminance",
+  );
   expect(getOptionHelp(AsciiChatMode.SERVER, "palette")).toBeUndefined();
   expect(getOptionHelp(AsciiChatMode.MIRROR, "constructor")).toBeUndefined();
 });

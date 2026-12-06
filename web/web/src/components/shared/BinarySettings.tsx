@@ -455,7 +455,9 @@ export function BinarySettings({
 
           <Tooltip
             helpLabel="Text Art Render Algorithm"
-            text={disabled ? LOCKED_SETTINGS_HELP : getOptionHelp(mode, "renderer")}
+            text={
+              disabled ? LOCKED_SETTINGS_HELP : getOptionHelp(mode, "renderer")
+            }
           >
             <div className="flex-1 min-w-[200px]">
               <label
@@ -488,9 +490,7 @@ export function BinarySettings({
           <Tooltip
             helpLabel="Palette"
             text={
-              disabled
-                ? LOCKED_SETTINGS_HELP
-                : getOptionHelp(mode, "palette")
+              disabled ? LOCKED_SETTINGS_HELP : getOptionHelp(mode, "palette")
             }
           >
             <div className="flex-1 min-w-[200px]">

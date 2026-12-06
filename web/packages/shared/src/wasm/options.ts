@@ -12,7 +12,9 @@ import {
 export * from "./catalog";
 
 /** The glyph renderer's default atlas covers printable ASCII, from space to tilde. */
-export const defaultGlyphPalette = Array.from({ length: 95 }, (_, index) => String.fromCharCode(index + 32)).join("");
+export const defaultGlyphPalette = Array.from({ length: 95 }, (_, index) =>
+  String.fromCharCode(index + 32),
+).join("");
 
 export const defaultBrowserSettings = {
   colorMode: "truecolor",
@@ -41,7 +43,9 @@ export interface OptionsBindings {
 }
 const paletteNames = new Map<number, Palette>([
   [0, "standard"],
-  ...Object.entries(paletteTypes).map(([name, value]) => [value, name as Palette] as const),
+  ...Object.entries(paletteTypes).map(
+    ([name, value]) => [value, name as Palette] as const,
+  ),
 ]);
 
 export function paletteName(type: number): Palette {
@@ -64,7 +68,10 @@ export function validateOptions(values: OptionValues): void {
     audio_source: Object.values(AudioSource),
   };
   for (const [name, valid] of Object.entries(enums)) {
-    if (Object.hasOwn(values, name) && !valid.includes(values[name] as number)) {
+    if (
+      Object.hasOwn(values, name) &&
+      !valid.includes(values[name] as number)
+    ) {
       throw new Error(`Invalid ${name}: ${String(values[name])}`);
     }
   }
