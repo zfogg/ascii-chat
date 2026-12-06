@@ -246,7 +246,7 @@ void gpg_agent_disconnect(intptr_t handle_as_int) {
   socket_close((socket_t)handle_as_int);
 }
 
-int gpg_agent_sign(intptr_t handle_as_int, const char *keygrip, const uint8_t *message, size_t message_len, uint8_t *signature_out, size_t *signature_len_out) {
+asciichat_error_t gpg_agent_sign(intptr_t handle_as_int, const char *keygrip, const uint8_t *message, size_t message_len, uint8_t *signature_out, size_t *signature_len_out) {
   if (handle_as_int < 0 || !keygrip || strlen(keygrip) != 40 || strspn(keygrip, "0123456789abcdefABCDEF") != 40 || !message || !message_len || !signature_out || !signature_len_out)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid GnuPG socket, keygrip, message, or signature output");
 
@@ -257,18 +257,15 @@ int gpg_agent_sign(intptr_t handle_as_int, const char *keygrip, const uint8_t *m
   char sigkey_cmd[CRYPTO_GPG_AGENT_SIGKEY_CMD_BUFFER_SIZE];
   safe_snprintf(sigkey_cmd, sizeof(sigkey_cmd), "SIGKEY %s", keygrip);
   if (send_agent_command(handle, sigkey_cmd) != 0) {
-    log_error("Failed to send SIGKEY command");
-    return -1;
+    return SET_ERRNO(ERROR_CRYPTO, "Failed to send SIGKEY command");
   }
 
   if (read_agent_line(handle, response, sizeof(response), NULL) != 0) {
-    log_error("Failed to read SIGKEY response");
-    return -1;
+    return SET_ERRNO(ERROR_CRYPTO, "Failed to read SIGKEY response");
   }
 
   if (!is_ok_response(response)) {
-    log_error("SIGKEY failed: %s", response);
-    return -1;
+    return SET_ERRNO(ERROR_CRYPTO, "SIGKEY failed: %s", response);
   }
 
   // 2. For EdDSA/Ed25519, GPG agent requires SETHASH with a hash algorithm
@@ -290,36 +287,29 @@ int gpg_agent_sign(intptr_t handle_as_int, const char *keygrip, const uint8_t *m
 
   log_debug("Sending SETHASH command with SHA512 hash");
   if (send_agent_command(handle, sethash_cmd) != 0) {
-    log_error("Failed to send SETHASH command");
-    return -1;
+    return SET_ERRNO(ERROR_CRYPTO, "Failed to send SETHASH command");
   }
 
   // Read SETHASH response
   if (read_agent_line(handle, response, sizeof(response), NULL) != 0) {
-    log_error("Failed to read SETHASH response");
-    return -1;
+    return SET_ERRNO(ERROR_CRYPTO, "Failed to read SETHASH response");
   }
 
   if (!is_ok_response(response)) {
-    log_error("SETHASH failed: %s", response);
-    return -1;
+    return SET_ERRNO(ERROR_CRYPTO, "SETHASH failed: %s", response);
   }
 
   // 3. Request signature using PKSIGN
   if (send_agent_command(handle, "PKSIGN") != 0) {
-    log_error("Failed to send PKSIGN command");
-    return -1;
+    return SET_ERRNO(ERROR_CRYPTO, "Failed to send PKSIGN command");
   }
 
-  // Read response - skip status/error lines and wait for data line (D ...)
-  // GPG agent sends informational ERR lines that are not fatal (e.g., "Not
-  // implemented") Keep reading until we get the actual signature data
+  // Read status lines before the signature data. ERR ends the command.
   bool found_data = false;
   size_t response_len = 0;
   for (int attempts = 0; attempts < 20; attempts++) {
     if (read_agent_line(handle, response, sizeof(response), &response_len) != 0) {
-      log_error("Failed to read PKSIGN response");
-      return -1;
+      return SET_ERRNO(ERROR_CRYPTO, "Failed to read PKSIGN response");
     }
 
     log_debug("PKSIGN response line %d (%zu bytes)", attempts + 1, response_len);
@@ -330,8 +320,6 @@ int gpg_agent_sign(intptr_t handle_as_int, const char *keygrip, const uint8_t *m
       continue;
     }
 
-    // Skip informational ERR lines (GPG agent sends these even on success)
-    // Common ERR codes: 67109141 (IPC cancelled), 67108933 (Not implemented)
     if (strncmp(response, "ERR", 3) == 0)
       return SET_ERRNO(ERROR_CRYPTO, "GnuPG agent rejected signing: %s", response);
 
@@ -344,14 +332,12 @@ int gpg_agent_sign(intptr_t handle_as_int, const char *keygrip, const uint8_t *m
 
     // Check for OK (success without data would be unexpected)
     if (strncmp(response, "OK", 2) == 0) {
-      log_warn("PKSIGN returned OK without data line");
-      continue; // Keep trying in case D line follows
+      return SET_ERRNO(ERROR_INVALID_SIGNATURE, "GnuPG agent returned no signature data");
     }
 
     // Check if GPG agent is sending another INQUIRE (shouldn't happen)
     if (strncmp(response, "INQUIRE", 7) == 0) {
-      log_error("Unexpected INQUIRE after PKSIGN: %s", response);
-      return -1;
+      return SET_ERRNO(ERROR_CRYPTO, "Unexpected INQUIRE after PKSIGN: %s", response);
     }
 
     // Unknown response type
@@ -359,8 +345,7 @@ int gpg_agent_sign(intptr_t handle_as_int, const char *keygrip, const uint8_t *m
   }
 
   if (!found_data) {
-    log_error("Expected D line from PKSIGN after %d attempts", 20);
-    return -1;
+    return SET_ERRNO(ERROR_CRYPTO, "Expected D line from PKSIGN after %d attempts", 20);
   }
 
   // Assuan escapes binary bytes as %HH. Decode before reading canonical
@@ -369,13 +354,11 @@ int gpg_agent_sign(intptr_t handle_as_int, const char *keygrip, const uint8_t *m
   size_t decoded_len = 0;
   for (size_t input = 2; input < response_len; ++input) {
     if (decoded_len == sizeof(decoded)) {
-      log_error("GPG agent signature response exceeds buffer");
-      return -1;
+      return SET_ERRNO(ERROR_CRYPTO, "GPG agent signature response exceeds buffer");
     }
     if (response[input] == '%') {
       if (response_len - input < 3 || !isxdigit((unsigned char)response[input + 1]) || !isxdigit((unsigned char)response[input + 2])) {
-        log_error("Invalid percent escape in GPG agent signature");
-        return -1;
+        return SET_ERRNO(ERROR_CRYPTO, "Invalid percent escape in GPG agent signature");
       }
       char hex[3] = {response[input + 1], response[input + 2], 0};
       decoded[decoded_len++] = (uint8_t)strtoul(hex, NULL, 16);
@@ -392,26 +375,22 @@ int gpg_agent_sign(intptr_t handle_as_int, const char *keygrip, const uint8_t *m
   const size_t expected_len = prefix_len + 32 + separator_len + 32 + sizeof(suffix) - 1;
   if (decoded_len != expected_len || memcmp(decoded, prefix, prefix_len) != 0 || memcmp(decoded + prefix_len + 32, separator, separator_len) != 0 ||
       memcmp(decoded + expected_len - (sizeof(suffix) - 1), suffix, sizeof(suffix) - 1) != 0) {
-    log_error("Invalid Ed25519 signature S-expression from GPG agent");
-    return -1;
+    return SET_ERRNO(ERROR_CRYPTO, "Invalid Ed25519 signature S-expression from GPG agent");
   }
-  memcpy(signature_out, decoded + prefix_len, ED25519_SIGNATURE_PART_SIZE);
-  memcpy(signature_out + ED25519_SIGNATURE_PART_SIZE, decoded + prefix_len + 32 + separator_len, ED25519_SIGNATURE_PART_SIZE);
-  *signature_len_out = 64;
-
   // Read final OK
   if (read_agent_line(handle, response, sizeof(response), &response_len) != 0) {
-    log_error("Failed to read final PKSIGN response");
-    return -1;
+    return SET_ERRNO(ERROR_CRYPTO, "Failed to read final PKSIGN response");
   }
 
   if (!is_ok_response(response)) {
-    log_error("PKSIGN final response not OK: %s", response);
-    return -1;
+    return SET_ERRNO(ERROR_CRYPTO, "PKSIGN final response not OK: %s", response);
   }
 
-  log_debug("Successfully signed message with GPG agent");
-  return 0;
+  memcpy(signature_out, decoded + prefix_len, ED25519_SIGNATURE_PART_SIZE);
+  memcpy(signature_out + ED25519_SIGNATURE_PART_SIZE, decoded + prefix_len + 32 + separator_len, ED25519_SIGNATURE_PART_SIZE);
+  *signature_len_out = ED25519_SIGNATURE_SIZE;
+
+  return ASCIICHAT_OK;
 }
 
 bool gpg_agent_is_available(void) {

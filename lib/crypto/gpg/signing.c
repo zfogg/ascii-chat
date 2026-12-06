@@ -5,9 +5,10 @@
 #include <ascii-chat/crypto/gpg/signing.h>
 #include <recast/defer.h>
 #include <rnp/rnp_err.h>
+#include <sodium.h>
 #include <string.h>
 
-int gpg_sign_with_key(const char *key_id, const uint8_t *message, size_t message_len, uint8_t *signature_out, size_t *signature_len_out) {
+asciichat_error_t gpg_sign_with_key(const char *key_id, const uint8_t *message, size_t message_len, uint8_t *signature_out, size_t *signature_len_out) {
   if (!key_id || !*key_id || !message || !message_len || !signature_out || !signature_len_out)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing OpenPGP key, message, or signature output");
 
@@ -49,7 +50,7 @@ int gpg_sign_with_key(const char *key_id, const uint8_t *message, size_t message
   return ASCIICHAT_OK;
 }
 
-int gpg_sign_detached_ed25519(const char *key_id, const uint8_t *message, size_t message_len, uint8_t *signature_out) {
+asciichat_error_t gpg_sign_detached_ed25519(const char *key_id, const uint8_t *message, size_t message_len, uint8_t *signature_out) {
   if (!key_id || !*key_id || !message || !message_len || !signature_out)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing OpenPGP key, message, or raw signature output");
 
@@ -58,12 +59,35 @@ int gpg_sign_detached_ed25519(const char *key_id, const uint8_t *message, size_t
   asciichat_error_t rc = gpg_get_public_key(key_id, public_key, grip);
   if (rc != ASCIICHAT_OK)
     return rc;
+  asciichat_errno_scope_t agent_attempt = errno_scope_begin();
   intptr_t connection = gpg_agent_connect();
-  if (connection < 0)
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Start the GnuPG agent or use an exported OpenPGP private key");
-  defer(gpg_agent_disconnect(connection));
-  size_t length = 0;
-  if (gpg_agent_sign(connection, grip, message, message_len, signature_out, &length) || length != ED25519_SIGNATURE_SIZE)
-    return SET_ERRNO(ERROR_CRYPTO, "GnuPG agent did not return an Ed25519 signature");
+  errno_scope_end(agent_attempt, ASCIICHAT_ERRNO_DISMISSED);
+  if (connection >= 0) {
+    defer(gpg_agent_disconnect(connection));
+    size_t length = 0;
+    if (gpg_agent_sign(connection, grip, message, message_len, signature_out, &length) || length != ED25519_SIGNATURE_SIZE)
+      return SET_ERRNO(ERROR_CRYPTO, "GnuPG agent did not return an Ed25519 signature");
+    return ASCIICHAT_OK;
+  }
+
+  rnp_ffi_t ffi = NULL;
+  rnp_key_handle_t key = NULL;
+  defer(rnp_ffi_destroy(ffi));
+  defer(rnp_key_handle_destroy(key));
+  rc = openpgp_local_key(key_id, true, &ffi, &key);
+  if (rc != ASCIICHAT_OK)
+    return rc;
+
+  uint8_t seed[ED25519_SEED_SIZE] = {0};
+  uint8_t secret[ED25519_PRIVATE_KEY_SIZE] = {0};
+  uint8_t derived_public[ED25519_PUBLIC_KEY_SIZE];
+  uint8_t digest[crypto_hash_sha512_BYTES];
+  defer(sodium_memzero(seed, sizeof(seed)));
+  defer(sodium_memzero(secret, sizeof(secret)));
+  rc = openpgp_secret_bytes(key, public_key, seed);
+  if (rc != ASCIICHAT_OK)
+    return rc;
+  if (crypto_sign_seed_keypair(derived_public, secret, seed) || crypto_hash_sha512(digest, message, message_len) || crypto_sign_detached(signature_out, NULL, digest, sizeof(digest), secret))
+    return SET_ERRNO(ERROR_CRYPTO, "Cannot sign the Ed25519 challenge with the OpenPGP key");
   return ASCIICHAT_OK;
 }

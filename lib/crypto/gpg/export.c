@@ -4,7 +4,7 @@
 #include <recast/defer.h>
 #include <string.h>
 
-int gpg_get_public_key(const char *key_id, uint8_t *public_key_out, char *keygrip_out) {
+asciichat_error_t gpg_get_public_key(const char *key_id, uint8_t *public_key_out, char *keygrip_out) {
   if (!key_id || !public_key_out)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing OpenPGP key ID or public key output");
   rnp_ffi_t ffi = NULL;

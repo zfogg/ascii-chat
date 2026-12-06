@@ -38,6 +38,7 @@
  * @date October 2025
  */
 
+#include <ascii-chat/asciichat_errno.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -153,7 +154,7 @@ bool gpg_agent_is_available(void);
  * Ed25519)
  * @param signature_len_out Output parameter for signature length (must not be
  * NULL)
- * @return 0 on success, -1 on error
+ * @return ASCIICHAT_OK on success or an ascii-chat error code
  *
  * Signs message using GPG agent Assuan protocol PKSIGN command.
  * Key stays in GPG agent - private key never enters application memory.
@@ -196,7 +197,7 @@ bool gpg_agent_is_available(void);
  *
  * @ingroup crypto
  */
-int gpg_agent_sign(intptr_t sock, const char *keygrip, const uint8_t *message, size_t message_len, uint8_t *signature_out, size_t *signature_len_out);
+asciichat_error_t gpg_agent_sign(intptr_t sock, const char *keygrip, const uint8_t *message, size_t message_len, uint8_t *signature_out, size_t *signature_len_out);
 
 /** @} */
 

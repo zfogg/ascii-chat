@@ -12,9 +12,7 @@ endif()
 # builds and share the already configured providers when built by ascii-chat.
 set(path "${RNP_SOURCE_DIR}/src/lib/CMakeLists.txt")
 file(READ "${path}" source)
-if(source MATCHES "# ascii-chat OpenSSL provider")
-  return()
-endif()
+if(NOT source MATCHES "# ascii-chat OpenSSL provider")
 
 foreach(package IN ITEMS BZip2 ZLIB JSON-C)
   string(REGEX MATCH "find_package[(]${package} [^\n]*[)]" original "${source}")
@@ -45,6 +43,7 @@ string(REPLACE "${original}" [=[
   endfunction()
 ]=] source "${source}")
 file(WRITE "${path}" "${source}")
+endif()
 
 # OpenSSL OCB requires an IV before EVP_CipherUpdate accepts associated data.
 # Keep Botan's original ordering. This change is limited to GnuPG G10 read.
@@ -80,8 +79,52 @@ set(replacement [=[
 #endif
 ]=])
 string(FIND "${source}" "${original}" offset)
-if(offset LESS 0)
+if(NOT offset LESS 0)
+  string(REPLACE "${original}" "${replacement}" source "${source}")
+  file(WRITE "${path}" "${source}")
+elseif(NOT source MATCHES "#if defined[(]CRYPTO_BACKEND_OPENSSL[)]\n    if [(]!dec->set_iv")
   message(FATAL_ERROR "Cannot apply RNP G10 OCB compatibility fix")
 endif()
-string(REPLACE "${original}" "${replacement}" source "${source}")
-file(WRITE "${path}" "${source}")
+
+# Expose only the legacy Ed25519 seed from an unlocked RNP key. This supports
+# libsodium challenge signing with GnuPG's G10 software keys without serializing
+# private MPIs to JSON or reimplementing the G10 format in ascii-chat.
+set(path "${RNP_SOURCE_DIR}/src/lib/rnp.cpp")
+file(READ "${path}" source)
+if(NOT source MATCHES "asciichat_rnp_ed25519_seed")
+  file(APPEND "${path}" [=[
+
+extern "C" rnp_result_t
+asciichat_rnp_ed25519_seed(rnp_key_handle_t handle, uint8_t *output, size_t size)
+try {
+    if (!handle || !output || size != 32) {
+        return RNP_ERROR_BAD_PARAMETERS;
+    }
+    auto *key = get_key_require_secret(handle);
+    if (!key || key->is_locked() || key->alg() != PGP_PKA_EDDSA) {
+        return RNP_ERROR_NO_SUITABLE_KEY;
+    }
+    const auto *material = dynamic_cast<const pgp::ECKeyMaterial *>(key->material());
+    if (!material || material->curve() != PGP_CURVE_ED25519) {
+        return RNP_ERROR_NO_SUITABLE_KEY;
+    }
+    const auto &mpi = material->x();
+    if (!mpi.size() || mpi.size() > size) {
+        return RNP_ERROR_BAD_FORMAT;
+    }
+    memset(output, 0, size - mpi.size());
+    memcpy(output + size - mpi.size(), mpi.data(), mpi.size());
+    return RNP_SUCCESS;
+}
+FFI_GUARD
+]=])
+endif()
+
+# getopt is only used by the upstream command-line tools. Keep the common
+# Windows header usable by the library without installing a getopt port.
+set(path "${RNP_SOURCE_DIR}/src/common/uniwin.h")
+file(READ "${path}" source)
+if(source MATCHES "getoptwin[.]h")
+  string(REPLACE "#include \"getoptwin.h\"\n" "" source "${source}")
+  file(WRITE "${path}" "${source}")
+endif()

@@ -102,6 +102,31 @@ ascii_chat_add_third_party(
   "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/LICENSE"
   SOURCE_URL
   "https://github.com/zfogg/libsodium-bcrypt-pbkdf")
+if(TARGET asciichat-rnp)
+  ascii_chat_add_third_party(
+    NAME rnp VERSION "0.18.1" LICENSE "See bundled license text"
+    LICENSE_FILE "${ASCIICHAT_DEPS_CACHE_DIR}/src/asciichat_rnp/LICENSE.md"
+    SOURCE_URL "https://github.com/rnpgp/rnp")
+  ascii_chat_add_third_party(
+    NAME rnp-ocb VERSION "0.18.1" LICENSE "See bundled license text"
+    LICENSE_FILE "${ASCIICHAT_DEPS_CACHE_DIR}/src/asciichat_rnp/LICENSE-OCB.md"
+    SOURCE_URL "https://github.com/rnpgp/rnp")
+  ascii_chat_add_third_party(
+    NAME sexpp VERSION "bundled with RNP 0.18.1" LICENSE "MIT"
+    LICENSE_FILE "${ASCIICHAT_DEPS_CACHE_DIR}/src/asciichat_rnp/src/libsexpp/LICENSE.md"
+    SOURCE_URL "https://github.com/rnpgp/sexpp")
+  ascii_chat_add_third_party(
+    NAME json-c VERSION "0.18" LICENSE "See bundled license text"
+    LICENSE_FILE "${ASCIICHAT_DEPS_CACHE_DIR}/src/asciichat_json_c/COPYING"
+    SOURCE_URL "https://github.com/json-c/json-c")
+  if(MSVC OR CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
+    ascii_chat_add_third_party(
+      NAME dirent VERSION "1.26" LICENSE "MIT"
+      LICENSE_FILE "${ASCIICHAT_DEPS_CACHE_DIR}/src/asciichat_rnp_dirent/LICENSE"
+      SOURCE_URL "https://github.com/tronkko/dirent")
+  endif()
+endif()
+
 ascii_chat_add_third_party(
   NAME
   mdns

@@ -30,7 +30,7 @@ constexpr size_t message_size = sizeof(message) - 1;
 class ScopedEnvironment {
 public:
   explicit ScopedEnvironment(const char *name) : name_(name) {
-    if (const char *value = std::getenv(name))
+    if (const char *value = SAFE_GETENV(name))
       previous_ = value;
   }
 
@@ -59,6 +59,7 @@ std::string read_fixture(const char *name) {
 struct NoGpg {
   ScopedEnvironment home{"GNUPGHOME"};
   ScopedEnvironment path{"PATH"};
+  ScopedEnvironment agent{"ASCII_CHAT_GPG_AGENT_SOCKET"};
   ScopedEnvironment passphrase{"ASCII_CHAT_KEY_PASSWORD"};
 
   NoGpg() {
@@ -66,6 +67,8 @@ struct NoGpg {
     REQUIRE(std::filesystem::exists(fixture_root / "home" / "pubring.kbx"));
     home.set(directory.c_str());
     path.set(directory.c_str());
+    const auto absent_socket = (fixture_root / "home" / "no-agent").string();
+    agent.set(absent_socket.c_str());
     passphrase.set(password);
   }
 };
@@ -102,6 +105,26 @@ TEST_CASE_METHOD(NoGpg, "OpenPGP keyring and exported keys without gpg", "[gpg_k
   CHECK(openpgp_parse_armored_seckey(secret_armor.c_str(), secret_public.data(), seed.data()) == ERROR_INVALID_PASSWORD);
 }
 
+TEST_CASE_METHOD(NoGpg, "OpenPGP binary exports and keyboxd work without gpg", "[gpg_keyring][integration]") {
+  const auto keybox = (fixture_root / "keyboxd").string();
+  home.set(keybox.c_str());
+  const auto public_packet = read_fixture("public.pgp");
+  const auto secret_packet = read_fixture("secret.pgp");
+  const auto signature = read_fixture("message.sig");
+  std::array<uint8_t, ED25519_PUBLIC_KEY_SIZE> public_key{}, secret_public{};
+  std::array<uint8_t, ED25519_SEED_SIZE> seed{};
+  public_key_t parsed{};
+
+  REQUIRE(gpg_get_public_key(fingerprint, public_key.data(), nullptr) == ASCIICHAT_OK);
+  REQUIRE(parse_gpg_key_binary(reinterpret_cast<const uint8_t *>(public_packet.data()), public_packet.size(), &parsed) == ASCIICHAT_OK);
+  CHECK(parsed.type == KEY_TYPE_GPG);
+  CHECK(std::equal(public_key.begin(), public_key.end(), parsed.key));
+  REQUIRE(openpgp_parse_binary_seckey(reinterpret_cast<const uint8_t *>(secret_packet.data()), secret_packet.size(), secret_public.data(), seed.data()) == ASCIICHAT_OK);
+  CHECK(secret_public == public_key);
+  sodium_memzero(seed.data(), seed.size());
+  CHECK(gpg_verify_signature_with_binary(reinterpret_cast<const uint8_t *>(signature.data()), signature.size(), message, message_size, fingerprint) == ASCIICHAT_OK);
+}
+
 TEST_CASE_METHOD(NoGpg, "OpenPGP detached signing and verification without gpg", "[gpg_keyring][integration]") {
   auto input = read_fixture("message.sig");
   const auto *external = reinterpret_cast<const uint8_t *>(input.data());
@@ -122,6 +145,23 @@ TEST_CASE_METHOD(NoGpg, "OpenPGP detached signing and verification without gpg",
   CHECK(gpg_verify_signature_with_binary(signature.data(), size, message, message_size, nullptr) == ASCIICHAT_OK);
   signature[size - 1] ^= 1;
   CHECK(gpg_verify_signature_with_binary(signature.data(), size, message, message_size, fingerprint) == ERROR_INVALID_SIGNATURE);
+}
+
+TEST_CASE_METHOD(NoGpg, "OpenPGP software keys sign raw challenges without gpg or an agent", "[gpg_keyring][integration]") {
+  std::array<uint8_t, ED25519_PUBLIC_KEY_SIZE> public_key{};
+  std::array<uint8_t, ED25519_SIGNATURE_SIZE> signature{};
+  std::array<uint8_t, message_size> tampered{};
+  std::copy_n(message, message_size, tampered.begin());
+  tampered[0] ^= 1;
+
+  REQUIRE(gpg_get_public_key(fingerprint, public_key.data(), nullptr) == ASCIICHAT_OK);
+  REQUIRE(gpg_sign_detached_ed25519(fingerprint, message, message_size, signature.data()) == ASCIICHAT_OK);
+  CHECK(gpg_verify_detached_ed25519(fingerprint, message, message_size, signature.data()) == ASCIICHAT_OK);
+  CHECK(gpg_verify_detached_ed25519(other, message, message_size, signature.data()) == ERROR_INVALID_SIGNATURE);
+  CHECK(gpg_verify_detached_ed25519(fingerprint, tampered.data(), tampered.size(), signature.data()) == ERROR_INVALID_SIGNATURE);
+
+  passphrase.set("incorrect passphrase");
+  CHECK(gpg_sign_detached_ed25519(fingerprint, message, message_size, signature.data()) == ERROR_INVALID_PASSWORD);
 }
 
 TEST_CASE("OpenPGP entry points report invalid parameters", "[gpg_keyring][integration]") {

@@ -477,7 +477,7 @@ Requires the
 command-line tool to be installed and available in PATH
 .TP
 .B gpg-agent
-For encrypted keys, requires GPG Agent for passphrase management (recommended
+For agent-backed keys, use GPG Agent for passphrase management (recommended
 over prompting)
 .
 .SS Usage

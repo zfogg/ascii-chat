@@ -22,6 +22,7 @@ set(CRYPTO_SRCS
     ${CMAKE_CURRENT_SOURCE_DIR}/handshake/client.c
     # gpg/
     ${CMAKE_CURRENT_SOURCE_DIR}/gpg/agent.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/gpg/homedir.c
     ${CMAKE_CURRENT_SOURCE_DIR}/gpg/export.c
     ${CMAKE_CURRENT_SOURCE_DIR}/gpg/signing.c
     ${CMAKE_CURRENT_SOURCE_DIR}/gpg/verification.c

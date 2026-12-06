@@ -279,39 +279,6 @@ asciichat_error_t openpgp_local_key(const char *id, bool secret, rnp_ffi_t *ffi_
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t read_key_packet(const uint8_t *data, size_t length, uint8_t public_key[ED25519_PUBLIC_KEY_SIZE], uint8_t *seed) {
-  openpgp_packet_header_t header;
-  asciichat_error_t rc = openpgp_parse_packet_header(data, length, &header);
-  if (rc != ASCIICHAT_OK)
-    return rc;
-  if (header.header_len > length || header.length > length - header.header_len)
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated OpenPGP key packet");
-
-  const uint8_t *body = data + header.header_len;
-  if (seed) {
-    if (header.tag != OPENPGP_TAG_SECRET_KEY && header.tag != 7)
-      return SET_ERRNO(ERROR_CRYPTO_KEY, "OpenPGP packet does not contain a secret key");
-    openpgp_secret_key_t secret = {0};
-    defer(sodium_memzero(&secret, sizeof(secret)));
-    rc = openpgp_parse_secret_key_packet(body, header.length, &secret);
-    if (rc != ASCIICHAT_OK)
-      return rc;
-    if (secret.is_encrypted)
-      return SET_ERRNO(ERROR_CRYPTO_KEY, "OpenPGP secret packet is still encrypted");
-    memcpy(public_key, secret.pubkey, ED25519_PUBLIC_KEY_SIZE);
-    memcpy(seed, secret.seckey, ED25519_SEED_SIZE);
-  } else {
-    if (header.tag != OPENPGP_TAG_PUBLIC_KEY && header.tag != 14)
-      return SET_ERRNO(ERROR_CRYPTO_KEY, "OpenPGP packet does not contain a public key");
-    openpgp_public_key_t key;
-    rc = openpgp_parse_public_key_packet(body, header.length, &key);
-    if (rc != ASCIICHAT_OK)
-      return rc;
-    memcpy(public_key, key.pubkey, ED25519_PUBLIC_KEY_SIZE);
-  }
-  return ASCIICHAT_OK;
-}
-
 asciichat_error_t openpgp_public_bytes(rnp_key_handle_t key, uint8_t public_key[ED25519_PUBLIC_KEY_SIZE]) {
   if (!key || !public_key)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing OpenPGP key or public key output");
@@ -320,27 +287,53 @@ asciichat_error_t openpgp_public_bytes(rnp_key_handle_t key, uint8_t public_key[
   defer(rnp_buffer_destroy(packet));
   if (rnp_get_public_key_data(key, &packet, &length))
     return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot export OpenPGP public key packet");
-  return read_key_packet(packet, length, public_key, NULL);
+  openpgp_packet_header_t header;
+  asciichat_error_t result = openpgp_parse_packet_header(packet, length, &header);
+  if (result != ASCIICHAT_OK)
+    return result;
+  if (header.header_len > length || header.length > length - header.header_len || (header.tag != OPENPGP_TAG_PUBLIC_KEY && header.tag != 14))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid OpenPGP public key packet");
+
+  openpgp_public_key_t parsed;
+  result = openpgp_parse_public_key_packet(packet + header.header_len, header.length, &parsed);
+  if (result == ASCIICHAT_OK)
+    memcpy(public_key, parsed.pubkey, ED25519_PUBLIC_KEY_SIZE);
+  return result;
 }
+
+/* Implemented in the pinned RNP source to avoid serializing secret MPIs. */
+extern rnp_result_t asciichat_rnp_ed25519_seed(rnp_key_handle_t key, uint8_t *seed, size_t size);
 
 asciichat_error_t openpgp_secret_bytes(rnp_key_handle_t key, uint8_t public_key[ED25519_PUBLIC_KEY_SIZE], uint8_t seed[ED25519_SEED_SIZE]) {
   if (!key || !public_key || !seed)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing OpenPGP key, public key, or seed output");
-  bool protected = false;
-  if (rnp_key_is_protected(key, &protected))
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot read OpenPGP secret key protection");
-  if (protected && rnp_key_unprotect(key, NULL))
-    return SET_ERRNO(ERROR_INVALID_PASSWORD, "Cannot unlock OpenPGP key; check ASCII_CHAT_KEY_PASSWORD");
-  uint8_t *packet = NULL;
-  size_t length = 0;
+
+  bool locked = false;
   defer({
-    if (packet)
-      sodium_memzero(packet, length);
-    rnp_buffer_destroy(packet);
+    if (locked)
+      rnp_key_lock(key);
   });
-  if (rnp_get_secret_key_data(key, &packet, &length))
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot export OpenPGP secret key packet");
-  return read_key_packet(packet, length, public_key, seed);
+  rnp_result_t rc = rnp_key_is_locked(key, &locked);
+  if (rc)
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot read OpenPGP secret key protection");
+  if (locked && rnp_key_unlock(key, NULL))
+    return SET_ERRNO(ERROR_INVALID_PASSWORD, "Cannot unlock OpenPGP key; check ASCII_CHAT_KEY_PASSWORD");
+
+  uint8_t extracted[ED25519_SEED_SIZE] = {0};
+  uint8_t derived_public[ED25519_PUBLIC_KEY_SIZE];
+  uint8_t expanded[ED25519_PRIVATE_KEY_SIZE] = {0};
+  defer(sodium_memzero(extracted, sizeof(extracted)));
+  defer(sodium_memzero(expanded, sizeof(expanded)));
+  if (asciichat_rnp_ed25519_seed(key, extracted, sizeof(extracted)))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot read Ed25519 software key from OpenPGP store");
+  asciichat_error_t result = openpgp_public_bytes(key, public_key);
+  if (result != ASCIICHAT_OK)
+    return result;
+  if (crypto_sign_seed_keypair(derived_public, expanded, extracted) || sodium_memcmp(public_key, derived_public, sizeof(derived_public)))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "OpenPGP seed does not match its public key");
+
+  memcpy(seed, extracted, sizeof(extracted));
+  return ASCIICHAT_OK;
 }
 
 static asciichat_error_t imported_signing_key(const void *data, size_t size, uint8_t *public_key, uint8_t *seed) {

@@ -1671,7 +1671,7 @@ target_link_libraries(
   INTERFACE
     asciichat-libplatform asciichat-utf8proc asciichat-icu asciichat-rnnoise)
 if(NOT EMSCRIPTEN)
-  target_link_libraries(ascii-chat-static INTERFACE asciichat-quic)
+  target_link_libraries(ascii-chat-static INTERFACE asciichat-quic asciichat-rnp)
 endif()
 
 # Link bundled dependencies (not available via package managers)

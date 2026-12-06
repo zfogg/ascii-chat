@@ -1,12 +1,13 @@
 #include "rnp_backend.h"
 
 #include <ascii-chat/crypto/gpg/export.h>
+#include <ascii-chat/crypto/gpg/signing.h>
 #include <ascii-chat/crypto/gpg/verification.h>
 #include <recast/defer.h>
 #include <sodium.h>
 #include <string.h>
 
-int gpg_verify_signature(const uint8_t *public_key, const uint8_t *message, size_t message_len, const uint8_t *signature) {
+asciichat_error_t gpg_verify_signature(const uint8_t *public_key, const uint8_t *message, size_t message_len, const uint8_t *signature) {
   if (!public_key || !message || !message_len || !signature)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing raw Ed25519 key, message, or signature");
 
@@ -15,7 +16,7 @@ int gpg_verify_signature(const uint8_t *public_key, const uint8_t *message, size
   return ASCIICHAT_OK;
 }
 
-int gpg_verify_detached_ed25519(const char *key_id, const uint8_t *message, size_t message_len, const uint8_t *signature) {
+asciichat_error_t gpg_verify_detached_ed25519(const char *key_id, const uint8_t *message, size_t message_len, const uint8_t *signature) {
   if (!key_id || !*key_id || !message || !message_len || !signature)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing OpenPGP key ID, message, or raw signature");
 
@@ -31,7 +32,7 @@ int gpg_verify_detached_ed25519(const char *key_id, const uint8_t *message, size
   return ASCIICHAT_OK;
 }
 
-int gpg_verify_signature_with_binary(const uint8_t *signature, size_t signature_len, const uint8_t *message, size_t message_len, const char *expected_key_id) {
+asciichat_error_t gpg_verify_signature_with_binary(const uint8_t *signature, size_t signature_len, const uint8_t *message, size_t message_len, const char *expected_key_id) {
   if (!signature || !signature_len || signature_len > GPG_SIGNATURE_PACKET_CAPACITY || !message || !message_len)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid detached OpenPGP signature or message");
 

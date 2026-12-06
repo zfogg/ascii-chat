@@ -1152,11 +1152,17 @@ asciichat_error_t ed25519_sign_message(const private_key_t *key, const uint8_t *
     log_debug("Using GPG agent for Ed25519 signing (keygrip: %.40s)", key->gpg_keygrip);
 
     // Connect to GPG agent
+    asciichat_errno_scope_t agent_attempt = errno_scope_begin();
     intptr_t agent_sock = gpg_agent_connect();
+    errno_scope_end(agent_attempt, ASCIICHAT_ERRNO_DISMISSED);
     log_debug("GPG agent connection result: %s", agent_sock < 0 ? "unavailable" : "connected");
 
-    if (agent_sock < 0)
-      return SET_ERRNO(ERROR_CRYPTO_KEY, "Start the GnuPG agent or use an exported OpenPGP private key");
+    if (agent_sock < 0) {
+      const char prefix[] = "GPG key ";
+      if (strncmp(key->key_comment, prefix, sizeof(prefix) - 1))
+        return SET_ERRNO(ERROR_CRYPTO_KEY, "Missing OpenPGP key ID for software signing");
+      return gpg_sign_detached_ed25519(key->key_comment + sizeof(prefix) - 1, message, message_len, signature);
+    }
 
     log_debug("Using GPG agent for signing");
 

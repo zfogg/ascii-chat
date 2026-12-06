@@ -53,9 +53,21 @@ function(asciichat_configure_rnp)
       "-DEXPORT_PATCH_HASH=${_export_patch_hash}" -P "${_export_patch}"
     EXCLUDE_FROM_ALL)
   fetchcontent_makeavailable(asciichat_rnp)
+  if(MSVC OR CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
+    # RNP uses the wide-character dirent interfaces for G10 on Windows.
+    asciichat_fetchcontent_declare(
+      asciichat_rnp_dirent
+      URL https://codeload.github.com/tronkko/dirent/tar.gz/refs/tags/1.26
+      URL_HASH SHA256=a91662ee5243d2dae5aee7ed8527f95097afda517cc5cc7ca2699648a74a419c
+      SOURCE_SUBDIR header-only)
+    fetchcontent_makeavailable(asciichat_rnp_dirent)
+    foreach(_target IN ITEMS rnp-common librnp-obj)
+      target_include_directories(${_target} SYSTEM PRIVATE "${asciichat_rnp_dirent_SOURCE_DIR}/include")
+    endforeach()
+  endif()
   add_library(asciichat-rnp INTERFACE)
   target_link_libraries(asciichat-rnp INTERFACE librnp)
-  target_compile_definitions(asciichat-rnp INTERFACE RNP_STATIC_DEFINE)
+  target_compile_definitions(asciichat-rnp INTERFACE RNP_STATIC)
 endfunction()
 
 asciichat_configure_rnp()

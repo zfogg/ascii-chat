@@ -23,7 +23,7 @@
  *
  * @note All keys are normalized to 32-byte X25519 format for key exchange.
  * @note GPG support: GPG Ed25519 keys are fully supported via gpg-agent
- * (requires gpg binary in PATH).
+ *.
  * @note GitHub/GitLab fetching: Uses BearSSL for HTTPS requests.
  *
  * @author Zachary Fogg <me@zfo.gg>
@@ -74,7 +74,7 @@ extern "C" {
  * https://github.com/username.gpg)
  * - GitLab GPG: "gitlab:username.gpg" (fetches GPG key from
  * https://gitlab.com/username.gpg)
- * - GPG keyring: "gpg:0xKEYID" (shells out to `gpg --export KEYID`)
+ * - GPG keyring: "gpg:0xKEYID" (reads the local OpenPGP key store)
  * - File path: Path to `.pub` file or any file containing key (reads first
  * line)
  * - Raw hex: 64 hex chars for X25519 key
