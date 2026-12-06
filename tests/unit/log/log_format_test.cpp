@@ -31,33 +31,21 @@ void teardown_test_logging(void) {
   log_set_terminal_output(true);
   log_set_level(LOG_DEBUG);
 }
-TEST_CASE("log_format/nested_color_fields_respect_the_callers_policy",
-          "[log_format] [unit]") {
-  bool saved_passed = g_color_flag_passed, saved_value = g_color_flag_value;
-  g_color_flag_passed = g_color_flag_value = true;
+TEST_CASE("log_format/nested_color_fields_respect_the_callers_policy", "[log_format] [unit]") {
   log_template_t *format = log_template_parse("%color(INFO,%message)", false);
   REQUIRE((format) != nullptr);
   char output[512];
-  REQUIRE((log_template_apply(format, output, sizeof(output), LOG_INFO,
-                              "00:00:00", "test.c", 1, "test", 1,
-                              "value 123 ms", false, 0)) > (0));
+  REQUIRE((log_template_apply(format, output, sizeof(output), LOG_INFO, "00:00:00", "test.c", 1, "test", 1, "value 123 ms", false, 0)) > (0));
   REQUIRE(std::strcmp((output), ("value 123 ms")) == 0);
-  REQUIRE((log_template_apply(format, output, sizeof(output), LOG_INFO,
-                              "00:00:00", "test.c", 1, "test", 1,
-                              "value 123 ms", true, 0)) > (0));
+  REQUIRE((log_template_apply(format, output, sizeof(output), LOG_INFO, "00:00:00", "test.c", 1, "test", 1, "value 123 ms", true, 0)) > (0));
   REQUIRE((strstr(output, "\033[")) != nullptr);
   log_template_free(format);
-  g_color_flag_passed = saved_passed;
-  g_color_flag_value = saved_value;
 }
 
-TEST_CASE(
-    "log_format/semantic_colorization_accepts_an_explicit_policy_without_a_tty",
-    "[log_format] [unit]") {
+TEST_CASE("log_format/semantic_colorization_accepts_an_explicit_policy_without_a_tty", "[log_format] [unit]") {
   const char *message = "value 123 ms";
   REQUIRE((colorize_log_message_with_color(message, false)) == (message));
-  REQUIRE((strstr(colorize_log_message_with_color(message, true), "\033[")) !=
-          nullptr);
+  REQUIRE((strstr(colorize_log_message_with_color(message, true), "\033[")) != nullptr);
   REQUIRE((colorize_log_message_with_color(NULL, true)) == nullptr);
 }
 
@@ -68,14 +56,11 @@ TEST_CASE("log_format/"
   *options = *options_get();
   options->color_mode = TERM_COLOR_NONE;
   REQUIRE((options_state_set(options)) == (ASCIICHAT_OK));
-  REQUIRE(std::strcmp((log_level_color_for_output(LOG_COLOR_INFO, true)),
-                      ("")) == 0);
+  REQUIRE(std::strcmp((log_level_color_for_output(LOG_COLOR_INFO, true)), ("")) == 0);
   options->color_mode = TERM_COLOR_256;
   REQUIRE((options_state_set(options)) == (ASCIICHAT_OK));
-  REQUIRE((strstr(log_level_color_for_output(LOG_COLOR_INFO, true), "38;5;")) !=
-          nullptr);
-  REQUIRE(std::strcmp((log_level_color_for_output(LOG_COLOR_INFO, false)),
-                      ("")) == 0);
+  REQUIRE((strstr(log_level_color_for_output(LOG_COLOR_INFO, true), "38;5;")) != nullptr);
+  REQUIRE(std::strcmp((log_level_color_for_output(LOG_COLOR_INFO, false)), ("")) == 0);
   SAFE_FREE(options);
 }
 
@@ -90,8 +75,7 @@ TEST_CASE("log_format/time_format_valid_basic", "[log_format] [unit]") {
   REQUIRE(time_format_is_valid_strftime("%F %T"));
 }
 
-TEST_CASE("log_format/time_format_valid_all_specifiers",
-          "[log_format] [unit]") {
+TEST_CASE("log_format/time_format_valid_all_specifiers", "[log_format] [unit]") {
   REQUIRE(time_format_is_valid_strftime("%Y")); /* Year 4-digit */
   REQUIRE(time_format_is_valid_strftime("%m")); /* Month */
   REQUIRE(time_format_is_valid_strftime("%d")); /* Day */
@@ -113,8 +97,7 @@ TEST_CASE("log_format/time_format_invalid_specifier", "[log_format] [unit]") {
   REQUIRE(!(time_format_is_valid_strftime("%@"))); /* Invalid */
 }
 
-TEST_CASE("log_format/time_format_invalid_unterminated",
-          "[log_format] [unit]") {
+TEST_CASE("log_format/time_format_invalid_unterminated", "[log_format] [unit]") {
   REQUIRE(!(time_format_is_valid_strftime("Test %"))); /* Unterminated % */
 }
 
@@ -141,8 +124,7 @@ TEST_CASE("log_format/time_format_now_basic", "[log_format] [unit]") {
   REQUIRE((len) == (8));
 }
 
-TEST_CASE("log_format/time_format_now_with_microseconds",
-          "[log_format] [unit]") {
+TEST_CASE("log_format/time_format_now_with_microseconds", "[log_format] [unit]") {
   char buf[64] = {0};
   int len = time_format_now("%H:%M:%S", buf, sizeof(buf));
   REQUIRE((len) > (0));
@@ -193,8 +175,7 @@ TEST_CASE("log_format/time_format_safe_invalid_format", "[log_format] [unit]") {
   REQUIRE((err) != (ASCIICHAT_OK));
 }
 
-TEST_CASE("log_format/time_format_safe_buffer_too_small",
-          "[log_format] [unit]") {
+TEST_CASE("log_format/time_format_safe_buffer_too_small", "[log_format] [unit]") {
   char buf[10] = {0};
   asciichat_error_t err = time_format_safe("%Y-%m-%d", buf, sizeof(buf));
   REQUIRE((err) != (ASCIICHAT_OK));
@@ -297,8 +278,7 @@ TEST_CASE("log_format/parse_newline", "[log_format] [unit]") {
 }
 
 TEST_CASE("log_format/parse_complex_with_escapes", "[log_format] [unit]") {
-  log_template_t *fmt =
-      log_template_parse("[%level] %message\\n(100%% complete)", false);
+  log_template_t *fmt = log_template_parse("[%level] %message\\n(100%% complete)", false);
   REQUIRE((fmt) != nullptr);
   REQUIRE((fmt->spec_count) > (3));
   log_template_free(fmt);
@@ -311,8 +291,7 @@ TEST_CASE("log_format/parse_complex_with_escapes", "[log_format] [unit]") {
 
 TEST_CASE("log_format/parse_utf8_literals", "[log_format] [unit]") {
   /* UTF-8 format string with non-ASCII characters */
-  log_template_t *fmt =
-      log_template_parse("[时间:%time(%H:%M:%S)] [%level] %message", false);
+  log_template_t *fmt = log_template_parse("[时间:%time(%H:%M:%S)] [%level] %message", false);
   REQUIRE((fmt) != nullptr);
   REQUIRE((fmt->spec_count) > (0));
   log_template_free(fmt);
@@ -352,8 +331,7 @@ TEST_CASE("log_format/apply_strftime_codes", "[log_format] [unit]") {
 
   char buf[256];
   uint64_t now = time_get_realtime_ns();
-  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "", NULL, 0,
-                               NULL, 0, "test", false, now);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "", NULL, 0, NULL, 0, "test", false, now);
 
   REQUIRE((len) > (0));
   REQUIRE(strstr(buf, "test") != NULL);
@@ -385,9 +363,7 @@ TEST_CASE("log_format/apply_literal_only", "[log_format] [unit]") {
   REQUIRE((fmt) != nullptr);
 
   char buf[256] = {0};
-  int len =
-      log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c",
-                         42, "main", 1234, "msg", false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c", 42, "main", 1234, "msg", false, 45296123456000);
   REQUIRE((len) > (0));
   REQUIRE(std::strcmp((buf), ("Static text")) == 0);
   log_template_free(fmt);
@@ -398,9 +374,7 @@ TEST_CASE("log_format/apply_level", "[log_format] [unit]") {
   REQUIRE((fmt) != nullptr);
 
   char buf[256] = {0};
-  int len =
-      log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c",
-                         42, "main", 1234, "msg", false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c", 42, "main", 1234, "msg", false, 45296123456000);
   REQUIRE((len) > (0));
   REQUIRE(std::strcmp((buf), ("[INFO]")) == 0);
   log_template_free(fmt);
@@ -411,8 +385,7 @@ TEST_CASE("log_format/apply_level_aligned", "[log_format] [unit]") {
   REQUIRE((fmt) != nullptr);
 
   char buf[256] = {0};
-  log_template_apply(fmt, buf, sizeof(buf), LOG_WARN, "12:34:56", "test.c", 42,
-                     "main", 1234, "msg", false, 45296123456000);
+  log_template_apply(fmt, buf, sizeof(buf), LOG_WARN, "12:34:56", "test.c", 42, "main", 1234, "msg", false, 45296123456000);
   REQUIRE(std::strcmp((buf), ("[WARN ]")) == 0);
   log_template_free(fmt);
 }
@@ -422,9 +395,7 @@ TEST_CASE("log_format/apply_file_and_line", "[log_format] [unit]") {
   REQUIRE((fmt) != nullptr);
 
   char buf[256] = {0};
-  int len =
-      log_template_apply(fmt, buf, sizeof(buf), LOG_DEBUG, "12:34:56", "test.c",
-                         42, "main", 1234, "msg", false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_DEBUG, "12:34:56", "test.c", 42, "main", 1234, "msg", false, 45296123456000);
   REQUIRE((len) > (0));
   REQUIRE(std::strcmp((buf), ("test.c:42")) == 0);
   log_template_free(fmt);
@@ -435,9 +406,7 @@ TEST_CASE("log_format/apply_func", "[log_format] [unit]") {
   REQUIRE((fmt) != nullptr);
 
   char buf[256] = {0};
-  int len =
-      log_template_apply(fmt, buf, sizeof(buf), LOG_DEBUG, "12:34:56", "test.c",
-                         42, "main", 1234, "msg", false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_DEBUG, "12:34:56", "test.c", 42, "main", 1234, "msg", false, 45296123456000);
   REQUIRE((len) > (0));
   REQUIRE(std::strcmp((buf), ("in main()")) == 0);
   log_template_free(fmt);
@@ -448,9 +417,7 @@ TEST_CASE("log_format/apply_tid", "[log_format] [unit]") {
   REQUIRE((fmt) != nullptr);
 
   char buf[256] = {0};
-  int len =
-      log_template_apply(fmt, buf, sizeof(buf), LOG_DEBUG, "12:34:56", "test.c",
-                         42, "main", 5678, "msg", false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_DEBUG, "12:34:56", "test.c", 42, "main", 5678, "msg", false, 45296123456000);
   REQUIRE((len) > (0));
   REQUIRE(std::strcmp((buf), ("tid:5678")) == 0);
   log_template_free(fmt);
@@ -461,23 +428,18 @@ TEST_CASE("log_format/apply_message", "[log_format] [unit]") {
   REQUIRE((fmt) != nullptr);
 
   char buf[256] = {0};
-  int len =
-      log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c",
-                         42, "main", 1234, "Hello", false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c", 42, "main", 1234, "Hello", false, 45296123456000);
   REQUIRE((len) > (0));
   REQUIRE(std::strcmp((buf), ("Message: Hello")) == 0);
   log_template_free(fmt);
 }
 
 TEST_CASE("log_format/apply_complex_format", "[log_format] [unit]") {
-  log_template_t *fmt =
-      log_template_parse("[%level_aligned] %file:%line - %message", false);
+  log_template_t *fmt = log_template_parse("[%level_aligned] %file:%line - %message", false);
   REQUIRE((fmt) != nullptr);
 
   char buf[256] = {0};
-  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_ERROR, "12:34:56",
-                               "error.c", 99, "error_func", 1234,
-                               "Critical error", false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_ERROR, "12:34:56", "error.c", 99, "error_func", 1234, "Critical error", false, 45296123456000);
   REQUIRE((len) > (0));
   REQUIRE(std::strcmp((buf), ("[ERROR] error.c:99 - Critical error")) == 0);
   log_template_free(fmt);
@@ -488,9 +450,7 @@ TEST_CASE("log_format/apply_with_utf8_message", "[log_format] [unit]") {
   REQUIRE((fmt) != nullptr);
 
   char buf[256] = {0};
-  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56",
-                               "test.c", 42, "main", 1234, "Processing café",
-                               false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c", 42, "main", 1234, "Processing café", false, 45296123456000);
   REQUIRE((len) > (0));
   REQUIRE(std::strcmp((buf), ("[INFO] Processing café")) == 0);
   log_template_free(fmt);
@@ -501,9 +461,7 @@ TEST_CASE("log_format/apply_null_optionals", "[log_format] [unit]") {
   REQUIRE((fmt) != nullptr);
 
   char buf[256] = {0};
-  int len =
-      log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", NULL, 0,
-                         NULL, 1234, "msg", false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", NULL, 0, NULL, 1234, "msg", false, 45296123456000);
   REQUIRE((len) > (0));
   REQUIRE(std::strcmp((buf), ("[] []")) == 0); /* Empty optional fields */
   log_template_free(fmt);
@@ -514,9 +472,7 @@ TEST_CASE("log_format/apply_buffer_overflow", "[log_format] [unit]") {
   REQUIRE((fmt) != nullptr);
 
   char buf[10] = {0}; /* Too small */
-  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56",
-                               "test.c", 42, "main", 1234, "Very long message",
-                               false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c", 42, "main", 1234, "Very long message", false, 45296123456000);
   REQUIRE((len) == (-1));
   log_template_free(fmt);
 }
@@ -557,9 +513,7 @@ TEST_CASE("log_format/apply_file_relative", "[log_format] [unit]") {
   REQUIRE((fmt) != nullptr);
 
   char buf[256] = {0};
-  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_DEBUG, "12:34:56",
-                               "src/main.c", 42, "main", 1234, "msg", false,
-                               45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_DEBUG, "12:34:56", "src/main.c", 42, "main", 1234, "msg", false, 45296123456000);
   REQUIRE((len) > (0));
   /* Should contain the relative path (extracted by
    * extract_project_relative_path) */
@@ -577,9 +531,7 @@ TEST_CASE("log_format/apply_time_format_iso8601", "[log_format] [unit]") {
   REQUIRE((fmt) != nullptr);
 
   char buf[256] = {0};
-  int len =
-      log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "dummy", "test.c", 42,
-                         "main", 1234, "msg", false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "dummy", "test.c", 42, "main", 1234, "msg", false, 45296123456000);
   REQUIRE((len) > (0));
   /* Should have format like: YYYY-MM-DD HH:MM:SS (no automatic microseconds) */
   REQUIRE((strchr(buf, '-') != NULL && strchr(buf, ' ') != NULL));
@@ -592,9 +544,7 @@ TEST_CASE("log_format/apply_time_format_with_weekday", "[log_format] [unit]") {
   REQUIRE((fmt) != nullptr);
 
   char buf[256] = {0};
-  int len =
-      log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "dummy", "test.c", 42,
-                         "main", 1234, "msg", false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "dummy", "test.c", 42, "main", 1234, "msg", false, 45296123456000);
   REQUIRE((len) > (0));
   /* Should contain comma and have reasonable length for full weekday + month
    * name */
@@ -607,9 +557,7 @@ TEST_CASE("log_format/apply_time_format_short_date", "[log_format] [unit]") {
   REQUIRE((fmt) != nullptr);
 
   char buf[256] = {0};
-  int len =
-      log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "dummy", "test.c", 42,
-                         "main", 1234, "msg", false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "dummy", "test.c", 42, "main", 1234, "msg", false, 45296123456000);
   REQUIRE((len) > (0));
   /* Should be shorter than full format */
   REQUIRE((strlen(buf)) < (30));
@@ -621,9 +569,7 @@ TEST_CASE("log_format/apply_time_format_with_percent", "[log_format] [unit]") {
   REQUIRE((fmt) != nullptr);
 
   char buf[256] = {0};
-  int len =
-      log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "dummy", "test.c", 42,
-                         "main", 1234, "msg", false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "dummy", "test.c", 42, "main", 1234, "msg", false, 45296123456000);
   REQUIRE((len) > (0));
   /* Should contain percent signs from escaped %% */
   REQUIRE(strchr(buf, '%') != NULL);
@@ -640,9 +586,7 @@ TEST_CASE("log_format/apply_newline_in_format", "[log_format] [unit]") {
   REQUIRE((fmt) != nullptr);
 
   char buf[256] = {0};
-  int len =
-      log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c",
-                         42, "main", 1234, "Hello", false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c", 42, "main", 1234, "Hello", false, 45296123456000);
   REQUIRE((len) > (0));
   REQUIRE(strchr(buf, '\n') != NULL);
   REQUIRE(std::strcmp((buf), ("[INFO]\nHello")) == 0);
@@ -650,14 +594,11 @@ TEST_CASE("log_format/apply_newline_in_format", "[log_format] [unit]") {
 }
 
 TEST_CASE("log_format/apply_multiple_newlines", "[log_format] [unit]") {
-  log_template_t *fmt =
-      log_template_parse("[%level]\\n%file:%line\\n%message", false);
+  log_template_t *fmt = log_template_parse("[%level]\\n%file:%line\\n%message", false);
   REQUIRE((fmt) != nullptr);
 
   char buf[512] = {0};
-  int len =
-      log_template_apply(fmt, buf, sizeof(buf), LOG_WARN, "12:34:56", "src.c",
-                         10, "main", 1234, "Test", false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_WARN, "12:34:56", "src.c", 10, "main", 1234, "Test", false, 45296123456000);
   REQUIRE((len) > (0));
   /* Count newlines */
   int newline_count = 0;
@@ -669,16 +610,12 @@ TEST_CASE("log_format/apply_multiple_newlines", "[log_format] [unit]") {
   log_template_free(fmt);
 }
 
-TEST_CASE("log_format/apply_message_first_then_newline_then_header",
-          "[log_format] [unit]") {
-  log_template_t *fmt = log_template_parse(
-      "%message\\n[%level_aligned] %file:%line in %func", false);
+TEST_CASE("log_format/apply_message_first_then_newline_then_header", "[log_format] [unit]") {
+  log_template_t *fmt = log_template_parse("%message\\n[%level_aligned] %file:%line in %func", false);
   REQUIRE((fmt) != nullptr);
 
   char buf[512] = {0};
-  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_ERROR, "12:34:56",
-                               "error.c", 99, "process", 1234, "Error occurred",
-                               false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_ERROR, "12:34:56", "error.c", 99, "process", 1234, "Error occurred", false, 45296123456000);
   REQUIRE((len) > (0));
   REQUIRE(strchr(buf, '\n') != NULL);
 
@@ -695,9 +632,7 @@ TEST_CASE("log_format/apply_newline_at_end", "[log_format] [unit]") {
   REQUIRE((fmt) != nullptr);
 
   char buf[256] = {0};
-  int len =
-      log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c",
-                         42, "main", 1234, "msg", false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c", 42, "main", 1234, "msg", false, 45296123456000);
   REQUIRE((len) > (0));
   REQUIRE((buf[strlen(buf) - 1]) == ('\n'));
   log_template_free(fmt);
@@ -709,14 +644,11 @@ TEST_CASE("log_format/apply_newline_at_end", "[log_format] [unit]") {
  */
 
 TEST_CASE("log_format/apply_specifiers_reverse_order", "[log_format] [unit]") {
-  log_template_t *fmt =
-      log_template_parse("%message - %func() at %file:%line", false);
+  log_template_t *fmt = log_template_parse("%message - %func() at %file:%line", false);
   REQUIRE((fmt) != nullptr);
 
   char buf[256] = {0};
-  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_DEBUG, "12:34:56",
-                               "app.c", 50, "process", 1234, "Starting", false,
-                               45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_DEBUG, "12:34:56", "app.c", 50, "process", 1234, "Starting", false, 45296123456000);
   REQUIRE((len) > (0));
   /* Message should come first */
   REQUIRE(strncmp(buf, "Starting", 8) == 0);
@@ -724,14 +656,11 @@ TEST_CASE("log_format/apply_specifiers_reverse_order", "[log_format] [unit]") {
 }
 
 TEST_CASE("log_format/apply_message_in_middle", "[log_format] [unit]") {
-  log_template_t *fmt =
-      log_template_parse("[%time(%H:%M:%S)] %message [%level_aligned]", false);
+  log_template_t *fmt = log_template_parse("[%time(%H:%M:%S)] %message [%level_aligned]", false);
   REQUIRE((fmt) != nullptr);
 
   char buf[256] = {0};
-  int len =
-      log_template_apply(fmt, buf, sizeof(buf), LOG_WARN, "14:30:00", "test.c",
-                         42, "main", 1234, "Warning!", false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_WARN, "14:30:00", "test.c", 42, "main", 1234, "Warning!", false, 45296123456000);
   REQUIRE((len) > (0));
   /* Time should come first, message in middle, level at end */
   const char *msg_pos = strstr(buf, "Warning!");
@@ -745,9 +674,7 @@ TEST_CASE("log_format/apply_duplicate_specifiers", "[log_format] [unit]") {
   REQUIRE((fmt) != nullptr);
 
   char buf[256] = {0};
-  int len =
-      log_template_apply(fmt, buf, sizeof(buf), LOG_FATAL, "12:34:56", "test.c",
-                         42, "main", 1234, "msg", false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_FATAL, "12:34:56", "test.c", 42, "main", 1234, "msg", false, 45296123456000);
   REQUIRE((len) > (0));
   /* Should have FATAL twice */
   int count = 0;
@@ -758,16 +685,13 @@ TEST_CASE("log_format/apply_duplicate_specifiers", "[log_format] [unit]") {
 }
 
 TEST_CASE("log_format/apply_all_specifiers_together", "[log_format] [unit]") {
-  log_template_t *fmt =
-      log_template_parse("[%time(%H:%M:%S)] [%level_aligned] "
-                         "[%file_relative:%line] {%func} <tid:%tid> %message",
-                         false);
+  log_template_t *fmt = log_template_parse("[%time(%H:%M:%S)] [%level_aligned] "
+                                           "[%file_relative:%line] {%func} <tid:%tid> %message",
+                                           false);
   REQUIRE((fmt) != nullptr);
 
   char buf[512] = {0};
-  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_DEBUG, "12:34:56",
-                               "lib/core.c", 42, "initialize", 5678,
-                               "Initializing system", false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_DEBUG, "12:34:56", "lib/core.c", 42, "initialize", 5678, "Initializing system", false, 45296123456000);
   REQUIRE((len) > (0));
   /* All parts should be present */
   REQUIRE(strchr(buf, '[') != NULL);
@@ -787,9 +711,7 @@ TEST_CASE("log_format/apply_empty_message", "[log_format] [unit]") {
   REQUIRE((fmt) != nullptr);
 
   char buf[256] = {0};
-  int len =
-      log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c",
-                         42, "main", 1234, "", false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c", 42, "main", 1234, "", false, 45296123456000);
   REQUIRE((len) > (0));
   REQUIRE(std::strcmp((buf), ("[INFO] ")) == 0);
   log_template_free(fmt);
@@ -804,23 +726,18 @@ TEST_CASE("log_format/apply_very_long_message", "[log_format] [unit]") {
   long_msg[sizeof(long_msg) - 1] = '\0';
 
   char buf[1024] = {0};
-  int len =
-      log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c",
-                         42, "main", 1234, long_msg, false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c", 42, "main", 1234, long_msg, false, 45296123456000);
   REQUIRE((len) > (0));
   REQUIRE(strstr(buf, long_msg) != NULL);
   log_template_free(fmt);
 }
 
-TEST_CASE("log_format/apply_special_characters_in_message",
-          "[log_format] [unit]") {
+TEST_CASE("log_format/apply_special_characters_in_message", "[log_format] [unit]") {
   log_template_t *fmt = log_template_parse("%message", false);
   REQUIRE((fmt) != nullptr);
 
   char buf[256] = {0};
-  int len = log_template_apply(
-      fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c", 42, "main", 1234,
-      "Test %% %% backslash \\ newline \\n", false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c", 42, "main", 1234, "Test %% %% backslash \\ newline \\n", false, 45296123456000);
   REQUIRE((len) > (0));
   /* Message should be copied as-is (these are in the message, not format
    * specifiers) */
@@ -834,9 +751,7 @@ TEST_CASE("log_format/apply_large_thread_id", "[log_format] [unit]") {
 
   char buf[256] = {0};
   uint64_t large_tid = 18446744073709551615ULL; /* Max uint64_t */
-  int len =
-      log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c",
-                         42, "main", large_tid, "msg", false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c", 42, "main", large_tid, "msg", false, 45296123456000);
   REQUIRE((len) > (0));
   REQUIRE(strstr(buf, "tid=") != NULL);
   log_template_free(fmt);
@@ -846,16 +761,12 @@ TEST_CASE("log_format/apply_all_log_levels", "[log_format] [unit]") {
   log_template_t *fmt = log_template_parse("[%level_aligned]", false);
   REQUIRE((fmt) != nullptr);
 
-  const log_level_t levels[] = {LOG_DEV,  LOG_DEBUG, LOG_INFO,
-                                LOG_WARN, LOG_ERROR, LOG_FATAL};
-  const char *expected[] = {"[DEV  ]", "[DEBUG]", "[INFO ]",
-                            "[WARN ]", "[ERROR]", "[FATAL]"};
+  const log_level_t levels[] = {LOG_DEV, LOG_DEBUG, LOG_INFO, LOG_WARN, LOG_ERROR, LOG_FATAL};
+  const char *expected[] = {"[DEV  ]", "[DEBUG]", "[INFO ]", "[WARN ]", "[ERROR]", "[FATAL]"};
 
   for (size_t i = 0; i < sizeof(levels) / sizeof(levels[0]); i++) {
     char buf[256] = {0};
-    int len = log_template_apply(fmt, buf, sizeof(buf), levels[i], "12:34:56",
-                                 "test.c", 42, "main", 1234, "msg", false,
-                                 45296123456000);
+    int len = log_template_apply(fmt, buf, sizeof(buf), levels[i], "12:34:56", "test.c", 42, "main", 1234, "msg", false, 45296123456000);
     REQUIRE((len) > (0));
     REQUIRE(std::strcmp((buf), (expected[i])) == 0);
   }
@@ -868,9 +779,7 @@ TEST_CASE("log_format/apply_zero_line_number", "[log_format] [unit]") {
   REQUIRE((fmt) != nullptr);
 
   char buf[256] = {0};
-  int len =
-      log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c",
-                         0, "main", 1234, "msg", false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c", 0, "main", 1234, "msg", false, 45296123456000);
   REQUIRE((len) > (0));
   /* Zero line should not be printed (line > 0 check in format.c) */
   REQUIRE(std::strcmp((buf), ("line=")) == 0);
@@ -882,9 +791,7 @@ TEST_CASE("log_format/apply_negative_line_number", "[log_format] [unit]") {
   REQUIRE((fmt) != nullptr);
 
   char buf[256] = {0};
-  int len =
-      log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c",
-                         -1, "main", 1234, "msg", false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c", -1, "main", 1234, "msg", false, 45296123456000);
   REQUIRE((len) > (0));
   /* Negative line should not be printed (line > 0 check) */
   REQUIRE(std::strcmp((buf), ("line=")) == 0);
@@ -904,20 +811,15 @@ TEST_CASE("log_format/apply_consistent_output", "[log_format] [unit]") {
   char buf1[256] = {0};
   char buf2[256] = {0};
 
-  int len1 = log_template_apply(fmt, buf1, sizeof(buf1), LOG_INFO, "12:34:56",
-                                "test.c", 42, "main", 1234, "msg", false,
-                                45296123456000);
-  int len2 = log_template_apply(fmt, buf2, sizeof(buf2), LOG_INFO, "12:34:56",
-                                "test.c", 42, "main", 1234, "msg", false,
-                                45296123456000);
+  int len1 = log_template_apply(fmt, buf1, sizeof(buf1), LOG_INFO, "12:34:56", "test.c", 42, "main", 1234, "msg", false, 45296123456000);
+  int len2 = log_template_apply(fmt, buf2, sizeof(buf2), LOG_INFO, "12:34:56", "test.c", 42, "main", 1234, "msg", false, 45296123456000);
 
   REQUIRE((len1) == (len2));
   REQUIRE(std::strcmp((buf1), (buf2)) == 0);
   log_template_free(fmt);
 }
 
-TEST_CASE("log_format/apply_time_consistency_multiple_calls",
-          "[log_format] [unit]") {
+TEST_CASE("log_format/apply_time_consistency_multiple_calls", "[log_format] [unit]") {
   /* Test that time formatting works consistently across multiple calls */
   log_template_t *fmt = log_template_parse("%time(%Y-%m-%d)", false);
   REQUIRE((fmt) != nullptr);
@@ -925,12 +827,8 @@ TEST_CASE("log_format/apply_time_consistency_multiple_calls",
   char buf1[256] = {0};
   char buf2[256] = {0};
 
-  int len1 =
-      log_template_apply(fmt, buf1, sizeof(buf1), LOG_INFO, "dummy", "test.c",
-                         42, "main", 1234, "msg", false, 45296123456000);
-  int len2 =
-      log_template_apply(fmt, buf2, sizeof(buf2), LOG_INFO, "dummy", "test.c",
-                         42, "main", 1234, "msg", false, 45296123456000);
+  int len1 = log_template_apply(fmt, buf1, sizeof(buf1), LOG_INFO, "dummy", "test.c", 42, "main", 1234, "msg", false, 45296123456000);
+  int len2 = log_template_apply(fmt, buf2, sizeof(buf2), LOG_INFO, "dummy", "test.c", 42, "main", 1234, "msg", false, 45296123456000);
 
   REQUIRE((len1) > (0));
   REQUIRE((len2) > (0));
@@ -954,21 +852,13 @@ TEST_CASE("log_format/color_with_use_colors_true", "[log_format] [unit]") {
   log_template_t *fmt = log_template_parse("%color(INFO, %message)", false);
   REQUIRE((fmt) != nullptr);
 
-  /* Force enable colors for testing */
-  bool saved_passed = g_color_flag_passed;
-  bool saved_value = g_color_flag_value;
-  g_color_flag_passed = true;
-  g_color_flag_value = true;
-
   char buf[256] = {0};
-  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56",
-                               "test.c", 42, "main", 1234, "test message", true,
-                               45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c", 42, "main", 1234, "test message", true, 45296123456000);
   REQUIRE((len) > (0));
 
   /* Get the actual INFO color code from the enum */
-  const char *info_color = log_level_color(LOG_COLOR_INFO);
-  const char *reset_code = log_level_color(LOG_COLOR_RESET);
+  const char *info_color = log_level_color_for_output(LOG_COLOR_INFO, true);
+  const char *reset_code = log_level_color_for_output(LOG_COLOR_RESET, true);
 
   /* Should contain the specific INFO color code */
   if (info_color && strlen(info_color) > 0) {
@@ -981,9 +871,6 @@ TEST_CASE("log_format/color_with_use_colors_true", "[log_format] [unit]") {
     REQUIRE(strstr(buf, reset_code) != NULL);
   }
 
-  /* Restore saved state */
-  g_color_flag_passed = saved_passed;
-  g_color_flag_value = saved_value;
   log_template_free(fmt);
 }
 
@@ -993,13 +880,11 @@ TEST_CASE("log_format/color_with_use_colors_false", "[log_format] [unit]") {
   REQUIRE((fmt) != nullptr);
 
   char buf[256] = {0};
-  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56",
-                               "test.c", 42, "main", 1234, "test message",
-                               false, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c", 42, "main", 1234, "test message", false, 45296123456000);
   REQUIRE((len) > (0));
 
   /* Get the INFO color code - should NOT appear when use_colors=false */
-  const char *info_color = log_level_color(LOG_COLOR_INFO);
+  const char *info_color = log_level_color_for_output(LOG_COLOR_INFO, true);
 
   /* When use_colors=false, INFO color code should NOT be in the output */
   if (info_color && strlen(info_color) > 0) {
@@ -1020,9 +905,7 @@ TEST_CASE("log_format/colored_message_with_colorize", "[log_format] [unit]") {
 
   char buf[512] = {0};
   /* Use message with numbers and hex that would be colorized in a TTY */
-  int len = log_template_apply(
-      fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c", 42, "main", 1234,
-      "Buffer size: 256 bytes (0x100)", true, 45296123456000);
+  int len = log_template_apply(fmt, buf, sizeof(buf), LOG_INFO, "12:34:56", "test.c", 42, "main", 1234, "Buffer size: 256 bytes (0x100)", true, 45296123456000);
   REQUIRE((len) > (0));
 
   /* Should contain the message text */
@@ -1039,25 +922,15 @@ TEST_CASE("log_format/color_different_levels", "[log_format] [unit]") {
   log_template_t *fmt = log_template_parse("%color(*, %message)", false);
   REQUIRE((fmt) != nullptr);
 
-  /* Force enable colors for testing */
-  bool saved_passed = g_color_flag_passed;
-  bool saved_value = g_color_flag_value;
-  g_color_flag_passed = true;
-  g_color_flag_value = true;
-
   char buf_info[256] = {0};
   char buf_error[256] = {0};
 
-  log_template_apply(fmt, buf_info, sizeof(buf_info), LOG_INFO, "12:34:56",
-                     "test.c", 42, "main", 1234, "message", true,
-                     45296123456000);
-  log_template_apply(fmt, buf_error, sizeof(buf_error), LOG_ERROR, "12:34:56",
-                     "test.c", 42, "main", 1234, "message", true,
-                     45296123456000);
+  log_template_apply(fmt, buf_info, sizeof(buf_info), LOG_INFO, "12:34:56", "test.c", 42, "main", 1234, "message", true, 45296123456000);
+  log_template_apply(fmt, buf_error, sizeof(buf_error), LOG_ERROR, "12:34:56", "test.c", 42, "main", 1234, "message", true, 45296123456000);
 
   /* Get the actual color codes from the enum */
-  const char *info_color = log_level_color(LOG_COLOR_INFO);
-  const char *error_color = log_level_color(LOG_COLOR_ERROR);
+  const char *info_color = log_level_color_for_output(LOG_COLOR_INFO, true);
+  const char *error_color = log_level_color_for_output(LOG_COLOR_ERROR, true);
 
   /* INFO message should contain INFO color code */
   if (info_color && strlen(info_color) > 0) {
@@ -1073,8 +946,5 @@ TEST_CASE("log_format/color_different_levels", "[log_format] [unit]") {
     REQUIRE(strstr(buf_error, info_color) == NULL);
   }
 
-  /* Restore saved state */
-  g_color_flag_passed = saved_passed;
-  g_color_flag_value = saved_value;
   log_template_free(fmt);
 }

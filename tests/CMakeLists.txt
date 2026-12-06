@@ -29,6 +29,11 @@ include(${CMAKE_SOURCE_DIR}/cmake/test/LeakSanitizer.cmake)
 #   - Future defer tests (prepared for in this infrastructure)
 # =============================================================================
 
+# Tests can link the allocator target in both sanitizer and mimalloc builds.
+if(NOT TARGET asciichat-mimalloc)
+  add_library(asciichat-mimalloc INTERFACE IMPORTED)
+endif()
+
 # Enable CTest if any tests are being built (Catch2 or lib runtime)
 if(BUILD_TESTS)
   enable_testing()
@@ -274,6 +279,31 @@ function(asciichat_configure_contract target)
   endif()
   set_property(TARGET ${target} PROPERTY ASCIICHAT_KEEP_TEST_REGISTRATION TRUE)
   target_link_libraries(${target} PRIVATE Catch2::Catch2WithMain)
+  get_target_property(_contract_sources ${target} SOURCES)
+  # Compile C fixtures separately from their Catch2 registration.
+  foreach(_source IN LISTS _contract_sources)
+    if(_source MATCHES "\\.cpp$")
+      get_filename_component(
+        _source_path "${_source}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
+      string(REGEX REPLACE "\\.cpp$" "_body.c" _body "${_source_path}")
+      if(EXISTS "${_body}")
+        target_sources(${target} PRIVATE "${_body}")
+        list(APPEND _contract_sources "${_body}")
+      endif()
+    endif()
+  endforeach()
+  if(_contract_sources MATCHES "_body\\.c(;|$)")
+    set_property(TARGET ${target} PROPERTY ASCIICHAT_C_CONTRACT TRUE)
+    target_sources(
+      ${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/catch2_c_assertions.cpp")
+    # Fatal Catch2 assertions unwind through C fixture code on the test thread.
+    target_compile_options(${target} PRIVATE
+      "$<$<COMPILE_LANG_AND_ID:C,Clang,AppleClang,GNU>:-fexceptions>")
+  endif()
+  if(WIN32 AND target MATCHES "^test-(entry-signals|discovery-service-callbacks|server-main)$")
+    target_sources(${target} PRIVATE "${CMAKE_SOURCE_DIR}/src/windows_service.c")
+    target_link_libraries(${target} PRIVATE advapi32)
+  endif()
   target_link_directories(${target} PRIVATE)
   set_target_properties(
     ${target}
@@ -295,9 +325,19 @@ endfunction()
 
 function(asciichat_add_contract_test name target)
   set_property(DIRECTORY APPEND PROPERTY ASCIICHAT_CONTRACT_TESTS ${name})
-  add_test(
-    NAME ${name}
-    COMMAND ${target} --reporter junit::out=${TEST_XML_DIR}/${name}.xml)
+  get_target_property(_c_contract ${target} ASCIICHAT_C_CONTRACT)
+  if(_c_contract)
+    # These fixtures relied on Criterion running each case in its own process.
+    add_test(
+      NAME ${name}
+      COMMAND ${ASCIICHAT_PYTHON3_EXECUTABLE}
+              "${CMAKE_CURRENT_SOURCE_DIR}/python/tools/run_catch2_isolated.py"
+              $<TARGET_FILE:${target}> "${TEST_XML_DIR}/${name}.xml")
+  else()
+    add_test(
+      NAME ${name}
+      COMMAND ${target} --reporter junit::out=${TEST_XML_DIR}/${name}.xml)
+  endif()
   asciichat_fail_on_lsan_report(${name})
   set_tests_properties(
     ${name}
@@ -1993,12 +2033,7 @@ if(BUILD_TESTS)
     discovery-session-process
     ${CMAKE_SOURCE_DIR}/tests/python/tools/run_discovery_catch2.py
     $<TARGET_FILE:test-discovery-session-process>
-    --jobs
-    1
-    --timeout
-    30
-    --reporter
-    junit::out=${TEST_XML_DIR}/discovery-session-process.xml)
+    "${TEST_XML_DIR}/discovery-session-process.xml")
   set_tests_properties(
     discovery-session-process
     PROPERTIES LABELS "integration;contract" TIMEOUT 120)
@@ -2189,7 +2224,7 @@ if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
       test-network-events
       EXCLUDE_FROM_ALL
         ${CMAKE_SOURCE_DIR}/tests/contracts/network/event_test.cpp
-        ${CMAKE_SOURCE_DIR}/tests/contracts/network/accepted_start_test.cpp)
+        ${CMAKE_SOURCE_DIR}/tests/contracts/network/accepted_start_test_body.c)
     asciichat_configure_contract(test-network-events)
     target_link_libraries(
       test-network-events
@@ -2541,17 +2576,7 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
     test-nat-refresh
     PROPERTIES
       LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
-  add_test(
-    NAME discovery-nat-refresh
-    COMMAND
-      test-nat-refresh
-      --jobs
-      1
-      --timeout
-      30
-      --reporter
-      junit::out=${TEST_XML_DIR}/discovery-nat-refresh.xml)
-  asciichat_fail_on_lsan_report(discovery-nat-refresh)
+  asciichat_add_contract_test(discovery-nat-refresh test-nat-refresh)
   set_tests_properties(
     discovery-nat-refresh
     PROPERTIES
@@ -3390,9 +3415,6 @@ if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
       test-${outbound_fixture}
       PRIVATE ascii-chat-static asciichat-mimalloc)
     if(WIN32)
-      if(outbound_fixture STREQUAL "backpressure")
-        asciichat_configure_contract(test-backpressure)
-      endif()
       target_link_libraries(test-${outbound_fixture} PRIVATE ws2_32)
     endif()
     apply_sanitizers_to_target(test-${outbound_fixture})

@@ -37,53 +37,40 @@
 // Client Receive (from server)
 // =============================================================================
 
-asciichat_error_t acip_client_receive_packet(acip_transport_t *transport,
-                                             packet_envelope_t *out) {
+asciichat_error_t acip_client_receive_packet(acip_transport_t *transport, packet_envelope_t *out) {
   if (!transport || !out) {
-    log_error("[ACIP_RECV] ❌ INVALID_PARAMS: transport=%p, output=%p",
-              (void *)transport, (void *)out);
+    log_error("[ACIP_RECV] ❌ INVALID_PARAMS: transport=%p, output=%p", (void *)transport, (void *)out);
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid transport or packet output");
   }
 
   *out = (packet_envelope_t){0};
-  if (!acip_transport_is_connected(transport) &&
-      !acip_transport_has_pending_data(transport))
+  if (!acip_transport_is_connected(transport) && !acip_transport_has_pending_data(transport))
     return SET_ERRNO(ERROR_NETWORK, "Transport not connected");
-  asciichat_error_t result = packet_receive_via_transport(
-      transport, &out->type, &out->data, &out->len, &out->allocated_buffer);
+  asciichat_error_t result = packet_receive_via_transport(transport, &out->type, &out->data, &out->len, &out->allocated_buffer);
   if (result == ASCIICHAT_OK && out->allocated_buffer)
     out->allocated_size = buffer_capacity(out->allocated_buffer);
   return result;
 }
 
-asciichat_error_t
-acip_client_receive_and_dispatch(acip_transport_t *transport,
-                                 const acip_client_callbacks_t *callbacks) {
+asciichat_error_t acip_client_receive_and_dispatch(acip_transport_t *transport, const acip_client_callbacks_t *callbacks) {
   ASCII_OTEL_SCOPE(ACIP_CLIENT_RECEIVE_AND_DISPATCH);
   if (!callbacks)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing client packet callbacks");
   packet_envelope_t envelope = {0};
   asciichat_error_t result = acip_client_receive_packet(transport, &envelope);
   if (result == ASCIICHAT_OK)
-    result = acip_client_dispatch_packet(
-        transport, envelope.type, envelope.data, envelope.len, callbacks);
+    result = acip_client_dispatch_packet(transport, envelope.type, envelope.data, envelope.len, callbacks);
   packet_envelope_release(&envelope);
   return result;
 }
 
-asciichat_error_t
-acip_client_dispatch_packet(acip_transport_t *transport, packet_type_t type,
-                            const void *payload, size_t length,
-                            const acip_client_callbacks_t *callbacks) {
+asciichat_error_t acip_client_dispatch_packet(acip_transport_t *transport, packet_type_t type, const void *payload, size_t length, const acip_client_callbacks_t *callbacks) {
   if (!transport || !callbacks || (!payload && length))
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Invalid client packet dispatch input");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid client packet dispatch input");
   return acip_handle_client_packet(transport, type, payload, length, callbacks);
 }
 
-void acip_client_session_init(acip_client_session_t *session,
-                              acip_transport_t *transport,
-                              const acip_client_callbacks_t *callbacks) {
+void acip_client_session_init(acip_client_session_t *session, acip_transport_t *transport, const acip_client_callbacks_t *callbacks) {
   if (!session)
     return;
   *session = (acip_client_session_t){.transport = transport};
@@ -94,32 +81,22 @@ void acip_client_session_init(acip_client_session_t *session,
 asciichat_error_t acip_client_session_receive(acip_client_session_t *session) {
   if (!session)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing ACIP client session");
-  return acip_client_receive_and_dispatch(session->transport,
-                                          &session->callbacks);
+  return acip_client_receive_and_dispatch(session->transport, &session->callbacks);
 }
 
-asciichat_error_t acip_client_session_dispatch(acip_client_session_t *session,
-                                               packet_type_t type,
-                                               const void *payload,
-                                               size_t length) {
+asciichat_error_t acip_client_session_dispatch(acip_client_session_t *session, packet_type_t type, const void *payload, size_t length) {
   if (!session)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing ACIP client session");
-  return acip_client_dispatch_packet(session->transport, type, payload, length,
-                                     &session->callbacks);
+  return acip_client_dispatch_packet(session->transport, type, payload, length, &session->callbacks);
 }
 
-asciichat_error_t
-acip_client_session_process_wire(acip_client_session_t *session,
-                                 const void *wire, size_t length) {
+asciichat_error_t acip_client_session_process_wire(acip_client_session_t *session, const void *wire, size_t length) {
   if (!session || !wire)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid ACIP client wire packet");
   packet_envelope_t envelope = {0};
-  asciichat_error_t result = packet_parse_envelope(
-      wire, length, session->transport ? session->transport->crypto_ctx : NULL,
-      &envelope);
+  asciichat_error_t result = packet_parse_envelope(wire, length, session->transport ? session->transport->crypto_ctx : NULL, &envelope);
   if (result == ASCIICHAT_OK && !envelope.consumed)
-    result = acip_client_session_dispatch(session, envelope.type, envelope.data,
-                                          envelope.len);
+    result = acip_client_session_dispatch(session, envelope.type, envelope.data, envelope.len);
   packet_envelope_release(&envelope);
   return result;
 }
@@ -128,18 +105,69 @@ acip_client_session_process_wire(acip_client_session_t *session,
 // Client Send (to server)
 // =============================================================================
 
-asciichat_error_t acip_send_image_frame(acip_transport_t *transport,
-                                        const void *pixel_data, uint32_t width,
-                                        uint32_t height,
-                                        uint32_t pixel_format) {
+// Keep tiny HEVC uploads within the range of browser hardware decoders.
+#define ACIP_HEVC_MIN_WIDTH 240
+#define ACIP_HEVC_MIN_HEIGHT 180
+#define ACIP_HEVC_MAX_UPSCALED_EDGE 1280
+
+/* Keep the original frame on allocation failure. Codec-specific alignment
+ * and decoder minimums are applied separately after this step. */
+static image_t *acip_downsize_upload(uint64_t target, const void *pixels, uint32_t width, uint32_t height, bool hevc) {
+  uint32_t target_width = (uint32_t)(target >> 16) & 0x7fff;
+  uint32_t target_height = (uint16_t)target;
+  bool cover = ((target >> 31) & 1) != 0;
+  if (!target_width || !target_height || !width || !height || width > IMAGE_MAX_WIDTH || height > IMAGE_MAX_HEIGHT)
+    return NULL;
+  bool width_limits = target_width * height <= target_height * width;
+  uint32_t scaled_width = width;
+  uint32_t scaled_height = height;
+  if (width_limits != cover) {
+    if (target_width >= width)
+      return NULL;
+    scaled_width = target_width;
+    scaled_height = (height * target_width + width - 1) / width;
+  } else {
+    if (target_height >= height)
+      return NULL;
+    scaled_height = target_height;
+    scaled_width = (width * target_height + height - 1) / height;
+  }
+  if (hevc && (scaled_width < ACIP_HEVC_MIN_WIDTH || scaled_height < ACIP_HEVC_MIN_HEIGHT)) {
+    if (width < ACIP_HEVC_MIN_WIDTH || height < ACIP_HEVC_MIN_HEIGHT)
+      return NULL;
+    if (ACIP_HEVC_MIN_WIDTH * height >= ACIP_HEVC_MIN_HEIGHT * width) {
+      scaled_width = ACIP_HEVC_MIN_WIDTH;
+      scaled_height = (height * scaled_width + width - 1) / width;
+    } else {
+      scaled_height = ACIP_HEVC_MIN_HEIGHT;
+      scaled_width = (width * scaled_height + height - 1) / height;
+    }
+    if (scaled_width == width && scaled_height == height)
+      return NULL;
+  }
+  const image_t source = {.w = (int)width, .h = (int)height, .pixels = (rgb_pixel_t *)pixels};
+  image_t *resized = image_new(scaled_width, scaled_height);
+  if (resized)
+    image_resize_interpolation(&source, resized);
+  return resized;
+}
+
+asciichat_error_t acip_send_image_frame(acip_transport_t *transport, const void *pixel_data, uint32_t width, uint32_t height, uint32_t pixel_format) {
   ASCII_OTEL_SCOPE(ACIP_SEND_IMAGE_FRAME);
-  log_dev(
-      "★ ACIP_SEND_IMAGE_FRAME: Called with %ux%u, transport=%p, pixel_data=%p",
-      width, height, (void *)transport, pixel_data);
+  log_dev("★ ACIP_SEND_IMAGE_FRAME: Called with %ux%u, transport=%p, pixel_data=%p", width, height, (void *)transport, pixel_data);
 
   if (!transport || !pixel_data) {
     log_dev("★ ACIP_SEND_IMAGE_FRAME: Invalid params");
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid transport or pixel_data");
+  }
+
+  uint64_t target = atomic_load_u64(&transport->video_upload_target);
+  image_t *resized = pixel_format == PIXEL_FORMAT_RGB ? acip_downsize_upload(target, pixel_data, width, height, false) : NULL;
+  defer(image_destroy(resized));
+  if (resized) {
+    width = (uint32_t)resized->w;
+    height = (uint32_t)resized->h;
+    pixel_data = resized->pixels;
   }
 
   // Calculate pixel data size (3 bytes per pixel for RGB24)
@@ -153,12 +181,10 @@ asciichat_error_t acip_send_image_frame(acip_transport_t *transport,
   header.pixel_format = HOST_TO_NET_U32(pixel_format);
   header.compressed_size = 0;
   header.checksum = 0;
-  header.timestamp = 0;
+  header.timestamp = HOST_TO_NET_U32((uint32_t)(target >> 32));
 
-  socket_buffer_t slices[] = {{&header, sizeof(header)},
-                              {pixel_data, pixel_size}};
-  return packet_send_via_transportv(transport, PACKET_TYPE_IMAGE_FRAME, slices,
-                                    2, 0);
+  socket_buffer_t slices[] = {{&header, sizeof(header)}, {pixel_data, pixel_size}};
+  return packet_send_via_transportv(transport, PACKET_TYPE_IMAGE_FRAME, slices, 2, 0);
 }
 
 /**
@@ -174,33 +200,20 @@ asciichat_error_t acip_send_image_frame(acip_transport_t *transport,
  * @param height Frame height in pixels
  * @return Error code
  */
-asciichat_error_t acip_send_image_frame_h265(acip_transport_t *transport,
-                                             h265_encoder_t *encoder,
-                                             const void *pixel_data,
-                                             uint32_t width, uint32_t height) {
+asciichat_error_t acip_send_image_frame_h265(acip_transport_t *transport, h265_encoder_t *encoder, const void *pixel_data, uint32_t width, uint32_t height) {
   ASCII_OTEL_SCOPE(ACIP_SEND_IMAGE_FRAME_H265);
   buffer_workspace_t workspace = {0};
   defer(buffer_workspace_destroy(&workspace));
   bool encoding_failed;
-  return acip_send_image_frame_encoded(transport, encoder, VIDEO_CODEC_H265,
-                                       pixel_data, width, height, &workspace,
-                                       &encoding_failed);
+  return acip_send_image_frame_encoded(transport, encoder, VIDEO_CODEC_H265, pixel_data, width, height, &workspace, &encoding_failed);
 }
 
-// Keep tiny HEVC uploads within the range of browser hardware decoders.
-#define ACIP_HEVC_MIN_WIDTH 240
-#define ACIP_HEVC_MIN_HEIGHT 180
-#define ACIP_HEVC_MAX_UPSCALED_EDGE 1280
-
-static asciichat_error_t acip_prepare_encoded_image(const image_t *source,
-                                                    video_codec_t codec,
-                                                    image_t **resized) {
+static asciichat_error_t acip_prepare_encoded_image(const image_t *source, video_codec_t codec, image_t **resized) {
   const size_t source_width = (size_t)source->w;
   const size_t source_height = (size_t)source->h;
   size_t width = source_width, height = source_height;
   bool pad = false;
-  if (codec == VIDEO_CODEC_H265 &&
-      (width < ACIP_HEVC_MIN_WIDTH || height < ACIP_HEVC_MIN_HEIGHT)) {
+  if (codec == VIDEO_CODEC_H265 && (width < ACIP_HEVC_MIN_WIDTH || height < ACIP_HEVC_MIN_HEIGHT)) {
     if (width * ACIP_HEVC_MIN_HEIGHT < height * ACIP_HEVC_MIN_WIDTH) {
       height = (height * ACIP_HEVC_MIN_WIDTH + width - 1) / width;
       width = ACIP_HEVC_MIN_WIDTH;
@@ -222,9 +235,7 @@ static asciichat_error_t acip_prepare_encoded_image(const image_t *source,
   if (width == source_width && height == source_height)
     return ASCIICHAT_OK;
   if (width > UINT16_MAX || height > UINT16_MAX)
-    return SET_ERRNO(
-        ERROR_INVALID_PARAM,
-        "Even video dimensions exceed the encoded frame header limits");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Even video dimensions exceed the encoded frame header limits");
 
   image_t *canvas = image_new(width, height);
   if (!canvas)
@@ -235,11 +246,9 @@ static asciichat_error_t acip_prepare_encoded_image(const image_t *source,
     // Fit the content proportionally inside the even, bounded canvas.
     size_t content_width = width, content_height = height;
     if (width * source_height < height * source_width)
-      content_height =
-          (width * source_height + source_width - 1) / source_width;
+      content_height = (width * source_height + source_width - 1) / source_width;
     else
-      content_width =
-          (height * source_width + source_height - 1) / source_height;
+      content_width = (height * source_width + source_height - 1) / source_height;
     image_t *content = image_new(content_width, content_height);
     if (!content) {
       image_destroy(canvas);
@@ -251,31 +260,32 @@ static asciichat_error_t acip_prepare_encoded_image(const image_t *source,
     const size_t left = (width - content_width) / 2;
     const size_t top = (height - content_height) / 2;
     for (size_t y = 0; y < content_height; ++y)
-      memcpy(canvas->pixels + (top + y) * width + left,
-             content->pixels + y * content_width,
-             content_width * sizeof(rgb_pixel_t));
+      memcpy(canvas->pixels + (top + y) * width + left, content->pixels + y * content_width, content_width * sizeof(rgb_pixel_t));
   }
   *resized = canvas;
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t acip_send_image_frame_encoded(
-    acip_transport_t *transport, h265_encoder_t *encoder, video_codec_t codec,
-    const void *pixels, uint32_t width, uint32_t height,
-    buffer_workspace_t *workspace, bool *encoding_failed) {
+asciichat_error_t acip_send_image_frame_encoded(acip_transport_t *transport, h265_encoder_t *encoder, video_codec_t codec, const void *pixels, uint32_t width, uint32_t height,
+                                                buffer_workspace_t *workspace, bool *encoding_failed) {
   if (!encoding_failed)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing encoding status");
   *encoding_failed = false;
-  if (!transport || !encoder || !pixels || !workspace || !width || !height ||
-      width > UINT16_MAX || height > UINT16_MAX ||
-      (codec != VIDEO_CODEC_H264 && codec != VIDEO_CODEC_H265))
+  if (!transport || !encoder || !pixels || !workspace || !width || !height || width > UINT16_MAX || height > UINT16_MAX || (codec != VIDEO_CODEC_H264 && codec != VIDEO_CODEC_H265))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid compressed video send");
-  const image_t source = {
-      .w = (int)width, .h = (int)height, .pixels = (rgb_pixel_t *)pixels};
+  uint64_t target = atomic_load_u64(&transport->video_upload_target);
+  uint32_t generation = (uint32_t)(target >> 32);
+  image_t *upload = acip_downsize_upload(target, pixels, width, height, codec == VIDEO_CODEC_H265);
+  defer(image_destroy(upload));
+  if (upload) {
+    width = (uint32_t)upload->w;
+    height = (uint32_t)upload->h;
+    pixels = upload->pixels;
+  }
+  const image_t source = {.w = (int)width, .h = (int)height, .pixels = (rgb_pixel_t *)pixels};
   image_t *resized = NULL;
   defer(image_destroy(resized));
-  asciichat_error_t result =
-      acip_prepare_encoded_image(&source, codec, &resized);
+  asciichat_error_t result = acip_prepare_encoded_image(&source, codec, &resized);
   if (result != ASCIICHAT_OK)
     return result;
   if (resized) {
@@ -284,31 +294,39 @@ asciichat_error_t acip_send_image_frame_encoded(
     pixels = resized->pixels;
   }
   size_t capacity;
-  if (checked_size_mul((size_t)width * height, 3, &capacity) != ASCIICHAT_OK ||
-      checked_size_add(capacity, 5 + 65536, &capacity) != ASCIICHAT_OK)
-    return SET_ERRNO(ERROR_NETWORK_SIZE,
-                     "Compressed video workspace exceeds limits");
+  if (checked_size_mul((size_t)width * height, 3, &capacity) != ASCIICHAT_OK || checked_size_add(capacity, 5 + 65536, &capacity) != ASCIICHAT_OK)
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Compressed video workspace exceeds limits");
   result = buffer_workspace_reserve(workspace, NULL, capacity);
   if (result != ASCIICHAT_OK)
     return result;
-  const packet_type_t type = codec == VIDEO_CODEC_H264
-                                 ? PACKET_TYPE_IMAGE_FRAME_H264
-                                 : PACKET_TYPE_IMAGE_FRAME_H265;
+  const packet_type_t type = codec == VIDEO_CODEC_H264 ? PACKET_TYPE_IMAGE_FRAME_H264 : PACKET_TYPE_IMAGE_FRAME_H265;
+  bool new_generation = generation != atomic_load_u64(&transport->video_upload_encoded_generation);
+  if (new_generation)
+    h265_encoder_request_keyframe(encoder);
 #ifndef __EMSCRIPTEN__
   if (acip_outbound_needs_keyframe(transport, type, 0))
     h265_encoder_request_keyframe(encoder);
 #endif
   size_t size = capacity;
-  result = h265_encode(encoder, (uint16_t)width, (uint16_t)height, pixels,
-                       workspace->data, &size);
+  result = h265_encode(encoder, (uint16_t)width, (uint16_t)height, pixels, workspace->data, &size);
   *encoding_failed = result != ASCIICHAT_OK;
   if (result != ASCIICHAT_OK || !size)
     return result;
-  return packet_send_via_transport(transport, type, workspace->data, size, 0);
+  if (!generation)
+    return packet_send_via_transport(transport, type, workspace->data, size, 0);
+  uint8_t *encoded = workspace->data;
+  if (new_generation && !(encoded[0] & H265_ENCODER_FLAG_KEYFRAME))
+    return ASCIICHAT_OK;
+  encoded[0] |= VIDEO_UPLOAD_GENERATION_FLAG;
+  uint32_t generation_net = HOST_TO_NET_U32(generation);
+  socket_buffer_t slices[] = {{workspace->data, size}, {&generation_net, sizeof(generation_net)}};
+  result = packet_send_via_transportv(transport, type, slices, 2, 0);
+  if (result == ASCIICHAT_OK)
+    atomic_store_u64(&transport->video_upload_encoded_generation, generation);
+  return result;
 }
 
-asciichat_error_t acip_send_stream_start(acip_transport_t *transport,
-                                         uint8_t stream_types) {
+asciichat_error_t acip_send_stream_start(acip_transport_t *transport, uint8_t stream_types) {
   ASCII_OTEL_SCOPE(ACIP_SEND_STREAM_START);
   if (!transport) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid transport");
@@ -316,13 +334,10 @@ asciichat_error_t acip_send_stream_start(acip_transport_t *transport,
 
   // Server expects uint32_t (4 bytes), not uint8_t
   uint32_t stream_types_net = HOST_TO_NET_U32((uint32_t)stream_types);
-  return packet_send_via_transport(transport, PACKET_TYPE_STREAM_START,
-                                   &stream_types_net, sizeof(stream_types_net),
-                                   0);
+  return packet_send_via_transport(transport, PACKET_TYPE_STREAM_START, &stream_types_net, sizeof(stream_types_net), 0);
 }
 
-asciichat_error_t acip_send_stream_stop(acip_transport_t *transport,
-                                        uint8_t stream_types) {
+asciichat_error_t acip_send_stream_stop(acip_transport_t *transport, uint8_t stream_types) {
   ASCII_OTEL_SCOPE(ACIP_SEND_STREAM_STOP);
   if (!transport) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid transport");
@@ -330,30 +345,23 @@ asciichat_error_t acip_send_stream_stop(acip_transport_t *transport,
 
   // Server expects uint32_t (4 bytes), not uint8_t
   uint32_t stream_types_net = HOST_TO_NET_U32((uint32_t)stream_types);
-  return packet_send_via_transport(transport, PACKET_TYPE_STREAM_STOP,
-                                   &stream_types_net, sizeof(stream_types_net),
-                                   0);
+  return packet_send_via_transport(transport, PACKET_TYPE_STREAM_STOP, &stream_types_net, sizeof(stream_types_net), 0);
 }
 
-asciichat_error_t acip_send_capabilities(acip_transport_t *transport,
-                                         const void *cap_data, size_t cap_len) {
+asciichat_error_t acip_send_capabilities(acip_transport_t *transport, const void *cap_data, size_t cap_len) {
   if (!transport || !cap_data) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid transport or cap_data");
   }
 
-  return packet_send_via_transport(transport, PACKET_TYPE_CLIENT_CAPABILITIES,
-                                   cap_data, cap_len, 0);
+  return packet_send_via_transport(transport, PACKET_TYPE_CLIENT_CAPABILITIES, cap_data, cap_len, 0);
 }
 
-asciichat_error_t
-acip_send_protocol_version(acip_transport_t *transport,
-                           const protocol_version_packet_t *version) {
+asciichat_error_t acip_send_protocol_version(acip_transport_t *transport, const protocol_version_packet_t *version) {
   if (!transport || !version) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid transport or version");
   }
 
-  return packet_send_via_transport(transport, PACKET_TYPE_PROTOCOL_VERSION,
-                                   version, sizeof(*version), 0);
+  return packet_send_via_transport(transport, PACKET_TYPE_PROTOCOL_VERSION, version, sizeof(*version), 0);
 }
 
 /** @} */

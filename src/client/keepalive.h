@@ -20,6 +20,10 @@
 
 #include <stdbool.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /**
  * @brief Start keepalive/ping thread
  * @return 0 on success, negative on error
@@ -42,5 +46,9 @@ void keepalive_stop_thread(client_connection_t *connection);
  * @ingroup client_keepalive
  */
 bool keepalive_thread_exited(client_connection_t *connection);
+
+#ifdef __cplusplus
+}
+#endif
 
 /** @} */

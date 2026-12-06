@@ -30,6 +30,10 @@
 #include <libplatform/terminal.h>
 #include <stdbool.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Forward declarations */
 typedef struct session_display_ctx session_display_ctx_t;
 
@@ -178,8 +182,7 @@ void display_disable_logging_for_first_frame(client_connection_t *connection);
  *
  * @see display_init "Initialize display subsystem"
  */
-void display_render_frame(client_connection_t *connection,
-                          const char *frame_data);
+void display_render_frame(client_connection_t *connection, const char *frame_data);
 
 /** Poll interactive controls from the connection owner, independently of
  * received frames. */
@@ -210,5 +213,9 @@ void display_poll_keyboard(client_connection_t *connection);
 void display_cleanup();
 
 extern tty_info_t g_tty_info;
+
+#ifdef __cplusplus
+}
+#endif
 
 /** @} */

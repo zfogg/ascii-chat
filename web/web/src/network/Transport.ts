@@ -1,4 +1,5 @@
 import type { ConnectionState, ParsedPacket } from "../wasm/client";
+import type { VideoUploadTarget } from "./VideoUploadTarget";
 
 export interface PacketTransport {
   getBufferedAmount?(): number;
@@ -18,6 +19,7 @@ export interface ClientSession {
   hostVideoCodecCapabilities?: number;
   /** Changes when discovery replaces the host and starts a new upload stream. */
   readonly videoUploadEpoch?: number;
+  videoUploadTarget?: { target: VideoUploadTarget; epoch: number | undefined };
   getBufferedAmount?(): number;
   readonly transportType?: "websocket" | "webrtc" | "webtransport";
   connect(): Promise<void>;
