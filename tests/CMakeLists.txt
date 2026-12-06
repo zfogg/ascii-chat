@@ -274,6 +274,24 @@ function(asciichat_configure_contract target)
   endif()
   set_property(TARGET ${target} PROPERTY ASCIICHAT_KEEP_TEST_REGISTRATION TRUE)
   target_link_libraries(${target} PRIVATE Catch2::Catch2WithMain)
+  get_target_property(_contract_sources ${target} SOURCES)
+  # Keep C fixtures that embed production C in their own translation units.
+  foreach(_source IN LISTS _contract_sources)
+    if(_source MATCHES "\\.cpp$")
+      get_filename_component(_source_path "${_source}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
+      string(REGEX REPLACE "\\.cpp$" "_body.c" _body "${_source_path}")
+      if(EXISTS "${_body}")
+        target_sources(${target} PRIVATE "${_body}")
+        list(APPEND _contract_sources "${_body}")
+      endif()
+    endif()
+  endforeach()
+  if(_contract_sources MATCHES "_body\\.c(;|$)")
+    target_sources(${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/catch2_c_assertions.cpp")
+    # Fatal Catch2 assertions unwind through C fixture code on the test thread.
+    target_compile_options(${target} PRIVATE
+      "$<$<COMPILE_LANG_AND_ID:C,Clang,AppleClang,GNU>:-fexceptions>")
+  endif()
   target_link_directories(${target} PRIVATE)
   set_target_properties(
     ${target}
@@ -2189,7 +2207,7 @@ if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
       test-network-events
       EXCLUDE_FROM_ALL
         ${CMAKE_SOURCE_DIR}/tests/contracts/network/event_test.cpp
-        ${CMAKE_SOURCE_DIR}/tests/contracts/network/accepted_start_test.cpp)
+        ${CMAKE_SOURCE_DIR}/tests/contracts/network/accepted_start_test_body.c)
     asciichat_configure_contract(test-network-events)
     target_link_libraries(
       test-network-events
@@ -3390,9 +3408,6 @@ if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
       test-${outbound_fixture}
       PRIVATE ascii-chat-static asciichat-mimalloc)
     if(WIN32)
-      if(outbound_fixture STREQUAL "backpressure")
-        asciichat_configure_contract(test-backpressure)
-      endif()
       target_link_libraries(test-${outbound_fixture} PRIVATE ws2_32)
     endif()
     apply_sanitizers_to_target(test-${outbound_fixture})
