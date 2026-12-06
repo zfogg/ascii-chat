@@ -510,7 +510,8 @@ function(configure_musl_post_project)
       target_link_libraries(
         ${TARGET_NAME}
         PRIVATE
-          "$<LINK_LIBRARY:WHOLE_ARCHIVE,${ALPINE_LIBCXX_STATIC},${ALPINE_LIBCXXABI_STATIC}>")
+          "$<LINK_LIBRARY:WHOLE_ARCHIVE,${ALPINE_LIBCXX_STATIC},${ALPINE_LIBCXXABI_STATIC}>"
+      )
       if(ALPINE_LIBUNWIND_STATIC)
         target_link_libraries(
           ${TARGET_NAME}
