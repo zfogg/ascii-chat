@@ -47,6 +47,11 @@ export const pageMetadata = {
     description:
       "Stream media in ascii-chat: local files, remote URLs, YouTube, TikTok, HLS, DASH, FFmpeg, and yt-dlp support.",
   },
+  httpServer: {
+    title: "HTTP Server - Docs - ascii-chat",
+    description:
+      "Run the ascii-chat HTTP API and convert images, GIFs, and videos to ASCII text, HTML, JSON, or a set of frame files.",
+  },
   mcp: {
     title: "MCP Server - Docs - ascii-chat",
     description:

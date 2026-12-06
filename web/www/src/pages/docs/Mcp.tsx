@@ -1,7 +1,7 @@
 import { CodeBlock, Heading } from "@ascii-chat/shared/components";
 import { SITES } from "@ascii-chat/shared/utils";
 import { useEffect } from "react";
-import { AsciiChatHead, Footer } from "../../components";
+import { AsciiChatHead, Footer, TrackedLink } from "../../components";
 import { pageMetadata } from "../../metadata";
 import { setBreadcrumbSchema, useScrollToHash } from "../../utils";
 
@@ -35,10 +35,7 @@ export default function Mcp() {
             <p className="mb-3 text-sm font-bold uppercase tracking-widest text-cyan-300">
               The official hosted MCP server
             </p>
-            <Heading
-              level={2}
-              className="mb-4 text-2xl font-bold text-white sm:text-3xl"
-            >
+            <Heading level={2} className="mb-4 text-2xl font-bold text-white sm:text-3xl">
               mcp.ascii-chat.com
             </Heading>
             <p className="mb-4 text-lg font-semibold text-fuchsia-200">
@@ -77,9 +74,7 @@ export default function Mcp() {
                     <td className="p-3">
                       <code className="whitespace-nowrap">render_url</code>
                     </td>
-                    <td className="p-3">
-                      A url supported by the CLI FFmpeg/yt-dlp resolver.
-                    </td>
+                    <td className="p-3">A url supported by the CLI FFmpeg/yt-dlp resolver.</td>
                   </tr>
                   <tr>
                     <td className="p-3">
@@ -102,9 +97,7 @@ export default function Mcp() {
                   </tr>
                   <tr>
                     <td className="p-3">
-                      <code className="whitespace-nowrap">
-                        render_visualization
-                      </code>
+                      <code className="whitespace-nowrap">render_visualization</code>
                     </td>
                     <td className="p-3">
                       visualization: waveform or fft. Audio type: test (default), file (path or base64), url, or local
@@ -119,9 +112,7 @@ export default function Mcp() {
               default 45,000). Local tools also accept output_path. Use color-mode for rendered colors; color controls
               CLI diagnostics. Defaults are 100×40 characters, monochrome, and a single snapshot.
             </p>
-            <p className="docs-paragraph">
-              These are tools/call parameters for an image snapshot:
-            </p>
+            <p className="docs-paragraph">These are tools/call parameters for an image snapshot:</p>
             <CodeBlock language="json">
               {JSON.stringify(
                 {
@@ -145,6 +136,17 @@ export default function Mcp() {
               Uploaded attachments must be read and base64-encoded by the MCP client into data_base64. Attaching a file
               to a chat does not automatically give the server access. File paths and camera devices refer to the
               computer running the server.
+            </p>
+            <p className="docs-paragraph">
+              On a self-hosted MCP server, you can set the upload, output, and frame limits at startup. See the{" "}
+              <TrackedLink
+                to="/docs/network#http-render-limits"
+                label="MCP - HTTP rendering limits"
+                className="text-cyan-300 underline underline-offset-4 hover:text-cyan-200"
+              >
+                HTTP rendering limits
+              </TrackedLink>{" "}
+              for defaults and examples.
             </p>
           </section>
           <section className="docs-section-spacing">
@@ -198,9 +200,7 @@ export default function Mcp() {
               opened. Use the full executable path if needed.
             </p>
             <CodeBlock language="bash">{`ascii-chat mcp-server --transport stdio`}</CodeBlock>
-            <p className="docs-paragraph">
-              Add this Codex configuration to ~/.codex/config.toml:
-            </p>
+            <p className="docs-paragraph">Add this Codex configuration to ~/.codex/config.toml:</p>
             <CodeBlock language="text">
               {`[mcp_servers.ascii_chat]
 command = "ascii-chat"
@@ -240,12 +240,7 @@ tool_timeout_sec = 70`}
                   mcp: {
                     ascii_chat: {
                       type: "local",
-                      command: [
-                        "ascii-chat",
-                        "mcp-server",
-                        "--transport",
-                        "stdio",
-                      ],
+                      command: ["ascii-chat", "mcp-server", "--transport", "stdio"],
                       enabled: true,
                       timeout: 70000,
                     },

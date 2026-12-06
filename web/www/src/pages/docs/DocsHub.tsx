@@ -86,6 +86,13 @@ export default function DocsHub() {
       ...colorOptions[7],
     },
     {
+      icon: "🔌",
+      title: "HTTP Server",
+      description: "Convert images and videos to ASCII over HTTP with curl or your own app",
+      to: "/docs/http-server",
+      ...colorOptions[1],
+    },
+    {
       icon: "🤖",
       title: "MCP Server",
       description: "Connect AI assistants to ASCII rendering tools",
@@ -152,10 +159,7 @@ export default function DocsHub() {
                   label={`Docs - ${section.title}`}
                   className={`card ${section.colorClass} transition-colors`}
                 >
-                  <Heading
-                    level={2}
-                    className={`text-2xl ${section.textClass} font-semibold mb-2`}
-                  >
+                  <Heading level={2} className={`text-2xl ${section.textClass} font-semibold mb-2`}>
                     {section.icon} {section.title}
                   </Heading>
                   <p className="text-gray-400 text-sm">{section.description}</p>

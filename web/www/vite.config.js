@@ -58,14 +58,8 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      "ascii-chat/react": path.resolve(
-        __dirname,
-        "../../src/web/renderer/src/react.ts",
-      ),
-      "ascii-chat": path.resolve(
-        __dirname,
-        "../../src/web/renderer/src/index.ts",
-      ),
+      "ascii-chat/react": path.resolve(__dirname, "../../src/web/renderer/src/react.ts"),
+      "ascii-chat": path.resolve(__dirname, "../../src/web/renderer/src/index.ts"),
       "@ascii-chat/shared": path.resolve(__dirname, "../packages/shared/src"),
     },
     extensions: [".ts", ".tsx", ".js", ".jsx"],
@@ -106,8 +100,7 @@ export default defineConfig({
       name: "ensure-outdir",
       configureServer(server) {
         server.middlewares.use((request, response, next) => {
-          const pathname = new URL(request.url || "/", "http://localhost")
-            .pathname;
+          const pathname = new URL(request.url || "/", "http://localhost").pathname;
           const name = pathname.replace(/^\/wasm\/(?:[a-f0-9]{32}\/)?/, "");
           if (!pathname.startsWith("/wasm/") || !wasmFiles.includes(name)) {
             return next();
@@ -123,10 +116,7 @@ export default defineConfig({
         for (const destination of ["dist/wasm", `dist/wasm/${wasmVersion}`]) {
           mkdirSync(destination, { recursive: true });
           for (const name of wasmFiles) {
-            copyFileSync(
-              path.join(wasmDirectory, name),
-              path.join(destination, name),
-            );
+            copyFileSync(path.join(wasmDirectory, name), path.join(destination, name));
           }
         }
       },
@@ -144,6 +134,7 @@ export default defineConfig({
         "/docs/snapshot",
         "/docs/network",
         "/docs/media",
+        "/docs/http-server",
         "/docs/mcp",
         "/docs/architecture",
       ],
@@ -155,17 +146,11 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           // React core — tiny, needed immediately
-          if (
-            id.includes("node_modules/react/")
-            || id.includes("node_modules/react-dom/")
-          ) {
+          if (id.includes("node_modules/react/") || id.includes("node_modules/react-dom/")) {
             return "vendor-react";
           }
           // React Router — only needed when routing activates
-          if (
-            id.includes("node_modules/react-router")
-            || id.includes("node_modules/@remix-run")
-          ) {
+          if (id.includes("node_modules/react-router") || id.includes("node_modules/@remix-run")) {
             return "vendor-router";
           }
           // react-helmet-async — small, used on every page

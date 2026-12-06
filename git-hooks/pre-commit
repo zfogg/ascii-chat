@@ -9,12 +9,18 @@ export all_staged=$(git diff --cached --name-only --diff-filter=ACM || true)
 
 # dprint --staged selects paths from the index and reads their working copies.
 # Keep the working copy and the index in sync for the formatting check.
+staged_files=()
 while IFS= read -r -d '' file; do
   if ! git diff --quiet -- "$file"; then
     printf 'Stage or set aside unstaged changes before checking %s\n' "$file" >&2
     exit 1
   fi
+  staged_files+=("$file")
 done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+if ((${#staged_files[@]})); then
+  dprint fmt --staged --allow-no-files
+  git add -- "${staged_files[@]}"
+fi
 dprint check --staged --allow-no-files
 
 # Build web/www and git add man pages
