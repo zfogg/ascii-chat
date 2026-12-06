@@ -502,9 +502,7 @@ Zachary Fogg <me@zfo.gg>
 .BR ssh-keygen (1),
 .BR ssh-agent (1),
 .BR ssh-keyscan (1),
-.BR gpg (1),
-.BR gpg-agent (1),
-.BR gpgconf (1)
+.BR gpg-agent (1)
 .PP
 Project homepage: https://ascii-chat.com
 .PP

@@ -1,146 +1,153 @@
+#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/crypto/gpg/agent.h>
 #include <ascii-chat/crypto/gpg/export.h>
 #include <ascii-chat/crypto/gpg/gpg_keys.h>
 #include <ascii-chat/crypto/gpg/openpgp.h>
 #include <ascii-chat/crypto/gpg/signing.h>
+#include <ascii-chat/crypto/gpg/verification.h>
 #include <ascii-chat/tests/logging.h>
 #include <catch2/catch_test_macros.hpp>
-#include <libplatform/filesystem.h>
 #include <libplatform/system.h>
 #include <sodium.h>
-#include <string.h>
 
-static char home[256], fingerprint[41];
+#include <algorithm>
+#include <array>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <optional>
+#include <string>
 
-static void generate_key(unsigned int sequence) {
-  char output[8192];
-  char identity[80];
-  safe_snprintf(identity, sizeof(identity), "coverage-%u@example.invalid",
-                sequence);
-  const char *generate[] = {"gpg",
-                            "--batch",
-                            "--pinentry-mode",
-                            "loopback",
-                            "--passphrase",
-                            "",
-                            "--quick-generate-key",
-                            identity,
-                            "ed25519",
-                            "sign",
-                            "0",
-                            NULL};
-  REQUIRE((platform_execute_subprocess("gpg", generate, NULL, 0, NULL, NULL)) ==
-          (0));
-  const char *list[] = {"gpg", "--with-colons", "--list-keys", identity, NULL};
-  REQUIRE((platform_execute_subprocess("gpg", list, output, sizeof(output),
-                                       NULL, NULL)) == (0));
-  char *field = strstr(output, "fpr:");
-  REQUIRE((field) != nullptr);
-  for (int i = 0; i < 9; ++i) {
-    field = strchr(field, ':');
-    REQUIRE((field) != nullptr);
-    ++field;
+namespace {
+const auto fixture_root = std::filesystem::path(__FILE__).parent_path().parent_path().parent_path() / "fixtures" / "openpgp";
+constexpr char fingerprint[] = "55D56ACA2AD602CE9F8E7BBD4C8EB0BC2A0E8DC4";
+constexpr char other[] = "435C0BC369DE19C45CCAC4CCFE53509156A84F8B";
+constexpr char password[] = "ascii-chat-fixture";
+constexpr uint8_t message[] = "ascii-chat OpenPGP interoperability fixture";
+constexpr size_t message_size = sizeof(message) - 1;
+
+class ScopedEnvironment {
+public:
+  explicit ScopedEnvironment(const char *name) : name_(name) {
+    if (const char *value = std::getenv(name))
+      previous_ = value;
   }
-  memcpy(fingerprint, field, 40);
-  fingerprint[40] = 0;
+
+  ~ScopedEnvironment() {
+    if (previous_)
+      platform_setenv(name_, previous_->c_str());
+    else
+      platform_unsetenv(name_);
+  }
+
+  void set(const char *value) {
+    REQUIRE(platform_setenv(name_, value) == 0);
+  }
+
+private:
+  const char *name_;
+  std::optional<std::string> previous_;
+};
+
+std::string read_fixture(const char *name) {
+  std::ifstream stream(fixture_root / name, std::ios::binary);
+  REQUIRE(stream.good());
+  return {std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>()};
 }
 
-static void setup(void) {
-  const char *version[] = {"gpg", "--version", NULL};
-  char output[8192];
-  if (platform_execute_subprocess("gpg", version, output, sizeof(output), NULL,
-                                  NULL) != 0)
-    SKIP("test skipped");
-  REQUIRE((platform_mkdtemp(home, sizeof(home), "ascii-gpg-test")) ==
-          (ASCIICHAT_OK));
-  REQUIRE((platform_setenv("GNUPGHOME", home)) == (0));
-  generate_key(0);
-}
+struct NoGpg {
+  ScopedEnvironment home{"GNUPGHOME"};
+  ScopedEnvironment path{"PATH"};
+  ScopedEnvironment passphrase{"ASCII_CHAT_KEY_PASSWORD"};
 
-static void teardown(void) {
-  if (home[0]) {
-    const char *stop[] = {"gpgconf", "--kill", "all", NULL};
-    platform_execute_subprocess("gpgconf", stop, NULL, 0, NULL, NULL);
-    platform_unsetenv("GNUPGHOME");
-    platform_rmdir_recursive(home);
-    home[0] = 0;
+  NoGpg() {
+    const auto directory = (fixture_root / "home").string();
+    REQUIRE(std::filesystem::exists(fixture_root / "home" / "pubring.kbx"));
+    home.set(directory.c_str());
+    path.set(directory.c_str());
+    passphrase.set(password);
   }
-}
-TEST_CASE(
-    "gpg_keyring/"
-    "exported_public_and_private_packets_reconstruct_the_same_ed25519_identity",
-    "[gpg_keyring] [integration]") {
-  uint8_t exported[32], armored_public[32], private_public[32], seed[32],
-      regenerated[32], secret[64];
-  char grip[41] = {0}, armor[16384];
-  bool escaped = false;
-  for (unsigned int attempt = 0; attempt < 64 && !escaped; ++attempt) {
-    if (attempt)
-      generate_key(attempt);
-    const char *public_args[] = {"gpg", "--armor", "--export", fingerprint,
-                                 NULL};
-    REQUIRE((platform_execute_subprocess("gpg", public_args, armor,
-                                         sizeof(armor), NULL, NULL)) == (0));
-    REQUIRE((openpgp_parse_armored_pubkey(armor, armored_public)) ==
-            (ASCIICHAT_OK));
-    for (size_t i = 0; i < sizeof(armored_public); ++i)
-      escaped |= armored_public[i] == '%' || armored_public[i] == '\r' ||
-                 armored_public[i] == '\n';
-  }
-  REQUIRE(escaped);
-  REQUIRE((gpg_get_public_key(fingerprint, exported, grip)) == (0));
-  REQUIRE((strlen(grip)) == (40));
-  REQUIRE(std::memcmp((exported), (armored_public), (32)) == 0);
-  const char *private_args[] = {
-      "gpg", "--batch", "--armor", "--export-secret-keys", fingerprint, NULL};
-  REQUIRE((platform_execute_subprocess("gpg", private_args, armor,
-                                       sizeof(armor), NULL, NULL)) == (0));
-  REQUIRE((openpgp_parse_armored_seckey(armor, private_public, seed)) ==
-          (ASCIICHAT_OK));
-  REQUIRE(std::memcmp((private_public), (exported), (32)) == 0);
-  REQUIRE((crypto_sign_seed_keypair(regenerated, secret, seed)) == (0));
-  REQUIRE(std::memcmp((regenerated), (exported), (32)) == 0);
+};
+} // namespace
+
+TEST_CASE_METHOD(NoGpg, "OpenPGP keyring and exported keys without gpg", "[gpg_keyring][integration]") {
+  auto public_armor = read_fixture("public.asc");
+  auto secret_armor = read_fixture("secret.asc");
+  std::array<uint8_t, ED25519_PUBLIC_KEY_SIZE> local{}, parsed{}, secret_public{}, regenerated{};
+  std::array<uint8_t, ED25519_SEED_SIZE> seed{};
+  std::array<uint8_t, ED25519_PRIVATE_KEY_SIZE> secret{};
+  char grip[41] = {};
+
+  REQUIRE(gpg_get_public_key(fingerprint, local.data(), grip) == ASCIICHAT_OK);
+  CHECK(std::string(grip) == "31B5006F0DEC3C28B91F0F945633C645A86B9255");
+  CHECK(gpg_get_public_key("0xC8EB0BC2A0E8DC4", parsed.data(), nullptr) != ASCIICHAT_OK);
+  REQUIRE(gpg_get_public_key("0x4C8EB0BC2A0E8DC4", parsed.data(), nullptr) == ASCIICHAT_OK);
+  CHECK(parsed == local);
+  REQUIRE(gpg_get_public_key("2A0E8DC4", parsed.data(), nullptr) == ASCIICHAT_OK);
+  CHECK(parsed == local);
+  REQUIRE(openpgp_parse_armored_pubkey(public_armor.c_str(), parsed.data()) == ASCIICHAT_OK);
+  CHECK(parsed == local);
+  REQUIRE(openpgp_parse_armored_seckey(secret_armor.c_str(), secret_public.data(), seed.data()) == ASCIICHAT_OK);
+  CHECK(secret_public == local);
+  REQUIRE(crypto_sign_seed_keypair(regenerated.data(), secret.data(), seed.data()) == 0);
+  CHECK(regenerated == local);
+  sodium_memzero(seed.data(), seed.size());
+  sodium_memzero(secret.data(), secret.size());
+
   bool expired = true;
-  REQUIRE((check_gpg_key_expiry(fingerprint, &expired)) == (ASCIICHAT_OK));
-  REQUIRE(!(expired));
-  sodium_memzero(seed, sizeof(seed));
-  sodium_memzero(secret, sizeof(secret));
+  CHECK(check_gpg_key_expiry(fingerprint, &expired) == ASCIICHAT_OK);
+  CHECK_FALSE(expired);
+  passphrase.set("incorrect passphrase");
+  CHECK(openpgp_parse_armored_seckey(secret_armor.c_str(), secret_public.data(), seed.data()) == ERROR_INVALID_PASSWORD);
 }
 
-TEST_CASE(
-    "gpg_keyring/"
-    "native_detached_signature_is_accepted_by_gnupg_and_tampering_is_rejected",
-    "[gpg_keyring] [integration]") {
-  const uint8_t message[] = "an isolated ascii-chat authentication message";
-  uint8_t signature[4096], raw[64];
+TEST_CASE_METHOD(NoGpg, "OpenPGP detached signing and verification without gpg", "[gpg_keyring][integration]") {
+  auto input = read_fixture("message.sig");
+  const auto *external = reinterpret_cast<const uint8_t *>(input.data());
+  std::array<uint8_t, GPG_SIGNATURE_PACKET_CAPACITY> signature{};
+  std::array<uint8_t, message_size> tampered{};
+  std::copy_n(message, message_size, tampered.begin());
+  tampered[0] ^= 1;
+
+  REQUIRE(gpg_verify_signature_with_binary(external, input.size(), message, message_size, fingerprint) == ASCIICHAT_OK);
+  CHECK(gpg_verify_signature_with_binary(external, input.size(), message, message_size, other) == ERROR_INVALID_SIGNATURE);
+  CHECK(gpg_verify_signature_with_binary(external, input.size(), tampered.data(), tampered.size(), fingerprint) == ERROR_INVALID_SIGNATURE);
+
   size_t size = 0;
-  REQUIRE((gpg_sign_with_key(fingerprint, message, sizeof(message) - 1,
-                             signature, &size)) == (0));
-  REQUIRE((size) > (64));
-  char message_path[256], signature_path[256];
-  int message_fd, signature_fd;
-  REQUIRE((platform_create_temp_file(message_path, sizeof(message_path),
-                                     "ascii-gpg-message", &message_fd)) == (0));
-  REQUIRE((platform_create_temp_file(signature_path, sizeof(signature_path),
-                                     "ascii-gpg-signature", &signature_fd)) ==
-          (0));
-  REQUIRE((platform_write(message_fd, message, sizeof(message) - 1)) ==
-          ((ssize_t)sizeof(message) - 1));
-  REQUIRE((platform_write(signature_fd, signature, size)) == ((ssize_t)size));
-  platform_close(message_fd);
-  platform_close(signature_fd);
-  const char *verify[] = {"gpg",          "--batch",    "--verify",
-                          signature_path, message_path, NULL};
-  REQUIRE((platform_execute_subprocess("gpg", verify, NULL, 0, NULL, NULL)) ==
-          (0));
-  FILE *file = platform_fopen("tamper-fixture", message_path, "wb");
-  REQUIRE((file) != nullptr);
-  REQUIRE((fwrite("tampered", 1, 8, file)) == (8));
-  fclose(file);
-  REQUIRE((platform_execute_subprocess("gpg", verify, NULL, 0, NULL, NULL)) !=
-          (0));
-  REQUIRE((gpg_sign_detached_ed25519(fingerprint, message, sizeof(message) - 1,
-                                     raw)) == (0));
-  REQUIRE(!(sodium_is_zero(raw, sizeof(raw))));
-  platform_delete_temp_file(message_path);
-  platform_delete_temp_file(signature_path);
+  REQUIRE(gpg_sign_with_key(fingerprint, message, message_size, signature.data(), &size) == ASCIICHAT_OK);
+  REQUIRE(size > ED25519_SIGNATURE_SIZE);
+  REQUIRE(size <= signature.size());
+  CHECK(gpg_verify_signature_with_binary(signature.data(), size, message, message_size, fingerprint) == ASCIICHAT_OK);
+  CHECK(gpg_verify_signature_with_binary(signature.data(), size, message, message_size, nullptr) == ASCIICHAT_OK);
+  signature[size - 1] ^= 1;
+  CHECK(gpg_verify_signature_with_binary(signature.data(), size, message, message_size, fingerprint) == ERROR_INVALID_SIGNATURE);
+}
+
+TEST_CASE("OpenPGP entry points report invalid parameters", "[gpg_keyring][integration]") {
+  std::array<uint8_t, ED25519_PUBLIC_KEY_SIZE> public_key{};
+  std::array<uint8_t, ED25519_SIGNATURE_SIZE> raw{};
+  std::array<uint8_t, GPG_SIGNATURE_PACKET_CAPACITY> packet{};
+  size_t size = 0;
+  bool expired = false;
+
+  CHECK(gpg_get_public_key(nullptr, public_key.data(), nullptr) == ERROR_INVALID_PARAM);
+  CHECK(gpg_get_public_key(fingerprint, nullptr, nullptr) == ERROR_INVALID_PARAM);
+  CHECK(check_gpg_key_expiry(nullptr, &expired) == ERROR_INVALID_PARAM);
+  CHECK(check_gpg_key_expiry(fingerprint, nullptr) == ERROR_INVALID_PARAM);
+  CHECK(gpg_sign_with_key(nullptr, message, message_size, packet.data(), &size) == ERROR_INVALID_PARAM);
+  CHECK(gpg_sign_with_key(fingerprint, nullptr, message_size, packet.data(), &size) == ERROR_INVALID_PARAM);
+  CHECK(gpg_sign_with_key(fingerprint, message, 0, packet.data(), &size) == ERROR_INVALID_PARAM);
+  CHECK(gpg_sign_with_key(fingerprint, message, message_size, nullptr, &size) == ERROR_INVALID_PARAM);
+  CHECK(gpg_sign_with_key(fingerprint, message, message_size, packet.data(), nullptr) == ERROR_INVALID_PARAM);
+  CHECK(gpg_sign_detached_ed25519(fingerprint, message, message_size, nullptr) == ERROR_INVALID_PARAM);
+  CHECK(gpg_verify_signature(nullptr, message, message_size, raw.data()) == ERROR_INVALID_PARAM);
+  CHECK(gpg_verify_detached_ed25519(fingerprint, nullptr, message_size, raw.data()) == ERROR_INVALID_PARAM);
+  CHECK(gpg_verify_signature_with_binary(nullptr, packet.size(), message, message_size, fingerprint) == ERROR_INVALID_PARAM);
+  CHECK(gpg_verify_signature_with_binary(packet.data(), packet.size() + 1, message, message_size, fingerprint) == ERROR_INVALID_PARAM);
+
+  CLEAR_ERRNO_ALL();
+  gpg_agent_disconnect(-1);
+  CHECK(GET_ERRNO() == ERROR_INVALID_PARAM);
+  CLEAR_ERRNO_ALL();
 }

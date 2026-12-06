@@ -64,6 +64,9 @@ or another task's worktree just to obtain a clean build.
 
 ### Use the repository's skills and current authorities
 
+For any Git worktree, read [ascii-chat-git-worktree](.agents/skills/ascii-chat-git-worktree/SKILL.md)
+before configuring or building. Use the main checkout's compiled dependency cache.
+
 The repository's `.agents/skills/` guidance is part of the development
 contract. For native C work, read `ascii-chat-c-development/SKILL.md`; for
 tests, read `ascii-chat-testing/SKILL.md`; for Python tooling, read
