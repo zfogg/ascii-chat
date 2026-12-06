@@ -29,6 +29,11 @@ include(${CMAKE_SOURCE_DIR}/cmake/test/LeakSanitizer.cmake)
 #   - Future defer tests (prepared for in this infrastructure)
 # =============================================================================
 
+# Tests can link the allocator target in both sanitizer and mimalloc builds.
+if(NOT TARGET asciichat-mimalloc)
+  add_library(asciichat-mimalloc INTERFACE IMPORTED)
+endif()
+
 # Enable CTest if any tests are being built (Catch2 or lib runtime)
 if(BUILD_TESTS)
   enable_testing()
@@ -275,10 +280,11 @@ function(asciichat_configure_contract target)
   set_property(TARGET ${target} PROPERTY ASCIICHAT_KEEP_TEST_REGISTRATION TRUE)
   target_link_libraries(${target} PRIVATE Catch2::Catch2WithMain)
   get_target_property(_contract_sources ${target} SOURCES)
-  # Keep C fixtures that embed production C in their own translation units.
+  # Compile C fixtures separately from their Catch2 registration.
   foreach(_source IN LISTS _contract_sources)
     if(_source MATCHES "\\.cpp$")
-      get_filename_component(_source_path "${_source}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
+      get_filename_component(
+        _source_path "${_source}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
       string(REGEX REPLACE "\\.cpp$" "_body.c" _body "${_source_path}")
       if(EXISTS "${_body}")
         target_sources(${target} PRIVATE "${_body}")
@@ -287,7 +293,8 @@ function(asciichat_configure_contract target)
     endif()
   endforeach()
   if(_contract_sources MATCHES "_body\\.c(;|$)")
-    target_sources(${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/catch2_c_assertions.cpp")
+    target_sources(
+      ${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/catch2_c_assertions.cpp")
     # Fatal Catch2 assertions unwind through C fixture code on the test thread.
     target_compile_options(${target} PRIVATE
       "$<$<COMPILE_LANG_AND_ID:C,Clang,AppleClang,GNU>:-fexceptions>")
@@ -2528,6 +2535,7 @@ if(BUILD_TESTS AND TARGET ascii-chat-static AND NOT EMSCRIPTEN AND BUILD_TESTS)
   asciichat_configure_contract(test-render-loop)
   # The white-box copy defines render globals; use one static copy rather than
   # also loading those globals from the Debug shared library under ASan.
+  target_compile_definitions(test-render-loop PRIVATE BUILDING_STATIC_LIB)
   target_link_libraries(
     test-render-loop
     PRIVATE ascii-chat-static-lib asciichat-mimalloc)

@@ -354,7 +354,7 @@ void capture_transactions_test_file_audio_selection_and_bounded_reads_use_the_se
   float samples[32] = {0};
   REQUIRE((session_capture_read_audio(current, samples, 32)) == (32));
   for (unsigned i = 0; i < ARRAY_SIZE(samples); ++i)
-    REQUIRE(fabs((samples[i]) - (0.25f)) <= 1e-6);
+    REQUIRE(asciichat_test_approx(samples[i], 0.25f));
   REQUIRE((session_capture_read_audio(current, NULL, 32)) == (0));
   REQUIRE((session_capture_read_audio(current, samples, 0)) == (0));
 }

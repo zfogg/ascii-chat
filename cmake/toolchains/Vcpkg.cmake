@@ -3,9 +3,6 @@ if(NOT ASCIICHAT_DEPS_CACHE_ROOT)
   set(ASCIICHAT_DEPS_CACHE_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.deps-cache"
       CACHE PATH "Root directory for dependency cache" FORCE)
 endif()
-set(VCPKG_INSTALLED_DIR "${ASCIICHAT_DEPS_CACHE_ROOT}/vcpkg"
-    CACHE PATH "Persistent vcpkg installed dependency tree" FORCE)
-
 if(NOT DEFINED ENV{VCPKG_ROOT})
   message(
     FATAL_ERROR "VCPKG_ROOT must be set to use the ascii-chat vcpkg toolchain")
@@ -46,9 +43,16 @@ if(CMAKE_HOST_WIN32 AND CMAKE_BUILD_TYPE STREQUAL "Debug" AND
   set(VCPKG_TARGET_TRIPLET "${_asciichat_vcpkg_triplet}"
       CACHE STRING "vcpkg target triplet" FORCE)
 endif()
+set(_asciichat_vcpkg_installed_dir "${ASCIICHAT_DEPS_CACHE_ROOT}/vcpkg")
 if(_asciichat_vcpkg_triplet MATCHES "-windows-release$")
-  list(APPEND VCPKG_OVERLAY_TRIPLETS "${CMAKE_CURRENT_LIST_DIR}/../../vcpkg-triplets")
-  list(REMOVE_DUPLICATES VCPKG_OVERLAY_TRIPLETS)
+  # A manifest install can remove packages from the previous triplet.
+  # Keep these dependencies separate from the regular Windows cache.
+  set(_asciichat_vcpkg_installed_dir "${ASCIICHAT_DEPS_CACHE_ROOT}/vcpkg-windows-release")
+  if(NOT EXISTS "$ENV{VCPKG_ROOT}/triplets/${_asciichat_vcpkg_triplet}.cmake" AND
+     NOT EXISTS "$ENV{VCPKG_ROOT}/triplets/community/${_asciichat_vcpkg_triplet}.cmake")
+    list(APPEND VCPKG_OVERLAY_TRIPLETS "${CMAKE_CURRENT_LIST_DIR}/../../vcpkg-triplets")
+    list(REMOVE_DUPLICATES VCPKG_OVERLAY_TRIPLETS)
+  endif()
   set(CMAKE_MAP_IMPORTED_CONFIG_DEBUG Release)
   set(VCPKG_BUILD_TYPE "release" CACHE STRING "vcpkg dependency configuration to build" FORCE)
 elseif(CMAKE_BUILD_TYPE MATCHES "^(Debug|Dev)$")
@@ -56,6 +60,8 @@ elseif(CMAKE_BUILD_TYPE MATCHES "^(Debug|Dev)$")
 elseif(CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$")
   set(VCPKG_BUILD_TYPE "release" CACHE STRING "vcpkg dependency configuration to build" FORCE)
 endif()
+set(VCPKG_INSTALLED_DIR "${_asciichat_vcpkg_installed_dir}"
+    CACHE PATH "Persistent vcpkg installed dependency tree" FORCE)
 message(STATUS "vcpkg: selecting ${VCPKG_BUILD_TYPE} dependencies for ${_asciichat_vcpkg_triplet}")
 
 # A restored dependency cache can contain a complete triplet without vcpkg's

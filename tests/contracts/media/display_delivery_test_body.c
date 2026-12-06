@@ -181,7 +181,7 @@ void display_delivery_test_local_audio_playback_uses_the_borrowed_ring_without_n
   REQUIRE((session_display_write_audio(display, large, count)) == (ASCIICHAT_OK));
   REQUIRE((audio_ring_buffer_read(local_audio.playback_buffer, large, count)) == (count));
   for (size_t i = 0; i < count; ++i)
-    REQUIRE(fabs((large[i]) - (0.125f)) <= 1e-6);
+    REQUIRE(asciichat_test_approx(large[i], 0.125f));
   uint64_t before = atomic_load_u64(&local_audio.playback_buffer->write_index);
   REQUIRE((session_display_write_audio(display, samples, AUDIO_RING_BUFFER_SIZE)) == (ASCIICHAT_OK));
   REQUIRE((atomic_load_u64(&local_audio.playback_buffer->write_index)) == (before));

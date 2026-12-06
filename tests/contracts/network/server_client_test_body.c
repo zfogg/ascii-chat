@@ -206,7 +206,7 @@ void server_client_test_audio_callbacks_ignore_unannounced_samples_then_deliver_
   float actual[8 * AUDIO_CHANNELS];
   REQUIRE((audio_ring_buffer_read(client->incoming_audio_buffer, actual, ARRAY_SIZE(actual))) == (ARRAY_SIZE(actual)));
   for (size_t i = 0; i < ARRAY_SIZE(actual); ++i)
-    REQUIRE(fabs((actual[i]) - (samples[i / AUDIO_CHANNELS])) <= 1e-6);
+    REQUIRE(asciichat_test_approx(actual[i], samples[i / AUDIO_CHANNELS]));
 }
 void server_client_test_ping_is_serialized_and_shutdown_suppresses_the_reply(void) {
   client_info_t *client = admit();
@@ -386,7 +386,7 @@ void server_client_test_legacy_pcm_validates_stream_alignment_limits_and_recover
   float actual[2 * AUDIO_CHANNELS];
   REQUIRE((audio_ring_buffer_read(client->incoming_audio_buffer, actual, ARRAY_SIZE(actual))) == (ARRAY_SIZE(actual)));
   for (size_t i = 0; i < ARRAY_SIZE(actual); ++i)
-    REQUIRE(fabs((actual[i]) - (samples[i / AUDIO_CHANNELS])) <= 1e-6);
+    REQUIRE(asciichat_test_approx(actual[i], samples[i / AUDIO_CHANNELS]));
 }
 void server_client_test_legacy_pcm_batch_rejects_bad_headers_and_counts_without_publishing_samples(void) {
   client_info_t *client = admit();
@@ -413,7 +413,7 @@ void server_client_test_legacy_pcm_batch_rejects_bad_headers_and_counts_without_
   handle_audio_batch_packet(client, &p, sizeof(p));
   float actual[4 * AUDIO_CHANNELS];
   REQUIRE((audio_ring_buffer_read(client->incoming_audio_buffer, actual, ARRAY_SIZE(actual))) == (ARRAY_SIZE(actual)));
-  REQUIRE(fabs((actual[0]) - (0.5)) <= 1e-6);
+  REQUIRE(asciichat_test_approx(actual[0], 0.5));
 }
 void server_client_test_single_opus_compatibility_rejects_bad_metadata_and_decodes_real_audio(void) {
   client_info_t *client = admit();
@@ -587,7 +587,7 @@ void server_client_test_compatibility_callbacks_validate_protocol_audio_and_remo
   float actual[2 * AUDIO_CHANNELS];
   REQUIRE((audio_ring_buffer_read(client->incoming_audio_buffer, actual, ARRAY_SIZE(actual))) == (ARRAY_SIZE(actual)));
   for (size_t i = 0; i < ARRAY_SIZE(actual); ++i)
-    REQUIRE(fabs((actual[i]) - (samples[i / AUDIO_CHANNELS])) <= 1e-6);
+    REQUIRE(asciichat_test_approx(actual[i], samples[i / AUDIO_CHANNELS]));
   remote_log_packet_t header = {.log_level = LOG_INFO, .direction = REMOTE_LOG_DIRECTION_CLIENT_TO_SERVER, .message_length = HOST_TO_NET_U32(5)};
   acip_server_on_remote_log(&header, "hello", client, NULL);
   REQUIRE(atomic_load_bool(&client->active));

@@ -13,7 +13,6 @@ static keyboard_key_t render_key(ui_screen_t screen) {
   return (keyboard_key_t)'q';
 }
 #define ui_input_read_key render_key
-#define ASCIICHAT_RENDER_USE_LINKED_SNAPSHOT_STATE
 #include "../../../src/common/session/render.c"
 #undef ui_input_read_key
 

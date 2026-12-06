@@ -1,9 +1,9 @@
 #include "clipboard_windows_fixture.h"
 #include <libplatform/clipboard.h>
+#include <windows.h>
 #include <shellapi.h>
 #include <string.h>
 #include <wchar.h>
-#include <windows.h>
 
 static bool opened, invalid_access;
 static UINT file_count;
@@ -16,7 +16,9 @@ void clipboard_fixture_set(const wchar_t *text, unsigned int count) {
   file_count = count;
 }
 
-bool clipboard_fixture_closed(void) { return !opened && !invalid_access; }
+bool clipboard_fixture_closed(void) {
+  return !opened && !invalid_access;
+}
 
 static BOOL fake_open(HWND owner) {
   (void)owner;
