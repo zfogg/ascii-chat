@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "template": "git -C ../.. submodule update --init -- deps/raplace && cmake -DSOURCE_DIR=../.. -DPACKAGE_DIR=deps/raplace -DSCOPE=web -P ../../deps/raplace/cmake/Raplace.cmake",
+    "template": "git -C ../.. submodule update --init -- deps/raplace && cmake -DSOURCE_DIR=\"../..\" -DPACKAGE_DIR=deps/raplace -DSCOPE=web -P ../../deps/raplace/cmake/Raplace.cmake",
     "dev": "concurrently 'ls api.ts | entr -dr vp dev --port 5173 | tee vp-dev.log' 'node api.ts | tee api.log' 'scripts/manpage-watch.sh'",
     "api": "node api.ts",
     "start": "concurrently \"vp dev --port 5173\" \"node api.ts\"",
