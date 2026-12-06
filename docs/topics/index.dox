@@ -134,6 +134,7 @@
  * - @ref topic_video_frame "Video Frame Management" - RGB frame structures and lifecycle
  * - @ref topic_grid_layout "Grid Layout System" - Multi-frame layout for multi-user video
  * - @ref topic_palette "Palette Management" - ASCII character palettes with UTF-8 support
+ * - @ref topic_rust_rendering "Rendering RGB Frames from Rust" - In-process video-frame rendering
  *
  * @section categories_audio 🔊 Audio Processing
  *
