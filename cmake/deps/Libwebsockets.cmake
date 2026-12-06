@@ -180,6 +180,11 @@ function(asciichat_build_libwebsockets)
   # being built here. Keep those external headers after the selected sources.
   foreach(_target websockets websockets_shared)
     if(TARGET ${_target})
+      if(TARGET asciichat-openssl-musl)
+        # The upstream build uses OpenSSL paths directly. Its compile steps
+        # must wait for the external project to install the musl headers.
+        add_dependencies(${_target} asciichat-openssl-musl)
+      endif()
       foreach(_include IN LISTS OPENSSL_INCLUDE_DIR OPENSSL_INCLUDE_DIRS)
         target_include_directories(
           ${_target}
