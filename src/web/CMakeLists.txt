@@ -320,7 +320,6 @@ set(LIB_SRC_COMMON
     ${LIB_ROOT}/video/ascii/scalar/foreground.c
     ${LIB_ROOT}/video/ascii/scalar/halfblock.c
     # Utilities (minimal set needed by options)
-    ${LIB_ROOT}/util/format.c
     ${LIB_ROOT}/util/flow_control.c
     ${LIB_ROOT}/util/string.c
     ${LIB_ROOT}/util/utf8.c
