@@ -24,6 +24,21 @@ const char *{{ enum.stem }}_{{ "descriptions" if name == "renderer" else "descs"
 };
 {% endif -%}
 {% for entry in enum.entries if entry.id is defined -%}
-_Static_assert({{ entry.native }} == {{ entry.id }}, "{{ name }} {{ entry.value }} differs from the browser ABI");
+_Static_assert({{ entry.native }} == {{ entry.id }}, "{{ name }} {{ entry.macro if entry.macro is defined else entry.value }} differs from the browser ABI");
 {% endfor %}
 {% endfor -%}
+const char *g_palette_alias_values[] = {
+{% for entry in option.enum.palette.entries -%}
+{% for alias in entry.aliases -%}
+    {{ alias|tojson }},
+{% endfor -%}
+{% endfor -%}
+    NULL,
+};
+const int g_palette_alias_integers[] = {
+{% for entry in option.enum.palette.entries -%}
+{% for alias in entry.aliases -%}
+    {{ entry.native }},
+{% endfor -%}
+{% endfor -%}
+};

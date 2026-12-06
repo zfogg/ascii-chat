@@ -46,6 +46,8 @@ extern const char *g_color_filter_descs[];
 // Palette metadata
 extern const char *g_palette_values[];
 extern const int g_palette_integers[];
+extern const char *g_palette_alias_values[];
+extern const int g_palette_alias_integers[];
 extern const char *g_palette_descs[];
 
 // Render mode metadata

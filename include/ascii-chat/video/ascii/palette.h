@@ -103,19 +103,19 @@ typedef enum {
   /** @brief Unset palette type (will be resolved to default or custom) */
   PALETTE_UNSET = 0,
   /** @brief Standard ASCII palette: "   ...',;:clodxkO0KXNWM" */
-  PALETTE_STANDARD,
+  PALETTE_STANDARD = ASCIICHAT_OPTION_PALETTE_STANDARD,
   /** @brief Unicode block characters: "   ░░▒▒▓▓██" */
-  PALETTE_BLOCKS,
+  PALETTE_BLOCKS = ASCIICHAT_OPTION_PALETTE_BLOCKS,
   /** @brief Digital/glitch aesthetic: "   -=≡≣▰▱◼" */
-  PALETTE_DIGITAL,
+  PALETTE_DIGITAL = ASCIICHAT_OPTION_PALETTE_DIGITAL,
   /** @brief Simple ASCII: "   .-+*#" */
-  PALETTE_MINIMAL,
+  PALETTE_MINIMAL = ASCIICHAT_OPTION_PALETTE_MINIMAL,
   /** @brief Ascending blocks: "   ▁▂▃▄▅▆▇█" */
-  PALETTE_COOL,
+  PALETTE_COOL = ASCIICHAT_OPTION_PALETTE_COOL,
   /** @brief User-defined via --palette-chars */
-  PALETTE_CUSTOM,
+  PALETTE_CUSTOM = ASCIICHAT_OPTION_PALETTE_CUSTOM,
   /** @brief Braille dots, requiring UTF-8 output. */
-  PALETTE_BRAILLE,
+  PALETTE_BRAILLE = ASCIICHAT_OPTION_PALETTE_BRAILLE,
   /** @brief Number of palette types (not a valid palette) */
   PALETTE_COUNT
 } palette_type_t;

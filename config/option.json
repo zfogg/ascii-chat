@@ -65,37 +65,31 @@
       "stem": "g_log_level",
       "entries": [
         {
-          "value": "dev",
           "macro": "OPT_LOG_LEVEL_DEV",
           "native": "LOG_DEV",
           "description": "Development (most verbose, includes function traces)"
         },
         {
-          "value": "debug",
           "macro": "OPT_LOG_LEVEL_DEBUG",
           "native": "LOG_DEBUG",
           "description": "Debug (includes internal state tracking)"
         },
         {
-          "value": "info",
           "macro": "OPT_LOG_LEVEL_INFO",
           "native": "LOG_INFO",
           "description": "Informational (key lifecycle events)"
         },
         {
-          "value": "warn",
           "macro": "OPT_LOG_LEVEL_WARN",
           "native": "LOG_WARN",
           "description": "Warnings (unusual conditions)"
         },
         {
-          "value": "error",
           "macro": "OPT_LOG_LEVEL_ERROR",
           "native": "LOG_ERROR",
           "description": "Errors only"
         },
         {
-          "value": "fatal",
           "macro": "OPT_LOG_LEVEL_FATAL",
           "native": "LOG_FATAL",
           "description": "Fatal errors only"
@@ -108,19 +102,16 @@
       "stem": "g_color_setting",
       "entries": [
         {
-          "value": "auto",
           "macro": "OPT_VALUE_AUTO",
           "native": "COLOR_SETTING_AUTO",
           "description": "Smart detection (colors if TTY and not piping/CLAUDECODE)"
         },
         {
-          "value": "true",
           "macro": "OPT_VALUE_TRUE",
           "native": "COLOR_SETTING_TRUE",
           "description": "Force colors ON (override TTY/pipe/CLAUDECODE)"
         },
         {
-          "value": "false",
           "macro": "OPT_VALUE_FALSE",
           "native": "COLOR_SETTING_FALSE",
           "description": "Force colors OFF (disable all colors)"
@@ -133,19 +124,16 @@
       "stem": "g_utf8_setting",
       "entries": [
         {
-          "value": "auto",
           "macro": "OPT_VALUE_AUTO",
           "native": "UTF8_SETTING_AUTO",
           "description": "Auto-detect UTF-8 support from terminal capabilities"
         },
         {
-          "value": "true",
           "macro": "OPT_VALUE_TRUE",
           "native": "UTF8_SETTING_TRUE",
           "description": "Force UTF-8 ON (always use UTF-8 regardless of terminal)"
         },
         {
-          "value": "false",
           "macro": "OPT_VALUE_FALSE",
           "native": "UTF8_SETTING_FALSE",
           "description": "Force UTF-8 OFF (disable UTF-8 support)"
@@ -158,7 +146,6 @@
       "stem": "g_color_mode",
       "entries": [
         {
-          "value": "auto",
           "macro": "OPT_COLOR_MODE_AUTO",
           "native": "TERM_COLOR_AUTO",
           "description": "Auto-detect from terminal",
@@ -167,7 +154,6 @@
           "label": "Auto"
         },
         {
-          "value": "none",
           "macro": "OPT_COLOR_MODE_NONE",
           "native": "TERM_COLOR_NONE",
           "description": "Monochrome only",
@@ -176,13 +162,11 @@
           "label": "Monochrome"
         },
         {
-          "value": "mono",
           "macro": "OPT_COLOR_MODE_MONO",
           "native": "TERM_COLOR_NONE",
           "description": "Monochrome only (alias)"
         },
         {
-          "value": "16",
           "macro": "OPT_COLOR_MODE_16",
           "native": "TERM_COLOR_16",
           "description": "16 colors (ANSI)",
@@ -191,7 +175,6 @@
           "label": "16-color"
         },
         {
-          "value": "256",
           "macro": "OPT_COLOR_MODE_256",
           "native": "TERM_COLOR_256",
           "description": "256 colors (xterm)",
@@ -200,7 +183,6 @@
           "label": "256-color"
         },
         {
-          "value": "truecolor",
           "macro": "OPT_COLOR_MODE_TRUECOLOR",
           "native": "TERM_COLOR_TRUECOLOR",
           "description": "24-bit truecolor (modern terminals)",
@@ -217,7 +199,6 @@
       "stem": "g_color_filter",
       "entries": [
         {
-          "value": "none",
           "macro": "OPT_COLOR_FILTER_NONE",
           "native": "COLOR_FILTER_NONE",
           "description": "No filtering (default)",
@@ -226,7 +207,6 @@
           "label": "None"
         },
         {
-          "value": "black",
           "macro": "OPT_COLOR_FILTER_BLACK",
           "native": "COLOR_FILTER_BLACK",
           "description": "Dark content on white background",
@@ -235,7 +215,6 @@
           "label": "Black"
         },
         {
-          "value": "white",
           "macro": "OPT_COLOR_FILTER_WHITE",
           "native": "COLOR_FILTER_WHITE",
           "description": "White content on black background",
@@ -244,7 +223,6 @@
           "label": "White"
         },
         {
-          "value": "green",
           "macro": "OPT_COLOR_FILTER_GREEN",
           "native": "COLOR_FILTER_GREEN",
           "description": "Green color tint (#00FF41)",
@@ -253,7 +231,6 @@
           "label": "Green"
         },
         {
-          "value": "magenta",
           "macro": "OPT_COLOR_FILTER_MAGENTA",
           "native": "COLOR_FILTER_MAGENTA",
           "description": "Magenta color tint (#FF00FF)",
@@ -262,7 +239,6 @@
           "label": "Magenta"
         },
         {
-          "value": "fuchsia",
           "macro": "OPT_COLOR_FILTER_FUCHSIA",
           "native": "COLOR_FILTER_FUCHSIA",
           "description": "Fuchsia color tint (#FF00AA)",
@@ -271,7 +247,6 @@
           "label": "Fuchsia"
         },
         {
-          "value": "orange",
           "macro": "OPT_COLOR_FILTER_ORANGE",
           "native": "COLOR_FILTER_ORANGE",
           "description": "Orange color tint (#FF8800)",
@@ -280,7 +255,6 @@
           "label": "Orange"
         },
         {
-          "value": "teal",
           "macro": "OPT_COLOR_FILTER_TEAL",
           "native": "COLOR_FILTER_TEAL",
           "description": "Teal color tint (#00DDDD)",
@@ -289,7 +263,6 @@
           "label": "Teal"
         },
         {
-          "value": "cyan",
           "macro": "OPT_COLOR_FILTER_CYAN",
           "native": "COLOR_FILTER_CYAN",
           "description": "Cyan color tint (#00FFFF)",
@@ -298,7 +271,6 @@
           "label": "Cyan"
         },
         {
-          "value": "pink",
           "macro": "OPT_COLOR_FILTER_PINK",
           "native": "COLOR_FILTER_PINK",
           "description": "Pink color tint (#FFB6C1)",
@@ -307,7 +279,6 @@
           "label": "Pink"
         },
         {
-          "value": "red",
           "macro": "OPT_COLOR_FILTER_RED",
           "native": "COLOR_FILTER_RED",
           "description": "Red color tint (#FF3333)",
@@ -316,7 +287,6 @@
           "label": "Red"
         },
         {
-          "value": "yellow",
           "macro": "OPT_COLOR_FILTER_YELLOW",
           "native": "COLOR_FILTER_YELLOW",
           "description": "Yellow color tint (#FFEB99)",
@@ -325,7 +295,6 @@
           "label": "Yellow"
         },
         {
-          "value": "rainbow",
           "macro": "OPT_COLOR_FILTER_RAINBOW",
           "native": "COLOR_FILTER_RAINBOW",
           "description": "Rainbow color tint",
@@ -342,73 +311,91 @@
       "stem": "g_palette",
       "entries": [
         {
-          "value": "standard",
           "macro": "OPT_PALETTE_STANDARD",
           "native": "PALETTE_STANDARD",
           "description": "Standard ASCII palette",
           "browser": "standard",
           "id": 1,
           "chars": "   ...',;:clodxkO0KXNWM",
-          "label": "Standard"
+          "label": "Standard",
+          "aliases": [
+            "std",
+            "0"
+          ]
         },
         {
-          "value": "blocks",
           "macro": "OPT_PALETTE_BLOCKS",
           "native": "PALETTE_BLOCKS",
           "description": "Block characters (full/half/quarter blocks)",
           "browser": "blocks",
           "id": 2,
           "chars": "   ░░▒▒▓▓██",
-          "label": "Blocks"
+          "label": "Blocks",
+          "aliases": [
+            "block",
+            "1"
+          ]
         },
         {
-          "value": "digital",
           "macro": "OPT_PALETTE_DIGITAL",
           "native": "PALETTE_DIGITAL",
           "description": "Digital/computer style",
           "browser": "digital",
           "id": 3,
           "chars": "   -=≡≣▰▱◼",
-          "label": "Digital"
+          "label": "Digital",
+          "aliases": [
+            "dig",
+            "2"
+          ]
         },
         {
-          "value": "minimal",
           "macro": "OPT_PALETTE_MINIMAL",
           "native": "PALETTE_MINIMAL",
           "description": "Minimal palette (light aesthetic)",
           "browser": "minimal",
           "id": 4,
           "chars": "   .-+*#",
-          "label": "Minimal"
+          "label": "Minimal",
+          "aliases": [
+            "min",
+            "3"
+          ]
         },
         {
-          "value": "cool",
           "macro": "OPT_PALETTE_COOL",
           "native": "PALETTE_COOL",
           "description": "Cool/modern style",
           "browser": "cool",
           "id": 5,
           "chars": "   ▁▂▃▄▅▆▇█",
-          "label": "Cool"
+          "label": "Cool",
+          "aliases": [
+            "4"
+          ]
         },
         {
-          "value": "braille",
           "macro": "OPT_PALETTE_BRAILLE",
           "native": "PALETTE_BRAILLE",
           "description": "Braille dots (UTF-8)",
           "browser": "braille",
           "id": 7,
           "chars": "⠀⠁⢁⢑⢕⢝⣝⣟⣿",
-          "label": "Braille"
+          "label": "Braille",
+          "aliases": [
+            "5"
+          ]
         },
         {
-          "value": "custom",
           "macro": "OPT_PALETTE_CUSTOM",
           "native": "PALETTE_CUSTOM",
           "description": "Custom user-defined characters",
           "browser": "custom",
           "id": 6,
-          "label": "Custom"
+          "label": "Custom",
+          "aliases": [
+            "6"
+          ]
         }
       ],
       "integer": true,
@@ -419,7 +406,6 @@
       "stem": "g_render",
       "entries": [
         {
-          "value": "foreground",
           "macro": "OPT_RENDER_MODE_FOREGROUND",
           "native": "RENDER_MODE_FOREGROUND",
           "description": "Render using foreground characters only",
@@ -428,13 +414,11 @@
           "label": "Foreground"
         },
         {
-          "value": "fg",
           "macro": "OPT_RENDER_MODE_FG",
           "native": "RENDER_MODE_FOREGROUND",
           "description": "Render using foreground characters only (alias)"
         },
         {
-          "value": "background",
           "macro": "OPT_RENDER_MODE_BACKGROUND",
           "native": "RENDER_MODE_BACKGROUND",
           "description": "Render using background colors only",
@@ -443,13 +427,11 @@
           "label": "Background"
         },
         {
-          "value": "bg",
           "macro": "OPT_RENDER_MODE_BG",
           "native": "RENDER_MODE_BACKGROUND",
           "description": "Render using background colors only (alias)"
         },
         {
-          "value": "half-block",
           "macro": "OPT_RENDER_MODE_HALF_BLOCK",
           "native": "RENDER_MODE_HALF_BLOCK",
           "description": "Use half-block characters for 2x vertical resolution",
@@ -466,19 +448,16 @@
       "stem": "g_render_theme",
       "entries": [
         {
-          "value": "dark",
           "macro": "OPT_RENDER_THEME_DARK",
           "native": "0",
           "description": "Dark background (black), light text"
         },
         {
-          "value": "light",
           "macro": "OPT_RENDER_THEME_LIGHT",
           "native": "1",
           "description": "Light background (white), dark text"
         },
         {
-          "value": "auto",
           "macro": "OPT_RENDER_THEME_AUTO",
           "native": "2",
           "description": "Auto-detect based on system (macOS) or terminal setting (Linux)"
@@ -491,7 +470,6 @@
       "stem": "g_audio_source",
       "entries": [
         {
-          "value": "all",
           "macro": "OPT_AUDIO_SOURCE_ALL",
           "native": "AUDIO_SOURCE_ALL",
           "description": "Local microphone, local media, and other call participants (default)",
@@ -499,7 +477,6 @@
           "id": 0
         },
         {
-          "value": "call",
           "macro": "OPT_AUDIO_SOURCE_CALL",
           "native": "AUDIO_SOURCE_CALL",
           "description": "Audio received from other call participants",
@@ -507,7 +484,6 @@
           "id": 1
         },
         {
-          "value": "mic",
           "macro": "OPT_AUDIO_SOURCE_MIC",
           "native": "AUDIO_SOURCE_MIC",
           "description": "Local microphone only",
@@ -515,7 +491,6 @@
           "id": 2
         },
         {
-          "value": "media",
           "macro": "OPT_AUDIO_SOURCE_MEDIA",
           "native": "AUDIO_SOURCE_MEDIA",
           "description": "Local media playback only",
@@ -531,31 +506,26 @@
       "stem": "g_audio_capture_source",
       "entries": [
         {
-          "value": "auto",
           "macro": "OPT_AUDIO_CAPTURE_SOURCE_AUTO",
           "native": "AUDIO_CAPTURE_SOURCE_AUTO",
           "description": "Microphone when no media is playing; media only otherwise (default)"
         },
         {
-          "value": "mic",
           "macro": "OPT_AUDIO_CAPTURE_SOURCE_MIC",
           "native": "AUDIO_CAPTURE_SOURCE_MIC",
           "description": "Capture microphone only"
         },
         {
-          "value": "media",
           "macro": "OPT_AUDIO_CAPTURE_SOURCE_MEDIA",
           "native": "AUDIO_CAPTURE_SOURCE_MEDIA",
           "description": "Play media audio only"
         },
         {
-          "value": "both",
           "macro": "OPT_AUDIO_CAPTURE_SOURCE_BOTH",
           "native": "AUDIO_CAPTURE_SOURCE_BOTH",
           "description": "Capture microphone and play media audio simultaneously"
         },
         {
-          "value": "remote",
           "macro": "OPT_AUDIO_CAPTURE_SOURCE_REMOTE",
           "native": "AUDIO_CAPTURE_SOURCE_REMOTE",
           "description": "Do not capture local audio"
@@ -568,19 +538,15 @@
       "stem": "g_completion_shell",
       "entries": [
         {
-          "value": "bash",
           "macro": "OPT_COMPLETION_SHELL_BASH"
         },
         {
-          "value": "fish",
           "macro": "OPT_COMPLETION_SHELL_FISH"
         },
         {
-          "value": "zsh",
           "macro": "OPT_COMPLETION_SHELL_ZSH"
         },
         {
-          "value": "powershell",
           "macro": "OPT_COMPLETION_SHELL_POWERSHELL"
         }
       ],

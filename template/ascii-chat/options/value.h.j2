@@ -6,5 +6,9 @@
 #define {{ name }} "{{ value|escape(c) }}"
 {% endfor %}
 {% for entry in option.enum.palette.entries if entry.chars is defined -%}
-#define ASCIICHAT_PALETTE_CHARS_{{ entry.value|upper }} "{{ entry.chars|escape(c) }}"
+#define ASCIICHAT_PALETTE_CHARS_{{ option.constant[entry.macro]|upper }} "{{ entry.chars|escape(c) }}"
 {% endfor %}#define ASCIICHAT_BRAILLE_GLYPH "{{ option.braille_glyph|escape(c) }}"
+
+{% for entry in option.enum.palette.entries -%}
+#define ASCIICHAT_OPTION_{{ entry.native }} {{ entry.id }}
+{% endfor -%}

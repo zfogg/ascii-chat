@@ -12,7 +12,7 @@ export type Palette = keyof typeof paletteTypes;
 
 export const defaultPalettes = {
 {% for entry in enum.entries if entry.chars is defined -%}
-{{ "  " }}{{ entry.value }}: "{{ entry.chars|escape(quote) }}",
+{{ "  " }}{{ option.constant[entry.macro] }}: "{{ entry.chars|escape(quote) }}",
 {% endfor -%}
 } as const;
 
@@ -28,7 +28,7 @@ export type {{ enum.browser }} = (typeof {{ enum.browser }})[keyof typeof {{ enu
 {% if name in ["color-mode", "color-filter", "renderer"] %}
 export const {{ {"color-mode": "colorModeValues", "color-filter": "colorFilterValues", "renderer": "rendererValues"}[name] }} = {
 {% for entry in enum.entries if entry.id is defined -%}
-{{ "  " }}{{ entry.value|tojson if entry.value[0] in "0123456789" else entry.value }}: {{ enum.browser }}.{{ entry.browser }},
+{{ "  " }}{% set value = option.constant[entry.macro] if entry.macro is defined else entry.value %}{{ value|tojson if value[0] in "0123456789" else value }}: {{ enum.browser }}.{{ entry.browser }},
 {% endfor -%}
 } as const;
 {% endif -%}
@@ -36,7 +36,7 @@ export const {{ {"color-mode": "colorModeValues", "color-filter": "colorFilterVa
 {% if name in ["color-mode", "color-filter", "palette", "render-mode", "renderer"] %}
 export const {{ {"color-mode": "colorModeChoices", "color-filter": "colorFilterChoices", "palette": "paletteChoices", "render-mode": "renderModeChoices", "renderer": "rendererChoices"}[name] }} = [
 {% for entry in enum.entries if entry.id is defined -%}
-{{ "  " }}[{{ entry.id if name == "render-mode" else entry.value|tojson }}, {{ entry.label|tojson }}],
+{{ "  " }}[{{ entry.id if name == "render-mode" else (option.constant[entry.macro] if entry.macro is defined else entry.value)|tojson }}, {{ entry.label|tojson }}],
 {% endfor -%}
 ] as const;
 {% endif %}
