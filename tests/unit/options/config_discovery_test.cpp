@@ -23,7 +23,8 @@ struct ScopedEnvironment {
   const char *name;
   std::optional<std::string> previous;
 
-  ScopedEnvironment(const char *key, const std::filesystem::path &value) : name(key) {
+  ScopedEnvironment(const char *key, const std::filesystem::path &value)
+      : name(key) {
     if (const char *current = platform_getenv(name))
       previous = current;
     REQUIRE(platform_setenv(name, value.string().c_str()) == 0);
@@ -60,12 +61,14 @@ struct ConfigDirectories {
   }
 
   void create() {
-    REQUIRE(platform_mkdtemp(temporary, sizeof(temporary), "ascii-chat-config-test") == 0);
+    REQUIRE(platform_mkdtemp(temporary, sizeof(temporary),
+                             "ascii-chat-config-test") == 0);
     const std::filesystem::path root(temporary);
 #ifdef _WIN32
     // Windows searches Local AppData through the shell API, independently of
     // the process's APPDATA setting. Reserve a unique application name there.
-    std::unique_ptr<char, decltype(&std::free)> data(platform_get_data_dir(), std::free);
+    std::unique_ptr<char, decltype(&std::free)> data(platform_get_data_dir(),
+                                                     std::free);
     REQUIRE(data);
     std::filesystem::path local(data.get());
     if (!local.has_filename())
@@ -87,8 +90,12 @@ struct ConfigDirectories {
   }
 };
 
-void write_config(const std::filesystem::path &directory, const std::string &suffix) {
-  const char *contents = suffix == "toml" ? "[terminal]\nwidth = 32\n" : suffix == "json" ? "{\"terminal\": {\"width\": 32}}\n" : "terminal:\n  width: 32\n";
+void write_config(const std::filesystem::path &directory,
+                  const std::string &suffix) {
+  const char *contents = suffix == "toml" ? "[terminal]\nwidth = 32\n"
+                         : suffix == "json"
+                             ? "{\"terminal\": {\"width\": 32}}\n"
+                             : "terminal:\n  width: 32\n";
   std::ofstream file(directory / ("config." + suffix));
   file << contents << std::flush;
   REQUIRE(file);
@@ -96,9 +103,16 @@ void write_config(const std::filesystem::path &directory, const std::string &suf
 
 } // namespace
 
-TEST_CASE("options initialization checks extensions across config directories", "[options][config-discovery]") {
-  const auto [user_extension, system_extension] =
-      GENERATE(Catch::Generators::table<std::string, std::string>({{"toml", "toml"}, {"toml", "json"}, {"toml", "yaml"}, {"toml", "yml"}, {"json", "yaml"}, {"json", "yml"}, {"yaml", "yml"}}));
+TEST_CASE("options initialization checks extensions across config directories",
+          "[options][config-discovery]") {
+  const auto [user_extension, system_extension] = GENERATE(
+      Catch::Generators::table<std::string, std::string>({{"toml", "toml"},
+                                                          {"toml", "json"},
+                                                          {"toml", "yaml"},
+                                                          {"toml", "yml"},
+                                                          {"json", "yaml"},
+                                                          {"json", "yml"},
+                                                          {"yaml", "yml"}}));
   CAPTURE(user_extension, system_extension);
 
   ConfigDirectories directories;
@@ -106,8 +120,10 @@ TEST_CASE("options initialization checks extensions across config directories", 
 #ifdef _WIN32
   ScopedEnvironment user_home("APPDATA", directories.user.parent_path());
 #else
-  ScopedEnvironment user_home("XDG_CONFIG_HOME", directories.user.parent_path());
-  ScopedEnvironment system_home("XDG_CONFIG_DIRS", directories.system.parent_path());
+  ScopedEnvironment user_home("XDG_CONFIG_HOME",
+                              directories.user.parent_path());
+  ScopedEnvironment system_home("XDG_CONFIG_DIRS",
+                                directories.system.parent_path());
 #endif
   write_config(directories.user, user_extension);
   write_config(directories.system, system_extension);
@@ -126,6 +142,7 @@ TEST_CASE("options initialization checks extensions across config directories", 
     REQUIRE(result == ERROR_CONFIG);
     asciichat_error_context_t error{};
     REQUIRE(HAS_ERRNO(&error));
-    CHECK(std::string(error.context_message).find("different extensions") != std::string::npos);
+    CHECK(std::string(error.context_message).find("different extensions") !=
+          std::string::npos);
   }
 }
