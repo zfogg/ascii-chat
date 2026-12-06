@@ -68,6 +68,7 @@ function(asciichat_configure_ffmpeg)
 
       externalproject_add(
         asciichat-ffmpeg-ios
+        DEPENDS asciichat-x265-stage
         URL https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.xz
         URL_HASH SHA256=${FFMPEG_HASH}
         DOWNLOAD_EXTRACT_TIMESTAMP TRUE
@@ -77,9 +78,12 @@ function(asciichat_configure_ffmpeg)
         BUILD_ALWAYS 0
         CONFIGURE_COMMAND
           bash -c
-          "cd <SOURCE_DIR> && ./configure \
+          "cd <SOURCE_DIR> && PKG_CONFIG_PATH= PKG_CONFIG_LIBDIR='${X265_PREFIX}/lib/pkgconfig' ./configure \
                 --prefix=${FFMPEG_PREFIX} \
                 --enable-cross-compile \
+                --target-os=darwin \
+                --pkg-config-flags=--static \
+                --extra-libs=-lc++ \
                 --arch=${CMAKE_OSX_ARCHITECTURES} \
                 --cc='${CMAKE_C_COMPILER}' \
                 --sysroot=${IOS_SDK_PATH} \
@@ -141,7 +145,8 @@ function(asciichat_configure_ffmpeg)
         "-framework VideoToolbox"
         "-framework AudioToolbox"
         "-framework Security"
-        "-liconv")
+        "-liconv"
+        asciichat-x265)
 
     add_library(asciichat-ffmpeg INTERFACE)
     target_include_directories(

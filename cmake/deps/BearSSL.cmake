@@ -67,7 +67,7 @@ if(PLATFORM_IOS)
       execute_process(
         COMMAND
           bash -c
-          "make -j lib CC=clang AR=ar 'CFLAGS=-DBR_USE_GETENTROPY=0 -DBR_USE_URANDOM=1 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -fno-stack-protector -fPIC -isysroot ${IOS_SDK_PATH} -target ${_ios_compiler_target}'"
+          "make -j${NPROC} lib CC='${CMAKE_C_COMPILER}' AR='${CMAKE_AR}' 'CFLAGS=-DBR_USE_GETENTROPY=0 -DBR_USE_URANDOM=1 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -fno-stack-protector -fPIC -isysroot ${IOS_SDK_PATH} -target ${_ios_compiler_target}'"
         WORKING_DIRECTORY "${BEARSSL_SOURCE_DIR}"
         RESULT_VARIABLE BEARSSL_MAKE_RESULT
         OUTPUT_VARIABLE BEARSSL_MAKE_OUTPUT
