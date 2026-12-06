@@ -960,7 +960,9 @@ jobs:
         shell: pwsh
         run: |
           $version = "${{ needs.create-release.outputs.version }}".TrimStart("v")
-          $args = @("--preset", "windows-release", "-B", "build_release",
+          # The build directory and dependency caches can expire independently.
+          # Refresh CMake's dependency stamps when reusing a build directory.
+          $args = @("--fresh", "--preset", "windows-release", "-B", "build_release",
             "-DPROJECT_VERSION_FROM_GIT=$version",
             "-DASCIICHAT_LIB_VERSION=${{ needs.create-release.outputs.library_version }}",
             "-DASCIICHAT_ENABLE_ANALYZERS=OFF",
