@@ -1,7 +1,12 @@
+/**
+ * @weakgroup debug_util
+ * @{
+ */
+
 #pragma once
-/** @file errno.h
- * @brief Dedicated worker for all pending errno stacks and handled history.
- * Signal handlers may only request a report.
+/**
+ * @file
+ * @ingroup debug_util
  */
 #include <ascii-chat/common/error_codes.h>
 #include <stdbool.h>
@@ -23,3 +28,5 @@ void debug_errno_poll(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup acds_identity
+ */
+
+/**
+ * @weakgroup acds_identity
+ * @{
+ */
+
 #include <ascii-chat/discovery/key_set.h>
 #include <ascii-chat/network/acip/acds_client.h>
 #include <sodium.h>
@@ -54,3 +64,5 @@ asciichat_error_t acds_create_key_set_collect(acds_create_key_set_t *set,
   *complete = set->count == total;
   return ASCIICHAT_OK;
 }
+
+/** @} */

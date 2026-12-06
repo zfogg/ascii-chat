@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup wasm_platform
+ */
+
+/**
+ * @weakgroup wasm_platform
+ * @{
+ */
+
 #include <ascii-chat/network/acip/acds_client.h>
 #include <ascii-chat/network/acip/client.h>
 #include <ascii-chat/network/webrtc/peer_manager.h>
@@ -57,3 +67,5 @@ asciichat_error_t acds_session_lookup(acds_client_t *, const char *,
   return SET_ERRNO(ERROR_NOT_SUPPORTED,
                    "Native ACDS lookup unavailable in the browser mirror");
 }
+
+/** @} */

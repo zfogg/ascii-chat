@@ -1,8 +1,8 @@
 #include <ascii-chat/common.h>
 /**
- * @file network/acip/server.c
+ * @file
+ * @ingroup acds_server
  * @brief ACIP server-side protocol implementation
- * @ingroup acip
  *
  * Provides server-side ACIP protocol utilities for:
  * - Packet validation
@@ -12,6 +12,11 @@
  * ACIP (ascii-chat IP Protocol) is the wire protocol for session
  * discovery and WebRTC signaling. This module provides reusable
  * server-side utilities for any ACIP server implementation.
+ */
+
+/**
+ * @weakgroup acds_server
+ * @{
  */
 
 #include <ascii-chat/common.h>
@@ -117,3 +122,5 @@ asciichat_error_t acip_server_send_error(socket_t sockfd,
 
   return ASCIICHAT_OK;
 }
+
+/** @} */

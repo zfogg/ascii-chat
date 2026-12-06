@@ -1,6 +1,11 @@
 /**
- * @file font.h
- * @ingroup font
+ * @weakgroup media
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup media
  * @brief Font resolution and bundled font data
  */
 #pragma once
@@ -26,3 +31,5 @@ extern const size_t g_font_default_size;
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

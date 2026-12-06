@@ -1,3 +1,8 @@
+/**
+ * @file
+ * @ingroup video
+ */
+
 #if SIMD_SUPPORT_AVX2
 #define SIMD_CELL_AVX2 1
 #define SIMD_CELL_ISA avx2

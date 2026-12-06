@@ -1,13 +1,18 @@
 /**
- * @file network.c
- * @brief Network protocol options
+ * @file
  * @ingroup options
+ * @brief Network protocol options
  *
  * Options for controlling ports, compression, discovery, WebRTC, and network
  * connectivity.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 #include <options/registry/common.h>
@@ -721,3 +726,5 @@ const registry_entry_t g_network_entries[] = {
      NULL},
 
     REGISTRY_TERMINATOR()};
+
+/** @} */

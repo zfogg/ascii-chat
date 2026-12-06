@@ -1,10 +1,15 @@
+/**
+ * @weakgroup tui
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file tui/status.h
+ * @file
+ * @ingroup tui
  * @brief 📊 Status screen display and management for server/discovery service
  * modes
- * @ingroup session
  *
  * Manages periodic display of status information including:
  * - Session string (memorable 3-word string)
@@ -170,3 +175,5 @@ void ui_status_log_clear(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

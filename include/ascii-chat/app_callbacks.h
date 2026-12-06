@@ -1,5 +1,11 @@
 /**
- * @file app_callbacks.h
+ * @weakgroup platform
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup platform
  * @brief Application-level callbacks for library code
  *
  * Allows lib/ code to call application-level functions without direct
@@ -123,3 +129,5 @@ static inline uint64_t app_callback_uint64(uint64_t (*callback)(void)) {
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

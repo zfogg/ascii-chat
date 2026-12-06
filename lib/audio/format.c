@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup audio
+ */
+
+/**
+ * @weakgroup audio
+ * @{
+ */
+
 #include <ascii-chat/audio/format.h>
 #include <math.h>
 
@@ -99,3 +109,5 @@ size_t audio_resample_stereo(audio_resampler_t *state, const float *input,
   state->has_previous = true;
   return produced;
 }
+
+/** @} */

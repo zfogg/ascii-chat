@@ -1,7 +1,12 @@
 /**
- * @file network/webrtc/ice.h
- * @brief ICE (Interactive Connectivity Establishment) for WebRTC
+ * @weakgroup webrtc
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup webrtc
+ * @brief ICE (Interactive Connectivity Establishment) for WebRTC
  *
  * Handles ICE candidate gathering, exchange, and connectivity checking.
  * ICE is the mechanism that allows WebRTC peers to discover and connect
@@ -360,3 +365,5 @@ const char *ice_protocol_name(ice_protocol_t protocol);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

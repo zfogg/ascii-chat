@@ -1,7 +1,13 @@
+/**
+ * @weakgroup acds_server
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file acds/main.h
+ * @file
+ * @ingroup acds_server
  * @brief 🔍 ascii-chat Discovery Service (acds) main entry point
  *
  * The discovery service provides session management and WebRTC signaling
@@ -140,3 +146,5 @@ typedef struct {
  * @return Exit code (0 = success, non-zero = error)
  */
 int acds_main(void);
+
+/** @} */

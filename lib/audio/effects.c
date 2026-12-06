@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup audio
+ */
+
+/**
+ * @weakgroup audio
+ * @{
+ */
+
 #include <ascii-chat/audio/mixer.h>
 #include <ascii-chat/util/time.h>
 #include <math.h>
@@ -423,3 +433,5 @@ void copy_buffer_with_gain(const float *src, float *dst, int count,
     dst[i] = src[i] * gain;
   }
 }
+
+/** @} */

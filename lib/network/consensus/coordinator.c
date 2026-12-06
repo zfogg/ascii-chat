@@ -1,6 +1,12 @@
 /**
- * @file network/consensus/coordinator.c
+ * @file
+ * @ingroup consensus
  * @brief Ring consensus coordinator implementation
+ */
+
+/**
+ * @weakgroup consensus
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -526,3 +532,5 @@ void consensus_coordinator_set_metrics_provider(
   coordinator->metrics_provider = provider;
   coordinator->metrics_context = context;
 }
+
+/** @} */

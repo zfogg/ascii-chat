@@ -1,7 +1,12 @@
 /**
- * @file core.h
- * @brief Internal helper functions and data for registry implementation
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Internal helper functions and data for registry implementation
  *
  * This header declares internal helper functions and global registry data
  * that are used by core.c and public_api.c. These are NOT part of the public
@@ -55,3 +60,5 @@ bool registry_entry_applies_to_mode(const registry_entry_t *entry,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

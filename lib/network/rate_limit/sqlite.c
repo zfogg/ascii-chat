@@ -1,9 +1,15 @@
 /**
- * @file network/rate_limit/sqlite.c
+ * @file
+ * @ingroup network
  * @brief 💾 SQLite rate limiting backend
  *
  * Persistent implementation for acds discovery server where persistence is
  * needed.
+ */
+
+/**
+ * @weakgroup network
+ * @{
  */
 
 #include <ascii-chat/log/log.h>
@@ -225,3 +231,5 @@ const rate_limiter_backend_ops_t sqlite_backend_ops = {
     .cleanup = sqlite_cleanup,
     .destroy = sqlite_destroy,
 };
+
+/** @} */

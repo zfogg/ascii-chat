@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file common/sync.h
- * @brief Platform initialization and static synchronization helpers
+ * @file
  * @ingroup platform
+ */
+
+/**
+ * @brief Platform initialization and static synchronization helpers
  * @addtogroup platform
  * @{
  *

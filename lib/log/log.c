@@ -10,10 +10,15 @@
 #include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/otel.h>
 /**
- * @file log.c
+ * @file
  * @ingroup logging
  * @brief 📝 Multi-level logging with terminal color support, file rotation, and
  * async output
+ */
+
+/**
+ * @weakgroup logging
+ * @{
  */
 
 #include <ascii-chat/tui/notice.h>
@@ -2605,3 +2610,5 @@ void log_console_impl(log_level_t level, const char *file, int line,
  * Returns void* (opaque) to avoid circular dependency with format.h.
  */
 void *log_get_template(void) { return (void *)g_log.format; }
+
+/** @} */

@@ -1,7 +1,12 @@
 /**
- * @file network/acip/client.h
- * @brief ACIP client-side protocol API
+ * @weakgroup acip
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup acip
+ * @brief ACIP client-side protocol API
  *
  * Client-side API for ascii-chat protocol.
  * Provides functions for:
@@ -191,3 +196,5 @@ acip_send_protocol_version(acip_transport_t *transport,
 #endif
 
 #endif // NETWORK_ACIP_CLIENT_H
+
+/** @} */

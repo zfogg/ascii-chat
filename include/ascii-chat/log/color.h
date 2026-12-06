@@ -1,3 +1,13 @@
+/**
+ * @weakgroup logging
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup logging
+ */
+
 #pragma once
 
 /**
@@ -14,3 +24,5 @@ typedef enum log_color_t {
   LOG_COLOR_RESET = 7,
   LOG_COLOR_WHITE = 8
 } log_color_t;
+
+/** @} */

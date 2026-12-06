@@ -1,6 +1,11 @@
+/**
+ * @weakgroup client_display
+ * @{
+ */
+
 #include "connection.h"
 /**
- * @file client/display.h
+ * @file
  * @ingroup client_display
  * @brief ascii-chat Client Display Management Interface
  *
@@ -212,3 +217,5 @@ extern tty_info_t g_tty_info;
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file util/math.h
- * @brief 🔢 Mathematical Utility Functions
+ * @file
  * @ingroup util
+ */
+
+/**
+ * @brief 🔢 Mathematical Utility Functions
  * @addtogroup util
  * @{
  *

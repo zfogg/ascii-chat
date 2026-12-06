@@ -1,12 +1,14 @@
 /**
+ * @file
+ * @ingroup limits
+ */
+
+/**
  * @defgroup limits Application Limits
- * @ingroup module_core
+ * @ingroup common
  * @brief Limits for clients, frame rates, display names, and other constraints
  *
- * @file limits.h
  * @brief Application limits and constraints
- * @ingroup limits
- * @addtogroup limits
  * @{
  */
 

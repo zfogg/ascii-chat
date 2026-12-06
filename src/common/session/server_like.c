@@ -4,12 +4,17 @@
 
 #include <ascii-chat/crypto/policy.h>
 /**
- * @file server_like.c
- * @brief Unified lifecycle for server-like modes (server, discovery-service)
+ * @file
  * @ingroup session
+ * @brief Unified lifecycle for server-like modes (server, discovery-service)
  *
  * Owns TCP server, WebSocket server, mDNS, UPnP, status screen, keyboard,
  * and signal handling. Modes plug in via callbacks.
+ */
+
+/**
+ * @weakgroup session
+ * @{
  */
 
 #include "quic_listeners.h"
@@ -545,3 +550,5 @@ cleanup:
 
   return result;
 }
+
+/** @} */

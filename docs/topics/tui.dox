@@ -1,6 +1,12 @@
 /**
- * @page topic_tui Terminal UI (TUI)
+ * @defgroup tui Terminal UI
  * @ingroup module_ui
+ * @brief Terminal screens, controller, input routing, and screen state.
+ */
+
+/**
+ * @page topic_tui Terminal UI (TUI)
+ * @ingroup tui
  * @brief The interactive terminal screens used by client, server, and tools.
  *
  * @section tui_runtime Runtime model

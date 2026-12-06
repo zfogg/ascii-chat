@@ -7,7 +7,7 @@
 #include <ascii-chat/util/time.h>
 #include <recast/defer.h>
 /**
- * @file network/packet_parsing.c
+ * @file
  * @ingroup packet_parsing
  * @brief 📡 Shared packet parsing utilities implementation
  *
@@ -16,6 +16,11 @@
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date December 2025
+ */
+
+/**
+ * @weakgroup packet_parsing
+ * @{
  */
 
 #include <ascii-chat/network/compression.h>
@@ -310,3 +315,5 @@ packet_parse_opus_batch(const void *packet_data, size_t packet_len,
 
   return ASCIICHAT_OK;
 }
+
+/** @} */

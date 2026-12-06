@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file video/ascii/neon.h
- * @brief NEON-optimized ASCII rendering functions
+ * @file
  * @ingroup video
+ */
+
+/**
+ * @brief NEON-optimized ASCII rendering functions
  * @addtogroup video
  * @{
  *

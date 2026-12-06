@@ -1,7 +1,12 @@
 /**
- * @file platform/wasm/terminal.c
+ * @file
+ * @ingroup wasm_platform
  * @brief Terminal abstraction for WASM/Emscripten via EM_JS bridge web
- * @ingroup platform
+ */
+
+/**
+ * @weakgroup wasm_platform
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -366,3 +371,5 @@ void ui_controller_title_ready(void) {}
 void ui_controller_title_activity(ui_title_activity_t activity) {
   (void)activity;
 }
+
+/** @} */

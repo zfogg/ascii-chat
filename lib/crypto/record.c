@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup crypto
+ */
+
+/**
+ * @weakgroup crypto
+ * @{
+ */
+
 #include <ascii-chat/crypto/record.h>
 #include <recast/defer.h>
 
@@ -294,3 +304,5 @@ void crypto_record_cleanup(crypto_record_t *state) {
   if (state)
     sodium_memzero(state, sizeof(*state));
 }
+
+/** @} */

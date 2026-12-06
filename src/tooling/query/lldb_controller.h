@@ -1,5 +1,11 @@
 /**
- * @file lldb_controller.h
+ * @weakgroup query_tool
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup query_tool
  * @brief LLDB process attachment and control wrapper
  *
  * This class wraps the LLDB SB API to provide process attachment, control,
@@ -42,6 +48,7 @@ namespace ascii_query {
  * establishes the handles and sizes; teardown must release any allocation,
  * lock, thread, or callback context recorded in those fields.
  * @brief Process state enumeration
+ * @ingroup query_tool
  */
 enum class ProcessState {
   Invalid,  ///< No valid process attached
@@ -54,6 +61,7 @@ enum class ProcessState {
 
 /**
  * @brief Thread information
+ * @ingroup query_tool
  */
 struct ThreadInfo {
   uint64_t id;             ///< Thread ID
@@ -68,6 +76,7 @@ struct ThreadInfo {
 
 /**
  * @brief Stack frame information
+ * @ingroup query_tool
  */
 struct FrameInfo {
   uint32_t index;       ///< Frame index (0 = innermost)
@@ -80,6 +89,7 @@ struct FrameInfo {
 
 /**
  * @brief Variable information (from LLDB SBValue)
+ * @ingroup query_tool
  */
 struct VariableInfo {
   std::string name;    ///< Variable name
@@ -97,6 +107,7 @@ struct VariableInfo {
 
 /**
  * @brief Breakpoint information
+ * @ingroup query_tool
  */
 struct BreakpointInfo {
   int32_t id;            ///< LLDB breakpoint ID
@@ -113,6 +124,7 @@ struct BreakpointInfo {
  *
  * Wraps LLDB's SB API to provide process attachment, breakpoint management,
  * and variable inspection for the query tool.
+ * @ingroup query_tool
  */
 class LLDBController {
 public:
@@ -392,3 +404,5 @@ private:
 };
 
 } // namespace ascii_query
+
+/** @} */

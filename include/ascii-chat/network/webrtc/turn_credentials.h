@@ -1,5 +1,11 @@
 /**
- * @file turn_credentials.h
+ * @weakgroup turn
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup turn
  * @brief TURN server credential generation for WebRTC
  *
  * Implements time-limited HMAC-based TURN authentication as specified in
@@ -98,3 +104,5 @@ bool turn_credentials_expired(const turn_credentials_t *credentials);
 #endif
 
 #endif // ASCIICHAT_NETWORKING_WEBRTC_TURN_CREDENTIALS_H
+
+/** @} */

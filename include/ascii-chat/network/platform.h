@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file platform/network.h
+ * @file
+ * @ingroup network
+ */
+
+/**
  * @brief Cross-platform network headers and socket definitions
- * @ingroup platform
  * @addtogroup platform
  * @{
  *

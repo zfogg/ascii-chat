@@ -1,7 +1,12 @@
 /**
- * @file network/consensus/coordinator.h
- * @brief Ring consensus coordinator orchestration
+ * @weakgroup consensus
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup consensus
+ * @brief Ring consensus coordinator orchestration
  *
  * Orchestrates the entire ring consensus flow:
  * - Periodic round scheduling (5 minute intervals)
@@ -218,3 +223,5 @@ void consensus_coordinator_set_metrics_provider(consensus_coordinator_t *,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,5 +1,11 @@
 /**
- * @file log/search.h
+ * @weakgroup logging
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup logging
  * @brief Interactive search filtering for terminal screens
  *
  * Provides vim-style `/` search functionality for status and splash screens.
@@ -290,3 +296,5 @@ bool log_search_get_case_insensitive(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

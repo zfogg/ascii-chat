@@ -1,3 +1,13 @@
+/**
+ * @weakgroup video
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup video
+ */
+
 #pragma once
 #include <ascii-chat/common.h>
 #include <stdint.h>
@@ -62,3 +72,5 @@ uint32_t ascii_stabilizer_glyph(ascii_temporal_cell_t *cell,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

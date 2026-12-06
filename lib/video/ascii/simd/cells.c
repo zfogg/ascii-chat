@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup video
+ */
+
+/**
+ * @weakgroup video
+ * @{
+ */
+
 #include <ascii-chat/video/ascii/simd/cells.h>
 #include <ascii-chat/video/terminal/ansi.h>
 
@@ -109,3 +119,5 @@ const simd_cells_t *simd_cells_backend(void) {
 #endif
   return &simd_cells_scalar;
 }
+
+/** @} */

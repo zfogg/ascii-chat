@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file crypto/gpg/export.h
- * @brief GPG public key export interface
+ * @file
  * @ingroup crypto
+ */
+
+/**
+ * @brief GPG public key export interface
  * @addtogroup crypto
  * @{
  *

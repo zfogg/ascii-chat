@@ -1,3 +1,13 @@
+/**
+ * @weakgroup crypto
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup crypto
+ */
+
 #pragma once
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/buffer.h>
@@ -66,3 +76,5 @@ void crypto_record_cleanup(crypto_record_t *);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

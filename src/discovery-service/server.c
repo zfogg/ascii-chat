@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup acds_server
+ */
+
+/**
+ * @weakgroup acds_server
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define DISCOVERY_SERVICE_SERVER_SESSION_STRING_BUFFER_SIZE 49
@@ -1154,3 +1163,5 @@ static void acds_connection_closed(network_connection_t *connection,
 const network_connection_callbacks_t acds_network_callbacks = {
     acds_connection_open, acds_connection_packet, acds_connection_closing,
     acds_connection_closed};
+
+/** @} */

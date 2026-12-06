@@ -1,4 +1,13 @@
-/** @file otel.c Native telemetry lifecycle and ascii-chat instrumentation. */
+/**
+ * @file
+ * @ingroup telemetry
+ */
+
+/**
+ * @weakgroup telemetry
+ * @{
+ */
+
 #define ASCIICHAT_OTEL_IMPLEMENTATION
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -1039,3 +1048,5 @@ void ascii_otel_sqlite_catalog(sqlite3 *db,
     log_warn("Could not attach SQLite telemetry");
   release();
 }
+
+/** @} */

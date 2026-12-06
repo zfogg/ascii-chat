@@ -1,3 +1,13 @@
+/**
+ * @weakgroup client_connection
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup client_connection
+ */
+
 #pragma once
 
 #include "connection.h"
@@ -23,3 +33,5 @@ asciichat_error_t client_connection_checkpoint(const char *stage);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

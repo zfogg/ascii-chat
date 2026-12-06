@@ -1,7 +1,12 @@
 /**
- * @file crypto/gpg/export.c
+ * @file
  * @ingroup crypto
  * @brief GPG public key export implementation
+ */
+
+/**
+ * @weakgroup crypto
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -505,3 +510,5 @@ int gpg_get_public_key(const char *key_id, uint8_t *public_key_out,
   log_debug("Extracted Ed25519 public key from GPG agent via READKEY command");
   return 0;
 }
+
+/** @} */

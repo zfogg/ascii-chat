@@ -1,3 +1,13 @@
+/**
+ * @weakgroup keys
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup keys
+ */
+
 #pragma once
 
 #include <ascii-chat/asciichat_errno.h>
@@ -32,3 +42,5 @@ asciichat_error_t keymask_render(const uint8_t digest[KEYMASK_DIGEST_SIZE],
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

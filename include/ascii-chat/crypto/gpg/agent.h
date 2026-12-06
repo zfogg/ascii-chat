@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file crypto/gpg/agent.h
- * @brief GPG agent connection and communication interface
+ * @file
  * @ingroup crypto
+ */
+
+/**
+ * @brief GPG agent connection and communication interface
  * @addtogroup crypto
  * @{
  *

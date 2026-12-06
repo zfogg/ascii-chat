@@ -1,3 +1,13 @@
+/**
+ * @weakgroup network
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup network
+ */
+
 #pragma once
 #include <ascii-chat/network/connection.h>
 #include <ascii-chat/network/negotiation.h>
@@ -53,3 +63,5 @@ network_connection_establish(const network_establish_config_t *config,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup audio
+ */
+
+/**
+ * @weakgroup audio
+ * @{
+ */
+
 #include <ascii-chat/audio/recording.h>
 #include <ascii-chat/common/sync.h>
 #include <libplatform/memory.h>
@@ -156,3 +166,5 @@ void audio_recording_read(audio_recording_t *recording, float *samples,
   }
   static_mutex_unlock(&recording_mutex);
 }
+
+/** @} */

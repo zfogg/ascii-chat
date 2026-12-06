@@ -1,10 +1,15 @@
 /**
- * @file network/websocket/callback_timing.c
- * @brief WebSocket callback timing instrumentation implementation
+ * @file
  * @ingroup network
+ * @brief WebSocket callback timing instrumentation implementation
  *
  * Implements callback timing tracking for diagnosing WebSocket performance
  * issues.
+ */
+
+/**
+ * @weakgroup network
+ * @{
  */
 
 #include <ascii-chat/log/log.h>
@@ -156,3 +161,5 @@ void websocket_callback_timing_reset(void) {
                    UINT64_MAX);
   atomic_store_u64(&g_ws_callback_timing.receive.min_interval_ns, UINT64_MAX);
 }
+
+/** @} */

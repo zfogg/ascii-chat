@@ -1,5 +1,11 @@
 /**
- * @file network/websocket/callback_profiler.h
+ * @weakgroup network
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup network
  * @brief ⏱️ Profiling instrumentation for libwebsockets callbacks
  *
  * Tracks callback frequency, execution time, and data throughput for
@@ -129,3 +135,5 @@ bool lws_profiler_is_initialized(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

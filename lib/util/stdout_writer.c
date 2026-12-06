@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup util
+ */
+
+/**
+ * @weakgroup util
+ * @{
+ */
+
 #include <ascii-chat/util/stdout_writer.h>
 #include <errno.h>
 
@@ -27,3 +37,5 @@ asciichat_error_t stdout_writer_write(FILE *stream, const void *data,
   }
   return ASCIICHAT_OK;
 }
+
+/** @} */

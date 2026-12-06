@@ -1,7 +1,10 @@
 /**
- * @file networking/webrtc/turn.h
- * @brief TURN (Traversal Using Relays around NAT) Protocol Support
+ * @file
  * @ingroup webrtc
+ */
+
+/**
+ * @brief TURN (Traversal Using Relays around NAT) Protocol Support
  * @addtogroup turn
  * @{
  *

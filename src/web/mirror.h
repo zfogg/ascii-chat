@@ -1,3 +1,13 @@
+/**
+ * @weakgroup wasm_bindings
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup wasm_bindings
+ */
+
 /** Browser-facing C interface implemented in mirror.c. */
 #pragma once
 
@@ -40,3 +50,5 @@ void mirror_cleanup(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,10 +1,15 @@
 /**
- * @file formatter.c
- * @brief Groff/troff formatting utilities for man page generation
+ * @file
  * @ingroup options_manpage
+ * @brief Groff/troff formatting utilities for man page generation
  *
  * Provides utilities for generating properly formatted groff/troff output
  * for man pages.
+ */
+
+/**
+ * @weakgroup options_manpage
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -107,3 +112,5 @@ void manpage_fmt_write_title(FILE *f, const char *program_name,
   fprintf(f, "\\- %s\n", manpage_fmt_escape_groff(brief_description));
   fprintf(f, "\n");
 }
+
+/** @} */

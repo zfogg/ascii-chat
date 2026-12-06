@@ -1,8 +1,11 @@
 /**
- * @file log/named.h
+ * @file
+ * @ingroup logging
+ */
+
+/**
  * @brief Format named objects in log messages (replaces hex addresses with
  * type/name descriptions)
- * @ingroup logging
  * @addtogroup logging
  * @{
  *

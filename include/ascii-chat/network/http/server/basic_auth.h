@@ -1,3 +1,13 @@
+/**
+ * @weakgroup http_transport
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup http_transport
+ */
+
 #pragma once
 
 #include <ascii-chat/asciichat_errno.h>
@@ -38,3 +48,5 @@ void http_basic_credentials_clear(http_basic_credentials_t *credentials);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

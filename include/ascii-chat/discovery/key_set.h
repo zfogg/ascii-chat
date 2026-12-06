@@ -1,3 +1,13 @@
+/**
+ * @weakgroup acds_identity
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup acds_identity
+ */
+
 #pragma once
 #include <ascii-chat/common/limits.h>
 #include <ascii-chat/network/acip/acds.h>
@@ -31,3 +41,5 @@ asciichat_error_t acds_create_key_set_collect(acds_create_key_set_t *set,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

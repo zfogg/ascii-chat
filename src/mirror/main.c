@@ -1,5 +1,5 @@
 /**
- * @file mirror/main.c
+ * @file
  * @ingroup mirror
  * @brief Local media mirror mode: view webcam or media files as ASCII art
  * without network
@@ -209,6 +209,11 @@
  * @see lib/video/palette.h - ASCII palette types
  */
 
+/**
+ * @weakgroup mirror
+ * @{
+ */
+
 #include <ascii-chat/tui/notice.h>
 
 #include "main.h"
@@ -333,3 +338,5 @@ int mirror_main(void) {
 
   return (int)result;
 }
+
+/** @} */

@@ -1,3 +1,13 @@
+/**
+ * @weakgroup network
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup network
+ */
+
 #include <ascii-chat/network/acip/settings.h>
 #include <ascii-chat/video/ascii/common.h>
 #pragma once
@@ -157,3 +167,5 @@ typedef struct client_info {
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

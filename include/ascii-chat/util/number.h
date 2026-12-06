@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file util/number.h
- * @brief 🔢 Number Formatting and Conversion Utilities
+ * @file
  * @ingroup util
+ */
+
+/**
+ * @brief 🔢 Number Formatting and Conversion Utilities
  * @addtogroup util
  * @{
  *

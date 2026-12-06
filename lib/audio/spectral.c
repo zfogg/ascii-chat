@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup audio
+ */
+
+/**
+ * @weakgroup audio
+ * @{
+ */
+
 #include <ascii-chat/audio/spectral.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/sync.h>
@@ -332,3 +342,5 @@ const float *spectral_spectrum(const spectral_processor_t *p, size_t *bins) {
 float spectral_pitch_hz(const spectral_processor_t *p) {
   return p ? p->pitch_hz : 0;
 }
+
+/** @} */

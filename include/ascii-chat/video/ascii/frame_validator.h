@@ -1,3 +1,13 @@
+/**
+ * @weakgroup video
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup video
+ */
+
 #ifndef FRAME_VALIDATOR_H
 #define FRAME_VALIDATOR_H
 
@@ -40,3 +50,5 @@ size_t frame_get_valid_end(const char *frame_data, size_t frame_size);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

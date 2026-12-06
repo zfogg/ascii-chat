@@ -1,6 +1,12 @@
 /**
- * @file network/update_checker.c
+ * @file
+ * @ingroup network
  * @brief Update checker implementation with GitHub API and cache management
+ */
+
+/**
+ * @weakgroup network
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -624,3 +630,5 @@ asciichat_error_t update_check_startup(update_check_result_t *result) {
 
   return ASCIICHAT_OK;
 }
+
+/** @} */

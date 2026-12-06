@@ -1,3 +1,13 @@
+/**
+ * @weakgroup module_ui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup module_ui
+ */
+
 #pragma once
 #include <ascii-chat/ui/popup.h>
 
@@ -41,3 +51,5 @@ void ui_help_keys(char *output, size_t capacity, const char *keys);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

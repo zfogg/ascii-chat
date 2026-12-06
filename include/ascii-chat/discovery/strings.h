@@ -1,7 +1,13 @@
+/**
+ * @weakgroup acds_strings
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file acds/strings.h
+ * @file
+ * @ingroup acds_strings
  * @brief Session string generation and validation for discovery service
  *
  * Generates and validates memorable session strings in the format:
@@ -109,3 +115,5 @@ void acds_strings_destroy(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

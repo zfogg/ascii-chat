@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup network
+ */
+
+/**
+ * @weakgroup network
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define NETWORK_CONNECTION_PEER_BUFFER_SIZE 256
@@ -1015,3 +1024,5 @@ network_connection_run(network_connection_t *c,
   connection_receive(c);
   return c->result;
 }
+
+/** @} */

@@ -1,3 +1,13 @@
+/**
+ * @weakgroup acds_protocol
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup acds_protocol
+ */
+
 #pragma once
 
 #ifdef __cplusplus
@@ -18,3 +28,5 @@ extern "C" {
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

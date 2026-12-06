@@ -1,6 +1,12 @@
 /**
- * @file wav_writer.c
+ * @file
+ * @ingroup audio
  * @brief Simple WAV file writer implementation for audio debugging
+ */
+
+/**
+ * @weakgroup audio
+ * @{
  */
 
 #include <ascii-chat/audio/wav_writer.h>
@@ -154,3 +160,5 @@ bool wav_dump_enabled(void) {
   const char *env = SAFE_GETENV("ASCIICHAT_DUMP_AUDIO");
   return env && (strcmp(env, "1") == 0 || strcmp(env, "true") == 0);
 }
+
+/** @} */

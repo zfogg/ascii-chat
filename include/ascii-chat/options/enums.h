@@ -1,7 +1,12 @@
 /**
- * @file enums.h
- * @brief Option enum value definitions - single source of truth
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Option enum value definitions - single source of truth
  *
  * Defines all enum values for options in one place so they can be used by:
  * - Option parsers
@@ -158,3 +163,5 @@ bool options_is_enum_option(const char *option_name);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

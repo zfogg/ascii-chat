@@ -1,7 +1,7 @@
 /**
- * @file actions.c
- * @brief Action option callbacks for ascii-chat
+ * @file
  * @ingroup options
+ * @brief Action option callbacks for ascii-chat
  *
  * Action options are deferred until after all options are fully parsed and
  * initialized. This ensures that options like --width and --height are properly
@@ -10,6 +10,11 @@
  *
  * Examples: --list-webcams, --list-microphones, --list-speakers,
  * --show-capabilities
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -800,3 +805,5 @@ option_action_fn options_action_callback(const char *name, bool immediate) {
   }
   return NULL;
 }
+
+/** @} */

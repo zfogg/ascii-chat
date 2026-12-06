@@ -1,5 +1,6 @@
 /**
- * @file lib/util/display.c
+ * @file
+ * @ingroup util
  * @brief Display width and centering utilities implementation
  */
 

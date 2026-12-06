@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup keys
+ */
+
+/**
+ * @weakgroup keys
+ * @{
+ */
+
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/key_identity/display.h>
 #include <ascii-chat/crypto/key_identity/keymask.h>
@@ -94,3 +104,5 @@ void key_identity_announce(const char *label, const public_key_t *key) {
       ASCIICHAT_OK)
     NOTICE_ANNOUNCE(label, "%s", identity);
 }
+
+/** @} */

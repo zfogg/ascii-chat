@@ -1,12 +1,14 @@
 /**
+ * @file
+ * @ingroup logging
+ */
+
+/**
  * @defgroup logging Logging System
  * @ingroup module_core
  * @brief 📝 Logging API with multiple log levels and terminal output control
  *
- * @file log.h
  * @brief 📝 Logging API with multiple log levels and terminal output control
- * @ingroup logging
- * @addtogroup logging
  * @{
  *
  * This header provides a comprehensive logging system with:
@@ -751,27 +753,39 @@ asciichat_error_t log_net_message(struct acip_transport *transport,
  * @{
  */
 
-/** @brief Rate-limited DEV logging */
+/** @brief Rate-limited DEV logging
+ * @ingroup logging
+ */
 #define log_dev_every(interval_us, fmt, ...)                                   \
   log_every(DEV, interval_us, fmt, ##__VA_ARGS__)
 
-/** @brief Rate-limited DEBUG logging */
+/** @brief Rate-limited DEBUG logging
+ * @ingroup logging
+ */
 #define log_debug_every(interval_us, fmt, ...)                                 \
   log_every(DEBUG, interval_us, fmt, ##__VA_ARGS__)
 
-/** @brief Rate-limited INFO logging */
+/** @brief Rate-limited INFO logging
+ * @ingroup logging
+ */
 #define log_info_every(interval_us, fmt, ...)                                  \
   log_every(INFO, interval_us, fmt, ##__VA_ARGS__)
 
-/** @brief Rate-limited WARN logging */
+/** @brief Rate-limited WARN logging
+ * @ingroup logging
+ */
 #define log_warn_every(interval_us, fmt, ...)                                  \
   log_every(WARN, interval_us, fmt, ##__VA_ARGS__)
 
-/** @brief Rate-limited ERROR logging */
+/** @brief Rate-limited ERROR logging
+ * @ingroup logging
+ */
 #define log_error_every(interval_us, fmt, ...)                                 \
   log_every(ERROR, interval_us, fmt, ##__VA_ARGS__)
 
-/** @brief Rate-limited FATAL logging */
+/** @brief Rate-limited FATAL logging
+ * @ingroup logging
+ */
 #define log_fatal_every(interval_us, fmt, ...)                                 \
   log_every(FATAL, interval_us, fmt, ##__VA_ARGS__)
 
@@ -865,22 +879,34 @@ asciichat_error_t log_net_message(struct acip_transport *transport,
  * @{
  */
 
-/** @brief Log DEV message every nth call */
+/** @brief Log DEV message every nth call
+ * @ingroup logging
+ */
 #define log_dev_nth(n, fmt, ...) log_nth(DEV, n, fmt, ##__VA_ARGS__)
 
-/** @brief Log DEBUG message every nth call */
+/** @brief Log DEBUG message every nth call
+ * @ingroup logging
+ */
 #define log_debug_nth(n, fmt, ...) log_nth(DEBUG, n, fmt, ##__VA_ARGS__)
 
-/** @brief Log INFO message every nth call */
+/** @brief Log INFO message every nth call
+ * @ingroup logging
+ */
 #define log_info_nth(n, fmt, ...) log_nth(INFO, n, fmt, ##__VA_ARGS__)
 
-/** @brief Log WARN message every nth call */
+/** @brief Log WARN message every nth call
+ * @ingroup logging
+ */
 #define log_warn_nth(n, fmt, ...) log_nth(WARN, n, fmt, ##__VA_ARGS__)
 
-/** @brief Log ERROR message every nth call */
+/** @brief Log ERROR message every nth call
+ * @ingroup logging
+ */
 #define log_error_nth(n, fmt, ...) log_nth(ERROR, n, fmt, ##__VA_ARGS__)
 
-/** @brief Log FATAL message every nth call */
+/** @brief Log FATAL message every nth call
+ * @ingroup logging
+ */
 #define log_fatal_nth(n, fmt, ...) log_nth(FATAL, n, fmt, ##__VA_ARGS__)
 
 /** @} */
@@ -890,22 +916,34 @@ asciichat_error_t log_net_message(struct acip_transport *transport,
  * @{
  */
 
-/** @brief Log DEV message exactly once */
+/** @brief Log DEV message exactly once
+ * @ingroup logging
+ */
 #define log_dev_once(fmt, ...) log_once(DEV, fmt, ##__VA_ARGS__)
 
-/** @brief Log DEBUG message exactly once */
+/** @brief Log DEBUG message exactly once
+ * @ingroup logging
+ */
 #define log_debug_once(fmt, ...) log_once(DEBUG, fmt, ##__VA_ARGS__)
 
-/** @brief Log INFO message exactly once */
+/** @brief Log INFO message exactly once
+ * @ingroup logging
+ */
 #define log_info_once(fmt, ...) log_once(INFO, fmt, ##__VA_ARGS__)
 
-/** @brief Log WARN message exactly once */
+/** @brief Log WARN message exactly once
+ * @ingroup logging
+ */
 #define log_warn_once(fmt, ...) log_once(WARN, fmt, ##__VA_ARGS__)
 
-/** @brief Log ERROR message exactly once */
+/** @brief Log ERROR message exactly once
+ * @ingroup logging
+ */
 #define log_error_once(fmt, ...) log_once(ERROR, fmt, ##__VA_ARGS__)
 
-/** @brief Log FATAL message exactly once */
+/** @brief Log FATAL message exactly once
+ * @ingroup logging
+ */
 #define log_fatal_once(fmt, ...) log_once(FATAL, fmt, ##__VA_ARGS__)
 
 /** @} */
@@ -923,6 +961,7 @@ asciichat_error_t log_net_message(struct acip_transport *transport,
 
 /* Forward declaration - full definition in log/mmap.h */
 struct log_mmap_config;
+/** @ingroup logging */
 typedef struct log_mmap_config log_mmap_config_t;
 
 /**
@@ -1073,6 +1112,7 @@ const char *get_level_string_padded(log_level_t level);
 // Captures call site (file, line, function) for better debugging
 void log_console_impl(log_level_t level, const char *file, int line,
                       const char *func, const char *message);
+/** @ingroup logging */
 #define log_console(level, message)                                            \
   log_console_impl((level), __FILE__, __LINE__, __func__, (message))
 

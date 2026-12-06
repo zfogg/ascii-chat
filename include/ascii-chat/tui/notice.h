@@ -1,3 +1,13 @@
+/**
+ * @weakgroup tui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup tui
+ */
+
 #pragma once
 
 #include <ascii-chat/asciichat_errno.h>
@@ -102,3 +112,5 @@ void ui_notice_flush_snapshot(int fd, const void *snapshot);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

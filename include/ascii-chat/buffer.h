@@ -1,3 +1,13 @@
+/**
+ * @weakgroup buffer
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup buffer
+ */
+
 #pragma once
 #include <ascii-chat/buffer/budget.h>
 
@@ -141,3 +151,5 @@ buffer_domain_t *buffer_control_domain(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

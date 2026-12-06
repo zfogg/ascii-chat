@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup session
+ */
+
+/**
+ * @weakgroup session
+ * @{
+ */
+
 #include "session/av_state.h"
 #include <ascii-chat/common.h>
 #include <ascii-chat/debug/named.h>
@@ -63,3 +73,5 @@ void session_av_state_finish_stop(session_av_state_t *state) {
   if (state)
     atomic_store_int(&state->phase, SESSION_AV_STATE_IDLE);
 }
+
+/** @} */

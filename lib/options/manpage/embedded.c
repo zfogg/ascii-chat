@@ -1,10 +1,15 @@
 /**
- * @file embedded_resources.c
+ * @file
+ * @ingroup options_manpage
  * @brief Embedded resource access implementation
- * @ingroup common
  *
  * Provides runtime access to embedded or filesystem-based resources
  * based on build configuration.
+ */
+
+/**
+ * @weakgroup options_manpage
+ * @{
  */
 
 #include <ascii-chat/common.h>
@@ -104,3 +109,5 @@ void release_manpage_resources(FILE *file) {
   }
 #endif
 }
+
+/** @} */

@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup video
+ */
+
+/**
+ * @weakgroup video
+ * @{
+ */
 
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define TEST_PATTERN_GRADIENT_INTERVALS 4096
@@ -274,3 +283,5 @@ asciichat_error_t test_pattern_render_at(test_pattern_t *p, int index,
   render_test_label(p->image);
   return ASCIICHAT_OK;
 }
+
+/** @} */

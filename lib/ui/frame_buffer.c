@@ -1,10 +1,16 @@
 #include <ascii-chat/ui/text.h>
 #include <ascii-chat/util/string.h>
 /**
- * @file ui/frame_buffer.c
+ * @file
+ * @ingroup module_ui
  * @brief Buffered terminal frame rendering implementation
  *
  * Accumulates terminal output into a growable buffer and flushes atomically.
+ */
+
+/**
+ * @weakgroup module_ui
+ * @{
  */
 
 #include "ascii-chat/common.h"
@@ -283,3 +289,5 @@ int frame_buffer_render_centered(frame_buffer_t *buf, const char *text,
 
   return padding;
 }
+
+/** @} */

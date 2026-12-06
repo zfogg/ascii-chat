@@ -1,8 +1,13 @@
 /**
- * @file crypto/keys/keys.c
+ * @file
  * @ingroup keys
  * @brief 🔑 High-level key management interface with SSH, GPG, and HTTPS key
  * support
+ */
+
+/**
+ * @weakgroup keys
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -850,3 +855,5 @@ asciichat_error_t hex_decode(const char *hex, uint8_t *output,
 
   return ASCIICHAT_OK;
 }
+
+/** @} */

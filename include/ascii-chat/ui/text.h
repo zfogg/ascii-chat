@@ -1,3 +1,13 @@
+/**
+ * @weakgroup module_ui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup module_ui
+ */
+
 #pragma once
 
 /** Extra clipping storage for ellipsis, ANSI resets, and the terminating NUL.
@@ -28,3 +38,5 @@ const char *ui_text_color_prefix(log_color_t color);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

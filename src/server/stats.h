@@ -1,7 +1,12 @@
+/**
+ * @weakgroup server_stats
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file server/stats.h
+ * @file
  * @ingroup server_stats
  * @brief Server performance statistics tracking
  *
@@ -71,3 +76,5 @@ int stats_init(void);
 void stats_cleanup(void);
 void update_server_stats(void);
 void log_server_stats(void);
+
+/** @} */

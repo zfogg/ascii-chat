@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup tui
+ */
+
+/**
+ * @weakgroup tui
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define TUI_SYNC_NAME_BUFFER_SIZE 256
@@ -816,3 +825,5 @@ keyboard_key_t ui_sync_handle_key(keyboard_key_t key) { return key; }
 void ui_sync_render(terminal_size_t size) { (void)size; }
 int ui_sync_output_fd(void) { return -1; }
 #endif
+
+/** @} */

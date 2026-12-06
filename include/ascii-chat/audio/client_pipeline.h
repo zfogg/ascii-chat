@@ -1,7 +1,12 @@
 /**
- * @file client_pipeline.h
- * @brief Unified client-side audio processing pipeline
+ * @weakgroup audio
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup audio
+ * @brief Unified client-side audio processing pipeline
  *
  * This header provides a complete audio processing pipeline for ascii-chat
  * clients, integrating WebRTC AEC3 (production-grade echo cancellation),
@@ -443,3 +448,5 @@ void client_audio_pipeline_reset(client_audio_pipeline_t *pipeline);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,5 +1,5 @@
 /**
- * @file crypto/keys/validation.c
+ * @file
  * @ingroup keys
  * @brief ✅ Cryptographic key validation: fingerprint computation, format
  * checking, and trust verification

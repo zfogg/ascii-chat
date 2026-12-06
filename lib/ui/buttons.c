@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup module_ui
+ */
+
+/**
+ * @weakgroup module_ui
+ * @{
+ */
+
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/ui/buttons.h>
 #include <ascii-chat/util/display.h>
@@ -81,3 +91,5 @@ void ui_buttons_render(frame_buffer_t *out, int row, int left, int width,
     col += length + 3;
   }
 }
+
+/** @} */

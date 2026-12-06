@@ -1,7 +1,13 @@
+/**
+ * @weakgroup acds_database
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file acds/database.h
+ * @file
+ * @ingroup acds_database
  * @brief 💾 SQLite-based session management for discovery service
  * @internal
  *
@@ -342,3 +348,5 @@ asciichat_error_t database_session_update_host_with_transport(
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

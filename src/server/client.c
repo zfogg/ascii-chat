@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup server_client
+ */
+
+/**
+ * @weakgroup server_client
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define SERVER_CLIENT_PRETTY_BUFFER_SIZE 64
@@ -1425,3 +1434,5 @@ void process_decrypted_packet(client_info_t *client, packet_type_t type, void *d
     log_error("DISPATCH_HANDLER: type=%d, handler returned", type);
   }
 }
+
+/** @} */

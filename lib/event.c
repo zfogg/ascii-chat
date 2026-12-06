@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup platform
+ */
+
+/**
+ * @weakgroup platform
+ * @{
+ */
+
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/network/event.h>
@@ -886,3 +896,5 @@ asciichat_error_t platform_event_stream_peer(platform_event_stream_t *stream,
   *length = (socklen_t)size;
   return status < 0 ? event_error(status, "Get stream peer") : ASCIICHAT_OK;
 }
+
+/** @} */

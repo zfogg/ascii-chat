@@ -1,5 +1,11 @@
 /**
- * @file network/rate_limit/rate_limit.h
+ * @weakgroup network
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup network
  * @brief 🚦 Rate limiting API with pluggable backends
  *
  * Supports two backends:
@@ -226,3 +232,5 @@ const char *rate_limiter_event_type_string(rate_event_type_t event_type);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

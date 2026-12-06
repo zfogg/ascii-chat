@@ -1,5 +1,10 @@
 /**
- * @file server/render.h
+ * @weakgroup server_render
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup server_render
  * @brief Per-client rendering threads with rate limiting
  */
@@ -23,3 +28,5 @@ asciichat_error_t stop_client_render_threads(client_info_t *client);
 // Audio mixing runs at 100 Hz, while each outgoing 960-sample Opus frame at
 // 48 kHz is queued every 20 ms.
 #define AUDIO_PACKET_FPS 50
+
+/** @} */

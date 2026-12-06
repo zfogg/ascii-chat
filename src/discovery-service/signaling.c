@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup acds_signaling
+ */
+
+/**
+ * @weakgroup acds_signaling
+ * @{
+ */
+
 /* Discovery signaling through pinned connection-registry visits.
  * Sends run outside the registry mutex while participant state remains alive.
  */
@@ -304,3 +314,5 @@ asciichat_error_t signaling_broadcast(sqlite3 *db,
 
   return ASCIICHAT_OK;
 }
+
+/** @} */

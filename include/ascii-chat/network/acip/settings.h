@@ -1,3 +1,13 @@
+/**
+ * @weakgroup acip
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup acip
+ */
+
 #pragma once
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -75,3 +85,5 @@ asciichat_error_t acip_settings_send(acip_transport_t *transport,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

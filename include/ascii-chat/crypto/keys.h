@@ -1,11 +1,14 @@
 #pragma once
 
 /**
- * @file crypto/keys.h
- * @defgroup keys Key Management
- * @brief SSH key, GPG key, and key validation APIs
+ * @file
  * @ingroup keys
- * @addtogroup keys
+ */
+
+/**
+ * @defgroup keys Key Management
+ * @ingroup crypto
+ * @brief SSH key, GPG key, and key validation APIs
  * @{
  *
  * This header provides a unified interface for parsing SSH, GPG, and X25519

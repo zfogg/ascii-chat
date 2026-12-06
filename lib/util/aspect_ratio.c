@@ -1,8 +1,13 @@
 /**
- * @file util/aspect_ratio.c
+ * @file
  * @ingroup util
  * @brief 📐 Terminal cell aspect ratio calculations for accurate image
  * dimension scaling
+ */
+
+/**
+ * @weakgroup util
+ * @{
  */
 
 #include <ascii-chat/common.h>
@@ -206,3 +211,5 @@ void calculate_fit_dimensions_pixel(int img_width, int img_height,
 
   // log_debug("  Final output: %dx%d", *out_width, *out_height);
 }
+
+/** @} */

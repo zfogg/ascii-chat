@@ -1,3 +1,13 @@
+/**
+ * @weakgroup session
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup session
+ */
+
 #pragma once
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -36,3 +46,5 @@ void session_settings_to_options(const session_settings_t *settings, options_t *
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

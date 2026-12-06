@@ -1,3 +1,13 @@
+/**
+ * @weakgroup quic_transport
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup quic_transport
+ */
+
 #pragma once
 
 #include <ascii-chat/network/acip/traffic.h>
@@ -42,3 +52,5 @@ asciichat_error_t quic_stream_read(quic_stream_reader_t *reader,
 /** Accept a clean FIN only at a packet boundary after a complete preamble. */
 asciichat_error_t quic_stream_finish(quic_stream_reader_t *reader);
 void quic_stream_reset(quic_stream_reader_t *reader);
+
+/** @} */

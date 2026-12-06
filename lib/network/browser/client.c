@@ -22,8 +22,14 @@ static client_state_t *client_state(browser_transport_t *transport);
 bool browser_client_ready(browser_transport_t *transport);
 
 /**
- * @file client_wasm.c
+ * @file
+ * @ingroup wasm_bindings
  * @brief WASM entry point for ascii-chat client mode
+ */
+
+/**
+ * @weakgroup wasm_bindings
+ * @{
  */
 
 #include <stdint.h>
@@ -956,3 +962,5 @@ asciichat_error_t browser_client_decode_frame_data(const void *encoded,
                      "Invalid browser frame decompression bounds");
   return decompress_data_exact(encoded, encoded_length, output, output_length);
 }
+
+/** @} */

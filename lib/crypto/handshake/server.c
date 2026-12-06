@@ -1,7 +1,12 @@
 /**
- * @file crypto/handshake/server.c
+ * @file
  * @ingroup handshake
  * @brief Server-side handshake protocol implementation
+ */
+
+/**
+ * @weakgroup handshake
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -760,3 +765,5 @@ asciichat_error_t crypto_handshake_server_complete(
 
   return ASCIICHAT_OK;
 }
+
+/** @} */

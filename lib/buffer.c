@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup buffer
+ */
+
+/**
+ * @weakgroup buffer
+ * @{
+ */
+
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/debug/named.h>
@@ -466,3 +476,5 @@ buffer_domain_t *buffer_control_domain(void) {
   buffer_system_init();
   return control_domain;
 }
+
+/** @} */

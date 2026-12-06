@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup tui
+ */
+
+/**
+ * @weakgroup tui
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define TUI_ERROR_POPUP_WRAPPED_BUFFER_SIZE 65536
@@ -513,3 +522,5 @@ void ui_error_popup_flush(void) {
     platform_write_all(g_final_fd, g_final_output, g_final_length);
   g_final_length = 0;
 }
+
+/** @} */

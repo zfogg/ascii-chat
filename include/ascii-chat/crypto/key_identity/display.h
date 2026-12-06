@@ -1,3 +1,13 @@
+/**
+ * @weakgroup keys
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup keys
+ */
+
 #pragma once
 
 #include <ascii-chat/asciichat_errno.h>
@@ -31,3 +41,5 @@ void key_identity_announce(const char *label, const public_key_t *key);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

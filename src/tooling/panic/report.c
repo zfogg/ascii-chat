@@ -1,11 +1,16 @@
 /**
- * @file tooling/panic/report.c
- * @ingroup tooling
+ * @file
+ * @ingroup panic
  * @brief Command-line tool for crash report analysis and summarization
  *
  * Generates and summarizes crash reports from instrumentation runtime logs.
  * Analyzes instrumentation traces to identify error patterns and provide
  * diagnostic information.
+ */
+
+/**
+ * @weakgroup panic
+ * @{
  */
 
 // SPDX-License-Identifier: MIT
@@ -669,3 +674,5 @@ cleanup:
   log_destroy();
   return exit_code;
 }
+
+/** @} */

@@ -6,7 +6,7 @@
 #include <ascii-chat/network/errors.h>
 #include <ascii-chat/otel.h>
 /**
- * @file client/capture.c
+ * @file
  * @ingroup client_capture
  * @brief 📹 Client webcam capture: dedicated capture thread with frame rate
  * limiting and network transmission
@@ -98,6 +98,12 @@
  * @author Zachary Fogg <me@zfo.gg>
  * @date 2025
  */
+
+/**
+ * @weakgroup client_capture
+ * @{
+ */
+
 #include "../main.h" // Global exit API
 #include "audio.h"
 #include "main.h"
@@ -625,3 +631,5 @@ void *capture_get_media_source(void) {
 session_capture_ctx_t *capture_get_context(void) {
   return g_capture_capture_ctx;
 }
+
+/** @} */

@@ -1,8 +1,14 @@
 #include "mirror.h"
 #include "common/font.h"
 /**
- * @file mirror_wasm.c
+ * @file
+ * @ingroup wasm_bindings
  * @brief WASM entry point for ascii-chat mirror mode
+ */
+
+/**
+ * @weakgroup wasm_bindings
+ * @{
  */
 
 #include <emscripten.h>
@@ -424,3 +430,5 @@ char *mirror_render_audio_visualization(mirror_render_context_t *context,
   }
   return text;
 }
+
+/** @} */

@@ -1,10 +1,15 @@
 /**
- * @file mmap.c
- * @brief Lock-free memory-mapped text logging implementation
+ * @file
  * @ingroup logging
+ * @brief Lock-free memory-mapped text logging implementation
  *
  * Writes human-readable log text directly to a memory-mapped file.
  * On crash, the log file is immediately readable with cat/tail.
+ */
+
+/**
+ * @weakgroup logging
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -516,3 +521,5 @@ void log_mmap_rotate(void) {
   /* Sync after rotation */
   platform_mmap_sync(&g_mmap_log.mmap, true);
 }
+
+/** @} */

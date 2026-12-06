@@ -1,7 +1,12 @@
 /**
- * @file discovery/nat.c
- * @brief NAT quality detection for discovery mode host selection
+ * @file
  * @ingroup discovery
+ * @brief NAT quality detection for discovery mode host selection
+ */
+
+/**
+ * @weakgroup discovery
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -404,3 +409,5 @@ const char *nat_type_to_string(acip_nat_type_t type) {
     return "Unknown";
   }
 }
+
+/** @} */

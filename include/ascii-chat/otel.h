@@ -1,8 +1,13 @@
+/**
+ * @weakgroup telemetry
+ * @{
+ */
+
 #pragma once
 
-/** @file otel.h
- * @brief Internal telemetry integration.
- * @internal
+/**
+ * @file
+ * @ingroup telemetry
  */
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/stats/stats.h>
@@ -146,3 +151,5 @@ int ascii_otel_sqlite_prepare(sqlite3 *db, const char *sql,
 #define ascii_otel_init(mode, argc, argv)                                      \
   ((void)(mode), (void)(argc), (void)(argv), ASCIICHAT_OK)
 #endif
+
+/** @} */

@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup server_render
+ */
+
+/**
+ * @weakgroup server_render
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define SERVER_RENDER_THREAD_DISPLAY_NAME_BUFFER_SIZE 64
@@ -1182,3 +1191,5 @@ asciichat_error_t stop_client_render_threads(client_info_t *client) {
   }
   return ASCIICHAT_OK;
 }
+
+/** @} */

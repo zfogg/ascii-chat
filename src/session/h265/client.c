@@ -3,8 +3,14 @@
  * `encoder`, `source_type`, `source_location`, `current_width` before passing
  * it on; consumers read the values during the operation and return ownership
  * only where the member contract explicitly says they do.
- * @file session/h265/client.c
+ * @file
+ * @ingroup session
  * @brief Client-side H.265 media capture and encoding pipeline
+ */
+
+/**
+ * @weakgroup session
+ * @{
  */
 
 #include "client.h"
@@ -162,3 +168,5 @@ void h265_client_get_stats(h265_client_context_t *ctx, uint64_t *total_frames,
 
   h265_encoder_get_stats(ctx->encoder, total_frames, keyframes, avg_bitrate);
 }
+
+/** @} */

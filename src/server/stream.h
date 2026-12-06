@@ -1,5 +1,10 @@
 /**
- * @file server/stream.h
+ * @weakgroup server_stream
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup server_stream
  * @brief Multi-client video mixing and ASCII frame generation
  */
@@ -31,3 +36,5 @@ bool any_clients_sending_video(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

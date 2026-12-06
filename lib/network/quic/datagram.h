@@ -1,3 +1,13 @@
+/**
+ * @weakgroup quic_transport
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup quic_transport
+ */
+
 #pragma once
 
 #include <ascii-chat/asciichat_errno.h>
@@ -62,3 +72,5 @@ asciichat_error_t quic_datagram_read(quic_datagram_reader_t *reader,
                                      uint8_t **out, size_t *out_length);
 void quic_datagram_expire(quic_datagram_reader_t *reader, uint64_t now_ns);
 void quic_datagram_reset(quic_datagram_reader_t *reader);
+
+/** @} */

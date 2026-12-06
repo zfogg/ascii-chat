@@ -1,3 +1,8 @@
+/**
+ * @weakgroup network_discovery
+ * @{
+ */
+
 #pragma once
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -10,9 +15,9 @@
 #include <ascii-chat/common/limits.h>
 
 /**
- * @file lib/network/mdns.h
+ * @file
+ * @ingroup network_discovery network
  * @brief mDNS (Multicast DNS) service discovery for ascii-chat
- * @ingroup network
  *
  * Provides cross-platform service advertisement and discovery for LAN.
  *
@@ -203,3 +208,5 @@ int asciichat_mdns_get_socket(asciichat_mdns_t *mdns);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

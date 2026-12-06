@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup audio
+ */
+
+/**
+ * @weakgroup audio
+ * @{
+ */
+
 #include <ascii-chat/audio/visualization.h>
 
 #include <ascii-chat/common/sync.h>
@@ -291,3 +301,5 @@ char *visualization_encode(const char *cells, const unsigned char *colors,
   frame[used] = '\0';
   return frame;
 }
+
+/** @} */

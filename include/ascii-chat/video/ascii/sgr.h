@@ -1,9 +1,14 @@
+/**
+ * @weakgroup video
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file video/ascii/sgr.h
- * @brief ANSI SGR (Select Graphic Rendition) color sequence generation
+ * @file
  * @ingroup video
+ * @brief ANSI SGR (Select Graphic Rendition) color sequence generation
  */
 
 #include <stddef.h>
@@ -32,3 +37,5 @@ char *append_sgr_truecolor_fg_bg(char *dst, uint8_t fr, uint8_t fg, uint8_t fb,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

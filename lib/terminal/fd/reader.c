@@ -3,9 +3,14 @@
  * `frame_height`, `frame_width`, `line_buffer` together. The owning code
  * creates it, updates it while work is active, and releases its handles and
  * pointed-to storage before freeing the record.
- * @file terminal/fd/reader.c
+ * @file
  * @ingroup terminal_fd
  * @brief Read ANSI ASCII frames from file descriptor, chunked by height
+ */
+
+/**
+ * @weakgroup terminal_fd
+ * @{
  */
 
 #include <ascii-chat/log/log.h>
@@ -164,3 +169,5 @@ void terminal_fd_reader_destroy(terminal_fd_reader_t *reader) {
   SAFE_FREE(reader->line_buffer);
   SAFE_FREE(reader);
 }
+
+/** @} */

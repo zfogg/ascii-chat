@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup video
+ */
+
+/**
+ * @weakgroup video
+ * @{
+ */
+
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/video/face_follow.h>
 #include <ascii-chat/video/face_follow_image.h>
@@ -114,3 +124,5 @@ image_t *face_follow_image_process(face_follow_image_t **context,
   }
   return ctx->output;
 }
+
+/** @} */

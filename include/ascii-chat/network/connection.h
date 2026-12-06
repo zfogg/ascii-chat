@@ -1,3 +1,13 @@
+/**
+ * @weakgroup network
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup network
+ */
+
 #pragma once
 
 #include <ascii-chat/crypto/handshake/common.h>
@@ -162,3 +172,5 @@ asciichat_error_t network_connection_run(network_connection_t *,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

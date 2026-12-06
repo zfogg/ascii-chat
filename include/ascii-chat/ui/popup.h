@@ -1,3 +1,13 @@
+/**
+ * @weakgroup module_ui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup module_ui
+ */
+
 #pragma once
 
 #include <ascii-chat/log/log.h>
@@ -55,3 +65,5 @@ bool ui_popup_render(frame_buffer_t *output, terminal_size_t size,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

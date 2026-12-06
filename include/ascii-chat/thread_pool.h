@@ -1,9 +1,14 @@
+/**
+ * @weakgroup platform
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file thread_pool.h
+ * @file
+ * @ingroup platform
  * @brief 🧵 Generic thread pool abstraction for managing worker threads
- * @ingroup threading
  *
  * Provides a reusable thread pool implementation for managing multiple worker
  * threads with ordered cleanup support. This abstraction is used by:
@@ -314,3 +319,5 @@ asciichat_error_t thread_pool_interrupt_all(thread_pool_t *pool, int sig);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

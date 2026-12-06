@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup media
+ */
+
+/**
+ * @weakgroup media
+ * @{
+ */
+
 #include <ascii-chat/common.h>
 #include <ascii-chat/media/input.h>
 #include <ascii-chat/util/utf8.h>
@@ -96,3 +106,5 @@ asciichat_error_t media_input_normalize(const char *text, char *output,
   return used ? ASCIICHAT_OK
               : SET_ERRNO(ERROR_INVALID_PARAM, "Empty media path");
 }
+
+/** @} */

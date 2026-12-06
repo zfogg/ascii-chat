@@ -1,5 +1,6 @@
-/** @file video/ascii/neon/common.c
- * NEON pixel operations. ANSI sequence encoding lives in the shared SGR module.
+/**
+ * @file
+ * @ingroup video
  */
 #if SIMD_SUPPORT_NEON
 #include <arm_neon.h>

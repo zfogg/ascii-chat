@@ -1,6 +1,6 @@
 /**
- * @file instrument_cov.c
- * @ingroup tooling
+ * @file
+ * @ingroup panic
  * @brief SanitizerCoverage runtime hooks for code coverage tracking
  *
  * Implements the runtime interface for Clang's SanitizerCoverage
@@ -15,6 +15,11 @@
  * in post-processing and coverage report generation.
  *
  * @see include/ascii-chat/tooling/panic/instrument_log.h
+ */
+
+/**
+ * @weakgroup panic
+ * @{
  */
 
 // SPDX-License-Identifier: MIT
@@ -53,3 +58,5 @@ void __sanitizer_cov_trace_pc_guard_init(uint32_t *start, uint32_t *stop) {
     }
   }
 }
+
+/** @} */

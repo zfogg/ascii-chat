@@ -1,7 +1,12 @@
 /**
- * @file util/ip.c
+ * @file
  * @ingroup util
  * @brief 🌍 IPv4/IPv6 address parsing, validation, and formatting utilities
+ */
+
+/**
+ * @weakgroup util
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -1537,3 +1542,5 @@ int is_internet_ipv6(const char *ip) {
   // excluded
   return 1;
 }
+
+/** @} */

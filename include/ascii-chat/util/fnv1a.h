@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file util/fnv1a.h
- * @brief #️⃣ FNV-1a Hash Function Implementation
+ * @file
  * @ingroup util
+ */
+
+/**
+ * @brief #️⃣ FNV-1a Hash Function Implementation
  * @addtogroup util
  * @{
  *

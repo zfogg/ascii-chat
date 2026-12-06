@@ -1,6 +1,12 @@
+/**
+ * @weakgroup debug_util
+ * @{
+ */
+
 #pragma once
-/** @file debug_helpers.h
- * @brief Shared deadline and scheduling helpers for diagnostic reports.
+/**
+ * @file
+ * @ingroup debug_util
  */
 #include <libplatform/debug/helpers.h>
 #include <stdint.h>
@@ -17,3 +23,5 @@ void debug_report_schedule(mutex_t *mutex, cond_t *condition,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

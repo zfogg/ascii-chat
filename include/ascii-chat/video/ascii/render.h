@@ -1,3 +1,13 @@
+/**
+ * @weakgroup video
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup video
+ */
+
 #pragma once
 
 /* Existing buffer budgets in bytes, including NUL for text storage. */
@@ -114,3 +124,5 @@ outbuf_t *ascii_render_set_output_target(outbuf_t *target);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

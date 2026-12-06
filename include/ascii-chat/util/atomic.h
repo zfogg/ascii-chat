@@ -1,7 +1,12 @@
 /**
- * @file util/atomic_helpers.h
- * @brief ⚛️ Atomic operations and synchronization helpers
+ * @weakgroup util
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup util
+ * @brief ⚛️ Atomic operations and synchronization helpers
  *
  * Provides convenience macros and inline functions for common atomic
  * operations patterns used throughout the codebase.
@@ -237,3 +242,5 @@ extern "C" {
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

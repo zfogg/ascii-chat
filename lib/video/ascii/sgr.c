@@ -1,5 +1,11 @@
-/** @file video/ascii/sgr.c
- * Shared ANSI SGR encoders for scalar, SIMD, and compatibility entry points.
+/**
+ * @file
+ * @ingroup video
+ */
+
+/**
+ * @weakgroup video
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -162,3 +168,5 @@ char *image_print_color_simd(image_t *image, bool background, bool indexed,
                       indexed ? ASCII_COLOR_256 : ASCII_COLOR_TRUE, background,
                       false, simd_cells_backend());
 }
+
+/** @} */

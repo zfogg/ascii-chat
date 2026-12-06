@@ -1,4 +1,10 @@
 /**
+ * @defgroup quic_transport QUIC and WebTransport
+ * @ingroup module_network
+ * @brief QUIC streams, datagrams, HTTP/3, and WebTransport sessions.
+ */
+
+/**
  * @page topic_quic QUIC and WebTransport
  * @ingroup module_network
  * @brief Native QUIC and browser WebTransport on the shared ACIP transport layer.

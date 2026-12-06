@@ -1,5 +1,10 @@
 /**
- * @file media/render/renderer.h
+ * @weakgroup media
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup media
  * @brief Terminal-to-pixel renderer and render-file output (audio + video)
  *
@@ -107,3 +112,5 @@ asciichat_error_t render_file_destroy(render_file_ctx_t *ctx);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

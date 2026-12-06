@@ -1,7 +1,7 @@
 /**
- * @file public_api.c
- * @brief Public API functions for the options registry
+ * @file
  * @ingroup options
+ * @brief Public API functions for the options registry
  *
  * This file contains all the public-facing functions that external code
  * uses to interact with the options registry. These functions are declared
@@ -9,6 +9,11 @@
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 #include <ascii-chat/options/registry/common.h>
@@ -421,3 +426,5 @@ option_input_type_t options_registry_get_input_type(const char *option_name) {
 
   return meta->input_type;
 }
+
+/** @} */

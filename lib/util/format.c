@@ -1,8 +1,13 @@
 /**
- * @file util/format.c
+ * @file
  * @ingroup util
  * @brief 📊 Byte size formatting utilities for human-readable output (B, KB,
  * MB, GB, TB, PB, EB)
+ */
+
+/**
+ * @weakgroup util
+ * @{
  */
 
 #include <ascii-chat/util/format.h>
@@ -84,3 +89,5 @@ void format_number_compact(uint64_t value, char *out, size_t out_capacity) {
     SAFE_IGNORE_PRINTF_RESULT(safe_snprintf(out, out_capacity, "%" PRIu64 "%c",
                                             whole, suffixes[unit]));
 }
+
+/** @} */

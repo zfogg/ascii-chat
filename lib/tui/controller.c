@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup tui
+ */
+
+/**
+ * @weakgroup tui
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define TUI_CONTROLLER_LAST_TITLE_BUFFER_SIZE 512
@@ -2400,3 +2409,5 @@ asciichat_error_t ui_controller_present_retained(ui_screen_t screen, int fd,
                                                  const char *data, size_t len) {
   return present_text(screen, fd, minimum, data, len, false);
 }
+
+/** @} */

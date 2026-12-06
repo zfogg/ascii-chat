@@ -9,12 +9,18 @@
 #include <ascii-chat/discovery/database.h>
 #include <ascii-chat/stats/runtime.h>
 /**
- * @file acds/main.c
+ * @file
+ * @ingroup acds_server
  * @brief ascii-chat Discovery Service (acds) main entry point
  *
  * Discovery server for session management and WebRTC signaling using
  * ACIP binary protocol over raw TCP. Uses the server_like abstraction
  * for TCP/WebSocket/mDNS/UPnP lifecycle management.
+ */
+
+/**
+ * @weakgroup acds_server
+ * @{
  */
 
 #include <ascii-chat/crypto/key_identity/display.h>
@@ -413,3 +419,5 @@ int acds_main(void) {
   set_interrupt_callback(NULL);
   return result;
 }
+
+/** @} */

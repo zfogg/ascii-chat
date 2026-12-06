@@ -13,9 +13,14 @@
 #include <ascii-chat/stats/runtime.h>
 #include <ascii-chat/tui/input.h>
 /**
- * @file discovery/session.c
- * @brief Discovery session flow management
+ * @file
  * @ingroup discovery
+ * @brief Discovery session flow management
+ */
+
+/**
+ * @weakgroup discovery
+ * @{
  */
 
 #include <ascii-chat/tui/notice.h>
@@ -2708,3 +2713,5 @@ discovery_session_handle_host_disconnect(discovery_session_t *session,
 
   return ASCIICHAT_OK;
 }
+
+/** @} */

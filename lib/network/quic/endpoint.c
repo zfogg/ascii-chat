@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup quic_transport
+ */
+
+/**
+ * @weakgroup quic_transport
+ * @{
+ */
+
 #include "transport.h"
 #include "worker.h"
 #include <ascii-chat/common.h>
@@ -444,3 +454,5 @@ asciichat_error_t quic_endpoint_migrate(quic_endpoint_t *endpoint,
   mutex_unlock(&endpoint->lane);
   return restart != ASCIICHAT_OK ? restart : result;
 }
+
+/** @} */

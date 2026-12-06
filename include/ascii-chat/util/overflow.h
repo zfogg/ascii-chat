@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file util/overflow.h
- * @brief ✅ Safe Integer Arithmetic and Overflow Detection
+ * @file
  * @ingroup util
+ */
+
+/**
+ * @brief ✅ Safe Integer Arithmetic and Overflow Detection
  * @addtogroup util
  * @{
  *

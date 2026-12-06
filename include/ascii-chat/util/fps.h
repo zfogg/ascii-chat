@@ -1,8 +1,11 @@
 /**
- * @file fps.h
+ * @file
+ * @ingroup util
+ */
+
+/**
  * @brief ⏱️ FPS tracking utility for monitoring frame throughput across all
  * threads
- * @ingroup common
  * @addtogroup common
  * @{
  *

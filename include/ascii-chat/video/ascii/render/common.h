@@ -1,3 +1,13 @@
+/**
+ * @weakgroup video
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup video
+ */
+
 #pragma once
 #include <ascii-chat/video/ascii/render/render.h>
 
@@ -76,3 +86,5 @@ void ascii_stabilizer_halfrow(ascii_frame_t *frame, ascii_color_t mode,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

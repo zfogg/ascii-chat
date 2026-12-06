@@ -1,7 +1,7 @@
 /**
- * @file registry.c
- * @brief Master registry composition - combines all category arrays
+ * @file
  * @ingroup options
+ * @brief Master registry composition - combines all category arrays
  *
  * This file contains the master registry that combines all category-specific
  * option arrays into a single unified registry. It does not implement any
@@ -9,6 +9,11 @@
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 #include <ascii-chat/options/registry/common.h>
@@ -45,3 +50,5 @@ size_t g_registry_size = 0;
 bool g_metadata_populated = false;
 
 // Metadata is now initialized compile-time in registry entries
+
+/** @} */

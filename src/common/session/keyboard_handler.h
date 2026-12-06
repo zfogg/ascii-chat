@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file session/keyboard_handler.h
- * @brief 🎮 Keyboard input handler for interactive session controls
+ * @file
  * @ingroup session
+ */
+
+/**
+ * @brief 🎮 Keyboard input handler for interactive session controls
  * @addtogroup session
  * @{
  *

@@ -1,7 +1,11 @@
 /**
- * @file server/protocol.h
- * @ingroup server_protocol
- * @ingroup network
+ * @weakgroup server_protocol
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup server_protocol network
  * @brief Server packet processing and protocol implementation
  */
 #pragma once
@@ -42,3 +46,5 @@ asciichat_error_t handle_runtime_settings(client_info_t *client, const void *dat
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

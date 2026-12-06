@@ -19,7 +19,7 @@
 #include <ascii-chat/network/errors.h>
 #include <ascii-chat/stats/runtime.h>
 /**
- * @file server/main.c
+ * @file
  * @ingroup server_main
  * @brief 🖥️ Server main entry point: multi-client connection manager with
  * per-client rendering threads (60fps video + 172fps audio)
@@ -69,6 +69,11 @@
  * @author Zachary Fogg <me@zfo.gg>
  * @date September 2025
  * @version 2.0 (Post-Modularization)
+ */
+
+/**
+ * @weakgroup server_main
+ * @{
  */
 
 #include <ascii-chat/crypto/key_identity/display.h>
@@ -2403,3 +2408,5 @@ int server_main(void) {
   set_interrupt_callback(NULL);
   return (result == ASCIICHAT_OK) ? 0 : 1;
 }
+
+/** @} */

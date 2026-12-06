@@ -1,3 +1,13 @@
+/**
+ * @weakgroup wasm_bindings
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup wasm_bindings
+ */
+
 /** Browser-facing C interface implemented in client.c. */
 #pragma once
 
@@ -109,3 +119,5 @@ browser_client_acds_handshake_begin(browser_transport_t *transport,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

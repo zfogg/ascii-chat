@@ -1,3 +1,13 @@
+/**
+ * @weakgroup acds_protocol
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup acds_protocol
+ */
+
 #pragma once
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -85,3 +95,5 @@ asciichat_error_t acds_receive_packet(acip_transport_t *transport,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

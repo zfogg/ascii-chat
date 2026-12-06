@@ -1,5 +1,10 @@
 /**
- * @file server/client.h
+ * @weakgroup server_client
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup server_client
  * @brief Per-client state management and lifecycle orchestration
  *
@@ -100,3 +105,5 @@ void initialize_client_info(client_info_t *client);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

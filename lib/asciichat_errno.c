@@ -1,6 +1,12 @@
 /**
- * @file asciichat_errno.c
+ * @file
+ * @ingroup error
  * @brief Bounded, synchronized error stacks with allocation-free recording.
+ */
+
+/**
+ * @weakgroup error
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -1022,3 +1028,5 @@ asciichat_error_t errno_exit_code(void) {
   registry_unlock();
   return code;
 }
+
+/** @} */

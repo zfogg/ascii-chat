@@ -1,7 +1,12 @@
 /**
- * @file network/consensus/state.h
- * @brief Ring consensus state machine
+ * @weakgroup consensus
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup consensus
+ * @brief Ring consensus state machine
  */
 
 #pragma once
@@ -194,3 +199,5 @@ asciichat_error_t consensus_state_store_election(consensus_state_t *state,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup session
+ */
+
+/**
+ * @weakgroup session
+ * @{
+ */
+
 #include "session/connection.h"
 
 void session_connection_init(session_connection_t *connection,
@@ -51,3 +61,5 @@ asciichat_error_t session_connection_stop(session_connection_t *connection) {
 void session_connection_interrupt_transport(acip_transport_t *transport) {
   acip_transport_interrupt(transport);
 }
+
+/** @} */

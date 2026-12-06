@@ -1,7 +1,12 @@
 /**
- * @file discovery/negotiate.h
- * @brief Host negotiation logic for discovery mode
+ * @weakgroup discovery
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup discovery
+ * @brief Host negotiation logic for discovery mode
  *
  * Determines the initial native TCP role from local bootstrap observations.
  * Ongoing host recovery uses the shared measured handoff policy at ACDS.
@@ -98,3 +103,5 @@ asciichat_error_t negotiate_determine_result(negotiate_ctx_t *ctx);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

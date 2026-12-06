@@ -1,7 +1,7 @@
 /**
- * @file builder.c
- * @brief Implementation of options builder API
+ * @file
  * @ingroup options
+ * @brief Implementation of options builder API
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */

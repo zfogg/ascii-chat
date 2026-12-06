@@ -1,3 +1,13 @@
+/**
+ * @weakgroup wasm_bindings
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup wasm_bindings
+ */
+
 #pragma once
 #include "byte_arrays.h"
 #include <cstdint>
@@ -15,3 +25,5 @@ inline ClientPacketResult packet_result(int code, const uint8_t *data,
   result.set("bytes", binding_copy_output(data, length));
   return ClientPacketResult(result);
 }
+
+/** @} */

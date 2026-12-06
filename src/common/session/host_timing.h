@@ -1,3 +1,13 @@
+/**
+ * @weakgroup session
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup session
+ */
+
 #pragma once
 
 #include <ascii-chat/util/time.h>
@@ -16,3 +26,5 @@ static inline bool session_host_audio_due(uint64_t *deadline, uint64_t now) {
                                                     : *deadline + interval;
   return true;
 }
+
+/** @} */

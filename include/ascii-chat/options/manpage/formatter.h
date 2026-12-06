@@ -1,7 +1,12 @@
 /**
- * @file formatter.h
- * @brief Groff/troff formatting utilities for man page generation
+ * @weakgroup options_manpage
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options_manpage
+ * @brief Groff/troff formatting utilities for man page generation
  *
  * This module provides utilities for generating properly formatted groff/troff
  * output for man pages. Handles:
@@ -139,3 +144,5 @@ void manpage_fmt_write_title(FILE *f, const char *program_name,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file crypto/keys/ssh_keys.h
- * @brief SSH key parsing and validation functions
+ * @file
  * @ingroup keys
+ */
+
+/**
+ * @brief SSH key parsing and validation functions
  * @addtogroup keys
  * @{
  *
@@ -140,8 +143,6 @@ asciichat_error_t parse_ssh_private_key(const char *key_path,
  * @warning File permissions: Private key files should have restrictive
  * permissions (0600). Function warns but does not fail on overly permissive
  * permissions.
- *
- * @ingroup keys
  */
 asciichat_error_t validate_ssh_key_file(const char *key_path);
 
@@ -245,8 +246,6 @@ ed25519_to_x25519_private(const uint8_t ed25519_sk[ED25519_PRIVATE_KEY_SIZE],
  *
  * @warning Agent availability: If use_ssh_agent is true but SSH agent is not
  * available, function returns error. Check SSH agent availability before using.
- *
- * @ingroup keys
  */
 asciichat_error_t
 ed25519_sign_message(const private_key_t *key, const uint8_t *message,
@@ -274,8 +273,6 @@ ed25519_sign_message(const private_key_t *key, const uint8_t *message,
  *
  * @warning Always check return value. Error indicates invalid signature or
  * tampering.
- *
- * @ingroup keys
  */
 asciichat_error_t
 ed25519_verify_signature(const uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],

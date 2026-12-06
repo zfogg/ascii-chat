@@ -1,8 +1,11 @@
 #include <ascii-chat/network/connection.h>
 /**
- * @file session/participant.h
- * @brief 👤 Client-side session participation abstraction
+ * @file
  * @ingroup session
+ */
+
+/**
+ * @brief 👤 Client-side session participation abstraction
  * @addtogroup session
  * @{
  *

@@ -1,5 +1,11 @@
 /**
- * @file http_server.h
+ * @weakgroup query_tool
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup query_tool
  * @brief Minimal single-threaded HTTP/1.1 server
  *
  * This provides a simple HTTP server for the query tool. It's designed to be:
@@ -33,8 +39,7 @@ namespace ascii_query {
 
 /**
  * @brief Parsed HTTP request
- * @brief HTTP response builder
- * @brief Parsed HTTP request
+ * @ingroup query_tool
  */
 struct HttpRequest {
   std::string method;       ///< GET, POST, etc.
@@ -96,6 +101,7 @@ struct HttpRequest {
 
 /**
  * @brief HTTP response builder
+ * @ingroup query_tool
  */
 struct HttpResponse {
   int status_code = 200;
@@ -165,11 +171,13 @@ struct HttpResponse {
 
 /**
  * @brief Route handler function type
+ * @ingroup query_tool
  */
 using RouteHandler = std::function<HttpResponse(const HttpRequest &)>;
 
 /**
  * @brief Simple single-threaded HTTP server
+ * @ingroup query_tool
  */
 class HttpServer {
 public:
@@ -231,6 +239,7 @@ public:
   bool processOneRequest();
 
 private:
+  /** @ingroup query_tool */
   struct Route {
     std::string method;
     std::string path;
@@ -256,3 +265,5 @@ private:
 };
 
 } // namespace ascii_query
+
+/** @} */

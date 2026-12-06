@@ -1,5 +1,5 @@
 /**
- * @file server/stream.c
+ * @file
  * @ingroup server_stream
  * @brief 🎬 Multi-client video mixer: frame generation, ASCII conversion, and
  * per-client personalized rendering
@@ -128,6 +128,11 @@
  * @see render.c For frame generation scheduling
  * @see video/ For RGB-to-ASCII conversion implementation
  * @see palette.c For client palette management
+ */
+
+/**
+ * @weakgroup server_stream
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -1406,3 +1411,5 @@ bool any_clients_sending_video(void) {
 
   return false;
 }
+
+/** @} */

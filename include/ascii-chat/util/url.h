@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file util/url.h
- * @brief 🌐 Production-Grade URL Validation and Parsing
+ * @file
  * @ingroup util
+ */
+
+/**
+ * @brief 🌐 Production-Grade URL Validation and Parsing
  * @addtogroup util
  * @{
  *

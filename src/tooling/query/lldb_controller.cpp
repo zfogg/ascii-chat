@@ -1,6 +1,12 @@
 /**
- * @file lldb_controller.cpp
+ * @file
+ * @ingroup query_tool
  * @brief LLDB process attachment and control implementation
+ */
+
+/**
+ * @weakgroup query_tool
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -920,3 +926,5 @@ BreakpointInfo LLDBController::breakpointToInfo(lldb::SBBreakpoint bp) {
 }
 
 } // namespace ascii_query
+
+/** @} */

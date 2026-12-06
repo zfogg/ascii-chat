@@ -1,7 +1,12 @@
 /**
- * @file zsh.c
- * @brief Zsh shell completion script generator with described values
+ * @file
  * @ingroup options
+ * @brief Zsh shell completion script generator with described values
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -407,3 +412,5 @@ asciichat_error_t completions_generate_zsh(FILE *output) {
 
   return ASCIICHAT_OK;
 }
+
+/** @} */

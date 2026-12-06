@@ -6,9 +6,14 @@
 #include <ascii-chat/debug/errno.h>
 #include <ascii-chat/debug/stats.h>
 /**
- * @file session/keyboard_handler.c
- * @brief Keyboard input handler implementation
+ * @file
  * @ingroup session
+ * @brief Keyboard input handler implementation
+ */
+
+/**
+ * @weakgroup session
+ * @{
  */
 
 #include "session/capture.h"
@@ -298,3 +303,5 @@ void session_handle_keyboard_input(session_capture_ctx_t *capture,
   handle_keyboard_input(capture, display, key);
   session_capture_unlock_source(capture);
 }
+
+/** @} */

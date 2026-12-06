@@ -1,7 +1,12 @@
 /**
- * @file crypto/gpg/verification.c
+ * @file
  * @ingroup crypto
  * @brief GPG signature verification implementation
+ */
+
+/**
+ * @weakgroup crypto
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -437,3 +442,5 @@ cleanup:
 
   return result;
 }
+
+/** @} */

@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file lib/network/log.h
- * @brief Network logging macros and remote log direction enumeration.
+ * @file
  * @ingroup logging
+ */
+
+/**
+ * @brief Network logging macros and remote log direction enumeration.
  * @addtogroup logging
  * @{
  */

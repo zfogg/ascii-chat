@@ -1,12 +1,17 @@
 /**
- * @file security.c
- * @brief Security and authentication options
+ * @file
  * @ingroup options
+ * @brief Security and authentication options
  *
  * Options for encryption, key management, and authentication.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 #include <options/parsers.h>
@@ -240,3 +245,5 @@ const registry_entry_t g_security_entries[] = {
      NULL},
 
     REGISTRY_TERMINATOR()};
+
+/** @} */

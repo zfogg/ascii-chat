@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file aspect_ratio.h
- * @brief 📐 Aspect Ratio Calculation Functions
+ * @file
  * @ingroup util
+ */
+
+/**
+ * @brief 📐 Aspect Ratio Calculation Functions
  * @addtogroup util
  * @{
  *

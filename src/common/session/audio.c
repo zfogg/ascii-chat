@@ -1,13 +1,18 @@
 /**
- * @file session/audio.c
- * @brief 🔊 Session-level audio coordination implementation
+ * @file
  * @ingroup session
+ * @brief 🔊 Session-level audio coordination implementation
  *
  * Implements the session audio wrapper for coordinating audio capture,
  * playback, and mixing at the session level.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup session
+ * @{
  */
 
 #include "session/audio.h"
@@ -412,3 +417,5 @@ void session_audio_set_capture_source(session_audio_ctx_t *ctx, void *source) {
 void *session_audio_get_context(session_audio_ctx_t *ctx) {
   return ctx ? &ctx->audio_ctx : NULL;
 }
+
+/** @} */

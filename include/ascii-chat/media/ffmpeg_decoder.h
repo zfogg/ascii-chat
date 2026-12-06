@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file media/ffmpeg_decoder.h
- * @brief 🎞️ FFmpeg-based media decoder for video and audio streams
+ * @file
  * @ingroup media
+ */
+
+/**
+ * @brief 🎞️ FFmpeg-based media decoder for video and audio streams
  * @addtogroup media
  * @{
  *

@@ -1,5 +1,11 @@
 /**
- * @file network/acip/send.h
+ * @weakgroup acip
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup acip
  * @brief ACIP shared/bidirectional packet sending functions
  *
  * Provides bidirectional send functions (used by both client and server):
@@ -229,3 +235,5 @@ acip_send_session_joined(acip_transport_t *transport,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

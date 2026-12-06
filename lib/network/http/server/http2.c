@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup http_transport
+ */
+
+/**
+ * @weakgroup http_transport
+ * @{
+ */
+
 #include "http2.h"
 
 #include <ascii-chat/common.h>
@@ -357,3 +367,5 @@ asciichat_error_t http2_connection_submit_response(
   }
   return ASCIICHAT_OK;
 }
+
+/** @} */

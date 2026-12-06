@@ -1,5 +1,11 @@
 /**
- * @file tui/mdns.h
+ * @weakgroup tui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup tui
  * @brief mDNS service discovery UI with terminal_screen rendering
  *
  * Implements interactive mDNS-based discovery of ascii-chat servers on the
@@ -201,3 +207,5 @@ const char *ui_mdns_get_best_address(const ui_mdns_server_t *server);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

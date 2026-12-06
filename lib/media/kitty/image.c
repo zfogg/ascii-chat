@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup media
+ */
+
+/**
+ * @weakgroup media
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define KITTY_BASE64_CHUNK_SIZE 4096
@@ -64,3 +73,5 @@ asciichat_error_t kitty_image_write(FILE *stream, const uint8_t *rgba,
   }
   return ASCIICHAT_OK;
 }
+
+/** @} */

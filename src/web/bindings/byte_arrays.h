@@ -1,3 +1,13 @@
+/**
+ * @weakgroup wasm_bindings
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup wasm_bindings
+ */
+
 #pragma once
 #include <cstdint>
 #include <emscripten/val.h>
@@ -25,3 +35,5 @@ inline emscripten::val binding_copy_output(const void *data, size_t length) {
   }
   return output;
 }
+
+/** @} */

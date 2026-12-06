@@ -1,3 +1,13 @@
+/**
+ * @weakgroup http_transport
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup http_transport
+ */
+
 #pragma once
 
 #include <ascii-chat/network/http/server/server.h>
@@ -23,3 +33,5 @@ asciichat_error_t http_server_dispatch_http3(
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

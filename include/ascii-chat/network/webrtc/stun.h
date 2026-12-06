@@ -1,7 +1,10 @@
 /**
- * @file networking/webrtc/stun.h
- * @brief STUN (Session Traversal Utilities for NAT) Protocol Support
+ * @file
  * @ingroup webrtc
+ */
+
+/**
+ * @brief STUN (Session Traversal Utilities for NAT) Protocol Support
  * @addtogroup stun
  * @{
  *

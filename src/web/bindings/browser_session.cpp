@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup wasm_bindings
+ */
+
+/**
+ * @weakgroup wasm_bindings
+ * @{
+ */
+
 #include <emscripten/bind.h>
 extern "C" {
 #include <ascii-chat/network/browser/client.h>
@@ -223,3 +233,5 @@ EMSCRIPTEN_BINDINGS(ascii_chat_browser_session) {
       .function("process", &BrowserSessionBinding::process)
       .function("processBatch", &BrowserSessionBinding::processBatch);
 }
+
+/** @} */

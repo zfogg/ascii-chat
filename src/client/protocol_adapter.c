@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup client_protocol
+ */
+
+/**
+ * @weakgroup client_protocol
+ * @{
+ */
+
 #include "connection_internal.h"
 
 /* Client mode adapter: worker startup, display/snapshot effects and
@@ -732,3 +742,5 @@ static void acip_on_session_joined(const acip_session_joined_t *joined,
     log_debug("Direct TCP session - using existing connection");
   }
 }
+
+/** @} */

@@ -1,3 +1,13 @@
+/**
+ * @weakgroup network
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup network
+ */
+
 #pragma once
 #include <ascii-chat/network/acip/transport.h>
 #include <ascii-chat/network/event.h>
@@ -28,3 +38,5 @@ acip_transport_t *acip_async_tcp_accepted_create(platform_event_stream_t *);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,7 +1,7 @@
 /**
- * @file core.c
- * @brief Internal helper functions for registry implementation
+ * @file
  * @ingroup options
+ * @brief Internal helper functions for registry implementation
  *
  * This file contains all the static helper functions used internally
  * by the registry implementation. These functions are not part of the
@@ -9,6 +9,11 @@
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 #include <ascii-chat/options/registry/common.h>
@@ -203,3 +208,5 @@ bool registry_entry_applies_to_mode(const registry_entry_t *entry,
   const option_mode_bitmask_t mode_bit = (option_mode_bitmask_t)(1U << mode);
   return (entry->mode_bitmask & mode_bit) != 0;
 }
+
+/** @} */

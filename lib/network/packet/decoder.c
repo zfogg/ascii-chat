@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup packet_parsing
+ */
+
+/**
+ * @weakgroup packet_parsing
+ * @{
+ */
+
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/network/crc32.h>
@@ -75,3 +85,5 @@ asciichat_error_t packet_decoder_feed(packet_decoder_t *decoder,
   }
   return ASCIICHAT_OK;
 }
+
+/** @} */

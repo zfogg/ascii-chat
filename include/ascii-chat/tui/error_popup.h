@@ -1,3 +1,13 @@
+/**
+ * @weakgroup tui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup tui
+ */
+
 #pragma once
 
 #include <ascii-chat/ui/frame_buffer.h>
@@ -28,3 +38,5 @@ void ui_error_popup_flush(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

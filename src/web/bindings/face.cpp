@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup wasm_bindings
+ */
+
+/**
+ * @weakgroup wasm_bindings
+ * @{
+ */
+
 #include <emscripten/bind.h>
 extern "C" {
 #include <ascii-chat/asciichat_errno.h>
@@ -91,3 +101,5 @@ EMSCRIPTEN_BINDINGS(ascii_chat_face_follow) {
       .function("detect", &FaceFollowBinding::detect)
       .function("tick", &FaceFollowBinding::tick);
 }
+
+/** @} */

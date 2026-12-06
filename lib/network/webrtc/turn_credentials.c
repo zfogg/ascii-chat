@@ -1,9 +1,15 @@
 /**
- * @file turn_credentials.c
+ * @file
+ * @ingroup turn
  * @brief TURN server credential generation implementation
  *
  * Uses OpenBSD's public domain SHA1 implementation for HMAC-SHA1
  * credential generation (RFC 5766 TURN).
+ */
+
+/**
+ * @weakgroup turn
+ * @{
  */
 
 #include <ascii-chat/asciichat_errno.h>
@@ -215,3 +221,5 @@ bool turn_credentials_expired(const turn_credentials_t *credentials) {
   time_t now = time(NULL);
   return now >= credentials->expires_at;
 }
+
+/** @} */

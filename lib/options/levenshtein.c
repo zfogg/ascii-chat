@@ -1,5 +1,6 @@
 /**
- * @file levenshtein.c
+ * @file
+ * @ingroup options
  * @brief Levenshtein distance algorithm for fuzzy string matching
  *
  * MIT licensed.

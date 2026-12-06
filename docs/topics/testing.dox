@@ -1,4 +1,10 @@
 /**
+ * @defgroup testing Test Support
+ * @ingroup module_development
+ * @brief Public test fixtures, generated patterns, and support interfaces.
+ */
+
+/**
  * @page topic_testing Testing with Catch2 v3
  *
  * ascii-chat uses Catch2 v3 for native unit, contract, integration, and

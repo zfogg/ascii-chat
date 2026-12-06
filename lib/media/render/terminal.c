@@ -1,6 +1,6 @@
 #include <ascii-chat/util/time.h>
 /**
- * @file media/render/terminal.c
+ * @file
  * @ingroup media
  * @brief Pixel renderer for render-file: libvterm + FreeType2 software
  * compositor
@@ -14,6 +14,11 @@
  *
  * No platform-specific code (#if guards) needed — this code compiles on all
  * platforms.
+ */
+
+/**
+ * @weakgroup media
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -1079,3 +1084,5 @@ void term_renderer_destroy(terminal_renderer_t *r) {
     SAFE_FREE(r->cells[i].pixels);
   SAFE_FREE(r);
 }
+
+/** @} */

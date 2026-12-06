@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup stats
+ */
+
+/**
+ * @weakgroup stats
+ * @{
+ */
+
 #include <ascii-chat/stats/stats.h>
 #include <stddef.h>
 
@@ -167,3 +177,5 @@ const stats_descriptor_t *stats_gauge_descriptor(stats_gauge_id_t id) {
 const stats_descriptor_t *stats_duration_descriptor(stats_duration_id_t id) {
   return (unsigned)id < STATS_DURATION_COUNT ? &duration_descriptors[id] : NULL;
 }
+
+/** @} */

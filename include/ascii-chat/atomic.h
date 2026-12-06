@@ -1,7 +1,12 @@
 /**
- * @file atomic.h
+ * @weakgroup platform
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup platform
  * @brief ⚛️ Atomic operations abstraction layer with debug tracking
- * @ingroup util
  * @date March 2026
  *
  * Provides a platform-independent wrapper for atomic operations similar to
@@ -576,3 +581,5 @@ void debug_atomic_print_state(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,9 +1,9 @@
 #include <ascii-chat/network/acip/backpressure.h>
 #include <ascii-chat/otel.h>
 /**
- * @file network/acip/client.c
- * @brief ACIP client-side protocol implementation
+ * @file
  * @ingroup acip
+ * @brief ACIP client-side protocol implementation
  *
  * Client-side packet sending and receiving for ascii-chat protocol.
  * Handles client→server communication (image frames, join/leave, streaming
@@ -11,6 +11,11 @@
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup acip
+ * @{
  */
 
 #include <ascii-chat/buffer.h>
@@ -358,3 +363,5 @@ asciichat_error_t acip_send_protocol_version(acip_transport_t *transport, const 
 
   return packet_send_via_transport(transport, PACKET_TYPE_PROTOCOL_VERSION, version, sizeof(*version), 0);
 }
+
+/** @} */

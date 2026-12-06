@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup session
+ */
+
+/**
+ * @weakgroup session
+ * @{
+ */
+
 #include "session/protocol.h"
 #include "session/frame_validation.h"
 #include <ascii-chat/audio/audio.h>
@@ -397,3 +407,5 @@ asciichat_error_t session_protocol_update_settings(terminal_size_t *advertised, 
 
   return result;
 }
+
+/** @} */

@@ -1,7 +1,10 @@
 /**
- * @file opus.h
- * @brief Opus audio codec wrapper for real-time encoding/decoding
+ * @file
  * @ingroup audio
+ */
+
+/**
+ * @brief Opus audio codec wrapper for real-time encoding/decoding
  * @addtogroup audio
  * @{
  *

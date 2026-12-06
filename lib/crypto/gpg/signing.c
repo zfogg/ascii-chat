@@ -1,7 +1,12 @@
 /**
- * @file crypto/gpg/signing.c
+ * @file
  * @ingroup crypto
  * @brief GPG signing operations implementation
+ */
+
+/**
+ * @weakgroup crypto
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -365,3 +370,5 @@ int gpg_sign_detached_ed25519(const char *key_id, const uint8_t *message,
  * for null terminator)
  * @return 0 on success, -1 if key not found
  */
+
+/** @} */

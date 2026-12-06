@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup wasm_bindings
+ */
+
+/**
+ * @weakgroup wasm_bindings
+ * @{
+ */
+
 #include "capture.h"
 #include <ascii-chat/common.h>
 #include <emscripten.h>
@@ -35,3 +45,5 @@ int browser_capture_transform_rgba(uint8_t *pixels, int width, int height) {
   }
   return 0;
 }
+
+/** @} */

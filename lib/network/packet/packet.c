@@ -1,8 +1,13 @@
 /**
- * @file network/packet.c
- * @ingroup network
+ * @file
+ * @ingroup packet_parsing network
  * @brief 📦 Packet protocol handler with CRC validation, encryption, and
  * compression
+ */
+
+/**
+ * @weakgroup packet_parsing
+ * @{
  */
 
 #include <ascii-chat/asciichat_errno.h>
@@ -1180,3 +1185,5 @@ packet_recv_result_t receive_packet_secure_with_timeout(socket_t sockfd, void *c
   }
   return PACKET_RECV_SUCCESS;
 }
+
+/** @} */

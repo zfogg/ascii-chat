@@ -1,3 +1,13 @@
+/**
+ * @weakgroup debug_util
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup debug_util
+ */
+
 #pragma once
 #include <libplatform/debug/memory.h>
 #include <stdbool.h>
@@ -13,3 +23,5 @@ void memory_report_set_quiet(bool quiet);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

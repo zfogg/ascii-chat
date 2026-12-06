@@ -1,7 +1,7 @@
 /**
- * @file opus.c
- * @brief Opus audio codec implementation
+ * @file
  * @ingroup audio
+ * @brief Opus audio codec implementation
  */
 
 #include <ascii-chat/asciichat_errno.h>

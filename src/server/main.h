@@ -1,5 +1,10 @@
 /**
- * @file server/main.h
+ * @weakgroup server_main
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup server_main
  * @brief ascii-chat Server Mode Entry Point Header
  *
@@ -247,3 +252,5 @@ int server_main(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

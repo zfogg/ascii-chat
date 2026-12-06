@@ -1,3 +1,13 @@
+/**
+ * @weakgroup crypto
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup crypto
+ */
+
 /*	$OpenBSD: sha1.h,v 1.6 2014/11/16 17:39:09 tedu Exp $	*/
 /*
  * SHA-1 in C
@@ -42,3 +52,5 @@ void SHA1Final(unsigned char digest[SHA1_DIGEST_LENGTH], SHA1_CTX *context);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

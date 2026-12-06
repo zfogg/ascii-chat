@@ -1,8 +1,13 @@
 /**
- * @file compression.c
+ * @file
  * @ingroup compression
  * @brief 🗜️ Fast zstd compression/decompression utilities for network payload
  * optimization
+ */
+
+/**
+ * @weakgroup compression
+ * @{
  */
 
 #include <ascii-chat/asciichat_errno.h> // For asciichat_errno system
@@ -204,3 +209,5 @@ void compression_workspace_destroy(compression_workspace_t *workspace) {
   workspace->codec = NULL;
   buffer_workspace_destroy(&workspace->output);
 }
+
+/** @} */

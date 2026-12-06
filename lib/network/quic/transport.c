@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup quic_transport
+ */
+
+/**
+ * @weakgroup quic_transport
+ * @{
+ */
+
 #include "transport.h"
 #include "datagram.h"
 
@@ -646,3 +656,5 @@ asciichat_error_t quic_transport_attach_on_lane_with_waker(
   return attach_transport(connection, NULL, lane, true, wake, context,
                           on_destroy, destroy_context, out);
 }
+
+/** @} */

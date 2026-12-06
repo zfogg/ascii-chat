@@ -1,7 +1,12 @@
 /**
- * @file network/webrtc/sdp.h
- * @brief SDP (Session Description Protocol) for WebRTC audio/video negotiation
+ * @weakgroup webrtc
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup webrtc
+ * @brief SDP (Session Description Protocol) for WebRTC audio/video negotiation
  *
  * Handles SDP offer/answer generation and parsing for WebRTC connections.
  * Includes:
@@ -301,3 +306,5 @@ const char *sdp_renderer_name(int renderer_type);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

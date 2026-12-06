@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup webrtc
+ */
+
+/**
+ * @weakgroup webrtc
+ * @{
+ */
+
 #include <ascii-chat/network/webrtc/config.h>
 #include <ascii-chat/util/string.h>
 #include <libplatform/compiler.h>
@@ -44,3 +54,5 @@ webrtc_turn_servers_parse(const char *csv_urls, const char *username,
   }
   return ASCIICHAT_OK;
 }
+
+/** @} */

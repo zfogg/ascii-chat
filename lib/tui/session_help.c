@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup tui
+ */
+
+/**
+ * @weakgroup tui
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define TUI_SESSION_HELP_SETTINGS_COUNT 20
@@ -411,3 +420,5 @@ char *ui_session_context_help_render(terminal_size_t size, ui_screen_t screen,
   frame_buffer_destroy(buffer);
   return result;
 }
+
+/** @} */

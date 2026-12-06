@@ -1,3 +1,8 @@
+/**
+ * @weakgroup acds_server
+ * @{
+ */
+
 #pragma once
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/network/connection.h>
@@ -7,7 +12,8 @@
 extern const network_connection_callbacks_t acds_network_callbacks;
 
 /**
- * @file acds/server.h
+ * @file
+ * @ingroup acds_server
  * @brief 🌐 Discovery server TCP connection manager
  *
  * Implements the core TCP server for the discovery service. Handles
@@ -168,3 +174,5 @@ void acds_on_host_announcement_ex(const acip_host_announcement_t *announcement,
                                   const void *metadata, size_t metadata_length,
                                   acip_transport_t *transport,
                                   const char *client_ip, void *app_ctx);
+
+/** @} */

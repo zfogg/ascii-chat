@@ -24,6 +24,9 @@
  *
  * - @ref topic_util "Utility Functions"
  * - @ref md_docs_2mcp "MCP rendering server"
+ * - @ref http_api "HTTP API Server" - Image conversion routes and HTTP response lifecycle
+ * - @ref discovery "Discovery Mode" - Session lookup, signaling, and peer connection setup
+ * - @ref mirror "Mirror Mode" - Local capture and ASCII preview
  *
  * @section topics_data_structures 📦 Data Structures
  *

@@ -1,13 +1,18 @@
 /**
- * @file audio.c
- * @brief Audio processing options
+ * @file
  * @ingroup options
+ * @brief Audio processing options
  *
  * Options for audio input/output devices, volume control, audio sources,
  * encoding, and mixing.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 #include <options/registry/common.h>
@@ -568,3 +573,5 @@ const registry_entry_t g_audio_entries[] = {
      NULL},
 
     REGISTRY_TERMINATOR()};
+
+/** @} */

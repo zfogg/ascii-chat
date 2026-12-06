@@ -1,7 +1,12 @@
 /**
- * @file log/colorize.c
+ * @file
  * @ingroup logging
  * @brief Log message colorization for terminal output
+ */
+
+/**
+ * @weakgroup logging
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -682,3 +687,5 @@ const char *colorize_log_message_with_color(const char *message, bool enabled) {
   output[out_pos] = '\0';
   return output;
 }
+
+/** @} */

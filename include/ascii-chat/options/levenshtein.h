@@ -1,7 +1,10 @@
 /**
- * @file options/levenshtein.h
- * @brief Levenshtein distance algorithm for fuzzy string matching
+ * @file
  * @ingroup options
+ */
+
+/**
+ * @brief Levenshtein distance algorithm for fuzzy string matching
  * @addtogroup options
  * @{
  *

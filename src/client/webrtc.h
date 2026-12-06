@@ -1,5 +1,11 @@
 /**
- * @file client/webrtc.h
+ * @weakgroup client_connection
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup client_connection
  * @brief Client-side WebRTC signaling callback implementations
  *
  * Provides callback functions for sending SDP/ICE via ACDS when the peer
@@ -116,3 +122,5 @@ void webrtc_cleanup_transport(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,3 +1,13 @@
+/**
+ * @weakgroup buffer
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup buffer
+ */
+
 #pragma once
 #include <stddef.h>
 
@@ -19,3 +29,5 @@ typedef struct {
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

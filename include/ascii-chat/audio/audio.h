@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file audio.h
- * @brief 🔊 Audio Capture and Playback Interface for ascii-chat
+ * @file
  * @ingroup audio
+ */
+
+/**
+ * @brief 🔊 Audio Capture and Playback Interface for ascii-chat
  * @addtogroup audio
  * @{
  *
@@ -425,7 +428,9 @@ asciichat_error_t audio_set_realtime_priority(void);
  * @{
  */
 
-/** @brief Maximum length of audio device name */
+/** @brief Maximum length of audio device name
+ * @ingroup audio
+ */
 #define AUDIO_DEVICE_NAME_MAX 256
 
 /**

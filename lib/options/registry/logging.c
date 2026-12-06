@@ -1,13 +1,18 @@
 /**
- * @file logging.c
- * @brief Logging category options
+ * @file
  * @ingroup options
+ * @brief Logging category options
  *
  * Binary-level logging and output control options including log files,
  * verbosity levels, and grep filtering.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 #include <options/parsers.h>
@@ -417,3 +422,5 @@ const registry_entry_t g_logging_entries[] = {
      NULL},
 
     REGISTRY_TERMINATOR()};
+
+/** @} */

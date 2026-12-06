@@ -1,7 +1,10 @@
 /**
- * @file video/color_filter.h
+ * @file
+ * @ingroup video_frame
+ */
+
+/**
  * @brief Monochromatic color filter implementation for video frames
- * @ingroup video
  * @addtogroup video
  * @{
  *

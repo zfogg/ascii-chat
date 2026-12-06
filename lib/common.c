@@ -3,11 +3,16 @@
 #include <ascii-chat/stats/runtime.h>
 
 /**
- * @file common.c
+ * @file
  * @ingroup common
  * @brief 🔧 Core utilities: memory management, safe macros, and cross-platform
  * helpers
  *
+ */
+
+/**
+ * @weakgroup common
+ * @{
  */
 
 // Platform abstraction includes memory sizing functions
@@ -399,3 +404,5 @@ void asciichat_shared_destroy(void) {
   // No more shutdown diagnostics may scroll pending terminal errors away.
   ui_error_popup_flush();
 }
+
+/** @} */

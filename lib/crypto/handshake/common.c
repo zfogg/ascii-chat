@@ -4,10 +4,15 @@
 
 #include <ascii-chat/otel.h>
 /**
- * @file crypto/handshake/common.c
+ * @file
  * @ingroup handshake
  * @brief Common handshake functions: initialization, cleanup, encryption,
  * rekeying
+ */
+
+/**
+ * @weakgroup handshake
+ * @{
  */
 
 #include <ascii-chat/asciichat_errno.h>
@@ -371,3 +376,5 @@ crypto_handshake_get_context(const crypto_handshake_context_t *ctx) {
     return NULL;
   return &ctx->crypto_ctx;
 }
+
+/** @} */

@@ -1,7 +1,12 @@
 /**
- * @file schema.h
- * @brief Schema metadata for config file options
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Schema metadata for config file options
  *
  * This module provides declarative metadata for all configurable options
  * that can appear in TOML configuration files. The schema drives the
@@ -152,3 +157,5 @@ void config_schema_destroy(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

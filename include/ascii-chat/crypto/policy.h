@@ -1,3 +1,13 @@
+/**
+ * @weakgroup crypto
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup crypto
+ */
+
 #pragma once
 
 #include <ascii-chat/asciichat_errno.h>
@@ -39,3 +49,5 @@ asciichat_error_t crypto_policy_resolve(const crypto_policy_t *policy,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

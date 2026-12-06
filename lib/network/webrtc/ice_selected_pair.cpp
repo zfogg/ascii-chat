@@ -1,13 +1,18 @@
 /**
- * @file network/webrtc/ice_selected_pair.cpp
- * @brief C++ implementation for retrieving selected ICE candidate pair
+ * @file
  * @ingroup webrtc
+ * @brief C++ implementation for retrieving selected ICE candidate pair
  *
  * Uses libdatachannel's C++ API to access selected candidate pair information
  * which is not exposed in the C API.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup webrtc
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -120,3 +125,5 @@ ice_get_selected_pair_impl(webrtc_peer_connection_t *pc,
 }
 
 } // extern "C"
+
+/** @} */

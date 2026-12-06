@@ -1,3 +1,13 @@
+/**
+ * @weakgroup audio
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup audio
+ */
+
 #pragma once
 
 #include <stddef.h>
@@ -17,3 +27,5 @@ void audio_test_pattern(float *output, size_t count, uint64_t position,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

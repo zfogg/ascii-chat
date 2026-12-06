@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup tui
+ */
+
+/**
+ * @weakgroup tui
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define TUI_STATS_TITLE_BUFFER_SIZE 160
@@ -140,3 +149,5 @@ void tui_stats_render(terminal_size_t size, const void *data) {
                       frame_buffer_get_length(buffer));
   frame_buffer_destroy(buffer);
 }
+
+/** @} */

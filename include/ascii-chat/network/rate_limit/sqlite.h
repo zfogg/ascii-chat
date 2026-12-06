@@ -1,5 +1,11 @@
 /**
- * @file network/rate_limit/sqlite.h
+ * @weakgroup network
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup network
  * @brief 💾 SQLite rate limiting backend interface
  */
 
@@ -38,3 +44,5 @@ void sqlite_backend_set_db(void *backend_data, sqlite3 *db);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

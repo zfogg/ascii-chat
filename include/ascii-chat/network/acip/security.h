@@ -1,3 +1,13 @@
+/**
+ * @weakgroup acip
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup acip
+ */
+
 #pragma once
 
 #include <ascii-chat/crypto/handshake/common.h>
@@ -87,3 +97,5 @@ asciichat_error_t acip_security_next_control(crypto_context_t *,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

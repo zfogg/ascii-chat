@@ -1,8 +1,13 @@
 /**
- * @file util/path.c
+ * @file
  * @ingroup util
  * @brief Cross-platform path manipulation with normalization and Windows/Unix
  * separator handling
+ */
+
+/**
+ * @weakgroup util
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -1014,3 +1019,5 @@ asciichat_error_t path_validate_user_path(const char *input, path_role_t role,
 
   return ASCIICHAT_OK;
 }
+
+/** @} */

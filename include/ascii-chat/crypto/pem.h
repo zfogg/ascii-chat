@@ -26,9 +26,12 @@
 #pragma once
 
 /**
- * @file crypto/pem.h
- * @brief BearSSL PEM and trust anchor utilities adapted for in-memory data
+ * @file
  * @ingroup crypto
+ */
+
+/**
+ * @brief BearSSL PEM and trust anchor utilities adapted for in-memory data
  * @addtogroup crypto
  * @{
  *

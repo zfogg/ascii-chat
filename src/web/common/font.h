@@ -1,3 +1,13 @@
+/**
+ * @weakgroup wasm_bindings
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup wasm_bindings
+ */
+
 /** Bundled font selection shared by the browser renderers. */
 #pragma once
 
@@ -11,3 +21,5 @@ unsigned int get_font_default_size(int selection);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

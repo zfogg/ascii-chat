@@ -1,3 +1,13 @@
+/**
+ * @weakgroup wasm_bindings
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup wasm_bindings
+ */
+
 /** Browser-facing C interface implemented in errors.c. */
 #pragma once
 
@@ -20,3 +30,5 @@ void browser_error_dismiss(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

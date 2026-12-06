@@ -1,4 +1,10 @@
 /**
+ * @defgroup client_keepalive Client Keepalive
+ * @ingroup module_client
+ * @brief Client heartbeat and timeout handling.
+ */
+
+/**
  * @page topic_client_keepalive Connection Keepalive
  * @ingroup module_client
  * @brief Liveness probes and timeout handling for an established connection.

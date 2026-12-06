@@ -1,5 +1,6 @@
 /**
- * @file client_pipeline.cpp
+ * @file
+ * @ingroup audio
  * @brief Unified client-side audio processing pipeline with WebRTC AEC3
  *
  * Implements production-grade echo cancellation using WebRTC AEC3
@@ -7,6 +8,11 @@
  * adaptive filtering, and residual echo suppression.
  *
  * Uses WebRTC directly via C++ API - no wrapper layer.
+ */
+
+/**
+ * @weakgroup audio
+ * @{
  */
 
 // C++ headers must come FIRST before any C headers that include stdatomic.h
@@ -761,3 +767,5 @@ void client_audio_pipeline_reset(client_audio_pipeline_t *pipeline) {
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

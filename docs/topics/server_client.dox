@@ -1,4 +1,10 @@
 /**
+ * @defgroup server_client Server Client Management
+ * @ingroup module_server
+ * @brief Server-side client state and lifecycle.
+ */
+
+/**
  * @page topic_server_client Server Client State
  * @ingroup module_server
  * @brief Per-peer application state layered on the shared network runtime.

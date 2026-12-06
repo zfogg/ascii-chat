@@ -1,6 +1,7 @@
 #include <ascii-chat/network/acip/backpressure.h>
 /**
- * @file network/acip/transport_tcp.c
+ * @file
+ * @ingroup network
  * @brief TCP transport implementation for ACIP protocol
  *
  * Implements the acip_transport_t interface for raw TCP sockets.
@@ -8,6 +9,11 @@
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup network
+ * @{
  */
 
 #include <ascii-chat/buffer.h>
@@ -519,3 +525,5 @@ void acip_transport_destroy(acip_transport_t *transport) {
 
   log_debug("[TRANSPORT_DESTROY] ✅ DESTROY_COMPLETE: type=%d", type);
 }
+
+/** @} */

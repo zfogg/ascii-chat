@@ -1,4 +1,10 @@
 /**
+ * @defgroup handshake Handshake Protocol
+ * @ingroup crypto
+ * @brief Authenticated key exchange and connection setup.
+ */
+
+/**
  * @page topic_handshake Handshake Protocol
  * @ingroup module_crypto
  * @brief The current ACIP security handshake and its READY boundary.

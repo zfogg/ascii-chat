@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup video
+ */
+
+/**
+ * @weakgroup video
+ * @{
+ */
+
 #include <ascii-chat/video/ascii/simd/dispatch.h>
 #include <libplatform/system.h>
 #include <string.h>
@@ -62,3 +72,5 @@ void simd_luminance_scalar(const uint8_t *rgb, uint8_t *out, size_t count) {
                         29u * rgb[3 * i + 2] + 128u) >>
                        8);
 }
+
+/** @} */

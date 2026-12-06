@@ -1,6 +1,12 @@
 /**
- * @file lib/app_callbacks.c
+ * @file
+ * @ingroup platform
  * @brief Application callback registration system
+ */
+
+/**
+ * @weakgroup platform
+ * @{
  */
 
 #include <ascii-chat/app_callbacks.h>
@@ -24,3 +30,5 @@ void app_callbacks_register(const app_callbacks_t *callbacks) {
 const app_callbacks_t *app_callbacks_get(void) {
   return atomic_load_explicit(&g_app_callbacks, memory_order_acquire);
 }
+
+/** @} */

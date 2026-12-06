@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file video/ascii/sve.h
- * @brief SVE-optimized ASCII rendering functions
+ * @file
  * @ingroup video
+ */
+
+/**
+ * @brief SVE-optimized ASCII rendering functions
  * @addtogroup video
  * @{
  *

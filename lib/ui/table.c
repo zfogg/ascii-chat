@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup module_ui
+ */
+
+/**
+ * @weakgroup module_ui
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define UI_TABLE_CLIPPED_BUFFER_SIZE 8192
@@ -117,3 +126,5 @@ void ui_table_render(frame_buffer_t *out, ui_table_t *t, int row, int col,
   ui_scrollbar_render(out, row, col + width - 1, height, range.page_count,
                       (size_t)height, t->viewport.first_visible);
 }
+
+/** @} */

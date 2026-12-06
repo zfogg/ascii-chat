@@ -1,7 +1,13 @@
+/**
+ * @weakgroup video
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file video/h265/encoder.h
+ * @file
+ * @ingroup video
  * @brief HEVC/H.265 encoder for ASCII art frames using libx265
  *
  * Encodes terminal ASCII grid data using x265 for efficient compression.
@@ -141,3 +147,5 @@ void h265_encoder_get_stats(h265_encoder_t *encoder, uint64_t *total_frames,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,7 +1,10 @@
 /**
- * @file network/packet.h
+ * @file
+ * @ingroup packet_types network
+ */
+
+/**
  * @brief Packet protocol implementation with encryption and compression support
- * @ingroup network
  * @addtogroup network
  * @{
  *
@@ -129,7 +132,7 @@ extern "C" {
  * heap object.
  * @name Network Protocol Constants
  * @{
- * @ingroup packet
+ * @ingroup packet_types
  */
 
 /**
@@ -138,7 +141,7 @@ extern "C" {
  * Packets larger than this threshold are considered "large" and may
  * receive extended timeouts or compression treatment.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 #define LARGE_PACKET_THRESHOLD (100 * 1024)
 
@@ -148,7 +151,7 @@ extern "C" {
  * Absolute maximum size for any packet. Packets larger than this
  * are rejected to prevent memory exhaustion attacks.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 #define MAX_PACKET_SIZE ((size_t)5 * 1024 * 1024)
 
@@ -176,7 +179,7 @@ extern "C" {
 /**
  * @name Timeout Configuration Constants
  * @{
- * @ingroup packet
+ * @ingroup packet_types
  *
  * Timeout constants for handling packets of different sizes.
  * Large packets require extended timeouts for successful transmission.
@@ -188,7 +191,7 @@ extern "C" {
  * Default timeout for sending packets. Used as base value for
  * calculating timeouts for large packets.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 #define BASE_SEND_TIMEOUT (5LL * NS_PER_SEC_INT)
 
@@ -198,7 +201,7 @@ extern "C" {
  * Additional timeout added per MB for large packets to prevent
  * premature timeout failures.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 #define LARGE_PACKET_EXTRA_TIMEOUT_PER_MB (800LL * NS_PER_MS_INT)
 
@@ -208,7 +211,7 @@ extern "C" {
  * Minimum timeout value for client operations. Set to server timeout
  * plus buffer for reliable operation.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 #define MIN_CLIENT_TIMEOUT (10LL * NS_PER_SEC_INT)
 
@@ -218,7 +221,7 @@ extern "C" {
  * Maximum timeout value for client operations. Prevents excessively
  * long waits for dead connections.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 #define MAX_CLIENT_TIMEOUT (60LL * NS_PER_SEC_INT)
 
@@ -227,7 +230,7 @@ extern "C" {
 /**
  * @name Audio Batching Constants
  * @{
- * @ingroup packet
+ * @ingroup packet_types
  *
  * Audio batching configuration for efficient audio transmission.
  * Batched audio reduces packet overhead and improves bandwidth usage.
@@ -239,7 +242,7 @@ extern "C" {
  * Number of audio chunks aggregated into a single batch packet
  * for efficiency.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 #define AUDIO_BATCH_COUNT 32
 
@@ -249,7 +252,7 @@ extern "C" {
  * Total audio samples across all chunks in a batch. At 44.1kHz,
  * this equals ~185.8ms of audio.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 #define AUDIO_BATCH_SAMPLES (AUDIO_SAMPLES_PER_PACKET * AUDIO_BATCH_COUNT)
 
@@ -258,7 +261,7 @@ extern "C" {
  *
  * Approximate duration of audio batch at 44.1kHz sample rate.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 #define AUDIO_BATCH_MS 186
 
@@ -268,7 +271,7 @@ extern "C" {
  * Number of audio samples in a single audio packet. Smaller packets
  * provide lower latency at the cost of increased packet overhead.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 #define AUDIO_SAMPLES_PER_PACKET 256
 
@@ -277,7 +280,7 @@ extern "C" {
 /**
  * @name Protocol Constants
  * @{
- * @ingroup packet
+ * @ingroup packet_types
  */
 
 /**
@@ -288,7 +291,7 @@ extern "C" {
  * and imported here for use in packet validation.
  *
  * @see MAGIC_PACKET_VALID
- * @ingroup packet
+ * @ingroup packet_types
  */
 #define PACKET_MAGIC MAGIC_PACKET_VALID
 
@@ -319,7 +322,7 @@ extern "C" {
  * @note PACKET_TYPE_ENCRYPTED (13) is used for encrypted session packets
  *       after handshake completion.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef enum {
   /** @brief Protocol version and capabilities negotiation */
@@ -595,7 +598,7 @@ typedef enum {
  *
  * @warning Encrypting handshake packets will break the crypto handshake.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 static inline bool packet_is_handshake_type(packet_type_t type) {
   // Client hello for multi-key selection (type 1000)
@@ -637,7 +640,7 @@ static inline bool packet_is_initial_handshake_type(packet_type_t type) {
  * bytes. Attempting to compress this further with zstd provides no benefit and
  *       wastes CPU cycles.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 static inline bool packet_is_precompressed(packet_type_t type) {
   // Opus audio packets are already compressed by Opus codec
@@ -663,7 +666,7 @@ static inline bool packet_is_precompressed(packet_type_t type) {
  *
  * @note CRC32 is computed over payload data, not including header.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Magic number (PACKET_MAGIC = 0xA5C11C4A1 "ASCIICHAT" in hex) for
@@ -690,7 +693,7 @@ asciichat_error_t packet_validate(const void *packet, size_t length, size_t limi
 /**
  * @name Multi-User Protocol Constants
  * @{
- * @ingroup packet
+ * @ingroup packet_types
  */
 
 /**
@@ -698,7 +701,7 @@ asciichat_error_t packet_validate(const void *packet, size_t length, size_t limi
  *
  * Used when a client connects without specifying a display name.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 #define ASCIICHAT_DEFAULT_DISPLAY_NAME "AsciiChatter"
 
@@ -710,7 +713,7 @@ asciichat_error_t packet_validate(const void *packet, size_t length, size_t limi
  * Packet structure for notifying server/client of terminal dimension changes.
  * Used when terminal is resized to update rendering dimensions.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Terminal width in characters */
@@ -726,7 +729,7 @@ PACKED_ATTR /** @endcond */ size_packet_t;
  * Contains client identification and capability information.
  * Used in multi-user protocol for client join/leave notifications.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Unique client identifier (1-9, 0 = server) */
@@ -747,7 +750,7 @@ PACKED_ATTR /** @endcond */ client_info_packet_t;
  * Header prepended to media streams (video/audio) to identify source client
  * and stream characteristics. Used when multiple clients are streaming.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Client ID that this stream originates from (1-9) */
@@ -767,7 +770,7 @@ PACKED_ATTR /** @endcond */ stream_header_t;
  * sends this fixed-size packet when membership changes so each recipient can
  * rebuild its participant list; unused array slots are ignored.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Number of clients in the list (0 to MAX_CLIENTS) */
@@ -783,7 +786,7 @@ PACKED_ATTR /** @endcond */ client_list_packet_t;
  * Server broadcasts current connection state to all clients.
  * Sent when client count or active stream count changes.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Total number of currently connected clients */
@@ -844,7 +847,7 @@ PACKED_ATTR /** @endcond */ remote_log_packet_t;
  * Bitmask enumeration for authentication failure reasons.
  * Multiple flags can be combined to indicate multiple failure causes.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef enum {
   /** @brief Server requires password but client didn't provide one */
@@ -865,7 +868,7 @@ typedef enum {
  * Sent by server to client when authentication fails during crypto handshake.
  * Contains reason flags explaining why authentication was rejected.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Bitmask of auth_failure_reason_t values indicating failure causes
@@ -879,7 +882,7 @@ PACKED_ATTR /** @endcond */ auth_failure_packet_t;
 /**
  * @name Protocol Negotiation Constants
  * @{
- * @ingroup packet
+ * @ingroup packet_types
  */
 
 /**
@@ -904,7 +907,7 @@ PACKED_ATTR /** @endcond */ auth_failure_packet_t;
  * @note This is the first packet exchanged in every connection.
  * @note Structure is 16 bytes total (packed).
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Major protocol version (must match for compatibility) */
@@ -957,7 +960,7 @@ void protocol_version_packet_init(protocol_version_packet_t *version, uint8_t su
  * @note If compressed_size > 0, data is zstd compressed.
  * @note Format: char data[original_size] or compressed_data[compressed_size]
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Terminal width in characters */
@@ -990,7 +993,7 @@ PACKED_ATTR /** @endcond */ ascii_frame_packet_t;
  * @note Format: rgb_pixel_t pixels[width * height] or compressed data
  * @note Pixel formats are defined in common.h
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Image width in pixels */
@@ -1023,7 +1026,7 @@ PACKED_ATTR /** @endcond */ image_frame_packet_t;
  * @note Format: float samples[total_samples] (interleaved if stereo)
  * @note At 44.1kHz, this represents ~186ms of audio per batch.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Number of audio chunks in this batch (usually AUDIO_BATCH_COUNT =
@@ -1041,7 +1044,7 @@ PACKED_ATTR /** @endcond */ audio_batch_packet_t;
 /**
  * @name Client Capability Flags
  * @{
- * @ingroup packet
+ * @ingroup packet_types
  *
  * Bitmask flags for client capabilities in multi-user protocol.
  */
@@ -1069,7 +1072,7 @@ typedef struct {
 /**
  * @name Stream Type Flags
  * @{
- * @ingroup packet
+ * @ingroup packet_types
  *
  * Bitmask flags for stream types in multi-user protocol.
  */
@@ -1086,7 +1089,7 @@ typedef struct {
  *
  * @note This packet must be sent UNENCRYPTED (handshake packet).
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Supported key exchange algorithms bitmask (KEX_ALGO_*) */
@@ -1115,7 +1118,7 @@ PACKED_ATTR /** @endcond */ crypto_capabilities_packet_t;
  * @note This packet must be sent UNENCRYPTED (handshake packet).
  * @note Structure is 24 bytes total (packed).
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Selected key exchange algorithm (KEX_ALGO_*) */
@@ -1155,7 +1158,7 @@ PACKED_ATTR /** @endcond */ crypto_parameters_packet_t;
  * color support, rendering preferences, and supported codecs for optimal
  * frame delivery.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Terminal capabilities bitmask (TERM_CAP_* flags) */
@@ -1199,7 +1202,7 @@ PACKED_ATTR /** @endcond */ terminal_capabilities_packet_t;
 /**
  * @name Crypto Algorithm Constants
  * @{
- * @ingroup packet
+ * @ingroup packet_types
  *
  * Algorithm identifiers for key exchange, authentication, and encryption.
  * Used in crypto handshake packet negotiation.

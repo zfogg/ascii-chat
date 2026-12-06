@@ -1,3 +1,13 @@
+/**
+ * @weakgroup audio
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup audio
+ */
+
 #pragma once
 
 #include <ascii-chat/asciichat_errno.h>
@@ -49,3 +59,5 @@ size_t audio_resample_stereo(audio_resampler_t *state, const float *input,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,3 +1,13 @@
+/**
+ * @weakgroup video
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup video
+ */
+
 #pragma once
 
 #include <ascii-chat/audio/visualization.h>
@@ -18,3 +28,5 @@ char *audio_visualization_render_waveform(unsigned int width,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

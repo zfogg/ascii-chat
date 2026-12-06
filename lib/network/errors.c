@@ -1,6 +1,12 @@
 /**
- * @file network/errors.c
+ * @file
+ * @ingroup network
  * @brief Network error handling utilities implementation
+ */
+
+/**
+ * @weakgroup network
+ * @{
  */
 
 #include <ascii-chat/log/log.h>
@@ -223,3 +229,5 @@ check_and_record_packet_rate_limit(rate_limiter_t *rate_limiter,
   return check_and_record_rate_limit(rate_limiter, client_ip, event_type,
                                      allowed);
 }
+
+/** @} */

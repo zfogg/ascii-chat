@@ -3,9 +3,14 @@
  * `fp`. Some members are pointers into caller- or subsystem-owned memory, so
  * lifetime follows the API that populated them rather than the struct copy
  * itself.
- * @file terminal/fd/writer.c
+ * @file
  * @ingroup terminal_fd
  * @brief Write ANSI ASCII frames to file descriptor
+ */
+
+/**
+ * @weakgroup terminal_fd
+ * @{
  */
 
 #include <ascii-chat/log/log.h>
@@ -76,3 +81,5 @@ void terminal_fd_writer_destroy(terminal_fd_writer_t *writer) {
   }
   SAFE_FREE(writer);
 }
+
+/** @} */

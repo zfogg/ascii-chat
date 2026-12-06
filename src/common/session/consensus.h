@@ -1,3 +1,7 @@
+/**
+ * @weakgroup session
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 
@@ -5,9 +9,9 @@
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/network/acip/acds_sizes.h>
 /**
- * @file session/consensus.h
- * @brief Mode-agnostic ring consensus abstraction for session discovery
+ * @file
  * @ingroup session
+ * @brief Mode-agnostic ring consensus abstraction for session discovery
  *
  * Provides a clean abstraction over the ring consensus protocol that any mode
  * (server, client, acds, discovery) can use. The abstraction:
@@ -322,3 +326,5 @@ int session_consensus_get_metrics_count(session_consensus_t *consensus);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

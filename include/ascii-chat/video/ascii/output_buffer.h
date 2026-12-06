@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file video/output_buffer.h
- * @brief Dynamic Output Buffer with ANSI Sequence Support
+ * @file
  * @ingroup video
+ */
+
+/**
+ * @brief Dynamic Output Buffer with ANSI Sequence Support
  * @addtogroup video
  * @{
  *

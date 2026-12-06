@@ -1,5 +1,11 @@
-/** @file video/ascii/scalar/foreground.c
- * Foreground rendering compatibility entry points and color utilities.
+/**
+ * @file
+ * @ingroup video
+ */
+
+/**
+ * @weakgroup video
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -106,3 +112,5 @@ void rgb_to_ansi_8bit(int r, int g, int b, int *fg_code, int *bg_code) {
   }
   *bg_code = *fg_code; // Same logic for background
 }
+
+/** @} */

@@ -1,3 +1,13 @@
+/**
+ * @weakgroup util
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup util
+ */
+
 #pragma once
 
 #include <stdbool.h>
@@ -32,3 +42,5 @@ void flow_control_debounce_cancel(flow_control_debounce_t *debounce);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

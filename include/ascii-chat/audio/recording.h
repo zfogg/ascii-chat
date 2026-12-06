@@ -1,3 +1,13 @@
+/**
+ * @weakgroup audio
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup audio
+ */
+
 #pragma once
 
 #include <ascii-chat/asciichat_errno.h>
@@ -37,3 +47,5 @@ void audio_recording_read(audio_recording_t *recording, float *samples,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,3 +1,13 @@
+/**
+ * @weakgroup video
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup video
+ */
+
 #pragma once
 
 #include <ascii-chat/asciichat_errno.h>
@@ -34,3 +44,5 @@ char *audio_visualization_render_fft(unsigned int width, unsigned int height,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

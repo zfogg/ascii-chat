@@ -1,5 +1,5 @@
 /**
- * @file util/password.c
+ * @file
  * @ingroup util
  * @brief 🔑 Password prompting utilities with secure input and formatting
  */

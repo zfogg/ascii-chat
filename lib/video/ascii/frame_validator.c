@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup video
+ */
+
+/**
+ * @weakgroup video
+ * @{
+ */
+
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/video/ascii/frame_validator.h>
 #include <string.h>
@@ -85,3 +95,5 @@ size_t frame_get_valid_end(const char *frame_data, size_t frame_size) {
 
   return reset_pos + 4; // Return position after the reset sequence
 }
+
+/** @} */

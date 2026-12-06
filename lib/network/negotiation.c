@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup network
+ */
+
+/**
+ * @weakgroup network
+ * @{
+ */
+
 #include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/common/protocol_constants.h>
@@ -521,3 +531,5 @@ asciichat_error_t network_client_negotiate(acip_transport_t *transport,
     result = finish_transport_security(transport, ctx);
   return result;
 }
+
+/** @} */

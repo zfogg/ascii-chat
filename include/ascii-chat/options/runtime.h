@@ -1,3 +1,13 @@
+/**
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup options
+ */
+
 #pragma once
 
 #include <ascii-chat/options/options.h>
@@ -111,3 +121,5 @@ char *options_values_json(const options_t *values, bool remote_only);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */
