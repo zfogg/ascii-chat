@@ -15,6 +15,7 @@ static char dialed_address[URL_BUFFER_SIZE];
 static bool fallback_test;
 static bool challenge;
 static bool record_negotiation_errors, record_cleanup_error;
+static uint8_t configured_crypto_mode;
 static uint8_t expected_crypto_mode;
 static network_protocol_t expected_protocol;
 static asciichat_errno_scope_t test_errors;
@@ -59,7 +60,7 @@ static acip_transport_t *get_transport(network_connection_t *owner) {
 }
 static uint8_t get_mode(network_connection_t *owner) {
   (void)owner;
-  return ACIP_CRYPTO_ENCRYPT;
+  return configured_crypto_mode;
 }
 static void ready(network_connection_t *owner) {
   REQUIRE((owner) == (sentinel));
@@ -135,7 +136,8 @@ void session_establish_test_setup(void) {
   challenge = false;
   record_negotiation_errors = true;
   record_cleanup_error = false;
-  expected_crypto_mode = ACIP_CRYPTO_FULL;
+  configured_crypto_mode = ACIP_CRYPTO_ENCRYPT;
+  expected_crypto_mode = ACIP_CRYPTO_ENCRYPT;
   expected_protocol = NETWORK_PROTOCOL_MEDIA;
   test_errors = errno_scope_begin();
   memset(&handshake, 0, sizeof(handshake));
@@ -146,6 +148,10 @@ void session_establish_test_teardown(void) {
 }
 static asciichat_error_t establish(network_connection_t **owner) {
   char password[PASSWORD_BUFFER_SIZE] = "initial";
+  if (challenge) {
+    configured_crypto_mode = ACIP_CRYPTO_FULL;
+    expected_crypto_mode = ACIP_CRYPTO_FULL;
+  }
   return fixture_establish("fixture", "input", 0, NULL, owner, password,
                            sizeof(password), prepare, detach, &handshake);
 }
@@ -188,6 +194,8 @@ static void configure_fallback(void) {
 
 static asciichat_error_t establish_quic(network_connection_t **owner) {
   char password[PASSWORD_BUFFER_SIZE] = "initial";
+  configured_crypto_mode = ACIP_CRYPTO_FULL;
+  expected_crypto_mode = ACIP_CRYPTO_FULL;
   return fixture_establish("fixture", "quic://127.0.0.1:1234", 0, NULL, owner,
                            password, sizeof(password), prepare, detach,
                            &handshake);
@@ -296,6 +304,7 @@ void establish_test_network_attempt_reports_challenge_without_prompting_or_dispo
   network_connection_t *owner = NULL;
   network_establish_result_t attempt;
   challenge = true;
+  expected_crypto_mode = ACIP_CRYPTO_FULL;
   REQUIRE((fixture_network_establish(&config, &owner, &attempt)) ==
           (ERROR_CRYPTO_AUTH));
   REQUIRE((owner) == (sentinel));

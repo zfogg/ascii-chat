@@ -415,6 +415,9 @@ static void host_store_decoded_video(const uint8_t *pixels, size_t stride,
   const size_t row = (size_t)width * 3;
   for (uint32_t y = 0; y < height; ++y)
     memcpy((uint8_t *)image->pixels + y * row, pixels + y * stride, row);
+  log_debug_every(500 * US_PER_MS_INT,
+                  "Frame received from client %u (%ux%u, decoded)",
+                  client->client_id, width, height);
 }
 #endif
 

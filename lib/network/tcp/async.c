@@ -77,8 +77,15 @@ static void recycle_packet(async_tcp_t *tcp, async_packet_t *packet) {
   packet->data = NULL;
   packet->size = 0;
   packet->pooled = false;
+  mutex_lock(&tcp->mutex);
   packet->next = tcp->recycled;
   tcp->recycled = packet;
+  mutex_unlock(&tcp->mutex);
+}
+
+static void return_receive_buffer(async_tcp_t *tcp, void *data) {
+  if (!ringbuffer_write(tcp->receive_free, &data))
+    buffer_release(data);
 }
 
 static asciichat_error_t async_sendv(acip_transport_t *transport,
@@ -165,12 +172,8 @@ static asciichat_error_t async_recv(acip_transport_t *transport, void **data,
       continue;
     }
     *held_link = held->next;
-    void *reusable = held->data;
+    return_receive_buffer(tcp, held->data);
     recycle_packet(tcp, held);
-    if (!ringbuffer_write(tcp->receive_free, &reusable)) {
-      buffer_release(reusable);
-      continue;
-    }
   }
   uint64_t start = time_get_ns();
   uint64_t timeout = transport->receive_timeout_ns
@@ -223,7 +226,21 @@ static asciichat_error_t async_recv(acip_transport_t *transport, void **data,
                                 .allocated_size = packet->size};
   asciichat_error_t result = ASCIICHAT_OK;
   if (envelope.type == PACKET_TYPE_ENCRYPTED) {
-    result = packet_decrypt_envelope(&envelope, transport->crypto_ctx);
+    // Decryption releases the envelope's ciphertext reference on success.
+    // Keep the receive pool's reference until that ciphertext can be reused.
+    bool retained = packet->pooled && buffer_share(packet->data);
+    result = packet->pooled && !retained
+                 ? ERROR_INVALID_STATE
+                 : packet_decrypt_envelope(&envelope, transport->crypto_ctx);
+    if (retained) {
+      if (envelope.allocated_buffer == packet->data) {
+        buffer_unref(packet->data);
+      } else {
+        return_receive_buffer(tcp, packet->data);
+        packet->data = envelope.allocated_buffer;
+        packet->pooled = false;
+      }
+    }
     if (result == ASCIICHAT_OK) {
       memcpy(&header, envelope.allocated_buffer, sizeof(header));
       if (NET_TO_HOST_U64(header.magic) != PACKET_MAGIC ||
@@ -236,26 +253,14 @@ static asciichat_error_t async_recv(acip_transport_t *transport, void **data,
              !packet_is_initial_handshake_type(envelope.type)) {
     result = SET_ERRNO(ERROR_CRYPTO, "Unexpected plaintext packet");
   }
-  if (result == ASCIICHAT_OK && envelope.consumed) {
-    if (packet->pooled) {
-      if (envelope.allocated_buffer != packet->data)
-        buffer_release(envelope.allocated_buffer);
-      ringbuffer_write(tcp->receive_free, &packet->data);
-    } else {
+  if (result != ASCIICHAT_OK || envelope.consumed) {
+    if (packet->pooled)
+      return_receive_buffer(tcp, packet->data);
+    else
       buffer_release(envelope.allocated_buffer);
-    }
     recycle_packet(tcp, packet);
-    return ERROR_NETWORK_INCOMPLETE;
-  }
-  if (result != ASCIICHAT_OK) {
-    if (packet->pooled) {
-      if (envelope.allocated_buffer != packet->data)
-        buffer_release(envelope.allocated_buffer);
-      ringbuffer_write(tcp->receive_free, &packet->data);
-    } else {
-      buffer_release(envelope.allocated_buffer);
-    }
-    recycle_packet(tcp, packet);
+    if (result == ASCIICHAT_OK)
+      return ERROR_NETWORK_INCOMPLETE;
     mutex_unlock(&tcp->receive_mutex);
     tcp->receive_lock_held = false;
     mutex_lock(&tcp->mutex);
@@ -265,7 +270,7 @@ static asciichat_error_t async_recv(acip_transport_t *transport, void **data,
   }
   if (packet->pooled) {
     if (!buffer_share(envelope.allocated_buffer)) {
-      ringbuffer_write(tcp->receive_free, &packet->data);
+      return_receive_buffer(tcp, packet->data);
       recycle_packet(tcp, packet);
       mutex_unlock(&tcp->receive_mutex);
       tcp->receive_lock_held = false;
@@ -343,12 +348,7 @@ static void async_destroy(acip_transport_t *transport) {
     packet_decoder_reset(&tcp->decoder);
     async_packet_t *packet = NULL;
     while (tcp->receive_queue && ringbuffer_read(tcp->receive_queue, &packet)) {
-      if (packet->pooled) {
-        if (!ringbuffer_write(tcp->receive_free, &packet->data))
-          buffer_release(packet->data);
-      } else {
-        buffer_release(packet->data);
-      }
+      buffer_release(packet->data);
       SAFE_FREE(packet);
     }
     ringbuffer_destroy(tcp->receive_queue);
@@ -499,10 +499,12 @@ static asciichat_error_t client_packet(const void *data, size_t length,
       length > 16 * 1024 * 1024 - queued_bytes) {
     return SET_ERRNO(ERROR_NETWORK_SIZE, "Async client receive queue full");
   }
+  mutex_lock(&tcp->mutex);
   async_packet_t *packet = tcp->recycled;
   if (packet)
     tcp->recycled = packet->next;
-  else
+  mutex_unlock(&tcp->mutex);
+  if (!packet)
     packet = SAFE_CALLOC(1, sizeof(*packet), async_packet_t *);
   if (length <= ASYNC_RECEIVE_POOL_CAPACITY && tcp->receive_free &&
       ringbuffer_read(tcp->receive_free, &packet->data))
@@ -516,10 +518,7 @@ static asciichat_error_t client_packet(const void *data, size_t length,
   }
   memcpy(packet->data, data, length);
   if (!ringbuffer_write(tcp->receive_queue, &packet)) {
-    if (!packet->pooled)
-      buffer_release(packet->data);
-    else
-      ringbuffer_write(tcp->receive_free, &packet->data);
+    buffer_release(packet->data);
     recycle_packet(tcp, packet);
     return SET_ERRNO(ERROR_NETWORK_SIZE, "Async client receive queue full");
   }

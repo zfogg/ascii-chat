@@ -35,11 +35,15 @@ void session_settings_to_options(const session_settings_t *settings,
   values->color_mode = settings->color_mode;
   values->render_mode = settings->render_mode;
   values->palette_type = settings->palette_type;
+  values->palette_explicit = values->palette_type != PALETTE_UNSET &&
+                             values->palette_type != OPT_PALETTE_TYPE_DEFAULT;
   values->color_filter = settings->color_filter;
   values->fps = settings->fps;
   values->matrix_rain = settings->matrix_rain;
   SAFE_STRNCPY(values->palette_custom, settings->palette_custom,
                sizeof(values->palette_custom));
+  values->palette_custom_set = values->palette_type == PALETTE_CUSTOM &&
+                               values->palette_custom[0] != '\0';
 }
 void session_settings_init(session_settings_t *settings) {
   if (settings)

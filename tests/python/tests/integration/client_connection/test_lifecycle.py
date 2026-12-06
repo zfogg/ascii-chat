@@ -310,7 +310,7 @@ def test_rendering_through_multiclient_churn(binary, tmp_path):
         try:
             for active in sequence:
                 while len(clients) > active:
-                    stop_peer(clients.pop())
+                    clients.pop().stop()
                 while len(clients) < active:
                     endpoint = (
                         f"127.0.0.1:{tcp}"
@@ -354,4 +354,4 @@ def test_rendering_through_multiclient_churn(binary, tmp_path):
                 time.sleep(max(0, 1.5 - (time.monotonic() - started)))
         finally:
             with ThreadPoolExecutor(max_workers=6) as executor:
-                list(executor.map(stop_peer, clients))
+                list(executor.map(Service.stop, clients))
