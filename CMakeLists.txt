@@ -386,6 +386,7 @@ include(${CMAKE_SOURCE_DIR}/cmake/init/Raplace.cmake)
 asciichat_configure_templates("${CMAKE_SOURCE_DIR}")
 include(${CMAKE_SOURCE_DIR}/lib/CMakeLists.txt)
 add_dependencies(ascii-chat-options ascii-chat-template)
+target_sources(ascii-chat-options PRIVATE "${ASCIICHAT_OPTION_OUTPUT}/raplace/help.c")
 asciichat_sanitize_musl_include_properties()
 
 # =============================================================================
