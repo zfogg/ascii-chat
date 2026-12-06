@@ -1,3 +1,13 @@
+/**
+ * @weakgroup media
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup media
+ */
+
 #pragma once
 #include <ascii-chat/asciichat_errno.h>
 #include <stdbool.h>
@@ -47,3 +57,5 @@ bool media_playlist_adjacent(const media_playlist_t *list, int direction,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,10 +1,16 @@
 /**
- * @file lib/network/mdns/mdns.c
+ * @file
+ * @ingroup network_discovery
  * @brief mDNS service discovery implementation for ascii-chat
  *
  * Wraps the mdns library (https://github.com/mjansson/mdns) with ascii-chat
  * specific API. This implementation provides service advertisement and
  * discovery for LAN-based sessions.
+ */
+
+/**
+ * @weakgroup network_discovery
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -806,3 +812,5 @@ int asciichat_mdns_get_socket(asciichat_mdns_t *mdns) {
 #endif
   return mdns->socket_fd;
 }
+
+/** @} */

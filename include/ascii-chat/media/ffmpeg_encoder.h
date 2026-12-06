@@ -1,5 +1,10 @@
 /**
- * @file media/ffmpeg_encoder.h
+ * @weakgroup media
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup media
  * @brief FFmpeg video/image file encoder — codec selected from file extension
  *
@@ -344,3 +349,5 @@ void ffmpeg_encoder_set_live_timing(ffmpeg_encoder_t *enc);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

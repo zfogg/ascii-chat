@@ -1,7 +1,12 @@
 /**
- * @file fish.h
- * @brief Fish shell completion generator
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Fish shell completion generator
  */
 
 #pragma once
@@ -21,3 +26,5 @@ asciichat_error_t completions_generate_fish(FILE *output);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

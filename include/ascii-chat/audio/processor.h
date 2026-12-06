@@ -1,3 +1,13 @@
+/**
+ * @weakgroup audio
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup audio
+ */
+
 #pragma once
 
 #include <ascii-chat/audio/spectral.h>
@@ -61,3 +71,5 @@ void audio_processor_destroy(audio_processor_t *processor);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

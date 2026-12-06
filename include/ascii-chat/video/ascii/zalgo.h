@@ -1,3 +1,13 @@
+/**
+ * @weakgroup video
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup video
+ */
+
 #pragma once
 
 /* Existing buffer budgets in bytes, including NUL for text storage. */
@@ -59,3 +69,5 @@ unsigned zalgo_cell_marks(uint32_t row, uint32_t col, int level,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

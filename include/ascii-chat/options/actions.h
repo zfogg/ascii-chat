@@ -1,7 +1,12 @@
 /**
- * @file actions.h
- * @brief Action option callbacks for ascii-chat
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Action option callbacks for ascii-chat
  */
 
 #pragma once
@@ -240,3 +245,5 @@ option_action_fn options_action_callback(const char *name, bool immediate);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

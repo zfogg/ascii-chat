@@ -1,5 +1,10 @@
 /**
- * @file log/colorize.h
+ * @weakgroup logging
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup logging
  * @brief Log message colorization for terminal output
  *
@@ -46,3 +51,5 @@ const char *colorize_log_message_with_color(const char *message, bool enabled);
 #endif
 
 #endif
+
+/** @} */

@@ -1,7 +1,10 @@
 /**
- * @file network/packet.h
+ * @file
+ * @ingroup packet_types network
+ */
+
+/**
  * @brief Packet protocol implementation with encryption and compression support
- * @ingroup network
  * @addtogroup network
  * @{
  *
@@ -129,7 +132,7 @@ extern "C" {
  * heap object.
  * @name Network Protocol Constants
  * @{
- * @ingroup packet
+ * @ingroup packet_types
  */
 
 /**
@@ -138,7 +141,7 @@ extern "C" {
  * Packets larger than this threshold are considered "large" and may
  * receive extended timeouts or compression treatment.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 #define LARGE_PACKET_THRESHOLD (100 * 1024)
 
@@ -148,7 +151,7 @@ extern "C" {
  * Absolute maximum size for any packet. Packets larger than this
  * are rejected to prevent memory exhaustion attacks.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 #define MAX_PACKET_SIZE ((size_t)5 * 1024 * 1024)
 
@@ -176,7 +179,7 @@ extern "C" {
 /**
  * @name Timeout Configuration Constants
  * @{
- * @ingroup packet
+ * @ingroup packet_types
  *
  * Timeout constants for handling packets of different sizes.
  * Large packets require extended timeouts for successful transmission.
@@ -188,7 +191,7 @@ extern "C" {
  * Default timeout for sending packets. Used as base value for
  * calculating timeouts for large packets.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 #define BASE_SEND_TIMEOUT (5LL * NS_PER_SEC_INT)
 
@@ -198,7 +201,7 @@ extern "C" {
  * Additional timeout added per MB for large packets to prevent
  * premature timeout failures.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 #define LARGE_PACKET_EXTRA_TIMEOUT_PER_MB (800LL * NS_PER_MS_INT)
 
@@ -208,7 +211,7 @@ extern "C" {
  * Minimum timeout value for client operations. Set to server timeout
  * plus buffer for reliable operation.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 #define MIN_CLIENT_TIMEOUT (10LL * NS_PER_SEC_INT)
 
@@ -218,7 +221,7 @@ extern "C" {
  * Maximum timeout value for client operations. Prevents excessively
  * long waits for dead connections.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 #define MAX_CLIENT_TIMEOUT (60LL * NS_PER_SEC_INT)
 
@@ -227,7 +230,7 @@ extern "C" {
 /**
  * @name Audio Batching Constants
  * @{
- * @ingroup packet
+ * @ingroup packet_types
  *
  * Audio batching configuration for efficient audio transmission.
  * Batched audio reduces packet overhead and improves bandwidth usage.
@@ -239,7 +242,7 @@ extern "C" {
  * Number of audio chunks aggregated into a single batch packet
  * for efficiency.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 #define AUDIO_BATCH_COUNT 32
 
@@ -249,7 +252,7 @@ extern "C" {
  * Total audio samples across all chunks in a batch. At 44.1kHz,
  * this equals ~185.8ms of audio.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 #define AUDIO_BATCH_SAMPLES (AUDIO_SAMPLES_PER_PACKET * AUDIO_BATCH_COUNT)
 
@@ -258,7 +261,7 @@ extern "C" {
  *
  * Approximate duration of audio batch at 44.1kHz sample rate.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 #define AUDIO_BATCH_MS 186
 
@@ -268,7 +271,7 @@ extern "C" {
  * Number of audio samples in a single audio packet. Smaller packets
  * provide lower latency at the cost of increased packet overhead.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 #define AUDIO_SAMPLES_PER_PACKET 256
 
@@ -277,7 +280,7 @@ extern "C" {
 /**
  * @name Protocol Constants
  * @{
- * @ingroup packet
+ * @ingroup packet_types
  */
 
 /**
@@ -288,7 +291,7 @@ extern "C" {
  * and imported here for use in packet validation.
  *
  * @see MAGIC_PACKET_VALID
- * @ingroup packet
+ * @ingroup packet_types
  */
 #define PACKET_MAGIC MAGIC_PACKET_VALID
 
@@ -319,7 +322,7 @@ extern "C" {
  * @note PACKET_TYPE_ENCRYPTED (13) is used for encrypted session packets
  *       after handshake completion.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef enum {
   /** @brief Protocol version and capabilities negotiation */
@@ -449,6 +452,8 @@ typedef enum {
   PACKET_TYPE_CLEAR_CONSOLE = 5007,
   /** @brief Server sends current state to clients */
   PACKET_TYPE_SERVER_STATE = 5008,
+  /** @brief Server advises a sender of the required upload sampling size */
+  PACKET_TYPE_VIDEO_UPLOAD_TARGET = 5009,
 
   // ============================================================================
   // Discovery Service Protocol (ACDS) (Types 6000+)
@@ -593,7 +598,7 @@ typedef enum {
  *
  * @warning Encrypting handshake packets will break the crypto handshake.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 static inline bool packet_is_handshake_type(packet_type_t type) {
   // Client hello for multi-key selection (type 1000)
@@ -601,13 +606,11 @@ static inline bool packet_is_handshake_type(packet_type_t type) {
     return true;
   }
   // Crypto handshake packets (1100-1109)
-  if (type >= PACKET_TYPE_CRYPTO_CAPABILITIES &&
-      type <= PACKET_TYPE_CRYPTO_NO_ENCRYPTION) {
+  if (type >= PACKET_TYPE_CRYPTO_CAPABILITIES && type <= PACKET_TYPE_CRYPTO_NO_ENCRYPTION) {
     return true;
   }
   // Crypto rekey packets (1201-1203)
-  if (type >= PACKET_TYPE_CRYPTO_REKEY_REQUEST &&
-      type <= PACKET_TYPE_CRYPTO_REKEY_COMPLETE) {
+  if (type >= PACKET_TYPE_CRYPTO_REKEY_REQUEST && type <= PACKET_TYPE_CRYPTO_REKEY_COMPLETE) {
     return true;
   }
   return false;
@@ -616,9 +619,7 @@ static inline bool packet_is_handshake_type(packet_type_t type) {
 /** Initial negotiation stays plaintext; rotation is authenticated session
  * traffic. */
 static inline bool packet_is_initial_handshake_type(packet_type_t type) {
-  return packet_is_handshake_type(type) &&
-         !(type >= PACKET_TYPE_CRYPTO_REKEY_REQUEST &&
-           type <= PACKET_TYPE_CRYPTO_REKEY_COMPLETE);
+  return packet_is_handshake_type(type) && !(type >= PACKET_TYPE_CRYPTO_REKEY_REQUEST && type <= PACKET_TYPE_CRYPTO_REKEY_COMPLETE);
 }
 
 /**
@@ -639,7 +640,7 @@ static inline bool packet_is_initial_handshake_type(packet_type_t type) {
  * bytes. Attempting to compress this further with zstd provides no benefit and
  *       wastes CPU cycles.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 static inline bool packet_is_precompressed(packet_type_t type) {
   // Opus audio packets are already compressed by Opus codec
@@ -665,7 +666,7 @@ static inline bool packet_is_precompressed(packet_type_t type) {
  *
  * @note CRC32 is computed over payload data, not including header.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Magic number (PACKET_MAGIC = 0xA5C11C4A1 "ASCIICHAT" in hex) for
@@ -683,22 +684,16 @@ typedef struct {
 PACKED_ATTR /** @endcond */ packet_header_t;
 
 /** Shared ACIP wire codec. Headers are returned in network byte order. */
-asciichat_error_t packet_header_build(packet_header_t *header,
-                                      packet_type_t type,
-                                      const socket_buffer_t *payload,
-                                      size_t count, uint32_t client_id);
-asciichat_error_t packet_encode(packet_type_t type, const void *payload,
-                                size_t length, uint32_t client_id, void *output,
-                                size_t capacity, size_t *written);
+asciichat_error_t packet_header_build(packet_header_t *header, packet_type_t type, const socket_buffer_t *payload, size_t count, uint32_t client_id);
+asciichat_error_t packet_encode(packet_type_t type, const void *payload, size_t length, uint32_t client_id, void *output, size_t capacity, size_t *written);
 /** Validate exactly one complete packet, including the empty-payload checksum.
  * A zero limit uses MAX_PACKET_SIZE. The optional header output is a copy. */
-asciichat_error_t packet_validate(const void *packet, size_t length,
-                                  size_t limit, packet_header_t *header);
+asciichat_error_t packet_validate(const void *packet, size_t length, size_t limit, packet_header_t *header);
 
 /**
  * @name Multi-User Protocol Constants
  * @{
- * @ingroup packet
+ * @ingroup packet_types
  */
 
 /**
@@ -706,7 +701,7 @@ asciichat_error_t packet_validate(const void *packet, size_t length,
  *
  * Used when a client connects without specifying a display name.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 #define ASCIICHAT_DEFAULT_DISPLAY_NAME "AsciiChatter"
 
@@ -718,7 +713,7 @@ asciichat_error_t packet_validate(const void *packet, size_t length,
  * Packet structure for notifying server/client of terminal dimension changes.
  * Used when terminal is resized to update rendering dimensions.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Terminal width in characters */
@@ -734,7 +729,7 @@ PACKED_ATTR /** @endcond */ size_packet_t;
  * Contains client identification and capability information.
  * Used in multi-user protocol for client join/leave notifications.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Unique client identifier (1-9, 0 = server) */
@@ -755,7 +750,7 @@ PACKED_ATTR /** @endcond */ client_info_packet_t;
  * Header prepended to media streams (video/audio) to identify source client
  * and stream characteristics. Used when multiple clients are streaming.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Client ID that this stream originates from (1-9) */
@@ -775,7 +770,7 @@ PACKED_ATTR /** @endcond */ stream_header_t;
  * sends this fixed-size packet when membership changes so each recipient can
  * rebuild its participant list; unused array slots are ignored.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Number of clients in the list (0 to MAX_CLIENTS) */
@@ -791,7 +786,7 @@ PACKED_ATTR /** @endcond */ client_list_packet_t;
  * Server broadcasts current connection state to all clients.
  * Sent when client count or active stream count changes.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Total number of currently connected clients */
@@ -826,8 +821,8 @@ typedef struct {
 PACKED_ATTR /** @endcond */ error_packet_t;
 
 /** @brief Remote log packet flag definitions */
-#define REMOTE_LOG_FLAG_TRUNCATED                                              \
-  0x0001U /**< @brief Message payload was truncated to fit the maximum length  \
+#define REMOTE_LOG_FLAG_TRUNCATED                                             \
+  0x0001U /**< @brief Message payload was truncated to fit the maximum length \
            */
 
 /**
@@ -852,7 +847,7 @@ PACKED_ATTR /** @endcond */ remote_log_packet_t;
  * Bitmask enumeration for authentication failure reasons.
  * Multiple flags can be combined to indicate multiple failure causes.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef enum {
   /** @brief Server requires password but client didn't provide one */
@@ -873,7 +868,7 @@ typedef enum {
  * Sent by server to client when authentication fails during crypto handshake.
  * Contains reason flags explaining why authentication was rejected.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Bitmask of auth_failure_reason_t values indicating failure causes
@@ -887,7 +882,7 @@ PACKED_ATTR /** @endcond */ auth_failure_packet_t;
 /**
  * @name Protocol Negotiation Constants
  * @{
- * @ingroup packet
+ * @ingroup packet_types
  */
 
 /**
@@ -896,12 +891,10 @@ PACKED_ATTR /** @endcond */ auth_failure_packet_t;
  * Bitmask values for optional protocol features.
  * Used in protocol negotiation to enable advanced capabilities.
  */
-#define FEATURE_RLE_ENCODING 0x01 /**< @brief Run-length encoding support */
-#define FEATURE_DELTA_FRAMES 0x02 /**< @brief Delta frame encoding (future) */
-#define PROTOCOL_FEATURE_RECOVERABLE_ERRORS                                    \
-  0x04 /**< Peer accepts nonfatal audio error notifications */
-#define PROTOCOL_FEATURE_IDENTITY_SET                                          \
-  0x08 /**< CLIENT_HELLO accepts a bounded set of pinned Ed25519 keys */
+#define FEATURE_RLE_ENCODING 0x01                /**< @brief Run-length encoding support */
+#define FEATURE_DELTA_FRAMES 0x02                /**< @brief Delta frame encoding (future) */
+#define PROTOCOL_FEATURE_RECOVERABLE_ERRORS 0x04 /**< Peer accepts nonfatal audio error notifications */
+#define PROTOCOL_FEATURE_IDENTITY_SET 0x08       /**< CLIENT_HELLO accepts a bounded set of pinned Ed25519 keys */
 
 /** @} */
 
@@ -914,7 +907,7 @@ PACKED_ATTR /** @endcond */ auth_failure_packet_t;
  * @note This is the first packet exchanged in every connection.
  * @note Structure is 16 bytes total (packed).
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Major protocol version (must match for compatibility) */
@@ -939,11 +932,9 @@ typedef struct {
 PACKED_ATTR /** @endcond */ protocol_version_packet_t;
 
 #ifdef __cplusplus
-static_assert(sizeof(protocol_version_packet_t) == 16,
-              "protocol version packet wire size must remain 16 bytes");
+static_assert(sizeof(protocol_version_packet_t) == 16, "protocol version packet wire size must remain 16 bytes");
 #else
-_Static_assert(sizeof(protocol_version_packet_t) == 16,
-               "protocol version packet wire size must remain 16 bytes");
+_Static_assert(sizeof(protocol_version_packet_t) == 16, "protocol version packet wire size must remain 16 bytes");
 #endif
 
 /**
@@ -951,8 +942,7 @@ _Static_assert(sizeof(protocol_version_packet_t) == 16,
  * @param version Packet to initialize.
  * @param supports_encryption ACIP encryption/authentication capability mask.
  */
-void protocol_version_packet_init(protocol_version_packet_t *version,
-                                  uint8_t supports_encryption);
+void protocol_version_packet_init(protocol_version_packet_t *version, uint8_t supports_encryption);
 
 /**
  * @brief The wire metadata for one rendered ASCII frame. `width` and `height`
@@ -970,7 +960,7 @@ void protocol_version_packet_init(protocol_version_packet_t *version,
  * @note If compressed_size > 0, data is zstd compressed.
  * @note Format: char data[original_size] or compressed_data[compressed_size]
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Terminal width in characters */
@@ -1003,7 +993,7 @@ PACKED_ATTR /** @endcond */ ascii_frame_packet_t;
  * @note Format: rgb_pixel_t pixels[width * height] or compressed data
  * @note Pixel formats are defined in common.h
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Image width in pixels */
@@ -1016,7 +1006,7 @@ typedef struct {
   uint32_t compressed_size;
   /** @brief CRC32 checksum of pixel data */
   uint32_t checksum;
-  /** @brief Timestamp when frame was captured (milliseconds since epoch) */
+  /** @brief Capture timestamp, or target generation when upload sizing was negotiated. */
   uint32_t timestamp;
 } /** @cond */
 PACKED_ATTR /** @endcond */ image_frame_packet_t;
@@ -1036,7 +1026,7 @@ PACKED_ATTR /** @endcond */ image_frame_packet_t;
  * @note Format: float samples[total_samples] (interleaved if stereo)
  * @note At 44.1kHz, this represents ~186ms of audio per batch.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Number of audio chunks in this batch (usually AUDIO_BATCH_COUNT =
@@ -1054,22 +1044,35 @@ PACKED_ATTR /** @endcond */ audio_batch_packet_t;
 /**
  * @name Client Capability Flags
  * @{
- * @ingroup packet
+ * @ingroup packet_types
  *
  * Bitmask flags for client capabilities in multi-user protocol.
  */
-#define CLIENT_CAP_VIDEO 0x01 /**< @brief Client can send/receive video */
-#define CLIENT_CAP_AUDIO 0x02 /**< @brief Client can send/receive audio */
-#define CLIENT_CAP_COLOR 0x04 /**< @brief Client supports color rendering */
-#define CLIENT_CAP_STRETCH                                                     \
-  0x08 /**< @brief Client can stretch frames to fill terminal */
+/* Optional upload sizing advertised in terminal_capabilities_packet_t.capabilities. */
+#define ACIP_CAP_VIDEO_UPLOAD_TARGET UINT32_C(0x80000000)
+
+/** Reliable upload target. All fields are big endian. A zero pair clears the target. */
+typedef struct {
+  uint32_t width;      ///< Horizontal sampling pixels.
+  uint32_t height;     ///< Vertical sampling pixels.
+  uint32_t fit;        ///< 0 for contain (grid tiles), 1 for cover (single source).
+  uint32_t generation; ///< Nonzero and increasing within this connection.
+} video_upload_target_packet_t;
+
+/** An encoded upload ends with a big-endian uint32_t target generation. */
+#define VIDEO_UPLOAD_GENERATION_FLAG 0x04
+
+#define CLIENT_CAP_VIDEO 0x01   /**< @brief Client can send/receive video */
+#define CLIENT_CAP_AUDIO 0x02   /**< @brief Client can send/receive audio */
+#define CLIENT_CAP_COLOR 0x04   /**< @brief Client supports color rendering */
+#define CLIENT_CAP_STRETCH 0x08 /**< @brief Client can stretch frames to fill terminal */
 
 /** @} */
 
 /**
  * @name Stream Type Flags
  * @{
- * @ingroup packet
+ * @ingroup packet_types
  *
  * Bitmask flags for stream types in multi-user protocol.
  */
@@ -1086,7 +1089,7 @@ PACKED_ATTR /** @endcond */ audio_batch_packet_t;
  *
  * @note This packet must be sent UNENCRYPTED (handshake packet).
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Supported key exchange algorithms bitmask (KEX_ALGO_*) */
@@ -1115,7 +1118,7 @@ PACKED_ATTR /** @endcond */ crypto_capabilities_packet_t;
  * @note This packet must be sent UNENCRYPTED (handshake packet).
  * @note Structure is 24 bytes total (packed).
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Selected key exchange algorithm (KEX_ALGO_*) */
@@ -1155,7 +1158,7 @@ PACKED_ATTR /** @endcond */ crypto_parameters_packet_t;
  * color support, rendering preferences, and supported codecs for optimal
  * frame delivery.
  *
- * @ingroup packet
+ * @ingroup packet_types
  */
 typedef struct {
   /** @brief Terminal capabilities bitmask (TERM_CAP_* flags) */
@@ -1199,18 +1202,16 @@ PACKED_ATTR /** @endcond */ terminal_capabilities_packet_t;
 /**
  * @name Crypto Algorithm Constants
  * @{
- * @ingroup packet
+ * @ingroup packet_types
  *
  * Algorithm identifiers for key exchange, authentication, and encryption.
  * Used in crypto handshake packet negotiation.
  */
-#define KEX_ALGO_X25519 0x01 /**< @brief X25519 key exchange (Curve25519) */
-#define AUTH_ALGO_ED25519                                                      \
-  0x01 /**< @brief Ed25519 authentication (Edwards-curve signatures) */
-#define AUTH_ALGO_NONE 0x00 /**< @brief No authentication (plaintext mode) */
-#define CIPHER_ALGO_XSALSA20_POLY1305                                          \
-  0x01 /**< @brief XSalsa20-Poly1305 authenticated encryption */
-#define CIPHER_ALGO_NONE 0x00 /**< @brief No encryption (plaintext mode) */
+#define KEX_ALGO_X25519 0x01               /**< @brief X25519 key exchange (Curve25519) */
+#define AUTH_ALGO_ED25519 0x01             /**< @brief Ed25519 authentication (Edwards-curve signatures) */
+#define AUTH_ALGO_NONE 0x00                /**< @brief No authentication (plaintext mode) */
+#define CIPHER_ALGO_XSALSA20_POLY1305 0x01 /**< @brief XSalsa20-Poly1305 authenticated encryption */
+#define CIPHER_ALGO_NONE 0x00              /**< @brief No encryption (plaintext mode) */
 
 /**
  * @name Crypto Mode Bitmasks
@@ -1224,14 +1225,10 @@ PACKED_ATTR /** @endcond */ terminal_capabilities_packet_t;
  * - Bit 0 (0x01): ACIP_CRYPTO_ENCRYPT - payload encryption enabled
  * - Bit 1 (0x02): ACIP_CRYPTO_AUTH - identity authentication enabled
  */
-#define ACIP_CRYPTO_NONE                                                       \
-  0x00 /**< @brief No encryption, no authentication (plaintext only) */
-#define ACIP_CRYPTO_ENCRYPT                                                    \
-  0x01 /**< @brief Encryption only (no identity verification) */
-#define ACIP_CRYPTO_AUTH                                                       \
-  0x02 /**< @brief Authentication only (no payload encryption) */
-#define ACIP_CRYPTO_FULL                                                       \
-  0x03 /**< @brief Full crypto: encryption + authentication */
+#define ACIP_CRYPTO_NONE 0x00    /**< @brief No encryption, no authentication (plaintext only) */
+#define ACIP_CRYPTO_ENCRYPT 0x01 /**< @brief Encryption only (no identity verification) */
+#define ACIP_CRYPTO_AUTH 0x02    /**< @brief Authentication only (no payload encryption) */
+#define ACIP_CRYPTO_FULL 0x03    /**< @brief Full crypto: encryption + authentication */
 
 /**
  * @brief Check if crypto mode includes payload encryption
@@ -1285,8 +1282,7 @@ typedef struct {
   /** @brief True if packet was encrypted (decrypted before envelope creation)
    */
   bool was_encrypted;
-  bool
-      consumed; ///< Shared security control; never dispatch to the application.
+  bool consumed; ///< Shared security control; never dispatch to the application.
   /** @brief Buffer that needs to be freed by caller (may be NULL if not
    * allocated) */
   void *allocated_buffer;
@@ -1342,8 +1338,7 @@ typedef enum {
  *
  * @ingroup network
  */
-asciichat_error_t packet_send(socket_t sockfd, packet_type_t type,
-                              const void *data, size_t len);
+asciichat_error_t packet_send(socket_t sockfd, packet_type_t type, const void *data, size_t len);
 
 /**
  * @brief Receive a packet with header validation and CRC32 checking
@@ -1366,8 +1361,7 @@ asciichat_error_t packet_send(socket_t sockfd, packet_type_t type,
  *
  * @ingroup network
  */
-asciichat_error_t packet_receive(socket_t sockfd, packet_type_t *type,
-                                 void **data, size_t *len);
+asciichat_error_t packet_receive(socket_t sockfd, packet_type_t *type, void **data, size_t *len);
 
 /** @} */
 
@@ -1401,9 +1395,7 @@ asciichat_error_t packet_receive(socket_t sockfd, packet_type_t *type,
  *
  * @ingroup network
  */
-asciichat_error_t send_packet_secure(socket_t sockfd, packet_type_t type,
-                                     const void *data, size_t len,
-                                     crypto_context_t *crypto_ctx);
+asciichat_error_t send_packet_secure(socket_t sockfd, packet_type_t type, const void *data, size_t len, crypto_context_t *crypto_ctx);
 
 /**
  * @brief Receive a packet with decryption and decompression support
@@ -1430,12 +1422,8 @@ asciichat_error_t send_packet_secure(socket_t sockfd, packet_type_t type,
  *
  * @ingroup network
  */
-packet_recv_result_t receive_packet_secure(socket_t sockfd, void *crypto_ctx,
-                                           bool enforce_encryption,
-                                           packet_envelope_t *envelope);
-packet_recv_result_t receive_packet_secure_with_timeout(
-    socket_t sockfd, void *crypto_ctx, bool enforce_encryption,
-    packet_envelope_t *envelope, uint64_t timeout_ns);
+packet_recv_result_t receive_packet_secure(socket_t sockfd, void *crypto_ctx, bool enforce_encryption, packet_envelope_t *envelope);
+packet_recv_result_t receive_packet_secure_with_timeout(socket_t sockfd, void *crypto_ctx, bool enforce_encryption, packet_envelope_t *envelope, uint64_t timeout_ns);
 
 /**
  * @brief Decrypt a PACKET_TYPE_ENCRYPTED envelope and extract inner packet
@@ -1456,8 +1444,7 @@ packet_recv_result_t receive_packet_secure_with_timeout(
  *
  * @ingroup network
  */
-asciichat_error_t packet_decrypt_envelope(packet_envelope_t *envelope,
-                                          void *crypto_ctx);
+asciichat_error_t packet_decrypt_envelope(packet_envelope_t *envelope, void *crypto_ctx);
 
 /**
  * @brief Parse one complete wire packet using the shared client receive path.
@@ -1466,9 +1453,7 @@ asciichat_error_t packet_decrypt_envelope(packet_envelope_t *envelope,
  * encrypted envelope through the shared ACIP security implementation. The
  * caller owns `out->allocated_buffer` and must release it with buffer_release.
  */
-asciichat_error_t packet_parse_envelope(const void *wire, size_t length,
-                                        void *crypto_ctx,
-                                        packet_envelope_t *out);
+asciichat_error_t packet_parse_envelope(const void *wire, size_t length, void *crypto_ctx, packet_envelope_t *out);
 
 /** Wipe and release an envelope allocation, then clear the envelope. */
 void packet_envelope_release(packet_envelope_t *envelope);
@@ -1499,8 +1484,7 @@ void packet_envelope_release(packet_envelope_t *envelope);
  *
  * @ingroup network
  */
-int send_packet(socket_t sockfd, packet_type_t type, const void *data,
-                size_t len);
+int send_packet(socket_t sockfd, packet_type_t type, const void *data, size_t len);
 
 /**
  * @brief Receive a basic packet without encryption
@@ -1519,8 +1503,7 @@ int send_packet(socket_t sockfd, packet_type_t type, const void *data,
  *
  * @ingroup network
  */
-int receive_packet(socket_t sockfd, packet_type_t *type, void **data,
-                   size_t *len);
+int receive_packet(socket_t sockfd, packet_type_t *type, void **data, size_t *len);
 
 /** @} */
 
@@ -1576,10 +1559,7 @@ int send_pong_packet(socket_t sockfd);
  * During the handshake (or when encryption is disabled), the packet is sent
  * in plaintext so protocol errors can be delivered before encryption is active.
  */
-asciichat_error_t packet_send_error(socket_t sockfd,
-                                    const crypto_context_t *crypto_ctx,
-                                    asciichat_error_t error_code,
-                                    const char *message);
+asciichat_error_t packet_send_error(socket_t sockfd, const crypto_context_t *crypto_ctx, asciichat_error_t error_code, const char *message);
 
 /**
  * @brief Format the current thread's error stack for transport to a peer
@@ -1602,11 +1582,7 @@ size_t packet_format_error_stack(char *buffer, size_t size);
  * sender
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t packet_parse_error_message(const void *data, size_t len,
-                                             asciichat_error_t *out_error_code,
-                                             char *message_buffer,
-                                             size_t message_buffer_size,
-                                             size_t *out_message_length);
+asciichat_error_t packet_parse_error_message(const void *data, size_t len, asciichat_error_t *out_error_code, char *message_buffer, size_t message_buffer_size, size_t *out_message_length);
 
 /**
  * @brief Send a remote log packet with optional encryption context
@@ -1619,11 +1595,7 @@ asciichat_error_t packet_parse_error_message(const void *data, size_t len,
  * @param message Log message text
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-asciichat_error_t packet_send_remote_log(socket_t sockfd,
-                                         const crypto_context_t *crypto_ctx,
-                                         log_level_t level,
-                                         remote_log_direction_t direction,
-                                         uint16_t flags, const char *message);
+asciichat_error_t packet_send_remote_log(socket_t sockfd, const crypto_context_t *crypto_ctx, log_level_t level, remote_log_direction_t direction, uint16_t flags, const char *message);
 
 /**
  * @brief Parse a remote log packet payload into components
@@ -1639,11 +1611,8 @@ asciichat_error_t packet_send_remote_log(socket_t sockfd,
  * sender
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t
-packet_parse_remote_log(const void *data, size_t len, log_level_t *out_level,
-                        remote_log_direction_t *out_direction,
-                        uint16_t *out_flags, char *message_buffer,
-                        size_t message_buffer_size, size_t *out_message_length);
+asciichat_error_t packet_parse_remote_log(const void *data, size_t len, log_level_t *out_level, remote_log_direction_t *out_direction, uint16_t *out_flags, char *message_buffer,
+                                          size_t message_buffer_size, size_t *out_message_length);
 
 /**
  * @brief Send protocol version negotiation packet
@@ -1659,8 +1628,7 @@ packet_parse_remote_log(const void *data, size_t len, log_level_t *out_level,
  *
  * @ingroup network
  */
-int send_protocol_version_packet(socket_t sockfd,
-                                 const protocol_version_packet_t *version);
+int send_protocol_version_packet(socket_t sockfd, const protocol_version_packet_t *version);
 
 /**
  * @brief Send crypto capabilities packet
@@ -1676,8 +1644,7 @@ int send_protocol_version_packet(socket_t sockfd,
  *
  * @ingroup network
  */
-int send_crypto_capabilities_packet(socket_t sockfd,
-                                    const crypto_capabilities_packet_t *caps);
+int send_crypto_capabilities_packet(socket_t sockfd, const crypto_capabilities_packet_t *caps);
 
 /**
  * @brief Send crypto parameters packet
@@ -1693,8 +1660,7 @@ int send_crypto_capabilities_packet(socket_t sockfd,
  *
  * @ingroup network
  */
-int send_crypto_parameters_packet(socket_t sockfd,
-                                  const crypto_parameters_packet_t *params);
+int send_crypto_parameters_packet(socket_t sockfd, const crypto_parameters_packet_t *params);
 
 /**
  * @brief Send Opus-encoded audio batch packet with encryption support
@@ -1718,11 +1684,8 @@ int send_crypto_parameters_packet(socket_t sockfd,
  *
  * @ingroup network
  */
-asciichat_error_t
-av_send_audio_opus_batch(socket_t sockfd, const uint8_t *opus_data,
-                         size_t opus_size, const uint16_t *frame_sizes,
-                         int sample_rate, int frame_duration, int frame_count,
-                         crypto_context_t *crypto_ctx);
+asciichat_error_t av_send_audio_opus_batch(socket_t sockfd, const uint8_t *opus_data, size_t opus_size, const uint16_t *frame_sizes, int sample_rate, int frame_duration, int frame_count,
+                                           crypto_context_t *crypto_ctx);
 
 /**
  * @brief Send image frame packet
@@ -1741,10 +1704,7 @@ av_send_audio_opus_batch(socket_t sockfd, const uint8_t *opus_data,
  *
  * @ingroup network
  */
-asciichat_error_t send_image_frame_packet(socket_t sockfd,
-                                          const void *image_data,
-                                          uint16_t width, uint16_t height,
-                                          uint8_t format);
+asciichat_error_t send_image_frame_packet(socket_t sockfd, const void *image_data, uint16_t width, uint16_t height, uint8_t format);
 
 /** @} */
 

@@ -1,3 +1,13 @@
+/**
+ * @weakgroup module_ui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup module_ui
+ */
+
 #pragma once
 #include <ascii-chat/ui/scrollbar.h>
 #include <ascii-chat/ui/text.h>
@@ -47,3 +57,5 @@ void ui_table_render(frame_buffer_t *out, ui_table_t *table, int row,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

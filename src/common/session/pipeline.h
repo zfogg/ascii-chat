@@ -1,7 +1,12 @@
 /**
- * @file session/pipeline.h
- * @brief Three-thread render pipeline: capture → display/encode
+ * @weakgroup session
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup session
+ * @brief Three-thread render pipeline: capture → display/encode
  *
  * Decouples capture, terminal display, and file encoding into separate threads:
  * - Capture thread: reads raw image_t frames from media source
@@ -71,3 +76,5 @@ asciichat_error_t session_pipeline_run_main(
 asciichat_error_t session_pipeline_destroy(session_pipeline_t *pipeline);
 
 #endif // ASCIICHAT_SESSION_PIPELINE_H
+
+/** @} */

@@ -1,9 +1,14 @@
+/**
+ * @weakgroup handshake
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file crypto/handshake/client.h
- * @brief Client-side handshake functions
+ * @file
  * @ingroup handshake
+ * @brief Client-side handshake functions
  */
 
 #include "../../common.h"
@@ -89,3 +94,5 @@ asciichat_error_t crypto_handshake_client_complete(
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

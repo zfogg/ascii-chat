@@ -1,12 +1,14 @@
 /**
+ * @file
+ * @ingroup log_rates
+ */
+
+/**
  * @defgroup log_rates Logging Rate Limits
- * @ingroup module_core
+ * @ingroup logging
  * @brief Standard rate limits for log_*_every() macros
  *
- * @file log_rates.h
  * @brief Logging rate limit constants (in microseconds)
- * @ingroup log_rates
- * @addtogroup log_rates
  * @{
  *
  * Standard rate limits for log_*_every() macros to reduce log spam
@@ -14,7 +16,6 @@
  *
  * Usage: log_debug_every(LOG_RATE_VIDEO_FRAME, "message")
  *
- * @ingroup log_rates
  */
 
 #pragma once

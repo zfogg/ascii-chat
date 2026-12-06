@@ -16,10 +16,13 @@
 #include <emscripten.h>
 #include <string.h>
 
+/** @ingroup wasm_bindings */
 static acip_render_settings_t remote_render_settings;
 
 /** Effective remote state is separate from this participant's saved
- * preferences. */
+ * preferences.
+ * @ingroup wasm_bindings
+ */
 asciichat_error_t client_settings_receive(const void *payload, size_t length) {
   acip_settings_header_t header;
   const char *json;
@@ -42,6 +45,7 @@ asciichat_error_t client_settings_receive(const void *payload, size_t length) {
   SAFE_FREE(candidate);
   return result;
 }
+/** @ingroup wasm_bindings */
 char *client_settings_values(void) {
   options_t *values = SAFE_MALLOC(sizeof(*values), options_t *);
   acip_render_settings_options(&remote_render_settings, values);
@@ -50,8 +54,14 @@ char *client_settings_values(void) {
   return json;
 }
 /**
- * @file client_wasm.c
+ * @file
+ * @ingroup wasm_bindings
  * @brief WASM entry point for ascii-chat client mode
+ */
+
+/**
+ * @weakgroup wasm_bindings
+ * @{
  */
 
 #include <emscripten.h>
@@ -1236,3 +1246,5 @@ asciichat_error_t client_decode_frame_data(const void *encoded,
 crypto_context_t *client_security_context(void) {
   return g_handshake_complete ? &g_crypto_handshake_ctx.crypto_ctx : NULL;
 }
+
+/** @} */

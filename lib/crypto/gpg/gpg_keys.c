@@ -1,7 +1,12 @@
 /**
- * @file crypto/keys/gpg_keys.c
+ * @file
  * @ingroup keys
  * @brief 🔑 GPG public key extraction and validation from GPG keyrings
+ */
+
+/**
+ * @weakgroup keys
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -389,3 +394,5 @@ asciichat_error_t extract_gpg_key_comment(const char *gpg_key_text,
   SAFE_STRNCPY(comment_out, "GPG key", comment_size - 1);
   return ASCIICHAT_OK;
 }
+
+/** @} */

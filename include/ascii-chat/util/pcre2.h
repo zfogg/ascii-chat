@@ -1,7 +1,12 @@
 /**
- * @file util/pcre2.h
- * @brief PCRE2 compilation and match helpers
+ * @weakgroup util
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup util
+ * @brief PCRE2 compilation and match helpers
  *
  * Compiled patterns are owned and freed by their callers.
  */
@@ -141,3 +146,5 @@ int asciichat_pcre2_match(const pcre2_code *code, PCRE2_SPTR subject,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

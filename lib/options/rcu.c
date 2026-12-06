@@ -1,6 +1,12 @@
 /**
- * @file runtime.c
+ * @file
+ * @ingroup options
  * @brief 🔒 RCU-based thread-safe options state implementation
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 #include <ascii-chat/asciichat_errno.h>
@@ -1268,3 +1274,5 @@ char *options_values_json(const options_t *values, bool remote_only) {
   yyjson_mut_doc_free(doc);
   return json;
 }
+
+/** @} */

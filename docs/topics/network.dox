@@ -1,4 +1,34 @@
 /**
+ * @defgroup http_transport HTTP Transport
+ * @ingroup module_network
+ * @brief HTTP request, response, client, and server interfaces.
+ */
+
+/**
+ * @defgroup nat NAT Traversal
+ * @ingroup module_network
+ * @brief Port mapping and network traversal helpers.
+ */
+
+/**
+ * @defgroup network_discovery Service Discovery
+ * @ingroup module_network
+ * @brief LAN service announcement and lookup.
+ */
+
+/**
+ * @defgroup stun STUN
+ * @ingroup webrtc
+ * @brief Public endpoint discovery and STUN probing.
+ */
+
+/**
+ * @defgroup turn TURN
+ * @ingroup webrtc
+ * @brief TURN relay credentials and configuration.
+ */
+
+/**
  * @page topic_network Network and Transport Architecture
  * @ingroup module_network
  * @ingroup network

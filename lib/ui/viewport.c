@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup module_ui
+ */
+
+/**
+ * @weakgroup module_ui
+ * @{
+ */
+
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/ui/viewport.h>
 
@@ -77,3 +87,5 @@ bool ui_viewport_key(ui_viewport_t *v, size_t count, size_t rows,
   ui_viewport_update(v, count, rows);
   return true;
 }
+
+/** @} */

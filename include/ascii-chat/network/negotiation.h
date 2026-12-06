@@ -1,3 +1,13 @@
+/**
+ * @weakgroup network
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup network
+ */
+
 #pragma once
 #include <ascii-chat/crypto/handshake/common.h>
 #include <ascii-chat/network/acip/transport.h>
@@ -50,3 +60,5 @@ asciichat_error_t network_client_negotiate(acip_transport_t *,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

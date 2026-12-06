@@ -1,4 +1,10 @@
 /**
+ * @defgroup terminal_fd Terminal File Descriptors
+ * @ingroup module_ui
+ * @brief Terminal stream handles and file-descriptor adapters.
+ */
+
+/**
  * @page md_docs_2terminal-ui Terminal presentation
  * @ingroup module_ui
  *

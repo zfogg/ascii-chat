@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup mcp_server
+ */
+
+/**
+ * @weakgroup mcp_server
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define MCP_SERVER_REQUEST_BUF_BUFFER_SIZE 4097
@@ -812,3 +821,5 @@ void mcp_request_destroy(http_renderer_process_request_t *r) {
   }
   memset(r, 0, sizeof(*r));
 }
+
+/** @} */

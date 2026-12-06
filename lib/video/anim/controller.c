@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup video
+ */
+
+/**
+ * @weakgroup video
+ * @{
+ */
+
 #include <ascii-chat/debug/named.h>
 #include <ascii-chat/video/anim/controller.h>
 #include <ascii-chat/video/anim/digital_rain.h>
@@ -152,3 +162,5 @@ asciichat_error_t animation_apply(const animation_sample_t *s,
   return SET_ERRNO(ERROR_INVALID_PARAM,
                    "Animation type does not support this target");
 }
+
+/** @} */

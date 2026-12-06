@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup module_ui
+ */
+
+/**
+ * @weakgroup module_ui
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define UI_SCROLLBAR_CELL_BUFFER_SIZE 128
@@ -64,3 +73,5 @@ void ui_scrollbar_render(frame_buffer_t *out, int row, int col, int height,
                       "8",
                       2);
 }
+
+/** @} */

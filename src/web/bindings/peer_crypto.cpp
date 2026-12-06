@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup wasm_bindings
+ */
+
+/**
+ * @weakgroup wasm_bindings
+ * @{
+ */
+
 #include <emscripten/bind.h>
 extern "C" {
 #include "../client.h"
@@ -148,3 +158,5 @@ EMSCRIPTEN_BINDINGS(ascii_chat_peer_crypto) {
       .function("takeQuicOutput", &PeerCryptoBinding::takeQuicOutput)
       .function("quicPacket", &PeerCryptoBinding::quicPacket);
 }
+
+/** @} */

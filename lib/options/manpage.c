@@ -1,7 +1,7 @@
 /**
- * @file manpage.c
- * @brief Man page generation using modular architecture
+ * @file
  * @ingroup options
+ * @brief Man page generation using modular architecture
  *
  * Refactored to use modular layers:
  * - Resources: Loading embedded/filesystem templates
@@ -9,6 +9,11 @@
  * - Formatter: Groff/troff formatting utilities
  * - Content Generators: OPTIONS, ENVIRONMENT, USAGE, EXAMPLES, POSITIONAL
  * - Merger: Intelligently merging auto-generated with manual content
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -850,5 +855,7 @@ asciichat_error_t options_config_generate_final_manpage(
   return SET_ERRNO(ERROR_CONFIG, "Not implemented in refactored version");
 }
 #endif
+
+/** @} */
 
 /** @} */

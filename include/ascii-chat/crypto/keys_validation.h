@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file crypto/keys/validation.h
- * @brief Key validation and security functions
+ * @file
  * @ingroup keys
+ */
+
+/**
+ * @brief Key validation and security functions
  * @addtogroup keys
  * @{
  *

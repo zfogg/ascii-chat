@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file video/ascii/ssse3.h
- * @brief SSSE3-optimized ASCII rendering functions
+ * @file
  * @ingroup video
+ */
+
+/**
+ * @brief SSSE3-optimized ASCII rendering functions
  * @addtogroup video
  * @{
  *

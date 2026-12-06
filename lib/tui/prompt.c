@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup tui
+ */
+
+/**
+ * @weakgroup tui
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define TUI_PROMPT_CENTERED_BUFFER_SIZE 2048
@@ -417,3 +426,5 @@ asciichat_error_t ui_password_prompt_present(const char *target,
   SAFE_FREE(s);
   return result;
 }
+
+/** @} */

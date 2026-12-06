@@ -1,7 +1,12 @@
 /**
- * @file network/consensus/metrics.h
- * @brief Ring consensus metrics collection and wire protocol
+ * @weakgroup consensus
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup consensus
+ * @brief Ring consensus metrics collection and wire protocol
  *
  * Handles measurement, serialization, and deserialization of network quality
  * metrics for transmission around the consensus ring. Metrics include:
@@ -27,7 +32,6 @@
 #endif
 
 /**
- * @brief Network quality metrics for a single participant
  * @brief Network quality metrics for a single participant
  *
  * Used for host selection in consensus algorithm. Includes NAT classification,
@@ -183,3 +187,5 @@ void consensus_metrics_collection_destroy(
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,8 +1,13 @@
 /**
- * @file video/output_buffer.c
+ * @file
  * @ingroup video
  * @brief 📝 Output buffer helpers for efficient string building in ASCII
  * rendering pipeline
+ */
+
+/**
+ * @weakgroup video
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -205,3 +210,5 @@ void emit_row_end(outbuf_t *out, bool colored, bool newline) {
   if (newline)
     ob_putc(out, '\n');
 }
+
+/** @} */

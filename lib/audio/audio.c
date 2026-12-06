@@ -6,9 +6,14 @@
 #include <ascii-chat/stats/runtime.h>
 
 /**
- * @file audio.c
+ * @file
  * @ingroup audio
  * @brief 🔊 Audio capture and playback using PortAudio with buffer management
+ */
+
+/**
+ * @weakgroup audio
+ * @{
  */
 
 #include <ascii-chat/asciichat_errno.h> // For asciichat_errno system
@@ -2724,3 +2729,5 @@ bool audio_should_enable_microphone(audio_capture_source_t source,
     return !has_media_audio;
   }
 }
+
+/** @} */

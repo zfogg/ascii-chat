@@ -1,3 +1,13 @@
+/**
+ * @weakgroup packet_parsing
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup packet_parsing
+ */
+
 #pragma once
 #include <ascii-chat/network/packet/packet.h>
 
@@ -31,3 +41,5 @@ bool packet_decoder_pending(const packet_decoder_t *);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

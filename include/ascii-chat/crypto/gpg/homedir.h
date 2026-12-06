@@ -1,5 +1,10 @@
 /**
- * @file crypto/gpg/homedir.h
+ * @weakgroup crypto
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup crypto
  * @brief Temporary GPG homedir management for isolated key operations
  *
@@ -83,3 +88,5 @@ void gpg_homedir_destroy(gpg_homedir_t *homedir);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -3,9 +3,12 @@
 #include <ascii-chat/api.h>
 
 /**
- * @file palette.h
- * @brief ASCII Palette Management for Video-to-ASCII Conversion
+ * @file
  * @ingroup palette
+ */
+
+/**
+ * @brief ASCII Palette Management for Video-to-ASCII Conversion
  * @addtogroup palette
  * @{
  *

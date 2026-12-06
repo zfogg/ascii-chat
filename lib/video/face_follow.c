@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup video
+ */
+
+/**
+ * @weakgroup video
+ * @{
+ */
+
 #include <ascii-chat/video/face_follow.h>
 #include <math.h>
 #include <string.h>
@@ -155,3 +165,5 @@ void face_follow_tick(face_follow_state_t *state, double now, bool enabled) {
       (face_follow_rect_t){clampf(cx - size * 0.5f, 0, 1 - size),
                            clampf(cy - size * 0.5f, 0, 1 - size), size, size};
 }
+
+/** @} */

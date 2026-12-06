@@ -1,6 +1,12 @@
 /**
- * @file network/tcp_server.c
+ * @file
+ * @ingroup network
  * @brief 🌐 Generic TCP server with dual-stack IPv4/IPv6 support
+ */
+
+/**
+ * @weakgroup network
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -253,3 +259,5 @@ void tcp_server_destroy(tcp_server_t *server) {
   NAMED_UNREGISTER(&server->running);
   NAMED_UNREGISTER(server);
 }
+
+/** @} */

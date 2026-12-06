@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup logging
+ */
+
+/**
+ * @weakgroup logging
+ * @{
+ */
+
 /** Low-level sanitizer report sink. */
 #include <ascii-chat/log/asan.h>
 #include <libplatform/atomic.h>
@@ -52,3 +62,5 @@ void sanitizer_log_destroy(void) {
 void sanitizer_log_init(const char *filename) { (void)filename; }
 void sanitizer_log_destroy(void) {}
 #endif
+
+/** @} */

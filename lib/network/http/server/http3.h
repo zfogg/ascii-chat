@@ -1,3 +1,13 @@
+/**
+ * @weakgroup http_transport
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup http_transport
+ */
+
 #pragma once
 
 #include <ascii-chat/asciichat_errno.h>
@@ -32,3 +42,5 @@ asciichat_error_t http_server_http3_ack(http_server_http3_t *server,
 bool http_server_http3_accepted(const http_server_http3_t *server,
                                 int64_t *session_id);
 void http_server_http3_destroy(http_server_http3_t **server);
+
+/** @} */

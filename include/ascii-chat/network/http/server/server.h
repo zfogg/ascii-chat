@@ -1,7 +1,13 @@
+/**
+ * @weakgroup http_transport
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file network/http/server/server.h
+ * @file
+ * @ingroup http_transport
  * @brief Backend-neutral HTTP request/response contract.
  *
  * The public API deliberately contains no libuv, TLS, HTTP/2, HTTP/3, or
@@ -128,3 +134,5 @@ asciichat_error_t http_response_finish(http_response_t *response);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

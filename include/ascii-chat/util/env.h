@@ -1,5 +1,11 @@
 /**
- * @file env.h
+ * @weakgroup util
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup util
  * @brief Environment variable utilities with stack-based prompt responses
  */
 
@@ -53,3 +59,5 @@ bool env_validate_prompt_response_format(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

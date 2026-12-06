@@ -1,4 +1,10 @@
 /**
+ * @defgroup client_connection Client Connections
+ * @ingroup module_client
+ * @brief Client connection ownership and transport lifecycle.
+ */
+
+/**
  * @page topic_client_connection Client Connection
  * @ingroup module_client
  * @brief Client-side connection establishment, negotiation, and shutdown.

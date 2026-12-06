@@ -2,10 +2,15 @@
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/otel.h>
 /**
- * @file mixer.c
+ * @file
  * @ingroup audio
  * @brief 🎚️ Real-time audio mixer with ducking, gain control, and multi-stream
  * blending
+ */
+
+/**
+ * @weakgroup audio
+ * @{
  */
 
 #include <ascii-chat/asciichat_errno.h> // For asciichat_errno system
@@ -1002,3 +1007,5 @@ int mixer_process_excluding_source(mixer_t *mixer, float *output,
 
   return num_samples;
 }
+
+/** @} */

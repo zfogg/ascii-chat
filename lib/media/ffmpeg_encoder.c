@@ -1,7 +1,12 @@
 /**
- * @file media/ffmpeg_encoder.c
+ * @file
  * @ingroup media
  * @brief FFmpeg video/image file encoder for render-file output
+ */
+
+/**
+ * @weakgroup media
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -1559,3 +1564,5 @@ void ffmpeg_encoder_set_live_timing(ffmpeg_encoder_t *enc) {
   if (enc)
     enc->live_timing = true;
 }
+
+/** @} */

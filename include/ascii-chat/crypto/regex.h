@@ -1,7 +1,12 @@
 /**
- * @file crypto/regex.h
- * @brief PCRE2-based regex patterns for cryptographic parsing
+ * @weakgroup crypto
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup crypto
+ * @brief PCRE2-based regex patterns for cryptographic parsing
  *
  * Unified module for regex-based parsing of SSH-related formats:
  * - SSH known_hosts file entries
@@ -103,3 +108,5 @@ bool crypto_regex_extract_gpg_keygrip(const char *line, char **keygrip_out);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

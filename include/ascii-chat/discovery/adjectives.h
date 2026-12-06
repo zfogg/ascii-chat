@@ -1,6 +1,11 @@
 /**
- * @file discovery/adjectives.h
- * @ingroup discovery
+ * @weakgroup acds_strings
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup acds_strings
  * @brief Wordlist for generating friendly session identifiers in ACDS
  *
  * Exports an array of 2500 English adjectives used as the first component of
@@ -56,3 +61,5 @@ extern const size_t adjectives_count;
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

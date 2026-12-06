@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup video
+ */
+
+/**
+ * @weakgroup video
+ * @{
+ */
+
 // RGB packing is the pixel-processing stage used by every half-block mode.
 #include "vector.h"
 void FN(simd_pack_)(const uint8_t *rgb, uint32_t *out, size_t count) {
@@ -106,3 +116,5 @@ void FN(simd_halfblock_)(const uint32_t *top, const uint32_t *bottom,
     simd_halfblock_scalar(top + i, bottom + i, glyph + i, fg + i, bg + i,
                           count - i, mode, keys);
 }
+
+/** @} */

@@ -1,7 +1,12 @@
 /**
- * @file common.h
- * @brief Shared structures and macros for registry implementation
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Shared structures and macros for registry implementation
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
@@ -101,3 +106,5 @@ typedef struct {
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

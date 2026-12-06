@@ -1,3 +1,13 @@
+/**
+ * @weakgroup crypto
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup crypto
+ */
+
 #pragma once
 #include <ascii-chat/crypto/rekey.h>
 #include <libplatform/mutex.h>
@@ -53,3 +63,5 @@ asciichat_error_t crypto_session_receive(crypto_session_t *, unsigned, unsigned,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,5 +1,10 @@
 /**
- * @file audio/analysis.h
+ * @weakgroup audio
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup audio
  * @brief Audio Analysis and Debugging Interface
  *
@@ -117,3 +122,5 @@ void audio_analysis_destroy(void);
 #ifdef __cplusplus
 } /* extern "C" */
 #endif
+
+/** @} */

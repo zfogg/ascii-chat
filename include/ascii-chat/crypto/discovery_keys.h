@@ -1,7 +1,12 @@
 /**
- * @file crypto/discovery_keys.h
- * @brief Discovery Server Public Key Trust Management
+ * @weakgroup crypto
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup crypto
+ * @brief Discovery Server Public Key Trust Management
  *
  * This module handles verification and trust management for ACDS server public
  * keys. It provides functionality to:
@@ -222,3 +227,5 @@ discovery_keys_clear_cache(const char *acds_server);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

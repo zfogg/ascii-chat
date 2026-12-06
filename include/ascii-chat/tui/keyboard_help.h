@@ -1,8 +1,11 @@
 /**
- * @file tui/keyboard_help.h
+ * @file
+ * @ingroup tui
+ */
+
+/**
  * @brief 🆘 Interactive keyboard help overlay for session keyboard shortcuts
- * @ingroup session
- * @addtogroup session
+ * @addtogroup tui
  * @{
  *
  * Provides an interactive keyboard help overlay that displays:
@@ -50,7 +53,7 @@ typedef struct session_display_ctx session_display_ctx_t;
  * continues in the background.
  *
  * @note Shares the controller selection with logs, sync and media input
- * @ingroup session
+ * @ingroup tui
  */
 void keyboard_help_toggle(session_display_ctx_t *ctx);
 /** Shared mode-aware help without a media display dependency. */
@@ -67,7 +70,7 @@ const char *keyboard_help_screen_name(int parent);
  * Non-blocking check of keyboard help state.
  *
  * @note Thread-safe: Uses atomic load
- * @ingroup session
+ * @ingroup tui
  */
 bool keyboard_help_is_active(session_display_ctx_t *ctx);
 
@@ -97,7 +100,7 @@ bool keyboard_help_is_active(session_display_ctx_t *ctx);
  * @note Reads live option values via GET_OPTION() - values reflect current
  * state
  * @note Uses session_display_write_raw() for atomic terminal output
- * @ingroup session
+ * @ingroup tui
  */
 void keyboard_help_render(session_display_ctx_t *ctx);
 
@@ -110,7 +113,7 @@ void keyboard_help_render(session_display_ctx_t *ctx);
  * the help screen instead of quitting when help is active.
  *
  * @note Must be called from the render loop startup/shutdown
- * @ingroup session
+ * @ingroup tui
  */
 void session_display_set_global_context(session_display_ctx_t *ctx);
 
@@ -123,7 +126,7 @@ void session_display_set_global_context(session_display_ctx_t *ctx);
  * active before deciding to exit.
  *
  * @note Safe to call from signal handlers
- * @ingroup session
+ * @ingroup tui
  */
 bool keyboard_help_is_active_global(void);
 
@@ -135,7 +138,7 @@ bool keyboard_help_is_active_global(void);
  * screen instead of exiting the app.
  *
  * @note Safe to call from signal handlers
- * @ingroup session
+ * @ingroup tui
  */
 void keyboard_help_toggle_global(void);
 
@@ -147,7 +150,7 @@ void keyboard_help_toggle_global(void);
  * toggles off the help screen and continues running.
  *
  * @note Safe to call from signal handlers
- * @ingroup session
+ * @ingroup tui
  */
 void keyboard_help_signal_cancel(void);
 
@@ -161,7 +164,7 @@ void keyboard_help_signal_cancel(void);
  * value.
  *
  * @note Thread-safe using atomic operations
- * @ingroup session
+ * @ingroup tui
  */
 bool keyboard_help_check_signal_cancel(void);
 

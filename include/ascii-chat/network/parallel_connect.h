@@ -1,7 +1,12 @@
 /**
- * @file network/parallel_connect.h
- * @brief Parallel IPv4/IPv6 connection with race-to-connect semantics
+ * @weakgroup network
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup network
+ * @brief Parallel IPv4/IPv6 connection with race-to-connect semantics
  *
  * Attempts IPv4 and IPv6 connections in parallel and returns the first
  * successful socket, closing the loser. Handles unreachable addresses
@@ -68,3 +73,5 @@ asciichat_error_t parallel_connect(const parallel_connect_config_t *config,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

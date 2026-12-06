@@ -1,3 +1,13 @@
+/**
+ * @weakgroup session
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup session
+ */
+
 #pragma once
 #include <stdint.h>
 
@@ -12,3 +22,5 @@ static inline uint64_t capture_pacing_deadline(uint64_t previous, uint64_t now,
     deadline = now + interval;
   return deadline;
 }
+
+/** @} */

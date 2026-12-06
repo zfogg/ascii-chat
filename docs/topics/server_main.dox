@@ -1,4 +1,10 @@
 /**
+ * @defgroup server_main Server Entry Point
+ * @ingroup module_server
+ * @brief Server startup and top-level lifecycle.
+ */
+
+/**
  * @page topic_server_main Server Lifecycle
  * @ingroup module_server
  * @brief Server startup, listener ownership, connection callbacks, and shutdown.

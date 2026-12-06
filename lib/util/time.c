@@ -1,7 +1,12 @@
 /**
- * @file util/time.c
- * @ingroup module_utilities
+ * @file
+ * @ingroup util
  * @brief ⏱️ High-precision timing utilities implementation
+ */
+
+/**
+ * @weakgroup util
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -846,3 +851,5 @@ asciichat_error_t time_format_safe(const char *format_str, char *buf,
 
   return ASCIICHAT_OK;
 }
+
+/** @} */

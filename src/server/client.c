@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup server_client
+ */
+
+/**
+ * @weakgroup server_client
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define SERVER_CLIENT_PRETTY_BUFFER_SIZE 64
@@ -81,8 +90,7 @@
 // Packet Handler Dispatch (O(1) hash table lookup)
 // =============================================================================
 
-typedef void (*client_packet_handler_t)(client_info_t *client, const void *data,
-                                        size_t len);
+typedef void (*client_packet_handler_t)(client_info_t *client, const void *data, size_t len);
 
 #define CLIENT_DISPATCH_HASH_SIZE 32
 #define CLIENT_DISPATCH_HANDLER_COUNT 14
@@ -97,9 +105,7 @@ typedef struct {
 
 #define CLIENT_DISPATCH_HASH(type) ((type) % CLIENT_DISPATCH_HASH_SIZE)
 
-static inline int
-client_dispatch_hash_lookup(const client_dispatch_entry_t *table,
-                            packet_type_t type) {
+static inline int client_dispatch_hash_lookup(const client_dispatch_entry_t *table, packet_type_t type) {
   uint32_t h = CLIENT_DISPATCH_HASH(type);
   for (int i = 0; i < CLIENT_DISPATCH_HASH_SIZE; i++) {
     uint32_t slot = (h + i) % CLIENT_DISPATCH_HASH_SIZE;
@@ -112,22 +118,21 @@ client_dispatch_hash_lookup(const client_dispatch_entry_t *table,
 }
 
 // Handler array (indexed by hash lookup result)
-static const client_packet_handler_t
-    g_client_dispatch_handlers[CLIENT_DISPATCH_HANDLER_COUNT] = {
-        (client_packet_handler_t)handle_protocol_version_packet,       // 0
-        (client_packet_handler_t)handle_image_frame_packet,            // 1
-        (client_packet_handler_t)handle_audio_batch_packet,            // 2
-        (client_packet_handler_t)handle_audio_opus_batch_packet,       // 3
-        (client_packet_handler_t)handle_client_join_packet,            // 4
-        (client_packet_handler_t)handle_client_leave_packet,           // 5
-        (client_packet_handler_t)handle_stream_start_packet,           // 6
-        (client_packet_handler_t)handle_stream_stop_packet,            // 7
-        (client_packet_handler_t)handle_client_capabilities_packet,    // 8
-        (client_packet_handler_t)handle_ping_packet,                   // 9
-        (client_packet_handler_t)handle_pong_packet,                   // 10
-        (client_packet_handler_t)handle_remote_log_packet_from_client, // 11
-        (client_packet_handler_t)handle_image_frame_h265_packet,       // 12
-        (client_packet_handler_t)handle_image_frame_h264_packet,       // 13
+static const client_packet_handler_t g_client_dispatch_handlers[CLIENT_DISPATCH_HANDLER_COUNT] = {
+    (client_packet_handler_t)handle_protocol_version_packet,       // 0
+    (client_packet_handler_t)handle_image_frame_packet,            // 1
+    (client_packet_handler_t)handle_audio_batch_packet,            // 2
+    (client_packet_handler_t)handle_audio_opus_batch_packet,       // 3
+    (client_packet_handler_t)handle_client_join_packet,            // 4
+    (client_packet_handler_t)handle_client_leave_packet,           // 5
+    (client_packet_handler_t)handle_stream_start_packet,           // 6
+    (client_packet_handler_t)handle_stream_stop_packet,            // 7
+    (client_packet_handler_t)handle_client_capabilities_packet,    // 8
+    (client_packet_handler_t)handle_ping_packet,                   // 9
+    (client_packet_handler_t)handle_pong_packet,                   // 10
+    (client_packet_handler_t)handle_remote_log_packet_from_client, // 11
+    (client_packet_handler_t)handle_image_frame_h265_packet,       // 12
+    (client_packet_handler_t)handle_image_frame_h264_packet,       // 13
 };
 
 // Hash table mapping packet type -> handler index
@@ -153,27 +158,22 @@ static const client_dispatch_entry_t g_client_dispatch_hash[CLIENT_DISPATCH_HASH
 // Forward declarations for static helper functions
 static inline void cleanup_client_all_buffers(client_info_t *client);
 
-static void handle_client_error_packet(client_info_t *client, const void *data,
-                                       size_t len) {
+static void handle_client_error_packet(client_info_t *client, const void *data, size_t len) {
   asciichat_error_t reported_error = ASCIICHAT_OK;
   char message[MAX_ERROR_MESSAGE_LENGTH + 1] = {0};
 
-  asciichat_error_t parse_result = packet_parse_error_message(
-      data, len, &reported_error, message, sizeof(message), NULL);
+  asciichat_error_t parse_result = packet_parse_error_message(data, len, &reported_error, message, sizeof(message), NULL);
   const char *client_id = client ? client->client_id : "unknown";
 
   if (parse_result != ASCIICHAT_OK) {
-    log_warn("Failed to parse error packet from client %s: %s", client_id,
-             asciichat_error_format(NULL, parse_result));
+    log_warn("Failed to parse error packet from client %s: %s", client_id, asciichat_error_format(NULL, parse_result));
     return;
   }
 
   reported_error = network_error_public_code(reported_error);
-  log_error("Client %s reported %s", client_id,
-            asciichat_error_format(NULL, reported_error));
+  log_error("Client %s reported %s", client_id, asciichat_error_format(NULL, reported_error));
   asciichat_errno_scope_t notification = errno_scope_begin();
-  SET_ERRNO(reported_error, "Client %s notification: %s", client_id,
-            asciichat_error_string(reported_error));
+  SET_ERRNO(reported_error, "Client %s notification: %s", client_id, asciichat_error_string(reported_error));
   errno_scope_end(notification, ASCIICHAT_ERRNO_HANDLED);
 }
 
@@ -216,11 +216,9 @@ rwlock_t g_client_manager_rwlock = {0};
 bool g_client_manager_rwlock_initialized = false;
 
 // Forward declarations for internal functions
-void broadcast_server_state_to_all_clients(
-    void); ///< Notify all clients of state changes
-static int
-start_client_threads(server_context_t *server_ctx,
-                     client_info_t *client); ///< Common thread initialization
+void broadcast_server_state_to_all_clients(void); ///< Notify all clients of state changes
+static int start_client_threads(server_context_t *server_ctx,
+                                client_info_t *client); ///< Common thread initialization
 
 static void initialize_default_render_capabilities(client_info_t *client) {
   if (!client) {
@@ -243,10 +241,7 @@ static void initialize_default_render_capabilities(client_info_t *client) {
   client->terminal_caps.utf8_support = false;
   client->terminal_caps.detection_reliable = false;
   client->client_palette_type = PALETTE_STANDARD;
-  client->client_palette_initialized =
-      initialize_client_palette(
-          PALETTE_STANDARD, NULL, client->client_palette_chars,
-          &client->client_palette_len, client->client_luminance_palette) == 0;
+  client->client_palette_initialized = initialize_client_palette(PALETTE_STANDARD, NULL, client->client_palette_chars, &client->client_palette_len, client->client_luminance_palette) == 0;
   client->has_terminal_caps = false;
 }
 
@@ -302,8 +297,7 @@ client_info_t *find_client_by_id(const char *client_id) {
 
 /** Start render workers and, for WebSocket/WebRTC, application queue consumers.
  */
-static int start_client_threads(server_context_t *server_ctx,
-                                client_info_t *client) {
+static int start_client_threads(server_context_t *server_ctx, client_info_t *client) {
   if (!server_ctx || !client) {
     SET_ERRNO(ERROR_INVALID_PARAM, "server_ctx or client is NULL");
     return -1;
@@ -330,32 +324,24 @@ static int start_client_threads(server_context_t *server_ctx,
 
   // Convert to network byte order
   server_state_packet_t net_state;
-  net_state.connected_client_count =
-      HOST_TO_NET_U32(state.connected_client_count);
+  net_state.connected_client_count = HOST_TO_NET_U32(state.connected_client_count);
   net_state.active_client_count = HOST_TO_NET_U32(state.active_client_count);
   memset(net_state.reserved, 0, sizeof(net_state.reserved));
-  net_state.video_decode_capabilities =
-      HOST_TO_NET_U32(video_rgb_decoder_capabilities());
+  net_state.video_decode_capabilities = HOST_TO_NET_U32(video_rgb_decoder_capabilities());
 
   // Send initial server state via ACIP transport
-  asciichat_error_t packet_result =
-      acip_send_server_state(client->transport, &net_state);
+  asciichat_error_t packet_result = acip_send_server_state(client->transport, &net_state);
   if (packet_result != ASCIICHAT_OK) {
-    log_warn("Failed to send initial server state to client %s: %s", client_id,
-             asciichat_error_format(NULL, packet_result));
+    log_warn("Failed to send initial server state to client %s: %s", client_id, asciichat_error_format(NULL, packet_result));
   } else {
-    log_debug("Sent initial server state to client %s: %u connected clients",
-              client_id, state.connected_client_count);
+    log_debug("Sent initial server state to client %s: %u connected clients", client_id, state.connected_client_count);
   }
 
   atomic_store_bool(&client->event_ready, true);
   return create_client_render_threads(server_ctx, client);
 }
 
-static void server_client_initialize_transport_slot(
-    server_context_t *server_ctx, client_info_t *client,
-    acip_transport_t *transport, const char *new_client_id,
-    const char *client_ip, int slot) {
+static void server_client_initialize_transport_slot(server_context_t *server_ctx, client_info_t *client, acip_transport_t *transport, const char *new_client_id, const char *client_ip, int slot) {
   // Caller holds the client-manager write lock.
   // Free any existing buffers from previous client in this slot
   if (client->incoming_video_buffer) {
@@ -370,25 +356,19 @@ static void server_client_initialize_transport_slot(
   memset(client, 0, sizeof(client_info_t));
 
   // Set up transport-specific fields
-  client->transport_encrypted =
-      acip_transport_get_type(transport) == ACIP_TRANSPORT_WEBRTC;
+  client->transport_encrypted = acip_transport_get_type(transport) == ACIP_TRANSPORT_WEBRTC;
   client->security_ready = client->transport_encrypted;
   client->transport = transport; // Use provided transport
   SAFE_STRNCPY(client->client_id, new_client_id, sizeof(client->client_id) - 1);
   SAFE_STRNCPY(client->client_ip, client_ip, sizeof(client->client_ip) - 1);
   client->port = 0; // transport doesn't use port numbers
   atomic_store_bool(&client->active, true);
-  client->server_ctx =
-      server_ctx; // Store server context for receive thread cleanup
-  log_info(
-      "Added new transport client %s from %s (transport=%p, type=%d, slot=%d)",
-      new_client_id, client_ip, transport,
-      (int)acip_transport_get_type(transport), slot);
+  client->server_ctx = server_ctx; // Store server context for receive thread cleanup
+  log_info("Added new transport client %s from %s (transport=%p, type=%d, slot=%d)", new_client_id, client_ip, transport, (int)acip_transport_get_type(transport), slot);
   atomic_store_bool(&client->shutting_down, false);
   atomic_store_u64(&client->last_sent_grid_sources,
                    0); // Send thread updates this
-  log_debug("transport client slot assigned: client_id=%s assigned to slot %d",
-            client->client_id, slot);
+  log_debug("transport client slot assigned: client_id=%s assigned to slot %d", client->client_id, slot);
   client->connected_at = time(NULL);
 
   // Security is borrowed from the network owner after negotiation succeeds.
@@ -396,41 +376,29 @@ static void server_client_initialize_transport_slot(
   client->crypto_initialized = false;
 
   // Use noun-based client name for display_name as well
-  SAFE_STRNCPY(client->display_name, new_client_id,
-               sizeof(client->display_name) - 1);
+  SAFE_STRNCPY(client->display_name, new_client_id, sizeof(client->display_name) - 1);
 }
 
-static asciichat_error_t
-server_client_allocate_transport_buffers(client_info_t *client,
-                                         const char *new_client_id) {
+static asciichat_error_t server_client_allocate_transport_buffers(client_info_t *client, const char *new_client_id) {
   // Create individual video buffer for this client using modern
   // double-buffering
   client->incoming_video_buffer = video_frame_buffer_create(new_client_id);
   if (!client->incoming_video_buffer) {
-    log_error("Failed to create video buffer for transport client %s",
-              new_client_id);
-    return SET_ERRNO(ERROR_MEMORY,
-                     "Failed to create video buffer for transport client %s",
-                     new_client_id);
+    log_error("Failed to create video buffer for transport client %s", new_client_id);
+    return SET_ERRNO(ERROR_MEMORY, "Failed to create video buffer for transport client %s", new_client_id);
   }
 
   // Create individual audio buffer for this client
-  client->incoming_audio_buffer =
-      audio_ring_buffer_create_format(AUDIO_CHANNELS, true);
+  client->incoming_audio_buffer = audio_ring_buffer_create_format(AUDIO_CHANNELS, true);
   if (!client->incoming_audio_buffer) {
-    log_error("Failed to create audio buffer for transport client %s",
-              new_client_id);
-    return SET_ERRNO(ERROR_MEMORY,
-                     "Failed to create audio buffer for transport client %s",
-                     new_client_id);
+    log_error("Failed to create audio buffer for transport client %s", new_client_id);
+    return SET_ERRNO(ERROR_MEMORY, "Failed to create audio buffer for transport client %s", new_client_id);
   }
 
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t
-server_client_initialize_transport_sync(client_info_t *client,
-                                        const char *new_client_id) {
+static asciichat_error_t server_client_initialize_transport_sync(client_info_t *client, const char *new_client_id) {
   // Finish synchronization before publishing this client in the registry.
   if (mutex_init(&client->client_state_mutex, "client_state") != ASCIICHAT_OK)
     return SET_ERRNO(ERROR_THREAD, "Failed to initialize client state mutex");
@@ -439,18 +407,14 @@ server_client_initialize_transport_sync(client_info_t *client,
     return SET_ERRNO(ERROR_THREAD, "Failed to initialize client send mutex");
   }
   initialize_default_render_capabilities(client);
-  if (g_audio_mixer && client->incoming_audio_buffer &&
-      mixer_add_source(g_audio_mixer, new_client_id,
-                       client->incoming_audio_buffer) < 0)
+  if (g_audio_mixer && client->incoming_audio_buffer && mixer_add_source(g_audio_mixer, new_client_id, client->incoming_audio_buffer) < 0)
     log_warn("Failed to add client %s to audio mixer", new_client_id);
   return ASCIICHAT_OK;
 }
 
 /* Allocate application state for a borrowed connection transport. Media starts
  * after the shared runtime completes negotiation and receives capabilities. */
-client_info_t *add_transport_client(server_context_t *server_ctx,
-                                    acip_transport_t *transport,
-                                    const char *client_ip) {
+client_info_t *add_transport_client(server_context_t *server_ctx, acip_transport_t *transport, const char *client_ip) {
   if (!server_ctx || !transport || !client_ip) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
     return NULL;
@@ -466,8 +430,7 @@ client_info_t *add_transport_client(server_context_t *server_ctx,
       slot = i; // Take first available slot
     }
     // Count only active clients
-    if (g_client_manager.clients[i].client_id[0] != '\0' &&
-        atomic_load_bool(&g_client_manager.clients[i].active)) {
+    if (g_client_manager.clients[i].client_id[0] != '\0' && atomic_load_bool(&g_client_manager.clients[i].active)) {
       existing_count++;
     }
   }
@@ -475,21 +438,15 @@ client_info_t *add_transport_client(server_context_t *server_ctx,
   // Check if we've hit the configured max-clients limit (not the array size)
   if (existing_count >= GET_OPTION(max_clients)) {
     rwlock_wrunlock(&g_client_manager_rwlock);
-    SET_ERRNO(ERROR_RESOURCE_EXHAUSTED,
-              "Maximum client limit reached (%d/%d active clients)",
-              existing_count, GET_OPTION(max_clients));
-    log_error("Maximum client limit reached (%d/%d active clients)",
-              existing_count, GET_OPTION(max_clients));
+    SET_ERRNO(ERROR_RESOURCE_EXHAUSTED, "Maximum client limit reached (%d/%d active clients)", existing_count, GET_OPTION(max_clients));
+    log_error("Maximum client limit reached (%d/%d active clients)", existing_count, GET_OPTION(max_clients));
     return NULL;
   }
 
   if (slot == -1) {
     rwlock_wrunlock(&g_client_manager_rwlock);
-    SET_ERRNO(ERROR_RESOURCE_EXHAUSTED,
-              "No available client slots (all %d array slots are in use)",
-              MAX_CLIENTS);
-    log_error("No available client slots (all %d array slots are in use)",
-              MAX_CLIENTS);
+    SET_ERRNO(ERROR_RESOURCE_EXHAUSTED, "No available client slots (all %d array slots are in use)", MAX_CLIENTS);
+    log_error("No available client slots (all %d array slots are in use)", MAX_CLIENTS);
     return NULL;
   }
 
@@ -508,13 +465,9 @@ client_info_t *add_transport_client(server_context_t *server_ctx,
   // Initialize client
   client_info_t *client = &g_client_manager.clients[slot];
 
-  server_client_initialize_transport_slot(server_ctx, client, transport,
-                                          new_client_id, client_ip, slot);
+  server_client_initialize_transport_slot(server_ctx, client, transport, new_client_id, client_ip, slot);
 
-  if (server_client_allocate_transport_buffers(client, new_client_id) !=
-          ASCIICHAT_OK ||
-      server_client_initialize_transport_sync(client, new_client_id) !=
-          ASCIICHAT_OK) {
+  if (server_client_allocate_transport_buffers(client, new_client_id) != ASCIICHAT_OK || server_client_initialize_transport_sync(client, new_client_id) != ASCIICHAT_OK) {
     goto error_cleanup_transport;
   }
 
@@ -535,14 +488,11 @@ client_info_t *add_transport_client(server_context_t *server_ctx,
   // transport clients use INVALID_SOCKET_VALUE since they don't have a TCP
   // socket
   if (server_ctx->session_host) {
-    client->session_client_id = session_host_add_client(
-        server_ctx->session_host, NULL, ACIP_TRANSPORT_BORROWED, client_ip, 0);
+    client->session_client_id = session_host_add_client(server_ctx->session_host, NULL, ACIP_TRANSPORT_BORROWED, client_ip, 0);
     if (client->session_client_id == 0) {
-      log_warn("Failed to register transport client %s with session_host",
-               new_client_id);
+      log_warn("Failed to register transport client %s with session_host", new_client_id);
     } else {
-      log_debug("transport client %s registered with session_host as %u",
-                new_client_id, client->session_client_id);
+      log_debug("transport client %s registered with session_host as %u", new_client_id, client->session_client_id);
     }
   }
 
@@ -573,9 +523,7 @@ typedef struct {
    */
 } server_client_removal_t;
 
-static asciichat_error_t
-server_client_begin_removal(server_context_t *server_ctx, const char *client_id,
-                            server_client_removal_t *removal) {
+static asciichat_error_t server_client_begin_removal(server_context_t *server_ctx, const char *client_id, server_client_removal_t *removal) {
   // Phase 1: Mark client inactive and prepare for cleanup while holding write
   // lock
 
@@ -584,10 +532,8 @@ server_client_begin_removal(server_context_t *server_ctx, const char *client_id,
 
   for (int i = 0; i < MAX_CLIENTS; i++) {
     client_info_t *client = &g_client_manager.clients[i];
-    if (strcmp(client->client_id, client_id) == 0 &&
-        client->client_id[0] != '\0') {
-      if (client->network_connection &&
-          !atomic_load_bool(&client->event_cleanup)) {
+    if (strcmp(client->client_id, client_id) == 0 && client->client_id[0] != '\0') {
+      if (client->network_connection && !atomic_load_bool(&client->event_cleanup)) {
         network_connection_request_stop(client->network_connection);
         rwlock_wrunlock(&g_client_manager_rwlock);
         return ASCIICHAT_OK;
@@ -597,15 +543,12 @@ server_client_begin_removal(server_context_t *server_ctx, const char *client_id,
       // cleanup
       if (atomic_load_bool(&client->shutting_down)) {
         rwlock_wrunlock(&g_client_manager_rwlock);
-        log_debug("Client %s already being removed by another thread, skipping",
-                  client_id);
+        log_debug("Client %s already being removed by another thread, skipping", client_id);
         return ASCIICHAT_OK; // Return success - removal is in progress
       }
       // Mark as shutting down and inactive immediately to stop new operations
-      log_debug("Setting active=false in remove_client (client_id=%s)",
-                client_id);
-      log_info("Removing client %s - marking inactive and clearing video flags",
-               client_id);
+      log_debug("Setting active=false in remove_client (client_id=%s)", client_id);
+      log_info("Removing client %s - marking inactive and clearing video flags", client_id);
       atomic_store_bool(&client->shutting_down, true);
       atomic_store_bool(&client->active, false);
       atomic_store_bool(&client->is_sending_video, false);
@@ -613,8 +556,7 @@ server_client_begin_removal(server_context_t *server_ctx, const char *client_id,
       removal->client = client;
 
       // Store display name before clearing
-      SAFE_STRNCPY(removal->display_name, client->display_name,
-                   MAX_DISPLAY_NAME_LEN - 1);
+      SAFE_STRNCPY(removal->display_name, client->display_name, MAX_DISPLAY_NAME_LEN - 1);
 
       // Shutdown packet queues to unblock send thread
       // Video now uses double buffer, no queue to shutdown
@@ -627,16 +569,14 @@ server_client_begin_removal(server_context_t *server_ctx, const char *client_id,
   if (!removal->client) {
     rwlock_wrunlock(&g_client_manager_rwlock);
     log_warn("Cannot remove client %s: not found", client_id);
-    return SET_ERRNO(ERROR_NOT_FOUND, "Cannot remove client %s: not found",
-                     client_id);
+    return SET_ERRNO(ERROR_NOT_FOUND, "Cannot remove client %s: not found", client_id);
   }
 
   // Unregister client from session_host (for discovery mode support)
   // NOTE: Client may not be registered if crypto handshake failed before
   // session_host registration
   if (server_ctx->session_host && removal->client->session_client_id != 0) {
-    asciichat_error_t session_result = session_host_remove_client(
-        server_ctx->session_host, removal->client->session_client_id);
+    asciichat_error_t session_result = session_host_remove_client(server_ctx->session_host, removal->client->session_client_id);
     if (session_result != ASCIICHAT_OK) {
       // ERROR_NOT_FOUND (91) is expected if client failed crypto before being
       // registered with session_host
@@ -645,8 +585,7 @@ server_client_begin_removal(server_context_t *server_ctx, const char *client_id,
                   "before registration)",
                   client_id);
       } else {
-        log_warn("Failed to unregister client %s from session_host: %s",
-                 client_id, asciichat_error_format(NULL, session_result));
+        log_warn("Failed to unregister client %s from session_host: %s", client_id, asciichat_error_format(NULL, session_result));
       }
     } else {
       log_debug("Client %s unregistered from session_host", client_id);
@@ -660,9 +599,7 @@ server_client_begin_removal(server_context_t *server_ctx, const char *client_id,
   return ASCIICHAT_OK;
 }
 
-static void
-server_client_release_resources_locked(const char *client_id,
-                                       server_client_removal_t *removal) {
+static void server_client_release_resources_locked(const char *client_id, server_client_removal_t *removal) {
   // Other clients' render threads can still read this client's audio buffer.
   // Removing the source waits for the mixer lock before releasing that buffer.
   if (g_audio_mixer) {
@@ -679,8 +616,7 @@ server_client_release_resources_locked(const char *client_id,
   // Another thread might have already removed it.
   if (removal->client) {
     client_info_t *hash_entry = NULL;
-    HASH_FIND_STR(g_client_manager.clients_by_id, removal->client->client_id,
-                  hash_entry);
+    HASH_FIND_STR(g_client_manager.clients_by_id, removal->client->client_id, hash_entry);
     if (hash_entry == removal->client) {
       HASH_DELETE(hh, g_client_manager.clients_by_id, removal->client);
       log_debug("Removed client %s from uthash table", client_id);
@@ -690,25 +626,21 @@ server_client_release_resources_locked(const char *client_id,
                client_id, (void *)hash_entry, (void *)removal->client);
     }
   } else {
-    log_warn("Failed to remove client %s from hash table (client not found)",
-             client_id);
+    log_warn("Failed to remove client %s from hash table (client not found)", client_id);
   }
 
   removal->client->crypto_handshake_ctx = NULL;
   removal->client->crypto_initialized = false;
 }
 
-static void server_client_reset_slot_locked(const char *client_id,
-                                            server_client_removal_t *removal) {
+static void server_client_reset_slot_locked(const char *client_id, server_client_removal_t *removal) {
   // Verify all threads have actually exited before resetting client_id.
   // Threads that are still starting (at RtlUserThreadStart) haven't checked
   // client_id yet. We must ensure threads are fully joined before zeroing the
   // client struct. Use exponential backoff for thread termination verification
   int retry_count = 0;
   const int max_retries = 5;
-  while (retry_count < max_retries &&
-         (thread_is_initialized(&removal->client->video_render_thread) ||
-          thread_is_initialized(&removal->client->audio_render_thread))) {
+  while (retry_count < max_retries && (thread_is_initialized(&removal->client->video_render_thread) || thread_is_initialized(&removal->client->audio_render_thread))) {
     // Exponential backoff: 10ms, 20ms, 40ms, 80ms, 160ms
     uint32_t delay_ms = 10 * (1 << retry_count);
     log_warn("Client %s: Some threads still appear initialized (attempt "
@@ -734,8 +666,7 @@ static void server_client_reset_slot_locked(const char *client_id,
 
   // Wait for threads to observe the client_id reset
   // Use sufficient delay for memory visibility across all CPU cores
-  platform_sleep_us(5 *
-                    US_PER_MS_INT); // 5ms delay for memory barrier propagation
+  platform_sleep_us(5 * US_PER_MS_INT); // 5ms delay for memory barrier propagation
 
   // Destroy mutexes and condition variables
   // Always destroy these even if threads did not join properly
@@ -749,8 +680,7 @@ static void server_client_reset_slot_locked(const char *client_id,
   memset(removal->client, 0, sizeof(client_info_t));
 }
 
-static bool server_client_finish_removal(const char *client_id,
-                                         server_client_removal_t *removal) {
+static bool server_client_finish_removal(const char *client_id, server_client_removal_t *removal) {
   // Phase 3: Clean up resources with write lock
   rwlock_wrlock(&g_client_manager_rwlock);
 
@@ -759,10 +689,8 @@ static bool server_client_finish_removal(const char *client_id,
   // released.
   if (removal->client) {
     // Verify client_id still matches and client is still in shutting_down state
-    bool still_shutting_down =
-        atomic_load_bool(&removal->client->shutting_down);
-    if (strcmp(removal->client->client_id, client_id) != 0 ||
-        !still_shutting_down) {
+    bool still_shutting_down = atomic_load_bool(&removal->client->shutting_down);
+    if (strcmp(removal->client->client_id, client_id) != 0 || !still_shutting_down) {
       log_warn("Client %s pointer invalidated during thread cleanup (id=%s, "
                "shutting_down=%d)",
                client_id, removal->client->client_id, still_shutting_down);
@@ -784,8 +712,7 @@ static bool server_client_finish_removal(const char *client_id,
   }
   g_client_manager.client_count = remaining_count;
 
-  log_debug("Client removed: client_id=%s (%s) removed, remaining clients: %d",
-            client_id, removal->display_name, remaining_count);
+  log_debug("Client removed: client_id=%s (%s) removed, remaining clients: %d", client_id, removal->display_name, remaining_count);
 
   rwlock_wrunlock(&g_client_manager_rwlock);
 
@@ -794,14 +721,12 @@ static bool server_client_finish_removal(const char *client_id,
 
 int remove_client(server_context_t *server_ctx, const char *client_id) {
   if (!server_ctx) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Cannot remove client %s: NULL server_ctx",
-              client_id);
+    SET_ERRNO(ERROR_INVALID_PARAM, "Cannot remove client %s: NULL server_ctx", client_id);
     return -1;
   }
 
   server_client_removal_t removal = {0};
-  if (server_client_begin_removal(server_ctx, client_id, &removal) !=
-      ASCIICHAT_OK) {
+  if (server_client_begin_removal(server_ctx, client_id, &removal) != ASCIICHAT_OK) {
     return -1;
   }
   if (!removal.client) {
@@ -826,13 +751,38 @@ int remove_client(server_context_t *server_ctx, const char *client_id) {
 // Forward declaration for ACIP server callbacks (defined later in file)
 static acip_server_callbacks_t g_acip_server_callbacks;
 
-asciichat_error_t server_dispatch_packet(client_info_t *client,
-                                         packet_type_t type, const void *data,
-                                         size_t length) {
+asciichat_error_t server_dispatch_packet(client_info_t *client, packet_type_t type, const void *data, size_t length) {
   if (type == PACKET_TYPE_ACIP_SETTINGS_SYNC)
     return handle_runtime_settings(client, data, length);
-  return acip_handle_server_packet(client->transport, type, data, length,
-                                   client, &g_acip_server_callbacks);
+  bool encoded = type == PACKET_TYPE_IMAGE_FRAME_H264 || type == PACKET_TYPE_IMAGE_FRAME_H265;
+  if ((!encoded && type != PACKET_TYPE_IMAGE_FRAME) || !data || !atomic_load_bool(&client->supports_video_upload_target))
+    return acip_handle_server_packet(client->transport, type, data, length, client, &g_acip_server_callbacks);
+
+  // Reliable controls and visual datagrams can be delivered in either order.
+  if (atomic_load_bool(&client->video_upload_stopped))
+    return ASCIICHAT_OK;
+  uint32_t generation = 0;
+  bool keyframe = false;
+  if (encoded && length > 5 + sizeof(uint32_t)) {
+    const uint8_t *bytes = data;
+    keyframe = (bytes[0] & H265_DECODER_FLAG_KEYFRAME) != 0;
+    if (bytes[0] & VIDEO_UPLOAD_GENERATION_FLAG)
+      memcpy(&generation, bytes + length - sizeof(generation), sizeof(generation));
+  } else if (!encoded && length >= sizeof(image_frame_packet_t)) {
+    const uint8_t *bytes = data;
+    memcpy(&generation, bytes + offsetof(image_frame_packet_t, timestamp), sizeof(generation));
+  }
+  generation = NET_TO_HOST_U32(generation);
+  uint32_t previous = client->video_upload_generation_received;
+  if (generation < previous || generation < client->video_upload_generation_floor || generation > atomic_load_u64(&client->video_upload_generation_sent) ||
+      (generation > previous && encoded && !keyframe))
+    return ASCIICHAT_OK;
+  asciichat_error_t result = acip_handle_server_packet(client->transport, type, data, length, client, &g_acip_server_callbacks);
+  if (result == ASCIICHAT_OK && generation > previous) {
+    client->video_upload_generation_received = generation;
+    log_debug("Client %s applied video upload generation %u", client->client_id, generation);
+  }
+  return result;
 }
 
 /**
@@ -848,8 +798,7 @@ static void broadcast_state(network_connection_t *connection, void *arg) {
     return;
   server_connection_state_t *state = network_connection_context(connection);
   client_info_t *client = state ? atomic_ptr_load(&state->client) : NULL;
-  if (!client || !atomic_load_bool(&client->event_ready) ||
-      !atomic_load_bool(&client->active))
+  if (!client || !atomic_load_bool(&client->event_ready) || !atomic_load_bool(&client->active))
     return;
   mutex_lock(&client->send_mutex);
   acip_send_server_state(network_connection_transport(connection), arg);
@@ -860,13 +809,11 @@ static server_state_packet_t server_state_snapshot(void) {
   rwlock_rdlock(&g_client_manager_rwlock);
   uint32_t active = 0;
   for (int i = 0; i < MAX_CLIENTS; ++i)
-    if (atomic_load_bool(&g_client_manager.clients[i].active) &&
-        atomic_load_bool(&g_client_manager.clients[i].is_sending_video))
+    if (atomic_load_bool(&g_client_manager.clients[i].active) && atomic_load_bool(&g_client_manager.clients[i].is_sending_video))
       ++active;
   state.connected_client_count = HOST_TO_NET_U32(g_client_manager.client_count);
   state.active_client_count = HOST_TO_NET_U32(active);
-  state.video_decode_capabilities =
-      HOST_TO_NET_U32(video_rgb_decoder_capabilities());
+  state.video_decode_capabilities = HOST_TO_NET_U32(video_rgb_decoder_capabilities());
   rwlock_rdunlock(&g_client_manager_rwlock);
   return state;
 }
@@ -878,12 +825,10 @@ void broadcast_server_state_to_all_clients(void) {
   if (!g_client_manager_rwlock_initialized)
     return;
   server_state_packet_t state = server_state_snapshot();
-  network_server_foreach(session_server_like_get_network_server(),
-                         broadcast_state, &state);
+  network_server_foreach(session_server_like_get_network_server(), broadcast_state, &state);
 }
 
-int start_transport_client_threads(server_context_t *server_ctx,
-                                   const char *client_id) {
+int start_transport_client_threads(server_context_t *server_ctx, const char *client_id) {
   if (!server_ctx) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Server context is NULL");
     return -1;
@@ -966,48 +911,23 @@ static inline void cleanup_client_all_buffers(client_info_t *client) {
  * ID)
  * @return 0 on success, -1 on error
  */
-static void
-acip_server_on_protocol_version(const protocol_version_packet_t *version,
-                                void *client_ctx, void *app_ctx);
-static void acip_server_on_image_frame(const image_frame_packet_t *header,
-                                       const void *pixel_data, size_t data_len,
-                                       void *client_ctx, void *app_ctx);
-static void acip_server_on_image_frame_h264(uint32_t width, uint32_t height,
-                                            uint8_t flags, const void *data,
-                                            size_t data_len, void *client_ctx,
-                                            void *app_ctx);
-static void acip_server_on_image_frame_h265(uint32_t width, uint32_t height,
-                                            uint8_t flags,
-                                            const void *h265_data,
-                                            size_t data_len, void *client_ctx,
-                                            void *app_ctx);
-static void acip_server_on_audio(const void *audio_data, size_t audio_len,
-                                 void *client_ctx, void *app_ctx);
-static void acip_server_on_audio_batch(const audio_batch_packet_t *header,
-                                       const float *samples, size_t num_samples,
-                                       void *client_ctx, void *app_ctx);
-static void acip_server_on_audio_opus(const void *opus_data, size_t opus_len,
-                                      void *client_ctx, void *app_ctx);
-static void acip_server_on_audio_opus_batch(const void *batch_data,
-                                            size_t batch_len, void *client_ctx,
-                                            void *app_ctx);
-static void acip_server_on_client_join(const void *join_data, size_t data_len,
-                                       void *client_ctx, void *app_ctx);
+static void acip_server_on_protocol_version(const protocol_version_packet_t *version, void *client_ctx, void *app_ctx);
+static void acip_server_on_image_frame(const image_frame_packet_t *header, const void *pixel_data, size_t data_len, void *client_ctx, void *app_ctx);
+static void acip_server_on_image_frame_h264(uint32_t width, uint32_t height, uint8_t flags, const void *data, size_t data_len, void *client_ctx, void *app_ctx);
+static void acip_server_on_image_frame_h265(uint32_t width, uint32_t height, uint8_t flags, const void *h265_data, size_t data_len, void *client_ctx, void *app_ctx);
+static void acip_server_on_audio(const void *audio_data, size_t audio_len, void *client_ctx, void *app_ctx);
+static void acip_server_on_audio_batch(const audio_batch_packet_t *header, const float *samples, size_t num_samples, void *client_ctx, void *app_ctx);
+static void acip_server_on_audio_opus(const void *opus_data, size_t opus_len, void *client_ctx, void *app_ctx);
+static void acip_server_on_audio_opus_batch(const void *batch_data, size_t batch_len, void *client_ctx, void *app_ctx);
+static void acip_server_on_client_join(const void *join_data, size_t data_len, void *client_ctx, void *app_ctx);
 static void acip_server_on_client_leave(void *client_ctx, void *app_ctx);
-static void acip_server_on_stream_start(uint32_t stream_types, void *client_ctx,
-                                        void *app_ctx);
-static void acip_server_on_stream_stop(uint32_t stream_types, void *client_ctx,
-                                       void *app_ctx);
-static void acip_server_on_capabilities(const void *cap_data, size_t data_len,
-                                        void *client_ctx, void *app_ctx);
+static void acip_server_on_stream_start(uint32_t stream_types, void *client_ctx, void *app_ctx);
+static void acip_server_on_stream_stop(uint32_t stream_types, void *client_ctx, void *app_ctx);
+static void acip_server_on_capabilities(const void *cap_data, size_t data_len, void *client_ctx, void *app_ctx);
 static void acip_server_on_ping(void *client_ctx, void *app_ctx);
 static void acip_server_on_pong(void *client_ctx, void *app_ctx);
-static void acip_server_on_error(const error_packet_t *header,
-                                 const char *message, void *client_ctx,
-                                 void *app_ctx);
-static void acip_server_on_remote_log(const remote_log_packet_t *header,
-                                      const char *message, void *client_ctx,
-                                      void *app_ctx);
+static void acip_server_on_error(const error_packet_t *header, const char *message, void *client_ctx, void *app_ctx);
+static void acip_server_on_remote_log(const remote_log_packet_t *header, const char *message, void *client_ctx, void *app_ctx);
 
 /**
  * @brief Global ACIP server callbacks structure
@@ -1040,9 +960,7 @@ static acip_server_callbacks_t g_acip_server_callbacks = {
 
 // Callback implementations (delegate to existing handlers)
 
-static void
-acip_server_on_protocol_version(const protocol_version_packet_t *version,
-                                void *client_ctx, void *app_ctx) {
+static void acip_server_on_protocol_version(const protocol_version_packet_t *version, void *client_ctx, void *app_ctx) {
   // TODO: Use app_ctx for context-aware protocol handling or metrics collection
   // in future versions
   (void)app_ctx;
@@ -1050,44 +968,32 @@ acip_server_on_protocol_version(const protocol_version_packet_t *version,
   handle_protocol_version_packet(client, (void *)version, sizeof(*version));
 }
 
-static void acip_server_on_image_frame(const image_frame_packet_t *header,
-                                       const void *pixel_data, size_t data_len,
-                                       void *client_ctx, void *app_ctx) {
+static void acip_server_on_image_frame(const image_frame_packet_t *header, const void *pixel_data, size_t data_len, void *client_ctx, void *app_ctx) {
   (void)app_ctx;
   client_info_t *client = (client_info_t *)client_ctx;
 
   // Reject empty or missing RGB payloads before diagnostics sample the first
   // pixel. Malformed frames must not turn a logging path into a server crash.
   if (!header || !client || !pixel_data || data_len < 3) {
-    log_warn(
-        "Ignoring empty or invalid WebRTC image frame payload (data_len=%zu)",
-        data_len);
+    log_warn("Ignoring empty or invalid WebRTC image frame payload (data_len=%zu)", data_len);
     return;
   }
 
   log_dev("CALLBACK_IMAGE_FRAME: client_id=%s width=%u height=%u "
           "pixel_format=%u compressed_size=%u data_len=%zu",
-          client->client_id, header->width, header->height,
-          header->pixel_format, header->compressed_size, data_len);
+          client->client_id, header->width, header->height, header->pixel_format, header->compressed_size, data_len);
 
-  size_t center_pixel_offset =
-      ((size_t)(header->height / 2) * header->width + header->width / 2) * 3;
+  size_t center_pixel_offset = ((size_t)(header->height / 2) * header->width + header->width / 2) * 3;
   const uint8_t *first_pixel = pixel_data;
-  const uint8_t *center_pixel =
-      center_pixel_offset + 3 <= data_len
-          ? (const uint8_t *)pixel_data + center_pixel_offset
-          : first_pixel;
+  const uint8_t *center_pixel = center_pixel_offset + 3 <= data_len ? (const uint8_t *)pixel_data + center_pixel_offset : first_pixel;
   log_debug_every(US_PER_SEC_INT,
                   "WebRTC pixel sample client=%s size=%ux%u bytes=%zu "
                   "first=%02x%02x%02x center=%02x%02x%02x",
-                  client->client_id, header->width, header->height, data_len,
-                  first_pixel[0], first_pixel[1], first_pixel[2],
-                  center_pixel[0], center_pixel[1], center_pixel[2]);
+                  client->client_id, header->width, header->height, data_len, first_pixel[0], first_pixel[1], first_pixel[2], center_pixel[0], center_pixel[1], center_pixel[2]);
 
   // Validate frame dimensions to prevent DoS and buffer overflow attacks
   if (header->width == 0 || header->height == 0) {
-    log_error("Invalid image dimensions: %ux%u (width and height must be > 0)",
-              header->width, header->height);
+    log_error("Invalid image dimensions: %ux%u (width and height must be > 0)", header->width, header->height);
     disconnect_client_for_bad_data(client, "IMAGE_FRAME invalid dimensions");
     return;
   }
@@ -1095,19 +1001,16 @@ static void acip_server_on_image_frame(const image_frame_packet_t *header,
   const uint32_t MAX_WIDTH = 8192;
   const uint32_t MAX_HEIGHT = 8192;
   if (header->width > MAX_WIDTH || header->height > MAX_HEIGHT) {
-    log_error("Image dimensions too large: %ux%u (max: %ux%u)", header->width,
-              header->height, MAX_WIDTH, MAX_HEIGHT);
+    log_error("Image dimensions too large: %ux%u (max: %ux%u)", header->width, header->height, MAX_WIDTH, MAX_HEIGHT);
     disconnect_client_for_bad_data(client, "IMAGE_FRAME dimensions too large");
     return;
   }
 
   // Auto-enable video stream if not already enabled
   // Use atomic_exchange to atomically set flag and check old value
-  bool was_sending_video =
-      atomic_exchange_bool(&client->is_sending_video, true);
+  bool was_sending_video = atomic_exchange_bool(&client->is_sending_video, true);
   if (!was_sending_video) {
-    log_info("Client %s auto-enabled video stream (received IMAGE_FRAME)",
-             client->client_id);
+    log_info("Client %s auto-enabled video stream (received IMAGE_FRAME)", client->client_id);
     log_info_client(client, "First video frame received - streaming active");
   }
 
@@ -1126,8 +1029,7 @@ static void acip_server_on_image_frame(const image_frame_packet_t *header,
   receive_window_ns = receive_now_ns - client->video_receive_rate_window_ns;
   if (receive_window_ns >= NS_PER_SEC_INT) {
     received_in_window = client->video_receive_rate_window_frames;
-    receive_fps =
-        (double)received_in_window * NS_PER_SEC_INT / (double)receive_window_ns;
+    receive_fps = (double)received_in_window * NS_PER_SEC_INT / (double)receive_window_ns;
     client->video_receive_rate_window_ns = receive_now_ns;
     client->video_receive_rate_window_frames = 0;
   }
@@ -1137,20 +1039,16 @@ static void acip_server_on_image_frame(const image_frame_packet_t *header,
   if (log_frame_count) {
     char pretty[SERVER_CLIENT_PRETTY_BUFFER_SIZE];
     format_bytes_pretty(data_len, pretty, sizeof(pretty));
-    log_debug("Client %s has sent %u IMAGE_FRAME packets (%s)",
-              client->client_id, total_received, pretty);
+    log_debug("Client %s has sent %u IMAGE_FRAME packets (%s)", client->client_id, total_received, pretty);
   }
   if (received_in_window > 0) {
-    log_info("Server image ingress client=%s fps=%.1f frames=%u elapsed=%.2fs",
-             client->client_id, receive_fps, received_in_window,
-             (double)receive_window_ns / (double)NS_PER_SEC_INT);
+    log_info("Server image ingress client=%s fps=%.1f frames=%u elapsed=%.2fs", client->client_id, receive_fps, received_in_window, (double)receive_window_ns / (double)NS_PER_SEC_INT);
   }
 
   // Sample a small prefix for duplicate-frame diagnostics; hashing every pixel
   // here repeats work performed by the image conversion path on every frame.
   size_t hash_len = data_len < 1000 ? data_len : 1000;
-  uint32_t incoming_pixel_hash =
-      hash_len ? fnv1a_hash_bytes(pixel_data, hash_len) : FNV1A_32_OFFSET_BASIS;
+  uint32_t incoming_pixel_hash = hash_len ? fnv1a_hash_bytes(pixel_data, hash_len) : FNV1A_32_OFFSET_BASIS;
 
   // Per-client hash tracking to detect duplicate frames
   bool is_new_frame = (incoming_pixel_hash != client->last_received_frame_hash);
@@ -1158,31 +1056,22 @@ static void acip_server_on_image_frame(const image_frame_packet_t *header,
   // Inspect first few pixels of incoming frame
   uint32_t first_pixel_rgb = 0;
   if (data_len >= 3) {
-    first_pixel_rgb = ((uint32_t)((unsigned char *)pixel_data)[0] << 16) |
-                      ((uint32_t)((unsigned char *)pixel_data)[1] << 8) |
-                      (uint32_t)((unsigned char *)pixel_data)[2];
+    first_pixel_rgb = ((uint32_t)((unsigned char *)pixel_data)[0] << 16) | ((uint32_t)((unsigned char *)pixel_data)[1] << 8) | (uint32_t)((unsigned char *)pixel_data)[2];
   }
   if (is_new_frame) {
     log_dev("RECV_FRAME #%llu NEW: client=%s dimensions=%ux%u pixel_size=%zu "
             "hash=0x%08x first_rgb=0x%06x prev=0x%08x",
-            (unsigned long long)client->frames_received, client->client_id,
-            header->width, header->height, data_len, incoming_pixel_hash,
-            first_pixel_rgb, client->last_received_frame_hash);
+            (unsigned long long)client->frames_received, client->client_id, header->width, header->height, data_len, incoming_pixel_hash, first_pixel_rgb, client->last_received_frame_hash);
     client->last_received_frame_hash = incoming_pixel_hash;
   } else {
     log_dev("RECV_FRAME #%llu DUP: client=%s dimensions=%ux%u pixel_size=%zu "
             "hash=0x%08x first_rgb=0x%06x",
-            (unsigned long long)client->frames_received, client->client_id,
-            header->width, header->height, data_len, incoming_pixel_hash,
-            first_pixel_rgb);
+            (unsigned long long)client->frames_received, client->client_id, header->width, header->height, data_len, incoming_pixel_hash, first_pixel_rgb);
   }
-  if (client->frames_received_logged > 0 &&
-      client->frames_received_logged % 60 == 0) {
+  if (client->frames_received_logged > 0 && client->frames_received_logged % 60 == 0) {
     log_info("Incoming video signature client=%s frames=%u state=%s "
              "hash=0x%08x size=%ux%u bytes=%zu",
-             client->client_id, client->frames_received_logged,
-             is_new_frame ? "changing" : "duplicate", incoming_pixel_hash,
-             header->width, header->height, data_len);
+             client->client_id, client->frames_received_logged, is_new_frame ? "changing" : "duplicate", incoming_pixel_hash, header->width, header->height, data_len);
   }
 
   // Store frame data to incoming_video_buffer
@@ -1203,8 +1092,7 @@ static void acip_server_on_image_frame(const image_frame_packet_t *header,
       uint32_t height_net = HOST_TO_NET_U32(header->height);
 
       memcpy(frame->data, &width_net, sizeof(uint32_t));
-      memcpy((char *)frame->data + sizeof(uint32_t), &height_net,
-             sizeof(uint32_t));
+      memcpy((char *)frame->data + sizeof(uint32_t), &height_net, sizeof(uint32_t));
       memcpy((char *)frame->data + sizeof(uint32_t) * 2, pixel_data, data_len);
 
       frame->size = total_size;
@@ -1214,21 +1102,13 @@ static void acip_server_on_image_frame(const image_frame_packet_t *header,
       frame->sequence_number = ++client->frames_received;
 
       video_frame_commit(client->incoming_video_buffer);
-      log_debug_every(NS_PER_SEC_INT * 5,
-                      "Frame committed: client %s, seq=%llu, size=%zu",
-                      client->client_id,
-                      (unsigned long long)frame->sequence_number, total_size);
+      log_debug_every(NS_PER_SEC_INT * 5, "Frame committed: client %s, seq=%llu, size=%zu", client->client_id, (unsigned long long)frame->sequence_number, total_size);
     } else {
       LOG_ERRNO_IF_SET("Discarding incoming video frame");
-      log_warn_every(
-          NS_PER_SEC_INT * 5,
-          "FRAME_STORE_SKIP: client=%s, frame=%p, frame->data=%p, data_len=%zu",
-          client->client_id, (void *)frame, frame ? (void *)frame->data : NULL,
-          data_len);
+      log_warn_every(NS_PER_SEC_INT * 5, "FRAME_STORE_SKIP: client=%s, frame=%p, frame->data=%p, data_len=%zu", client->client_id, (void *)frame, frame ? (void *)frame->data : NULL, data_len);
     }
   } else {
-    log_warn_every(NS_PER_SEC_INT * 3, "NO_INCOMING_VIDEO_BUFFER: client=%s",
-                   client->client_id);
+    log_warn_every(NS_PER_SEC_INT * 3, "NO_INCOMING_VIDEO_BUFFER: client=%s", client->client_id);
   }
 }
 
@@ -1238,8 +1118,7 @@ typedef struct {
   video_frame_t *frame;
 } server_video_output_t;
 
-static bool server_admit_decoded_video(uint32_t width, uint32_t height,
-                                       void *context) {
+static bool server_admit_decoded_video(uint32_t width, uint32_t height, void *context) {
   server_video_output_t *output = context;
   video_frame_buffer_t *buffer = output->client->incoming_video_buffer;
   if (!buffer || width > IMAGE_MAX_WIDTH || height > IMAGE_MAX_HEIGHT)
@@ -1254,21 +1133,17 @@ static bool server_admit_decoded_video(uint32_t width, uint32_t height,
   return output->frame != NULL;
 }
 
-static void server_store_decoded_video(const uint8_t *pixels, size_t stride,
-                                       uint32_t width, uint32_t height,
-                                       void *context) {
+static void server_store_decoded_video(const uint8_t *pixels, size_t stride, uint32_t width, uint32_t height, void *context) {
   const server_video_output_t *output = context;
   client_info_t *client = output->client;
-  const uint32_t dimensions[] = {HOST_TO_NET_U32(width),
-                                 HOST_TO_NET_U32(height)};
+  const uint32_t dimensions[] = {HOST_TO_NET_U32(width), HOST_TO_NET_U32(height)};
   const size_t row_size = (size_t)width * 3;
   const size_t size = sizeof(dimensions) + row_size * height;
   video_frame_t *frame = output->frame;
   atomic_store_bool(&client->is_sending_video, true);
   memcpy(frame->data, dimensions, sizeof(dimensions));
   for (uint32_t y = 0; y < height; ++y)
-    memcpy((uint8_t *)frame->data + sizeof(dimensions) + y * row_size,
-           pixels + y * stride, row_size);
+    memcpy((uint8_t *)frame->data + sizeof(dimensions) + y * row_size, pixels + y * stride, row_size);
   frame->size = size;
   frame->width = width;
   frame->height = height;
@@ -1278,107 +1153,71 @@ static void server_store_decoded_video(const uint8_t *pixels, size_t stride,
   video_frame_commit(client->incoming_video_buffer);
 }
 
-static void acip_server_on_encoded_frame(uint32_t width, uint32_t height,
-                                         uint8_t flags, const void *data,
-                                         size_t data_len, client_info_t *client,
-                                         video_codec_t codec) {
+static void acip_server_on_encoded_frame(uint32_t width, uint32_t height, uint8_t flags, const void *data, size_t data_len, client_info_t *client, video_codec_t codec) {
   if (!VIDEO_CODEC_SUPPORTED(client->codec_capabilities_video, codec)) {
-    disconnect_client_for_bad_data(client,
-                                   "Unadvertised compressed video codec");
+    disconnect_client_for_bad_data(client, "Unadvertised compressed video codec");
     return;
   }
-  server_video_output_t output = {.client = client,
-                                  .keyframe = (flags & 1) != 0};
-  asciichat_error_t result = video_rgb_decode(
-      &client->video_decoder, codec, width, height, flags, data, data_len,
-      server_admit_decoded_video, server_store_decoded_video, &output);
-  if (result == ERROR_INVALID_PARAM || result == ERROR_NETWORK_PROTOCOL ||
-      result == ERROR_NOT_SUPPORTED || result == ERROR_MEDIA_INIT)
-    disconnect_client_for_bad_data(
-        client, "Invalid compressed video frame or unavailable decoder");
+  server_video_output_t output = {.client = client, .keyframe = (flags & 1) != 0};
+  asciichat_error_t result = video_rgb_decode(&client->video_decoder, codec, width, height, flags, data, data_len, server_admit_decoded_video, server_store_decoded_video, &output);
+  if (result == ERROR_INVALID_PARAM || result == ERROR_NETWORK_PROTOCOL || result == ERROR_NOT_SUPPORTED || result == ERROR_MEDIA_INIT)
+    disconnect_client_for_bad_data(client, "Invalid compressed video frame or unavailable decoder");
   else if (result != ASCIICHAT_OK)
     LOG_ERRNO_IF_SET("Discarding compressed video frame");
 }
 
-static void acip_server_on_image_frame_h265(uint32_t width, uint32_t height,
-                                            uint8_t flags, const void *data,
-                                            size_t data_len, void *client_ctx,
-                                            void *app_ctx) {
+static void acip_server_on_image_frame_h265(uint32_t width, uint32_t height, uint8_t flags, const void *data, size_t data_len, void *client_ctx, void *app_ctx) {
   (void)app_ctx;
-  acip_server_on_encoded_frame(width, height, flags, data, data_len, client_ctx,
-                               VIDEO_CODEC_H265);
+  acip_server_on_encoded_frame(width, height, flags, data, data_len, client_ctx, VIDEO_CODEC_H265);
 }
 
-static void acip_server_on_image_frame_h264(uint32_t width, uint32_t height,
-                                            uint8_t flags, const void *data,
-                                            size_t data_len, void *client_ctx,
-                                            void *app_ctx) {
+static void acip_server_on_image_frame_h264(uint32_t width, uint32_t height, uint8_t flags, const void *data, size_t data_len, void *client_ctx, void *app_ctx) {
   (void)app_ctx;
-  acip_server_on_encoded_frame(width, height, flags, data, data_len, client_ctx,
-                               VIDEO_CODEC_H264);
+  acip_server_on_encoded_frame(width, height, flags, data, data_len, client_ctx, VIDEO_CODEC_H264);
 }
 
-void handle_image_frame_h264_packet(client_info_t *client, const void *data,
-                                    size_t len) {
-  asciichat_error_t result =
-      acip_handle_server_packet(client->transport, PACKET_TYPE_IMAGE_FRAME_H264,
-                                data, len, client, &g_acip_server_callbacks);
+void handle_image_frame_h264_packet(client_info_t *client, const void *data, size_t len) {
+  asciichat_error_t result = acip_handle_server_packet(client->transport, PACKET_TYPE_IMAGE_FRAME_H264, data, len, client, &g_acip_server_callbacks);
   if (result != ASCIICHAT_OK)
     disconnect_client_for_bad_data(client, "Invalid H.264 packet");
 }
 
-static void acip_server_on_audio(const void *audio_data, size_t audio_len,
-                                 void *client_ctx, void *app_ctx) {
+static void acip_server_on_audio(const void *audio_data, size_t audio_len, void *client_ctx, void *app_ctx) {
   (void)app_ctx;
   client_info_t *client = (client_info_t *)client_ctx;
   handle_audio_packet(client, (void *)audio_data, audio_len);
 }
 
-static void acip_server_on_audio_batch(const audio_batch_packet_t *header,
-                                       const float *samples, size_t num_samples,
-                                       void *client_ctx, void *app_ctx) {
+static void acip_server_on_audio_batch(const audio_batch_packet_t *header, const float *samples, size_t num_samples, void *client_ctx, void *app_ctx) {
   (void)app_ctx;
-  if (header->sample_rate != AUDIO_SAMPLE_RATE ||
-      (header->channels != 1 && header->channels != 2) ||
-      num_samples % header->channels)
+  if (header->sample_rate != AUDIO_SAMPLE_RATE || (header->channels != 1 && header->channels != 2) || num_samples % header->channels)
     return;
   client_info_t *client = (client_info_t *)client_ctx;
 
   // ACIP handler already dequantized samples - write directly to audio buffer
   // This is more efficient than calling the existing handler which would
   // re-dequantize
-  log_debug_every(
-      LOG_RATE_DEFAULT,
-      "Received audio batch from client %s (samples=%zu, is_sending_audio=%d)",
-      client->client_id, num_samples,
-      atomic_load_bool(&client->is_sending_audio));
+  log_debug_every(LOG_RATE_DEFAULT, "Received audio batch from client %s (samples=%zu, is_sending_audio=%d)", client->client_id, num_samples, atomic_load_bool(&client->is_sending_audio));
 
   if (!atomic_load_bool(&client->is_sending_audio)) {
-    log_debug("Ignoring audio batch - client %s not in audio streaming mode",
-              client->client_id);
+    log_debug("Ignoring audio batch - client %s not in audio streaming mode", client->client_id);
     return;
   }
 
   if (client->incoming_audio_buffer) {
     asciichat_error_t write_result = ASCIICHAT_OK;
     size_t frames = num_samples / header->channels;
-    float *stereo =
-        SAFE_MALLOC(frames * AUDIO_CHANNELS * sizeof(float), float *);
-    if (audio_convert_channels(samples, frames, header->channels, stereo,
-                               AUDIO_CHANNELS) == ASCIICHAT_OK)
-      write_result =
-          audio_ring_buffer_write(client->incoming_audio_buffer, stereo,
-                                  (int)(frames * AUDIO_CHANNELS));
+    float *stereo = SAFE_MALLOC(frames * AUDIO_CHANNELS * sizeof(float), float *);
+    if (audio_convert_channels(samples, frames, header->channels, stereo, AUDIO_CHANNELS) == ASCIICHAT_OK)
+      write_result = audio_ring_buffer_write(client->incoming_audio_buffer, stereo, (int)(frames * AUDIO_CHANNELS));
     SAFE_FREE(stereo);
     if (write_result != ASCIICHAT_OK) {
-      log_error("Failed to write decoded audio batch to buffer: %s",
-                asciichat_error_format(NULL, write_result));
+      log_error("Failed to write decoded audio batch to buffer: %s", asciichat_error_format(NULL, write_result));
     }
   }
 }
 
-static void acip_server_on_audio_opus(const void *opus_data, size_t opus_len,
-                                      void *client_ctx, void *app_ctx) {
+static void acip_server_on_audio_opus(const void *opus_data, size_t opus_len, void *client_ctx, void *app_ctx) {
   (void)app_ctx;
   client_info_t *client = (client_info_t *)client_ctx;
 
@@ -1398,12 +1237,9 @@ static void acip_server_on_audio_opus(const void *opus_data, size_t opus_len,
   // Reserved bytes at offset 8-15
   size_t actual_opus_size = opus_len - 16;
 
-  if (actual_opus_size > 0 &&
-      actual_opus_size <= AUDIO_OPUS_SERVER_PACKET_CAPACITY &&
-      sample_rate == 48000 && frame_duration == 20) {
+  if (actual_opus_size > 0 && actual_opus_size <= AUDIO_OPUS_SERVER_PACKET_CAPACITY && sample_rate == 48000 && frame_duration == 20) {
     // Create a synthetic Opus batch packet (frame_count=1)
-    uint8_t batch_buffer[AUDIO_OPUS_SERVER_PACKET_CAPACITY +
-                         SERVER_OPUS_BATCH_OVERHEAD]; // Max Opus + header
+    uint8_t batch_buffer[AUDIO_OPUS_SERVER_PACKET_CAPACITY + SERVER_OPUS_BATCH_OVERHEAD]; // Max Opus + header
     uint8_t *batch_ptr = batch_buffer;
 
     // Write batch header (batch_buffer is stack-aligned, writes are safe)
@@ -1430,16 +1266,13 @@ static void acip_server_on_audio_opus(const void *opus_data, size_t opus_len,
   }
 }
 
-static void acip_server_on_audio_opus_batch(const void *batch_data,
-                                            size_t batch_len, void *client_ctx,
-                                            void *app_ctx) {
+static void acip_server_on_audio_opus_batch(const void *batch_data, size_t batch_len, void *client_ctx, void *app_ctx) {
   (void)app_ctx;
   client_info_t *client = (client_info_t *)client_ctx;
   handle_audio_opus_batch_packet(client, (void *)batch_data, batch_len);
 }
 
-static void acip_server_on_client_join(const void *join_data, size_t data_len,
-                                       void *client_ctx, void *app_ctx) {
+static void acip_server_on_client_join(const void *join_data, size_t data_len, void *client_ctx, void *app_ctx) {
   (void)app_ctx;
   client_info_t *client = (client_info_t *)client_ctx;
   handle_client_join_packet(client, (void *)join_data, data_len);
@@ -1451,29 +1284,24 @@ static void acip_server_on_client_leave(void *client_ctx, void *app_ctx) {
   handle_client_leave_packet(client, NULL, 0);
 }
 
-static void acip_server_on_stream_start(uint32_t stream_types, void *client_ctx,
-                                        void *app_ctx) {
+static void acip_server_on_stream_start(uint32_t stream_types, void *client_ctx, void *app_ctx) {
   (void)app_ctx;
   client_info_t *client = (client_info_t *)client_ctx;
   // The ACIP parser has already converted these flags to host byte order.
   // The shared packet handler consumes the network-order payload used by the
   // TCP packet dispatcher, so restore that representation at this boundary.
   uint32_t stream_types_net = HOST_TO_NET_U32(stream_types);
-  handle_stream_start_packet(client, &stream_types_net,
-                             sizeof(stream_types_net));
+  handle_stream_start_packet(client, &stream_types_net, sizeof(stream_types_net));
 }
 
-static void acip_server_on_stream_stop(uint32_t stream_types, void *client_ctx,
-                                       void *app_ctx) {
+static void acip_server_on_stream_stop(uint32_t stream_types, void *client_ctx, void *app_ctx) {
   (void)app_ctx;
   client_info_t *client = (client_info_t *)client_ctx;
   uint32_t stream_types_net = HOST_TO_NET_U32(stream_types);
-  handle_stream_stop_packet(client, &stream_types_net,
-                            sizeof(stream_types_net));
+  handle_stream_stop_packet(client, &stream_types_net, sizeof(stream_types_net));
 }
 
-static void acip_server_on_capabilities(const void *cap_data, size_t data_len,
-                                        void *client_ctx, void *app_ctx) {
+static void acip_server_on_capabilities(const void *cap_data, size_t data_len, void *client_ctx, void *app_ctx) {
   (void)app_ctx;
   client_info_t *client = (client_info_t *)client_ctx;
   handle_client_capabilities_packet(client, (void *)cap_data, data_len);
@@ -1496,8 +1324,7 @@ static void acip_server_on_ping(void *client_ctx, void *app_ctx) {
   mutex_unlock(&client->send_mutex);
 
   if (pong_result != ASCIICHAT_OK) {
-    SET_ERRNO(ERROR_NETWORK, "Failed to send PONG response to client %s: %s",
-              client->client_id, asciichat_error_string(pong_result));
+    SET_ERRNO(ERROR_NETWORK, "Failed to send PONG response to client %s: %s", client->client_id, asciichat_error_string(pong_result));
   }
 }
 
@@ -1507,9 +1334,7 @@ static void acip_server_on_pong(void *client_ctx, void *app_ctx) {
   // Client acknowledged our PING - no action needed
 }
 
-static void acip_server_on_error(const error_packet_t *header,
-                                 const char *message, void *client_ctx,
-                                 void *app_ctx) {
+static void acip_server_on_error(const error_packet_t *header, const char *message, void *client_ctx, void *app_ctx) {
   (void)app_ctx;
   client_info_t *client = (client_info_t *)client_ctx;
 
@@ -1531,9 +1356,7 @@ static void acip_server_on_error(const error_packet_t *header,
   SAFE_FREE(full_packet);
 }
 
-static void acip_server_on_remote_log(const remote_log_packet_t *header,
-                                      const char *message, void *client_ctx,
-                                      void *app_ctx) {
+static void acip_server_on_remote_log(const remote_log_packet_t *header, const char *message, void *client_ctx, void *app_ctx) {
   (void)app_ctx;
   client_info_t *client = (client_info_t *)client_ctx;
 
@@ -1563,28 +1386,23 @@ static void acip_server_on_remote_log(const remote_log_packet_t *header,
  * @param data Packet data
  * @param len Packet length
  */
-void process_decrypted_packet(client_info_t *client, packet_type_t type,
-                              void *data, size_t len) {
+void process_decrypted_packet(client_info_t *client, packet_type_t type, void *data, size_t len) {
   if (type == 5000) { // CLIENT_CAPABILITIES
-    log_debug("CLIENT: client_id=%s, data=%p, len=%zu", client->client_id, data,
-              len);
+    log_debug("CLIENT: client_id=%s, data=%p, len=%zu", client->client_id, data, len);
   }
 
   // Rate limiting: Check and record packet-specific rate limits
   if (g_rate_limiter) {
     bool allowed = false;
     asciichat_errno_scope_t limit_scope = errno_scope_begin();
-    asciichat_error_t result = check_and_record_packet_rate_limit(
-        g_rate_limiter, client->client_ip, type, &allowed);
+    asciichat_error_t result = check_and_record_packet_rate_limit(g_rate_limiter, client->client_ip, type, &allowed);
     if (result != ASCIICHAT_OK || !allowed) {
       if (result == ASCIICHAT_OK)
         SET_ERRNO(ERROR_RATE_LIMITED, "Packet quota exceeded");
       LOG_ERRNO_IF_SET("Packet rate-limit enforcement rejected client");
       asciichat_errno_scope_t notify_scope = errno_scope_begin();
       mutex_lock(&client->send_mutex);
-      asciichat_error_t sent = acip_send_error(
-          client->transport,
-          result == ASCIICHAT_OK ? ERROR_RATE_LIMITED : ERROR_INTERNAL, NULL);
+      asciichat_error_t sent = acip_send_error(client->transport, result == ASCIICHAT_OK ? ERROR_RATE_LIMITED : ERROR_INTERNAL, NULL);
       mutex_unlock(&client->send_mutex);
       if (sent != ASCIICHAT_OK)
         LOG_ERRNO_IF_SET("Could not notify client about rate-limit decision");
@@ -1604,8 +1422,7 @@ void process_decrypted_packet(client_info_t *client, packet_type_t type,
     log_error("DISPATCH_LOOKUP: type=%d, idx=%d (len=%zu)", type, idx, len);
   }
   if (idx < 0) {
-    disconnect_client_for_bad_data(client, "Unknown packet type: %d (len=%zu)",
-                                   type, len);
+    disconnect_client_for_bad_data(client, "Unknown packet type: %d (len=%zu)", type, len);
     return;
   }
 
@@ -1617,3 +1434,5 @@ void process_decrypted_packet(client_info_t *client, packet_type_t type,
     log_error("DISPATCH_HANDLER: type=%d, handler returned", type);
   }
 }
+
+/** @} */

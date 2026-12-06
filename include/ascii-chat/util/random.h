@@ -1,3 +1,13 @@
+/**
+ * @weakgroup util
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup util
+ */
+
 #pragma once
 
 #include <ascii-chat/common/error_codes.h>
@@ -38,3 +48,5 @@ static inline float ascii_random_unit(uint64_t stream, uint64_t index) {
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

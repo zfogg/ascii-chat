@@ -1,5 +1,11 @@
 /**
- * @file network/consensus/election.h
+ * @weakgroup consensus
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup consensus
  * @brief Deterministic host election algorithm
  */
 
@@ -55,3 +61,5 @@ consensus_election_verify(const participant_metrics_t *metrics, int num_metrics,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

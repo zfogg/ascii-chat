@@ -1,9 +1,14 @@
 
 /**
- * @file palette.c
+ * @file
  * @ingroup palette
  * @brief 🎨 Terminal color palette management with Unicode character width
  * detection
+ */
+
+/**
+ * @weakgroup palette
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -642,3 +647,5 @@ size_t utf8_palette_find_all_char_indices(const utf8_palette_t *palette,
 
   return found_count;
 }
+
+/** @} */

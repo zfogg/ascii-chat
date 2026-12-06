@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup tui
+ */
+
+/**
+ * @weakgroup tui
+ * @{
+ */
+
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/tui/controller.h>
@@ -334,3 +344,5 @@ asciichat_error_t ui_reconnect_controller_set(bool visible,
       ui_reconnect_controller_render, &snapshot, sizeof(snapshot));
 }
 #endif
+
+/** @} */

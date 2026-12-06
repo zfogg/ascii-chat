@@ -1,7 +1,12 @@
 /**
- * @file yt_dlp.h
- * @brief yt-dlp stream URL extraction
+ * @weakgroup media
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup media
+ * @brief yt-dlp stream URL extraction
  *
  * Encapsulates yt-dlp subprocess logic for extracting playable stream URLs
  * from URLs that yt-dlp supports (YouTube, Twitch, etc.)
@@ -100,3 +105,5 @@ bool yt_dlp_is_available(void);
 #endif
 
 /** @} */ /* media */
+
+/** @} */

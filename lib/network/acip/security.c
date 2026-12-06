@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup acip
+ */
+
+/**
+ * @weakgroup acip
+ * @{
+ */
+
 #include <ascii-chat/common/protocol_constants.h>
 #include <ascii-chat/crypto/handshake/client.h>
 #include <ascii-chat/crypto/handshake/server.h>
@@ -376,3 +386,5 @@ asciichat_error_t acip_security_open(crypto_context_t *crypto,
       crypto, flow, delivery, (const uint8_t *)packet + sizeof(header),
       length - sizeof(header), output, written, sequence, consumed);
 }
+
+/** @} */

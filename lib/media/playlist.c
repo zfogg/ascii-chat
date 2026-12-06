@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup media
+ */
+
+/**
+ * @weakgroup media
+ * @{
+ */
+
 #include <ascii-chat/common.h>
 #include <ascii-chat/media/input.h>
 #include <ascii-chat/media/playlist.h>
@@ -185,3 +195,5 @@ bool media_playlist_adjacent(const media_playlist_t *list, int direction,
   }
   return false;
 }
+
+/** @} */

@@ -1,10 +1,15 @@
 /**
- * @file crypto/discovery_keys.c
- * @brief Discovery Server Public Key Trust Management Implementation
+ * @file
  * @ingroup crypto
+ * @brief Discovery Server Public Key Trust Management Implementation
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup crypto
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -408,3 +413,5 @@ discovery_keys_verify(const char *acds_server, const char *key_spec,
   log_debug("ACDS key verification successful for: %s", acds_server);
   return ASCIICHAT_OK;
 }
+
+/** @} */

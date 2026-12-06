@@ -1,7 +1,12 @@
 /**
- * @file zsh.h
- * @brief Zsh shell completion generator
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Zsh shell completion generator
  */
 
 #pragma once
@@ -21,3 +26,5 @@ asciichat_error_t completions_generate_zsh(FILE *output);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

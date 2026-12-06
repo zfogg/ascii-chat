@@ -1,7 +1,12 @@
 /**
- * @file network/frame_validator.c
- * @brief Frame validation implementation for IMAGE_FRAME packets
+ * @file
  * @ingroup network
+ * @brief Frame validation implementation for IMAGE_FRAME packets
+ */
+
+/**
+ * @weakgroup network
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -117,3 +122,5 @@ void frame_extract_new_header(const void *data, uint32_t *compressed,
   *compressed = NET_TO_HOST_U32(compressed_net);
   *data_size = NET_TO_HOST_U32(size_net);
 }
+
+/** @} */

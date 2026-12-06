@@ -1,12 +1,14 @@
 /**
+ * @file
+ * @ingroup validation
+ */
+
+/**
  * @defgroup validation Validation Helpers
- * @ingroup module_core
+ * @ingroup util
  * @brief Reusable validation macros for protocol handlers
  *
- * @file validation.h
  * @brief Common validation macros to reduce duplication in protocol handlers
- * @ingroup validation
- * @addtogroup validation
  * @{
  *
  * Provides standardized validation macros for protocol handlers to:
@@ -228,19 +230,6 @@ void disconnect_client_for_bad_data(client_info_t *client, const char *format,
           : (disconnect_client_for_bad_data((client),                          \
                                             packet_name " payload missing"),   \
              1))
-
-/** @} */
-
-/* ============================================================================
- * Image Dimension Validation (Function Implementation)
- * ============================================================================
- */
-
-/**
- * @defgroup image_validation Image Validation Functions
- * @ingroup validation
- * @{
- */
 
 /** @} */
 

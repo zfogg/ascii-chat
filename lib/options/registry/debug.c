@@ -1,9 +1,14 @@
 /**
- * @file registry/debug.c
- * @brief Debug options registry (backtrace, sync-state)
+ * @file
  * @ingroup options
+ * @brief Debug options registry (backtrace, sync-state)
  *
  * Debug-only options for development and troubleshooting.
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 #include <options/registry/common.h>
@@ -96,3 +101,5 @@ const registry_entry_t g_debug_entries[] = {
 #endif
     REGISTRY_TERMINATOR()};
 // clang-format on
+
+/** @} */

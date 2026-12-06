@@ -1,3 +1,13 @@
+/**
+ * @weakgroup tui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup tui
+ */
+
 #pragma once
 #include <ascii-chat/ui/frame_buffer.h>
 #include <libplatform/terminal.h>
@@ -21,3 +31,5 @@ void ui_too_small_render(frame_buffer_t *buffer, terminal_size_t actual,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

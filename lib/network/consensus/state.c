@@ -1,6 +1,12 @@
 /**
- * @file network/consensus/state.c
+ * @file
+ * @ingroup consensus
  * @brief Ring consensus state machine implementation
+ */
+
+/**
+ * @weakgroup consensus
+ * @{
  */
 
 #include <ascii-chat/asciichat_errno.h>
@@ -278,3 +284,5 @@ consensus_state_get_metric_at(const consensus_state_t *state, int index,
   memcpy(out_metrics, &state->metrics[index], sizeof(participant_metrics_t));
   return ASCIICHAT_OK;
 }
+
+/** @} */

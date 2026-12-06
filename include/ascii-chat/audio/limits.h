@@ -1,3 +1,13 @@
+/**
+ * @weakgroup audio
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup audio
+ */
+
 #pragma once
 
 #ifdef __cplusplus
@@ -36,3 +46,5 @@ extern "C" {
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

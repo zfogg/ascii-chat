@@ -1,7 +1,12 @@
 /**
- * @file lib/log/format.c
- * @brief Log format parser implementation
+ * @file
  * @ingroup logging
+ * @brief Log format parser implementation
+ */
+
+/**
+ * @weakgroup logging
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -790,3 +795,5 @@ int log_template_apply(const log_template_t *format, char *buf, size_t buf_size,
   *p = '\0';
   return total_written;
 }
+
+/** @} */

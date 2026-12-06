@@ -1,11 +1,16 @@
 /**
- * @file resources.c
- * @brief Man page resource loading and management
+ * @file
  * @ingroup options_manpage
+ * @brief Man page resource loading and management
  *
  * Abstracts loading man page resources from either embedded (production)
  * or filesystem (development) sources. Provides a clean interface that hides
  * the complexity of the underlying embedded_resources API.
+ */
+
+/**
+ * @weakgroup options_manpage
+ * @{
  */
 
 #include <ascii-chat/embedded_resources.h>
@@ -202,3 +207,5 @@ bool manpage_resources_is_valid(const manpage_resources_t *resources) {
   // into template)
   return resources->template_content != NULL && resources->template_len > 0;
 }
+
+/** @} */

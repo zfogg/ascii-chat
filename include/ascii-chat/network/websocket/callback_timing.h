@@ -1,7 +1,12 @@
 /**
- * @file network/websocket/callback_timing.h
- * @brief WebSocket callback timing instrumentation
+ * @weakgroup network
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup network
+ * @brief WebSocket callback timing instrumentation
  *
  * Tracks timing and frequency of libwebsockets callbacks to diagnose
  * performance issues (Issue #305: WebSocket FPS bug).
@@ -101,3 +106,5 @@ void websocket_callback_timing_reset(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

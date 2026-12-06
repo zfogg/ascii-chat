@@ -1,7 +1,12 @@
 /**
- * @file presets.c
- * @brief Preset option configurations for ascii-chat modes
+ * @file
  * @ingroup options
+ * @brief Preset option configurations for ascii-chat modes
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -494,3 +499,5 @@ options_config_t *options_preset_unified(const char *program_name,
   options_builder_destroy(b);
   return config;
 }
+
+/** @} */

@@ -1,6 +1,12 @@
+/**
+ * @weakgroup error
+ * @{
+ */
+
 #pragma once
 /**
- * @file asciichat_errno.h
+ * @file
+ * @ingroup error
  * @brief Synchronized per-thread pending error stacks and value snapshots.
  * SET_ERRNO pushes, CLEAR_ERRNO pops. Recovery scopes resolve one attempt's
  * errors. See docs/topics/errno.dox for ownership and capacity contracts.
@@ -310,3 +316,5 @@ void asciichat_print_error_context(const asciichat_error_context_t *context);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

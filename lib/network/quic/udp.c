@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup quic_transport
+ */
+
+/**
+ * @weakgroup quic_transport
+ * @{
+ */
+
 #include "udp.h"
 
 #include <ascii-chat/common.h>
@@ -467,3 +477,5 @@ asciichat_error_t quic_udp_migrate(quic_udp_endpoint_t *endpoint,
   quic_udp_endpoint_destroy(&candidate);
   return result;
 }
+
+/** @} */

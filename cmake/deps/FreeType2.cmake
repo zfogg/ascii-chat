@@ -205,6 +205,15 @@ function(asciichat_configure_freetype)
       endforeach()
     endif()
 
+    add_library(asciichat-freetype INTERFACE)
+    target_include_directories(
+      asciichat-freetype
+      INTERFACE ${FREETYPE_INCLUDE_DIRS})
+    if(ASCIICHAT_MACOS_STATIC_SDK)
+      target_link_libraries(asciichat-freetype INTERFACE ${FREETYPE_LIBRARIES})
+    else()
+      target_link_libraries(asciichat-freetype INTERFACE Freetype::Freetype)
+    endif()
     message(
       STATUS "${BoldGreen}✓${ColorReset} FreeType2: ${FREETYPE_LIBRARIES}")
 

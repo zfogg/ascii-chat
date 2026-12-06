@@ -1,3 +1,8 @@
+/**
+ * @file
+ * @ingroup video
+ */
+
 #if SIMD_SUPPORT_NEON
 #define SIMD_CELL_NEON 1
 #define SIMD_CELL_ISA neon

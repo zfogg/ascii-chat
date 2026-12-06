@@ -1,12 +1,14 @@
 /**
+ * @file
+ * @ingroup string_constants
+ */
+
+/**
  * @defgroup string_constants String Literal Constants
- * @ingroup module_core
+ * @ingroup common
  * @brief Common string literal constants for boolean and value comparisons
  *
- * @file string_constants.h
  * @brief String literal constants
- * @ingroup string_constants
- * @addtogroup string_constants
  * @{
  */
 

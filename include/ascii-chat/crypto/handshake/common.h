@@ -1,3 +1,8 @@
+/**
+ * @weakgroup handshake
+ * @{
+ */
+
 #pragma once
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -7,9 +12,9 @@
 #include <ascii-chat/crypto/sizes.h>
 
 /**
- * @file crypto/handshake/common.h
- * @brief Common declarations and data structures for cryptographic handshake
+ * @file
  * @ingroup handshake
+ * @brief Common declarations and data structures for cryptographic handshake
  */
 
 #include "../../crypto/crypto.h"
@@ -256,5 +261,7 @@ crypto_handshake_get_context(const crypto_handshake_context_t *ctx);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */
 
 /** @} */

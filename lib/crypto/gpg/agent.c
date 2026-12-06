@@ -1,7 +1,12 @@
 /**
- * @file crypto/gpg/agent.c
+ * @file
  * @ingroup crypto
  * @brief GPG agent connection and communication implementation
+ */
+
+/**
+ * @weakgroup crypto
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -364,3 +369,5 @@ bool gpg_agent_is_available(void) {
   gpg_agent_disconnect(sock);
   return true;
 }
+
+/** @} */

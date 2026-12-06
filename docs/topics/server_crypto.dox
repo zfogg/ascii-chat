@@ -1,6 +1,12 @@
 /**
- * @page topic_server_crypto Cryptographic Operations
+ * @defgroup server_crypto Server Cryptography
  * @ingroup module_server
+ * @brief Server-side handshake state and client-session cryptography.
+ * @see handshake
+ */
+
+/**
+ * @page topic_server_crypto Cryptographic Operations
  * @ingroup server_crypto
  *
  * @section server_crypto_overview Overview

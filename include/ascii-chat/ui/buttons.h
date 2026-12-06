@@ -1,3 +1,13 @@
+/**
+ * @weakgroup module_ui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup module_ui
+ */
+
 #pragma once
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/ui/frame_buffer.h>
@@ -40,3 +50,5 @@ void ui_buttons_render(frame_buffer_t *out, int row, int left, int width,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

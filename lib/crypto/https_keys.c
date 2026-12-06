@@ -1,8 +1,13 @@
 /**
- * @file crypto/keys/https_keys.c
+ * @file
  * @ingroup keys
  * @brief 🌐 HTTPS public key fetching from GitHub/GitLab with URL parsing and
  * caching
+ */
+
+/**
+ * @weakgroup keys
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -635,3 +640,5 @@ asciichat_error_t parse_gpg_keys_from_response(const char *response_text,
   defer_cancel(release_keys);
   return ASCIICHAT_OK;
 }
+
+/** @} */

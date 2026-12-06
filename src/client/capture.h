@@ -1,5 +1,10 @@
 /**
- * @file client/capture.h
+ * @weakgroup client_capture
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup client_capture
  * @brief ascii-chat Client Media Capture Management Interface
  *
@@ -360,3 +365,5 @@ void *capture_get_media_source(void);
 
 struct session_capture_ctx;
 struct session_capture_ctx *capture_get_context(void);
+
+/** @} */

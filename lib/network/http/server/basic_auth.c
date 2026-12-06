@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup http_transport
+ */
+
+/**
+ * @weakgroup http_transport
+ * @{
+ */
+
 #include <ascii-chat/network/http/server/basic_auth.h>
 #include <ascii-chat/network/http/server/server.h>
 #include <ascii-chat/stats/runtime.h>
@@ -176,3 +186,5 @@ bool http_server_authorize(const http_basic_auth_config_t *config,
   (void)http_response_finish(response);
   return false;
 }
+
+/** @} */

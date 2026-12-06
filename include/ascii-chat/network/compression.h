@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file compression.h
- * @brief 📦 Network Packet Compression Utilities
+ * @file
  * @ingroup compression
+ */
+
+/**
+ * @brief 📦 Network Packet Compression Utilities
  * @addtogroup compression
  * @{
  *
@@ -167,7 +170,9 @@ bool should_compress(size_t original_size, size_t compressed_size);
  * allocation; callers must use the type's cleanup path when the buffer or queue
  * is no longer needed. Output is borrowed until the next call or destruction;
  * never queue it without copying. The caller serializes access to the
- * workspace. */
+ * workspace.
+ * @ingroup compression
+ */
 typedef struct {
   void *codec;
   buffer_workspace_t output;

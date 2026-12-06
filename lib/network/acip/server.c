@@ -1,7 +1,7 @@
 /**
- * @file network/acip/server.c
- * @brief ACIP server-side protocol implementation
+ * @file
  * @ingroup acip
+ * @brief ACIP server-side protocol implementation
  *
  * Server-side packet sending and receiving for ascii-chat protocol.
  * Handles server→client communication (ASCII frames, state updates, console
@@ -9,6 +9,11 @@
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup acip
+ * @{
  */
 
 #include <ascii-chat/buffer.h>
@@ -209,3 +214,5 @@ asciichat_error_t acip_send_server_state(acip_transport_t *transport,
   return packet_send_via_transport(transport, PACKET_TYPE_SERVER_STATE, state,
                                    sizeof(*state), 0);
 }
+
+/** @} */

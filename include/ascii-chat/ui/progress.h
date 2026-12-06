@@ -1,3 +1,13 @@
+/**
+ * @weakgroup module_ui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup module_ui
+ */
+
 #pragma once
 #include <ascii-chat/ui/frame_buffer.h>
 #include <stdbool.h>
@@ -17,3 +27,5 @@ void ui_spinner_render(frame_buffer_t *output, int row, int column,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

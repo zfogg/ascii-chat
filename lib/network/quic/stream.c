@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup quic_transport
+ */
+
+/**
+ * @weakgroup quic_transport
+ * @{
+ */
+
 #include "stream.h"
 
 #include <ascii-chat/network/packet/packet.h>
@@ -101,3 +111,5 @@ void quic_stream_reset(quic_stream_reader_t *reader) {
     memset(reader, 0, sizeof(*reader));
   }
 }
+
+/** @} */

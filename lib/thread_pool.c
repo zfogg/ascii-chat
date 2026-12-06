@@ -1,6 +1,12 @@
 /**
- * @file thread_pool.c
+ * @file
+ * @ingroup platform
  * @brief 🧵 Generic thread pool implementation for managing worker threads
+ */
+
+/**
+ * @weakgroup platform
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -601,3 +607,5 @@ asciichat_error_t thread_pool_interrupt_all(thread_pool_t *pool, int sig) {
   return ASCIICHAT_OK;
 #endif
 }
+
+/** @} */

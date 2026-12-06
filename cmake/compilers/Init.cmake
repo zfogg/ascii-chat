@@ -27,15 +27,25 @@ if(NOT _ASCIICHAT_PRE_PROJECT_COMPILER)
     # Presets intentionally keep the portable names clang/clang++.  When
     # LLVM 23 is installed, resolve those names to the matching toolchain
     # before project() initializes CMake's compiler ABI checks.
-    if(UNIX AND _asciichat_requested_compiler MATCHES "^clang(\.exe)?$")
+    if(UNIX AND CMAKE_C_COMPILER MATCHES "^clang(\.exe)?$")
       find_program(
         _asciichat_preferred_clang
         NAMES clang-23 clang-22 clang-21 clang
         HINTS "$ENV{LLVM_ROOT}/bin" /usr/lib/llvm-23/bin /usr/local/llvm-23/bin)
-      find_program(
-        _asciichat_preferred_clangxx
-        NAMES clang++-23 clang++-22 clang++-21 clang++
-        HINTS "$ENV{LLVM_ROOT}/bin" /usr/lib/llvm-23/bin /usr/local/llvm-23/bin)
+      if(_asciichat_preferred_clang)
+        get_filename_component(
+          _asciichat_clang_dir "${_asciichat_preferred_clang}"
+          DIRECTORY)
+        get_filename_component(
+          _asciichat_clang_name "${_asciichat_preferred_clang}"
+          NAME)
+        string(REPLACE "clang" "clang++" _asciichat_cxx_name
+               "${_asciichat_clang_name}")
+        find_program(
+          _asciichat_preferred_clangxx
+          NAMES "${_asciichat_cxx_name}" clang++
+          PATHS "${_asciichat_clang_dir}" NO_DEFAULT_PATH)
+      endif()
       if(_asciichat_preferred_clang AND _asciichat_preferred_clangxx)
         set(CMAKE_C_COMPILER "${_asciichat_preferred_clang}"
             CACHE FILEPATH "C compiler" FORCE)
@@ -58,10 +68,22 @@ if(NOT _ASCIICHAT_PRE_PROJECT_COMPILER)
     if(_asciichat_clang)
       set(CMAKE_C_COMPILER "${_asciichat_clang}"
           CACHE FILEPATH "C compiler" FORCE)
+      get_filename_component(
+        _asciichat_clang_dir "${_asciichat_clang}"
+        DIRECTORY)
+      get_filename_component(_asciichat_clang_name "${_asciichat_clang}" NAME)
+      string(REPLACE "clang" "clang++" _asciichat_cxx_name
+             "${_asciichat_clang_name}")
       find_program(
         _asciichat_clangxx
-        NAMES clang++-23 clang++
-        HINTS ${_asciichat_llvm_hints})
+        NAMES "${_asciichat_cxx_name}" clang++
+        PATHS "${_asciichat_clang_dir}" NO_DEFAULT_PATH)
+      if(NOT _asciichat_clangxx)
+        find_program(
+          _asciichat_clangxx
+          NAMES clang++-23 clang++
+          HINTS ${_asciichat_llvm_hints})
+      endif()
       if(NOT _asciichat_clangxx)
         message(FATAL_ERROR "Clang was found but clang++ is missing")
       endif()

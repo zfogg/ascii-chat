@@ -1,6 +1,6 @@
 /**
- * @file video/terminal/ansi.h
- * @ingroup video
+ * @file
+ * @ingroup ansi
  * @brief ANSI escape sequence utilities and fast color code generation
  *
  * Provides functions for:
@@ -23,6 +23,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+/** @ingroup ansi */
 #define ANSI_RESET "\033[0m"
 
 #ifdef __cplusplus

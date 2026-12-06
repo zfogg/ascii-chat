@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup tui
+ */
+
+/**
+ * @weakgroup tui
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define TUI_SESSION_SPLASH_TAGLINE_WITH_VERSION_BUFFER_SIZE 128
@@ -143,3 +152,5 @@ void ui_session_splash_render(frame_buffer_t *buf, terminal_size_t term_size,
   frame_buffer_render_divider(buf, term_size.cols - 1, unicode,
                               ctx->use_colors);
 }
+
+/** @} */

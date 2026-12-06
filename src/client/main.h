@@ -1,5 +1,10 @@
 /**
- * @file client/main.h
+ * @weakgroup client_main
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup client_main
  * @brief ascii-chat Client Mode Entry Point Header
  *
@@ -152,3 +157,5 @@ extern struct webrtc_peer_manager *g_peer_manager;
  * @see topic_client_protocol "Packet Processing"
  */
 int client_main(void);
+
+/** @} */

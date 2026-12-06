@@ -1,5 +1,6 @@
 /**
- * @file video/ascii/avx2/common.h
+ * @file
+ * @ingroup video
  * @brief Shared AVX2 helper functions
  */
 

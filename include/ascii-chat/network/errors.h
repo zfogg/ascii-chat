@@ -1,7 +1,13 @@
+/**
+ * @weakgroup network
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file network/errors.h
+ * @file
+ * @ingroup network
  * @brief Network error handling utilities
  *
  * Provides helper functions for sending error responses and handling
@@ -115,3 +121,5 @@ check_and_record_packet_rate_limit(rate_limiter_t *rate_limiter,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

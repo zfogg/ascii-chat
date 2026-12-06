@@ -1,7 +1,13 @@
+/**
+ * @weakgroup acds_identity
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file acds/identity.h
+ * @file
+ * @ingroup acds_identity
  * @brief Identity key management for discovery server
  *
  * Simple Ed25519 key generation, storage, and fingerprint computation.
@@ -79,3 +85,5 @@ asciichat_error_t acds_identity_default_path(char *path_out, size_t path_size);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

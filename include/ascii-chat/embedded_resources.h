@@ -1,7 +1,12 @@
 /**
- * @file embedded_resources.h
- * @brief Embedded resource management for production builds
+ * @weakgroup common
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup common
+ * @brief Embedded resource management for production builds
  *
  * This module provides unified access to embedded documentation resources
  * in production builds while maintaining fast iteration in development.
@@ -70,14 +75,14 @@ extern "C" {
 
 /**
  * @brief Embedded man page template content (auto-generated at build time)
- * @ingroup embedded
+ * @ingroup common
  * @internal
  */
 extern const char embedded_manpage_template[];
 
 /**
  * @brief Size of embedded_manpage_template (excluding null terminator)
- * @ingroup embedded
+ * @ingroup common
  * @internal
  */
 extern const size_t embedded_manpage_template_size;
@@ -107,7 +112,7 @@ extern const size_t embedded_manpage_template_size;
  * @note Caller must call release_manpage_resources(out_file) when done
  * @note Do NOT free out_content - it's either static or managed elsewhere
  *
- * @ingroup embedded
+ * @ingroup common
  */
 int get_manpage_template(FILE **out_file, const char **out_content,
                          size_t *out_len);
@@ -123,7 +128,7 @@ int get_manpage_template(FILE **out_file, const char **out_content,
  * @param out_len Output pointer for size_t (production) or NULL (development)
  * @return 0 on success, -1 on error
  *
- * @ingroup embedded
+ * @ingroup common
  */
 int get_manpage_content(FILE **out_file, const char **out_content,
                         size_t *out_len);
@@ -140,7 +145,7 @@ int get_manpage_content(FILE **out_file, const char **out_content,
  * @note Safe to call with NULL
  * @note Only closes file, does NOT free content pointer
  *
- * @ingroup embedded
+ * @ingroup common
  */
 void release_manpage_resources(FILE *file);
 
@@ -149,3 +154,5 @@ void release_manpage_resources(FILE *file);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

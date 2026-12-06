@@ -13,15 +13,20 @@
 #include <ascii-chat/stats/runtime.h>
 #include <ascii-chat/video/anim/digital_rain.h>
 /**
- * @file session/host.c
- * @brief 🏠 Server-side session hosting implementation
+ * @file
  * @ingroup session
+ * @brief 🏠 Server-side session hosting implementation
  *
  * Implements the session host abstraction for server-side client management
  * and session coordination.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup session
+ * @{
  */
 
 #include "session/host.h"
@@ -2087,3 +2092,5 @@ bool session_host_client_has_transport(session_host_t *host,
   mutex_unlock(&host->clients_mutex);
   return false;
 }
+
+/** @} */

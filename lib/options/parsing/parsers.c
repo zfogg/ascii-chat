@@ -1,7 +1,12 @@
 /**
- * @file parsers.c
- * @brief Custom option parsers implementation
+ * @file
  * @ingroup options
+ * @brief Custom option parsers implementation
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -1263,3 +1268,5 @@ bool parse_audio_capture_source(const char *arg, void *dest, char **error_msg) {
   }
   return true;
 }
+
+/** @} */

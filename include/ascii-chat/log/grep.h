@@ -1,5 +1,11 @@
 /**
- * @file filter.h
+ * @weakgroup logging
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup logging
  * @brief Log filtering with PCRE2 regex matching and highlighting
  */
 
@@ -181,3 +187,5 @@ const char *grep_get_last_pattern(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

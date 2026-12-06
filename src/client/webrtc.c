@@ -1,5 +1,6 @@
 /**
- * @file client/webrtc.c
+ * @file
+ * @ingroup client_connection
  * @brief Client-side WebRTC signaling callback implementations
  *
  * Implements the send_sdp and send_ice callbacks that the peer manager
@@ -18,6 +19,11 @@
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup client_connection
+ * @{
  */
 
 #include "webrtc.h"
@@ -388,3 +394,5 @@ void webrtc_cleanup_transport(void) {
 
   mutex_unlock(&g_signaling_mutex);
 }
+
+/** @} */

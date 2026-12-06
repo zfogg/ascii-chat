@@ -1,3 +1,13 @@
+/**
+ * @weakgroup network
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup network
+ */
+
 #pragma once
 
 #include <ascii-chat/asciichat_errno.h>
@@ -101,3 +111,5 @@ asciichat_error_t platform_event_stream_work(platform_event_stream_t *,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

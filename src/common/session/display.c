@@ -7,15 +7,20 @@
 #include <ascii-chat/util/random.h>
 #include <ascii-chat/video/ascii/zalgo.h>
 /**
- * @file session/display.c
- * @brief 🖥️ Unified terminal display implementation
+ * @file
  * @ingroup session
+ * @brief 🖥️ Unified terminal display implementation
  *
  * Implements the session display abstraction layer for unified terminal
  * rendering across client, mirror, and discovery modes.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup session
+ * @{
  */
 
 #include "session/display.h"
@@ -1806,3 +1811,5 @@ void session_display_write_ascii(session_display_ctx_t *ctx,
                                  const char *ascii) {
   session_display_write_ascii_frame(ctx, ascii, true);
 }
+
+/** @} */

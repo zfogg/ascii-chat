@@ -1,7 +1,12 @@
 /**
- * @file builder.h
- * @brief Options builder API for flexible command-line option configuration
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Options builder API for flexible command-line option configuration
  *
  * This module provides a builder pattern for constructing option configurations
  * that can be used by library consumers to create custom tools based on
@@ -1240,7 +1245,7 @@ void options_builder_add_mode(options_builder_t *builder, const char *name,
  * @param[in] mode_bitmask Which modes show this section (use MODE_BITMASK_*
  * constants)
  *
- * @ingroup options_builder
+ * @ingroup options
  */
 void options_builder_add_custom_section(options_builder_t *builder,
                                         const char *heading,
@@ -1488,3 +1493,5 @@ void options_builder_set_string_parser(options_builder_t *builder,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

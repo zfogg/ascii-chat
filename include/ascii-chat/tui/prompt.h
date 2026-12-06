@@ -1,3 +1,13 @@
+/**
+ * @weakgroup tui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup tui
+ */
+
 #pragma once
 #include <ascii-chat/asciichat_errno.h>
 #include <libplatform/question.h>
@@ -49,3 +59,5 @@ asciichat_error_t ui_password_prompt_present(const char *target,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

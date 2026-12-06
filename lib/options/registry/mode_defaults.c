@@ -1,13 +1,18 @@
 /**
- * @file mode_defaults.c
- * @brief Mode-aware default value getters for options
+ * @file
  * @ingroup options
+ * @brief Mode-aware default value getters for options
  *
  * Provides mode-specific default values for options that vary by mode,
  * and mode metadata (names, descriptions, groups) for UI generation.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date February 2026
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 #include <libplatform/system.h>
@@ -237,3 +242,5 @@ void apply_mode_specific_defaults(options_t *opts) {
     }
   }
 }
+
+/** @} */

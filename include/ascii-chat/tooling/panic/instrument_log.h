@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: MIT
 /**
- * @file tooling/panic/instrument_log.h
- * @brief 🔍 Debug instrumentation logging runtime for ascii-chat line tracing
+ * @file
  * @ingroup panic
+ */
+
+/**
+ * @brief 🔍 Debug instrumentation logging runtime for ascii-chat line tracing
  * @addtogroup panic
  * @{
  *

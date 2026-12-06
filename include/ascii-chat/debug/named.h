@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file debug/named.h
- * @brief Named object registry for debugging — log identifiable resource names
+ * @file
  * @ingroup debug_util
+ */
+
+/**
+ * @brief Named object registry for debugging — log identifiable resource names
  * @addtogroup debug_util
  * @{
  *

@@ -1,6 +1,12 @@
 /**
- * @file http_server.cpp
+ * @file
+ * @ingroup query_tool
  * @brief Minimal single-threaded HTTP/1.1 server implementation
+ */
+
+/**
+ * @weakgroup query_tool
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -449,3 +455,5 @@ RouteHandler HttpServer::findHandler(const std::string &method,
 }
 
 } // namespace ascii_query
+
+/** @} */

@@ -1,8 +1,13 @@
 /**
- * @file util/image.c
+ * @file
  * @ingroup util
  * @brief 🖼️ Safe overflow-checked buffer size calculations for images and video
  * frames
+ */
+
+/**
+ * @weakgroup util
+ * @{
  */
 
 #include <ascii-chat/common.h>
@@ -140,3 +145,5 @@ asciichat_error_t image_validate_buffer_size(size_t requested_size) {
 
   return ASCIICHAT_OK;
 }
+
+/** @} */

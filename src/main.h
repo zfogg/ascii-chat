@@ -1,5 +1,10 @@
 /**
- * @file main.h
+ * @weakgroup main
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup main
  * @brief Global application exit and signal handling API
  *
@@ -75,3 +80,5 @@ void set_interrupt_callback(void (*cb)(void));
  * registers its own handler because it needs special processing.
  */
 void setup_signal_handlers(void);
+
+/** @} */

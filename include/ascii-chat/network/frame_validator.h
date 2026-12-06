@@ -1,7 +1,12 @@
 /**
- * @file network/frame_validator.h
- * @brief Frame validation utilities for IMAGE_FRAME packets
+ * @weakgroup network
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup network
+ * @brief Frame validation utilities for IMAGE_FRAME packets
  */
 
 #pragma once
@@ -87,3 +92,5 @@ void frame_extract_new_header(const void *data, uint32_t *compressed,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

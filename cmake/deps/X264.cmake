@@ -227,6 +227,12 @@ if(NOT TARGET x264::x264)
     SYSTEM
     INTERFACE ${_asciichat_x264_INCLUDE_DIRS})
   target_link_libraries(x264::x264 INTERFACE ${_asciichat_x264_link})
+  if(ASCIICHAT_MACOS_STATIC_SDK)
+    set_property(
+      TARGET x264::x264
+      PROPERTY
+        INTERFACE_ASCIICHAT_SDK_ARCHIVES "${_asciichat_x264_static_library}")
+  endif()
 endif()
 if(NOT TARGET asciichat-x264)
   add_library(asciichat-x264 INTERFACE)

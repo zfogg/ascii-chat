@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup acip
+ */
+
+/**
+ * @weakgroup acip
+ * @{
+ */
+
 #include <ascii-chat/crypto/session.h>
 #include <ascii-chat/network/acip/prepare.h>
 #include <ascii-chat/network/crc32.h>
@@ -234,3 +244,5 @@ asciichat_error_t acip_packet_decrypt_payload(crypto_record_t *records,
                                      output, written, sequence,
                                      validate_record_packet, NULL);
 }
+
+/** @} */

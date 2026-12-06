@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup video
+ */
+
+/**
+ * @weakgroup video
+ * @{
+ */
+
 #include <ascii-chat/video/anim/fft.h>
 
 #include "visualization_internal.h"
@@ -301,3 +311,5 @@ char *audio_visualization_render_fft(unsigned int width, unsigned int height,
   SAFE_FREE(samples);
   return frame;
 }
+
+/** @} */

@@ -1,3 +1,13 @@
+/**
+ * @weakgroup media
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup media
+ */
+
 #pragma once
 
 #include <ascii-chat/asciichat_errno.h>
@@ -18,3 +28,5 @@ asciichat_error_t kitty_image_write(FILE *stream, const uint8_t *rgba,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

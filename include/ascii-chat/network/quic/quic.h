@@ -1,3 +1,13 @@
+/**
+ * @weakgroup quic_transport
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup quic_transport
+ */
+
 #pragma once
 
 #include <ascii-chat/network/acip/transport.h>
@@ -107,3 +117,5 @@ asciichat_error_t quic_endpoint_migrate(quic_endpoint_t *endpoint,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

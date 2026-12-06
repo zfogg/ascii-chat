@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup video
+ */
+
+/**
+ * @weakgroup video
+ * @{
+ */
+
 #include <ascii-chat/common.h>
 #include <ascii-chat/otel.h>
 #include <ascii-chat/util/overflow.h>
@@ -235,3 +245,5 @@ void ascii_frame_emit_halfrow(ascii_frame_t *frame, ascii_color_t mode,
   emit_row_end(&frame->output, mode != ASCII_COLOR_NONE, more_rows);
   ++frame->row;
 }
+
+/** @} */

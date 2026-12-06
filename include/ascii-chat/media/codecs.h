@@ -1,7 +1,12 @@
 /**
- * @file media/codecs.h
- * @brief Video and audio codec definitions and capability bitmasks
+ * @weakgroup media
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup media
+ * @brief Video and audio codec definitions and capability bitmasks
  *
  * Defines codec types and capability bitmasks for video and audio streams.
  * Used in CLIENT_CAPABILITIES packet to negotiate supported codecs between
@@ -110,5 +115,7 @@ typedef enum {
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */
 
 /** @} */

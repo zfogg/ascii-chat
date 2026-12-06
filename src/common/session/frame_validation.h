@@ -1,3 +1,13 @@
+/**
+ * @weakgroup session
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup session
+ */
+
 #pragma once
 #include <ascii-chat/asciichat_errno.h>
 #include <stddef.h>
@@ -23,3 +33,5 @@ asciichat_error_t session_frame_validate_contract(
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

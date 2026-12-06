@@ -1,3 +1,13 @@
+/**
+ * @weakgroup client_connection
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup client_connection
+ */
+
 #pragma once
 
 /* Existing buffer budgets in bytes, including NUL for text storage. */
@@ -125,3 +135,5 @@ client_connection_mark_ping_sent(client_connection_t *connection,
   if (!atomic_cas_u64(&connection->telemetry_ping_ns, &empty, timestamp_ns))
     atomic_store_u64(&connection->telemetry_ping_ns, UINT64_MAX);
 }
+
+/** @} */

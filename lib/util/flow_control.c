@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup util
+ */
+
+/**
+ * @weakgroup util
+ * @{
+ */
+
 #include <ascii-chat/util/flow_control.h>
 
 void flow_control_debounce_trigger(flow_control_debounce_t *debounce,
@@ -23,3 +33,5 @@ void flow_control_debounce_cancel(flow_control_debounce_t *debounce) {
   debounce->pending = false;
   debounce->due_ns = 0;
 }
+
+/** @} */

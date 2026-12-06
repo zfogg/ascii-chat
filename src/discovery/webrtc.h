@@ -1,7 +1,12 @@
 /**
- * @file discovery/webrtc.h
- * @brief WebRTC P2P signaling for discovery mode failover
+ * @weakgroup discovery
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup discovery
+ * @brief WebRTC P2P signaling for discovery mode failover
  *
  * Provides WebRTC peer connection management for discovery mode failover
  * scenarios. When a host dies and participants need to connect to the
@@ -111,3 +116,5 @@ void discovery_webrtc_cleanup_transport(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

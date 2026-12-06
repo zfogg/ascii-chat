@@ -1,8 +1,13 @@
 /**
- * @file network/packet.c
- * @ingroup network
+ * @file
+ * @ingroup packet_parsing network
  * @brief 📦 Packet protocol handler with CRC validation, encryption, and
  * compression
+ */
+
+/**
+ * @weakgroup packet_parsing
+ * @{
  */
 
 #include <ascii-chat/asciichat_errno.h>
@@ -36,8 +41,7 @@
 
 // Network timeout constants are defined in packet_types.h
 
-void protocol_version_packet_init(protocol_version_packet_t *version,
-                                  uint8_t supports_encryption) {
+void protocol_version_packet_init(protocol_version_packet_t *version, uint8_t supports_encryption) {
   if (!version)
     return;
   memset(version, 0, sizeof(*version));
@@ -47,42 +51,31 @@ void protocol_version_packet_init(protocol_version_packet_t *version,
   version->supports_encryption = supports_encryption;
 }
 
-asciichat_error_t packet_header_build(packet_header_t *header,
-                                      packet_type_t type,
-                                      const socket_buffer_t *payload,
-                                      size_t count, uint32_t client_id) {
+asciichat_error_t packet_header_build(packet_header_t *header, packet_type_t type, const socket_buffer_t *payload, size_t count, uint32_t client_id) {
   if (!header || (!payload && count) || count > SOCKET_IOV_MAX)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid packet header arguments");
   size_t length = 0;
   uint32_t crc = 0;
   for (size_t i = 0; i < count; ++i) {
-    if ((!payload[i].data && payload[i].len) ||
-        payload[i].len > MAX_PACKET_SIZE - length)
+    if ((!payload[i].data && payload[i].len) || payload[i].len > MAX_PACKET_SIZE - length)
       return SET_ERRNO(ERROR_NETWORK_SIZE, "Invalid packet payload size");
     length += payload[i].len;
     crc = asciichat_crc32_update(crc, payload[i].data, payload[i].len);
   }
-  *header = (packet_header_t){.magic = HOST_TO_NET_U64(PACKET_MAGIC),
-                              .type = HOST_TO_NET_U16(type),
-                              .length = HOST_TO_NET_U32((uint32_t)length),
-                              .crc32 = HOST_TO_NET_U32(crc),
-                              .client_id = HOST_TO_NET_U32(client_id)};
+  *header = (packet_header_t){
+      .magic = HOST_TO_NET_U64(PACKET_MAGIC), .type = HOST_TO_NET_U16(type), .length = HOST_TO_NET_U32((uint32_t)length), .crc32 = HOST_TO_NET_U32(crc), .client_id = HOST_TO_NET_U32(client_id)};
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t packet_encode(packet_type_t type, const void *payload,
-                                size_t length, uint32_t client_id, void *output,
-                                size_t capacity, size_t *written) {
+asciichat_error_t packet_encode(packet_type_t type, const void *payload, size_t length, uint32_t client_id, void *output, size_t capacity, size_t *written) {
   if (!output || !written)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing packet output");
   *written = 0;
-  if (capacity < sizeof(packet_header_t) ||
-      length > capacity - sizeof(packet_header_t))
+  if (capacity < sizeof(packet_header_t) || length > capacity - sizeof(packet_header_t))
     return SET_ERRNO(ERROR_NETWORK_SIZE, "Packet output is too small");
   socket_buffer_t slice = {payload, length};
   packet_header_t header;
-  asciichat_error_t result =
-      packet_header_build(&header, type, &slice, 1, client_id);
+  asciichat_error_t result = packet_header_build(&header, type, &slice, 1, client_id);
   if (result != ASCIICHAT_OK)
     return result;
   if (length)
@@ -92,19 +85,15 @@ asciichat_error_t packet_encode(packet_type_t type, const void *payload,
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t packet_validate(const void *packet, size_t length,
-                                  size_t limit, packet_header_t *output) {
+asciichat_error_t packet_validate(const void *packet, size_t length, size_t limit, packet_header_t *output) {
   if (!packet || length < sizeof(packet_header_t))
     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Incomplete packet header");
   packet_header_t header;
   memcpy(&header, packet, sizeof(header));
   size_t payload = length - sizeof(header);
-  if (NET_TO_HOST_U64(header.magic) != PACKET_MAGIC ||
-      NET_TO_HOST_U32(header.length) != payload ||
-      payload > (limit ? limit : MAX_PACKET_SIZE))
+  if (NET_TO_HOST_U64(header.magic) != PACKET_MAGIC || NET_TO_HOST_U32(header.length) != payload || payload > (limit ? limit : MAX_PACKET_SIZE))
     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid packet framing or size");
-  if (asciichat_crc32((const uint8_t *)packet + sizeof(header), payload) !=
-      NET_TO_HOST_U32(header.crc32))
+  if (asciichat_crc32((const uint8_t *)packet + sizeof(header), payload) != NET_TO_HOST_U32(header.crc32))
     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Packet CRC mismatch");
   if (output)
     *output = header;
@@ -132,10 +121,7 @@ uint64_t packet_send_timeout_ns(size_t packet_size) {
   // For large packets, increase timeout proportionally
   if (packet_size > LARGE_PACKET_THRESHOLD) {
     // Add extra timeout per MB above the threshold
-    uint64_t extra_timeout =
-        (uint64_t)(((double)packet_size - LARGE_PACKET_THRESHOLD) / 1000000.0 *
-                   LARGE_PACKET_EXTRA_TIMEOUT_PER_MB) +
-        NS_PER_MS_INT;
+    uint64_t extra_timeout = (uint64_t)(((double)packet_size - LARGE_PACKET_THRESHOLD) / 1000000.0 * LARGE_PACKET_EXTRA_TIMEOUT_PER_MB) + NS_PER_MS_INT;
     uint64_t total_timeout = base_timeout + extra_timeout;
 
     // Ensure client timeout is longer than server's RECV_TIMEOUT (30s) to
@@ -146,8 +132,7 @@ uint64_t packet_send_timeout_ns(size_t packet_size) {
     }
 
     // Cap at maximum timeout
-    return (total_timeout > MAX_CLIENT_TIMEOUT) ? MAX_CLIENT_TIMEOUT
-                                                : total_timeout;
+    return (total_timeout > MAX_CLIENT_TIMEOUT) ? MAX_CLIENT_TIMEOUT : total_timeout;
   }
 
   return base_timeout;
@@ -161,10 +146,7 @@ uint64_t packet_send_timeout_ns(size_t packet_size) {
  * @param expected_crc Output: expected CRC32
  * @return 0 on success, -1 on error
  */
-static asciichat_error_t packet_validate_header(const packet_header_t *header,
-                                                uint16_t *pkt_type,
-                                                uint32_t *pkt_len,
-                                                uint32_t *expected_crc) {
+static asciichat_error_t packet_validate_header(const packet_header_t *header, uint16_t *pkt_type, uint32_t *pkt_len, uint32_t *expected_crc) {
   if (!header || !pkt_type || !pkt_len || !expected_crc) {
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Invalid parameters: header=%p, pkt_type=%p, pkt_len=%p, "
@@ -176,8 +158,7 @@ static asciichat_error_t packet_validate_header(const packet_header_t *header,
   // This prevents potential integer overflow issues
   uint32_t pkt_len_network = header->length;
   if (pkt_len_network == 0xFFFFFFFF) {
-    return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                     "Invalid packet length in network byte order: 0xFFFFFFFF");
+    return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid packet length in network byte order: 0xFFFFFFFF");
   }
 
   // Convert from network byte order using safe helpers
@@ -188,15 +169,12 @@ static asciichat_error_t packet_validate_header(const packet_header_t *header,
 
   // Validate magic
   if (magic != PACKET_MAGIC) {
-    return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                     "Invalid packet magic: 0x%x (expected 0x%x)", magic,
-                     PACKET_MAGIC);
+    return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid packet magic: 0x%x (expected 0x%x)", magic, PACKET_MAGIC);
   }
 
   // Validate packet size with bounds checking
   if (len > MAX_PACKET_SIZE) {
-    return SET_ERRNO(ERROR_NETWORK_SIZE, "Packet too large: %u > %d", len,
-                     MAX_PACKET_SIZE);
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Packet too large: %u > %d", len, MAX_PACKET_SIZE);
   }
 
   // Validate packet type and size constraints
@@ -204,102 +182,84 @@ static asciichat_error_t packet_validate_header(const packet_header_t *header,
   case PACKET_TYPE_PROTOCOL_VERSION:
     // Protocol version packet has fixed size
     if (len != sizeof(protocol_version_packet_t)) {
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Invalid protocol version packet size: %u, expected %zu",
-                       len, sizeof(protocol_version_packet_t));
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid protocol version packet size: %u, expected %zu", len, sizeof(protocol_version_packet_t));
     }
     break;
   case PACKET_TYPE_ASCII_FRAME:
     // ASCII frame contains header + frame data
     if (len < sizeof(ascii_frame_packet_t)) {
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Invalid ASCII frame packet size: %u, minimum %zu", len,
-                       sizeof(ascii_frame_packet_t));
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid ASCII frame packet size: %u, minimum %zu", len, sizeof(ascii_frame_packet_t));
     }
     break;
   case PACKET_TYPE_IMAGE_FRAME:
     // Image frame contains header + pixel data
     if (len < sizeof(image_frame_packet_t)) {
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Invalid image frame packet size: %u, minimum %zu", len,
-                       sizeof(image_frame_packet_t));
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid image frame packet size: %u, minimum %zu", len, sizeof(image_frame_packet_t));
     }
     break;
   case PACKET_TYPE_AUDIO_BATCH:
     // Batch must have at least header + some samples
     if (len < sizeof(audio_batch_packet_t) + sizeof(float)) {
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Invalid audio batch packet size: %u", len);
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid audio batch packet size: %u", len);
     }
     break;
   case PACKET_TYPE_PING:
   case PACKET_TYPE_PONG:
     if (len != 0) { // Ping/pong are just header packets and no payload.
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Invalid ping/pong packet size: %u", len);
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid ping/pong packet size: %u", len);
     }
+    break;
+  case PACKET_TYPE_VIDEO_UPLOAD_TARGET:
+    if (len != sizeof(video_upload_target_packet_t))
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid video upload target length: %u", len);
     break;
   case PACKET_TYPE_CLIENT_CAPABILITIES:
     // Client capabilities packet can be empty or contain capability data
     if (len > 1024) { // Reasonable limit for capability data
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Invalid client capabilities packet size: %u", len);
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid client capabilities packet size: %u", len);
     }
     break;
   case PACKET_TYPE_CLIENT_JOIN:
     if (len != sizeof(client_info_packet_t)) {
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Invalid client join packet size: %u, expected %zu", len,
-                       sizeof(client_info_packet_t));
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid client join packet size: %u, expected %zu", len, sizeof(client_info_packet_t));
     }
     break;
   case PACKET_TYPE_CLIENT_LEAVE:
     // Client leave packet can be empty or contain reason
     if (len > 256) {
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Invalid client leave packet size: %u", len);
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid client leave packet size: %u", len);
     }
     break;
   case PACKET_TYPE_STREAM_START:
   case PACKET_TYPE_STREAM_STOP:
     if (len != sizeof(uint32_t)) {
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Invalid stream control packet size: %u, expected %zu",
-                       len, sizeof(uint32_t));
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid stream control packet size: %u, expected %zu", len, sizeof(uint32_t));
     }
     break;
   case PACKET_TYPE_SIZE_MESSAGE:
     // Size message format: "SIZE:width,height"
     if (len == 0 || len > 32) { // Reasonable size for "SIZE:1234,5678"
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Invalid size message packet size: %u", len);
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid size message packet size: %u", len);
     }
     break;
   case PACKET_TYPE_AUDIO_MESSAGE:
     // Audio message format: "AUDIO:num_samples"
     if (len == 0 || len > 32) { // Reasonable size for "AUDIO:1234"
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Invalid audio message packet size: %u", len);
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid audio message packet size: %u", len);
     }
     break;
   case PACKET_TYPE_TEXT_MESSAGE:
     // Text message can be empty or contain message
     if (len > 1024) { // Reasonable limit for text messages
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Invalid text message packet size: %u", len);
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid text message packet size: %u", len);
     }
     break;
   case PACKET_TYPE_ERROR_MESSAGE:
     if (len < sizeof(error_packet_t)) {
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Invalid error packet size: %u (minimum %zu)", len,
-                       sizeof(error_packet_t));
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid error packet size: %u (minimum %zu)", len, sizeof(error_packet_t));
     }
     if (len > sizeof(error_packet_t) + MAX_ERROR_MESSAGE_LENGTH) {
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Error packet message too large: %u (max %zu)", len,
-                       sizeof(error_packet_t) +
-                           (size_t)MAX_ERROR_MESSAGE_LENGTH);
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Error packet message too large: %u (max %zu)", len, sizeof(error_packet_t) + (size_t)MAX_ERROR_MESSAGE_LENGTH);
     }
     break;
   // All crypto handshake packet types - validate using session parameters
@@ -319,8 +279,7 @@ static asciichat_error_t packet_validate_header(const packet_header_t *header,
     // This is just a basic sanity check for extremely large packets
     if (len > 65536) { // 64KB should be enough for even large post-quantum
                        // crypto packets
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Crypto packet too large: %u bytes (max 65536)", len);
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Crypto packet too large: %u bytes (max 65536)", len);
     }
     // Note: Proper size validation is done in
     // crypto_handshake_validate_packet_size() which uses the session's crypto
@@ -353,8 +312,7 @@ static asciichat_error_t packet_validate_header(const packet_header_t *header,
     // Discovery service packets can vary in size (variable-length strings,
     // etc.)
     if (len > 65536) { // 64KB max for discovery packets
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "ACIP packet too large: %u bytes (max 65536)", len);
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "ACIP packet too large: %u bytes (max 65536)", len);
     }
     break;
   default:
@@ -376,28 +334,22 @@ static asciichat_error_t packet_validate_header(const packet_header_t *header,
  * @param expected_crc Expected CRC32 value
  * @return 0 on success, -1 on error
  */
-static asciichat_error_t packet_validate_crc32(const void *data, size_t len,
-                                               uint32_t expected_crc) {
+static asciichat_error_t packet_validate_crc32(const void *data, size_t len, uint32_t expected_crc) {
   if (!data && len > 0) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Invalid parameters: data=%p but len=%zu", data, len);
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: data=%p but len=%zu", data, len);
   }
 
   if (len == 0) {
     // Empty packets should have CRC32 of 0
     if (expected_crc != 0) {
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Invalid CRC32 for empty packet: 0x%x (expected 0)",
-                       expected_crc);
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid CRC32 for empty packet: 0x%x (expected 0)", expected_crc);
     }
     return 0;
   }
 
   uint32_t calculated_crc = asciichat_crc32(data, len);
   if (calculated_crc != expected_crc) {
-    return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                     "CRC32 mismatch: calculated 0x%x, expected 0x%x",
-                     calculated_crc, expected_crc);
+    return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "CRC32 mismatch: calculated 0x%x, expected 0x%x", calculated_crc, expected_crc);
   }
 
   return ASCIICHAT_OK;
@@ -411,26 +363,22 @@ static asciichat_error_t packet_validate_crc32(const void *data, size_t len,
  * @param len Data length
  * @return 0 on success, -1 on error
  */
-asciichat_error_t packet_send(socket_t sockfd, packet_type_t type,
-                              const void *data, size_t len) {
+asciichat_error_t packet_send(socket_t sockfd, packet_type_t type, const void *data, size_t len) {
   if (sockfd == INVALID_SOCKET_VALUE) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid socket descriptor");
   }
 
   if (len > MAX_PACKET_SIZE) {
-    return SET_ERRNO(ERROR_NETWORK_SIZE, "Packet too large: %zu > %d", len,
-                     MAX_PACKET_SIZE);
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Packet too large: %zu > %d", len, MAX_PACKET_SIZE);
   }
 
   if (len && !data)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing packet payload");
-  packet_header_t header = {
-      .magic = HOST_TO_NET_U64(PACKET_MAGIC),
-      .type = HOST_TO_NET_U16((uint16_t)type),
-      .length = HOST_TO_NET_U32((uint32_t)len),
-      .crc32 = HOST_TO_NET_U32(len > 0 ? asciichat_crc32(data, len) : 0),
-      .client_id = HOST_TO_NET_U32(
-          0)}; // Always initialize client_id to 0 in network byte order
+  packet_header_t header = {.magic = HOST_TO_NET_U64(PACKET_MAGIC),
+                            .type = HOST_TO_NET_U16((uint16_t)type),
+                            .length = HOST_TO_NET_U32((uint32_t)len),
+                            .crc32 = HOST_TO_NET_U32(len > 0 ? asciichat_crc32(data, len) : 0),
+                            .client_id = HOST_TO_NET_U32(0)}; // Always initialize client_id to 0 in network byte order
 
   // Calculate timeout based on packet size (in nanoseconds)
   uint64_t timeout = packet_send_timeout_ns(len);
@@ -441,8 +389,7 @@ asciichat_error_t packet_send(socket_t sockfd, packet_type_t type,
     return result;
 
 #ifdef DEBUG_NETWORK
-  log_debug_every(US_PER_SEC_INT, "Sent packet type=%d, len=%zu, errno=%d (%s)",
-                  type, len, errno, SAFE_STRERROR(errno));
+  log_debug_every(US_PER_SEC_INT, "Sent packet type=%d, len=%zu, errno=%d (%s)", type, len, errno, SAFE_STRERROR(errno));
 #endif
 
   return 0;
@@ -456,22 +403,18 @@ asciichat_error_t packet_send(socket_t sockfd, packet_type_t type,
  * @param len Output: data length
  * @return 0 on success, -1 on error
  */
-asciichat_error_t packet_receive(socket_t sockfd, packet_type_t *type,
-                                 void **data, size_t *len) {
+asciichat_error_t packet_receive(socket_t sockfd, packet_type_t *type, void **data, size_t *len) {
   if (sockfd == INVALID_SOCKET_VALUE) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid socket descriptor");
   }
   if (!type || !data || !len) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Invalid parameters: type=%p, data=%p, len=%p", type, data,
-                     len);
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: type=%p, data=%p, len=%p", type, data, len);
   }
 
   // Read packet header into memory from network socket
   packet_header_t header;
   uint64_t header_timeout_ns = RECV_TIMEOUT * NS_PER_SEC_INT;
-  ssize_t received =
-      recv_with_timeout(sockfd, &header, sizeof(header), header_timeout_ns);
+  ssize_t received = recv_with_timeout(sockfd, &header, sizeof(header), header_timeout_ns);
   if (received < 0) {
     // Error context is already set by recv_with_timeout
     return ERROR_NETWORK;
@@ -479,21 +422,17 @@ asciichat_error_t packet_receive(socket_t sockfd, packet_type_t *type,
   if ((size_t)received != sizeof(header)) {
     if (received == 0) {
       log_warn("Connection closed while reading packet header");
-      return SET_ERRNO(ERROR_NETWORK,
-                       "Connection closed by peer while reading packet header");
+      return SET_ERRNO(ERROR_NETWORK, "Connection closed by peer while reading packet header");
     }
 
-    return SET_ERRNO(ERROR_NETWORK,
-                     "Partial packet header received: %zd/%zu bytes", received,
-                     sizeof(header));
+    return SET_ERRNO(ERROR_NETWORK, "Partial packet header received: %zd/%zu bytes", received, sizeof(header));
   }
 
   // Validate packet header
   uint16_t pkt_type = 0;
   uint32_t pkt_len = 0;
   uint32_t expected_crc = 0;
-  if (packet_validate_header(&header, &pkt_type, &pkt_len, &expected_crc) !=
-      ASCIICHAT_OK) {
+  if (packet_validate_header(&header, &pkt_type, &pkt_len, &expected_crc) != ASCIICHAT_OK) {
     // Error context is already set by packet_validate_header
     return ERROR_NETWORK_PROTOCOL;
   }
@@ -502,11 +441,7 @@ asciichat_error_t packet_receive(socket_t sockfd, packet_type_t *type,
   void *payload = NULL;
   defer_named(release_payload, buffer_release(payload));
   if (pkt_len > 0) {
-    payload = buffer_alloc(packet_is_handshake_type(pkt_type) ||
-                                   pkt_type == PACKET_TYPE_ERROR_MESSAGE
-                               ? buffer_control_domain()
-                               : NULL,
-                           pkt_len);
+    payload = buffer_alloc(packet_is_handshake_type(pkt_type) || pkt_type == PACKET_TYPE_ERROR_MESSAGE ? buffer_control_domain() : NULL, pkt_len);
     if (!payload)
       return SET_ERRNO(ERROR_MEMORY, "Packet payload exceeds buffer budget");
 
@@ -517,9 +452,7 @@ asciichat_error_t packet_receive(socket_t sockfd, packet_type_t *type,
       return SET_ERRNO_SYS(ERROR_NETWORK, "Failed to receive packet payload");
     }
     if (received != (ssize_t)pkt_len) {
-      return SET_ERRNO(ERROR_NETWORK,
-                       "Partial packet payload received: %zd/%u bytes",
-                       received, pkt_len);
+      return SET_ERRNO(ERROR_NETWORK, "Partial packet payload received: %zd/%u bytes", received, pkt_len);
     }
 
     // Validate CRC32
@@ -553,19 +486,15 @@ asciichat_error_t packet_receive(socket_t sockfd, packet_type_t *type,
  * @param crypto_ctx Crypto context for encryption
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t send_packet_secure(socket_t sockfd, packet_type_t type,
-                                     const void *data, size_t len,
-                                     crypto_context_t *crypto_ctx) {
+asciichat_error_t send_packet_secure(socket_t sockfd, packet_type_t type, const void *data, size_t len, crypto_context_t *crypto_ctx) {
   if (sockfd == INVALID_SOCKET_VALUE)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid packet socket");
   if (len > MAX_PACKET_SIZE) {
-    return SET_ERRNO(ERROR_NETWORK_SIZE, "Packet too large: %zu > %d", len,
-                     MAX_PACKET_SIZE);
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Packet too large: %zu > %d", len, MAX_PACKET_SIZE);
   }
 
   if (!data && len > 0) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Packet payload is NULL with nonzero length");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Packet payload is NULL with nonzero length");
   }
 
   // Handshake packets are ALWAYS sent unencrypted
@@ -580,28 +509,22 @@ asciichat_error_t send_packet_secure(socket_t sockfd, packet_type_t type,
 
   // Skip compression for pre-compressed data (Opus audio) or if --no-compress
   // flag is set
-  bool should_skip_compression =
-      packet_is_precompressed(type) || GET_OPTION(no_compress);
-  if (!should_skip_compression && len > COMPRESSION_MIN_SIZE &&
-      should_compress(len, len)) {
+  bool should_skip_compression = packet_is_precompressed(type) || GET_OPTION(no_compress);
+  if (!should_skip_compression && len > COMPRESSION_MIN_SIZE && should_compress(len, len)) {
     void *temp_compressed = NULL;
     size_t compressed_size = 0;
 
     // Use configured compression level from options (default: 1 for fastest
     // compression)
-    int compression_level =
-        (GET_OPTION(compression_level) > 0) ? GET_OPTION(compression_level) : 1;
-    asciichat_error_t compress_result = compress_data(
-        data, len, &temp_compressed, &compressed_size, compression_level);
+    int compression_level = (GET_OPTION(compression_level) > 0) ? GET_OPTION(compression_level) : 1;
+    asciichat_error_t compress_result = compress_data(data, len, &temp_compressed, &compressed_size, compression_level);
     if (compress_result == ASCIICHAT_OK) {
       double ratio = (double)compressed_size / (double)len;
       if (ratio < COMPRESSION_RATIO_THRESHOLD) {
         final_data = temp_compressed;
         final_len = compressed_size;
         compressed_data = temp_compressed;
-        log_debug_every(US_PER_SEC_INT,
-                        "Compressed packet: %zu -> %zu bytes (%.1f%%)", len,
-                        compressed_size, ratio * 100.0);
+        log_debug_every(US_PER_SEC_INT, "Compressed packet: %zu -> %zu bytes (%.1f%%)", len, compressed_size, ratio * 100.0);
       } else {
         buffer_release(temp_compressed);
       }
@@ -620,8 +543,7 @@ asciichat_error_t send_packet_secure(socket_t sockfd, packet_type_t type,
       buffer_release(compressed_data);
     }
     if (result != ASCIICHAT_OK) {
-      SET_ERRNO(ERROR_NETWORK, "Failed to send packet: %s",
-                asciichat_error_string(result));
+      SET_ERRNO(ERROR_NETWORK, "Failed to send packet: %s", asciichat_error_string(result));
     }
     return result;
   }
@@ -642,12 +564,10 @@ asciichat_error_t send_packet_secure(socket_t sockfd, packet_type_t type,
   if (result == ASCIICHAT_OK) {
     packet_header_t outer;
     size_t length = 0;
-    result = acip_packet_encrypt(crypto_ctx, &plan, plan.domain, ciphertext,
-                                 plan.ciphertext_capacity, &outer, &length);
+    result = acip_packet_encrypt(crypto_ctx, &plan, plan.domain, ciphertext, plan.ciphertext_capacity, &outer, &length);
     if (result == ASCIICHAT_OK) {
       socket_buffer_t wire[] = {{&outer, sizeof(outer)}, {ciphertext, length}};
-      result = socket_sendv_all(sockfd, wire, 2,
-                                packet_send_timeout_ns(sizeof(outer) + length));
+      result = socket_sendv_all(sockfd, wire, 2, packet_send_timeout_ns(sizeof(outer) + length));
     }
   }
   buffer_release(ciphertext);
@@ -663,12 +583,8 @@ asciichat_error_t send_packet_secure(socket_t sockfd, packet_type_t type,
  * @param envelope Output: received packet envelope
  * @return Packet receive result
  */
-packet_recv_result_t receive_packet_secure(socket_t sockfd, void *crypto_ctx,
-                                           bool enforce_encryption,
-                                           packet_envelope_t *envelope) {
-  return receive_packet_secure_with_timeout(sockfd, crypto_ctx,
-                                            enforce_encryption, envelope,
-                                            RECV_TIMEOUT * NS_PER_SEC_INT);
+packet_recv_result_t receive_packet_secure(socket_t sockfd, void *crypto_ctx, bool enforce_encryption, packet_envelope_t *envelope) {
+  return receive_packet_secure_with_timeout(sockfd, crypto_ctx, enforce_encryption, envelope, RECV_TIMEOUT * NS_PER_SEC_INT);
 }
 
 /* ============================================================================
@@ -685,8 +601,7 @@ packet_recv_result_t receive_packet_secure(socket_t sockfd, void *crypto_ctx,
  * @param len Data length
  * @return 0 on success, -1 on error
  */
-int send_packet(socket_t sockfd, packet_type_t type, const void *data,
-                size_t len) {
+int send_packet(socket_t sockfd, packet_type_t type, const void *data, size_t len) {
   asciichat_error_t result = packet_send(sockfd, type, data, len);
   return result == ASCIICHAT_OK ? 0 : -1;
 }
@@ -699,8 +614,7 @@ int send_packet(socket_t sockfd, packet_type_t type, const void *data,
  * @param len Output: data length
  * @return 0 on success, -1 on error
  */
-int receive_packet(socket_t sockfd, packet_type_t *type, void **data,
-                   size_t *len) {
+int receive_packet(socket_t sockfd, packet_type_t *type, void **data, size_t *len) {
   asciichat_error_t result = packet_receive(sockfd, type, data, len);
   return result == ASCIICHAT_OK ? 0 : -1;
 }
@@ -746,8 +660,7 @@ int send_pong_packet(socket_t sockfd) {
  * encrypted)
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-asciichat_error_t packet_decrypt_envelope(packet_envelope_t *envelope,
-                                          void *crypto_ctx) {
+asciichat_error_t packet_decrypt_envelope(packet_envelope_t *envelope, void *crypto_ctx) {
   if (!envelope) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid envelope");
   }
@@ -758,23 +671,18 @@ asciichat_error_t packet_decrypt_envelope(packet_envelope_t *envelope,
   }
 
   if (!crypto_ctx) {
-    return SET_ERRNO(ERROR_CRYPTO,
-                     "Received encrypted packet but no crypto context");
+    return SET_ERRNO(ERROR_CRYPTO, "Received encrypted packet but no crypto context");
   }
 
   uint8_t *plaintext = NULL;
   size_t plaintext_length = 0;
   bool consumed = false;
-  asciichat_error_t result = acip_security_decrypt(
-      crypto_ctx, CRYPTO_RECORD_ANY_CHANNEL, CRYPTO_RECORD_RELIABLE,
-      envelope->data, envelope->len, &plaintext, &plaintext_length, NULL,
-      &consumed);
+  asciichat_error_t result = acip_security_decrypt(crypto_ctx, CRYPTO_RECORD_ANY_CHANNEL, CRYPTO_RECORD_RELIABLE, envelope->data, envelope->len, &plaintext, &plaintext_length, NULL, &consumed);
   if (result != ASCIICHAT_OK)
     return result;
   if (!plaintext || plaintext_length < sizeof(packet_header_t)) {
     buffer_release(plaintext);
-    return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                     "Decrypted packet is smaller than its header");
+    return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Decrypted packet is smaller than its header");
   }
 
   packet_header_t header;
@@ -799,11 +707,8 @@ asciichat_error_t packet_decrypt_envelope(packet_envelope_t *envelope,
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t packet_parse_envelope(const void *wire, size_t length,
-                                        void *crypto_ctx,
-                                        packet_envelope_t *out) {
-  if (!wire || !out || length < sizeof(packet_header_t) ||
-      length - sizeof(packet_header_t) > MAX_PACKET_SIZE)
+asciichat_error_t packet_parse_envelope(const void *wire, size_t length, void *crypto_ctx, packet_envelope_t *out) {
+  if (!wire || !out || length < sizeof(packet_header_t) || length - sizeof(packet_header_t) > MAX_PACKET_SIZE)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid packet envelope input");
   *out = (packet_envelope_t){0};
   packet_header_t wire_header;
@@ -832,8 +737,7 @@ void packet_envelope_release(packet_envelope_t *envelope) {
     return;
   if (envelope->allocated_buffer) {
     if (buffer_is_unique(envelope->allocated_buffer))
-      sodium_memzero(envelope->allocated_buffer,
-                     buffer_capacity(envelope->allocated_buffer));
+      sodium_memzero(envelope->allocated_buffer, buffer_capacity(envelope->allocated_buffer));
     buffer_release(envelope->allocated_buffer);
   }
   *envelope = (packet_envelope_t){0};
@@ -844,25 +748,16 @@ size_t packet_format_error_stack(char *buffer, size_t size) {
     return 0;
   buffer[0] = '\0';
   asciichat_error_context_t frames[ASCIICHAT_ERRNO_MAX_DEPTH];
-  size_t frame_count =
-      errno_snapshot(thread_current_id(), frames, ASCIICHAT_ERRNO_MAX_DEPTH)
-          .copied;
+  size_t frame_count = errno_snapshot(thread_current_id(), frames, ASCIICHAT_ERRNO_MAX_DEPTH).copied;
   size_t offset = 0;
   for (size_t i = 0; i < frame_count && offset < size - 1; ++i) {
     const asciichat_error_context_t *frame = &frames[i];
-    const char *file =
-        extract_project_relative_path(frame->file, ASCIICHAT_OWNED_SOURCE_DIRS);
+    const char *file = extract_project_relative_path(frame->file, ASCIICHAT_OWNED_SOURCE_DIRS);
 #ifdef NDEBUG
-    int written =
-        snprintf(buffer + offset, size - offset, "%s%s (%s:%d in %s())",
-                 i ? "\n" : "", frame->context_message, file, frame->line,
-                 frame->function ? frame->function : "<unknown>");
+    int written = snprintf(buffer + offset, size - offset, "%s%s (%s:%d in %s())", i ? "\n" : "", frame->context_message, file, frame->line, frame->function ? frame->function : "<unknown>");
 #else
-    int written = snprintf(buffer + offset, size - offset,
-                           "%s%s (%s:%d in %s())\tfull-path=%s", i ? "\n" : "",
-                           frame->context_message, file, frame->line,
-                           frame->function ? frame->function : "<unknown>",
-                           frame->file ? frame->file : "");
+    int written = snprintf(buffer + offset, size - offset, "%s%s (%s:%d in %s())\tfull-path=%s", i ? "\n" : "", frame->context_message, file, frame->line,
+                           frame->function ? frame->function : "<unknown>", frame->file ? frame->file : "");
 #endif
     if (written < 0)
       break;
@@ -872,10 +767,7 @@ size_t packet_format_error_stack(char *buffer, size_t size) {
   return offset;
 }
 
-asciichat_error_t packet_send_error(socket_t sockfd,
-                                    const crypto_context_t *crypto_ctx,
-                                    asciichat_error_t error_code,
-                                    const char *message) {
+asciichat_error_t packet_send_error(socket_t sockfd, const crypto_context_t *crypto_ctx, asciichat_error_t error_code, const char *message) {
   if (sockfd == INVALID_SOCKET_VALUE) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid socket descriptor");
   }
@@ -888,16 +780,13 @@ asciichat_error_t packet_send_error(socket_t sockfd,
 
   size_t message_len = strnlen(message, MAX_ERROR_MESSAGE_LENGTH);
   if (message_len == MAX_ERROR_MESSAGE_LENGTH) {
-    log_warn("Error message truncated to %zu bytes",
-             (size_t)MAX_ERROR_MESSAGE_LENGTH);
+    log_warn("Error message truncated to %zu bytes", (size_t)MAX_ERROR_MESSAGE_LENGTH);
   }
 
   size_t payload_len = sizeof(error_packet_t) + message_len;
   uint8_t *payload = SAFE_MALLOC(payload_len, uint8_t *);
   if (!payload) {
-    return SET_ERRNO(ERROR_MEMORY,
-                     "Failed to allocate %zu bytes for error packet",
-                     payload_len);
+    return SET_ERRNO(ERROR_MEMORY, "Failed to allocate %zu bytes for error packet", payload_len);
   }
 
   error_packet_t *packet = (error_packet_t *)payload;
@@ -908,40 +797,29 @@ asciichat_error_t packet_send_error(socket_t sockfd,
     memcpy(payload + sizeof(error_packet_t), message, message_len);
   }
 
-  bool encryption_ready =
-      crypto_ctx && crypto_ctx->encrypt_data && crypto_is_ready(crypto_ctx);
+  bool encryption_ready = crypto_ctx && crypto_ctx->encrypt_data && crypto_is_ready(crypto_ctx);
   asciichat_error_t send_result;
 
   if (encryption_ready) {
-    send_result =
-        send_packet_secure(sockfd, PACKET_TYPE_ERROR_MESSAGE, payload,
-                           payload_len, (crypto_context_t *)crypto_ctx);
+    send_result = send_packet_secure(sockfd, PACKET_TYPE_ERROR_MESSAGE, payload, payload_len, (crypto_context_t *)crypto_ctx);
   } else {
-    send_result =
-        packet_send(sockfd, PACKET_TYPE_ERROR_MESSAGE, payload, payload_len);
+    send_result = packet_send(sockfd, PACKET_TYPE_ERROR_MESSAGE, payload, payload_len);
   }
   SAFE_FREE(payload);
 
   if (send_result != ASCIICHAT_OK) {
-    return SET_ERRNO(ERROR_NETWORK, "Failed to send error packet: %s",
-                     asciichat_error_string(send_result));
+    return SET_ERRNO(ERROR_NETWORK, "Failed to send error packet: %s", asciichat_error_string(send_result));
   }
 
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t packet_parse_error_message(const void *data, size_t len,
-                                             asciichat_error_t *out_error_code,
-                                             char *message_buffer,
-                                             size_t message_buffer_size,
-                                             size_t *out_message_length) {
-  if (!data || len < sizeof(error_packet_t) || !out_error_code ||
-      !message_buffer || message_buffer_size == 0) {
+asciichat_error_t packet_parse_error_message(const void *data, size_t len, asciichat_error_t *out_error_code, char *message_buffer, size_t message_buffer_size, size_t *out_message_length) {
+  if (!data || len < sizeof(error_packet_t) || !out_error_code || !message_buffer || message_buffer_size == 0) {
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Invalid parameters: data=%p len=%zu out_error_code=%p "
                      "message_buffer=%p buffer_size=%zu",
-                     data, len, out_error_code, message_buffer,
-                     message_buffer_size);
+                     data, len, out_error_code, message_buffer, message_buffer_size);
   }
 
   const error_packet_t *packet = (const error_packet_t *)data;
@@ -949,15 +827,12 @@ asciichat_error_t packet_parse_error_message(const void *data, size_t len,
   uint32_t raw_message_length = NET_TO_HOST_U32(packet->message_length);
 
   if (raw_message_length > MAX_ERROR_MESSAGE_LENGTH) {
-    return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                     "Error message length too large: %u", raw_message_length);
+    return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Error message length too large: %u", raw_message_length);
   }
 
   size_t total_required = sizeof(error_packet_t) + (size_t)raw_message_length;
   if (total_required > len) {
-    return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                     "Error packet truncated: expected %zu bytes, have %zu",
-                     total_required, len);
+    return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Error packet truncated: expected %zu bytes, have %zu", total_required, len);
   }
 
   const uint8_t *message_bytes = (const uint8_t *)data + sizeof(error_packet_t);
@@ -979,11 +854,7 @@ asciichat_error_t packet_parse_error_message(const void *data, size_t len,
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t packet_send_remote_log(socket_t sockfd,
-                                         const crypto_context_t *crypto_ctx,
-                                         log_level_t level,
-                                         remote_log_direction_t direction,
-                                         uint16_t flags, const char *message) {
+asciichat_error_t packet_send_remote_log(socket_t sockfd, const crypto_context_t *crypto_ctx, log_level_t level, remote_log_direction_t direction, uint16_t flags, const char *message) {
   if (sockfd == INVALID_SOCKET_VALUE) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid socket descriptor");
   }
@@ -995,17 +866,14 @@ asciichat_error_t packet_send_remote_log(socket_t sockfd,
   const char *safe_message = message ? message : "";
   bool truncated = false;
   size_t message_len = strnlen(safe_message, MAX_REMOTE_LOG_MESSAGE_LENGTH);
-  if (message_len == MAX_REMOTE_LOG_MESSAGE_LENGTH &&
-      safe_message[message_len] != '\0') {
+  if (message_len == MAX_REMOTE_LOG_MESSAGE_LENGTH && safe_message[message_len] != '\0') {
     truncated = true;
   }
 
   size_t payload_len = sizeof(remote_log_packet_t) + message_len;
   uint8_t *payload = SAFE_MALLOC(payload_len, uint8_t *);
   if (!payload) {
-    return SET_ERRNO(ERROR_MEMORY,
-                     "Failed to allocate %zu bytes for remote log packet",
-                     payload_len);
+    return SET_ERRNO(ERROR_MEMORY, "Failed to allocate %zu bytes for remote log packet", payload_len);
   }
 
   remote_log_packet_t *packet = (remote_log_packet_t *)payload;
@@ -1022,52 +890,38 @@ asciichat_error_t packet_send_remote_log(socket_t sockfd,
     memcpy(payload + sizeof(remote_log_packet_t), safe_message, message_len);
   }
 
-  bool encryption_ready =
-      crypto_ctx && crypto_ctx->encrypt_data && crypto_is_ready(crypto_ctx);
+  bool encryption_ready = crypto_ctx && crypto_ctx->encrypt_data && crypto_is_ready(crypto_ctx);
   asciichat_error_t send_result;
 
   if (encryption_ready) {
-    int secure_result =
-        send_packet_secure(sockfd, PACKET_TYPE_REMOTE_LOG, payload, payload_len,
-                           (crypto_context_t *)crypto_ctx);
+    int secure_result = send_packet_secure(sockfd, PACKET_TYPE_REMOTE_LOG, payload, payload_len, (crypto_context_t *)crypto_ctx);
     send_result = secure_result == 0 ? ASCIICHAT_OK : ERROR_NETWORK;
   } else {
-    send_result =
-        packet_send(sockfd, PACKET_TYPE_REMOTE_LOG, payload, payload_len);
+    send_result = packet_send(sockfd, PACKET_TYPE_REMOTE_LOG, payload, payload_len);
   }
 
   SAFE_FREE(payload);
 
   if (send_result != ASCIICHAT_OK) {
-    return SET_ERRNO(ERROR_NETWORK, "Failed to send remote log packet: %d",
-                     send_result);
+    return SET_ERRNO(ERROR_NETWORK, "Failed to send remote log packet: %d", send_result);
   }
 
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t packet_parse_remote_log(const void *data, size_t len,
-                                          log_level_t *out_level,
-                                          remote_log_direction_t *out_direction,
-                                          uint16_t *out_flags,
-                                          char *message_buffer,
-                                          size_t message_buffer_size,
-                                          size_t *out_message_length) {
-  if (!data || len < sizeof(remote_log_packet_t) || !out_level ||
-      !out_direction || !out_flags || !message_buffer ||
-      message_buffer_size == 0) {
+asciichat_error_t packet_parse_remote_log(const void *data, size_t len, log_level_t *out_level, remote_log_direction_t *out_direction, uint16_t *out_flags, char *message_buffer,
+                                          size_t message_buffer_size, size_t *out_message_length) {
+  if (!data || len < sizeof(remote_log_packet_t) || !out_level || !out_direction || !out_flags || !message_buffer || message_buffer_size == 0) {
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Invalid parameters: data=%p len=%zu out_level=%p "
                      "out_direction=%p out_flags=%p buffer=%p size=%zu",
-                     data, len, out_level, out_direction, out_flags,
-                     message_buffer, message_buffer_size);
+                     data, len, out_level, out_direction, out_flags, message_buffer, message_buffer_size);
   }
 
   const remote_log_packet_t *packet = (const remote_log_packet_t *)data;
   uint8_t raw_level = packet->log_level;
   if (raw_level > LOG_FATAL) {
-    return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid remote log level: %u",
-                     raw_level);
+    return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid remote log level: %u", raw_level);
   }
   *out_level = (log_level_t)raw_level;
 
@@ -1082,22 +936,15 @@ asciichat_error_t packet_parse_remote_log(const void *data, size_t len,
 
   uint32_t raw_message_length = NET_TO_HOST_U32(packet->message_length);
   if (raw_message_length > MAX_REMOTE_LOG_MESSAGE_LENGTH) {
-    return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                     "Remote log message length too large: %u",
-                     raw_message_length);
+    return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Remote log message length too large: %u", raw_message_length);
   }
 
-  size_t total_required =
-      sizeof(remote_log_packet_t) + (size_t)raw_message_length;
+  size_t total_required = sizeof(remote_log_packet_t) + (size_t)raw_message_length;
   if (total_required > len) {
-    return SET_ERRNO(
-        ERROR_NETWORK_PROTOCOL,
-        "Remote log packet truncated: expected %zu bytes, have %zu",
-        total_required, len);
+    return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Remote log packet truncated: expected %zu bytes, have %zu", total_required, len);
   }
 
-  const uint8_t *message_bytes =
-      (const uint8_t *)data + sizeof(remote_log_packet_t);
+  const uint8_t *message_bytes = (const uint8_t *)data + sizeof(remote_log_packet_t);
   size_t copy_len = raw_message_length;
   if (copy_len >= message_buffer_size) {
     copy_len = message_buffer_size - 1;
@@ -1121,14 +968,12 @@ asciichat_error_t packet_parse_remote_log(const void *data, size_t len,
  * @param version Protocol version packet
  * @return 0 on success, -1 on error
  */
-int send_protocol_version_packet(socket_t sockfd,
-                                 const protocol_version_packet_t *version) {
+int send_protocol_version_packet(socket_t sockfd, const protocol_version_packet_t *version) {
   if (!version) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: version=%p", version);
     return -1;
   }
-  return send_packet(sockfd, PACKET_TYPE_PROTOCOL_VERSION, version,
-                     sizeof(*version));
+  return send_packet(sockfd, PACKET_TYPE_PROTOCOL_VERSION, version, sizeof(*version));
 }
 
 /**
@@ -1137,14 +982,12 @@ int send_protocol_version_packet(socket_t sockfd,
  * @param caps Crypto capabilities packet
  * @return 0 on success, -1 on error
  */
-int send_crypto_capabilities_packet(socket_t sockfd,
-                                    const crypto_capabilities_packet_t *caps) {
+int send_crypto_capabilities_packet(socket_t sockfd, const crypto_capabilities_packet_t *caps) {
   if (!caps) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: caps=%p", caps);
     return -1;
   }
-  return send_packet(sockfd, PACKET_TYPE_CRYPTO_CAPABILITIES, caps,
-                     sizeof(*caps));
+  return send_packet(sockfd, PACKET_TYPE_CRYPTO_CAPABILITIES, caps, sizeof(*caps));
 }
 
 /**
@@ -1153,8 +996,7 @@ int send_crypto_capabilities_packet(socket_t sockfd,
  * @param params Crypto parameters packet
  * @return 0 on success, -1 on error
  */
-int send_crypto_parameters_packet(socket_t sockfd,
-                                  const crypto_parameters_packet_t *params) {
+int send_crypto_parameters_packet(socket_t sockfd, const crypto_parameters_packet_t *params) {
   if (!params) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: params=%p", params);
     return -1;
@@ -1162,20 +1004,15 @@ int send_crypto_parameters_packet(socket_t sockfd,
 
   // Create a copy and convert uint16_t fields to network byte order
   crypto_parameters_packet_t net_params = *params;
-  log_debug("NETWORK_DEBUG: Before htons: kex=%u, auth=%u, sig=%u, secret=%u",
-            params->kex_public_key_size, params->auth_public_key_size,
-            params->signature_size, params->shared_secret_size);
+  log_debug("NETWORK_DEBUG: Before htons: kex=%u, auth=%u, sig=%u, secret=%u", params->kex_public_key_size, params->auth_public_key_size, params->signature_size, params->shared_secret_size);
   net_params.kex_public_key_size = HOST_TO_NET_U16(params->kex_public_key_size);
-  net_params.auth_public_key_size =
-      HOST_TO_NET_U16(params->auth_public_key_size);
+  net_params.auth_public_key_size = HOST_TO_NET_U16(params->auth_public_key_size);
   net_params.signature_size = HOST_TO_NET_U16(params->signature_size);
   net_params.shared_secret_size = HOST_TO_NET_U16(params->shared_secret_size);
-  log_debug("NETWORK_DEBUG: After htons: kex=%u, auth=%u, sig=%u, secret=%u",
-            net_params.kex_public_key_size, net_params.auth_public_key_size,
-            net_params.signature_size, net_params.shared_secret_size);
+  log_debug("NETWORK_DEBUG: After htons: kex=%u, auth=%u, sig=%u, secret=%u", net_params.kex_public_key_size, net_params.auth_public_key_size, net_params.signature_size,
+            net_params.shared_secret_size);
 
-  return send_packet(sockfd, PACKET_TYPE_CRYPTO_PARAMETERS, &net_params,
-                     sizeof(net_params));
+  return send_packet(sockfd, PACKET_TYPE_CRYPTO_PARAMETERS, &net_params, sizeof(net_params));
 }
 
 // =============================================================================
@@ -1186,40 +1023,29 @@ int send_crypto_parameters_packet(socket_t sockfd,
 // For transport-agnostic sending, use acip_send_audio_batch() instead.
 // =============================================================================
 
-asciichat_error_t
-av_send_audio_opus_batch(socket_t sockfd, const uint8_t *opus_data,
-                         size_t opus_size, const uint16_t *frame_sizes,
-                         int sample_rate, int frame_duration, int frame_count,
-                         crypto_context_t *crypto_ctx) {
-  if (!opus_data || opus_size == 0 || !frame_sizes || sample_rate <= 0 ||
-      frame_duration <= 0 || frame_count <= 0) {
+asciichat_error_t av_send_audio_opus_batch(socket_t sockfd, const uint8_t *opus_data, size_t opus_size, const uint16_t *frame_sizes, int sample_rate, int frame_duration, int frame_count,
+                                           crypto_context_t *crypto_ctx) {
+  if (!opus_data || opus_size == 0 || !frame_sizes || sample_rate <= 0 || frame_duration <= 0 || frame_count <= 0) {
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Invalid Opus batch parameters: opus_data=%p, "
                      "opus_size=%zu, frame_sizes=%p, sample_rate=%d, "
                      "frame_duration=%d, frame_count=%d",
-                     (const void *)opus_data, opus_size,
-                     (const void *)frame_sizes, sample_rate, frame_duration,
-                     frame_count);
+                     (const void *)opus_data, opus_size, (const void *)frame_sizes, sample_rate, frame_duration, frame_count);
   }
 
   // Validate frame_count to prevent integer overflow in size calculations
   // Max reasonable frames per batch: ~1 second of 10ms frames = 100 frames
   if (frame_count > 1000) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Too many Opus frames: %d (max 1000)",
-                     frame_count);
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Too many Opus frames: %d (max 1000)", frame_count);
   }
 
   // Allocate buffer for header + frame sizes + encoded data
-  size_t header_size =
-      16; // sample_rate (4), frame_duration (4), frame_count (4), reserved (4)
+  size_t header_size = 16; // sample_rate (4), frame_duration (4), frame_count (4), reserved (4)
   size_t frame_sizes_bytes = (size_t)frame_count * sizeof(uint16_t);
   size_t total_size = header_size + frame_sizes_bytes + opus_size;
   void *packet_data = buffer_alloc(NULL, total_size);
   if (!packet_data) {
-    return SET_ERRNO(
-        ERROR_MEMORY,
-        "Failed to allocate buffer for Opus batch packet: %zu bytes",
-        total_size);
+    return SET_ERRNO(ERROR_MEMORY, "Failed to allocate buffer for Opus batch packet: %zu bytes", total_size);
   }
 
   // Write header (network byte order for cross-platform compatibility)
@@ -1242,9 +1068,7 @@ av_send_audio_opus_batch(socket_t sockfd, const uint8_t *opus_data,
   memcpy(buf + header_size + frame_sizes_bytes, opus_data, opus_size);
 
   // Send packet (with encryption support)
-  asciichat_error_t result =
-      send_packet_secure(sockfd, PACKET_TYPE_AUDIO_OPUS_BATCH, packet_data,
-                         total_size, crypto_ctx);
+  asciichat_error_t result = send_packet_secure(sockfd, PACKET_TYPE_AUDIO_OPUS_BATCH, packet_data, total_size, crypto_ctx);
 
   // Clean up
   buffer_release(packet_data);
@@ -1252,22 +1076,15 @@ av_send_audio_opus_batch(socket_t sockfd, const uint8_t *opus_data,
   return result;
 }
 
-asciichat_error_t send_image_frame_packet(socket_t sockfd,
-                                          const void *image_data,
-                                          uint16_t width, uint16_t height,
-                                          uint8_t format) {
+asciichat_error_t send_image_frame_packet(socket_t sockfd, const void *image_data, uint16_t width, uint16_t height, uint8_t format) {
   if (!image_data || width == 0 || height == 0) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Invalid parameters: image_data=%p, width=%u, height=%u",
-                     image_data, width, height);
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: image_data=%p, width=%u, height=%u", image_data, width, height);
   }
 
   // Validate dimensions to prevent integer overflow
   // Max reasonable dimensions: 4K (3840x2160) = ~25MB per frame
   if (width > 4096 || height > 4096) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Image dimensions too large: %ux%u (max 4096x4096)", width,
-                     height);
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Image dimensions too large: %ux%u (max 4096x4096)", width, height);
   }
 
   // Create image frame packet
@@ -1283,41 +1100,32 @@ asciichat_error_t send_image_frame_packet(socket_t sockfd,
   // Cast to size_t before multiplication to prevent integer overflow
   // Use overflow-checked multiplication
   size_t width_times_height;
-  if (checked_size_mul((size_t)width, (size_t)height, &width_times_height) !=
-      ASCIICHAT_OK) {
-    return SET_ERRNO(ERROR_BUFFER_OVERFLOW,
-                     "Image dimensions too large: %d x %d", width, height);
+  if (checked_size_mul((size_t)width, (size_t)height, &width_times_height) != ASCIICHAT_OK) {
+    return SET_ERRNO(ERROR_BUFFER_OVERFLOW, "Image dimensions too large: %d x %d", width, height);
   }
 
   size_t frame_size;
   if (checked_size_mul(width_times_height, 3u, &frame_size) != ASCIICHAT_OK) {
-    return SET_ERRNO(ERROR_BUFFER_OVERFLOW,
-                     "Frame size overflow for RGB format");
+    return SET_ERRNO(ERROR_BUFFER_OVERFLOW, "Frame size overflow for RGB format");
   }
 
   size_t total_size;
-  if (checked_size_add(sizeof(image_frame_packet_t), frame_size, &total_size) !=
-      ASCIICHAT_OK) {
+  if (checked_size_add(sizeof(image_frame_packet_t), frame_size, &total_size) != ASCIICHAT_OK) {
     return SET_ERRNO(ERROR_BUFFER_OVERFLOW, "Total packet size overflow");
   }
 
   // Allocate buffer for complete packet
   void *packet_data = buffer_alloc(NULL, total_size);
   if (!packet_data) {
-    return SET_ERRNO(
-        ERROR_MEMORY,
-        "Failed to allocate buffer for image frame packet: %zu bytes",
-        total_size);
+    return SET_ERRNO(ERROR_MEMORY, "Failed to allocate buffer for image frame packet: %zu bytes", total_size);
   }
 
   // Copy packet header and image data
   memcpy(packet_data, &packet, sizeof(image_frame_packet_t));
-  memcpy((char *)packet_data + sizeof(image_frame_packet_t), image_data,
-         frame_size);
+  memcpy((char *)packet_data + sizeof(image_frame_packet_t), image_data, frame_size);
 
   // Send packet
-  asciichat_error_t result =
-      packet_send(sockfd, PACKET_TYPE_IMAGE_FRAME, packet_data, total_size);
+  asciichat_error_t result = packet_send(sockfd, PACKET_TYPE_IMAGE_FRAME, packet_data, total_size);
 
   // Clean up
   buffer_release(packet_data);
@@ -1325,24 +1133,20 @@ asciichat_error_t send_image_frame_packet(socket_t sockfd,
   return result;
 }
 
-packet_recv_result_t receive_packet_secure_with_timeout(
-    socket_t sockfd, void *crypto_ctx, bool enforce_encryption,
-    packet_envelope_t *envelope, uint64_t timeout_ns) {
+packet_recv_result_t receive_packet_secure_with_timeout(socket_t sockfd, void *crypto_ctx, bool enforce_encryption, packet_envelope_t *envelope, uint64_t timeout_ns) {
   if (!envelope) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Missing packet envelope");
     return PACKET_RECV_ERROR;
   }
   *envelope = (packet_envelope_t){0};
   packet_header_t header;
-  ssize_t received =
-      recv_with_timeout(sockfd, &header, sizeof(header), timeout_ns);
+  ssize_t received = recv_with_timeout(sockfd, &header, sizeof(header), timeout_ns);
   if (!received)
     return PACKET_RECV_EOF;
   if (received != (ssize_t)sizeof(header))
     return PACKET_RECV_ERROR;
   size_t payload_length = NET_TO_HOST_U32(header.length);
-  if (NET_TO_HOST_U64(header.magic) != PACKET_MAGIC ||
-      payload_length > MAX_PACKET_SIZE) {
+  if (NET_TO_HOST_U64(header.magic) != PACKET_MAGIC || payload_length > MAX_PACKET_SIZE) {
     SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid packet header");
     return PACKET_RECV_ERROR;
   }
@@ -1353,33 +1157,22 @@ packet_recv_result_t receive_packet_secure_with_timeout(
     return PACKET_RECV_ERROR;
   }
   memcpy(packet, &header, sizeof(header));
-  if (payload_length &&
-      recv_with_timeout(
-          sockfd, packet + sizeof(header), payload_length,
-          MAX(timeout_ns, packet_send_timeout_ns(payload_length))) !=
-          (ssize_t)payload_length) {
+  if (payload_length && recv_with_timeout(sockfd, packet + sizeof(header), payload_length, MAX(timeout_ns, packet_send_timeout_ns(payload_length))) != (ssize_t)payload_length) {
     buffer_release(packet);
     // The header has already been consumed, so even an idle payload timeout
     // leaves the byte stream out of sync and must close the connection.
-    SET_ERRNO(ERROR_NETWORK,
-              "Incomplete packet payload after receiving header");
+    SET_ERRNO(ERROR_NETWORK, "Incomplete packet payload after receiving header");
     return PACKET_RECV_ERROR;
   }
-  asciichat_error_t result =
-      packet_validate(packet, length, MAX_PACKET_SIZE, NULL);
+  asciichat_error_t result = packet_validate(packet, length, MAX_PACKET_SIZE, NULL);
   packet_type_t type = NET_TO_HOST_U16(header.type);
-  if (result == ASCIICHAT_OK && enforce_encryption &&
-      type != PACKET_TYPE_ENCRYPTED && !packet_is_initial_handshake_type(type))
+  if (result == ASCIICHAT_OK && enforce_encryption && type != PACKET_TYPE_ENCRYPTED && !packet_is_initial_handshake_type(type))
     result = SET_ERRNO(ERROR_CRYPTO, "Unencrypted packet in encrypted session");
   if (result != ASCIICHAT_OK) {
     buffer_release(packet);
     return PACKET_RECV_ERROR;
   }
-  *envelope = (packet_envelope_t){.type = type,
-                                  .data = packet,
-                                  .len = length,
-                                  .allocated_buffer = packet,
-                                  .allocated_size = length};
+  *envelope = (packet_envelope_t){.type = type, .data = packet, .len = length, .allocated_buffer = packet, .allocated_size = length};
   if (type == PACKET_TYPE_ENCRYPTED) {
     envelope->data = packet + sizeof(header);
     envelope->len = payload_length;
@@ -1392,3 +1185,5 @@ packet_recv_result_t receive_packet_secure_with_timeout(
   }
   return PACKET_RECV_SUCCESS;
 }
+
+/** @} */

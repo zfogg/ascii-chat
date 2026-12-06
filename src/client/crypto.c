@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup client_crypto
+ */
+
+/**
+ * @weakgroup client_crypto
+ * @{
+ */
+
 #include "crypto.h"
 #include "connection_internal.h"
 #include "server.h"
@@ -122,3 +132,5 @@ asciichat_error_t client_crypto_init(client_connection_t *connection,
 
   return ASCIICHAT_OK;
 }
+
+/** @} */

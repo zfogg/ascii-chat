@@ -1,7 +1,12 @@
 /**
- * @file completions.h
- * @brief Auto-generated shell completions from options registry
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Auto-generated shell completions from options registry
  *
  * This module provides auto-generated completion scripts for various shells
  * (bash, fish, zsh, powershell) by extracting option metadata from the
@@ -123,3 +128,5 @@ option_descriptor_t *completions_collect_all_modes_unique(size_t *count);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

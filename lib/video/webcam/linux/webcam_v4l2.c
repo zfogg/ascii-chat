@@ -1,5 +1,5 @@
 /**
- * @file video/webcam/linux/webcam_v4l2.c
+ * @file
  * @ingroup webcam
  * @brief 📷 Linux V4L2 webcam capture with multi-format support
  *

@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup quic_transport
+ */
+
+/**
+ * @weakgroup quic_transport
+ * @{
+ */
+
 #include "tls.h"
 
 #include <ascii-chat/common.h>
@@ -240,3 +250,5 @@ void quic_tls_destroy(quic_tls_t **tls) {
     SAFE_FREE(*tls);
   }
 }
+
+/** @} */

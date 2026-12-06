@@ -1,5 +1,5 @@
 /**
- * @file video/rle.c
+ * @file
  * @ingroup video
  * @brief ANSI RLE (REP) sequence compression and expansion
  */

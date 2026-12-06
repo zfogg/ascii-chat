@@ -1,11 +1,17 @@
 /**
- * @file network/webrtc/ice.c
+ * @file
+ * @ingroup webrtc
  * @brief ICE candidate gathering and exchange
  *
  * Implements ICE candidate collection from STUN/TURN servers
  * and relay via ACDS signaling.
  *
  * @date January 2026
+ */
+
+/**
+ * @weakgroup webrtc
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -504,3 +510,5 @@ asciichat_error_t ice_get_selected_pair(webrtc_peer_connection_t *pc,
   // Delegate to C++ implementation which uses libdatachannel's C++ API
   return ice_get_selected_pair_impl(pc, local_candidate, remote_candidate);
 }
+
+/** @} */

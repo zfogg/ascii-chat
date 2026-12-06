@@ -1,3 +1,13 @@
+/**
+ * @weakgroup acds_database
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup acds_database
+ */
+
 #pragma once
 
 #include "queries_generated.h"
@@ -14,3 +24,5 @@ database_query_get(const void *context, size_t index, gotel_query_t *out) {
   *out = (gotel_query_t){queries[index].name, queries[index].sql};
   return true;
 }
+
+/** @} */

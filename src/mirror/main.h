@@ -1,5 +1,10 @@
 /**
- * @file mirror/main.h
+ * @weakgroup mirror
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup mirror
  * @brief ascii-chat Mirror Mode Interface
  *
@@ -177,3 +182,5 @@
  * @see src/common/session/client_like.h - Shared initialization
  */
 int mirror_main(void);
+
+/** @} */

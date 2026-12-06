@@ -1,8 +1,13 @@
 /**
- * @file config.c
+ * @file
  * @ingroup config
  * @brief 📋 Configuration file parser with schema validation and CLI
  * override support
+ */
+
+/**
+ * @weakgroup config
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -451,3 +456,5 @@ asciichat_error_t config_load_system_and_user(asciichat_mode_t detected_mode,
 
   return result;
 }
+
+/** @} */

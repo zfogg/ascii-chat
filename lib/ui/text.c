@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup module_ui
+ */
+
+/**
+ * @weakgroup module_ui
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define UI_TEXT_NUMBER_BUFFER_SIZE 96
@@ -160,3 +169,5 @@ void ui_text_render_values(frame_buffer_t *out, const char *text) {
   ui_text_values_style(styled, sizeof(styled), text, LOG_COLOR_FATAL);
   frame_buffer_append(out, styled, strlen(styled));
 }
+
+/** @} */

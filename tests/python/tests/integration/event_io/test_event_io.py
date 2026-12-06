@@ -141,6 +141,70 @@ def idle_rate_limit(binary, directory):
                 peer.close()
 
 
+def test_video_upload_generation_discards_late_frames(binary, tmp_path):
+    port, ws_port = free_port(), free_port()
+    settings = server_options(port, ws_port) + [
+        "--no-encrypt",
+        "--no-auth",
+    ]
+    video = struct.pack("!I", 1)
+    capabilities = bytearray(168)
+    struct.pack_into("!IIIIHH", capabilities, 0, 0x80000000, 3, 0xFFFFFF, 0, 80, 24)
+    struct.pack_into("!I", capabilities, 85, 1)
+    struct.pack_into("!I", capabilities, 89, 1)
+    capabilities[157] = 15
+
+    def receive(peer, expected):
+        for _ in range(120):
+            kind, data = receive_packet(peer)
+            if kind == expected:
+                return data
+            assert kind != 2003, data
+        raise AssertionError(f"Server did not send packet {expected}")
+
+    def upload(peer, generation, width):
+        rgb = bytes([128]) * (width * 12 * 3)
+        header = struct.pack("!IIIIII", width, 12, 1, 0, 0, generation)
+        send_packet(peer, 3001, header + rgb)
+
+    with running(
+        binary, tmp_path, "upload-generation", "server", settings, log_level="dev"
+    ) as server:
+        server.wait_for("TCP event backend:")
+        with socket.create_connection(("127.0.0.1", port), timeout=5) as peer:
+            send_packet(peer, 1, version_packet(binary))
+            receive(peer, 1)
+            receive(peer, 5008)
+            send_packet(peer, 5000, capabilities)
+            send_packet(peer, 5005, video)
+            width, height, _, generation = struct.unpack("!IIII", receive(peer, 5009))
+            assert width and height and generation
+            upload(peer, 0, 20)
+            upload(peer, generation, 24)
+            upload(peer, 0, 28)
+            send_packet(peer, 5006, video)
+            width, height, fit, reset = struct.unpack("!IIII", receive(peer, 5009))
+            assert (width, height, fit) == (0, 0, 0)
+            assert reset > generation
+            upload(peer, generation, 32)
+            send_packet(peer, 5005, video)
+            upload(peer, generation, 36)
+            upload(peer, reset, 40)
+            send_packet(peer, 5001, b"")
+            receive(peer, 5002)
+            server.wait_for("width=40 height=12")
+            callbacks = [
+                line
+                for line in server.text().splitlines()
+                if "CALLBACK_IMAGE_FRAME:" in line
+            ]
+            assert [line.split("width=", 1)[1].split()[0] for line in callbacks] == [
+                "20",
+                "24",
+                "40",
+            ]
+
+
 def test_event_io(binary, tmp_path):
     directory = tmp_path
     print(f"Event I/O logs: {directory}", flush=True)

@@ -1,5 +1,11 @@
 /**
- * @file tui/terminal_screen.h
+ * @weakgroup tui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup tui
  * @brief Reusable "fixed header + scrolling logs" terminal screen abstraction
  *
  * Provides a common pattern for rendering terminal screens with:
@@ -172,3 +178,5 @@ void terminal_screen_logs_render_help(frame_buffer_t *output,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

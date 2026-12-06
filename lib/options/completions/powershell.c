@@ -1,7 +1,12 @@
 /**
- * @file powershell.c
- * @brief PowerShell completion script generator
+ * @file
  * @ingroup options
+ * @brief PowerShell completion script generator
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 #include <ascii-chat/common.h>
@@ -294,3 +299,5 @@ asciichat_error_t completions_generate_powershell(FILE *output) {
 
   return ASCIICHAT_OK;
 }
+
+/** @} */

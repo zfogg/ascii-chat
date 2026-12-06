@@ -1,7 +1,12 @@
 /**
- * @file groups.h
- * @brief Option group definitions for composable mode presets
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Option group definitions for composable mode presets
  *
  * This header defines option groups that allow modes to share common options
  * without duplication. Each group is a collection of related options that
@@ -175,3 +180,5 @@ static inline bool option_group_has(uint32_t mode_groups,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

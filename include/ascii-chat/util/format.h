@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file util/format.h
- * @brief 📊 String Formatting Utilities
+ * @file
  * @ingroup util
+ */
+
+/**
+ * @brief 📊 String Formatting Utilities
  * @addtogroup util
  * @{
  *

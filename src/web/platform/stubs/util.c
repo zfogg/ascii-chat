@@ -1,7 +1,12 @@
 /**
- * @file platform/wasm/stubs/util.c
+ * @file
+ * @ingroup wasm_platform
  * @brief Utility stubs for WASM/Emscripten (backtrace, localtime)
- * @ingroup platform
+ */
+
+/**
+ * @weakgroup wasm_platform
+ * @{
  */
 
 #include <ascii-chat/asciichat_errno.h>
@@ -139,3 +144,5 @@ int platform_is_regular_file(const char *path) {
   (void)path;
   return 0; // No file system access in WASM mirror mode
 }
+
+/** @} */

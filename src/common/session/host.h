@@ -1,7 +1,10 @@
 /**
- * @file session/host.h
- * @brief 🏠 Server-side session hosting abstraction
+ * @file
  * @ingroup session
+ */
+
+/**
+ * @brief 🏠 Server-side session hosting abstraction
  * @addtogroup session
  * @{
  *
@@ -474,7 +477,8 @@ asciichat_error_t session_host_set_display(session_host_t *host,
  * globals. Initialization establishes the handles and sizes; teardown must
  * release any allocation, lock, thread, or callback context recorded in those
  * fields.
- */
+  * @ingroup session
+  */
 typedef struct {
   terminal_capabilities_t caps;
   const char *palette;
@@ -489,6 +493,7 @@ typedef struct {
  * value they need. It is normally borrowed from, or owned by, the surrounding
  * subsystem—not independently managed. Callbacks execute under the host client
  * lock and must not call host APIs.
+ * @ingroup session
  */
 typedef struct {
   uint32_t client_id;

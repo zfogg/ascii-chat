@@ -1,3 +1,13 @@
+/**
+ * @weakgroup quic_transport
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup quic_transport
+ */
+
 #pragma once
 
 #include "udp.h"
@@ -27,3 +37,5 @@ quic_worker_start_locked_failure(quic_udp_endpoint_t *endpoint, mutex_t *lane,
 void quic_worker_wake(void *worker);
 /* Stops and joins the worker, then frees it. Returns its terminal error. */
 asciichat_error_t quic_worker_stop(quic_worker_t **worker);
+
+/** @} */

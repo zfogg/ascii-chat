@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup video
+ */
+
+/**
+ * @weakgroup video
+ * @{
+ */
+
 // Restored vector table lookup, shared by mono and color rendering.
 #include "vector.h"
 void FN(simd_lookup_)(const uint8_t *luma, const uint32_t table[64],
@@ -133,3 +143,5 @@ void FN(simd_lookup_)(const uint8_t *luma, const uint32_t table[64],
   if (i < count)
     simd_lookup_scalar(luma + i, table, out + i, count - i);
 }
+
+/** @} */

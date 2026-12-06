@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup session
+ */
+
+/**
+ * @weakgroup session
+ * @{
+ */
+
 #include "quic_listeners.h"
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/util/ip.h>
@@ -87,3 +97,5 @@ asciichat_error_t session_quic_listeners_close(quic_endpoint_t **native,
   }
   return ASCIICHAT_OK;
 }
+
+/** @} */

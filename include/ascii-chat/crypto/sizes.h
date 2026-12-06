@@ -1,3 +1,13 @@
+/**
+ * @weakgroup crypto
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup crypto
+ */
+
 #pragma once
 
 /* Existing buffer budgets in bytes, including NUL for text storage. */
@@ -185,3 +195,5 @@ extern "C" {
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

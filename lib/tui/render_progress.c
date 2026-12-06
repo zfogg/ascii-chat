@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup tui
+ */
+
+/**
+ * @weakgroup tui
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define TUI_RENDER_PROGRESS_LABEL_BUFFER_SIZE 160
@@ -259,3 +268,5 @@ void render_progress_destroy(render_progress_t *progress) {
   mutex_destroy(&progress->mutex);
   SAFE_FREE(progress);
 }
+
+/** @} */

@@ -1,4 +1,10 @@
 /**
+ * @defgroup stats Shared Statistics
+ * @ingroup module_core
+ * @brief Counters, timers, rate samplers, and runtime metrics.
+ */
+
+/**
  * @page md_docs_2stats Shared statistics collection
  * @ingroup module_development
  *

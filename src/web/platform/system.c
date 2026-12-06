@@ -1,12 +1,17 @@
 /**
- * @file platform/wasm/system.c
+ * @file
+ * @ingroup wasm_platform
  * @brief System utilities for WASM/Emscripten - includes generic
  * implementations
- * @ingroup platform
  *
  * This file is structured like posix/system.c and windows/system.c:
  * 1. Platform-specific implementations go first
  * 2. Generic implementations from ../system.c are included at the end
+ */
+
+/**
+ * @weakgroup wasm_platform
+ * @{
  */
 
 #ifndef __EMSCRIPTEN__
@@ -93,3 +98,5 @@ ssize_t platform_write(int fd, const void *buf, size_t count) {
 // platform_print_backtrace_symbols, etc.) are provided by the generic system.c
 // which is included here
 #include "../../../deps/ascii-chat-deps/libplatform/lib/system.c"
+
+/** @} */

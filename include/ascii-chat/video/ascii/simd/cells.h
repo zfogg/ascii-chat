@@ -1,3 +1,13 @@
+/**
+ * @weakgroup video
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup video
+ */
+
 #pragma once
 #include <ascii-chat/video/ascii/output_buffer.h>
 #include <ascii-chat/video/ascii/simd/dispatch.h>
@@ -74,3 +84,5 @@ void simd_emit_mono_neon(outbuf_t *out, const uint32_t *glyph, size_t count);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

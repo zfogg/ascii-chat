@@ -1,4 +1,10 @@
 /**
+ * @defgroup client_audio Client Audio
+ * @ingroup module_client
+ * @brief Client-side playback, audio queues, and mixing integration.
+ */
+
+/**
  * @page topic_client_audio Client Audio
  * @ingroup module_client
  * @brief Capture, encode, transmit, and play audio through the shared pipeline.

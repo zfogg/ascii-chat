@@ -1,3 +1,13 @@
+/**
+ * @weakgroup tui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup tui
+ */
+
 #pragma once
 
 #include <ascii-chat/asciichat_errno.h>
@@ -168,3 +178,5 @@ bool ui_controller_first_use_key(int key);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

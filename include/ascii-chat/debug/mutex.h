@@ -1,9 +1,14 @@
+/**
+ * @weakgroup debug_util
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file debug/mutex.h
- * @brief Per-thread mutex lock stack for deadlock detection
+ * @file
  * @ingroup debug_util
+ * @brief Per-thread mutex lock stack for deadlock detection
  *
  * Maintains a stack of mutexes per thread, tracking both locked and pending
  * locks. Used to detect circular wait deadlock patterns by comparing stacks
@@ -157,5 +162,7 @@ void mutex_stack_cleanup_current_thread(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */
 
 /** @} */

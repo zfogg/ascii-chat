@@ -1,4 +1,10 @@
 /**
+ * @defgroup platform Platform Integration
+ * @ingroup module_abstractions
+ * @brief Platform adapters, portability types, and runtime integration.
+ */
+
+/**
  * @page topic_platform Platform Abstraction Layer README
  * @ingroup module_abstractions
  * @ingroup platform

@@ -1,6 +1,12 @@
 /**
- * @file lib/platform/wasm/stubs/backtrace.c
+ * @file
+ * @ingroup wasm_platform
  * @brief Backtrace stubs for WASM (not available in browser environment)
+ */
+
+/**
+ * @weakgroup wasm_platform
+ * @{
  */
 
 #include <ascii-chat/debug/backtrace.h>
@@ -63,3 +69,5 @@ void backtrace_print_simple(int skip_frames) {
   (void)skip_frames;
   // No-op for WASM
 }
+
+/** @} */

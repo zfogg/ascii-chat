@@ -1,7 +1,13 @@
+/**
+ * @weakgroup session
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file session/h265/protocol.h
+ * @file
+ * @ingroup session
  * @brief H.265 codec transport protocol definitions
  */
 
@@ -38,3 +44,5 @@ typedef struct {
  */
 #define H265_FLAG_KEYFRAME 0x01    // IDR frame (keyframe)
 #define H265_FLAG_SIZE_CHANGE 0x02 // Frame dimensions changed
+
+/** @} */

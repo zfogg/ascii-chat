@@ -1,7 +1,12 @@
 /**
- * @file util/endian.h
- * @brief 🔄 Network byte order conversion helpers
+ * @weakgroup util
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup util
+ * @brief 🔄 Network byte order conversion helpers
  *
  * Provides convenient macros for converting between host and network byte
  * order. Reduces repetitive htonl/ntohl calls and makes intent clearer.
@@ -244,3 +249,5 @@ static inline uint64_t endian_pack_u64(uint64_t val) { return htonll(val); }
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

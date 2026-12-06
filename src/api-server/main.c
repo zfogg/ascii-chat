@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup http_api
+ */
+
+/**
+ * @weakgroup http_api
+ * @{
+ */
+
 #include "main.h"
 #include "../common/http_renderer.h"
 #include "windows_service.h"
@@ -653,3 +663,5 @@ int api_server_main(void) {
   http_server_destroy(&server);
   return ASCIICHAT_OK;
 }
+
+/** @} */

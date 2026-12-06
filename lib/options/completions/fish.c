@@ -1,7 +1,12 @@
 /**
- * @file fish.c
- * @brief Fish shell completion script generator
+ * @file
  * @ingroup options
+ * @brief Fish shell completion script generator
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 #include <ascii-chat/common.h>
@@ -273,3 +278,5 @@ asciichat_error_t completions_generate_fish(FILE *output) {
 
   return ASCIICHAT_OK;
 }
+
+/** @} */

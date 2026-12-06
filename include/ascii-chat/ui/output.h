@@ -1,3 +1,13 @@
+/**
+ * @weakgroup module_ui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup module_ui
+ */
+
 #pragma once
 #include <ascii-chat/asciichat_errno.h>
 #include <stddef.h>
@@ -15,3 +25,5 @@ asciichat_error_t ui_output_printf(int fd, const char *format, ...);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

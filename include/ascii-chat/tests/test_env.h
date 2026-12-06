@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file tests/test_env.h
- * @brief Test environment detection utilities
+ * @file
  * @ingroup testing
+ */
+
+/**
+ * @brief Test environment detection utilities
  * @addtogroup testing
  * @{
  *

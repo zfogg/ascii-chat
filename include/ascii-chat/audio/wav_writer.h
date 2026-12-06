@@ -1,9 +1,14 @@
+/**
+ * @weakgroup audio
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file wav_writer.h
+ * @file
+ * @ingroup audio
  * @brief Simple WAV file writer for audio debugging
- * @ingroup audio_debug
  *
  * Provides utilities to dump audio buffers to WAV files for debugging.
  * Enable with environment variable: ASCIICHAT_DUMP_AUDIO=1
@@ -67,3 +72,5 @@ bool wav_dump_enabled(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

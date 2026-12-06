@@ -1,7 +1,12 @@
 /**
- * @file metadata.h
- * @brief Extern declarations for shared metadata arrays
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Extern declarations for shared metadata arrays
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
@@ -78,3 +83,5 @@ extern const char *g_completion_shell_values[];
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

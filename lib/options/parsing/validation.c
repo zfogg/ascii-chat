@@ -1,7 +1,12 @@
 /**
- * @file options/validation.c
- * @ingroup options_validation
+ * @file
+ * @ingroup options
  * @brief Implementation of options validation functions
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 #include <ascii-chat/options/enums.h>
@@ -720,3 +725,5 @@ bool is_remote_key_path(const char *key_path) {
           strncmp(key_path, "http://", 7) == 0 ||
           strncmp(key_path, "https://", 8) == 0);
 }
+
+/** @} */

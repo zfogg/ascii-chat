@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup tui
+ */
+
+/**
+ * @weakgroup tui
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define TUI_INVITATION_LINE_BUFFER_SIZE 80
@@ -127,3 +136,5 @@ void invitation_render(frame_buffer_t *buf, terminal_size_t size,
   // frames.
   frame_buffer_printf(buf, "\033[J");
 }
+
+/** @} */

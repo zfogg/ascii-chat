@@ -1,12 +1,14 @@
 /**
+ * @file
+ * @ingroup shutdown
+ */
+
+/**
  * @defgroup shutdown Shutdown System
  * @ingroup module_core
  * @brief Clean shutdown detection without library accessing application state
  *
- * @file shutdown.h
  * @brief Shutdown check system for clean library/application separation
- * @ingroup shutdown
- * @addtogroup shutdown
  * @{
  *
  * Provides clean separation between library and application for shutdown

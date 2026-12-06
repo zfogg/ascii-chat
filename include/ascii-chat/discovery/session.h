@@ -1,4 +1,7 @@
-
+/**
+ * @weakgroup acds_database
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 
@@ -8,7 +11,8 @@
 #pragma once
 
 /**
- * @file acds/session.h
+ * @file
+ * @ingroup acds_database
  * @brief 🎯 Session data structures for discovery service
  *
  * Session and participant data structures for ACDS.
@@ -127,3 +131,5 @@ void session_entry_destroy(session_entry_t *entry);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

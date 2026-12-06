@@ -1,3 +1,13 @@
+/**
+ * @weakgroup module_ui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup module_ui
+ */
+
 #pragma once
 #include <ascii-chat/asciichat_errno.h>
 #include <libplatform/terminal.h>
@@ -22,3 +32,5 @@ asciichat_error_t ui_layout_measure(terminal_size_t size, int header_rows,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

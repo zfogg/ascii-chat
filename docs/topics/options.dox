@@ -1,4 +1,10 @@
 /**
+ * @defgroup options_manpage Manual Page Generation
+ * @ingroup options
+ * @brief Option metadata and generated manual page sections.
+ */
+
+/**
  * @page topic_options Options README
  * @ingroup module_core
  * @ingroup options

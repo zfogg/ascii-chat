@@ -1,7 +1,10 @@
 /**
- * @file util/password.h
- * @brief Password prompting utilities with secure input and formatting
+ * @file
  * @ingroup util
+ */
+
+/**
+ * @brief Password prompting utilities with secure input and formatting
  * @addtogroup util
  * @{
  *

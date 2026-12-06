@@ -135,6 +135,13 @@ export function getPacketTypes(): Record<string, number> {
   return { ...(packetTypes as Record<string, number>) };
 }
 
+export function supportsVideoUploadTarget(): boolean {
+  return (
+    !!clientSession &&
+    getPacketTypes()["VIDEO_UPLOAD_TARGET"] === PacketType.VIDEO_UPLOAD_TARGET
+  );
+}
+
 let wasmModule: ClientModule | null = null;
 let moduleLoading: Promise<void> | null = null;
 let keyParserWorker: Worker | null = null;

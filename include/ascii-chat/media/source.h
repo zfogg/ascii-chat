@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file media/source.h
- * @brief 🎬 Unified media source abstraction for webcam, files, and stdin
+ * @file
  * @ingroup media
+ */
+
+/**
+ * @brief 🎬 Unified media source abstraction for webcam, files, and stdin
  * @addtogroup media
  * @{
  *

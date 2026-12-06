@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file crypto/keys/types.h
- * @brief Key type definitions for modular key management
+ * @file
  * @ingroup keys
+ */
+
+/**
+ * @brief Key type definitions for modular key management
  * @addtogroup keys
  * @{
  *

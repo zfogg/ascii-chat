@@ -1,7 +1,10 @@
 /**
- * @file session/audio.h
- * @brief 🔊 Session-level audio coordination wrapper
+ * @file
  * @ingroup session
+ */
+
+/**
+ * @brief 🔊 Session-level audio coordination wrapper
  * @addtogroup session
  * @{
  *

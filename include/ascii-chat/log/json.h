@@ -1,5 +1,10 @@
 /**
- * @file json.h
+ * @weakgroup logging
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup logging
  * @brief 📝 JSON structured logging output
  */
@@ -89,3 +94,5 @@ void log_json_async_safe(int fd, log_level_t level, const char *file, int line,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

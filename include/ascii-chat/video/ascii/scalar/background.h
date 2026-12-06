@@ -1,9 +1,14 @@
+/**
+ * @weakgroup video
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file video/render/scalar/background.h
- * @brief Scalar background color rendering functions
+ * @file
  * @ingroup video
+ * @brief Scalar background color rendering functions
  *
  * Scalar (non-SIMD) functions for rendering ASCII art with background colors.
  */
@@ -27,3 +32,5 @@ char *image_print_color_background(const image_t *p, const char *palette);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

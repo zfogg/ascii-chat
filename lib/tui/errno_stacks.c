@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup tui
+ */
+
+/**
+ * @weakgroup tui
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define TUI_ERRNO_STACKS_FOOTER_BUFFER_SIZE 512
@@ -554,3 +563,5 @@ bool ui_errno_stacks_handle_key(keyboard_key_t key) {
   publish();
   return true;
 }
+
+/** @} */

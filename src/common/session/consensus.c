@@ -7,9 +7,14 @@
 #include <ascii-chat/network/acip/acds_sizes.h>
 #include <recast/defer.h>
 /**
- * @file session/consensus.c
- * @brief Mode-agnostic ring consensus abstraction implementation
+ * @file
  * @ingroup session
+ * @brief Mode-agnostic ring consensus abstraction implementation
+ */
+
+/**
+ * @weakgroup session
+ * @{
  */
 
 #include "session/consensus.h"
@@ -369,3 +374,5 @@ int session_consensus_get_metrics_count(session_consensus_t *consensus) {
 
   return consensus_coordinator_get_metrics_count(consensus->coordinator);
 }
+
+/** @} */

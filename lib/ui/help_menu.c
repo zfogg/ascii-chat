@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup module_ui
+ */
+
+/**
+ * @weakgroup module_ui
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define UI_HELP_MENU_KEY_BUFFER_SIZE 96
@@ -186,3 +195,5 @@ bool ui_help_menu_render(frame_buffer_t *out, terminal_size_t size,
                     .top_margin = m->top_margin};
   return ui_popup_render(out, size, &box);
 }
+
+/** @} */

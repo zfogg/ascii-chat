@@ -1,7 +1,12 @@
 /**
- * @file usage.c
- * @brief USAGE section generator for man pages
+ * @file
  * @ingroup options_manpage
+ * @brief USAGE section generator for man pages
+ */
+
+/**
+ * @weakgroup options_manpage
+ * @{
  */
 
 #include <ascii-chat/common.h>
@@ -67,3 +72,5 @@ void manpage_content_free_usage(char *content) {
     SAFE_FREE(content);
   }
 }
+
+/** @} */

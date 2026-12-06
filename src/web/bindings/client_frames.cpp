@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup wasm_bindings
+ */
+
+/**
+ * @weakgroup wasm_bindings
+ * @{
+ */
+
 #include "client_bytes.h"
 #include <emscripten/bind.h>
 extern "C" {
@@ -51,3 +61,5 @@ EMSCRIPTEN_BINDINGS(ascii_chat_client_frames) {
       "{ code: number; decodeFailed: boolean; bytes: Uint8Array }");
   emscripten::function("validateFrame", &validate_frame);
 }
+
+/** @} */

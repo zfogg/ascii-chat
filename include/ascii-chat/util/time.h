@@ -4,9 +4,12 @@
 #include <ascii-chat/asciichat_errno.h>
 
 /**
- * @file util/time.h
+ * @file
+ * @ingroup util
+ */
+
+/**
  * @brief ⏱️ High-precision timing utilities using sokol_time.h and uthash
- * @ingroup module_utilities
  * @addtogroup module_utilities
  * @{
  *

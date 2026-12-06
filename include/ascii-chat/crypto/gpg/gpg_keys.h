@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file crypto/keys/gpg_keys.h
- * @brief GPG key parsing and validation functions
+ * @file
  * @ingroup keys
+ */
+
+/**
+ * @brief GPG key parsing and validation functions
  * @addtogroup keys
  * @{
  *
@@ -71,8 +74,6 @@ extern "C" {
  *
  * @warning Key format: Only Ed25519 GPG keys are supported.
  *          RSA/ECDSA GPG keys will return error.
- *
- * @ingroup keys
  */
 asciichat_error_t parse_gpg_key(const char *gpg_key_text,
                                 public_key_t *key_out);

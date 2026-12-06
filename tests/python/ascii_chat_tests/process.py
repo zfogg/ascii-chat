@@ -169,8 +169,10 @@ class Service:
 
 
 @contextlib.contextmanager
-def running(binary, directory, name, mode, options, context=None):
-    service = Service(binary, directory, name, mode, options, context=context)
+def running(binary, directory, name, mode, options, context=None, *, log_level="debug"):
+    service = Service(
+        binary, directory, name, mode, options, context=context, log_level=log_level
+    )
     try:
         yield service
     finally:

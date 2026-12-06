@@ -1,9 +1,14 @@
+/**
+ * @weakgroup logging
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file mmap.h
- * @brief Lock-free memory-mapped text logging with crash safety
+ * @file
  * @ingroup logging
+ * @brief Lock-free memory-mapped text logging with crash safety
  *
  * This module provides crash-safe logging by writing human-readable text
  * directly to a memory-mapped log file. Key features:
@@ -159,3 +164,5 @@ void log_mmap_rotate(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

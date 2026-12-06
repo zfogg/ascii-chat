@@ -1,7 +1,7 @@
 /**
- * @file networking/webrtc/peer_manager.h
- * @brief WebRTC peer connection manager for session participants
+ * @file
  * @ingroup webrtc
+ * @brief WebRTC peer connection manager for session participants
  *
  * Manages WebRTC peer connections for ascii-chat session participants.
  * Handles SDP/ICE exchange, peer connection lifecycle, and integration

@@ -1,7 +1,14 @@
 /**
- * @file enums.c
+ * @file
+ * @ingroup options
  * @brief Enum views backed by the option registry metadata.
  */
+
+/**
+ * @weakgroup options
+ * @{
+ */
+
 #include <ascii-chat/common.h>
 #include <options/enums.h>
 #include <options/registry/registry.h>
@@ -54,3 +61,5 @@ bool options_is_enum_option(const char *option_name) {
   size_t count = 0;
   return options_registry_get_enum_values(option_name, NULL, &count) != NULL;
 }
+
+/** @} */

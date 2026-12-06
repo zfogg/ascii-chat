@@ -1,3 +1,13 @@
+/**
+ * @weakgroup wasm_bindings
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup wasm_bindings
+ */
+
 #pragma once
 
 #include <ascii-chat/network/acip/security.h>
@@ -66,3 +76,5 @@ double browser_transport_security_epoch(browser_transport_t *browser);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

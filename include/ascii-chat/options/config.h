@@ -4,14 +4,16 @@
 #include <libflags/config.h>
 
 /**
+ * @file
+ * @ingroup config
+ */
+
+/**
  * @defgroup config Config Module
- * @ingroup module_core
+ * @ingroup options
  * @brief Configuration file discovery, loading, and template generation.
  *
- * @file config.h
  * @brief TOML, JSON, and YAML configuration file support for ascii-chat
- * @ingroup config
- * @addtogroup config
  * @{
  *
  * This module provides functionality for loading configuration files

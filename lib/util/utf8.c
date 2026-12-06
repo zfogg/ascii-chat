@@ -1,10 +1,15 @@
 /**
- * @file util/utf8.c
+ * @file
  * @ingroup util
  * @brief 🔤 UTF-8 encoding and decoding with multi-byte character support
  *
  * Uses utf8proc Unicode library for accurate character-width computation
  * and UTF-8 handling.
+ */
+
+/**
+ * @weakgroup util
+ * @{
  */
 
 #include "ascii-chat/asciichat_errno.h"
@@ -325,3 +330,5 @@ void utf8_write_lowercase(FILE *output, const char *text) {
     }
   }
 }
+
+/** @} */

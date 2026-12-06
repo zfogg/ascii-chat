@@ -1,3 +1,13 @@
+/**
+ * @weakgroup tui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup tui
+ */
+
 #pragma once
 #include <ascii-chat/ui/help_menu.h>
 #include <libplatform/keyboard.h>
@@ -23,3 +33,5 @@ size_t tui_shortcut_help(ui_help_entry_t *entries, size_t capacity, bool server,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

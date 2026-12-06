@@ -1,5 +1,6 @@
 /**
- * @file network/webrtc/sdp.c
+ * @file
+ * @ingroup webrtc
  * @brief SDP offer/answer generation and parsing
  *
  * Implements SDP generation for audio (Opus) and video (terminal capabilities).
@@ -7,6 +8,11 @@
  * section.
  *
  * @date January 2026
+ */
+
+/**
+ * @weakgroup webrtc
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -911,3 +917,5 @@ void sdp_session_destroy(sdp_session_t *session) {
   // Zero out the session structure
   memset(session, 0, sizeof(sdp_session_t));
 }
+
+/** @} */

@@ -1,10 +1,15 @@
 /**
- * @file util/url.c
- * @brief Production-grade URL parsing and validation using PCRE2
+ * @file
  * @ingroup util
+ * @brief Production-grade URL parsing and validation using PCRE2
  *
  * Implements robust HTTP(S) URL validation using the production-grade
  * regex by Diego Perini (MIT License), compiled with PCRE2.
+ */
+
+/**
+ * @weakgroup util
+ * @{
  */
 
 #include "ascii-chat/common/error_codes.h"
@@ -438,3 +443,5 @@ bool url_looks_like_tcp(const char *url) {
   /* Quick check for tcp:// prefix (case-insensitive) */
   return (strncasecmp(url, "tcp://", 6) == 0);
 }
+
+/** @} */

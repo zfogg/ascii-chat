@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup video
+ */
+
+/**
+ * @weakgroup video
+ * @{
+ */
+
 #include "facedetectcnn.h"
 #include <ascii-chat/video/face_follow.h>
 
@@ -22,3 +32,5 @@ extern "C" void face_follow_detect(unsigned char *results, unsigned char *bgr,
     ++*count;
   }
 }
+
+/** @} */

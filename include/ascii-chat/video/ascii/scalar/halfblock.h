@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file video/scalar/halfblock.h
- * @brief Scalar truecolor halfblock renderer
+ * @file
  * @ingroup video
+ */
+
+/**
+ * @brief Scalar truecolor halfblock renderer
  * @addtogroup video
  * @{
  *

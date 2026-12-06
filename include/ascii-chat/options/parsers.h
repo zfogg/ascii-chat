@@ -1,7 +1,12 @@
 /**
- * @file parsers.h
- * @brief Custom option parsers for enum types
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Custom option parsers for enum types
  *
  * This module provides custom callback parsers for enum-based options
  * used by the options builder system. Each parser converts a string
@@ -341,3 +346,5 @@ bool parse_audio_capture_source(const char *arg, void *dest, char **error_msg);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

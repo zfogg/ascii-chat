@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup tui
+ */
+
+/**
+ * @weakgroup tui
+ * @{
+ */
 
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define SHORTCUT_MAX_KEYS 3
@@ -87,3 +96,5 @@ size_t tui_shortcut_help(ui_help_entry_t *entries, size_t capacity, bool server,
   }
   return count;
 }
+
+/** @} */

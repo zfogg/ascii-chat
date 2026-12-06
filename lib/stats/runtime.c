@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup stats
+ */
+
+/**
+ * @weakgroup stats
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define STATS_RUNTIME_TRANSPORT_BUFFER_SIZE 16
@@ -758,3 +767,5 @@ void stats_runtime_stop(void) {
   mutex_destroy(&g_peers_mutex);
   g_started = false;
 }
+
+/** @} */

@@ -1,3 +1,13 @@
+/**
+ * @weakgroup network
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup network
+ */
+
 #pragma once
 
 #ifdef __cplusplus
@@ -14,3 +24,5 @@ enum {
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

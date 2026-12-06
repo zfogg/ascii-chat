@@ -1,6 +1,7 @@
 #include <ascii-chat/network/acip/backpressure.h>
 /**
- * @file network/acip/transport_webrtc.c
+ * @file
+ * @ingroup webrtc
  * @brief WebRTC DataChannel transport implementation for ACIP protocol
  *
  * Implements the acip_transport_t interface for WebRTC DataChannels.
@@ -27,6 +28,11 @@
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup webrtc
+ * @{
  */
 
 #include <ascii-chat/buffer.h>
@@ -993,3 +999,5 @@ acip_transport_t *acip_webrtc_transport_create_secure(
                                  &security->handshake.crypto_ctx, security,
                                  on_ready, user_data);
 }
+
+/** @} */

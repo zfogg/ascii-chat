@@ -1,3 +1,13 @@
+/**
+ * @weakgroup module_ui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup module_ui
+ */
+
 #pragma once
 #include <libplatform/keyboard.h>
 #include <stdbool.h>
@@ -31,3 +41,5 @@ bool ui_viewport_key(ui_viewport_t *view, size_t count, size_t rows,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

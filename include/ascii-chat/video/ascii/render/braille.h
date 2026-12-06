@@ -1,3 +1,13 @@
+/**
+ * @weakgroup video
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup video
+ */
+
 #pragma once
 /* Archived experiment. This entry point is not built into ascii-chat. */
 #include <ascii-chat/video/ascii/render/render.h>
@@ -18,3 +28,5 @@ char *ascii_braille_render(const image_t *image, ascii_color_t color,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,5 +1,11 @@
 /**
- * @file ui/frame_buffer.h
+ * @weakgroup module_ui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup module_ui
  * @brief Buffered terminal frame rendering
  *
  * Accumulates terminal output (ANSI codes, text, colors) into a single buffer,
@@ -17,7 +23,6 @@
  *   frame_buffer_printf(buf, "New content\n");
  *   frame_buffer_flush(buf);
  *
- * @ingroup ui
  */
 
 #pragma once
@@ -184,3 +189,5 @@ int frame_buffer_get_screen_output_fd(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

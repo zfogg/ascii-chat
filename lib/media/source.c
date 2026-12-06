@@ -1,6 +1,12 @@
 /**
- * @file media/source.c
+ * @file
+ * @ingroup media
  * @brief Unified media source implementation
+ */
+
+/**
+ * @weakgroup media
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -1229,3 +1235,5 @@ void media_source_set_exit_callback(media_source_t *source,
                                      should_exit_callback, user_data);
   }
 }
+
+/** @} */

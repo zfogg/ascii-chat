@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file network/http/client/client.h
+ * @file
+ * @ingroup http_transport
+ */
+
+/**
  * @brief Simple HTTPS client for fetching public keys from GitHub/GitLab
- * @ingroup network
  * @addtogroup network
  * @{
  *

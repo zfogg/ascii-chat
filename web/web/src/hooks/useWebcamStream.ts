@@ -29,6 +29,7 @@ import {
 import type { AsciiFrame } from "../network/AsciiFrameParser";
 import type { ClientSession } from "../network/Transport";
 import type { CompressedVideoEncoding } from "../network/VideoUploadEncoder";
+import { videoUploadDimensions } from "../network/VideoUploadTarget";
 import { resolveCameraDeviceId } from "../utils/mediaDevicePreferences";
 import {
   MEDIA_DEVICE_PREFERENCES_CHANGED,
@@ -36,7 +37,11 @@ import {
 } from "../utils/mediaDevicePreferences";
 import { orientUpload } from "../utils/orientUpload";
 import { AVState } from "../wasm/AVState";
-import { ConnectionState, PacketType } from "../wasm/client";
+import {
+  ConnectionState,
+  PacketType,
+  supportsVideoUploadTarget,
+} from "../wasm/client";
 import { useVideoEncodings } from "./useVideoEncodings";
 
 // Helper to compute simple frame hash
@@ -107,6 +112,7 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
   const displayStreamRef = useRef<MediaStream | null>(null);
   const pendingDisplayRef = useRef<MediaStream | undefined>(undefined);
   const videoEncoderRef = useRef<VideoUploadEncoder | null>(null);
+  const scaledUploadRef = useRef<HTMLCanvasElement | null>(null);
   const uploadEpochRef = useRef<number | undefined>(undefined);
   const pendingUploadEpochRef = useRef<number | undefined>(undefined);
   const uploadLifetimeRef = useRef(0);
@@ -177,6 +183,7 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
         videoRef.current.srcObject = null;
       }
 
+      scaledUploadRef.current = null;
       // Clean up the video encoder
       if (videoEncoderRef.current) {
         videoEncoderRef.current.destroy();
@@ -232,6 +239,7 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
                     chunk.width,
                     chunk.height,
                     chunk.data,
+                    chunk.uploadGeneration,
                   ),
                 );
                 sendFailureReported = false;
@@ -284,6 +292,7 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
           settings.matrixRain,
           conn.videoCodecCapabilities,
           settings.renderMode,
+          !conn.sendVideoFrame && supportsVideoUploadTarget(),
         ),
       );
       uploadEpochRef.current = uploadEpoch;
@@ -380,12 +389,15 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
           },
         );
         if ((conn.getBufferedAmount?.() ?? 0) > 256 * 1024) return;
+        const targetState = conn.videoUploadTarget;
+        const target =
+          targetState?.epoch === uploadEpoch ? targetState?.target : undefined;
         let frame =
           fileFrame ??
           captureFrame(
             drawVideo,
             sourceCanvas,
-            !videoEncoderRef.current && !conn.sendVideoFrame,
+            !videoEncoderRef.current && !conn.sendVideoFrame && !target?.width,
           );
         if (frame && frame.data) {
           const uploadCanvas = sourceCanvas ?? canvasRef.current;
@@ -437,6 +449,7 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
                     ? PacketType.IMAGE_FRAME_H265
                     : PacketType.IMAGE_FRAME_H264,
                 ) ?? false,
+                target,
               );
             } catch (error) {
               const failedCodec = videoEncoderRef.current.codec;
@@ -479,10 +492,36 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
           }
 
           {
-            const payload = buildImageFramePayload(
-              frame.data,
+            const size = videoUploadDimensions(
               frame.width,
               frame.height,
+              target,
+            );
+            let pixels = frame.data;
+            if (
+              size.width !== frame.width ||
+              size.height !== frame.height ||
+              !pixels.length
+            ) {
+              if (!uploadCanvas) return;
+              const canvas = (scaledUploadRef.current ??=
+                document.createElement("canvas"));
+              if (canvas.width !== size.width) canvas.width = size.width;
+              if (canvas.height !== size.height) canvas.height = size.height;
+              const context = canvas.getContext("2d", {
+                willReadFrequently: true,
+              });
+              if (!context) return;
+              context.drawImage(uploadCanvas, 0, 0, size.width, size.height);
+              pixels = new Uint8Array(
+                context.getImageData(0, 0, size.width, size.height).data.buffer,
+              );
+            }
+            const payload = buildImageFramePayload(
+              pixels,
+              size.width,
+              size.height,
+              target?.generation,
             );
 
             try {

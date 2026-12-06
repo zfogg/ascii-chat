@@ -133,6 +133,29 @@
  * @see src/client/protocol.h
  * @see @ref topic_client "Client Overview"
  *
+ * @section video_upload_target Server-directed video upload sizing
+ *
+ * Clients advertise ACIP_CAP_VIDEO_UPLOAD_TARGET in the terminal capability
+ * word. The standalone server combines active viewers' sampling demands and
+ * reliably sends VIDEO_UPLOAD_TARGET to clients that advertise support. It can
+ * supply a provisional single-view target before receiving the first frame.
+ * The 16-byte payload carries width, height, fit, and a nonzero connection-local
+ * generation as four big-endian 32-bit words. Fit is zero for grid
+ * containment and one for single-source cover. Zero dimensions remove the
+ * size bound while still advancing the generation.
+ *
+ * Native clients resize before raw RGB24 submission or H.264/HEVC encoding.
+ * Browser clients scale before RGB24 packing or use the target to configure
+ * WebCodecs. Media packets retain their actual dimensions. Raw uploads echo
+ * the generation in their timestamp field. Encoded uploads set flag 0x04
+ * and append a big-endian generation after the Annex B access unit.
+ *
+ * The server can compose the previous generation until the first valid frame
+ * of a newer generation arrives. Encoded transitions start with a keyframe.
+ * Late uploads from older generations are dropped, and a stopped stream
+ * requires a fresh generation to resume. Local mirror previews and peers
+ * that omit the capability use the original media framing.
+ *
  * @section discovery_video Discovery upload codecs
  *
  * ACIP 2.4 requires a discovery host to announce a nonzero VIDEO_CODEC_CAP_*

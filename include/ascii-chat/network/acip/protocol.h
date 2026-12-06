@@ -1,8 +1,11 @@
 /**
- * @file network/acip/protocol.h
+ * @file
+ * @ingroup acip network
+ */
+
+/**
  * @brief ascii-chat Binary Network Protocol (complete system including ACIP
  * discovery service)
- * @ingroup network
  * @addtogroup acip
  * @{
  *

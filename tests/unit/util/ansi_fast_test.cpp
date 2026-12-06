@@ -1,3 +1,4 @@
+#include <stdatomic.h>
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators_all.hpp>
 #include <iterator>
@@ -72,17 +73,12 @@ typedef struct {
 } truecolor_fg_test_case_t;
 
 static truecolor_fg_test_case_t truecolor_fg_edge_cases[] = {
-    {0, 0, 0, "\033[38;2;0;0;0m", "Black color"},
-    {1, 1, 1, "\033[38;2;1;1;1m", "Minimal color"},
-    {255, 255, 255, "\033[38;2;255;255;255m", "White color"},
-    {255, 0, 0, "\033[38;2;255;0;0m", "Pure red"},
-    {0, 255, 0, "\033[38;2;0;255;0m", "Pure green"},
-    {0, 0, 255, "\033[38;2;0;0;255m", "Pure blue"},
+    {0, 0, 0, "\033[38;2;0;0;0m", "Black color"},         {1, 1, 1, "\033[38;2;1;1;1m", "Minimal color"},  {255, 255, 255, "\033[38;2;255;255;255m", "White color"},
+    {255, 0, 0, "\033[38;2;255;0;0m", "Pure red"},        {0, 255, 0, "\033[38;2;0;255;0m", "Pure green"}, {0, 0, 255, "\033[38;2;0;0;255m", "Pure blue"},
     {128, 128, 128, "\033[38;2;128;128;128m", "Mid gray"}};
 
 TEST_CASE("ansi_fast/truecolor_fg_edge_cases_param", "[ansi_fast] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(
-      std::begin(truecolor_fg_edge_cases), std::end(truecolor_fg_edge_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(truecolor_fg_edge_cases), std::end(truecolor_fg_edge_cases)));
   auto *tc = &generated_case;
   char buffer[256];
   char *result = append_truecolor_fg(buffer, tc->r, tc->g, tc->b);
@@ -111,18 +107,16 @@ typedef struct {
   char description[64];
 } truecolor_bg_test_case_t;
 
-static truecolor_bg_test_case_t truecolor_bg_edge_cases[] = {
-    {0, 0, 0, "\033[48;2;0;0;0m", "Black background"},
-    {1, 1, 1, "\033[48;2;1;1;1m", "Minimal background"},
-    {255, 255, 255, "\033[48;2;255;255;255m", "White background"},
-    {255, 0, 0, "\033[48;2;255;0;0m", "Pure red background"},
-    {0, 255, 0, "\033[48;2;0;255;0m", "Pure green background"},
-    {0, 0, 255, "\033[48;2;0;0;255m", "Pure blue background"},
-    {128, 128, 128, "\033[48;2;128;128;128m", "Mid gray background"}};
+static truecolor_bg_test_case_t truecolor_bg_edge_cases[] = {{0, 0, 0, "\033[48;2;0;0;0m", "Black background"},
+                                                             {1, 1, 1, "\033[48;2;1;1;1m", "Minimal background"},
+                                                             {255, 255, 255, "\033[48;2;255;255;255m", "White background"},
+                                                             {255, 0, 0, "\033[48;2;255;0;0m", "Pure red background"},
+                                                             {0, 255, 0, "\033[48;2;0;255;0m", "Pure green background"},
+                                                             {0, 0, 255, "\033[48;2;0;0;255m", "Pure blue background"},
+                                                             {128, 128, 128, "\033[48;2;128;128;128m", "Mid gray background"}};
 
 TEST_CASE("ansi_fast/truecolor_bg_edge_cases_param", "[ansi_fast] [unit]") {
-  auto &&generated_case = GENERATE(Catch::Generators::from_range(
-      std::begin(truecolor_bg_edge_cases), std::end(truecolor_bg_edge_cases)));
+  auto &&generated_case = GENERATE(Catch::Generators::from_range(std::begin(truecolor_bg_edge_cases), std::end(truecolor_bg_edge_cases)));
   auto *tc = &generated_case;
   char buffer[256];
   char *result = append_truecolor_bg(buffer, tc->r, tc->g, tc->b);
@@ -217,8 +211,7 @@ TEST_CASE("ansi_fast/ansi_rle_add_pixel_same_color", "[ansi_fast] [unit]") {
   REQUIRE((buffer[ctx.length - 1]) == ('B'));
 }
 
-TEST_CASE("ansi_fast/ansi_rle_add_pixel_different_color",
-          "[ansi_fast] [unit]") {
+TEST_CASE("ansi_fast/ansi_rle_add_pixel_different_color", "[ansi_fast] [unit]") {
   char buffer[256];
   ansi_rle_context_t ctx;
 
@@ -548,8 +541,7 @@ TEST_CASE("ansi_fast/rgb_to_16color_dithered_basic", "[ansi_fast] [unit]") {
   // Note: Error distribution depends on the actual color mapping
 }
 
-TEST_CASE("ansi_fast/rgb_to_16color_dithered_no_error_buffer",
-          "[ansi_fast] [unit]") {
+TEST_CASE("ansi_fast/rgb_to_16color_dithered_no_error_buffer", "[ansi_fast] [unit]") {
   uint8_t result;
 
   // Test dithering without error buffer
@@ -557,8 +549,7 @@ TEST_CASE("ansi_fast/rgb_to_16color_dithered_no_error_buffer",
   REQUIRE((result) == (9));
 }
 
-TEST_CASE("ansi_fast/rgb_to_16color_dithered_edge_cases",
-          "[ansi_fast] [unit]") {
+TEST_CASE("ansi_fast/rgb_to_16color_dithered_edge_cases", "[ansi_fast] [unit]") {
   rgb_error_t error_buffer[100];
   uint8_t result;
 
@@ -573,8 +564,7 @@ TEST_CASE("ansi_fast/rgb_to_16color_dithered_edge_cases",
                                    error_buffer); // Bottom edge
   REQUIRE((result) == (9));
 
-  result =
-      rgb_to_16color_dithered(255, 0, 0, 9, 9, 10, 10, error_buffer); // Corner
+  result = rgb_to_16color_dithered(255, 0, 0, 9, 9, 10, 10, error_buffer); // Corner
   REQUIRE((result) == (9));
 }
 
@@ -601,8 +591,7 @@ TEST_CASE("ansi_fast/rgb_to_16color_dithered_clamping", "[ansi_fast] [unit]") {
  * ============================================================================
  */
 
-TEST_CASE("ansi_fast/append_color_fg_for_mode_truecolor",
-          "[ansi_fast] [unit]") {
+TEST_CASE("ansi_fast/append_color_fg_for_mode_truecolor", "[ansi_fast] [unit]") {
   char buffer[256];
   char *result;
 
@@ -660,8 +649,7 @@ TEST_CASE("ansi_fast/append_color_fg_for_mode_invalid", "[ansi_fast] [unit]") {
   char buffer[256];
   char *result;
 
-  result = append_color_fg_for_mode(buffer, 255, 128, 64,
-                                    (terminal_color_mode_t)999);
+  result = append_color_fg_for_mode(buffer, 255, 128, 64, (terminal_color_mode_t)999);
 
   // Should return unchanged buffer (no color output)
   REQUIRE((result) == (buffer));
@@ -693,8 +681,7 @@ TEST_CASE("ansi_fast/performance_rle_generation", "[ansi_fast] [unit]") {
 
   // Add many pixels with varying colors
   for (int i = 0; i < 100; i++) {
-    ansi_rle_add_pixel(&ctx, i % 256, (i * 2) % 256, (i * 3) % 256,
-                       'A' + (i % 26));
+    ansi_rle_add_pixel(&ctx, i % 256, (i * 2) % 256, (i * 3) % 256, 'A' + (i % 26));
   }
 
   ansi_rle_finish(&ctx);

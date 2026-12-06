@@ -1,3 +1,13 @@
+/**
+ * @weakgroup video
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup video
+ */
+
 #pragma once
 
 #ifdef __cplusplus
@@ -17,3 +27,5 @@ char *rainbow_render_ansi_at(const char *frame, float seconds);
 asciichat_error_t test_pattern_render_at(struct test_pattern *pattern,
                                          int index, double time_ms,
                                          bool cadence);
+
+/** @} */

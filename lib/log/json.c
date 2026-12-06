@@ -1,7 +1,12 @@
 /**
- * @file json.c
+ * @file
  * @ingroup logging
  * @brief 📝 JSON structured logging output using yyjson
+ */
+
+/**
+ * @weakgroup logging
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -325,3 +330,5 @@ void log_json_async_safe(int fd, log_level_t level, const char *file, int line,
     platform_write_all(fd, (const uint8_t *)json_buffer, (size_t)written);
   }
 }
+
+/** @} */

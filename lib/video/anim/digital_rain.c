@@ -1,7 +1,12 @@
 /**
- * @file video/anim/digital_rain.c
+ * @file
  * @ingroup video
  * @brief Matrix-style digital rain effect implementation
+ */
+
+/**
+ * @weakgroup video
+ * @{
  */
 
 #include "backends.h"
@@ -543,3 +548,5 @@ char *digital_rain_render_at(digital_rain_t *rain, const char *frame,
   rain->first_frame = false;
   return output;
 }
+
+/** @} */

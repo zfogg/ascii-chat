@@ -1,7 +1,12 @@
 /**
- * @file lib/network/mdns/discovery.h
- * @brief Parallel mDNS and ACDS session discovery
+ * @weakgroup network_discovery
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup network_discovery
+ * @brief Parallel mDNS and ACDS session discovery
  *
  * Implements concurrent lookup on both mDNS (local LAN) and ACDS (internet
  * discovery) with "race to success" semantics - whichever discovery method
@@ -272,3 +277,5 @@ asciichat_error_t hex_to_pubkey(const char *hex_str,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

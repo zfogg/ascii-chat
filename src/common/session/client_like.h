@@ -1,5 +1,10 @@
 /**
- * @file client_like.h
+ * @weakgroup session
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup session
  * @brief Shared initialization and teardown for client-like modes (mirror,
  * client, discovery)
@@ -354,3 +359,5 @@ terminal_fd_reader_t *session_client_like_get_stdin_reader(void);
  */
 asciichat_error_t
 session_client_like_run(const session_client_like_config_t *config);
+
+/** @} */

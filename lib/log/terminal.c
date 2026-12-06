@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup logging
+ */
+
+/**
+ * @weakgroup logging
+ * @{
+ */
+
 #include <ascii-chat/log/log.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
@@ -8,3 +18,5 @@ int terminal_choose_log_fd(int level) {
     return STDERR_FILENO;
   return level >= LOG_WARN ? STDERR_FILENO : STDOUT_FILENO;
 }
+
+/** @} */

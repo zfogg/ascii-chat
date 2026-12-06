@@ -2,9 +2,12 @@
 #include <ascii-chat/video/ascii/output_buffer.h>
 
 /**
- * @file video/ascii.h
- * @brief 🖼️ ASCII Art Conversion and Output Interface
+ * @file
  * @ingroup video
+ */
+
+/**
+ * @brief 🖼️ ASCII Art Conversion and Output Interface
  * @addtogroup video
  * @{
  *

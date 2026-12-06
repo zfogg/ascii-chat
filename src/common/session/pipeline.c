@@ -2,9 +2,14 @@
 #include <ascii-chat/otel.h>
 #include <ascii-chat/stats/runtime.h>
 /**
- * @file session/pipeline.c
- * @brief Three-thread render pipeline implementation
+ * @file
  * @ingroup session
+ * @brief Three-thread render pipeline implementation
+ */
+
+/**
+ * @weakgroup session
+ * @{
  */
 
 #include "capture.h"
@@ -958,3 +963,5 @@ asciichat_error_t session_pipeline_destroy(session_pipeline_t *pipeline) {
   log_debug("[PIPELINE] Pipeline destroyed");
   return err;
 }
+
+/** @} */

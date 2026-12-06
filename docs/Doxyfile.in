@@ -151,6 +151,7 @@ INPUT_ENCODING         = UTF-8
 
 FILE_PATTERNS          = *.c \
                          *.h \
+                         *.h.in \
                          *.cpp \
                          *.hpp \
                          *.m \
@@ -160,13 +161,13 @@ FILE_PATTERNS          = *.c \
 # .dox files contain C-style documentation blocks. Explicitly map the
 # extension so the distro Doxygen used by GitHub Actions parses @page and
 # @ingroup commands instead of emitting only source-file pages.
-EXTENSION_MAPPING      = dox=C
+EXTENSION_MAPPING      = dox=C in=C
 
 RECURSIVE              = YES
 
 EXCLUDE_SYMLINKS       = NO
-EXCLUDE_SYMBOLS        =
-EXAMPLE_PATH           =
+EXCLUDE_SYMBOLS        = __attribute__
+EXAMPLE_PATH           = @ASCII_CHAT_SOURCE_DIR@/include/ascii-chat
 EXAMPLE_PATTERNS       =
 EXAMPLE_RECURSIVE      = NO
 IMAGE_PATH             = @ASCII_CHAT_SOURCE_DIR@/docs
@@ -312,6 +313,7 @@ SEARCH_INCLUDES        = YES
 INCLUDE_PATH           =
 INCLUDE_FILE_PATTERNS  =
 PREDEFINED             = ASCIICHAT_API= \
+                         __attribute__(x)= \
                          PACKED_ATTR= \
                          ALIGNED_ATTR(x)= \
                          ALIGNED_32= \

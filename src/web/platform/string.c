@@ -1,7 +1,12 @@
 /**
- * @file platform/wasm/string.c
+ * @file
+ * @ingroup wasm_platform
  * @brief String utility functions for WASM/Emscripten
- * @ingroup platform
+ */
+
+/**
+ * @weakgroup wasm_platform
+ * @{
  */
 
 #include <ascii-chat/asciichat_errno.h>
@@ -115,3 +120,5 @@ int platform_strncpy(char *dest, size_t dest_size, const char *src,
   dest[count] = '\0';
   return ASCIICHAT_OK;
 }
+
+/** @} */

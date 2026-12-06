@@ -1,3 +1,8 @@
+/**
+ * @file
+ * @ingroup platform
+ */
+
 /* Windows compatibility stub for unistd.h
  *
  * Provides POSIX-like definitions for Windows builds.

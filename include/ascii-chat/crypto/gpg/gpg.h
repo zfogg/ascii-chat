@@ -5,9 +5,12 @@ extern "C" {
 #endif
 
 /**
- * @file crypto/gpg/gpg.h
- * @brief GPG operations - main header
+ * @file
  * @ingroup crypto
+ */
+
+/**
+ * @brief GPG operations - main header
  * @addtogroup crypto
  * @{
  *

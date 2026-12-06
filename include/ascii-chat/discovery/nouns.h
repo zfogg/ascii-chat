@@ -1,6 +1,11 @@
 /**
- * @file discovery/nouns.h
- * @ingroup discovery
+ * @weakgroup acds_strings
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup acds_strings
  * @brief Wordlist and utilities for generating friendly session and client
  * names
  *
@@ -133,3 +138,5 @@ int generate_client_name(char *buffer, size_t buffer_size,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

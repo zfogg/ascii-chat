@@ -5,9 +5,12 @@ extern "C" {
 #endif
 
 /**
- * @file util/parsing.h
- * @brief 🔍 Safe Parsing Utilities
+ * @file
  * @ingroup util
+ */
+
+/**
+ * @brief 🔍 Safe Parsing Utilities
  * @addtogroup util
  * @{
  *

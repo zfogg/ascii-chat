@@ -1,6 +1,6 @@
 #include "connection_internal.h"
 /**
- * @file client/display.c
+ * @file
  * @ingroup client_display
  * @brief 💻 Client terminal display: TTY detection, frame rendering, and
  * interactive/stdout output routing
@@ -69,6 +69,11 @@
  * @author Zachary Fogg <me@zfo.gg>
  * @date September 2025
  * @version 2.0
+ */
+
+/**
+ * @weakgroup client_display
+ * @{
  */
 
 #include "../main.h" // Global exit API
@@ -380,3 +385,5 @@ void display_cleanup() {
   // Do not destroy it here - the framework will handle cleanup
   g_display_ctx = NULL;
 }
+
+/** @} */

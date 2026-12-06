@@ -5,9 +5,12 @@ extern "C" {
 #endif
 
 /**
- * @file crc32.h
+ * @file
+ * @ingroup network
+ */
+
+/**
  * @brief Hardware-Accelerated CRC32 Checksum Computation
- * @ingroup util
  * @addtogroup util
  * @{
  *

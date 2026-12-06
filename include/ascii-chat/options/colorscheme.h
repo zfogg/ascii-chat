@@ -1,7 +1,12 @@
 /**
- * @file lib/options/colorscheme.h
- * @brief Color scheme management system for ascii-chat
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Color scheme management system for ascii-chat
  *
  * Provides comprehensive color scheme support with theme-aware adaptation:
  * - Built-in color schemes (pastel, nord, solarized, dracula, gruvbox, monokai)
@@ -331,3 +336,5 @@ extern mutex_t g_colorscheme_mutex;
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

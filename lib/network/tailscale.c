@@ -1,6 +1,12 @@
 /**
- * @file network/tailscale.c
+ * @file
+ * @ingroup network
  * @brief Tailscale host identity helpers
+ */
+
+/**
+ * @weakgroup network
+ * @{
  */
 
 #include <ascii-chat/network/tailscale.h>
@@ -76,3 +82,5 @@ bool is_tailscale_host(const char *address) {
   return (is_numeric || is_short_hostname) &&
          address_resolves_to_tailscale(address, is_numeric);
 }
+
+/** @} */

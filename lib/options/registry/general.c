@@ -1,13 +1,18 @@
 /**
- * @file general.c
- * @brief General options
+ * @file
  * @ingroup options
+ * @brief General options
  *
  * General-purpose options including help, version, splash screen controls,
  * status screen controls, and keepawake settings.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 #include <options/registry/common.h>
@@ -226,3 +231,5 @@ const registry_entry_t g_general_entries[] = {
      NULL},
 
     REGISTRY_TERMINATOR()};
+
+/** @} */

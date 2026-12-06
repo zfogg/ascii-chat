@@ -1,7 +1,12 @@
 /**
- * @file platform/wasm/init.c
+ * @file
+ * @ingroup wasm_platform
  * @brief Platform initialization for WASM/Emscripten
- * @ingroup platform
+ */
+
+/**
+ * @weakgroup wasm_platform
+ * @{
  */
 
 #include <ascii-chat/asciichat_errno.h>
@@ -14,3 +19,5 @@ int platform_init(void) {
 void platform_destroy(void) {
   // No cleanup needed for WASM
 }
+
+/** @} */

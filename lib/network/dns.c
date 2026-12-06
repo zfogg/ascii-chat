@@ -1,6 +1,7 @@
 #include <ascii-chat/util/url.h>
 /**
- * @file network/dns.c
+ * @file
+ * @ingroup network
  * @brief DNS resolution utilities implementation
  */
 

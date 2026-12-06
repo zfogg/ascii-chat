@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup tui
+ */
+
+/**
+ * @weakgroup tui
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define TUI_TOO_SMALL_DIMENSIONS_BUFFER_SIZE 96
@@ -47,3 +56,5 @@ void ui_too_small_render(frame_buffer_t *buffer, terminal_size_t actual,
   size_t length = ui_too_small_format(output, sizeof(output), actual, minimum);
   frame_buffer_append(buffer, output, length);
 }
+
+/** @} */

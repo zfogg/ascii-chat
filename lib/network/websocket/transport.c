@@ -10,7 +10,8 @@
 #include <ascii-chat/util/url.h>
 #include <recast/defer.h>
 /**
- * @file network/websocket/transport.c
+ * @file
+ * @ingroup network
  * @brief WebSocket transport implementation for ACIP protocol
  *
  * Implements the acip_transport_t interface for WebSocket connections.
@@ -37,6 +38,11 @@
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date February 2026
+ */
+
+/**
+ * @weakgroup network
+ * @{
  */
 
 #include <ascii-chat/buffer.h>
@@ -2067,3 +2073,5 @@ acip_websocket_server_transport_create(const char *name, struct lws *wsi,
   }
   return transport;
 }
+
+/** @} */

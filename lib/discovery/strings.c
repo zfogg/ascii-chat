@@ -1,5 +1,6 @@
 /**
- * @file discovery/strings.c
+ * @file
+ * @ingroup acds_strings
  * @brief Session string generation and validation implementation
  *
  * This module generates memorable session strings in the format:
@@ -7,6 +8,11 @@
  *
  * It maintains cached hashtables of adjectives and nouns for fast O(1)
  * validation, ensuring session strings only contain real words.
+ */
+
+/**
+ * @weakgroup acds_strings
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -388,3 +394,5 @@ bool is_session_string(const char *str) {
   log_dev("Valid session string: %s", str);
   return true;
 }
+
+/** @} */

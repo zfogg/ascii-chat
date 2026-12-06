@@ -9,9 +9,16 @@
 #include <ascii-chat/common/limits.h>
 #include <ascii-chat/otel.h>
 /**
- * @file nat/upnp.c
+ * @file
+ * @ingroup nat
  * @brief Router mapping lifecycle for TCP listeners and UDP transports.
  */
+
+/**
+ * @weakgroup nat
+ * @{
+ */
+
 #include <stdlib.h>
 #include <string.h>
 
@@ -408,3 +415,5 @@ asciichat_error_t nat_upnp_get_address(const nat_upnp_context_t *ctx,
   }
   return ASCIICHAT_OK;
 }
+
+/** @} */

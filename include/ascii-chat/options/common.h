@@ -1,7 +1,12 @@
 /**
- * @file common.h
- * @brief Common utilities and helpers for option parsing across all modes
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Common utilities and helpers for option parsing across all modes
  *
  * This module provides shared utilities used by the entire options system:
  * - Validators for numeric ranges, file existence, formats (IP, port, etc.)
@@ -651,3 +656,5 @@ asciichat_error_t options_extract_seed(int *argc, char **argv);
 #endif
 
 #endif // OPTIONS_COMMON_H
+
+/** @} */

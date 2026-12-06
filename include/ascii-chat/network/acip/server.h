@@ -1,8 +1,13 @@
+/**
+ * @weakgroup acip
+ * @{
+ */
+
 #include <ascii-chat/network/compression.h>
 /**
- * @file network/acip/server.h
- * @brief ACIP server-side protocol API
+ * @file
  * @ingroup acip
+ * @brief ACIP server-side protocol API
  *
  * Server-side API for ascii-chat protocol.
  * Provides functions for:
@@ -115,3 +120,5 @@ asciichat_error_t acip_send_server_state(acip_transport_t *transport,
 #endif
 
 #endif // NETWORK_ACIP_SERVER_H
+
+/** @} */

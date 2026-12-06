@@ -1,12 +1,14 @@
 /**
+ * @file
+ * @ingroup buffer_sizes
+ */
+
+/**
  * @defgroup buffer_sizes Buffer Sizes
- * @ingroup module_core
+ * @ingroup common
  * @brief Standard buffer size constants
  *
- * @file buffer_sizes.h
  * @brief Common buffer size definitions
- * @ingroup buffer_sizes
- * @addtogroup buffer_sizes
  * @{
  */
 

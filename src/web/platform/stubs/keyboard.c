@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup wasm_platform
+ */
+
+/**
+ * @weakgroup wasm_platform
+ * @{
+ */
+
 #include <libplatform/keyboard.h>
 
 bool keyboard_request_background(void) { return false; }
@@ -16,3 +26,5 @@ keyboard_read_line_interactive(keyboard_line_edit_opts_t *) {
 void keyboard_destroy(void) {
   // No-op - no keyboard to destroy in WASM
 }
+
+/** @} */

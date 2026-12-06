@@ -1,5 +1,11 @@
 /**
- * @file layout.h
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup options
  * @brief Two-column layout helpers for help text and option formatting
  *
  * Provides reusable functions for formatting two-column layouts with proper
@@ -77,3 +83,5 @@ void layout_print_two_column_row(FILE *stream, const char *first_column,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

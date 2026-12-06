@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file util/bits.h
- * @brief 🔢 Bit Manipulation Utilities
+ * @file
  * @ingroup util
+ */
+
+/**
+ * @brief 🔢 Bit Manipulation Utilities
  * @addtogroup util
  * @{
  *

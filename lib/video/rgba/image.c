@@ -1,8 +1,13 @@
 /**
- * @file video/image.c
- * @ingroup video
+ * @file
+ * @ingroup video_frame
  * @brief 🖨️ Image processing: format detection, decoding, scaling, and pixel
  * format conversion
+ */
+
+/**
+ * @weakgroup video_frame
+ * @{
  */
 
 #include <limits.h>
@@ -284,3 +289,5 @@ void precalc_rgb_palettes(const float red, const float green,
     GRAY[n] = (unsigned short)n;
   }
 }
+
+/** @} */

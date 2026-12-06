@@ -49,6 +49,11 @@
  * aggregation/publication runs only with the full Test Suite matrix, because its
  * validator requires all seven reports; automatic runs retain individual reports.
  *
+ * The macOS CLI release audit allows Apple system libraries and rejects
+ * Homebrew dylibs. Each macOS and Windows job also checks the executable
+ * extracted from its runtime archive on the matching runner. The development
+ * SDK declares its link requirements through CMake and pkg-config.
+ *
  * Release and website deployment workflows retain their separate publication
  * policies. Manual full validation is a user decision; agents do not need a new
  * instruction or special PR label.

@@ -1,5 +1,11 @@
 /**
- * @file client/webrtc.h
+ * @weakgroup client_connection
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup client_connection
  * @brief Client-side WebRTC signaling callback implementations
  *
  * Provides callback functions for sending SDP/ICE via ACDS when the peer
@@ -31,6 +37,10 @@
 #include <ascii-chat/network/acip/transport.h>
 #include <ascii-chat/network/webrtc/peer_manager.h>
 #include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /**
  * @brief Get signaling callbacks for WebRTC peer manager
@@ -72,8 +82,7 @@ void webrtc_set_acds_transport(acip_transport_t *transport);
  * @note This is called automatically when joining ACDS session.
  * @note Callbacks will fail with ERROR_INVALID_STATE if IDs are not set.
  */
-void webrtc_set_session_context(const uint8_t session_id[SESSION_ID_SIZE],
-                                const uint8_t participant_id[SESSION_ID_SIZE]);
+void webrtc_set_session_context(const uint8_t session_id[SESSION_ID_SIZE], const uint8_t participant_id[SESSION_ID_SIZE]);
 
 /**
  * @brief Set the WebRTC data channel transport
@@ -109,3 +118,9 @@ acip_transport_t *webrtc_get_transport(void);
  *       should be done by caller before calling this
  */
 void webrtc_cleanup_transport(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+/** @} */

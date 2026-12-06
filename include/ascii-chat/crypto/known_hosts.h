@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file crypto/known_hosts.h
- * @brief Known hosts management for MITM attack prevention
+ * @file
  * @ingroup crypto
+ */
+
+/**
+ * @brief Known hosts management for MITM attack prevention
  * @addtogroup crypto
  * @{
  *

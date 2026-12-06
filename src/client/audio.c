@@ -6,7 +6,7 @@
 #include <ascii-chat/network/errors.h>
 #include <ascii-chat/otel.h>
 /**
- * @file client/audio.c
+ * @file
  * @ingroup client_audio
  * @brief 🔊 Client audio management: capture thread, sample processing, and
  * playback coordination
@@ -77,6 +77,11 @@
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date 2025
+ */
+
+/**
+ * @weakgroup client_audio
+ * @{
  */
 
 #include "../main.h" // Global exit API
@@ -1398,3 +1403,5 @@ int audio_decode_opus(client_connection_t *connection, const uint8_t *opus_data,
  * @ingroup client_audio
  */
 audio_context_t *audio_get_context(void) { return &g_audio_context; }
+
+/** @} */

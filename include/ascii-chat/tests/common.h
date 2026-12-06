@@ -5,9 +5,12 @@
 #endif
 
 /**
- * @file tests/common.h
- * @brief Common test utilities and environment detection
+ * @file
  * @ingroup testing
+ */
+
+/**
+ * @brief Common test utilities and environment detection
  * @addtogroup testing
  * @{
  *

@@ -1,6 +1,12 @@
 /**
- * @file lib/session/session_log_buffer.c
+ * @file
+ * @ingroup session
  * @brief Thread-safe circular log buffer for session screens
+ */
+
+/**
+ * @weakgroup session
+ * @{
  */
 
 #include <ascii-chat/common.h>
@@ -142,3 +148,5 @@ size_t session_log_buffer_get_recent(session_log_buffer_t *buf,
   mutex_unlock(&buf->mutex);
   return count;
 }
+
+/** @} */
