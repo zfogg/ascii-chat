@@ -684,6 +684,7 @@ if(BUILD_WEB)
 
   include("${CMAKE_SOURCE_DIR}/cmake/targets/Wasm.cmake")
   asciichat_add_wasm_targets("${WASM_BUILD_DIR}")
+  add_dependencies(web ascii-chat-template-browser)
   message(STATUS "WASM targets configured:")
   message(STATUS "  mirror-web - Build mirror mode WASM")
   message(STATUS "  client-web - Build client mode WASM")
