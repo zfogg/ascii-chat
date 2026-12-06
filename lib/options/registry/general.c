@@ -17,11 +17,11 @@
 
 #include <raplace/help.inc>
 #include <options/registry/common.h>
+#include <options/registry/metadata.h>
 
 // ============================================================================
 // GENERAL CATEGORY - General-purpose options
 // ============================================================================
-
 
 const registry_entry_t g_general_entries[] = {
     {.long_name = "server",

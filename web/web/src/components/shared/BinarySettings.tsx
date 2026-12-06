@@ -469,7 +469,8 @@ export function BinarySettings({
                 value={config.renderer ?? "glyph"}
                 onChange={(e) =>
                   updateConfig({
-                    renderer: e.target.value as (typeof rendererChoices)[number][0],
+                    renderer: e.target
+                      .value as (typeof rendererChoices)[number][0],
                   })
                 }
                 disabled={disabled}
