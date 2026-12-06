@@ -28,6 +28,9 @@ get_filename_component(
   ASCII_CHAT_BINARY_DIR "${ASCII_CHAT_BINARY_DIR}"
   ABSOLUTE)
 
+include("${ASCII_CHAT_SOURCE_DIR}/cmake/init/Raplace.cmake")
+asciichat_configure_templates("${ASCII_CHAT_SOURCE_DIR}")
+
 find_package(Doxygen REQUIRED)
 find_package(Git QUIET)
 
@@ -122,6 +125,7 @@ set(GENERATE_HTML "YES")
 set(GENERATE_MAN "NO")
 set(CUSTOM_THEME_FILENAME
     "${CMAKE_CURRENT_BINARY_DIR}/custom-theme-${ASCII_CHAT_DOC_SHA}.css")
+set(DOC_ACDS_TOPIC "${ASCIICHAT_OPTION_OUTPUT}/docs/topics/acds.dox")
 set(DOC_HEADER_SOURCE "${ASCII_CHAT_SOURCE_DIR}/docs/header.html")
 set(DOC_HEADER_OUT "${CMAKE_CURRENT_BINARY_DIR}/header.html")
 
@@ -172,6 +176,8 @@ add_custom_target(
   WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}"
   COMMENT "Generating HTML documentation with Doxygen"
   VERBATIM)
+
+add_dependencies(docs-html ascii-chat-template)
 
 if(ASCIICHAT_DOCS_STANDALONE)
   add_custom_target(

@@ -175,7 +175,7 @@ function sourceHash() {
         continue;
       }
       if (entry.isDirectory()) walk(path);
-      else if (/\.(c|cpp|h|cmake|txt|in)$/.test(entry.name)) {
+      else if (/\.(c|cpp|h|cmake|txt|in|j2)$/.test(entry.name)) {
         digest.update(relative(repo, path).replaceAll("\\", "/"));
         digest.update(readFileSync(path, "utf8").replaceAll("\r\n", "\n"));
       }
@@ -187,15 +187,21 @@ function sourceHash() {
     "lib",
     "include",
     "cmake",
+    "template/ascii-chat",
+    "template/raplace",
   ]) {
     walk(resolve(repo, directory));
   }
-  digest.update(
-    readFileSync(resolve(repo, "CMakeLists.txt"), "utf8").replaceAll(
-      "\r\n",
-      "\n",
-    ),
-  );
+  const config = readdirSync(resolve(repo, ".raplace"), { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".toml"))
+    .map((entry) => ".raplace/" + entry.name)
+    .sort();
+  for (const file of [".gitmodules", "CMakeLists.txt", ...config]) {
+    digest.update(file);
+    digest.update(
+      readFileSync(resolve(repo, file), "utf8").replaceAll("\r\n", "\n"),
+    );
+  }
   return digest.digest("hex");
 }
 

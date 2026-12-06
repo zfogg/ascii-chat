@@ -14,6 +14,7 @@
  * @{
  */
 
+#include <raplace/help.inc>
 #include <options/registry/common.h>
 
 // ============================================================================
@@ -27,7 +28,7 @@ const registry_entry_t g_database_entries[] = {
      offsetof(options_t, discovery_database_path),
      "",
      0,
-     "Path to SQLite database for discovery session storage.",
+     OPTION_HELP_DATABASE_DATABASE,
      "DATABASE",
      NULL,
      false,

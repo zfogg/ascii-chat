@@ -1766,3 +1766,9 @@ else()
       "${Red}CPack:${ColorReset} Package generation disabled (set USE_CPACK=ON to enable)"
   )
 endif()
+
+install(
+  FILES "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/options/value.h"
+  "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/options/service.h"
+  DESTINATION include/ascii-chat/options
+  COMPONENT Development)

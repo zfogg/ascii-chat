@@ -46,6 +46,8 @@ extern const char *g_color_filter_descs[];
 // Palette metadata
 extern const char *g_palette_values[];
 extern const int g_palette_integers[];
+extern const char *g_palette_alias_values[];
+extern const int g_palette_alias_integers[];
 extern const char *g_palette_descs[];
 
 // Render mode metadata
@@ -79,6 +81,12 @@ extern const char *g_speakers_examples[];
 extern const char *g_seek_examples[];
 
 extern const char *g_completion_shell_values[];
+extern const char *renderer_values[];
+extern const int renderer_integers[];
+extern const char *renderer_descriptions[];
+extern const char *pattern_values[];
+extern const char *g_mcp_transport_values[];
+
 
 #ifdef __cplusplus
 }

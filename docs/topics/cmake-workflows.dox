@@ -98,4 +98,36 @@
  * Authored code atlas files under `web/openai-sites/code-atlas/dist/` remain
  * eligible for formatting. Malva formats CSS embedded in markup. Git checks
  * out `.sh` files with LF line endings on every platform.
- */
+ *
+ * @section cmake_workflows_option_catalog Shared option catalog
+
+ * The TOML files in @c .raplace/ define the option catalog shared by the CLI,
+ * WASM and browser. Edit @c palette.toml for palettes, @c help.toml for CLI
+ * help and browser tooltips, or @c terminal.toml, @c audio.toml and
+ * @c command.toml for the corresponding enum values. Common spellings live
+ * in @c constant.toml. Add files under @c .raplace/ as the catalog grows.
+ * Raplace reads @c config.toml first when present and sorts the remaining TOML
+ * filenames by a keyed hash. The <a href="https://github.com/zfogg/raplace/blob/main/docs/config-file-reference.md">Raplace configuration file reference</a>
+ * describes the available keys and merge rules.
+ *
+ * CMake builds the host Raplace tool from @c deps/raplace with Cargo and
+ * renders the catalog during configure and build. Native and WASM builds
+ * keep separate archives and indexes under their build directories. Select
+ * a prebuilt host tool with @c -DASCIICHAT_RAPLACE_EXECUTABLE=/path/to/raplace.
+ *
+ * Native builds require Rust and Cargo 1.89 or newer unless a prebuilt host
+ * Raplace executable is supplied. The Makefile renders the CMake inputs
+ * before configure. Direct CMake configure performs the same bootstrap.
+ * The build writes compiled inputs and the Doxygen ACDS topic to the build
+ * directory. Changes to option data only recompile affected consumers.
+ *
+ * Run @c make @c templates after editing catalog data to refresh the checked-in
+ * TypeScript, HTML, Rust, and Python snapshots. From a website package,
+ * @c vp @c run @c template updates the web snapshots without an SDK or WASM
+ * build. CI compares each snapshot to a fresh render.
+ *
+ * The ports, discovery host, and key URLs live in @c service.toml. The discovery
+ * site imports the public SSH key from @c deploy/crypto/discovery-ssh-ed25519.pub.
+ * Deployments can still supply an explicit SSH key. Core trust and GPG key
+ * handling continue through the existing key-loading paths.
+*/

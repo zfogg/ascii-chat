@@ -234,6 +234,7 @@
 
 #pragma once
 
+#include <ascii-chat/options/service.h>
 #include <ascii-chat/video/anim/fft.h>
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -624,24 +625,14 @@ typedef enum {
 #define OPT_ENDPOINT_DISCOVERY_SERVICE "localhost"
 #endif
 
-/** @brief Default TCP port for client/server communication (string) */
-#define OPT_PORT_DEFAULT "27224"
 
-/** @brief Default TCP port for client/server communication (integer) */
-#define OPT_PORT_INT_DEFAULT 27224
 
-/** @brief Default WebSocket port for server mode (integer) */
-#define OPT_WEBSOCKET_PORT_SERVER_DEFAULT 27226
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/** @brief Default WebSocket port for discovery-service mode (integer) */
-#define OPT_WEBSOCKET_PORT_ACDS_DEFAULT 27227
 
-/** MCP HTTP listener port. */
-#define OPT_MCP_PORT_DEFAULT 27228
 #define OPT_MCP_TRANSPORT_DEFAULT "stdio"
 #define HTTP_RENDERER_MAX_OUTPUT_DEFAULT 1000000000u
 #define HTTP_RENDERER_MAX_INLINE_OUTPUT_DEFAULT 500000u
@@ -666,11 +657,7 @@ extern "C" {
 /** @brief Default ACDS registration flag (false = disabled) */
 #define OPT_ACDS_DEFAULT false
 
-/** @brief Default ACDS discovery service port (integer) */
-#define OPT_ACDS_PORT_INT_DEFAULT 27225
 
-/** @brief Default ACDS discovery service port (string) */
-#define OPT_ACDS_PORT_DEFAULT "27225"
 
 /** @brief Default ACDS expose IP flag (false = private by default) */
 #define OPT_ACDS_EXPOSE_IP_DEFAULT false

@@ -328,7 +328,7 @@ macro(create_ascii_chat_module MODULE_NAME MODULE_SRCS)
   endif()
 
   # Version dependency
-  add_dependencies(${MODULE_NAME} generate_version)
+  add_dependencies(${MODULE_NAME} generate_version ascii-chat-template)
 
   # Include paths
   target_include_directories(
@@ -337,6 +337,7 @@ macro(create_ascii_chat_module MODULE_NAME MODULE_SRCS)
       $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/include>
       # Public headers during build
       $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/generated>
+      $<BUILD_INTERFACE:${ASCIICHAT_OPTION_OUTPUT}>
       # Generated headers during build
       $<INSTALL_INTERFACE:include> # Installed headers (relative to prefix)
   )

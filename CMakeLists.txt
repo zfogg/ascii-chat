@@ -93,6 +93,11 @@ message(
 # =============================================================================
 # Initialization
 # =============================================================================
+if(NOT ASCIICHAT_FORMAT_ONLY)
+  include("${CMAKE_SOURCE_DIR}/cmake/init/Raplace.cmake")
+  asciichat_configure_templates("${CMAKE_SOURCE_DIR}")
+  include("${ASCIICHAT_OPTION_OUTPUT}/raplace/service.cmake")
+endif()
 include(${CMAKE_SOURCE_DIR}/cmake/ProjectConstants.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/init/Init.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/init/Options.cmake)
@@ -684,6 +689,7 @@ if(BUILD_WEB)
         "${WASM_SOURCE_DIR}"
         -DCMAKE_TOOLCHAIN_FILE=${EMSCRIPTEN_TOOLCHAIN_FILE}
         -DFETCHCONTENT_BASE_DIR=${WEB_FETCHCONTENT_BASE_DIR}
+        "-DASCIICHAT_RAPLACE_EXECUTABLE=${ASCIICHAT_RAPLACE_HOST}"
         -DASCIICHAT_DEPS_CACHE_ROOT=${ASCIICHAT_DEPS_CACHE_ROOT}
         -DASCIICHAT_DEPS_CACHE_DIR=${WEB_DEPS_CACHE_DIR}
         -DPARENT_CMAKE_BINARY_DIR=${CMAKE_BINARY_DIR}

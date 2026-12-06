@@ -27,6 +27,7 @@
 #include <ascii-chat/util/string.h>
 #include <ascii-chat/util/time.h>               // For SEC_PER_HOUR, SEC_PER_MIN
 #include <ascii-chat/video/rgba/color_filter.h> // For color_filter_from_cli_name()
+#include "../registry/metadata.h"
 #include <ctype.h>
 #include <stddef.h>
 #include <stdlib.h>
@@ -376,49 +377,17 @@ bool parse_palette_type(const char *arg, void *dest, char **error_msg) {
   char lower[OPTIONS_PARSING_PARSERS_LOWER_BUFFER_SIZE];
   to_lower(arg, lower, sizeof(lower));
 
-  // Standard palette
-  if (strcmp(lower, OPT_PALETTE_STANDARD) == 0 || strcmp(lower, "std") == 0 ||
-      strcmp(lower, "0") == 0) {
-    *palette_type = PALETTE_STANDARD;
-    return true;
+  for (size_t i = 0; g_palette_values[i]; ++i) {
+    if (strcmp(lower, g_palette_values[i]) == 0) {
+      *palette_type = (palette_type_t)g_palette_integers[i];
+      return true;
+    }
   }
-
-  // Blocks palette
-  if (strcmp(lower, OPT_PALETTE_BLOCKS) == 0 || strcmp(lower, "block") == 0 ||
-      strcmp(lower, "1") == 0) {
-    *palette_type = PALETTE_BLOCKS;
-    return true;
-  }
-
-  // Digital palette
-  if (strcmp(lower, OPT_PALETTE_DIGITAL) == 0 || strcmp(lower, "dig") == 0 ||
-      strcmp(lower, "2") == 0) {
-    *palette_type = PALETTE_DIGITAL;
-    return true;
-  }
-
-  // Minimal palette
-  if (strcmp(lower, OPT_PALETTE_MINIMAL) == 0 || strcmp(lower, "min") == 0 ||
-      strcmp(lower, "3") == 0) {
-    *palette_type = PALETTE_MINIMAL;
-    return true;
-  }
-
-  // Cool palette
-  if (strcmp(lower, OPT_PALETTE_COOL) == 0 || strcmp(lower, "4") == 0) {
-    *palette_type = PALETTE_COOL;
-    return true;
-  }
-
-  if (strcmp(lower, OPT_PALETTE_BRAILLE) == 0 || strcmp(lower, "5") == 0) {
-    *palette_type = PALETTE_BRAILLE;
-    return true;
-  }
-
-  // Custom palette
-  if (strcmp(lower, OPT_PALETTE_CUSTOM) == 0 || strcmp(lower, "6") == 0) {
-    *palette_type = PALETTE_CUSTOM;
-    return true;
+  for (size_t i = 0; g_palette_alias_values[i]; ++i) {
+    if (strcmp(lower, g_palette_alias_values[i]) == 0) {
+      *palette_type = (palette_type_t)g_palette_alias_integers[i];
+      return true;
+    }
   }
 
   // Invalid value - suggest closest match

@@ -43,8 +43,9 @@ set(PROJECT_MAINTAINER_FALLBACK "${PROJECT_NAME_FULL} <${PROJECT_AUTHOR_EMAIL}>"
 # Project URLs
 # =============================================================================
 
-set(PROJECT_HOMEPAGE_URL "https://www.ascii-chat.com"
-    CACHE STRING "Project homepage")
+if(NOT DEFINED PROJECT_HOMEPAGE_URL)
+  set(PROJECT_HOMEPAGE_URL "${ASCIICHAT_PROJECT_HOMEPAGE_URL}")
+endif()
 set(PROJECT_REPOSITORY_URL
     "https://github.com/${PROJECT_AUTHOR_USERNAME}/${PROJECT_NAME_FULL}"
     CACHE STRING "Source repository URL")

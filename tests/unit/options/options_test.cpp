@@ -143,7 +143,7 @@ TEST_CASE("options::default_values", "[options] [unit]") {
   REQUIRE((opts->auto_width) == (1));
   REQUIRE((opts->auto_height) == (1));
   REQUIRE(std::strcmp((opts->address), ("localhost")) == 0);
-  REQUIRE((opts->port) == (27224));
+  REQUIRE(opts->port == OPT_PORT_INT_DEFAULT);
   REQUIRE((opts->webcam_index) == (0));
   REQUIRE((opts->flip_x) == (true));
   REQUIRE((opts->color_mode) == (COLOR_MODE_AUTO));

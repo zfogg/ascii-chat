@@ -1,3 +1,4 @@
+import { service } from "@ascii-chat/shared/utils";
 import { getConnectionSecurityLines } from "../network/connectionSecurity";
 import { ConnectionState } from "../wasm/client";
 import { LOCKED_SETTINGS_HELP } from "./lockedSettings";
@@ -105,7 +106,7 @@ export function ConnectionPanelModal({
               type="text"
               value={serverUrl}
               onChange={(e) => onServerUrlChange(e.target.value)}
-              placeholder="ws://localhost:27226"
+              placeholder={`ws://localhost:${service.serverWebSocketPort}`}
               disabled={settingsDisabled}
               className="w-full px-3 py-2 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg font-mono focus:outline-none focus:border-terminal-4 disabled:opacity-50"
             />

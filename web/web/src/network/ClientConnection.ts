@@ -1,3 +1,4 @@
+import { service } from "@ascii-chat/shared/utils";
 import { serializeClientInitialization } from "./ClientInitialization";
 import { OutboundQueue } from "./OutboundQueue";
 /**
@@ -179,7 +180,7 @@ export class ClientConnection {
     const serverResult = processClientEvent({
       type: "set-server",
       host: url.hostname,
-      port: parseInt(url.port) || (url.protocol === "wss:" ? 443 : 27226),
+      port: parseInt(url.port) || (url.protocol === "wss:" ? 443 : service.serverWebSocketPort),
     });
     if (serverResult.code) {
       throwWasmError(serverResult.code, "Failed to set server address");

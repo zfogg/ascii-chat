@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "template": "cmake -DSCOPE=web -P ../cmake/tools/Template.cmake",
     "dev": "pnpm -r --filter './www' --filter './discovery' --filter './web' run dev",
     "build": "pnpm -r run build",
     "build:shared": "pnpm --filter '@ascii-chat/shared' run build",

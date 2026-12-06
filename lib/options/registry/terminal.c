@@ -15,6 +15,7 @@
  * @{
  */
 
+#include <raplace/help.inc>
 #include <ascii-chat/tui/too_small.h>
 #include <options/registry/common.h>
 #include <options/registry/metadata.h>
@@ -32,9 +33,7 @@ const registry_entry_t g_terminal_entries[] = {
      offsetof(options_t, width),
      &default_width_value,
      sizeof(int),
-     "Terminal width in characters. Can be controlled using $COLUMNS. By "
-     "default your terminal width is detected at "
-     "runtime and this value is updated automatically.",
+     OPTION_HELP_TERMINAL_WIDTH,
      "TERMINAL",
      NULL,
      false,
@@ -54,9 +53,7 @@ const registry_entry_t g_terminal_entries[] = {
      offsetof(options_t, height),
      &default_height_value,
      sizeof(int),
-     "Terminal height in characters. Can be controlled using $ROWS. By default "
-     "your terminal height is detected at "
-     "runtime and this value is updated automatically.",
+     OPTION_HELP_TERMINAL_HEIGHT,
      "TERMINAL",
      NULL,
      false,
@@ -76,11 +73,7 @@ const registry_entry_t g_terminal_entries[] = {
      offsetof(options_t, color_mode),
      &default_color_mode_value,
      sizeof(terminal_color_mode_t),
-     "Terminal color level (auto, none, 16, 256, truecolor). This controls "
-     "what ANSI escape codes ascii-chat will use "
-     "for console logging and display output if color is enabled. Press 'c' "
-     "during rendering to cycle. See also "
-     "--color.",
+     OPTION_HELP_TERMINAL_COLOR_MODE,
      "TERMINAL",
      NULL,
      false,
@@ -101,8 +94,7 @@ const registry_entry_t g_terminal_entries[] = {
      0,
      NULL,
      0,
-     "Show detected terminal capabilities and exit (useful for debugging and "
-     "scripting).",
+     OPTION_HELP_TERMINAL_SHOW_CAPABILITIES,
      "TERMINAL",
      NULL,
      false,
@@ -120,8 +112,7 @@ const registry_entry_t g_terminal_entries[] = {
      offsetof(options_t, force_utf8),
      &default_force_utf8_value,
      sizeof(int),
-     "UTF-8 support setting: 'auto' (default, auto-detect), 'true' (force "
-     "UTF-8 on), or 'false' (force UTF-8 off).",
+     OPTION_HELP_TERMINAL_UTF8,
      "TERMINAL",
      NULL,
      false,
@@ -142,8 +133,7 @@ const registry_entry_t g_terminal_entries[] = {
      offsetof(options_t, strip_ansi),
      &default_strip_ansi_value,
      sizeof(bool),
-     "Strip ANSI escape sequences from output before printing. Useful for "
-     "scripting and debugging.",
+     OPTION_HELP_TERMINAL_STRIP_ANSI,
      "TERMINAL",
      NULL,
      false,
@@ -161,9 +151,7 @@ const registry_entry_t g_terminal_entries[] = {
      offsetof(options_t, color),
      &default_color_value,
      sizeof(int),
-     "Color output setting: 'auto' (default, smart detection), 'true' (force "
-     "colors on), or 'false' (force colors "
-     "off).",
+     OPTION_HELP_TERMINAL_COLOR,
      "TERMINAL",
      NULL,
      false,

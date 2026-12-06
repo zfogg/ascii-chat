@@ -41,12 +41,12 @@ jobs:
         with:
           fetch-depth: 0
           fetch-tags: true
-          # Only the documentation theme is needed; do not initialize native
+          # Only the documentation theme and Raplace are needed; skip native
           # dependency submodules or their nested build graph.
           submodules: false
 
-      - name: Checkout documentation theme
-        run: git submodule update --init --depth 1 deps/doxygen-awesome-css
+      - name: Checkout documentation dependencies
+        run: git submodule update --init --depth 1 deps/doxygen-awesome-css deps/raplace
 
       - name: Install documentation tools
         run: |

@@ -1,4 +1,5 @@
 import { CodeBlock, Heading } from "@ascii-chat/shared/components";
+import { service } from "@ascii-chat/shared/utils";
 
 export default function SelfHostingSection() {
   return (
@@ -19,7 +20,7 @@ export default function SelfHostingSection() {
       </p>
       <CodeBlock language="bash">
         {`# Start your own ACDS server with SSH and GPG keys
-ascii-chat discovery-service 0.0.0.0 :: --port 27225 \\
+ascii-chat discovery-service 0.0.0.0 :: --port ${service.acdsPort} \\
   --key ~/.ssh/id_ed25519 \\
   --key gpg:YOUR_GPG_KEY_ID
 
@@ -29,7 +30,7 @@ ascii-chat server --key gpg:SERVER_GPG_KEY_ID
 # Client connects with explicit ACDS trust and authenticates with SSH key
 ascii-chat session-name \\
   --discovery-service your-acds.example.com \\
-  --discovery-service-key https://your-acds.example.com/key.pub \\
+  --discovery-service-key https://your-acds.example.com${service.sshKeyPath} \\
   --key ~/.ssh/id_ed25519 \\
   --server-key gpg:SERVER_GPG_KEY_ID`}
       </CodeBlock>

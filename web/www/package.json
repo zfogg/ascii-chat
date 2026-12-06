@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "template": "cmake -DSCOPE=web -P ../../cmake/tools/Template.cmake",
     "dev": "concurrently 'ls api.ts | entr -dr vp dev --port 5173 | tee vp-dev.log' 'node api.ts | tee api.log' 'scripts/manpage-watch.sh'",
     "api": "node api.ts",
     "start": "concurrently \"vp dev --port 5173\" \"node api.ts\"",

@@ -1,0 +1,17 @@
+# Public endpoints and default listener ports shared by clients, websites and docs.
+[value.service]
+project_homepage = "https://www.ascii-chat.com"
+acip_port = 27224
+acds_port = 27225
+server_websocket_port = 27226
+acds_websocket_port = 27227
+mcp_port = 27228
+acds_host = "discovery-service.ascii-chat.com"
+discovery_site = "https://discovery.ascii-chat.com"
+ssh_key_path = "/key.pub"
+gpg_key_path = "/key.gpg"
+stun_port = 3478
+stun_tls_port = 5349
+
+[import]
+discovery_public_key = "deploy/crypto/discovery-ssh-ed25519.pub"

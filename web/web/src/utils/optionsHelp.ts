@@ -1,57 +1,31 @@
-/**
- * Wrapper for options_get_help_text() C API
- *
- * Provides TypeScript bindings to the C function that retrieves
- * help text for CLI options based on mode.
- */
+import { optionHelp } from "@ascii-chat/shared/wasm/options";
 
-import { getMirrorModule } from "@ascii-chat/shared/wasm";
-import { getClientWasmModule } from "../wasm/client";
-
-/**
- * ASCII-chat mode constants (must match C definitions)
- */
 export enum AsciiChatMode {
   SERVER = 0,
   CLIENT = 1,
   MIRROR = 2,
   DISCOVERY_SERVICE = 3,
   DISCOVERY = 4,
-  INVALID = 5,
+  MCP_SERVER = 5,
+  API_SERVER = 6,
+  INVALID = 7,
 }
 
-/**
- * Get help text for an option in a specific mode
- * @param mode The mode (use AsciiChatMode enum)
- * @param optionName The long name of the option (e.g., "color-mode", "fps")
- * @returns Help text string, or null if option doesn't apply to mode
- */
 export function getHelpText(
   mode: AsciiChatMode,
   optionName: string,
 ): string | null {
-  try {
-    const module = getMirrorModule() ?? getClientWasmModule();
-    if (!module) {
-      console.warn("WASM module not loaded, help text unavailable");
-      return null;
-    }
-
-    if (typeof module.OptionsBinding?.help !== "function") return null;
-    return module.OptionsBinding.help(mode, optionName) || null;
-  } catch (error) {
-    console.error(`Failed to get help text for ${optionName}:`, error);
-    return null;
-  }
+  if (mode < AsciiChatMode.SERVER || mode >= AsciiChatMode.INVALID) return null;
+  if (!Object.hasOwn(optionHelp, optionName)) return null;
+  const option = optionHelp[optionName];
+  if (!option) return null;
+  const [modes, help] = option;
+  return modes & ((1 << mode) | 0x100) ? help : null;
 }
 
-/**
- * Type-safe wrapper for getting help text with a mode enum
- */
 export function getOptionHelp(
   mode: AsciiChatMode,
   optionName: string,
 ): string | undefined {
-  const help = getHelpText(mode, optionName);
-  return help || undefined;
+  return getHelpText(mode, optionName) ?? undefined;
 }

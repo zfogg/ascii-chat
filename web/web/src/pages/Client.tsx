@@ -43,7 +43,7 @@ declare global {
 }
 import { isTestMode } from "@ascii-chat/shared";
 import type { SessionReconnectView } from "@ascii-chat/shared/components";
-import { DISCOVERY_SERVICE_URL, SITES } from "@ascii-chat/shared/utils";
+import { DISCOVERY_SERVICE_URL, service, SITES } from "@ascii-chat/shared/utils";
 import type { MirrorModule } from "@ascii-chat/shared/wasm";
 import {
   adoptMirrorWasmModule,
@@ -1562,7 +1562,7 @@ export function ClientPage({
                     <label className="flex flex-col gap-1 w-80 max-w-full min-w-0">
                       <HelpLabel
                         label="Server URL"
-                        text="The URL chooses the transport: quic://chat.example:27224 uses QUIC (WebTransport); wss://chat.example:27226 uses secure WebSocket; ws://localhost:27226 uses WebSocket on an HTTP development page. quic:// defaults to port 27224 and /acip. HTTPS selects Auto: prefer QUIC, with the configured WSS endpoint as fallback when WebTransport is unavailable. Certificate and authentication failures stop the connection. Discovery uses advertised endpoints automatically."
+                        text={`The URL chooses the transport: quic://chat.example:${service.acipPort} uses QUIC (WebTransport); wss://chat.example:${service.serverWebSocketPort} uses secure WebSocket; ws://localhost:${service.serverWebSocketPort} uses WebSocket on an HTTP development page. quic:// defaults to port ${service.acipPort} and /acip. HTTPS selects Auto: prefer QUIC, with the configured WSS endpoint as fallback when WebTransport is unavailable. Certificate and authentication failures stop the connection. Discovery uses advertised endpoints automatically.`}
                       />
                       <Tooltip text={disabledSettingsHelp} className="block">
                         <input
@@ -1584,7 +1584,7 @@ export function ClientPage({
                             disabled={settingsDisabled}
                             value={fallbackWebSocketUrl}
                             onChange={(event) => setFallbackWebSocketUrl(event.target.value)}
-                            placeholder="wss://example.com:27226"
+                            placeholder={`wss://example.com:${service.serverWebSocketPort}`}
                             className="bg-terminal-bg border border-terminal-8 rounded px-3 py-2 w-full font-mono"
                           />
                         </Tooltip>

@@ -58,6 +58,7 @@
 
 #pragma once
 
+#include <ascii-chat/options/service.h>
 #include "../asciichat_errno.h"
 #include "../common.h"
 #include "../network/acip/acds.h"
@@ -79,8 +80,6 @@ extern "C" {
 /**
  * @brief Default HTTPS URLs for official ACDS keys
  */
-#define ACDS_OFFICIAL_KEY_SSH_URL "https://discovery.ascii-chat.com/key.pub"
-#define ACDS_OFFICIAL_KEY_GPG_URL "https://discovery.ascii-chat.com/key.gpg"
 
 /**
  * @brief Key cache directory (relative to config dir)

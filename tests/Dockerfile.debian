@@ -1,7 +1,14 @@
 # Dockerfile for building DEB packages
 # Uses Debian Bookworm for apt-get/dpkg-buildpackage compatibility
 
+FROM rust:1.89.0-slim-bookworm AS raplace-toolchain
 FROM debian:bookworm-slim
+
+# Host toolchain for the pinned Raplace submodule.
+COPY --from=raplace-toolchain /usr/local/rustup /opt/raplace-rustup
+COPY --from=raplace-toolchain /usr/local/cargo/bin /opt/raplace-rust/bin
+ENV RUSTUP_HOME=/opt/raplace-rustup
+ENV PATH="/opt/raplace-rust/bin:${PATH}"
 
 # Set environment for non-interactive installs
 ENV DEBIAN_FRONTEND=noninteractive \

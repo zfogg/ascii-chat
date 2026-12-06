@@ -1,3 +1,5 @@
+import { service } from "./service";
+
 /**
  * Shared URL constants and utilities for ascii-chat web ecosystem
  *
@@ -7,7 +9,7 @@
  * - discovery.ascii-chat.com (port 5174 / discovery subdomain)
  * - web.ascii-chat.com (port 3000 / web subdomain)
  * - API server (port 3001 / api.ascii-chat.com or main domain)
- * - Discovery service (port 27226 ws:// / 443 wss:// / discovery-service.ascii-chat.com for WebSocket)
+ * - Discovery service (local or HTTPS-backed WebSocket)
  */
 
 declare global {
@@ -25,7 +27,7 @@ const isDev = import.meta.env.DEV;
 const baseUrl = isDev ? "http://localhost" : "https://ascii-chat.com";
 const discoveryBaseUrl = isDev
   ? "http://localhost"
-  : "https://discovery.ascii-chat.com";
+  : service.discoverySite;
 const webBaseUrl = isDev ? "http://localhost" : "https://web.ascii-chat.com";
 const mainPort = isDev ? 5173 : 443;
 const discoveryPort = isDev ? 5174 : 443;
@@ -57,7 +59,7 @@ export const API_BASE = isDev ? "http://localhost:3001" : "";
  */
 export const SESSION_STRINGS_API_BASE = isDev
   ? "http://localhost:3001"
-  : "https://www.ascii-chat.com";
+  : service.projectHomepage;
 
 /**
  * API endpoints with full URLs (for cross-origin requests in dev)
@@ -82,11 +84,9 @@ export const API_RELATIVE = {
 
 /**
  * Discovery service WebSocket connection URL
- * In dev: ws://localhost:27227 (local ACDS server)
- * In prod: wss://discovery-service.ascii-chat.com (production ACDS, default port 443)
  */
 export const DISCOVERY_SERVICE_URL = isDev
-  ? "ws://localhost:27227"
-  : "wss://discovery-service.ascii-chat.com";
+  ? `ws://localhost:${service.acdsWebSocketPort}`
+  : `wss://${service.discoveryHost}`;
 
 export type SiteKey = keyof typeof SITES;

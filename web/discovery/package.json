@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "template": "cmake -DSCOPE=web -P ../../cmake/tools/Template.cmake",
     "dev": "vp dev --port 5174",
     "start:caddy": "caddy run --config /etc/caddy/Caddyfile",
     "format": "dprint fmt .",

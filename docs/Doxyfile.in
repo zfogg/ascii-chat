@@ -127,25 +127,21 @@ WARN_LOGFILE           = @ASCII_CHAT_BINARY_DIR@/docs/doxygen_warnings.log
 INPUT                  = @ASCII_CHAT_SOURCE_DIR@/lib \
                          @ASCII_CHAT_SOURCE_DIR@/src \
                          @ASCII_CHAT_SOURCE_DIR@/include \
-                         @ASCII_CHAT_SOURCE_DIR@/docs
+                         @ASCII_CHAT_SOURCE_DIR@/docs \
+                         "@DOC_ACDS_TOPIC@"
 
 EXCLUDE                = @ASCII_CHAT_SOURCE_DIR@/tests \
                          @ASCII_CHAT_SOURCE_DIR@/docs/archive \
                          @ASCII_CHAT_SOURCE_DIR@/deps/ascii-chat-deps/libplatform/lib/posix \
                          @ASCII_CHAT_SOURCE_DIR@/deps/ascii-chat-deps/libplatform/lib/windows \
                          @ASCII_CHAT_SOURCE_DIR@/deps \
-                         @ASCII_CHAT_SOURCE_DIR@/.deps-cache \
-                         @ASCII_CHAT_SOURCE_DIR@/build \
-                         @ASCII_CHAT_SOURCE_DIR@/build_docker \
-                         @ASCII_CHAT_SOURCE_DIR@/build_release \
-                         @ASCII_CHAT_BINARY_DIR@
+                         @ASCII_CHAT_SOURCE_DIR@/.deps-cache
 
 EXCLUDE_PATTERNS       = */.deps-cache* \
                          */deps/* \
                          */node_modules/* \
                          */.git/* \
-                         */dist/* \
-                         */build*/*
+                         */dist/*
 
 INPUT_ENCODING         = UTF-8
 

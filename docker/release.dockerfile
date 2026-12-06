@@ -6,7 +6,14 @@
 # ============================================================================
 # Stage 1: Builder (deps image with all build tools and cached dependencies)
 # ============================================================================
+FROM rust:1.89.0-slim-bookworm AS raplace-toolchain
 FROM zfogg/ascii-chat-deps:latest AS builder
+
+# Host toolchain for the pinned Raplace submodule.
+COPY --from=raplace-toolchain /usr/local/rustup /opt/raplace-rustup
+COPY --from=raplace-toolchain /usr/local/cargo/bin /opt/raplace-rust/bin
+ENV RUSTUP_HOME=/opt/raplace-rustup
+ENV PATH="/opt/raplace-rust/bin:${PATH}"
 
 # Accept VERSION build arg in builder stage
 ARG VERSION=0.0.0

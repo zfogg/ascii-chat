@@ -47,6 +47,8 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Check generated template snapshots
+        run: cmake -DCHECK=ON -P cmake/tools/Template.cmake
       - name: Install dprint
         env:
           DPRINT_INSTALL: ${{ runner.temp }}/dprint

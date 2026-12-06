@@ -76,7 +76,14 @@ endif
 
 all: build
 
-configure:
+.PHONY: templates templates-native
+templates:
+	@env MAKEFLAGS= $(CMAKE) -DBUILD_DIR="$(BUILD_DIR)" -P cmake/tools/Template.cmake
+
+templates-native:
+	@env MAKEFLAGS= $(CMAKE) -DBUILD_DIR="$(BUILD_DIR)" -DSCOPE=native -P cmake/tools/Template.cmake
+
+configure: templates-native
 	@echo "Configuring CMake (build type: $(CMAKE_BUILD_TYPE))..."
 	@env MAKEFLAGS= $(CMAKE) $(CONFIGURE_ARGS)
 

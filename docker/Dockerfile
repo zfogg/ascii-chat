@@ -6,7 +6,14 @@
 # ============================================================================
 # Stage 1: Builder (based on deps image with all build tools)
 # ============================================================================
+FROM rust:1.89.0-slim-bookworm AS raplace-toolchain
 FROM zfogg/ascii-chat-deps:latest AS builder
+
+# Host toolchain for the pinned Raplace submodule.
+COPY --from=raplace-toolchain /usr/local/rustup /opt/raplace-rustup
+COPY --from=raplace-toolchain /usr/local/cargo/bin /opt/raplace-rust/bin
+ENV RUSTUP_HOME=/opt/raplace-rustup
+ENV PATH="/opt/raplace-rust/bin:${PATH}"
 
 # Existing dependency images may predate the required ICU hostname support.
 RUN apt-get update && apt-get install -y --no-install-recommends libicu-dev libfftw3-dev && \

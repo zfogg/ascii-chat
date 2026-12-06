@@ -36,6 +36,7 @@
 
 #pragma once
 
+#include <ascii-chat/options/service.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -91,11 +92,7 @@ typedef struct ASCIICHAT_STUN_PACKED {
  * @ingroup stun
  */
 
-/** @brief Standard STUN port (RFC 5389) */
-#define STUN_DEFAULT_PORT 3478
 
-/** @brief STUN over TLS port (RFC 5389) */
-#define STUN_TLS_DEFAULT_PORT 5349
 
 /** @} */
 
