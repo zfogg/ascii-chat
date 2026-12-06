@@ -678,7 +678,7 @@ modes = 17
 [[value.option.help]]
 name = "webtransport-path"
 symbol = "OPTION_HELP_NETWORK_WEBTRANSPORT_PATH"
-text = "WebTransport CONNECT path (default: /acip)."
+text = "WebTransport CONNECT path (default: @WEBTRANSPORT_PATH@)."
 modes = 17
 
 [[value.option.help]]

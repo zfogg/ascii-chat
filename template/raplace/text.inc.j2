@@ -3,5 +3,5 @@
 
 {% set c = {"\\": "\\\\", '"': '\\"', "\t": "\\t", "\r": "\\r", "\n": "\\n"} -%}
 {% for entry in option.help -%}
-const char {{ entry.symbol }}[] = "{{ entry.text|replace("@ACIP_PORT@", service.acip_port ~ "")|replace("@ACDS_PORT@", service.acds_port ~ "")|replace("@MCP_PORT@", service.mcp_port ~ "")|escape(c) }}";
+const char {{ entry.symbol }}[] = "{{ entry.text|replace("@ACIP_PORT@", service.acip_port ~ "")|replace("@ACDS_PORT@", service.acds_port ~ "")|replace("@MCP_PORT@", service.mcp_port ~ "")|replace("@WEBTRANSPORT_PATH@", service.webtransport_path)|escape(c) }}";
 {% endfor -%}

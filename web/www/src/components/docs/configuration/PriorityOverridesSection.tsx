@@ -1,4 +1,5 @@
 import { Heading } from "@ascii-chat/shared/components";
+import { service } from "@ascii-chat/shared/service";
 
 export default function PriorityOverridesSection() {
   return (
@@ -79,7 +80,7 @@ export default function PriorityOverridesSection() {
           <strong>Example Override Chain:</strong>
         </p>
         <p className="text-gray-400 text-sm">
-          Built-in default: <code className="text-cyan-300">port = 27224</code> → Config file:{" "}
+          Built-in default: <code className="text-cyan-300">port = {service.acipPort}</code> → Config file:{" "}
           <code className="text-cyan-300">port = 8080</code> → Env var:{" "}
           <code className="text-cyan-300">ASCII_CHAT_PORT=9000</code> → CLI flag:{" "}
           <code className="text-cyan-300">--port 9999</code> =

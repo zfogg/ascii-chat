@@ -1562,7 +1562,7 @@ export function ClientPage({
                     <label className="flex flex-col gap-1 w-80 max-w-full min-w-0">
                       <HelpLabel
                         label="Server URL"
-                        text={`The URL chooses the transport: quic://chat.example:${service.acipPort} uses QUIC (WebTransport); wss://chat.example:${service.serverWebSocketPort} uses secure WebSocket; ws://localhost:${service.serverWebSocketPort} uses WebSocket on an HTTP development page. quic:// defaults to port ${service.acipPort} and /acip. HTTPS selects Auto: prefer QUIC, with the configured WSS endpoint as fallback when WebTransport is unavailable. Certificate and authentication failures stop the connection. Discovery uses advertised endpoints automatically.`}
+                        text={`The URL chooses the transport: quic://chat.example:${service.acipPort} uses QUIC (WebTransport); wss://chat.example:${service.serverWebSocketPort} uses secure WebSocket; ws://localhost:${service.serverWebSocketPort} uses WebSocket on an HTTP development page. quic:// defaults to port ${service.acipPort} and ${service.webTransportPath}. HTTPS selects Auto: prefer QUIC, with the configured WSS endpoint as fallback when WebTransport is unavailable. Certificate and authentication failures stop the connection. Discovery uses advertised endpoints automatically.`}
                       />
                       <Tooltip text={disabledSettingsHelp} className="block">
                         <input

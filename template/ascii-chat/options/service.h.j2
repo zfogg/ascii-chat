@@ -11,6 +11,7 @@
 #define ACDS_OFFICIAL_SERVER_HOSTNAME {{ service.acds_host|tojson }}
 #define ACDS_OFFICIAL_KEY_SSH_URL {{ (service.discovery_site ~ service.ssh_key_path)|tojson }}
 #define ACDS_OFFICIAL_KEY_GPG_URL {{ (service.discovery_site ~ service.gpg_key_path)|tojson }}
+#define WEBTRANSPORT_DEFAULT_PATH {{ service.webtransport_path|tojson }}
 #define STUN_DEFAULT_PORT {{ service.stun_port }}
 #define STUN_TLS_DEFAULT_PORT {{ service.stun_tls_port }}
 #define TURN_DEFAULT_PORT STUN_DEFAULT_PORT

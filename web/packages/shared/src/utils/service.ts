@@ -11,6 +11,7 @@ export const service = {
   discoverySite: "https://discovery.ascii-chat.com",
   sshKeyPath: "/key.pub",
   gpgKeyPath: "/key.gpg",
+  webTransportPath: "/acip",
   stunPort: 3478,
   stunTlsPort: 5349,
 } as const;

@@ -1,4 +1,5 @@
 import { CodeBlock, Heading } from "@ascii-chat/shared/components";
+import { service } from "@ascii-chat/shared/service";
 import { SITES } from "@ascii-chat/shared/utils";
 import { useEffect } from "react";
 import { AsciiChatHead, Footer, TrackedLink } from "../../components";
@@ -54,18 +55,21 @@ export default function HttpServer() {
             <p className="docs-paragraph">
               Start <code>api-server</code> on loopback.
             </p>
-            <CodeBlock language="bash">{"ascii-chat api-server --address 127.0.0.1 --port 27228"}</CodeBlock>
+            <CodeBlock language="bash">
+              {`ascii-chat api-server --address 127.0.0.1 --port ${service.mcpPort}`}
+            </CodeBlock>
             <p className="docs-paragraph">
               From another terminal, check that it’s running and render a photo as plain text.
             </p>
             <CodeBlock language="bash">
-              {"curl http://127.0.0.1:27228/health\n\n"
+              {`curl http://127.0.0.1:${service.mcpPort}/health\n\n`
                 + "curl -H 'Content-Type: image/png' --data-binary @photo.png \\\n"
-                + "  'http://127.0.0.1:27228/convert?output=text&format=text&width=80'\n"}
+                + `  'http://127.0.0.1:${service.mcpPort}/convert?output=text&format=text&width=80'\n`}
             </CodeBlock>
             <p className="docs-paragraph">
-              Port <code>27228</code> is the default. If MCP is already listening there, choose another port with{" "}
-              <code>--port</code> and use it in the requests below.
+              Port <code>{service.mcpPort}</code>{" "}
+              is the default. If MCP is already listening there, choose another port with <code>--port</code>{" "}
+              and use it in the requests below.
             </p>
           </section>
 
@@ -80,7 +84,7 @@ export default function HttpServer() {
             </p>
             <CodeBlock language="bash">
               {"curl -F 'image=@photo.png' \\\n"
-                + "  'http://127.0.0.1:27228/convert?output=text&format=json&width=100&height=40' \\\n"
+                + `  'http://127.0.0.1:${service.mcpPort}/convert?output=text&format=json&width=100&height=40' \\\n`
                 + "  -o frames.json"}
             </CodeBlock>
           </section>

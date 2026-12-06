@@ -11,6 +11,7 @@ export const service = {
   discoverySite: {{ service.discovery_site|tojson }},
   sshKeyPath: {{ service.ssh_key_path|tojson }},
   gpgKeyPath: {{ service.gpg_key_path|tojson }},
+  webTransportPath: {{ service.webtransport_path|tojson }},
   stunPort: {{ service.stun_port }},
   stunTlsPort: {{ service.stun_tls_port }},
 } as const;

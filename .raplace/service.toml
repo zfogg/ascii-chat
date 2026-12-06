@@ -10,6 +10,7 @@ acds_host = "discovery-service.ascii-chat.com"
 discovery_site = "https://discovery.ascii-chat.com"
 ssh_key_path = "/key.pub"
 gpg_key_path = "/key.gpg"
+webtransport_path = "/acip"
 stun_port = 3478
 stun_tls_port = 5349
 
