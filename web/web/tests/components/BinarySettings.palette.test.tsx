@@ -20,11 +20,6 @@ import {
 } from "../../src/utils/defaultSettings";
 import { AsciiChatMode, getOptionHelp } from "../../src/utils/optionsHelp";
 
-vi.mock("../../src/utils", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../src/utils")>()),
-  getOptionHelp: () => "Setting help",
-}));
-
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
