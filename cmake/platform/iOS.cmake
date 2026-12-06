@@ -67,5 +67,13 @@ if(BUILD_IOS OR BUILD_IOS_SIM)
   set(CMAKE_CXX_COMPILER_TARGET "${_ios_compiler_target}"
       CACHE STRING "iOS C++ compiler target" FORCE)
 
+  if(NOT CMAKE_Swift_COMPILER AND NOT DEFINED ENV{SWIFTC})
+    execute_process(
+      COMMAND xcrun --sdk "${CMAKE_OSX_SYSROOT}" --find swiftc
+      OUTPUT_VARIABLE CMAKE_Swift_COMPILER OUTPUT_STRIP_TRAILING_WHITESPACE
+      COMMAND_ERROR_IS_FATAL ANY)
+  endif()
+  set(CMAKE_Swift_COMPILER_TARGET "${_ios_compiler_target}"
+      CACHE STRING "iOS Swift compiler target")
   message(STATUS "iOS deps cache: ${IOS_DEPS_CACHE_DIR}")
 endif()

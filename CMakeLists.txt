@@ -575,8 +575,10 @@ set(RECAST_EXTRA_INCLUDE_DIRS ${_asciichat_sqlite_includes}
 recast_targets(${_defer_targets})
 unset(RECAST_SOURCE_HOOK)
 enable_testing()
-add_test(NAME ascii-chat-version COMMAND $<TARGET_FILE:ascii-chat> --version)
-set_tests_properties(ascii-chat-version PROPERTIES LABELS smoke TIMEOUT 15)
+if(TARGET ascii-chat)
+  add_test(NAME ascii-chat-version COMMAND $<TARGET_FILE:ascii-chat> --version)
+  set_tests_properties(ascii-chat-version PROPERTIES LABELS smoke TIMEOUT 15)
+endif()
 ascii_panic_finalize()
 ascii_query_finalize()
 
