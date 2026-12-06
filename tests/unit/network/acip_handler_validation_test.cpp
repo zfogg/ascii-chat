@@ -393,7 +393,8 @@ TEST_CASE("acip_upload/video upload targets change raw frame dimensions and byte
   REQUIRE(receive(400, 300, 1, 5) == ASCIICHAT_OK);
   send_and_check(4, 80, 60, 5);
   REQUIRE(receive(0, 0, 0, 6) == ASCIICHAT_OK);
-  send_and_check(5, 80, 60, 6);
+  REQUIRE(acip_send_image_frame(&upload_transport, rgb, 80, 60, PIXEL_FORMAT_RGB) == ASCIICHAT_OK);
+  CHECK(records.packets.size() == 5);
 }
 
 TEST_CASE("acip_upload/encoded upload resize emits a keyframe at the new size", "[acip_upload] [unit]") {

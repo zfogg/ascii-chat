@@ -19,6 +19,8 @@ export interface ClientSession {
   hostVideoCodecCapabilities?: number;
   /** Changes when discovery replaces the host and starts a new upload stream. */
   readonly videoUploadEpoch?: number;
+  /** Whether this direct server connection advertises server-directed uploads. */
+  requiresVideoUploadTarget?: boolean;
   videoUploadTarget?: { target: VideoUploadTarget; epoch: number | undefined };
   getBufferedAmount?(): number;
   readonly transportType?: "websocket" | "webrtc" | "webtransport";

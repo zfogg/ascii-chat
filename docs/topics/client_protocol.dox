@@ -141,12 +141,13 @@
  * supply a provisional single-view target before receiving the first frame.
  * The 16-byte payload carries width, height, fit, and a nonzero connection-local
  * generation as four big-endian 32-bit words. Fit is zero for grid
- * containment and one for single-source cover. Zero dimensions remove the
- * size bound while still advancing the generation.
+ * containment and one for single-source cover. Zero dimensions pause video
+ * uploads while still advancing the generation. Clients wait for a nonzero
+ * target before uploading any video.
  *
- * Native clients resize before raw RGB24 submission or H.264/HEVC encoding.
- * Browser clients scale before RGB24 packing or use the target to configure
- * WebCodecs. Media packets retain their actual dimensions. Raw uploads echo
+ * Native and browser clients resize frames before encoding or packing RGB24.
+ * If a target is too small for the selected codec, the client sends resized
+ * RGB24. Media packets retain their actual dimensions. Raw uploads echo
  * the generation in their timestamp field. Encoded uploads set flag 0x04
  * and append a big-endian generation after the Annex B access unit.
  *

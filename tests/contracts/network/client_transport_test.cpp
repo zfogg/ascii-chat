@@ -73,6 +73,8 @@ public:
     atomic_store_bool(&exit_requested, false);
     atomic_store_u64(&send_count, 0);
     send_result = ASCIICHAT_OK;
+    atomic_store_u64(&transport.video_upload_target, (UINT64_C(1) << 32) | (UINT64_C(640) << 16) | 480);
+    atomic_store_u64(&transport.video_upload_encoded_generation, 0);
   }
   ~ClientTransportFixture() {
     server_connection_shutdown(&connection);
@@ -293,33 +295,32 @@ TEST_CASE_METHOD(ClientTransportFixture,
                  "encoded_uploads_reuse_workspace_and_report_encoding_failure_"
                  "separately_from_network_failure",
                  "[client_transport] [contract]") {
-  uint8_t rgb[64 * 32 * 3];
+  uint8_t rgb[320 * 180 * 3];
   memset(rgb, 128, sizeof(rgb));
   bool failed = true;
-  REQUIRE((threaded_send_image_frame_encoded(&connection, rgb, UINT16_MAX + 1u, 32, VIDEO_CODEC_H265, &failed)) == (ERROR_INVALID_PARAM));
+  REQUIRE((threaded_send_image_frame_encoded(&connection, rgb, UINT16_MAX + 1u, 180, VIDEO_CODEC_H265, &failed)) == (ERROR_INVALID_PARAM));
   REQUIRE(!(failed));
   REQUIRE((connection.video_encoder) == nullptr);
-  REQUIRE((threaded_send_image_frame_encoded(&connection, rgb, 64, 32, VIDEO_CODEC_H265, NULL)) == (ERROR_INVALID_PARAM));
+  REQUIRE((threaded_send_image_frame_encoded(&connection, rgb, 320, 180, VIDEO_CODEC_H265, NULL)) == (ERROR_INVALID_PARAM));
   const video_codec_t codecs[] = {VIDEO_CODEC_H264, VIDEO_CODEC_H265};
   for (unsigned c = 0; c < 2; ++c) {
     for (unsigned i = 0; i < 2; ++i) {
-      REQUIRE((threaded_send_image_frame_encoded(&connection, rgb, 64, 32, codecs[c], &failed)) == (ASCIICHAT_OK));
+      REQUIRE((threaded_send_image_frame_encoded(&connection, rgb, 320, 180, codecs[c], &failed)) == (ASCIICHAT_OK));
       REQUIRE(!(failed));
       REQUIRE((records[c * 2 + i].type) == (codecs[c] == VIDEO_CODEC_H264 ? PACKET_TYPE_IMAGE_FRAME_H264 : PACKET_TYPE_IMAGE_FRAME_H265));
       REQUIRE((records[c * 2 + i].length) > (5));
       uint16_t width, height;
       memcpy(&width, records[c * 2 + i].data + 1, sizeof(width));
       memcpy(&height, records[c * 2 + i].data + 3, sizeof(height));
-      // HEVC scales small frames up to its minimum size while retaining aspect ratio.
-      REQUIRE(NET_TO_HOST_U16(width) == (codecs[c] == VIDEO_CODEC_H265 ? 360 : 64));
-      REQUIRE(NET_TO_HOST_U16(height) == (codecs[c] == VIDEO_CODEC_H265 ? 180 : 32));
+      REQUIRE(NET_TO_HOST_U16(width) == 320);
+      REQUIRE(NET_TO_HOST_U16(height) == 180);
     }
     h265_encoder_destroy(connection.video_encoder);
     connection.video_encoder = NULL;
   }
   REQUIRE((connection.encoded_video_workspace.data) != nullptr);
   send_result = ERROR_NETWORK;
-  REQUIRE((threaded_send_image_frame_encoded(&connection, rgb, 64, 32, VIDEO_CODEC_H265, &failed)) == (ERROR_NETWORK));
+  REQUIRE((threaded_send_image_frame_encoded(&connection, rgb, 320, 180, VIDEO_CODEC_H265, &failed)) == (ERROR_NETWORK));
   REQUIRE(!(failed));
   REQUIRE(server_connection_is_lost(&connection));
 }
@@ -370,4 +371,53 @@ TEST_CASE_METHOD(ClientTransportFixture,
   keepalive_stop_thread(&connection);
   keepalive_stop_thread(&connection);
   REQUIRE(!(connection.ping_thread_created));
+}
+
+TEST_CASE_METHOD(ClientTransportFixture, "client_transport/video waits for a render target and follows size changes",
+                 "[client_transport] [contract] [upload_target]") {
+  atomic_store_u64(&transport.video_upload_target, 0);
+  uint8_t rgb[80 * 48 * 3];
+  memset(rgb, 128, sizeof(rgb));
+  const acip_client_callbacks_t callbacks = {};
+  auto apply_target = [&](uint32_t width, uint32_t height, uint32_t generation) {
+    video_upload_target_packet_t target = {HOST_TO_NET_U32(width), HOST_TO_NET_U32(height), 0, HOST_TO_NET_U32(generation)};
+    REQUIRE(acip_handle_client_packet(&transport, PACKET_TYPE_VIDEO_UPLOAD_TARGET, &target, sizeof(target), &callbacks) == ASCIICHAT_OK);
+  };
+
+  REQUIRE(threaded_send_image_frame(&connection, rgb, 80, 48, PIXEL_FORMAT_RGB) == ASCIICHAT_OK);
+  CHECK(atomic_load_u64(&send_count) == 0);
+  bool encoding_failed = false;
+  REQUIRE(threaded_send_image_frame_encoded(&connection, rgb, 80, 48, VIDEO_CODEC_H265, &encoding_failed) == ASCIICHAT_OK);
+  CHECK_FALSE(encoding_failed);
+  CHECK(connection.video_encoder == nullptr);
+  CHECK(atomic_load_u64(&send_count) == 0);
+
+  auto check_upload = [&](uint32_t width, uint32_t height, uint32_t generation, bool use_hevc = false) {
+    uint64_t index = atomic_load_u64(&send_count);
+    if (use_hevc) {
+      REQUIRE(threaded_send_image_frame_encoded(&connection, rgb, 80, 48, VIDEO_CODEC_H265, &encoding_failed) == ASCIICHAT_OK);
+      CHECK_FALSE(encoding_failed);
+    } else {
+      REQUIRE(threaded_send_image_frame(&connection, rgb, 80, 48, PIXEL_FORMAT_RGB) == ASCIICHAT_OK);
+    }
+    REQUIRE(atomic_load_u64(&send_count) == index + 1);
+    REQUIRE(records[index].type == PACKET_TYPE_IMAGE_FRAME);
+    image_frame_packet_t header;
+    memcpy(&header, records[index].data, sizeof(header));
+    CHECK(NET_TO_HOST_U32(header.width) == width);
+    CHECK(NET_TO_HOST_U32(header.height) == height);
+    CHECK(NET_TO_HOST_U32(header.timestamp) == generation);
+    CHECK(records[index].length == sizeof(header) + width * height * 3);
+  };
+
+  apply_target(40, 24, 1);
+  check_upload(40, 24, 1);
+  check_upload(40, 24, 1);
+  apply_target(20, 12, 2);
+  check_upload(20, 12, 2);
+  check_upload(20, 12, 2, true);
+  apply_target(0, 0, 3);
+  const uint64_t count = atomic_load_u64(&send_count);
+  REQUIRE(threaded_send_image_frame(&connection, rgb, 80, 48, PIXEL_FORMAT_RGB) == ASCIICHAT_OK);
+  CHECK(atomic_load_u64(&send_count) == count);
 }

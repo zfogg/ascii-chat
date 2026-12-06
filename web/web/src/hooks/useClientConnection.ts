@@ -209,6 +209,7 @@ export function useClientConnection(options: UseClientConnectionOptions) {
             state = ConnectionState.ERROR;
           }
           if (state === ConnectionState.CONNECTING) {
+            delete conn.videoUploadTarget;
             renderControl.current = new RenderSettingsControl(conn);
             if (renderTimeout.current) clearTimeout(renderTimeout.current);
             setRenderSettingsStatus("");
@@ -221,6 +222,8 @@ export function useClientConnection(options: UseClientConnectionOptions) {
           setStatus(stateName);
 
           if (state === ConnectionState.CONNECTED) {
+            conn.requiresVideoUploadTarget =
+              !discovery && supportsVideoUploadTarget();
             reconnectAttemptRef.current = 0;
             console.log(
               "[Client] CONNECTED state reached, attempting to send CLIENT_CAPABILITIES and STREAM_START",
@@ -266,7 +269,7 @@ export function useClientConnection(options: UseClientConnectionOptions) {
                   settings.matrixRain,
                   conn.videoCodecCapabilities,
                   settings.renderMode,
-                  !conn.sendVideoFrame && supportsVideoUploadTarget(),
+                  conn.requiresVideoUploadTarget,
                 );
                 console.log(
                   `[Client] Payload size: ${capsPayload.length} bytes`,
