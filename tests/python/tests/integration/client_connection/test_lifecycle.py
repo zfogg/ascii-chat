@@ -41,6 +41,7 @@ STAGES = (
 
 
 pytestmark = [pytest.mark.integration, pytest.mark.network]
+CLIENT_ENV = {"ASCII_CHAT_NO_KEEPAWAKE": "true"}
 
 
 def wait_count(service, message, count, timeout=25):
@@ -61,7 +62,6 @@ def wait_count(service, message, count, timeout=25):
 def client_options(destination):
     return [
         destination,
-        "--no-keepawake",
         "--test-pattern",
         "--video-codec",
         "raw",
@@ -83,6 +83,7 @@ def failures(binary, directory, destination, prefix):
         name = f"{prefix}-fail-{stage}"
         env = clean_environment()
         env.update(
+            CLIENT_ENV,
             CLAUDECODE="1",
             HOME=str(directory),
             USERPROFILE=str(directory),
@@ -178,6 +179,7 @@ def reconnect(binary, directory, websocket):
                 f"{prefix}-persistent",
                 "client",
                 client_options(destination),
+                environment=CLIENT_ENV,
             )
         finally:
             if previous_dump is None:
@@ -254,6 +256,7 @@ def stalled_handshake(binary, directory):
                 "--reconnect-attempts",
                 "0",
             ],
+            environment=CLIENT_ENV,
         )
         try:
             with listener.accept()[0] as peer:

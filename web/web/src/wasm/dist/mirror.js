@@ -800,7 +800,7 @@ async function MirrorModule(moduleArg = {}) {
   var UTF8ToString_cache = {};
   var UTF8ToString = (ptr, maxBytesToRead, ignoreNul) => {
     assert(typeof ptr === "number", `UTF8ToString expects a number (got ${typeof ptr})`);
-    var useCache = maxBytesToRead == null && ptr >= 1024 && ptr < 1463169;
+    var useCache = maxBytesToRead == null && ptr >= 1024 && ptr < 1460305;
     if (useCache) {
       var rtn = UTF8ToString_cache[ptr];
       if (rtn != null) return rtn;
@@ -3050,22 +3050,8 @@ async function MirrorModule(moduleArg = {}) {
       return -e.errno;
     }
   }
-  function ___syscall_renameat(olddirfd, oldpath, newdirfd, newpath) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(10, 0, 1, olddirfd, oldpath, newdirfd, newpath);
-    try {
-      oldpath = SYSCALLS.getStr(oldpath);
-      newpath = SYSCALLS.getStr(newpath);
-      oldpath = SYSCALLS.calculateAt(olddirfd, oldpath);
-      newpath = SYSCALLS.calculateAt(newdirfd, newpath);
-      FS.rename(oldpath, newpath);
-      return 0;
-    } catch (e) {
-      if (typeof FS === "undefined" || !(e.name === "ErrnoError")) throw e;
-      return -e.errno;
-    }
-  }
   function ___syscall_stat64(path, buf) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(11, 0, 1, path, buf);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(10, 0, 1, path, buf);
     try {
       path = SYSCALLS.getStr(path);
       return SYSCALLS.writeStat(buf, FS.stat(path));
@@ -3076,7 +3062,7 @@ async function MirrorModule(moduleArg = {}) {
   }
   const AT_REMOVEDIR = 512;
   function ___syscall_unlinkat(dirfd, path, flags) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(12, 0, 1, dirfd, path, flags);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(11, 0, 1, dirfd, path, flags);
     try {
       path = SYSCALLS.getStr(path);
       path = SYSCALLS.calculateAt(dirfd, path);
@@ -3093,7 +3079,7 @@ async function MirrorModule(moduleArg = {}) {
   var AsciiToString_cache = {};
   var AsciiToString = ptr => {
     var origPtr = ptr;
-    var useCache = ptr >= 1024 && ptr < 1463169;
+    var useCache = ptr >= 1024 && ptr < 1460305;
     if (useCache) {
       var rtn = AsciiToString_cache[origPtr];
       if (rtn != null) return rtn;
@@ -4807,7 +4793,7 @@ async function MirrorModule(moduleArg = {}) {
     return 0;
   }
   function __mmap_js(len, prot, flags, fd, offset, allocated, addr) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(13, 0, 1, len, prot, flags, fd, offset, allocated, addr);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(12, 0, 1, len, prot, flags, fd, offset, allocated, addr);
     offset = bigintToI53Checked(offset);
     try {
       assert(!isNaN(offset));
@@ -4823,7 +4809,7 @@ async function MirrorModule(moduleArg = {}) {
     }
   }
   function __munmap_js(addr, len, prot, flags, fd, offset) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(14, 0, 1, addr, len, prot, flags, fd, offset);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(13, 0, 1, addr, len, prot, flags, fd, offset);
     offset = bigintToI53Checked(offset);
     try {
       var stream = SYSCALLS.getStreamFromFD(fd);
@@ -4949,7 +4935,7 @@ async function MirrorModule(moduleArg = {}) {
     return getEnvStrings.strings;
   };
   function _environ_get(__environ, environ_buf) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(15, 0, 1, __environ, environ_buf);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(14, 0, 1, __environ, environ_buf);
     var bufSize = 0;
     var envp = 0;
     for (var string of getEnvStrings()) {
@@ -4961,7 +4947,7 @@ async function MirrorModule(moduleArg = {}) {
     return 0;
   }
   function _environ_sizes_get(penviron_count, penviron_buf_size) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(16, 0, 1, penviron_count, penviron_buf_size);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(15, 0, 1, penviron_count, penviron_buf_size);
     var strings = getEnvStrings();
     (growMemViews(), HEAPU32)[penviron_count >> 2] = strings.length;
     var bufSize = 0;
@@ -4970,7 +4956,7 @@ async function MirrorModule(moduleArg = {}) {
     return 0;
   }
   function _fd_close(fd) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(17, 0, 1, fd);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(16, 0, 1, fd);
     try {
       var stream = SYSCALLS.getStreamFromFD(fd);
       FS.close(stream);
@@ -4985,7 +4971,7 @@ async function MirrorModule(moduleArg = {}) {
   const __WASI_FILETYPE_REGULAR_FILE = 4;
   const __WASI_FILETYPE_SYMBOLIC_LINK = 7;
   function _fd_fdstat_get(fd, pbuf) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(18, 0, 1, fd, pbuf);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(17, 0, 1, fd, pbuf);
     try {
       var stream = SYSCALLS.getStreamFromFD(fd);
       var type = stream.tty
@@ -5025,7 +5011,7 @@ async function MirrorModule(moduleArg = {}) {
     return ret;
   };
   function _fd_read(fd, iov, iovcnt, pnum) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(19, 0, 1, fd, iov, iovcnt, pnum);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(18, 0, 1, fd, iov, iovcnt, pnum);
     try {
       var stream = SYSCALLS.getStreamFromFD(fd);
       var num = doReadv(stream, iov, iovcnt);
@@ -5037,7 +5023,7 @@ async function MirrorModule(moduleArg = {}) {
     }
   }
   function _fd_seek(fd, offset, whence, newOffset) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(20, 0, 1, fd, offset, whence, newOffset);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(19, 0, 1, fd, offset, whence, newOffset);
     offset = bigintToI53Checked(offset);
     try {
       if (isNaN(offset)) return EFBIG;
@@ -5074,7 +5060,7 @@ async function MirrorModule(moduleArg = {}) {
     return FS.write(stream, view, 0, total, offset);
   };
   function _fd_write(fd, iov, iovcnt, pnum) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(21, 0, 1, fd, iov, iovcnt, pnum);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(20, 0, 1, fd, iov, iovcnt, pnum);
     try {
       var stream = SYSCALLS.getStreamFromFD(fd);
       var num = doWritev(stream, iov, iovcnt);
@@ -5773,7 +5759,6 @@ async function MirrorModule(moduleArg = {}) {
     ___syscall_lstat64,
     ___syscall_newfstatat,
     ___syscall_openat,
-    ___syscall_renameat,
     ___syscall_stat64,
     ___syscall_unlinkat,
     __mmap_js,
@@ -5989,7 +5974,6 @@ async function MirrorModule(moduleArg = {}) {
       __syscall_lstat64: ___syscall_lstat64,
       __syscall_newfstatat: ___syscall_newfstatat,
       __syscall_openat: ___syscall_openat,
-      __syscall_renameat: ___syscall_renameat,
       __syscall_stat64: ___syscall_stat64,
       __syscall_unlinkat: ___syscall_unlinkat,
       _abort_js: __abort_js,

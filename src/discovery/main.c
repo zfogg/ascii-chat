@@ -993,6 +993,13 @@ role_dispatch:
             }
             send_end = time_get_ns();
             image_destroy(processed);
+            if (!fatal_video && result == ERROR_NETWORK && should_exit()) {
+              // The receive worker can close the transport while an upload
+              // is still being encoded during a local shutdown.
+              errno_scope_end(frame_scope, ASCIICHAT_ERRNO_HANDLED);
+              result = ASCIICHAT_OK;
+              break;
+            }
             if (!fatal_video && result == ERROR_BUFFER_FULL) {
               LOG_ERRNO_IF_SET(
                   "Dropping video frame while the upload queue is full");
