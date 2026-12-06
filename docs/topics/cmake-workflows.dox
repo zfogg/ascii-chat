@@ -109,7 +109,9 @@
  * help and browser tooltips, or @c terminal.toml, @c audio.toml and
  * @c command.toml for the corresponding enum values. Common spellings live
  * in @c constant.toml. Add files under @c .raplace/ as the catalog grows.
- * Raplace merges top-level TOML files in filename order.
+ * Raplace reads @c config.toml first when present and sorts the remaining TOML
+ * filenames by a keyed hash. The <a href="https://github.com/zfogg/raplace/blob/main/docs/config-file-reference.md">Raplace configuration file reference</a>
+ * describes the available keys and merge rules.
  *
  * CMake builds the host Raplace tool from @c deps/replace with Cargo and
  * renders the catalog during configure and build. Native and WASM builds
