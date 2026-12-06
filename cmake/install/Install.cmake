@@ -360,9 +360,7 @@ if(ASCIICHAT_MACOS_STATIC_SDK)
       absl_strings)
   get_target_property(_sdk_ffmpeg_archives asciichat-ffmpeg
                       INTERFACE_ASCIICHAT_SDK_ARCHIVES)
-  if(_sdk_ffmpeg_archives)
-    list(APPEND ASCIICHAT_MACOS_SDK_MODULES x264 x265)
-  else()
+  if(NOT _sdk_ffmpeg_archives)
     list(
       APPEND
       ASCIICHAT_MACOS_SDK_MODULES

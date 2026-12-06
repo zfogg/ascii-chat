@@ -770,10 +770,13 @@ jobs:
             -DCMAKE_PREFIX_PATH="$sdk" -DSDK_COMPONENT=static
           cmake --build "$check_dir/build"
           ctest --test-dir "$check_dir/build" --output-on-failure
-          make -C tests/cmake/installed-sdk \
-            PKG_CONFIG_FILE="$sdk/lib/pkgconfig/libasciichat.pc" OUTPUT="$check_dir/pc-consumer"
-          make -C tests/cmake/installed-sdk \
-            PKG_CONFIG_FILE="$sdk/lib/pkgconfig/libasciichat-static.pc" OUTPUT="$check_dir/pc-static-consumer"
+          test "$("$check_dir/build/sdk-consumer")" = "$version"
+          for module in libasciichat libasciichat-static; do
+            consumer="$check_dir/$module-consumer"
+            env -u CPPFLAGS -u LDFLAGS make -C tests/cmake/installed-sdk \
+              PKG_CONFIG_FILE="$sdk/lib/pkgconfig/$module.pc" OUTPUT="$consumer"
+            test "$("$consumer")" = "$version"
+          done
 
       - name: Print sccache stats
         if: success()
