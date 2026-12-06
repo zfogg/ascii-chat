@@ -660,6 +660,8 @@ extern "C" {
 #endif
 asciichat_error_t asciichat_shared_init(const char *log_file, bool is_client,
                                         bool quiet_startup);
+/** Initialize shared services for a caller that owns console input and output. */
+asciichat_error_t asciichat_shared_init_embedded(void);
 #ifdef __cplusplus
 }
 #endif

@@ -119,6 +119,8 @@ typedef struct {
                                      ///< password-protected sessions
   bool is_initiator;
   bool is_host;
+  bool join_only; ///< Skip host candidacy for a short-lived participant.
+  bool direct_tcp; ///< Use the disclosed host endpoint when joining.
   bool host_elected; ///< True if we've been elected as host (even if waiting
                      ///< for peer)
 
@@ -253,6 +255,8 @@ typedef struct {
   // Session to join (NULL = create new)
   const char *session_string; ///< Session string to join (or NULL to create)
   const char *password;       ///< Session password (optional)
+  bool join_only; ///< Join as a participant and never start a host.
+  bool direct_tcp; ///< Join over TCP when the host discloses its address.
 
   // Local server config (if we become host)
   uint16_t local_port; ///< Local port for hosting (default: 27224)

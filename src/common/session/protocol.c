@@ -143,6 +143,7 @@ static void receive_frame(const ascii_frame_packet_t *header, const void *data,
     }
     protocol->rendered_dimensions =
         (render_dimensions_packet_t){header->width, header->height};
+    protocol->rendered_effects = effects;
     protocol->frames_received++;
     if (protocol->media.on_frame)
       protocol->callback_result =

@@ -168,6 +168,10 @@ uint8_t network_connection_crypto_mode(network_connection_t *);
 asciichat_error_t network_connection_run(network_connection_t *,
                                          const network_connection_callbacks_t *,
                                          void *);
+/** Run with an absolute time_get_ns() deadline. Zero leaves the run unbounded. */
+asciichat_error_t network_connection_run_until(
+    network_connection_t *, const network_connection_callbacks_t *, void *,
+    uint64_t deadline_ns);
 
 #ifdef __cplusplus
 }
