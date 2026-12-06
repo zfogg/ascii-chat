@@ -105,9 +105,11 @@ static bool config_write_example_string(FILE *output, const char *value) {
   return fputs("\"\n", output) != EOF;
 }
 
-static bool config_write_template(FILE *output, const flags_context_t *context) {
+static bool config_write_template(FILE *output,
+                                  const flags_context_t *context) {
   if (fputs("# ascii-chat configuration file\n"
-            "# Leave entries commented to use the runtime defaults for your mode.\n"
+            "# Leave entries commented to use the runtime defaults for your "
+            "mode.\n"
             "# Uncomment and edit the settings you want to override.\n",
             output) == EOF)
     return false;
@@ -117,14 +119,16 @@ static bool config_write_template(FILE *output, const flags_context_t *context) 
   size_t group_length = 0;
   for (size_t i = 0; i < schema->option_count; ++i) {
     const flags_option_spec_t *option = &schema->options[i];
-    if (!option->config_key || option->behavior == FLAGS_BEHAVIOR_ACTION || strcmp(option->name, "config") == 0)
+    if (!option->config_key || option->behavior == FLAGS_BEHAVIOR_ACTION ||
+        strcmp(option->name, "config") == 0)
       continue;
 
     const char *separator = strchr(option->config_key, '.');
     if (!separator)
       continue;
     size_t length = (size_t)(separator - option->config_key);
-    if (length != group_length || strncmp(group, option->config_key, length) != 0) {
+    if (length != group_length ||
+        strncmp(group, option->config_key, length) != 0) {
       group = option->config_key;
       group_length = length;
       if (fprintf(output, "\n[%.*s]\n", (int)group_length, group) < 0)
@@ -133,14 +137,16 @@ static bool config_write_template(FILE *output, const flags_context_t *context) 
 
     if (option->description) {
       int description_length = (int)strcspn(option->description, "\r\n");
-      if (fprintf(output, "# %.*s\n", description_length, option->description) < 0)
+      if (fprintf(output, "# %.*s\n", description_length, option->description) <
+          0)
         return false;
     }
     if (fprintf(output, "# %s = ", separator + 1) < 0)
       return false;
 
     if (option->type == FLAGS_TYPE_CUSTOM) {
-      const char *example = option->enum_value_count ? option->enum_values[0] : "";
+      const char *example =
+          option->enum_value_count ? option->enum_values[0] : "";
       if (!config_write_example_string(output, example))
         return false;
       continue;
@@ -150,7 +156,8 @@ static bool config_write_template(FILE *output, const flags_context_t *context) 
     if (!flags_get(context, option->name, &value))
       return false;
     if (option->type == FLAGS_TYPE_STRING) {
-      if (!config_write_example_string(output, value.string ? value.string : ""))
+      if (!config_write_example_string(output,
+                                       value.string ? value.string : ""))
         return false;
     } else {
       char example[64] = {0};
@@ -158,7 +165,8 @@ static bool config_write_template(FILE *output, const flags_context_t *context) 
         // Quoted numbers use the option's text parser and keep full precision.
         snprintf(example, sizeof(example), "\"%.17g\"", value.number);
       else
-        flags_format_default_value(option->type, &value, example, sizeof(example));
+        flags_format_default_value(option->type, &value, example,
+                                   sizeof(example));
       if (fprintf(output, "%s\n", example) < 0)
         return false;
     }

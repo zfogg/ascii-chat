@@ -361,6 +361,7 @@ class Protocol(unittest.TestCase):
                 valid,
                 (key, address, result.stderr.decode(errors="replace")),
             )
+
     def test_generated_and_legacy_configs_start_mcp(self):
         generated = self.directory / "generated.toml"
         created = subprocess.run(
