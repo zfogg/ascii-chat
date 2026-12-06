@@ -73,7 +73,8 @@ char *platform_strtok_r(char *str, const char *delim, char **saveptr);
 size_t platform_strlcpy(char *dst, const char *src, size_t size);
 int platform_strncpy(char *dst, size_t dst_size, const char *src, size_t count);
 ssize_t platform_getline(char **lineptr, size_t *n, FILE *stream);
-asciichat_error_t platform_escape_shell_path(const char *path, char *output, size_t output_size);
+asciichat_error_t platform_escape_shell_path(const char *path, char *output,
+                                             size_t output_size);
 
 /* ============================================================================
  * String Escaping Functions
@@ -97,7 +98,8 @@ asciichat_error_t platform_escape_shell_path(const char *path, char *output, siz
  *
  * @ingroup util
  */
-void escape_ascii(const char *str, const char *escape_char, char *out_buffer, size_t out_buffer_size);
+void escape_ascii(const char *str, const char *escape_char, char *out_buffer,
+                  size_t out_buffer_size);
 
 /**
  * @brief Validate that a string contains only safe characters for shell
@@ -159,7 +161,8 @@ bool validate_shell_safe(const char *str, const char *allowed_chars);
  *
  * @ingroup util
  */
-bool escape_shell_single_quotes(const char *str, char *out_buffer, size_t out_buffer_size);
+bool escape_shell_single_quotes(const char *str, char *out_buffer,
+                                size_t out_buffer_size);
 
 /**
  * @brief Escape a string for safe use in shell commands (double quotes,
@@ -187,7 +190,8 @@ bool escape_shell_single_quotes(const char *str, char *out_buffer, size_t out_bu
  *
  * @ingroup util
  */
-bool escape_shell_double_quotes(const char *str, char *out_buffer, size_t out_buffer_size);
+bool escape_shell_double_quotes(const char *str, char *out_buffer,
+                                size_t out_buffer_size);
 
 /**
  * @brief Check if a string needs shell quoting (contains spaces or special
@@ -250,7 +254,8 @@ bool string_needs_shell_quoting(const char *str);
  *
  * @ingroup util
  */
-bool escape_path_for_shell(const char *path, char *out_buffer, size_t out_buffer_size);
+bool escape_path_for_shell(const char *path, char *out_buffer,
+                           size_t out_buffer_size);
 
 /** @} */
 
@@ -333,7 +338,8 @@ int colored_string_set_output_fd(int fd);
  *
  * @ingroup util
  */
-void truncate_with_ellipsis(const char *input, char *output, size_t output_size, int max_width);
+void truncate_with_ellipsis(const char *input, char *output, size_t output_size,
+                            int max_width);
 
 /**
  * @brief Truncate a string to a maximum display width with a
@@ -345,7 +351,8 @@ void truncate_with_ellipsis(const char *input, char *output, size_t output_size,
  *
  * @ingroup util
  */
-void truncate_with_ellipsis_mode(const char *input, char *output, size_t output_size, int max_width, bool utf8);
+void truncate_with_ellipsis_mode(const char *input, char *output,
+                                 size_t output_size, int max_width, bool utf8);
 
 /**
  * @brief Strip ANSI escape codes from a string

@@ -1,13 +1,18 @@
 #include "../../../src/common/session/server_like.h"
+#include "../../catch2_c_assertions.h"
 #include <ascii-chat/options/rcu.h>
 #include <ascii-chat/util/time.h>
-#include "../../catch2_c_assertions.h"
 static unsigned network_token, mdns_token;
-static unsigned fail_stage, created, started, ran, stopped, destroyed, initialized, cleaned, interrupted, mapped, unmapped, renewed, joined, advertised, status_draws;
-static bool cancel_initialization, fail_worker, mapping_matches = true, mapping_active = true, fail_mapping, fail_advertisement, fail_mdns;
+static unsigned fail_stage, created, started, ran, stopped, destroyed,
+    initialized, cleaned, interrupted, mapped, unmapped, renewed, joined,
+    advertised, status_draws;
+static bool cancel_initialization, fail_worker,
+    mapping_matches = true, mapping_active = true, fail_mapping,
+    fail_advertisement, fail_mdns;
 static network_server_config_t observed_network;
 static nat_upnp_context_t mapping_storage[2];
-static asciichat_error_t owner_create(const network_server_config_t *config, network_server_t **out) {
+static asciichat_error_t owner_create(const network_server_config_t *config,
+                                      network_server_t **out) {
   ++created;
   observed_network = *config;
   if (fail_stage == 1)
@@ -39,7 +44,8 @@ static bool owner_websocket(network_server_t *server) {
   (void)server;
   return observed_network.websocket_enabled;
 }
-static asciichat_error_t owner_map(uint16_t port, const char *description, nat_upnp_context_t **out) {
+static asciichat_error_t owner_map(uint16_t port, const char *description,
+                                   nat_upnp_context_t **out) {
   (void)port;
   REQUIRE((description) != NULL);
   if (fail_mapping)
@@ -53,7 +59,8 @@ static void owner_unmap(nat_upnp_context_t **mapping) {
     ++unmapped;
   *mapping = NULL;
 }
-static bool owner_mapping_match(const nat_upnp_context_t *mapping, const char *address) {
+static bool owner_mapping_match(const nat_upnp_context_t *mapping,
+                                const char *address) {
   (void)mapping;
   (void)address;
   return mapping_matches;
@@ -62,7 +69,9 @@ static bool owner_mapping_active(const nat_upnp_context_t *mapping) {
   (void)mapping;
   return mapping_active;
 }
-static asciichat_error_t owner_mapping_address(const nat_upnp_context_t *mapping, char *out, size_t size) {
+static asciichat_error_t
+owner_mapping_address(const nat_upnp_context_t *mapping, char *out,
+                      size_t size) {
   (void)mapping;
   SAFE_STRNCPY(out, "203.0.113.5:27001", size);
   return ASCIICHAT_OK;
@@ -78,13 +87,16 @@ static asciichat_mdns_t *owner_mdns_init(void) {
 static void owner_mdns_destroy(asciichat_mdns_t *context) {
   REQUIRE((context) != NULL);
 }
-static asciichat_error_t owner_advertise(asciichat_mdns_t *context, const asciichat_mdns_service_t *service) {
+static asciichat_error_t
+owner_advertise(asciichat_mdns_t *context,
+                const asciichat_mdns_service_t *service) {
   REQUIRE((context) != NULL);
   REQUIRE((service->port) == (27001));
   ++advertised;
   return fail_advertisement ? ERROR_NETWORK : ASCIICHAT_OK;
 }
-static int owner_thread(platform_thread_t *thread, const char *name, void *(*fn)(void *), void *data) {
+static int owner_thread(platform_thread_t *thread, const char *name,
+                        void *(*fn)(void *), void *data) {
   (void)thread;
   (void)name;
   (void)fn;
@@ -97,7 +109,8 @@ static int owner_join(platform_thread_t *thread, void **result) {
   ++joined;
   return 0;
 }
-static int owner_join_timeout(platform_thread_t *thread, void **result, uint64_t timeout) {
+static int owner_join_timeout(platform_thread_t *thread, void **result,
+                              uint64_t timeout) {
   (void)timeout;
   return owner_join(thread, result);
 }
@@ -167,7 +180,9 @@ static void mode_interrupt(int sig) {
   REQUIRE((sig) == (SIGINT));
   ++interrupted;
 }
-static asciichat_error_t mode_packet(network_connection_t *connection, packet_type_t type, const void *payload, size_t length, void *data) {
+static asciichat_error_t mode_packet(network_connection_t *connection,
+                                     packet_type_t type, const void *payload,
+                                     size_t length, void *data) {
   (void)connection;
   (void)type;
   (void)payload;
@@ -181,8 +196,12 @@ static void mode_status(void *data, ui_status_t *status) {
   atomic_store_bool(&g_status_should_exit, true);
 }
 static session_server_like_config_t config(void) {
-  return (session_server_like_config_t){
-      .init_fn = mode_init, .init_user_data = &initialized, .cleanup_fn = mode_cleanup, .cleanup_user_data = &cleaned, .interrupt_fn = mode_interrupt, .connections = {.packet = mode_packet}};
+  return (session_server_like_config_t){.init_fn = mode_init,
+                                        .init_user_data = &initialized,
+                                        .cleanup_fn = mode_cleanup,
+                                        .cleanup_user_data = &cleaned,
+                                        .interrupt_fn = mode_interrupt,
+                                        .connections = {.packet = mode_packet}};
 }
 void session_server_lifecycle_test_setup(void) {
   log_init(NULL, LOG_DEV, false, false);
@@ -199,7 +218,8 @@ void session_server_lifecycle_test_teardown(void) {
   CLEAR_ERRNO_ALL();
   log_destroy();
 }
-void server_lifecycle_test_missing_callbacks_and_conflicting_keepawake_reject_start_before_allocating_listener(void) {
+void server_lifecycle_test_missing_callbacks_and_conflicting_keepawake_reject_start_before_allocating_listener(
+    void) {
   session_server_like_config_t c = {0};
   REQUIRE((session_server_like_run(NULL)) == (ERROR_INVALID_PARAM));
   REQUIRE((session_server_like_run(&c)) == (ERROR_INVALID_PARAM));
@@ -217,7 +237,8 @@ void server_lifecycle_test_missing_callbacks_and_conflicting_keepawake_reject_st
   REQUIRE((created) == (0));
   REQUIRE((cleaned) == (0));
 }
-void server_lifecycle_test_listener_creation_failure_runs_mode_cleanup_without_starting_mode_or_event_loop(void) {
+void server_lifecycle_test_listener_creation_failure_runs_mode_cleanup_without_starting_mode_or_event_loop(
+    void) {
   session_server_like_config_t c = config();
   fail_stage = 1;
   REQUIRE((session_server_like_run(&c)) == (ERROR_NETWORK));
@@ -229,7 +250,8 @@ void server_lifecycle_test_listener_creation_failure_runs_mode_cleanup_without_s
   REQUIRE((destroyed) == (0));
   REQUIRE((stopped) == (1));
 }
-void server_lifecycle_test_mode_failure_and_requested_shutdown_never_start_accepting_connections(void) {
+void server_lifecycle_test_mode_failure_and_requested_shutdown_never_start_accepting_connections(
+    void) {
   session_server_like_config_t c = config();
   fail_stage = 4;
   REQUIRE((session_server_like_run(&c)) == (ERROR_CONFIG));
@@ -245,7 +267,8 @@ void server_lifecycle_test_mode_failure_and_requested_shutdown_never_start_accep
   REQUIRE((cleaned) == (2));
   REQUIRE((destroyed) == (2));
 }
-void server_lifecycle_test_event_loop_start_and_run_failures_return_the_failure_after_owned_resources_are_released(void) {
+void server_lifecycle_test_event_loop_start_and_run_failures_return_the_failure_after_owned_resources_are_released(
+    void) {
   session_server_like_config_t c = config();
   fail_stage = 2;
   REQUIRE((session_server_like_run(&c)) == (ERROR_NETWORK_BIND));
@@ -258,7 +281,8 @@ void server_lifecycle_test_event_loop_start_and_run_failures_return_the_failure_
   REQUIRE((destroyed) == (2));
   REQUIRE((cleaned) == (2));
 }
-void server_lifecycle_test_listener_options_preserve_ipv4_ipv6_websocket_and_packet_limits(void) {
+void server_lifecycle_test_listener_options_preserve_ipv4_ipv6_websocket_and_packet_limits(
+    void) {
   session_server_like_config_t c = config();
   c.websocket_enabled = true;
   c.max_payload = 1234;
@@ -285,7 +309,8 @@ void server_lifecycle_test_listener_options_preserve_ipv4_ipv6_websocket_and_pac
     REQUIRE(observed_network.websocket_enabled);
   }
 }
-void server_lifecycle_test_mapping_and_advertisement_failures_are_nonfatal_and_remove_mappings_before_mode_cleanup(void) {
+void server_lifecycle_test_mapping_and_advertisement_failures_are_nonfatal_and_remove_mappings_before_mode_cleanup(
+    void) {
   session_server_like_config_t c = config();
   c.upnp.enabled = true;
   c.upnp.description = "coverage service";
@@ -314,9 +339,12 @@ void server_lifecycle_test_mapping_and_advertisement_failures_are_nonfatal_and_r
   REQUIRE((session_server_like_run(&c)) == (ASCIICHAT_OK));
   REQUIRE((mapped) == (2));
   REQUIRE((cleaned) == (3));
-  REQUIRE((session_server_like_mdns_advertise("no-context", "_coverage._tcp", 27001, NULL, 0)) == (ERROR_INVALID_STATE));
+  REQUIRE((session_server_like_mdns_advertise("no-context", "_coverage._tcp",
+                                              27001, NULL, 0)) ==
+          (ERROR_INVALID_STATE));
 }
-void server_lifecycle_test_failed_renewal_worker_removes_both_tcp_and_websocket_mappings(void) {
+void server_lifecycle_test_failed_renewal_worker_removes_both_tcp_and_websocket_mappings(
+    void) {
   session_server_like_config_t c = config();
   c.upnp.enabled = true;
   c.upnp.description = "coverage";
@@ -334,7 +362,8 @@ void server_lifecycle_test_failed_renewal_worker_removes_both_tcp_and_websocket_
   REQUIRE((joined) == (0));
   REQUIRE((cleaned) == (1));
 }
-void server_lifecycle_test_renewal_attempts_each_expired_mapping_and_handles_failed_refresh_before_stop(void) {
+void server_lifecycle_test_renewal_attempts_each_expired_mapping_and_handles_failed_refresh_before_stop(
+    void) {
   g_upnp_ctx = &mapping_storage[0];
   g_ws_upnp_ctx = &mapping_storage[1];
   atomic_store_bool(&g_upnp_ready, true);
@@ -343,7 +372,8 @@ void server_lifecycle_test_renewal_attempts_each_expired_mapping_and_handles_fai
   REQUIRE((renewed) == (2));
   g_upnp_ctx = g_ws_upnp_ctx = NULL;
 }
-void server_lifecycle_test_status_worker_lifetime_tracks_start_success_and_failure(void) {
+void server_lifecycle_test_status_worker_lifetime_tracks_start_success_and_failure(
+    void) {
   session_server_like_config_t c = config();
   c.status_fn = mode_status;
   c.status_user_data = &status_draws;

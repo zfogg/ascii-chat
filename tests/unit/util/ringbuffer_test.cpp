@@ -2,10 +2,10 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators_all.hpp>
 #include <iterator>
-#include <math.h>
 #include <libplatform/cond.h>
 #include <libplatform/mutex.h>
 #include <libplatform/thread.h>
+#include <math.h>
 #include <stdint.h>
 #include <string.h>
 #include <unistd.h>
@@ -257,7 +257,8 @@ TEST_CASE("ringbuffer/large_element_size", "[ringbuffer] [unit]") {
   struct large_struct read_data;
   result = ringbuffer_read(rb, &read_data);
   REQUIRE(result);
-  REQUIRE((memcmp(test_data.data, read_data.data, sizeof(test_data.data))) == (0));
+  REQUIRE((memcmp(test_data.data, read_data.data, sizeof(test_data.data))) ==
+          (0));
 
   ringbuffer_destroy(rb);
 }
@@ -396,7 +397,8 @@ TEST_CASE("framebuffer/clear_functionality", "[framebuffer] [unit]") {
   framebuffer_destroy(fb);
 }
 
-TEST_CASE("framebuffer/multi_source_create_and_destroy", "[framebuffer] [unit]") {
+TEST_CASE("framebuffer/multi_source_create_and_destroy",
+          "[framebuffer] [unit]") {
   framebuffer_t *fb = framebuffer_create_multi(4);
   REQUIRE((fb) != nullptr);
   REQUIRE((fb->rb) != nullptr);
@@ -414,7 +416,8 @@ TEST_CASE("framebuffer/multi_source_write_and_read", "[framebuffer] [unit]") {
   uint32_t sequence = 456;
   uint32_t timestamp = 789;
 
-  bool result = framebuffer_write_multi_frame(fb, test_frame, frame_size, client_id, sequence, timestamp);
+  bool result = framebuffer_write_multi_frame(fb, test_frame, frame_size,
+                                              client_id, sequence, timestamp);
   REQUIRE(result);
 
   multi_source_frame_t frame;
@@ -499,7 +502,8 @@ TEST_CASE("framebuffer/multi_source_invalid_params", "[framebuffer] [unit]") {
  * ============================================================================
  */
 
-TEST_CASE("audio_ring_buffer/create_and_destroy", "[audio_ring_buffer] [unit]") {
+TEST_CASE("audio_ring_buffer/create_and_destroy",
+          "[audio_ring_buffer] [unit]") {
   audio_ring_buffer_t *arb = audio_ring_buffer_create();
   REQUIRE((arb) != nullptr);
 
@@ -548,7 +552,8 @@ TEST_CASE("audio_ring_buffer/basic_write_read", "[audio_ring_buffer] [unit]") {
   audio_ring_buffer_destroy(arb);
 }
 
-TEST_CASE("audio_ring_buffer/partial_read_write", "[audio_ring_buffer] [unit]") {
+TEST_CASE("audio_ring_buffer/partial_read_write",
+          "[audio_ring_buffer] [unit]") {
   // Use capture buffer which disables jitter buffering for basic read/write
   // testing
   audio_ring_buffer_t *arb = audio_ring_buffer_create_for_capture();
@@ -605,8 +610,11 @@ TEST_CASE("audio_ring_buffer/buffer_overflow", "[audio_ring_buffer] [unit]") {
   for (int i = 0; i < AUDIO_RING_BUFFER_SIZE + 100; i++) {
     oversized_samples[i] = (float)i * 0.001f;
   }
-  asciichat_error_t result = audio_ring_buffer_write(arb, oversized_samples, AUDIO_RING_BUFFER_SIZE + 100);
-  REQUIRE((result) != (ASCIICHAT_OK)); // Should fail when trying to write more than buffer size
+  asciichat_error_t result = audio_ring_buffer_write(
+      arb, oversized_samples, AUDIO_RING_BUFFER_SIZE + 100);
+  REQUIRE(
+      (result) !=
+      (ASCIICHAT_OK)); // Should fail when trying to write more than buffer size
 
   // Second test: Write a small amount first, then try to overflow
   float initial_samples[10];
@@ -624,12 +632,14 @@ TEST_CASE("audio_ring_buffer/buffer_overflow", "[audio_ring_buffer] [unit]") {
   for (int i = 0; i < AUDIO_RING_BUFFER_SIZE - 1; i++) {
     overflow_samples[i] = (float)(i + 1000) * 0.001f;
   }
-  result = audio_ring_buffer_write(arb, overflow_samples, AUDIO_RING_BUFFER_SIZE - 1);
+  result = audio_ring_buffer_write(arb, overflow_samples,
+                                   AUDIO_RING_BUFFER_SIZE - 1);
   REQUIRE((result) == (ASCIICHAT_OK));
 
   // Read back samples - should get data back
   float read_samples[AUDIO_RING_BUFFER_SIZE];
-  int read = audio_ring_buffer_read(arb, read_samples, AUDIO_RING_BUFFER_SIZE - 1);
+  int read =
+      audio_ring_buffer_read(arb, read_samples, AUDIO_RING_BUFFER_SIZE - 1);
   // We expect to read back some data (at least not zero)
   REQUIRE((read) > (0));
 
@@ -727,7 +737,8 @@ void *producer_thread(void *arg) {
     mutex_lock(data->mutex);
 
     // Wait while buffer is full
-    while (ringbuffer_is_full(data->rb) && *data->total_consumed < data->max_operations) {
+    while (ringbuffer_is_full(data->rb) &&
+           *data->total_consumed < data->max_operations) {
       cond_wait(data->not_full, data->mutex);
     }
 
@@ -766,12 +777,14 @@ void *consumer_thread(void *arg) {
     mutex_lock(data->mutex);
 
     // Wait while buffer is empty and not all items have been produced
-    while (ringbuffer_is_empty(data->rb) && *data->total_produced < data->max_operations) {
+    while (ringbuffer_is_empty(data->rb) &&
+           *data->total_produced < data->max_operations) {
       cond_wait(data->not_empty, data->mutex);
     }
 
     // Check if we're done (buffer empty and all production complete)
-    if (ringbuffer_is_empty(data->rb) && *data->total_produced >= data->max_operations) {
+    if (ringbuffer_is_empty(data->rb) &&
+        *data->total_produced >= data->max_operations) {
       mutex_unlock(data->mutex);
       break;
     }
@@ -796,7 +809,8 @@ void *consumer_thread(void *arg) {
 }
 
 TEST_CASE("ringbuffer/thread_safety", "[ringbuffer] [unit]") {
-  ringbuffer_t *rb = ringbuffer_create(sizeof(int), 64); // Larger buffer to reduce contention
+  ringbuffer_t *rb =
+      ringbuffer_create(sizeof(int), 64); // Larger buffer to reduce contention
   REQUIRE((rb) != nullptr);
 
   const int num_threads = 4;            // Fewer threads to reduce contention
@@ -828,7 +842,8 @@ TEST_CASE("ringbuffer/thread_safety", "[ringbuffer] [unit]") {
     thread_data[i].total_consumed = &total_consumed;
     thread_data[i].max_operations = total_operations;
 
-    int result = platform_thread_create(&threads[i], "ringbuffer-producer", producer_thread, &thread_data[i]);
+    int result = platform_thread_create(&threads[i], "ringbuffer-producer",
+                                        producer_thread, &thread_data[i]);
     REQUIRE((result) == (0));
   }
 
@@ -845,7 +860,9 @@ TEST_CASE("ringbuffer/thread_safety", "[ringbuffer] [unit]") {
     thread_data[num_threads + i].total_consumed = &total_consumed;
     thread_data[num_threads + i].max_operations = total_operations;
 
-    int result = platform_thread_create(&threads[num_threads + i], "ringbuffer-consumer", consumer_thread, &thread_data[num_threads + i]);
+    int result =
+        platform_thread_create(&threads[num_threads + i], "ringbuffer-consumer",
+                               consumer_thread, &thread_data[num_threads + i]);
     REQUIRE((result) == (0));
   }
 
@@ -885,8 +902,10 @@ static constexpr size_t fifo_capacities[] = {2, 4, 8, 16, 32};
 static constexpr size_t fifo_operation_counts[] = {3, 5, 10, 20, 50};
 
 TEST_CASE("ringbuffer/fifo_ordering_property", "[ringbuffer] [unit]") {
-  const size_t capacity = GENERATE(Catch::Generators::from_range(std::begin(fifo_capacities), std::end(fifo_capacities)));
-  const size_t num_ops = GENERATE(Catch::Generators::from_range(std::begin(fifo_operation_counts), std::end(fifo_operation_counts)));
+  const size_t capacity = GENERATE(Catch::Generators::from_range(
+      std::begin(fifo_capacities), std::end(fifo_capacities)));
+  const size_t num_ops = GENERATE(Catch::Generators::from_range(
+      std::begin(fifo_operation_counts), std::end(fifo_operation_counts)));
   // Skip combinations where num_ops > capacity (would require wraparound logic)
   if (!(capacity >= 2))
     SKIP("assumption not satisfied");

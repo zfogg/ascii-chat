@@ -1,5 +1,5 @@
-#include <ascii-chat/common.h>
 #include "../../catch2_c_assertions.h"
+#include <ascii-chat/common.h>
 #include <libplatform/filesystem.h>
 #include <libplatform/system.h>
 #include <options/rcu.h>
@@ -9,16 +9,15 @@ static unsigned help_toggles, interrupts;
 static int forced_exit;
 static jmp_buf forced_jump;
 static char signal_console[1024];
-static void entry_console(log_level_t level, const char *file, int line, const char *function, const char *message) {
+static void entry_console(log_level_t level, const char *file, int line,
+                          const char *function, const char *message) {
   (void)level;
   (void)file;
   (void)line;
   (void)function;
   SAFE_STRNCPY(signal_console, message, sizeof(signal_console));
 }
-static bool entry_help_active(void) {
-  return help_active;
-}
+static bool entry_help_active(void) { return help_active; }
 static void entry_help_toggle(void) {
   help_active = !help_active;
   ++help_toggles;
@@ -39,34 +38,16 @@ static void entry_force_exit(int code) {
 #undef keyboard_help_toggle_global
 #undef keyboard_help_is_active_global
 // The dispatcher table is retained, but no mode is launched by these contracts.
-int server_main(void) {
-  return ASCIICHAT_OK;
-}
-int client_main(void) {
-  return ASCIICHAT_OK;
-}
-int mirror_main(void) {
-  return ASCIICHAT_OK;
-}
-int acds_main(void) {
-  return ASCIICHAT_OK;
-}
-int discovery_main(void) {
-  return ASCIICHAT_OK;
-}
-int mcp_server_main(void) {
-  return ASCIICHAT_OK;
-}
-int api_server_main(void) {
-  return ASCIICHAT_OK;
-}
-asciichat_error_t mcp_stdio_reserve(void) {
-  return ASCIICHAT_OK;
-}
+int server_main(void) { return ASCIICHAT_OK; }
+int client_main(void) { return ASCIICHAT_OK; }
+int mirror_main(void) { return ASCIICHAT_OK; }
+int acds_main(void) { return ASCIICHAT_OK; }
+int discovery_main(void) { return ASCIICHAT_OK; }
+int mcp_server_main(void) { return ASCIICHAT_OK; }
+int api_server_main(void) { return ASCIICHAT_OK; }
+asciichat_error_t mcp_stdio_reserve(void) { return ASCIICHAT_OK; }
 void mcp_stdio_release(void) {}
-static void interrupted(void) {
-  ++interrupts;
-}
+static void interrupted(void) { ++interrupts; }
 void entry_signals_test_setup(void) {
   atomic_store_bool(&g_should_exit, false);
   help_active = false;
@@ -85,7 +66,8 @@ void entry_signals_test_teardown(void) {
   CLEAR_ERRNO_ALL();
   log_destroy();
 }
-void signals_test_signal_exit_sets_the_global_flag_before_notifying_the_mode_owner(void) {
+void signals_test_signal_exit_sets_the_global_flag_before_notifying_the_mode_owner(
+    void) {
   REQUIRE(!(should_exit()));
   signal_exit();
   REQUIRE(should_exit());
@@ -96,7 +78,8 @@ void signals_test_signal_exit_sets_the_global_flag_before_notifying_the_mode_own
   REQUIRE(should_exit());
   REQUIRE((interrupts) == (1));
 }
-void signals_test_console_close_and_break_follow_help_dismissal_then_shutdown_then_forced_exit(void) {
+void signals_test_console_close_and_break_follow_help_dismissal_then_shutdown_then_forced_exit(
+    void) {
   REQUIRE(!(console_ctrl_handler((console_ctrl_event_t)999)));
   REQUIRE(!(should_exit()));
   REQUIRE((interrupts) == (0));
@@ -117,7 +100,8 @@ void signals_test_console_close_and_break_follow_help_dismissal_then_shutdown_th
   REQUIRE((interrupts) == (1));
 }
 #ifndef _WIN32
-void signals_test_posix_interrupt_dismisses_help_and_termination_interrupts_the_owner(void) {
+void signals_test_posix_interrupt_dismisses_help_and_termination_interrupts_the_owner(
+    void) {
   help_active = true;
   handle_sigterm(SIGINT);
   REQUIRE(!(should_exit()));
@@ -134,17 +118,25 @@ void signals_test_posix_interrupt_dismisses_help_and_termination_interrupts_the_
   }
 }
 #endif
-void signals_test_mode_lookup_rejects_out_of_range_values_and_log_paths_keep_mode_names(void) {
-  const char *names[] = {[MODE_SERVER] = "server.log",       [MODE_CLIENT] = "client.log",         [MODE_MIRROR] = "mirror.log",        [MODE_DISCOVERY_SERVICE] = "acds.log",
-                         [MODE_DISCOVERY] = "discovery.log", [MODE_MCP_SERVER] = "mcp-server.log", [MODE_API_SERVER] = "api-server.log"};
+void signals_test_mode_lookup_rejects_out_of_range_values_and_log_paths_keep_mode_names(
+    void) {
+  const char *names[] = {[MODE_SERVER] = "server.log",
+                         [MODE_CLIENT] = "client.log",
+                         [MODE_MIRROR] = "mirror.log",
+                         [MODE_DISCOVERY_SERVICE] = "acds.log",
+                         [MODE_DISCOVERY] = "discovery.log",
+                         [MODE_MCP_SERVER] = "mcp-server.log",
+                         [MODE_API_SERVER] = "api-server.log"};
   for (int mode = MODE_SERVER; mode < MODE_INVALID; ++mode) {
     REQUIRE((find_mode((asciichat_mode_t)mode)) != NULL);
-    REQUIRE(strcmp((get_mode_log_filename((asciichat_mode_t)mode)), (names[mode])) == 0);
+    REQUIRE(strcmp((get_mode_log_filename((asciichat_mode_t)mode)),
+                   (names[mode])) == 0);
   }
   REQUIRE((find_mode(MODE_INVALID)) == NULL);
   REQUIRE((find_mode((asciichat_mode_t)-1)) == NULL);
   REQUIRE((find_mode((asciichat_mode_t)INT_MAX)) == NULL);
-  REQUIRE(strcmp((get_mode_log_filename(MODE_INVALID)), ("ascii-chat.log")) == 0);
+  REQUIRE(strcmp((get_mode_log_filename(MODE_INVALID)), ("ascii-chat.log")) ==
+          0);
   char path[PLATFORM_MAX_PATH_LENGTH];
   generate_default_log_path(MODE_DISCOVERY, path, sizeof(path));
   REQUIRE(strstr(path, "discovery.log"));

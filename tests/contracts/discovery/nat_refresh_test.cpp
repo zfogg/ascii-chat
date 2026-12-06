@@ -2,40 +2,112 @@
 #define ASCIICHAT_C_TEARDOWN discovery_nat_refresh_test_teardown
 #include "../../catch2_c_test.hpp"
 
-ASCIICHAT_C_TEST(nat_refresh_test_stale_result_refreshes_without_overlap_or_cache_loss, "nat_refresh/stale_result_refreshes_without_overlap_or_cache_loss", "[nat_refresh] [contract]")
-ASCIICHAT_C_TEST(nat_refresh_test_failed_probe_and_failed_start_are_throttled_and_retryable, "nat_refresh/failed_probe_and_failed_start_are_throttled_and_retryable", "[nat_refresh] [contract]")
-ASCIICHAT_C_TEST(nat_refresh_test_host_liveness_uses_pongs_and_bounded_consecutive_failures, "nat_refresh/host_liveness_uses_pongs_and_bounded_consecutive_failures", "[nat_refresh] [contract]")
-ASCIICHAT_C_TEST(nat_refresh_test_failed_ping_sends_and_disconnected_transport_are_not_mistaken_for_a_live_host,
-                 "nat_refresh/failed_ping_sends_and_disconnected_transport_are_not_mistaken_for_a_live_host", "[nat_refresh] [contract]")
-ASCIICHAT_C_TEST(nat_refresh_test_host_loss_reports_identity_and_waits_for_authoritative_handoff, "nat_refresh/host_loss_reports_identity_and_waits_for_authoritative_handoff",
-                 "[nat_refresh] [contract]")
-ASCIICHAT_C_TEST(nat_refresh_test_committed_tcp_role_change_clears_old_liveness_and_requires_a_new_connection,
-                 "nat_refresh/committed_tcp_role_change_clears_old_liveness_and_requires_a_new_connection", "[nat_refresh] [contract]")
-ASCIICHAT_C_TEST(nat_refresh_test_webrtc_credentials_must_be_complete_bounded_and_compatible_with_relay_policy,
-                 "nat_refresh/webrtc_credentials_must_be_complete_bounded_and_compatible_with_relay_policy", "[nat_refresh] [contract]")
-ASCIICHAT_C_TEST(nat_refresh_test_custom_turn_configuration_trims_urls_and_retains_full_credentials_without_network_io,
-                 "nat_refresh/custom_turn_configuration_trims_urls_and_retains_full_credentials_without_network_io", "[nat_refresh] [contract]")
-ASCIICHAT_C_TEST(nat_refresh_test_retry_exhaustion_is_terminal_and_retry_rebuilds_the_peer_manager_after_backoff,
-                 "nat_refresh/retry_exhaustion_is_terminal_and_retry_rebuilds_the_peer_manager_after_backoff", "[nat_refresh] [contract]")
-ASCIICHAT_C_TEST(nat_refresh_test_backoff_is_saturated_before_shift_overflow_for_extreme_attempt_counts, "nat_refresh/backoff_is_saturated_before_shift_overflow_for_extreme_attempt_counts",
-                 "[nat_refresh] [contract]")
-ASCIICHAT_C_TEST(nat_refresh_test_explicit_identity_configuration_is_copied_and_cancelled_start_does_not_connect,
-                 "nat_refresh/explicit_identity_configuration_is_copied_and_cancelled_start_does_not_connect", "[nat_refresh] [contract]")
-ASCIICHAT_C_TEST(nat_refresh_test_multiple_identity_keys_are_loaded_completely_or_constructor_rejects_them, "nat_refresh/multiple_identity_keys_are_loaded_completely_or_constructor_rejects_them",
-                 "[nat_refresh] [contract]")
-ASCIICHAT_C_TEST(nat_refresh_test_absent_session_is_rejected_without_allocating_or_publishing_transport_state,
-                 "nat_refresh/absent_session_is_rejected_without_allocating_or_publishing_transport_state", "[nat_refresh] [contract]")
-ASCIICHAT_C_TEST(nat_refresh_test_late_or_unexpected_webrtc_transport_does_not_change_the_direct_tcp_role, "nat_refresh/late_or_unexpected_webrtc_transport_does_not_change_the_direct_tcp_role",
-                 "[nat_refresh] [contract]")
-ASCIICHAT_C_TEST(nat_refresh_test_ready_webrtc_channel_can_create_or_replace_a_participant_and_reset_retry_state,
-                 "nat_refresh/ready_webrtc_channel_can_create_or_replace_a_participant_and_reset_retry_state", "[nat_refresh] [contract]")
-ASCIICHAT_C_TEST(nat_refresh_test_host_without_listener_rejects_a_ready_channel_and_frees_its_owned_transport,
-                 "nat_refresh/host_without_listener_rejects_a_ready_channel_and_frees_its_owned_transport", "[nat_refresh] [contract]")
-ASCIICHAT_C_TEST(nat_refresh_test_malformed_signaling_is_not_forwarded_and_valid_packets_preserve_the_peer_manager_target,
-                 "nat_refresh/malformed_signaling_is_not_forwarded_and_valid_packets_preserve_the_peer_manager_target", "[nat_refresh] [contract]")
-ASCIICHAT_C_TEST(nat_refresh_test_peer_manager_creation_failure_releases_stun_and_turn_arrays_before_retry, "nat_refresh/peer_manager_creation_failure_releases_stun_and_turn_arrays_before_retry",
-                 "[nat_refresh] [contract]")
-ASCIICHAT_C_TEST(nat_refresh_test_webrtc_handoff_releases_old_host_and_peer_and_propagates_reinitialization_failure,
-                 "nat_refresh/webrtc_handoff_releases_old_host_and_peer_and_propagates_reinitialization_failure", "[nat_refresh] [contract]")
-ASCIICHAT_C_TEST(nat_refresh_test_signaling_send_failures_are_reported_and_successful_messages_preserve_identity_and_payload,
-                 "nat_refresh/signaling_send_failures_are_reported_and_successful_messages_preserve_identity_and_payload", "[nat_refresh] [contract]")
+ASCIICHAT_C_TEST(
+    nat_refresh_test_stale_result_refreshes_without_overlap_or_cache_loss,
+    "nat_refresh/stale_result_refreshes_without_overlap_or_cache_loss",
+    "[nat_refresh] [contract]")
+ASCIICHAT_C_TEST(
+    nat_refresh_test_failed_probe_and_failed_start_are_throttled_and_retryable,
+    "nat_refresh/failed_probe_and_failed_start_are_throttled_and_retryable",
+    "[nat_refresh] [contract]")
+ASCIICHAT_C_TEST(
+    nat_refresh_test_host_liveness_uses_pongs_and_bounded_consecutive_failures,
+    "nat_refresh/host_liveness_uses_pongs_and_bounded_consecutive_failures",
+    "[nat_refresh] [contract]")
+ASCIICHAT_C_TEST(
+    nat_refresh_test_failed_ping_sends_and_disconnected_transport_are_not_mistaken_for_a_live_host,
+    "nat_refresh/"
+    "failed_ping_sends_and_disconnected_transport_are_not_mistaken_for_a_live_"
+    "host",
+    "[nat_refresh] [contract]")
+ASCIICHAT_C_TEST(
+    nat_refresh_test_host_loss_reports_identity_and_waits_for_authoritative_handoff,
+    "nat_refresh/"
+    "host_loss_reports_identity_and_waits_for_authoritative_handoff",
+    "[nat_refresh] [contract]")
+ASCIICHAT_C_TEST(
+    nat_refresh_test_committed_tcp_role_change_clears_old_liveness_and_requires_a_new_connection,
+    "nat_refresh/"
+    "committed_tcp_role_change_clears_old_liveness_and_requires_a_new_"
+    "connection",
+    "[nat_refresh] [contract]")
+ASCIICHAT_C_TEST(
+    nat_refresh_test_webrtc_credentials_must_be_complete_bounded_and_compatible_with_relay_policy,
+    "nat_refresh/"
+    "webrtc_credentials_must_be_complete_bounded_and_compatible_with_relay_"
+    "policy",
+    "[nat_refresh] [contract]")
+ASCIICHAT_C_TEST(
+    nat_refresh_test_custom_turn_configuration_trims_urls_and_retains_full_credentials_without_network_io,
+    "nat_refresh/"
+    "custom_turn_configuration_trims_urls_and_retains_full_credentials_without_"
+    "network_io",
+    "[nat_refresh] [contract]")
+ASCIICHAT_C_TEST(
+    nat_refresh_test_retry_exhaustion_is_terminal_and_retry_rebuilds_the_peer_manager_after_backoff,
+    "nat_refresh/"
+    "retry_exhaustion_is_terminal_and_retry_rebuilds_the_peer_manager_after_"
+    "backoff",
+    "[nat_refresh] [contract]")
+ASCIICHAT_C_TEST(
+    nat_refresh_test_backoff_is_saturated_before_shift_overflow_for_extreme_attempt_counts,
+    "nat_refresh/"
+    "backoff_is_saturated_before_shift_overflow_for_extreme_attempt_counts",
+    "[nat_refresh] [contract]")
+ASCIICHAT_C_TEST(
+    nat_refresh_test_explicit_identity_configuration_is_copied_and_cancelled_start_does_not_connect,
+    "nat_refresh/"
+    "explicit_identity_configuration_is_copied_and_cancelled_start_does_not_"
+    "connect",
+    "[nat_refresh] [contract]")
+ASCIICHAT_C_TEST(
+    nat_refresh_test_multiple_identity_keys_are_loaded_completely_or_constructor_rejects_them,
+    "nat_refresh/"
+    "multiple_identity_keys_are_loaded_completely_or_constructor_rejects_them",
+    "[nat_refresh] [contract]")
+ASCIICHAT_C_TEST(
+    nat_refresh_test_absent_session_is_rejected_without_allocating_or_publishing_transport_state,
+    "nat_refresh/"
+    "absent_session_is_rejected_without_allocating_or_publishing_transport_"
+    "state",
+    "[nat_refresh] [contract]")
+ASCIICHAT_C_TEST(
+    nat_refresh_test_late_or_unexpected_webrtc_transport_does_not_change_the_direct_tcp_role,
+    "nat_refresh/"
+    "late_or_unexpected_webrtc_transport_does_not_change_the_direct_tcp_role",
+    "[nat_refresh] [contract]")
+ASCIICHAT_C_TEST(
+    nat_refresh_test_ready_webrtc_channel_can_create_or_replace_a_participant_and_reset_retry_state,
+    "nat_refresh/"
+    "ready_webrtc_channel_can_create_or_replace_a_participant_and_reset_retry_"
+    "state",
+    "[nat_refresh] [contract]")
+ASCIICHAT_C_TEST(
+    nat_refresh_test_host_without_listener_rejects_a_ready_channel_and_frees_its_owned_transport,
+    "nat_refresh/"
+    "host_without_listener_rejects_a_ready_channel_and_frees_its_owned_"
+    "transport",
+    "[nat_refresh] [contract]")
+ASCIICHAT_C_TEST(
+    nat_refresh_test_malformed_signaling_is_not_forwarded_and_valid_packets_preserve_the_peer_manager_target,
+    "nat_refresh/"
+    "malformed_signaling_is_not_forwarded_and_valid_packets_preserve_the_peer_"
+    "manager_target",
+    "[nat_refresh] [contract]")
+ASCIICHAT_C_TEST(
+    nat_refresh_test_peer_manager_creation_failure_releases_stun_and_turn_arrays_before_retry,
+    "nat_refresh/"
+    "peer_manager_creation_failure_releases_stun_and_turn_arrays_before_retry",
+    "[nat_refresh] [contract]")
+ASCIICHAT_C_TEST(
+    nat_refresh_test_webrtc_handoff_releases_old_host_and_peer_and_propagates_reinitialization_failure,
+    "nat_refresh/"
+    "webrtc_handoff_releases_old_host_and_peer_and_propagates_reinitialization_"
+    "failure",
+    "[nat_refresh] [contract]")
+ASCIICHAT_C_TEST(
+    nat_refresh_test_signaling_send_failures_are_reported_and_successful_messages_preserve_identity_and_payload,
+    "nat_refresh/"
+    "signaling_send_failures_are_reported_and_successful_messages_preserve_"
+    "identity_and_payload",
+    "[nat_refresh] [contract]")

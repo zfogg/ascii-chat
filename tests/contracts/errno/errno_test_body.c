@@ -1,5 +1,5 @@
-#include "../worker_assert.h"
 #include "../../catch2_c_assertions.h"
+#include "../worker_assert.h"
 #define CHECK_WORKER ASCIICHAT_WORKER_ASSERT
 #undef CHECK
 #define CHECK(...) REQUIRE(__VA_ARGS__)
@@ -19,45 +19,27 @@ void errno_test_diagnostic_verbosity_contract(void) {
   diagnostic_verbosity_contract();
 }
 
-void errno_test_network_recovery_contract(void) {
-  network_recovery_contract();
-}
+void errno_test_network_recovery_contract(void) { network_recovery_contract(); }
 
-void errno_test_peek_contract(void) {
-  peek_contract();
-}
+void errno_test_peek_contract(void) { peek_contract(); }
 
-void errno_test_stack_contract(void) {
-  stack_contract();
-}
+void errno_test_stack_contract(void) { stack_contract(); }
 
-void errno_test_selectable_errno_contract(void) {
-  selectable_errno_contract();
-}
+void errno_test_selectable_errno_contract(void) { selectable_errno_contract(); }
 
-void errno_test_scopes_and_history(void) {
-  scopes_and_history();
-}
+void errno_test_scopes_and_history(void) { scopes_and_history(); }
 
-void errno_test_capacity_contract(void) {
-  capacity_contract();
-}
+void errno_test_capacity_contract(void) { capacity_contract(); }
 
-void errno_test_formatted_error_contract(void) {
-  formatted_error_contract();
-}
+void errno_test_formatted_error_contract(void) { formatted_error_contract(); }
 
-void errno_test_cross_thread_contract(void) {
-  cross_thread_contract();
-}
+void errno_test_cross_thread_contract(void) { cross_thread_contract(); }
 
 void errno_test_cross_thread_history_timing(void) {
   cross_thread_history_timing();
 }
 
-void errno_test_concurrency_contract(void) {
-  concurrency_contract();
-}
+void errno_test_concurrency_contract(void) { concurrency_contract(); }
 
 void errno_test_scheduler_shutdown_and_first_exit_code(void) {
   REQUIRE((debug_stats_init()) == (ASCIICHAT_OK));

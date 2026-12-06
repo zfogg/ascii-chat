@@ -1,14 +1,15 @@
+#include "../../catch2_c_assertions.h"
 #include "session/connection.h"
 #include <ascii-chat/network/negotiation.h>
 #include <ascii-chat/options/rcu.h>
 #include <ascii-chat/util/password.h>
-#include "../../catch2_c_assertions.h"
 #include <string.h>
 
 /* Isolate dial/prompt boundaries while exercising the production retry owner.
  */
 static int opens, destroys, negotiations, prompts, detached;
-static asciichat_error_t dial_result, prepare_result, negotiate_result, prompt_result;
+static asciichat_error_t dial_result, prepare_result, negotiate_result,
+    prompt_result;
 static asciichat_error_t first_dial_result;
 static char dialed_address[URL_BUFFER_SIZE];
 static bool fallback_test;
@@ -20,7 +21,11 @@ static asciichat_errno_scope_t test_errors;
 static crypto_handshake_context_t handshake;
 static network_connection_t *sentinel = (network_connection_t *)&handshake;
 static acip_transport_t transport;
-static asciichat_error_t dial(const char *name, const char *address, uint16_t port, const network_connect_config_t *config, network_connection_t **out, connection_endpoint_t *endpoint) {
+static asciichat_error_t dial(const char *name, const char *address,
+                              uint16_t port,
+                              const network_connect_config_t *config,
+                              network_connection_t **out,
+                              connection_endpoint_t *endpoint) {
   (void)name;
   (void)port;
   (void)config;
@@ -63,13 +68,17 @@ static void detach(void *context) {
   REQUIRE((context) == (&handshake));
   detached++;
 }
-static asciichat_error_t negotiate(acip_transport_t *t, crypto_handshake_context_t *ctx, uint8_t crypto_mode, network_protocol_t profile) {
+static asciichat_error_t negotiate(acip_transport_t *t,
+                                   crypto_handshake_context_t *ctx,
+                                   uint8_t crypto_mode,
+                                   network_protocol_t profile) {
   REQUIRE((t) == (&transport));
   REQUIRE((profile) == (expected_protocol));
   REQUIRE((crypto_mode) == (expected_crypto_mode));
   REQUIRE(ctx->defer_password_prompt);
   negotiations++;
-  ctx->password_failure = challenge && negotiations == 1 ? AUTH_FAIL_PASSWORD_INCORRECT : 0;
+  ctx->password_failure =
+      challenge && negotiations == 1 ? AUTH_FAIL_PASSWORD_INCORRECT : 0;
   if (ctx->password_failure) {
     if (record_negotiation_errors) {
       SET_ERRNO(ERROR_CRYPTO, "password proof mismatch");
@@ -77,9 +86,12 @@ static asciichat_error_t negotiate(acip_transport_t *t, crypto_handshake_context
     }
     return ERROR_CRYPTO_AUTH;
   }
-  return negotiate_result == ASCIICHAT_OK ? ASCIICHAT_OK : SET_ERRNO(negotiate_result, "negotiation cause");
+  return negotiate_result == ASCIICHAT_OK
+             ? ASCIICHAT_OK
+             : SET_ERRNO(negotiate_result, "negotiation cause");
 }
-static asciichat_error_t prompt(const char *target, char *password, size_t capacity, bool incorrect) {
+static asciichat_error_t prompt(const char *target, char *password,
+                                size_t capacity, bool incorrect) {
   REQUIRE(strcmp((target), ("resolved-host:1234")) == 0);
   REQUIRE((incorrect && capacity >= PASSWORD_BUFFER_SIZE));
   prompts++;
@@ -99,11 +111,15 @@ static asciichat_error_t prompt(const char *target, char *password, size_t capac
 #include "../../../lib/network/establish.c"
 #include "session/establish.c"
 
-static asciichat_error_t prepare(network_connection_t *owner, const connection_endpoint_t *endpoint, const char *password, void *context) {
+static asciichat_error_t prepare(network_connection_t *owner,
+                                 const connection_endpoint_t *endpoint,
+                                 const char *password, void *context) {
   REQUIRE((owner) == (sentinel));
   REQUIRE((context) == (&handshake));
   REQUIRE(strcmp((endpoint->host), ("resolved-host")) == 0);
-  REQUIRE((strcmp((password), (opens == 1 || fallback_test ? "initial" : "replacement")) == 0));
+  REQUIRE(
+      (strcmp((password),
+              (opens == 1 || fallback_test ? "initial" : "replacement")) == 0));
   return prepare_result;
 }
 void session_establish_test_setup(void) {
@@ -111,7 +127,8 @@ void session_establish_test_setup(void) {
   REQUIRE((options_state_init()) == (ASCIICHAT_OK));
   REQUIRE((options_state_set(&options)) == (ASCIICHAT_OK));
   opens = destroys = negotiations = prompts = detached = 0;
-  dial_result = prepare_result = negotiate_result = prompt_result = ASCIICHAT_OK;
+  dial_result = prepare_result = negotiate_result = prompt_result =
+      ASCIICHAT_OK;
   first_dial_result = ASCIICHAT_OK;
   fallback_test = false;
   dialed_address[0] = '\0';
@@ -129,7 +146,8 @@ void session_establish_test_teardown(void) {
 }
 static asciichat_error_t establish(network_connection_t **owner) {
   char password[PASSWORD_BUFFER_SIZE] = "initial";
-  return fixture_establish("fixture", "input", 0, NULL, owner, password, sizeof(password), prepare, detach, &handshake);
+  return fixture_establish("fixture", "input", 0, NULL, owner, password,
+                           sizeof(password), prepare, detach, &handshake);
 }
 void establish_test_retries_password_on_a_fresh_owner(void) {
   challenge = true;
@@ -170,7 +188,9 @@ static void configure_fallback(void) {
 
 static asciichat_error_t establish_quic(network_connection_t **owner) {
   char password[PASSWORD_BUFFER_SIZE] = "initial";
-  return fixture_establish("fixture", "quic://127.0.0.1:1234", 0, NULL, owner, password, sizeof(password), prepare, detach, &handshake);
+  return fixture_establish("fixture", "quic://127.0.0.1:1234", 0, NULL, owner,
+                           password, sizeof(password), prepare, detach,
+                           &handshake);
 }
 
 void establish_test_falls_back_only_after_quic_open_timeout(void) {
@@ -217,7 +237,8 @@ void establish_test_password_retry_dismisses_only_negotiation_errors(void) {
   REQUIRE(!(errno_has_code(ERROR_CRYPTO)));
   REQUIRE(!(errno_has_code(ERROR_CRYPTO_AUTH)));
 }
-void establish_test_password_retry_without_recorded_errors_preserves_earlier_error(void) {
+void establish_test_password_retry_without_recorded_errors_preserves_earlier_error(
+    void) {
   SET_ERRNO(ERROR_INVALID_STATE, "earlier operation");
   asciichat_error_context_t earlier, remaining;
   REQUIRE(HAS_ERRNO(&earlier));
@@ -263,13 +284,20 @@ void establish_test_rejects_overwriting_an_existing_owner(void) {
   REQUIRE((owner) == (sentinel));
   REQUIRE((opens) == (0));
 }
-void establish_test_network_attempt_reports_challenge_without_prompting_or_disposing(void) {
-  network_establish_config_t config = {
-      .name = "fixture", .address = "input", .password = "initial", .protocol = NETWORK_PROTOCOL_MEDIA, .authenticate = true, .prepare = prepare, .context = &handshake};
+void establish_test_network_attempt_reports_challenge_without_prompting_or_disposing(
+    void) {
+  network_establish_config_t config = {.name = "fixture",
+                                       .address = "input",
+                                       .password = "initial",
+                                       .protocol = NETWORK_PROTOCOL_MEDIA,
+                                       .authenticate = true,
+                                       .prepare = prepare,
+                                       .context = &handshake};
   network_connection_t *owner = NULL;
   network_establish_result_t attempt;
   challenge = true;
-  REQUIRE((fixture_network_establish(&config, &owner, &attempt)) == (ERROR_CRYPTO_AUTH));
+  REQUIRE((fixture_network_establish(&config, &owner, &attempt)) ==
+          (ERROR_CRYPTO_AUTH));
   REQUIRE((owner) == (sentinel));
   REQUIRE((attempt.password_failure) == (AUTH_FAIL_PASSWORD_INCORRECT));
   REQUIRE(strcmp((attempt.endpoint.host), ("resolved-host")) == 0);
@@ -278,14 +306,21 @@ void establish_test_network_attempt_reports_challenge_without_prompting_or_dispo
   REQUIRE((destroys) == (0));
   REQUIRE(errno_has_code(ERROR_CRYPTO_AUTH));
 }
-void establish_test_network_attempt_uses_explicit_protocol_and_authentication_policy(void) {
-  network_establish_config_t config = {
-      .name = "fixture", .address = "input", .password = "initial", .protocol = NETWORK_PROTOCOL_DISCOVERY, .authenticate = false, .prepare = prepare, .context = &handshake};
+void establish_test_network_attempt_uses_explicit_protocol_and_authentication_policy(
+    void) {
+  network_establish_config_t config = {.name = "fixture",
+                                       .address = "input",
+                                       .password = "initial",
+                                       .protocol = NETWORK_PROTOCOL_DISCOVERY,
+                                       .authenticate = false,
+                                       .prepare = prepare,
+                                       .context = &handshake};
   network_connection_t *owner = NULL;
   network_establish_result_t attempt;
   expected_crypto_mode = ACIP_CRYPTO_ENCRYPT;
   expected_protocol = NETWORK_PROTOCOL_DISCOVERY;
-  REQUIRE((fixture_network_establish(&config, &owner, &attempt)) == (ASCIICHAT_OK));
+  REQUIRE((fixture_network_establish(&config, &owner, &attempt)) ==
+          (ASCIICHAT_OK));
   REQUIRE((owner) == (sentinel));
   REQUIRE((attempt.password_failure) == (0));
   REQUIRE((opens) == (1));

@@ -284,7 +284,9 @@ function(asciichat_configure_contract target)
   foreach(_source IN LISTS _contract_sources)
     if(_source MATCHES "\\.cpp$")
       get_filename_component(
-        _source_path "${_source}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
+        _source_path "${_source}"
+        ABSOLUTE
+        BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
       string(REGEX REPLACE "\\.cpp$" "_body.c" _body "${_source_path}")
       if(EXISTS "${_body}")
         target_sources(${target} PRIVATE "${_body}")
@@ -295,13 +297,19 @@ function(asciichat_configure_contract target)
   if(_contract_sources MATCHES "_body\\.c(;|$)")
     set_property(TARGET ${target} PROPERTY ASCIICHAT_C_CONTRACT TRUE)
     target_sources(
-      ${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/catch2_c_assertions.cpp")
+      ${target}
+      PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/catch2_c_assertions.cpp")
     # Fatal Catch2 assertions unwind through C fixture code on the test thread.
-    target_compile_options(${target} PRIVATE
-      "$<$<COMPILE_LANG_AND_ID:C,Clang,AppleClang,GNU>:-fexceptions>")
+    target_compile_options(
+      ${target}
+      PRIVATE "$<$<COMPILE_LANG_AND_ID:C,Clang,AppleClang,GNU>:-fexceptions>")
   endif()
-  if(WIN32 AND target MATCHES "^test-(entry-signals|discovery-service-callbacks|server-main)$")
-    target_sources(${target} PRIVATE "${CMAKE_SOURCE_DIR}/src/windows_service.c")
+  if(
+    WIN32 AND target MATCHES
+    "^test-(entry-signals|discovery-service-callbacks|server-main)$")
+    target_sources(
+      ${target}
+      PRIVATE "${CMAKE_SOURCE_DIR}/src/windows_service.c")
     target_link_libraries(${target} PRIVATE advapi32)
   endif()
   target_link_directories(${target} PRIVATE)
@@ -330,9 +338,10 @@ function(asciichat_add_contract_test name target)
     # These fixtures relied on Criterion running each case in its own process.
     add_test(
       NAME ${name}
-      COMMAND ${ASCIICHAT_PYTHON3_EXECUTABLE}
-              "${CMAKE_CURRENT_SOURCE_DIR}/python/tools/run_catch2_isolated.py"
-              $<TARGET_FILE:${target}> "${TEST_XML_DIR}/${name}.xml")
+      COMMAND
+        ${ASCIICHAT_PYTHON3_EXECUTABLE}
+        "${CMAKE_CURRENT_SOURCE_DIR}/python/tools/run_catch2_isolated.py"
+        $<TARGET_FILE:${target}> "${TEST_XML_DIR}/${name}.xml")
   else()
     add_test(
       NAME ${name}

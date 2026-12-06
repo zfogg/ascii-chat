@@ -109,7 +109,8 @@ function(stage_windows_vcpkg_runtime TARGET_NAME)
       )
 
       # vcpkg Debug DLLs use the MSVC Debug CRT, which is not on PATH.
-      if(CMAKE_BUILD_TYPE MATCHES "^(Debug|Dev)$" AND NOT VCPKG_BUILD_TYPE STREQUAL "release")
+      if(CMAKE_BUILD_TYPE MATCHES "^(Debug|Dev)$"
+         AND NOT VCPKG_BUILD_TYPE STREQUAL "release")
         if(VCPKG_TARGET_TRIPLET MATCHES "^arm64-")
           set(_debug_crt_arch arm64)
         else()

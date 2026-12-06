@@ -1,8 +1,8 @@
+#include "../../catch2_c_assertions.h"
 #include "session/render.h"
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/tui/input.h>
 #include <ascii-chat/video/ascii/common.h>
-#include "../../catch2_c_assertions.h"
 #include <libplatform/filesystem.h>
 #include <libplatform/system.h>
 #include <options/rcu.h>
@@ -32,12 +32,19 @@ void session_render_loop_test_setup(void) {
   REQUIRE((options_set_int("height", 12)) == (ASCIICHAT_OK));
   REQUIRE((options_set_bool("stretch", true)) == (ASCIICHAT_OK));
   REQUIRE((options_set_bool("palette_explicit", true)) == (ASCIICHAT_OK));
-  REQUIRE((options_set_int("render_mode", RENDER_MODE_FOREGROUND)) == (ASCIICHAT_OK));
+  REQUIRE((options_set_int("render_mode", RENDER_MODE_FOREGROUND)) ==
+          (ASCIICHAT_OK));
   options_edit_t palette_edits[] = {
-      {.name = "palette_type", .type = OPTIONS_VALUE_INT, .value.integer = PALETTE_CUSTOM},
-      {.name = "palette_custom", .type = OPTIONS_VALUE_STRING, .value.string = "XX"},
+      {.name = "palette_type",
+       .type = OPTIONS_VALUE_INT,
+       .value.integer = PALETTE_CUSTOM},
+      {.name = "palette_custom",
+       .type = OPTIONS_VALUE_STRING,
+       .value.string = "XX"},
   };
-  options_patch_t palette_patch = {.edits = palette_edits, .count = 2, .expected_revision = OPTIONS_REVISION_ANY};
+  options_patch_t palette_patch = {.edits = palette_edits,
+                                   .count = 2,
+                                   .expected_revision = OPTIONS_REVISION_ANY};
   REQUIRE((options_apply_patch(&palette_patch, NULL)) == (ASCIICHAT_OK));
   ascii_simd_init();
   output = platform_tmpfile();
@@ -49,7 +56,9 @@ void session_render_loop_test_setup(void) {
   REQUIRE((image) != NULL);
   for (unsigned i = 0; i < 32; ++i)
     image->pixels[i] = (rgb_pixel_t){.r = 120, .g = 80, .b = 40};
-  session_display_config_t config = {.palette_type = PALETTE_CUSTOM, .custom_palette = "XX", .color_mode = TERM_COLOR_NONE};
+  session_display_config_t config = {.palette_type = PALETTE_CUSTOM,
+                                     .custom_palette = "XX",
+                                     .color_mode = TERM_COLOR_NONE};
   display = session_display_create(&config);
   REQUIRE((display) != NULL);
   captures = sleeps = 0;
@@ -90,7 +99,8 @@ static image_t *capture(void *context) {
   return image;
 }
 static asciichat_error_t run(void) {
-  return session_render_loop(NULL, display, done, capture, pace, NULL, &captures);
+  return session_render_loop(NULL, display, done, capture, pace, NULL,
+                             &captures);
 }
 static size_t count_pixels(void) {
   fflush(output);
@@ -100,7 +110,8 @@ static size_t count_pixels(void) {
   unsigned char preview[32];
   size_t preview_len = fread(preview, 1, sizeof(preview), output);
   for (size_t i = 0; i < preview_len; ++i)
-    snprintf(output_preview + i * 3, sizeof(output_preview) - i * 3, "%02x ", preview[i]);
+    snprintf(output_preview + i * 3, sizeof(output_preview) - i * 3, "%02x ",
+             preview[i]);
   output_preview[preview_len * 3] = '\0';
   rewind(output);
   size_t count = 0;
@@ -119,9 +130,11 @@ static size_t count_pixels(void) {
   }
   return count;
 }
-void render_loop_test_event_callbacks_deliver_frames_and_temporary_gaps_do_not_exit(void) {
+void render_loop_test_event_callbacks_deliver_frames_and_temporary_gaps_do_not_exit(
+    void) {
   gap_first = true;
-  SET_ERRNO(ERROR_MEDIA_DECODE, "An older failure must not poison a successful capture");
+  SET_ERRNO(ERROR_MEDIA_DECODE,
+            "An older failure must not poison a successful capture");
   REQUIRE((run()) == (ASCIICHAT_OK));
   REQUIRE((captures) == (3));
   REQUIRE((sleeps) == (3));
@@ -143,15 +156,21 @@ void render_loop_test_preexisting_exit_does_not_capture_or_render(void) {
   REQUIRE((sleeps) == (0));
   REQUIRE((count_pixels()) == (0));
 }
-void render_loop_test_callback_pairs_and_required_parameters_are_validated_before_use(void) {
-  REQUIRE((session_render_loop(NULL, NULL, done, capture, pace, NULL, &captures)) == (ERROR_INVALID_PARAM));
-  REQUIRE((session_render_loop(NULL, display, NULL, capture, pace, NULL, &captures)) == (ERROR_INVALID_PARAM));
-  REQUIRE((session_render_loop(NULL, display, done, NULL, NULL, NULL, &captures)) == (ERROR_INVALID_PARAM));
-  REQUIRE((session_render_loop(NULL, display, done, capture, NULL, NULL, &captures)) == (ERROR_INVALID_PARAM));
+void render_loop_test_callback_pairs_and_required_parameters_are_validated_before_use(
+    void) {
+  REQUIRE((session_render_loop(NULL, NULL, done, capture, pace, NULL,
+                               &captures)) == (ERROR_INVALID_PARAM));
+  REQUIRE((session_render_loop(NULL, display, NULL, capture, pace, NULL,
+                               &captures)) == (ERROR_INVALID_PARAM));
+  REQUIRE((session_render_loop(NULL, display, done, NULL, NULL, NULL,
+                               &captures)) == (ERROR_INVALID_PARAM));
+  REQUIRE((session_render_loop(NULL, display, done, capture, NULL, NULL,
+                               &captures)) == (ERROR_INVALID_PARAM));
   REQUIRE((captures) == (0));
 }
 
-void render_loop_test_immediate_snapshot_renders_one_frame_and_starts_its_timer(void) {
+void render_loop_test_immediate_snapshot_renders_one_frame_and_starts_its_timer(
+    void) {
   options_t *values = SAFE_MALLOC(sizeof(*values), options_t *);
   *values = *options_get();
   values->snapshot_mode = true;
@@ -159,7 +178,10 @@ void render_loop_test_immediate_snapshot_renders_one_frame_and_starts_its_timer(
   REQUIRE((options_state_set(values)) == (ASCIICHAT_OK));
   SAFE_FREE(values);
   session_display_destroy(display);
-  session_display_config_t config = {.snapshot_mode = true, .palette_type = PALETTE_CUSTOM, .custom_palette = "XX", .color_mode = TERM_COLOR_NONE};
+  session_display_config_t config = {.snapshot_mode = true,
+                                     .palette_type = PALETTE_CUSTOM,
+                                     .custom_palette = "XX",
+                                     .color_mode = TERM_COLOR_NONE};
   display = session_display_create(&config);
   REQUIRE((display) != NULL);
   g_snapshot_first_frame_rendered = false;
@@ -181,18 +203,23 @@ static void on_key(session_capture_ctx_t *source, int key, void *context) {
   REQUIRE((key) == ('q'));
   ++keyboard_events;
 }
-void render_loop_test_event_mode_delivers_keys_without_requiring_a_native_terminal(void) {
-  REQUIRE((session_render_loop(NULL, display, done, capture, pace, on_key, &captures)) == (ASCIICHAT_OK));
+void render_loop_test_event_mode_delivers_keys_without_requiring_a_native_terminal(
+    void) {
+  REQUIRE((session_render_loop(NULL, display, done, capture, pace, on_key,
+                               &captures)) == (ASCIICHAT_OK));
   REQUIRE((keyboard_events) == (3));
   REQUIRE((captures) == (3));
   REQUIRE((count_pixels()) == (3 * 40 * 12));
   REQUIRE((session_display_get_global_context()) == NULL);
 }
-void render_loop_test_mixed_capture_modes_and_unpaired_sleep_are_rejected_before_capture(void) {
+void render_loop_test_mixed_capture_modes_and_unpaired_sleep_are_rejected_before_capture(
+    void) {
   session_capture_ctx_t *sentinel = (session_capture_ctx_t *)&captures;
-  REQUIRE((session_render_loop(sentinel, display, done, capture, pace, NULL, &captures)) == (ERROR_INVALID_PARAM));
+  REQUIRE((session_render_loop(sentinel, display, done, capture, pace, NULL,
+                               &captures)) == (ERROR_INVALID_PARAM));
   CLEAR_ERRNO_ALL();
-  REQUIRE((session_render_loop(sentinel, display, done, NULL, pace, NULL, &captures)) == (ERROR_INVALID_PARAM));
+  REQUIRE((session_render_loop(sentinel, display, done, NULL, pace, NULL,
+                               &captures)) == (ERROR_INVALID_PARAM));
   REQUIRE((captures) == (0));
   REQUIRE((sleeps) == (0));
   REQUIRE((count_pixels()) == (0));
