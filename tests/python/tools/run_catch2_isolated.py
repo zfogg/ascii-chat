@@ -7,12 +7,14 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 
-def main(binary: str, report: Path) -> int:
+def run_cases(binary: str, report: Path, *, env=None, timeout=None) -> int:
     listing = subprocess.run(
         [binary, "--list-tests", "--verbosity", "quiet"],
         check=True,
         text=True,
         capture_output=True,
+        env=env,
+        timeout=timeout,
     )
     cases = listing.stdout.splitlines()
     if not cases:
@@ -28,9 +30,14 @@ def main(binary: str, report: Path) -> int:
             test_filter = ''.join(
                 '\\' + char if char in r'\,*?[]' else char for char in case
             )
-            result = subprocess.run(
-                [binary, f'"{test_filter}"', "--reporter", f"junit::out={case_report}"]
-            )
+            command = [binary, f'"{test_filter}"', "--reporter", f"junit::out={case_report}"]
+            try:
+                result = subprocess.run(command, env=env, timeout=timeout)
+                returncode = result.returncode
+                error = f"Test exited without a report ({returncode})"
+            except subprocess.TimeoutExpired:
+                returncode = 1
+                error = f"Test timed out after {timeout} seconds"
             try:
                 case_suites = ElementTree.parse(case_report).getroot()
                 results.extend(case_suites)
@@ -40,13 +47,13 @@ def main(binary: str, report: Path) -> int:
                 )
                 test = ElementTree.SubElement(suite, "testcase", name=case)
                 ElementTree.SubElement(
-                    test, "error", message=f"Test exited without a report ({result.returncode})"
+                    test, "error", message=error
                 )
                 failed = True
-                print(f"{case}: exited without a test report ({result.returncode})", file=sys.stderr)
-            if result.returncode:
+                print(f"{case}: {error}", file=sys.stderr)
+            if returncode:
                 failed = True
-                print(f"{case}: failed ({result.returncode})", file=sys.stderr)
+                print(f"{case}: failed ({returncode})", file=sys.stderr)
 
     report.parent.mkdir(parents=True, exist_ok=True)
     ElementTree.ElementTree(results).write(report, encoding="utf-8", xml_declaration=True)
@@ -54,4 +61,4 @@ def main(binary: str, report: Path) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1], Path(sys.argv[2])))
+    raise SystemExit(run_cases(sys.argv[1], Path(sys.argv[2])))

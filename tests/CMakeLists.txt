@@ -2033,8 +2033,7 @@ if(BUILD_TESTS)
     discovery-session-process
     ${CMAKE_SOURCE_DIR}/tests/python/tools/run_discovery_catch2.py
     $<TARGET_FILE:test-discovery-session-process>
-    --reporter
-    junit::out=${TEST_XML_DIR}/discovery-session-process.xml)
+    "${TEST_XML_DIR}/discovery-session-process.xml")
   set_tests_properties(
     discovery-session-process
     PROPERTIES LABELS "integration;contract" TIMEOUT 120)
@@ -2577,13 +2576,7 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
     test-nat-refresh
     PROPERTIES
       LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
-  add_test(
-    NAME discovery-nat-refresh
-    COMMAND
-      test-nat-refresh
-      --reporter
-      junit::out=${TEST_XML_DIR}/discovery-nat-refresh.xml)
-  asciichat_fail_on_lsan_report(discovery-nat-refresh)
+  asciichat_add_contract_test(discovery-nat-refresh test-nat-refresh)
   set_tests_properties(
     discovery-nat-refresh
     PROPERTIES
