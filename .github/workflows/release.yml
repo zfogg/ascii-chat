@@ -717,8 +717,19 @@ jobs:
           fi
           cmake --build build_release --target package
 
-      - name: Smoke test macOS release executable
-        run: cmake -DEXECUTABLE="$PWD/build_release/bin/ascii-chat" -DEXPECTED_VERSION="${{ needs.create-release.outputs.version }}" -P cmake/scripts/VerifyReleaseVersion.cmake
+      - name: Smoke test packaged macOS executable
+        env:
+          RELEASE_TAG: ${{ needs.create-release.outputs.version }}
+        run: |
+          if [[ "$(uname -m)" == "arm64" ]]; then arch=arm64; else arch=amd64; fi
+          archive="build_release/ascii-chat-${RELEASE_TAG#v}-macOS-$arch.tar.gz"
+          check_dir="$(mktemp -d)"
+          trap 'rm -rf "$check_dir"' EXIT
+          tar -xzf "$archive" -C "$check_dir" bin/ascii-chat
+          executable="$check_dir/bin/ascii-chat"
+          cmake -DEXECUTABLE="$executable" -DEXPECTED_VERSION="$RELEASE_TAG" -P cmake/scripts/VerifyReleaseVersion.cmake
+          bash cmake/utils/check_static_linking.sh "$executable" macos
+          "$executable" --help >/dev/null
 
       - name: Verify runtime manual
         run: |
@@ -993,9 +1004,8 @@ jobs:
       - name: Verify static Windows release packages
         shell: pwsh
         run: |
-          cmake "-DEXECUTABLE=$PWD/build_release/bin/ascii-chat.exe" "-DEXPECTED_VERSION=${{ needs.create-release.outputs.version }}" -P cmake/scripts/VerifyReleaseVersion.cmake
-          if ($LASTEXITCODE -ne 0) { throw "Release executable --version failed: $LASTEXITCODE" }
-          $version = "${{ needs.create-release.outputs.version }}".TrimStart("v")
+          $tag = "${{ needs.create-release.outputs.version }}"
+          $version = $tag.TrimStart("v")
           $arch = "${{ matrix.arch }}"
           $runtimeZip = "build_release/ascii-chat-$version-Windows-$arch.zip"
           $developmentZip = "build_release/libasciichat-$version-Windows-$arch.zip"
@@ -1003,15 +1013,28 @@ jobs:
           if (-not (Test-Path $developmentZip)) { throw "Missing development archive: $developmentZip" }
 
           Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $runtimeExe = Join-Path $env:RUNNER_TEMP 'packaged-ascii-chat.exe'
           $runtimeArchive = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $runtimeZip))
           try {
             $runtimeEntries = @($runtimeArchive.Entries | ForEach-Object FullName)
+            $exeEntry = $runtimeArchive.GetEntry('bin/ascii-chat.exe')
+            if (-not $exeEntry) { throw "Missing bin/ascii-chat.exe in $runtimeZip" }
+            [System.IO.Compression.ZipFileExtensions]::ExtractToFile($exeEntry, $runtimeExe, $true)
           }
           finally { $runtimeArchive.Dispose() }
           $runtimeDlls = @($runtimeEntries | Where-Object { $_ -match '(?i)\.dll$' })
           if ($runtimeDlls.Count -gt 0) {
             throw "Runtime archive contains DLL dependencies: $($runtimeDlls -join ', ')"
           }
+          cmake "-DEXECUTABLE=$runtimeExe" "-DEXPECTED_VERSION=$tag" -P cmake/scripts/VerifyReleaseVersion.cmake
+          if ($LASTEXITCODE -ne 0) { throw "Packaged executable --version failed: $LASTEXITCODE" }
+          $auditExe = $runtimeExe.Replace('\', '/')
+          $auditTool = (Get-Command llvm-readobj -ErrorAction Stop).Source.Replace('\', '/')
+          bash cmake/utils/check_static_linking.sh $auditExe windows $auditTool
+          if ($LASTEXITCODE -ne 0) { throw "Packaged executable import audit failed: $LASTEXITCODE" }
+          & $runtimeExe --help | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "Packaged executable --help failed: $LASTEXITCODE" }
+
           $developmentArchive = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $developmentZip))
           try { $developmentEntries = @($developmentArchive.Entries | ForEach-Object FullName) }
           finally { $developmentArchive.Dispose() }
