@@ -652,7 +652,7 @@ static int run_application(int argc, char *argv[]) {
       directory_result =
           SET_ERRNO(ERROR_CONFIG,
                     "Cannot enter the Windows service configuration directory");
-    SAFE_FREE(service_dir);
+    free(service_dir);
     if (directory_result != ASCIICHAT_OK)
       return directory_result;
   }

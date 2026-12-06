@@ -59,7 +59,6 @@
     "build*/**",
     "docker_out/**",
     "docs/third-party/**",
-    "docs/header.html",
     "release-*/**",
     "share/third-party/**",
     "lib/discovery/queries_generated.h",

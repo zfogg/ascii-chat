@@ -3,9 +3,9 @@ from types import SimpleNamespace
 
 """Run real transport saturation/recovery fixtures and retain CSV, logs and JSON.
 
-Build test-backpressure-live first. Receiver reads are paced for TCP/WebSocket; a
+Build benchmark-tests using the benchmarks preset. Receiver reads are paced for TCP/WebSocket; a
 verified UDP relay paces WebRTC packets. A second connection remains unthrottled.
-Example: uv run --frozen python -m pytest tests/python/tests/integration/backpressure --backpressure-probe build/bin/test-backpressure-live --backpressure-output build/backpressure
+Example: ctest --preset benchmarks -R ^python-backpressure-
 """
 
 import hashlib
@@ -17,7 +17,7 @@ import time
 import platform
 from datetime import datetime, timezone
 
-pytestmark = [pytest.mark.integration, pytest.mark.network]
+pytestmark = [pytest.mark.integration, pytest.mark.network, pytest.mark.performance]
 
 
 def test_transport_backpressure(backpressure_probe, tmp_path, request):

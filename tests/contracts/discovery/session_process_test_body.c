@@ -163,7 +163,7 @@ static void discovery_session_check_tcp(int scenario) {
   const char *test_home = SAFE_GETENV("ASCII_CHAT_TEST_HOME");
   REQUIRE((config_dir && test_home &&
            strncmp(config_dir, test_home, strlen(test_home)) == 0));
-  SAFE_FREE(config_dir);
+  free(config_dir);
   discovery_session_server_t server = {.scenario = scenario};
   server.listener =
       socket_create("discovery-test-listener", AF_INET, SOCK_STREAM, 0);

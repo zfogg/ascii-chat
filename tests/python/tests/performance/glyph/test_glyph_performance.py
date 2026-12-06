@@ -3,6 +3,7 @@
 import subprocess
 
 import pytest
+from ascii_chat_tests.performance import assert_frame_rate, count_ascii_frames
 
 pytestmark = [pytest.mark.integration, pytest.mark.media]
 
@@ -28,6 +29,7 @@ def test_invalid_test_pattern_is_rejected(binary, test_environment):
 
 @pytest.mark.parametrize("pattern", [0, 1])
 @pytest.mark.parametrize("stabilize", [False, True])
+@pytest.mark.performance
 def test_glyph_renderer_keeps_up_with_live_frames(
     binary, test_environment, pattern, stabilize
 ):
@@ -64,12 +66,10 @@ def test_glyph_renderer_keeps_up_with_live_frames(
     assert b"runtime error:" not in result.stderr, result.stderr.decode(
         errors="replace"
     )
-    lines = result.stdout.splitlines()
-    assert len(lines) % 100 == 0, "incomplete ASCII frame"
-    assert all(lines) and b"\x1b[" in result.stdout, "expected truecolor ASCII frames"
-    # This deliberately loose floor catches the multi-hundred-millisecond Debug
-    # regression without requiring a particular frame rate on shared CI hosts.
-    assert len(lines) >= 2000, f"only {len(lines) // 100} frames in two seconds"
+    assert all(result.stdout.splitlines()) and b"\x1b[" in result.stdout, (
+        "expected truecolor ASCII frames"
+    )
+    assert_frame_rate(count_ascii_frames(result.stdout, 100), 2, 10)
 
 
 def test_glyph_truecolor_200x100_soak(binary, test_environment, tmp_path):

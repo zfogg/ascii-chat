@@ -260,7 +260,7 @@
     {
       "name": "tests",
       "displayName": "Tests (Debug)",
-      "description": "Debug build with native tests enabled; use with the tests build preset and unit, integration, benchmark, or all test presets",
+      "description": "Debug build with native tests enabled for unit and integration checks",
       "inherits": "base-debug",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
@@ -268,6 +268,25 @@
         "USE_CPACK": "OFF"
       },
       "binaryDir": "${sourceDir}/build/${presetName}"
+    },
+    {
+      "name": "benchmarks",
+      "displayName": "Benchmarks (Release)",
+      "description": "Release build of the application, libraries, and benchmark drivers without sanitizer or coverage instrumentation",
+      "inherits": "base",
+      "binaryDir": "${sourceDir}/build/benchmarks",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "BUILD_TESTS": "ON",
+        "ASCIICHAT_BUILD_BENCHMARKS": "ON",
+        "ASCIICHAT_ENABLE_SANITIZERS": "OFF",
+        "ASCIICHAT_ENABLE_COVERAGE": "OFF",
+        "ASCIICHAT_ENABLE_ANALYZERS": "OFF",
+        "ASCIICHAT_ENFORCE_STATIC_RELEASE": "OFF",
+        "ASCIICHAT_BUILD_WITH_PANIC": "OFF",
+        "USE_CPACK": "OFF",
+        "USE_MUSL": "OFF"
+      }
     },
     {
       "name": "github",
@@ -456,6 +475,11 @@
       "targets": ["tests"]
     },
     {
+      "name": "benchmarks",
+      "configurePreset": "benchmarks",
+      "targets": ["benchmark-tests"]
+    },
+    {
       "name": "github",
       "description": "Build the GitHub Actions CI configuration",
       "configurePreset": "github"
@@ -525,9 +549,10 @@
     {
       "name": "benchmarks",
       "displayName": "Benchmark Tests",
-      "description": "Run only tests labeled benchmarks against the tests Debug configuration",
-      "configurePreset": "tests",
-      "inherits": "base-test",
+      "description": "Run only benchmarks against the uninstrumented Release build",
+      "configurePreset": "benchmarks",
+      "output": { "outputOnFailure": true },
+      "execution": { "jobs": 1, "noTestsAction": "error" },
       "filter": {
         "include": {
           "label": "^benchmarks$"
@@ -561,14 +586,8 @@
     {
       "name": "github-benchmarks",
       "displayName": "Benchmark Tests (GitHub CI)",
-      "description": "Run only benchmark-labeled tests using the GitHub Actions CI configuration",
-      "configurePreset": "github",
-      "inherits": "base-test",
-      "filter": {
-        "include": {
-          "label": "^benchmarks$"
-        }
-      }
+      "inherits": "benchmarks",
+      "configurePreset": "benchmarks"
     },
     {
       "name": "all",

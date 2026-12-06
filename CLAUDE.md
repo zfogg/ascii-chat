@@ -125,7 +125,7 @@ cmake --preset release-msvc -B build-release-msvc # Windows
 cmake --preset debug-fast
 cmake --build build-fast-debug
 
-# Configure, build, and run the complete native test preset
+# Configure, build, and run the native correctness suite
 cmake --preset tests
 cmake --build --preset tests
 ctest --preset all
@@ -133,7 +133,11 @@ ctest --preset all
 # Narrow test groups
 ctest --preset unit
 ctest --preset integration
-ctest --preset performance
+
+# Build and run uninstrumented Release benchmarks
+cmake --preset benchmarks
+cmake --build --preset benchmarks
+ctest --preset benchmarks
 ```
 
 The preset names and binary directories in `CMakePresets.json` are authoritative.

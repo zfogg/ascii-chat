@@ -1256,7 +1256,7 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode,
   } else {
     // Use default location with XDG support
     char *config_dir = get_config_dir();
-    defer(SAFE_FREE(config_dir));
+    defer(free(config_dir));
     if (config_dir) {
       size_t len = strlen(config_dir) + strlen("config.toml") + 1;
       config_path_expanded = SAFE_MALLOC(len, char *);
@@ -1880,7 +1880,7 @@ asciichat_error_t config_load_system_and_user(asciichat_mode_t detected_mode,
         }
         SAFE_FREE(path);
       }
-      SAFE_FREE(config_dir);
+      free(config_dir);
     }
   }
 

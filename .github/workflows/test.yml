@@ -586,22 +586,11 @@ jobs:
         id: cache-build
         uses: ./.github/actions/cache-build
         with:
-          cache-version: v7
+          cache-version: v8
 
-      - name: Clean test executables and libraries only
+      - name: Configure optimized benchmarks
         shell: bash
         run: |
-          rm -f build/coverage.xml build/Testing/ctest-results.xml
-          rm -rf build/Testing/xml
-          # Only clean test executables and old libraries
-          # Keep CMakeCache.txt and CMakeFiles to preserve configure cache
-          rm -rf build/bin/test_*
-          rm -rf build/lib/*.a
-
-      - name: Configure Benchmark Tests with coverage
-        shell: bash
-        run: |
-          # Configure Benchmark Tests with Release mode + coverage for accurate benchmarks
           # Use Homebrew LLVM on macOS for better standards support
           # Detect Homebrew prefix (ARM Mac uses /opt/homebrew, Intel uses /usr/local)
           if [ "${{ startsWith(matrix.os, 'macos') && 'macos' || 'ubuntu' }}" = "macos" ]; then
@@ -621,26 +610,9 @@ jobs:
             CLANGXX_BIN="clang++"
           fi
 
-          echo "Configuring Benchmark Tests with Release optimization and coverage instrumentation..."
-          cmake_args=(
-            --preset github
-            -DCMAKE_C_COMPILER="${CLANG_BIN}"
-            -DCMAKE_CXX_COMPILER="${CLANGXX_BIN}"
-            -DCMAKE_BUILD_TYPE=Release
-            -DBUILD_TESTS=ON
-            -DASCIICHAT_ENABLE_COVERAGE=ON
-            -DASCIICHAT_ENABLE_SANITIZERS=OFF
-            -DASCIICHAT_USE_PCH=${{ startsWith(matrix.os, 'ubuntu') && 'OFF' || 'ON' }}
-            -DCMAKE_C_FLAGS="-std=c2x -O3"
-            -DASCIICHAT_ENFORCE_STATIC_RELEASE=OFF
-            -DUSE_MUSL=OFF
-            # Skip hardening validation - coverage builds embed .gcda paths in binary
-            -DASCIICHAT_SKIP_HARDENING_VALIDATION=ON
-          )
-
-          # Clean configure (cached builds may have USE_MUSL=ON or stale settings)
-          rm -rf build/
-          cmake -B build -G Ninja "${cmake_args[@]}"
+          cmake --preset benchmarks -B build \
+            -DCMAKE_C_COMPILER="$CLANG_BIN" \
+            -DCMAKE_CXX_COMPILER="$CLANGXX_BIN"
 
       - name: Save configure cache (benchmark-tests)
         if: always()
@@ -660,14 +632,10 @@ jobs:
           ccache-cache-key: ${{ steps.cache-build.outputs['ccache-cache-key'] }}
           ccache-cache-hit: ${{ steps.cache-build.outputs['ccache-cache-hit'] }}
 
-      - name: Clear cached coverage counters
-        shell: bash
-        run: find build -name '*.gcda' -type f -delete
-
       - name: Build Benchmark Tests
         shell: bash
         run: |
-          cmake --build build --target benchmarks ascii-chat bench-acip-prepare
+          cmake --build build --target benchmark-tests
           echo "Benchmarks test executables built:"
           ls -la build/bin/benchmarks 2>/dev/null || echo "No Catch2 benchmark executable found"
 
@@ -676,10 +644,9 @@ jobs:
         run: |
           echo "Running Benchmark Tests..."
 
-          # Run Benchmark Tests via ctest preset
           # Test adapters generate detailed XML in build/Testing/xml/
           set -o pipefail
-          ctest --test-dir build --label-regex "^benchmarks$" --no-tests=error --output-junit Testing/ctest-results.xml --output-on-failure --parallel | tee benchmarks-${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}.log
+          ctest --test-dir build --label-regex "^benchmarks$" --no-tests=error --output-junit Testing/ctest-results.xml --output-on-failure | tee benchmark-tests-${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}.log
 
           echo "Benchmark Tests completed successfully"
 
@@ -701,20 +668,13 @@ jobs:
           ccache-cache-key: ${{ steps.cache-build.outputs['ccache-cache-key'] }}
           ccache-cache-hit: ${{ steps.cache-build.outputs['ccache-cache-hit'] }}
 
-      - name: Generate coverage report for Benchmark Tests
-        if: always()
-        uses: ./.github/actions/generate-coverage
-        with:
-          os-type: ${{ startsWith(matrix.os, 'windows') && 'windows' || startsWith(matrix.os, 'macos') && 'macos' || 'ubuntu' }}
-
-      - name: Publish Test Results and Coverage
+      - name: Publish Benchmark Results
         uses: ./.github/actions/publish-test-results
         if: always()
         with:
           test-type: benchmarks
           os-name: ${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}
           test-xml-dir: build/Testing/xml
-          coverage-files: "build/coverage.xml"
           codecov-token: ${{ secrets.CODECOV_TOKEN }}
           upload-coverage: "false"
 
@@ -725,15 +685,16 @@ jobs:
           name: benchmark-test-results-${{ runner.os }}
           path: |
             benchmark-tests-*.log
-            build/coverage.xml
             build/Testing/ctest-results.xml
             build/Testing/python-*.xml
             build/Testing/xml/*.xml
+            build/backpressure/**/*.json
+            build/test_artifacts/transport-metrics/**/*.json
           retention-days: 7
 
   coverage:
     name: Publish complete coverage
-    needs: [unit-tests, integration-tests, benchmarks]
+    needs: [unit-tests, integration-tests]
     if: ${{ always() && !cancelled() && (github.event_name != 'workflow_dispatch' || inputs.full_matrix == true) }}
     runs-on: ubuntu-latest
     steps:
@@ -741,9 +702,9 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - uses: actions/download-artifact@v4
         with:
-          pattern: "*test-results-*"
+          pattern: "{test-results-*,integration-test-results-*}"
           path: coverage-reports
-      - name: Require all eleven coverage reports
+      - name: Require all correctness coverage reports
         id: coverage
         run: uv run --frozen python .github/scripts/prepare-coverage-upload.py coverage-reports
       - name: Preserve complete coverage inputs and summary

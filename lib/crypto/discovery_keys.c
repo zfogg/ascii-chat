@@ -162,7 +162,7 @@ asciichat_error_t discovery_keys_get_cache_path(const char *acds_server,
                 "%s" ACDS_KEYS_CACHE_DIR PATH_SEPARATOR_STR
                 "%s" PATH_SEPARATOR_STR "key.pub",
                 config_dir, acds_server);
-  SAFE_FREE(config_dir);
+  free(config_dir);
 
   return ASCIICHAT_OK;
 }

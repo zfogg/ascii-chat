@@ -498,7 +498,7 @@ static bool show_first_use_instructions(void) {
       !platform_is_regular_file(marker_path) &&
       platform_mkdir_recursive(dir, 0700) == ASCIICHAT_OK &&
       ui_notice_present_first_use(title, message, marker_path) == ASCIICHAT_OK;
-  SAFE_FREE(dir);
+  free(dir);
   errno_scope_end(scope, ASCIICHAT_ERRNO_DISMISSED);
   return shown;
 }

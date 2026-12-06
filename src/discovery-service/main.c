@@ -132,7 +132,7 @@ static asciichat_error_t acds_init_fn(void *user_data) {
       if (config_dir) {
         safe_snprintf(default_key_path, sizeof(default_key_path),
                       "%sdiscovery_identity", config_dir);
-        SAFE_FREE(config_dir);
+        free(config_dir);
         acds_key_path = default_key_path;
       }
     }

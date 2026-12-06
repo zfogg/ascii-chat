@@ -15,6 +15,7 @@
 #include <ascii-chat/crypto/ssh/ssh_keys.h>
 #include <ascii-chat/discovery/identity.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/util/path.h>
 #include <errno.h>
 #include <libplatform/compiler.h>
 #include <libplatform/filesystem.h>
@@ -183,7 +184,7 @@ asciichat_error_t acds_identity_default_path(char *path_out, size_t path_size) {
 
   // Get platform-specific config directory (~/.config/ascii-chat/ or
   // %APPDATA%\ascii-chat\)
-  char *config_dir = platform_get_config_dir();
+  char *config_dir = get_config_dir();
   if (!config_dir) {
     return SET_ERRNO(ERROR_CONFIG, "Failed to get config directory");
   }
@@ -191,7 +192,7 @@ asciichat_error_t acds_identity_default_path(char *path_out, size_t path_size) {
   // Append "acds_identity" to config directory
   int written =
       safe_snprintf(path_out, path_size, "%sacds_identity", config_dir);
-  SAFE_FREE(config_dir);
+  free(config_dir);
 
   if (written < 0 || (size_t)written >= path_size) {
     return SET_ERRNO(ERROR_CONFIG, "Path buffer too small");

@@ -125,6 +125,46 @@ if(BUILD_TESTS)
         ${ARGN})
     set_tests_properties(${name} PROPERTIES PROCESSORS ${CPU_CORES} TIMEOUT 300)
   endfunction()
+  if(ASCIICHAT_BUILD_BENCHMARKS)
+    add_custom_target(benchmark-tests)
+    function(asciichat_set_benchmark_properties name timeout)
+      set_tests_properties(
+        ${name}
+        PROPERTIES
+          LABELS "benchmarks;${ARGN}" RUN_SERIAL TRUE TIMEOUT ${timeout})
+    endfunction()
+
+    function(asciichat_add_catch2_benchmark target)
+      set_property(
+        TARGET ${target}
+        PROPERTY ASCIICHAT_KEEP_TEST_REGISTRATION TRUE)
+      add_test(
+        NAME ${target}
+        COMMAND
+          ${target} "[benchmark]" --reporter console --reporter
+          junit::out=${TEST_XML_DIR}/${target}.xml)
+      asciichat_set_benchmark_properties(${target} 600 catch2)
+      set_property(
+        TEST ${target}
+        PROPERTY ENVIRONMENT "TESTING=1;BUILD_DIR=${CMAKE_BINARY_DIR}")
+      add_dependencies(benchmark-tests ${target})
+    endfunction()
+
+    function(asciichat_add_pytest_benchmark name suite)
+      asciichat_add_pytest(
+        ${name}
+        ${suite}
+        -n
+        0
+        -m
+        performance
+        -o
+        junit_logging=system-out
+        --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+      asciichat_set_benchmark_properties(${name} 300 python ${ARGN})
+      add_dependencies(benchmark-tests ascii-chat)
+    endfunction()
+  endif()
   asciichat_add_pytest(python-cmake cmake)
   set_tests_properties(python-cmake PROPERTIES LABELS "unit;python;build")
   if(DEFER_NATIVE_BINARY)
@@ -753,140 +793,112 @@ if(BUILD_TESTS)
     SKIP_RETURN_CODE
     4)
 
-  # Benchmarks are a single, explicitly serialized Catch2 executable. They
-  # are never scheduled alongside correctness cases because timing results
-  # must not compete for CPU, coverage counters, or shared media resources.
-  add_executable(
-    benchmarks ${BENCHMARK_SRCS}
-    ${CMAKE_CURRENT_SOURCE_DIR}/catch2_environment.cpp
-    ${CMAKE_SOURCE_DIR}/lib/tests/common.c
-    ${CMAKE_SOURCE_DIR}/lib/tests/globals.c
-    ${CMAKE_SOURCE_DIR}/lib/tests/logging.c)
-  set_target_properties(
-    benchmarks
-    PROPERTIES
-      RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin" SKIP_PRECOMPILE_HEADERS
-      ON INTERPROCEDURAL_OPTIMIZATION OFF)
-  target_include_directories(
-    benchmarks
-    PRIVATE ${_ascii_tests_mimalloc_include} ${CMAKE_SOURCE_DIR}/src/common)
-  target_compile_options(benchmarks PRIVATE -Wno-c++11-narrowing)
-  target_compile_definitions(benchmarks PRIVATE BUILDING_STATIC_LIB)
-  if(NOT TARGET gotel::testing)
-    target_sources(
+  if(ASCIICHAT_BUILD_BENCHMARKS)
+    # Benchmarks are a single, explicitly serialized Catch2 executable. They
+    # are never scheduled alongside correctness cases because timing results
+    # must not compete for CPU, coverage counters, or shared media resources.
+    add_executable(
+      benchmarks ${BENCHMARK_SRCS}
+      ${CMAKE_CURRENT_SOURCE_DIR}/catch2_environment.cpp
+      ${CMAKE_SOURCE_DIR}/lib/tests/common.c
+      ${CMAKE_SOURCE_DIR}/lib/tests/globals.c
+      ${CMAKE_SOURCE_DIR}/lib/tests/logging.c)
+    set_target_properties(
       benchmarks
-      PRIVATE ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/gotel/c/src/testing.c)
-    set(_ascii_gotel_testing_target)
-  else()
-    set(_ascii_gotel_testing_target gotel::testing)
-  endif()
-  target_link_libraries(
-    benchmarks
-    PRIVATE
-      ${TEST_LDFLAGS}
-      ${_ascii_gotel_testing_target}
-      asciichat-libsodium
-      asciichat-zstd
-      asciichat-opus
-      asciichat-sqlite3
-      asciichat-libwebsockets
-      asciichat-libdatachannel
-      OpenSSL::Crypto
-      asciichat-ffmpeg
-      asciichat-portaudio
-      ${ASCIICHAT_LIBFLAGS_TARGET})
-  add_dependencies(benchmarks ${ASCII_CHAT_UNIFIED_BUILD_TARGET})
-  target_link_libraries(
-    benchmarks
-    PRIVATE
-      ascii-chat-static
-      $<TARGET_OBJECTS:ascii-chat-util>
-      $<TARGET_OBJECTS:ascii-chat-data-structures>
-      $<TARGET_OBJECTS:ascii-chat-crypto>
-      $<TARGET_OBJECTS:ascii-chat-simd>
-      $<TARGET_OBJECTS:ascii-chat-video>
-      $<TARGET_OBJECTS:ascii-chat-audio>
-      $<TARGET_OBJECTS:ascii-chat-network>
-      $<TARGET_OBJECTS:ascii-chat-runtime>
-      $<TARGET_OBJECTS:ascii-chat-logging>
-      $<TARGET_OBJECTS:ascii-chat-options>
-      $<TARGET_OBJECTS:ascii-chat-terminal>
-      $<TARGET_OBJECTS:ascii-chat-ui>
-      $<TARGET_OBJECTS:ascii-chat-session>
-      $<TARGET_OBJECTS:ascii-chat-discovery>
-      $<TARGET_OBJECTS:ascii-chat-panic>)
-  if(WIN32)
-    target_link_libraries(benchmarks PRIVATE winmm)
-  endif()
-  target_link_directories(benchmarks PRIVATE)
-  if(NOT WIN32 OR ASCIICHAT_CATCH2_FROM_SOURCE)
-    apply_sanitizers_to_target(benchmarks)
-  endif()
-  set_property(TARGET benchmarks PROPERTY ASCIICHAT_KEEP_TEST_REGISTRATION TRUE)
-  if(IS_COVERAGE_BUILD)
-    target_compile_options(benchmarks PRIVATE --coverage)
-    target_link_options(benchmarks PRIVATE --coverage)
-  endif()
-  add_test(
-    NAME benchmarks
-    COMMAND
+      PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+        SKIP_PRECOMPILE_HEADERS ON INTERPROCEDURAL_OPTIMIZATION OFF)
+    target_include_directories(
       benchmarks
-      --reporter
-      console
-      --reporter
-      junit::out=${TEST_XML_DIR}/benchmarks.xml
-      --colour-mode
-      ansi)
-  set_tests_properties(
-    benchmarks
-    PROPERTIES
-      LABELS
-      "benchmarks;serial"
-      RUN_SERIAL
-      TRUE
-      TIMEOUT
-      600
-      ENVIRONMENT
-      "TESTING=1;BUILD_DIR=${CMAKE_BINARY_DIR}")
-  # Catch2's discovery helper receives these paths for unit_tests, but the
-  # benchmark is registered explicitly. Keep its process environment
-  # identical so Windows can resolve the QUIC DLLs (and POSIX can resolve
-  # shared dependency builds) when CTest launches it from the build tree.
-  if(WIN32)
-    set_property(
-      TEST benchmarks
-      APPEND
-      PROPERTY
-        ENVIRONMENT_MODIFICATION
-        "PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-nghttp3/lib"
-        "PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-ngtcp2/lib"
-        "PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-ngtcp2/crypto/ossl"
-        "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin"
-        "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
-    )
-  elseif(APPLE)
-    set_property(
-      TEST benchmarks
-      APPEND
-      PROPERTY
-        ENVIRONMENT_MODIFICATION
-        "DYLD_LIBRARY_PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-nghttp3/lib"
-        "DYLD_LIBRARY_PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-ngtcp2/lib"
-        "DYLD_LIBRARY_PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-ngtcp2/crypto/ossl"
-    )
-  elseif(UNIX)
-    set_property(
-      TEST benchmarks
-      APPEND
-      PROPERTY
-        ENVIRONMENT_MODIFICATION
-        "LD_LIBRARY_PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-nghttp3/lib"
-        "LD_LIBRARY_PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-ngtcp2/lib"
-        "LD_LIBRARY_PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-ngtcp2/crypto/ossl"
-    )
+      PRIVATE ${_ascii_tests_mimalloc_include} ${CMAKE_SOURCE_DIR}/src/common)
+    target_compile_options(benchmarks PRIVATE -Wno-c++11-narrowing)
+    target_compile_definitions(benchmarks PRIVATE BUILDING_STATIC_LIB)
+    if(NOT TARGET gotel::testing)
+      target_sources(
+        benchmarks
+        PRIVATE ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/gotel/c/src/testing.c)
+      set(_ascii_gotel_testing_target)
+    else()
+      set(_ascii_gotel_testing_target gotel::testing)
+    endif()
+    target_link_libraries(
+      benchmarks
+      PRIVATE
+        ${TEST_LDFLAGS}
+        ${_ascii_gotel_testing_target}
+        asciichat-libsodium
+        asciichat-zstd
+        asciichat-opus
+        asciichat-sqlite3
+        asciichat-libwebsockets
+        asciichat-libdatachannel
+        OpenSSL::Crypto
+        asciichat-ffmpeg
+        asciichat-portaudio
+        ${ASCIICHAT_LIBFLAGS_TARGET})
+    add_dependencies(benchmarks ${ASCII_CHAT_UNIFIED_BUILD_TARGET})
+    target_link_libraries(
+      benchmarks
+      PRIVATE
+        ascii-chat-static
+        $<TARGET_OBJECTS:ascii-chat-util>
+        $<TARGET_OBJECTS:ascii-chat-data-structures>
+        $<TARGET_OBJECTS:ascii-chat-crypto>
+        $<TARGET_OBJECTS:ascii-chat-simd>
+        $<TARGET_OBJECTS:ascii-chat-video>
+        $<TARGET_OBJECTS:ascii-chat-audio>
+        $<TARGET_OBJECTS:ascii-chat-network>
+        $<TARGET_OBJECTS:ascii-chat-runtime>
+        $<TARGET_OBJECTS:ascii-chat-logging>
+        $<TARGET_OBJECTS:ascii-chat-options>
+        $<TARGET_OBJECTS:ascii-chat-terminal>
+        $<TARGET_OBJECTS:ascii-chat-ui>
+        $<TARGET_OBJECTS:ascii-chat-session>
+        $<TARGET_OBJECTS:ascii-chat-discovery>
+        $<TARGET_OBJECTS:ascii-chat-panic>)
+    if(WIN32)
+      target_link_libraries(benchmarks PRIVATE winmm)
+    endif()
+    asciichat_add_catch2_benchmark(benchmarks)
+    # Catch2's discovery helper receives these paths for unit_tests, but the
+    # benchmark is registered explicitly. Keep its process environment
+    # identical so Windows can resolve the QUIC DLLs (and POSIX can resolve
+    # shared dependency builds) when CTest launches it from the build tree.
+    if(WIN32)
+      set_property(
+        TEST benchmarks
+        APPEND
+        PROPERTY
+          ENVIRONMENT_MODIFICATION
+          "PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-nghttp3/lib"
+          "PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-ngtcp2/lib"
+          "PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-ngtcp2/crypto/ossl"
+          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
+      )
+    elseif(APPLE)
+      set_property(
+        TEST benchmarks
+        APPEND
+        PROPERTY
+          ENVIRONMENT_MODIFICATION
+          "DYLD_LIBRARY_PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-nghttp3/lib"
+          "DYLD_LIBRARY_PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-ngtcp2/lib"
+          "DYLD_LIBRARY_PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-ngtcp2/crypto/ossl"
+      )
+    elseif(UNIX)
+      set_property(
+        TEST benchmarks
+        APPEND
+        PROPERTY
+          ENVIRONMENT_MODIFICATION
+          "LD_LIBRARY_PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-nghttp3/lib"
+          "LD_LIBRARY_PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-ngtcp2/lib"
+          "LD_LIBRARY_PATH=path_list_prepend:${ASCIICHAT_DEPS_CACHE_DIR}/quic-ngtcp2/crypto/ossl"
+      )
+    endif()
   endif()
 
-  # Integration and benchmark executables retain their process/resource
+  # Integration executables retain their process/resource
   # boundaries and are registered below.
   set(ALL_TEST_TARGETS)
   foreach(test_src ${TEST_SRCS})
@@ -1124,11 +1136,6 @@ if(BUILD_TESTS)
       link_alpine_libcxx(${test_exe_name})
     endif()
 
-    # Use release objects for performance tests
-    if(test_category STREQUAL "benchmarks")
-      target_compile_options(${test_exe_name} PRIVATE -O3 -DNDEBUG)
-    endif()
-
     # Disable dead code elimination for test executables
     # Interface link options are appended after private options, so the
     # shared project policy must omit stripping for Catch2 targets.
@@ -1258,13 +1265,13 @@ if(BUILD_TESTS)
   endforeach()
 
   # Update timed test targets list with Catch2 tests
-  set(ALL_TIMED_TEST_TARGETS unit_tests benchmarks ${ALL_TEST_TARGETS}
+  set(ALL_TIMED_TEST_TARGETS unit_tests ${ALL_TEST_TARGETS}
       CACHE INTERNAL "All native test targets for timing")
 
   # Build all test executables without running them.
   add_custom_target(
     tests
-    DEPENDS unit_tests benchmarks ${ALL_TEST_TARGETS}
+    DEPENDS unit_tests ${ALL_TEST_TARGETS}
     COMMENT "Building all native test executables")
 
   if(TARGET tests-timer-start)
@@ -1280,7 +1287,7 @@ if(BUILD_TESTS)
         ${CMAKE_SOURCE_DIR}/cmake/utils/Timer.cmake
       COMMENT "Finishing test build timing"
       VERBATIM)
-    add_dependencies(tests-timer-end tests-timer-start unit_tests benchmarks
+    add_dependencies(tests-timer-end tests-timer-start unit_tests
                      ${ALL_TEST_TARGETS})
     add_dependencies(tests tests-timer-end)
   endif()
@@ -2054,20 +2061,28 @@ if(BUILD_TESTS AND TARGET ascii-chat)
   set_tests_properties(
     python-media
     PROPERTIES LABELS "integration;python;media")
-  asciichat_add_pytest(python-glyph-performance performance/glyph -n 0
-                       --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-glyph-performance
-    PROPERTIES LABELS "benchmarks;python;media" RUN_SERIAL TRUE)
-  asciichat_add_pytest(python-fps-performance performance/fps -n 0
-                       --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
-  set_tests_properties(
-    python-fps-performance
-    PROPERTIES LABELS "benchmarks;python;media" RUN_SERIAL TRUE)
   asciichat_add_pytest(
-    python-discovery integration/discovery
+    python-glyph-contracts performance/glyph -m "not performance"
+    --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+  set_tests_properties(
+    python-glyph-contracts
+    PROPERTIES LABELS "integration;python;media" RUN_SERIAL TRUE)
+  if(ASCIICHAT_BUILD_BENCHMARKS)
+    asciichat_add_pytest_benchmark(python-glyph-performance performance/glyph
+                                   media)
+    asciichat_add_pytest_benchmark(python-fps-performance performance/fps media)
+    asciichat_add_pytest_benchmark(
+      python-discovery-fps
+      integration/discovery/test_discovery_session_ownership.py media network)
+  endif()
+  asciichat_add_pytest(
+    python-discovery
+    integration/discovery
+    -m
+    "not performance"
     --ascii-chat-binary=$<TARGET_FILE:ascii-chat>
     --ignore=${CMAKE_SOURCE_DIR}/tests/python/tests/integration/discovery/test_discovery_webrtc.py
+    --ignore=${CMAKE_SOURCE_DIR}/tests/python/tests/integration/discovery/test_discovery_session_ownership.py
   )
   set_tests_properties(
     python-discovery
@@ -2080,8 +2095,8 @@ if(BUILD_TESTS AND TARGET ascii-chat)
     PROPERTIES LABELS "integration;python;network" RUN_SERIAL TRUE)
   asciichat_add_pytest(
     python-discovery-session-ownership
-    integration/discovery/test_discovery_session_ownership.py
-    --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
+    integration/discovery/test_discovery_session_ownership.py -m
+    "not performance" --ascii-chat-binary=$<TARGET_FILE:ascii-chat>)
   set_tests_properties(
     python-discovery-session-ownership
     PROPERTIES LABELS "integration;python;network" RUN_SERIAL TRUE)
@@ -2156,7 +2171,7 @@ if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
       endif()
     endif()
   endif()
-  if(BUILD_TESTS)
+  if(ASCIICHAT_BUILD_BENCHMARKS)
     add_executable(
       bench-acip-prepare
       EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/benchmarks/acip_prepare.c)
@@ -2169,7 +2184,6 @@ if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
     if(WIN32)
       target_link_libraries(bench-acip-prepare PRIVATE ws2_32)
     endif()
-    apply_sanitizers_to_target(bench-acip-prepare)
     target_include_directories(
       bench-acip-prepare
       PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
@@ -2177,19 +2191,7 @@ if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
       bench-acip-prepare
       PROPERTIES
         LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
-    if(BUILD_TESTS)
-      add_test(
-        NAME bench-acip-prepare
-        COMMAND
-          bench-acip-prepare --reporter
-          junit::out=${TEST_XML_DIR}/bench-acip-prepare.xml)
-      set_tests_properties(
-        bench-acip-prepare
-        PROPERTIES LABELS "benchmarks;acip_prepare" RUN_SERIAL TRUE)
-      if(TARGET tests)
-        add_dependencies(tests bench-acip-prepare)
-      endif()
-    endif()
+    asciichat_add_catch2_benchmark(bench-acip-prepare)
   endif()
   add_executable(
     test-acip-prepare
@@ -3356,24 +3358,20 @@ endif()
 
 # Owned plaintext admission, real backend saturation, and codec recovery.
 if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
-  add_executable(
-    test-transport-metrics
-    EXCLUDE_FROM_ALL standalone/network/transport_metrics.c)
-  target_link_libraries(
-    test-transport-metrics
-    PRIVATE ascii-chat-static asciichat-libdatachannel asciichat-mimalloc)
-  target_include_directories(
-    test-transport-metrics
-    PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
-  if(WIN32)
-    target_link_libraries(test-transport-metrics PRIVATE ws2_32)
-  endif()
-  apply_sanitizers_to_target(test-transport-metrics)
-  set_target_properties(
-    test-transport-metrics
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
-  if(BUILD_TESTS AND UNIX AND NOT APPLE)
+  if(ASCIICHAT_BUILD_BENCHMARKS AND UNIX AND NOT APPLE)
+    add_executable(
+      test-transport-metrics
+      EXCLUDE_FROM_ALL standalone/network/transport_metrics.c)
+    target_link_libraries(
+      test-transport-metrics
+      PRIVATE ascii-chat-static asciichat-libdatachannel asciichat-mimalloc)
+    target_include_directories(
+      test-transport-metrics
+      PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
+    set_target_properties(
+      test-transport-metrics
+      PROPERTIES
+        LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
     asciichat_add_python_test(
       transport-metrics
       ${CMAKE_CURRENT_SOURCE_DIR}/benchmarks/transport_metrics.py
@@ -3385,20 +3383,18 @@ if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
       tcp,webrtc,quic,quic-datagrams
       --output
       ${CMAKE_BINARY_DIR}/test_artifacts/transport-metrics)
-    set_tests_properties(
-      transport-metrics
-      PROPERTIES LABELS "integration;standalone" TIMEOUT 180 RUN_SERIAL TRUE)
-    foreach(_metrics_build_target tests-lib-build)
-      if(TARGET ${_metrics_build_target})
-        add_dependencies(${_metrics_build_target} test-transport-metrics)
-      endif()
-    endforeach()
+    asciichat_set_benchmark_properties(transport-metrics 180 python network)
+    add_dependencies(benchmark-tests test-transport-metrics)
   endif()
+
 endif()
 
 if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
   foreach(outbound_fixture backpressure backpressure-live)
-    if(outbound_fixture STREQUAL "backpressure" AND NOT (BUILD_TESTS))
+    if(
+      NOT BUILD_TESTS OR
+      (outbound_fixture STREQUAL "backpressure-live" AND NOT ASCIICHAT_BUILD_BENCHMARKS)
+    )
       continue()
     endif()
     string(REPLACE "-" "_" outbound_source "${outbound_fixture}")
@@ -3426,7 +3422,9 @@ if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
     if(WIN32)
       target_link_libraries(test-${outbound_fixture} PRIVATE ws2_32)
     endif()
-    apply_sanitizers_to_target(test-${outbound_fixture})
+    if(outbound_fixture STREQUAL "backpressure")
+      apply_sanitizers_to_target(test-backpressure)
+    endif()
     target_include_directories(
       test-${outbound_fixture}
       PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
@@ -3434,30 +3432,31 @@ if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
       test-${outbound_fixture}
       PROPERTIES
         LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
-    foreach(test_build_target tests-lib-build)
-      if(TARGET ${test_build_target})
-        add_dependencies(${test_build_target} test-${outbound_fixture})
-      endif()
-    endforeach()
+    if(outbound_fixture STREQUAL "backpressure-live")
+      add_dependencies(benchmark-tests test-backpressure-live)
+    elseif(TARGET tests-lib-build)
+      add_dependencies(tests-lib-build test-backpressure)
+    endif()
   endforeach()
-  target_link_libraries(
-    test-backpressure-live
-    PRIVATE
-      asciichat-libdatachannel asciichat-libwebsockets
-      ${LWS_OPENSSL_SSL_LIBRARY} ${LWS_OPENSSL_CRYPTO_LIBRARY} asciichat-ffmpeg)
-  if(APPLE)
+  if(TARGET test-backpressure)
+    asciichat_add_contract_test(transport-backpressure test-backpressure)
+  endif()
+  if(TARGET test-backpressure-live)
     target_link_libraries(
       test-backpressure-live
-      PRIVATE "-framework CoreFoundation" "-framework SystemConfiguration")
-  endif()
-  target_link_directories(test-backpressure-live PRIVATE)
-  target_include_directories(
-    test-backpressure-live
-    PRIVATE ${OPENSSL_INCLUDE_DIR} ${LWS_OPENSSL_PREFIX}/include)
-  if(BUILD_TESTS)
-    if(TARGET test-backpressure)
-      asciichat_add_contract_test(transport-backpressure test-backpressure)
+      PRIVATE
+        asciichat-libdatachannel asciichat-libwebsockets
+        ${LWS_OPENSSL_SSL_LIBRARY} ${LWS_OPENSSL_CRYPTO_LIBRARY}
+        asciichat-ffmpeg)
+    if(APPLE)
+      target_link_libraries(
+        test-backpressure-live
+        PRIVATE "-framework CoreFoundation" "-framework SystemConfiguration")
     endif()
+    target_link_directories(test-backpressure-live PRIVATE)
+    target_include_directories(
+      test-backpressure-live
+      PRIVATE ${OPENSSL_INCLUDE_DIR} ${LWS_OPENSSL_PREFIX}/include)
     set(outbound_codecs raw,h264,h265)
     if(WIN32)
       # The LGPL FFmpeg bundle has no software HEVC encoder.
@@ -3465,24 +3464,19 @@ if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
     endif()
     foreach(outbound_transport tcp websocket webrtc)
       asciichat_add_pytest(
-        python-backpressure-${outbound_transport} integration/backpressure
+        python-backpressure-${outbound_transport}
+        integration/backpressure
+        -n
+        0
+        -m
+        performance
         --backpressure-probe=$<TARGET_FILE:test-backpressure-live>
         --backpressure-transports=${outbound_transport}
         --backpressure-codecs=${outbound_codecs}
         --backpressure-output=${CMAKE_BINARY_DIR}/backpressure/${outbound_transport}
       )
-      set_tests_properties(
-        python-backpressure-${outbound_transport}
-        PROPERTIES LABELS "integration;python;network" RUN_SERIAL TRUE)
-      if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-        set_property(
-          TEST python-backpressure-${outbound_transport}
-          APPEND
-          PROPERTY
-            ENVIRONMENT_MODIFICATION
-            "LSAN_OPTIONS=string_append::suppressions=${CMAKE_CURRENT_SOURCE_DIR}/standalone/network/x265_3_5_lsan.supp"
-        )
-      endif()
+      asciichat_set_benchmark_properties(
+        python-backpressure-${outbound_transport} 400 python network)
     endforeach()
     if(WIN32)
       set_tests_properties(
@@ -3490,7 +3484,7 @@ if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
         python-backpressure-webrtc
         PROPERTIES
           ENVIRONMENT_MODIFICATION
-          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin;PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin;PATH=path_list_prepend:${ASCIICHAT_SANITIZER_RUNTIME_DIR}"
+          "PATH=path_list_prepend:${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin"
       )
     endif()
   endif()
@@ -3950,11 +3944,16 @@ if(
   if(CMAKE_BUILD_TYPE STREQUAL "Debug")
     list(APPEND terminal_ui_args --debug-sync --debug-updates)
   endif()
-  asciichat_add_pytest(python-terminal-ui integration/terminal_ui
-                       ${terminal_ui_args})
+  asciichat_add_pytest(python-terminal-ui integration/terminal_ui -m
+                       "not performance" ${terminal_ui_args})
   set_tests_properties(
     python-terminal-ui
     PROPERTIES LABELS "integration;python;terminal" RUN_SERIAL TRUE)
+endif()
+
+if(ASCIICHAT_BUILD_BENCHMARKS AND TARGET ascii-chat AND NOT WIN32)
+  asciichat_add_pytest_benchmark(python-terminal-fps integration/terminal_ui
+                                 media terminal)
 endif()
 
 if(BUILD_TESTS

@@ -302,6 +302,41 @@ fix_windows_clang_linking()
 find_msvc_libraries()
 include(${CMAKE_SOURCE_DIR}/cmake/platform/Sanitizers.cmake)
 
+if(ASCIICHAT_BUILD_BENCHMARKS)
+  if(
+    NOT
+    BUILD_TESTS
+    OR
+    CMAKE_CONFIGURATION_TYPES
+    OR
+    NOT
+    CMAKE_BUILD_TYPE
+    STREQUAL
+    "Release"
+    OR
+    ASCIICHAT_ENABLE_SANITIZERS
+    OR
+    ASCIICHAT_ENABLE_COVERAGE)
+    message(
+      FATAL_ERROR
+        "Benchmarks require a single-config Release test build with sanitizers and coverage disabled. Use cmake --preset benchmarks."
+    )
+  endif()
+  foreach(kind C CXX EXE_LINKER SHARED_LINKER)
+    foreach(suffix "" _RELEASE)
+      set(flag_variable "CMAKE_${kind}_FLAGS${suffix}")
+      if(
+        "${${flag_variable}}" MATCHES
+        "[-/]fsanitize=|--coverage|-fprofile-(instr-generate|arcs)|-ftest-coverage"
+      )
+        message(
+          FATAL_ERROR
+            "${flag_variable} adds instrumentation to the benchmark build")
+      endif()
+    endforeach()
+  endforeach()
+endif()
+
 # Configure build type after both CompilerFlags.cmake and Sanitizers.cmake are
 # included
 # (configure_build_type_post_project needs functions from both modules)

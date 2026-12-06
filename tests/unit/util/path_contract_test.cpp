@@ -3,9 +3,9 @@
 #include <ascii-chat/util/path.h>
 #include <ascii-chat/util/pcre2.h>
 #include <catch2/catch_test_macros.hpp>
+#include <cstdlib>
 #include <libplatform/filesystem.h>
 #include <libplatform/system.h>
-#include <stdlib.h>
 #include <string.h>
 #ifdef _WIN32
 #include <direct.h>
@@ -75,8 +75,8 @@ TEST_CASE("path_contract/"
   REQUIRE((data) != nullptr);
   REQUIRE(std::strcmp((config), (expected)) == 0);
   REQUIRE(std::strcmp((data), (expected)) == 0);
-  SAFE_FREE(config);
-  SAFE_FREE(data);
+  std::free(config);
+  std::free(data);
   platform_setenv("XDG_CONFIG_HOME", "");
   platform_unsetenv("XDG_DATA_HOME");
   config = get_config_dir();
@@ -87,8 +87,8 @@ TEST_CASE("path_contract/"
   safe_snprintf(expected, sizeof(expected), "%s/.local/share/ascii-chat/",
                 directory);
   REQUIRE(std::strcmp((data), (expected)) == 0);
-  SAFE_FREE(config);
-  SAFE_FREE(data);
+  std::free(config);
+  std::free(data);
   char *expanded = expand_path("~/keys/server.pub");
   safe_snprintf(expected, sizeof(expected), "%s/keys/server.pub", directory);
   REQUIRE(std::strcmp((expanded), (expected)) == 0);

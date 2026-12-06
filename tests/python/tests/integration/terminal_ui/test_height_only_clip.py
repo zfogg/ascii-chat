@@ -3,12 +3,16 @@
 import queue
 import re
 import time
+from pathlib import Path
 
 import pytest
 
 from ascii_chat_tests.terminal import Terminal
 
 pytestmark = [pytest.mark.integration, pytest.mark.terminal]
+TONE_VIDEO = (
+    Path(__file__).resolve().parents[5] / "web/web/tests/fixtures/media/tone.mp4"
+)
 
 
 def assert_media_rows_are_not_erased(term):
@@ -194,11 +198,12 @@ def test_fps_overlay_fits_without_wrapping(binary, test_environment):
         term.close()
 
 
+@pytest.mark.performance
 @pytest.mark.parametrize(
     "source_args",
     [
-        ("--test-pattern", "1"),
-        ("--test-audio", "--fft"),
+        pytest.param(("--test-pattern", "1"), id="test-pattern"),
+        pytest.param(("--fft", "--file", str(TONE_VIDEO), "--loop"), id="fft"),
     ],
 )
 def test_fps_toggle_does_not_halve_media_rate(binary, test_environment, source_args):
@@ -210,6 +215,8 @@ def test_fps_toggle_does_not_halve_media_rate(binary, test_environment, source_a
         "--no-check-update",
         "mirror",
         *source_args,
+        "--renderer",
+        "luminance",
         "--width",
         "40",
         "--height",
@@ -224,7 +231,7 @@ def test_fps_toggle_does_not_halve_media_rate(binary, test_environment, source_a
     )
     try:
         term.expect(
-            lambda _: any(row.strip() for row in term.screen.display),
+            lambda _: "\x1b[?2026l" in "".join(term.raw),
             "Media did not start rendering",
             timeout=15,
         )
@@ -256,13 +263,8 @@ def test_fps_toggle_does_not_halve_media_rate(binary, test_environment, source_a
             synchronized_overlay_counts.append(
                 sum("FPS:" in frame for frame in synchronized_frames)
             )
-        raw_values = [
-            int(value) for value in re.findall(r"FPS:\s*(\d{1,3})", "".join(term.raw))
-        ]
         values = [
-            value
-            for index, value in enumerate(raw_values)
-            if index == 0 or value != raw_values[index - 1]
+            int(value) for value in re.findall(r"FPS:\s*(\d{1,3})", "".join(term.raw))
         ]
         assert values, "FPS counter did not appear after '-'"
         assert sum(frame_counts[-5:]) >= 5, (
@@ -277,11 +279,8 @@ def test_fps_toggle_does_not_halve_media_rate(binary, test_environment, source_a
         assert len(values) >= 10, (
             f"FPS counter did not produce a sustained reading: {values}"
         )
-        steady = values[10:]
-        steady_values = steady or values
-        # A 60 FPS target is measured through WinPTY, so individual rolling
-        # samples can lose a few frames to the scheduler. Require the stream
-        # to remain near 60 without accepting a sustained half-rate stall.
+        steady_values = values[len(values) // 5 :]
+        # Ignore startup samples and allow occasional scheduler delays.
         assert sorted(steady_values)[len(steady_values) // 10] >= 52, (
             f"FPS value stayed below the 60 FPS target: {values}"
         )

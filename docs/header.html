@@ -60,7 +60,9 @@
       });
       window.matchMedia("(prefers-color-scheme: dark)").addEventListener(
         "change",
-        function() { toggle.updateIcon(); },
+        function() {
+          toggle.updateIcon();
+        },
       );
     });
     DoxygenAwesomeFragmentCopyButton.init();
@@ -173,3 +175,7 @@
         </div>
         <!--END TITLEAREA-->
         <!-- end header part -->
+      </div>
+    </div>
+  </body>
+</html>

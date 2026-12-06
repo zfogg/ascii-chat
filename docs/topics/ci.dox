@@ -45,9 +45,9 @@
  * Build includes all six existing Linux/macOS/Windows architecture combinations
  * when requested. Test Suite restores its existing macOS and Windows jobs where
  * supported. Automatic Test Suite runs keep Linux Debug/Release, integration,
- * performance, memory and functional checks. Complete cross-platform coverage
- * aggregation/publication runs only with the full Test Suite matrix, because its
- * validator requires all seven reports; automatic runs retain individual reports.
+ * performance, memory and functional checks. The benchmark job uses an
+ * uninstrumented Release build. Complete cross-platform coverage uses the
+ * eight unit and integration reports from the full Test Suite matrix.
  *
  * The macOS CLI release audit allows Apple system libraries and rejects
  * Homebrew dylibs. Each macOS and Windows job also checks the executable

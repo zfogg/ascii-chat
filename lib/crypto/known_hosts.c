@@ -69,7 +69,7 @@ const char *get_known_hosts_path(void) {
       log_error("Failed to determine configuration directory for known_hosts");
       return NULL;
     }
-    defer(SAFE_FREE(config_dir));
+    defer(free(config_dir));
 
     // Build path: config_dir + "known_hosts"
     size_t config_len = strlen(config_dir);

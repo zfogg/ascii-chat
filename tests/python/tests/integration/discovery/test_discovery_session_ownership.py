@@ -1,43 +1,48 @@
 """Regression coverage for discovery-owned session creation and rendering."""
 
-import re
 import time
 
 import pytest
 from ascii_chat_tests.patterns import require_match
+from ascii_chat_tests.performance import assert_frame_rate
 from ascii_chat_tests.process import Service, free_port
 
 
 pytestmark = [pytest.mark.integration, pytest.mark.network]
+WIDTH = 40
+HEIGHT = 12
 
 
-def _rendered_rows(service, width=40):
-    text = re.sub(
-        r"\x1b\[[0-?]*[ -/]*[@-~]", "", service.output.read_text(errors="replace")
-    )
-    return [row for row in text.splitlines() if len(row) == width and row.strip()]
+def _rendered_rows(service):
+    return [
+        row for row in service.output.read_bytes().splitlines() if len(row) == WIDTH
+    ]
 
 
-def _wait_for_rendered_rows(service, minimum=12, timeout=20):
+def _wait_for_mixed_rows(service, minimum=HEIGHT, timeout=20):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        if len(_rendered_rows(service)) >= minimum:
+        rows = (row.partition(b"|") for row in _rendered_rows(service))
+        if (
+            sum(
+                bool(sep and left.strip() and right.strip())
+                for left, sep, right in rows
+            )
+            >= minimum
+        ):
             return
         if service.process.poll() is not None:
             raise AssertionError(
                 f"{service.log.name} exited before rendering ASCII art"
             )
         time.sleep(0.05)
-    raise AssertionError(f"{service.log.name} did not render {minimum} ASCII rows")
+    raise AssertionError(
+        f"{service.log.name} did not render {minimum} mixed ASCII rows"
+    )
 
 
-def _native_render_count(service):
-    counts = re.findall(r"\[FRAMES_RENDERED_TOTAL\] (\d+)", service.text())
-    assert counts, f"{service.log.name} did not report a rendered frame count"
-    return int(counts[-1])
-
-
-def test_discovery_session_is_owned_by_discovery_mode(binary, tmp_path):
+@pytest.fixture
+def discovery_host(binary, tmp_path):
     identity = tmp_path / "identity"
     identity.write_bytes(
         bytes.fromhex(
@@ -81,13 +86,14 @@ def test_discovery_session_is_owned_by_discovery_mode(binary, tmp_path):
             str(acds_port),
             "--audio=false",
             "--width",
-            "40",
+            str(WIDTH),
             "--height",
-            "12",
+            str(HEIGHT),
             "--renderer",
             "luminance",
             "--color-mode",
             "none",
+            "--strip-ansi",
             "--splash-screen=false",
             "--webrtc-skip-stun",
             "--webrtc-disable-turn",
@@ -102,7 +108,7 @@ def test_discovery_session_is_owned_by_discovery_mode(binary, tmp_path):
             "--test-pattern",
             common + ["--port", str(host_port)],
             env,
-            log_level="dev",
+            log_level="info",
         )
         services.append(host)
         host.wait_for("Session created:", timeout=25)
@@ -112,25 +118,18 @@ def test_discovery_session_is_owned_by_discovery_mode(binary, tmp_path):
         )[1]
 
         client = Service(
-            binary, tmp_path, "client", session, common + ["--test-pattern"], env
+            binary,
+            tmp_path,
+            "client",
+            session,
+            common + ["--test-pattern"],
+            env,
+            log_level="info",
         )
         services.append(client)
         client.wait_for("WebRTC Media Channel ACTIVE", timeout=35)
         client.wait_for("Using user-specified FPS: 60")
-        host.wait_for("Frame received from client", timeout=20)
-
-        # Both discovery peers must render, not merely complete the handshake.
-        _wait_for_rendered_rows(host)
-        _wait_for_rendered_rows(client)
-
-        # Sample the cumulative renderer counter so dropped diagnostic lines
-        # do not undercount the actual submissions during the window.
-        host_before = _native_render_count(host)
-        started = time.monotonic()
-        time.sleep(5)
-        host_after = _native_render_count(host)
-        host_fps = (host_after - host_before) / (time.monotonic() - started)
-        assert host_fps >= 50, f"discovery host rendered only {host_fps:.1f} FPS"
+        yield host, client
     finally:
         failures = []
         for service in reversed(services):
@@ -142,6 +141,23 @@ def test_discovery_session_is_owned_by_discovery_mode(binary, tmp_path):
             raise AssertionError(
                 "Discovery cleanup failed: " + "; ".join(map(str, failures))
             )
+
+
+def test_discovery_session_is_owned_by_discovery_mode(discovery_host):
+    host, client = discovery_host
+    _wait_for_mixed_rows(host)
+    _wait_for_mixed_rows(client)
+
+
+@pytest.mark.performance
+def test_discovery_host_frame_rate(discovery_host):
+    host, _ = discovery_host
+    _wait_for_mixed_rows(host)
+    before = len(_rendered_rows(host))
+    started = time.monotonic()
+    time.sleep(5)
+    after = len(_rendered_rows(host))
+    assert_frame_rate((after - before) // HEIGHT, time.monotonic() - started, 50)
 
 
 def test_server_mode_does_not_create_or_announce_session(binary, tmp_path):

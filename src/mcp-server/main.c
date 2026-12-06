@@ -84,7 +84,7 @@ int mcp_server_main(void) {
       }
       SAFE_SNPRINTF(s->policy.downloads_dir, sizeof(s->policy.downloads_dir),
                     "%s/downloads", data_dir);
-      SAFE_FREE(data_dir);
+      free(data_dir);
     }
     asciichat_error_t directory_error =
         platform_mkdir_recursive(s->policy.downloads_dir, 0700);

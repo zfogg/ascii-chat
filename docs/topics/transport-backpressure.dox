@@ -79,13 +79,14 @@
  *
  * ## Verification
  *
- * Build `ascii-chat`, `test-backpressure`, `test-backpressure-live`, `test-network-events`, and
- * `test-webrtc-security`. Run the deterministic test before the live matrix:
+ * Run the deterministic contract in the correctness build and the live
+ * transport matrix in the optimized benchmark build.
  *
  * ```
  * build/bin/test-backpressure
- * uv run --frozen python -m pytest tests/python/tests/integration/backpressure \
- *   --backpressure-probe build/bin/test-backpressure-live --backpressure-output build/backpressure
+ * cmake --preset benchmarks
+ * cmake --build --preset benchmarks
+ * ctest --preset benchmarks -R '^python-backpressure-'
  * ```
  *
  * The live test opens real TCP, libwebsockets and libdatachannel connections. TCP and

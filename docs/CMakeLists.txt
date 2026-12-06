@@ -122,6 +122,7 @@ set(GENERATE_HTML "YES")
 set(GENERATE_MAN "NO")
 set(CUSTOM_THEME_FILENAME
     "${CMAKE_CURRENT_BINARY_DIR}/custom-theme-${ASCII_CHAT_DOC_SHA}.css")
+set(DOC_HEADER_SOURCE "${ASCII_CHAT_SOURCE_DIR}/docs/header.html")
 set(DOC_HEADER_OUT "${CMAKE_CURRENT_BINARY_DIR}/header.html")
 
 file(MAKE_DIRECTORY "${ASCII_CHAT_BINARY_DIR}/share/doc/html"
@@ -131,8 +132,27 @@ configure_file(
   "${ASCII_CHAT_SOURCE_DIR}/docs/custom-theme-v2.css" "${CUSTOM_THEME_FILENAME}"
   COPYONLY)
 
-configure_file(
-  "${ASCII_CHAT_SOURCE_DIR}/docs/header.html" "${DOC_HEADER_OUT}"
+# The source is a complete document for HTML formatters. Doxygen needs the
+# header fragment ending at the marker so it can finish the page itself.
+set_property(
+  DIRECTORY
+  APPEND
+  PROPERTY CMAKE_CONFIGURE_DEPENDS "${DOC_HEADER_SOURCE}")
+file(READ "${DOC_HEADER_SOURCE}" DOC_HEADER_CONTENT)
+set(DOC_HEADER_END_MARKER "<!-- end header part -->")
+string(FIND "${DOC_HEADER_CONTENT}" "${DOC_HEADER_END_MARKER}" DOC_HEADER_END)
+if(DOC_HEADER_END EQUAL -1)
+  message(
+    FATAL_ERROR "Missing ${DOC_HEADER_END_MARKER} in ${DOC_HEADER_SOURCE}")
+endif()
+string(LENGTH "${DOC_HEADER_END_MARKER}" DOC_HEADER_MARKER_LENGTH)
+math(EXPR DOC_HEADER_LENGTH "${DOC_HEADER_END} + ${DOC_HEADER_MARKER_LENGTH}")
+string(SUBSTRING "${DOC_HEADER_CONTENT}" 0 ${DOC_HEADER_LENGTH}
+       DOC_HEADER_FRAGMENT)
+file(
+  CONFIGURE
+  OUTPUT "${DOC_HEADER_OUT}"
+  CONTENT "${DOC_HEADER_FRAGMENT}\n"
   @ONLY)
 
 configure_file(

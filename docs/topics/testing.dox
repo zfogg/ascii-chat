@@ -21,12 +21,24 @@
  * ctest --preset all --output-on-failure --parallel 0
  * ctest --preset unit
  * ctest --preset integration
+ * @endcode
+ *
+ * @section testing_benchmarks Running optimized benchmarks
+ * The benchmark preset builds the application, libraries, and test drivers
+ * together in Release mode with sanitizers and coverage disabled.
+ * @code{.sh}
+ * cmake --preset benchmarks
+ * cmake --build --preset benchmarks
  * ctest --preset benchmarks
  * @endcode
  *
- * The benchmarks CTest group selects native timing sources in
- * `tests/benchmarks/`. They use Catch2 `BENCHMARK` or
- * `BENCHMARK_ADVANCED`, are tagged `[benchmark]`, and run serially in CI.
+ * Native timings use Catch2 `BENCHMARK` or `BENCHMARK_ADVANCED` and
+ * the `[benchmark]` tag. Process benchmarks use the same Release binary
+ * and run serially through CTest. Python rate checks are marked
+ * `performance` so the Debug correctness suites exclude them.
+ * Run manual CPU and terminal throughput probes against the binary in
+ * `build/benchmarks/bin`. Hardware and interactive diagnostic probes are
+ * launched manually with their documented options.
  *
  * @section testing_writing Writing Catch2 tests
  * Native test files are C++ and use `TEST_CASE` with hierarchical tags.
