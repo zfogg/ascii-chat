@@ -30,6 +30,11 @@ set(VIDEO_SRCS
 if(WIN32)
   list(APPEND VIDEO_SRCS
        ${CMAKE_CURRENT_SOURCE_DIR}/webcam/windows/webcam_mediafoundation.c)
+elseif(APPLE AND PLATFORM_IOS)
+  list(APPEND VIDEO_SRCS
+       ${CMAKE_CURRENT_SOURCE_DIR}/webcam/apple/webcam_avfoundation.m
+       ${CMAKE_CURRENT_SOURCE_DIR}/webcam/ios/camera.c
+       ${CMAKE_CURRENT_SOURCE_DIR}/webcam/ios/permissions.m)
 elseif(APPLE)
   list(APPEND VIDEO_SRCS
        ${CMAKE_CURRENT_SOURCE_DIR}/webcam/macos/webcam_avfoundation.m)
