@@ -4,12 +4,7 @@ html {
   --primary-dark-color: #b3176d;
   --primary-light-color: #f06db3;
 
-  /*
-   * The two Doxygen sidebars consume a fixed amount of room at desktop
-   * widths. Keep the compact default for smaller screens, but let the main
-   * document breathe between the sidebars instead of leaving a large empty
-   * gutter beside a 1050px content column.
-   */
+  /* Let wide desktops use the space beside the fixed navigation rail. */
   --content-maxwidth: max(1050px, min(1600px, calc(100vw - 520px)));
 }
 
@@ -101,8 +96,14 @@ html:not(.dark-mode) #MSearchField::placeholder {
  * at some desktop widths. Let documentation use the whole area to the right
  * of the fixed navigation rail instead of centering a narrow column in it.
  */
-/* Keep the fixed-sidebar layout active at browser zoom levels too. */
 @media screen {
+  #container {
+    display: block !important;
+    width: 100% !important;
+  }
+}
+
+@media screen and (min-width: 768px) {
   /* Give the sidebar header its own vertical stack: search first, then the
    * project logo/name. The sidebar-only theme's 31px header height otherwise
    * lets the search row paint over the project row. */
@@ -124,9 +125,7 @@ html:not(.dark-mode) #MSearchField::placeholder {
     left: var(--spacing-medium);
   }
 
-  /* The dark-mode script appends its toggle beside #MSearchBox. Keep the
-   * toggle in its own row above the search field instead of letting the two
-   * controls occupy the same coordinates. */
+  /* Keep the theme toggle in its own row above the search field. */
   doxygen-awesome-dark-mode-toggle {
     position: absolute;
     top: 10px;
@@ -151,15 +150,6 @@ html:not(.dark-mode) #MSearchField::placeholder {
     padding-top: 40px !important;
   }
 
-  #container {
-    display: block !important;
-    width: 100% !important;
-  }
-
-  #page-nav {
-    display: none !important;
-  }
-
   #doc-content > div,
   #doc-content > div > div.contents {
     width: 100% !important;
@@ -172,5 +162,145 @@ html:not(.dark-mode) #MSearchField::placeholder {
   div.header .title {
     margin-left: var(--spacing-medium);
     margin-right: var(--spacing-medium);
+  }
+}
+
+@media screen and (max-width: 767px) {
+  #top {
+    --mobile-gutter: 16px;
+    --searchbar-height: 44px;
+    --nav-menu-background-color: var(--page-background-color);
+    background: var(--page-background-color);
+  }
+
+  #titlearea {
+    padding: 16px calc(var(--mobile-gutter) + 48px) 14px var(--mobile-gutter);
+  }
+
+  #projectlogo img {
+    display: block;
+    width: 40px;
+    height: auto;
+    margin-right: 12px;
+  }
+
+  #projectname {
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+
+  #projectnumber {
+    font-size: 0.75rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  #projectbrief {
+    margin-top: 4px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  #top > doxygen-awesome-dark-mode-toggle {
+    position: absolute;
+    top: 12px;
+    right: var(--mobile-gutter);
+    margin: 0;
+  }
+
+  #top > .sm-dox,
+  #main-nav-mobile > .sm-dox {
+    padding: 8px var(--mobile-gutter);
+    border-top: 1px solid var(--separator-color);
+  }
+
+  #top .main-menu-btn {
+    display: block;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    border: 1px solid var(--separator-color);
+    border-radius: var(--border-radius-medium);
+    text-indent: 44px;
+  }
+
+  #top .main-menu-btn-icon {
+    left: 9px;
+  }
+
+  #top #searchBoxPos1 {
+    top: 8px !important;
+    right: var(--mobile-gutter) !important;
+    left: calc(var(--mobile-gutter) + 52px);
+    height: var(--searchbar-height) !important;
+  }
+
+  #top #MSearchBox {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+  }
+
+  #top #MSearchField {
+    box-sizing: border-box;
+    width: calc(100% - 56px);
+    min-width: 0;
+    font-size: 1rem;
+  }
+
+  #main-nav,
+  #main-menu,
+  #main-menu ul {
+    background: var(--nav-menu-background-color);
+  }
+
+  #main-nav {
+    padding: 0 var(--mobile-gutter);
+  }
+
+  #main-menu a {
+    min-height: 44px;
+    line-height: 1.4;
+    padding-block: 12px;
+    font-size: 1rem;
+  }
+
+  #main-menu-state:focus-visible + .main-menu-btn,
+  #top doxygen-awesome-dark-mode-toggle:focus-visible,
+  #main-menu a:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: -2px;
+  }
+
+  #doc-content {
+    height: auto !important;
+    width: 100%;
+    margin-left: 0 !important;
+  }
+
+  #doc-content .header .title {
+    font-size: clamp(1.75rem, 6vw, 2.25rem);
+    line-height: 1.2;
+    padding-block: 12px;
+  }
+
+  #doc-content .contents {
+    overflow-wrap: anywhere;
+  }
+
+  #doc-content .contents :is(span.tt, :not(pre) > code) {
+    white-space: break-spaces;
+  }
+
+  #doc-content table.markdownTable,
+  #doc-content table.doxtable {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  /* Keep the MathJax startup banner from covering the reading area. */
+  #MathJax_Message {
+    display: none !important;
   }
 }

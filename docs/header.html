@@ -48,27 +48,20 @@
       src="$relpath^doxygen-awesome-interactive-toc.js"
     ></script>
     <script type="text/javascript">
-    // Doxygen 1.18 no longer emits jquery.js, while the upstream toggle
-    // still uses its ready/resize wrapper. Initialize the same control with
-    // native DOM events so the theme switch remains usable.
+    // Keep the toggle outside the search markup Doxygen replaces on resize.
     document.addEventListener("DOMContentLoaded", function() {
-      function addThemeToggle() {
-        var searchBox = document.getElementById("MSearchBox");
-        if (
-          !searchBox
-          || document.querySelector("doxygen-awesome-dark-mode-toggle")
-        ) {
-          return;
+      var toggle = document.querySelector("doxygen-awesome-dark-mode-toggle");
+      toggle.updateIcon();
+      toggle.addEventListener("keydown", function(event) {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          toggle.click();
         }
-        var toggleButton = document.createElement(
-          "doxygen-awesome-dark-mode-toggle",
-        );
-        toggleButton.title = DoxygenAwesomeDarkModeToggle.title;
-        toggleButton.updateIcon();
-        searchBox.parentNode.appendChild(toggleButton);
-      }
-      addThemeToggle();
-      window.addEventListener("resize", addThemeToggle);
+      });
+      window.matchMedia("(prefers-color-scheme: dark)").addEventListener(
+        "change",
+        function() { toggle.updateIcon(); },
+      );
     });
     DoxygenAwesomeFragmentCopyButton.init();
     DoxygenAwesomeParagraphLink.init();
@@ -123,6 +116,13 @@
       <div id="top">
         <!-- do not remove this div, it is closed by doxygen! -->
 
+        <doxygen-awesome-dark-mode-toggle
+          role="button"
+          tabindex="0"
+          aria-label="Toggle light and dark mode"
+          title="Toggle light and dark mode"
+        ></doxygen-awesome-dark-mode-toggle>
+
         <!--BEGIN TITLEAREA-->
         <div id="titlearea">
           <table cellspacing="0" cellpadding="0">
@@ -172,7 +172,3 @@
         </div>
         <!--END TITLEAREA-->
         <!-- end header part -->
-      </div>
-    </div>
-  </body>
-</html>
