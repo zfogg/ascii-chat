@@ -28,8 +28,22 @@ export default function HttpServer() {
             <Heading level={1} className="mb-4">
               <span aria-hidden="true">🔌</span> HTTP Server
             </Heading>
-            <p className="text-lg sm:text-xl text-gray-300">
-              Convert images, animated GIFs, and videos to ASCII from a script or your own app.
+            <div className="mb-5 rounded-lg border border-amber-400/35 bg-amber-400/10 p-4 sm:p-5">
+              <span className="mb-2 inline-block rounded-full bg-amber-300 px-3 py-1 text-xs font-bold text-gray-950">
+                Coming soon
+              </span>
+              <p className="text-gray-100">
+                <code className="text-amber-200">api.ascii-chat.com</code>{" "}
+                will be the public HTTP API for rendering images and video as ASCII from your code or command line.
+              </p>
+            </div>
+            <p className="text-lg text-gray-300">
+              The HTTP API can feel like the least wieldy option at first. When the CLI or{" "}
+              <a href={SITES.WEB} className="text-cyan-300 underline underline-offset-4 hover:text-cyan-200">
+                web app
+              </a>{" "}
+              doesn’t have the ASCII art feature you need, you can make the request with <code>curl</code>{" "}
+              or call the API from your own app.
             </p>
           </header>
 
@@ -45,8 +59,8 @@ export default function HttpServer() {
               From another terminal, check that it’s running and render a photo as plain text.
             </p>
             <CodeBlock language="bash">
-              {"curl --fail-with-body http://127.0.0.1:27228/health\n\n"
-                + "curl --fail-with-body -H 'Content-Type: image/png' --data-binary @photo.png \\\n"
+              {"curl http://127.0.0.1:27228/health\n\n"
+                + "curl -H 'Content-Type: image/png' --data-binary @photo.png \\\n"
                 + "  'http://127.0.0.1:27228/convert?output=text&format=text&width=80'\n"}
             </CodeBlock>
             <p className="docs-paragraph">
@@ -62,10 +76,10 @@ export default function HttpServer() {
             <p className="docs-paragraph">
               Send raw image bytes with an <code>image/*</code> content type. For video, use{" "}
               <code>application/octet-stream</code> or send a multipart upload with a field named{" "}
-              <code>image</code>. This example sends an MP4 and saves the ASCII frames and their timestamps as JSON.
+              <code>image</code>. This multipart example saves the rendered frame and its timestamp as JSON.
             </p>
             <CodeBlock language="bash">
-              {"curl --fail-with-body -F 'image=@clip.mp4' \\\n"
+              {"curl -F 'image=@photo.png' \\\n"
                 + "  'http://127.0.0.1:27228/convert?output=text&format=json&width=100&height=40' \\\n"
                 + "  -o frames.json"}
             </CodeBlock>
