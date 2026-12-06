@@ -1,7 +1,7 @@
 # ngtcp2's OpenSSL QUIC TLS backend requires the mainline QUIC TLS API. Probe
 # the selected headers and linked SSL library, not the version of an openssl
 # executable that might come from a different installation.
-include(CheckSymbolExists)
+include(CheckCSourceCompiles)
 include(CMakePushCheckState)
 
 function(asciichat_check_quic_tls)
@@ -19,8 +19,16 @@ function(asciichat_check_quic_tls)
   endif()
   set(CMAKE_REQUIRED_INCLUDES "${OPENSSL_INCLUDE_DIR}")
   unset(ASCIICHAT_OPENSSL_QUIC_TLS_LINKS CACHE)
-  check_symbol_exists(SSL_set_quic_tls_cbs "openssl/ssl.h"
-                      ASCIICHAT_OPENSSL_QUIC_TLS_LINKS)
+  check_c_source_compiles([=[
+#include <stddef.h>
+#include <openssl/ssl.h>
+#if !defined(OPENSSL_VERSION_NUMBER) || OPENSSL_VERSION_NUMBER < 0x30600000L
+#error QUIC requires OpenSSL 3.6.0 or newer
+#endif
+int main(void) {
+  return SSL_set_quic_tls_cbs(NULL, NULL, NULL);
+}
+]=] ASCIICHAT_OPENSSL_QUIC_TLS_LINKS)
   cmake_pop_check_state()
 
   if(NOT ASCIICHAT_OPENSSL_QUIC_TLS_LINKS)
