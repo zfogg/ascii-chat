@@ -61,6 +61,22 @@ if(
       INTERFACE HAVE_LIBWEBSOCKETS=1)
   endif()
 
+  if(ASCIICHAT_MACOS_STATIC_SDK)
+    find_library(
+      _asciichat_lws_static_archive
+      NAMES libwebsockets.a
+      PATHS ${libwebsockets_STATIC_LIBRARY_DIRS} NO_DEFAULT_PATH
+      REQUIRED)
+    add_library(asciichat-libwebsockets INTERFACE)
+    target_include_directories(
+      asciichat-libwebsockets
+      INTERFACE ${libwebsockets_INCLUDE_DIRS})
+    target_link_libraries(
+      asciichat-libwebsockets
+      INTERFACE "${_asciichat_lws_static_archive}" OpenSSL::SSL ZLIB::ZLIB)
+    return()
+  endif()
+
   # Prefer the shared target when the package exports both static and shared
   # variants. Linking the static target into libasciichat can fail when the
   # package was not compiled as position-independent code.
@@ -164,6 +180,11 @@ function(asciichat_build_libwebsockets)
   # being built here. Keep those external headers after the selected sources.
   foreach(_target websockets websockets_shared)
     if(TARGET ${_target})
+      if(TARGET asciichat-openssl-musl)
+        # The upstream build uses OpenSSL paths directly. Its compile steps
+        # must wait for the external project to install the musl headers.
+        add_dependencies(${_target} asciichat-openssl-musl)
+      endif()
       foreach(_include IN LISTS OPENSSL_INCLUDE_DIR OPENSSL_INCLUDE_DIRS)
         target_include_directories(
           ${_target}
