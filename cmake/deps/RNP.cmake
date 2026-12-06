@@ -24,7 +24,12 @@ function(asciichat_configure_rnp)
     -P
     "${_export_patch}"
     EXCLUDE_FROM_ALL)
-  fetchcontent_makeavailable(asciichat_json_c)
+  # Retain json-c diagnostics without letting newer compiler warnings fail
+  # the build of the pinned dependency.
+  block()
+    set(DISABLE_WERROR ON)
+    fetchcontent_makeavailable(asciichat_json_c)
+  endblock()
   add_library(JSON-C::JSON-C ALIAS json-c)
 
   if(NOT TARGET ZLIB::ZLIB)
