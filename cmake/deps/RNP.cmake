@@ -24,6 +24,13 @@ function(asciichat_configure_rnp)
     add_library(ZLIB::ZLIB ALIAS asciichat-zlib)
   endif()
 
+  # RNP also derives HAVE_ZLIB_H/HAVE_BZLIB_H from these variables. The
+  # parent dependency wrappers keep find_package results function-local.
+  set(ZLIB_FOUND TRUE)
+  if(TARGET BZip2::BZip2)
+    set(BZIP2_FOUND TRUE)
+  endif()
+
   set(CRYPTO_BACKEND openssl)
   set(ENABLE_DOC OFF)
   set(ENABLE_BLOWFISH OFF)
