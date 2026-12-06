@@ -18,7 +18,11 @@ import { type DiscoveryOptions, WebRTCSession } from "../network/WebRTCSession";
 import { WebTransportClientSession } from "../network/WebTransportClientSession";
 import { WebTransportFallbackSession } from "../network/WebTransportFallbackSession";
 import type { ClientCryptoOptions } from "../wasm/client";
-import { ConnectionState, PacketType, supportsVideoUploadTarget } from "../wasm/client";
+import {
+  ConnectionState,
+  PacketType,
+  supportsVideoUploadTarget,
+} from "../wasm/client";
 import { useVideoEncodings } from "./useVideoEncodings";
 
 const STATE_NAMES: Record<number, string> = {
@@ -308,10 +312,10 @@ export function useClientConnection(options: UseClientConnectionOptions) {
             const target = parseVideoUploadTarget(decryptedPayload);
             const current = conn.videoUploadTarget;
             if (
-              target
-              && (!current
-                || current.epoch !== conn.videoUploadEpoch
-                || target.generation > current.target.generation)
+              target &&
+              (!current ||
+                current.epoch !== conn.videoUploadEpoch ||
+                target.generation > current.target.generation)
             ) {
               conn.videoUploadTarget = { target, epoch: conn.videoUploadEpoch };
             }

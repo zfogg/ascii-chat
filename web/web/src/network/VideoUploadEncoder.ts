@@ -1,6 +1,9 @@
 import { VideoFrameClock } from "../../../packages/shared/src/hooks/videoFrameClock";
 import { type UploadFeedback, UploadQuality } from "./UploadQuality";
-import { videoUploadDimensions, type VideoUploadTarget } from "./VideoUploadTarget";
+import {
+  videoUploadDimensions,
+  type VideoUploadTarget,
+} from "./VideoUploadTarget";
 /** Browser HEVC/AVC upload encoder. ACIP carries self-contained Annex B access units. */
 export interface VideoChunk {
   timestamp?: number;
@@ -147,8 +150,9 @@ export class VideoUploadEncoder {
     );
     if (bitrate !== undefined) config.bitrate = bitrate;
     const key = this.configurationKey(width, height, fps, config.bitrate!);
-    const supported = !this.rejectedConfigs.has(key)
-      && (await VideoUploadEncoder.supports(config));
+    const supported =
+      !this.rejectedConfigs.has(key) &&
+      (await VideoUploadEncoder.supports(config));
     if (generation !== this.generation) return;
     if (!supported) {
       if (!adaptive) {
@@ -252,16 +256,28 @@ export class VideoUploadEncoder {
     let target = this.quality.target(source.width, source.height, fps);
     // Avoid bitrate-only restart/keyframe churn for small recovery steps.
     // Always apply the ceiling when recovered, even below the relative threshold.
-    const bitrateShift = Math.abs(target.bitrate - this.config.bitrate!) / this.config.bitrate!;
-    const atCeiling = target.bitrate
-      === UploadQuality.bitrateCeiling(source.width, source.height, fps);
-    const key = this.configurationKey(target.width, target.height, target.fps, target.bitrate);
-    const settingsChanged = target.width !== this.config.width
-      || target.height !== this.config.height
-      || target.fps !== this.config.framerate
-      || (target.bitrate !== this.config.bitrate && (bitrateShift >= 0.25 || atCeiling));
-    if (!this.resizing && (uploadGeneration !== this.uploadGeneration
-      || (settingsChanged && !this.rejectedConfigs.has(key)))) {
+    const bitrateShift =
+      Math.abs(target.bitrate - this.config.bitrate!) / this.config.bitrate!;
+    const atCeiling =
+      target.bitrate ===
+      UploadQuality.bitrateCeiling(source.width, source.height, fps);
+    const key = this.configurationKey(
+      target.width,
+      target.height,
+      target.fps,
+      target.bitrate,
+    );
+    const settingsChanged =
+      target.width !== this.config.width ||
+      target.height !== this.config.height ||
+      target.fps !== this.config.framerate ||
+      (target.bitrate !== this.config.bitrate &&
+        (bitrateShift >= 0.25 || atCeiling));
+    if (
+      !this.resizing &&
+      (uploadGeneration !== this.uploadGeneration ||
+        (settingsChanged && !this.rejectedConfigs.has(key)))
+    ) {
       this.resizing = true;
       // Recreate instead of relabeling pending output with the new dimensions.
       void this.configure(

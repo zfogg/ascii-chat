@@ -89,7 +89,10 @@ test("native CLI producer and browser WebSocket client render near 60 FPS", asyn
   }
 });
 
-test("browser sends smaller raw frames after a server upload target", async ({ page, context }) => {
+test("browser sends smaller raw frames after a server upload target", async ({
+  page,
+  context,
+}) => {
   test.setTimeout(45_000);
   const server = new ServerFixture(getRandomPort(), ["--log-level", "dev"]);
   try {
@@ -109,24 +112,51 @@ test("browser sends smaller raw frames after a server upload target", async ({ p
       };
       draw();
       const stream = source.captureStream(15);
-      const original = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      const original = navigator.mediaDevices.getUserMedia.bind(
+        navigator.mediaDevices,
+      );
       navigator.mediaDevices.getUserMedia = (constraints) =>
-        constraints?.video ? Promise.resolve(stream) : original(constraints ?? {});
+        constraints?.video
+          ? Promise.resolve(stream)
+          : original(constraints ?? {});
     });
-    await page.goto("/client?codec=raw&settings=true&serverUrl=" + encodeURIComponent(server.getUrl()));
+    await page.goto(
+      "/client?codec=raw&settings=true&serverUrl=" +
+        encodeURIComponent(server.getUrl()),
+    );
     await page.getByRole("button", { name: "Connect", exact: true }).click();
-    await expect(page.locator(".status")).toHaveText("Connected", { timeout: 15_000 });
-    const webcam = page.getByRole("button", { name: /^(Enable|Disable) webcam$/ });
+    await expect(page.locator(".status")).toHaveText("Connected", {
+      timeout: 15_000,
+    });
+    const webcam = page.getByRole("button", {
+      name: /^(Enable|Disable) webcam$/,
+    });
     await expect(webcam).toBeVisible();
-    const enable = page.getByRole("button", { name: "Enable webcam", exact: true });
+    const enable = page.getByRole("button", {
+      name: "Enable webcam",
+      exact: true,
+    });
     if (await enable.isVisible()) await enable.click();
-    await page.getByLabel("Text Art Render Algorithm", { exact: true }).selectOption("luminance");
+    await page
+      .getByLabel("Text Art Render Algorithm", { exact: true })
+      .selectOption("luminance");
     await server.waitForLog(/video upload target/, 15_000);
     await server.waitForLog(/applied video upload generation [1-9]/, 15_000);
-    await expect.poll(() => {
-      const uploads = Array.from(server.logs.matchAll(/CALLBACK_IMAGE_FRAME: .*?width=(\d+) height=(\d+)/g));
-      return uploads.some((upload) => Number(upload[1]) * Number(upload[2]) < 320 * 180);
-    }, { timeout: 15_000 }).toBe(true);
+    await expect
+      .poll(
+        () => {
+          const uploads = Array.from(
+            server.logs.matchAll(
+              /CALLBACK_IMAGE_FRAME: .*?width=(\d+) height=(\d+)/g,
+            ),
+          );
+          return uploads.some(
+            (upload) => Number(upload[1]) * Number(upload[2]) < 320 * 180,
+          );
+        },
+        { timeout: 15_000 },
+      )
+      .toBe(true);
   } finally {
     await server.stop();
   }

@@ -37,7 +37,11 @@ import {
 } from "../utils/mediaDevicePreferences";
 import { orientUpload } from "../utils/orientUpload";
 import { AVState } from "../wasm/AVState";
-import { ConnectionState, PacketType, supportsVideoUploadTarget } from "../wasm/client";
+import {
+  ConnectionState,
+  PacketType,
+  supportsVideoUploadTarget,
+} from "../wasm/client";
 import { useVideoEncodings } from "./useVideoEncodings";
 
 // Helper to compute simple frame hash
@@ -212,45 +216,18 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
       const encoder = conn.sendVideoFrame
         ? null
         : await createEncoder(
-          width,
-          height,
-          settings.targetFps,
-          (chunk, codec) => {
-            if (
-              !sourceCurrent()
-              || (!isFileUpload && !captureReadyRef.current)
-              || clientRef.current !== conn
-              || conn.videoUploadEpoch !== uploadEpoch
-              || conn.getState() !== ConnectionState.CONNECTED
-            ) {
-              return;
-            }
-            try {
-              conn.sendPacket(
-                codec === "hevc"
-                  ? PacketType.IMAGE_FRAME_H265
-                  : PacketType.IMAGE_FRAME_H264,
-                buildImageFrameH265Payload(
-                  chunk.flags,
-                  chunk.width,
-                  chunk.height,
-                  chunk.data,
-                  chunk.uploadGeneration,
-                ),
-              );
-              sendFailureReported = false;
-            } catch (err) {
-              if (!sendFailureReported) {
-                sendFailureReported = true;
-                publishBrowserError({
-                  source: "JavaScript",
-                  title: "Failed to send encoded video frame",
-                  frames: [
-                    {
-                      message: err instanceof Error ? err.message : String(err),
-                    },
-                  ],
-                });
+            width,
+            height,
+            settings.targetFps,
+            (chunk, codec) => {
+              if (
+                !sourceCurrent() ||
+                (!isFileUpload && !captureReadyRef.current) ||
+                clientRef.current !== conn ||
+                conn.videoUploadEpoch !== uploadEpoch ||
+                conn.getState() !== ConnectionState.CONNECTED
+              ) {
+                return;
               }
               try {
                 conn.sendPacket(
@@ -262,6 +239,7 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
                     chunk.width,
                     chunk.height,
                     chunk.data,
+                    chunk.uploadGeneration,
                   ),
                 );
                 sendFailureReported = false;
@@ -412,9 +390,11 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
         );
         if ((conn.getBufferedAmount?.() ?? 0) > 256 * 1024) return;
         const targetState = conn.videoUploadTarget;
-        const target = targetState?.epoch === uploadEpoch ? targetState?.target : undefined;
-        let frame = fileFrame
-          ?? captureFrame(
+        const target =
+          targetState?.epoch === uploadEpoch ? targetState?.target : undefined;
+        let frame =
+          fileFrame ??
+          captureFrame(
             drawVideo,
             sourceCanvas,
             !videoEncoderRef.current && !conn.sendVideoFrame && !target?.width,
@@ -519,12 +499,13 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
             );
             let pixels = frame.data;
             if (
-              size.width !== frame.width
-              || size.height !== frame.height
-              || !pixels.length
+              size.width !== frame.width ||
+              size.height !== frame.height ||
+              !pixels.length
             ) {
               if (!uploadCanvas) return;
-              const canvas = (scaledUploadRef.current ??= document.createElement("canvas"));
+              const canvas = (scaledUploadRef.current ??=
+                document.createElement("canvas"));
               if (canvas.width !== size.width) canvas.width = size.width;
               if (canvas.height !== size.height) canvas.height = size.height;
               const context = canvas.getContext("2d", {

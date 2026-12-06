@@ -1,12 +1,25 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
 import {
   buildCapabilitiesPacket,
   buildImageFrameH265Payload,
   buildImageFramePayload,
 } from "../../src/network/packetBuilders";
-import { getVideoEncoding, selectVideoEncoder } from "../../src/network/videoEncoding";
+import {
+  getVideoEncoding,
+  selectVideoEncoder,
+} from "../../src/network/videoEncoding";
 import { VideoUploadEncoder as H265Encoder } from "../../src/network/VideoUploadEncoder";
-import { parseVideoUploadTarget, videoUploadDimensions } from "../../src/network/VideoUploadTarget";
+import {
+  parseVideoUploadTarget,
+  videoUploadDimensions,
+} from "../../src/network/VideoUploadTarget";
 
 class FakeEncoder {
   static instances: FakeEncoder[] = [];

@@ -110,9 +110,9 @@ export function buildCapabilitiesPacket(
   // Network byte order (big-endian) - server uses NET_TO_HOST_U32/U16 to read
   view.setUint32(
     0,
-    0x0f
-      | (matrixRain ? TERM_CAP_MATRIX_RAIN : 0)
-      | (videoUploadTarget ? 0x80000000 : 0),
+    0x0f |
+      (matrixRain ? TERM_CAP_MATRIX_RAIN : 0) |
+      (videoUploadTarget ? 0x80000000 : 0),
     false,
   );
   const color = getColorCapabilities(colorMode);

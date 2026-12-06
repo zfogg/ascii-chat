@@ -137,8 +137,8 @@ export function getPacketTypes(): Record<string, number> {
 
 export function supportsVideoUploadTarget(): boolean {
   return (
-    !!clientSession
-    && getPacketTypes()["VIDEO_UPLOAD_TARGET"] === PacketType.VIDEO_UPLOAD_TARGET
+    !!clientSession &&
+    getPacketTypes()["VIDEO_UPLOAD_TARGET"] === PacketType.VIDEO_UPLOAD_TARGET
   );
 }
 
