@@ -1,0 +1,25 @@
+/**
+ * @page topic_rust_rendering Rendering RGB Frames from Rust
+ *
+ * The `ascii-chat-render` crate under `rust/` lets a Rust application render
+ * borrowed RGB888 frame buffers using ascii-chat's native glyph and luminance
+ * algorithms. It links against the matching shared libasciichat build.
+ *
+ * A renderer owns its resize workspace, output buffers, and optional temporal
+ * history. Retain one renderer per stream. Apply a validated options update
+ * before rendering the next frame. Applications that process input on a
+ * separate thread can send settings to the rendering thread over a channel.
+ *
+ * Terminal output is UTF-8 text with optional ANSI color. RGBA output uses the
+ * native terminal rasterizer and supports font and theme changes between
+ * frames. The returned text and pixel buffers borrow the renderer. Input
+ * pixels remain owned by the caller, and padded RGB rows are accepted with
+ * an explicit byte stride.
+ *
+ * See the <a href="https://github.com/zfogg/ascii-chat/tree/master/rust">Rust
+ * crate guide</a> for shared library setup, a consumer example, and a Cataas
+ * example that writes ANSI output or a PNG, JPEG, or GIF.
+ *
+ * @see topic_video
+ * @see topic_palette
+ */

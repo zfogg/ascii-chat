@@ -549,6 +549,7 @@ set_property(
     "${CMAKE_SOURCE_DIR}/lib/video/ascii/render/glyph.c"
     "${CMAKE_SOURCE_DIR}/lib/video/ascii/stabilize.c"
     "${CMAKE_SOURCE_DIR}/lib/video/ascii/output_buffer.c"
+    "${CMAKE_SOURCE_DIR}/lib/media/render/terminal.c"
     "${CMAKE_SOURCE_DIR}/src/common/session/frame_validation.c"
     "${CMAKE_SOURCE_DIR}/lib/video/ascii/ascii.c"
     "${CMAKE_SOURCE_DIR}/lib/video/rgba/image.c"

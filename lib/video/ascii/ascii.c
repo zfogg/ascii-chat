@@ -42,6 +42,7 @@
 #include <ascii-chat/video/ascii/scalar/foreground.h>
 #include <ascii-chat/video/ascii/scalar/halfblock.h>
 #include <ascii-chat/video/rgba/color_filter.h>
+#include "resize.h"
 #include <ascii-chat/video/rgba/image.h>
 #include <ascii-chat/video/webcam/webcam.h>
 #include <options/options.h>
@@ -138,6 +139,14 @@ static void image_resize_contain(const image_t *source, image_t *dest,
           source->pixels[source_y * source->w + source_x];
     }
   }
+}
+
+void ascii_resize_viewport(const image_t *source, image_t *dest, ssize_t cols,
+                           ssize_t rows, bool contain) {
+  if (contain)
+    image_resize_contain(source, dest, cols, rows);
+  else
+    image_resize_cover(source, dest, cols, rows);
 }
 
 asciichat_error_t ascii_write_init(int fd, bool reset_terminal) {
@@ -433,10 +442,7 @@ char *ascii_convert_with_buffers_stabilized(
   if (use_aspect_ratio && !stretch) {
     // Fit using terminal cells; half-block pixel height is only the sampling
     // resolution.
-    if (contain)
-      image_resize_contain(original, resized, width, height);
-    else
-      image_resize_cover(original, resized, width, height);
+    ascii_resize_viewport(original, resized, width, height, contain);
   } else {
     image_resize(original, resized);
   }
