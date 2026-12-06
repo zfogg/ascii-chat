@@ -56,14 +56,11 @@ test("native audio visualizations honor palettes and color modes", async ({ page
   await page.goto("/");
   const result = await page.evaluate(async () => {
     const url = "/index.js";
-    const { createRenderer, ColorMode, RenderMode } = await import(url);
+    const { createRenderer, ColorMode, RenderMode, TextRenderer } = await import(url);
     const renderer = await createRenderer();
     try {
-      renderer.configure({
-        waveform: true,
-        palette_type: 6,
-        palette_custom: "▓",
-      });
+      renderer.configure({ waveform: true, renderer: TextRenderer.Luminance });
+      renderer.options.palette("custom", "▓");
       renderer.submitAudio(
         Float32Array.from({ length: 8192 }, (_, i) => Math.sin(i * 0.1)),
       );
