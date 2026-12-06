@@ -197,7 +197,10 @@ bool gpg_agent_is_available(void);
  *
  * @ingroup crypto
  */
-asciichat_error_t gpg_agent_sign(intptr_t sock, const char *keygrip, const uint8_t *message, size_t message_len, uint8_t *signature_out, size_t *signature_len_out);
+asciichat_error_t gpg_agent_sign(intptr_t sock, const char *keygrip,
+                                 const uint8_t *message, size_t message_len,
+                                 uint8_t *signature_out,
+                                 size_t *signature_len_out);
 
 /** @} */
 

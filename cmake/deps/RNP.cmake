@@ -7,15 +7,22 @@ function(asciichat_configure_rnp)
   set(BUILD_STATIC_LIBS ON)
   set(BUILD_APPS OFF)
 
-  set(_export_patch "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../patches/EmbeddedDependencyExport.cmake")
+  set(_export_patch
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../patches/EmbeddedDependencyExport.cmake"
+  )
   file(SHA256 "${_export_patch}" _export_patch_hash)
   asciichat_fetchcontent_declare(
     asciichat_json_c
-    URL https://s3.amazonaws.com/json-c_releases/releases/json-c-0.18.tar.gz
-    URL_HASH SHA256=876ab046479166b869afc6896d288183bbc0e5843f141200c677b3e8dfb11724
+    URL
+    https://s3.amazonaws.com/json-c_releases/releases/json-c-0.18.tar.gz
+    URL_HASH
+    SHA256=876ab046479166b869afc6896d288183bbc0e5843f141200c677b3e8dfb11724
     PATCH_COMMAND
-      ${CMAKE_COMMAND} "-DEMBEDDED_CMAKE_FILE=<SOURCE_DIR>/CMakeLists.txt"
-      "-DEXPORT_PATCH_HASH=${_export_patch_hash}" -P "${_export_patch}"
+    ${CMAKE_COMMAND}
+    "-DEMBEDDED_CMAKE_FILE=<SOURCE_DIR>/CMakeLists.txt"
+    "-DEXPORT_PATCH_HASH=${_export_patch_hash}"
+    -P
+    "${_export_patch}"
     EXCLUDE_FROM_ALL)
   fetchcontent_makeavailable(asciichat_json_c)
   add_library(JSON-C::JSON-C ALIAS json-c)
@@ -50,26 +57,40 @@ function(asciichat_configure_rnp)
   file(SHA256 "${_patch}" _patch_hash)
   asciichat_fetchcontent_declare(
     asciichat_rnp
-    URL https://github.com/rnpgp/rnp/releases/download/v0.18.1/rnp-v0.18.1.tar.gz
-    URL_HASH SHA256=423c8e32e1e591462f759adf8441b1c44bca96d9f5daff13b82e81a79f18ecfd
+    URL
+    https://github.com/rnpgp/rnp/releases/download/v0.18.1/rnp-v0.18.1.tar.gz
+    URL_HASH
+    SHA256=423c8e32e1e591462f759adf8441b1c44bca96d9f5daff13b82e81a79f18ecfd
     PATCH_COMMAND
-      ${CMAKE_COMMAND} "-DRNP_SOURCE_DIR=<SOURCE_DIR>"
-      "-DRNP_PATCH_HASH=${_patch_hash}" -P "${_patch}"
+    ${CMAKE_COMMAND}
+    "-DRNP_SOURCE_DIR=<SOURCE_DIR>"
+    "-DRNP_PATCH_HASH=${_patch_hash}"
+    -P
+    "${_patch}"
     COMMAND
-      ${CMAKE_COMMAND} "-DEMBEDDED_CMAKE_FILE=<SOURCE_DIR>/src/lib/CMakeLists.txt"
-      "-DEXPORT_PATCH_HASH=${_export_patch_hash}" -P "${_export_patch}"
+    ${CMAKE_COMMAND}
+    "-DEMBEDDED_CMAKE_FILE=<SOURCE_DIR>/src/lib/CMakeLists.txt"
+    "-DEXPORT_PATCH_HASH=${_export_patch_hash}"
+    -P
+    "${_export_patch}"
     EXCLUDE_FROM_ALL)
   fetchcontent_makeavailable(asciichat_rnp)
   if(MSVC OR CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
     # RNP uses the wide-character dirent interfaces for G10 on Windows.
     asciichat_fetchcontent_declare(
       asciichat_rnp_dirent
-      URL https://codeload.github.com/tronkko/dirent/tar.gz/refs/tags/1.26
-      URL_HASH SHA256=a91662ee5243d2dae5aee7ed8527f95097afda517cc5cc7ca2699648a74a419c
-      SOURCE_SUBDIR header-only)
+      URL
+      https://codeload.github.com/tronkko/dirent/tar.gz/refs/tags/1.26
+      URL_HASH
+      SHA256=a91662ee5243d2dae5aee7ed8527f95097afda517cc5cc7ca2699648a74a419c
+      SOURCE_SUBDIR
+      header-only)
     fetchcontent_makeavailable(asciichat_rnp_dirent)
     foreach(_target IN ITEMS rnp-common librnp-obj)
-      target_include_directories(${_target} SYSTEM PRIVATE "${asciichat_rnp_dirent_SOURCE_DIR}/include")
+      target_include_directories(
+        ${_target}
+        SYSTEM
+        PRIVATE "${asciichat_rnp_dirent_SOURCE_DIR}/include")
     endforeach()
   endif()
   add_library(asciichat-rnp INTERFACE)

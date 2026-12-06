@@ -55,7 +55,9 @@ foreach(
 endforeach()
 
 if(TARGET asciichat-rnp)
-  target_link_libraries(asciichat-core-dependencies INTERFACE asciichat-rnp asciichat-sqlite3)
+  target_link_libraries(
+    asciichat-core-dependencies
+    INTERFACE asciichat-rnp asciichat-sqlite3)
 endif()
 
 if(TARGET asciichat-alsa)

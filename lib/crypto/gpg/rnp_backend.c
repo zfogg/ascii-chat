@@ -39,7 +39,8 @@ asciichat_error_t openpgp_gnupg_home(char *path, size_t capacity) {
   return ASCIICHAT_OK;
 }
 
-bool openpgp_password(rnp_ffi_t ffi, void *context, rnp_key_handle_t key, const char *purpose, char *output, size_t capacity) {
+bool openpgp_password(rnp_ffi_t ffi, void *context, rnp_key_handle_t key,
+                      const char *purpose, char *output, size_t capacity) {
   (void)ffi;
   (void)context;
   (void)key;
@@ -53,20 +54,24 @@ bool openpgp_password(rnp_ffi_t ffi, void *context, rnp_key_handle_t key, const 
   if (password) {
     size_t length = strlen(password);
     if (length >= capacity) {
-      SET_ERRNO(ERROR_INVALID_PARAM, "OpenPGP passphrase exceeds the supported length");
+      SET_ERRNO(ERROR_INVALID_PARAM,
+                "OpenPGP passphrase exceeds the supported length");
       return false;
     }
     memcpy(output, password, length + 1);
     return true;
   }
   if (platform_is_interactive())
-    return platform_prompt_question("Enter passphrase for OpenPGP key", output, capacity, PROMPT_OPTS_PASSWORD) == 0;
+    return platform_prompt_question("Enter passphrase for OpenPGP key", output,
+                                    capacity, PROMPT_OPTS_PASSWORD) == 0;
   return false;
 }
 
-asciichat_error_t openpgp_import(rnp_ffi_t ffi, const void *data, size_t size, uint32_t flags) {
+asciichat_error_t openpgp_import(rnp_ffi_t ffi, const void *data, size_t size,
+                                 uint32_t flags) {
   if (!ffi || !data || !size || size > OPENPGP_KEY_INPUT_LIMIT)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid OpenPGP input or key context");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid OpenPGP input or key context");
 
   rnp_input_t input = NULL;
   defer(rnp_input_destroy(input));
@@ -74,7 +79,8 @@ asciichat_error_t openpgp_import(rnp_ffi_t ffi, const void *data, size_t size, u
   if (!rc)
     rc = rnp_import_keys(ffi, input, flags, NULL);
   if (rc)
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot import OpenPGP key: %s", rnp_result_to_string(rc));
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot import OpenPGP key: %s",
+                     rnp_result_to_string(rc));
   return ASCIICHAT_OK;
 }
 
@@ -83,10 +89,14 @@ bool openpgp_signing_key(rnp_key_handle_t key) {
   defer(rnp_buffer_destroy(curve));
   bool allowed = false;
   bool valid = false;
-  return key && !rnp_key_get_curve(key, &curve) && curve && strcmp(curve, "Ed25519") == 0 && !rnp_key_allows_usage(key, "sign", &allowed) && allowed && !rnp_key_is_valid(key, &valid) && valid;
+  return key && !rnp_key_get_curve(key, &curve) && curve &&
+         strcmp(curve, "Ed25519") == 0 &&
+         !rnp_key_allows_usage(key, "sign", &allowed) && allowed &&
+         !rnp_key_is_valid(key, &valid) && valid;
 }
 
-static bool matches_key_id(const char *fingerprint, const char *id, size_t id_length) {
+static bool matches_key_id(const char *fingerprint, const char *id,
+                           size_t id_length) {
   size_t length = strlen(fingerprint);
   if (length < id_length || (id_length > 16 && length != id_length))
     return false;
@@ -108,15 +118,19 @@ static bool valid_key_id(const char *id, size_t length) {
   return true;
 }
 
-asciichat_error_t openpgp_lookup_key(rnp_ffi_t ffi, const char *id, rnp_key_handle_t *key_out) {
+asciichat_error_t openpgp_lookup_key(rnp_ffi_t ffi, const char *id,
+                                     rnp_key_handle_t *key_out) {
   if (!ffi || !id || !key_out)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Missing OpenPGP context, key ID, or output");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Missing OpenPGP context, key ID, or output");
   *key_out = NULL;
   if (id[0] == '0' && (id[1] == 'x' || id[1] == 'X'))
     id += 2;
   size_t length = strlen(id);
   if (!valid_key_id(id, length))
-    return SET_ERRNO(ERROR_INVALID_PARAM, "OpenPGP key ID must be 8, 16, 40, or 64 hexadecimal digits");
+    return SET_ERRNO(
+        ERROR_INVALID_PARAM,
+        "OpenPGP key ID must be 8, 16, 40, or 64 hexadecimal digits");
 
   rnp_identifier_iterator_t iterator = NULL;
   defer(rnp_identifier_iterator_destroy(iterator));
@@ -127,11 +141,13 @@ asciichat_error_t openpgp_lookup_key(rnp_ffi_t ffi, const char *id, rnp_key_hand
   rnp_key_handle_t selected = NULL;
   defer(rnp_key_handle_destroy(selected));
   rnp_result_t rc;
-  while (!(rc = rnp_identifier_iterator_next(iterator, &fingerprint)) && fingerprint) {
+  while (!(rc = rnp_identifier_iterator_next(iterator, &fingerprint)) &&
+         fingerprint) {
     if (!matches_key_id(fingerprint, id, length))
       continue;
     if (selected)
-      return SET_ERRNO(ERROR_CRYPTO_KEY, "Ambiguous OpenPGP key ID; use the full fingerprint");
+      return SET_ERRNO(ERROR_CRYPTO_KEY,
+                       "Ambiguous OpenPGP key ID; use the full fingerprint");
     rc = rnp_locate_key(ffi, "fingerprint", fingerprint, &selected);
     if (rc || !selected)
       return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot resolve OpenPGP fingerprint");
@@ -144,7 +160,8 @@ asciichat_error_t openpgp_lookup_key(rnp_ffi_t ffi, const char *id, rnp_key_hand
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t openpgp_find_key(rnp_ffi_t ffi, const char *id, bool secret, rnp_key_handle_t *key_out) {
+asciichat_error_t openpgp_find_key(rnp_ffi_t ffi, const char *id, bool secret,
+                                   rnp_key_handle_t *key_out) {
   if (!key_out)
     return SET_ERRNO(ERROR_INVALID_PARAM, "OpenPGP key output is required");
   *key_out = NULL;
@@ -157,24 +174,32 @@ asciichat_error_t openpgp_find_key(rnp_ffi_t ffi, const char *id, bool secret, r
 
   bool primary = false;
   bool has_secret = false;
-  if (rnp_key_is_primary(selected, &primary) || rnp_key_have_secret(selected, &has_secret))
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot read OpenPGP signing key attributes");
+  if (rnp_key_is_primary(selected, &primary) ||
+      rnp_key_have_secret(selected, &has_secret))
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Cannot read OpenPGP signing key attributes");
   if (!openpgp_signing_key(selected) || (secret && !has_secret)) {
     if (!primary)
-      return SET_ERRNO(ERROR_CRYPTO_KEY, "Selected subkey is not a usable Ed25519 signing key");
+      return SET_ERRNO(ERROR_CRYPTO_KEY,
+                       "Selected subkey is not a usable Ed25519 signing key");
     size_t count = 0;
     if (rnp_key_get_subkey_count(selected, &count))
-      return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot enumerate OpenPGP signing subkeys");
+      return SET_ERRNO(ERROR_CRYPTO_KEY,
+                       "Cannot enumerate OpenPGP signing subkeys");
     for (size_t n = 0; n < count; n++) {
       rnp_key_handle_t subkey = NULL;
       defer(rnp_key_handle_destroy(subkey));
-      if (!rnp_key_get_subkey_at(selected, n, &subkey) && openpgp_signing_key(subkey) && (!secret || (!rnp_key_have_secret(subkey, &has_secret) && has_secret))) {
+      if (!rnp_key_get_subkey_at(selected, n, &subkey) &&
+          openpgp_signing_key(subkey) &&
+          (!secret ||
+           (!rnp_key_have_secret(subkey, &has_secret) && has_secret))) {
         *key_out = subkey;
         subkey = NULL;
         return ASCIICHAT_OK;
       }
     }
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "No usable Ed25519 signing key in OpenPGP certificate");
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "No usable Ed25519 signing key in OpenPGP certificate");
   }
 
   *key_out = selected;
@@ -182,7 +207,8 @@ asciichat_error_t openpgp_find_key(rnp_ffi_t ffi, const char *id, bool secret, r
   return ASCIICHAT_OK;
 }
 
-static rnp_result_t load_store(rnp_ffi_t ffi, const char *path, const char *format, uint32_t flags) {
+static rnp_result_t load_store(rnp_ffi_t ffi, const char *path,
+                               const char *format, uint32_t flags) {
   rnp_input_t input = NULL;
   defer(rnp_input_destroy(input));
   rnp_result_t rc = rnp_input_from_path(&input, path);
@@ -190,7 +216,8 @@ static rnp_result_t load_store(rnp_ffi_t ffi, const char *path, const char *form
 }
 
 /* GnuPG keyboxd stores OpenPGP certificates as binary blobs. Use a read-only
- * SQLite connection so lookups work without starting keyboxd or modifying it. */
+ * SQLite connection so lookups work without starting keyboxd or modifying it.
+ */
 static asciichat_error_t load_keybox_database(rnp_ffi_t ffi, const char *path) {
   sqlite3 *db = NULL;
   defer(sqlite3_close(db));
@@ -199,15 +226,20 @@ static asciichat_error_t load_keybox_database(rnp_ffi_t ffi, const char *path) {
 
   sqlite3_stmt *statement = NULL;
   defer(sqlite3_finalize(statement));
-  if (sqlite3_prepare_v2(db, "SELECT keyblob FROM pubkey WHERE type = 1", -1, &statement, NULL) != SQLITE_OK)
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Unsupported GnuPG keybox database schema");
+  if (sqlite3_prepare_v2(db, "SELECT keyblob FROM pubkey WHERE type = 1", -1,
+                         &statement, NULL) != SQLITE_OK)
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Unsupported GnuPG keybox database schema");
 
   int rc;
   while ((rc = sqlite3_step(statement)) == SQLITE_ROW) {
     int size = sqlite3_column_bytes(statement, 0);
     if (size <= 0 || (size_t)size > OPENPGP_KEY_INPUT_LIMIT)
-      return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid certificate size in GnuPG keybox database");
-    asciichat_error_t result = openpgp_import(ffi, sqlite3_column_blob(statement, 0), (size_t)size, RNP_LOAD_SAVE_PUBLIC_KEYS);
+      return SET_ERRNO(ERROR_CRYPTO_KEY,
+                       "Invalid certificate size in GnuPG keybox database");
+    asciichat_error_t result =
+        openpgp_import(ffi, sqlite3_column_blob(statement, 0), (size_t)size,
+                       RNP_LOAD_SAVE_PUBLIC_KEYS);
     if (result != ASCIICHAT_OK)
       return result;
   }
@@ -227,7 +259,8 @@ asciichat_error_t openpgp_local_store(bool secret, rnp_ffi_t *ffi_out) {
 
   rnp_ffi_t ffi = NULL;
   defer(rnp_ffi_destroy(ffi));
-  if (rnp_ffi_create(&ffi, "KBX", "G10") || rnp_ffi_set_pass_provider(ffi, openpgp_password, NULL))
+  if (rnp_ffi_create(&ffi, "KBX", "G10") ||
+      rnp_ffi_set_pass_provider(ffi, openpgp_password, NULL))
     return SET_ERRNO(ERROR_CRYPTO_INIT, "Cannot initialize OpenPGP key store");
 
   char path[PLATFORM_MAX_PATH_LENGTH];
@@ -253,7 +286,8 @@ asciichat_error_t openpgp_local_store(bool secret, rnp_ffi_t *ffi_out) {
   if (secret) {
     safe_snprintf(path, sizeof(path), "%s/private-keys-v1.d", home);
     if (load_store(ffi, path, "G10", RNP_LOAD_SAVE_SECRET_KEYS))
-      return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot read GnuPG software private keys");
+      return SET_ERRNO(ERROR_CRYPTO_KEY,
+                       "Cannot read GnuPG software private keys");
   }
 
   *ffi_out = ffi;
@@ -261,9 +295,12 @@ asciichat_error_t openpgp_local_store(bool secret, rnp_ffi_t *ffi_out) {
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t openpgp_local_key(const char *id, bool secret, rnp_ffi_t *ffi_out, rnp_key_handle_t *key_out) {
+asciichat_error_t openpgp_local_key(const char *id, bool secret,
+                                    rnp_ffi_t *ffi_out,
+                                    rnp_key_handle_t *key_out) {
   if (!id || !ffi_out || !key_out)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Missing OpenPGP key ID or key output");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Missing OpenPGP key ID or key output");
   *ffi_out = NULL;
   *key_out = NULL;
   rnp_ffi_t ffi = NULL;
@@ -279,34 +316,47 @@ asciichat_error_t openpgp_local_key(const char *id, bool secret, rnp_ffi_t *ffi_
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t openpgp_public_bytes(rnp_key_handle_t key, uint8_t public_key[ED25519_PUBLIC_KEY_SIZE]) {
+asciichat_error_t
+openpgp_public_bytes(rnp_key_handle_t key,
+                     uint8_t public_key[ED25519_PUBLIC_KEY_SIZE]) {
   if (!key || !public_key)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Missing OpenPGP key or public key output");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Missing OpenPGP key or public key output");
   uint8_t *packet = NULL;
   size_t length = 0;
   defer(rnp_buffer_destroy(packet));
   if (rnp_get_public_key_data(key, &packet, &length))
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot export OpenPGP public key packet");
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Cannot export OpenPGP public key packet");
   openpgp_packet_header_t header;
-  asciichat_error_t result = openpgp_parse_packet_header(packet, length, &header);
+  asciichat_error_t result =
+      openpgp_parse_packet_header(packet, length, &header);
   if (result != ASCIICHAT_OK)
     return result;
-  if (header.header_len > length || header.length > length - header.header_len || (header.tag != OPENPGP_TAG_PUBLIC_KEY && header.tag != 14))
+  if (header.header_len > length ||
+      header.length > length - header.header_len ||
+      (header.tag != OPENPGP_TAG_PUBLIC_KEY && header.tag != 14))
     return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid OpenPGP public key packet");
 
   openpgp_public_key_t parsed;
-  result = openpgp_parse_public_key_packet(packet + header.header_len, header.length, &parsed);
+  result = openpgp_parse_public_key_packet(packet + header.header_len,
+                                           header.length, &parsed);
   if (result == ASCIICHAT_OK)
     memcpy(public_key, parsed.pubkey, ED25519_PUBLIC_KEY_SIZE);
   return result;
 }
 
 /* Implemented in the pinned RNP source to avoid serializing secret MPIs. */
-extern rnp_result_t asciichat_rnp_ed25519_seed(rnp_key_handle_t key, uint8_t *seed, size_t size);
+extern rnp_result_t asciichat_rnp_ed25519_seed(rnp_key_handle_t key,
+                                               uint8_t *seed, size_t size);
 
-asciichat_error_t openpgp_secret_bytes(rnp_key_handle_t key, uint8_t public_key[ED25519_PUBLIC_KEY_SIZE], uint8_t seed[ED25519_SEED_SIZE]) {
+asciichat_error_t
+openpgp_secret_bytes(rnp_key_handle_t key,
+                     uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],
+                     uint8_t seed[ED25519_SEED_SIZE]) {
   if (!key || !public_key || !seed)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Missing OpenPGP key, public key, or seed output");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Missing OpenPGP key, public key, or seed output");
 
   bool locked = false;
   defer({
@@ -315,9 +365,12 @@ asciichat_error_t openpgp_secret_bytes(rnp_key_handle_t key, uint8_t public_key[
   });
   rnp_result_t rc = rnp_key_is_locked(key, &locked);
   if (rc)
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot read OpenPGP secret key protection");
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Cannot read OpenPGP secret key protection");
   if (locked && rnp_key_unlock(key, NULL))
-    return SET_ERRNO(ERROR_INVALID_PASSWORD, "Cannot unlock OpenPGP key; check ASCII_CHAT_KEY_PASSWORD");
+    return SET_ERRNO(
+        ERROR_INVALID_PASSWORD,
+        "Cannot unlock OpenPGP key; check ASCII_CHAT_KEY_PASSWORD");
 
   uint8_t extracted[ED25519_SEED_SIZE] = {0};
   uint8_t derived_public[ED25519_PUBLIC_KEY_SIZE];
@@ -325,24 +378,31 @@ asciichat_error_t openpgp_secret_bytes(rnp_key_handle_t key, uint8_t public_key[
   defer(sodium_memzero(extracted, sizeof(extracted)));
   defer(sodium_memzero(expanded, sizeof(expanded)));
   if (asciichat_rnp_ed25519_seed(key, extracted, sizeof(extracted)))
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot read Ed25519 software key from OpenPGP store");
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Cannot read Ed25519 software key from OpenPGP store");
   asciichat_error_t result = openpgp_public_bytes(key, public_key);
   if (result != ASCIICHAT_OK)
     return result;
-  if (crypto_sign_seed_keypair(derived_public, expanded, extracted) || sodium_memcmp(public_key, derived_public, sizeof(derived_public)))
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "OpenPGP seed does not match its public key");
+  if (crypto_sign_seed_keypair(derived_public, expanded, extracted) ||
+      sodium_memcmp(public_key, derived_public, sizeof(derived_public)))
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "OpenPGP seed does not match its public key");
 
   memcpy(seed, extracted, sizeof(extracted));
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t imported_signing_key(const void *data, size_t size, uint8_t *public_key, uint8_t *seed) {
+static asciichat_error_t imported_signing_key(const void *data, size_t size,
+                                              uint8_t *public_key,
+                                              uint8_t *seed) {
   if (!data || !size || size > OPENPGP_KEY_INPUT_LIMIT || !public_key)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid OpenPGP key input or output");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid OpenPGP key input or output");
 
   rnp_ffi_t ffi = NULL;
   defer(rnp_ffi_destroy(ffi));
-  if (rnp_ffi_create(&ffi, "GPG", "GPG") || rnp_ffi_set_pass_provider(ffi, openpgp_password, NULL))
+  if (rnp_ffi_create(&ffi, "GPG", "GPG") ||
+      rnp_ffi_set_pass_provider(ffi, openpgp_password, NULL))
     return SET_ERRNO(ERROR_CRYPTO_INIT, "Cannot initialize OpenPGP import");
   uint32_t flags = RNP_LOAD_SAVE_PUBLIC_KEYS;
   if (seed)
@@ -354,25 +414,35 @@ static asciichat_error_t imported_signing_key(const void *data, size_t size, uin
   rnp_identifier_iterator_t iterator = NULL;
   defer(rnp_identifier_iterator_destroy(iterator));
   if (rnp_identifier_iterator_create(ffi, &iterator, "fingerprint"))
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot enumerate imported OpenPGP keys");
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Cannot enumerate imported OpenPGP keys");
   const char *fingerprint = NULL;
   while (!rnp_identifier_iterator_next(iterator, &fingerprint) && fingerprint) {
     rnp_key_handle_t key = NULL;
     defer(rnp_key_handle_destroy(key));
     bool has_secret = false;
-    if (rnp_locate_key(ffi, "fingerprint", fingerprint, &key) || !openpgp_signing_key(key) || (seed && (rnp_key_have_secret(key, &has_secret) || !has_secret)))
+    if (rnp_locate_key(ffi, "fingerprint", fingerprint, &key) ||
+        !openpgp_signing_key(key) ||
+        (seed && (rnp_key_have_secret(key, &has_secret) || !has_secret)))
       continue;
-    return seed ? openpgp_secret_bytes(key, public_key, seed) : openpgp_public_bytes(key, public_key);
+    return seed ? openpgp_secret_bytes(key, public_key, seed)
+                : openpgp_public_bytes(key, public_key);
   }
-  return SET_ERRNO(ERROR_CRYPTO_KEY, "No usable Ed25519 signing key in OpenPGP input");
+  return SET_ERRNO(ERROR_CRYPTO_KEY,
+                   "No usable Ed25519 signing key in OpenPGP input");
 }
 
-asciichat_error_t openpgp_import_secret(const void *data, size_t size, uint8_t public_key[ED25519_PUBLIC_KEY_SIZE], uint8_t seed[ED25519_SEED_SIZE]) {
+asciichat_error_t
+openpgp_import_secret(const void *data, size_t size,
+                      uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],
+                      uint8_t seed[ED25519_SEED_SIZE]) {
   if (!seed)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing OpenPGP secret key output");
   return imported_signing_key(data, size, public_key, seed);
 }
 
-asciichat_error_t openpgp_import_public(const void *data, size_t size, uint8_t public_key[ED25519_PUBLIC_KEY_SIZE]) {
+asciichat_error_t
+openpgp_import_public(const void *data, size_t size,
+                      uint8_t public_key[ED25519_PUBLIC_KEY_SIZE]) {
   return imported_signing_key(data, size, public_key, NULL);
 }

@@ -18,7 +18,9 @@ extern "C" {
  *  public_key_out holds ED25519_PUBLIC_KEY_SIZE bytes. If supplied,
  *  keygrip_out holds MAX_GPG_KEYGRIP_LEN bytes including the NUL terminator.
  */
-asciichat_error_t gpg_get_public_key(const char *key_id, uint8_t *public_key_out, char *keygrip_out);
+asciichat_error_t gpg_get_public_key(const char *key_id,
+                                     uint8_t *public_key_out,
+                                     char *keygrip_out);
 
 #ifdef __cplusplus
 }

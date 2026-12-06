@@ -4,7 +4,7 @@ set -e
 
 keys=(--key /acds/key)
 if [[ -s /acds/key.gpg ]]; then
-  keys+=(--key /acds/key.gpg)
+	keys+=(--key /acds/key.gpg)
 fi
 
 /usr/local/bin/ascii-chat \

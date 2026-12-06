@@ -228,13 +228,15 @@ asciichat_error_t crypto_handshake_client_key_exchange(
     // Public keys loaded by URL or from a file work the same as local key IDs.
     if (ctx->verify_server_key &&
         ed25519_verify_signature(server_identity_key, server_ephemeral_key,
-                                 ctx->crypto_ctx.public_key_size, server_signature,
+                                 ctx->crypto_ctx.public_key_size,
+                                 server_signature,
                                  openpgp_key_reference) != ASCIICHAT_OK) {
       NOTICE(DANGER, "SERVER SIGNATURE INVALID",
              "The server identity signature could not be verified.\n"
              "Possible man-in-the-middle attack. Connection rejected.");
-      return SET_ERRNO(ERROR_CRYPTO_VERIFICATION,
-                       "Server identity signature does not match its ephemeral key");
+      return SET_ERRNO(
+          ERROR_CRYPTO_VERIFICATION,
+          "Server identity signature does not match its ephemeral key");
     }
 
     // Note: Server IP resolution now handled by caller (TCP transport layer)

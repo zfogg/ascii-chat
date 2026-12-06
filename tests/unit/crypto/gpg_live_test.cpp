@@ -22,7 +22,8 @@ static void teardown(void) {
     gpg_agent_disconnect(agent_socket);
   agent_socket = -1;
   if (directory[0]) {
-    const char *args[] = {"gpgconf", "--homedir", directory, "--kill", "gpg-agent", NULL};
+    const char *args[] = {"gpgconf", "--homedir", directory,
+                          "--kill",  "gpg-agent", NULL};
     (void)platform_execute_subprocess("gpgconf", args, NULL, 0, NULL, NULL);
     platform_rmdir_recursive(directory);
     directory[0] = 0;
@@ -40,14 +41,27 @@ static void setup(void) {
   const char *original = getenv("GNUPGHOME");
   if (original)
     SAFE_STRDUP(old_home, original);
-  REQUIRE((platform_mkdtemp(directory, sizeof(directory), "gpg-live")) == (ASCIICHAT_OK));
+  REQUIRE((platform_mkdtemp(directory, sizeof(directory), "gpg-live")) ==
+          (ASCIICHAT_OK));
   REQUIRE((platform_setenv("GNUPGHOME", directory)) == (0));
-  const char *create[] = {"gpg", "--batch", "--pinentry-mode", "loopback", "--passphrase", "", "--quick-generate-key", "Coverage Fixture <coverage@example.invalid>", "ed25519", "sign,auth",
-                          "0",   NULL};
-  REQUIRE((platform_execute_subprocess("gpg", create, NULL, 0, NULL, NULL)) == (0));
+  const char *create[] = {"gpg",
+                          "--batch",
+                          "--pinentry-mode",
+                          "loopback",
+                          "--passphrase",
+                          "",
+                          "--quick-generate-key",
+                          "Coverage Fixture <coverage@example.invalid>",
+                          "ed25519",
+                          "sign,auth",
+                          "0",
+                          NULL};
+  REQUIRE((platform_execute_subprocess("gpg", create, NULL, 0, NULL, NULL)) ==
+          (0));
   const char *list[] = {"gpg", "--batch", "--with-colons", "--list-keys", NULL};
   char output[4096];
-  REQUIRE((platform_execute_subprocess("gpg", list, output, sizeof(output), NULL, NULL)) == (0));
+  REQUIRE((platform_execute_subprocess("gpg", list, output, sizeof(output),
+                                       NULL, NULL)) == (0));
   char *line = strstr(output, "fpr:");
   REQUIRE((line) != nullptr);
   for (unsigned field = 0; field < 9; ++field) {
@@ -72,44 +86,61 @@ struct LiveGnuPG {
     }
   }
 
-  ~LiveGnuPG() {
-    teardown();
-  }
+  ~LiveGnuPG() { teardown(); }
 };
 
-TEST_CASE_METHOD(LiveGnuPG,
-                 "gpg_live/"
-                 "packet_signatures_verify_and_reject_altered_messages_signatures_and_"
-                 "signers",
-                 "[gpg_live] [unit]") {
+TEST_CASE_METHOD(
+    LiveGnuPG,
+    "gpg_live/"
+    "packet_signatures_verify_and_reject_altered_messages_signatures_and_"
+    "signers",
+    "[gpg_live] [unit]") {
   uint8_t message[] = {'m', 0, 'e', 0xff, 's', 's', 'a', 'g', 'e'};
   uint8_t signature[512];
   size_t length = 0;
-  REQUIRE((gpg_sign_with_key(fingerprint, message, sizeof(message), signature, &length)) == (0));
+  REQUIRE((gpg_sign_with_key(fingerprint, message, sizeof(message), signature,
+                             &length)) == (0));
   REQUIRE((length) > (64));
   REQUIRE((length) <= (sizeof(signature)));
-  REQUIRE((gpg_verify_signature_with_binary(signature, length, message, sizeof(message), fingerprint)) == (0));
-  REQUIRE((gpg_verify_signature_with_binary(signature, length, message, sizeof(message), NULL)) == (0));
-  REQUIRE((gpg_verify_signature_with_binary(signature, length, message, sizeof(message), "")) == (0));
-  REQUIRE((gpg_verify_signature_with_binary(signature, length, message, sizeof(message), "0000000000000000000000000000000000000000")) != (0));
+  REQUIRE((gpg_verify_signature_with_binary(signature, length, message,
+                                            sizeof(message), fingerprint)) ==
+          (0));
+  REQUIRE((gpg_verify_signature_with_binary(signature, length, message,
+                                            sizeof(message), NULL)) == (0));
+  REQUIRE((gpg_verify_signature_with_binary(signature, length, message,
+                                            sizeof(message), "")) == (0));
+  REQUIRE((gpg_verify_signature_with_binary(
+              signature, length, message, sizeof(message),
+              "0000000000000000000000000000000000000000")) != (0));
   message[2] ^= 1;
-  REQUIRE((gpg_verify_signature_with_binary(signature, length, message, sizeof(message), fingerprint)) != (0));
+  REQUIRE((gpg_verify_signature_with_binary(signature, length, message,
+                                            sizeof(message), fingerprint)) !=
+          (0));
   message[2] ^= 1;
   signature[length - 1] ^= 1;
-  REQUIRE((gpg_verify_signature_with_binary(signature, length, message, sizeof(message), fingerprint)) != (0));
-  REQUIRE((gpg_verify_signature_with_binary(signature, 1, message, sizeof(message), fingerprint)) != (0));
+  REQUIRE((gpg_verify_signature_with_binary(signature, length, message,
+                                            sizeof(message), fingerprint)) !=
+          (0));
+  REQUIRE((gpg_verify_signature_with_binary(
+              signature, 1, message, sizeof(message), fingerprint)) != (0));
 }
 
-TEST_CASE_METHOD(LiveGnuPG, "gpg_live/exported_public_key_matches_independent_gpg_ssh_export", "[gpg_live] [unit]") {
+TEST_CASE_METHOD(
+    LiveGnuPG,
+    "gpg_live/exported_public_key_matches_independent_gpg_ssh_export",
+    "[gpg_live] [unit]") {
   const char *args[] = {"gpg", "--export-ssh-key", fingerprint, NULL};
   char output[2048];
-  REQUIRE((platform_execute_subprocess("gpg", args, output, sizeof(output), NULL, NULL)) == (0));
+  REQUIRE((platform_execute_subprocess("gpg", args, output, sizeof(output),
+                                       NULL, NULL)) == (0));
   REQUIRE((strncmp(output, "ssh-ed25519 ", 12)) == (0));
   char *end = strchr(output + 12, ' ');
   REQUIRE((end) != nullptr);
   uint8_t wire[128];
   size_t length = 0;
-  REQUIRE(((sodium_base642bin(wire, sizeof(wire), output + 12, (size_t)(end - output - 12), NULL, &length, NULL, sodium_base64_VARIANT_ORIGINAL))) == (0));
+  REQUIRE(((sodium_base642bin(wire, sizeof(wire), output + 12,
+                              (size_t)(end - output - 12), NULL, &length, NULL,
+                              sodium_base64_VARIANT_ORIGINAL))) == (0));
   REQUIRE((length) == (51));
   REQUIRE(std::memcmp((wire + 4), ("ssh-ed25519"), (11)) == 0);
   uint8_t public_key[32];
@@ -123,50 +154,72 @@ TEST_CASE_METHOD(LiveGnuPG, "gpg_live/exported_public_key_matches_independent_gp
   REQUIRE((gpg_get_public_key("0000000000000000", again, NULL)) != (0));
 }
 
-TEST_CASE("gpg_live/invalid_arguments_are_rejected_before_running_gpg", "[gpg_live] [unit]") {
+TEST_CASE("gpg_live/invalid_arguments_are_rejected_before_running_gpg",
+          "[gpg_live] [unit]") {
   uint8_t message[] = "message", signature[512] = {0};
   size_t length = 999;
-  REQUIRE((gpg_sign_with_key(NULL, message, sizeof(message), signature, &length)) != (0));
-  REQUIRE((gpg_sign_with_key(fingerprint, NULL, sizeof(message), signature, &length)) != (0));
-  REQUIRE((gpg_sign_with_key(fingerprint, message, 0, signature, &length)) != (0));
-  REQUIRE((gpg_sign_with_key(fingerprint, message, sizeof(message), NULL, &length)) != (0));
-  REQUIRE((gpg_sign_with_key(fingerprint, message, sizeof(message), signature, NULL)) != (0));
+  REQUIRE((gpg_sign_with_key(NULL, message, sizeof(message), signature,
+                             &length)) != (0));
+  REQUIRE((gpg_sign_with_key(fingerprint, NULL, sizeof(message), signature,
+                             &length)) != (0));
+  REQUIRE((gpg_sign_with_key(fingerprint, message, 0, signature, &length)) !=
+          (0));
+  REQUIRE((gpg_sign_with_key(fingerprint, message, sizeof(message), NULL,
+                             &length)) != (0));
+  REQUIRE((gpg_sign_with_key(fingerprint, message, sizeof(message), signature,
+                             NULL)) != (0));
   REQUIRE((length) == (999));
-  REQUIRE((gpg_verify_signature_with_binary(NULL, 20, message, sizeof(message), NULL)) != (0));
-  REQUIRE((gpg_verify_signature_with_binary(signature, 0, message, sizeof(message), NULL)) != (0));
-  REQUIRE((gpg_verify_signature_with_binary(signature, 513, message, sizeof(message), NULL)) != (0));
-  REQUIRE((gpg_verify_signature_with_binary(signature, 20, NULL, sizeof(message), NULL)) != (0));
-  REQUIRE((gpg_verify_signature_with_binary(signature, 20, message, 0, NULL)) != (0));
+  REQUIRE((gpg_verify_signature_with_binary(NULL, 20, message, sizeof(message),
+                                            NULL)) != (0));
+  REQUIRE((gpg_verify_signature_with_binary(signature, 0, message,
+                                            sizeof(message), NULL)) != (0));
+  REQUIRE((gpg_verify_signature_with_binary(signature, 513, message,
+                                            sizeof(message), NULL)) != (0));
+  REQUIRE((gpg_verify_signature_with_binary(signature, 20, NULL,
+                                            sizeof(message), NULL)) != (0));
+  REQUIRE((gpg_verify_signature_with_binary(signature, 20, message, 0, NULL)) !=
+          (0));
 }
-TEST_CASE_METHOD(LiveGnuPG,
-                 "gpg_live/"
-                 "real_armored_keys_parse_to_the_same_public_key_and_a_usable_ed25519_seed",
-                 "[gpg_live] [unit]") {
+TEST_CASE_METHOD(
+    LiveGnuPG,
+    "gpg_live/"
+    "real_armored_keys_parse_to_the_same_public_key_and_a_usable_ed25519_seed",
+    "[gpg_live] [unit]") {
   char armor[8192];
-  const char *pubargs[] = {"gpg", "--batch", "--armor", "--export", fingerprint, NULL};
-  REQUIRE((platform_execute_subprocess("gpg", pubargs, armor, sizeof(armor), NULL, NULL)) == (0));
+  const char *pubargs[] = {"gpg",      "--batch",   "--armor",
+                           "--export", fingerprint, NULL};
+  REQUIRE((platform_execute_subprocess("gpg", pubargs, armor, sizeof(armor),
+                                       NULL, NULL)) == (0));
   uint8_t exported[32], parsed[32], secret_public[32], seed[32];
   REQUIRE((gpg_get_public_key(fingerprint, exported, NULL)) == (0));
   REQUIRE((openpgp_parse_armored_pubkey(armor, parsed)) == (ASCIICHAT_OK));
   REQUIRE(std::memcmp((parsed), (exported), (32)) == 0);
-  const char *secargs[] = {"gpg", "--batch", "--pinentry-mode", "loopback", "--passphrase", "", "--armor", "--export-secret-keys", fingerprint, NULL};
-  REQUIRE((platform_execute_subprocess("gpg", secargs, armor, sizeof(armor), NULL, NULL)) == (0));
-  REQUIRE((openpgp_parse_armored_seckey(armor, secret_public, seed)) == (ASCIICHAT_OK));
+  const char *secargs[] = {
+      "gpg", "--batch", "--pinentry-mode",      "loopback",  "--passphrase",
+      "",    "--armor", "--export-secret-keys", fingerprint, NULL};
+  REQUIRE((platform_execute_subprocess("gpg", secargs, armor, sizeof(armor),
+                                       NULL, NULL)) == (0));
+  REQUIRE((openpgp_parse_armored_seckey(armor, secret_public, seed)) ==
+          (ASCIICHAT_OK));
   REQUIRE(std::memcmp((secret_public), (exported), (32)) == 0);
   uint8_t sodium_public[32], sodium_secret[64], signature[64];
-  REQUIRE((crypto_sign_seed_keypair(sodium_public, sodium_secret, seed)) == (0));
+  REQUIRE((crypto_sign_seed_keypair(sodium_public, sodium_secret, seed)) ==
+          (0));
   REQUIRE(std::memcmp((sodium_public), (exported), (32)) == 0);
   const uint8_t message[] = {'s', 'e', 'e', 'd', 0, 0xff};
-  REQUIRE((crypto_sign_detached(signature, NULL, message, sizeof(message), sodium_secret)) == (0));
-  REQUIRE((crypto_sign_verify_detached(signature, message, sizeof(message), exported)) == (0));
+  REQUIRE((crypto_sign_detached(signature, NULL, message, sizeof(message),
+                                sodium_secret)) == (0));
+  REQUIRE((crypto_sign_verify_detached(signature, message, sizeof(message),
+                                       exported)) == (0));
   sodium_memzero(seed, sizeof(seed));
   sodium_memzero(sodium_secret, sizeof(sodium_secret));
   sodium_memzero(armor, sizeof(armor));
 }
-TEST_CASE_METHOD(LiveGnuPG,
-                 "gpg_live/"
-                 "agent_signature_verifies_independently_over_the_documented_sha512_digest",
-                 "[gpg_live] [unit]") {
+TEST_CASE_METHOD(
+    LiveGnuPG,
+    "gpg_live/"
+    "agent_signature_verifies_independently_over_the_documented_sha512_digest",
+    "[gpg_live] [unit]") {
   uint8_t public_key[32], signature[64], digest[crypto_hash_sha512_BYTES];
   char grip[41];
   REQUIRE((gpg_get_public_key(fingerprint, public_key, grip)) == (0));
@@ -175,17 +228,19 @@ TEST_CASE_METHOD(LiveGnuPG,
   REQUIRE((agent_socket) >= (0));
   const uint8_t message[] = {'a', 'g', 'e', 'n', 't', 0, 0xff};
   size_t signature_length = 0;
-  REQUIRE((gpg_agent_sign(agent_socket, grip, message, sizeof(message), signature, &signature_length)) == (0));
+  REQUIRE((gpg_agent_sign(agent_socket, grip, message, sizeof(message),
+                          signature, &signature_length)) == (0));
   REQUIRE((signature_length) == (64));
   REQUIRE((crypto_hash_sha512(digest, message, sizeof(message))) == (0));
-  REQUIRE((crypto_sign_verify_detached(signature, digest, sizeof(digest), public_key)) == (0));
+  REQUIRE((crypto_sign_verify_detached(signature, digest, sizeof(digest),
+                                       public_key)) == (0));
   digest[0] ^= 1;
-  REQUIRE((crypto_sign_verify_detached(signature, digest, sizeof(digest), public_key)) != (0));
+  REQUIRE((crypto_sign_verify_detached(signature, digest, sizeof(digest),
+                                       public_key)) != (0));
 }
-static socket_t wire_client = INVALID_SOCKET_VALUE, wire_peer = INVALID_SOCKET_VALUE;
-static void wire_setup(void) {
-  log_init(NULL, LOG_FATAL, false, false);
-}
+static socket_t wire_client = INVALID_SOCKET_VALUE,
+                wire_peer = INVALID_SOCKET_VALUE;
+static void wire_setup(void) { log_init(NULL, LOG_FATAL, false, false); }
 static void wire_cleanup(void) {
   if (wire_client != INVALID_SOCKET_VALUE)
     socket_close(wire_client);
@@ -199,16 +254,21 @@ TEST_CASE("gpg_agent_wire/"
           "frames_are_rejected",
           "[gpg_agent_wire] [unit]") {
   for (unsigned malformed = 0; malformed < 4; ++malformed) {
-    socket_t listener = socket_create("gpg-wire-listen", AF_INET, SOCK_STREAM, 0);
+    socket_t listener =
+        socket_create("gpg-wire-listen", AF_INET, SOCK_STREAM, 0);
     REQUIRE((listener) != (INVALID_SOCKET_VALUE));
-    struct sockaddr_in address = {.sin_family = AF_INET, .sin_addr.s_addr = htonl(INADDR_LOOPBACK)};
-    REQUIRE((socket_bind(listener, (struct sockaddr *)&address, sizeof(address))) == (0));
+    struct sockaddr_in address = {.sin_family = AF_INET,
+                                  .sin_addr.s_addr = htonl(INADDR_LOOPBACK)};
+    REQUIRE((socket_bind(listener, (struct sockaddr *)&address,
+                         sizeof(address))) == (0));
     REQUIRE((socket_listen(listener, 1)) == (0));
     socklen_t address_len = sizeof(address);
-    REQUIRE((socket_getsockname(listener, (struct sockaddr *)&address, &address_len)) == (0));
+    REQUIRE((socket_getsockname(listener, (struct sockaddr *)&address,
+                                &address_len)) == (0));
     wire_client = socket_create("gpg-wire-client", AF_INET, SOCK_STREAM, 0);
     REQUIRE((wire_client) != (INVALID_SOCKET_VALUE));
-    REQUIRE((socket_connect(wire_client, (struct sockaddr *)&address, address_len)) == (0));
+    REQUIRE((socket_connect(wire_client, (struct sockaddr *)&address,
+                            address_len)) == (0));
     wire_peer = socket_accept(listener, NULL, NULL, "gpg-wire-peer");
     socket_close(listener);
     REQUIRE((wire_peer) != (INVALID_SOCKET_VALUE));
@@ -251,7 +311,9 @@ TEST_CASE("gpg_agent_wire/"
     memset(actual, 0xa5, sizeof(actual));
     size_t signature_len = 999;
     const uint8_t message[] = "wire";
-    int result = gpg_agent_sign((intptr_t)wire_client, "0123456789012345678901234567890123456789", message, sizeof(message), actual, &signature_len);
+    int result = gpg_agent_sign(
+        (intptr_t)wire_client, "0123456789012345678901234567890123456789",
+        message, sizeof(message), actual, &signature_len);
     if (malformed) {
       REQUIRE((result) != (0));
       REQUIRE((signature_len) == (999));
@@ -267,17 +329,21 @@ TEST_CASE("gpg_agent_wire/"
     wire_client = wire_peer = INVALID_SOCKET_VALUE;
   }
 }
-TEST_CASE_METHOD(LiveGnuPG,
-                 "gpg_live/"
-                 "public_key_export_falls_back_to_packet_parsing_when_the_isolated_"
-                 "agent_stops",
-                 "[gpg_live] [unit]") {
+TEST_CASE_METHOD(
+    LiveGnuPG,
+    "gpg_live/"
+    "public_key_export_falls_back_to_packet_parsing_when_the_isolated_"
+    "agent_stops",
+    "[gpg_live] [unit]") {
   uint8_t expected[32], actual[32];
   char grip[41];
   REQUIRE((gpg_get_public_key(fingerprint, expected, grip)) == (0));
-  const char *stop[] = {"gpgconf", "--homedir", directory, "--kill", "gpg-agent", NULL};
-  REQUIRE((platform_execute_subprocess("gpgconf", stop, NULL, 0, NULL, NULL)) == (0));
-  for (unsigned attempt = 0; attempt < 100 && gpg_agent_is_available(); ++attempt)
+  const char *stop[] = {"gpgconf", "--homedir", directory,
+                        "--kill",  "gpg-agent", NULL};
+  REQUIRE((platform_execute_subprocess("gpgconf", stop, NULL, 0, NULL, NULL)) ==
+          (0));
+  for (unsigned attempt = 0; attempt < 100 && gpg_agent_is_available();
+       ++attempt)
     platform_sleep_us(10000);
   REQUIRE(!(gpg_agent_is_available()));
   memset(actual, 0xa5, sizeof(actual));

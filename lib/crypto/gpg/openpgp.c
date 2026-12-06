@@ -44,16 +44,20 @@
 // Base64 Decoding for PGP Armor
 // =============================================================================
 
-asciichat_error_t openpgp_base64_decode(const char *base64, size_t base64_len, uint8_t **binary_out, size_t *binary_len) {
+asciichat_error_t openpgp_base64_decode(const char *base64, size_t base64_len,
+                                        uint8_t **binary_out,
+                                        size_t *binary_len) {
   if (!base64 || !binary_out || !binary_len) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters for base64 decode");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid parameters for base64 decode");
   }
 
   // Remove whitespace from base64 input (PGP armor has newlines)
   SAFE_MALLOC_DEFER_FREE(clean_base64, base64_len + 1, char *);
   char *clean_ptr = clean_base64;
   for (size_t i = 0; i < base64_len; i++) {
-    if (base64[i] != '\n' && base64[i] != '\r' && base64[i] != ' ' && base64[i] != '\t') {
+    if (base64[i] != '\n' && base64[i] != '\r' && base64[i] != ' ' &&
+        base64[i] != '\t') {
       *clean_ptr++ = base64[i];
     }
   }
@@ -64,11 +68,14 @@ asciichat_error_t openpgp_base64_decode(const char *base64, size_t base64_len, u
   *binary_out = SAFE_MALLOC(clean_len, uint8_t *);
 
   const char *end;
-  int result = sodium_base642bin(*binary_out, clean_len, clean_base64, clean_len, NULL, binary_len, &end, sodium_base64_VARIANT_ORIGINAL);
+  int result =
+      sodium_base642bin(*binary_out, clean_len, clean_base64, clean_len, NULL,
+                        binary_len, &end, sodium_base64_VARIANT_ORIGINAL);
 
   if (result != 0) {
     SAFE_FREE(*binary_out);
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to decode base64 PGP armored data");
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Failed to decode base64 PGP armored data");
   }
 
   return ASCIICHAT_OK;
@@ -78,9 +85,12 @@ asciichat_error_t openpgp_base64_decode(const char *base64, size_t base64_len, u
 // OpenPGP Packet Header Parsing
 // =============================================================================
 
-asciichat_error_t openpgp_parse_packet_header(const uint8_t *data, size_t data_len, openpgp_packet_header_t *header) {
+asciichat_error_t openpgp_parse_packet_header(const uint8_t *data,
+                                              size_t data_len,
+                                              openpgp_packet_header_t *header) {
   if (!data || !header || data_len == 0) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters for packet header parsing");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid parameters for packet header parsing");
   }
 
   memset(header, 0, sizeof(openpgp_packet_header_t));
@@ -89,7 +99,8 @@ asciichat_error_t openpgp_parse_packet_header(const uint8_t *data, size_t data_l
 
   // Check if bit 7 is set (all packets must have bit 7 = 1)
   if ((ctb & 0x80) == 0) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid OpenPGP packet: bit 7 not set in CTB");
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Invalid OpenPGP packet: bit 7 not set in CTB");
   }
 
   // Check if new format (bit 6 = 1) or old format (bit 6 = 0)
@@ -99,7 +110,8 @@ asciichat_error_t openpgp_parse_packet_header(const uint8_t *data, size_t data_l
     header->tag = ctb & 0x3F;
 
     if (data_len < 2) {
-      return SET_ERRNO(ERROR_CRYPTO_KEY, "Insufficient data for new format packet header");
+      return SET_ERRNO(ERROR_CRYPTO_KEY,
+                       "Insufficient data for new format packet header");
     }
 
     uint8_t len_byte = data[1];
@@ -111,16 +123,19 @@ asciichat_error_t openpgp_parse_packet_header(const uint8_t *data, size_t data_l
     } else if (len_byte < 224) {
       // Two-octet length
       if (data_len < 3) {
-        return SET_ERRNO(ERROR_CRYPTO_KEY, "Insufficient data for two-octet length");
+        return SET_ERRNO(ERROR_CRYPTO_KEY,
+                         "Insufficient data for two-octet length");
       }
       header->length = ((len_byte - 192) << 8) + data[2] + 192;
       header->header_len = 3;
     } else if (len_byte == 255) {
       // Five-octet length
       if (data_len < 6) {
-        return SET_ERRNO(ERROR_CRYPTO_KEY, "Insufficient data for five-octet length");
+        return SET_ERRNO(ERROR_CRYPTO_KEY,
+                         "Insufficient data for five-octet length");
       }
-      header->length = ((size_t)data[2] << 24) | ((size_t)data[3] << 16) | ((size_t)data[4] << 8) | data[5];
+      header->length = ((size_t)data[2] << 24) | ((size_t)data[3] << 16) |
+                       ((size_t)data[4] << 8) | data[5];
       header->header_len = 6;
     } else {
       // Partial body length (not supported for our use case)
@@ -135,7 +150,8 @@ asciichat_error_t openpgp_parse_packet_header(const uint8_t *data, size_t data_l
     switch (length_type) {
     case 0: // One-octet length
       if (data_len < 2) {
-        return SET_ERRNO(ERROR_CRYPTO_KEY, "Insufficient data for one-octet length");
+        return SET_ERRNO(ERROR_CRYPTO_KEY,
+                         "Insufficient data for one-octet length");
       }
       header->length = data[1];
       header->header_len = 2;
@@ -143,7 +159,8 @@ asciichat_error_t openpgp_parse_packet_header(const uint8_t *data, size_t data_l
 
     case 1: // Two-octet length
       if (data_len < 3) {
-        return SET_ERRNO(ERROR_CRYPTO_KEY, "Insufficient data for two-octet length");
+        return SET_ERRNO(ERROR_CRYPTO_KEY,
+                         "Insufficient data for two-octet length");
       }
       header->length = ((size_t)data[1] << 8) | data[2];
       header->header_len = 3;
@@ -151,9 +168,11 @@ asciichat_error_t openpgp_parse_packet_header(const uint8_t *data, size_t data_l
 
     case 2: // Four-octet length
       if (data_len < 5) {
-        return SET_ERRNO(ERROR_CRYPTO_KEY, "Insufficient data for four-octet length");
+        return SET_ERRNO(ERROR_CRYPTO_KEY,
+                         "Insufficient data for four-octet length");
       }
-      header->length = ((size_t)data[1] << 24) | ((size_t)data[2] << 16) | ((size_t)data[3] << 8) | data[4];
+      header->length = ((size_t)data[1] << 24) | ((size_t)data[2] << 16) |
+                       ((size_t)data[3] << 8) | data[4];
       header->header_len = 5;
       break;
 
@@ -161,11 +180,14 @@ asciichat_error_t openpgp_parse_packet_header(const uint8_t *data, size_t data_l
       return SET_ERRNO(ERROR_CRYPTO_KEY, "Indeterminate length not supported");
 
     default:
-      return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid length type: %u", length_type);
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid length type: %u",
+                       length_type);
     }
   }
 
-  log_debug("OpenPGP packet: tag=%u, length=%zu, header_len=%zu, new_format=%d", header->tag, header->length, header->header_len, header->new_format);
+  log_debug("OpenPGP packet: tag=%u, length=%zu, header_len=%zu, new_format=%d",
+            header->tag, header->length, header->header_len,
+            header->new_format);
 
   return ASCIICHAT_OK;
 }
@@ -174,9 +196,13 @@ asciichat_error_t openpgp_parse_packet_header(const uint8_t *data, size_t data_l
 // MPI (Multi-Precision Integer) Parsing
 // =============================================================================
 
-asciichat_error_t openpgp_extract_ed25519_from_mpi(const uint8_t *mpi, size_t mpi_len, uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE]) {
+asciichat_error_t
+openpgp_extract_ed25519_from_mpi(const uint8_t *mpi, size_t mpi_len,
+                                 uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE]) {
   if (!mpi || !ed25519_pk || mpi_len < 35) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters for MPI extraction (need at least 35 bytes)");
+    return SET_ERRNO(
+        ERROR_INVALID_PARAM,
+        "Invalid parameters for MPI extraction (need at least 35 bytes)");
   }
 
   // MPI format:
@@ -189,12 +215,16 @@ asciichat_error_t openpgp_extract_ed25519_from_mpi(const uint8_t *mpi, size_t mp
 
   // Ed25519 with 0x40 prefix is typically 263 bits (0x0107)
   if (bit_count < 256 || bit_count > 270) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Unexpected MPI bit count for Ed25519: %u (expected ~263)", bit_count);
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Unexpected MPI bit count for Ed25519: %u (expected ~263)",
+                     bit_count);
   }
 
   // Check for 0x40 prefix byte
   if (mpi[2] != 0x40) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Missing 0x40 prefix byte in Ed25519 MPI (found 0x%02x)", mpi[2]);
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Missing 0x40 prefix byte in Ed25519 MPI (found 0x%02x)",
+                     mpi[2]);
   }
 
   // Extract 32-byte Ed25519 public key
@@ -207,9 +237,12 @@ asciichat_error_t openpgp_extract_ed25519_from_mpi(const uint8_t *mpi, size_t mp
 // Public Key Packet Parsing
 // =============================================================================
 
-asciichat_error_t openpgp_parse_public_key_packet(const uint8_t *packet_body, size_t body_len, openpgp_public_key_t *pubkey) {
+asciichat_error_t
+openpgp_parse_public_key_packet(const uint8_t *packet_body, size_t body_len,
+                                openpgp_public_key_t *pubkey) {
   if (!packet_body || !pubkey || body_len < 6) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters for public key packet parsing");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid parameters for public key packet parsing");
   }
 
   memset(pubkey, 0, sizeof(openpgp_public_key_t));
@@ -219,21 +252,31 @@ asciichat_error_t openpgp_parse_public_key_packet(const uint8_t *packet_body, si
   // Version (1 byte, must be 4)
   pubkey->version = packet_body[offset++];
   if (pubkey->version != 4) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Unsupported OpenPGP public key version: %u (only version 4 supported)", pubkey->version);
+    return SET_ERRNO(
+        ERROR_CRYPTO_KEY,
+        "Unsupported OpenPGP public key version: %u (only version 4 supported)",
+        pubkey->version);
   }
 
   // Creation time (4 bytes, big-endian Unix timestamp)
-  pubkey->created = ((uint32_t)packet_body[offset] << 24) | ((uint32_t)packet_body[offset + 1] << 16) | ((uint32_t)packet_body[offset + 2] << 8) | packet_body[offset + 3];
+  pubkey->created = ((uint32_t)packet_body[offset] << 24) |
+                    ((uint32_t)packet_body[offset + 1] << 16) |
+                    ((uint32_t)packet_body[offset + 2] << 8) |
+                    packet_body[offset + 3];
   offset += 4;
 
   // Algorithm (1 byte)
   pubkey->algorithm = packet_body[offset++];
 
-  log_debug("Public key packet: version=%u, created=%u, algorithm=%u", pubkey->version, pubkey->created, pubkey->algorithm);
+  log_debug("Public key packet: version=%u, created=%u, algorithm=%u",
+            pubkey->version, pubkey->created, pubkey->algorithm);
 
   // Only support EdDSA (algorithm 22)
   if (pubkey->algorithm != OPENPGP_ALGO_EDDSA) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Unsupported public key algorithm: %u (only EdDSA/22 supported)", pubkey->algorithm);
+    return SET_ERRNO(
+        ERROR_CRYPTO_KEY,
+        "Unsupported public key algorithm: %u (only EdDSA/22 supported)",
+        pubkey->algorithm);
   }
 
   // EdDSA (Ed25519) keys have a special encoding:
@@ -257,7 +300,8 @@ asciichat_error_t openpgp_parse_public_key_packet(const uint8_t *packet_body, si
   }
 
   if (!found_prefix) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Ed25519 public key prefix (0x40) not found in packet");
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Ed25519 public key prefix (0x40) not found in packet");
   }
 
   if (key_offset + 32 > body_len) {
@@ -286,23 +330,31 @@ asciichat_error_t openpgp_parse_public_key_packet(const uint8_t *packet_body, si
 // PGP Armored Format Parsing
 // =============================================================================
 
-asciichat_error_t openpgp_parse_binary_pubkey(const uint8_t *data, size_t data_len, uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE]) {
+asciichat_error_t
+openpgp_parse_binary_pubkey(const uint8_t *data, size_t data_len,
+                            uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE]) {
   if (!data || data_len == 0 || !ed25519_pk) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters for binary OpenPGP public-key parsing");
+    return SET_ERRNO(
+        ERROR_INVALID_PARAM,
+        "Invalid parameters for binary OpenPGP public-key parsing");
   }
 
   size_t offset = 0;
   while (offset < data_len) {
     openpgp_packet_header_t header;
-    asciichat_error_t result = openpgp_parse_packet_header(data + offset, data_len - offset, &header);
+    asciichat_error_t result =
+        openpgp_parse_packet_header(data + offset, data_len - offset, &header);
     if (result != ASCIICHAT_OK)
       return result;
-    if (header.header_len > data_len - offset || header.length > data_len - offset - header.header_len) {
-      return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated OpenPGP packet in public key");
+    if (header.header_len > data_len - offset ||
+        header.length > data_len - offset - header.header_len) {
+      return SET_ERRNO(ERROR_CRYPTO_KEY,
+                       "Truncated OpenPGP packet in public key");
     }
     if (header.tag == OPENPGP_TAG_PUBLIC_KEY) {
       openpgp_public_key_t pubkey;
-      result = openpgp_parse_public_key_packet(data + offset + header.header_len, header.length, &pubkey);
+      result = openpgp_parse_public_key_packet(
+          data + offset + header.header_len, header.length, &pubkey);
       if (result == ASCIICHAT_OK) {
         memcpy(ed25519_pk, pubkey.pubkey, ED25519_PUBLIC_KEY_SIZE);
         return ASCIICHAT_OK;
@@ -310,31 +362,40 @@ asciichat_error_t openpgp_parse_binary_pubkey(const uint8_t *data, size_t data_l
     }
     offset += header.header_len + header.length;
   }
-  return SET_ERRNO(ERROR_CRYPTO_KEY, "No Ed25519 public key found in OpenPGP data");
+  return SET_ERRNO(ERROR_CRYPTO_KEY,
+                   "No Ed25519 public key found in OpenPGP data");
 }
 
-asciichat_error_t openpgp_parse_armored_pubkey(const char *armored_text, uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE]) {
+asciichat_error_t
+openpgp_parse_armored_pubkey(const char *armored_text,
+                             uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE]) {
   if (!armored_text || !ed25519_pk) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters for armored pubkey parsing");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid parameters for armored pubkey parsing");
   }
 
   // Find the BEGIN marker
-  const char *begin = strstr(armored_text, "-----BEGIN PGP PUBLIC KEY BLOCK-----");
+  const char *begin =
+      strstr(armored_text, "-----BEGIN PGP PUBLIC KEY BLOCK-----");
   if (!begin) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Missing PGP PUBLIC KEY BLOCK BEGIN marker");
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Missing PGP PUBLIC KEY BLOCK BEGIN marker");
   }
 
   // Skip to the end of the BEGIN line
   const char *base64_start = strchr(begin, '\n');
   if (!base64_start) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid PGP armored format: no newline after BEGIN marker");
+    return SET_ERRNO(
+        ERROR_CRYPTO_KEY,
+        "Invalid PGP armored format: no newline after BEGIN marker");
   }
   base64_start++; // Skip the newline
 
   // Find the END marker
   const char *end = strstr(base64_start, "-----END PGP PUBLIC KEY BLOCK-----");
   if (!end) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Missing PGP PUBLIC KEY BLOCK END marker");
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Missing PGP PUBLIC KEY BLOCK END marker");
   }
 
   // Find the checksum line (starts with '=') and exclude it
@@ -345,7 +406,8 @@ asciichat_error_t openpgp_parse_armored_pubkey(const char *armored_text, uint8_t
   }
   if (*checksum == '=') {
     // Move back to before the checksum line
-    while (checksum > base64_start && (checksum[-1] == '\n' || checksum[-1] == '\r')) {
+    while (checksum > base64_start &&
+           (checksum[-1] == '\n' || checksum[-1] == '\r')) {
       checksum--;
     }
     base64_end = checksum;
@@ -358,7 +420,8 @@ asciichat_error_t openpgp_parse_armored_pubkey(const char *armored_text, uint8_t
   // Decode base64 to binary OpenPGP packets
   uint8_t *binary_data;
   size_t binary_len;
-  asciichat_error_t decode_result = openpgp_base64_decode(base64_start, base64_len, &binary_data, &binary_len);
+  asciichat_error_t decode_result = openpgp_base64_decode(
+      base64_start, base64_len, &binary_data, &binary_len);
   if (decode_result != ASCIICHAT_OK) {
     return decode_result;
   }
@@ -366,7 +429,8 @@ asciichat_error_t openpgp_parse_armored_pubkey(const char *armored_text, uint8_t
   defer(SAFE_FREE(binary_data));
   log_debug("Decoded %zu bytes of OpenPGP packet data", binary_len);
 
-  asciichat_error_t result = openpgp_parse_binary_pubkey(binary_data, binary_len, ed25519_pk);
+  asciichat_error_t result =
+      openpgp_parse_binary_pubkey(binary_data, binary_len, ed25519_pk);
   return result;
 }
 
@@ -374,9 +438,12 @@ asciichat_error_t openpgp_parse_armored_pubkey(const char *armored_text, uint8_t
 // Secret Key Packet Parsing
 // =============================================================================
 
-asciichat_error_t openpgp_parse_secret_key_packet(const uint8_t *packet_body, size_t body_len, openpgp_secret_key_t *seckey) {
+asciichat_error_t
+openpgp_parse_secret_key_packet(const uint8_t *packet_body, size_t body_len,
+                                openpgp_secret_key_t *seckey) {
   if (!packet_body || !seckey || body_len < 6) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters for secret key packet parsing");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid parameters for secret key packet parsing");
   }
 
   memset(seckey, 0, sizeof(openpgp_secret_key_t));
@@ -387,21 +454,31 @@ asciichat_error_t openpgp_parse_secret_key_packet(const uint8_t *packet_body, si
   // Version (1 byte, must be 4)
   seckey->version = packet_body[offset++];
   if (seckey->version != 4) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Unsupported OpenPGP secret key version: %u (only version 4 supported)", seckey->version);
+    return SET_ERRNO(
+        ERROR_CRYPTO_KEY,
+        "Unsupported OpenPGP secret key version: %u (only version 4 supported)",
+        seckey->version);
   }
 
   // Creation time (4 bytes, big-endian Unix timestamp)
-  seckey->created = ((uint32_t)packet_body[offset] << 24) | ((uint32_t)packet_body[offset + 1] << 16) | ((uint32_t)packet_body[offset + 2] << 8) | packet_body[offset + 3];
+  seckey->created = ((uint32_t)packet_body[offset] << 24) |
+                    ((uint32_t)packet_body[offset + 1] << 16) |
+                    ((uint32_t)packet_body[offset + 2] << 8) |
+                    packet_body[offset + 3];
   offset += 4;
 
   // Algorithm (1 byte)
   seckey->algorithm = packet_body[offset++];
 
-  log_debug("Secret key packet: version=%u, created=%u, algorithm=%u", seckey->version, seckey->created, seckey->algorithm);
+  log_debug("Secret key packet: version=%u, created=%u, algorithm=%u",
+            seckey->version, seckey->created, seckey->algorithm);
 
   // Only support EdDSA (algorithm 22)
   if (seckey->algorithm != OPENPGP_ALGO_EDDSA) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Unsupported secret key algorithm: %u (only EdDSA/22 supported)", seckey->algorithm);
+    return SET_ERRNO(
+        ERROR_CRYPTO_KEY,
+        "Unsupported secret key algorithm: %u (only EdDSA/22 supported)",
+        seckey->algorithm);
   }
 
   // EdDSA public key: OID + 0x40 prefix + 32 bytes of Ed25519 public key
@@ -419,7 +496,9 @@ asciichat_error_t openpgp_parse_secret_key_packet(const uint8_t *packet_body, si
   }
 
   if (!found_prefix) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Ed25519 public key prefix (0x40) not found in secret key packet");
+    return SET_ERRNO(
+        ERROR_CRYPTO_KEY,
+        "Ed25519 public key prefix (0x40) not found in secret key packet");
   }
 
   if (pubkey_offset + 32 > body_len) {
@@ -437,7 +516,8 @@ asciichat_error_t openpgp_parse_secret_key_packet(const uint8_t *packet_body, si
   // 0x00 = secret key is not encrypted
   // 0xFE or 0xFF = secret key is encrypted with S2K
   if (offset >= body_len) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Missing S2K usage byte in secret key packet");
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Missing S2K usage byte in secret key packet");
   }
 
   uint8_t s2k_usage = packet_body[offset++];
@@ -458,43 +538,60 @@ asciichat_error_t openpgp_parse_secret_key_packet(const uint8_t *packet_body, si
   if (offset + 2 > body_len) {
     return SET_ERRNO(ERROR_CRYPTO_KEY, "Missing Ed25519 secret-key MPI length");
   }
-  uint16_t secret_bits = (uint16_t)(((uint16_t)packet_body[offset] << 8) | packet_body[offset + 1]);
+  uint16_t secret_bits = (uint16_t)(((uint16_t)packet_body[offset] << 8) |
+                                    packet_body[offset + 1]);
   size_t secret_bytes = (secret_bits + 7u) / 8u;
   offset += 2;
-  if (secret_bits == 0 || secret_bits > 256 || secret_bytes > sizeof(seckey->seckey) || offset + secret_bytes + 2 > body_len) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid Ed25519 secret-key MPI length: %u bits", secret_bits);
+  if (secret_bits == 0 || secret_bits > 256 ||
+      secret_bytes > sizeof(seckey->seckey) ||
+      offset + secret_bytes + 2 > body_len) {
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Invalid Ed25519 secret-key MPI length: %u bits",
+                     secret_bits);
   }
 
   // Ed25519 private material is 32 bytes; left-pad shorter MPIs as specified by
   // OpenPGP.
-  memcpy(seckey->seckey + sizeof(seckey->seckey) - secret_bytes, packet_body + offset, secret_bytes);
+  memcpy(seckey->seckey + sizeof(seckey->seckey) - secret_bytes,
+         packet_body + offset, secret_bytes);
 
   log_debug("Extracted Ed25519 secret key");
 
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t openpgp_parse_binary_seckey(const uint8_t *data, size_t data_len, uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE], uint8_t ed25519_sk[ED25519_SEED_SIZE]) {
+asciichat_error_t
+openpgp_parse_binary_seckey(const uint8_t *data, size_t data_len,
+                            uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE],
+                            uint8_t ed25519_sk[ED25519_SEED_SIZE]) {
   if (!data || data_len == 0 || !ed25519_pk || !ed25519_sk) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters for binary OpenPGP secret-key parsing");
+    return SET_ERRNO(
+        ERROR_INVALID_PARAM,
+        "Invalid parameters for binary OpenPGP secret-key parsing");
   }
 
   size_t offset = 0;
   while (offset < data_len) {
     openpgp_packet_header_t header;
-    asciichat_error_t result = openpgp_parse_packet_header(data + offset, data_len - offset, &header);
+    asciichat_error_t result =
+        openpgp_parse_packet_header(data + offset, data_len - offset, &header);
     if (result != ASCIICHAT_OK)
       return result;
-    if (header.header_len > data_len - offset || header.length > data_len - offset - header.header_len) {
-      return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated OpenPGP packet in secret key");
+    if (header.header_len > data_len - offset ||
+        header.length > data_len - offset - header.header_len) {
+      return SET_ERRNO(ERROR_CRYPTO_KEY,
+                       "Truncated OpenPGP packet in secret key");
     }
     if (header.tag == OPENPGP_TAG_SECRET_KEY) {
       openpgp_secret_key_t seckey;
-      result = openpgp_parse_secret_key_packet(data + offset + header.header_len, header.length, &seckey);
+      result = openpgp_parse_secret_key_packet(
+          data + offset + header.header_len, header.length, &seckey);
       if (result == ASCIICHAT_OK) {
         if (seckey.is_encrypted) {
 #ifdef EMSCRIPTEN_BUILD
-          return SET_ERRNO(ERROR_NOT_SUPPORTED, "Encrypted OpenPGP private keys are not supported in the browser");
+          return SET_ERRNO(ERROR_NOT_SUPPORTED,
+                           "Encrypted OpenPGP private keys are not supported "
+                           "in the browser");
 #else
           return openpgp_import_secret(data, data_len, ed25519_pk, ed25519_sk);
 #endif
@@ -506,27 +603,36 @@ asciichat_error_t openpgp_parse_binary_seckey(const uint8_t *data, size_t data_l
     }
     offset += header.header_len + header.length;
   }
-  return SET_ERRNO(ERROR_CRYPTO_KEY, "No unencrypted Ed25519 secret key found in OpenPGP data");
+  return SET_ERRNO(ERROR_CRYPTO_KEY,
+                   "No unencrypted Ed25519 secret key found in OpenPGP data");
 }
 
-asciichat_error_t openpgp_parse_armored_seckey(const char *armored_text, uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE], uint8_t ed25519_sk[ED25519_SEED_SIZE]) {
+asciichat_error_t
+openpgp_parse_armored_seckey(const char *armored_text,
+                             uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE],
+                             uint8_t ed25519_sk[ED25519_SEED_SIZE]) {
   if (!armored_text || !ed25519_pk || !ed25519_sk) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters for armored seckey parsing");
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid parameters for armored seckey parsing");
   }
 
   // Find the BEGIN marker (try both "PRIVATE KEY" and "SECRET KEY" formats)
-  const char *begin = strstr(armored_text, "-----BEGIN PGP PRIVATE KEY BLOCK-----");
+  const char *begin =
+      strstr(armored_text, "-----BEGIN PGP PRIVATE KEY BLOCK-----");
   if (!begin) {
     begin = strstr(armored_text, "-----BEGIN PGP SECRET KEY BLOCK-----");
   }
   if (!begin) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Missing PGP PRIVATE/SECRET KEY BLOCK BEGIN marker");
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Missing PGP PRIVATE/SECRET KEY BLOCK BEGIN marker");
   }
 
   // Skip to the end of the BEGIN line
   const char *base64_start = strchr(begin, '\n');
   if (!base64_start) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid PGP armored format: no newline after BEGIN marker");
+    return SET_ERRNO(
+        ERROR_CRYPTO_KEY,
+        "Invalid PGP armored format: no newline after BEGIN marker");
   }
   base64_start++; // Skip the newline
 
@@ -536,7 +642,8 @@ asciichat_error_t openpgp_parse_armored_seckey(const char *armored_text, uint8_t
     end = strstr(base64_start, "-----END PGP SECRET KEY BLOCK-----");
   }
   if (!end) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Missing PGP PRIVATE/SECRET KEY BLOCK END marker");
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Missing PGP PRIVATE/SECRET KEY BLOCK END marker");
   }
 
   // Find the checksum line (starts with '=') and exclude it
@@ -547,7 +654,8 @@ asciichat_error_t openpgp_parse_armored_seckey(const char *armored_text, uint8_t
   }
   if (*checksum == '=') {
     // Move back to before the checksum line
-    while (checksum > base64_start && (checksum[-1] == '\n' || checksum[-1] == '\r')) {
+    while (checksum > base64_start &&
+           (checksum[-1] == '\n' || checksum[-1] == '\r')) {
       checksum--;
     }
     base64_end = checksum;
@@ -555,12 +663,14 @@ asciichat_error_t openpgp_parse_armored_seckey(const char *armored_text, uint8_t
 
   size_t base64_len = (size_t)(base64_end - base64_start);
 
-  log_debug("Extracting base64 data from PGP secret key armor (%zu bytes)", base64_len);
+  log_debug("Extracting base64 data from PGP secret key armor (%zu bytes)",
+            base64_len);
 
   // Decode base64 to binary OpenPGP packets
   uint8_t *binary_data;
   size_t binary_len;
-  asciichat_error_t decode_result = openpgp_base64_decode(base64_start, base64_len, &binary_data, &binary_len);
+  asciichat_error_t decode_result = openpgp_base64_decode(
+      base64_start, base64_len, &binary_data, &binary_len);
   if (decode_result != ASCIICHAT_OK) {
     return decode_result;
   }
@@ -576,26 +686,31 @@ asciichat_error_t openpgp_parse_armored_seckey(const char *armored_text, uint8_t
 
   while (offset < binary_len) {
     openpgp_packet_header_t header;
-    asciichat_error_t header_result = openpgp_parse_packet_header(binary_data + offset, binary_len - offset, &header);
+    asciichat_error_t header_result = openpgp_parse_packet_header(
+        binary_data + offset, binary_len - offset, &header);
     if (header_result != ASCIICHAT_OK) {
       return header_result;
     }
 
-    log_debug("Packet at offset %zu: tag=%u, length=%zu", offset, header.tag, header.length);
+    log_debug("Packet at offset %zu: tag=%u, length=%zu", offset, header.tag,
+              header.length);
 
     // Check if this is a secret key packet (tag 5)
     if (header.tag == OPENPGP_TAG_SECRET_KEY) {
       openpgp_secret_key_t seckey;
-      asciichat_error_t parse_result = openpgp_parse_secret_key_packet(binary_data + offset + header.header_len, header.length, &seckey);
+      asciichat_error_t parse_result = openpgp_parse_secret_key_packet(
+          binary_data + offset + header.header_len, header.length, &seckey);
 
       if (parse_result == ASCIICHAT_OK) {
         // Check if key is encrypted
         if (seckey.is_encrypted) {
 #ifdef EMSCRIPTEN_BUILD
-          return SET_ERRNO(ERROR_NOT_SUPPORTED, "Encrypted OpenPGP private keys are not supported "
-                                                "in the browser; use an unencrypted key");
+          return SET_ERRNO(ERROR_NOT_SUPPORTED,
+                           "Encrypted OpenPGP private keys are not supported "
+                           "in the browser; use an unencrypted key");
 #else
-          return openpgp_import_secret(binary_data, binary_len, ed25519_pk, ed25519_sk);
+          return openpgp_import_secret(binary_data, binary_len, ed25519_pk,
+                                       ed25519_sk);
 #endif
         }
 
@@ -603,7 +718,8 @@ asciichat_error_t openpgp_parse_armored_seckey(const char *armored_text, uint8_t
         memcpy(ed25519_pk, seckey.pubkey, ED25519_PUBLIC_KEY_SIZE);
         memcpy(ed25519_sk, seckey.seckey, ED25519_SEED_SIZE);
         found_seckey = true;
-        log_debug("Extracted Ed25519 keypair from OpenPGP armored secret key block");
+        log_debug(
+            "Extracted Ed25519 keypair from OpenPGP armored secret key block");
         break;
       } else {
         // Not an Ed25519 key, try next packet
@@ -616,7 +732,8 @@ asciichat_error_t openpgp_parse_armored_seckey(const char *armored_text, uint8_t
   }
 
   if (!found_seckey) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "No Ed25519 secret key found in PGP armored block");
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "No Ed25519 secret key found in PGP armored block");
   }
 
   return ASCIICHAT_OK;

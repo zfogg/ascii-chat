@@ -13,14 +13,14 @@
 #define CRYPTO_GPG_AGENT_SIGKEY_CMD_BUFFER_SIZE 128
 #define CRYPTO_GPG_AGENT_SETHASH_CMD_BUFFER_SIZE 256
 
+#include "rnp_backend.h"
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/gpg/agent.h>
 #include <ascii-chat/crypto/keys.h>
+#include <ascii-chat/crypto/sha1.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/util/string.h>
-#include "rnp_backend.h"
-#include <ascii-chat/crypto/sha1.h>
 #include <libplatform/filesystem.h>
 #include <libplatform/socket.h>
 
@@ -46,7 +46,8 @@
  * Read a line from gpg-agent (Assuan protocol)
  * Returns: 0 on success, -1 on error
  */
-static int read_agent_line(socket_t pipe, char *buf, size_t buf_size, size_t *line_len) {
+static int read_agent_line(socket_t pipe, char *buf, size_t buf_size,
+                           size_t *line_len) {
   size_t pos = 0;
   while (pos < buf_size - 1) {
     char c;
@@ -117,13 +118,15 @@ static socket_t connect_agent_path(const char *path) {
     return INVALID_SOCKET_VALUE;
   char port_text[16];
   uint8_t nonce[16];
-  bool found = fgets(port_text, sizeof(port_text), file) && fread(nonce, 1, sizeof(nonce), file) == sizeof(nonce);
+  bool found = fgets(port_text, sizeof(port_text), file) &&
+               fread(nonce, 1, sizeof(nonce), file) == sizeof(nonce);
   fclose(file);
   if (!found)
     return INVALID_SOCKET_VALUE;
   char *end = NULL;
   unsigned long port = strtoul(port_text, &end, 10);
-  if (!port || port > UINT16_MAX || end == port_text || (*end != '\n' && *end != '\r'))
+  if (!port || port > UINT16_MAX || end == port_text ||
+      (*end != '\n' && *end != '\r'))
     return INVALID_SOCKET_VALUE;
   struct sockaddr_in address = {0};
   address.sin_family = AF_INET;
@@ -200,12 +203,15 @@ intptr_t gpg_agent_connect(void) {
       char run[64];
       safe_snprintf(run, sizeof(run), "/run/user/%lu", (unsigned long)getuid());
       char alt_run[64];
-      safe_snprintf(alt_run, sizeof(alt_run), "/var/run/user/%lu", (unsigned long)getuid());
+      safe_snprintf(alt_run, sizeof(alt_run), "/var/run/user/%lu",
+                    (unsigned long)getuid());
       const char *locations[] = {run, alt_run};
       const char *configured_home = SAFE_GETENV("GNUPGHOME");
       const char *subdir = configured_home && *configured_home ? suffix : "";
-      for (size_t index = 0; index < sizeof(locations) / sizeof(*locations); index++) {
-        n = safe_snprintf(path, sizeof(path), "%s/gnupg/%s%sS.gpg-agent", locations[index], subdir, *subdir ? "/" : "");
+      for (size_t index = 0; index < sizeof(locations) / sizeof(*locations);
+           index++) {
+        n = safe_snprintf(path, sizeof(path), "%s/gnupg/%s%sS.gpg-agent",
+                          locations[index], subdir, *subdir ? "/" : "");
         if (n >= 0 && (size_t)n < sizeof(path))
           pipe = connect_agent_path(path);
         if (pipe != INVALID_SOCKET_VALUE)
@@ -246,9 +252,16 @@ void gpg_agent_disconnect(intptr_t handle_as_int) {
   socket_close((socket_t)handle_as_int);
 }
 
-asciichat_error_t gpg_agent_sign(intptr_t handle_as_int, const char *keygrip, const uint8_t *message, size_t message_len, uint8_t *signature_out, size_t *signature_len_out) {
-  if (handle_as_int < 0 || !keygrip || strlen(keygrip) != 40 || strspn(keygrip, "0123456789abcdefABCDEF") != 40 || !message || !message_len || !signature_out || !signature_len_out)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid GnuPG socket, keygrip, message, or signature output");
+asciichat_error_t gpg_agent_sign(intptr_t handle_as_int, const char *keygrip,
+                                 const uint8_t *message, size_t message_len,
+                                 uint8_t *signature_out,
+                                 size_t *signature_len_out) {
+  if (handle_as_int < 0 || !keygrip || strlen(keygrip) != 40 ||
+      strspn(keygrip, "0123456789abcdefABCDEF") != 40 || !message ||
+      !message_len || !signature_out || !signature_len_out)
+    return SET_ERRNO(
+        ERROR_INVALID_PARAM,
+        "Invalid GnuPG socket, keygrip, message, or signature output");
 
   socket_t handle = (socket_t)handle_as_int;
   char response[GPG_AGENT_MAX_RESPONSE];
@@ -282,7 +295,9 @@ asciichat_error_t gpg_agent_sign(intptr_t handle_as_int, const char *keygrip, co
   char sethash_cmd[CRYPTO_GPG_AGENT_SETHASH_CMD_BUFFER_SIZE];
   int offset = safe_snprintf(sethash_cmd, sizeof(sethash_cmd), "SETHASH 10 ");
   for (size_t i = 0; i < crypto_hash_sha512_BYTES; i++) {
-    offset += safe_snprintf(sethash_cmd + offset, sizeof(sethash_cmd) - (size_t)offset, "%02X", hash[i]);
+    offset +=
+        safe_snprintf(sethash_cmd + offset,
+                      sizeof(sethash_cmd) - (size_t)offset, "%02X", hash[i]);
   }
 
   log_debug("Sending SETHASH command with SHA512 hash");
@@ -308,11 +323,13 @@ asciichat_error_t gpg_agent_sign(intptr_t handle_as_int, const char *keygrip, co
   bool found_data = false;
   size_t response_len = 0;
   for (int attempts = 0; attempts < 20; attempts++) {
-    if (read_agent_line(handle, response, sizeof(response), &response_len) != 0) {
+    if (read_agent_line(handle, response, sizeof(response), &response_len) !=
+        0) {
       return SET_ERRNO(ERROR_CRYPTO, "Failed to read PKSIGN response");
     }
 
-    log_debug("PKSIGN response line %d (%zu bytes)", attempts + 1, response_len);
+    log_debug("PKSIGN response line %d (%zu bytes)", attempts + 1,
+              response_len);
 
     // Skip status lines (S INQUIRE_MAXLEN, etc)
     if (response[0] == 'S' && response[1] == ' ') {
@@ -321,7 +338,8 @@ asciichat_error_t gpg_agent_sign(intptr_t handle_as_int, const char *keygrip, co
     }
 
     if (strncmp(response, "ERR", 3) == 0)
-      return SET_ERRNO(ERROR_CRYPTO, "GnuPG agent rejected signing: %s", response);
+      return SET_ERRNO(ERROR_CRYPTO, "GnuPG agent rejected signing: %s",
+                       response);
 
     // Check if it's a data line (D followed by space)
     if (response[0] == 'D' && response[1] == ' ') {
@@ -332,20 +350,24 @@ asciichat_error_t gpg_agent_sign(intptr_t handle_as_int, const char *keygrip, co
 
     // Check for OK (success without data would be unexpected)
     if (strncmp(response, "OK", 2) == 0) {
-      return SET_ERRNO(ERROR_INVALID_SIGNATURE, "GnuPG agent returned no signature data");
+      return SET_ERRNO(ERROR_INVALID_SIGNATURE,
+                       "GnuPG agent returned no signature data");
     }
 
     // Check if GPG agent is sending another INQUIRE (shouldn't happen)
     if (strncmp(response, "INQUIRE", 7) == 0) {
-      return SET_ERRNO(ERROR_CRYPTO, "Unexpected INQUIRE after PKSIGN: %s", response);
+      return SET_ERRNO(ERROR_CRYPTO, "Unexpected INQUIRE after PKSIGN: %s",
+                       response);
     }
 
     // Unknown response type
-    log_warn("Unexpected PKSIGN response (attempt %d): %s", attempts + 1, response);
+    log_warn("Unexpected PKSIGN response (attempt %d): %s", attempts + 1,
+             response);
   }
 
   if (!found_data) {
-    return SET_ERRNO(ERROR_CRYPTO, "Expected D line from PKSIGN after %d attempts", 20);
+    return SET_ERRNO(ERROR_CRYPTO,
+                     "Expected D line from PKSIGN after %d attempts", 20);
   }
 
   // Assuan escapes binary bytes as %HH. Decode before reading canonical
@@ -354,11 +376,15 @@ asciichat_error_t gpg_agent_sign(intptr_t handle_as_int, const char *keygrip, co
   size_t decoded_len = 0;
   for (size_t input = 2; input < response_len; ++input) {
     if (decoded_len == sizeof(decoded)) {
-      return SET_ERRNO(ERROR_CRYPTO, "GPG agent signature response exceeds buffer");
+      return SET_ERRNO(ERROR_CRYPTO,
+                       "GPG agent signature response exceeds buffer");
     }
     if (response[input] == '%') {
-      if (response_len - input < 3 || !isxdigit((unsigned char)response[input + 1]) || !isxdigit((unsigned char)response[input + 2])) {
-        return SET_ERRNO(ERROR_CRYPTO, "Invalid percent escape in GPG agent signature");
+      if (response_len - input < 3 ||
+          !isxdigit((unsigned char)response[input + 1]) ||
+          !isxdigit((unsigned char)response[input + 2])) {
+        return SET_ERRNO(ERROR_CRYPTO,
+                         "Invalid percent escape in GPG agent signature");
       }
       char hex[3] = {response[input + 1], response[input + 2], 0};
       decoded[decoded_len++] = (uint8_t)strtoul(hex, NULL, 16);
@@ -372,10 +398,14 @@ asciichat_error_t gpg_agent_sign(intptr_t handle_as_int, const char *keygrip, co
   static const char suffix[] = ")))";
   const size_t prefix_len = sizeof(prefix) - 1;
   const size_t separator_len = sizeof(separator) - 1;
-  const size_t expected_len = prefix_len + 32 + separator_len + 32 + sizeof(suffix) - 1;
-  if (decoded_len != expected_len || memcmp(decoded, prefix, prefix_len) != 0 || memcmp(decoded + prefix_len + 32, separator, separator_len) != 0 ||
-      memcmp(decoded + expected_len - (sizeof(suffix) - 1), suffix, sizeof(suffix) - 1) != 0) {
-    return SET_ERRNO(ERROR_CRYPTO, "Invalid Ed25519 signature S-expression from GPG agent");
+  const size_t expected_len =
+      prefix_len + 32 + separator_len + 32 + sizeof(suffix) - 1;
+  if (decoded_len != expected_len || memcmp(decoded, prefix, prefix_len) != 0 ||
+      memcmp(decoded + prefix_len + 32, separator, separator_len) != 0 ||
+      memcmp(decoded + expected_len - (sizeof(suffix) - 1), suffix,
+             sizeof(suffix) - 1) != 0) {
+    return SET_ERRNO(ERROR_CRYPTO,
+                     "Invalid Ed25519 signature S-expression from GPG agent");
   }
   // Read final OK
   if (read_agent_line(handle, response, sizeof(response), &response_len) != 0) {
@@ -383,11 +413,14 @@ asciichat_error_t gpg_agent_sign(intptr_t handle_as_int, const char *keygrip, co
   }
 
   if (!is_ok_response(response)) {
-    return SET_ERRNO(ERROR_CRYPTO, "PKSIGN final response not OK: %s", response);
+    return SET_ERRNO(ERROR_CRYPTO, "PKSIGN final response not OK: %s",
+                     response);
   }
 
   memcpy(signature_out, decoded + prefix_len, ED25519_SIGNATURE_PART_SIZE);
-  memcpy(signature_out + ED25519_SIGNATURE_PART_SIZE, decoded + prefix_len + 32 + separator_len, ED25519_SIGNATURE_PART_SIZE);
+  memcpy(signature_out + ED25519_SIGNATURE_PART_SIZE,
+         decoded + prefix_len + 32 + separator_len,
+         ED25519_SIGNATURE_PART_SIZE);
   *signature_len_out = ED25519_SIGNATURE_SIZE;
 
   return ASCIICHAT_OK;
