@@ -1,5 +1,11 @@
 /**
- * @file network/acip/transport.h
+ * @weakgroup acip
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup acip
  * @brief Transport abstraction layer for ACIP protocol
  *
  * Provides a transport-agnostic interface that allows ACIP protocol handlers
@@ -569,3 +575,5 @@ acip_webrtc_transport_create(struct webrtc_peer_connection *peer_conn,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

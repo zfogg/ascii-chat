@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup quic_transport
+ */
+
+/**
+ * @weakgroup quic_transport
+ * @{
+ */
+
 #include "connection.h"
 #include "../http/server/http3.h"
 #include "datagram.h"
@@ -1842,3 +1852,5 @@ asciichat_error_t quic_connection_migrate(quic_connection_t *connection,
                      ngtcp2_strerror(rc));
   return ASCIICHAT_OK;
 }
+
+/** @} */

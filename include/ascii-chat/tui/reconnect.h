@@ -1,3 +1,13 @@
+/**
+ * @weakgroup tui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup tui
+ */
+
 #pragma once
 
 #include <ascii-chat/asciichat_errno.h>
@@ -50,3 +60,5 @@ asciichat_error_t ui_reconnect_controller_set(bool visible,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file ringbuffer.h
- * @brief Lock-Free Ring Buffer and Frame Buffer Management
+ * @file
  * @ingroup ringbuffer
+ */
+
+/**
+ * @brief Lock-Free Ring Buffer and Frame Buffer Management
  * @addtogroup ringbuffer
  * @{
  *

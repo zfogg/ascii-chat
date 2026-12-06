@@ -1,7 +1,12 @@
 /**
- * @file presets.h
- * @brief Preset option configurations for ascii-chat modes
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Preset option configurations for ascii-chat modes
  */
 
 #pragma once
@@ -27,3 +32,5 @@ options_config_t *options_preset_unified(const char *program_name,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,3 +1,13 @@
+/**
+ * @weakgroup stats
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup stats
+ */
+
 #pragma once
 
 /** Typed, process-local measurements. No UI, mode globals, or worker threads.
@@ -228,3 +238,5 @@ void stats_sampler_destroy(stats_sampler_t *sampler);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

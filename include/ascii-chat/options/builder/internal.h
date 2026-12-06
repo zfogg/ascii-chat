@@ -1,7 +1,7 @@
 /**
- * @file internal.h
- * @brief Internal declarations for builder implementation
+ * @file
  * @ingroup options
+ * @brief Internal declarations for builder implementation
  *
  * Shared structures and forward declarations used across builder modules.
  *

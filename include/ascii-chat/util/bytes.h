@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file util/bytes.h
- * @brief 🔢 Byte-Level Access and Arithmetic Utilities
+ * @file
  * @ingroup util
+ */
+
+/**
+ * @brief 🔢 Byte-Level Access and Arithmetic Utilities
  * @addtogroup util
  * @{
  *

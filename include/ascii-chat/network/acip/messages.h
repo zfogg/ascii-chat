@@ -1,5 +1,11 @@
 /**
- * @file network/acip/messages.h
+ * @weakgroup acip
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup acip
  * @brief ACIP protocol message structures and helpers
  *
  * This header provides a centralized location for all ACIP message structures
@@ -157,3 +163,5 @@ const char *acip_packet_type_name(uint16_t type);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

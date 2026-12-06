@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup video
+ */
+
+/**
+ * @weakgroup video
+ * @{
+ */
+
 #include <ascii-chat/common.h>
 #include <ascii-chat/otel.h>
 #include <ascii-chat/util/overflow.h>
@@ -695,3 +705,5 @@ char *ascii_glyph_render(const image_t *image, ascii_color_t mode,
   }
   return ascii_frame_finish(&frame);
 }
+
+/** @} */

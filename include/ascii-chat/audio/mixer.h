@@ -2,9 +2,12 @@
 #pragma once
 
 /**
- * @file mixer.h
- * @brief Multi-Source Audio Mixing and Processing System
+ * @file
  * @ingroup audio
+ */
+
+/**
+ * @brief Multi-Source Audio Mixing and Processing System
  * @addtogroup audio
  * @{
  *

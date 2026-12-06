@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup http_transport
+ */
+
+/**
+ * @weakgroup http_transport
+ * @{
+ */
+
 #include "http2.h"
 #include "server_internal.h"
 #include <ascii-chat/common.h>
@@ -1524,3 +1534,5 @@ void http_server_destroy(http_server_t **p) {
   SAFE_FREE(s);
   *p = NULL;
 }
+
+/** @} */

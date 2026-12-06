@@ -1,7 +1,12 @@
 /**
- * @file log/types.h
- * @brief Log level types and constants
+ * @weakgroup logging
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup logging
+ * @brief Log level types and constants
  *
  * Lightweight header containing only log level definitions.
  * This header has NO dependencies to avoid circular inclusion issues.
@@ -49,3 +54,5 @@ typedef enum {
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

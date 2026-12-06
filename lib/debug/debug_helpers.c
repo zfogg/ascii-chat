@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup debug_util
+ */
+
+/**
+ * @weakgroup debug_util
+ * @{
+ */
+
 #include <ascii-chat/debug/debug_helpers.h>
 #include <ascii-chat/util/time.h>
 
@@ -14,3 +24,5 @@ void debug_report_schedule(mutex_t *mutex, cond_t *condition,
   cond_signal(condition);
   mutex_unlock(mutex);
 }
+
+/** @} */

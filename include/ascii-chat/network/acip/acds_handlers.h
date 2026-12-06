@@ -1,5 +1,11 @@
 /**
- * @file network/acip/acds_handlers.h
+ * @weakgroup acds_server
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup acds_server
  * @brief ACIP Discovery Server (ACDS) packet handlers
  *
  * Provides O(1) array-based packet dispatching for ascii-chat Discovery Server.
@@ -130,3 +136,5 @@ acip_handle_acds_packet(acip_transport_t *transport, packet_type_t type,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,3 +1,13 @@
+/**
+ * @weakgroup audio
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup audio
+ */
+
 #pragma once
 
 /* Existing buffer budgets in bytes, including NUL for text storage. */
@@ -52,3 +62,5 @@ const float *spectral_spectrum(const spectral_processor_t *processor,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

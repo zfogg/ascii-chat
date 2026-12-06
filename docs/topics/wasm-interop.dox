@@ -1,4 +1,16 @@
 /**
+ * @defgroup wasm_bindings Browser WASM Bindings
+ * @ingroup module_development
+ * @brief Embind interfaces and browser runtime adapters.
+ */
+
+/**
+ * @defgroup wasm_platform WASM Platform
+ * @ingroup wasm_bindings
+ * @brief Browser platform adapters and compatibility stubs.
+ */
+
+/**
  * @page md_docs_2wasm-interop Browser WASM bindings
  * @ingroup module_development
  *

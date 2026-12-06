@@ -1,9 +1,14 @@
+/**
+ * @weakgroup util
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file util/display.h
- * @brief 🖥️ Display Width and Terminal Centering Utilities
+ * @file
  * @ingroup util
+ * @brief 🖥️ Display Width and Terminal Centering Utilities
  *
  * Utilities for calculating display width of text with ANSI escape codes
  * and Unicode characters, plus helpers for centering text in terminals.
@@ -113,3 +118,5 @@ int display_height(const char *text, int terminal_width);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

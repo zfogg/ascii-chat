@@ -1,3 +1,13 @@
+/**
+ * @weakgroup packet_parsing
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup packet_parsing
+ */
+
 #pragma once
 #include "packet.h"
 #include <ascii-chat/buffer.h>
@@ -62,3 +72,5 @@ bool packet_queue_validate_packet(const queued_packet_t *packet);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

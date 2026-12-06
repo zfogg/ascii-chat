@@ -1,3 +1,13 @@
+/**
+ * @weakgroup video
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup video
+ */
+
 #pragma once
 
 /* Existing buffer budgets in bytes, including NUL for text storage. */
@@ -66,3 +76,5 @@ void face_follow_detect(unsigned char *results, unsigned char *bgr, int width,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

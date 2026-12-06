@@ -1,6 +1,11 @@
-/** @file json.h
- * @brief Registry-backed JSON schemas and conversion through CLI option
- * handlers.
+/**
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup options
  */
 #pragma once
 #include <ascii-chat/asciichat_errno.h>
@@ -28,3 +33,5 @@ asciichat_error_t options_json_parse_value(const char *name, yyjson_val *value,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

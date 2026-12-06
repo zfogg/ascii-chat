@@ -1,3 +1,13 @@
+/**
+ * @weakgroup video
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup video
+ */
+
 #pragma once
 
 #include <libplatform/cpu.h>
@@ -39,3 +49,5 @@ void simd_luminance_sve(const uint8_t *rgb, uint8_t *out, size_t count);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,5 +1,5 @@
 /**
- * @file core.c
+ * @file
  * @ingroup options
  * @brief ⚙️ Main entry point for unified options parsing with mode detection
  *
@@ -47,6 +47,11 @@
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -2714,3 +2719,5 @@ void options_resolve_flip_x(options_t *opts, bool explicitly_set) {
   else
     opts->flip_x = !opts->media_input && !opts->waveform && !opts->fft;
 }
+
+/** @} */

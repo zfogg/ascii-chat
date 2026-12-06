@@ -1,9 +1,14 @@
+/**
+ * @weakgroup session
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file session/session_log_buffer.h
- * @brief Thread-safe circular log buffer for session screens (status, splash)
+ * @file
  * @ingroup session
+ * @brief Thread-safe circular log buffer for session screens (status, splash)
  *
  * Provides a reusable log capture mechanism for session screens that need to
  * display logs alongside fixed header content without terminal scrolling.
@@ -109,3 +114,5 @@ size_t session_log_buffer_get_recent(session_log_buffer_t *buf,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

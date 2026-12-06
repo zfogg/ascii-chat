@@ -1,6 +1,12 @@
 /**
- * @file media/ffmpeg_decoder.c
+ * @file
+ * @ingroup media
  * @brief FFmpeg-based media decoder implementation
+ */
+
+/**
+ * @weakgroup media
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -2004,3 +2010,5 @@ double ffmpeg_decoder_get_position(ffmpeg_decoder_t *decoder) {
 
   return -1.0;
 }
+
+/** @} */

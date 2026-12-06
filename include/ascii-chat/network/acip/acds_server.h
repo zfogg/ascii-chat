@@ -1,7 +1,10 @@
 /**
- * @file network/acip/acds_server.h
+ * @file
+ * @ingroup acds_server acip
+ */
+
+/**
  * @brief ACIP server-side protocol library and ACDS server utilities
- * @ingroup acip
  * @addtogroup acds_server
  * @{
  *
@@ -96,7 +99,7 @@ extern "C" {
 /**
  * @name ACIP Packet Validation
  * @{
- * @ingroup acip_server
+ * @ingroup acds_server
  */
 
 /**
@@ -107,7 +110,7 @@ extern "C" {
  * Checks if packet type is a valid ACIP packet that a server
  * should accept from clients (range 6000-6199).
  *
- * @ingroup acip_server
+ * @ingroup acds_server
  */
 static inline bool acip_server_is_valid_packet_type(packet_type_t type) {
   return packet_is_acip_type(type);
@@ -121,7 +124,7 @@ static inline bool acip_server_is_valid_packet_type(packet_type_t type) {
  * Validates that a SESSION_CREATE request has all required fields
  * populated correctly (identity, signature, capabilities, etc.).
  *
- * @ingroup acip_server
+ * @ingroup acds_server
  */
 asciichat_error_t
 acip_server_validate_session_create(const acip_session_create_t *req);
@@ -134,7 +137,7 @@ acip_server_validate_session_create(const acip_session_create_t *req);
  * Validates that a SESSION_JOIN request has all required fields
  * populated correctly (session string, identity, signature, etc.).
  *
- * @ingroup acip_server
+ * @ingroup acds_server
  */
 asciichat_error_t
 acip_server_validate_session_join(const acip_session_join_t *req);
@@ -144,7 +147,7 @@ acip_server_validate_session_join(const acip_session_join_t *req);
 /**
  * @name ACIP Error Response Helpers
  * @{
- * @ingroup acip_server
+ * @ingroup acds_server
  */
 
 /**
@@ -158,7 +161,7 @@ acip_server_validate_session_join(const acip_session_join_t *req);
  * error code and message. Message will be truncated if longer than
  * 255 characters.
  *
- * @ingroup acip_server
+ * @ingroup acds_server
  */
 asciichat_error_t acip_server_send_error(socket_t sockfd,
                                          acip_error_code_t error_code,

@@ -1,8 +1,13 @@
 /**
- * @file crypto/known_hosts.c
+ * @file
  * @ingroup crypto
  * @brief 📜 SSH known_hosts file parser for host key verification and trust
  * management
+ */
+
+/**
+ * @weakgroup crypto
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -916,3 +921,5 @@ void known_hosts_destroy(void) {
     g_known_hosts_path_cache = NULL;
   }
 }
+
+/** @} */

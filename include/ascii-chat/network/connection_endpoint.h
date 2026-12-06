@@ -1,5 +1,11 @@
 /**
- * @file network/connection_endpoint.h
+ * @weakgroup network
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup network
  * @brief Shared endpoint normalization for TCP and WebSocket connections
  *
  * This helper removes repeated URL/scheme parsing across client and discovery
@@ -67,3 +73,5 @@ connection_endpoint_protocol_name(connection_endpoint_protocol_t protocol);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

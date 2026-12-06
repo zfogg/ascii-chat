@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup consensus
+ */
+
+/**
+ * @weakgroup consensus
+ * @{
+ */
+
 #include <ascii-chat/common/limits.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/network/consensus/handoff.h>
@@ -334,3 +344,5 @@ bool consensus_handoff_tick(consensus_handoff_t *s, uint64_t now,
   handoff_record_action(s, a, now, count);
   return true;
 }
+
+/** @} */

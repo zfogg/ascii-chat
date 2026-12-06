@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup module_ui
+ */
+
+/**
+ * @weakgroup module_ui
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define UI_OUTPUT_TEXT_BUFFER_SIZE 4096
@@ -38,3 +47,5 @@ asciichat_error_t ui_output_printf(int fd, const char *format, ...) {
                      "UI formatted output exceeds capacity");
   return ui_output_write(fd, text, (size_t)n);
 }
+
+/** @} */

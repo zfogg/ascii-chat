@@ -1,7 +1,12 @@
 /**
- * @file examples.c
- * @brief EXAMPLES section generator for man pages
+ * @file
  * @ingroup options_manpage
+ * @brief EXAMPLES section generator for man pages
+ */
+
+/**
+ * @weakgroup options_manpage
+ * @{
  */
 
 #include <ascii-chat/common.h>
@@ -161,3 +166,5 @@ void manpage_content_free_examples(char *content) {
     SAFE_FREE(content);
   }
 }
+
+/** @} */

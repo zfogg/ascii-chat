@@ -1,7 +1,12 @@
 /**
- * @file util/magic.h
- * @brief Magic number validation constants and macros
+ * @weakgroup util
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup util
+ * @brief Magic number validation constants and macros
  */
 
 #pragma once
@@ -52,3 +57,5 @@ extern "C" {
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

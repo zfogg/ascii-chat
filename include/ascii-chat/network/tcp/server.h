@@ -1,3 +1,13 @@
+/**
+ * @weakgroup network
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup network
+ */
+
 /** Internal TCP listener backend. Application connections belong to
  * network_server_t. */
 #pragma once
@@ -64,3 +74,5 @@ void tcp_server_destroy(tcp_server_t *server);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

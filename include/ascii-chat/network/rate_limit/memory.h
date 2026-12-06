@@ -1,5 +1,11 @@
 /**
- * @file network/rate_limit/memory.h
+ * @weakgroup network
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup network
  * @brief 🧠 In-memory rate limiting backend interface
  */
 
@@ -35,3 +41,5 @@ const char *rate_limiter_event_type_string(rate_event_type_t event_type);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

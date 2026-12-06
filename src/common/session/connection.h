@@ -1,3 +1,13 @@
+/**
+ * @weakgroup session
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup session
+ */
+
 #pragma once
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/network/acip/transport.h>
@@ -62,3 +72,5 @@ asciichat_error_t session_connection_establish(
     const network_connect_config_t *config, network_connection_t **owner,
     char *password, size_t capacity, network_connection_prepare_fn prepare,
     void (*detach)(void *), void *context);
+
+/** @} */

@@ -1,7 +1,12 @@
 /**
- * @file discovery/nat.h
- * @brief NAT quality detection for discovery mode host selection
+ * @weakgroup discovery
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup discovery
+ * @brief NAT quality detection for discovery mode host selection
  *
  * Detects NAT characteristics to determine the best host candidate.
  * Uses STUN, UPnP/NAT-PMP, and bandwidth measurements.
@@ -112,3 +117,5 @@ int nat_compute_tier(const nat_quality_t *quality);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

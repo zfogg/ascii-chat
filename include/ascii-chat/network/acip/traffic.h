@@ -1,3 +1,13 @@
+/**
+ * @weakgroup acip
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup acip
+ */
+
 #pragma once
 
 #include <stdint.h>
@@ -35,3 +45,5 @@ acip_traffic_class_t acip_packet_traffic_class(uint16_t type);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

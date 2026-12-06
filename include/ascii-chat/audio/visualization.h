@@ -1,3 +1,13 @@
+/**
+ * @weakgroup audio
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup audio
+ */
+
 #pragma once
 
 #include <stddef.h>
@@ -36,3 +46,5 @@ void audio_visualization_read(audio_visualization_source_t source,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

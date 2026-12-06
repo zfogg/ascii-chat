@@ -1,10 +1,15 @@
 /**
- * @file network/websocket/server.c
- * @brief WebSocket server implementation
+ * @file
  * @ingroup network
+ * @brief WebSocket server implementation
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date February 2026
+ */
+
+/**
+ * @weakgroup network
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -1043,3 +1048,5 @@ void websocket_server_destroy(websocket_server_t *server) {
 
   log_debug("WebSocket server destroyed");
 }
+
+/** @} */

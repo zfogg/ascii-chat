@@ -1,7 +1,12 @@
 /**
- * @file mode_defaults.h
- * @brief Mode-aware default value getters and mode metadata
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Mode-aware default value getters and mode metadata
  *
  * Provides mode-specific default values and metadata (names, descriptions,
  * groups) for all application modes. Used by option parsing and completion
@@ -114,3 +119,5 @@ const mode_descriptor_t *get_modes_by_group(const char *group,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

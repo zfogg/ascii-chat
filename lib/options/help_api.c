@@ -1,7 +1,7 @@
 /**
- * @file help_api.c
- * @brief Public API for retrieving option help text
+ * @file
  * @ingroup options
+ * @brief Public API for retrieving option help text
  *
  * Provides the options_get_help_text() function for external code
  * (especially web clients) to retrieve help text for CLI options.

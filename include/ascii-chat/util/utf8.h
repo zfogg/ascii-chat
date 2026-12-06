@@ -1,7 +1,12 @@
 /**
- * @file util/utf8.h
- * @brief 🔤 UTF-8 Encoding and Decoding Utilities
+ * @weakgroup util
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup util
+ * @brief 🔤 UTF-8 Encoding and Decoding Utilities
  *
  * This header provides simple, efficient UTF-8 validation and decoding
  * without external dependencies. The implementation handles multi-byte
@@ -431,3 +436,5 @@ void utf8_write_lowercase(FILE *output, const char *text);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,7 +1,12 @@
 /**
- * @file crypto/handshake/client.c
+ * @file
  * @ingroup handshake
  * @brief Client-side handshake protocol implementation
+ */
+
+/**
+ * @weakgroup handshake
+ * @{
  */
 
 /* Existing buffer budgets in bytes, including NUL for text storage. */
@@ -1046,3 +1051,5 @@ asciichat_error_t crypto_handshake_client_complete(
 
   return ASCIICHAT_OK;
 }
+
+/** @} */

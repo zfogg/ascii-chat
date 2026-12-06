@@ -1,3 +1,13 @@
+/**
+ * @weakgroup common
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup common
+ */
+
 #pragma once
 
 #ifdef __cplusplus
@@ -13,3 +23,5 @@ extern "C" {
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

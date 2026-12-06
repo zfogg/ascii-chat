@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup video
+ */
+
+/**
+ * @weakgroup video
+ * @{
+ */
+
 #include <arm_neon.h>
 #include <ascii-chat/video/ascii/common.h>
 #include <ascii-chat/video/ascii/simd/cells.h>
@@ -48,3 +58,5 @@ int glyph_shape_correlation_neon(const int16_t samples[16],
   vst1q_s32(lanes, sums);
   return lanes[0] + lanes[1] + lanes[2] + lanes[3];
 }
+
+/** @} */

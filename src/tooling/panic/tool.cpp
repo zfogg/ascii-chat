@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup panic
+ */
+
+/**
+ * @weakgroup panic
+ * @{
+ */
+
 #include "clang/AST/ASTConsumer.h"
 #include "clang/AST/ASTContext.h"
 #include "clang/AST/ASTTypeTraits.h"
@@ -1098,3 +1108,5 @@ int main(int argc, const char **argv) {
   }
   return executionResult;
 }
+
+/** @} */

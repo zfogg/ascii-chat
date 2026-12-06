@@ -1,7 +1,12 @@
 /**
- * @file options_state.h
- * @brief 🔒 Thread-safe RCU-based options state management
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief 🔒 Thread-safe RCU-based options state management
  *
  * ## Overview
  *
@@ -214,3 +219,5 @@ void options_cleanup_schema(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

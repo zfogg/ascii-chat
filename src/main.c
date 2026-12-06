@@ -8,7 +8,7 @@
 #include <ascii-chat/otel.h>
 #include <ascii-chat/stats/runtime.h>
 /**
- * @file main.c
+ * @file
  * @ingroup main
  * @brief ascii-chat Unified Binary - Mode Dispatcher and Entry Point
  *
@@ -27,6 +27,11 @@
  * Fix: CMAKE_OSX_SYSROOT properly configured for macOS builds
  * WebRTC: Pass CMAKE_OSX_SYSROOT to subprocess for Threads discovery
  * Test: Running macOS builds with WebRTC Threads fix
+ */
+
+/**
+ * @weakgroup main
+ * @{
  */
 
 #include <ascii-chat/tui/notice.h>
@@ -1388,3 +1393,5 @@ int main(int argc, char *argv[]) {
 #endif
   return run_application(argc, argv);
 }
+
+/** @} */

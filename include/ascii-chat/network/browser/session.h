@@ -1,3 +1,13 @@
+/**
+ * @weakgroup wasm_bindings
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup wasm_bindings
+ */
+
 /** Browser-facing ACIP session built on the shared transport and security code.
  */
 #pragma once
@@ -52,3 +62,5 @@ double browser_session_security_epoch(browser_session_t *peer);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

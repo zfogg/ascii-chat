@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup http_api
+ */
+
+/**
+ * @weakgroup http_api
+ * @{
+ */
+
 #include "http_renderer.h"
 
 #include <ascii-chat/common/error_codes.h>
@@ -494,3 +504,5 @@ http_renderer_render_file(const char *path,
              ? ASCIICHAT_OK
              : SET_ERRNO(ERROR_MEDIA_INIT, "Renderer returned no frames");
 }
+
+/** @} */

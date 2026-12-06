@@ -1,7 +1,12 @@
 /**
- * @file util/thread.h
- * @brief 🧵 Thread lifecycle management helpers
+ * @weakgroup util
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup util
+ * @brief 🧵 Thread lifecycle management helpers
  *
  * Provides macros and utilities for managing thread creation, initialization,
  * and cleanup patterns. Reduces code duplication in modules that manage
@@ -157,3 +162,5 @@ extern "C" {
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

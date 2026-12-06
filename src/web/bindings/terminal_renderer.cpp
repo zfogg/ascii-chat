@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup wasm_bindings
+ */
+
+/**
+ * @weakgroup wasm_bindings
+ * @{
+ */
+
 #include <emscripten/bind.h>
 extern "C" {
 #include "../common/font.h"
@@ -111,3 +121,5 @@ EMSCRIPTEN_BINDINGS(ascii_chat_terminal_renderer) {
       .function("dimensions", &AsciiRendererBinding::dimensions)
       .function("render", &AsciiRendererBinding::render);
 }
+
+/** @} */

@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup video
+ */
+
+/**
+ * @weakgroup video
+ * @{
+ */
+
 #include "glyph.h"
 #include "luminance.h"
 #include <ascii-chat/common.h>
@@ -52,3 +62,5 @@ char *ascii_render_halfblocks(const uint8_t *rgb, int width, int height,
                               const simd_cells_t *ops) {
   return ascii_luminance_halfblocks(rgb, width, height, stride, color, ops);
 }
+
+/** @} */

@@ -1,13 +1,18 @@
 /**
- * @file webcam.c
- * @brief Webcam capture options
+ * @file
  * @ingroup options
+ * @brief Webcam capture options
  *
  * Options for selecting and configuring webcam devices, test patterns,
  * and device listing.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 #include <ascii-chat/util/string.h>
@@ -94,3 +99,5 @@ const registry_entry_t g_webcam_entries[] = {
      NULL},
 
     REGISTRY_TERMINATOR()};
+
+/** @} */

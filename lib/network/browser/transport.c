@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup wasm_bindings
+ */
+
+/**
+ * @weakgroup wasm_bindings
+ * @{
+ */
+
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/crypto/session.h>
@@ -361,3 +371,5 @@ browser_transport_output_delivery(const browser_transport_t *browser) {
   return browser && browser->output ? browser->output->delivery
                                     : ACIP_DELIVERY_RELIABLE;
 }
+
+/** @} */

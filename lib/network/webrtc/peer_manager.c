@@ -1,7 +1,7 @@
 /**
- * @file networking/webrtc/peer_manager.c
- * @brief WebRTC peer connection manager implementation
+ * @file
  * @ingroup webrtc
+ * @brief WebRTC peer connection manager implementation
  *
  * Implements WebRTC peer connection management for session participants.
  * Handles role-based SDP exchange (creator accepts offers, joiner initiates)
@@ -9,6 +9,11 @@
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup webrtc
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -1012,3 +1017,5 @@ int webrtc_peer_manager_check_gathering_timeouts(webrtc_peer_manager_t *manager,
 
   return timeout_count;
 }
+
+/** @} */

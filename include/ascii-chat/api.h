@@ -1,7 +1,10 @@
 /**
- * @file api.h
- * @brief DLL export/import macros for cross-platform symbol visibility
+ * @file
  * @ingroup platform
+ */
+
+/**
+ * @brief DLL export/import macros for cross-platform symbol visibility
  * @addtogroup platform
  * @{
  *

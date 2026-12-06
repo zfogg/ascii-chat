@@ -1,7 +1,7 @@
 /**
- * @file networking/webrtc/webrtc.h
- * @brief WebRTC peer connection management for P2P ACIP transport
+ * @file
  * @ingroup webrtc
+ * @brief WebRTC peer connection management for P2P ACIP transport
  *
  * Wraps libdatachannel to provide WebRTC DataChannel connectivity for
  * transporting ACIP packets in a star topology. The session creator acts as

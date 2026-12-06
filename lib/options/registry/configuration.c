@@ -1,13 +1,18 @@
 /**
- * @file configuration.c
- * @brief Configuration file options
+ * @file
  * @ingroup options
+ * @brief Configuration file options
  *
  * Options for loading configuration files and creating
  * default configuration templates.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 #include <options/registry/common.h>
@@ -95,3 +100,5 @@ const registry_entry_t g_configuration_entries[] = {
      NULL},
 
     REGISTRY_TERMINATOR()};
+
+/** @} */

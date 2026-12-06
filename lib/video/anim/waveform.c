@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup video
+ */
+
+/**
+ * @weakgroup video
+ * @{
+ */
+
 #include <ascii-chat/video/anim/waveform.h>
 
 #include "visualization_internal.h"
@@ -109,3 +119,5 @@ char *audio_visualization_render_waveform(unsigned int width,
   SAFE_FREE(samples);
   return frame;
 }
+
+/** @} */

@@ -1,4 +1,7 @@
-
+/**
+ * @weakgroup discovery
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define DISCOVERY_SESSION_ACDS_ADDRESS_BUFFER_SIZE 64
@@ -9,9 +12,9 @@
 #include <ascii-chat/network/acip/acds_sizes.h>
 #include <ascii-chat/network/connection.h>
 /**
- * @file discovery/session.h
- * @brief Discovery session flow management
+ * @file
  * @ingroup discovery
+ * @brief Discovery session flow management
  *
  * Manages the complete discovery session lifecycle:
  * 1. Connect to ACDS
@@ -382,3 +385,5 @@ discovery_session_handle_host_disconnect(discovery_session_t *session,
 
 /** Apply a committed role change after media workers have stopped. */
 asciichat_error_t discovery_session_apply_handoff(discovery_session_t *session);
+
+/** @} */

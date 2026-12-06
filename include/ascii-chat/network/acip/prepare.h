@@ -1,3 +1,13 @@
+/**
+ * @weakgroup acip
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup acip
+ */
+
 #pragma once
 
 #include <ascii-chat/buffer.h>
@@ -75,3 +85,5 @@ asciichat_error_t acip_packet_decrypt_payload(crypto_record_t *,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

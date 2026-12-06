@@ -1,7 +1,13 @@
+/**
+ * @weakgroup acds_signaling
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file acds/signaling.h
+ * @file
+ * @ingroup acds_signaling
  * @brief 🎬 WebRTC SDP/ICE signaling relay
  *
  * Relays SDP offers/answers and ICE candidates between session participants.
@@ -75,3 +81,5 @@ asciichat_error_t signaling_broadcast(sqlite3 *db,
                                       packet_type_t packet_type,
                                       const void *packet, size_t packet_len,
                                       const uint8_t *exclude_participant_id);
+
+/** @} */

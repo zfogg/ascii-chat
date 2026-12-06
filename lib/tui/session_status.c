@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup tui
+ */
+
+/**
+ * @weakgroup tui
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define TUI_SESSION_STATUS_STATUS_LINE_BUFFER_SIZE 512
@@ -459,3 +468,5 @@ void terminal_screen_logs_render_help(frame_buffer_t *output,
                          .footer = footer};
   (void)ui_help_menu_render(output, size, &menu);
 }
+
+/** @} */

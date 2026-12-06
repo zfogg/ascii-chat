@@ -6,9 +6,14 @@
 #include <ascii-chat/common/limits.h>
 #include <ascii-chat/otel.h>
 /**
- * @file yt_dlp.c
- * @brief yt-dlp stream URL extraction implementation
+ * @file
  * @ingroup media
+ * @brief yt-dlp stream URL extraction implementation
+ */
+
+/**
+ * @weakgroup media
+ * @{
  */
 
 #include <ascii-chat/asciichat_errno.h>
@@ -626,3 +631,5 @@ asciichat_error_t yt_dlp_extract_stream_url(const char *url,
   return yt_dlp_extract_stream_urls(url, yt_dlp_options, output_url,
                                     output_size, audio_url, sizeof(audio_url));
 }
+
+/** @} */

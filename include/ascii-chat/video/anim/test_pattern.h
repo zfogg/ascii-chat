@@ -1,3 +1,13 @@
+/**
+ * @weakgroup video
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup video
+ */
+
 #pragma once
 #include <ascii-chat/video/rgba/image.h>
 
@@ -23,3 +33,5 @@ void test_pattern_destroy(test_pattern_t *pattern);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

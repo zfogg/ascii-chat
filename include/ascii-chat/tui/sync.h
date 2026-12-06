@@ -1,3 +1,13 @@
+/**
+ * @weakgroup tui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup tui
+ */
+
 #pragma once
 
 #include <ascii-chat/asciichat_errno.h>
@@ -20,3 +30,5 @@ int ui_sync_output_fd(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

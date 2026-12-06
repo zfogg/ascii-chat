@@ -7,9 +7,14 @@
 #include <ascii-chat/otel.h>
 #include <ascii-chat/stats/runtime.h>
 /**
- * @file client_like.c
+ * @file
  * @ingroup session
  * @brief Shared initialization and teardown for client-like modes
+ */
+
+/**
+ * @weakgroup session
+ * @{
  */
 
 #include "../../client/audio.h"
@@ -1157,3 +1162,5 @@ session_client_like_run(const session_client_like_config_t *config) {
 cleanup:
   return client_like_cleanup_session(config, &state, result);
 }
+
+/** @} */

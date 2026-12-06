@@ -1,10 +1,15 @@
 /**
- * @file parser.c
- * @brief Man page template parsing and section extraction implementation
+ * @file
  * @ingroup options_manpage
+ * @brief Man page template parsing and section extraction implementation
  *
  * Parses man page templates to extract sections and detect their types
  * (AUTO-generated, MANUAL, or MERGE sections).
+ */
+
+/**
+ * @weakgroup options_manpage
+ * @{
  */
 
 /* Existing buffer budgets in bytes, including NUL for text storage. */
@@ -435,3 +440,5 @@ manpage_parser_find_section(const parsed_section_t *sections, size_t count,
 
   return NULL;
 }
+
+/** @} */

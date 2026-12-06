@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup wasm_bindings
+ */
+
+/**
+ * @weakgroup wasm_bindings
+ * @{
+ */
+
 #include "font.h"
 #include <ascii-chat/font.h>
 #include <options/options.h>
@@ -15,3 +25,5 @@ unsigned int get_font_default_size(int selection) {
   return (unsigned int)(matrix ? g_font_matrix_resurrected_size
                                : g_font_default_size);
 }
+
+/** @} */

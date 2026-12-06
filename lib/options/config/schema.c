@@ -1,7 +1,12 @@
 /**
- * @file schema.c
- * @brief Schema metadata registry for config file options
+ * @file
  * @ingroup options
+ * @brief Schema metadata registry for config file options
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -524,3 +529,5 @@ void config_schema_destroy(void) {
 
   g_schema_built = false;
 }
+
+/** @} */

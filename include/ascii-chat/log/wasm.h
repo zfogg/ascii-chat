@@ -1,7 +1,12 @@
 /**
- * @file log/wasm.h
+ * @weakgroup logging
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup logging
  * @brief WASM browser console logging API
- * @ingroup platform
  */
 
 #pragma once
@@ -39,3 +44,5 @@ int wasm_parse_log_level(const uint8_t *buf, size_t count);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

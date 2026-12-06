@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup session
+ */
+
+/**
+ * @weakgroup session
+ * @{
+ */
 
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define FRAME_SGR_PARAMETER_CAPACITY 16
@@ -298,3 +307,5 @@ frame_render_contract_encode(const acip_render_settings_t *settings,
   *length = sizeof(fields) + n;
   return ASCIICHAT_OK;
 }
+
+/** @} */

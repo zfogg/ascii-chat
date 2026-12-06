@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup mcp_server
+ */
+
+/**
+ * @weakgroup mcp_server
+ * @{
+ */
+
 #include "mcp.h"
 #include <ctoon.h>
 #include <stdio.h>
@@ -87,3 +97,5 @@ asciichat_error_t mcp_stdio_run(mcp_server_t *s) {
   mcp_jobs_reap(s, true);
   return ASCIICHAT_OK;
 }
+
+/** @} */

@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup video
+ */
+
+/**
+ * @weakgroup video
+ * @{
+ */
+
 #include <arm_sve.h>
 #include <ascii-chat/video/ascii/common.h>
 #include <ascii-chat/video/ascii/simd/cells.h>
@@ -65,3 +75,5 @@ void simd_luminance_sve(const uint8_t *rgb, uint8_t *out, size_t width) {
     x += process_count;
   }
 }
+
+/** @} */

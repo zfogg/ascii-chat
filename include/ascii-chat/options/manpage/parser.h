@@ -1,7 +1,12 @@
 /**
- * @file parser.h
- * @brief Man page template parsing and section extraction
+ * @weakgroup options_manpage
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options_manpage
+ * @brief Man page template parsing and section extraction
  *
  * This module handles parsing man page templates to extract sections
  * and metadata about their types (AUTO-generated, MANUAL, or MERGE sections).
@@ -115,3 +120,5 @@ manpage_parser_find_section(const parsed_section_t *sections, size_t count,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

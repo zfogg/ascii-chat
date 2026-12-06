@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file crypto/gpg/signing.h
- * @brief GPG message signing interface
+ * @file
  * @ingroup crypto
+ */
+
+/**
+ * @brief GPG message signing interface
  * @addtogroup crypto
  * @{
  *

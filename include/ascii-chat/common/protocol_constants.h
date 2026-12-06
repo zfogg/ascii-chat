@@ -1,12 +1,14 @@
 /**
+ * @file
+ * @ingroup protocol_constants
+ */
+
+/**
  * @defgroup protocol_constants Protocol Constants
- * @ingroup module_core
+ * @ingroup acip
  * @brief Protocol version, feature flags, compression, and frame constants
  *
- * @file protocol_constants.h
  * @brief Protocol version, features, compression, and frame flag constants
- * @ingroup protocol_constants
- * @addtogroup protocol_constants
  * @{
  */
 

@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup keys
+ */
+
+/**
+ * @weakgroup keys
+ * @{
+ */
+
 #include <ascii-chat/crypto/rekey.h>
 #include <ascii-chat/util/endian.h>
 #include <sodium.h>
@@ -249,3 +259,5 @@ void crypto_rekey_session_cleanup(crypto_rekey_session_t *s) {
     crypto_rekey_abort(s->security->crypto);
   sodium_memzero(s, sizeof(*s));
 }
+
+/** @} */

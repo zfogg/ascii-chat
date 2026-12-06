@@ -1,10 +1,15 @@
 /**
- * @file common.c
+ * @file
  * @ingroup options
  * @brief Common utilities and helpers for option parsing
  *
  * Shared helper functions, validators, and global variables used by all
  * option parsing modules (client.c, server.c, mirror.c).
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -769,3 +774,5 @@ void print_project_links(FILE *desc) {
       desc, "🔗 %s\n",
       colored_string(LOG_COLOR_GREY, "https://github.com/zfogg/ascii-chat"));
 }
+
+/** @} */

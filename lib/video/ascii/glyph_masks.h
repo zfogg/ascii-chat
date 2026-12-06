@@ -1,5 +1,15 @@
+/**
+ * @weakgroup video
+ * @{
+ */
+
 /* Coverage masks generated from DejaVu Sans Mono 2.37 at 24 px.
  * See DEJAVU-LICENSE for the font license. */
+/**
+ * @file
+ * @ingroup video
+ */
+
 #pragma once
 #include <stdint.h>
 // clang-format off
@@ -199,3 +209,5 @@ static const uint8_t glyph_masks_fine[95][64] = {
 };
 // clang-format on
 #define GLYPH_MASK_MAX_SUM 1310
+
+/** @} */

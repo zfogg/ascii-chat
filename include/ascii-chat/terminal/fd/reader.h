@@ -1,5 +1,10 @@
 /**
- * @file terminal/fd/reader.h
+ * @weakgroup terminal_fd
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup terminal_fd
  * @brief Read ANSI ASCII frames from file descriptor, chunked by height
  *
@@ -61,3 +66,5 @@ void terminal_fd_reader_destroy(terminal_fd_reader_t *reader);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

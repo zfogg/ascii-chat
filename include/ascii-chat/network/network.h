@@ -1,12 +1,14 @@
 /**
+ * @file
+ * @ingroup network
+ */
+
+/**
  * @defgroup network Network Module
  * @ingroup module_network
  * @brief 🌐 Core network I/O operations with timeout support
  *
- * @file network/network.h
  * @brief 🌐 Core network I/O operations with timeout support
- * @ingroup network
- * @addtogroup network
  * @{
  *
  * This module provides fundamental network I/O operations including socket

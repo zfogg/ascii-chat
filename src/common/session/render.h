@@ -1,5 +1,10 @@
 /**
- * @file session/render.h
+ * @weakgroup session
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup session
  * @brief Centralized render loop abstraction for all display modes
  *
@@ -216,3 +221,5 @@ asciichat_error_t session_render_loop(
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

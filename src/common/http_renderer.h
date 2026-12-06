@@ -1,3 +1,13 @@
+/**
+ * @weakgroup http_api
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup http_api
+ */
+
 #pragma once
 
 #include <ascii-chat/common.h>
@@ -183,3 +193,5 @@ void http_renderer_job_wait(http_renderer_job_t *job);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

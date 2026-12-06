@@ -1,5 +1,6 @@
 /**
- * @file webcam_wasm.c
+ * @file
+ * @ingroup webcam
  * @brief WebAssembly (browser) webcam capture backend
  *
  * This module provides webcam access in WebAssembly builds by bridging the
@@ -11,7 +12,6 @@
  * - Converts RGBA to RGB24 in C
  * - Runs frame capture on the main thread (browser requirement)
  *
- * @ingroup webcam
  */
 
 // clang-format off

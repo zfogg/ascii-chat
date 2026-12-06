@@ -1,3 +1,13 @@
+/**
+ * @weakgroup consensus
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup consensus
+ */
+
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/sizes.h>
 #pragma once
@@ -126,3 +136,5 @@ void consensus_handoff_host_lost(consensus_handoff_t *state,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

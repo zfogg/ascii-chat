@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file crypto/gpg/openpgp.h
- * @brief OpenPGP (RFC 4880) packet format parser
+ * @file
  * @ingroup crypto
+ */
+
+/**
+ * @brief OpenPGP (RFC 4880) packet format parser
  * @addtogroup crypto
  * @{
  *

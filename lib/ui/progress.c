@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup module_ui
+ */
+
+/**
+ * @weakgroup module_ui
+ * @{
+ */
+
 #include <ascii-chat/ui/progress.h>
 #include <ascii-chat/util/string.h>
 #include <libplatform/terminal.h>
@@ -62,3 +72,5 @@ void ui_spinner_render(frame_buffer_t *out, int row, int col,
                                                                         : "."));
   }
 }
+
+/** @} */

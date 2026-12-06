@@ -1,11 +1,16 @@
 /**
- * @file lib/debug/named.c
- * @brief Named object registry for debugging
+ * @file
  * @ingroup debug_util
+ * @brief Named object registry for debugging
  *
  * Provides a centralized registry for naming any addressable resource.
  * Uses uthash for O(1) lookup by uintptr_t key.
  * Rwlock protects the hash table with minimal critical section.
+ */
+
+/**
+ * @weakgroup debug_util
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -927,3 +932,5 @@ void named_print_hash_stats(void) {
   rwlock_rdunlock(&g_named_registry.entries_lock);
   log_plain("Named registry: entries=%zu buckets=%zu", entries, buckets);
 }
+
+/** @} */

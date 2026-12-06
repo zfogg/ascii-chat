@@ -1,7 +1,12 @@
+/**
+ * @weakgroup debug_util
+ * @{
+ */
+
 #pragma once
-/** @file stats.h
- * @brief Statistics worker for error totals and memory reports. Signal handlers
- * may only request a report.
+/**
+ * @file
+ * @ingroup debug_util
  */
 #include <ascii-chat/common/error_codes.h>
 #include <stdbool.h>
@@ -26,3 +31,5 @@ void debug_stats_poll(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

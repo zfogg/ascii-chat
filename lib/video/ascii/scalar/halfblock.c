@@ -1,3 +1,8 @@
+/**
+ * @file
+ * @ingroup video
+ */
+
 #include <ascii-chat/video/ascii/render/render.h>
 #include <ascii-chat/video/ascii/scalar/halfblock.h>
 

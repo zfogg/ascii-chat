@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup quic_transport
+ */
+
+/**
+ * @weakgroup quic_transport
+ * @{
+ */
+
 #include "worker.h"
 
 #include <ascii-chat/common.h>
@@ -140,3 +150,5 @@ asciichat_error_t quic_worker_stop(quic_worker_t **worker) {
   *worker = NULL;
   return result;
 }
+
+/** @} */

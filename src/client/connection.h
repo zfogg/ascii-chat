@@ -1,3 +1,13 @@
+/**
+ * @weakgroup client_connection
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup client_connection
+ */
+
 #pragma once
 
 #include "connection.h"
@@ -18,3 +28,5 @@ void client_connection_request_stop(client_connection_t *connection);
 asciichat_error_t client_connection_stop(client_connection_t *connection);
 asciichat_error_t client_connection_destroy(client_connection_t **connection);
 asciichat_error_t client_connection_checkpoint(const char *stage);
+
+/** @} */

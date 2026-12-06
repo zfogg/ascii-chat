@@ -1,5 +1,10 @@
 /**
- * @file util/image.h
+ * @weakgroup util
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup util
  * @brief 🖼️ Safe overflow-checked buffer size calculations for images and video
  * frames
@@ -101,3 +106,5 @@ asciichat_error_t image_validate_buffer_size(size_t requested_size);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

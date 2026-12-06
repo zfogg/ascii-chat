@@ -1,7 +1,12 @@
 /**
- * @file strings.h
- * @brief Centralized enum and mode string conversion API
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Centralized enum and mode string conversion API
  *
  * Single source of truth for all enum/mode ↔ string conversions.
  * Use these functions instead of hardcoded string literals.
@@ -94,3 +99,5 @@ const char *asciichat_suggest_enum_value(const char *option_name,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

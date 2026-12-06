@@ -1,7 +1,12 @@
 /**
- * @file examples.h
- * @brief EXAMPLES section generator for man pages
+ * @weakgroup options_manpage
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options_manpage
+ * @brief EXAMPLES section generator for man pages
  *
  * Generates the EXAMPLES section from example descriptors showing
  * common usage patterns.
@@ -42,3 +47,5 @@ void manpage_content_free_examples(char *content);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

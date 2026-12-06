@@ -1,8 +1,11 @@
 /**
- * @file tooling/query/query.h
+ * @file
+ * @ingroup query_tool
+ */
+
+/**
  * @brief Runtime variable query tool API for debug builds
- * @ingroup query
- * @addtogroup query
+ * @addtogroup query_tool
  * @{
  *
  * This header provides the public C API for the query tool, which enables

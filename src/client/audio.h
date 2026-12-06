@@ -1,5 +1,10 @@
 /**
- * @file client/audio.h
+ * @weakgroup client_audio
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup client_audio
  * @brief ascii-chat Client Audio Processing Management Interface
  *
@@ -264,3 +269,5 @@ int audio_decode_opus(client_connection_t *connection, const uint8_t *opus_data,
 audio_context_t *audio_get_context(void);
 
 asciichat_error_t audio_connection_init(client_connection_t *connection);
+
+/** @} */

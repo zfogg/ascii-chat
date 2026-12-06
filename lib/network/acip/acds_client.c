@@ -7,9 +7,9 @@
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/sizes.h>
 /**
- * @file network/acip/client.c
+ * @file
+ * @ingroup acds_client
  * @brief ACIP client-side protocol implementation
- * @ingroup acip
  *
  * Provides client-side ACIP protocol implementation for:
  * - Session discovery and management
@@ -18,6 +18,11 @@
  *
  * ACIP (ascii-chat IP Protocol) is the wire protocol for session
  * discovery and WebRTC signaling. ACDS is the reference server implementation.
+ */
+
+/**
+ * @weakgroup acds_client
+ * @{
  */
 
 #include <ascii-chat/buffer.h>
@@ -652,3 +657,5 @@ asciichat_error_t acds_transport_metadata_decode(const void *data,
   url[size] = 0;
   return ASCIICHAT_OK;
 }
+
+/** @} */

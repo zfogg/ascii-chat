@@ -1,5 +1,11 @@
 /**
- * @file log/io.h
+ * @weakgroup logging
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup logging
  * @brief Capture stdout/stderr and redirect to logging system
  *
  * Provides functions and macros to capture stdout and stderr output
@@ -108,3 +114,5 @@ void log_io_stop(log_io_t capture, const char *prefix);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

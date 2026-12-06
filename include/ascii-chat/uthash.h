@@ -1,7 +1,12 @@
 /**
- * @file uthash/uthash.h
+ * @weakgroup module_data_structures
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup module_data_structures
  * @brief #️⃣ Wrapper for uthash.h with ascii-chat customizations
- * @ingroup util
  *
  * This header wraps the upstream uthash.h with ascii-chat specific
  * customizations:
@@ -126,3 +131,5 @@ extern "C" {
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup tui
+ */
+
+/**
+ * @weakgroup tui
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define TUI_INPUT_MESSAGE_BUFFER_SIZE 512
@@ -894,3 +903,5 @@ asciichat_error_t ui_input_media_take(char *output, size_t capacity) {
   input_unlock();
   return result;
 }
+
+/** @} */

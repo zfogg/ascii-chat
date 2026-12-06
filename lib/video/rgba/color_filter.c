@@ -1,7 +1,12 @@
 /**
- * @file video/color_filter.c
+ * @file
+ * @ingroup video_frame
  * @brief Monochromatic color filter implementation for video frames
- * @ingroup video
+ */
+
+/**
+ * @weakgroup video_frame
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -456,3 +461,5 @@ char *rainbow_render_ansi_at(const char *ansi_string, float time_seconds) {
 
   return new_result;
 }
+
+/** @} */

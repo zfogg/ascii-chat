@@ -1,10 +1,13 @@
 #pragma once
 
 /**
- * @file tui/update_banner.h
+ * @file
+ * @ingroup tui
+ */
+
+/**
  * @brief Update available prompt screen shown after splash
- * @ingroup session
- * @addtogroup session
+ * @addtogroup tui
  * @{
  *
  * Provides a blocking prompt screen that shows when a new version of ascii-chat

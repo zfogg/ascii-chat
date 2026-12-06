@@ -1,8 +1,11 @@
 /**
- * @file ui/fps_counter.h
+ * @file
+ * @ingroup module_ui
+ */
+
+/**
  * @brief ⏱️ FPS counter for measuring output write throughput
- * @ingroup session
- * @addtogroup session
+ * @addtogroup module_ui
  * @{
  *
  * Provides a rolling-window FPS counter that measures the actual throughput

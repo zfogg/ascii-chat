@@ -1,7 +1,12 @@
 /**
- * @file crypto/gpg/openpgp.c
- * @brief OpenPGP (RFC 4880) packet format parser implementation
+ * @file
  * @ingroup crypto
+ * @brief OpenPGP (RFC 4880) packet format parser implementation
+ */
+
+/**
+ * @weakgroup crypto
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -1017,3 +1022,5 @@ openpgp_parse_armored_seckey(const char *armored_text,
 
   return ASCIICHAT_OK;
 }
+
+/** @} */

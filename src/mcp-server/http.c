@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup mcp_server
+ */
+
+/**
+ * @weakgroup mcp_server
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define MCP_SERVER_HTTP_ORIGIN_BUFFER_SIZE 2048
@@ -314,3 +323,5 @@ asciichat_error_t mcp_http_run(mcp_server_t *s) {
   mcp_jobs_reap(s, true);
   return ASCIICHAT_OK;
 }
+
+/** @} */

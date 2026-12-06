@@ -1,10 +1,15 @@
 /**
- * @file merger.c
- * @brief Man page content merging and orchestration
+ * @file
  * @ingroup options_manpage
+ * @brief Man page content merging and orchestration
  *
  * Orchestrates the man page generation pipeline and handles intelligent
  * merging of auto-generated content with manual sections.
+ */
+
+/**
+ * @weakgroup options_manpage
+ * @{
  */
 
 /* Existing buffer budgets in bytes, including NUL for text storage. */
@@ -204,3 +209,5 @@ void manpage_merger_free_content(char *content) {
     SAFE_FREE(content);
   }
 }
+
+/** @} */

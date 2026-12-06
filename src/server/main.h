@@ -1,5 +1,10 @@
 /**
- * @file server/main.h
+ * @weakgroup server_main
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup server_main
  * @brief ascii-chat Server Mode Entry Point Header
  *
@@ -239,3 +244,5 @@ typedef struct server_context_t {
  * @endcode
  */
 int server_main(void);
+
+/** @} */

@@ -1,4 +1,10 @@
 /**
+ * @defgroup server_render Server Rendering
+ * @ingroup module_server
+ * @brief Server-side video rendering and frame distribution.
+ */
+
+/**
  * @page topic_server_render Render Threads
  * @ingroup module_server
  * @ingroup server_render

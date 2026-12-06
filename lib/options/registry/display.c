@@ -1,13 +1,18 @@
 /**
- * @file display.c
- * @brief Display layout and rendering options
+ * @file
  * @ingroup options
+ * @brief Display layout and rendering options
  *
  * Options for controlling rendering modes, palettes, color filters,
  * framerate, and snapshot mode.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 #include <ascii-chat/util/string.h>
@@ -483,3 +488,5 @@ const registry_entry_t g_display_entries[] = {
      NULL},
 
     REGISTRY_TERMINATOR()};
+
+/** @} */

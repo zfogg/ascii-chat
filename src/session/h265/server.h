@@ -1,7 +1,13 @@
+/**
+ * @weakgroup session
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file session/h265/server.h
+ * @file
+ * @ingroup session
  * @brief Server-side H.265 decoding pipeline for multi-client streams
  *
  * The server maintains a separate H.265 decoder for each connected client.
@@ -87,3 +93,5 @@ void h265_server_remove_client(h265_server_context_t *ctx, uint32_t client_id);
 void h265_server_client_get_stats(h265_server_client_t *client,
                                   uint64_t *total_frames, uint64_t *keyframes,
                                   uint16_t *last_width, uint16_t *last_height);
+
+/** @} */

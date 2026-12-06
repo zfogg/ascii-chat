@@ -1,7 +1,12 @@
 /**
- * @file categories.h
- * @brief Extern declarations for all category entry arrays
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Extern declarations for all category entry arrays
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
@@ -32,3 +37,5 @@ extern const registry_entry_t g_debug_entries[];
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

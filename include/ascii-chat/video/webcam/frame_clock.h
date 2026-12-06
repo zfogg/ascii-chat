@@ -1,3 +1,13 @@
+/**
+ * @weakgroup webcam
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup webcam
+ */
+
 #pragma once
 
 #include <stdbool.h>
@@ -53,3 +63,5 @@ static inline uint64_t webcam_frame_clock_age(webcam_frame_clock_t *clock,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

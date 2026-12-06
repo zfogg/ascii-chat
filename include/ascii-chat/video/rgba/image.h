@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file video/image.h
+ * @file
+ * @ingroup video_frame
+ */
+
+/**
  * @brief Image Data Structures and Operations
- * @ingroup video
  * @addtogroup video
  * @{
  *

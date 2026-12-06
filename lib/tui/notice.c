@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup tui
+ */
+
+/**
+ * @weakgroup tui
+ * @{
+ */
+
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/key_identity/display.h>
 #include <ascii-chat/tui/controller.h>
@@ -591,3 +601,5 @@ void ui_notice_flush_snapshot(int fd, const void *data) {
 }
 
 void ui_notice_dismiss(void) { ui_controller_remove(UI_SCREEN_NOTICE); }
+
+/** @} */

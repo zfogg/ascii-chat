@@ -1,3 +1,13 @@
+/**
+ * @weakgroup server_client
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup server_client
+ */
+
 #pragma once
 #include "client.h"
 #include <ascii-chat/network/acip/server.h>
@@ -21,3 +31,5 @@ void server_send_video(client_info_t *, acip_frame_workspace_t *, const char *,
                        size_t, uint32_t, uint32_t, int,
                        const acip_render_settings_t *);
 asciichat_error_t server_send_audio(client_info_t *, const void *, size_t);
+
+/** @} */

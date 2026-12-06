@@ -1,7 +1,10 @@
 /**
- * @file session/display.h
- * @brief 🖥️ Unified terminal display abstraction for session-based rendering
+ * @file
  * @ingroup session
+ */
+
+/**
+ * @brief 🖥️ Unified terminal display abstraction for session-based rendering
  * @addtogroup session
  * @{
  *

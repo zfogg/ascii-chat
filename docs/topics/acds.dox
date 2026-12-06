@@ -23,6 +23,12 @@
  */
 
 /**
+ * @defgroup acds_protocol ACDS Wire Protocol
+ * @ingroup module_acds
+ * @brief Discovery packet formats, limits, and protocol dispatch interfaces.
+ */
+
+/**
  * @defgroup acds_database ACDS Database
  * @ingroup module_acds
  * @brief 💾 SQLite-based session management

@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup audio
+ */
+
+/**
+ * @weakgroup audio
+ * @{
+ */
+
 #include <ascii-chat/audio/mixer.h>
 #include <ascii-chat/audio/processor.h>
 #include <ascii-chat/common.h>
@@ -341,3 +351,5 @@ void audio_processor_destroy(audio_processor_t *p) {
   p->spectral_left = NULL;
   SAFE_FREE(p);
 }
+
+/** @} */

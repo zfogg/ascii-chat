@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup wasm_bindings
+ */
+
+/**
+ * @weakgroup wasm_bindings
+ * @{
+ */
+
 #include <ascii-chat/crypto/policy.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/network/acip/prepare.h>
@@ -288,3 +298,5 @@ asciichat_error_t browser_session_security_output(browser_session_t *peer,
 double browser_session_security_epoch(browser_session_t *peer) {
   return peer ? browser_transport_security_epoch(peer->browser) : -1;
 }
+
+/** @} */

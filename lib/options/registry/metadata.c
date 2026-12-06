@@ -1,13 +1,18 @@
 /**
- * @file metadata.c
- * @brief Static metadata arrays for option completions and validation
+ * @file
  * @ingroup options
+ * @brief Static metadata arrays for option completions and validation
  *
  * Centralizes all enum values, descriptions, numeric ranges, and example arrays
  * used by option completions and help text generation.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 #include <ascii-chat/log/log.h>
@@ -224,3 +229,5 @@ const char *g_seek_examples[] = {"0", "60", "3:45", NULL};
 const char *g_completion_shell_values[] = {
     OPT_COMPLETION_SHELL_BASH, OPT_COMPLETION_SHELL_FISH,
     OPT_COMPLETION_SHELL_ZSH, OPT_COMPLETION_SHELL_POWERSHELL, NULL};
+
+/** @} */

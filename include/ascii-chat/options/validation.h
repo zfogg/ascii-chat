@@ -1,7 +1,10 @@
 /**
- * @file options/validation.h
- * @brief Validation functions for options parsing
+ * @file
  * @ingroup options
+ */
+
+/**
+ * @brief Validation functions for options parsing
  * @addtogroup options
  * @{
  *

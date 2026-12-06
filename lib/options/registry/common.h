@@ -1,7 +1,7 @@
 /**
- * @file common.h
- * @brief Shared structures and macros for registry implementation
+ * @file
  * @ingroup options
+ * @brief Shared structures and macros for registry implementation
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026

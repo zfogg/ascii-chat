@@ -1,5 +1,10 @@
 /**
- * @file client/keepalive.h
+ * @weakgroup client_keepalive
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup client_keepalive
  * @brief ascii-chat Client Connection Keepalive Management Interface
  *
@@ -37,3 +42,5 @@ void keepalive_stop_thread(client_connection_t *connection);
  * @ingroup client_keepalive
  */
 bool keepalive_thread_exited(client_connection_t *connection);
+
+/** @} */

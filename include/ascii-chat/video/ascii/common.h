@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file video/ascii/common.h
- * @brief SIMD-optimized ASCII conversion interface
+ * @file
  * @ingroup video
+ */
+
+/**
+ * @brief SIMD-optimized ASCII conversion interface
  * @addtogroup video
  * @{
  *

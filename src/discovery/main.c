@@ -7,8 +7,8 @@
 #include <ascii-chat/stats/runtime.h>
 #include <ascii-chat/tui/input.h>
 /**
- * @file discovery/main.c
- * @ingroup discovery_main
+ * @file
+ * @ingroup discovery
  * @brief ascii-chat Discovery Mode Entry Point
  *
  * Discovery mode enables zero-configuration video chat where participants
@@ -37,6 +37,11 @@
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
  * @version 1.0
+ */
+
+/**
+ * @weakgroup discovery
+ * @{
  */
 
 #include <ascii-chat/tui/notice.h>
@@ -1241,3 +1246,5 @@ int discovery_main(void) {
   mutex_destroy(&ui.mutex);
   return (session_result == ASCIICHAT_OK) ? 0 : (int)session_result;
 }
+
+/** @} */

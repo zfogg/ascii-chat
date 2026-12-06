@@ -1,4 +1,10 @@
 /**
+ * @defgroup packet_types Packet Types
+ * @ingroup acip
+ * @brief ACIP packet structures and identifiers.
+ */
+
+/**
  * @page topic_packet_types ACIP Packet Types
  * @ingroup module_network
  * @brief The current packet families and their dispatch rules.

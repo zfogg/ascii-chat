@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup quic_transport
+ */
+
+/**
+ * @weakgroup quic_transport
+ * @{
+ */
+
 #include "datagram.h"
 
 #include <ascii-chat/buffer.h>
@@ -210,3 +220,5 @@ asciichat_error_t quic_datagram_read(quic_datagram_reader_t *reader,
   }
   return ASCIICHAT_OK;
 }
+
+/** @} */

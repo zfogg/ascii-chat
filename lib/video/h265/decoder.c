@@ -6,8 +6,14 @@
  * `frame`, `packet`, `parser` here instead of scattering it across globals.
  * Initialization establishes the handles and sizes; teardown must release any
  * allocation, lock, thread, or callback context recorded in those fields.
- * @file video/h265/decoder.c
+ * @file
+ * @ingroup video
  * @brief FFmpeg HEVC decoder for ASCII art frames
+ */
+
+/**
+ * @weakgroup video
+ * @{
  */
 
 #include <ascii-chat/common.h>
@@ -409,3 +415,5 @@ asciichat_error_t video_rgb_decode(video_rgb_decoder_t **decoder,
                      avcodec_get_name(id), status);
   return ASCIICHAT_OK;
 }
+
+/** @} */

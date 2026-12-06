@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup crypto
+ */
+
+/**
+ * @weakgroup crypto
+ * @{
+ */
+
 #include <ascii-chat/crypto/policy.h>
 #include <ascii-chat/network/packet/packet.h>
 
@@ -35,3 +45,5 @@ asciichat_error_t crypto_policy_check_mode(bool transport_secure, bool encrypt,
     return SET_ERRNO(ERROR_CRYPTO, "Server disabled ACIP encryption");
   return ASCIICHAT_OK;
 }
+
+/** @} */

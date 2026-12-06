@@ -1,7 +1,12 @@
 /**
- * @file usage.h
- * @brief USAGE section generator for man pages
+ * @weakgroup options_manpage
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options_manpage
+ * @brief USAGE section generator for man pages
  *
  * Generates the USAGE section from usage descriptors showing
  * different ways to invoke the program.
@@ -42,3 +47,5 @@ void manpage_content_free_usage(char *content);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup video
+ */
+
+/**
+ * @weakgroup video
+ * @{
+ */
+
 // Instantiated in each architecture's color.c with that ISA's compile flags.
 #include "vector.h"
 
@@ -108,3 +118,5 @@ size_t FN(simd_run_)(const uint32_t *glyph, const uint32_t *fg,
   }
   return i < count ? i : count;
 }
+
+/** @} */

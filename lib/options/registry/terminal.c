@@ -1,13 +1,18 @@
 /**
- * @file terminal.c
- * @brief Terminal display options
+ * @file
  * @ingroup options
+ * @brief Terminal display options
  *
  * Options for controlling terminal dimensions, color modes, UTF-8 support,
  * and terminal capabilities.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 #include <ascii-chat/tui/too_small.h>
@@ -175,3 +180,5 @@ const registry_entry_t g_terminal_entries[] = {
      NULL},
 
     REGISTRY_TERMINATOR()};
+
+/** @} */

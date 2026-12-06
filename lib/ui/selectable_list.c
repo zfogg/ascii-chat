@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup module_ui
+ */
+
+/**
+ * @weakgroup module_ui
+ * @{
+ */
+
 #include <ascii-chat/ui/selectable_list.h>
 #include <ascii-chat/ui/viewport.h>
 
@@ -27,3 +37,5 @@ void ui_selectable_list_move(ui_selectable_list_t *list, int count, int rows,
   list->selected += delta;
   ui_selectable_list_keep_visible(list, count, rows);
 }
+
+/** @} */

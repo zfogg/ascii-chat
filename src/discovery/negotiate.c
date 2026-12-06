@@ -1,7 +1,12 @@
 /**
- * @file discovery/negotiate.c
- * @brief Host negotiation logic for discovery mode
+ * @file
  * @ingroup discovery
+ * @brief Host negotiation logic for discovery mode
+ */
+
+/**
+ * @weakgroup discovery
+ * @{
  */
 
 #include "negotiate.h"
@@ -121,3 +126,5 @@ asciichat_error_t negotiate_determine_result(negotiate_ctx_t *ctx) {
   ctx->state = NEGOTIATE_STATE_COMPLETE;
   return ASCIICHAT_OK;
 }
+
+/** @} */

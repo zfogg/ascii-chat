@@ -1,3 +1,13 @@
+/**
+ * @weakgroup media
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup media
+ */
+
 #pragma once
 #include <ascii-chat/asciichat_errno.h>
 #include <stddef.h>
@@ -14,3 +24,5 @@ asciichat_error_t media_input_normalize(const char *text, char *output,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,3 +1,13 @@
+/**
+ * @weakgroup tui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup tui
+ */
+
 #pragma once
 
 #include <ascii-chat/asciichat_errno.h>
@@ -24,3 +34,5 @@ void render_progress_destroy(render_progress_t *progress);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

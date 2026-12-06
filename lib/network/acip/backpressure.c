@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup acip
+ */
+
+/**
+ * @weakgroup acip
+ * @{
+ */
+
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/network/acip/backpressure.h>
@@ -825,3 +835,5 @@ bool acip_outbound_needs_keyframe(acip_transport_t *transport, uint16_t type,
   mutex_unlock(&out->mutex);
   return true;
 }
+
+/** @} */

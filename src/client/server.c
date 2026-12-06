@@ -3,7 +3,7 @@
 #include <ascii-chat/otel.h>
 #include <ascii-chat/stats/runtime.h>
 /**
- * @file client/server.c
+ * @file
  * @ingroup client_connection
  * @brief 🌐 Client connection manager: TCP connection, reconnection with
  * exponential backoff, and thread-safe transmission
@@ -57,6 +57,11 @@
  * @author Zachary Fogg <me@zfo.gg>
  * @date 2025
  * @version 2.0
+ */
+
+/**
+ * @weakgroup client_connection
+ * @{
  */
 
 #include <ascii-chat/tui/notice.h>
@@ -748,3 +753,5 @@ threaded_send_client_join_packet(client_connection_t *connection,
   }
   return send_result;
 }
+
+/** @} */

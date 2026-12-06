@@ -1,7 +1,12 @@
 /**
- * @file powershell.h
- * @brief PowerShell completion generator
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief PowerShell completion generator
  */
 
 #pragma once
@@ -21,3 +26,5 @@ asciichat_error_t completions_generate_powershell(FILE *output);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,7 +1,7 @@
 /**
- * @file help.c
- * @brief Help text generation and formatting for options
+ * @file
  * @ingroup options
+ * @brief Help text generation and formatting for options
  *
  * Implements all help/usage text generation functions including
  * programmatic section printers and unified help output.

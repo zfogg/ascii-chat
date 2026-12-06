@@ -1,7 +1,12 @@
 /**
- * @file merger.h
- * @brief Man page content merging and orchestration
+ * @weakgroup options_manpage
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options_manpage
+ * @brief Man page content merging and orchestration
  *
  * This module orchestrates the complete man page generation pipeline:
  * 1. Load resources (template and content files)
@@ -138,3 +143,5 @@ void manpage_merger_free_content(char *content);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

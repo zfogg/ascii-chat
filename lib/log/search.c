@@ -4,11 +4,17 @@
 
 #include <ascii-chat/otel.h>
 /**
- * @file log/search.c
+ * @file
+ * @ingroup logging
  * @brief Interactive search filtering implementation
  *
  * Implements vim-style `/` search functionality for terminal screens.
  * Supports full /pattern/flags syntax with real-time filtering.
+ */
+
+/**
+ * @weakgroup logging
+ * @{
  */
 
 #include "ascii-chat/common.h"
@@ -1045,3 +1051,5 @@ const char *log_search_get_input_buffer(void) {
 bool log_search_get_case_insensitive(void) {
   return g_search_state.case_insensitive;
 }
+
+/** @} */

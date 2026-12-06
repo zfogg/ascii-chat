@@ -1,3 +1,13 @@
+/**
+ * @weakgroup tui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup tui
+ */
+
 #pragma once
 
 #include <libplatform/keyboard.h>
@@ -18,3 +28,5 @@ bool ui_errno_stacks_handle_key(keyboard_key_t key);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

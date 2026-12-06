@@ -10,11 +10,13 @@
 #pragma once
 
 /**
- * @file network/acip/acds_client.h
+ * @file
+ * @ingroup acds_client acip
+ */
+
+/**
  * @brief ACIP client-side protocol library and ACDS client connection API
- * @ingroup acip
  * @addtogroup acds_client
- * @ingroup module_acds
  * @{
  *
  * If you are writing a client, this is the moment where a human-readable
@@ -142,32 +144,12 @@ extern "C" {
 // ============================================================================
 
 // Forward declaration of callback type from parallel_connect.h
+/** @ingroup network */
 typedef bool (*parallel_connect_should_exit_fn)(void *user_data);
 
 /**
- * @brief acds client config is intentionally a small, concrete record. Fields
- * such as `server_port`, `timeout_ms`, `security_policy`, `identity_key` give
- * callers the identity and current value they need. It is normally borrowed
- * from, or owned by, the surrounding subsystem—not independently managed.
- * @brief acds client keeps the values that move through the subsystem:
- * `config`, `connected`, `transport`, `connection`. Some members are pointers
- * into caller- or subsystem-owned memory, so lifetime follows the API that
- * populated them rather than the struct copy itself.
- * @brief Session creation request parameters
- * @brief Values returned after ACDS creates a session. The expiry timestamp
- * tells the caller how long the discovery record remains valid; the identifier
- * and endpoint details are copied into connection state before this temporary
- * result is released.
- * @brief Session join parameters
- * @brief Outcome of an ACDS join request. `success` controls whether the
- * session type, server port, and error fields are meaningful; callers inspect
- * the response, copy endpoint details they need, and discard the temporary
- * result.
- * @brief Result returned by ACDS for a session-string lookup. `found` gates the
- * remaining fields; capabilities, participant counts, password/verification
- * requirements, and creation/expiry timestamps describe the session a client
- * may join.
- * @brief ACDS client connection configuration
+ * @brief ACDS endpoint, timeout, peer verification policy, and caller identity.
+ * @ingroup acds_client
  */
 typedef struct {
   char server_address[HOSTNAME_BUFFER_SIZE]; ///< ACDS server address (e.g.,
@@ -187,7 +169,9 @@ typedef struct {
 } acds_client_config_t;
 
 /**
- * @brief ACDS client connection handle
+ * @brief State for an authenticated ACDS connection.
+ * @details Borrowed members follow the lifetime of their connection owner.
+ * @ingroup acds_client
  */
 typedef struct {
   acds_client_config_t config;
@@ -229,6 +213,7 @@ void acds_client_disconnect(acds_client_t *client);
 
 /**
  * @brief Session creation request parameters
+ * @ingroup acds_client
  */
 typedef struct {
   uint8_t identity_pubkey[ED25519_PUBLIC_KEY_SIZE];  ///< Ed25519 public key
@@ -253,7 +238,8 @@ typedef struct {
 } acds_session_create_params_t;
 
 /**
- * @brief Session creation result
+ * @brief Generated session identifier and the expiry time of its discovery record.
+ * @ingroup acds_client
  */
 typedef struct {
   char session_string[ACIP_MAX_SESSION_STRING_LEN +
@@ -283,6 +269,7 @@ acds_session_create(acds_client_t *client,
  * NOTE: Does NOT include server connection information (IP/port).
  * Server address is only revealed after successful authentication via
  * acds_session_join().
+ * @ingroup acds_client
  */
 typedef struct {
   bool found;                                   ///< Session exists
@@ -316,6 +303,7 @@ asciichat_error_t acds_session_lookup(acds_client_t *client,
 
 /**
  * @brief Session join parameters
+ * @ingroup acds_client
  */
 typedef struct {
   const char *session_string;                        ///< Session to join
@@ -332,6 +320,7 @@ typedef struct {
  *
  * Server connection information is ONLY included after successful
  * authentication. This prevents IP address leakage to unauthenticated clients.
+ * @ingroup acds_client
  */
 typedef struct {
   bool success;                            ///< Join succeeded
@@ -460,6 +449,7 @@ bool acds_validate_timestamp(uint64_t timestamp_ms, uint32_t window_seconds);
  */
 void acds_client_config_init_defaults(acds_client_config_t *config);
 
+/** @ingroup acds_client */
 #define ACDS_TRANSPORT_METADATA_MAX 521
 /* ACQT v1 is optional. An absent extension decodes to no advertised endpoints.
  */

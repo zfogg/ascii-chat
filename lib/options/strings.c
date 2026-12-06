@@ -1,7 +1,7 @@
 /**
- * @file strings.c
- * @brief Centralized enum and mode string conversion - single source of truth
+ * @file
  * @ingroup options
+ * @brief Centralized enum and mode string conversion - single source of truth
  *
  * This module provides bidirectional conversion between enums and strings:
  * - Mode enum ↔ mode string ("server", "client", "mirror", etc.)
@@ -9,6 +9,11 @@
  * - Fuzzy matching suggestions via levenshtein distance
  *
  * All mode and enum string conversions should use this module.
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 /* Existing buffer budgets in bytes, including NUL for text storage. */
@@ -215,3 +220,5 @@ const char *asciichat_suggest_enum_value(const char *option_name,
       options_registry_get_enum_values(option_name, NULL, &value_count);
   return values ? levenshtein_find_similar(input, values) : NULL;
 }
+
+/** @} */

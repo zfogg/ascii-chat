@@ -1,3 +1,13 @@
+/**
+ * @weakgroup keys
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup keys
+ */
+
 #pragma once
 #include <ascii-chat/crypto/record.h>
 #include <ascii-chat/util/time.h>
@@ -57,3 +67,5 @@ void crypto_rekey_session_cleanup(crypto_rekey_session_t *);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

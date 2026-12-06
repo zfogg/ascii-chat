@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file crypto/ssh_agent.h
- * @brief 🔑 SSH agent interface for signing operations
+ * @file
  * @ingroup crypto
+ */
+
+/**
+ * @brief 🔑 SSH agent interface for signing operations
  * @addtogroup crypto
  * @{
  *

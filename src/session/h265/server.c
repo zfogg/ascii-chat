@@ -1,6 +1,12 @@
 /**
- * @file session/h265/server.c
+ * @file
+ * @ingroup session
  * @brief Server-side H.265 decoding pipeline
+ */
+
+/**
+ * @weakgroup session
+ * @{
  */
 
 /* Existing buffer budgets in bytes, including NUL for text storage. */
@@ -189,3 +195,5 @@ void h265_server_client_get_stats(h265_server_client_t *client,
   h265_decoder_get_stats(client_dec->decoder, total_frames, keyframes,
                          last_width, last_height);
 }
+
+/** @} */

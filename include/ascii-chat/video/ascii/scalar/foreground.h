@@ -1,9 +1,14 @@
+/**
+ * @weakgroup video
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file video/render/scalar/foreground.h
- * @brief Scalar foreground color ASCII rendering
+ * @file
  * @ingroup video
+ * @brief Scalar foreground color ASCII rendering
  *
  * Scalar (non-SIMD) implementations for converting RGB images to
  * ASCII art with foreground colors using various color palettes
@@ -46,3 +51,5 @@ char *image_print_16color_dithered_with_background(const image_t *image,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

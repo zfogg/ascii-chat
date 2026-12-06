@@ -1,5 +1,10 @@
 /**
- * @file terminal/fd/writer.h
+ * @weakgroup terminal_fd
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup terminal_fd
  * @brief Write ANSI ASCII frames to file descriptor
  *
@@ -54,3 +59,5 @@ void terminal_fd_writer_destroy(terminal_fd_writer_t *writer);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

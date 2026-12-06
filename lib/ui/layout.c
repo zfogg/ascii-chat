@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup module_ui
+ */
+
+/**
+ * @weakgroup module_ui
+ * @{
+ */
+
 #include <ascii-chat/ui/layout.h>
 #include <limits.h>
 asciichat_error_t ui_layout_measure(terminal_size_t size, int header,
@@ -18,3 +28,5 @@ asciichat_error_t ui_layout_measure(terminal_size_t size, int header,
     out->footer_row = 1;
   return ASCIICHAT_OK;
 }
+
+/** @} */

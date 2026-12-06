@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup wasm_bindings
+ */
+
+/**
+ * @weakgroup wasm_bindings
+ * @{
+ */
+
 #include <emscripten/bind.h>
 extern "C" {
 #include "../common/errors.h"
@@ -149,3 +159,5 @@ EMSCRIPTEN_BINDINGS(ascii_chat_key_parser) {
       .class_function("snapshot", &ErrorBinding::snapshot)
       .class_function("frame", &ErrorBinding::frame);
 }
+
+/** @} */

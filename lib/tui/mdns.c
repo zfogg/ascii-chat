@@ -10,11 +10,17 @@
 #include <ascii-chat/ui/text.h>
 #include <ascii-chat/ui/viewport.h>
 /**
- * @file tui/mdns.c
+ * @file
+ * @ingroup tui
  * @brief mDNS service discovery UI wrapper for interactive server selection
  *
  * Pure TUI wrapper that calls discovery_mdns_query() from discovery.c.
  * Provides interactive terminal UI for server selection and address resolution.
+ */
+
+/**
+ * @weakgroup tui
+ * @{
  */
 
 #include <ascii-chat/common.h>
@@ -492,3 +498,5 @@ const char *ui_mdns_get_best_address(const ui_mdns_server_t *server) {
 
   return server->address; // Fallback to address field
 }
+
+/** @} */

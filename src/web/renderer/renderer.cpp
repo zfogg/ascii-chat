@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup wasm_bindings
+ */
+
+/**
+ * @weakgroup wasm_bindings
+ * @{
+ */
+
 #include <emscripten/bind.h>
 
 extern "C" {
@@ -55,3 +65,5 @@ EMSCRIPTEN_BINDINGS(ascii_chat_renderer_module) {
       .function("error", &RendererSessionBinding::error)
       .function("close", &RendererSessionBinding::close);
 }
+
+/** @} */

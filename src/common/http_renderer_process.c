@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup http_api
+ */
+
+/**
+ * @weakgroup http_api
+ * @{
+ */
 
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define MCP_RENDER_ENV_CAPACITY 16
@@ -251,3 +260,5 @@ void http_renderer_process_result_destroy(
   SAFE_FREE(result->text);
   memset(result, 0, sizeof(*result));
 }
+
+/** @} */

@@ -1,3 +1,13 @@
+/**
+ * @weakgroup module_ui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup module_ui
+ */
+
 #pragma once
 
 #include <stdbool.h>
@@ -27,3 +37,5 @@ void ui_selectable_list_keep_visible(ui_selectable_list_t *list, int count,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

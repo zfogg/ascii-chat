@@ -1,6 +1,6 @@
 /**
- * @file strings/main.c
- * @ingroup tools
+ * @file
+ * @ingroup acds_strings
  * @brief TODO: Add Doxygen documentation for session string generation utility
  *
  * Command-line tool for generating memorable session identifiers
@@ -12,6 +12,11 @@
  * - Session string format and constraints
  * - Wordlist export functionality
  * - Integration with ACDS
+ */
+
+/**
+ * @weakgroup acds_strings
+ * @{
  */
 
 #include <stdio.h>
@@ -109,3 +114,5 @@ int main(int argc, char *argv[]) {
 
   return 0;
 }
+
+/** @} */

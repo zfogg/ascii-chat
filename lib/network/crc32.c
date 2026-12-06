@@ -1,7 +1,12 @@
 /**
- * @file crc32.c
- * @ingroup util
+ * @file
+ * @ingroup network
  * @brief CRC32-C with cached CPU dispatch and a portable table fallback.
+ */
+
+/**
+ * @weakgroup network
+ * @{
  */
 
 #include <ascii-chat/network/crc32.h>
@@ -163,3 +168,5 @@ uint32_t asciichat_crc32_hw(const void *data, size_t len) {
 uint32_t asciichat_crc32_sw(const void *data, size_t len) {
   return asciichat_crc32_sw_update(0, data, len);
 }
+
+/** @} */

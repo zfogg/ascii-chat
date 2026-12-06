@@ -1,7 +1,12 @@
 /**
- * @file nat/upnp.h
- * @brief UPnP/NAT-PMP port mapping for TCP and UDP connectivity
+ * @weakgroup nat
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup nat
+ * @brief UPnP/NAT-PMP port mapping for TCP and UDP connectivity
  *
  * Requests router mappings for TCP listeners and UDP transports. Mapping
  * success does not prove Internet reachability (for example, behind another
@@ -157,3 +162,5 @@ asciichat_error_t nat_upnp_get_address(const nat_upnp_context_t *ctx,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

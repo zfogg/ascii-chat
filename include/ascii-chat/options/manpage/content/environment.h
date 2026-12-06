@@ -1,7 +1,12 @@
 /**
- * @file environment.h
- * @brief ENVIRONMENT section generator for man pages
+ * @weakgroup options_manpage
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options_manpage
+ * @brief ENVIRONMENT section generator for man pages
  *
  * Generates the ENVIRONMENT section from environment variable
  * metadata in option descriptors.
@@ -61,3 +66,5 @@ void manpage_content_free_environment(char *content);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

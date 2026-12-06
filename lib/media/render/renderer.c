@@ -1,11 +1,17 @@
 #include <ascii-chat/util/time.h>
 #include <options/colorscheme.h>
 /**
- * @file media/render/renderer.c
+ * @file
  * @ingroup media
  * @brief render_file_* — ties together font resolution, platform renderer,
  * FFmpeg encoder
  */
+
+/**
+ * @weakgroup media
+ * @{
+ */
+
 #include <ascii-chat/audio/recording.h>
 #include <ascii-chat/debug/named.h>
 #include <ascii-chat/font.h>
@@ -477,3 +483,5 @@ asciichat_error_t render_file_destroy(render_file_ctx_t *ctx) {
   SAFE_FREE(ctx);
   return err;
 }
+
+/** @} */

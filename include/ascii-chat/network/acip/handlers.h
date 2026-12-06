@@ -1,5 +1,11 @@
 /**
- * @file network/acip/handlers.h
+ * @weakgroup acip
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup acip
  * @brief ACIP protocol packet handlers (transport-agnostic)
  *
  * Provides handler functions for all ACIP packet types (6000-6199).
@@ -277,3 +283,5 @@ acip_handle_server_packet(acip_transport_t *transport, packet_type_t type,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup video
+ */
+
+/**
+ * @weakgroup video
+ * @{
+ */
+
 #include <ascii-chat/common.h>
 #include <ascii-chat/otel.h>
 #include <ascii-chat/util/overflow.h>
@@ -127,3 +137,5 @@ char *ascii_luminance_halfblocks(const uint8_t *rgb, int width, int height,
   }
   return ascii_frame_finish(&frame);
 }
+
+/** @} */

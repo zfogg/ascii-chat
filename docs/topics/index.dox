@@ -172,6 +172,7 @@
  * - @ref topic_compression "Network Compression" - zstd compression utilities for network payload optimization
  * - @ref topic_packet_types "Packet Types" - Network packet structures and definitions
  * - @ref topic_av "Audio/Video Networking" - Network APIs for audio/video streaming
+ * - @ref http_api "HTTP API Server" - Image conversion routes and HTTP response lifecycle
  *
  * @section categories_client 💻 Client Application
  *
@@ -186,6 +187,8 @@
  * - @ref topic_client_audio "Audio Processing" - Audio capture, playback, and jitter buffering
  * - @ref topic_client_keepalive "Connection Keepalive" - Ping/pong and timeout detection
  * - @ref topic_client_crypto "Cryptographic Operations" - Handshake and key management
+ * - @ref discovery "Discovery Mode" - Session lookup, signaling, and peer connection setup
+ * - @ref mirror "Mirror Mode" - Local capture and ASCII preview
  *
  * @section categories_server 🖥️ Server
  *
@@ -205,6 +208,8 @@
  * @copybrief module_acds
  *
  * - @ref topic_acds "ACDS Overview" - Complete discovery service architecture and protocol
+ * - @ref acds_client "ACDS Client" - Session creation, lookup, and join API
+ * - @ref acds_protocol "ACDS Wire Protocol" - Discovery packet formats and limits
  * - @ref acds_server "ACDS Server" - TCP server, packet dispatch, and client handlers
  * - @ref acds_database "Session Database" - SQLite-based session storage and management
  * - @ref acds_signaling "WebRTC Signaling" - SDP/ICE relay for P2P connections

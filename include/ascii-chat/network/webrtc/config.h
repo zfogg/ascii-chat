@@ -1,3 +1,13 @@
+/**
+ * @weakgroup webrtc
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup webrtc
+ */
+
 #pragma once
 
 #include <ascii-chat/asciichat_errno.h>
@@ -18,3 +28,5 @@ asciichat_error_t webrtc_turn_servers_parse(const char *csv_urls,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

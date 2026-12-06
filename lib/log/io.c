@@ -1,6 +1,12 @@
 /**
- * @file log/io.c
+ * @file
+ * @ingroup logging
  * @brief IO capture implementation
+ */
+
+/**
+ * @weakgroup logging
+ * @{
  */
 
 #include <ascii-chat/common/sync.h>
@@ -127,3 +133,5 @@ void log_io_stop(log_io_t capture, const char *prefix) {
 
   static_mutex_unlock(&g_log_io_mutex);
 }
+
+/** @} */

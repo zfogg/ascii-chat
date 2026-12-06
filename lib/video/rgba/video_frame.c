@@ -2,7 +2,7 @@
 #include <recast/defer.h>
 
 /**
- * @file video_frame.c
+ * @file
  * @ingroup video_frame
  * @brief 🎬 Video frame buffer management for client-specific ASCII rendering
  */

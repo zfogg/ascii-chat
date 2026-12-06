@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup wasm_bindings
+ */
+
+/**
+ * @weakgroup wasm_bindings
+ * @{
+ */
+
 #include "errors.h"
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/source_root.h>
@@ -61,3 +71,5 @@ void browser_error_dismiss(void) {
   errno_clear_all();
   browser_error_count = 0;
 }
+
+/** @} */

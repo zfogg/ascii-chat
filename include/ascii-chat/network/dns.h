@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file network/dns.h
- * @brief 🌐 DNS resolution utilities
+ * @file
  * @ingroup network
+ */
+
+/**
+ * @brief 🌐 DNS resolution utilities
  * @addtogroup network
  * @{
  *

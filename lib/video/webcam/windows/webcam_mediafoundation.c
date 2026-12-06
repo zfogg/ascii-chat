@@ -1,5 +1,5 @@
 /**
- * @file video/webcam/windows/webcam_mediafoundation.c
+ * @file
  * @ingroup webcam
  * @brief 📷 Windows Media Foundation webcam capture with hardware acceleration
  * support

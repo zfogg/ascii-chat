@@ -1,5 +1,6 @@
 /**
- * @file network/acip/handlers.c
+ * @file
+ * @ingroup acip
  * @brief ACIP protocol packet handlers implementation
  *
  * Implements packet dispatching for both client and server sides.
@@ -8,6 +9,11 @@
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup acip
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -1443,3 +1449,5 @@ handle_server_crypto_no_encryption(const void *payload, size_t payload_len,
                                      callbacks->app_ctx);
   return ASCIICHAT_OK;
 }
+
+/** @} */

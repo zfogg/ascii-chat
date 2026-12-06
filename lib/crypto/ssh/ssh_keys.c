@@ -1,8 +1,13 @@
 /**
- * @file crypto/keys/ssh_keys.c
+ * @file
  * @ingroup keys
  * @brief 🔐 SSH key parsing and management for RSA, ECDSA, and Ed25519 key
  * types
+ */
+
+/**
+ * @weakgroup keys
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -1502,3 +1507,5 @@ ed25519_verify_signature(const uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],
       ERROR_CRYPTO,
       "Ed25519 signature verification failed (tried both libsodium and GPG)");
 }
+
+/** @} */

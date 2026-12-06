@@ -1,8 +1,13 @@
 /**
- * @file crypto/crypto.c
+ * @file
  * @ingroup crypto
  * @brief 🔐 Core cryptography: encryption/decryption, key exchange,
  * authentication, and session rekeying with BearSSL
+ */
+
+/**
+ * @weakgroup crypto
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -1589,3 +1594,5 @@ void crypto_get_rekey_status(const crypto_context_t *ctx, char *status_buffer,
                 (long)ctx->rekey_time_threshold, (long)remaining_time,
                 (unsigned long long)ctx->rekey_count, ctx->rekey_failure_count);
 }
+
+/** @} */

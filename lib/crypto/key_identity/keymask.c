@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup keys
+ */
+
+/**
+ * @weakgroup keys
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define KEYMASK_INTERIOR_ROWS (KEYMASK_ROWS - 2)
@@ -173,3 +182,5 @@ asciichat_error_t keymask_render(const uint8_t digest[KEYMASK_DIGEST_SIZE],
   memcpy(p, border, sizeof(border));
   return ASCIICHAT_OK;
 }
+
+/** @} */

@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup network
+ */
+
+/**
+ * @weakgroup network
+ * @{
+ */
+
 #include <ascii-chat/network/establish.h>
 
 asciichat_error_t
@@ -30,3 +40,5 @@ network_connection_establish(const network_establish_config_t *config,
     network_connection_ready(*owner);
   return result;
 }
+
+/** @} */

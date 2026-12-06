@@ -1,8 +1,11 @@
-/** @file session/av_state.h
- * Shared audio/video run state for native workers and asynchronous host
- * adapters. The owner serializes transitions; workers may query should_run
- * atomically. Adapters release their resources before finish_stop, including
- * failed starts.
+/**
+ * @weakgroup session
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup session
  */
 #pragma once
 
@@ -64,3 +67,5 @@ bool session_av_state_should_run(session_av_state_t *state);
  * resources. */
 void session_av_state_begin_stop(session_av_state_t *state);
 void session_av_state_finish_stop(session_av_state_t *state);
+
+/** @} */

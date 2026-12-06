@@ -1,3 +1,13 @@
+/**
+ * @weakgroup tui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup tui
+ */
+
 #pragma once
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -131,3 +141,5 @@ void ui_session_capture_logs(ui_session_t *session);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

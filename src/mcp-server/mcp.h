@@ -1,3 +1,13 @@
+/**
+ * @weakgroup mcp_server
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup mcp_server
+ */
+
 #pragma once
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -117,3 +127,5 @@ bool mcp_download_name(const char *name, int64_t *expires);
 void mcp_download_prune(const char *directory, int64_t now);
 asciichat_error_t mcp_download_finalize(const mcp_policy_t *policy,
                                         yyjson_mut_doc *doc, int64_t now);
+
+/** @} */

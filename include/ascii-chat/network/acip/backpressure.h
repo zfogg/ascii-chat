@@ -1,3 +1,13 @@
+/**
+ * @weakgroup acip
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup acip
+ */
+
 #pragma once
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/network/acip/traffic.h>
@@ -71,3 +81,5 @@ bool acip_outbound_needs_keyframe(acip_transport_t *transport,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

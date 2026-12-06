@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup session
+ */
+
+/**
+ * @weakgroup session
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define SESSION_ESTABLISH_TARGET_BUFFER_SIZE 320
@@ -95,3 +104,5 @@ asciichat_error_t session_connection_establish(
       return result;
   }
 }
+
+/** @} */

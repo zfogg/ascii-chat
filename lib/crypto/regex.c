@@ -1,10 +1,15 @@
 /**
- * @file crypto/regex.c
- * @brief PCRE2-based regex patterns for cryptographic parsing
+ * @file
  * @ingroup crypto
+ * @brief PCRE2-based regex patterns for cryptographic parsing
  *
  * Implements regex-based parsing for SSH formats using PCRE2.
  * Compiles each pattern for the duration of a match.
+ */
+
+/**
+ * @weakgroup crypto
+ * @{
  */
 
 #include "ascii-chat/asciichat_errno.h"
@@ -307,3 +312,5 @@ bool crypto_regex_extract_gpg_keygrip(const char *line, char **keygrip_out) {
 
   return *keygrip_out != NULL;
 }
+
+/** @} */

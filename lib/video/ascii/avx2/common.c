@@ -1,5 +1,6 @@
 /**
- * @file video/ascii/avx2/common.c
+ * @file
+ * @ingroup video
  * @brief Shared AVX2 helper functions used by both mono and color renderers
  */
 

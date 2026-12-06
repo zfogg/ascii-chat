@@ -1,9 +1,9 @@
 #pragma once
 
 /**
- * @file util/util.h
- * @brief 🛠️ Master Utility Header
+ * @file
  * @ingroup util
+ * @brief 🛠️ Master Utility Header
  *
  * This is a convenience header that includes all utility modules. Including
  * this header provides access to all utility functions in a single include.

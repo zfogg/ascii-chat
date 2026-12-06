@@ -1,9 +1,14 @@
+/**
+ * @weakgroup session
+ * @{
+ */
+
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/sizes.h>
 /**
- * @file session/consensus_integration.h
- * @brief Integration helpers for session consensus across modes
+ * @file
  * @ingroup session
+ * @brief Integration helpers for session consensus across modes
  *
  * Provides example integration patterns and helpers for modes to use
  * the ring consensus abstraction. Shows how different modes (discovery,
@@ -89,3 +94,5 @@ uint32_t consensus_suggest_timeout_ms(session_consensus_t *consensus,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

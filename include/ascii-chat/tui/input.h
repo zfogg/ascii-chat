@@ -1,3 +1,13 @@
+/**
+ * @weakgroup tui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup tui
+ */
+
 #pragma once
 
 /** Poll debug controls without waiting for another input reader. */
@@ -62,3 +72,5 @@ keyboard_key_t tui_input_events_read(tui_input_events_t *state,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,7 +1,12 @@
 /**
- * @file registry.h
- * @brief Central registry of all command-line options with mode applicability
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Central registry of all command-line options with mode applicability
  *
  * This module defines the single source of truth for all command-line options
  * that can be used across all modes (server, client, mirror, discovery service,
@@ -422,3 +427,5 @@ option_input_type_t options_registry_get_input_type(const char *option_name);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

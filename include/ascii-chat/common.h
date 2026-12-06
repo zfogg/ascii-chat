@@ -1,13 +1,15 @@
 /**
+ * @file
+ * @ingroup common
+ */
+
+/**
  * @defgroup common Common Definitions
  * @ingroup module_core
  * @brief ⚙️ Code shared throughout the library
  *
- * @file common.h
  * @brief ⚙️ Common definitions, error codes, macros, and types shared throughout
  * the application
- * @ingroup common
- * @addtogroup common
  * @{
  *
  * This header provides core functionality used throughout ascii-chat:

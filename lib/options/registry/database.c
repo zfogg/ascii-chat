@@ -1,12 +1,17 @@
 /**
- * @file database.c
- * @brief Discovery service database options
+ * @file
  * @ingroup options
+ * @brief Discovery service database options
  *
  * Options for discovery service database configuration.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 #include <options/registry/common.h>
@@ -36,3 +41,5 @@ const registry_entry_t g_database_entries[] = {
      NULL},
 
     REGISTRY_TERMINATOR()};
+
+/** @} */

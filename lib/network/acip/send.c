@@ -1,5 +1,6 @@
 /**
- * @file network/acip/send.c
+ * @file
+ * @ingroup acip
  * @brief ACIP protocol packet sending functions (transport-agnostic)
  *
  * Implementation of send functions that work with any transport.
@@ -7,6 +8,11 @@
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup acip
+ * @{
  */
 
 /* Existing buffer budgets in bytes, including NUL for text storage. */
@@ -601,3 +607,5 @@ acip_send_session_joined(acip_transport_t *transport,
   return packet_send_via_transport(transport, PACKET_TYPE_ACIP_SESSION_JOINED,
                                    response, sizeof(*response), 0);
 }
+
+/** @} */

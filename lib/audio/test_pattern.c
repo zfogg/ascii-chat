@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup audio
+ */
+
+/**
+ * @weakgroup audio
+ * @{
+ */
+
 #include <ascii-chat/audio/test_pattern.h>
 #include <ascii-chat/util/random.h>
 #include <math.h>
@@ -55,3 +65,5 @@ void audio_test_pattern(float *output, size_t count, uint64_t position,
     output[i] = (float)(value * fade);
   }
 }
+
+/** @} */

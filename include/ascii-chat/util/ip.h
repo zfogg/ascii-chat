@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file util/ip.h
- * @brief 🌍 IP Address Parsing and Formatting Utilities
+ * @file
  * @ingroup util
+ */
+
+/**
+ * @brief 🌍 IP Address Parsing and Formatting Utilities
  * @addtogroup util
  * @{
  *

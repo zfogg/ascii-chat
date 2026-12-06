@@ -1,7 +1,12 @@
 /**
- * @file completions.c
- * @brief Implementation of shell completion generation from options registry
+ * @file
  * @ingroup options
+ * @brief Implementation of shell completion generation from options registry
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -147,3 +152,5 @@ option_descriptor_t *completions_collect_all_modes_unique(size_t *count) {
   *count = combined_count;
   return combined_opts;
 }
+
+/** @} */

@@ -1,3 +1,13 @@
+/**
+ * @weakgroup session
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup session
+ */
+
 /** Shared server-mode orchestration. Networking is owned by network_server_t;
  * modes supply one callback set for TCP, WebSocket, and authenticated peers.
  * Listeners are constructed before init_fn and started only after it succeeds.
@@ -100,3 +110,5 @@ ASCIICHAT_API void session_server_like_request_shutdown(void);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

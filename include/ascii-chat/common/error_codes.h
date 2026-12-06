@@ -1,12 +1,14 @@
 /**
+ * @file
+ * @ingroup error_codes
+ */
+
+/**
  * @defgroup error_codes Error and Exit Codes
- * @ingroup module_core
+ * @ingroup error
  * @brief Error codes and status values for ascii-chat
  *
- * @file error_codes.h
  * @brief Error and exit codes - unified status values (0-255)
- * @ingroup error_codes
- * @addtogroup error_codes
  * @{
  *
  * Single enum for both function return values and process exit codes.

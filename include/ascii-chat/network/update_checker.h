@@ -1,10 +1,13 @@
 #pragma once
 
 /**
- * @file network/update_checker.h
+ * @file
+ * @ingroup network
+ */
+
+/**
  * @brief 🔄 Update checker for GitHub releases with DNS connectivity test and
  * cache
- * @ingroup network
  * @addtogroup network
  * @{
  *

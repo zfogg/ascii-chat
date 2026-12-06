@@ -1,3 +1,13 @@
+/**
+ * @weakgroup video
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup video
+ */
+
 #pragma once
 #include <ascii-chat/video/rgba/image.h>
 
@@ -17,3 +27,5 @@ void face_follow_image_destroy(face_follow_image_t *context);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

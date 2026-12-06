@@ -1,3 +1,13 @@
+/**
+ * @weakgroup network
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup network
+ */
+
 #pragma once
 #include <ascii-chat/common/protocol_constants.h>
 #include <ascii-chat/network/acip/settings.h>
@@ -28,3 +38,5 @@ asciichat_error_t frame_render_contract_decode(const void *wire,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

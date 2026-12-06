@@ -1,7 +1,7 @@
 /**
- * @file handlers.c
- * @brief Type handler implementations for builder operations
+ * @file
  * @ingroup options
+ * @brief Type handler implementations for builder operations
  *
  * Implements handler functions for each option type (bool, int, string, etc.)
  * that handle checking if set, applying environment variables, parsing CLI

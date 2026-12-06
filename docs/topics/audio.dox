@@ -1,4 +1,10 @@
 /**
+ * @defgroup audio Audio APIs
+ * @ingroup module_audio
+ * @brief Capture, playback, audio codecs, and signal processing.
+ */
+
+/**
  * @page topic_audio Audio System
  * @ingroup module_audio
  * @brief Native audio capture, playback, processing, and device selection.

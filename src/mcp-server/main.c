@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup mcp_server
+ */
+
+/**
+ * @weakgroup mcp_server
+ * @{
+ */
+
 #include "mcp.h"
 #include "windows_service.h"
 #include <ascii-chat/app_callbacks.h>
@@ -135,3 +145,5 @@ int mcp_server_main(void) {
   SAFE_FREE(s);
   return err;
 }
+
+/** @} */

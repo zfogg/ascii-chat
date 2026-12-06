@@ -3,12 +3,18 @@
 #include <ascii-chat/otel.h>
 #include <ascii-chat/stats/runtime.h>
 /**
- * @file acds/database.c
+ * @file
+ * @ingroup acds_database
  * @brief 💾 SQLite-based session management implementation
  *
  * SQLite is the single source of truth for all session data.
  * All session operations go directly to the database.
  * WAL mode provides good concurrent read performance.
+ */
+
+/**
+ * @weakgroup acds_database
+ * @{
  */
 
 #include <ascii-chat/discovery/database.h>
@@ -2036,3 +2042,5 @@ asciichat_error_t database_session_update_host_with_transport(
   sqlite3_mutex_leave(mutex);
   return result;
 }
+
+/** @} */

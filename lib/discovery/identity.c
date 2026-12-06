@@ -1,6 +1,12 @@
 /**
- * @file acds/identity.c
+ * @file
+ * @ingroup acds_identity
  * @brief Identity key management implementation
+ */
+
+/**
+ * @weakgroup acds_identity
+ * @{
  */
 
 #include <ascii-chat/crypto/crypto.h>
@@ -193,3 +199,5 @@ asciichat_error_t acds_identity_default_path(char *path_out, size_t path_size) {
 
   return ASCIICHAT_OK;
 }
+
+/** @} */

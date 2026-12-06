@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup module_ui
+ */
+
+/**
+ * @weakgroup module_ui
+ * @{
+ */
+
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common/buffer_sizes.h>
 #include <ascii-chat/ui/input.h>
@@ -160,3 +170,5 @@ asciichat_error_t ui_input_insert(char *buffer, size_t capacity, size_t *length,
   *length += bytes;
   return ASCIICHAT_OK;
 }
+
+/** @} */

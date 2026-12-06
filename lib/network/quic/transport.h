@@ -1,3 +1,13 @@
+/**
+ * @weakgroup quic_transport
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup quic_transport
+ */
+
 #pragma once
 
 #include "connection.h"
@@ -64,3 +74,5 @@ asciichat_error_t quic_transport_begin_security(acip_transport_t *transport,
                                                 crypto_context_t *crypto);
 bool quic_transport_security_ready(acip_transport_t *transport);
 asciichat_error_t quic_transport_allow_media(acip_transport_t *transport);
+
+/** @} */

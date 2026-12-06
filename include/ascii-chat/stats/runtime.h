@@ -1,3 +1,13 @@
+/**
+ * @weakgroup stats
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup stats
+ */
+
 #pragma once
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -58,3 +68,5 @@ void stats_runtime_media(unsigned width, unsigned height, double position,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

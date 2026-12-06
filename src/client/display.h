@@ -1,6 +1,11 @@
+/**
+ * @weakgroup client_display
+ * @{
+ */
+
 #include "connection.h"
 /**
- * @file client/display.h
+ * @file
  * @ingroup client_display
  * @brief ascii-chat Client Display Management Interface
  *
@@ -205,3 +210,5 @@ void display_poll_keyboard(client_connection_t *connection);
 void display_cleanup();
 
 extern tty_info_t g_tty_info;
+
+/** @} */

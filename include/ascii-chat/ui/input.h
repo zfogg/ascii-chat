@@ -1,3 +1,13 @@
+/**
+ * @weakgroup module_ui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup module_ui
+ */
+
 #pragma once
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/ui/frame_buffer.h>
@@ -25,3 +35,5 @@ asciichat_error_t ui_input_insert(char *buffer, size_t capacity, size_t *length,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

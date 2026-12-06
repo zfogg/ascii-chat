@@ -1,7 +1,12 @@
 /**
- * @file lib/log/format.h
- * @brief 📝 Log format parser - tokenize and compile custom log format strings
+ * @weakgroup logging
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup logging
+ * @brief 📝 Log format parser - tokenize and compile custom log format strings
  *
  * Internal header for log format parsing. This module handles parsing of format
  * strings like "[%time(%H:%M:%S)] [%level_aligned] %message" into a compiled
@@ -162,5 +167,7 @@ int log_template_apply(const log_template_t *format, char *buf, size_t buf_size,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */
 
 /** @} */

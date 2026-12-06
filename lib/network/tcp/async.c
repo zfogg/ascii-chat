@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup network
+ */
+
+/**
+ * @weakgroup network
+ * @{
+ */
+
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/network/acip/backpressure.h>
@@ -640,3 +650,5 @@ acip_async_tcp_accepted_create(platform_event_stream_t *stream) {
   }
   return transport;
 }
+
+/** @} */

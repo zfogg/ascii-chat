@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup video
+ */
+
+/**
+ * @weakgroup video
+ * @{
+ */
+
 #include <ascii-chat/common.h>
 #include <ascii-chat/util/random.h>
 #include <ascii-chat/video/ascii/rle.h>
@@ -320,3 +330,5 @@ asciichat_error_t zalgo_apply_animated(const char *input, size_t length,
                                        uint64_t time_ns, char **output) {
   return apply_zalgo(input, length, level, max_output_bytes, &time_ns, output);
 }
+
+/** @} */

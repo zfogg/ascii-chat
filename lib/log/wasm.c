@@ -1,7 +1,12 @@
 /**
- * @file log/wasm.c
- * @brief WASM logging support for routing to browser console
+ * @file
  * @ingroup logging
+ * @brief WASM logging support for routing to browser console
+ */
+
+/**
+ * @weakgroup logging
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -132,3 +137,5 @@ void wasm_log_to_console(int fd, const uint8_t *buf, size_t count) {
     }
   }
 }
+
+/** @} */

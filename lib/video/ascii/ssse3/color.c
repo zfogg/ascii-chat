@@ -1,3 +1,8 @@
+/**
+ * @file
+ * @ingroup video
+ */
+
 #if SIMD_SUPPORT_SSSE3
 #define SIMD_CELL_SSSE3 1
 #define SIMD_CELL_ISA ssse3

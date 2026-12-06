@@ -1,8 +1,13 @@
 /**
- * @file util/parsing.c
+ * @file
  * @ingroup util
  * @brief 🔍 Safe string parsing utilities for integers, sizes, and protocol
  * messages
+ */
+
+/**
+ * @weakgroup util
+ * @{
  */
 
 #include <ascii-chat/asciichat_errno.h>
@@ -320,3 +325,5 @@ asciichat_error_t parse_uint32(const char *str, uint32_t *out_value,
   *out_value = (uint32_t)value;
   return ASCIICHAT_OK;
 }
+
+/** @} */

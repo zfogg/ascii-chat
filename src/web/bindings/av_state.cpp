@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup wasm_bindings
+ */
+
+/**
+ * @weakgroup wasm_bindings
+ * @{
+ */
+
 #include <emscripten/bind.h>
 extern "C" {
 #include <session/av_state.h>
@@ -45,3 +55,5 @@ EMSCRIPTEN_BINDINGS(ascii_chat_av_state) {
       .function("beginStop", &AVStateBinding::beginStop)
       .function("finishStop", &AVStateBinding::finishStop);
 }
+
+/** @} */

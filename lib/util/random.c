@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup util
+ */
+
+/**
+ * @weakgroup util
+ * @{
+ */
+
 #include <ascii-chat/util/random.h>
 #include <libplatform/time.h>
 #include <stdatomic.h>
@@ -83,3 +93,5 @@ uint64_t ascii_random_animation_time(uint64_t *frame, unsigned fps,
   return index / rate * UINT64_C(1000000000) +
          index % rate * UINT64_C(1000000000) / rate;
 }
+
+/** @} */

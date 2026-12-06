@@ -1,14 +1,16 @@
 /**
+ * @file
+ * @ingroup options
+ */
+
+/**
  * @defgroup options Options Module
  * @ingroup module_core
  * @brief ⚙️ Command-line option parsing with unified mode detection, builder
  * API, and RCU-based thread-safe access
  *
- * @file options.h
  * @brief ⚙️ Unified options parsing system for ascii-chat with builder pattern
  * and lock-free access
- * @ingroup options
- * @addtogroup options
  * @{
  *
  * This module provides comprehensive command-line argument parsing,

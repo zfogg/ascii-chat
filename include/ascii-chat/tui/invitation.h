@@ -1,3 +1,13 @@
+/**
+ * @weakgroup tui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup tui
+ */
+
 #pragma once
 
 #include <ascii-chat/ui/frame_buffer.h>
@@ -29,3 +39,5 @@ void invitation_render_rainbow_clouds(frame_buffer_t *buf, int cols,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

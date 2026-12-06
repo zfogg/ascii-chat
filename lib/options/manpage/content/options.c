@@ -1,7 +1,12 @@
 /**
- * @file options.c
- * @brief OPTIONS section generator for man pages
+ * @file
  * @ingroup options_manpage
+ * @brief OPTIONS section generator for man pages
+ */
+
+/**
+ * @weakgroup options_manpage
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -250,3 +255,5 @@ void manpage_content_free_options(char *content) {
     SAFE_FREE(content);
   }
 }
+
+/** @} */

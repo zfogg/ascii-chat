@@ -1,6 +1,12 @@
 /**
- * @file network/consensus/metrics.c
+ * @file
+ * @ingroup consensus
  * @brief Ring consensus metrics collection and wire protocol implementation
+ */
+
+/**
+ * @weakgroup consensus
+ * @{
  */
 
 /* Existing buffer budgets in bytes, including NUL for text storage. */
@@ -175,3 +181,5 @@ void consensus_metrics_collection_destroy(
 
   SAFE_FREE(collection);
 }
+
+/** @} */

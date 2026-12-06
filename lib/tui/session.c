@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @ingroup tui
+ */
+
+/**
+ * @weakgroup tui
+ * @{
+ */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define TUI_SESSION_DETAIL_BUFFER_SIZE 256
@@ -466,3 +475,5 @@ void ui_session_capture_logs(ui_session_t *s) {
   if (s)
     log_set_session_log_buffer(s->logs);
 }
+
+/** @} */

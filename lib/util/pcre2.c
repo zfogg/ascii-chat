@@ -1,7 +1,12 @@
 /**
- * @file util/pcre2.c
- * @brief PCRE2 compilation and match helpers
+ * @file
  * @ingroup util
+ * @brief PCRE2 compilation and match helpers
+ */
+
+/**
+ * @weakgroup util
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -184,3 +189,5 @@ int asciichat_pcre2_match(const pcre2_code *code, PCRE2_SPTR subject,
                        options | PCRE2_NO_JIT, match_data, context);
   return result;
 }
+
+/** @} */

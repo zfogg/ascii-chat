@@ -1,4 +1,10 @@
 /**
+ * @defgroup telemetry OpenTelemetry
+ * @ingroup module_development
+ * @brief Tracing, metrics, logging, and OpenTelemetry integration.
+ */
+
+/**
  * @page md_docs_2telemetry OpenTelemetry
  * @ingroup module_development
  *
@@ -274,6 +280,16 @@
  * network errors, drops and rejected spans.
  *
  * ## Instrumentation
+ *
+ * The operation IDs in @ref ascii_otel_operation_t come from this table.
+ * The `id` column becomes an `ASCII_OTEL_` enum value.
+ *
+ * @include otel_operations.def
+ *
+ * The metric IDs in @ref ascii_otel_metric_t come from the metric table, using
+ * the same prefix. The table also defines each metric's instrument type and unit.
+ *
+ * @include otel_metrics.def
  *
  * `include/ascii-chat/otel_operations.def` is the finite operation catalog. It
  * covers CLI lifecycle, source creation and URL resolution, media seek/decode,

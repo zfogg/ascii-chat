@@ -3,10 +3,15 @@
 
 #include <ascii-chat/video/ascii/render/render.h>
 /**
- * @file video/ascii.c
+ * @file
  * @ingroup video
  * @brief 🖼️ Image-to-ASCII conversion with SIMD acceleration, color matching,
  * and terminal optimization
+ */
+
+/**
+ * @weakgroup video
+ * @{
  */
 
 #include <ascii-chat/tui/controller.h>
@@ -1075,3 +1080,5 @@ char *image_print_with_capabilities(const image_t *image,
     return image_print(image, palette);
   }
 }
+
+/** @} */

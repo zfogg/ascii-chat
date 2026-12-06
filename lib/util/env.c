@@ -1,6 +1,12 @@
 /**
- * @file env.c
+ * @file
+ * @ingroup util
  * @brief Environment variable utilities with stack-based prompt responses
+ */
+
+/**
+ * @weakgroup util
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -288,3 +294,5 @@ bool env_validate_prompt_response_format(void) {
   // Trailing semicolon is allowed
   return true;
 }
+
+/** @} */

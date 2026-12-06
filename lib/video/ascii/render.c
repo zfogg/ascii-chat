@@ -1,5 +1,11 @@
-/** @file video/ascii/render.c
- * Shared cell construction and terminal emission for scalar and SIMD kernels.
+/**
+ * @file
+ * @ingroup video
+ */
+
+/**
+ * @weakgroup video
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -954,3 +960,5 @@ char *ascii_render_glyph_match_mode(const image_t *image, ascii_color_t mode,
   }
   return ascii_frame_finish(&frame);
 }
+
+/** @} */

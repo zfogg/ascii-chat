@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup crypto
+ */
+
+/**
+ * @weakgroup crypto
+ * @{
+ */
+
 /*	$OpenBSD: sha1.c,v 1.11 2014/12/28 10:04:35 tedu Exp $	*/
 
 /*
@@ -251,3 +261,5 @@ void SHA1Final(unsigned char digest[SHA1_DIGEST_LENGTH], SHA1_CTX *context) {
   memset(&finalcount, 0, sizeof(finalcount));
   memset(context, 0, sizeof(*context));
 }
+
+/** @} */

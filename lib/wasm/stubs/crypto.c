@@ -1,6 +1,12 @@
 /**
- * @file lib/wasm/stubs/crypto.c
+ * @file
+ * @ingroup wasm_platform
  * @brief Stub implementations for crypto-related functions in WASM build
+ */
+
+/**
+ * @weakgroup wasm_platform
+ * @{
  */
 
 #include <ascii-chat/common.h>
@@ -97,3 +103,5 @@ void key_identity_announce(const char *label, const public_key_t *key) {
 }
 
 void known_hosts_destroy(void) {}
+
+/** @} */

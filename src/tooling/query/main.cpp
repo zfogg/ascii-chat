@@ -1,5 +1,6 @@
 /**
- * @file main.cpp
+ * @file
+ * @ingroup query_tool
  * @brief ascii-query-server entry point
  *
  * This is the controller process for the query tool. It attaches to a target
@@ -10,6 +11,11 @@
  *   ascii-query-server --attach-name ascii-chat --port 9999
  *
  * @see docs/tooling/QUERY_TOOL_PLAN.md
+ */
+
+/**
+ * @weakgroup query_tool
+ * @{
  */
 
 #include "http_server.h"
@@ -590,3 +596,5 @@ int main(int argc, char *argv[]) {
   fprintf(stderr, "[ascii-query-server] Done\n");
   return 0;
 }
+
+/** @} */

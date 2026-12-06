@@ -1,6 +1,6 @@
 /**
- * @file lib/font.c
- * @ingroup font
+ * @file
+ * @ingroup media
  * @brief Bundled font data storage
  *
  * The g_font_matrix_resurrected array is generated from

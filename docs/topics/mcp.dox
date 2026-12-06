@@ -1,4 +1,10 @@
 /**
+ * @defgroup mcp_server MCP Rendering Server
+ * @ingroup module_development
+ * @brief MCP requests, tool dispatch, render jobs, and downloads.
+ */
+
+/**
  * @page md_docs_2mcp MCP rendering server
  * @ingroup module_development
  *

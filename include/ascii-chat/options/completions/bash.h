@@ -1,7 +1,12 @@
 /**
- * @file bash.h
- * @brief Bash shell completion generator
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Bash shell completion generator
  *
  * Generates bash completion scripts from the options registry.
  *
@@ -32,3 +37,5 @@ asciichat_error_t completions_generate_bash(FILE *output);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

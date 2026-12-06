@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file crypto/keys/https_keys.h
- * @brief HTTPS-based key fetching from GitHub and GitLab
+ * @file
  * @ingroup keys
+ */
+
+/**
+ * @brief HTTPS-based key fetching from GitHub and GitLab
  * @addtogroup keys
  * @{
  *
@@ -132,8 +135,6 @@ asciichat_error_t fetch_gitlab_ssh_keys(const char *username, char ***keys_out,
  * @warning Network dependency: Requires active network connection.
  * @warning GPG support: GPG key parsing may not work until GPG support is
  * re-enabled.
- *
- * @ingroup keys
  */
 asciichat_error_t fetch_github_gpg_keys(const char *username, char ***keys_out,
                                         size_t *num_keys);
@@ -161,8 +162,6 @@ asciichat_error_t fetch_github_gpg_keys(const char *username, char ***keys_out,
  * @warning Network dependency: Requires active network connection.
  * @warning GPG support: GPG key parsing may not work until GPG support is
  * re-enabled.
- *
- * @ingroup keys
  */
 asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out,
                                         size_t *num_keys);

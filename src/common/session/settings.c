@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup session
+ */
+
+/**
+ * @weakgroup session
+ * @{
+ */
+
 #include "session/settings.h"
 #include <ascii-chat/common.h>
 #include <options/runtime.h>
@@ -48,3 +58,5 @@ asciichat_error_t session_settings_from_options(session_settings_t *settings) {
   SAFE_FREE(snapshot);
   return result;
 }
+
+/** @} */

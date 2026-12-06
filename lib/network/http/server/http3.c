@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup http_transport
+ */
+
+/**
+ * @weakgroup http_transport
+ * @{
+ */
+
 #include "http3.h"
 #include "server_internal.h"
 
@@ -658,3 +668,5 @@ void http_server_http3_destroy(http_server_http3_t **server) {
   SAFE_FREE((*server)->response_body);
   SAFE_FREE(*server);
 }
+
+/** @} */

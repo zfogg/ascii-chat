@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file util/path.h
- * @brief 📂 Path Manipulation Utilities
+ * @file
  * @ingroup util
+ */
+
+/**
+ * @brief 📂 Path Manipulation Utilities
  * @addtogroup util
  * @{
  *

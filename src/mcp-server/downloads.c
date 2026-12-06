@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup mcp_server
+ */
+
+/**
+ * @weakgroup mcp_server
+ * @{
+ */
+
 #include "mcp.h"
 #include <ctype.h>
 #include <stdlib.h>
@@ -147,3 +157,5 @@ asciichat_error_t mcp_download_finalize(const mcp_policy_t *policy,
   yyjson_mut_obj_add_strcpy(doc, item, "text", description);
   return ASCIICHAT_OK;
 }
+
+/** @} */

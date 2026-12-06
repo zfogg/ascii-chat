@@ -6,9 +6,9 @@
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/sizes.h>
 /**
- * @file session/consensus_integration.c
- * @brief Integration helpers for session consensus in discovery mode
+ * @file
  * @ingroup session
+ * @brief Integration helpers for session consensus in discovery mode
  *
  * This file provides example integration code showing how modes (discovery,
  * server, client, acds) can integrate the ring consensus abstraction.
@@ -18,6 +18,11 @@
  * 2. Call consensus_process() in discovery_session_process() loop
  * 3. Hook up packet routing for RING_* consensus packets
  * 4. Update host info when election completes
+ */
+
+/**
+ * @weakgroup session
+ * @{
  */
 
 #include "session/consensus.h"
@@ -226,3 +231,5 @@ uint32_t consensus_suggest_timeout_ms(session_consensus_t *consensus,
 
   return current_timeout_ms;
 }
+
+/** @} */

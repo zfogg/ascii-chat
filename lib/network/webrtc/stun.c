@@ -1,7 +1,12 @@
 /**
- * @file networking/webrtc/stun.c
- * @brief STUN server configuration and parsing utilities
+ * @file
  * @ingroup webrtc
+ * @brief STUN server configuration and parsing utilities
+ */
+
+/**
+ * @weakgroup webrtc
+ * @{
  */
 
 #include <ascii-chat/common.h>
@@ -173,3 +178,5 @@ int stun_servers_parse(const char *csv_servers, const char *default_csv,
   pcre2_code_free(regex);
   return count;
 }
+
+/** @} */

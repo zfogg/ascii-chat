@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup mcp_server
+ */
+
+/**
+ * @weakgroup mcp_server
+ * @{
+ */
+
 #include "mcp.h"
 #include <ascii-chat/audio/audio.h>
 #include <ascii-chat/stats/runtime.h>
@@ -426,3 +436,5 @@ yyjson_mut_doc *mcp_dispatch(mcp_server_t *s, yyjson_doc *message,
   *pending = true;
   return NULL;
 }
+
+/** @} */

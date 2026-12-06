@@ -1,7 +1,12 @@
 /**
- * @file resources.h
- * @brief Resource management for man page generation
+ * @weakgroup options_manpage
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options_manpage
+ * @brief Resource management for man page generation
  *
  * This module abstracts loading man page resources from either embedded
  * (production) or filesystem (development) sources. Provides a clean interface
@@ -84,3 +89,5 @@ bool manpage_resources_is_valid(const manpage_resources_t *resources);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

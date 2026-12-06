@@ -1,5 +1,10 @@
 /**
- * @file server/stream.h
+ * @weakgroup server_stream
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup server_stream
  * @brief Multi-client video mixing and ASCII frame generation
  */
@@ -25,3 +30,5 @@ bool any_clients_sending_video(void);
 // Queue management for streaming (video now uses double buffer directly)
 
 // Legacy frame cache removed - using video_frame.c double buffering only
+
+/** @} */

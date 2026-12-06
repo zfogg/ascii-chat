@@ -1,5 +1,5 @@
 /**
- * @file server/protocol.c
+ * @file
  * @ingroup server_protocol
  * @brief 📡 Server packet processor: client communication handling, protocol
  * state management, and packet dispatch
@@ -108,6 +108,11 @@
  * @see client.c For client receive thread implementation
  * @see render.c For media buffer consumption
  * @see network.h For packet structure definitions
+ */
+
+/**
+ * @weakgroup server_protocol
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -2044,3 +2049,5 @@ void broadcast_clear_console_to_all_clients(void) {
   SET_ERRNO(ERROR_INVALID_STATE, "Unexpected console clear broadcast");
   log_warn("CLEAR_CONSOLE is now sent from render threads, not broadcast");
 }
+
+/** @} */

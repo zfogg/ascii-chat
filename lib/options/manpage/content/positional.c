@@ -1,7 +1,12 @@
 /**
- * @file positional.c
- * @brief POSITIONAL ARGUMENTS section generator for man pages
+ * @file
  * @ingroup options_manpage
+ * @brief POSITIONAL ARGUMENTS section generator for man pages
+ */
+
+/**
+ * @weakgroup options_manpage
+ * @{
  */
 
 #include <ascii-chat/common.h>
@@ -87,3 +92,5 @@ void manpage_content_free_positional(char *content) {
     SAFE_FREE(content);
   }
 }
+
+/** @} */

@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file util/string.h
- * @brief 🔤 String Manipulation and Shell Escaping Utilities
+ * @file
  * @ingroup util
+ */
+
+/**
+ * @brief 🔤 String Manipulation and Shell Escaping Utilities
  * @addtogroup util
  * @{
  *

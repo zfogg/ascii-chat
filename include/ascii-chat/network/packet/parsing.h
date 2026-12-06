@@ -1,14 +1,16 @@
 /**
+ * @file
+ * @ingroup packet_parsing
+ */
+
+/**
  * @defgroup packet_parsing Shared Packet Parsing Utilities
- * @ingroup module_network
+ * @ingroup acip
  * @brief 📡 Shared protocol parsing utilities for server and client packet
  * handlers
  *
- * @file network/packet_parsing.h
  * @brief Shared packet parsing utilities to eliminate duplication between
  * server and client handlers
- * @ingroup packet_parsing
- * @addtogroup packet_parsing
  * @{
  *
  * This module provides reusable utilities for parsing and validating protocol

@@ -1,9 +1,14 @@
+/**
+ * @weakgroup network
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file network/tailscale.h
- * @brief Tailscale host identity helpers
+ * @file
  * @ingroup network
+ * @brief Tailscale host identity helpers
  */
 
 #include <stdbool.h>
@@ -24,3 +29,5 @@ bool is_tailscale_host(const char *address);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

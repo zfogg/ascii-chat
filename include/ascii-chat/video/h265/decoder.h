@@ -1,7 +1,13 @@
+/**
+ * @weakgroup video
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file video/h265/decoder.h
+ * @file
+ * @ingroup video
  * @brief HEVC/H.265 decoder for ASCII art frames using libde265
  *
  * Decodes x265-encoded ASCII art frames back into terminal grid data.
@@ -119,3 +125,5 @@ asciichat_error_t video_rgb_decode(struct video_rgb_decoder **decoder,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

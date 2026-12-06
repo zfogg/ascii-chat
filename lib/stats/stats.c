@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup stats
+ */
+
+/**
+ * @weakgroup stats
+ * @{
+ */
+
 #include <ascii-chat/common.h>
 #include <ascii-chat/stats/stats.h>
 #include <ascii-chat/util/time.h>
@@ -390,3 +400,5 @@ void stats_sampler_destroy(stats_sampler_t *sampler) {
   SAFE_FREE(sampler->history);
   SAFE_FREE(sampler);
 }
+
+/** @} */

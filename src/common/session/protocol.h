@@ -1,3 +1,13 @@
+/**
+ * @weakgroup session
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup session
+ */
+
 #pragma once
 
 #include <ascii-chat/buffer.h>
@@ -78,3 +88,5 @@ typedef asciichat_error_t (*session_protocol_send_settings_fn)(
 asciichat_error_t session_protocol_update_settings(
     terminal_size_t *advertised, uint64_t *advertised_revision,
     session_protocol_send_settings_fn send, void *context);
+
+/** @} */

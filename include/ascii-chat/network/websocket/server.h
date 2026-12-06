@@ -1,9 +1,14 @@
+/**
+ * @weakgroup network
+ * @{
+ */
+
 #pragma once
 
 /**
- * @file network/websocket/server.h
- * @brief WebSocket server for accepting browser client connections
+ * @file
  * @ingroup network
+ * @brief WebSocket server for accepting browser client connections
  *
  * Provides a WebSocket server implementation using libwebsockets to accept
  * connections from browser-based WASM clients alongside the TCP server.
@@ -171,3 +176,5 @@ void websocket_server_cancel_service(websocket_server_t *server);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

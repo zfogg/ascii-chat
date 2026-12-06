@@ -1,7 +1,12 @@
 /**
- * @file manpage.h
- * @brief Man page template generation from options builder
+ * @weakgroup options
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup options
+ * @brief Man page template generation from options builder
  *
  * This module provides functionality to auto-generate man page templates
  * from the options builder configuration. The generated templates include
@@ -291,3 +296,5 @@ const char *format_mode_names(option_mode_bitmask_t bitmask);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

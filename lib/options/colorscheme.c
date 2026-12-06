@@ -1,11 +1,16 @@
 /**
- * @file lib/options/colorscheme.c
- * @brief Color scheme management implementation and early initialization
+ * @file
  * @ingroup options
+ * @brief Color scheme management implementation and early initialization
  *
  * Implements color scheme selection, loading, and compilation for ascii-chat.
  * Supports built-in themes, TOML configuration files, and early initialization
  * before logging starts.
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -1084,3 +1089,5 @@ uint8_t colorscheme_highlight_background(void) {
 #endif
   return grey;
 }
+
+/** @} */

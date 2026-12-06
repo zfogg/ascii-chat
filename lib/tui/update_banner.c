@@ -19,12 +19,17 @@
 #include <ascii-chat/ui/progress.h>
 #include <options/options.h>
 /**
- * @file tui/update_banner.c
+ * @file
+ * @ingroup tui
  * @brief Update available prompt screen implementation
- * @ingroup session
  *
  * Renders a centered box-drawing prompt after splash ends, showing version
  * info and upgrade instructions. Blocks for user input (Y/Enter or N/Esc).
+ */
+
+/**
+ * @weakgroup tui
+ * @{
  */
 
 #include "session/display.h"
@@ -850,3 +855,5 @@ void update_banner_wait_for_check(void) {
 void update_banner_cancel_check(void) {
   atomic_store(&g_update_cancel_requested, true);
 }
+
+/** @} */

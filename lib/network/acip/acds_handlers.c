@@ -1,5 +1,6 @@
 /**
- * @file network/acip/acds_handlers.c
+ * @file
+ * @ingroup acds_server
  * @brief ACIP Discovery Server (ACDS) packet handlers with O(1) dispatch
  *
  * Implements O(1) array-based packet dispatching for ascii-chat Discovery
@@ -8,6 +9,11 @@
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup acds_server
+ * @{
  */
 
 #include <ascii-chat/asciichat_errno.h>
@@ -482,3 +488,5 @@ handle_acds_network_quality(const void *payload, size_t payload_len,
                                 callbacks->app_ctx);
   return ASCIICHAT_OK;
 }
+
+/** @} */

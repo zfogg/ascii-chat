@@ -1,8 +1,13 @@
 /**
- * @file tests/logging.c
+ * @file
  * @ingroup testing
  * @brief 🧪 Test utilities for logging: stdout/stderr redirection and capture
  * helpers
+ */
+
+/**
+ * @weakgroup testing
+ * @{
  */
 
 #include <ascii-chat/log/log.h>
@@ -165,3 +170,5 @@ int test_logging_restore(void) {
  */
 bool test_logging_is_disabled(void) { return false; }
 #endif // !_WIN32
+
+/** @} */

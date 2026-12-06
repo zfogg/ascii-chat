@@ -1,7 +1,12 @@
 /**
- * @file audio/analysis.c
+ * @file
  * @ingroup audio
  * @brief Audio Analysis Implementation
+ */
+
+/**
+ * @weakgroup audio
+ * @{
  */
 
 #include <ascii-chat/audio/analysis.h>
@@ -1068,3 +1073,5 @@ void audio_analysis_destroy(void) {
     log_info("Closed received audio WAV file");
   }
 }
+
+/** @} */

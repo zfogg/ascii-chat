@@ -15,15 +15,20 @@
 #include <ascii-chat/stats/runtime.h>
 #include <libplatform/atomic.h>
 /**
- * @file session/capture.c
- * @brief 📹 Unified media capture implementation
+ * @file
  * @ingroup session
+ * @brief 📹 Unified media capture implementation
  *
  * Implements the session capture abstraction layer for unified media source
  * handling across client, mirror, and discovery modes.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup session
+ * @{
  */
 
 #include "session/capture.h"
@@ -1422,3 +1427,5 @@ void session_capture_complete_open(session_capture_ctx_t *ctx, uint64_t epoch) {
     ui_controller_remove(UI_SCREEN_RENDER_PROGRESS);
   mutex_unlock(&ctx->load_mutex);
 }
+
+/** @} */

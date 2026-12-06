@@ -1,3 +1,13 @@
+/**
+ * @weakgroup video
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup video
+ */
+
 #pragma once
 
 #include <ascii-chat/asciichat_errno.h>
@@ -124,3 +134,5 @@ asciichat_error_t animation_apply(const animation_sample_t *sample,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

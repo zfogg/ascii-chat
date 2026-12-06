@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file video/anim/digital_rain.h
- * @brief Matrix-style digital rain effect for ASCII frames
+ * @file
  * @ingroup video
+ */
+
+/**
+ * @brief Matrix-style digital rain effect for ASCII frames
  * @addtogroup video
  * @{
  *

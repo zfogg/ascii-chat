@@ -1,11 +1,14 @@
 #pragma once
 
 /**
- * @file crypto/crypto.h
- * @defgroup crypto Crypto Module
- * @brief 🔐 Core cryptographic operations for ascii-chat
+ * @file
  * @ingroup crypto
- * @addtogroup crypto
+ */
+
+/**
+ * @defgroup crypto Crypto Module
+ * @ingroup module_crypto
+ * @brief 🔐 Core cryptographic operations for ascii-chat
  * @{
  *
  * This header provides the core cryptographic operations for secure

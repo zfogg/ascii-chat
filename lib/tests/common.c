@@ -1,7 +1,12 @@
 /**
- * @file tests/common.c
+ * @file
  * @ingroup testing
  * @brief Common test utilities implementation
+ */
+
+/**
+ * @weakgroup testing
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -74,3 +79,5 @@ const char *test_get_binary_path(void) {
   initialized = true;
   return binary_path;
 }
+
+/** @} */

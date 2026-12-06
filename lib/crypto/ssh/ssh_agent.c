@@ -1,8 +1,13 @@
 /**
- * @file crypto/ssh_agent.c
+ * @file
  * @ingroup crypto
  * @brief 🔌 SSH agent protocol implementation for key authentication via
  * ssh-agent
+ */
+
+/**
+ * @weakgroup crypto
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -449,3 +454,5 @@ asciichat_error_t ssh_agent_sign(const public_key_t *public_key,
             message_len);
   return ASCIICHAT_OK;
 }
+
+/** @} */

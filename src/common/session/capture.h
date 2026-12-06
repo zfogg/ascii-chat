@@ -1,7 +1,10 @@
 /**
- * @file session/capture.h
- * @brief 📹 Unified media capture abstraction for session-based video sources
+ * @file
  * @ingroup session
+ */
+
+/**
+ * @brief 📹 Unified media capture abstraction for session-based video sources
  * @addtogroup session
  * @{
  *
@@ -395,7 +398,9 @@ void session_capture_set_audio_context(session_capture_ctx_t *ctx,
                                        void *audio_ctx);
 
 /** Capture-owner callback for on-demand local audio; NULL keeps existing
- * behavior. */
+ * behavior.
+ * @ingroup session
+ */
 typedef void *(*session_capture_audio_update_fn)(media_source_t *source,
                                                  void *user_data);
 void session_capture_set_audio_updater(session_capture_ctx_t *ctx,
