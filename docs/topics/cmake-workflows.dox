@@ -111,7 +111,8 @@
  * describes the available keys and merge rules.
  *
  * CMake builds the host Raplace tool from @c deps/raplace with Cargo and
- * renders the catalog during configure and build. Native and WASM builds
+ * renders the catalog during configure and build. Raplace's CMake module reads
+ * the output paths and snapshot groups from @c .raplace/cmake.json. Native and WASM builds
  * keep separate archives and indexes under their build directories. Select
  * a prebuilt host tool with @c -DASCIICHAT_RAPLACE_EXECUTABLE=/path/to/raplace.
  *
