@@ -29,7 +29,18 @@ get_filename_component(
   ABSOLUTE)
 
 find_package(Doxygen REQUIRED)
+find_package(Git QUIET)
 
+set(ASCIICHAT_SOURCE_DIR "${ASCII_CHAT_SOURCE_DIR}")
+include("${ASCII_CHAT_SOURCE_DIR}/cmake/install/ProtocolVersion.cmake")
+set_property(
+  DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+  "${ASCII_CHAT_SOURCE_DIR}/cmake/install/ProtocolVersion.txt")
+protocol_version_detect()
+set(ASCII_CHAT_PROTOCOL_VERSION
+    "${ASCIICHAT_PROTOCOL_VERSION_MAJOR}.${ASCIICHAT_PROTOCOL_VERSION_MINOR}.${ASCIICHAT_PROTOCOL_VERSION_PATCH}")
+
+# Documentation version labels describe the source commit.
 if(NOT DEFINED ASCII_CHAT_VERSION OR ASCII_CHAT_VERSION STREQUAL "")
   execute_process(
     COMMAND
@@ -40,9 +51,9 @@ if(NOT DEFINED ASCII_CHAT_VERSION OR ASCII_CHAT_VERSION STREQUAL "")
       --tags
       --long
       --always
-      --dirty
       --match
       "v[0-9]*"
+      HEAD
     OUTPUT_VARIABLE
       ASCII_CHAT_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
   if(ASCII_CHAT_VERSION STREQUAL "")
@@ -61,9 +72,9 @@ if(NOT DEFINED ASCII_CHAT_LIBRARY_VERSION
       --tags
       --long
       --always
-      --dirty
       --match
       "lib/v[0-9]*"
+      HEAD
     OUTPUT_VARIABLE
       ASCII_CHAT_LIBRARY_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
   if(ASCII_CHAT_LIBRARY_VERSION STREQUAL "")

@@ -91,6 +91,10 @@ html:not(.dark-mode) #MSearchField::placeholder {
   color: var(--search-foreground-color) !important;
 }
 
+#projectnumber > span {
+  display: block;
+}
+
 /*
  * The sidebar-only theme leaves the generated contents wrapper shrink-wrapped
  * at some desktop widths. Let documentation use the whole area to the right
@@ -104,13 +108,9 @@ html:not(.dark-mode) #MSearchField::placeholder {
 }
 
 @media screen and (min-width: 768px) {
-  /* Give the sidebar header its own vertical stack: search first, then the
-   * project logo/name. The sidebar-only theme's 31px header height otherwise
-   * lets the search row paint over the project row. */
-  #top {
-    height: 185px !important;
-    margin-bottom: -185px !important;
-    display: block !important;
+  /* Keep the sidebar below the search controls and all version rows. */
+  html {
+    --top-height: 240px;
   }
 
   #titlearea {
