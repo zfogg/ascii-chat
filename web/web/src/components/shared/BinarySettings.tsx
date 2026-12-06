@@ -4,6 +4,15 @@ import {
   defaultGlyphPalette,
   defaultPalettes,
 } from "@ascii-chat/shared/wasm";
+import {
+  colorFilterChoices,
+  colorModeChoices,
+  paletteChoices,
+  RenderMode,
+  rendererChoices,
+  renderModeChoices,
+  type Palette,
+} from "@ascii-chat/shared/wasm/options";
 import { useEffect, useId, useRef, useState } from "react";
 import type { useCameraFrameRate } from "../../hooks/useCameraFrameRate";
 import { AsciiChatMode, getOptionHelp } from "../../utils";
@@ -15,29 +24,10 @@ import { HelpIcon as DimensionHelp } from "../HelpIcon";
 import { LOCKED_SETTINGS_HELP } from "../lockedSettings";
 import { Tooltip } from "../Tooltip";
 
-export type ColorMode = "auto" | "none" | "16" | "256" | "truecolor";
-export type ColorFilter =
-  | "none"
-  | "black"
-  | "white"
-  | "green"
-  | "magenta"
-  | "fuchsia"
-  | "orange"
-  | "teal"
-  | "cyan"
-  | "pink"
-  | "red"
-  | "yellow"
-  | "rainbow";
-export type Palette =
-  | "standard"
-  | "blocks"
-  | "digital"
-  | "minimal"
-  | "cool"
-  | "braille"
-  | "custom";
+export type ColorMode = (typeof colorModeChoices)[number][0];
+export type ColorFilter = (typeof colorFilterChoices)[number][0];
+export type { Palette };
+
 export type Animation = "matrix" | "waveform" | "fft";
 
 export interface BinarySettingsConfig {
@@ -392,11 +382,11 @@ export function BinarySettings({
                 disabled={disabled}
                 className="w-full px-2 py-1 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg focus:outline-none focus:border-terminal-4"
               >
-                <option value="auto">Auto</option>
-                <option value="none">Monochrome</option>
-                <option value="16">16-color</option>
-                <option value="256">256-color</option>
-                <option value="truecolor">Truecolor (24-bit)</option>
+                {colorModeChoices.map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
               </select>
             </div>
           </Tooltip>
@@ -406,7 +396,7 @@ export function BinarySettings({
             text={
               disabled
                 ? LOCKED_SETTINGS_HELP
-                : "Foreground colors the text; Background colors each character cell; Half-block uses two vertically stacked pixels per cell for more detail."
+                : getOptionHelp(mode, "render-mode")
             }
           >
             <div className="flex-1 min-w-[200px]">
@@ -418,16 +408,18 @@ export function BinarySettings({
               </label>
               <select
                 id={`${dimensionsId}-render-mode`}
-                value={config.renderMode ?? 0}
+                value={config.renderMode ?? RenderMode.Foreground}
                 onChange={(e) =>
                   updateConfig({ renderMode: Number(e.target.value) })
                 }
                 disabled={disabled}
                 className="w-full px-2 py-1 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg focus:outline-none focus:border-terminal-4"
               >
-                <option value={0}>Foreground</option>
-                <option value={1}>Background</option>
-                <option value={2}>Half-block</option>
+                {renderModeChoices.map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
               </select>
             </div>
           </Tooltip>
@@ -452,26 +444,18 @@ export function BinarySettings({
                 disabled={disabled || audioVisualizationSelected}
                 className="w-full px-2 py-1 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg focus:outline-none focus:border-terminal-4"
               >
-                <option value="none">None</option>
-                <option value="black">Black</option>
-                <option value="white">White</option>
-                <option value="green">Green</option>
-                <option value="magenta">Magenta</option>
-                <option value="fuchsia">Fuchsia</option>
-                <option value="orange">Orange</option>
-                <option value="teal">Teal</option>
-                <option value="cyan">Cyan</option>
-                <option value="pink">Pink</option>
-                <option value="red">Red</option>
-                <option value="yellow">Yellow</option>
-                <option value="rainbow">Rainbow (3.5s cycle)</option>
+                {colorFilterChoices.map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
               </select>
             </div>
           </Tooltip>
 
           <Tooltip
             helpLabel="Text Art Render Algorithm"
-            text="Choose luminance mapping or glyph-shape matching. Both support the Braille palette."
+            text={disabled ? LOCKED_SETTINGS_HELP : getOptionHelp(mode, "renderer")}
           >
             <div className="flex-1 min-w-[200px]">
               <label
@@ -485,14 +469,17 @@ export function BinarySettings({
                 value={config.renderer ?? "glyph"}
                 onChange={(e) =>
                   updateConfig({
-                    renderer: e.target.value as "luminance" | "glyph",
+                    renderer: e.target.value as (typeof rendererChoices)[number][0],
                   })
                 }
                 disabled={disabled}
                 className="w-full px-2 py-1 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg focus:outline-none focus:border-terminal-4"
               >
-                <option value="luminance">Luminance</option>
-                <option value="glyph">Glyph matching</option>
+                {rendererChoices.map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
               </select>
             </div>
           </Tooltip>
@@ -502,7 +489,7 @@ export function BinarySettings({
             text={
               disabled
                 ? LOCKED_SETTINGS_HELP
-                : "Enter characters from darkest to brightest. Typing selects Custom after 750 ms."
+                : getOptionHelp(mode, "palette")
             }
           >
             <div className="flex-1 min-w-[200px]">
@@ -549,13 +536,11 @@ export function BinarySettings({
                     Glyph default (95 ASCII)
                   </option>
                 )}
-                <option value="standard">Standard</option>
-                <option value="blocks">Blocks</option>
-                <option value="digital">Digital</option>
-                <option value="minimal">Minimal</option>
-                <option value="cool">Cool</option>
-                <option value="braille">Braille</option>
-                <option value="custom">Custom</option>
+                {paletteChoices.map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
               </select>
             </div>
           </Tooltip>
@@ -573,7 +558,7 @@ export function BinarySettings({
                 text={
                   disabled
                     ? LOCKED_SETTINGS_HELP
-                    : "Select Custom in Palette to edit these characters. Enter custom characters from darkest to brightest."
+                    : getOptionHelp(mode, "palette-chars")
                 }
               />
             </div>
