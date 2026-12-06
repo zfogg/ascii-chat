@@ -346,8 +346,8 @@ TEST_CASE(
               (ERROR_INVALID_PARAM));
     packet[0] = VIDEO_UPLOAD_GENERATION_FLAG;
     REQUIRE(acip_handle_server_packet(&transport, types[i], packet,
-                                      sizeof(packet), &client, &callbacks) ==
-            ERROR_NETWORK_PROTOCOL);
+                                      sizeof(packet), &client,
+                                      &callbacks) == ERROR_NETWORK_PROTOCOL);
     CHECK(seen.calls == 1);
     const uint8_t invalid[][5] = {{8, 0, 2, 0, 1},
                                   {0, 0, 0, 0, 1},
