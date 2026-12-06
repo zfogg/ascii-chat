@@ -81,7 +81,7 @@ TEST_CASE_METHOD(LogRecoveryFixture, "logging/reopens replacement JSON log", "[l
   REQUIRE(read_log(path).find("\"message\":\"old JSON record\"") != std::string::npos);
   fs::rename(path, old);
   {
-    std::ofstream replacement(path);
+    std::ofstream replacement(path, std::ios::binary);
     REQUIRE(replacement.is_open());
     replacement << "{\"replacement\":true}\n";
   }
