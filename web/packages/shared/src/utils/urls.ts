@@ -1,4 +1,4 @@
-import { service } from "./service";
+import { service } from "../service";
 
 /**
  * Shared URL constants and utilities for ascii-chat web ecosystem

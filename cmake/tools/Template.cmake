@@ -35,9 +35,8 @@ if(SCOPE STREQUAL "native")
 endif()
 
 set(snapshots
-    web/packages/shared/src/wasm/catalog.ts
-    web/packages/shared/src/utils/service.ts web/discovery/src/config/key.ts
-    web/discovery/index.html)
+    web/packages/shared/src/wasm/catalog.ts web/packages/shared/src/service.ts
+    web/discovery/src/config/key.ts web/discovery/index.html)
 if(SCOPE STREQUAL "all")
   list(APPEND snapshots rust/src/catalog.rs
        tests/python/ascii_chat_tests/service.py)
