@@ -7,6 +7,8 @@
 #include "backends.h"
 #include <ascii-chat/debug/memory.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/options/options.h>
+#include <ascii-chat/util/random.h>
 #include <ascii-chat/util/utf8.h>
 #include <ascii-chat/video/anim/digital_rain.h>
 #include <ascii-chat/video/rgba/color_filter.h>
@@ -25,14 +27,8 @@
 #define M_PI 3.14159265358979323846
 #endif
 
-/**
- * Generate pseudo-random float from 2D coordinates
- * Uses hash function to generate deterministic randomness per column
- */
-static float random_float(float x, float y) {
-  float dt = x * 12.9898f + y * 78.233f;
-  float sn = fmodf(dt, (float)M_PI);
-  return fmodf(sinf(sn) * 43758.5453f, 1.0f);
+static uint64_t rain_cell_index(int col, int row) {
+  return ((uint64_t)(uint32_t)row << 32) | (uint32_t)col;
 }
 
 /**
@@ -63,9 +59,8 @@ static float get_rain_brightness(digital_rain_t *rain, int col, int row,
   if (col < 0 || col >= rain->num_columns)
     return 0.0f;
   const digital_rain_column_t *column = &rain->columns[col];
-  float length = rain->raindrop_length *
-                 (0.75f + 0.5f * random_float((float)col + 0.3f, 0));
-  float gap = length * (0.25f + 0.65f * random_float((float)col + 0.4f, 0));
+  float length = rain->raindrop_length * column->length_multiplier;
+  float gap = length * column->gap_multiplier;
   float period = length + gap;
   float travel = column->time_offset +
                  sim_time * rain->fall_speed * column->speed_multiplier;
@@ -94,20 +89,17 @@ int digital_rain_glyph_group(uint32_t codepoint) {
   return -1;
 }
 
-static uint32_t mutate_glyph(uint32_t codepoint, int col, int row, float time) {
+static uint32_t mutate_glyph(const digital_rain_t *rain, uint32_t codepoint,
+                             int col, int row, float time) {
   int group = digital_rain_glyph_group(codepoint);
   if (group < 0)
     return codepoint;
   // Independent periods and phase offsets avoid synchronized full-grid flicker.
-  float seed = random_float((float)col + 1.3f, (float)row + 2.7f);
+  uint64_t cell = rain_cell_index(col, row);
+  float seed = ascii_random_unit(rain->glyph_stream, cell);
   unsigned int cycle =
       (unsigned int)floorf(time * (1.2f + 2.0f * seed) + seed * 13.0f);
-  uint32_t hash = (uint32_t)((uint64_t)(col + 1) * UINT64_C(73856093) ^
-                             (uint64_t)(row + 1) * UINT64_C(19349663) ^
-                             (uint64_t)cycle * UINT64_C(83492791));
-  hash ^= hash >> 16;
-  hash = (uint32_t)((uint64_t)hash * UINT64_C(0x7feb352d));
-  hash ^= hash >> 15;
+  uint32_t hash = ascii_random_at(rain->glyph_stream ^ cell, cycle);
   const char *choices = glyph_groups[group];
   return (uint8_t)choices[hash % strlen(choices)];
 }
@@ -152,14 +144,21 @@ digital_rain_t *digital_rain_init(int num_columns, int num_rows) {
     return NULL;
   }
 
+  uint64_t column_stream = ascii_random_stream(UINT64_C(0x5241494e));
+  rain->glyph_stream = ascii_random_stream(UINT64_C(0x5241494e474c5950));
   // Initialize per-column random offsets
   for (int col = 0; col < num_columns; col++) {
     digital_rain_column_t *column = &rain->columns[col];
-    column->time_offset = random_float((float)col, 0.0f) * 1000.0f;
+    uint64_t index = (uint64_t)col * 5;
+    column->time_offset = ascii_random_unit(column_stream, index) * 1000.0f;
     column->speed_multiplier =
-        random_float((float)col + 0.1f, 0.0f) * 0.5f + 0.5f;
+        ascii_random_unit(column_stream, index + 1) * 0.5f + 0.5f;
     column->phase_offset =
-        random_float((float)col + 0.2f, 0.0f) * (float)M_PI * 2.0f;
+        ascii_random_unit(column_stream, index + 2) * (float)M_PI * 2.0f;
+    column->length_multiplier =
+        0.75f + 0.5f * ascii_random_unit(column_stream, index + 3);
+    column->gap_multiplier =
+        0.25f + 0.65f * ascii_random_unit(column_stream, index + 4);
   }
 
   // Set default parameters
@@ -207,6 +206,7 @@ void digital_rain_reset(digital_rain_t *rain) {
 
   animation_reset(&rain->animation);
   rain->animation_timestamp_ns = 0;
+  rain->animation_frame = 0;
   animation_sample_t initial;
   animation_update(&rain->animation, 0, &initial);
   rain->time = 0.0f;
@@ -397,6 +397,8 @@ char *digital_rain_apply(digital_rain_t *rain, const char *frame,
     return NULL;
   uint64_t now =
       rain->animation_timestamp_ns + (uint64_t)((double)delta_time * 1e9);
+  now = ascii_random_animation_time(&rain->animation_frame,
+                                    (unsigned)GET_OPTION(fps), now);
   animation_sample_t sample;
   if (animation_update(&rain->animation, now, &sample) != ASCIICHAT_OK)
     return NULL;
@@ -515,7 +517,7 @@ char *digital_rain_render_at(digital_rain_t *rain, const char *frame,
       codepoint = (uint8_t)*src;
     }
     if (bytes == 1 && codepoint > 32 && codepoint < 127) {
-      *dst++ = (char)mutate_glyph(codepoint, col, row, sim_time);
+      *dst++ = (char)mutate_glyph(rain, codepoint, col, row, sim_time);
       src++;
       remaining--;
     } else {

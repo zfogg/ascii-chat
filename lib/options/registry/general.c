@@ -68,6 +68,13 @@ const registry_entry_t g_general_entries[] = {
      .env_var_name = "ASCII_CHAT_HTTP_ORIGIN",
      .mode_bitmask = OPTION_MODE_MCP_SERVER},
     // GENERAL GROUP (binary-level + all modes)
+    {.long_name = "seed",
+     .type = OPTION_TYPE_CALLBACK,
+     .help_text = "Seed non-security randomness with UTF-8 text. Pass before "
+                  "the mode. Defaults to the current time.",
+     .group = "GENERAL",
+     .arg_placeholder = "TEXT",
+     .mode_bitmask = OPTION_MODE_BINARY},
     {"help",
      'h',
      OPTION_TYPE_ACTION,

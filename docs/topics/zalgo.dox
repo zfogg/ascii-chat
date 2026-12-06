@@ -26,7 +26,9 @@
  * the same foreground glyphs and colors remain underneath them with either the
  * luminance or glyph renderer.
  *
- * Text snapshots use a fixed pattern for repeatable output.
+ * Text snapshots use a static pattern. Pass the same `--seed TEXT` before the
+ * mode for the same pattern across runs. Live animation uses the same seed
+ * to select its drifting points and combining marks.
  *
  * | Intensity | Snapshot coverage of eligible characters | Marks per affected character |
  * | --------- | ------------------------------- | ---------------------------- |

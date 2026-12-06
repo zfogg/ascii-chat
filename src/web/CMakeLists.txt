@@ -322,6 +322,7 @@ set(LIB_SRC_COMMON
     ${LIB_ROOT}/util/display.c
     ${LIB_ROOT}/util/env.c
     ${LIB_ROOT}/util/pcre2.c
+    ${LIB_ROOT}/util/random.c
     ${LIB_ROOT}/util/time.c
     ${LIB_ROOT}/util/path.c
     ${LIB_ROOT}/util/url.c
@@ -332,6 +333,7 @@ set(LIB_SRC_COMMON
     ${LIB_ROOT}/discovery/strings.c
     ${LIB_ROOT}/discovery/adjectives.c
     ${LIB_ROOT}/discovery/nouns.c
+    ${LIB_ROOT}/discovery/client_name.c
     # Debug/naming (required by crypto handshake and other modules)
     ${LIB_ROOT}/debug/named.c
     ${LIB_ROOT}/debug/stats.c

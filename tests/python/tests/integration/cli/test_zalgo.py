@@ -16,6 +16,8 @@ def test_zalgo_cli(binary, tmp_path, test_environment):
     env = dict(test_environment)
     base = [
         str(binary),
+        "--seed",
+        "snapshot",
         "--quiet",
         "--log-file",
         str(tmp_path / "zalgo.log"),

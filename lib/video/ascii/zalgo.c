@@ -1,4 +1,5 @@
 #include <ascii-chat/common.h>
+#include <ascii-chat/util/random.h>
 #include <ascii-chat/video/ascii/rle.h>
 #include <ascii-chat/video/ascii/zalgo.h>
 #include <math.h>
@@ -6,19 +7,10 @@
 #include <stdint.h>
 #include <string.h>
 
-/** Mix cell coordinates into a repeatable distribution without global random
- * state. */
-static uint32_t zalgo_hash(uint32_t value) {
-  value ^= value >> 16;
-  value = (uint32_t)((uint64_t)value * UINT64_C(0x7feb352d));
-  value ^= value >> 15;
-  value = (uint32_t)((uint64_t)value * UINT64_C(0x846ca68b));
-  return value ^ (value >> 16);
-}
+static const uint64_t zalgo_domain = UINT64_C(0x5a414c474f);
 
-static uint32_t zalgo_cell_hash(uint32_t row, uint32_t col) {
-  return zalgo_hash((uint32_t)((uint64_t)row * UINT64_C(0x9e3779b9)) ^ col ^
-                    UINT32_C(0x5a17));
+static uint32_t zalgo_cell_hash(uint64_t stream, uint32_t row, uint32_t col) {
+  return ascii_random_at(stream, ((uint64_t)row << 32) | col);
 }
 
 static const unsigned coverage[] = {3, 6, 10, 18, 28, 40, 55, 70, 85, 100};
@@ -32,29 +24,34 @@ static const uint16_t tall_marks[] = {0x030b, 0x030d, 0x030f, 0x0312,
 
 static const unsigned zalgo_maximum[] = {1, 1, 1, 1, 2, 3, 4, 5, 7, 10};
 
-unsigned zalgo_cell_marks(uint32_t row, uint32_t col, int level,
-                          uint16_t marks[ZALGO_MAX_MARKS]) {
+static unsigned cell_marks(uint64_t stream, uint32_t row, uint32_t col,
+                           int level, uint16_t marks[ZALGO_MAX_MARKS]) {
   if (level < 1 || level > 10 || !marks)
     return 0;
   static const unsigned minimum[] = {1, 1, 1, 1, 1, 1, 2, 3, 4, 6};
   unsigned index = (unsigned)level - 1;
-  uint32_t hash = zalgo_cell_hash(row, col);
+  uint32_t hash = zalgo_cell_hash(stream, row, col);
   if (hash % 100 >= coverage[index])
     return 0;
   unsigned count =
       minimum[index] +
       ((hash >> 8) % 256) * (zalgo_maximum[index] - minimum[index] + 1) / 256;
   for (unsigned mark = 0; mark < count; mark++) {
-    uint32_t choice = zalgo_hash((uint32_t)((uint64_t)hash + mark));
+    uint32_t choice = ascii_random_at(hash, mark);
     marks[mark] =
         mark == 0 ? short_marks[choice % 5] : stack_marks[choice % 12];
   }
   return count;
 }
 
+unsigned zalgo_cell_marks(uint32_t row, uint32_t col, int level,
+                          uint16_t marks[ZALGO_MAX_MARKS]) {
+  return cell_marks(ascii_random_stream(zalgo_domain), row, col, level, marks);
+}
+
 // Independent phases and speeds give each center a smooth, irregular course.
-static float drift(double seconds, uint32_t seed) {
-  uint32_t hash = zalgo_hash(seed);
+static float drift(double seconds, uint64_t stream, uint32_t index) {
+  uint32_t hash = ascii_random_at(stream, index);
   double phase = (hash & 0xff) * (6.283185307 / 256.0);
   double speed = 0.55 + ((hash >> 8) & 0xff) * (0.8 / 255.0);
   return (float)(0.37 * sin(seconds * speed + phase) +
@@ -76,20 +73,24 @@ void zalgo_field_init(zalgo_field_t *field, uint32_t cols, uint32_t rows,
   float step_y = height / (float)down;
   double seconds = (double)time_ns / 1.0e9;
   *field = (zalgo_field_t){
+      .stream = ascii_random_stream(zalgo_domain),
       .cell_aspect = cell_aspect,
       .scale = 1.0f / spacing,
       .point_count = across * down,
   };
+  const uint64_t drift_stream = ascii_random_at(field->stream, UINT64_MAX);
   for (unsigned y = 0; y < down; y++) {
     for (unsigned x = 0; x < across; x++) {
       unsigned i = y * across + x;
-      uint32_t seed = 3 * (ZALGO_FIELD_AXIS_POINTS * y + x);
+      uint32_t index = 3 * (ZALGO_FIELD_AXIS_POINTS * y + x);
       field->points[i].x =
-          ((float)x + 0.5f + drift(seconds, seed + 1)) * step_x * field->scale;
+          ((float)x + 0.5f + drift(seconds, drift_stream, index + 1)) * step_x *
+          field->scale;
       field->points[i].y =
-          ((float)y + 0.5f + drift(seconds, seed + 2)) * step_y * field->scale;
+          ((float)y + 0.5f + drift(seconds, drift_stream, index + 2)) * step_y *
+          field->scale;
       // Let each patch breathe lightly as it moves.
-      float radius = 0.70f + 0.32f * drift(seconds, seed + 3);
+      float radius = 0.70f + 0.32f * drift(seconds, drift_stream, index + 3);
       field->points[i].inv_radius_squared = 1.0f / (radius * radius);
     }
   }
@@ -112,7 +113,7 @@ unsigned zalgo_field_marks(const zalgo_field_t *field, uint32_t row,
   }
   // Smooth the edge and use stable per-cell thresholds for a fuzzy boundary.
   influence = influence * influence * (3.0f - 2.0f * influence);
-  uint32_t hash = zalgo_cell_hash(row, col);
+  uint32_t hash = zalgo_cell_hash(field->stream, row, col);
   unsigned index = (unsigned)level - 1;
   float chance = (float)coverage[index] * (0.12f + 0.88f * influence);
   if ((float)(hash & 0xffff) * (100.0f / 65536.0f) >= chance)
@@ -122,7 +123,7 @@ unsigned zalgo_field_marks(const zalgo_field_t *field, uint32_t row,
   unsigned count =
       1 + (unsigned)((float)(zalgo_maximum[index] - 1) * influence + rounding);
   for (unsigned i = 0; i < count; i++) {
-    uint32_t choice = zalgo_hash((uint32_t)((uint64_t)hash + i));
+    uint32_t choice = ascii_random_at(hash, i);
     marks[i] = i == 0  ? short_marks[choice % 5]
                : i < 3 ? stack_marks[choice % 12]
                        : tall_marks[choice % 12];
@@ -269,6 +270,7 @@ static asciichat_error_t apply_zalgo(const char *input, size_t length,
   size_t capacity =
       n * factor < max_output_bytes ? n * factor : max_output_bytes;
   SAFE_MALLOC_DEFER_FREE(result, capacity + 1, char *);
+  uint64_t stream = ascii_random_stream(zalgo_domain);
   zalgo_field_t field;
   if (time_ns)
     field_from_ansi(&field, expanded, n, *time_ns);
@@ -288,7 +290,7 @@ static asciichat_error_t apply_zalgo(const char *input, size_t length,
       uint16_t marks[ZALGO_MAX_MARKS];
       unsigned count = time_ns
                            ? zalgo_field_marks(&field, row, col, level, marks)
-                           : zalgo_cell_marks(row, col, level, marks);
+                           : cell_marks(stream, row, col, level, marks);
       if (count * 2 > mark_budget) {
         return SET_ERRNO(ERROR_INVALID_PARAM,
                          "Zalgo decoration exceeds output limit");

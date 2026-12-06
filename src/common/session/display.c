@@ -4,6 +4,7 @@
 #include <ascii-chat/debug/named.h>
 #include <ascii-chat/otel.h>
 #include <ascii-chat/stats/runtime.h>
+#include <ascii-chat/util/random.h>
 #include <ascii-chat/video/ascii/zalgo.h>
 /**
  * @file session/display.c
@@ -130,6 +131,7 @@ typedef struct session_display_ctx {
 
   /** @brief Last frame timestamp for digital rain delta time calculation */
   uint64_t last_frame_time_ns;
+  uint64_t zalgo_frame_index;
 
   /** @brief Video FPS for render-file encoding */
   uint32_t render_fps;
@@ -1232,6 +1234,8 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
   char *zalgo_frame = NULL;
   int zalgo_level = GET_OPTION(zalgo);
   if (zalgo_level > 0 && !binary_stdout) {
+    uint64_t zalgo_time = ascii_random_animation_time(
+        &ctx->zalgo_frame_index, (unsigned)GET_OPTION(fps), inspection_done_ns);
     asciichat_error_t err =
         ctx->snapshot_mode
             ? zalgo_apply(display_frame, frame_len, zalgo_level, max_frame_len,

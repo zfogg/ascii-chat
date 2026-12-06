@@ -25,6 +25,7 @@
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/media/render/renderer.h>
 #include <ascii-chat/uthash.h>
+#include <ascii-chat/util/random.h>
 #include <ascii-chat/video/anim/digital_rain.h>
 #include <ascii-chat/video/ascii/common.h>
 #include <ascii-chat/video/ascii/zalgo.h>
@@ -102,6 +103,7 @@ struct terminal_renderer_s {
   FT_Face ft_face;
   FT_Face zalgo_face;
   int zalgo_level;
+  uint64_t zalgo_frame_index;
   glyph_cache_entry_t *zalgo_cache;
   int cell_w, cell_h, baseline;
   uint8_t *framebuffer;
@@ -666,6 +668,8 @@ static void render_zalgo(terminal_renderer_t *r, int offset_x, int offset_y,
                          uint64_t time_ns) {
   if (!r->zalgo_level)
     return;
+  time_ns = ascii_random_animation_time(&r->zalgo_frame_index,
+                                        (unsigned)GET_OPTION(fps), time_ns);
   zalgo_field_t field;
   zalgo_field_init(&field, (uint32_t)r->cols, (uint32_t)r->rows,
                    (float)r->cell_h / (float)r->cell_w, time_ns);

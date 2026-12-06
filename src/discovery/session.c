@@ -46,6 +46,7 @@
 #include <ascii-chat/network/webrtc/peer_manager.h>
 #include <ascii-chat/network/webrtc/stun.h>
 #include <ascii-chat/util/endian.h>
+#include <ascii-chat/util/random.h>
 #include <ascii-chat/util/time.h>
 #include <libplatform/compiler.h>
 #include <libplatform/filesystem.h>
@@ -821,9 +822,8 @@ static uint32_t calculate_backoff_delay_ms(int attempt) {
   }
 
   // Add jitter (0-1000ms) to prevent thundering herd
-  // Use monotonic time as pseudo-random seed
-  uint32_t jitter_ms =
-      (uint32_t)(APP_CALLBACK_UINT64(platform_get_monotonic_time_us) % 1000);
+  uint64_t stream = ascii_random_stream(UINT64_C(0x5245545259));
+  uint32_t jitter_ms = ascii_random_at(stream, (uint64_t)attempt) % 1001;
 
   return base_delay_ms + jitter_ms;
 }

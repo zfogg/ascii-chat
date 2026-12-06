@@ -8,7 +8,7 @@
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/options/manpage.h>
 #include <ascii-chat/options/manpage/content/examples.h>
-#include <sodium.h>
+#include <ascii-chat/util/random.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -103,6 +103,7 @@ char *manpage_content_generate_examples(const options_config_t *config) {
   char *buffer = SAFE_MALLOC(buffer_capacity, char *);
   size_t offset = 0;
 
+  uint64_t stream = ascii_random_stream(UINT64_C(0x4d414e4558414d));
   for (size_t i = 0; i < config->num_examples; i++) {
     const example_descriptor_t *example = &config->examples[i];
 
@@ -126,7 +127,7 @@ char *manpage_content_generate_examples(const options_config_t *config) {
     // Add mode name if applicable (randomly select one mode for multi-mode
     // examples)
     if (num_modes > 0) {
-      size_t selected_mode = randombytes_uniform((uint32_t)num_modes);
+      size_t selected_mode = ascii_random_at(stream, i) % num_modes;
       if (mode_names[selected_mode]) {
         offset += safe_snprintf(buffer + offset, buffer_capacity - offset,
                                 " %s", mode_names[selected_mode]);

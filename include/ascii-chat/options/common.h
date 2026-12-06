@@ -638,6 +638,14 @@ asciichat_error_t parse_log_level_option(const char *value_str,
  */
 void print_project_links(FILE *desc);
 
+#define OPTIONS_ARGV_LIMIT 128
+
+/**
+ * Consume the root-only --seed option in place before early argument scans.
+ * The input argv array must have room for its terminating NULL.
+ */
+asciichat_error_t options_extract_seed(int *argc, char **argv);
+
 #ifdef __cplusplus
 }
 #endif

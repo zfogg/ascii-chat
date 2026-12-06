@@ -35,6 +35,7 @@ typedef struct {
     float x, y;
     float inv_radius_squared;
   } points[ZALGO_FIELD_AXIS_POINTS * ZALGO_FIELD_AXIS_POINTS];
+  uint64_t stream;
   unsigned point_count;
   float scale;
   float cell_aspect;

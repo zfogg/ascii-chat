@@ -71,10 +71,12 @@ extern "C" {
  * Each column has independent timing and speed characteristics.
  */
 typedef struct {
-  float time_offset;      ///< Random time offset for this column (prevents
-                          ///< synchronization)
-  float speed_multiplier; ///< Speed variation multiplier (0.5 to 1.0)
-  float phase_offset;     ///< Phase offset for wobble variation
+  float time_offset;       ///< Random time offset for this column (prevents
+                           ///< synchronization)
+  float speed_multiplier;  ///< Speed variation multiplier (0.5 to 1.0)
+  float phase_offset;      ///< Phase offset for wobble variation
+  float length_multiplier; ///< Relative trail length.
+  float gap_multiplier;    ///< Gap relative to trail length.
 } digital_rain_column_t;
 
 /**
@@ -84,7 +86,9 @@ typedef struct {
  * Tracks column states and effect parameters.
  */
 typedef struct digital_rain {
-  animation_t animation; ///< Producer-owned animation clock
+  animation_t animation;    ///< Producer-owned animation clock
+  uint64_t animation_frame; ///< Frame ordinal used with an explicit seed.
+  uint64_t glyph_stream;    ///< Repeatable per-cell glyph changes.
   uint64_t animation_timestamp_ns;
   digital_rain_column_t *columns; ///< Per-column state array
   int num_columns;                ///< Number of columns in grid

@@ -101,6 +101,9 @@ registry_add_all_to_flags_builder(flags_schema_builder_t *builder,
                               !(entry->mode_bitmask & mode_mask) &&
                               !(entry->mode_bitmask & OPTION_MODE_BINARY)))
       continue;
+    const bool is_seed = strcmp(entry->long_name, "seed") == 0;
+    if (is_seed && !(mode_mask & OPTION_MODE_BINARY))
+      continue;
     /* These binary commands are handled by ascii-chat's command dispatcher,
      * not stored as values in options_t. */
     if (entry->type == OPTION_TYPE_STRING && entry->default_value_size == 0 &&
@@ -192,7 +195,7 @@ registry_add_all_to_flags_builder(flags_schema_builder_t *builder,
     if (entry->group && strcmp(entry->group, "OTEL") == 0 &&
         strncmp(config_field, "otel-", 5) == 0)
       config_field += 5;
-    if (entry->group &&
+    if (!is_seed && entry->group &&
         flags_config_make_toml_key(entry->group, config_field, config_key,
                                    sizeof(config_key)))
       option.config_key = config_key;
