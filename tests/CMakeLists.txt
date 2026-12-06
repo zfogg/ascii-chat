@@ -2539,7 +2539,6 @@ if(BUILD_TESTS AND TARGET ascii-chat-static AND NOT EMSCRIPTEN AND BUILD_TESTS)
   asciichat_configure_contract(test-render-loop)
   # The white-box copy defines render globals; use one static copy rather than
   # also loading those globals from the Debug shared library under ASan.
-  target_compile_definitions(test-render-loop PRIVATE BUILDING_STATIC_LIB)
   target_link_libraries(
     test-render-loop
     PRIVATE ascii-chat-static-lib asciichat-mimalloc)

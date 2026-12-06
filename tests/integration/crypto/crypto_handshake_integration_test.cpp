@@ -381,7 +381,7 @@ TEST_CASE("crypto_handshake_integration/encryption_after_handshake", "[crypto_ha
     buffer_release(payload);
   }
 
-  pthread_join(client_thread, NULL);
+  thread_join(&client_thread, NULL);
   REQUIRE((client_args.result) == (0));
   REQUIRE((server_ctx.state) == (CRYPTO_HANDSHAKE_READY));
   REQUIRE((client_ctx.state) == (CRYPTO_HANDSHAKE_READY));

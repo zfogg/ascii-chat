@@ -26,10 +26,10 @@ typedef struct {
 } record_t;
 static record_t records[8];
 
-bool should_exit(void) {
+extern "C" bool should_exit(void) {
   return atomic_load_bool(&exit_requested);
 }
-asciichat_error_t client_connection_checkpoint(const char *stage) {
+extern "C" asciichat_error_t client_connection_checkpoint(const char *stage) {
   (void)stage;
   return ASCIICHAT_OK;
 }
