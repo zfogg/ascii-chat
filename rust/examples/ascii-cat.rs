@@ -11,7 +11,7 @@ use ascii_chat::{
 use clap::{Parser, ValueEnum};
 use image::{DynamicImage, ImageFormat, ImageReader, Limits, RgbImage, RgbaImage};
 
-const CAT_URL: &str = "https://cataas.com/cat";
+const ASCII_CAT_SOURCE_URL: &str = "https://cataas.com/cat";
 const MAX_DOWNLOAD: usize = 16 * 1024 * 1024;
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
@@ -59,8 +59,8 @@ enum TextRenderer {
 }
 
 #[derive(Debug, Parser)]
-#[command(about = "Render a random Cataas cat as ASCII art")]
-struct Args {
+#[command(name = "ascii-cat", about = "Render a random Cataas cat as ASCII art")]
+struct AsciiCatArgs {
     /// Write an image of the ASCII art instead of printing text.
     #[arg(long, value_name = "PATH")]
     output_file: Option<PathBuf>,
@@ -88,10 +88,14 @@ struct Args {
 }
 
 fn main() -> Result<()> {
-    run(Args::parse(), CAT_URL, &mut io::stdout().lock())
+    run_ascii_cat(
+        AsciiCatArgs::parse(),
+        ASCII_CAT_SOURCE_URL,
+        &mut io::stdout().lock(),
+    )
 }
 
-fn run(args: Args, url: &str, stdout: &mut impl Write) -> Result<()> {
+fn run_ascii_cat(args: AsciiCatArgs, url: &str, stdout: &mut impl Write) -> Result<()> {
     let destination = args
         .output_file
         .as_deref()
@@ -114,8 +118,12 @@ fn run(args: Args, url: &str, stdout: &mut impl Write) -> Result<()> {
     };
     let mut renderer = RenderContext::new(options)?;
 
-    let cat = decode_cat(&fetch_cat(url)?)?;
-    let frame = RgbFrame::new(cat.as_raw(), cat.width(), cat.height())?;
+    let source_image = decode_source_image(&fetch_source_image(url)?)?;
+    let frame = RgbFrame::new(
+        source_image.as_raw(),
+        source_image.width(),
+        source_image.height(),
+    )?;
     if let Some((path, encoding)) = destination {
         let raster = renderer.render_rgba(frame, &RasterOptions::default())?;
         write_image(path, encoding, raster)?;
@@ -127,7 +135,7 @@ fn run(args: Args, url: &str, stdout: &mut impl Write) -> Result<()> {
     Ok(())
 }
 
-fn fetch_cat(url: &str) -> Result<Vec<u8>> {
+fn fetch_source_image(url: &str) -> Result<Vec<u8>> {
     let config = ureq::Agent::config_builder()
         .timeout_global(Some(Duration::from_secs(20)))
         .build();
@@ -140,32 +148,38 @@ fn read_body(body: impl Read, limit: usize) -> Result<Vec<u8>> {
     let mut bytes = Vec::new();
     body.take(limit as u64 + 1).read_to_end(&mut bytes)?;
     if bytes.len() > limit {
-        return Err("cat image exceeds the download limit".into());
+        return Err("source image exceeds the download limit".into());
     }
     Ok(bytes)
 }
 
-fn decode_cat(bytes: &[u8]) -> Result<RgbImage> {
+fn decode_source_image(bytes: &[u8]) -> Result<RgbImage> {
     let mut reader = ImageReader::new(Cursor::new(bytes)).with_guessed_format()?;
     let mut limits = Limits::default();
     limits.max_image_width = Some(8192);
     limits.max_image_height = Some(8192);
     limits.max_alloc = Some(128 * 1024 * 1024);
     reader.limits(limits);
-    let mut cat = reader.decode()?;
-    if cat.width() > 3840 || cat.height() > 2160 {
-        cat = cat.thumbnail(3840, 2160);
+    let mut source_image = reader.decode()?;
+    if source_image.width() > 3840 || source_image.height() > 2160 {
+        source_image = source_image.thumbnail(3840, 2160);
     }
-    if !cat.color().has_alpha() {
-        return Ok(cat.into_rgb8());
+    if !source_image.color().has_alpha() {
+        return Ok(source_image.into_rgb8());
     }
 
     // Composite transparent pixels over the black source viewport.
-    let cat = cat.into_rgba8();
-    Ok(RgbImage::from_fn(cat.width(), cat.height(), |x, y| {
-        let [r, g, b, a] = cat.get_pixel(x, y).0;
-        image::Rgb([r, g, b].map(|channel| ((u16::from(channel) * u16::from(a) + 127) / 255) as u8))
-    }))
+    let source_image = source_image.into_rgba8();
+    Ok(RgbImage::from_fn(
+        source_image.width(),
+        source_image.height(),
+        |x, y| {
+            let [r, g, b, a] = source_image.get_pixel(x, y).0;
+            image::Rgb(
+                [r, g, b].map(|channel| ((u16::from(channel) * u16::from(a) + 127) / 255) as u8),
+            )
+        },
+    ))
 }
 
 fn write_image(path: &Path, encoding: Encoding, raster: RgbaFrame<'_>) -> Result<()> {
@@ -191,5 +205,5 @@ fn write_image(path: &Path, encoding: Encoding, raster: RgbaFrame<'_>) -> Result
 }
 
 #[cfg(test)]
-#[path = "cat/tests.rs"]
+#[path = "ascii-cat/tests.rs"]
 mod tests;

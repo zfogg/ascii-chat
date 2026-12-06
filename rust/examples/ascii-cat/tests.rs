@@ -5,8 +5,9 @@ const PNG: &[u8] = b"\x89PNG\r\n\x1a\n";
 const JPEG: &[u8] = b"\xff\xd8\xff";
 const GIF: &[u8] = b"GIF89a";
 
-fn args(arguments: &[&str]) -> Args {
-    Args::try_parse_from(std::iter::once("cat").chain(arguments.iter().copied())).unwrap()
+fn args(arguments: &[&str]) -> AsciiCatArgs {
+    AsciiCatArgs::try_parse_from(std::iter::once("ascii-cat").chain(arguments.iter().copied()))
+        .unwrap()
 }
 
 fn fixture(format: ImageFormat) -> Vec<u8> {
@@ -75,7 +76,7 @@ fn cli_defaults_to_glyph_stdout() {
 fn cli_accepts_both_jpeg_spellings_and_mixed_case() {
     for name in ["jpg", "jpeg", "JPG", "JpEg"] {
         assert_eq!(
-            args(&["--output-file", "cat", "--encoding", name]).encoding,
+            args(&["--output-file", "ascii-cat", "--encoding", name]).encoding,
             Some(Encoding::Jpeg),
         );
     }
@@ -86,14 +87,15 @@ fn cli_rejects_invalid_arguments() {
     for arguments in [
         vec!["--encoding", "png"],
         vec!["--output-file"],
-        vec!["--output-file", "cat", "--encoding", "webp"],
+        vec!["--output-file", "ascii-cat", "--encoding", "webp"],
         vec!["--renderer", "missing"],
         vec!["--columns", "-1"],
         vec!["--rows", "abc"],
         vec!["--columns", "4294967296"],
     ] {
         assert!(
-            Args::try_parse_from(std::iter::once("cat").chain(arguments.clone())).is_err(),
+            AsciiCatArgs::try_parse_from(std::iter::once("ascii-cat").chain(arguments.clone()))
+                .is_err(),
             "{arguments:?}",
         );
     }
@@ -102,16 +104,16 @@ fn cli_rejects_invalid_arguments() {
 #[test]
 fn encoding_uses_the_final_extension_or_defaults_to_png() {
     for (path, expected) in [
-        ("cat", Encoding::Png),
-        (".cat", Encoding::Png),
-        ("cat.", Encoding::Png),
-        ("cat.png", Encoding::Png),
-        ("cat.JPG", Encoding::Jpeg),
-        ("cat.JpEg", Encoding::Jpeg),
-        ("cat.GIF", Encoding::Gif),
-        ("photos.v1/cat", Encoding::Png),
-        ("cat.png.gif", Encoding::Gif),
-        ("cat photo.PnG", Encoding::Png),
+        ("ascii-cat", Encoding::Png),
+        (".ascii-cat", Encoding::Png),
+        ("ascii-cat.", Encoding::Png),
+        ("ascii-cat.png", Encoding::Png),
+        ("ascii-cat.JPG", Encoding::Jpeg),
+        ("ascii-cat.JpEg", Encoding::Jpeg),
+        ("ascii-cat.GIF", Encoding::Gif),
+        ("photos.v1/ascii-cat", Encoding::Png),
+        ("ascii-cat.png.gif", Encoding::Gif),
+        ("ascii-cat photo.PnG", Encoding::Png),
     ] {
         assert_eq!(Encoding::for_path(Path::new(path), None).unwrap(), expected);
     }
@@ -119,7 +121,13 @@ fn encoding_uses_the_final_extension_or_defaults_to_png() {
 
 #[test]
 fn explicit_encoding_overrides_supported_and_unknown_extensions() {
-    for path in ["cat", "cat.png", "cat.JPG", "cat.gif", "cat.webp"] {
+    for path in [
+        "ascii-cat",
+        "ascii-cat.png",
+        "ascii-cat.JPG",
+        "ascii-cat.gif",
+        "ascii-cat.webp",
+    ] {
         for encoding in [Encoding::Png, Encoding::Jpeg, Encoding::Gif] {
             assert_eq!(
                 Encoding::for_path(Path::new(path), Some(encoding)).unwrap(),
@@ -127,7 +135,7 @@ fn explicit_encoding_overrides_supported_and_unknown_extensions() {
             );
         }
     }
-    for path in ["cat.txt", "cat.webp", "cat.png.backup"] {
+    for path in ["ascii-cat.txt", "ascii-cat.webp", "ascii-cat.png.backup"] {
         assert!(Encoding::for_path(Path::new(path), None).is_err());
     }
 }
@@ -151,7 +159,7 @@ fn fetch_follows_redirect_and_reads_chunked_image() {
         format!("Location: {target}\r\nContent-Length: 0\r\n"),
         Vec::new(),
     );
-    assert_eq!(fetch_cat(&url).unwrap(), png);
+    assert_eq!(fetch_source_image(&url).unwrap(), png);
     redirect_server.join().unwrap();
     target_server.join().unwrap();
 }
@@ -159,7 +167,7 @@ fn fetch_follows_redirect_and_reads_chunked_image() {
 #[test]
 fn decoder_sniffs_png_jpeg_and_gif() {
     for format in [ImageFormat::Png, ImageFormat::Jpeg, ImageFormat::Gif] {
-        let decoded = decode_cat(&fixture(format)).unwrap();
+        let decoded = decode_source_image(&fixture(format)).unwrap();
         assert_eq!(decoded.dimensions(), (16, 8));
         assert!(decoded.get_pixel(0, 0).0[0] < 20);
         assert!(decoded.get_pixel(15, 7).0[0] > 235);
@@ -176,7 +184,7 @@ fn decoder_rejects_empty_invalid_and_truncated_images() {
         GIF,
         &fixture(ImageFormat::Png)[..40],
     ] {
-        assert!(decode_cat(bytes).is_err(), "{bytes:?}");
+        assert!(decode_source_image(bytes).is_err(), "{bytes:?}");
     }
 }
 
@@ -188,7 +196,7 @@ fn decoder_composites_transparency_and_resizes_oversized_images() {
         .write_to(&mut file, ImageFormat::Png)
         .unwrap();
     assert_eq!(
-        decode_cat(file.get_ref()).unwrap().into_raw(),
+        decode_source_image(file.get_ref()).unwrap().into_raw(),
         [0, 0, 0, 128, 64, 32]
     );
 
@@ -198,7 +206,9 @@ fn decoder_composites_transparency_and_resizes_oversized_images() {
             .write_to(&mut file, ImageFormat::Png)
             .unwrap();
         assert_eq!(
-            decode_cat(file.get_ref()).ok().map(|img| img.dimensions()),
+            decode_source_image(file.get_ref())
+                .ok()
+                .map(|img| img.dimensions()),
             expected
         );
     }
@@ -209,7 +219,7 @@ fn terminal_output_is_grid_shaped_for_both_renderers() {
     for kind in ["luminance", "glyph"] {
         let (url, server) = serve("200 OK", "", fixture(ImageFormat::Png));
         let mut stdout = Vec::new();
-        run(
+        run_ascii_cat(
             args(&[
                 "--columns",
                 "4",
@@ -237,7 +247,7 @@ fn terminal_output_is_grid_shaped_for_both_renderers() {
 fn color_mode_writes_ansi_and_stdout_errors_propagate() {
     let (url, server) = serve("200 OK", "", fixture(ImageFormat::Png));
     let mut stdout = Vec::new();
-    run(
+    run_ascii_cat(
         args(&["--color", "--columns", "4", "--rows", "2"]),
         &url,
         &mut stdout,
@@ -256,7 +266,7 @@ fn color_mode_writes_ansi_and_stdout_errors_propagate() {
         }
     }
     let (url, server) = serve("200 OK", "", fixture(ImageFormat::Png));
-    assert!(run(args(&[]), &url, &mut Closed).is_err());
+    assert!(run_ascii_cat(args(&[]), &url, &mut Closed).is_err());
     server.join().unwrap();
 }
 
@@ -264,13 +274,13 @@ fn color_mode_writes_ansi_and_stdout_errors_propagate() {
 fn file_outputs_have_the_requested_bytes_and_rendered_pixels() {
     let dir = tempfile::tempdir().unwrap();
     for (name, encoding, signature, format) in [
-        ("cat", None, PNG, ImageFormat::Png),
-        ("cat.jpg", None, JPEG, ImageFormat::Jpeg),
-        ("cat.JPEG", None, JPEG, ImageFormat::Jpeg),
-        ("cat.gif", None, GIF, ImageFormat::Gif),
-        ("cat.jpeg.png", Some("gif"), GIF, ImageFormat::Gif),
-        ("cat.unknown", Some("jpg"), JPEG, ImageFormat::Jpeg),
-        ("cat.JPG", Some("png"), PNG, ImageFormat::Png),
+        ("ascii-cat", None, PNG, ImageFormat::Png),
+        ("ascii-cat.jpg", None, JPEG, ImageFormat::Jpeg),
+        ("ascii-cat.JPEG", None, JPEG, ImageFormat::Jpeg),
+        ("ascii-cat.gif", None, GIF, ImageFormat::Gif),
+        ("ascii-cat.jpeg.png", Some("gif"), GIF, ImageFormat::Gif),
+        ("ascii-cat.unknown", Some("jpg"), JPEG, ImageFormat::Jpeg),
+        ("ascii-cat.JPG", Some("png"), PNG, ImageFormat::Png),
     ] {
         let path = dir.path().join(name);
         std::fs::write(&path, b"replace me").unwrap();
@@ -291,7 +301,7 @@ fn file_outputs_have_the_requested_bytes_and_rendered_pixels() {
         }
         let (url, server) = serve("200 OK", "", fixture(ImageFormat::Jpeg));
         let mut stdout = Vec::new();
-        run(args(&arguments), &url, &mut stdout).unwrap();
+        run_ascii_cat(args(&arguments), &url, &mut stdout).unwrap();
         server.join().unwrap();
         assert!(stdout.is_empty());
         let bytes = std::fs::read(path).unwrap();
@@ -324,7 +334,7 @@ fn bad_response_never_replaces_destination() {
         let (url, server) = serve(status, headers, body);
         let mut stdout = Vec::new();
         assert!(
-            run(
+            run_ascii_cat(
                 args(&["--output-file", path.to_str().unwrap()]),
                 &url,
                 &mut stdout
@@ -341,14 +351,14 @@ fn bad_response_never_replaces_destination() {
 #[test]
 fn invalid_output_extension_dimensions_and_palette_fail_before_fetching() {
     for arguments in [
-        vec!["--output-file", "cat.webm"],
+        vec!["--output-file", "ascii-cat.webm"],
         vec!["--rows", "0"],
         vec!["--columns", "7681"],
         vec!["--columns", "7680", "--rows", "4320"],
         vec!["--palette", ""],
         vec!["--palette", "🐈"],
     ] {
-        let message = run(args(&arguments), "invalid URL", &mut Vec::new())
+        let message = run_ascii_cat(args(&arguments), "invalid URL", &mut Vec::new())
             .unwrap_err()
             .to_string();
         assert!(
@@ -361,11 +371,14 @@ fn invalid_output_extension_dimensions_and_palette_fail_before_fetching() {
 #[test]
 fn missing_and_directory_destinations_report_io_errors() {
     let dir = tempfile::tempdir().unwrap();
-    for path in [dir.path().join("absent/cat.png"), dir.path().to_path_buf()] {
+    for path in [
+        dir.path().join("absent/ascii-cat.png"),
+        dir.path().to_path_buf(),
+    ] {
         let (url, server) = serve("200 OK", "", fixture(ImageFormat::Png));
         let mut stdout = Vec::new();
         assert!(
-            run(
+            run_ascii_cat(
                 args(&["--output-file", path.to_str().unwrap(), "--encoding", "png"]),
                 &url,
                 &mut stdout

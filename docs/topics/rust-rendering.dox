@@ -21,8 +21,8 @@
  * pixels per cell on each axis. Half-block mode samples two rows per cell.
  *
  * See the <a href="https://github.com/zfogg/ascii-chat/tree/master/rust">Rust
- * crate guide</a> for shared library setup, a consumer example, and a Cataas
- * example that writes ANSI output or a PNG, JPEG, or GIF.
+ * crate guide</a> for shared library setup, a consumer example, and the
+ * `ascii-cat` example that writes ANSI output or a PNG, JPEG, or GIF.
  *
  * @see topic_video
  * @see topic_palette

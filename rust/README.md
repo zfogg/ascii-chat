@@ -86,14 +86,18 @@ Call `reset_history` if a new source or a seek interrupts a stabilized stream.
 `RasterOptions` sets the raster font, point size and theme on the next RGBA
 render. Font data can come from an `Arc<[u8]>`.
 
-## Cat example
+## ascii-cat example
 
 ```sh
-cargo run --release --manifest-path rust/Cargo.toml --example cat
-cargo run --release --manifest-path rust/Cargo.toml --example cat -- --color --output-file cat.gif
-cargo run --release --manifest-path rust/Cargo.toml --example cat -- --output-file cat.jpg --encoding png
+cargo run --release --manifest-path rust/Cargo.toml --example ascii-cat
+cargo run --release --manifest-path rust/Cargo.toml --example ascii-cat -- --color --output-file ascii-cat.gif
+cargo run --release --manifest-path rust/Cargo.toml --example ascii-cat -- --output-file ascii-cat.jpg --encoding png
 cargo test --locked --manifest-path rust/Cargo.toml --all-targets
 ```
+
+The default executable is `ascii-cat.exe` on Windows and `ascii-cat` on POSIX.
+With the default Cargo target directory, the release executable is under
+`rust/target/release/examples/`.
 
 Each run fetches a random image from [Cataas](https://cataas.com/cat). Terminal
 output defaults to monochrome. A file contains a raster image of the rendered
