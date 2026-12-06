@@ -255,6 +255,11 @@ if(NOT USE_MUSL)
       _asciichat_nghttp2_debug_library
       NAMES nghttp2 nghttp2d
       PATHS "${_asciichat_nghttp2_vcpkg_root}/debug/lib" NO_DEFAULT_PATH)
+    if(VCPKG_BUILD_TYPE STREQUAL "release"
+       AND NOT _asciichat_nghttp2_debug_library)
+      set(_asciichat_nghttp2_debug_library
+          "${_asciichat_nghttp2_release_library}")
+    endif()
     if(
       _asciichat_nghttp2_include_dir AND _asciichat_nghttp2_release_library AND
       _asciichat_nghttp2_debug_library)
