@@ -32,7 +32,9 @@ def _wait_for_rendered_rows(service, minimum=12, timeout=20):
 
 
 def _native_render_count(service):
-    return service.text().count("[FRAMES_RENDERED_TOTAL]")
+    counts = re.findall(r"\[FRAMES_RENDERED_TOTAL\] (\d+)", service.text())
+    assert counts, f"{service.log.name} did not report a rendered frame count"
+    return int(counts[-1])
 
 
 def test_discovery_session_is_owned_by_discovery_mode(binary, tmp_path):
@@ -82,6 +84,8 @@ def test_discovery_session_is_owned_by_discovery_mode(binary, tmp_path):
             "40",
             "--height",
             "12",
+            "--renderer",
+            "luminance",
             "--color-mode",
             "none",
             "--splash-screen=false",
@@ -119,13 +123,13 @@ def test_discovery_session_is_owned_by_discovery_mode(binary, tmp_path):
         _wait_for_rendered_rows(host)
         _wait_for_rendered_rows(client)
 
-        # The synthetic source is explicitly requested at 60 FPS. Count the
-        # host's native renderer submissions over a five-second window. This
-        # catches fixed delays in the discovery host loop that would cap the
-        # renderer near 34 FPS while still allowing normal scheduling jitter.
+        # Sample the cumulative renderer counter so dropped diagnostic lines
+        # do not undercount the actual submissions during the window.
         host_before = _native_render_count(host)
+        started = time.monotonic()
         time.sleep(5)
-        host_fps = (_native_render_count(host) - host_before) / 5
+        host_after = _native_render_count(host)
+        host_fps = (host_after - host_before) / (time.monotonic() - started)
         assert host_fps >= 50, f"discovery host rendered only {host_fps:.1f} FPS"
     finally:
         failures = []

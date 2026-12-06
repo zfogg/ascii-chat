@@ -22,17 +22,17 @@ def test_shared_library_contract(shared_library, module, requirements):
     missing = [name for name in requirements if not shutil.which(name)]
     if missing:
         pytest.skip("Missing required programs: " + ", ".join(missing))
-        result = subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "ascii_chat_tests.probes." + module,
-                str(shared_library),
-            ],
-            env=os.environ.copy(),
-            capture_output=True,
-            timeout=110,
-        )
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "ascii_chat_tests.probes." + module,
+            str(shared_library),
+        ],
+        env=os.environ.copy(),
+        capture_output=True,
+        timeout=110,
+    )
     if result.returncode == 77:
         pytest.skip(result.stdout.decode("utf-8", errors="replace"))
     assert result.returncode == 0, (result.stdout + result.stderr).decode(
