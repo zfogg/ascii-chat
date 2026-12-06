@@ -496,8 +496,6 @@ function(configure_musl_post_project)
 
   # Define helper function to link Alpine libc++ to static executables
   # Usage: link_alpine_libcxx(target_name)
-  # Always uses PRIVATE keyword signature (modern CMake best practice)
-  # Uses LINKER: syntax for proper linker directive handling
   function(link_alpine_libcxx TARGET_NAME)
     if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
       target_link_libraries(
@@ -508,13 +506,11 @@ function(configure_musl_post_project)
       return()
     endif()
     if(ALPINE_LIBCXX_STATIC AND ALPINE_LIBCXXABI_STATIC)
-      # Link libc++ and libc++abi using explicit linker directives
-      # The LINKER: prefix ensures CMake processes this as a linker flag
+      # Keep both archives whole on CMake 3.30 as well as newer versions.
       target_link_libraries(
         ${TARGET_NAME}
         PRIVATE
-          "LINKER:--whole-archive" "${ALPINE_LIBCXX_STATIC}"
-          "${ALPINE_LIBCXXABI_STATIC}" "LINKER:--no-whole-archive")
+          "$<LINK_LIBRARY:WHOLE_ARCHIVE,${ALPINE_LIBCXX_STATIC},${ALPINE_LIBCXXABI_STATIC}>")
       if(ALPINE_LIBUNWIND_STATIC)
         target_link_libraries(
           ${TARGET_NAME}
