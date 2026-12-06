@@ -122,26 +122,46 @@ html:not(.dark-mode) #MSearchField::placeholder {
 @media screen and (min-width: 768px) {
   /* Keep the sidebar below the search controls and all version rows. */
   html {
-    --top-height: 240px;
+    --top-height: 194px;
+  }
+
+  #top {
+    --sidebar-gutter: 16px;
   }
 
   #titlearea {
-    padding-top: 112px;
-    padding-left: calc(var(--spacing-large) + 4px);
-    padding-right: calc(var(--spacing-large) + 4px);
+    padding-top: 22px;
+    padding-inline: var(--sidebar-gutter);
+  }
+
+  /* Anchor the controls to the sidebar header rather than the hidden menu. */
+  #top #main-nav,
+  #top #main-menu,
+  #top #searchBoxPos2 {
+    position: static;
   }
 
   #MSearchBox {
     position: absolute;
-    top: 46px;
-    left: var(--spacing-medium);
+    bottom: var(--sidebar-gutter);
+    left: var(--sidebar-gutter);
+    right: calc(2 * var(--sidebar-gutter) + var(--searchbar-height));
+    width: auto;
   }
 
-  /* Keep the theme toggle in its own row above the search field. */
-  doxygen-awesome-dark-mode-toggle {
+  #MSearchBox > .left {
+    display: block;
+  }
+
+  #MSearchField {
+    width: calc(100% - 65px);
+  }
+
+  #top > doxygen-awesome-dark-mode-toggle {
     position: absolute;
-    top: 10px;
-    left: var(--spacing-medium);
+    bottom: var(--sidebar-gutter);
+    right: var(--sidebar-gutter);
+    margin: 0;
     z-index: 2;
   }
 
@@ -186,7 +206,7 @@ html:not(.dark-mode) #MSearchField::placeholder {
   }
 
   #titlearea {
-    padding: 16px calc(var(--mobile-gutter) + 48px) 14px var(--mobile-gutter);
+    padding: 16px calc(var(--mobile-gutter) + 48px) 8px var(--mobile-gutter);
   }
 
   #projectlogo img {
