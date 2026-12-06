@@ -6,7 +6,7 @@ use std::{
 };
 
 use ascii_chat::{
-    Algorithm, Color, Options, Palette, RasterOptions, Renderer, RgbFrame, RgbaFrame,
+    Color, Options, Palette, RasterOptions, RenderContext, Renderer, RgbFrame, RgbaFrame,
 };
 use clap::{Parser, ValueEnum};
 use image::{DynamicImage, ImageFormat, ImageReader, Limits, RgbImage, RgbaImage};
@@ -100,9 +100,9 @@ fn run(args: Args, url: &str, stdout: &mut impl Write) -> Result<()> {
     let options = Options {
         columns: args.columns,
         rows: args.rows,
-        algorithm: match args.renderer {
-            TextRenderer::Luminance => Algorithm::Luminance,
-            TextRenderer::Glyph => Algorithm::Glyph,
+        renderer: match args.renderer {
+            TextRenderer::Luminance => Renderer::Luminance,
+            TextRenderer::Glyph => Renderer::Glyph,
         },
         color: if args.color {
             Color::TrueColor
@@ -112,7 +112,7 @@ fn run(args: Args, url: &str, stdout: &mut impl Write) -> Result<()> {
         palette: args.palette.map_or(Palette::Default, Palette::Custom),
         ..Options::default()
     };
-    let mut renderer = Renderer::new(options)?;
+    let mut renderer = RenderContext::new(options)?;
 
     let cat = decode_cat(&fetch_cat(url)?)?;
     let frame = RgbFrame::new(cat.as_raw(), cat.width(), cat.height())?;

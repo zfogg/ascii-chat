@@ -16,6 +16,11 @@
 
 #include "../../lib/video/ascii/resize.h"
 
+/* The viewport can sample beyond the capture limits without allowing a
+ * resized RGB allocation of 4 GiB or larger. */
+#define RUST_VIEWPORT_SAMPLE_WIDTH (16 * IMAGE_MAX_WIDTH)
+#define RUST_VIEWPORT_SAMPLE_HEIGHT (16 * IMAGE_MAX_HEIGHT)
+
 /* Keep the fixed-width fields in sync with rust/src/ffi.rs. */
 typedef struct {
   int32_t cols, rows, renderer, color, mode, fit, filter, backend, zalgo;
@@ -26,7 +31,7 @@ typedef struct {
   rust_render_options_t options;
   const char *palette;
   char custom_palette[257];
-  image_t *resize;
+  image_t resize;
   outbuf_t text;
   ascii_stabilizer_t history;
   int source_width, source_height;
@@ -44,8 +49,7 @@ rust_renderer_t *asciichat_rust_v1_new(void) {
 void asciichat_rust_v1_destroy(rust_renderer_t *renderer) {
   if (!renderer)
     return;
-  if (renderer->resize)
-    image_destroy(renderer->resize);
+  SAFE_FREE(renderer->resize.pixels);
   ascii_stabilizer_reset(&renderer->history);
   if (renderer->rain)
     digital_rain_destroy(renderer->rain);
@@ -71,8 +75,12 @@ int asciichat_rust_v1_configure(rust_renderer_t *renderer,
                                 const rust_render_options_t *opts, int builtin,
                                 const char *custom) {
   if (opts->cols <= 0 || opts->rows <= 0 ||
-      opts->cols > IMAGE_MAX_WIDTH / sample_x(opts) ||
-      opts->rows > IMAGE_MAX_HEIGHT / sample_y(opts))
+      opts->cols > RUST_VIEWPORT_SAMPLE_WIDTH / sample_x(opts) ||
+      opts->rows > RUST_VIEWPORT_SAMPLE_HEIGHT / sample_y(opts))
+    return ERROR_INVALID_PARAM;
+  uint64_t bytes = (uint64_t)opts->cols * sample_x(opts) * opts->rows *
+                   sample_y(opts) * sizeof(rgb_pixel_t);
+  if (bytes > UINT32_MAX || bytes > PTRDIFF_MAX)
     return ERROR_INVALID_PARAM;
 
   const char *palette = custom;
@@ -134,24 +142,26 @@ int asciichat_rust_v1_render(rust_renderer_t *renderer, const uint8_t *pixels,
   const int target_w = opts->cols * sample_x(opts);
   const int target_h = opts->rows * sample_y(opts);
   if (opts->fit || opts->filter || width != target_w || height != target_h) {
-    if (renderer->resize &&
-        (renderer->resize->w != target_w || renderer->resize->h != target_h)) {
-      image_destroy(renderer->resize);
-      renderer->resize = NULL;
+    image_t *resized = &renderer->resize;
+    const size_t bytes = (size_t)target_w * target_h * sizeof(rgb_pixel_t);
+    if (resized->pixels && (resized->w != target_w || resized->h != target_h))
+      SAFE_FREE(resized->pixels);
+    if (!resized->pixels) {
+      resized->pixels = ALLOC_MALLOC(bytes);
+      if (!resized->pixels)
+        return ERROR_MEMORY;
+      resized->w = target_w;
+      resized->h = target_h;
     }
-    if (!renderer->resize)
-      renderer->resize = image_new((size_t)target_w, (size_t)target_h);
-    if (!renderer->resize)
-      return ERROR_MEMORY;
 
     if (opts->fit == 1)
-      image_clear(renderer->resize);
+      memset(resized->pixels, 0, bytes);
     if (opts->fit)
-      ascii_resize_viewport(&source, renderer->resize, opts->cols, opts->rows,
+      ascii_resize_viewport(&source, resized, opts->cols, opts->rows,
                             opts->fit == 1);
     else
-      image_resize(&source, renderer->resize);
-    image = renderer->resize;
+      image_resize(&source, resized);
+    image = resized;
     if (opts->filter &&
         apply_color_filter((uint8_t *)image->pixels, (uint32_t)image->w,
                            (uint32_t)image->h, (uint32_t)image->w * 3,

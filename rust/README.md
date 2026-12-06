@@ -1,9 +1,9 @@
 # Render ascii-chat frames from Rust
 
 `ascii-chat` borrows RGB888 pixels from Rust memory and renders them in
-process with ascii-chat's native luminance and glyph algorithms. Use
-`Renderer::render` for ANSI text or `Renderer::render_rgba` for an RGBA8888 image
-of the terminal cells.
+process with ascii-chat's native luminance and glyph renderers. Use
+`RenderContext::render` for ANSI text or `RenderContext::render_rgba` for an
+RGBA8888 image of the terminal cells.
 
 ## Build and link
 
@@ -34,7 +34,7 @@ ascii-chat = { path = "../ascii-chat/rust" }
 ## Render and update settings
 
 ```rust
-use ascii_chat::{Algorithm, Color, Options, Renderer, RgbFrame};
+use ascii_chat::{Color, Options, RenderContext, Renderer, RgbFrame};
 
 fn render_frames(
     pixels: &[u8],
@@ -43,11 +43,11 @@ fn render_frames(
     mut present: impl FnMut(&str),
 ) -> Result<(), ascii_chat::Error> {
     let mut options = Options::default();
-    let mut renderer = Renderer::new(options.clone())?;
+    let mut renderer = RenderContext::new(options.clone())?;
     let frame = RgbFrame::new(pixels, width, height)?;
 
     present(renderer.render(frame)?);
-    options.algorithm = Algorithm::Luminance;
+    options.renderer = Renderer::Luminance;
     options.color = Color::TrueColor;
     renderer.set_options(options)?;
     present(renderer.render(frame)?);
@@ -62,13 +62,26 @@ your application. The output borrows the renderer until the next mutable call.
 Packed input can be borrowed directly. For padded camera buffers use
 `RgbFrame::with_stride` with the byte pitch.
 
-Options cover viewport size, glyph and luminance algorithms, the four color
+Options cover viewport size, glyph and luminance renderers, the four color
 depths, foreground/background/half-block rendering, built-in and custom
 palettes, stretch/contain/cover, horizontal and vertical mirroring, color
 filters, luminance dithering, stabilization, Matrix rain, animated Zalgo, and
 automatic or scalar backend selection.
 Glyph matching uses an 8-by-8 sample grid per cell and requires glyph masks
 for a custom palette. Half-block mode uses its own two-row sampling and glyphs.
+The viewport limits below apply independently to each axis. The sampled
+RGB888 workspace must also be smaller than 4 GiB, so the two per-axis limits
+cannot be combined.
+
+| Renderer or mode | Maximum columns | Maximum rows |
+| ---------------- | --------------: | -----------: |
+| Glyph            |           7,680 |        4,320 |
+| Luminance        |          61,440 |       34,560 |
+| Half-block       |          61,440 |       17,280 |
+
+These limits apply to rendering cells. RGBA raster dimensions also depend on
+font metrics and must fit the native terminal rasterizer.
+
 Call `reset_history` if a new source or a seek interrupts a stabilized stream.
 `RasterOptions` sets the raster font, point size and theme on the next RGBA
 render. Font data can come from an `Arc<[u8]>`.

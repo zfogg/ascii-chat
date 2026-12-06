@@ -343,7 +343,8 @@ fn invalid_output_extension_dimensions_and_palette_fail_before_fetching() {
     for arguments in [
         vec!["--output-file", "cat.webm"],
         vec!["--rows", "0"],
-        vec!["--columns", "4000"],
+        vec!["--columns", "7681"],
+        vec!["--columns", "7680", "--rows", "4320"],
         vec!["--palette", ""],
         vec!["--palette", "🐈"],
     ] {

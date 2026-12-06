@@ -100,22 +100,28 @@ static void image_resize_cover(const image_t *source, image_t *dest,
   unsigned workspace_index =
       g_resize_workspace_depth++ % ASCII_RESIZE_WORKSPACE_POOL_SIZE;
   int *source_columns = g_resize_columns_workspace[workspace_index];
-  for (int x = 0; x < dest->w; ++x)
-    source_columns[x] = crop_x + (int)(((int64_t)x * crop_width) / dest->w);
-  int previous_source_y = -1;
-  for (int y = 0; y < dest->h; y++) {
-    int source_y = crop_y + (int)(((int64_t)y * crop_height) / dest->h);
-    rgb_pixel_t *dest_row = dest->pixels + ((size_t)y * (size_t)dest->w);
-    if (source_y == previous_source_y) {
-      memcpy(dest_row, dest_row - dest->w, (size_t)dest->w * sizeof(*dest_row));
-      continue;
+  for (int left = 0; left < dest->w;) {
+    int columns = dest->w - left;
+    if (columns > IMAGE_MAX_WIDTH)
+      columns = IMAGE_MAX_WIDTH;
+    for (int x = 0; x < columns; ++x)
+      source_columns[x] =
+          crop_x + (int)(((int64_t)(left + x) * crop_width) / dest->w);
+    int previous_source_y = -1;
+    for (int y = 0; y < dest->h; y++) {
+      int source_y = crop_y + (int)(((int64_t)y * crop_height) / dest->h);
+      rgb_pixel_t *dest_row = dest->pixels + (size_t)y * dest->w + left;
+      if (source_y == previous_source_y) {
+        memcpy(dest_row, dest_row - dest->w, (size_t)columns * sizeof(*dest_row));
+        continue;
+      }
+      previous_source_y = source_y;
+      const rgb_pixel_t *source_row =
+          source->pixels + (size_t)source_y * source->w;
+      for (int x = 0; x < columns; x++)
+        dest_row[x] = source_row[source_columns[x]];
     }
-    previous_source_y = source_y;
-    const rgb_pixel_t *source_row =
-        source->pixels + ((size_t)source_y * (size_t)source->w);
-    for (int x = 0; x < dest->w; x++) {
-      dest_row[x] = source_row[source_columns[x]];
-    }
+    left += columns;
   }
   --g_resize_workspace_depth;
 }
@@ -127,15 +133,15 @@ static void image_resize_contain(const image_t *source, image_t *dest,
   ssize_t fitted_columns, fitted_rows;
   aspect_ratio(source->w, source->h, columns, rows, false, &fitted_columns,
                &fitted_rows);
-  int width = (int)(fitted_columns * dest->w / columns);
-  int height = (int)(fitted_rows * dest->h / rows);
+  int width = (int)((int64_t)fitted_columns * dest->w / columns);
+  int height = (int)((int64_t)fitted_rows * dest->h / rows);
   int left = (dest->w - width) / 2;
   int top = (dest->h - height) / 2;
   for (int y = 0; y < height; ++y) {
     int source_y = (int)((int64_t)y * source->h / height);
     for (int x = 0; x < width; ++x) {
       int source_x = (int)((int64_t)x * source->w / width);
-      dest->pixels[(y + top) * dest->w + x + left] =
+      dest->pixels[(size_t)(y + top) * dest->w + x + left] =
           source->pixels[source_y * source->w + source_x];
     }
   }

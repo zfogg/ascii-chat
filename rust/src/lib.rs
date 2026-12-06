@@ -1,6 +1,6 @@
 //! In-process ascii-chat rendering from borrowed RGB888 frames.
 //!
-//! Keep one [Renderer] per stream. Update it with [Renderer::set_options]
+//! Keep one [RenderContext] per stream. Update it with [RenderContext::set_options]
 //! between frames and write the returned ANSI text or use the RGBA framebuffer.
 
 mod ffi;
@@ -9,10 +9,10 @@ use std::{ffi::CString, fmt, ptr, ptr::NonNull, slice, sync::Arc, time::Instant}
 
 use ffi::*;
 
-/// Algorithm for text cells. Half-block mode uses its dedicated renderer.
+/// Renderer for text cells. Half-block mode uses its dedicated renderer.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 #[repr(i32)]
-pub enum Algorithm {
+pub enum Renderer {
     Luminance = 0,
     #[default]
     Glyph = 1,
@@ -79,7 +79,7 @@ pub enum Backend {
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub enum Palette {
-    /// Use the selected algorithm's native default.
+    /// Use the selected renderer's native default.
     #[default]
     Default,
     Standard,
@@ -98,7 +98,7 @@ pub enum Palette {
 pub struct Options {
     pub columns: u32,
     pub rows: u32,
-    pub algorithm: Algorithm,
+    pub renderer: Renderer,
     pub color: Color,
     pub mode: Mode,
     pub fit: Fit,
@@ -123,7 +123,7 @@ impl Default for Options {
         Self {
             columns: 80,
             rows: 24,
-            algorithm: Algorithm::default(),
+            renderer: Renderer::default(),
             color: Color::default(),
             mode: Mode::default(),
             fit: Fit::default(),
@@ -323,7 +323,7 @@ impl Drop for Raster {
 ///
 /// Construct one on the thread that will own the render loop. Send new
 /// [Options] to that thread over a channel if another thread handles UI input.
-pub struct Renderer {
+pub struct RenderContext {
     handle: NonNull<NativeRenderer>,
     options: Options,
     start: Instant,
@@ -331,7 +331,7 @@ pub struct Renderer {
     raster: Option<Raster>,
 }
 
-impl Renderer {
+impl RenderContext {
     pub fn new(options: Options) -> Result<Self, Error> {
         // The handle owns all allocation on the native side of the boundary.
         let handle = NonNull::new(unsafe { asciichat_rust_v1_new() }).ok_or(Error::Native {
@@ -429,7 +429,7 @@ impl Renderer {
         let fields = NativeOptions {
             cols: i32::try_from(options.columns).map_err(|_| Error::InvalidOptions)?,
             rows: i32::try_from(options.rows).map_err(|_| Error::InvalidOptions)?,
-            renderer: options.algorithm as i32,
+            renderer: options.renderer as i32,
             color: options.color as i32,
             mode: options.mode as i32,
             fit: options.fit as i32,
@@ -524,7 +524,7 @@ impl Renderer {
     }
 }
 
-impl Drop for Renderer {
+impl Drop for RenderContext {
     fn drop(&mut self) {
         unsafe { asciichat_rust_v1_destroy(self.handle.as_ptr()) };
     }
@@ -552,23 +552,23 @@ mod tests {
         let mut options = Options {
             columns: 32,
             rows: 2,
-            algorithm: Algorithm::Luminance,
+            renderer: Renderer::Luminance,
             palette: Palette::Custom(" @".into()),
             fit: Fit::Stretch,
             ..Options::default()
         };
-        let mut renderer = Renderer::new(options.clone()).unwrap();
-        for algorithm in [Algorithm::Luminance, Algorithm::Glyph] {
-            options.algorithm = algorithm;
+        let mut renderer = RenderContext::new(options.clone()).unwrap();
+        for renderer_kind in [Renderer::Luminance, Renderer::Glyph] {
+            options.renderer = renderer_kind;
             renderer.set_options(options.clone()).unwrap();
             let bytes = renderer.render(frame).unwrap().as_bytes();
-            assert!(bytes.contains(&b' '), "{algorithm:?}: {bytes:?}");
-            assert!(bytes.contains(&b'@'), "{algorithm:?}: {bytes:?}");
-            assert!(bytes.contains(&b'\n'), "{algorithm:?}: {bytes:?}");
-            assert_eq!(bytes.len(), 2 * 32 + 1, "{algorithm:?}: {bytes:?}");
+            assert!(bytes.contains(&b' '), "{renderer_kind:?}: {bytes:?}");
+            assert!(bytes.contains(&b'@'), "{renderer_kind:?}: {bytes:?}");
+            assert!(bytes.contains(&b'\n'), "{renderer_kind:?}: {bytes:?}");
+            assert_eq!(bytes.len(), 2 * 32 + 1, "{renderer_kind:?}: {bytes:?}");
             assert!(
                 bytes.iter().all(|byte| b" @\n".contains(byte)),
-                "{algorithm:?}: {bytes:?}"
+                "{renderer_kind:?}: {bytes:?}"
             );
         }
     }

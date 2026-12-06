@@ -3,11 +3,11 @@
  *
  * The `ascii-chat` crate under `rust/` lets a Rust application render
  * borrowed RGB888 frame buffers using ascii-chat's native glyph and luminance
- * algorithms. It links against the matching shared libasciichat build.
+ * renderers. It links against the matching shared libasciichat build.
  *
- * A renderer owns its resize workspace, output buffers, and optional temporal
- * history. Retain one renderer per stream. Apply a validated options update
- * before rendering the next frame. Applications that process input on a
+ * A `RenderContext` owns its resize workspace, output buffers, and optional
+ * temporal history. Retain one context per stream. Apply a validated options
+ * update before rendering the next frame. Applications that process input on a
  * separate thread can send settings to the rendering thread over a channel.
  *
  * Terminal output is UTF-8 text with optional ANSI color. RGBA output uses the
@@ -15,6 +15,10 @@
  * frames. The returned text and pixel buffers borrow the renderer. Input
  * pixels remain owned by the caller, and padded RGB rows are accepted with
  * an explicit byte stride.
+ *
+ * Rust viewports can sample up to 61,440 columns or 34,560 rows, with the
+ * sampled RGB888 workspace smaller than 4 GiB. Glyph matching samples eight
+ * pixels per cell on each axis. Half-block mode samples two rows per cell.
  *
  * See the <a href="https://github.com/zfogg/ascii-chat/tree/master/rust">Rust
  * crate guide</a> for shared library setup, a consumer example, and a Cataas
