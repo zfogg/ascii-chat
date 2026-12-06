@@ -12,7 +12,7 @@
  * `deps/recast` submodule. It provides block-scoped cleanup for C and
  * Objective-C, native scope guards for C++ and Objective-C++, and local
  * closures for C. ascii-chat uses deferred cleanup throughout its C sources.
- * The native transformer also enables closure lowering by default.
+ * Both backends enable closure lowering by default.
  *
  * @section recast_cleanup Block-scoped cleanup
  *
@@ -118,7 +118,8 @@
  *
  * | CMake setting | Purpose |
  * | ------------- | ------- |
- * | `RECAST_BACKEND` | `NATIVE` is the default. The optional `PYTHON` compatibility backend handles cleanup. Use the native backend for closure lowering. |
+ * | `RECAST_BACKEND` | `NATIVE` is the default. `PYTHON` also supports scoped cleanup and C closure lowering. |
+ * | `RECAST_LIBCLANG_PATH` | Shared libclang library used by the Python backend. The module also accepts the `LIBCLANG_LIBRARY_FILE` environment variable. |
  * | `RECAST_TRANSFORMS` | `all` enables both passes. Use `defer` or `closures` to select one pass. |
  * | `RECAST_WRAPPER_HEADER_DIRS` | Semicolon-separated extra header roots for discovery of macros that wrap Recast markers. |
  * | `RECAST_HEADER_OVERLAYS` | `AUTO` detects eligible header functions. `ON` forces per-translation-unit Clang VFS overlays, and `OFF` disables them. |
@@ -155,7 +156,15 @@
  * recast --show-transformed input.c:42 -- -std=gnu17 -Ideps/recast/include
  * @endcode
  *
+ * For a direct Python invocation, use the Recast checkout's uv environment.
+ * Run this from the ascii-chat root with `LIBCLANG_LIBRARY_FILE` set if
+ * libclang needs an explicit path.
+ *
+ * @code{.sh}
+ * uv run --project deps/recast --frozen python -m defer input.c output.c -- -std=gnu17 -Ideps/recast/include
+ * @endcode
+ *
  * See the @ref topic_build "Build System" guide and the
- * [pinned Recast source and tests](https://github.com/zfogg/recast/tree/618401c138db31fbf4d0968cc50acce358a93729)
+ * [pinned Recast source and tests](https://github.com/zfogg/recast/tree/3b5afd677a70c39deec3549e1771f71ada4275f7)
  * for examples and implementation details.
  */

@@ -467,6 +467,8 @@ foreach(_package_manager HOMEBREW SCOOP AUR)
   endif()
 endforeach()
 
+set(RECAST_TOOL_ROOT "${CMAKE_SOURCE_DIR}/deps/recast" CACHE PATH
+    "Recast source tree")
 include("${CMAKE_SOURCE_DIR}/deps/recast/Recast.cmake")
 if(RECAST_BACKEND STREQUAL "NATIVE")
   # Recast is always a host-side tool. Build it through the shared host-tools
