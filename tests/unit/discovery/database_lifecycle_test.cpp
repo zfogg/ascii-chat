@@ -1,9 +1,9 @@
 #include <ascii-chat/discovery/database.h>
 #include <ascii-chat/tests/logging.h>
+#include <atomic>
 #include <catch2/catch_test_macros.hpp>
 #include <libplatform/system.h>
 #include <libplatform/thread.h>
-#include <atomic>
 #include <string.h>
 
 static sqlite3 *db;

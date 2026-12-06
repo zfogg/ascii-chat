@@ -1,13 +1,13 @@
 #include <ascii-chat/common.h>
 #include <ascii-chat/debug/mutex.h>
 #include <ascii-chat/debug/named.h>
+#include <atomic>
 #include <catch2/catch_test_macros.hpp>
 #include <libplatform/atomic.h>
 #include <libplatform/cond.h>
 #include <libplatform/debug/sync.h>
 #include <libplatform/rwlock.h>
 #include <libplatform/thread.h>
-#include <atomic>
 #include <string.h>
 
 #ifndef NDEBUG

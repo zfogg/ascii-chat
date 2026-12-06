@@ -147,23 +147,39 @@ function(configure_base_compiler_flags)
 
   # Some Linux Clang toolchains do not link an unwinder with compiler-rt.
   # Keep native C++ exception cleanup linkable in that configuration.
-  if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT USE_MUSL
-     AND NOT CMAKE_CROSSCOMPILING AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+  if(
+    CMAKE_SYSTEM_NAME
+    STREQUAL
+    "Linux"
+    AND
+    NOT
+    USE_MUSL
+    AND
+    NOT
+    CMAKE_CROSSCOMPILING
+    AND
+    CMAKE_CXX_COMPILER_ID
+    STREQUAL
+    "Clang")
     block()
       cmake_push_check_state(RESET)
       set(CMAKE_TRY_COMPILE_TARGET_TYPE EXECUTABLE)
       set(CMAKE_REQUIRED_LINK_OPTIONS -rtlib=compiler-rt)
-      set(_unwind_probe [=[
+      set(_unwind_probe
+          [=[
 extern "C" void _Unwind_Resume(void *);
 int main() { _Unwind_Resume(nullptr); }
 ]=])
-      check_cxx_source_compiles("${_unwind_probe}" ASCIICHAT_CLANG_CXX_UNWIND_LINKS)
+      check_cxx_source_compiles("${_unwind_probe}"
+                                ASCIICHAT_CLANG_CXX_UNWIND_LINKS)
       if(NOT ASCIICHAT_CLANG_CXX_UNWIND_LINKS)
         list(APPEND CMAKE_REQUIRED_LINK_OPTIONS -unwindlib=libgcc)
-        check_cxx_source_compiles("${_unwind_probe}" ASCIICHAT_CLANG_CXX_LIBGCC_UNWIND_LINKS)
+        check_cxx_source_compiles("${_unwind_probe}"
+                                  ASCIICHAT_CLANG_CXX_LIBGCC_UNWIND_LINKS)
         if(ASCIICHAT_CLANG_CXX_LIBGCC_UNWIND_LINKS)
-          target_link_options(asciichat-project-options INTERFACE
-            "$<$<LINK_LANG_AND_ID:CXX,Clang>:-unwindlib=libgcc>")
+          target_link_options(
+            asciichat-project-options
+            INTERFACE "$<$<LINK_LANG_AND_ID:CXX,Clang>:-unwindlib=libgcc>")
         endif()
       endif()
       cmake_pop_check_state()
