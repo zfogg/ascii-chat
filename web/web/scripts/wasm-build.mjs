@@ -199,7 +199,11 @@ function sourceHash() {
   ]) {
     walk(resolve(repo, directory));
   }
-  for (const file of ["CMakeLists.txt", "raplace.toml", "config/option.json"]) {
+  const config = readdirSync(resolve(repo, ".raplace"), { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".toml"))
+    .map((entry) => ".raplace/" + entry.name)
+    .sort();
+  for (const file of ["CMakeLists.txt", ...config]) {
     digest.update(file);
     digest.update(
       readFileSync(resolve(repo, file), "utf8").replaceAll("\r\n", "\n"),

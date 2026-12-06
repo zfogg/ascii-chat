@@ -7,6 +7,7 @@ set(cache "${BUILD_DIR}/raplace")
 set(output "${cache}/generated")
 set(browser "web/packages/shared/src/wasm/catalog.ts")
 execute_process(
-  COMMAND "${raplace}" render --root "${source}" --cache "${cache}" --output "${output}"
+  COMMAND "${raplace}" render --root "${source}" --config-dir .raplace
+    --cache "${cache}" --output "${output}"
   COMMAND_ERROR_IS_FATAL ANY)
 file(COPY_FILE "${output}/${browser}" "${source}/${browser}" ONLY_IF_DIFFERENT)

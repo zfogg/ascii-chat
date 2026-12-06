@@ -42,6 +42,7 @@ function(asciichat_configure_templates source)
   raplace_add_target(ascii-chat-template
     EXECUTABLE "${binary}"
     SOURCE_DIR "${source}"
+    CONFIG_DIR ".raplace"
     OUTPUT_DIR "${output}"
     OUTPUTS ascii-chat/options/value.h raplace/enum.inc raplace/help.inc raplace/text.inc "${browser}")
   add_custom_target(ascii-chat-template-browser ALL

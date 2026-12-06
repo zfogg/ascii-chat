@@ -104,14 +104,20 @@
  *
  * @section cmake_workflows_option_catalog Shared option catalog
 
-Edit config/option.json to change option descriptions, accepted enum spellings,
-and palette data shared by the native CLI, WASM, and browser. CMake builds the
-host Raplace tool from deps/replace with Cargo and renders the catalog during
-configure and build. The native and WASM build directories keep their own
-build/raplace archive and index. A prebuilt host tool can be selected with
--DASCIICHAT_RAPLACE_EXECUTABLE=/path/to/raplace.
-
-Run @c make @c templates to regenerate without configuring the native build. The default CMake build also updates the checked-in
-TypeScript snapshot used by browser-only builds. Commit the source data and
-the refreshed TypeScript together.
+ * The TOML files in @c .raplace/ define the option catalog shared by the CLI,
+ * WASM and browser. Edit @c palette.toml for palettes, @c help.toml for CLI
+ * help and browser tooltips, or @c terminal.toml, @c audio.toml and
+ * @c command.toml for the corresponding enum values. Common spellings live
+ * in @c constant.toml. Add files under @c .raplace/ as the catalog grows.
+ * Raplace merges top-level TOML files in filename order.
+ *
+ * CMake builds the host Raplace tool from @c deps/replace with Cargo and
+ * renders the catalog during configure and build. Native and WASM builds
+ * keep separate archives and indexes under their build directories. Select
+ * a prebuilt host tool with @c -DASCIICHAT_RAPLACE_EXECUTABLE=/path/to/raplace.
+ *
+ * Run @c make @c templates to regenerate without configuring the native
+ * build. The default CMake build also updates the checked-in TypeScript
+ * snapshot used by browser-only builds. Commit the config files and refreshed
+ * TypeScript together.
 */
