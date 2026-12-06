@@ -203,6 +203,14 @@ function sourceHash() {
       readFileSync(resolve(repo, file), "utf8").replaceAll("\r\n", "\n"),
     );
   }
+  // Read the pinned commit even when the Raplace submodule is uninitialized.
+  const entry = execFileSync("git", ["ls-files", "--stage", "--", "deps/raplace"], {
+    cwd: repo,
+    encoding: "utf8",
+  }).trim();
+  const gitlink = entry.match(/^160000 ([0-9a-f]{40}|[0-9a-f]{64}) 0\tdeps\/raplace$/);
+  if (!gitlink) throw new Error("Expected a pinned Git submodule at deps/raplace.");
+  digest.update("deps/raplace\0").update(gitlink[1]);
   return digest.digest("hex");
 }
 
