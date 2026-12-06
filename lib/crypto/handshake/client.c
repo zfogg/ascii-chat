@@ -153,49 +153,13 @@ asciichat_error_t crypto_handshake_client_key_exchange(
     hex_sig[HEX_STRING_SIZE_64 - 1] = '\0';
     log_debug("Received signature: %s", hex_sig);
 
-    // Verify signature: server identity signed the ephemeral key
-    log_debug("Verifying server's signature over ephemeral key (already logged "
-              "above)");
-
-    // If client didn't specify --server-key, skip signature verification
-    // (client doesn't care about server identity verification)
+    const char *openpgp_key_reference = NULL;
     if (!ctx->verify_server_key) {
       log_info(
           "Skipping server signature verification (no --server-key specified)");
       NOTICE(DANGER, "UNVERIFIED SERVER IDENTITY",
              "Connection is encrypted but server identity is NOT verified "
              "(vulnerable to MITM)");
-    } else {
-      // Extract GPG key ID from expected_server_key if it's a GPG key
-      // (gpg:KEYID format)
-      const char *gpg_key_id = NULL;
-      if (ctx->expected_server_key[0] != '\0' &&
-          strncmp(ctx->expected_server_key, "gpg:", 4) == 0) {
-        const char *key_id_start = ctx->expected_server_key + 4;
-        size_t key_id_len = strlen(key_id_start);
-        // Accept 8, 16, or 40 character GPG key IDs (short, long, or full
-        // fingerprint)
-        if (key_id_len == 8 || key_id_len == 16 || key_id_len == 40) {
-          gpg_key_id = key_id_start;
-          log_debug("Using GPG key ID from --server-key for verification: %s",
-                    gpg_key_id);
-        }
-      }
-
-      if (ed25519_verify_signature(server_identity_key, server_ephemeral_key,
-                                   ctx->crypto_ctx.public_key_size,
-                                   server_signature, gpg_key_id) != 0) {
-        NOTICE(DANGER, "SERVER SIGNATURE INVALID",
-               "The server identity signature could not be verified.\n"
-               "Possible man-in-the-middle attack. Connection rejected.");
-        return SET_ERRNO(
-            ERROR_CRYPTO,
-            "Server signature verification FAILED - rejecting connection. "
-            "This indicates: Server's identity key does not "
-            "match its ephemeral key, Potential man-in-the-middle attack, "
-            "Corrupted or malicious server");
-      }
-      log_debug("Server signature verified successfully");
     }
 
     // Verify server identity against a browser-provided raw key before falling
@@ -232,6 +196,8 @@ asciichat_error_t crypto_handshake_client_key_exchange(
         if (sodium_memcmp(server_identity_key, expected_keys[i].key,
                           ED25519_PUBLIC_KEY_SIZE) == 0) {
           key_matched = true;
+          if (expected_keys[i].type == KEY_TYPE_GPG)
+            openpgp_key_reference = ctx->expected_server_key;
           log_debug("Server identity key matched expected key %zu/%zu", i + 1,
                     num_expected_keys);
           break;
@@ -256,6 +222,19 @@ asciichat_error_t crypto_handshake_client_key_exchange(
       log_info("Server identity key verified against --server-key (%zu key(s) "
                "checked)",
                num_expected_keys);
+    }
+
+    // The matched key type selects the additional OpenPGP challenge encoding.
+    // Public keys loaded by URL or from a file work the same as local key IDs.
+    if (ctx->verify_server_key &&
+        ed25519_verify_signature(server_identity_key, server_ephemeral_key,
+                                 ctx->crypto_ctx.public_key_size, server_signature,
+                                 openpgp_key_reference) != ASCIICHAT_OK) {
+      NOTICE(DANGER, "SERVER SIGNATURE INVALID",
+             "The server identity signature could not be verified.\n"
+             "Possible man-in-the-middle attack. Connection rejected.");
+      return SET_ERRNO(ERROR_CRYPTO_VERIFICATION,
+                       "Server identity signature does not match its ephemeral key");
     }
 
     // Note: Server IP resolution now handled by caller (TCP transport layer)

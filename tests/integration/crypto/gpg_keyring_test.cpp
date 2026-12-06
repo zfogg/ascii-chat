@@ -5,6 +5,7 @@
 #include <ascii-chat/crypto/gpg/openpgp.h>
 #include <ascii-chat/crypto/gpg/signing.h>
 #include <ascii-chat/crypto/gpg/verification.h>
+#include <ascii-chat/crypto/https_keys.h>
 #include <ascii-chat/tests/logging.h>
 #include <catch2/catch_test_macros.hpp>
 #include <libplatform/system.h>
@@ -13,6 +14,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -98,8 +100,22 @@ TEST_CASE_METHOD(NoGpg, "OpenPGP keyring and exported keys without gpg", "[gpg_k
   sodium_memzero(seed.data(), seed.size());
   sodium_memzero(secret.data(), secret.size());
 
+  std::array<uint8_t, GPG_FINGERPRINT_SIZE> fingerprint_bytes{}, expected_fingerprint{};
+  std::array<uint8_t, GPG_KEY_ID_SIZE> id{};
+  char uid[120] = {};
+  REQUIRE(sodium_hex2bin(expected_fingerprint.data(), expected_fingerprint.size(), fingerprint, sizeof(fingerprint) - 1, nullptr, nullptr, nullptr) == 0);
+  REQUIRE(get_gpg_fingerprint(public_armor.c_str(), fingerprint_bytes.data()) == ASCIICHAT_OK);
+  CHECK(fingerprint_bytes == expected_fingerprint);
+  REQUIRE(get_gpg_key_id(fingerprint, id.data()) == ASCIICHAT_OK);
+  CHECK(std::equal(id.begin(), id.end(), expected_fingerprint.end() - id.size()));
+  REQUIRE(extract_gpg_key_comment(public_armor.c_str(), uid, sizeof(uid)) == ASCIICHAT_OK);
+  CHECK(std::string(uid) == "ascii-chat throwaway test <openpgp@example.invalid>");
+  CHECK(extract_gpg_key_comment(public_armor.c_str(), uid, 1) == ERROR_BUFFER);
+
   bool expired = true;
   CHECK(check_gpg_key_expiry(fingerprint, &expired) == ASCIICHAT_OK);
+  CHECK_FALSE(expired);
+  CHECK(check_gpg_key_expiry(public_armor.c_str(), &expired) == ASCIICHAT_OK);
   CHECK_FALSE(expired);
   passphrase.set("incorrect passphrase");
   CHECK(openpgp_parse_armored_seckey(secret_armor.c_str(), secret_public.data(), seed.data()) == ERROR_INVALID_PASSWORD);
@@ -123,6 +139,26 @@ TEST_CASE_METHOD(NoGpg, "OpenPGP binary exports and keyboxd work without gpg", "
   CHECK(secret_public == public_key);
   sodium_memzero(seed.data(), seed.size());
   CHECK(gpg_verify_signature_with_binary(reinterpret_cast<const uint8_t *>(signature.data()), signature.size(), message, message_size, fingerprint) == ASCIICHAT_OK);
+}
+
+TEST_CASE_METHOD(NoGpg, "OpenPGP HTTPS responses import multiple certificates in memory", "[gpg_keyring][integration]") {
+  const auto response = read_fixture("two-certs.asc");
+  const auto subkey = read_fixture("subkey.asc");
+  char **keys = nullptr;
+  size_t count = 0;
+  REQUIRE(parse_gpg_keys_from_response(response.data(), response.size(), &keys, &count, 2) == ASCIICHAT_OK);
+  CHECK(count == 2);
+  public_key_t expected_subkey{};
+  REQUIRE(parse_gpg_key_binary(reinterpret_cast<const uint8_t *>(subkey.data()), subkey.size(), &expected_subkey) == ASCIICHAT_OK);
+  bool found_subkey = false;
+  for (size_t i = 0; i < count; ++i) {
+    public_key_t parsed{};
+    CHECK(parse_gpg_key_binary(reinterpret_cast<const uint8_t *>(keys[i]), std::strlen(keys[i]), &parsed) == ASCIICHAT_OK);
+    found_subkey |= sodium_memcmp(parsed.key, expected_subkey.key, ED25519_PUBLIC_KEY_SIZE) == 0;
+    SAFE_FREE(keys[i]);
+  }
+  SAFE_FREE(keys);
+  CHECK(found_subkey);
 }
 
 TEST_CASE_METHOD(NoGpg, "OpenPGP detached signing and verification without gpg", "[gpg_keyring][integration]") {
