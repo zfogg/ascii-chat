@@ -15,11 +15,11 @@
  * @{
  */
 
-#include <raplace/help.inc>
 #include <options/parsers.h>
 #include <options/registry/common.h>
 #include <options/registry/metadata.h>
 #include <options/registry/mode_defaults.h>
+#include <raplace/help.inc>
 
 // ============================================================================
 // LOGGING CATEGORY - Binary-level logging options

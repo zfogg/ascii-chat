@@ -87,7 +87,6 @@ extern const char *renderer_descriptions[];
 extern const char *pattern_values[];
 extern const char *g_mcp_transport_values[];
 
-
 #ifdef __cplusplus
 }
 #endif

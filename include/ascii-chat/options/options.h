@@ -625,13 +625,9 @@ typedef enum {
 #define OPT_ENDPOINT_DISCOVERY_SERVICE "localhost"
 #endif
 
-
-
-
 #ifdef __cplusplus
 extern "C" {
 #endif
-
 
 #define OPT_MCP_TRANSPORT_DEFAULT "stdio"
 #define HTTP_RENDERER_MAX_OUTPUT_DEFAULT 1000000000u
@@ -656,8 +652,6 @@ extern "C" {
 
 /** @brief Default ACDS registration flag (false = disabled) */
 #define OPT_ACDS_DEFAULT false
-
-
 
 /** @brief Default ACDS expose IP flag (false = private by default) */
 #define OPT_ACDS_EXPOSE_IP_DEFAULT false

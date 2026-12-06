@@ -58,11 +58,11 @@
 
 #pragma once
 
-#include <ascii-chat/options/service.h>
 #include "../asciichat_errno.h"
 #include "../common.h"
 #include "../network/acip/acds.h"
 #include <ascii-chat/crypto/sizes.h>
+#include <ascii-chat/options/service.h>
 #include <stdbool.h>
 #include <stdint.h>
 

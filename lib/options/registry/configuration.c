@@ -15,9 +15,9 @@
  * @{
  */
 
-#include <raplace/help.inc>
 #include <options/registry/common.h>
 #include <options/registry/metadata.h>
+#include <raplace/help.inc>
 
 // ============================================================================
 // CONFIGURATION CATEGORY - Configuration file options

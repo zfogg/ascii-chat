@@ -14,9 +14,9 @@
  * @{
  */
 
-#include <raplace/help.inc>
 #include <options/parsers.h>
 #include <options/registry/common.h>
+#include <raplace/help.inc>
 #include <string.h>
 
 // ============================================================================

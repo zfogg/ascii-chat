@@ -1,8 +1,8 @@
 
-#include <ascii-chat/options/service.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/network/acip/acds_sizes.h>
+#include <ascii-chat/options/service.h>
 /**
  * @file
  * @ingroup acds_protocol acip

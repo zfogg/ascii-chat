@@ -15,10 +15,10 @@
  * @{
  */
 
-#include <raplace/help.inc>
 #include <ascii-chat/util/string.h>
 #include <options/registry/common.h>
 #include <options/registry/metadata.h>
+#include <raplace/help.inc>
 #include <string.h>
 
 static bool parse_test_pattern(const char *arg, void *dest, char **error_msg) {

@@ -11,8 +11,8 @@
  * @{
  */
 
-#include <raplace/help.inc>
 #include <options/registry/common.h>
+#include <raplace/help.inc>
 
 #ifndef NDEBUG
 static const bool default_face_follow_debug_value = false;

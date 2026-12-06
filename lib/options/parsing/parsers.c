@@ -15,6 +15,7 @@
 #define OPTIONS_PARSING_PARSERS_MSG_EXTENDED_BUFFER_SIZE 512
 #define OPTIONS_PARSING_PARSERS_BUF_BUFFER_SIZE 256
 
+#include "../registry/metadata.h"
 #include <ascii-chat/common.h>
 #include <ascii-chat/discovery/strings.h> // For is_session_string() validation
 #include <ascii-chat/options/builder.h>
@@ -27,7 +28,6 @@
 #include <ascii-chat/util/string.h>
 #include <ascii-chat/util/time.h>               // For SEC_PER_HOUR, SEC_PER_MIN
 #include <ascii-chat/video/rgba/color_filter.h> // For color_filter_from_cli_name()
-#include "../registry/metadata.h"
 #include <ctype.h>
 #include <stddef.h>
 #include <stdlib.h>

@@ -117,8 +117,6 @@ typedef struct __attribute__((packed)) {
  * @ingroup turn
  */
 
-
-
 /** @brief Recommended credential expiration time (seconds) */
 #define TURN_CREDENTIAL_EXPIRY_SECS (24 * 60 * 60) // 24 hours
 

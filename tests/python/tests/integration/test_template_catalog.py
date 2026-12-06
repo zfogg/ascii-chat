@@ -9,9 +9,14 @@ from ascii_chat_tests.service import ACDS_PORT, ACIP_PORT
 
 @pytest.mark.parametrize(
     ("mode", "port", "description"),
-    [("server", ACIP_PORT, "server/client"), ("discovery-service", ACDS_PORT, "discovery-service")],
+    [
+        ("server", ACIP_PORT, "server/client"),
+        ("discovery-service", ACDS_PORT, "discovery-service"),
+    ],
 )
-def test_port_help_uses_service_catalog(binary, test_environment, mode, port, description):
+def test_port_help_uses_service_catalog(
+    binary, test_environment, mode, port, description
+):
     result = subprocess.run(
         [str(binary), mode, "--help"],
         check=True,

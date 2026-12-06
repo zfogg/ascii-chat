@@ -15,10 +15,10 @@
  * @{
  */
 
-#include <raplace/help.inc>
 #include <ascii-chat/util/string.h>
 #include <options/registry/common.h>
 #include <options/registry/metadata.h>
+#include <raplace/help.inc>
 
 #include <ascii-chat/common.h>
 #include <math.h>

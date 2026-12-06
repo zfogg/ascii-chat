@@ -62,6 +62,7 @@
     "release-*/**",
     "share/third-party/**",
     "lib/discovery/queries_generated.h",
+    "template/**",
     "web/discovery/dist/**",
     "web/openai-sites/code-atlas/.sites-checkout*/**",
     "web/openai-sites/code-atlas/.sites-runtime/**",

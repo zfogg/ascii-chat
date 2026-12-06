@@ -92,8 +92,6 @@ typedef struct ASCIICHAT_STUN_PACKED {
  * @ingroup stun
  */
 
-
-
 /** @} */
 
 /**
