@@ -525,26 +525,16 @@ function(asciichat_configure_ffmpeg)
         "${FFMPEG_PREFIX}/lib/libswresample.a"
         "${FFMPEG_PREFIX}/lib/libavutil.a")
 
-    # Add x264/x265 libraries (FFmpeg was built with --enable-libx264/libx265)
-    find_package(PkgConfig QUIET)
-    if(PKG_CONFIG_FOUND)
-      pkg_check_modules(X264_PKG x264)
-      pkg_check_modules(X265_PKG x265)
-      if(X264_PKG_FOUND)
-        if(APPLE
-           AND CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT BUILD_SHARED_LIBS)
-          list(APPEND FFMPEG_LIBRARIES "${X264_STATIC_LIBRARY}")
-        else()
-          list(APPEND FFMPEG_LIBRARIES ${X264_PKG_LDFLAGS})
-        endif()
-      endif()
-      if(X265_PKG_FOUND)
-        if(APPLE
-           AND CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT BUILD_SHARED_LIBS)
-          list(APPEND FFMPEG_LIBRARIES "${X265_STATIC_LIBRARY}")
-        else()
-          list(APPEND FFMPEG_LIBRARIES ${X265_PKG_LDFLAGS})
-        endif()
+    # FFmpeg needs the same encoder libraries as the application.
+    if(ASCIICHAT_MACOS_STATIC_SDK)
+      set(_asciichat_ffmpeg_sdk_archives ${FFMPEG_LIBRARIES})
+      list(APPEND FFMPEG_LIBRARIES asciichat-x264 asciichat-x265)
+    else()
+      find_package(PkgConfig QUIET)
+      if(PKG_CONFIG_FOUND)
+        pkg_check_modules(X264_PKG x264)
+        pkg_check_modules(X265_PKG x265)
+        list(APPEND FFMPEG_LIBRARIES ${X264_PKG_LDFLAGS} ${X265_PKG_LDFLAGS})
       endif()
     endif()
 
@@ -685,6 +675,12 @@ function(asciichat_configure_ffmpeg)
   if(FFMPEG_FOUND AND NOT TARGET asciichat-ffmpeg)
     add_library(asciichat-ffmpeg INTERFACE)
     target_link_libraries(asciichat-ffmpeg INTERFACE ${FFMPEG_LIBRARIES})
+    if(_asciichat_ffmpeg_sdk_archives)
+      set_property(
+        TARGET asciichat-ffmpeg
+        PROPERTY
+          INTERFACE_ASCIICHAT_SDK_ARCHIVES "${_asciichat_ffmpeg_sdk_archives}")
+    endif()
     if(FFMPEG_INCLUDE_DIRS)
       target_include_directories(
         asciichat-ffmpeg

@@ -347,11 +347,6 @@ if(ASCIICHAT_MACOS_STATIC_SDK)
       libpcre2-8
       sqlite3
       libuv
-      libavformat
-      libavcodec
-      libavutil
-      libswscale
-      libswresample
       miniupnpc
       libwebsockets
       fftw3
@@ -363,6 +358,20 @@ if(ASCIICHAT_MACOS_STATIC_SDK)
       libnghttp2
       absl_base
       absl_strings)
+  get_target_property(_sdk_ffmpeg_archives asciichat-ffmpeg
+                      INTERFACE_ASCIICHAT_SDK_ARCHIVES)
+  if(_sdk_ffmpeg_archives)
+    list(APPEND ASCIICHAT_MACOS_SDK_MODULES x264 x265)
+  else()
+    list(
+      APPEND
+      ASCIICHAT_MACOS_SDK_MODULES
+      libavformat
+      libavcodec
+      libavutil
+      libswscale
+      libswresample)
+  endif()
   if(USE_MIMALLOC)
     list(APPEND ASCIICHAT_MACOS_SDK_MODULES mimalloc)
   endif()
@@ -378,10 +387,11 @@ if(ASCIICHAT_MACOS_STATIC_SDK)
       AudioToolbox
       CoreServices
       IOKit
+      VideoToolbox
       Security
       SystemConfiguration)
   string(JOIN ", " ASCIICHAT_MACOS_SDK_REQUIRES ${ASCIICHAT_MACOS_SDK_MODULES})
-  set(ASCIICHAT_MACOS_SDK_SYSTEM_LIBRARIES c++ m)
+  set(ASCIICHAT_MACOS_SDK_SYSTEM_LIBRARIES c++ m bz2 iconv)
   if(ASCIICHAT_FREETYPE_HAS_HVF)
     list(APPEND ASCIICHAT_MACOS_SDK_SYSTEM_LIBRARIES hvf)
   endif()

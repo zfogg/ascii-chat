@@ -100,7 +100,12 @@ find_dependency_library(
 # single-precision variant used by ascii-chat's audio and video transforms.
 # Build that missing variant locally instead of making otherwise valid system
 # dependency configurations fail at a later target-link step.
-find_library(_asciichat_fftw_float_library NAMES fftw3f)
+if(ASCIICHAT_MACOS_STATIC_SDK)
+  find_library(_asciichat_fftw_float_static_archive NAMES libfftw3f.a)
+  set(_asciichat_fftw_float_library "${_asciichat_fftw_float_static_archive}")
+else()
+  find_library(_asciichat_fftw_float_library NAMES fftw3f)
+endif()
 if(NOT _asciichat_fftw_float_library)
   include(FetchContent)
   function(asciichat_build_fftw_float)
@@ -153,7 +158,7 @@ if(NOT TARGET asciichat-fftw)
 endif()
 if(NOT TARGET asciichat-fftw-float)
   add_library(asciichat-fftw-float INTERFACE)
-  if(TARGET FFTW3::fftw3f)
+  if(TARGET FFTW3::fftw3f AND NOT ASCIICHAT_MACOS_STATIC_SDK)
     target_link_libraries(asciichat-fftw-float INTERFACE FFTW3::fftw3f)
   elseif(_asciichat_fftw_float_library)
     target_link_libraries(
