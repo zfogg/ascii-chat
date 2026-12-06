@@ -300,7 +300,8 @@ receive_again:;
   if (require_encryption && !encrypted) {
     buffer_release(*alloc_buffer);
     *alloc_buffer = NULL;
-    return SET_ERRNO(ERROR_CRYPTO, "Transport requires an encrypted wire record");
+    return SET_ERRNO(ERROR_CRYPTO,
+                     "Transport requires an encrypted wire record");
   }
   if (encrypted) {
     packet_envelope_t envelope = {
@@ -325,7 +326,8 @@ receive_again:;
          packet_validate(recv_buffer, recv_len, 0, NULL) != ASCIICHAT_OK)) {
       buffer_release(*alloc_buffer);
       *alloc_buffer = NULL;
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid encrypted inner packet");
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+                       "Invalid encrypted inner packet");
     }
   }
   const packet_header_t *header = (const packet_header_t *)recv_buffer;

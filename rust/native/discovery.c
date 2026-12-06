@@ -1,7 +1,7 @@
 /* Private ABI for the Rust discovery client. */
 #include <ascii-chat/common.h>
-#include <ascii-chat/network/acip/client.h>
 #include <ascii-chat/network/acip/acds_protocol.h>
+#include <ascii-chat/network/acip/client.h>
 #include <ascii-chat/network/connection.h>
 #include <ascii-chat/network/render_contract.h>
 #include <ascii-chat/options/rcu.h>
@@ -208,8 +208,10 @@ int asciichat_rust_v1_discovery_snapshot(
       acip_transport_get_type(transport) == ACIP_TRANSPORT_WEBRTC &&
       network_connection_secure(capture.connection);
   if (!encrypted_transport &&
-      !ACIP_CRYPTO_HAS_ENCRYPT(network_connection_crypto_mode(capture.connection))) {
-    result = SET_ERRNO(ERROR_CRYPTO, "Discovery media connection is not encrypted");
+      !ACIP_CRYPTO_HAS_ENCRYPT(
+          network_connection_crypto_mode(capture.connection))) {
+    result =
+        SET_ERRNO(ERROR_CRYPTO, "Discovery media connection is not encrypted");
     goto done;
   }
 

@@ -578,8 +578,8 @@ asciichat_error_t acds_receive_packet(acip_transport_t *transport,
   if (transport &&
       acip_transport_get_type(transport) == ACIP_TRANSPORT_WEBSOCKET &&
       transport->crypto_ctx && transport->crypto_ctx->encrypt_data)
-    return packet_receive_encrypted_via_transport(
-        transport, type, payload, length, allocation);
+    return packet_receive_encrypted_via_transport(transport, type, payload,
+                                                  length, allocation);
   return packet_receive_via_transport(transport, type, payload, length,
                                       allocation);
 }

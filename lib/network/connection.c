@@ -1024,9 +1024,10 @@ network_connection_run(network_connection_t *c,
   return network_connection_run_until(c, callbacks, context, 0);
 }
 
-asciichat_error_t network_connection_run_until(
-    network_connection_t *c, const network_connection_callbacks_t *callbacks,
-    void *context, uint64_t deadline_ns) {
+asciichat_error_t
+network_connection_run_until(network_connection_t *c,
+                             const network_connection_callbacks_t *callbacks,
+                             void *context, uint64_t deadline_ns) {
   if (!c || c->server || !callbacks || !callbacks->packet || c->opened)
     return SET_ERRNO(ERROR_INVALID_STATE,
                      "Connection already has an execution owner");

@@ -130,12 +130,12 @@ values such as `Renderer`, `Color`, and `options::PalettePreset` support
 
 ## SDK modules
 
-| Task | Rust API |
-| --- | --- |
-| Render borrowed pixels and update options between frames | `RenderContext`, `Options`, `RgbFrame` |
-| Rasterize an ANSI frame, generate or transform pixels, and track a face | `TerminalRasterizer`, `video`, `face` |
-| Process PCM, encode or decode Opus, and render audio visualizations | `audio` |
-| Drive the session UI and audio/video lifecycle | `terminal`, `session` |
-| Encode wire packets, validate ASCII frames, and inspect native errors | `protocol`, `diagnostics` |
-| Parse Ed25519 keys and secure an application transport | `keys`, `client`, `peer` |
-| Signal a discovery session, perform handoff, or render a hosted call | `discovery`, `host` |
+| Task                                                                    | Rust API                               |
+| ----------------------------------------------------------------------- | -------------------------------------- |
+| Render borrowed pixels and update options between frames                | `RenderContext`, `Options`, `RgbFrame` |
+| Rasterize an ANSI frame, generate or transform pixels, and track a face | `TerminalRasterizer`, `video`, `face`  |
+| Process PCM, encode or decode Opus, and render audio visualizations     | `audio`                                |
+| Drive the session UI and audio/video lifecycle                          | `terminal`, `session`                  |
+| Encode wire packets, validate ASCII frames, and inspect native errors   | `protocol`, `diagnostics`              |
+| Parse Ed25519 keys and secure an application transport                  | `keys`, `client`, `peer`               |
+| Signal a discovery session, perform handoff, or render a hosted call    | `discovery`, `host`                    |

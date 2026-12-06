@@ -328,12 +328,14 @@ const char *asciichat_rust_v1_palette_chars(int preset, bool glyph) {
   const palette_def_t *palette = get_builtin_palette((palette_type_t)preset);
   if (!palette)
     return NULL;
-  return glyph ? ascii_palette_for_glyphs((palette_type_t)preset, palette->chars)
-               : palette->chars;
+  return glyph
+             ? ascii_palette_for_glyphs((palette_type_t)preset, palette->chars)
+             : palette->chars;
 }
 
 int asciichat_rust_v1_audio_processor_new(int sample_rate, int channels,
-                                         bool bypass, audio_processor_t **out) {
+                                          bool bypass,
+                                          audio_processor_t **out) {
   audio_processor_config_t config = audio_processor_default_config(sample_rate);
   config.channels = channels;
   if (bypass) {
@@ -345,9 +347,9 @@ int asciichat_rust_v1_audio_processor_new(int sample_rate, int channels,
 }
 
 int asciichat_rust_v1_validate_frame(const char *text, size_t length,
-                                    uint32_t width, uint32_t height,
-                                    uint32_t checksum, const void *metadata,
-                                    size_t metadata_length) {
+                                     uint32_t width, uint32_t height,
+                                     uint32_t checksum, const void *metadata,
+                                     size_t metadata_length) {
   if (asciichat_crc32(text, length) != checksum)
     return ERROR_INVALID_FRAME;
   if (!metadata_length)
@@ -366,13 +368,9 @@ int asciichat_rust_v1_validate_frame(const char *text, size_t length,
                                          effects);
 }
 
-void asciichat_rust_v1_text_free(char *text) {
-  SAFE_FREE(text);
-}
+void asciichat_rust_v1_text_free(char *text) { SAFE_FREE(text); }
 
-bool asciichat_rust_v1_fps_counter(void) {
-  return GET_OPTION(fps_counter);
-}
+bool asciichat_rust_v1_fps_counter(void) { return GET_OPTION(fps_counter); }
 
 double asciichat_rust_v1_speaker_volume(void) {
   return GET_OPTION(speakers_volume);

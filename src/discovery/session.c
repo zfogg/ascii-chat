@@ -1625,7 +1625,8 @@ static asciichat_error_t join_session(discovery_session_t *session) {
 
   // Store session type and WebRTC credentials (if WebRTC)
   session->session_type = joined->session_type;
-  if (session->direct_tcp || GET_OPTION(no_webrtc) || GET_OPTION(discovery_quic)) {
+  if (session->direct_tcp || GET_OPTION(no_webrtc) ||
+      GET_OPTION(discovery_quic)) {
     if (!session->is_host &&
         (!joined->server_address[0] || joined->server_port == 0)) {
       const char *message =
@@ -2445,9 +2446,10 @@ asciichat_error_t discovery_session_process(discovery_session_t *session,
     return result;
   }
 
-  if (!session->join_only && (session->state == DISCOVERY_STATE_ACTIVE ||
-                             session->state == DISCOVERY_STATE_CONNECTING_HOST ||
-                             session->state == DISCOVERY_STATE_MIGRATING)) {
+  if (!session->join_only &&
+      (session->state == DISCOVERY_STATE_ACTIVE ||
+       session->state == DISCOVERY_STATE_CONNECTING_HOST ||
+       session->state == DISCOVERY_STATE_MIGRATING)) {
     result = discovery_handoff_sample(session);
     if (result != ASCIICHAT_OK)
       return result;
@@ -2461,11 +2463,13 @@ asciichat_error_t discovery_session_process(discovery_session_t *session,
     return discovery_session_wait_for_peer(session, timeout_ns);
   case DISCOVERY_STATE_NEGOTIATING:
     if (session->join_only)
-      return SET_ERRNO(ERROR_INVALID_STATE, "Discovery client needs an established host");
+      return SET_ERRNO(ERROR_INVALID_STATE,
+                       "Discovery client needs an established host");
     return discovery_session_negotiate(session);
   case DISCOVERY_STATE_STARTING_HOST:
     if (session->join_only)
-      return SET_ERRNO(ERROR_INVALID_STATE, "Discovery client cannot become host");
+      return SET_ERRNO(ERROR_INVALID_STATE,
+                       "Discovery client cannot become host");
     return discovery_session_start_host(session);
   case DISCOVERY_STATE_CONNECTING_HOST:
     return session->session_type == SESSION_TYPE_WEBRTC

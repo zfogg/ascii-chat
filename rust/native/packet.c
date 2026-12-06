@@ -1,6 +1,6 @@
 /* Private Rust ABI for the shared wire codec. */
-#include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/network/browser/client.h>
+#include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/version.h>
 #include <sodium.h>
