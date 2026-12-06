@@ -35,27 +35,25 @@ def main():
         C.c_size_t,
     ]
     lib.session_log_buffer_get_recent.restype = C.c_size_t
-    assert lib.options_state_init() == 0
-    lib.options_set_int.argtypes = [C.c_char_p, C.c_int]
-    assert lib.options_set_int(b"color_mode", 3) == 0
-    C.c_bool.in_dll(lib, "g_color_flag_passed").value = True
-    C.c_bool.in_dll(lib, "g_color_flag_value").value = True
+    arguments = [
+        b"log-history-test",
+        b"--color=true",
+        b"--color-mode",
+        b"truecolor",
+        b"mirror",
+        b"--audio=false",
+        b"--splash-screen=false",
+    ]
+    argv = (C.c_char_p * len(arguments))(*arguments)
+    lib.options_init_terminal_defaults.argtypes = [C.c_int, C.POINTER(C.c_char_p)]
+    lib.options_init_terminal_defaults.restype = None
+    lib.options_init_terminal_defaults(len(arguments), argv)
     with tempfile.TemporaryDirectory() as root:
         assert (
             lib.asciichat_shared_init(str(Path(root) / "app.log").encode(), True, True)
             == 0
         )
         try:
-            arguments = [
-                b"log-history-test",
-                b"--color=true",
-                b"--color-mode",
-                b"truecolor",
-                b"mirror",
-                b"--audio=false",
-                b"--splash-screen=false",
-            ]
-            argv = (C.c_char_p * len(arguments))(*arguments)
             lib.options_init.argtypes = [C.c_int, C.POINTER(C.c_char_p)]
             assert lib.options_init(len(arguments), argv) == 0
             lib.log_set_terminal_output(False)
@@ -209,7 +207,7 @@ def main():
                 if "Log Viewer Keyboard Controls" in row
             )
             binding_row = next(
-                i for i, row in enumerate(popup_rows) if "newer line" in row
+                i for i, row in enumerate(popup_rows) if "newer log" in row
             )
             assert binding_row == title_row + 2, popup_rows
             lib.ui_session_destroy(popup)
