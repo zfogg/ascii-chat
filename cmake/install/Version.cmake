@@ -571,7 +571,7 @@ configure_file(
       file(
         GLOB _version_tag_refs CONFIGURE_DEPENDS
         "${_git_common_dir}/refs/tags/lib/v*"
-        "${_git_common_dir}/refs/tags/protocol/v*"
+        "${_git_common_dir}/refs/tags/proto/v*"
         "${_git_common_dir}/packed-refs")
       set_property(
         DIRECTORY

@@ -17,7 +17,7 @@ configure_file(
   "${REPO_ROOT}/include/ascii-chat/version.h.in"
   "${fixture}/include/ascii-chat/version.h.in"
   COPYONLY)
-file(WRITE "${fixture}/cmake/install/ProtocolVersion.txt" "protocol/v2.4.0\n")
+file(WRITE "${fixture}/cmake/install/ProtocolVersion.txt" "proto/v2.4.0\n")
 file(
   WRITE "${fixture}/probe.c"
   "#include <stdio.h>\n#include <ascii-chat/version.h>\nint main(void) { puts(ASCII_CHAT_VERSION_FULL); return 0; }\n"
@@ -95,10 +95,10 @@ run(
   tag.gpgsign=false
   tag
   -a
-  protocol/v2.5.1
+  proto/v2.5.1
   -m
   "Fixture wire version")
-run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag protocol/v2.6.0-rc.1)
+run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag proto/v2.6.0-rc.1)
 check_version(tag "^v1[.]2[.]3$")
 file(READ "${fixture}-build-tag/generated/ascii-chat/version.h" version_header)
 foreach(
@@ -208,7 +208,7 @@ run(
   -m
   "New library release")
 run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag lib/v0.11.0)
-run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag protocol/v2.7.0)
+run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag proto/v2.7.0)
 run("${GIT_EXECUTABLE}" switch -)
 run("${CMAKE_COMMAND}" --build "${ref_build}" --target generate_version)
 file(READ "${ref_build}/generated/ascii-chat/version.h" ref_header)
