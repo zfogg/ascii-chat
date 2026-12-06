@@ -27,7 +27,6 @@
 #include <ascii-chat/debug/named.h>  // For named_destroy()
 #include <ascii-chat/debug/sync.h>   // Synchronization diagnostics lifecycle
 #include <ascii-chat/discovery/strings.h> // For RCU-based options access
-#include <ascii-chat/log/asan.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/error_popup.h>
@@ -184,7 +183,6 @@ asciichat_error_t asciichat_shared_init(const char *log_file, bool is_client,
     }
 
     // Use LOG_DEBUG by default; will be reconfigured after options_init()
-    sanitizer_log_init(log_file);
     log_init(log_file, LOG_DEBUG, force_stderr, false /* don't use_mmap */);
 
 #ifndef __EMSCRIPTEN__
@@ -333,7 +331,6 @@ void asciichat_shared_destroy(void) {
 
   // 12. Logging cleanup - free log format buffers and system state
   log_destroy();
-  sanitizer_log_destroy();
   log_system_destroy();
 
   // 13. Mutex stack cleanup - must be before memory report so stacks are freed

@@ -108,23 +108,23 @@ static const char *log_level_to_string(log_level_t level) {
   }
 }
 
-void log_json_write(int fd, log_level_t level, uint64_t time_nanoseconds,
-                    const char *file, int line, const char *func,
-                    const char *message) {
+bool log_json_write_record(int fd, log_level_t level, uint64_t time_nanoseconds,
+                           const char *file, int line, const char *func,
+                           const char *message) {
   if (fd < 0 || !message) {
-    return;
+    return false;
   }
 
   /* Create root object */
   yyjson_mut_doc *doc = yyjson_mut_doc_new(NULL);
   if (!doc) {
-    return;
+    return false;
   }
 
   yyjson_mut_val *root = yyjson_mut_obj(doc);
   if (!root) {
     yyjson_mut_doc_free(doc);
-    return;
+    return false;
   }
   yyjson_mut_doc_set_root(doc, root);
 
@@ -177,19 +177,25 @@ void log_json_write(int fd, log_level_t level, uint64_t time_nanoseconds,
   /* Serialize to compact JSON (single line, no pretty-printing) */
   size_t json_len = 0;
   char *json_str = yyjson_mut_write(doc, 0, &json_len);
+  bool written = false;
 
   if (json_str && json_len > 0) {
     // Include the delimiter in the same write so concurrent records stay on
     // separate lines.
     json_str[json_len] = '\n';
-    platform_write_all(fd, (const uint8_t *)json_str, json_len + 1);
-
-    /* Free serialized JSON string */
-    free(json_str);
+    written = platform_write_all(fd, json_str, json_len + 1) == json_len + 1;
   }
 
-  /* Free document */
+  free(json_str);
   yyjson_mut_doc_free(doc);
+  return written;
+}
+
+void log_json_write(int fd, log_level_t level, uint64_t time_nanoseconds,
+                    const char *file, int line, const char *func,
+                    const char *message) {
+  (void)log_json_write_record(fd, level, time_nanoseconds, file, line, func,
+                              message);
 }
 
 /**

@@ -51,6 +51,8 @@
 int terminal_choose_log_fd(int level);
 
 #include <ascii-chat/debug/backtrace.h>
+#include <ascii-chat/common/sync.h>
+#include <ascii-chat/log/asan.h>
 #include <ascii-chat/log/colorize.h>
 #include <ascii-chat/log/format.h>
 #include <ascii-chat/log/grep.h>
@@ -65,6 +67,10 @@ int terminal_choose_log_fd(int level);
 #include <libplatform/terminal.h>
 #include <libplatform/thread.h>
 #include <options/colorscheme.h>
+
+#ifndef __EMSCRIPTEN__
+#include <uv.h>
+#endif
 
 // Readers pin the session buffer until unregister has drained their appends.
 static atomic_t g_session_log_readers = {0};
@@ -83,16 +89,6 @@ __attribute__((weak)) void platform_log_hook(log_level_t level,
  * ============================================================================
  */
 
-/* Log context struct - Lock-free logging with mutex-protected rotation
- *
- * Design: Logging itself is lock-free using atomic operations and atomic
- * write() syscalls. Only log rotation uses a mutex, since it involves multiple
- * file operations that must be atomic as a group (close, read tail, write temp,
- * rename, reopen).
- *
- * This structure consolidates all logging system state into a single, named
- * struct for better auditability and easier initialization/cleanup.
- */
 #if defined(__GNUC__) && !defined(_MSC_VER)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wmissing-field-initializers"
@@ -116,10 +112,15 @@ static void log_terminal_printf(int fd, const char *format, ...) {
 static struct log_system_t {
   /* Core logging I/O and state */
   atomic_t file;         /* File descriptor (atomic for safe access) */
-  atomic_t json_file;    /* JSON output file descriptor (-1 = disabled) */
+  atomic_t json_file;    /* Borrowed JSON output descriptor (-1 = disabled) */
+  atomic_t json_path;    /* The owned file sink is configured for JSON */
   atomic_t level;        /* Log level as int for atomic ops */
   lifecycle_t lifecycle; /* Initialization state machine */
-  char filename[LOG_MSG_BUFFER_SIZE]; /* Store filename (set once at init) */
+  char filename[PLATFORM_MAX_PATH_LENGTH];
+#ifndef __EMSCRIPTEN__
+  uv_stat_t file_identity;
+#endif
+  bool file_outage;
   atomic_t current_size;              /* Track current file size */
 
   /* Terminal output control */
@@ -148,16 +149,11 @@ static struct log_system_t {
                                         */
   bool shutdown_in_progress;           /* Track if shutdown phase is active */
 
-  /* Log rotation */
-  mutex_t rotation_mutex; /* Mutex for log rotation only (not for logging!) */
-  lifecycle_t rotation_mutex_lifecycle; /* Rotation mutex initialization state
-                                           machine */
-
   /* Session-specific logging (splash/status screens) */
   atomic_ptr_t session_log_buffer; /* Pointer to registered session log buffer
                                       (can be NULL) */
 } g_log = {
-    .file = {0}, /* STDERR_FILENO (fd 2) - fd 0 is STDIN (read-only!) */
+    .file = {.impl = UINT64_MAX},
     .json_file = {.impl = (uint64_t)-1}, /* -1 = disabled (atomic_t initialized
                                             as uint64_t -1) */
     .level = {0},                        /* DEFAULT_LOG_LEVEL */
@@ -178,7 +174,6 @@ static struct log_system_t {
     .terminal_caps_detecting = false,
     .shutdown_saved_terminal_output = true,
     .shutdown_in_progress = false,
-    .rotation_mutex_lifecycle = LIFECYCLE_INIT,
     .session_log_buffer = {0}, /* NULL */
 };
 #if defined(__GNUC__) && !defined(_MSC_VER)
@@ -244,7 +239,9 @@ const char *get_level_string_padded(log_level_t level) {
 
 /* Semantic colors are resolved through the shared live palette API. */
 
-/* Internal error macro - uses g_log directly, only used in this file */
+static void write_internal_file_error(const char *header, const char *message);
+
+/* Internal error macro for formatting failures. */
 #ifdef NDEBUG
 #define LOGGING_INTERNAL_ERROR(error, message, ...)                            \
   do {                                                                         \
@@ -252,10 +249,7 @@ const char *get_level_string_padded(log_level_t level) {
     static const char *msg_header = "CRITICAL LOGGING SYSTEM ERROR: ";         \
     log_terminal_printf(STDERR_FILENO, "%s %s\n",                              \
                         colored_string(LOG_COLOR_ERROR, msg_header), message); \
-    int _log_fd = atomic_load_int(&g_log.file);                                \
-    platform_write(_log_fd, msg_header, strlen(msg_header));                   \
-    platform_write(_log_fd, message, strlen(message));                         \
-    platform_write(_log_fd, "\n", 1);                                          \
+    write_internal_file_error(msg_header, message);                            \
     backtrace_print_simple(0);                                                 \
   } while (0)
 #else
@@ -266,10 +260,7 @@ const char *get_level_string_padded(log_level_t level) {
     static const char *msg_header = "CRITICAL LOGGING SYSTEM ERROR: ";         \
     log_terminal_printf(STDERR_FILENO, "%s %s\n",                              \
                         colored_string(LOG_COLOR_ERROR, msg_header), message); \
-    int _log_fd = atomic_load_int(&g_log.file);                                \
-    platform_write(_log_fd, msg_header, strlen(msg_header));                   \
-    platform_write(_log_fd, message, strlen(message));                         \
-    platform_write(_log_fd, "\n", 1);                                          \
+    write_internal_file_error(msg_header, message);                            \
     backtrace_print_simple(0);                                                 \
   } while (0)
 #endif
@@ -441,189 +432,210 @@ static log_level_t parse_log_level_from_env(void) {
   return DEFAULT_LOG_LEVEL;
 }
 
-/* Log rotation function - keeps the tail (recent entries)
- * REQUIRES: rotation_mutex must be held by caller
- * This is the only operation that uses a mutex - regular logging is lock-free.
+/*
+ * Keep writes, reopen, rotation and close under the same lock. A writer must
+ * never retain a descriptor across close, since its number can be reused.
+ * The thread guard keeps diagnostics from filesystem/synchronization helpers
+ * from reentering the sink while it is locked.
  */
-static void rotate_log_locked(void) {
-  int file = atomic_load_int(&g_log.file);
-  size_t current_size = atomic_load_u64(&g_log.current_size);
+static static_mutex_t g_log_file_mutex = STATIC_MUTEX_INIT;
+static _Thread_local bool g_log_file_busy;
 
-  if (file < 0 || file == STDERR_FILENO || strlen(g_log.filename) == 0) {
+static void lock_log_file(void) {
+  g_log_file_busy = true;
+  static_mutex_lock_named(&g_log_file_mutex, "log_file");
+}
+
+static void unlock_log_file(void) {
+  static_mutex_unlock(&g_log_file_mutex);
+  g_log_file_busy = false;
+}
+
+static bool log_json_enabled(void) {
+  return atomic_load_bool(&g_log.json_path) ||
+         atomic_load_int(&g_log.json_file) >= 0;
+}
+
+#ifndef __EMSCRIPTEN__
+static int log_path_stat(const char *path, uv_stat_t *info) {
+  uv_fs_t request;
+  int result = uv_fs_stat(NULL, &request, path, NULL);
+  if (result == 0) {
+    *info = request.statbuf;
+  }
+  uv_fs_req_cleanup(&request);
+  return result;
+}
+
+static int log_file_stat(int fd, uv_stat_t *info) {
+  uv_fs_t request;
+  int result = uv_fs_fstat(NULL, &request, fd, NULL);
+  if (result == 0) {
+    *info = request.statbuf;
+  }
+  uv_fs_req_cleanup(&request);
+  return result;
+}
+
+static bool same_log_file(const uv_stat_t *a, const uv_stat_t *b) {
+  return a->st_dev == b->st_dev && a->st_ino == b->st_ino;
+}
+
+static int open_log_fd(const char *path, int flags) {
+  // libuv opens Windows files with FILE_SHARE_DELETE.
+  uv_fs_t request;
+  int fd = uv_fs_open(NULL, &request, path, flags, FILE_PERM_PRIVATE, NULL);
+  uv_fs_req_cleanup(&request);
+  return fd;
+}
+#else
+static int open_log_fd(const char *path, int flags) {
+  return platform_open("log_file", path, flags, FILE_PERM_PRIVATE);
+}
+#endif
+
+static void close_log_file_locked(void) {
+  int fd = atomic_load_int(&g_log.file);
+  sanitizer_log_set_fd(-1);
+  atomic_store_int(&g_log.file, -1);
+  if (fd >= 0 && g_log.filename[0]) {
+    platform_close(fd);
+  }
+}
+
+static int open_log_file_locked(int flags, bool json) {
+  int fd = open_log_fd(g_log.filename, flags);
+  if (fd < 0) {
+    return fd;
+  }
+#ifndef __EMSCRIPTEN__
+  int result = log_file_stat(fd, &g_log.file_identity);
+  if (result != 0) {
+    platform_close(fd);
+    return result;
+  }
+  atomic_store_u64(&g_log.current_size, g_log.file_identity.st_size);
+#else
+  atomic_store_u64(&g_log.current_size, 0);
+#endif
+  atomic_store_int(&g_log.file, fd);
+  if (!json) {
+    sanitizer_log_set_fd(fd);
+  }
+  return fd;
+}
+
+#ifndef __EMSCRIPTEN__
+static bool log_file_at_path(void) {
+  uv_stat_t current;
+  return log_path_stat(g_log.filename, &current) == 0 &&
+         same_log_file(&current, &g_log.file_identity);
+}
+
+static void create_log_parent(const char *path) {
+  char parent[PLATFORM_MAX_PATH_LENGTH];
+  memcpy(parent, path, strlen(path) + 1);
+  char *separator = strrchr(parent, '/');
+#ifdef _WIN32
+  char *backslash = strrchr(parent, '\\');
+  if (backslash && (!separator || backslash > separator)) {
+    separator = backslash;
+  }
+  // The drive root already exists and "C:" has different semantics.
+  if (separator == parent + 2 && parent[1] == ':') {
     return;
   }
+#endif
+  if (separator && separator != parent) {
+    *separator = '\0';
+    platform_mkdir_recursive(parent, DIR_PERM_PRIVATE);
+  }
+}
 
+/* Rotation runs under the file lock, after checking the configured name. */
+static void rotate_log_locked(void) {
+  size_t current_size = atomic_load_u64(&g_log.current_size);
   if (current_size < MAX_LOG_SIZE) {
     return;
   }
 
-  platform_close(file);
-  atomic_store_int(&g_log.file, -1);
+  char temp_template[PLATFORM_MAX_PATH_LENGTH];
+  int length = snprintf(temp_template, sizeof(temp_template), "%s.XXXXXX",
+                        g_log.filename);
+  if (length < 0 || (size_t)length >= sizeof(temp_template)) {
+    return;
+  }
 
-  /* Open file for reading to get the tail */
-  int read_file = platform_open("log_file_read", g_log.filename, O_RDONLY, 0);
+  const size_t keep_size = MAX_LOG_SIZE * 2 / 3;
+  int read_file = open_log_fd(g_log.filename, O_RDONLY);
   if (read_file < 0) {
-    log_error("Failed to open file descriptor for log rotation: fd=%d, path=%s",
-              read_file, g_log.filename);
-    /* Fall back to regular truncation */
-    int fd = platform_open("log_file_write", g_log.filename,
-                           O_CREAT | O_RDWR | O_TRUNC, FILE_PERM_PRIVATE);
-    atomic_store_int(&g_log.file, fd);
-    atomic_store_u64(&g_log.current_size, 0);
+    return;
+  }
+  uv_stat_t source;
+  if (log_file_stat(read_file, &source) != 0 ||
+      !same_log_file(&source, &g_log.file_identity) ||
+      lseek(read_file, (off_t)(current_size - keep_size), SEEK_SET) == (off_t)-1) {
+    platform_close(read_file);
     return;
   }
 
-  /* Seek to position where we want to start keeping data (keep last 2MB) */
-  size_t keep_size = MAX_LOG_SIZE * 2 / 3; /* Keep last 2MB of 3MB file */
-  if (current_size < keep_size) {
-    platform_close(read_file);
-    /* Fall back to truncation since we don't have enough data to rotate */
-    int fd = platform_open("log_file_write", g_log.filename,
-                           O_CREAT | O_RDWR | O_TRUNC, FILE_PERM_PRIVATE);
-    atomic_store_int(&g_log.file, fd);
-    atomic_store_u64(&g_log.current_size, 0);
-    return;
-  }
-  if (lseek(read_file, (off_t)(current_size - keep_size), SEEK_SET) ==
-      (off_t)-1) {
-    platform_close(read_file);
-    /* Fall back to truncation */
-    int fd = platform_open("log_file_write", g_log.filename,
-                           O_CREAT | O_RDWR | O_TRUNC, FILE_PERM_PRIVATE);
-    atomic_store_int(&g_log.file, fd);
-    atomic_store_u64(&g_log.current_size, 0);
-    return;
-  }
-
-  /* Skip to next line boundary to avoid partial lines */
   char c;
   while (platform_read(read_file, &c, 1) > 0 && c != '\n') {
-    /* Skip characters until newline */
+    /* Advance to the next complete record. */
   }
 
-  /* Read the tail into a temporary file */
-  char temp_filename[PLATFORM_MAX_PATH_LENGTH];
-  int result = safe_snprintf(temp_filename, sizeof(temp_filename), "%s.tmp",
-                             g_log.filename);
-  if (result <= 0 || result >= (int)sizeof(temp_filename)) {
-    LOGGING_INTERNAL_ERROR(ERROR_INVALID_STATE,
-                           "Failed to format temp filename");
-    platform_close(read_file);
-    int fd = platform_open("log_file_append", g_log.filename,
-                           O_CREAT | O_RDWR | O_APPEND, FILE_PERM_PRIVATE);
-    atomic_store_int(&g_log.file, fd);
-    return;
-  }
-
-  int temp_file =
-      platform_open("log_file_temp", temp_filename,
-                    O_CREAT | O_WRONLY | O_TRUNC, FILE_PERM_PRIVATE);
+  uv_fs_t temp_request;
+  int temp_file = uv_fs_mkstemp(NULL, &temp_request, temp_template, NULL);
   if (temp_file < 0) {
-    log_warn("Failed to open temporary file descriptor for log rotation: "
-             "fd=%d, path=%s",
-             temp_file, temp_filename);
+    uv_fs_req_cleanup(&temp_request);
     platform_close(read_file);
-    /* Fall back to truncation */
-    int fd = platform_open("log_file_write", g_log.filename,
-                           O_CREAT | O_RDWR | O_TRUNC, FILE_PERM_PRIVATE);
-    atomic_store_int(&g_log.file, fd);
-    atomic_store_u64(&g_log.current_size, 0);
     return;
   }
 
-  /* Copy tail to temp file */
   char buffer[LOG_BUFFER_BUFFER_SIZE];
   ssize_t bytes_read;
   size_t new_size = 0;
   while ((bytes_read = platform_read(read_file, buffer, sizeof(buffer))) > 0) {
-    ssize_t written = platform_write(temp_file, buffer, (size_t)bytes_read);
-    if (written != bytes_read) {
-      platform_close(read_file);
-      platform_close(temp_file);
-      unlink(temp_filename);
-      /* Fall back to truncation */
-      int fd = platform_open("log_file_write", g_log.filename,
-                             O_CREAT | O_RDWR | O_TRUNC, FILE_PERM_PRIVATE);
-      atomic_store_int(&g_log.file, fd);
-      atomic_store_u64(&g_log.current_size, 0);
-      return;
+    if (platform_write_all(temp_file, buffer, (size_t)bytes_read) != (size_t)bytes_read) {
+      break;
     }
     new_size += (size_t)bytes_read;
   }
-
   platform_close(read_file);
   platform_close(temp_file);
 
-  /* Replace original with temp file */
-  if (rename(temp_filename, g_log.filename) != 0) {
-    unlink(temp_filename); /* Clean up temp file */
-    /* Fall back to truncation */
-    int fd = platform_open("log_file_write", g_log.filename,
-                           O_CREAT | O_RDWR | O_TRUNC, FILE_PERM_PRIVATE);
-    atomic_store_int(&g_log.file, fd);
-    atomic_store_u64(&g_log.current_size, 0);
-    return;
-  }
-
-  /* Reopen for appending */
-  int new_fd = platform_open("log_file_append", g_log.filename,
-                             O_CREAT | O_RDWR | O_APPEND, FILE_PERM_PRIVATE);
-  if (new_fd < 0) {
-    LOGGING_INTERNAL_ERROR(ERROR_INVALID_STATE,
-                           "Failed to reopen rotated log file: %s",
-                           g_log.filename);
-    atomic_store_int(&g_log.file, STDERR_FILENO);
-    g_log.filename[0] = '\0';
-    atomic_store_u64(&g_log.current_size, 0);
-    return;
-  }
-  atomic_store_int(&g_log.file, new_fd);
-  atomic_store_u64(&g_log.current_size, new_size);
-
-  char time_buf[LOG_TIMESTAMP_BUFFER_SIZE];
-  get_current_time_formatted(time_buf);
-
-  char log_msg[LOG_LOG_MSG_BUFFER_SIZE];
-  int log_msg_len = safe_snprintf(
-      log_msg, sizeof(log_msg),
-      "[%s] [INFO] Log tail-rotated (kept %zu bytes)\n", time_buf, new_size);
-  if (log_msg_len > 0 && log_msg_len < (int)sizeof(log_msg)) {
-    (void)platform_write(new_fd, log_msg, (size_t)log_msg_len);
-  }
-}
-
-/* Check if rotation is needed and perform it (acquires mutex only if needed) */
-static void maybe_rotate_log(void) {
-  /* Rotation mutex not initialized - skip rotation */
-  if (!lifecycle_is_initialized(&g_log.rotation_mutex_lifecycle)) {
-    return;
-  }
-
-  /* Check mmap path first */
-  if (log_mmap_is_active()) {
-    size_t used = 0, capacity = 0;
-    if (log_mmap_get_usage(&used, &capacity) && capacity > 0) {
-      /* Rotate when 90% full to leave room for writes */
-      if (used > capacity * 9 / 10) {
-        mutex_lock(&g_log.rotation_mutex);
-        log_mmap_rotate();
-        mutex_unlock(&g_log.rotation_mutex);
+  const char *temp_filename = temp_request.path;
+  if (bytes_read == 0 && log_file_at_path()) {
+    // Windows may reject replacing the target while its descriptor is open.
+    close_log_file_locked();
+    uv_fs_t request;
+    int result = uv_fs_rename(NULL, &request, temp_filename, g_log.filename, NULL);
+    uv_fs_req_cleanup(&request);
+    if (result == 0) {
+      int new_fd = open_log_file_locked(O_RDWR | O_APPEND, false);
+      if (new_fd >= 0) {
+        char timestamp[LOG_TIMESTAMP_BUFFER_SIZE];
+        get_current_time_formatted(timestamp);
+        char marker[LOG_LOG_MSG_BUFFER_SIZE];
+        int marker_len = snprintf(marker, sizeof(marker),
+                                  "[%s] [INFO] Log tail-rotated (kept %zu bytes)\n",
+                                  timestamp, new_size);
+        if (marker_len > 0 && (size_t)marker_len < sizeof(marker)) {
+          size_t written = platform_write_all(new_fd, marker, (size_t)marker_len);
+          atomic_fetch_add_u64(&g_log.current_size, written);
+        }
       }
+      uv_fs_req_cleanup(&temp_request);
+      return;
     }
-    return;
+    open_log_file_locked(O_RDWR | O_APPEND, false);
   }
-
-  /* File path: quick atomic check - avoid mutex if not needed */
-  size_t current_size = atomic_load_u64(&g_log.current_size);
-  if (current_size < MAX_LOG_SIZE) {
-    return;
-  }
-
-  /* Size exceeded - acquire mutex and rotate */
-  mutex_lock(&g_log.rotation_mutex);
-  rotate_log_locked();
-  mutex_unlock(&g_log.rotation_mutex);
+  uv_fs_t request;
+  uv_fs_unlink(NULL, &request, temp_filename, NULL);
+  uv_fs_req_cleanup(&request);
+  uv_fs_req_cleanup(&temp_request);
 }
+#endif
 
 static session_log_buffer_t *g_history;
 
@@ -634,11 +646,6 @@ void log_init(const char *filename, log_level_t level, bool force_stderr,
 
   if (!g_history)
     g_history = session_log_buffer_create();
-
-  // Initialize rotation mutex (only operation that uses a mutex)
-  g_log.rotation_mutex_lifecycle.sync_type = LIFECYCLE_SYNC_MUTEX;
-  g_log.rotation_mutex_lifecycle.sync.mutex = &g_log.rotation_mutex;
-  lifecycle_init(&g_log.rotation_mutex_lifecycle, "log_rotation");
 
   // Set basic config using atomic stores
   atomic_store_u64(&g_log.force_stderr, force_stderr);
@@ -653,13 +660,12 @@ void log_init(const char *filename, log_level_t level, bool force_stderr,
     atomic_store_bool(&g_log.force_stderr, true);
   }
 
-  // Close any existing file (atomic load/store)
-  int old_file = atomic_load_int(&g_log.file);
-  if (lifecycle_is_initialized(&g_log.lifecycle) && old_file >= 0 &&
-      old_file != STDERR_FILENO) {
-    platform_close(old_file);
-    atomic_store_int(&g_log.file, -1);
-  }
+  lock_log_file();
+  close_log_file_locked();
+  g_log.filename[0] = '\0';
+  g_log.file_outage = false;
+  atomic_store_bool(&g_log.json_path, false);
+  unlock_log_file();
 
   // Check LOG_LEVEL environment variable
   const char *env_level_str = SAFE_GETENV("LOG_LEVEL");
@@ -677,8 +683,6 @@ void log_init(const char *filename, log_level_t level, bool force_stderr,
     atomic_store_int(&g_log.file, -1);
     atomic_store_bool(&g_log.terminal_output_enabled, false);
   } else if (filename) {
-    SAFE_STRNCPY(g_log.filename, filename, sizeof(g_log.filename) - 1);
-
     if (use_mmap) {
       // Lock-free mmap path - writes go to mmap'd file
       asciichat_error_t mmap_result = log_mmap_init_simple(filename, 0);
@@ -697,16 +701,19 @@ void log_init(const char *filename, log_level_t level, bool force_stderr,
         g_log.filename[0] = '\0';
       }
     } else {
-      // Lock-free file I/O path - uses atomic write() syscalls
-      int fd = platform_open("log_file", filename, O_CREAT | O_RDWR | O_TRUNC,
-                             FILE_PERM_PRIVATE);
-      atomic_store_int(&g_log.file, (fd >= 0) ? fd : STDERR_FILENO);
+      lock_log_file();
+      int fd = -1;
+      if (strlen(filename) < sizeof(g_log.filename)) {
+        SAFE_STRNCPY(g_log.filename, filename, sizeof(g_log.filename) - 1);
+        fd = open_log_file_locked(O_CREAT | O_RDWR | O_TRUNC | O_APPEND, false);
+      }
       if (fd < 0) {
-        if (preserve_terminal_output) {
-          log_terminal_printf(STDERR_FILENO, "Failed to open log file: %s\n",
-                              filename);
-        }
         g_log.filename[0] = '\0';
+      }
+      unlock_log_file();
+      if (fd < 0 && preserve_terminal_output) {
+        log_terminal_printf(STDERR_FILENO, "Failed to open log file: %s\n",
+                            filename);
       }
     }
   } else {
@@ -768,15 +775,8 @@ void log_destroy(void) {
   }
   atomic_store_bool(&g_log.has_custom_format, false);
 
-  // Lock-free cleanup using atomic operations
-  int old_file = atomic_load_int(&g_log.file);
-  if (old_file >= 0 && old_file != STDERR_FILENO) {
-    platform_close(old_file);
-  }
-  atomic_store_int(&g_log.file, -1);
-
-  // Destroy rotation mutex
-  lifecycle_shutdown(&g_log.rotation_mutex_lifecycle);
+  log_disable_file_output();
+  atomic_store_int(&g_log.json_file, -1);
 }
 
 /**
@@ -848,17 +848,43 @@ void log_set_force_stderr(bool enabled) {
 
 bool log_get_force_stderr(void) { return atomic_load_u64(&g_log.force_stderr); }
 
-void log_set_json_output(int fd) { atomic_store_int(&g_log.json_file, fd); }
+void log_set_json_output(int fd) {
+  lock_log_file();
+  if (atomic_load_bool(&g_log.json_path)) {
+    close_log_file_locked();
+    g_log.filename[0] = '\0';
+    atomic_store_bool(&g_log.json_path, false);
+  }
+  atomic_store_int(&g_log.json_file, fd);
+  unlock_log_file();
+}
+
+asciichat_error_t log_set_json_file(const char *path) {
+  if (!path || !*path || strlen(path) >= sizeof(g_log.filename)) {
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid JSON log path");
+  }
+  lock_log_file();
+  close_log_file_locked();
+  SAFE_STRNCPY(g_log.filename, path, sizeof(g_log.filename) - 1);
+  g_log.file_outage = false;
+  int fd = open_log_file_locked(O_CREAT | O_RDWR | O_TRUNC | O_APPEND, true);
+  if (fd < 0) {
+    g_log.filename[0] = '\0';
+  }
+  atomic_store_bool(&g_log.json_path, fd >= 0);
+  atomic_store_int(&g_log.json_file, -1);
+  unlock_log_file();
+  return fd >= 0 ? ASCIICHAT_OK
+                 : SET_ERRNO(ERROR_FILE_OPERATION, "Failed to open JSON log: %s", path);
+}
 
 void log_disable_file_output(void) {
-  /* Close the current file if it's not stderr */
-  int old_file = atomic_load_int(&g_log.file);
-  if (old_file >= 0 && old_file != STDERR_FILENO) {
-    platform_close(old_file);
-  }
-  /* Redirect file output to stderr */
-  atomic_store_int(&g_log.file, STDERR_FILENO);
+  lock_log_file();
+  close_log_file_locked();
   g_log.filename[0] = '\0';
+  g_log.file_outage = false;
+  atomic_store_bool(&g_log.json_path, false);
+  unlock_log_file();
 }
 
 asciichat_error_t log_set_format(const char *format_str, bool console_only) {
@@ -928,47 +954,158 @@ void log_set_flush_delay(unsigned int delay_ms) {
 }
 
 void log_truncate_if_large(void) {
-  // Log rotation is inherently racy without locks - best-effort only
-  // For reliable rotation, use mmap mode or external logrotate
-  int file = atomic_load_int(&g_log.file);
-  if (file >= 0 && file != STDERR_FILENO && strlen(g_log.filename) > 0) {
-    struct stat st;
-    if (fstat(file, &st) == 0 && st.st_size > MAX_LOG_SIZE) {
-      atomic_store_u64(&g_log.current_size, (size_t)st.st_size);
+#ifndef __EMSCRIPTEN__
+  lock_log_file();
+  int fd = atomic_load_int(&g_log.file);
+  uv_stat_t info;
+  if (g_log.filename[0] && fd >= 0 && log_file_stat(fd, &info) == 0) {
+    atomic_store_u64(&g_log.current_size, info.st_size);
+  }
+  unlock_log_file();
+#endif
+}
+
+typedef bool (*log_file_writer_t)(int fd, const void *record);
+
+#ifndef __EMSCRIPTEN__
+static void report_log_file_outage(const char *path, bool recovered,
+                                   bool reopened) {
+  static _Thread_local bool reporting;
+  if (reporting) {
+    return;
+  }
+  reporting = true;
+  const char *message = "Log file unavailable, will retry";
+  if (recovered) {
+    message = reopened ? "Log file was removed or replaced, reopened"
+                       : "Log file available again";
+  }
+  log_warn("%s: %s", message, path);
+  // Use the general filesystem error classification without changing the
+  // calling thread's ascii-chat errno context.
+  ascii_otel_error_code(ERROR_FILE_OPERATION, message);
+  reporting = false;
+}
+#endif
+
+static void write_log_file(bool json, log_file_writer_t write_record,
+                           const void *record) {
+  if (g_log_file_busy) {
+    return;
+  }
+  int saved_errno = errno;
+  lock_log_file();
+  int fd = atomic_load_int(&g_log.file);
+  if (g_log.filename[0] && json == atomic_load_bool(&g_log.json_path)) {
+#ifndef __EMSCRIPTEN__
+    bool outage = false;
+    bool persisted = false;
+    bool reopened = false;
+    // A deletion can race the check and write. If the write went to the
+    // detached file, retry the complete record on the new file once.
+    for (int attempt = 0; attempt < 2; ++attempt) {
+      if (fd < 0 || !log_file_at_path()) {
+        outage = true;
+        close_log_file_locked();
+        int flags = O_CREAT | O_RDWR | O_APPEND | UV_FS_O_NONBLOCK;
+        fd = open_log_file_locked(flags, json);
+        if (fd == UV_ENOENT) {
+          create_log_parent(g_log.filename);
+          fd = open_log_file_locked(flags, json);
+        }
+        if (fd < 0) {
+          break;
+        }
+        reopened = true;
+      }
+      bool written = write_record(fd, record);
+      if (log_file_at_path()) {
+        persisted = written;
+        outage |= !written;
+        if (written && !json) {
+          rotate_log_locked();
+        }
+        break;
+      }
+      outage = true;
     }
+
+    bool report = (outage && !g_log.file_outage) ||
+                  (persisted && g_log.file_outage);
+    g_log.file_outage = !persisted;
+    char path[PLATFORM_MAX_PATH_LENGTH];
+    if (report) {
+      SAFE_STRNCPY(path, g_log.filename, sizeof(path) - 1);
+    }
+    unlock_log_file();
+    if (report) {
+      report_log_file_outage(path, persisted, reopened);
+    }
+    errno = saved_errno;
+    return;
+#else
+    if (fd >= 0) {
+      write_record(fd, record);
+    }
+#endif
+  }
+  unlock_log_file();
+  errno = saved_errno;
+}
+
+typedef struct {
+  const char *bytes;
+  size_t length;
+} log_text_record_t;
+
+static bool write_text_record(int fd, const void *record) {
+  const log_text_record_t *text = record;
+  size_t written = platform_write_all(fd, text->bytes, text->length);
+  atomic_fetch_add_u64(&g_log.current_size, written);
+  return written == text->length;
+}
+
+static void write_to_log_file(const char *buffer, int length) {
+  if (length > 0 && length <= MAX_LOG_SIZE) {
+    log_text_record_t record = {buffer, (size_t)length};
+    write_log_file(false, write_text_record, &record);
   }
 }
 
-/* Helper: Write formatted log entry to file using atomic write() syscall
- * POSIX guarantees write() is atomic for sizes <= PIPE_BUF (typically 4096
- * bytes) Strips ANSI escape codes from the buffer before writing to ensure
- * clean log files.
- */
-static void write_to_log_file_atomic(const char *buffer, int length,
-                                     const char *stripped_buffer) {
-  if (length <= 0 || buffer == NULL) {
-    return;
+static void write_internal_file_error(const char *header, const char *message) {
+  char record[LOG_MSG_BUFFER_SIZE];
+  int length = snprintf(record, sizeof(record), "%s%s\n", header, message);
+  if (length > 0 && (size_t)length < sizeof(record)) {
+    write_to_log_file(record, length);
   }
+}
 
-  if (length > MAX_LOG_SIZE) {
-    return;
-  }
+typedef struct {
+  log_level_t level;
+  uint64_t time_ns;
+  const char *file;
+  int line;
+  const char *func;
+  const char *message;
+} log_json_record_t;
 
-  int file = atomic_load_int(&g_log.file);
-  if (file < 0 || file == STDERR_FILENO) {
-    return;
-  }
+static bool write_json_record(int fd, const void *record) {
+  const log_json_record_t *entry = record;
+  return log_json_write_record(fd, entry->level, entry->time_ns, entry->file,
+                                entry->line, entry->func, entry->message);
+}
 
-  // Use pre-stripped buffer if available (already stripped by caller),
-  // otherwise use original
-  const char *write_buf = stripped_buffer ? stripped_buffer : buffer;
-  size_t write_len = stripped_buffer ? strlen(stripped_buffer) : (size_t)length;
-
-  // Single atomic write() call - no locking needed
-  ssize_t written = platform_write(file, write_buf, write_len);
-  if (written > 0) {
-    atomic_fetch_add_u64(&g_log.current_size, (uint64_t)written);
-    maybe_rotate_log();
+static void write_to_json_file(log_level_t level, uint64_t time_ns,
+                               const char *file, int line, const char *func,
+                               const char *message) {
+  if (atomic_load_bool(&g_log.json_path)) {
+    log_json_record_t record = {level, time_ns, file, line, func, message};
+    write_log_file(true, write_json_record, &record);
+  } else {
+    int fd = atomic_load_int(&g_log.json_file);
+    if (fd >= 0) {
+      log_json_write(fd, level, time_ns, file, line, func, message);
+    }
   }
 }
 
@@ -1288,7 +1425,7 @@ static void notice_logv(ui_notice_severity_t severity, bool unfiltered,
     }
     g_notice_record_only = previous_record_only;
     if ((unfiltered || level >= log_get_level()) &&
-        atomic_load_int(&g_log.json_file) < 0)
+        !log_json_enabled())
       output_notice(level, file, line, func);
   }
   g_notice_text = previous;
@@ -1324,7 +1461,6 @@ void log_msg(log_level_t level, const char *file, int line, const char *func,
   va_end(telemetry_args);
 #endif
 
-  // All state access uses atomic operations - fully lock-free
   if (!lifecycle_is_initialized(&g_log.lifecycle)) {
     return;
   }
@@ -1364,7 +1500,15 @@ void log_msg(log_level_t level, const char *file, int line, const char *func,
   bool mmap_active = log_mmap_is_active();
 
   if (mmap_active) {
-    maybe_rotate_log();
+    size_t used, capacity;
+    if (!g_log_file_busy && log_mmap_get_usage(&used, &capacity) &&
+        used > capacity * 9 / 10) {
+      lock_log_file();
+      if (log_mmap_get_usage(&used, &capacity) && used > capacity * 9 / 10) {
+        log_mmap_rotate();
+      }
+      unlock_log_file();
+    }
 
     va_list args;
     va_start(args, fmt);
@@ -1509,14 +1653,13 @@ void log_msg(log_level_t level, const char *file, int line, const char *func,
   }
 
   // Check if JSON format is enabled
-  int json_fd = atomic_load_int(&g_log.json_file);
-  bool json_format_enabled = (json_fd >= 0);
+  bool json_format_enabled = log_json_enabled();
 
   // If JSON format is enabled, output ONLY JSON (skip text output)
   if (json_format_enabled) {
     session_log_buffer_append(g_history, log_buffer);
     // Output JSON to the JSON file descriptor
-    log_json_write(json_fd, level, time_ns, file, line, func, json_message);
+    write_to_json_file(level, time_ns, file, line, func, json_message);
     // Also output JSON to console using unified routing logic, respecting quiet
     // flag
     if (atomic_load_u64(&g_log.terminal_output_enabled)) {
@@ -1525,14 +1668,7 @@ void log_msg(log_level_t level, const char *file, int line, const char *func,
                      json_message);
     }
   } else {
-    // Text format: output to file and terminal
-    // No heap allocation - use log_buffer directly
-    // Write to file (atomic write syscall) - use original buffer (with ANSI
-    // codes)
-    int file_fd = (int)atomic_load_u64(&g_log.file);
-    if (file_fd >= 0 && file_fd != STDERR_FILENO) {
-      write_to_log_file_atomic(log_buffer, msg_len, NULL);
-    }
+    write_to_log_file(log_buffer, msg_len);
 
     if (g_notice_text) {
       output_notice(level, file, line, func);
@@ -1615,27 +1751,24 @@ static void log_colored_msg_internal(log_level_t level, const char *file,
   safe_snprintf(plain_entry, sizeof(plain_entry), "%s%s", plain_header,
                 plain_message);
 
-  int json_fd = atomic_load_int(&g_log.json_file);
-  if (persist && json_fd >= 0) {
-    log_json_write(json_fd, level, time_ns, file, line, func, plain_message);
+  bool json_enabled = log_json_enabled();
+  if (persist && json_enabled) {
+    write_to_json_file(level, time_ns, file, line, func, plain_message);
   } else if (persist && log_mmap_is_active()) {
     log_mmap_write(level, file, line, func, "%s", plain_message);
   } else if (persist) {
-    int file_fd = atomic_load_int(&g_log.file);
-    if (file_fd >= 0 && file_fd != STDERR_FILENO) {
-      write_to_log_file_atomic(plain_entry, (int)strlen(plain_entry), NULL);
-    }
+    write_to_log_file(plain_entry, (int)strlen(plain_entry));
   }
 
   const char *terminal_message = use_colors ? colored_entry : plain_entry;
   session_log_buffer_append(g_history,
-                            json_fd >= 0 ? plain_message : terminal_message);
+                            json_enabled ? plain_message : terminal_message);
   atomic_fetch_add_u64_impl(&g_session_log_readers, 1);
   session_log_buffer_t *buffer =
       (session_log_buffer_t *)atomic_ptr_load(&g_log.session_log_buffer);
   if (buffer && buffer != g_history) {
     session_log_buffer_append(buffer,
-                              json_fd >= 0 ? plain_message : terminal_message);
+                              json_enabled ? plain_message : terminal_message);
   }
   atomic_fetch_sub_u64_impl(&g_session_log_readers, 1);
 
@@ -1649,7 +1782,7 @@ static void log_colored_msg_internal(log_level_t level, const char *file,
     }
   }
 
-  if (json_fd >= 0) {
+  if (json_enabled) {
     log_json_write(fd, level, time_ns, file, line, func, plain_message);
     return;
   }
@@ -1687,6 +1820,25 @@ void log_terminal_colored_msg_impl(log_level_t level, const char *file,
                            plain_message, false);
 }
 
+static void write_plain_log_file(const char *function, const char *message,
+                                 int length, bool add_newline) {
+  char record[LOG_HEADER_BUFFER_SIZE + LOG_MSG_BUFFER_SIZE + 1];
+  char timestamp[LOG_TIMESTAMP_BUFFER_SIZE];
+  get_current_time_formatted(timestamp);
+  int header = format_log_header(record, LOG_HEADER_BUFFER_SIZE, LOG_INFO,
+                                 timestamp, "lib/log/logging.c", 0, function,
+                                 false, time_get_realtime_ns());
+  if (header < 0) {
+    header = 0;
+  }
+  memcpy(record + header, message, (size_t)length);
+  length += header;
+  if (add_newline) {
+    record[length++] = '\n';
+  }
+  write_to_log_file(record, length);
+}
+
 void log_plain_msg(const char *fmt, ...) {
   if (!lifecycle_is_initialized(&g_log.lifecycle)) {
     return;
@@ -1714,25 +1866,7 @@ void log_plain_msg(const char *fmt, ...) {
   if (log_mmap_is_active()) {
     log_mmap_write(LOG_INFO, NULL, 0, NULL, "%s", log_buffer);
   } else {
-    // Write to file with headers (atomic write syscall)
-    int file_fd = (int)atomic_load_u64(&g_log.file);
-    if (file_fd >= 0 && file_fd != STDERR_FILENO) {
-      // Add header with timestamp and log level to file output
-      char time_buf[LOG_TIMESTAMP_BUFFER_SIZE];
-      uint64_t time_ns = time_get_realtime_ns();
-      get_current_time_formatted(time_buf);
-
-      char header_buffer[LOG_HEADER_BUFFER_SIZE];
-      int header_len = format_log_header(
-          header_buffer, sizeof(header_buffer), LOG_INFO, time_buf,
-          "lib/log/logging.c", 0, "log_plain_msg", false, time_ns);
-
-      if (header_len > 0) {
-        write_to_log_file_atomic(header_buffer, header_len, NULL);
-      }
-      write_to_log_file_atomic(log_buffer, msg_len, NULL);
-      write_to_log_file_atomic("\n", 1, NULL);
-    }
+    write_plain_log_file("log_plain_msg", log_buffer, msg_len, true);
   }
 
   // Preserve diagnostics in the log file during shutdown without repainting the
@@ -1752,8 +1886,7 @@ void log_plain_msg(const char *fmt, ...) {
   }
 
   // Check if JSON format is enabled
-  int json_fd = atomic_load_int(&g_log.json_file);
-  bool json_format_enabled = (json_fd >= 0);
+  bool json_format_enabled = log_json_enabled();
 
   if (json_format_enabled) {
     // Output JSON for plain messages too
@@ -1802,27 +1935,7 @@ static void log_plain_stderr_internal_atomic(const char *fmt, va_list args,
   if (log_mmap_is_active()) {
     log_mmap_write(LOG_INFO, NULL, 0, NULL, "%s", log_buffer);
   } else {
-    // Write to file with headers (atomic write syscall)
-    int file_fd = (int)atomic_load_u64(&g_log.file);
-    if (file_fd >= 0 && file_fd != STDERR_FILENO) {
-      // Add header with timestamp and log level to file output
-      char time_buf[LOG_TIMESTAMP_BUFFER_SIZE];
-      uint64_t time_ns = time_get_realtime_ns();
-      get_current_time_formatted(time_buf);
-
-      char header_buffer[LOG_HEADER_BUFFER_SIZE];
-      int header_len = format_log_header(
-          header_buffer, sizeof(header_buffer), LOG_INFO, time_buf,
-          "lib/log/logging.c", 0, "log_plain_stderr_msg", false, time_ns);
-
-      if (header_len > 0) {
-        write_to_log_file_atomic(header_buffer, header_len, NULL);
-      }
-      write_to_log_file_atomic(log_buffer, msg_len, NULL);
-      if (add_newline) {
-        write_to_log_file_atomic("\n", 1, NULL);
-      }
-    }
+    write_plain_log_file("log_plain_stderr_msg", log_buffer, msg_len, add_newline);
   }
 
   // Terminal output (atomic state checks)
@@ -1898,27 +2011,7 @@ static void log_plain_stdout_internal_atomic(const char *fmt, va_list args,
   if (log_mmap_is_active()) {
     log_mmap_write(LOG_INFO, NULL, 0, NULL, "%s", log_buffer);
   } else {
-    // Write to file with headers (atomic write syscall)
-    int file_fd = (int)atomic_load_u64(&g_log.file);
-    if (file_fd >= 0 && file_fd != STDOUT_FILENO) {
-      // Add header with timestamp and log level to file output
-      char time_buf[LOG_TIMESTAMP_BUFFER_SIZE];
-      uint64_t time_ns = time_get_realtime_ns();
-      get_current_time_formatted(time_buf);
-
-      char header_buffer[LOG_HEADER_BUFFER_SIZE];
-      int header_len = format_log_header(
-          header_buffer, sizeof(header_buffer), LOG_INFO, time_buf,
-          "lib/log/logging.c", 0, "log_plain_stdout_msg", false, time_ns);
-
-      if (header_len > 0) {
-        write_to_log_file_atomic(header_buffer, header_len, NULL);
-      }
-      write_to_log_file_atomic(log_buffer, msg_len, NULL);
-      if (add_newline) {
-        write_to_log_file_atomic("\n", 1, NULL);
-      }
-    }
+    write_plain_log_file("log_plain_stdout_msg", log_buffer, msg_len, add_newline);
   }
 
   // Terminal output (atomic state checks)
@@ -1980,11 +2073,8 @@ void log_file_msg(const char *fmt, ...) {
   if (log_mmap_is_active()) {
     log_mmap_write(LOG_INFO, NULL, 0, NULL, "%s", log_buffer);
   } else {
-    int file_fd = (int)atomic_load_u64(&g_log.file);
-    if (file_fd >= 0 && file_fd != STDERR_FILENO) {
-      write_to_log_file_atomic(log_buffer, msg_len, NULL);
-      write_to_log_file_atomic("\n", 1, NULL);
-    }
+    log_buffer[msg_len++] = '\n';
+    write_to_log_file(log_buffer, msg_len);
   }
 }
 
@@ -2583,8 +2673,7 @@ void log_console_impl(log_level_t level, const char *file, int line,
   }
 
   // Check if JSON output is enabled (json_file >= 0 means enabled)
-  int json_fd = atomic_load_int(&g_log.json_file);
-  bool use_json = (json_fd >= 0);
+  bool use_json = log_json_enabled();
 
   if (use_json) {
     // Use async-safe JSON formatter (safe for signal handlers)

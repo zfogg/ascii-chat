@@ -1120,12 +1120,7 @@ static int run_application(int argc, char *argv[]) {
     // Close the text sink before truncating the destination for JSON records.
     // The two descriptors must not write different formats at independent
     // offsets.
-    log_disable_file_output();
-    int json_fd = platform_open("main_log_file", final_log_file,
-                                O_CREAT | O_RDWR | O_TRUNC, FILE_PERM_PRIVATE);
-    if (json_fd >= 0) {
-      log_set_json_output(json_fd);
-    } else {
+    if (log_set_json_file(final_log_file) != ASCIICHAT_OK) {
       // Failed to open JSON file - report error and exit
       SET_ERRNO(ERROR_CONFIG, "Failed to open JSON output file: %s",
                 final_log_file);

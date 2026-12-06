@@ -167,6 +167,13 @@
  * ./bin/ascii-chat client --log-file=/tmp/client.log
  * @endcode
  *
+ * If the active text or JSON log is removed, the next file record recreates
+ * the log and any missing parent directories. If another process has already
+ * installed a replacement at that path, records append to it. The logger
+ * warns when it detects the interruption and reports a general filesystem
+ * error to OpenTelemetry when enabled. If the path remains unavailable, the
+ * logger retries on subsequent records while other outputs stay active.
+ *
  * @section logging_format Output Format
  *
  * Log messages have a consistent format that makes them easy to read and
