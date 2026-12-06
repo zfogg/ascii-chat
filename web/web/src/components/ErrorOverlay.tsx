@@ -142,7 +142,9 @@ export function ErrorOverlay({
                         </span>
                       </>
                     )}
-                    {frame.code !== undefined && <span className="text-red-400"> [code {frame.code}]</span>}
+                    {frame.code !== undefined && (
+                      <span className="text-red-400"> [code {frame.code}]</span>
+                    )}
                   </div>
                 )}
                 <div className="text-red-100">{frame.message}</div>

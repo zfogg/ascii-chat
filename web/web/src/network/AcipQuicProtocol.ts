@@ -34,7 +34,8 @@ const KEYFRAME_REQUEST = 1111;
 const HEADER = 22;
 const READY_BYTES = new Uint8Array([65, 67, 81, 82, 1]);
 const ACK_BYTES = new Uint8Array([65, 67, 81, 65, 1]);
-const same = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((byte, index) => byte === b[index]);
+const same = (a: Uint8Array, b: Uint8Array) =>
+  a.length === b.length && a.every((byte, index) => byte === b[index]);
 const typeOf = (packet: Uint8Array) => {
   if (packet.length < HEADER) throw new Error("Truncated ACIP packet");
   return new DataView(
@@ -43,13 +44,14 @@ const typeOf = (packet: Uint8Array) => {
     packet.byteLength,
   ).getUint16(8);
 };
-const handshakeType = (type: number) => type === 1 || type === 1000 || type === 2003 || (type >= 1100 && type < 1109);
+const handshakeType = (type: number) =>
+  type === 1 || type === 1000 || type === 2003 || (type >= 1100 && type < 1109);
 const flowOf = (type: number): AcipFlow =>
   type === 2001 || type === 4000 || type === 4001
     ? 1
     : type >= 3000 && type <= 3003
-    ? 2
-    : 0;
+      ? 2
+      : 0;
 
 /** ACIP security and readiness on top of the browser WebTransport wire bridge.
  * The caller runs the existing ACIP handshake and calls authenticated() only
@@ -112,12 +114,12 @@ export class AcipQuicProtocol {
       throw new Error("QUIC security readiness is incomplete");
     }
     if (
-      type === READY
-      || type === KEYFRAME_REQUEST
-      || type === ENCRYPTED
-      || (type >= 1112 && type <= 1114)
-      || (type >= 1201 && type <= 1203)
-      || (handshakeType(type) && type !== 2003)
+      type === READY ||
+      type === KEYFRAME_REQUEST ||
+      type === ENCRYPTED ||
+      (type >= 1112 && type <= 1114) ||
+      (type >= 1201 && type <= 1203) ||
+      (handshakeType(type) && type !== 2003)
     ) {
       throw new Error("Reserved QUIC packet type");
     }
@@ -139,8 +141,8 @@ export class AcipQuicProtocol {
   receive(input: WebTransportPacket): void {
     if (this.closed) return;
     if (
-      input.delivery === "datagram"
-      && (!this.securityActive || !this.peerReady)
+      input.delivery === "datagram" &&
+      (!this.securityActive || !this.peerReady)
     ) {
       return;
     }
@@ -187,9 +189,9 @@ export class AcipQuicProtocol {
       const type = typeOf(opened.packet);
       if (type === READY) {
         if (
-          input.flow !== 0
-          || input.delivery !== "reliable"
-          || opened.packet.length !== HEADER + READY_BYTES.length
+          input.flow !== 0 ||
+          input.delivery !== "reliable" ||
+          opened.packet.length !== HEADER + READY_BYTES.length
         ) {
           throw new Error("Invalid QUIC readiness packet");
         }
@@ -198,9 +200,9 @@ export class AcipQuicProtocol {
           this.peerReady = true;
           this.sendInternal(READY, ACK_BYTES);
         } else if (
-          this.peerReady
-          && !this.acknowledged
-          && same(payload, ACK_BYTES)
+          this.peerReady &&
+          !this.acknowledged &&
+          same(payload, ACK_BYTES)
         ) {
           this.acknowledged = true;
           this.tick();
@@ -223,9 +225,9 @@ export class AcipQuicProtocol {
       }
       if (type === KEYFRAME_REQUEST) {
         if (
-          input.flow !== 0
-          || input.delivery !== "reliable"
-          || opened.packet.length !== HEADER + 6
+          input.flow !== 0 ||
+          input.delivery !== "reliable" ||
+          opened.packet.length !== HEADER + 6
         ) {
           throw new Error("Invalid QUIC keyframe request");
         }
@@ -243,9 +245,9 @@ export class AcipQuicProtocol {
         return;
       }
       if (
-        input.flow === 2
-        && input.delivery === "datagram"
-        && !this.acceptVisual(opened.packet, type, opened.sequence)
+        input.flow === 2 &&
+        input.delivery === "datagram" &&
+        !this.acceptVisual(opened.packet, type, opened.sequence)
       ) {
         return;
       }

@@ -46,7 +46,8 @@ for (const fft of [0, 1]) {
       assert.ok(frame.includes(mode === 0 ? "\x1b[38;2;" : "\x1b[48;2;"));
       if (mode === 2) assert.ok(frame.includes("▀"));
       if (mode === 1) assert.ok(allRows.every((r) => /^ *$/.test(r)));
-      document.querySelector("pre").textContent += `PASS ${fft ? "FFT" : "waveform"} mode=${mode} flipped=${flip}\n`;
+      document.querySelector("pre").textContent +=
+        `PASS ${fft ? "FFT" : "waveform"} mode=${mode} flipped=${flip}\n`;
     }
   }
 }

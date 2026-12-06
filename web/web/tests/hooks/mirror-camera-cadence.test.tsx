@@ -52,7 +52,7 @@ for (const fps of [30, 60]) {
         setError: vi.fn(),
         wasmInitialized: false,
         isWebcamRunning: false,
-      })
+      }),
     );
     await act(async () => {
       expect(await hook.result.current.startWebcam()).toBe(true);

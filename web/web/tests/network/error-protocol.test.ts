@@ -9,7 +9,8 @@ import {
 describe("browser error protocol bridge", () => {
   it("presents a malformed rejection once as a fatal protocol error", () => {
     const reports: string[] = [];
-    const listener = (event: Event) => reports.push((event as CustomEvent).detail.title);
+    const listener = (event: Event) =>
+      reports.push((event as CustomEvent).detail.title);
     window.addEventListener("ascii-chat:error", listener);
     try {
       expect(presentRemoteError(new Uint8Array(7))).toBe(
@@ -48,8 +49,9 @@ describe("browser error protocol bridge", () => {
   });
 
   it("decodes a server stack without losing its line boundaries", () => {
-    const text = "server wrapper (src/server/client.c:144 in run())\n"
-      + "socket cause (lib/network/tcp.c:91 in receive())";
+    const text =
+      "server wrapper (src/server/client.c:144 in run())\n" +
+      "socket cause (lib/network/tcp.c:91 in receive())";
     const bytes = new TextEncoder().encode(text);
     const payload = new Uint8Array(8 + bytes.length);
     const view = new DataView(payload.buffer);

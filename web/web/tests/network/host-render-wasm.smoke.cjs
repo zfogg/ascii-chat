@@ -25,11 +25,11 @@ const path = require("node:path");
       );
     }
     const file = [
-        "/client.js",
-        "/client.wasm",
-        "/mirror.js",
-        "/mirror.wasm",
-      ].includes(req.url)
+      "/client.js",
+      "/client.wasm",
+      "/mirror.js",
+      "/mirror.wasm",
+    ].includes(req.url)
       ? req.url.slice(1)
       : null;
     if (!file) {
@@ -80,9 +80,9 @@ const path = require("node:path");
       const matrixProbe = new m.AsciiRendererBinding(1, 1, 24, true, 2);
       try {
         if (
-          !normalProbe.valid()
-          || !matrixProbe.valid()
-          || m.OptionsBinding.revision() !== revision
+          !normalProbe.valid() ||
+          !matrixProbe.valid() ||
+          m.OptionsBinding.revision() !== revision
         ) {
           throw new Error("font selection changed engine preferences");
         }
@@ -111,8 +111,10 @@ const path = require("node:path");
           throw new Error("Blank Braille pattern was not blank");
         }
         if (
-          patterns.some((pixels) => same(blank, pixels))
-          || patterns.some((pixels, i) => patterns.some((other, j) => i !== j && same(pixels, other)))
+          patterns.some((pixels) => same(blank, pixels)) ||
+          patterns.some((pixels, i) =>
+            patterns.some((other, j) => i !== j && same(pixels, other)),
+          )
         ) {
           throw new Error("Braille dot patterns did not render distinctly");
         }
@@ -241,8 +243,8 @@ const path = require("node:path");
           throw new Error("Real host frame rejected: " + decoded.code);
         }
         if (
-          flags & 2
-          && !client.process({
+          flags & 2 &&
+          !client.process({
             type: "frame-validate",
             encoded,
             contract: metadata,
@@ -259,9 +261,9 @@ const path = require("node:path");
         const wrongPalette = metadata.slice();
         wrongPalette.fill(33, 20);
         if (
-          new DataView(metadata.buffer, metadata.byteOffset).getUint32(8)
-            !== 2
-          && !verify(
+          new DataView(metadata.buffer, metadata.byteOffset).getUint32(8) !==
+            2 &&
+          !verify(
             bytes,
             view.getUint32(0),
             view.getUint32(4),
@@ -295,8 +297,8 @@ const path = require("node:path");
               0,
               0,
             );
-          document.getElementById("result").textContent += "; " + rejected
-            + " malformed frames rejected; live output below";
+          document.getElementById("result").textContent +=
+            "; " + rejected + " malformed frames rejected; live output below";
         } finally {
           renderer.delete();
         }
@@ -350,12 +352,13 @@ const path = require("node:path");
       const distinct = output.splice(0);
       const glyphFrame = distinct.find((frame) => frame.id === ids[0]);
       const luminanceFrame = distinct.find((frame) => frame.id === ids[1]);
-      const characters = (frame) => frame.text.replace(/\x1b\[[0-9;]*[a-zA-Z]/g, "");
+      const characters = (frame) =>
+        frame.text.replace(/\x1b\[[0-9;]*[a-zA-Z]/g, "");
       if (
-        !glyphFrame
-        || !luminanceFrame
-        || /[^@#\s]/u.test(characters(glyphFrame))
-        || /[^Y\s]/u.test(characters(luminanceFrame))
+        !glyphFrame ||
+        !luminanceFrame ||
+        /[^@#\s]/u.test(characters(glyphFrame)) ||
+        /[^Y\s]/u.test(characters(luminanceFrame))
       ) {
         throw new Error("Per-viewer renderer palettes were not respected");
       }
@@ -393,10 +396,10 @@ const path = require("node:path");
         const first = baseline.find((frame) => frame.id === id)?.red;
         const second = smoothed.find((frame) => frame.id === id)?.red;
         if (
-          first !== 100
-          || !Number.isFinite(second)
-          || second < 100
-          || second >= 104
+          first !== 100 ||
+          !Number.isFinite(second) ||
+          second < 100 ||
+          second >= 104
         ) {
           throw new Error(
             `Stabilization failed for viewer ${id}: ${first}, ${second}`,
@@ -488,7 +491,10 @@ const path = require("node:path");
           }
           for (const sample of decoded) ownEnergy += sample * sample;
         }
-        if (ownPackets.length !== 12 || Math.sqrt(ownEnergy / (12 * 960)) > 50) {
+        if (
+          ownPackets.length !== 12 ||
+          Math.sqrt(ownEnergy / (12 * 960)) > 50
+        ) {
           throw new Error("sender hears its own microphone");
         }
         // A second, independent (silent) input stream must not contaminate
@@ -501,8 +507,8 @@ const path = require("node:path");
         const concurrent = [];
         hostPacketHandler = (id, bytes) => {
           if (
-            id === ids[1]
-            && new DataView(bytes.buffer, bytes.byteOffset).getUint16(8) === 4001
+            id === ids[1] &&
+            new DataView(bytes.buffer, bytes.byteOffset).getUint16(8) === 4001
           ) {
             concurrent.push(bytes.slice(22));
           }
@@ -516,11 +522,11 @@ const path = require("node:path");
           drainHost();
         }
         if (
-          concurrent.length !== listenerPackets.length
-          || concurrent.some(
+          concurrent.length !== listenerPackets.length ||
+          concurrent.some(
             (packet, i) =>
-              packet.length !== listenerPackets[i].length
-              || packet.some((value, j) => value !== listenerPackets[i][j]),
+              packet.length !== listenerPackets[i].length ||
+              packet.some((value, j) => value !== listenerPackets[i][j]),
           )
         ) {
           throw new Error(
@@ -617,12 +623,12 @@ const path = require("node:path");
               const output = mirrorFrame.convert(rgba, 8, 4, false);
               if (!output) {
                 throw new Error(
-                  "Mirror validator rejected mode "
-                    + mode
-                    + " color "
-                    + color
-                    + " palette "
-                    + palette,
+                  "Mirror validator rejected mode " +
+                    mode +
+                    " color " +
+                    color +
+                    " palette " +
+                    palette,
                 );
               }
               const bytes = new TextEncoder().encode(output);

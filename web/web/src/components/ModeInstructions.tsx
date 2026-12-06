@@ -54,7 +54,9 @@ export function ModeInstructions({ mode }: { mode: InstructionMode }) {
           {title}
         </ModalTitle>
         <ol className="my-5 list-decimal space-y-3 pl-5">
-          {steps.map((step) => <li key={step}>{step}</li>)}
+          {steps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
         </ol>
         <button
           type="button"

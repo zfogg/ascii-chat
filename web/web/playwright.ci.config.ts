@@ -19,7 +19,8 @@ export default defineConfig({
     "face-follow.spec.ts",
     "screen-sharing.spec.ts",
   ],
-  grepInvert: /connected web client shows its C network logs|native host applies live browser settings/,
+  grepInvert:
+    /connected web client shows its C network logs|native host applies live browser settings/,
   workers: 1,
   timeout: 60_000,
   retries: 0,

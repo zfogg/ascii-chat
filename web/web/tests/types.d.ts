@@ -16,9 +16,9 @@ declare module "ws" {
     server?: Server;
     verifyClient?:
       | ((
-        info: { origin: string; secure: boolean; req: IncomingMessage },
-        callback: (result: boolean, code?: number, message?: string) => void,
-      ) => void)
+          info: { origin: string; secure: boolean; req: IncomingMessage },
+          callback: (result: boolean, code?: number, message?: string) => void,
+        ) => void)
       | undefined;
     handleProtocols?: (
       protocols: string[],

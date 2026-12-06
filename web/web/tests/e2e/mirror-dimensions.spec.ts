@@ -1,6 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
 
-test("worker uses the same cell size when switching fonts", async ({ page }) => {
+test("worker uses the same cell size when switching fonts", async ({
+  page,
+}) => {
   await page.goto("/tests/e2e/raster-worker.html");
   await page.waitForFunction(() => "render" in window);
   for (const matrix of [false, true, false]) {
@@ -20,7 +22,9 @@ test("worker uses the same cell size when switching fonts", async ({ page }) => 
   }
 });
 
-test("Matrix and regular mode fit the same automatic grid", async ({ page }) => {
+test("Matrix and regular mode fit the same automatic grid", async ({
+  page,
+}) => {
   for (const viewport of [
     { width: 1280, height: 900 },
     { width: 1000, height: 750 },
@@ -50,7 +54,7 @@ test("Matrix and regular mode fit the same automatic grid", async ({ page }) => 
               if (pixels[i + 1]! > 12) lit++;
             }
             return lit;
-          })
+          }),
         )
         .toBeGreaterThan(1000);
       const grid = (await page.getByText(/^\d+x\d+$/).innerText())
@@ -94,8 +98,8 @@ test("automatic grid fills the canvas when toggling Matrix animation", async ({
             for (let i = 0; i < pixels.length; i += 4) {
               if (pixels[i + 1]! > 12) lit++;
               if (
-                pixels[i]! > pixels[i + 1]! + 3
-                || pixels[i + 2]! > pixels[i + 1]! + 3
+                pixels[i]! > pixels[i + 1]! + 3 ||
+                pixels[i + 2]! > pixels[i + 1]! + 3
               ) {
                 colored++;
               }
@@ -112,7 +116,7 @@ test("automatic grid fills the canvas when toggling Matrix animation", async ({
               (canvas.width * scale) / rect.width,
               (canvas.height * scale) / rect.height,
             );
-          }, matrix)
+          }, matrix),
       )
       .toBeGreaterThan(0.94);
   };
@@ -180,7 +184,7 @@ test("Matrix renders its first row in a compact window after direct load", async
           if (green > 20) return y / canvas.height;
         }
         return 1;
-      })
+      }),
     )
     .toBeLessThan(0.1);
   expect(
@@ -206,13 +210,15 @@ async function canvasState(page: Page) {
       width: canvas.width,
       height: canvas.height,
       hash,
-      centered: Math.abs(rect.x + rect.width / 2 - container.x - container.width / 2)
-          < 1
-        && Math.abs(
+      centered:
+        Math.abs(rect.x + rect.width / 2 - container.x - container.width / 2) <
+          1 &&
+        Math.abs(
           rect.y + rect.height / 2 - container.y - container.height / 2,
         ) < 1,
-      fits: rect.width <= container.width + 1
-        && rect.height <= container.height + 1,
+      fits:
+        rect.width <= container.width + 1 &&
+        rect.height <= container.height + 1,
     };
   });
 }

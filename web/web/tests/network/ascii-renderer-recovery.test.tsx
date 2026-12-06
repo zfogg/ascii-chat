@@ -67,7 +67,7 @@ it("does not publish a stale debounced grid after resize recovery", () => {
     useInitAsciiRenderer({
       canvasRef,
       wasmModuleReady: true,
-    })
+    }),
   );
   const update = vi.fn();
   result.current.setUpdateDimensions(update);

@@ -1,7 +1,10 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { useMirrorRenderLoop } from "../../../packages/shared/src/hooks/useMirrorRenderLoop";
-import { cleanupRenderSession, resetRenderStabilizer } from "../../../packages/shared/src/wasm/mirror";
+import {
+  cleanupRenderSession,
+  resetRenderStabilizer,
+} from "../../../packages/shared/src/wasm/mirror";
 
 const convert = vi.hoisted(() => vi.fn());
 vi.mock("../../../packages/shared/src/wasm/mirror", () => ({
@@ -87,7 +90,7 @@ test.each([30, 33, 60, 120, 144])(
             getVideoTracks: () => [cameraTrack],
           } as unknown as MediaStream,
         },
-      })
+      }),
     );
     const frames = Array.from({ length: 120 }, (_, index) => ({
       timestamp: Math.round((index * 1e6) / fps),
@@ -183,7 +186,7 @@ test("Mirror starts and replaces direct capture after script-driven track restor
       firstFrameTimeRef: { current: null },
       frameIntervalRef: { current: 1000 / 60 },
       streamRef: { current: stream as unknown as MediaStream },
-    })
+    }),
   );
   expect(readers).toHaveLength(0);
   for (let index = 0; index < 2; index++) {
@@ -256,7 +259,7 @@ for (const contentFit of [undefined, "cover"] as const) {
           firstFrameTimeRef: { current: null },
           frameIntervalRef: { current: 1000 / 60 },
           streamRef: { current: null },
-        })
+        }),
       );
       for (let frame = 0; frame < 5; frame++) {
         const callback = nextFrame;
@@ -311,13 +314,13 @@ test("camera video callbacks also convert once per arrival when direct capture i
       firstFrameTimeRef: { current: null },
       frameIntervalRef: { current: 1000 / 30 },
       streamRef: { current: null },
-    })
+    }),
   );
   for (let frame = 0; frame < 10; frame++) {
     await act(async () =>
       delivered(performance.now(), {
         mediaTime: frame / 30,
-      } as VideoFrameCallbackMetadata)
+      } as VideoFrameCallbackMetadata),
     );
     await act(async () => tick(performance.now() + 20));
     await act(async () => tick(performance.now() + 40));
@@ -339,7 +342,8 @@ test("resets session rendering when the media revision changes", () => {
     streamRef: { current: null },
   };
   const { rerender } = renderHook(
-    ({ revision }) => useMirrorRenderLoop({ ...params, mediaRevision: revision }),
+    ({ revision }) =>
+      useMirrorRenderLoop({ ...params, mediaRevision: revision }),
     { initialProps: { revision: 1 } },
   );
   expect(cleanupRenderSession).toHaveBeenCalledTimes(1);
@@ -363,7 +367,7 @@ test("cleans up session rendering when the active loop stops", () => {
       firstFrameTimeRef: { current: null },
       frameIntervalRef: { current: 16 },
       streamRef: { current: null },
-    })
+    }),
   );
   expect(cleanupRenderSession).toHaveBeenCalledOnce();
   unmount();

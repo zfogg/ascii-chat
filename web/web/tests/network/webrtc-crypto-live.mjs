@@ -87,7 +87,8 @@ const pin = readFileSync(join(directory, "host.pub"), "utf8"),
   wrong = readFileSync(join(directory, "wrong.pub"), "utf8");
 const acdsPort = await port();
 let acdsWs;
-do acdsWs = await port(); while (acdsWs === acdsPort);
+do acdsWs = await port();
+while (acdsWs === acdsPort);
 const acds = launch("acds", [
   "discovery-service",
   "127.0.0.1",
@@ -148,16 +149,14 @@ try {
       false,
     ],
   ];
-  for (
-    const [
-      name,
-      flags,
-      cryptoOptions,
-      applicationEncryption,
-      mode,
-      ok,
-    ] of cases
-  ) {
+  for (const [
+    name,
+    flags,
+    cryptoOptions,
+    applicationEncryption,
+    mode,
+    ok,
+  ] of cases) {
     const host = launch(name, [
       "--status-screen=false",
       "--discovery-service",
@@ -203,51 +202,49 @@ try {
       host.child.kill();
     }
   }
-  for (
-    const [
-      name,
-      hostCrypto,
-      clientCrypto,
-      encryption,
-      encrypted,
-      accepted,
-    ] of [
-      ["default", {}, {}, undefined, false, true],
-      ["explicit", {}, {}, true, true, true],
-      [
-        "password",
-        { password: "test-password" },
-        { password: "test-password" },
-        undefined,
-        true,
-        true,
-      ],
-      [
-        "auth-only",
-        { password: "test-password" },
-        { password: "test-password" },
-        false,
-        false,
-        true,
-      ],
-      [
-        "wrong-password",
-        { password: "test-password" },
-        { password: "wrong-password" },
-        undefined,
-        true,
-        false,
-      ],
-      [
-        "key-auth-only",
-        { identityPrivateKeyText: readFileSync(join(directory, "host"), "utf8") },
-        { expectedServerPublicKeyText: pin },
-        false,
-        false,
-        true,
-      ],
-    ]
-  ) {
+  for (const [
+    name,
+    hostCrypto,
+    clientCrypto,
+    encryption,
+    encrypted,
+    accepted,
+  ] of [
+    ["default", {}, {}, undefined, false, true],
+    ["explicit", {}, {}, true, true, true],
+    [
+      "password",
+      { password: "test-password" },
+      { password: "test-password" },
+      undefined,
+      true,
+      true,
+    ],
+    [
+      "auth-only",
+      { password: "test-password" },
+      { password: "test-password" },
+      false,
+      false,
+      true,
+    ],
+    [
+      "wrong-password",
+      { password: "test-password" },
+      { password: "wrong-password" },
+      undefined,
+      true,
+      false,
+    ],
+    [
+      "key-auth-only",
+      { identityPrivateKeyText: readFileSync(join(directory, "host"), "utf8") },
+      { expectedServerPublicKeyText: pin },
+      false,
+      false,
+      true,
+    ],
+  ]) {
     const hostContext = await browser.newContext(),
       clientContext = await browser.newContext();
     try {

@@ -19,8 +19,10 @@ const frame = async (page: Page) => {
     () => window.__clientFrameMetrics?.lastRenderedFrame ?? "",
   );
 };
-const colors = (page: Page) => page.locator("select:has(option[value=\"truecolor\"])");
-const palettes = (page: Page) => page.locator("select:has(option[value=\"standard\"])");
+const colors = (page: Page) =>
+  page.locator('select:has(option[value="truecolor"])');
+const palettes = (page: Page) =>
+  page.locator('select:has(option[value="standard"])');
 
 const effective = (page: Page) =>
   page.evaluate(async () => {
@@ -40,18 +42,22 @@ const receivedFps = (page: Page) =>
     const start = performance.now();
     await new Promise((resolve) => setTimeout(resolve, 1200));
     return (
-      (((window.__clientFrameMetrics?.received ?? 0) - before) * 1000)
-      / (performance.now() - start)
+      (((window.__clientFrameMetrics?.received ?? 0) - before) * 1000) /
+      (performance.now() - start)
     );
   });
 
-test("native host applies live browser settings and isolates two viewers", async ({ page, context }) => {
+test("native host applies live browser settings and isolates two viewers", async ({
+  page,
+  context,
+}) => {
   const directory = mkdtempSync(join(tmpdir(), "ascii-runtime-browser-"));
   const tcp = await freePort(),
     ws = await freePort();
   const log = join(directory, "server.log");
-  const binary = process.env["ASCII_CHAT_TEST_BINARY"]
-    ?? resolve(
+  const binary =
+    process.env["ASCII_CHAT_TEST_BINARY"] ??
+    resolve(
       `../../build/bin/ascii-chat${process.platform === "win32" ? ".exe" : ""}`,
     );
   let server: ChildProcess | undefined;
@@ -86,9 +92,9 @@ test("native host applies live browser settings and isolates two viewers", async
         }
       })
       .toContain("Server accepting connections");
-    const url = `/client?test&testServerUrl=${
-      encodeURIComponent(`ws://127.0.0.1:${ws}`)
-    }&settings=true&colorMode=truecolor`;
+    const url = `/client?test&testServerUrl=${encodeURIComponent(
+      `ws://127.0.0.1:${ws}`,
+    )}&settings=true&colorMode=truecolor`;
     await page.goto(url);
     await expect(page.locator(".status")).toContainText("Connected", {
       timeout: 30000,
@@ -110,14 +116,12 @@ test("native host applies live browser settings and isolates two viewers", async
     await second.getByLabel("Width", { exact: true }).fill("40");
     await second.getByLabel("Height", { exact: true }).fill("12");
     await expect.poll(async () => (await effective(second)).height).toBe(12);
-    for (
-      const [mode, sequence] of [
-        ["none", ""],
-        ["16", "\x1b["],
-        ["256", "\x1b[38;5;"],
-        ["truecolor", "\x1b[38;2;"],
-      ] as const
-    ) {
+    for (const [mode, sequence] of [
+      ["none", ""],
+      ["16", "\x1b["],
+      ["256", "\x1b[38;5;"],
+      ["truecolor", "\x1b[38;2;"],
+    ] as const) {
       await colors(page).selectOption(mode);
       await expect(colors(page)).toHaveValue(mode);
       await expect
@@ -154,15 +158,13 @@ test("native host applies live browser settings and isolates two viewers", async
           .filter({ hasText: "Rendering settings applied" }),
       ).toBeVisible();
     }
-    for (
-      const [filter, value] of [
-        ["green", 3],
-        ["rainbow", 12],
-        ["none", 0],
-      ] as const
-    ) {
+    for (const [filter, value] of [
+      ["green", 3],
+      ["rainbow", 12],
+      ["none", 0],
+    ] as const) {
       await page
-        .locator("select:has(option[value=\"rainbow\"])")
+        .locator('select:has(option[value="rainbow"])')
         .selectOption(filter);
       await expect
         .poll(async () => (await effective(page)).color_filter)
@@ -182,7 +184,7 @@ test("native host applies live browser settings and isolates two viewers", async
         await expect.poll(() => frame(page)).toMatch(/[\u2580\u2588]/u);
       }
     }
-    const fps = page.locator("input[type=\"range\"]").first();
+    const fps = page.locator('input[type="range"]').first();
     await fps.press("Home");
     await expect.poll(async () => (await effective(page)).fps).toBe(15);
     const lowFps = await receivedFps(page);
@@ -221,7 +223,7 @@ test("native host applies live browser settings and isolates two viewers", async
         c
           .getContext("2d")!
           .getImageData(0, 0, c.width, c.height)
-          .data.some((v, i) => i % 4 !== 3 && v > 16)
+          .data.some((v, i) => i % 4 !== 3 && v > 16),
       ),
     ).toBe(true);
     await page.screenshot({
@@ -259,13 +261,17 @@ test("native host applies live browser settings and isolates two viewers", async
     await second.close();
     if (server?.exitCode === null) {
       server.kill();
-      await new Promise<void>((resolve) => server!.once("exit", () => resolve()));
+      await new Promise<void>((resolve) =>
+        server!.once("exit", () => resolve()),
+      );
     }
     rmSync(directory, { recursive: true, force: true });
   }
 });
 
-test("browser C host acknowledges atomic per-viewer updates and rejects invalid patches", async ({ page }) => {
+test("browser C host acknowledges atomic per-viewer updates and rejects invalid patches", async ({
+  page,
+}) => {
   await page.goto("/mirror");
   const result = await page.evaluate(async () => {
     const runtimeUrl = "/src/network/BrowserHostRuntime.ts";
@@ -304,9 +310,9 @@ test("browser C host acknowledges atomic per-viewer updates and rejects invalid 
     const wait = async (count: number) => {
       const end = performance.now() + 15000;
       while (
-        replies.length < count
-        && !errors.length
-        && performance.now() < end
+        replies.length < count &&
+        !errors.length &&
+        performance.now() < end
       ) {
         await new Promise((resolve) => setTimeout(resolve, 10));
       }

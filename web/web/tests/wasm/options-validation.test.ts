@@ -1,4 +1,10 @@
-import { ColorMode, Options, paletteName, paletteTypes, RenderMode } from "@ascii-chat/shared/wasm/options";
+import {
+  ColorMode,
+  Options,
+  paletteName,
+  paletteTypes,
+  RenderMode,
+} from "@ascii-chat/shared/wasm/options";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 describe("shared options validation", () => {

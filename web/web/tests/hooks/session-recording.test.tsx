@@ -169,7 +169,9 @@ it("stops on disconnect and changes file membership without replacing the encode
   });
   await waitFor(() => expect(result.current.state).toBe("recording"));
   rerender({ revision: "file", enabled: true });
-  await waitFor(() => expect(pipeline.setRecordingMedia).toHaveBeenLastCalledWith(file));
+  await waitFor(() =>
+    expect(pipeline.setRecordingMedia).toHaveBeenLastCalledWith(file),
+  );
   rerender({ revision: "file", enabled: false });
   expect(fixture.stop).toHaveBeenCalledOnce();
   expect(fixture.start).toHaveBeenCalledOnce();
@@ -205,7 +207,9 @@ it("reports a source-switch failure consistently and finalizes the recording", a
   });
   await waitFor(() => expect(result.current.state).toBe("recording"));
   rerender({ file: true });
-  await waitFor(() => expect(result.current.error).toBe("File audio is unavailable"));
+  await waitFor(() =>
+    expect(result.current.error).toBe("File audio is unavailable"),
+  );
   expect(fixture.stop).toHaveBeenCalledOnce();
 });
 

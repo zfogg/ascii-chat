@@ -1,10 +1,17 @@
 // TypeScript wrapper for Client WASM module
 // Provides type-safe interface to libasciichat client mode
 
-import type { BrowserSessionBinding, ClientWasmBindings, RuntimeValues } from "@ascii-chat/shared/wasm";
+import type {
+  BrowserSessionBinding,
+  ClientWasmBindings,
+  RuntimeValues,
+} from "@ascii-chat/shared/wasm";
 import { createWasmModule } from "@ascii-chat/shared/wasm";
 import { installPacketTypes, PacketType } from "@ascii-chat/shared/wasm";
-import { type BrowserErrorFrame, publishBrowserError } from "../errors/errorBus";
+import {
+  type BrowserErrorFrame,
+  publishBrowserError,
+} from "../errors/errorBus";
 
 export const BINARY_OPENPGP_KEY_PREFIX = "ascii-chat:openpgp-binary-base64:";
 
@@ -18,10 +25,10 @@ export async function readCryptoKeyFile(file: File): Promise<string> {
     // Binary OpenPGP packets are not UTF-8 text.
   }
   if (
-    text
-    && (text.includes("-----BEGIN PGP ")
-      || text.startsWith("ssh-ed25519 ")
-      || text.includes("-----BEGIN OPENSSH PRIVATE KEY-----"))
+    text &&
+    (text.includes("-----BEGIN PGP ") ||
+      text.startsWith("ssh-ed25519 ") ||
+      text.includes("-----BEGIN OPENSSH PRIVATE KEY-----"))
   ) {
     return text;
   }
@@ -137,7 +144,8 @@ const pendingKeyParserRequests = new Map<
   { resolve: (result: Uint8Array) => void; reject: (error: Error) => void }
 >();
 let clientInitialized = false;
-let clientSession: InstanceType<ClientModule["ClientSessionBinding"]> | null = null;
+let clientSession: InstanceType<ClientModule["ClientSessionBinding"]> | null =
+  null;
 let clientInitialization: Promise<void> | null = null;
 
 export interface ClientInitOptions {
@@ -161,7 +169,9 @@ export interface ParsedPacket {
  * Called early to make help text available for Settings tooltips.
  * Safe to call multiple times - returns early if already loaded.
  */
-export async function ensureWasmModuleLoaded(seed?: string | null): Promise<void> {
+export async function ensureWasmModuleLoaded(
+  seed?: string | null,
+): Promise<void> {
   if (wasmModule) return;
   if (moduleLoading) return moduleLoading;
   moduleLoading = loadWasmModule(seed);
@@ -273,8 +283,8 @@ export async function validateSshPublicKey(
           );
         } catch (error) {
           if (
-            error instanceof Error
-            && error.message.startsWith("This is a private key.")
+            error instanceof Error &&
+            error.message.startsWith("This is a private key.")
           ) {
             throw error;
           }
@@ -291,8 +301,9 @@ function parseKeyInWorker(
   kind: "ssh-private" | "ssh-public" | "gpg-private" | "gpg-public",
   contents: string,
 ): Promise<Uint8Array> {
-  const worker = keyParserWorker
-    ?? new Worker(new URL("./cryptoKeyParser.worker.ts", import.meta.url), {
+  const worker =
+    keyParserWorker ??
+    new Worker(new URL("./cryptoKeyParser.worker.ts", import.meta.url), {
       type: "module",
     });
   keyParserWorker = worker;
@@ -370,7 +381,10 @@ export async function initClientWasm(
   }
 }
 
-async function initializeClientWasm(options: ClientInitOptions, seed?: string | null): Promise<void> {
+async function initializeClientWasm(
+  options: ClientInitOptions,
+  seed?: string | null,
+): Promise<void> {
   // Ensure WASM module is loaded first (may already be loaded by ensureWasmModuleLoaded)
   await ensureWasmModuleLoaded(seed);
 
@@ -601,7 +615,8 @@ export class BrowserSession {
     if (server) {
       delete credentials.expectedServerPublicKeyText;
       if (options.allowedClientPublicKeyText) {
-        credentials.expectedServerPublicKeyText = options.allowedClientPublicKeyText;
+        credentials.expectedServerPublicKeyText =
+          options.allowedClientPublicKeyText;
       }
     }
     return withClientCredentials(
@@ -777,12 +792,12 @@ export function validateReceivedFrame(
   originalSize: number,
 ): Uint8Array {
   if (
-    !bytes.length
-    || bytes.length > 16 * 1024 * 1024
-    || !Number.isSafeInteger(originalSize)
-    || originalSize <= 0
-    || originalSize > 16 * 1024 * 1024
-    || metadata.length > 275
+    !bytes.length ||
+    bytes.length > 16 * 1024 * 1024 ||
+    !Number.isSafeInteger(originalSize) ||
+    originalSize <= 0 ||
+    originalSize > 16 * 1024 * 1024 ||
+    metadata.length > 275
   ) {
     throw new Error("Received frame allocation exceeds byte budget");
   }

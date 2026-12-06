@@ -33,7 +33,8 @@ export function DeviceSetupModal({
     return committed.current;
   }, []);
   const savePreferences = useCallback(
-    (next: typeof preferences) => saveMediaDevicePreferences(next, committed.current),
+    (next: typeof preferences) =>
+      saveMediaDevicePreferences(next, committed.current),
     [],
   );
   const resolveCamera = useCallback(

@@ -9,17 +9,21 @@ test.use({ viewport: { width: 1600, height: 1000 } });
 const proof = path.resolve(
   process.env["UPLOAD_PROOF_DIR"] ?? "../../build/upload-connected-proof",
 );
-const binary = process.env["ASCII_CHAT_TEST_BINARY"]
-  ?? path.resolve(
+const binary =
+  process.env["ASCII_CHAT_TEST_BINARY"] ??
+  path.resolve(
     `../../build/bin/ascii-chat${process.platform === "win32" ? ".exe" : ""}`,
   );
-const media = process.env["UPLOAD_TEST_FILE"]
-  ?? path.resolve("tests/fixtures/media/tone.mp4");
+const media =
+  process.env["UPLOAD_TEST_FILE"] ??
+  path.resolve("tests/fixtures/media/tone.mp4");
 
 const seekTime = Number(process.env["UPLOAD_TEST_SEEK_SECONDS"] ?? "1");
 
 for (const mode of ["client", "discovery", "mirror"]) {
-  test(`Upload file /${mode}: recognizable file frames ${mode === "mirror" ? "locally" : "through a live server"}`, async ({ page }) => {
+  test(`Upload file /${mode}: recognizable file frames ${mode === "mirror" ? "locally" : "through a live server"}`, async ({
+    page,
+  }) => {
     test.setTimeout(150_000);
     fs.mkdirSync(proof, { recursive: true });
     const children: ChildProcess[] = [];
@@ -56,7 +60,8 @@ for (const mode of ["client", "discovery", "mirror"]) {
       fs.appendFileSync(
         path.join(proof, `${mode}-browser.log`),
         `${message.type()}: ${message.text()}\n`,
-      ));
+      ),
+    );
     try {
       const query = new URLSearchParams({
         flipX: "false",
@@ -120,11 +125,13 @@ for (const mode of ["client", "discovery", "mirror"]) {
             .poll(
               () => {
                 const file = path.join(proof, `${mode}-server.log`);
-                const output = logs
-                  + (fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "");
-                session = output.match(
-                  /Session created: ([a-z]+-[a-z]+-[a-z]+)/i,
-                )?.[1] ?? "";
+                const output =
+                  logs +
+                  (fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "");
+                session =
+                  output.match(
+                    /Session created: ([a-z]+-[a-z]+-[a-z]+)/i,
+                  )?.[1] ?? "";
                 return session;
               },
               { timeout: 30_000 },
@@ -182,10 +189,10 @@ for (const mode of ["client", "discovery", "mirror"]) {
         .poll(() =>
           video.evaluate(
             (element, time) =>
-              !(element as HTMLVideoElement).seeking
-              && Math.abs((element as HTMLVideoElement).currentTime - time) < 0.1,
+              !(element as HTMLVideoElement).seeking &&
+              Math.abs((element as HTMLVideoElement).currentTime - time) < 0.1,
             seekTime,
-          )
+          ),
         )
         .toBe(true);
       const before = await page.evaluate(
@@ -194,7 +201,8 @@ for (const mode of ["client", "discovery", "mirror"]) {
       if (mode !== "mirror") {
         await expect
           .poll(
-            () => page.evaluate(() => window.__clientFrameMetrics?.received ?? 0),
+            () =>
+              page.evaluate(() => window.__clientFrameMetrics?.received ?? 0),
             {
               timeout: 20_000,
             },
@@ -213,7 +221,11 @@ for (const mode of ["client", "discovery", "mirror"]) {
                 .getImageData(0, 0, surface.width, surface.height).data;
               let lit = 0;
               for (let i = 0; i < pixels.length; i += 4) {
-                if (pixels[i]! > 8 || pixels[i + 1]! > 8 || pixels[i + 2]! > 8) {
+                if (
+                  pixels[i]! > 8 ||
+                  pixels[i + 1]! > 8 ||
+                  pixels[i + 2]! > 8
+                ) {
                   lit++;
                 }
               }

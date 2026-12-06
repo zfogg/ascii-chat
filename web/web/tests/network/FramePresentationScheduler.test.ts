@@ -33,15 +33,13 @@ it("does not accumulate timer lateness into a lower presentation rate", () => {
   let now = 0;
   let pending: { at: number; callback: () => void } | undefined;
   vi.spyOn(performance, "now").mockImplementation(() => now);
-  vi.spyOn(globalThis, "setTimeout").mockImplementation(
-    ((
-      callback: () => void,
-      delay: number,
-    ) => {
-      pending = { at: now + delay + 2, callback };
-      return 1;
-    }) as typeof setTimeout,
-  );
+  vi.spyOn(globalThis, "setTimeout").mockImplementation(((
+    callback: () => void,
+    delay: number,
+  ) => {
+    pending = { at: now + delay + 2, callback };
+    return 1;
+  }) as typeof setTimeout);
   const render = vi.fn();
   const scheduler = new FramePresentationScheduler(() => 1000 / 60, render);
   for (let frame = 0; frame < 120; frame++) {

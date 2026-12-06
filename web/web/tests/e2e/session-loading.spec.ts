@@ -78,7 +78,9 @@ for (const viewport of [
       try {
         await page.goto(
           `/${mode}${
-            mode === "mirror" ? "" : "?connect=true&serverUrl=ws%3A%2F%2F127.0.0.1%3A1&session=swift-river-mountain"
+            mode === "mirror"
+              ? ""
+              : "?connect=true&serverUrl=ws%3A%2F%2F127.0.0.1%3A1&session=swift-river-mountain"
           }`,
           { waitUntil: "domcontentloaded" },
         );

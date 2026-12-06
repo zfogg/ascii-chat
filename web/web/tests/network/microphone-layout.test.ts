@@ -1,5 +1,8 @@
 import { MEDIA_DEVICE_PREFERENCES_CHANGED } from "@ascii-chat/shared/devices/mediaDevicePreferences";
-import { getMicrophoneLayout, saveMicrophoneLayout } from "@ascii-chat/shared/devices/microphoneLayout";
+import {
+  getMicrophoneLayout,
+  saveMicrophoneLayout,
+} from "@ascii-chat/shared/devices/microphoneLayout";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 
 beforeEach(() => {

@@ -6,20 +6,21 @@ describe("continuous visualization PCM", () => {
   function processor() {
     const messages: Float32Array[] = [];
     let Processor:
-      | (new() => {
-        process(inputs: Float32Array[][]): boolean;
-      })
+      | (new () => {
+          process(inputs: Float32Array[][]): boolean;
+        })
       | undefined;
     runInNewContext(processorSource, {
       Float32Array,
       AudioWorkletProcessor: class {
         port = {
-          postMessage: (samples: Float32Array) => messages.push(samples.slice()),
+          postMessage: (samples: Float32Array) =>
+            messages.push(samples.slice()),
         };
       },
       registerProcessor: (
         _name: string,
-        ctor: new() => { process(inputs: Float32Array[][]): boolean },
+        ctor: new () => { process(inputs: Float32Array[][]): boolean },
       ) => {
         Processor = ctor;
       },

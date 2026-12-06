@@ -1,8 +1,16 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, expect, test } from "vite-plus/test";
 import { useUrlState } from "../src/hooks/useUrlState";
-import { DEFAULT_CRYPTO_SETTINGS, readCryptoUrl, writeCryptoUrl } from "../src/utils/cryptoSettings";
-import { migrateLegacyUrlState, readUrlValue, writeUrlValue } from "../src/utils/urlState";
+import {
+  DEFAULT_CRYPTO_SETTINGS,
+  readCryptoUrl,
+  writeCryptoUrl,
+} from "../src/utils/cryptoSettings";
+import {
+  migrateLegacyUrlState,
+  readUrlValue,
+  writeUrlValue,
+} from "../src/utils/urlState";
 
 beforeEach(() => {
   localStorage.clear();
@@ -38,7 +46,9 @@ test("restores settings and dialog state after remount without losing adjacent u
   expect(params.get("flipX")).toBe("false");
   expect(params.get("paletteChars")).toBe("░ # & +");
   first.unmount();
-  const restored = renderHook(() => useUrlState("render", { width: 640, flipX: true, paletteChars: "" }));
+  const restored = renderHook(() =>
+    useUrlState("render", { width: 640, flipX: true, paletteChars: "" }),
+  );
   expect(restored.result.current[0]).toEqual({
     width: 800,
     flipX: false,

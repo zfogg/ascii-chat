@@ -27,7 +27,11 @@ vi.mock("../../src/wasm/client", () => ({
     },
   ),
 }));
-import { ASCII_FRAME_HEADER_SIZE, FrameFlags, parseAsciiFrame } from "../../src/network/AsciiFrameParser";
+import {
+  ASCII_FRAME_HEADER_SIZE,
+  FrameFlags,
+  parseAsciiFrame,
+} from "../../src/network/AsciiFrameParser";
 
 function buildFramePayload(
   width: number,
@@ -146,16 +150,7 @@ describe("AsciiFrameParser", () => {
   // Frame magic, single-segment descriptor, content size, last RLE block, value.
   function compressedPayload() {
     const compressed = new Uint8Array([
-      0x28,
-      0xb5,
-      0x2f,
-      0xfd,
-      0x20,
-      4,
-      0x23,
-      0,
-      0,
-      0x58,
+      0x28, 0xb5, 0x2f, 0xfd, 0x20, 4, 0x23, 0, 0, 0x58,
     ]);
     const payload = new Uint8Array(ASCII_FRAME_HEADER_SIZE + compressed.length);
     payload.set(
@@ -185,7 +180,9 @@ describe("AsciiFrameParser", () => {
 
   it("rejects compressed payloads with missing or mismatched lengths", () => {
     const payload = compressedPayload();
-    expect(() => parseAsciiFrame(payload.subarray(0, payload.length - 1))).toThrow("Frame payload size mismatch");
+    expect(() =>
+      parseAsciiFrame(payload.subarray(0, payload.length - 1)),
+    ).toThrow("Frame payload size mismatch");
     new DataView(payload.buffer).setUint32(12, 0, false);
     expect(() => parseAsciiFrame(payload)).toThrow(
       "Frame payload size mismatch",

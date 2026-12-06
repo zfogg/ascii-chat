@@ -2,7 +2,12 @@ import type { RuntimeValues } from "@ascii-chat/shared/wasm";
 import { useLayoutEffect } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AsciiRendererHandle, BinarySettingsConfig } from "../components";
-import { buildCapabilitiesPacket, buildStreamStartPacket, ClientConnection, parseAsciiFrame } from "../network";
+import {
+  buildCapabilitiesPacket,
+  buildStreamStartPacket,
+  ClientConnection,
+  parseAsciiFrame,
+} from "../network";
 import type { AsciiFrame } from "../network/AsciiFrameParser";
 import { BrowserHostSession } from "../network/BrowserHostSession";
 import { clientEndpoint } from "../network/clientEndpoint";
@@ -102,7 +107,8 @@ export function useClientConnection(options: UseClientConnectionOptions) {
     setRenderSettingsStatus("Applying rendering settings…");
     if (renderTimeout.current) clearTimeout(renderTimeout.current);
     renderTimeout.current = setTimeout(
-      () => setRenderSettingsStatus("The server did not confirm these settings."),
+      () =>
+        setRenderSettingsStatus("The server did not confirm these settings."),
       5000,
     );
     return true;
@@ -158,31 +164,31 @@ export function useClientConnection(options: UseClientConnectionOptions) {
 
         const conn: ClientSession = discovery
           ? new (discovery.createSession ? BrowserHostSession : WebRTCSession)(
-            { ...discovery, onProgress: setStatus },
-            width,
-            height,
-          )
-          : (() => {
-            const endpoint = clientEndpoint(serverUrl);
-            const directOptions = {
-              serverUrl: endpoint.url,
-              ...(applicationEncryption === undefined
-                ? {}
-                : { applicationEncryption }),
-              ...(cryptoOptions ? { cryptoOptions } : {}),
+              { ...discovery, onProgress: setStatus },
               width,
               height,
-            };
-            if (endpoint.mode !== "websocket") {
-              return endpoint.mode === "auto" && fallbackWebSocketUrl
-                ? new WebTransportFallbackSession(
-                  directOptions,
-                  fallbackWebSocketUrl,
-                )
-                : new WebTransportClientSession(directOptions);
-            }
-            return new ClientConnection(directOptions);
-          })();
+            )
+          : (() => {
+              const endpoint = clientEndpoint(serverUrl);
+              const directOptions = {
+                serverUrl: endpoint.url,
+                ...(applicationEncryption === undefined
+                  ? {}
+                  : { applicationEncryption }),
+                ...(cryptoOptions ? { cryptoOptions } : {}),
+                width,
+                height,
+              };
+              if (endpoint.mode !== "websocket") {
+                return endpoint.mode === "auto" && fallbackWebSocketUrl
+                  ? new WebTransportFallbackSession(
+                      directOptions,
+                      fallbackWebSocketUrl,
+                    )
+                  : new WebTransportClientSession(directOptions);
+              }
+              return new ClientConnection(directOptions);
+            })();
 
         attempt = conn;
         clientRef.current = conn;
@@ -192,8 +198,8 @@ export function useClientConnection(options: UseClientConnectionOptions) {
         conn.onStateChange((state) => {
           if (clientRef.current !== conn) return;
           if (
-            state === ConnectionState.DISCONNECTED
-            && autoReconnectEnabledRef.current
+            state === ConnectionState.DISCONNECTED &&
+            autoReconnectEnabledRef.current
           ) {
             state = ConnectionState.ERROR;
           }
@@ -230,9 +236,10 @@ export function useClientConnection(options: UseClientConnectionOptions) {
 
             // Send terminal capabilities after handshake
             // Use renderer dimensions if available, otherwise use defaults
-            const dims = rendererDims && rendererDims.cols > 0
-              ? rendererDims
-              : { cols: 80, rows: 40 };
+            const dims =
+              rendererDims && rendererDims.cols > 0
+                ? rendererDims
+                : { cols: 80, rows: 40 };
             console.log(
               `[Client] Using dimensions for capabilities: ${dims.cols}x${dims.rows}`,
             );
@@ -296,8 +303,8 @@ export function useClientConnection(options: UseClientConnectionOptions) {
         conn.onPacketReceived((parsed, decryptedPayload) => {
           if (clientRef.current !== conn) return;
           if (
-            parsed.type === PacketType.AUDIO_BATCH
-            || parsed.type === PacketType.AUDIO_OPUS_BATCH
+            parsed.type === PacketType.AUDIO_BATCH ||
+            parsed.type === PacketType.AUDIO_OPUS_BATCH
           ) {
             onAudioPacket?.(parsed.type, decryptedPayload);
           }
@@ -337,7 +344,8 @@ export function useClientConnection(options: UseClientConnectionOptions) {
                 uniqueReceivedFrameCountRef.current++;
                 uniqueReceivedFrameOrderRef.current.push(frameHash);
                 if (uniqueReceivedFrameOrderRef.current.length > 256) {
-                  const expiredHash = uniqueReceivedFrameOrderRef.current.shift();
+                  const expiredHash =
+                    uniqueReceivedFrameOrderRef.current.shift();
                   if (expiredHash !== undefined) {
                     delete uniqueReceivedFramesRef.current[expiredHash];
                   }
@@ -358,12 +366,14 @@ export function useClientConnection(options: UseClientConnectionOptions) {
               }
 
               window.__clientFrameMetrics = {
-                lastRenderedFrame: window.__clientFrameMetrics?.lastRenderedFrame ?? "",
+                lastRenderedFrame:
+                  window.__clientFrameMetrics?.lastRenderedFrame ?? "",
                 rendered: frameCountRef.current,
                 received: receivedFrameCountRef.current,
                 changedReceived: changedReceivedFrameCountRef.current,
                 queueDepth: frameQueueRef.current.length,
-                uniqueRendered: window.__clientFrameMetrics?.uniqueRendered ?? 0,
+                uniqueRendered:
+                  window.__clientFrameMetrics?.uniqueRendered ?? 0,
                 frameHashes: uniqueReceivedFramesRef.current,
               };
             } catch (err) {
@@ -439,8 +449,8 @@ export function useClientConnection(options: UseClientConnectionOptions) {
   // Retry transient failures both before and after the first connection.
   useEffect(() => {
     if (
-      connectionState !== ConnectionState.ERROR
-      || !autoReconnectEnabledRef.current
+      connectionState !== ConnectionState.ERROR ||
+      !autoReconnectEnabledRef.current
     ) {
       return;
     }

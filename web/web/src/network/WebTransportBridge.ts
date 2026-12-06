@@ -1,4 +1,7 @@
-import { AcipQuicDatagramDecoder, encodeAcipQuicDatagram } from "./AcipQuicDatagramDecoder";
+import {
+  AcipQuicDatagramDecoder,
+  encodeAcipQuicDatagram,
+} from "./AcipQuicDatagramDecoder";
 import { type AcipFlow, AcipQuicStreamDecoder } from "./AcipQuicStreamDecoder";
 
 /** The packets passed across this boundary are complete ACIP wire packets.
@@ -107,9 +110,9 @@ export class WebTransportBridge {
 
   supportsDatagrams(): boolean {
     return (
-      this.isConnected()
-      && Number.isFinite(this.session.datagrams.maxDatagramSize)
-      && this.session.datagrams.maxDatagramSize > HEADER
+      this.isConnected() &&
+      Number.isFinite(this.session.datagrams.maxDatagramSize) &&
+      this.session.datagrams.maxDatagramSize > HEADER
     );
   }
 
@@ -125,25 +128,25 @@ export class WebTransportBridge {
       throw new Error("WebTransport session is not connected");
     }
     if (
-      flow < 0
-      || flow > 2
-      || !Number.isInteger(flow)
-      || (delivery !== "reliable" && delivery !== "datagram")
+      flow < 0 ||
+      flow > 2 ||
+      !Number.isInteger(flow) ||
+      (delivery !== "reliable" && delivery !== "datagram")
     ) {
       throw new Error("Invalid WebTransport delivery metadata");
     }
     if (
-      packet.length < 22
-      || packet.length > 1024 * 1024 + 62
-      || !Number.isFinite(deadlineMs)
-      || deadlineMs < 0
+      packet.length < 22 ||
+      packet.length > 1024 * 1024 + 62 ||
+      !Number.isFinite(deadlineMs) ||
+      deadlineMs < 0
     ) {
       throw new Error("Invalid WebTransport packet or deadline");
     }
     if (
-      delivery === "datagram"
-      && (flow === 0
-        || new DataView(
+      delivery === "datagram" &&
+      (flow === 0 ||
+        new DataView(
           packet.buffer,
           packet.byteOffset,
           packet.byteLength,
@@ -154,11 +157,12 @@ export class WebTransportBridge {
     if (delivery === "reliable" && deadlineMs !== 0) {
       throw new Error("Reliable delivery does not support deadlines");
     }
-    const limit = flow === 2
-      ? BUDGET - CONTROL_RESERVE - AUDIO_RESERVE
-      : flow === 1
-      ? BUDGET - CONTROL_RESERVE
-      : BUDGET;
+    const limit =
+      flow === 2
+        ? BUDGET - CONTROL_RESERVE - AUDIO_RESERVE
+        : flow === 1
+          ? BUDGET - CONTROL_RESERVE
+          : BUDGET;
     // Account for each queued promise and descriptor as well as packet bytes.
     const cost = packet.length + 256;
     if (cost > limit - this.buffered) {
@@ -196,8 +200,8 @@ export class WebTransportBridge {
             throw new Error("WebTransport datagram deadline expired");
           }
           if (
-            this.session.datagrams.maxDatagramSize
-            < HEADER + Math.min(unit, copy.length - index * unit)
+            this.session.datagrams.maxDatagramSize <
+            HEADER + Math.min(unit, copy.length - index * unit)
           ) {
             throw new Error("WebTransport datagram size changed");
           }
@@ -207,7 +211,8 @@ export class WebTransportBridge {
         }
       }
     };
-    const previous = delivery === "datagram" ? this.datagramTails[flow]! : this.tails[flow]!;
+    const previous =
+      delivery === "datagram" ? this.datagramTails[flow]! : this.tails[flow]!;
     const operation = previous.then(send).finally(() => {
       this.buffered -= cost;
     });
@@ -241,7 +246,9 @@ export class WebTransportBridge {
         if (++this.incomingCount > 3) {
           throw new Error("Too many WebTransport ACIP streams");
         }
-        void this.readStream(next.value).catch((error: unknown) => this.fail(error));
+        void this.readStream(next.value).catch((error: unknown) =>
+          this.fail(error),
+        );
       }
     } finally {
       reader.releaseLock();
@@ -260,7 +267,8 @@ export class WebTransportBridge {
         }
         decoder.feed(
           next.value,
-          (flow, packet) => this.onPacket({ flow, delivery: "reliable", packet }),
+          (flow, packet) =>
+            this.onPacket({ flow, delivery: "reliable", packet }),
           (flow) => {
             if (this.received.has(flow)) {
               throw new Error("Duplicate WebTransport ACIP flow");

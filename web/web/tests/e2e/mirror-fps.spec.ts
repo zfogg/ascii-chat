@@ -83,13 +83,13 @@ async function setColorFilter(
   page: import("@playwright/test").Page,
   filter: string,
 ) {
-  await page.click("button:text(\"Settings\")");
+  await page.click('button:text("Settings")');
   const colorFilterSelect = page
     .locator("select")
-    .filter({ has: page.locator("option[value=\"rainbow\"]") });
+    .filter({ has: page.locator('option[value="rainbow"]') });
   await colorFilterSelect.selectOption(filter);
   await expect(colorFilterSelect).toHaveValue(filter);
-  await page.click("button:text(\"Settings\")");
+  await page.click('button:text("Settings")');
   // Let the new setting take effect and RCU deferred frees settle
   await page.waitForTimeout(1000);
 }
@@ -129,7 +129,9 @@ test.describe("Mirror FPS Performance", () => {
   // Use a large viewport to match real-world fullscreen usage
   test.use({ viewport: { width: 1920, height: 1080 } });
 
-  test("should maintain acceptable FPS across different color filters", async ({ page }) => {
+  test("should maintain acceptable FPS across different color filters", async ({
+    page,
+  }) => {
     test.setTimeout(TEST_TIMEOUT);
 
     // Collect console errors

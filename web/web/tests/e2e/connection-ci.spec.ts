@@ -12,14 +12,18 @@ declare global {
   }
 }
 
-test("browser transport exchanges packets, reconnects after restart, and honors disconnect", async ({ page }) => {
+test("browser transport exchanges packets, reconnects after restart, and honors disconnect", async ({
+  page,
+}) => {
   let server: WebSocketServer | undefined;
   let connections = 0;
   const start = async (port = 0) => {
     server = new WebSocketServer({ host: "127.0.0.1", port });
     server.on("connection", (socket) => {
       connections++;
-      socket.on("message", (data) => socket.send(Array.isArray(data) ? Buffer.concat(data) : data));
+      socket.on("message", (data) =>
+        socket.send(Array.isArray(data) ? Buffer.concat(data) : data),
+      );
     });
     await new Promise<void>((resolve, reject) => {
       server!.once("listening", resolve);
@@ -62,7 +66,9 @@ test("browser transport exchanges packets, reconnects after restart, and honors 
       }, value);
     await sendPacket(17);
     await expect
-      .poll(() => page.evaluate(() => window.__connectionCi.packets.at(-1)?.[22]))
+      .poll(() =>
+        page.evaluate(() => window.__connectionCi.packets.at(-1)?.[22]),
+      )
       .toBe(17);
     await stop();
     await expect
@@ -75,7 +81,7 @@ test("browser transport exchanges packets, reconnects after restart, and honors 
           () =>
             window.__connectionCi.states.filter((s) => s === "connecting")
               .length,
-        )
+        ),
       )
       .toBeGreaterThan(1);
     await start(port);
@@ -89,7 +95,9 @@ test("browser transport exchanges packets, reconnects after restart, and honors 
       .toBe(true);
     await sendPacket(29);
     await expect
-      .poll(() => page.evaluate(() => window.__connectionCi.packets.at(-1)?.[22]))
+      .poll(() =>
+        page.evaluate(() => window.__connectionCi.packets.at(-1)?.[22]),
+      )
       .toBe(29);
     expect(connections).toBe(2);
     await page.evaluate(() => window.__connectionCi.bridge.close());

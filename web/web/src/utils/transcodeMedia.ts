@@ -49,18 +49,19 @@ export async function transcodeMedia(
         };
         const audio = info.streams?.[0];
         const types: Record<string, string> = {
-          opus: "audio/webm; codecs=\"opus\"",
-          vorbis: "audio/webm; codecs=\"vorbis\"",
+          opus: 'audio/webm; codecs="opus"',
+          vorbis: 'audio/webm; codecs="vorbis"',
           mp3: "audio/mpeg",
         };
-        const type = audio?.codec_name === "aac" && audio.profile === "LC"
-          ? "audio/mp4; codecs=\"mp4a.40.2\""
-          : types[audio?.codec_name ?? ""];
+        const type =
+          audio?.codec_name === "aac" && audio.profile === "LC"
+            ? 'audio/mp4; codecs="mp4a.40.2"'
+            : types[audio?.codec_name ?? ""];
         if (
-          info.streams
-          && (!audio
-            || (type
-              && document.createElement("audio").canPlayType(type) === "probably"))
+          info.streams &&
+          (!audio ||
+            (type &&
+              document.createElement("audio").canPlayType(type) === "probably"))
         ) {
           return file;
         }

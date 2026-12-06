@@ -1,5 +1,8 @@
 import { expect, it, vi } from "vite-plus/test";
-import { HANDOFF_PACKET, HandoffProtocol } from "../../src/network/HandoffProtocol";
+import {
+  HANDOFF_PACKET,
+  HandoffProtocol,
+} from "../../src/network/HandoffProtocol";
 const module = vi.hoisted(() => ({
   HandoffBinding: class {
     private sequence = 0;

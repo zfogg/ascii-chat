@@ -70,57 +70,57 @@ export class WebTransportClientSession implements ClientSession {
       const prepared = this.options.discoveryPeer
         ? true
         : await serializeClientInitialization(async () => {
-          if (this.cancelled) return false;
-          this.preparing = true;
-          let succeeded = false;
-          try {
-            const init = {
-              ...(this.options.width !== undefined
-                ? { width: this.options.width }
-                : {}),
-              ...(this.options.height !== undefined
-                ? { height: this.options.height }
-                : {}),
-            };
-            await initClientWasm(init);
-            this.ownsWasm = true;
-            if (this.cancelled) {
-              this.releaseWasm();
-              return false;
+            if (this.cancelled) return false;
+            this.preparing = true;
+            let succeeded = false;
+            try {
+              const init = {
+                ...(this.options.width !== undefined
+                  ? { width: this.options.width }
+                  : {}),
+                ...(this.options.height !== undefined
+                  ? { height: this.options.height }
+                  : {}),
+              };
+              await initClientWasm(init);
+              this.ownsWasm = true;
+              if (this.cancelled) {
+                this.releaseWasm();
+                return false;
+              }
+              await configureClientCrypto(this.options.cryptoOptions ?? {});
+              if (this.cancelled) {
+                this.releaseWasm();
+                return false;
+              }
+              const publicKey = await generateKeypair();
+              if (this.cancelled) {
+                this.releaseWasm();
+                return false;
+              }
+              const url = new URL(this.options.serverUrl);
+              if (url.protocol !== "https:") {
+                throw new Error("WebTransport requires an HTTPS URL");
+              }
+              const serverResult = processClientEvent({
+                type: "set-server",
+                host: url.hostname,
+                port: Number(url.port) || 443,
+              });
+              if (serverResult.code) {
+                throwWasmError(
+                  serverResult.code,
+                  "Failed to set server address",
+                );
+              }
+              this.publicKey = publicKey;
+              succeeded = true;
+              return true;
+            } finally {
+              this.preparing = false;
+              if (this.cancelled || !succeeded) this.releaseWasm();
             }
-            await configureClientCrypto(this.options.cryptoOptions ?? {});
-            if (this.cancelled) {
-              this.releaseWasm();
-              return false;
-            }
-            const publicKey = await generateKeypair();
-            if (this.cancelled) {
-              this.releaseWasm();
-              return false;
-            }
-            const url = new URL(this.options.serverUrl);
-            if (url.protocol !== "https:") {
-              throw new Error("WebTransport requires an HTTPS URL");
-            }
-            const serverResult = processClientEvent({
-              type: "set-server",
-              host: url.hostname,
-              port: Number(url.port) || 443,
-            });
-            if (serverResult.code) {
-              throwWasmError(
-                serverResult.code,
-                "Failed to set server address",
-              );
-            }
-            this.publicKey = publicKey;
-            succeeded = true;
-            return true;
-          } finally {
-            this.preparing = false;
-            if (this.cancelled || !succeeded) this.releaseWasm();
-          }
-        });
+          });
       if (!prepared || this.cancelled) return;
       if (this.options.discoveryPeer) {
         this.securitySession = await BrowserSession.create(
@@ -154,17 +154,19 @@ export class WebTransportClientSession implements ClientSession {
                   wire.byteOffset,
                   wire.byteLength,
                 ).getUint16(8);
-                const media = type === 2001
-                  || type === 4000
-                  || type === 4001
-                  || (type >= 3000 && type <= 3003);
-                const datagram = media
+                const media =
+                  type === 2001 ||
+                  type === 4000 ||
+                  type === 4001 ||
+                  (type >= 3000 && type <= 3003);
+                const datagram =
+                  media &&
                   // Large raw frames need too many lossy fragments to complete
                   // within the media deadline. Select the visual stream before
                   // admission so an expired datagram is never retransmitted.
-                  && wire.length <= 64 * 1024
-                  && this.options.preferDatagrams !== false
-                  && channel.supportsDatagrams();
+                  wire.length <= 64 * 1024 &&
+                  this.options.preferDatagrams !== false &&
+                  channel.supportsDatagrams();
                 channel.send(
                   type,
                   wire.subarray(22),
@@ -188,7 +190,8 @@ export class WebTransportClientSession implements ClientSession {
             const parsed = parsedResult.packet;
             this.onPacket?.(parsed, packet.slice(22));
           },
-          keyframe: (type, stream) => this.outbound?.requestKeyframe(type, stream),
+          keyframe: (type, stream) =>
+            this.outbound?.requestKeyframe(type, stream),
           datagramDropped: () => {
             ++this.droppedDatagrams;
           },
@@ -198,23 +201,23 @@ export class WebTransportClientSession implements ClientSession {
         undefined,
         peer
           ? {
-            init: () => peer.initQuic(),
-            tick: () => peer.tickQuic(),
-            seal: (flow, delivery, packet) =>
-              peer.quicPacket(
-                "seal",
-                flow,
-                delivery === "datagram" ? 1 : 0,
-                packet,
-              ).packet,
-            open: (flow, delivery, packet) =>
-              peer.quicPacket(
-                "open",
-                flow,
-                delivery === "datagram" ? 1 : 0,
-                packet,
-              ),
-          }
+              init: () => peer.initQuic(),
+              tick: () => peer.tickQuic(),
+              seal: (flow, delivery, packet) =>
+                peer.quicPacket(
+                  "seal",
+                  flow,
+                  delivery === "datagram" ? 1 : 0,
+                  packet,
+                ).packet,
+              open: (flow, delivery, packet) =>
+                peer.quicPacket(
+                  "open",
+                  flow,
+                  delivery === "datagram" ? 1 : 0,
+                  packet,
+                ),
+            }
           : undefined,
       );
       this.channel = channel;
@@ -250,15 +253,15 @@ export class WebTransportClientSession implements ClientSession {
   }
   getBufferedAmount(): number {
     return (
-      (this.channel?.getBufferedAmount() ?? 0)
-      + (this.outbound?.snapshot().applicationBytes ?? 0)
+      (this.channel?.getBufferedAmount() ?? 0) +
+      (this.outbound?.snapshot().applicationBytes ?? 0)
     );
   }
   getCryptoEpoch(): number {
     return this.securitySession
       ? this.securitySession.quicEpoch
-      : (processClientEvent({ type: "quic-event", operation: "state" }).epoch
-        ?? -1);
+      : (processClientEvent({ type: "quic-event", operation: "state" }).epoch ??
+          -1);
   }
 
   getUploadFeedback() {
@@ -288,11 +291,11 @@ export class WebTransportClientSession implements ClientSession {
     }
     const admission = this.outbound.submit(serialized.bytes);
     if (
-      admission === "congested"
-      && type !== PacketType.IMAGE_FRAME
-      && type !== PacketType.ASCII_FRAME
-      && type !== PacketType.IMAGE_FRAME_H264
-      && type !== PacketType.IMAGE_FRAME_H265
+      admission === "congested" &&
+      type !== PacketType.IMAGE_FRAME &&
+      type !== PacketType.ASCII_FRAME &&
+      type !== PacketType.IMAGE_FRAME_H264 &&
+      type !== PacketType.IMAGE_FRAME_H265
     ) {
       throw new Error("Reliable outbound queue is congested");
     }

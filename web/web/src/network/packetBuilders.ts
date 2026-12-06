@@ -1,4 +1,7 @@
-import { colorFilterValues, paletteTypes } from "@ascii-chat/shared/wasm/options";
+import {
+  colorFilterValues,
+  paletteTypes,
+} from "@ascii-chat/shared/wasm/options";
 export const CAPABILITIES_PACKET_SIZE = 168; // Includes codec capabilities (added 8 bytes)
 export const STREAM_TYPE_VIDEO = 0x01;
 export const STREAM_TYPE_AUDIO = 0x02;
@@ -14,7 +17,8 @@ export const VIDEO_CODEC_CAP_SUPPORTED = VIDEO_CODEC_CAP_RGBA;
 export const AUDIO_CODEC_CAP_RAW = 1 << 0; // Bit 0: Raw PCM support
 export const AUDIO_CODEC_CAP_OPUS = 1 << 1; // Bit 1: Opus support
 export const AUDIO_CAP_STEREO = 1 << 8;
-export const AUDIO_CODEC_CAP_ALL = AUDIO_CODEC_CAP_RAW | AUDIO_CODEC_CAP_OPUS | AUDIO_CAP_STEREO;
+export const AUDIO_CODEC_CAP_ALL =
+  AUDIO_CODEC_CAP_RAW | AUDIO_CODEC_CAP_OPUS | AUDIO_CAP_STEREO;
 const TERM_CAP_MATRIX_RAIN = 0x0020;
 
 export type BrowserColorMode = "auto" | "none" | "16" | "256" | "truecolor";
@@ -77,13 +81,11 @@ export function buildStreamStartPacket(
 
   const payload = new Uint8Array(buf);
   console.log(
-    `[Client] STREAM_START payload: type=0x${streamType.toString(16)}, bytes=[${
-      Array.from(
-        payload,
-      )
-        .map((b) => `0x${b.toString(16).padStart(2, "0")}`)
-        .join(" ")
-    }]`,
+    `[Client] STREAM_START payload: type=0x${streamType.toString(16)}, bytes=[${Array.from(
+      payload,
+    )
+      .map((b) => `0x${b.toString(16).padStart(2, "0")}`)
+      .join(" ")}]`,
   );
   return payload;
 }
@@ -140,27 +142,21 @@ export function buildCapabilitiesPacket(
 
   // Log capabilities packet structure for debugging
   console.log(
-    `[Client] CAPABILITIES packet: size=${bytes.length}, width=${cols}, height=${rows}, color=${colorMode}, video_caps=0x${
-      videoCodecCapabilities.toString(
-        16,
-      )
-    }, audio_caps=0x${AUDIO_CODEC_CAP_ALL.toString(16)}`,
+    `[Client] CAPABILITIES packet: size=${bytes.length}, width=${cols}, height=${rows}, color=${colorMode}, video_caps=0x${videoCodecCapabilities.toString(
+      16,
+    )}, audio_caps=0x${AUDIO_CODEC_CAP_ALL.toString(16)}`,
   );
   console.log(
-    `[Client] CAPABILITIES first 32 bytes: [${
-      Array.from(bytes.slice(0, 32))
-        .map((b) => `0x${b.toString(16).padStart(2, "0")}`)
-        .join(" ")
-    }]`,
+    `[Client] CAPABILITIES first 32 bytes: [${Array.from(bytes.slice(0, 32))
+      .map((b) => `0x${b.toString(16).padStart(2, "0")}`)
+      .join(" ")}]`,
   );
   console.log(
-    `[Client] CAPABILITIES last 8 bytes (codecs at offset 160-167): [${
-      Array.from(
-        bytes.slice(160, 168),
-      )
-        .map((b) => `0x${b.toString(16).padStart(2, "0")}`)
-        .join(" ")
-    }]`,
+    `[Client] CAPABILITIES last 8 bytes (codecs at offset 160-167): [${Array.from(
+      bytes.slice(160, 168),
+    )
+      .map((b) => `0x${b.toString(16).padStart(2, "0")}`)
+      .join(" ")}]`,
   );
 
   return bytes;

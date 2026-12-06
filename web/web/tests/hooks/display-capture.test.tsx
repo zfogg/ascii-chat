@@ -114,7 +114,8 @@ test("unmount stops display video and audio but leaves pipeline-added microphone
   const { result, unmount } = setup(async () => source.stream);
   await act(() => result.current.start());
   const microphone = { kind: "audio", stop: vi.fn() };
-  source.stream.getTracks = () => [source.video, source.audio, microphone] as unknown as MediaStreamTrack[];
+  source.stream.getTracks = () =>
+    [source.video, source.audio, microphone] as unknown as MediaStreamTrack[];
   unmount();
   expect(source.video.stop).toHaveBeenCalledOnce();
   expect(source.audio.stop).toHaveBeenCalledOnce();

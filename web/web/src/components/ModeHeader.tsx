@@ -61,7 +61,9 @@ export function ModeHeader({
         </section>
       )}
       <div
-        className={connectionPanel ? "px-4 py-4 border-b border-terminal-8" : undefined}
+        className={
+          connectionPanel ? "px-4 py-4 border-b border-terminal-8" : undefined
+        }
       >
         <PageControlBar
           {...controlBar}

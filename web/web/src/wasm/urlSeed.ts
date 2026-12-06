@@ -1,4 +1,8 @@
-import { configureWasmSeed, setWasmSeedPolicy, type WasmSeedTarget } from "@ascii-chat/shared/wasm";
+import {
+  configureWasmSeed,
+  setWasmSeedPolicy,
+  type WasmSeedTarget,
+} from "@ascii-chat/shared/wasm";
 
 /** Route seed changes through the initialized C module before changing history. */
 export function installWasmUrlSeed(): void {
@@ -21,7 +25,7 @@ export function installWasmUrlSeed(): void {
   };
   for (const key of ["pushState", "replaceState"] as const) {
     const original = window.history[key];
-    window.history[key] = function(data, unused, url) {
+    window.history[key] = function (data, unused, url) {
       if (url == null) {
         original.call(this, data, unused, url);
         return;
@@ -29,9 +33,15 @@ export function installWasmUrlSeed(): void {
       const current = new URL(window.location.href);
       const next = new URL(url, current);
       if (next.origin === current.origin) {
-        const seed = initialized ? initialized.seed : current.searchParams.get("seed");
+        const seed = initialized
+          ? initialized.seed
+          : current.searchParams.get("seed");
         // Internal mode links omit query settings. Keep the page seed on route changes.
-        if (next.pathname !== current.pathname && !next.searchParams.has("seed") && seed !== null) {
+        if (
+          next.pathname !== current.pathname &&
+          !next.searchParams.has("seed") &&
+          seed !== null
+        ) {
           next.searchParams.set("seed", seed);
         }
         check(next);
@@ -39,5 +49,7 @@ export function installWasmUrlSeed(): void {
       original.call(this, data, unused, next);
     };
   }
-  window.addEventListener("popstate", () => check(new URL(window.location.href)));
+  window.addEventListener("popstate", () =>
+    check(new URL(window.location.href)),
+  );
 }

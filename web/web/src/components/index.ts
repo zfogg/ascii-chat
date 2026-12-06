@@ -12,6 +12,11 @@ export { ModeHeader } from "./ModeHeader";
 export { PageControlBar } from "./PageControlBar";
 export { PageLayout } from "./PageLayout";
 export { BinarySettings } from "./shared/BinarySettings";
-export type { BinarySettingsConfig, ColorFilter, ColorMode, Palette } from "./shared/BinarySettings";
+export type {
+  BinarySettingsConfig,
+  ColorFilter,
+  ColorMode,
+  Palette,
+} from "./shared/BinarySettings";
 export { Tooltip } from "./Tooltip";
 export { VideoUploadModal } from "./VideoUploadModal";

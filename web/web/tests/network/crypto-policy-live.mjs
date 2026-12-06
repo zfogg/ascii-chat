@@ -222,7 +222,8 @@ try {
   for (const item of cases) {
     const tcp = await port();
     let ws;
-    do ws = await port(); while (ws === tcp);
+    do ws = await port();
+    while (ws === tcp);
     const log = join(directory, `${item.name}.log`);
     const args = [
       "--no-check-update",
@@ -239,11 +240,11 @@ try {
       "--status-screen=false",
       ...(item.secure
         ? [
-          "--tls-cert",
-          join(directory, "tls.pem"),
-          "--tls-key",
-          join(directory, "tls.key"),
-        ]
+            "--tls-cert",
+            join(directory, "tls.pem"),
+            "--tls-key",
+            join(directory, "tls.key"),
+          ]
         : []),
       ...(item.password ? ["--password", item.password] : []),
       ...(item.discovery && !item.keys
@@ -254,8 +255,8 @@ try {
       ...(item.discovery
         ? ["--database", join(directory, item.name + ".db")]
         : []),
-      ...(item.serverFlags
-        ?? (!item.secure && item.encryption === false ? ["--no-encrypt"] : [])),
+      ...(item.serverFlags ??
+        (!item.secure && item.encryption === false ? ["--no-encrypt"] : [])),
     ];
     const env = Object.fromEntries(
       Object.entries(process.env).filter(
@@ -295,11 +296,11 @@ try {
             : {}),
           ...(item.keys
             ? {
-              identityPrivateKeyText: item.badIdentity
-                ? wrongIdentity
-                : identity,
-              expectedServerPublicKeyText: item.badPin ? wrong : pin,
-            }
+                identityPrivateKeyText: item.badIdentity
+                  ? wrongIdentity
+                  : identity,
+                expectedServerPublicKeyText: item.badPin ? wrong : pin,
+              }
             : {}),
         },
       };
@@ -328,7 +329,9 @@ try {
     } finally {
       await context.close();
       server.kill();
-      await new Promise((done) => server.exitCode === null ? server.once("exit", done) : done());
+      await new Promise((done) =>
+        server.exitCode === null ? server.once("exit", done) : done(),
+      );
     }
   }
 } finally {

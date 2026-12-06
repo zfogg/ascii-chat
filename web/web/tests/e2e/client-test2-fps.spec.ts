@@ -1,9 +1,15 @@
 import { expect, test } from "@playwright/test";
-import { getRandomPort, NativeClientFixture, ServerFixture } from "./server-fixture";
+import {
+  getRandomPort,
+  NativeClientFixture,
+  ServerFixture,
+} from "./server-fixture";
 
 test.use({ viewport: { width: 1920, height: 1080 } });
 
-test("/client?test2&testCadence sustains near-60-FPS video delivery and rendering for 15s at 1920x1080", async ({ page }) => {
+test("/client?test2&testCadence sustains near-60-FPS video delivery and rendering for 15s at 1920x1080", async ({
+  page,
+}) => {
   test.setTimeout(60_000);
   const testStartedAt = Date.now();
   const server = new ServerFixture(getRandomPort());
@@ -52,13 +58,16 @@ test("/client?test2&testCadence sustains near-60-FPS video delivery and renderin
       samples.push({
         repaintFps: (current.rendered - previous.rendered) / elapsedSeconds,
         receivedFps: (current.received - previous.received) / elapsedSeconds,
-        changingAsciiFps: (current.changedReceived - previous.changedReceived) / elapsedSeconds,
+        changingAsciiFps:
+          (current.changedReceived - previous.changedReceived) / elapsedSeconds,
       });
       previous = current;
     }
 
-    const rates = (key: "repaintFps" | "receivedFps" | "changingAsciiFps") => samples.map((sample) => sample[key]);
-    const average = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
+    const rates = (key: "repaintFps" | "receivedFps" | "changingAsciiFps") =>
+      samples.map((sample) => sample[key]);
+    const average = (values: number[]) =>
+      values.reduce((sum, value) => sum + value, 0) / values.length;
     const summary = {
       windows: samples.length,
       durationSeconds: Math.round((Date.now() - testStartedAt) / 1_000),

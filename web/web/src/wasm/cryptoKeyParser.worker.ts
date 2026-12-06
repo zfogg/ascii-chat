@@ -1,4 +1,7 @@
-import { type ClientWasmBindings, createWasmModule } from "@ascii-chat/shared/wasm";
+import {
+  type ClientWasmBindings,
+  createWasmModule,
+} from "@ascii-chat/shared/wasm";
 import type { BrowserErrorFrame } from "../errors/errorBus";
 
 const MAX_OPENPGP_KEY_FILE_BYTES = 1024 * 1024;
@@ -41,8 +44,8 @@ self.onmessage = async (
       module.FS.writeFile(path, contents, { mode: 0o600 });
       input = new TextEncoder().encode(path);
     } else if (
-      kind.startsWith("gpg-")
-      && contents.startsWith(BINARY_OPENPGP_KEY_PREFIX)
+      kind.startsWith("gpg-") &&
+      contents.startsWith(BINARY_OPENPGP_KEY_PREFIX)
     ) {
       const encoded = atob(contents.slice(BINARY_OPENPGP_KEY_PREFIX.length));
       if (!encoded.length || encoded.length > MAX_OPENPGP_KEY_FILE_BYTES) {

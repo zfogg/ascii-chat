@@ -68,7 +68,8 @@ it("pipelines two batches, bounds backlog, and resumes on acknowledgement withou
   await send({ kind: "add", id: 1, local: true });
   expect(host.setLocalClient).toHaveBeenCalledWith(1);
   await vi.advanceTimersByTimeAsync(34);
-  const batches = () => scope.postMessage.mock.calls.filter(([m]) => m.kind === "packets");
+  const batches = () =>
+    scope.postMessage.mock.calls.filter(([m]) => m.kind === "packets");
   expect(batches()).toHaveLength(2);
   await vi.advanceTimersByTimeAsync(100);
   expect(batches()).toHaveLength(2);

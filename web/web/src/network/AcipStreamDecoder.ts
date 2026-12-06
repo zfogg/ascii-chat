@@ -44,8 +44,8 @@ export class AcipStreamDecoder {
         const view = new DataView(this.header.buffer);
         const length = view.getUint32(10);
         if (
-          MAGIC.some((byte, index) => this.header[index] !== byte)
-          || length > MAX_PAYLOAD
+          MAGIC.some((byte, index) => this.header[index] !== byte) ||
+          length > MAX_PAYLOAD
         ) {
           this.failed = true;
           throw new Error("Invalid ACIP packet header");
@@ -65,8 +65,8 @@ export class AcipStreamDecoder {
       if (this.packetUsed !== packet.length) return;
       const checksum = new DataView(packet.buffer).getUint32(14);
       if (
-        packet.length > HEADER_SIZE
-        && crc32(packet.subarray(HEADER_SIZE)) !== checksum
+        packet.length > HEADER_SIZE &&
+        crc32(packet.subarray(HEADER_SIZE)) !== checksum
       ) {
         this.failed = true;
         throw new Error("Invalid ACIP packet checksum");

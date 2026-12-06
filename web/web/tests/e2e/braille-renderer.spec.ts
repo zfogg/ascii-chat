@@ -1,6 +1,8 @@
 import { expect, test } from "./browser-fixture";
 
-test("the mirror keeps Braille available with either text renderer", async ({ page }) => {
+test("the mirror keeps Braille available with either text renderer", async ({
+  page,
+}) => {
   await page.goto("/mirror?test");
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   const palette = page.getByLabel("Palette", { exact: true });

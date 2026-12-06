@@ -37,7 +37,10 @@ const decodeSamples = [
   },
 ];
 
-async function canDecodeSample({ keyframe, hevc }: typeof decodeSamples[number]): Promise<boolean> {
+async function canDecodeSample({
+  keyframe,
+  hevc,
+}: (typeof decodeSamples)[number]): Promise<boolean> {
   const config = configuration(hevc, 320, 240);
   let decoder: VideoDecoder | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -53,12 +56,17 @@ async function canDecodeSample({ keyframe, hevc }: typeof decodeSamples[number])
         error: () => resolve(false),
       });
       decoder.configure(config);
-      decoder.decode(new EncodedVideoChunk({
-        type: "key",
-        timestamp: 0,
-        data: Uint8Array.from(atob(keyframe), (byte) => byte.charCodeAt(0)),
-      }));
-      void decoder.flush().then(() => resolve(false), () => resolve(false));
+      decoder.decode(
+        new EncodedVideoChunk({
+          type: "key",
+          timestamp: 0,
+          data: Uint8Array.from(atob(keyframe), (byte) => byte.charCodeAt(0)),
+        }),
+      );
+      void decoder.flush().then(
+        () => resolve(false),
+        () => resolve(false),
+      );
     });
   } catch {
     return false;
@@ -70,14 +78,16 @@ async function canDecodeSample({ keyframe, hevc }: typeof decodeSamples[number])
 
 export async function browserVideoDecodeCapabilities(): Promise<number> {
   if (
-    typeof VideoDecoder === "undefined"
-    || typeof EncodedVideoChunk === "undefined"
-    || typeof VideoDecoder.isConfigSupported !== "function"
+    typeof VideoDecoder === "undefined" ||
+    typeof EncodedVideoChunk === "undefined" ||
+    typeof VideoDecoder.isConfigSupported !== "function"
   ) {
     return VIDEO_CODEC_CAP_RGBA;
   }
   const bits = await Promise.all(
-    decodeSamples.map(async (sample) => await canDecodeSample(sample) ? sample.bit : 0),
+    decodeSamples.map(async (sample) =>
+      (await canDecodeSample(sample)) ? sample.bit : 0,
+    ),
   );
   return VIDEO_CODEC_CAP_RGBA | bits.reduce((mask, bit) => mask | bit, 0);
 }

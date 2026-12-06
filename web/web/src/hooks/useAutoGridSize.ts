@@ -9,7 +9,7 @@ export function useAutoGridSize(
     setSettings((settings) =>
       settings.width === 0 && settings.height === 0
         ? settings
-        : { ...settings, width: 0, height: 0 }
+        : { ...settings, width: 0, height: 0 },
     );
   }, [setSettings]);
 }

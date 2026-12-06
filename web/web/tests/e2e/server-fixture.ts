@@ -40,9 +40,10 @@ export class ServerFixture {
   ) {
     this.port = port;
     const websocketPortIndex = serverArgs.indexOf("--websocket-port");
-    this.websocketPort = websocketPortIndex >= 0 && serverArgs[websocketPortIndex + 1]
-      ? Number(serverArgs[websocketPortIndex + 1])
-      : port + 1;
+    this.websocketPort =
+      websocketPortIndex >= 0 && serverArgs[websocketPortIndex + 1]
+        ? Number(serverArgs[websocketPortIndex + 1])
+        : port + 1;
     this.wsUrl = `ws://127.0.0.1:${this.websocketPort}`;
     this.logFile = path.join(process.cwd(), `.server-${port}.log`);
   }
@@ -103,9 +104,9 @@ export class ServerFixture {
       this.process.stdout?.on("data", (data) => {
         this.output += data.toString();
         if (
-          this.logStream
-          && !this.logStream.destroyed
-          && !this.logStream.writableEnded
+          this.logStream &&
+          !this.logStream.destroyed &&
+          !this.logStream.writableEnded
         ) {
           try {
             this.logStream.write(data);
@@ -118,9 +119,9 @@ export class ServerFixture {
       this.process.stderr?.on("data", (data) => {
         this.output += data.toString();
         if (
-          this.logStream
-          && !this.logStream.destroyed
-          && !this.logStream.writableEnded
+          this.logStream &&
+          !this.logStream.destroyed &&
+          !this.logStream.writableEnded
         ) {
           try {
             this.logStream.write(data);
@@ -246,8 +247,8 @@ export class ServerFixture {
       const match = this.logs.match(pattern);
       if (match) return match;
       if (
-        this.process?.exitCode !== null
-        && this.process?.exitCode !== undefined
+        this.process?.exitCode !== null &&
+        this.process?.exitCode !== undefined
       ) {
         throw new Error(
           `ascii-chat exited ${this.process.exitCode}:\n${this.logs}`,
@@ -446,9 +447,10 @@ export async function expectMeaningful60Fps(
           attributes = "";
         };
         const applySgr = (parameters: string) => {
-          const values = parameters === ""
-            ? [0]
-            : parameters.split(";").map((value) => Number(value || 0));
+          const values =
+            parameters === ""
+              ? [0]
+              : parameters.split(";").map((value) => Number(value || 0));
           for (let index = 0; index < values.length; index++) {
             const value = values[index]!;
             if (value === 0) reset();
@@ -461,29 +463,29 @@ export async function expectMeaningful60Fps(
             } else if (value === 39) foreground = "";
             else if (value === 49) background = "";
             else if (
-              (value === 38 || value === 48)
-              && values[index + 1] === 2
+              (value === 38 || value === 48) &&
+              values[index + 1] === 2
             ) {
               const color = values.slice(index, index + 5).join(";");
               if (value === 38) foreground = color;
               else background = color;
               index += 4;
             } else if (
-              (value === 38 || value === 48)
-              && values[index + 1] === 5
+              (value === 38 || value === 48) &&
+              values[index + 1] === 5
             ) {
               const color = values.slice(index, index + 3).join(";");
               if (value === 38) foreground = color;
               else background = color;
               index += 2;
             } else if (
-              (value >= 30 && value <= 37)
-              || (value >= 90 && value <= 97)
+              (value >= 30 && value <= 37) ||
+              (value >= 90 && value <= 97)
             ) {
               foreground = String(value);
             } else if (
-              (value >= 40 && value <= 47)
-              || (value >= 100 && value <= 107)
+              (value >= 40 && value <= 47) ||
+              (value >= 100 && value <= 107)
             ) {
               background = String(value);
             }
@@ -564,16 +566,19 @@ export async function expectMeaningful60Fps(
             buckets.push((bucketFrames * 1_000) / elapsed);
             const currentPipeline = pipelineSnapshot();
             pipelineFps.push({
-              received: ((currentPipeline.received - previousPipeline.received)
-                * 1_000)
-                / elapsed,
-              changedReceived: ((currentPipeline.changedReceived
-                - previousPipeline.changedReceived)
-                * 1_000)
-                / elapsed,
-              rendered: ((currentPipeline.rendered - previousPipeline.rendered)
-                * 1_000)
-                / elapsed,
+              received:
+                ((currentPipeline.received - previousPipeline.received) *
+                  1_000) /
+                elapsed,
+              changedReceived:
+                ((currentPipeline.changedReceived -
+                  previousPipeline.changedReceived) *
+                  1_000) /
+                elapsed,
+              rendered:
+                ((currentPipeline.rendered - previousPipeline.rendered) *
+                  1_000) /
+                elapsed,
             });
             previousPipeline = currentPipeline;
             bucketFrames = 0;
@@ -596,15 +601,16 @@ export async function expectMeaningful60Fps(
 
   expect(
     sample.meaningfulChanges,
-    `ASCII content must change visibly during the sample; observed ${sample.meaningfulChanges} changes, visual FPS ${
-      sample.fps.join(", ")
-    }, pipeline FPS ${JSON.stringify(sample.pipelineFps)}`,
+    `ASCII content must change visibly during the sample; observed ${sample.meaningfulChanges} changes, visual FPS ${sample.fps.join(
+      ", ",
+    )}, pipeline FPS ${JSON.stringify(sample.pipelineFps)}`,
   ).toBeGreaterThanOrEqual(Math.floor((durationMs / 1_000) * 20));
   expect(
     sample.fps.length,
     `Expected one FPS sample per second; got ${sample.fps.join(", ")}`,
   ).toBeGreaterThanOrEqual(Math.floor(durationMs / 1_000));
-  const average = sample.fps.reduce((total, fps) => total + fps, 0) / sample.fps.length;
+  const average =
+    sample.fps.reduce((total, fps) => total + fps, 0) / sample.fps.length;
   expect(
     average,
     `Expected recurring visible ASCII changes, got ${sample.fps.join(", ")}`,
