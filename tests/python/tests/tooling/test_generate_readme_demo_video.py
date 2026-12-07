@@ -1,4 +1,4 @@
-"""Run with python -m unittest discover -s scripts -p test_generate_readme_demo_video.py."""
+"""Tests for the command that generates the README demo recording."""
 
 import argparse
 import codecs
@@ -13,7 +13,9 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-SCRIPT = Path(__file__).with_name("generate-readme-demo-video.py")
+SCRIPT = (
+    Path(__file__).resolve().parents[4] / "scripts" / "generate-readme-demo-video.py"
+)
 SPEC = importlib.util.spec_from_file_location("readme_demo", SCRIPT)
 demo = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = demo
