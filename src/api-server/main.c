@@ -22,6 +22,7 @@
 #include <libplatform/filesystem.h>
 #include <libplatform/systemd.h>
 #include <options/options.h>
+#include <stdckdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -140,11 +141,10 @@ static asciichat_error_t api_write_result(http_response_t *response,
       const http_render_frame_t *frame = &result->frames[frame_index];
       // Every byte may expand to a six-byte JSON escape (for example,
       // "\u001f").
-      if (cap > SIZE_MAX - 96 ||
-          frame->text_length > (SIZE_MAX - cap - 96) / 6) {
+      size_t escaped_size;
+      if (ckd_mul(&escaped_size, frame->text_length, 6) ||
+          ckd_add(&cap, cap, 96) || ckd_add(&cap, cap, escaped_size))
         return ERROR_BUFFER_OVERFLOW;
-      }
-      cap += frame->text_length * 6 + 96;
     }
     char *json = SAFE_MALLOC(cap, char *);
     int written = safe_snprintf(json, cap, "{\"frames\":[");

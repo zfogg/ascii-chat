@@ -9,8 +9,9 @@ and location of each file type.
 .SS Configuration Files
 .TP
 .B ~/.config/ascii-chat/config.toml
-Main configuration file in TOML format. See
-.B CONFIG.TOML FORMAT
+Main configuration file in TOML format. JSON and YAML are also supported.
+See
+.B CONFIGURATION FILE FORMAT
 below for details. Default location on Linux/macOS is
 .B $XDG_CONFIG_HOME/ascii-chat/config.toml
 (usually ~/.config/ascii-chat/config.toml). On Windows:
@@ -65,10 +66,28 @@ GPG public keyring. See
 .B GPG KEY FORMAT
 below for details. Used for GPG-based key authentication.
 .
-.SH CONFIG.TOML FORMAT
-The main configuration file uses TOML (Tom's Obvious, Minimal Language) syntax.
-Configuration files are searched in order and merged together (cascade semantics).
-This means multiple config files can be used, with user config taking precedence over system defaults.
+.SH CONFIGURATION FILE FORMAT
+The main configuration file supports TOML, JSON, and YAML.
+Automatic discovery looks for
+.BR config.toml ,
+.BR config.json ,
+.BR config.yaml ,
+or
+.BR config.yml .
+Discovered files with the same extension are merged, with user settings taking
+precedence over system settings.
+.PP
+Automatic discovery requires the same extension across all configuration
+directories. Startup fails if it finds different extensions, even in separate
+directories. For example,
+.B config.toml
+in a user directory conflicts with
+.B config.json
+in a system directory.
+.B config.yaml
+and
+.B config.yml
+also conflict with each other.
 .
 .SS Search Order
 On Unix/Linux and macOS, the following locations are searched in order:
@@ -134,6 +153,59 @@ Media streaming settings (file/URL input, looping, cookies)
 .TP
 .B [database]
 Discovery service database and persistence settings
+.
+.SS Mode-Specific Settings
+Prefix a section with a mode name to apply its settings in that mode.
+Supported names are
+.BR server ,
+.BR client ,
+.BR mirror ,
+.BR discovery ,
+.BR discovery-service ,
+.BR mcp-server ,
+and
+.BR api-server .
+Use
+.B discovery
+for the mode selected when no explicit mode is given.
+.PP
+Within each file, a mode-specific setting overrides the same setting in the
+shared section. Other settings still come from the shared section when present.
+A mode-specific section can also stand alone. Settings absent from all
+applicable sections in all loaded files use the program defaults, subject to
+environment and command-line overrides.
+.PP
+In this TOML example, server mode uses port 28224 and client mode uses the
+shared port 27224. Both use compression level 3.
+.EX
+[network]
+port = 27224
+compression_level = 3
+
+[server.network]
+port = 28224
+.EE
+.PP
+Use nested objects in JSON or nested mappings in YAML:
+.EX
+{
+  "network": {"port": 27224, "compression_level": 3},
+  "server": {"network": {"port": 28224}}
+}
+.EE
+.EX
+network:
+  port: 27224
+  compression_level: 3
+server:
+  network:
+    port: 28224
+.EE
+.PP
+The usual precedence between files still applies. A shared value in a
+higher-priority file can override a mode-specific value from a lower-priority
+file. Environment variables override file settings, and command-line options
+take highest precedence.
 .
 .SS Common Options
 Options in config.toml are case-sensitive and use underscores for word separation
@@ -280,7 +352,7 @@ identity verification. The known_hosts file is searched across multiple standard
 using append semantics, meaning entries from all matching files are combined together.
 .
 The file uses the same search paths as config.toml (see
-.B CONFIG.TOML FORMAT
+.B CONFIGURATION FILE FORMAT
 above for details). On Unix/macOS, this includes ~/.config/ascii-chat/known_hosts,
 /opt/homebrew/etc/ascii-chat/known_hosts, /usr/local/etc/ascii-chat/known_hosts,
 and /etc/ascii-chat/known_hosts. On Windows, %APPDATA%\[rs]ascii-chat\[rs]known_hosts

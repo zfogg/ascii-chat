@@ -89,3 +89,6 @@
 	shallow = true
 	path = deps/ascii-chat-deps/cyaml
 	url = https://github.com/andrewmd5/cyaml.git
+[submodule "deps/dprint-pre-commit"]
+	path = deps/dprint-pre-commit
+	url = https://github.com/zfogg/pre-commit.git

@@ -133,7 +133,9 @@ struct TestAgent {
     std::memcpy(address.sun_path, endpoint.c_str(), endpoint.size() + 1);
 #endif
     listener =
-        socket_create("test_gpg_agent", address.sin_family, SOCK_STREAM, 0);
+        socket_create("test_gpg_agent",
+                      reinterpret_cast<const sockaddr *>(&address)->sa_family,
+                      SOCK_STREAM, 0);
     REQUIRE(listener != INVALID_SOCKET_VALUE);
     REQUIRE(socket_bind(listener, reinterpret_cast<const sockaddr *>(&address),
                         sizeof(address)) == 0);

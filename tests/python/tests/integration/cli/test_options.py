@@ -6,7 +6,7 @@ import subprocess
 import tomllib
 
 import pytest
-from ascii_chat_tests.terminal import CaptureScreen, CaptureStream
+from ascii_chat_tests.terminal import CaptureScreen, CaptureStream, Terminal
 
 pytestmark = [pytest.mark.integration, pytest.mark.cli]
 
@@ -170,6 +170,101 @@ def test_config_discovery_rejects_distinct_extensions(
 @pytest.mark.parametrize(
     ("extension", "config"),
     [
+        ("toml", "[mirror.display]\nfps = 'invalid'\n"),
+        ("json", '{"mirror": {"display": {"fps": false}}}'),
+        ("yaml", "mirror: {display: {fps: 999}}\n"),
+        ("toml", "[mirror.display\n"),
+    ],
+)
+@pytest.mark.parametrize("explicit", [False, True])
+def test_invalid_config_stops_startup_with_one_error_notice(
+    binary, tmp_path, test_environment, extension, config, explicit
+):
+    log_path = tmp_path / "startup.log"
+    command = [str(binary), "--log-level", "debug", "--log-file", str(log_path)]
+    if explicit:
+        path = tmp_path / f"config.{extension}"
+        path.write_text(config, encoding="utf-8")
+        command.extend(("--config", str(path)))
+    else:
+        for directory in (tmp_path / "ascii-chat", tmp_path / "application"):
+            directory.mkdir()
+            (directory / f"config.{extension}").write_text(config, encoding="utf-8")
+
+    result = subprocess.run(
+        [*command, "mirror", "--test-pattern", "--audio=false", "-S", "-D", "0"],
+        cwd=tmp_path,
+        env=test_environment,
+        capture_output=True,
+        timeout=30,
+    )
+    assert result.returncode != 0
+    assert not result.stdout
+    assert result.stderr.count(b"Invalid Configuration") == 1
+    assert result.stderr.count(b"configuration file") == 1
+    assert b"ERROR" in result.stderr
+    assert b"WARNING" not in result.stderr
+    assert log_path.read_bytes().count(b"configuration file") == 1
+
+
+def test_invalid_option_uses_error_notice(binary, tmp_path, test_environment):
+    result = subprocess.run(
+        [str(binary), "mirror", "--renderer=invalid"],
+        cwd=tmp_path,
+        env=test_environment,
+        capture_output=True,
+        timeout=30,
+    )
+    assert result.returncode != 0
+    assert result.stderr.count(b"Invalid Options") == 1
+    assert b"ERROR" in result.stderr
+    assert b"WARNING" not in result.stderr
+
+
+@pytest.mark.terminal
+@pytest.mark.parametrize("config_error", [False, True])
+def test_startup_error_notice_has_red_utf8_border(
+    binary, tmp_path, test_environment, config_error
+):
+    command = [str(binary), "--color=true", "--color-mode=16", "--utf8=true"]
+    if config_error:
+        path = tmp_path / "invalid.toml"
+        path.write_text("display.fps = 'invalid'\n", encoding="utf-8")
+        command.extend(("--config", str(path), "mirror"))
+        title = "Invalid Configuration"
+    else:
+        command.extend(("mirror", "--renderer=invalid"))
+        title = "Invalid Options"
+
+    term = Terminal(
+        command,
+        rows=30,
+        cols=100,
+        cwd=tmp_path,
+        environment=dict(test_environment, TERM="xterm-256color", LANG="C.UTF-8"),
+    )
+    try:
+        term.expect(lambda text: title in text, "Startup error notice did not render")
+        row = next(
+            index for index, text in enumerate(term.screen.display) if "║ ERROR" in text
+        )
+        foreground = term.screen.buffer[row][0].fg
+        if len(foreground) == 6:
+            red, green, blue = bytes.fromhex(foreground)
+            assert red > max(green, blue)
+        else:
+            assert foreground in {"red", "brightred"}
+        term.reader.join(timeout=5)
+        term.pump()
+        assert not term.process.isalive()
+        assert "".join(term.raw).count(title) == 1
+    finally:
+        term.close()
+
+
+@pytest.mark.parametrize(
+    ("extension", "config"),
+    [
         ("json", '{"terminal":{"width":34,"height":8}}'),
         ("yml", "terminal:\n  width: 34\n  height: 8\n"),
     ],
@@ -209,46 +304,29 @@ def test_config_load_selects_format(
     assert max(len(line.rstrip()) for line in screen.display) == 34
 
 
-@pytest.mark.parametrize("destination", ["file", "stdout", "default"])
-def test_fresh_config_runs_without_setting_options(
-    binary, tmp_path, test_environment, destination
+@pytest.mark.parametrize(
+    ("extension", "config"),
+    [
+        ("toml", "[terminal]\nwidth = 80\n[mirror.terminal]\nwidth = 34\n"),
+        ("json", '{"terminal":{"width":80},"mirror":{"terminal":{"width":34}}}'),
+        ("yaml", "terminal: {width: 80}\nmirror: {terminal: {width: 34}}\n"),
+    ],
+)
+def test_config_mode_override_reaches_snapshot(
+    binary, tmp_path, test_environment, extension, config
 ):
-    config_path = tmp_path / "generated.toml"
-    created = subprocess.run(
-        [
-            str(binary),
-            "--config-create",
-            *(
-                [str(config_path)]
-                if destination == "file"
-                else ["-"]
-                if destination == "stdout"
-                else []
-            ),
-        ],
-        cwd=tmp_path,
-        env=test_environment,
-        capture_output=True,
-        timeout=30,
-    )
-    assert created.returncode == 0, created.stderr.decode(errors="replace")
-    if destination != "file":
-        config_path.write_bytes(created.stdout)
-    template = config_path.read_text(encoding="utf-8")
-    document = tomllib.loads(template)
-    assert {"display", "logging", "network", "terminal"} <= document.keys()
-    assert all(table == {} for table in document.values())
-
-    snapshot = subprocess.run(
+    path = tmp_path / f"settings.{extension}"
+    path.write_text(config, encoding="utf-8")
+    result = subprocess.run(
         [
             str(binary),
             "--config",
-            str(config_path),
+            str(path),
             "mirror",
             "--test-pattern",
             "--audio=false",
-            "--snapshot",
-            "--snapshot-delay",
+            "-S",
+            "-D",
             "0",
         ],
         cwd=tmp_path,
@@ -256,8 +334,58 @@ def test_fresh_config_runs_without_setting_options(
         capture_output=True,
         timeout=30,
     )
-    assert snapshot.returncode == 0, snapshot.stderr.decode(errors="replace")
-    assert len(snapshot.stdout.strip()) > 100
+    assert result.returncode == 0, result.stderr.decode(errors="replace")
+    screen = CaptureScreen(100, 30)
+    frame = "\r\n".join(result.stdout.decode("utf-8").splitlines())
+    CaptureStream(screen).feed(frame)
+    assert max(len(line.rstrip()) for line in screen.display) == 34
+
+
+@pytest.mark.parametrize(
+    ("format_name", "destination"),
+    [
+        ("toml", "file"),
+        ("toml", "stdout"),
+        ("toml", "default"),
+        ("json", "file"),
+        ("yaml", "file"),
+    ],
+)
+def test_fresh_config_preserves_first_snapshot_frame(
+    binary, tmp_path, test_environment, format_name, destination
+):
+    config_path = tmp_path / f"generated.{format_name}"
+
+    def run(*args):
+        result = subprocess.run(
+            [str(binary), *args],
+            cwd=tmp_path,
+            env=test_environment,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            timeout=30,
+        )
+        assert result.returncode == 0, result.stderr.decode(errors="replace")
+        return result.stdout
+
+    snapshot_args = ("mirror", "--test-pattern", "--audio=false", "-S", "-D", "0")
+    baseline = run(*snapshot_args)
+    assert len(baseline.strip()) > 100
+
+    if destination == "default":
+        created = run("--config-create")
+    elif destination == "stdout":
+        created = run("--config-create", format_name, "-")
+    else:
+        created = run("--config-create", format_name, str(config_path))
+    if destination != "file":
+        config_path.write_bytes(created)
+
+    if format_name == "toml":
+        document = tomllib.loads(config_path.read_text(encoding="utf-8"))
+        assert {"display", "logging", "network", "terminal"} <= document.keys()
+        assert all(table == {} for table in document.values())
+    assert run("--config", str(config_path), *snapshot_args) == baseline
 
 
 def cases():
@@ -307,7 +435,7 @@ def cases():
         (["mirror", "--not-an-option"], "Unknown option: --not-an-option"),
         (["mirror", "--not-an-option=value"], "Unknown option: --not-an-option"),
         (["mirror", "--color-mode", "foo"], "Invalid color mode 'foo'"),
-        (["mirror", "--width", "bad"], "not a valid integer"),
+        (["mirror", "--width", "bad"], "Invalid value for option --width"),
         (["mirror", "--seek", "3"], "--seek requires --file or --url"),
         (["mirror", "--pause"], "--pause requires --file or --url"),
         (["mirror", "--file", "-", "--seek", "3"], "--seek cannot be used with stdin"),
@@ -557,4 +685,4 @@ def test_render_mode_rejected_in_server_modes(binary, tmp_path, test_environment
     )
     output = (result.stdout + result.stderr).decode(errors="replace")
     assert result.returncode == 2, output
-    assert "Failed to parse command-line options" in output
+    assert "Unknown option: --render-mode" in output

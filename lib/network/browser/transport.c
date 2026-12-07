@@ -15,6 +15,7 @@
 #include <ascii-chat/network/browser/transport.h>
 #include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/util/time.h>
+#include <stdckdint.h>
 #include <string.h>
 
 #define BROWSER_TRANSPORT_MAX_QUEUED_BYTES (4u * 1024u * 1024u)
@@ -210,8 +211,10 @@ asciichat_error_t browser_transport_security_packet(
                      "Browser transport security is unavailable");
   const size_t overhead =
       sizeof(packet_header_t) + 32 + CRYPTO_NONCE_SIZE + CRYPTO_MAC_SIZE;
+  size_t sealed_size;
   if (!packet || !output || !out_length || !sequence ||
-      length > SIZE_MAX - overhead || capacity < length + (seal ? overhead : 0))
+      ckd_add(&sealed_size, length, overhead) ||
+      capacity < (seal ? sealed_size : length))
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Invalid browser security packet buffer");
   *out_length = 0;

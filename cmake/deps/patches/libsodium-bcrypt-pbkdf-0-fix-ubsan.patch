@@ -1,18 +1,28 @@
 diff --git a/src/openbsd-compat/blowfish.c b/src/openbsd-compat/blowfish.c
-index e10f7e7..c088a7a 100644
 --- a/src/openbsd-compat/blowfish.c
 +++ b/src/openbsd-compat/blowfish.c
-@@ -71,3 +71,6 @@
+@@ -51,4 +51,5 @@
+
+ #include <sys/types.h>
++#include <stdckdint.h>
+ #ifdef HAVE_BLF_H
+ #include <blf.h>
+@@ -64,8 +65,14 @@
+ /* Function for Feistel Networks */
+
+-#define F(s, x) ((((s)[        (((x)>>24)&0xFF)]  \
+-		 + (s)[0x100 + (((x)>>16)&0xFF)]) \
+-		 ^ (s)[0x200 + (((x)>> 8)&0xFF)]) \
+-		 + (s)[0x300 + ( (x)     &0xFF)])
++static inline u_int32_t
++F(const u_int32_t *s, u_int32_t x)
++{
++	u_int32_t sum;
++	/* Blowfish specifies both additions modulo 2^32. */
++	(void)ckd_add(&sum, s[(x >> 24) & 0xFF], s[0x100 + ((x >> 16) & 0xFF)]);
++	sum ^= s[0x200 + ((x >> 8) & 0xFF)];
++	(void)ckd_add(&sum, sum, s[0x300 + (x & 0xFF)]);
++	return sum;
++}
+
  #define BLFRND(s,p,i,j,n) (i ^= F(s,j) ^ (p)[n])
- 
-+#if defined(__clang__)
-+__attribute__((no_sanitize("unsigned-integer-overflow")))
-+#endif
- void
-@@ -96,3 +99,6 @@
- }
- 
-+#if defined(__clang__)
-+__attribute__((no_sanitize("unsigned-integer-overflow")))
-+#endif
- void

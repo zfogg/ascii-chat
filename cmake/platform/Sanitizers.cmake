@@ -216,8 +216,6 @@ function(configure_asan_ubsan_sanitizers)
     # Base debug flags (always supported) - append to global sanitizer flags
     list(APPEND ASCIICHAT_SANITIZER_COMPILE_FLAGS -g -fno-omit-frame-pointer)
 
-    # INFO:
-    # https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html#silencing-unsigned-integer-overflow
     # Check for -fno-sanitize-merge support (not available in all Clang
     # versions)
     # These will be conditionally added to sanitizer flags if supported
@@ -227,9 +225,7 @@ function(configure_asan_ubsan_sanitizers)
       list(APPEND ASCIICHAT_SANITIZER_COMPILE_FLAGS -fno-sanitize-merge)
     endif()
 
-    # INFO:
-    # https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html#disabling-instrumentation-for-common-overflow-patterns
-    # Check for overflow pattern flags (newer Clang feature)
+    # Keep reporting unsigned overflow while allowing test suites to continue.
     check_c_compiler_flag(-fsanitize-recover=unsigned-integer-overflow
                           HAS_SANITIZE_RECOVER)
     if(HAS_SANITIZE_RECOVER)
@@ -237,12 +233,6 @@ function(configure_asan_ubsan_sanitizers)
            -fsanitize-recover=unsigned-integer-overflow)
     endif()
 
-    check_c_compiler_flag(-fsanitize-undefined-ignore-overflow-pattern=all
-                          HAS_SANITIZE_OVERFLOW_PATTERN)
-    if(HAS_SANITIZE_OVERFLOW_PATTERN)
-      list(APPEND ASCIICHAT_SANITIZER_COMPILE_FLAGS
-           -fsanitize-undefined-ignore-overflow-pattern=all)
-    endif()
     if(WIN32)
       # Windows with Clang - use RELEASE CRT (/MD) with ASan
       # ASan does NOT support the debug CRT (/MDd) because debug CRT's memory

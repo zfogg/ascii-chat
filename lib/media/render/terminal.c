@@ -39,6 +39,7 @@
 #include FT_FONT_FORMATS_H
 #include FT_TRUETYPE_TABLES_H
 #include <limits.h>
+#include <stdckdint.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
@@ -168,18 +169,18 @@ static FT_Bitmap *glyph_cache_get(terminal_renderer_t *r, FT_Face face,
     minimum_source_pitch = src_bitmap->width;
     break;
   case FT_PIXEL_MODE_BGRA:
-    minimum_source_pitch = (size_t)src_bitmap->width * 4;
+    if (ckd_mul(&minimum_source_pitch, src_bitmap->width, 4))
+      return NULL;
     break;
   default:
     return NULL;
   }
+  size_t source_size, bitmap_size;
   if (source_pitch == 0 || source_pitch < minimum_source_pitch ||
-      src_bitmap->rows > SIZE_MAX / source_pitch ||
-      src_bitmap->rows > SIZE_MAX / (size_t)src_bitmap->width) {
+      ckd_mul(&source_size, source_pitch, src_bitmap->rows) ||
+      ckd_mul(&bitmap_size, src_bitmap->width, src_bitmap->rows)) {
     return NULL;
   }
-
-  size_t bitmap_size = (size_t)src_bitmap->width * src_bitmap->rows;
 
   // Create and populate cache entry
   entry = SAFE_MALLOC(sizeof(glyph_cache_entry_t), glyph_cache_entry_t *);
@@ -512,28 +513,22 @@ asciichat_error_t term_renderer_create(const term_renderer_config_t *cfg,
   FT_Pos advance_x_26_6 = r->ft_face->glyph->advance.x;
   log_debug("advance.x (26.6pt)=%ld", advance_x_26_6);
 
-  // Calculate cell width from font metrics
-  r->cell_w = (int)(advance_x_26_6 >> 6);
-
-  // Safeguard: for bitmap fonts, cell_w might be wrong if the font metrics are
-  // off Ensure we have a reasonable minimum width
-  if (r->cell_w <= 0) {
-    log_warn("cell_w is %d (invalid), using default 10px", r->cell_w);
-    r->cell_w = 10;
-  }
-
-  // Only add spacing to fill entire frame if --stretch is specified
+  // Stretch adds one pixel of spacing. Keep the cell width small enough
+  // that its RGBA pitch and the height correction can be represented.
   bool stretch_mode = GET_OPTION(stretch);
-  if (stretch_mode) {
-    r->cell_w++;
-    log_debug("ADVANCE_X: value=%ld (26.6pt) → cell_w=%d (advance + 1 for "
-              "stretch), cols=%d → width_px=%d",
-              advance_x_26_6, r->cell_w, r->cols, r->cols * r->cell_w);
-  } else {
-    log_debug("ADVANCE_X: value=%ld (26.6pt) → cell_w=%d (preserve aspect "
-              "ratio), cols=%d → width_px=%d",
-              advance_x_26_6, r->cell_w, r->cols, r->cols * r->cell_w);
+  FT_Pos advance_px = advance_x_26_6 >> 6;
+  if (advance_px > INT_MAX / 4 - (int)stretch_mode ||
+      r->ft_face->glyph->bitmap.rows > INT_MAX) {
+    FT_Done_Face(r->ft_face);
+    FT_Done_FreeType(r->ft_lib);
+    SAFE_FREE(r);
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Terminal glyph is too large");
   }
+  if (advance_px <= 0) {
+    log_warn("cell_w is %ld (invalid), using default 10px", advance_px);
+    advance_px = 10;
+  }
+  r->cell_w = (int)advance_px + (int)stretch_mode;
 
   // For both bitmap and scalable fonts, use the actual glyph bitmap height
   // This ensures text doesn't overflow cells. Using size->metrics.height (line
@@ -559,8 +554,8 @@ asciichat_error_t term_renderer_create(const term_renderer_config_t *cfg,
   // This prevents huge jumps from small glyphs (e.g., 8px → 32px)
   if (!stretch_mode && r->cell_h > 0) {
     int corrected_h = r->cell_w * 2;
-    int min_acceptable = (corrected_h * 70) / 100;  // 70% of target
-    int max_acceptable = (corrected_h * 130) / 100; // 130% of target
+    int min_acceptable = (int)((int64_t)corrected_h * 70 / 100);
+    int max_acceptable = (int)((int64_t)corrected_h * 130 / 100);
 
     if (r->cell_h < min_acceptable || r->cell_h > max_acceptable) {
       // Loaded height is far from expected, apply correction
@@ -587,8 +582,11 @@ asciichat_error_t term_renderer_create(const term_renderer_config_t *cfg,
   }
 
   // Raster row offsets and pitches are represented as signed integers.
-  if (r->cell_w > INT_MAX / 4 / r->cols || r->cell_h > INT_MAX / r->rows ||
-      (r->cell_h * r->rows) > INT_MAX / (r->cell_w * r->cols * 4)) {
+  int framebuffer_size;
+  if (ckd_mul(&r->width_px, r->cols, r->cell_w) ||
+      ckd_mul(&r->height_px, r->rows, r->cell_h) ||
+      ckd_mul(&r->pitch, r->width_px, 4) ||
+      ckd_mul(&framebuffer_size, r->pitch, r->height_px)) {
     FT_Done_Face(r->ft_face);
     FT_Done_FreeType(r->ft_lib);
     SAFE_FREE(r);
@@ -606,21 +604,12 @@ asciichat_error_t term_renderer_create(const term_renderer_config_t *cfg,
   r->baseline = (3 * r->cell_h) / 4;
   log_debug("baseline set to %d (75%% of cell_h=%d)", r->baseline, r->cell_h);
 
-  r->width_px = r->cols * r->cell_w;
-  r->height_px = r->rows * r->cell_h;
   log_debug("calculated dimensions: width_px=%d (cols=%d * cell_w=%d), "
             "height_px=%d (rows=%d * cell_h=%d)",
             r->width_px, r->cols, r->cell_w, r->height_px, r->rows, r->cell_h);
-  // Pitch in bytes: each pixel is 4 bytes (RGBA), already aligned to 4-byte
-  // boundary
-  int base_pitch = r->width_px * 4;
-  r->pitch = base_pitch;
-  log_debug("PITCH_CALC: width_px=%d, base_pitch=%d, final_pitch=%d (RGBA, no "
-            "padding needed)",
-            r->width_px, base_pitch, r->pitch);
   log_debug("Allocating framebuffer: %d bytes total (%d pitch * %d height)",
-            (int)((size_t)r->pitch * r->height_px), r->pitch, r->height_px);
-  r->framebuffer = SAFE_MALLOC((size_t)r->pitch * r->height_px, uint8_t *);
+            framebuffer_size, r->pitch, r->height_px);
+  r->framebuffer = SAFE_MALLOC((size_t)framebuffer_size, uint8_t *);
 
   r->vt = vterm_new(r->rows, r->cols);
   r->vts = vterm_obtain_screen(r->vt);

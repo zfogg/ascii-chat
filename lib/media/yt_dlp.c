@@ -309,17 +309,10 @@ static char *yt_dlp_next_cookie_attribute(char **cursor) {
   return start;
 }
 
-// yyjson's indexed object lookup uses an unsigned countdown on a missing key.
-// Iteration avoids that wraparound while retaining the same missing-key
-// behavior.
 static yyjson_val *yt_dlp_object_get(yyjson_val *object, const char *name) {
-  yyjson_obj_iter iter = yyjson_obj_iter_with(object);
-  yyjson_val *key;
-  while ((key = yyjson_obj_iter_next(&iter))) {
-    if (yyjson_equals_str(key, name))
-      return yyjson_obj_iter_get_val(key);
-  }
-  return NULL;
+  yyjson_obj_iter iter;
+  return yyjson_obj_iter_init(object, &iter) ? yyjson_obj_iter_get(&iter, name)
+                                             : NULL;
 }
 
 // FFmpeg expects CRLF-terminated request headers and newline-separated cookies.

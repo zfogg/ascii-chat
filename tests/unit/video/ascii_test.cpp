@@ -1150,6 +1150,19 @@ TEST_CASE("ascii/ascii_create_grid_unicode_separators", "[ascii] [unit]") {
   SAFE_FREE(grid);
 }
 
+TEST_CASE("ascii/grid_layout_accounts_for_extreme_source_counts",
+          "[ascii] [unit]") {
+  int columns, rows;
+  REQUIRE(ascii_grid_layout(INT_MAX, 100, 24, &columns, &rows) == ASCIICHAT_OK);
+  CHECK(columns == 1);
+  CHECK(rows == INT_MAX);
+}
+
+TEST_CASE("ascii/frame_padding_rejects_overflow", "[ascii] [unit]") {
+  CHECK(ascii_pad_frame_width("x\ny", SIZE_MAX) == nullptr);
+  CHECK(ascii_pad_frame_height("x", SIZE_MAX) == nullptr);
+}
+
 TEST_CASE("ascii/grid_layout_sizes_source_tiles_to_viewport",
           "[ascii] [unit]") {
   const int sizes[][2] = {{154, 52}, {186, 52}, {100, 40}};

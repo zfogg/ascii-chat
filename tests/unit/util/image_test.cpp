@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <vector>
 
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/tests/logging.h>
@@ -322,6 +323,18 @@ TEST_CASE("image/image_resize_interpolation_basic", "[image] [unit]") {
 
   image_destroy(source);
   image_destroy(dest);
+}
+
+TEST_CASE("image/image_resize_fixed_point_coordinates_can_exceed_uint32",
+          "[image] [unit]") {
+  constexpr int width = 65537;
+  std::vector<rgb_pixel_t> source_pixels(width);
+  source_pixels.back().r = 243;
+  image_t source{.w = width, .h = 1, .pixels = source_pixels.data()};
+  std::vector<rgb_pixel_t> dest_pixels(width);
+  image_t dest{.w = width, .h = 1, .pixels = dest_pixels.data()};
+  image_resize_interpolation(&source, &dest);
+  CHECK(dest_pixels.back().r == 243);
 }
 
 TEST_CASE("image/image_resize_interpolation_null_source", "[image] [unit]") {

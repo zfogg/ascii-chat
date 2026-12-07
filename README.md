@@ -82,6 +82,8 @@ archives for Linux, macOS, and Windows, libasciichat development packages, and
 detached `.asc` signatures where available.
 [Download the latest release](https://github.com/zfogg/ascii-chat/releases/latest)
 
+The `ascii-chat` and `libasciichat` releases target **Windows 10 → Windows 11, Windows Server 2016 → Windows Server 2025**. Choose a package that matches your OS architecture (x64 or ARM64). The executable requires Windows Media Foundation.
+
 ### Install from a package manager
 
 **macOS (Homebrew):**

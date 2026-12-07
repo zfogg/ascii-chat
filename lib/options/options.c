@@ -1666,7 +1666,7 @@ static asciichat_error_t load_options_config(options_t *opts,
   // Preserve the existing vertical flip configuration behavior.
   bool saved_flip_y_from_config = opts->flip_y;
   asciichat_error_t config_result =
-      config_load_system_and_user(detected_mode, false, opts);
+      config_load_system_and_user(detected_mode, true, opts);
   if (config_result != ASCIICHAT_OK)
     return config_result;
   if (binary_before_config.config_file[0]) {

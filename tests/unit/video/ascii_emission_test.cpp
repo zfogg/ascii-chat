@@ -814,7 +814,8 @@ TEST_CASE("ascii_emission/optimized_glyph_scoring_matches_reference",
     int sums[16] = {0};
     for (int y = 0; y < 8; ++y) {
       for (int x = 0; x < 8; ++x) {
-        rng = rng * 1664525u + 1013904223u;
+        rng = (uint32_t)((uint64_t)rng * UINT64_C(1664525) +
+                         UINT64_C(1013904223));
         uint8_t v = (uint8_t)(rng >> 24);
         pixels[y * 8 + x] = (rgb_pixel_t){v, v, v};
         sums[(y / 2) * 4 + x / 2] += v;

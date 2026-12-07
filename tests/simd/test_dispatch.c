@@ -61,7 +61,7 @@ int main(int argc, char **argv) {
   uint8_t rgb[3 * 1025 + 3], out[1025 + 2], expected[1025];
   uint32_t rng = 17;
   for (size_t i = 0; i < sizeof(rgb); i++) {
-    rng = rng * 1664525u + 1013904223u;
+    rng = (uint32_t)((uint64_t)rng * UINT64_C(1664525) + UINT64_C(1013904223));
     rgb[i] = (uint8_t)(rng >> 24);
   }
   for (size_t v = 0; v < sizeof(variants) / sizeof(variants[0]); v++) {

@@ -128,10 +128,12 @@ function(configure_libsodium_bcrypt_pbkdf)
       "${DEP_DIR}"
       PATCH_FILE
       "${PATCHES_DIR}/libsodium-bcrypt-pbkdf-0-fix-ubsan.patch"
+      UPGRADE_FILE
+      "${PATCHES_DIR}/libsodium-bcrypt-pbkdf-upgrade-checked-add.patch"
       PATCH_NUM
       0
       DESCRIPTION
-      "Fix undefined behavior sanitizer warnings"
+      "Use checked arithmetic for Blowfish modular addition"
       ASSUME_UNCHANGED
       src/openbsd-compat/blowfish.c
       src/openbsd-compat/bcrypt_pbkdf.c)
