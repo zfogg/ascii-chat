@@ -13,6 +13,7 @@
 #define TUI_PROMPT_TARGET_BUFFER_SIZE 256
 #define TUI_PROMPT_SHORTCUTS_BUFFER_SIZE 1024
 
+#include <ascii-chat/brand.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/crypto.h>
 #include <ascii-chat/tui/controller.h>
@@ -176,7 +177,7 @@ static void password_panel(frame_buffer_t *buffer, terminal_size_t size,
                          sample ? (int)(sample->seconds * 60) : 0, s->color,
                          logo_rows == 1);
   if (top >= 3)
-    media_center_line(buffer, "Video chat in your terminal", top - 1,
+    media_center_line(buffer, ASCIICHAT_MOTTO_TITLE, top - 1,
                       size.cols);
   int left = (size.cols - width) / 2 + 1;
   ui_popup_frame_titled(buffer, top, left, width, height, LOG_COLOR_RESET,

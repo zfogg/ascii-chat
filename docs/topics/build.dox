@@ -291,6 +291,15 @@
  * `generated/ascii-chat/version.h` file alongside any externally supplied
  * WASM build artifacts.
  *
+ * Three cached Raplace commands in `cmake/install/version.toml.in` supply
+ * the application description, library tag, and protocol tag. Build target
+ * `generate_version` checks HEAD, relevant tag refs, and tracked dirty state.
+ * A commit or tag change updates the compiled version during a normal build.
+ * A no-op build preserves the cache and the timestamp of the header.
+ * CMake still binds package metadata and library soname settings at configure
+ * time. Reconfigure before packaging a different release in an existing
+ * build directory.
+ *
  * When changing the wire contract, create an annotated `proto/vX.Y.Z` tag
  * on the compatibility-changing commit. Run
  * `cmake -P cmake/install/ProtocolVersion.cmake` from the checkout and commit

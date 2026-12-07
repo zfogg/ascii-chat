@@ -6,17 +6,29 @@ get_filename_component(REPO_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 if(NOT DEFINED VERSION_TEST_BINARY_DIR)
   set(VERSION_TEST_BINARY_DIR "${CMAKE_CURRENT_BINARY_DIR}/version-test")
 endif()
+cmake_path(ABSOLUTE_PATH VERSION_TEST_BINARY_DIR NORMALIZE)
 find_program(GIT_EXECUTABLE git REQUIRED)
 foreach(variable VERSION PROJECT_VERSION_OVERRIDE SOURCE_COMMIT)
   unset(ENV{${variable}})
 endforeach()
 string(RANDOM LENGTH 12 ALPHABET 0123456789abcdef run_id)
 set(fixture "${VERSION_TEST_BINARY_DIR}/${run_id}")
-file(MAKE_DIRECTORY "${fixture}/include/ascii-chat" "${fixture}/cmake/install")
-configure_file(
-  "${REPO_ROOT}/include/ascii-chat/version.h.in"
-  "${fixture}/include/ascii-chat/version.h.in"
-  COPYONLY)
+file(MAKE_DIRECTORY "${fixture}/cmake/install" "${fixture}/deps/raplace/cmake" "${fixture}/.raplace")
+file(WRITE "${fixture}/.raplace/config.toml" "# fixture root marker\n")
+file(COPY "${REPO_ROOT}/cmake/install/template" DESTINATION "${fixture}/cmake/install")
+foreach(file QueryVersion.cmake ProtocolVersion.cmake VersionState.cmake version.toml.in)
+  configure_file("${REPO_ROOT}/cmake/install/${file}" "${fixture}/cmake/install/${file}" COPYONLY)
+endforeach()
+file(APPEND "${fixture}/cmake/install/QueryVersion.cmake"
+  "\nif(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)\n"
+  "  file(APPEND \"${fixture}/command-runs.log\" \"\${KIND}\\n\")\n"
+  "endif()\n")
+configure_file("${REPO_ROOT}/deps/raplace/cmake/Raplace.cmake"
+  "${fixture}/deps/raplace/cmake/Raplace.cmake" COPYONLY)
+if(NOT VERSION_TEST_RAPLACE)
+  include("${REPO_ROOT}/deps/raplace/cmake/Raplace.cmake")
+  raplace_prepare_host(VERSION_TEST_RAPLACE PACKAGE_DIR "${REPO_ROOT}/deps/raplace")
+endif()
 file(WRITE "${fixture}/cmake/install/ProtocolVersion.txt" "proto/v2.4.0\n")
 file(
   WRITE "${fixture}/probe.c"
@@ -24,7 +36,7 @@ file(
 )
 file(
   WRITE "${fixture}/CMakeLists.txt"
-  "cmake_minimum_required(VERSION 3.30)\ninclude(\"${REPO_ROOT}/cmake/install/Version.cmake\")\nset(ASCIICHAT_SOURCE_DIR \"\${CMAKE_CURRENT_SOURCE_DIR}\")\nversion_detect()\nproject(version_probe VERSION \${PROJECT_VERSION_FROM_GIT} LANGUAGES NONE)\nif(VERSION_TEST_NO_GIT)\n  set(GIT_EXECUTABLE \"${CMAKE_COMMAND}/missing-git\")\nendif()\nversion_setup_targets()\n"
+  "cmake_minimum_required(VERSION 3.30)\ninclude(\"${REPO_ROOT}/cmake/install/Version.cmake\")\nset(ASCIICHAT_SOURCE_DIR \"\${CMAKE_CURRENT_SOURCE_DIR}\")\nset(ASCIICHAT_RAPLACE_EXECUTABLE \"${VERSION_TEST_RAPLACE}\")\nversion_detect()\nproject(version_probe VERSION \${PROJECT_VERSION_FROM_GIT} LANGUAGES NONE)\nif(VERSION_TEST_NO_GIT)\n  set(GIT_EXECUTABLE \"${CMAKE_COMMAND}/missing-git\")\nendif()\nversion_setup_targets()\nfile(APPEND \"\${CMAKE_BINARY_DIR}/configure.log\" \"configured\\n\")\n"
 )
 
 function(run)
@@ -71,7 +83,7 @@ endfunction()
 
 run("${GIT_EXECUTABLE}" init)
 run("${GIT_EXECUTABLE}" add CMakeLists.txt probe.c
-    include/ascii-chat/version.h.in cmake/install/ProtocolVersion.txt)
+    cmake/install)
 run(
   "${GIT_EXECUTABLE}"
   -c
@@ -165,10 +177,56 @@ run(
   "${ref_build}"
   -G
   Ninja
-  -DCMAKE_BUILD_TYPE=Debug)
-run("${CMAKE_COMMAND}" --build "${ref_build}" --target generate_version)
+  -DCMAKE_BUILD_TYPE=Debug
+  -DCMAKE_SUPPRESS_REGENERATION=ON)
+set(header "${ref_build}/generated/ascii-chat/version.h")
+set(cache "${ref_build}/raplace/version/cache/commands.json")
+set(trace "${fixture}/command-runs.log")
+function(check_build expected_commands)
+  file(SIZE "${trace}" before)
+  run("${CMAKE_COMMAND}" --build "${ref_build}" --target generate_version)
+  file(READ "${trace}" ran OFFSET "${before}")
+  if(NOT ran STREQUAL expected_commands)
+    message(FATAL_ERROR "Expected cached command runs [${expected_commands}], got [${ran}]")
+  endif()
+  file(READ "${ref_build}/configure.log" configures)
+  if(NOT configures STREQUAL "configured\n")
+    message(FATAL_ERROR "Build reran CMake configuration")
+  endif()
+endfunction()
+
+check_build("")
+file(SHA256 "${cache}" initial_cache)
+file(TIMESTAMP "${header}" initial_header "%s.%f")
 run("${GIT_EXECUTABLE}" pack-refs --all --prune)
-run("${CMAKE_COMMAND}" --build "${ref_build}" --target generate_version)
+check_build("")
+run("${CMAKE_COMMAND}" -E touch "${fixture}/probe.c")
+check_build("")
+file(WRITE "${fixture}/untracked.txt" "does not affect Git describe")
+check_build("")
+file(SHA256 "${cache}" current_cache)
+file(TIMESTAMP "${header}" current_header "%s.%f")
+if(NOT current_cache STREQUAL initial_cache OR NOT current_header STREQUAL initial_header)
+  message(FATAL_ERROR "An unchanged build rewrote the cache or header")
+endif()
+file(APPEND "${fixture}/probe.c" "\n/* uncommitted */\n")
+check_build("application\n")
+file(READ "${header}" dirty_header)
+if(NOT dirty_header MATCHES "-dirty\"" OR NOT dirty_header MATCHES "GIT_IS_DIRTY true")
+  message(FATAL_ERROR "Unstaged edit must produce the dirty build identity")
+endif()
+file(APPEND "${fixture}/probe.c" "\n/* still dirty */\n")
+check_build("")
+run("${GIT_EXECUTABLE}" restore probe.c)
+check_build("application\n")
+run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag v1.2.4)
+check_build("application\n")
+file(READ "${header}" tagged_header)
+if(NOT tagged_header MATCHES "VERSION_STRING \"1[.]2[.]4\"")
+  message(FATAL_ERROR "A new application tag did not reach the header")
+endif()
+run("${GIT_EXECUTABLE}" tag -d v1.2.4)
+check_build("application\n")
 file(APPEND "${fixture}/probe.c" "\n/* commit after packing */\n")
 run("${GIT_EXECUTABLE}" add probe.c)
 run(
@@ -218,8 +276,6 @@ endif()
 if(NOT ref_header MATCHES "#define PROTOCOL_VERSION_MINOR 5\n")
   message(FATAL_ERROR "Unreachable protocol tag changed the generated version")
 endif()
-run("${CMAKE_COMMAND}" -S "${fixture}" -B "${ref_build}"
-    -DCMAKE_SUPPRESS_REGENERATION=ON)
 run("${GIT_EXECUTABLE}" merge --ff-only library-release-probe)
 run("${CMAKE_COMMAND}" --build "${ref_build}" --target generate_version)
 file(READ "${ref_build}/generated/ascii-chat/version.h" ref_header)
@@ -232,3 +288,8 @@ if(NOT ref_header MATCHES "#define PROTOCOL_VERSION_MINOR 7\n")
     FATAL_ERROR
       "A newly reachable protocol tag did not update the generated version")
 endif()
+
+# Repacked tags and a second unchanged build keep all command outputs cached.
+run("${GIT_EXECUTABLE}" pack-refs --all --prune)
+check_build("")
+message(STATUS "Cache hits, selective invalidation, dirty transitions, and rebuilds without configure verified")

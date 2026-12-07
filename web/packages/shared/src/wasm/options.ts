@@ -3,6 +3,7 @@ import {
   ColorFilter,
   ColorMode,
   defaultPalettes,
+  MAX_CUSTOM_PALETTE_BYTES,
   type Palette,
   paletteTypes,
   RenderMode,
@@ -51,9 +52,6 @@ export function paletteName(type: number): Palette {
   if (!name) throw new Error(`Invalid palette type: ${type}`);
   return name;
 }
-
-/** The native options buffer reserves one byte for its terminator. */
-export const MAX_CUSTOM_PALETTE_BYTES = 255;
 
 /** Validate a patch before it is submitted to the atomic native options API. */
 export function validateOptions(values: OptionValues): void {

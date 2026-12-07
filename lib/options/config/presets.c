@@ -16,6 +16,7 @@
 #define OPTIONS_CONFIG_PRESETS_COMBINED_BUF4_BUFFER_SIZE 256
 #define OPTIONS_CONFIG_PRESETS_COMBINED_BUF5_BUFFER_SIZE 256
 
+#include <ascii-chat/brand.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/discovery/adjectives.h>
 #include <ascii-chat/discovery/nouns.h>
@@ -72,7 +73,7 @@ options_config_t *options_preset_unified(const char *program_name,
   }
 
   b->program_name = program_name ? program_name : "ascii-chat";
-  b->description = description ? description : "Video chat in your terminal";
+  b->description = description ? description : ASCIICHAT_MOTTO_TITLE;
 
   // Add ALL options from registry (binary + all modes)
   asciichat_error_t err = options_registry_add_all_to_builder(b);

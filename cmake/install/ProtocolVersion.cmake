@@ -1,47 +1,7 @@
-function(protocol_version_from_git source_dir out_tag)
-  set(${out_tag} "" PARENT_SCOPE)
-  if(NOT GIT_EXECUTABLE OR NOT EXISTS "${source_dir}/.git")
-    return()
-  endif()
-
-  execute_process(
-    COMMAND
-      "${GIT_EXECUTABLE}"
-      tag
-      --merged
-      HEAD
-      --sort=-version:refname
-      --list
-      "proto/v*"
-    WORKING_DIRECTORY "${source_dir}"
-    OUTPUT_VARIABLE tags OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET
-    TIMEOUT 10)
-  string(REPLACE "\n" ";" tags "${tags}")
-  foreach(tag IN LISTS tags)
-    if(tag MATCHES
-       "^proto/v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$")
-      set(${out_tag} "${tag}" PARENT_SCOPE)
-      return()
-    endif()
-  endforeach()
-endfunction()
+include("${CMAKE_CURRENT_LIST_DIR}/QueryVersion.cmake")
 
 macro(protocol_version_detect)
-  protocol_version_from_git("${ASCIICHAT_SOURCE_DIR}"
-                            ASCIICHAT_PROTOCOL_VERSION_TAG)
-  if(ASCIICHAT_PROTOCOL_VERSION_TAG)
-    message(
-      STATUS "ACIP version from Git tag ${ASCIICHAT_PROTOCOL_VERSION_TAG}")
-  else()
-    file(
-      STRINGS "${ASCIICHAT_SOURCE_DIR}/cmake/install/ProtocolVersion.txt"
-      ASCIICHAT_PROTOCOL_VERSION_TAG
-      LIMIT_COUNT 1)
-    message(
-      STATUS
-        "ACIP version from recorded Git tag ${ASCIICHAT_PROTOCOL_VERSION_TAG}")
-  endif()
-
+  set(ASCIICHAT_PROTOCOL_VERSION_TAG "${ASCIICHAT_GIT_PROTOCOL_TAG}")
   if(NOT ASCIICHAT_PROTOCOL_VERSION_TAG MATCHES
      "^proto/v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$")
     message(
@@ -57,7 +17,8 @@ endmacro()
 if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
   find_program(GIT_EXECUTABLE NAMES git REQUIRED)
   get_filename_component(source_dir "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
-  protocol_version_from_git("${source_dir}" tag)
+  set(ASCIICHAT_SOURCE_DIR "${source_dir}")
+  asciichat_version_tag(protocol tag)
   if(NOT tag)
     message(FATAL_ERROR "No stable proto/vX.Y.Z Git tag is reachable from HEAD")
   endif()

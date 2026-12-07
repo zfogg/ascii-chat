@@ -394,13 +394,6 @@ test("shared rendering constants match the native definitions", async ({ page })
     resolve(artifacts, "raplace/generated/ascii-chat/options/value.h"),
     "utf8",
   );
-  const options = readFileSync(
-    new URL(
-      "../../../../include/ascii-chat/options/options.h",
-      import.meta.url,
-    ),
-    "utf8",
-  );
   const render = readFileSync(
     new URL("../../../../include/ascii-chat/video/ascii/render/types.h", import.meta.url),
     "utf8",
@@ -460,7 +453,7 @@ test("shared rendering constants match the native definitions", async ({ page })
       nativeNumber(render, "ASCII_RENDERER_" + key.toUpperCase()),
     );
   }
-  const paletteLimit = options.match(
+  const paletteLimit = palette.match(
     /#define\s+OPTIONS_PALETTE_CUSTOM_BUFFER_SIZE\s+(\d+)/,
   );
   if (!paletteLimit) throw new Error("Missing native palette buffer size");

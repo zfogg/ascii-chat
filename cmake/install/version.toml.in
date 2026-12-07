@@ -1,0 +1,8 @@
+# CMake writes the semantic Git inputs next to this config in build/raplace.
+[[template]]
+root = "cmake/install/template"
+
+[command]
+ascii_chat_git_version = { run = ["@CMAKE_COMMAND@", "-DGIT_EXECUTABLE=@VERSION_GIT@", "-DKIND=application", "-P", "cmake/install/QueryVersion.cmake"], cache = true, trim = true, watch = ["/application.state.*"] }
+ascii_chat_git_library = { run = ["@CMAKE_COMMAND@", "-DGIT_EXECUTABLE=@VERSION_GIT@", "-DKIND=library", "-P", "cmake/install/QueryVersion.cmake"], cache = true, trim = true, watch = ["/library.state.*"] }
+ascii_chat_git_protocol = { run = ["@CMAKE_COMMAND@", "-DGIT_EXECUTABLE=@VERSION_GIT@", "-DKIND=protocol", "-P", "cmake/install/QueryVersion.cmake"], cache = true, trim = true, watch = ["/protocol.state.*"] }

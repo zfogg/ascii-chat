@@ -54,11 +54,15 @@ raplace_configure_templates(
   ASCIICHAT_RAPLACE_HOST
   INCLUDE_OUTPUT_DIR)
 
+include("${ASCIICHAT_OPTION_OUTPUT}/raplace/brand.cmake")
+
 find_package(Doxygen REQUIRED)
 find_package(Git QUIET)
 
 set(ASCIICHAT_SOURCE_DIR "${ASCII_CHAT_SOURCE_DIR}")
-include("${ASCII_CHAT_SOURCE_DIR}/cmake/install/ProtocolVersion.cmake")
+include("${ASCII_CHAT_SOURCE_DIR}/cmake/install/Version.cmake")
+version_prepare()
+include("${ASCIICHAT_VERSION_DATA}")
 set_property(
   DIRECTORY
   APPEND
@@ -88,20 +92,7 @@ endif()
 # Include the tag, commit distance, and abbreviated hash for each release
 # family.
 if(NOT DEFINED ASCII_CHAT_VERSION OR ASCII_CHAT_VERSION STREQUAL "")
-  execute_process(
-    COMMAND
-      git
-      -C
-      "${ASCII_CHAT_SOURCE_DIR}"
-      describe
-      --tags
-      --long
-      --always
-      --dirty
-      --match
-      "v[0-9]*"
-    OUTPUT_VARIABLE
-      ASCII_CHAT_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+  set(ASCII_CHAT_VERSION "${GIT_DESCRIBE_CONFIGURE}")
   if(ASCII_CHAT_VERSION STREQUAL "")
     set(ASCII_CHAT_VERSION "development")
   endif()

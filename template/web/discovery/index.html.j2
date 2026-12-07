@@ -75,7 +75,7 @@
     </script>
 
     <!-- Default title (overridden by Helmet) -->
-    <title>ascii-chat Discovery Service | Video chat in your terminal</title>
+    <title>ascii-chat Discovery Service | {{ brand.motto.title|replace("&", "&amp;")|replace("<", "&lt;")|replace(">", "&gt;")|replace('"', "&quot;") }}</title>
   </head>
   <body>
     <!-- Google Tag Manager (noscript) -->

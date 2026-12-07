@@ -6,22 +6,36 @@
     "raplace/help.inc",
     "raplace/text.inc",
     "raplace/service.cmake",
-    "docs/topics/acds.dox"
+    "docs/topics/acds.dox",
+    "ascii-chat/brand.h",
+    "raplace/brand.cmake"
   ],
   "configureDepends": [
     ".raplace/service.toml",
-    "template/raplace/service.cmake.j2"
+    "template/raplace/service.cmake.j2",
+    ".raplace/brand.toml",
+    "template/raplace/brand.cmake.j2"
   ],
   "snapshots": {
     "web": [
       "web/packages/shared/src/wasm/catalog.ts",
       "web/packages/shared/src/service.ts",
       "web/discovery/src/config/key.ts",
-      "web/discovery/index.html"
+      "web/discovery/index.html",
+      "web/packages/shared/src/brand.ts",
+      "web/www/index.html",
+      "web/www/public/install.sh",
+      "web/www/public/install.ps1"
     ],
     "sdk": [
       "rust/src/catalog.rs",
-      "tests/python/ascii_chat_tests/service.py"
+      "tests/python/ascii_chat_tests/service.py",
+      "tests/python/ascii_chat_tests/brand.py"
+    ],
+    "packaging": [
+      "deploy/package-managers/brand.sh",
+      "deploy/package-managers/homebrew/ascii-chat.rb.tmpl",
+      "deploy/package-managers/winget/ascii-chat.locale.en-US.yaml.tmpl"
     ]
   }
 }

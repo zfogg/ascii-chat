@@ -1,4 +1,5 @@
 [value.option]
+palette_buffer_bytes = 256 # Includes a trailing NUL for native C strings.
 braille_glyph = "⠀⠁⠂⠄⠈⠐⠠⡀⢀⠃⠅⠆⠉⠊⠌⠘⠰⡐⡠⢁⢠⣀⠇⠋⠎⠖⠲⠴⡘⡡⡨⢑⢨⣁⣄⠏⠳⠼⡖⡙⡥⡪⢕⢦⢩⣃⣌⣰⠟⠯⡧⡺⡼⢏⢝⢫⣓⣖⣬⣱⣲⠿⡟⡯⡻⢟⢯⢾⣝⣧⣳⣵⣺⣼⡿⢿⣟⣯⣷⣻⣽⣾⣿"
 
 [value.option.enum.palette]

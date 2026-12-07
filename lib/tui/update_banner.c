@@ -13,6 +13,7 @@
 #define TUI_UPDATE_BANNER_OUTPUT_BUFFER_SIZE 2048
 #define TUI_UPDATE_BANNER_NOTIFICATION_BUFFER_SIZE 1024
 
+#include <ascii-chat/brand.h>
 #include <ascii-chat/otel.h>
 #include <ascii-chat/ui/buttons.h>
 #include <ascii-chat/ui/popup.h>
@@ -226,7 +227,7 @@ static void render_update_dialog(terminal_size_t size,
     update_center_line(out, top + 7, left + 2, width - 4,
                        "Contacting GitHub Releases...", LOG_COLOR_RESET);
     update_center_line(out, top + 9, left + 2, width - 4,
-                       "Video chat in your terminal", muted);
+                       ASCIICHAT_MOTTO_TITLE, muted);
   } else if (result->check_succeeded) {
     char installed[TUI_UPDATE_BANNER_INSTALLED_BUFFER_SIZE],
         latest[TUI_UPDATE_BANNER_LATEST_BUFFER_SIZE],

@@ -495,7 +495,7 @@ Specify GPG key with format: gpg:<key-id> or gpg:<fingerprint>
 Report bugs at: https://github.com/zfogg/ascii-chat/issues
 .
 .SH AUTHOR
-Zachary Fogg <me@zfo.gg>
+@PROJECT_MAINTAINER@
 .
 .SH SEE ALSO
 .BR ascii-chat (1),

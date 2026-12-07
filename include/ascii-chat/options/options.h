@@ -235,13 +235,13 @@
 #pragma once
 
 #include <ascii-chat/options/service.h>
+#include <ascii-chat/options/value.h>
 #include <ascii-chat/video/anim/fft.h>
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define OPTIONS_YT_DLP_OPTIONS_BUFFER_SIZE 512
 #define OPTIONS_COLOR_SCHEME_NAME_BUFFER_SIZE 64
 #define OPTIONS_VIDEO_CODEC_BUFFER_SIZE 64
-#define OPTIONS_PALETTE_CUSTOM_BUFFER_SIZE 256
 
 #include "../discovery/strings.h"
 #include "explicit.h"

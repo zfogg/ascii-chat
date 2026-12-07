@@ -16,6 +16,7 @@
 #define OPTIONS_COMMON_BUFFER_BUFFER_SIZE 256
 #define OPTIONS_COMMON_SUGGESTION_BUFFER_SIZE 256
 
+#include <ascii-chat/brand.h>
 #include <errno.h>
 #include <libflags/builder.h>
 #include <libflags/format.h>
@@ -646,7 +647,7 @@ static const mode_metadata_t mode_info[] = {
      "use the webcam or files or urls without network connections"},
     {MODE_DISCOVERY_SERVICE, "ascii-chat discovery-service",
      "secure p2p session signalling"},
-    {MODE_DISCOVERY, "💻📸 ascii-chat 🔡💬", "Video chat in your terminal"},
+    {MODE_DISCOVERY, ASCIICHAT_BRAND_NAME_EMOJI, ASCIICHAT_MOTTO_TITLE},
 };
 
 #ifndef __EMSCRIPTEN__

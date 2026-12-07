@@ -17,6 +17,7 @@
 #define TUI_MEDIA_SNAPSHOT_CAPACITY 8
 #define TUI_LAYER_CAPACITY 3
 
+#include <ascii-chat/brand.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/shutdown.h>
 #include <ascii-chat/debug/named.h>
@@ -1084,7 +1085,7 @@ static void title_update(int screen, const void *snapshot, bool covered) {
                  : "🔠";
     snprintf(title, sizeof(title), "%s%s ascii-chat • %s%s%s", icon,
              spinning ? " " : "",
-             startup ? "video chat in your terminal" : g_title_mode,
+             startup ? ASCIICHAT_MOTTO_LOWER : g_title_mode,
              status ? " • " : "", status ? status : "");
     int parent =
         screen == UI_SCREEN_HELP ? keyboard_help_parent_screen() : screen;

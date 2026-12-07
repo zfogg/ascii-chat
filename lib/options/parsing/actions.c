@@ -24,6 +24,7 @@
 #define OPTIONS_PARSING_ACTIONS_NOTIFICATION_BUFFER_SIZE 1024
 #define OPTIONS_PARSING_ACTIONS_QUESTION_BUFFER_SIZE 4096
 
+#include <ascii-chat/brand.h>
 #include <ascii-chat/tui/notice.h>
 
 #include <options/actions.h>
@@ -555,7 +556,7 @@ void action_create_manpage(const char *output_path) {
   const flags_manpage_metadata_t metadata = {.program_name = "ascii-chat",
                                              .section = "1",
                                              .description =
-                                                 "Video chat in your terminal"};
+                                                 ASCIICHAT_MOTTO_TITLE};
   const bool written =
       flags_manpage_write(flags_schema_builder_schema(builder), &metadata,
                           output) &&
