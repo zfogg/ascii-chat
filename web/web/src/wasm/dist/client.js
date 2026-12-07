@@ -5456,8 +5456,8 @@ async function ClientModule(moduleArg = {}) {
     _fd_write,
   ];
   var ASM_CONSTS = {
-    1988080: () => Module.getRandomValue(),
-    1988116: () => {
+    1999968: () => Module.getRandomValue(),
+    2000004: () => {
       if (Module.getRandomValue === void 0) {
         try {
           var window_ = "object" === typeof window ? window : self;
