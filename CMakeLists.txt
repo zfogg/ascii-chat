@@ -30,12 +30,21 @@ if(NOT DEFINED WEB_DEPS_CACHE_DIR OR WEB_DEPS_CACHE_DIR STREQUAL "")
       CACHE PATH "WASM dependency cache for current build type" FORCE)
 endif()
 
-# Web-specific source cache for FetchContent (keeps web sources separate)
-# Sources are shared across build types but kept in wasm/ subdirectory
-if(NOT DEFINED WEB_FETCHCONTENT_BASE_DIR
-   OR WEB_FETCHCONTENT_BASE_DIR STREQUAL "")
-  set(WEB_FETCHCONTENT_BASE_DIR "${ASCIICHAT_DEPS_CACHE_ROOT}/wasm/src"
-      CACHE PATH "WASM FetchContent source cache" FORCE)
+# Keep FetchContent population stamps with the build type's sources.
+if(
+  NOT
+  DEFINED
+  WEB_FETCHCONTENT_BASE_DIR
+  OR
+  WEB_FETCHCONTENT_BASE_DIR
+  STREQUAL
+  ""
+  OR
+  WEB_FETCHCONTENT_BASE_DIR
+  STREQUAL
+  "${ASCIICHAT_DEPS_CACHE_ROOT}/wasm/src")
+  set(WEB_FETCHCONTENT_BASE_DIR "${WEB_DEPS_CACHE_DIR}/fetchcontent"
+      CACHE PATH "WASM FetchContent population cache" FORCE)
 endif()
 
 # Validate paths are not empty (which would create directories at root /)
@@ -600,7 +609,9 @@ if(BUILD_WEB)
   if(EXISTS "${WASM_BUILD_DIR}/CMakeCache.txt")
     load_cache(
       "${WASM_BUILD_DIR}"
-      READ_WITH_PREFIX _WASM_ ASCIICHAT_MSYS2_ROOT ASCIICHAT_LIB_VERSION)
+      READ_WITH_PREFIX
+        _WASM_ ASCIICHAT_MSYS2_ROOT ASCIICHAT_LIB_VERSION FETCHCONTENT_BASE_DIR
+        ASCIICHAT_DEPS_CACHE_DIR)
   endif()
   if(
     NOT
@@ -611,6 +622,16 @@ if(BUILD_WEB)
     "${ASCIICHAT_LIB_VERSION}"
     STREQUAL
     "${_WASM_ASCIICHAT_LIB_VERSION}"
+    OR
+    NOT
+    "${WEB_FETCHCONTENT_BASE_DIR}"
+    STREQUAL
+    "${_WASM_FETCHCONTENT_BASE_DIR}"
+    OR
+    NOT
+    "${WEB_DEPS_CACHE_DIR}"
+    STREQUAL
+    "${_WASM_ASCIICHAT_DEPS_CACHE_DIR}"
     OR
     (ASCIICHAT_MSYS2_ROOT AND NOT "${ASCIICHAT_MSYS2_ROOT}" STREQUAL "${_WASM_ASCIICHAT_MSYS2_ROOT}")
   )
