@@ -1,7 +1,7 @@
 include_guard(GLOBAL)
 
-function(asciichat_use_packet_dispatch target)
-  set(_dir "${CMAKE_BINARY_DIR}/generated/packet-dispatch")
+function(asciichat_prepare_packet_dispatch)
+  set(_dir "${CMAKE_BINARY_DIR}/generated/ascii-chat/network/packet")
   if(NOT TARGET asciichat-server-dispatch)
     set(_repo "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../..")
     set(_tool_source "${_repo}/src/dispatch_table")
@@ -54,7 +54,7 @@ function(asciichat_use_packet_dispatch target)
       ABSOLUTE_PATH _packet_header
       BASE_DIRECTORY "${_config_dir}"
       NORMALIZE)
-    set(_include "${_dir}/ascii_chat_server_dispatch.inc")
+    set(_include "${_dir}/server_dispatch.h")
     add_custom_command(
       OUTPUT "${_include}"
       COMMAND "${CMAKE_COMMAND}" -E make_directory "${_dir}"
@@ -62,10 +62,17 @@ function(asciichat_use_packet_dispatch target)
       DEPENDS "${_tool}" "${_config}" "${_packet_header}"
       COMMENT "Generating server packet dispatch table"
       VERBATIM)
-    add_custom_target(asciichat-server-dispatch DEPENDS "${_include}")
+    add_custom_target(asciichat-server-dispatch ALL DEPENDS "${_include}")
     add_dependencies(asciichat-server-dispatch ${_tool_target})
   endif()
+endfunction()
 
+function(asciichat_use_packet_dispatch target)
+  asciichat_prepare_packet_dispatch()
   add_dependencies(${target} asciichat-server-dispatch)
-  target_include_directories(${target} PRIVATE "${_dir}")
+  target_include_directories(
+    ${target}
+    BEFORE
+    PRIVATE "${CMAKE_BINARY_DIR}/generated")
+  target_compile_definitions(${target} PRIVATE ASCIICHAT_BUILD_PACKET_DISPATCH)
 endfunction()

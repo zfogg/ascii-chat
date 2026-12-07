@@ -93,9 +93,50 @@
 typedef void (*client_packet_handler_t)(client_info_t *client, const void *data,
                                         size_t len);
 
-// CMake generates this include from
-// lib/network/packet/gen_dispatch.config.json.
-#include "ascii_chat_server_dispatch.inc"
+typedef struct {
+  packet_type_t key;
+  uint8_t handler_idx;
+} client_dispatch_entry_t;
+
+// CMake generates this header from lib/network/packet/gen_dispatch.config.json.
+#include <ascii-chat/network/packet/server_dispatch.h>
+
+#ifdef ASCIICHAT_BUILD_PACKET_DISPATCH
+#ifdef CLIENT_DISPATCH_EDITOR_FALLBACK
+#error "CMake builds must use the generated server packet dispatch header"
+#endif
+#define CHECK_PACKET_VALUE(packet, number, handler, index, slot)               \
+  _Static_assert((packet) == (number), "dispatch packet number changed");
+CLIENT_DISPATCH_ENTRIES(CHECK_PACKET_VALUE)
+#undef CHECK_PACKET_VALUE
+#endif
+
+#define CLIENT_DISPATCH_HANDLER(packet, number, handler, index, slot)          \
+  [index] = handler,
+static const client_packet_handler_t
+    g_client_dispatch_handlers[CLIENT_DISPATCH_HANDLER_COUNT] = {
+        CLIENT_DISPATCH_ENTRIES(CLIENT_DISPATCH_HANDLER)};
+#undef CLIENT_DISPATCH_HANDLER
+
+#define CLIENT_DISPATCH_SLOT(packet, number, handler, index, slot)             \
+  [slot] = {packet, index},
+static const client_dispatch_entry_t
+    g_client_dispatch_hash[CLIENT_DISPATCH_HASH_SIZE] = {
+        CLIENT_DISPATCH_ENTRIES(CLIENT_DISPATCH_SLOT)};
+#undef CLIENT_DISPATCH_SLOT
+
+static int client_dispatch_hash_lookup(const client_dispatch_entry_t *table,
+                                       packet_type_t type) {
+  uint32_t slot = (uint32_t)type % CLIENT_DISPATCH_HASH_SIZE;
+  for (uint32_t i = 0; i < CLIENT_DISPATCH_HASH_SIZE; ++i) {
+    if (table[slot].key == 0)
+      return -1;
+    if (table[slot].key == type)
+      return table[slot].handler_idx;
+    slot = (slot + 1) % CLIENT_DISPATCH_HASH_SIZE;
+  }
+  return -1;
+}
 
 // Forward declarations for static helper functions
 static inline void cleanup_client_all_buffers(client_info_t *client);

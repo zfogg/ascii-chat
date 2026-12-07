@@ -251,6 +251,7 @@ foreach(_sdk_header_root IN ITEMS "${CMAKE_SOURCE_DIR}"
     FILES_MATCHING
     PATTERN "*.h"
     PATTERN "version.h" EXCLUDE
+    PATTERN "network/packet/server_dispatch.h" EXCLUDE
     PATTERN "*/internal/*" EXCLUDE
     PATTERN "*/private/*" EXCLUDE
     PATTERN "discovery/database.h" EXCLUDE
@@ -261,6 +262,12 @@ endforeach()
 install(
   FILES "${CMAKE_BINARY_DIR}/generated/ascii-chat/version.h"
   DESTINATION include/ascii-chat
+  COMPONENT Development)
+
+install(
+  FILES
+  "${CMAKE_BINARY_DIR}/generated/ascii-chat/network/packet/server_dispatch.h"
+  DESTINATION include/ascii-chat/network/packet
   COMPONENT Development)
 
 # ascii-chat public headers include <libplatform/...>. libplatform is embedded
