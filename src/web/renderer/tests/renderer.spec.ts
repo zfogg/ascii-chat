@@ -470,16 +470,16 @@ test("palette length matches the native UTF-8 limit", async ({ page }) => {
   await page.goto("/");
   const result = await page.evaluate(async () => {
     const url = "/index.js";
-    const { createRenderer } = await import(url);
+    const { createRenderer, MAX_CUSTOM_PALETTE_BYTES: limit } = await import(url);
     const renderer = await createRenderer();
     try {
-      renderer.options.palette("custom", "x".repeat(255));
+      renderer.options.palette("custom", "x".repeat(limit));
       const saved = renderer.options.read();
       const errors = [];
       for (const palette of [
-        "x".repeat(256),
-        "🌈".repeat(64),
-        "x".repeat(1025),
+        "x".repeat(limit + 1),
+        "🌈".repeat(Math.floor(limit / 4) + 1),
+        "x".repeat(limit + 770),
       ]) {
         try {
           renderer.options.palette("custom", palette);
@@ -488,12 +488,12 @@ test("palette length matches the native UTF-8 limit", async ({ page }) => {
           errors.push(String(error));
         }
       }
-      return { saved, after: renderer.options.read(), errors };
+      return { limit, saved, after: renderer.options.read(), errors };
     } finally {
       renderer.dispose();
     }
   });
-  expect(result.saved.values.palette_custom).toHaveLength(255);
+  expect(result.saved.values.palette_custom).toHaveLength(result.limit);
   expect(result.after).toEqual(result.saved);
   expect(
     result.errors.every((error: string) => error.includes("Custom palette")),
