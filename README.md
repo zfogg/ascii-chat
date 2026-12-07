@@ -175,11 +175,11 @@ The [README signing keys workflow](.github/workflows/readme-signing-keys.yml) re
 
 ```bash
 # 1. Clone the repository
-git clone git@github.com:zfogg/ascii-chat.git
+git clone --recurse-submodules --shallow-submodules git@github.com:zfogg/ascii-chat.git
 cd ascii-chat
 
 # 2. Get submodules
-git submodule update --init --recursive
+git submodule update --init --recursive --depth 1
 
 # 3. Install dependencies (see supported platforms above)
 ./scripts/install-deps.sh # Linux or macOS
@@ -541,7 +541,7 @@ The first thing you need to do is get the dependencies. Some of them are git sub
 
 ```bash
 git submodule init
-git submodule update --recursive
+git submodule update --init --recursive --depth 1
 ```
 
 Now let's list out and talk about the dependencies before we install them.

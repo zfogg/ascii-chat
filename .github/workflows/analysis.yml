@@ -63,7 +63,9 @@ jobs:
         with:
           fetch-depth: 2
           fetch-tags: true
-          submodules: true
+
+      - name: Initialize shallow submodules
+        run: git submodule update --init --recursive --depth 1
 
       - name: Install dependencies with caching
         uses: ./.github/actions/install-deps

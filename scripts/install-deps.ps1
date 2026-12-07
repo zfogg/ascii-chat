@@ -417,7 +417,7 @@ function Install-VcpkgPorts {
 if ($InstallAll) {
     $RepoRoot = Split-Path $PSScriptRoot -Parent
     if (Test-Path -LiteralPath (Join-Path $RepoRoot '.git')) {
-        & git -C $RepoRoot submodule update --init --recursive
+        & git -C $RepoRoot submodule update --init --recursive --depth 1
         if ($LASTEXITCODE -ne 0) { throw 'Submodule initialization failed.' }
     }
 }

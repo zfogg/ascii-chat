@@ -30,7 +30,7 @@ echo "Creating release tarball for version $VERSION..."
 
 # Ensure submodules are initialized
 echo "Initializing submodules..."
-git submodule update --init --recursive
+git submodule update --init --recursive --depth 1
 
 # Create a temporary directory for the release
 TMPDIR="$(mktemp -d)"
