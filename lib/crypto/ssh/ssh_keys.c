@@ -28,7 +28,7 @@
 #include <ascii-chat-deps/libsodium-bcrypt-pbkdf/include/sodium_bcrypt_pbkdf.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
-#include <ascii-chat/crypto/crypto.h>  // Includes <sodium.h>
+#include <ascii-chat/crypto/crypto.h> // Includes <sodium.h>
 #include <ascii-chat/crypto/regex.h>
 #include <ascii-chat/crypto/ssh/ssh_agent.h>
 #include <ascii-chat/crypto/ssh/ssh_keys.h>

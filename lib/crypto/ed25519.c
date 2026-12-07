@@ -15,9 +15,14 @@
 #include <string.h>
 #endif
 
-asciichat_error_t ed25519_sign_message(const private_key_t *key, const uint8_t *message, size_t message_len, uint8_t signature[ED25519_SIGNATURE_SIZE]) {
+asciichat_error_t
+ed25519_sign_message(const private_key_t *key, const uint8_t *message,
+                     size_t message_len,
+                     uint8_t signature[ED25519_SIGNATURE_SIZE]) {
   if (!key || !message || !signature) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: key=%p, message=%p, signature=%p", key, message, signature);
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid parameters: key=%p, message=%p, signature=%p",
+                     key, message, signature);
   }
 
   if (key->type != KEY_TYPE_ED25519) {
@@ -39,7 +44,8 @@ asciichat_error_t ed25519_sign_message(const private_key_t *key, const uint8_t *
     memcpy(pub_key.key, key->public_key, ED25519_PUBLIC_KEY_SIZE);
 
     // Sign using SSH agent
-    asciichat_error_t result = ssh_agent_sign(&pub_key, message, message_len, signature);
+    asciichat_error_t result =
+        ssh_agent_sign(&pub_key, message, message_len, signature);
     if (result != ASCIICHAT_OK) {
       return result; // Error already set by ssh_agent_sign
     }
@@ -49,26 +55,36 @@ asciichat_error_t ed25519_sign_message(const private_key_t *key, const uint8_t *
   }
 #else
   if (key->use_gpg_agent || key->use_ssh_agent) {
-    return SET_ERRNO(ERROR_NOT_SUPPORTED, "External SSH and GPG agents are not available in the browser");
+    return SET_ERRNO(
+        ERROR_NOT_SUPPORTED,
+        "External SSH and GPG agents are not available in the browser");
   }
 #endif
 
   // Sign the message with Ed25519 (in-memory key)
-  if (crypto_sign_detached(signature, NULL, message, message_len, key->key.ed25519) != 0) {
+  if (crypto_sign_detached(signature, NULL, message, message_len,
+                           key->key.ed25519) != 0) {
     return SET_ERRNO(ERROR_CRYPTO, "Failed to sign message with Ed25519");
   }
 
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t ed25519_verify_signature(const uint8_t public_key[ED25519_PUBLIC_KEY_SIZE], const uint8_t *message, size_t message_len, const uint8_t signature[ED25519_SIGNATURE_SIZE],
-                                           const char *gpg_key_id) {
+asciichat_error_t
+ed25519_verify_signature(const uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],
+                         const uint8_t *message, size_t message_len,
+                         const uint8_t signature[ED25519_SIGNATURE_SIZE],
+                         const char *gpg_key_id) {
   if (!public_key || !message || !message_len || !signature) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: public_key=%p, message=%p, signature=%p", public_key, message, signature);
+    return SET_ERRNO(
+        ERROR_INVALID_PARAM,
+        "Invalid parameters: public_key=%p, message=%p, signature=%p",
+        public_key, message, signature);
   }
 
   // Try standard Ed25519 verification first
-  if (crypto_sign_verify_detached(signature, message, message_len, public_key) == 0) {
+  if (crypto_sign_verify_detached(signature, message, message_len,
+                                  public_key) == 0) {
     return ASCIICHAT_OK;
   }
 
@@ -77,9 +93,11 @@ asciichat_error_t ed25519_verify_signature(const uint8_t public_key[ED25519_PUBL
   if (gpg_key_id && *gpg_key_id) {
     uint8_t digest[crypto_hash_sha512_BYTES];
     crypto_hash_sha512(digest, message, message_len);
-    if (crypto_sign_verify_detached(signature, digest, sizeof(digest), public_key) == 0)
+    if (crypto_sign_verify_detached(signature, digest, sizeof(digest),
+                                    public_key) == 0)
       return ASCIICHAT_OK;
   }
 
-  return SET_ERRNO(ERROR_INVALID_SIGNATURE, "Ed25519 challenge signature did not match the peer key");
+  return SET_ERRNO(ERROR_INVALID_SIGNATURE,
+                   "Ed25519 challenge signature did not match the peer key");
 }

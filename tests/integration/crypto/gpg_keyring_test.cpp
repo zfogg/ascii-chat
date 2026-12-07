@@ -595,20 +595,21 @@ TEST_CASE_METHOD(
   REQUIRE(key.use_gpg_agent);
   std::array<uint8_t, ED25519_SIGNATURE_SIZE> challenge_signature{};
   REQUIRE(ed25519_sign_message(&key, message, message_size,
-                                challenge_signature.data()) == ASCIICHAT_OK);
+                               challenge_signature.data()) == ASCIICHAT_OK);
   CHECK(challenge_signature == signature);
   CHECK(ed25519_verify_signature(public_key.data(), message, message_size,
-                                 challenge_signature.data(), fingerprint) ==
-        ASCIICHAT_OK);
+                                 challenge_signature.data(),
+                                 fingerprint) == ASCIICHAT_OK);
   CHECK(ed25519_verify_signature(public_key.data(), message, message_size,
-                                 challenge_signature.data(), nullptr) ==
-        ERROR_INVALID_SIGNATURE);
+                                 challenge_signature.data(),
+                                 nullptr) == ERROR_INVALID_SIGNATURE);
 
   passphrase.set("incorrect passphrase");
   CHECK(gpg_sign_detached_ed25519(fingerprint, message, message_size,
                                   signature.data()) == ERROR_INVALID_PASSWORD);
   CHECK(ed25519_sign_message(&key, message, message_size,
-                             challenge_signature.data()) == ERROR_INVALID_PASSWORD);
+                             challenge_signature.data()) ==
+        ERROR_INVALID_PASSWORD);
 }
 
 TEST_CASE("OpenPGP entry points report invalid parameters",
