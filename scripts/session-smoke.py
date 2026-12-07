@@ -25,15 +25,44 @@ def smoke(binary, logs, transport, timeout):
     from ascii_chat_tests.process import free_port, running, server_options
 
     port, ws_port = free_port(), free_port()
+    options = server_options(port, ws_port)
+    if transport == "wss":
+        cert, key = logs / "localhost.pem", logs / "localhost.key"
+        subprocess.run(
+            [
+                "openssl",
+                "req",
+                "-x509",
+                "-newkey",
+                "rsa:2048",
+                "-nodes",
+                "-keyout",
+                str(key),
+                "-out",
+                str(cert),
+                "-subj",
+                "/CN=localhost",
+                "-addext",
+                "subjectAltName=DNS:localhost,IP:127.0.0.1",
+                "-days",
+                "1",
+            ],
+            check=True,
+            capture_output=True,
+            timeout=timeout,
+        )
+        options += ["--tls-cert", str(cert), "--tls-key", str(key)]
     destination = (
-        f"ws://127.0.0.1:{ws_port}" if transport == "ws" else f"127.0.0.1:{port}"
+        f"127.0.0.1:{port}"
+        if transport == "tcp"
+        else f"{transport}://127.0.0.1:{ws_port}"
     )
     with running(
         binary,
         logs,
         "server",
         "server",
-        server_options(port, ws_port),
+        options,
     ) as server:
         server.wait_for("Server accepting connections", timeout=timeout)
         with running(
@@ -77,7 +106,12 @@ def main():
     parser.add_argument(
         "--output-dir", type=Path, help="parent for per-run logs (default: system temp)"
     )
-    parser.add_argument("--transport", choices=("tcp", "ws"), default="ws")
+    parser.add_argument(
+        "--transport",
+        choices=("tcp", "ws", "wss"),
+        default="ws",
+        help="loopback transport (wss requires openssl)",
+    )
     parser.add_argument(
         "--timeout",
         type=positive_int,
