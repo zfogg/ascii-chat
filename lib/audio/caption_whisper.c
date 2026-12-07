@@ -12,6 +12,16 @@
 
 #define CAPTION_SEGMENT_BYTES 4096
 
+static void discard_whisper_log(enum ggml_log_level level, const char *text, void *context) {
+  (void)level;
+  (void)text;
+  (void)context;
+}
+
+void caption_whisper_suppress_console_logging(void) {
+  whisper_log_set(discard_whisper_log, NULL);
+}
+
 struct whisper_context *caption_whisper_load_file(const char *path) {
   return whisper_init_from_file_with_params(path, whisper_context_default_params());
 }

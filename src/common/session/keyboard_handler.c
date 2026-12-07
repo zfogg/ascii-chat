@@ -95,7 +95,7 @@ static void handle_keyboard_input(session_capture_ctx_t *capture,
   switch (action) {
   case UI_ACTION_CAPTIONS:
     if (!APP_CALLBACK_BOOL(captions_toggle))
-      log_warn("Live captions require a Whisper-enabled build and --caption-model");
+      log_warn("Live captions are unavailable in this session");
     return;
   case UI_ACTION_QUIT:
     // Match Ctrl+C: request the normal, coordinated shutdown path. When a

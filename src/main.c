@@ -1365,12 +1365,11 @@ static int run_application(int argc, char *argv[]) {
     return otel_result;
   }
 #ifdef ASCIICHAT_ENABLE_WHISPER
-  if (opts->caption_model[0]) {
+  if (opts->detected_mode == MODE_CLIENT || opts->detected_mode == MODE_DISCOVERY ||
+      opts->detected_mode == MODE_MIRROR) {
     if (!native_captions_init(opts->caption_model, opts->caption_language,
                               opts->captions_enabled))
-      return SET_ERRNO(ERROR_INIT, "Could not start live captions");
-  } else if (opts->captions_enabled) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Set --caption-model to a local Whisper model");
+      return SET_ERRNO(ERROR_INIT, "Could not prepare live captions");
   }
 #else
   if (opts->captions_enabled || opts->caption_model[0])

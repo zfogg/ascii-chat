@@ -41,23 +41,23 @@ TEST_CASE("Caption stream gates silence and confirms while speech continues", "[
   std::array<float, CAPTION_FRAME_SAMPLES> speech;
   speech.fill(0.1f);
   for (int i = 0; i < 20; ++i)
-    caption_stream_feed(stream.get(), silence.data(), decode, publish, &output);
+    caption_stream_feed(stream.get(), silence.data(), false, decode, publish, &output);
   REQUIRE(output.decoded_lengths.empty());
 
   for (int i = 0; i < 40; ++i)
-    caption_stream_feed(stream.get(), speech.data(), decode, publish, &output);
+    caption_stream_feed(stream.get(), speech.data(), false, decode, publish, &output);
   REQUIRE(output.decoded_lengths.size() == 1);
   CHECK(output.decoded_starts[0] == 1240);
   CHECK(output.decoded_lengths[0] == 960 * CAPTION_SAMPLE_RATE / 1000);
   CHECK(output.published.empty());
 
   for (int i = 0; i < 23; ++i)
-    caption_stream_feed(stream.get(), speech.data(), decode, publish, &output);
+    caption_stream_feed(stream.get(), speech.data(), false, decode, publish, &output);
   REQUIRE(output.decoded_lengths.size() == 2);
   CHECK(output.published == "hello");
 
   for (int i = 0; i < 20; ++i)
-    caption_stream_feed(stream.get(), silence.data(), decode, publish, &output);
+    caption_stream_feed(stream.get(), silence.data(), false, decode, publish, &output);
   REQUIRE(output.decoded_lengths.size() == 3);
   caption_stream_finish(stream.get(), decode, publish, &output);
   CHECK(output.decoded_lengths.size() == 3);
@@ -71,17 +71,31 @@ TEST_CASE("Caption stream keeps a bounded window and can finalize short input", 
   caption_stream_reset(stream.get(), 0);
   capture output;
   for (int i = 0; i < 400; ++i)
-    caption_stream_feed(stream.get(), speech.data(), decode, publish, &output);
+    caption_stream_feed(stream.get(), speech.data(), false, decode, publish, &output);
   REQUIRE(output.decoded_lengths.back() == CAPTION_WINDOW_SAMPLES);
   CHECK(output.decoded_starts.back() > 0);
 
   caption_stream_reset(stream.get(), 5000);
   output = {};
   for (int i = 0; i < 19; ++i)
-    caption_stream_feed(stream.get(), speech.data(), decode, publish, &output);
+    caption_stream_feed(stream.get(), speech.data(), false, decode, publish, &output);
   CHECK(output.decoded_lengths.empty());
   caption_stream_finish(stream.get(), decode, publish, &output);
   REQUIRE(output.decoded_lengths.size() == 1);
   CHECK(output.decoded_starts.front() == 5000);
   CHECK(output.published == "hello");
+}
+
+TEST_CASE("A caption worker can drain queued audio before re-decoding", "[audio][captions]") {
+  auto stream = std::make_unique<caption_stream_t>();
+  caption_stream_reset(stream.get(), 0);
+  capture output;
+  std::array<float, CAPTION_FRAME_SAMPLES> speech;
+  speech.fill(0.1f);
+  for (int i = 0; i < 50; ++i)
+    caption_stream_feed(stream.get(), speech.data(), true, decode, publish, &output);
+  REQUIRE(output.decoded_lengths.empty());
+  caption_stream_feed(stream.get(), speech.data(), false, decode, publish, &output);
+  REQUIRE(output.decoded_lengths.size() == 1);
+  CHECK(output.decoded_lengths.front() == 51 * CAPTION_FRAME_SAMPLES);
 }

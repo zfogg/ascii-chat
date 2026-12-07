@@ -3,6 +3,7 @@
  * @brief Native live caption worker and bounded handoff from call audio.
  */
 #include "captions.h"
+#include "caption_model.h"
 
 #include <ascii-chat/audio/caption_stream.h>
 #include <ascii-chat/audio/caption_whisper.h>
@@ -14,6 +15,7 @@
 #include <libavutil/channel_layout.h>
 #include <libswresample/swresample.h>
 #include <libplatform/cond.h>
+#include <libplatform/filesystem.h>
 #include <libplatform/mutex.h>
 #include <libplatform/thread.h>
 
@@ -21,13 +23,14 @@
 #include <string.h>
 
 #define SOURCE_FRAME_SAMPLES (AUDIO_SAMPLE_RATE * AUDIO_CHANNELS / 50)
-#define SOURCE_QUEUE_SAMPLES (SOURCE_FRAME_SAMPLES * 30)
+#define SOURCE_QUEUE_SAMPLES (SOURCE_FRAME_SAMPLES * 100)
 #define SNAPSHOT_BYTES 512
 
 typedef struct {
   mutex_t mutex;
   cond_t changed;
   platform_thread_t thread;
+  bool started;
   _Atomic bool ready, enabled, stopping, lost_audio;
   _Atomic uint64_t generation;
   float queue[SOURCE_QUEUE_SAMPLES];
@@ -45,6 +48,11 @@ typedef struct {
 static native_caption_worker_t worker;
 static static_mutex_t snapshot_mutex = STATIC_MUTEX_INIT;
 
+static int model_cancelled(void *unused) {
+  (void)unused;
+  return !atomic_load(&worker.enabled) || atomic_load(&worker.stopping);
+}
+
 static bool caption_cancelled(void *context) {
   caption_inference_t *inference = context;
   return !atomic_load(&worker.enabled) || atomic_load(&worker.stopping) || inference->generation != atomic_load(&worker.generation);
@@ -58,7 +66,7 @@ static int decode_caption(void *context, const float *samples, size_t count, uin
 }
 
 static void publish_captions(void *context, const caption_unit_t *units, size_t count) {
-  mutex_lock(&worker.mutex);
+  static_mutex_lock_named(&snapshot_mutex, "captions text");
   const bool current = !caption_cancelled(context);
   if (current) {
     size_t size = worker.text[0] ? strlen(worker.text) : 0;
@@ -76,19 +84,19 @@ static void publish_captions(void *context, const caption_unit_t *units, size_t 
     }
     worker.text[size] = '\0';
   }
-  mutex_unlock(&worker.mutex);
+  static_mutex_unlock(&snapshot_mutex);
   if (current)
     ui_controller_redraw();
 }
 
 static void set_caption_status(const char *text) {
-  mutex_lock(&worker.mutex);
+  static_mutex_lock_named(&snapshot_mutex, "captions text");
   SAFE_STRNCPY(worker.text, text, sizeof(worker.text));
-  mutex_unlock(&worker.mutex);
+  static_mutex_unlock(&snapshot_mutex);
   ui_controller_redraw();
 }
 
-static bool worker_read(float *block, uint64_t *generation) {
+static bool worker_read(float *block, uint64_t *generation, bool *catch_up) {
   mutex_lock(&worker.mutex);
   while (!atomic_load(&worker.stopping) && (!atomic_load(&worker.enabled) || worker.count < SOURCE_FRAME_SAMPLES))
     cond_wait(&worker.changed, &worker.mutex);
@@ -102,6 +110,7 @@ static bool worker_read(float *block, uint64_t *generation) {
   memcpy(block + copied, worker.queue, (SOURCE_FRAME_SAMPLES - copied) * sizeof(float));
   worker.read = (worker.read + SOURCE_FRAME_SAMPLES) % SOURCE_QUEUE_SAMPLES;
   worker.count -= SOURCE_FRAME_SAMPLES;
+  *catch_up = worker.count > 6 * SOURCE_FRAME_SAMPLES;
   *generation = atomic_load(&worker.generation);
   mutex_unlock(&worker.mutex);
   return true;
@@ -127,14 +136,21 @@ static void *caption_worker_main(void *unused) {
   float converted[2 * CAPTION_FRAME_SAMPLES];
   size_t filled = 0;
   uint64_t generation;
-  while (worker_read(block, &generation)) {
+  bool catch_up;
+  while (worker_read(block, &generation, &catch_up)) {
     if (!inference.model) {
-      set_caption_status("Captions: loading model");
-      inference.model = caption_whisper_load_file(worker.model);
+      char path[PLATFORM_MAX_PATH_LENGTH];
+      set_caption_status(worker.model[0] ? "Captions: loading model" : "Captions: preparing multilingual model");
+      if (caption_model_resolve(worker.model, path, sizeof(path), model_cancelled, NULL) == 0)
+        inference.model = caption_whisper_load_file(path);
       if (!inference.model) {
-        set_caption_status("Captions: loading model");
-        set_caption_status("Captions: could not open model");
-        break;
+        if (!model_cancelled(NULL))
+          set_caption_status("Captions: model unavailable. Press t twice to retry.");
+        mutex_lock(&worker.mutex);
+        while (!atomic_load(&worker.stopping) && generation == atomic_load(&worker.generation))
+          cond_wait(&worker.changed, &worker.mutex);
+        mutex_unlock(&worker.mutex);
+        continue;
       }
       set_caption_status("");
     }
@@ -157,7 +173,7 @@ static void *caption_worker_main(void *unused) {
     }
     filled += (size_t)received;
     if (filled >= CAPTION_FRAME_SAMPLES) {
-      caption_stream_feed(stream, converted, decode_caption, publish_captions, &inference);
+      caption_stream_feed(stream, converted, catch_up, decode_caption, publish_captions, &inference);
       filled -= CAPTION_FRAME_SAMPLES;
       memmove(converted, converted + CAPTION_FRAME_SAMPLES, filled * sizeof(*converted));
     }
@@ -168,15 +184,25 @@ static void *caption_worker_main(void *unused) {
   return NULL;
 }
 
-static void reset_locked(void) {
+static void discard_audio_locked(void) {
   worker.read = worker.count = 0;
-  worker.text[0] = '\0';
   atomic_fetch_add(&worker.generation, 1);
 }
 
+static void reset_locked(void) {
+  discard_audio_locked();
+  static_mutex_lock_named(&snapshot_mutex, "captions text");
+  worker.text[0] = '\0';
+  static_mutex_unlock(&snapshot_mutex);
+}
+
+static bool start_locked(void) {
+  if (!worker.started)
+    worker.started = platform_thread_create(&worker.thread, "captions", caption_worker_main, NULL) == 0;
+  return worker.started;
+}
+
 bool native_captions_init(const char *model, const char *language, bool enabled) {
-  if (!model || !model[0])
-    return false;
   if (mutex_init(&worker.mutex, "captions") != 0)
     return false;
   if (cond_init(&worker.changed, "captions") != 0) {
@@ -189,7 +215,9 @@ bool native_captions_init(const char *model, const char *language, bool enabled)
   atomic_store(&worker.enabled, enabled);
   atomic_store(&worker.lost_audio, false);
   reset_locked();
-  if (platform_thread_create(&worker.thread, "captions", caption_worker_main, NULL) != 0) {
+  worker.started = false;
+  caption_whisper_suppress_console_logging();
+  if (enabled && !start_locked()) {
     cond_destroy(&worker.changed);
     mutex_destroy(&worker.mutex);
     return false;
@@ -208,7 +236,7 @@ void native_captions_destroy(void) {
   atomic_store(&worker.stopping, true);
   cond_signal(&worker.changed);
   mutex_unlock(&worker.mutex);
-  if (thread_join(&worker.thread, NULL) != 0)
+  if (worker.started && thread_join(&worker.thread, NULL) != 0)
     return;
   cond_destroy(&worker.changed);
   mutex_destroy(&worker.mutex);
@@ -218,7 +246,12 @@ bool native_captions_toggle(void) {
   if (!atomic_load(&worker.ready))
     return false;
   mutex_lock(&worker.mutex);
-  atomic_store(&worker.enabled, !atomic_load(&worker.enabled));
+  const bool enabled = !atomic_load(&worker.enabled);
+  if (enabled && !start_locked()) {
+    mutex_unlock(&worker.mutex);
+    return false;
+  }
+  atomic_store(&worker.enabled, enabled);
   reset_locked();
   cond_signal(&worker.changed);
   mutex_unlock(&worker.mutex);
@@ -231,6 +264,7 @@ void native_captions_reset(void) {
     return;
   mutex_lock(&worker.mutex);
   reset_locked();
+  cond_signal(&worker.changed);
   mutex_unlock(&worker.mutex);
   ui_controller_redraw();
 }
@@ -250,7 +284,7 @@ void native_captions_submit(const float *samples, size_t count) {
     atomic_store(&worker.lost_audio, true);
   }
   if (atomic_exchange(&worker.lost_audio, false) || worker.count + count > SOURCE_QUEUE_SAMPLES)
-    reset_locked();
+    discard_audio_locked();
   const size_t offset = (worker.read + worker.count) % SOURCE_QUEUE_SAMPLES;
   const size_t first = SOURCE_QUEUE_SAMPLES - offset;
   const size_t copied = first < count ? first : count;
@@ -268,9 +302,7 @@ bool native_captions_snapshot(char *buffer, size_t capacity) {
   static_mutex_lock_named(&snapshot_mutex, "captions snapshot");
   const bool available = atomic_load(&worker.ready) && atomic_load(&worker.enabled);
   if (available) {
-    mutex_lock(&worker.mutex);
     SAFE_STRNCPY(buffer, worker.text[0] ? worker.text : "Captions: listening", capacity);
-    mutex_unlock(&worker.mutex);
   }
   static_mutex_unlock(&snapshot_mutex);
   return available;

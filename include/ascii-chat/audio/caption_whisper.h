@@ -13,6 +13,9 @@ extern "C" {
 
 struct whisper_context;
 
+/** Prevent upstream diagnostics from writing into the terminal presenter. */
+void caption_whisper_suppress_console_logging(void);
+
 /** Load a model stored as a separate ggml file. */
 struct whisper_context *caption_whisper_load_file(const char *path);
 /** Load a model from temporary bytes. The caller retains the buffer. */

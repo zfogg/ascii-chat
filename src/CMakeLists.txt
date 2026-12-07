@@ -70,9 +70,12 @@ if(BUILD_EXECUTABLES)
   option(ASCIICHAT_ENABLE_WHISPER "Build the native Whisper caption backend" OFF)
   if(ASCIICHAT_ENABLE_WHISPER)
     find_package(whisper 1.9.6 CONFIG REQUIRED)
-    target_sources(ascii-chat PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/captions.c"
+    target_sources(ascii-chat PRIVATE
+      "${CMAKE_CURRENT_SOURCE_DIR}/captions.c"
+      "${CMAKE_CURRENT_SOURCE_DIR}/caption_model.c"
       "${PROJECT_SOURCE_DIR}/lib/audio/caption_whisper.c")
-    target_link_libraries(ascii-chat PRIVATE whisper asciichat-utf8proc)
+    target_link_libraries(ascii-chat PRIVATE whisper asciichat-utf8proc
+      asciichat-libuv)
     target_compile_definitions(ascii-chat PRIVATE ASCIICHAT_ENABLE_WHISPER=1)
   endif()
 

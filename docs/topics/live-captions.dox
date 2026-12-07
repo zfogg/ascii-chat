@@ -10,10 +10,12 @@
  *
  * Configure the CLI with `-DASCIICHAT_ENABLE_WHISPER=ON` and an installed
  * whisper.cpp 1.9.6 or later CMake package. Pass `-Dwhisper_DIR=...` if
- * CMake cannot find it. Supply a local ggml model with `--caption-model`.
- * Use `--captions` to start with the overlay visible, or press `t` in
- * the session. Use `--caption-language` to override automatic language
- * recognition.
+ * CMake cannot find it. Use `--captions` to start with the overlay visible,
+ * or press `t` in the session. On first use, the worker downloads and
+ * verifies the quantized multilingual base model, then caches it for reuse.
+ * Supply a local ggml model with `--caption-model` for offline use or a
+ * different model. Set `ASCII_CHAT_CAPTION_CACHE_DIR` to select a model cache.
+ * Use `--caption-language` to override automatic language recognition.
  *
  * ```sh
  * ascii-chat mirror --file speech.mp4 --caption-model model.bin --captions --no-audio-playback
@@ -22,9 +24,9 @@
  *
  * Muting the speakers leaves decoded PCM available for recognition.
  * Captions receive remote audio in calls and the selected local audio in
- * mirror. The preview uses two overlaid rows, a local model path, and a
- * bounded input queue. Model downloads, timed recording exports and the
- * browser module are described below.
+ * mirror. The preview uses two overlaid rows and a
+ * bounded input queue. Timed recording exports and the browser module are
+ * described below.
  *
 
  * @section live_captions_input Audio input and display

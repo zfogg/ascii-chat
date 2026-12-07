@@ -56,7 +56,7 @@ void caption_stream_finish(caption_stream_t *stream, caption_decode_fn decode, c
   stream->agreement.pending_count = 0;
 }
 
-void caption_stream_feed(caption_stream_t *stream, const float samples[CAPTION_FRAME_SAMPLES], caption_decode_fn decode, caption_publish_fn publish, void *context) {
+void caption_stream_feed(caption_stream_t *stream, const float samples[CAPTION_FRAME_SAMPLES], bool catch_up, caption_decode_fn decode, caption_publish_fn publish, void *context) {
   const uint64_t frame_start = stream->samples_seen;
   const size_t offset = (size_t)(frame_start % CAPTION_WINDOW_SAMPLES);
   memcpy(stream->ring + offset, samples, CAPTION_FRAME_SAMPLES * sizeof(float));
@@ -80,7 +80,7 @@ void caption_stream_feed(caption_stream_t *stream, const float samples[CAPTION_F
     return;
   if (stream->samples_seen - stream->last_speech >= CAPTION_PAUSE_SAMPLES) {
     caption_stream_finish(stream, decode, publish, context);
-  } else if (stream->samples_seen >= stream->next_decode) {
+  } else if (!catch_up && stream->samples_seen >= stream->next_decode) {
     caption_stream_decode(stream, decode, publish, context, false);
     stream->next_decode = stream->samples_seen + CAPTION_STEP_SAMPLES;
   }
