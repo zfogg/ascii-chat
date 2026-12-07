@@ -69,17 +69,6 @@ options_config_build_flags_schema(option_mode_bitmask_t mode_mask) {
 }
 
 /**
- * @brief Print configuration warning using the logging system
- *
- * Uses log_warn so that config warnings respect the --quiet flag and
- * are routed through the logging system for proper filtering.
- */
-#define CONFIG_WARN(fmt, ...)                                                  \
-  do {                                                                         \
-    log_warn("Config file: " fmt, ##__VA_ARGS__);                              \
-  } while (0)
-
-/**
  * @brief Print configuration debug message
  *
  * Debug messages use the logging system if it's initialized, otherwise
@@ -352,6 +341,30 @@ asciichat_error_t config_create_default(const char *config_path) {
   return config_create_default_with_format(config_path, FLAGS_CONFIG_AUTO);
 }
 
+static bool config_validate_value(const flags_context_t *context,
+                                  const flags_option_spec_t *option,
+                                  void *user_data, char *error,
+                                  size_t error_size) {
+  (void)user_data;
+  const registry_entry_t *entry = option->user_data;
+  if (entry->type != OPTION_TYPE_INT)
+    return true;
+  const bool dimension = entry->offset == offsetof(options_t, width) ||
+                         entry->offset == offsetof(options_t, height);
+  const int min = dimension ? 0 : entry->metadata.numeric_range.min;
+  const int max = entry->metadata.numeric_range.max;
+  flags_value_t value;
+  if (min == max)
+    return true;
+  if (!flags_get(context, option->name, &value))
+    return false;
+  if (value.integer >= min && value.integer <= max)
+    return true;
+  safe_snprintf(error, error_size, "'%s' must be between %d and %d",
+                option->config_key, min, max);
+  return false;
+}
+
 asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode,
                                         const char *config_path, bool strict,
                                         options_t *opts) {
@@ -392,10 +405,15 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode,
                sizeof(previous_transport));
   flags_config_format_t format = flags_config_format_from_path(config_path);
   const mode_descriptor_t *mode = get_mode_descriptor(detected_mode);
-  const bool loaded = flags_config_load_scoped(
+  bool loaded = flags_config_load_scoped(
       context, config_path,
       format == FLAGS_CONFIG_AUTO ? FLAGS_CONFIG_TOML : format,
       mode ? mode->name : NULL);
+  char validation_error[OPTIONS_BUFF_SIZE] = {0};
+  if (loaded && strict)
+    loaded =
+        flags_validate_explicit(context, config_validate_value, NULL,
+                                validation_error, sizeof(validation_error));
   if (!opts->mcp_transport[0])
     SAFE_STRNCPY(opts->mcp_transport, previous_transport,
                  sizeof(opts->mcp_transport));
@@ -410,8 +428,13 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode,
   flags_schema_builder_destroy(builder);
   if (!loaded && !strict)
     return ASCIICHAT_OK;
+  if (!loaded && validation_error[0])
+    return SET_ERRNO(ERROR_CONFIG,
+                     "Invalid setting in configuration file '%s': %s",
+                     config_path, validation_error);
   if (!loaded)
-    return SET_ERRNO(ERROR_CONFIG, "Failed to load configuration file '%s'",
+    return SET_ERRNO(ERROR_CONFIG,
+                     "Invalid syntax or setting in configuration file '%s'",
                      config_path);
   return ASCIICHAT_OK;
 }
@@ -440,44 +463,21 @@ asciichat_error_t config_load_system_and_user(asciichat_mode_t detected_mode,
   // values. Example: System configs load first, then user configs override
   // them.
 
-  asciichat_error_t result = ASCIICHAT_OK;
   for (size_t i = config_files.count; i > 0; i--) {
     const config_file_result_t *file = &config_files.files[i - 1];
-
-    // Determine strictness based on whether this is a system or user config
-    // System configs are non-strict (values can be missing, errors are
-    // non-fatal) User config is strict or non-strict based on parameter
-    bool is_user_config = !file->is_system_config;
-    bool file_strict = is_user_config ? strict : false;
-
-    CONFIG_DEBUG("Loading config from %s (system=%s, strict=%s)", file->path,
-                 file->is_system_config ? "yes" : "no",
-                 file_strict ? OPT_VALUE_TRUE : OPT_VALUE_FALSE);
+    CONFIG_DEBUG("Loading config from %s", file->path);
 
     asciichat_errno_scope_t load_scope = errno_scope_begin();
     asciichat_error_t load_result =
-        config_load_and_apply(detected_mode, file->path, file_strict, opts);
-
-    if (load_result != ASCIICHAT_OK) {
-      if (file_strict) {
-        // Strict mode: errors are fatal
-        CONFIG_DEBUG("Strict config loading failed for %s", file->path);
-        result = load_result;
-      } else {
-        // Non-strict mode: errors are non-fatal, just log and continue
-        CONFIG_DEBUG(
-            "Non-strict config loading warning for %s: %d (continuing)",
-            file->path, load_result);
-        errno_scope_end(load_scope, ASCIICHAT_ERRNO_DISMISSED);
-        ASSERT_NO_ERRNO_SINCE(load_scope);
-      }
-    } else {
-      ASSERT_NO_ERRNO_SINCE(load_scope);
-      errno_scope_end(load_scope, ASCIICHAT_ERRNO_HANDLED);
-    }
+        config_load_and_apply(detected_mode, file->path, strict, opts);
+    if (load_result != ASCIICHAT_OK && strict)
+      return load_result;
+    errno_scope_end(load_scope, load_result == ASCIICHAT_OK
+                                    ? ASCIICHAT_ERRNO_HANDLED
+                                    : ASCIICHAT_ERRNO_DISMISSED);
   }
 
-  return result;
+  return ASCIICHAT_OK;
 }
 
 /** @} */

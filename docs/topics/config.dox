@@ -306,7 +306,10 @@
  * `config.yml` in the standard user and system configuration locations.
  * Files with the same extension can layer across locations, with the user
  * settings taking priority. Different extensions cause a startup error,
- * including `.yaml` and `.yml` together.
+ * including `.yaml` and `.yml` together. Malformed files and invalid values for
+ * settings that apply to the selected mode stop startup with an error notice
+ * that names the configuration file. This also applies to files selected
+ * with `--config`.
  *
  * **Linux/macOS**:
  * - `$XDG_CONFIG_HOME/ascii-chat/` (if XDG_CONFIG_HOME is set)

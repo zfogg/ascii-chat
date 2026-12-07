@@ -6,7 +6,7 @@ import subprocess
 import tomllib
 
 import pytest
-from ascii_chat_tests.terminal import CaptureScreen, CaptureStream
+from ascii_chat_tests.terminal import CaptureScreen, CaptureStream, Terminal
 
 pytestmark = [pytest.mark.integration, pytest.mark.cli]
 
@@ -165,6 +165,101 @@ def test_config_discovery_rejects_distinct_extensions(
     )
     assert result.returncode != 0
     assert b"different extensions" in result.stderr + result.stdout
+
+
+@pytest.mark.parametrize(
+    ("extension", "config"),
+    [
+        ("toml", "[mirror.display]\nfps = 'invalid'\n"),
+        ("json", '{"mirror": {"display": {"fps": false}}}'),
+        ("yaml", "mirror: {display: {fps: 999}}\n"),
+        ("toml", "[mirror.display\n"),
+    ],
+)
+@pytest.mark.parametrize("explicit", [False, True])
+def test_invalid_config_stops_startup_with_one_error_notice(
+    binary, tmp_path, test_environment, extension, config, explicit
+):
+    log_path = tmp_path / "startup.log"
+    command = [str(binary), "--log-level", "debug", "--log-file", str(log_path)]
+    if explicit:
+        path = tmp_path / f"config.{extension}"
+        path.write_text(config, encoding="utf-8")
+        command.extend(("--config", str(path)))
+    else:
+        for directory in (tmp_path / "ascii-chat", tmp_path / "application"):
+            directory.mkdir()
+            (directory / f"config.{extension}").write_text(config, encoding="utf-8")
+
+    result = subprocess.run(
+        [*command, "mirror", "--test-pattern", "--audio=false", "-S", "-D", "0"],
+        cwd=tmp_path,
+        env=test_environment,
+        capture_output=True,
+        timeout=30,
+    )
+    assert result.returncode != 0
+    assert not result.stdout
+    assert result.stderr.count(b"Invalid Configuration") == 1
+    assert result.stderr.count(b"configuration file") == 1
+    assert b"ERROR" in result.stderr
+    assert b"WARNING" not in result.stderr
+    assert log_path.read_bytes().count(b"configuration file") == 1
+
+
+def test_invalid_option_uses_error_notice(binary, tmp_path, test_environment):
+    result = subprocess.run(
+        [str(binary), "mirror", "--renderer=invalid"],
+        cwd=tmp_path,
+        env=test_environment,
+        capture_output=True,
+        timeout=30,
+    )
+    assert result.returncode != 0
+    assert result.stderr.count(b"Invalid Options") == 1
+    assert b"ERROR" in result.stderr
+    assert b"WARNING" not in result.stderr
+
+
+@pytest.mark.terminal
+@pytest.mark.parametrize("config_error", [False, True])
+def test_startup_error_notice_has_red_utf8_border(
+    binary, tmp_path, test_environment, config_error
+):
+    command = [str(binary), "--color=true", "--color-mode=16", "--utf8=true"]
+    if config_error:
+        path = tmp_path / "invalid.toml"
+        path.write_text("display.fps = 'invalid'\n", encoding="utf-8")
+        command.extend(("--config", str(path), "mirror"))
+        title = "Invalid Configuration"
+    else:
+        command.extend(("mirror", "--renderer=invalid"))
+        title = "Invalid Options"
+
+    term = Terminal(
+        command,
+        rows=30,
+        cols=100,
+        cwd=tmp_path,
+        environment=dict(test_environment, TERM="xterm-256color", LANG="C.UTF-8"),
+    )
+    try:
+        term.expect(lambda text: title in text, "Startup error notice did not render")
+        row = next(
+            index for index, text in enumerate(term.screen.display) if "║ ERROR" in text
+        )
+        foreground = term.screen.buffer[row][0].fg
+        if len(foreground) == 6:
+            red, green, blue = bytes.fromhex(foreground)
+            assert red > max(green, blue)
+        else:
+            assert foreground in {"red", "brightred"}
+        term.reader.join(timeout=5)
+        term.pump()
+        assert not term.process.isalive()
+        assert "".join(term.raw).count(title) == 1
+    finally:
+        term.close()
 
 
 @pytest.mark.parametrize(
@@ -340,7 +435,7 @@ def cases():
         (["mirror", "--not-an-option"], "Unknown option: --not-an-option"),
         (["mirror", "--not-an-option=value"], "Unknown option: --not-an-option"),
         (["mirror", "--color-mode", "foo"], "Invalid color mode 'foo'"),
-        (["mirror", "--width", "bad"], "not a valid integer"),
+        (["mirror", "--width", "bad"], "Invalid value for option --width"),
         (["mirror", "--seek", "3"], "--seek requires --file or --url"),
         (["mirror", "--pause"], "--pause requires --file or --url"),
         (["mirror", "--file", "-", "--seek", "3"], "--seek cannot be used with stdin"),
@@ -590,4 +685,4 @@ def test_render_mode_rejected_in_server_modes(binary, tmp_path, test_environment
     )
     output = (result.stdout + result.stderr).decode(errors="replace")
     assert result.returncode == 2, output
-    assert "Failed to parse command-line options" in output
+    assert "Unknown option: --render-mode" in output

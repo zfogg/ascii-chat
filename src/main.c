@@ -628,11 +628,18 @@ static int run_application(int argc, char *argv[]) {
   // Preserve arguments before environment consumers or option parsing retain
   // pointers.
   asciichat_errno_scope_t title_init_scope = errno_scope_begin();
-  static const platform_application_config_t platform_config = {
+  platform_application_config_t platform_config = {
       .name = "ascii-chat",
       .config_directory = "ascii-chat",
       .data_directory = "ascii-chat",
   };
+#ifdef _WIN32
+  // Windows known folders resolve independently of the test's APPDATA.
+  const char *testing = platform_getenv("TESTING");
+  if (testing && strcmp(testing, "1") == 0 &&
+      platform_getenv("ASCII_CHAT_TEST_HOME"))
+    platform_config.config_directory = "application";
+#endif
   // Register the application identity before options_init() so libplatform's
   // automatic config search uses %APPDATA%\\ascii-chat, not its generic
   // default.
@@ -1018,13 +1025,24 @@ static int run_application(int argc, char *argv[]) {
   platform_question_set_callbacks(&question_callbacks);
 
   // NOW parse all options - can use logging with colors!
+  // The notice below owns the diagnostic for startup option errors.
+  asciichat_errno_scope_t options_scope = errno_scope_begin();
+  errno_suppress(true);
   asciichat_error_t options_result = options_init(argc, argv);
+  errno_suppress(false);
+  asciichat_error_context_t options_error;
+  const bool has_options_error =
+      options_result != ASCIICHAT_OK &&
+      errno_peek_since(options_scope, &options_error);
+  errno_scope_end(options_scope, ASCIICHAT_ERRNO_HANDLED);
   if (options_result != ASCIICHAT_OK) {
-    asciichat_error_context_t error_ctx;
-    if (HAS_ERRNO(&error_ctx)) {
-      NOTICE(WARNING, "INVALID OPTIONS", "%s", error_ctx.context_message);
+    if (has_options_error) {
+      const char *title = options_result == ERROR_CONFIG
+                              ? "INVALID CONFIGURATION"
+                              : "INVALID OPTIONS";
+      NOTICE(DANGER, title, "%s", options_error.context_message);
     } else {
-      NOTICE(WARNING, "OPTIONS INITIALIZATION FAILED",
+      NOTICE(DANGER, "OPTIONS INITIALIZATION FAILED",
              "Failed to initialize options %s",
              asciichat_error_format(NULL, options_result));
     }
