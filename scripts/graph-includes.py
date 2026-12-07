@@ -393,28 +393,28 @@ Statistics show both direct and transitive dependency counts.
 
 Examples:
   # Analyze lib and src (default)
-  uv run --frozen python scripts/analyze_header_deps.py
+  uv run --frozen python scripts/graph-includes.py
 
   # Analyze just lib/
-  uv run --frozen python scripts/analyze_header_deps.py lib
+  uv run --frozen python scripts/graph-includes.py lib
 
   # Analyze just src/
-  uv run --frozen python scripts/analyze_header_deps.py src
+  uv run --frozen python scripts/graph-includes.py src
 
   # Analyze lib and tests
-  uv run --frozen python scripts/analyze_header_deps.py lib tests
+  uv run --frozen python scripts/graph-includes.py lib tests
 
   # Use compact neato layout
-  uv run --frozen python scripts/analyze_header_deps.py --layout neato
+  uv run --frozen python scripts/graph-includes.py --layout neato
 
   # Use spread-out sfdp layout
-  uv run --frozen python scripts/analyze_header_deps.py --layout sfdp
+  uv run --frozen python scripts/graph-includes.py --layout sfdp
 
   # Show transitive graph (warning: very dense, hard to read)
-  uv run --frozen python scripts/analyze_header_deps.py --transitive-graph
+  uv run --frozen python scripts/graph-includes.py --transitive-graph
 
   # Custom output file
-  uv run --frozen python scripts/analyze_header_deps.py -o my_deps.dot
+  uv run --frozen python scripts/graph-includes.py -o my_deps.dot
         """,
     )
     parser.add_argument(
