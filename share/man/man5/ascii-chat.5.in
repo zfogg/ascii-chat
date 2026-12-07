@@ -469,16 +469,12 @@ Long key fingerprint
 .B 40 characters
 Full key fingerprint
 .
-.SS Requirements
-.TP
-.B gpg
-Requires the
-.B gpg
-command-line tool to be installed and available in PATH
+.SS OpenPGP key storage
+ascii-chat reads local OpenPGP keyrings and imports key files in process.
 .TP
 .B gpg-agent
-For agent-backed keys, use GPG Agent for passphrase management (recommended
-over prompting)
+Signing with agent-managed keys uses an existing gpg-agent socket.
+Set ASCII_CHAT_GPG_AGENT_SOCKET to select a specific socket.
 .
 .SS Usage
 .TP

@@ -89,9 +89,8 @@ extern "C" {
  * @note Key normalization: All keys are converted to X25519 format for key
  * exchange. Ed25519 keys are converted using libsodium conversion function.
  *
- * @note GPG support: GPG Ed25519 keys are fully supported. Accepts 8, 16, or 40
- * character key IDs (short/long/full fingerprint). Requires `gpg` binary in
- * PATH and gpg-agent running.
+ * @note OpenPGP Ed25519 keys are imported in process. Local lookup accepts
+ * 8- or 16-digit key IDs and full fingerprints without a running agent.
  *
  * @note HTTPS URLs: Can be any HTTPS URL (e.g.,
  * https://discovery.ascii-chat.com/key.pub). Response content is parsed as key

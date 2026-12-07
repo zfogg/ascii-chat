@@ -74,18 +74,17 @@
  * -----END PGP PUBLIC KEY BLOCK-----
  * ```
  *
- * **Supported Operations**:
- * - Parse GPG public key from keyring via `gpg --list-keys` and keygrip
- * - Extract Ed25519 public key via gpg-agent READKEY command
- * - Sign challenges using gpg-agent PKSIGN command (Assuan protocol)
- * - Verify signatures using `gpg --verify` for deterministic Ed25519
- * - Convert GPG Ed25519 keys to X25519 for key exchange
- * - Accept 8, 16, or 40 character key IDs (short, long, full fingerprint)
+ * **Supported Operations**
+ * - Read local OpenPGP certificates from GPG, KBX, and keyboxd stores and import armored or binary key files in memory.
+ * - Resolve Ed25519 signing keys by an 8- or 16-digit key ID or a full fingerprint and read their keygrip and expiration.
+ * - Sign and verify detached OpenPGP packets with RNP and OpenSSL.
+ * - Sign and verify raw Ed25519 authentication challenges with libsodium.
+ * - Sign with agent-managed keys over Assuan when an existing gpg-agent is available.
  *
- * **Requirements**:
- * - Only Ed25519 GPG keys are supported (not RSA/DSA)
- * - `gpg` binary must be in PATH
- * - gpg-agent must be running for signing operations
+ * Software keys use the native OpenPGP path. Protected software keys can read
+ * their passphrase from `ASCII_CHAT_KEY_PASSWORD`. Agent-managed keys use the
+ * socket in the configured GnuPG home or `ASCII_CHAT_GPG_AGENT_SOCKET`.
+ * The runtime can use these flows with the `gpg` executable absent.
  *
  * **Example**:
  * @code{.c}
