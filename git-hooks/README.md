@@ -9,6 +9,12 @@ for installation options, including copying, symlinking, and replacing existing
 hooks. The installer uses Git's configured hooks directory and installs `extra/`
 with every selection of hooks.
 
-The pre-commit hook runs `dprint fmt --staged`, stages the formatted versions,
-and checks them with `dprint check --staged`. Stage or set aside any unstaged
-edits to those files before committing.
+## Staged formatting
+
+The pre-commit hook calls the dprint helper in `deps/dprint-pre-commit`. It formats
+and checks the staged versions of files in a temporary checkout. It applies the
+formatting to the index and copies it back to the working tree when the patch
+applies cleanly. You can commit partially staged files and keep your unstaged edits.
+
+If the submodule is missing from an existing checkout, run
+`git submodule update --init -- deps/dprint-pre-commit`.
