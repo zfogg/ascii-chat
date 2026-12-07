@@ -13,9 +13,11 @@ use ascii_chat::{
 };
 use clap::Parser;
 
+const PROGRAM_NAME: &str = env!("CARGO_BIN_NAME");
+
 #[derive(Parser)]
 #[command(
-    name = "ascii-discovery",
+    name = PROGRAM_NAME,
     about = "Join a discovery call and print one ASCII video frame"
 )]
 struct Args {
@@ -83,7 +85,7 @@ fn main() -> ExitCode {
     match run(&Args::parse(), io::stdout().lock(), snapshot) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("ascii-discovery: {error}");
+            eprintln!("{PROGRAM_NAME}: {error}");
             if let Some(ascii_chat::Error::Native { code, .. }) = error.downcast_ref()
                 && let Some(details) = ascii_chat::diagnostics::pending()
                     .into_iter()

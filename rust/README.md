@@ -106,14 +106,17 @@ example writes PNG. `--encoding` takes precedence over the extension and leaves
 the filename as supplied. An animated source contributes its first image to the
 output.
 
-## ascii-discovery example
+## ascii-chat-discovery-rs example
 
 Start a discovery call with a camera or a test pattern on the host. With a
 local discovery service, pass the session string printed by the host:
 
 ```sh
-cargo run --release --manifest-path rust/Cargo.toml --example ascii-discovery -- SESSION
+cargo run --release --manifest-path rust/Cargo.toml --example ascii-chat-discovery-rs -- SESSION
 ```
+
+Cargo builds `ascii-chat-discovery-rs.exe` on Windows and
+`ascii-chat-discovery-rs` on POSIX.
 
 The example uses a generated camera image and joins the call over the native
 encrypted discovery connection. It exits after printing one verified composite
