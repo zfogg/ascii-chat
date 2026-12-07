@@ -35,11 +35,34 @@ if(PLATFORM_IOS)
 
   # Determine iOS SDK path
   if(BUILD_IOS_SIM)
-    set(IOS_SDK_PATH "$(xcrun --sdk iphonesimulator --show-sdk-path)")
+    execute_process(
+      COMMAND xcrun --sdk iphonesimulator --show-sdk-path
+      OUTPUT_VARIABLE IOS_SDK_PATH OUTPUT_STRIP_TRAILING_WHITESPACE
+      COMMAND_ERROR_IS_FATAL ANY)
     set(IOS_SDK_NAME "iphonesimulator")
+    set(_ios_platform "simulator")
   else()
-    set(IOS_SDK_PATH "$(xcrun --sdk iphoneos --show-sdk-path)")
+    execute_process(
+      COMMAND xcrun --sdk iphoneos --show-sdk-path
+      OUTPUT_VARIABLE IOS_SDK_PATH OUTPUT_STRIP_TRAILING_WHITESPACE
+      COMMAND_ERROR_IS_FATAL ANY)
     set(IOS_SDK_NAME "iphoneos")
+    set(_ios_platform "device")
+  endif()
+
+  if(CMAKE_OSX_ARCHITECTURES)
+    set(_ios_arch "${CMAKE_OSX_ARCHITECTURES}")
+  elseif(_ios_platform STREQUAL "simulator")
+    set(_ios_arch "arm64")
+  else()
+    set(_ios_arch "arm64")
+  endif()
+  set(_ios_compiler_target "${_ios_arch}-apple-ios16.0")
+  if(_ios_platform STREQUAL "simulator")
+    string(APPEND _ios_compiler_target "-simulator")
+    set(_ios_min_flag "-mios-simulator-version-min=16.0")
+  else()
+    set(_ios_min_flag "-miphoneos-version-min=16.0")
   endif()
 
   if(NOT EXISTS "${LIBSODIUM_PREFIX}/lib/libsodium.a")
@@ -58,16 +81,16 @@ if(PLATFORM_IOS)
       UPDATE_DISCONNECTED 1
       BUILD_ALWAYS 0
       CONFIGURE_COMMAND
+        ${CMAKE_COMMAND} -E env
+        "CC=${CMAKE_C_COMPILER}"
+        "CFLAGS=-isysroot ${IOS_SDK_PATH} -target ${_ios_compiler_target} ${_ios_min_flag}"
+        "LDFLAGS=-isysroot ${IOS_SDK_PATH} -target ${_ios_compiler_target}"
         <SOURCE_DIR>/configure
         --prefix=${LIBSODIUM_PREFIX}
         --enable-static
         --disable-shared
         --with-pic
-        --host=arm-apple-darwin
-        CC=clang
-        CFLAGS=-isysroot\ ${IOS_SDK_PATH}\ -arch\ arm64\ -miphoneos-version-min=16.0
-        LD=ld
-        LDFLAGS=-isysroot\ ${IOS_SDK_PATH}\ -arch\ arm64
+        --host=${_ios_arch}-apple-darwin
       BUILD_COMMAND make -j
       INSTALL_COMMAND make install
       BUILD_BYPRODUCTS ${LIBSODIUM_PREFIX}/lib/libsodium.a

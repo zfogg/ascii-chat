@@ -125,7 +125,7 @@ elseif(USE_MUSL OR PLATFORM_IOS)
   else()
     set(_icu_cc "${CMAKE_C_COMPILER}")
     set(_icu_cxx "${CMAKE_CXX_COMPILER}")
-    set(_icu_host "aarch64-apple-darwin")
+    set(_icu_host "${CMAKE_OSX_ARCHITECTURES}-apple-darwin")
     set(_icu_cflags
         "${CMAKE_C_FLAGS} -isysroot ${CMAKE_OSX_SYSROOT} -arch ${CMAKE_OSX_ARCHITECTURES}"
     )

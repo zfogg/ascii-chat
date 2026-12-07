@@ -429,12 +429,7 @@ include(${CMAKE_SOURCE_DIR}/cmake/compilers/CPUDetection.cmake)
 # WITH_DEBUG_INFO - Optional: If true, keep debug symbols (for RelWithDebInfo),
 # default false
 function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA
-         IS_APPLE_SILICON ASCIICHAT_ENABLE_CRC32_HW)
-  # Handle optional WITH_DEBUG_INFO parameter
-  set(WITH_DEBUG_INFO FALSE)
-  if(ARGC GREATER 5)
-    set(WITH_DEBUG_INFO ${ARGV5})
-  endif()
+           IS_APPLE_SILICON ASCIICHAT_ENABLE_CRC32_HW WITH_DEBUG_INFO)
 
   if(CMAKE_C_COMPILER_ID STREQUAL "MSVC")
     target_compile_definitions(asciichat-project-options INTERFACE NDEBUG)
