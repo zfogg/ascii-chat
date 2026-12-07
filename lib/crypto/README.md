@@ -321,12 +321,11 @@ cat ~/.ascii-chat/known_hosts
 ssh-add -L # List available keys
 ```
 
-### Check GPG Agent
+### Check OpenPGP keys
 
-```bash
-gpg --list-keys
-echo "test" | gpg -s # Test agent availability
-```
+Use `--key gpg:<fingerprint>` to select an Ed25519 key from the local
+OpenPGP keyring. For agent-backed signing, check the agent socket selected
+by `ASCII_CHAT_GPG_AGENT_SOCKET` or found under `GNUPGHOME`.
 
 ## Further Reading
 

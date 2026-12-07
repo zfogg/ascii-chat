@@ -82,6 +82,12 @@
           ascii-chat. Once you're done here, head to <b>Build System</b> to
           compile.
         </p>
+        <p class="Pp">
+          Native OpenPGP support embeds RNP and json-c. It uses OpenSSL for
+          OpenPGP packets, libsodium for raw Ed25519 authentication, and SQLite
+          for read-only keyboxd lookup. A running gpg-agent is optional for
+          agent-managed signing.
+        </p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Step_1:_Get_Submodules">

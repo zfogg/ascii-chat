@@ -16,9 +16,13 @@
  * System FFmpeg builds require libavcodec 59.63.100 or later so the decoder
  * can retain ACIP frame dimensions through picture reordering.
  *
- * Other project dependencies include libsodium/BearSSL or the selected crypto
- * backend, zstd compression, utf8proc text handling, and the SIMD/rendering
- * support selected by the platform build.
+ * Native OpenPGP support embeds RNP and its json-c dependency. RNP uses the
+ * same OpenSSL provider as the network transports. Libsodium handles raw
+ * Ed25519 authentication, and SQLite reads GnuPG keyboxd databases. An
+ * existing gpg-agent socket is optional for agent-managed signing.
+ *
+ * Other project dependencies include BearSSL, zstd compression, utf8proc text
+ * handling, and the SIMD/rendering support selected by the platform build.
  *
  * @section dependencies_build Build sources
  *

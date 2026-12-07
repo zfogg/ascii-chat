@@ -52,7 +52,7 @@ ENV DOCKERFILE_DEBIAN_FRONTEND=noninteractive
 
 # Install only what's needed for static binary
 RUN apk add --no-cache \
-      ca-certificates curl wget unzip openssh-client gpg bash
+      ca-certificates curl wget unzip openssh-client bash
 
 # Copy only the static binary - no dependencies needed
 COPY --from=builder /tmp/install/bin/ascii-chat /usr/local/bin/ascii-chat

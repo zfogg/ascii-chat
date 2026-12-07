@@ -354,7 +354,7 @@ asciichat_error_t parse_private_key(const char *key_path,
       strstr(header, "-----BEGIN PGP SECRET KEY") != NULL) {
     log_debug("Detected PGP armored secret key format in %s", key_path);
     // Load entire file for OpenPGP parsing
-    f = platform_fopen("file_stream", normalized_path, "r");
+    f = platform_fopen("file_stream", normalized_path, "rb");
     if (!f) {
       return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to open GPG key file: %s",
                        key_path);
@@ -376,14 +376,21 @@ asciichat_error_t parse_private_key(const char *key_path,
     size_t content_read = fread(file_content, 1, (size_t)file_size, f);
     file_content[content_read] = '\0';
     fclose(f);
+    if (content_read != (size_t)file_size) {
+      sodium_memzero(file_content, content_read);
+      return SET_ERRNO(ERROR_CRYPTO_KEY,
+                       "Failed to read armored OpenPGP key file: %s", key_path);
+    }
 
     // Parse OpenPGP armored secret key
     uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE];
     uint8_t ed25519_sk[ED25519_SEED_SIZE];
     asciichat_error_t openpgp_result =
         openpgp_parse_armored_seckey(file_content, ed25519_pk, ed25519_sk);
+    sodium_memzero(file_content, content_read);
 
     if (openpgp_result != ASCIICHAT_OK) {
+      sodium_memzero(ed25519_sk, sizeof(ed25519_sk));
       return openpgp_result;
     }
 
@@ -406,7 +413,8 @@ asciichat_error_t parse_private_key(const char *key_path,
     safe_snprintf(key_out->key_comment, sizeof(key_out->key_comment),
                   "GPG Ed25519 key from %s", key_path);
 
-    log_debug("Loaded unencrypted GPG Ed25519 key from %s", key_path);
+    sodium_memzero(ed25519_sk, sizeof(ed25519_sk));
+    log_debug("Loaded armored OpenPGP Ed25519 key from %s", key_path);
     return ASCIICHAT_OK;
   }
 

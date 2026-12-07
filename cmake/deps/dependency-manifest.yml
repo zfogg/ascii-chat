@@ -101,6 +101,12 @@ dependencies:
     cache: "${ASCIICHAT_DEPS_CACHE_DIR}/openssl"
     target: asciichat-openssl
     role: target
+  rnp:
+    source: source-or-cache
+    version: "0.18.1"
+    cache: "${ASCIICHAT_DEPS_CACHE_DIR}/build/asciichat_rnp"
+    target: asciichat-rnp
+    role: target
   systemd:
     source: system-or-cache
     version: module-defined

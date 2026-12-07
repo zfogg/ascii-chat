@@ -421,6 +421,13 @@ export interface ClientSessionBinding extends ClassHandle {
 
 export type KeyInput = Uint8Array;
 
+export type OpenPgpMetadataResult = {
+  code: number;
+  fingerprint?: string;
+  keyId?: string;
+  userId?: string;
+};
+
 export type KeyParseResult = {
   code: number;
   bytes: Uint8Array;
@@ -593,6 +600,7 @@ interface EmbindModule {
     errorAction(_0: number): number;
   };
   KeyParserBinding: {
+    openpgpMetadata(_0: boolean, _1: KeyInput): OpenPgpMetadataResult;
     parse(_0: number, _1: boolean, _2: KeyInput): KeyParseResult;
     error(): string;
   };

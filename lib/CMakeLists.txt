@@ -492,7 +492,9 @@ target_compile_definitions(ascii-chat-crypto PRIVATE PCRE2_CODE_UNIT_WIDTH=8)
 target_link_libraries(ascii-chat-crypto PRIVATE asciichat-pcre2)
 
 # Add BearSSL (required crypto library)
-target_link_libraries(ascii-chat-crypto PRIVATE asciichat-bearssl)
+target_link_libraries(
+  ascii-chat-crypto
+  PRIVATE asciichat-bearssl asciichat-rnp asciichat-sqlite3)
 
 # Configure libsodium-bcrypt-pbkdf source files
 # These files need src/ directory in include path to find their own internal
@@ -971,7 +973,9 @@ if(BUILD_SHARED_LIBS AND NOT USE_MUSL)
   endif()
   target_link_libraries(
     ascii-chat-shared
-    PRIVATE asciichat-utf8proc asciichat-libflags asciichat-rnnoise)
+    PRIVATE
+      asciichat-utf8proc asciichat-libflags asciichat-rnnoise asciichat-rnp
+      asciichat-sqlite3)
   if(ASCIICHAT_ENABLE_UNITY_BUILDS)
     set_target_properties(ascii-chat-shared PROPERTIES UNITY_BUILD ON)
   endif()
@@ -1660,7 +1664,9 @@ target_link_libraries(
   INTERFACE
     asciichat-libplatform asciichat-utf8proc asciichat-icu asciichat-rnnoise)
 if(NOT EMSCRIPTEN)
-  target_link_libraries(ascii-chat-static INTERFACE asciichat-quic)
+  target_link_libraries(
+    ascii-chat-static
+    INTERFACE asciichat-quic asciichat-rnp)
 endif()
 
 # Link bundled dependencies (not available via package managers)

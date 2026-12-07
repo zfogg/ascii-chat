@@ -143,10 +143,31 @@ export function supportsOrderedRenderDimensions(): boolean {
 let wasmModule: ClientModule | null = null;
 let moduleLoading: Promise<void> | null = null;
 let keyParserWorker: Worker | null = null;
+let unlockedBrowserKeys: ReadonlySet<string> = new Set();
+const keyLockListeners = new Set<() => void>();
+
+export function subscribeBrowserKeyLocks(listener: () => void): () => void {
+  keyLockListeners.add(listener);
+  return () => keyLockListeners.delete(listener);
+}
+
+export function getUnlockedBrowserKeys(): ReadonlySet<string> {
+  return unlockedBrowserKeys;
+}
+
+function publishBrowserKeyLocks(next: ReadonlySet<string>): void {
+  unlockedBrowserKeys = next;
+  keyLockListeners.forEach((listener) => listener());
+}
 let nextKeyParserRequestId = 1;
+interface ParsedBrowserKey {
+  bytes: Uint8Array;
+  comment?: string | undefined;
+  fingerprint?: string | undefined;
+}
 const pendingKeyParserRequests = new Map<
   number,
-  { resolve: (result: Uint8Array) => void; reject: (error: Error) => void }
+  { resolve: (result: ParsedBrowserKey) => void; reject: (error: Error) => void; unlockKey?: string | undefined }
 >();
 let clientInitialized = false;
 let clientSession: InstanceType<ClientModule["ClientSessionBinding"]> | null = null;
@@ -248,18 +269,40 @@ export async function configureClientCrypto(
     },
   );
 }
-/** Validate an OpenSSH or unencrypted OpenPGP Ed25519 private key with the shared C parsers. */
+export class BrowserKeyLockedError extends Error {
+  constructor() {
+    super("This OpenPGP private key is locked. Enter its passphrase in Crypto settings.");
+  }
+}
+
+export function forgetUnlockedBrowserKey(contents: string): void {
+  const key = contents.trim();
+  keyParserWorker?.postMessage({ kind: "gpg-private", contents, forget: true });
+  for (const [id, request] of pendingKeyParserRequests) {
+    if (request.unlockKey === key) {
+      pendingKeyParserRequests.delete(id);
+      request.reject(new BrowserKeyLockedError());
+    }
+  }
+  const keys = new Set(unlockedBrowserKeys);
+  if (keys.delete(key)) publishBrowserKeyLocks(keys);
+}
+
+/** Validate an OpenSSH or OpenPGP Ed25519 private key with the shared C parsers. */
 export async function validateSshPrivateKey(
   contents: string,
+  passphrase?: string,
 ): Promise<Uint8Array> {
+  if (passphrase !== undefined) return parseKeyInWorker("gpg-private", contents, passphrase);
   try {
     return await parseKeyInWorker("ssh-private", contents);
   } catch {
     try {
       return await parseKeyInWorker("gpg-private", contents);
     } catch (error) {
+      if (error instanceof BrowserKeyLockedError) throw error;
       throw new Error(
-        `Invalid private key; expected an OpenSSH or unencrypted OpenPGP Ed25519 private key: ${
+        `Invalid private key; expected an OpenSSH or OpenPGP Ed25519 private key: ${
           error instanceof Error ? error.message : String(error)
         }`,
         { cause: error },
@@ -272,11 +315,19 @@ export async function validateSshPrivateKey(
 export async function validateSshPublicKey(
   contents: string,
 ): Promise<Uint8Array> {
+  return (await parsePublicKey(contents)).bytes;
+}
+
+export function inspectPublicKey(contents: string): Promise<ParsedBrowserKey> {
+  return parsePublicKey(contents, true);
+}
+
+async function parsePublicKey(contents: string, inspect = false): Promise<ParsedBrowserKey> {
   try {
-    return await parseKeyInWorker("ssh-public", contents);
+    return await requestKeyInWorker("ssh-public", contents, inspect);
   } catch {
     try {
-      return await parseKeyInWorker("gpg-public", contents);
+      return await requestKeyInWorker("gpg-public", contents, inspect);
     } catch {
       for (const kind of ["ssh-private", "gpg-private"] as const) {
         try {
@@ -301,10 +352,20 @@ export async function validateSshPublicKey(
   }
 }
 
-function parseKeyInWorker(
+async function parseKeyInWorker(
   kind: "ssh-private" | "ssh-public" | "gpg-private" | "gpg-public",
   contents: string,
+  passphrase?: string,
 ): Promise<Uint8Array> {
+  return (await requestKeyInWorker(kind, contents, false, passphrase)).bytes;
+}
+
+function requestKeyInWorker(
+  kind: "ssh-private" | "ssh-public" | "gpg-private" | "gpg-public",
+  contents: string,
+  inspect = false,
+  passphrase?: string,
+): Promise<ParsedBrowserKey> {
   const worker = keyParserWorker
     ?? new Worker(new URL("./cryptoKeyParser.worker.ts", import.meta.url), {
       type: "module",
@@ -312,23 +373,50 @@ function parseKeyInWorker(
   keyParserWorker = worker;
   const id = nextKeyParserRequestId++;
   return new Promise((resolve, reject) => {
-    pendingKeyParserRequests.set(id, { resolve, reject });
+    pendingKeyParserRequests.set(id, {
+      resolve,
+      reject,
+      unlockKey: passphrase === undefined ? undefined : contents.trim(),
+    });
     worker.onmessage = (
       event: MessageEvent<{
         id: number;
         bytes?: ArrayBuffer;
         error?: string;
+        locked?: boolean;
+        unlocked?: string;
+        evicted?: string;
         frames?: BrowserErrorFrame[];
+        comment?: string;
+        fingerprint?: string;
       }>,
     ) => {
       const pending = pendingKeyParserRequests.get(event.data.id);
-      if (!pending) return;
+      if (event.data.evicted !== undefined) {
+        const keys = new Set(unlockedBrowserKeys);
+        if (keys.delete(event.data.evicted)) publishBrowserKeyLocks(keys);
+      }
+      if (!pending) {
+        if (event.data.bytes) new Uint8Array(event.data.bytes).fill(0);
+        return;
+      }
       pendingKeyParserRequests.delete(event.data.id);
-      if (event.data.error) {
+      if (event.data.locked) {
+        pending.reject(new BrowserKeyLockedError());
+      } else if (event.data.error) {
         // Failed parser attempts are expected while trying multiple key formats.
         pending.reject(new Error(event.data.error));
       } else if (event.data.bytes) {
-        pending.resolve(new Uint8Array(event.data.bytes));
+        if (event.data.unlocked !== undefined) {
+          const keys = new Set(unlockedBrowserKeys);
+          keys.add(event.data.unlocked);
+          publishBrowserKeyLocks(keys);
+        }
+        pending.resolve({
+          bytes: new Uint8Array(event.data.bytes),
+          comment: event.data.comment,
+          fingerprint: event.data.fingerprint,
+        });
       } else pending.reject(new Error("SSH key parser returned no result"));
     };
     worker.onerror = (event) => {
@@ -339,8 +427,9 @@ function parseKeyInWorker(
       pendingKeyParserRequests.clear();
       keyParserWorker?.terminate();
       keyParserWorker = null;
+      if (unlockedBrowserKeys.size) publishBrowserKeyLocks(new Set());
     };
-    worker.postMessage({ id, kind, contents });
+    worker.postMessage({ id, kind, contents, inspect, passphrase });
   });
 }
 

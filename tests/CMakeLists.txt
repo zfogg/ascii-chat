@@ -705,7 +705,7 @@ if(BUILD_TESTS)
   # the corresponding production entry points at link time.
   if(WIN32)
     target_link_options(unit_tests PRIVATE "LINKER:/FORCE:MULTIPLE")
-  elseif(UNIX)
+  elseif(UNIX AND NOT APPLE)
     target_link_options(unit_tests PRIVATE "-Wl,--allow-multiple-definition")
   endif()
   # Unit tests need internal symbols, so use the same production OBJECT
@@ -737,11 +737,16 @@ if(BUILD_TESTS)
       asciichat-ffmpeg
       asciichat-portaudio
       ${ASCIICHAT_LIBFLAGS_TARGET})
-  add_dependencies(unit_tests ${ASCII_CHAT_UNIFIED_BUILD_TARGET})
+  # The aggregate already links the application objects. Load only the
+  # dependency libraries from the compatibility target, so shared Debug
+  # builds do not register the same globals twice under AddressSanitizer.
+  get_target_property(_unit_dependencies ascii-chat-static
+                      INTERFACE_LINK_LIBRARIES)
+  list(REMOVE_ITEM _unit_dependencies ascii-chat-shared ascii-chat-static-lib)
   target_link_libraries(
     unit_tests
     PRIVATE
-      ascii-chat-static
+      ${_unit_dependencies}
       $<TARGET_OBJECTS:ascii-chat-util>
       $<TARGET_OBJECTS:ascii-chat-data-structures>
       $<TARGET_OBJECTS:ascii-chat-crypto>
@@ -774,12 +779,13 @@ if(BUILD_TESTS)
     target_link_options(unit_tests PRIVATE --coverage)
   endif()
   set(_catch2_test_dll_paths "${CMAKE_BINARY_DIR}/bin")
-  if(DEFINED ASCIICHAT_DEPS_CACHE_DIR)
-    list(
-      APPEND _catch2_test_dll_paths
-      "${ASCIICHAT_DEPS_CACHE_DIR}/quic-ngtcp2/lib"
-      "${ASCIICHAT_DEPS_CACHE_DIR}/quic-ngtcp2/crypto/ossl"
-      "${ASCIICHAT_DEPS_CACHE_DIR}/quic-nghttp3/lib")
+  if(WIN32)
+    foreach(_runtime IN ITEMS asciichat-ngtcp2 asciichat-ngtcp2-crypto
+            asciichat-nghttp3)
+      if(TARGET ${_runtime})
+        list(APPEND _catch2_test_dll_paths "$<TARGET_FILE_DIR:${_runtime}>")
+      endif()
+    endforeach()
   endif()
   if(DEFINED VCPKG_INSTALLED_DIR AND DEFINED VCPKG_TARGET_TRIPLET)
     list(APPEND _catch2_test_dll_paths

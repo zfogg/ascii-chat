@@ -127,8 +127,8 @@
               prompts
             </li>
             <li>
-              <b>GPG agent support</b> - Use gpg-agent for signing, no
-              passphrase prompts
+              <b>GPG agent support</b> - Use an existing gpg-agent for
+              agent-managed keys
             </li>
             <li>
               <b>GitHub/GitLab integration</b> - Fetch public keys automatically
@@ -251,9 +251,9 @@
             (ephemeral DH) &#x274C; Quick sessions, low-threat environments
             <b>Password</b> Shared secret &#x2705; Friends exchanging password
             out-of-band <b>SSH Keys</b> Key pinning &#x2705; Tech users with
-            existing SSH keys <b>GPG Keys</b> Key pinning + gpg-agent &#x2705;
-            GPG users, no passphrase prompts <b>GitHub/GitLab</b> Social proof +
-            keys &#x2705; Verify identity via public profiles
+            existing SSH keys <b>GPG Keys</b> Key pinning &#x2705; GnuPG users
+            with software or agent-managed keys <b>GitHub/GitLab</b> Social
+            proof + keys &#x2705; Verify identity via public profiles
             <b>Known Hosts</b> First-use trust &#x26A0;&#xFE0F; Like SSH -
             detect key changes <b>Whitelist</b> Pre-approved keys &#x2705;
             Private servers, access control
@@ -2014,11 +2014,9 @@ platform_pipe_close(pipe);</pre>
             <a class="permalink" href="#GPG_Key_Support">GPG Key Support</a>
           </h2>
           <p class="Pp">
-            ascii-chat supports <b>GPG Ed25519 keys</b> via gpg-agent
-            integration:
+            ascii-chat accepts usable Ed25519 signing keys from local GnuPG
+            stores and exported OpenPGP files.
           </p>
-          <p class="Pp"></p>
-          <p class="Pp"></p>
           <pre>
 # Server with GPG key (short key ID - 8 hex chars)
 ascii-chat server --key gpg:ABCD1234
@@ -2028,75 +2026,38 @@ ascii-chat server --key gpg:1234567890ABCDEF
 ascii-chat server --key gpg:1234567890ABCDEF1234567890ABCDEF12345678
 # Client verifying server GPG key
 ascii-chat client --server-key gpg:1234567890ABCDEF1234567890ABCDEF12345678</pre>
-          <p class="Pp"><b>Requirements:</b></p>
-          <ul class="Bl-bullet">
-            <li>gpg binary must be in PATH</li>
-            <li>GPG key must be Ed25519 (Curve 25519) type</li>
-            <li>gpg-agent must be running for signing operations</li>
-          </ul>
-          <p class="Pp"><b>Key ID formats:</b></p>
           <ul class="Bl-bullet">
             <li>
-              <b>Short key ID:</b> 8 hex characters (last 8 chars of
-              fingerprint)
+              Local identifiers accept an 8- or 16-digit hexadecimal key ID or a
+              full 40-digit fingerprint.
             </li>
             <li>
-              <b>Long key ID:</b> 16 hex characters (last 16 chars of
-              fingerprint)
+              RNP and OpenSSL import certificates and sign or verify detached
+              OpenPGP packets.
             </li>
             <li>
-              <b>Full fingerprint:</b> 40 hex characters (complete fingerprint)
-            </li>
-            <li>Optional 0x prefix is accepted for all formats</li>
-          </ul>
-          <p class="Pp"><b>How it works:</b></p>
-          <dl class="Bl-tag">
-            <dt>1.</dt>
-            <dd><b>Extract public key:</b> gpg --list-keys + keygrip lookup</dd>
-            <dt>2.</dt>
-            <dd>
-              <b>Get Ed25519 key:</b> Query gpg-agent via READKEY command
-              (Assuan protocol)
-            </dd>
-            <dt>3.</dt>
-            <dd>
-              <b>Sign challenges:</b> gpg-agent signs via PKSIGN command (no
-              passphrase prompt needed)
-            </dd>
-            <dt>4.</dt>
-            <dd>
-              <b>Verify signatures:</b> gpg --verify for deterministic Ed25519
-              signature verification
-            </dd>
-          </dl>
-          <p class="Pp"><b>Graceful fallback:</b></p>
-          <p class="Pp"></p>
-          <pre>ERROR: GPG key requested but 'gpg' command not found
-Install GPG:
-<br/>
-  Ubuntu/Debian: apt-get install gnupg
-<br/>
-  macOS: brew install gnupg
-<br/>
-  Arch: pacman -S gnupg
-Or use SSH keys: --key ~/.ssh/id_ed25519
-</pre>
-          <p class="Pp"><b>Code locations:</b></p>
-          <ul class="Bl-bullet">
-            <li>lib/crypto/gpg.h - GPG interface declarations</li>
-            <li>
-              lib/crypto/gpg.c - GPG protocol implementation and gpg-agent
-              communication
+              libsodium verifies raw Ed25519 challenge signatures over the
+              SHA-512 digest.
             </li>
             <li>
-              lib/crypto/keys/gpg_keys.c - GPG key parsing and Ed25519
-              extraction
+              Software keys can sign directly. Set <code
+              >ASCII_CHAT_KEY_PASSWORD</code> for protected software keys in
+              noninteractive use.
             </li>
             <li>
-              lib/crypto/keys/keys.c:167 - GPG key loading (keygrip stored for
-              agent signing)
+              Agent-managed keys use an existing gpg-agent over Assuan. Use
+              <code>ASCII_CHAT_GPG_AGENT_SOCKET</code> to override its endpoint.
+            </li>
+            <li>
+              On Windows, GnuPG home discovery checks <code>GNUPGHOME</code>,
+              then the per-user GnuPG <code>HomeDir</code> registry value, then
+              <code>%APPDATA%\gnupg</code>.
             </li>
           </ul>
+          <p class="Pp">
+            See <code>include/ascii-chat/crypto/gpg/</code> for the public API
+            and <code>lib/crypto/gpg/</code> for the implementation.
+          </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Known_Hosts_(IP-Based_TOFU)">
@@ -2539,8 +2500,7 @@ ascii-chat client --server-key gpg:897607FA43DC66F612710AF97FE90A79F2E80ED3
             <li>&#x2705; Forward secrecy: DH keys still ephemeral</li>
             <li>&#x2705; No shared secret: Public keys can be shared openly</li>
             <li>
-              &#x2705; GPG agent integration: No passphrase prompts during
-              signing
+              &#x2705; GPG agent integration: The agent manages its own prompts
             </li>
           </ul>
           <p class="Pp"><b>Verification flow:</b></p>
@@ -2625,8 +2585,8 @@ ascii-chat client --key gpg:897607FA43DC66F612710AF97FE90A79F2E80ED3 \
             </dd>
             <dt>2.</dt>
             <dd>
-              Imports all GPG keys using gpg --import (GitHub users often have
-              multiple keys)
+              Imports OpenPGP certificates in memory and retains certificates
+              with a usable Ed25519 signing key
             </dd>
             <dt>3.</dt>
             <dd>
@@ -5594,7 +5554,7 @@ target_link_libraries(ascii-chat-lib-crypto libsodium BearSSL)
             Argon2id, Ed25519)
           </li>
           <li>BearSSL - TLS for HTTPS key fetching</li>
-          <li>OpenSSL - System integration (gpg-agent communication)</li>
+          <li>OpenSSL - Cryptographic provider used by RNP</li>
           <li>libgpgme (optional) - GPG operations</li>
         </ul>
         <p class="Pp"><b>Testing:</b></p>

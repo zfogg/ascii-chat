@@ -101,6 +101,37 @@ endif()
 
 # Handle WASM/Emscripten builds - libsodium is built from source
 if(DEFINED EMSCRIPTEN)
+  set(LIBSODIUM_PREFIX "${ASCIICHAT_DEPS_CACHE_DIR}/build/libsodium")
+  file(MAKE_DIRECTORY "${LIBSODIUM_PREFIX}/include")
+  add_library(asciichat-libsodium STATIC IMPORTED GLOBAL)
+  set_target_properties(
+    asciichat-libsodium
+    PROPERTIES
+      IMPORTED_LOCATION "${LIBSODIUM_PREFIX}/lib/libsodium.a"
+      INTERFACE_INCLUDE_DIRECTORIES "${LIBSODIUM_PREFIX}/include")
+  set(_asciichat_libsodium_found TRUE)
+  set(_asciichat_libsodium_link asciichat-libsodium)
+  set(_asciichat_libsodium_include "${LIBSODIUM_PREFIX}/include")
+
+  if(
+    EXISTS
+    "${LIBSODIUM_PREFIX}/lib/libsodium.a"
+    AND
+    EXISTS
+    "${LIBSODIUM_PREFIX}/include/sodium.h"
+    AND
+    EXISTS
+    "${LIBSODIUM_PREFIX}/include/sodium/version.h")
+    file(
+      STRINGS "${LIBSODIUM_PREFIX}/include/sodium/version.h" _libsodium_version
+      REGEX "^#define SODIUM_VERSION_STRING "
+    )
+    if(_libsodium_version STREQUAL "#define SODIUM_VERSION_STRING \"1.0.20\"")
+      message(STATUS "Using cached WASM libsodium at ${LIBSODIUM_PREFIX}")
+      return()
+    endif()
+  endif()
+
   message(
     STATUS "Configuring ${BoldBlue}libsodium${ColorReset} from source (WASM)..."
   )
@@ -177,7 +208,6 @@ if(DEFINED EMSCRIPTEN)
         "${MSYS2_BASH_EXECUTABLE}" --noprofile --norc "${_libsodium_configure}")
   endif()
 
-  set(LIBSODIUM_PREFIX "${ASCIICHAT_DEPS_CACHE_DIR}/build/libsodium")
   set(LIBSODIUM_BUILD_DIR "${ASCIICHAT_DEPS_CACHE_DIR}/build/libsodium-build")
 
   externalproject_add(
@@ -208,18 +238,8 @@ if(DEFINED EMSCRIPTEN)
     LOG_INSTALL TRUE
     LOG_OUTPUT_ON_FAILURE TRUE)
 
-  file(MAKE_DIRECTORY "${LIBSODIUM_PREFIX}/include")
-  add_library(asciichat-libsodium STATIC IMPORTED GLOBAL)
-  set_target_properties(
-    asciichat-libsodium
-    PROPERTIES
-      IMPORTED_LOCATION "${LIBSODIUM_PREFIX}/lib/libsodium.a"
-      INTERFACE_INCLUDE_DIRECTORIES "${LIBSODIUM_PREFIX}/include")
   add_dependencies(asciichat-libsodium asciichat-libsodium-wasm)
 
-  set(_asciichat_libsodium_found TRUE)
-  set(_asciichat_libsodium_link asciichat-libsodium)
-  set(_asciichat_libsodium_include "${LIBSODIUM_PREFIX}/include")
   set(LIBSODIUM_BUILD_TARGET asciichat-libsodium-wasm)
 
   message(

@@ -22,7 +22,7 @@
  *       protocol design requiring fixed-size keys.
  *
  * @note GPG Support: GPG keys are parsed and converted to Ed25519/X25519
- * format. GPG agent support exists but is currently disabled.
+ * format. GnuPG agent support is available for agent-managed signing.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date October 2025
@@ -102,14 +102,10 @@ typedef struct {
  *
  * @note Ed25519 keys: 64 bytes (32-byte seed + 32-byte public key)
  * @note X25519 keys: 32 bytes (private scalar)
- * @note Agent support: Can use SSH agent or GPG agent for signing (keys stay in
- * agent)
- * @note GPG support: use_gpg_agent flag exists but GPG agent support is
- * currently disabled
- *
- * @warning GPG agent: use_gpg_agent flag exists but functionality is currently
- * disabled. Setting use_gpg_agent=true will not work until GPG support is
- * re-enabled.
+ * @note OpenPGP exports are loaded as Ed25519 key material. A local
+ * `gpg:` identity stores the signing key's public value and keygrip.
+ * Signing uses a reachable GnuPG agent or, when no agent is available,
+ * the native software key from the local GnuPG store.
  *
  * @ingroup keys
  */
@@ -122,8 +118,8 @@ typedef struct {
   } key;              /**< Private key data (union based on key type) */
   bool use_ssh_agent; /**< If true, use SSH agent for signing (key stays in
                          agent) */
-  bool use_gpg_agent; /**< If true, use GPG agent for signing (currently
-                         disabled) */
+  bool use_gpg_agent; /**< Resolve signing through the local OpenPGP store
+                         and its optional agent. */
   uint8_t public_key[CRYPTO_PUBLIC_KEY_SIZE]; /**< Ed25519 public key (for agent
                                                  mode or verification) */
   char key_comment[MAX_COMMENT_LEN];          /**< SSH key comment (for agent

@@ -18,7 +18,7 @@ COPY scripts/install-deps.sh /tmp/install-deps.sh
 
 # Set up locale and minimal prerequisites
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends locales curl wget git gpg ca-certificates lsb-release software-properties-common && \
+    apt-get install -y --no-install-recommends locales curl wget git ca-certificates lsb-release software-properties-common && \
     localedef -i en_US -f UTF-8 en_US.UTF-8
 
 # Run install-deps.sh

@@ -15,6 +15,7 @@
 #define CRYPTO_HTTPS_KEYS_KEY_IDS_COUNT 16
 #define CRYPTO_HTTPS_KEYS_LIST_OUTPUT_BUFFER_SIZE 4096
 
+#include "gpg/rnp_backend.h"
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/https_keys.h>
@@ -444,200 +445,95 @@ asciichat_error_t parse_gpg_keys_from_response(const char *response_text,
                                                char ***keys_out,
                                                size_t *num_keys,
                                                size_t max_keys) {
-  (void)max_keys;
-  if (!response_text || !keys_out || !num_keys) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters for GPG key parsing");
-    return ERROR_INVALID_PARAM;
-  }
+  if (!response_text || !response_len || !keys_out || !num_keys || !max_keys ||
+      max_keys > SIZE_MAX / sizeof(char *))
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid remote OpenPGP key data or output");
 
   *num_keys = 0;
   *keys_out = NULL;
-
-  // Check if this looks like a GPG key (starts with -----BEGIN PGP)
-  if (strncmp(response_text, "-----BEGIN PGP", 14) != 0) {
-    SET_ERRNO(ERROR_CRYPTO_KEY, "Response does not contain a valid GPG key");
-    return ERROR_CRYPTO_KEY;
-  }
-
-  // Write armored block to temp file
-  char temp_file[PLATFORM_MAX_PATH_LENGTH];
-  int fd = -1;
-  if (platform_create_temp_file(temp_file, sizeof(temp_file), "asc_gpg_import",
-                                &fd) != 0) {
+  rnp_ffi_t ffi = NULL;
+  rnp_identifier_iterator_t iterator = NULL;
+  defer(rnp_ffi_destroy(ffi));
+  defer(rnp_identifier_iterator_destroy(iterator));
+  if (rnp_ffi_create(&ffi, "GPG", "GPG"))
+    return SET_ERRNO(ERROR_CRYPTO_INIT,
+                     "Cannot initialize remote OpenPGP import");
+  asciichat_error_t rc = openpgp_import(ffi, response_text, response_len,
+                                        RNP_LOAD_SAVE_PUBLIC_KEYS);
+  if (rc != ASCIICHAT_OK)
+    return rc;
+  if (rnp_identifier_iterator_create(ffi, &iterator, "fingerprint"))
     return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Failed to create temp file for GPG import");
-  }
+                     "Cannot enumerate remote OpenPGP certificates");
 
-#ifdef _WIN32
-  // On Windows, platform_create_temp_file returns fd=-1, need to open
-  // separately
-  fd = platform_open("https_key_temp", temp_file, O_WRONLY | O_BINARY);
-  if (fd < 0) {
-    platform_delete_temp_file(temp_file);
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to open temp file for writing");
-  }
-#endif
-
-  ssize_t written = write(fd, response_text, (unsigned int)response_len);
-  close(fd);
-
-  if (written != (ssize_t)response_len) {
-    platform_unlink(temp_file);
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to write GPG key to temp file");
-  }
-
-  // Import the key using gpg --import
-  char import_cmd[BUFFER_SIZE_MEDIUM];
-  safe_snprintf(import_cmd, sizeof(import_cmd), "gpg --import '%s' 2>&1",
-                temp_file);
-  FILE *import_fp = NULL;
-  if (platform_popen("gpg_https_import", import_cmd, "r", &import_fp) !=
-          ASCIICHAT_OK ||
-      !import_fp) {
-    platform_unlink(temp_file);
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to run gpg --import");
-  }
-
-  char import_output[CRYPTO_HTTPS_KEYS_IMPORT_OUTPUT_BUFFER_SIZE];
-  size_t import_len =
-      fread(import_output, 1, sizeof(import_output) - 1, import_fp);
-  import_output[import_len] = '\0';
-  platform_pclose(&import_fp);
-  platform_unlink(temp_file);
-
-  // Extract ALL key IDs from import output (format: "gpg: key KEYID: ...")
-  // GitHub often returns multiple keys in one armored block
-  const char *key_marker = "gpg: key ";
-  char key_ids[CRYPTO_HTTPS_KEYS_KEY_IDS_COUNT]
-              [GPG_KEY_ID_HEX_BUFFER_SIZE]; // Support up to 16 keys
-  size_t key_count = 0;
-
-  log_debug("GPG import output:\n%s", import_output);
-
-  char *search_pos = import_output;
-  while (key_count < 16) {
-    char *key_line = strstr(search_pos, key_marker);
-    if (!key_line)
-      break;
-
-    key_line += strlen(key_marker);
-    int i = 0;
-    while (i < 16 && key_line[i] != ':' && key_line[i] != ' ' &&
-           key_line[i] != '\n') {
-      key_ids[key_count][i] = key_line[i];
-      i++;
-    }
-    key_ids[key_count][i] = '\0';
-
-    if (i > 0) {
-      log_debug("Extracted GPG key ID #%zu: %s", key_count, key_ids[key_count]);
-      key_count++;
-    }
-    search_pos = key_line + i;
-  }
-
-  if (key_count == 0) {
+  size_t certificate_count = 0;
+  if (rnp_get_public_key_count(ffi, &certificate_count))
     return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Failed to extract any key IDs from GPG import output");
-  }
+                     "Cannot count remote OpenPGP certificates");
+  size_t capacity = certificate_count < max_keys ? certificate_count : max_keys;
+  if (!capacity)
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Response contains no OpenPGP certificates");
+  char **keys = SAFE_CALLOC(capacity, sizeof(*keys), char **);
+  if (!keys)
+    return SET_ERRNO(ERROR_MEMORY, "Cannot allocate remote OpenPGP key list");
 
-  log_debug("Total GPG keys extracted from import: %zu", key_count);
-
-  // Allocate array for results
-  *keys_out = SAFE_MALLOC(sizeof(char *) * key_count, char **);
-  if (!*keys_out) {
-    return SET_ERRNO(ERROR_MEMORY, "Failed to allocate GPG keys array");
-  }
-
-  // Process each key ID to get full fingerprint
-  size_t valid_keys = 0;
-  defer_named(release_keys, {
-    for (size_t i = 0; i < valid_keys; i++) {
-      SAFE_FREE((*keys_out)[i]);
+  size_t count = 0;
+  defer({
+    if (keys) {
+      for (size_t index = 0; index < count; index++)
+        SAFE_FREE(keys[index]);
+      SAFE_FREE(keys);
     }
-    SAFE_FREE(*keys_out);
-    *keys_out = NULL;
   });
-  for (size_t k = 0; k < key_count; k++) {
-    // Get full fingerprint from gpg --list-keys output
-    char list_cmd[BUFFER_SIZE_SMALL];
-    safe_snprintf(list_cmd, sizeof(list_cmd),
-                  "gpg --list-keys --with-colons --fingerprint "
-                  "'%s' " PLATFORM_SHELL_NULL_REDIRECT,
-                  key_ids[k]);
-    FILE *list_fp = NULL;
-    if (platform_popen("gpg_https_list", list_cmd, "r", &list_fp) !=
-            ASCIICHAT_OK ||
-        !list_fp) {
-      continue; // Skip this key if we can't list it
-    }
+  const char *fingerprint = NULL;
+  while (count < capacity &&
+         !rnp_identifier_iterator_next(iterator, &fingerprint) && fingerprint) {
+    rnp_key_handle_t primary = NULL;
+    rnp_key_handle_t signer = NULL;
+    rnp_output_t output = NULL;
+    defer(rnp_key_handle_destroy(primary));
+    defer(rnp_key_handle_destroy(signer));
+    defer(rnp_output_destroy(output));
+    bool is_primary = false;
+    if (rnp_locate_key(ffi, "fingerprint", fingerprint, &primary) || !primary ||
+        rnp_key_is_primary(primary, &is_primary) || !is_primary)
+      continue;
+    // RNP's default signing-key lookup requires secret material. Remote
+    // certificates only carry public keys, including their signing subkeys.
+    asciichat_errno_scope_t selection = errno_scope_begin();
+    rc = openpgp_find_key(ffi, fingerprint, false, &signer);
+    errno_scope_end(selection, ASCIICHAT_ERRNO_DISMISSED);
+    if (rc != ASCIICHAT_OK)
+      continue;
 
-    char list_output[CRYPTO_HTTPS_KEYS_LIST_OUTPUT_BUFFER_SIZE];
-    size_t list_len = fread(list_output, 1, sizeof(list_output) - 1, list_fp);
-    list_output[list_len] = '\0';
-    platform_pclose(&list_fp);
-
-    // Check if it contains an Ed25519 key (algorithm 22)
-    if (!strstr(list_output, ":22:") && !strstr(list_output, "ed25519")) {
-      continue; // Skip non-Ed25519 keys
-    }
-
-    // Extract full 40-character fingerprint from "fpr:" line
-    // Format: fpr:::::::::FINGERPRINT:
-    // The fingerprint is field 10 (after 9 colons)
-    char fingerprint[GPG_FINGERPRINT_HEX_BUFFER_SIZE] = {0};
-    const char *fpr_marker = "\nfpr:";
-    char *fpr_line = strstr(list_output, fpr_marker);
-    if (fpr_line) {
-      fpr_line += 1; // Skip the newline
-      // Count 9 colons from the start of the line
-      int colon_count = 0;
-      while (*fpr_line && colon_count < 9) {
-        if (*fpr_line == ':')
-          colon_count++;
-        fpr_line++;
-      }
-      // Now we should be at the start of the fingerprint
-      // Extract up to 40 hex characters
-      int fpr_len = 0;
-      while (fpr_len < 40 && fpr_line[fpr_len] && fpr_line[fpr_len] != ':' &&
-             fpr_line[fpr_len] != '\n') {
-        fingerprint[fpr_len] = fpr_line[fpr_len];
-        fpr_len++;
-      }
-      fingerprint[fpr_len] = '\0';
-    }
-
-    // If fingerprint extraction failed, use the short key ID
-    if (strlen(fingerprint) == 0) {
-      log_warn("Failed to extract fingerprint for key %s, using short key ID",
-               key_ids[k]);
-      SAFE_STRNCPY(fingerprint, key_ids[k], sizeof(fingerprint));
-    }
-
-    log_debug("Key %s -> fingerprint: %s (length: %zu)", key_ids[k],
-              fingerprint, strlen(fingerprint));
-
-    // Allocate and store this key in gpg:KEYID format
-    size_t gpg_key_len = strlen("gpg:") + strlen(fingerprint) + 1;
-    (*keys_out)[valid_keys] = SAFE_MALLOC(gpg_key_len, char *);
-    if (!(*keys_out)[valid_keys]) {
-      return SET_ERRNO(ERROR_MEMORY, "Failed to allocate GPG key string");
-    }
-
-    safe_snprintf((*keys_out)[valid_keys], gpg_key_len, "gpg:%s", fingerprint);
-    log_debug("Added valid Ed25519 key #%zu: %s", valid_keys,
-              (*keys_out)[valid_keys]);
-    valid_keys++;
+    uint8_t *encoded = NULL;
+    size_t encoded_len = 0;
+    if (rnp_output_to_memory(&output, OPENPGP_KEY_INPUT_LIMIT) ||
+        rnp_key_export(primary, output,
+                       RNP_KEY_EXPORT_PUBLIC | RNP_KEY_EXPORT_ARMORED |
+                           RNP_KEY_EXPORT_SUBKEYS) ||
+        rnp_output_memory_get_buf(output, &encoded, &encoded_len, false) ||
+        !encoded || !encoded_len)
+      return SET_ERRNO(ERROR_CRYPTO_KEY,
+                       "Cannot export remote OpenPGP certificate");
+    char *copy = SAFE_MALLOC(encoded_len + 1, char *);
+    if (!copy)
+      return SET_ERRNO(ERROR_MEMORY,
+                       "Cannot allocate remote OpenPGP certificate");
+    memcpy(copy, encoded, encoded_len);
+    copy[encoded_len] = '\0';
+    keys[count++] = copy;
   }
+  if (!count)
+    return SET_ERRNO(
+        ERROR_CRYPTO_KEY,
+        "Response contains no usable Ed25519 OpenPGP certificates");
 
-  if (valid_keys == 0) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "No valid Ed25519 keys found in imported GPG keys");
-  }
-
-  *num_keys = valid_keys;
-  defer_cancel(release_keys);
+  *keys_out = keys;
+  *num_keys = count;
+  keys = NULL;
   return ASCIICHAT_OK;
 }
 

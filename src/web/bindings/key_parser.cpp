@@ -11,6 +11,7 @@
 #include <emscripten/bind.h>
 extern "C" {
 #include "../common/errors.h"
+#include <ascii-chat/crypto/gpg/openpgp.h>
 #include <ascii-chat/network/browser/client.h>
 #include <ascii-chat/source_root.h>
 #include <ascii-chat/util/path.h>
@@ -24,6 +25,7 @@ extern "C" {
 
 EMSCRIPTEN_DECLARE_VAL_TYPE(KeyInput);
 EMSCRIPTEN_DECLARE_VAL_TYPE(KeyParseResult);
+EMSCRIPTEN_DECLARE_VAL_TYPE(OpenPgpMetadataResult);
 EMSCRIPTEN_DECLARE_VAL_TYPE(ErrorFrameResult);
 
 static emscripten::val frame_value(const asciichat_error_context_t &frame) {
@@ -46,6 +48,50 @@ static emscripten::val frame_value(const asciichat_error_context_t &frame) {
 
 class KeyParserBinding {
 public:
+  static OpenPgpMetadataResult openpgpMetadata(bool binary, KeyInput input) {
+    emscripten::val result = emscripten::val::object();
+    const size_t length = input["length"].as<size_t>();
+    if (!length || length > 1024 * 1024) {
+      result.set("code", static_cast<int>(
+                             SET_ERRNO(ERROR_INVALID_PARAM,
+                                       "Invalid OpenPGP certificate length")));
+      return OpenPgpMetadataResult(result);
+    }
+    std::vector<uint8_t> bytes(length + 1, 0);
+    emscripten::val(emscripten::typed_memory_view(length, bytes.data()))
+        .call<void>("set", input);
+
+    uint8_t *decoded = nullptr;
+    size_t packet_length = length;
+    asciichat_error_t code = ASCIICHAT_OK;
+    if (!binary) {
+      code = openpgp_decode_public_armor(
+          reinterpret_cast<const char *>(bytes.data()), &decoded,
+          &packet_length);
+    }
+    uint8_t fingerprint[GPG_FINGERPRINT_SIZE];
+    char user_id[1024];
+    if (code == ASCIICHAT_OK) {
+      code = openpgp_read_public_metadata(binary ? bytes.data() : decoded,
+                                          packet_length, fingerprint, user_id,
+                                          sizeof(user_id));
+    }
+    if (decoded)
+      SAFE_FREE(decoded);
+    result.set("code", static_cast<int>(code));
+    if (code == ASCIICHAT_OK) {
+      char fingerprint_hex[2 * GPG_FINGERPRINT_SIZE + 1];
+      sodium_bin2hex(fingerprint_hex, sizeof(fingerprint_hex), fingerprint,
+                     sizeof(fingerprint));
+      result.set("fingerprint", std::string(fingerprint_hex));
+      result.set("keyId",
+                 std::string(fingerprint_hex +
+                             2 * (GPG_FINGERPRINT_SIZE - GPG_KEY_ID_SIZE)));
+      result.set("userId", std::string(user_id));
+    }
+    return OpenPgpMetadataResult(result);
+  }
+
   static KeyParseResult parse(int kind, bool binary, KeyInput input) {
     const asciichat_errno_scope_t checkpoint = errno_checkpoint();
     const size_t length = input["length"].as<size_t>();
@@ -148,10 +194,14 @@ EMSCRIPTEN_BINDINGS(ascii_chat_key_parser) {
   emscripten::register_type<KeyParseResult>(
       "KeyParseResult",
       "{ code: number; bytes: Uint8Array; frames: ErrorFrameResult[] }");
+  emscripten::register_type<OpenPgpMetadataResult>(
+      "OpenPgpMetadataResult", "{ code: number; fingerprint?: string; keyId?: "
+                               "string; userId?: string }");
   emscripten::register_type<ErrorFrameResult>(
       "ErrorFrameResult", "{ code: number; message: string; file: string; "
                           "fullFile: string; function: string; line: number }");
   emscripten::class_<KeyParserBinding>("KeyParserBinding")
+      .class_function("openpgpMetadata", &KeyParserBinding::openpgpMetadata)
       .class_function("parse", &KeyParserBinding::parse)
       .class_function("error", &KeyParserBinding::error);
   emscripten::class_<ErrorBinding>("ErrorBinding")

@@ -541,16 +541,12 @@ Long key fingerprint
 .B 40 characters
 Full key fingerprint
 .
-.SS Requirements
-.TP
-.B gpg
-Requires the
-.B gpg
-command-line tool to be installed and available in PATH
+.SS OpenPGP key storage
+ascii-chat reads local OpenPGP keyrings and imports key files in process.
 .TP
 .B gpg-agent
-For encrypted keys, requires GPG Agent for passphrase management (recommended
-over prompting)
+Signing with agent-managed keys uses an existing gpg-agent socket.
+Set ASCII_CHAT_GPG_AGENT_SOCKET to select a specific socket.
 .
 .SS Usage
 .TP
@@ -574,9 +570,7 @@ Zachary Fogg <me@zfo.gg>
 .BR ssh-keygen (1),
 .BR ssh-agent (1),
 .BR ssh-keyscan (1),
-.BR gpg (1),
-.BR gpg-agent (1),
-.BR gpgconf (1)
+.BR gpg-agent (1)
 .PP
 Project homepage: https://ascii-chat.com
 .PP
