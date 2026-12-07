@@ -48,6 +48,8 @@ encoder = subprocess.Popen(
     stdin=subprocess.PIPE,
 )
 count = 0
+pipe = encoder.stdin
+assert pipe is not None
 try:
     for a, b in zip(render.frames(args.left, font), render.frames(args.right, font)):
         canvas = Image.new("RGB", (1600, 680), "#111318")
@@ -58,12 +60,12 @@ try:
         draw.text((816, 8), "Experimental glyph matching", font=label, fill="white")
         if count == 48:
             canvas.save(output.with_suffix(".png"))
-        encoder.stdin.write(canvas.tobytes())
+        pipe.write(canvas.tobytes())
         count += 1
         if count % 40 == 0:
             print(f"rendered {count} frames", flush=True)
 finally:
-    encoder.stdin.close()
+    pipe.close()
     code = encoder.wait()
 if code or count == 0:
     raise SystemExit(f"encoding failed: {code}, frames={count}")
