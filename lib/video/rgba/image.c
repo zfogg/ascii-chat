@@ -10,6 +10,7 @@
  * @{
  */
 
+#include <stdckdint.h>
 #include <limits.h>
 #include <math.h>
 #include <stdbool.h>
@@ -71,19 +72,16 @@ void image_clear(image_t *p) {
     SET_ERRNO(ERROR_INVALID_PARAM, "p or p->pixels is NULL");
     return;
   }
-  // Check for integer overflow before multiplication.
-  unsigned long w_ul = (unsigned long)p->w;
-  unsigned long h_ul = (unsigned long)p->h;
-  if (w_ul > 0 && h_ul > ULONG_MAX / w_ul) {
+  unsigned long pixel_count;
+  if (ckd_mul(&pixel_count, (unsigned long)p->w, (unsigned long)p->h)) {
     SET_ERRNO(ERROR_INVALID_PARAM, "dimensions overflow: %d x %d", p->w, p->h);
     return;
   }
-  unsigned long pixel_count = w_ul * h_ul;
-  if (pixel_count > ULONG_MAX / sizeof(rgb_pixel_t)) {
+  unsigned long clear_size;
+  if (ckd_mul(&clear_size, pixel_count, sizeof(rgb_pixel_t))) {
     SET_ERRNO(ERROR_INVALID_PARAM, "buffer size overflow");
     return;
   }
-  size_t clear_size = pixel_count * sizeof(rgb_pixel_t);
   SAFE_MEMSET(p->pixels, clear_size, 0, clear_size);
 }
 

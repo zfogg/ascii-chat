@@ -140,6 +140,7 @@
 #define SERVER_STREAM_ASCII_BUFFER_SIZE 100
 
 #include <ascii-chat/debug/named.h>
+#include <stdckdint.h>
 #include <float.h>
 #include <libplatform/atomic.h>
 #include <math.h>
@@ -965,16 +966,11 @@ static void update_video_upload_targets(image_source_t *sources,
   atomic_flag_clear_explicit(&updating, memory_order_release);
 }
 
-/* FNV-1a intentionally wraps at 64 bits; keep that defined hash operation
- * out of integer-overflow sanitizer diagnostics. */
-#if defined(__clang__)
-__attribute__((no_sanitize("unsigned-integer-overflow")))
-#endif
+// The client ID hash intentionally keeps the low 64 bits of each product.
 static uint64_t hash_client_id(const char *client_id) {
   uint64_t hash = 1469598103934665603ULL;
   for (const unsigned char *p = (const unsigned char *)client_id; *p; ++p) {
-    hash ^= *p;
-    hash *= 1099511628211ULL;
+    (void)ckd_mul(&hash, hash ^ *p, UINT64_C(1099511628211));
   }
   return hash ? hash : 1;
 }

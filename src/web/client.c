@@ -13,6 +13,7 @@
 #include <ascii-chat/network/compression.h>
 #include <ascii-chat/network/crc32.h>
 #include <ascii-chat/version.h>
+#include <stdckdint.h>
 #include <emscripten.h>
 #include <string.h>
 
@@ -860,9 +861,9 @@ int client_encrypt_packet(const uint8_t *plaintext, size_t plaintext_len,
   }
 
   const size_t overhead = 32 + CRYPTO_NONCE_SIZE + CRYPTO_MAC_SIZE;
-  if (!plaintext || !ciphertext || !out_len ||
-      plaintext_len > SIZE_MAX - overhead ||
-      ciphertext_size < plaintext_len + overhead) {
+  size_t required_size;
+  if (!plaintext || !ciphertext || !out_len || ckd_add(&required_size, plaintext_len, overhead) ||
+      ciphertext_size < required_size) {
     SET_ERRNO(ERROR_INVALID_PARAM,
               "Invalid client encryption buffers or lengths");
     return -1;

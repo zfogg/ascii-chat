@@ -11,6 +11,7 @@
  * @{
  */
 
+#include <stdckdint.h>
 #include <emscripten.h>
 #include <stdlib.h>
 #include <string.h>
@@ -179,7 +180,7 @@ char *mirror_convert_frame(mirror_render_context_t *context, uint8_t *rgba_data,
         (const unsigned char *)GET_OPTION(palette_custom);
     while (*character) {
       palette_hash ^= *character++;
-      palette_hash *= UINT64_C(1099511628211);
+      (void)ckd_mul(&palette_hash, palette_hash, UINT64_C(1099511628211));
     }
   }
 

@@ -17,6 +17,7 @@
 #include <ascii-chat/util/utf8.h>
 #include <ascii-chat/video/anim/digital_rain.h>
 #include <ascii-chat/video/rgba/color_filter.h>
+#include <stdckdint.h>
 #include <math.h>
 #include <recast/defer.h>
 #include <stdio.h>
@@ -438,9 +439,9 @@ char *digital_rain_render_at(digital_rain_t *rain, const char *frame,
                                    &rain->color_b);
 
   size_t input_len = strlen(frame);
-  if (input_len > (SIZE_MAX - 1024) / 48)
+  size_t output_capacity;
+  if (ckd_mul(&output_capacity, input_len, 48) || ckd_add(&output_capacity, output_capacity, 1024))
     return NULL;
-  size_t output_capacity = input_len * 48 + 1024;
   char *output = SAFE_MALLOC(output_capacity, char *);
   if (!output)
     return NULL;

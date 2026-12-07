@@ -44,10 +44,12 @@ function(configure_tomlc17)
     "${DEP_DIR}"
     PATCH_FILE
     "${PATCHES_DIR}/tomlc17-0-fix-align8-overflow.patch"
+    UPGRADE_FILE
+    "${PATCHES_DIR}/tomlc17-upgrade-checked-align8.patch"
     PATCH_NUM
     0
     DESCRIPTION
-    "Fix align8 integer overflow"
+    "Use checked arithmetic for align8"
     ASSUME_UNCHANGED
     src/tomlc17.c)
 

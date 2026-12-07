@@ -32,7 +32,7 @@ static bool valid_sgr(const uint32_t *p, size_t n, bool *neutral) {
       unsigned count = p[i] == 2 ? 3 : p[i] == 5 ? 1 : 0;
       if (!count || count > n - i - 1)
         return false;
-      while (count--)
+      for (; count; --count)
         if (p[++i] > 255)
           return false;
     } else if (!(v <= 9 || (v >= 22 && v <= 29) || (v >= 30 && v <= 37) ||

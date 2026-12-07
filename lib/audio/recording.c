@@ -11,6 +11,7 @@
 #include <ascii-chat/audio/recording.h>
 #include <ascii-chat/common/sync.h>
 #include <libplatform/memory.h>
+#include <stdckdint.h>
 #include <math.h>
 #include <stdatomic.h>
 #include <string.h>
@@ -121,22 +122,21 @@ void audio_recording_submit(audio_recording_source_t source,
     position = recording->read_position;
     if (position % recording->channels) {
       uint64_t padding = recording->channels - position % recording->channels;
-      if (position > UINT64_MAX - padding) {
+      if (ckd_add(&position, position, padding)) {
         static_mutex_unlock(&recording_mutex);
         return;
       }
-      position += padding;
     }
   }
-  if (position > UINT64_MAX - (recording->channels - 1) ||
-      count > UINT64_MAX - position - (recording->channels - 1)) {
+  uint64_t end, rounded_limit;
+  if (ckd_add(&end, position, count) || ckd_add(&rounded_limit, end, recording->channels - 1)) {
     static_mutex_unlock(&recording_mutex);
     return;
   }
   recording->source_started[source] = true;
   // Each submission starts at channel zero. An incomplete final frame leaves
   // its missing channels silent rather than shifting the next submission.
-  recording->source_position[source] = position + count;
+  recording->source_position[source] = end;
   if (recording->source_position[source] % recording->channels)
     recording->source_position[source] +=
         recording->channels -

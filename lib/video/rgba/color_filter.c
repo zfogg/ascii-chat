@@ -18,6 +18,7 @@
 #include <ascii-chat/util/string.h>
 #include <ascii-chat/video/anim/controller.h>
 #include <ascii-chat/video/rgba/color_filter.h>
+#include <stdckdint.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -410,11 +411,11 @@ char *rainbow_render_ansi_at(const char *ansi_string, float time_seconds) {
     replacements++;
     scan = end + 1;
   }
-  if (input_len == SIZE_MAX ||
-      replacements > (SIZE_MAX - input_len - 1) / rainbow_code_len)
+  size_t size;
+  if (ckd_mul(&size, replacements, rainbow_code_len) || ckd_add(&size, size, input_len) ||
+      ckd_add(&size, size, 1))
     return NULL;
-  char *new_result =
-      SAFE_MALLOC(input_len + replacements * rainbow_code_len + 1, char *);
+  char *new_result = SAFE_MALLOC(size, char *);
   if (!new_result) {
     return NULL;
   }

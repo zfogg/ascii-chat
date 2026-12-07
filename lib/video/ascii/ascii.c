@@ -19,6 +19,7 @@
 
 #include <ascii-chat/ui/frame_buffer.h>
 #include <ascii-chat/util/utf8.h>
+#include <stdckdint.h>
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -538,13 +539,13 @@ char *ascii_convert_with_buffers_stabilized(
     for (size_t i = 0; i < sizeof(values) / sizeof(values[0]); ++i) {
       configuration ^= values[i];
       // FNV multiplication intentionally wraps modulo 2^64.
-      configuration *= 1099511628211ULL;
+      (void)ckd_mul(&configuration, configuration, UINT64_C(1099511628211));
     }
     if (palette_chars) {
       for (const unsigned char *p = (const unsigned char *)palette_chars; *p;
            ++p) {
         configuration ^= *p;
-        configuration *= 1099511628211ULL;
+        (void)ckd_mul(&configuration, configuration, UINT64_C(1099511628211));
       }
     }
     size_t history_height =

@@ -17,6 +17,7 @@
 #include <ascii-chat/common.h>
 #include <ascii-chat/debug/named.h>
 #include <ascii-chat/video/h265/encoder.h>
+#include <stdckdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -40,7 +41,8 @@ h265_client_context_t *h265_client_context_create(uint16_t width,
     SET_ERRNO(ERROR_MEDIA_INIT, "Frame dimensions must be non-zero");
     return NULL;
   }
-  if ((size_t)width * height > SIZE_MAX / 3) {
+  size_t rgb_size;
+  if (ckd_mul(&rgb_size, width, height) || ckd_mul(&rgb_size, rgb_size, 3)) {
     SET_ERRNO(ERROR_MEDIA_INIT,
               "RGB frame dimensions exceed addressable storage");
     return NULL;

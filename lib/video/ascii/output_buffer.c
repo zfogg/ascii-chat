@@ -14,6 +14,7 @@
 #define VIDEO_ASCII_OUTPUT_BUFFER_TMP_BUFFER_SIZE 10
 
 #include <ascii-chat/common.h>
+#include <stdckdint.h>
 #include <ascii-chat/video/ascii/common.h>
 #include <ascii-chat/video/ascii/output_buffer.h>
 #include <ascii-chat/video/ascii/sgr.h>
@@ -32,19 +33,18 @@
 void ob_reserve(outbuf_t *ob, size_t need) {
   if (!ob)
     return;
-  if (need > SIZE_MAX - ob->len)
+  size_t required;
+  if (ckd_add(&required, ob->len, need))
     FATAL(ERROR_MEMORY, "Output buffer size overflow");
-  size_t required = ob->len + need;
   if (ob->cap && required <= ob->cap)
     return;
   size_t capacity = ob->cap ? ob->cap : 4096;
   while (capacity < required) {
     size_t increment = capacity / 2 + 1;
-    if (capacity > SIZE_MAX - increment) {
+    if (ckd_add(&capacity, capacity, increment)) {
       capacity = required;
       break;
     }
-    capacity += increment;
   }
   ob->buf = SAFE_REALLOC(ob->buf, capacity, char *);
   ob->cap = capacity;
