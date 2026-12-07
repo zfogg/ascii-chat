@@ -63,6 +63,71 @@
  * hold the detected language through a phrase. Show the original spoken
  * language by default.
  *
+ * @section live_captions_media Media and mirror
+ *
+ * yt-dlp resolves playable streams and FFmpeg decodes them. Tap the media
+ * worker's existing PCM before it is mixed with the microphone, played,
+ * or sent over Opus. This covers separate audio URLs, local files, and
+ * direct streams without reopening the input. An existing subtitle track
+ * in the desired language can bypass recognition once subtitle ingestion
+ * is supported.
+ *
+ * Mirror uses local audio. Follow the existing auto, mic, media, and both
+ * capture policies. Start the audio path on demand for captions, including
+ * webcam-only mirror. When both inputs are selected, keep mic and media
+ * identifiable before mixing. Track playback generations so a seek, loop,
+ * or committed source change cannot publish outdated results. Carry media
+ * PTS with decoded blocks and suspend media caption advancement on pause.
+ *
+ * @section live_captions_recording Recording and FFmpeg
+ *
+ * Keep the live toggle independent of recorded subtitles. Offer a timed
+ * SRT sidecar for named video exports first. Transcribe the audio the
+ * recorder actually encodes, including the local mic, media, and remote
+ * call audio selected for that recording. Map each cue to the recording
+ * sample clock and first-frame epoch. Speech that ends before a pause
+ * should be finalized with its original timestamps. A media seek changes
+ * input time while the recording timeline advances monotonically. Drain
+ * the last cue at EOF and allow a finite export to finish transcription
+ * after capture ends rather than discard speech to keep up with playback.
+ *
+ * A selectable subtitle track can be added in a final muxing pass for
+ * supported containers. Burn-in needs delayed frames or a second pass
+ * plus font coverage and shaping for supported scripts. A still image
+ * or GIF cannot carry a timed subtitle track. Binary stdout can use a
+ * separately requested subtitle path.
+ *
+ * FFmpeg's optional [whisper filter](https://ffmpeg.org/ffmpeg-filters.html#whisper)
+ * can produce SRT from a completed recording and is a baseline for batch
+ * quality. It requires an FFmpeg build with whisper.cpp enabled and a
+ * separate model file. It processes queued chunks or speech segments and
+ * runs inference inline in its graph. Reducing its queue trades away
+ * context, and the filter does not publish stabilized overlapping
+ * hypotheses. Use direct whisper.cpp calls for the live path and share
+ * model management between live and exported captions. Keep FFmpeg for
+ * media decoding, resampling, and encoding or muxing.
+ *
+ * @section live_captions_browser Browser and WebAssembly
+ *
+ * Build whisper.cpp and ggml into a dedicated WASM module and lazy-load
+ * it in a Web Worker. On request, fetch the versioned weights as a
+ * separate asset, verify their hash, and cache them in browser storage.
+ * Copy the bytes to temporary WASM linear memory and initialize Whisper
+ * with [its buffer API](https://github.com/ggml-org/whisper.cpp/blob/master/include/whisper.h).
+ * Release staging memory once initialization finishes. Keep the model
+ * context and reusable PCM workspace in the worker. Measure peak init
+ * memory as well as per-update inference time.
+ *
+ * Feed calls after browser Opus decoding and before speaker gain. Feed
+ * mirror from the browser media audio tap. Run work off the UI thread
+ * and AudioWorklet. Host model assets same-origin for cross-origin
+ * isolation, and check availability of shared memory for threaded builds.
+ * Choose the browser model and thread budget from benchmarks. Browser
+ * recording captures a canvas, so export a sidecar or composite text into
+ * the recorded canvas. Native yt-dlp extraction remains a separate input
+ * adapter from the browser's media pipeline.
+ *
+
  * @section live_captions_validation Validation
  *
  * Measure speech-to-first-caption and word-end-to-display latency while a
