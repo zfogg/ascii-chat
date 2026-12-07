@@ -778,7 +778,8 @@ void handle_pong_packet(client_info_t *client, const void *data, size_t len) {
  * @see framebuffer_write_multi_frame() For buffer storage implementation
  * @see create_mixed_ascii_frame_for_client() For frame consumption
  */
-void handle_image_frame_packet(client_info_t *client, void *data, size_t len) {
+void handle_image_frame_packet(client_info_t *client, const void *data,
+                               size_t len) {
   // Handle incoming image data from client
   // New format:
   // [width:4][height:4][compressed_flag:4][data_size:4][rgb_data:data_size] Old
@@ -837,7 +838,8 @@ void handle_image_frame_packet(client_info_t *client, void *data, size_t len) {
   // Parse image dimensions (use memcpy to avoid unaligned access)
   uint32_t img_width_net, img_height_net;
   memcpy(&img_width_net, data, sizeof(uint32_t));
-  memcpy(&img_height_net, (char *)data + sizeof(uint32_t), sizeof(uint32_t));
+  memcpy(&img_height_net, (const char *)data + sizeof(uint32_t),
+         sizeof(uint32_t));
   uint32_t img_width = NET_TO_HOST_U32(img_width_net);
   uint32_t img_height = NET_TO_HOST_U32(img_height_net);
 
@@ -895,9 +897,9 @@ void handle_image_frame_packet(client_info_t *client, void *data, size_t len) {
     return;
   }
 
-  void *rgb_data = (char *)data + FRAME_HEADER_SIZE_LEGACY;
+  const unsigned char *rgb_data =
+      (const unsigned char *)data + FRAME_HEADER_SIZE_LEGACY;
   size_t rgb_data_size = rgb_size;
-  bool needs_free = false;
 
   if (client->incoming_video_buffer) {
     size_t old_packet_size = FRAME_HEADER_SIZE_LEGACY + rgb_data_size;
@@ -917,9 +919,6 @@ void handle_image_frame_packet(client_info_t *client, void *data, size_t len) {
       asciichat_error_t overflow_check =
           frame_check_size_overflow(FRAME_HEADER_SIZE_LEGACY, rgb_data_size);
       if (overflow_check != ASCIICHAT_OK) {
-        if (needs_free && rgb_data) {
-          SAFE_FREE(rgb_data);
-        }
         disconnect_client_for_bad_data(
             client, "IMAGE_FRAME size overflow while repacking");
         return;
@@ -943,8 +942,8 @@ void handle_image_frame_packet(client_info_t *client, void *data, size_t len) {
       // DEBUG: Compute hash of incoming RGB data to detect duplicates
       uint32_t incoming_rgb_hash = 0;
       for (size_t i = 0; i < rgb_data_size && i < 1000; i++) {
-        incoming_rgb_hash = (uint32_t)((uint64_t)incoming_rgb_hash * 31 +
-                                       ((unsigned char *)rgb_data)[i]);
+        incoming_rgb_hash =
+            (uint32_t)((uint64_t)incoming_rgb_hash * 31 + rgb_data[i]);
       }
 
       // Per-client hash tracking (not static!) to avoid cross-client
@@ -985,11 +984,6 @@ void handle_image_frame_packet(client_info_t *client, void *data, size_t len) {
       log_debug("Client %s: ignoring video packet during shutdown",
                 client->client_id);
     }
-  }
-
-  // Clean up decompressed data if allocated
-  if (needs_free && rgb_data) {
-    SAFE_FREE(rgb_data);
   }
 }
 
