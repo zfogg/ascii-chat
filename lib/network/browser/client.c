@@ -672,7 +672,8 @@ int browser_client_encrypt_packet(browser_transport_t *transport,
 
   const size_t overhead = 32 + CRYPTO_NONCE_SIZE + CRYPTO_MAC_SIZE;
   size_t required_size;
-  if (!plaintext || !ciphertext || !out_len || ckd_add(&required_size, plaintext_len, overhead) ||
+  if (!plaintext || !ciphertext || !out_len ||
+      ckd_add(&required_size, plaintext_len, overhead) ||
       ciphertext_size < required_size) {
     SET_ERRNO(ERROR_INVALID_PARAM,
               "Invalid client encryption buffers or lengths");

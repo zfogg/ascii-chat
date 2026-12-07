@@ -26,10 +26,10 @@
 #include <ascii-chat/util/time.h>
 
 #include <ascii-chat/common/sync.h>
-#include <stdckdint.h>
 #include <inttypes.h>
 #include <libplatform/atomic.h>
 #include <libplatform/lifecycle.h>
+#include <stdckdint.h>
 #include <string.h>
 #include <time.h>
 

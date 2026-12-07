@@ -10,8 +10,8 @@
 
 #include <ascii-chat/util/random.h>
 #include <libplatform/time.h>
-#include <stdckdint.h>
 #include <stdatomic.h>
+#include <stdckdint.h>
 #include <string.h>
 
 static _Atomic uint64_t process_seed;

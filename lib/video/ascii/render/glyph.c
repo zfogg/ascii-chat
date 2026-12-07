@@ -270,13 +270,15 @@ typedef struct {
   uint8_t recent_way[GLYPH_MATCH_CACHE_SIZE / 2];
 } glyph_frame_cache_t;
 
-static size_t glyph_palette_candidates(const char *palette, int candidates[GLYPH_COUNT]) {
+static size_t glyph_palette_candidates(const char *palette,
+                                       int candidates[GLYPH_COUNT]) {
   bool allowed[GLYPH_COUNT] = {false};
   // Restrict the atlas to unique palette entries before scoring any cells.
   size_t candidate_count = 0;
   if (palette) {
     if (!ascii_glyph_palette_supported_impl(palette)) {
-      SET_ERRNO(ERROR_INVALID_PARAM, "Glyph palette contains an unsupported character");
+      SET_ERRNO(ERROR_INVALID_PARAM,
+                "Glyph palette contains an unsupported character");
       return 0;
     }
     for (const uint8_t *p = (const uint8_t *)palette; *p;) {
@@ -301,7 +303,8 @@ static size_t glyph_palette_candidates(const char *palette, int candidates[GLYPH
   return candidate_count;
 }
 
-static void glyph_atlas_prepare(glyph_atlas_t *atlas, const int candidates[GLYPH_COUNT]) {
+static void glyph_atlas_prepare(glyph_atlas_t *atlas,
+                                const int candidates[GLYPH_COUNT]) {
   const size_t candidate_count = atlas->count;
   // Precompute each mask's brightness and centered shape for correlation.
   for (size_t c = 0; c < candidate_count; ++c) {
@@ -309,22 +312,29 @@ static void glyph_atlas_prepare(glyph_atlas_t *atlas, const int candidates[GLYPH
     glyph_candidate_t *glyph = &atlas->glyphs[c];
     glyph->key = glyph_key(g);
     uint8_t generated_mask[16];
-    const uint8_t *mask = g < GLYPH_ASCII_COUNT ? glyph_masks[g] : generated_mask;
+    const uint8_t *mask =
+        g < GLYPH_ASCII_COUNT ? glyph_masks[g] : generated_mask;
     const bool braille = g >= GLYPH_BRAILLE_START;
     if (g >= GLYPH_ASCII_COUNT && !braille)
       glyph_block_mask(g - GLYPH_ASCII_COUNT, generated_mask);
     glyph->fine_mean = 0;
     for (int i = 0; i < 64; ++i) {
-      glyph->fine[i] = braille                 ? glyph_braille_pixel((unsigned)(g - GLYPH_BRAILLE_START), i % 8, i / 8)
-                       : g < GLYPH_ASCII_COUNT ? glyph_masks_fine[g][i]
-                                               : glyph_block_pixel(g - GLYPH_ASCII_COUNT, i % 8, i / 8);
+      glyph->fine[i] =
+          braille ? glyph_braille_pixel((unsigned)(g - GLYPH_BRAILLE_START),
+                                        i % 8, i / 8)
+          : g < GLYPH_ASCII_COUNT
+              ? glyph_masks_fine[g][i]
+              : glyph_block_pixel(g - GLYPH_ASCII_COUNT, i % 8, i / 8);
       glyph->fine_mean += glyph->fine[i];
     }
     if (braille) {
       for (int y = 0; y < 4; ++y) {
         for (int x = 0; x < 4; ++x) {
           const int i = y * 16 + x * 2;
-          generated_mask[y * 4 + x] = (uint8_t)((glyph->fine[i] + glyph->fine[i + 1] + glyph->fine[i + 8] + glyph->fine[i + 9]) / 4);
+          generated_mask[y * 4 + x] =
+              (uint8_t)((glyph->fine[i] + glyph->fine[i + 1] +
+                         glyph->fine[i + 8] + glyph->fine[i + 9]) /
+                        4);
         }
       }
     }
@@ -351,7 +361,10 @@ static void glyph_atlas_prepare(glyph_atlas_t *atlas, const int candidates[GLYPH
     int mean = glyph->sum / 16;
     // A full Braille cell has gaps between the dots. Give it the top tone
     // while keeping those gaps in the fine shape mask.
-    glyph->tone = glyph->sum * 255 / (braille ? 16 * 127 : g < GLYPH_ASCII_COUNT ? GLYPH_MASK_MAX_SUM : 16 * 255);
+    glyph->tone = glyph->sum * 255 /
+                  (braille                 ? 16 * 127
+                   : g < GLYPH_ASCII_COUNT ? GLYPH_MASK_MAX_SUM
+                                           : 16 * 255);
     for (int i = 0; i < 16; ++i) {
       glyph->centered[i] = (int16_t)((int)mask[i] - mean);
       glyph->energy += glyph->centered[i] * glyph->centered[i];
@@ -361,7 +374,8 @@ static void glyph_atlas_prepare(glyph_atlas_t *atlas, const int candidates[GLYPH
   // reject distant candidates sooner. Canonical indices still break ties.
   for (size_t c = 0; c < candidate_count; ++c) {
     size_t position = c;
-    while (position && atlas->glyphs[atlas->tone_order[position - 1]].tone > atlas->glyphs[c].tone) {
+    while (position && atlas->glyphs[atlas->tone_order[position - 1]].tone >
+                           atlas->glyphs[c].tone) {
       atlas->tone_order[position] = atlas->tone_order[position - 1];
       --position;
     }
@@ -369,13 +383,15 @@ static void glyph_atlas_prepare(glyph_atlas_t *atlas, const int candidates[GLYPH
   }
   size_t position = 0;
   for (int tone = 0; tone < 256; ++tone) {
-    while (position < candidate_count && atlas->glyphs[atlas->tone_order[position]].tone < tone)
+    while (position < candidate_count &&
+           atlas->glyphs[atlas->tone_order[position]].tone < tone)
       ++position;
     atlas->tone_start[tone] = position;
   }
 }
 
-static void glyph_sample_cell(const rgb_pixel_t *pixels, size_t stride, ascii_color_t mode, glyph_cell_t *cell) {
+static void glyph_sample_cell(const rgb_pixel_t *pixels, size_t stride,
+                              ascii_color_t mode, glyph_cell_t *cell) {
   rgb_pixel_t row_colors[8];
   bool uniform_rows = true;
   for (int sy = 0; uniform_rows && sy < 8; ++sy) {
@@ -407,10 +423,12 @@ static void glyph_sample_cell(const rgb_pixel_t *pixels, size_t stride, ascii_co
         blue = (a.b + b.b + c.b + d.b) / 4;
       }
       int i = sy * 4 + sx;
-      cell->patch[i] = (uint8_t)glyph_lift_luma((77 * red + 150 * green + 29 * blue) >> 8);
+      cell->patch[i] =
+          (uint8_t)glyph_lift_luma((77 * red + 150 * green + 29 * blue) >> 8);
       // FNV-1a uses the low 64 bits of the product. The cast explicitly
       // discards the overflow flag returned by ckd_mul.
-      (void)ckd_mul(&patch_hash, patch_hash ^ cell->patch[i], UINT64_C(0x100000001b3));
+      (void)ckd_mul(&patch_hash, patch_hash ^ cell->patch[i],
+                    UINT64_C(0x100000001b3));
       cell->samples[0][i] = (int16_t)red;
       cell->samples[1][i] = (int16_t)green;
       cell->samples[2][i] = (int16_t)blue;
@@ -429,14 +447,21 @@ static void glyph_sample_cell(const rgb_pixel_t *pixels, size_t stride, ascii_co
   // Compare chromatic structure as well as luminance: red and green can
   // have the same brightness while forming a visible edge.
   for (int i = 0; i < 16; ++i) {
-    cell->chroma[0][i] = (int16_t)((cell->samples[0][i] - cell->samples[1][i]) - (cell->sums[0] - cell->sums[1]) / 16);
-    cell->chroma[1][i] = (int16_t)((cell->samples[2][i] - cell->samples[1][i]) - (cell->sums[2] - cell->sums[1]) / 16);
-    cell->chroma_energy += cell->chroma[0][i] * cell->chroma[0][i] + cell->chroma[1][i] * cell->chroma[1][i];
+    cell->chroma[0][i] = (int16_t)((cell->samples[0][i] - cell->samples[1][i]) -
+                                   (cell->sums[0] - cell->sums[1]) / 16);
+    cell->chroma[1][i] = (int16_t)((cell->samples[2][i] - cell->samples[1][i]) -
+                                   (cell->sums[2] - cell->sums[1]) / 16);
+    cell->chroma_energy += cell->chroma[0][i] * cell->chroma[0][i] +
+                           cell->chroma[1][i] * cell->chroma[1][i];
   }
   if (mode != ASCII_COLOR_NONE) {
     for (int sy = 0; sy < 8; ++sy) {
       const rgb_pixel_t *row = pixels + (size_t)sy * stride;
-      int luma = uniform_rows ? glyph_lift_luma((77 * row_colors[sy].r + 150 * row_colors[sy].g + 29 * row_colors[sy].b) >> 8) : 0;
+      int luma = uniform_rows ? glyph_lift_luma((77 * row_colors[sy].r +
+                                                 150 * row_colors[sy].g +
+                                                 29 * row_colors[sy].b) >>
+                                                8)
+                              : 0;
       for (int sx = 0; sx < 8; ++sx) {
         if (!uniform_rows) {
           rgb_pixel_t p = row[sx];
@@ -450,12 +475,15 @@ static void glyph_sample_cell(const rgb_pixel_t *pixels, size_t stride, ascii_co
   cell->uniform_rows = uniform_rows;
 }
 
-static glyph_fit_t glyph_score_cell(const glyph_atlas_t *atlas, const glyph_cell_t *cell, uint32_t previous_key, ascii_color_t mode) {
+static glyph_fit_t glyph_score_cell(const glyph_atlas_t *atlas,
+                                    const glyph_cell_t *cell,
+                                    uint32_t previous_key, ascii_color_t mode) {
   const glyph_candidate_t *glyphs = atlas->glyphs;
   const size_t *tone_order = atlas->tone_order;
   const size_t *tone_start = atlas->tone_start;
   const size_t candidate_count = atlas->count;
-  int (*shape_correlation)(const int16_t[16], const int16_t[16]) = atlas->shape_correlation;
+  int (*shape_correlation)(const int16_t[16], const int16_t[16]) =
+      atlas->shape_correlation;
   size_t best = 0, previous_index = 0;
   uint64_t best_error = UINT64_MAX, previous_error = UINT64_MAX;
   enum { GLYPH_SHORTLIST = 8 };
@@ -466,7 +494,9 @@ static glyph_fit_t glyph_score_cell(const glyph_atlas_t *atlas, const glyph_cell
   size_t lower = tone_start[cell->sample_mean], upper = lower;
   while (lower || upper < candidate_count) {
     size_t c;
-    if (!lower || (upper < candidate_count && glyphs[tone_order[upper]].tone - cell->sample_mean < cell->sample_mean - glyphs[tone_order[lower - 1]].tone))
+    if (!lower || (upper < candidate_count &&
+                   glyphs[tone_order[upper]].tone - cell->sample_mean <
+                       cell->sample_mean - glyphs[tone_order[lower - 1]].tone))
       c = tone_order[upper++];
     else
       c = tone_order[--lower];
@@ -474,23 +504,30 @@ static glyph_fit_t glyph_score_cell(const glyph_atlas_t *atlas, const glyph_cell
     int tone_delta = cell->sample_mean - glyphs[c].tone;
     int tone_error = 16 * tone_delta * tone_delta;
     // Shape and color residuals cannot lower the brightness error.
-    if (!is_previous && shortlist_count == GLYPH_SHORTLIST && (uint64_t)tone_error > shortlist_error[shortlist_count - 1]) {
+    if (!is_previous && shortlist_count == GLYPH_SHORTLIST &&
+        (uint64_t)tone_error > shortlist_error[shortlist_count - 1]) {
       // A previous temporal choice must still receive its full score.
       if (previous_key && prior_coarse_error == UINT64_MAX)
         continue;
       break;
     }
-    int dot = cell->sample_energy ? shape_correlation(cell->centered_samples, glyphs[c].centered) : 0;
-    uint64_t error = (uint64_t)(tone_error + cell->sample_energy + glyphs[c].energy - 2 * dot);
+    int dot = cell->sample_energy ? shape_correlation(cell->centered_samples,
+                                                      glyphs[c].centered)
+                                  : 0;
+    uint64_t error = (uint64_t)(tone_error + cell->sample_energy +
+                                glyphs[c].energy - 2 * dot);
     // Chroma residuals are nonnegative too. Avoid their correlations and
     // division once the luminance fit alone cannot enter the shortlist.
-    if (!is_previous && shortlist_count == GLYPH_SHORTLIST && error > shortlist_error[shortlist_count - 1])
+    if (!is_previous && shortlist_count == GLYPH_SHORTLIST &&
+        error > shortlist_error[shortlist_count - 1])
       continue;
     // A cell->chroma residual below eight contributes zero after division.
-    if (mode != ASCII_COLOR_NONE && cell->chroma_energy >= 8 && glyphs[c].energy) {
+    if (mode != ASCII_COLOR_NONE && cell->chroma_energy >= 8 &&
+        glyphs[c].energy) {
       int64_t red_dot = shape_correlation(cell->chroma[0], glyphs[c].centered);
       int64_t blue_dot = shape_correlation(cell->chroma[1], glyphs[c].centered);
-      int64_t explained = (red_dot * red_dot + blue_dot * blue_dot) / glyphs[c].energy;
+      int64_t explained =
+          (red_dot * red_dot + blue_dot * blue_dot) / glyphs[c].energy;
       int64_t residual = cell->chroma_energy - explained;
       if (residual > 0)
         error += (uint64_t)residual / 8;
@@ -502,10 +539,14 @@ static glyph_fit_t glyph_score_cell(const glyph_atlas_t *atlas, const glyph_cell
       previous_index = c;
     }
     size_t shortlist_position = 0;
-    while (shortlist_position < shortlist_count && (shortlist_error[shortlist_position] < error || (shortlist_error[shortlist_position] == error && shortlist[shortlist_position] < c)))
+    while (shortlist_position < shortlist_count &&
+           (shortlist_error[shortlist_position] < error ||
+            (shortlist_error[shortlist_position] == error &&
+             shortlist[shortlist_position] < c)))
       ++shortlist_position;
     if (shortlist_position < GLYPH_SHORTLIST) {
-      size_t end = shortlist_count < GLYPH_SHORTLIST ? shortlist_count++ : GLYPH_SHORTLIST - 1;
+      size_t end = shortlist_count < GLYPH_SHORTLIST ? shortlist_count++
+                                                     : GLYPH_SHORTLIST - 1;
       for (size_t j = end; j > shortlist_position; --j) {
         shortlist[j] = shortlist[j - 1];
         shortlist_error[j] = shortlist_error[j - 1];
@@ -518,7 +559,9 @@ static glyph_fit_t glyph_score_cell(const glyph_atlas_t *atlas, const glyph_cell
   // Keep monochrome's established glyph scoring and its reference
   // behavior.
   bool previous_scored = false;
-  for (size_t n = 0; n < shortlist_count + (prior_coarse_error != UINT64_MAX ? 1u : 0u); ++n) {
+  for (size_t n = 0;
+       n < shortlist_count + (prior_coarse_error != UINT64_MAX ? 1u : 0u);
+       ++n) {
     bool prior = n == shortlist_count;
     size_t index = prior ? previous_index : shortlist[n];
     if (prior && previous_scored)
@@ -537,11 +580,13 @@ static glyph_fit_t glyph_score_cell(const glyph_atlas_t *atlas, const glyph_cell
         fine_error = glyphs[index].fine_energy;
         for (int sy = 0; sy < 8; ++sy) {
           int value = cell->fine_samples[sy * 8];
-          fine_error += 8 * value * value - 2 * value * glyphs[index].fine_row_sum[sy];
+          fine_error +=
+              8 * value * value - 2 * value * glyphs[index].fine_row_sum[sy];
         }
       } else {
         for (int i = 0; i < 64; ++i) {
-          int delta = cell->fine_samples[i] - ((int)glyphs[index].fine[i] - glyphs[index].fine_mean);
+          int delta = cell->fine_samples[i] -
+                      ((int)glyphs[index].fine[i] - glyphs[index].fine_mean);
           fine_error += delta * delta;
         }
       }
@@ -559,21 +604,36 @@ static glyph_fit_t glyph_score_cell(const glyph_atlas_t *atlas, const glyph_cell
   return (glyph_fit_t){best, previous_index, best_error, previous_error};
 }
 
-static glyph_fit_t glyph_match_cell(glyph_frame_cache_t *cache, const glyph_atlas_t *atlas, const glyph_cell_t *cell, uint32_t previous_key, ascii_color_t mode) {
+static glyph_fit_t glyph_match_cell(glyph_frame_cache_t *cache,
+                                    const glyph_atlas_t *atlas,
+                                    const glyph_cell_t *cell,
+                                    uint32_t previous_key, ascii_color_t mode) {
   // Residuals below eight contribute zero for every candidate. Otherwise
-  // compare the complete cell->chroma vectors, including their integer centering.
-  int contributing_chroma = mode != ASCII_COLOR_NONE && cell->chroma_energy >= 8 ? cell->chroma_energy : 0;
-  uint64_t patch_hash = cell->hash ^ previous_key ^ ((uint64_t)contributing_chroma << 32);
+  // compare the complete cell->chroma vectors, including their integer
+  // centering.
+  int contributing_chroma = mode != ASCII_COLOR_NONE && cell->chroma_energy >= 8
+                                ? cell->chroma_energy
+                                : 0;
+  uint64_t patch_hash =
+      cell->hash ^ previous_key ^ ((uint64_t)contributing_chroma << 32);
   // Zero marks an empty entry; full comparisons still guard collisions.
   uint64_t cache_hash = patch_hash ? patch_hash : 1;
-  size_t set = ((patch_hash ^ (patch_hash >> 32)) & (GLYPH_MATCH_CACHE_SIZE - 1)) / 2;
+  size_t set =
+      ((patch_hash ^ (patch_hash >> 32)) & (GLYPH_MATCH_CACHE_SIZE - 1)) / 2;
   unsigned way = cache->recent_way[set];
   glyph_match_cache_t *match = &cache->matches[set * 2 + way];
-  bool repeated = match->hash == cache_hash && glyph_match_cached(match, previous_key, cell->patch, cell->chroma, contributing_chroma, cell->fine_samples, mode != ASCII_COLOR_NONE);
+  bool repeated =
+      match->hash == cache_hash &&
+      glyph_match_cached(match, previous_key, cell->patch, cell->chroma,
+                         contributing_chroma, cell->fine_samples,
+                         mode != ASCII_COLOR_NONE);
   if (!repeated) {
     way ^= 1;
     match = &cache->matches[set * 2 + way];
-    repeated = match->hash == cache_hash && glyph_match_cached(match, previous_key, cell->patch, cell->chroma, contributing_chroma, cell->fine_samples, mode != ASCII_COLOR_NONE);
+    repeated = match->hash == cache_hash &&
+               glyph_match_cached(match, previous_key, cell->patch,
+                                  cell->chroma, contributing_chroma,
+                                  cell->fine_samples, mode != ASCII_COLOR_NONE);
   }
   cache->recent_way[set] = (uint8_t)way;
   if (repeated)
@@ -592,28 +652,44 @@ static glyph_fit_t glyph_match_cell(glyph_frame_cache_t *cache, const glyph_atla
   return fit;
 }
 
-static void glyph_prepare_cell(ascii_frame_t *frame, int x, const glyph_atlas_t *atlas, const glyph_cell_t *cell, glyph_fit_t fit, ascii_temporal_cell_t *previous, ascii_color_t mode,
-                               bool background) {
+static void glyph_prepare_cell(ascii_frame_t *frame, int x,
+                               const glyph_atlas_t *atlas,
+                               const glyph_cell_t *cell, glyph_fit_t fit,
+                               ascii_temporal_cell_t *previous,
+                               ascii_color_t mode, bool background) {
   const glyph_candidate_t *glyphs = atlas->glyphs;
-  uint32_t rgb = glyph_foreground(&glyphs[fit.best], cell->samples, cell->sums, cell->uniform_rows);
-  uint32_t bg_rgb = ((uint32_t)(cell->sums[0] / 16) << 16) | ((uint32_t)(cell->sums[1] / 16) << 8) | (uint32_t)(cell->sums[2] / 16);
+  uint32_t rgb = glyph_foreground(&glyphs[fit.best], cell->samples, cell->sums,
+                                  cell->uniform_rows);
+  uint32_t bg_rgb = ((uint32_t)(cell->sums[0] / 16) << 16) |
+                    ((uint32_t)(cell->sums[1] / 16) << 8) |
+                    (uint32_t)(cell->sums[2] / 16);
   uint32_t selected = glyphs[fit.best].key;
   if (previous) {
     uint32_t previous_color = rgb;
     uint64_t margin = fit.best_error / 8 + 128;
-    if (previous->glyph != selected && fit.previous_error != UINT64_MAX && (fit.previous_error <= fit.best_error || fit.previous_error - fit.best_error <= margin))
-      previous_color = glyph_foreground(&glyphs[fit.previous_index], cell->samples, cell->sums, cell->uniform_rows);
-    selected = ascii_stabilizer_glyph(previous, cell->patch, cell->samples, mode != ASCII_COLOR_NONE, selected, fit.best_error, fit.previous_error, previous_color, frame->stabilizer->elapsed_ns, &rgb,
-                                      &bg_rgb);
+    if (previous->glyph != selected && fit.previous_error != UINT64_MAX &&
+        (fit.previous_error <= fit.best_error ||
+         fit.previous_error - fit.best_error <= margin))
+      previous_color =
+          glyph_foreground(&glyphs[fit.previous_index], cell->samples,
+                           cell->sums, cell->uniform_rows);
+    selected = ascii_stabilizer_glyph(
+        previous, cell->patch, cell->samples, mode != ASCII_COLOR_NONE,
+        selected, fit.best_error, fit.previous_error, previous_color,
+        frame->stabilizer->elapsed_ns, &rgb, &bg_rgb);
   }
   frame->glyph[x] = selected;
   frame->packed[x] = rgb;
   frame->index[x] = bg_rgb;
   uint32_t color = background ? bg_rgb : rgb;
-  frame->luma[x] = (uint8_t)((77 * ((color >> 16) & 255) + 150 * ((color >> 8) & 255) + 29 * (color & 255)) >> 8);
+  frame->luma[x] =
+      (uint8_t)((77 * ((color >> 16) & 255) + 150 * ((color >> 8) & 255) +
+                 29 * (color & 255)) >>
+                8);
 }
 
-static void glyph_emit_row(ascii_frame_t *frame, int y, const simd_cells_t *ops, ascii_color_t mode, bool background, bool has_next) {
+static void glyph_emit_row(ascii_frame_t *frame, int y, const simd_cells_t *ops,
+                           ascii_color_t mode, bool background, bool has_next) {
   const int width = (int)frame->width;
   // Anchor the ordered pattern to terminal cells so stationary video does
   // not shimmer; truecolor and monochrome output remain unchanged.
@@ -628,22 +704,30 @@ static void glyph_emit_row(ascii_frame_t *frame, int y, const simd_cells_t *ops,
     if (mode == ASCII_COLOR_TRUE) {
       memcpy(frame->bg, frame->index, frame->width * sizeof(uint32_t));
     } else {
-      ops->quantize(frame->index, frame->bg, frame->width, mode == ASCII_COLOR_16 ? 16 : 256);
+      ops->quantize(frame->index, frame->bg, frame->width,
+                    mode == ASCII_COLOR_16 ? 16 : 256);
     }
     for (size_t x = 0; x < frame->width; ++x)
-      frame->fg[x] = ascii_background_contrast(mode, frame->bg[x], frame->luma[x]);
-    ascii_emit_prepared_row(&frame->output, mode, ops, frame->glyph, frame->fg, frame->bg, frame->width);
+      frame->fg[x] =
+          ascii_background_contrast(mode, frame->bg[x], frame->luma[x]);
+    ascii_emit_prepared_row(&frame->output, mode, ops, frame->glyph, frame->fg,
+                            frame->bg, frame->width);
     emit_row_end(&frame->output, true, has_next);
     ++frame->row;
   } else {
     if (mode == ASCII_COLOR_16 || mode == ASCII_COLOR_256)
-      ops->quantize(frame->packed, frame->index, frame->width, mode == ASCII_COLOR_16 ? 16 : 256);
+      ops->quantize(frame->packed, frame->index, frame->width,
+                    mode == ASCII_COLOR_16 ? 16 : 256);
     ascii_frame_emit_row(frame, mode, false, has_next, ops);
   }
 }
 
-char *ascii_glyph_render(const image_t *image, ascii_color_t mode, const simd_cells_t *ops, const char *palette, bool background) {
-  if (!image || !image->pixels || !ops || image->w <= 0 || image->h <= 0 || image->w % 8 || image->h % 8 || mode < ASCII_COLOR_NONE || mode > ASCII_COLOR_TRUE) {
+char *ascii_glyph_render(const image_t *image, ascii_color_t mode,
+                         const simd_cells_t *ops, const char *palette,
+                         bool background) {
+  if (!image || !image->pixels || !ops || image->w <= 0 || image->h <= 0 ||
+      image->w % 8 || image->h % 8 || mode < ASCII_COLOR_NONE ||
+      mode > ASCII_COLOR_TRUE) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid glyph matching input");
     return NULL;
   }
@@ -654,7 +738,9 @@ char *ascii_glyph_render(const image_t *image, ascii_color_t mode, const simd_ce
 
   glyph_atlas_t atlas;
   atlas.count = candidate_count;
-  atlas.shape_correlation = ops->glyph_shape_correlation ? ops->glyph_shape_correlation : glyph_shape_correlation_scalar;
+  atlas.shape_correlation = ops->glyph_shape_correlation
+                                ? ops->glyph_shape_correlation
+                                : glyph_shape_correlation_scalar;
   glyph_atlas_prepare(&atlas, candidates);
   image_t cells = *image;
   cells.w /= 8;
@@ -667,13 +753,19 @@ char *ascii_glyph_render(const image_t *image, ascii_color_t mode, const simd_ce
   glyph_frame_cache_t cache = {0};
   for (int y = 0; y < cells.h; ++y) {
     for (int x = 0; x < cells.w; ++x) {
-      const rgb_pixel_t *pixels = image->pixels + (size_t)y * 8 * (size_t)image->w + (size_t)x * 8;
+      const rgb_pixel_t *pixels =
+          image->pixels + (size_t)y * 8 * (size_t)image->w + (size_t)x * 8;
       glyph_cell_t cell;
       glyph_sample_cell(pixels, (size_t)image->w, mode, &cell);
-      ascii_temporal_cell_t *previous = frame.stabilizer ? &frame.stabilizer->cells[(size_t)y * frame.width + x] : NULL;
+      ascii_temporal_cell_t *previous =
+          frame.stabilizer
+              ? &frame.stabilizer->cells[(size_t)y * frame.width + x]
+              : NULL;
       uint32_t previous_key = previous && previous->valid ? previous->glyph : 0;
-      glyph_fit_t fit = glyph_match_cell(&cache, &atlas, &cell, previous_key, mode);
-      glyph_prepare_cell(&frame, x, &atlas, &cell, fit, previous, mode, background);
+      glyph_fit_t fit =
+          glyph_match_cell(&cache, &atlas, &cell, previous_key, mode);
+      glyph_prepare_cell(&frame, x, &atlas, &cell, fit, previous, mode,
+                         background);
     }
     glyph_emit_row(&frame, y, ops, mode, background, y + 1 < cells.h);
   }

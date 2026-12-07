@@ -311,7 +311,8 @@ static char *yt_dlp_next_cookie_attribute(char **cursor) {
 
 static yyjson_val *yt_dlp_object_get(yyjson_val *object, const char *name) {
   yyjson_obj_iter iter;
-  return yyjson_obj_iter_init(object, &iter) ? yyjson_obj_iter_get(&iter, name) : NULL;
+  return yyjson_obj_iter_init(object, &iter) ? yyjson_obj_iter_get(&iter, name)
+                                             : NULL;
 }
 
 // FFmpeg expects CRLF-terminated request headers and newline-separated cookies.

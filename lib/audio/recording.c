@@ -11,9 +11,9 @@
 #include <ascii-chat/audio/recording.h>
 #include <ascii-chat/common/sync.h>
 #include <libplatform/memory.h>
-#include <stdckdint.h>
 #include <math.h>
 #include <stdatomic.h>
+#include <stdckdint.h>
 #include <string.h>
 
 #define RECORDING_RATE 48000ULL
@@ -129,7 +129,8 @@ void audio_recording_submit(audio_recording_source_t source,
     }
   }
   uint64_t end, rounded_limit;
-  if (ckd_add(&end, position, count) || ckd_add(&rounded_limit, end, recording->channels - 1)) {
+  if (ckd_add(&end, position, count) ||
+      ckd_add(&rounded_limit, end, recording->channels - 1)) {
     static_mutex_unlock(&recording_mutex);
     return;
   }

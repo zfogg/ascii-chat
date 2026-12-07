@@ -8,8 +8,8 @@
 #include <ascii-chat/util/display.h>
 #include <ascii-chat/util/utf8.h>
 #include <catch2/catch_test_macros.hpp>
-#include <options/options.h>
 #include <limits.h>
+#include <options/options.h>
 #include <string.h>
 
 #define terminal_should_use_utf8()                                             \
@@ -186,10 +186,10 @@ TEST_CASE("ui_components/layout_never_returns_a_negative_body",
   REQUIRE((layout.body_rows) == (0));
   REQUIRE((ui_layout_measure((terminal_size_t){.rows = 24, .cols = 80}, -1, 0,
                              0, &layout)) == (ERROR_INVALID_PARAM));
-  REQUIRE(ui_layout_measure((terminal_size_t){.rows = 24, .cols = 80}, INT_MAX, 0, 0,
-                            &layout) == ERROR_INVALID_PARAM);
-  REQUIRE(ui_layout_measure((terminal_size_t){.rows = INT_MAX, .cols = 80}, 0, 0, 0,
-                            &layout) == ERROR_INVALID_PARAM);
+  REQUIRE(ui_layout_measure((terminal_size_t){.rows = 24, .cols = 80}, INT_MAX,
+                            0, 0, &layout) == ERROR_INVALID_PARAM);
+  REQUIRE(ui_layout_measure((terminal_size_t){.rows = INT_MAX, .cols = 80}, 0,
+                            0, 0, &layout) == ERROR_INVALID_PARAM);
 }
 TEST_CASE("ui_components/invalid_widget_arguments_set_context",
           "[ui_components] [unit]") {

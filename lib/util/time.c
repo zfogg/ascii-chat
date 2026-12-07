@@ -20,7 +20,6 @@
 #include <ascii-chat-deps/sokol/sokol_time.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
-#include <stdckdint.h>
 #include <ctype.h>
 #include <libplatform/atomic.h>
 #include <libplatform/compiler.h>
@@ -28,6 +27,7 @@
 #include <libplatform/rwlock.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
+#include <stdckdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -146,7 +146,8 @@ uint64_t time_timespec_to_ns(const struct timespec *ts) {
     return 0;
   }
   uint64_t result;
-  if (ts->tv_sec < 0 || ckd_mul(&result, (uintmax_t)ts->tv_sec, NS_PER_SEC_INT) ||
+  if (ts->tv_sec < 0 ||
+      ckd_mul(&result, (uintmax_t)ts->tv_sec, NS_PER_SEC_INT) ||
       ckd_add(&result, result, (uint64_t)ts->tv_nsec)) {
     SET_ERRNO(ERROR_INVALID_PARAM, "timespec value would overflow");
     return UINT64_MAX;

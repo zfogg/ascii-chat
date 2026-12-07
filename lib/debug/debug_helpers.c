@@ -9,8 +9,8 @@
  */
 
 #include <ascii-chat/debug/debug_helpers.h>
-#include <stdckdint.h>
 #include <ascii-chat/util/time.h>
+#include <stdckdint.h>
 
 uint64_t debug_report_deadline_after(uint64_t now, uint64_t delay_ns) {
   uint64_t deadline;

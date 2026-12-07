@@ -212,7 +212,8 @@ asciichat_error_t browser_transport_security_packet(
   const size_t overhead =
       sizeof(packet_header_t) + 32 + CRYPTO_NONCE_SIZE + CRYPTO_MAC_SIZE;
   size_t sealed_size;
-  if (!packet || !output || !out_length || !sequence || ckd_add(&sealed_size, length, overhead) ||
+  if (!packet || !output || !out_length || !sequence ||
+      ckd_add(&sealed_size, length, overhead) ||
       capacity < (seal ? sealed_size : length))
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Invalid browser security packet buffer");

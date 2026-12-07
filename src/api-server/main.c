@@ -142,8 +142,8 @@ static asciichat_error_t api_write_result(http_response_t *response,
       // Every byte may expand to a six-byte JSON escape (for example,
       // "\u001f").
       size_t escaped_size;
-      if (ckd_mul(&escaped_size, frame->text_length, 6) || ckd_add(&cap, cap, 96) ||
-          ckd_add(&cap, cap, escaped_size))
+      if (ckd_mul(&escaped_size, frame->text_length, 6) ||
+          ckd_add(&cap, cap, 96) || ckd_add(&cap, cap, escaped_size))
         return ERROR_BUFFER_OVERFLOW;
     }
     char *json = SAFE_MALLOC(cap, char *);

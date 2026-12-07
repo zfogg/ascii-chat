@@ -14,10 +14,10 @@
 #define VIDEO_ASCII_OUTPUT_BUFFER_TMP_BUFFER_SIZE 10
 
 #include <ascii-chat/common.h>
-#include <stdckdint.h>
 #include <ascii-chat/video/ascii/common.h>
 #include <ascii-chat/video/ascii/output_buffer.h>
 #include <ascii-chat/video/ascii/sgr.h>
+#include <stdckdint.h>
 
 /*****************************************************************************/
 // char* output buffer helpers

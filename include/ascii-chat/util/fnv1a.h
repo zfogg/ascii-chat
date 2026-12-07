@@ -64,14 +64,15 @@ static inline uint32_t fnv1a_32_step(uint32_t hash, uint32_t value) {
   (void)ckd_mul(&hash, hash ^ value, FNV1A_32_PRIME);
   return hash;
 #else
-  return (uint32_t)(((uint64_t)(hash ^ value) * FNV1A_32_PRIME) & FNV1A_32_MASK);
+  return (uint32_t)(((uint64_t)(hash ^ value) * FNV1A_32_PRIME) &
+                    FNV1A_32_MASK);
 #endif
 }
 
 /** @brief FNV-1a 32-bit hash macro for a single byte */
 #define FNV1A_32_HASH(hash, byte)                                              \
   do {                                                                         \
-    (hash) = fnv1a_32_step((uint32_t)(hash), (uint32_t)(byte));   \
+    (hash) = fnv1a_32_step((uint32_t)(hash), (uint32_t)(byte));                \
   } while (0)
 
 /* ============================================================================

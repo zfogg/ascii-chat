@@ -12,9 +12,9 @@
 #include <ascii-chat/util/random.h>
 #include <ascii-chat/video/ascii/rle.h>
 #include <ascii-chat/video/ascii/zalgo.h>
-#include <stdckdint.h>
 #include <math.h>
 #include <recast/defer.h>
+#include <stdckdint.h>
 #include <stdint.h>
 #include <string.h>
 
@@ -239,7 +239,8 @@ static asciichat_error_t apply_zalgo(const char *input, size_t length,
         parameter = 0;
       } else {
         unsigned digit = (unsigned)(input[j] - '0');
-        if (ckd_mul(&parameter, parameter, 10) || ckd_add(&parameter, parameter, digit))
+        if (ckd_mul(&parameter, parameter, 10) ||
+            ckd_add(&parameter, parameter, digit))
           return SET_ERRNO(
               ERROR_INVALID_PARAM,
               "Zalgo frame contains an overflowing ANSI parameter");

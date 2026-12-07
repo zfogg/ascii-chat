@@ -128,9 +128,9 @@
 
 #include <ascii-chat/audio/limits.h>
 #include <libplatform/atomic.h>
-#include <stdckdint.h>
 #include <math.h>
 #include <stdarg.h>
+#include <stdckdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <time.h>

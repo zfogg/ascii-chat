@@ -10,9 +10,9 @@
 
 #include "capture.h"
 #include <ascii-chat/common.h>
-#include <stdckdint.h>
 #include <emscripten.h>
 #include <options/options.h>
+#include <stdckdint.h>
 #include <stdint.h>
 
 /* Uploads carry pixels, not remote flip preferences. Resolve orientation from

@@ -14,8 +14,8 @@
 #include <libplatform/atomic.h>
 #include <libplatform/mutex.h>
 #include <libplatform/thread.h>
-#include <stdckdint.h>
 #include <stdatomic.h>
+#include <stdckdint.h>
 #include <string.h>
 
 // Each duration recorder owns a shard. Readers use sequence checks to copy a

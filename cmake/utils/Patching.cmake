@@ -38,7 +38,8 @@ function(apply_patch)
   cmake_parse_arguments(
     PATCH # prefix
     "" # options (flags)
-    "TARGET_DIR;PATCH_FILE;PATCH_NUM;DESCRIPTION;PLATFORM;UPGRADE_FILE" # single-value args
+    "TARGET_DIR;PATCH_FILE;PATCH_NUM;DESCRIPTION;PLATFORM;UPGRADE_FILE"
+    # single-value args
     "ASSUME_UNCHANGED" # multi-value args
     ${ARGN})
 
@@ -167,7 +168,9 @@ function(apply_patch)
         RESULT_VARIABLE PATCH_UPGRADE_RESULT OUTPUT_QUIET ERROR_QUIET)
     else()
       execute_process(
-        COMMAND "${PATCH_EXECUTABLE}" --dry-run --forward -p1 -i "${PATCH_UPGRADE_FILE}"
+        COMMAND
+          "${PATCH_EXECUTABLE}" --dry-run --forward -p1 -i
+          "${PATCH_UPGRADE_FILE}"
         WORKING_DIRECTORY "${PATCH_TARGET_DIR}"
         RESULT_VARIABLE PATCH_UPGRADE_RESULT OUTPUT_QUIET ERROR_QUIET)
     endif()

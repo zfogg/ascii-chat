@@ -93,7 +93,8 @@ int main(int argc, char **argv) {
     for (size_t len = 1; len <= 1024; len++) {
       uint8_t data[len + offset];
       for (size_t i = 0; i < sizeof(data); i++) {
-        rng = (uint32_t)((uint64_t)rng * UINT64_C(1664525) + UINT64_C(1013904223));
+        rng = (uint32_t)((uint64_t)rng * UINT64_C(1664525) +
+                         UINT64_C(1013904223));
         data[i] = (uint8_t)(rng >> 24);
       }
       check(data + offset, len, bitwise_reference(data + offset, len));

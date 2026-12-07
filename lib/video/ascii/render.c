@@ -24,8 +24,8 @@
 #include <ascii-chat/video/ascii/simd/cells.h>
 #include <ascii-chat/video/terminal/ansi.h>
 #include <libplatform/util/string.h>
-#include <stdckdint.h>
 #include <limits.h>
+#include <stdckdint.h>
 #include <string.h>
 
 /* Keep the compatibility matcher self-contained while the production

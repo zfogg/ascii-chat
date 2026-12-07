@@ -11,8 +11,8 @@
  * @{
  */
 
-#include <stdckdint.h>
 #include <emscripten.h>
+#include <stdckdint.h>
 #include <stdlib.h>
 #include <string.h>
 
