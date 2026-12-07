@@ -1,7 +1,8 @@
 # =============================================================================
 # InjectAuthorInfo.cmake
 # Injects author information into generated man(3) pages
-# Usage: cmake -DMAN_DIR=<dir> -DBRAND_FILE=<generated brand.cmake> -P InjectAuthorInfo.cmake
+# Usage: cmake -DMAN_DIR=<dir> -DBRAND_FILE=<generated brand.cmake> -P
+# InjectAuthorInfo.cmake
 # =============================================================================
 
 file(TO_CMAKE_PATH "${MAN_DIR}" MAN_DIR)

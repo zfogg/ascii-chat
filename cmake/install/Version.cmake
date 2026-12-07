@@ -230,11 +230,12 @@ function(version_prepare)
     if(ASCIICHAT_RAPLACE_EXECUTABLE)
       set(ASCIICHAT_RAPLACE_HOST "${ASCIICHAT_RAPLACE_EXECUTABLE}")
     else()
-      raplace_prepare_host(ASCIICHAT_RAPLACE_HOST
-        PACKAGE_DIR "${ASCIICHAT_SOURCE_DIR}/deps/raplace")
+      raplace_prepare_host(ASCIICHAT_RAPLACE_HOST PACKAGE_DIR
+                           "${ASCIICHAT_SOURCE_DIR}/deps/raplace")
     endif()
   endif()
-  asciichat_version_render("${ASCIICHAT_SOURCE_DIR}" "${CMAKE_BINARY_DIR}/raplace/version"
+  asciichat_version_render(
+    "${ASCIICHAT_SOURCE_DIR}" "${CMAKE_BINARY_DIR}/raplace/version"
     "${ASCIICHAT_RAPLACE_HOST}")
   set(ASCIICHAT_RAPLACE_HOST "${ASCIICHAT_RAPLACE_HOST}" PARENT_SCOPE)
   set(ASCIICHAT_VERSION_DATA "${ASCIICHAT_VERSION_DATA}" PARENT_SCOPE)
@@ -248,10 +249,14 @@ function(version_setup_targets)
 
   set(version_header "${CMAKE_BINARY_DIR}/generated/ascii-chat/version.h")
   set(version_driver "${CMAKE_BINARY_DIR}/raplace/version/build.cmake")
-  configure_file("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/BuildVersion.cmake.in"
-    "${version_driver}" @ONLY)
-  add_custom_target(generate_version
-    COMMAND "${CMAKE_COMMAND}" "-DVERSION_BUILD_TYPE=$<CONFIG>" -P "${version_driver}"
+  configure_file(
+    "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/BuildVersion.cmake.in"
+    "${version_driver}"
+    @ONLY)
+  add_custom_target(
+    generate_version
+    COMMAND
+      "${CMAKE_COMMAND}" "-DVERSION_BUILD_TYPE=$<CONFIG>" -P "${version_driver}"
     BYPRODUCTS "${version_header}"
     COMMENT "Updating version.h from cached Git versions"
     VERBATIM)

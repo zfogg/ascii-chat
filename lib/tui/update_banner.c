@@ -226,8 +226,8 @@ static void render_update_dialog(terminal_size_t size,
     ui_spinner_render(out, top + 3, left + (width - 7) / 2, time_get_ns());
     update_center_line(out, top + 7, left + 2, width - 4,
                        "Contacting GitHub Releases...", LOG_COLOR_RESET);
-    update_center_line(out, top + 9, left + 2, width - 4,
-                       ASCIICHAT_MOTTO_TITLE, muted);
+    update_center_line(out, top + 9, left + 2, width - 4, ASCIICHAT_MOTTO_TITLE,
+                       muted);
   } else if (result->check_succeeded) {
     char installed[TUI_UPDATE_BANNER_INSTALLED_BUFFER_SIZE],
         latest[TUI_UPDATE_BANNER_LATEST_BUFFER_SIZE],

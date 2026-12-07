@@ -854,7 +854,8 @@ endif()
 if(UNIX AND NOT APPLE)
   configure_file(
     "${CMAKE_SOURCE_DIR}/share/applications/ascii-chat.desktop.in"
-    "${CMAKE_BINARY_DIR}/share/applications/ascii-chat.desktop" @ONLY)
+    "${CMAKE_BINARY_DIR}/share/applications/ascii-chat.desktop"
+    @ONLY)
   install(
     FILES "${CMAKE_BINARY_DIR}/share/applications/ascii-chat.desktop"
     DESTINATION share/applications

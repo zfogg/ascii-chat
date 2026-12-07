@@ -34,7 +34,8 @@ set(PROJECT_VENDOR "zfogg" CACHE STRING "Vendor name for packages")
 
 # Maintainer info (for packages)
 set(PROJECT_MAINTAINER "${PROJECT_AUTHOR_NAME} <${PROJECT_AUTHOR_EMAIL}>")
-set(PROJECT_MAINTAINER_FALLBACK "${PROJECT_NAME_FULL} <${PROJECT_AUTHOR_EMAIL}>")
+set(PROJECT_MAINTAINER_FALLBACK "${PROJECT_NAME_FULL} <${PROJECT_AUTHOR_EMAIL}>"
+)
 
 # =============================================================================
 # Project URLs

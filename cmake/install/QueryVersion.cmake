@@ -11,7 +11,14 @@ function(asciichat_version_tag kind out)
   else()
     message(FATAL_ERROR "Unknown Git version kind: ${kind}")
   endif()
-  asciichat_version_git(tags tag --merged HEAD --sort=-version:refname --list "${pattern}")
+  asciichat_version_git(
+    tags
+    tag
+    --merged
+    HEAD
+    --sort=-version:refname
+    --list
+    "${pattern}")
   string(REPLACE "\n" ";" tags "${tags}")
   set(${out} "" PARENT_SCOPE)
   string(REGEX REPLACE "/.*" "" family "${pattern}")
@@ -28,8 +35,9 @@ function(asciichat_version_git out)
     execute_process(
       COMMAND "${GIT_EXECUTABLE}" ${ARGN}
       WORKING_DIRECTORY "${ASCIICHAT_SOURCE_DIR}"
-      OUTPUT_VARIABLE result OUTPUT_STRIP_TRAILING_WHITESPACE
-      ERROR_QUIET RESULT_VARIABLE status TIMEOUT 30)
+      OUTPUT_VARIABLE result OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET
+      RESULT_VARIABLE status
+      TIMEOUT 30)
     if(status STREQUAL "0")
       set(${out} "${result}" PARENT_SCOPE)
       return()
@@ -41,18 +49,34 @@ endfunction()
 if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
   set(ASCIICHAT_SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/../..")
   if(KIND STREQUAL "application")
-    asciichat_version_git(value describe --tags --long --dirty --always --match "v[0-9]*")
-    if(NOT value MATCHES "^([a-f0-9]+|v[0-9]+[.][0-9]+[.][0-9]+(-[0-9]+-g[a-f0-9]+)?)(-dirty)?$")
+    asciichat_version_git(
+      value
+      describe
+      --tags
+      --long
+      --dirty
+      --always
+      --match
+      "v[0-9]*")
+    if(NOT value MATCHES
+       "^([a-f0-9]+|v[0-9]+[.][0-9]+[.][0-9]+(-[0-9]+-g[a-f0-9]+)?)(-dirty)?$")
       set(value "")
     endif()
   else()
     asciichat_version_tag("${KIND}" value)
     if(KIND STREQUAL "protocol" AND NOT value)
-      file(STRINGS "${CMAKE_CURRENT_LIST_DIR}/ProtocolVersion.txt" value LIMIT_COUNT 1)
-      if(NOT value MATCHES "^proto/v(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$")
-        message(FATAL_ERROR "Invalid recorded ACIP tag '${value}', expected proto/vX.Y.Z")
+      file(
+        STRINGS "${CMAKE_CURRENT_LIST_DIR}/ProtocolVersion.txt" value
+        LIMIT_COUNT 1)
+      if(NOT value MATCHES
+         "^proto/v(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$")
+        message(
+          FATAL_ERROR
+            "Invalid recorded ACIP tag '${value}', expected proto/vX.Y.Z")
       endif()
     endif()
   endif()
-  execute_process(COMMAND "${CMAKE_COMMAND}" -E echo "${value}" COMMAND_ERROR_IS_FATAL ANY)
+  execute_process(
+    COMMAND "${CMAKE_COMMAND}" -E echo "${value}"
+    COMMAND_ERROR_IS_FATAL ANY)
 endif()
