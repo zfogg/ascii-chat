@@ -109,131 +109,160 @@ static const void *registry_help_default(const registry_entry_t *entry) {
   return entry->default_value;
 }
 
-static asciichat_error_t registry_add_flags(flags_schema_builder_t *builder,
-                                            option_mode_bitmask_t mode_mask,
-                                            bool for_help) {
+// Parser type and behavior are independent. Callback and action entries
+// both use a custom value but have different dispatch paths.
+static bool registry_flag_type(option_type_t type, flags_option_spec_t *option) {
+  switch (type) {
+  case OPTION_TYPE_BOOL:
+    option->type = FLAGS_TYPE_BOOL;
+    break;
+  case OPTION_TYPE_INT:
+    option->type = FLAGS_TYPE_INT64;
+    break;
+  case OPTION_TYPE_DOUBLE:
+    option->type = FLAGS_TYPE_DOUBLE;
+    break;
+  case OPTION_TYPE_STRING:
+    option->type = FLAGS_TYPE_STRING;
+    break;
+  case OPTION_TYPE_SIZE:
+    option->type = FLAGS_TYPE_SIZE;
+    break;
+  case OPTION_TYPE_UINT64:
+    option->type = FLAGS_TYPE_UINT64;
+    break;
+  case OPTION_TYPE_CALLBACK:
+    option->type = FLAGS_TYPE_CUSTOM;
+    option->behavior = FLAGS_BEHAVIOR_CALLBACK;
+    break;
+  case OPTION_TYPE_ACTION:
+    option->type = FLAGS_TYPE_CUSTOM;
+    option->behavior = FLAGS_BEHAVIOR_ACTION;
+    break;
+  default:
+    return false;
+  }
+  return true;
+}
+
+static size_t registry_flag_storage_size(const registry_entry_t *entry) {
+  // Custom parsers and actions handle storage through their callbacks.
+  // An owned string stores a pointer where a fixed string stores bytes.
+  if (entry->type == OPTION_TYPE_CALLBACK || entry->type == OPTION_TYPE_ACTION)
+    return 0;
+  if (entry->type == OPTION_TYPE_STRING && entry->owns_memory)
+    return sizeof(char *);
+  if (entry->default_value_size)
+    return entry->default_value_size;
+
+  // Older entries can omit a size. The registry stores ints even when
+  // libflags represents their values as 64-bit integers.
+  switch (entry->type) {
+  case OPTION_TYPE_STRING:
+    return OPTIONS_BUFF_SIZE;
+  case OPTION_TYPE_DOUBLE:
+    return sizeof(double);
+  case OPTION_TYPE_BOOL:
+    return sizeof(bool);
+  default:
+    return sizeof(int);
+  }
+}
+
+static asciichat_error_t registry_add_flag(flags_schema_builder_t *builder, const registry_entry_t *entry, bool for_help, bool is_seed) {
+  // The help schema can supply display defaults. The parsing schema uses
+  // the value in the registry when initializing option storage.
+  flags_option_spec_t option = {.name = entry->long_name,
+                                .short_name = entry->short_name,
+                                .description = entry->help_text,
+                                .group = entry->group && strcmp(entry->group, "NETWORK") == 0 ? "NETWORKING" : entry->group,
+                                .required = entry->required,
+                                .metavar = entry->arg_placeholder,
+                                .environment_name = entry->env_var_name,
+                                .behavior = FLAGS_BEHAVIOR_VALUE,
+                                .default_operation = entry->type == OPTION_TYPE_BOOL ? FLAGS_VALUE_TOGGLE : FLAGS_VALUE_ASSIGN,
+                                .argument_requirement = entry->type == OPTION_TYPE_BOOL || entry->type == OPTION_TYPE_ACTION ? FLAGS_ARGUMENT_NONE
+                                                        : entry->optional_arg                                                ? FLAGS_ARGUMENT_OPTIONAL
+                                                                                                                             : FLAGS_ARGUMENT_REQUIRED,
+                                .storage_offset = entry->offset,
+                                .storage_size = registry_flag_storage_size(entry),
+                                                          .enum_values = entry->metadata.enum_values,
+                                .enum_value_count = 0,
+                                .dynamic_string = entry->owns_memory,
+                                .parse = entry->type == OPTION_TYPE_CALLBACK ? registry_flags_parse : NULL,
+                                .validate = (entry->type == OPTION_TYPE_DOUBLE || entry->type == OPTION_TYPE_SIZE || entry->type == OPTION_TYPE_UINT64) ? registry_flags_validate : NULL,
+                                .validation_regex = entry->metadata.validation_pattern,
+                                .on_change = entry->type == OPTION_TYPE_ACTION || (entry->type == OPTION_TYPE_STRING && entry->parse_fn) ? registry_flags_change : NULL,
+                                .user_data = (void *)entry};
+  if (!registry_flag_type(entry->type, &option))
+    return ASCIICHAT_OK;
+  option.default_value = for_help ? registry_help_default(entry) : entry->default_value;
+
+  // The registry uses a NULL terminator, while libflags takes a count.
+  if (entry->metadata.enum_values) {
+    while (entry->metadata.enum_values[option.enum_value_count])
+      ++option.enum_value_count;
+  }
+  // The [otel] table supplies the prefix that command-line flags spell
+  // explicitly. Seed is supplied by the command line or environment.
+  char config_key[256];
+  const char *config_field = entry->long_name;
+  if (entry->group && strcmp(entry->group, "OTEL") == 0 && strncmp(config_field, "otel-", 5) == 0)
+    config_field += 5;
+  if (!is_seed && entry->group && flags_config_make_toml_key(entry->group, config_field, config_key, sizeof(config_key)))
+    option.config_key = config_key;
+  if (!flags_schema_builder_add_option(builder, &option))
+    return SET_ERRNO(ERROR_MEMORY, "Failed to add %s to libflags schema", entry->long_name);
+  return ASCIICHAT_OK;
+}
+
+static asciichat_error_t registry_add_flags(flags_schema_builder_t *builder, option_mode_bitmask_t mode_mask, bool for_help) {
+  // Callers may append several groups to the same builder.
+  // This pass adds the options backed by the native registry.
   if (!builder)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Flags builder is NULL");
+
+  // The table is statically allocated and its size is initialized here.
+  // Schema callbacks borrow entries from that table, so their metadata
+  // remains available after this function returns.
   registry_init_size();
   for (size_t i = 0; i < g_registry_size; ++i) {
     const registry_entry_t *entry = &g_options_registry[i];
-    if (!entry->long_name || (entry->mode_bitmask != OPTION_MODE_NONE &&
-                              !(entry->mode_bitmask & mode_mask) &&
-                              !(entry->mode_bitmask & OPTION_MODE_BINARY)))
+
+    // An unset name denotes a slot without a flag.
+    // A zero mode mask makes an entry available to every mode.
+    // Otherwise its mask must overlap the requested mode, except for
+    // binary-level flags that libflags must recognize after selecting
+    // a subcommand as well as during the initial parse.
+    if (!entry->long_name || (entry->mode_bitmask != OPTION_MODE_NONE && !(entry->mode_bitmask & mode_mask) && !(entry->mode_bitmask & OPTION_MODE_BINARY)))
       continue;
+
+    // Seed is the exception to inheriting binary-level flags. The CLI
+    // consumes it before selecting a mode, and subcommand help must
+    // follow the same rule as the subcommand parser. Match the canonical
+    // long name so aliases and short spellings inherit the same rule.
     const bool is_seed = strcmp(entry->long_name, "seed") == 0;
     if (is_seed && !(mode_mask & OPTION_MODE_BINARY))
       continue;
-    /* These binary commands are handled by ascii-chat's command dispatcher,
-     * not stored as values in options_t. */
-    if (entry->type == OPTION_TYPE_STRING && entry->default_value_size == 0 &&
-        entry->offset == 0)
+
+    // Dispatcher-owned commands also have string metadata. A zero
+    // offset and size identify commands that have no options_t storage,
+    // which the dispatcher handles outside libflags' value schemas.
+    // This also keeps them out of generated configuration keys.
+    // Checking the size as well as the offset protects real options at
+    // the start of options_t from being mistaken for dispatcher entries.
+    if (entry->type == OPTION_TYPE_STRING && entry->default_value_size == 0 && entry->offset == 0)
       continue;
-    flags_value_type_t type;
-    flags_option_behavior_t behavior = FLAGS_BEHAVIOR_VALUE;
-    switch (entry->type) {
-    case OPTION_TYPE_BOOL:
-      type = FLAGS_TYPE_BOOL;
-      break;
-    case OPTION_TYPE_INT:
-      type = FLAGS_TYPE_INT64;
-      break;
-    case OPTION_TYPE_DOUBLE:
-      type = FLAGS_TYPE_DOUBLE;
-      break;
-    case OPTION_TYPE_STRING:
-      type = FLAGS_TYPE_STRING;
-      break;
-    case OPTION_TYPE_SIZE:
-      type = FLAGS_TYPE_SIZE;
-      break;
-    case OPTION_TYPE_UINT64:
-      type = FLAGS_TYPE_UINT64;
-      break;
-    case OPTION_TYPE_CALLBACK:
-      type = FLAGS_TYPE_CUSTOM;
-      behavior = FLAGS_BEHAVIOR_CALLBACK;
-      break;
-    case OPTION_TYPE_ACTION:
-      type = FLAGS_TYPE_CUSTOM;
-      behavior = FLAGS_BEHAVIOR_ACTION;
-      break;
-    default:
-      continue;
-    }
-    flags_option_spec_t option = {
-        .name = entry->long_name,
-        .short_name = entry->short_name,
-        .description = entry->help_text,
-        .group = entry->group && strcmp(entry->group, "NETWORK") == 0
-                     ? "NETWORKING"
-                     : entry->group,
-        .required = entry->required,
-        .metavar = entry->arg_placeholder,
-        .environment_name = entry->env_var_name,
-        .type = type,
-        .behavior = behavior,
-        .default_operation = entry->type == OPTION_TYPE_BOOL
-                                 ? FLAGS_VALUE_TOGGLE
-                                 : FLAGS_VALUE_ASSIGN,
-        .argument_requirement =
-            entry->type == OPTION_TYPE_BOOL || entry->type == OPTION_TYPE_ACTION
-                ? FLAGS_ARGUMENT_NONE
-            : entry->optional_arg ? FLAGS_ARGUMENT_OPTIONAL
-                                  : FLAGS_ARGUMENT_REQUIRED,
-        .storage_offset = entry->offset,
-        .storage_size =
-            entry->type == OPTION_TYPE_STRING
-                ? (entry->owns_memory
-                       ? sizeof(char *)
-                       : (entry->default_value_size ? entry->default_value_size
-                                                    : OPTIONS_BUFF_SIZE))
-            : entry->type == OPTION_TYPE_DOUBLE
-                ? (entry->default_value_size ? entry->default_value_size
-                                             : sizeof(double))
-            : entry->type == OPTION_TYPE_BOOL
-                ? (entry->default_value_size ? entry->default_value_size
-                                             : sizeof(bool))
-                : (entry->default_value_size ? entry->default_value_size
-                                             : sizeof(int)),
-        .default_value =
-            for_help ? registry_help_default(entry) : entry->default_value,
-        .enum_values = entry->metadata.enum_values,
-        .enum_value_count = 0,
-        .dynamic_string = entry->owns_memory,
-        .parse =
-            entry->type == OPTION_TYPE_CALLBACK ? registry_flags_parse : NULL,
-        .validate = (entry->type == OPTION_TYPE_DOUBLE ||
-                     entry->type == OPTION_TYPE_SIZE ||
-                     entry->type == OPTION_TYPE_UINT64)
-                        ? registry_flags_validate
-                        : NULL,
-        .validation_regex = entry->metadata.validation_pattern,
-        .on_change =
-            entry->type == OPTION_TYPE_ACTION ||
-                    (entry->type == OPTION_TYPE_STRING && entry->parse_fn)
-                ? registry_flags_change
-                : NULL,
-        .user_data = (void *)entry};
-    if (entry->type == OPTION_TYPE_CALLBACK ||
-        entry->type == OPTION_TYPE_ACTION)
-      option.storage_size = 0;
-    if (entry->metadata.enum_values) {
-      while (entry->metadata.enum_values[option.enum_value_count])
-        ++option.enum_value_count;
-    }
-    char config_key[256];
-    const char *config_field = entry->long_name;
-    if (entry->group && strcmp(entry->group, "OTEL") == 0 &&
-        strncmp(config_field, "otel-", 5) == 0)
-      config_field += 5;
-    if (!is_seed && entry->group &&
-        flags_config_make_toml_key(entry->group, config_field, config_key,
-                                   sizeof(config_key)))
-      option.config_key = config_key;
-    if (!flags_schema_builder_add_option(builder, &option))
-      return SET_ERRNO(ERROR_MEMORY, "Failed to add %s to libflags schema",
-                       entry->long_name);
+
+    // Register in the same order as the native catalog so parse and help
+    // schemas stay aligned. The caller owns the builder and can discard
+    // it if any registration fails. A partially filled builder cannot
+    // describe the complete set of options available for this mode.
+    // An unrecognized registry type is skipped by the adapter, just as
+    // an entry outside the requested mode is skipped here.
+    asciichat_error_t result = registry_add_flag(builder, entry, for_help, is_seed);
+    if (result != ASCIICHAT_OK)
+      return result;
   }
   return ASCIICHAT_OK;
 }
