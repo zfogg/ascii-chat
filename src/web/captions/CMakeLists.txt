@@ -20,6 +20,9 @@ FetchContent_Declare(
   URL https://codeload.github.com/ggml-org/whisper.cpp/tar.gz/96ec4d9823e9d0211944172da35f9f29134af990
   URL_HASH SHA256=4d46e659151f31535b3947e322a58b0c604d3cbe93dfb284294e989a19d25ad7
   EXCLUDE_FROM_ALL)
+# Emscripten can report x86 for compatibility with older dependencies.
+# GGML uses the target processor to select its Wasm quantization kernels.
+set(CMAKE_SYSTEM_PROCESSOR wasm32)
 FetchContent_MakeAvailable(ascii_chat_whisper)
 
 get_filename_component(ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)

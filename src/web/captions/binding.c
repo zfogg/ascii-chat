@@ -2,6 +2,7 @@
 #include <ascii-chat/audio/caption_whisper.h>
 #include <emscripten/emscripten.h>
 #include <string.h>
+#include <whisper.h>
 
 #define CAPTION_TEXT_BYTES 512
 
@@ -55,9 +56,10 @@ EMSCRIPTEN_KEEPALIVE int caption_begin(void *weights, size_t size, const char *s
   caption_close();
   if (!weights || !size || !selected_language || strlen(selected_language) >= sizeof(language))
     return -1;
-  memcpy(language, selected_language, strlen(selected_language) + 1);
   threads = thread_count < 1 ? 1 : thread_count > 3 ? 3 : thread_count;
   caption_whisper_suppress_console_logging();
+  const char *recognized = strcmp(selected_language, "auto") != 0 && whisper_lang_id(selected_language) >= 0 ? selected_language : "auto";
+  memcpy(language, recognized, strlen(recognized) + 1);
   model = caption_whisper_load_buffer(weights, size);
   return model ? 0 : -1;
 }

@@ -6,9 +6,21 @@ interface CaptionControlsProps {
   text: string;
   toggle: () => void;
   available: boolean;
+  locale: string;
+  language: string;
+  setLanguage: (language: string) => void;
 }
 
-export function CaptionControls({ enabled, status, text, toggle, available }: CaptionControlsProps) {
+export function CaptionControls({
+  enabled,
+  status,
+  text,
+  toggle,
+  available,
+  locale,
+  language,
+  setLanguage,
+}: CaptionControlsProps) {
   useEffect(() => {
     if (!available) return;
     const handle = (event: KeyboardEvent) => {
@@ -38,6 +50,18 @@ export function CaptionControls({ enabled, status, text, toggle, available }: Ca
       >
         Captions
       </button>
+      {available && locale !== "auto" && (
+        <select
+          aria-label="Caption language"
+          className="rounded border border-terminal-8 bg-terminal-0 px-2 py-1"
+          value={language}
+          disabled={enabled}
+          onChange={(event) => setLanguage(event.target.value)}
+        >
+          <option value={locale}>Browser language ({locale})</option>
+          <option value="auto">Detect language</option>
+        </select>
+      )}
       {(enabled || status) && (
         <p role="status" dir="auto" className="min-w-0 flex-1 break-words">
           {enabled && text ? text : status}
