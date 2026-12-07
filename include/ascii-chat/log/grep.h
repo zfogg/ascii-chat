@@ -14,6 +14,7 @@
 /** Pattern storage capacity in bytes, including NUL. */
 #define LOG_GREP_PATTERN_BUFFER_SIZE 4096
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -66,7 +67,7 @@ grep_parse_result_t grep_parse_pattern(const char *input);
  * @param pattern PCRE2 regex pattern (NULL or empty = no filtering)
  * @return ASCIICHAT_OK on success, ERROR_INVALID_PARAM on bad regex
  */
-asciichat_error_t grep_init(const char *pattern);
+ASCIICHAT_API asciichat_error_t grep_init(const char *pattern);
 
 /**
  * @brief Check if log line should be output (matches filter)

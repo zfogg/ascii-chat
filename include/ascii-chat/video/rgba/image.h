@@ -52,6 +52,7 @@
  * @date September 2025
  */
 
+#include <ascii-chat/api.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -226,7 +227,7 @@ typedef struct image {
  *
  * @ingroup video
  */
-image_t *image_new(size_t width, size_t height);
+ASCIICHAT_API image_t *image_new(size_t width, size_t height);
 
 /**
  * @brief Destroy an image allocated with image_new()
@@ -242,7 +243,7 @@ image_t *image_new(size_t width, size_t height);
  *
  * @ingroup video
  */
-void image_destroy(image_t *p);
+ASCIICHAT_API void image_destroy(image_t *p);
 
 /**
  * @brief Clear image (set all pixels to black)
@@ -256,7 +257,7 @@ void image_destroy(image_t *p);
  *
  * @ingroup video
  */
-void image_clear(image_t *p);
+ASCIICHAT_API void image_clear(image_t *p);
 
 /**
  * @brief Create a copy of an existing image
@@ -275,7 +276,7 @@ void image_clear(image_t *p);
  *
  * @ingroup video
  */
-image_t *image_new_copy(const image_t *source);
+ASCIICHAT_API image_t *image_new_copy(const image_t *source);
 
 /** @} */
 
@@ -301,7 +302,7 @@ image_t *image_new_copy(const image_t *source);
  *
  * @ingroup video
  */
-char *image_print(const image_t *p, const char *palette);
+ASCIICHAT_API char *image_print(const image_t *p, const char *palette);
 
 /**
  * @brief Print image as ASCII art with color
@@ -322,7 +323,7 @@ char *image_print(const image_t *p, const char *palette);
  *
  * @ingroup video
  */
-char *image_print_color(const image_t *p, const char *palette);
+ASCIICHAT_API char *image_print_color(const image_t *p, const char *palette);
 
 /* ============================================================================
  * Capability-Aware ASCII Conversion Functions
@@ -355,7 +356,7 @@ char *image_print_color(const image_t *p, const char *palette);
  *
  * @ingroup video
  */
-char *image_print_with_capabilities(const image_t *image,
+ASCIICHAT_API char *image_print_with_capabilities(const image_t *image,
                                     const terminal_capabilities_t *caps,
                                     const char *palette);
 
@@ -377,7 +378,7 @@ char *image_print_with_capabilities(const image_t *image,
  *
  * @ingroup video
  */
-char *image_print_256color(const image_t *image, const char *palette);
+ASCIICHAT_API char *image_print_256color(const image_t *image, const char *palette);
 
 /**
  * @brief Print image using 16-color ANSI mode
@@ -397,7 +398,7 @@ char *image_print_256color(const image_t *image, const char *palette);
  *
  * @ingroup video
  */
-char *image_print_16color(const image_t *image, const char *palette);
+ASCIICHAT_API char *image_print_16color(const image_t *image, const char *palette);
 
 /**
  * @brief Print image using 16-color ANSI mode with dithering
@@ -423,7 +424,7 @@ char *image_print_16color(const image_t *image, const char *palette);
  *
  * @ingroup video
  */
-char *image_print_16color_dithered(const image_t *image, const char *palette);
+ASCIICHAT_API char *image_print_16color_dithered(const image_t *image, const char *palette);
 
 /**
  * @brief Print image using 16-color ANSI mode with dithering and background
@@ -452,7 +453,7 @@ char *image_print_16color_dithered(const image_t *image, const char *palette);
  *
  * @ingroup video
  */
-char *image_print_16color_dithered_with_background(const image_t *image,
+ASCIICHAT_API char *image_print_16color_dithered_with_background(const image_t *image,
                                                    bool use_background,
                                                    const char *palette);
 
@@ -486,7 +487,7 @@ char *image_print_16color_dithered_with_background(const image_t *image,
  *
  * @ingroup video
  */
-void quantize_color(int *r, int *g, int *b, int levels);
+ASCIICHAT_API void quantize_color(int *r, int *g, int *b, int levels);
 
 /**
  * @brief Precalculate RGB palettes with color adjustment
@@ -513,7 +514,7 @@ void quantize_color(int *r, int *g, int *b, int levels);
  *
  * @ingroup video
  */
-void precalc_rgb_palettes(const float red, const float green, const float blue);
+ASCIICHAT_API void precalc_rgb_palettes(const float red, const float green, const float blue);
 
 /** @} */
 
@@ -543,7 +544,7 @@ void precalc_rgb_palettes(const float red, const float green, const float blue);
  *
  * @ingroup video
  */
-void image_resize(const image_t *source, image_t *dest);
+ASCIICHAT_API void image_resize(const image_t *source, image_t *dest);
 
 /**
  * @brief Resize image using bilinear interpolation
@@ -566,7 +567,7 @@ void image_resize(const image_t *source, image_t *dest);
  *
  * @ingroup video
  */
-void image_resize_interpolation(const image_t *source, image_t *dest);
+ASCIICHAT_API void image_resize_interpolation(const image_t *source, image_t *dest);
 
 /** @} */
 
@@ -593,7 +594,7 @@ void image_resize_interpolation(const image_t *source, image_t *dest);
  *
  * @ingroup video
  */
-char *rgb_to_ansi_fg(int r, int g, int b);
+ASCIICHAT_API char *rgb_to_ansi_fg(int r, int g, int b);
 
 /**
  * @brief Convert RGB to ANSI background color code
@@ -613,7 +614,7 @@ char *rgb_to_ansi_fg(int r, int g, int b);
  *
  * @ingroup video
  */
-char *rgb_to_ansi_bg(int r, int g, int b);
+ASCIICHAT_API char *rgb_to_ansi_bg(int r, int g, int b);
 
 /**
  * @brief Convert RGB to 8-bit ANSI color codes
@@ -639,7 +640,7 @@ char *rgb_to_ansi_bg(int r, int g, int b);
  *
  * @ingroup video
  */
-void rgb_to_ansi_8bit(int r, int g, int b, int *fg_code, int *bg_code);
+ASCIICHAT_API void rgb_to_ansi_8bit(int r, int g, int b, int *fg_code, int *bg_code);
 
 /** @} */
 

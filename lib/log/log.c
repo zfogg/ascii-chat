@@ -1440,7 +1440,7 @@ static void notice_logv(ui_notice_severity_t severity, bool unfiltered,
   SAFE_FREE(body);
 }
 
-void ui_notice_log(ui_notice_severity_t severity, const char *file, int line,
+ASCIICHAT_API void ui_notice_log(ui_notice_severity_t severity, const char *file, int line,
                    const char *func, const char *title, const char *format,
                    ...) {
   va_list args;
@@ -1449,7 +1449,7 @@ void ui_notice_log(ui_notice_severity_t severity, const char *file, int line,
   va_end(args);
 }
 
-void ui_notice_announce(const char *file, int line, const char *func,
+ASCIICHAT_API void ui_notice_announce(const char *file, int line, const char *func,
                         const char *title, const char *format, ...) {
   va_list args;
   va_start(args, format);

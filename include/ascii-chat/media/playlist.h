@@ -9,6 +9,7 @@
  */
 
 #pragma once
+#include <ascii-chat/api.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -34,24 +35,24 @@ typedef struct {
 } media_playlist_t;
 
 /** Replace an initialized playlist with an independent copy of source. */
-asciichat_error_t media_playlist_copy(media_playlist_t *list,
+ASCIICHAT_API asciichat_error_t media_playlist_copy(media_playlist_t *list,
                                       const media_playlist_t *source);
 
 /** Free any entries and return the playlist to its empty state. */
-void media_playlist_destroy(media_playlist_t *list);
+ASCIICHAT_API void media_playlist_destroy(media_playlist_t *list);
 
 /** Append one already separated argument; preserves insertion order. */
-asciichat_error_t media_playlist_append(media_playlist_t *list,
+ASCIICHAT_API asciichat_error_t media_playlist_append(media_playlist_t *list,
                                         const char *path, bool url);
 /** Parse shell-quoted paths, file URIs or URLs. A lone unquoted path may
  * contain spaces. Replaces an initialized playlist on success. */
-asciichat_error_t media_playlist_parse(const char *text,
+ASCIICHAT_API asciichat_error_t media_playlist_parse(const char *text,
                                        media_playlist_t *list);
 /** Render one quoted artifact per line, with no trailing whitespace. */
-asciichat_error_t media_playlist_format(const media_playlist_t *list,
+ASCIICHAT_API asciichat_error_t media_playlist_format(const media_playlist_t *list,
                                         char *text, size_t capacity);
 /** Find an adjacent item without wrapping at playlist boundaries. */
-bool media_playlist_adjacent(const media_playlist_t *list, int direction,
+ASCIICHAT_API bool media_playlist_adjacent(const media_playlist_t *list, int direction,
                              size_t *index);
 
 #ifdef __cplusplus

@@ -25,6 +25,7 @@
 #define NETWORK_NAT_UPNP_SERVICE_TYPE_BUFFER_SIZE 128
 #define NETWORK_NAT_UPNP_DESCRIPTION_BUFFER_SIZE 128
 
+#include <ascii-chat/api.h>
 #include "../../common.h"
 #include <stdbool.h>
 #include <stdint.h>
@@ -93,7 +94,7 @@ typedef struct nat_upnp_context {
  * }
  * ```
  */
-asciichat_error_t nat_upnp_open(uint16_t internal_port, const char *description,
+ASCIICHAT_API asciichat_error_t nat_upnp_open(uint16_t internal_port, const char *description,
                                 nat_upnp_context_t **ctx);
 
 /** @brief Open an owned TCP or UDP mapping; close with nat_upnp_close(). */
@@ -110,7 +111,7 @@ asciichat_error_t nat_upnp_open_protocol(uint16_t internal_port,
  *
  * @param ctx Context handle (will be set to NULL on return)
  */
-void nat_upnp_close(nat_upnp_context_t **ctx);
+ASCIICHAT_API void nat_upnp_close(nat_upnp_context_t **ctx);
 
 /**
  * @brief Check if port mapping is still active
@@ -120,7 +121,7 @@ void nat_upnp_close(nat_upnp_context_t **ctx);
  * @param ctx Context handle
  * @return true if the locally tracked mapping lease has not expired
  */
-bool nat_upnp_is_active(const nat_upnp_context_t *ctx);
+ASCIICHAT_API bool nat_upnp_is_active(const nat_upnp_context_t *ctx);
 
 /** @brief Whether the mapping targets a specific IPv4 bind address, or any
  * wildcard listener. */
@@ -141,7 +142,7 @@ asciichat_error_t nat_upnp_get_endpoint(const nat_upnp_context_t *ctx, char *ip,
  * @param ctx Context handle
  * @return ASCIICHAT_OK if refresh succeeded
  */
-asciichat_error_t nat_upnp_refresh(nat_upnp_context_t *ctx);
+ASCIICHAT_API asciichat_error_t nat_upnp_refresh(nat_upnp_context_t *ctx);
 
 /**
  * @brief Get the public address (IP:port) for advertising to clients

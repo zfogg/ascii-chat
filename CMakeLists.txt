@@ -163,6 +163,7 @@ project(
 # Import the shared cache-launcher implementation after project() and before
 # any project or dependency targets are created.
 include(${CMAKE_SOURCE_DIR}/deps/cmake-utils/CacheLauncher.cmake)
+include(${CMAKE_SOURCE_DIR}/deps/cmake-utils/CxxApi.cmake)
 
 # Configure the shared compiler cache launcher after project() has enabled the
 # languages, before any project or dependency targets are created.

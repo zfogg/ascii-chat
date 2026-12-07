@@ -27,6 +27,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -50,14 +51,14 @@ typedef struct frame_buffer frame_buffer_t;
  * Initial capacity is set to `rows * cols * 16` to account for ANSI escape
  * overhead.
  */
-frame_buffer_t *frame_buffer_create(int rows, int cols);
+ASCIICHAT_API frame_buffer_t *frame_buffer_create(int rows, int cols);
 
 /**
  * @brief Destroy a frame buffer
  *
  * @param buf Frame buffer to destroy (may be NULL)
  */
-void frame_buffer_destroy(frame_buffer_t *buf);
+ASCIICHAT_API void frame_buffer_destroy(frame_buffer_t *buf);
 
 /**
  * @brief Clear buffer contents while keeping allocation
@@ -67,7 +68,7 @@ void frame_buffer_destroy(frame_buffer_t *buf);
  *
  * @param buf Frame buffer to reset
  */
-void frame_buffer_reset(frame_buffer_t *buf);
+ASCIICHAT_API void frame_buffer_reset(frame_buffer_t *buf);
 
 /**
  * @brief Append raw bytes to the buffer
@@ -78,7 +79,7 @@ void frame_buffer_reset(frame_buffer_t *buf);
  *
  * Grows the buffer as needed. Does not add newlines or NULL terminators.
  */
-void frame_buffer_append(frame_buffer_t *buf, const char *str, size_t len);
+ASCIICHAT_API void frame_buffer_append(frame_buffer_t *buf, const char *str, size_t len);
 
 /**
  * @brief Printf-style append to the buffer
@@ -89,14 +90,14 @@ void frame_buffer_append(frame_buffer_t *buf, const char *str, size_t len);
  *
  * Formats the string into the buffer using snprintf. Grows buffer as needed.
  */
-void frame_buffer_printf(frame_buffer_t *buf, const char *fmt, ...);
+ASCIICHAT_API void frame_buffer_printf(frame_buffer_t *buf, const char *fmt, ...);
 
 /**
  * @brief Append cursor home escape code (\033[H)
  *
  * @param buf Frame buffer
  */
-void frame_buffer_cursor_home(frame_buffer_t *buf);
+ASCIICHAT_API void frame_buffer_cursor_home(frame_buffer_t *buf);
 
 /**
  * @brief Append clear screen and home escape codes (\033[2J\033[H)
@@ -105,7 +106,7 @@ void frame_buffer_cursor_home(frame_buffer_t *buf);
  *
  * Combines clear screen and cursor home into a single operation for atomicity.
  */
-void frame_buffer_clear_screen(frame_buffer_t *buf);
+ASCIICHAT_API void frame_buffer_clear_screen(frame_buffer_t *buf);
 
 /**
  * @brief Flush the entire buffer to stdout in one atomic write
@@ -115,7 +116,7 @@ void frame_buffer_clear_screen(frame_buffer_t *buf);
  * Writes all accumulated content to stdout via platform_write_all(),
  * bypassing libc buffering. Safe for high-frequency rendering.
  */
-void frame_buffer_flush(frame_buffer_t *buf);
+ASCIICHAT_API void frame_buffer_flush(frame_buffer_t *buf);
 
 /**
  * @brief Get the current content length of the frame buffer
@@ -125,7 +126,7 @@ void frame_buffer_flush(frame_buffer_t *buf);
  *
  * Useful for debugging and verifying frame consistency.
  */
-size_t frame_buffer_get_length(const frame_buffer_t *buf);
+ASCIICHAT_API size_t frame_buffer_get_length(const frame_buffer_t *buf);
 
 /**
  * @brief Get a pointer to the buffer content
@@ -136,7 +137,7 @@ size_t frame_buffer_get_length(const frame_buffer_t *buf);
  * Returns the raw buffer content for reading. The content is NOT
  * null-terminated. Use frame_buffer_get_length() to get the actual size.
  */
-const char *frame_buffer_get_content(const frame_buffer_t *buf);
+ASCIICHAT_API const char *frame_buffer_get_content(const frame_buffer_t *buf);
 
 /**
  * @brief Render a horizontal border line (used by both splash and status
@@ -147,11 +148,11 @@ const char *frame_buffer_get_content(const frame_buffer_t *buf);
  * @param color ANSI color code (e.g., "\033[1;36m" for cyan) or NULL for no
  * color
  */
-void frame_buffer_render_border(frame_buffer_t *buf, int cols,
+ASCIICHAT_API void frame_buffer_render_border(frame_buffer_t *buf, int cols,
                                 const char *color);
 
 /** Theme-blue divider of exactly width cells, followed by a newline. */
-void frame_buffer_render_divider(frame_buffer_t *buf, int width, bool use_utf8,
+ASCIICHAT_API void frame_buffer_render_divider(frame_buffer_t *buf, int width, bool use_utf8,
                                  bool use_colors);
 
 /**
@@ -164,7 +165,7 @@ void frame_buffer_render_divider(frame_buffer_t *buf, int width, bool use_utf8,
  *
  * Automatically centers the text accounting for ANSI escape codes.
  */
-int frame_buffer_render_centered(frame_buffer_t *buf, const char *text,
+ASCIICHAT_API int frame_buffer_render_centered(frame_buffer_t *buf, const char *text,
                                  int cols);
 
 /**
@@ -177,14 +178,14 @@ int frame_buffer_render_centered(frame_buffer_t *buf, const char *text,
  * Controls where splash and status screens write their output.
  * Used internally by terminal_screen_render() for consistent output routing.
  */
-void frame_buffer_set_screen_output_fd(int fd);
+ASCIICHAT_API void frame_buffer_set_screen_output_fd(int fd);
 
 /**
  * @brief Get current output file descriptor for terminal screens
  *
  * @return File descriptor (STDOUT_FILENO or STDERR_FILENO)
  */
-int frame_buffer_get_screen_output_fd(void);
+ASCIICHAT_API int frame_buffer_get_screen_output_fd(void);
 
 #ifdef __cplusplus
 }

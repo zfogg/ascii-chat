@@ -78,6 +78,7 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define THREAD_POOL_NAME_BUFFER_SIZE 64
 
+#include <ascii-chat/api.h>
 #include "common.h"
 #include <libplatform/cond.h>
 #include <libplatform/mutex.h>
@@ -167,7 +168,7 @@ struct thread_pool {
  * @param pool_name Name for the pool (max 63 chars, used for debugging)
  * @return Pointer to new thread pool, or NULL on allocation failure
  */
-thread_pool_t *thread_pool_create(const char *pool_name);
+ASCIICHAT_API thread_pool_t *thread_pool_create(const char *pool_name);
 
 /**
  * @brief Create a new thread pool in work queue mode
@@ -197,7 +198,7 @@ thread_pool_t *thread_pool_create_with_workers(const char *pool_name,
  *
  * @param pool Thread pool to destroy (NULL is safe, does nothing)
  */
-void thread_pool_destroy(thread_pool_t *pool);
+ASCIICHAT_API void thread_pool_destroy(thread_pool_t *pool);
 
 /**
  * @brief Queue a named work item to a work queue pool
@@ -248,7 +249,7 @@ asciichat_error_t thread_pool_queue_work(const char *name, thread_pool_t *pool,
  * NULL=auto-generate)
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t thread_pool_spawn(thread_pool_t *pool,
+ASCIICHAT_API asciichat_error_t thread_pool_spawn(thread_pool_t *pool,
                                     void *(*thread_func)(void *),
                                     void *thread_arg, int stop_id,
                                     const char *thread_name);
@@ -271,7 +272,7 @@ asciichat_error_t thread_pool_spawn(thread_pool_t *pool,
  * @param pool Thread pool to stop
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t thread_pool_stop_all(thread_pool_t *pool);
+ASCIICHAT_API asciichat_error_t thread_pool_stop_all(thread_pool_t *pool);
 
 /**
  * @brief Get thread count in the pool

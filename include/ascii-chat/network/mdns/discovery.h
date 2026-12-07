@@ -77,6 +77,7 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define NETWORK_MDNS_DISCOVERY_ERROR_MESSAGE_BUFFER_SIZE 256
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/common/limits.h>
 #include <ascii-chat/crypto/sizes.h>
 
@@ -259,7 +260,7 @@ void discovery_mdns_destroy(ui_mdns_server_t *servers);
  * @param pubkey Binary public key (32 bytes)
  * @param hex_out Output hex string buffer (must be at least 65 bytes)
  */
-void pubkey_to_hex(const uint8_t pubkey[ED25519_PUBLIC_KEY_SIZE],
+ASCIICHAT_API void pubkey_to_hex(const uint8_t pubkey[ED25519_PUBLIC_KEY_SIZE],
                    char hex_out[HEX_STRING_SIZE_32]);
 
 /**

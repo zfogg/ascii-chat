@@ -17,6 +17,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include "../../asciichat_errno.h"
 #include "../../network/acip/acds.h"
 #include "../../network/acip/messages.h"
@@ -127,7 +128,7 @@ typedef struct {
  * @param callbacks Application callbacks
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t
+ASCIICHAT_API asciichat_error_t
 acip_handle_acds_packet(acip_transport_t *transport, packet_type_t type,
                         const void *payload, size_t payload_len,
                         const char *client_ip,

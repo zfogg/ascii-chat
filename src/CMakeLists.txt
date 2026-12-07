@@ -221,7 +221,7 @@ if(BUILD_EXECUTABLES)
 
     set_property(TARGET ascii-chat PROPERTY LINKER_LANGUAGE CXX)
   elseif(BUILD_SHARED_LIBS AND NOT USE_MUSL)
-    add_dependencies(ascii-chat ascii-chat-shared generate_version)
+    add_dependencies(ascii-chat ascii-chat-exports ascii-chat-shared generate_version)
     target_link_libraries(
       ascii-chat
       PRIVATE

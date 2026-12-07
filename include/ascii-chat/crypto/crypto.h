@@ -66,6 +66,7 @@
  * @date October 2025
  */
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -377,7 +378,7 @@ typedef enum {
  *
  * @ingroup crypto
  */
-crypto_result_t crypto_init(crypto_context_t *ctx);
+ASCIICHAT_API crypto_result_t crypto_init(crypto_context_t *ctx);
 
 /**
  * @brief Initialize with password-based encryption
@@ -392,7 +393,7 @@ crypto_result_t crypto_init(crypto_context_t *ctx);
  *
  * @ingroup crypto
  */
-crypto_result_t crypto_init_with_password(crypto_context_t *ctx,
+ASCIICHAT_API crypto_result_t crypto_init_with_password(crypto_context_t *ctx,
                                           const char *password);
 
 /**
@@ -407,7 +408,7 @@ crypto_result_t crypto_init_with_password(crypto_context_t *ctx,
  *
  * @ingroup crypto
  */
-void crypto_destroy(crypto_context_t *ctx);
+ASCIICHAT_API void crypto_destroy(crypto_context_t *ctx);
 
 /**
  * @brief Generate new X25519 key pair for key exchange
@@ -419,7 +420,7 @@ void crypto_destroy(crypto_context_t *ctx);
  *
  * @ingroup crypto
  */
-crypto_result_t crypto_generate_keypair(crypto_context_t *ctx);
+ASCIICHAT_API crypto_result_t crypto_generate_keypair(crypto_context_t *ctx);
 
 /** @} */
 
@@ -443,7 +444,7 @@ crypto_result_t crypto_generate_keypair(crypto_context_t *ctx);
  *
  * @ingroup crypto
  */
-crypto_result_t crypto_get_public_key(const crypto_context_t *ctx,
+ASCIICHAT_API crypto_result_t crypto_get_public_key(const crypto_context_t *ctx,
                                       uint8_t *public_key_out);
 
 /**
@@ -461,7 +462,7 @@ crypto_result_t crypto_get_public_key(const crypto_context_t *ctx,
  *
  * @ingroup crypto
  */
-crypto_result_t crypto_set_peer_public_key(crypto_context_t *ctx,
+ASCIICHAT_API crypto_result_t crypto_set_peer_public_key(crypto_context_t *ctx,
                                            const uint8_t *peer_public_key);
 
 /**
@@ -474,7 +475,7 @@ crypto_result_t crypto_set_peer_public_key(crypto_context_t *ctx,
  *
  * @ingroup crypto
  */
-bool crypto_is_ready(const crypto_context_t *ctx);
+ASCIICHAT_API bool crypto_is_ready(const crypto_context_t *ctx);
 
 /** @} */
 
@@ -500,7 +501,7 @@ bool crypto_is_ready(const crypto_context_t *ctx);
  *
  * @ingroup crypto
  */
-crypto_result_t crypto_validate_password(const char *password);
+ASCIICHAT_API crypto_result_t crypto_validate_password(const char *password);
 
 /**
  * @brief Derive key from password using Argon2id
@@ -526,7 +527,7 @@ crypto_result_t crypto_validate_password(const char *password);
  *
  * @ingroup crypto
  */
-crypto_result_t crypto_derive_password_key(crypto_context_t *ctx,
+ASCIICHAT_API crypto_result_t crypto_derive_password_key(crypto_context_t *ctx,
                                            const char *password);
 
 /**
@@ -544,7 +545,7 @@ crypto_result_t crypto_derive_password_key(crypto_context_t *ctx,
  *
  * @ingroup crypto
  */
-bool crypto_verify_password(const crypto_context_t *ctx, const char *password);
+ASCIICHAT_API bool crypto_verify_password(const crypto_context_t *ctx, const char *password);
 
 /**
  * @brief Derive deterministic encryption key from password for handshake
@@ -565,7 +566,7 @@ bool crypto_verify_password(const crypto_context_t *ctx, const char *password);
  *
  * @ingroup crypto
  */
-crypto_result_t crypto_derive_password_encryption_key(
+ASCIICHAT_API crypto_result_t crypto_derive_password_encryption_key(
     const char *password, uint8_t encryption_key[CRYPTO_ENCRYPTION_KEY_SIZE]);
 
 /**
@@ -616,7 +617,7 @@ crypto_result_t crypto_derive_password_encryption_key(
  *
  * @ingroup crypto
  */
-crypto_result_t crypto_encrypt(crypto_context_t *ctx, const uint8_t *plaintext,
+ASCIICHAT_API crypto_result_t crypto_encrypt(crypto_context_t *ctx, const uint8_t *plaintext,
                                size_t plaintext_len, uint8_t *ciphertext_out,
                                size_t ciphertext_out_size,
                                size_t *ciphertext_len_out);
@@ -655,7 +656,7 @@ crypto_result_t crypto_encrypt(crypto_context_t *ctx, const uint8_t *plaintext,
  *
  * @ingroup crypto
  */
-crypto_result_t crypto_decrypt(crypto_context_t *ctx, const uint8_t *ciphertext,
+ASCIICHAT_API crypto_result_t crypto_decrypt(crypto_context_t *ctx, const uint8_t *ciphertext,
                                size_t ciphertext_len, uint8_t *plaintext_out,
                                size_t plaintext_out_size,
                                size_t *plaintext_len_out);
@@ -677,7 +678,7 @@ crypto_result_t crypto_decrypt(crypto_context_t *ctx, const uint8_t *ciphertext,
  *
  * @ingroup crypto
  */
-const char *crypto_result_to_string(crypto_result_t result);
+ASCIICHAT_API const char *crypto_result_to_string(crypto_result_t result);
 
 /**
  * @brief Get crypto context status information for debugging
@@ -697,7 +698,7 @@ const char *crypto_result_to_string(crypto_result_t result);
  *
  * @ingroup crypto
  */
-void crypto_get_status(const crypto_context_t *ctx, char *status_buffer,
+ASCIICHAT_API void crypto_get_status(const crypto_context_t *ctx, char *status_buffer,
                        size_t buffer_size);
 
 /**
@@ -717,7 +718,7 @@ void crypto_get_status(const crypto_context_t *ctx, char *status_buffer,
  *
  * @ingroup crypto
  */
-bool crypto_secure_compare(const uint8_t *lhs, const uint8_t *rhs, size_t len);
+ASCIICHAT_API bool crypto_secure_compare(const uint8_t *lhs, const uint8_t *rhs, size_t len);
 
 /**
  * @brief Generate cryptographically secure random bytes
@@ -735,7 +736,7 @@ bool crypto_secure_compare(const uint8_t *lhs, const uint8_t *rhs, size_t len);
  *
  * @ingroup crypto
  */
-crypto_result_t crypto_random_bytes(uint8_t *buffer, size_t len);
+ASCIICHAT_API crypto_result_t crypto_random_bytes(uint8_t *buffer, size_t len);
 
 /** @} */
 
@@ -759,7 +760,7 @@ crypto_result_t crypto_random_bytes(uint8_t *buffer, size_t len);
  *
  * @ingroup crypto
  */
-crypto_result_t crypto_generate_nonce(uint8_t nonce[AUTH_CHALLENGE_SIZE]);
+ASCIICHAT_API crypto_result_t crypto_generate_nonce(uint8_t nonce[AUTH_CHALLENGE_SIZE]);
 
 /**
  * @brief Compute HMAC-SHA256 for fixed 32-byte data
@@ -776,7 +777,7 @@ crypto_result_t crypto_generate_nonce(uint8_t nonce[AUTH_CHALLENGE_SIZE]);
  *
  * @ingroup crypto
  */
-crypto_result_t crypto_compute_hmac(crypto_context_t *ctx,
+ASCIICHAT_API crypto_result_t crypto_compute_hmac(crypto_context_t *ctx,
                                     const uint8_t key[HMAC_SHA256_KEY_SIZE],
                                     const uint8_t data[AUTH_CHALLENGE_SIZE],
                                     uint8_t hmac[HMAC_SHA256_SIZE]);
@@ -797,7 +798,7 @@ crypto_result_t crypto_compute_hmac(crypto_context_t *ctx,
  *
  * @ingroup crypto
  */
-crypto_result_t crypto_compute_hmac_ex(const crypto_context_t *ctx,
+ASCIICHAT_API crypto_result_t crypto_compute_hmac_ex(const crypto_context_t *ctx,
                                        const uint8_t key[HMAC_SHA256_KEY_SIZE],
                                        const uint8_t *data, size_t data_len,
                                        uint8_t hmac[HMAC_SHA256_SIZE]);
@@ -816,7 +817,7 @@ crypto_result_t crypto_compute_hmac_ex(const crypto_context_t *ctx,
  *
  * @ingroup crypto
  */
-bool crypto_verify_hmac(const uint8_t key[HMAC_SHA256_KEY_SIZE],
+ASCIICHAT_API bool crypto_verify_hmac(const uint8_t key[HMAC_SHA256_KEY_SIZE],
                         const uint8_t data[AUTH_CHALLENGE_SIZE],
                         const uint8_t expected_hmac[HMAC_SHA256_SIZE]);
 
@@ -835,7 +836,7 @@ bool crypto_verify_hmac(const uint8_t key[HMAC_SHA256_KEY_SIZE],
  *
  * @ingroup crypto
  */
-bool crypto_verify_hmac_ex(const uint8_t key[HMAC_SHA256_KEY_SIZE],
+ASCIICHAT_API bool crypto_verify_hmac_ex(const uint8_t key[HMAC_SHA256_KEY_SIZE],
                            const uint8_t *data, size_t data_len,
                            const uint8_t expected_hmac[HMAC_SHA256_SIZE]);
 
@@ -880,7 +881,7 @@ bool crypto_verify_hmac_ex(const uint8_t key[HMAC_SHA256_KEY_SIZE],
  *
  * @ingroup crypto
  */
-crypto_result_t
+ASCIICHAT_API crypto_result_t
 crypto_compute_auth_response(const crypto_context_t *ctx,
                              const uint8_t nonce[AUTH_CHALLENGE_SIZE],
                              uint8_t hmac_out[HMAC_SHA256_SIZE]);
@@ -906,7 +907,7 @@ crypto_compute_auth_response(const crypto_context_t *ctx,
  *
  * @ingroup crypto
  */
-bool crypto_verify_auth_response(const crypto_context_t *ctx,
+ASCIICHAT_API bool crypto_verify_auth_response(const crypto_context_t *ctx,
                                  const uint8_t nonce[AUTH_CHALLENGE_SIZE],
                                  const uint8_t expected_hmac[HMAC_SHA256_SIZE]);
 
@@ -931,7 +932,7 @@ bool crypto_verify_auth_response(const crypto_context_t *ctx,
  *
  * @ingroup crypto
  */
-crypto_result_t crypto_create_auth_challenge(crypto_context_t *ctx,
+ASCIICHAT_API crypto_result_t crypto_create_auth_challenge(crypto_context_t *ctx,
                                              uint8_t *packet_out,
                                              size_t packet_size,
                                              size_t *packet_len_out);
@@ -956,7 +957,7 @@ crypto_result_t crypto_create_auth_challenge(crypto_context_t *ctx,
  *
  * @ingroup crypto
  */
-crypto_result_t crypto_process_auth_challenge(crypto_context_t *ctx,
+ASCIICHAT_API crypto_result_t crypto_process_auth_challenge(crypto_context_t *ctx,
                                               const uint8_t *packet,
                                               size_t packet_len);
 
@@ -980,7 +981,7 @@ crypto_result_t crypto_process_auth_challenge(crypto_context_t *ctx,
  *
  * @ingroup crypto
  */
-crypto_result_t crypto_process_auth_response(crypto_context_t *ctx,
+ASCIICHAT_API crypto_result_t crypto_process_auth_response(crypto_context_t *ctx,
                                              const uint8_t *packet,
                                              size_t packet_len);
 
@@ -1013,7 +1014,7 @@ crypto_result_t crypto_process_auth_response(crypto_context_t *ctx,
  *
  * @ingroup crypto
  */
-crypto_result_t crypto_create_public_key_packet(const crypto_context_t *ctx,
+ASCIICHAT_API crypto_result_t crypto_create_public_key_packet(const crypto_context_t *ctx,
                                                 uint8_t *packet_out,
                                                 size_t packet_size,
                                                 size_t *packet_len_out);
@@ -1038,7 +1039,7 @@ crypto_result_t crypto_create_public_key_packet(const crypto_context_t *ctx,
  *
  * @ingroup crypto
  */
-crypto_result_t crypto_process_public_key_packet(crypto_context_t *ctx,
+ASCIICHAT_API crypto_result_t crypto_process_public_key_packet(crypto_context_t *ctx,
                                                  const uint8_t *packet,
                                                  size_t packet_len);
 
@@ -1068,7 +1069,7 @@ crypto_result_t crypto_process_public_key_packet(crypto_context_t *ctx,
  *
  * @ingroup crypto
  */
-crypto_result_t
+ASCIICHAT_API crypto_result_t
 crypto_create_encrypted_packet(crypto_context_t *ctx, const uint8_t *data,
                                size_t data_len, uint8_t *packet_out,
                                size_t packet_size, size_t *packet_len_out);
@@ -1099,7 +1100,7 @@ crypto_create_encrypted_packet(crypto_context_t *ctx, const uint8_t *data,
  *
  * @ingroup crypto
  */
-crypto_result_t
+ASCIICHAT_API crypto_result_t
 crypto_process_encrypted_packet(crypto_context_t *ctx, const uint8_t *packet,
                                 size_t packet_len, uint8_t *data_out,
                                 size_t data_size, size_t *data_len_out);
@@ -1133,7 +1134,7 @@ crypto_process_encrypted_packet(crypto_context_t *ctx, const uint8_t *packet,
  *
  * @ingroup crypto
  */
-asciichat_error_t crypto_compute_password_hmac(crypto_context_t *ctx,
+ASCIICHAT_API asciichat_error_t crypto_compute_password_hmac(crypto_context_t *ctx,
                                                const uint8_t *password_key,
                                                const uint8_t *nonce,
                                                const uint8_t *shared_secret,
@@ -1159,7 +1160,7 @@ asciichat_error_t crypto_compute_password_hmac(crypto_context_t *ctx,
  *
  * @ingroup crypto
  */
-asciichat_error_t crypto_verify_peer_signature(const uint8_t *peer_public_key,
+ASCIICHAT_API asciichat_error_t crypto_verify_peer_signature(const uint8_t *peer_public_key,
                                                const uint8_t *ephemeral_key,
                                                size_t ephemeral_key_size,
                                                const uint8_t *signature);
@@ -1184,7 +1185,7 @@ asciichat_error_t crypto_verify_peer_signature(const uint8_t *peer_public_key,
  *
  * @ingroup crypto
  */
-asciichat_error_t crypto_sign_ephemeral_key(const private_key_t *private_key,
+ASCIICHAT_API asciichat_error_t crypto_sign_ephemeral_key(const private_key_t *private_key,
                                             const uint8_t *ephemeral_key,
                                             size_t ephemeral_key_size,
                                             uint8_t *signature_out);
@@ -1202,7 +1203,7 @@ asciichat_error_t crypto_sign_ephemeral_key(const private_key_t *private_key,
  *
  * @ingroup crypto
  */
-void crypto_combine_auth_data(const uint8_t *hmac,
+ASCIICHAT_API void crypto_combine_auth_data(const uint8_t *hmac,
                               const uint8_t *challenge_nonce,
                               uint8_t *combined_out);
 
@@ -1219,7 +1220,7 @@ void crypto_combine_auth_data(const uint8_t *hmac,
  *
  * @ingroup crypto
  */
-void crypto_extract_auth_data(const uint8_t *combined_data, uint8_t *hmac_out,
+ASCIICHAT_API void crypto_extract_auth_data(const uint8_t *combined_data, uint8_t *hmac_out,
                               uint8_t *challenge_out);
 
 /** @} */
@@ -1287,7 +1288,7 @@ void crypto_extract_auth_data(const uint8_t *combined_data, uint8_t *hmac_out,
  *
  * @ingroup crypto
  */
-bool crypto_should_rekey(const crypto_context_t *ctx);
+ASCIICHAT_API bool crypto_should_rekey(const crypto_context_t *ctx);
 
 /**
  * @brief Initiate rekeying by generating new ephemeral keys
@@ -1306,7 +1307,7 @@ bool crypto_should_rekey(const crypto_context_t *ctx);
  *
  * @ingroup crypto
  */
-crypto_result_t crypto_rekey_init(crypto_context_t *ctx);
+ASCIICHAT_API crypto_result_t crypto_rekey_init(crypto_context_t *ctx);
 
 /**
  * @brief Process REKEY_REQUEST from peer (responder side)
@@ -1324,7 +1325,7 @@ crypto_result_t crypto_rekey_init(crypto_context_t *ctx);
  *
  * @ingroup crypto
  */
-crypto_result_t
+ASCIICHAT_API crypto_result_t
 crypto_rekey_process_request(crypto_context_t *ctx,
                              const uint8_t *peer_new_public_key);
 
@@ -1345,7 +1346,7 @@ crypto_rekey_process_request(crypto_context_t *ctx,
  *
  * @ingroup crypto
  */
-crypto_result_t
+ASCIICHAT_API crypto_result_t
 crypto_rekey_process_response(crypto_context_t *ctx,
                               const uint8_t *peer_new_public_key);
 
@@ -1365,7 +1366,7 @@ crypto_rekey_process_response(crypto_context_t *ctx,
  *
  * @ingroup crypto
  */
-crypto_result_t crypto_rekey_commit(crypto_context_t *ctx);
+ASCIICHAT_API crypto_result_t crypto_rekey_commit(crypto_context_t *ctx);
 
 /**
  * @brief Abort rekeying and fallback to old keys
@@ -1380,7 +1381,7 @@ crypto_result_t crypto_rekey_commit(crypto_context_t *ctx);
  *
  * @ingroup crypto
  */
-void crypto_rekey_abort(crypto_context_t *ctx);
+ASCIICHAT_API void crypto_rekey_abort(crypto_context_t *ctx);
 
 /**
  * @brief Get the current rekeying state for debugging/logging
@@ -1399,7 +1400,7 @@ void crypto_rekey_abort(crypto_context_t *ctx);
  *
  * @ingroup crypto
  */
-void crypto_get_rekey_status(const crypto_context_t *ctx, char *status_buffer,
+ASCIICHAT_API void crypto_get_rekey_status(const crypto_context_t *ctx, char *status_buffer,
                              size_t buffer_size);
 
 #ifdef __cplusplus

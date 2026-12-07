@@ -29,6 +29,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include "../../common.h"
 #include "../../network/acip/messages.h"
 #include "../../network/acip/transport.h"
@@ -190,7 +191,7 @@ asciichat_error_t webrtc_peer_manager_create(
  * Closes all active peer connections gracefully and frees resources.
  * Safe to call with NULL pointer.
  */
-void webrtc_peer_manager_destroy(webrtc_peer_manager_t *manager);
+ASCIICHAT_API void webrtc_peer_manager_destroy(webrtc_peer_manager_t *manager);
 
 // ============================================================================
 // Signaling Message Processing
@@ -209,7 +210,7 @@ void webrtc_peer_manager_destroy(webrtc_peer_manager_t *manager);
  *
  * Sends response SDP via signaling callbacks.
  */
-asciichat_error_t webrtc_peer_manager_handle_sdp(webrtc_peer_manager_t *manager,
+ASCIICHAT_API asciichat_error_t webrtc_peer_manager_handle_sdp(webrtc_peer_manager_t *manager,
                                                  const acip_webrtc_sdp_t *sdp);
 
 /**
@@ -221,7 +222,7 @@ asciichat_error_t webrtc_peer_manager_handle_sdp(webrtc_peer_manager_t *manager,
  * Adds remote ICE candidate to the appropriate peer connection.
  * If peer connection doesn't exist yet, queues candidate for later.
  */
-asciichat_error_t webrtc_peer_manager_handle_ice(webrtc_peer_manager_t *manager,
+ASCIICHAT_API asciichat_error_t webrtc_peer_manager_handle_ice(webrtc_peer_manager_t *manager,
                                                  const acip_webrtc_ice_t *ice);
 
 // ============================================================================
@@ -279,7 +280,7 @@ int webrtc_peer_manager_check_gathering_timeouts(webrtc_peer_manager_t *manager,
 /** Deliver ready transports on the thread that created the manager.
  * Serialize this call with peer removal and manager destruction.
  * NULL is a no-op. Foreign-thread calls leave pending transports untouched. */
-asciichat_error_t
+ASCIICHAT_API asciichat_error_t
 webrtc_peer_manager_dispatch_ready(webrtc_peer_manager_t *manager);
 
 /** @} */ // end of webrtc_peer_manager group

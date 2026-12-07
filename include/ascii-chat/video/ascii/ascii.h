@@ -1,4 +1,5 @@
 #pragma once
+#include <ascii-chat/api.h>
 #include <ascii-chat/video/ascii/output_buffer.h>
 
 /**
@@ -253,7 +254,7 @@ char *ascii_convert_with_buffers(const image_t *original, const ssize_t width,
 
 /** Convert with a history owned by this stream; reset it when the source
  * changes. */
-char *ascii_convert_with_buffers_stabilized(
+ASCIICHAT_API char *ascii_convert_with_buffers_stabilized(
     const image_t *original, const ssize_t width, const ssize_t height,
     const terminal_capabilities_t *caps, const bool use_aspect_ratio,
     const bool stretch, const char *palette_chars, const bool contain,
@@ -440,7 +441,7 @@ asciichat_error_t ascii_grid_layout(int source_count, int width, int height,
  *
  * @ingroup video
  */
-char *ascii_create_grid(ascii_frame_source_t *sources, int source_count,
+ASCIICHAT_API char *ascii_create_grid(ascii_frame_source_t *sources, int source_count,
                         int width, int height, size_t *out_size);
 
 /** @} */

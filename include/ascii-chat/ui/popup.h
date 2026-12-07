@@ -10,6 +10,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/ui/frame_buffer.h>
 #include <libplatform/terminal.h>
@@ -27,18 +28,18 @@ typedef enum {
   UI_POPUP_RULE
 } ui_popup_edge_t;
 /** Shared chrome for streaming notices and nested dialog panels. No newline. */
-asciichat_error_t ui_popup_rule(frame_buffer_t *output, int width,
+ASCIICHAT_API asciichat_error_t ui_popup_rule(frame_buffer_t *output, int width,
                                 ui_popup_edge_t edge, bool double_border,
                                 bool unicode, log_color_t color);
-asciichat_error_t ui_popup_frame(frame_buffer_t *output, int row, int column,
+ASCIICHAT_API asciichat_error_t ui_popup_frame(frame_buffer_t *output, int row, int column,
                                  int width, int height, log_color_t color);
-asciichat_error_t ui_popup_frame_with_encoding(frame_buffer_t *output, int row,
+ASCIICHAT_API asciichat_error_t ui_popup_frame_with_encoding(frame_buffer_t *output, int row,
                                                int column, int width,
                                                int height, log_color_t color,
                                                bool unicode);
 
 /** Draw a frame with a centered, clipped title embedded in its top border. */
-asciichat_error_t ui_popup_frame_titled(frame_buffer_t *output, int row,
+ASCIICHAT_API asciichat_error_t ui_popup_frame_titled(frame_buffer_t *output, int row,
                                         int column, int width, int height,
                                         log_color_t color, const char *title);
 
@@ -59,7 +60,7 @@ typedef struct {
 } ui_popup_t;
 
 /** Draw a centered box without clearing the frame beneath it. */
-bool ui_popup_render(frame_buffer_t *output, terminal_size_t size,
+ASCIICHAT_API bool ui_popup_render(frame_buffer_t *output, terminal_size_t size,
                      const ui_popup_t *box);
 
 #ifdef __cplusplus

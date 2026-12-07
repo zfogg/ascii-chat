@@ -18,6 +18,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <libplatform/question.h>
 #include <stddef.h>
 
@@ -79,7 +80,7 @@ int prompt_password(const char *prompt, char *password, size_t max_len);
  *
  * @ingroup util
  */
-int prompt_password_simple(const char *prompt, char *password, size_t max_len);
+ASCIICHAT_API int prompt_password_simple(const char *prompt, char *password, size_t max_len);
 int prompt_password_simple_kind(const char *prompt, char *password,
                                 size_t max_len, ui_prompt_kind_t kind);
 

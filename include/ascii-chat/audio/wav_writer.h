@@ -14,6 +14,7 @@
  * Enable with environment variable: ASCIICHAT_DUMP_AUDIO=1
  */
 
+#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -44,7 +45,7 @@ typedef struct {
  * @param channels Number of channels (1=mono, 2=stereo)
  * @return WAV writer context or NULL on error
  */
-wav_writer_t *wav_writer_open(const char *filepath, int sample_rate,
+ASCIICHAT_API wav_writer_t *wav_writer_open(const char *filepath, int sample_rate,
                               int channels);
 
 /**
@@ -54,20 +55,20 @@ wav_writer_t *wav_writer_open(const char *filepath, int sample_rate,
  * @param num_samples Number of samples to write
  * @return 0 on success, -1 on error
  */
-int wav_writer_write(wav_writer_t *writer, const float *samples,
+ASCIICHAT_API int wav_writer_write(wav_writer_t *writer, const float *samples,
                      int num_samples);
 
 /**
  * @brief Close WAV file and finalize header
  * @param writer WAV writer context
  */
-void wav_writer_close(wav_writer_t *writer);
+ASCIICHAT_API void wav_writer_close(wav_writer_t *writer);
 
 /**
  * @brief Check if audio dumping is enabled via environment
  * @return true if ASCIICHAT_DUMP_AUDIO=1
  */
-bool wav_dump_enabled(void);
+ASCIICHAT_API bool wav_dump_enabled(void);
 
 #ifdef __cplusplus
 }

@@ -105,6 +105,7 @@
 #ifndef OPTIONS_COMMON_H
 #define OPTIONS_COMMON_H
 
+#include <ascii-chat/api.h>
 #include "../options/options.h"
 #ifdef _WIN32
 #include <libplatform/windows/getopt.h>
@@ -649,7 +650,7 @@ void print_project_links(FILE *desc);
  * Consume the root-only --seed option in place before early argument scans.
  * The input argv array must have room for its terminating NULL.
  */
-asciichat_error_t options_extract_seed(int *argc, char **argv);
+ASCIICHAT_API asciichat_error_t options_extract_seed(int *argc, char **argv);
 
 #ifdef __cplusplus
 }

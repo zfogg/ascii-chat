@@ -9,6 +9,7 @@
  */
 
 #pragma once
+#include <ascii-chat/api.h>
 #include <ascii-chat/crypto/handshake/common.h>
 #include <ascii-chat/network/acip/transport.h>
 
@@ -44,7 +45,7 @@ typedef struct {
   unsigned step;
 } network_negotiation_t;
 
-asciichat_error_t network_negotiation_receive(network_negotiation_t *,
+ASCIICHAT_API asciichat_error_t network_negotiation_receive(network_negotiation_t *,
                                               acip_transport_t *, packet_type_t,
                                               const void *, size_t);
 

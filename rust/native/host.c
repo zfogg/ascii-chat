@@ -4,14 +4,14 @@
 #include "../../src/common/session/host.h"
 #include "../../src/common/session/protocol.h"
 
-session_host_t *asciichat_rust_v1_host_new(int capacity) {
+ASCIICHAT_API session_host_t *asciichat_rust_v1_host_new(int capacity) {
   if (capacity <= 0 || capacity > MAX_SESSION_PARTICIPANTS)
     return NULL;
   session_host_config_t config = {.max_clients = capacity};
   return session_host_create(&config);
 }
 
-uint32_t asciichat_rust_v1_host_add_remote(session_host_t *host,
+ASCIICHAT_API uint32_t asciichat_rust_v1_host_add_remote(session_host_t *host,
                                            browser_transport_t *transport) {
   uint32_t id =
       session_host_add_client(host, NULL, ACIP_TRANSPORT_BORROWED, "rust", 0);
@@ -26,12 +26,12 @@ uint32_t asciichat_rust_v1_host_add_remote(session_host_t *host,
   return id;
 }
 
-int asciichat_rust_v1_host_set_local(session_host_t *host, uint32_t id) {
+ASCIICHAT_API int asciichat_rust_v1_host_set_local(session_host_t *host, uint32_t id) {
   session_host_render_target_t target = {.client_id = id};
   return session_host_set_render_target(host, id ? &target : NULL);
 }
 
-int asciichat_rust_v1_host_viewport(session_host_t *host, uint32_t id,
+ASCIICHAT_API int asciichat_rust_v1_host_viewport(session_host_t *host, uint32_t id,
                                     uint16_t columns, uint16_t rows) {
   terminal_capabilities_packet_t packet;
   session_protocol_build_capabilities(columns, rows, &packet);
@@ -39,7 +39,7 @@ int asciichat_rust_v1_host_viewport(session_host_t *host, uint32_t id,
                                      &packet, sizeof(packet));
 }
 
-int asciichat_rust_v1_host_inject_rgb(session_host_t *host, uint32_t client,
+ASCIICHAT_API int asciichat_rust_v1_host_inject_rgb(session_host_t *host, uint32_t client,
                                       const uint8_t *pixels, int width,
                                       int height) {
   const image_t view = {

@@ -61,6 +61,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include "../common.h"
 #include <stddef.h>
 #include <stdint.h>
@@ -78,7 +79,7 @@ typedef struct OpusEncoder OpusEncoder;
 typedef struct OpusDecoder OpusDecoder;
 
 /** Configure continuous VBR output consistently for native encoders. */
-asciichat_error_t audio_opus_configure_encoder(OpusEncoder *encoder,
+ASCIICHAT_API asciichat_error_t audio_opus_configure_encoder(OpusEncoder *encoder,
                                                int bitrate);
 
 /* ============================================================================
@@ -146,9 +147,9 @@ typedef struct {
  *
  * @ingroup audio
  */
-opus_codec_t *opus_codec_create_encoder(opus_application_t application,
+ASCIICHAT_API opus_codec_t *opus_codec_create_encoder(opus_application_t application,
                                         int sample_rate, int bitrate);
-opus_codec_t *opus_codec_create_encoder_channels(opus_application_t application,
+ASCIICHAT_API opus_codec_t *opus_codec_create_encoder_channels(opus_application_t application,
                                                  int sample_rate, int bitrate,
                                                  int channels);
 
@@ -164,8 +165,8 @@ opus_codec_t *opus_codec_create_encoder_channels(opus_application_t application,
  *
  * @ingroup audio
  */
-opus_codec_t *opus_codec_create_decoder(int sample_rate);
-opus_codec_t *opus_codec_create_decoder_channels(int sample_rate, int channels);
+ASCIICHAT_API opus_codec_t *opus_codec_create_decoder(int sample_rate);
+ASCIICHAT_API opus_codec_t *opus_codec_create_decoder_channels(int sample_rate, int channels);
 
 /**
  * @brief Encode audio frame with Opus
@@ -185,7 +186,7 @@ opus_codec_t *opus_codec_create_decoder_channels(int sample_rate, int channels);
  *
  * @ingroup audio
  */
-size_t opus_codec_encode(opus_codec_t *codec, const float *samples,
+ASCIICHAT_API size_t opus_codec_encode(opus_codec_t *codec, const float *samples,
                          int num_samples, uint8_t *out_data, size_t out_size);
 
 /* ============================================================================
@@ -211,7 +212,7 @@ size_t opus_codec_encode(opus_codec_t *codec, const float *samples,
  *
  * @ingroup audio
  */
-int opus_codec_decode(opus_codec_t *codec, const uint8_t *data, size_t data_len,
+ASCIICHAT_API int opus_codec_decode(opus_codec_t *codec, const uint8_t *data, size_t data_len,
                       float *out_samples, int out_num_samples);
 
 /* ============================================================================
@@ -230,7 +231,7 @@ int opus_codec_decode(opus_codec_t *codec, const uint8_t *data, size_t data_len,
  *
  * @ingroup audio
  */
-asciichat_error_t opus_codec_set_bitrate(opus_codec_t *codec, int bitrate);
+ASCIICHAT_API asciichat_error_t opus_codec_set_bitrate(opus_codec_t *codec, int bitrate);
 
 /**
  * @brief Get current encoder bitrate
@@ -239,7 +240,7 @@ asciichat_error_t opus_codec_set_bitrate(opus_codec_t *codec, int bitrate);
  *
  * @ingroup audio
  */
-int opus_codec_get_bitrate(opus_codec_t *codec);
+ASCIICHAT_API int opus_codec_get_bitrate(opus_codec_t *codec);
 
 /**
  * @brief Enable/disable DTX (Discontinuous Transmission)
@@ -252,7 +253,7 @@ int opus_codec_get_bitrate(opus_codec_t *codec);
  *
  * @ingroup audio
  */
-asciichat_error_t opus_codec_set_dtx(opus_codec_t *codec, int enable);
+ASCIICHAT_API asciichat_error_t opus_codec_set_dtx(opus_codec_t *codec, int enable);
 
 /* ============================================================================
  * Lifecycle Functions
@@ -268,7 +269,7 @@ asciichat_error_t opus_codec_set_dtx(opus_codec_t *codec, int enable);
  *
  * @ingroup audio
  */
-void opus_codec_destroy(opus_codec_t *codec);
+ASCIICHAT_API void opus_codec_destroy(opus_codec_t *codec);
 
 #ifdef __cplusplus
 }

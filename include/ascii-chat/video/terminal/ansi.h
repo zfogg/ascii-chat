@@ -13,6 +13,7 @@
 #ifndef ASCIICHAT_VIDEO_TERMINAL_ANSI_H
 #define ASCIICHAT_VIDEO_TERMINAL_ANSI_H
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/sync.h>
 #include <ascii-chat/options/options.h>
@@ -242,10 +243,10 @@ char *append_256color_bg(char *dst, uint8_t color_index);
  * @param b Blue component
  * @return 256-color palette index (0-255)
  */
-uint8_t rgb_to_256color(uint8_t r, uint8_t g, uint8_t b);
+ASCIICHAT_API uint8_t rgb_to_256color(uint8_t r, uint8_t g, uint8_t b);
 
 /** Expand an xterm 256-color palette entry to RGB. */
-void get_256color_rgb(uint8_t index, uint8_t *r, uint8_t *g, uint8_t *b);
+ASCIICHAT_API void get_256color_rgb(uint8_t index, uint8_t *r, uint8_t *g, uint8_t *b);
 
 /* ===== 16-Color Functions ===== */
 
@@ -273,7 +274,7 @@ char *append_16color_bg(char *dst, uint8_t color_index);
  * @param b Blue component
  * @return 16-color index (0-15)
  */
-uint8_t rgb_to_16color(uint8_t r, uint8_t g, uint8_t b);
+ASCIICHAT_API uint8_t rgb_to_16color(uint8_t r, uint8_t g, uint8_t b);
 
 /**
  * Get RGB values for a 16-color ANSI index
@@ -282,7 +283,7 @@ uint8_t rgb_to_16color(uint8_t r, uint8_t g, uint8_t b);
  * @param g Output green component
  * @param b Output blue component
  */
-void get_16color_rgb(uint8_t color_index, uint8_t *r, uint8_t *g, uint8_t *b);
+ASCIICHAT_API void get_16color_rgb(uint8_t color_index, uint8_t *r, uint8_t *g, uint8_t *b);
 
 /**
  * Convert RGB to 16-color with Floyd-Steinberg dithering

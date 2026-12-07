@@ -40,6 +40,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include "../../asciichat_errno.h"
 #include "../../network/acip/messages.h"
 #include "../../network/acip/transport.h"
@@ -156,7 +157,7 @@ typedef struct {
  * @param callbacks Application callbacks
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t
+ASCIICHAT_API asciichat_error_t
 acip_handle_client_packet(acip_transport_t *transport, packet_type_t type,
                           const void *payload, size_t payload_len,
                           const acip_client_callbacks_t *callbacks);
@@ -274,7 +275,7 @@ typedef struct {
  * @param callbacks Application callbacks
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t
+ASCIICHAT_API asciichat_error_t
 acip_handle_server_packet(acip_transport_t *transport, packet_type_t type,
                           const void *payload, size_t payload_len,
                           void *client_ctx,

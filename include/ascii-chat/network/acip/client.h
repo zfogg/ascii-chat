@@ -22,6 +22,7 @@
 #ifndef NETWORK_ACIP_CLIENT_H
 #define NETWORK_ACIP_CLIENT_H
 
+#include <ascii-chat/api.h>
 #include "../../asciichat_errno.h"
 #include "../../buffer.h"
 #include "../../network/acip/handlers.h"
@@ -40,7 +41,7 @@ extern "C" {
 /* Receive and decrypt one packet with the same envelope checks as dispatch.
  * On success the caller owns envelope->allocated_buffer and must buffer_release
  * it. On failure no allocation is transferred to the caller. */
-asciichat_error_t acip_client_receive_packet(acip_transport_t *transport,
+ASCIICHAT_API asciichat_error_t acip_client_receive_packet(acip_transport_t *transport,
                                              packet_envelope_t *envelope);
 
 /**
@@ -54,13 +55,13 @@ asciichat_error_t acip_client_receive_packet(acip_transport_t *transport,
  * @param callbacks Callback structure for handling received packets
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t
+ASCIICHAT_API asciichat_error_t
 acip_client_receive_and_dispatch(acip_transport_t *transport,
                                  const acip_client_callbacks_t *callbacks);
 
 /** Dispatch one already-decoded client packet through the shared ACIP client
  * path. */
-asciichat_error_t
+ASCIICHAT_API asciichat_error_t
 acip_client_dispatch_packet(acip_transport_t *transport, packet_type_t type,
                             const void *payload, size_t length,
                             const acip_client_callbacks_t *callbacks);
@@ -72,15 +73,15 @@ typedef struct {
   acip_client_callbacks_t callbacks;
 } acip_client_session_t;
 
-void acip_client_session_init(acip_client_session_t *session,
+ASCIICHAT_API void acip_client_session_init(acip_client_session_t *session,
                               acip_transport_t *transport,
                               const acip_client_callbacks_t *callbacks);
-asciichat_error_t acip_client_session_receive(acip_client_session_t *session);
-asciichat_error_t acip_client_session_dispatch(acip_client_session_t *session,
+ASCIICHAT_API asciichat_error_t acip_client_session_receive(acip_client_session_t *session);
+ASCIICHAT_API asciichat_error_t acip_client_session_dispatch(acip_client_session_t *session,
                                                packet_type_t type,
                                                const void *payload,
                                                size_t length);
-asciichat_error_t
+ASCIICHAT_API asciichat_error_t
 acip_client_session_process_wire(acip_client_session_t *session,
                                  const void *wire, size_t length);
 
@@ -100,7 +101,7 @@ acip_client_session_process_wire(acip_client_session_t *session,
  * @param pixel_format Pixel format (e.g., RGB24)
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t acip_send_image_frame(acip_transport_t *transport,
+ASCIICHAT_API asciichat_error_t acip_send_image_frame(acip_transport_t *transport,
                                         const void *pixel_data, uint32_t width,
                                         uint32_t height, uint32_t pixel_format);
 
@@ -129,14 +130,14 @@ asciichat_error_t acip_send_image_frame(acip_transport_t *transport,
  * @note Encoder handles frame dimension changes transparently (reconfigures on
  * size change)
  */
-asciichat_error_t acip_send_image_frame_h265(acip_transport_t *transport,
+ASCIICHAT_API asciichat_error_t acip_send_image_frame_h265(acip_transport_t *transport,
                                              h265_encoder_t *encoder,
                                              const void *pixel_data,
                                              uint32_t width, uint32_t height);
 
 /** Prepare RGB pixels for the selected codec, encode, and send using
  * caller-owned packet workspace. */
-asciichat_error_t acip_send_image_frame_encoded(
+ASCIICHAT_API asciichat_error_t acip_send_image_frame_encoded(
     acip_transport_t *transport, h265_encoder_t *encoder, video_codec_t codec,
     const void *pixels, uint32_t width, uint32_t height,
     buffer_workspace_t *workspace, bool *encoding_failed);
@@ -150,7 +151,7 @@ asciichat_error_t acip_send_image_frame_encoded(
  * @param stream_types Stream type bitmask (video, audio, etc.)
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t acip_send_stream_start(acip_transport_t *transport,
+ASCIICHAT_API asciichat_error_t acip_send_stream_start(acip_transport_t *transport,
                                          uint8_t stream_types);
 
 /**
@@ -162,7 +163,7 @@ asciichat_error_t acip_send_stream_start(acip_transport_t *transport,
  * @param stream_types Stream type bitmask (video, audio, etc.)
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t acip_send_stream_stop(acip_transport_t *transport,
+ASCIICHAT_API asciichat_error_t acip_send_stream_stop(acip_transport_t *transport,
                                         uint8_t stream_types);
 
 /**
@@ -175,7 +176,7 @@ asciichat_error_t acip_send_stream_stop(acip_transport_t *transport,
  * @param cap_len Capability data length
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t acip_send_capabilities(acip_transport_t *transport,
+ASCIICHAT_API asciichat_error_t acip_send_capabilities(acip_transport_t *transport,
                                          const void *cap_data, size_t cap_len);
 
 /**
@@ -187,7 +188,7 @@ asciichat_error_t acip_send_capabilities(acip_transport_t *transport,
  * @param version Protocol version structure
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t
+ASCIICHAT_API asciichat_error_t
 acip_send_protocol_version(acip_transport_t *transport,
                            const protocol_version_packet_t *version);
 

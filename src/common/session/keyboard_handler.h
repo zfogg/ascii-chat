@@ -20,6 +20,7 @@
  * @date January 2026
  */
 
+#include <ascii-chat/api.h>
 #include "session/capture.h"
 #include <libplatform/keyboard.h>
 
@@ -98,7 +99,7 @@ typedef struct session_display_ctx session_display_ctx_t;
  *
  * @ingroup session
  */
-void session_handle_keyboard_input(session_capture_ctx_t *capture,
+ASCIICHAT_API void session_handle_keyboard_input(session_capture_ctx_t *capture,
                                    session_display_ctx_t *display,
                                    keyboard_key_t key);
 

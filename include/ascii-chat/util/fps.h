@@ -43,6 +43,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <time.h>
@@ -82,7 +83,7 @@ typedef struct {
  * @param name Display name for logging (e.g., "CLIENT", "WEBCAM", "AUDIO",
  * "KEEPALIVE")
  */
-void fps_init(fps_t *tracker, int expected_fps, const char *name);
+ASCIICHAT_API void fps_init(fps_t *tracker, int expected_fps, const char *name);
 
 /**
  * @brief Initialize FPS tracker with custom report interval
@@ -97,7 +98,7 @@ void fps_init(fps_t *tracker, int expected_fps, const char *name);
  * @param report_interval_ns Custom report interval in nanoseconds (e.g.,
  * 10000000000 = 10 seconds)
  */
-void fps_init_with_interval(fps_t *tracker, int expected_fps, const char *name,
+ASCIICHAT_API void fps_init_with_interval(fps_t *tracker, int expected_fps, const char *name,
                             uint64_t report_interval_ns);
 
 /**
@@ -124,7 +125,7 @@ void fps_init_with_interval(fps_t *tracker, int expected_fps, const char *name,
  * fps_frame_ns(&tracker, now, "frame rendered");
  * ```
  */
-void fps_frame_ns(fps_t *tracker, uint64_t current_time_ns,
+ASCIICHAT_API void fps_frame_ns(fps_t *tracker, uint64_t current_time_ns,
                   const char *context);
 
 /** @} */

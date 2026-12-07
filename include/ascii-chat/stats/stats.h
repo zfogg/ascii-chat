@@ -12,6 +12,7 @@
 
 /** Typed, process-local measurements. No UI, mode globals, or worker threads.
  */
+#include <ascii-chat/api.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -178,10 +179,10 @@ void stats_scope_set_observer(stats_scope_t *scope, stats_observer_fn observer,
  * attempts (including failures); successful operations are counted separately.
  * A gauge's producer owns its current value.
  */
-void stats_counter_add(stats_scope_t *scope, stats_counter_id_t id,
+ASCIICHAT_API void stats_counter_add(stats_scope_t *scope, stats_counter_id_t id,
                        uint64_t amount);
-void stats_gauge_set(stats_scope_t *scope, stats_gauge_id_t id, uint64_t value);
-void stats_duration_record(stats_scope_t *scope, stats_duration_id_t id,
+ASCIICHAT_API void stats_gauge_set(stats_scope_t *scope, stats_gauge_id_t id, uint64_t value);
+ASCIICHAT_API void stats_duration_record(stats_scope_t *scope, stats_duration_id_t id,
                            uint64_t elapsed_ns);
 
 /** Owned value copy. Concurrent snapshots are serialized. Each duration tuple
@@ -197,7 +198,7 @@ void stats_duration_record(stats_scope_t *scope, stats_duration_id_t id,
  * one atomic application event. Empty durations have
  * observations/min/max/last/total equal to zero.
  */
-asciichat_error_t stats_scope_snapshot(const stats_scope_t *scope,
+ASCIICHAT_API asciichat_error_t stats_scope_snapshot(const stats_scope_t *scope,
                                        stats_snapshot_t *out);
 
 typedef struct {

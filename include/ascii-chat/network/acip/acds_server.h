@@ -84,6 +84,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include "../../asciichat_errno.h"
 #include "../../network/acip/acds.h"
 #include "../../network/acip/protocol.h"
@@ -126,7 +127,7 @@ static inline bool acip_server_is_valid_packet_type(packet_type_t type) {
  *
  * @ingroup acds_server
  */
-asciichat_error_t
+ASCIICHAT_API asciichat_error_t
 acip_server_validate_session_create(const acip_session_create_t *req);
 
 /**
@@ -139,7 +140,7 @@ acip_server_validate_session_create(const acip_session_create_t *req);
  *
  * @ingroup acds_server
  */
-asciichat_error_t
+ASCIICHAT_API asciichat_error_t
 acip_server_validate_session_join(const acip_session_join_t *req);
 
 /** @} */
@@ -163,7 +164,7 @@ acip_server_validate_session_join(const acip_session_join_t *req);
  *
  * @ingroup acds_server
  */
-asciichat_error_t acip_server_send_error(socket_t sockfd,
+ASCIICHAT_API asciichat_error_t acip_server_send_error(socket_t sockfd,
                                          acip_error_code_t error_code,
                                          const char *error_message);
 

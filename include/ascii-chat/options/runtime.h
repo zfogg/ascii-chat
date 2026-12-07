@@ -10,6 +10,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/options/options.h>
 #include <stdint.h>
 
@@ -97,7 +98,7 @@ asciichat_error_t options_prepare_patch(const options_t *current,
                                         const options_patch_t *patch,
                                         options_t *candidate, bool remote_only);
 /** Capture values and revision together. Callers own the copied snapshot. */
-asciichat_error_t options_read_snapshot(options_snapshot_t *snapshot);
+ASCIICHAT_API asciichat_error_t options_read_snapshot(options_snapshot_t *snapshot);
 /** Observers coalesce changes by reading a new snapshot when this revision
  * changes. */
 uint64_t options_revision(void);
@@ -110,7 +111,7 @@ bool options_remote_render_field(const char *name);
 asciichat_error_t options_prepare_json(const options_t *current,
                                        const char *json, size_t length,
                                        options_t *candidate, bool remote_only);
-asciichat_error_t options_apply_json(const char *json, size_t length,
+ASCIICHAT_API asciichat_error_t options_apply_json(const char *json, size_t length,
                                      uint64_t expected_revision,
                                      options_origin_t origin,
                                      options_patch_result_t *result);

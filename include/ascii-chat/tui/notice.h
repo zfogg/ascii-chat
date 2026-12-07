@@ -10,6 +10,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/ui/frame_buffer.h>
@@ -32,12 +33,12 @@ typedef enum {
  * count. Text is plain UTF-8. Terminal control characters are made visible,
  * never executed.
  */
-int ui_notice_render(frame_buffer_t *buffer, const char *text,
+ASCIICHAT_API int ui_notice_render(frame_buffer_t *buffer, const char *text,
                      ui_notice_severity_t severity, int cols, bool unicode,
                      bool color);
 
 /** Present a notice without changing authentication or input policy. */
-asciichat_error_t ui_notice_present(ui_notice_severity_t severity,
+ASCIICHAT_API asciichat_error_t ui_notice_present(ui_notice_severity_t severity,
                                     const char *text);
 
 /** Show a first-use notice until the user dismisses it. */
@@ -67,7 +68,7 @@ static inline bool ui_notice_confirm(ui_notice_severity_t severity,
   return platform_prompt_yes_no_timeout(text, false, timeout_seconds);
 }
 #else
-bool ui_notice_confirm(ui_notice_severity_t severity, const char *text,
+ASCIICHAT_API bool ui_notice_confirm(ui_notice_severity_t severity, const char *text,
                        unsigned timeout_seconds);
 #endif
 #ifdef EMSCRIPTEN_BUILD
@@ -83,14 +84,14 @@ bool ui_notice_confirm_kind(ui_prompt_kind_t kind,
                             ui_notice_severity_t severity, const char *text,
                             unsigned timeout_seconds);
 #endif
-ui_prompt_kind_t ui_notice_prompt_kind(void);
+ASCIICHAT_API ui_prompt_kind_t ui_notice_prompt_kind(void);
 ui_notice_severity_t ui_notice_prompt_severity(void);
-void ui_notice_dismiss(void);
+ASCIICHAT_API void ui_notice_dismiss(void);
 const char *ui_notice_title(const void *snapshot);
 
 /** File/JSON logging stays undecorated; terminal presentation uses the notice
  * renderer. */
-void ui_notice_log(ui_notice_severity_t severity, const char *file, int line,
+ASCIICHAT_API void ui_notice_log(ui_notice_severity_t severity, const char *file, int line,
                    const char *func, const char *title, const char *format, ...)
     __attribute__((format(printf, 6, 7)));
 #define NOTICE(severity, title, ...)                                           \
@@ -99,7 +100,7 @@ void ui_notice_log(ui_notice_severity_t severity, const char *file, int line,
 
 /** Informational user output independent of log level; quiet, grep and JSON
  * still apply. */
-void ui_notice_announce(const char *file, int line, const char *func,
+ASCIICHAT_API void ui_notice_announce(const char *file, int line, const char *func,
                         const char *title, const char *format, ...)
     __attribute__((format(printf, 5, 6)));
 #define NOTICE_ANNOUNCE(title, ...)                                            \

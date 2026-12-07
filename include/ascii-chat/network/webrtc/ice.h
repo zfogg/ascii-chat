@@ -64,6 +64,7 @@
 #define NETWORK_WEBRTC_ICE_RADDR_BUFFER_SIZE 64
 #define NETWORK_WEBRTC_ICE_EXTENSIONS_BUFFER_SIZE 256
 
+#include <ascii-chat/api.h>
 #include "../../asciichat_errno.h"
 #include "../../common.h"
 #include <ascii-chat/common/limits.h>
@@ -325,7 +326,7 @@ bool ice_is_connected(struct webrtc_peer_connection *pc);
  * @param pc Peer connection to query
  * @return libdatachannel peer connection ID, or -1 if pc is NULL
  */
-int webrtc_get_rtc_id(struct webrtc_peer_connection *pc);
+ASCIICHAT_API int webrtc_get_rtc_id(struct webrtc_peer_connection *pc);
 
 /**
  * @brief Get selected candidate pair

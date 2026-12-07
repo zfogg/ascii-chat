@@ -8,6 +8,7 @@
  * @ingroup consensus
  */
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/sizes.h>
 #pragma once
@@ -109,28 +110,28 @@ typedef struct {
    */
 } consensus_handoff_t;
 
-asciichat_error_t consensus_handoff_decode(const void *data, size_t length,
+ASCIICHAT_API asciichat_error_t consensus_handoff_decode(const void *data, size_t length,
                                            consensus_handoff_message_t *out);
-void consensus_handoff_encode(const consensus_handoff_message_t *message,
+ASCIICHAT_API void consensus_handoff_encode(const consensus_handoff_message_t *message,
                               uint8_t out[CONSENSUS_HANDOFF_HEADER]);
-void consensus_handoff_init(consensus_handoff_t *state,
+ASCIICHAT_API void consensus_handoff_init(consensus_handoff_t *state,
                             const uint8_t session[SESSION_ID_SIZE],
                             const uint8_t host[SESSION_ID_SIZE]);
-asciichat_error_t consensus_handoff_join(consensus_handoff_t *state,
+ASCIICHAT_API asciichat_error_t consensus_handoff_join(consensus_handoff_t *state,
                                          const uint8_t id[SESSION_ID_SIZE]);
-void consensus_handoff_leave(consensus_handoff_t *state,
+ASCIICHAT_API void consensus_handoff_leave(consensus_handoff_t *state,
                              const uint8_t id[SESSION_ID_SIZE]);
 /* Caller authenticates participant/session against the transport identity. */
-asciichat_error_t
+ASCIICHAT_API asciichat_error_t
 consensus_handoff_receive(consensus_handoff_t *state,
                           const consensus_handoff_message_t *message,
                           size_t length, uint64_t now_ms);
 /* Returns one action, or false when the state is unchanged. */
-bool consensus_handoff_tick(consensus_handoff_t *state, uint64_t now_ms,
+ASCIICHAT_API bool consensus_handoff_tick(consensus_handoff_t *state, uint64_t now_ms,
                             consensus_handoff_message_t *action);
 
 /* Caller authenticates the reporter; obsolete host reports are ignored. */
-void consensus_handoff_host_lost(consensus_handoff_t *state,
+ASCIICHAT_API void consensus_handoff_host_lost(consensus_handoff_t *state,
                                  const uint8_t host[SESSION_ID_SIZE]);
 
 #ifdef __cplusplus

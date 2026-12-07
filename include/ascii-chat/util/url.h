@@ -50,6 +50,7 @@
  * @date February 2026
  */
 
+#include <ascii-chat/api.h>
 #include "../asciichat_errno.h"
 #include <stdbool.h>
 #include <stdint.h>
@@ -219,7 +220,7 @@ bool url_is_websocket_scheme(const char *scheme);
  *
  * @ingroup util
  */
-bool url_is_websocket(const char *url);
+ASCIICHAT_API bool url_is_websocket(const char *url);
 
 /**
  * @brief Quick check if a string is a WebSocket URL
@@ -239,7 +240,7 @@ bool url_is_websocket(const char *url);
  *
  * @ingroup util
  */
-bool url_looks_like_websocket(const char *url);
+ASCIICHAT_API bool url_looks_like_websocket(const char *url);
 
 /**
  * @brief Check if URL scheme is TCP

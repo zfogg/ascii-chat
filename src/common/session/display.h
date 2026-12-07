@@ -46,6 +46,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/video/ascii/palette.h>
 #include <ascii-chat/video/rgba/image.h>
 #include <libplatform/terminal.h>
@@ -157,7 +158,7 @@ typedef struct session_display_ctx session_display_ctx_t;
  *
  * @ingroup session
  */
-session_display_ctx_t *
+ASCIICHAT_API session_display_ctx_t *
 session_display_create(const session_display_config_t *config);
 
 /**
@@ -201,7 +202,7 @@ session_display_finish_render_file(session_display_ctx_t *ctx);
 void session_display_begin_drain(session_display_ctx_t *ctx, uint64_t total,
                                  bool total_known);
 
-void session_display_destroy(session_display_ctx_t *ctx);
+ASCIICHAT_API void session_display_destroy(session_display_ctx_t *ctx);
 
 /**
  * @brief Set stdin frame reader for ASCII-to-video rendering
@@ -232,7 +233,7 @@ void session_display_set_stdin_reader(session_display_ctx_t *ctx, void *reader);
  *
  * @ingroup session
  */
-bool session_display_has_tty(session_display_ctx_t *ctx);
+ASCIICHAT_API bool session_display_has_tty(session_display_ctx_t *ctx);
 
 /**
  * @brief Get detected terminal capabilities
@@ -444,7 +445,7 @@ asciichat_error_t session_display_encode_frame(session_display_ctx_t *ctx,
  *
  * @ingroup session
  */
-void session_display_render_frame(session_display_ctx_t *ctx,
+ASCIICHAT_API void session_display_render_frame(session_display_ctx_t *ctx,
                                   const char *frame_data);
 
 /**
@@ -484,7 +485,7 @@ void session_display_set_snapshot_actual_duration(session_display_ctx_t *ctx,
  *
  * @ingroup session
  */
-void session_display_reset(session_display_ctx_t *ctx);
+ASCIICHAT_API void session_display_reset(session_display_ctx_t *ctx);
 
 /**
  * @brief Clear the terminal screen

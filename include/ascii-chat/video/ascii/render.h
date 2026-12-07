@@ -14,6 +14,7 @@
 #define ASCII_INLINE_SCRATCH_COLUMNS 512
 #define ASCII_SCRATCH_PLANES 6
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/video/ascii/output_buffer.h>
 #include <ascii-chat/video/ascii/render/render.h>
 #include <ascii-chat/video/ascii/simd/cells.h>
@@ -28,7 +29,7 @@ extern "C" {
 asciichat_error_t ascii_stabilizer_prepare(ascii_stabilizer_t *state,
                                            size_t width, size_t height,
                                            uint64_t configuration);
-void ascii_stabilizer_reset(ascii_stabilizer_t *state);
+ASCIICHAT_API void ascii_stabilizer_reset(ascii_stabilizer_t *state);
 /** Select history for the current thread until the previous target is restored.
  */
 ascii_stabilizer_t *ascii_stabilizer_set_target(ascii_stabilizer_t *state);

@@ -19,6 +19,7 @@
  * - Unicode display width (CJK, emoji, combining marks)
  */
 
+#include <ascii-chat/api.h>
 #include <stddef.h>
 
 #ifdef __cplusplus
@@ -41,7 +42,7 @@ extern "C" {
  *
  * @ingroup util
  */
-int display_width(const char *text);
+ASCIICHAT_API int display_width(const char *text);
 
 /**
  * @brief Calculate left padding needed to center text horizontally
@@ -63,7 +64,7 @@ int display_width(const char *text);
  *
  * @ingroup util
  */
-int display_center_horizontal(const char *text, int terminal_width);
+ASCIICHAT_API int display_center_horizontal(const char *text, int terminal_width);
 
 /**
  * @brief Calculate top padding needed to vertically center content
@@ -84,7 +85,7 @@ int display_center_horizontal(const char *text, int terminal_width);
  *
  * @ingroup util
  */
-int display_center_vertical(int content_height, int terminal_height);
+ASCIICHAT_API int display_center_vertical(int content_height, int terminal_height);
 
 /**
  * @brief Calculate how many display lines text will consume when wrapped
@@ -113,7 +114,7 @@ int display_center_vertical(int content_height, int terminal_height);
  *
  * @ingroup util
  */
-int display_height(const char *text, int terminal_width);
+ASCIICHAT_API int display_height(const char *text, int terminal_width);
 
 #ifdef __cplusplus
 }

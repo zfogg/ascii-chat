@@ -18,6 +18,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/ui/frame_buffer.h>
 #include <libplatform/terminal.h>
@@ -87,9 +88,9 @@ typedef struct {
  * Copies the header data and submits it to the UI controller. The controller
  * owns size checks, terminal writes, and resize refreshes.
  */
-void terminal_screen_render(const terminal_screen_config_t *config);
+ASCIICHAT_API void terminal_screen_render(const terminal_screen_config_t *config);
 /** Compose the existing status/splash UI without terminal I/O. */
-void terminal_screen_compose(frame_buffer_t *output, terminal_size_t size,
+ASCIICHAT_API void terminal_screen_compose(frame_buffer_t *output, terminal_size_t size,
                              const terminal_screen_config_t *config,
                              session_log_buffer_t *logs);
 
@@ -101,7 +102,7 @@ void terminal_screen_compose(frame_buffer_t *output, terminal_size_t size,
  * rendering is no longer needed. If a render is active, destruction is deferred
  * until that render returns; cleanup never waits for blocked terminal output.
  */
-void terminal_screen_cleanup(void);
+ASCIICHAT_API void terminal_screen_cleanup(void);
 
 /**
  * @brief Initialize session log buffer for terminal screens

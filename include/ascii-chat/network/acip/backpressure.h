@@ -9,6 +9,7 @@
  */
 
 #pragma once
+#include <ascii-chat/api.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/network/acip/traffic.h>
 #include <libplatform/socket.h>
@@ -50,13 +51,13 @@ typedef struct {
   uint64_t oldest_frame_age_ns;
 } acip_outbound_stats_t;
 
-asciichat_error_t acip_outbound_create(acip_transport_t *transport);
+ASCIICHAT_API asciichat_error_t acip_outbound_create(acip_transport_t *transport);
 /** Stop admission and wake queued producers without joining the worker or
  * releasing backend resources. */
-void acip_outbound_stop(acip_transport_t *transport);
+ASCIICHAT_API void acip_outbound_stop(acip_transport_t *transport);
 /** Stop admission, interrupt writes, join the worker, and release every queued
  * owner. */
-void acip_outbound_destroy(acip_transport_t *transport);
+ASCIICHAT_API void acip_outbound_destroy(acip_transport_t *transport);
 /** Copy plaintext before returning ACCEPTED; congestion never changes
  * encryption state. Handshake/control submissions except ping/pong wait for
  * backend submission so crypto/setup barriers hold. Success describes local
@@ -64,18 +65,18 @@ void acip_outbound_destroy(acip_transport_t *transport);
  * retains its status and errno context for waiting and subsequent producers.
  * Congestion remains a nonfatal admission outcome.
  */
-asciichat_error_t acip_outbound_submitv(acip_transport_t *transport,
+ASCIICHAT_API asciichat_error_t acip_outbound_submitv(acip_transport_t *transport,
                                         const socket_buffer_t *buffers,
                                         size_t count,
                                         acip_admission_t *admission);
-asciichat_error_t acip_outbound_submitv_ex(acip_transport_t *transport,
+ASCIICHAT_API asciichat_error_t acip_outbound_submitv_ex(acip_transport_t *transport,
                                            const socket_buffer_t *buffers,
                                            size_t count,
                                            const acip_send_options_t *options,
                                            acip_admission_t *admission);
-asciichat_error_t acip_outbound_snapshot(acip_transport_t *transport,
+ASCIICHAT_API asciichat_error_t acip_outbound_snapshot(acip_transport_t *transport,
                                          acip_outbound_stats_t *stats);
-bool acip_outbound_needs_keyframe(acip_transport_t *transport,
+ASCIICHAT_API bool acip_outbound_needs_keyframe(acip_transport_t *transport,
                                   uint16_t packet_type, uint32_t stream_id);
 
 #ifdef __cplusplus

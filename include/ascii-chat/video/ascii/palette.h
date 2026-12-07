@@ -348,7 +348,7 @@ extern ASCIICHAT_API const size_t DEFAULT_ASCII_PALETTE_LEN;
  *
  * @ingroup palette
  */
-const palette_def_t *get_builtin_palette(palette_type_t type);
+ASCIICHAT_API const palette_def_t *get_builtin_palette(palette_type_t type);
 
 /**
  * @brief Validate palette character sequence
@@ -367,7 +367,7 @@ const palette_def_t *get_builtin_palette(palette_type_t type);
  *
  * @ingroup palette
  */
-bool validate_palette_chars(const char *chars, size_t len);
+ASCIICHAT_API bool validate_palette_chars(const char *chars, size_t len);
 
 /**
  * @brief Check if palette requires UTF-8 encoding
@@ -383,7 +383,7 @@ bool validate_palette_chars(const char *chars, size_t len);
  *
  * @ingroup palette
  */
-bool palette_requires_utf8_encoding(const char *chars, size_t len);
+ASCIICHAT_API bool palette_requires_utf8_encoding(const char *chars, size_t len);
 
 /**
  * @brief Detect client UTF-8 support capabilities
@@ -399,7 +399,7 @@ bool palette_requires_utf8_encoding(const char *chars, size_t len);
  *
  * @ingroup palette
  */
-bool detect_client_utf8_support(utf8_capabilities_t *caps);
+ASCIICHAT_API bool detect_client_utf8_support(utf8_capabilities_t *caps);
 
 /**
  * @brief Select compatible palette based on client capabilities
@@ -417,7 +417,7 @@ bool detect_client_utf8_support(utf8_capabilities_t *caps);
  *
  * @ingroup palette
  */
-palette_type_t select_compatible_palette(palette_type_t requested,
+ASCIICHAT_API palette_type_t select_compatible_palette(palette_type_t requested,
                                          bool client_utf8);
 
 /**
@@ -439,7 +439,7 @@ palette_type_t select_compatible_palette(palette_type_t requested,
  *
  * @ingroup palette
  */
-int apply_palette_config(palette_type_t type, const char *custom_chars);
+ASCIICHAT_API int apply_palette_config(palette_type_t type, const char *custom_chars);
 
 /**
  * @brief Build luminance mapping table from palette characters
@@ -461,7 +461,7 @@ int apply_palette_config(palette_type_t type, const char *custom_chars);
  *
  * @ingroup palette
  */
-int build_client_luminance_palette(
+ASCIICHAT_API int build_client_luminance_palette(
     const char *palette_chars, size_t palette_len,
     char luminance_mapping[ASCII_LUMINANCE_LEVELS]);
 
@@ -490,7 +490,7 @@ int build_client_luminance_palette(
  *
  * @ingroup palette
  */
-int initialize_client_palette(
+ASCIICHAT_API int initialize_client_palette(
     palette_type_t palette_type, const char *custom_chars,
     char client_palette_chars[ASCII_PALETTE_BUFFER_SIZE],
     size_t *client_palette_len,
@@ -519,7 +519,7 @@ int initialize_client_palette(
  *
  * @ingroup palette
  */
-utf8_palette_t *utf8_palette_create(const char *palette_string);
+ASCIICHAT_API utf8_palette_t *utf8_palette_create(const char *palette_string);
 
 /**
  * @brief Destroy a UTF-8 palette and free resources
@@ -533,7 +533,7 @@ utf8_palette_t *utf8_palette_create(const char *palette_string);
  *
  * @ingroup palette
  */
-void utf8_palette_destroy(utf8_palette_t *palette);
+ASCIICHAT_API void utf8_palette_destroy(utf8_palette_t *palette);
 
 /**
  * @brief Get UTF-8 character information at index
@@ -552,7 +552,7 @@ void utf8_palette_destroy(utf8_palette_t *palette);
  *
  * @ingroup palette
  */
-const utf8_char_info_t *utf8_palette_get_char(const utf8_palette_t *palette,
+ASCIICHAT_API const utf8_char_info_t *utf8_palette_get_char(const utf8_palette_t *palette,
                                               size_t index);
 
 /**
@@ -568,7 +568,7 @@ const utf8_char_info_t *utf8_palette_get_char(const utf8_palette_t *palette,
  *
  * @ingroup palette
  */
-size_t utf8_palette_get_char_count(const utf8_palette_t *palette);
+ASCIICHAT_API size_t utf8_palette_get_char_count(const utf8_palette_t *palette);
 
 /**
  * @brief Check if UTF-8 palette contains a specific character
@@ -585,7 +585,7 @@ size_t utf8_palette_get_char_count(const utf8_palette_t *palette);
  *
  * @ingroup palette
  */
-bool utf8_palette_contains_char(const utf8_palette_t *palette,
+ASCIICHAT_API bool utf8_palette_contains_char(const utf8_palette_t *palette,
                                 const char *utf8_char, size_t char_bytes);
 
 /**
@@ -604,7 +604,7 @@ bool utf8_palette_contains_char(const utf8_palette_t *palette,
  *
  * @ingroup palette
  */
-size_t utf8_palette_find_char_index(const utf8_palette_t *palette,
+ASCIICHAT_API size_t utf8_palette_find_char_index(const utf8_palette_t *palette,
                                     const char *utf8_char, size_t char_bytes);
 
 /**
@@ -630,7 +630,7 @@ size_t utf8_palette_find_char_index(const utf8_palette_t *palette,
  *
  * @ingroup palette
  */
-size_t utf8_palette_find_all_char_indices(const utf8_palette_t *palette,
+ASCIICHAT_API size_t utf8_palette_find_all_char_indices(const utf8_palette_t *palette,
                                           const char *utf8_char,
                                           size_t char_bytes, size_t *indices,
                                           size_t max_indices);

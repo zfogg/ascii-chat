@@ -19,6 +19,7 @@
 #define ASCIICHAT_BACKTRACE_FRAME_CAPACITY 32
 
 // The common utilities reference asciichat_error_t through this header.
+#include <ascii-chat/api.h>
 #include "common/error_codes.h"
 
 #include "common.h"
@@ -43,7 +44,7 @@
  * pass formatted text as the printf format. SET_ERRNO already logs code/meaning
  * automatically, so callers normally supply only their contextual message.
  */
-const char *asciichat_error_format(const char *message, asciichat_error_t code);
+ASCIICHAT_API const char *asciichat_error_format(const char *message, asciichat_error_t code);
 
 /** A self-contained value snapshot. Source locations refer to static compiler
  * strings; messages and raw addresses are copied. Printing symbolizes and frees
@@ -145,20 +146,20 @@ typedef struct {
 extern "C" {
 #endif
 
-asciichat_error_t errno_set(asciichat_error_t code, const char *file, int line,
+ASCIICHAT_API asciichat_error_t errno_set(asciichat_error_t code, const char *file, int line,
                             const char *function, const char *message);
-asciichat_error_t errno_set_with_message(asciichat_error_t code,
+ASCIICHAT_API asciichat_error_t errno_set_with_message(asciichat_error_t code,
                                          const char *file, int line,
                                          const char *function,
                                          const char *format, ...);
-asciichat_error_t errno_set_with_system_error(asciichat_error_t code,
+ASCIICHAT_API asciichat_error_t errno_set_with_system_error(asciichat_error_t code,
                                               const char *file, int line,
                                               const char *function,
                                               int sys_errno);
-asciichat_error_t errno_set_with_system_error_and_message(
+ASCIICHAT_API asciichat_error_t errno_set_with_system_error_and_message(
     asciichat_error_t code, const char *file, int line, const char *function,
     int sys_errno, const char *format, ...);
-asciichat_error_t errno_set_with_wsa_error(asciichat_error_t code,
+ASCIICHAT_API asciichat_error_t errno_set_with_wsa_error(asciichat_error_t code,
                                            const char *file, int line,
                                            const char *function, int wsa_error);
 
@@ -170,87 +171,87 @@ asciichat_error_t errno_set_with_wsa_error(asciichat_error_t code,
                                           __func__, platform_get_last_error(), \
                                           __VA_ARGS__)
 
-bool errno_has(asciichat_error_context_t *context);
-bool errno_has_thread_error(uint64_t thread_id,
+ASCIICHAT_API bool errno_has(asciichat_error_context_t *context);
+ASCIICHAT_API bool errno_has_thread_error(uint64_t thread_id,
                             asciichat_error_context_t *context);
-bool errno_has_code(asciichat_error_t code);
-bool errno_has_code_tid(uint64_t thread_id, asciichat_error_t code);
+ASCIICHAT_API bool errno_has_code(asciichat_error_t code);
+ASCIICHAT_API bool errno_has_code_tid(uint64_t thread_id, asciichat_error_t code);
 /** Copy the newest error belonging to this operation, without consuming it. */
-bool errno_peek_since(asciichat_errno_scope_t scope,
+ASCIICHAT_API bool errno_peek_since(asciichat_errno_scope_t scope,
                       asciichat_error_context_t *out);
 /** Import an owned value snapshot into the caller's stack, linking to its
  * original ID. Synchronization of snapshot transfer belongs to the operation
  * owner. */
-asciichat_error_t errno_import(const asciichat_error_context_t *cause);
-bool errno_has_code_since(asciichat_errno_scope_t scope,
+ASCIICHAT_API asciichat_error_t errno_import(const asciichat_error_context_t *cause);
+ASCIICHAT_API bool errno_has_code_since(asciichat_errno_scope_t scope,
                           asciichat_error_t code);
-bool errno_has_wsa_error(void);
-bool errno_scope_is_clean(asciichat_errno_scope_t scope);
-void errno_print_chain(uint64_t thread_id, uint64_t error_id);
-asciichat_error_t errno_get(void);
-asciichat_error_t errno_get_thread_error(uint64_t thread_id);
-void errno_clear(void);
-void errno_clear_all(void);
-void errno_clear_thread_error(uint64_t thread_id);
-void errno_clear_thread_errors(uint64_t thread_id);
-bool errno_clear_if_top(uint64_t thread_id, uint64_t generation,
+ASCIICHAT_API bool errno_has_wsa_error(void);
+ASCIICHAT_API bool errno_scope_is_clean(asciichat_errno_scope_t scope);
+ASCIICHAT_API void errno_print_chain(uint64_t thread_id, uint64_t error_id);
+ASCIICHAT_API asciichat_error_t errno_get(void);
+ASCIICHAT_API asciichat_error_t errno_get_thread_error(uint64_t thread_id);
+ASCIICHAT_API void errno_clear(void);
+ASCIICHAT_API void errno_clear_all(void);
+ASCIICHAT_API void errno_clear_thread_error(uint64_t thread_id);
+ASCIICHAT_API void errno_clear_thread_errors(uint64_t thread_id);
+ASCIICHAT_API bool errno_clear_if_top(uint64_t thread_id, uint64_t generation,
                         uint64_t error_id);
 /** Clear one displayed pending frame when its thread generation and ID still
  * match. */
-bool errno_clear_if_current(uint64_t thread_id, uint64_t generation,
+ASCIICHAT_API bool errno_clear_if_current(uint64_t thread_id, uint64_t generation,
                             uint64_t error_id);
 // Observe a suboperation without severing its causal link to the caller.
-asciichat_errno_scope_t errno_checkpoint(void);
-asciichat_errno_scope_t errno_scope_begin(void);
-void errno_scope_end(asciichat_errno_scope_t scope,
+ASCIICHAT_API asciichat_errno_scope_t errno_checkpoint(void);
+ASCIICHAT_API asciichat_errno_scope_t errno_scope_begin(void);
+ASCIICHAT_API void errno_scope_end(asciichat_errno_scope_t scope,
                      asciichat_errno_outcome_t outcome);
 
 /** Copy newest-first up to capacity. The result distinguishes total depth from
  * copied frames. */
-asciichat_errno_snapshot_t errno_snapshot(uint64_t thread_id,
+ASCIICHAT_API asciichat_errno_snapshot_t errno_snapshot(uint64_t thread_id,
                                           asciichat_error_context_t *out,
                                           size_t capacity);
 /** Copy registered thread IDs. Returns the total count so truncation is
  * visible. */
-size_t errno_threads_snapshot(uint64_t *out, size_t capacity);
-size_t errno_history_snapshot(asciichat_errno_history_t *out, size_t capacity);
+ASCIICHAT_API size_t errno_threads_snapshot(uint64_t *out, size_t capacity);
+ASCIICHAT_API size_t errno_history_snapshot(asciichat_errno_history_t *out, size_t capacity);
 /** Count distinct unacknowledged pending frames and visible notifications,
  * copying the newest. The count and value come from the same synchronized
  * registry snapshot. */
-size_t errno_title_snapshot(asciichat_error_context_t *latest);
+ASCIICHAT_API size_t errno_title_snapshot(asciichat_error_context_t *latest);
 /** Independent, bounded UI notifications. Acknowledgment never changes pending
  * stacks. Enabling starts a fresh terminal session; repeated enable calls
  * preserve the batch. Snapshots are oldest-first. Dismiss only through the last
  * displayed ID so concurrent arrivals remain visible. No callbacks, allocation,
  * or symbolization run on producers.
  */
-void errno_notifications_enable(bool enabled);
+ASCIICHAT_API void errno_notifications_enable(bool enabled);
 /** Stop collecting new notifications while retaining those already queued. */
-void errno_notifications_pause(void);
-bool errno_notifications_pending(void);
-size_t errno_notifications_snapshot(asciichat_error_context_t *out,
+ASCIICHAT_API void errno_notifications_pause(void);
+ASCIICHAT_API bool errno_notifications_pending(void);
+ASCIICHAT_API size_t errno_notifications_snapshot(asciichat_error_context_t *out,
                                     size_t capacity, uint64_t *dropped);
-void errno_notifications_dismiss(uint64_t through_id);
+ASCIICHAT_API void errno_notifications_dismiss(uint64_t through_id);
 /** Suppress UI notifications on this thread, without suppressing errno
  * storage/logging. */
-bool errno_notifications_suppress(bool suppress);
-void errno_print_stacks(void);
-void errno_print_history(void);
-void errno_print_hash_stats(void);
+ASCIICHAT_API bool errno_notifications_suppress(bool suppress);
+ASCIICHAT_API void errno_print_stacks(void);
+ASCIICHAT_API void errno_print_history(void);
+ASCIICHAT_API void errno_print_hash_stats(void);
 // Per-thread automatic logging suppression; storage is never suppressed.
-void errno_suppress(bool suppress);
+ASCIICHAT_API void errno_suppress(bool suppress);
 // Idempotent current-thread cleanup. Does not disable other threads.
-void errno_destroy(void);
+ASCIICHAT_API void errno_destroy(void);
 // Process shutdown, after producers and readers have joined.
-void errno_shutdown(void);
-void errno_request_exit(asciichat_error_t code);
-asciichat_error_t errno_exit_code(void);
+ASCIICHAT_API void errno_shutdown(void);
+ASCIICHAT_API void errno_request_exit(asciichat_error_t code);
+ASCIICHAT_API asciichat_error_t errno_exit_code(void);
 
-void asciichat_error_stats_init(void);
-void asciichat_error_stats_record(asciichat_error_t code);
-void asciichat_error_stats_print(void);
-void asciichat_error_stats_reset(void);
-asciichat_error_stats_t asciichat_error_stats_get(void);
+ASCIICHAT_API void asciichat_error_stats_init(void);
+ASCIICHAT_API void asciichat_error_stats_record(asciichat_error_t code);
+ASCIICHAT_API void asciichat_error_stats_print(void);
+ASCIICHAT_API void asciichat_error_stats_reset(void);
+ASCIICHAT_API asciichat_error_stats_t asciichat_error_stats_get(void);
 #ifndef ASCIICHAT_NORETURN
 #if defined(_MSC_VER)
 #define ASCIICHAT_NORETURN __declspec(noreturn)
@@ -260,11 +261,11 @@ asciichat_error_stats_t asciichat_error_stats_get(void);
 #define ASCIICHAT_NORETURN _Noreturn
 #endif
 #endif
-ASCIICHAT_NORETURN void asciichat_fatal_with_context(asciichat_error_t code,
+ASCIICHAT_API ASCIICHAT_NORETURN void asciichat_fatal_with_context(asciichat_error_t code,
                                                      const char *file, int line,
                                                      const char *function,
                                                      const char *format, ...);
-void asciichat_print_error_context(const asciichat_error_context_t *context);
+ASCIICHAT_API void asciichat_print_error_context(const asciichat_error_context_t *context);
 
 #define HAS_ERRNO(context) errno_has(context)
 #define HAS_ERRNO_CODE(code) errno_has_code(code)

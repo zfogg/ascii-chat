@@ -45,6 +45,7 @@
  * @date October 2025
  */
 
+#include <ascii-chat/api.h>
 #include "../common.h"
 #include <ascii-chat/crypto/sizes.h>
 #include <stdbool.h>
@@ -110,7 +111,7 @@ extern "C" {
  *
  * @ingroup crypto
  */
-asciichat_error_t
+ASCIICHAT_API asciichat_error_t
 check_known_host(const char *server_ip, uint16_t port,
                  const uint8_t server_key[ED25519_PUBLIC_KEY_SIZE]);
 
@@ -118,7 +119,7 @@ check_known_host(const char *server_ip, uint16_t port,
  * diagnostics. A mismatch can have multiple stored candidates. No fabricated
  * key is returned for no-identity entries.
  */
-asciichat_error_t
+ASCIICHAT_API asciichat_error_t
 check_known_host_with_key(const char *server_ip, uint16_t port,
                           const uint8_t server_key[ED25519_PUBLIC_KEY_SIZE],
                           uint8_t expected_key[ED25519_PUBLIC_KEY_SIZE],
@@ -162,7 +163,7 @@ check_known_host_with_key(const char *server_ip, uint16_t port,
  *
  * @ingroup crypto
  */
-asciichat_error_t check_known_host_no_identity(const char *server_ip,
+ASCIICHAT_API asciichat_error_t check_known_host_no_identity(const char *server_ip,
                                                uint16_t port);
 
 /** @} */
@@ -203,7 +204,7 @@ asciichat_error_t check_known_host_no_identity(const char *server_ip,
  *
  * @ingroup crypto
  */
-asciichat_error_t
+ASCIICHAT_API asciichat_error_t
 add_known_host(const char *server_ip, uint16_t port,
                const uint8_t server_key[ED25519_PUBLIC_KEY_SIZE]);
 
@@ -230,7 +231,7 @@ add_known_host(const char *server_ip, uint16_t port,
  *
  * @ingroup crypto
  */
-asciichat_error_t remove_known_host(const char *server_ip, uint16_t port);
+ASCIICHAT_API asciichat_error_t remove_known_host(const char *server_ip, uint16_t port);
 
 /**
  * @brief Get known_hosts file path
@@ -256,7 +257,7 @@ asciichat_error_t remove_known_host(const char *server_ip, uint16_t port);
  *
  * @ingroup crypto
  */
-const char *get_known_hosts_path(void);
+ASCIICHAT_API const char *get_known_hosts_path(void);
 
 /** @} */
 
@@ -306,7 +307,7 @@ const char *get_known_hosts_path(void);
  *
  * @ingroup crypto
  */
-bool display_mitm_warning(const char *server_ip, uint16_t port,
+ASCIICHAT_API bool display_mitm_warning(const char *server_ip, uint16_t port,
                           const uint8_t expected_key[ED25519_PUBLIC_KEY_SIZE],
                           const uint8_t received_key[ED25519_PUBLIC_KEY_SIZE]);
 
@@ -339,7 +340,7 @@ bool display_mitm_warning(const char *server_ip, uint16_t port,
  *
  * @ingroup crypto
  */
-bool prompt_unknown_host(const char *server_ip, uint16_t port,
+ASCIICHAT_API bool prompt_unknown_host(const char *server_ip, uint16_t port,
                          const uint8_t server_key[ED25519_PUBLIC_KEY_SIZE]);
 
 /**
@@ -376,7 +377,7 @@ bool prompt_unknown_host(const char *server_ip, uint16_t port,
  *
  * @ingroup crypto
  */
-bool prompt_unknown_host_no_identity(const char *server_ip, uint16_t port);
+ASCIICHAT_API bool prompt_unknown_host_no_identity(const char *server_ip, uint16_t port);
 
 /** @} */
 
@@ -412,7 +413,7 @@ bool prompt_unknown_host_no_identity(const char *server_ip, uint16_t port);
  *
  * @ingroup crypto
  */
-void compute_key_fingerprint(const uint8_t key[ED25519_PUBLIC_KEY_SIZE],
+ASCIICHAT_API void compute_key_fingerprint(const uint8_t key[ED25519_PUBLIC_KEY_SIZE],
                              char fingerprint[HEX_STRING_SIZE_32]);
 
 /** @} */
@@ -436,7 +437,7 @@ void compute_key_fingerprint(const uint8_t key[ED25519_PUBLIC_KEY_SIZE],
  *
  * @ingroup crypto
  */
-void known_hosts_destroy(void);
+ASCIICHAT_API void known_hosts_destroy(void);
 
 #ifdef __cplusplus
 }

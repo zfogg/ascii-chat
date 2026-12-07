@@ -83,6 +83,7 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define ACIP_OPUS_BATCH_HEADER_SIZE 16
 
+#include <ascii-chat/api.h>
 #include "../../crypto/crypto.h"
 #include "../../log/log.h"
 #include "../../media/codecs.h"
@@ -1531,7 +1532,7 @@ void packet_envelope_release(packet_envelope_t *envelope);
  *
  * @ingroup network
  */
-int send_packet(socket_t sockfd, packet_type_t type, const void *data,
+ASCIICHAT_API int send_packet(socket_t sockfd, packet_type_t type, const void *data,
                 size_t len);
 
 /**
@@ -1551,7 +1552,7 @@ int send_packet(socket_t sockfd, packet_type_t type, const void *data,
  *
  * @ingroup network
  */
-int receive_packet(socket_t sockfd, packet_type_t *type, void **data,
+ASCIICHAT_API int receive_packet(socket_t sockfd, packet_type_t *type, void **data,
                    size_t *len);
 
 /** @} */
@@ -1634,7 +1635,7 @@ size_t packet_format_error_stack(char *buffer, size_t size);
  * sender
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t packet_parse_error_message(const void *data, size_t len,
+ASCIICHAT_API asciichat_error_t packet_parse_error_message(const void *data, size_t len,
                                              asciichat_error_t *out_error_code,
                                              char *message_buffer,
                                              size_t message_buffer_size,
@@ -1671,7 +1672,7 @@ asciichat_error_t packet_send_remote_log(socket_t sockfd,
  * sender
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t
+ASCIICHAT_API asciichat_error_t
 packet_parse_remote_log(const void *data, size_t len, log_level_t *out_level,
                         remote_log_direction_t *out_direction,
                         uint16_t *out_flags, char *message_buffer,

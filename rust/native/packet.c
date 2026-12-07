@@ -5,20 +5,20 @@
 #include <ascii-chat/version.h>
 #include <sodium.h>
 
-void asciichat_rust_v1_protocol_version(uint16_t out[3]) {
+ASCIICHAT_API void asciichat_rust_v1_protocol_version(uint16_t out[3]) {
   out[0] = PROTOCOL_VERSION_MAJOR;
   out[1] = PROTOCOL_VERSION_MINOR;
   out[2] = PROTOCOL_VERSION_PATCH;
 }
 
-const char *asciichat_rust_v1_error_description(int code) {
+ASCIICHAT_API const char *asciichat_rust_v1_error_description(int code) {
   return asciichat_error_string((asciichat_error_t)code);
 }
 
 typedef void (*rust_diagnostic_fn)(int, const char *, const char *, int,
                                    const char *, void *);
 
-void asciichat_rust_v1_errors(rust_diagnostic_fn visit, void *data) {
+ASCIICHAT_API void asciichat_rust_v1_errors(rust_diagnostic_fn visit, void *data) {
   asciichat_errno_scope_t checkpoint = errno_checkpoint();
   asciichat_error_context_t frames[ASCIICHAT_ERRNO_MAX_DEPTH];
   asciichat_errno_snapshot_t stack =
@@ -28,7 +28,7 @@ void asciichat_rust_v1_errors(rust_diagnostic_fn visit, void *data) {
           frames[i].line, frames[i].function, data);
 }
 
-void asciichat_rust_v1_wipe(void *bytes, size_t length) {
+ASCIICHAT_API void asciichat_rust_v1_wipe(void *bytes, size_t length) {
   sodium_memzero(bytes, length);
 }
 
@@ -39,7 +39,7 @@ typedef struct {
   bool encrypted, handshake, consumed;
 } rust_client_packet_t;
 
-int asciichat_rust_v1_client_receive(browser_transport_t *transport,
+ASCIICHAT_API int asciichat_rust_v1_client_receive(browser_transport_t *transport,
                                      bool discovery, const uint8_t *wire,
                                      size_t wire_length, uint8_t *payload,
                                      size_t capacity,
@@ -61,14 +61,14 @@ int asciichat_rust_v1_client_receive(browser_transport_t *transport,
   return ASCIICHAT_OK;
 }
 
-size_t asciichat_rust_v1_packet_capacity(size_t payload_length) {
+ASCIICHAT_API size_t asciichat_rust_v1_packet_capacity(size_t payload_length) {
   return payload_length <= MAX_PACKET_SIZE &&
                  payload_length <= SIZE_MAX - sizeof(packet_header_t)
              ? payload_length + sizeof(packet_header_t)
              : 0;
 }
 
-int asciichat_rust_v1_packet_encode(uint16_t type, uint32_t client_id,
+ASCIICHAT_API int asciichat_rust_v1_packet_encode(uint16_t type, uint32_t client_id,
                                     const void *payload, size_t length,
                                     void *output, size_t capacity,
                                     size_t *written) {
@@ -76,7 +76,7 @@ int asciichat_rust_v1_packet_encode(uint16_t type, uint32_t client_id,
                        capacity, written);
 }
 
-int asciichat_rust_v1_packet_parse(const void *wire, size_t wire_length,
+ASCIICHAT_API int asciichat_rust_v1_packet_parse(const void *wire, size_t wire_length,
                                    uint16_t *type, uint32_t *client_id,
                                    uint32_t *crc, size_t *payload_length) {
   packet_header_t header;

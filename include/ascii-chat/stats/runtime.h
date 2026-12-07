@@ -16,6 +16,7 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define STATS_VIEW_LINE_BUFFER_SIZE 160
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/stats/stats.h>
 #include <stddef.h>
 
@@ -45,13 +46,13 @@ typedef struct {
 /** Provider runs on the stats worker; unregister before destroying its data.
  * Never call stats_runtime_set_provider() from a provider. */
 typedef void (*stats_provider_fn)(stats_view_t *view, void *data);
-asciichat_error_t stats_runtime_start(const char *mode,
+ASCIICHAT_API asciichat_error_t stats_runtime_start(const char *mode,
                                       unsigned interval_seconds);
-void stats_runtime_stop(void);
-stats_scope_t *stats_runtime_scope(void);
-void stats_runtime_set_provider(stats_provider_fn provider, void *data);
-void stats_view_add(stats_view_t *view, const char *format, ...);
-void stats_view_add_header(stats_view_t *view, const char *format, ...);
+ASCIICHAT_API void stats_runtime_stop(void);
+ASCIICHAT_API stats_scope_t *stats_runtime_scope(void);
+ASCIICHAT_API void stats_runtime_set_provider(stats_provider_fn provider, void *data);
+ASCIICHAT_API void stats_view_add(stats_view_t *view, const char *format, ...);
+ASCIICHAT_API void stats_view_add_header(stats_view_t *view, const char *format, ...);
 void stats_runtime_toggle(void);
 bool stats_runtime_active(void);
 stats_peer_t *stats_runtime_peer_open(const char *transport);
@@ -61,7 +62,7 @@ stats_scope_t *stats_runtime_peer_scope(stats_peer_t *peer);
  * included internally. */
 void stats_runtime_packet(stats_peer_t *peer, unsigned type,
                           size_t payload_bytes, bool sent, bool success);
-void stats_runtime_connection_state(const char *state);
+ASCIICHAT_API void stats_runtime_connection_state(const char *state);
 void stats_runtime_media(unsigned width, unsigned height, double position,
                          double duration);
 

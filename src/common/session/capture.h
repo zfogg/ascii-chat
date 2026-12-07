@@ -52,6 +52,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -215,7 +216,7 @@ session_capture_ctx_t *session_network_capture_create(uint32_t target_fps);
  * session_network_capture_create()
  * @ingroup session
  */
-session_capture_ctx_t *
+ASCIICHAT_API session_capture_ctx_t *
 session_capture_create(const session_capture_config_t *config);
 
 /**
@@ -227,7 +228,7 @@ session_capture_create(const session_capture_config_t *config);
  *
  * @ingroup session
  */
-void session_capture_destroy(session_capture_ctx_t *ctx);
+ASCIICHAT_API void session_capture_destroy(session_capture_ctx_t *ctx);
 
 /** @} */
 
@@ -249,7 +250,7 @@ void session_capture_destroy(session_capture_ctx_t *ctx);
  *
  * @ingroup session
  */
-image_t *session_capture_read_frame(session_capture_ctx_t *ctx);
+ASCIICHAT_API image_t *session_capture_read_frame(session_capture_ctx_t *ctx);
 
 /**
  * @brief Process a frame for network transmission (resize if needed)
@@ -266,11 +267,11 @@ image_t *session_capture_read_frame(session_capture_ctx_t *ctx);
  *
  * @ingroup session
  */
-image_t *session_capture_process_for_transmission(session_capture_ctx_t *ctx,
+ASCIICHAT_API image_t *session_capture_process_for_transmission(session_capture_ctx_t *ctx,
                                                   image_t *frame);
 /** Reuse capture-worker-owned storage; preserves it on allocation failure.
  * The caller destroys *output after capture joins. Input may equal *output. */
-asciichat_error_t
+ASCIICHAT_API asciichat_error_t
 session_capture_process_for_transmission_into(session_capture_ctx_t *ctx,
                                               image_t *frame, image_t **output);
 
@@ -285,7 +286,7 @@ session_capture_process_for_transmission_into(session_capture_ctx_t *ctx,
  *
  * @ingroup session
  */
-void session_capture_sleep_for_fps(session_capture_ctx_t *ctx);
+ASCIICHAT_API void session_capture_sleep_for_fps(session_capture_ctx_t *ctx);
 
 /**
  * @brief Check if capture source has reached end of stream
@@ -297,7 +298,7 @@ void session_capture_sleep_for_fps(session_capture_ctx_t *ctx);
  *
  * @ingroup session
  */
-bool session_capture_at_end(session_capture_ctx_t *ctx);
+ASCIICHAT_API bool session_capture_at_end(session_capture_ctx_t *ctx);
 
 /**
  * @brief Check if capture context is initialized and valid
@@ -324,7 +325,7 @@ double session_capture_get_current_fps(session_capture_ctx_t *ctx);
  *
  * @ingroup session
  */
-uint32_t session_capture_get_target_fps(session_capture_ctx_t *ctx);
+ASCIICHAT_API uint32_t session_capture_get_target_fps(session_capture_ctx_t *ctx);
 
 /**
  * @brief Check if capture source has audio available
@@ -381,7 +382,7 @@ bool session_capture_using_file_audio(session_capture_ctx_t *ctx);
  *
  * @ingroup session
  */
-void *session_capture_get_media_source(session_capture_ctx_t *ctx);
+ASCIICHAT_API void *session_capture_get_media_source(session_capture_ctx_t *ctx);
 
 /**
  * @brief Get the audio context for playback control
@@ -395,7 +396,7 @@ void *session_capture_get_audio_context(session_capture_ctx_t *ctx);
  * @param ctx Capture context (must not be NULL)
  * @param audio_ctx Audio context pointer (borrowed, not owned)
  */
-void session_capture_set_audio_context(session_capture_ctx_t *ctx,
+ASCIICHAT_API void session_capture_set_audio_context(session_capture_ctx_t *ctx,
                                        void *audio_ctx);
 
 /** Capture-owner callback for on-demand local audio; NULL keeps existing
@@ -428,11 +429,11 @@ void session_capture_unlock_source(session_capture_ctx_t *ctx);
 
 /** Source identity and successful acquisition count; retained redraws do not
  * advance the serial. */
-uint64_t session_capture_source_epoch(session_capture_ctx_t *ctx);
+ASCIICHAT_API uint64_t session_capture_source_epoch(session_capture_ctx_t *ctx);
 uint64_t session_capture_frame_serial(session_capture_ctx_t *ctx);
 /** Reveal the committed source after its first frame has been published or
  * transmitted. */
-void session_capture_complete_open(session_capture_ctx_t *ctx, uint64_t epoch);
+ASCIICHAT_API void session_capture_complete_open(session_capture_ctx_t *ctx, uint64_t epoch);
 
 /** Replace the current playlist with quoted paths or URLs. */
 asciichat_error_t session_capture_open_playlist(session_capture_ctx_t *ctx,

@@ -10,6 +10,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/crypto/crypto.h>
 #include <ascii-chat/crypto/record.h>
@@ -43,7 +44,7 @@ typedef struct {
 
 /** Validate sizes and decide eligibility without allocating or advancing crypto
  * state. */
-asciichat_error_t acip_packet_plan(crypto_context_t *crypto,
+ASCIICHAT_API asciichat_error_t acip_packet_plan(crypto_context_t *crypto,
                                    const socket_buffer_t *buffers, size_t count,
                                    acip_packet_plan_t *plan);
 
@@ -58,25 +59,25 @@ asciichat_error_t acip_packet_plan(crypto_context_t *crypto,
  * releases only its temporary gather buffer, allocated from domain. Output
  * length is zero on failure; no output may be sent on failure.
  */
-asciichat_error_t acip_packet_encrypt(crypto_context_t *crypto,
+ASCIICHAT_API asciichat_error_t acip_packet_encrypt(crypto_context_t *crypto,
                                       const acip_packet_plan_t *plan,
                                       buffer_domain_t *domain, void *ciphertext,
                                       size_t capacity, packet_header_t *header,
                                       size_t *length);
 
-asciichat_error_t acip_packet_seal(crypto_record_t *, acip_traffic_class_t,
+ASCIICHAT_API asciichat_error_t acip_packet_seal(crypto_record_t *, acip_traffic_class_t,
                                    acip_delivery_t, const void *, size_t,
                                    uint8_t **, size_t *);
-asciichat_error_t acip_packet_open_sequence(crypto_record_t *,
+ASCIICHAT_API asciichat_error_t acip_packet_open_sequence(crypto_record_t *,
                                             acip_traffic_class_t,
                                             acip_delivery_t, const void *,
                                             size_t, uint8_t **, size_t *,
                                             uint64_t *);
-asciichat_error_t acip_packet_open(crypto_record_t *, acip_traffic_class_t,
+ASCIICHAT_API asciichat_error_t acip_packet_open(crypto_record_t *, acip_traffic_class_t,
                                    acip_delivery_t, const void *, size_t,
                                    uint8_t **, size_t *);
 
-asciichat_error_t acip_packet_decrypt_payload(crypto_record_t *,
+ASCIICHAT_API asciichat_error_t acip_packet_decrypt_payload(crypto_record_t *,
                                               unsigned channel,
                                               unsigned delivery, const void *,
                                               size_t, uint8_t **, size_t *,

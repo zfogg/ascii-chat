@@ -9,6 +9,7 @@
  */
 
 #pragma once
+#include <ascii-chat/api.h>
 #include <ascii-chat/buffer/budget.h>
 
 #include <ascii-chat/asciichat_errno.h>
@@ -84,9 +85,9 @@ asciichat_error_t buffer_domain_create(const buffer_domain_config_t *config,
 void buffer_domain_close(buffer_domain_t **domain);
 /** Maintenance operation; never called implicitly from the steady-state release
  * path. */
-void buffer_domain_trim(buffer_domain_t *domain);
+ASCIICHAT_API void buffer_domain_trim(buffer_domain_t *domain);
 void buffer_domain_stats(buffer_domain_t *domain, buffer_stats_t *out);
-void buffer_domain_log_stats(buffer_domain_t *domain, const char *name);
+ASCIICHAT_API void buffer_domain_log_stats(buffer_domain_t *domain, const char *name);
 size_t buffer_process_reserved(void);
 
 /** Budget lease for platform storage that cannot be recycled (e.g. pinned
@@ -101,9 +102,9 @@ asciichat_error_t buffer_acquire(buffer_domain_t *domain, size_t size,
                                  size_t alignment, void **out);
 /** Convenience for typed C callers; failures set asciichat_errno and return
  * NULL. */
-void *buffer_alloc(buffer_domain_t *domain, size_t size);
+ASCIICHAT_API void *buffer_alloc(buffer_domain_t *domain, size_t size);
 /** Query only a live owning payload pointer (NULL returns zero). */
-size_t buffer_capacity(const void *data);
+ASCIICHAT_API size_t buffer_capacity(const void *data);
 size_t buffer_size(const void *data);
 /** Change logical length within capacity. Requires exclusive ownership. */
 asciichat_error_t buffer_set_size(void *data, size_t size);
@@ -113,7 +114,7 @@ const void *buffer_share(const void *data);
  * publish new references while using this result to modify/recycle storage. */
 bool buffer_is_unique(const void *data);
 /** Low-level release for ownership passed by value. Prefer buffer_release(). */
-void buffer_unref(const void *data);
+ASCIICHAT_API void buffer_unref(const void *data);
 /** Release and clear a typed pointer lvalue; evaluates the lvalue once. */
 #define buffer_release(data)                                                   \
   do {                                                                         \
@@ -138,15 +139,15 @@ typedef struct {
 asciichat_error_t buffer_workspace_reserve(buffer_workspace_t *workspace,
                                            buffer_domain_t *domain,
                                            size_t capacity);
-void buffer_workspace_destroy(buffer_workspace_t *workspace);
+ASCIICHAT_API void buffer_workspace_destroy(buffer_workspace_t *workspace);
 
 /** Application startup/shutdown, serialized against starting/stopping workers.
  */
 void buffer_system_init(void);
 void buffer_system_cleanup(void);
-buffer_domain_t *buffer_default_domain(void);
+ASCIICHAT_API buffer_domain_t *buffer_default_domain(void);
 /** Small, bounded control messages may use the reserved process allowance. */
-buffer_domain_t *buffer_control_domain(void);
+ASCIICHAT_API buffer_domain_t *buffer_control_domain(void);
 
 #ifdef __cplusplus
 }
