@@ -1,7 +1,7 @@
 use super::*;
 
 fn parse(args: &[&str]) -> Args {
-    Args::try_parse_from(std::iter::once("ascii-discovery").chain(args.iter().copied())).unwrap()
+    Args::try_parse_from(std::iter::once(PROGRAM_NAME).chain(args.iter().copied())).unwrap()
 }
 
 #[test]
@@ -85,7 +85,7 @@ fn rejects_missing_session_conflicting_endpoints_and_out_of_range_values() {
         &["a-session", "--timeout", "301"],
     ] {
         assert!(
-            Args::try_parse_from(std::iter::once("ascii-discovery").chain(args.iter().copied()))
+            Args::try_parse_from(std::iter::once(PROGRAM_NAME).chain(args.iter().copied()))
                 .is_err(),
             "{args:?}"
         );
