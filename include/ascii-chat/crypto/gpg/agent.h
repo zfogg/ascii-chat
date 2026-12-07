@@ -59,9 +59,10 @@ extern "C" {
  * the user's runtime directory, including GnuPG's hashed subdirectory for
  * a custom `GNUPGHOME`.
  * Windows checks `GNUPGHOME`, then `HKCU\Software\GNU\GnuPG:HomeDir`,
- * then `%APPDATA%\gnupg` to resolve the GnuPG home.
+ * then the `gnupg` directory in `APPDATA` to resolve the GnuPG home.
  * If the endpoint is outside that home, Windows checks
- * `%LOCALAPPDATA%\gnupg` or its hashed subdirectory for a custom home.
+ * the `gnupg` directory in `LOCALAPPDATA` or its hashed subdirectory for a
+ * custom home.
  *
  * @note Assuan protocol: After connection, sends initial commands:
  *       - Receives "OK Pleased to meet you" greeting
