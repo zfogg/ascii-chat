@@ -429,7 +429,8 @@ char *ascii_glyph_render(const image_t *image, ascii_color_t mode,
           patch[i] = (uint8_t)glyph_lift_luma(
               (77 * red + 150 * green + 29 * blue) >> 8);
           // FNV-1a uses the low 64 bits of the product.
-          (void)ckd_mul(&patch_hash, patch_hash ^ patch[i], UINT64_C(0x100000001b3));
+          (void)ckd_mul(&patch_hash, patch_hash ^ patch[i],
+                        UINT64_C(0x100000001b3));
           samples[0][i] = (int16_t)red;
           samples[1][i] = (int16_t)green;
           samples[2][i] = (int16_t)blue;
