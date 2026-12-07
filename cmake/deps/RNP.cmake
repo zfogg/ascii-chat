@@ -1,0 +1,49 @@
+include_guard(GLOBAL)
+include("${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake")
+
+function(asciichat_configure_rnp)
+  asciichat_dependency_defaults()
+  set(BUILD_SHARED_LIBS OFF)
+  set(BUILD_STATIC_LIBS ON)
+  set(BUILD_APPS OFF)
+
+  asciichat_fetchcontent_declare(
+    asciichat_json_c
+    URL https://s3.amazonaws.com/json-c_releases/releases/json-c-0.18.tar.gz
+    URL_HASH SHA256=876ab046479166b869afc6896d288183bbc0e5843f141200c677b3e8dfb11724
+    EXCLUDE_FROM_ALL)
+  fetchcontent_makeavailable(asciichat_json_c)
+  add_library(JSON-C::JSON-C ALIAS json-c)
+
+  if(NOT TARGET ZLIB::ZLIB)
+    add_library(ZLIB::ZLIB ALIAS asciichat-zlib)
+  endif()
+
+  set(CRYPTO_BACKEND openssl)
+  set(ENABLE_DOC OFF)
+  set(ENABLE_BLOWFISH OFF)
+  set(ENABLE_CAST5 OFF)
+  set(ENABLE_IDEA OFF)
+  set(ENABLE_SM2 OFF)
+  set(ENABLE_TWOFISH OFF)
+  set(ENABLE_RIPEMD160 OFF)
+  set(ENABLE_BRAINPOOL ON)
+  # Use the OpenSSL already selected by ascii-chat. RNP's upstream feature
+  # discovery invokes a nested compiler and runs its output on the build host.
+  # That cannot inspect a staged OpenSSL or run a cross-compiled program.
+  set(OPENSSL_VERSION "3.0.0")
+  asciichat_fetchcontent_declare(
+    asciichat_rnp
+    URL https://github.com/rnpgp/rnp/releases/download/v0.18.1/rnp-v0.18.1.tar.gz
+    URL_HASH SHA256=423c8e32e1e591462f759adf8441b1c44bca96d9f5daff13b82e81a79f18ecfd
+    PATCH_COMMAND
+      ${CMAKE_COMMAND} "-DRNP_SOURCE_DIR=<SOURCE_DIR>"
+      -P "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../patches/RNPProviders.cmake"
+    EXCLUDE_FROM_ALL)
+  fetchcontent_makeavailable(asciichat_rnp)
+  add_library(asciichat-rnp INTERFACE)
+  target_link_libraries(asciichat-rnp INTERFACE librnp)
+  target_compile_definitions(asciichat-rnp INTERFACE RNP_STATIC_DEFINE)
+endfunction()
+
+asciichat_configure_rnp()

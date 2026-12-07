@@ -1353,46 +1353,12 @@ ed25519_sign_message(const private_key_t *key, const uint8_t *message,
               key->gpg_keygrip);
 
     // Connect to GPG agent
-    int agent_sock = gpg_agent_connect();
-    log_debug("GPG agent connection result: %d", agent_sock);
+    intptr_t agent_sock = gpg_agent_connect();
+    log_debug("GPG agent connection result: %s", agent_sock < 0 ? "unavailable" : "connected");
 
-    if (agent_sock < 0) {
-      log_debug("GPG agent not available, falling back to gpg --detach-sign "
-                "for signing");
-
-      // Extract GPG key ID from key comment ("GPG key <key_id>")
-      const char *key_id_prefix = "GPG key ";
-      const char *key_id = NULL;
-      if (strncmp(key->key_comment, key_id_prefix, strlen(key_id_prefix)) ==
-          0) {
-        key_id = key->key_comment + strlen(key_id_prefix);
-      }
-
-      log_debug("Extracted GPG key ID: %s (len=%zu)", key_id ? key_id : "NULL",
-                key_id ? strlen(key_id) : 0);
-
-      if (!key_id || strlen(key_id) != 16) {
-        return SET_ERRNO(
-            ERROR_CRYPTO,
-            "Cannot extract GPG key ID from comment for fallback signing");
-      }
-
-      // Use gpg --detach-sign fallback
-      log_debug("Calling gpg_sign_detached_ed25519 with key %s", key_id);
-      int result =
-          gpg_sign_detached_ed25519(key_id, message, message_len, signature);
-      log_debug("gpg_sign_detached_ed25519 result: %d", result);
-
-      if (result != 0) {
-        return SET_ERRNO(
-            ERROR_CRYPTO,
-            "GPG fallback signing failed (both agent and gpg command failed)");
-      }
-
-      log_debug("Successfully signed message with gpg --detach-sign fallback "
-                "(64 bytes)");
-      return ASCIICHAT_OK;
-    }
+    if (agent_sock < 0)
+      return SET_ERRNO(ERROR_CRYPTO_KEY,
+                       "Start the GnuPG agent or use an exported OpenPGP private key");
 
     log_debug("Using GPG agent for signing");
 
@@ -1460,7 +1426,7 @@ ed25519_verify_signature(const uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],
                          const uint8_t *message, size_t message_len,
                          const uint8_t signature[ED25519_SIGNATURE_SIZE],
                          const char *gpg_key_id) {
-  if (!public_key || !message || !signature) {
+  if (!public_key || !message || !message_len || !signature) {
     return SET_ERRNO(
         ERROR_INVALID_PARAM,
         "Invalid parameters: public_key=%p, message=%p, signature=%p",
@@ -1473,39 +1439,16 @@ ed25519_verify_signature(const uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],
     return ASCIICHAT_OK;
   }
 
-#ifndef EMSCRIPTEN_BUILD
-  // If standard verification fails, try GPG fallback (for GPG-signed messages)
-  // Use provided gpg_key_id if available, otherwise check environment variable
-  // (for tests)
-  const char *key_id_to_use = gpg_key_id;
-  size_t key_id_len = key_id_to_use ? strlen(key_id_to_use) : 0;
-  // Accept 8, 16, or 40 character GPG key IDs (short, long, or full
-  // fingerprint)
-  bool valid_key_id = (key_id_len == 8 || key_id_len == 16 || key_id_len == 40);
-
-  if (!valid_key_id) {
-    key_id_to_use = platform_getenv("TEST_GPG_KEY_ID");
-    key_id_len = key_id_to_use ? strlen(key_id_to_use) : 0;
-    valid_key_id = (key_id_len == 8 || key_id_len == 16 || key_id_len == 40);
-  }
-
-  if (valid_key_id) {
-    log_debug(
-        "Standard Ed25519 verification failed, trying GPG fallback with key %s",
-        key_id_to_use);
-    int gpg_result = gpg_verify_detached_ed25519(key_id_to_use, message,
-                                                 message_len, signature);
-    if (gpg_result == 0) {
-      log_debug("GPG verification succeeded");
+  /* Assuan PKSIGN signs a SHA-512 digest. Verify the bytes received from the
+   * peer using the public key already selected by the handshake. */
+  if (gpg_key_id && *gpg_key_id) {
+    uint8_t digest[crypto_hash_sha512_BYTES];
+    crypto_hash_sha512(digest, message, message_len);
+    if (crypto_sign_verify_detached(signature, digest, sizeof(digest), public_key) == 0)
       return ASCIICHAT_OK;
-    }
-    log_debug("GPG verification also failed");
   }
-#endif
 
-  return SET_ERRNO(
-      ERROR_CRYPTO,
-      "Ed25519 signature verification failed (tried both libsodium and GPG)");
+  return SET_ERRNO(ERROR_INVALID_SIGNATURE, "Ed25519 challenge signature did not match the peer key");
 }
 
 /** @} */

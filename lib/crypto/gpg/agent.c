@@ -19,8 +19,11 @@
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/util/string.h>
-#include <libplatform/agent.h>
-#include <libplatform/pipe.h>
+#include "rnp_backend.h"
+#include <ascii-chat/crypto/sha1.h>
+#include <libplatform/filesystem.h>
+#include <libplatform/socket.h>
+
 #include <libplatform/system.h>
 
 #include <ctype.h>
@@ -43,12 +46,12 @@
  * Read a line from gpg-agent (Assuan protocol)
  * Returns: 0 on success, -1 on error
  */
-static int read_agent_line(pipe_t pipe, char *buf, size_t buf_size,
+static int read_agent_line(socket_t pipe, char *buf, size_t buf_size,
                            size_t *line_len) {
   size_t pos = 0;
   while (pos < buf_size - 1) {
     char c;
-    ssize_t n = platform_pipe_read(pipe, &c, 1);
+    ssize_t n = socket_recv(pipe, &c, 1, 0);
     if (n <= 0) {
       if (n == 0) {
         log_error("GPG agent connection closed");
@@ -75,7 +78,7 @@ static int read_agent_line(pipe_t pipe, char *buf, size_t buf_size,
 /**
  * Send a command to gpg-agent
  */
-static int send_agent_command(pipe_t pipe, const char *command) {
+static int send_agent_command(socket_t pipe, const char *command) {
   size_t len = strlen(command);
   char *cmd_with_newline;
   cmd_with_newline = SAFE_MALLOC(len + 2, char *);
@@ -88,7 +91,7 @@ static int send_agent_command(pipe_t pipe, const char *command) {
   cmd_with_newline[len] = '\n';
   cmd_with_newline[len + 1] = '\0';
 
-  ssize_t sent = platform_pipe_write(pipe, cmd_with_newline, len + 1);
+  ssize_t sent = socket_send(pipe, cmd_with_newline, len + 1, 0);
   SAFE_FREE(cmd_with_newline);
 
   if (sent != (ssize_t)(len + 1)) {
@@ -106,19 +109,117 @@ static bool is_ok_response(const char *line) {
   return strncmp(line, "OK", 2) == 0;
 }
 
-int gpg_agent_connect(void) {
-  char agent_path[PLATFORM_MAX_PATH_LENGTH];
-  if (platform_get_gpg_agent_socket(agent_path, sizeof(agent_path)) != 0) {
-    log_error("Failed to get GPG agent path");
-    return -1;
+static socket_t connect_agent_path(const char *path) {
+#ifdef _WIN32
+  /* GnuPG's native Windows Assuan endpoint is a file containing a decimal
+   * loopback port, a newline, and a 16-byte authentication nonce. */
+  FILE *file = platform_fopen("gnupg_agent_endpoint", path, "rb");
+  if (!file)
+    return INVALID_SOCKET_VALUE;
+  char port_text[16];
+  uint8_t nonce[16];
+  bool found = fgets(port_text, sizeof(port_text), file) &&
+               fread(nonce, 1, sizeof(nonce), file) == sizeof(nonce);
+  fclose(file);
+  if (!found)
+    return INVALID_SOCKET_VALUE;
+  char *end = NULL;
+  unsigned long port = strtoul(port_text, &end, 10);
+  if (!port || port > UINT16_MAX || end == port_text ||
+      (*end != '\n' && *end != '\r'))
+    return INVALID_SOCKET_VALUE;
+  struct sockaddr_in address = {0};
+  address.sin_family = AF_INET;
+  address.sin_port = htons((uint16_t)port);
+  address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+  socket_t socket = socket_create("gnupg_agent", AF_INET, SOCK_STREAM, 0);
+#else
+  struct sockaddr_un address = {0};
+  if (strlen(path) >= sizeof(address.sun_path))
+    return INVALID_SOCKET_VALUE;
+  address.sun_family = AF_UNIX;
+  memcpy(address.sun_path, path, strlen(path) + 1);
+  socket_t socket = socket_create("gnupg_agent", AF_UNIX, SOCK_STREAM, 0);
+#endif
+  if (socket == INVALID_SOCKET_VALUE)
+    return socket;
+  if (socket_connect(socket, (const struct sockaddr *)&address, sizeof(address))
+#ifdef _WIN32
+      || socket_send(socket, nonce, sizeof(nonce), 0) != sizeof(nonce)
+#endif
+  ) {
+    socket_close(socket);
+    return INVALID_SOCKET_VALUE;
   }
+  return socket;
+}
 
-  log_debug("Connecting to GPG agent at: %s", agent_path);
+#ifndef _WIN32
+static void gnupg_socket_suffix(const char *home, char suffix[27]) {
+  static const char alphabet[] = "ybndrfg8ejkmcpqxot1uwisza345h769";
+  uint8_t hash[SHA1_DIGEST_LENGTH];
+  SHA1_CTX sha;
+  SHA1Init(&sha);
+  SHA1Update(&sha, home, (unsigned int)strlen(home));
+  SHA1Final(hash, &sha);
 
-  // Use platform abstraction for pipe/socket connection
-  pipe_t pipe = platform_pipe_connect(agent_path);
-  if (!platform_pipe_is_valid(pipe)) {
-    log_error("Failed to connect to GPG agent");
+  suffix[0] = 'd';
+  suffix[1] = '.';
+  unsigned bits = 0;
+  unsigned value = 0;
+  size_t position = 2;
+  for (size_t index = 0; index < 15; index++) {
+    value = (value << 8) | hash[index];
+    bits += 8;
+    while (bits >= 5) {
+      bits -= 5;
+      suffix[position++] = alphabet[(value >> bits) & 31];
+    }
+  }
+  suffix[position] = '\0';
+}
+#endif
+
+intptr_t gpg_agent_connect(void) {
+  const char *explicit_socket = SAFE_GETENV("ASCII_CHAT_GPG_AGENT_SOCKET");
+  socket_t pipe = INVALID_SOCKET_VALUE;
+  if (explicit_socket && *explicit_socket) {
+    pipe = connect_agent_path(explicit_socket);
+  } else {
+    char home[PLATFORM_MAX_PATH_LENGTH];
+    char path[PLATFORM_MAX_PATH_LENGTH];
+    if (openpgp_gnupg_home(home, sizeof(home)) != ASCIICHAT_OK)
+      return -1;
+    int n = safe_snprintf(path, sizeof(path), "%s/S.gpg-agent", home);
+    if (n >= 0 && (size_t)n < sizeof(path))
+      pipe = connect_agent_path(path);
+
+#ifndef _WIN32
+    if (pipe == INVALID_SOCKET_VALUE) {
+      char canonical[PLATFORM_MAX_PATH_LENGTH];
+      const char *resolved = realpath(home, canonical);
+      char suffix[27];
+      gnupg_socket_suffix(resolved ? resolved : home, suffix);
+      char run[64];
+      safe_snprintf(run, sizeof(run), "/run/user/%lu", (unsigned long)getuid());
+      char alt_run[64];
+      safe_snprintf(alt_run, sizeof(alt_run), "/var/run/user/%lu", (unsigned long)getuid());
+      const char *locations[] = {run, alt_run};
+      const char *configured_home = SAFE_GETENV("GNUPGHOME");
+      const char *subdir = configured_home && *configured_home ? suffix : "";
+      for (size_t index = 0; index < sizeof(locations) / sizeof(*locations); index++) {
+        n = safe_snprintf(path, sizeof(path), "%s/gnupg/%s%sS.gpg-agent",
+                          locations[index], subdir, *subdir ? "/" : "");
+        if (n >= 0 && (size_t)n < sizeof(path))
+          pipe = connect_agent_path(path);
+        if (pipe != INVALID_SOCKET_VALUE)
+          break;
+      }
+    }
+#endif
+  }
+  if (pipe == INVALID_SOCKET_VALUE) {
+    SET_ERRNO(ERROR_NOT_FOUND, "Cannot connect to the GnuPG agent socket");
     return -1;
   }
 
@@ -126,56 +227,38 @@ int gpg_agent_connect(void) {
   char response[GPG_AGENT_MAX_RESPONSE];
   if (read_agent_line(pipe, response, sizeof(response), NULL) != 0) {
     log_error("Failed to read GPG agent greeting");
-    platform_pipe_close(pipe);
+    socket_close(pipe);
     return -1;
   }
 
   if (!is_ok_response(response)) {
     log_error("Unexpected GPG agent greeting: %s", response);
-    platform_pipe_close(pipe);
+    socket_close(pipe);
     return -1;
   }
 
   log_debug("Connected to GPG agent successfully");
 
-  // Set loopback pinentry mode to avoid interactive prompts
-  // This allows GPG agent to work in non-interactive environments
-  if (send_agent_command(pipe, "OPTION pinentry-mode=loopback") != 0) {
-    log_warn("Failed to set loopback pinentry mode (continuing anyway)");
-  } else {
-    // Read response for OPTION command
-    if (read_agent_line(pipe, response, sizeof(response), NULL) != 0) {
-      log_warn("Failed to read OPTION command response (continuing anyway)");
-    } else if (is_ok_response(response)) {
-      log_debug("Loopback pinentry mode enabled");
-    } else {
-      log_warn(
-          "Failed to enable loopback pinentry mode: %s (continuing anyway)",
-          response);
-    }
-  }
-
-  return (int)(intptr_t)pipe;
+  return (intptr_t)pipe;
 }
 
-void gpg_agent_disconnect(int handle_as_int) {
-  if (handle_as_int >= 0) {
-    pipe_t pipe = (pipe_t)(intptr_t)handle_as_int;
-    send_agent_command(pipe, "BYE");
-    platform_pipe_close(pipe);
+void gpg_agent_disconnect(intptr_t handle_as_int) {
+  if (handle_as_int < 0) {
+    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid GnuPG agent socket");
+    return;
   }
+  socket_close((socket_t)handle_as_int);
 }
 
-int gpg_agent_sign(int handle_as_int, const char *keygrip,
+int gpg_agent_sign(intptr_t handle_as_int, const char *keygrip,
                    const uint8_t *message, size_t message_len,
                    uint8_t *signature_out, size_t *signature_len_out) {
-  if (handle_as_int < 0 || !keygrip || !message || !signature_out ||
-      !signature_len_out) {
-    log_error("Invalid arguments");
-    return -1;
-  }
+  if (handle_as_int < 0 || !keygrip || strlen(keygrip) != 40 ||
+      strspn(keygrip, "0123456789abcdefABCDEF") != 40 ||
+      !message || !message_len || !signature_out || !signature_len_out)
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid GnuPG socket, keygrip, message, or signature output");
 
-  pipe_t handle = (pipe_t)(intptr_t)handle_as_int;
+  socket_t handle = (socket_t)handle_as_int;
   char response[GPG_AGENT_MAX_RESPONSE];
 
   // 1. Set the key to use (SIGKEY command)
@@ -261,10 +344,8 @@ int gpg_agent_sign(int handle_as_int, const char *keygrip,
 
     // Skip informational ERR lines (GPG agent sends these even on success)
     // Common ERR codes: 67109141 (IPC cancelled), 67108933 (Not implemented)
-    if (strncmp(response, "ERR", 3) == 0) {
-      log_debug("Skipping PKSIGN error line (informational): %s", response);
-      continue;
-    }
+    if (strncmp(response, "ERR", 3) == 0)
+      return SET_ERRNO(ERROR_CRYPTO, "GnuPG agent rejected signing: %s", response);
 
     // Check if it's a data line (D followed by space)
     if (response[0] == 'D' && response[1] == ' ') {
@@ -338,14 +419,6 @@ int gpg_agent_sign(int handle_as_int, const char *keygrip,
          ED25519_SIGNATURE_PART_SIZE);
   *signature_len_out = 64;
 
-  // DEBUG: Print signature in hex
-  char sig_hex[HEX_STRING_SIZE_64];
-  for (int i = 0; i < 64; i++) {
-    safe_snprintf(sig_hex + i * 2, 3, "%02x", (unsigned char)signature_out[i]);
-  }
-  sig_hex[128] = '\0';
-  log_debug("Extracted signature (64 bytes): %s", sig_hex);
-
   // Read final OK
   if (read_agent_line(handle, response, sizeof(response), &response_len) != 0) {
     log_error("Failed to read final PKSIGN response");
@@ -362,7 +435,7 @@ int gpg_agent_sign(int handle_as_int, const char *keygrip,
 }
 
 bool gpg_agent_is_available(void) {
-  int sock = gpg_agent_connect();
+  intptr_t sock = gpg_agent_connect();
   if (sock < 0) {
     return false;
   }

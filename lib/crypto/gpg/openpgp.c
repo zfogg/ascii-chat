@@ -15,7 +15,9 @@
 
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
-#include <ascii-chat/crypto/gpg/homedir.h>
+#ifndef EMSCRIPTEN_BUILD
+#include "rnp_backend.h"
+#endif
 #include <ascii-chat/crypto/gpg/openpgp.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/log/io.h>
@@ -558,283 +560,6 @@ openpgp_parse_secret_key_packet(const uint8_t *packet_body, size_t body_len,
   return ASCIICHAT_OK;
 }
 
-/**
- * @brief Decrypt GPG armored secret key using gpg binary with temporary homedir
- * @param armored_text Encrypted GPG armored text
- * @param decrypted_out Output buffer for decrypted armored text (caller must
- * free)
- * @return ASCIICHAT_OK on success, error code on failure
- *
- * Uses a temporary GPG homedir to import, decrypt, and re-export the key.
- * This approach is safer than importing into the user's keyring because:
- * - No risk of deleting the wrong key
- * - Automatic cleanup via directory deletion
- * - Better error handling and no race conditions
- */
-#ifndef EMSCRIPTEN_BUILD
-static asciichat_error_t openpgp_decrypt_with_gpg(const char *armored_text,
-                                                  char **decrypted_out) {
-  if (!armored_text || !decrypted_out) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Invalid parameters for GPG decryption");
-  }
-
-  // Get passphrase from environment variable or interactive prompt
-  const char *passphrase = SAFE_GETENV("ASCII_CHAT_KEY_PASSWORD");
-  char passphrase_buffer[CRYPTO_GPG_OPENPGP_PASSPHRASE_BUFFER_SIZE] = {0};
-
-  if (!passphrase) {
-    // No environment variable - try interactive prompt
-    if (platform_is_interactive()) {
-      log_info("GPG key is encrypted - prompting for passphrase");
-      prompt_opts_t prompt_opts = PROMPT_OPTS_PASSWORD;
-      prompt_opts.kind = UI_PROMPT_GPG_PASSPHRASE;
-      if (platform_prompt_question("Enter passphrase for GPG key",
-                                   passphrase_buffer, sizeof(passphrase_buffer),
-                                   prompt_opts) != 0) {
-        return SET_ERRNO(ERROR_CRYPTO_KEY,
-                         "Failed to read passphrase for encrypted GPG key");
-      }
-      passphrase = passphrase_buffer;
-    } else {
-      return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "Encrypted GPG key requires passphrase. Set "
-                       "ASCII_CHAT_KEY_PASSWORD environment variable or "
-                       "run interactively.");
-    }
-  }
-
-  // Create a temporary GPG homedir (isolated from user's keyring)
-  gpg_homedir_t *homedir = gpg_homedir_create();
-  if (!homedir) {
-    sodium_memzero(passphrase_buffer, sizeof(passphrase_buffer));
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Failed to create temporary GPG homedir");
-  }
-
-  // Create temporary files for input (armored key) and output (decrypted key)
-  char input_path[PLATFORM_MAX_PATH_LENGTH];
-  int input_fd = -1;
-  if (platform_create_temp_file(input_path, sizeof(input_path), "asc_gpg_in",
-                                &input_fd) != 0) {
-    gpg_homedir_destroy(homedir);
-    sodium_memzero(passphrase_buffer, sizeof(passphrase_buffer));
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to create temporary input file");
-  }
-
-#ifdef _WIN32
-  // On Windows, platform_create_temp_file returns fd=-1, need to open
-  // separately
-  input_fd = platform_open("gpg_input_file", input_path, O_WRONLY | O_BINARY);
-  if (input_fd < 0) {
-    platform_delete_temp_file(input_path);
-    gpg_homedir_destroy(homedir);
-    sodium_memzero(passphrase_buffer, sizeof(passphrase_buffer));
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to open temporary input file");
-  }
-#endif
-
-  // Write armored key to temp file
-  size_t armored_len = strlen(armored_text);
-  ssize_t written = write(input_fd, armored_text, armored_len);
-  close(input_fd);
-
-  if (written != (ssize_t)armored_len) {
-    platform_unlink(input_path);
-    gpg_homedir_destroy(homedir);
-    sodium_memzero(passphrase_buffer, sizeof(passphrase_buffer));
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Failed to write armored key to temp file");
-  }
-
-  // Create temporary output file for decrypted key
-  char output_path[PLATFORM_MAX_PATH_LENGTH];
-  int output_fd = -1;
-  if (platform_create_temp_file(output_path, sizeof(output_path), "asc_gpg_out",
-                                &output_fd) != 0) {
-    platform_unlink(input_path);
-    gpg_homedir_destroy(homedir);
-    sodium_memzero(passphrase_buffer, sizeof(passphrase_buffer));
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Failed to create temporary output file");
-  }
-  if (output_fd >= 0) {
-    close(output_fd);
-  }
-
-  // Use temporary homedir for isolation instead of shell pipeline
-  const char *homedir_path = gpg_homedir_path(homedir);
-
-  // Step 1: Import the key into the temporary homedir
-  log_debug("Importing GPG key into temporary homedir");
-  const char *argv_import[] = {"gpg",      "--homedir", homedir_path, "--batch",
-                               "--import", input_path,  NULL};
-  int status = 0;
-  LOG_IO("gpg", {
-    status =
-        platform_execute_subprocess("gpg", argv_import, NULL, 0, NULL, NULL);
-  });
-
-  // Clean up input file (no longer needed)
-  platform_unlink(input_path);
-
-  if (status != 0) {
-    platform_unlink(output_path);
-    gpg_homedir_destroy(homedir);
-    sodium_memzero(passphrase_buffer, sizeof(passphrase_buffer));
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Failed to import GPG key into temporary homedir");
-  }
-
-  // Step 2: Get the key fingerprint from the temporary homedir
-  log_debug("Retrieving GPG key fingerprint");
-  char fpr_output[CRYPTO_GPG_OPENPGP_FPR_OUTPUT_BUFFER_SIZE];
-  const char *argv_list[] = {"gpg",     "--homedir",          homedir_path,
-                             "--batch", "--list-secret-keys", "--with-colons",
-                             NULL};
-  LOG_IO("gpg", {
-    status = platform_execute_subprocess("gpg", argv_list, fpr_output,
-                                         sizeof(fpr_output), NULL, NULL);
-  });
-
-  if (status != 0) {
-    platform_unlink(output_path);
-    gpg_homedir_destroy(homedir);
-    sodium_memzero(passphrase_buffer, sizeof(passphrase_buffer));
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Failed to retrieve GPG key fingerprint");
-  }
-
-  // Parse fingerprint from output: find line starting with "fpr" and extract
-  // field 10
-  char key_fpr[GPG_FINGERPRINT_HEX_BUFFER_SIZE] = {
-      0}; // Ed25519 fingerprints are 40 hex chars
-  const char *line = fpr_output;
-  while (*line) {
-    if (strncmp(line, "fpr:", 4) == 0) {
-      // Found fpr line, extract the fingerprint (field 10, colon-separated)
-      int field_count = 0;
-      const char *field_start = line;
-      for (const char *p = line; *p && *p != '\n'; p++) {
-        if (*p == ':') {
-          field_count++;
-          field_start = p + 1;
-          if (field_count == 10) {
-            // Found field 10, copy until next colon or newline
-            size_t fpr_len = 0;
-            while (field_start[fpr_len] && field_start[fpr_len] != ':' &&
-                   field_start[fpr_len] != '\n' &&
-                   fpr_len < sizeof(key_fpr) - 1) {
-              fpr_len++;
-            }
-            if (fpr_len > 0 && fpr_len < sizeof(key_fpr)) {
-              safe_snprintf(key_fpr, sizeof(key_fpr), "%.*s", (int)fpr_len,
-                            field_start);
-            }
-            break;
-          }
-        }
-      }
-      break;
-    }
-    // Skip to next line
-    while (*line && *line != '\n')
-      line++;
-    if (*line == '\n')
-      line++;
-  }
-
-  if (!key_fpr[0]) {
-    log_error("Could not find GPG key fingerprint in output");
-    platform_unlink(output_path);
-    gpg_homedir_destroy(homedir);
-    sodium_memzero(passphrase_buffer, sizeof(passphrase_buffer));
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "GPG key fingerprint not found in keyring");
-  }
-
-  log_debug("Found GPG key fingerprint: %s", key_fpr);
-
-  // Step 3: Export the secret key using the fingerprint with passphrase
-  log_debug("Exporting decrypted GPG key");
-  const char *argv_export[] = {"gpg",
-                               "--homedir",
-                               homedir_path,
-                               "--batch",
-                               "--pinentry-mode",
-                               "loopback",
-                               "--passphrase",
-                               passphrase,
-                               "--armor",
-                               "--export-secret-keys",
-                               "--export-options",
-                               "export-minimal,no-export-attributes",
-                               "--output",
-                               output_path,
-                               key_fpr,
-                               NULL};
-  LOG_IO("gpg", {
-    status =
-        platform_execute_subprocess("gpg", argv_export, NULL, 0, NULL, NULL);
-  });
-
-  if (status != 0) {
-    platform_unlink(output_path);
-    gpg_homedir_destroy(homedir);
-    sodium_memzero(passphrase_buffer, sizeof(passphrase_buffer));
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "GPG export failed. Check passphrase and key format.");
-  }
-
-  // Read the decrypted output
-  FILE *output_file = platform_fopen("file_stream", output_path, "r");
-  if (!output_file) {
-    platform_unlink(output_path);
-    gpg_homedir_destroy(homedir);
-    sodium_memzero(passphrase_buffer, sizeof(passphrase_buffer));
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to read decrypted GPG output");
-  }
-
-  fseek(output_file, 0, SEEK_END);
-  long output_size = ftell(output_file);
-  fseek(output_file, 0, SEEK_SET);
-
-  if (output_size <= 0 || output_size > 1024 * 1024) {
-    fclose(output_file);
-    platform_unlink(output_path);
-    gpg_homedir_destroy(homedir);
-    sodium_memzero(passphrase_buffer, sizeof(passphrase_buffer));
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Invalid decrypted GPG output size: %ld bytes",
-                     output_size);
-  }
-
-  // Read the decrypted key data
-  *decrypted_out = SAFE_MALLOC((size_t)output_size + 1, char *);
-  if (!*decrypted_out) {
-    fclose(output_file);
-    return SET_ERRNO(ERROR_MEMORY,
-                     "Failed to allocate memory for decrypted GPG output");
-  }
-  size_t bytes_read =
-      fread(*decrypted_out, 1, (size_t)output_size, output_file);
-  (*decrypted_out)[bytes_read] = '\0';
-  fclose(output_file);
-
-  // Clean up temporary output file
-  platform_unlink(output_path);
-
-  // Clean up temporary GPG homedir (automatic: deletes entire directory)
-  gpg_homedir_destroy(homedir);
-
-  // Securely erase passphrase from memory
-  sodium_memzero(passphrase_buffer, sizeof(passphrase_buffer));
-
-  log_debug("Successfully decrypted GPG key using passphrase");
-  return ASCIICHAT_OK;
-}
-#endif
-
 asciichat_error_t
 openpgp_parse_binary_seckey(const uint8_t *data, size_t data_len,
                             uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE],
@@ -863,9 +588,12 @@ openpgp_parse_binary_seckey(const uint8_t *data, size_t data_len,
           data + offset + header.header_len, header.length, &seckey);
       if (result == ASCIICHAT_OK) {
         if (seckey.is_encrypted) {
+#ifdef EMSCRIPTEN_BUILD
           return SET_ERRNO(ERROR_NOT_SUPPORTED,
-                           "Encrypted binary OpenPGP private keys are not "
-                           "supported; use an unencrypted key");
+                           "Encrypted OpenPGP private keys are not supported in the browser");
+#else
+          return openpgp_import_secret(data, data_len, ed25519_pk, ed25519_sk);
+#endif
         }
         memcpy(ed25519_pk, seckey.pubkey, ED25519_PUBLIC_KEY_SIZE);
         memcpy(ed25519_sk, seckey.seckey, ED25519_SEED_SIZE);
@@ -946,9 +674,10 @@ openpgp_parse_armored_seckey(const char *armored_text,
     return decode_result;
   }
 
-  defer(SAFE_FREE(binary_data));
-
-  log_debug("Decoded %zu bytes of OpenPGP secret key packet data", binary_len);
+  defer({
+    sodium_memzero(binary_data, binary_len);
+    SAFE_FREE(binary_data);
+  });
 
   // Parse OpenPGP packets to find the secret key packet (tag 5)
   size_t offset = 0;
@@ -979,22 +708,8 @@ openpgp_parse_armored_seckey(const char *armored_text,
                            "Encrypted OpenPGP private keys are not supported "
                            "in the browser; use an unencrypted key");
 #else
-          log_debug("Detected encrypted GPG key, attempting to decrypt with "
-                    "passphrase");
-
-          // Decrypt the key using gpg binary
-          char *decrypted_text = NULL;
-          asciichat_error_t decrypt_result =
-              openpgp_decrypt_with_gpg(armored_text, &decrypted_text);
-          if (decrypt_result != ASCIICHAT_OK) {
-            return decrypt_result;
-          }
-
-          // Recursively parse the decrypted key
-          asciichat_error_t recursive_result = openpgp_parse_armored_seckey(
-              decrypted_text, ed25519_pk, ed25519_sk);
-          SAFE_FREE(decrypted_text);
-          return recursive_result;
+          return openpgp_import_secret(binary_data, binary_len, ed25519_pk,
+                                       ed25519_sk);
 #endif
         }
 
