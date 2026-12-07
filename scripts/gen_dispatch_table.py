@@ -6,7 +6,7 @@ This script reads packet type definitions from a C header file and generates
 a hash table with linear probing for O(1) packet type -> handler dispatch.
 
 Examples:
-    uv run --frozen python scripts/gen_dispatch_table.py --config lib/dispatch_table.config.json
+    uv run --frozen python scripts/gen_dispatch_table.py --config lib/network/packet/gen_dispatch.config.json
     uv run --frozen python scripts/gen_dispatch_table.py include/ascii-chat/network/packet/packet.h --list-types
 """
 

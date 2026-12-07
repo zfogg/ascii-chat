@@ -93,10 +93,9 @@
 typedef void (*client_packet_handler_t)(client_info_t *client, const void *data,
                                         size_t len);
 
-// Regenerate with scripts/gen_dispatch_table.py --config
-// lib/dispatch_table.config.json
-// --output src/server/client_dispatch.inc (from the repository root).
-#include "client_dispatch.inc"
+// CMake generates this include from
+// lib/network/packet/gen_dispatch.config.json.
+#include "ascii_chat_server_dispatch.inc"
 
 // Forward declarations for static helper functions
 static inline void cleanup_client_all_buffers(client_info_t *client);

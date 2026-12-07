@@ -66,6 +66,8 @@ endif()
 
 if(BUILD_EXECUTABLES)
   add_executable(ascii-chat ${APP_SRCS})
+  include("${CMAKE_SOURCE_DIR}/cmake/tools/PacketDispatch.cmake")
+  asciichat_use_packet_dispatch(ascii-chat)
 
   # Prefer the distribution ABI for system shared libraries at build/run time.
   # Homebrew may appear in the global prefix path, but its libuv can require a

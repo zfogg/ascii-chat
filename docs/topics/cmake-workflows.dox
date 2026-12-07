@@ -44,6 +44,13 @@
  * `ASCII_CHAT_QUESTION_PROMPT_RESPONSE=y` for each generator invocation so
  * existing generated scripts can be overwritten during unattended builds.
  *
+ * The native build generates the server's packet dispatch include before
+ * compiling the server. Edit the ordered packet and handler pairs in
+ * `lib/network/packet/gen_dispatch.config.json` and build normally. The
+ * build reruns the host generator when the mapping or packet enum changes.
+ * Run `asciichat-dispatch-table --config FILE` to inspect the generated C.
+ * The build tool uses C++ and bundled yyjson and requires no Python environment.
+ *
  * ## Musl toolchain
  *
  * `USE_MUSL=ON` selects `cmake/toolchains/Musl.cmake` before `project()`.

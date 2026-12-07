@@ -3096,6 +3096,8 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
     ${CMAKE_SOURCE_DIR}/src/server/render.c
     ${CMAKE_SOURCE_DIR}/src/server/stats.c
     ${CMAKE_SOURCE_DIR}/src/session/h265/server.c)
+  include("${CMAKE_SOURCE_DIR}/cmake/tools/PacketDispatch.cmake")
+  asciichat_use_packet_dispatch(test-server-main)
   asciichat_configure_contract(test-server-main)
   target_link_libraries(
     test-server-main

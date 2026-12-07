@@ -1,5 +1,5 @@
 {
-  "header": "../include/ascii-chat/network/packet/packet.h",
+  "header": "../../../include/ascii-chat/network/packet/packet.h",
   "prefix": "CLIENT_",
   "table_size": 32,
   "table_name": "g_client_dispatch_hash",
