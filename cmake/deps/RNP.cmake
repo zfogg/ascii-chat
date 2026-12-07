@@ -3,9 +3,19 @@ include("${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake")
 
 function(asciichat_configure_rnp)
   asciichat_dependency_defaults()
-  set(BUILD_SHARED_LIBS OFF)
-  set(BUILD_STATIC_LIBS ON)
+  if(NOT DEFINED BUILD_STATIC_LIBS)
+    if(BUILD_SHARED_LIBS)
+      set(BUILD_STATIC_LIBS OFF)
+    else()
+      set(BUILD_STATIC_LIBS ON)
+    endif()
+  endif()
+  if(NOT BUILD_SHARED_LIBS AND NOT BUILD_STATIC_LIBS)
+    message(
+      FATAL_ERROR "OpenPGP requires BUILD_SHARED_LIBS or BUILD_STATIC_LIBS")
+  endif()
   set(BUILD_APPS OFF)
+  set(SYSTEM_LIBSEXPP OFF)
 
   set(_export_patch
       "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../patches/EmbeddedDependencyExport.cmake"
@@ -33,10 +43,16 @@ function(asciichat_configure_rnp)
     if(WIN32 AND CMAKE_C_COMPILER_TARGET MATCHES "-windows-msvc")
       set(HAVE_SIZEOF_SSIZE_T TRUE)
       set(SIZEOF_SSIZE_T "${CMAKE_SIZEOF_VOID_P}")
+      # The GNU-style Clang driver accepts the probe, but lld-link cannot
+      # use an ELF version script when linking json-c's Windows DLL.
+      set(VERSION_SCRIPT_WORKS FALSE)
     endif()
     fetchcontent_makeavailable(asciichat_json_c)
   endblock()
   add_library(JSON-C::JSON-C ALIAS json-c)
+  if(WIN32 AND TARGET json-c-static)
+    set_target_properties(json-c-static PROPERTIES OUTPUT_NAME json-c-static)
+  endif()
 
   if(NOT TARGET ZLIB::ZLIB)
     add_library(ZLIB::ZLIB ALIAS asciichat-zlib)
@@ -106,7 +122,28 @@ function(asciichat_configure_rnp)
   endif()
   add_library(asciichat-rnp INTERFACE)
   target_link_libraries(asciichat-rnp INTERFACE librnp)
-  target_compile_definitions(asciichat-rnp INTERFACE RNP_STATIC)
+  if(NOT BUILD_SHARED_LIBS)
+    target_compile_definitions(asciichat-rnp INTERFACE RNP_STATIC)
+  elseif(BUILD_STATIC_LIBS)
+    add_dependencies(asciichat-rnp librnp-static)
+  endif()
+  if(BUILD_SHARED_LIBS)
+    install(
+      TARGETS librnp json-c sexpp
+      RUNTIME DESTINATION bin COMPONENT Runtime
+      LIBRARY DESTINATION lib COMPONENT Runtime NAMELINK_SKIP)
+    if(APPLE)
+      set(_rnp_runtime_path "@loader_path")
+    elseif(UNIX)
+      set(_rnp_runtime_path "\$ORIGIN")
+    endif()
+    if(DEFINED _rnp_runtime_path)
+      set_property(
+        TARGET librnp
+        APPEND
+        PROPERTY INSTALL_RPATH "${_rnp_runtime_path}")
+    endif()
+  endif()
 endfunction()
 
 asciichat_configure_rnp()

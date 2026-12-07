@@ -21,6 +21,10 @@
 #include <optional>
 #include <string>
 
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 namespace {
 const auto fixture_root =
     std::filesystem::path(__FILE__).parent_path().parent_path().parent_path() /
@@ -46,6 +50,7 @@ public:
   }
 
   void set(const char *value) { REQUIRE(platform_setenv(name_, value) == 0); }
+  void unset() { REQUIRE(platform_unsetenv(name_) == 0); }
 
 private:
   const char *name_;
@@ -75,7 +80,85 @@ struct NoGpg {
     passphrase.set(password);
   }
 };
+
+#ifdef _WIN32
+struct ScopedRegistryHome {
+  const std::wstring path = L"Software\\ascii-chat-openpgp-test-" +
+                            std::to_wstring(GetCurrentProcessId()) + L"-" +
+                            std::to_wstring(GetTickCount64());
+  HKEY root = nullptr;
+  HKEY gnupg = nullptr;
+  bool overridden = false;
+
+  ~ScopedRegistryHome() {
+    if (overridden)
+      RegOverridePredefKey(HKEY_CURRENT_USER, nullptr);
+    if (gnupg)
+      RegCloseKey(gnupg);
+    if (root) {
+      RegCloseKey(root);
+      RegDeleteTreeW(HKEY_CURRENT_USER, path.c_str());
+    }
+  }
+
+  void open() {
+    REQUIRE(RegCreateKeyExW(HKEY_CURRENT_USER, path.c_str(), 0, nullptr,
+                            REG_OPTION_VOLATILE, KEY_ALL_ACCESS, nullptr, &root,
+                            nullptr) == ERROR_SUCCESS);
+    REQUIRE(RegCreateKeyExW(root, L"Software\\GNU\\GnuPG", 0, nullptr,
+                            REG_OPTION_VOLATILE, KEY_ALL_ACCESS, nullptr,
+                            &gnupg, nullptr) == ERROR_SUCCESS);
+    REQUIRE(RegOverridePredefKey(HKEY_CURRENT_USER, root) == ERROR_SUCCESS);
+    overridden = true;
+  }
+
+  void set(const std::wstring &value, DWORD type) {
+    const auto bytes = static_cast<DWORD>((value.size() + 1) * sizeof(wchar_t));
+    REQUIRE(RegSetValueExW(gnupg, L"HomeDir", 0, type,
+                           reinterpret_cast<const BYTE *>(value.c_str()),
+                           bytes) == ERROR_SUCCESS);
+  }
+};
+#endif
 } // namespace
+
+#ifdef _WIN32
+TEST_CASE_METHOD(NoGpg, "Windows OpenPGP honors the per-user GnuPG HomeDir",
+                 "[gpg_keyring][integration]") {
+  ScopedRegistryHome registry;
+  registry.open();
+  const auto directory = (fixture_root / "home").wstring();
+  std::array<uint8_t, ED25519_PUBLIC_KEY_SIZE> resolved{}, expected{};
+  REQUIRE(gpg_get_public_key(fingerprint, expected.data(), nullptr) ==
+          ASCIICHAT_OK);
+
+  registry.set((fixture_root / "unavailable").wstring(), REG_SZ);
+  REQUIRE(gpg_get_public_key(fingerprint, resolved.data(), nullptr) ==
+          ASCIICHAT_OK);
+  CHECK(resolved == expected);
+
+  home.unset();
+  CHECK(gpg_get_public_key(fingerprint, resolved.data(), nullptr) ==
+        ERROR_CRYPTO_KEY);
+  registry.set(directory, REG_SZ);
+  REQUIRE(gpg_get_public_key(fingerprint, resolved.data(), nullptr) ==
+          ASCIICHAT_OK);
+  CHECK(resolved == expected);
+
+  ScopedEnvironment fixture_home{"ASCII_CHAT_TEST_GNUPG_HOME"};
+  fixture_home.set((fixture_root / "home").string().c_str());
+  registry.set(L"%ASCII_CHAT_TEST_GNUPG_HOME%", REG_EXPAND_SZ);
+  REQUIRE(gpg_get_public_key(fingerprint, resolved.data(), nullptr) ==
+          ASCIICHAT_OK);
+  CHECK(resolved == expected);
+
+  std::array<uint8_t, ED25519_SIGNATURE_SIZE> signature{};
+  REQUIRE(gpg_sign_detached_ed25519(fingerprint, message, message_size,
+                                    signature.data()) == ASCIICHAT_OK);
+  CHECK(gpg_verify_detached_ed25519(fingerprint, message, message_size,
+                                    signature.data()) == ASCIICHAT_OK);
+}
+#endif
 
 TEST_CASE_METHOD(NoGpg, "OpenPGP keyring and exported keys without gpg",
                  "[gpg_keyring][integration]") {
@@ -254,6 +337,12 @@ TEST_CASE_METHOD(
   CHECK(gpg_verify_detached_ed25519(fingerprint, tampered.data(),
                                     tampered.size(), signature.data()) ==
         ERROR_INVALID_SIGNATURE);
+  std::array<uint8_t, crypto_hash_sha512_BYTES> digest{};
+  REQUIRE(crypto_hash_sha512(digest.data(), message, message_size) == 0);
+  CHECK(gpg_verify_signature(public_key.data(), digest.data(), digest.size(),
+                             signature.data()) == ASCIICHAT_OK);
+  CHECK(gpg_verify_signature(public_key.data(), message, message_size,
+                             signature.data()) == ERROR_INVALID_SIGNATURE);
 
   passphrase.set("incorrect passphrase");
   CHECK(gpg_sign_detached_ed25519(fingerprint, message, message_size,
@@ -286,10 +375,22 @@ TEST_CASE("OpenPGP entry points report invalid parameters",
                           nullptr) == ERROR_INVALID_PARAM);
   CHECK(gpg_sign_detached_ed25519(fingerprint, message, message_size,
                                   nullptr) == ERROR_INVALID_PARAM);
+  CHECK(gpg_sign_detached_ed25519(nullptr, message, message_size, raw.data()) ==
+        ERROR_INVALID_PARAM);
+  CHECK(gpg_sign_detached_ed25519(fingerprint, nullptr, message_size,
+                                  raw.data()) == ERROR_INVALID_PARAM);
+  CHECK(gpg_sign_detached_ed25519(fingerprint, message, 0, raw.data()) ==
+        ERROR_INVALID_PARAM);
   CHECK(gpg_verify_signature(nullptr, message, message_size, raw.data()) ==
         ERROR_INVALID_PARAM);
   CHECK(gpg_verify_detached_ed25519(fingerprint, nullptr, message_size,
                                     raw.data()) == ERROR_INVALID_PARAM);
+  CHECK(gpg_verify_detached_ed25519(nullptr, message, message_size,
+                                    raw.data()) == ERROR_INVALID_PARAM);
+  CHECK(gpg_verify_detached_ed25519(fingerprint, message, 0, raw.data()) ==
+        ERROR_INVALID_PARAM);
+  CHECK(gpg_verify_detached_ed25519(fingerprint, message, message_size,
+                                    nullptr) == ERROR_INVALID_PARAM);
   CHECK(gpg_verify_signature_with_binary(nullptr, packet.size(), message,
                                          message_size,
                                          fingerprint) == ERROR_INVALID_PARAM);

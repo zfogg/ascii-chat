@@ -1,3 +1,9 @@
+/**
+ * @file
+ * @ingroup keys
+ * @brief Resolve Ed25519 public keys and agent keygrips through RNP.
+ */
+
 #include "rnp_backend.h"
 
 #include <ascii-chat/crypto/gpg/export.h>

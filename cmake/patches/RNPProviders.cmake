@@ -9,6 +9,40 @@ if(root_source MATCHES "add_subdirectory[(]src/rnp[)]")
     "${root_source}")
   file(WRITE "${root}" "${root_source}")
 endif()
+# Both variants use the same source and PIC objects. Give the static archive
+# static transitive providers even when the main librnp target is shared.
+if(NOT root_source MATCHES "# ascii-chat selects sexpp linkage")
+  string(
+    REPLACE
+    [=[set(SAVED_BUILD_SHARED_LIBS ${BUILD_SHARED_LIBS})
+  set(BUILD_SHARED_LIBS OFF)]=]
+    "# ascii-chat selects sexpp linkage" root_source "${root_source}"
+  )
+  string(REPLACE [=[  set(BUILD_SHARED_LIBS ${SAVED_BUILD_SHARED_LIBS})]=] ""
+         root_source "${root_source}")
+  file(WRITE "${root}" "${root_source}")
+endif()
+
+set(sexpp_cmake "${RNP_SOURCE_DIR}/src/libsexpp/CMakeLists.txt")
+file(READ "${sexpp_cmake}" sexpp_source)
+if(NOT sexpp_source MATCHES "add_library[(]sexpp-static")
+  file(
+    APPEND "${sexpp_cmake}"
+    [=[
+
+if(BUILD_SHARED_LIBS AND BUILD_STATIC_LIBS)
+  get_target_property(sexpp_sources sexpp SOURCES)
+  add_library(sexpp-static STATIC ${sexpp_sources})
+  target_compile_features(sexpp-static PUBLIC cxx_std_11)
+  target_include_directories(sexpp-static PUBLIC
+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>")
+  set_target_properties(sexpp-static PROPERTIES POSITION_INDEPENDENT_CODE ON)
+  if(NOT WIN32)
+    set_target_properties(sexpp-static PROPERTIES OUTPUT_NAME sexpp)
+  endif()
+endif()
+]=])
+endif()
 # Keep the pinned upstream source's normal dependency discovery for its own
 # builds and share the already configured providers when built by ascii-chat.
 set(path "${RNP_SOURCE_DIR}/src/lib/CMakeLists.txt")
@@ -48,6 +82,41 @@ if(NOT source MATCHES "# ascii-chat OpenSSL provider")
     endif()
   endfunction()
 ]=]
+    source "${source}")
+  file(WRITE "${path}" "${source}")
+endif()
+
+file(READ "${path}" source)
+if(NOT source MATCHES "# ascii-chat selects static providers")
+  string(
+    REPLACE "if (BUILD_SHARED_LIBS)\n  add_library(librnp-static STATIC"
+    "if (BUILD_SHARED_LIBS AND BUILD_STATIC_LIBS)\n  add_library(librnp-static STATIC"
+    source "${source}")
+  string(
+    REPLACE " # Limit symbols export"
+    "endif()\n\nif (BUILD_SHARED_LIBS)\n # Limit symbols export" source
+    "${source}")
+  string(
+    REPLACE [=[    set_property(TARGET librnp-static PROPERTY ${prop} ${val})]=]
+    [=[    # ascii-chat selects static providers
+    if (BUILD_STATIC_LIBS)
+      set(static_val "${val}")
+      if(prop STREQUAL "LINK_LIBRARIES")
+        list(TRANSFORM static_val REPLACE "^JSON-C::JSON-C$" "json-c-static")
+        list(TRANSFORM static_val REPLACE "^sexpp$" "sexpp-static")
+      elseif(prop STREQUAL "INTERFACE_LINK_LIBRARIES")
+        string(REPLACE "$<LINK_ONLY:JSON-C::JSON-C>" "$<LINK_ONLY:json-c-static>"
+                       static_val "${static_val}")
+        string(REPLACE "$<LINK_ONLY:sexpp>" "$<LINK_ONLY:sexpp-static>"
+                       static_val "${static_val}")
+      endif()
+      set_property(TARGET librnp-static PROPERTY ${prop} ${static_val})
+    endif()]=]
+    source "${source}")
+  string(
+    REPLACE
+    "  add_library(librnp-static STATIC $<TARGET_OBJECTS:librnp-obj> $<TARGET_OBJECTS:rnp-common>)"
+    "  add_library(librnp-static STATIC $<TARGET_OBJECTS:librnp-obj> $<TARGET_OBJECTS:rnp-common>)\n  target_compile_definitions(librnp-static INTERFACE RNP_STATIC)"
     source "${source}")
   file(WRITE "${path}" "${source}")
 endif()
@@ -102,13 +171,13 @@ endif()
 # private MPIs to JSON or reimplementing the G10 format in ascii-chat.
 set(path "${RNP_SOURCE_DIR}/src/lib/rnp.cpp")
 file(READ "${path}" source)
-if(NOT source MATCHES "asciichat_rnp_ed25519_seed")
+if(NOT source MATCHES "rnp_asciichat_ed25519_seed")
   file(
     APPEND "${path}"
     [=[
 
-extern "C" rnp_result_t
-asciichat_rnp_ed25519_seed(rnp_key_handle_t handle, uint8_t *output, size_t size)
+extern "C" RNP_API rnp_result_t
+rnp_asciichat_ed25519_seed(rnp_key_handle_t handle, uint8_t *output, size_t size)
 try {
     if (!handle || !output || size != 32) {
         return RNP_ERROR_BAD_PARAMETERS;

@@ -1,3 +1,9 @@
+/**
+ * @file
+ * @ingroup crypto
+ * @brief OpenPGP packet signing and raw Ed25519 challenge signing.
+ */
+
 #include "rnp_backend.h"
 
 #include <ascii-chat/crypto/gpg/agent.h>

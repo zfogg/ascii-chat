@@ -15,6 +15,24 @@
 #include <stdio.h>
 #include <string.h>
 
+#ifdef _WIN32
+#include <windows.h>
+
+static bool openpgp_store_file_exists(const char *path) {
+  wchar_t wide[PLATFORM_MAX_PATH_LENGTH];
+  if (!MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, wide,
+                           PLATFORM_MAX_PATH_LENGTH))
+    return false;
+  DWORD attrs = GetFileAttributesW(wide);
+  return attrs != INVALID_FILE_ATTRIBUTES &&
+         !(attrs & FILE_ATTRIBUTE_DIRECTORY);
+}
+#else
+static bool openpgp_store_file_exists(const char *path) {
+  return platform_is_regular_file(path);
+}
+#endif
+
 asciichat_error_t openpgp_gnupg_home(char *path, size_t capacity) {
   if (!path || !capacity)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing OpenPGP home path buffer");
@@ -23,6 +41,25 @@ asciichat_error_t openpgp_gnupg_home(char *path, size_t capacity) {
   const char *suffix = "";
   if (!home || !*home) {
 #ifdef _WIN32
+    wchar_t registry_home[PLATFORM_MAX_PATH_LENGTH] = {0};
+    DWORD bytes = sizeof(registry_home);
+    LSTATUS status = RegGetValueW(
+        HKEY_CURRENT_USER, L"Software\\GNU\\GnuPG", L"HomeDir",
+        RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ, NULL, registry_home, &bytes);
+    if (status == ERROR_MORE_DATA)
+      return SET_ERRNO(ERROR_BUFFER, "GnuPG registry home path is too long");
+    if (status == ERROR_SUCCESS && registry_home[0]) {
+      int length = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS,
+                                       registry_home, -1, NULL, 0, NULL, NULL);
+      if (!length)
+        return SET_ERRNO(ERROR_CONFIG, "Invalid GnuPG registry home path");
+      if ((size_t)length > capacity)
+        return SET_ERRNO(ERROR_BUFFER,
+                         "GnuPG home path exceeds the output buffer");
+      WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, registry_home, -1,
+                          path, length, NULL, NULL);
+      return ASCIICHAT_OK;
+    }
     home = SAFE_GETENV("APPDATA");
     suffix = "/gnupg";
 #else
@@ -267,13 +304,13 @@ asciichat_error_t openpgp_local_store(bool secret, rnp_ffi_t *ffi_out) {
   if (strlen(home) + sizeof("/public-keys.d/pubring.db") > sizeof(path))
     return SET_ERRNO(ERROR_BUFFER, "GnuPG key store path is too long");
   safe_snprintf(path, sizeof(path), "%s/public-keys.d/pubring.db", home);
-  if (platform_is_regular_file(path)) {
+  if (openpgp_store_file_exists(path)) {
     result = load_keybox_database(ffi, path);
     if (result != ASCIICHAT_OK)
       return result;
   } else {
     safe_snprintf(path, sizeof(path), "%s/pubring.kbx", home);
-    if (platform_is_regular_file(path)) {
+    if (openpgp_store_file_exists(path)) {
       if (load_store(ffi, path, "KBX", RNP_LOAD_SAVE_PUBLIC_KEYS))
         return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot read GnuPG KBX public keys");
     } else {
@@ -347,8 +384,9 @@ openpgp_public_bytes(rnp_key_handle_t key,
 }
 
 /* Implemented in the pinned RNP source to avoid serializing secret MPIs. */
-extern rnp_result_t asciichat_rnp_ed25519_seed(rnp_key_handle_t key,
-                                               uint8_t *seed, size_t size);
+extern RNP_API rnp_result_t rnp_asciichat_ed25519_seed(rnp_key_handle_t key,
+                                                       uint8_t *seed,
+                                                       size_t size);
 
 asciichat_error_t
 openpgp_secret_bytes(rnp_key_handle_t key,
@@ -377,7 +415,7 @@ openpgp_secret_bytes(rnp_key_handle_t key,
   uint8_t expanded[ED25519_PRIVATE_KEY_SIZE] = {0};
   defer(sodium_memzero(extracted, sizeof(extracted)));
   defer(sodium_memzero(expanded, sizeof(expanded)));
-  if (asciichat_rnp_ed25519_seed(key, extracted, sizeof(extracted)))
+  if (rnp_asciichat_ed25519_seed(key, extracted, sizeof(extracted)))
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "Cannot read Ed25519 software key from OpenPGP store");
   asciichat_error_t result = openpgp_public_bytes(key, public_key);

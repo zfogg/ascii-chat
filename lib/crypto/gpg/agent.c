@@ -37,6 +37,8 @@
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <unistd.h>
+#else
+#include <windows.h>
 #endif
 
 // Maximum response size from gpg-agent
@@ -113,8 +115,12 @@ static socket_t connect_agent_path(const char *path) {
 #ifdef _WIN32
   /* GnuPG's native Windows Assuan endpoint is a file containing a decimal
    * loopback port, a newline, and a 16-byte authentication nonce. */
-  FILE *file = platform_fopen("gnupg_agent_endpoint", path, "rb");
-  if (!file)
+  wchar_t wide[PLATFORM_MAX_PATH_LENGTH];
+  if (!MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, wide,
+                           PLATFORM_MAX_PATH_LENGTH))
+    return INVALID_SOCKET_VALUE;
+  FILE *file = NULL;
+  if (_wfopen_s(&file, wide, L"rb") != 0 || !file)
     return INVALID_SOCKET_VALUE;
   char port_text[16];
   uint8_t nonce[16];

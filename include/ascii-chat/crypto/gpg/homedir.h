@@ -10,6 +10,17 @@
  *
  * Provides a temporary directory for callers that need an isolated keyring.
  * ascii-chat imports key material in memory for its OpenPGP operations.
+ * Call gpg_homedir_destroy() when the isolated keyring is no longer needed.
+ *
+ * @code
+ * gpg_homedir_t *homedir = gpg_homedir_create();
+ * if (!homedir)
+ *   return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to create isolated keyring");
+ *
+ * const char *path = gpg_homedir_path(homedir);
+ * // Use path for the isolated keyring while homedir is alive.
+ * gpg_homedir_destroy(homedir);
+ * @endcode
  */
 
 #pragma once

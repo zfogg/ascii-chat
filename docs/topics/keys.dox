@@ -81,6 +81,9 @@
  * - Sign and verify raw Ed25519 authentication challenges with libsodium.
  * - Sign with agent-managed keys over Assuan when an existing gpg-agent is available.
  *
+ * On Windows, local key lookup reads `GNUPGHOME` first, then
+ * `HKCU\Software\GNU\GnuPG:HomeDir`, then `%APPDATA%\gnupg`.
+ *
  * Software keys use the native OpenPGP path. Protected software keys can read
  * their passphrase from `ASCII_CHAT_KEY_PASSWORD`. Agent-managed keys use the
  * socket in the configured GnuPG home or `ASCII_CHAT_GPG_AGENT_SOCKET`.

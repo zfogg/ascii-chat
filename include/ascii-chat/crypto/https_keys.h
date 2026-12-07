@@ -208,9 +208,25 @@ asciichat_error_t parse_ssh_keys_from_response(const char *response_text,
                                                size_t *num_keys,
                                                size_t max_keys);
 
-/** Import an HTTPS OpenPGP response and return up to max_keys usable
- * certificates as separate ASCII-armored strings. The caller frees each
- * certificate string and the array. The user's key store is untouched.
+/**
+ * @brief Import usable OpenPGP certificates from an HTTPS response.
+ * @ingroup keys
+ *
+ * Imports ASCII armor or binary packets in memory and exports certificates
+ * with usable Ed25519 signing keys as separate NUL-terminated armored strings.
+ * The import leaves the user's key store untouched.
+ *
+ * @param[in] response_text Response bytes containing OpenPGP certificates.
+ * @param[in] response_len Byte count, greater than zero.
+ * @param[out] keys_out Array of certificate strings on success. Free each
+ * string and the array using SAFE_FREE().
+ * @param[out] num_keys Number of returned certificates.
+ * @param[in] max_keys Maximum number to return, greater than zero.
+ * @return ASCIICHAT_OK if at least one certificate is returned, even if the
+ * response contains more than max_keys. Invalid arguments produce
+ * ERROR_INVALID_PARAM and a response without a usable key produces
+ * ERROR_CRYPTO_KEY. After argument validation, failure leaves the array NULL
+ * and the count zero.
  */
 asciichat_error_t parse_gpg_keys_from_response(const char *response_text,
                                                size_t response_len,
