@@ -382,9 +382,12 @@ asciichat_error_t acip_security_open(crypto_context_t *crypto,
     return result;
   if (NET_TO_HOST_U16(header.type) != PACKET_TYPE_ENCRYPTED)
     return SET_ERRNO(ERROR_CRYPTO, "Expected authenticated session record");
-  return acip_security_decrypt(
-      crypto, flow, delivery, (const uint8_t *)packet + sizeof(header),
-      length - sizeof(header), output, written, sequence, consumed);
+  // The compatibility callers pass the unsigned any-channel sentinel
+  // through the traffic-class enum.
+  return acip_security_decrypt(crypto, (unsigned)flow, delivery,
+                               (const uint8_t *)packet + sizeof(header),
+                               length - sizeof(header), output, written,
+                               sequence, consumed);
 }
 
 /** @} */

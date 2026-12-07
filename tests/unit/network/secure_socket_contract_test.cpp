@@ -1,6 +1,7 @@
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/crypto/session.h>
 #include <ascii-chat/network/acip/security.h>
+#include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/crc32.h>
 #include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/options/rcu.h>
@@ -313,4 +314,19 @@ TEST_CASE(
                                     NULL)) == (ERROR_INVALID_PARAM));
   REQUIRE((av_send_audio_opus_batch(sender_fd, opus, 6, sizes, 48000, 20, 1001,
                                     NULL)) == (ERROR_INVALID_PARAM));
+}
+
+TEST_CASE("opus_packet_sizes/rejects_lengths_that_cannot_fit_on_the_wire",
+          "[opus_packet_sizes] [unit]") {
+  const uint8_t sample = 1;
+  const uint16_t frame_size = 1;
+  acip_transport_t transport = {};
+  CHECK(av_send_audio_opus_batch(INVALID_SOCKET_VALUE, &sample, SIZE_MAX,
+                                 &frame_size, 48000, 20, 1,
+                                 NULL) == ERROR_NETWORK_SIZE);
+  CHECK(acip_send_audio_opus(&transport, &sample, (size_t)UINT16_MAX + 1) ==
+        ERROR_NETWORK_SIZE);
+  CHECK(acip_send_audio_opus_batch(&transport, &sample, MAX_PACKET_SIZE,
+                                   &frame_size, 1, 48000,
+                                   20) == ERROR_NETWORK_SIZE);
 }
