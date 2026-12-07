@@ -10,6 +10,20 @@ from tempfile import mkdtemp
 from _remote_probe import remote_probe, ssh_command
 
 
+def print_report(label, text):
+    lines = text.splitlines()
+    print(f"\n{label}")
+    for index, line in enumerate(lines):
+        if "AUDIO ANALYSIS REPORT" in line:
+            print("\n".join(lines[index : index + 81]))
+            break
+    else:
+        print("Audio analysis report was not recorded.")
+    metrics = [line for line in lines if "AEC3:" in line]
+    if metrics:
+        print("\n".join(metrics[-5:]))
+
+
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__,
@@ -104,6 +118,8 @@ def main():
                     [
                         "ASCIICHAT_DUMP_AUDIO=1",
                         args.remote_binary,
+                        "--log-level",
+                        "debug",
                         "client",
                         f"{address}:{args.port}",
                         *options,
@@ -117,6 +133,11 @@ def main():
             finally:
                 # The service helper sends SIGINT on Unix so audio data can flush.
                 local.stop()
+            print_report("Local audio analysis", local.text())
+            print_report(
+                "Remote audio analysis",
+                remote_log.read_text(encoding="utf-8", errors="replace"),
+            )
         return 0
     except (AssertionError, OSError, RuntimeError, subprocess.SubprocessError) as error:
         print(f"probe-two-host-audio: {error}", file=sys.stderr)
