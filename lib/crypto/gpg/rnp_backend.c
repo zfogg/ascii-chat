@@ -79,7 +79,6 @@ asciichat_error_t openpgp_gnupg_home(char *path, size_t capacity) {
 bool openpgp_password(rnp_ffi_t ffi, void *context, rnp_key_handle_t key,
                       const char *purpose, char *output, size_t capacity) {
   (void)ffi;
-  (void)context;
   (void)key;
   (void)purpose;
   if (!output || !capacity) {
@@ -87,7 +86,8 @@ bool openpgp_password(rnp_ffi_t ffi, void *context, rnp_key_handle_t key,
     return false;
   }
 
-  const char *password = SAFE_GETENV("ASCII_CHAT_KEY_PASSWORD");
+  const char *password = context ? *(const char *const *)context
+                                 : SAFE_GETENV("ASCII_CHAT_KEY_PASSWORD");
   if (password) {
     size_t length = strlen(password);
     if (length >= capacity) {
@@ -388,13 +388,71 @@ extern RNP_API rnp_result_t rnp_asciichat_ed25519_seed(rnp_key_handle_t key,
                                                        uint8_t *seed,
                                                        size_t size);
 
+enum { OPENPGP_PASSPHRASE_ATTEMPTS = 3 };
+
+typedef struct {
+  rnp_key_handle_t key;
+  const char *passphrase;
+  rnp_result_t result;
+} openpgp_unlock_attempt_t;
+
+static platform_prompt_validation_t
+try_openpgp_passphrase(const char *passphrase, void *context) {
+  openpgp_unlock_attempt_t *attempt = context;
+  attempt->passphrase = passphrase;
+  attempt->result = rnp_key_unlock(attempt->key, NULL);
+  attempt->passphrase = NULL;
+  if (attempt->result == RNP_SUCCESS)
+    return PLATFORM_PROMPT_ACCEPT;
+  if (attempt->result == RNP_ERROR_BAD_PASSWORD)
+    return PLATFORM_PROMPT_RETRY;
+  return PLATFORM_PROMPT_ABORT;
+}
+
+static asciichat_error_t unlock_openpgp_key(rnp_ffi_t ffi,
+                                            rnp_key_handle_t key) {
+  if (SAFE_GETENV("ASCII_CHAT_KEY_PASSWORD") || !platform_is_interactive()) {
+    if (rnp_key_unlock(key, NULL) == RNP_SUCCESS)
+      return ASCIICHAT_OK;
+    return SET_ERRNO(
+        ERROR_INVALID_PASSWORD,
+        "Cannot unlock OpenPGP key; check ASCII_CHAT_KEY_PASSWORD");
+  }
+
+  char passphrase[PASSWORD_BUFFER_SIZE] = {0};
+  prompt_opts_t options = PROMPT_OPTS_PASSWORD;
+  options.kind = UI_PROMPT_GPG_PASSPHRASE;
+  openpgp_unlock_attempt_t attempt = {.key = key};
+  if (rnp_ffi_set_pass_provider(ffi, openpgp_password, &attempt.passphrase))
+    return SET_ERRNO(ERROR_CRYPTO_INIT,
+                     "Cannot configure OpenPGP passphrase input");
+  defer(rnp_ffi_set_pass_provider(ffi, openpgp_password, NULL));
+  switch (platform_prompt_question_with_retry(
+      "Enter passphrase for OpenPGP key", passphrase, sizeof(passphrase),
+      options, OPENPGP_PASSPHRASE_ATTEMPTS, try_openpgp_passphrase, &attempt)) {
+  case PLATFORM_PROMPT_VALIDATED:
+    return ASCIICHAT_OK;
+  case PLATFORM_PROMPT_INPUT_FAILED:
+    return SET_ERRNO(ERROR_INVALID_PASSWORD,
+                     "OpenPGP passphrase entry canceled or unavailable");
+  case PLATFORM_PROMPT_ATTEMPTS_EXHAUSTED:
+    return SET_ERRNO(ERROR_INVALID_PASSWORD,
+                     "Incorrect OpenPGP passphrase after %d attempts",
+                     OPENPGP_PASSPHRASE_ATTEMPTS);
+  default:
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot unlock OpenPGP key: %s",
+                     rnp_result_to_string(attempt.result));
+  }
+}
+
 asciichat_error_t
-openpgp_secret_bytes(rnp_key_handle_t key,
+openpgp_secret_bytes(rnp_ffi_t ffi, rnp_key_handle_t key,
                      uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],
                      uint8_t seed[ED25519_SEED_SIZE]) {
-  if (!key || !public_key || !seed)
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Missing OpenPGP key, public key, or seed output");
+  if (!ffi || !key || !public_key || !seed)
+    return SET_ERRNO(
+        ERROR_INVALID_PARAM,
+        "Missing OpenPGP context, key, public key, or seed output");
 
   bool locked = false;
   defer({
@@ -405,10 +463,11 @@ openpgp_secret_bytes(rnp_key_handle_t key,
   if (rc)
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "Cannot read OpenPGP secret key protection");
-  if (locked && rnp_key_unlock(key, NULL))
-    return SET_ERRNO(
-        ERROR_INVALID_PASSWORD,
-        "Cannot unlock OpenPGP key; check ASCII_CHAT_KEY_PASSWORD");
+  if (locked) {
+    asciichat_error_t unlock_result = unlock_openpgp_key(ffi, key);
+    if (unlock_result != ASCIICHAT_OK)
+      return unlock_result;
+  }
 
   uint8_t extracted[ED25519_SEED_SIZE] = {0};
   uint8_t derived_public[ED25519_PUBLIC_KEY_SIZE];
@@ -463,7 +522,7 @@ static asciichat_error_t imported_signing_key(const void *data, size_t size,
         !openpgp_signing_key(key) ||
         (seed && (rnp_key_have_secret(key, &has_secret) || !has_secret)))
       continue;
-    return seed ? openpgp_secret_bytes(key, public_key, seed)
+    return seed ? openpgp_secret_bytes(ffi, key, public_key, seed)
                 : openpgp_public_bytes(key, public_key);
   }
   return SET_ERRNO(ERROR_CRYPTO_KEY,

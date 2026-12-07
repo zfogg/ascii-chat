@@ -85,7 +85,9 @@
  * `HKCU\Software\GNU\GnuPG:HomeDir`, then the `gnupg` directory in `APPDATA`.
  *
  * Software keys use the native OpenPGP path. Protected software keys can read
- * their passphrase from `ASCII_CHAT_KEY_PASSWORD`. Agent-managed keys use the
+ * their passphrase from `ASCII_CHAT_KEY_PASSWORD`. Interactive OpenPGP unlocks
+ * allow up to three attempts. With `ASCII_CHAT_KEY_PASSWORD` set, ascii-chat
+ * tries that passphrase once. Agent-managed keys use the
  * socket in the configured GnuPG home or `ASCII_CHAT_GPG_AGENT_SOCKET`.
  * On Unix, ascii-chat also checks standard runtime directories. If those
  * checks fail, it can use an installed `gpgconf` to locate a custom socket.

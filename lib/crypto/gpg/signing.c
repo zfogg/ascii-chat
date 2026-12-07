@@ -101,7 +101,7 @@ sign_raw_challenge(const char *key_id, const char *grip, const uint8_t *message,
   uint8_t digest[crypto_hash_sha512_BYTES];
   defer(sodium_memzero(seed, sizeof(seed)));
   defer(sodium_memzero(secret, sizeof(secret)));
-  rc = openpgp_secret_bytes(key, public_key, seed);
+  rc = openpgp_secret_bytes(ffi, key, public_key, seed);
   if (rc != ASCIICHAT_OK)
     return rc;
   if (crypto_sign_seed_keypair(derived_public, secret, seed) ||
