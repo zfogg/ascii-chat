@@ -213,15 +213,60 @@ foreach(_ver IN LISTS _LLVM_SUPPORTED_VERSIONS)
 endforeach()
 list(APPEND _llvm_config_names llvm-config llvm-config.exe)
 
-# Use find_program which searches PATH (from environment) first, then fallback
-# hints
-find_program(
-  ASCIICHAT_LLVM_CONFIG_EXECUTABLE
-  NAMES ${_llvm_config_names}
-  PATHS ${_CMAKE_PATH_LIST} ${ASCIICHAT_LLVM_SEARCH_PATHS} NO_DEFAULT_PATH
-  DOC
-    "llvm-config for LLVM toolchain info (determines which LLVM installation to use)"
-)
+# A CMake cache can outlive a Homebrew LLVM upgrade.  Validate an existing
+# value before reusing it; otherwise CMake can keep invoking an old
+# llvm-config whose dylib dependencies no longer exist.
+if(ASCIICHAT_LLVM_CONFIG_EXECUTABLE)
+  execute_process(
+    COMMAND "${ASCIICHAT_LLVM_CONFIG_EXECUTABLE}" --version
+    RESULT_VARIABLE _llvm_config_cached_result
+    OUTPUT_QUIET ERROR_QUIET)
+  if(NOT _llvm_config_cached_result EQUAL 0)
+    message(
+      STATUS
+        "Cached llvm-config is not executable; rediscovering the selected LLVM toolchain"
+    )
+    unset(ASCIICHAT_LLVM_CONFIG_EXECUTABLE CACHE)
+    unset(ASCIICHAT_LLVM_CONFIG_EXECUTABLE)
+  endif()
+  unset(_llvm_config_cached_result)
+endif()
+
+# When the compiler is explicitly selected, keep llvm-config in the same LLVM
+# installation.  This avoids choosing an unrelated stale PATH entry and is
+# especially important for cross-compiles, where llvm-config is host tooling.
+if(NOT ASCIICHAT_LLVM_CONFIG_EXECUTABLE AND CMAKE_C_COMPILER)
+  get_filename_component(_selected_compiler_dir "${CMAKE_C_COMPILER}" DIRECTORY)
+  foreach(_llvm_config_name IN LISTS _llvm_config_names)
+    if(EXISTS "${_selected_compiler_dir}/${_llvm_config_name}")
+      execute_process(
+        COMMAND "${_selected_compiler_dir}/${_llvm_config_name}" --version
+        RESULT_VARIABLE _llvm_config_candidate_result
+        OUTPUT_QUIET ERROR_QUIET)
+      if(_llvm_config_candidate_result EQUAL 0)
+        set(ASCIICHAT_LLVM_CONFIG_EXECUTABLE
+            "${_selected_compiler_dir}/${_llvm_config_name}" CACHE FILEPATH
+              "llvm-config for LLVM toolchain info (determines which LLVM installation to use)"
+              FORCE)
+        break()
+      endif()
+      unset(_llvm_config_candidate_result)
+    endif()
+  endforeach()
+  unset(_selected_compiler_dir)
+endif()
+
+# Fall back to PATH and the configured LLVM search paths when no valid
+# compiler-adjacent tool was found.
+if(NOT ASCIICHAT_LLVM_CONFIG_EXECUTABLE)
+  find_program(
+    ASCIICHAT_LLVM_CONFIG_EXECUTABLE
+    NAMES ${_llvm_config_names}
+    PATHS ${_CMAKE_PATH_LIST} ${ASCIICHAT_LLVM_SEARCH_PATHS} NO_DEFAULT_PATH
+    DOC
+      "llvm-config for LLVM toolchain info (determines which LLVM installation to use)"
+  )
+endif()
 unset(_llvm_config_names)
 
 # Get the LLVM bindir from llvm-config - ALL LLVM tools MUST come from this
