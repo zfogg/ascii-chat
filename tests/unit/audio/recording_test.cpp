@@ -72,6 +72,7 @@ PaError Pa_WriteStream(PaStream *stream, const void *buffer,
 /* These tests exercise webcam selection without requiring physical camera
  * access. */
 static int webcam_starts;
+#ifndef __APPLE__
 static rgb_pixel_t webcam_pixel = {0, 255, 0};
 static image_t webcam_frame = {.w = 1, .h = 1, .pixels = &webcam_pixel};
 
@@ -91,6 +92,7 @@ image_t *webcam_read_context(webcam_context_t *ctx) {
 void webcam_cleanup_context(webcam_context_t *ctx) {
   REQUIRE((ctx) == ((webcam_context_t *)&webcam_frame));
 }
+#endif
 
 static audio_recording_t *recording;
 static const uint64_t epoch = 1000000000ULL;
