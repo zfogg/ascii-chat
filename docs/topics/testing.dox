@@ -24,20 +24,21 @@
  * @endcode
  *
  * @section testing_benchmarks Running optimized benchmarks
- * The benchmark preset builds the application, libraries, and test drivers
- * together in Release mode with sanitizers and coverage disabled.
+ * The `benchmark-tests` target builds the benchmark drivers and their
+ * application and library dependencies in Release mode. Its separate build
+ * directory keeps sanitizers and coverage disabled only for the benchmarks.
  * @code{.sh}
- * cmake --preset benchmarks
- * cmake --build --preset benchmarks
- * ctest --preset benchmarks
+ * cmake --preset tests
+ * cmake --build build/tests --target benchmark-tests
+ * ctest --test-dir build/tests/benchmarks -L '^benchmarks$'
  * @endcode
  *
- * Native timings use Catch2 `BENCHMARK` or `BENCHMARK_ADVANCED` and
- * the `[benchmark]` tag. Process benchmarks use the same Release binary
+ * Catch2 discovers native cases tagged `[benchmark]`. Use `BENCHMARK` or
+ * `BENCHMARK_ADVANCED` for timing. Process benchmarks use the same Release binary
  * and run serially through CTest. Python rate checks are marked
  * `performance` so the Debug correctness suites exclude them.
  * Run manual CPU and terminal throughput probes against the binary in
- * `build/benchmarks/bin`. Hardware and interactive diagnostic probes are
+ * `build/tests/benchmarks/bin`. Hardware and interactive diagnostic probes are
  * launched manually with their documented options.
  *
  * @section testing_writing Writing Catch2 tests

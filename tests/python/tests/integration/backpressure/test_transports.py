@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 Build benchmark-tests using the benchmarks preset. Receiver reads are paced for TCP/WebSocket; a
 verified UDP relay paces WebRTC packets. A second connection remains unthrottled.
-Example: ctest --preset benchmarks -R ^python-backpressure-
+Example: ctest --test-dir build/tests/benchmarks -R ^python-backpressure-
 """
 
 import hashlib

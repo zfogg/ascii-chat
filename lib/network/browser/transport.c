@@ -220,7 +220,7 @@ asciichat_error_t browser_transport_security_packet(
   size_t result_length = 0;
   bool consumed = false;
   const bool quiet = !seal && delivery == ACIP_DELIVERY_DATAGRAM;
-  asciichat_errno_scope_t scope;
+  asciichat_errno_scope_t scope = {0};
   if (quiet)
     scope = errno_scope_begin();
   const asciichat_error_t result =
@@ -311,6 +311,7 @@ void browser_transport_destroy(browser_transport_t *browser) {
   SAFE_FREE(browser);
 }
 
+#ifdef __EMSCRIPTEN__
 void acip_transport_destroy(acip_transport_t *transport) {
   if (!transport)
     return;
@@ -324,6 +325,7 @@ void acip_transport_destroy(acip_transport_t *transport) {
   }
   browser_transport_destroy((browser_transport_t *)transport->impl_data);
 }
+#endif
 
 acip_transport_t *browser_transport_base(browser_transport_t *browser) {
   return browser ? &browser->transport : NULL;

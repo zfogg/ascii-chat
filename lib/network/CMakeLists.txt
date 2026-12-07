@@ -76,6 +76,15 @@ elseif(PLATFORM_IOS)
 endif()
 
 if(NOT EMSCRIPTEN)
+  # Caller-supplied transports used by native SDK clients.
+  list(
+    APPEND
+    NETWORK_SRCS
+    ${CMAKE_CURRENT_SOURCE_DIR}/browser/transport.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/browser/session.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/browser/client.c
+    ${CMAKE_SOURCE_DIR}/rust/native/packet.c
+    ${CMAKE_SOURCE_DIR}/rust/native/host.c)
   list(APPEND NETWORK_SRCS ${CMAKE_CURRENT_SOURCE_DIR}/establish.c)
   list(APPEND NETWORK_SRCS ${CMAKE_CURRENT_SOURCE_DIR}/acip/backpressure.c)
   list(APPEND NETWORK_SRCS ${CMAKE_CURRENT_SOURCE_DIR}/quic/stream.c)

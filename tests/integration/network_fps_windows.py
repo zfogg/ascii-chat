@@ -1,7 +1,7 @@
 """Windows live TCP/WebSocket/WebRTC FPS regression using pywinpty.
 
-Build with the benchmarks CMake preset, then run:
-uv run --frozen python tests/integration/network_fps_windows.py --binary build/benchmarks/bin/ascii-chat.exe --output build/network-fps
+Build the benchmark-tests target from the tests CMake configuration, then run:
+uv run --frozen python tests/integration/network_fps_windows.py --binary build/tests/benchmarks/bin/ascii-chat.exe --output build/network-fps
 Requires: uv sync
 Measures the application's completed-presentation FPS overlay, with normal logging.
 """

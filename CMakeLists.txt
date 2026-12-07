@@ -158,6 +158,8 @@ include(${CMAKE_SOURCE_DIR}/deps/cmake-utils/CacheLauncher.cmake)
 # Configure the shared compiler cache launcher after project() has enabled the
 # languages, before any project or dependency targets are created.
 cmake_utils_configure_cache_launcher()
+include(${CMAKE_SOURCE_DIR}/cmake/compilers/Sccache.cmake)
+configure_worktree_sccache()
 
 # This codebase has no C++ module units. Avoid scheduling module dependency
 # scans for ordinary C++ sources, which fail on the Windows Clang toolchain.
@@ -285,6 +287,10 @@ endif()
 # Compiler config
 # =============================================================================
 include(${CMAKE_SOURCE_DIR}/cmake/compilers/Detection.cmake)
+if(ASCIICHAT_WORKTREE_SCCACHE
+   AND NOT CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$")
+  configure_source_path_flags()
+endif()
 configure_base_compiler_flags()
 if(CMAKE_C_COMPILER_ID STREQUAL "Clang")
   configure_clang_post_project()
@@ -302,7 +308,7 @@ fix_windows_clang_linking()
 find_msvc_libraries()
 include(${CMAKE_SOURCE_DIR}/cmake/platform/Sanitizers.cmake)
 
-if(ASCIICHAT_BUILD_BENCHMARKS)
+if(ASCIICHAT_BENCHMARK_SUBBUILD)
   if(
     NOT
     BUILD_TESTS
@@ -319,7 +325,7 @@ if(ASCIICHAT_BUILD_BENCHMARKS)
     ASCIICHAT_ENABLE_COVERAGE)
     message(
       FATAL_ERROR
-        "Benchmarks require a single-config Release test build with sanitizers and coverage disabled. Use cmake --preset benchmarks."
+        "Benchmarks require a single-config Release test build with sanitizers and coverage disabled. Build the benchmark-tests target from the regular test build."
     )
   endif()
   foreach(kind C CXX EXE_LINKER SHARED_LINKER)
@@ -486,15 +492,6 @@ set_source_files_properties(
   "${MANPAGE_TEMPLATE_EMBEDDED}"
   PROPERTIES GENERATED TRUE)
 target_sources(ascii-chat-options PRIVATE "${MANPAGE_TEMPLATE_EMBEDDED}")
-
-# Define resource paths for development builds
-# Point to BINARY_DIR where configured templates are located (not SOURCE_DIR raw
-# templates)
-# These are used by embedded_resources.c to locate resources when running from
-# the build directory
-target_compile_definitions(
-  asciichat-project-options
-  INTERFACE ASCIICHAT_RESOURCE_DIR="${CMAKE_BINARY_DIR}")
 
 foreach(_package_manager HOMEBREW SCOOP AUR)
   if(ASCIICHAT_INSTALLED_BY_${_package_manager})
