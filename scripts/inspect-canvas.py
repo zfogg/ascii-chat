@@ -5,13 +5,12 @@ Analyze render-file PNG output to detect wasted canvas space.
 This script checks if the rendered image fully utilizes the output canvas
 or if there's a black bar at the bottom indicating unused space.
 
-Usage:
-    python3 analyze_render_canvas.py <output.png>
 """
 
+import argparse
+from pathlib import Path
 import struct
 import zlib
-import sys
 
 
 def read_png_data(filepath):
@@ -20,8 +19,7 @@ def read_png_data(filepath):
         # Verify PNG signature
         signature = f.read(8)
         if signature != b"\x89PNG\r\n\x1a\n":
-            print("Error: Not a valid PNG file")
-            return
+            raise ValueError("not a valid PNG file")
 
         # Read IHDR chunk
         chunk_len = struct.unpack(">I", f.read(4))[0]
@@ -232,13 +230,10 @@ def read_png_data(filepath):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        print("Analyze render-file PNG canvas usage")
-        print()
-        print("Usage: python3 analyze_render_canvas.py <output.png>")
-        print()
-        print("This script detects if the rendered image has a black bar at the")
-        print("bottom indicating wasted canvas space.")
-        sys.exit(1)
-
-    read_png_data(sys.argv[1])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("image", type=Path, help="PNG written by --render-file")
+    args = parser.parse_args()
+    try:
+        read_png_data(args.image)
+    except (OSError, ValueError, struct.error, zlib.error) as error:
+        parser.exit(1, f"{parser.prog}: {error}\n")
