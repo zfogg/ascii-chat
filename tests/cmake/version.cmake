@@ -32,7 +32,7 @@ endif()
 file(WRITE "${fixture}/cmake/install/ProtocolVersion.txt" "proto/v2.4.0\n")
 file(
   WRITE "${fixture}/probe.c"
-  "#include <stdio.h>\n#include <ascii-chat/version.h>\nint main(void) { puts(ASCII_CHAT_VERSION_FULL); return 0; }\n"
+  "/* Tracked fixture for staged and unstaged changes. */\n"
 )
 file(
   WRITE "${fixture}/CMakeLists.txt"
@@ -82,6 +82,7 @@ function(check_version name expected)
 endfunction()
 
 run("${GIT_EXECUTABLE}" init)
+run("${GIT_EXECUTABLE}" add --force .raplace/config.toml deps/raplace/cmake/Raplace.cmake)
 run("${GIT_EXECUTABLE}" add CMakeLists.txt probe.c
     cmake/install)
 run(
@@ -288,6 +289,44 @@ if(NOT ref_header MATCHES "#define PROTOCOL_VERSION_MINOR 7\n")
     FATAL_ERROR
       "A newly reachable protocol tag did not update the generated version")
 endif()
+
+# Tag families expire independently even when HEAD stays fixed.
+run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag lib/v0.12.0)
+check_build("library\n")
+file(READ "${header}" ref_header)
+if(NOT ref_header MATCHES "ASCIICHAT_LIB_VERSION \"0[.]12[.]0\"")
+  message(FATAL_ERROR "A new library tag did not update the compiled header")
+endif()
+run("${GIT_EXECUTABLE}" tag -d lib/v0.12.0)
+check_build("library\n")
+run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag proto/v2.8.0)
+check_build("protocol\n")
+file(READ "${header}" ref_header)
+if(NOT ref_header MATCHES "#define PROTOCOL_VERSION_MINOR 8\n")
+  message(FATAL_ERROR "A new protocol tag did not update the compiled header")
+endif()
+run("${GIT_EXECUTABLE}" tag -d proto/v2.8.0)
+check_build("protocol\n")
+
+# A linked worktree has a .git file and shares loose and packed tags with
+# its main checkout. Changes created in the main checkout must reach it.
+set(linked "${fixture}-linked")
+set(linked_build "${fixture}-build-linked")
+run("${GIT_EXECUTABLE}" worktree add --detach "${linked}" HEAD)
+run("${CMAKE_COMMAND}" -S "${linked}" -B "${linked_build}" -G Ninja
+    -DCMAKE_BUILD_TYPE=Debug -DCMAKE_SUPPRESS_REGENERATION=ON)
+run("${CMAKE_COMMAND}" --build "${linked_build}" --target generate_version)
+run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag proto/v2.8.0)
+run("${CMAKE_COMMAND}" --build "${linked_build}" --target generate_version)
+file(READ "${linked_build}/generated/ascii-chat/version.h" linked_header)
+if(NOT linked_header MATCHES "#define PROTOCOL_VERSION_MINOR 8\n")
+  message(FATAL_ERROR "A shared Git tag did not update the linked worktree's header")
+endif()
+file(READ "${linked_build}/configure.log" configures)
+if(NOT configures STREQUAL "configured\n")
+  message(FATAL_ERROR "Linked worktree build reran configuration")
+endif()
+run("${GIT_EXECUTABLE}" tag -d proto/v2.8.0)
 
 # Repacked tags and a second unchanged build keep all command outputs cached.
 run("${GIT_EXECUTABLE}" pack-refs --all --prune)
