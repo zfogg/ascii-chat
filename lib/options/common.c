@@ -637,17 +637,7 @@ typedef struct {
 } mode_metadata_t;
 
 static const mode_metadata_t mode_info[] = {
-    {MODE_API_SERVER, "ascii-chat api-server", "HTTP image-to-ASCII API"},
-    {MODE_MCP_SERVER, "ascii-chat mcp-server",
-     "MCP rendering tools over stdio or HTTP"},
-    {MODE_SERVER, "ascii-chat server",
-     "host a server mixing video and audio for ascii-chat clients"},
-    {MODE_CLIENT, "ascii-chat client", "connect to an ascii-chat server"},
-    {MODE_MIRROR, "ascii-chat mirror",
-     "use the webcam or files or urls without network connections"},
-    {MODE_DISCOVERY_SERVICE, "ascii-chat discovery-service",
-     "secure p2p session signalling"},
-    {MODE_DISCOVERY, ASCIICHAT_BRAND_NAME_EMOJI, ASCIICHAT_MOTTO_TITLE},
+#include <ascii-chat/options/mode-usage.inc>
 };
 
 #ifndef __EMSCRIPTEN__

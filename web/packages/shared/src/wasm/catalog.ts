@@ -159,6 +159,19 @@ export const rendererChoices = [
 ] as const;
 
 
+export enum AsciiChatMode {
+  API_SERVER = 6,
+  CLIENT = 1,
+  DISCOVERY = 4,
+  DISCOVERY_SERVICE = 3,
+  MCP_SERVER = 5,
+  MIRROR = 2,
+  SERVER = 0,
+  INVALID = 7,
+}
+
+export const binaryOptionMode = 1 << 8;
+
 export const optionHelp: Readonly<Record<string, readonly [number, string]>> = {
   server: [
     32,

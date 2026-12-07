@@ -1,15 +1,6 @@
-import { optionHelp } from "@ascii-chat/shared/wasm/options";
+import { AsciiChatMode, binaryOptionMode, optionHelp } from "@ascii-chat/shared/wasm/options";
 
-export enum AsciiChatMode {
-  SERVER = 0,
-  CLIENT = 1,
-  MIRROR = 2,
-  DISCOVERY_SERVICE = 3,
-  DISCOVERY = 4,
-  MCP_SERVER = 5,
-  API_SERVER = 6,
-  INVALID = 7,
-}
+export { AsciiChatMode };
 
 export function getHelpText(
   mode: AsciiChatMode,
@@ -20,7 +11,7 @@ export function getHelpText(
   const option = optionHelp[optionName];
   if (!option) return null;
   const [modes, help] = option;
-  return modes & ((1 << mode) | 0x100) ? help : null;
+  return modes & ((1 << mode) | binaryOptionMode) ? help : null;
 }
 
 export function getOptionHelp(

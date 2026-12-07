@@ -316,6 +316,9 @@
  *
  * The files under `.raplace/options/` store the defaults used by C and WASM.
  * `state.toml` supplies the constructor and the early startup snapshot.
+ * `mode.toml` fixes the native and browser mode IDs. Use command names
+ * in `help.toml` to select where an option appears, and `binary` for
+ * options available before mode selection.
  * The category flag files store registry defaults and optional `help_default`
  * text. For example, the width field starts with a numeric fallback while
  * help describes automatic terminal sizing. Runtime policy still resolves
