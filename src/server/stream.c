@@ -140,10 +140,10 @@
 #define SERVER_STREAM_ASCII_BUFFER_SIZE 100
 
 #include <ascii-chat/debug/named.h>
-#include <stdckdint.h>
 #include <float.h>
 #include <libplatform/atomic.h>
 #include <math.h>
+#include <stdckdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
@@ -598,7 +598,8 @@ static void calculate_optimal_grid_layout(
   float avg_aspect = 0.0f;
   int aspect_count = 0;
   for (int i = 0; i < source_count; i++) {
-    if (sources[i].has_video && sources[i].image) {
+    if (sources[i].has_video && sources[i].image && sources[i].image->w > 0 &&
+        sources[i].image->h > 0) {
       float aspect = (float)sources[i].image->w / (float)sources[i].image->h;
       avg_aspect += aspect;
       aspect_count++;
@@ -615,16 +616,10 @@ static void calculate_optimal_grid_layout(
   int best_rows = sources_with_video;
   float best_utilization = 0.0f;
 
-  // Try grid configurations from 1x1 up to reasonable limits
-  for (int cols = 1; cols <= sources_with_video; cols++) {
-    int rows = (sources_with_video + cols - 1) / cols; // Ceiling division
-
-    // Skip configurations with too many empty cells (more than one row worth)
-    int total_cells = cols * rows;
-    int empty_cells = total_cells - sources_with_video;
-    if (empty_cells > cols) {
-      continue;
-    }
+  // A cell needs at least 20 terminal columns.
+  for (int cols = 1; cols <= sources_with_video && cols <= terminal_width / 20;
+       cols++) {
+    int rows = sources_with_video / cols + (sources_with_video % cols != 0);
 
     // Calculate cell dimensions for this configuration
     int cell_width = terminal_width / cols;
@@ -640,7 +635,7 @@ static void calculate_optimal_grid_layout(
     // IMPORTANT: Account for character aspect ratio (chars are 2x taller than
     // wide)
     float total_area_used = 0.0f;
-    int cell_area = cell_width * cell_height;
+    int64_t cell_area = (int64_t)cell_width * cell_height;
 
     for (int i = 0; i < sources_with_video; i++) {
       // Use average aspect ratio for calculation
@@ -677,11 +672,11 @@ static void calculate_optimal_grid_layout(
       }
 
       // Add area used by this video
-      total_area_used += fitted_width * fitted_height;
+      total_area_used += (float)((int64_t)fitted_width * fitted_height);
     }
 
     // Calculate utilization percentage
-    float total_available_area = (float)(cell_area * sources_with_video);
+    float total_available_area = (float)cell_area * (float)sources_with_video;
     float utilization = total_area_used / total_available_area;
 
     float test_cell_visual_aspect =
@@ -747,7 +742,14 @@ static image_t *create_multi_source_composite(
 
   // Create composite with final dimensions - no recreation needed
   image_t *composite = image_new(composite_width_px, composite_height_px);
+  if (!composite)
+    return NULL;
   image_clear(composite);
+
+  int cell_width_px = composite->w / grid_cols;
+  int cell_height_px = composite->h / grid_rows;
+  if (cell_width_px == 0 || cell_height_px == 0)
+    return composite;
 
   // Place each source in the grid
   int video_source_index = 0; // Track only sources with video
@@ -760,38 +762,18 @@ static image_t *create_multi_source_composite(
     int col = video_source_index % grid_cols;
     video_source_index++;
 
-    // Use actual composite dimensions for cell calculations
-    // Composite is now in PIXELS (already converted from terminal characters)
-    int cell_width_px = composite->w / grid_cols;
-    int cell_height_px = composite->h / grid_rows;
-
-    // Calculate aspect ratios
-    float src_aspect = (float)sources[i].image->w / (float)sources[i].image->h;
-    float cell_visual_aspect = (float)cell_width_px / (float)cell_height_px;
-
     int target_width_px, target_height_px;
+    calculate_fit_dimensions_pixel(sources[i].image->w, sources[i].image->h,
+                                   cell_width_px, cell_height_px,
+                                   &target_width_px, &target_height_px);
 
-    // CONTAIN strategy: Fill one dimension completely, let other scale down
-    // (never overflow) Compare aspects to decide which dimension to fill
-    if (src_aspect > cell_visual_aspect) {
-      // Video is WIDER than cell → fill WIDTH (height will be smaller)
-      target_width_px = cell_width_px;
-      target_height_px = (int)((cell_width_px / src_aspect) + 0.5f);
-    } else {
-      // Video is TALLER than cell → fill HEIGHT (width will be smaller)
-      target_height_px = cell_height_px;
-      target_width_px = (int)((cell_height_px * src_aspect) + 0.5f);
-    }
+    log_dev_every(LOG_RATE_NORMAL, "Cell %d: %dx%d px -> target %dx%d px",
+                  video_source_index - 1, cell_width_px, cell_height_px,
+                  target_width_px, target_height_px);
 
-    log_dev_every(
-        LOG_RATE_NORMAL,
-        "Cell %d: %dx%d px, video %.1f, cell %.2f → target %dx%d px (fill %s)",
-        video_source_index - 1, cell_width_px, cell_height_px, src_aspect,
-        cell_visual_aspect, target_width_px, target_height_px,
-        (src_aspect > cell_visual_aspect) ? "WIDTH" : "HEIGHT");
-
-    // Create resized image with standard allocation
     image_t *resized = image_new(target_width_px, target_height_px);
+    if (!resized)
+      continue;
     image_resize(sources[i].image, resized);
 
     // Calculate cell position in pixels (after any composite recreation)
@@ -924,6 +906,7 @@ static void update_video_upload_targets(image_source_t *sources,
     mutex_unlock(&viewer->client_state_mutex);
     if (!configured)
       continue;
+    // Settings are uint16_t, so even 16 samples per cell fit in uint32_t.
     uint32_t w = settings.width, h = settings.height;
     if (cover) {
       // Single-source cover crops to the physical cell aspect (1:2).
