@@ -13,17 +13,8 @@ set(ASCIICHAT_OPENSSL_BUILD_JOBS 4
 if(NOT ASCIICHAT_OPENSSL_BUILD_JOBS MATCHES "^[1-9][0-9]*$")
   message(FATAL_ERROR "ASCIICHAT_OPENSSL_BUILD_JOBS must be a positive integer")
 endif()
-set(_asciichat_use_system_openssl_default ON)
-# Hosted Ubuntu runners can expose a backported QUIC symbol on OpenSSL 3.5,
-# while the ngtcp2 backend requires 3.6 or later.
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux"
-   AND "$ENV{GITHUB_ACTIONS}" STREQUAL "true")
-  set(_asciichat_use_system_openssl_default OFF)
-endif()
-option(
-  ASCIICHAT_USE_SYSTEM_OPENSSL
-  "Use the host OpenSSL when it provides the required QUIC-capable API"
-  ${_asciichat_use_system_openssl_default})
+option(ASCIICHAT_USE_SYSTEM_OPENSSL
+       "Prefer a compatible system OpenSSL over building it from source" ON)
 
 include(CheckSymbolExists)
 include(CMakePushCheckState)
@@ -230,9 +221,9 @@ if(PLATFORM_IOS)
   return()
 endif()
 
-# Native non-musl builds use the system OpenSSL. The system must provide the
-# QUIC TLS API required by ngtcp2; do not silently substitute a source build.
-if(ASCIICHAT_USE_SYSTEM_OPENSSL AND NOT USE_MUSL AND NOT WIN32)
+# Prefer system OpenSSL when its version and linked API support ngtcp2.
+if(ASCIICHAT_USE_SYSTEM_OPENSSL
+   AND NOT USE_MUSL AND NOT WIN32 AND NOT EMSCRIPTEN)
   # Prefer the newest locally installed native OpenSSL before consulting the
   # distribution's pkg-config directory. This keeps WSL/Linux builds on the
   # developer's /usr/local/openssl-* installation without requiring callers
@@ -262,7 +253,7 @@ if(ASCIICHAT_USE_SYSTEM_OPENSSL AND NOT USE_MUSL AND NOT WIN32)
   # fall back to CMake's finder in that case.
   find_package(PkgConfig QUIET)
   if(PkgConfig_FOUND)
-    pkg_check_modules(ASCIICHAT_SYSTEM_OPENSSL QUIET openssl>=3.0)
+    pkg_check_modules(ASCIICHAT_SYSTEM_OPENSSL QUIET openssl>=3.6)
   endif()
 
   # System mode must not inherit paths to a previous source-built OpenSSL
@@ -346,39 +337,21 @@ if(ASCIICHAT_USE_SYSTEM_OPENSSL AND NOT USE_MUSL AND NOT WIN32)
   if(ASCIICHAT_MACOS_STATIC_SDK)
     set(OPENSSL_USE_STATIC_LIBS TRUE)
   endif()
-  if(ASCIICHAT_SYSTEM_OPENSSL_FOUND AND ASCIICHAT_SYSTEM_OPENSSL_PREFIX)
-    find_package(
-      OpenSSL 3.0
-      QUIET
-      COMPONENTS SSL Crypto
-      HINTS "${ASCIICHAT_SYSTEM_OPENSSL_PREFIX}" /usr)
-  else()
-    find_package(OpenSSL 3.0 QUIET COMPONENTS SSL Crypto)
-  endif()
+  # Systems without an openssl.pc can still provide a compatible library.
+  find_package(OpenSSL 3.6 QUIET COMPONENTS SSL Crypto)
   if(OpenSSL_FOUND)
     asciichat_openssl_has_quic_tls_api(_ASCIICHAT_SYSTEM_OPENSSL_QUIC_OK)
-    if(_ASCIICHAT_SYSTEM_OPENSSL_QUIC_OK)
-      if(ASCIICHAT_SYSTEM_OPENSSL_FOUND)
-        message(
-          STATUS
-            "Using system OpenSSL ${ASCIICHAT_SYSTEM_OPENSSL_VERSION} (pkg-config)"
-        )
-      else()
-        message(
-          STATUS "Using system OpenSSL ${OPENSSL_VERSION} (CMake discovery)")
-      endif()
-      return()
+    if(NOT _ASCIICHAT_SYSTEM_OPENSSL_QUIC_OK)
+      message(
+        FATAL_ERROR
+          "System OpenSSL ${OPENSSL_VERSION} lacks SSL_set_quic_tls_cbs.")
     endif()
-    message(
-      FATAL_ERROR
-        "System OpenSSL ${OPENSSL_VERSION} lacks SSL_set_quic_tls_cbs. "
-        "Upgrade the system OpenSSL to 3.6.0 or newer before configuring ascii-chat."
-    )
+    message(STATUS "Using system OpenSSL ${OPENSSL_VERSION} (CMake discovery)")
+    return()
   endif()
   message(
-    FATAL_ERROR
-      "A system OpenSSL with SSL_set_quic_tls_cbs is required. "
-      "Install or upgrade to OpenSSL 3.6.0 or newer before configuring ascii-chat."
+    STATUS
+      "System OpenSSL 3.6 or newer was not found. Using the pinned source build."
   )
 endif()
 
@@ -572,48 +545,8 @@ if(TARGET OpenSSL::Crypto)
   return()
 endif()
 
-# Native Linux uses the distribution OpenSSL installation.  HTTP/TLS must use
-# the host's OpenSSL ABI; do not silently replace it with a source-built copy
-# from the dependency cache.  The musl and iOS branches above remain separate
-# because those targets do not have a usable host OpenSSL installation.
-if(ASCIICHAT_USE_SYSTEM_OPENSSL
-   AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT USE_MUSL)
-  # Restored CMake caches can refer to dependency files absent on this
-  # runner. Clear those stale entries before asking CMake to rediscover the
-  # host OpenSSL installation.
-  foreach(_openssl_path OPENSSL_ROOT_DIR OPENSSL_INCLUDE_DIR OPENSSL_SSL_LIBRARY
-          OPENSSL_CRYPTO_LIBRARY)
-    set(_openssl_probe_path "${${_openssl_path}}")
-    if(_openssl_path STREQUAL "OPENSSL_INCLUDE_DIR")
-      string(APPEND _openssl_probe_path "/openssl/ssl.h")
-    endif()
-    if(
-      DEFINED
-      ${_openssl_path}
-      AND
-      NOT
-      "${${_openssl_path}}"
-      STREQUAL
-      ""
-      AND
-      NOT
-      EXISTS
-      "${_openssl_probe_path}")
-      unset(${_openssl_path} CACHE)
-      unset(${_openssl_path})
-    endif()
-  endforeach()
-  find_package(OpenSSL REQUIRED)
-  message(
-    STATUS
-      "  ${BoldBlue}OpenSSL${ColorReset} found (system): ${OPENSSL_SSL_LIBRARY}"
-  )
-  return()
-endif()
-
 # =============================================================================
-# Native macOS: Build the required QUIC-capable OpenSSL, including
-# shared-dependency builds
+# Native source fallback for the required QUIC-capable OpenSSL
 # Source builds use a versioned cache so upgrading does not replace existing
 # caches.
 # =============================================================================
@@ -658,7 +591,9 @@ if(
   else()
     set(OPENSSL_BUILD_SHARED ON)
   endif()
-  if(EMSCRIPTEN)
+  # Linking the Linux source fallback statically keeps binaries runnable when
+  # the distribution does not provide the selected OpenSSL shared-library ABI.
+  if(EMSCRIPTEN OR CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(OPENSSL_BUILD_SHARED OFF)
   endif()
 

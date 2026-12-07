@@ -107,12 +107,6 @@ dependencies:
     cache: "${ASCIICHAT_DEPS_CACHE_DIR}/build/asciichat_rnp"
     target: asciichat-rnp
     role: target
-  json-c:
-    source: source-or-cache
-    version: "0.18"
-    cache: "${ASCIICHAT_DEPS_CACHE_DIR}/build/asciichat_json_c"
-    target: JSON-C::JSON-C
-    role: target
   systemd:
     source: system-or-cache
     version: module-defined

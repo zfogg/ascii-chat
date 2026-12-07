@@ -568,8 +568,7 @@ ascii-chat is built on operating system code and several libraries.
 - [**libsodium**](https://libsodium.org/) - End-to-end encryption and authentication
 - [**libsodium-bcrypt-pbkdf**](https://github.com/imaami/libsodium-bcrypt-pbkdf) - Decrypt password-protected SSH Ed25519 keys
 - [**OpenSSL**](https://www.openssl.org/) - TLS for network transports and the crypto backend for OpenPGP
-- [**RNP**](https://github.com/rnpgp/rnp) - Embedded OpenPGP keyring and packet operations
-- [**json-c**](https://github.com/json-c/json-c) - Embedded JSON dependency used by RNP
+- [**RNP**](https://github.com/rnpgp/rnp) - Embedded OpenPGP keyring and packet operations, with json-c bundled as an RNP dependency
 - [**BearSSL**](https://bearssl.org/) - HTTPS client for GitHub/GitLab key fetching; AES for SSH key decryption
 - [**zlib**](https://zlib.net/) - Compression support required by libwebsockets and FFmpeg
 - [**zstd**](https://facebook.github.io/zstd/) - Network data compression
