@@ -1,4 +1,5 @@
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/crypto/ed25519.h>
 #include <ascii-chat/crypto/gpg/agent.h>
 #include <ascii-chat/crypto/gpg/export.h>
 #include <ascii-chat/crypto/gpg/gpg_keys.h>
@@ -588,9 +589,26 @@ TEST_CASE_METHOD(
   CHECK(gpg_verify_signature(public_key.data(), message, message_size,
                              signature.data()) == ERROR_INVALID_SIGNATURE);
 
+  const auto identity = std::string("gpg:") + fingerprint;
+  private_key_t key{};
+  REQUIRE(parse_private_key(identity.c_str(), &key) == ASCIICHAT_OK);
+  REQUIRE(key.use_gpg_agent);
+  std::array<uint8_t, ED25519_SIGNATURE_SIZE> challenge_signature{};
+  REQUIRE(ed25519_sign_message(&key, message, message_size,
+                                challenge_signature.data()) == ASCIICHAT_OK);
+  CHECK(challenge_signature == signature);
+  CHECK(ed25519_verify_signature(public_key.data(), message, message_size,
+                                 challenge_signature.data(), fingerprint) ==
+        ASCIICHAT_OK);
+  CHECK(ed25519_verify_signature(public_key.data(), message, message_size,
+                                 challenge_signature.data(), nullptr) ==
+        ERROR_INVALID_SIGNATURE);
+
   passphrase.set("incorrect passphrase");
   CHECK(gpg_sign_detached_ed25519(fingerprint, message, message_size,
                                   signature.data()) == ERROR_INVALID_PASSWORD);
+  CHECK(ed25519_sign_message(&key, message, message_size,
+                             challenge_signature.data()) == ERROR_INVALID_PASSWORD);
 }
 
 TEST_CASE("OpenPGP entry points report invalid parameters",

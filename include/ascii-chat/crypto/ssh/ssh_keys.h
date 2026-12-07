@@ -28,6 +28,7 @@
 
 #include "../../common.h"
 #include "../../crypto/key_types.h" // Include the key type definitions
+#include <ascii-chat/crypto/ed25519.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -215,70 +216,6 @@ ed25519_to_x25519_public(const uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE],
 asciichat_error_t
 ed25519_to_x25519_private(const uint8_t ed25519_sk[ED25519_PRIVATE_KEY_SIZE],
                           uint8_t x25519_sk[X25519_KEY_SIZE]);
-
-/** @} */
-
-/**
- * @name SSH Key Operations
- * @{
- */
-
-/**
- * @brief Sign a message with Ed25519 private key
- * @param key Ed25519 private key (must not be NULL)
- * @param message Message to sign (must not be NULL)
- * @param message_len Length of message to sign
- * @param signature Output buffer for Ed25519 signature (64 bytes, must not be
- * NULL)
- * @return ASCIICHAT_OK on success, error code on failure
- *
- * Signs a message using Ed25519. Uses SSH agent if available, otherwise
- * in-memory key.
- *
- * @note Agent support: If use_ssh_agent is true, uses SSH agent for signing.
- *       Key stays in agent (not loaded into memory). Signing happens via agent
- * protocol.
- *
- * @note In-memory signing: If use_ssh_agent is false, uses in-memory key for
- * signing. Key must be loaded into memory (via parse_ssh_private_key()).
- *
- * @note Signature format: Ed25519 signature is always 64 bytes (R || S format).
- *
- * @warning Agent availability: If use_ssh_agent is true but SSH agent is not
- * available, function returns error. Check SSH agent availability before using.
- */
-asciichat_error_t
-ed25519_sign_message(const private_key_t *key, const uint8_t *message,
-                     size_t message_len,
-                     uint8_t signature[ED25519_SIGNATURE_SIZE]);
-
-/**
- * @brief Verify an Ed25519 signature
- * @param public_key Ed25519 public key (32 bytes, must not be NULL)
- * @param message Message that was signed (must not be NULL)
- * @param message_len Length of message that was signed
- * @param signature Ed25519 signature to verify (64 bytes, must not be NULL)
- * @return ASCIICHAT_OK if signature is valid, error code on failure
- *
- * Verifies an Ed25519 signature using libsodium's verification function.
- *
- * @note Signature format: Ed25519 signature is always 64 bytes (R || S format).
- *
- * @note Verification: Uses crypto_sign_ed25519_verify_detached() from
- * libsodium. Returns error if signature is invalid or message was tampered
- * with.
- *
- * @note Constant-time: Verification uses constant-time comparison to prevent
- * timing attacks.
- *
- * @warning Always check return value. Error indicates invalid signature or
- * tampering.
- */
-asciichat_error_t
-ed25519_verify_signature(const uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],
-                         const uint8_t *message, size_t message_len,
-                         const uint8_t signature[ED25519_SIGNATURE_SIZE],
-                         const char *gpg_key_id);
 
 /** @} */
 

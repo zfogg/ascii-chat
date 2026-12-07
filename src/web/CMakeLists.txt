@@ -415,6 +415,7 @@ set(LIB_SRC_CLIENT_CRYPTO
     ${LIB_ROOT}/crypto/handshake/client.c
     ${LIB_ROOT}/crypto/handshake/server.c
     ${LIB_ROOT}/crypto/regex.c
+    ${LIB_ROOT}/crypto/ed25519.c
     ${LIB_ROOT}/crypto/ssh/ssh_keys.c
     ${LIB_ROOT}/crypto/gpg/openpgp.c
     ${LIB_ROOT}/crypto/gpg/gpg_keys.c

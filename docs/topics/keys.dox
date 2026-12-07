@@ -383,6 +383,12 @@
  *
  * @section keys_signing Signing and Verification
  *
+ * Include `<ascii-chat/crypto/ed25519.h>` for raw Ed25519 authentication
+ * signatures. The same API handles loaded SSH and OpenPGP keys, SSH agent
+ * identities, and native GnuPG keyring identities. For detached OpenPGP
+ * signature packets, use gpg_sign_with_key() and
+ * gpg_verify_signature_with_binary().
+ *
  * @subsection keys_signing_message Signing Messages
  *
  * Messages can be signed with Ed25519 private keys:
@@ -439,7 +445,8 @@
  *     ed25519_pk,
  *     message,
  *     sizeof(message) - 1,
- *     signature
+ *     signature,
+ *     NULL  // Standard Ed25519 identity
  * );
  *
  * if (err == ASCIICHAT_OK) {
@@ -462,6 +469,7 @@
  *
  * **Core Modules**:
  * - `keys.h`: Unified key parsing interface
+ * - `ed25519.h`: Authentication signing and verification
  * - `types.h`: Key type definitions and structures
  * - `validation.h`: Key validation and security functions
  *
@@ -601,7 +609,8 @@
  *             client_keys[i].key,  // .key field (32 bytes), not .data
  *             challenge,
  *             sizeof(challenge),
- *             signature
+ *             signature,
+ *             client_keys[i].type == KEY_TYPE_GPG ? "gpg" : NULL
  *         ) == ASCIICHAT_OK) {
  *         is_authorized = true;
  *         break;
@@ -710,7 +719,8 @@
  * asciichat_error_t ed25519_sign_message(const private_key_t *key, const uint8_t *message,
  *                                        size_t message_len, uint8_t signature[64]);
  * asciichat_error_t ed25519_verify_signature(const uint8_t public_key[32], const uint8_t *message,
- *                                            size_t message_len, const uint8_t signature[64]);
+ *                                            size_t message_len, const uint8_t signature[64],
+ *                                            const char *gpg_key_id);
  * @endcode
  *
  * **HTTPS Key Fetching**:
