@@ -9,7 +9,7 @@ if (args.length > 0) {
   process.exit(help ? 0 : 2);
 }
 
-const { packetTypes } = await import("./wasm-protocol-version.mjs");
+const { packetTypes } = await import("./wasm-packet-types.mjs");
 
 const output = `/** Generated from include/ascii-chat/network/packet/packet.h. Do not edit. */
 const packetTypeDefaults = ${JSON.stringify(packetTypes, null, 2)} as const;
