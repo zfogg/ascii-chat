@@ -92,6 +92,7 @@ def smoke(binary, logs, transport, timeout, codec):
         client_output = client.output.read_text(encoding="utf-8", errors="replace")
         if len(client_output.strip()) < 100:
             raise AssertionError("the client returned without a rendered snapshot")
+        server.wait_for("Client removed:", timeout=timeout)
     for path in [server.log, server.output, client.log, client.output]:
         if SANITIZER.search(path.read_text(encoding="utf-8", errors="replace")):
             raise AssertionError(f"sanitizer failure in {path}")
