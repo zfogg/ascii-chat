@@ -8,7 +8,7 @@
 {%- elif entry.c is defined -%}
 {{ entry.c }}
 {%- else -%}
-{{ entry.value }}
+{{ entry.value|string|lower }}
 {%- endif -%}
 {%- endmacro -%}
 {% for name, entry in option.default_constant|items -%}
