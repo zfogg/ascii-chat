@@ -143,7 +143,7 @@ ASCIICHAT_API asciichat_error_t discovery_keys_download_https(
  * Loads a public key from a local file. Supports:
  * - OpenSSH format (.pub files)
  * - GPG ASCII-armored format (.asc, .gpg)
- * - GPG binary format
+ * - Binary OpenPGP key format
  *
  * @param file_path Path to key file
  * @param pubkey_out Ed25519 public key output (32 bytes)

@@ -17,6 +17,9 @@
  * its upstream interface target. FFTW, libuv and yyjson already use upstream
  * CMake builds. libvterm has a small local target because upstream supplies a
  * Makefile; its generated encoding tables are tracked build outputs.
+ * Native OpenPGP builds link pinned RNP and json-c targets with the OpenSSL
+ * provider selected by CMake. The dependency installers do not provision a
+ * GnuPG executable for these builds.
  *
  * `FetchContent` downloads pinned sources during configuration. The upstream
  * targets compile when `cmake --build` runs, so Ninja handles their ordering,

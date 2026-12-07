@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>verification.h(3)</title>
   </head>
@@ -58,7 +30,9 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">verification.h - GPG signature verification interface.</p>
+        <p class="Pp">
+          verification.h - OpenPGP packet and Ed25519 signature verification.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -69,41 +43,175 @@
           <h2 class="Ss" id="Functions">
             <a class="permalink" href="#Functions">Functions</a>
           </h2>
-          <p class="Pp"><b>GPG Signature Verification</b></p>
+          <br />
           <p class="Pp">
+            <b>asciichat_error_t</b> <b>gpg_verify_detached_ed25519</b> (const
+            char *key_id, const <b>uint8_t</b> *message, size_t message_len,
+            const
+            <b>uint8_t</b> signature[<b>ED25519_SIGNATURE_SIZE</b>])
             <br />
-            <br />
-            int <b>gpg_verify_detached_ed25519</b> (const char *key_id, const
-            <b>uint8_t</b> *message, size_t message_len, const <b>uint8_t</b>
-            signature[<b>ED25519_SIGNATURE_SIZE</b>])
-            <br />
-            Verify Ed25519 signature using GPG binary. int
-            <b>gpg_verify_signature</b> (const <b>uint8_t</b> *public_key, const
-            <b>uint8_t</b> *message, size_t message_len, const
+            <b>asciichat_error_t</b> <b>gpg_verify_signature</b> (const <b
+            >uint8_t</b>
+            *public_key, const <b>uint8_t</b> *message, size_t message_len,
+            const
             <b>uint8_t</b> *signature)
             <br />
-            Verify Ed25519 signature using libgcrypt (no GPG binary required).
-            int
-            <b>gpg_verify_signature_with_binary</b> (const
-            <b>uint8_t</b> *signature, size_t signature_len, const
-            <b>uint8_t</b> *message, size_t message_len, const char
-            *expected_key_id)
-            <br />
-            Verify OpenPGP signature using GPG binary.
+            <b>asciichat_error_t</b> <b>gpg_verify_signature_with_binary</b>
+            (const
+            <b>uint8_t</b> *signature, size_t signature_len, const <b
+            >uint8_t</b>
+            *message, size_t message_len, const char *expected_key_id)
             <br />
             <br />
           </p>
         </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Detailed_Description">
-          <a class="permalink" href="#Detailed_Description"
-          >Detailed Description</a>
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
         </h1>
-        <p class="Pp">GPG signature verification interface.</p>
-        <p class="Pp"></p>
-        <p class="Pp"></p>
-        <p class="Pp">Definition in file <b>verification.h</b>.</p>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> gpg_verify_detached_ed25519 (const char *
+            key_id, const <b>uint8_t</b> * message, size_t message_len, const
+            <b>uint8_t</b> signature[ED25519_SIGNATURE_SIZE])
+          </h2>
+          <p class="Pp">
+            Verify the SHA-512 challenge digest using the selected local key.
+          </p>
+          <p class="Pp">
+            References <b>ED25519_SIGNATURE_SIZE</b>,
+            <b>gpg_verify_detached_ed25519()</b>, <b>gpg_verify_signature()</b>,
+            and
+            <b>gpg_verify_signature_with_binary()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> gpg_verify_signature (const
+            <b>uint8_t</b> * public_key, const <b>uint8_t</b> * message, size_t
+            message_len, const <b>uint8_t</b> * signature)
+          </h2>
+          <p class="Pp">
+            Verify a raw Ed25519 signature over the supplied message.
+          </p>
+          <p class="Pp">
+            Definition at line <b>10</b> of file <b>verification.c</b>.
+          </p>
+          <pre>13                                                                  {
+14   if (!public_key || !message || !message_len || !signature)
+15     return SET_ERRNO(ERROR_INVALID_PARAM,
+16                      &quot;Missing raw Ed25519 key, message, or signature&quot;);
+17
+18   if (crypto_sign_verify_detached(signature, message, message_len, public_key))
+19     return SET_ERRNO(ERROR_INVALID_SIGNATURE, &quot;Invalid raw Ed25519 signature&quot;);
+20   return ASCIICHAT_OK;
+21 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_SIGNATURE</b>, <b>gpg_verify_signature()</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>gpg_verify_detached_ed25519()</b>, and
+            <b>gpg_verify_signature()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> gpg_verify_signature_with_binary (const
+            <b>uint8_t</b> * signature, size_t signature_len, const <b
+            >uint8_t</b> * message, size_t message_len, const char *
+            expected_key_id)
+          </h2>
+          <p class="Pp">
+            Verify one detached OpenPGP signature and check the signer
+            fingerprint. A NULL or empty expected_key_id accepts any usable
+            local Ed25519 signer. Pass an expected key ID when authenticating an
+            identified peer.
+          </p>
+          <p class="Pp">
+            Definition at line <b>46</b> of file <b>verification.c</b>.
+          </p>
+          <pre>48                                                               {
+49   if (!signature || !signature_len ||
+50       signature_len &gt; GPG_SIGNATURE_PACKET_CAPACITY || !message || !message_len)
+51     return SET_ERRNO(ERROR_INVALID_PARAM,
+52                      &quot;Invalid detached OpenPGP signature or message&quot;);
+53
+54   rnp_ffi_t ffi = NULL;
+55   rnp_key_handle_t expected = NULL;
+56   rnp_input_t data = NULL;
+57   rnp_input_t packet = NULL;
+58   rnp_op_verify_t operation = NULL;
+59   defer(rnp_ffi_destroy(ffi));
+60   defer(rnp_key_handle_destroy(expected));
+61   defer(rnp_input_destroy(data));
+62   defer(rnp_input_destroy(packet));
+63   defer(rnp_op_verify_destroy(operation));
+64   asciichat_error_t result = openpgp_local_store(false, &amp;ffi);
+65   if (result != ASCIICHAT_OK)
+66     return result;
+67   if (expected_key_id &amp;&amp; *expected_key_id) {
+68     result = openpgp_find_key(ffi, expected_key_id, false, &amp;expected);
+69     if (result != ASCIICHAT_OK)
+70       return result;
+71   }
+72
+73   rnp_result_t rc = rnp_input_from_memory(&amp;data, message, message_len, false);
+74   if (!rc)
+75     rc = rnp_input_from_memory(&amp;packet, signature, signature_len, false);
+76   if (!rc)
+77     rc = rnp_op_verify_detached_create(&amp;operation, ffi, data, packet);
+78   if (!rc)
+79     rc = rnp_op_verify_execute(operation);
+80   if (rc)
+81     return SET_ERRNO(ERROR_INVALID_SIGNATURE, &quot;OpenPGP verification failed: %s&quot;,
+82                      rnp_result_to_string(rc));
+83
+84   size_t count = 0;
+85   rnp_op_verify_signature_t verified = NULL;
+86   rnp_key_handle_t signer = NULL;
+87   defer(rnp_key_handle_destroy(signer));
+88   if (rnp_op_verify_get_signature_count(operation, &amp;count) || count != 1 ||
+89       rnp_op_verify_get_signature_at(operation, 0, &amp;verified) ||
+90       rnp_op_verify_signature_get_status(verified) ||
+91       rnp_op_verify_signature_get_key(verified, &amp;signer) ||
+92       !openpgp_signing_key(signer))
+93     return SET_ERRNO(ERROR_INVALID_SIGNATURE,
+94                      &quot;Expected one valid Ed25519 OpenPGP signature&quot;);
+95
+96   char *expected_fingerprint = NULL;
+97   char *actual_fingerprint = NULL;
+98   defer(rnp_buffer_destroy(expected_fingerprint));
+99   defer(rnp_buffer_destroy(actual_fingerprint));
+100   if (expected &amp;&amp; (rnp_key_get_fprint(expected, &amp;expected_fingerprint) ||
+101                    rnp_key_get_fprint(signer, &amp;actual_fingerprint) ||
+102                    !expected_fingerprint || !actual_fingerprint ||
+103                    strcmp(expected_fingerprint, actual_fingerprint) != 0))
+104     return SET_ERRNO(ERROR_INVALID_SIGNATURE,
+105                      &quot;OpenPGP signature belongs to a different signing key&quot;);
+106   return ASCIICHAT_OK;
+107 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_SIGNATURE</b>, <b
+            >GPG_SIGNATURE_PACKET_CAPACITY</b>,
+            <b>gpg_verify_signature_with_binary()</b>, <b
+            >openpgp_find_key()</b>,
+            <b>openpgp_local_store()</b>, <b>openpgp_signing_key()</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>gpg_verify_detached_ed25519()</b>, and
+            <b>gpg_verify_signature_with_binary()</b>.
+          </p>
+        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Author">
@@ -114,7 +222,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.16.125</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>signing.c(3)</title>
   </head>
@@ -58,87 +30,185 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">signing.c - GPG signing operations implementation.</p>
-        <p class="Pp"></p>
+        <p class="Pp">signing.c</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
           <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss" id="Macros">
-            <a class="permalink" href="#Macros">Macros</a>
-          </h2>
-          <br />
-          <p class="Pp">
-            #define <b>CRYPTO_GPG_SIGNING_ESCAPED_KEY_ID_BUFFER_SIZE</b> 64
-            <br />
-            #define <b>CRYPTO_GPG_SIGNING_HEX_S_BUFFER_SIZE</b> 65
-            <br />
-            <br />
-          </p>
-        </section>
-        <section class="Ss">
           <h2 class="Ss" id="Functions">
             <a class="permalink" href="#Functions">Functions</a>
           </h2>
           <br />
           <p class="Pp">
-            int <b>gpg_sign_with_key</b> (const char *key_id, const
-            <b>uint8_t</b> *message, size_t message_len,
-            <b>uint8_t</b> *signature_out, size_t *signature_len_out)
+            <b>asciichat_error_t</b> <b>gpg_sign_with_key</b> (const char
+            *key_id, const <b>uint8_t</b> *message, size_t message_len, <b
+            >uint8_t</b>
+            *signature_out, size_t *signature_len_out)
             <br />
-            Sign a message using GPG key (via gpg --detach-sign). int
-            <b>gpg_sign_detached_ed25519</b> (const char *key_id, const
-            <b>uint8_t</b> *message, size_t message_len, <b>uint8_t</b>
-            signature_out[<b>ED25519_SIGNATURE_SIZE</b>])
+            <b>asciichat_error_t</b> <b>gpg_sign_detached_ed25519</b> (const
+            char *key_id, const <b>uint8_t</b> *message, size_t message_len, <b
+            >uint8_t</b>
+            *signature_out)
             <br />
-            Sign message with GPG and extract raw Ed25519 signature.
             <br />
           </p>
         </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Detailed_Description">
-          <a class="permalink" href="#Detailed_Description"
-          >Detailed Description</a>
-        </h1>
-        <p class="Pp">GPG signing operations implementation.</p>
-        <p class="Pp"></p>
-        <p class="Pp"></p>
-        <p class="Pp">Definition in file <b>signing.c</b>.</p>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Macro_Definition_Documentation">
-          <a class="permalink" href="#Macro_Definition_Documentation"
-          >Macro Definition Documentation</a>
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
-          <h2
-            class="Ss"
-            id="_define_CRYPTO_GPG_SIGNING_ESCAPED_KEY_ID_BUFFER_SIZE___64"
-          >
-            <a
-              class="permalink"
-              href="#_define_CRYPTO_GPG_SIGNING_ESCAPED_KEY_ID_BUFFER_SIZE___64"
-            >#define CRYPTO_GPG_SIGNING_ESCAPED_KEY_ID_BUFFER_SIZE 64</a>
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> gpg_sign_detached_ed25519 (const char *
+            key_id, const <b>uint8_t</b> * message, size_t message_len, <b
+            >uint8_t</b> * signature_out)
           </h2>
           <p class="Pp">
-            Definition at line <b>8</b> of file <b>signing.c</b>.
+            Definition at line <b>61</b> of file <b>signing.c</b>.
+          </p>
+          <pre>64                                                                     {
+65   if (!key_id || !*key_id || !message || !message_len || !signature_out)
+66     return SET_ERRNO(ERROR_INVALID_PARAM,
+67                      &quot;Missing OpenPGP key, message, or raw signature output&quot;);
+68
+69   uint8_t public_key[ED25519_PUBLIC_KEY_SIZE];
+70   char grip[MAX_GPG_KEYGRIP_LEN];
+71   asciichat_error_t rc = gpg_get_public_key(key_id, public_key, grip);
+72   if (rc != ASCIICHAT_OK)
+73     return rc;
+74   asciichat_errno_scope_t agent_attempt = errno_scope_begin();
+75   intptr_t connection = gpg_agent_connect();
+76   errno_scope_end(agent_attempt, ASCIICHAT_ERRNO_DISMISSED);
+77   if (connection &gt;= 0) {
+78     defer(gpg_agent_disconnect(connection));
+79     size_t length = 0;
+80     if (gpg_agent_sign(connection, grip, message, message_len, signature_out,
+81                        &amp;length) ||
+82         length != ED25519_SIGNATURE_SIZE)
+83       return SET_ERRNO(ERROR_CRYPTO,
+84                        &quot;GnuPG agent did not return an Ed25519 signature&quot;);
+85     return ASCIICHAT_OK;
+86   }
+87
+88   rnp_ffi_t ffi = NULL;
+89   rnp_key_handle_t key = NULL;
+90   defer(rnp_ffi_destroy(ffi));
+91   defer(rnp_key_handle_destroy(key));
+92   rc = openpgp_local_key(key_id, true, &amp;ffi, &amp;key);
+93   if (rc != ASCIICHAT_OK)
+94     return rc;
+95
+96   uint8_t seed[ED25519_SEED_SIZE] = {0};
+97   uint8_t secret[ED25519_PRIVATE_KEY_SIZE] = {0};
+98   uint8_t derived_public[ED25519_PUBLIC_KEY_SIZE];
+99   uint8_t digest[crypto_hash_sha512_BYTES];
+100   defer(sodium_memzero(seed, sizeof(seed)));
+101   defer(sodium_memzero(secret, sizeof(secret)));
+102   rc = openpgp_secret_bytes(key, public_key, seed);
+103   if (rc != ASCIICHAT_OK)
+104     return rc;
+105   if (crypto_sign_seed_keypair(derived_public, secret, seed) ||
+106       crypto_hash_sha512(digest, message, message_len) ||
+107       crypto_sign_detached(signature_out, NULL, digest, sizeof(digest), secret))
+108     return SET_ERRNO(ERROR_CRYPTO,
+109                      &quot;Cannot sign the Ed25519 challenge with the OpenPGP key&quot;);
+110   return ASCIICHAT_OK;
+111 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_ERRNO_DISMISSED</b>, <b>ASCIICHAT_OK</b>,
+            <b>ED25519_PRIVATE_KEY_SIZE</b>, <b>ED25519_PUBLIC_KEY_SIZE</b>,
+            <b>ED25519_SEED_SIZE</b>, <b>ED25519_SIGNATURE_SIZE</b>,
+            <b>errno_scope_begin()</b>, <b>errno_scope_end()</b>, <b
+            >ERROR_CRYPTO</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>gpg_agent_connect()</b>,
+            <b>gpg_agent_disconnect()</b>, <b>gpg_agent_sign()</b>,
+            <b>gpg_get_public_key()</b>, <b>gpg_sign_detached_ed25519()</b>,
+            <b>MAX_GPG_KEYGRIP_LEN</b>, <b>openpgp_local_key()</b>,
+            <b>openpgp_secret_bytes()</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ed25519_sign_message()</b>,
+            <b>gpg_sign_detached_ed25519()</b>, and
+            <b>gpg_sign_detached_ed25519()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> gpg_sign_with_key (const char * key_id,
+            const <b>uint8_t</b> * message, size_t message_len, <b>uint8_t</b> *
+            signature_out, size_t * signature_len_out)
+          </h2>
+          <p class="Pp">
+            Sign a message as a detached OpenPGP packet using a local software
+            key. signature_out holds GPG_SIGNATURE_PACKET_CAPACITY bytes.
+          </p>
+          <p class="Pp">
+            Definition at line <b>11</b> of file <b>signing.c</b>.
+          </p>
+          <pre>13                                                                {
+14   if (!key_id || !*key_id || !message || !message_len || !signature_out ||
+15       !signature_len_out)
+16     return SET_ERRNO(ERROR_INVALID_PARAM,
+17                      &quot;Missing OpenPGP key, message, or signature output&quot;);
+18
+19   rnp_ffi_t ffi = NULL;
+20   rnp_key_handle_t key = NULL;
+21   rnp_input_t input = NULL;
+22   rnp_output_t output = NULL;
+23   rnp_op_sign_t operation = NULL;
+24   defer(rnp_ffi_destroy(ffi));
+25   defer(rnp_key_handle_destroy(key));
+26   defer(rnp_input_destroy(input));
+27   defer(rnp_output_destroy(output));
+28   defer(rnp_op_sign_destroy(operation));
+29
+30   asciichat_error_t result = openpgp_local_key(key_id, true, &amp;ffi, &amp;key);
+31   if (result != ASCIICHAT_OK)
+32     return result;
+33   rnp_result_t rc = rnp_input_from_memory(&amp;input, message, message_len, false);
+34   if (!rc)
+35     rc = rnp_output_to_memory(&amp;output, GPG_SIGNATURE_PACKET_CAPACITY);
+36   if (!rc)
+37     rc = rnp_op_sign_detached_create(&amp;operation, ffi, input, output);
+38   if (!rc)
+39     rc = rnp_op_sign_add_signature(operation, key, NULL);
+40   if (!rc)
+41     rc = rnp_op_sign_set_hash(operation, &quot;SHA512&quot;);
+42   if (!rc)
+43     rc = rnp_op_sign_execute(operation);
+44   uint8_t *packet = NULL;
+45   size_t length = 0;
+46   if (!rc)
+47     rc = rnp_output_memory_get_buf(output, &amp;packet, &amp;length, false);
+48   if (rc)
+49     return SET_ERRNO(rc == RNP_ERROR_BAD_PASSWORD ? ERROR_INVALID_PASSWORD
+50                                                   : ERROR_CRYPTO,
+51                      &quot;Cannot produce detached OpenPGP signature: %s&quot;,
+52                      rnp_result_to_string(rc));
+53   if (!length || length &gt; GPG_SIGNATURE_PACKET_CAPACITY)
+54     return SET_ERRNO(ERROR_BUFFER,
+55                      &quot;Detached OpenPGP signature exceeds the output buffer&quot;);
+56   memcpy(signature_out, packet, length);
+57   *signature_len_out = length;
+58   return ASCIICHAT_OK;
+59 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_BUFFER</b>,
+            <b>ERROR_CRYPTO</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_PASSWORD</b>, <b>gpg_sign_with_key()</b>,
+            <b>GPG_SIGNATURE_PACKET_CAPACITY</b>, <b>openpgp_local_key()</b>,
+            and
+            <b>SET_ERRNO</b>.
           </p>
           <p class="Pp">Referenced by <b>gpg_sign_with_key()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_CRYPTO_GPG_SIGNING_HEX_S_BUFFER_SIZE___65">
-            <a
-              class="permalink"
-              href="#_define_CRYPTO_GPG_SIGNING_HEX_S_BUFFER_SIZE___65"
-            >#define CRYPTO_GPG_SIGNING_HEX_S_BUFFER_SIZE 65</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>9</b> of file <b>signing.c</b>.
-          </p>
-          <p class="Pp">Referenced by <b>gpg_sign_detached_ed25519()</b>.</p>
         </section>
       </section>
       <section class="Sh">
@@ -150,7 +220,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.16.125</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

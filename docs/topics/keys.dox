@@ -448,7 +448,7 @@
  *
  * **Format-Specific Modules**:
  * - `ssh_keys.h`: SSH Ed25519 key parsing
- * - `gpg_keys.h`: GPG key parsing (may be disabled)
+ * - `gpg_keys.h`: OpenPGP key parsing
  * - `https_keys.h`: HTTPS key fetching from GitHub/GitLab
  *
  * **Support Modules**:
@@ -476,7 +476,7 @@
  *     } key;
  *     char comment[256];      // Optional comment/label
  *     bool use_ssh_agent;     // Use SSH agent for signing
- *     bool use_gpg_agent;     // Use GPG agent for signing (may be disabled)
+ *     bool use_gpg_agent;     // Use GnuPG agent for signing
  * } private_key_t;
  * @endcode
  *
@@ -639,7 +639,7 @@
  * **Currently Supported**:
  * - Ed25519 public and private keys (SSH format)
  * - X25519 keys (raw hex or base64)
- * - GPG Ed25519 keys (may be disabled)
+ * - OpenPGP Ed25519 keys
  *
  * **Not Supported**:
  * - RSA keys (any size)
@@ -656,8 +656,7 @@
  *
  * **Current Status**:
  * - GPG key parsing code exists
- * - GPG support may be disabled in build configuration
- * - GPG agent support exists but may not be enabled
+ * - Agent-managed signing requires an existing agent socket
  *
  * **Workaround**:
  * - Use SSH keys instead of GPG keys

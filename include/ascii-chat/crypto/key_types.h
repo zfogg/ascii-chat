@@ -22,7 +22,7 @@
  *       protocol design requiring fixed-size keys.
  *
  * @note GPG Support: GPG keys are parsed and converted to Ed25519/X25519
- * format. GPG agent support exists but is currently disabled.
+ * format. GnuPG agent support is available for agent-managed signing.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date October 2025
