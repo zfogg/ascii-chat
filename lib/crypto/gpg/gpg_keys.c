@@ -20,9 +20,9 @@
 #include <ascii-chat/crypto/keys_validation.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/util/string.h>
+#include <recast/defer.h>
 #if !defined(__EMSCRIPTEN__)
 #include "rnp_backend.h"
-#include <recast/defer.h>
 #include <rnp/rnp_err.h>
 #endif
 #include <sodium.h>
@@ -154,6 +154,10 @@ extract_ed25519_from_gpg(const char *gpg_key_id,
     return ERROR_INVALID_PARAM;
   }
 
+#ifdef __EMSCRIPTEN__
+  return SET_ERRNO(ERROR_NOT_SUPPORTED,
+                   "Local GnuPG key lookup is unavailable in the browser");
+#else
   // Use gpg_get_public_key() to extract Ed25519 public key from GPG keyring
   // Note: gpg_key_id should be the key ID (e.g., "7FE90A79F2E80ED3")
   char keygrip[MAX_GPG_KEYGRIP_LEN];
@@ -165,6 +169,7 @@ extract_ed25519_from_gpg(const char *gpg_key_id,
   }
 
   return ASCIICHAT_OK;
+#endif
 }
 
 asciichat_error_t gpg_to_x25519_public(const char *gpg_key_text,
@@ -264,6 +269,23 @@ read_metadata_hex(const char *text, uint8_t *output, size_t size,
                      "OpenPGP key metadata does not fit the requested format");
   return ASCIICHAT_OK;
 }
+#else
+static asciichat_error_t
+browser_key_metadata(const char *text,
+                     uint8_t fingerprint[GPG_FINGERPRINT_SIZE], char *uid,
+                     size_t uid_capacity) {
+  if (!strstr(text, "-----BEGIN PGP PUBLIC KEY BLOCK-----"))
+    return SET_ERRNO(ERROR_NOT_SUPPORTED,
+                     "Browser OpenPGP metadata requires a public key export");
+  uint8_t *packets = NULL;
+  size_t length = 0;
+  defer(SAFE_FREE(packets));
+  asciichat_error_t rc = openpgp_decode_public_armor(text, &packets, &length);
+  return rc == ASCIICHAT_OK
+             ? openpgp_read_public_metadata(packets, length, fingerprint, uid,
+                                            uid_capacity)
+             : rc;
+}
 #endif
 
 asciichat_error_t
@@ -280,8 +302,7 @@ get_gpg_fingerprint(const char *gpg_key_text,
   return read_metadata_hex(gpg_key_text, fingerprint_out, GPG_FINGERPRINT_SIZE,
                            rnp_key_get_fprint);
 #else
-  return SET_ERRNO(ERROR_NOT_SUPPORTED,
-                   "OpenPGP metadata is unavailable in the browser");
+  return browser_key_metadata(gpg_key_text, fingerprint_out, NULL, 0);
 #endif
 }
 
@@ -298,8 +319,12 @@ asciichat_error_t get_gpg_key_id(const char *gpg_key_text,
   return read_metadata_hex(gpg_key_text, key_id_out, GPG_KEY_ID_SIZE,
                            rnp_key_get_keyid);
 #else
-  return SET_ERRNO(ERROR_NOT_SUPPORTED,
-                   "OpenPGP metadata is unavailable in the browser");
+  uint8_t fingerprint[GPG_FINGERPRINT_SIZE];
+  asciichat_error_t rc = get_gpg_fingerprint(gpg_key_text, fingerprint);
+  if (rc == ASCIICHAT_OK)
+    memcpy(key_id_out, fingerprint + GPG_FINGERPRINT_SIZE - GPG_KEY_ID_SIZE,
+           GPG_KEY_ID_SIZE);
+  return rc;
 #endif
 }
 
@@ -314,7 +339,9 @@ asciichat_error_t check_gpg_key_expiry(const char *gpg_key_text,
 
 #if defined(__EMSCRIPTEN__)
   *is_expired = false;
-  return ASCIICHAT_OK;
+  return SET_ERRNO(
+      ERROR_NOT_SUPPORTED,
+      "Browser OpenPGP parsing does not verify expiration self-signatures");
 #else
   *is_expired = false;
   rnp_ffi_t ffi = NULL;
@@ -412,8 +439,9 @@ asciichat_error_t extract_gpg_key_comment(const char *gpg_key_text,
   memcpy(comment_out, uid, strlen(uid) + 1);
   return ASCIICHAT_OK;
 #else
-  return SET_ERRNO(ERROR_NOT_SUPPORTED,
-                   "OpenPGP user IDs are unavailable in the browser");
+  uint8_t fingerprint[GPG_FINGERPRINT_SIZE];
+  return browser_key_metadata(gpg_key_text, fingerprint, comment_out,
+                              comment_size);
 #endif
 }
 

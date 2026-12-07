@@ -418,6 +418,8 @@ export type KeyInput = Uint8Array;
 
 export type KeyParseResult = { code: number; bytes: Uint8Array; frames: ErrorFrameResult[] };
 
+export type OpenPgpMetadataResult = { code: number; fingerprint?: string; keyId?: string; userId?: string };
+
 export type ErrorFrameResult = {
   code: number;
   message: string;
@@ -557,6 +559,7 @@ interface EmbindModule {
     errorAction(_0: number): number;
   };
   KeyParserBinding: {
+    openpgpMetadata(_0: boolean, _1: KeyInput): OpenPgpMetadataResult;
     parse(_0: number, _1: boolean, _2: KeyInput): KeyParseResult;
     error(): string;
   };

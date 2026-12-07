@@ -214,7 +214,10 @@ asciichat_error_t parse_ssh_keys_from_response(const char *response_text,
  *
  * Imports ASCII armor or binary packets in memory and exports certificates
  * with usable Ed25519 signing keys as separate NUL-terminated armored strings.
- * The import leaves the user's key store untouched.
+ * A certificate can carry the signing key in its primary key or a signing
+ * subkey. Certificates without a usable signing key are skipped. This
+ * operation leaves the user's key store untouched and does not perform the
+ * HTTPS request itself.
  *
  * @param[in] response_text Response bytes containing OpenPGP certificates.
  * @param[in] response_len Byte count, greater than zero.
@@ -227,6 +230,12 @@ asciichat_error_t parse_ssh_keys_from_response(const char *response_text,
  * ERROR_INVALID_PARAM and a response without a usable key produces
  * ERROR_CRYPTO_KEY. After argument validation, failure leaves the array NULL
  * and the count zero.
+ *
+ * @note Pass the byte count of the HTTP response, excluding any optional
+ * terminating NUL. The OpenPGP parser accepts up to 1 MiB of input.
+ * @warning The caller must free each returned certificate as well as the
+ * containing array.
+ * @see parse_gpg_key_binary()
  */
 asciichat_error_t parse_gpg_keys_from_response(const char *response_text,
                                                size_t response_len,

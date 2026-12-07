@@ -255,6 +255,44 @@ TEST_CASE_METHOD(NoGpg, "OpenPGP binary exports and keyboxd work without gpg",
             fingerprint) == ASCIICHAT_OK);
 }
 
+TEST_CASE("Portable OpenPGP certificate metadata uses the primary packet",
+          "[gpg_keyring][integration]") {
+  auto armor = read_fixture("public.asc");
+  armor.insert(armor.find('\n') + 1, "Comment: display metadata test\n");
+  const auto checksum = armor.find("\n=");
+  if (checksum != std::string::npos)
+    armor.erase(checksum, armor.find('\n', checksum + 1) - checksum);
+  uint8_t *packets = nullptr;
+  size_t length = 0;
+  REQUIRE(openpgp_decode_public_armor(armor.c_str(), &packets, &length) ==
+          ASCIICHAT_OK);
+  const std::string binary(reinterpret_cast<const char *>(packets), length);
+  SAFE_FREE(packets);
+  CHECK(binary == read_fixture("public.pgp"));
+
+  std::array<uint8_t, GPG_FINGERPRINT_SIZE> fingerprint_bytes{}, expected{};
+  REQUIRE(sodium_hex2bin(expected.data(), expected.size(), fingerprint,
+                         sizeof(fingerprint) - 1, nullptr, nullptr,
+                         nullptr) == 0);
+  const auto *input = reinterpret_cast<const uint8_t *>(binary.data());
+  char uid[128]{};
+  REQUIRE(openpgp_read_public_metadata(input, binary.size(),
+                                       fingerprint_bytes.data(), uid,
+                                       sizeof(uid)) == ASCIICHAT_OK);
+  CHECK(fingerprint_bytes == expected);
+  CHECK(std::string(uid) ==
+        "ascii-chat throwaway test <openpgp@example.invalid>");
+  CHECK(openpgp_read_public_metadata(input, binary.size(),
+                                     fingerprint_bytes.data(), uid,
+                                     1) == ERROR_BUFFER);
+  CHECK(openpgp_read_public_metadata(input, binary.size() - 1,
+                                     fingerprint_bytes.data(), nullptr,
+                                     0) == ERROR_CRYPTO_KEY);
+  CHECK(openpgp_read_public_metadata(nullptr, binary.size(),
+                                     fingerprint_bytes.data(), uid,
+                                     sizeof(uid)) == ERROR_INVALID_PARAM);
+}
+
 TEST_CASE_METHOD(NoGpg,
                  "Protected OpenPGP exports load through the CLI key path",
                  "[gpg_keyring][integration]") {

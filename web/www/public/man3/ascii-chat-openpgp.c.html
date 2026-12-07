@@ -103,6 +103,18 @@
             <b>uint8_t</b> *data, size_t data_len, <b>uint8_t</b>
             ed25519_pk[<b>ED25519_PUBLIC_KEY_SIZE</b>])
             <br />
+            <b>asciichat_error_t</b> <b>openpgp_decode_public_armor</b> (const
+            char *armored_text, <b>uint8_t</b> **binary_out, size_t *binary_len)
+            <br />
+            Decode public key armor. Release the returned packet buffer with
+            <b>SAFE_FREE()</b>. The armor checksum is skipped. <b
+            >asciichat_error_t</b>
+            <b>openpgp_read_public_metadata</b> (const <b>uint8_t</b> *packets,
+            size_t packet_len, <b>uint8_t</b> fingerprint[<b
+            >GPG_FINGERPRINT_SIZE</b>], char *user_id, size_t user_id_capacity)
+            <br />
+            Read a version 4 certificate fingerprint and optionally its first
+            user ID.
             <b>asciichat_error_t</b> <b>openpgp_parse_armored_pubkey</b> (const
             char *armored_text, <b>uint8_t</b> ed25519_pk[<b
             >ED25519_PUBLIC_KEY_SIZE</b>])

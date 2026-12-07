@@ -19,9 +19,11 @@
 #include "rnp_backend.h"
 #endif
 #include <ascii-chat/crypto/gpg/openpgp.h>
+#include <ascii-chat/crypto/sha1.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/log/io.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/util/utf8.h>
 #include <libplatform/compiler.h>
 #include <libplatform/filesystem.h>
 #include <libplatform/question.h>
@@ -47,13 +49,15 @@
 asciichat_error_t openpgp_base64_decode(const char *base64, size_t base64_len,
                                         uint8_t **binary_out,
                                         size_t *binary_len) {
-  if (!base64 || !binary_out || !binary_len) {
+  if (!base64 || !binary_out || !binary_len || base64_len == SIZE_MAX) {
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Invalid parameters for base64 decode");
   }
 
   // Remove whitespace from base64 input (PGP armor has newlines)
   SAFE_MALLOC_DEFER_FREE(clean_base64, base64_len + 1, char *);
+  if (!clean_base64)
+    return SET_ERRNO(ERROR_MEMORY, "Cannot allocate OpenPGP base64 buffer");
   char *clean_ptr = clean_base64;
   for (size_t i = 0; i < base64_len; i++) {
     if (base64[i] != '\n' && base64[i] != '\r' && base64[i] != ' ' &&
@@ -63,9 +67,13 @@ asciichat_error_t openpgp_base64_decode(const char *base64, size_t base64_len,
   }
   *clean_ptr = '\0';
   size_t clean_len = (size_t)(clean_ptr - clean_base64);
+  if (!clean_len)
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "OpenPGP armor has no packet data");
 
   // Allocate max possible output size
   *binary_out = SAFE_MALLOC(clean_len, uint8_t *);
+  if (!*binary_out)
+    return SET_ERRNO(ERROR_MEMORY, "Cannot allocate OpenPGP packet buffer");
 
   const char *end;
   int result =
@@ -366,13 +374,12 @@ openpgp_parse_binary_pubkey(const uint8_t *data, size_t data_len,
                    "No Ed25519 public key found in OpenPGP data");
 }
 
-asciichat_error_t
-openpgp_parse_armored_pubkey(const char *armored_text,
-                             uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE]) {
-  if (!armored_text || !ed25519_pk) {
+asciichat_error_t openpgp_decode_public_armor(const char *armored_text,
+                                              uint8_t **binary_out,
+                                              size_t *binary_len) {
+  if (!armored_text || !binary_out || !binary_len)
     return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Invalid parameters for armored pubkey parsing");
-  }
+                     "Missing OpenPGP armor input or output");
 
   // Find the BEGIN marker
   const char *begin =
@@ -398,40 +405,110 @@ openpgp_parse_armored_pubkey(const char *armored_text,
                      "Missing PGP PUBLIC KEY BLOCK END marker");
   }
 
-  // Find the checksum line (starts with '=') and exclude it
+  // Skip optional armor headers before the encoded payload.
+  while (base64_start < end) {
+    const char *next = strchr(base64_start, '\n');
+    if (!next || next >= end ||
+        !memchr(base64_start, ':', (size_t)(next - base64_start)))
+      break;
+    base64_start = next + 1;
+  }
+
+  // Checksum lines start with '='. Base64 padding stays in the payload.
   const char *base64_end = end;
-  const char *checksum = base64_end;
-  while (checksum > base64_start && *checksum != '=') {
-    checksum--;
-  }
-  if (*checksum == '=') {
-    // Move back to before the checksum line
-    while (checksum > base64_start &&
-           (checksum[-1] == '\n' || checksum[-1] == '\r')) {
-      checksum--;
+  for (const char *line = base64_start; line < end;) {
+    if (*line == '=') {
+      base64_end = line;
+      break;
     }
-    base64_end = checksum;
+    const char *next = strchr(line, '\n');
+    if (!next || next >= end)
+      break;
+    line = next + 1;
+  }
+  return openpgp_base64_decode(base64_start,
+                               (size_t)(base64_end - base64_start), binary_out,
+                               binary_len);
+}
+
+asciichat_error_t
+openpgp_read_public_metadata(const uint8_t *packets, size_t packet_len,
+                             uint8_t fingerprint[GPG_FINGERPRINT_SIZE],
+                             char *user_id, size_t user_id_capacity) {
+  if (!packets || !packet_len || !fingerprint || (user_id && !user_id_capacity))
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Missing OpenPGP metadata input or output");
+
+  const uint8_t *primary = NULL;
+  size_t primary_len = 0;
+  const uint8_t *uid = NULL;
+  size_t uid_len = 0;
+  for (size_t offset = 0; offset < packet_len;) {
+    openpgp_packet_header_t header;
+    asciichat_error_t rc = openpgp_parse_packet_header(
+        packets + offset, packet_len - offset, &header);
+    if (rc != ASCIICHAT_OK)
+      return rc;
+    if (header.header_len > packet_len - offset ||
+        header.length > packet_len - offset - header.header_len)
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated OpenPGP metadata packet");
+    const uint8_t *body = packets + offset + header.header_len;
+    if (header.tag == OPENPGP_TAG_PUBLIC_KEY) {
+      if (primary || header.length < 6 || header.length > UINT16_MAX ||
+          body[0] != 4)
+        return SET_ERRNO(ERROR_CRYPTO_KEY,
+                         "Expected one OpenPGP version 4 certificate");
+      primary = body;
+      primary_len = header.length;
+    } else if (header.tag == OPENPGP_TAG_USER_ID && primary && !uid) {
+      uid = body;
+      uid_len = header.length;
+    }
+    offset += header.header_len + header.length;
+  }
+  if (!primary)
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "OpenPGP certificate has no primary key packet");
+
+  if (user_id) {
+    if (!uid || !uid_len || memchr(uid, '\0', uid_len))
+      return SET_ERRNO(ERROR_CRYPTO_KEY,
+                       "OpenPGP certificate has no usable user ID");
+    if (uid_len >= user_id_capacity)
+      return SET_ERRNO(ERROR_BUFFER,
+                       "OpenPGP user ID does not fit the comment buffer");
+    memcpy(user_id, uid, uid_len);
+    user_id[uid_len] = '\0';
+    if (!utf8_is_valid(user_id)) {
+      user_id[0] = '\0';
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "OpenPGP user ID is not valid UTF-8");
+    }
   }
 
-  size_t base64_len = (size_t)(base64_end - base64_start);
+  // Version 4 fingerprints hash the primary packet body with its RFC prefix.
+  const uint8_t prefix[] = {0x99, (uint8_t)(primary_len >> 8),
+                            (uint8_t)primary_len};
+  SHA1_CTX hash;
+  SHA1Init(&hash);
+  SHA1Update(&hash, prefix, sizeof(prefix));
+  SHA1Update(&hash, primary, (unsigned int)primary_len);
+  SHA1Final(fingerprint, &hash);
+  return ASCIICHAT_OK;
+}
 
-  log_debug("Extracting base64 data from PGP armor (%zu bytes)", base64_len);
-
-  // Decode base64 to binary OpenPGP packets
-  uint8_t *binary_data;
-  size_t binary_len;
-  asciichat_error_t decode_result = openpgp_base64_decode(
-      base64_start, base64_len, &binary_data, &binary_len);
-  if (decode_result != ASCIICHAT_OK) {
-    return decode_result;
-  }
-
+asciichat_error_t
+openpgp_parse_armored_pubkey(const char *armored_text,
+                             uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE]) {
+  if (!ed25519_pk)
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Missing OpenPGP public key output");
+  uint8_t *binary_data = NULL;
+  size_t binary_len = 0;
   defer(SAFE_FREE(binary_data));
-  log_debug("Decoded %zu bytes of OpenPGP packet data", binary_len);
-
-  asciichat_error_t result =
-      openpgp_parse_binary_pubkey(binary_data, binary_len, ed25519_pk);
-  return result;
+  asciichat_error_t rc =
+      openpgp_decode_public_armor(armored_text, &binary_data, &binary_len);
+  return rc == ASCIICHAT_OK
+             ? openpgp_parse_binary_pubkey(binary_data, binary_len, ed25519_pk)
+             : rc;
 }
 
 // =============================================================================

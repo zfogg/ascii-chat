@@ -78,10 +78,23 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Provides a temporary directory for callers that need an isolated
-          keyring. ascii-chat imports key material in memory for its OpenPGP
-          operations.
+          Provides a unique directory for callers that need a filesystem-backed,
+          isolated keyring. The helper leaves the user's configured GnuPG home
+          alone. ascii-chat imports OpenPGP certificate data in memory. Call <b
+          >gpg_homedir_destroy()</b> to remove the temporary directory and its
+          contents.
         </p>
+        <p class="Pp"></p>
+        <p class="Pp"></p>
+        <pre>gpg_homedir_t *homedir = gpg_homedir_create();
+if (!homedir)
+<br/>
+  return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Failed to create isolated keyring&quot;);
+const char *path = gpg_homedir_path(homedir);
+if (path)
+<br/>
+  log_debug(&quot;Temporary keyring directory: %s&quot;, path);
+gpg_homedir_destroy(homedir);</pre>
         <p class="Pp">Definition in file <b>homedir.h</b>.</p>
       </section>
       <section class="Sh">

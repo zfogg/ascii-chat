@@ -30,7 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">signing.c</p>
+        <p class="Pp">
+          signing.c - OpenPGP packet signing and raw Ed25519 challenge signing.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -47,6 +50,7 @@
             >uint8_t</b>
             *signature_out, size_t *signature_len_out)
             <br />
+            Produce a detached binary OpenPGP signature with a software key.
             <b>asciichat_error_t</b> <b>gpg_sign_detached_ed25519</b> (const
             char *key_id, const <b>uint8_t</b> *message, size_t message_len, <b
             >uint8_t</b>
@@ -68,56 +72,56 @@
             >uint8_t</b> * signature_out)
           </h2>
           <p class="Pp">
-            Definition at line <b>61</b> of file <b>signing.c</b>.
+            Definition at line <b>67</b> of file <b>signing.c</b>.
           </p>
-          <pre>64                                                                     {
-65   if (!key_id || !*key_id || !message || !message_len || !signature_out)
-66     return SET_ERRNO(ERROR_INVALID_PARAM,
-67                      &quot;Missing OpenPGP key, message, or raw signature output&quot;);
-68
-69   uint8_t public_key[ED25519_PUBLIC_KEY_SIZE];
-70   char grip[MAX_GPG_KEYGRIP_LEN];
-71   asciichat_error_t rc = gpg_get_public_key(key_id, public_key, grip);
-72   if (rc != ASCIICHAT_OK)
-73     return rc;
-74   asciichat_errno_scope_t agent_attempt = errno_scope_begin();
-75   intptr_t connection = gpg_agent_connect();
-76   errno_scope_end(agent_attempt, ASCIICHAT_ERRNO_DISMISSED);
-77   if (connection &gt;= 0) {
-78     defer(gpg_agent_disconnect(connection));
-79     size_t length = 0;
-80     if (gpg_agent_sign(connection, grip, message, message_len, signature_out,
-81                        &amp;length) ||
-82         length != ED25519_SIGNATURE_SIZE)
-83       return SET_ERRNO(ERROR_CRYPTO,
-84                        &quot;GnuPG agent did not return an Ed25519 signature&quot;);
-85     return ASCIICHAT_OK;
-86   }
-87
-88   rnp_ffi_t ffi = NULL;
-89   rnp_key_handle_t key = NULL;
-90   defer(rnp_ffi_destroy(ffi));
-91   defer(rnp_key_handle_destroy(key));
-92   rc = openpgp_local_key(key_id, true, &amp;ffi, &amp;key);
-93   if (rc != ASCIICHAT_OK)
-94     return rc;
-95
-96   uint8_t seed[ED25519_SEED_SIZE] = {0};
-97   uint8_t secret[ED25519_PRIVATE_KEY_SIZE] = {0};
-98   uint8_t derived_public[ED25519_PUBLIC_KEY_SIZE];
-99   uint8_t digest[crypto_hash_sha512_BYTES];
-100   defer(sodium_memzero(seed, sizeof(seed)));
-101   defer(sodium_memzero(secret, sizeof(secret)));
-102   rc = openpgp_secret_bytes(key, public_key, seed);
-103   if (rc != ASCIICHAT_OK)
-104     return rc;
-105   if (crypto_sign_seed_keypair(derived_public, secret, seed) ||
-106       crypto_hash_sha512(digest, message, message_len) ||
-107       crypto_sign_detached(signature_out, NULL, digest, sizeof(digest), secret))
-108     return SET_ERRNO(ERROR_CRYPTO,
-109                      &quot;Cannot sign the Ed25519 challenge with the OpenPGP key&quot;);
-110   return ASCIICHAT_OK;
-111 }</pre>
+          <pre>70                                                                     {
+71   if (!key_id || !*key_id || !message || !message_len || !signature_out)
+72     return SET_ERRNO(ERROR_INVALID_PARAM,
+73                      &quot;Missing OpenPGP key, message, or raw signature output&quot;);
+74
+75   uint8_t public_key[ED25519_PUBLIC_KEY_SIZE];
+76   char grip[MAX_GPG_KEYGRIP_LEN];
+77   asciichat_error_t rc = gpg_get_public_key(key_id, public_key, grip);
+78   if (rc != ASCIICHAT_OK)
+79     return rc;
+80   asciichat_errno_scope_t agent_attempt = errno_scope_begin();
+81   intptr_t connection = gpg_agent_connect();
+82   errno_scope_end(agent_attempt, ASCIICHAT_ERRNO_DISMISSED);
+83   if (connection &gt;= 0) {
+84     defer(gpg_agent_disconnect(connection));
+85     size_t length = 0;
+86     if (gpg_agent_sign(connection, grip, message, message_len, signature_out,
+87                        &amp;length) ||
+88         length != ED25519_SIGNATURE_SIZE)
+89       return SET_ERRNO(ERROR_CRYPTO,
+90                        &quot;GnuPG agent did not return an Ed25519 signature&quot;);
+91     return ASCIICHAT_OK;
+92   }
+93
+94   rnp_ffi_t ffi = NULL;
+95   rnp_key_handle_t key = NULL;
+96   defer(rnp_ffi_destroy(ffi));
+97   defer(rnp_key_handle_destroy(key));
+98   rc = openpgp_local_key(key_id, true, &amp;ffi, &amp;key);
+99   if (rc != ASCIICHAT_OK)
+100     return rc;
+101
+102   uint8_t seed[ED25519_SEED_SIZE] = {0};
+103   uint8_t secret[ED25519_PRIVATE_KEY_SIZE] = {0};
+104   uint8_t derived_public[ED25519_PUBLIC_KEY_SIZE];
+105   uint8_t digest[crypto_hash_sha512_BYTES];
+106   defer(sodium_memzero(seed, sizeof(seed)));
+107   defer(sodium_memzero(secret, sizeof(secret)));
+108   rc = openpgp_secret_bytes(key, public_key, seed);
+109   if (rc != ASCIICHAT_OK)
+110     return rc;
+111   if (crypto_sign_seed_keypair(derived_public, secret, seed) ||
+112       crypto_hash_sha512(digest, message, message_len) ||
+113       crypto_sign_detached(signature_out, NULL, digest, sizeof(digest), secret))
+114     return SET_ERRNO(ERROR_CRYPTO,
+115                      &quot;Cannot sign the Ed25519 challenge with the OpenPGP key&quot;);
+116   return ASCIICHAT_OK;
+117 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -137,78 +141,6 @@
             <b>gpg_sign_detached_ed25519()</b>, and
             <b>gpg_sign_detached_ed25519()</b>.
           </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> gpg_sign_with_key (const char * key_id,
-            const <b>uint8_t</b> * message, size_t message_len, <b>uint8_t</b> *
-            signature_out, size_t * signature_len_out)
-          </h2>
-          <p class="Pp">
-            Sign a message as a detached OpenPGP packet using a local software
-            key. signature_out holds GPG_SIGNATURE_PACKET_CAPACITY bytes.
-          </p>
-          <p class="Pp">
-            Definition at line <b>11</b> of file <b>signing.c</b>.
-          </p>
-          <pre>13                                                                {
-14   if (!key_id || !*key_id || !message || !message_len || !signature_out ||
-15       !signature_len_out)
-16     return SET_ERRNO(ERROR_INVALID_PARAM,
-17                      &quot;Missing OpenPGP key, message, or signature output&quot;);
-18
-19   rnp_ffi_t ffi = NULL;
-20   rnp_key_handle_t key = NULL;
-21   rnp_input_t input = NULL;
-22   rnp_output_t output = NULL;
-23   rnp_op_sign_t operation = NULL;
-24   defer(rnp_ffi_destroy(ffi));
-25   defer(rnp_key_handle_destroy(key));
-26   defer(rnp_input_destroy(input));
-27   defer(rnp_output_destroy(output));
-28   defer(rnp_op_sign_destroy(operation));
-29
-30   asciichat_error_t result = openpgp_local_key(key_id, true, &amp;ffi, &amp;key);
-31   if (result != ASCIICHAT_OK)
-32     return result;
-33   rnp_result_t rc = rnp_input_from_memory(&amp;input, message, message_len, false);
-34   if (!rc)
-35     rc = rnp_output_to_memory(&amp;output, GPG_SIGNATURE_PACKET_CAPACITY);
-36   if (!rc)
-37     rc = rnp_op_sign_detached_create(&amp;operation, ffi, input, output);
-38   if (!rc)
-39     rc = rnp_op_sign_add_signature(operation, key, NULL);
-40   if (!rc)
-41     rc = rnp_op_sign_set_hash(operation, &quot;SHA512&quot;);
-42   if (!rc)
-43     rc = rnp_op_sign_execute(operation);
-44   uint8_t *packet = NULL;
-45   size_t length = 0;
-46   if (!rc)
-47     rc = rnp_output_memory_get_buf(output, &amp;packet, &amp;length, false);
-48   if (rc)
-49     return SET_ERRNO(rc == RNP_ERROR_BAD_PASSWORD ? ERROR_INVALID_PASSWORD
-50                                                   : ERROR_CRYPTO,
-51                      &quot;Cannot produce detached OpenPGP signature: %s&quot;,
-52                      rnp_result_to_string(rc));
-53   if (!length || length &gt; GPG_SIGNATURE_PACKET_CAPACITY)
-54     return SET_ERRNO(ERROR_BUFFER,
-55                      &quot;Detached OpenPGP signature exceeds the output buffer&quot;);
-56   memcpy(signature_out, packet, length);
-57   *signature_len_out = length;
-58   return ASCIICHAT_OK;
-59 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>ASCIICHAT_OK</b>, <b>ERROR_BUFFER</b>,
-            <b>ERROR_CRYPTO</b>, <b>ERROR_INVALID_PARAM</b>,
-            <b>ERROR_INVALID_PASSWORD</b>, <b>gpg_sign_with_key()</b>,
-            <b>GPG_SIGNATURE_PACKET_CAPACITY</b>, <b>openpgp_local_key()</b>,
-            and
-            <b>SET_ERRNO</b>.
-          </p>
-          <p class="Pp">Referenced by <b>gpg_sign_with_key()</b>.</p>
         </section>
       </section>
       <section class="Sh">

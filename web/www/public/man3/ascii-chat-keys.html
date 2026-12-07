@@ -47,9 +47,16 @@
           </h2>
           <br />
           <p class="Pp">
-            file <b>gpg_keys.c</b>
+            file <b>export.c</b>
+            <br />
+            Resolve Ed25519 public keys and agent keygrips through RNP. file
+            <b>gpg_keys.c</b>
             <br />
             &#x1F511; GPG public key extraction and validation from GPG keyrings
+            file
+            <b>rnp_backend.h</b>
+            <br />
+            Internal RNP adapter for OpenPGP stores, signing keys, and imports.
             file
             <b>https_keys.c</b>
             <br />
@@ -71,16 +78,9 @@
             &#x1F510; SSH key parsing and management for RSA, ECDSA, and Ed25519
             key types file <b>export.h</b>
             <br />
-            Native OpenPGP public key lookup. file <b>gpg_keys.h</b>
+            GPG public key export interface. file <b>gpg_keys.h</b>
             <br />
-            OpenPGP Ed25519 key parsing, conversion, and metadata. file <b
-            >signing.h</b>
-            <br />
-            OpenPGP detached signing and raw Ed25519 challenge signing. file
-            <b>verification.h</b>
-            <br />
-            OpenPGP packet and Ed25519 signature verification. file <b
-            >https_keys.h</b>
+            GPG key parsing and validation functions. file <b>https_keys.h</b>
             <br />
             file <b>display.h</b>
             <br />
@@ -205,37 +205,9 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>asciichat_error_t</b> <b>parse_gpg_key_binary</b> (const
-            <b>uint8_t</b> *gpg_key_binary, size_t key_size, <b>public_key_t</b>
-            *key_out)
-            <br />
-            <b>asciichat_error_t</b> <b>extract_ed25519_from_gpg</b> (const char
-            *gpg_key_id, <b>uint8_t</b> ed25519_pk[<b
-            >ED25519_PUBLIC_KEY_SIZE</b>])
-            <br />
-            <b>asciichat_error_t</b> <b>gpg_to_x25519_public</b> (const char
-            *gpg_key_text, <b>uint8_t</b> x25519_pk[<b>X25519_KEY_SIZE</b>])
-            <br />
-            <b>asciichat_error_t</b> <b>get_gpg_fingerprint</b> (const char
-            *gpg_key_text,
-            <b>uint8_t</b> fingerprint_out[<b>GPG_FINGERPRINT_SIZE</b>])
-            <br />
-            <b>asciichat_error_t</b> <b>get_gpg_key_id</b> (const char
-            *gpg_key_text,
-            <b>uint8_t</b> key_id_out[<b>GPG_KEY_ID_SIZE</b>])
-            <br />
-            <b>asciichat_error_t</b> <b>check_gpg_key_expiry</b> (const char
-            *gpg_key_text, bool *is_expired)
-            <br />
-            <b>asciichat_error_t</b> <b>format_gpg_key_display</b> (const char
-            *gpg_key_text, char *output, size_t output_size)
-            <br />
-            <b>asciichat_error_t</b> <b>extract_gpg_key_comment</b> (const char
-            *gpg_key_text, char *comment_out, size_t comment_size)
-            <br />
-            <b>asciichat_error_t</b> <b>key_identity_format</b> (const <b
-            >public_key_t</b>
-            *key, bool art, bool unicode, int cols, char *out, size_t size)
+            <b>asciichat_error_t</b> <b>key_identity_format</b> (const
+            <b>public_key_t</b> *key, bool art, bool unicode, int cols, char
+            *out, size_t size)
             <br />
             <b>asciichat_error_t</b> <b>key_identity_format_terminal</b> (const
             <b>public_key_t</b> *key, char *out, size_t size)
@@ -339,21 +311,72 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="Key_Parsing">
-            <a class="permalink" href="#Key_Parsing">Key Parsing</a>
+          <h2 class="Ss" id="GPG_Key_Parsing">
+            <a class="permalink" href="#GPG_Key_Parsing">GPG Key Parsing</a>
           </h2>
           <br />
           <p class="Pp">
             <b>asciichat_error_t</b> <b>parse_gpg_key</b> (const char
-            *gpg_key_text, <b>public_key_t</b> *key_out)
+            *gpg_key_id, <b>public_key_t</b> *key_out)
             <br />
-            Parse Ed25519 public key from PGP armored format. <b
+            Resolve an Ed25519 signing key from the local OpenPGP store.
+            <b>asciichat_error_t</b> <b>parse_gpg_key_binary</b> (const <b
+            >uint8_t</b>
+            *gpg_key_binary, size_t key_size, <b>public_key_t</b> *key_out)
+            <br />
+            Read an armored or binary OpenPGP public certificate. <b
             >asciichat_error_t</b>
-            <b>parse_keys_from_file</b> (const char *path, <b>public_key_t</b>
-            *keys, size_t *num_keys, size_t max_keys)
+            <b>extract_ed25519_from_gpg</b> (const char *gpg_key_id, <b
+            >uint8_t</b>
+            ed25519_pk[<b>ED25519_PUBLIC_KEY_SIZE</b>])
             <br />
-            Parse SSH keys from file (supports authorized_keys and known_hosts
-            formats).
+            Copy the local signing key's raw Ed25519 public bytes.
+            <b>asciichat_error_t</b> <b>gpg_to_x25519_public</b> (const char
+            *gpg_key_text, <b>uint8_t</b> x25519_pk[<b>X25519_KEY_SIZE</b>])
+            <br />
+            Convert a local OpenPGP Ed25519 public key to X25519 for key
+            exchange.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="GPG_Key_Operations">
+            <a class="permalink" href="#GPG_Key_Operations"
+            >GPG Key Operations</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>get_gpg_fingerprint</b> (const char
+            *gpg_key_text, <b>uint8_t</b> fingerprint_out[<b
+            >GPG_FINGERPRINT_SIZE</b>])
+            <br />
+            Read an OpenPGP version 4 fingerprint. <b>asciichat_error_t</b>
+            <b>get_gpg_key_id</b> (const char *gpg_key_text, <b>uint8_t</b>
+            key_id_out[<b>GPG_KEY_ID_SIZE</b>])
+            <br />
+            Read the binary long key ID. <b>asciichat_error_t</b>
+            <b>check_gpg_key_expiry</b> (const char *gpg_key_text, bool
+            *is_expired)
+            <br />
+            Report whether an OpenPGP key has expired.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="GPG_Key_Formatting">
+            <a class="permalink" href="#GPG_Key_Formatting"
+            >GPG Key Formatting</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>format_gpg_key_display</b> (const char
+            *gpg_key_text, char *output, size_t output_size)
+            <br />
+            Format the long key ID for display. <b>asciichat_error_t</b>
+            <b>extract_gpg_key_comment</b> (const char *gpg_key_text, char
+            *comment_out, size_t comment_size)
+            <br />
+            Copy an OpenPGP user ID for display.
             <br />
           </p>
         </section>
@@ -426,6 +449,7 @@
             size_t response_len, char ***keys_out, size_t *num_keys, size_t
             max_keys)
             <br />
+            Import usable OpenPGP certificates from an HTTPS response.
             <br />
           </p>
         </section>
@@ -497,6 +521,20 @@
             size_t *num_keys, bool use_gpg)
             <br />
             Fetch SSH/GPG keys from GitLab using BearSSL.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Key_Parsing">
+            <a class="permalink" href="#Key_Parsing">Key Parsing</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>parse_keys_from_file</b> (const char
+            *path, <b>public_key_t</b> *keys, size_t *num_keys, size_t max_keys)
+            <br />
+            Parse SSH keys from file (supports authorized_keys and known_hosts
+            formats).
             <br />
           </p>
         </section>
@@ -582,6 +620,20 @@
             signature[<b>ED25519_SIGNATURE_SIZE</b>], const char *gpg_key_id)
             <br />
             Verify an Ed25519 signature.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="GPG_Key_Export">
+            <a class="permalink" href="#GPG_Key_Export">GPG Key Export</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>gpg_get_public_key</b> (const char
+            *key_id, <b>uint8_t</b> *public_key_out, char *keygrip_out)
+            <br />
+            Resolve a local OpenPGP signing key and optionally get its agent
+            keygrip.
             <br />
           </p>
         </section>
@@ -930,11 +982,28 @@ err = parse_private_key(&quot;~/.ssh/id_ed25519&quot;, &amp;privkey);
             </li>
           </ul>
           <p class="Pp">
+            On Windows, local key lookup reads GNUPGHOME first, then
+            HKCU\Software\GNU\GnuPG:HomeDir, then the gnupg directory in
+            APPDATA.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
             Software keys use the native OpenPGP path. Protected software keys
             can read their passphrase from ASCII_CHAT_KEY_PASSWORD.
             Agent-managed keys use the socket in the configured GnuPG home or
             ASCII_CHAT_GPG_AGENT_SOCKET. The runtime can use these flows with
             the gpg executable absent.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            In WebAssembly, a supplied version 4 public certificate can provide
+            its fingerprint, long key ID, and first User ID packet for display.
+            <b>KeyParserBinding.openpgpMetadata()</b><b>
+              accepts armored and binary certificates. The browser parser does
+              not verify the user ID certification, expiry, or revocation. Local
+              GnuPG stores, agent connections, protected private exports, and
+              detached OpenPGP packet signatures use the native
+              implementation.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Example</b>:</p>
@@ -2478,49 +2547,70 @@ asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out, 
             gpg_key_text, bool * is_expired)
           </h2>
           <p class="Pp">
-            #include &lt;<b>lib/crypto/gpg/gpg_keys.c</b>&gt;<b>Report the
-              expiry of an armored certificate or local key. If the key cannot
-              be resolved, is_expired is false.</b>
+            #include &lt;<b>lib/crypto/gpg/gpg_keys.c</b>&gt;<b></b>
           </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>gpg_key_text</i> One armored certificate or a local key
+            identifier.
+            <br />
+            <i>is_expired</i> Receives the expiry status. An unresolvable native
+            key sets this to false.
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK when the status or fallback was written,
+            ERROR_INVALID_PARAM for NULL arguments, or ERROR_CRYPTO_KEY if the
+            resolved key's expiry cannot be read. WebAssembly returns
+            ERROR_NOT_SUPPORTED because the browser parser cannot verify
+            expiration self-signatures.
+          </div>
+          <p class="Pp"><b>Warning</b></p>
+          <div class="Bd-indent">
+            The fallback value false alone does not establish key validity.
+          </div>
           <p class="Pp">
-            Definition at line <b>306</b> of file <b>gpg_keys.c</b>.
+            Definition at line <b>331</b> of file <b>gpg_keys.c</b>.
           </p>
-          <pre>307                                                          {
-308   if (!gpg_key_text || !is_expired) {
-309     SET_ERRNO(ERROR_INVALID_PARAM,
-310               &quot;Invalid parameters: gpg_key_text=%p, is_expired=%p&quot;,
-311               gpg_key_text, is_expired);
-312     return ERROR_INVALID_PARAM;
-313   }
-314
-315 #if defined(__EMSCRIPTEN__)
-316   *is_expired = false;
-317   return ASCIICHAT_OK;
-318 #else
-319   *is_expired = false;
-320   rnp_ffi_t ffi = NULL;
-321   rnp_key_handle_t key = NULL;
-322   defer(rnp_ffi_destroy(ffi));
-323   defer(rnp_key_handle_destroy(key));
-324   asciichat_errno_scope_t lookup = errno_scope_begin();
-325   asciichat_error_t result = load_metadata_key(gpg_key_text, &amp;ffi, &amp;key);
-326   errno_scope_end(lookup, ASCIICHAT_ERRNO_DISMISSED);
-327   if (result != ASCIICHAT_OK)
-328     return ASCIICHAT_OK;
-329   rnp_result_t rc = rnp_key_is_expired(key, is_expired);
-330   if (rc)
-331     return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Cannot read OpenPGP key expiry: %s&quot;,
-332                      rnp_result_to_string(rc));
-333   return ASCIICHAT_OK;
-334 #endif
-335 }</pre>
+          <pre>332                                                          {
+333   if (!gpg_key_text || !is_expired) {
+334     SET_ERRNO(ERROR_INVALID_PARAM,
+335               &quot;Invalid parameters: gpg_key_text=%p, is_expired=%p&quot;,
+336               gpg_key_text, is_expired);
+337     return ERROR_INVALID_PARAM;
+338   }
+339
+340 #if defined(__EMSCRIPTEN__)
+341   *is_expired = false;
+342   return SET_ERRNO(
+343       ERROR_NOT_SUPPORTED,
+344       &quot;Browser OpenPGP parsing does not verify expiration self-signatures&quot;);
+345 #else
+346   *is_expired = false;
+347   rnp_ffi_t ffi = NULL;
+348   rnp_key_handle_t key = NULL;
+349   defer(rnp_ffi_destroy(ffi));
+350   defer(rnp_key_handle_destroy(key));
+351   asciichat_errno_scope_t lookup = errno_scope_begin();
+352   asciichat_error_t result = load_metadata_key(gpg_key_text, &amp;ffi, &amp;key);
+353   errno_scope_end(lookup, ASCIICHAT_ERRNO_DISMISSED);
+354   if (result != ASCIICHAT_OK)
+355     return ASCIICHAT_OK;
+356   rnp_result_t rc = rnp_key_is_expired(key, is_expired);
+357   if (rc)
+358     return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Cannot read OpenPGP key expiry: %s&quot;,
+359                      rnp_result_to_string(rc));
+360   return ASCIICHAT_OK;
+361 #endif
+362 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>ASCIICHAT_ERRNO_DISMISSED</b>, <b>ASCIICHAT_OK</b>,
             <b>check_gpg_key_expiry()</b>, <b>errno_scope_begin()</b>,
             <b>errno_scope_end()</b>, <b>ERROR_CRYPTO_KEY</b>,
-            <b>ERROR_INVALID_PARAM</b>, and <b>SET_ERRNO</b>.
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_NOT_SUPPORTED</b>, and
+            <b>SET_ERRNO</b>.
           </p>
           <p class="Pp">Referenced by <b>check_gpg_key_expiry()</b>.</p>
         </section>
@@ -3890,9 +3980,20 @@ asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out, 
             gpg_key_id, <b>uint8_t</b> ed25519_pk[ED25519_PUBLIC_KEY_SIZE])
           </h2>
           <p class="Pp">
-            #include &lt;<b>lib/crypto/gpg/gpg_keys.c</b>&gt;<b>Copy the local
-              signing key's raw Ed25519 public bytes.</b>
+            #include &lt;<b>lib/crypto/gpg/gpg_keys.c</b>&gt;<b></b>
           </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>gpg_key_id</i> Local key ID or fingerprint accepted by
+            <b>gpg_get_public_key()</b>.
+            <br />
+            <i>ed25519_pk</i> Buffer for ED25519_PUBLIC_KEY_SIZE bytes.
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, ERROR_INVALID_PARAM for NULL arguments, or
+            ERROR_CRYPTO_KEY if the key cannot be resolved.
+          </div>
           <p class="Pp">
             Definition at line <b>148</b> of file <b>gpg_keys.c</b>.
           </p>
@@ -3904,25 +4005,31 @@ asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out, 
 154     return ERROR_INVALID_PARAM;
 155   }
 156
-157   // Use gpg_get_public_key() to extract Ed25519 public key from GPG keyring
-158   // Note: gpg_key_id should be the key ID (e.g., &quot;7FE90A79F2E80ED3&quot;)
-159   char keygrip[MAX_GPG_KEYGRIP_LEN];
-160   if (gpg_get_public_key(gpg_key_id, ed25519_pk, keygrip) != 0) {
-161     return SET_ERRNO(
-162         ERROR_CRYPTO_KEY,
-163         &quot;Failed to extract Ed25519 public key from GPG for key ID: %s&quot;,
-164         gpg_key_id);
-165   }
-166
-167   return ASCIICHAT_OK;
-168 }</pre>
+157 #ifdef __EMSCRIPTEN__
+158   return SET_ERRNO(ERROR_NOT_SUPPORTED,
+159                    &quot;Local GnuPG key lookup is unavailable in the browser&quot;);
+160 #else
+161   // Use gpg_get_public_key() to extract Ed25519 public key from GPG keyring
+162   // Note: gpg_key_id should be the key ID (e.g., &quot;7FE90A79F2E80ED3&quot;)
+163   char keygrip[MAX_GPG_KEYGRIP_LEN];
+164   if (gpg_get_public_key(gpg_key_id, ed25519_pk, keygrip) != 0) {
+165     return SET_ERRNO(
+166         ERROR_CRYPTO_KEY,
+167         &quot;Failed to extract Ed25519 public key from GPG for key ID: %s&quot;,
+168         gpg_key_id);
+169   }
+170
+171   return ASCIICHAT_OK;
+172 #endif
+173 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>ASCIICHAT_OK</b>, <b>ED25519_PUBLIC_KEY_SIZE</b>,
             <b>ERROR_CRYPTO_KEY</b>, <b>ERROR_INVALID_PARAM</b>,
-            <b>extract_ed25519_from_gpg()</b>, <b>gpg_get_public_key()</b>,
-            <b>MAX_GPG_KEYGRIP_LEN</b>, and <b>SET_ERRNO</b>.
+            <b>ERROR_NOT_SUPPORTED</b>, <b>extract_ed25519_from_gpg()</b>,
+            <b>gpg_get_public_key()</b>, <b>MAX_GPG_KEYGRIP_LEN</b>, and
+            <b>SET_ERRNO</b>.
           </p>
           <p class="Pp">
             Referenced by <b>extract_ed25519_from_gpg()</b>,
@@ -3935,54 +4042,78 @@ asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out, 
             gpg_key_text, char * comment_out, size_t comment_size)
           </h2>
           <p class="Pp">
-            #include &lt;<b>lib/crypto/gpg/gpg_keys.c</b>&gt;<b>Copy the primary
-              user ID, including the NUL terminator.</b>
+            #include &lt;<b>lib/crypto/gpg/gpg_keys.c</b>&gt;<b>The user ID can
+              contain a full name and email, for example
+            </b>Example User &lt;user@example.invalid&gt;<b>. Native builds use
+              RNP's primary user ID. WebAssembly reads the first User ID packet
+              from a supplied armored public certificate.</b>
           </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>gpg_key_text</i> One armored certificate or a local key
+            identifier.
+            <br />
+            <i>comment_out</i> Buffer for the NUL-terminated user ID.
+            <br />
+            <i>comment_size</i> Buffer capacity in bytes, greater than zero.
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, ERROR_BUFFER if the user ID does not fit,
+            ERROR_NOT_SUPPORTED for local key lookup on WebAssembly, or a
+            parameter/key error.
+          </div>
+          <p class="Pp"><b>Warning</b></p>
+          <div class="Bd-indent">
+            Display names and email addresses are not proof of identity.
+          </div>
           <p class="Pp">
-            Definition at line <b>381</b> of file <b>gpg_keys.c</b>.
+            Definition at line <b>408</b> of file <b>gpg_keys.c</b>.
           </p>
-          <pre>383                                                                {
-384   if (!gpg_key_text || !comment_out) {
-385     SET_ERRNO(ERROR_INVALID_PARAM,
-386               &quot;Invalid parameters: gpg_key_text=%p, comment_out=%p&quot;,
-387               gpg_key_text, comment_out);
-388     return ERROR_INVALID_PARAM;
-389   }
-390
-391   if (comment_size == 0) {
-392     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid comment size: %zu&quot;, comment_size);
-393     return ERROR_INVALID_PARAM;
-394   }
-395
-396 #if !defined(__EMSCRIPTEN__)
-397   rnp_ffi_t ffi = NULL;
-398   rnp_key_handle_t key = NULL;
-399   char *uid = NULL;
-400   defer(rnp_ffi_destroy(ffi));
-401   defer(rnp_key_handle_destroy(key));
-402   defer(rnp_buffer_destroy(uid));
-403   asciichat_error_t result = load_metadata_key(gpg_key_text, &amp;ffi, &amp;key);
-404   if (result != ASCIICHAT_OK)
-405     return result;
-406   if (rnp_key_get_primary_uid(key, &amp;uid) || !uid)
-407     return SET_ERRNO(ERROR_CRYPTO_KEY,
-408                      &quot;OpenPGP certificate has no primary user ID&quot;);
-409   if (strlen(uid) &gt;= comment_size)
-410     return SET_ERRNO(ERROR_BUFFER,
-411                      &quot;OpenPGP user ID does not fit the comment buffer&quot;);
-412   memcpy(comment_out, uid, strlen(uid) + 1);
-413   return ASCIICHAT_OK;
-414 #else
-415   return SET_ERRNO(ERROR_NOT_SUPPORTED,
-416                    &quot;OpenPGP user IDs are unavailable in the browser&quot;);
-417 #endif
-418 }</pre>
+          <pre>410                                                                {
+411   if (!gpg_key_text || !comment_out) {
+412     SET_ERRNO(ERROR_INVALID_PARAM,
+413               &quot;Invalid parameters: gpg_key_text=%p, comment_out=%p&quot;,
+414               gpg_key_text, comment_out);
+415     return ERROR_INVALID_PARAM;
+416   }
+417
+418   if (comment_size == 0) {
+419     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid comment size: %zu&quot;, comment_size);
+420     return ERROR_INVALID_PARAM;
+421   }
+422
+423 #if !defined(__EMSCRIPTEN__)
+424   rnp_ffi_t ffi = NULL;
+425   rnp_key_handle_t key = NULL;
+426   char *uid = NULL;
+427   defer(rnp_ffi_destroy(ffi));
+428   defer(rnp_key_handle_destroy(key));
+429   defer(rnp_buffer_destroy(uid));
+430   asciichat_error_t result = load_metadata_key(gpg_key_text, &amp;ffi, &amp;key);
+431   if (result != ASCIICHAT_OK)
+432     return result;
+433   if (rnp_key_get_primary_uid(key, &amp;uid) || !uid)
+434     return SET_ERRNO(ERROR_CRYPTO_KEY,
+435                      &quot;OpenPGP certificate has no primary user ID&quot;);
+436   if (strlen(uid) &gt;= comment_size)
+437     return SET_ERRNO(ERROR_BUFFER,
+438                      &quot;OpenPGP user ID does not fit the comment buffer&quot;);
+439   memcpy(comment_out, uid, strlen(uid) + 1);
+440   return ASCIICHAT_OK;
+441 #else
+442   uint8_t fingerprint[GPG_FINGERPRINT_SIZE];
+443   return browser_key_metadata(gpg_key_text, fingerprint, comment_out,
+444                               comment_size);
+445 #endif
+446 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>ASCIICHAT_OK</b>, <b>ERROR_BUFFER</b>,
             <b>ERROR_CRYPTO_KEY</b>, <b>ERROR_INVALID_PARAM</b>,
-            <b>ERROR_NOT_SUPPORTED</b>, <b>extract_gpg_key_comment()</b>, and
+            <b>extract_gpg_key_comment()</b>, <b>GPG_FINGERPRINT_SIZE</b>, and
             <b>SET_ERRNO</b>.
           </p>
           <p class="Pp">Referenced by <b>extract_gpg_key_comment()</b>.</p>
@@ -4159,18 +4290,18 @@ asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out, 
             Network dependency: Requires active network connection. May fail if
             GitHub is unreachable or username doesn't exist.
           </div>
-          <p class="Pp">Definition at line <b>667</b> of file <b>keys.c</b>.</p>
-          <pre>668                                                                     {
-669   if (!username || !keys_out || !num_keys) {
-670     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
-671   }
-672
-673   if (use_gpg) {
-674     return fetch_github_gpg_keys(username, keys_out, num_keys);
-675   } else {
-676     return fetch_github_ssh_keys(username, keys_out, num_keys);
-677   }
-678 }</pre>
+          <p class="Pp">Definition at line <b>675</b> of file <b>keys.c</b>.</p>
+          <pre>676                                                                     {
+677   if (!username || !keys_out || !num_keys) {
+678     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
+679   }
+680
+681   if (use_gpg) {
+682     return fetch_github_gpg_keys(username, keys_out, num_keys);
+683   } else {
+684     return fetch_github_ssh_keys(username, keys_out, num_keys);
+685   }
+686 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -4460,18 +4591,18 @@ asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out, 
             Network dependency: Requires active network connection. May fail if
             GitLab is unreachable or username doesn't exist.
           </div>
-          <p class="Pp">Definition at line <b>680</b> of file <b>keys.c</b>.</p>
-          <pre>681                                                                     {
-682   if (!username || !keys_out || !num_keys) {
-683     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
-684   }
-685
-686   if (use_gpg) {
-687     return fetch_gitlab_gpg_keys(username, keys_out, num_keys);
-688   } else {
-689     return fetch_gitlab_ssh_keys(username, keys_out, num_keys);
-690   }
-691 }</pre>
+          <p class="Pp">Definition at line <b>688</b> of file <b>keys.c</b>.</p>
+          <pre>689                                                                     {
+690   if (!username || !keys_out || !num_keys) {
+691     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
+692   }
+693
+694   if (use_gpg) {
+695     return fetch_gitlab_gpg_keys(username, keys_out, num_keys);
+696   } else {
+697     return fetch_gitlab_ssh_keys(username, keys_out, num_keys);
+698   }
+699 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -4584,52 +4715,68 @@ asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out, 
             gpg_key_text, char * output, size_t output_size)
           </h2>
           <p class="Pp">
-            #include &lt;<b>lib/crypto/gpg/gpg_keys.c</b>&gt;<b>Format the
-              certificate's ID for display. The buffer holds at least 64
-              bytes.</b>
+            #include &lt;<b>lib/crypto/gpg/gpg_keys.c</b>&gt;<b>Writes </b>GPG
+            key ID: &lt;16 hex digits&gt;<b>
+              or a generic description if the ID cannot be resolved.</b>
           </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>gpg_key_text</i> One armored certificate or a local key
+            identifier.
+            <br />
+            <i>output</i> Buffer for the NUL-terminated display string.
+            <br />
+            <i>output_size</i> Buffer capacity in bytes, at least 64.
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success (including the generic description),
+            ERROR_INVALID_PARAM for invalid arguments, or ERROR_STRING on format
+            failure.
+          </div>
           <p class="Pp">
-            Definition at line <b>340</b> of file <b>gpg_keys.c</b>.
+            Definition at line <b>367</b> of file <b>gpg_keys.c</b>.
           </p>
-          <pre>341                                                              {
-342   if (!gpg_key_text || !output) {
-343     SET_ERRNO(ERROR_INVALID_PARAM,
-344               &quot;Invalid parameters: gpg_key_text=%p, output=%p&quot;, gpg_key_text,
-345               output);
-346     return ERROR_INVALID_PARAM;
-347   }
-348
-349   if (output_size &lt; 64) {
-350     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Output buffer too small: %zu (minimum 64)&quot;,
-351               output_size);
-352     return ERROR_INVALID_PARAM;
-353   }
-354
-355   // Extract key ID for display
-356   uint8_t key_id[GPG_KEY_ID_SIZE];
-357   asciichat_error_t key_id_result = get_gpg_key_id(gpg_key_text, key_id);
-358   if (key_id_result != ASCIICHAT_OK) {
-359     // Fallback to generic GPG key display
-360     SAFE_STRNCPY(output, &quot;GPG key (key ID extraction failed)&quot;, output_size - 1);
-361     return ASCIICHAT_OK;
-362   }
-363
-364   // Format as hex key ID
-365   char hex_key_id[CRYPTO_GPG_GPG_KEYS_HEX_KEY_ID_BUFFER_SIZE];
-366   for (int i = 0; i &lt; 8; i++) {
-367     safe_snprintf(hex_key_id + i * 2, 3, &quot;%02x&quot;, key_id[i]);
-368   }
-369   hex_key_id[16] = '\0';
-370
-371   // Create display string
-372   int result = safe_snprintf(output, output_size, &quot;GPG key ID: %s&quot;, hex_key_id);
-373   if (result &lt; 0 || result &gt;= (int)output_size) {
-374     SET_ERRNO(ERROR_STRING, &quot;Failed to format GPG key display&quot;);
-375     return ERROR_STRING;
-376   }
-377
-378   return ASCIICHAT_OK;
-379 }</pre>
+          <pre>368                                                              {
+369   if (!gpg_key_text || !output) {
+370     SET_ERRNO(ERROR_INVALID_PARAM,
+371               &quot;Invalid parameters: gpg_key_text=%p, output=%p&quot;, gpg_key_text,
+372               output);
+373     return ERROR_INVALID_PARAM;
+374   }
+375
+376   if (output_size &lt; 64) {
+377     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Output buffer too small: %zu (minimum 64)&quot;,
+378               output_size);
+379     return ERROR_INVALID_PARAM;
+380   }
+381
+382   // Extract key ID for display
+383   uint8_t key_id[GPG_KEY_ID_SIZE];
+384   asciichat_error_t key_id_result = get_gpg_key_id(gpg_key_text, key_id);
+385   if (key_id_result != ASCIICHAT_OK) {
+386     // Fallback to generic GPG key display
+387     SAFE_STRNCPY(output, &quot;GPG key (key ID extraction failed)&quot;, output_size - 1);
+388     return ASCIICHAT_OK;
+389   }
+390
+391   // Format as hex key ID
+392   char hex_key_id[CRYPTO_GPG_GPG_KEYS_HEX_KEY_ID_BUFFER_SIZE];
+393   for (int i = 0; i &lt; 8; i++) {
+394     safe_snprintf(hex_key_id + i * 2, 3, &quot;%02x&quot;, key_id[i]);
+395   }
+396   hex_key_id[16] = '\0';
+397
+398   // Create display string
+399   int result = safe_snprintf(output, output_size, &quot;GPG key ID: %s&quot;, hex_key_id);
+400   if (result &lt; 0 || result &gt;= (int)output_size) {
+401     SET_ERRNO(ERROR_STRING, &quot;Failed to format GPG key display&quot;);
+402     return ERROR_STRING;
+403   }
+404
+405   return ASCIICHAT_OK;
+406 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -4681,41 +4828,41 @@ asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out, 
             Output buffer must be large enough for formatted key string.
             Function does not check buffer size (may overflow).
           </div>
-          <p class="Pp">Definition at line <b>784</b> of file <b>keys.c</b>.</p>
-          <pre>785                                            {
-786   if (!key || !output || output_size == 0) {
-787     return;
-788   }
-789
-790   if (key-&gt;type == KEY_TYPE_ED25519) {
-791     // Format as SSH Ed25519 public key
-792     // Simple base64 encoding for 32 bytes = 43 chars + padding
-793     // For now, just use hex encoding
-794     char hex_key[HEX_STRING_SIZE_32];
-795     for (size_t i = 0; i &lt; 32; i++) {
-796       char hex_byte[3];
-797       safe_snprintf(hex_byte, sizeof(hex_byte), &quot;%02x&quot;, key-&gt;key[i]);
-798       hex_key[i * 2] = hex_byte[0];
-799       hex_key[i * 2 + 1] = hex_byte[1];
-800     }
-801     hex_key[64] = '\0';
-802     safe_snprintf(output, output_size, &quot;ssh-ed25519 %s %s&quot;, hex_key,
-803                   key-&gt;comment);
-804   } else if (key-&gt;type == KEY_TYPE_X25519) {
-805     // Format as hex X25519 key
-806     char hex_key[HEX_STRING_SIZE_32];
-807     for (size_t i = 0; i &lt; 32; i++) {
-808       char hex_byte[3];
-809       safe_snprintf(hex_byte, sizeof(hex_byte), &quot;%02x&quot;, key-&gt;key[i]);
-810       hex_key[i * 2] = hex_byte[0];
-811       hex_key[i * 2 + 1] = hex_byte[1];
-812     }
-813     hex_key[64] = '\0';
-814     safe_snprintf(output, output_size, &quot;x25519 %s&quot;, hex_key);
-815   } else {
-816     safe_snprintf(output, output_size, &quot;unknown key type: %d&quot;, key-&gt;type);
-817   }
-818 }</pre>
+          <p class="Pp">Definition at line <b>792</b> of file <b>keys.c</b>.</p>
+          <pre>793                                            {
+794   if (!key || !output || output_size == 0) {
+795     return;
+796   }
+797
+798   if (key-&gt;type == KEY_TYPE_ED25519) {
+799     // Format as SSH Ed25519 public key
+800     // Simple base64 encoding for 32 bytes = 43 chars + padding
+801     // For now, just use hex encoding
+802     char hex_key[HEX_STRING_SIZE_32];
+803     for (size_t i = 0; i &lt; 32; i++) {
+804       char hex_byte[3];
+805       safe_snprintf(hex_byte, sizeof(hex_byte), &quot;%02x&quot;, key-&gt;key[i]);
+806       hex_key[i * 2] = hex_byte[0];
+807       hex_key[i * 2 + 1] = hex_byte[1];
+808     }
+809     hex_key[64] = '\0';
+810     safe_snprintf(output, output_size, &quot;ssh-ed25519 %s %s&quot;, hex_key,
+811                   key-&gt;comment);
+812   } else if (key-&gt;type == KEY_TYPE_X25519) {
+813     // Format as hex X25519 key
+814     char hex_key[HEX_STRING_SIZE_32];
+815     for (size_t i = 0; i &lt; 32; i++) {
+816       char hex_byte[3];
+817       safe_snprintf(hex_byte, sizeof(hex_byte), &quot;%02x&quot;, key-&gt;key[i]);
+818       hex_key[i * 2] = hex_byte[0];
+819       hex_key[i * 2 + 1] = hex_byte[1];
+820     }
+821     hex_key[64] = '\0';
+822     safe_snprintf(output, output_size, &quot;x25519 %s&quot;, hex_key);
+823   } else {
+824     safe_snprintf(output, output_size, &quot;unknown key type: %d&quot;, key-&gt;type);
+825   }
+826 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -4822,36 +4969,52 @@ asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out, 
             gpg_key_text, <b>uint8_t</b> fingerprint_out[GPG_FINGERPRINT_SIZE])
           </h2>
           <p class="Pp">
-            #include &lt;<b>lib/crypto/gpg/gpg_keys.c</b>&gt;<b>Read a version 4
-              fingerprint from an armored certificate or local key ID.</b>
+            #include &lt;<b>lib/crypto/gpg/gpg_keys.c</b>&gt;<b></b>
           </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>gpg_key_text</i> One armored certificate or a local key
+            identifier. Armor selects the primary key. A local identifier can
+            name a subkey. On WebAssembly supply the armored certificate.
+            <br />
+            <i>fingerprint_out</i> Buffer for GPG_FINGERPRINT_SIZE bytes, in
+            binary SHA-1 fingerprint form.
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, ERROR_INVALID_PARAM for NULL arguments,
+            ERROR_NOT_SUPPORTED for local key lookup on WebAssembly, or a
+            key/format error.
+          </div>
           <p class="Pp">
-            Definition at line <b>270</b> of file <b>gpg_keys.c</b>.
+            Definition at line <b>292</b> of file <b>gpg_keys.c</b>.
           </p>
-          <pre>271                                                                    {
-272   if (!gpg_key_text || !fingerprint_out) {
-273     SET_ERRNO(ERROR_INVALID_PARAM,
-274               &quot;Invalid parameters: gpg_key_text=%p, fingerprint_out=%p&quot;,
-275               gpg_key_text, fingerprint_out);
-276     return ERROR_INVALID_PARAM;
-277   }
-278
-279 #if !defined(__EMSCRIPTEN__)
-280   return read_metadata_hex(gpg_key_text, fingerprint_out, GPG_FINGERPRINT_SIZE,
-281                            rnp_key_get_fprint);
-282 #else
-283   return SET_ERRNO(ERROR_NOT_SUPPORTED,
-284                    &quot;OpenPGP metadata is unavailable in the browser&quot;);
-285 #endif
-286 }</pre>
+          <pre>293                                                                    {
+294   if (!gpg_key_text || !fingerprint_out) {
+295     SET_ERRNO(ERROR_INVALID_PARAM,
+296               &quot;Invalid parameters: gpg_key_text=%p, fingerprint_out=%p&quot;,
+297               gpg_key_text, fingerprint_out);
+298     return ERROR_INVALID_PARAM;
+299   }
+300
+301 #if !defined(__EMSCRIPTEN__)
+302   return read_metadata_hex(gpg_key_text, fingerprint_out, GPG_FINGERPRINT_SIZE,
+303                            rnp_key_get_fprint);
+304 #else
+305   return browser_key_metadata(gpg_key_text, fingerprint_out, NULL, 0);
+306 #endif
+307 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>ERROR_INVALID_PARAM</b>, <b>ERROR_NOT_SUPPORTED</b>,
+            References <b>ERROR_INVALID_PARAM</b>,
             <b>get_gpg_fingerprint()</b>, <b>GPG_FINGERPRINT_SIZE</b>, and
             <b>SET_ERRNO</b>.
           </p>
-          <p class="Pp">Referenced by <b>get_gpg_fingerprint()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>get_gpg_fingerprint()</b>, and
+            <b>get_gpg_key_id()</b>.
+          </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
@@ -4859,34 +5022,54 @@ asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out, 
             <b>uint8_t</b> key_id_out[GPG_KEY_ID_SIZE])
           </h2>
           <p class="Pp">
-            #include &lt;<b>lib/crypto/gpg/gpg_keys.c</b>&gt;<b>Read a long key
-              ID from an armored certificate or local key ID.</b>
+            #include &lt;<b>lib/crypto/gpg/gpg_keys.c</b>&gt;<b>The 8-byte ID is
+              usually displayed as 16 hexadecimal characters. Use the full
+              fingerprint when selecting a trusted identity.</b>
           </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>gpg_key_text</i> One armored certificate or a local key
+            identifier.
+            <br />
+            <i>key_id_out</i> Buffer for GPG_KEY_ID_SIZE bytes, the final eight
+            bytes of the key's version 4 fingerprint.
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, ERROR_INVALID_PARAM for NULL arguments,
+            ERROR_NOT_SUPPORTED for local key lookup on WebAssembly, or a
+            key/format error.
+          </div>
           <p class="Pp">
-            Definition at line <b>288</b> of file <b>gpg_keys.c</b>.
+            Definition at line <b>309</b> of file <b>gpg_keys.c</b>.
           </p>
-          <pre>289                                                                       {
-290   if (!gpg_key_text || !key_id_out) {
-291     SET_ERRNO(ERROR_INVALID_PARAM,
-292               &quot;Invalid parameters: gpg_key_text=%p, key_id_out=%p&quot;,
-293               gpg_key_text, key_id_out);
-294     return ERROR_INVALID_PARAM;
-295   }
-296
-297 #if !defined(__EMSCRIPTEN__)
-298   return read_metadata_hex(gpg_key_text, key_id_out, GPG_KEY_ID_SIZE,
-299                            rnp_key_get_keyid);
-300 #else
-301   return SET_ERRNO(ERROR_NOT_SUPPORTED,
-302                    &quot;OpenPGP metadata is unavailable in the browser&quot;);
-303 #endif
-304 }</pre>
+          <pre>310                                                                       {
+311   if (!gpg_key_text || !key_id_out) {
+312     SET_ERRNO(ERROR_INVALID_PARAM,
+313               &quot;Invalid parameters: gpg_key_text=%p, key_id_out=%p&quot;,
+314               gpg_key_text, key_id_out);
+315     return ERROR_INVALID_PARAM;
+316   }
+317
+318 #if !defined(__EMSCRIPTEN__)
+319   return read_metadata_hex(gpg_key_text, key_id_out, GPG_KEY_ID_SIZE,
+320                            rnp_key_get_keyid);
+321 #else
+322   uint8_t fingerprint[GPG_FINGERPRINT_SIZE];
+323   asciichat_error_t rc = get_gpg_fingerprint(gpg_key_text, fingerprint);
+324   if (rc == ASCIICHAT_OK)
+325     memcpy(key_id_out, fingerprint + GPG_FINGERPRINT_SIZE - GPG_KEY_ID_SIZE,
+326            GPG_KEY_ID_SIZE);
+327   return rc;
+328 #endif
+329 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>ERROR_INVALID_PARAM</b>, <b>ERROR_NOT_SUPPORTED</b>,
-            <b>get_gpg_key_id()</b>, <b>GPG_KEY_ID_SIZE</b>, and <b
-            >SET_ERRNO</b>.
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>get_gpg_fingerprint()</b>, <b>get_gpg_key_id()</b>,
+            <b>GPG_FINGERPRINT_SIZE</b>, <b>GPG_KEY_ID_SIZE</b>, and
+            <b>SET_ERRNO</b>.
           </p>
           <p class="Pp">
             Referenced by <b>format_gpg_key_display()</b>, and
@@ -4895,40 +5078,162 @@ asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out, 
         </section>
         <section class="Ss">
           <h2 class="Ss">
+            <b>asciichat_error_t</b> gpg_get_public_key (const char * key_id,
+            <b>uint8_t</b> * public_key_out, char * keygrip_out)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/crypto/gpg/export.h</b>&gt;<b
+            >Reads the local GPG, KBX, or keyboxd public store without modifying
+              it. RNP checks that the selected key is valid and has signing
+              usage. A lookup by primary key prefers that key if usable, then
+              tries its subkeys in certificate order. A lookup by subkey ID
+              selects that exact subkey.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>key_id</i> Short ID (8 hex digits), long ID (16), or a full
+            fingerprint (40 hex digits for a supported version 4 key). The
+            lookup accepts an optional 0x or 0X prefix for any identifier. The
+            ID must be non-NULL and hexadecimal. For example, 2A0E8DC4,
+            0x4C8EB0BC2A0E8DC4, and 55D56ACA2AD602CE9F8E7BBD4C8EB0BC2A0E8DC4 are
+            three ways to refer to the same key.
+            <br />
+            <i>public_key_out</i> Non-NULL buffer of at least
+            ED25519_PUBLIC_KEY_SIZE bytes (32). Receives the raw Ed25519 public
+            point, with the OpenPGP MPI point prefix removed.
+            <br />
+            <i>keygrip_out</i> Optional buffer of at least 41 bytes. Receives
+            the selected key's 40 hexadecimal characters and a terminating NUL.
+            Use MAX_GPG_KEYGRIP_LEN for standard keygrip storage, or pass NULL
+            if the caller only needs the public key.
+          </div>
+          <p class="Pp"><b>Return values</b></p>
+          <div class="Bd-indent">
+            <i></i><b>ASCIICHAT_OK</b><i></i><b>
+              The requested outputs were written.</b>
+            <br />
+            <i></i><b>ERROR_INVALID_PARAM</b><i></i><b>
+              A required argument is NULL or the identifier is malformed.</b>
+            <br />
+            <i></i><b>ERROR_CRYPTO_KEY</b><i></i><b>
+              The ID is absent or ambiguous, the matching certificate has no
+              usable Ed25519 signing key, or the version 4 EdDSA public key
+              packet or grip cannot be read.</b>
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            Other store or packet errors may propagate. Output buffers are
+            meaningful on success.
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            The keygrip is derived from the public key and identifies it in
+            gpg-agent. Use this value for <b>gpg_agent_sign()</b>; use the
+            OpenPGP ID or fingerprint for other key lookups. An agent connection
+            is unnecessary for extracting either output.
+          </div>
+          <p class="Pp"><b>Warning</b></p>
+          <div class="Bd-indent">
+            Prefer the full fingerprint when selecting an identity for pinning
+            or authentication. Multiple keys can share a short or long ID.
+          </div>
+          <p class="Pp"><b>See also</b></p>
+          <div class="Bd-indent">
+            <b>gpg_agent_sign()</b>, <b>parse_gpg_key()</b>,
+            <b>extract_ed25519_from_gpg()</b>
+          </div>
+          <p class="Pp">
+            Definition at line <b>13</b> of file <b>export.c</b>.
+          </p>
+          <pre>15                                                         {
+16   if (!key_id || !public_key_out)
+17     return SET_ERRNO(ERROR_INVALID_PARAM,
+18                      &quot;Missing OpenPGP key ID or public key output&quot;);
+19   rnp_ffi_t ffi = NULL;
+20   rnp_key_handle_t key = NULL;
+21   defer(rnp_ffi_destroy(ffi));
+22   defer(rnp_key_handle_destroy(key));
+23   asciichat_error_t rc = openpgp_local_key(key_id, false, &amp;ffi, &amp;key);
+24   if (rc != ASCIICHAT_OK)
+25     return rc;
+26
+27   char *grip = NULL;
+28   defer(rnp_buffer_destroy(grip));
+29   if (keygrip_out &amp;&amp;
+30       (rnp_key_get_grip(key, &amp;grip) || !grip || strlen(grip) != 40))
+31     return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Cannot get OpenPGP keygrip&quot;);
+32
+33   rc = openpgp_public_bytes(key, public_key_out);
+34   if (rc == ASCIICHAT_OK &amp;&amp; keygrip_out)
+35     memcpy(keygrip_out, grip, 41);
+36   return rc;
+37 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_CRYPTO_KEY</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>gpg_get_public_key()</b>,
+            <b>openpgp_local_key()</b>, <b>openpgp_public_bytes()</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>extract_ed25519_from_gpg()</b>,
+            <b>gpg_get_public_key()</b>, <b>gpg_sign_detached_ed25519()</b>,
+            <b>gpg_verify_detached_ed25519()</b>, and <b
+            >parse_private_key()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
             <b>asciichat_error_t</b> gpg_to_x25519_public (const char *
             gpg_key_text, <b>uint8_t</b> x25519_pk[X25519_KEY_SIZE])
           </h2>
           <p class="Pp">
-            #include &lt;<b>lib/crypto/gpg/gpg_keys.c</b>&gt;<b>Convert a local
-              OpenPGP Ed25519 public key to X25519 with libsodium.</b>
+            #include &lt;<b>lib/crypto/gpg/gpg_keys.c</b>&gt;<b>Resolves the
+              signing key and uses libsodium's
+            </b>crypto_sign_ed25519_pk_to_curve25519()<b>
+              for the conversion.</b>
           </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>gpg_key_text</i> Local key ID or fingerprint.
+            <br />
+            <i>x25519_pk</i> Buffer for X25519_KEY_SIZE bytes.
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, ERROR_INVALID_PARAM for NULL arguments, or
+            ERROR_CRYPTO_KEY if lookup or conversion fails.
+          </div>
           <p class="Pp">
-            Definition at line <b>170</b> of file <b>gpg_keys.c</b>.
+            Definition at line <b>175</b> of file <b>gpg_keys.c</b>.
           </p>
-          <pre>171                                                                            {
-172   if (!gpg_key_text || !x25519_pk) {
-173     SET_ERRNO(ERROR_INVALID_PARAM,
-174               &quot;Invalid parameters: gpg_key_text=%p, x25519_pk=%p&quot;, gpg_key_text,
-175               x25519_pk);
-176     return ERROR_INVALID_PARAM;
-177   }
-178
-179   // First extract the Ed25519 public key from the GPG key
-180   uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE];
-181   asciichat_error_t extract_result =
-182       extract_ed25519_from_gpg(gpg_key_text, ed25519_pk);
-183   if (extract_result != ASCIICHAT_OK) {
-184     return extract_result;
-185   }
-186
-187   // Convert Ed25519 to X25519
-188   if (crypto_sign_ed25519_pk_to_curve25519(x25519_pk, ed25519_pk) != 0) {
-189     SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Failed to convert Ed25519 to X25519&quot;);
-190     return ERROR_CRYPTO_KEY;
-191   }
-192
-193   return ASCIICHAT_OK;
-194 }</pre>
+          <pre>176                                                                            {
+177   if (!gpg_key_text || !x25519_pk) {
+178     SET_ERRNO(ERROR_INVALID_PARAM,
+179               &quot;Invalid parameters: gpg_key_text=%p, x25519_pk=%p&quot;, gpg_key_text,
+180               x25519_pk);
+181     return ERROR_INVALID_PARAM;
+182   }
+183
+184   // First extract the Ed25519 public key from the GPG key
+185   uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE];
+186   asciichat_error_t extract_result =
+187       extract_ed25519_from_gpg(gpg_key_text, ed25519_pk);
+188   if (extract_result != ASCIICHAT_OK) {
+189     return extract_result;
+190   }
+191
+192   // Convert Ed25519 to X25519
+193   if (crypto_sign_ed25519_pk_to_curve25519(x25519_pk, ed25519_pk) != 0) {
+194     SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Failed to convert Ed25519 to X25519&quot;);
+195     return ERROR_CRYPTO_KEY;
+196   }
+197
+198   return ASCIICHAT_OK;
+199 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -4983,40 +5288,40 @@ asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out, 
           <div class="Bd-indent">
             Hex string must have even length. Odd-length strings return error.
           </div>
-          <p class="Pp">Definition at line <b>824</b> of file <b>keys.c</b>.</p>
-          <pre>825                                                 {
-826   if (!hex || !output) {
-827     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
-828   }
-829
-830   size_t hex_len = strlen(hex);
-831   size_t expected_hex_len = output_len * 2;
-832
-833   if (hex_len != expected_hex_len) {
-834     return SET_ERRNO(ERROR_INVALID_PARAM,
-835                      &quot;Hex string length (%zu) doesn't match expected output &quot;
-836                      &quot;length (%zu * 2 = %zu)&quot;,
-837                      hex_len, output_len, expected_hex_len);
-838   }
-839
-840   // Decode hex string to binary
-841   for (size_t i = 0; i &lt; output_len; i++) {
-842     char hex_byte[3] = {hex[i * 2], hex[i * 2 + 1], '\0'};
-843     char *endptr;
-844     unsigned long byte = strtoul(hex_byte, &amp;endptr, 16);
-845
-846     // Validate hex character
-847     if (*endptr != '\0' || byte &gt; 255) {
-848       return SET_ERRNO(ERROR_INVALID_PARAM,
-849                        &quot;Invalid hex character at position %zu: '%c%c'&quot;, i * 2,
-850                        hex[i * 2], hex[i * 2 + 1]);
-851     }
-852
-853     output[i] = (uint8_t)byte;
-854   }
-855
-856   return ASCIICHAT_OK;
-857 }</pre>
+          <p class="Pp">Definition at line <b>832</b> of file <b>keys.c</b>.</p>
+          <pre>833                                                 {
+834   if (!hex || !output) {
+835     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
+836   }
+837
+838   size_t hex_len = strlen(hex);
+839   size_t expected_hex_len = output_len * 2;
+840
+841   if (hex_len != expected_hex_len) {
+842     return SET_ERRNO(ERROR_INVALID_PARAM,
+843                      &quot;Hex string length (%zu) doesn't match expected output &quot;
+844                      &quot;length (%zu * 2 = %zu)&quot;,
+845                      hex_len, output_len, expected_hex_len);
+846   }
+847
+848   // Decode hex string to binary
+849   for (size_t i = 0; i &lt; output_len; i++) {
+850     char hex_byte[3] = {hex[i * 2], hex[i * 2 + 1], '\0'};
+851     char *endptr;
+852     unsigned long byte = strtoul(hex_byte, &amp;endptr, 16);
+853
+854     // Validate hex character
+855     if (*endptr != '\0' || byte &gt; 255) {
+856       return SET_ERRNO(ERROR_INVALID_PARAM,
+857                        &quot;Invalid hex character at position %zu: '%c%c'&quot;, i * 2,
+858                        hex[i * 2], hex[i * 2 + 1]);
+859     }
+860
+861     output[i] = (uint8_t)byte;
+862   }
+863
+864   return ASCIICHAT_OK;
+865 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -5459,8 +5764,28 @@ asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out, 
             <b>public_key_t</b> * key_out)
           </h2>
           <p class="Pp">
-            #include &lt;<b>lib/crypto/gpg/gpg_keys.c</b>&gt;<b></b>
+            #include &lt;<b>lib/crypto/gpg/gpg_keys.c</b>&gt;<b>Parse Ed25519
+              public key from PGP armored format.</b>
           </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Initializes the result as KEY_TYPE_GPG with the raw Ed25519 public
+            bytes and a display comment. Use <b>gpg_to_x25519_public()</b> for
+            key exchange.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>gpg_key_id</i> Short ID (8 hex digits), long ID (16), or v4
+            fingerprint (40), with an optional 0x prefix.
+            <br />
+            <i>key_out</i> Parsed public key.
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, ERROR_INVALID_PARAM for NULL arguments, or
+            ERROR_CRYPTO_KEY for an invalid or unresolved ID.
+          </div>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>gpg_key_text</i> GPG key in armored format (must not be NULL)
@@ -5483,9 +5808,6 @@ asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out, 
             PUBLIC KEY BLOCK-----). Extracts Ed25519 subkey and converts to
             X25519 for key exchange.
           </div>
-          <p class="Pp">
-            Resolve an Ed25519 signing key from the local OpenPGP store.
-          </p>
           <p class="Pp">
             Definition at line <b>37</b> of file <b>gpg_keys.c</b>.
           </p>
@@ -5567,9 +5889,28 @@ asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out, 
             >public_key_t</b> * key_out)
           </h2>
           <p class="Pp">
-            #include &lt;<b>lib/crypto/gpg/gpg_keys.c</b>&gt;<b>Read an armored
-              or binary OpenPGP public certificate.</b>
+            #include &lt;<b>lib/crypto/gpg/gpg_keys.c</b>&gt;<b>Native builds
+              use an in-memory RNP store to select a usable Ed25519 signing key,
+              which may be a signing subkey. The WebAssembly packet parser reads
+              Ed25519 version 4 primary keys. It provides the raw public key for
+              pinning without evaluating certificate signatures or trust.</b>
           </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>gpg_key_binary</i> Public certificate bytes. Armor starts with
+            -----BEGIN PGP PUBLIC KEY BLOCK-----.
+            <br />
+            <i>key_size</i> Input length in bytes, greater than zero.
+            <br />
+            <i>key_out</i> Parsed KEY_TYPE_GPG public key with raw Ed25519
+            bytes.
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, ERROR_INVALID_PARAM for missing or empty
+            input or a NULL output, or a parsing/key error.
+          </div>
           <p class="Pp">
             Definition at line <b>94</b> of file <b>gpg_keys.c</b>.
           </p>
@@ -5648,11 +5989,48 @@ asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out, 
             num_keys, size_t max_keys)
           </h2>
           <p class="Pp">
-            #include &lt;<b>lib/crypto/https_keys.c</b>&gt;<b>Import an HTTPS
-              OpenPGP response and return up to max_keys usable certificates as
-              separate ASCII-armored strings. The caller frees each certificate
-              string and the array. The user's key store is untouched.</b>
+            #include &lt;<b>lib/crypto/https_keys.c</b>&gt;<b>Imports ASCII
+              armor or binary packets in memory and exports certificates with
+              usable Ed25519 signing keys as separate NUL-terminated armored
+              strings. A certificate can carry the signing key in its primary
+              key or a signing subkey. Certificates without a usable signing key
+              are skipped. This operation leaves the user's key store untouched
+              and does not perform the HTTPS request itself.</b>
           </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>response_text</i> Response bytes containing OpenPGP certificates.
+            <br />
+            <i>response_len</i> Byte count, greater than zero.
+            <br />
+            <i>keys_out</i> Array of certificate strings on success. Free each
+            string and the array using <b>SAFE_FREE()</b>.
+            <br />
+            <i>num_keys</i> Number of returned certificates.
+            <br />
+            <i>max_keys</i> Maximum number to return, greater than zero.
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK if at least one certificate is returned, even if the
+            response contains more than max_keys. Invalid arguments produce
+            ERROR_INVALID_PARAM and a response without a usable key produces
+            ERROR_CRYPTO_KEY. After argument validation, failure leaves the
+            array NULL and the count zero.
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Pass the byte count of the HTTP response, excluding any optional
+            terminating NUL. The OpenPGP parser accepts up to 1 MiB of input.
+          </div>
+          <p class="Pp"><b>Warning</b></p>
+          <div class="Bd-indent">
+            The caller must free each returned certificate as well as the
+            containing array.
+          </div>
+          <p class="Pp"><b>See also</b></p>
+          <div class="Bd-indent"><b>parse_gpg_key_binary()</b></div>
           <p class="Pp">
             Definition at line <b>443</b> of file <b>https_keys.c</b>.
           </p>
@@ -5833,92 +6211,92 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... bob@example.com
             File must exist and be readable. Returns error if file cannot be
             opened.
           </div>
-          <p class="Pp">Definition at line <b>697</b> of file <b>keys.c</b>.</p>
-          <pre>698                                                                           {
-699   if (!path || !keys || !num_keys || max_keys == 0) {
-700     return SET_ERRNO(ERROR_INVALID_PARAM,
-701                      &quot;Invalid parameters for key file parsing&quot;);
-702   }
-703
-704   *num_keys = 0;
-705
-706   if (!path_looks_like_path(path)) {
-707     return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Invalid keys file path: %s&quot;, path);
-708   }
-709
-710   char *normalized_path = NULL;
-711   defer(SAFE_FREE(normalized_path));
-712   asciichat_error_t path_result =
-713       path_validate_user_path(path, PATH_ROLE_CLIENT_KEYS, &amp;normalized_path);
-714   if (path_result != ASCIICHAT_OK) {
-715     return path_result;
+          <p class="Pp">Definition at line <b>705</b> of file <b>keys.c</b>.</p>
+          <pre>706                                                                           {
+707   if (!path || !keys || !num_keys || max_keys == 0) {
+708     return SET_ERRNO(ERROR_INVALID_PARAM,
+709                      &quot;Invalid parameters for key file parsing&quot;);
+710   }
+711
+712   *num_keys = 0;
+713
+714   if (!path_looks_like_path(path)) {
+715     return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Invalid keys file path: %s&quot;, path);
 716   }
 717
-718   FILE *f = platform_fopen(&quot;file_stream&quot;, normalized_path, &quot;rb&quot;);
-719   if (!f) {
-720     return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Failed to open keys file: %s&quot;, path);
-721   }
-722
-723   defer(SAFE_FCLOSE(f));
-724
-725   char line[BUFFER_SIZE_LARGE];
-726   bool has_first_line = fgets(line, sizeof(line), f) != NULL;
-727   uint8_t first_packet = has_first_line ? (uint8_t)line[0] : 0;
-728   unsigned int first_packet_tag =
-729       (first_packet &amp; 0x80u)
-730           ? ((first_packet &amp; 0x40u) ? (first_packet &amp; 0x3fu)
-731                                     : ((first_packet &gt;&gt; 2) &amp; 0x0fu))
-732           : 0u;
-733   if (has_first_line &amp;&amp;
-734       (strstr(line, &quot;-----BEGIN PGP PUBLIC KEY BLOCK-----&quot;) != NULL ||
-735        first_packet_tag == 6u)) {
-736     if (fseek(f, 0, SEEK_END) != 0) {
-737       return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Failed to seek OpenPGP key file: %s&quot;,
-738                        path);
-739     }
-740     long file_size = ftell(f);
-741     if (file_size &lt;= 0 || file_size &gt; 1024 * 1024 ||
-742         fseek(f, 0, SEEK_SET) != 0) {
-743       return SET_ERRNO(ERROR_CRYPTO_KEY,
-744                        &quot;Invalid OpenPGP key file size: %ld bytes&quot;, file_size);
-745     }
-746     SAFE_MALLOC_DEFER_FREE(armored_key, (size_t)file_size + 1, char *);
-747     size_t bytes_read = fread(armored_key, 1, (size_t)file_size, f);
-748
-749     if (bytes_read != (size_t)file_size) {
-750       return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Failed to read OpenPGP key file: %s&quot;,
-751                        path);
-752     }
-753     asciichat_error_t result;
-754     if (first_packet_tag == 6u) {
-755       result = parse_gpg_key_binary((const uint8_t *)armored_key, bytes_read,
-756                                     &amp;keys[0]);
-757     } else {
-758       armored_key[bytes_read] = '\0';
-759       result = parse_public_key(armored_key, &amp;keys[0]);
+718   char *normalized_path = NULL;
+719   defer(SAFE_FREE(normalized_path));
+720   asciichat_error_t path_result =
+721       path_validate_user_path(path, PATH_ROLE_CLIENT_KEYS, &amp;normalized_path);
+722   if (path_result != ASCIICHAT_OK) {
+723     return path_result;
+724   }
+725
+726   FILE *f = platform_fopen(&quot;file_stream&quot;, normalized_path, &quot;rb&quot;);
+727   if (!f) {
+728     return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Failed to open keys file: %s&quot;, path);
+729   }
+730
+731   defer(SAFE_FCLOSE(f));
+732
+733   char line[BUFFER_SIZE_LARGE];
+734   bool has_first_line = fgets(line, sizeof(line), f) != NULL;
+735   uint8_t first_packet = has_first_line ? (uint8_t)line[0] : 0;
+736   unsigned int first_packet_tag =
+737       (first_packet &amp; 0x80u)
+738           ? ((first_packet &amp; 0x40u) ? (first_packet &amp; 0x3fu)
+739                                     : ((first_packet &gt;&gt; 2) &amp; 0x0fu))
+740           : 0u;
+741   if (has_first_line &amp;&amp;
+742       (strstr(line, &quot;-----BEGIN PGP PUBLIC KEY BLOCK-----&quot;) != NULL ||
+743        first_packet_tag == 6u)) {
+744     if (fseek(f, 0, SEEK_END) != 0) {
+745       return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Failed to seek OpenPGP key file: %s&quot;,
+746                        path);
+747     }
+748     long file_size = ftell(f);
+749     if (file_size &lt;= 0 || file_size &gt; 1024 * 1024 ||
+750         fseek(f, 0, SEEK_SET) != 0) {
+751       return SET_ERRNO(ERROR_CRYPTO_KEY,
+752                        &quot;Invalid OpenPGP key file size: %ld bytes&quot;, file_size);
+753     }
+754     SAFE_MALLOC_DEFER_FREE(armored_key, (size_t)file_size + 1, char *);
+755     size_t bytes_read = fread(armored_key, 1, (size_t)file_size, f);
+756
+757     if (bytes_read != (size_t)file_size) {
+758       return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Failed to read OpenPGP key file: %s&quot;,
+759                        path);
 760     }
-761
-762     if (result == ASCIICHAT_OK)
-763       *num_keys = 1;
-764     return result;
-765   }
-766   rewind(f);
-767   while (fgets(line, sizeof(line), f) &amp;&amp; *num_keys &lt; max_keys) {
-768     // Remove newline
-769     line[strcspn(line, &quot;\r\n&quot;)] = 0;
-770
-771     // Skip empty lines and comments
-772     if (strlen(line) == 0 || line[0] == '#') {
-773       continue;
-774     }
-775
-776     if (parse_public_key(line, &amp;keys[*num_keys]) == ASCIICHAT_OK) {
-777       (*num_keys)++;
-778     }
-779   }
-780
-781   return ASCIICHAT_OK;
-782 }</pre>
+761     asciichat_error_t result;
+762     if (first_packet_tag == 6u) {
+763       result = parse_gpg_key_binary((const uint8_t *)armored_key, bytes_read,
+764                                     &amp;keys[0]);
+765     } else {
+766       armored_key[bytes_read] = '\0';
+767       result = parse_public_key(armored_key, &amp;keys[0]);
+768     }
+769
+770     if (result == ASCIICHAT_OK)
+771       *num_keys = 1;
+772     return result;
+773   }
+774   rewind(f);
+775   while (fgets(line, sizeof(line), f) &amp;&amp; *num_keys &lt; max_keys) {
+776     // Remove newline
+777     line[strcspn(line, &quot;\r\n&quot;)] = 0;
+778
+779     // Skip empty lines and comments
+780     if (strlen(line) == 0 || line[0] == '#') {
+781       continue;
+782     }
+783
+784     if (parse_public_key(line, &amp;keys[*num_keys]) == ASCIICHAT_OK) {
+785       (*num_keys)++;
+786     }
+787   }
+788
+789   return ASCIICHAT_OK;
+790 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -6090,7 +6468,7 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... bob@example.com
 354       strstr(header, &quot;-----BEGIN PGP SECRET KEY&quot;) != NULL) {
 355     log_debug(&quot;Detected PGP armored secret key format in %s&quot;, key_path);
 356     // Load entire file for OpenPGP parsing
-357     f = platform_fopen(&quot;file_stream&quot;, normalized_path, &quot;r&quot;);
+357     f = platform_fopen(&quot;file_stream&quot;, normalized_path, &quot;rb&quot;);
 358     if (!f) {
 359       return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Failed to open GPG key file: %s&quot;,
 360                        key_path);
@@ -6112,102 +6490,110 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... bob@example.com
 376     size_t content_read = fread(file_content, 1, (size_t)file_size, f);
 377     file_content[content_read] = '\0';
 378     fclose(f);
-379
-380     // Parse OpenPGP armored secret key
-381     uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE];
-382     uint8_t ed25519_sk[ED25519_SEED_SIZE];
-383     asciichat_error_t openpgp_result =
-384         openpgp_parse_armored_seckey(file_content, ed25519_pk, ed25519_sk);
-385
-386     if (openpgp_result != ASCIICHAT_OK) {
-387       return openpgp_result;
-388     }
-389
-390     // Populate private_key_t structure
-391     key_out-&gt;type = KEY_TYPE_ED25519;
-392     key_out-&gt;use_gpg_agent = false;
-393     key_out-&gt;use_ssh_agent = false;
-394
-395     // Store keypair in Ed25519 format (64 bytes: 32-byte seed + 32-byte public
-396     // key) libsodium expects the seed in first 32 bytes and public key in
-397     // second 32 bytes
-398     memcpy(key_out-&gt;key.ed25519, ed25519_sk,
-399            ED25519_SEED_SIZE); // Secret key (seed)
-400     memcpy(key_out-&gt;key.ed25519 + ED25519_SEED_SIZE, ed25519_pk,
-401            ED25519_PUBLIC_KEY_SIZE); // Public key
-402     memcpy(key_out-&gt;public_key, ed25519_pk,
-403            ED25519_PUBLIC_KEY_SIZE); // Also store in public_key field
-404
-405     // Store comment
-406     safe_snprintf(key_out-&gt;key_comment, sizeof(key_out-&gt;key_comment),
-407                   &quot;GPG Ed25519 key from %s&quot;, key_path);
-408
-409     log_debug(&quot;Loaded unencrypted GPG Ed25519 key from %s&quot;, key_path);
-410     return ASCIICHAT_OK;
-411   }
-412
-413   uint8_t first_packet = bytes_read &gt; 0 ? (uint8_t)header[0] : 0;
-414   unsigned int first_packet_tag =
-415       (first_packet &amp; 0x80u)
-416           ? ((first_packet &amp; 0x40u) ? (first_packet &amp; 0x3fu)
-417                                     : ((first_packet &gt;&gt; 2) &amp; 0x0fu))
-418           : 0u;
-419   if (bytes_read &gt; 0 &amp;&amp; first_packet_tag == 5u) {
-420     f = platform_fopen(&quot;file_stream&quot;, normalized_path, &quot;rb&quot;);
-421     if (!f) {
-422       return SET_ERRNO(ERROR_CRYPTO_KEY,
-423                        &quot;Failed to open binary OpenPGP key file: %s&quot;, key_path);
-424     }
-425     if (fseek(f, 0, SEEK_END) != 0) {
-426       (void)fclose(f);
-427
-428       return SET_ERRNO(ERROR_CRYPTO_KEY,
-429                        &quot;Failed to seek binary OpenPGP key file: %s&quot;, key_path);
-430     }
-431     long file_size = ftell(f);
-432     if (file_size &lt;= 0 || file_size &gt; 1024 * 1024 ||
-433         fseek(f, 0, SEEK_SET) != 0) {
+379     if (content_read != (size_t)file_size) {
+380       sodium_memzero(file_content, content_read);
+381       return SET_ERRNO(ERROR_CRYPTO_KEY,
+382                        &quot;Failed to read armored OpenPGP key file: %s&quot;, key_path);
+383     }
+384
+385     // Parse OpenPGP armored secret key
+386     uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE];
+387     uint8_t ed25519_sk[ED25519_SEED_SIZE];
+388     asciichat_error_t openpgp_result =
+389         openpgp_parse_armored_seckey(file_content, ed25519_pk, ed25519_sk);
+390     sodium_memzero(file_content, content_read);
+391
+392     if (openpgp_result != ASCIICHAT_OK) {
+393       sodium_memzero(ed25519_sk, sizeof(ed25519_sk));
+394       return openpgp_result;
+395     }
+396
+397     // Populate private_key_t structure
+398     key_out-&gt;type = KEY_TYPE_ED25519;
+399     key_out-&gt;use_gpg_agent = false;
+400     key_out-&gt;use_ssh_agent = false;
+401
+402     // Store keypair in Ed25519 format (64 bytes: 32-byte seed + 32-byte public
+403     // key) libsodium expects the seed in first 32 bytes and public key in
+404     // second 32 bytes
+405     memcpy(key_out-&gt;key.ed25519, ed25519_sk,
+406            ED25519_SEED_SIZE); // Secret key (seed)
+407     memcpy(key_out-&gt;key.ed25519 + ED25519_SEED_SIZE, ed25519_pk,
+408            ED25519_PUBLIC_KEY_SIZE); // Public key
+409     memcpy(key_out-&gt;public_key, ed25519_pk,
+410            ED25519_PUBLIC_KEY_SIZE); // Also store in public_key field
+411
+412     // Store comment
+413     safe_snprintf(key_out-&gt;key_comment, sizeof(key_out-&gt;key_comment),
+414                   &quot;GPG Ed25519 key from %s&quot;, key_path);
+415
+416     sodium_memzero(ed25519_sk, sizeof(ed25519_sk));
+417     log_debug(&quot;Loaded armored OpenPGP Ed25519 key from %s&quot;, key_path);
+418     return ASCIICHAT_OK;
+419   }
+420
+421   uint8_t first_packet = bytes_read &gt; 0 ? (uint8_t)header[0] : 0;
+422   unsigned int first_packet_tag =
+423       (first_packet &amp; 0x80u)
+424           ? ((first_packet &amp; 0x40u) ? (first_packet &amp; 0x3fu)
+425                                     : ((first_packet &gt;&gt; 2) &amp; 0x0fu))
+426           : 0u;
+427   if (bytes_read &gt; 0 &amp;&amp; first_packet_tag == 5u) {
+428     f = platform_fopen(&quot;file_stream&quot;, normalized_path, &quot;rb&quot;);
+429     if (!f) {
+430       return SET_ERRNO(ERROR_CRYPTO_KEY,
+431                        &quot;Failed to open binary OpenPGP key file: %s&quot;, key_path);
+432     }
+433     if (fseek(f, 0, SEEK_END) != 0) {
 434       (void)fclose(f);
 435
 436       return SET_ERRNO(ERROR_CRYPTO_KEY,
-437                        &quot;Invalid binary OpenPGP key file size: %ld bytes&quot;,
-438                        file_size);
-439     }
-440     SAFE_MALLOC_DEFER_FREE(file_content, (size_t)file_size, uint8_t *);
-441     size_t content_read = fread(file_content, 1, (size_t)file_size, f);
-442     (void)fclose(f);
-443     if (content_read != (size_t)file_size) {
+437                        &quot;Failed to seek binary OpenPGP key file: %s&quot;, key_path);
+438     }
+439     long file_size = ftell(f);
+440     if (file_size &lt;= 0 || file_size &gt; 1024 * 1024 ||
+441         fseek(f, 0, SEEK_SET) != 0) {
+442       (void)fclose(f);
+443
 444       return SET_ERRNO(ERROR_CRYPTO_KEY,
-445                        &quot;Failed to read binary OpenPGP key file: %s&quot;, key_path);
-446     }
-447
-448     uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE];
-449     uint8_t ed25519_sk[ED25519_SEED_SIZE];
-450     asciichat_error_t openpgp_result = openpgp_parse_binary_seckey(
-451         file_content, content_read, ed25519_pk, ed25519_sk);
-452     sodium_memzero(file_content, content_read);
-453
-454     if (openpgp_result != ASCIICHAT_OK)
-455       return openpgp_result;
-456
-457     key_out-&gt;type = KEY_TYPE_ED25519;
-458     key_out-&gt;use_gpg_agent = false;
-459     key_out-&gt;use_ssh_agent = false;
-460     memcpy(key_out-&gt;key.ed25519, ed25519_sk, ED25519_SEED_SIZE);
-461     memcpy(key_out-&gt;key.ed25519 + ED25519_SEED_SIZE, ed25519_pk,
-462            ED25519_PUBLIC_KEY_SIZE);
-463     memcpy(key_out-&gt;public_key, ed25519_pk, ED25519_PUBLIC_KEY_SIZE);
-464     safe_snprintf(key_out-&gt;key_comment, sizeof(key_out-&gt;key_comment),
-465                   &quot;GPG Ed25519 key from %s&quot;, key_path);
-466     sodium_memzero(ed25519_sk, sizeof(ed25519_sk));
-467     return ASCIICHAT_OK;
-468   }
-469
-470   // Fall back to SSH private key parsing
-471   asciichat_error_t result = parse_ssh_private_key(normalized_path, key_out);
-472
-473   return result;
-474 }</pre>
+445                        &quot;Invalid binary OpenPGP key file size: %ld bytes&quot;,
+446                        file_size);
+447     }
+448     SAFE_MALLOC_DEFER_FREE(file_content, (size_t)file_size, uint8_t *);
+449     size_t content_read = fread(file_content, 1, (size_t)file_size, f);
+450     (void)fclose(f);
+451     if (content_read != (size_t)file_size) {
+452       return SET_ERRNO(ERROR_CRYPTO_KEY,
+453                        &quot;Failed to read binary OpenPGP key file: %s&quot;, key_path);
+454     }
+455
+456     uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE];
+457     uint8_t ed25519_sk[ED25519_SEED_SIZE];
+458     asciichat_error_t openpgp_result = openpgp_parse_binary_seckey(
+459         file_content, content_read, ed25519_pk, ed25519_sk);
+460     sodium_memzero(file_content, content_read);
+461
+462     if (openpgp_result != ASCIICHAT_OK)
+463       return openpgp_result;
+464
+465     key_out-&gt;type = KEY_TYPE_ED25519;
+466     key_out-&gt;use_gpg_agent = false;
+467     key_out-&gt;use_ssh_agent = false;
+468     memcpy(key_out-&gt;key.ed25519, ed25519_sk, ED25519_SEED_SIZE);
+469     memcpy(key_out-&gt;key.ed25519 + ED25519_SEED_SIZE, ed25519_pk,
+470            ED25519_PUBLIC_KEY_SIZE);
+471     memcpy(key_out-&gt;public_key, ed25519_pk, ED25519_PUBLIC_KEY_SIZE);
+472     safe_snprintf(key_out-&gt;key_comment, sizeof(key_out-&gt;key_comment),
+473                   &quot;GPG Ed25519 key from %s&quot;, key_path);
+474     sodium_memzero(ed25519_sk, sizeof(ed25519_sk));
+475     return ASCIICHAT_OK;
+476   }
+477
+478   // Fall back to SSH private key parsing
+479   asciichat_error_t result = parse_ssh_private_key(normalized_path, key_out);
+480
+481   return result;
+482 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -6673,141 +7059,141 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... bob@example.com
             Network operations: GitHub/GitLab fetching requires network
             connectivity.
           </div>
-          <p class="Pp">Definition at line <b>480</b> of file <b>keys.c</b>.</p>
-          <pre>481                                                                        {
-482   if (!input || !keys_out || !num_keys || max_keys == 0) {
-483     return SET_ERRNO(ERROR_INVALID_PARAM,
-484                      &quot;Invalid parameters for multi-key parsing&quot;);
-485   }
-486
-487   *num_keys = 0;
-488
-489   // Handle comma-separated key specifiers
-490   if (strchr(input, ',') != NULL) {
-491     size_t input_len = strlen(input);
-492     char *input_copy = SAFE_MALLOC(input_len + 1, char *);
-493     memcpy(input_copy, input, input_len + 1);
+          <p class="Pp">Definition at line <b>488</b> of file <b>keys.c</b>.</p>
+          <pre>489                                                                        {
+490   if (!input || !keys_out || !num_keys || max_keys == 0) {
+491     return SET_ERRNO(ERROR_INVALID_PARAM,
+492                      &quot;Invalid parameters for multi-key parsing&quot;);
+493   }
 494
-495     char *saveptr = NULL;
-496     char *specifier = platform_strtok_r(input_copy, &quot;,&quot;, &amp;saveptr);
-497
-498     while (specifier != NULL &amp;&amp; *num_keys &lt; max_keys) {
-499       // Trim leading/trailing whitespace
-500       while (*specifier &amp;&amp; isspace((unsigned char)*specifier)) {
-501         specifier++;
-502       }
-503       char *end = specifier + strlen(specifier) - 1;
-504       while (end &gt; specifier &amp;&amp; isspace((unsigned char)*end)) {
-505         *end-- = '\0';
-506       }
-507
-508       // Skip empty specifiers
-509       if (strlen(specifier) &gt; 0) {
-510         // Recursively parse this single specifier (will not re-enter comma
-511         // handling)
-512         size_t current_num = 0;
-513         asciichat_error_t result =
-514             parse_public_keys(specifier, &amp;keys_out[*num_keys], &amp;current_num,
-515                               max_keys - *num_keys);
-516         if (result == ASCIICHAT_OK &amp;&amp; current_num &gt; 0) {
-517           *num_keys += current_num;
-518         } else {
-519           log_warn(&quot;Failed to parse key specifier: %s&quot;, specifier);
-520           // Continue parsing remaining specifiers even if one fails
-521         }
-522       }
-523
-524       specifier = platform_strtok_r(NULL, &quot;,&quot;, &amp;saveptr);
-525     }
-526
-527     SAFE_FREE(input_copy);
-528
-529     if (*num_keys == 0) {
-530       return SET_ERRNO(ERROR_CRYPTO_KEY,
-531                        &quot;No valid keys found in comma-separated list: %s&quot;,
-532                        input);
+495   *num_keys = 0;
+496
+497   // Handle comma-separated key specifiers
+498   if (strchr(input, ',') != NULL) {
+499     size_t input_len = strlen(input);
+500     char *input_copy = SAFE_MALLOC(input_len + 1, char *);
+501     memcpy(input_copy, input, input_len + 1);
+502
+503     char *saveptr = NULL;
+504     char *specifier = platform_strtok_r(input_copy, &quot;,&quot;, &amp;saveptr);
+505
+506     while (specifier != NULL &amp;&amp; *num_keys &lt; max_keys) {
+507       // Trim leading/trailing whitespace
+508       while (*specifier &amp;&amp; isspace((unsigned char)*specifier)) {
+509         specifier++;
+510       }
+511       char *end = specifier + strlen(specifier) - 1;
+512       while (end &gt; specifier &amp;&amp; isspace((unsigned char)*end)) {
+513         *end-- = '\0';
+514       }
+515
+516       // Skip empty specifiers
+517       if (strlen(specifier) &gt; 0) {
+518         // Recursively parse this single specifier (will not re-enter comma
+519         // handling)
+520         size_t current_num = 0;
+521         asciichat_error_t result =
+522             parse_public_keys(specifier, &amp;keys_out[*num_keys], &amp;current_num,
+523                               max_keys - *num_keys);
+524         if (result == ASCIICHAT_OK &amp;&amp; current_num &gt; 0) {
+525           *num_keys += current_num;
+526         } else {
+527           log_warn(&quot;Failed to parse key specifier: %s&quot;, specifier);
+528           // Continue parsing remaining specifiers even if one fails
+529         }
+530       }
+531
+532       specifier = platform_strtok_r(NULL, &quot;,&quot;, &amp;saveptr);
 533     }
-534     return ASCIICHAT_OK;
-535   }
+534
+535     SAFE_FREE(input_copy);
 536
-537   // Check for direct SSH Ed25519 key format BEFORE checking for file paths
-538   // (SSH keys can contain '/' in base64, which would match
-539   // path_looks_like_path)
-540   if (strncmp(input, &quot;ssh-ed25519&quot;, 11) == 0) {
-541     asciichat_error_t result = parse_public_key(input, &amp;keys_out[0]);
-542     if (result == ASCIICHAT_OK) {
-543       *num_keys = 1;
-544     }
-545     return result;
-546   }
-547
-548   // Check if this is a GitHub/GitLab reference - these support multiple keys
-549   if (strncmp(input, &quot;github:&quot;, 7) == 0 || strncmp(input, &quot;gitlab:&quot;, 7) == 0) {
-550     const char *username = input + 7; // Skip &quot;github:&quot; or &quot;gitlab:&quot;
-551     bool is_github = (strncmp(input, &quot;github:&quot;, 7) == 0);
-552     bool is_gpg = (strstr(username, &quot;.gpg&quot;) != NULL);
-553
-554     char **keys = NULL;
-555     size_t num_fetched_keys = 0;
-556     asciichat_error_t result;
-557
-558     if (is_github) {
-559       if (is_gpg) {
-560         result = fetch_github_gpg_keys(username, &amp;keys, &amp;num_fetched_keys);
-561       } else {
-562         result = fetch_github_ssh_keys(username, &amp;keys, &amp;num_fetched_keys);
-563       }
-564     } else {
-565       if (is_gpg) {
-566         result = fetch_gitlab_gpg_keys(username, &amp;keys, &amp;num_fetched_keys);
-567       } else {
-568         result = fetch_gitlab_ssh_keys(username, &amp;keys, &amp;num_fetched_keys);
-569       }
-570     }
-571
-572     if (result != ASCIICHAT_OK || num_fetched_keys == 0) {
-573       return SET_ERRNO(ERROR_CRYPTO_KEY,
-574                        &quot;Failed to fetch keys from %s for user: %s&quot;,
-575                        is_github ? &quot;GitHub&quot; : &quot;GitLab&quot;, username);
-576     }
-577
-578     // Parse each fetched key (only Ed25519 keys will succeed)
-579     for (size_t i = 0; i &lt; num_fetched_keys &amp;&amp; *num_keys &lt; max_keys; i++) {
-580       if (parse_public_key(keys[i], &amp;keys_out[*num_keys]) == ASCIICHAT_OK) {
-581         (*num_keys)++;
-582       }
-583       // Non-Ed25519 keys are silently skipped
+537     if (*num_keys == 0) {
+538       return SET_ERRNO(ERROR_CRYPTO_KEY,
+539                        &quot;No valid keys found in comma-separated list: %s&quot;,
+540                        input);
+541     }
+542     return ASCIICHAT_OK;
+543   }
+544
+545   // Check for direct SSH Ed25519 key format BEFORE checking for file paths
+546   // (SSH keys can contain '/' in base64, which would match
+547   // path_looks_like_path)
+548   if (strncmp(input, &quot;ssh-ed25519&quot;, 11) == 0) {
+549     asciichat_error_t result = parse_public_key(input, &amp;keys_out[0]);
+550     if (result == ASCIICHAT_OK) {
+551       *num_keys = 1;
+552     }
+553     return result;
+554   }
+555
+556   // Check if this is a GitHub/GitLab reference - these support multiple keys
+557   if (strncmp(input, &quot;github:&quot;, 7) == 0 || strncmp(input, &quot;gitlab:&quot;, 7) == 0) {
+558     const char *username = input + 7; // Skip &quot;github:&quot; or &quot;gitlab:&quot;
+559     bool is_github = (strncmp(input, &quot;github:&quot;, 7) == 0);
+560     bool is_gpg = (strstr(username, &quot;.gpg&quot;) != NULL);
+561
+562     char **keys = NULL;
+563     size_t num_fetched_keys = 0;
+564     asciichat_error_t result;
+565
+566     if (is_github) {
+567       if (is_gpg) {
+568         result = fetch_github_gpg_keys(username, &amp;keys, &amp;num_fetched_keys);
+569       } else {
+570         result = fetch_github_ssh_keys(username, &amp;keys, &amp;num_fetched_keys);
+571       }
+572     } else {
+573       if (is_gpg) {
+574         result = fetch_gitlab_gpg_keys(username, &amp;keys, &amp;num_fetched_keys);
+575       } else {
+576         result = fetch_gitlab_ssh_keys(username, &amp;keys, &amp;num_fetched_keys);
+577       }
+578     }
+579
+580     if (result != ASCIICHAT_OK || num_fetched_keys == 0) {
+581       return SET_ERRNO(ERROR_CRYPTO_KEY,
+582                        &quot;Failed to fetch keys from %s for user: %s&quot;,
+583                        is_github ? &quot;GitHub&quot; : &quot;GitLab&quot;, username);
 584     }
 585
-586     // Free the keys array
-587     for (size_t i = 0; i &lt; num_fetched_keys; i++) {
-588       SAFE_FREE(keys[i]);
-589     }
-590     SAFE_FREE(keys);
-591
-592     if (*num_keys == 0) {
-593       return SET_ERRNO(ERROR_CRYPTO_KEY,
-594                        &quot;No valid Ed25519 keys found for %s user: %s&quot;,
-595                        is_github ? &quot;GitHub&quot; : &quot;GitLab&quot;, username);
-596     }
-597
-598     log_debug(&quot;Parsed %zu Ed25519 key(s) from %s user: %s&quot;, *num_keys,
-599               is_github ? &quot;GitHub&quot; : &quot;GitLab&quot;, username);
-600     return ASCIICHAT_OK;
-601   }
-602
-603   // For file paths, delegate to parse_keys_from_file
-604   if (path_looks_like_path(input)) {
-605     return parse_keys_from_file(input, keys_out, num_keys, max_keys);
-606   }
-607
-608   // For all other formats, use single-key parsing
-609   asciichat_error_t result = parse_public_key(input, &amp;keys_out[0]);
-610   if (result == ASCIICHAT_OK) {
-611     *num_keys = 1;
-612   }
-613   return result;
-614 }</pre>
+586     // Parse each fetched key (only Ed25519 keys will succeed)
+587     for (size_t i = 0; i &lt; num_fetched_keys &amp;&amp; *num_keys &lt; max_keys; i++) {
+588       if (parse_public_key(keys[i], &amp;keys_out[*num_keys]) == ASCIICHAT_OK) {
+589         (*num_keys)++;
+590       }
+591       // Non-Ed25519 keys are silently skipped
+592     }
+593
+594     // Free the keys array
+595     for (size_t i = 0; i &lt; num_fetched_keys; i++) {
+596       SAFE_FREE(keys[i]);
+597     }
+598     SAFE_FREE(keys);
+599
+600     if (*num_keys == 0) {
+601       return SET_ERRNO(ERROR_CRYPTO_KEY,
+602                        &quot;No valid Ed25519 keys found for %s user: %s&quot;,
+603                        is_github ? &quot;GitHub&quot; : &quot;GitLab&quot;, username);
+604     }
+605
+606     log_debug(&quot;Parsed %zu Ed25519 key(s) from %s user: %s&quot;, *num_keys,
+607               is_github ? &quot;GitHub&quot; : &quot;GitLab&quot;, username);
+608     return ASCIICHAT_OK;
+609   }
+610
+611   // For file paths, delegate to parse_keys_from_file
+612   if (path_looks_like_path(input)) {
+613     return parse_keys_from_file(input, keys_out, num_keys, max_keys);
+614   }
+615
+616   // For all other formats, use single-key parsing
+617   asciichat_error_t result = parse_public_key(input, &amp;keys_out[0]);
+618   if (result == ASCIICHAT_OK) {
+619     *num_keys = 1;
+620   }
+621   return result;
+622 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -7296,27 +7682,27 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... bob@example.com
             All keys must be 32 bytes. Function validates key size before
             conversion.
           </div>
-          <p class="Pp">Definition at line <b>641</b> of file <b>keys.c</b>.</p>
-          <pre>642                                                                             {
-643   if (!key || !x25519_sk) {
-644     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
-645   }
-646
-647   if (key-&gt;type == KEY_TYPE_X25519) {
-648     // Passthrough for X25519 keys
-649     memcpy(x25519_sk, key-&gt;key.x25519, X25519_KEY_SIZE);
-650     return ASCIICHAT_OK;
-651   }
-652
-653   if (key-&gt;type == KEY_TYPE_ED25519) {
-654     // Convert Ed25519 to X25519 (Ed25519 private key is 64 bytes: seed +
-655     // public)
-656     return ed25519_to_x25519_private(key-&gt;key.ed25519, x25519_sk);
-657   }
-658
-659   return SET_ERRNO(ERROR_CRYPTO_KEY,
-660                    &quot;Unsupported key type for X25519 conversion: %d&quot;, key-&gt;type);
-661 }</pre>
+          <p class="Pp">Definition at line <b>649</b> of file <b>keys.c</b>.</p>
+          <pre>650                                                                             {
+651   if (!key || !x25519_sk) {
+652     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
+653   }
+654
+655   if (key-&gt;type == KEY_TYPE_X25519) {
+656     // Passthrough for X25519 keys
+657     memcpy(x25519_sk, key-&gt;key.x25519, X25519_KEY_SIZE);
+658     return ASCIICHAT_OK;
+659   }
+660
+661   if (key-&gt;type == KEY_TYPE_ED25519) {
+662     // Convert Ed25519 to X25519 (Ed25519 private key is 64 bytes: seed +
+663     // public)
+664     return ed25519_to_x25519_private(key-&gt;key.ed25519, x25519_sk);
+665   }
+666
+667   return SET_ERRNO(ERROR_CRYPTO_KEY,
+668                    &quot;Unsupported key type for X25519 conversion: %d&quot;, key-&gt;type);
+669 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -7378,26 +7764,26 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... bob@example.com
             All keys must be 32 bytes. Function validates key size before
             conversion.
           </div>
-          <p class="Pp">Definition at line <b>620</b> of file <b>keys.c</b>.</p>
-          <pre>621                                                                            {
-622   if (!key || !x25519_pk) {
-623     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
-624   }
-625
-626   if (key-&gt;type == KEY_TYPE_X25519) {
-627     // Passthrough for X25519 keys
-628     memcpy(x25519_pk, key-&gt;key, X25519_KEY_SIZE);
-629     return ASCIICHAT_OK;
-630   }
-631
-632   if (key-&gt;type == KEY_TYPE_ED25519) {
-633     // Convert Ed25519 to X25519
-634     return ed25519_to_x25519_public(key-&gt;key, x25519_pk);
-635   }
-636
-637   return SET_ERRNO(ERROR_CRYPTO_KEY,
-638                    &quot;Unsupported key type for X25519 conversion: %d&quot;, key-&gt;type);
-639 }</pre>
+          <p class="Pp">Definition at line <b>628</b> of file <b>keys.c</b>.</p>
+          <pre>629                                                                            {
+630   if (!key || !x25519_pk) {
+631     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
+632   }
+633
+634   if (key-&gt;type == KEY_TYPE_X25519) {
+635     // Passthrough for X25519 keys
+636     memcpy(x25519_pk, key-&gt;key, X25519_KEY_SIZE);
+637     return ASCIICHAT_OK;
+638   }
+639
+640   if (key-&gt;type == KEY_TYPE_ED25519) {
+641     // Convert Ed25519 to X25519
+642     return ed25519_to_x25519_public(key-&gt;key, x25519_pk);
+643   }
+644
+645   return SET_ERRNO(ERROR_CRYPTO_KEY,
+646                    &quot;Unsupported key type for X25519 conversion: %d&quot;, key-&gt;type);
+647 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -7612,8 +7998,8 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... bob@example.com
           <p class="Pp"><b>Note</b></p>
           <div class="Bd-indent">
             Key type validation: Checks that key type is one of:
-            KEY_TYPE_ED25519 or KEY_TYPE_X25519 GPG keys are NOT supported for
-            private keys (only public).
+            KEY_TYPE_ED25519 or KEY_TYPE_X25519 Private OpenPGP identities use
+            the Ed25519 representation.
             <p class="Pp"></p>
             <p class="Pp">
               Key size: Ed25519 private keys are 64 bytes (seed + public).
@@ -8147,7 +8533,7 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... bob@example.com
           </h2>
           <p class="Pp">Ed25519 seed (32) + public key (32) = 64 bytes</p>
           <p class="Pp">
-            Definition at line <b>119</b> of file <b>key_types.h</b>.
+            Definition at line <b>115</b> of file <b>key_types.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -8159,7 +8545,7 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... bob@example.com
             GPG keygrip (40 hex chars + null) for gpg-agent signing
           </p>
           <p class="Pp">
-            Definition at line <b>131</b> of file <b>key_types.h</b>.
+            Definition at line <b>127</b> of file <b>key_types.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ed25519_sign_message()</b>, and
@@ -8222,7 +8608,7 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... bob@example.com
           </h2>
           <p class="Pp">SSH key comment (for agent identification)</p>
           <p class="Pp">
-            Definition at line <b>129</b> of file <b>key_types.h</b>.
+            Definition at line <b>125</b> of file <b>key_types.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ed25519_sign_message()</b>,
@@ -8236,7 +8622,7 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... bob@example.com
           </h2>
           <p class="Pp">Ed25519 public key (for agent mode or verification)</p>
           <p class="Pp">
-            Definition at line <b>127</b> of file <b>key_types.h</b>.
+            Definition at line <b>123</b> of file <b>key_types.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acds_identity_load()</b>,
@@ -8251,7 +8637,7 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... bob@example.com
           <h2 class="Ss"><b>key_type_t</b> private_key_t::type</h2>
           <p class="Pp">Key type (Ed25519, X25519, or GPG)</p>
           <p class="Pp">
-            Definition at line <b>117</b> of file <b>key_types.h</b>.
+            Definition at line <b>113</b> of file <b>key_types.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acds_identity_load()</b>,
@@ -8294,10 +8680,11 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... bob@example.com
             >bool private_key_t::use_gpg_agent</a>
           </h2>
           <p class="Pp">
-            If true, use GPG agent for signing (currently disabled)
+            Resolve signing through the local OpenPGP store and its optional
+            agent.
           </p>
           <p class="Pp">
-            Definition at line <b>125</b> of file <b>key_types.h</b>.
+            Definition at line <b>121</b> of file <b>key_types.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>browser_client_parse_ssh_private_key()</b>,
@@ -8315,7 +8702,7 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... bob@example.com
             If true, use SSH agent for signing (key stays in agent)
           </p>
           <p class="Pp">
-            Definition at line <b>123</b> of file <b>key_types.h</b>.
+            Definition at line <b>119</b> of file <b>key_types.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>browser_client_parse_ssh_private_key()</b>,
@@ -8328,7 +8715,7 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... bob@example.com
           <h2 class="Ss">uint8_t { ... } ::x25519[<b>X25519_KEY_SIZE</b>]</h2>
           <p class="Pp">X25519 private key (32 bytes)</p>
           <p class="Pp">
-            Definition at line <b>121</b> of file <b>key_types.h</b>.
+            Definition at line <b>117</b> of file <b>key_types.h</b>.
           </p>
         </section>
       </section>

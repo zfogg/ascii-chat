@@ -110,7 +110,9 @@
             <br />
             Discovery Server Public Key Trust Management. file <b>agent.h</b>
             <br />
-            file <b>gpg.h</b>
+            file <b>export.h</b>
+            <br />
+            GPG public key export interface. file <b>gpg.h</b>
             <br />
             file <b>homedir.h</b>
             <br />
@@ -119,11 +121,9 @@
             <br />
             file <b>signing.h</b>
             <br />
-            OpenPGP detached signing and raw Ed25519 challenge signing. file
-            <b>verification.h</b>
+            GPG message signing interface. file <b>verification.h</b>
             <br />
-            OpenPGP packet and Ed25519 signature verification. file <b
-            >known_hosts.h</b>
+            GPG signature verification interface. file <b>known_hosts.h</b>
             <br />
             file <b>pem.h</b>
             <br />
@@ -1088,6 +1088,18 @@
             <b>uint8_t</b> *data, size_t data_len, <b>uint8_t</b>
             ed25519_pk[<b>ED25519_PUBLIC_KEY_SIZE</b>])
             <br />
+            <b>asciichat_error_t</b> <b>openpgp_decode_public_armor</b> (const
+            char *armored_text, <b>uint8_t</b> **binary_out, size_t *binary_len)
+            <br />
+            Decode public key armor. Release the returned packet buffer with
+            <b>SAFE_FREE()</b>. The armor checksum is skipped. <b
+            >asciichat_error_t</b>
+            <b>openpgp_read_public_metadata</b> (const <b>uint8_t</b> *packets,
+            size_t packet_len, <b>uint8_t</b> fingerprint[<b
+            >GPG_FINGERPRINT_SIZE</b>], char *user_id, size_t user_id_capacity)
+            <br />
+            Read a version 4 certificate fingerprint and optionally its first
+            user ID.
             <b>asciichat_error_t</b> <b>openpgp_parse_armored_pubkey</b> (const
             char *armored_text, <b>uint8_t</b> ed25519_pk[<b
             >ED25519_PUBLIC_KEY_SIZE</b>])
@@ -1298,8 +1310,9 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="OpenPGP_signing">
-            <a class="permalink" href="#OpenPGP_signing">OpenPGP signing</a>
+          <h2 class="Ss" id="GPG_Signing_Operations">
+            <a class="permalink" href="#GPG_Signing_Operations"
+            >GPG Signing Operations</a>
           </h2>
           <br />
           <p class="Pp">
@@ -1320,9 +1333,9 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="OpenPGP_and_raw_Ed25519_verification">
-            <a class="permalink" href="#OpenPGP_and_raw_Ed25519_verification"
-            >OpenPGP and raw Ed25519 verification</a>
+          <h2 class="Ss" id="GPG_Signature_Verification">
+            <a class="permalink" href="#GPG_Signature_Verification"
+            >GPG Signature Verification</a>
           </h2>
           <br />
           <p class="Pp">
@@ -1830,13 +1843,16 @@
         <p class="Pp">Submodules:</p>
         <ul class="Bl-bullet">
           <li><b>agent.h</b>: GPG agent connection and communication</li>
-          <li><b>export.h</b>: Public key export from GPG keyring</li>
+          <li>
+            <b>export.h</b>: Local OpenPGP public key and agent keygrip lookup
+          </li>
           <li><b>signing.h</b>: Message signing operations</li>
           <li><b>verification.h</b>: Signature verification operations</li>
         </ul>
         <p class="Pp">
-          Implements parsing of OpenPGP packet format (RFC 4880) for extracting
-          Ed25519 public keys from PGP armored key blocks.
+          Implements OpenPGP packet decoding for exported certificates and
+          Ed25519 keys. The portable readers work on supplied data in native and
+          WASM builds.
         </p>
         <p class="Pp"></p>
         <p class="Pp">Supported features:</p>
@@ -1844,17 +1860,28 @@
           <li>PGP armored format (-----BEGIN PGP PUBLIC KEY BLOCK-----)</li>
           <li>Base64 decoding of armored data</li>
           <li>OpenPGP packet header parsing (old and new formats)</li>
-          <li>Public Key Packet (tag 6) parsing</li>
-          <li>Ed25519 (algorithm 22) key extraction</li>
+          <li>
+            Version 4 public key fingerprints and user ID packets for display
+          </li>
+          <li>
+            Ed25519 (algorithm 22) public key and unencrypted secret seed
+            extraction
+          </li>
+          <li>Native import of protected Ed25519 secret keys through RNP</li>
         </ul>
         <p class="Pp"><b>Note</b></p>
         <div class="Bd-indent">
           Limitations:
           <ul class="Bl-bullet">
-            <li>Only supports Ed25519 keys (algorithm 22)</li>
-            <li>Only parses public key packets (tag 6)</li>
-            <li>Does not verify signatures or checksums</li>
-            <li>Does not support encrypted keys</li>
+            <li>
+              Portable key extraction supports version 4 Ed25519 (algorithm 22).
+            </li>
+            <li>
+              Metadata is read from packets without verifying certificate
+              signatures.
+            </li>
+            <li>The public armor reader skips the armor checksum.</li>
+            <li>WASM secret key extraction supports unencrypted exports.</li>
           </ul>
         </div>
         <p class="Pp"><b>Author</b></p>
@@ -2284,7 +2311,7 @@
                         1))</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Definition at line <b>67</b> of file <b>sha1.c</b>.</p>
+          <p class="Pp">Definition at line <b>68</b> of file <b>sha1.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_blk0(_i)">
@@ -2298,7 +2325,7 @@
                (rol(block-&gt;l[i], 8) &amp; 0x00FF00FF))</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Definition at line <b>61</b> of file <b>sha1.c</b>.</p>
+          <p class="Pp">Definition at line <b>62</b> of file <b>sha1.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_BYTE_ORDER___1234">
@@ -3096,7 +3123,7 @@
           <p class="Pp">
             #include &lt;<b>lib/crypto/gpg/agent.c</b>&gt;<b></b>
           </p>
-          <p class="Pp">Definition at line <b>43</b> of file <b>agent.c</b>.</p>
+          <p class="Pp">Definition at line <b>45</b> of file <b>agent.c</b>.</p>
           <p class="Pp">
             Referenced by <b>gpg_agent_connect()</b>, and
             <b>gpg_agent_sign()</b>.
@@ -3133,7 +3160,12 @@
           <p class="Pp">
             Definition at line <b>187</b> of file <b>sizes.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>get_gpg_fingerprint()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>extract_gpg_key_comment()</b>,
+            <b>get_gpg_fingerprint()</b>, <b>get_gpg_key_id()</b>,
+            <b>openpgp_read_public_metadata()</b>, and
+            <b>KeyParserBinding::openpgpMetadata()</b>.
+          </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_GPG_KEY_ID_HEX_BUFFER_SIZE___(">
@@ -3160,8 +3192,9 @@
             Definition at line <b>189</b> of file <b>sizes.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>format_gpg_key_display()</b>, and
-            <b>get_gpg_key_id()</b>.
+            Referenced by <b>format_gpg_key_display()</b>,
+            <b>get_gpg_key_id()</b>, and <b
+            >KeyParserBinding::openpgpMetadata()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -3388,7 +3421,7 @@
             >include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>69</b> of file <b>openpgp.h</b>.
+            Definition at line <b>70</b> of file <b>openpgp.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -3401,7 +3434,7 @@
             >include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>66</b> of file <b>openpgp.h</b>.
+            Definition at line <b>67</b> of file <b>openpgp.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>openpgp_parse_public_key_packet()</b>, and
@@ -3418,11 +3451,12 @@
             >include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>54</b> of file <b>openpgp.h</b>.
+            Definition at line <b>55</b> of file <b>openpgp.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>openpgp_parse_binary_pubkey()</b>, and
-            <b>openpgp_public_bytes()</b>.
+            Referenced by <b>openpgp_parse_binary_pubkey()</b>,
+            <b>openpgp_public_bytes()</b>, and
+            <b>openpgp_read_public_metadata()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -3435,7 +3469,7 @@
             >include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>57</b> of file <b>openpgp.h</b>.
+            Definition at line <b>58</b> of file <b>openpgp.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>openpgp_parse_armored_seckey()</b>, and
@@ -3452,7 +3486,7 @@
             >include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>63</b> of file <b>openpgp.h</b>.
+            Definition at line <b>64</b> of file <b>openpgp.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -3465,8 +3499,9 @@
             >include/ascii-chat/crypto/gpg/openpgp.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>60</b> of file <b>openpgp.h</b>.
+            Definition at line <b>61</b> of file <b>openpgp.h</b>.
           </p>
+          <p class="Pp">Referenced by <b>openpgp_read_public_metadata()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_PASSWORD_BUFFER_SIZE___256">
@@ -3514,7 +3549,7 @@
 w = rol(w, 30);</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Definition at line <b>73</b> of file <b>sha1.c</b>.</p>
+          <p class="Pp">Definition at line <b>74</b> of file <b>sha1.c</b>.</p>
           <p class="Pp">Referenced by <b>SHA1Transform()</b>.</p>
         </section>
         <section class="Ss">
@@ -3531,7 +3566,7 @@ w = rol(w, 30);</pre>
 w = rol(w, 30);</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Definition at line <b>77</b> of file <b>sha1.c</b>.</p>
+          <p class="Pp">Definition at line <b>78</b> of file <b>sha1.c</b>.</p>
           <p class="Pp">Referenced by <b>SHA1Transform()</b>.</p>
         </section>
         <section class="Ss">
@@ -3546,7 +3581,7 @@ w = rol(w, 30);</pre>
 w = rol(w, 30);</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Definition at line <b>81</b> of file <b>sha1.c</b>.</p>
+          <p class="Pp">Definition at line <b>82</b> of file <b>sha1.c</b>.</p>
           <p class="Pp">Referenced by <b>SHA1Transform()</b>.</p>
         </section>
         <section class="Ss">
@@ -3563,7 +3598,7 @@ w = rol(w, 30);</pre>
 w = rol(w, 30);</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Definition at line <b>84</b> of file <b>sha1.c</b>.</p>
+          <p class="Pp">Definition at line <b>85</b> of file <b>sha1.c</b>.</p>
           <p class="Pp">Referenced by <b>SHA1Transform()</b>.</p>
         </section>
         <section class="Ss">
@@ -3578,7 +3613,7 @@ w = rol(w, 30);</pre>
 w = rol(w, 30);</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Definition at line <b>88</b> of file <b>sha1.c</b>.</p>
+          <p class="Pp">Definition at line <b>89</b> of file <b>sha1.c</b>.</p>
           <p class="Pp">Referenced by <b>SHA1Transform()</b>.</p>
         </section>
         <section class="Ss">
@@ -3702,7 +3737,7 @@ w = rol(w, 30);</pre>
           <pre>sha1_rotate_left32((uint32_t)(value), (unsigned int)(bits))</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Definition at line <b>55</b> of file <b>sha1.c</b>.</p>
+          <p class="Pp">Definition at line <b>56</b> of file <b>sha1.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_SECRETBOX_KEY_SIZE___32">
@@ -4254,7 +4289,7 @@ w = rol(w, 30);</pre>
             >include/ascii-chat/crypto/gpg/homedir.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>38</b> of file <b>homedir.h</b>.
+            Definition at line <b>40</b> of file <b>homedir.h</b>.
           </p>
         </section>
       </section>
@@ -11267,7 +11302,11 @@ w = rol(w, 30);</pre>
             Socket location: ASCII_CHAT_GPG_AGENT_SOCKET overrides discovery. By
             default, checks S.gpg-agent in the GnuPG home. Unix also checks the
             user's runtime directory, including GnuPG's hashed subdirectory for
-            a custom GNUPGHOME.
+            a custom GNUPGHOME. Windows checks GNUPGHOME, then
+            HKCU\Software\GNU\GnuPG:HomeDir, then the gnupg directory in APPDATA
+            to resolve the GnuPG home. If the endpoint is outside that home,
+            Windows checks the gnupg directory in LOCALAPPDATA or its hashed
+            subdirectory for a custom home.
             <p class="Pp"></p>
             <p class="Pp">
               Assuan protocol: After connection, sends initial commands:
@@ -11295,71 +11334,74 @@ w = rol(w, 30);</pre>
             </p>
           </div>
           <p class="Pp">
-            Definition at line <b>183</b> of file <b>agent.c</b>.
+            Definition at line <b>246</b> of file <b>agent.c</b>.
           </p>
-          <pre>183                                  {
-184   const char *explicit_socket = SAFE_GETENV(&quot;ASCII_CHAT_GPG_AGENT_SOCKET&quot;);
-185   socket_t pipe = INVALID_SOCKET_VALUE;
-186   if (explicit_socket &amp;&amp; *explicit_socket) {
-187     pipe = connect_agent_path(explicit_socket);
-188   } else {
-189     char home[PLATFORM_MAX_PATH_LENGTH];
-190     char path[PLATFORM_MAX_PATH_LENGTH];
-191     if (openpgp_gnupg_home(home, sizeof(home)) != ASCIICHAT_OK)
-192       return -1;
-193     int n = safe_snprintf(path, sizeof(path), &quot;%s/S.gpg-agent&quot;, home);
-194     if (n &gt;= 0 &amp;&amp; (size_t)n &lt; sizeof(path))
-195       pipe = connect_agent_path(path);
-196
-197 #ifndef _WIN32
-198     if (pipe == INVALID_SOCKET_VALUE) {
-199       char canonical[PLATFORM_MAX_PATH_LENGTH];
-200       const char *resolved = realpath(home, canonical);
-201       char suffix[27];
-202       gnupg_socket_suffix(resolved ? resolved : home, suffix);
-203       char run[64];
-204       safe_snprintf(run, sizeof(run), &quot;/run/user/%lu&quot;, (unsigned long)getuid());
-205       char alt_run[64];
-206       safe_snprintf(alt_run, sizeof(alt_run), &quot;/var/run/user/%lu&quot;,
-207                     (unsigned long)getuid());
-208       const char *locations[] = {run, alt_run};
-209       const char *configured_home = SAFE_GETENV(&quot;GNUPGHOME&quot;);
-210       const char *subdir = configured_home &amp;&amp; *configured_home ? suffix : &quot;&quot;;
-211       for (size_t index = 0; index &lt; sizeof(locations) / sizeof(*locations);
-212            index++) {
-213         n = safe_snprintf(path, sizeof(path), &quot;%s/gnupg/%s%sS.gpg-agent&quot;,
-214                           locations[index], subdir, *subdir ? &quot;/&quot; : &quot;&quot;);
-215         if (n &gt;= 0 &amp;&amp; (size_t)n &lt; sizeof(path))
-216           pipe = connect_agent_path(path);
-217         if (pipe != INVALID_SOCKET_VALUE)
-218           break;
-219       }
-220     }
-221 #endif
-222   }
-223   if (pipe == INVALID_SOCKET_VALUE) {
-224     SET_ERRNO(ERROR_NOT_FOUND, &quot;Cannot connect to the GnuPG agent socket&quot;);
-225     return -1;
-226   }
-227
-228   // Read initial greeting
-229   char response[GPG_AGENT_MAX_RESPONSE];
-230   if (read_agent_line(pipe, response, sizeof(response), NULL) != 0) {
-231     log_error(&quot;Failed to read GPG agent greeting&quot;);
-232     socket_close(pipe);
-233     return -1;
-234   }
-235
-236   if (!is_ok_response(response)) {
-237     log_error(&quot;Unexpected GPG agent greeting: %s&quot;, response);
-238     socket_close(pipe);
-239     return -1;
-240   }
-241
-242   log_debug(&quot;Connected to GPG agent successfully&quot;);
-243
-244   return (intptr_t)pipe;
-245 }</pre>
+          <pre>246                                  {
+247   const char *explicit_socket = SAFE_GETENV(&quot;ASCII_CHAT_GPG_AGENT_SOCKET&quot;);
+248   socket_t pipe = INVALID_SOCKET_VALUE;
+249   if (explicit_socket &amp;&amp; *explicit_socket) {
+250     pipe = connect_agent_path(explicit_socket);
+251   } else {
+252     char home[PLATFORM_MAX_PATH_LENGTH];
+253     char path[PLATFORM_MAX_PATH_LENGTH];
+254     if (openpgp_gnupg_home(home, sizeof(home)) != ASCIICHAT_OK)
+255       return -1;
+256     int n = safe_snprintf(path, sizeof(path), &quot;%s/S.gpg-agent&quot;, home);
+257     if (n &gt;= 0 &amp;&amp; (size_t)n &lt; sizeof(path))
+258       pipe = connect_agent_path(path);
+259
+260 #ifdef _WIN32
+261     if (pipe == INVALID_SOCKET_VALUE)
+262       pipe = connect_windows_agent_runtime(home);
+263 #else
+264     if (pipe == INVALID_SOCKET_VALUE) {
+265       char canonical[PLATFORM_MAX_PATH_LENGTH];
+266       const char *resolved = realpath(home, canonical);
+267       char suffix[27];
+268       gnupg_socket_suffix(resolved ? resolved : home, 15, suffix);
+269       char run[64];
+270       safe_snprintf(run, sizeof(run), &quot;/run/user/%lu&quot;, (unsigned long)getuid());
+271       char alt_run[64];
+272       safe_snprintf(alt_run, sizeof(alt_run), &quot;/var/run/user/%lu&quot;,
+273                     (unsigned long)getuid());
+274       const char *locations[] = {run, alt_run};
+275       const char *configured_home = SAFE_GETENV(&quot;GNUPGHOME&quot;);
+276       const char *subdir = configured_home &amp;&amp; *configured_home ? suffix : &quot;&quot;;
+277       for (size_t index = 0; index &lt; sizeof(locations) / sizeof(*locations);
+278            index++) {
+279         n = safe_snprintf(path, sizeof(path), &quot;%s/gnupg/%s%sS.gpg-agent&quot;,
+280                           locations[index], subdir, *subdir ? &quot;/&quot; : &quot;&quot;);
+281         if (n &gt;= 0 &amp;&amp; (size_t)n &lt; sizeof(path))
+282           pipe = connect_agent_path(path);
+283         if (pipe != INVALID_SOCKET_VALUE)
+284           break;
+285       }
+286     }
+287 #endif
+288   }
+289   if (pipe == INVALID_SOCKET_VALUE) {
+290     SET_ERRNO(ERROR_NOT_FOUND, &quot;Cannot connect to the GnuPG agent socket&quot;);
+291     return -1;
+292   }
+293
+294   // Read initial greeting
+295   char response[GPG_AGENT_MAX_RESPONSE];
+296   if (read_agent_line(pipe, response, sizeof(response), NULL) != 0) {
+297     log_error(&quot;Failed to read GPG agent greeting&quot;);
+298     socket_close(pipe);
+299     return -1;
+300   }
+301
+302   if (!is_ok_response(response)) {
+303     log_error(&quot;Unexpected GPG agent greeting: %s&quot;, response);
+304     socket_close(pipe);
+305     return -1;
+306   }
+307
+308   log_debug(&quot;Connected to GPG agent successfully&quot;);
+309
+310   return (intptr_t)pipe;
+311 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -11406,15 +11448,15 @@ w = rol(w, 30);</pre>
             leaks.
           </div>
           <p class="Pp">
-            Definition at line <b>247</b> of file <b>agent.c</b>.
+            Definition at line <b>313</b> of file <b>agent.c</b>.
           </p>
-          <pre>247                                                   {
-248   if (handle_as_int &lt; 0) {
-249     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid GnuPG agent socket&quot;);
-250     return;
-251   }
-252   socket_close((socket_t)handle_as_int);
-253 }</pre>
+          <pre>313                                                   {
+314   if (handle_as_int &lt; 0) {
+315     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid GnuPG agent socket&quot;);
+316     return;
+317   }
+318   socket_close((socket_t)handle_as_int);
+319 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -11468,16 +11510,16 @@ w = rol(w, 30);</pre>
             running, its endpoint is missing, or permissions prevent access.
           </div>
           <p class="Pp">
-            Definition at line <b>429</b> of file <b>agent.c</b>.
+            Definition at line <b>495</b> of file <b>agent.c</b>.
           </p>
-          <pre>429                                   {
-430   intptr_t sock = gpg_agent_connect();
-431   if (sock &lt; 0) {
-432     return false;
-433   }
-434   gpg_agent_disconnect(sock);
-435   return true;
-436 }</pre>
+          <pre>495                                   {
+496   intptr_t sock = gpg_agent_connect();
+497   if (sock &lt; 0) {
+498     return false;
+499   }
+500   gpg_agent_disconnect(sock);
+501   return true;
+502 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -11560,178 +11602,178 @@ w = rol(w, 30);</pre>
             accordingly.
           </div>
           <p class="Pp">
-            Definition at line <b>255</b> of file <b>agent.c</b>.
+            Definition at line <b>321</b> of file <b>agent.c</b>.
           </p>
-          <pre>258                                                             {
-259   if (handle_as_int &lt; 0 || !keygrip || strlen(keygrip) != 40 ||
-260       strspn(keygrip, &quot;0123456789abcdefABCDEF&quot;) != 40 || !message ||
-261       !message_len || !signature_out || !signature_len_out)
-262     return SET_ERRNO(
-263         ERROR_INVALID_PARAM,
-264         &quot;Invalid GnuPG socket, keygrip, message, or signature output&quot;);
-265
-266   socket_t handle = (socket_t)handle_as_int;
-267   char response[GPG_AGENT_MAX_RESPONSE];
-268
-269   // 1. Set the key to use (SIGKEY command)
-270   char sigkey_cmd[CRYPTO_GPG_AGENT_SIGKEY_CMD_BUFFER_SIZE];
-271   safe_snprintf(sigkey_cmd, sizeof(sigkey_cmd), &quot;SIGKEY %s&quot;, keygrip);
-272   if (send_agent_command(handle, sigkey_cmd) != 0) {
-273     return SET_ERRNO(ERROR_CRYPTO, &quot;Failed to send SIGKEY command&quot;);
-274   }
-275
-276   if (read_agent_line(handle, response, sizeof(response), NULL) != 0) {
-277     return SET_ERRNO(ERROR_CRYPTO, &quot;Failed to read SIGKEY response&quot;);
-278   }
-279
-280   if (!is_ok_response(response)) {
-281     return SET_ERRNO(ERROR_CRYPTO, &quot;SIGKEY failed: %s&quot;, response);
-282   }
-283
-284   // 2. For EdDSA/Ed25519, GPG agent requires SETHASH with a hash algorithm
-285   // GPG agent doesn't support --inquire for SETHASH - the command syntax is:
-286   //   SETHASH (--hash=&lt;name&gt;)|(&lt;algonumber&gt;) &lt;hexstring&gt;
-287   // For Ed25519, we hash the message with SHA512 (algo 10) first
-288
-289   // Hash the message with SHA512 using libsodium
-290   uint8_t hash[crypto_hash_sha512_BYTES];
-291   crypto_hash_sha512(hash, message, message_len);
-292
-293   // Build SETHASH command with SHA512 hash (algo 10)
-294   // Format: &quot;SETHASH 10 &lt;128 hex chars for 64-byte SHA512 hash&gt;&quot;
-295   char sethash_cmd[CRYPTO_GPG_AGENT_SETHASH_CMD_BUFFER_SIZE];
-296   int offset = safe_snprintf(sethash_cmd, sizeof(sethash_cmd), &quot;SETHASH 10 &quot;);
-297   for (size_t i = 0; i &lt; crypto_hash_sha512_BYTES; i++) {
-298     offset +=
-299         safe_snprintf(sethash_cmd + offset,
-300                       sizeof(sethash_cmd) - (size_t)offset, &quot;%02X&quot;, hash[i]);
-301   }
-302
-303   log_debug(&quot;Sending SETHASH command with SHA512 hash&quot;);
-304   if (send_agent_command(handle, sethash_cmd) != 0) {
-305     return SET_ERRNO(ERROR_CRYPTO, &quot;Failed to send SETHASH command&quot;);
-306   }
-307
-308   // Read SETHASH response
-309   if (read_agent_line(handle, response, sizeof(response), NULL) != 0) {
-310     return SET_ERRNO(ERROR_CRYPTO, &quot;Failed to read SETHASH response&quot;);
-311   }
-312
-313   if (!is_ok_response(response)) {
-314     return SET_ERRNO(ERROR_CRYPTO, &quot;SETHASH failed: %s&quot;, response);
-315   }
-316
-317   // 3. Request signature using PKSIGN
-318   if (send_agent_command(handle, &quot;PKSIGN&quot;) != 0) {
-319     return SET_ERRNO(ERROR_CRYPTO, &quot;Failed to send PKSIGN command&quot;);
-320   }
-321
-322   // Read status lines before the signature data. ERR ends the command.
-323   bool found_data = false;
-324   size_t response_len = 0;
-325   for (int attempts = 0; attempts &lt; 20; attempts++) {
-326     if (read_agent_line(handle, response, sizeof(response), &amp;response_len) !=
-327         0) {
-328       return SET_ERRNO(ERROR_CRYPTO, &quot;Failed to read PKSIGN response&quot;);
-329     }
-330
-331     log_debug(&quot;PKSIGN response line %d (%zu bytes)&quot;, attempts + 1,
-332               response_len);
-333
-334     // Skip status lines (S INQUIRE_MAXLEN, etc)
-335     if (response[0] == 'S' &amp;&amp; response[1] == ' ') {
-336       log_debug(&quot;Skipping PKSIGN status line: %s&quot;, response);
-337       continue;
-338     }
-339
-340     if (strncmp(response, &quot;ERR&quot;, 3) == 0)
-341       return SET_ERRNO(ERROR_CRYPTO, &quot;GnuPG agent rejected signing: %s&quot;,
-342                        response);
-343
-344     // Check if it's a data line (D followed by space)
-345     if (response[0] == 'D' &amp;&amp; response[1] == ' ') {
-346       log_debug(&quot;Found signature data line&quot;);
-347       found_data = true;
-348       break;
-349     }
-350
-351     // Check for OK (success without data would be unexpected)
-352     if (strncmp(response, &quot;OK&quot;, 2) == 0) {
-353       return SET_ERRNO(ERROR_INVALID_SIGNATURE,
-354                        &quot;GnuPG agent returned no signature data&quot;);
-355     }
-356
-357     // Check if GPG agent is sending another INQUIRE (shouldn't happen)
-358     if (strncmp(response, &quot;INQUIRE&quot;, 7) == 0) {
-359       return SET_ERRNO(ERROR_CRYPTO, &quot;Unexpected INQUIRE after PKSIGN: %s&quot;,
-360                        response);
-361     }
-362
-363     // Unknown response type
-364     log_warn(&quot;Unexpected PKSIGN response (attempt %d): %s&quot;, attempts + 1,
-365              response);
-366   }
-367
-368   if (!found_data) {
-369     return SET_ERRNO(ERROR_CRYPTO,
-370                      &quot;Expected D line from PKSIGN after %d attempts&quot;, 20);
-371   }
-372
-373   // Assuan escapes binary bytes as %HH. Decode before reading canonical
-374   // S-expression fields.
-375   uint8_t decoded[GPG_AGENT_MAX_RESPONSE];
-376   size_t decoded_len = 0;
-377   for (size_t input = 2; input &lt; response_len; ++input) {
-378     if (decoded_len == sizeof(decoded)) {
-379       return SET_ERRNO(ERROR_CRYPTO,
-380                        &quot;GPG agent signature response exceeds buffer&quot;);
-381     }
-382     if (response[input] == '%') {
-383       if (response_len - input &lt; 3 ||
-384           !isxdigit((unsigned char)response[input + 1]) ||
-385           !isxdigit((unsigned char)response[input + 2])) {
-386         return SET_ERRNO(ERROR_CRYPTO,
-387                          &quot;Invalid percent escape in GPG agent signature&quot;);
-388       }
-389       char hex[3] = {response[input + 1], response[input + 2], 0};
-390       decoded[decoded_len++] = (uint8_t)strtoul(hex, NULL, 16);
-391       input += 2;
-392     } else {
-393       decoded[decoded_len++] = (uint8_t)response[input];
-394     }
-395   }
-396   static const char prefix[] = &quot;(7:sig-val(5:eddsa(1:r32:&quot;;
-397   static const char separator[] = &quot;)(1:s32:&quot;;
-398   static const char suffix[] = &quot;)))&quot;;
-399   const size_t prefix_len = sizeof(prefix) - 1;
-400   const size_t separator_len = sizeof(separator) - 1;
-401   const size_t expected_len =
-402       prefix_len + 32 + separator_len + 32 + sizeof(suffix) - 1;
-403   if (decoded_len != expected_len || memcmp(decoded, prefix, prefix_len) != 0 ||
-404       memcmp(decoded + prefix_len + 32, separator, separator_len) != 0 ||
-405       memcmp(decoded + expected_len - (sizeof(suffix) - 1), suffix,
-406              sizeof(suffix) - 1) != 0) {
-407     return SET_ERRNO(ERROR_CRYPTO,
-408                      &quot;Invalid Ed25519 signature S-expression from GPG agent&quot;);
-409   }
-410   // Read final OK
-411   if (read_agent_line(handle, response, sizeof(response), &amp;response_len) != 0) {
-412     return SET_ERRNO(ERROR_CRYPTO, &quot;Failed to read final PKSIGN response&quot;);
-413   }
-414
-415   if (!is_ok_response(response)) {
-416     return SET_ERRNO(ERROR_CRYPTO, &quot;PKSIGN final response not OK: %s&quot;,
-417                      response);
-418   }
-419
-420   memcpy(signature_out, decoded + prefix_len, ED25519_SIGNATURE_PART_SIZE);
-421   memcpy(signature_out + ED25519_SIGNATURE_PART_SIZE,
-422          decoded + prefix_len + 32 + separator_len,
-423          ED25519_SIGNATURE_PART_SIZE);
-424   *signature_len_out = ED25519_SIGNATURE_SIZE;
-425
-426   return ASCIICHAT_OK;
-427 }</pre>
+          <pre>324                                                             {
+325   if (handle_as_int &lt; 0 || !keygrip || strlen(keygrip) != 40 ||
+326       strspn(keygrip, &quot;0123456789abcdefABCDEF&quot;) != 40 || !message ||
+327       !message_len || !signature_out || !signature_len_out)
+328     return SET_ERRNO(
+329         ERROR_INVALID_PARAM,
+330         &quot;Invalid GnuPG socket, keygrip, message, or signature output&quot;);
+331
+332   socket_t handle = (socket_t)handle_as_int;
+333   char response[GPG_AGENT_MAX_RESPONSE];
+334
+335   // 1. Set the key to use (SIGKEY command)
+336   char sigkey_cmd[CRYPTO_GPG_AGENT_SIGKEY_CMD_BUFFER_SIZE];
+337   safe_snprintf(sigkey_cmd, sizeof(sigkey_cmd), &quot;SIGKEY %s&quot;, keygrip);
+338   if (send_agent_command(handle, sigkey_cmd) != 0) {
+339     return SET_ERRNO(ERROR_CRYPTO, &quot;Failed to send SIGKEY command&quot;);
+340   }
+341
+342   if (read_agent_line(handle, response, sizeof(response), NULL) != 0) {
+343     return SET_ERRNO(ERROR_CRYPTO, &quot;Failed to read SIGKEY response&quot;);
+344   }
+345
+346   if (!is_ok_response(response)) {
+347     return SET_ERRNO(ERROR_CRYPTO, &quot;SIGKEY failed: %s&quot;, response);
+348   }
+349
+350   // 2. For EdDSA/Ed25519, GPG agent requires SETHASH with a hash algorithm
+351   // GPG agent doesn't support --inquire for SETHASH - the command syntax is:
+352   //   SETHASH (--hash=&lt;name&gt;)|(&lt;algonumber&gt;) &lt;hexstring&gt;
+353   // For Ed25519, we hash the message with SHA512 (algo 10) first
+354
+355   // Hash the message with SHA512 using libsodium
+356   uint8_t hash[crypto_hash_sha512_BYTES];
+357   crypto_hash_sha512(hash, message, message_len);
+358
+359   // Build SETHASH command with SHA512 hash (algo 10)
+360   // Format: &quot;SETHASH 10 &lt;128 hex chars for 64-byte SHA512 hash&gt;&quot;
+361   char sethash_cmd[CRYPTO_GPG_AGENT_SETHASH_CMD_BUFFER_SIZE];
+362   int offset = safe_snprintf(sethash_cmd, sizeof(sethash_cmd), &quot;SETHASH 10 &quot;);
+363   for (size_t i = 0; i &lt; crypto_hash_sha512_BYTES; i++) {
+364     offset +=
+365         safe_snprintf(sethash_cmd + offset,
+366                       sizeof(sethash_cmd) - (size_t)offset, &quot;%02X&quot;, hash[i]);
+367   }
+368
+369   log_debug(&quot;Sending SETHASH command with SHA512 hash&quot;);
+370   if (send_agent_command(handle, sethash_cmd) != 0) {
+371     return SET_ERRNO(ERROR_CRYPTO, &quot;Failed to send SETHASH command&quot;);
+372   }
+373
+374   // Read SETHASH response
+375   if (read_agent_line(handle, response, sizeof(response), NULL) != 0) {
+376     return SET_ERRNO(ERROR_CRYPTO, &quot;Failed to read SETHASH response&quot;);
+377   }
+378
+379   if (!is_ok_response(response)) {
+380     return SET_ERRNO(ERROR_CRYPTO, &quot;SETHASH failed: %s&quot;, response);
+381   }
+382
+383   // 3. Request signature using PKSIGN
+384   if (send_agent_command(handle, &quot;PKSIGN&quot;) != 0) {
+385     return SET_ERRNO(ERROR_CRYPTO, &quot;Failed to send PKSIGN command&quot;);
+386   }
+387
+388   // Read status lines before the signature data. ERR ends the command.
+389   bool found_data = false;
+390   size_t response_len = 0;
+391   for (int attempts = 0; attempts &lt; 20; attempts++) {
+392     if (read_agent_line(handle, response, sizeof(response), &amp;response_len) !=
+393         0) {
+394       return SET_ERRNO(ERROR_CRYPTO, &quot;Failed to read PKSIGN response&quot;);
+395     }
+396
+397     log_debug(&quot;PKSIGN response line %d (%zu bytes)&quot;, attempts + 1,
+398               response_len);
+399
+400     // Skip status lines (S INQUIRE_MAXLEN, etc)
+401     if (response[0] == 'S' &amp;&amp; response[1] == ' ') {
+402       log_debug(&quot;Skipping PKSIGN status line: %s&quot;, response);
+403       continue;
+404     }
+405
+406     if (strncmp(response, &quot;ERR&quot;, 3) == 0)
+407       return SET_ERRNO(ERROR_CRYPTO, &quot;GnuPG agent rejected signing: %s&quot;,
+408                        response);
+409
+410     // Check if it's a data line (D followed by space)
+411     if (response[0] == 'D' &amp;&amp; response[1] == ' ') {
+412       log_debug(&quot;Found signature data line&quot;);
+413       found_data = true;
+414       break;
+415     }
+416
+417     // Check for OK (success without data would be unexpected)
+418     if (strncmp(response, &quot;OK&quot;, 2) == 0) {
+419       return SET_ERRNO(ERROR_INVALID_SIGNATURE,
+420                        &quot;GnuPG agent returned no signature data&quot;);
+421     }
+422
+423     // Check if GPG agent is sending another INQUIRE (shouldn't happen)
+424     if (strncmp(response, &quot;INQUIRE&quot;, 7) == 0) {
+425       return SET_ERRNO(ERROR_CRYPTO, &quot;Unexpected INQUIRE after PKSIGN: %s&quot;,
+426                        response);
+427     }
+428
+429     // Unknown response type
+430     log_warn(&quot;Unexpected PKSIGN response (attempt %d): %s&quot;, attempts + 1,
+431              response);
+432   }
+433
+434   if (!found_data) {
+435     return SET_ERRNO(ERROR_CRYPTO,
+436                      &quot;Expected D line from PKSIGN after %d attempts&quot;, 20);
+437   }
+438
+439   // Assuan escapes binary bytes as %HH. Decode before reading canonical
+440   // S-expression fields.
+441   uint8_t decoded[GPG_AGENT_MAX_RESPONSE];
+442   size_t decoded_len = 0;
+443   for (size_t input = 2; input &lt; response_len; ++input) {
+444     if (decoded_len == sizeof(decoded)) {
+445       return SET_ERRNO(ERROR_CRYPTO,
+446                        &quot;GPG agent signature response exceeds buffer&quot;);
+447     }
+448     if (response[input] == '%') {
+449       if (response_len - input &lt; 3 ||
+450           !isxdigit((unsigned char)response[input + 1]) ||
+451           !isxdigit((unsigned char)response[input + 2])) {
+452         return SET_ERRNO(ERROR_CRYPTO,
+453                          &quot;Invalid percent escape in GPG agent signature&quot;);
+454       }
+455       char hex[3] = {response[input + 1], response[input + 2], 0};
+456       decoded[decoded_len++] = (uint8_t)strtoul(hex, NULL, 16);
+457       input += 2;
+458     } else {
+459       decoded[decoded_len++] = (uint8_t)response[input];
+460     }
+461   }
+462   static const char prefix[] = &quot;(7:sig-val(5:eddsa(1:r32:&quot;;
+463   static const char separator[] = &quot;)(1:s32:&quot;;
+464   static const char suffix[] = &quot;)))&quot;;
+465   const size_t prefix_len = sizeof(prefix) - 1;
+466   const size_t separator_len = sizeof(separator) - 1;
+467   const size_t expected_len =
+468       prefix_len + 32 + separator_len + 32 + sizeof(suffix) - 1;
+469   if (decoded_len != expected_len || memcmp(decoded, prefix, prefix_len) != 0 ||
+470       memcmp(decoded + prefix_len + 32, separator, separator_len) != 0 ||
+471       memcmp(decoded + expected_len - (sizeof(suffix) - 1), suffix,
+472              sizeof(suffix) - 1) != 0) {
+473     return SET_ERRNO(ERROR_CRYPTO,
+474                      &quot;Invalid Ed25519 signature S-expression from GPG agent&quot;);
+475   }
+476   // Read final OK
+477   if (read_agent_line(handle, response, sizeof(response), &amp;response_len) != 0) {
+478     return SET_ERRNO(ERROR_CRYPTO, &quot;Failed to read final PKSIGN response&quot;);
+479   }
+480
+481   if (!is_ok_response(response)) {
+482     return SET_ERRNO(ERROR_CRYPTO, &quot;PKSIGN final response not OK: %s&quot;,
+483                      response);
+484   }
+485
+486   memcpy(signature_out, decoded + prefix_len, ED25519_SIGNATURE_PART_SIZE);
+487   memcpy(signature_out + ED25519_SIGNATURE_PART_SIZE,
+488          decoded + prefix_len + 32 + separator_len,
+489          ED25519_SIGNATURE_PART_SIZE);
+490   *signature_len_out = ED25519_SIGNATURE_SIZE;
+491
+492   return ASCIICHAT_OK;
+493 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -11752,9 +11794,10 @@ w = rol(w, 30);</pre>
         <section class="Ss">
           <h2 class="Ss"><b>gpg_homedir_t</b> * gpg_homedir_create (void )</h2>
           <p class="Pp">
-            #include &lt;<b>lib/crypto/gpg/homedir.c</b>&gt;<b>Creates a new
-              temporary directory configured for GPG use. The directory is
-              isolated from the user's main GPG keyring.</b>
+            #include &lt;<b>lib/crypto/gpg/homedir.c</b>&gt;<b>Creates a
+              temporary directory and requests owner-only permissions (0700).
+              Each successful call owns a separate directory. The caller decides
+              what files to place there.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Returns</b></p>
@@ -11901,7 +11944,11 @@ w = rol(w, 30);</pre>
               reachable gpg-agent signs with the selected key and supports
               hardware-backed keys. If no agent connection is available, RNP
               unlocks the local software key and libsodium signs the digest. The
-              output contains the 64 raw Ed25519 signature bytes.</b>
+              output contains the 64 raw Ed25519 signature bytes, 32 bytes each
+              for R and S. Protected software keys use
+            </b>ASCII_CHAT_KEY_PASSWORD<b>
+              or the interactive prompt. An agent manages prompts for its own
+              keys.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Parameters</b></p>
@@ -11919,6 +11966,17 @@ w = rol(w, 30);</pre>
           <div class="Bd-indent">
             ASCIICHAT_OK on success, ERROR_INVALID_PARAM for missing or empty
             inputs, or a key, password, or signing error.
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            An agent that accepts the connection but fails the signing request
+            produces ERROR_CRYPTO. Software-key fallback applies when connection
+            fails.
+          </div>
+          <p class="Pp"><b>Warning</b></p>
+          <div class="Bd-indent">
+            Supply the original challenge bytes. The function hashes them
+            internally.
           </div>
           <p class="Pp"><b>See also</b></p>
           <div class="Bd-indent"><b>gpg_verify_detached_ed25519()</b></div>
@@ -11938,7 +11996,9 @@ w = rol(w, 30);</pre>
             >RNP signs the original message using the local Ed25519 signing key
               and SHA-512. For protected software keys, set
             </b>ASCII_CHAT_KEY_PASSWORD<b>
-              or supply the password at an interactive prompt.</b>
+              or supply the password at an interactive prompt. The result is a
+              complete binary detached signature packet. Keep its length with
+              the packet for verification.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Parameters</b></p>
@@ -11955,11 +12015,32 @@ w = rol(w, 30);</pre>
             <br />
             <i>signature_len_out</i> Actual packet length in bytes on success.
           </div>
-          <p class="Pp"><b>Returns</b></p>
+          <p class="Pp"><b>Return values</b></p>
           <div class="Bd-indent">
-            ASCIICHAT_OK on success, ERROR_INVALID_PARAM for missing or empty
-            inputs, ERROR_INVALID_PASSWORD for a rejected password, or a
-            signing/key error.
+            <i></i><b>ASCIICHAT_OK</b><i></i><b>
+              A detached packet was written.</b>
+            <br />
+            <i></i><b>ERROR_INVALID_PARAM</b><i></i><b>
+              A required argument is NULL, the key ID is malformed, or the
+              message is empty.</b>
+            <br />
+            <i></i><b>ERROR_INVALID_PASSWORD</b><i></i><b>
+              The supplied password could not unlock the key.</b>
+            <br />
+            <i></i><b>ERROR_CRYPTO_KEY</b><i></i><b>
+              No usable Ed25519 software signing key was found.</b>
+            <br />
+            <i></i><b>ERROR_CRYPTO</b><i></i><b>
+              RNP could not create the detached signature.</b>
+            <br />
+            <i></i><b>ERROR_BUFFER</b><i></i><b>
+              The resulting signature does not fit the packet buffer.</b>
+          </div>
+          <p class="Pp"><b>Warning</b></p>
+          <div class="Bd-indent">
+            This API has a fixed output capacity. Supply at least
+            GPG_SIGNATURE_PACKET_CAPACITY bytes (512) and use signature_len_out
+            to determine how many bytes to read.
           </div>
           <p class="Pp"><b>See also</b></p>
           <div class="Bd-indent"><b>gpg_verify_signature_with_binary()</b></div>
@@ -12037,7 +12118,10 @@ w = rol(w, 30);</pre>
               usable signing key and verifies the signature over the SHA-512
               digest of the supplied challenge. This is the verification
               counterpart to
-            </b><b>gpg_sign_detached_ed25519()</b><b>.</b>
+            </b><b>gpg_sign_detached_ed25519()</b><b>. The certificate must be
+              in the local public store. Key selection checks Ed25519 signing
+              usage and validity through RNP. The caller chooses which identity
+              to trust.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Parameters</b></p>
@@ -12074,7 +12158,10 @@ w = rol(w, 30);</pre>
             #include &lt;<b
             >include/ascii-chat/crypto/gpg/verification.h</b>&gt;<b>Pass the
               SHA-512 digest as the message to verify an ascii-chat challenge
-              signature with a raw public key.</b>
+              signature with a raw public key. This operation only checks the
+              cryptographic signature. The caller is responsible for
+              establishing trust, expiry, and revocation of the supplied public
+              key.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Parameters</b></p>
@@ -12093,6 +12180,13 @@ w = rol(w, 30);</pre>
             ASCIICHAT_OK on success, ERROR_INVALID_SIGNATURE for a mismatch, or
             ERROR_INVALID_PARAM for missing or empty inputs.
           </div>
+          <p class="Pp"><b>Warning</b></p>
+          <div class="Bd-indent">
+            Provide 32 bytes for the public key and 64 bytes for the signature.
+            This function receives no buffer lengths for those inputs.
+          </div>
+          <p class="Pp"><b>See also</b></p>
+          <div class="Bd-indent"><b>gpg_verify_detached_ed25519()</b></div>
           <p class="Pp">
             Definition at line <b>16</b> of file <b>verification.c</b>.
           </p>
@@ -12130,7 +12224,10 @@ w = rol(w, 30);</pre>
               exactly one valid signature from a usable Ed25519 key in the local
               OpenPGP store. When an expected key is supplied, matches the
               actual signer fingerprint against the selected signing key's
-              fingerprint.</b>
+              fingerprint. A packet can reference an Ed25519 signing subkey.
+              Passing the corresponding primary key identifier selects a signing
+              key under the same rules as
+            </b><b>gpg_get_public_key()</b><b>.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Parameters</b></p>
@@ -12153,6 +12250,12 @@ w = rol(w, 30);</pre>
             ASCIICHAT_OK on success, ERROR_INVALID_SIGNATURE for invalid
             signatures or an unexpected signer, ERROR_INVALID_PARAM for missing
             or out-of-range inputs, or a key/store error.
+          </div>
+          <p class="Pp"><b>Warning</b></p>
+          <div class="Bd-indent">
+            Signature validity alone does not establish the identity of a peer.
+            Supply an independently trusted expected key identifier when
+            authenticating a known peer.
           </div>
           <p class="Pp"><b>See also</b></p>
           <div class="Bd-indent"><b>gpg_sign_with_key()</b></div>
@@ -12311,55 +12414,140 @@ w = rol(w, 30);</pre>
             <b>SAFE_FREE()</b>
           </div>
           <p class="Pp">
-            Definition at line <b>47</b> of file <b>openpgp.c</b>.
+            Definition at line <b>49</b> of file <b>openpgp.c</b>.
           </p>
-          <pre>49                                                             {
-50   if (!base64 || !binary_out || !binary_len) {
-51     return SET_ERRNO(ERROR_INVALID_PARAM,
-52                      &quot;Invalid parameters for base64 decode&quot;);
-53   }
-54
-55   // Remove whitespace from base64 input (PGP armor has newlines)
-56   SAFE_MALLOC_DEFER_FREE(clean_base64, base64_len + 1, char *);
-57   char *clean_ptr = clean_base64;
-58   for (size_t i = 0; i &lt; base64_len; i++) {
-59     if (base64[i] != '\n' &amp;&amp; base64[i] != '\r' &amp;&amp; base64[i] != ' ' &amp;&amp;
-60         base64[i] != '\t') {
-61       *clean_ptr++ = base64[i];
-62     }
-63   }
-64   *clean_ptr = '\0';
-65   size_t clean_len = (size_t)(clean_ptr - clean_base64);
-66
-67   // Allocate max possible output size
-68   *binary_out = SAFE_MALLOC(clean_len, uint8_t *);
-69
-70   const char *end;
-71   int result =
-72       sodium_base642bin(*binary_out, clean_len, clean_base64, clean_len, NULL,
-73                         binary_len, &amp;end, sodium_base64_VARIANT_ORIGINAL);
-74
-75   if (result != 0) {
-76     SAFE_FREE(*binary_out);
-77     return SET_ERRNO(ERROR_CRYPTO_KEY,
-78                      &quot;Failed to decode base64 PGP armored data&quot;);
-79   }
-80
-81   return ASCIICHAT_OK;
-82 }</pre>
+          <pre>51                                                             {
+52   if (!base64 || !binary_out || !binary_len || base64_len == SIZE_MAX) {
+53     return SET_ERRNO(ERROR_INVALID_PARAM,
+54                      &quot;Invalid parameters for base64 decode&quot;);
+55   }
+56
+57   // Remove whitespace from base64 input (PGP armor has newlines)
+58   SAFE_MALLOC_DEFER_FREE(clean_base64, base64_len + 1, char *);
+59   if (!clean_base64)
+60     return SET_ERRNO(ERROR_MEMORY, &quot;Cannot allocate OpenPGP base64 buffer&quot;);
+61   char *clean_ptr = clean_base64;
+62   for (size_t i = 0; i &lt; base64_len; i++) {
+63     if (base64[i] != '\n' &amp;&amp; base64[i] != '\r' &amp;&amp; base64[i] != ' ' &amp;&amp;
+64         base64[i] != '\t') {
+65       *clean_ptr++ = base64[i];
+66     }
+67   }
+68   *clean_ptr = '\0';
+69   size_t clean_len = (size_t)(clean_ptr - clean_base64);
+70   if (!clean_len)
+71     return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;OpenPGP armor has no packet data&quot;);
+72
+73   // Allocate max possible output size
+74   *binary_out = SAFE_MALLOC(clean_len, uint8_t *);
+75   if (!*binary_out)
+76     return SET_ERRNO(ERROR_MEMORY, &quot;Cannot allocate OpenPGP packet buffer&quot;);
+77
+78   const char *end;
+79   int result =
+80       sodium_base642bin(*binary_out, clean_len, clean_base64, clean_len, NULL,
+81                         binary_len, &amp;end, sodium_base64_VARIANT_ORIGINAL);
+82
+83   if (result != 0) {
+84     SAFE_FREE(*binary_out);
+85     return SET_ERRNO(ERROR_CRYPTO_KEY,
+86                      &quot;Failed to decode base64 PGP armored data&quot;);
+87   }
+88
+89   return ASCIICHAT_OK;
+90 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>ASCIICHAT_OK</b>, <b>ERROR_CRYPTO_KEY</b>,
-            <b>ERROR_INVALID_PARAM</b>, <b>openpgp_base64_decode()</b>,
-            <b>SAFE_FREE</b>, <b>SAFE_MALLOC</b>, <b>SAFE_MALLOC_DEFER_FREE</b>,
-            and
-            <b>SET_ERRNO</b>.
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_MEMORY</b>,
+            <b>openpgp_base64_decode()</b>, <b>SAFE_FREE</b>, <b
+            >SAFE_MALLOC</b>,
+            <b>SAFE_MALLOC_DEFER_FREE</b>, and <b>SET_ERRNO</b>.
           </p>
           <p class="Pp">
             Referenced by <b>openpgp_base64_decode()</b>,
-            <b>openpgp_parse_armored_pubkey()</b>, and
+            <b>openpgp_decode_public_armor()</b>, and
             <b>openpgp_parse_armored_seckey()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> openpgp_decode_public_armor (const char *
+            armored_text, <b>uint8_t</b> ** binary_out, size_t * binary_len)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/crypto/gpg/openpgp.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>377</b> of file <b>openpgp.c</b>.
+          </p>
+          <pre>379                                                                   {
+380   if (!armored_text || !binary_out || !binary_len)
+381     return SET_ERRNO(ERROR_INVALID_PARAM,
+382                      &quot;Missing OpenPGP armor input or output&quot;);
+383
+384   // Find the BEGIN marker
+385   const char *begin =
+386       strstr(armored_text, &quot;-----BEGIN PGP PUBLIC KEY BLOCK-----&quot;);
+387   if (!begin) {
+388     return SET_ERRNO(ERROR_CRYPTO_KEY,
+389                      &quot;Missing PGP PUBLIC KEY BLOCK BEGIN marker&quot;);
+390   }
+391
+392   // Skip to the end of the BEGIN line
+393   const char *base64_start = strchr(begin, '\n');
+394   if (!base64_start) {
+395     return SET_ERRNO(
+396         ERROR_CRYPTO_KEY,
+397         &quot;Invalid PGP armored format: no newline after BEGIN marker&quot;);
+398   }
+399   base64_start++; // Skip the newline
+400
+401   // Find the END marker
+402   const char *end = strstr(base64_start, &quot;-----END PGP PUBLIC KEY BLOCK-----&quot;);
+403   if (!end) {
+404     return SET_ERRNO(ERROR_CRYPTO_KEY,
+405                      &quot;Missing PGP PUBLIC KEY BLOCK END marker&quot;);
+406   }
+407
+408   // Skip optional armor headers before the encoded payload.
+409   while (base64_start &lt; end) {
+410     const char *next = strchr(base64_start, '\n');
+411     if (!next || next &gt;= end ||
+412         !memchr(base64_start, ':', (size_t)(next - base64_start)))
+413       break;
+414     base64_start = next + 1;
+415   }
+416
+417   // Checksum lines start with '='. Base64 padding stays in the payload.
+418   const char *base64_end = end;
+419   for (const char *line = base64_start; line &lt; end;) {
+420     if (*line == '=') {
+421       base64_end = line;
+422       break;
+423     }
+424     const char *next = strchr(line, '\n');
+425     if (!next || next &gt;= end)
+426       break;
+427     line = next + 1;
+428   }
+429   return openpgp_base64_decode(base64_start,
+430                                (size_t)(base64_end - base64_start), binary_out,
+431                                binary_len);
+432 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_CRYPTO_KEY</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>openpgp_base64_decode()</b>, <b
+            >openpgp_decode_public_armor()</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>openpgp_decode_public_armor()</b>,
+            <b>openpgp_parse_armored_pubkey()</b>, and
+            <b>KeyParserBinding::openpgpMetadata()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -12396,42 +12584,42 @@ w = rol(w, 30);</pre>
           </ul>
           <p class="Pp">RFC 4880 Section 3.2: Multiprecision Integers</p>
           <p class="Pp">
-            Definition at line <b>200</b> of file <b>openpgp.c</b>.
+            Definition at line <b>208</b> of file <b>openpgp.c</b>.
           </p>
-          <pre>201                                                                               {
-202   if (!mpi || !ed25519_pk || mpi_len &lt; 35) {
-203     return SET_ERRNO(
-204         ERROR_INVALID_PARAM,
-205         &quot;Invalid parameters for MPI extraction (need at least 35 bytes)&quot;);
-206   }
-207
-208   // MPI format:
-209   // - 2 bytes: bit count (big-endian)
-210   // - 1 byte: 0x40 prefix (Ed25519 marker)
-211   // - 32 bytes: Ed25519 public key
-212
-213   uint16_t bit_count = ((uint16_t)mpi[0] &lt;&lt; 8) | mpi[1];
-214   log_debug(&quot;MPI bit count: %u&quot;, bit_count);
+          <pre>209                                                                               {
+210   if (!mpi || !ed25519_pk || mpi_len &lt; 35) {
+211     return SET_ERRNO(
+212         ERROR_INVALID_PARAM,
+213         &quot;Invalid parameters for MPI extraction (need at least 35 bytes)&quot;);
+214   }
 215
-216   // Ed25519 with 0x40 prefix is typically 263 bits (0x0107)
-217   if (bit_count &lt; 256 || bit_count &gt; 270) {
-218     return SET_ERRNO(ERROR_CRYPTO_KEY,
-219                      &quot;Unexpected MPI bit count for Ed25519: %u (expected ~263)&quot;,
-220                      bit_count);
-221   }
-222
-223   // Check for 0x40 prefix byte
-224   if (mpi[2] != 0x40) {
-225     return SET_ERRNO(ERROR_CRYPTO_KEY,
-226                      &quot;Missing 0x40 prefix byte in Ed25519 MPI (found 0x%02x)&quot;,
-227                      mpi[2]);
-228   }
-229
-230   // Extract 32-byte Ed25519 public key
-231   memcpy(ed25519_pk, mpi + 3, ED25519_PUBLIC_KEY_SIZE);
-232
-233   return ASCIICHAT_OK;
-234 }</pre>
+216   // MPI format:
+217   // - 2 bytes: bit count (big-endian)
+218   // - 1 byte: 0x40 prefix (Ed25519 marker)
+219   // - 32 bytes: Ed25519 public key
+220
+221   uint16_t bit_count = ((uint16_t)mpi[0] &lt;&lt; 8) | mpi[1];
+222   log_debug(&quot;MPI bit count: %u&quot;, bit_count);
+223
+224   // Ed25519 with 0x40 prefix is typically 263 bits (0x0107)
+225   if (bit_count &lt; 256 || bit_count &gt; 270) {
+226     return SET_ERRNO(ERROR_CRYPTO_KEY,
+227                      &quot;Unexpected MPI bit count for Ed25519: %u (expected ~263)&quot;,
+228                      bit_count);
+229   }
+230
+231   // Check for 0x40 prefix byte
+232   if (mpi[2] != 0x40) {
+233     return SET_ERRNO(ERROR_CRYPTO_KEY,
+234                      &quot;Missing 0x40 prefix byte in Ed25519 MPI (found 0x%02x)&quot;,
+235                      mpi[2]);
+236   }
+237
+238   // Extract 32-byte Ed25519 public key
+239   memcpy(ed25519_pk, mpi + 3, ED25519_PUBLIC_KEY_SIZE);
+240
+241   return ASCIICHAT_OK;
+242 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -12494,83 +12682,28 @@ yqG5PFO0MmFzY2lpLWNoYXQgRGlzY292ZXJ5IFNlcnZpY2UgPGFjZHNAYXNjaWkt
 -----END PGP PUBLIC KEY BLOCK-----
 </pre>
           <p class="Pp">
-            Definition at line <b>370</b> of file <b>openpgp.c</b>.
+            Definition at line <b>500</b> of file <b>openpgp.c</b>.
           </p>
-          <pre>371                                                                           {
-372   if (!armored_text || !ed25519_pk) {
-373     return SET_ERRNO(ERROR_INVALID_PARAM,
-374                      &quot;Invalid parameters for armored pubkey parsing&quot;);
-375   }
-376
-377   // Find the BEGIN marker
-378   const char *begin =
-379       strstr(armored_text, &quot;-----BEGIN PGP PUBLIC KEY BLOCK-----&quot;);
-380   if (!begin) {
-381     return SET_ERRNO(ERROR_CRYPTO_KEY,
-382                      &quot;Missing PGP PUBLIC KEY BLOCK BEGIN marker&quot;);
-383   }
-384
-385   // Skip to the end of the BEGIN line
-386   const char *base64_start = strchr(begin, '\n');
-387   if (!base64_start) {
-388     return SET_ERRNO(
-389         ERROR_CRYPTO_KEY,
-390         &quot;Invalid PGP armored format: no newline after BEGIN marker&quot;);
-391   }
-392   base64_start++; // Skip the newline
-393
-394   // Find the END marker
-395   const char *end = strstr(base64_start, &quot;-----END PGP PUBLIC KEY BLOCK-----&quot;);
-396   if (!end) {
-397     return SET_ERRNO(ERROR_CRYPTO_KEY,
-398                      &quot;Missing PGP PUBLIC KEY BLOCK END marker&quot;);
-399   }
-400
-401   // Find the checksum line (starts with '=') and exclude it
-402   const char *base64_end = end;
-403   const char *checksum = base64_end;
-404   while (checksum &gt; base64_start &amp;&amp; *checksum != '=') {
-405     checksum--;
-406   }
-407   if (*checksum == '=') {
-408     // Move back to before the checksum line
-409     while (checksum &gt; base64_start &amp;&amp;
-410            (checksum[-1] == '\n' || checksum[-1] == '\r')) {
-411       checksum--;
-412     }
-413     base64_end = checksum;
-414   }
-415
-416   size_t base64_len = (size_t)(base64_end - base64_start);
-417
-418   log_debug(&quot;Extracting base64 data from PGP armor (%zu bytes)&quot;, base64_len);
-419
-420   // Decode base64 to binary OpenPGP packets
-421   uint8_t *binary_data;
-422   size_t binary_len;
-423   asciichat_error_t decode_result = openpgp_base64_decode(
-424       base64_start, base64_len, &amp;binary_data, &amp;binary_len);
-425   if (decode_result != ASCIICHAT_OK) {
-426     return decode_result;
-427   }
-428
-429   defer(SAFE_FREE(binary_data));
-430   log_debug(&quot;Decoded %zu bytes of OpenPGP packet data&quot;, binary_len);
-431
-432   asciichat_error_t result =
-433       openpgp_parse_binary_pubkey(binary_data, binary_len, ed25519_pk);
-434   return result;
-435 }</pre>
+          <pre>501                                                                           {
+502   if (!ed25519_pk)
+503     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Missing OpenPGP public key output&quot;);
+504   uint8_t *binary_data = NULL;
+505   size_t binary_len = 0;
+506   defer(SAFE_FREE(binary_data));
+507   asciichat_error_t rc =
+508       openpgp_decode_public_armor(armored_text, &amp;binary_data, &amp;binary_len);
+509   return rc == ASCIICHAT_OK
+510              ? openpgp_parse_binary_pubkey(binary_data, binary_len, ed25519_pk)
+511              : rc;
+512 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>ASCIICHAT_OK</b>, <b>ED25519_PUBLIC_KEY_SIZE</b>,
-            <b>ERROR_CRYPTO_KEY</b>, <b>ERROR_INVALID_PARAM</b>, <b
-            >log_debug</b>,
-            <b>openpgp_base64_decode()</b>, <b
-            >openpgp_parse_armored_pubkey()</b>,
-            <b>openpgp_parse_binary_pubkey()</b>, <b>SAFE_FREE</b>, and
-            <b>SET_ERRNO</b>.
+            <b>ERROR_INVALID_PARAM</b>, <b>openpgp_decode_public_armor()</b>,
+            <b>openpgp_parse_armored_pubkey()</b>, <b
+            >openpgp_parse_binary_pubkey()</b>,
+            <b>SAFE_FREE</b>, and <b>SET_ERRNO</b>.
           </p>
           <p class="Pp">
             Referenced by <b>browser_client_parse_gpg_public_key()</b>,
@@ -12617,7 +12750,9 @@ yqG5PFO0MmFzY2lpLWNoYXQgRGlzY292ZXJ5IFNlcnZpY2UgPGFjZHNAYXNjaWkt
             Only supports Ed25519 keys (algorithm 22)
             <p class="Pp"></p>
             <p class="Pp">
-              Only supports unencrypted secret keys (S2K usage = 0)
+              The portable path supports unencrypted secret keys (S2K usage =
+              0). Native builds pass protected keys to RNP, using
+              ASCII_CHAT_KEY_PASSWORD or an interactive prompt.
             </p>
             <p class="Pp"></p>
             <p class="Pp">
@@ -12635,136 +12770,136 @@ yqG5PFMAAQDm8...
 -----END PGP PRIVATE KEY BLOCK-----
 </pre>
           <p class="Pp">
-            Definition at line <b>611</b> of file <b>openpgp.c</b>.
+            Definition at line <b>688</b> of file <b>openpgp.c</b>.
           </p>
-          <pre>613                                                                     {
-614   if (!armored_text || !ed25519_pk || !ed25519_sk) {
-615     return SET_ERRNO(ERROR_INVALID_PARAM,
-616                      &quot;Invalid parameters for armored seckey parsing&quot;);
-617   }
-618
-619   // Find the BEGIN marker (try both &quot;PRIVATE KEY&quot; and &quot;SECRET KEY&quot; formats)
-620   const char *begin =
-621       strstr(armored_text, &quot;-----BEGIN PGP PRIVATE KEY BLOCK-----&quot;);
-622   if (!begin) {
-623     begin = strstr(armored_text, &quot;-----BEGIN PGP SECRET KEY BLOCK-----&quot;);
-624   }
-625   if (!begin) {
-626     return SET_ERRNO(ERROR_CRYPTO_KEY,
-627                      &quot;Missing PGP PRIVATE/SECRET KEY BLOCK BEGIN marker&quot;);
-628   }
-629
-630   // Skip to the end of the BEGIN line
-631   const char *base64_start = strchr(begin, '\n');
-632   if (!base64_start) {
-633     return SET_ERRNO(
-634         ERROR_CRYPTO_KEY,
-635         &quot;Invalid PGP armored format: no newline after BEGIN marker&quot;);
-636   }
-637   base64_start++; // Skip the newline
-638
-639   // Find the END marker (try both formats)
-640   const char *end = strstr(base64_start, &quot;-----END PGP PRIVATE KEY BLOCK-----&quot;);
-641   if (!end) {
-642     end = strstr(base64_start, &quot;-----END PGP SECRET KEY BLOCK-----&quot;);
-643   }
-644   if (!end) {
-645     return SET_ERRNO(ERROR_CRYPTO_KEY,
-646                      &quot;Missing PGP PRIVATE/SECRET KEY BLOCK END marker&quot;);
-647   }
-648
-649   // Find the checksum line (starts with '=') and exclude it
-650   const char *base64_end = end;
-651   const char *checksum = base64_end;
-652   while (checksum &gt; base64_start &amp;&amp; *checksum != '=') {
-653     checksum--;
-654   }
-655   if (*checksum == '=') {
-656     // Move back to before the checksum line
-657     while (checksum &gt; base64_start &amp;&amp;
-658            (checksum[-1] == '\n' || checksum[-1] == '\r')) {
-659       checksum--;
-660     }
-661     base64_end = checksum;
-662   }
-663
-664   size_t base64_len = (size_t)(base64_end - base64_start);
-665
-666   log_debug(&quot;Extracting base64 data from PGP secret key armor (%zu bytes)&quot;,
-667             base64_len);
-668
-669   // Decode base64 to binary OpenPGP packets
-670   uint8_t *binary_data;
-671   size_t binary_len;
-672   asciichat_error_t decode_result = openpgp_base64_decode(
-673       base64_start, base64_len, &amp;binary_data, &amp;binary_len);
-674   if (decode_result != ASCIICHAT_OK) {
-675     return decode_result;
-676   }
-677
-678   defer({
-679     sodium_memzero(binary_data, binary_len);
-680     SAFE_FREE(binary_data);
-681   });
-682
-683   // Parse OpenPGP packets to find the secret key packet (tag 5)
-684   size_t offset = 0;
-685   bool found_seckey = false;
-686
-687   while (offset &lt; binary_len) {
-688     openpgp_packet_header_t header;
-689     asciichat_error_t header_result = openpgp_parse_packet_header(
-690         binary_data + offset, binary_len - offset, &amp;header);
-691     if (header_result != ASCIICHAT_OK) {
-692       return header_result;
-693     }
-694
-695     log_debug(&quot;Packet at offset %zu: tag=%u, length=%zu&quot;, offset, header.tag,
-696               header.length);
-697
-698     // Check if this is a secret key packet (tag 5)
-699     if (header.tag == OPENPGP_TAG_SECRET_KEY) {
-700       openpgp_secret_key_t seckey;
-701       asciichat_error_t parse_result = openpgp_parse_secret_key_packet(
-702           binary_data + offset + header.header_len, header.length, &amp;seckey);
-703
-704       if (parse_result == ASCIICHAT_OK) {
-705         // Check if key is encrypted
-706         if (seckey.is_encrypted) {
-707 #ifdef EMSCRIPTEN_BUILD
-708           return SET_ERRNO(ERROR_NOT_SUPPORTED,
-709                            &quot;Encrypted OpenPGP private keys are not supported &quot;
-710                            &quot;in the browser; use an unencrypted key&quot;);
-711 #else
-712           return openpgp_import_secret(binary_data, binary_len, ed25519_pk,
-713                                        ed25519_sk);
-714 #endif
-715         }
-716
-717         // Unencrypted key - extract directly
-718         memcpy(ed25519_pk, seckey.pubkey, ED25519_PUBLIC_KEY_SIZE);
-719         memcpy(ed25519_sk, seckey.seckey, ED25519_SEED_SIZE);
-720         found_seckey = true;
-721         log_debug(
-722             &quot;Extracted Ed25519 keypair from OpenPGP armored secret key block&quot;);
-723         break;
-724       } else {
-725         // Not an Ed25519 key, try next packet
-726         log_debug(&quot;Skipping non-Ed25519 secret key packet&quot;);
-727       }
-728     }
-729
-730     // Move to next packet
-731     offset += header.header_len + header.length;
-732   }
-733
-734   if (!found_seckey) {
-735     return SET_ERRNO(ERROR_CRYPTO_KEY,
-736                      &quot;No Ed25519 secret key found in PGP armored block&quot;);
-737   }
-738
-739   return ASCIICHAT_OK;
-740 }</pre>
+          <pre>690                                                                     {
+691   if (!armored_text || !ed25519_pk || !ed25519_sk) {
+692     return SET_ERRNO(ERROR_INVALID_PARAM,
+693                      &quot;Invalid parameters for armored seckey parsing&quot;);
+694   }
+695
+696   // Find the BEGIN marker (try both &quot;PRIVATE KEY&quot; and &quot;SECRET KEY&quot; formats)
+697   const char *begin =
+698       strstr(armored_text, &quot;-----BEGIN PGP PRIVATE KEY BLOCK-----&quot;);
+699   if (!begin) {
+700     begin = strstr(armored_text, &quot;-----BEGIN PGP SECRET KEY BLOCK-----&quot;);
+701   }
+702   if (!begin) {
+703     return SET_ERRNO(ERROR_CRYPTO_KEY,
+704                      &quot;Missing PGP PRIVATE/SECRET KEY BLOCK BEGIN marker&quot;);
+705   }
+706
+707   // Skip to the end of the BEGIN line
+708   const char *base64_start = strchr(begin, '\n');
+709   if (!base64_start) {
+710     return SET_ERRNO(
+711         ERROR_CRYPTO_KEY,
+712         &quot;Invalid PGP armored format: no newline after BEGIN marker&quot;);
+713   }
+714   base64_start++; // Skip the newline
+715
+716   // Find the END marker (try both formats)
+717   const char *end = strstr(base64_start, &quot;-----END PGP PRIVATE KEY BLOCK-----&quot;);
+718   if (!end) {
+719     end = strstr(base64_start, &quot;-----END PGP SECRET KEY BLOCK-----&quot;);
+720   }
+721   if (!end) {
+722     return SET_ERRNO(ERROR_CRYPTO_KEY,
+723                      &quot;Missing PGP PRIVATE/SECRET KEY BLOCK END marker&quot;);
+724   }
+725
+726   // Find the checksum line (starts with '=') and exclude it
+727   const char *base64_end = end;
+728   const char *checksum = base64_end;
+729   while (checksum &gt; base64_start &amp;&amp; *checksum != '=') {
+730     checksum--;
+731   }
+732   if (*checksum == '=') {
+733     // Move back to before the checksum line
+734     while (checksum &gt; base64_start &amp;&amp;
+735            (checksum[-1] == '\n' || checksum[-1] == '\r')) {
+736       checksum--;
+737     }
+738     base64_end = checksum;
+739   }
+740
+741   size_t base64_len = (size_t)(base64_end - base64_start);
+742
+743   log_debug(&quot;Extracting base64 data from PGP secret key armor (%zu bytes)&quot;,
+744             base64_len);
+745
+746   // Decode base64 to binary OpenPGP packets
+747   uint8_t *binary_data;
+748   size_t binary_len;
+749   asciichat_error_t decode_result = openpgp_base64_decode(
+750       base64_start, base64_len, &amp;binary_data, &amp;binary_len);
+751   if (decode_result != ASCIICHAT_OK) {
+752     return decode_result;
+753   }
+754
+755   defer({
+756     sodium_memzero(binary_data, binary_len);
+757     SAFE_FREE(binary_data);
+758   });
+759
+760   // Parse OpenPGP packets to find the secret key packet (tag 5)
+761   size_t offset = 0;
+762   bool found_seckey = false;
+763
+764   while (offset &lt; binary_len) {
+765     openpgp_packet_header_t header;
+766     asciichat_error_t header_result = openpgp_parse_packet_header(
+767         binary_data + offset, binary_len - offset, &amp;header);
+768     if (header_result != ASCIICHAT_OK) {
+769       return header_result;
+770     }
+771
+772     log_debug(&quot;Packet at offset %zu: tag=%u, length=%zu&quot;, offset, header.tag,
+773               header.length);
+774
+775     // Check if this is a secret key packet (tag 5)
+776     if (header.tag == OPENPGP_TAG_SECRET_KEY) {
+777       openpgp_secret_key_t seckey;
+778       asciichat_error_t parse_result = openpgp_parse_secret_key_packet(
+779           binary_data + offset + header.header_len, header.length, &amp;seckey);
+780
+781       if (parse_result == ASCIICHAT_OK) {
+782         // Check if key is encrypted
+783         if (seckey.is_encrypted) {
+784 #ifdef EMSCRIPTEN_BUILD
+785           return SET_ERRNO(ERROR_NOT_SUPPORTED,
+786                            &quot;Encrypted OpenPGP private keys are not supported &quot;
+787                            &quot;in the browser; use an unencrypted key&quot;);
+788 #else
+789           return openpgp_import_secret(binary_data, binary_len, ed25519_pk,
+790                                        ed25519_sk);
+791 #endif
+792         }
+793
+794         // Unencrypted key - extract directly
+795         memcpy(ed25519_pk, seckey.pubkey, ED25519_PUBLIC_KEY_SIZE);
+796         memcpy(ed25519_sk, seckey.seckey, ED25519_SEED_SIZE);
+797         found_seckey = true;
+798         log_debug(
+799             &quot;Extracted Ed25519 keypair from OpenPGP armored secret key block&quot;);
+800         break;
+801       } else {
+802         // Not an Ed25519 key, try next packet
+803         log_debug(&quot;Skipping non-Ed25519 secret key packet&quot;);
+804       }
+805     }
+806
+807     // Move to next packet
+808     offset += header.header_len + header.length;
+809   }
+810
+811   if (!found_seckey) {
+812     return SET_ERRNO(ERROR_CRYPTO_KEY,
+813                      &quot;No Ed25519 secret key found in PGP armored block&quot;);
+814   }
+815
+816   return ASCIICHAT_OK;
+817 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -12801,41 +12936,41 @@ yqG5PFMAAQDm8...
               OpenPGP public-key packet stream and extract its Ed25519 key.</b>
           </p>
           <p class="Pp">
-            Definition at line <b>334</b> of file <b>openpgp.c</b>.
+            Definition at line <b>342</b> of file <b>openpgp.c</b>.
           </p>
-          <pre>335                                                                          {
-336   if (!data || data_len == 0 || !ed25519_pk) {
-337     return SET_ERRNO(
-338         ERROR_INVALID_PARAM,
-339         &quot;Invalid parameters for binary OpenPGP public-key parsing&quot;);
-340   }
-341
-342   size_t offset = 0;
-343   while (offset &lt; data_len) {
-344     openpgp_packet_header_t header;
-345     asciichat_error_t result =
-346         openpgp_parse_packet_header(data + offset, data_len - offset, &amp;header);
-347     if (result != ASCIICHAT_OK)
-348       return result;
-349     if (header.header_len &gt; data_len - offset ||
-350         header.length &gt; data_len - offset - header.header_len) {
-351       return SET_ERRNO(ERROR_CRYPTO_KEY,
-352                        &quot;Truncated OpenPGP packet in public key&quot;);
-353     }
-354     if (header.tag == OPENPGP_TAG_PUBLIC_KEY) {
-355       openpgp_public_key_t pubkey;
-356       result = openpgp_parse_public_key_packet(
-357           data + offset + header.header_len, header.length, &amp;pubkey);
-358       if (result == ASCIICHAT_OK) {
-359         memcpy(ed25519_pk, pubkey.pubkey, ED25519_PUBLIC_KEY_SIZE);
-360         return ASCIICHAT_OK;
-361       }
-362     }
-363     offset += header.header_len + header.length;
-364   }
-365   return SET_ERRNO(ERROR_CRYPTO_KEY,
-366                    &quot;No Ed25519 public key found in OpenPGP data&quot;);
-367 }</pre>
+          <pre>343                                                                          {
+344   if (!data || data_len == 0 || !ed25519_pk) {
+345     return SET_ERRNO(
+346         ERROR_INVALID_PARAM,
+347         &quot;Invalid parameters for binary OpenPGP public-key parsing&quot;);
+348   }
+349
+350   size_t offset = 0;
+351   while (offset &lt; data_len) {
+352     openpgp_packet_header_t header;
+353     asciichat_error_t result =
+354         openpgp_parse_packet_header(data + offset, data_len - offset, &amp;header);
+355     if (result != ASCIICHAT_OK)
+356       return result;
+357     if (header.header_len &gt; data_len - offset ||
+358         header.length &gt; data_len - offset - header.header_len) {
+359       return SET_ERRNO(ERROR_CRYPTO_KEY,
+360                        &quot;Truncated OpenPGP packet in public key&quot;);
+361     }
+362     if (header.tag == OPENPGP_TAG_PUBLIC_KEY) {
+363       openpgp_public_key_t pubkey;
+364       result = openpgp_parse_public_key_packet(
+365           data + offset + header.header_len, header.length, &amp;pubkey);
+366       if (result == ASCIICHAT_OK) {
+367         memcpy(ed25519_pk, pubkey.pubkey, ED25519_PUBLIC_KEY_SIZE);
+368         return ASCIICHAT_OK;
+369       }
+370     }
+371     offset += header.header_len + header.length;
+372   }
+373   return SET_ERRNO(ERROR_CRYPTO_KEY,
+374                    &quot;No Ed25519 public key found in OpenPGP data&quot;);
+375 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -12866,55 +13001,57 @@ yqG5PFMAAQDm8...
             ed25519_sk[ED25519_SEED_SIZE])
           </h2>
           <p class="Pp">
-            #include &lt;<b>lib/crypto/gpg/openpgp.c</b>&gt;<b>Parse an
-              unencrypted binary OpenPGP secret-key packet stream.</b>
+            #include &lt;<b>lib/crypto/gpg/openpgp.c</b>&gt;<b>Read a binary
+              OpenPGP Ed25519 secret-key stream. Native builds can unlock
+              protected exports through RNP. The WASM reader accepts unencrypted
+              exports.</b>
           </p>
           <p class="Pp">
-            Definition at line <b>564</b> of file <b>openpgp.c</b>.
+            Definition at line <b>641</b> of file <b>openpgp.c</b>.
           </p>
-          <pre>566                                                                    {
-567   if (!data || data_len == 0 || !ed25519_pk || !ed25519_sk) {
-568     return SET_ERRNO(
-569         ERROR_INVALID_PARAM,
-570         &quot;Invalid parameters for binary OpenPGP secret-key parsing&quot;);
-571   }
-572
-573   size_t offset = 0;
-574   while (offset &lt; data_len) {
-575     openpgp_packet_header_t header;
-576     asciichat_error_t result =
-577         openpgp_parse_packet_header(data + offset, data_len - offset, &amp;header);
-578     if (result != ASCIICHAT_OK)
-579       return result;
-580     if (header.header_len &gt; data_len - offset ||
-581         header.length &gt; data_len - offset - header.header_len) {
-582       return SET_ERRNO(ERROR_CRYPTO_KEY,
-583                        &quot;Truncated OpenPGP packet in secret key&quot;);
-584     }
-585     if (header.tag == OPENPGP_TAG_SECRET_KEY) {
-586       openpgp_secret_key_t seckey;
-587       result = openpgp_parse_secret_key_packet(
-588           data + offset + header.header_len, header.length, &amp;seckey);
-589       if (result == ASCIICHAT_OK) {
-590         if (seckey.is_encrypted) {
-591 #ifdef EMSCRIPTEN_BUILD
-592           return SET_ERRNO(ERROR_NOT_SUPPORTED,
-593                            &quot;Encrypted OpenPGP private keys are not supported &quot;
-594                            &quot;in the browser&quot;);
-595 #else
-596           return openpgp_import_secret(data, data_len, ed25519_pk, ed25519_sk);
-597 #endif
-598         }
-599         memcpy(ed25519_pk, seckey.pubkey, ED25519_PUBLIC_KEY_SIZE);
-600         memcpy(ed25519_sk, seckey.seckey, ED25519_SEED_SIZE);
-601         return ASCIICHAT_OK;
-602       }
-603     }
-604     offset += header.header_len + header.length;
-605   }
-606   return SET_ERRNO(ERROR_CRYPTO_KEY,
-607                    &quot;No unencrypted Ed25519 secret key found in OpenPGP data&quot;);
-608 }</pre>
+          <pre>643                                                                    {
+644   if (!data || data_len == 0 || !ed25519_pk || !ed25519_sk) {
+645     return SET_ERRNO(
+646         ERROR_INVALID_PARAM,
+647         &quot;Invalid parameters for binary OpenPGP secret-key parsing&quot;);
+648   }
+649
+650   size_t offset = 0;
+651   while (offset &lt; data_len) {
+652     openpgp_packet_header_t header;
+653     asciichat_error_t result =
+654         openpgp_parse_packet_header(data + offset, data_len - offset, &amp;header);
+655     if (result != ASCIICHAT_OK)
+656       return result;
+657     if (header.header_len &gt; data_len - offset ||
+658         header.length &gt; data_len - offset - header.header_len) {
+659       return SET_ERRNO(ERROR_CRYPTO_KEY,
+660                        &quot;Truncated OpenPGP packet in secret key&quot;);
+661     }
+662     if (header.tag == OPENPGP_TAG_SECRET_KEY) {
+663       openpgp_secret_key_t seckey;
+664       result = openpgp_parse_secret_key_packet(
+665           data + offset + header.header_len, header.length, &amp;seckey);
+666       if (result == ASCIICHAT_OK) {
+667         if (seckey.is_encrypted) {
+668 #ifdef EMSCRIPTEN_BUILD
+669           return SET_ERRNO(ERROR_NOT_SUPPORTED,
+670                            &quot;Encrypted OpenPGP private keys are not supported &quot;
+671                            &quot;in the browser&quot;);
+672 #else
+673           return openpgp_import_secret(data, data_len, ed25519_pk, ed25519_sk);
+674 #endif
+675         }
+676         memcpy(ed25519_pk, seckey.pubkey, ED25519_PUBLIC_KEY_SIZE);
+677         memcpy(ed25519_sk, seckey.seckey, ED25519_SEED_SIZE);
+678         return ASCIICHAT_OK;
+679       }
+680     }
+681     offset += header.header_len + header.length;
+682   }
+683   return SET_ERRNO(ERROR_CRYPTO_KEY,
+684                    &quot;No unencrypted Ed25519 secret key found in OpenPGP data&quot;);
+685 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -12972,112 +13109,112 @@ yqG5PFMAAQDm8...
           </ul>
           <p class="Pp">RFC 4880 Section 4.2: Packet Headers</p>
           <p class="Pp">
-            Definition at line <b>88</b> of file <b>openpgp.c</b>.
+            Definition at line <b>96</b> of file <b>openpgp.c</b>.
           </p>
-          <pre>90                                                                                {
-91   if (!data || !header || data_len == 0) {
-92     return SET_ERRNO(ERROR_INVALID_PARAM,
-93                      &quot;Invalid parameters for packet header parsing&quot;);
-94   }
-95
-96   memset(header, 0, sizeof(openpgp_packet_header_t));
-97
-98   uint8_t ctb = data[0]; // Cipher Type Byte
-99
-100   // Check if bit 7 is set (all packets must have bit 7 = 1)
-101   if ((ctb &amp; 0x80) == 0) {
-102     return SET_ERRNO(ERROR_CRYPTO_KEY,
-103                      &quot;Invalid OpenPGP packet: bit 7 not set in CTB&quot;);
-104   }
+          <pre>98                                                                                {
+99   if (!data || !header || data_len == 0) {
+100     return SET_ERRNO(ERROR_INVALID_PARAM,
+101                      &quot;Invalid parameters for packet header parsing&quot;);
+102   }
+103
+104   memset(header, 0, sizeof(openpgp_packet_header_t));
 105
-106   // Check if new format (bit 6 = 1) or old format (bit 6 = 0)
-107   if (ctb &amp; 0x40) {
-108     // New format: bits 5-0 = tag
-109     header-&gt;new_format = true;
-110     header-&gt;tag = ctb &amp; 0x3F;
-111
-112     if (data_len &lt; 2) {
-113       return SET_ERRNO(ERROR_CRYPTO_KEY,
-114                        &quot;Insufficient data for new format packet header&quot;);
-115     }
-116
-117     uint8_t len_byte = data[1];
-118
-119     if (len_byte &lt; 192) {
-120       // One-octet length
-121       header-&gt;length = len_byte;
-122       header-&gt;header_len = 2;
-123     } else if (len_byte &lt; 224) {
-124       // Two-octet length
-125       if (data_len &lt; 3) {
-126         return SET_ERRNO(ERROR_CRYPTO_KEY,
-127                          &quot;Insufficient data for two-octet length&quot;);
-128       }
-129       header-&gt;length = ((len_byte - 192) &lt;&lt; 8) + data[2] + 192;
-130       header-&gt;header_len = 3;
-131     } else if (len_byte == 255) {
-132       // Five-octet length
-133       if (data_len &lt; 6) {
+106   uint8_t ctb = data[0]; // Cipher Type Byte
+107
+108   // Check if bit 7 is set (all packets must have bit 7 = 1)
+109   if ((ctb &amp; 0x80) == 0) {
+110     return SET_ERRNO(ERROR_CRYPTO_KEY,
+111                      &quot;Invalid OpenPGP packet: bit 7 not set in CTB&quot;);
+112   }
+113
+114   // Check if new format (bit 6 = 1) or old format (bit 6 = 0)
+115   if (ctb &amp; 0x40) {
+116     // New format: bits 5-0 = tag
+117     header-&gt;new_format = true;
+118     header-&gt;tag = ctb &amp; 0x3F;
+119
+120     if (data_len &lt; 2) {
+121       return SET_ERRNO(ERROR_CRYPTO_KEY,
+122                        &quot;Insufficient data for new format packet header&quot;);
+123     }
+124
+125     uint8_t len_byte = data[1];
+126
+127     if (len_byte &lt; 192) {
+128       // One-octet length
+129       header-&gt;length = len_byte;
+130       header-&gt;header_len = 2;
+131     } else if (len_byte &lt; 224) {
+132       // Two-octet length
+133       if (data_len &lt; 3) {
 134         return SET_ERRNO(ERROR_CRYPTO_KEY,
-135                          &quot;Insufficient data for five-octet length&quot;);
+135                          &quot;Insufficient data for two-octet length&quot;);
 136       }
-137       header-&gt;length = ((size_t)data[2] &lt;&lt; 24) | ((size_t)data[3] &lt;&lt; 16) |
-138                        ((size_t)data[4] &lt;&lt; 8) | data[5];
-139       header-&gt;header_len = 6;
-140     } else {
-141       // Partial body length (not supported for our use case)
-142       return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Partial body length not supported&quot;);
-143     }
-144   } else {
-145     // Old format: bits 5-2 = tag, bits 1-0 = length type
-146     header-&gt;new_format = false;
-147     header-&gt;tag = (ctb &gt;&gt; 2) &amp; 0x0F;
-148     uint8_t length_type = ctb &amp; 0x03;
-149
-150     switch (length_type) {
-151     case 0: // One-octet length
-152       if (data_len &lt; 2) {
-153         return SET_ERRNO(ERROR_CRYPTO_KEY,
-154                          &quot;Insufficient data for one-octet length&quot;);
-155       }
-156       header-&gt;length = data[1];
-157       header-&gt;header_len = 2;
-158       break;
-159
-160     case 1: // Two-octet length
-161       if (data_len &lt; 3) {
-162         return SET_ERRNO(ERROR_CRYPTO_KEY,
-163                          &quot;Insufficient data for two-octet length&quot;);
-164       }
-165       header-&gt;length = ((size_t)data[1] &lt;&lt; 8) | data[2];
-166       header-&gt;header_len = 3;
-167       break;
-168
-169     case 2: // Four-octet length
-170       if (data_len &lt; 5) {
-171         return SET_ERRNO(ERROR_CRYPTO_KEY,
-172                          &quot;Insufficient data for four-octet length&quot;);
-173       }
-174       header-&gt;length = ((size_t)data[1] &lt;&lt; 24) | ((size_t)data[2] &lt;&lt; 16) |
-175                        ((size_t)data[3] &lt;&lt; 8) | data[4];
-176       header-&gt;header_len = 5;
-177       break;
-178
-179     case 3: // Indeterminate length (not supported)
-180       return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Indeterminate length not supported&quot;);
-181
-182     default:
-183       return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Invalid length type: %u&quot;,
-184                        length_type);
-185     }
-186   }
-187
-188   log_debug(&quot;OpenPGP packet: tag=%u, length=%zu, header_len=%zu, new_format=%d&quot;,
-189             header-&gt;tag, header-&gt;length, header-&gt;header_len,
-190             header-&gt;new_format);
-191
-192   return ASCIICHAT_OK;
-193 }</pre>
+137       header-&gt;length = ((len_byte - 192) &lt;&lt; 8) + data[2] + 192;
+138       header-&gt;header_len = 3;
+139     } else if (len_byte == 255) {
+140       // Five-octet length
+141       if (data_len &lt; 6) {
+142         return SET_ERRNO(ERROR_CRYPTO_KEY,
+143                          &quot;Insufficient data for five-octet length&quot;);
+144       }
+145       header-&gt;length = ((size_t)data[2] &lt;&lt; 24) | ((size_t)data[3] &lt;&lt; 16) |
+146                        ((size_t)data[4] &lt;&lt; 8) | data[5];
+147       header-&gt;header_len = 6;
+148     } else {
+149       // Partial body length (not supported for our use case)
+150       return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Partial body length not supported&quot;);
+151     }
+152   } else {
+153     // Old format: bits 5-2 = tag, bits 1-0 = length type
+154     header-&gt;new_format = false;
+155     header-&gt;tag = (ctb &gt;&gt; 2) &amp; 0x0F;
+156     uint8_t length_type = ctb &amp; 0x03;
+157
+158     switch (length_type) {
+159     case 0: // One-octet length
+160       if (data_len &lt; 2) {
+161         return SET_ERRNO(ERROR_CRYPTO_KEY,
+162                          &quot;Insufficient data for one-octet length&quot;);
+163       }
+164       header-&gt;length = data[1];
+165       header-&gt;header_len = 2;
+166       break;
+167
+168     case 1: // Two-octet length
+169       if (data_len &lt; 3) {
+170         return SET_ERRNO(ERROR_CRYPTO_KEY,
+171                          &quot;Insufficient data for two-octet length&quot;);
+172       }
+173       header-&gt;length = ((size_t)data[1] &lt;&lt; 8) | data[2];
+174       header-&gt;header_len = 3;
+175       break;
+176
+177     case 2: // Four-octet length
+178       if (data_len &lt; 5) {
+179         return SET_ERRNO(ERROR_CRYPTO_KEY,
+180                          &quot;Insufficient data for four-octet length&quot;);
+181       }
+182       header-&gt;length = ((size_t)data[1] &lt;&lt; 24) | ((size_t)data[2] &lt;&lt; 16) |
+183                        ((size_t)data[3] &lt;&lt; 8) | data[4];
+184       header-&gt;header_len = 5;
+185       break;
+186
+187     case 3: // Indeterminate length (not supported)
+188       return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Indeterminate length not supported&quot;);
+189
+190     default:
+191       return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Invalid length type: %u&quot;,
+192                        length_type);
+193     }
+194   }
+195
+196   log_debug(&quot;OpenPGP packet: tag=%u, length=%zu, header_len=%zu, new_format=%d&quot;,
+197             header-&gt;tag, header-&gt;length, header-&gt;header_len,
+198             header-&gt;new_format);
+199
+200   return ASCIICHAT_OK;
+201 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -13093,8 +13230,9 @@ yqG5PFMAAQDm8...
             Referenced by <b>openpgp_parse_armored_seckey()</b>,
             <b>openpgp_parse_binary_pubkey()</b>, <b
             >openpgp_parse_binary_seckey()</b>,
-            <b>openpgp_parse_packet_header()</b>, and <b
-            >openpgp_public_bytes()</b>.
+            <b>openpgp_parse_packet_header()</b>, <b>openpgp_public_bytes()</b>,
+            and
+            <b>openpgp_read_public_metadata()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -13134,94 +13272,94 @@ yqG5PFMAAQDm8...
             <p class="Pp">Only supports EdDSA (algorithm 22)</p>
           </div>
           <p class="Pp">
-            Definition at line <b>241</b> of file <b>openpgp.c</b>.
+            Definition at line <b>249</b> of file <b>openpgp.c</b>.
           </p>
-          <pre>242                                                               {
-243   if (!packet_body || !pubkey || body_len &lt; 6) {
-244     return SET_ERRNO(ERROR_INVALID_PARAM,
-245                      &quot;Invalid parameters for public key packet parsing&quot;);
-246   }
-247
-248   memset(pubkey, 0, sizeof(openpgp_public_key_t));
-249
-250   size_t offset = 0;
-251
-252   // Version (1 byte, must be 4)
-253   pubkey-&gt;version = packet_body[offset++];
-254   if (pubkey-&gt;version != 4) {
-255     return SET_ERRNO(
-256         ERROR_CRYPTO_KEY,
-257         &quot;Unsupported OpenPGP public key version: %u (only version 4 supported)&quot;,
-258         pubkey-&gt;version);
-259   }
-260
-261   // Creation time (4 bytes, big-endian Unix timestamp)
-262   pubkey-&gt;created = ((uint32_t)packet_body[offset] &lt;&lt; 24) |
-263                     ((uint32_t)packet_body[offset + 1] &lt;&lt; 16) |
-264                     ((uint32_t)packet_body[offset + 2] &lt;&lt; 8) |
-265                     packet_body[offset + 3];
-266   offset += 4;
-267
-268   // Algorithm (1 byte)
-269   pubkey-&gt;algorithm = packet_body[offset++];
-270
-271   log_debug(&quot;Public key packet: version=%u, created=%u, algorithm=%u&quot;,
-272             pubkey-&gt;version, pubkey-&gt;created, pubkey-&gt;algorithm);
-273
-274   // Only support EdDSA (algorithm 22)
-275   if (pubkey-&gt;algorithm != OPENPGP_ALGO_EDDSA) {
-276     return SET_ERRNO(
-277         ERROR_CRYPTO_KEY,
-278         &quot;Unsupported public key algorithm: %u (only EdDSA/22 supported)&quot;,
-279         pubkey-&gt;algorithm);
-280   }
+          <pre>250                                                               {
+251   if (!packet_body || !pubkey || body_len &lt; 6) {
+252     return SET_ERRNO(ERROR_INVALID_PARAM,
+253                      &quot;Invalid parameters for public key packet parsing&quot;);
+254   }
+255
+256   memset(pubkey, 0, sizeof(openpgp_public_key_t));
+257
+258   size_t offset = 0;
+259
+260   // Version (1 byte, must be 4)
+261   pubkey-&gt;version = packet_body[offset++];
+262   if (pubkey-&gt;version != 4) {
+263     return SET_ERRNO(
+264         ERROR_CRYPTO_KEY,
+265         &quot;Unsupported OpenPGP public key version: %u (only version 4 supported)&quot;,
+266         pubkey-&gt;version);
+267   }
+268
+269   // Creation time (4 bytes, big-endian Unix timestamp)
+270   pubkey-&gt;created = ((uint32_t)packet_body[offset] &lt;&lt; 24) |
+271                     ((uint32_t)packet_body[offset + 1] &lt;&lt; 16) |
+272                     ((uint32_t)packet_body[offset + 2] &lt;&lt; 8) |
+273                     packet_body[offset + 3];
+274   offset += 4;
+275
+276   // Algorithm (1 byte)
+277   pubkey-&gt;algorithm = packet_body[offset++];
+278
+279   log_debug(&quot;Public key packet: version=%u, created=%u, algorithm=%u&quot;,
+280             pubkey-&gt;version, pubkey-&gt;created, pubkey-&gt;algorithm);
 281
-282   // EdDSA (Ed25519) keys have a special encoding:
-283   // - OID for the curve (variable length)
-284   // - 0x40 prefix byte
-285   // - 32 bytes of Ed25519 public key
-286   //
-287   // We search for the 0x40 prefix and extract the following 32 bytes
-288
-289   // Search for 0x40 prefix byte in the remaining packet data
-290   bool found_prefix = false;
-291   size_t key_offset = 0;
-292
-293   for (size_t i = offset; i &lt; body_len - 32; i++) {
-294     if (packet_body[i] == 0x40) {
-295       key_offset = i + 1; // Point to first byte after 0x40
-296       found_prefix = true;
-297       log_debug(&quot;Found Ed25519 key prefix 0x40 at offset %zu&quot;, i);
-298       break;
-299     }
-300   }
-301
-302   if (!found_prefix) {
-303     return SET_ERRNO(ERROR_CRYPTO_KEY,
-304                      &quot;Ed25519 public key prefix (0x40) not found in packet&quot;);
-305   }
-306
-307   if (key_offset + 32 &gt; body_len) {
-308     return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Insufficient data for Ed25519 public &quot;
-309                                        &quot;key (need 32 bytes after 0x40 prefix)&quot;);
-310   }
-311
-312   // Extract the 32-byte Ed25519 public key
-313   memcpy(pubkey-&gt;pubkey, packet_body + key_offset, ED25519_PUBLIC_KEY_SIZE);
+282   // Only support EdDSA (algorithm 22)
+283   if (pubkey-&gt;algorithm != OPENPGP_ALGO_EDDSA) {
+284     return SET_ERRNO(
+285         ERROR_CRYPTO_KEY,
+286         &quot;Unsupported public key algorithm: %u (only EdDSA/22 supported)&quot;,
+287         pubkey-&gt;algorithm);
+288   }
+289
+290   // EdDSA (Ed25519) keys have a special encoding:
+291   // - OID for the curve (variable length)
+292   // - 0x40 prefix byte
+293   // - 32 bytes of Ed25519 public key
+294   //
+295   // We search for the 0x40 prefix and extract the following 32 bytes
+296
+297   // Search for 0x40 prefix byte in the remaining packet data
+298   bool found_prefix = false;
+299   size_t key_offset = 0;
+300
+301   for (size_t i = offset; i &lt; body_len - 32; i++) {
+302     if (packet_body[i] == 0x40) {
+303       key_offset = i + 1; // Point to first byte after 0x40
+304       found_prefix = true;
+305       log_debug(&quot;Found Ed25519 key prefix 0x40 at offset %zu&quot;, i);
+306       break;
+307     }
+308   }
+309
+310   if (!found_prefix) {
+311     return SET_ERRNO(ERROR_CRYPTO_KEY,
+312                      &quot;Ed25519 public key prefix (0x40) not found in packet&quot;);
+313   }
 314
-315   // Calculate Key ID (last 8 bytes of SHA-1 fingerprint)
-316   // For now, we'll skip fingerprint calculation and just extract from packet if
-317   // available The keyid is typically at a fixed offset for Ed25519 keys We'll
-318   // compute it properly by hashing the public key material
+315   if (key_offset + 32 &gt; body_len) {
+316     return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Insufficient data for Ed25519 public &quot;
+317                                        &quot;key (need 32 bytes after 0x40 prefix)&quot;);
+318   }
 319
-320   // For version 4 keys, fingerprint = SHA-1(0x99 || length || packet_body)
-321   // Key ID = last 8 bytes of fingerprint
-322   // For simplicity, we'll set keyid to 0 for now (not critical for our use
-323   // case)
-324   pubkey-&gt;keyid = 0;
-325
-326   return ASCIICHAT_OK;
-327 }</pre>
+320   // Extract the 32-byte Ed25519 public key
+321   memcpy(pubkey-&gt;pubkey, packet_body + key_offset, ED25519_PUBLIC_KEY_SIZE);
+322
+323   // Calculate Key ID (last 8 bytes of SHA-1 fingerprint)
+324   // For now, we'll skip fingerprint calculation and just extract from packet if
+325   // available The keyid is typically at a fixed offset for Ed25519 keys We'll
+326   // compute it properly by hashing the public key material
+327
+328   // For version 4 keys, fingerprint = SHA-1(0x99 || length || packet_body)
+329   // Key ID = last 8 bytes of fingerprint
+330   // For simplicity, we'll set keyid to 0 for now (not critical for our use
+331   // case)
+332   pubkey-&gt;keyid = 0;
+333
+334   return ASCIICHAT_OK;
+335 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -13283,127 +13421,127 @@ yqG5PFMAAQDm8...
             </p>
           </div>
           <p class="Pp">
-            Definition at line <b>442</b> of file <b>openpgp.c</b>.
+            Definition at line <b>519</b> of file <b>openpgp.c</b>.
           </p>
-          <pre>443                                                               {
-444   if (!packet_body || !seckey || body_len &lt; 6) {
-445     return SET_ERRNO(ERROR_INVALID_PARAM,
-446                      &quot;Invalid parameters for secret key packet parsing&quot;);
-447   }
-448
-449   memset(seckey, 0, sizeof(openpgp_secret_key_t));
-450
-451   size_t offset = 0;
-452
-453   // Parse public key portion (same as public key packet)
-454   // Version (1 byte, must be 4)
-455   seckey-&gt;version = packet_body[offset++];
-456   if (seckey-&gt;version != 4) {
-457     return SET_ERRNO(
-458         ERROR_CRYPTO_KEY,
-459         &quot;Unsupported OpenPGP secret key version: %u (only version 4 supported)&quot;,
-460         seckey-&gt;version);
-461   }
-462
-463   // Creation time (4 bytes, big-endian Unix timestamp)
-464   seckey-&gt;created = ((uint32_t)packet_body[offset] &lt;&lt; 24) |
-465                     ((uint32_t)packet_body[offset + 1] &lt;&lt; 16) |
-466                     ((uint32_t)packet_body[offset + 2] &lt;&lt; 8) |
-467                     packet_body[offset + 3];
-468   offset += 4;
-469
-470   // Algorithm (1 byte)
-471   seckey-&gt;algorithm = packet_body[offset++];
-472
-473   log_debug(&quot;Secret key packet: version=%u, created=%u, algorithm=%u&quot;,
-474             seckey-&gt;version, seckey-&gt;created, seckey-&gt;algorithm);
-475
-476   // Only support EdDSA (algorithm 22)
-477   if (seckey-&gt;algorithm != OPENPGP_ALGO_EDDSA) {
-478     return SET_ERRNO(
-479         ERROR_CRYPTO_KEY,
-480         &quot;Unsupported secret key algorithm: %u (only EdDSA/22 supported)&quot;,
-481         seckey-&gt;algorithm);
-482   }
-483
-484   // EdDSA public key: OID + 0x40 prefix + 32 bytes of Ed25519 public key
-485   // Search for 0x40 prefix byte
-486   bool found_prefix = false;
-487   size_t pubkey_offset = 0;
-488
-489   for (size_t i = offset; i &lt; body_len - 32; i++) {
-490     if (packet_body[i] == 0x40) {
-491       pubkey_offset = i + 1;
-492       found_prefix = true;
-493       log_debug(&quot;Found Ed25519 public key prefix 0x40 at offset %zu&quot;, i);
-494       break;
-495     }
-496   }
-497
-498   if (!found_prefix) {
-499     return SET_ERRNO(
-500         ERROR_CRYPTO_KEY,
-501         &quot;Ed25519 public key prefix (0x40) not found in secret key packet&quot;);
-502   }
-503
-504   if (pubkey_offset + 32 &gt; body_len) {
-505     return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Insufficient data for Ed25519 public &quot;
-506                                        &quot;key (need 32 bytes after 0x40 prefix)&quot;);
-507   }
-508
-509   // Extract the 32-byte Ed25519 public key
-510   memcpy(seckey-&gt;pubkey, packet_body + pubkey_offset, ED25519_PUBLIC_KEY_SIZE);
-511
-512   // Move offset past public key material
-513   offset = pubkey_offset + 32;
-514
-515   // S2K usage byte (1 byte)
-516   // 0x00 = secret key is not encrypted
-517   // 0xFE or 0xFF = secret key is encrypted with S2K
-518   if (offset &gt;= body_len) {
-519     return SET_ERRNO(ERROR_CRYPTO_KEY,
-520                      &quot;Missing S2K usage byte in secret key packet&quot;);
-521   }
-522
-523   uint8_t s2k_usage = packet_body[offset++];
-524   log_debug(&quot;S2K usage byte: 0x%02x&quot;, s2k_usage);
+          <pre>520                                                               {
+521   if (!packet_body || !seckey || body_len &lt; 6) {
+522     return SET_ERRNO(ERROR_INVALID_PARAM,
+523                      &quot;Invalid parameters for secret key packet parsing&quot;);
+524   }
 525
-526   if (s2k_usage != 0x00) {
-527     seckey-&gt;is_encrypted = true;
-528     log_debug(&quot;Detected encrypted secret key (S2K usage = 0x%02x)&quot;, s2k_usage);
-529     // Don't parse encrypted key material here - caller will need to decrypt
-530     // with gpg
-531     return ASCIICHAT_OK;
-532   }
-533
-534   seckey-&gt;is_encrypted = false;
-535
-536   // The Ed25519 secret scalar is encoded as an OpenPGP MPI (bit count followed
-537   // by bytes).
-538   if (offset + 2 &gt; body_len) {
-539     return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Missing Ed25519 secret-key MPI length&quot;);
-540   }
-541   uint16_t secret_bits = (uint16_t)(((uint16_t)packet_body[offset] &lt;&lt; 8) |
-542                                     packet_body[offset + 1]);
-543   size_t secret_bytes = (secret_bits + 7u) / 8u;
-544   offset += 2;
-545   if (secret_bits == 0 || secret_bits &gt; 256 ||
-546       secret_bytes &gt; sizeof(seckey-&gt;seckey) ||
-547       offset + secret_bytes + 2 &gt; body_len) {
-548     return SET_ERRNO(ERROR_CRYPTO_KEY,
-549                      &quot;Invalid Ed25519 secret-key MPI length: %u bits&quot;,
-550                      secret_bits);
-551   }
+526   memset(seckey, 0, sizeof(openpgp_secret_key_t));
+527
+528   size_t offset = 0;
+529
+530   // Parse public key portion (same as public key packet)
+531   // Version (1 byte, must be 4)
+532   seckey-&gt;version = packet_body[offset++];
+533   if (seckey-&gt;version != 4) {
+534     return SET_ERRNO(
+535         ERROR_CRYPTO_KEY,
+536         &quot;Unsupported OpenPGP secret key version: %u (only version 4 supported)&quot;,
+537         seckey-&gt;version);
+538   }
+539
+540   // Creation time (4 bytes, big-endian Unix timestamp)
+541   seckey-&gt;created = ((uint32_t)packet_body[offset] &lt;&lt; 24) |
+542                     ((uint32_t)packet_body[offset + 1] &lt;&lt; 16) |
+543                     ((uint32_t)packet_body[offset + 2] &lt;&lt; 8) |
+544                     packet_body[offset + 3];
+545   offset += 4;
+546
+547   // Algorithm (1 byte)
+548   seckey-&gt;algorithm = packet_body[offset++];
+549
+550   log_debug(&quot;Secret key packet: version=%u, created=%u, algorithm=%u&quot;,
+551             seckey-&gt;version, seckey-&gt;created, seckey-&gt;algorithm);
 552
-553   // Ed25519 private material is 32 bytes; left-pad shorter MPIs as specified by
-554   // OpenPGP.
-555   memcpy(seckey-&gt;seckey + sizeof(seckey-&gt;seckey) - secret_bytes,
-556          packet_body + offset, secret_bytes);
-557
-558   log_debug(&quot;Extracted Ed25519 secret key&quot;);
-559
-560   return ASCIICHAT_OK;
-561 }</pre>
+553   // Only support EdDSA (algorithm 22)
+554   if (seckey-&gt;algorithm != OPENPGP_ALGO_EDDSA) {
+555     return SET_ERRNO(
+556         ERROR_CRYPTO_KEY,
+557         &quot;Unsupported secret key algorithm: %u (only EdDSA/22 supported)&quot;,
+558         seckey-&gt;algorithm);
+559   }
+560
+561   // EdDSA public key: OID + 0x40 prefix + 32 bytes of Ed25519 public key
+562   // Search for 0x40 prefix byte
+563   bool found_prefix = false;
+564   size_t pubkey_offset = 0;
+565
+566   for (size_t i = offset; i &lt; body_len - 32; i++) {
+567     if (packet_body[i] == 0x40) {
+568       pubkey_offset = i + 1;
+569       found_prefix = true;
+570       log_debug(&quot;Found Ed25519 public key prefix 0x40 at offset %zu&quot;, i);
+571       break;
+572     }
+573   }
+574
+575   if (!found_prefix) {
+576     return SET_ERRNO(
+577         ERROR_CRYPTO_KEY,
+578         &quot;Ed25519 public key prefix (0x40) not found in secret key packet&quot;);
+579   }
+580
+581   if (pubkey_offset + 32 &gt; body_len) {
+582     return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Insufficient data for Ed25519 public &quot;
+583                                        &quot;key (need 32 bytes after 0x40 prefix)&quot;);
+584   }
+585
+586   // Extract the 32-byte Ed25519 public key
+587   memcpy(seckey-&gt;pubkey, packet_body + pubkey_offset, ED25519_PUBLIC_KEY_SIZE);
+588
+589   // Move offset past public key material
+590   offset = pubkey_offset + 32;
+591
+592   // S2K usage byte (1 byte)
+593   // 0x00 = secret key is not encrypted
+594   // 0xFE or 0xFF = secret key is encrypted with S2K
+595   if (offset &gt;= body_len) {
+596     return SET_ERRNO(ERROR_CRYPTO_KEY,
+597                      &quot;Missing S2K usage byte in secret key packet&quot;);
+598   }
+599
+600   uint8_t s2k_usage = packet_body[offset++];
+601   log_debug(&quot;S2K usage byte: 0x%02x&quot;, s2k_usage);
+602
+603   if (s2k_usage != 0x00) {
+604     seckey-&gt;is_encrypted = true;
+605     log_debug(&quot;Detected encrypted secret key (S2K usage = 0x%02x)&quot;, s2k_usage);
+606     // Don't parse encrypted key material here - caller will need to decrypt
+607     // with gpg
+608     return ASCIICHAT_OK;
+609   }
+610
+611   seckey-&gt;is_encrypted = false;
+612
+613   // The Ed25519 secret scalar is encoded as an OpenPGP MPI (bit count followed
+614   // by bytes).
+615   if (offset + 2 &gt; body_len) {
+616     return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Missing Ed25519 secret-key MPI length&quot;);
+617   }
+618   uint16_t secret_bits = (uint16_t)(((uint16_t)packet_body[offset] &lt;&lt; 8) |
+619                                     packet_body[offset + 1]);
+620   size_t secret_bytes = (secret_bits + 7u) / 8u;
+621   offset += 2;
+622   if (secret_bits == 0 || secret_bits &gt; 256 ||
+623       secret_bytes &gt; sizeof(seckey-&gt;seckey) ||
+624       offset + secret_bytes + 2 &gt; body_len) {
+625     return SET_ERRNO(ERROR_CRYPTO_KEY,
+626                      &quot;Invalid Ed25519 secret-key MPI length: %u bits&quot;,
+627                      secret_bits);
+628   }
+629
+630   // Ed25519 private material is 32 bytes; left-pad shorter MPIs as specified by
+631   // OpenPGP.
+632   memcpy(seckey-&gt;seckey + sizeof(seckey-&gt;seckey) - secret_bytes,
+633          packet_body + offset, secret_bytes);
+634
+635   log_debug(&quot;Extracted Ed25519 secret key&quot;);
+636
+637   return ASCIICHAT_OK;
+638 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -13422,6 +13560,120 @@ yqG5PFMAAQDm8...
             Referenced by <b>openpgp_parse_armored_seckey()</b>,
             <b>openpgp_parse_binary_seckey()</b>, and
             <b>openpgp_parse_secret_key_packet()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> openpgp_read_public_metadata (const
+            <b>uint8_t</b> * packets, size_t packet_len, <b>uint8_t</b>
+            fingerprint[GPG_FINGERPRINT_SIZE], char * user_id, size_t
+            user_id_capacity)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/crypto/gpg/openpgp.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>packets</i> Binary public certificate bytes.
+            <br />
+            <i>packet_len</i> Length of packets in bytes.
+            <br />
+            <i>fingerprint</i> Buffer for GPG_FINGERPRINT_SIZE bytes.
+            <br />
+            <i>user_id</i> Optional buffer for the first user ID.
+            <br />
+            <i>user_id_capacity</i> Buffer capacity including the NUL
+            terminator.
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">ASCIICHAT_OK or an ascii-chat error code.</div>
+          <p class="Pp"><b>Warning</b></p>
+          <div class="Bd-indent">
+            The user ID is unverified display metadata. The parser does not
+            evaluate self-signatures or resolve the certified primary user ID.
+          </div>
+          <p class="Pp">
+            Definition at line <b>435</b> of file <b>openpgp.c</b>.
+          </p>
+          <pre>437                                                                      {
+438   if (!packets || !packet_len || !fingerprint || (user_id &amp;&amp; !user_id_capacity))
+439     return SET_ERRNO(ERROR_INVALID_PARAM,
+440                      &quot;Missing OpenPGP metadata input or output&quot;);
+441
+442   const uint8_t *primary = NULL;
+443   size_t primary_len = 0;
+444   const uint8_t *uid = NULL;
+445   size_t uid_len = 0;
+446   for (size_t offset = 0; offset &lt; packet_len;) {
+447     openpgp_packet_header_t header;
+448     asciichat_error_t rc = openpgp_parse_packet_header(
+449         packets + offset, packet_len - offset, &amp;header);
+450     if (rc != ASCIICHAT_OK)
+451       return rc;
+452     if (header.header_len &gt; packet_len - offset ||
+453         header.length &gt; packet_len - offset - header.header_len)
+454       return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Truncated OpenPGP metadata packet&quot;);
+455     const uint8_t *body = packets + offset + header.header_len;
+456     if (header.tag == OPENPGP_TAG_PUBLIC_KEY) {
+457       if (primary || header.length &lt; 6 || header.length &gt; UINT16_MAX ||
+458           body[0] != 4)
+459         return SET_ERRNO(ERROR_CRYPTO_KEY,
+460                          &quot;Expected one OpenPGP version 4 certificate&quot;);
+461       primary = body;
+462       primary_len = header.length;
+463     } else if (header.tag == OPENPGP_TAG_USER_ID &amp;&amp; primary &amp;&amp; !uid) {
+464       uid = body;
+465       uid_len = header.length;
+466     }
+467     offset += header.header_len + header.length;
+468   }
+469   if (!primary)
+470     return SET_ERRNO(ERROR_CRYPTO_KEY,
+471                      &quot;OpenPGP certificate has no primary key packet&quot;);
+472
+473   if (user_id) {
+474     if (!uid || !uid_len || memchr(uid, '\0', uid_len))
+475       return SET_ERRNO(ERROR_CRYPTO_KEY,
+476                        &quot;OpenPGP certificate has no usable user ID&quot;);
+477     if (uid_len &gt;= user_id_capacity)
+478       return SET_ERRNO(ERROR_BUFFER,
+479                        &quot;OpenPGP user ID does not fit the comment buffer&quot;);
+480     memcpy(user_id, uid, uid_len);
+481     user_id[uid_len] = '\0';
+482     if (!utf8_is_valid(user_id)) {
+483       user_id[0] = '\0';
+484       return SET_ERRNO(ERROR_CRYPTO_KEY, &quot;OpenPGP user ID is not valid UTF-8&quot;);
+485     }
+486   }
+487
+488   // Version 4 fingerprints hash the primary packet body with its RFC prefix.
+489   const uint8_t prefix[] = {0x99, (uint8_t)(primary_len &gt;&gt; 8),
+490                             (uint8_t)primary_len};
+491   SHA1_CTX hash;
+492   SHA1Init(&amp;hash);
+493   SHA1Update(&amp;hash, prefix, sizeof(prefix));
+494   SHA1Update(&amp;hash, primary, (unsigned int)primary_len);
+495   SHA1Final(fingerprint, &amp;hash);
+496   return ASCIICHAT_OK;
+497 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_BUFFER</b>,
+            <b>ERROR_CRYPTO_KEY</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>GPG_FINGERPRINT_SIZE</b>, <b
+            >openpgp_packet_header_t::header_len</b>,
+            <b>openpgp_packet_header_t::length</b>,
+            <b>openpgp_parse_packet_header()</b>, <b
+            >openpgp_read_public_metadata()</b>,
+            <b>OPENPGP_TAG_PUBLIC_KEY</b>, <b>OPENPGP_TAG_USER_ID</b>, <b
+            >SET_ERRNO</b>,
+            <b>SHA1Final()</b>, <b>SHA1Init()</b>, <b>SHA1Update()</b>,
+            <b>openpgp_packet_header_t::tag</b>, and <b>utf8_is_valid()</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>openpgp_read_public_metadata()</b>, and
+            <b>KeyParserBinding::openpgpMetadata()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -14019,28 +14271,28 @@ yqG5PFMAAQDm8...
               >SHA1_CTX</b> * context)</a>
           </h2>
           <p class="Pp">#include &lt;<b>lib/crypto/sha1.c</b>&gt;<b></b></p>
-          <p class="Pp">Definition at line <b>243</b> of file <b>sha1.c</b>.</p>
-          <pre>243                                                                             {
-244   unsigned int i;
-245   unsigned char finalcount[8];
-246
-247   for (i = 0; i &lt; 8; i++) {
-248     finalcount[i] = (unsigned char)((context-&gt;count &gt;&gt; ((7 - (i &amp; 7)) * 8)) &amp;
-249                                     255); /* Endian independent */
-250   }
-251   SHA1Update(context, &quot;\200&quot;, 1);
-252   while ((context-&gt;count &amp; 504) != 448) {
-253     SHA1Update(context, &quot;\0&quot;, 1);
-254   }
-255   SHA1Update(context, finalcount, 8); /* Should cause a SHA1Transform() */
-256
-257   for (i = 0; i &lt; SHA1_DIGEST_LENGTH; i++) {
-258     digest[i] =
-259         (unsigned char)((context-&gt;state[i &gt;&gt; 2] &gt;&gt; ((3 - (i &amp; 3)) * 8)) &amp; 255);
-260   }
-261   memset(&amp;finalcount, 0, sizeof(finalcount));
-262   memset(context, 0, sizeof(*context));
-263 }</pre>
+          <p class="Pp">Definition at line <b>244</b> of file <b>sha1.c</b>.</p>
+          <pre>244                                                                             {
+245   unsigned int i;
+246   unsigned char finalcount[8];
+247
+248   for (i = 0; i &lt; 8; i++) {
+249     finalcount[i] = (unsigned char)((context-&gt;count &gt;&gt; ((7 - (i &amp; 7)) * 8)) &amp;
+250                                     255); /* Endian independent */
+251   }
+252   SHA1Update(context, &quot;\200&quot;, 1);
+253   while ((context-&gt;count &amp; 504) != 448) {
+254     SHA1Update(context, &quot;\0&quot;, 1);
+255   }
+256   SHA1Update(context, finalcount, 8); /* Should cause a SHA1Transform() */
+257
+258   for (i = 0; i &lt; SHA1_DIGEST_LENGTH; i++) {
+259     digest[i] =
+260         (unsigned char)((context-&gt;state[i &gt;&gt; 2] &gt;&gt; ((3 - (i &amp; 3)) * 8)) &amp; 255);
+261   }
+262   memset(&amp;finalcount, 0, sizeof(finalcount));
+263   memset(context, 0, sizeof(*context));
+264 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -14048,7 +14300,8 @@ yqG5PFMAAQDm8...
             <b>SHA1Final()</b>, <b>SHA1Update()</b>, and <b>SHA1_CTX::state</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>SHA1Final()</b>, and <b>SHA1Final()</b>.
+            Referenced by <b>openpgp_read_public_metadata()</b>,
+            <b>SHA1Final()</b>, and <b>SHA1Final()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -14057,23 +14310,26 @@ yqG5PFMAAQDm8...
             >void SHA1Init (<b>SHA1_CTX</b> * context)</a>
           </h2>
           <p class="Pp">#include &lt;<b>lib/crypto/sha1.c</b>&gt;<b></b></p>
-          <p class="Pp">Definition at line <b>210</b> of file <b>sha1.c</b>.</p>
-          <pre>210                                  {
-211   /* SHA1 initialization constants */
-212   context-&gt;count = 0;
-213   context-&gt;state[0] = 0x67452301;
-214   context-&gt;state[1] = 0xEFCDAB89;
-215   context-&gt;state[2] = 0x98BADCFE;
-216   context-&gt;state[3] = 0x10325476;
-217   context-&gt;state[4] = 0xC3D2E1F0;
-218 }</pre>
+          <p class="Pp">Definition at line <b>211</b> of file <b>sha1.c</b>.</p>
+          <pre>211                                  {
+212   /* SHA1 initialization constants */
+213   context-&gt;count = 0;
+214   context-&gt;state[0] = 0x67452301;
+215   context-&gt;state[1] = 0xEFCDAB89;
+216   context-&gt;state[2] = 0x98BADCFE;
+217   context-&gt;state[3] = 0x10325476;
+218   context-&gt;state[4] = 0xC3D2E1F0;
+219 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>SHA1_CTX::count</b>, <b>SHA1Init()</b>, and
             <b>SHA1_CTX::state</b>.
           </p>
-          <p class="Pp">Referenced by <b>SHA1Init()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>openpgp_read_public_metadata()</b>, and
+            <b>SHA1Init()</b>.
+          </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_SHA1Transform_(">
@@ -14082,120 +14338,120 @@ yqG5PFMAAQDm8...
               buffer)</a>
           </h2>
           <p class="Pp">#include &lt;<b>lib/crypto/sha1.c</b>&gt;<b></b></p>
-          <p class="Pp">Definition at line <b>94</b> of file <b>sha1.c</b>.</p>
-          <pre>94                                                                    {
-95   uint32_t a, b, c, d, e;
-96   typedef union {
-97     unsigned char c[SHA1_BLOCK_LENGTH];
-98     uint32_t l[16];
-99   } CHAR64LONG16;
-100   CHAR64LONG16 *block;
-101 #ifdef SHA1HANDSOFF
-102   unsigned char workspace[SHA1_BLOCK_LENGTH];
-103
-104   block = (CHAR64LONG16 *)workspace;
-105   memcpy(block, buffer, SHA1_BLOCK_LENGTH);
-106 #else
-107   block = (CHAR64LONG16 *)buffer;
-108 #endif
-109   /* Copy context-&gt;state[] to working vars */
-110   a = state[0];
-111   b = state[1];
-112   c = state[2];
-113   d = state[3];
-114   e = state[4];
-115
-116   /* 4 rounds of 20 operations each. Loop unrolled. */
-117   R0(a, b, c, d, e, 0);
-118   R0(e, a, b, c, d, 1);
-119   R0(d, e, a, b, c, 2);
-120   R0(c, d, e, a, b, 3);
-121   R0(b, c, d, e, a, 4);
-122   R0(a, b, c, d, e, 5);
-123   R0(e, a, b, c, d, 6);
-124   R0(d, e, a, b, c, 7);
-125   R0(c, d, e, a, b, 8);
-126   R0(b, c, d, e, a, 9);
-127   R0(a, b, c, d, e, 10);
-128   R0(e, a, b, c, d, 11);
-129   R0(d, e, a, b, c, 12);
-130   R0(c, d, e, a, b, 13);
-131   R0(b, c, d, e, a, 14);
-132   R0(a, b, c, d, e, 15);
-133   R1(e, a, b, c, d, 16);
-134   R1(d, e, a, b, c, 17);
-135   R1(c, d, e, a, b, 18);
-136   R1(b, c, d, e, a, 19);
-137   R2(a, b, c, d, e, 20);
-138   R2(e, a, b, c, d, 21);
-139   R2(d, e, a, b, c, 22);
-140   R2(c, d, e, a, b, 23);
-141   R2(b, c, d, e, a, 24);
-142   R2(a, b, c, d, e, 25);
-143   R2(e, a, b, c, d, 26);
-144   R2(d, e, a, b, c, 27);
-145   R2(c, d, e, a, b, 28);
-146   R2(b, c, d, e, a, 29);
-147   R2(a, b, c, d, e, 30);
-148   R2(e, a, b, c, d, 31);
-149   R2(d, e, a, b, c, 32);
-150   R2(c, d, e, a, b, 33);
-151   R2(b, c, d, e, a, 34);
-152   R2(a, b, c, d, e, 35);
-153   R2(e, a, b, c, d, 36);
-154   R2(d, e, a, b, c, 37);
-155   R2(c, d, e, a, b, 38);
-156   R2(b, c, d, e, a, 39);
-157   R3(a, b, c, d, e, 40);
-158   R3(e, a, b, c, d, 41);
-159   R3(d, e, a, b, c, 42);
-160   R3(c, d, e, a, b, 43);
-161   R3(b, c, d, e, a, 44);
-162   R3(a, b, c, d, e, 45);
-163   R3(e, a, b, c, d, 46);
-164   R3(d, e, a, b, c, 47);
-165   R3(c, d, e, a, b, 48);
-166   R3(b, c, d, e, a, 49);
-167   R3(a, b, c, d, e, 50);
-168   R3(e, a, b, c, d, 51);
-169   R3(d, e, a, b, c, 52);
-170   R3(c, d, e, a, b, 53);
-171   R3(b, c, d, e, a, 54);
-172   R3(a, b, c, d, e, 55);
-173   R3(e, a, b, c, d, 56);
-174   R3(d, e, a, b, c, 57);
-175   R3(c, d, e, a, b, 58);
-176   R3(b, c, d, e, a, 59);
-177   R4(a, b, c, d, e, 60);
-178   R4(e, a, b, c, d, 61);
-179   R4(d, e, a, b, c, 62);
-180   R4(c, d, e, a, b, 63);
-181   R4(b, c, d, e, a, 64);
-182   R4(a, b, c, d, e, 65);
-183   R4(e, a, b, c, d, 66);
-184   R4(d, e, a, b, c, 67);
-185   R4(c, d, e, a, b, 68);
-186   R4(b, c, d, e, a, 69);
-187   R4(a, b, c, d, e, 70);
-188   R4(e, a, b, c, d, 71);
-189   R4(d, e, a, b, c, 72);
-190   R4(c, d, e, a, b, 73);
-191   R4(b, c, d, e, a, 74);
-192   R4(a, b, c, d, e, 75);
-193   R4(e, a, b, c, d, 76);
-194   R4(d, e, a, b, c, 77);
-195   R4(c, d, e, a, b, 78);
-196   R4(b, c, d, e, a, 79);
-197
-198   /* Add the working vars back into context.state[] */
-199   state[0] = (uint32_t)((uint64_t)state[0] + a);
-200   state[1] = (uint32_t)((uint64_t)state[1] + b);
-201   state[2] = (uint32_t)((uint64_t)state[2] + c);
-202   state[3] = (uint32_t)((uint64_t)state[3] + d);
-203   state[4] = (uint32_t)((uint64_t)state[4] + e);
-204   /* Wipe variables */
-205   a = b = c = d = e = 0;
-206 }</pre>
+          <p class="Pp">Definition at line <b>95</b> of file <b>sha1.c</b>.</p>
+          <pre>95                                                                    {
+96   uint32_t a, b, c, d, e;
+97   typedef union {
+98     unsigned char c[SHA1_BLOCK_LENGTH];
+99     uint32_t l[16];
+100   } CHAR64LONG16;
+101   CHAR64LONG16 *block;
+102 #ifdef SHA1HANDSOFF
+103   unsigned char workspace[SHA1_BLOCK_LENGTH];
+104
+105   block = (CHAR64LONG16 *)workspace;
+106   memcpy(block, buffer, SHA1_BLOCK_LENGTH);
+107 #else
+108   block = (CHAR64LONG16 *)buffer;
+109 #endif
+110   /* Copy context-&gt;state[] to working vars */
+111   a = state[0];
+112   b = state[1];
+113   c = state[2];
+114   d = state[3];
+115   e = state[4];
+116
+117   /* 4 rounds of 20 operations each. Loop unrolled. */
+118   R0(a, b, c, d, e, 0);
+119   R0(e, a, b, c, d, 1);
+120   R0(d, e, a, b, c, 2);
+121   R0(c, d, e, a, b, 3);
+122   R0(b, c, d, e, a, 4);
+123   R0(a, b, c, d, e, 5);
+124   R0(e, a, b, c, d, 6);
+125   R0(d, e, a, b, c, 7);
+126   R0(c, d, e, a, b, 8);
+127   R0(b, c, d, e, a, 9);
+128   R0(a, b, c, d, e, 10);
+129   R0(e, a, b, c, d, 11);
+130   R0(d, e, a, b, c, 12);
+131   R0(c, d, e, a, b, 13);
+132   R0(b, c, d, e, a, 14);
+133   R0(a, b, c, d, e, 15);
+134   R1(e, a, b, c, d, 16);
+135   R1(d, e, a, b, c, 17);
+136   R1(c, d, e, a, b, 18);
+137   R1(b, c, d, e, a, 19);
+138   R2(a, b, c, d, e, 20);
+139   R2(e, a, b, c, d, 21);
+140   R2(d, e, a, b, c, 22);
+141   R2(c, d, e, a, b, 23);
+142   R2(b, c, d, e, a, 24);
+143   R2(a, b, c, d, e, 25);
+144   R2(e, a, b, c, d, 26);
+145   R2(d, e, a, b, c, 27);
+146   R2(c, d, e, a, b, 28);
+147   R2(b, c, d, e, a, 29);
+148   R2(a, b, c, d, e, 30);
+149   R2(e, a, b, c, d, 31);
+150   R2(d, e, a, b, c, 32);
+151   R2(c, d, e, a, b, 33);
+152   R2(b, c, d, e, a, 34);
+153   R2(a, b, c, d, e, 35);
+154   R2(e, a, b, c, d, 36);
+155   R2(d, e, a, b, c, 37);
+156   R2(c, d, e, a, b, 38);
+157   R2(b, c, d, e, a, 39);
+158   R3(a, b, c, d, e, 40);
+159   R3(e, a, b, c, d, 41);
+160   R3(d, e, a, b, c, 42);
+161   R3(c, d, e, a, b, 43);
+162   R3(b, c, d, e, a, 44);
+163   R3(a, b, c, d, e, 45);
+164   R3(e, a, b, c, d, 46);
+165   R3(d, e, a, b, c, 47);
+166   R3(c, d, e, a, b, 48);
+167   R3(b, c, d, e, a, 49);
+168   R3(a, b, c, d, e, 50);
+169   R3(e, a, b, c, d, 51);
+170   R3(d, e, a, b, c, 52);
+171   R3(c, d, e, a, b, 53);
+172   R3(b, c, d, e, a, 54);
+173   R3(a, b, c, d, e, 55);
+174   R3(e, a, b, c, d, 56);
+175   R3(d, e, a, b, c, 57);
+176   R3(c, d, e, a, b, 58);
+177   R3(b, c, d, e, a, 59);
+178   R4(a, b, c, d, e, 60);
+179   R4(e, a, b, c, d, 61);
+180   R4(d, e, a, b, c, 62);
+181   R4(c, d, e, a, b, 63);
+182   R4(b, c, d, e, a, 64);
+183   R4(a, b, c, d, e, 65);
+184   R4(e, a, b, c, d, 66);
+185   R4(d, e, a, b, c, 67);
+186   R4(c, d, e, a, b, 68);
+187   R4(b, c, d, e, a, 69);
+188   R4(a, b, c, d, e, 70);
+189   R4(e, a, b, c, d, 71);
+190   R4(d, e, a, b, c, 72);
+191   R4(c, d, e, a, b, 73);
+192   R4(b, c, d, e, a, 74);
+193   R4(a, b, c, d, e, 75);
+194   R4(e, a, b, c, d, 76);
+195   R4(d, e, a, b, c, 77);
+196   R4(c, d, e, a, b, 78);
+197   R4(b, c, d, e, a, 79);
+198
+199   /* Add the working vars back into context.state[] */
+200   state[0] = (uint32_t)((uint64_t)state[0] + a);
+201   state[1] = (uint32_t)((uint64_t)state[1] + b);
+202   state[2] = (uint32_t)((uint64_t)state[2] + c);
+203   state[3] = (uint32_t)((uint64_t)state[3] + d);
+204   state[4] = (uint32_t)((uint64_t)state[4] + e);
+205   /* Wipe variables */
+206   a = b = c = d = e = 0;
+207 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -14213,25 +14469,25 @@ yqG5PFMAAQDm8...
               unsigned int len)</a>
           </h2>
           <p class="Pp">#include &lt;<b>lib/crypto/sha1.c</b>&gt;<b></b></p>
-          <p class="Pp">Definition at line <b>222</b> of file <b>sha1.c</b>.</p>
-          <pre>222                                                                           {
-223   const uint8_t *data = dataptr;
-224   unsigned int i;
-225   unsigned int j;
-226
-227   j = (uint32_t)((context-&gt;count &gt;&gt; 3) &amp; 63);
-228   context-&gt;count += (uint64_t)len &lt;&lt; 3;
-229   if ((j + len) &gt; 63) {
-230     memcpy(&amp;context-&gt;buffer[j], data, (i = 64 - j));
-231     SHA1Transform(context-&gt;state, context-&gt;buffer);
-232     for (; i + 63 &lt; len; i += 64) {
-233       SHA1Transform(context-&gt;state, &amp;data[i]);
-234     }
-235     j = 0;
-236   } else
-237     i = 0;
-238   memcpy(&amp;context-&gt;buffer[j], &amp;data[i], len - i);
-239 }</pre>
+          <p class="Pp">Definition at line <b>223</b> of file <b>sha1.c</b>.</p>
+          <pre>223                                                                           {
+224   const uint8_t *data = dataptr;
+225   unsigned int i;
+226   unsigned int j;
+227
+228   j = (uint32_t)((context-&gt;count &gt;&gt; 3) &amp; 63);
+229   context-&gt;count += (uint64_t)len &lt;&lt; 3;
+230   if ((j + len) &gt; 63) {
+231     memcpy(&amp;context-&gt;buffer[j], data, (i = 64 - j));
+232     SHA1Transform(context-&gt;state, context-&gt;buffer);
+233     for (; i + 63 &lt; len; i += 64) {
+234       SHA1Transform(context-&gt;state, &amp;data[i]);
+235     }
+236     j = 0;
+237   } else
+238     i = 0;
+239   memcpy(&amp;context-&gt;buffer[j], &amp;data[i], len - i);
+240 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -14240,7 +14496,8 @@ yqG5PFMAAQDm8...
             >SHA1_CTX::state</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>SHA1Final()</b>, and <b>SHA1Update()</b>.
+            Referenced by <b>openpgp_read_public_metadata()</b>,
+            <b>SHA1Final()</b>, and <b>SHA1Update()</b>.
           </p>
         </section>
         <section class="Ss">

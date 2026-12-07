@@ -1,8 +1,18 @@
 #pragma once
 
-/** @file
- *  @ingroup crypto
- *  @brief OpenPGP detached signing and raw Ed25519 challenge signing.
+/**
+ * @file
+ * @ingroup crypto
+ * @brief GPG message signing interface.
+ *
+ * Use gpg_sign_with_key() to produce a variable-length detached OpenPGP
+ * signature packet for interoperability. Use gpg_sign_detached_ed25519() to
+ * produce the fixed-size Ed25519 signature used by ascii-chat authentication.
+ * Both operations select a usable Ed25519 signing key from the local GnuPG
+ * store. The raw challenge path also supports keys held by gpg-agent.
+ *
+ * @author Zachary Fogg <me@zfo.gg>
+ * @date October 2025
  */
 
 #include <ascii-chat/asciichat_errno.h>
@@ -18,7 +28,7 @@ extern "C" {
  * @{
  */
 
-/** @name OpenPGP signing
+/** @name GPG Signing Operations
  * @{
  */
 
@@ -27,7 +37,9 @@ extern "C" {
  *
  * RNP signs the original message using the local Ed25519 signing key and
  * SHA-512. For protected software keys, set `ASCII_CHAT_KEY_PASSWORD` or
- * supply the password at an interactive prompt.
+ * supply the password at an interactive prompt. The result is a complete
+ * binary detached signature packet. Keep its length with the packet for
+ * verification.
  *
  * @param[in] key_id Short ID, long ID, or fingerprint as accepted by
  * gpg_get_public_key().
@@ -36,9 +48,18 @@ extern "C" {
  * @param[out] signature_out Buffer of at least GPG_SIGNATURE_PACKET_CAPACITY
  * bytes.
  * @param[out] signature_len_out Actual packet length in bytes on success.
- * @return ASCIICHAT_OK on success, ERROR_INVALID_PARAM for missing or empty
- * inputs, ERROR_INVALID_PASSWORD for a rejected password, or a signing/key
- * error.
+ * @retval ASCIICHAT_OK A detached packet was written.
+ * @retval ERROR_INVALID_PARAM A required argument is NULL, the key ID is
+ * malformed, or the message is empty.
+ * @retval ERROR_INVALID_PASSWORD The supplied password could not unlock
+ * the key.
+ * @retval ERROR_CRYPTO_KEY No usable Ed25519 software signing key was found.
+ * @retval ERROR_CRYPTO RNP could not create the detached signature.
+ * @retval ERROR_BUFFER The resulting signature does not fit the packet buffer.
+ *
+ * @warning This API has a fixed output capacity. Supply at least
+ * GPG_SIGNATURE_PACKET_CAPACITY bytes (512) and use `signature_len_out` to
+ * determine how many bytes to read.
  * @see gpg_verify_signature_with_binary()
  */
 asciichat_error_t gpg_sign_with_key(const char *key_id, const uint8_t *message,
@@ -52,7 +73,9 @@ asciichat_error_t gpg_sign_with_key(const char *key_id, const uint8_t *message,
  * A reachable gpg-agent signs with the selected key and supports
  * hardware-backed keys. If no agent connection is available, RNP unlocks
  * the local software key and libsodium signs the digest. The output contains
- * the 64 raw Ed25519 signature bytes.
+ * the 64 raw Ed25519 signature bytes, 32 bytes each for R and S.
+ * Protected software keys use `ASCII_CHAT_KEY_PASSWORD` or the interactive
+ * prompt. An agent manages prompts for its own keys.
  *
  * @param[in] key_id Short ID, long ID, or fingerprint as accepted by
  * gpg_get_public_key().
@@ -61,6 +84,12 @@ asciichat_error_t gpg_sign_with_key(const char *key_id, const uint8_t *message,
  * @param[out] signature_out Buffer of ED25519_SIGNATURE_SIZE bytes.
  * @return ASCIICHAT_OK on success, ERROR_INVALID_PARAM for missing or empty
  * inputs, or a key, password, or signing error.
+ *
+ * @note An agent that accepts the connection but fails the signing request
+ * produces ERROR_CRYPTO. Software-key fallback applies when connection
+ * fails.
+ * @warning Supply the original challenge bytes. The function hashes them
+ * internally.
  * @see gpg_verify_detached_ed25519()
  */
 asciichat_error_t

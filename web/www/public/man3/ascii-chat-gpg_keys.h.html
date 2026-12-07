@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>gpg_keys.h(3)</title>
   </head>
@@ -58,7 +30,8 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">gpg_keys.h</p>
+        <p class="Pp">gpg_keys.h - GPG key parsing and validation functions.</p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -73,26 +46,26 @@
             <br />
             <br />
             <b>asciichat_error_t</b> <b>parse_gpg_key</b> (const char
-            *gpg_key_text, <b>public_key_t</b> *key_out)
+            *gpg_key_id,
+            <b>public_key_t</b> *key_out)
             <br />
-            Parse GPG key from armored text format. <b>asciichat_error_t</b>
-            <b>parse_gpg_key_binary</b> (const <b>uint8_t</b> *gpg_key_binary,
-            size_t key_size, <b>public_key_t</b> *key_out)
+            Resolve an Ed25519 signing key from the local OpenPGP store.
+            <b>asciichat_error_t</b> <b>parse_gpg_key_binary</b> (const <b
+            >uint8_t</b>
+            *gpg_key_binary, size_t key_size, <b>public_key_t</b> *key_out)
             <br />
-            Parse GPG key from binary format. <b>asciichat_error_t</b>
-            <b>validate_gpg_key_format</b> (const char *gpg_key_text)
+            Read an armored or binary OpenPGP public certificate. <b
+            >asciichat_error_t</b>
+            <b>extract_ed25519_from_gpg</b> (const char *gpg_key_id, <b
+            >uint8_t</b>
+            ed25519_pk[<b>ED25519_PUBLIC_KEY_SIZE</b>])
             <br />
-            Validate GPG key format and structure. <b>asciichat_error_t</b>
-            <b>extract_ed25519_from_gpg</b> (const char *gpg_key_text,
-            <b>uint8_t</b>
-            ed25519_pk[32])
+            Copy the local signing key's raw Ed25519 public bytes.
+            <b>asciichat_error_t</b> <b>gpg_to_x25519_public</b> (const char
+            *gpg_key_text, <b>uint8_t</b> x25519_pk[<b>X25519_KEY_SIZE</b>])
             <br />
-            Extract Ed25519 public key from GPG key. <b>asciichat_error_t</b>
-            <b>gpg_to_x25519_public</b> (const char *gpg_key_text,
-            <b>uint8_t</b>
-            x25519_pk[32])
-            <br />
-            Convert GPG key to X25519 for key exchange.
+            Convert a local OpenPGP Ed25519 public key to X25519 for key
+            exchange.
             <br />
             <br />
           </p>
@@ -101,17 +74,18 @@
             <br />
             <br />
             <b>asciichat_error_t</b> <b>get_gpg_fingerprint</b> (const char
-            *gpg_key_text, <b>uint8_t</b> fingerprint_out[20])
+            *gpg_key_text,
+            <b>uint8_t</b> fingerprint_out[<b>GPG_FINGERPRINT_SIZE</b>])
             <br />
-            Get GPG key fingerprint. <b>asciichat_error_t</b>
-            <b>get_gpg_key_id</b> (const char *gpg_key_text,
-            <b>uint8_t</b> key_id_out[8])
+            Read an OpenPGP version 4 fingerprint. <b>asciichat_error_t</b>
+            <b>get_gpg_key_id</b> (const char *gpg_key_text, <b>uint8_t</b>
+            key_id_out[<b>GPG_KEY_ID_SIZE</b>])
             <br />
-            Get GPG key ID (short fingerprint). <b>asciichat_error_t</b>
-            <b>check_gpg_key_expiry</b> (const char *gpg_key_text, <b>bool</b>
+            Read the binary long key ID. <b>asciichat_error_t</b>
+            <b>check_gpg_key_expiry</b> (const char *gpg_key_text, bool
             *is_expired)
             <br />
-            Check if GPG key is expired.
+            Report whether an OpenPGP key has expired.
             <br />
             <br />
           </p>
@@ -122,15 +96,36 @@
             <b>asciichat_error_t</b> <b>format_gpg_key_display</b> (const char
             *gpg_key_text, char *output, size_t output_size)
             <br />
-            Format GPG key for display. <b>asciichat_error_t</b>
+            Format the long key ID for display. <b>asciichat_error_t</b>
             <b>extract_gpg_key_comment</b> (const char *gpg_key_text, char
             *comment_out, size_t comment_size)
             <br />
-            Extract key comment/email from GPG key.
+            Copy an OpenPGP user ID for display.
             <br />
             <br />
           </p>
         </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Use a local key ID with <b>parse_gpg_key()</b> or import public
+          certificates with <b>parse_gpg_key_binary()</b>. Both return an
+          Ed25519 public key. The explicit <b>gpg_to_x25519_public()</b>
+          operation converts it for Diffie&#x2013;Hellman key exchange. Metadata
+          helpers read a certificate's fingerprint, long key ID, expiry, and
+          user ID. WebAssembly can read display metadata from a supplied
+          certificate.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"><b>Author</b></p>
+        <div class="Bd-indent">Zachary Fogg me@zfo.gg</div>
+        <p class="Pp"><b>Date</b></p>
+        <div class="Bd-indent">October 2025</div>
+        <p class="Pp">Definition in file <b>gpg_keys.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Author">
@@ -141,7 +136,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.16.125</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

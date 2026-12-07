@@ -89,6 +89,14 @@
  * socket in the configured GnuPG home or `ASCII_CHAT_GPG_AGENT_SOCKET`.
  * The runtime can use these flows with the `gpg` executable absent.
  *
+ * In WebAssembly, a supplied version 4 public certificate can provide its
+ * fingerprint, long key ID, and first User ID packet for display.
+ * `KeyParserBinding.openpgpMetadata()` accepts armored and binary
+ * certificates. The browser parser does not verify the user ID certification,
+ * expiry, or revocation. Local GnuPG stores, agent connections, protected
+ * private exports, and detached OpenPGP packet signatures use the native
+ * implementation.
+ *
  * **Example**:
  * @code{.c}
  * // Parse GPG key by key ID

@@ -8,9 +8,10 @@
  * @ingroup crypto
  * @brief Temporary GPG homedir management for isolated key operations
  *
- * Provides a temporary directory for callers that need an isolated keyring.
- * ascii-chat imports key material in memory for its OpenPGP operations.
- * Call gpg_homedir_destroy() when the isolated keyring is no longer needed.
+ * Provides a unique directory for callers that need a filesystem-backed,
+ * isolated keyring. The helper leaves the user's configured GnuPG home alone.
+ * ascii-chat imports OpenPGP certificate data in memory. Call
+ * gpg_homedir_destroy() to remove the temporary directory and its contents.
  *
  * @code
  * gpg_homedir_t *homedir = gpg_homedir_create();
@@ -18,7 +19,8 @@
  *   return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to create isolated keyring");
  *
  * const char *path = gpg_homedir_path(homedir);
- * // Use path for the isolated keyring while homedir is alive.
+ * if (path)
+ *   log_debug("Temporary keyring directory: %s", path);
  * gpg_homedir_destroy(homedir);
  * @endcode
  */
@@ -40,8 +42,9 @@ typedef struct gpg_homedir gpg_homedir_t;
 /**
  * @brief Create a temporary GPG homedir for isolated key operations
  *
- * Creates a new temporary directory configured for GPG use.
- * The directory is isolated from the user's main GPG keyring.
+ * Creates a temporary directory and requests owner-only permissions (0700).
+ * Each successful call owns a separate directory. The caller decides what
+ * files to place there.
  *
  * @return Pointer to homedir handle on success, NULL on failure
  *         Caller must destroy with gpg_homedir_destroy()

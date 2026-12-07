@@ -410,9 +410,14 @@ set(LIB_SRC_MIRROR_ONLY
 
 # Client-specific sources (crypto + network)
 set(LIB_SRC_CLIENT_CRYPTO
-    ${LIB_ROOT}/crypto/handshake/common.c ${LIB_ROOT}/crypto/handshake/client.c
-    ${LIB_ROOT}/crypto/handshake/server.c ${LIB_ROOT}/crypto/regex.c
-    ${LIB_ROOT}/crypto/ssh/ssh_keys.c ${LIB_ROOT}/crypto/gpg/openpgp.c)
+    ${LIB_ROOT}/crypto/handshake/common.c
+    ${LIB_ROOT}/crypto/handshake/client.c
+    ${LIB_ROOT}/crypto/handshake/server.c
+    ${LIB_ROOT}/crypto/regex.c
+    ${LIB_ROOT}/crypto/ssh/ssh_keys.c
+    ${LIB_ROOT}/crypto/gpg/openpgp.c
+    ${LIB_ROOT}/crypto/gpg/gpg_keys.c
+    ${LIB_ROOT}/crypto/sha1.c)
 
 set(LIB_SRC_CLIENT_NETWORK
     ${LIB_ROOT}/network/network.c
@@ -887,7 +892,8 @@ if(EMSCRIPTEN AND CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
   # must exist before any scan or transformation can run on a clean build.
   get_property(_wasm_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
   foreach(_wasm_target IN LISTS _wasm_targets)
-    if(_wasm_target MATCHES "^(defer-|recast-)")
+    if(TARGET asciichat-libsodium-wasm
+       AND _wasm_target MATCHES "^(defer-|recast-)")
       add_dependencies(${_wasm_target} asciichat-libsodium-wasm)
     endif()
   endforeach()
