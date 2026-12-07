@@ -74,5 +74,4 @@ function(asciichat_use_packet_dispatch target)
     ${target}
     BEFORE
     PRIVATE "${CMAKE_BINARY_DIR}/generated")
-  target_compile_definitions(${target} PRIVATE ASCIICHAT_BUILD_PACKET_DISPATCH)
 endfunction()

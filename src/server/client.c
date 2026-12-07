@@ -101,10 +101,7 @@ typedef struct {
 // CMake generates this header from lib/network/packet/gen_dispatch.config.json.
 #include <ascii-chat/network/packet/server_dispatch.h>
 
-#ifdef ASCIICHAT_BUILD_PACKET_DISPATCH
-#ifdef CLIENT_DISPATCH_EDITOR_FALLBACK
-#error "CMake builds must use the generated server packet dispatch header"
-#endif
+#ifndef CLIENT_DISPATCH_EDITOR_FALLBACK
 #define CHECK_PACKET_VALUE(packet, number, handler, index, slot)               \
   _Static_assert((packet) == (number), "dispatch packet number changed");
 CLIENT_DISPATCH_ENTRIES(CHECK_PACKET_VALUE)
