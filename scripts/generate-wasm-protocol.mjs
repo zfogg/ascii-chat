@@ -1,5 +1,15 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { packetTypes } from "./wasm-protocol-version.mjs";
+
+const args = process.argv.slice(2);
+if (args.length > 0) {
+  const help = args.length === 1 && ["-h", "--help"].includes(args[0]);
+  const usage =
+    "Usage: node scripts/generate-wasm-protocol.mjs\n\nGenerate the browser packet table from the native packet enum.";
+  (help ? console.log : console.error)(usage);
+  process.exit(help ? 0 : 2);
+}
+
+const { packetTypes } = await import("./wasm-protocol-version.mjs");
 
 const output = `/** Generated from include/ascii-chat/network/packet/packet.h. Do not edit. */
 const packetTypeDefaults = ${JSON.stringify(packetTypes, null, 2)} as const;
