@@ -11,6 +11,10 @@ description: Create or use ascii-chat Git worktrees and configure CLI, WASM, or 
 4. On Windows, add `-DVCPKG_MANIFEST_INSTALL=OFF` for a worktree build that uses prebuilt vcpkg dependencies. Verify the selected `VCPKG_INSTALLED_DIR` and triplet are under the main cache. Check the actual headers and libraries expected by the preset. If cached vcpkg packages are missing or CMake tries to install replacements for unchanged packages, stop and ask the user to refresh the active main cache with Robocopy from their private backup. Wait for the refresh. Never look for, list, copy from, or modify the backup.
 5. For Ninja, run `ninja -C build -n ascii-chat` or the corresponding target before the first build. Reuse the existing compiled dependencies. If the plan schedules dependency compilation, inspect the selected provider, cache directory, build type, compiler, and paths embedded in CMake or Ninja state before running a real build. A source archive, a populated include directory, and a vcpkg package download cache do not establish that compiled artifacts are usable. If a dependency actually changed, identify the change and populate that configuration's shared cache before the first application build. Keep cached binaries and the main build directory intact.
 
+## Publishing work in progress
+
+When you create a worktree for an issue or a user request, commit at the first meaningful milestone and push the branch to open a draft PR. Keep committing and pushing at subsequent milestones as you work until the PR is ready to mark ready for review.
+
 ## Other CMake targets
 
 - **WASM** uses Emscripten and a build directory separate from the native CLI. Follow the WASM skill for the toolchain and narrow targets. Pass the main `.deps-cache` root to the native parent or a direct `src/web` configuration. Verify `WEB_DEPS_CACHE_DIR` and the host tools resolve under the intended shared cache. Keep WebAssembly and native compiled artifacts in their matching caches.
