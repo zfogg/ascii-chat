@@ -26,7 +26,7 @@ from ascii_chat_tests.terminal_cadence import (
     require_cadence,
 )
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 ALACRITTY = Path(r"C:\Program Files\Alacritty\alacritty.exe")
 SCREEN = mss.MSS()
 
