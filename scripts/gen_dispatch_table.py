@@ -108,9 +108,9 @@ def generate_c_code(
     lines.append("")
 
     # Entry type
-    lines.append(f"typedef struct {{")
-    lines.append(f"  packet_type_t key;")
-    lines.append(f"  uint8_t handler_idx;")
+    lines.append("typedef struct {")
+    lines.append("  packet_type_t key;")
+    lines.append("  uint8_t handler_idx;")
     lines.append(f"}} {entry_typedef};")
     lines.append("")
 
@@ -127,26 +127,26 @@ def generate_c_code(
     lines.append(f"  uint32_t h = {prefix}DISPATCH_HASH(type);")
     lines.append(f"  for (int i = 0; i < {prefix}DISPATCH_HASH_SIZE; i++) {{")
     lines.append(f"    uint32_t slot = (h + i) % {prefix}DISPATCH_HASH_SIZE;")
-    lines.append(f"    if (table[slot].key == 0) return -1;")
-    lines.append(f"    if (table[slot].key == type) return table[slot].handler_idx;")
-    lines.append(f"  }}")
-    lines.append(f"  return -1;")
-    lines.append(f"}}")
+    lines.append("    if (table[slot].key == 0) return -1;")
+    lines.append("    if (table[slot].key == type) return table[slot].handler_idx;")
+    lines.append("  }")
+    lines.append("  return -1;")
+    lines.append("}")
     lines.append("")
 
     # Handler array
-    lines.append(f"// Handler array (indexed by hash lookup result)")
+    lines.append("// Handler array (indexed by hash lookup result)")
     lines.append(
         f"static const {handler_typedef} {handler_array_name}[{prefix}DISPATCH_HANDLER_COUNT] = {{"
     )
     for i, handler in enumerate(handlers):
         lines.append(f"    ({handler_typedef}){handler},  // {i}")
-    lines.append(f"}};")
+    lines.append("};")
     lines.append("")
 
     # Hash table
-    lines.append(f"// Hash table mapping packet type -> handler index")
-    lines.append(f"// clang-format off")
+    lines.append("// Hash table mapping packet type -> handler index")
+    lines.append("// clang-format off")
     lines.append(
         f"static const {entry_typedef} {table_name}[{prefix}DISPATCH_HASH_SIZE] = {{"
     )
@@ -156,8 +156,8 @@ def generate_c_code(
             f"    [{slot:2}] = {{{name + ',':<40} {handler_idx:2}}},  // {comment}"
         )
 
-    lines.append(f"}};")
-    lines.append(f"// clang-format on")
+    lines.append("};")
+    lines.append("// clang-format on")
 
     return "\n".join(lines)
 
