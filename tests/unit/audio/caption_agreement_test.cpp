@@ -55,3 +55,14 @@ TEST_CASE("Caption agreement supports units without word spaces", "[audio][capti
   CHECK(caption_agreement_update(&state, second, 2, 550, false).count == 1);
   CHECK(caption_agreement_update(&state, second, 2, 550, true).count == 1);
 }
+
+TEST_CASE("A retimed caption word does not reappear after commit", "[audio][captions]") {
+  caption_agreement_t state{};
+  const caption_unit_t first[] = {{1170, 2000, " Americans!", "americans"}};
+  const caption_unit_t later[] = {{1510, 3000, " Americans...", "americans"}, {3290, 3650, " ask"}};
+
+  REQUIRE(caption_agreement_update(&state, first, 1, 2700, true).count == 1);
+  const auto result = caption_agreement_update(&state, later, 2, 3700, true);
+  REQUIRE(result.first == 1);
+  REQUIRE(result.count == 1);
+}

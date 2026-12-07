@@ -53,7 +53,7 @@ void caption_stream_finish(caption_stream_t *stream, caption_decode_fn decode, c
   caption_stream_decode(stream, decode, publish, context, true);
   stream->preceding_end = stream->samples_seen;
   stream->speaking = false;
-  stream->agreement = (caption_agreement_t){0};
+  stream->agreement.pending_count = 0;
 }
 
 void caption_stream_feed(caption_stream_t *stream, const float samples[CAPTION_FRAME_SAMPLES], caption_decode_fn decode, caption_publish_fn publish, void *context) {

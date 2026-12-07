@@ -31,7 +31,8 @@ typedef struct {
   caption_unit_t pending[CAPTION_MAX_UNITS];
   size_t pending_count;
   uint64_t audio_end_ms;
-  uint64_t committed_end_ms;
+  caption_unit_t last_committed;
+  bool committed;
   bool received;
 } caption_agreement_t;
 

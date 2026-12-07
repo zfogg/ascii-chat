@@ -67,6 +67,14 @@ endif()
 if(BUILD_EXECUTABLES)
   add_executable(ascii-chat ${APP_SRCS})
 
+  option(ASCIICHAT_ENABLE_WHISPER "Build the native Whisper caption backend" OFF)
+  if(ASCIICHAT_ENABLE_WHISPER)
+    find_package(whisper 1.9.6 CONFIG REQUIRED)
+    target_sources(ascii-chat PRIVATE "${PROJECT_SOURCE_DIR}/lib/audio/caption_whisper.c")
+    target_link_libraries(ascii-chat PRIVATE whisper asciichat-utf8proc)
+    target_compile_definitions(ascii-chat PRIVATE ASCIICHAT_ENABLE_WHISPER=1)
+  endif()
+
   # Prefer the distribution ABI for system shared libraries at build/run time.
   # Homebrew may appear in the global prefix path, but its libuv can require a
   # newer glibc than the Ubuntu runner.
