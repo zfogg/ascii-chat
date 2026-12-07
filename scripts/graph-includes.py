@@ -7,7 +7,6 @@ By default, shows TRANSITIVE dependencies (if A includes B and B includes C, sho
 Use --direct to show only direct includes.
 """
 
-import os
 import re
 import subprocess
 import argparse
