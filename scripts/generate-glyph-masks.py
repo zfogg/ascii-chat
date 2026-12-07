@@ -26,9 +26,9 @@ fine_masks = []
 for codepoint in range(32, 127):
     image = Image.new("L", (14, 29))
     ImageDraw.Draw(image).text((0, 0), chr(codepoint), font=font, fill=255)
-    fine_masks.append(list(image.resize((8, 8), Image.Resampling.LANCZOS).getdata()))
+    fine_masks.append(list(image.resize((8, 8), Image.Resampling.LANCZOS).tobytes()))
     image = image.resize((4, 4), Image.Resampling.LANCZOS)
-    values = list(image.getdata())
+    values = list(image.tobytes())
     max_sum = max(max_sum, sum(values))
     print("  {" + ",".join(map(str, values)) + "},")
 print("};")
