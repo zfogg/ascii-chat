@@ -11,8 +11,14 @@ if (args.length > 0) {
 
 const { packetTypes } = await import("./wasm-packet-types.mjs");
 
-const output = `/** Generated from include/ascii-chat/network/packet/packet.h. Do not edit. */
-const packetTypeDefaults = ${JSON.stringify(packetTypes, null, 2)} as const;
+const packetTypeLines = Object.entries(packetTypes)
+  .map(([name, value]) => `  ${/^\d/.test(name) ? JSON.stringify(name) : name}: ${value},`)
+  .join("\n");
+
+const output = `/** Generated from include/ascii-chat/network/packet/types.h. Do not edit. */
+const packetTypeDefaults = {
+${packetTypeLines}
+} as const;
 export const PacketType: { [K in keyof typeof packetTypeDefaults]: number } = {
   ...packetTypeDefaults,
 };
@@ -20,7 +26,9 @@ export type PacketTypes = typeof PacketType;
 export type PacketType = PacketTypes[keyof PacketTypes];
 
 /** Replace generated defaults with the authoritative native WASM table. */
-export function installPacketTypes(packetTypes: Readonly<Record<string, number>>): void {
+export function installPacketTypes(
+  packetTypes: Readonly<Record<string, number>>,
+): void {
   Object.assign(PacketType, packetTypes);
 }
 `;

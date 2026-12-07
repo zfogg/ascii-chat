@@ -1,4 +1,4 @@
-/** Generated from include/ascii-chat/network/packet/packet.h. Do not edit. */
+/** Generated from include/ascii-chat/network/packet/types.h. Do not edit. */
 const packetTypeDefaults = {
   PROTOCOL_VERSION: 1,
   CRYPTO_CLIENT_HELLO: 1000,

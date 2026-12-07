@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 
 const packetHeader = readFileSync(
-  new URL("../include/ascii-chat/network/packet/packet.h", import.meta.url),
+  new URL("../include/ascii-chat/network/packet/types.h", import.meta.url),
   "utf8",
 );
 

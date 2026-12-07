@@ -7,7 +7,7 @@ a hash table with linear probing for O(1) packet type -> handler dispatch.
 
 Examples:
     uv run --frozen python scripts/gen_dispatch_table.py --config lib/network/packet/gen_dispatch.config.json
-    uv run --frozen python scripts/gen_dispatch_table.py include/ascii-chat/network/packet/packet.h --list-types
+    uv run --frozen python scripts/gen_dispatch_table.py include/ascii-chat/network/packet/types.h --list-types
 """
 
 import argparse
@@ -22,7 +22,10 @@ def parse_enum_values(
     header_path: Path, enum_prefix: str = "PACKET_TYPE_"
 ) -> dict[str, int]:
     """Parse enum values from a C header file."""
-    content = header_path.read_text()
+    content = header_path.read_text(encoding="utf-8")
+    # Keep accepting the umbrella packet header used by older invocations.
+    if header_path.name == "packet.h" and '#include "types.h"' in content:
+        content = header_path.with_name("types.h").read_text(encoding="utf-8")
 
     # Match enum definitions like: PACKET_TYPE_FOO = 123,
     # Also handles hex values and expressions

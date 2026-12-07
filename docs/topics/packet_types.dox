@@ -9,7 +9,7 @@
  * @ingroup module_network
  * @brief The current packet families and their dispatch rules.
  *
- * Packet types live in `include/ascii-chat/network/packet/packet.h`. The packet
+ * Packet types live in `include/ascii-chat/network/packet/types.h`. The packet
  * header carries type, length, client identity, and CRC. Transport adapters
  * frame bytes; ACIP handlers validate and dispatch the packet above them.
  *
@@ -46,5 +46,6 @@
  *
  * @see topic_network
  * @see topic_av
+ * @see include/ascii-chat/network/packet/types.h
  * @see include/ascii-chat/network/packet/packet.h
  */

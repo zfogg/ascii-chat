@@ -2,6 +2,8 @@
  * and SDK copy. */
 #pragma once
 
+#include <ascii-chat/network/packet/types.h> // IWYU pragma: export
+
 #define CLIENT_DISPATCH_EDITOR_FALLBACK 1
 #define CLIENT_DISPATCH_HASH_SIZE 32
 #define CLIENT_DISPATCH_HANDLER_COUNT 14
