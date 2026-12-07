@@ -21,7 +21,7 @@ def positive_int(value):
     return number
 
 
-def smoke(binary, logs, transport, timeout):
+def smoke(binary, logs, transport, timeout, codec):
     from ascii_chat_tests.process import free_port, running, server_options
 
     port, ws_port = free_port(), free_port()
@@ -75,7 +75,7 @@ def smoke(binary, logs, transport, timeout):
                 "--test-pattern",
                 "--audio=false",
                 "--video-codec",
-                "raw",
+                codec,
                 "--snapshot",
                 "--snapshot-delay",
                 "0",
@@ -119,6 +119,7 @@ def main():
         help="seconds per readiness or client deadline",
     )
     parser.add_argument("--repeat", type=positive_int, default=1)
+    parser.add_argument("--video-codec", choices=("raw", "hevc", "h264"), default="raw")
     args = parser.parse_args()
     name = "ascii-chat.exe" if sys.platform == "win32" else "ascii-chat"
     binary = (args.binary or (args.build_dir / "bin" / name)).resolve()
@@ -132,7 +133,7 @@ def main():
         print(f"Client: {logs / 'client.log'}")
         print(f"Client stdout: {logs / 'client.txt'}", flush=True)
         try:
-            smoke(binary, logs, args.transport, args.timeout)
+            smoke(binary, logs, args.transport, args.timeout, args.video_codec)
         except (AssertionError, OSError, subprocess.SubprocessError) as error:
             print(f"session-smoke: {error}", file=sys.stderr)
             return 1
