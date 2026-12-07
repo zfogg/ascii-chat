@@ -115,13 +115,8 @@
 #define SERVER_PROTOCOL_PRETTY_BUFFER_SIZE 64
 #define SERVER_PROTOCOL_SIZE_BUFFER_SIZE 32
 
-/* Existing buffer budgets in bytes, including NUL for text storage. */
-#define SERVER_H265_RGBA_WIDTH 512
-#define SERVER_H265_RGBA_HEIGHT 512
-#define SERVER_H265_RGBA_BUFFER_SIZE                                           \
-  (SERVER_H265_RGBA_WIDTH * SERVER_H265_RGBA_HEIGHT * 4)
-
 #include <ascii-chat/audio/limits.h>
+#include <ascii-chat/buffer.h>
 #include <libplatform/atomic.h>
 #include <math.h>
 #include <stdarg.h>
@@ -1092,31 +1087,16 @@ void handle_image_frame_h265_packet(client_info_t *client, const void *data,
     return;
   }
 
-  // Allocate temporary RGBA buffer for decoding
-  // H.265 frames from client are sent as
-  // [flags:u8][width:u16][height:u16][h265_data...] Existing scratch budget for
-  // a 512-by-512 RGBA image.
-  uint8_t *rgba_buf = SAFE_MALLOC(SERVER_H265_RGBA_BUFFER_SIZE, uint8_t *);
-  if (!rgba_buf) {
-    log_error("Failed to allocate RGBA buffer for H.265 decoding");
-    disconnect_client_for_bad_data(client,
-                                   "Out of memory for H.265 frame decoding");
-    return;
-  }
-
+  uint8_t *rgba_buf = NULL;
   uint16_t frame_width = 0;
   uint16_t frame_height = 0;
-  size_t rgba_size = SERVER_H265_RGBA_BUFFER_SIZE;
+  size_t rgba_size = 0;
 
-  // Decode H.265 packet to RGBA
-  asciichat_error_t decode_result = h265_server_decode_and_convert(
-      client_decoder, (const uint8_t *)data, len, rgba_buf, &frame_width,
-      &frame_height, &rgba_size);
+  asciichat_error_t decode_result = h265_server_decode_and_convert(client_decoder, (const uint8_t *)data, len, &rgba_buf, &frame_width, &frame_height, &rgba_size);
 
   if (decode_result != ASCIICHAT_OK) {
     log_error("H.265 decoding failed for client %s: %s", client->client_id,
               asciichat_error_format(NULL, decode_result));
-    SAFE_FREE(rgba_buf);
     disconnect_client_for_bad_data(client, "H.265 frame decode error");
     return;
   }
@@ -1148,7 +1128,7 @@ void handle_image_frame_h265_packet(client_info_t *client, const void *data,
         client->client_id, (void *)frame, frame ? frame->data : NULL);
   }
 
-  SAFE_FREE(rgba_buf);
+  buffer_release(rgba_buf);
 }
 
 /**
