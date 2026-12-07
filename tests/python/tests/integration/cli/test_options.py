@@ -623,7 +623,6 @@ def test_snapshot_renders_a_frame(binary, tmp_path, test_environment, render_arg
         ["mirror", "--file", "-"],
         ["-f", "-"],
         ["client", "127.0.0.1"],
-        ["discovery"],
         [],
     ],
 )
@@ -637,6 +636,22 @@ def test_render_mode_client_like(binary, tmp_path, test_environment, mode_args):
     )
     assert result.returncode == 0, result.stderr.decode(errors="replace")
     assert b"Terminal Capabilities:" in result.stdout
+
+
+@pytest.mark.parametrize(
+    "args",
+    [["discovery"], ["discovery", "--help"], ["--log-level", "warn", "discovery"]],
+)
+def test_explicit_discovery_command_rejected(binary, tmp_path, test_environment, args):
+    result = subprocess.run(
+        [str(binary), *args],
+        cwd=tmp_path,
+        env=test_environment,
+        capture_output=True,
+        timeout=10,
+    )
+    assert result.returncode == 2
+    assert b"Run 'ascii-chat' without a subcommand" in result.stdout + result.stderr
 
 
 def test_render_mode_fft_snapshot(binary, tmp_path, test_environment):

@@ -2,6 +2,7 @@
 
 import contextlib
 import json
+import re
 import sqlite3
 import time
 import urllib.request
@@ -72,8 +73,8 @@ def test_discovery_unavailable(binary, tmp_path, service_factory, password, expe
     )
 
 
-@pytest.mark.parametrize("public", [False, True])
-def test_discovery_privacy_and_host_join(binary, tmp_path, service_factory, public):
+@contextlib.contextmanager
+def local_discovery_service(tmp_path, service_factory):
     # Public Ed25519 test vector, used only by this local fixture.
     identity = tmp_path / "acds-test-key"
     identity.write_bytes(
@@ -99,6 +100,12 @@ def test_discovery_privacy_and_host_join(binary, tmp_path, service_factory, publ
         ],
     ) as acds:
         acds.wait_for("Server accepting connections")
+        yield acds, acds_port
+
+
+@pytest.mark.parametrize("public", [False, True])
+def test_discovery_privacy_and_host_join(binary, tmp_path, service_factory, public):
+    with local_discovery_service(tmp_path, service_factory) as (acds, acds_port):
         discovery = [
             "--discovery",
             "--discovery-service",
@@ -154,3 +161,38 @@ def test_discovery_privacy_and_host_join(binary, tmp_path, service_factory, publ
             ["Session created:", "ACDS session type: WebRTC"],
             before_stop=verify_and_stop_acds,
         )
+
+
+def test_implicit_discovery_call_handshakes_before_media(tmp_path, service_factory):
+    with local_discovery_service(tmp_path, service_factory) as (_, acds_port):
+        options = [
+            "--discovery-service",
+            "127.0.0.1",
+            "--discovery-service-port",
+            str(acds_port),
+            "--no-webrtc",
+            "--audio=false",
+            "--stun-servers",
+            "stun:127.0.0.1:9",
+            "--width",
+            "40",
+            "--height",
+            "12",
+        ]
+        with service_factory(
+            "host",
+            "--test-pattern=1",
+            [*options, "--port", str(free_port()), "--discovery-expose-ip"],
+        ) as host:
+            host.wait_for("Host render thread started")
+            invitation = re.search(
+                r"Session created: ([a-z]+-[a-z]+-[a-z]+)", host.text()
+            )
+            assert invitation, host.text()
+            with service_factory(
+                "guest",
+                invitation[1],
+                [*options, "--test-pattern=0", "--snapshot", "--snapshot-delay=0"],
+            ) as guest:
+                guest.wait_for("Discovery decoded video: frames=1")
+                assert guest.process.wait(timeout=20) == 0

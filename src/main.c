@@ -1036,6 +1036,8 @@ static int run_application(int argc, char *argv[]) {
       errno_peek_since(options_scope, &options_error);
   errno_scope_end(options_scope, ASCIICHAT_ERRNO_HANDLED);
   if (options_result != ASCIICHAT_OK) {
+    if (help_requested)
+      log_set_terminal_output(true);
     if (has_options_error) {
       const char *title = options_result == ERROR_CONFIG
                               ? "INVALID CONFIGURATION"
