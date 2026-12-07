@@ -144,6 +144,7 @@
  *
  * - @ref topic_server "Server"
  * - @ref md_docs_2recording "Recording session audio and ASCII video"
+ * - @ref md_docs_2live-captions "Proposed live captions"
  * - @ref topic_server_main "Server Main"
  * - @ref topic_server_client "Server Client"
  * - @ref topic_server_protocol "Server Protocol"

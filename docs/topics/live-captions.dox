@@ -1,0 +1,76 @@
+/**
+ * @page md_docs_2live-captions Proposed live captions
+ * @ingroup module_audio
+ *
+ * This design proposes optional, on-device speech captions for calls, mirror
+ * sessions, and media playback. It also specifies how to time captions for
+ * recordings. The keyboard binding, runtime, and export modes are proposals.
+ *
+ * @section live_captions_input Audio input and display
+ *
+ * Run inference on the listener's device. Direct client and discovery
+ * participant adapters already receive decoded remote audio. A discovery host
+ * can feed its local viewer the remote audio before forwarding per-recipient
+ * mixes. Tap PCM before speaker output, so captions can run with muted
+ * speakers. Receiving audio for captions must not turn on the microphone.
+ * A dedicated server requires no model or protocol change for this path.
+ *
+ * One-on-one calls already provide a remote-only mix. Group mixes lose speaker
+ * identity and overlapping speech can reduce recognition accuracy. Named
+ * captions would require access to individual streams before mixing and, if
+ * shared across the network, an opt-in ACIP capability.
+ *
+ * Copy PCM to a bounded queue and resample it to 16 kHz mono float on the
+ * inference worker. The worker never waits on terminal, capture, or playback
+ * threads. Use `t` to toggle captions and list it in the `?` help screen.
+ * Keep the binding inactive while typing into prompts. Reserve caption rows
+ * in the terminal presenter and repaint on caption changes even when video is
+ * idle. Sanitize control characters and wrap by display width.
+ *
+ * @section live_captions_policy Partial results
+ *
+ * Start decoding after roughly 700–1,000 ms of voiced audio. Try another pass
+ * every 400–500 ms while speech continues. Retain several seconds of rolling
+ * context and a little overlap behind the last committed text. These numbers
+ * are initial benchmark settings.
+ *
+ * Use greedy decoding at zero temperature and disable temperature fallback
+ * during live passes. New samples can still change an earlier interpretation.
+ * Align each hypothesis to the last committed point using timestamps and
+ * text. Append the longest complete prefix confirmed by two successive
+ * passes with fresh audio. Use script-appropriate text boundaries where
+ * spaces do not delimit words. Keep published words stable. A short pause or
+ * EOF triggers a final pass to settle the pending tail. Voice activity
+ * detection avoids decoding silence and provides pause boundaries.
+ *
+ * Keep one inference in flight and coalesce redundant work. Reset pending
+ * state across audio gaps or when a source changes. Bound how far behind live
+ * captions may fall. Start by targeting a readable first phrase in
+ * 1–1.5 seconds on reference hardware.
+ *
+ * See [LocalAgreement-2](https://aclanthology.org/2023.ijcnlp-demo.3/) and
+ * the [whisper.cpp streaming example](https://github.com/ggml-org/whisper.cpp/tree/master/examples/stream).
+ *
+ * @section live_captions_models Models and packaging
+ *
+ * Build the whisper.cpp engine as an optional dependency. Load pretrained
+ * ggml weights as a separate file. Offer an on-demand verified download,
+ * reuse a per-user cache, and accept a local file for offline installations.
+ * Benchmark multilingual base-q5_1 as the default and multilingual tiny
+ * on slower devices. English-only base.en-q5_1 is an option if its accuracy
+ * warrants it. The UI locale may influence the download suggestion. Choose
+ * recognition language from an explicit setting or speech detection, and
+ * hold the detected language through a phrase. Show the original spoken
+ * language by default.
+ *
+ * @section live_captions_validation Validation
+ *
+ * Measure speech-to-first-caption and word-end-to-display latency while a
+ * real call runs. Track p50 and p95, word or character error rate, duplicate
+ * or dropped words, time spent decoding, memory, and audio underruns.
+ * Exercise continuous speech, pauses, accents, overlapping speakers,
+ * packet loss, rapid reconnects, and audio-only sessions. Verify that the
+ * committed prefix survives later hypotheses, including changes in casing
+ * and punctuation. Compare tiny and base models on Windows, macOS, Linux,
+ * and mobile and desktop browsers before setting platform defaults.
+ */
