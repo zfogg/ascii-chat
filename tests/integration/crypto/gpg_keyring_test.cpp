@@ -6,8 +6,10 @@
 #include <ascii-chat/crypto/gpg/signing.h>
 #include <ascii-chat/crypto/gpg/verification.h>
 #include <ascii-chat/crypto/https_keys.h>
+#include <ascii-chat/crypto/keys.h>
 #include <ascii-chat/tests/logging.h>
 #include <catch2/catch_test_macros.hpp>
+#include <libplatform/filesystem.h>
 #include <libplatform/system.h>
 #include <sodium.h>
 
@@ -251,6 +253,54 @@ TEST_CASE_METHOD(NoGpg, "OpenPGP binary exports and keyboxd work without gpg",
             reinterpret_cast<const uint8_t *>(signature.data()),
             signature.size(), message, message_size,
             fingerprint) == ASCIICHAT_OK);
+}
+
+TEST_CASE_METHOD(NoGpg,
+                 "Protected OpenPGP exports load through the CLI key path",
+                 "[gpg_keyring][integration]") {
+  struct TemporaryHome {
+    char path[PLATFORM_MAX_PATH_LENGTH]{};
+    ~TemporaryHome() {
+      if (path[0])
+        platform_rmdir_recursive(path);
+    }
+  } temporary;
+  REQUIRE(platform_mkdtemp(temporary.path, sizeof(temporary.path),
+                           "ascii-openpgp-key") == ASCIICHAT_OK);
+  const auto directory = std::filesystem::path(temporary.path);
+  std::array<uint8_t, ED25519_PUBLIC_KEY_SIZE> expected{};
+  REQUIRE(gpg_get_public_key(fingerprint, expected.data(), nullptr) ==
+          ASCIICHAT_OK);
+
+  for (const char *name : {"secret.asc", "secret.pgp"}) {
+    CAPTURE(name);
+    const auto export_path = directory / name;
+    REQUIRE(std::filesystem::copy_file(fixture_root / name, export_path));
+#ifndef _WIN32
+    std::filesystem::permissions(export_path,
+                                 std::filesystem::perms::owner_read |
+                                     std::filesystem::perms::owner_write);
+#endif
+    const auto path = export_path.string();
+    private_key_t key{};
+    REQUIRE(parse_private_key(path.c_str(), &key) == ASCIICHAT_OK);
+    CHECK(key.type == KEY_TYPE_ED25519);
+    CHECK_FALSE(key.use_gpg_agent);
+    CHECK(std::memcmp(key.public_key, expected.data(), expected.size()) == 0);
+
+    std::array<uint8_t, ED25519_SIGNATURE_SIZE> signature{};
+    auto result =
+        ed25519_sign_message(&key, message, message_size, signature.data());
+    sodium_memzero(&key, sizeof(key));
+    REQUIRE(result == ASCIICHAT_OK);
+    CHECK(gpg_verify_signature(expected.data(), message, message_size,
+                               signature.data()) == ASCIICHAT_OK);
+
+    passphrase.set("incorrect passphrase");
+    CHECK(parse_private_key(path.c_str(), &key) == ERROR_INVALID_PASSWORD);
+    sodium_memzero(&key, sizeof(key));
+    passphrase.set(password);
+  }
 }
 
 TEST_CASE_METHOD(
