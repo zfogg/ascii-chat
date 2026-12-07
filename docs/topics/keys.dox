@@ -87,15 +87,23 @@
  * Software keys use the native OpenPGP path. Protected software keys can read
  * their passphrase from `ASCII_CHAT_KEY_PASSWORD`. Agent-managed keys use the
  * socket in the configured GnuPG home or `ASCII_CHAT_GPG_AGENT_SOCKET`.
+ * On Unix, ascii-chat also checks standard runtime directories. If those
+ * checks fail, it can use an installed `gpgconf` to locate a custom socket.
+ * It forwards the current terminal, display, and locale settings to the agent
+ * for Pinentry. Set `GPG_TTY` to the terminal you want Pinentry to use.
  * The runtime can use these flows with the `gpg` executable absent.
  *
  * In WebAssembly, a supplied version 4 public certificate can provide its
  * fingerprint, long key ID, and first User ID packet for display.
  * `KeyParserBinding.openpgpMetadata()` accepts armored and binary
  * certificates. The browser parser does not verify the user ID certification,
- * expiry, or revocation. Local GnuPG stores, agent connections, protected
- * private exports, and detached OpenPGP packet signatures use the native
- * implementation.
+ * expiry, or revocation. In the browser's Crypto settings, an armored or
+ * binary Ed25519 private export can be unlocked locally with its passphrase.
+ * OpenPGP.js unlocks the export in the key parser worker, then the WASM
+ * parser validates the Ed25519 key material. Saved protected exports remain
+ * encrypted and require unlocking again after reloading the page.
+ * Local GnuPG stores, agent connections, and detached OpenPGP packet
+ * signatures use the native implementation.
  *
  * **Example**:
  * @code{.c}

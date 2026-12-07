@@ -6,5 +6,6 @@ ascii-chat-fixture. The keybox contains both certificates, and the private
 key directory contains the corresponding GnuPG G10 software keys.
 message.sig was produced by GnuPG for the text in the integration test.
 
-The binary exports contain the same packets as the armored files. GnuPG
-keyboxd imported the public export into its SQLite database.
+The binary exports contain the same packets as the armored files. The browser
+Playwright tests use `secret.asc` and `secret.pgp` for protected-key imports.
+GnuPG keyboxd imported the public export into its SQLite database.

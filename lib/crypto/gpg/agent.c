@@ -43,6 +43,9 @@
 
 // Maximum response size from gpg-agent
 #define GPG_AGENT_MAX_RESPONSE 8192
+/* Assuan caps a command at 1002 bytes, including the newline. */
+#define GPG_AGENT_COMMAND_CAPACITY 1002
+#define GPG_AGENT_UNKNOWN_OPTION 174
 
 /**
  * Read a line from gpg-agent (Assuan protocol)
@@ -109,6 +112,84 @@ static int send_agent_command(socket_t pipe, const char *command) {
  */
 static bool is_ok_response(const char *line) {
   return strncmp(line, "OK", 2) == 0;
+}
+
+static asciichat_error_t send_agent_option(socket_t pipe, const char *name, const char *value, bool putenv) {
+  if (!value || !*value)
+    return ASCIICHAT_OK;
+
+  char command[GPG_AGENT_COMMAND_CAPACITY];
+  // OPTION values are literal, so a line break cannot be escaped losslessly.
+  if (strpbrk(value, "\r\n"))
+    return SET_ERRNO(ERROR_CONFIG, "Line break in GnuPG agent option %s", name);
+  int len = safe_snprintf(command, sizeof(command), "OPTION %s%s=%s", putenv ? "putenv=" : "", name, value);
+  if (len < 0 || (size_t)len >= sizeof(command))
+    return SET_ERRNO(ERROR_CONFIG, "GnuPG agent option %s is too long", name);
+
+  char response[GPG_AGENT_MAX_RESPONSE];
+  if (send_agent_command(pipe, command) != 0)
+    return SET_ERRNO(ERROR_CRYPTO, "Cannot send GnuPG agent option %s", name);
+  do {
+    if (read_agent_line(pipe, response, sizeof(response), NULL) != 0)
+      return SET_ERRNO(ERROR_CRYPTO, "Cannot read GnuPG agent option response");
+  } while (response[0] == '#' || strncmp(response, "S ", 2) == 0);
+
+  if (is_ok_response(response))
+    return ASCIICHAT_OK;
+  // Older agents may lack putenv. libgpg-error packs the source above bit 15.
+  if (putenv && strncmp(response, "ERR ", 4) == 0 && (strtoul(response + 4, NULL, 10) & 0xffff) == GPG_AGENT_UNKNOWN_OPTION)
+    return ASCIICHAT_OK;
+  return SET_ERRNO(ERROR_CRYPTO, "GnuPG agent rejected option %s", name);
+}
+
+static const char *agent_locale(const char *category) {
+  const char *value = SAFE_GETENV("LC_ALL");
+  if (value && *value)
+    return value;
+  value = SAFE_GETENV(category);
+  return value && *value ? value : SAFE_GETENV("LANG");
+}
+
+static asciichat_error_t send_agent_session(socket_t pipe) {
+  static const struct {
+    const char *env;
+    const char *option;
+  } variables[] = {
+      {"GPG_TTY", "ttyname"},
+      {"TERM", "ttytype"},
+      {"DISPLAY", "display"},
+      {"XAUTHORITY", "xauthority"},
+      {"XMODIFIERS", NULL},
+      {"WAYLAND_DISPLAY", NULL},
+      {"XDG_SESSION_TYPE", NULL},
+      {"QT_QPA_PLATFORM", NULL},
+      {"GTK_IM_MODULE", NULL},
+      {"DBUS_SESSION_BUS_ADDRESS", NULL},
+      {"QT_IM_MODULE", NULL},
+      {"INSIDE_EMACS", NULL},
+      {"PINENTRY_USER_DATA", "pinentry-user-data"},
+      {"PINENTRY_GEOM_HINT", NULL},
+  };
+  for (size_t i = 0; i < ARRAY_SIZE(variables); ++i) {
+    const char *value = SAFE_GETENV(variables[i].env);
+#ifndef _WIN32
+    char terminal[PLATFORM_MAX_PATH_LENGTH];
+    if (i == 0 && (!value || !*value) && ttyname_r(STDIN_FILENO, terminal, sizeof(terminal)) == 0)
+      value = terminal;
+#endif
+    const char *name = variables[i].option ? variables[i].option : variables[i].env;
+    asciichat_error_t result = send_agent_option(pipe, name, value, !variables[i].option);
+    if (result != ASCIICHAT_OK)
+      return result;
+  }
+
+  // Follow the environment's locale precedence without changing the process locale.
+  asciichat_error_t result =
+      send_agent_option(pipe, "lc-ctype", agent_locale("LC_CTYPE"), false);
+  if (result != ASCIICHAT_OK)
+    return result;
+  return send_agent_option(pipe, "lc-messages", agent_locale("LC_MESSAGES"),
+                           false);
 }
 
 static socket_t connect_agent_path(const char *path) {
@@ -219,13 +300,8 @@ static socket_t connect_windows_agent_runtime(const char *home) {
 
   char default_home[PLATFORM_MAX_PATH_LENGTH];
   char normalized_default[PLATFORM_MAX_PATH_LENGTH];
-  int len = roaming ? safe_snprintf(default_home, sizeof(default_home),
-                                    "%s/gnupg", roaming)
-                    : -1;
-  bool use_default =
-      len >= 0 && (size_t)len < sizeof(default_home) &&
-      normalize_windows_agent_home(default_home, normalized_default) &&
-      strcmp(normalized, normalized_default) == 0;
+  int len = roaming ? safe_snprintf(default_home, sizeof(default_home), "%s/gnupg", roaming) : -1;
+  bool use_default = len >= 0 && (size_t)len < sizeof(default_home) && normalize_windows_agent_home(default_home, normalized_default) && strcmp(normalized, normalized_default) == 0;
 
   char subdir[27] = "";
   // Match GnuPG's ten-byte hash of the normalized Windows home path.
@@ -235,10 +311,21 @@ static socket_t connect_windows_agent_runtime(const char *home) {
   if (!local || !*local)
     return INVALID_SOCKET_VALUE;
   char path[PLATFORM_MAX_PATH_LENGTH];
-  len = safe_snprintf(path, sizeof(path), "%s/gnupg/%s%sS.gpg-agent", local,
-                      subdir, *subdir ? "/" : "");
+  len = safe_snprintf(path, sizeof(path), "%s/gnupg/%s%sS.gpg-agent", local, subdir, *subdir ? "/" : "");
   if (len < 0 || (size_t)len >= sizeof(path))
     return INVALID_SOCKET_VALUE;
+  return connect_agent_path(path);
+}
+#else
+static socket_t connect_configured_agent(const char *home) {
+  // Let GnuPG interpret installation-specific gpgconf.ctl settings, including
+  // variable substitutions. Standard paths and the explicit override never
+  // need the helper, and listing the socket does not start the agent.
+  const char *argv[] = {"gpgconf", "--homedir", home, "--list-dirs", "agent-socket", NULL};
+  char path[PLATFORM_MAX_PATH_LENGTH] = {0};
+  if (platform_execute_subprocess(argv[0], argv, path, sizeof(path), NULL, NULL) != 0 || path[0] != '/')
+    return INVALID_SOCKET_VALUE;
+  path[strcspn(path, "\r\n")] = '\0';
   return connect_agent_path(path);
 }
 #endif
@@ -266,23 +353,25 @@ intptr_t gpg_agent_connect(void) {
       const char *resolved = realpath(home, canonical);
       char suffix[27];
       gnupg_socket_suffix(resolved ? resolved : home, 15, suffix);
-      char run[64];
-      safe_snprintf(run, sizeof(run), "/run/user/%lu", (unsigned long)getuid());
-      char alt_run[64];
-      safe_snprintf(alt_run, sizeof(alt_run), "/var/run/user/%lu",
-                    (unsigned long)getuid());
-      const char *locations[] = {run, alt_run};
+      const char *locations[] = {"/run", "/var/run", "/run/gnupg", "/var/run/gnupg"};
       const char *configured_home = SAFE_GETENV("GNUPGHOME");
       const char *subdir = configured_home && *configured_home ? suffix : "";
-      for (size_t index = 0; index < sizeof(locations) / sizeof(*locations);
-           index++) {
-        n = safe_snprintf(path, sizeof(path), "%s/gnupg/%s%sS.gpg-agent",
-                          locations[index], subdir, *subdir ? "/" : "");
+      const char *user_home = platform_get_home_dir();
+      if (*subdir && user_home) {
+        char default_home[PLATFORM_MAX_PATH_LENGTH];
+        int length = safe_snprintf(default_home, sizeof(default_home), "%s/.gnupg", user_home);
+        if (length > 0 && (size_t)length < sizeof(default_home) && realpath(default_home, path) && strcmp(resolved ? resolved : home, path) == 0)
+          subdir = "";
+      }
+      for (size_t index = 0; index < sizeof(locations) / sizeof(*locations); index++) {
+        n = safe_snprintf(path, sizeof(path), "%s/user/%lu/gnupg/%s%sS.gpg-agent", locations[index], (unsigned long)getuid(), subdir, *subdir ? "/" : "");
         if (n >= 0 && (size_t)n < sizeof(path))
           pipe = connect_agent_path(path);
         if (pipe != INVALID_SOCKET_VALUE)
           break;
       }
+      if (pipe == INVALID_SOCKET_VALUE)
+        pipe = connect_configured_agent(home);
     }
 #endif
   }
@@ -301,6 +390,11 @@ intptr_t gpg_agent_connect(void) {
 
   if (!is_ok_response(response)) {
     log_error("Unexpected GPG agent greeting: %s", response);
+    socket_close(pipe);
+    return -1;
+  }
+
+  if (send_agent_session(pipe) != ASCIICHAT_OK) {
     socket_close(pipe);
     return -1;
   }

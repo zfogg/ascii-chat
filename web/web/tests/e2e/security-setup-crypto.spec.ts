@@ -16,6 +16,63 @@ async function expectKeyActive(
   ).toBeVisible();
 }
 
+const protectedOpenPgpFixture = {
+  armor: new URL("../../../../tests/fixtures/openpgp/secret.asc", import.meta.url),
+  binary: new URL("../../../../tests/fixtures/openpgp/secret.pgp", import.meta.url),
+  passphrase: "ascii-chat-fixture",
+};
+
+for (const format of ["armor", "binary"] as const) {
+  test(`Crypto unlocks a protected OpenPGP ${format} key without storing its passphrase`, async ({ page }) => {
+    const { passphrase } = protectedOpenPgpFixture;
+    const rawKey = readFileSync(protectedOpenPgpFixture[format]);
+    const storedKey = format === "armor"
+      ? rawKey.toString().trim()
+      : `ascii-chat:openpgp-binary-base64:${rawKey.toString("base64")}`;
+    const crypto = page.getByRole("button", { name: "Crypto", exact: true });
+    const row = page.getByRole("row").filter({ hasText: "Protected browser key" });
+    await page.goto("/client");
+    await crypto.click({ force: true });
+    await page.getByRole("button", { name: /Add private key/ }).click();
+    const add = page.getByRole("button", { name: "Add to list" }).first();
+    if (format === "armor") {
+      await page.getByLabel("Private key text").fill(rawKey.toString());
+      await add.click();
+    } else {
+      await page.getByLabel("Private key file").setInputFiles({
+        name: "protected.pgp",
+        mimeType: "application/pgp-keys",
+        buffer: rawKey,
+      });
+    }
+    const importPassphrase = page.getByLabel("OpenPGP passphrase", { exact: true });
+    await expect(importPassphrase).toBeVisible();
+    await page.getByLabel("Private key name").fill("Protected browser key");
+    await importPassphrase.fill("wrong-passphrase");
+    await add.click();
+    await expect(page.getByRole("alert")).toContainText("Could not unlock");
+    await expect(row).toHaveCount(0);
+    await importPassphrase.fill(passphrase);
+    await add.click();
+    await expect(row).toContainText("UNLOCKED");
+    await page.getByRole("button", { name: "Save security settings" }).click();
+    const stored = await page.evaluate(() => ({
+      saved: localStorage.getItem("ascii-chat.crypto-settings.v1") ?? "",
+      draft: sessionStorage.getItem("ascii-chat.crypto-draft") ?? "",
+      url: window.location.href,
+    }));
+    expect(JSON.parse(stored.saved).privateKeys[0]).toMatchObject({ contents: storedKey, protectedOpenPgp: true });
+    for (const value of Object.values(stored)) expect(value).not.toContain(passphrase);
+    await page.reload();
+    await crypto.click({ force: true });
+    await expect(row).toContainText(/\bLOCKED\b/);
+    await row.getByRole("button", { name: "Unlock key" }).click();
+    await page.getByLabel("OpenPGP passphrase for Protected browser key").fill(passphrase);
+    await page.getByRole("button", { name: "Unlock for this session" }).click();
+    await expect(row).toContainText("UNLOCKED");
+  });
+}
+
 test("Crypto shows public key comments and the full fingerprint on hover and focus", async ({ page }) => {
   const certificate = readFileSync(
     new URL("../../../../tests/fixtures/openpgp/public.pgp", import.meta.url),

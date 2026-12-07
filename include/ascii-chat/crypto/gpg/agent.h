@@ -57,7 +57,8 @@ extern "C" {
  * @note Socket location: `ASCII_CHAT_GPG_AGENT_SOCKET` overrides discovery.
  * By default, checks `S.gpg-agent` in the GnuPG home. Unix also checks
  * the user's runtime directory, including GnuPG's hashed subdirectory for
- * a custom `GNUPGHOME`.
+ * a custom `GNUPGHOME`. If the standard paths fail on Unix, an available
+ * `gpgconf` can resolve an installation-specific socket directory.
  * Windows checks `GNUPGHOME`, then `HKCU\Software\GNU\GnuPG:HomeDir`,
  * then the `gnupg` directory in `APPDATA` to resolve the GnuPG home.
  * If the endpoint is outside that home, Windows checks
@@ -66,7 +67,7 @@ extern "C" {
  *
  * @note Assuan protocol: After connection, sends initial commands:
  *       - Receives "OK Pleased to meet you" greeting
- *       - No additional initialization needed for signing operations
+ *       - Sends terminal, display, locale, and other Pinentry session settings
  *
  * @note Connection ownership: Caller must call gpg_agent_disconnect() when
  * done. Failing to disconnect will leak socket handles.

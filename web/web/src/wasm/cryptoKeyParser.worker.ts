@@ -12,6 +12,7 @@ type ParserModule = Pick<ClientWasmBindings, "KeyParserBinding"> & {
 };
 
 let modulePromise: Promise<ParserModule> | null = null;
+const unlockedKeys = new Map<string, Uint8Array>();
 const postMessageToWorker = self.postMessage as unknown as (
   message: unknown,
   transfer?: Transferable[],
@@ -28,10 +29,25 @@ self.onmessage = async (
     kind: "ssh-private" | "ssh-public" | "gpg-private" | "gpg-public";
     contents: string;
     inspect?: boolean;
+    passphrase?: string;
+    forget?: boolean;
   }>,
 ) => {
-  const { id, kind, contents, inspect } = event.data;
+  const { id, kind, contents, inspect, passphrase, forget } = event.data;
+  const cacheKey = contents.trim();
+  const cached = unlockedKeys.get(cacheKey);
+  if (forget) {
+    cached?.fill(0);
+    unlockedKeys.delete(cacheKey);
+    return;
+  }
+  if (kind === "gpg-private" && cached && passphrase === undefined) {
+    const bytes = cached.slice().buffer;
+    postMessageToWorker({ id, bytes }, [bytes]);
+    return;
+  }
   let input: Uint8Array | undefined;
+  let cleartext: Uint8Array | undefined;
   let path = "";
   let frames: BrowserErrorFrame[] = [];
   try {
@@ -62,7 +78,41 @@ self.onmessage = async (
       "gpg-private": 2,
       "gpg-public": 3,
     } as const;
-    const result = module.KeyParserBinding.parse(kinds[kind], binary, input);
+    let result = module.KeyParserBinding.parse(kinds[kind], binary, input);
+    if (
+      result.code && kind === "gpg-private" && (binary || contents.includes("-----BEGIN PGP PRIVATE KEY BLOCK-----"))
+    ) {
+      const { readPrivateKeys, decryptKey } = await import("openpgp");
+      const keys = binary
+        ? await readPrivateKeys({ binaryKeys: input })
+        : await readPrivateKeys({ armoredKeys: contents });
+      if (keys.length !== 1) throw new Error("Import one OpenPGP private key at a time.");
+      const key = keys[0]!;
+      if (!key.isDecrypted()) {
+        if (passphrase === undefined) {
+          postMessageToWorker({ id, locked: true });
+          return;
+        }
+        try {
+          const unlocked = await decryptKey({ privateKey: key, passphrase });
+          cleartext = unlocked.write();
+        } catch {
+          throw new Error("Could not unlock this OpenPGP key. Check its passphrase and try again.");
+        }
+        result = module.KeyParserBinding.parse(kinds[kind], true, cleartext);
+        if (result.code === 0) {
+          if (!cached && unlockedKeys.size >= 32) {
+            const first = unlockedKeys.keys().next().value;
+            if (first !== undefined) {
+              unlockedKeys.get(first)?.fill(0);
+              unlockedKeys.delete(first);
+            }
+          }
+          cached?.fill(0);
+          unlockedKeys.set(cacheKey, result.bytes.slice());
+        }
+      }
+    }
     frames = result.frames;
     if (result.code !== 0) {
       throw new Error(frames[0]?.message ?? "Cannot parse browser key");
@@ -89,6 +139,7 @@ self.onmessage = async (
       frames,
     });
   } finally {
+    cleartext?.fill(0);
     input?.fill(0);
     const module = modulePromise ? await modulePromise.catch(() => null) : null;
     if (module && path) {

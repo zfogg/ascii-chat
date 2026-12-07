@@ -8,6 +8,7 @@ export interface StoredIdentityKey {
   id: string;
   name: string;
   contents: string;
+  protectedOpenPgp?: boolean;
 }
 
 export interface StoredVerificationKey {

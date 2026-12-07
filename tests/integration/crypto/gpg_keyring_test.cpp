@@ -10,6 +10,7 @@
 #include <ascii-chat/tests/logging.h>
 #include <catch2/catch_test_macros.hpp>
 #include <libplatform/filesystem.h>
+#include <libplatform/socket.h>
 #include <libplatform/system.h>
 #include <sodium.h>
 
@@ -19,9 +20,11 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <future>
 #include <iterator>
 #include <optional>
 #include <string>
+#include <vector>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -83,6 +86,105 @@ struct NoGpg {
   }
 };
 
+struct TestAgent {
+  std::filesystem::path directory;
+  std::string endpoint;
+  socket_t listener = INVALID_SOCKET_VALUE;
+  bool initialized = false;
+
+  ~TestAgent() {
+    if (listener != INVALID_SOCKET_VALUE)
+      socket_close(listener);
+    if (initialized)
+      socket_cleanup();
+    if (!directory.empty()) {
+      std::error_code error;
+      std::filesystem::remove(endpoint, error);
+      std::filesystem::remove(directory, error);
+    }
+  }
+
+  void open() {
+    REQUIRE(socket_init() == 0);
+    initialized = true;
+    std::array<unsigned char, 8> random{};
+    randombytes_buf(random.data(), random.size());
+    char suffix[17] = {};
+    sodium_bin2hex(suffix, sizeof(suffix), random.data(), random.size());
+#ifdef _WIN32
+    const auto parent = std::filesystem::temp_directory_path();
+#else
+#include <sys/un.h>
+#include <unistd.h>
+    const auto parent = std::filesystem::path("/tmp");
+#endif
+    const auto location = parent / (std::string("ac-agent-") + suffix);
+    REQUIRE(std::filesystem::create_directory(location));
+    directory = location;
+    endpoint = (location / "S.gpg-agent").string();
+#ifdef _WIN32
+    sockaddr_in address{};
+    address.sin_family = AF_INET;
+    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+#else
+    sockaddr_un address{};
+    address.sun_family = AF_UNIX;
+    REQUIRE(endpoint.size() < sizeof(address.sun_path));
+    std::memcpy(address.sun_path, endpoint.c_str(), endpoint.size() + 1);
+#endif
+    listener = socket_create("test_gpg_agent", address.sin_family, SOCK_STREAM, 0);
+    REQUIRE(listener != INVALID_SOCKET_VALUE);
+    REQUIRE(socket_bind(listener, reinterpret_cast<const sockaddr *>(&address), sizeof(address)) == 0);
+    REQUIRE(socket_listen(listener, 1) == 0);
+#ifdef _WIN32
+    socklen_t size = sizeof(address);
+    REQUIRE(socket_getsockname(listener, reinterpret_cast<sockaddr *>(&address), &size) == 0);
+    std::ofstream file(endpoint, std::ios::binary);
+    file << ntohs(address.sin_port) << "\n0123456789abcdef";
+    REQUIRE(file.good());
+#endif
+  }
+
+  std::vector<std::string> transcript() const {
+    pollfd pending{listener, POLLIN, 0};
+    if (socket_poll(&pending, 1, 5'000'000'000LL) <= 0)
+      return {};
+    socket_t peer = socket_accept(listener, nullptr, nullptr, "test_gpg_agent_peer");
+    if (peer == INVALID_SOCKET_VALUE)
+      return {};
+    socket_set_timeout(peer, 5'000'000'000ULL);
+    std::vector<std::string> lines;
+#ifdef _WIN32
+    char nonce;
+    for (int i = 0; i < 16; ++i) {
+      if (socket_recv(peer, &nonce, 1, 0) != 1) {
+        socket_close(peer);
+        return {};
+      }
+    }
+#endif
+    socket_send(peer, "OK test agent\n", 14, 0);
+    char byte;
+    std::string line;
+    while (socket_recv(peer, &byte, 1, 0) == 1) {
+      if (byte != '\n') {
+        line += byte;
+        continue;
+      }
+      lines.push_back(line);
+      if (line.starts_with("OPTION putenv=")) {
+        constexpr char unknown[] = "ERR 67109038 Unknown option\n";
+        socket_send(peer, unknown, sizeof(unknown) - 1, 0);
+      } else {
+        socket_send(peer, "OK\n", 3, 0);
+      }
+      line.clear();
+    }
+    socket_close(peer);
+    return lines;
+  }
+};
+
 #ifdef _WIN32
 struct ScopedRegistryHome {
   const std::wstring path = L"Software\\ascii-chat-openpgp-test-" +
@@ -123,6 +225,49 @@ struct ScopedRegistryHome {
 };
 #endif
 } // namespace
+
+TEST_CASE_METHOD(NoGpg, "GnuPG agent receives this session's Pinentry settings without gpg", "[gpg_keyring][integration]") {
+  TestAgent server;
+  server.open();
+  agent.set(server.endpoint.c_str());
+  ScopedEnvironment tty{"GPG_TTY"};
+  ScopedEnvironment display{"DISPLAY"};
+  ScopedEnvironment wayland{"WAYLAND_DISPLAY"};
+  ScopedEnvironment pinentry{"PINENTRY_USER_DATA"};
+  ScopedEnvironment locale{"LC_ALL"};
+  ScopedEnvironment ctype{"LC_CTYPE"};
+  tty.set("/dev/pts/42");
+  display.set(":17");
+  wayland.set("wayland-42");
+  pinentry.set("literal spaces % and =");
+  locale.set("C");
+  ctype.set("ignored-because-of-LC_ALL");
+
+  bool invalid = false;
+  SECTION("Current client settings override the agent defaults") {}
+  SECTION("Environment values cannot add another Assuan command") {
+    tty.set("/dev/pts/42\nPKSIGN");
+    invalid = true;
+  }
+  auto exchange = std::async(std::launch::async, [&server] { return server.transcript(); });
+  const auto connection = gpg_agent_connect();
+  if (connection >= 0)
+    gpg_agent_disconnect(connection);
+  const auto lines = exchange.get();
+  if (invalid) {
+    CHECK(connection == -1);
+    CHECK(lines.empty());
+    return;
+  }
+
+  REQUIRE(connection >= 0);
+  CHECK(std::ranges::find(lines, "OPTION ttyname=/dev/pts/42") != lines.end());
+  CHECK(std::ranges::find(lines, "OPTION display=:17") != lines.end());
+  CHECK(std::ranges::find(lines, "OPTION putenv=WAYLAND_DISPLAY=wayland-42") != lines.end());
+  CHECK(std::ranges::find(lines, "OPTION pinentry-user-data=literal spaces % and =") != lines.end());
+  CHECK(std::ranges::find(lines, "OPTION lc-ctype=C") != lines.end());
+  CHECK(std::ranges::find(lines, "OPTION lc-messages=C") != lines.end());
+}
 
 #ifdef _WIN32
 TEST_CASE_METHOD(NoGpg, "Windows OpenPGP honors the per-user GnuPG HomeDir",

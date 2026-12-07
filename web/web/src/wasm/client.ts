@@ -253,18 +253,31 @@ export async function configureClientCrypto(
     },
   );
 }
-/** Validate an OpenSSH or unencrypted OpenPGP Ed25519 private key with the shared C parsers. */
+export class BrowserKeyLockedError extends Error {
+  constructor() {
+    super("This OpenPGP private key is locked. Enter its passphrase in Crypto settings.");
+  }
+}
+
+export function forgetUnlockedBrowserKey(contents: string): void {
+  keyParserWorker?.postMessage({ kind: "gpg-private", contents, forget: true });
+}
+
+/** Validate an OpenSSH or OpenPGP Ed25519 private key with the shared C parsers. */
 export async function validateSshPrivateKey(
   contents: string,
+  passphrase?: string,
 ): Promise<Uint8Array> {
+  if (passphrase !== undefined) return parseKeyInWorker("gpg-private", contents, passphrase);
   try {
     return await parseKeyInWorker("ssh-private", contents);
   } catch {
     try {
       return await parseKeyInWorker("gpg-private", contents);
     } catch (error) {
+      if (error instanceof BrowserKeyLockedError) throw error;
       throw new Error(
-        `Invalid private key; expected an OpenSSH or unencrypted OpenPGP Ed25519 private key: ${
+        `Invalid private key; expected an OpenSSH or OpenPGP Ed25519 private key: ${
           error instanceof Error ? error.message : String(error)
         }`,
         { cause: error },
@@ -317,14 +330,16 @@ async function parsePublicKey(contents: string, inspect = false): Promise<Parsed
 async function parseKeyInWorker(
   kind: "ssh-private" | "ssh-public" | "gpg-private" | "gpg-public",
   contents: string,
+  passphrase?: string,
 ): Promise<Uint8Array> {
-  return (await requestKeyInWorker(kind, contents)).bytes;
+  return (await requestKeyInWorker(kind, contents, false, passphrase)).bytes;
 }
 
 function requestKeyInWorker(
   kind: "ssh-private" | "ssh-public" | "gpg-private" | "gpg-public",
   contents: string,
   inspect = false,
+  passphrase?: string,
 ): Promise<ParsedBrowserKey> {
   const worker = keyParserWorker
     ?? new Worker(new URL("./cryptoKeyParser.worker.ts", import.meta.url), {
@@ -339,6 +354,7 @@ function requestKeyInWorker(
         id: number;
         bytes?: ArrayBuffer;
         error?: string;
+        locked?: boolean;
         frames?: BrowserErrorFrame[];
         comment?: string;
         fingerprint?: string;
@@ -347,7 +363,9 @@ function requestKeyInWorker(
       const pending = pendingKeyParserRequests.get(event.data.id);
       if (!pending) return;
       pendingKeyParserRequests.delete(event.data.id);
-      if (event.data.error) {
+      if (event.data.locked) {
+        pending.reject(new BrowserKeyLockedError());
+      } else if (event.data.error) {
         // Failed parser attempts are expected while trying multiple key formats.
         pending.reject(new Error(event.data.error));
       } else if (event.data.bytes) {
@@ -367,7 +385,7 @@ function requestKeyInWorker(
       keyParserWorker?.terminate();
       keyParserWorker = null;
     };
-    worker.postMessage({ id, kind, contents, inspect });
+    worker.postMessage({ id, kind, contents, inspect, passphrase });
   });
 }
 

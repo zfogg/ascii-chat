@@ -10,7 +10,13 @@ import type {
   VerificationKeyTarget,
 } from "../utils/cryptoSettings";
 import { MAX_CRYPTO_KEYS, readCryptoUrl, writeCryptoUrl } from "../utils/cryptoSettings";
-import { readCryptoKeyFile, validateSshPrivateKey, validateSshPublicKey } from "../wasm/client";
+import {
+  BrowserKeyLockedError,
+  forgetUnlockedBrowserKey,
+  readCryptoKeyFile,
+  validateSshPrivateKey,
+  validateSshPublicKey,
+} from "../wasm/client";
 
 interface Props {
   open: boolean;
@@ -53,6 +59,10 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
     sessionStorage.setItem("ascii-chat.crypto-private-entry", privateContents);
   }, [privateContents]);
   const [privateError, setPrivateError] = useState("");
+  const [privateProtected, setPrivateProtected] = useState(false);
+  const [privatePassphrase, setPrivatePassphrase] = useState("");
+  const [unlockId, setUnlockId] = useState<string | null>(null);
+  const [unlockError, setUnlockError] = useState("");
   const [authError, setAuthError] = useState("");
   const [verificationName, setVerificationName] = useUrlState(
     "verificationName",
@@ -83,6 +93,9 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
   if (previousInputs.open !== open || previousInputs.settings !== settings) {
     setPreviousInputs({ open, settings });
     if (open) setDraft(readCryptoUrl(settings));
+    setPrivatePassphrase("");
+    setUnlockId(null);
+    setUnlockError("");
   }
 
   useEffect(() => {
@@ -100,11 +113,18 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
     if (draft.privateKeys.length >= MAX_CRYPTO_KEYS || addingPrivateKey) return;
     setAddingPrivateKey(true);
     try {
-      await validateSshPrivateKey(privateContents);
+      const contents = privateContents.trim();
+      if (draft.privateKeys.some((key) => key.contents === contents)) {
+        setPrivateError("This private key is already in the list.");
+        return;
+      }
+      const bytes = await validateSshPrivateKey(contents, privateProtected ? privatePassphrase : undefined);
+      bytes.fill(0);
       const key: StoredIdentityKey = {
         id: newId(),
         name: privateName.trim() || `Identity ${draft.privateKeys.length + 1}`,
-        contents: privateContents.trim(),
+        contents,
+        protectedOpenPgp: privateProtected,
       };
       setDraft((current) =>
         current.privateKeys.length >= MAX_CRYPTO_KEYS
@@ -117,11 +137,38 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
       );
       setPrivateName("");
       setPrivateContents("");
+      setPrivateProtected(false);
       setPrivateError("");
       setPrivateEntryOpen(false);
     } catch (error) {
+      setPrivateProtected(privateProtected || error instanceof BrowserKeyLockedError);
       setPrivateError(error instanceof Error ? error.message : String(error));
     } finally {
+      setPrivatePassphrase("");
+      setAddingPrivateKey(false);
+    }
+  };
+
+  const unlockKey = draft.privateKeys.find((key) => key.id === unlockId);
+  const close = () => {
+    for (const key of draft.privateKeys) {
+      if (key.protectedOpenPgp && !settings.privateKeys.some((saved) => saved.contents === key.contents)) {
+        forgetUnlockedBrowserKey(key.contents);
+      }
+    }
+    onClose();
+  };
+  const unlockSavedKey = async (key: StoredIdentityKey) => {
+    setAddingPrivateKey(true);
+    try {
+      const bytes = await validateSshPrivateKey(key.contents, privatePassphrase);
+      bytes.fill(0);
+      update({ privateKeys: [...draft.privateKeys] });
+      setUnlockId(null);
+    } catch (error) {
+      setUnlockError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setPrivatePassphrase("");
       setAddingPrivateKey(false);
     }
   };
@@ -191,14 +238,32 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
       >
         <th scope="row" className="crypto-key-name">
           <strong>{key.name}</strong>
-          <small>{"PRIVATE IDENTITY · ED25519"}</small>
+          <small>
+            {key.protectedOpenPgp
+              ? (details ? "ED25519 · UNLOCKED" : "ED25519 · LOCKED")
+              : "PRIVATE IDENTITY · ED25519"}
+          </small>
           {details?.fingerprint && <code className="crypto-key-fingerprint">{details.fingerprint}</code>}
         </th>
         <td className="crypto-key-comment" dir="auto">
-          {details?.comment ?? (details === null ? "Unavailable" : "—")}
+          {details?.comment ?? (details === null && !key.protectedOpenPgp ? "Unavailable" : "—")}
         </td>
         <td>
           <div className="crypto-row-actions">
+            {key.protectedOpenPgp && !details && (
+              <button
+                type="button"
+                className="crypto-row-button"
+                onClick={() => {
+                  setPrivatePassphrase("");
+                  setUnlockError("");
+                  setUnlockId(key.id);
+                  setPrivateEntryOpen(false);
+                }}
+              >
+                Unlock key
+              </button>
+            )}
             <button
               type="button"
               className="crypto-row-button"
@@ -292,7 +357,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      onClose={close}
       backdropClassName="crypto-scrim"
       className="crypto-modal"
     >
@@ -309,7 +374,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
           type="button"
           aria-label="Close"
           className="crypto-close"
-          onClick={onClose}
+          onClick={close}
         >
           ×
         </button>
@@ -428,7 +493,11 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                   className="crypto-add"
                   disabled={draft.privateKeys.length >= MAX_CRYPTO_KEYS}
                   aria-expanded={privateEntryOpen}
-                  onClick={() => setPrivateEntryOpen((value) => !value)}
+                  onClick={() => {
+                    setUnlockId(null);
+                    setPrivatePassphrase("");
+                    setPrivateEntryOpen((value) => !value);
+                  }}
                 >
                   ＋ Add private key
                 </button>
@@ -444,15 +513,41 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
               {privateRows.length
                 ? <KeyTable label="Private keys">{privateRows}</KeyTable>
                 : <p className="crypto-help">No private keys added yet.</p>}
+              {unlockKey && (
+                <form
+                  className="crypto-key-entry"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void unlockSavedKey(unlockKey);
+                  }}
+                >
+                  <label className="crypto-field" htmlFor="unlock-openpgp-passphrase">
+                    OpenPGP passphrase for {unlockKey.name}
+                    <input
+                      id="unlock-openpgp-passphrase"
+                      type="password"
+                      autoComplete="off"
+                      value={privatePassphrase}
+                      onChange={(event) => setPrivatePassphrase(event.target.value)}
+                    />
+                  </label>
+                  {unlockError && <p role="alert" className="crypto-error">{unlockError}</p>}
+                  <div className="crypto-key-actions">
+                    <span className="crypto-help">The key stays unlocked until you reload or close the page.</span>
+                    <button type="submit" className="crypto-add" disabled={addingPrivateKey || !privatePassphrase}>
+                      Unlock for this session
+                    </button>
+                  </div>
+                </form>
+              )}
               {privateEntryOpen && (
                 <div className="crypto-key-entry">
                   <div className="crypto-field-label">
-                    Unencrypted OpenSSH or OpenPGP Ed25519 private key
+                    OpenSSH or OpenPGP Ed25519 private key
                   </div>
                   <p className="crypto-help">
-                    Both OpenSSH and OpenPGP Ed25519 private keys must be unencrypted. Other key algorithms are not
-                    supported in the browser. OpenPGP files may be armored (.asc) or binary (.gpg/.pgp); select binary
-                    keys with Choose file…
+                    OpenPGP keys may be passphrase-protected. OpenSSH keys must be unencrypted. Use Choose file for
+                    binary OpenPGP exports (.gpg/.pgp), or paste the armored text (.asc).
                   </p>
                   <div className="crypto-input-action">
                     <input
@@ -478,15 +573,21 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                       onChange={(event) =>
                         void readFile(
                           event.target.files?.[0],
-                          setPrivateContents,
+                          (value) => {
+                            setPrivateContents(value);
+                            setPrivateProtected(false);
+                            setPrivatePassphrase("");
+                          },
                           setPrivateName,
                           async (contents) => {
                             try {
-                              await validateSshPrivateKey(contents);
+                              const bytes = await validateSshPrivateKey(contents);
+                              bytes.fill(0);
                               setPrivateError("");
                             } catch (error) {
+                              setPrivateProtected(error instanceof BrowserKeyLockedError);
                               setPrivateError(
-                                error instanceof Error
+                                error instanceof BrowserKeyLockedError ? "" : error instanceof Error
                                   ? error.message
                                   : String(error),
                               );
@@ -504,7 +605,12 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                       aria-label="Private key text"
                       placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"
                       value={privateContents}
-                      onChange={(event) => setPrivateContents(event.target.value)}
+                      onChange={(event) => {
+                        setPrivateContents(event.target.value);
+                        setPrivateProtected(false);
+                        setPrivateError("");
+                        setPrivatePassphrase("");
+                      }}
                     />
                     {privateError && (
                       <p role="alert" className="crypto-error">
@@ -512,6 +618,18 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                       </p>
                     )}
                   </div>
+                  {privateProtected && (
+                    <label className="crypto-field" htmlFor="import-openpgp-passphrase">
+                      OpenPGP passphrase
+                      <input
+                        id="import-openpgp-passphrase"
+                        type="password"
+                        autoComplete="off"
+                        value={privatePassphrase}
+                        onChange={(event) => setPrivatePassphrase(event.target.value)}
+                      />
+                    </label>
+                  )}
                   <div className="crypto-key-actions">
                     <span className="crypto-help">
                       Key contents stay in this browser profile. OpenPGP public keys may be armored (.asc) or binary
@@ -521,6 +639,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                       type="button"
                       className="crypto-add"
                       disabled={addingPrivateKey
+                        || (privateProtected && !privatePassphrase)
                         || draft.privateKeys.length >= MAX_CRYPTO_KEYS}
                       onClick={() => void addPrivateKey()}
                     >
@@ -536,8 +655,8 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
               <span>
                 <b>Private key storage:</b>{" "}
                 saving remembers the key contents in this browser&apos;s local storage so both modes can use them.
-                Anyone with access to this browser profile can read them. Use a dedicated key without a passphrase for
-                this browser.
+                Protected OpenPGP keys stay encrypted in browser storage. You’ll need to unlock them again after
+                reloading. Unencrypted keys are readable by anyone with access to this browser profile.
               </span>
             </div>
           </div>
@@ -723,10 +842,10 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
         <div className="crypto-storage">
           Saved on this browser · shared by Client and Discovery
           <br />
-          Private key material is stored as plaintext in localStorage.
+          Protected OpenPGP keys stay encrypted in browser storage.
         </div>
         <div className="crypto-actions">
-          <button type="button" className="crypto-secondary" onClick={onClose}>
+          <button type="button" className="crypto-secondary" onClick={close}>
             Cancel
           </button>
           <button
@@ -738,6 +857,11 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                   "Use a password between 8 and 255 characters, or clear the field.",
                 );
                 return;
+              }
+              for (const key of settings.privateKeys) {
+                if (key.protectedOpenPgp && !draft.privateKeys.some((saved) => saved.contents === key.contents)) {
+                  forgetUnlockedBrowserKey(key.contents);
+                }
               }
               onSave(draft);
             }}
