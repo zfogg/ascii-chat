@@ -26,7 +26,7 @@ const registry_entry_t g_database_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, discovery_database_path),
-     "",
+     OPT_FLAG_DATABASE_DATABASE_DEFAULT,
      0,
      OPTION_HELP_DATABASE_DATABASE,
      "DATABASE",

@@ -314,6 +314,13 @@
  * and `build-debug/raplace/generated/service.cmake`. Each build tree has its
  * own copies and cache, even when they share a source checkout.
  *
+ * The files under `.raplace/options/` store the defaults used by C and WASM.
+ * `state.toml` supplies the constructor and the early startup snapshot.
+ * The category flag files store registry defaults and optional `help_default`
+ * text. For example, the width field starts with a numeric fallback while
+ * help describes automatic terminal sizing. Runtime policy still resolves
+ * device, terminal, and mode-specific defaults.
+ *
  * Three cached Raplace commands in `cmake/install/version.toml.in` supply
  * the application description, library tag, and protocol tag. Build target
  * `generate_version` checks HEAD, relevant tag refs, and tracked dirty state.

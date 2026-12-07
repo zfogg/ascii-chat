@@ -701,11 +701,11 @@ void usage(FILE *desc, asciichat_mode_t mode) {
   }
   const option_mode_bitmask_t mode_mask =
       (option_mode_bitmask_t)(OPTION_MODE_BINARY | (1U << mode));
-  bool rendered =
-      registry_add_all_to_flags_builder(builder, mode_mask) == ASCIICHAT_OK &&
-      flags_help_write_grouped_options(flags_schema_builder_schema(builder),
-                                       metadata->program_name,
-                                       metadata->description, desc);
+  bool rendered = registry_add_all_to_flags_help_builder(builder, mode_mask) ==
+                      ASCIICHAT_OK &&
+                  flags_help_write_grouped_options(
+                      flags_schema_builder_schema(builder),
+                      metadata->program_name, metadata->description, desc);
   flags_schema_builder_destroy(builder);
   if (!rendered) {
     (void)fprintf(desc, "Error: Failed to render options\n");

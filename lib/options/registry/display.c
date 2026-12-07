@@ -46,8 +46,6 @@ static bool parse_zalgo(const char *arg, void *dest, char **error_msg) {
   return true;
 }
 
-static const ascii_renderer_t default_renderer = ASCII_RENDERER_DEFAULT;
-
 static bool parse_explicit_palette(const char *arg, void *dest,
                                    char **error_msg) {
   if (!parse_palette_type(arg, dest, error_msg))
@@ -107,16 +105,13 @@ invalid:
   return false;
 }
 
-static const char default_fft_scale[] = "-62:-6";
-
 // ============================================================================
 // DISPLAY CATEGORY - Display layout options
 // ============================================================================
-static const bool default_face_follow_value = false;
-static const bool default_stabilize_value = true;
 
 const registry_entry_t g_display_entries[] = {
     {.long_name = "zalgo",
+     .default_value = OPT_FLAG_DISPLAY_ZALGO_DEFAULT,
      .type = OPTION_TYPE_CALLBACK,
      .offset = offsetof(options_t, zalgo),
      .default_value_size = sizeof(int),
@@ -134,7 +129,7 @@ const registry_entry_t g_display_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, waveform),
-     &default_waveform_value,
+     OPT_FLAG_DISPLAY_WAVEFORM_DEFAULT,
      sizeof(bool),
      OPTION_HELP_DISPLAY_WAVEFORM,
      "DISPLAY",
@@ -152,7 +147,7 @@ const registry_entry_t g_display_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, fft),
-     &default_fft_value,
+     OPT_FLAG_DISPLAY_FFT_DEFAULT,
      sizeof(bool),
      OPTION_HELP_DISPLAY_FFT,
      "DISPLAY",
@@ -170,7 +165,7 @@ const registry_entry_t g_display_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, fft_scale),
-     &default_fft_scale,
+     OPT_FLAG_DISPLAY_FFT_SCALE_DEFAULT,
      sizeof(((options_t *)0)->fft_scale),
      OPTION_HELP_DISPLAY_FFT_SCALE,
      "DISPLAY",
@@ -189,7 +184,7 @@ const registry_entry_t g_display_entries[] = {
      '\0',
      OPTION_TYPE_CALLBACK,
      offsetof(options_t, color_filter),
-     &default_color_filter_value,
+     OPT_FLAG_DISPLAY_COLOR_FILTER_DEFAULT,
      sizeof(color_filter_t),
      OPTION_HELP_DISPLAY_COLOR_FILTER,
      "DISPLAY",
@@ -210,7 +205,7 @@ const registry_entry_t g_display_entries[] = {
      'M',
      OPTION_TYPE_CALLBACK,
      offsetof(options_t, render_mode),
-     &default_render_mode_value,
+     OPT_FLAG_DISPLAY_RENDER_MODE_DEFAULT,
      sizeof(terminal_render_mode_t),
      OPTION_HELP_DISPLAY_RENDER_MODE,
      "DISPLAY",
@@ -231,7 +226,7 @@ const registry_entry_t g_display_entries[] = {
      'P',
      OPTION_TYPE_CALLBACK,
      offsetof(options_t, palette_type),
-     &default_palette_type_value,
+     OPT_FLAG_DISPLAY_PALETTE_DEFAULT,
      sizeof(palette_type_t),
      OPTION_HELP_DISPLAY_PALETTE,
      "DISPLAY",
@@ -252,7 +247,7 @@ const registry_entry_t g_display_entries[] = {
      'C',
      OPTION_TYPE_CALLBACK,
      offsetof(options_t, palette_custom),
-     "",
+     OPT_FLAG_DISPLAY_PALETTE_CHARS_DEFAULT,
      0,
      OPTION_HELP_DISPLAY_PALETTE_CHARS,
      "DISPLAY",
@@ -269,7 +264,7 @@ const registry_entry_t g_display_entries[] = {
     {.long_name = "renderer",
      .type = OPTION_TYPE_CALLBACK,
      .offset = offsetof(options_t, renderer),
-     .default_value = &default_renderer,
+     .default_value = OPT_FLAG_DISPLAY_RENDERER_DEFAULT,
      .default_value_size = sizeof(ascii_renderer_t),
      .help_text = OPTION_HELP_DISPLAY_RENDERER,
      .group = "DISPLAY",
@@ -285,7 +280,7 @@ const registry_entry_t g_display_entries[] = {
     {.long_name = "stabilize",
      .type = OPTION_TYPE_BOOL,
      .offset = offsetof(options_t, stabilize),
-     .default_value = &default_stabilize_value,
+     .default_value = OPT_FLAG_DISPLAY_STABILIZE_DEFAULT,
      .default_value_size = sizeof(bool),
      .help_text = OPTION_HELP_DISPLAY_STABILIZE,
      .group = "DISPLAY",
@@ -296,7 +291,7 @@ const registry_entry_t g_display_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, stretch),
-     &default_stretch_value,
+     OPT_FLAG_DISPLAY_STRETCH_DEFAULT,
      sizeof(bool),
      OPTION_HELP_DISPLAY_STRETCH,
      "DISPLAY",
@@ -314,7 +309,7 @@ const registry_entry_t g_display_entries[] = {
      '\0',
      OPTION_TYPE_INT,
      offsetof(options_t, fps),
-     &default_fps_value,
+     OPT_FLAG_DISPLAY_FPS_DEFAULT,
      sizeof(int),
      OPTION_HELP_DISPLAY_FPS,
      "DISPLAY",
@@ -334,7 +329,7 @@ const registry_entry_t g_display_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, fps_counter),
-     &default_fps_counter_value,
+     OPT_FLAG_DISPLAY_FPS_COUNTER_DEFAULT,
      sizeof(bool),
      OPTION_HELP_DISPLAY_FPS_COUNTER,
      "DISPLAY",
@@ -352,7 +347,7 @@ const registry_entry_t g_display_entries[] = {
      'S',
      OPTION_TYPE_BOOL,
      offsetof(options_t, snapshot_mode),
-     &default_snapshot_mode_value,
+     OPT_FLAG_DISPLAY_SNAPSHOT_DEFAULT,
      sizeof(bool),
      OPTION_HELP_DISPLAY_SNAPSHOT,
      "DISPLAY",
@@ -370,7 +365,7 @@ const registry_entry_t g_display_entries[] = {
      'D',
      OPTION_TYPE_DOUBLE,
      offsetof(options_t, snapshot_delay),
-     &default_snapshot_delay_value,
+     OPT_FLAG_DISPLAY_SNAPSHOT_DELAY_DEFAULT,
      sizeof(double),
      OPTION_HELP_DISPLAY_SNAPSHOT_DELAY,
      "DISPLAY",
@@ -388,7 +383,7 @@ const registry_entry_t g_display_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, matrix_rain),
-     &default_matrix_rain_value,
+     OPT_FLAG_DISPLAY_MATRIX_DEFAULT,
      sizeof(bool),
      OPTION_HELP_DISPLAY_MATRIX,
      "DISPLAY",
@@ -406,7 +401,7 @@ const registry_entry_t g_display_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, face_follow),
-     &default_face_follow_value,
+     OPT_FLAG_DISPLAY_FACE_FOLLOW_DEFAULT,
      sizeof(bool),
      OPTION_HELP_DISPLAY_FACE_FOLLOW,
      "DISPLAY",
@@ -424,7 +419,7 @@ const registry_entry_t g_display_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, flip_x),
-     &default_flip_x_value,
+     OPT_FLAG_DISPLAY_FLIP_X_DEFAULT,
      sizeof(bool),
      OPTION_HELP_DISPLAY_FLIP_X,
      "DISPLAY",
@@ -442,7 +437,7 @@ const registry_entry_t g_display_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, flip_y),
-     &default_flip_y_value,
+     OPT_FLAG_DISPLAY_FLIP_Y_DEFAULT,
      sizeof(bool),
      OPTION_HELP_DISPLAY_FLIP_Y,
      "DISPLAY",

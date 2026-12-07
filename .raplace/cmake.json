@@ -8,7 +8,10 @@
     "service.cmake",
     "docs/topics/acds.dox",
     "ascii-chat/brand.h",
-    "brand.cmake"
+    "brand.cmake",
+    "ascii-chat/options/default.h",
+    "ascii-chat/options/state.inc",
+    "ascii-chat/options/flag-help.inc"
   ],
   "configureDepends": [
     ".raplace/service.toml",

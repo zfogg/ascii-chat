@@ -1774,6 +1774,7 @@ endif()
 install(
   FILES "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/options/value.h"
   "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/options/service.h"
+  "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/options/default.h"
   DESTINATION include/ascii-chat/options
   COMPONENT Development)
 install(

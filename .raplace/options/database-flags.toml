@@ -1,0 +1,4 @@
+# Database flag defaults. Values can differ from options_t.
+
+[value.option.flag_default]
+DATABASE_DATABASE = { c = "OPT_STATE_DISCOVERY_DATABASE_PATH_DEFAULT" }

@@ -24,20 +24,12 @@
 // ============================================================================
 // LOGGING CATEGORY - Binary-level logging options
 // ============================================================================
-static const int default_stats_interval = 0;
-static const char default_otel_log_level[] = "info";
-static const char default_otel_enabled_telemetry[] = "traces,logs,metrics";
-static const double default_otel_realtime_sample_rate = 0.01;
-static const int default_otel_realtime_max_per_second = 10;
-static const int default_otel_metrics_interval = 10000;
-static const int default_otel_timeout = 5000;
-static const int default_otel_queue_capacity = 4096;
 const registry_entry_t g_logging_entries[] = {
     {"otel-log-level",
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, otel_log_level),
-     default_otel_log_level,
+     OPT_FLAG_LOGGING_OTEL_LOG_LEVEL_DEFAULT,
      sizeof(((options_t *)0)->otel_log_level),
      OPTION_HELP_LOGGING_OTEL_LOG_LEVEL,
      "OTEL",
@@ -55,7 +47,7 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, otel_endpoint),
-     OPT_OTEL_ENDPOINT_DEFAULT,
+     OPT_FLAG_LOGGING_OTEL_ENDPOINT_DEFAULT,
      sizeof(((options_t *)0)->otel_endpoint),
      OPTION_HELP_LOGGING_OTEL_ENDPOINT,
      "OTEL",
@@ -73,7 +65,7 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, otel_ca_file),
-     NULL,
+     OPT_FLAG_LOGGING_OTEL_CA_FILE_DEFAULT,
      sizeof(((options_t *)0)->otel_ca_file),
      OPTION_HELP_LOGGING_OTEL_CA_FILE,
      "OTEL",
@@ -91,7 +83,7 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, otel_enabled_telemetry),
-     default_otel_enabled_telemetry,
+     OPT_FLAG_LOGGING_OTEL_ENABLED_TELEMETRY_DEFAULT,
      sizeof(((options_t *)0)->otel_enabled_telemetry),
      OPTION_HELP_LOGGING_OTEL_ENABLED_TELEMETRY,
      "OTEL",
@@ -109,7 +101,7 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_DOUBLE,
      offsetof(options_t, otel_realtime_sample_rate),
-     &default_otel_realtime_sample_rate,
+     OPT_FLAG_LOGGING_OTEL_REALTIME_SAMPLE_RATE_DEFAULT,
      sizeof(((options_t *)0)->otel_realtime_sample_rate),
      OPTION_HELP_LOGGING_OTEL_REALTIME_SAMPLE_RATE,
      "OTEL",
@@ -127,7 +119,7 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_INT,
      offsetof(options_t, otel_realtime_max_per_second),
-     &default_otel_realtime_max_per_second,
+     OPT_FLAG_LOGGING_OTEL_REALTIME_MAX_PER_SECOND_DEFAULT,
      sizeof(((options_t *)0)->otel_realtime_max_per_second),
      OPTION_HELP_LOGGING_OTEL_REALTIME_MAX_PER_SECOND,
      "OTEL",
@@ -145,7 +137,7 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_INT,
      offsetof(options_t, otel_metrics_interval),
-     &default_otel_metrics_interval,
+     OPT_FLAG_LOGGING_OTEL_METRICS_INTERVAL_DEFAULT,
      sizeof(((options_t *)0)->otel_metrics_interval),
      OPTION_HELP_LOGGING_OTEL_METRICS_INTERVAL,
      "OTEL",
@@ -163,7 +155,7 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_INT,
      offsetof(options_t, otel_timeout),
-     &default_otel_timeout,
+     OPT_FLAG_LOGGING_OTEL_TIMEOUT_DEFAULT,
      sizeof(((options_t *)0)->otel_timeout),
      OPTION_HELP_LOGGING_OTEL_TIMEOUT,
      "OTEL",
@@ -181,7 +173,7 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_INT,
      offsetof(options_t, otel_queue_capacity),
-     &default_otel_queue_capacity,
+     OPT_FLAG_LOGGING_OTEL_QUEUE_CAPACITY_DEFAULT,
      sizeof(((options_t *)0)->otel_queue_capacity),
      OPTION_HELP_LOGGING_OTEL_QUEUE_CAPACITY,
      "OTEL",
@@ -200,7 +192,7 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_INT,
      offsetof(options_t, stats_interval),
-     &default_stats_interval,
+     OPT_FLAG_LOGGING_STATS_INTERVAL_DEFAULT,
      sizeof(int),
      OPTION_HELP_LOGGING_STATS_INTERVAL,
      "LOGGING",
@@ -219,7 +211,7 @@ const registry_entry_t g_logging_entries[] = {
      'L',
      OPTION_TYPE_CALLBACK,
      offsetof(options_t, log_file),
-     NULL, // Use mode_default_getter instead
+     OPT_FLAG_LOGGING_LOG_FILE_DEFAULT, // Use mode_default_getter instead
      0,
 #ifndef NDEBUG
      OPTION_HELP_LOGGING_LOG_FILE_DEBUG,
@@ -246,7 +238,7 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_CALLBACK,
      offsetof(options_t, log_level),
-     &default_log_level_value,
+     OPT_FLAG_LOGGING_LOG_LEVEL_DEFAULT,
      sizeof(log_level_t),
      OPTION_HELP_LOGGING_LOG_LEVEL,
      "LOGGING",
@@ -267,7 +259,7 @@ const registry_entry_t g_logging_entries[] = {
      'V',
      OPTION_TYPE_CALLBACK,
      offsetof(options_t, verbose_level),
-     0,
+     OPT_FLAG_LOGGING_VERBOSE_DEFAULT,
      sizeof(unsigned short int),
      OPTION_HELP_LOGGING_VERBOSE,
      "LOGGING",
@@ -285,7 +277,7 @@ const registry_entry_t g_logging_entries[] = {
      'q',
      OPTION_TYPE_BOOL,
      offsetof(options_t, quiet),
-     &default_quiet_value,
+     OPT_FLAG_LOGGING_QUIET_DEFAULT,
      sizeof(bool),
      OPTION_HELP_LOGGING_QUIET,
      "LOGGING",
@@ -303,7 +295,8 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, grep_pattern),
-     NULL, // Default is empty string - not meaningful to display in help
+     OPT_FLAG_LOGGING_GREP_DEFAULT, // Default is empty string - not meaningful
+                                    // to display in help
      sizeof(char *),
      OPTION_HELP_LOGGING_GREP,
      "LOGGING",
@@ -322,7 +315,7 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, color_scheme_name),
-     OPT_COLOR_SCHEME_NAME_DEFAULT,
+     OPT_FLAG_LOGGING_COLOR_SCHEME_DEFAULT,
      sizeof(((options_t *)0)->color_scheme_name),
      OPTION_HELP_LOGGING_COLOR_SCHEME,
      "LOGGING",
@@ -340,7 +333,7 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, json),
-     &default_json_value,
+     OPT_FLAG_LOGGING_JSON_DEFAULT,
      sizeof(bool),
      OPTION_HELP_LOGGING_JSON,
      "LOGGING",
@@ -358,7 +351,7 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, log_template),
-     NULL,
+     OPT_FLAG_LOGGING_LOG_TEMPLATE_DEFAULT,
      sizeof(((options_t *)0)->log_template),
      OPTION_HELP_LOGGING_LOG_TEMPLATE,
      "LOGGING",
@@ -376,7 +369,7 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, log_format_console_only),
-     NULL,
+     OPT_FLAG_LOGGING_LOG_FORMAT_CONSOLE_DEFAULT,
      sizeof(bool),
      OPTION_HELP_LOGGING_LOG_FORMAT_CONSOLE,
      "LOGGING",

@@ -290,11 +290,11 @@ export const optionHelp: Readonly<Record<string, readonly [number, string]>> = {
   ],
   width: [
     22,
-    "Terminal width in characters. Can be controlled using $COLUMNS. By default your terminal width is detected at runtime and this value is updated automatically.",
+    "Terminal width in characters. Can be controlled using $COLUMNS. Auto-detection updates the width when the terminal resizes. (default: auto)",
   ],
   height: [
     22,
-    "Terminal height in characters. Can be controlled using $ROWS. By default your terminal height is detected at runtime and this value is updated automatically.",
+    "Terminal height in characters. Can be controlled using $ROWS. Auto-detection updates the height when the terminal resizes. (default: auto)",
   ],
   "color-mode": [
     383,
@@ -574,7 +574,7 @@ export const optionHelp: Readonly<Record<string, readonly [number, string]>> = {
   ],
   "render-font": [
     0,
-    "Font for render-file output: bundled names (matrix or default), system font names, or absolute .ttf/.otf path. Default: default (bundled DejaVu Sans Mono). Examples: matrix, default, JetBrains Mono, Nerd Font Mono, /path/to/font.ttf.",
+    "Font for render-file output: bundled names (matrix or default), system font names, or absolute .ttf/.otf path. Examples: matrix, default, JetBrains Mono, Nerd Font Mono, /path/to/font.ttf. (default: default (bundled DejaVu Sans Mono))",
   ],
   "render-font-size": [
     0,
@@ -630,7 +630,7 @@ export const optionHelp: Readonly<Record<string, readonly [number, string]>> = {
   ],
   port: [
     123,
-    "Port to host a server or discovery-service on, or port to connect to a server as a client (default: 27224 for server/client, 27225 for discovery-service, 27228 for HTTP servers).",
+    "Port to host a server or discovery-service on, or port to connect to a server as a client. (default: 27224 for server/client, 27225 for discovery-service, 27228 for HTTP servers)",
   ],
   "tls-cert": [
     121,
@@ -694,7 +694,7 @@ export const optionHelp: Readonly<Record<string, readonly [number, string]>> = {
   ],
   "websocket-port": [
     9,
-    "WebSocket server port (default: 27226 for server, 27227 for discovery-service, 443 when TLS cert+key provided).",
+    "WebSocket server port. (default: 27226 for server, 27227 for discovery-service, 443 with TLS)",
   ],
   "no-webrtc": [
     18,
@@ -815,5 +815,17 @@ export const optionHelp: Readonly<Record<string, readonly [number, string]>> = {
   "log-file": [
     256,
     "Set FILE as path for log file (default: $TMPDIR/ascii-chat/ or %TEMP%\\ascii-chat\\; filenames: server.log, client.log, mirror.log, acds.log, discovery.log).",
+  ],
+  "http-upload-limit": [
+    96,
+    "Maximum upload size (default: 512 MiB for API server, 1 GiB decoded for MCP server). Use 0 for the mode default.",
+  ],
+  "http-renderer-max-output": [
+    96,
+    "Maximum rendered output file size.",
+  ],
+  "http-renderer-max-frames": [
+    96,
+    "Maximum rendered frames per job.",
   ],
 };

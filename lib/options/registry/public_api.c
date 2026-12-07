@@ -16,6 +16,7 @@
  * @{
  */
 
+#include <ascii-chat/options/help.inc>
 #include <ascii-chat/options/registry/common.h>
 #include <errno.h>
 #include <libflags/builder.h>
@@ -102,9 +103,15 @@ static bool registry_flags_parse(flags_context_t *context, const char *text,
   return true;
 }
 
-asciichat_error_t
-registry_add_all_to_flags_builder(flags_schema_builder_t *builder,
-                                  option_mode_bitmask_t mode_mask) {
+// libflags presents 64-bit integers, while registry accessors use C int.
+static const void *registry_help_default(const registry_entry_t *entry) {
+#include <ascii-chat/options/flag-help.inc>
+  return entry->default_value;
+}
+
+static asciichat_error_t registry_add_flags(flags_schema_builder_t *builder,
+                                            option_mode_bitmask_t mode_mask,
+                                            bool for_help) {
   if (!builder)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Flags builder is NULL");
   registry_init_size();
@@ -189,7 +196,8 @@ registry_add_all_to_flags_builder(flags_schema_builder_t *builder,
                                              : sizeof(bool))
                 : (entry->default_value_size ? entry->default_value_size
                                              : sizeof(int)),
-        .default_value = entry->default_value,
+        .default_value =
+            for_help ? registry_help_default(entry) : entry->default_value,
         .enum_values = entry->metadata.enum_values,
         .enum_value_count = 0,
         .dynamic_string = entry->owns_memory,
@@ -228,6 +236,18 @@ registry_add_all_to_flags_builder(flags_schema_builder_t *builder,
                        entry->long_name);
   }
   return ASCIICHAT_OK;
+}
+
+asciichat_error_t
+registry_add_all_to_flags_builder(flags_schema_builder_t *builder,
+                                  option_mode_bitmask_t mode_mask) {
+  return registry_add_flags(builder, mode_mask, false);
+}
+
+asciichat_error_t
+registry_add_all_to_flags_help_builder(flags_schema_builder_t *builder,
+                                       option_mode_bitmask_t mode_mask) {
+  return registry_add_flags(builder, mode_mask, true);
 }
 
 asciichat_error_t

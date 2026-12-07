@@ -195,13 +195,13 @@ modes = 256
 [[value.option.help]]
 name = "width"
 symbol = "OPTION_HELP_TERMINAL_WIDTH"
-text = "Terminal width in characters. Can be controlled using $COLUMNS. By default your terminal width is detected at runtime and this value is updated automatically."
+text = "Terminal width in characters. Can be controlled using $COLUMNS. Auto-detection updates the width when the terminal resizes."
 modes = 22
 
 [[value.option.help]]
 name = "height"
 symbol = "OPTION_HELP_TERMINAL_HEIGHT"
-text = "Terminal height in characters. Can be controlled using $ROWS. By default your terminal height is detected at runtime and this value is updated automatically."
+text = "Terminal height in characters. Can be controlled using $ROWS. Auto-detection updates the height when the terminal resizes."
 modes = 22
 
 [[value.option.help]]
@@ -624,7 +624,7 @@ modes = 0
 [[value.option.help]]
 name = "render-font"
 symbol = "OPTION_HELP_MEDIA_RENDER_FONT"
-text = "Font for render-file output: bundled names (matrix or default), system font names, or absolute .ttf/.otf path. Default: default (bundled DejaVu Sans Mono). Examples: matrix, default, JetBrains Mono, Nerd Font Mono, /path/to/font.ttf."
+text = "Font for render-file output: bundled names (matrix or default), system font names, or absolute .ttf/.otf path. Examples: matrix, default, JetBrains Mono, Nerd Font Mono, /path/to/font.ttf."
 modes = 0
 
 [[value.option.help]]
@@ -708,7 +708,7 @@ modes = 96
 [[value.option.help]]
 name = "port"
 symbol = "OPTION_HELP_NETWORK_PORT"
-text = "Port to host a server or discovery-service on, or port to connect to a server as a client (default: @ACIP_PORT@ for server/client, @ACDS_PORT@ for discovery-service, @MCP_PORT@ for HTTP servers)."
+text = "Port to host a server or discovery-service on, or port to connect to a server as a client."
 modes = 123
 
 [[value.option.help]]
@@ -804,7 +804,7 @@ modes = 19
 [[value.option.help]]
 name = "websocket-port"
 symbol = "OPTION_HELP_NETWORK_WEBSOCKET_PORT"
-text = "WebSocket server port (default: 27226 for server, 27227 for discovery-service, 443 when TLS cert+key provided)."
+text = "WebSocket server port."
 modes = 9
 
 [[value.option.help]]
@@ -994,3 +994,21 @@ symbol = "OPTION_HELP_LOGGING_LOG_FILE_RELEASE"
 modes = 256
 text = "Set FILE as path for log file (default: $TMPDIR/ascii-chat/ or %TEMP%\\ascii-chat\\; filenames: server.log, client.log, mirror.log, acds.log, discovery.log)."
 browser = true
+
+[[value.option.help]]
+name = "http-upload-limit"
+symbol = "OPTION_HELP_NETWORK_HTTP_UPLOAD_LIMIT"
+text = "Maximum upload size (default: 512 MiB for API server, 1 GiB decoded for MCP server). Use 0 for the mode default."
+modes = 96
+
+[[value.option.help]]
+name = "http-renderer-max-output"
+symbol = "OPTION_HELP_NETWORK_HTTP_RENDERER_MAX_OUTPUT"
+text = "Maximum rendered output file size."
+modes = 96
+
+[[value.option.help]]
+name = "http-renderer-max-frames"
+symbol = "OPTION_HELP_NETWORK_HTTP_RENDERER_MAX_FRAMES"
+text = "Maximum rendered frames per job."
+modes = 96
