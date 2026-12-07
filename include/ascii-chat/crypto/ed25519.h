@@ -21,8 +21,9 @@ extern "C" {
  * @param signature Output buffer for the 64-byte Ed25519 signature (R || S).
  * @return ASCIICHAT_OK on success, or an error code on failure.
  *
- * In-memory identities sign the message with libsodium. Native builds can
- * delegate signing to the configured SSH or GnuPG agent. A GnuPG keyring
+ * With both agent flags clear, libsodium signs using the in-memory Ed25519
+ * key. Native builds can delegate signing to one configured SSH or GnuPG
+ * agent. Setting both agent flags returns ERROR_INVALID_PARAM. A GnuPG keyring
  * identity can also use its local software key when the agent is unavailable.
  * Both GnuPG keyring paths sign the SHA-512 digest of the message for Assuan
  * compatibility. Browser builds support in-memory identities.

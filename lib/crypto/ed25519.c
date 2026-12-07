@@ -25,6 +25,12 @@ ed25519_sign_message(const private_key_t *key, const uint8_t *message,
                      key, message, signature);
   }
 
+  if (key->use_gpg_agent && key->use_ssh_agent) {
+    return SET_ERRNO(
+        ERROR_INVALID_PARAM,
+        "Ed25519 signing key cannot use both gpg-agent and ssh-agent");
+  }
+
   if (key->type != KEY_TYPE_ED25519) {
     return SET_ERRNO(ERROR_CRYPTO_KEY, "Key is not an Ed25519 key");
   }

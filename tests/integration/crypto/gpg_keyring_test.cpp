@@ -666,3 +666,29 @@ TEST_CASE("OpenPGP entry points report invalid parameters",
   CHECK(GET_ERRNO() == ERROR_INVALID_PARAM);
   CLEAR_ERRNO_ALL();
 }
+
+TEST_CASE("Ed25519 signing rejects two agents and uses libsodium with neither",
+          "[gpg_keyring][integration]") {
+  private_key_t key{};
+  key.type = KEY_TYPE_ED25519;
+  REQUIRE(crypto_sign_keypair(key.public_key, key.key.ed25519) == 0);
+
+  std::array<uint8_t, ED25519_SIGNATURE_SIZE> actual{}, expected{};
+  REQUIRE(crypto_sign_detached(expected.data(), nullptr, message, message_size,
+                               key.key.ed25519) == 0);
+  REQUIRE(ed25519_sign_message(&key, message, message_size, actual.data()) ==
+          ASCIICHAT_OK);
+  CHECK(actual == expected);
+
+  key.use_gpg_agent = true;
+  key.use_ssh_agent = true;
+  CLEAR_ERRNO_ALL();
+  CHECK(ed25519_sign_message(&key, message, message_size, actual.data()) ==
+        ERROR_INVALID_PARAM);
+  asciichat_error_context_t error{};
+  REQUIRE(errno_has(&error));
+  CHECK(error.code == ERROR_INVALID_PARAM);
+  CHECK(std::string(error.context_message) ==
+        "Ed25519 signing key cannot use both gpg-agent and ssh-agent");
+  CLEAR_ERRNO_ALL();
+}
