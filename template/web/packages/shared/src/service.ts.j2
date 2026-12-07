@@ -6,6 +6,7 @@ export const service = {
   serverWebSocketPort: {{ service.server_websocket_port }},
   acdsWebSocketPort: {{ service.acds_websocket_port }},
   mcpPort: {{ service.mcp_port }},
+  mcpOrigin: {{ service.mcp_origin|tojson }},
   projectHomepage: {{ service.project_homepage|tojson }},
   discoveryHost: {{ service.acds_host|tojson }},
   discoverySite: {{ service.discovery_site|tojson }},

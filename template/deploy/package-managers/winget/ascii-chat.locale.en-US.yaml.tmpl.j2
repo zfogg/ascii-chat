@@ -1,15 +1,15 @@
 {% raw %}PackageIdentifier: ascii-chat
 PackageVersion: {{ .Env.VERSION }}
 PackageLocale: en-US
-Publisher: Zachary Fogg
+{% endraw %}{{ "Publisher: " ~ (brand.maintainer_name|tojson) }}{% raw %}
 PublisherUrl: https://github.com/zfogg
-PublisherSupportUrl: https://github.com/zfogg/ascii-chat/issues
+PublisherSupportUrl: {% endraw %}{{ (brand.repository ~ "/issues")|tojson }}{% raw %}
 PackageName: ascii-chat
-PackageUrl: https://ascii-chat.com
+PackageUrl: {% endraw %}{{ service.project_homepage|tojson }}{% raw %}
 License: MIT
-LicenseUrl: https://github.com/zfogg/ascii-chat/blob/master/LICENSE.txt
+LicenseUrl: {% endraw %}{{ (brand.repository ~ "/blob/master/LICENSE.txt")|tojson }}{% raw %}
 {% endraw %}ShortDescription: {{ brand.motto.title|tojson }}{% raw %}
-Description: {{ .Env.DESCRIPTION }}
+Description: {% endraw %}{{ brand.release_description|tojson }}{% raw %}
 Moniker: ascii-chat
 Tags:
 - video

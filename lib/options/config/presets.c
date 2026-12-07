@@ -133,9 +133,9 @@ options_config_t *options_preset_unified(const char *program_name,
       "0.0.0.0",
       "::",
       "192.168.1.1:8080",
-      "[2001:db8::42]:27224",
-      "233.27.48.203:27224",
-      "62fb:759e:2bce:21d7:9e5d:13f8:3c11:5084:27224",
+      "[2001:db8::42]:" OPT_PORT_DEFAULT,
+      "233.27.48.203:" OPT_PORT_DEFAULT,
+      "62fb:759e:2bce:21d7:9e5d:13f8:3c11:5084:" OPT_PORT_DEFAULT,
       "ws://example.com:8080",
       "wss://secure.example.com:443"};
   // Discovery mode: [session-string] - session string or empty to start new
@@ -201,18 +201,19 @@ options_config_t *options_preset_unified(const char *program_name,
       b, "mcp-server",
       "[--transport http|stdio] [--server] [bind-address] [bind-address]", true,
       "MCP rendering tools (stdio locally, HTTP with --transport http, default "
-      "port 27228)");
+      "port " OPT_MCP_PORT_DEFAULT_STRING ")");
   options_builder_add_example(b, OPTION_MODE_MCP_SERVER, "",
                               "Local MCP tools over stdio", false);
   options_builder_add_example(
       b, OPTION_MODE_MCP_SERVER,
-      "--transport http --address 127.0.0.1 --port 27228",
+      "--transport http --address 127.0.0.1 --port " OPT_MCP_PORT_DEFAULT_STRING,
       "Local MCP tools over Streamable HTTP", false);
   options_builder_add_usage(b, "server", "[bind-address] [bind-address]", true,
                             "Start server (can specify 0-2 bind addresses, one "
                             "IPv4 and the other IPv6)");
-  options_builder_add_usage(b, "client", "[address]", true,
-                            "Connect to server (defaults to localhost:27224)");
+  options_builder_add_usage(
+      b, "client", "[address]", true,
+      "Connect to server (defaults to " OPT_ADDRESS_DEFAULT ":" OPT_PORT_DEFAULT ")");
   options_builder_add_usage(
       b, "mirror", "[file|url]", true,
       "View local webcam or media file or URL as ASCII art");

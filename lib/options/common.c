@@ -758,10 +758,10 @@ void print_project_links(FILE *desc) {
   }
 
   (void)fprintf(desc, "🔗 %s\n",
-                colored_string(LOG_COLOR_GREY, "https://ascii-chat.com"));
+                colored_string(LOG_COLOR_GREY, ASCIICHAT_PROJECT_HOMEPAGE));
   (void)fprintf(
       desc, "🔗 %s\n",
-      colored_string(LOG_COLOR_GREY, "https://github.com/zfogg/ascii-chat"));
+      colored_string(LOG_COLOR_GREY, ASCIICHAT_BRAND_REPOSITORY));
 }
 
 /** @} */

@@ -10,4 +10,5 @@ pub const {{ entry.native }}: i32 = {{ entry.id }};
 {{ "\n" -}}
 {% for entry in codec.video -%}
 pub const VIDEO_CODEC_{{ entry.symbol }}: u8 = {{ entry.id }};
-{% endfor -%}
+{% endfor %}
+pub const DEFAULT_ACDS_PORT: u16 = {{ service.acds_port }};

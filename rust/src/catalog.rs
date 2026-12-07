@@ -30,3 +30,5 @@ pub const VIDEO_CODEC_RGBA: u8 = 0;
 pub const VIDEO_CODEC_H265: u8 = 1;
 pub const VIDEO_CODEC_JPEG: u8 = 2;
 pub const VIDEO_CODEC_H264: u8 = 3;
+
+pub const DEFAULT_ACDS_PORT: u16 = 27225;

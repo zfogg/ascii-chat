@@ -1,11 +1,12 @@
 #!/bin/bash
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/service.sh"
 REPO_DIR="$(dirname "$SCRIPT_DIR")"
 BIN="$REPO_DIR/build/bin"
-SERVER_PORT=27224
-DISCOVERY_PORT=27225
+SERVER_PORT="$ACIP_PORT"
+DISCOVERY_PORT="$ACDS_PORT"
 DISCOVERY_HOST="${1:-sidechain}"
-DISCOVERY_SERVER="${2:-discovery-service.ascii-chat.com}"
+DISCOVERY_SERVER="${2:-$ACDS_HOST}"
 FRAME_FILE="/tmp/webrtc_ascii_frame.txt"
 
 cleanup() {
@@ -60,7 +61,7 @@ fi
 # Check socket state locally
 echo ""
 echo "Socket state on local machine:"
-ss -tlnp 2>/dev/null | grep -E ':27224|:27225|LISTEN' || echo "ss not available"
+ss -tlnp 2>/dev/null | grep -E ":${SERVER_PORT}|:${DISCOVERY_PORT}|LISTEN" || echo "ss not available"
 
 # Wait for session string to appear in server output
 SESSION=""
@@ -84,7 +85,7 @@ echo "Server session: $SESSION"
 # Check established connections before client attempts connection
 echo ""
 echo "All connections on ACDS port locally (before client):"
-ss -tnp 2>/dev/null | grep ':27225' | head -20 || echo "ss not available"
+ss -tnp 2>/dev/null | grep ":${DISCOVERY_PORT}" | head -20 || echo "ss not available"
 
 echo ""
 echo "All open sockets on local ACDS process:"
@@ -123,7 +124,7 @@ echo ""
 
 # Check socket state after client timeout
 echo "Socket state locally (after client timeout):"
-ss -tnp 2>/dev/null | grep -E 'ESTAB|TIME_WAIT|27224|27225' | head -10 || echo "ss not available"
+ss -tnp 2>/dev/null | grep -E "ESTAB|TIME_WAIT|${SERVER_PORT}|${DISCOVERY_PORT}" | head -10 || echo "ss not available"
 
 echo ""
 if [ -s "$FRAME_FILE" ]; then

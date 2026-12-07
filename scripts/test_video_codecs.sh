@@ -3,8 +3,10 @@
 
 set -e
 
+source "$(dirname "${BASH_SOURCE[0]}")/service.sh"
+
 BIN="./build/bin/ascii-chat"
-SERVER_PORT=27224
+SERVER_PORT="$ACIP_PORT"
 TEST_DURATION=3
 
 echo "================================"

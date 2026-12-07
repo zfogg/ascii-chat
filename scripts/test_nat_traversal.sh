@@ -3,19 +3,21 @@
 #
 # This script validates WebRTC NAT traversal by:
 # 1. Running server on remote machine (sidechain) behind NAT
-# 2. Using production discovery service (discovery-service.ascii-chat.com)
+# 2. Using the production discovery service from .raplace/service.toml
 # 3. Running client locally
 # 4. Verifying ASCII frames are transmitted over WebRTC DataChannel
 
 set -e
 
+source "$(dirname "${BASH_SOURCE[0]}")/service.sh"
+
 # Configuration
 REMOTE_HOST="sidechain"
 REMOTE_BINARY="/opt/ascii-chat/build/bin/ascii-chat"
 LOCAL_BINARY="${LOCAL_BINARY:-./build/bin/ascii-chat}"
-DISCOVERY_SERVICE="discovery-service.ascii-chat.com"
-DISCOVERY_PORT="27225"
-SERVER_PORT="27224"
+DISCOVERY_SERVICE="$ACDS_HOST"
+DISCOVERY_PORT="$ACDS_PORT"
+SERVER_PORT="$ACIP_PORT"
 
 # Output files
 REMOTE_LOG="/tmp/nat_test_server.log"

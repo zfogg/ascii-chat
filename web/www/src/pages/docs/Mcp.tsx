@@ -37,7 +37,7 @@ export default function Mcp() {
               The official hosted MCP server
             </p>
             <Heading level={2} className="mb-4 text-2xl font-bold text-white sm:text-3xl">
-              mcp.ascii-chat.com
+              {new URL(service.mcpOrigin).host}
             </Heading>
             <p className="mb-4 text-lg font-semibold text-fuchsia-200">
               ASCII art for images and videos, wherever your agent works.

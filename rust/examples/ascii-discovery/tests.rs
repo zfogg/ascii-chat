@@ -13,7 +13,7 @@ fn defaults_to_local_discovery_and_standard_viewport() {
         options.endpoint,
         Endpoint::Tcp {
             host: "127.0.0.1",
-            port: 27225
+            port: DEFAULT_ACDS_PORT
         }
     );
     assert_eq!((options.columns, options.rows), (80, 24));

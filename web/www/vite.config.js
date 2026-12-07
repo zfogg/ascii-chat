@@ -6,6 +6,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import sitemap from "vite-plugin-sitemap";
 import { defineConfig } from "vite-plus";
+import { service } from "../packages/shared/src/service.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 execFileSync(
@@ -122,7 +123,7 @@ export default defineConfig({
       },
     },
     sitemap({
-      hostname: "https://ascii-chat.com",
+      hostname: service.projectHomepage,
       dynamicRoutes: [
         "/crypto",
         "/man",

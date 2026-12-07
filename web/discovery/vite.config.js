@@ -5,6 +5,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import sitemap from "vite-plugin-sitemap";
 import { defineConfig } from "vite-plus";
+import { service } from "../packages/shared/src/service.ts";
 
 // Load .env file
 dotenv.config();
@@ -81,7 +82,7 @@ export default defineConfig({
   plugins: [
     react(),
     sitemap({
-      hostname: "https://discovery.ascii-chat.com",
+      hostname: service.discoverySite,
     }),
   ],
   build: {

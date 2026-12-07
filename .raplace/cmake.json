@@ -44,16 +44,29 @@
     "packaging": [
       "deploy/package-managers/brand.sh",
       "deploy/package-managers/homebrew/ascii-chat.rb.tmpl",
-      "deploy/package-managers/winget/ascii-chat.locale.en-US.yaml.tmpl"
+      "deploy/package-managers/winget/ascii-chat.locale.en-US.yaml.tmpl",
+      "deploy/package-managers/homebrew/libasciichat.rb.tmpl",
+      "deploy/package-managers/scoop/ascii-chat.json.tmpl",
+      "deploy/package-managers/scoop/libasciichat.json.tmpl",
+      "deploy/package-managers/chocolatey/ascii-chat.nuspec.tmpl",
+      "deploy/package-managers/chocolatey/libasciichat.nuspec.tmpl",
+      "deploy/package-managers/npackd/repository.xml.tmpl"
     ],
     "deployment": [
       "deploy/mcp/ascii-chat/config.toml",
       "deploy/mcp/caddy/Caddyfile",
-      "deploy/mcp/egress/egress-guard"
+      "deploy/mcp/egress/egress-guard",
+      "deploy/acds/coturn/turnserver.conf",
+      "deploy/acds/coturn/docker-compose.yml",
+      "deploy/acds/coturn/deploy.sh",
+      "deploy/acds/coturn/test-stun-turn.html"
     ],
     "docker": [
       "docker/Dockerfile",
       "docker/release.dockerfile"
+    ],
+    "scripts": [
+      "scripts/service.sh"
     ]
   }
 }

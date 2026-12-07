@@ -22,6 +22,7 @@
 #include <ascii-chat/network/http/client/client.h>
 #include <ascii-chat/network/platform.h>
 #include <ascii-chat/network/update_checker.h>
+#include <ascii-chat/options/service.h>
 #include <ascii-chat/util/path.h>
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/version.h>
@@ -554,10 +555,10 @@ void update_check_get_upgrade_suggestion(install_method_t method,
   case INSTALL_METHOD_INSTALLER:
 #ifdef _WIN32
     snprintf(buffer, buffer_size,
-             "irm https://ascii-chat.com/install.ps1 | iex");
+             "irm " ASCIICHAT_PROJECT_HOMEPAGE "/install.ps1 | iex");
 #else
     snprintf(buffer, buffer_size,
-             "curl -fsSL https://ascii-chat.com/install.sh | bash");
+             "curl -fsSL " ASCIICHAT_PROJECT_HOMEPAGE "/install.sh | bash");
 #endif
     break;
 

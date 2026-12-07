@@ -6,6 +6,7 @@ export const service = {
   serverWebSocketPort: 27226,
   acdsWebSocketPort: 27227,
   mcpPort: 27228,
+  mcpOrigin: "https://mcp.ascii-chat.com",
   projectHomepage: "https://www.ascii-chat.com",
   discoveryHost: "discovery-service.ascii-chat.com",
   discoverySite: "https://discovery.ascii-chat.com",

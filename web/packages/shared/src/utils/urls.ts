@@ -24,25 +24,21 @@ declare global {
 }
 
 const isDev = import.meta.env.DEV;
-const baseUrl = isDev ? "http://localhost" : "https://ascii-chat.com";
-const discoveryBaseUrl = isDev
-  ? "http://localhost"
-  : service.discoverySite;
+const mainSite = isDev ? "http://localhost:5173" : service.projectHomepage;
+const discoverySite = isDev ? "http://localhost:5174" : service.discoverySite;
 const webBaseUrl = isDev ? "http://localhost" : "https://web.ascii-chat.com";
-const mainPort = isDev ? 5173 : 443;
-const discoveryPort = isDev ? 5174 : 443;
 const webPort = isDev ? 3000 : 443;
 
 /**
  * Site base URLs
  * In dev: localhost with ports
- * In prod: actual domains with port 443
+ * In prod: configured public origins
  */
 export const SITES = {
-  MAIN: `${baseUrl}:${mainPort}`,
-  DISCOVERY: `${discoveryBaseUrl}:${discoveryPort}`,
+  MAIN: mainSite,
+  DISCOVERY: discoverySite,
   WEB: `${webBaseUrl}:${webPort}`,
-  CRYPTO_DOCS: `${baseUrl}:${mainPort}/docs/crypto`,
+  CRYPTO_DOCS: `${mainSite}/docs/crypto`,
 } as const;
 
 /**

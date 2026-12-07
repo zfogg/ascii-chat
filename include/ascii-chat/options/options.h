@@ -384,19 +384,21 @@ extern "C" {
  */
 
 /** @brief Primary STUN server (ascii-chat hosted) */
-#define OPT_ENDPOINT_STUN_PRIMARY "stun:stun.ascii-chat.com:3478"
+#define OPT_ENDPOINT_STUN_PRIMARY                                             \
+  "stun:" OPT_STUN_SERVER_HOST_PRIMARY ":" STUN_DEFAULT_PORT_STRING
 
 /** @brief Fallback STUN server (Google public STUN) */
 #define OPT_ENDPOINT_STUN_FALLBACK "stun:stun.l.google.com:19302"
 
 /** @brief Primary TURN server (ascii-chat hosted) */
-#define OPT_ENDPOINT_TURN_PRIMARY "turn:turn.ascii-chat.com:3478"
+#define OPT_ENDPOINT_TURN_PRIMARY                                             \
+  "turn:" OPT_TURN_SERVER_HOST ":" STUN_DEFAULT_PORT_STRING
 
 /** @brief STUN server hostname only (without protocol/port) */
 #define OPT_STUN_SERVER_HOST_PRIMARY "stun.ascii-chat.com"
 
 /** @brief STUN server port for primary server */
-#define OPT_STUN_SERVER_PORT_PRIMARY 3478
+#define OPT_STUN_SERVER_PORT_PRIMARY STUN_DEFAULT_PORT
 
 /** @brief Fallback STUN server hostname only */
 #define OPT_STUN_SERVER_HOST_FALLBACK "stun.l.google.com"
@@ -408,7 +410,7 @@ extern "C" {
 #define OPT_TURN_SERVER_HOST "turn.ascii-chat.com"
 
 /** @brief TURN server port */
-#define OPT_TURN_SERVER_PORT 3478
+#define OPT_TURN_SERVER_PORT TURN_DEFAULT_PORT
 
 /** @} */
 

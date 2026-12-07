@@ -1,6 +1,6 @@
 {% raw %}class AsciiChat < Formula
 {% endraw %}  desc {{ brand.motto.title|tojson }}{% raw %}
-  homepage "https://ascii-chat.com"
+  homepage {% endraw %}{{ service.project_homepage|tojson }}{% raw %}
   license "MIT"
 
   if Hardware::CPU.arm?
