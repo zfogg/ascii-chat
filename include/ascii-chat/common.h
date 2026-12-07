@@ -662,6 +662,8 @@ ASCIICHAT_API asciichat_error_t asciichat_shared_init(const char *log_file, bool
                                         bool quiet_startup);
 /** Initialize shared services for a caller that owns console input and output.
  */
+/** Release an owned text buffer returned by the native rendering SDK. */
+ASCIICHAT_API void asciichat_free(void *buffer);
 ASCIICHAT_API asciichat_error_t asciichat_shared_init_embedded(void);
 #ifdef __cplusplus
 }

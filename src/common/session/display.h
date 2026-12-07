@@ -197,7 +197,7 @@ void session_display_set_global_context_public(session_display_ctx_t *ctx);
  *
  * @ingroup session
  */
-asciichat_error_t
+ASCIICHAT_API asciichat_error_t
 session_display_finish_render_file(session_display_ctx_t *ctx);
 void session_display_begin_drain(session_display_ctx_t *ctx, uint64_t total,
                                  bool total_known);
@@ -247,7 +247,7 @@ ASCIICHAT_API bool session_display_has_tty(session_display_ctx_t *ctx);
  *
  * @ingroup session
  */
-const terminal_capabilities_t *
+ASCIICHAT_API const terminal_capabilities_t *
 session_display_get_caps(session_display_ctx_t *ctx);
 
 /**
@@ -308,7 +308,7 @@ void *session_display_get_stdin_reader(session_display_ctx_t *ctx);
  *
  * @ingroup session
  */
-bool session_display_has_render_file(session_display_ctx_t *ctx);
+ASCIICHAT_API bool session_display_has_render_file(session_display_ctx_t *ctx);
 
 /**
  * @brief Get the render FPS configured for file output
@@ -325,7 +325,7 @@ uint32_t session_display_get_render_fps(session_display_ctx_t *ctx);
  * @param fps Frame rate used for output timing
  * @return ASCIICHAT_OK on success
  */
-asciichat_error_t session_display_init_render_file(session_display_ctx_t *ctx,
+ASCIICHAT_API asciichat_error_t session_display_init_render_file(session_display_ctx_t *ctx,
                                                    uint32_t fps);
 
 void session_display_set_render_live_timing(session_display_ctx_t *ctx);
@@ -347,7 +347,7 @@ void session_display_set_render_fps(session_display_ctx_t *ctx, uint32_t fps);
  *
  * @ingroup session
  */
-bool session_display_has_first_frame(session_display_ctx_t *ctx);
+ASCIICHAT_API bool session_display_has_first_frame(session_display_ctx_t *ctx);
 
 /**
  * @brief Reset the first frame flag to allow splash screen to show again on
@@ -387,12 +387,12 @@ void session_display_reset_first_frame(session_display_ctx_t *ctx);
  *
  * @ingroup session
  */
-char *session_display_convert_to_ascii(session_display_ctx_t *ctx,
+ASCIICHAT_API char *session_display_convert_to_ascii(session_display_ctx_t *ctx,
                                        const image_t *image);
 /** Single display owner; result must be released before its next conversion. */
 char *session_display_convert_to_ascii_reuse(session_display_ctx_t *ctx,
                                              const image_t *image);
-void session_display_release_ascii(session_display_ctx_t *ctx, char *ascii);
+ASCIICHAT_API void session_display_release_ascii(session_display_ctx_t *ctx, char *ascii);
 /** Clear only the history owned by the calling display or recording worker. */
 void session_display_reset_stabilizer(session_display_ctx_t *ctx,
                                       bool recording);
@@ -414,7 +414,7 @@ void session_display_reset_stabilizer(session_display_ctx_t *ctx,
  *
  * @ingroup session
  */
-void session_display_write_ascii(session_display_ctx_t *ctx,
+ASCIICHAT_API void session_display_write_ascii(session_display_ctx_t *ctx,
                                  const char *frame_data);
 
 /**
@@ -427,7 +427,7 @@ void session_display_write_ascii(session_display_ctx_t *ctx,
  *
  * @ingroup session
  */
-asciichat_error_t session_display_encode_frame(session_display_ctx_t *ctx,
+ASCIICHAT_API asciichat_error_t session_display_encode_frame(session_display_ctx_t *ctx,
                                                const image_t *image,
                                                uint64_t captured_ns);
 
@@ -535,7 +535,7 @@ bool session_display_has_audio_playback(session_display_ctx_t *ctx);
  *
  * @ingroup session
  */
-asciichat_error_t session_display_write_audio(session_display_ctx_t *ctx,
+ASCIICHAT_API asciichat_error_t session_display_write_audio(session_display_ctx_t *ctx,
                                               const float *buffer,
                                               size_t num_samples);
 

@@ -62,6 +62,7 @@
 #define OPTIONS_LONG_FORM_EQ_BUFFER_SIZE 256
 #define OPTIONS_NORMALIZED_URL_BUFFER_SIZE 2048
 
+#include <ascii-chat/options/json.h>
 #include <ascii-chat/crypto/policy.h>
 #include <ascii-chat/source_root.h>
 #include <ctype.h>

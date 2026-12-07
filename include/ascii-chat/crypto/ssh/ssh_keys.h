@@ -248,7 +248,7 @@ ed25519_to_x25519_private(const uint8_t ed25519_sk[ED25519_PRIVATE_KEY_SIZE],
  * @warning Agent availability: If use_ssh_agent is true but SSH agent is not
  * available, function returns error. Check SSH agent availability before using.
  */
-asciichat_error_t
+ASCIICHAT_API asciichat_error_t
 ed25519_sign_message(const private_key_t *key, const uint8_t *message,
                      size_t message_len,
                      uint8_t signature[ED25519_SIGNATURE_SIZE]);
@@ -275,7 +275,7 @@ ed25519_sign_message(const private_key_t *key, const uint8_t *message,
  * @warning Always check return value. Error indicates invalid signature or
  * tampering.
  */
-asciichat_error_t
+ASCIICHAT_API asciichat_error_t
 ed25519_verify_signature(const uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],
                          const uint8_t *message, size_t message_len,
                          const uint8_t signature[ED25519_SIGNATURE_SIZE],

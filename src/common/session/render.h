@@ -27,8 +27,8 @@
 #pragma once
 
 #include <ascii-chat/api.h>
-#include "session/capture.h"
-#include "session/display.h"
+#include "capture.h"
+#include "display.h"
 #include <ascii-chat/asciichat_errno.h>
 
 #ifdef __cplusplus

@@ -113,7 +113,7 @@ find_similar_option_with_mode(const char *unknown_opt,
     const option_descriptor_t *candidate = &config->descriptors[i];
     if (!candidate->long_name)
       continue;
-    size_t d = levenshtein(name, candidate->long_name);
+    size_t d = asciichat_levenshtein(name, candidate->long_name);
     if (d < distance) {
       distance = d;
       best = candidate;

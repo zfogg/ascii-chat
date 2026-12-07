@@ -307,7 +307,7 @@ ASCIICHAT_API bool session_capture_at_end(session_capture_ctx_t *ctx);
  *
  * @ingroup session
  */
-bool session_capture_is_valid(session_capture_ctx_t *ctx);
+ASCIICHAT_API bool session_capture_is_valid(session_capture_ctx_t *ctx);
 
 /**
  * @brief Get the current FPS being achieved by the capture source
@@ -316,7 +316,7 @@ bool session_capture_is_valid(session_capture_ctx_t *ctx);
  *
  * @ingroup session
  */
-double session_capture_get_current_fps(session_capture_ctx_t *ctx);
+ASCIICHAT_API double session_capture_get_current_fps(session_capture_ctx_t *ctx);
 
 /**
  * @brief Get the target FPS configured for this capture context
@@ -336,7 +336,7 @@ ASCIICHAT_API uint32_t session_capture_get_target_fps(session_capture_ctx_t *ctx
  *
  * @ingroup session
  */
-bool session_capture_has_audio(session_capture_ctx_t *ctx);
+ASCIICHAT_API bool session_capture_has_audio(session_capture_ctx_t *ctx);
 
 /**
  * @brief Read audio samples from capture source
@@ -353,7 +353,7 @@ bool session_capture_has_audio(session_capture_ctx_t *ctx);
  *
  * @ingroup session
  */
-size_t session_capture_read_audio(session_capture_ctx_t *ctx, float *buffer,
+ASCIICHAT_API size_t session_capture_read_audio(session_capture_ctx_t *ctx, float *buffer,
                                   size_t num_samples);
 
 /**
@@ -365,7 +365,7 @@ size_t session_capture_read_audio(session_capture_ctx_t *ctx, float *buffer,
  *
  * @ingroup session
  */
-bool session_capture_using_file_audio(session_capture_ctx_t *ctx);
+ASCIICHAT_API bool session_capture_using_file_audio(session_capture_ctx_t *ctx);
 
 /**
  * @brief Get the underlying media source from capture context
@@ -420,9 +420,9 @@ bool session_capture_media_active(session_capture_ctx_t *ctx);
 
 void session_capture_redraw_media(session_capture_ctx_t *ctx);
 
-asciichat_error_t session_capture_open_media(session_capture_ctx_t *ctx,
+ASCIICHAT_API asciichat_error_t session_capture_open_media(session_capture_ctx_t *ctx,
                                              const char *path);
-bool session_capture_cancel_open(session_capture_ctx_t *ctx);
+ASCIICHAT_API bool session_capture_cancel_open(session_capture_ctx_t *ctx);
 /** Serialize decoder controls with capture-owner replacement. */
 void session_capture_lock_source(session_capture_ctx_t *ctx);
 void session_capture_unlock_source(session_capture_ctx_t *ctx);
@@ -436,10 +436,10 @@ uint64_t session_capture_frame_serial(session_capture_ctx_t *ctx);
 ASCIICHAT_API void session_capture_complete_open(session_capture_ctx_t *ctx, uint64_t epoch);
 
 /** Replace the current playlist with quoted paths or URLs. */
-asciichat_error_t session_capture_open_playlist(session_capture_ctx_t *ctx,
+ASCIICHAT_API asciichat_error_t session_capture_open_playlist(session_capture_ctx_t *ctx,
                                                 const char *text);
 /** Queue a relative playlist change on the capture owner. */
-void session_capture_skip_media(session_capture_ctx_t *ctx, int direction);
+ASCIICHAT_API void session_capture_skip_media(session_capture_ctx_t *ctx, int direction);
 
 #ifdef __cplusplus
 }

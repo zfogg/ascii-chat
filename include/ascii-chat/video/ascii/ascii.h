@@ -274,7 +274,7 @@ ASCIICHAT_API char *ascii_convert_with_buffers_stabilized(
  * @note Returns dynamically allocated string that must be freed by caller.
  * @ingroup video
  */
-char *image_print_with_capabilities(const image_t *image,
+ASCIICHAT_API char *image_print_with_capabilities(const image_t *image,
                                     const terminal_capabilities_t *caps,
                                     const char *palette);
 

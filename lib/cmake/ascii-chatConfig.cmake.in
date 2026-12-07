@@ -171,6 +171,7 @@ if("static" IN_LIST _asciichat_components AND ascii-chat_static_FOUND AND NOT TA
         endforeach()
     endif()
     set_target_properties(ascii-chat::static PROPERTIES
+        INTERFACE_COMPILE_DEFINITIONS BUILDING_STATIC_LIB
         IMPORTED_LOCATION "${_asciichat_archive}"
         INTERFACE_INCLUDE_DIRECTORIES "${_asciichat_include}"
         INTERFACE_LINK_LIBRARIES "${_asciichat_deps}")

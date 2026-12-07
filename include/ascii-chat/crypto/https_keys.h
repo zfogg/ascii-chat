@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ascii-chat/api.h>
+
 /**
  * @file
  * @ingroup keys
@@ -136,7 +138,7 @@ asciichat_error_t fetch_gitlab_ssh_keys(const char *username, char ***keys_out,
  * @warning GPG support: GPG key parsing may not work until GPG support is
  * re-enabled.
  */
-asciichat_error_t fetch_github_gpg_keys(const char *username, char ***keys_out,
+ASCIICHAT_API asciichat_error_t fetch_github_gpg_keys(const char *username, char ***keys_out,
                                         size_t *num_keys);
 
 /**
@@ -163,7 +165,7 @@ asciichat_error_t fetch_github_gpg_keys(const char *username, char ***keys_out,
  * @warning GPG support: GPG key parsing may not work until GPG support is
  * re-enabled.
  */
-asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out,
+ASCIICHAT_API asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out,
                                         size_t *num_keys);
 
 /** @} */

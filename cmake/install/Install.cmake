@@ -263,6 +263,13 @@ install(
   DESTINATION include/ascii-chat
   COMPONENT Development)
 
+install(
+  FILES ${CMAKE_SOURCE_DIR}/src/common/session/capture.h
+        ${CMAKE_SOURCE_DIR}/src/common/session/display.h
+        ${CMAKE_SOURCE_DIR}/src/common/session/render.h
+  DESTINATION include/ascii-chat/session
+  COMPONENT Development)
+
 # ascii-chat public headers include <libplatform/...>. libplatform is embedded
 # through FetchContent, so its own PROJECT_IS_TOP_LEVEL install block is not
 # active; install its public headers explicitly with the SDK.

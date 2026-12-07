@@ -47,7 +47,7 @@ extern "C" {
  *
  * @see https://en.wikipedia.org/wiki/Levenshtein_distance
  */
-size_t levenshtein(const char *a, const char *b);
+size_t asciichat_levenshtein(const char *a, const char *b);
 
 /**
  * @brief Calculate Levenshtein distance with explicit string lengths
@@ -58,7 +58,7 @@ size_t levenshtein(const char *a, const char *b);
  * @param bLength Length of second string
  * @return Edit distance, or SIZE_MAX on error
  */
-size_t levenshtein_n(const char *a, const size_t length,
+size_t asciichat_levenshtein_n(const char *a, const size_t length,
                                    const char *b, const size_t bLength);
 
 /**
@@ -72,7 +72,7 @@ size_t levenshtein_n(const char *a, const size_t length,
  * @return Best matching string, or NULL if no match within threshold
  */
 const char *
-levenshtein_find_similar(const char *unknown, const char *const *candidates);
+asciichat_levenshtein_find_similar(const char *unknown, const char *const *candidates);
 
 /** @} */
 

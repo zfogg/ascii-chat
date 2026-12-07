@@ -152,6 +152,7 @@ cmake_utils_assert_exports(ascii-chat-exports
     asciichat_rust_v1_text_free
     asciichat_rust_v1_validate_frame
     asciichat_rust_v1_wipe
+    asciichat_free
     asciichat_shared_destroy
     asciichat_shared_init
     asciichat_shared_init_embedded
@@ -173,7 +174,11 @@ cmake_utils_assert_exports(ascii-chat-exports
     render_file_create
     send_packet
     session_capture_create
+    session_capture_open_media
+    session_capture_read_frame
+    session_display_convert_to_ascii
     session_display_create
+    session_display_release_ascii
     session_render_loop
     term_renderer_create
     term_renderer_destroy
