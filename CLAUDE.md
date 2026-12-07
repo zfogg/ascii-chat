@@ -77,6 +77,29 @@ When the task is a release, use the CLI release skill. CLI tags (`vX.Y.Z`) and
 library tags (`lib/vX.Y.Z`) are independent. Release tags are annotated and
 immutable: never move, delete, force-push, or reuse a tag after publishing it.
 
+### Update Raplace templates at the source
+
+Edit shared values in `.raplace/` and the corresponding `.j2` files in
+`template/`. Run `make templates` from the repository root and commit any
+updated snapshots alongside their inputs. For a narrower refresh, use
+`make templates-docker` or `make templates-deployment`. Cargo and the web
+tools can consume the checked-in snapshots directly. A normal CMake
+configure renders native inputs into the selected build directory, including
+the generated CMake files that supply values to the checked-in build logic.
+
+### Rebuild after creating version tags
+
+The CLI uses reachable `vX.Y.Z` tags, the library uses `lib/vX.Y.Z`, and
+ACIP uses `proto/vX.Y.Z`. Run `cmake --build <build-dir>` after creating
+or fetching a tag. The build refreshes the generated `version.h` and
+Raplace reruns the Git query whose inputs changed. For packaging or SDK
+installation after a CLI or library tag changes, rerun the original CMake
+configure command first so CPack metadata and the library SONAME use the
+new versions. When cutting a protocol release, run
+`cmake -P cmake/install/ProtocolVersion.cmake` to record the Git-free
+fallback. In CI, configure after restoring caches so Raplace checks the
+current checkout and its tags.
+
 ### Prefer abstractions over new parallel paths
 
 Network features belong in the shared transport, ACIP, negotiation, packet,

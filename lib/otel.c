@@ -12,7 +12,6 @@
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define OTEL_NAME_BUFFER_SIZE 256
-#define OTEL_VERSION_BUFFER_SIZE 32
 #define OTEL_BODY_BUFFER_SIZE 4096
 #define OTEL_URL_BUFFER_SIZE 2048
 #define OTEL_NAME_EXTENDED_BUFFER_SIZE 1200
@@ -535,15 +534,14 @@ void ascii_otel_packet(ascii_otel_scope_t *scope, uint16_t type,
   if (!scope->retained || !scope->scope.span)
     return;
   const char *packet = acip_packet_type_name(type);
-  char name[OTEL_NAME_BUFFER_SIZE], version[OTEL_VERSION_BUFFER_SIZE];
+  char name[OTEL_NAME_BUFFER_SIZE];
   safe_snprintf(name, sizeof(name), "%s.%s",
                 operations[scope->scope.operation].name, packet);
-  safe_snprintf(version, sizeof(version), "%d.%d.%d", PROTOCOL_VERSION_MAJOR,
-                PROTOCOL_VERSION_MINOR, PROTOCOL_VERSION_PATCH);
   (void)otel_status(otlp_span_set_name(scope->scope.span, name),
                     "otlp_span_set_name");
   gotel_attr_string(&scope->scope, "network.protocol.name", "acip");
-  gotel_attr_string(&scope->scope, "network.protocol.version", version);
+  gotel_attr_string(&scope->scope, "network.protocol.version",
+                    PROTOCOL_VERSION_STRING);
   gotel_attr_string(&scope->scope, "network.packet.name", packet);
   gotel_attr_int(&scope->scope, "network.packet.type", type);
   gotel_attr_int(&scope->scope, "network.packet.size", (int64_t)payload_size);

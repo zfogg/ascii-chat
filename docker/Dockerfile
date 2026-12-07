@@ -35,17 +35,21 @@ RUN test -f /build/deps/ascii-chat-deps/mdns/mdns.c && \
 
 # Accept VERSION build arg from Docker build / Coolify
 ARG VERSION=0.0.0
+ARG ASCIICHAT_LIBRARY_VERSION
+ARG ASCIICHAT_PROTOCOL_TAG
 ENV VERSION=${VERSION}
-ENV LIB_VERSION=0.3.0
 
 # Build ascii-chat (Debug build, configure is fast because .deps-cache/ is pre-populated)
 RUN cd /build && \
     mkdir -p .git && \
     touch .git/HEAD .git/index && \
+    if [ -n "${ASCIICHAT_PROTOCOL_TAG}" ]; then \
+      printf '%s\n' "${ASCIICHAT_PROTOCOL_TAG}" > cmake/install/ProtocolVersion.txt; \
+    fi && \
     PROJECT_VERSION_OVERRIDE=${VERSION} \
     SOURCE_COMMIT="${SOURCE_COMMIT}" \
     make CMAKE_BUILD_TYPE=Debug \
-      EXTRA_CMAKE_ARGS="-DUSE_MUSL=OFF -DASCIICHAT_ENABLE_ANALYZERS=OFF -DASCIICHAT_BUILD_DOCS=OFF -DASCIICHAT_LIB_VERSION=${LIB_VERSION}" && \
+      EXTRA_CMAKE_ARGS="-DUSE_MUSL=OFF -DASCIICHAT_ENABLE_ANALYZERS=OFF -DASCIICHAT_BUILD_DOCS=OFF -DASCIICHAT_LIB_VERSION=${ASCIICHAT_LIBRARY_VERSION}" && \
     make install CMAKE_BUILD_TYPE=Debug CMAKE_INSTALL_PREFIX=/usr/local
 
 # Package the sanitizer runtime selected by CMake rather than assuming an LLVM version.

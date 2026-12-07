@@ -14,7 +14,6 @@
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define NETWORK_WEBSOCKET_SERVER_WS_TRANSPORT_NAME_BUFFER_SIZE 64
-#define NETWORK_WEBSOCKET_SERVER_PROTO_VER_BUFFER_SIZE 16
 #define NETWORK_WEBSOCKET_SERVER_SSL_ERR_BUFFER_SIZE 256
 #define NETWORK_WEBSOCKET_SERVER_WS_PORT_NAME_BUFFER_SIZE 32
 
@@ -602,10 +601,7 @@ static bool websocket_serve_health(struct lws *wsi) {
   yyjson_mut_doc_set_root(doc, root);
   yyjson_mut_obj_add_str(doc, root, "status", "ok");
   yyjson_mut_obj_add_str(doc, root, "version", ASCII_CHAT_VERSION_FULL);
-  char proto_ver[NETWORK_WEBSOCKET_SERVER_PROTO_VER_BUFFER_SIZE];
-  snprintf(proto_ver, sizeof(proto_ver), "%d.%d.%d", PROTOCOL_VERSION_MAJOR,
-           PROTOCOL_VERSION_MINOR, PROTOCOL_VERSION_PATCH);
-  yyjson_mut_obj_add_str(doc, root, "protocol", proto_ver);
+  yyjson_mut_obj_add_str(doc, root, "protocol", PROTOCOL_VERSION_STRING);
 
   unsigned char buf[LWS_PRE + 1024];
   return websocket_write_json(wsi, doc, buf, sizeof(buf));

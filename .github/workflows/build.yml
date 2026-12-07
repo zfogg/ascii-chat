@@ -130,7 +130,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          fetch-depth: 1
+          fetch-depth: 0
           submodules: true
 
       - name: Install dependencies
@@ -151,6 +151,7 @@ jobs:
         uses: ./.github/actions/cache-build
         with:
           cache-version: v8
+          build-directory: build_release
 
       - name: Debug macOS environment
         if: matrix.os == 'macOS'

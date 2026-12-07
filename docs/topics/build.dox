@@ -324,6 +324,10 @@
  * changing listener ports or the image description. The release workflow runs
  * that target automatically. The web image renders its frontend snapshots in
  * a builder stage using the initialized `deps/raplace` submodule.
+ *
+ * The HTML documentation refreshes its CLI, library and protocol version
+ * badges from the cached Git queries before running Doxygen. Run the
+ * `docs` target again after fetching or creating a tag.
  * The category flag files store registry defaults and optional `help_default`
  * text. For example, the width field starts with a numeric fallback while
  * help describes automatic terminal sizing. Runtime policy still resolves

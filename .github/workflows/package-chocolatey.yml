@@ -63,6 +63,12 @@ jobs:
         with:
           ref: master
 
+      - name: Render package metadata with Raplace
+        shell: bash
+        run: |
+          git submodule update --init -- deps/raplace
+          cmake -DSCOPE=packaging -DPACKAGE_DIR=deps/raplace -P deps/raplace/cmake/Raplace.cmake
+
       - name: Install gomplate
         shell: bash
         run: |
@@ -82,8 +88,8 @@ jobs:
           work="$RUNNER_TEMP/chocolatey"
           mkdir -p "$work/ascii-chat/tools" "$work/libasciichat/tools"
           export TEMPLATE_ROOT=deploy/package-managers
-          export DESCRIPTION='ascii-chat turns your terminal into a tiny enchanted video-chat room: webcams, microphones, multi-person rooms, local and online media, colorful ASCII/glyph/braille rendering, encrypted communication, snapshots, discovery, and modern network transports.'
-          export DISPLAY_TITLE='ascii-chat'
+          source "$TEMPLATE_ROOT/brand.sh"
+          export DISPLAY_TITLE="$package_name"
           export MSI_URL="https://github.com/$REPOSITORY/releases/download/v$VERSION/ascii-chat-$VERSION-Windows-amd64.msi"
           export RUNTIME_X64_URL="https://github.com/$REPOSITORY/releases/download/v$VERSION/ascii-chat-$VERSION-Windows-amd64.zip"
           export RUNTIME_ARM64_URL="https://github.com/$REPOSITORY/releases/download/v$VERSION/ascii-chat-$VERSION-Windows-arm64.zip"

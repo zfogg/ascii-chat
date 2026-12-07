@@ -82,6 +82,12 @@ jobs:
         with:
           ref: master
 
+      - name: Render package metadata with Raplace
+        if: steps.selection.outputs.run == 'true'
+        run: |
+          git submodule update --init -- deps/raplace
+          cmake -DSCOPE=packaging -DPACKAGE_DIR=deps/raplace -P deps/raplace/cmake/Raplace.cmake
+
       - name: Install gomplate
         if: steps.selection.outputs.run == 'true'
         run: |

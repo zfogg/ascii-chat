@@ -20,6 +20,8 @@ ENV PATH="/opt/raplace-rust/bin:${PATH}"
 ARG VERSION=0.0.0
 ARG SOURCE_COMMIT=docker-build
 ARG TARGETARCH
+ARG ASCIICHAT_LIBRARY_VERSION
+ARG ASCIICHAT_PROTOCOL_TAG
 ENV VERSION=${VERSION}
 ENV SOURCE_COMMIT=${SOURCE_COMMIT}
 
@@ -42,11 +44,14 @@ RUN --mount=type=cache,id=asciichat-deps-${TARGETARCH},target=/build/.deps-cache
     mkdir -p .git && \
     touch .git/HEAD .git/index && \
     export PROJECT_VERSION_OVERRIDE="${VERSION}" && \
+    if [ -n "${ASCIICHAT_PROTOCOL_TAG}" ]; then \
+      printf '%s\n' "${ASCIICHAT_PROTOCOL_TAG}" > cmake/install/ProtocolVersion.txt; \
+    fi && \
     cmake --fresh --preset release-musl \
         -DUSE_MUSL=ON \
         -DASCIICHAT_ENABLE_ANALYZERS=OFF \
         -DASCIICHAT_BUILD_DOCS=ON \
-        -DASCIICHAT_LIB_VERSION=${LIB_VERSION} && \
+        "-DASCIICHAT_LIB_VERSION=${ASCIICHAT_LIBRARY_VERSION}" && \
     cmake --build build/release-musl --target ascii-chat man1 && \
     cmake --install build/release-musl --prefix /tmp/install --component Runtime && \
     strip /tmp/install/bin/ascii-chat

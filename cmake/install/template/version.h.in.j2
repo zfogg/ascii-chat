@@ -22,11 +22,16 @@
 #define ASCII_CHAT_VERSION_MINOR @PROJECT_VERSION_MINOR@
 #define ASCII_CHAT_VERSION_PATCH @PROJECT_VERSION_PATCH@
 #define ASCII_CHAT_VERSION_STRING "@PROJECT_VERSION@"
+#define ASCII_CHAT_VERSION_TAG "v" ASCII_CHAT_VERSION_STRING
 #define ASCIICHAT_LIB_VERSION "@ASCIICHAT_LIB_VERSION@"
+#define ASCIICHAT_LIB_VERSION_TAG "v" ASCIICHAT_LIB_VERSION
 #define ASCIICHAT_LIB_VERSION_MAJOR @ASCIICHAT_LIB_VERSION_MAJOR@
 #define ASCIICHAT_LIB_VERSION_MINOR @ASCIICHAT_LIB_VERSION_MINOR@
 #define ASCIICHAT_LIB_VERSION_PATCH @ASCIICHAT_LIB_VERSION_PATCH@
-{% set protocol = ascii_chat_git_protocol | replace("proto/v", "") | split(".") -%}
+{% set protocol_version = ascii_chat_git_protocol | replace("proto/v", "") -%}
+{% set protocol = protocol_version | split(".") -%}
+#define PROTOCOL_VERSION_STRING {{ protocol_version|tojson }}
+#define PROTOCOL_VERSION_TAG "v" PROTOCOL_VERSION_STRING
 #define PROTOCOL_VERSION_MAJOR {{ protocol[0] }}
 #define PROTOCOL_VERSION_MINOR {{ protocol[1] }}
 #define PROTOCOL_VERSION_PATCH {{ protocol[2] }}
@@ -42,7 +47,7 @@
 // Full version string like "v0.2.0-42+gf811525" (nvim-style)
 // On clean release tags, this will be just "v0.3.0" without trailing dash
 #define ASCII_CHAT_VERSION_FULL                                                \
-  "v" ASCII_CHAT_VERSION_STRING "@GIT_VERSION_SUFFIX@" ASCII_CHAT_GIT_VERSION
+  ASCII_CHAT_VERSION_TAG "@GIT_VERSION_SUFFIX@" ASCII_CHAT_GIT_VERSION
 
 // Description tagline
 #define ASCII_CHAT_DESCRIPTION_EMOJI_L ASCIICHAT_BRAND_MARK_LEFT

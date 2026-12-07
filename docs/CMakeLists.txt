@@ -59,64 +59,15 @@ include("${ASCIICHAT_OPTION_OUTPUT}/brand.cmake")
 find_package(Doxygen REQUIRED)
 find_package(Git QUIET)
 
-set(ASCIICHAT_SOURCE_DIR "${ASCII_CHAT_SOURCE_DIR}")
-include("${ASCII_CHAT_SOURCE_DIR}/cmake/install/Version.cmake")
-version_prepare()
-include("${ASCIICHAT_VERSION_DATA}")
-set_property(
-  DIRECTORY
-  APPEND
-  PROPERTY
-    CMAKE_CONFIGURE_DEPENDS
-    "${ASCII_CHAT_SOURCE_DIR}/cmake/install/ProtocolVersion.txt")
-protocol_version_detect()
-set(ASCII_CHAT_PROTOCOL_VERSION "${ASCIICHAT_PROTOCOL_VERSION_TAG}")
-if(GIT_EXECUTABLE)
-  execute_process(
-    COMMAND
-      "${GIT_EXECUTABLE}"
-      describe
-      --tags
-      --long
-      --dirty
-      --match
-      "${ASCIICHAT_PROTOCOL_VERSION_TAG}"
-    WORKING_DIRECTORY "${ASCII_CHAT_SOURCE_DIR}"
-    OUTPUT_VARIABLE
-      protocol_version_description OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
-  if(protocol_version_description)
-    set(ASCII_CHAT_PROTOCOL_VERSION "${protocol_version_description}")
-  endif()
+# Resolve version badges again when rendering docs so a tag can change them
+# without reconfiguring either the standalone or native build.
+set(docs_version "${ASCII_CHAT_VERSION}")
+if(NOT docs_version AND ASCIICHAT_EXPLICIT_VERSION)
+  set(docs_version "v${ASCIICHAT_EXPLICIT_VERSION}")
 endif()
-
-# Include the tag, commit distance, and abbreviated hash for each release
-# family.
-if(NOT DEFINED ASCII_CHAT_VERSION OR ASCII_CHAT_VERSION STREQUAL "")
-  set(ASCII_CHAT_VERSION "${GIT_DESCRIBE_CONFIGURE}")
-  if(ASCII_CHAT_VERSION STREQUAL "")
-    set(ASCII_CHAT_VERSION "development")
-  endif()
-endif()
-
-if(NOT DEFINED ASCII_CHAT_LIBRARY_VERSION
-   OR ASCII_CHAT_LIBRARY_VERSION STREQUAL "")
-  execute_process(
-    COMMAND
-      git
-      -C
-      "${ASCII_CHAT_SOURCE_DIR}"
-      describe
-      --tags
-      --long
-      --always
-      --dirty
-      --match
-      "lib/v[0-9]*"
-    OUTPUT_VARIABLE
-      ASCII_CHAT_LIBRARY_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
-  if(ASCII_CHAT_LIBRARY_VERSION STREQUAL "")
-    set(ASCII_CHAT_LIBRARY_VERSION "unreleased")
-  endif()
+set(docs_library_version "${ASCII_CHAT_LIBRARY_VERSION}")
+if(NOT docs_library_version AND _LIB_VERSION_TYPE STREQUAL "command-line")
+  set(docs_library_version "lib/v${ASCIICHAT_LIB_VERSION}")
 endif()
 
 if(NOT DEFINED ASCII_CHAT_DOC_SHA OR ASCII_CHAT_DOC_SHA STREQUAL "")
@@ -129,7 +80,6 @@ if(NOT DEFINED ASCII_CHAT_DOC_SHA OR ASCII_CHAT_DOC_SHA STREQUAL "")
   endif()
 endif()
 
-set(PROJECT_VERSION "${ASCII_CHAT_VERSION}")
 set(PROJECT_NAME_FULL "ascii-chat")
 set(PROJECT_BUNDLE_ID "com.zfo.gg.ascii-chat")
 set(AWESOME_CSS_DIR "${ASCII_CHAT_SOURCE_DIR}/deps/doxygen-awesome-css")
@@ -168,9 +118,14 @@ string(LENGTH "${DOC_HEADER_END_MARKER}" DOC_HEADER_MARKER_LENGTH)
 math(EXPR DOC_HEADER_LENGTH "${DOC_HEADER_END} + ${DOC_HEADER_MARKER_LENGTH}")
 string(SUBSTRING "${DOC_HEADER_CONTENT}" 0 ${DOC_HEADER_LENGTH}
        DOC_HEADER_FRAGMENT)
+# Leave just the version substitutions for the build-time pass.
+set(ASCII_CHAT_VERSION "@ASCII_CHAT_VERSION@")
+set(ASCII_CHAT_LIBRARY_VERSION "@ASCII_CHAT_LIBRARY_VERSION@")
+set(ASCII_CHAT_PROTOCOL_VERSION "@ASCII_CHAT_PROTOCOL_VERSION@")
+set(PROJECT_VERSION "@PROJECT_VERSION@")
 file(
   CONFIGURE
-  OUTPUT "${DOC_HEADER_OUT}"
+  OUTPUT "${DOC_HEADER_OUT}.in"
   CONTENT "${DOC_HEADER_FRAGMENT}\n"
   @ONLY)
 
@@ -178,11 +133,25 @@ configure_file(
   "${ASCII_CHAT_SOURCE_DIR}/docs/DoxygenLayout.xml.in" "${DOXYLAYOUTFILE_OUT}"
   @ONLY)
 configure_file(
-  "${ASCII_CHAT_SOURCE_DIR}/docs/Doxyfile.in" "${DOXYFILE_HTML}"
+  "${ASCII_CHAT_SOURCE_DIR}/docs/Doxyfile.in" "${DOXYFILE_HTML}.in"
   @ONLY)
+
+set(docs_version_command
+    "${CMAKE_COMMAND}"
+    "-DSOURCE_DIR=${ASCII_CHAT_SOURCE_DIR}"
+    "-DVERSION_DIR=${CMAKE_BINARY_DIR}/raplace/version"
+    "-DRAPLACE_EXECUTABLE=${ASCIICHAT_RAPLACE_HOST}"
+    "-DGIT_EXECUTABLE=${GIT_EXECUTABLE}"
+    "-DASCII_CHAT_VERSION=${docs_version}"
+    "-DASCII_CHAT_LIBRARY_VERSION=${docs_library_version}"
+    "-DHEADER=${DOC_HEADER_OUT}"
+    "-DDOXYFILE=${DOXYFILE_HTML}"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/Version.cmake")
+execute_process(COMMAND ${docs_version_command} COMMAND_ERROR_IS_FATAL ANY)
 
 add_custom_target(
   docs-html
+  COMMAND ${docs_version_command}
   COMMAND "${DOXYGEN_EXECUTABLE}" "${DOXYFILE_HTML}"
   COMMAND
     "${CMAKE_COMMAND}" -DDOC_OUTPUT_DIR=${ASCII_CHAT_BINARY_DIR}/share/doc/html

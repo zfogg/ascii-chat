@@ -131,8 +131,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          fetch-depth: 1
-          fetch-tags: true
+          fetch-depth: 0
           submodules: true
 
       - name: Install dependencies with caching
@@ -365,8 +364,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          fetch-depth: 1
-          fetch-tags: true
+          fetch-depth: 0
           submodules: true
 
       - name: Install dependencies with caching
@@ -564,8 +562,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          fetch-depth: 1
-          fetch-tags: true
+          fetch-depth: 0
           submodules: true
 
       - name: Install dependencies with caching
@@ -742,8 +739,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          fetch-depth: 1
-          fetch-tags: true
+          fetch-depth: 0
           submodules: true
 
       - name: Install dependencies with caching
@@ -865,8 +861,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          fetch-depth: 1
-          fetch-tags: true
+          fetch-depth: 0
           submodules: true
 
       - name: Install dependencies with caching

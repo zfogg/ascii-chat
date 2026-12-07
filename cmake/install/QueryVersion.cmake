@@ -48,6 +48,9 @@ endfunction()
 
 if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
   set(ASCIICHAT_SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/../..")
+  if(NOT DEFINED GIT_EXECUTABLE)
+    find_program(GIT_EXECUTABLE NAMES git REQUIRED)
+  endif()
   if(KIND STREQUAL "application")
     asciichat_version_git(
       value
@@ -57,7 +60,11 @@ if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
       --dirty
       --always
       --match
-      "v[0-9]*")
+      "v[0-9]*.[0-9]*.[0-9]*"
+      --exclude
+      "v*-*"
+      --exclude
+      "v*+*")
     if(NOT value MATCHES
        "^([a-f0-9]+|v[0-9]+[.][0-9]+[.][0-9]+(-[0-9]+-g[a-f0-9]+)?)(-dirty)?$")
       set(value "")

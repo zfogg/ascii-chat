@@ -79,7 +79,7 @@ function(check_version name expected)
     set(${component} "${CMAKE_MATCH_1}")
   endforeach()
   string(
-    REGEX MATCH "ASCII_CHAT_VERSION_STRING \"([^\"]*)\" ASCII_CHAT_GIT_VERSION"
+    REGEX MATCH "ASCII_CHAT_VERSION_TAG \"([^\"]*)\" ASCII_CHAT_GIT_VERSION"
     match "${header}")
   set(actual "v${VERSION_STRING}${CMAKE_MATCH_1}${GIT_VERSION}")
   if(NOT actual MATCHES "${expected}")
@@ -119,6 +119,9 @@ run(
   -m
   "Fixture wire version")
 run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag proto/v2.6.0-rc.1)
+run(
+  "${GIT_EXECUTABLE}" -c user.name=VersionTest -c user.email=version@example.invalid
+  -c tag.gpgsign=false tag -a v1.3.0-rc.1 -m "Fixture CLI prerelease")
 check_version(tag "^v1[.]2[.]3$")
 file(READ "${fixture}-build-tag/generated/ascii-chat/version.h" version_header)
 foreach(
@@ -127,6 +130,10 @@ foreach(
   "ASCIICHAT_LIB_VERSION_MAJOR 0"
   "ASCIICHAT_LIB_VERSION_MINOR 10"
   "ASCIICHAT_LIB_VERSION_PATCH 2"
+  "ASCII_CHAT_VERSION_TAG \"v\" ASCII_CHAT_VERSION_STRING"
+  "ASCIICHAT_LIB_VERSION_TAG \"v\" ASCIICHAT_LIB_VERSION"
+  "PROTOCOL_VERSION_STRING \"2.5.1\""
+  "PROTOCOL_VERSION_TAG \"v\" PROTOCOL_VERSION_STRING"
   "PROTOCOL_VERSION_MAJOR 2"
   "PROTOCOL_VERSION_MINOR 5"
   "PROTOCOL_VERSION_PATCH 1")
@@ -205,9 +212,32 @@ function(check_build expected_commands)
   endif()
 endfunction()
 
+function(check_recache family)
+  file(SHA256 "${command_cache}" before)
+  check_build("${family}\n")
+  file(SHA256 "${command_cache}" refreshed)
+  if(refreshed STREQUAL before)
+    message(FATAL_ERROR "${family} did not update Raplace's command cache")
+  endif()
+  file(SHA256 "${header}" refreshed_header)
+  check_build("")
+  file(SHA256 "${command_cache}" cached)
+  file(SHA256 "${header}" cached_header)
+  if(NOT cached STREQUAL refreshed OR NOT cached_header STREQUAL refreshed_header)
+    message(FATAL_ERROR "${family} changed cached output on an unchanged rebuild")
+  endif()
+endfunction()
+
 check_build("")
 file(SHA256 "${command_cache}" initial_cache)
 file(TIMESTAMP "${header}" initial_header "%s.%f")
+# CI discards the restored archive index but keeps validated command results.
+set(version_index "${ref_build}/raplace/version/cache/index.json")
+file(REMOVE "${version_index}")
+check_build("")
+if(NOT EXISTS "${version_index}")
+  message(FATAL_ERROR "Raplace did not regenerate the version index after a CI cache restore")
+endif()
 run("${GIT_EXECUTABLE}" pack-refs --all --prune)
 check_build("")
 run("${CMAKE_COMMAND}" -E touch "${fixture}/probe.c")
@@ -232,7 +262,7 @@ check_build("")
 run("${GIT_EXECUTABLE}" restore probe.c)
 check_build("application\n")
 run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag v1.2.4)
-check_build("application\n")
+check_recache(application)
 file(READ "${header}" tagged_header)
 if(NOT tagged_header MATCHES "VERSION_STRING \"1[.]2[.]4\"")
   message(FATAL_ERROR "A new application tag did not reach the header")
@@ -303,7 +333,7 @@ endif()
 
 # Tag families expire independently even when HEAD stays fixed.
 run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag lib/v0.12.0)
-check_build("library\n")
+check_recache(library)
 file(READ "${header}" ref_header)
 if(NOT ref_header MATCHES "ASCIICHAT_LIB_VERSION \"0[.]12[.]0\"")
   message(FATAL_ERROR "A new library tag did not update the compiled header")
@@ -311,9 +341,10 @@ endif()
 run("${GIT_EXECUTABLE}" tag -d lib/v0.12.0)
 check_build("library\n")
 run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag proto/v2.8.0)
-check_build("protocol\n")
+check_recache(protocol)
 file(READ "${header}" ref_header)
-if(NOT ref_header MATCHES "#define PROTOCOL_VERSION_MINOR 8\n")
+if(NOT ref_header MATCHES "#define PROTOCOL_VERSION_MINOR 8\n"
+   OR NOT ref_header MATCHES [=[#define PROTOCOL_VERSION_STRING "2[.]8[.]0"]=])
   message(FATAL_ERROR "A new protocol tag did not update the compiled header")
 endif()
 run("${GIT_EXECUTABLE}" tag -d proto/v2.8.0)
@@ -355,3 +386,47 @@ message(
   STATUS
     "Cache hits, selective invalidation, dirty transitions, and rebuilds without configure verified"
 )
+
+# Render the inputs Doxygen uses in both the standalone and native builds.
+# Introduce tags after setup to exercise the build-time render path.
+configure_file(
+  "${REPO_ROOT}/cmake/install/Version.cmake"
+  "${fixture}/cmake/install/Version.cmake"
+  COPYONLY)
+set(docs_header "${ref_build}/header.html")
+set(doxyfile "${ref_build}/Doxyfile.html")
+configure_file("${REPO_ROOT}/docs/header.html" "${docs_header}.in" COPYONLY)
+file(WRITE "${doxyfile}.in" "PROJECT_NUMBER = \"@PROJECT_VERSION@\"\n")
+
+function(check_docs_versions expected_commands application library protocol)
+  file(SIZE "${trace}" before)
+  run(
+    "${CMAKE_COMMAND}"
+    "-DSOURCE_DIR=${fixture}"
+    "-DVERSION_DIR=${ref_build}/raplace/version"
+    "-DRAPLACE_EXECUTABLE=${VERSION_TEST_RAPLACE}"
+    "-DGIT_EXECUTABLE=${GIT_EXECUTABLE}"
+    "-DHEADER=${docs_header}"
+    "-DDOXYFILE=${doxyfile}"
+    -P "${REPO_ROOT}/docs/Version.cmake")
+  file(READ "${trace}" ran OFFSET "${before}")
+  file(READ "${docs_header}" badges)
+  file(READ "${doxyfile}" config)
+  if(NOT ran STREQUAL expected_commands
+     OR NOT badges MATCHES "<span>Binary ${application}-"
+     OR NOT badges MATCHES "<span>Library lib/v${library}</span>"
+     OR NOT badges MATCHES "<span>Protocol proto/v${protocol}</span>"
+     OR NOT config MATCHES "PROJECT_NUMBER = \"${application}-")
+    message(FATAL_ERROR "Unexpected Doxygen versions or Git queries [${ran}]")
+  endif()
+endfunction()
+
+check_docs_versions("" "v1[.]2[.]3" "0[.]11[.]0" "2[.]7[.]0")
+run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag v1.4.0)
+check_docs_versions("application\n" "v1[.]4[.]0" "0[.]11[.]0" "2[.]7[.]0")
+run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag lib/v0.13.0)
+check_docs_versions("library\n" "v1[.]4[.]0" "0[.]13[.]0" "2[.]7[.]0")
+run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag proto/v2.9.0)
+check_docs_versions("protocol\n" "v1[.]4[.]0" "0[.]13[.]0" "2[.]9[.]0")
+check_docs_versions("" "v1[.]4[.]0" "0[.]13[.]0" "2[.]9[.]0")
+message(STATUS "Doxygen badges and project number follow the cached Git versions")
