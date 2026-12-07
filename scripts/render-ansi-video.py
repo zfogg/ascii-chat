@@ -1,15 +1,21 @@
 #!/usr/bin/env python3
 """Render two 80x32 captured ANSI streams as a side-by-side MP4."""
 
+import argparse
 from pathlib import Path
 import subprocess
-import sys
 from PIL import Image, ImageDraw, ImageFont
 import render_glyph_comparisons as render
 
-left, right, output, font_path = map(Path, sys.argv[1:5])
-render.font = ImageFont.truetype(str(font_path), 16)
-label = ImageFont.truetype(str(font_path), 20)
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("left", type=Path, help="baseline ANSI frame log")
+parser.add_argument("right", type=Path, help="comparison ANSI frame log")
+parser.add_argument("output", type=Path, help="output MP4 path")
+parser.add_argument("font", type=Path, help="font file")
+args = parser.parse_args()
+output = args.output
+font = ImageFont.truetype(str(args.font), 16)
+label = ImageFont.truetype(str(args.font), 20)
 encoder = subprocess.Popen(
     [
         "ffmpeg",
@@ -43,7 +49,7 @@ encoder = subprocess.Popen(
 )
 count = 0
 try:
-    for a, b in zip(render.frames(left), render.frames(right)):
+    for a, b in zip(render.frames(args.left, font), render.frames(args.right, font)):
         canvas = Image.new("RGB", (1600, 680), "#111318")
         canvas.paste(a, (0, 40))
         canvas.paste(b, (800, 40))
