@@ -261,7 +261,7 @@ modes = 256
 [[value.option.help]]
 name = "zalgo"
 symbol = "OPTION_HELP_DISPLAY_ZALGO"
-text = "Animate combining marks at intensity 1-10 (default when enabled: 7). Omit to disable. Terminal/text output only."
+text = "Animate combining marks at intensity 1-10 (default when enabled: @ZALGO_ENABLED@). Omit to disable. Terminal/text output only."
 modes = 22
 
 [[value.option.help]]

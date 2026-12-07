@@ -29,7 +29,7 @@
 /** Parse an optional intensity; callback error strings follow the parser's
  * SAFE_FREE() ownership contract. */
 static bool parse_zalgo(const char *arg, void *dest, char **error_msg) {
-  int level = 7;
+  int level = OPT_ZALGO_ENABLED_DEFAULT;
   if (arg) {
     if (strlen(arg) == 1 && arg[0] >= '1' && arg[0] <= '9') {
       level = arg[0] - '0';
@@ -37,8 +37,7 @@ static bool parse_zalgo(const char *arg, void *dest, char **error_msg) {
       level = 10;
     } else {
       // Callback errors are released with SAFE_FREE() by the option parser.
-      *error_msg = platform_strdup(
-          "--zalgo requires an integer from 1 to 10 (bare --zalgo uses 7)");
+      *error_msg = platform_strdup("--zalgo requires an integer from 1 to 10");
       return false;
     }
   }

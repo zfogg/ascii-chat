@@ -2103,10 +2103,10 @@ static void finalize_dimensions(options_t *opts) {
   // auto-detected values from overwriting user-specified dimensions Note:
   // width=0 and height=0 are special values meaning "auto-detect", so don't
   // clear auto flags for those
-  if (opts->width != OPT_WIDTH_DEFAULT && opts->width != 0) {
+  if (opts->width != OPT_STATE_WIDTH_DEFAULT && opts->width != 0) {
     opts->auto_width = false;
   }
-  if (opts->height != OPT_HEIGHT_DEFAULT && opts->height != 0) {
+  if (opts->height != OPT_STATE_HEIGHT_DEFAULT && opts->height != 0) {
     opts->auto_height = false;
   }
   update_dimensions_to_terminal_size(opts);
