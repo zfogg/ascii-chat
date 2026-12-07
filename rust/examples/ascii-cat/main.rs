@@ -205,5 +205,4 @@ fn write_image(path: &Path, encoding: Encoding, raster: RgbaFrame<'_>) -> Result
 }
 
 #[cfg(test)]
-#[path = "ascii-cat/tests.rs"]
 mod tests;

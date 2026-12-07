@@ -194,7 +194,7 @@ expat|expat|libexpat1-dev|expat-devel|expat
 pcre2|pcre2|libpcre2-dev|pcre2-devel|pcre2
 libsystemd|-|libsystemd-dev|systemd-devel|systemd-libs
 libffi|libffi|libffi-dev|libffi-devel|libffi
-libdatachannel|libdatachannel|-|libdatachannel-devel|libdatachannel
+libdatachannel|-|-|libdatachannel-devel|libdatachannel
 protobuf-c|protobuf-c|libprotobuf-c-dev|protobuf-c-devel|protobuf-c
 nghttp2|nghttp2|libnghttp2-dev|libnghttp2-devel|libnghttp2
 krb5|krb5|libkrb5-dev|krb5-devel|krb5

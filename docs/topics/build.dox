@@ -69,6 +69,23 @@
  * | `coverage` | Debug build with coverage instrumentation |
  * | `windows-debug`, `windows-release` | Windows/vcpkg configurations |
  *
+ * @section build_worktree_cache Compiler caching across Git worktrees
+ *
+ * For native Clang and GCC builds with Ninja or Make, ascii-chat configures
+ * worktree sharing when the compiler launcher is sccache 0.21 or later.
+ * CMake writes the current source and build roots into each compiler command.
+ * Identical compilations can share the existing sccache
+ * store as worktrees come and go. Each worktree still needs its own build
+ * directory. The launcher disables sccache's direct mode so the compiler
+ * preprocesses headers in the current checkout before looking up an object.
+ * Source paths in cached objects are relative to the build and source trees.
+ *
+ * Fresh sccache builds default to disabling precompiled headers because
+ * Clang PCH arguments bypass sccache. An existing build directory retains
+ * its cached PCH setting. Reconfigure with `-DASCIICHAT_USE_PCH=OFF` to
+ * share objects from the targets that use PCH. Explicitly enabled PCH
+ * continues to work and those targets compile without sccache.
+ *
  * @section build_platforms Toolchains and platforms
  *
  * Clang, GCC, and MSVC (on Windows) are supported native toolchains, with Ninja

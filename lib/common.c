@@ -132,8 +132,11 @@ __attribute__((constructor)) static void register_common_fork_handlers(void) {
 }
 #endif
 
-asciichat_error_t asciichat_shared_init(const char *log_file, bool is_client,
-                                        bool quiet_startup) {
+static asciichat_error_t shared_init(const char *log_file, bool is_client,
+                                     bool quiet_startup, bool own_keyboard) {
+#ifdef __EMSCRIPTEN__
+  (void)own_keyboard;
+#endif
   // Initialize shared subsystems BEFORE options_init()
   // This allows options_init() to use properly configured logging with colors
   //
@@ -189,7 +192,7 @@ asciichat_error_t asciichat_shared_init(const char *log_file, bool is_client,
     // 2. KEYBOARD SYSTEM - Initialize keyboard input AFTER logging (may fail if
     // stdin/tty not available) Failure is not fatal -
     // keyboard_read_nonblocking() safely handles uninitialized state
-    if (terminal_is_stdin_tty()) {
+    if (own_keyboard && terminal_is_stdin_tty()) {
       keyboard_init();
     }
 #endif
@@ -217,6 +220,15 @@ asciichat_error_t asciichat_shared_init(const char *log_file, bool is_client,
   // wants automatic cleanup on normal exit.
 
   return ASCIICHAT_OK;
+}
+
+asciichat_error_t asciichat_shared_init(const char *log_file, bool is_client,
+                                        bool quiet_startup) {
+  return shared_init(log_file, is_client, quiet_startup, true);
+}
+
+asciichat_error_t asciichat_shared_init_embedded(void) {
+  return shared_init(NULL, true, true, false);
 }
 
 /**

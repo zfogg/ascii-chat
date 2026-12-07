@@ -80,7 +80,7 @@ asciichat_error_t packet_send_via_transport(acip_transport_t *transport,
  * @param[out] payload Pointer to payload data within the received buffer
  * @param[out] payload_len Payload length from header
  * @param[out] alloc_buffer Buffer to free when done (caller must free with
- * SAFE_FREE)
+ * buffer_release)
  * @return ASCIICHAT_OK on success, error code on failure
  */
 asciichat_error_t packet_receive_via_transport(acip_transport_t *transport,
@@ -88,6 +88,11 @@ asciichat_error_t packet_receive_via_transport(acip_transport_t *transport,
                                                void **payload,
                                                size_t *payload_len,
                                                void **alloc_buffer);
+
+/** Require an encrypted wire record and validate its decoded inner packet. */
+asciichat_error_t packet_receive_encrypted_via_transport(
+    acip_transport_t *transport, packet_type_t *type, void **payload,
+    size_t *payload_len, void **alloc_buffer);
 
 // Video/ASCII frame functions moved to:
 // - acip_send_ascii_frame → lib/network/acip/server.h

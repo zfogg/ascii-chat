@@ -496,6 +496,7 @@ int browser_client_init(browser_transport_t *transport) {
     browser_transport_set_state(transport, BROWSER_TRANSPORT_DISCONNECTED);
     return 0;
   }
+#ifdef __EMSCRIPTEN__
   char *argv[] = {"client", NULL};
   // Keep browser startup on the same shared initialization path as the CLI.
   // options_init() relies on logging, timers, buffers, and platform state
@@ -523,6 +524,7 @@ int browser_client_init(browser_transport_t *transport) {
   if (err != ASCIICHAT_OK) {
     return -1;
   }
+#endif
 
   // Initialize ANSI color code generation
   ansi_fast_init();
@@ -538,7 +540,9 @@ void browser_client_cleanup(browser_transport_t *transport) {
   client_state_t *state = client_state(transport);
   if (!state)
     return;
+#ifdef __EMSCRIPTEN__
   errno_destroy();
+#endif
 
   // Clean up crypto handshake context
   crypto_handshake_destroy(&state->crypto_handshake_ctx);

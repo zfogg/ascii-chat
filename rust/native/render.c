@@ -1,7 +1,11 @@
 /* Private C ABI shared by libasciichat and the Rust crate. */
+#include <ascii-chat/audio/processor.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/font.h>
 #include <ascii-chat/media/render/renderer.h>
+#include <ascii-chat/network/crc32.h>
+#include <ascii-chat/options/options.h>
+#include <ascii-chat/options/runtime.h>
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/video/anim/digital_rain.h>
 #include <ascii-chat/video/ascii/palette.h>
@@ -15,6 +19,7 @@
 #include <limits.h>
 
 #include "../../lib/video/ascii/resize.h"
+#include "../../src/common/session/frame_validation.h"
 
 /* The viewport can sample beyond the capture limits without allowing a
  * resized RGB allocation of 4 GiB or larger. */
@@ -117,6 +122,13 @@ int asciichat_rust_v1_configure(rust_renderer_t *renderer,
     renderer->rain_timestamp = 0;
   }
   renderer->options = *opts;
+  if (opts->color == TERM_COLOR_AUTO) {
+    const terminal_options_t terminal = {.color_mode = TERM_COLOR_AUTO};
+    renderer->options.color =
+        terminal_get_effective_color_mode(&terminal) == TERM_COLOR_NONE
+            ? ASCII_COLOR_NONE
+            : detect_terminal_capabilities(&terminal).color_level;
+  }
   ascii_stabilizer_reset(&renderer->history);
   return ASCIICHAT_OK;
 }
@@ -310,4 +322,60 @@ int asciichat_rust_v1_raster_feed(terminal_renderer_t *raster, const char *text,
 
 void asciichat_rust_v1_raster_destroy(terminal_renderer_t *raster) {
   term_renderer_destroy(raster);
+}
+
+const char *asciichat_rust_v1_palette_chars(int preset, bool glyph) {
+  const palette_def_t *palette = get_builtin_palette((palette_type_t)preset);
+  if (!palette)
+    return NULL;
+  return glyph
+             ? ascii_palette_for_glyphs((palette_type_t)preset, palette->chars)
+             : palette->chars;
+}
+
+int asciichat_rust_v1_audio_processor_new(int sample_rate, int channels,
+                                          bool bypass,
+                                          audio_processor_t **out) {
+  audio_processor_config_t config = audio_processor_default_config(sample_rate);
+  config.channels = channels;
+  if (bypass) {
+    config.spectral_enabled = false;
+    config.rnnoise_enabled = false;
+    config.flags = (audio_processor_flags_t){0};
+  }
+  return audio_processor_create(&config, out);
+}
+
+int asciichat_rust_v1_validate_frame(const char *text, size_t length,
+                                     uint32_t width, uint32_t height,
+                                     uint32_t checksum, const void *metadata,
+                                     size_t metadata_length) {
+  if (asciichat_crc32(text, length) != checksum)
+    return ERROR_INVALID_FRAME;
+  if (!metadata_length)
+    return session_frame_validate(text, length, width, height);
+
+  acip_render_settings_t settings;
+  uint32_t effects = 0;
+  size_t consumed = 0;
+  asciichat_error_t result = frame_render_contract_decode(
+      metadata, metadata_length, &settings, &effects, &consumed);
+  if (result != ASCIICHAT_OK)
+    return result;
+  if (consumed != metadata_length)
+    return ERROR_INVALID_FRAME;
+  return session_frame_validate_contract(text, length, width, height, &settings,
+                                         effects);
+}
+
+void asciichat_rust_v1_text_free(char *text) { SAFE_FREE(text); }
+
+bool asciichat_rust_v1_fps_counter(void) { return GET_OPTION(fps_counter); }
+
+double asciichat_rust_v1_speaker_volume(void) {
+  return GET_OPTION(speakers_volume);
+}
+
+char *asciichat_rust_v1_options_values(void) {
+  return options_values_json(options_get(), false);
 }

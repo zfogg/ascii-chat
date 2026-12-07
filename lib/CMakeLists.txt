@@ -9,6 +9,12 @@ endif()
 # Store lib directory since this file may be included() from parent scope
 set(LIB_DIR ${CMAKE_SOURCE_DIR}/lib)
 
+# The development man page loader reads the configured template from this build.
+set_property(
+  SOURCE "${LIB_DIR}/options/manpage/embedded.c"
+  APPEND
+  PROPERTY COMPILE_DEFINITIONS "ASCIICHAT_RESOURCE_DIR=\"${CMAKE_BINARY_DIR}\"")
+
 include(${CMAKE_SOURCE_DIR}/cmake/dependencies/Libplatform.cmake)
 set(CORE_SRCS
     ${LIB_DIR}/event.c
@@ -196,6 +202,8 @@ endif()
 # WASM logging only for Emscripten builds
 if(EMSCRIPTEN)
   list(APPEND CORE_SRCS ${LIB_DIR}/log/wasm.c)
+else()
+  list(APPEND CORE_SRCS ${CMAKE_SOURCE_DIR}/rust/native/discovery.c)
 endif()
 
 # Apple unified logging (os_log) for macOS/iOS
@@ -341,29 +349,6 @@ macro(create_ascii_chat_module MODULE_NAME MODULE_SRCS)
       # Generated headers during build
       $<INSTALL_INTERFACE:include> # Installed headers (relative to prefix)
   )
-
-  # Build directory for llvm-symbolizer --debug-file-directory (debug builds
-  # only)
-  # Only include BUILD_DIR in debug builds to avoid embedding build paths in
-  # release binaries
-  # Note: Release builds will not have BUILD_DIR defined, so llvm-symbolizer
-  # will work without it
-  if(
-    CMAKE_BUILD_TYPE
-    STREQUAL
-    "Debug"
-    OR
-    CMAKE_BUILD_TYPE
-    STREQUAL
-    "RelWithDebInfo"
-    OR
-    CMAKE_BUILD_TYPE
-    STREQUAL
-    "Dev")
-    target_compile_definitions(
-      ${MODULE_NAME}
-      PRIVATE BUILD_DIR="${CMAKE_BINARY_DIR}")
-  endif()
 
   # MI_DEBUG for mimalloc
   if(DEFINED MIMALLOC_DEBUG_LEVEL)
@@ -701,7 +686,8 @@ set(_core_terminal_regex
 set(_core_ui_regex "[/\\\\](tui|ui)[/\\\\].*[.]c$")
 set(_core_session_regex "[/\\\\]src[/\\\\]common[/\\\\]session[/\\\\].*[.]c$")
 set(_core_discovery_regex
-    "[/\\\\](lib[/\\\\]discovery|src[/\\\\]discovery)[/\\\\].*[.]c$")
+    "[/\\\\](lib[/\\\\]discovery|src[/\\\\]discovery)[/\\\\].*[.]c$|[/\\\\]rust[/\\\\]native[/\\\\]discovery[.]c$"
+)
 
 foreach(_core_module IN LISTS _CORE_MODULES)
   set(_module_sources "${CORE_SRCS}")
@@ -792,6 +778,9 @@ endif()
 # Module 10: Network (depends on: util, platform, crypto)
 # -----------------------------------------------------------------------------
 create_ascii_chat_module(ascii-chat-network "${NETWORK_SRCS}")
+target_include_directories(
+  ascii-chat-network
+  PRIVATE "${CMAKE_SOURCE_DIR}/src/common")
 if(WIN32 AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
   set_source_files_properties(
     "${LIB_DIR}/network/webrtc/ice_selected_pair.cpp"

@@ -248,11 +248,10 @@ asciichat_error_t packet_send_via_transport(acip_transport_t *transport,
 // Packet Receive Helper (receives via transport, parses header)
 // =============================================================================
 
-asciichat_error_t packet_receive_via_transport(acip_transport_t *transport,
-                                               packet_type_t *type,
-                                               void **payload,
-                                               size_t *payload_len,
-                                               void **alloc_buffer) {
+static asciichat_error_t
+packet_receive_with_policy(acip_transport_t *transport, packet_type_t *type,
+                           void **payload, size_t *payload_len,
+                           void **alloc_buffer, bool require_encryption) {
   ASCII_OTEL_SCOPE(PACKET_RECEIVE_VIA_TRANSPORT);
   if (!transport || !type || !payload || !payload_len || !alloc_buffer) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
@@ -297,7 +296,14 @@ receive_again:;
     *alloc_buffer = NULL;
     return result;
   }
-  if (NET_TO_HOST_U16(wire_header.type) == PACKET_TYPE_ENCRYPTED) {
+  bool encrypted = NET_TO_HOST_U16(wire_header.type) == PACKET_TYPE_ENCRYPTED;
+  if (require_encryption && !encrypted) {
+    buffer_release(*alloc_buffer);
+    *alloc_buffer = NULL;
+    return SET_ERRNO(ERROR_CRYPTO,
+                     "Transport requires an encrypted wire record");
+  }
+  if (encrypted) {
     packet_envelope_t envelope = {
         .type = PACKET_TYPE_ENCRYPTED,
         .data = (uint8_t *)recv_buffer + sizeof(wire_header),
@@ -315,6 +321,14 @@ receive_again:;
     }
     recv_buffer = envelope.allocated_buffer;
     recv_len = sizeof(packet_header_t) + envelope.len;
+    if (require_encryption &&
+        (envelope.type == PACKET_TYPE_ENCRYPTED ||
+         packet_validate(recv_buffer, recv_len, 0, NULL) != ASCIICHAT_OK)) {
+      buffer_release(*alloc_buffer);
+      *alloc_buffer = NULL;
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+                       "Invalid encrypted inner packet");
+    }
   }
   const packet_header_t *header = (const packet_header_t *)recv_buffer;
   *type = (packet_type_t)NET_TO_HOST_U16(header->type);
@@ -341,6 +355,22 @@ receive_again:;
   stats_runtime_packet(transport->stats_peer, *type, plen, false, true);
 
   return ASCIICHAT_OK;
+}
+
+asciichat_error_t packet_receive_via_transport(acip_transport_t *transport,
+                                               packet_type_t *type,
+                                               void **payload,
+                                               size_t *payload_len,
+                                               void **alloc_buffer) {
+  return packet_receive_with_policy(transport, type, payload, payload_len,
+                                    alloc_buffer, false);
+}
+
+asciichat_error_t packet_receive_encrypted_via_transport(
+    acip_transport_t *transport, packet_type_t *type, void **payload,
+    size_t *payload_len, void **alloc_buffer) {
+  return packet_receive_with_policy(transport, type, payload, payload_len,
+                                    alloc_buffer, true);
 }
 
 // ASCII/Video frame functions moved to:

@@ -461,8 +461,8 @@ static void listener_accept(platform_event_stream_t *stream, void *arg) {
     platform_event_stream_close(stream, result);
 }
 
-static void *connection_receive(void *arg) {
-  network_connection_t *c = arg;
+static void connection_receive_until(network_connection_t *c,
+                                     uint64_t deadline_ns) {
   asciichat_errno_scope_t open_scope = {0};
   if (c->server)
     open_scope = errno_scope_begin();
@@ -475,7 +475,8 @@ static void *connection_receive(void *arg) {
   while (result == ASCIICHAT_OK && !APP_CALLBACK_BOOL(should_exit) &&
          (!c->server || !atomic_load_bool(&c->server->stopping)) &&
          network_connection_state(c) < NETWORK_CLOSING) {
-    if (connection_deadline(c) == 1) {
+    if (connection_deadline(c) == 1 ||
+        (deadline_ns && time_get_ns() >= deadline_ns)) {
       result = ERROR_NETWORK_TIMEOUT;
       if (c->server)
         connection_notify_error(c, result);
@@ -512,6 +513,10 @@ static void *connection_receive(void *arg) {
     connection_finish(c);
     connection_free(c);
   }
+}
+
+static void *connection_receive(void *arg) {
+  connection_receive_until(arg, 0);
   return NULL;
 }
 static void *websocket_accept(void *arg) {
@@ -1016,12 +1021,19 @@ asciichat_error_t
 network_connection_run(network_connection_t *c,
                        const network_connection_callbacks_t *callbacks,
                        void *context) {
+  return network_connection_run_until(c, callbacks, context, 0);
+}
+
+asciichat_error_t
+network_connection_run_until(network_connection_t *c,
+                             const network_connection_callbacks_t *callbacks,
+                             void *context, uint64_t deadline_ns) {
   if (!c || c->server || !callbacks || !callbacks->packet || c->opened)
     return SET_ERRNO(ERROR_INVALID_STATE,
                      "Connection already has an execution owner");
   c->callbacks = *callbacks;
   c->callback_context = context;
-  connection_receive(c);
+  connection_receive_until(c, deadline_ns);
   return c->result;
 }
 
