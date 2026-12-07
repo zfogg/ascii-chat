@@ -246,17 +246,18 @@ ascii-chat client --file music.mp4 --audio-capture-source both --waveform
 
 .\" MANUAL-START: CONFIGURATION
 .SH CONFIGURATION
-Configuration is stored in TOML format and can be specified via \fB\-\-config\fR
+Configuration is stored in TOML, JSON, or YAML and can be specified via \fB\-\-config\fR
 or placed in the default configuration directory. Use \fB\-\-config\-create\fR
 to generate a default configuration file.
 Values are applied in order of precedence: command-line arguments override
 environment variables (ASCII_CHAT_*), which override config file values, which
 override defaults.
 .PP
-For complete configuration documentation including file format, locations, and
-option mappings, see the
-.B config.toml
-section in
+Mode-specific sections such as
+.B [server.network]
+can override shared settings such as those in
+.B [network]
+for the selected mode. See
 .BR ascii-chat (5).
 .\" MANUAL-END: CONFIGURATION
 
