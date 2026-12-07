@@ -1,6 +1,7 @@
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 
+#include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/audio/limits.h>
 #include <ascii-chat/otel.h>
 #include <ascii-chat/stats/runtime.h>
@@ -216,6 +217,8 @@ static void audio_publish_local_capture(audio_context_t *ctx, float *samples,
     if (ctx->monitor_local_media)
       audio_ring_buffer_write(ctx->playback_buffer, media, (int)read);
   }
+  if (ctx->monitor_local_media)
+    app_caption_audio(samples, count);
   // Mirror may record and visualize the microphone without a transmission
   // consumer. Do not repeatedly overflow and log from that undrained queue.
   if (!ctx->monitor_local_media ||
@@ -440,6 +443,8 @@ static void *audio_worker_thread(void *arg) {
         } else
           read =
               media_source_read_audio(ctx->capture_media_source, media, count);
+        if (!test_audio && ctx->monitor_local_media && read > 0)
+          app_caption_audio(media, read);
         if (read < count)
           memset(media + read, 0, (count - read) * sizeof(float));
         audio_recording_submit(AUDIO_RECORDING_MEDIA, media, count,

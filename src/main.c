@@ -66,6 +66,9 @@
 
 // Application callbacks for library integration
 #include <ascii-chat/app_callbacks.h>
+#ifdef ASCIICHAT_ENABLE_WHISPER
+#include "captions.h"
+#endif
 
 // Keyboard help UI
 #include <ascii-chat/tui/keyboard_help.h>
@@ -1281,6 +1284,12 @@ static int run_application(int argc, char *argv[]) {
       .signal_exit = signal_exit,
       .platform_get_monotonic_time_us = platform_get_monotonic_time_us,
       .platform_sleep_ms = platform_sleep_ms,
+#ifdef ASCIICHAT_ENABLE_WHISPER
+      .captions_submit = native_captions_submit,
+      .captions_reset = native_captions_reset,
+      .captions_toggle = native_captions_toggle,
+      .captions_snapshot = native_captions_snapshot,
+#endif
   };
   app_callbacks_register(&app_callbacks);
 
@@ -1355,7 +1364,22 @@ static int run_application(int argc, char *argv[]) {
               asciichat_error_format(detail, otel_result));
     return otel_result;
   }
+#ifdef ASCIICHAT_ENABLE_WHISPER
+  if (opts->caption_model[0]) {
+    if (!native_captions_init(opts->caption_model, opts->caption_language,
+                              opts->captions_enabled))
+      return SET_ERRNO(ERROR_INIT, "Could not start live captions");
+  } else if (opts->captions_enabled) {
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Set --caption-model to a local Whisper model");
+  }
+#else
+  if (opts->captions_enabled || opts->caption_model[0])
+    return SET_ERRNO(ERROR_NOT_SUPPORTED, "This build does not include Whisper captions");
+#endif
   int exit_code = mode->entry_point();
+#ifdef ASCIICHAT_ENABLE_WHISPER
+  native_captions_destroy();
+#endif
   asciichat_error_t requested_exit = errno_exit_code();
   if (requested_exit != ASCIICHAT_OK)
     exit_code = requested_exit;

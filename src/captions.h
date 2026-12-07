@@ -1,0 +1,21 @@
+/**
+ * @file
+ * @brief Lifecycle of the native application's live caption worker.
+ */
+#pragma once
+
+#include <stdbool.h>
+#include <stddef.h>
+
+/** Configure the worker with a local model. The model is loaded on first use. */
+bool native_captions_init(const char *model, const char *language, bool enabled);
+/** Stop and join the worker after the session's audio producers stop. */
+void native_captions_destroy(void);
+/** Toggle display and inference. Returns false if a model is unavailable. */
+bool native_captions_toggle(void);
+/** Drop pending work on reconnect, seek, or source change. */
+void native_captions_reset(void);
+/** Offer interleaved 48 kHz stereo samples. Called off the device callback. */
+void native_captions_submit(const float *samples, size_t count);
+/** Copy a current caption or caption status. Returns false when disabled. */
+bool native_captions_snapshot(char *buffer, size_t capacity);

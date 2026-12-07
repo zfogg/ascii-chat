@@ -26,6 +26,7 @@
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/tui/session.h>
+#include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/tui/shortcuts.h>
 #include <ascii-chat/ui/help_menu.h>
 #include <ascii-chat/util/display.h>
@@ -253,6 +254,11 @@ char *ui_session_help_render(terminal_size_t size, bool has_media, bool browser,
       entries[count] = (ui_help_entry_t){.description = line};
     ++count;
   }
+  const app_callbacks_t *callbacks = app_callbacks_get();
+  if (!server && !discovery && callbacks && callbacks->captions_toggle &&
+      count < TUI_SESSION_HELP_KEY_STORAGE_COUNT)
+    entries[count++] =
+        (ui_help_entry_t){.keys = "t", .description = "Toggle live captions"};
   count += tui_shortcut_help(entries + count, 40 - count, server || discovery,
                              browser);
   if (server || discovery) {

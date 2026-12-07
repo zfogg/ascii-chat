@@ -17,6 +17,7 @@
 #define TUI_MEDIA_SNAPSHOT_CAPACITY 8
 #define TUI_LAYER_CAPACITY 3
 
+#include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/shutdown.h>
 #include <ascii-chat/debug/named.h>
@@ -903,6 +904,49 @@ typedef struct {
    */
 } native_view_t;
 
+static void draw_caption_overlay(frame_buffer_t *output, terminal_size_t size) {
+  const app_callbacks_t *callbacks = app_callbacks_get();
+  char text[512];
+  if (size.cols < 20 || size.rows < 4 || !callbacks ||
+      !callbacks->captions_snapshot ||
+      !callbacks->captions_snapshot(text, sizeof(text)))
+    return;
+
+  const char *starts[2] = {0};
+  size_t lengths[2] = {0};
+  const size_t width = size.cols - 2;
+  for (const char *line = text; *line;) {
+    while (*line == ' ')
+      ++line;
+    if (!*line)
+      break;
+    size_t available = strlen(line);
+    size_t bytes = utf8_prefix_bytes_for_width(line, available, width);
+    if (!bytes)
+      break;
+    if (bytes < available && line[bytes] != ' ') {
+      size_t end = bytes;
+      while (end > 0 && line[end] != ' ')
+        --end;
+      if (end >= width / 2)
+        bytes = end;
+    }
+    starts[0] = starts[1];
+    lengths[0] = lengths[1];
+    starts[1] = line;
+    lengths[1] = bytes;
+    line += bytes;
+  }
+  for (size_t row = 0; row < 2; ++row) {
+    if (!lengths[row])
+      continue;
+    frame_buffer_printf(output, "\033[0;37;40m\033[%d;1H\033[2K ",
+                        size.rows - 1 + (int)row);
+    frame_buffer_append(output, starts[row], lengths[row]);
+  }
+  frame_buffer_append(output, "\033[0m", 4);
+}
+
 static void draw_native_view(frame_buffer_t *output, terminal_size_t size,
                              const animation_sample_t *animation,
                              void *context) {
@@ -945,6 +989,8 @@ static void draw_native_view(frame_buffer_t *output, terminal_size_t size,
     }
     g_render_snapshot = previous_snapshot;
   }
+  if (view->active == UI_SCREEN_MEDIA && !GET_OPTION(snapshot_mode))
+    draw_caption_overlay(output, size);
   uint64_t media_frame_id = 0;
   if (!view->errors) {
     for (size_t i = 0; i < view->layer_count; ++i) {

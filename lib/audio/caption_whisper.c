@@ -121,7 +121,8 @@ static size_t caption_segment(struct whisper_context *model, int segment, uint64
   return emitted;
 }
 
-int caption_whisper_decode(struct whisper_context *model, const float *samples, size_t count, uint64_t start_ms, const char *language, int threads, caption_unit_t units[CAPTION_MAX_UNITS]) {
+int caption_whisper_decode_interruptible(struct whisper_context *model, const float *samples, size_t count, uint64_t start_ms, const char *language, int threads, bool (*abort)(void *),
+                                         void *abort_context, caption_unit_t units[CAPTION_MAX_UNITS]) {
   if (count == 0 || count > INT_MAX)
     return -1;
   struct whisper_full_params params = whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
@@ -133,6 +134,8 @@ int caption_whisper_decode(struct whisper_context *model, const float *samples, 
   params.print_special = false;
   params.print_timestamps = false;
   params.token_timestamps = true;
+  params.abort_callback = abort;
+  params.abort_callback_user_data = abort_context;
   params.temperature = 0.0f;
   params.temperature_inc = 0.0f;
 
@@ -153,4 +156,8 @@ int caption_whisper_decode(struct whisper_context *model, const float *samples, 
   for (int segment = 0; segment < segments && emitted < CAPTION_MAX_UNITS; ++segment)
     emitted += caption_segment(model, segment, start_ms, duration, units + emitted, CAPTION_MAX_UNITS - emitted);
   return (int)emitted;
+}
+
+int caption_whisper_decode(struct whisper_context *model, const float *samples, size_t count, uint64_t start_ms, const char *language, int threads, caption_unit_t units[CAPTION_MAX_UNITS]) {
+  return caption_whisper_decode_interruptible(model, samples, count, start_ms, language, threads, NULL, NULL, units);
 }

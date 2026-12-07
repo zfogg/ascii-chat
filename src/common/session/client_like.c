@@ -776,7 +776,8 @@ static void *client_like_update_mirror_audio(media_source_t *source,
   bool file_audio = media_source_has_audio(source);
   bool needed = GET_OPTION(audio_enabled) &&
                 (file_audio || GET_OPTION(waveform) || GET_OPTION(fft) ||
-                 GET_OPTION(test_audio) || GET_OPTION(render_file)[0]);
+                 GET_OPTION(test_audio) || GET_OPTION(render_file)[0] ||
+                 GET_OPTION(captions_enabled));
   if (!needed) {
     if (state->audio_ctx && state->audio_ctx->running) {
       if (audio_stop_duplex(state->audio_ctx) != ASCIICHAT_OK)

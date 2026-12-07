@@ -10,6 +10,7 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define CAPTURE_TRACKER_NAME_BUFFER_SIZE 32
 
+#include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/debug/named.h>
 #include <ascii-chat/otel.h>
 #include <ascii-chat/stats/runtime.h>
@@ -938,6 +939,8 @@ static void capture_commit_media(session_capture_ctx_t *ctx) {
   atomic_fetch_add_u64(&ctx->source_epoch, 1);
   atomic_store_bool(&ctx->awaiting_presentation, !ctx->loader_created);
   mutex_unlock(&ctx->load_mutex);
+  if (GET_OPTION(detected_mode) == MODE_MIRROR)
+    APP_CALLBACK_VOID(captions_reset);
   ascii_otel_ui_usage("media_input_prompt", "load_succeeded", 0);
   ASCII_OTEL_ATTR_STRING("media.transition.outcome", "committed");
   log_info("Opened media: %s", path);

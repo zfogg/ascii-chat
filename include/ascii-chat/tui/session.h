@@ -67,7 +67,8 @@ typedef enum {
   UI_ACTION_TOGGLE_MEDIA,
   UI_ACTION_QUIT,
   UI_ACTION_FORCE_QUIT,
-  UI_ACTION_RETRY
+  UI_ACTION_RETRY,
+  UI_ACTION_CAPTIONS
 } ui_session_action_t;
 
 /** Mutates shared options for settings keys; returns an action for the host. */

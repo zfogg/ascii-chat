@@ -886,6 +886,7 @@ static const bool default_strip_ansi_value = OPT_STRIP_ANSI_DEFAULT;
 static const bool default_snapshot_mode_value = OPT_SNAPSHOT_MODE_DEFAULT;
 static const double default_snapshot_delay_value = OPT_SNAPSHOT_DELAY_DEFAULT;
 static const bool default_matrix_rain_value = OPT_MATRIX_RAIN_DEFAULT;
+static const bool default_captions_enabled_value = false;
 static const bool default_waveform_value = false;
 static const bool default_fft_value = false;
 static const bool default_fps_counter_value = OPT_FPS_COUNTER_DEFAULT;
@@ -1253,6 +1254,9 @@ typedef struct options_state {
   bool audio_adaptive_eq;
   int audio_fft_size;
   bool audio_enabled;          ///< Enable audio streaming
+  bool captions_enabled;       ///< Start local live captions when a session opens
+  char caption_model[OPTIONS_BUFF_SIZE]; ///< Local Whisper model
+  char caption_language[32];   ///< Spoken language or auto
   audio_source_t audio_source; ///< Visualization source (all/call/mic/media)
   audio_capture_source_t
       audio_capture_source; ///< Local capture/media selection policy

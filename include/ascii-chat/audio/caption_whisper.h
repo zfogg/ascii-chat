@@ -22,6 +22,10 @@ void caption_whisper_free(struct whisper_context *model);
 /** Decode mono float PCM. Returns the number of units or -1 on failure. */
 int caption_whisper_decode(struct whisper_context *model, const float *samples, size_t count, uint64_t start_ms, const char *language, int threads, caption_unit_t units[CAPTION_MAX_UNITS]);
 
+/** Decode with a callback that may abort upon session cancellation. */
+int caption_whisper_decode_interruptible(struct whisper_context *model, const float *samples, size_t count, uint64_t start_ms, const char *language, int threads, bool (*abort)(void *),
+                                         void *abort_context, caption_unit_t units[CAPTION_MAX_UNITS]);
+
 #ifdef __cplusplus
 }
 #endif
