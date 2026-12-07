@@ -25,7 +25,8 @@ def read_png_data(filepath):
         chunk_len = struct.unpack(">I", f.read(4))[0]
         chunk_type = f.read(4)
         ihdr_data = f.read(chunk_len)
-        crc = f.read(4)
+        if chunk_type != b"IHDR" or len(ihdr_data) != 13 or len(f.read(4)) != 4:
+            raise ValueError("missing or truncated PNG header")
 
         width = struct.unpack(">I", ihdr_data[0:4])[0]
         height = struct.unpack(">I", ihdr_data[4:8])[0]
@@ -46,7 +47,8 @@ def read_png_data(filepath):
             chunk_len = struct.unpack(">I", chunk_len_bytes)[0]
             chunk_type = f.read(4)
             chunk_data = f.read(chunk_len)
-            crc = f.read(4)
+            if len(chunk_data) != chunk_len or len(f.read(4)) != 4:
+                raise ValueError("truncated PNG chunk")
 
             if chunk_type == b"IDAT":
                 idat_data += chunk_data
@@ -107,7 +109,7 @@ def read_png_data(filepath):
         rows_medium = [i for i, b in enumerate(brightness_data) if b > threshold_med]
         rows_faint = [i for i, b in enumerate(brightness_data) if b > threshold_low]
 
-        print(f"Content detection:")
+        print("Content detection:")
         print(f"  Rows with BRIGHT pixels (>{threshold_high}): {len(rows_bright)} rows")
         if rows_bright:
             print(f"    Range: {rows_bright[0]} to {rows_bright[-1]}")
@@ -130,14 +132,14 @@ def read_png_data(filepath):
             wasted_top = first_content
             wasted_bottom = height - last_content - 1
 
-            print(f"ACTUAL content (bright pixels only):")
+            print("ACTUAL content (bright pixels only):")
             print(f"  Range: rows {first_content} to {last_content}")
             print(
                 f"  Content height: {content_height} rows ({100 * content_height / height:.1f}%)"
             )
             print()
 
-            print(f"Wasted space:")
+            print("Wasted space:")
             print(f"  Top: {wasted_top} rows ({100 * wasted_top / height:.1f}%)")
             print(
                 f"  Bottom: {wasted_bottom} rows ({100 * wasted_bottom / height:.1f}%)"
@@ -146,7 +148,7 @@ def read_png_data(filepath):
 
             # Detailed bottom analysis
             if wasted_bottom > 0:
-                print(f"Bottom rows (potential black bar):")
+                print("Bottom rows (potential black bar):")
                 for row_idx in range(max(0, last_content - 10), height):
                     b = brightness_data[row_idx]
                     pct = 100 * row_idx / height
@@ -158,7 +160,7 @@ def read_png_data(filepath):
             print()
 
             # Check for black bar at bottom by comparing bottom sections
-            print(f"Checking for BLACK BAR at bottom:")
+            print("Checking for BLACK BAR at bottom:")
 
             # Sample middle and bottom sections
             middle_start = (height // 2) - 50
@@ -194,7 +196,7 @@ def read_png_data(filepath):
                 )
                 print(f"   Expected: {height} rows utilized")
                 print(f"   Actual: {content_height} rows with content")
-                print(f"   Problem: Text isn't filling bottom of canvas")
+                print("   Problem: Text isn't filling bottom of canvas")
             elif wasted_bottom == 0:
                 # Frame is fully utilized - dark bottom pixels are expected content, not a black bar
                 print(f"✅ GOOD: Canvas fully utilized (all {height} rows)")
@@ -212,7 +214,7 @@ def read_png_data(filepath):
                     )
                 else:
                     print(
-                        f"   ⚠️  Check if this is expected spacing or a rendering issue"
+                        "   ⚠️  Check if this is expected spacing or a rendering issue"
                     )
             elif bottom_black_pct > 85:
                 print(
