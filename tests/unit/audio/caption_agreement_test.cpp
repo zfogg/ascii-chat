@@ -66,3 +66,21 @@ TEST_CASE("A retimed caption word does not reappear after commit", "[audio][capt
   REQUIRE(result.first == 1);
   REQUIRE(result.count == 1);
 }
+
+TEST_CASE("Caption agreement preserves definite word repeats across a retimed boundary", "[audio][captions]") {
+  const caption_unit_t first[] = {{620, 740, " fox"}};
+  const caption_unit_t retimed[] = {{755, 850, " fox"}, {860, 990, " jumps"}};
+  const caption_unit_t repeated[] = {{755, 850, " fox"}, {1020, 1160, " fox"}};
+
+  caption_agreement_t state{};
+  REQUIRE(caption_agreement_update(&state, first, 1, 1000, true).count == 1);
+  auto result = caption_agreement_update(&state, retimed, 2, 1300, true);
+  CHECK(result.first == 1);
+  CHECK(result.count == 1);
+
+  state = {};
+  REQUIRE(caption_agreement_update(&state, first, 1, 1000, true).count == 1);
+  result = caption_agreement_update(&state, repeated, 2, 1300, true);
+  CHECK(result.first == 1);
+  CHECK(result.count == 1);
+}

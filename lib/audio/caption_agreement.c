@@ -28,15 +28,18 @@ static bool same_unit(const caption_unit_t *previous, const caption_unit_t *curr
          same_key(previous, current);
 }
 
-static size_t first_uncommitted(const caption_unit_t *last, const caption_unit_t *units, size_t count) {
+static size_t first_uncommitted(const caption_unit_t *last, const caption_unit_t *units, size_t count, uint64_t previous_audio_end) {
   size_t by_position = 0;
   size_t anchor = count;
   uint64_t closest = UINT64_MAX;
-  for (size_t i = 0; i < count && units[i].start_ms < last->end_ms; ++i) {
+  for (size_t i = 0; i < count; ++i) {
+    const bool overlaps = units[i].start_ms < last->end_ms;
+    if (!overlaps && (units[i].start_ms >= previous_audio_end || units[i].start_ms - last->end_ms > CAPTION_ALIGNMENT_TOLERANCE_MS))
+      break;
     if (midpoint_ms(&units[i]) < last->end_ms)
       by_position = i + 1;
     const uint64_t difference = distance_ms(units[i].start_ms, last->start_ms);
-    if (difference < closest && units[i].end_ms > last->start_ms && same_key(last, &units[i])) {
+    if (difference < closest && units[i].end_ms > last->start_ms && same_key(last, &units[i]) && (overlaps || same_unit(last, &units[i]))) {
       closest = difference;
       anchor = i;
     }
@@ -50,7 +53,7 @@ caption_range_t caption_agreement_update(caption_agreement_t *state, const capti
     return committed;
 
   if (state->committed)
-    committed.first = first_uncommitted(&state->last_committed, units, count);
+    committed.first = first_uncommitted(&state->last_committed, units, count, state->audio_end_ms);
 
   const size_t remaining = count - committed.first;
   if (final) {
