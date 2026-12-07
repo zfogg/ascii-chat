@@ -81,6 +81,7 @@ import {
   writeCryptoUrl,
 } from "../utils/cryptoSettings";
 import { MEDIA_DEVICE_PREFERENCES_CHANGED, type MediaDevicePreferencesChange } from "../utils/mediaDevicePreferences";
+import { shortFingerprint, useKeyDetails } from "../utils/useKeyDetails";
 import type { ClientCryptoOptions } from "../wasm/client";
 import { cleanupClientWasm, ConnectionState, getClientWasmModule, initClientWasm, PacketType } from "../wasm/client";
 
@@ -1227,6 +1228,50 @@ export function ClientPage({
     || connectionState === ConnectionState.CONNECTING
     || connectionState === ConnectionState.HANDSHAKE
     || connectionState === ConnectionState.CONNECTED;
+  const savedKeyDetails = useKeyDetails(cryptoSettings, cryptoSettings.customEncryption !== false, false);
+  const activeIdentity = cryptoSettings.activePrivateKeyId && cryptoSettings.authenticationEnabled
+    && savedKeyDetails.privateKeys[cryptoSettings.activePrivateKeyId];
+  const verificationId = cryptoSettings.activeVerificationKeyIds[connectionCryptoTarget];
+  const activeVerification = verificationId && !cryptoSettings.skipServerVerification
+    && savedKeyDetails.publicKeys[verificationId];
+  const headerKeys = cryptoSettings.customEncryption === false ? [] : [
+    { label: "Identity", details: activeIdentity },
+    { label: discoveryMode ? "Discovery" : "Server", details: activeVerification },
+  ];
+  const cryptoButton = (
+    <button
+      type="button"
+      disabled={settingsDisabled}
+      onClick={() => setSecurityModalOpen(true)}
+      className="border-0 bg-terminal-8 text-terminal-fg enabled:cursor-pointer enabled:hover:bg-terminal-7 rounded px-3 py-2 disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      Crypto
+    </button>
+  );
+  const cryptoKeySummary = headerKeys.some(({ details }) => details) && (
+    <div className="crypto-header-control" aria-label="Configured crypto keys">
+      {headerKeys.map(({ label, details }) =>
+        details && (
+          <Tooltip key={label} text={details.fingerprint} inline showOnFocus monospace className="crypto-header-key">
+            <button
+              type="button"
+              aria-disabled={settingsDisabled}
+              aria-label={`${label} key ${details.fingerprint}${details.comment ? `, ${details.comment}` : ""}`}
+              onClick={() => {
+                if (!settingsDisabled) {
+                  setSecurityModalOpen(true);
+                }
+              }}
+            >
+              <span>{label}</span>
+              <code>{shortFingerprint(details.fingerprint)}</code>
+              {details.comment && <span className="crypto-header-comment" dir="auto">{details.comment}</span>}
+            </button>
+          </Tooltip>
+        )
+      )}
+    </div>
+  );
   const connectionInProgress = connectionState === ConnectionState.CONNECTING
     || connectionState === ConnectionState.HANDSHAKE;
   const disabledSettingsHelp = settingsDisabled
@@ -1363,14 +1408,7 @@ export function ClientPage({
                         />
                       </Tooltip>
                     </label>
-                    <button
-                      type="button"
-                      disabled={settingsDisabled}
-                      onClick={() => setSecurityModalOpen(true)}
-                      className="border-0 bg-terminal-8 text-terminal-fg enabled:cursor-pointer enabled:hover:bg-terminal-7 rounded px-3 py-2 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      Crypto
-                    </button>
+                    {cryptoButton}
                     <button
                       type="submit"
                       disabled={settingsDisabled}
@@ -1537,6 +1575,7 @@ export function ClientPage({
                       </p>
                     )}
                   </form>
+                  {cryptoKeySummary}
                   {createdSession && (
                     <SessionInvite
                       sessionName={createdSession}
@@ -1618,14 +1657,7 @@ export function ClientPage({
                         />
                       </Tooltip>
                     </label>
-                    <button
-                      type="button"
-                      disabled={settingsDisabled}
-                      onClick={() => setSecurityModalOpen(true)}
-                      className="border-0 bg-terminal-8 text-terminal-fg enabled:cursor-pointer enabled:hover:bg-terminal-7 rounded px-3 py-2 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      Crypto
-                    </button>
+                    {cryptoButton}
                     {connectionState === ConnectionState.CONNECTED
                       ? (
                         <button
@@ -1665,6 +1697,7 @@ export function ClientPage({
                       </p>
                     )}
                   </form>
+                  {cryptoKeySummary}
                 </div>
               )}
             controlBar={{

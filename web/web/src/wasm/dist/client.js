@@ -800,7 +800,7 @@ async function ClientModule(moduleArg = {}) {
   var UTF8ToString_cache = {};
   var UTF8ToString = (ptr, maxBytesToRead, ignoreNul) => {
     assert(typeof ptr === "number", `UTF8ToString expects a number (got ${typeof ptr})`);
-    var useCache = maxBytesToRead == null && ptr >= 1024 && ptr < 1701489;
+    var useCache = maxBytesToRead == null && ptr >= 1024 && ptr < 1701505;
     if (useCache) {
       var rtn = UTF8ToString_cache[ptr];
       if (rtn != null) return rtn;
@@ -3079,7 +3079,7 @@ async function ClientModule(moduleArg = {}) {
   var AsciiToString_cache = {};
   var AsciiToString = ptr => {
     var origPtr = ptr;
-    var useCache = ptr >= 1024 && ptr < 1701489;
+    var useCache = ptr >= 1024 && ptr < 1701505;
     if (useCache) {
       var rtn = AsciiToString_cache[origPtr];
       if (rtn != null) return rtn;
@@ -5896,8 +5896,8 @@ async function ClientModule(moduleArg = {}) {
     _fd_write,
   ];
   var ASM_CONSTS = {
-    1985038: () => Module.getRandomValue(),
-    1985074: () => {
+    1985054: () => Module.getRandomValue(),
+    1985090: () => {
       if (Module.getRandomValue === void 0) {
         try {
           var window_ = "object" === typeof window ? window : self;

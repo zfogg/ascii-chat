@@ -16,6 +16,49 @@ async function expectKeyActive(
   ).toBeVisible();
 }
 
+test("Crypto shows public key comments and the full fingerprint on hover and focus", async ({ page }) => {
+  const certificate = readFileSync(
+    new URL("../../../../tests/fixtures/openpgp/public.pgp", import.meta.url),
+  );
+  const fingerprint = "55D56ACA2AD602CE9F8E7BBD4C8EB0BC2A0E8DC4";
+  const comment = "ascii-chat throwaway test <openpgp@example.invalid>";
+  await page.addInitScript((contents) => {
+    localStorage.setItem(
+      "ascii-chat.crypto-settings.v1",
+      JSON.stringify({
+        customEncryption: true,
+        verificationKeys: [{
+          id: "pgp",
+          name: "Pinned chat key",
+          contents,
+          target: "client-server",
+        }],
+        activeVerificationKeyIds: { "client-server": "pgp" },
+      }),
+    );
+  }, `ascii-chat:openpgp-binary-base64:${certificate.toString("base64")}`);
+  await page.goto("/client");
+  const key = page.getByRole("button", { name: new RegExp(`Server key ${fingerprint}`) });
+  await expect(key).toContainText("55D5…8DC4");
+  await expect(key).toContainText(comment);
+  await key.focus();
+  await expect(page.getByRole("tooltip")).toHaveText(fingerprint);
+  await key.blur();
+  await key.hover({ force: true });
+  await expect(page.getByRole("tooltip")).toHaveText(fingerprint);
+
+  for (const width of [1280, 375]) {
+    await page.setViewportSize({ width, height: 760 });
+    await page.getByRole("button", { name: "Crypto", exact: true }).click({ force: true });
+    const table = page.getByRole("table", { name: "Public verification keys" });
+    await expect(table.getByRole("columnheader", { name: "Comment" })).toBeVisible();
+    await expect(table.getByRole("cell", { name: comment })).toBeVisible();
+    await expect(table.getByRole("rowheader")).toContainText(fingerprint);
+    expect(await table.evaluate((element) => element.getBoundingClientRect().right)).toBeLessThanOrEqual(width);
+    await page.getByRole("button", { name: "Close" }).click({ force: true });
+  }
+});
+
 async function unusedTcpPorts(count: number): Promise<number[]> {
   const servers = Array.from({ length: count }, () => net.createServer());
   await Promise.all(
@@ -103,6 +146,7 @@ async function expectClientRendersChangingFrames(
 }
 
 test("Crypto validates SSH keys, shares settings across network modes, and exposes Client password", async ({ page }) => {
+  const comment = "Browser SSH identity";
   const keyDir = mkdtempSync(join(tmpdir(), "ascii-chat-browser-keys-"));
   const keyPath = join(keyDir, "identity");
   try {
@@ -112,6 +156,8 @@ test("Crypto validates SSH keys, shares settings across network modes, and expos
       "ed25519",
       "-N",
       "",
+      "-C",
+      comment,
       "-f",
       keyPath,
     ]);
@@ -156,6 +202,10 @@ test("Crypto validates SSH keys, shares settings across network modes, and expos
       .click({ force: true });
     await expectKeyActive(page, "Verification key 1");
     await expect(page.getByText(/SHA256:/).first()).toBeVisible();
+    await expect(page.getByRole("table", { name: "Public verification keys" }).getByRole("cell", { name: comment }))
+      .toBeVisible();
+    await expect(page.getByRole("table", { name: "Private keys" }).getByRole("cell", { name: comment }))
+      .toBeVisible();
     await page
       .getByLabel("Custom crypto password")
       .fill("modal-shared-password");

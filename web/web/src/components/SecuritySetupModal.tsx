@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { useUrlState } from "../hooks/useUrlState";
+import { useKeyDetails } from "../utils/useKeyDetails";
 import { Modal, ModalTitle } from "./Modal";
 import "./SecuritySetupModal.css";
 import type {
@@ -18,18 +19,24 @@ interface Props {
   onSave: (settings: CryptoSettings) => void;
 }
 
-async function sshEd25519Fingerprint(publicKey: Uint8Array): Promise<string> {
-  const algorithm = new TextEncoder().encode("ssh-ed25519");
-  const blob = new Uint8Array(4 + algorithm.length + 4 + publicKey.length);
-  const view = new DataView(blob.buffer);
-  view.setUint32(0, algorithm.length, false);
-  blob.set(algorithm, 4);
-  view.setUint32(4 + algorithm.length, publicKey.length, false);
-  blob.set(publicKey, 8 + algorithm.length);
-  const digest = new Uint8Array(
-    await crypto.subtle.digest("SHA-256", blob.buffer as ArrayBuffer),
+function KeyTable({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <table className="crypto-key-list" aria-label={label}>
+      <colgroup>
+        <col />
+        <col />
+        <col className="crypto-key-actions-column" />
+      </colgroup>
+      <thead>
+        <tr>
+          <th scope="col">Key</th>
+          <th scope="col">Comment</th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>{children}</tbody>
+    </table>
   );
-  return `SHA256:${btoa(String.fromCharCode(...digest)).replace(/=+$/, "")}`;
 }
 
 function newId(): string {
@@ -60,7 +67,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
     "client-server",
   );
   const [verificationError, setVerificationError] = useState("");
-  const [fingerprints, setFingerprints] = useState<Record<string, string>>({});
+  const keyDetails = useKeyDetails(draft, open, true);
   const [privateEntryOpen, setPrivateEntryOpen] = useUrlState(
     "privateEntryOpen",
     false,
@@ -84,25 +91,6 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
       sessionStorage.setItem("ascii-chat.crypto-draft", JSON.stringify(draft));
     }
   }, [open, draft]);
-
-  useEffect(() => {
-    let active = true;
-    void Promise.all(
-      settings.verificationKeys.map(async (key) => {
-        try {
-          const raw = await validateSshPublicKey(key.contents);
-          return [key.id, await sshEd25519Fingerprint(raw)] as const;
-        } catch {
-          return [key.id, "Invalid key"] as const;
-        }
-      }),
-    ).then((entries) => {
-      if (active) setFingerprints(Object.fromEntries(entries));
-    });
-    return () => {
-      active = false;
-    };
-  }, [settings.verificationKeys]);
 
   if (!open) return null;
 
@@ -147,7 +135,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
     }
     setAddingVerificationKey(true);
     try {
-      const parsedKey = await validateSshPublicKey(verificationContents);
+      await validateSshPublicKey(verificationContents);
       const key: StoredVerificationKey = {
         id: newId(),
         name: verificationName.trim()
@@ -155,8 +143,6 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
         contents: verificationContents.trim(),
         target: verificationTarget,
       };
-      const fingerprint = await sshEd25519Fingerprint(parsedKey);
-      setFingerprints((current) => ({ ...current, [key.id]: fingerprint }));
       setDraft((current) =>
         current.verificationKeys.length >= MAX_CRYPTO_KEYS
           ? current
@@ -197,89 +183,105 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
 
   const privateRows = draft.privateKeys.map((key) => {
     const active = key.id === draft.activePrivateKeyId;
+    const details = keyDetails.privateKeys[key.id];
     return (
-      <div
+      <tr
         key={key.id}
         className={`crypto-key-row${active ? " is-active" : ""}`}
       >
-        <span className="crypto-key-name">
+        <th scope="row" className="crypto-key-name">
           <strong>{key.name}</strong>
-          <small>PRIVATE IDENTITY · ED25519</small>
-        </span>
-        <button
-          type="button"
-          className="crypto-row-button"
-          disabled={active}
-          onClick={() => update({ activePrivateKeyId: key.id })}
-        >
-          {active ? "Active" : "Set active"}
-        </button>
-        <button
-          type="button"
-          className="crypto-row-button is-delete"
-          onClick={() =>
-            update({
-              privateKeys: draft.privateKeys.filter(
-                (item) => item.id !== key.id,
-              ),
-              activePrivateKeyId: active ? null : draft.activePrivateKeyId,
-            })}
-        >
-          Delete key
-        </button>
-      </div>
+          <small>{"PRIVATE IDENTITY · ED25519"}</small>
+          {details?.fingerprint && <code className="crypto-key-fingerprint">{details.fingerprint}</code>}
+        </th>
+        <td className="crypto-key-comment" dir="auto">
+          {details?.comment ?? (details === null ? "Unavailable" : "—")}
+        </td>
+        <td>
+          <div className="crypto-row-actions">
+            <button
+              type="button"
+              className="crypto-row-button"
+              disabled={active}
+              onClick={() => update({ activePrivateKeyId: key.id })}
+            >
+              {active ? "Active" : "Set active"}
+            </button>
+            <button
+              type="button"
+              className="crypto-row-button is-delete"
+              onClick={() =>
+                update({
+                  privateKeys: draft.privateKeys.filter(
+                    (item) => item.id !== key.id,
+                  ),
+                  activePrivateKeyId: active ? null : draft.activePrivateKeyId,
+                })}
+            >
+              Delete key
+            </button>
+          </div>
+        </td>
+      </tr>
     );
   });
 
   const verificationRows = draft.verificationKeys.map((key) => {
     const active = draft.activeVerificationKeyIds[key.target] === key.id;
     const targetLabel = key.target === "client-server" ? "CHAT SERVER" : "DISCOVERY SERVICE";
+    const details = keyDetails.publicKeys[key.id];
     return (
-      <div
+      <tr
         key={key.id}
         className={`crypto-key-row${active ? " is-active" : ""}`}
       >
-        <span className="crypto-key-name">
+        <th scope="row" className="crypto-key-name">
           <strong>{key.name}</strong>
-          <small>
-            {targetLabel} · {fingerprints[key.id] || "ED25519 PUBLIC KEY"}
-          </small>
-        </span>
-        <button
-          type="button"
-          className="crypto-row-button"
-          disabled={active}
-          onClick={() =>
-            update({
-              activeVerificationKeyIds: {
-                ...draft.activeVerificationKeyIds,
-                [key.target]: key.id,
-              },
-            })}
-        >
-          {active ? "Active" : "Set active"}
-        </button>
-        <button
-          type="button"
-          className="crypto-row-button is-delete"
-          onClick={() => {
-            const activeVerificationKeyIds = {
-              ...draft.activeVerificationKeyIds,
-            };
-            if (activeVerificationKeyIds[key.target] === key.id) {
-              delete activeVerificationKeyIds[key.target];
-            }
-            update({
-              verificationKeys: draft.verificationKeys.filter(
-                (item) => item.id !== key.id,
-              ),
-              activeVerificationKeyIds,
-            });
-          }}
-        >
-          Delete key
-        </button>
-      </div>
+          <small>{targetLabel}</small>
+          {details?.fingerprint && <code className="crypto-key-fingerprint">{details.fingerprint}</code>}
+        </th>
+        <td className="crypto-key-comment" dir="auto">
+          {details?.comment ?? (details === null ? "Unavailable" : "—")}
+        </td>
+        <td>
+          <div className="crypto-row-actions">
+            <button
+              type="button"
+              className="crypto-row-button"
+              disabled={active}
+              onClick={() =>
+                update({
+                  activeVerificationKeyIds: {
+                    ...draft.activeVerificationKeyIds,
+                    [key.target]: key.id,
+                  },
+                })}
+            >
+              {active ? "Active" : "Set active"}
+            </button>
+            <button
+              type="button"
+              className="crypto-row-button is-delete"
+              onClick={() => {
+                const activeVerificationKeyIds = {
+                  ...draft.activeVerificationKeyIds,
+                };
+                if (activeVerificationKeyIds[key.target] === key.id) {
+                  delete activeVerificationKeyIds[key.target];
+                }
+                update({
+                  verificationKeys: draft.verificationKeys.filter(
+                    (item) => item.id !== key.id,
+                  ),
+                  activeVerificationKeyIds,
+                });
+              }}
+            >
+              Delete key
+            </button>
+          </div>
+        </td>
+      </tr>
     );
   });
 
@@ -439,9 +441,9 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                   Delete all private keys
                 </button>
               </div>
-              <div className="crypto-key-list">
-                {privateRows.length ? privateRows : <p className="crypto-help">No private keys added yet.</p>}
-              </div>
+              {privateRows.length
+                ? <KeyTable label="Private keys">{privateRows}</KeyTable>
+                : <p className="crypto-help">No private keys added yet.</p>}
               {privateEntryOpen && (
                 <div className="crypto-key-entry">
                   <div className="crypto-field-label">
@@ -576,7 +578,6 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                   className="crypto-row-button is-delete"
                   disabled={draft.verificationKeys.length === 0}
                   onClick={() => {
-                    setFingerprints({});
                     update({
                       verificationKeys: [],
                       activeVerificationKeyIds: {},
@@ -586,13 +587,9 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                   Delete all public keys
                 </button>
               </div>
-              <div className="crypto-key-list">
-                {verificationRows.length ? verificationRows : (
-                  <p className="crypto-help">
-                    No server verification keys added yet.
-                  </p>
-                )}
-              </div>
+              {verificationRows.length
+                ? <KeyTable label="Public verification keys">{verificationRows}</KeyTable>
+                : <p className="crypto-help">No server verification keys added yet.</p>}
               {verificationEntryOpen && (
                 <div className="crypto-key-entry">
                   <label

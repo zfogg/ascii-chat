@@ -293,53 +293,120 @@
 }
 
 .crypto-key-list {
-  display: grid;
-  gap: 7px;
+  width: 100%;
   margin-top: 10px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+}
+
+.crypto-key-actions-column {
+  width: 126px;
+}
+
+.crypto-key-list th,
+.crypto-key-list td {
+  padding: 8px 9px;
+  vertical-align: middle;
+}
+
+.crypto-key-list thead th {
+  border-bottom: 1px solid #465650;
+  color: #b6c6bd;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .crypto-key-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 9px;
-  border: 1px solid #34433e;
-  border-radius: 4px;
+  border-bottom: 1px solid #34433e;
   background: #101715;
 }
 
 .crypto-key-row.is-active {
-  border-color: #66804f;
   background: #182219;
-}
-
-.crypto-key-name {
-  min-width: 0;
 }
 
 .crypto-key-name strong {
   display: block;
-  overflow: hidden;
   color: #e1e9e3;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 620;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+}
+
+.crypto-key-name small,
+.crypto-key-fingerprint {
+  display: block;
+  margin-top: 4px;
+  color: #a9bab1;
+  font-size: 10px;
+  font-weight: normal;
+  overflow-wrap: anywhere;
+}
+
+.crypto-key-comment {
+  color: #dce8df;
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.crypto-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.crypto-header-control {
+  display: flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.crypto-header-key {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.crypto-header-key button {
+  display: flex;
+  max-width: 100%;
+  align-items: baseline;
+  gap: 6px;
+  border: 1px solid var(--color-terminal-8);
+  border-radius: 4px;
+  padding: 5px 8px;
+  background: var(--color-terminal-bg);
+  color: var(--color-terminal-fg);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.crypto-header-key button:focus-visible {
+  outline: 2px solid var(--color-terminal-4);
+  outline-offset: 2px;
+}
+
+.crypto-header-key button[aria-disabled="true"] {
+  cursor: help;
+}
+
+.crypto-header-key code {
   white-space: nowrap;
 }
 
-.crypto-key-name small {
-  display: block;
+.crypto-header-comment {
+  display: -webkit-box;
+  min-width: 0;
+  max-width: 48ch;
   overflow: hidden;
-  margin-top: 4px;
-  color: #8fa199;
-  font:
-    9px "Cascadia Code",
-    "SFMono-Regular",
-    Consolas,
-    monospace;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .crypto-row-button {
@@ -501,12 +568,13 @@
     gap: 4px;
   }
 
-  .crypto-key-row {
-    grid-template-columns: minmax(0, 1fr) auto;
+  .crypto-key-actions-column {
+    width: 76px;
   }
 
-  .crypto-key-row .crypto-row-button.is-delete {
-    grid-column: 2;
+  .crypto-key-list th,
+  .crypto-key-list td {
+    padding: 7px 5px;
   }
 
   .crypto-key-actions > .crypto-help {

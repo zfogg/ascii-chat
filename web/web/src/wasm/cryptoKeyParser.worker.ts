@@ -27,9 +27,10 @@ self.onmessage = async (
     id: number;
     kind: "ssh-private" | "ssh-public" | "gpg-private" | "gpg-public";
     contents: string;
+    inspect?: boolean;
   }>,
 ) => {
-  const { id, kind, contents } = event.data;
+  const { id, kind, contents, inspect } = event.data;
   let input: Uint8Array | undefined;
   let path = "";
   let frames: BrowserErrorFrame[] = [];
@@ -67,7 +68,18 @@ self.onmessage = async (
       throw new Error(frames[0]?.message ?? "Cannot parse browser key");
     }
     const bytes = result.bytes;
-    postMessageToWorker({ id, bytes: bytes.buffer }, [
+    const metadata = inspect && kind === "gpg-public"
+      ? module.KeyParserBinding.openpgpMetadata?.(binary, input)
+      : undefined;
+    const comment = kind === "ssh-public"
+      ? contents.trim().match(/^ssh-ed25519[ \t]+\S+[ \t]+([^\r\n]*)/)?.[1]
+      : metadata?.userId;
+    postMessageToWorker({
+      id,
+      bytes: bytes.buffer,
+      comment: inspect ? comment : undefined,
+      fingerprint: metadata?.fingerprint,
+    }, [
       bytes.buffer as ArrayBuffer,
     ]);
   } catch (error) {

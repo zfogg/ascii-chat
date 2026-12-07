@@ -800,7 +800,7 @@ async function MirrorModule(moduleArg = {}) {
   var UTF8ToString_cache = {};
   var UTF8ToString = (ptr, maxBytesToRead, ignoreNul) => {
     assert(typeof ptr === "number", `UTF8ToString expects a number (got ${typeof ptr})`);
-    var useCache = maxBytesToRead == null && ptr >= 1024 && ptr < 1460305;
+    var useCache = maxBytesToRead == null && ptr >= 1024 && ptr < 1460865;
     if (useCache) {
       var rtn = UTF8ToString_cache[ptr];
       if (rtn != null) return rtn;
@@ -3079,7 +3079,7 @@ async function MirrorModule(moduleArg = {}) {
   var AsciiToString_cache = {};
   var AsciiToString = ptr => {
     var origPtr = ptr;
-    var useCache = ptr >= 1024 && ptr < 1460305;
+    var useCache = ptr >= 1024 && ptr < 1460865;
     if (useCache) {
       var rtn = AsciiToString_cache[origPtr];
       if (rtn != null) return rtn;

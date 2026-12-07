@@ -144,9 +144,14 @@ let wasmModule: ClientModule | null = null;
 let moduleLoading: Promise<void> | null = null;
 let keyParserWorker: Worker | null = null;
 let nextKeyParserRequestId = 1;
+interface ParsedBrowserKey {
+  bytes: Uint8Array;
+  comment?: string | undefined;
+  fingerprint?: string | undefined;
+}
 const pendingKeyParserRequests = new Map<
   number,
-  { resolve: (result: Uint8Array) => void; reject: (error: Error) => void }
+  { resolve: (result: ParsedBrowserKey) => void; reject: (error: Error) => void }
 >();
 let clientInitialized = false;
 let clientSession: InstanceType<ClientModule["ClientSessionBinding"]> | null = null;
@@ -272,11 +277,19 @@ export async function validateSshPrivateKey(
 export async function validateSshPublicKey(
   contents: string,
 ): Promise<Uint8Array> {
+  return (await parsePublicKey(contents)).bytes;
+}
+
+export function inspectPublicKey(contents: string): Promise<ParsedBrowserKey> {
+  return parsePublicKey(contents, true);
+}
+
+async function parsePublicKey(contents: string, inspect = false): Promise<ParsedBrowserKey> {
   try {
-    return await parseKeyInWorker("ssh-public", contents);
+    return await requestKeyInWorker("ssh-public", contents, inspect);
   } catch {
     try {
-      return await parseKeyInWorker("gpg-public", contents);
+      return await requestKeyInWorker("gpg-public", contents, inspect);
     } catch {
       for (const kind of ["ssh-private", "gpg-private"] as const) {
         try {
@@ -301,10 +314,18 @@ export async function validateSshPublicKey(
   }
 }
 
-function parseKeyInWorker(
+async function parseKeyInWorker(
   kind: "ssh-private" | "ssh-public" | "gpg-private" | "gpg-public",
   contents: string,
 ): Promise<Uint8Array> {
+  return (await requestKeyInWorker(kind, contents)).bytes;
+}
+
+function requestKeyInWorker(
+  kind: "ssh-private" | "ssh-public" | "gpg-private" | "gpg-public",
+  contents: string,
+  inspect = false,
+): Promise<ParsedBrowserKey> {
   const worker = keyParserWorker
     ?? new Worker(new URL("./cryptoKeyParser.worker.ts", import.meta.url), {
       type: "module",
@@ -319,6 +340,8 @@ function parseKeyInWorker(
         bytes?: ArrayBuffer;
         error?: string;
         frames?: BrowserErrorFrame[];
+        comment?: string;
+        fingerprint?: string;
       }>,
     ) => {
       const pending = pendingKeyParserRequests.get(event.data.id);
@@ -328,7 +351,11 @@ function parseKeyInWorker(
         // Failed parser attempts are expected while trying multiple key formats.
         pending.reject(new Error(event.data.error));
       } else if (event.data.bytes) {
-        pending.resolve(new Uint8Array(event.data.bytes));
+        pending.resolve({
+          bytes: new Uint8Array(event.data.bytes),
+          comment: event.data.comment,
+          fingerprint: event.data.fingerprint,
+        });
       } else pending.reject(new Error("SSH key parser returned no result"));
     };
     worker.onerror = (event) => {
@@ -340,7 +367,7 @@ function parseKeyInWorker(
       keyParserWorker?.terminate();
       keyParserWorker = null;
     };
-    worker.postMessage({ id, kind, contents });
+    worker.postMessage({ id, kind, contents, inspect });
   });
 }
 
