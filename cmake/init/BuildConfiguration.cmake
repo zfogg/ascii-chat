@@ -83,7 +83,6 @@ endif()
 # Option to build tests
 # Default off so normal runtime builds do not pull the test graph in.
 option(BUILD_TESTS "Build test executables" OFF)
-option(ASCIICHAT_BUILD_BENCHMARKS "Build and register optimized benchmarks" OFF)
 
 # Enforce static linking for Release builds by default
 # Automatically disable when USE_MUSL is OFF on Linux (no static linking

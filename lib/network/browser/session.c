@@ -16,7 +16,6 @@
 #include <ascii-chat/network/browser/session.h>
 #include <ascii-chat/network/browser/transport.h>
 #include <ascii-chat/util/endian.h>
-#include <emscripten.h>
 #include <string.h>
 
 struct browser_session {
@@ -135,6 +134,10 @@ void browser_session_set_connected(browser_session_t *peer, bool connected) {
 
 bool browser_session_ready(browser_session_t *peer) {
   return peer && peer->security.ready;
+}
+
+browser_transport_t *browser_session_transport(browser_session_t *peer) {
+  return peer ? peer->browser : NULL;
 }
 
 size_t browser_session_queued_bytes(const browser_session_t *peer) {

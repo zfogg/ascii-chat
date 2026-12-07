@@ -64,7 +64,7 @@ jobs:
           git checkout --detach "$RELEASE_SHA"
 
       - name: Initialize submodules
-        run: git submodule update --init --depth 1
+        run: git submodule update --init --recursive --depth 1
 
       - name: Determine version
         id: version
@@ -341,8 +341,10 @@ jobs:
         with:
           fetch-depth: 0
           fetch-tags: true
-          submodules: true
           ref: ${{ needs.create-release.outputs.version }}
+
+      - name: Initialize shallow submodules
+        run: git submodule update --init --recursive --depth 1
 
       - name: Install build dependencies
         id: install-deps
@@ -382,7 +384,14 @@ jobs:
           # Use /usr prefix for Linux (FHS compliance, matches DEB/RPM packages)
           # This ensures paths.h has the correct prefix baked in for system config
           RELEASE_TAG="${{ needs.create-release.outputs.version }}"
-          cmake --fresh --preset release -DPROJECT_VERSION_FROM_GIT="${RELEASE_TAG#v}" -DCMAKE_INSTALL_PREFIX=/usr -DUSE_MUSL=ON -DASCIICHAT_ENFORCE_STATIC_RELEASE=ON -DASCIICHAT_SIMD_MODE=auto -DASCIICHAT_RELEASE_CPU_TUNE=portable
+          # The preset's unversioned compilers can resolve to the runner's
+          # preinstalled LLVM. Use the pair selected by install-deps instead.
+          cmake --fresh --preset release \
+            -DCMAKE_C_COMPILER="$CC" -DCMAKE_CXX_COMPILER="$CXX" \
+            -DASCIICHAT_LLVM_CONFIG_EXECUTABLE="${CC%/*}/llvm-config" \
+            -DPROJECT_VERSION_FROM_GIT="${RELEASE_TAG#v}" -DCMAKE_INSTALL_PREFIX=/usr \
+            -DUSE_MUSL=ON -DASCIICHAT_ENFORCE_STATIC_RELEASE=ON \
+            -DASCIICHAT_SIMD_MODE=auto -DASCIICHAT_RELEASE_CPU_TUNE=portable
 
       - name: Save CMake dependency cache
         if: success() && steps.install-deps.outputs.cmake-cache-hit != 'true'
@@ -609,8 +618,10 @@ jobs:
         with:
           fetch-depth: 0
           fetch-tags: true
-          submodules: true
           ref: ${{ needs.create-release.outputs.version }}
+
+      - name: Initialize shallow submodules
+        run: git submodule update --init --recursive --depth 1
 
       - name: Install build dependencies
         id: install-deps
@@ -903,8 +914,10 @@ jobs:
         with:
           fetch-depth: 0
           fetch-tags: true
-          submodules: true
           ref: ${{ needs.create-release.outputs.version }}
+
+      - name: Initialize shallow submodules
+        run: git submodule update --init --recursive --depth 1
 
       - name: Verify and clean BearSSL submodule
         shell: pwsh

@@ -30,12 +30,21 @@ if(NOT DEFINED WEB_DEPS_CACHE_DIR OR WEB_DEPS_CACHE_DIR STREQUAL "")
       CACHE PATH "WASM dependency cache for current build type" FORCE)
 endif()
 
-# Web-specific source cache for FetchContent (keeps web sources separate)
-# Sources are shared across build types but kept in wasm/ subdirectory
-if(NOT DEFINED WEB_FETCHCONTENT_BASE_DIR
-   OR WEB_FETCHCONTENT_BASE_DIR STREQUAL "")
-  set(WEB_FETCHCONTENT_BASE_DIR "${ASCIICHAT_DEPS_CACHE_ROOT}/wasm/src"
-      CACHE PATH "WASM FetchContent source cache" FORCE)
+# Keep FetchContent population stamps with the build type's sources.
+if(
+  NOT
+  DEFINED
+  WEB_FETCHCONTENT_BASE_DIR
+  OR
+  WEB_FETCHCONTENT_BASE_DIR
+  STREQUAL
+  ""
+  OR
+  WEB_FETCHCONTENT_BASE_DIR
+  STREQUAL
+  "${ASCIICHAT_DEPS_CACHE_ROOT}/wasm/src")
+  set(WEB_FETCHCONTENT_BASE_DIR "${WEB_DEPS_CACHE_DIR}/fetchcontent"
+      CACHE PATH "WASM FetchContent population cache" FORCE)
 endif()
 
 # Validate paths are not empty (which would create directories at root /)
@@ -158,6 +167,8 @@ include(${CMAKE_SOURCE_DIR}/deps/cmake-utils/CacheLauncher.cmake)
 # Configure the shared compiler cache launcher after project() has enabled the
 # languages, before any project or dependency targets are created.
 cmake_utils_configure_cache_launcher()
+include(${CMAKE_SOURCE_DIR}/cmake/compilers/Sccache.cmake)
+configure_worktree_sccache()
 
 # This codebase has no C++ module units. Avoid scheduling module dependency
 # scans for ordinary C++ sources, which fail on the Windows Clang toolchain.
@@ -285,6 +296,10 @@ endif()
 # Compiler config
 # =============================================================================
 include(${CMAKE_SOURCE_DIR}/cmake/compilers/Detection.cmake)
+if(ASCIICHAT_WORKTREE_SCCACHE
+   AND NOT CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$")
+  configure_source_path_flags()
+endif()
 configure_base_compiler_flags()
 if(CMAKE_C_COMPILER_ID STREQUAL "Clang")
   configure_clang_post_project()
@@ -302,7 +317,7 @@ fix_windows_clang_linking()
 find_msvc_libraries()
 include(${CMAKE_SOURCE_DIR}/cmake/platform/Sanitizers.cmake)
 
-if(ASCIICHAT_BUILD_BENCHMARKS)
+if(ASCIICHAT_BENCHMARK_SUBBUILD)
   if(
     NOT
     BUILD_TESTS
@@ -319,7 +334,7 @@ if(ASCIICHAT_BUILD_BENCHMARKS)
     ASCIICHAT_ENABLE_COVERAGE)
     message(
       FATAL_ERROR
-        "Benchmarks require a single-config Release test build with sanitizers and coverage disabled. Use cmake --preset benchmarks."
+        "Benchmarks require a single-config Release test build with sanitizers and coverage disabled. Build the benchmark-tests target from the regular test build."
     )
   endif()
   foreach(kind C CXX EXE_LINKER SHARED_LINKER)
@@ -485,15 +500,6 @@ set_source_files_properties(
   PROPERTIES GENERATED TRUE)
 target_sources(ascii-chat-options PRIVATE "${MANPAGE_TEMPLATE_EMBEDDED}")
 
-# Define resource paths for development builds
-# Point to BINARY_DIR where configured templates are located (not SOURCE_DIR raw
-# templates)
-# These are used by embedded_resources.c to locate resources when running from
-# the build directory
-target_compile_definitions(
-  asciichat-project-options
-  INTERFACE ASCIICHAT_RESOURCE_DIR="${CMAKE_BINARY_DIR}")
-
 foreach(_package_manager HOMEBREW SCOOP AUR)
   if(ASCIICHAT_INSTALLED_BY_${_package_manager})
     target_compile_definitions(
@@ -603,7 +609,9 @@ if(BUILD_WEB)
   if(EXISTS "${WASM_BUILD_DIR}/CMakeCache.txt")
     load_cache(
       "${WASM_BUILD_DIR}"
-      READ_WITH_PREFIX _WASM_ ASCIICHAT_MSYS2_ROOT ASCIICHAT_LIB_VERSION)
+      READ_WITH_PREFIX
+        _WASM_ ASCIICHAT_MSYS2_ROOT ASCIICHAT_LIB_VERSION FETCHCONTENT_BASE_DIR
+        ASCIICHAT_DEPS_CACHE_DIR)
   endif()
   if(
     NOT
@@ -614,6 +622,16 @@ if(BUILD_WEB)
     "${ASCIICHAT_LIB_VERSION}"
     STREQUAL
     "${_WASM_ASCIICHAT_LIB_VERSION}"
+    OR
+    NOT
+    "${WEB_FETCHCONTENT_BASE_DIR}"
+    STREQUAL
+    "${_WASM_FETCHCONTENT_BASE_DIR}"
+    OR
+    NOT
+    "${WEB_DEPS_CACHE_DIR}"
+    STREQUAL
+    "${_WASM_ASCIICHAT_DEPS_CACHE_DIR}"
     OR
     (ASCIICHAT_MSYS2_ROOT AND NOT "${ASCIICHAT_MSYS2_ROOT}" STREQUAL "${_WASM_ASCIICHAT_MSYS2_ROOT}")
   )

@@ -138,9 +138,9 @@ ctest --preset unit
 ctest --preset integration
 
 # Build and run uninstrumented Release benchmarks
-cmake --preset benchmarks
-cmake --build --preset benchmarks
-ctest --preset benchmarks
+cmake --preset tests
+cmake --build build/tests --target benchmark-tests
+ctest --test-dir build/tests/benchmarks -L '^benchmarks$'
 ```
 
 The preset names and binary directories in `CMakePresets.json` are authoritative.

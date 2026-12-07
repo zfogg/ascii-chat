@@ -15,7 +15,12 @@
 
 # CMake 3.16+ supports target_precompile_headers
 if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.16")
-  option(ASCIICHAT_USE_PCH "Use precompiled headers for faster builds" ON)
+  set(_asciichat_pch_default ON)
+  if(ASCIICHAT_WORKTREE_SCCACHE)
+    set(_asciichat_pch_default OFF)
+  endif()
+  option(ASCIICHAT_USE_PCH "Use precompiled headers for faster builds"
+         ${_asciichat_pch_default})
 
   if(ASCIICHAT_USE_PCH AND NOT USE_MUSL AND NOT ASCIICHAT_BUILD_WITH_PANIC)
     set(_ascii_chat_pch_targets
@@ -78,16 +83,12 @@ if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.16")
         foreach(_language C CXX OBJC OBJCXX)
           get_target_property(_pch_launcher ${_pch_target}
                               ${_language}_COMPILER_LAUNCHER)
-          # A reused build tree can retain a target-local ccache
-          # launcher after the project selects sccache globally.
-          if(CMAKE_${_language}_COMPILER_LAUNCHER MATCHES "sccache")
+          # Clang's PCH arguments cause sccache to bypass the cache, including
+          # for ordinary objects that consume the PCH.
+          if(_pch_launcher MATCHES "(^|[/;\\\\])sccache(\\.exe)?($|;)")
             set_property(
               TARGET ${_pch_target}
-              PROPERTY
-                ${_language}_COMPILER_LAUNCHER
-                ${CMAKE_${_language}_COMPILER_LAUNCHER})
-            set(_pch_launcher ${CMAKE_${_language}_COMPILER_LAUNCHER})
-            set(_pch_cache_launcher_enabled TRUE)
+              PROPERTY ${_language}_COMPILER_LAUNCHER "")
           elseif(_pch_launcher MATCHES "ccache"
                  AND CMAKE_${_language}_COMPILER_ID MATCHES "Clang")
             # ccache cannot inspect macro definitions or time macros in a PCH.

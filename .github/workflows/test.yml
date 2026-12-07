@@ -133,7 +133,9 @@ jobs:
         with:
           fetch-depth: 1
           fetch-tags: true
-          submodules: true
+
+      - name: Initialize shallow submodules
+        run: git submodule update --init --recursive --depth 1
 
       - name: Install dependencies with caching
         uses: ./.github/actions/install-deps
@@ -367,7 +369,9 @@ jobs:
         with:
           fetch-depth: 1
           fetch-tags: true
-          submodules: true
+
+      - name: Initialize shallow submodules
+        run: git submodule update --init --recursive --depth 1
 
       - name: Install dependencies with caching
         uses: ./.github/actions/install-deps
@@ -566,7 +570,9 @@ jobs:
         with:
           fetch-depth: 1
           fetch-tags: true
-          submodules: true
+
+      - name: Initialize shallow submodules
+        run: git submodule update --init --recursive --depth 1
 
       - name: Install dependencies with caching
         uses: ./.github/actions/install-deps
@@ -586,7 +592,7 @@ jobs:
         id: cache-build
         uses: ./.github/actions/cache-build
         with:
-          cache-version: v8
+          cache-version: v9
 
       - name: Configure optimized benchmarks
         shell: bash
@@ -610,7 +616,7 @@ jobs:
             CLANGXX_BIN="clang++"
           fi
 
-          cmake --preset benchmarks -B build \
+          cmake --preset github -B build \
             -DCMAKE_C_COMPILER="$CLANG_BIN" \
             -DCMAKE_CXX_COMPILER="$CLANGXX_BIN"
 
@@ -637,16 +643,16 @@ jobs:
         run: |
           cmake --build build --target benchmark-tests
           echo "Benchmarks test executables built:"
-          ls -la build/bin/benchmarks 2>/dev/null || echo "No Catch2 benchmark executable found"
+          ls -la build/benchmarks/bin/benchmarks 2>/dev/null || echo "No Catch2 benchmark executable found"
 
       - name: Run Benchmark Tests
         shell: bash
         run: |
           echo "Running Benchmark Tests..."
 
-          # Test adapters generate detailed XML in build/Testing/xml/
+          # Test adapters generate detailed XML in build/benchmarks/Testing/xml/
           set -o pipefail
-          ctest --test-dir build --label-regex "^benchmarks$" --no-tests=error --output-junit Testing/ctest-results.xml --output-on-failure | tee benchmark-tests-${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}.log
+          ctest --test-dir build/benchmarks --label-regex "^benchmarks$" --no-tests=error --output-junit Testing/ctest-results.xml --output-on-failure | tee benchmark-tests-${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}.log
 
           echo "Benchmark Tests completed successfully"
 
@@ -674,7 +680,7 @@ jobs:
         with:
           test-type: benchmarks
           os-name: ${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}
-          test-xml-dir: build/Testing/xml
+          test-xml-dir: build/benchmarks/Testing/xml
           codecov-token: ${{ secrets.CODECOV_TOKEN }}
           upload-coverage: "false"
 
@@ -685,11 +691,11 @@ jobs:
           name: benchmark-test-results-${{ runner.os }}
           path: |
             benchmark-tests-*.log
-            build/Testing/ctest-results.xml
-            build/Testing/python-*.xml
-            build/Testing/xml/*.xml
-            build/backpressure/**/*.json
-            build/test_artifacts/transport-metrics/**/*.json
+            build/benchmarks/Testing/ctest-results.xml
+            build/benchmarks/Testing/python-*.xml
+            build/benchmarks/Testing/xml/*.xml
+            build/benchmarks/backpressure/**/*.json
+            build/benchmarks/test_artifacts/transport-metrics/**/*.json
           retention-days: 7
 
   coverage:
@@ -744,7 +750,9 @@ jobs:
         with:
           fetch-depth: 1
           fetch-tags: true
-          submodules: true
+
+      - name: Initialize shallow submodules
+        run: git submodule update --init --recursive --depth 1
 
       - name: Install dependencies with caching
         uses: ./.github/actions/install-deps
@@ -867,7 +875,9 @@ jobs:
         with:
           fetch-depth: 1
           fetch-tags: true
-          submodules: true
+
+      - name: Initialize shallow submodules
+        run: git submodule update --init --recursive --depth 1
 
       - name: Install dependencies with caching
         uses: ./.github/actions/install-deps

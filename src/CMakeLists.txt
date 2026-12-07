@@ -838,17 +838,14 @@ if(BUILD_WEB AND BUILD_EXECUTABLES)
       PRIVATE ${ASCIICHAT_LIBPLATFORM_TARGET})
   endif()
 
-  # Static linking for release builds (musl on Linux only)
-  # Note: macOS doesn't support fully static binaries - it uses dynamic linking
-  # for libc
-  # Windows uses static linking by default for Release builds
+  # Follow the selected Linux static-link policy for the strings utility.
   if(USE_MUSL)
     # Enforce static linking for musl builds (Linux only)
     set_target_properties(ascii-chat-strings PROPERTIES LINK_FLAGS "-static")
     # Link musl libc explicitly
     target_link_options(ascii-chat-strings PRIVATE -static-libgcc)
-  elseif(CMAKE_BUILD_TYPE STREQUAL "Release" AND UNIX AND NOT APPLE)
-    # Static linking for release builds on Linux (non-musl)
+  elseif(CMAKE_BUILD_TYPE STREQUAL "Release"
+         AND ASCIICHAT_ENFORCE_STATIC_RELEASE AND UNIX AND NOT APPLE)
     set_target_properties(ascii-chat-strings PROPERTIES LINK_FLAGS "-static")
   endif()
 

@@ -42,6 +42,11 @@ set(CMAKE_C_STANDARD 23)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
 if(EMSCRIPTEN)
+  # Each browser module links its dependencies into one WebAssembly binary.
+  set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build static libraries for WASM" FORCE)
+  set(BUILD_SHARED_LIBS OFF)
+  set(LIBPLATFORM_BUILD_SHARED OFF
+      CACHE BOOL "Build static libplatform for WASM" FORCE)
   # The browser modules use shared memory. Their static dependencies must
   # be built with the same atomics and bulk-memory features.
   add_compile_options(-pthread)
@@ -96,7 +101,7 @@ include(${_cmake_dir}/deps/Zstd.cmake)
 include(${_cmake_dir}/deps/Libvterm.cmake)
 include(${_cmake_dir}/deps/FFTW.cmake)
 include(${_cmake_dir}/deps/Utf8proc.cmake)
-include(${_cmake_dir}/deps/RNNoise.cmake)
+include(${_cmake_dir}/deps/Rnnoise.cmake)
 
 # Path to main ascii-chat library
 set(LIB_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../lib)
@@ -849,6 +854,11 @@ if(EMSCRIPTEN AND CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
       PROPERTIES IMPORTED_LOCATION "${RECAST_NATIVE_BINARY}")
   endif()
   include("${RECAST_TOOL_ROOT}/Recast.cmake")
+  if(CMAKE_HOST_WIN32)
+    # Emscripten sets UNIX for the target, but Windows find.exe is not POSIX
+    # find.
+    set(_recast_find "")
+  endif()
 
   set(_ascii_wasm_defer_targets wasm-common mirror-web client-web renderer-web)
   # Recast reads the compile database through host libclang. Expose the

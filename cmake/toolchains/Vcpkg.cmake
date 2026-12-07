@@ -59,9 +59,16 @@ endif()
 set(_asciichat_vcpkg_installed_dir "${ASCIICHAT_DEPS_CACHE_ROOT}/vcpkg")
 if(_asciichat_vcpkg_triplet MATCHES "-windows-release$")
   # A manifest install can remove packages from the previous triplet.
-  # Keep these dependencies separate from the regular Windows cache.
+  # Keep the ASan-compatible dependencies separate from the regular Windows
+  # cache.
   set(_asciichat_vcpkg_installed_dir
-      "${ASCIICHAT_DEPS_CACHE_ROOT}/vcpkg-windows-release")
+      "${ASCIICHAT_DEPS_CACHE_ROOT}/vcpkg-windows-asan")
+  # Reuse previously populated caches until they are moved to the new path.
+  if(NOT IS_DIRECTORY "${_asciichat_vcpkg_installed_dir}"
+     AND IS_DIRECTORY "${ASCIICHAT_DEPS_CACHE_ROOT}/vcpkg-windows-release")
+    set(_asciichat_vcpkg_installed_dir
+        "${ASCIICHAT_DEPS_CACHE_ROOT}/vcpkg-windows-release")
+  endif()
   if(
     NOT
     EXISTS

@@ -52,8 +52,8 @@ Before changing code, inspect the current tree and run `git status --short
   ACIP packet handling, browser video encoding/decoding, discovery, handoff,
   and session security; `src/hooks/` and `src/components/` connect those APIs
   to the site.
-- `web/web/src/wasm/dist/`: canonical checked-in WASM artifacts for the web
-  package (`*.js`, `*.wasm`, and the manifest). Runtime copies under
+- `web/web/src/wasm/dist/`: local WASM artifacts for the web package
+  (`*.js`, `*.wasm`, and the manifest). Runtime copies under
   `web/web/public/wasm/` are generated/ignored; do not hand-edit them.
 - `deps/ascii-chat-deps/`: vendored dependencies, notably yyjson. WASM
   dependency build/cache configuration is in `cmake/deps/` and uses the shared
@@ -99,8 +99,15 @@ cmake --build build --target renderer-web
 ```
 
 Use the current preset and `cmake --build` output as the authority if these
-examples drift. Release web artifacts are normally built from the repository's
-web deployment workflow and published by `web/web/scripts/wasm-build.mjs`.
+examples drift. Publish site WASM after relevant C or build changes with
+`bash scripts/web-release-assets.sh --update` from the main worktree. It
+uses the Release preset with `BUILD_WEB=ON` and defaults to `build_release/`.
+On Windows, activate the Emscripten SDK before running the script. With a
+standalone SDK installation, set `EM_LLVM_ROOT` to that SDK's `upstream/bin`
+so Emscripten uses its matching LLVM tools.
+Review generated declaration changes and commit those when applicable.
+Download published assets for local use with
+`node web/web/scripts/wasm-build.mjs --download-release`.
 
 ## Making CLI C work in a browser
 

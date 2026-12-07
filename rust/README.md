@@ -105,3 +105,40 @@ cells. Use a `.jpg`, `.jpeg`, `.png`, or `.gif` extension. With no extension the
 example writes PNG. `--encoding` takes precedence over the extension and leaves
 the filename as supplied. An animated source contributes its first image to the
 output.
+
+## ascii-chat-discovery-rs example
+
+Start a discovery call with a camera or a test pattern on the host. With a
+local discovery service, pass the session string printed by the host:
+
+```sh
+cargo run --release --manifest-path rust/Cargo.toml --example ascii-chat-discovery-rs -- SESSION
+```
+
+Cargo builds `ascii-chat-discovery-rs.exe` on Windows and
+`ascii-chat-discovery-rs` on POSIX.
+
+The example uses a generated camera image and joins the call over the native
+encrypted discovery connection. It exits after printing one verified composite
+frame. Set `--acds-host` and `--acds-port` for another TCP service, or
+`--acds-url` for a WebSocket service. Add `--direct-tcp` when the host was
+started with `--no-webrtc --discovery-expose-ip`.
+
+The library's `discovery::snapshot` accepts a borrowed RGB frame from any
+source and returns the validated text and its cell dimensions. For local media,
+`video::TestPattern` supplies reusable RGB or RGBA buffers, and
+`TerminalRasterizer` draws a complete ANSI frame into an RGBA buffer. Typed
+values such as `Renderer`, `Color`, and `options::PalettePreset` support
+`as_str()`, `Display`, and `FromStr`.
+
+## SDK modules
+
+| Task                                                                    | Rust API                               |
+| ----------------------------------------------------------------------- | -------------------------------------- |
+| Render borrowed pixels and update options between frames                | `RenderContext`, `Options`, `RgbFrame` |
+| Rasterize an ANSI frame, generate or transform pixels, and track a face | `TerminalRasterizer`, `video`, `face`  |
+| Process PCM, encode or decode Opus, and render audio visualizations     | `audio`                                |
+| Drive the session UI and audio/video lifecycle                          | `terminal`, `session`                  |
+| Encode wire packets, validate ASCII frames, and inspect native errors   | `protocol`, `diagnostics`              |
+| Parse Ed25519 keys and secure an application transport                  | `keys`, `client`, `peer`               |
+| Signal a discovery session, perform handoff, or render a hosted call    | `discovery`, `host`                    |

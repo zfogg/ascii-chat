@@ -132,8 +132,9 @@ configure_file(
   "${ASCII_CHAT_SOURCE_DIR}/docs/custom-theme-v2.css" "${CUSTOM_THEME_FILENAME}"
   COPYONLY)
 
-# The source is a complete document for HTML formatters. Doxygen needs the
-# header fragment ending at the marker so it can finish the page itself.
+# Keep the marker in sync with docs/header.html. The closing tags after it
+# make the source a complete document for dprint. Doxyfile.in uses the
+# fragment through the marker as HTML_HEADER so Doxygen can finish the page.
 set_property(
   DIRECTORY
   APPEND
