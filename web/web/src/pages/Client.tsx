@@ -83,7 +83,14 @@ import {
 import { MEDIA_DEVICE_PREFERENCES_CHANGED, type MediaDevicePreferencesChange } from "../utils/mediaDevicePreferences";
 import { shortFingerprint, useKeyDetails } from "../utils/useKeyDetails";
 import type { ClientCryptoOptions } from "../wasm/client";
-import { cleanupClientWasm, ConnectionState, getClientWasmModule, initClientWasm, PacketType } from "../wasm/client";
+import {
+  cleanupClientWasm,
+  ConnectionState,
+  forgetUnlockedBrowserKey,
+  getClientWasmModule,
+  initClientWasm,
+  PacketType,
+} from "../wasm/client";
 
 export function ClientPage({
   discoveryMode = false,
@@ -145,6 +152,7 @@ export function ClientPage({
     "crypto",
     false,
   );
+  const [requestedUnlockId, setRequestedUnlockId] = useState<string | null>(null);
   const discoveryCryptoOptions = useMemo<ClientCryptoOptions>(() => {
     const options: ClientCryptoOptions = {};
     if (cryptoSettings.authenticationEnabled) {
@@ -1229,8 +1237,12 @@ export function ClientPage({
     || connectionState === ConnectionState.HANDSHAKE
     || connectionState === ConnectionState.CONNECTED;
   const savedKeyDetails = useKeyDetails(cryptoSettings, cryptoSettings.customEncryption !== false, false);
-  const activeIdentity = cryptoSettings.activePrivateKeyId && cryptoSettings.authenticationEnabled
-    && savedKeyDetails.privateKeys[cryptoSettings.activePrivateKeyId];
+  const activeKey = cryptoSettings.authenticationEnabled
+    ? cryptoSettings.privateKeys.find((key) => key.id === cryptoSettings.activePrivateKeyId)
+    : undefined;
+  const activeKeyUnlocked = activeKey && savedKeyDetails.unlockedKeys.has(activeKey.contents.trim());
+  const activeIdentity = activeKey && (!activeKey.protectedOpenPgp || activeKeyUnlocked)
+    && savedKeyDetails.privateKeys[activeKey.id];
   const verificationId = cryptoSettings.activeVerificationKeyIds[connectionCryptoTarget];
   const activeVerification = verificationId && !cryptoSettings.skipServerVerification
     && savedKeyDetails.publicKeys[verificationId];
@@ -1248,8 +1260,8 @@ export function ClientPage({
       Crypto
     </button>
   );
-  const cryptoKeySummary = headerKeys.some(({ details }) => details) && (
-    <div className="crypto-header-control" aria-label="Configured crypto keys">
+  const cryptoKeySummary = (activeKey?.protectedOpenPgp || headerKeys.some(({ details }) => details)) && (
+    <div className="crypto-header-control" role="group" aria-label="Configured crypto keys">
       {headerKeys.map(({ label, details }) =>
         details && (
           <Tooltip key={label} text={details.fingerprint} inline showOnFocus monospace className="crypto-header-key">
@@ -1269,6 +1281,27 @@ export function ClientPage({
             </button>
           </Tooltip>
         )
+      )}
+      {activeKey?.protectedOpenPgp && (
+        <div className="crypto-header-lock">
+          {!activeIdentity && <span>{activeKey.name}</span>}
+          <button
+            type="button"
+            className="crypto-row-button"
+            aria-label={`${activeKeyUnlocked ? "Lock" : "Unlock"} active key: ${activeKey.name}`}
+            disabled={settingsDisabled}
+            onClick={() => {
+              if (activeKeyUnlocked) {
+                forgetUnlockedBrowserKey(activeKey.contents);
+              } else {
+                setRequestedUnlockId(activeKey.id);
+                setSecurityModalOpen(true);
+              }
+            }}
+          >
+            {activeKeyUnlocked ? "Lock key" : "Unlock key"}
+          </button>
+        </div>
       )}
     </div>
   );
@@ -1800,13 +1833,16 @@ export function ClientPage({
       <SecuritySetupModal
         open={securityModalOpen}
         settings={cryptoSettings}
+        requestedUnlockId={requestedUnlockId}
         onClose={() => {
           writeCryptoUrl(cryptoSettings);
+          setRequestedUnlockId(null);
           setSecurityModalOpen(false);
         }}
         onSave={(next) => {
           saveCryptoSettings(next);
           setCryptoSettings(next);
+          setRequestedUnlockId(null);
           setSecurityModalOpen(false);
         }}
       />

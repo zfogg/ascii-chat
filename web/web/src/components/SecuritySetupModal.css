@@ -371,6 +371,22 @@
   max-width: 100%;
 }
 
+.crypto-header-lock {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-terminal-fg);
+  font-size: 11px;
+}
+
+.crypto-header-lock span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .crypto-header-key button {
   display: flex;
   max-width: 100%;

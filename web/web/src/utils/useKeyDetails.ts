@@ -1,5 +1,10 @@
-import { useEffect, useState } from "react";
-import { inspectPublicKey, validateSshPrivateKey } from "../wasm/client";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import {
+  getUnlockedBrowserKeys,
+  inspectPublicKey,
+  subscribeBrowserKeyLocks,
+  validateSshPrivateKey,
+} from "../wasm/client";
 import type { CryptoSettings } from "./cryptoSettings";
 
 interface KeyDetails {
@@ -28,6 +33,7 @@ export function shortFingerprint(fingerprint: string): string {
 
 export function useKeyDetails(settings: CryptoSettings, enabled: boolean, all: boolean) {
   const { privateKeys, verificationKeys, activePrivateKeyId, authenticationEnabled } = settings;
+  const unlockedKeys = useSyncExternalStore(subscribeBrowserKeyLocks, getUnlockedBrowserKeys, getUnlockedBrowserKeys);
   const [details, setDetails] = useState<{ publicKeys: DetailsById; privateKeys: DetailsById }>({
     publicKeys: {},
     privateKeys: {},
@@ -58,6 +64,7 @@ export function useKeyDetails(settings: CryptoSettings, enabled: boolean, all: b
         (key) => authenticationEnabled && key.id === activePrivateKeyId,
       );
       const privateEntries = await Promise.all(identities.map(async (key) => {
+        if (key.protectedOpenPgp && !unlockedKeys.has(key.contents.trim())) return [key.id, null] as const;
         let secret: Uint8Array | undefined;
         try {
           secret = await validateSshPrivateKey(key.contents);
@@ -82,7 +89,7 @@ export function useKeyDetails(settings: CryptoSettings, enabled: boolean, all: b
     return () => {
       current = false;
     };
-  }, [privateKeys, verificationKeys, activePrivateKeyId, authenticationEnabled, enabled, all]);
+  }, [privateKeys, verificationKeys, activePrivateKeyId, authenticationEnabled, enabled, all, unlockedKeys]);
 
-  return details;
+  return { ...details, unlockedKeys };
 }

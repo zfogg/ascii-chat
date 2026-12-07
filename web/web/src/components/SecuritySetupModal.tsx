@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useUrlState } from "../hooks/useUrlState";
 import { useKeyDetails } from "../utils/useKeyDetails";
 import { Modal, ModalTitle } from "./Modal";
@@ -21,6 +21,7 @@ import {
 interface Props {
   open: boolean;
   settings: CryptoSettings;
+  requestedUnlockId?: string | null;
   onClose: () => void;
   onSave: (settings: CryptoSettings) => void;
 }
@@ -49,7 +50,7 @@ function newId(): string {
   return globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`;
 }
 
-export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
+export function SecuritySetupModal({ open, settings, requestedUnlockId = null, onClose, onSave }: Props) {
   const [draft, setDraft] = useState(() => readCryptoUrl(settings));
   const [privateName, setPrivateName] = useUrlState("privateName", "");
   const [privateContents, setPrivateContents] = useState(
@@ -62,6 +63,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
   const [privateProtected, setPrivateProtected] = useState(false);
   const [privatePassphrase, setPrivatePassphrase] = useState("");
   const [unlockId, setUnlockId] = useState<string | null>(null);
+  const unlockInput = useRef<HTMLInputElement>(null);
   const [unlockError, setUnlockError] = useState("");
   const [authError, setAuthError] = useState("");
   const [verificationName, setVerificationName] = useUrlState(
@@ -94,7 +96,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
     setPreviousInputs({ open, settings });
     if (open) setDraft(readCryptoUrl(settings));
     setPrivatePassphrase("");
-    setUnlockId(null);
+    setUnlockId(open ? requestedUnlockId : null);
     setUnlockError("");
   }
 
@@ -104,6 +106,9 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
       sessionStorage.setItem("ascii-chat.crypto-draft", JSON.stringify(draft));
     }
   }, [open, draft]);
+  useEffect(() => {
+    if (open && unlockId) unlockInput.current?.focus();
+  }, [open, unlockId]);
 
   if (!open) return null;
 
@@ -163,7 +168,6 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
     try {
       const bytes = await validateSshPrivateKey(key.contents, privatePassphrase);
       bytes.fill(0);
-      update({ privateKeys: [...draft.privateKeys] });
       setUnlockId(null);
     } catch (error) {
       setUnlockError(error instanceof Error ? error.message : String(error));
@@ -230,7 +234,8 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
 
   const privateRows = draft.privateKeys.map((key) => {
     const active = key.id === draft.activePrivateKeyId;
-    const details = keyDetails.privateKeys[key.id];
+    const unlocked = keyDetails.unlockedKeys.has(key.contents.trim());
+    const details = key.protectedOpenPgp && !unlocked ? null : keyDetails.privateKeys[key.id];
     return (
       <tr
         key={key.id}
@@ -240,7 +245,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
           <strong>{key.name}</strong>
           <small>
             {key.protectedOpenPgp
-              ? (details ? "ED25519 · UNLOCKED" : "ED25519 · LOCKED")
+              ? (unlocked ? "ED25519 · UNLOCKED" : "ED25519 · LOCKED")
               : "PRIVATE IDENTITY · ED25519"}
           </small>
           {details?.fingerprint && <code className="crypto-key-fingerprint">{details.fingerprint}</code>}
@@ -250,18 +255,23 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
         </td>
         <td>
           <div className="crypto-row-actions">
-            {key.protectedOpenPgp && !details && (
+            {key.protectedOpenPgp && (
               <button
                 type="button"
                 className="crypto-row-button"
+                disabled={addingPrivateKey}
                 onClick={() => {
+                  if (unlocked) {
+                    forgetUnlockedBrowserKey(key.contents);
+                    return;
+                  }
                   setPrivatePassphrase("");
                   setUnlockError("");
                   setUnlockId(key.id);
                   setPrivateEntryOpen(false);
                 }}
               >
-                Unlock key
+                {unlocked ? "Lock key" : "Unlock key"}
               </button>
             )}
             <button
@@ -525,6 +535,7 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                     OpenPGP passphrase for {unlockKey.name}
                     <input
                       id="unlock-openpgp-passphrase"
+                      ref={unlockInput}
                       type="password"
                       autoComplete="off"
                       value={privatePassphrase}
@@ -533,14 +544,16 @@ export function SecuritySetupModal({ open, settings, onClose, onSave }: Props) {
                   </label>
                   {unlockError && <p role="alert" className="crypto-error">{unlockError}</p>}
                   <div className="crypto-key-actions">
-                    <span className="crypto-help">The key stays unlocked until you reload or close the page.</span>
+                    <span className="crypto-help">
+                      The key stays unlocked until you lock it, reload, or close the page.
+                    </span>
                     <button type="submit" className="crypto-add" disabled={addingPrivateKey || !privatePassphrase}>
                       Unlock for this session
                     </button>
                   </div>
                 </form>
               )}
-              {privateEntryOpen && (
+              {privateEntryOpen && !unlockKey && (
                 <div className="crypto-key-entry">
                   <div className="crypto-field-label">
                     OpenSSH or OpenPGP Ed25519 private key

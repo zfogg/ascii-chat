@@ -143,6 +143,22 @@ export function supportsOrderedRenderDimensions(): boolean {
 let wasmModule: ClientModule | null = null;
 let moduleLoading: Promise<void> | null = null;
 let keyParserWorker: Worker | null = null;
+let unlockedBrowserKeys: ReadonlySet<string> = new Set();
+const keyLockListeners = new Set<() => void>();
+
+export function subscribeBrowserKeyLocks(listener: () => void): () => void {
+  keyLockListeners.add(listener);
+  return () => keyLockListeners.delete(listener);
+}
+
+export function getUnlockedBrowserKeys(): ReadonlySet<string> {
+  return unlockedBrowserKeys;
+}
+
+function publishBrowserKeyLocks(next: ReadonlySet<string>): void {
+  unlockedBrowserKeys = next;
+  keyLockListeners.forEach((listener) => listener());
+}
 let nextKeyParserRequestId = 1;
 interface ParsedBrowserKey {
   bytes: Uint8Array;
@@ -151,7 +167,7 @@ interface ParsedBrowserKey {
 }
 const pendingKeyParserRequests = new Map<
   number,
-  { resolve: (result: ParsedBrowserKey) => void; reject: (error: Error) => void }
+  { resolve: (result: ParsedBrowserKey) => void; reject: (error: Error) => void; unlockKey?: string | undefined }
 >();
 let clientInitialized = false;
 let clientSession: InstanceType<ClientModule["ClientSessionBinding"]> | null = null;
@@ -260,7 +276,16 @@ export class BrowserKeyLockedError extends Error {
 }
 
 export function forgetUnlockedBrowserKey(contents: string): void {
+  const key = contents.trim();
   keyParserWorker?.postMessage({ kind: "gpg-private", contents, forget: true });
+  for (const [id, request] of pendingKeyParserRequests) {
+    if (request.unlockKey === key) {
+      pendingKeyParserRequests.delete(id);
+      request.reject(new BrowserKeyLockedError());
+    }
+  }
+  const keys = new Set(unlockedBrowserKeys);
+  if (keys.delete(key)) publishBrowserKeyLocks(keys);
 }
 
 /** Validate an OpenSSH or OpenPGP Ed25519 private key with the shared C parsers. */
@@ -348,20 +373,33 @@ function requestKeyInWorker(
   keyParserWorker = worker;
   const id = nextKeyParserRequestId++;
   return new Promise((resolve, reject) => {
-    pendingKeyParserRequests.set(id, { resolve, reject });
+    pendingKeyParserRequests.set(id, {
+      resolve,
+      reject,
+      unlockKey: passphrase === undefined ? undefined : contents.trim(),
+    });
     worker.onmessage = (
       event: MessageEvent<{
         id: number;
         bytes?: ArrayBuffer;
         error?: string;
         locked?: boolean;
+        unlocked?: string;
+        evicted?: string;
         frames?: BrowserErrorFrame[];
         comment?: string;
         fingerprint?: string;
       }>,
     ) => {
       const pending = pendingKeyParserRequests.get(event.data.id);
-      if (!pending) return;
+      if (event.data.evicted !== undefined) {
+        const keys = new Set(unlockedBrowserKeys);
+        if (keys.delete(event.data.evicted)) publishBrowserKeyLocks(keys);
+      }
+      if (!pending) {
+        if (event.data.bytes) new Uint8Array(event.data.bytes).fill(0);
+        return;
+      }
       pendingKeyParserRequests.delete(event.data.id);
       if (event.data.locked) {
         pending.reject(new BrowserKeyLockedError());
@@ -369,6 +407,11 @@ function requestKeyInWorker(
         // Failed parser attempts are expected while trying multiple key formats.
         pending.reject(new Error(event.data.error));
       } else if (event.data.bytes) {
+        if (event.data.unlocked !== undefined) {
+          const keys = new Set(unlockedBrowserKeys);
+          keys.add(event.data.unlocked);
+          publishBrowserKeyLocks(keys);
+        }
         pending.resolve({
           bytes: new Uint8Array(event.data.bytes),
           comment: event.data.comment,
@@ -384,6 +427,7 @@ function requestKeyInWorker(
       pendingKeyParserRequests.clear();
       keyParserWorker?.terminate();
       keyParserWorker = null;
+      if (unlockedBrowserKeys.size) publishBrowserKeyLocks(new Set());
     };
     worker.postMessage({ id, kind, contents, inspect, passphrase });
   });

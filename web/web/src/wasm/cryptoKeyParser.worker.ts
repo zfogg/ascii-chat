@@ -13,6 +13,7 @@ type ParserModule = Pick<ClientWasmBindings, "KeyParserBinding"> & {
 
 let modulePromise: Promise<ParserModule> | null = null;
 const unlockedKeys = new Map<string, Uint8Array>();
+const unlockRequests = new Map<string, number>();
 const postMessageToWorker = self.postMessage as unknown as (
   message: unknown,
   transfer?: Transferable[],
@@ -39,6 +40,7 @@ self.onmessage = async (
   if (forget) {
     cached?.fill(0);
     unlockedKeys.delete(cacheKey);
+    unlockRequests.delete(cacheKey);
     return;
   }
   if (kind === "gpg-private" && cached && passphrase === undefined) {
@@ -50,6 +52,9 @@ self.onmessage = async (
   let cleartext: Uint8Array | undefined;
   let path = "";
   let frames: BrowserErrorFrame[] = [];
+  let unlocked: string | undefined;
+  let evicted: string | undefined;
+  if (passphrase !== undefined) unlockRequests.set(cacheKey, id);
   try {
     const module = await getParserModule();
     let binary = false;
@@ -99,6 +104,10 @@ self.onmessage = async (
         } catch {
           throw new Error("Could not unlock this OpenPGP key. Check its passphrase and try again.");
         }
+        if (unlockRequests.get(cacheKey) !== id) {
+          postMessageToWorker({ id, locked: true });
+          return;
+        }
         result = module.KeyParserBinding.parse(kinds[kind], true, cleartext);
         if (result.code === 0) {
           if (!cached && unlockedKeys.size >= 32) {
@@ -106,10 +115,12 @@ self.onmessage = async (
             if (first !== undefined) {
               unlockedKeys.get(first)?.fill(0);
               unlockedKeys.delete(first);
+              evicted = first;
             }
           }
           cached?.fill(0);
           unlockedKeys.set(cacheKey, result.bytes.slice());
+          unlocked = cacheKey;
         }
       }
     }
@@ -129,6 +140,8 @@ self.onmessage = async (
       bytes: bytes.buffer,
       comment: inspect ? comment : undefined,
       fingerprint: metadata?.fingerprint,
+      unlocked,
+      evicted,
     }, [
       bytes.buffer as ArrayBuffer,
     ]);
@@ -139,6 +152,7 @@ self.onmessage = async (
       frames,
     });
   } finally {
+    if (unlockRequests.get(cacheKey) === id) unlockRequests.delete(cacheKey);
     cleartext?.fill(0);
     input?.fill(0);
     const module = modulePromise ? await modulePromise.catch(() => null) : null;
