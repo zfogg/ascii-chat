@@ -1518,7 +1518,7 @@ const terminal_options_t *options_terminal_settings_ptr(void);
     if (!_opts) {                                                              \
       log_warn("GET_OPTION(" #field ") called but options not initialized");   \
     }                                                                          \
-    static ASCIICHAT_OPTION_FIELD_TYPE(field) _default = {0};                  \
+    static ASCIICHAT_OPTION_FIELD_TYPE(field) _default;                        \
     (_opts ? (_opts->field) : _default);                                       \
   })
 #endif
