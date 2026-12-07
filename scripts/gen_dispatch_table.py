@@ -5,24 +5,9 @@ Generate O(1) hash table dispatch code for C packet handlers.
 This script reads packet type definitions from a C header file and generates
 a hash table with linear probing for O(1) packet type -> handler dispatch.
 
-Usage:
-    # Generate hash table from network/packet.h for server client dispatch
-    ./scripts/gen_dispatch_table.py lib/network/packet.h \
-        --types PACKET_TYPE_PROTOCOL_VERSION,PACKET_TYPE_IMAGE_FRAME,... \
-        --handlers handle_protocol_version_packet,handle_image_frame_packet,...
-
-    # Or use a config file
-    ./scripts/gen_dispatch_table.py --config scripts/dispatch_tables/server_client.json
-
-    # Just print enum values
-    ./scripts/gen_dispatch_table.py lib/network/packet.h --list-types
-
-Example output:
-    static const dispatch_entry_t g_dispatch_hash[32] = {
-        [0]  = {PACKET_TYPE_AUDIO_BATCH, 2},  // hash(4000)=0
-        [1]  = {PACKET_TYPE_PROTOCOL_VERSION, 0},  // hash(1)=1
-        ...
-    };
+Examples:
+    uv run --frozen python scripts/gen_dispatch_table.py --config lib/dispatch_table.config.json
+    uv run --frozen python scripts/gen_dispatch_table.py include/ascii-chat/network/packet/packet.h --list-types
 """
 
 import argparse
@@ -191,10 +176,19 @@ def main():
         help="Path to C header file with enum definitions",
     )
     parser.add_argument(
-        "--config", type=Path, help="JSON config file with types and handlers"
+        "--config",
+        type=Path,
+        help="JSON config with ordered packet/handler entries and a config-relative header path",
+    )
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--output", type=Path, help="Write generated C to this file")
+    output.add_argument(
+        "--check", type=Path, help="Fail if this file differs from generated C"
     )
     parser.add_argument(
-        "--types", type=str, help="Comma-separated list of packet type names"
+        "--types",
+        type=str,
+        help="Comma-separated list of packet type names (same order as handlers)",
     )
     parser.add_argument(
         "--handlers",
@@ -242,28 +236,40 @@ def main():
 
     args = parser.parse_args()
 
-    # Load config if provided
     if args.config:
-        config = json.loads(args.config.read_text())
-        args.header = Path(config.get("header", args.header))
-        args.types = config.get("types", args.types)
-        args.handlers = config.get("handlers", args.handlers)
-        args.table_size = config.get("table_size", args.table_size)
-        args.prefix = config.get("prefix", args.prefix)
-        args.table_name = config.get("table_name", args.table_name)
-        args.handler_array = config.get("handler_array", args.handler_array)
-        args.handler_typedef = config.get("handler_typedef", args.handler_typedef)
-        args.entry_typedef = config.get("entry_typedef", args.entry_typedef)
+        try:
+            config = json.loads(args.config.read_text(encoding="utf-8"))
+            if not isinstance(config, dict):
+                raise ValueError("expected a JSON object")
+            if "header" in config:
+                args.header = args.config.parent / config["header"]
+            if "entries" in config:
+                args.types = ",".join(entry["packet"] for entry in config["entries"])
+                args.handlers = ",".join(
+                    entry["handler"] for entry in config["entries"]
+                )
+            for name in (
+                "types",
+                "handlers",
+                "table_size",
+                "prefix",
+                "table_name",
+                "handler_array",
+                "handler_typedef",
+                "entry_typedef",
+            ):
+                if name in config:
+                    setattr(args, name, config[name])
+        except (OSError, ValueError, TypeError, KeyError) as error:
+            parser.error(f"{args.config}: {error}")
 
     if not args.header:
         parser.error("Header file required (positional argument or in config)")
 
-    if not args.header.exists():
-        print(f"Error: Header file not found: {args.header}", file=sys.stderr)
-        sys.exit(1)
-
-    # Parse enum values
-    enum_values = parse_enum_values(args.header)
+    try:
+        enum_values = parse_enum_values(args.header)
+    except OSError as error:
+        parser.error(str(error))
 
     if args.list_types:
         print(f"Packet types found in {args.header}:")
@@ -277,6 +283,16 @@ def main():
     # Parse type and handler lists
     type_names = [t.strip() for t in args.types.split(",")]
     handlers = [h.strip() for h in args.handlers.split(",")]
+    if type(args.table_size) is not int or args.table_size <= 0:
+        parser.error("table size must be a positive integer")
+    if len(type_names) > 256:
+        parser.error("handler indices must fit in uint8_t")
+    if len(set(type_names)) != len(type_names):
+        parser.error("packet types must be unique")
+    if any(
+        not re.fullmatch(r"[A-Za-z_]\w*", handler, re.ASCII) for handler in handlers
+    ):
+        parser.error("handler names must be C identifiers")
 
     if len(type_names) != len(handlers):
         print(
@@ -317,7 +333,24 @@ def main():
         prefix=args.prefix,
     )
 
-    print(code)
+    if args.config:
+        code = (
+            f"/* Generated by scripts/gen_dispatch_table.py from {args.config.name}. */\n\n"
+            + code
+        )
+    code += "\n"
+    try:
+        if args.check:
+            if args.check.read_text(encoding="utf-8") != code:
+                parser.error(
+                    f"{args.check} is stale. Regenerate it with --output {args.check}"
+                )
+        elif args.output:
+            args.output.write_text(code, encoding="utf-8", newline="\n")
+        else:
+            print(code, end="")
+    except OSError as error:
+        parser.error(str(error))
 
     # Print stats to stderr
     load_factor = len(entries) / args.table_size * 100

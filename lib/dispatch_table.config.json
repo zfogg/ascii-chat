@@ -1,0 +1,67 @@
+{
+  "header": "../include/ascii-chat/network/packet/packet.h",
+  "prefix": "CLIENT_",
+  "table_size": 32,
+  "table_name": "g_client_dispatch_hash",
+  "handler_array": "g_client_dispatch_handlers",
+  "handler_typedef": "client_packet_handler_t",
+  "entry_typedef": "client_dispatch_entry_t",
+  "entries": [
+    {
+      "packet": "PACKET_TYPE_PROTOCOL_VERSION",
+      "handler": "handle_protocol_version_packet"
+    },
+    {
+      "packet": "PACKET_TYPE_IMAGE_FRAME",
+      "handler": "handle_image_frame_packet"
+    },
+    {
+      "packet": "PACKET_TYPE_AUDIO_BATCH",
+      "handler": "handle_audio_batch_packet"
+    },
+    {
+      "packet": "PACKET_TYPE_AUDIO_OPUS_BATCH",
+      "handler": "handle_audio_opus_batch_packet"
+    },
+    {
+      "packet": "PACKET_TYPE_CLIENT_JOIN",
+      "handler": "handle_client_join_packet"
+    },
+    {
+      "packet": "PACKET_TYPE_CLIENT_LEAVE",
+      "handler": "handle_client_leave_packet"
+    },
+    {
+      "packet": "PACKET_TYPE_STREAM_START",
+      "handler": "handle_stream_start_packet"
+    },
+    {
+      "packet": "PACKET_TYPE_STREAM_STOP",
+      "handler": "handle_stream_stop_packet"
+    },
+    {
+      "packet": "PACKET_TYPE_CLIENT_CAPABILITIES",
+      "handler": "handle_client_capabilities_packet"
+    },
+    {
+      "packet": "PACKET_TYPE_PING",
+      "handler": "handle_ping_packet"
+    },
+    {
+      "packet": "PACKET_TYPE_PONG",
+      "handler": "handle_pong_packet"
+    },
+    {
+      "packet": "PACKET_TYPE_REMOTE_LOG",
+      "handler": "handle_remote_log_packet_from_client"
+    },
+    {
+      "packet": "PACKET_TYPE_IMAGE_FRAME_H265",
+      "handler": "handle_image_frame_h265_packet"
+    },
+    {
+      "packet": "PACKET_TYPE_IMAGE_FRAME_H264",
+      "handler": "handle_image_frame_h264_packet"
+    }
+  ]
+}
