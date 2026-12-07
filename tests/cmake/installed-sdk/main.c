@@ -8,7 +8,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#if __has_include(<ascii-chat/discovery/database.h>) ||                        \\
+#if __has_include(<ascii-chat/discovery/database.h>) ||                        \
     __has_include(<ascii-chat/otel.h>)
 #error "Implementation headers must stay out of the SDK"
 #endif
