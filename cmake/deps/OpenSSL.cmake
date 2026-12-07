@@ -13,8 +13,17 @@ set(ASCIICHAT_OPENSSL_BUILD_JOBS 4
 if(NOT ASCIICHAT_OPENSSL_BUILD_JOBS MATCHES "^[1-9][0-9]*$")
   message(FATAL_ERROR "ASCIICHAT_OPENSSL_BUILD_JOBS must be a positive integer")
 endif()
-option(ASCIICHAT_USE_SYSTEM_OPENSSL
-       "Use the host OpenSSL when it provides the required QUIC-capable API" ON)
+set(_asciichat_use_system_openssl_default ON)
+# Hosted Ubuntu runners can expose a backported QUIC symbol on OpenSSL 3.5,
+# while the ngtcp2 backend requires 3.6 or later.
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux"
+   AND "$ENV{GITHUB_ACTIONS}" STREQUAL "true")
+  set(_asciichat_use_system_openssl_default OFF)
+endif()
+option(
+  ASCIICHAT_USE_SYSTEM_OPENSSL
+  "Use the host OpenSSL when it provides the required QUIC-capable API"
+  ${_asciichat_use_system_openssl_default})
 
 include(CheckSymbolExists)
 include(CMakePushCheckState)

@@ -774,12 +774,13 @@ if(BUILD_TESTS)
     target_link_options(unit_tests PRIVATE --coverage)
   endif()
   set(_catch2_test_dll_paths "${CMAKE_BINARY_DIR}/bin")
-  if(DEFINED ASCIICHAT_DEPS_CACHE_DIR)
-    list(
-      APPEND _catch2_test_dll_paths
-      "${ASCIICHAT_DEPS_CACHE_DIR}/quic-ngtcp2/lib"
-      "${ASCIICHAT_DEPS_CACHE_DIR}/quic-ngtcp2/crypto/ossl"
-      "${ASCIICHAT_DEPS_CACHE_DIR}/quic-nghttp3/lib")
+  if(WIN32)
+    foreach(_runtime IN ITEMS asciichat-ngtcp2 asciichat-ngtcp2-crypto
+            asciichat-nghttp3)
+      if(TARGET ${_runtime})
+        list(APPEND _catch2_test_dll_paths "$<TARGET_FILE_DIR:${_runtime}>")
+      endif()
+    endforeach()
   endif()
   if(DEFINED VCPKG_INSTALLED_DIR AND DEFINED VCPKG_TARGET_TRIPLET)
     list(APPEND _catch2_test_dll_paths

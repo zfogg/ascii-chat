@@ -141,3 +141,21 @@ if(source MATCHES "getoptwin[.]h")
   string(REPLACE "#include \"getoptwin.h\"\n" "" source "${source}")
   file(WRITE "${path}" "${source}")
 endif()
+
+# libc++ does not supply these C library declarations through other headers.
+foreach(relative_path IN ITEMS src/common/file-utils.cpp src/lib/crypto/mem.h)
+  set(path "${RNP_SOURCE_DIR}/${relative_path}")
+  file(READ "${path}" source)
+  if(NOT source MATCHES "#include <cstdlib>")
+    string(FIND "${source}" "#include" first_include)
+    if(first_include LESS 0)
+      message(
+        FATAL_ERROR "Cannot add RNP's cstdlib include to ${relative_path}")
+    endif()
+    string(SUBSTRING "${source}" 0 ${first_include} before_includes)
+    string(SUBSTRING "${source}" ${first_include} -1 after_includes)
+    file(WRITE "${path}"
+         "${before_includes}#include <cstdlib>\n${after_includes}"
+    )
+  endif()
+endforeach()
