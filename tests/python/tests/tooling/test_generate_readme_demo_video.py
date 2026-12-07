@@ -17,6 +17,7 @@ SCRIPT = (
     Path(__file__).resolve().parents[4] / "scripts" / "generate-readme-demo-video.py"
 )
 SPEC = importlib.util.spec_from_file_location("readme_demo", SCRIPT)
+assert SPEC is not None and SPEC.loader is not None
 demo = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = demo
 SPEC.loader.exec_module(demo)
@@ -784,6 +785,7 @@ class ReadmeDemoTests(unittest.TestCase):
             box = ImageChops.difference(
                 image, Image.new("RGB", image.size, "#0c0c0c")
             ).getbbox()
+            assert box is not None
             self.assertGreaterEqual((height - box[3]) * min(1, 838 / width), 80)
             self.assertGreater(box[1], height // 2)
 
@@ -799,7 +801,9 @@ class ReadmeDemoTests(unittest.TestCase):
         self.assertEqual([c["name"] for c in evidence["main"]], ["intro", "outro"])
         self.assertEqual(evidence["outro_capture"], "intro")
         self.assertEqual(evidence["main"][-1]["end"], 9)
-        self.assertAlmostEqual(evidence["main"][-1]["start"], 5.4)
+        start = evidence["main"][-1]["start"]
+        assert isinstance(start, (float, int))
+        self.assertAlmostEqual(start, 5.4)
 
     def test_legacy_capture_migration_keeps_binary_and_grid_validation(self):
         current = {
