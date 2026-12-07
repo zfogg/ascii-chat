@@ -45,6 +45,11 @@
       "deploy/package-managers/brand.sh",
       "deploy/package-managers/homebrew/ascii-chat.rb.tmpl",
       "deploy/package-managers/winget/ascii-chat.locale.en-US.yaml.tmpl"
+    ],
+    "deployment": [
+      "deploy/mcp/ascii-chat/config.toml",
+      "deploy/mcp/caddy/Caddyfile",
+      "deploy/mcp/egress/egress-guard"
     ]
   }
 }

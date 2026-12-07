@@ -8,6 +8,7 @@ import json
 import pathlib
 import subprocess
 import tempfile
+import tomllib
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
@@ -143,8 +144,11 @@ def main():
         raise RuntimeError(f"Expected 413 for oversized request, got {response.status}")
     response.read()
     conn.close()
+    config_path = pathlib.Path(__file__).with_name("ascii-chat") / "config.toml"
+    with config_path.open("rb") as config_file:
+        backend_port = tomllib.load(config_file)["network"]["port"]
     for index, target in enumerate(
-        ("http://127.0.0.1:27228/", "http://169.254.169.254/"), 3
+        (f"http://127.0.0.1:{backend_port}/", "http://169.254.169.254/"), 3
     ):
         result = call(
             base,

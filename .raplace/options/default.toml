@@ -65,7 +65,6 @@ OPT_LOG_TEMPLATE_DEFAULT_DEBUG = { string = "[%color(*, %H):%color(*, %M):%color
 OPT_LOG_TEMPLATE_DEFAULT_RELEASE = { string = "[%color(*, %H):%color(*, %M):%color(*, %S).%color(*, %ms)] [%color(*, %level_aligned)] %colored_message" }
 OPT_MATRIX_RAIN_DEFAULT = { value = false }
 OPT_MAX_CLIENTS_DEFAULT = { value = 9 }
-OPT_MCP_HTTP_ORIGIN_DEFAULT = { string = "https://mcp.ascii-chat.com" }
 OPT_MCP_TRANSPORT_DEFAULT = { string = "stdio" }
 OPT_MEDIA_FROM_STDIN_DEFAULT = { value = false }
 OPT_MEDIA_LOOP_DEFAULT = { value = false }
