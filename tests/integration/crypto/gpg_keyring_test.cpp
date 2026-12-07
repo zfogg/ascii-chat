@@ -132,13 +132,16 @@ struct TestAgent {
     REQUIRE(endpoint.size() < sizeof(address.sun_path));
     std::memcpy(address.sun_path, endpoint.c_str(), endpoint.size() + 1);
 #endif
-    listener = socket_create("test_gpg_agent", address.sin_family, SOCK_STREAM, 0);
+    listener =
+        socket_create("test_gpg_agent", address.sin_family, SOCK_STREAM, 0);
     REQUIRE(listener != INVALID_SOCKET_VALUE);
-    REQUIRE(socket_bind(listener, reinterpret_cast<const sockaddr *>(&address), sizeof(address)) == 0);
+    REQUIRE(socket_bind(listener, reinterpret_cast<const sockaddr *>(&address),
+                        sizeof(address)) == 0);
     REQUIRE(socket_listen(listener, 1) == 0);
 #ifdef _WIN32
     socklen_t size = sizeof(address);
-    REQUIRE(socket_getsockname(listener, reinterpret_cast<sockaddr *>(&address), &size) == 0);
+    REQUIRE(socket_getsockname(listener, reinterpret_cast<sockaddr *>(&address),
+                               &size) == 0);
     std::ofstream file(endpoint, std::ios::binary);
     file << ntohs(address.sin_port) << "\n0123456789abcdef";
     REQUIRE(file.good());
@@ -149,7 +152,8 @@ struct TestAgent {
     pollfd pending{listener, POLLIN, 0};
     if (socket_poll(&pending, 1, 5'000'000'000LL) <= 0)
       return {};
-    socket_t peer = socket_accept(listener, nullptr, nullptr, "test_gpg_agent_peer");
+    socket_t peer =
+        socket_accept(listener, nullptr, nullptr, "test_gpg_agent_peer");
     if (peer == INVALID_SOCKET_VALUE)
       return {};
     socket_set_timeout(peer, 5'000'000'000ULL);
@@ -226,7 +230,9 @@ struct ScopedRegistryHome {
 #endif
 } // namespace
 
-TEST_CASE_METHOD(NoGpg, "GnuPG agent receives this session's Pinentry settings without gpg", "[gpg_keyring][integration]") {
+TEST_CASE_METHOD(
+    NoGpg, "GnuPG agent receives this session's Pinentry settings without gpg",
+    "[gpg_keyring][integration]") {
   TestAgent server;
   server.open();
   agent.set(server.endpoint.c_str());
@@ -249,7 +255,8 @@ TEST_CASE_METHOD(NoGpg, "GnuPG agent receives this session's Pinentry settings w
     tty.set("/dev/pts/42\nPKSIGN");
     invalid = true;
   }
-  auto exchange = std::async(std::launch::async, [&server] { return server.transcript(); });
+  auto exchange =
+      std::async(std::launch::async, [&server] { return server.transcript(); });
   const auto connection = gpg_agent_connect();
   if (connection >= 0)
     gpg_agent_disconnect(connection);
@@ -263,8 +270,11 @@ TEST_CASE_METHOD(NoGpg, "GnuPG agent receives this session's Pinentry settings w
   REQUIRE(connection >= 0);
   CHECK(std::ranges::find(lines, "OPTION ttyname=/dev/pts/42") != lines.end());
   CHECK(std::ranges::find(lines, "OPTION display=:17") != lines.end());
-  CHECK(std::ranges::find(lines, "OPTION putenv=WAYLAND_DISPLAY=wayland-42") != lines.end());
-  CHECK(std::ranges::find(lines, "OPTION pinentry-user-data=literal spaces % and =") != lines.end());
+  CHECK(std::ranges::find(lines, "OPTION putenv=WAYLAND_DISPLAY=wayland-42") !=
+        lines.end());
+  CHECK(std::ranges::find(lines,
+                          "OPTION pinentry-user-data=literal spaces % and =") !=
+        lines.end());
   CHECK(std::ranges::find(lines, "OPTION lc-ctype=C") != lines.end());
   CHECK(std::ranges::find(lines, "OPTION lc-messages=C") != lines.end());
 }
