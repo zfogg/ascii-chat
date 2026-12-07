@@ -81,9 +81,12 @@ RAPLACE_MODULE := deps/raplace/cmake/Raplace.cmake
 $(RAPLACE_MODULE):
 	@git submodule update --init -- deps/raplace
 
-.PHONY: templates templates-native templates-deployment
+.PHONY: templates templates-native templates-deployment templates-docker
 templates: $(RAPLACE_MODULE)
 	@env MAKEFLAGS= $(CMAKE) -DBUILD_DIR="$(BUILD_DIR)" -DPACKAGE_DIR=deps/raplace -P "$(RAPLACE_MODULE)"
+
+templates-docker: $(RAPLACE_MODULE)
+	@env MAKEFLAGS= $(CMAKE) -DBUILD_DIR="$(BUILD_DIR)" -DPACKAGE_DIR=deps/raplace -DSCOPE=docker -P "$(RAPLACE_MODULE)"
 
 templates-deployment: $(RAPLACE_MODULE)
 	@env MAKEFLAGS= $(CMAKE) -DBUILD_DIR="$(BUILD_DIR)" -DPACKAGE_DIR=deps/raplace -DSCOPE=deployment -P "$(RAPLACE_MODULE)"

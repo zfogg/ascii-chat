@@ -9,6 +9,10 @@ on:
       - "lib/**"
       - "include/**"
       - "cmake/**"
+      - ".raplace/**"
+      - "template/**"
+      - "deploy/crypto/discovery-ssh-ed25519.pub"
+      - "Makefile"
       - "deps/**"
       - "vcpkg-overlay/**"
       - "Dockerfile*"
@@ -56,6 +60,13 @@ jobs:
           tag=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*')
           echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
 
+      - name: Render release Dockerfile
+        id: templates
+        run: |
+          make templates-docker
+          description=$(sed -n 's/^LABEL org.opencontainers.image.description=//p' docker/release.dockerfile | jq -er .)
+          printf 'description=%s\n' "$description" >> "$GITHUB_OUTPUT"
+
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
 
@@ -81,7 +92,7 @@ jobs:
             type=ref,event=pr
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
-            org.opencontainers.image.description=Video chat in your terminal
+            org.opencontainers.image.description=${{ steps.templates.outputs.description }}
             org.opencontainers.image.licenses=MIT
 
       - name: Build and push Docker image

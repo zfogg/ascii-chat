@@ -50,6 +50,10 @@
       "deploy/mcp/ascii-chat/config.toml",
       "deploy/mcp/caddy/Caddyfile",
       "deploy/mcp/egress/egress-guard"
+    ],
+    "docker": [
+      "docker/Dockerfile",
+      "docker/release.dockerfile"
     ]
   }
 }
