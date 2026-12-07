@@ -123,19 +123,18 @@ struct TestAgent {
     directory = location;
     endpoint = (location / "S.gpg-agent").string();
 #ifdef _WIN32
+    constexpr int family = AF_INET;
     sockaddr_in address{};
-    address.sin_family = AF_INET;
+    address.sin_family = family;
     address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
 #else
+    constexpr int family = AF_UNIX;
     sockaddr_un address{};
-    address.sun_family = AF_UNIX;
+    address.sun_family = family;
     REQUIRE(endpoint.size() < sizeof(address.sun_path));
     std::memcpy(address.sun_path, endpoint.c_str(), endpoint.size() + 1);
 #endif
-    listener =
-        socket_create("test_gpg_agent",
-                      reinterpret_cast<const sockaddr *>(&address)->sa_family,
-                      SOCK_STREAM, 0);
+    listener = socket_create("test_gpg_agent", family, SOCK_STREAM, 0);
     REQUIRE(listener != INVALID_SOCKET_VALUE);
     REQUIRE(socket_bind(listener, reinterpret_cast<const sockaddr *>(&address),
                         sizeof(address)) == 0);
