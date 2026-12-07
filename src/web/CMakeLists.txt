@@ -77,6 +77,10 @@ if(NOT ASCIICHAT_DEPS_CACHE_ROOT)
       CACHE PATH "Dependency cache root" FORCE)
 endif()
 
+if(EMSCRIPTEN)
+  add_subdirectory(captions EXCLUDE_FROM_ALL)
+endif()
+
 # Standalone and parent-driven builds use the repository dependency cache.
 if(NOT WEB_DEPS_CACHE_DIR
    OR WEB_DEPS_CACHE_DIR MATCHES "[/\\\\]_deps[/\\\\]legacy[/\\\\]")

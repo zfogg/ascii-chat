@@ -4,7 +4,9 @@ set -euo pipefail
 readonly repo=zfogg/ascii-chat tag=build-tools release_id=267457303
 readonly release_url="https://github.com/$repo/releases/tag/$tag"
 readonly -a names=(ascii-chat-web-mirror.js ascii-chat-web-mirror.wasm
-	ascii-chat-web-client.js ascii-chat-web-client.wasm ascii-chat-web-manifest.json)
+	ascii-chat-web-client.js ascii-chat-web-client.wasm
+	ascii-chat-web-caption-web.mjs ascii-chat-web-caption-web.wasm
+	ascii-chat-web-manifest.json)
 
 usage() {
 	cat <<EOF
@@ -14,7 +16,7 @@ Usage:
   $0 --update [--cmake-args 'DEFINITIONS'] [--build-dir DIR]
 
 Install once into $release_url (the full GitHub URL is accepted).
-Update replaces only existing website WASM assets and skips identical assets.
+Update skips identical assets and can add the caption module to an existing set.
 The Release build directory defaults to build_release, relative to the repo root.
 Pass quoted CMake -D definitions via --cmake-args.
 EOF
@@ -94,7 +96,7 @@ for name in "${names[@]}"; do
 	entry=$(awk -F '\t' -v name="$name" '$1 == name' <<<"$initial")
 	if [[ $mode == install ]]; then
 		[[ -z $entry ]] || die "$name already exists; install requires an unused asset set"
-	else
+	elif [[ -n $entry || $name != ascii-chat-web-caption-web.* ]]; then
 		[[ $(cut -f3 <<<"$entry") == uploaded ]] || die "$name is missing or incomplete; update requires every asset"
 	fi
 done
@@ -103,7 +105,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 cmake --preset release -B "$build_dir" "${cmake_args[@]}" -DBUILD_WEB=ON
 tr -d '\r' <"$build_dir/web/CMakeCache.txt" | grep -x 'CMAKE_BUILD_TYPE:STRING=Release' >/dev/null ||
 	die "$build_dir/web must be configured as Release"
-cmake --build "$build_dir" --target mirror-web client-web
+cmake --build "$build_dir" --target mirror-web client-web caption-web
 
 stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT
@@ -130,7 +132,9 @@ for name in "${uploads[@]}"; do
 		latest=$(release_inventory)
 		[[ $(awk -F '\t' -v name="$name" '$1 == name' <<<"$latest") == "$(awk -F '\t' -v name="$name" '$1 == name' <<<"$initial")" ]] ||
 			die "$name changed during the upload"
-		flags+=(--clobber)
+		if awk -F '\t' -v name="$name" '$1 == name {found=1} END {exit !found}' <<<"$initial"; then
+			flags+=(--clobber)
+		fi
 	fi
 	gh release upload "$tag" --repo "github.com/$repo" "${flags[@]}" "$stage/$name"
 done

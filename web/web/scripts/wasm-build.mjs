@@ -15,7 +15,16 @@ if (stagingRelease && (!releaseBuild || !releaseStage)) {
 }
 const output = stagingRelease ? resolve(releaseStage) : resolve(app, "src/wasm/dist");
 const publicOutput = resolve(app, "public/wasm");
-const files = ["mirror.js", "mirror.wasm", "client.js", "client.wasm"];
+const coreFiles = ["mirror.js", "mirror.wasm", "client.js", "client.wasm"];
+const captionFiles = ["caption-web.mjs", "caption-web.wasm"];
+function artifactFiles(has) {
+  const included = captionFiles.filter(has);
+  if (included.length !== 0 && included.length !== captionFiles.length) {
+    throw new Error("Caption WASM requires both the JavaScript loader and the WASM module.");
+  }
+  return [...coreFiles, ...included];
+}
+let files = coreFiles;
 const releaseBase = "https://github.com/zfogg/ascii-chat/releases/download/build-tools";
 const typeOutput = resolve(repo, "web/packages/shared/src/wasm/generated");
 const types = ["mirror-bindings.d.ts", "client-bindings.d.ts"];
@@ -245,8 +254,10 @@ if (mode === "--download-release" || (mode === "--prepare" && process.env.VERCEL
     return Buffer.from(await response.arrayBuffer());
   }
   const manifest = await download("manifest.json");
+  const metadata = JSON.parse(manifest.toString("utf8"));
+  files = artifactFiles((file) => Object.hasOwn(metadata.files, file));
   const artifacts = new Map(await Promise.all(files.map(async (file) => [file, await download(file)])));
-  verifyPrebuilt(JSON.parse(manifest.toString("utf8")), (file) => artifacts.get(file));
+  verifyPrebuilt(metadata, (file) => artifacts.get(file));
   mkdirSync(output, { recursive: true });
   for (const [file, bytes] of artifacts) writeFileSync(resolve(output, file), bytes);
   writeFileSync(manifestPath, manifest);
@@ -257,14 +268,16 @@ if (mode === "--download-release" || (mode === "--prepare" && process.env.VERCEL
   if (!existsSync(manifestPath)) {
     throw new Error("Prebuilt WASM requires a manifest from a successful WASM build.");
   }
-  verifyPrebuilt(JSON.parse(readFileSync(manifestPath, "utf8")), (file) => readFileSync(resolve(output, file)));
+  const metadata = JSON.parse(readFileSync(manifestPath, "utf8"));
+  files = artifactFiles((file) => Object.hasOwn(metadata.files, file));
+  verifyPrebuilt(metadata, (file) => readFileSync(resolve(output, file)));
 } else {
   const artifactDirectory = stagingRelease ? releaseBuild : process.env.ASCII_CHAT_WASM_ARTIFACT_DIR;
   const build = resolve(repo, process.env.ASCII_CHAT_WASM_BUILD_DIR || "build");
   if (!artifactDirectory) {
     execFileSync(
       "cmake",
-      ["--build", build, "--target", "mirror-web", "client-web"],
+      ["--build", build, "--target", "mirror-web", "client-web", "caption-web"],
       {
         stdio: "inherit",
       },
@@ -275,6 +288,7 @@ if (mode === "--download-release" || (mode === "--prepare" && process.env.VERCEL
     : existsSync(resolve(build, "client.wasm"))
     ? build
     : resolve(build, "web");
+  files = artifactFiles((file) => existsSync(resolve(source, file)));
   const versionHeader = readFileSync(
     resolve(source, "generated/ascii-chat/version.h"),
     "utf8",

@@ -12,8 +12,10 @@ import {
 import { AsciiRenderer as AsciiCanvas } from "ascii-chat/react";
 import { useLayoutEffect } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { attachMediaCaptions } from "../captions/mediaAudio";
 import type { BinarySettingsConfig } from "../components";
 import { AsciiChatWebHead } from "../components/AsciiChatWebHead";
+import { CaptionControls } from "../components/CaptionControls";
 import { MediaAudioControls } from "../components/MediaAudioControls";
 import { ModeHeader } from "../components/ModeHeader";
 import { PageLayout } from "../components/PageLayout";
@@ -21,6 +23,7 @@ import { RecordingControls } from "../components/RecordingControls";
 import { ScreenShareControls } from "../components/ScreenShareControls";
 import { BinarySettings } from "../components/shared/BinarySettings";
 import { useCameraFrameRate } from "../hooks/useCameraFrameRate";
+import { useCaptions } from "../hooks/useCaptions";
 import { MediaSourceType } from "../hooks/useClientLike";
 import { useClientLike } from "../hooks/useClientLike";
 import { useDisplayCapture } from "../hooks/useDisplayCapture";
@@ -117,10 +120,12 @@ export function MirrorPage() {
     firstFrameTimeRef,
   } = optionsManager;
 
+  const captions = useCaptions();
   const mediaAudio = useMediaAudio(() => ({
     localOnly: true,
     onError: (cause) => setError(cause.message),
     onMicrophoneSamples: (samples) => {
+      if (mediaSource !== MediaSourceType.FILE) captions.push(samples, 1, 48000);
       if (isWasmReady()) submitAudioVisualizationSamples(samples, "microphone");
     },
   }));
@@ -270,6 +275,28 @@ export function MirrorPage() {
     );
   }, [speakersEnabled, microphoneEnabled, screenCapture.active]);
   const fileActive = mediaSource === MediaSourceType.FILE;
+  const {
+    enabled: captionsEnabled,
+    push: pushCaptionAudio,
+    restart: restartCaptions,
+    finish: finishCaptions,
+    fail: failCaptions,
+  } = captions;
+  useEffect(() => {
+    restartCaptions();
+    const element = fileVideoRef.current;
+    if (!captionsEnabled || !fileActive || !element || fileMedia.kind !== "video") return;
+    return attachMediaCaptions(element, pushCaptionAudio, restartCaptions, finishCaptions, failCaptions);
+  }, [
+    captionsEnabled,
+    fileActive,
+    fileMedia.kind,
+    fileMedia.revision,
+    pushCaptionAudio,
+    restartCaptions,
+    finishCaptions,
+    failCaptions,
+  ]);
   const cameraFps = useCameraFrameRate(
     settings,
     setSettings,
@@ -465,6 +492,7 @@ export function MirrorPage() {
         url={`${SITES.WEB}/mirror`}
       />
       <PageLayout
+        captions={<CaptionControls {...captions} available={fileActive || microphoneEnabled} />}
         loading={!wasmInitialized}
         loadingError={wasmError}
         videoRef={videoRef}
