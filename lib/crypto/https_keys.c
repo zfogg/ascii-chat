@@ -500,9 +500,12 @@ asciichat_error_t parse_gpg_keys_from_response(const char *response_text,
     if (rnp_locate_key(ffi, "fingerprint", fingerprint, &primary) || !primary ||
         rnp_key_is_primary(primary, &is_primary) || !is_primary)
       continue;
-    if (!openpgp_signing_key(primary) &&
-        (rnp_key_get_default_key(primary, "sign", 0, &signer) ||
-         !openpgp_signing_key(signer)))
+    // RNP's default signing-key lookup requires secret material. Remote
+    // certificates only carry public keys, including their signing subkeys.
+    asciichat_errno_scope_t selection = errno_scope_begin();
+    rc = openpgp_find_key(ffi, fingerprint, false, &signer);
+    errno_scope_end(selection, ASCIICHAT_ERRNO_DISMISSED);
+    if (rc != ASCIICHAT_OK)
       continue;
 
     uint8_t *encoded = NULL;
