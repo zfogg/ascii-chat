@@ -189,7 +189,6 @@ function sourceHash() {
     "include",
     "cmake",
     "template/ascii-chat",
-    "template/raplace",
   ]) {
     walk(resolve(repo, directory));
   }
@@ -197,7 +196,14 @@ function sourceHash() {
     .filter((entry) => entry.isFile() && entry.name.endsWith(".toml"))
     .map((entry) => ".raplace/" + entry.name)
     .sort();
-  for (const file of [".gitmodules", "CMakeLists.txt", ".raplace/cmake.json", ...config]) {
+  for (const file of [
+    ".gitmodules",
+    "CMakeLists.txt",
+    ".raplace/cmake.json",
+    "template/brand.cmake.j2",
+    "template/service.cmake.j2",
+    ...config,
+  ]) {
     digest.update(file);
     digest.update(
       readFileSync(resolve(repo, file), "utf8").replaceAll("\r\n", "\n"),

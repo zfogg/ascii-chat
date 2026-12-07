@@ -15,9 +15,9 @@
  * @{
  */
 
+#include <ascii-chat/options/help.inc>
 #include <options/registry/common.h>
 #include <options/registry/metadata.h>
-#include <raplace/help.inc>
 
 #include <limits.h>
 #include <options/parsers.h>

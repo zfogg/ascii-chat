@@ -308,6 +308,12 @@
  * `generated/ascii-chat/version.h` file alongside any externally supplied
  * WASM build artifacts.
  *
+ * Raplace writes its cache and generated files beneath the CMake build tree
+ * selected with `-B` or a preset's `binaryDir`. For example, a build configured
+ * with `-B build-debug` includes `build-debug/raplace/generated/brand.cmake`
+ * and `build-debug/raplace/generated/service.cmake`. Each build tree has its
+ * own copies and cache, even when they share a source checkout.
+ *
  * Three cached Raplace commands in `cmake/install/version.toml.in` supply
  * the application description, library tag, and protocol tag. Build target
  * `generate_version` checks HEAD, relevant tag refs, and tracked dirty state.

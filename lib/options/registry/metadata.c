@@ -21,8 +21,8 @@
 #include <ascii-chat/video/ascii/palette.h>
 #include <libplatform/terminal.h>
 
-#include <raplace/enum.inc>
-#include <raplace/text.inc>
+#include <ascii-chat/options/enum.inc>
+#include <ascii-chat/options/text.inc>
 
 const char *g_compression_examples[] = {"1", "3", "9", NULL};
 const char *g_fps_examples[] = {"0", "30", "60", "144", NULL};

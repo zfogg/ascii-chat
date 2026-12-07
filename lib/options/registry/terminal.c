@@ -15,10 +15,10 @@
  * @{
  */
 
+#include <ascii-chat/options/help.inc>
 #include <ascii-chat/tui/too_small.h>
 #include <options/registry/common.h>
 #include <options/registry/metadata.h>
-#include <raplace/help.inc>
 
 #include <options/parsers.h>
 

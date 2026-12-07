@@ -115,8 +115,8 @@ if(NOT ASCIICHAT_FORMAT_ONLY)
     EXECUTABLE_VARIABLE
     ASCIICHAT_RAPLACE_HOST
     INCLUDE_OUTPUT_DIR)
-  include("${ASCIICHAT_OPTION_OUTPUT}/raplace/service.cmake")
-  include("${ASCIICHAT_OPTION_OUTPUT}/raplace/brand.cmake")
+  include("${ASCIICHAT_OPTION_OUTPUT}/service.cmake")
+  include("${ASCIICHAT_OPTION_OUTPUT}/brand.cmake")
 endif()
 include(${CMAKE_SOURCE_DIR}/cmake/ProjectConstants.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/init/Init.cmake)

@@ -2,19 +2,19 @@
   "outputs": [
     "ascii-chat/options/value.h",
     "ascii-chat/options/service.h",
-    "raplace/enum.inc",
-    "raplace/help.inc",
-    "raplace/text.inc",
-    "raplace/service.cmake",
+    "ascii-chat/options/enum.inc",
+    "ascii-chat/options/help.inc",
+    "ascii-chat/options/text.inc",
+    "service.cmake",
     "docs/topics/acds.dox",
     "ascii-chat/brand.h",
-    "raplace/brand.cmake"
+    "brand.cmake"
   ],
   "configureDepends": [
     ".raplace/service.toml",
-    "template/raplace/service.cmake.j2",
+    "template/service.cmake.j2",
     ".raplace/brand.toml",
-    "template/raplace/brand.cmake.j2"
+    "template/brand.cmake.j2"
   ],
   "snapshots": {
     "web": [

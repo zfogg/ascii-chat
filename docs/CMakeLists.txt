@@ -54,7 +54,7 @@ raplace_configure_templates(
   ASCIICHAT_RAPLACE_HOST
   INCLUDE_OUTPUT_DIR)
 
-include("${ASCIICHAT_OPTION_OUTPUT}/raplace/brand.cmake")
+include("${ASCIICHAT_OPTION_OUTPUT}/brand.cmake")
 
 find_package(Doxygen REQUIRED)
 find_package(Git QUIET)
