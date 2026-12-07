@@ -67,6 +67,7 @@
 // Application callbacks for library integration
 #include <ascii-chat/app_callbacks.h>
 #ifdef ASCIICHAT_ENABLE_WHISPER
+#include "caption_export.h"
 #include "captions.h"
 #endif
 
@@ -1365,6 +1366,20 @@ static int run_application(int argc, char *argv[]) {
     return otel_result;
   }
 #ifdef ASCIICHAT_ENABLE_WHISPER
+  const bool export_captions = opts->render_captions[0] != '\0';
+  char caption_recording[OPTIONS_BUFF_SIZE];
+  char caption_model[OPTIONS_BUFF_SIZE];
+  char caption_language[sizeof(opts->caption_language)];
+  if (export_captions) {
+    if (strcmp(opts->render_captions, "sidecar") != 0)
+      return SET_ERRNO(ERROR_INVALID_PARAM, "Expected --render-captions=sidecar");
+    asciichat_error_t check = caption_export_preflight(opts->render_file);
+    if (check != ASCIICHAT_OK)
+      return check;
+    SAFE_STRNCPY(caption_recording, opts->render_file, sizeof(caption_recording));
+    SAFE_STRNCPY(caption_model, opts->caption_model, sizeof(caption_model));
+    SAFE_STRNCPY(caption_language, opts->caption_language, sizeof(caption_language));
+  }
   if (opts->detected_mode == MODE_CLIENT || opts->detected_mode == MODE_DISCOVERY ||
       opts->detected_mode == MODE_MIRROR) {
     if (!native_captions_init(opts->caption_model, opts->caption_language,
@@ -1372,12 +1387,15 @@ static int run_application(int argc, char *argv[]) {
       return SET_ERRNO(ERROR_INIT, "Could not prepare live captions");
   }
 #else
-  if (opts->captions_enabled || opts->caption_model[0])
+  if (opts->captions_enabled || opts->caption_model[0] || opts->render_captions[0])
     return SET_ERRNO(ERROR_NOT_SUPPORTED, "This build does not include Whisper captions");
 #endif
   int exit_code = mode->entry_point();
 #ifdef ASCIICHAT_ENABLE_WHISPER
   native_captions_destroy();
+  if (exit_code == ASCIICHAT_OK && export_captions)
+    exit_code = caption_export_recording(caption_recording, caption_model,
+                                         caption_language);
 #endif
   asciichat_error_t requested_exit = errno_exit_code();
   if (requested_exit != ASCIICHAT_OK)

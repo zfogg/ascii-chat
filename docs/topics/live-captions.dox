@@ -4,7 +4,7 @@
  *
  * This design proposes optional, on-device speech captions for calls, mirror
  * sessions, and media playback. It also specifies how to time captions for
- * recordings. This page also describes the native preview and the open export and browser work.
+ * recordings. This page describes the native preview and the browser design.
  *
  * @section live_captions_preview Native preview
  *
@@ -104,15 +104,16 @@
  *
  * @section live_captions_recording Recording and FFmpeg
  *
- * Keep the live toggle independent of recorded subtitles. Offer a timed
- * SRT sidecar for named video exports first. Transcribe the audio the
- * recorder actually encodes, including the local mic, media, and remote
- * call audio selected for that recording. Map each cue to the recording
- * sample clock and first-frame epoch. Speech that ends before a pause
- * should be finalized with its original timestamps. A media seek changes
- * input time while the recording timeline advances monotonically. Drain
- * the last cue at EOF and allow a finite export to finish transcription
- * after capture ends rather than discard speech to keep up with playback.
+ * The live toggle is independent of recorded subtitles. Pass
+ * `--render-captions=sidecar` with `--render-file session.mp4` to write
+ * `session.srt`. After the video is finalized, the native exporter reads the
+ * muxed audio with FFmpeg and transcribes it with longer Whisper windows.
+ * That audio contains the mic, media, and remote call audio selected for the
+ * recording. Cue times follow the recorded audio clock. Caption confirmation
+ * latency, playback pauses and source seeks do not shift the export clock.
+ * The exporter checks the subtitle destination before recording and publishes
+ * without replacing an existing subtitle file. Named MP4, MOV, WebM, and AVI
+ * outputs are supported.
  *
  * A selectable subtitle track can be added in a final muxing pass for
  * supported containers. Burn-in needs delayed frames or a second pass

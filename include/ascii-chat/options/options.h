@@ -1423,6 +1423,7 @@ typedef struct options_state {
   // Render-to-file options
   // ============================================================================
   char render_file[OPTIONS_BUFF_SIZE]; ///< Output file path (e.g. output.mp4)
+  char render_captions[16]; ///< Optional subtitle sidecar mode for a video recording
 #ifndef __EMSCRIPTEN__
   bool render_kitty; ///< Display a snapshot with Kitty graphics
 #endif
