@@ -1,11 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+usage() { printf 'Usage: %s OPENPGP_KEY_ID MACOS_SHA256_PREFIX\n\nUpdate the README with two 16-digit uppercase hexadecimal signing fingerprints.\n' "$0"; }
+if [[ ${1:-} == -h || ${1:-} == --help ]]; then
+	usage
+	exit 0
+fi
+
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 pgp=deploy/crypto/release-signing-openpgp-ed25519.asc
 macos=deploy/crypto/macos-installer-signing-x509-rsa.pem
-[[ "${1:-}" =~ ^[0-9A-F]{16}$ && "${2:-}" =~ ^[0-9A-F]{16}$ ]] || {
-	echo "Usage: $0 OPENPGP_KEY_ID MACOS_SHA256_PREFIX" >&2
+[[ $# == 2 && "${1:-}" =~ ^[0-9A-F]{16}$ && "${2:-}" =~ ^[0-9A-F]{16}$ ]] || {
+	usage >&2
 	exit 2
 }
 
