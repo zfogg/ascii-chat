@@ -23,6 +23,33 @@
  * JSON objects and YAML mappings. A setting under `[terminal]` in TOML goes
  * inside the `terminal` object or mapping in JSON or YAML.
  *
+ * @subsection config_modes Settings for one mode
+ *
+ * Prefix a section with a mode name to apply its settings only in that mode.
+ * The supported names are `server`, `client`, `mirror`, `discovery`,
+ * `discovery-service`, `mcp-server`, and `api-server`. Use `discovery` for
+ * the mode selected when no explicit mode is given.
+ *
+ * @code{.toml}
+ * [network]
+ * port = 27224
+ *
+ * [discovery-service.network]
+ * port = 28225
+ * @endcode
+ *
+ * The discovery service uses port 28225 in this example. Other modes that
+ * support the port option use 27224. A file can contain only
+ * `[discovery-service.network]` to leave other modes at their defaults.
+ * In JSON, nest the same section as
+ * `{"discovery-service": {"network": {"port": 28225}}}`. In YAML, use
+ * nested mappings with the same keys.
+ *
+ * Within a file, each setting in the selected mode takes precedence over the
+ * corresponding shared setting. The existing precedence between files still
+ * applies, followed by environment variables and command-line options.
+ * A generated template leaves the runtime defaults for each mode in effect.
+ *
  * @subsection config_toml_format File Format
  *
  * **Complete example configuration**:

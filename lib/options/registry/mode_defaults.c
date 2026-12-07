@@ -15,6 +15,7 @@
  * @{
  */
 
+#include <libflags/explicit.h>
 #include <libplatform/system.h>
 #include <options/options.h>
 #include <options/registry/common.h>
@@ -213,7 +214,8 @@ void apply_mode_specific_defaults(options_t *opts) {
 
   // Apply port default based on mode
   const int *mode_port = (const int *)get_default_port(opts->detected_mode);
-  if (mode_port && opts->detected_mode != MODE_MCP_SERVER &&
+  if (mode_port && !flags_explicit_state_was_set("port") &&
+      opts->detected_mode != MODE_MCP_SERVER &&
       opts->detected_mode != MODE_API_SERVER) {
     // Only update if still at a generic default (27224 or 27225)
     if (opts->port == OPT_PORT_INT_DEFAULT ||
@@ -222,23 +224,16 @@ void apply_mode_specific_defaults(options_t *opts) {
     }
   }
 
-  // Apply websocket-port default based on mode
-  const int *mode_websocket_port =
-      (const int *)get_default_websocket_port(opts->detected_mode);
-  if (mode_websocket_port) {
-    // Only update if still at a generic default (27226 or 27227)
-    if (opts->websocket_port == OPT_WEBSOCKET_PORT_SERVER_DEFAULT ||
-        opts->websocket_port == OPT_WEBSOCKET_PORT_ACDS_DEFAULT) {
-      opts->websocket_port = *mode_websocket_port;
-    }
-  }
-
-  // If TLS cert+key are provided and websocket-port was not explicitly set,
-  // default to 443 (standard HTTPS/WSS port) instead of the mode default.
-  if (opts->tls_cert[0] != '\0' && opts->tls_key[0] != '\0') {
-    if (opts->websocket_port == OPT_WEBSOCKET_PORT_SERVER_DEFAULT ||
-        opts->websocket_port == OPT_WEBSOCKET_PORT_ACDS_DEFAULT) {
+  if (!flags_explicit_state_was_set("websocket-port") &&
+      (opts->websocket_port == OPT_WEBSOCKET_PORT_SERVER_DEFAULT ||
+       opts->websocket_port == OPT_WEBSOCKET_PORT_ACDS_DEFAULT)) {
+    // TLS listeners default to the standard HTTPS/WSS port.
+    if (opts->tls_cert[0] != '\0' && opts->tls_key[0] != '\0') {
       opts->websocket_port = 443;
+    } else {
+      const int *mode_websocket_port =
+          (const int *)get_default_websocket_port(opts->detected_mode);
+      opts->websocket_port = *mode_websocket_port;
     }
   }
 }

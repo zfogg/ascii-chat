@@ -38,6 +38,7 @@
 #include <options/enums.h>
 #include <options/options.h>
 #include <options/rcu.h>
+#include <options/registry/mode_defaults.h>
 #include <options/registry/registry.h>
 #include <options/validation.h>
 #include <util/string.h>
@@ -116,7 +117,8 @@ static bool config_write_template(FILE *output,
   if (fputs("# ascii-chat configuration file\n"
             "# Leave entries commented to use the runtime defaults for your "
             "mode.\n"
-            "# Uncomment and edit the settings you want to override.\n",
+            "# Uncomment and edit the settings you want to override.\n"
+            "# For a single mode, prefix the section, e.g. [server.network].\n",
             output) == EOF)
     return false;
 
@@ -389,9 +391,11 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode,
   SAFE_STRNCPY(previous_transport, opts->mcp_transport,
                sizeof(previous_transport));
   flags_config_format_t format = flags_config_format_from_path(config_path);
-  const bool loaded = flags_config_load(
+  const mode_descriptor_t *mode = get_mode_descriptor(detected_mode);
+  const bool loaded = flags_config_load_scoped(
       context, config_path,
-      format == FLAGS_CONFIG_AUTO ? FLAGS_CONFIG_TOML : format);
+      format == FLAGS_CONFIG_AUTO ? FLAGS_CONFIG_TOML : format,
+      mode ? mode->name : NULL);
   if (!opts->mcp_transport[0])
     SAFE_STRNCPY(opts->mcp_transport, previous_transport,
                  sizeof(opts->mcp_transport));
