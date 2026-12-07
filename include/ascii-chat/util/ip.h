@@ -47,6 +47,7 @@
  * @date October 2025
  */
 
+#include <libplatform/api.h>
 #include <ascii-chat/api.h>
 #include <libplatform/socket.h>
 
@@ -288,7 +289,7 @@ ASCIICHAT_API int parse_address_with_optional_port(const char *input, char *addr
  *
  * @ingroup util
  */
-ASCIICHAT_API asciichat_error_t format_ip_address(int family, const struct sockaddr *addr,
+PLATFORM_API asciichat_error_t format_ip_address(int family, const struct sockaddr *addr,
                                     char *output, size_t output_size);
 
 /** Convert an unbracketed numeric IPv4 or IPv6 address and port to a socket

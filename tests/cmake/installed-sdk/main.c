@@ -20,7 +20,14 @@ static bool check_rendering(const char *path) {
     return false;
   }
 
-  const image_t *image = session_capture_read_frame(capture);
+  // File decoding runs on the prefetch thread.
+  const image_t *image = NULL;
+  for (int attempt = 0; attempt < 60 && !image; ++attempt) {
+    image = session_capture_read_frame(capture);
+    if (!image) {
+      session_capture_sleep_for_fps(capture);
+    }
+  }
   const ascii_render_options_t options = {.kind = ASCII_RENDERER_LUMINANCE, .color = ASCII_COLOR_NONE, .palette = " .:-=+*#%@"};
   char *text = image ? ascii_render_image(image, &options) : NULL;
   bool rendered = text && *text;

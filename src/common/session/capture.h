@@ -240,13 +240,13 @@ ASCIICHAT_API void session_capture_destroy(session_capture_ctx_t *ctx);
 /**
  * @brief Read the next video frame from the capture source
  * @param ctx Capture context (must not be NULL)
- * @return Pointer to image frame, or NULL on error/end
+ * @return Pointer to an image frame, or NULL while waiting, on error, or at end of input.
  *
  * Reads the next video frame from the media source. The returned image
  * is owned by the media source and should NOT be freed by the caller.
  *
  * @note Frame is valid until next call or context destruction.
- * @note Check session_capture_at_end() to distinguish error from EOF.
+ * @note Check session_capture_at_end() for EOF. File decoding can initially return NULL while the decoder prefetches frames.
  *
  * @ingroup session
  */
