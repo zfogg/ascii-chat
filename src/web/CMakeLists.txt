@@ -160,6 +160,7 @@ set(WEB_SRC_MIRROR ${CMAKE_CURRENT_SOURCE_DIR}/main_wasm.c
 # Application-specific browser adapters complement the shared libplatform
 # target.
 set(PLATFORM_SRC
+    ${DEPS_ROOT}/ascii-chat-deps/libplatform/lib/keyboard.c
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/filesystem.c
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/init.c
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/string.c
