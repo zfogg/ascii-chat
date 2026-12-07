@@ -26,11 +26,12 @@ def main():
     print(f"Artifacts: {work}", flush=True)
     command = [
         str(args.binary.resolve()),
+        "--check-update=false",
         "mirror",
         "--test-pattern",
         "--snapshot",
         "--snapshot-delay",
-        "0",
+        "1" if args.matrix else "0",
         "--width",
         "50",
         "--height",
@@ -54,9 +55,8 @@ def main():
                 f"{image.width} × {image.height}, mean RGB "
                 + ", ".join(f"{channel:.1f}" for channel in means)
             )
-            if sum(means) / len(means) < 10 or (
-                colors is not None and len(colors) <= 1
-            ):
+            dark = max(means) < 5 if args.matrix else sum(means) / len(means) < 10
+            if dark or (colors is not None and len(colors) <= 1):
                 raise ValueError("render is too dark or consists of one color")
         return 0
     except (OSError, ValueError, subprocess.SubprocessError) as error:
