@@ -393,7 +393,6 @@ static bool options_command_mode(const char *name, asciichat_mode_t *mode) {
       {"client", MODE_CLIENT},
       {"mirror", MODE_MIRROR},
       {"discovery-service", MODE_DISCOVERY_SERVICE},
-      {"discovery", MODE_DISCOVERY},
       {"mcp-server", MODE_MCP_SERVER},
       {"api-server", MODE_API_SERVER},
   };
@@ -407,10 +406,13 @@ static bool options_command_mode(const char *name, asciichat_mode_t *mode) {
   return false;
 }
 
+static void show_command_help(char **argv, int help_index);
+
 static asciichat_error_t options_detect_mode(int argc, char **argv,
                                              asciichat_mode_t *out_mode,
                                              char *out_session_string,
-                                             int *out_mode_index) {
+                                             int *out_mode_index,
+                                             int help_index) {
   if (out_mode == NULL || out_mode_index == NULL) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Output parameters must not be NULL");
   }
@@ -430,6 +432,8 @@ static asciichat_error_t options_detect_mode(int argc, char **argv,
   flags_command_t *mirror = flags_command_create(root, "mirror", "mirror mode");
   flags_command_t *discovery_service =
       flags_command_create(root, "discovery-service", "discovery service mode");
+  // Register default-mode options and recognize the reserved word for a
+  // diagnostic.
   flags_command_t *discovery =
       flags_command_create(root, "discovery", "discovery mode");
   flags_command_t *mcp_server =
@@ -488,6 +492,19 @@ static asciichat_error_t options_detect_mode(int argc, char **argv,
     flags_schema_builder_destroy(schema_builder);
     flags_command_destroy(root);
     return SET_ERRNO(ERROR_USAGE, "Unable to resolve command");
+  }
+  if (resolution.command_index >= 0 && resolution.command == discovery) {
+    flags_schema_builder_destroy(schema_builder);
+    flags_command_destroy(root);
+    return SET_ERRNO(
+        ERROR_USAGE,
+        "Run 'ascii-chat' without a subcommand to start discovery mode.");
+  }
+  if (help_index >= 0) {
+    flags_schema_builder_destroy(schema_builder);
+    flags_command_destroy(root);
+    show_command_help(argv, help_index);
+    return ASCIICHAT_OK;
   }
   flags_context_t *command_context =
       flags_create(flags_schema_builder_schema(schema_builder), NULL, 0);
@@ -1182,42 +1199,26 @@ asciichat_error_t options_extract_seed(int *argc, char **argv) {
   return ASCIICHAT_OK;
 }
 
-static void handle_help_option(int argc, char **argv) {
-  // FIRST: Scan entire argv for --help (special case - works before OR after
-  // mode)
+static int find_help_option(int argc, char **argv) {
   for (int i = 1; i < argc; i++) {
-    if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
-      // Scan backwards to find if a mode was specified before --help
-      asciichat_mode_t help_mode =
-          MODE_DISCOVERY; // Default to discovery mode (binary-level help)
-      for (int j = i - 1; j >= 1; j--) {
-        if (argv[j][0] != '-') {
-          if (strcmp(argv[j], "server") == 0) {
-            help_mode = MODE_SERVER;
-          } else if (strcmp(argv[j], "client") == 0) {
-            help_mode = MODE_CLIENT;
-          } else if (strcmp(argv[j], "mirror") == 0) {
-            help_mode = MODE_MIRROR;
-          } else if (strcmp(argv[j], "mcp-server") == 0) {
-            help_mode = MODE_MCP_SERVER;
-          } else if (strcmp(argv[j], "api-server") == 0) {
-            help_mode = MODE_API_SERVER;
-          } else if (strcmp(argv[j], "discovery-service") == 0) {
-            help_mode = MODE_DISCOVERY_SERVICE;
-          } else if (strcmp(argv[j], "discovery") == 0) {
-            help_mode = MODE_DISCOVERY;
-          }
-          break; // Found first non-flag argument
-        }
-      }
+    if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0)
+      return i;
+  }
+  return -1;
+}
 
-      // Show help for the detected mode (or binary-level if no mode)
-      usage(stdout, help_mode);
-      fflush(NULL);
-      asciichat_coverage_flush();
-      _Exit(0);
+static void show_command_help(char **argv, int help_index) {
+  asciichat_mode_t help_mode = MODE_DISCOVERY;
+  for (int i = help_index - 1; i >= 1; i--) {
+    if (argv[i][0] != '-') {
+      options_command_mode(argv[i], &help_mode);
+      break;
     }
   }
+  usage(stdout, help_mode);
+  fflush(NULL);
+  asciichat_coverage_flush();
+  _Exit(0);
 }
 
 static asciichat_error_t scan_binary_actions(int argc, char **argv,
@@ -2576,7 +2577,15 @@ asciichat_error_t options_init(int argc, char **argv) {
   // Discover binary actions before mode parsing so help and early exits need no
   // media setup.
   actions_defer(ACTION_NONE, NULL);
-  handle_help_option(argc, argv);
+  asciichat_mode_t detected_mode = MODE_DISCOVERY;
+  char detected_session_string[SESSION_STRING_BUFFER_SIZE] = {0};
+  int mode_index = -1;
+  int help_index = find_help_option(argc, argv);
+  if (help_index >= 0) {
+    return options_detect_mode(argc, argv, &detected_mode,
+                               detected_session_string, &mode_index,
+                               help_index);
+  }
   binary_actions_t actions = {0};
   result = scan_binary_actions(argc, argv, &actions);
   if (result != ASCIICHAT_OK) {
@@ -2585,9 +2594,6 @@ asciichat_error_t options_init(int argc, char **argv) {
   log_dev("options_init: binary actions scanned");
   memory_report_set_quiet(actions.has_action);
 
-  asciichat_mode_t detected_mode = MODE_DISCOVERY;
-  char detected_session_string[SESSION_STRING_BUFFER_SIZE] = {0};
-  int mode_index = -1;
   if (actions.show_version || actions.create_config || actions.create_manpage) {
     // Binary actions do not have a session mode. Avoid treating an optional
     // output path as a positional mode before the action is dispatched.
@@ -2595,7 +2601,7 @@ asciichat_error_t options_init(int argc, char **argv) {
     mode_index = -1;
   } else {
     result = options_detect_mode(argc, argv, &detected_mode,
-                                 detected_session_string, &mode_index);
+                                 detected_session_string, &mode_index, -1);
     if (result != ASCIICHAT_OK) {
       return result;
     }
