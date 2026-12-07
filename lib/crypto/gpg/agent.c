@@ -160,8 +160,8 @@ static socket_t connect_agent_path(const char *path) {
   return socket;
 }
 
-#ifndef _WIN32
-static void gnupg_socket_suffix(const char *home, char suffix[27]) {
+static void gnupg_socket_suffix(const char *home, size_t hash_bytes,
+                                char suffix[27]) {
   static const char alphabet[] = "ybndrfg8ejkmcpqxot1uwisza345h769";
   uint8_t hash[SHA1_DIGEST_LENGTH];
   SHA1_CTX sha;
@@ -174,15 +174,72 @@ static void gnupg_socket_suffix(const char *home, char suffix[27]) {
   unsigned bits = 0;
   unsigned value = 0;
   size_t position = 2;
-  for (size_t index = 0; index < 15; index++) {
+  for (size_t index = 0; index < hash_bytes; index++) {
     value = (value << 8) | hash[index];
     bits += 8;
     while (bits >= 5) {
       bits -= 5;
       suffix[position++] = alphabet[(value >> bits) & 31];
     }
+    value &= (1U << bits) - 1;
   }
   suffix[position] = '\0';
+}
+
+#ifdef _WIN32
+static bool normalize_windows_agent_home(const char *home, char *normalized) {
+  wchar_t wide[PLATFORM_MAX_PATH_LENGTH];
+  wchar_t absolute[PLATFORM_MAX_PATH_LENGTH];
+  if (!MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, home, -1, wide,
+                           PLATFORM_MAX_PATH_LENGTH))
+    return false;
+  DWORD length =
+      GetFullPathNameW(wide, PLATFORM_MAX_PATH_LENGTH, absolute, NULL);
+  if (!length || length >= PLATFORM_MAX_PATH_LENGTH ||
+      !WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, absolute, -1,
+                           normalized, PLATFORM_MAX_PATH_LENGTH, NULL, NULL))
+    return false;
+  for (char *c = normalized; *c; ++c) {
+    if (*c == '\\')
+      *c = '/';
+    else if (*c >= 'A' && *c <= 'Z')
+      *c = (char)(*c - 'A' + 'a');
+  }
+  size_t size = strlen(normalized);
+  while (size > 3 && normalized[size - 1] == '/')
+    normalized[--size] = '\0';
+  return true;
+}
+
+static socket_t connect_windows_agent_runtime(const char *home) {
+  const char *roaming = SAFE_GETENV("APPDATA");
+  char normalized[PLATFORM_MAX_PATH_LENGTH];
+  if (!normalize_windows_agent_home(home, normalized))
+    return INVALID_SOCKET_VALUE;
+
+  char default_home[PLATFORM_MAX_PATH_LENGTH];
+  char normalized_default[PLATFORM_MAX_PATH_LENGTH];
+  int len = roaming ? safe_snprintf(default_home, sizeof(default_home),
+                                    "%s/gnupg", roaming)
+                    : -1;
+  bool use_default =
+      len >= 0 && (size_t)len < sizeof(default_home) &&
+      normalize_windows_agent_home(default_home, normalized_default) &&
+      strcmp(normalized, normalized_default) == 0;
+
+  char subdir[27] = "";
+  // Match GnuPG's ten-byte hash of the normalized Windows home path.
+  if (!use_default)
+    gnupg_socket_suffix(normalized, 10, subdir);
+  const char *local = SAFE_GETENV("LOCALAPPDATA");
+  if (!local || !*local)
+    return INVALID_SOCKET_VALUE;
+  char path[PLATFORM_MAX_PATH_LENGTH];
+  len = safe_snprintf(path, sizeof(path), "%s/gnupg/%s%sS.gpg-agent", local,
+                      subdir, *subdir ? "/" : "");
+  if (len < 0 || (size_t)len >= sizeof(path))
+    return INVALID_SOCKET_VALUE;
+  return connect_agent_path(path);
 }
 #endif
 
@@ -200,12 +257,15 @@ intptr_t gpg_agent_connect(void) {
     if (n >= 0 && (size_t)n < sizeof(path))
       pipe = connect_agent_path(path);
 
-#ifndef _WIN32
+#ifdef _WIN32
+    if (pipe == INVALID_SOCKET_VALUE)
+      pipe = connect_windows_agent_runtime(home);
+#else
     if (pipe == INVALID_SOCKET_VALUE) {
       char canonical[PLATFORM_MAX_PATH_LENGTH];
       const char *resolved = realpath(home, canonical);
       char suffix[27];
-      gnupg_socket_suffix(resolved ? resolved : home, suffix);
+      gnupg_socket_suffix(resolved ? resolved : home, 15, suffix);
       char run[64];
       safe_snprintf(run, sizeof(run), "/run/user/%lu", (unsigned long)getuid());
       char alt_run[64];
