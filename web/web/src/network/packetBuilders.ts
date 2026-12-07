@@ -1,20 +1,25 @@
-import { colorFilterValues, paletteTypes } from "@ascii-chat/shared/wasm/options";
+import {
+  AUDIO_CODEC_CAP_ALL,
+  colorFilterValues,
+  paletteTypes,
+  VIDEO_CODEC_CAP_RGBA,
+} from "@ascii-chat/shared/wasm/options";
+export {
+  AUDIO_CAP_STEREO,
+  AUDIO_CODEC_CAP_ALL,
+  AUDIO_CODEC_CAP_OPUS,
+  AUDIO_CODEC_CAP_RAW,
+  VIDEO_CODEC_CAP_H264,
+  VIDEO_CODEC_CAP_H265,
+  VIDEO_CODEC_CAP_RGBA,
+} from "@ascii-chat/shared/wasm/options";
+
 export const CAPABILITIES_PACKET_SIZE = 168; // Includes codec capabilities (added 8 bytes)
 export const STREAM_TYPE_VIDEO = 0x01;
 export const STREAM_TYPE_AUDIO = 0x02;
 
-// Codec capability bitmasks (must match include/ascii-chat/media/codecs.h)
-export const VIDEO_CODEC_CAP_RGBA = 1 << 0; // Bit 0: RGBA support
-export const VIDEO_CODEC_CAP_H264 = 1 << 3; // Bit 2 is reserved for JPEG.
-export const VIDEO_CODEC_CAP_H265 = 1 << 1; // Bit 1: H.265/HEVC support
-
 // HEVC is added per session only after probing the actual encoder configuration.
 export const VIDEO_CODEC_CAP_SUPPORTED = VIDEO_CODEC_CAP_RGBA;
-
-export const AUDIO_CODEC_CAP_RAW = 1 << 0; // Bit 0: Raw PCM support
-export const AUDIO_CODEC_CAP_OPUS = 1 << 1; // Bit 1: Opus support
-export const AUDIO_CAP_STEREO = 1 << 8;
-export const AUDIO_CODEC_CAP_ALL = AUDIO_CODEC_CAP_RAW | AUDIO_CODEC_CAP_OPUS | AUDIO_CAP_STEREO;
 const TERM_CAP_MATRIX_RAIN = 0x0020;
 
 export type BrowserColorMode = "auto" | "none" | "16" | "256" | "truecolor";

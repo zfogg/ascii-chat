@@ -11,6 +11,7 @@ import {
 } from "./catalog";
 
 export * from "./catalog";
+export * from "./codecs";
 
 /** The glyph renderer's default atlas covers printable ASCII, from space to tilde. */
 export const defaultGlyphPalette = Array.from({ length: 95 }, (_, index) => String.fromCharCode(index + 32)).join("");

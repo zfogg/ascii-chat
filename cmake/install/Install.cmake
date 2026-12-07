@@ -1778,6 +1778,8 @@ install(
   "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/options/mode.h"
   DESTINATION include/ascii-chat/options
   COMPONENT Development)
+install(FILES "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/media/codec-values.h"
+  DESTINATION include/ascii-chat/media COMPONENT Development)
 install(
   FILES "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/brand.h"
   DESTINATION include/ascii-chat
