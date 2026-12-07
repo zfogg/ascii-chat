@@ -1,0 +1,57 @@
+#include <ascii-chat/audio/caption_agreement.h>
+#include <catch2/catch_test_macros.hpp>
+
+TEST_CASE("Live captions commit only an agreed prefix", "[audio][captions]") {
+  caption_agreement_t state{};
+  const caption_unit_t first[] = {
+      {100, 400, "We", "we"},
+      {420, 630, " need"},
+      {640, 900, " tea"},
+  };
+  const caption_unit_t second[] = {
+      {110, 410, "we", "we"},
+      {450, 650, " need"},
+      {660, 900, " three"},
+      {910, 1130, " tickets"},
+  };
+  const caption_unit_t third[] = {
+      {115, 415, "We", "we"}, {430, 640, " need"}, {670, 870, " three"}, {900, 1160, " tickets"}, {1170, 1450, " today"},
+  };
+
+  CHECK(caption_agreement_update(&state, first, 3, 1000, false).count == 0);
+  CHECK(caption_agreement_update(&state, first, 3, 1000, false).count == 0);
+
+  auto commit = caption_agreement_update(&state, second, 4, 1250, false);
+  REQUIRE(commit.first == 0);
+  REQUIRE(commit.count == 2);
+
+  commit = caption_agreement_update(&state, third, 5, 1500, false);
+  REQUIRE(commit.first == 2);
+  REQUIRE(commit.count == 2);
+
+  commit = caption_agreement_update(&state, third, 5, 1500, true);
+  REQUIRE(commit.first == 4);
+  REQUIRE(commit.count == 1);
+  CHECK(caption_agreement_update(&state, third, 5, 1500, true).count == 0);
+}
+
+TEST_CASE("Caption agreement uses audio position and rejects stale windows", "[audio][captions]") {
+  caption_agreement_t state{};
+  const caption_unit_t early[] = {{100, 300, " yes"}};
+  const caption_unit_t late[] = {{600, 800, " yes"}};
+
+  CHECK(caption_agreement_update(&state, early, 1, 450, false).count == 0);
+  CHECK(caption_agreement_update(&state, late, 1, 900, false).count == 0);
+  CHECK(caption_agreement_update(&state, early, 1, 500, true).count == 0);
+  CHECK(caption_agreement_update(&state, late, 1, 1000, false).count == 1);
+}
+
+TEST_CASE("Caption agreement supports units without word spaces", "[audio][captions]") {
+  caption_agreement_t state{};
+  const caption_unit_t first[] = {{100, 250, "你好"}};
+  const caption_unit_t second[] = {{115, 260, "你好"}, {270, 430, "世界"}};
+
+  CHECK(caption_agreement_update(&state, first, 1, 400, false).count == 0);
+  CHECK(caption_agreement_update(&state, second, 2, 550, false).count == 1);
+  CHECK(caption_agreement_update(&state, second, 2, 550, true).count == 1);
+}
