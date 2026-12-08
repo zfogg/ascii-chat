@@ -207,6 +207,8 @@ options_config_t *options_preset_unified(const char *program_name,
       b, OPTION_MODE_MCP_SERVER,
       "--transport http --address 127.0.0.1 --port 27228",
       "Local MCP tools over Streamable HTTP", false);
+  options_builder_add_usage(b, "api-server", NULL, true,
+                            "Start the HTTP image-to-ASCII API");
   options_builder_add_usage(b, "server", "[bind-address] [bind-address]", true,
                             "Start server (can specify 0-2 bind addresses, one "
                             "IPv4 and the other IPv6)");

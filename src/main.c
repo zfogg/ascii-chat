@@ -711,7 +711,7 @@ static int run_application(int argc, char *argv[]) {
     }
   }
   bool help_requested = false;
-  for (int i = 1; i < argc; ++i)
+  for (int i = 1; i < argc && strcmp(argv[i], "--") != 0; ++i)
     if (!strcmp(argv[i], "--help") || !strcmp(argv[i], "-h"))
       help_requested = true;
   mcp_mode_early =
@@ -723,7 +723,7 @@ static int run_application(int argc, char *argv[]) {
   bool mcp_stdio = mcp_mode_early;
 
   // Show cursor early in case a previous session crashed with it hidden.
-  if (!mcp_stdio && platform_isatty(STDOUT_FILENO))
+  if (!help_requested && !mcp_stdio && platform_isatty(STDOUT_FILENO))
     (void)ui_controller_write(STDOUT_FILENO, "\033[?25h", 6);
 
   options_init_terminal_defaults(argc, argv);

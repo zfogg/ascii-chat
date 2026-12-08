@@ -217,13 +217,20 @@
  * ./ascii-chat --help
  * ./ascii-chat server --help
  * ./ascii-chat client --help
+ * ./ascii-chat --color=false --utf8=false --help
+ * ./ascii-chat mirror --color=true --utf8=true --help
  * @endcode
  *
  * **Help Output**:
- * - Lists all available options
- * - Shows default values
- * - Provides usage examples
- * - Displays mode-specific options
+ * Help includes usage examples, positional arguments, and grouped options
+ * with inline defaults where available and a section explaining environment
+ * variables. Top-level
+ * help lists the commands and shows options for starting or joining a session.
+ * A command's help shows the options that apply to that command.
+ *
+ * Help follows the terminal's color and UTF-8 capabilities by default.
+ * Use `--color=true` or `--color=false` to control ANSI colors and
+ * `--utf8=true` or `--utf8=false` to control Unicode decoration independently.
  *
  * @see @ref topic_config "Configuration" for configuration files and precedence
  * @see options.h
