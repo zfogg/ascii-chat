@@ -2311,12 +2311,14 @@ asciichat_error_t ffmpeg_decoder_seek_to_timestamp(ffmpeg_decoder_t *decoder,
     avcodec_flush_buffers(decoder->subtitles->codec);
     decoder->subtitles->count = 0;
     if (decoder->subtitles->external) {
+      media_subtitles_t *state = decoder->subtitles;
       int64_t subtitle_target = target_ts;
       if (decoder->format_ctx->start_time != AV_NOPTS_VALUE)
         subtitle_target -= decoder->format_ctx->start_time;
-      const int seek = av_seek_frame(decoder->subtitles->external, -1,
-                                     subtitle_target < 0 ? 0 : subtitle_target, AVSEEK_FLAG_BACKWARD);
-      decoder->subtitles->external_eof = seek < 0;
+      const AVRational time_base = state->external->streams[state->stream_index]->time_base;
+      const int64_t cue_timestamp = av_rescale_q(subtitle_target, AV_TIME_BASE_Q, time_base);
+      state->external_eof = avformat_seek_file(state->external, state->stream_index,
+                                              INT64_MIN, cue_timestamp, INT64_MAX, 0) < 0;
     }
     decoder->subtitles->prefetched[0] = '\0';
     decoder->subtitles->presented[0] = '\0';
