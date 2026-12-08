@@ -61,8 +61,6 @@ export class CaptionSession {
     if (bounded.length !== samples.length || this.queuedSeconds + duration > captionBacklogSeconds) {
       this.queue = [];
       this.queuedSeconds = 0;
-      this.textBeforeGap = this.confirmedText;
-      this.epoch++;
       this.reset = true;
     }
     this.queue.push({ samples: bounded.slice(), channels, rate });
@@ -90,6 +88,9 @@ export class CaptionSession {
         }
       }
       this.queuedSeconds = Math.max(0, this.queuedSeconds - samples / first.channels / first.rate);
+      // Carry forward words confirmed by the in-flight batch before resetting
+      // the worker's audio history for the gap.
+      if (this.reset) this.textBeforeGap = this.confirmedText;
       this.busy = true;
       this.send({
         type: "audio",
