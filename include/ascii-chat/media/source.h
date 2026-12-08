@@ -459,6 +459,9 @@ double media_source_get_duration(media_source_t *source);
  */
 double media_source_get_position(media_source_t *source);
 
+/** Return true for a selected text track, including between its cues. */
+bool media_source_video_subtitle(media_source_t *source, char *text, size_t capacity);
+
 /**
  * @brief Get video frame rate in frames per second
  * @param source Media source (must not be NULL)

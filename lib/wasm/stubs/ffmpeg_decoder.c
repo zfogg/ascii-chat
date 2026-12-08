@@ -367,3 +367,17 @@ double ffmpeg_decoder_get_video_fps(ffmpeg_decoder_t *decoder) {
 #endif // __EMSCRIPTEN__
 
 // clang-format on
+
+bool ffmpeg_decoder_select_subtitles(ffmpeg_decoder_t *decoder, const char *language) {
+  (void)decoder;
+  (void)language;
+  return false;
+}
+
+bool ffmpeg_decoder_video_subtitle(ffmpeg_decoder_t *decoder, char *text, size_t capacity) {
+  (void)decoder;
+  if (capacity) {
+    text[0] = '\0';
+  }
+  return false;
+}

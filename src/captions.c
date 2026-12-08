@@ -31,13 +31,14 @@ typedef struct {
   cond_t changed;
   platform_thread_t thread;
   bool started;
-  _Atomic bool ready, enabled, stopping, lost_audio;
+  _Atomic bool ready, enabled, stopping, lost_audio, media_track;
   _Atomic uint64_t generation;
   float queue[SOURCE_QUEUE_SAMPLES];
   size_t read, count;
   char model[OPTIONS_BUFF_SIZE];
   char language[32];
   char text[SNAPSHOT_BYTES];
+  char media_text[SNAPSHOT_BYTES];
 } native_caption_worker_t;
 
 typedef struct {
@@ -50,7 +51,7 @@ static static_mutex_t snapshot_mutex = STATIC_MUTEX_INIT;
 
 static int model_cancelled(void *unused) {
   (void)unused;
-  return !atomic_load(&worker.enabled) || atomic_load(&worker.stopping);
+  return !atomic_load(&worker.enabled) || atomic_load(&worker.stopping) || atomic_load(&worker.media_track);
 }
 
 static bool caption_cancelled(void *context) {
@@ -98,7 +99,7 @@ static void set_caption_status(const char *text) {
 
 static bool worker_read(float *block, uint64_t *generation, bool *catch_up) {
   mutex_lock(&worker.mutex);
-  while (!atomic_load(&worker.stopping) && (!atomic_load(&worker.enabled) || worker.count < SOURCE_FRAME_SAMPLES))
+  while (!atomic_load(&worker.stopping) && (!atomic_load(&worker.enabled) || atomic_load(&worker.media_track) || worker.count < SOURCE_FRAME_SAMPLES))
     cond_wait(&worker.changed, &worker.mutex);
   if (atomic_load(&worker.stopping)) {
     mutex_unlock(&worker.mutex);
@@ -214,6 +215,8 @@ bool native_captions_init(const char *model, const char *language, bool enabled)
   atomic_store(&worker.stopping, false);
   atomic_store(&worker.enabled, enabled);
   atomic_store(&worker.lost_audio, false);
+  atomic_store(&worker.media_track, false);
+  worker.media_text[0] = '\0';
   reset_locked();
   worker.started = false;
   caption_whisper_suppress_console_logging();
@@ -269,14 +272,38 @@ void native_captions_reset(void) {
   ui_controller_redraw();
 }
 
+void native_captions_media_text(const char *cue) {
+  if (!atomic_load(&worker.ready))
+    return;
+  const bool track = cue != NULL;
+  const bool track_changed = track != atomic_load(&worker.media_track);
+  if (track_changed) {
+    mutex_lock(&worker.mutex);
+    atomic_store(&worker.media_track, track);
+    reset_locked();
+    cond_signal(&worker.changed);
+    mutex_unlock(&worker.mutex);
+  }
+  if (track || track_changed) {
+    static_mutex_lock_named(&snapshot_mutex, "media caption text");
+    const char *text = cue ? cue : "";
+    const bool changed = strcmp(worker.media_text, text) != 0;
+    if (changed)
+      SAFE_STRNCPY(worker.media_text, text, sizeof(worker.media_text));
+    static_mutex_unlock(&snapshot_mutex);
+    if (track_changed || changed)
+      ui_controller_redraw();
+  }
+}
+
 void native_captions_submit(const float *samples, size_t count) {
-  if (!atomic_load(&worker.ready) || !atomic_load(&worker.enabled) || !samples || !count || count % AUDIO_CHANNELS != 0)
+  if (!atomic_load(&worker.ready) || !atomic_load(&worker.enabled) || atomic_load(&worker.media_track) || !samples || !count || count % AUDIO_CHANNELS != 0)
     return;
   if (mutex_trylock(&worker.mutex) != 0) {
     atomic_store(&worker.lost_audio, true);
     return;
   }
-  if (!atomic_load(&worker.enabled))
+  if (!atomic_load(&worker.enabled) || atomic_load(&worker.media_track))
     goto unlock;
   if (count > SOURCE_QUEUE_SAMPLES) {
     samples += count - SOURCE_QUEUE_SAMPLES;
@@ -302,7 +329,8 @@ bool native_captions_snapshot(char *buffer, size_t capacity) {
   static_mutex_lock_named(&snapshot_mutex, "captions snapshot");
   const bool available = atomic_load(&worker.ready) && atomic_load(&worker.enabled);
   if (available) {
-    SAFE_STRNCPY(buffer, worker.text[0] ? worker.text : "Captions: listening", capacity);
+    SAFE_STRNCPY(buffer, atomic_load(&worker.media_track) ? worker.media_text :
+                        worker.text[0] ? worker.text : "Captions: listening", capacity);
   }
   static_mutex_unlock(&snapshot_mutex);
   return available;

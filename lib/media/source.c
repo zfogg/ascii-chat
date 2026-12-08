@@ -15,6 +15,7 @@
 #include <ascii-chat/otel.h>
 #include <ascii-chat/tui/notice.h>
 
+#include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/audio/audio.h>
 #include <ascii-chat/common/buffer_sizes.h>
@@ -440,6 +441,13 @@ media_source_t *media_source_create_interruptible(media_source_type_t type,
       source->audio_decoder = audio;
     }
 
+    const app_callbacks_t *callbacks = app_callbacks_get();
+    if (GET_OPTION(detected_mode) == MODE_MIRROR && callbacks &&
+        callbacks->captions_media_text &&
+        ffmpeg_decoder_has_video(source->video_decoder)) {
+      ffmpeg_decoder_select_subtitles(source->video_decoder,
+                                      GET_OPTION(caption_language));
+    }
     // Start prefetch after choosing the decoder that actually contains video.
     asciichat_errno_scope_t prefetch_scope = errno_scope_begin();
     asciichat_error_t prefetch_err =
@@ -1149,6 +1157,10 @@ double media_source_get_position(media_source_t *source) {
   default:
     return -1.0;
   }
+}
+
+bool media_source_video_subtitle(media_source_t *source, char *text, size_t capacity) {
+  return ffmpeg_decoder_video_subtitle(source ? source->video_decoder : NULL, text, capacity);
 }
 
 double media_source_get_video_fps(media_source_t *source) {

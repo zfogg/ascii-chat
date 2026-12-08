@@ -15,6 +15,8 @@ void native_captions_destroy(void);
 bool native_captions_toggle(void);
 /** Drop pending work on reconnect, seek, or source change. */
 void native_captions_reset(void);
+/** NULL switches the display back to speech recognition. */
+void native_captions_media_text(const char *cue);
 /** Offer interleaved 48 kHz stereo samples. Called off the device callback. */
 void native_captions_submit(const float *samples, size_t count);
 /** Copy a current caption or caption status. Returns false when disabled. */

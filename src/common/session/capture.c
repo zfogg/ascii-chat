@@ -1066,6 +1066,15 @@ static image_t *capture_read_frame(session_capture_ctx_t *ctx) {
                              : ctx->empty_frame)
                       : media_source_read_video(ctx->source);
   }
+  if (GET_OPTION(detected_mode) == MODE_MIRROR) {
+    const app_callbacks_t *callbacks = app_callbacks_get();
+    if (callbacks && callbacks->captions_media_text) {
+      char subtitle[512];
+      const bool selected = is_file && !alternate &&
+                            media_source_video_subtitle(ctx->source, subtitle, sizeof(subtitle));
+      callbacks->captions_media_text(selected ? subtitle : NULL);
+    }
+  }
   if (frame && is_file && !alternate) {
     double now = (double)time_get_ns() / 1e9;
     double position = media_source_get_position(ctx->source);

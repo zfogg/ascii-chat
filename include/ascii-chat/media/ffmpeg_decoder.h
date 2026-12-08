@@ -407,6 +407,12 @@ double ffmpeg_decoder_get_duration(ffmpeg_decoder_t *decoder);
  */
 double ffmpeg_decoder_get_position(ffmpeg_decoder_t *decoder);
 
+/** Select embedded text subtitles before launching video prefetch. */
+bool ffmpeg_decoder_select_subtitles(ffmpeg_decoder_t *decoder, const char *language);
+
+/** Copy the cue for the video frame most recently handed to the consumer. */
+bool ffmpeg_decoder_video_subtitle(ffmpeg_decoder_t *decoder, char *text, size_t capacity);
+
 /** @} */
 
 ffmpeg_decoder_t *ffmpeg_decoder_create_interruptible(const char *path,

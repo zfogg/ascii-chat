@@ -1288,6 +1288,7 @@ static int run_application(int argc, char *argv[]) {
 #ifdef ASCIICHAT_ENABLE_WHISPER
       .captions_submit = native_captions_submit,
       .captions_reset = native_captions_reset,
+      .captions_media_text = native_captions_media_text,
       .captions_toggle = native_captions_toggle,
       .captions_snapshot = native_captions_snapshot,
 #endif

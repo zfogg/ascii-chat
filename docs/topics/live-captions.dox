@@ -91,9 +91,12 @@
  * yt-dlp resolves playable streams and FFmpeg decodes them. Tap the media
  * worker's existing PCM before it is mixed with the microphone, played,
  * or sent over Opus. This covers separate audio URLs, local files, and
- * direct streams without reopening the input. An existing subtitle track
- * in the desired language can bypass recognition once subtitle ingestion
- * is supported.
+ * direct streams without reopening the input. Native mirror prefers an
+ * embedded text subtitle track when a video supplies one. With automatic
+ * language selection, the player prefers a default full subtitle track.
+ * An explicit language uses only a matching track and falls back to speech
+ * recognition when that language is missing. The overlay follows the
+ * presented frame and stays blank between cues.
  *
  * Mirror uses local audio. Follow the existing auto, mic, media, and both
  * capture policies. Start the audio path on demand for captions, including
