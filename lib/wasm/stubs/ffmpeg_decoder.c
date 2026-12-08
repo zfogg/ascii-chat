@@ -381,3 +381,15 @@ bool ffmpeg_decoder_video_subtitle(ffmpeg_decoder_t *decoder, char *text, size_t
   }
   return false;
 }
+
+bool ffmpeg_decoder_select_remote_subtitles(ffmpeg_decoder_t *decoder, const char *url,
+                                            const char *format, const char *headers,
+                                            const char *cookies, const char *proxy) {
+  (void)decoder;
+  (void)url;
+  (void)format;
+  (void)headers;
+  (void)cookies;
+  (void)proxy;
+  return false;
+}

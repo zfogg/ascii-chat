@@ -176,7 +176,14 @@ int main(int argc, char **argv) {
   } else {
     fputs("{\"base\":", stdout);
     json_format(video);
-    puts(",\"formats\":null}");
+    fputs(",\"formats\":null", stdout);
+    const char *subtitle = getenv("FAKE_YTDLP_SUBTITLE");
+    if (subtitle) {
+      fputs(",\"subtitles\":{\"fr\":{\"url\":", stdout);
+      json_string(subtitle);
+      fputs(",\"ext\":\"vtt\",\"http_headers\":{\"X-Test\":\"subtitle-fixture\"}}}", stdout);
+    }
+    puts("}");
   }
   return 0;
 }

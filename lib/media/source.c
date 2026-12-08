@@ -182,6 +182,7 @@ media_source_resolve_url(const char *url, const char *yt_dlp_options,
                          size_t audio_size,
                          yt_dlp_request_options_t *video_request,
                          yt_dlp_request_options_t *audio_request,
+                         yt_dlp_subtitle_t *subtitle, const char *subtitle_language,
                          bool (*cancel)(void *), void *data) {
   ASCII_OTEL_SCOPE(MEDIA_SOURCE_RESOLVE_URL);
   if (!url || !output_url || output_size < 256 || !audio_url ||
@@ -213,9 +214,16 @@ media_source_resolve_url(const char *url, const char *yt_dlp_options,
 
   // Try yt-dlp extraction (for complex sites like YouTube, Twitch, etc.)
   asciichat_errno_scope_t extraction_scope = errno_scope_begin();
-  asciichat_error_t yt_dlp_result = yt_dlp_extract_with_options(
+  asciichat_error_t yt_dlp_result = yt_dlp_extract_with_subtitle(
       url, yt_dlp_options, output_url, output_size, audio_url, audio_size,
-      video_request, audio_request, cancel, data);
+      video_request, audio_request, subtitle_language, subtitle, cancel, data);
+  if (subtitle && yt_dlp_result == ERROR_YOUTUBE_EXTRACT_FAILED && !(cancel && cancel(data))) {
+    // An optional subtitle query must not make an otherwise playable URL fail.
+    subtitle->url[0] = '\0';
+    yt_dlp_result = yt_dlp_extract_with_options(
+        url, yt_dlp_options, output_url, output_size, audio_url, audio_size,
+        video_request, audio_request, cancel, data);
+  }
   errno_scope_end(extraction_scope, ASCIICHAT_ERRNO_HANDLED);
   if (yt_dlp_result == ASCIICHAT_OK) {
     log_debug("yt-dlp successfully extracted stream URL");
@@ -339,12 +347,17 @@ media_source_t *media_source_create_interruptible(media_source_type_t type,
     char resolved_audio_url[MEDIA_STREAM_URL_SIZE] = {0};
     yt_dlp_request_options_t video_request = {0}, audio_request = {0};
     const char *yt_dlp_options = GET_OPTION(yt_dlp_options);
+    const app_callbacks_t *callbacks = app_callbacks_get();
+    const bool caption_media = GET_OPTION(detected_mode) == MODE_MIRROR &&
+                               callbacks && callbacks->captions_media_text;
+    yt_dlp_subtitle_t subtitle = {0};
 
     log_debug("Resolving URL: %s", path);
     asciichat_error_t resolve_err = media_source_resolve_url(
         path, yt_dlp_options, resolved_url, sizeof(resolved_url),
         resolved_audio_url, sizeof(resolved_audio_url), &video_request,
-        &audio_request, cancel, data);
+        &audio_request, caption_media ? &subtitle : NULL,
+        caption_media ? GET_OPTION(caption_language) : NULL, cancel, data);
     if (resolve_err != ASCIICHAT_OK) {
       log_debug("Failed to resolve URL %s",
                 asciichat_error_format(NULL, resolve_err));
@@ -441,12 +454,13 @@ media_source_t *media_source_create_interruptible(media_source_type_t type,
       source->audio_decoder = audio;
     }
 
-    const app_callbacks_t *callbacks = app_callbacks_get();
-    if (GET_OPTION(detected_mode) == MODE_MIRROR && callbacks &&
-        callbacks->captions_media_text &&
-        ffmpeg_decoder_has_video(source->video_decoder)) {
-      ffmpeg_decoder_select_subtitles(source->video_decoder,
-                                      GET_OPTION(caption_language));
+    if (caption_media && ffmpeg_decoder_has_video(source->video_decoder) &&
+        !ffmpeg_decoder_select_subtitles(source->video_decoder, GET_OPTION(caption_language)) &&
+        subtitle.url[0]) {
+      const yt_dlp_request_options_t *request = &subtitle.request;
+      ffmpeg_decoder_select_remote_subtitles(source->video_decoder, subtitle.url, subtitle.format,
+                                             request->headers, request->cookies,
+                                             request->proxy_specified ? request->proxy : NULL);
     }
     // Start prefetch after choosing the decoder that actually contains video.
     asciichat_errno_scope_t prefetch_scope = errno_scope_begin();

@@ -61,6 +61,8 @@ typedef struct {
   char yt_dlp_options[MEDIA_YT_DLP_YT_DLP_OPTIONS_BUFFER_SIZE]; // yt-dlp
                                                                 // options used
   yt_dlp_request_options_t video_request, audio_request;
+  char subtitle_language[5];
+  yt_dlp_subtitle_t subtitle;
   time_t extracted_time; // When URL was extracted
   bool valid;            // Whether cache entry is valid
 } yt_dlp_cache_entry_t;
@@ -96,7 +98,8 @@ static bool yt_dlp_cache_get(const char *url, const char *yt_dlp_options,
                              char *output_url, size_t output_size,
                              char *audio_url, size_t audio_size,
                              yt_dlp_request_options_t *video_request,
-                             yt_dlp_request_options_t *audio_request) {
+                             yt_dlp_request_options_t *audio_request,
+                             const char *subtitle_language, yt_dlp_subtitle_t *subtitle) {
   if (!yt_dlp_cache_is_valid()) {
     return false;
   }
@@ -109,7 +112,9 @@ static bool yt_dlp_cache_get(const char *url, const char *yt_dlp_options,
   // For cache key, compare options (NULL == "" for consistency)
   const char *cached_opts = g_yt_dlp_cache.yt_dlp_options;
   const char *req_opts = yt_dlp_options ? yt_dlp_options : "";
-  if (strcmp(cached_opts, req_opts) != 0) {
+  if (strcmp(cached_opts, req_opts) != 0 ||
+      (subtitle && strcmp(g_yt_dlp_cache.subtitle_language, subtitle_language)) ||
+      (!subtitle && g_yt_dlp_cache.subtitle_language[0] && !g_yt_dlp_cache.stream_url[0])) {
     return false;
   }
 
@@ -126,6 +131,8 @@ static bool yt_dlp_cache_get(const char *url, const char *yt_dlp_options,
   audio_url[audio_size - 1] = '\0';
   *video_request = g_yt_dlp_cache.video_request;
   *audio_request = g_yt_dlp_cache.audio_request;
+  if (subtitle)
+    *subtitle = g_yt_dlp_cache.subtitle;
 
   if (url_len == 0) {
     log_debug("Using cached yt-dlp failure for URL (failed %ld seconds ago)",
@@ -146,7 +153,8 @@ static bool yt_dlp_cache_get(const char *url, const char *yt_dlp_options,
 static void yt_dlp_cache_set(const char *url, const char *yt_dlp_options,
                              const char *stream_url, const char *audio_url,
                              const yt_dlp_request_options_t *video_request,
-                             const yt_dlp_request_options_t *audio_request) {
+                             const yt_dlp_request_options_t *audio_request,
+                             const char *subtitle_language, const yt_dlp_subtitle_t *subtitle) {
   if (strlen(url) >= sizeof(g_yt_dlp_cache.url)) {
     return; // URL too long to cache
   }
@@ -183,6 +191,12 @@ static void yt_dlp_cache_set(const char *url, const char *yt_dlp_options,
 
   g_yt_dlp_cache.video_request = *video_request;
   g_yt_dlp_cache.audio_request = *audio_request;
+  SAFE_STRNCPY(g_yt_dlp_cache.subtitle_language, subtitle ? subtitle_language : "",
+               sizeof(g_yt_dlp_cache.subtitle_language));
+  if (subtitle)
+    g_yt_dlp_cache.subtitle = *subtitle;
+  else
+    g_yt_dlp_cache.subtitle.url[0] = '\0';
   g_yt_dlp_cache.extracted_time = time(NULL);
   g_yt_dlp_cache.valid = true;
 }
@@ -404,13 +418,63 @@ static bool yt_dlp_parse_request(yyjson_val *format, yyjson_val *root,
   return true;
 }
 
-asciichat_error_t
-yt_dlp_extract_with_options(const char *url, const char *yt_dlp_options,
-                            char *output_url, size_t output_size,
-                            char *audio_url, size_t audio_size,
-                            yt_dlp_request_options_t *video_request,
-                            yt_dlp_request_options_t *audio_request,
-                            bool (*cancel)(void *), void *data) {
+static bool subtitle_language_is_supported(const char *language) {
+  if (!language)
+    return false;
+  size_t length = strlen(language);
+  return !strcmp(language, "auto") ||
+         (length >= 2 && length <= 3 && strspn(language, "abcdefghijklmnopqrstuvwxyz") == length);
+}
+
+static void yt_dlp_parse_subtitle(yyjson_val *tracks,
+                                  const char *language, yt_dlp_subtitle_t *subtitle) {
+  if (!yyjson_is_obj(tracks))
+    return;
+  yyjson_obj_iter candidates = yyjson_obj_iter_with(tracks);
+  yyjson_val *key;
+  bool exact_found = false;
+  const size_t language_length = strlen(language);
+  const bool automatic = !strcmp(language, "auto");
+  while ((key = yyjson_obj_iter_next(&candidates))) {
+    const char *tag = yyjson_get_str(key);
+    const bool exact = !strcmp(tag, language);
+    if (exact_found || (!exact && subtitle->url[0]))
+      continue;
+    if (!automatic && !exact &&
+        (strncmp(tag, language, language_length) ||
+         (tag[language_length] != '-' && tag[language_length] != '_')))
+      continue;
+    yyjson_val *track = yyjson_obj_iter_get_val(key);
+    const char *format = yyjson_get_str(yt_dlp_object_get(track, "ext"));
+    yyjson_val *url_value = yt_dlp_object_get(track, "url");
+    const char *url = yyjson_get_str(url_value);
+    if (!format || (strcmp(format, "vtt") && strcmp(format, "srt")) ||
+        !url || strlen(url) != yyjson_get_len(url_value) ||
+        strlen(url) >= sizeof(subtitle->url) ||
+        (platform_strncasecmp(url, "http://", 7) && platform_strncasecmp(url, "https://", 8)) ||
+        !yt_dlp_is_stream_url(url))
+      continue;
+    yt_dlp_request_options_t request = {0};
+    request.proxy_specified = subtitle->request.proxy_specified;
+    SAFE_STRNCPY(request.proxy, subtitle->request.proxy, sizeof(request.proxy));
+    if (!yt_dlp_parse_request(track, NULL, url, &request))
+      continue;
+    subtitle->request = request;
+    SAFE_STRNCPY(subtitle->url, url, sizeof(subtitle->url));
+    SAFE_STRNCPY(subtitle->format, format, sizeof(subtitle->format));
+    exact_found = exact;
+  }
+}
+
+asciichat_error_t yt_dlp_extract_with_subtitle(
+    const char *url, const char *yt_dlp_options, char *output_url, size_t output_size,
+    char *audio_url, size_t audio_size, yt_dlp_request_options_t *video_request,
+    yt_dlp_request_options_t *audio_request, const char *subtitle_language,
+    yt_dlp_subtitle_t *subtitle, bool (*cancel)(void *), void *data) {
+  if (subtitle)
+    memset(subtitle, 0, sizeof(*subtitle));
+  if (!subtitle_language_is_supported(subtitle_language))
+    subtitle = NULL;
   if (!video_request || !audio_request)
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Missing yt-dlp request options output");
@@ -434,7 +498,7 @@ yt_dlp_extract_with_options(const char *url, const char *yt_dlp_options,
   static_mutex_lock_named(&g_yt_dlp_cache_lock, "yt_dlp_cache");
   bool cached =
       yt_dlp_cache_get(url, yt_dlp_options, output_url, output_size, audio_url,
-                       audio_size, video_request, audio_request);
+                       audio_size, video_request, audio_request, subtitle_language, subtitle);
   static_mutex_unlock(&g_yt_dlp_cache_lock);
   if (cached) {
     ascii_otel_metric(ASCII_OTEL_METRIC_YTDLP_HIT, 1);
@@ -468,7 +532,7 @@ yt_dlp_extract_with_options(const char *url, const char *yt_dlp_options,
   // A user-provided -f or --format overrides the default selector.
   if (!yt_dlp_parse_options(yt_dlp_options, option_storage,
                             sizeof(option_storage), argv, &argc,
-                            YT_DLP_MAX_ARGS - 5)) {
+                            YT_DLP_MAX_ARGS - (subtitle ? 12 : 5))) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid or too long yt-dlp options");
   }
   // Pass the explicit yt-dlp proxy to the independent FFmpeg requests.
@@ -505,16 +569,32 @@ yt_dlp_extract_with_options(const char *url, const char *yt_dlp_options,
                      "yt-dlp is not installed. Please install it with: "
                      "pip install yt-dlp (or: brew install yt-dlp on macOS)");
   }
+  char subtitle_pattern[24];
+  if (subtitle) {
+    subtitle->request.proxy_specified = video_request->proxy_specified;
+    SAFE_STRNCPY(subtitle->request.proxy, video_request->proxy, sizeof(subtitle->request.proxy));
+    argv[argc++] = "--simulate";
+    argv[argc++] = "--write-subs";
+    argv[argc++] = "--no-write-auto-subs";
+    argv[argc++] = "--sub-format";
+    argv[argc++] = "vtt/srt";
+    if (strcmp(subtitle_language, "auto")) {
+      snprintf(subtitle_pattern, sizeof(subtitle_pattern), "%s([-_].*)?", subtitle_language);
+      argv[argc++] = "--sub-langs";
+      argv[argc++] = subtitle_pattern;
+    }
+  }
   argv[argc++] = "--print";
-  argv[argc++] = "{\"base\":%(.{url,http_headers,cookies})j,\"formats\":%("
-                 "requested_formats.:.{url,http_headers,cookies}|null)j}";
+  argv[argc++] = subtitle
+      ? "{\"base\":%(.{url,http_headers,cookies})j,\"formats\":%(requested_formats.:.{url,http_headers,cookies}|null)j,"
+        "\"subtitles\":%(requested_subtitles|null)j}"
+      : "{\"base\":%(.{url,http_headers,cookies})j,\"formats\":%(requested_formats.:.{url,http_headers,cookies}|null)j}";
   argv[argc++] = "--";
   argv[argc++] = url;
   argv[argc] = NULL;
 
   // Two URLs can each occupy the full stream URL capacity, plus diagnostics.
-  char output[MEDIA_YT_DLP_FULL_OUTPUT_BUFFER_SIZE + MEDIA_STREAM_URL_SIZE] = {
-      0};
+  char output[MEDIA_YT_DLP_FULL_OUTPUT_BUFFER_SIZE + 2 * MEDIA_STREAM_URL_SIZE] = {0};
   int status = 0;
   // Interactive extractors need their prompts visible on the real terminal.
   LOG_IO_IF(!platform_isatty(STDIN_FILENO), "yt-dlp", {
@@ -527,7 +607,7 @@ yt_dlp_extract_with_options(const char *url, const char *yt_dlp_options,
   if (status != 0 || strlen(output) == sizeof(output) - 1) {
     static_mutex_lock_named(&g_yt_dlp_cache_lock, "yt_dlp_cache");
     yt_dlp_cache_set(url, yt_dlp_options, NULL, NULL, video_request,
-                     audio_request);
+                     audio_request, subtitle_language, subtitle);
     static_mutex_unlock(&g_yt_dlp_cache_lock);
     log_error("yt-dlp failed to extract streams (exit %d)", status);
     return SET_ERRNO(ERROR_YOUTUBE_EXTRACT_FAILED,
@@ -579,11 +659,13 @@ yt_dlp_extract_with_options(const char *url, const char *yt_dlp_options,
     memcpy(dest, stream, stream_length + sizeof(char));
     ++count;
   }
+  if (subtitle)
+    yt_dlp_parse_subtitle(yt_dlp_object_get(root, "subtitles"), subtitle_language, subtitle);
   yyjson_doc_free(doc);
   if (count == 0) {
     static_mutex_lock_named(&g_yt_dlp_cache_lock, "yt_dlp_cache");
     yt_dlp_cache_set(url, yt_dlp_options, NULL, NULL, video_request,
-                     audio_request);
+                     audio_request, subtitle_language, subtitle);
     static_mutex_unlock(&g_yt_dlp_cache_lock);
     log_error("yt-dlp returned no playable stream URL");
     return SET_ERRNO(ERROR_YOUTUBE_EXTRACT_FAILED,
@@ -591,10 +673,19 @@ yt_dlp_extract_with_options(const char *url, const char *yt_dlp_options,
   }
   static_mutex_lock_named(&g_yt_dlp_cache_lock, "yt_dlp_cache");
   yt_dlp_cache_set(url, yt_dlp_options, output_url, audio_url, video_request,
-                   audio_request);
+                   audio_request, subtitle_language, subtitle);
   static_mutex_unlock(&g_yt_dlp_cache_lock);
   log_debug("yt-dlp extracted %zu stream URL(s)", count);
   return ASCIICHAT_OK;
+}
+
+asciichat_error_t yt_dlp_extract_with_options(
+    const char *url, const char *yt_dlp_options, char *output_url, size_t output_size,
+    char *audio_url, size_t audio_size, yt_dlp_request_options_t *video_request,
+    yt_dlp_request_options_t *audio_request, bool (*cancel)(void *), void *data) {
+  return yt_dlp_extract_with_subtitle(url, yt_dlp_options, output_url, output_size,
+                                     audio_url, audio_size, video_request, audio_request,
+                                     NULL, NULL, cancel, data);
 }
 
 asciichat_error_t yt_dlp_extract_stream_urls_interruptible(
