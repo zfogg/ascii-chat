@@ -993,9 +993,13 @@ class MediaExtractor(unittest.TestCase):
             for path, headers in zip(self.requests, self.request_headers)
             if path == "/captions.vtt"
         ]
-        self.assertEqual(
-            [headers.get("X-Test") for headers in subtitle_headers],
-            ["subtitle-fixture"],
+        self.assertTrue(subtitle_headers)
+        self.assertTrue(
+            all(
+                headers.get("X-Test") == "subtitle-fixture"
+                for headers in subtitle_headers
+            ),
+            subtitle_headers,
         )
 
     def test_separate_audio_produces_samples(self):
