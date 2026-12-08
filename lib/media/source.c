@@ -374,13 +374,13 @@ media_source_t *media_source_create_interruptible(media_source_type_t type,
     log_debug("Using resolved URL for playback");
 
     // Store original URL for potential re-extraction if needed
-    source->original_youtube_url = platform_strdup(path);
+    SAFE_STRDUP(source->original_youtube_url, path);
     if (!source->original_youtube_url) {
       log_warn("Failed to cache original URL");
     }
 
     // Cache file path for potential reopen on loop
-    source->file_path = platform_strdup(effective_path);
+    SAFE_STRDUP(source->file_path, effective_path);
     if (!source->file_path) {
       SET_ERRNO(ERROR_MEMORY, "Failed to duplicate file path");
       SAFE_FREE(source->original_youtube_url);

@@ -91,7 +91,7 @@ typedef struct ffmpeg_decoder_t ffmpeg_decoder_t;
  *
  * @ingroup media
  */
-ffmpeg_decoder_t *ffmpeg_decoder_create(const char *path);
+ASCIICHAT_API ffmpeg_decoder_t *ffmpeg_decoder_create(const char *path);
 
 /**
  * @brief Create FFmpeg decoder from stdin
@@ -136,7 +136,7 @@ ffmpeg_decoder_t *ffmpeg_decoder_create_stdin(void);
  *
  * @ingroup media
  */
-void ffmpeg_decoder_destroy(ffmpeg_decoder_t *decoder);
+ASCIICHAT_API void ffmpeg_decoder_destroy(ffmpeg_decoder_t *decoder);
 
 /**
  * @brief Start background frame prefetching thread
@@ -317,8 +317,8 @@ double ffmpeg_decoder_get_video_fps(ffmpeg_decoder_t *decoder);
  *
  * @ingroup media
  */
-size_t ffmpeg_decoder_read_audio_samples(ffmpeg_decoder_t *decoder,
-                                         float *buffer, size_t num_samples);
+ASCIICHAT_API size_t ffmpeg_decoder_read_audio_samples(
+    ffmpeg_decoder_t *decoder, float *buffer, size_t num_samples);
 
 /**
  * @brief Check if decoder has audio stream
@@ -327,7 +327,7 @@ size_t ffmpeg_decoder_read_audio_samples(ffmpeg_decoder_t *decoder,
  *
  * @ingroup media
  */
-bool ffmpeg_decoder_has_audio(ffmpeg_decoder_t *decoder);
+ASCIICHAT_API bool ffmpeg_decoder_has_audio(ffmpeg_decoder_t *decoder);
 
 /* ============================================================================
  * Playback Control
@@ -383,7 +383,7 @@ asciichat_error_t ffmpeg_decoder_seek_to_timestamp(ffmpeg_decoder_t *decoder,
  *
  * @ingroup media
  */
-bool ffmpeg_decoder_at_end(ffmpeg_decoder_t *decoder);
+ASCIICHAT_API bool ffmpeg_decoder_at_end(ffmpeg_decoder_t *decoder);
 
 /**
  * @brief Get media duration in seconds

@@ -1251,6 +1251,9 @@ void session_capture_sleep_for_fps(session_capture_ctx_t *ctx) {
     return;
   }
 
+  if (!ctx->target_fps) {
+    return;
+  }
   uint64_t frame_interval_ns = NS_PER_SEC_INT / ctx->target_fps;
   if (frame_interval_ns == 0) {
     return;

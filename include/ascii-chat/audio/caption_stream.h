@@ -5,6 +5,8 @@
  */
 #pragma once
 
+#include <ascii-chat/api.h>
+
 #include "caption_agreement.h"
 
 #ifdef __cplusplus
@@ -40,16 +42,18 @@ typedef struct {
 } caption_stream_t;
 
 /** Discard pending work and start a new source timeline. */
-void caption_stream_reset(caption_stream_t *stream, uint64_t start_ms);
+ASCIICHAT_API void caption_stream_reset(caption_stream_t *stream,
+                                        uint64_t start_ms);
 
 /**
  * Accept exactly 20 ms of 16 kHz float mono PCM on the worker thread.
  * Set catch_up when newer audio is already queued to defer interim decodes.
  */
-void caption_stream_feed(caption_stream_t *stream,
-                         const float samples[CAPTION_FRAME_SAMPLES],
-                         bool catch_up, caption_decode_fn decode,
-                         caption_publish_fn publish, void *context);
+ASCIICHAT_API void
+caption_stream_feed(caption_stream_t *stream,
+                    const float samples[CAPTION_FRAME_SAMPLES], bool catch_up,
+                    caption_decode_fn decode, caption_publish_fn publish,
+                    void *context);
 
 /** Finish the pending phrase on EOF. Repeated calls are safe. */
 void caption_stream_finish(caption_stream_t *stream, caption_decode_fn decode,

@@ -14,6 +14,8 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
+
 // CMake substitutions must remain intact until the header is configured.
 // clang-format off
 #define ASCII_CHAT_VERSION_MAJOR @PROJECT_VERSION_MAJOR@
@@ -94,7 +96,7 @@ typedef struct {
  * @param version_string Version string to parse (e.g., "v0.8.1", "1.2.3")
  * @return Parsed semantic version (check .valid field for success)
  */
-semantic_version_t version_parse(const char *version_string);
+ASCIICHAT_API semantic_version_t version_parse(const char *version_string);
 
 /**
  * @brief Compare two semantic versions

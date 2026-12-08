@@ -30,4 +30,4 @@ Libs.private: @ASCIICHAT_STATIC_LIBS_PRIVATE@
 
 # Include directories and required compile flags
 # -fPIC is needed when linking the static library into a shared library
-Cflags: -I${includedir} -I${includedir}/ascii-chat -fPIC
+Cflags: -I${includedir} -I${includedir}/ascii-chat -DBUILDING_STATIC_LIB -fPIC

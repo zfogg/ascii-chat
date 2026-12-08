@@ -63,6 +63,7 @@
 #define OPTIONS_NORMALIZED_URL_BUFFER_SIZE 2048
 
 #include <ascii-chat/crypto/policy.h>
+#include <ascii-chat/options/json.h>
 #include <ascii-chat/source_root.h>
 #include <ctype.h>
 #include <options/actions.h>

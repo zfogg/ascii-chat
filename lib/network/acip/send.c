@@ -440,6 +440,9 @@ asciichat_error_t acip_send_audio_opus(acip_transport_t *transport,
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
   }
 
+  if (opus_len > UINT16_MAX)
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Opus frame exceeds its wire length");
+
   // Convert single opus frame to batch format (frame_count=1) with standard
   // parameters Standard: 48kHz sample rate, 20ms frame duration
   uint16_t frame_sizes[1] = {(uint16_t)opus_len};
@@ -465,10 +468,14 @@ acip_send_audio_opus_batch(acip_transport_t *transport, const void *opus_data,
   *(uint32_t *)(header + 8) = HOST_TO_NET_U32(frame_count);
   *(uint32_t *)(header + 12) = 0; // reserved
 
-  if (frame_count > MAX_PACKET_SIZE / sizeof(uint16_t) ||
-      opus_len > MAX_PACKET_SIZE)
-    return SET_ERRNO(ERROR_NETWORK_SIZE, "Opus batch too large");
-  size_t sizes_len = (size_t)frame_count * sizeof(uint16_t);
+  size_t sizes_len, packet_size;
+  if (checked_size_mul(frame_count, sizeof(uint16_t), &sizes_len) !=
+          ASCIICHAT_OK ||
+      checked_size_add(sizeof(header), sizes_len, &packet_size) !=
+          ASCIICHAT_OK ||
+      checked_size_add(packet_size, opus_len, &packet_size) != ASCIICHAT_OK ||
+      packet_size > MAX_PACKET_SIZE)
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Opus batch exceeds the packet limit");
   uint16_t inline_sizes[ACIP_OPUS_INLINE_FRAME_CAPACITY];
   uint16_t *sizes = frame_count <= ACIP_OPUS_INLINE_FRAME_CAPACITY
                         ? inline_sizes

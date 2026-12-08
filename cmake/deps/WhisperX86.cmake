@@ -1,4 +1,5 @@
 include(CheckCSourceCompiles)
+include(CMakePushCheckState)
 
 function(asciichat_add_whisper_x86_dispatch)
   string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" _processor)
@@ -23,15 +24,27 @@ function(asciichat_add_whisper_x86_dispatch)
     return()
   endif()
 
+  set(CMAKE_TRY_COMPILE_TARGET_TYPE EXECUTABLE)
+  cmake_push_check_state(RESET)
   check_c_source_compiles(
     [=[
+      #include <cpuid.h>
+      #include <stdatomic.h>
+      static atomic_int cached;
+      __attribute__((target("xsave")))
+      static unsigned long long xcr0(void) {
+        return __builtin_ia32_xgetbv(0);
+      }
       int main(void) {
-        return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("fma") &&
-               __builtin_cpu_supports("f16c") && __builtin_cpu_supports("bmi2");
+        unsigned a, b, c, d;
+        if (!__get_cpuid(1, &a, &b, &c, &d) || !(c & bit_OSXSAVE)) return 0;
+        atomic_store(&cached, (xcr0() & 6) == 6);
+        return atomic_load(&cached);
       }
     ]=]
-    ASCIICHAT_WHISPER_HAVE_X86_DISPATCH)
-  if(NOT ASCIICHAT_WHISPER_HAVE_X86_DISPATCH)
+    ASCIICHAT_WHISPER_HAVE_X86_CPUID)
+  cmake_pop_check_state()
+  if(NOT ASCIICHAT_WHISPER_HAVE_X86_CPUID)
     return()
   endif()
 

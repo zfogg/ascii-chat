@@ -5,6 +5,8 @@
  */
 #pragma once
 
+#include <ascii-chat/api.h>
+
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -54,10 +56,9 @@ typedef struct {
  * The returned indices refer to the caller's units and are consumed before the
  * next update.
  */
-caption_range_t caption_agreement_update(caption_agreement_t *state,
-                                         const caption_unit_t *units,
-                                         size_t count, uint64_t audio_end_ms,
-                                         bool final);
+ASCIICHAT_API caption_range_t caption_agreement_update(
+    caption_agreement_t *state, const caption_unit_t *units, size_t count,
+    uint64_t audio_end_ms, bool final);
 
 #ifdef __cplusplus
 }

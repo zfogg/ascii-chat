@@ -15,6 +15,7 @@
 #ifndef APP_CALLBACKS_H
 #define APP_CALLBACKS_H
 
+#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -55,12 +56,12 @@ typedef struct {
  * @brief Callbacks and operations used by app callbacks.
  * Register application callbacks
  */
-void app_callbacks_register(const app_callbacks_t *callbacks);
+ASCIICHAT_API void app_callbacks_register(const app_callbacks_t *callbacks);
 
 /**
  * Get registered callbacks (returns NULL if not registered)
  */
-const app_callbacks_t *app_callbacks_get(void);
+ASCIICHAT_API const app_callbacks_t *app_callbacks_get(void);
 
 /** Offer decoded PCM to the application's optional live caption worker. */
 static inline void app_caption_audio(const float *samples, size_t count) {

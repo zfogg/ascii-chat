@@ -7,9 +7,36 @@
 #undef ggml_vec_dot_q5_0_q8_0
 #undef ggml_vec_dot_q5_1_q8_1
 
+#include <cpuid.h>
+#include <stdatomic.h>
+
+__attribute__((target("xsave"))) static unsigned long long
+asciichat_whisper_xcr0(void) {
+  return __builtin_ia32_xgetbv(0);
+}
+
+static bool asciichat_whisper_check_avx2(void) {
+  unsigned a, b, c, d;
+  const unsigned cpu = bit_AVX | bit_FMA | bit_F16C | bit_OSXSAVE;
+  if (!__get_cpuid(1, &a, &b, &c, &d) || (c & cpu) != cpu)
+    return false;
+  // XCR0 bits 1 and 2 indicate that the OS saves XMM and YMM state.
+  if ((asciichat_whisper_xcr0() & 6) != 6)
+    return false;
+  const unsigned extended = bit_AVX2 | bit_BMI2;
+  return __get_cpuid_count(7, 0, &a, &b, &c, &d) &&
+         (b & extended) == extended;
+}
+
 static bool asciichat_whisper_has_avx2(void) {
-  return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("fma") &&
-         __builtin_cpu_supports("f16c") && __builtin_cpu_supports("bmi2");
+  enum { UNCHECKED, PORTABLE, ACCELERATED };
+  static atomic_int cached;
+  int state = atomic_load_explicit(&cached, memory_order_relaxed);
+  if (state == UNCHECKED) {
+    state = asciichat_whisper_check_avx2() ? ACCELERATED : PORTABLE;
+    atomic_store_explicit(&cached, state, memory_order_relaxed);
+  }
+  return state == ACCELERATED;
 }
 
 #define ASCIICHAT_DOT_ARGUMENTS                                                \

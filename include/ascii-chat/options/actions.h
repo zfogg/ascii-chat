@@ -11,6 +11,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <libflags/config.h>
 
 #include <stdbool.h>
@@ -136,7 +137,7 @@ void action_show_capabilities_immediate(void);
  * compiler information.
  * Exits with code 0.
  */
-void action_show_version(void);
+ASCIICHAT_API void action_show_version(void);
 
 /**
  * @brief Show server mode help and exit

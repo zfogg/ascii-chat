@@ -89,19 +89,6 @@ asciichat_error_t ui_input_render(frame_buffer_t *buffer, int row, int col,
   return ASCIICHAT_OK;
 }
 
-static bool word_space(unsigned char byte) {
-  return byte == ' ' || (byte >= '\t' && byte <= '\r');
-}
-
-static size_t previous(const char *text, size_t cursor) {
-  if (cursor) {
-    do {
-      --cursor;
-    } while (cursor && ((unsigned char)text[cursor] & 0xc0) == 0x80);
-  }
-  return cursor;
-}
-
 void ui_input_edit_key(char *buffer, size_t capacity, size_t *length,
                        size_t *position, keyboard_key_t key) {
   if (!buffer || !capacity || !length || !position || *length >= capacity ||
@@ -112,44 +99,14 @@ void ui_input_edit_key(char *buffer, size_t capacity, size_t *length,
               "Invalid line editor storage, UTF-8 or cursor");
     return;
   }
-  size_t len = *length, cursor = *position, start = cursor, end = cursor;
-  if (key == KEY_HOME)
-    cursor = 0;
-  else if (key == KEY_END)
-    cursor = len;
-  else if (key == KEY_LEFT)
-    cursor = previous(buffer, cursor);
-  else if (key == KEY_RIGHT && cursor < len)
-    cursor += (size_t)utf8_next_char_bytes(buffer + cursor, len - cursor);
-  else if (key == 8 || key == 127)
-    start = previous(buffer, cursor);
-  else if (key == KEY_DELETE && cursor < len)
-    end += (size_t)utf8_next_char_bytes(buffer + cursor, len - cursor);
-  else if (key == 23) {
-    while (start && word_space((unsigned char)buffer[start - 1]))
-      start = previous(buffer, start);
-    while (start && !word_space((unsigned char)buffer[start - 1]))
-      start = previous(buffer, start);
-  } else if (key == KEY_CTRL_DELETE) {
-    while (end < len && !word_space((unsigned char)buffer[end]))
-      end += (size_t)utf8_next_char_bytes(buffer + end, len - end);
-    while (end < len && word_space((unsigned char)buffer[end]))
-      ++end;
-  } else {
-    char text[8];
-    if (key == '\t' || (key >= 32 && key != 127)) {
-      if (keyboard_text_encode(key, text))
-        (void)ui_input_insert(buffer, capacity, length, position, text);
-    }
-    return;
-  }
-  if (start != end) {
-    memmove(buffer + start, buffer + end, len - end + 1);
-    len -= end - start;
-    cursor = start;
-  }
-  *length = len;
-  *position = cursor;
+  keyboard_line_edit_opts_t options = {
+      .buffer = buffer,
+      .max_len = capacity,
+      .len = length,
+      .cursor = position,
+      .key = key,
+  };
+  (void)keyboard_apply_key(&options);
 }
 
 asciichat_error_t ui_input_insert(char *buffer, size_t capacity, size_t *length,

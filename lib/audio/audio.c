@@ -1,6 +1,8 @@
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 
+#include "media_clock.h"
+
 #include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/audio/limits.h>
 #include <ascii-chat/otel.h>
@@ -41,8 +43,26 @@
 #include <math.h>
 #include <options/options.h>
 #include <stdatomic.h>
+#include <stdckdint.h>
 #include <stdlib.h>
 #include <string.h>
+
+bool audio_media_timestamp_ns(uint64_t start_ns, uint64_t interleaved_samples,
+                              uint64_t *timestamp_ns) {
+  // Scale whole seconds and the fractional remainder separately so the
+  // intermediate multiplication fits even for long-running streams.
+  const uint64_t samples_per_second = AUDIO_SAMPLE_RATE * AUDIO_CHANNELS;
+  const uint64_t remainder_ns = interleaved_samples % samples_per_second *
+                                NS_PER_SEC_INT / samples_per_second;
+  uint64_t whole_ns, timestamp;
+  if (ckd_mul(&whole_ns, interleaved_samples / samples_per_second,
+              NS_PER_SEC_INT) ||
+      ckd_add(&timestamp, start_ns, whole_ns) ||
+      ckd_add(&timestamp, timestamp, remainder_ns))
+    return false;
+  *timestamp_ns = timestamp;
+  return true;
+}
 
 // PortAudio callbacks publish bounded, lock-free telemetry samples. The audio
 // worker exports them so the telemetry backend never runs on a device callback.
@@ -447,10 +467,11 @@ static void *audio_worker_thread(void *arg) {
           app_caption_audio(media, read);
         if (read < count)
           memset(media + read, 0, (count - read) * sizeof(float));
-        audio_recording_submit(AUDIO_RECORDING_MEDIA, media, count,
-                               media_start_ns +
-                                   media_samples * 1000000000ULL /
-                                       (AUDIO_SAMPLE_RATE * AUDIO_CHANNELS));
+        uint64_t recording_ns;
+        if (audio_media_timestamp_ns(media_start_ns, media_samples,
+                                     &recording_ns))
+          audio_recording_submit(AUDIO_RECORDING_MEDIA, media, count,
+                                 recording_ns);
         audio_visualization_submit_stereo(AUDIO_VISUALIZATION_SOURCE_MEDIA,
                                           media, count);
         // Keep transmission available, but avoid overrunning an undrained

@@ -18,6 +18,8 @@
  * authored guides and notes. The sections below are the source-oriented architecture
  * map; each topic page connects its design notes to the relevant files and symbols.
  *
+ * - @ref native_sdk "Native SDK"
+ *
  * @section topics_utilities 🛠️ Utilities
  *
  * @copybrief module_utilities
