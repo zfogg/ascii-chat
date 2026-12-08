@@ -90,7 +90,8 @@ const registry_entry_t g_network_entries[] = {
      offsetof(options_t, port),
      NULL, // Use mode_default_getter instead
      sizeof(int),
-     "Port to connect to as a client or listen on in server, "
+     "TCP connection port in client mode, direct TCP hosting port in "
+     "discovery mode, or listen port in server, "
      "discovery-service, api-server, or mcp-server (HTTP) mode. "
      "Uses PORT when ASCII_CHAT_PORT is unset.",
      "NETWORK",
@@ -436,8 +437,8 @@ const registry_entry_t g_network_entries[] = {
      offsetof(options_t, discovery_server),
      OPT_ENDPOINT_DISCOVERY_SERVICE,
      0,
-     "Discovery service URL, including an optional port (for example, "
-     "ws://host:27225 or wss://host:443).",
+     "Discovery signaling endpoint (for example, host:27225 over TCP, "
+     "ws://host:27227 over WebSocket, or wss://host:443 over TLS).",
      "NETWORK",
      NULL,
      false,

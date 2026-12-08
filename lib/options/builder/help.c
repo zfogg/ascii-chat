@@ -776,10 +776,9 @@ static void format_option_help_description(const option_descriptor_t *desc,
     }
   }
 
-  const void *default_value =
-      mode != MODE_DISCOVERY && desc->mode_default_getter
-          ? desc->mode_default_getter(mode)
-          : desc->default_value;
+  const void *default_value = desc->mode_default_getter
+                                  ? desc->mode_default_getter(mode)
+                                  : desc->default_value;
   if (default_value && !strstr(help, "(default:") &&
       !strstr(help, "=default)")) {
     option_descriptor_t resolved = *desc;

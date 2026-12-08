@@ -7,7 +7,7 @@
  * - discovery.ascii-chat.com (port 5174 / discovery subdomain)
  * - web.ascii-chat.com (port 3000 / web subdomain)
  * - API server (port 3001 / api.ascii-chat.com or main domain)
- * - Discovery service (port 27226 ws:// / 443 wss:// / discovery-service.ascii-chat.com for WebSocket)
+ * - Discovery service (port 27227 ws:// / 443 wss:// / discovery-service.ascii-chat.com for WebSocket)
  */
 
 declare global {

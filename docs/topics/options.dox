@@ -57,13 +57,16 @@
  * **Network Options**:
  * - `[address][:port]` (positional for client) - Server address with optional port (default: localhost:27224)
  * - `[address1] [address2]` (positional for server) - Bind addresses, 0-2 IPv4/IPv6 addresses
- * - `--port PORT` selects the connection or listen port. The default is 27224
- *   for server, client, and implicit discovery, 27225 for discovery-service,
- *   27228 for mcp-server over HTTP, and 27229 for the HTTP API server
- *   (`api-server`). Each subcommand's
- *   `--help` displays its default. For this option, precedence from highest to
- *   lowest is `--port`, `ASCII_CHAT_PORT`, `PORT`, the config file, and the
- *   built-in default.
+ * - `--port PORT` defaults to 27224 for server and client TCP, 27225 for
+ *   discovery-service, 27228 for MCP over HTTP, and 27229 for `api-server`.
+ *   Implicit discovery also defaults to 27224 for direct TCP hosting. Its
+ *   WebRTC peer connections obtain UDP ports through ICE. A self-hosted
+ *   discovery service uses 27225 for TCP signaling and 27227 for WebSocket
+ *   signaling when TLS is disabled. Each networked
+ *   mode's `--help` displays its default, with discovery shown by
+ *   `ascii-chat --help`. For this option, precedence from highest to lowest
+ *   is `--port`, `ASCII_CHAT_PORT`, `PORT`, the config file, and the built-in
+ *   default.
  *
  * **Display Options**:
  * - `--width WIDTH` - Terminal width (default: auto-detect)
