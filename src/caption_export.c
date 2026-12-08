@@ -21,7 +21,7 @@
 #include <string.h>
 
 #define EXPORT_STEP (8 * CAPTION_SAMPLE_RATE)
-#define EXPORT_OVERLAP (2 * CAPTION_SAMPLE_RATE)
+#define EXPORT_OVERLAP (4 * CAPTION_SAMPLE_RATE)
 #define EXPORT_WINDOW (EXPORT_STEP + EXPORT_OVERLAP)
 // Two 62-cell subtitle rows plus a terminator.
 #define CUE_MAX_BYTES 125
@@ -122,20 +122,38 @@ static bool write_caption_unit(subtitle_writer_t *writer, const caption_unit_t *
   return !writer->file || add_cue_unit(writer, unit);
 }
 
+static size_t voiced_window_end(const caption_export_audio_t *audio) {
+  const size_t block = CAPTION_SAMPLE_RATE / 100;
+  for (size_t end = audio->filled; end > 0;) {
+    const size_t start = end > block ? end - block : 0;
+    float power = 0.0f;
+    for (size_t i = start; i < end; ++i)
+      power += audio->pcm[i] * audio->pcm[i];
+    if (power >= (float)(end - start) * 0.000001f)
+      return end;
+    end = start;
+  }
+  return 0;
+}
+
 static bool decode_window(caption_export_audio_t *audio, struct whisper_context *model, const char *language, subtitle_writer_t *writer, bool final) {
-  float power = 0.0f;
-  for (size_t i = 0; i < audio->filled; ++i)
-    power += audio->pcm[i] * audio->pcm[i];
-  if (power < (float)audio->filled * 0.000001f)
+  const size_t voiced_end = voiced_window_end(audio);
+  if (!voiced_end)
     return true;
 
   const uint64_t start_ms = audio->window_start / (CAPTION_SAMPLE_RATE / 1000);
   const uint64_t end_ms = (audio->window_start + audio->filled) / (CAPTION_SAMPLE_RATE / 1000);
+  // Keep a small tail for the last phoneme without asking Whisper to decode
+  // several seconds of silence after speech or an overlapping final window.
+  const size_t padded_end = voiced_end + CAPTION_SAMPLE_RATE / 10;
+  const size_t decode_end = padded_end < audio->filled ? padded_end : audio->filled;
   const uint64_t cutoff = start_ms + (EXPORT_STEP + EXPORT_OVERLAP / 2) / (CAPTION_SAMPLE_RATE / 1000);
-  int decoded = caption_whisper_decode(model, audio->pcm, audio->filled, start_ms, language, 4, audio->units);
+  const uint64_t speech_end_ms = start_ms + decode_end / (CAPTION_SAMPLE_RATE / 1000);
+  const uint64_t limit = final || speech_end_ms < cutoff ? speech_end_ms : cutoff;
+  int decoded = caption_whisper_decode(model, audio->pcm, decode_end, start_ms, language, 4, audio->units);
   if (decoded < 0)
     return false;
-  while (!final && decoded > 0 && audio->units[decoded - 1].start_ms >= cutoff)
+  while (decoded > 0 && audio->units[decoded - 1].start_ms >= limit)
     --decoded;
 
   caption_range_t range = caption_agreement_update(&audio->agreement, audio->units, (size_t)decoded, end_ms, true);
