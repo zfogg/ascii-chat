@@ -341,8 +341,19 @@ function(asciichat_configure_ffmpeg)
         NAMES x265 libx265 x265-static
         PATHS "${VCPKG_LIB_PATH}"
         REQUIRED)
-      list(APPEND _ffmpeg_windows_libs "${_ffmpeg_x264_library}"
-           "${_ffmpeg_x265_library}" asciichat-opus)
+      list(
+        APPEND
+        _ffmpeg_windows_libs
+        "${_ffmpeg_x264_library}"
+        "${_ffmpeg_x265_library}"
+        asciichat-opus
+        asciichat-zlib
+        bcrypt
+        mfplat
+        mfuuid
+        ole32
+        user32
+        ws2_32)
     endif()
     if(NOT TARGET asciichat-ffmpeg)
       add_library(asciichat-ffmpeg INTERFACE IMPORTED GLOBAL)

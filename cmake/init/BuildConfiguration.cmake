@@ -83,6 +83,8 @@ endif()
 # Option to build tests
 # Default off so normal runtime builds do not pull the test graph in.
 option(BUILD_TESTS "Build test executables" OFF)
+option(ASCIICHAT_TEST_FFMPEG_HTTPS
+       "Build the focused FFmpeg HTTPS test for release CI" OFF)
 
 # Enforce static linking for Release builds by default
 # Automatically disable when USE_MUSL is OFF on Linux (no static linking
