@@ -24,6 +24,7 @@
 
 #define SOURCE_FRAME_SAMPLES (AUDIO_SAMPLE_RATE * AUDIO_CHANNELS / 50)
 #define SOURCE_QUEUE_SAMPLES (SOURCE_FRAME_SAMPLES * 100)
+#define SOURCE_MAX_PAD_SAMPLES (SOURCE_FRAME_SAMPLES * 5)
 #define SNAPSHOT_BYTES 512
 
 typedef struct {
@@ -31,8 +32,9 @@ typedef struct {
   cond_t changed;
   platform_thread_t thread;
   bool started;
-  _Atomic bool ready, enabled, stopping, lost_audio, media_track;
+  _Atomic bool ready, enabled, stopping, media_track;
   _Atomic uint64_t generation;
+  _Atomic size_t missing_samples;
   float queue[SOURCE_QUEUE_SAMPLES];
   size_t read, count;
   char model[OPTIONS_BUFF_SIZE];
@@ -214,6 +216,7 @@ static void discard_audio_locked(void) {
 
 static void reset_locked(void) {
   discard_audio_locked();
+  atomic_store(&worker.missing_samples, 0);
   static_mutex_lock_named(&snapshot_mutex, "captions text");
   worker.text[0] = '\0';
   static_mutex_unlock(&snapshot_mutex);
@@ -238,7 +241,6 @@ bool native_captions_init(const char *model, const char *language,
   SAFE_STRNCPY(worker.language, language, sizeof(worker.language));
   atomic_store(&worker.stopping, false);
   atomic_store(&worker.enabled, enabled);
-  atomic_store(&worker.lost_audio, false);
   atomic_store(&worker.media_track, false);
   worker.media_text[0] = '\0';
   reset_locked();
@@ -320,31 +322,48 @@ void native_captions_media_text(const char *cue) {
   }
 }
 
+static void queue_audio_locked(const float *samples, size_t count) {
+  const size_t offset = (worker.read + worker.count) % SOURCE_QUEUE_SAMPLES;
+  const size_t first = SOURCE_QUEUE_SAMPLES - offset;
+  const size_t copied = first < count ? first : count;
+  if (samples) {
+    memcpy(worker.queue + offset, samples, copied * sizeof(float));
+    memcpy(worker.queue, samples + copied, (count - copied) * sizeof(float));
+  } else {
+    memset(worker.queue + offset, 0, copied * sizeof(float));
+    memset(worker.queue, 0, (count - copied) * sizeof(float));
+  }
+  worker.count += count;
+}
+
 void native_captions_submit(const float *samples, size_t count) {
   if (!atomic_load(&worker.ready) || !atomic_load(&worker.enabled) ||
       atomic_load(&worker.media_track) || !samples || !count ||
       count % AUDIO_CHANNELS != 0)
     return;
   if (mutex_trylock(&worker.mutex) != 0) {
-    atomic_store(&worker.lost_audio, true);
+    const size_t missed =
+        count < SOURCE_QUEUE_SAMPLES ? count : SOURCE_QUEUE_SAMPLES;
+    atomic_fetch_add_explicit(&worker.missing_samples, missed,
+                              memory_order_relaxed);
     return;
   }
   if (!atomic_load(&worker.enabled) || atomic_load(&worker.media_track))
     goto unlock;
-  if (count > SOURCE_QUEUE_SAMPLES) {
+  const size_t missing = atomic_exchange(&worker.missing_samples, 0);
+  const bool clipped = count > SOURCE_QUEUE_SAMPLES;
+  if (clipped) {
     samples += count - SOURCE_QUEUE_SAMPLES;
     count = SOURCE_QUEUE_SAMPLES;
-    atomic_store(&worker.lost_audio, true);
   }
-  if (atomic_exchange(&worker.lost_audio, false) ||
-      worker.count + count > SOURCE_QUEUE_SAMPLES)
+  if (clipped || missing > SOURCE_MAX_PAD_SAMPLES ||
+      worker.count + count + missing > SOURCE_QUEUE_SAMPLES) {
     discard_audio_locked();
-  const size_t offset = (worker.read + worker.count) % SOURCE_QUEUE_SAMPLES;
-  const size_t first = SOURCE_QUEUE_SAMPLES - offset;
-  const size_t copied = first < count ? first : count;
-  memcpy(worker.queue + offset, samples, copied * sizeof(float));
-  memcpy(worker.queue, samples + copied, (count - copied) * sizeof(float));
-  worker.count += count;
+  } else if (missing) {
+    // Brief lock contention drops a packet, not the whole phrase.
+    queue_audio_locked(NULL, missing);
+  }
+  queue_audio_locked(samples, count);
   cond_signal(&worker.changed);
 unlock:
   mutex_unlock(&worker.mutex);
