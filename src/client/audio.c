@@ -593,12 +593,13 @@ static void *audio_capture_thread_func(void *arg) {
   float opus_frame_buffer[(OPUS_FRAME_SAMPLES * AUDIO_CHANNELS)];
   int opus_frame_samples_collected = 0;
 
-  // Batch buffer for multiple Opus frames - send all at once to reduce blocking
-#define BATCH_TIMEOUT_NS                                                       \
-  (320LL * NS_PER_MS_INT) // Flush at most sixteen 20 ms Opus frames (bounded
-                          // 320 ms latency)
-  uint8_t batch_buffer[MAX_BATCH_FRAMES * OPUS_MAX_PACKET_SIZE];
-  uint16_t batch_frame_sizes[MAX_BATCH_FRAMES];
+  // Keep each burst below the server's per-listener queue capacity. Large
+  // capture batches make the mixer discard speech even on a fast connection.
+#define CAPTURE_BATCH_FRAMES 2
+#define BATCH_TIMEOUT_NS \
+  (CAPTURE_BATCH_FRAMES * CLIENT_AUDIO_PIPELINE_FRAME_MS * NS_PER_MS_INT)
+  uint8_t batch_buffer[CAPTURE_BATCH_FRAMES * OPUS_MAX_PACKET_SIZE];
+  uint16_t batch_frame_sizes[CAPTURE_BATCH_FRAMES];
   int batch_frame_count = 0;
   size_t batch_total_size = 0;
   uint64_t batch_start_time_ns = 0;
@@ -803,7 +804,7 @@ static void *audio_capture_thread_func(void *arg) {
                     (float)opus_len);
 
             // Add to batch buffer
-            if (batch_frame_count < MAX_BATCH_FRAMES &&
+            if (batch_frame_count < CAPTURE_BATCH_FRAMES &&
                 batch_total_size + (size_t)opus_len <= sizeof(batch_buffer)) {
               // Mark batch start time on first frame
               if (batch_frame_count == 0) {
@@ -830,47 +831,47 @@ static void *audio_capture_thread_func(void *arg) {
           // Reset frame buffer
           opus_frame_samples_collected = 0;
         }
-      }
 
-      // Queue batch for async sending (non-blocking - sender thread handles
-      // network I/O)
-      if (batch_frame_count >= MAX_BATCH_FRAMES ||
-          (batch_frame_count > 0 &&
-           time_get_ns() - batch_start_time_ns >= BATCH_TIMEOUT_NS)) {
-        batch_send_count++;
+        // Queue batch for async sending (non-blocking - sender thread handles
+        // network I/O)
+        if (batch_frame_count >= CAPTURE_BATCH_FRAMES ||
+            (batch_frame_count > 0 &&
+             time_get_ns() - batch_start_time_ns >= BATCH_TIMEOUT_NS)) {
+          batch_send_count++;
 
-        uint64_t audio_queue_packet_start_ns = time_get_ns();
-        int queue_result =
-            audio_queue_packet(connection, batch_buffer, batch_total_size,
-                               batch_frame_sizes, batch_frame_count);
-        double queue_time_ns =
-            (double)time_elapsed_ns(audio_queue_packet_start_ns, time_get_ns());
+          uint64_t audio_queue_packet_start_ns = time_get_ns();
+          int queue_result =
+              audio_queue_packet(connection, batch_buffer, batch_total_size,
+                                 batch_frame_sizes, batch_frame_count);
+          double queue_time_ns =
+              (double)time_elapsed_ns(audio_queue_packet_start_ns, time_get_ns());
 
-        total_queue_ns += queue_time_ns;
-        if (queue_time_ns > max_queue_ns)
-          max_queue_ns = queue_time_ns;
+          total_queue_ns += queue_time_ns;
+          if (queue_time_ns > max_queue_ns)
+            max_queue_ns = queue_time_ns;
 
-        if (queue_result < 0) {
-          log_debug_every(LOG_RATE_VERY_FAST,
-                          "Failed to queue audio batch (queue full)");
-        } else {
-          if (batch_send_count <= 10 || batch_send_count % 50 == 0) {
-            char queue_duration_str[TIME_DURATION_BUFFER_SIZE];
-            time_pretty((uint64_t)(queue_time_ns), -1, queue_duration_str,
-                        sizeof(queue_duration_str));
-            log_debug(
-                "CLIENT: Queued Opus batch #%d (%d frames, %zu bytes) in %s",
-                batch_send_count, batch_frame_count, batch_total_size,
-                queue_duration_str);
+          if (queue_result < 0) {
+            log_debug_every(LOG_RATE_VERY_FAST,
+                            "Failed to queue audio batch (queue full)");
+          } else {
+            if (batch_send_count <= 10 || batch_send_count % 50 == 0) {
+              char queue_duration_str[TIME_DURATION_BUFFER_SIZE];
+              time_pretty((uint64_t)(queue_time_ns), -1, queue_duration_str,
+                          sizeof(queue_duration_str));
+              log_debug(
+                  "CLIENT: Queued Opus batch #%d (%d frames, %zu bytes) in %s",
+                  batch_send_count, batch_frame_count, batch_total_size,
+                  queue_duration_str);
+            }
+            // Track audio frame for FPS reporting
+            fps_frame_ns(&fps_tracker, time_get_ns(), "audio batch queued");
           }
-          // Track audio frame for FPS reporting
-          fps_frame_ns(&fps_tracker, time_get_ns(), "audio batch queued");
-        }
 
-        // Reset batch
-        batch_frame_count = 0;
-        batch_total_size = 0;
-        batch_has_data = false;
+          // Reset batch
+          batch_frame_count = 0;
+          batch_total_size = 0;
+          batch_has_data = false;
+        }
       }
 
       // Log overall loop iteration time periodically
