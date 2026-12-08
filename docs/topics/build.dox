@@ -251,10 +251,12 @@
  * CPack output depends on host tools available during configuration. Inspect the
  * configure summary instead of assuming every host produces DEB, RPM, PKG, or NSIS.
  *
- * @subsection build_windows_provenance Windows package provenance
+ * @subsection build_package_provenance Release package provenance
  *
- * The release job attests the final Windows MSI and the runtime and SDK ZIPs
- * before uploading them for publication. The website deployment job attests
+ * The Linux, macOS, and Windows release jobs attest files named `ascii-chat*`
+ * and `libasciichat*` in the package staging directory and in the portable
+ * archives' `bin/` and `lib/` directories. Users can verify a package or the
+ * bytes of an extracted executable or library. The website deployment job attests
  * the exact `install.ps1` file before deploying it. These attestations bind the
  * download's digest to the GitHub Actions workflow that produced or deployed it.
  * Tagged releases run the workflow from the default branch and check out the

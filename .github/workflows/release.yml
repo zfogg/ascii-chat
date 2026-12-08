@@ -323,6 +323,10 @@ jobs:
     name: Package Linux installers
     needs: create-release
     runs-on: ${{ matrix.runner }}
+    permissions: &package_attestation_permissions
+      contents: read
+      id-token: write
+      attestations: write
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -593,6 +597,29 @@ jobs:
           # List signatures
           ls -lh *.asc
 
+      - &extract_attestation_subjects
+        name: Extract release binaries for attestation
+        shell: bash
+        run: |
+          shopt -s nullglob
+          for archive in dist/{ascii-chat*,libasciichat*}.{tar.gz,zip}; do
+            destination="attestation-inputs/${archive##*/}"
+            mkdir -p "$destination"
+            cmake -E chdir "$destination" cmake -E tar xf "../../$archive"
+          done
+
+      - &attest_release_packages
+        name: Attest release packages and binaries
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            dist/ascii-chat*
+            dist/libasciichat*
+            attestation-inputs/*/bin/ascii-chat*
+            attestation-inputs/*/bin/libasciichat*
+            attestation-inputs/*/lib/ascii-chat*
+            attestation-inputs/*/lib/libasciichat*
+
       - name: Upload Linux packages
         uses: actions/upload-artifact@v5
         with:
@@ -604,6 +631,7 @@ jobs:
     name: Package macOS installers
     needs: create-release
     runs-on: ${{ matrix.os }}
+    permissions: *package_attestation_permissions
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -882,6 +910,9 @@ jobs:
           # List signatures
           ls -lh *.asc
 
+      - *extract_attestation_subjects
+      - *attest_release_packages
+
       - name: Upload macOS packages
         uses: actions/upload-artifact@v5
         with:
@@ -893,10 +924,7 @@ jobs:
     name: Package Windows installers (${{ matrix.arch }})
     needs: [create-release]
     runs-on: ${{ matrix.runner }}
-    permissions:
-      contents: read
-      id-token: write
-      attestations: write
+    permissions: *package_attestation_permissions
     # Cold vcpkg builds can take over 80 minutes before packaging starts.
     timeout-minutes: 150
     strategy:
@@ -1119,12 +1147,8 @@ jobs:
           }
           Write-Host "All required packages found (runtime + development)"
 
-      - name: Attest Windows release packages
-        uses: actions/attest@v4
-        with:
-          subject-path: |
-            dist/*.msi
-            dist/*.zip
+      - *extract_attestation_subjects
+      - *attest_release_packages
 
       - name: Upload Windows packages
         uses: actions/upload-artifact@v5
