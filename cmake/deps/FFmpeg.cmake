@@ -153,11 +153,12 @@ function(asciichat_configure_ffmpeg)
     return()
   endif()
 
-  # FFmpeg has no upstream CMake build. Its build waits for the CMake codec
-  # targets.
+  # FFmpeg has no upstream CMake build. It waits for the codec and TLS targets.
   if(USE_MUSL)
     include(ExternalProject)
-    set(FFMPEG_PREFIX "${ASCIICHAT_DEPS_CACHE_DIR}/build/installed/ffmpeg")
+    include("${CMAKE_SOURCE_DIR}/cmake/deps/FFmpegGnuTLS.cmake")
+    set(FFMPEG_PREFIX
+        "${ASCIICHAT_DEPS_CACHE_DIR}/build/installed/ffmpeg-gnutls")
     set(FFMPEG_INCLUDE_DIRS "${FFMPEG_PREFIX}/include")
     file(MAKE_DIRECTORY "${FFMPEG_INCLUDE_DIRS}")
     # The defer parser consumes the compilation database before target-level
@@ -170,7 +171,7 @@ function(asciichat_configure_ffmpeg)
     set(_ffmpeg_ldflags "-L${X264_PREFIX}/lib")
     set(_ffmpeg_codec_flags --enable-encoder=libx264 --enable-libx264)
     set(_ffmpeg_codec_link_targets x264::x264)
-    set(_ffmpeg_dependencies)
+    set(_ffmpeg_dependencies asciichat-ffmpeg-gnutls)
     if(TARGET asciichat-x264-musl)
       list(APPEND _ffmpeg_dependencies asciichat-x264-musl)
     endif()
@@ -189,16 +190,15 @@ function(asciichat_configure_ffmpeg)
       list(APPEND _ffmpeg_archives "${FFMPEG_PREFIX}/lib/lib${_lib}.a")
     endforeach()
     set(_ffmpeg_env
-        "${CMAKE_COMMAND}" -E env
-        "PKG_CONFIG_PATH=${X264_PREFIX}/lib/pkgconfig:${X265_PREFIX}/lib/pkgconfig"
-        "PKG_CONFIG_LIBDIR=${X264_PREFIX}/lib/pkgconfig:${X265_PREFIX}/lib/pkgconfig"
+        "${CMAKE_COMMAND}" -E env "PKG_CONFIG_PATH="
+        "PKG_CONFIG_LIBDIR=${X264_PREFIX}/lib/pkgconfig:${X265_PREFIX}/lib/pkgconfig:${_ffmpeg_gnutls_pkgconfig}"
         --)
     externalproject_add(
       asciichat-ffmpeg-musl
       URL "https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.xz"
       URL_HASH "SHA256=${FFMPEG_HASH}"
       DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-      PREFIX "${ASCIICHAT_DEPS_CACHE_DIR}/build/ffmpeg"
+      PREFIX "${ASCIICHAT_DEPS_CACHE_DIR}/build/ffmpeg-gnutls"
       CONFIGURE_COMMAND
         ${_ffmpeg_env}
         <SOURCE_DIR>/configure
@@ -218,7 +218,9 @@ function(asciichat_configure_ffmpeg)
         --disable-x86asm
         --disable-inline-asm
         --enable-gpl
-        --enable-protocol=file
+        --enable-gnutls
+        --pkg-config-flags=--static
+        --enable-protocol=file,https
         --enable-demuxer=mov,matroska,avi,gif,image2
         --enable-decoder=h264,hevc,vp8,vp9,av1,mpeg4,png,gif,mjpeg
         ${_ffmpeg_codec_flags}
@@ -241,7 +243,7 @@ function(asciichat_configure_ffmpeg)
         # FFmpeg's static archives have mutual dependencies.  A rescan group
         # is required for the musl release link to resolve all av* symbols.
         INTERFACE_LINK_LIBRARIES
-        "-Wl,--start-group;${_ffmpeg_archives};${_ffmpeg_codec_link_targets};-Wl,--end-group"
+        "-Wl,--start-group;${_ffmpeg_archives};${_ffmpeg_codec_link_targets};${_ffmpeg_gnutls_archives};-Wl,--end-group"
     )
     add_dependencies(asciichat-ffmpeg asciichat-ffmpeg-musl)
     set(FFMPEG_LIBRARIES asciichat-ffmpeg)

@@ -330,6 +330,15 @@ set(_ASCIICHAT_VENDORED_LICENSES
     "zlib|project-pinned|Zlib|zlib-LICENSE|https://zlib.net"
     "zstd|project-pinned|BSD-3-Clause|zstd-LICENSE|https://github.com/facebook/zstd"
 )
+if(USE_MUSL)
+  list(
+    APPEND _ASCIICHAT_VENDORED_LICENSES
+    "gmp|6.3.0|GPL-2.0-or-later OR LGPL-3.0-or-later|GPL-2.0.txt|https://gmplib.org"
+    "gnutls|3.8.14|LGPL-2.1-or-later|LGPL-2.1.txt|https://www.gnutls.org"
+    "libtasn1|4.21.0|LGPL-2.1-or-later|LGPL-2.1.txt|https://www.gnu.org/software/libtasn1"
+    "nettle|3.10.2|GPL-2.0-or-later OR LGPL-3.0-or-later|GPL-2.0.txt|https://www.lysator.liu.se/~nisse/nettle"
+  )
+endif()
 foreach(_license_spec IN LISTS _ASCIICHAT_VENDORED_LICENSES)
   string(REPLACE "|" ";" _license_parts "${_license_spec}")
   list(GET _license_parts 0 _license_component)
@@ -390,6 +399,10 @@ set(_ASCIICHAT_REQUIRED_THIRD_PARTY_COMPONENTS
     yyjson
     zlib
     zstd)
+if(USE_MUSL)
+  list(APPEND _ASCIICHAT_REQUIRED_THIRD_PARTY_COMPONENTS gmp gnutls libtasn1
+       nettle)
+endif()
 foreach(_required_component IN LISTS _ASCIICHAT_REQUIRED_THIRD_PARTY_COMPONENTS)
   list(FIND _ASCIICHAT_THIRD_PARTY_COMPONENTS "${_required_component}"
        _component_index)
