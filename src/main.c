@@ -56,6 +56,7 @@
 #include <ascii-chat/discovery/session.h>
 #include <ascii-chat/util/random.h>
 #include <options/registry/core.h>
+#include <options/registry/database.h>
 
 // Global exit API (exported in main.h)
 #include "main.h"
@@ -1378,6 +1379,11 @@ int main(int argc, char *argv[]) {
     fprintf(stderr, "Failed to convert command-line arguments to UTF-8\n");
     return 1;
   }
+  if (!options_database_password_scrub(argc, argv)) {
+    fprintf(stderr, "Provide one database password of 1 to 1024 UTF-8 bytes\n");
+    return ERROR_USAGE;
+  }
+  atexit(options_database_password_forget);
   ascii_random_seed(NULL);
 #ifdef _WIN32
   if (!apply_seed_argument(&argc, argv))

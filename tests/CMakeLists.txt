@@ -657,6 +657,8 @@ if(BUILD_TESTS)
   # All ordinary unit cases share one Catch2 executable. Catch's CMake
   # discovery registers each TEST_CASE as an independent CTest process, so
   # CTest remains the only parallel scheduler.
+  set_source_files_properties(unit/discovery/database_encryption_test.cpp
+    PROPERTIES COMPILE_DEFINITIONS "ASCIICHAT_DISCOVERY_FIXTURES=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/discovery\"")
   file(GLOB_RECURSE UNIT_TEST_SRCS CONFIGURE_DEPENDS
        ${CMAKE_CURRENT_SOURCE_DIR}/unit/*.cpp)
   if(NOT TARGET ascii-query-runtime)
@@ -3994,6 +3996,11 @@ if(BUILD_TESTS AND TARGET gotel)
   else()
     set(_ascii_gotel_contract_testing_sources)
     set(_ascii_gotel_contract_testing_target gotel::testing)
+  endif()
+  add_executable(test-discovery-database-query standalone/discovery_database_query.c)
+  target_link_libraries(test-discovery-database-query PRIVATE asciichat-sqlite3)
+  if(TARGET tests)
+    add_dependencies(tests test-discovery-database-query)
   endif()
   add_executable(test-otel-contract standalone/media/otel_contract_test.c)
   target_sources(

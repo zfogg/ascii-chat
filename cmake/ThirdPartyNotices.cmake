@@ -308,7 +308,8 @@ set(_ASCIICHAT_VENDORED_LICENSES
     "opus|1.5.2|BSD-3-Clause|opus-COPYING|https://opus-codec.org"
     "pcre2|10.47|BSD-3-Clause|pcre2-LICENCE.md|https://github.com/PCRE2Project/pcre2"
     "portaudio|19.7.0|MIT|portaudio-LICENSE.txt|https://github.com/PortAudio/portaudio"
-    "sqlite3|project-pinned|Public domain|sqlite3-public-domain.txt|https://www.sqlite.org"
+    "sqlite3|3.54.1|Public domain|sqlite3-public-domain.txt|https://www.sqlite.org"
+    "sqlite3mc|2.7.1|MIT|sqlite3mc-LICENSE|https://github.com/utelle/SQLite3MultipleCiphers"
     "systemd|project-pinned|LGPL-2.1-or-later|systemd-LICENSE.LGPL2.1|https://github.com/systemd/systemd"
     "x264|stable snapshot|GPL-2.0-or-later|x264-COPYING|https://code.videolan.org/videolan/x264"
     "zlib|project-pinned|Zlib|zlib-LICENSE|https://zlib.net"
@@ -365,6 +366,7 @@ set(_ASCIICHAT_REQUIRED_THIRD_PARTY_COMPONENTS
     rnnoise
     sokol
     sqlite3
+    sqlite3mc
     systemd
     tomlc17
     uthash

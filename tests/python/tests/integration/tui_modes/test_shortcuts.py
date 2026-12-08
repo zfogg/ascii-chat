@@ -73,7 +73,7 @@ def test_tui_mode_shortcuts(binary, tmp_path, terminal_factory, profile):
                         f"--status-screen={'true' if status else 'false'}",
                     ]
                     if mode == "discovery-service":
-                        command += ["--database", str(Path(directory) / (name + ".db"))]
+                        command += ["--database-password", "FixtureOnly!7ChaCha", "--database", str(Path(directory) / (name + ".db"))]
                 term = terminal_factory(command, rows=55, cols=180, environment=env)
                 try:
                     if mode == "mirror":

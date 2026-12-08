@@ -468,6 +468,8 @@ test("Discovery connect=true starts signaling without a click", async ({
       "39544",
       "--websocket-port",
       "39545",
+      "--database-password",
+      "FixtureOnly!7ChaCha",
       "--database",
       testInfo.outputPath("startup.sqlite"),
       "--stun-servers",

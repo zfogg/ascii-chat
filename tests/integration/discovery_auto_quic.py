@@ -85,6 +85,8 @@ def main():
                     str(ap),
                     "--websocket-port",
                     str(wp),
+                    "--database-password",
+                    "FixtureOnly!7ChaCha",
                     "--database",
                     str(directory / "acds.db"),
                     "--status-screen=false",

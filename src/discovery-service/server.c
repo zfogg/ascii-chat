@@ -126,6 +126,8 @@ asciichat_error_t acds_server_init(acds_server_t *server,
     return lock_result;
   server->handoff_mutex_initialized = true;
   memcpy(&server->config, config, sizeof(acds_config_t));
+  server->config.database_password = NULL;
+  server->config.database_password_size = 0;
 
   // Initialize stats
   atomic_store_u64(&server->stats.bytes_sent, 0);
@@ -135,7 +137,10 @@ asciichat_error_t acds_server_init(acds_server_t *server,
   server->stats.start_time = time(NULL);
 
   // Open database (SQLite as single source of truth)
-  asciichat_error_t result = database_init(config->database_path, &server->db);
+  asciichat_error_t result = strcmp(config->database_path, ":memory:") == 0
+      ? database_init(config->database_path, &server->db)
+      : database_init_encrypted(config->database_path, config->database_password,
+                                config->database_password_size, &server->db);
   if (result != ASCIICHAT_OK) {
     goto init_failed;
   }

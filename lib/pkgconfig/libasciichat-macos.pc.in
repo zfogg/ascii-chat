@@ -7,5 +7,5 @@ Description: Static ascii-chat library
 Version: @PROJECT_VERSION@
 URL: @PROJECT_HOMEPAGE_URL@
 Requires: @ASCIICHAT_MACOS_SDK_REQUIRES@
-Libs: ${libdir}/libasciichat.a @ASCIICHAT_MACOS_SDK_PC_LIBS@
+Libs: ${libdir}/libasciichat.a -lasciichat-sqlite3mc @ASCIICHAT_MACOS_SDK_PC_LIBS@
 Cflags: -I${includedir} -I${includedir}/ascii-chat

@@ -578,7 +578,7 @@ ascii-chat is built on operating system code and several libraries.
 - [**Abseil**](https://abseil.io/) - C++ support library used by WebRTC audio processing
 - [**WebRTC AEC3**](https://github.com/nicnacnic/webrtc_AEC3) - WebRTC acoustic echo cancellation so you can talk to each other without hearing yourself
 - [**Sokol**](https://github.com/floooh/sokol) - Header-only cross-platform utilities (timing, audio)
-- [**SQLite3**](https://www.sqlite.org/) - Discovery session storage and read-only GnuPG keyboxd lookup
+- [**SQLite3 Multiple Ciphers**](https://github.com/utelle/SQLite3MultipleCiphers) - Encrypted discovery session storage and plaintext SQLite support for rate limiting and GnuPG keyboxd
 - [**libdatachannel**](https://github.com/paullouisageneau/libdatachannel) - WebRTC DataChannels
 - [**libwebsockets**](https://libwebsockets.org/) - WebSocket server for browser clients
 - [**miniupnpc**](https://miniupnp.tuxfamily.org/) - Opens ports in your router to ascii-chat so clients can connect

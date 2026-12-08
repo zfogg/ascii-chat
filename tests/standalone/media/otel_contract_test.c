@@ -4,6 +4,7 @@
 #include <ascii-chat/network/rate_limit/rate_limit.h>
 #include <ascii-chat/otel.h>
 #include <gotel/testing.h>
+#include <libplatform/filesystem.h>
 
 extern void ascii_otel_test_set_host(gotel_host_t *value);
 extern unsigned ascii_otel_test_reader_count(void);
@@ -183,7 +184,10 @@ static void retained_budget(void) {
   finish(h);
 }
 
-static void catalog_contract(void) {
+static void catalog_contract(bool encrypted) {
+  char directory[PLATFORM_MAX_PATH_LENGTH];
+  char db_path[PLATFORM_MAX_PATH_LENGTH];
+  static const char public_test_password[] = "TraceFixture!29ChaCha";
   gotel_host_t *h = start(1);
   sqlite3 *db = NULL;
   // A legacy database may contain a key for a session deleted while foreign
@@ -214,7 +218,14 @@ static void catalog_contract(void) {
             NULL, NULL, NULL) == SQLITE_OK);
   CHECK(sqlite3_close(db) == SQLITE_OK);
   db = NULL;
-  CHECK(database_init(":memory:", &db) == ASCIICHAT_OK);
+  if (encrypted) {
+    CHECK(platform_mkdtemp(directory, sizeof(directory), "acds-otel") == 0);
+    const int length = snprintf(db_path, sizeof(db_path), "%s/trace.db", directory);
+    CHECK((length > 0 && (size_t)length < sizeof(db_path)));
+    CHECK(database_init_encrypted(db_path, public_test_password, sizeof(public_test_password) - 1, &db) == ASCIICHAT_OK);
+  } else {
+    CHECK(database_init(":memory:", &db) == ASCIICHAT_OK);
+  }
   CHECK(db != NULL);
   // Opening the real database checks schema/migration names and attachment
   // uniqueness. Every prepared application query must compile in that schema.
@@ -315,13 +326,17 @@ static void catalog_contract(void) {
   CHECK(rate_limiter_prune(limiter, 3600) == ASCIICHAT_OK);
   rate_limiter_destroy(limiter);
   database_close(db);
+  if (encrypted)
+    CHECK(platform_rmdir_recursive(directory) == 0);
   finish(h);
 }
 
 int main(int argc, char **argv) {
-  CHECK((argc == 1 || argc == 2));
+  CHECK((argc >= 1 && argc <= 3));
+  const bool encrypted = argc == 3 && strcmp(argv[2], "--encrypted") == 0;
+  CHECK((argc != 3 || encrypted));
   log_init(NULL, LOG_ERROR, false, false);
-  if (argc == 2) {
+  if (argc >= 2) {
     capture = gotel_test_capture_create(OTEL_CONTRACT_CAPTURE_MAX_BYTES);
     CHECK(capture != NULL);
   }
@@ -329,7 +344,7 @@ int main(int argc, char **argv) {
   dropped_errors();
   retained_budget();
   sqlite_prepare_contract();
-  catalog_contract();
+  catalog_contract(encrypted);
   if (capture) {
     const uint8_t *data = NULL;
     size_t bytes = 0;

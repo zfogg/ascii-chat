@@ -53,13 +53,21 @@ typedef sqlite3 discovery_database_t;
 // ============================================================================
 
 /**
- * @brief Initialize database and create schema
+ * @brief Initialize an explicitly unencrypted database and create schema
  *
  * @param db_path Path to SQLite database file
  * @param db Output database handle
  * @return ASCIICHAT_OK on success, error code otherwise
  */
 asciichat_error_t database_init(const char *db_path, sqlite3 **db);
+
+/** Open an encrypted persistent database using the exact UTF-8 password bytes. */
+asciichat_error_t database_init_encrypted(const char *db_path, const char *password,
+                                         size_t password_size, sqlite3 **db);
+
+/** Convert an offline plaintext database, retaining a protected backup. */
+asciichat_error_t database_migrate_plaintext(const char *db_path, const char *password,
+                                             size_t password_size);
 
 /**
  * @brief Close database

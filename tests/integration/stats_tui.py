@@ -334,6 +334,8 @@ def main():
                 str(ap),
                 "--websocket-port",
                 str(awp),
+                "--database-password",
+                "FixtureOnly!7ChaCha",
                 "--database",
                 str(root / "sessions.db"),
                 "--status-screen=false",
@@ -463,7 +465,7 @@ def main():
                     "1",
                 )
                 if mode == "discovery-service":
-                    argv += ["--database", str(root / "pipe.db")]
+                    argv += ["--database-password", "FixtureOnly!7ChaCha", "--database", str(root / "pipe.db")]
                 env = os.environ.copy()
                 env["ASAN_OPTIONS"] = "detect_leaks=0"
                 process = subprocess.Popen(

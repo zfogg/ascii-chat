@@ -690,6 +690,28 @@ for configuration details.
 
 .\" MERGE-START: ENVIRONMENT
 .\" MANUAL-START: ENVIRONMENT
+.SH DISCOVERY DATABASE
+Persistent discovery-service databases use authenticated ChaCha20-Poly1305.
+Use a protected UTF-8 password file with
+.B --database-password-file
+or set
+.B ASCII_CHAT_DATABASE_PASSWORD_FILE
+to its path. A trailing LF or CRLF is allowed. Literal passwords supplied with
+.B --database-password
+may appear in process listings or shell history.
+.PP
+Use 12 to 256 Unicode code points from at least three classes: uppercase
+letters, lowercase letters, decimal digits, and punctuation or symbols.
+Passwords made only of digits and symbols require four distinct digits and four
+distinct punctuation characters or symbols. Whitespace, controls, NUL and
+malformed UTF-8 are rejected. The service does not normalize passwords.
+.PP
+To migrate a plaintext database, stop its readers and writers and run
+discovery-service with its database path, the protected password file and
+.BR --database-migrate .
+The command retains a protected copy in the sibling .migration directory.
+Keep the password separately from database backups. At-rest encryption does
+not protect unlocked process memory or earlier plaintext copies.
 .SH ENVIRONMENT
 .TP
 .B APPDATA

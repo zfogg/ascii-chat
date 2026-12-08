@@ -1161,6 +1161,9 @@ typedef struct options_state {
   char discovery_service_key[OPTIONS_BUFF_SIZE]; ///< discovery server public
                                                  ///< key for trust verification
                                                  ///< (SSH/GPG key or HTTPS URL)
+  bool discovery_database_password_cli;
+  bool discovery_database_migrate;
+  char discovery_database_password_file[PLATFORM_MAX_PATH_LENGTH];
   char discovery_database_path
       [OPTIONS_BUFF_SIZE]; ///< discovery database file path (default:
                            ///< ~/.ascii-chat/discovery.db)

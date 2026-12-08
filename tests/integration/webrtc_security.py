@@ -49,6 +49,8 @@ with running(
         str(port),
         "--websocket-port",
         str(free_port()),
+        "--database-password",
+        "FixtureOnly!7ChaCha",
         "--database",
         str(directory / "acds.db"),
         "--status-screen=false",

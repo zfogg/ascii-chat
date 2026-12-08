@@ -19,13 +19,12 @@ import _environment  # noqa: F401
 from pathlib import Path
 import re
 import io
-from contextlib import closing
 import socket
-import sqlite3
 import time
 import subprocess
 import sys
 import tempfile
+from ascii_chat_tests.discovery_database import discovery_rows
 from ascii_chat_tests.process import Service, free_port
 
 
@@ -105,6 +104,8 @@ def main():
                     str(ap),
                     "--websocket-port",
                     str(wp),
+                    "--database-password",
+                    "FixtureOnly!7ChaCha",
                     "--database",
                     str(directory / "acds.db"),
                     "--status-screen=false",
@@ -256,20 +257,24 @@ def main():
             )
             assert "trying authenticated TCP fallback" not in restricted.text()
             expected_failure = restricted
-            with closing(sqlite3.connect(directory / "acds.db")) as db:
-                row = db.execute(
-                    "SELECT s.host_port, s.host_participant_id, s.initiator_id, h.host_id, t.metadata "
-                    "FROM sessions s JOIN session_transports t USING(session_id) "
-                    "JOIN session_transport_hosts h USING(session_id) WHERE s.session_string = ?",
-                    (name,),
-                ).fetchone()
+            rows = discovery_rows(
+                binary,
+                directory / "acds.db",
+                "SELECT s.host_port, hex(s.host_participant_id), hex(s.initiator_id), "
+                "hex(h.host_id), hex(t.metadata) "
+                "FROM sessions s JOIN session_transports t USING(session_id) "
+                "JOIN session_transport_hosts h USING(session_id) WHERE s.session_string = ?",
+                name,
+            )
+            assert len(rows) == 1
+            row = rows[0]
             assert (
                 row
-                and row[0] == successor_tcp
+                and int(row[0]) == successor_tcp
                 and row[1] == row[3]
                 and row[1] != row[2]
             ), row
-            assert int.from_bytes(row[4][6:8], "big") == successor_udp, row
+            assert int.from_bytes(bytes.fromhex(row[4])[6:8], "big") == successor_udp, row
             late = Service(binary, directory, "late", name, common + route, environment)
             services.append(late)
             late.wait_for(f":{successor_udp} using native QUIC", timeout=35)

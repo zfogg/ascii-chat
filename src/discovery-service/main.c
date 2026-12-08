@@ -48,6 +48,14 @@
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
 #include <options/options.h>
+#include <options/registry/database.h>
+#include <ascii-chat/util/password.h>
+#include <sodium.h>
+#ifndef _WIN32
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 #include <options/rcu.h>
 #include <util/string.h>
 
@@ -57,6 +65,68 @@
  */
 
 static acds_server_t g_server;
+
+typedef struct {
+  char bytes[PASSWORD_POLICY_MAX_BYTES + 3];
+  size_t size;
+} database_password_t;
+
+static FILE *open_password_file(const char *path) {
+#ifdef _WIN32
+  return platform_fopen("database password file", path, "rb");
+#else
+  const int fd = open(path, O_RDONLY | O_CLOEXEC | O_NONBLOCK);
+  if (fd < 0)
+    return NULL;
+  struct stat info;
+  if (fstat(fd, &info) != 0 || !S_ISREG(info.st_mode) ||
+      (info.st_mode & (S_IRWXG | S_IRWXO)) != 0 ||
+      (info.st_uid != geteuid() && info.st_uid != 0)) {
+    close(fd);
+    return NULL;
+  }
+  FILE *file = fdopen(fd, "rb");
+  if (!file)
+    close(fd);
+  return file;
+#endif
+}
+
+static asciichat_error_t load_database_password(const options_t *opts, database_password_t *password) {
+  const char *file_path = opts->discovery_database_password_file;
+  if (opts->discovery_database_password_cli && *file_path)
+    return SET_ERRNO(ERROR_CONFIG, "Use one discovery database password source");
+
+  if (opts->discovery_database_password_cli) {
+    password->size = options_database_password_take(password->bytes);
+  } else if (*file_path) {
+    FILE *file = open_password_file(file_path);
+    if (!file)
+      return SET_ERRNO(ERROR_CONFIG, "Cannot open the protected discovery database password file");
+    size_t size = fread(password->bytes, 1, sizeof(password->bytes), file);
+    const bool complete = !ferror(file) && feof(file);
+    fclose(file);
+    if (!complete)
+      return SET_ERRNO(ERROR_CONFIG, "Cannot read a complete discovery database password from the file");
+    if (size && password->bytes[size - 1] == '\n') {
+      --size;
+      if (size && password->bytes[size - 1] == '\r')
+        --size;
+    }
+    password->size = size;
+  } else if (strcmp(opts->discovery_database_path, ":memory:") == 0 &&
+             !opts->discovery_database_migrate) {
+    return ASCIICHAT_OK;
+  } else {
+    return SET_ERRNO(ERROR_CONFIG, "A persistent discovery database needs --database-password-file or --database-password");
+  }
+
+  if (strcmp(opts->discovery_database_path, ":memory:") == 0)
+    return SET_ERRNO(ERROR_CONFIG, "Database passwords require a persistent database path");
+  const password_policy_result_t result = password_validate(password->bytes, password->size);
+  return result == PASSWORD_POLICY_OK ? ASCIICHAT_OK
+                                     : SET_ERRNO(ERROR_CONFIG, "%s", password_policy_message(result));
+}
 
 /* ============================================================================
  * server_like Callbacks
@@ -321,7 +391,14 @@ static asciichat_error_t acds_init_fn(void *user_data) {
 
   // Initialize server (DB, rate limiter, worker pool — TCP server comes from
   // server_like)
-  result = acds_server_init(&g_server, &config);
+  database_password_t database_password = {0};
+  result = load_database_password(opts, &database_password);
+  if (result == ASCIICHAT_OK) {
+    config.database_password = database_password.size ? database_password.bytes : NULL;
+    config.database_password_size = database_password.size;
+    result = acds_server_init(&g_server, &config);
+  }
+  sodium_memzero(&database_password, sizeof(database_password));
   if (result != ASCIICHAT_OK) {
     log_error("Server initialization failed");
     return result;
@@ -369,6 +446,17 @@ static void acds_status_fn(void *user_data, ui_status_t *status) {
 }
 
 int acds_main(void) {
+  const options_t *opts = options_get();
+  if (opts && opts->discovery_database_migrate) {
+    database_password_t password = {0};
+    asciichat_error_t result = load_database_password(opts, &password);
+    if (result == ASCIICHAT_OK)
+      result = database_migrate_plaintext(opts->discovery_database_path, password.bytes, password.size);
+    sodium_memzero(&password, sizeof(password));
+    if (result == ASCIICHAT_OK)
+      log_info("Discovery database encrypted. Protected plaintext backup retained in the .migration directory.");
+    return result;
+  }
   session_server_like_config_t config = {
       // Required callbacks
       .init_fn = acds_init_fn,

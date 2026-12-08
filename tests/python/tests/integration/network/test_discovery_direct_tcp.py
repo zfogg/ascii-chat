@@ -43,6 +43,8 @@ def test_discovery_direct_tcp(binary, tmp_path):
                 str(acds_port),
                 "--websocket-port",
                 str(acds_ws),
+                "--database-password",
+                "FixtureOnly!7ChaCha",
                 "--database",
                 str(directory / "acds.db"),
                 "--status-screen=false",

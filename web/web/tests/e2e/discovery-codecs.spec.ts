@@ -270,6 +270,8 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
       String(signalPort),
       "--websocket-port",
       String(wsPort),
+      "--database-password",
+      "FixtureOnly!7ChaCha",
       "--database",
       path.join(root, "acds.db"),
       "--status-screen=false",

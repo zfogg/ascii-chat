@@ -798,7 +798,7 @@ The Discovery Service enables automatic session discovery and connection:
 
 ```bash
 # Start discovery server
-./build/bin/ascii-chat discovery-service --port 27225 --database ./acds.db
+./build/bin/ascii-chat discovery-service --port 27225 --database ./acds.db --database-password-file /run/credentials/acds-db
 
 # Register with ACDS (server mode)
 ./build/bin/ascii-chat server --discovery-service --discovery-service-port 27225

@@ -1,0 +1,227 @@
+#include <ascii-chat/discovery/database.h>
+#include <catch2/catch_test_macros.hpp>
+#include <libplatform/filesystem.h>
+
+#include <filesystem>
+#include <fstream>
+#include <future>
+#include <iterator>
+#include <memory>
+#include <string>
+#include <string_view>
+
+namespace fs = std::filesystem;
+namespace {
+constexpr std::string_view password = "FixtureOnly!7ChaCha";
+constexpr std::string_view wrong_password = "WrongFixture!7ChaCha";
+using Database = std::unique_ptr<sqlite3, decltype(&database_close)>;
+
+struct Scratch {
+  fs::path path;
+
+  Scratch() {
+    char name[PLATFORM_MAX_PATH_LENGTH];
+    REQUIRE(platform_mkdtemp(name, sizeof(name), "acds-encryption") == 0);
+    path = fs::u8path(name);
+  }
+
+  ~Scratch() {
+    std::error_code error;
+    fs::remove_all(path, error);
+  }
+
+  fs::path fixture(const char *name) const {
+    const auto source = fs::path(ASCIICHAT_DISCOVERY_FIXTURES) / name;
+    const auto target = path / name;
+    REQUIRE(fs::copy_file(source, target));
+    return target;
+  }
+};
+
+std::string utf8_path(const fs::path &path) {
+  const auto bytes = path.u8string();
+  return std::string(bytes.begin(), bytes.end());
+}
+
+Database open_encrypted(const fs::path &path, std::string_view key = password) {
+  sqlite3 *db = nullptr;
+  REQUIRE(database_init_encrypted(utf8_path(path).c_str(), key.data(), key.size(), &db) == ASCIICHAT_OK);
+  return Database(db, database_close);
+}
+
+void check_rejected(const fs::path &path, std::string_view key) {
+  sqlite3 *db = nullptr;
+  CHECK(database_init_encrypted(utf8_path(path).c_str(), key.data(), key.size(), &db) != ASCIICHAT_OK);
+  REQUIRE(db == nullptr);
+  CLEAR_ERRNO_ALL();
+}
+
+std::string file_data(const fs::path &path) {
+  std::ifstream input(path, std::ios::binary);
+  REQUIRE(input.is_open());
+  return {std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>()};
+}
+
+void exec(sqlite3 *db, const char *sql) {
+  REQUIRE(sqlite3_exec(db, sql, nullptr, nullptr, nullptr) == SQLITE_OK);
+}
+
+std::string scalar(sqlite3 *db, const char *sql) {
+  sqlite3_stmt *stmt = nullptr;
+  REQUIRE(sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) == SQLITE_OK);
+  std::unique_ptr<sqlite3_stmt, decltype(&sqlite3_finalize)> guard(stmt, sqlite3_finalize);
+  REQUIRE(sqlite3_step(stmt) == SQLITE_ROW);
+  return reinterpret_cast<const char *>(sqlite3_column_text(stmt, 0));
+}
+
+void verify_contents(sqlite3 *db) {
+  CHECK(scalar(db, "SELECT count(*) FROM sessions") == "2");
+  CHECK(scalar(db, "SELECT password_hash FROM sessions WHERE session_string='fixture-storage-canary'") ==
+        "fixture-password-hash");
+  CHECK(scalar(db, "SELECT hex(participant_id) FROM participants") == "03030303030303030303030303030303");
+  CHECK(scalar(db, "SELECT ip_address FROM rate_events") == "192.0.2.15");
+  CHECK(scalar(db, "SELECT revoked FROM session_keys") == "1");
+  CHECK(scalar(db, "SELECT revoked FROM session_identity_keys WHERE key_version=7") == "1");
+  CHECK(scalar(db, "SELECT restricted FROM session_key_policy WHERE session_string='fixture-policy-marker'") == "1");
+  CHECK(scalar(db, "SELECT hex(metadata) FROM session_transports") == "7472616E73706F72742D63616E617279");
+  CHECK(scalar(db, "SELECT count(*) FROM session_transport_hosts") == "1");
+  CHECK(scalar(db, "SELECT count(*) FROM sqlite_schema WHERE name LIKE 'idx_%'") == "4");
+  CHECK(scalar(db, "PRAGMA foreign_keys") == "1");
+}
+
+} // namespace
+
+TEST_CASE("Encrypted discovery fixture requires the exact password and preserves schema", "[unit][discovery][sqlite]") {
+  Scratch scratch;
+  auto path = scratch.fixture("legacy-encrypted.db");
+  auto before = file_data(path);
+  check_rejected(path, {});
+  check_rejected(path, wrong_password);
+  CHECK(file_data(path) == before);
+  CHECK_FALSE(fs::exists(path.string() + "-wal"));
+  {
+    auto db = open_encrypted(path);
+    verify_contents(db.get());
+    CHECK(scalar(db.get(), "PRAGMA journal_mode") == "wal");
+    sqlite3_stmt *stmt = nullptr;
+    REQUIRE(sqlite3_prepare_v2(db.get(), "SELECT password_hash FROM sessions WHERE session_string=:name",
+                              -1, &stmt, nullptr) == SQLITE_OK);
+    CHECK(sqlite3_bind_text(stmt, sqlite3_bind_parameter_index(stmt, ":name"),
+                            "fixture-storage-canary", -1, SQLITE_STATIC) == SQLITE_OK);
+    REQUIRE(sqlite3_step(stmt) == SQLITE_ROW);
+    CHECK(std::string(reinterpret_cast<const char *>(sqlite3_column_text(stmt, 0))) == "fixture-password-hash");
+    REQUIRE(sqlite3_finalize(stmt) == SQLITE_OK);
+    exec(db.get(), "UPDATE sessions SET host_established=0 WHERE session_string='fixture-storage-canary'");
+    CHECK(scalar(db.get(), "SELECT count(*) FROM session_transports") == "0");
+    CHECK(scalar(db.get(), "SELECT count(*) FROM session_transport_hosts") == "0");
+    CHECK(sqlite3_exec(db.get(), "INSERT INTO participants VALUES (X'ff','missing',X'ff',0)",
+                       nullptr, nullptr, nullptr) == SQLITE_CONSTRAINT);
+  }
+  auto reopened = open_encrypted(path);
+  CHECK(scalar(reopened.get(), "SELECT count(*) FROM session_transports") == "0");
+}
+
+TEST_CASE("Offline discovery migration copies all records and leaves a plaintext recovery copy", "[unit][discovery][sqlite]") {
+  Scratch scratch;
+  auto path = scratch.fixture("legacy-plaintext.db");
+  check_rejected(path, password);
+  auto name = utf8_path(path);
+  {
+    sqlite3 *plain = nullptr;
+    REQUIRE(database_init(name.c_str(), &plain) == ASCIICHAT_OK);
+    Database db(plain, database_close);
+    verify_contents(db.get());
+    exec(db.get(), "BEGIN IMMEDIATE; INSERT INTO rate_events VALUES(11,'192.0.2.11','blocked',123)");
+    CHECK(database_migrate_plaintext(name.c_str(), password.data(), password.size()) != ASCIICHAT_OK);
+    CLEAR_ERRNO_ALL();
+    exec(db.get(), "ROLLBACK");
+  }
+  const auto before = file_data(path);
+  const auto migration = fs::u8path(name + ".migration");
+  REQUIRE(fs::create_directory(migration));
+  CHECK(database_migrate_plaintext(name.c_str(), password.data(), password.size()) != ASCIICHAT_OK);
+  CLEAR_ERRNO_ALL();
+  CHECK(file_data(path).substr(0, 16) == before.substr(0, 16));
+  REQUIRE(fs::remove(migration));
+  REQUIRE(database_migrate_plaintext(name.c_str(), password.data(), password.size()) == ASCIICHAT_OK);
+  CHECK(file_data(path).find("fixture-storage-canary") == std::string::npos);
+  CHECK(file_data(migration / "plaintext.db").find("fixture-storage-canary") != std::string::npos);
+  {
+    auto db = open_encrypted(path);
+    verify_contents(db.get());
+  }
+  CHECK(database_migrate_plaintext(name.c_str(), wrong_password.data(), wrong_password.size()) != ASCIICHAT_OK);
+  CLEAR_ERRNO_ALL();
+  verify_contents(open_encrypted(path).get());
+}
+
+TEST_CASE("New encrypted databases keep concurrent WAL and transaction semantics", "[unit][discovery][sqlite]") {
+  Scratch scratch;
+  const auto path = scratch.path / "new.db";
+  check_rejected(path, {});
+  CHECK_FALSE(fs::exists(path));
+  auto writer = open_encrypted(path);
+  exec(writer.get(), "CREATE TABLE payload(data TEXT)");
+  exec(writer.get(), "BEGIN IMMEDIATE; INSERT INTO payload VALUES('rollback-canary'); ROLLBACK");
+  auto reader = open_encrypted(path);
+  exec(writer.get(), "BEGIN IMMEDIATE; INSERT INTO payload VALUES('encrypted-wal-canary')");
+  auto read = std::async(std::launch::async, [&] {
+    sqlite3_stmt *stmt = nullptr;
+    if (sqlite3_prepare_v2(reader.get(), "SELECT count(*) FROM payload", -1, &stmt, nullptr) != SQLITE_OK)
+      return -1;
+    const int count = sqlite3_step(stmt) == SQLITE_ROW ? sqlite3_column_int(stmt, 0) : -1;
+    sqlite3_finalize(stmt);
+    return count;
+  });
+  CHECK(read.get() == 0);
+  exec(writer.get(), "COMMIT");
+  CHECK(scalar(reader.get(), "SELECT data FROM payload") == "encrypted-wal-canary");
+  CHECK(file_data(path.string() + "-wal").find("encrypted-wal-canary") == std::string::npos);
+  CHECK(sqlite3_wal_checkpoint_v2(writer.get(), "main", SQLITE_CHECKPOINT_TRUNCATE, nullptr, nullptr) == SQLITE_OK);
+  reader.reset();
+  writer.reset();
+  CHECK(file_data(path).find("encrypted-wal-canary") == std::string::npos);
+  CHECK(scalar(open_encrypted(path).get(), "SELECT data FROM payload") == "encrypted-wal-canary");
+
+  sqlite3 *raw = nullptr;
+  REQUIRE(sqlite3_open_v2(utf8_path(path).c_str(), &raw, SQLITE_OPEN_READONLY, nullptr) == SQLITE_OK);
+  Database plain(raw, database_close);
+  CHECK(sqlite3_exec(raw, "SELECT name FROM sqlite_schema", nullptr, nullptr, nullptr) == SQLITE_NOTADB);
+}
+
+TEST_CASE("Database passwords distinguish Unicode encodings and raw-key syntax", "[unit][discovery][sqlite]") {
+  Scratch scratch;
+  const auto path = scratch.path / "unicode.db";
+  open_encrypted(path, "Écho!7Password").reset();
+  check_rejected(path, "E\xcc\x81" "cho!7Password");
+  CHECK(open_encrypted(path, "Écho!7Password") != nullptr);
+
+  const auto raw_path = scratch.path / "raw.db";
+  constexpr auto raw_like = "raw:bin:Aa1!2345678901234567890123456789";
+  constexpr auto same_raw_key = "raw:Aa1!2345678901234567890123456789";
+  open_encrypted(raw_path, raw_like).reset();
+  check_rejected(raw_path, same_raw_key);
+  CHECK(open_encrypted(raw_path, raw_like) != nullptr);
+}
+
+TEST_CASE("Truncated and tampered discovery databases fail closed", "[unit][discovery][sqlite]") {
+  Scratch scratch;
+  auto path = scratch.fixture("legacy-encrypted.db");
+  SECTION("entire file truncated") {
+    fs::resize_file(path, 0);
+  }
+  SECTION("first page truncated") {
+    fs::resize_file(path, 200);
+  }
+  SECTION("first page modified") {
+    std::fstream file(path, std::ios::binary | std::ios::in | std::ios::out);
+    file.seekg(140);
+    char byte = '\0';
+    file.get(byte);
+    file.seekp(140);
+    file.put(static_cast<char>(byte ^ 0x20));
+  }
+  const auto before = file_data(path);
+  check_rejected(path, password);
+  CHECK(file_data(path) == before);
+}
