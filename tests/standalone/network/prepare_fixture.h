@@ -79,12 +79,12 @@ static inline void fixtures(void) {
       CHECK(acip_packet_plan(&crypto, vector ? slices : &contiguous,
                              vector ? 4 : 1, &plan) == ASCIICHAT_OK);
       CHECK(plan.encrypt && plan.plaintext_size == sizeof(original));
-      uint8_t ciphertext[sizeof(original) + 32 + CRYPTO_NONCE_SIZE +
+      uint8_t ciphertext[sizeof(original) + CRYPTO_RECORD_HEADER_SIZE + CRYPTO_NONCE_SIZE +
                          CRYPTO_MAC_SIZE];
       packet_header_t outer;
       size_t length = 0;
-      // Exclusive wire buffers decrypt in place, while shared wire owners
-      // retain unchanged ciphertext and use the allocation fallback.
+      // Decrypted packets have a separate owner. A retained wire reference
+      // keeps its authenticated bytes until the caller releases it.
       for (unsigned mode = 0; mode < 3; ++mode) {
         CHECK(acip_packet_encrypt(&crypto, &plan, NULL, ciphertext,
                                   sizeof(ciphertext), &outer,
@@ -108,7 +108,7 @@ static inline void fixtures(void) {
           CLEAR_ERRNO_ALL();
         } else {
           CHECK(result == ASCIICHAT_OK);
-          CHECK((envelope.allocated_buffer == wire) == (mode == 0));
+          CHECK(envelope.allocated_buffer != wire);
           CHECK(envelope.len == 9 &&
                 memcmp(envelope.data, "123456789", 9) == 0);
           if (shared)
@@ -121,8 +121,7 @@ static inline void fixtures(void) {
       CHECK(NET_TO_HOST_U64(outer.magic) == PACKET_MAGIC &&
             NET_TO_HOST_U16(outer.type) == PACKET_TYPE_ENCRYPTED);
       CHECK(NET_TO_HOST_U32(outer.length) == length && outer.client_id == 0);
-      CHECK(NET_TO_HOST_U32(outer.crc32) ==
-            asciichat_crc32(ciphertext, length));
+      CHECK(outer.crc32 == 0);
     }
   }
 
@@ -150,7 +149,7 @@ static inline void fixtures(void) {
   crypto.nonce_counter = nonce;
   socket_buffer_t huge[] = {
       {&header, sizeof(header)},
-      {"x", CRYPTO_MAX_PLAINTEXT_SIZE - 24 - sizeof(header)}};
+      {"x", CRYPTO_RECORD_MAX_PACKET_SIZE - sizeof(header)}};
   CHECK(acip_packet_plan(&crypto, huge, 2, &plan) == ASCIICHAT_OK);
   ++huge[1].len;
   CHECK(acip_packet_plan(&crypto, huge, 2, &plan) == ERROR_NETWORK_SIZE);
@@ -284,8 +283,7 @@ websocket_fixture(const char *url, void (*before_destroy)(acip_transport_t *)) {
   memcpy(&outer, data, sizeof(outer));
   CHECK(NET_TO_HOST_U16(outer.type) == PACKET_TYPE_ENCRYPTED);
   CHECK(NET_TO_HOST_U32(outer.length) == size - sizeof(outer));
-  CHECK(NET_TO_HOST_U32(outer.crc32) ==
-        asciichat_crc32((uint8_t *)data + sizeof(outer), size - sizeof(outer)));
+  CHECK(outer.crc32 == 0 && outer.client_id == 0);
   uint8_t *plain = NULL;
   size_t length = 0;
   uint64_t sequence;

@@ -365,10 +365,13 @@ static asciichat_error_t acds_init_fn(void *user_data) {
 
   // Initialize server (DB, rate limiter, worker pool — TCP server comes from
   // server_like)
-  config.database_password = database_password->size ? database_password->bytes : NULL;
-  config.database_password_size = database_password->size;
+  if (database_password && database_password->size) {
+    config.database_password = database_password->bytes;
+    config.database_password_size = database_password->size;
+  }
   result = acds_server_init(&g_server, &config);
-  sodium_memzero(database_password, sizeof(*database_password));
+  if (database_password)
+    sodium_memzero(database_password, sizeof(*database_password));
   if (result != ASCIICHAT_OK) {
     log_error("Server initialization failed");
     return result;
@@ -427,7 +430,7 @@ int acds_main(void) {
     result = database_migrate(opts->discovery_database_path, password.bytes, password.size);
     sodium_memzero(&password, sizeof(password));
     if (result == ASCIICHAT_OK)
-      log_info("Discovery database encrypted. Protected plaintext backup retained in the .migration directory.");
+      log_info("Discovery database encrypted. Protected recovery copy retained in the .migration directory.");
     return result;
   }
   session_server_like_config_t config = {
