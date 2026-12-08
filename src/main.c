@@ -1217,6 +1217,11 @@ static int run_application(int argc, char *argv[]) {
 
   log_dev("Logging initialized to %s", final_log_file);
 
+  // Offline migration uses the parsed options and logging without starting any
+  // of the normal service runtime, including telemetry and update checking.
+  if (opts->detected_mode == MODE_DISCOVERY_SERVICE && opts->discovery_database_migrate)
+    return acds_main();
+
   // Note: We do NOT auto-disable colors when stdout appears to be piped,
   // because:
   // 1. Tools like ripgrep can display ANSI colors when piped

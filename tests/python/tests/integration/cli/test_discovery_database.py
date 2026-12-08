@@ -99,7 +99,13 @@ def test_cli_migrates_with_unicode_key_through_both_provisioning_paths(
     key = "-Écho!7Password"
     source = tmp_path / "service.db"
     shutil.copyfile(FIXTURES / "legacy-plaintext.db", source)
-    args = ["discovery-service", "--database", str(source), "--database-migrate"]
+    args = [
+        "--check-update",
+        "discovery-service",
+        "--database",
+        str(source),
+        "--database-migrate",
+    ]
     secret = tmp_path / "secret"
     secret.write_bytes(key.encode() + b"\r\n")
     if os.name != "nt":
@@ -116,6 +122,7 @@ def test_cli_migrates_with_unicode_key_through_both_provisioning_paths(
     )
     assert code == 0, output
     assert key.encode() not in output
+    assert b"Checking for updates" not in output
     assert b"fixture-storage-canary" not in source.read_bytes()
     with sqlite3.connect(source) as stock:
         with pytest.raises(sqlite3.DatabaseError):
