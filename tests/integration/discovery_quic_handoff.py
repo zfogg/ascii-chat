@@ -274,7 +274,9 @@ def main():
                 and row[1] == row[3]
                 and row[1] != row[2]
             ), row
-            assert int.from_bytes(bytes.fromhex(row[4])[6:8], "big") == successor_udp, row
+            assert int.from_bytes(bytes.fromhex(row[4])[6:8], "big") == successor_udp, (
+                row
+            )
             late = Service(binary, directory, "late", name, common + route, environment)
             services.append(late)
             late.wait_for(f":{successor_udp} using native QUIC", timeout=35)

@@ -134,7 +134,9 @@ def test_discovery_privacy_and_host_join(binary, tmp_path, service_factory, publ
 
         def verify_and_stop_acds():
             path = tmp_path / "acds.db"
-            rows = discovery_rows(binary, path, "SELECT has_password, expose_ip_publicly FROM sessions")
+            rows = discovery_rows(
+                binary, path, "SELECT has_password, expose_ip_publicly FROM sessions"
+            )
             assert rows == ([["0", "1"]] if public else [["1", "0"]])
             deadline = time.monotonic() + 20
             participants_sql = "SELECT COUNT(*) FROM participants"

@@ -155,6 +155,18 @@ static bool sync_parent_directory(const char *path) {
 }
 #endif
 
+static bool migration_has_sidecars(const char *path) {
+  const char *suffixes[] = {"-wal", "-shm", "-journal"};
+  for (size_t i = 0; i < sizeof(suffixes) / sizeof(suffixes[0]); ++i) {
+    char sidecar[PLATFORM_MAX_PATH_LENGTH];
+    const int length = snprintf(sidecar, sizeof(sidecar), "%s%s", path, suffixes[i]);
+    if (length < 0 || (size_t)length >= sizeof(sidecar) ||
+        platform_access(sidecar, PLATFORM_ACCESS_EXISTS) == 0)
+      return true;
+  }
+  return false;
+}
+
 static bool has_plaintext_header(const char *path) {
   char header[16];
   FILE *file = platform_fopen("discovery database header", path, "rb");
@@ -204,10 +216,15 @@ asciichat_error_t database_migrate_plaintext(const char *path, const char *passw
       staged_size < 0 || (size_t)staged_size >= sizeof(staged_path))
     return SET_ERRNO(ERROR_CONFIG, "Discovery database path is too long for migration");
 
+  if (platform_access(directory, PLATFORM_ACCESS_EXISTS) == 0)
+    return SET_ERRNO(ERROR_CONFIG, "A discovery database .migration directory already exists. Verify its contents before retrying");
+
   sqlite3 *source = NULL, *backup = NULL, *staged = NULL;
   int result = sqlite3_open_v2(path, &source, DATABASE_OPEN_FLAGS | SQLITE_OPEN_READWRITE, NULL);
   if (result == SQLITE_OK)
     result = lock_plaintext_source(source);
+  if (result == SQLITE_OK && migration_has_sidecars(path))
+    result = SQLITE_BUSY;
   if (result == SQLITE_OK && !create_migration_directory(directory))
     result = SQLITE_CANTOPEN;
   if (result == SQLITE_OK)

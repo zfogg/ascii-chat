@@ -20,7 +20,14 @@
 #include <ascii-chat/util/password.h>
 #include <sodium.h>
 
-#define PASSWORD_FLAG "--database-password"
+#define PASSWORD_OPTION "database-password"
+#define MIGRATE_OPTION "database-migrate"
+#define PASSWORD_FLAG "--" PASSWORD_OPTION
+
+bool options_database_cli_only(const char *name) {
+  return name && (strcmp(name, PASSWORD_OPTION) == 0 ||
+                  strcmp(name, MIGRATE_OPTION) == 0);
+}
 
 static char cli_password[PASSWORD_POLICY_MAX_BYTES + 1];
 static size_t cli_password_size;
@@ -109,7 +116,7 @@ const registry_entry_t g_database_entries[] = {
      {.input_type = OPTION_INPUT_FILEPATH},
      NULL},
 
-    {.long_name = "database-password",
+    {.long_name = PASSWORD_OPTION,
      .type = OPTION_TYPE_CALLBACK,
      .offset = offsetof(options_t, discovery_database_password_cli),
      .arg_placeholder = "PASSWORD",
@@ -128,7 +135,7 @@ const registry_entry_t g_database_entries[] = {
      .group = "DATABASE",
      .mode_bitmask = OPTION_MODE_DISCOVERY_SVC,
      .metadata = {.input_type = OPTION_INPUT_FILEPATH}},
-    {.long_name = "database-migrate",
+    {.long_name = MIGRATE_OPTION,
      .type = OPTION_TYPE_BOOL,
      .offset = offsetof(options_t, discovery_database_migrate),
      .help_text = "Convert an offline plaintext database to encrypted storage and exit.",

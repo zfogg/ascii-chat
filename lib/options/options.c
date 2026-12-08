@@ -63,6 +63,7 @@
 #define OPTIONS_NORMALIZED_URL_BUFFER_SIZE 2048
 
 #include <ascii-chat/crypto/policy.h>
+#include <options/registry/database.h>
 #include <ascii-chat/source_root.h>
 #include <ctype.h>
 #include <options/actions.h>
@@ -169,7 +170,7 @@ yyjson_mut_val *options_json_schema_for_option(yyjson_mut_doc *document,
     return NULL;
   }
   const registry_entry_t *entry = registry_find_entry_by_name(name);
-  if (!entry || entry->type == OPTION_TYPE_ACTION) {
+  if (!entry || entry->type == OPTION_TYPE_ACTION || options_database_cli_only(name)) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Unknown value option: %s", name);
     return NULL;
   }
@@ -211,7 +212,8 @@ asciichat_error_t options_json_parse_value(const char *name, yyjson_val *value,
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing JSON option argument");
   *omitted = false;
   const registry_entry_t *entry = registry_find_entry_by_name(name);
-  if (!entry || entry->type == OPTION_TYPE_ACTION || entry->owns_memory)
+  if (!entry || entry->type == OPTION_TYPE_ACTION || entry->owns_memory ||
+      options_database_cli_only(name))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Unsupported value option: %s", name);
   asciichat_error_t error = options_json_validate_value(entry, value);
   if (error != ASCIICHAT_OK)

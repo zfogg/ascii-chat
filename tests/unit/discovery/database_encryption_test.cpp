@@ -155,6 +155,19 @@ TEST_CASE("Offline discovery migration copies all records and leaves a plaintext
   verify_contents(open_encrypted(path).get());
 }
 
+TEST_CASE("Offline migration refuses ambiguous SQLite sidecars", "[unit][discovery][sqlite]") {
+  Scratch scratch;
+  auto path = scratch.fixture("legacy-plaintext.db");
+  auto name = utf8_path(path);
+  auto plaintext = file_data(path);
+  auto stale_wal = fs::u8path(name + "-wal");
+  std::ofstream(stale_wal, std::ios::binary) << "unexpected SQLite WAL";
+  CHECK(database_migrate_plaintext(name.c_str(), password.data(), password.size()) != ASCIICHAT_OK);
+  CLEAR_ERRNO_ALL();
+  CHECK(fs::exists(stale_wal));
+  CHECK(file_data(path) == plaintext);
+}
+
 TEST_CASE("New encrypted databases keep concurrent WAL and transaction semantics", "[unit][discovery][sqlite]") {
   Scratch scratch;
   const auto path = scratch.path / "new.db";
@@ -187,6 +200,20 @@ TEST_CASE("New encrypted databases keep concurrent WAL and transaction semantics
   REQUIRE(sqlite3_open_v2(utf8_path(path).c_str(), &raw, SQLITE_OPEN_READONLY, nullptr) == SQLITE_OK);
   Database plain(raw, database_close);
   CHECK(sqlite3_exec(raw, "SELECT name FROM sqlite_schema", nullptr, nullptr, nullptr) == SQLITE_NOTADB);
+}
+
+TEST_CASE("Encrypted WAL can be recovered after a close without checkpointing", "[unit][discovery][sqlite]") {
+  Scratch scratch;
+  const auto path = scratch.path / "recover.db";
+  auto db = open_encrypted(path);
+  CHECK(sqlite3_db_config(db.get(), SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE, 1, nullptr) == SQLITE_OK);
+  exec(db.get(), "CREATE TABLE recovery(data TEXT); INSERT INTO recovery VALUES('recovery-canary')");
+  db.reset();
+  const auto wal = fs::u8path(utf8_path(path) + "-wal");
+  REQUIRE(fs::exists(wal));
+  CHECK(file_data(wal).find("recovery-canary") == std::string::npos);
+  check_rejected(path, wrong_password);
+  CHECK(scalar(open_encrypted(path).get(), "SELECT data FROM recovery") == "recovery-canary");
 }
 
 TEST_CASE("Database passwords distinguish Unicode encodings and raw-key syntax", "[unit][discovery][sqlite]") {

@@ -36,7 +36,7 @@ ascii-chat discovery-service --database /var/lib/acds/sessions.db \
   --database-password-file /run/credentials/acds-db
 ```
 
-See the [Discovery Service operator documentation](https://zfogg.github.io/ascii-chat/acds.html) for password requirements, offline migration and recovery.
+See the [Discovery Service operator documentation](https://zfogg.github.io/ascii-chat/group__module__acds.html#acds_database_encryption) for password requirements, offline migration and recovery.
 
 ### Website Build
 

@@ -40,6 +40,12 @@ TEST_CASE("Password validation counts Unicode code points", "[unit][password]") 
       multibyte += "\xf0\x9f\x94\x91";
     CHECK(validate(multibyte) == result);
   }
+  std::string maximum_bytes = "𐐀𐐨𝟎";
+  for (size_t i = 3; i < 256; ++i)
+    maximum_bytes += "🔑";
+  REQUIRE(maximum_bytes.size() == PASSWORD_POLICY_MAX_BYTES);
+  CHECK(validate(maximum_bytes) == PASSWORD_POLICY_OK);
+  CHECK(validate(maximum_bytes + "A") == PASSWORD_POLICY_LENGTH);
   CHECK(validate("ÉéÈè١٢٣٤€£¥¢") == PASSWORD_POLICY_OK);
   CHECK(validate("١٢٣٤€£¥¢١٢٣٤") == PASSWORD_POLICY_OK);
   CHECK(validate("١٢٣٤€£¥¢漢字١٢") == PASSWORD_POLICY_COMPOSITION);

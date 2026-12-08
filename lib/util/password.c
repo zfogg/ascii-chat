@@ -82,7 +82,7 @@ const char *password_policy_message(password_policy_result_t result) {
   case PASSWORD_POLICY_LENGTH:
     return "Password must contain 12 to 256 Unicode code points";
   case PASSWORD_POLICY_COMPOSITION:
-    return "Password must use three of uppercase letters, lowercase letters, decimal digits, and punctuation or symbols. A digits-and-symbols-only password needs four distinct digits and four distinct punctuation characters or symbols";
+    return "Password must use at least three of uppercase letters, lowercase letters, decimal digits, and punctuation or symbols. A digits-and-symbols-only password needs four distinct digits and four distinct punctuation characters or symbols";
   }
   return "Invalid password";
 }

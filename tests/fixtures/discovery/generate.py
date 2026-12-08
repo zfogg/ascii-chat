@@ -1,4 +1,5 @@
 """Generate public, synthetic discovery fixtures with SQLite3MC 2.7.1."""
+
 import argparse
 import hashlib
 from contextlib import closing
@@ -42,7 +43,9 @@ def generate(shell: Path) -> None:
             check=True,
             stdout=subprocess.PIPE,
         )
-        if result.stdout.splitlines()[-1] != b"ok" or encrypted.read_bytes().startswith(b"SQLite format 3"):
+        if result.stdout.splitlines()[-1] != b"ok" or encrypted.read_bytes().startswith(
+            b"SQLite format 3"
+        ):
             raise RuntimeError("Encrypted fixture failed its reopen check")
 
         for fixture in (plain, encrypted):

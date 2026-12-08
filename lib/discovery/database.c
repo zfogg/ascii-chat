@@ -195,6 +195,13 @@ static void load_session_participants(sqlite3 *db, session_entry_t *session) {
 // Database Lifecycle
 // ============================================================================
 
+static int read_wal_mode(void *context, int columns, char **values, char **names) {
+  (void)names;
+  if (columns == 1 && values[0] && strcmp(values[0], "wal") == 0)
+    *(bool *)context = true;
+  return 0;
+}
+
 static asciichat_error_t database_init_impl(const char *db_path, const char *password,
                                             size_t password_size, sqlite3 **db) {
   ASCII_OTEL_SCOPE(DATABASE_INIT);
@@ -225,8 +232,17 @@ static asciichat_error_t database_init_impl(const char *db_path, const char *pas
   ascii_otel_sqlite_catalog(*db, &query_catalog);
   // Enable Write-Ahead Logging for concurrent reads
   char *err_msg = NULL;
-  rc = sqlite3_exec(*db, database_queries[DATABASE_QUERY_EnableWAL].sql, NULL,
-                    NULL, &err_msg);
+  bool wal_enabled = false;
+  rc = sqlite3_exec(*db, database_queries[DATABASE_QUERY_EnableWAL].sql,
+                    read_wal_mode, &wal_enabled, &err_msg);
+  if (password && (rc != SQLITE_OK || !wal_enabled)) {
+    if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
+      ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
+    sqlite3_free(err_msg);
+    sqlite3_close(*db);
+    *db = NULL;
+    return SET_ERRNO(ERROR_CONFIG, "Cannot enable WAL for encrypted discovery database (SQLite status %d)", rc);
+  }
   if (rc != SQLITE_OK) {
     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);

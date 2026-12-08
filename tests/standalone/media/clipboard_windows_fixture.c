@@ -1,9 +1,9 @@
 #include "clipboard_windows_fixture.h"
 #include <libplatform/clipboard.h>
-#include <shellapi.h>
 #include <string.h>
 #include <wchar.h>
 #include <windows.h>
+#include <shellapi.h>
 
 static bool opened, invalid_access;
 static UINT file_count;

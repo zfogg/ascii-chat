@@ -23,18 +23,30 @@ def command(binary, tmp_path, test_environment, *args, env=None):
     return result.returncode, result.stdout + result.stderr
 
 
-@pytest.mark.parametrize("mode", ["client", "server", "mirror", "mcp-server", "api-server"])
+@pytest.mark.parametrize(
+    "mode", ["client", "server", "mirror", "mcp-server", "api-server"]
+)
 @pytest.mark.parametrize("inline", [True, False])
-def test_database_password_is_mode_limited_and_redacted(binary, tmp_path, test_environment, mode, inline):
-    flag = [f"--database-password={SECRET_CANARY}"] if inline else ["--database-password", SECRET_CANARY]
+def test_database_password_is_mode_limited_and_redacted(
+    binary, tmp_path, test_environment, mode, inline
+):
+    flag = (
+        [f"--database-password={SECRET_CANARY}"]
+        if inline
+        else ["--database-password", SECRET_CANARY]
+    )
     code, output = command(binary, tmp_path, test_environment, mode, *flag)
     assert code
     assert SECRET_CANARY.encode() not in output
     assert b"database-password" in output.lower()
 
 
-def test_database_password_help_and_generated_configuration(binary, tmp_path, test_environment):
-    code, output = command(binary, tmp_path, test_environment, "discovery-service", "--help")
+def test_database_password_help_and_generated_configuration(
+    binary, tmp_path, test_environment
+):
+    code, output = command(
+        binary, tmp_path, test_environment, "discovery-service", "--help"
+    )
     assert code == 0
     assert b"--database-password" in output
     assert b"--database-password-file" in output
@@ -43,19 +55,36 @@ def test_database_password_help_and_generated_configuration(binary, tmp_path, te
     assert b"--database-password" not in output
     output_file = tmp_path / "config.toml"
     code, output = command(
-        binary, tmp_path, test_environment,
-        "--config-create", str(output_file), "discovery-service", f"--database-password={SECRET_CANARY}",
+        binary,
+        tmp_path,
+        test_environment,
+        "--config-create",
+        "toml",
+        str(output_file),
     )
     assert code == 0, output
-    assert SECRET_CANARY.encode() not in output + output_file.read_bytes()
+    generated = output_file.read_bytes()
+    assert b"database_password =" not in generated
+    assert b"database_migrate =" not in generated
 
 
-@pytest.mark.parametrize("key", ["lowercasecanary", "Ab1!x", "Ab1!" + "x" * 253, "Foo Bar!12345"])
-def test_invalid_password_does_not_touch_database(binary, tmp_path, test_environment, key):
+@pytest.mark.parametrize(
+    "key", ["lowercasecanary", "Ab1!x", "Ab1!" + "x" * 253, "Foo Bar!12345"]
+)
+def test_invalid_password_does_not_touch_database(
+    binary, tmp_path, test_environment, key
+):
     path = tmp_path / "new.db"
     code, output = command(
-        binary, tmp_path, test_environment, "discovery-service", "--database", str(path),
-        "--database-password", key, "--database-migrate",
+        binary,
+        tmp_path,
+        test_environment,
+        "discovery-service",
+        "--database",
+        str(path),
+        "--database-password",
+        key,
+        "--database-migrate",
     )
     assert code
     assert b"password" in output.lower()
@@ -63,12 +92,28 @@ def test_invalid_password_does_not_touch_database(binary, tmp_path, test_environ
     assert not path.exists()
 
 
-def test_cli_migrates_with_unicode_key_through_both_provisioning_paths(binary, tmp_path, test_environment):
+@pytest.mark.parametrize("provision_from_file", [False, True])
+def test_cli_migrates_with_unicode_key_through_both_provisioning_paths(
+    binary, tmp_path, test_environment, provision_from_file
+):
     key = "-Écho!7Password"
     source = tmp_path / "service.db"
     shutil.copyfile(FIXTURES / "legacy-plaintext.db", source)
     args = ["discovery-service", "--database", str(source), "--database-migrate"]
-    code, output = command(binary, tmp_path, test_environment, *args, f"--database-password={key}")
+    secret = tmp_path / "secret"
+    secret.write_bytes(key.encode() + b"\r\n")
+    if os.name != "nt":
+        secret.chmod(0o600)
+    key_path_env = {"ASCII_CHAT_DATABASE_PASSWORD_FILE": str(secret)}
+    password_arg = [f"--database-password={key}"]
+    code, output = command(
+        binary,
+        tmp_path,
+        test_environment,
+        *args,
+        *([] if provision_from_file else password_arg),
+        env=key_path_env if provision_from_file else None,
+    )
     assert code == 0, output
     assert key.encode() not in output
     assert b"fixture-storage-canary" not in source.read_bytes()
@@ -78,13 +123,13 @@ def test_cli_migrates_with_unicode_key_through_both_provisioning_paths(binary, t
 
     # An already encrypted database must not enter the plaintext migration path.
     original = source.read_bytes()
-    secret = tmp_path / "secret"
-    secret.write_bytes(key.encode() + b"\r\n")
-    if os.name != "nt":
-        secret.chmod(0o600)
     code, output = command(
-        binary, tmp_path, test_environment, *args,
-        env={"ASCII_CHAT_DATABASE_PASSWORD_FILE": str(secret)},
+        binary,
+        tmp_path,
+        test_environment,
+        *args,
+        *(password_arg if provision_from_file else []),
+        env=None if provision_from_file else key_path_env,
     )
     assert code
     assert b"existing plaintext discovery database" in output
@@ -92,13 +137,18 @@ def test_cli_migrates_with_unicode_key_through_both_provisioning_paths(binary, t
     assert source.read_bytes() == original
 
 
-def test_duplicate_or_wrong_cli_password_never_reaches_diagnostics(binary, tmp_path, test_environment):
+def test_duplicate_or_wrong_cli_password_never_reaches_diagnostics(
+    binary, tmp_path, test_environment
+):
     source = tmp_path / "service.db"
     shutil.copyfile(FIXTURES / "legacy-encrypted.db", source)
     original = source.read_bytes()
     args = ["discovery-service", "--database", str(source), "--status-screen=false"]
-    for options in ([], [f"--database-password={SECRET_CANARY}"],
-                    ["--database-password", f"--database-password={SECRET_CANARY}"]):
+    for options in (
+        [],
+        [f"--database-password={SECRET_CANARY}"],
+        ["--database-password", f"--database-password={SECRET_CANARY}"],
+    ):
         code, output = command(binary, tmp_path, test_environment, *args, *options)
         assert code
         assert SECRET_CANARY.encode() not in output
