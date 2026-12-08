@@ -12,27 +12,27 @@ pytestmark = [pytest.mark.integration, pytest.mark.media]
     [
         (
             "recording.mp4",
-            ["--render-captions"],
+            ["--captions-file"],
             "recording.srt",
             "Subtitle output already exists",
         ),
         (
             "recording.mp4",
-            ["--render-captions", "my captions.srt"],
+            ["--captions-file", "my captions.srt"],
             "my captions.srt",
             "Subtitle output already exists",
         ),
         (
             "-",
-            ["--render-captions=my captions.srt"],
+            ["--captions-file=my captions.srt"],
             "my captions.srt",
             "Subtitle output already exists",
         ),
-        ("-", ["--render-captions"], None, "requires a subtitle path"),
-        ("pipe:", ["--render-captions"], None, "requires a subtitle path"),
+        ("-", ["--captions-file"], None, "requires a subtitle path"),
+        ("pipe:", ["--captions-file"], None, "requires a subtitle path"),
     ],
 )
-def test_render_captions_preflights_destination(
+def test_captions_file_preflights_destination(
     binary, tmp_path, test_environment, video, caption_args, existing_sidecar, error
 ):
     if existing_sidecar:

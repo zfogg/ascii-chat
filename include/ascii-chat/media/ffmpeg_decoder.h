@@ -283,6 +283,9 @@ asciichat_error_t ffmpeg_decoder_get_video_dimensions(ffmpeg_decoder_t *decoder,
  */
 double ffmpeg_decoder_get_video_fps(ffmpeg_decoder_t *decoder);
 
+/** Nominal video rate, including slots for frames dropped by a live recording. */
+double ffmpeg_decoder_get_video_nominal_fps(ffmpeg_decoder_t *decoder);
+
 /* ============================================================================
  * Audio Operations
  * ============================================================================
@@ -406,6 +409,9 @@ double ffmpeg_decoder_get_duration(ffmpeg_decoder_t *decoder);
  * @ingroup media
  */
 double ffmpeg_decoder_get_position(ffmpeg_decoder_t *decoder);
+
+/** Presentation timestamp of the last decoded video frame in seconds. */
+double ffmpeg_decoder_get_video_position(const ffmpeg_decoder_t *decoder);
 
 /** Select embedded text subtitles before launching video prefetch. */
 bool ffmpeg_decoder_select_subtitles(ffmpeg_decoder_t *decoder,

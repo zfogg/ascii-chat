@@ -148,6 +148,7 @@ struct ffmpeg_decoder_t {
   image_t *prefetch_image_a;         ///< First prefetch buffer
   image_t *prefetch_image_b;         ///< Second prefetch buffer
   image_t *current_prefetch_image;   ///< Currently available prefetched frame
+  double prefetched_video_pts, presented_video_pts;
   _Atomic bool
       prefetch_frame_ready; ///< Whether current_prefetch_image has valid data
   asciichat_error_context_t prefetch_failure;
@@ -1172,6 +1173,7 @@ static void *ffmpeg_decoder_prefetch_thread_func(void *arg) {
 
       // Update the current prefetch image (main thread will pull from this)
       decoder->current_prefetch_image = decode_buffer;
+      decoder->prefetched_video_pts = decoder->last_video_pts;
       if (decoder->subtitles)
         SAFE_STRNCPY(decoder->subtitles->prefetched, subtitle,
                      SUBTITLE_TEXT_BYTES);
@@ -1988,6 +1990,7 @@ ffmpeg_decoder_poll_video(ffmpeg_decoder_t *decoder, image_t **frame,
     else if (decoder->current_read_buffer == decoder->prefetch_image_b)
       decoder->buffer_b_in_use = false;
     *frame = decoder->current_prefetch_image;
+    decoder->presented_video_pts = decoder->prefetched_video_pts;
     decoder->prefetch_frame_ready = false;
     if (*frame == decoder->prefetch_image_a)
       decoder->buffer_a_in_use = true;
@@ -2144,6 +2147,14 @@ double ffmpeg_decoder_get_video_fps(ffmpeg_decoder_t *decoder) {
  * Audio Operations
  * ============================================================================
  */
+
+double ffmpeg_decoder_get_video_nominal_fps(ffmpeg_decoder_t *decoder) {
+  if (!decoder || decoder->video_stream_idx < 0)
+    return -1.0;
+  AVStream *stream = decoder->format_ctx->streams[decoder->video_stream_idx];
+  const double nominal = av_q2d_safe(stream->r_frame_rate);
+  return nominal > 0.0 ? nominal : ffmpeg_decoder_get_video_fps(decoder);
+}
 
 size_t ffmpeg_decoder_read_audio_samples(ffmpeg_decoder_t *decoder,
                                          float *buffer, size_t num_samples) {
@@ -2418,6 +2429,10 @@ double ffmpeg_decoder_get_duration(ffmpeg_decoder_t *decoder) {
   }
 
   return (double)decoder->format_ctx->duration / AV_TIME_BASE;
+}
+
+double ffmpeg_decoder_get_video_position(const ffmpeg_decoder_t *decoder) {
+  return decoder ? decoder->presented_video_pts : -1.0;
 }
 
 double ffmpeg_decoder_get_position(ffmpeg_decoder_t *decoder) {

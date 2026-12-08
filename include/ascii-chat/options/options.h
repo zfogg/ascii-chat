@@ -1424,8 +1424,8 @@ typedef struct options_state {
   // Render-to-file options
   // ============================================================================
   char render_file[OPTIONS_BUFF_SIZE]; ///< Output file path (e.g. output.mp4)
-  bool render_captions_enabled; ///< Export timed subtitles from the recording
-  char render_captions[OPTIONS_BUFF_SIZE]; ///< Explicit subtitle output path
+  bool captions_file_enabled; ///< Export timed subtitles from the recording
+  char captions_file[OPTIONS_BUFF_SIZE]; ///< Explicit subtitle output path
 #ifndef __EMSCRIPTEN__
   bool render_kitty; ///< Display a snapshot with Kitty graphics
 #endif

@@ -67,7 +67,6 @@
 #include "caption_export.h"
 #include "captions.h"
 #include <ascii-chat/app_callbacks.h>
-#include <ascii-chat/media/ffmpeg_encoder.h>
 #include <libplatform/filesystem.h>
 
 // Keyboard help UI
@@ -1364,75 +1363,41 @@ static int run_application(int argc, char *argv[]) {
               asciichat_error_format(detail, otel_result));
     return otel_result;
   }
-  const bool export_captions = opts->render_captions_enabled;
-  const bool caption_stdout =
-      export_captions && (strcmp(opts->render_file, "-") == 0 ||
-                          strcmp(opts->render_file, "pipe:") == 0);
+  const bool burn_captions = opts->captions_enabled && opts->render_file[0];
+  const bool record_captions = burn_captions || opts->captions_file_enabled;
   char caption_recording[OPTIONS_BUFF_SIZE];
-  char caption_model[OPTIONS_BUFF_SIZE];
-  char caption_language[sizeof(opts->caption_language)];
-  char caption_sidecar[PLATFORM_MAX_PATH_LENGTH];
-  if (export_captions) {
-    asciichat_error_t check =
-        caption_export_preflight(opts->render_file, opts->render_captions,
-                                 caption_sidecar, sizeof(caption_sidecar));
-    if (check != ASCIICHAT_OK) {
-      LOG_ERRNO_IF_SET("Cannot prepare subtitle export");
-      return check;
-    }
-    SAFE_STRNCPY(caption_recording, opts->render_file,
-                 sizeof(caption_recording));
-    SAFE_STRNCPY(caption_model, opts->caption_model, sizeof(caption_model));
-    SAFE_STRNCPY(caption_language, opts->caption_language,
-                 sizeof(caption_language));
-  }
+  SAFE_STRNCPY(caption_recording, opts->render_file, sizeof(caption_recording));
   if (opts->detected_mode == MODE_CLIENT ||
       opts->detected_mode == MODE_DISCOVERY ||
       opts->detected_mode == MODE_MIRROR) {
     // Mirror chooses authored subtitles before requesting a speech model.
     const bool prepare_captions = opts->detected_mode != MODE_MIRROR;
     if (!native_captions_init(opts->caption_model, opts->caption_language,
-                              opts->captions_enabled, prepare_captions))
+                              opts->captions_enabled && !burn_captions,
+                              prepare_captions))
       return SET_ERRNO(ERROR_INIT, "Could not prepare live captions");
   }
-  FILE *stdout_copy = NULL;
-  char caption_temporary[PLATFORM_MAX_PATH_LENGTH];
-  if (caption_stdout) {
-    int fd = -1;
-    if (platform_create_temp_file(caption_temporary, sizeof(caption_temporary),
-                                  "asc-caption", &fd) != 0) {
+  if (record_captions) {
+    asciichat_error_t error = caption_export_start(
+        caption_recording, opts->captions_file_enabled ? opts->captions_file : NULL,
+        burn_captions, opts->caption_model, opts->caption_language);
+    if (error != ASCIICHAT_OK) {
       native_captions_destroy();
-      return SET_ERRNO_SYS(ERROR_FILE_OPERATION,
-                           "Could not stage the stdout recording for captions");
+      LOG_ERRNO_IF_SET("Cannot prepare subtitle recording");
+      return error;
     }
-    stdout_copy = platform_fdopen("caption recording", fd, "wb");
-    if (!stdout_copy) {
-      platform_close(fd);
-      platform_delete_temp_file(caption_temporary);
-      native_captions_destroy();
-      return SET_ERRNO_SYS(ERROR_FILE_OPERATION,
-                           "Could not open the temporary caption recording");
-    }
-    ffmpeg_encoder_set_stdout_copy(stdout_copy);
   }
   int exit_code = mode->entry_point();
-  if (caption_stdout) {
-    ffmpeg_encoder_set_stdout_copy(NULL);
-    const bool copy_failed = ferror(stdout_copy);
-    if ((fclose(stdout_copy) != 0 || copy_failed) && exit_code == ASCIICHAT_OK)
-      exit_code = SET_ERRNO(ERROR_FILE_OPERATION,
-                            "Could not save the temporary caption recording");
-  }
   native_captions_destroy();
-  if (exit_code == ASCIICHAT_OK && export_captions) {
-    exit_code = caption_export_recording(
-        caption_stdout ? caption_temporary : caption_recording, caption_sidecar,
-        caption_model, caption_language);
-    if (exit_code != ASCIICHAT_OK)
-      LOG_ERRNO_IF_SET("Cannot export subtitles");
+  if (record_captions) {
+    asciichat_error_t error =
+        caption_export_close(caption_recording, burn_captions && exit_code == ASCIICHAT_OK);
+    if (error != ASCIICHAT_OK) {
+      LOG_ERRNO_IF_SET("Cannot finish recording captions");
+      if (exit_code == ASCIICHAT_OK)
+        exit_code = error;
+    }
   }
-  if (caption_stdout)
-    platform_delete_temp_file(caption_temporary);
   asciichat_error_t requested_exit = errno_exit_code();
   if (requested_exit != ASCIICHAT_OK)
     exit_code = requested_exit;

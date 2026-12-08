@@ -31,6 +31,15 @@
 #define RENDER_AUTO_VIDEO_MAX_DIMENSION 1280
 #define RENDER_AUTO_MIN_FONT_SIZE_PT 3.0
 
+static render_file_caption_audio_fn caption_audio;
+static const char *caption_staging_output;
+
+void render_file_set_caption_export(render_file_caption_audio_fn audio,
+                                    const char *staging_output) {
+  caption_audio = audio;
+  caption_staging_output = staging_output;
+}
+
 /**
  * @brief For render file ctx, this is the live record that ties `progress`,
  * `error`, `renderer`, `encoder` together. The owning code creates it, updates
@@ -266,7 +275,8 @@ asciichat_error_t render_file_create(const char *output_path, int cols,
     if (output_height_px < 2)
       output_height_px = 2;
   }
-  err = ffmpeg_encoder_create_scaled(output_path, actual_width_px,
+  const char *encoder_output = caption_staging_output ? caption_staging_output : output_path;
+  err = ffmpeg_encoder_create_scaled(encoder_output, actual_width_px,
                                      actual_height_px, output_width_px,
                                      output_height_px, fps, &ctx->encoder);
   if (err != ASCIICHAT_OK) {
@@ -307,6 +317,19 @@ asciichat_error_t render_file_create(const char *output_path, int cols,
   ui_controller_title_render(UI_TITLE_RENDERING);
   *out = ctx;
   return ASCIICHAT_OK;
+}
+
+static asciichat_error_t write_recording_audio(render_file_ctx_t *ctx,
+                                               int count) {
+  audio_recording_read(ctx->recording, ctx->audio_read_buf, count);
+  asciichat_error_t error =
+      ffmpeg_encoder_write_audio(ctx->encoder, ctx->audio_read_buf, count);
+  if (error == ASCIICHAT_OK) {
+    ctx->audio_samples_written += count;
+    if (caption_audio)
+      error = caption_audio(ctx->audio_read_buf, (size_t)count);
+  }
+  return error;
 }
 
 void render_file_set_live_timing(render_file_ctx_t *ctx) {
@@ -392,12 +415,9 @@ render_file_write_frame_internal(render_file_ctx_t *ctx, const char *ansi_frame,
                                 (uint64_t)ctx->audio_buf_size
                             ? (uint64_t)ctx->audio_buf_size
                             : ready - ctx->audio_samples_written);
-      audio_recording_read(ctx->recording, ctx->audio_read_buf, count);
-      err =
-          ffmpeg_encoder_write_audio(ctx->encoder, ctx->audio_read_buf, count);
+      err = write_recording_audio(ctx, count);
       if (err != ASCIICHAT_OK)
         break;
-      ctx->audio_samples_written += count;
     }
   }
 
@@ -455,11 +475,9 @@ asciichat_error_t render_file_destroy(render_file_ctx_t *ctx) {
                               (uint64_t)ctx->audio_buf_size
                           ? (uint64_t)ctx->audio_buf_size
                           : target - ctx->audio_samples_written);
-    audio_recording_read(ctx->recording, ctx->audio_read_buf, count);
-    err = ffmpeg_encoder_write_audio(ctx->encoder, ctx->audio_read_buf, count);
+    err = write_recording_audio(ctx, count);
     if (err != ASCIICHAT_OK)
       break;
-    ctx->audio_samples_written += count;
   }
   audio_recording_destroy(ctx->recording);
   asciichat_error_t close_err = ffmpeg_encoder_destroy(ctx->encoder);

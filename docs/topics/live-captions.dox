@@ -114,25 +114,23 @@
  *
  * @section live_captions_recording Recording and FFmpeg
  *
- * The live toggle is independent of recorded subtitles. Pass
- * `--render-captions` with `--render-file recordings/session.mp4` to write
- * `recordings/session.srt`. Pass `--render-captions PATH` to choose where
- * to write the SRT. An explicit subtitle path is required with
- * `--render-file=-` or `--render-file=pipe:`. When the video goes to
- * stdout, the CLI keeps a temporary copy and removes it after export.
- * After the video is finalized, the native exporter reads the muxed
- * audio with FFmpeg and transcribes it with longer Whisper windows.
- * That audio contains the mic, media, and remote call audio selected for the
- * recording. Cue times follow the recorded audio clock. Caption confirmation
- * latency, playback pauses and source seeks do not shift the export clock.
- * The exporter checks the subtitle destination before recording and publishes
- * without replacing an existing subtitle file. Named MP4, MOV, WebM, and AVI
- * outputs are supported.
+ * With `--render-file`, `--captions` paints captions into the video frames.
+ * To export only subtitle text, use `--captions-file`. It writes the SRT
+ * next to the video by default. Pass `--captions-file PATH` to choose a
+ * destination, which is required with `--render-file=-` or `pipe:`.
+ * Use both flags to paint the captions and keep the same cues in an SRT.
+ * Named MP4, MOV, WebM, and AVI recordings are supported.
  *
- * A selectable subtitle track can be added in a final muxing pass for
- * supported containers. Burn-in needs delayed frames or a second pass
- * plus font coverage and shaping for supported scripts. A still image
- * or GIF cannot carry a timed subtitle track.
+ * The recorder transcribes the selected mic, media, and remote audio from
+ * the same PCM mix it sends to the encoder. Cue times follow the recording
+ * clock. The SRT is opened exclusively before recording. The recorder syncs
+ * each completed cue and flushes the remaining speech on normal shutdown.
+ * A sudden crash preserves completed cues. Untranscribed audio in the
+ * current inference window may be lost.
+ *
+ * A final pass uses those cues and the bundled terminal font to paint the
+ * video. Captioned stdout output uses a temporary recording and begins when
+ * the session has ended. SRT-only export leaves the video path streaming.
  *
  * FFmpeg's optional [whisper filter](https://ffmpeg.org/ffmpeg-filters.html#whisper)
  * can produce SRT from a completed recording and is a baseline for batch
