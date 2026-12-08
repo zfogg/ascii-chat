@@ -177,6 +177,8 @@ if(USE_MUSL)
     add_library(asciichat::bzip2 ALIAS asciichat-bzip2)
   endif()
 
+  add_dependencies(BZip2::BZip2 asciichat-bzip2-musl)
+
   # Create placeholder directories so CMake validation doesn't fail at configure
   # time
   file(MAKE_DIRECTORY "${BZIP2_INCLUDE_DIR}")
