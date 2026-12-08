@@ -35,7 +35,7 @@ openpgp_public_bytes(rnp_key_handle_t key,
  * Clear the seed buffer with sodium_memzero() when finished.
  */
 asciichat_error_t
-openpgp_secret_bytes(rnp_key_handle_t key,
+openpgp_secret_bytes(rnp_ffi_t ffi, rnp_key_handle_t key,
                      uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],
                      uint8_t seed[ED25519_SEED_SIZE]);
 /** Import an armored or binary software key into a temporary in-memory store.
