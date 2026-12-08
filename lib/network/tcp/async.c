@@ -351,8 +351,6 @@ static void async_destroy(acip_transport_t *transport) {
       buffer_release(packet->data);
       SAFE_FREE(packet);
     }
-    ringbuffer_destroy(tcp->receive_queue);
-    tcp->receive_queue = NULL;
     while (tcp->held) {
       packet = tcp->held;
       tcp->held = packet->next;
@@ -374,6 +372,11 @@ static void async_destroy(acip_transport_t *transport) {
     }
     cond_destroy(&tcp->received);
   }
+  // The transport constructor allocates the queue before enabling queued
+  // receives. Borrowed server streams and partially initialized transports
+  // still own that allocation.
+  ringbuffer_destroy(tcp->receive_queue);
+  tcp->receive_queue = NULL;
   cond_destroy(&tcp->writable);
   buffer_workspace_destroy(&tcp->ciphertext);
   mutex_destroy(&tcp->receive_mutex);
