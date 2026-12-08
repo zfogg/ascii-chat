@@ -398,10 +398,9 @@ void update_banner_print_instructions(void) {
 
   char domain_link[TUI_UPDATE_BANNER_DOMAIN_LINK_BUFFER_SIZE],
       instructions[TUI_UPDATE_BANNER_INSTRUCTIONS_EXTENDED_BUFFER_SIZE];
-  (void)terminal_format_hyperlink(domain_link, sizeof(domain_link),
-                                  ASCIICHAT_PROJECT_HOMEPAGE,
-                                  ASCIICHAT_PROJECT_HOMEPAGE_LABEL,
-                                  !GET_OPTION(strip_ansi));
+  (void)terminal_format_hyperlink(
+      domain_link, sizeof(domain_link), ASCIICHAT_PROJECT_HOMEPAGE,
+      ASCIICHAT_PROJECT_HOMEPAGE_LABEL, !GET_OPTION(strip_ansi));
   snprintf(instructions, sizeof(instructions), "Full instructions on %s",
            domain_link);
   char output[TUI_UPDATE_BANNER_OUTPUT_BUFFER_SIZE];
@@ -463,14 +462,15 @@ bool update_banner_install_update(void) {
     exit_code = platform_execute_subprocess(helper, argv, NULL, 0, NULL, NULL);
   } else {
 #ifdef _WIN32
-    const char *argv[] = {"powershell",
-                          "-NoProfile",
-                          "-ExecutionPolicy",
-                          "Bypass",
-                          "-Command",
-                          "$ErrorActionPreference = 'Stop'; irm "
-                          ASCIICHAT_PROJECT_HOMEPAGE "/install.ps1 | iex",
-                          NULL};
+    const char *argv[] = {
+        "powershell",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "$ErrorActionPreference = 'Stop'; irm " ASCIICHAT_PROJECT_HOMEPAGE
+        "/install.ps1 | iex",
+        NULL};
     exit_code =
         platform_execute_subprocess("powershell", argv, NULL, 0, NULL, NULL);
 #else
@@ -478,7 +478,8 @@ bool update_banner_install_update(void) {
                           "-o",
                           "pipefail",
                           "-c",
-                          "curl -fsSL " ASCIICHAT_PROJECT_HOMEPAGE "/install.sh | bash",
+                          "curl -fsSL " ASCIICHAT_PROJECT_HOMEPAGE
+                          "/install.sh | bash",
                           NULL};
     exit_code = platform_execute_subprocess("bash", argv, NULL, 0, NULL, NULL);
 #endif

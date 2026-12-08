@@ -1543,7 +1543,8 @@ websocket_parse_endpoint(const char *url, websocket_endpoint_t *endpoint) {
         "Invalid WebSocket endpoint or insufficient storage capacity");
   }
   endpoint->use_ssl = strlen(parts.scheme) == 3;
-  const int default_port = endpoint->use_ssl ? 443 : OPT_WEBSOCKET_PORT_SERVER_DEFAULT;
+  const int default_port =
+      endpoint->use_ssl ? 443 : OPT_WEBSOCKET_PORT_SERVER_DEFAULT;
   endpoint->port = parts.port ? parts.port : default_port;
   SAFE_STRNCPY(endpoint->host, host, sizeof(endpoint->host));
   SAFE_STRNCPY(endpoint->path, path, sizeof(endpoint->path));

@@ -114,7 +114,8 @@ static const void *registry_help_default(const registry_entry_t *entry) {
 
 // Parser type and behavior are independent. Callback and action entries
 // both use a custom value but have different dispatch paths.
-static bool registry_flag_type(option_type_t type, flags_option_spec_t *option) {
+static bool registry_flag_type(option_type_t type,
+                               flags_option_spec_t *option) {
   switch (type) {
   case OPTION_TYPE_BOOL:
     option->type = FLAGS_TYPE_BOOL;
@@ -172,34 +173,53 @@ static size_t registry_flag_storage_size(const registry_entry_t *entry) {
   }
 }
 
-static asciichat_error_t registry_add_flag(flags_schema_builder_t *builder, const registry_entry_t *entry, bool for_help, bool is_seed) {
+static asciichat_error_t registry_add_flag(flags_schema_builder_t *builder,
+                                           const registry_entry_t *entry,
+                                           bool for_help, bool is_seed) {
   // The help schema can supply display defaults. The parsing schema uses
   // the value in the registry when initializing option storage.
-  flags_option_spec_t option = {.name = entry->long_name,
-                                .short_name = entry->short_name,
-                                .description = entry->help_text,
-                                .group = entry->group && strcmp(entry->group, "NETWORK") == 0 ? "NETWORKING" : entry->group,
-                                .required = entry->required,
-                                .metavar = entry->arg_placeholder,
-                                .environment_name = entry->env_var_name,
-                                .behavior = FLAGS_BEHAVIOR_VALUE,
-                                .default_operation = entry->type == OPTION_TYPE_BOOL ? FLAGS_VALUE_TOGGLE : FLAGS_VALUE_ASSIGN,
-                                .argument_requirement = entry->type == OPTION_TYPE_BOOL || entry->type == OPTION_TYPE_ACTION ? FLAGS_ARGUMENT_NONE
-                                                        : entry->optional_arg                                                ? FLAGS_ARGUMENT_OPTIONAL
-                                                                                                                             : FLAGS_ARGUMENT_REQUIRED,
-                                .storage_offset = entry->offset,
-                                .storage_size = registry_flag_storage_size(entry),
-                                                          .enum_values = entry->metadata.enum_values,
-                                .enum_value_count = 0,
-                                .dynamic_string = entry->owns_memory,
-                                .parse = entry->type == OPTION_TYPE_CALLBACK ? registry_flags_parse : NULL,
-                                .validate = (entry->type == OPTION_TYPE_INT || entry->type == OPTION_TYPE_DOUBLE || entry->type == OPTION_TYPE_SIZE || entry->type == OPTION_TYPE_UINT64) ? registry_flags_validate : NULL,
-                                .validation_regex = entry->metadata.validation_pattern,
-                                .on_change = entry->type == OPTION_TYPE_ACTION || (entry->type == OPTION_TYPE_STRING && entry->parse_fn) ? registry_flags_change : NULL,
-                                .user_data = (void *)entry};
+  flags_option_spec_t option = {
+      .name = entry->long_name,
+      .short_name = entry->short_name,
+      .description = entry->help_text,
+      .group = entry->group && strcmp(entry->group, "NETWORK") == 0
+                   ? "NETWORKING"
+                   : entry->group,
+      .required = entry->required,
+      .metavar = entry->arg_placeholder,
+      .environment_name = entry->env_var_name,
+      .behavior = FLAGS_BEHAVIOR_VALUE,
+      .default_operation = entry->type == OPTION_TYPE_BOOL ? FLAGS_VALUE_TOGGLE
+                                                           : FLAGS_VALUE_ASSIGN,
+      .argument_requirement =
+          entry->type == OPTION_TYPE_BOOL || entry->type == OPTION_TYPE_ACTION
+              ? FLAGS_ARGUMENT_NONE
+          : entry->optional_arg ? FLAGS_ARGUMENT_OPTIONAL
+                                : FLAGS_ARGUMENT_REQUIRED,
+      .storage_offset = entry->offset,
+      .storage_size = registry_flag_storage_size(entry),
+      .enum_values = entry->metadata.enum_values,
+      .enum_value_count = 0,
+      .dynamic_string = entry->owns_memory,
+      .parse =
+          entry->type == OPTION_TYPE_CALLBACK ? registry_flags_parse : NULL,
+      .validate =
+          (entry->type == OPTION_TYPE_INT ||
+           entry->type == OPTION_TYPE_DOUBLE ||
+           entry->type == OPTION_TYPE_SIZE || entry->type == OPTION_TYPE_UINT64)
+              ? registry_flags_validate
+              : NULL,
+      .validation_regex = entry->metadata.validation_pattern,
+      .on_change =
+          entry->type == OPTION_TYPE_ACTION ||
+                  (entry->type == OPTION_TYPE_STRING && entry->parse_fn)
+              ? registry_flags_change
+              : NULL,
+      .user_data = (void *)entry};
   if (!registry_flag_type(entry->type, &option))
     return ASCIICHAT_OK;
-  option.default_value = for_help ? registry_help_default(entry) : entry->default_value;
+  option.default_value =
+      for_help ? registry_help_default(entry) : entry->default_value;
 
   // The registry uses a NULL terminator, while libflags takes a count.
   if (entry->metadata.enum_values) {
@@ -210,16 +230,22 @@ static asciichat_error_t registry_add_flag(flags_schema_builder_t *builder, cons
   // explicitly. Seed is supplied by the command line or environment.
   char config_key[256];
   const char *config_field = entry->long_name;
-  if (entry->group && strcmp(entry->group, "OTEL") == 0 && strncmp(config_field, "otel-", 5) == 0)
+  if (entry->group && strcmp(entry->group, "OTEL") == 0 &&
+      strncmp(config_field, "otel-", 5) == 0)
     config_field += 5;
-  if (!is_seed && entry->group && flags_config_make_toml_key(entry->group, config_field, config_key, sizeof(config_key)))
+  if (!is_seed && entry->group &&
+      flags_config_make_toml_key(entry->group, config_field, config_key,
+                                 sizeof(config_key)))
     option.config_key = config_key;
   if (!flags_schema_builder_add_option(builder, &option))
-    return SET_ERRNO(ERROR_MEMORY, "Failed to add %s to libflags schema", entry->long_name);
+    return SET_ERRNO(ERROR_MEMORY, "Failed to add %s to libflags schema",
+                     entry->long_name);
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t registry_add_flags(flags_schema_builder_t *builder, option_mode_bitmask_t mode_mask, bool for_help) {
+static asciichat_error_t registry_add_flags(flags_schema_builder_t *builder,
+                                            option_mode_bitmask_t mode_mask,
+                                            bool for_help) {
   // Callers may append several groups to the same builder.
   // This pass adds the options backed by the native registry.
   if (!builder)
@@ -237,7 +263,11 @@ static asciichat_error_t registry_add_flags(flags_schema_builder_t *builder, opt
     // Otherwise its mask must overlap the requested mode, except for
     // binary-level flags that libflags must recognize after selecting
     // a subcommand as well as during the initial parse.
-    if (!entry->long_name || (entry->mode_bitmask != OPTION_MODE_NONE && !(entry->mode_bitmask & mode_mask) && !(entry->mode_bitmask & OPTION_MODE_BINARY)))
+    // Apply that rule to both schemas. Help can substitute a display
+    // default without changing whether the option belongs to this mode.
+    if (!entry->long_name || (entry->mode_bitmask != OPTION_MODE_NONE &&
+                              !(entry->mode_bitmask & mode_mask) &&
+                              !(entry->mode_bitmask & OPTION_MODE_BINARY)))
       continue;
 
     // Seed is the exception to inheriting binary-level flags. The CLI
@@ -254,7 +284,8 @@ static asciichat_error_t registry_add_flags(flags_schema_builder_t *builder, opt
     // This also keeps them out of generated configuration keys.
     // Checking the size as well as the offset protects real options at
     // the start of options_t from being mistaken for dispatcher entries.
-    if (entry->type == OPTION_TYPE_STRING && entry->default_value_size == 0 && entry->offset == 0)
+    if (entry->type == OPTION_TYPE_STRING && entry->default_value_size == 0 &&
+        entry->offset == 0)
       continue;
 
     // Register in the same order as the native catalog so parse and help
@@ -263,7 +294,11 @@ static asciichat_error_t registry_add_flags(flags_schema_builder_t *builder, opt
     // describe the complete set of options available for this mode.
     // An unrecognized registry type is skipped by the adapter, just as
     // an entry outside the requested mode is skipped here.
-    asciichat_error_t result = registry_add_flag(builder, entry, for_help, is_seed);
+    // The adapter submits one complete spec at a time, including any TOML
+    // key. The builder can then report a failure at the flag that caused it.
+    // The parse and help entry points both propagate that same result.
+    asciichat_error_t result =
+        registry_add_flag(builder, entry, for_help, is_seed);
     if (result != ASCIICHAT_OK)
       return result;
   }

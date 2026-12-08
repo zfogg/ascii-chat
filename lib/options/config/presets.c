@@ -204,16 +204,17 @@ options_config_t *options_preset_unified(const char *program_name,
       "port " OPT_MCP_PORT_DEFAULT_STRING ")");
   options_builder_add_example(b, OPTION_MODE_MCP_SERVER, "",
                               "Local MCP tools over stdio", false);
-  options_builder_add_example(
-      b, OPTION_MODE_MCP_SERVER,
-      "--transport http --address 127.0.0.1 --port " OPT_MCP_PORT_DEFAULT_STRING,
-      "Local MCP tools over Streamable HTTP", false);
+  options_builder_add_example(b, OPTION_MODE_MCP_SERVER,
+                              "--transport http --address 127.0.0.1 "
+                              "--port " OPT_MCP_PORT_DEFAULT_STRING,
+                              "Local MCP tools over Streamable HTTP", false);
   options_builder_add_usage(b, "server", "[bind-address] [bind-address]", true,
                             "Start server (can specify 0-2 bind addresses, one "
                             "IPv4 and the other IPv6)");
   options_builder_add_usage(
       b, "client", "[address]", true,
-      "Connect to server (defaults to " OPT_ADDRESS_DEFAULT ":" OPT_PORT_DEFAULT ")");
+      "Connect to server (defaults to " OPT_ADDRESS_DEFAULT ":" OPT_PORT_DEFAULT
+      ")");
   options_builder_add_usage(
       b, "mirror", "[file|url]", true,
       "View local webcam or media file or URL as ASCII art");

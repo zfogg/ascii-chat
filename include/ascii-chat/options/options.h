@@ -384,14 +384,14 @@ extern "C" {
  */
 
 /** @brief Primary STUN server (ascii-chat hosted) */
-#define OPT_ENDPOINT_STUN_PRIMARY                                             \
+#define OPT_ENDPOINT_STUN_PRIMARY                                              \
   "stun:" OPT_STUN_SERVER_HOST_PRIMARY ":" STUN_DEFAULT_PORT_STRING
 
 /** @brief Fallback STUN server (Google public STUN) */
 #define OPT_ENDPOINT_STUN_FALLBACK "stun:stun.l.google.com:19302"
 
 /** @brief Primary TURN server (ascii-chat hosted) */
-#define OPT_ENDPOINT_TURN_PRIMARY                                             \
+#define OPT_ENDPOINT_TURN_PRIMARY                                              \
   "turn:" OPT_TURN_SERVER_HOST ":" STUN_DEFAULT_PORT_STRING
 
 /** @brief STUN server hostname only (without protocol/port) */

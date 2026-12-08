@@ -1,7 +1,8 @@
 cmake_minimum_required(VERSION 3.24)
 
 include("${SOURCE_DIR}/cmake/install/Version.cmake")
-asciichat_version_render("${SOURCE_DIR}" "${VERSION_DIR}" "${RAPLACE_EXECUTABLE}")
+asciichat_version_render("${SOURCE_DIR}" "${VERSION_DIR}"
+                         "${RAPLACE_EXECUTABLE}")
 include("${ASCIICHAT_VERSION_DATA}")
 
 if(NOT ASCII_CHAT_VERSION)

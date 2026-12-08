@@ -146,7 +146,8 @@ set(docs_version_command
     "-DASCII_CHAT_LIBRARY_VERSION=${docs_library_version}"
     "-DHEADER=${DOC_HEADER_OUT}"
     "-DDOXYFILE=${DOXYFILE_HTML}"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/Version.cmake")
+    -P
+    "${CMAKE_CURRENT_SOURCE_DIR}/Version.cmake")
 execute_process(COMMAND ${docs_version_command} COMMAND_ERROR_IS_FATAL ANY)
 
 add_custom_target(

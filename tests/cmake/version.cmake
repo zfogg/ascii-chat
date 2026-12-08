@@ -120,8 +120,18 @@ run(
   "Fixture wire version")
 run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag proto/v2.6.0-rc.1)
 run(
-  "${GIT_EXECUTABLE}" -c user.name=VersionTest -c user.email=version@example.invalid
-  -c tag.gpgsign=false tag -a v1.3.0-rc.1 -m "Fixture CLI prerelease")
+  "${GIT_EXECUTABLE}"
+  -c
+  user.name=VersionTest
+  -c
+  user.email=version@example.invalid
+  -c
+  tag.gpgsign=false
+  tag
+  -a
+  v1.3.0-rc.1
+  -m
+  "Fixture CLI prerelease")
 check_version(tag "^v1[.]2[.]3$")
 file(READ "${fixture}-build-tag/generated/ascii-chat/version.h" version_header)
 foreach(
@@ -223,8 +233,10 @@ function(check_recache family)
   check_build("")
   file(SHA256 "${command_cache}" cached)
   file(SHA256 "${header}" cached_header)
-  if(NOT cached STREQUAL refreshed OR NOT cached_header STREQUAL refreshed_header)
-    message(FATAL_ERROR "${family} changed cached output on an unchanged rebuild")
+  if(NOT cached STREQUAL refreshed
+     OR NOT cached_header STREQUAL refreshed_header)
+    message(
+      FATAL_ERROR "${family} changed cached output on an unchanged rebuild")
   endif()
 endfunction()
 
@@ -236,7 +248,9 @@ set(version_index "${ref_build}/raplace/version/cache/index.json")
 file(REMOVE "${version_index}")
 check_build("")
 if(NOT EXISTS "${version_index}")
-  message(FATAL_ERROR "Raplace did not regenerate the version index after a CI cache restore")
+  message(
+    FATAL_ERROR
+      "Raplace did not regenerate the version index after a CI cache restore")
 endif()
 run("${GIT_EXECUTABLE}" pack-refs --all --prune)
 check_build("")
@@ -344,7 +358,8 @@ run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag proto/v2.8.0)
 check_recache(protocol)
 file(READ "${header}" ref_header)
 if(NOT ref_header MATCHES "#define PROTOCOL_VERSION_MINOR 8\n"
-   OR NOT ref_header MATCHES [=[#define PROTOCOL_VERSION_STRING "2[.]8[.]0"]=])
+   OR NOT ref_header MATCHES [=[#define PROTOCOL_VERSION_STRING "2[.]8[.]0"]=]
+)
   message(FATAL_ERROR "A new protocol tag did not update the compiled header")
 endif()
 run("${GIT_EXECUTABLE}" tag -d proto/v2.8.0)
@@ -408,15 +423,36 @@ function(check_docs_versions expected_commands application library protocol)
     "-DGIT_EXECUTABLE=${GIT_EXECUTABLE}"
     "-DHEADER=${docs_header}"
     "-DDOXYFILE=${doxyfile}"
-    -P "${REPO_ROOT}/docs/Version.cmake")
+    -P
+    "${REPO_ROOT}/docs/Version.cmake")
   file(READ "${trace}" ran OFFSET "${before}")
   file(READ "${docs_header}" badges)
   file(READ "${doxyfile}" config)
-  if(NOT ran STREQUAL expected_commands
-     OR NOT badges MATCHES "<span>Binary ${application}-"
-     OR NOT badges MATCHES "<span>Library lib/v${library}</span>"
-     OR NOT badges MATCHES "<span>Protocol proto/v${protocol}</span>"
-     OR NOT config MATCHES "PROJECT_NUMBER = \"${application}-")
+  if(
+    NOT
+    ran
+    STREQUAL
+    expected_commands
+    OR
+    NOT
+    badges
+    MATCHES
+    "<span>Binary ${application}-"
+    OR
+    NOT
+    badges
+    MATCHES
+    "<span>Library lib/v${library}</span>"
+    OR
+    NOT
+    badges
+    MATCHES
+    "<span>Protocol proto/v${protocol}</span>"
+    OR
+    NOT
+    config
+    MATCHES
+    "PROJECT_NUMBER = \"${application}-")
     message(FATAL_ERROR "Unexpected Doxygen versions or Git queries [${ran}]")
   endif()
 endfunction()
@@ -429,4 +465,5 @@ check_docs_versions("library\n" "v1[.]4[.]0" "0[.]13[.]0" "2[.]7[.]0")
 run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag proto/v2.9.0)
 check_docs_versions("protocol\n" "v1[.]4[.]0" "0[.]13[.]0" "2[.]9[.]0")
 check_docs_versions("" "v1[.]4[.]0" "0[.]13[.]0" "2[.]9[.]0")
-message(STATUS "Doxygen badges and project number follow the cached Git versions")
+message(
+  STATUS "Doxygen badges and project number follow the cached Git versions")
