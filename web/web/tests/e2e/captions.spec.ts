@@ -47,6 +47,36 @@ async function enableCaptions(page: Page) {
   return captions;
 }
 
+test("Mirror renders progressively with real Whisper", async ({ page, context }) => {
+  const modelPath = process.env["ASCII_CHAT_TEST_WHISPER_MODEL"];
+  if (!modelPath) {
+    test.skip(true, "Set ASCII_CHAT_TEST_WHISPER_MODEL to a local ggml-tiny-q5_1.bin");
+    return;
+  }
+  test.setTimeout(90000);
+  await context.route("**/ggml-tiny-q5_1.bin", (route) =>
+    route.fulfill({
+      path: modelPath,
+      headers: { "access-control-allow-origin": "*" },
+    }));
+  await page.goto("/mirror");
+  await enableCaptions(page);
+  // Reserve CPU for inference even on a busy test host.
+  const frameRate = page.getByRole("slider", { name: "Frame rate", exact: true });
+  await frameRate.press("Home");
+  await expect(frameRate).toHaveValue("15");
+  await expect(page.getByText("Listening", { exact: true })).toBeVisible({ timeout: 45000 });
+  await page.getByRole("button", { name: "Upload file", exact: true }).click();
+  await page.getByLabel("Choose media file").setInputFiles(lighthouse);
+
+  const caption = page.getByRole("status").filter({ hasText: /lighthouse/i });
+  await expect(caption).toBeVisible({ timeout: 18000 });
+  const first = await caption.innerText();
+  expect(first).not.toMatch(/water/i);
+  await expect(caption).toContainText(/water/i, { timeout: 12000 });
+  expect((await caption.innerText()).length).toBeGreaterThan(first.length);
+});
+
 test("Mirror captions receive uploaded file audio", async ({ page }) => {
   await routeCaptionWorker(page);
   await page.goto("/mirror");
@@ -175,29 +205,3 @@ test(
     }
   },
 );
-
-test("Mirror renders progressively with real Whisper", async ({ page, context }) => {
-  const modelPath = process.env["ASCII_CHAT_TEST_WHISPER_MODEL"];
-  if (!modelPath) {
-    test.skip(true, "Set ASCII_CHAT_TEST_WHISPER_MODEL to a local ggml-tiny-q5_1.bin");
-    return;
-  }
-  test.setTimeout(90000);
-  await context.route("**/ggml-tiny-q5_1.bin", (route) =>
-    route.fulfill({
-      path: modelPath,
-      headers: { "access-control-allow-origin": "*" },
-    }));
-  await page.goto("/mirror");
-  await enableCaptions(page);
-  await expect(page.getByText("Listening", { exact: true })).toBeVisible({ timeout: 45000 });
-  await page.getByRole("button", { name: "Upload file", exact: true }).click();
-  await page.getByLabel("Choose media file").setInputFiles(lighthouse);
-
-  const caption = page.getByRole("status").filter({ hasText: /lighthouse/i });
-  await expect(caption).toBeVisible({ timeout: 18000 });
-  const first = await caption.innerText();
-  expect(first).not.toMatch(/water/i);
-  await expect(caption).toContainText(/water/i, { timeout: 12000 });
-  expect((await caption.innerText()).length).toBeGreaterThan(first.length);
-});
