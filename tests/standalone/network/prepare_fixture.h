@@ -288,7 +288,7 @@ websocket_fixture(const char *url, void (*before_destroy)(acip_transport_t *)) {
   size_t length = 0;
   uint64_t sequence;
   bool consumed;
-  CHECK(acip_security_open(&peer, CRYPTO_RECORD_ANY_CHANNEL,
+  CHECK(acip_security_open(&peer, (acip_traffic_class_t)CRYPTO_RECORD_ANY_CHANNEL,
                            ACIP_DELIVERY_RELIABLE, data, size, &plain, &length,
                            &sequence, &consumed) == ASCIICHAT_OK &&
         !consumed);
