@@ -39,8 +39,10 @@
  * @date October 2025
  */
 
+#include <inttypes.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -101,7 +103,38 @@ void format_bytes_pretty(size_t bytes, char *out, size_t out_capacity);
  * Values below 1,000 stay exact; rounded 1,000-unit values promote a tier.
  * Output is NUL-terminated when capacity is nonzero; NULL output is ignored.
  */
-void format_number_compact(uint64_t value, char *out, size_t out_capacity);
+static inline void format_number_compact(uint64_t value, char *out, size_t out_capacity) {
+  if (!out || !out_capacity) {
+    return;
+  }
+  static const char suffixes[] = "kmbtpe";
+  if (value < 1000) {
+    (void)snprintf(out, out_capacity, "%" PRIu64, value);
+    return;
+  }
+  uint64_t scale = 1000;
+  size_t unit = 0;
+  while (unit + 1 < sizeof(suffixes) - 1 && value / scale >= 1000) {
+    scale *= 1000;
+    ++unit;
+  }
+  uint64_t whole = value / scale;
+  uint64_t step = scale / 10;
+  uint64_t fraction = (value % scale + step / 2) / step;
+  if (fraction == 10) {
+    ++whole;
+    fraction = 0;
+  }
+  if (whole == 1000 && unit + 1 < sizeof(suffixes) - 1) {
+    whole = 1;
+    ++unit;
+  }
+  if (fraction) {
+    (void)snprintf(out, out_capacity, "%" PRIu64 ".%" PRIu64 "%c", whole, fraction, suffixes[unit]);
+  } else {
+    (void)snprintf(out, out_capacity, "%" PRIu64 "%c", whole, suffixes[unit]);
+  }
+}
 
 #ifdef __cplusplus
 }
