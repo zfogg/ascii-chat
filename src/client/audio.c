@@ -803,9 +803,8 @@ static void *audio_capture_thread_func(void *arg) {
                 (float)((OPUS_FRAME_SAMPLES * AUDIO_CHANNELS) * sizeof(float)) /
                     (float)opus_len);
 
-            // Add to batch buffer
-            if (batch_frame_count < CAPTURE_BATCH_FRAMES &&
-                batch_total_size + (size_t)opus_len <= sizeof(batch_buffer)) {
+            // Full batches are queued below before processing the next frame.
+            if (batch_total_size + (size_t)opus_len <= sizeof(batch_buffer)) {
               // Mark batch start time on first frame
               if (batch_frame_count == 0) {
                 batch_start_time_ns = time_get_ns();

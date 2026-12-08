@@ -52,10 +52,11 @@ def test_glyph_match(binary, test_environment):
             assert len(lines) >= 12, (extra, result.stdout, result.stderr)
             return lines
 
-        default = capture([])
-        assert default == capture(["--renderer=glyph"]), "default must be glyph"
         glyph = capture(["--renderer=glyph"])
-        assert glyph != default, "glyph mode did not change the frame"
+        assert capture([]) == glyph, "default must be glyph"
+        assert capture(["--renderer=luminance"]) != glyph, (
+            "glyph and luminance rendered the same frame"
+        )
         background_args = [arg for arg in common if arg != "--color-mode=none"]
         background = subprocess.run(
             background_args

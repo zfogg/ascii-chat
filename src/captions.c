@@ -164,7 +164,9 @@ static caption_work_t worker_next(bool model_ready, float *block,
 
 static void *caption_worker_main(void *unused) {
   (void)unused;
+  // The worker owns the inference state. Producers only enqueue stereo PCM.
   caption_stream_t *stream = SAFE_MALLOC(sizeof(*stream), caption_stream_t *);
+  // Whisper consumes mono floats at CAPTION_SAMPLE_RATE.
   SwrContext *resampler = NULL;
   AVChannelLayout stereo = AV_CHANNEL_LAYOUT_STEREO;
   AVChannelLayout mono = AV_CHANNEL_LAYOUT_MONO;
@@ -213,6 +215,8 @@ static void *caption_worker_main(void *unused) {
       set_caption_status("");
       continue;
     }
+    // A seek, toggle, or queue drop creates an audio discontinuity. Clear
+    // both Whisper's overlap window and any PCM buffered by the resampler.
     if (inference.generation != generation ||
         previous_queue_epoch != queue_epoch) {
       inference.generation = generation;
@@ -226,6 +230,8 @@ static void *caption_worker_main(void *unused) {
       }
     }
     if (work == CAPTION_WORK_FINISH) {
+      // At media EOF, drain delayed samples and pad the final partial frame
+      // so the streamed transcript includes the end of the last word.
       if (inference.model) {
         uint8_t *out = (uint8_t *)(converted + filled);
         const int tail =
@@ -258,6 +264,8 @@ static void *caption_worker_main(void *unused) {
       break;
     }
     filled += (size_t)received;
+    // Keep any resampler remainder for the next block. During catch-up the
+    // stream retains the PCM while deferring expensive intermediate decodes.
     if (filled >= CAPTION_FRAME_SAMPLES) {
       caption_stream_feed(stream, converted, catch_up, decode_caption,
                           publish_captions, &inference);
@@ -337,6 +345,10 @@ void native_captions_destroy(void) {
     return;
   cond_destroy(&worker.changed);
   mutex_destroy(&worker.mutex);
+}
+
+bool native_captions_enabled(void) {
+  return atomic_load_bool(&worker.ready) && atomic_load_bool(&worker.enabled);
 }
 
 bool native_captions_toggle(void) {

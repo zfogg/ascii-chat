@@ -58,3 +58,7 @@ ASCIICHAT_C_TEST(
     "default_retry_policy_obeys_limits_and_success_and_uses_bounded_rejection_"
     "backoff",
     "[client_lifecycle] [contract]")
+
+ASCIICHAT_C_TEST(client_lifecycle_test_mirror_audio_follows_live_captions,
+                 "client_lifecycle/mirror_audio_follows_live_captions",
+                 "[client_lifecycle] [contract]")

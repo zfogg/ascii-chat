@@ -13,6 +13,8 @@ bool native_captions_init(const char *model, const char *language, bool enabled,
                           bool prepare_before_audio);
 /** Stop and join the worker after the session's audio producers stop. */
 void native_captions_destroy(void);
+/** Read live caption demand without locking the audio producer. */
+bool native_captions_enabled(void);
 /** Toggle display and inference. Returns false if a model is unavailable. */
 bool native_captions_toggle(void);
 /** Drop pending work on reconnect, seek, or source change. */

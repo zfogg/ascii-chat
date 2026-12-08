@@ -214,6 +214,7 @@ typedef struct {
   bool stdin_render_mode;
   bool should_init_audio;
   uint64_t audio_failed_revision;
+  bool (*captions_enabled)(void);
   /**
    * @brief This is the handoff point for client like state. Callers fill
    * `capture`, `display`, `audio_ctx`, `probe_source` before passing it on;
@@ -774,11 +775,13 @@ static void *client_like_update_mirror_audio(media_source_t *source,
                                              void *data) {
   client_like_state_t *state = data;
   bool file_audio = media_source_has_audio(source);
-  bool needed = GET_OPTION(audio_enabled) &&
-                (file_audio || GET_OPTION(waveform) || GET_OPTION(fft) ||
-                 GET_OPTION(test_audio) || GET_OPTION(render_file)[0] ||
-                 GET_OPTION(captions_enabled));
+  bool captions = state->captions_enabled && state->captions_enabled();
+  bool needed =
+      GET_OPTION(audio_enabled) &&
+      (file_audio || GET_OPTION(waveform) || GET_OPTION(fft) ||
+       GET_OPTION(test_audio) || GET_OPTION(render_file)[0] || captions);
   if (!needed) {
+    state->audio_failed_revision = 0;
     if (state->audio_ctx && state->audio_ctx->running) {
       if (audio_stop_duplex(state->audio_ctx) != ASCIICHAT_OK)
         LOG_ERRNO_IF_SET("Cannot stop idle mirror audio");
@@ -832,6 +835,7 @@ client_like_start_session_audio(const session_client_like_config_t *config,
                                 client_like_state_t *state) {
   if (state->should_init_audio &&
       config->kind == SESSION_CLIENT_LIKE_KIND_MIRROR) {
+    state->captions_enabled = config->captions_enabled;
     session_capture_set_audio_updater(state->capture,
                                       client_like_update_mirror_audio, state);
     media_source_t *source = session_capture_get_media_source(state->capture);

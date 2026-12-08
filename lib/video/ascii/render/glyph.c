@@ -275,6 +275,10 @@ typedef struct {
   glyph_frame_cache_t cache;
 } glyph_render_workspace_t;
 
+// Keep scratch storage out of the render thread's stack and reuse it across
+// frames. Concurrent render threads each get their own workspace.
+static _Thread_local glyph_render_workspace_t glyph_workspace;
+
 static size_t glyph_palette_candidates(const char *palette,
                                        int candidates[GLYPH_COUNT]) {
   bool allowed[GLYPH_COUNT] = {false};
@@ -743,25 +747,21 @@ char *ascii_glyph_render(const image_t *image, ascii_color_t mode,
   if (!candidate_count)
     return NULL;
 
-  // The atlas and per-frame cache together exceed musl's default thread stack.
-  glyph_render_workspace_t *workspace =
-      SAFE_CALLOC(1, sizeof(*workspace), glyph_render_workspace_t *);
-  if (!workspace)
-    return NULL;
+  glyph_render_workspace_t *workspace = &glyph_workspace;
   glyph_atlas_t *atlas = &workspace->atlas;
   atlas->count = candidate_count;
   atlas->shape_correlation = ops->glyph_shape_correlation
                                  ? ops->glyph_shape_correlation
                                  : glyph_shape_correlation_scalar;
   glyph_atlas_prepare(atlas, candidates);
+  // Cached matches hold indices into this frame's palette-specific atlas.
+  memset(&workspace->cache, 0, sizeof(workspace->cache));
   image_t cells = *image;
   cells.w /= 8;
   cells.h /= 8;
   ascii_frame_t frame;
-  if (ascii_frame_init(&frame, &cells, " .") != ASCIICHAT_OK) {
-    SAFE_FREE(workspace);
+  if (ascii_frame_init(&frame, &cells, " .") != ASCIICHAT_OK)
     return NULL;
-  }
   frame.temporal_preselected = true;
 
   for (int y = 0; y < cells.h; ++y) {
@@ -782,7 +782,6 @@ char *ascii_glyph_render(const image_t *image, ascii_color_t mode,
     }
     glyph_emit_row(&frame, y, ops, mode, background, y + 1 < cells.h);
   }
-  SAFE_FREE(workspace);
   return ascii_frame_finish(&frame);
 }
 
