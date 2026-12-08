@@ -149,7 +149,7 @@ static inline asciichat_error_t assembled_send(socket_t sock,
 }
 
 static inline void roundtrip(size_t len, bool encrypted, size_t iterations,
-                             bool baseline) {
+                             bool baseline, bool zerocopy) {
   socket_t sockets[2];
   pair(sockets);
   int small = 4096;
@@ -162,7 +162,7 @@ static inline void roundtrip(size_t len, bool encrypted, size_t iterations,
   acip_transport_t *receiver = acip_tcp_transport_create(
       "vector-recv", sockets[1], encrypted ? &b : NULL);
   VECTORED_REQUIRE(sender && receiver);
-  VECTORED_REQUIRE(acip_tcp_transport_set_zerocopy(sender, true) ==
+  VECTORED_REQUIRE(acip_tcp_transport_set_zerocopy(sender, zerocopy) ==
                    ASCIICHAT_OK);
   uint8_t *payload = (uint8_t *)buffer_alloc(NULL, len ? len : 1);
   VECTORED_REQUIRE(payload);
