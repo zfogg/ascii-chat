@@ -168,6 +168,36 @@ TEST_CASE("Offline migration refuses ambiguous SQLite sidecars", "[unit][discove
   CHECK((file_data(path) == plaintext));
 }
 
+#ifndef _WIN32
+TEST_CASE("Discovery database paths accept symlinked parents and reject symlinked files", "[unit][discovery][sqlite]") {
+  Scratch scratch;
+  const auto target = scratch.path / "target";
+  REQUIRE(fs::create_directory(target));
+  const auto alias = scratch.path / "alias";
+  fs::create_directory_symlink(target, alias);
+  {
+    auto db = open_encrypted(alias / "new.db");
+    CHECK(scalar(db.get(), "PRAGMA journal_mode") == "wal");
+  }
+  const auto encrypted_link = target / "encrypted-link.db";
+  fs::create_symlink(target / "new.db", encrypted_link);
+  check_rejected(encrypted_link, password);
+  const auto original = scratch.fixture("legacy-plaintext.db");
+  const auto plain = target / "migrate.db";
+  REQUIRE(fs::copy_file(original, plain));
+  const auto symlink = target / "symlink.db";
+  fs::create_symlink(plain, symlink);
+  check_rejected(symlink, password);
+  CHECK(database_migrate_plaintext(utf8_path(symlink).c_str(), password.data(), password.size()) != ASCIICHAT_OK);
+  CLEAR_ERRNO_ALL();
+  CHECK(file_data(plain) == file_data(original));
+  const auto aliased = alias / "migrate.db";
+  REQUIRE(database_migrate_plaintext(utf8_path(aliased).c_str(), password.data(), password.size()) == ASCIICHAT_OK);
+  auto db = open_encrypted(aliased);
+  verify_contents(db.get());
+}
+#endif
+
 TEST_CASE("Offline migration checkpoints a committed plaintext WAL", "[unit][discovery][sqlite]") {
   Scratch scratch;
   const auto path = scratch.fixture("legacy-plaintext.db");

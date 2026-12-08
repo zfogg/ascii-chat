@@ -7,6 +7,7 @@
 #include <sqlite3mc_amalgamation.h>
 #include <libplatform/filesystem.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #ifdef _WIN32
 #include <windows.h>
@@ -130,6 +131,29 @@ static bool install_migrated_database(const char *staged, const char *path) {
 }
 
 #ifndef _WIN32
+/* SQLite's NOFOLLOW flag also rejects symlinks in parent directories. Resolve
+ * just the parent so standard paths such as macOS /tmp work and SQLite still
+ * rejects a symlink at the database itself. */
+static bool resolve_database_parent(const char *path, char resolved[PLATFORM_MAX_PATH_LENGTH]) {
+  const char *slash = strrchr(path, '/');
+  const char *name = slash ? slash + 1 : path;
+  if (!*name || strcmp(name, ".") == 0 || strcmp(name, "..") == 0)
+    return false;
+  char parent[PLATFORM_MAX_PATH_LENGTH];
+  size_t size = slash && slash != path ? (size_t)(slash - path) : 1;
+  if (size >= sizeof(parent))
+    return false;
+  memcpy(parent, slash ? path : ".", size);
+  parent[size] = '\0';
+  char *directory = realpath(parent, NULL);
+  if (!directory)
+    return false;
+  const int length = snprintf(resolved, PLATFORM_MAX_PATH_LENGTH, "%s%s%s",
+                              directory, strcmp(directory, "/") == 0 ? "" : "/", name);
+  free(directory);
+  return length >= 0 && (size_t)length < PLATFORM_MAX_PATH_LENGTH;
+}
+
 static bool sync_directory(const char *path) {
   const int fd = open(path, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
   if (fd < 0)
@@ -183,6 +207,12 @@ int discovery_database_open_encrypted(const char *path, const char *password,
                                      size_t size, sqlite3 **db) {
   *db = NULL;
 #ifdef ASCIICHAT_WITH_SQLITE3MC
+#ifndef _WIN32
+  char resolved[PLATFORM_MAX_PATH_LENGTH];
+  if (!resolve_database_parent(path, resolved))
+    return SQLITE_CANTOPEN;
+  path = resolved;
+#endif
   platform_stat_t info;
   const bool exists = platform_stat(path, &info) == 0;
   if (exists && info.size == 0)
@@ -203,8 +233,18 @@ asciichat_error_t database_migrate_plaintext(const char *path, const char *passw
   if (policy != PASSWORD_POLICY_OK)
     return SET_ERRNO(ERROR_CONFIG, "%s", password_policy_message(policy));
 #ifdef ASCIICHAT_WITH_SQLITE3MC
+  if (!path || !*path)
+    return SET_ERRNO(ERROR_CONFIG, "Migration requires an existing plaintext discovery database");
+#ifndef _WIN32
+  char resolved[PLATFORM_MAX_PATH_LENGTH];
+  struct stat source_info;
+  if (!resolve_database_parent(path, resolved) || lstat(resolved, &source_info) != 0 ||
+      !S_ISREG(source_info.st_mode))
+    return SET_ERRNO(ERROR_CONFIG, "Migration requires a regular plaintext discovery database");
+  path = resolved;
+#endif
   bool uses_wal = false;
-  if (!path || !*path || !has_plaintext_header(path, &uses_wal))
+  if (!has_plaintext_header(path, &uses_wal))
     return SET_ERRNO(ERROR_CONFIG, "Migration requires an existing plaintext discovery database");
   if (!uses_wal && migration_has_sidecars(path))
     return SET_ERRNO(ERROR_CONFIG,
