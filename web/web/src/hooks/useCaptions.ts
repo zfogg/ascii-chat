@@ -8,6 +8,9 @@ const locale = /^[a-z]{2,3}$/.test(browserLanguage) ? browserLanguage : "auto";
 export function useCaptions() {
   const current = useRef<CaptionSession | null>(null);
   const [language, setLanguage] = useState(locale);
+  const authoredActive = useRef(false);
+  const [authoredText, setAuthoredState] = useState<string | null>(null);
+  const authored = authoredText !== null;
   const [enabled, setEnabled] = useState(false);
   const [status, setStatus] = useState("");
   const [text, setText] = useState("");
@@ -22,27 +25,40 @@ export function useCaptions() {
     setText("");
     setStatus(message);
   }, [stop]);
-  const toggle = useCallback(() => {
-    if (current.current) {
-      stop();
-      setEnabled(false);
+  const setAuthoredText = useCallback((cue: string | null) => {
+    const hasTrack = cue !== null;
+    if (authoredActive.current !== hasTrack) {
+      authoredActive.current = hasTrack;
       setText("");
       setStatus("");
-      return;
     }
-    setEnabled(true);
-    setStatus("Loading caption model");
-    try {
-      current.current = new CaptionSession(getWasmAssetUrl("caption-web.mjs"), language, {
-        text: setText,
-        ready: () => setStatus("Listening"),
-        error: fail,
-      });
-    } catch (error) {
-      fail(error instanceof Error ? error.message : "Could not start captions");
-    }
-  }, [stop, fail, language]);
-  useEffect(() => stop, [stop]);
+    setAuthoredState(cue);
+  }, []);
+  const toggle = useCallback(() => {
+    setEnabled((value) => !value);
+    setText("");
+    setStatus("");
+  }, []);
+  useEffect(() => {
+    if (!enabled || authored) return;
+    let open = true;
+    queueMicrotask(() => {
+      if (!open) return;
+      try {
+        current.current = new CaptionSession(getWasmAssetUrl("caption-web.mjs"), language, {
+          text: setText,
+          ready: () => setStatus("Listening"),
+          error: fail,
+        });
+      } catch (error) {
+        fail(error instanceof Error ? error.message : "Could not start captions");
+      }
+    });
+    return () => {
+      open = false;
+      stop();
+    };
+  }, [authored, enabled, language, fail, stop]);
 
   const push = useCallback((samples: Float32Array, channels: number, rate: number) => {
     current.current?.push(samples, channels, rate);
@@ -50,5 +66,19 @@ export function useCaptions() {
   const restart = useCallback(() => current.current?.restart(), []);
   const finish = useCallback(() => current.current?.finish(), []);
 
-  return { enabled, status, text, toggle, push, restart, finish, fail, locale, language, setLanguage };
+  return {
+    enabled,
+    status: enabled ? (authored ? "" : status || "Loading caption model") : status,
+    text: authoredText ?? text,
+    toggle,
+    push,
+    restart,
+    finish,
+    fail,
+    locale,
+    language,
+    setLanguage,
+    authored,
+    setAuthoredText,
+  };
 }

@@ -146,7 +146,11 @@
  * memory as well as per-update inference time.
  *
  * Feed calls after browser Opus decoding and before speaker gain. Feed
- * mirror from the browser media audio tap. Run work off the UI thread
+ * mirror from the browser media audio tap. Browser mirror uses matching
+ * text tracks exposed by the browser or extracted as WebVTT by its existing
+ * FFmpeg worker. When a matching track is ready, the page follows its
+ * timed cues without loading the Whisper module or model. Run inference off
+ * the UI thread
  * and AudioWorklet. Host model assets same-origin for cross-origin
  * isolation, and check availability of shared memory for threaded builds.
  * Choose the browser model and thread budget from benchmarks. Browser

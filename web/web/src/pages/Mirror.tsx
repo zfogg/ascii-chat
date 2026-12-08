@@ -29,6 +29,7 @@ import { useClientLike } from "../hooks/useClientLike";
 import { useDisplayCapture } from "../hooks/useDisplayCapture";
 import { useEngineSettings } from "../hooks/useEngineSettings";
 import { useMediaAudio } from "../hooks/useMediaAudio";
+import { useMediaTextTrack } from "../hooks/useMediaTextTrack";
 import { useMirrorFile } from "../hooks/useMirrorFile";
 import { useMirrorWebcam } from "../hooks/useMirrorWebcam";
 import { useSessionRecording } from "../hooks/useSessionRecording";
@@ -217,6 +218,7 @@ export function MirrorPage() {
   }, [cancelWebcamStart]);
 
   const fileMedia = useMirrorFile({
+    subtitleLocale: captions.locale,
     settings,
     videoRef: fileVideoRef,
     captureWidth: terminalDimensions.cols * 4,
@@ -275,8 +277,16 @@ export function MirrorPage() {
     );
   }, [speakersEnabled, microphoneEnabled, screenCapture.active]);
   const fileActive = mediaSource === MediaSourceType.FILE;
+  useMediaTextTrack(
+    fileVideoRef,
+    fileActive && fileMedia.kind === "video",
+    fileMedia.subtitles,
+    captions.language,
+    captions.setAuthoredText,
+  );
   const {
     enabled: captionsEnabled,
+    authored: authoredCaptions,
     push: pushCaptionAudio,
     restart: restartCaptions,
     finish: finishCaptions,
@@ -285,10 +295,11 @@ export function MirrorPage() {
   useEffect(() => {
     restartCaptions();
     const element = fileVideoRef.current;
-    if (!captionsEnabled || !fileActive || !element || fileMedia.kind !== "video") return;
+    if (!captionsEnabled || authoredCaptions || !fileActive || !element || fileMedia.kind !== "video") return;
     return attachMediaCaptions(element, pushCaptionAudio, restartCaptions, finishCaptions, failCaptions);
   }, [
     captionsEnabled,
+    authoredCaptions,
     fileActive,
     fileMedia.kind,
     fileMedia.revision,
