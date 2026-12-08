@@ -9,6 +9,7 @@
  */
 
 #pragma once
+#include <ascii-chat/api.h>
 #include <ascii-chat/common.h>
 #include <stdint.h>
 
@@ -46,7 +47,7 @@ typedef struct {
 asciichat_error_t ascii_stabilizer_prepare(ascii_stabilizer_t *state,
                                            size_t width, size_t height,
                                            uint64_t configuration);
-void ascii_stabilizer_reset(ascii_stabilizer_t *state);
+ASCIICHAT_API void ascii_stabilizer_reset(ascii_stabilizer_t *state);
 /** Select history for the current thread until the previous target is restored.
  */
 ascii_stabilizer_t *ascii_stabilizer_set_target(ascii_stabilizer_t *state);

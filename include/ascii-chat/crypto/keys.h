@@ -32,6 +32,7 @@
 
 #include "../common.h" // For asciichat_error_t
 #include "key_types.h" // Include the key type definitions
+#include <ascii-chat/api.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -111,7 +112,8 @@ extern "C" {
  *
  * @ingroup keys
  */
-asciichat_error_t parse_public_key(const char *input, public_key_t *key_out);
+ASCIICHAT_API asciichat_error_t parse_public_key(const char *input,
+                                                 public_key_t *key_out);
 
 /**
  * @brief Parse all SSH/GPG public keys from any format (returns all keys)
@@ -162,8 +164,10 @@ asciichat_error_t parse_public_key(const char *input, public_key_t *key_out);
  *
  * @ingroup keys
  */
-asciichat_error_t parse_public_keys(const char *input, public_key_t *keys_out,
-                                    size_t *num_keys, size_t max_keys);
+ASCIICHAT_API asciichat_error_t parse_public_keys(const char *input,
+                                                  public_key_t *keys_out,
+                                                  size_t *num_keys,
+                                                  size_t max_keys);
 
 /** @} */
 
@@ -200,7 +204,8 @@ asciichat_error_t parse_public_keys(const char *input, public_key_t *keys_out,
  *
  * @ingroup keys
  */
-asciichat_error_t parse_private_key(const char *path, private_key_t *key_out);
+ASCIICHAT_API asciichat_error_t parse_private_key(const char *path,
+                                                  private_key_t *key_out);
 
 /** @} */
 
@@ -235,8 +240,8 @@ asciichat_error_t parse_private_key(const char *path, private_key_t *key_out);
  *
  * @ingroup keys
  */
-asciichat_error_t public_key_to_x25519(const public_key_t *key,
-                                       uint8_t x25519_pk[X25519_KEY_SIZE]);
+ASCIICHAT_API asciichat_error_t public_key_to_x25519(
+    const public_key_t *key, uint8_t x25519_pk[X25519_KEY_SIZE]);
 
 /**
  * @brief Convert private key to X25519 for Diffie-Hellman key exchange
@@ -263,8 +268,8 @@ asciichat_error_t public_key_to_x25519(const public_key_t *key,
  *
  * @ingroup keys
  */
-asciichat_error_t private_key_to_x25519(const private_key_t *key,
-                                        uint8_t x25519_sk[X25519_KEY_SIZE]);
+ASCIICHAT_API asciichat_error_t private_key_to_x25519(
+    const private_key_t *key, uint8_t x25519_sk[X25519_KEY_SIZE]);
 
 /** @} */
 
@@ -304,10 +309,9 @@ asciichat_error_t private_key_to_x25519(const private_key_t *key,
  *
  * @ingroup keys
  */
-asciichat_error_t
-ed25519_sign_message(const private_key_t *key, const uint8_t *message,
-                     size_t message_len,
-                     uint8_t signature[ED25519_SIGNATURE_SIZE]);
+ASCIICHAT_API asciichat_error_t ed25519_sign_message(
+    const private_key_t *key, const uint8_t *message, size_t message_len,
+    uint8_t signature[ED25519_SIGNATURE_SIZE]);
 
 /**
  * @brief Verify an Ed25519 signature
@@ -333,11 +337,10 @@ ed25519_sign_message(const private_key_t *key, const uint8_t *message,
  *
  * @ingroup keys
  */
-asciichat_error_t
-ed25519_verify_signature(const uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],
-                         const uint8_t *message, size_t message_len,
-                         const uint8_t signature[ED25519_SIGNATURE_SIZE],
-                         const char *gpg_key_id);
+ASCIICHAT_API asciichat_error_t ed25519_verify_signature(
+    const uint8_t public_key[ED25519_PUBLIC_KEY_SIZE], const uint8_t *message,
+    size_t message_len, const uint8_t signature[ED25519_SIGNATURE_SIZE],
+    const char *gpg_key_id);
 
 /** @} */
 
@@ -379,8 +382,10 @@ ed25519_verify_signature(const uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],
  *
  * @ingroup keys
  */
-asciichat_error_t fetch_github_keys(const char *username, char ***keys_out,
-                                    size_t *num_keys, bool use_gpg);
+ASCIICHAT_API asciichat_error_t fetch_github_keys(const char *username,
+                                                  char ***keys_out,
+                                                  size_t *num_keys,
+                                                  bool use_gpg);
 
 /**
  * @brief Fetch SSH/GPG keys from GitLab using BearSSL
@@ -407,8 +412,10 @@ asciichat_error_t fetch_github_keys(const char *username, char ***keys_out,
  *
  * @ingroup keys
  */
-asciichat_error_t fetch_gitlab_keys(const char *username, char ***keys_out,
-                                    size_t *num_keys, bool use_gpg);
+ASCIICHAT_API asciichat_error_t fetch_gitlab_keys(const char *username,
+                                                  char ***keys_out,
+                                                  size_t *num_keys,
+                                                  bool use_gpg);
 
 /**
  * @brief Fetch GPG keys from GitHub using BearSSL
@@ -428,8 +435,9 @@ asciichat_error_t fetch_gitlab_keys(const char *username, char ***keys_out,
  *
  * @ingroup keys
  */
-asciichat_error_t fetch_github_gpg_keys(const char *username, char ***keys_out,
-                                        size_t *num_keys);
+ASCIICHAT_API asciichat_error_t fetch_github_gpg_keys(const char *username,
+                                                      char ***keys_out,
+                                                      size_t *num_keys);
 
 /**
  * @brief Fetch GPG keys from GitLab using BearSSL
@@ -449,8 +457,9 @@ asciichat_error_t fetch_github_gpg_keys(const char *username, char ***keys_out,
  *
  * @ingroup keys
  */
-asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out,
-                                        size_t *num_keys);
+ASCIICHAT_API asciichat_error_t fetch_gitlab_gpg_keys(const char *username,
+                                                      char ***keys_out,
+                                                      size_t *num_keys);
 
 /** @} */
 
@@ -476,8 +485,8 @@ asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out,
  *
  * @ingroup keys
  */
-asciichat_error_t parse_gpg_key(const char *gpg_key_text,
-                                public_key_t *key_out);
+ASCIICHAT_API asciichat_error_t parse_gpg_key(const char *gpg_key_text,
+                                              public_key_t *key_out);
 
 /**
  * @brief Parse SSH keys from file (supports authorized_keys and known_hosts
@@ -521,8 +530,10 @@ asciichat_error_t parse_gpg_key(const char *gpg_key_text,
  *
  * @ingroup keys
  */
-asciichat_error_t parse_keys_from_file(const char *path, public_key_t *keys,
-                                       size_t *num_keys, size_t max_keys);
+ASCIICHAT_API asciichat_error_t parse_keys_from_file(const char *path,
+                                                     public_key_t *keys,
+                                                     size_t *num_keys,
+                                                     size_t max_keys);
 
 /** @} */
 
@@ -554,8 +565,8 @@ asciichat_error_t parse_keys_from_file(const char *path, public_key_t *keys,
  *
  * @ingroup keys
  */
-void format_public_key(const public_key_t *key, char *output,
-                       size_t output_size);
+ASCIICHAT_API void format_public_key(const public_key_t *key, char *output,
+                                     size_t output_size);
 
 /**
  * @brief Decode hex string to binary (utility function for testing)
@@ -580,8 +591,8 @@ void format_public_key(const public_key_t *key, char *output,
  *
  * @ingroup keys
  */
-asciichat_error_t hex_decode(const char *hex, uint8_t *output,
-                             size_t output_len);
+ASCIICHAT_API asciichat_error_t hex_decode(const char *hex, uint8_t *output,
+                                           size_t output_len);
 
 /**
  * @brief Validate SSH key file before parsing
@@ -610,7 +621,7 @@ asciichat_error_t hex_decode(const char *hex, uint8_t *output,
  *
  * @ingroup keys
  */
-asciichat_error_t validate_ssh_key_file(const char *key_path);
+ASCIICHAT_API asciichat_error_t validate_ssh_key_file(const char *key_path);
 
 /** @} */
 

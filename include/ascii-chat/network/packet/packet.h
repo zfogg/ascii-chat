@@ -87,6 +87,7 @@
 #include "../../log/log.h"
 #include "../../media/codecs.h"
 #include "../../util/magic.h"
+#include <ascii-chat/api.h>
 #include <libplatform/compiler.h>
 #include <libplatform/socket.h>
 #include <stdint.h>
@@ -1531,8 +1532,8 @@ void packet_envelope_release(packet_envelope_t *envelope);
  *
  * @ingroup network
  */
-int send_packet(socket_t sockfd, packet_type_t type, const void *data,
-                size_t len);
+ASCIICHAT_API int send_packet(socket_t sockfd, packet_type_t type,
+                              const void *data, size_t len);
 
 /**
  * @brief Receive a basic packet without encryption
@@ -1551,8 +1552,8 @@ int send_packet(socket_t sockfd, packet_type_t type, const void *data,
  *
  * @ingroup network
  */
-int receive_packet(socket_t sockfd, packet_type_t *type, void **data,
-                   size_t *len);
+ASCIICHAT_API int receive_packet(socket_t sockfd, packet_type_t *type,
+                                 void **data, size_t *len);
 
 /** @} */
 
@@ -1634,11 +1635,10 @@ size_t packet_format_error_stack(char *buffer, size_t size);
  * sender
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t packet_parse_error_message(const void *data, size_t len,
-                                             asciichat_error_t *out_error_code,
-                                             char *message_buffer,
-                                             size_t message_buffer_size,
-                                             size_t *out_message_length);
+ASCIICHAT_API asciichat_error_t packet_parse_error_message(
+    const void *data, size_t len, asciichat_error_t *out_error_code,
+    char *message_buffer, size_t message_buffer_size,
+    size_t *out_message_length);
 
 /**
  * @brief Send a remote log packet with optional encryption context
@@ -1671,7 +1671,7 @@ asciichat_error_t packet_send_remote_log(socket_t sockfd,
  * sender
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t
+ASCIICHAT_API asciichat_error_t
 packet_parse_remote_log(const void *data, size_t len, log_level_t *out_level,
                         remote_log_direction_t *out_direction,
                         uint16_t *out_flags, char *message_buffer,

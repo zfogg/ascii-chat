@@ -28,6 +28,7 @@
 
 #include "../../common.h"
 #include "../../crypto/key_types.h" // Include the key type definitions
+#include <ascii-chat/api.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -144,7 +145,7 @@ asciichat_error_t parse_ssh_private_key(const char *key_path,
  * permissions (0600). Function warns but does not fail on overly permissive
  * permissions.
  */
-asciichat_error_t validate_ssh_key_file(const char *key_path);
+ASCIICHAT_API asciichat_error_t validate_ssh_key_file(const char *key_path);
 
 /** @} */
 
@@ -247,10 +248,9 @@ ed25519_to_x25519_private(const uint8_t ed25519_sk[ED25519_PRIVATE_KEY_SIZE],
  * @warning Agent availability: If use_ssh_agent is true but SSH agent is not
  * available, function returns error. Check SSH agent availability before using.
  */
-asciichat_error_t
-ed25519_sign_message(const private_key_t *key, const uint8_t *message,
-                     size_t message_len,
-                     uint8_t signature[ED25519_SIGNATURE_SIZE]);
+ASCIICHAT_API asciichat_error_t ed25519_sign_message(
+    const private_key_t *key, const uint8_t *message, size_t message_len,
+    uint8_t signature[ED25519_SIGNATURE_SIZE]);
 
 /**
  * @brief Verify an Ed25519 signature
@@ -274,11 +274,10 @@ ed25519_sign_message(const private_key_t *key, const uint8_t *message,
  * @warning Always check return value. Error indicates invalid signature or
  * tampering.
  */
-asciichat_error_t
-ed25519_verify_signature(const uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],
-                         const uint8_t *message, size_t message_len,
-                         const uint8_t signature[ED25519_SIGNATURE_SIZE],
-                         const char *gpg_key_id);
+ASCIICHAT_API asciichat_error_t ed25519_verify_signature(
+    const uint8_t public_key[ED25519_PUBLIC_KEY_SIZE], const uint8_t *message,
+    size_t message_len, const uint8_t signature[ED25519_SIGNATURE_SIZE],
+    const char *gpg_key_id);
 
 /** @} */
 

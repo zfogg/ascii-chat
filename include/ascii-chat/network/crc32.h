@@ -59,6 +59,7 @@ extern "C" {
  * @date October 2025
  */
 
+#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -92,7 +93,7 @@ uint32_t asciichat_crc32_update(uint32_t previous, const void *data,
 uint32_t asciichat_crc32_sw_update(uint32_t previous, const void *data,
                                    size_t len);
 
-uint32_t asciichat_crc32_hw(const void *data, size_t len);
+ASCIICHAT_API uint32_t asciichat_crc32_hw(const void *data, size_t len);
 
 /**
  * @brief Compute CRC32 checksum using software implementation only

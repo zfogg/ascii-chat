@@ -18,6 +18,7 @@
  * update check thread while the splash is still running.
  */
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/network/update_checker.h>
 #include <stdbool.h>
 
@@ -55,7 +56,7 @@ bool update_banner_has_update(void);
  * @param ctx Display context for terminal output
  * @return true if user chose to update, false if user chose to continue
  */
-bool update_banner_show_prompt(struct session_display_ctx *ctx);
+ASCIICHAT_API bool update_banner_show_prompt(struct session_display_ctx *ctx);
 
 /**
  * @brief Print upgrade instructions to stdout and prepare for clean exit
@@ -76,7 +77,7 @@ bool update_banner_install_update(void);
  * and stores the result. The splash screen notification is also set if an
  * update is found. Call update_banner_wait_for_check() later to join.
  */
-void update_banner_start_check(void);
+ASCIICHAT_API void update_banner_start_check(void);
 
 /**
  * @brief Wait for the background update check thread to finish

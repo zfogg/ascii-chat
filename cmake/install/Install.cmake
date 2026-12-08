@@ -263,6 +263,13 @@ install(
   DESTINATION include/ascii-chat
   COMPONENT Development)
 
+install(
+  FILES ${CMAKE_SOURCE_DIR}/src/common/session/capture.h
+  ${CMAKE_SOURCE_DIR}/src/common/session/display.h
+  ${CMAKE_SOURCE_DIR}/src/common/session/render.h
+  DESTINATION include/ascii-chat/session
+  COMPONENT Development)
+
 # ascii-chat public headers include <libplatform/...>. libplatform is embedded
 # through FetchContent, so its own PROJECT_IS_TOP_LEVEL install block is not
 # active; install its public headers explicitly with the SDK.
@@ -273,6 +280,28 @@ install(
   COMPONENT Development
   FILES_MATCHING
   PATTERN "*.h")
+
+# The public crypto headers include sodium.h. Windows ships the development
+# headers with the matched library because vcpkg is a build-time provider.
+if(WIN32)
+  get_target_property(_sdk_sodium_includes asciichat-libsodium
+                      INTERFACE_INCLUDE_DIRECTORIES)
+  foreach(_sdk_sodium_include IN LISTS _sdk_sodium_includes)
+    if(EXISTS "${_sdk_sodium_include}/sodium.h")
+      install(
+        FILES "${_sdk_sodium_include}/sodium.h"
+        DESTINATION include
+        COMPONENT Development)
+      install(
+        DIRECTORY "${_sdk_sodium_include}/sodium"
+        DESTINATION include
+        COMPONENT Development
+        FILES_MATCHING
+        PATTERN "*.h")
+      break()
+    endif()
+  endforeach()
+endif()
 
 # Install all ascii-chat-deps headers to include/ascii-chat-deps/
 # This allows includes like: #include <ascii-chat-deps/uthash/src/uthash.h>
