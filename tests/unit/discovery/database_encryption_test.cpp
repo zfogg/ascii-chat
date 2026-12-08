@@ -1,5 +1,7 @@
 #include <ascii-chat/discovery/database.h>
+#include <ascii-chat/network/rate_limit/rate_limit.h>
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 #include <libplatform/filesystem.h>
 
 #include <filesystem>
@@ -90,6 +92,42 @@ void verify_contents(sqlite3 *db) {
 }
 
 } // namespace
+
+TEST_CASE("The SQLite rate limiter keeps events across encrypted and plaintext reopens", "[unit][discovery][sqlite]") {
+  const bool encrypted = GENERATE(false, true);
+  Scratch scratch;
+  const auto path = scratch.path / "rate-limit.db";
+
+  auto reopen = [&]() {
+    if (encrypted)
+      return open_encrypted(path);
+    sqlite3 *db = nullptr;
+    REQUIRE(database_init(utf8_path(path).c_str(), &db) == ASCIICHAT_OK);
+    return Database(db, database_close);
+  };
+  const rate_limit_config_t limit = {1, 3600};
+  constexpr auto address = "192.0.2.19";
+  constexpr auto event = RATE_EVENT_SESSION_CREATE;
+  using Limiter = std::unique_ptr<rate_limiter_t, decltype(&rate_limiter_destroy)>;
+  {
+    auto db = reopen();
+    Limiter limiter(rate_limiter_create_sqlite(nullptr), rate_limiter_destroy);
+    REQUIRE(limiter);
+    rate_limiter_set_sqlite_db(limiter.get(), db.get());
+    bool allowed = false;
+    REQUIRE(rate_limiter_check(limiter.get(), address, event, &limit, &allowed) == ASCIICHAT_OK);
+    CHECK(allowed);
+    REQUIRE(rate_limiter_record(limiter.get(), address, event) == ASCIICHAT_OK);
+  }
+  auto db = reopen();
+  Limiter limiter(rate_limiter_create_sqlite(nullptr), rate_limiter_destroy);
+  REQUIRE(limiter);
+  rate_limiter_set_sqlite_db(limiter.get(), db.get());
+  bool allowed = true;
+  REQUIRE(rate_limiter_check(limiter.get(), address, event, &limit, &allowed) == ASCIICHAT_OK);
+  CHECK_FALSE(allowed);
+  CHECK(file_data(path).starts_with(std::string_view("SQLite format 3\0", 16)) == !encrypted);
+}
 
 TEST_CASE("Encrypted discovery fixture requires the exact password and preserves schema", "[unit][discovery][sqlite]") {
   Scratch scratch;

@@ -198,6 +198,7 @@ def test_malformed_password_file_is_rejected_without_leakage(
         )
     assert code
     assert diagnostic in output
+    assert b"Discovery Service (acds) starting" not in output
     assert SECRET_CANARY.encode() not in output
     assert not source.exists()
 
