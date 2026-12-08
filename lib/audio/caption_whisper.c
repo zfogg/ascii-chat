@@ -39,12 +39,25 @@ void caption_whisper_free(struct whisper_context *model) {
 }
 
 static bool unspaced_script(int32_t codepoint) {
-  return (codepoint >= 0x0e00 && codepoint <= 0x0fff) || // Thai, Lao, Tibetan
-         (codepoint >= 0x1000 && codepoint <= 0x109f) || // Myanmar
-         (codepoint >= 0x1780 && codepoint <= 0x17ff) || // Khmer
-         (codepoint >= 0x3040 && codepoint <= 0x30ff) || // Kana
-         (codepoint >= 0x3400 && codepoint <= 0x9fff) || // Han
-         (codepoint >= 0x20000 && codepoint <= 0x323af);
+  // utf8proc provides character categories but does not expose script data.
+  // These ranges let caption agreement publish incrementally where spaces are
+  // rare.
+  static const struct {
+    int32_t first;
+    int32_t last;
+  } ranges[] = {
+      {0x0e00, 0x0fff},  // Thai, Lao, and Tibetan
+      {0x1000, 0x109f},  // Myanmar
+      {0x1780, 0x17ff},  // Khmer
+      {0x3040, 0x30ff},  // Hiragana and Katakana
+      {0x3400, 0x9fff},  // Han, including Extension A
+      {0x20000, 0x323af} // Supplementary Han
+  };
+  for (size_t i = 0; i < sizeof(ranges) / sizeof(ranges[0]); ++i) {
+    if (ranges[i].first <= codepoint && codepoint <= ranges[i].last)
+      return true;
+  }
+  return false;
 }
 
 static uint64_t token_ms(int64_t time, uint64_t fallback, uint64_t duration) {
@@ -107,8 +120,9 @@ static size_t caption_segment(struct whisper_context *model, int segment,
         (category >= UTF8PROC_CATEGORY_LU &&
          category <= UTF8PROC_CATEGORY_LO) ||
         (category >= UTF8PROC_CATEGORY_ND && category <= UTF8PROC_CATEGORY_NO);
+    const bool codepoint_unspaced = base && unspaced_script(cp);
     const bool split =
-        have_base && (space || (base && (unspaced || unspaced_script(cp))));
+        have_base && (space || (base && (unspaced || codepoint_unspaced)));
     if (split || visible + (size_t)bytes >= CAPTION_UNIT_BYTES) {
       if (have_base)
         units[emitted++] = unit;
@@ -127,7 +141,7 @@ static size_t caption_segment(struct whisper_context *model, int segment,
       if (base && !have_base) {
         unit.start_ms = origin + start[pos];
         have_base = true;
-        unspaced = unspaced_script(cp);
+        unspaced = codepoint_unspaced;
       }
       memcpy(unit.text + visible, text + pos, (size_t)bytes);
       visible += (size_t)bytes;
