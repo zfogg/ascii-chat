@@ -16,6 +16,7 @@ import { WebTransportClientSession } from "./WebTransportClientSession";
 export interface DiscoveryOptions {
   createSession?: boolean;
   onCreated?: (name: string) => void;
+  onPeerChange?: (connected: boolean) => void;
   sessionName: string;
   password: string;
   signalingUrl: string;
@@ -28,6 +29,7 @@ export interface DiscoveryOptions {
   iceTransportPolicy?: RTCIceTransportPolicy;
   turnUsername?: string;
   turnCredential?: string;
+  allowDirectWithoutRelay?: boolean;
   onProgress?: (stage: string) => void;
 }
 
@@ -46,16 +48,17 @@ export function discoveryRTCConfiguration(
     }
     return { urls: url };
   });
-  const turnServers = options.turnServers.map((url) => {
+  const turnServers = options.turnServers.flatMap((url) => {
     if (!/^turn:|^turns:/i.test(url)) {
       throw new Error(`TURN URL must start with turn: or turns:: ${url}`);
     }
     const username = options.turnUsername || joined.turnUsername;
     const credential = options.turnCredential || joined.turnPassword;
     if (!username || !credential) {
+      if (options.allowDirectWithoutRelay && options.iceTransportPolicy !== "relay") return [];
       throw new Error(`TURN server requires credentials: ${url}`);
     }
-    return { urls: url, username, credential };
+    return [{ urls: url, username, credential }];
   });
   const iceServers: RTCIceServer[] = [...stunServers, ...turnServers];
   if (options.iceTransportPolicy === "relay" && turnServers.length === 0) {

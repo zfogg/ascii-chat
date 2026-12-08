@@ -27,6 +27,7 @@ export function App() {
             <Route path="/mirror" element={<MirrorPage />} />
             <Route path="/client" element={<ClientPage />} />
             <Route path="/discovery" element={<DiscoveryPage />} />
+            <Route path="/call-zach" element={<ClientPage discoveryMode callMode />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>

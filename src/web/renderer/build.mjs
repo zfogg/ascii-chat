@@ -1,7 +1,7 @@
 import { copyFile, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { protocolVersion } from "../../../scripts/wasm-protocol-version.mjs";
+import { readWasmProtocolVersion } from "../../../scripts/wasm-protocol-version.mjs";
 
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
 const build = resolve(
@@ -12,6 +12,7 @@ const build = resolve(
   process.env.ASCII_CHAT_WASM_ARTIFACT_DIR ?? "build/web",
 );
 const dest = new URL("./dist/", import.meta.url);
+const protocolVersion = readWasmProtocolVersion(resolve(build, "generated/ascii-chat/version.h"));
 for (const file of ["renderer.js", "renderer.wasm", "renderer-bindings.d.ts"]) {
   await copyFile(resolve(build, file), new URL(file, dest));
 }

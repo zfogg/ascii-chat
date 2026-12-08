@@ -1,3 +1,4 @@
+import { SettingsModal } from "@ascii-chat/shared/components/SettingsModal";
 import { type ReactNode, useEffect, useId } from "react";
 import { useUrlState } from "../hooks/useUrlState";
 import { AnimatedPanel, PanelChevron } from "./AnimatedPanel";
@@ -6,6 +7,7 @@ import { PageControlBar, type PageControlBarProps } from "./PageControlBar";
 
 interface ModeHeaderProps {
   showSettings: boolean;
+  onSettingsClose: () => void;
   settingsPanel?: ReactNode;
   connectionPanel?: ReactNode;
   controlBar: PageControlBarProps;
@@ -20,6 +22,7 @@ interface ModeHeaderProps {
  */
 export function ModeHeader({
   showSettings,
+  onSettingsClose,
   settingsPanel,
   connectionPanel,
   controlBar,
@@ -42,7 +45,7 @@ export function ModeHeader({
         open={deviceSetupOpen}
         onClose={() => changeDeviceSetupOpen(false)}
       />
-      <AnimatedPanel open={showSettings}>{settingsPanel}</AnimatedPanel>
+      <SettingsModal open={showSettings} onClose={onSettingsClose}>{settingsPanel}</SettingsModal>
       {connectionPanel && (
         <section className="shrink-0 border-b border-terminal-8">
           <button

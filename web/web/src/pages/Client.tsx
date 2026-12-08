@@ -1,4 +1,7 @@
 const VISUALIZATION_READ_SAMPLES = 1024;
+const CALL_ACDS = "wss://3pee.egret-sunfish.ts.net:8443/acds";
+const TAILNET_CALL_ACDS = "wss://3pee.egret-sunfish.ts.net/acds";
+const CALL_WAIT_MS = 60 * 60 * 1000;
 import { fetchSessionStrings } from "@ascii-chat/shared/utils";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatedPanel, PanelChevron } from "../components/AnimatedPanel";
@@ -19,6 +22,7 @@ import { useUrlState } from "../hooks/useUrlState";
 import { FramePresentationScheduler } from "../network/FramePresentationScheduler";
 import { sessionUiMedia } from "../utils/sessionUi";
 import { readUrlValue } from "../utils/urlState";
+import "./call.css";
 
 // Extend Window interface for frame metrics
 declare global {
@@ -94,8 +98,10 @@ import {
 
 export function ClientPage({
   discoveryMode = false,
+  callMode = false,
 }: {
   discoveryMode?: boolean;
+  callMode?: boolean;
 }) {
   const params = new URLSearchParams(window.location.search);
   const syntheticAudio = params.has("test");
@@ -103,11 +109,17 @@ export function ClientPage({
     "connect",
     false,
   );
-  const requestedConnection = (connectionRequested || (!discoveryMode && isTestMode()))
+  const requestedConnection = !callMode && (connectionRequested || (!discoveryMode && isTestMode()))
     && (!discoveryMode || !!params.get("session")?.trim());
   const [sessionName, setSessionName] = useUrlState("session", "");
   const [creatingSession, setCreatingSession] = useState(false);
   const [createdSession, setCreatedSession] = useState("");
+  const [callStarted, setCallStarted] = useState(0);
+  const [callElapsed, setCallElapsed] = useState(0);
+  const [callAnswered, setCallAnswered] = useState(false);
+  const [callTimedOut, setCallTimedOut] = useState(false);
+  const [callNotificationFailed, setCallNotificationFailed] = useState(false);
+  const ringRequest = useRef<AbortController | null>(null);
   const [sessionNamePlaceholder, setSessionNamePlaceholder] = useState("");
   const sessionNameRequest = useRef<Promise<string[]> | null>(null);
   useEffect(() => {
@@ -315,10 +327,25 @@ export function ClientPage({
             setSessionName(name);
             setCreatedSession(name);
             setCreatingSession(false);
+            if (callMode) {
+              const request = new AbortController();
+              ringRequest.current = request;
+              void fetch("https://3pee.egret-sunfish.ts.net:8443/ring", {
+                method: "POST",
+                body: name,
+                signal: request.signal,
+              }).then((response) => {
+                if (!response.ok) throw new Error("Couldn't ring Zach. Please try again.");
+              }).catch(() => {
+                if (!request.signal.aborted) setCallNotificationFailed(true);
+              });
+            }
           },
+          ...(callMode ? { onPeerChange: setCallAnswered } : {}),
           sessionName: sessionName.trim(),
           password: sessionPassword,
-          signalingUrl,
+          signalingUrl: callMode ? CALL_ACDS : signalingUrl,
+          allowDirectWithoutRelay: callMode || signalingUrl === TAILNET_CALL_ACDS,
           ...(discoveryApplicationEncryption === undefined
             ? {}
             : { applicationEncryption: discoveryApplicationEncryption }),
@@ -339,6 +366,7 @@ export function ClientPage({
         : undefined,
     [
       discoveryMode,
+      callMode,
       creatingSession,
       sessionName,
       setSessionName,
@@ -848,6 +876,9 @@ export function ClientPage({
       // React can reuse this button as Connect before the click's default action.
       event?.preventDefault();
       previousConnectionState.current = ConnectionState.DISCONNECTED;
+      ringRequest.current?.abort();
+      setCallStarted(0);
+      setCallAnswered(false);
       setRecoveringConnection(false);
       setCreatingSession(false);
       setConnectionRequested(false);
@@ -864,6 +895,25 @@ export function ClientPage({
     },
     [stopWebcam, closeAudio, handleDisconnect, setConnectionRequested],
   );
+  useEffect(() => () => ringRequest.current?.abort(), []);
+  useEffect(() => {
+    if (!callStarted || callAnswered || error || callNotificationFailed) return;
+    const tick = () => {
+      const elapsed = Date.now() - callStarted;
+      if (elapsed >= CALL_WAIT_MS) {
+        setCallTimedOut(true);
+        disconnectMedia();
+      } else {
+        setCallElapsed(Math.floor(elapsed / 1000));
+      }
+    };
+    tick();
+    const interval = window.setInterval(tick, 1000);
+    return () => window.clearInterval(interval);
+  }, [callStarted, callAnswered, error, callNotificationFailed, disconnectMedia]);
+  useEffect(() => {
+    if (callNotificationFailed && callStarted) disconnectMedia();
+  }, [callNotificationFailed, callStarted, disconnectMedia]);
   useEffect(() => {
     if (
       connectionState === ConnectionState.DISCONNECTED
@@ -1222,6 +1272,12 @@ export function ClientPage({
   };
 
   const createSession = () => {
+    if (callMode) {
+      setCallElapsed(0);
+      setCallTimedOut(false);
+      setCallNotificationFailed(false);
+      setCallStarted(Date.now());
+    }
     setCreatingSession(true);
     setCreatedSession("");
     setError("");
@@ -1307,6 +1363,15 @@ export function ClientPage({
   );
   const connectionInProgress = connectionState === ConnectionState.CONNECTING
     || connectionState === ConnectionState.HANDSHAKE;
+  const callError = callTimedOut
+    ? "No answer after an hour. Try calling again."
+    : callNotificationFailed
+    ? "Couldn't ring Zach. Try calling again."
+    : error;
+  const callPhase = callError ? "error" : callAnswered ? "answered" : callStarted ? "waiting" : "idle";
+  const callClock = `${String(Math.floor(callElapsed / 60)).padStart(2, "0")}:${
+    String(callElapsed % 60).padStart(2, "0")
+  }`;
   const disabledSettingsHelp = settingsDisabled
     ? LOCKED_SETTINGS_HELP
     : undefined;
@@ -1358,6 +1423,7 @@ export function ClientPage({
         header={
           <ModeHeader
             showSettings={showSettings}
+            onSettingsClose={() => setShowSettings(false)}
             onDeviceSetupOpenChange={handleDeviceSetupOpenChange}
             settingsPanel={
               <>
@@ -1377,7 +1443,9 @@ export function ClientPage({
                 />
               </>
             }
-            connectionPanel={discoveryMode
+            connectionPanel={callMode
+              ? undefined
+              : discoveryMode
               ? (
                 <div className="flex flex-col">
                   <form
@@ -1734,7 +1802,7 @@ export function ClientPage({
                 </div>
               )}
             controlBar={{
-              title: discoveryMode ? "Discovery mode" : "Client mode",
+              title: callMode ? "Video call" : discoveryMode ? "Discovery mode" : "Client mode",
               status: fileSelected
                 ? `${fileMedia.status} ${fileMedia.fileName}`
                 : status,
@@ -1761,6 +1829,27 @@ export function ClientPage({
               settingsOpen: showSettings,
               statusControls: (
                 <>
+                  {callMode && (
+                    <>
+                      {callStarted && !callError
+                        ? (
+                          <button type="button" onClick={disconnectMedia} className="px-3 py-1 cursor-pointer">
+                            Hang up
+                          </button>
+                        )
+                        : (
+                          <button type="button" onClick={createSession} className="px-3 py-1 cursor-pointer">
+                            Call Zach
+                          </button>
+                        )}
+                      <span role="status">
+                        {callError || (callAnswered ? "Connected" : callStarted ? "Waiting for Zach" : "")}
+                      </span>
+                      {callStarted > 0 && !callAnswered && !callError && (
+                        <time role="timer" className="tabular-nums" dateTime={`PT${callElapsed}S`}>{callClock}</time>
+                      )}
+                    </>
+                  )}
                   <RecordingControls
                     recording={recording}
                     disabled={connectionState !== ConnectionState.CONNECTED}
@@ -1780,53 +1869,55 @@ export function ClientPage({
         }
         renderer={rendererRequested
           ? (
-            <AsciiCanvas
-              clientLikeKind="client"
-              ref={rendererRef}
-              workerRendering
-              contentFit={contentFit}
-              uiMessage={status}
-              uiReconnect={uiReconnect}
-              connectionError={connectionState === ConnectionState.ERROR
-                ? (
-                  status
+            <div className={callMode ? "call-preview" : "contents"} data-call-state={callMode ? callPhase : undefined}>
+              <AsciiCanvas
+                clientLikeKind="client"
+                ref={rendererRef}
+                workerRendering
+                contentFit={contentFit}
+                uiMessage={status}
+                uiReconnect={uiReconnect}
+                connectionError={connectionState === ConnectionState.ERROR
+                  ? (
+                    status
+                      .replace(/^(?:connection )?error:?\s*/i, "")
+                      .trim() || error
+                  )
                     .replace(/^(?:connection )?error:?\s*/i, "")
-                    .trim() || error
-                )
-                  .replace(/^(?:connection )?error:?\s*/i, "")
-                  .trim()
-                : undefined}
-              onUiAction={(event) => {
-                sessionUiMedia(
-                  event,
-                  fileSelected ? fileVideoRef.current : videoRef.current,
-                );
-                audioRef.current?.setVolume(
-                  event.module.SessionUiBinding.volume(),
-                );
-                if (
-                  event.action === 3
-                  || (uiReconnect && event.action === 11)
-                ) {
-                  disconnectMedia();
-                }
-                if (
-                  event.action === 13
-                  && connectionState === ConnectionState.ERROR
-                ) {
-                  void connectToServer({ showErrors: false }).catch(() => {});
-                }
-              }}
-              zalgo={settings.zalgo ?? 0}
-              columns={settings.width}
-              rows={settings.height}
-              onDimensionsChange={handleDimensionsChange}
-              onFpsChange={setFps}
-              error={rendererError || (!discoveryMode && !uiReconnect ? error : "")}
-              showFps
-              connectionState={connectionState}
-              wasmModuleReady={rendererReady}
-            />
+                    .trim()
+                  : undefined}
+                onUiAction={(event) => {
+                  sessionUiMedia(
+                    event,
+                    fileSelected ? fileVideoRef.current : videoRef.current,
+                  );
+                  audioRef.current?.setVolume(
+                    event.module.SessionUiBinding.volume(),
+                  );
+                  if (
+                    event.action === 3
+                    || (uiReconnect && event.action === 11)
+                  ) {
+                    disconnectMedia();
+                  }
+                  if (
+                    event.action === 13
+                    && connectionState === ConnectionState.ERROR
+                  ) {
+                    void connectToServer({ showErrors: false }).catch(() => {});
+                  }
+                }}
+                zalgo={settings.zalgo ?? 0}
+                columns={settings.width}
+                rows={settings.height}
+                onDimensionsChange={handleDimensionsChange}
+                onFpsChange={setFps}
+                error={rendererError || (!discoveryMode && !uiReconnect ? error : "")}
+                showFps
+                connectionState={connectionState}
+                wasmModuleReady={rendererReady}
+              />
+            </div>
           )
           : undefined}
       />

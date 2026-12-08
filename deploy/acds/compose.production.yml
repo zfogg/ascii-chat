@@ -1,0 +1,47 @@
+name: acds
+services:
+  discovery:
+    image: ghcr.io/zfogg/ascii-chat@sha256:a7ca433678952ba6f7f421b0c62d173b8f671a9c0715911dbfde9fa9b77c1107
+    entrypoint: [/usr/local/bin/ascii-chat]
+    command:
+      [
+        discovery-service,
+        --port,
+        "27225",
+        --websocket-port,
+        "27227",
+        --database,
+        /acds/acds.db,
+        --tls-cert,
+        /tls/cert.pem,
+        --tls-key,
+        /tls/key.pem,
+      ]
+    env_file:
+      - path: ./turn.env
+        required: false
+    environment:
+      XDG_CONFIG_HOME: /acds/config
+      GNUPGHOME: /acds/gnupg
+    ports:
+      - "127.0.0.1:27225:27225"
+      - "127.0.0.1:27227:27227"
+    volumes:
+      - ./state:/acds
+      - ./tls:/tls:ro
+    restart: unless-stopped
+  ring:
+    image: python:3.13-alpine
+    labels:
+      io.zfogg.ring-source: "${RING_SOURCE_SHA:-untracked}"
+    user: "1001:1001"
+    command: [python, -B, /app/ring.py]
+    env_file:
+      - path: ./pushover.env
+        required: false
+    ports:
+      - "127.0.0.1:27229:8080"
+    volumes:
+      - ./ring.py:/app/ring.py:ro
+      - ./state:/acds
+    restart: unless-stopped
