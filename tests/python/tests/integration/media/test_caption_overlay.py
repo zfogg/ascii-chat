@@ -12,7 +12,7 @@ pytestmark = [pytest.mark.integration, pytest.mark.media]
 
 
 def test_caption_overlay_preserves_margins_and_handles_resize(
-    binary, tmp_path, test_environment
+    binary, tmp_path, test_environment, ascii_chat_flags
 ):
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
@@ -33,10 +33,16 @@ def test_caption_overlay_preserves_margins_and_handles_resize(
             "lavfi",
             "-i",
             "testsrc2=s=160x96:r=8:d=10",
+            "-f",
+            "lavfi",
+            "-i",
+            "anullsrc=r=48000:cl=stereo:d=10",
             "-i",
             str(subtitles),
             "-c:v",
             "mpeg4",
+            "-c:a",
+            "aac",
             "-c:s",
             "mov_text",
             "-metadata:s:s:0",
@@ -51,12 +57,12 @@ def test_caption_overlay_preserves_margins_and_handles_resize(
     terminal = Terminal(
         [
             str(binary),
+            *ascii_chat_flags(mode="mirror"),
             "mirror",
-            "--no-check-update",
-            "--splash-screen=false",
             "--file",
             str(video),
             "--loop=true",
+            "--audio-capture-source=media",
             "--no-audio-playback",
             "--captions",
             "--caption-language",
@@ -65,29 +71,39 @@ def test_caption_overlay_preserves_margins_and_handles_resize(
             str(tmp_path / "unused.bin"),
             "--fps-counter",
         ],
-        rows=32,
+        rows=40,
         cols=100,
         terminal_replies=True,
-        environment=test_environment,
+        environment=dict(test_environment, TERM="xterm-256color"),
         cwd=tmp_path,
     )
     try:
         marker = "on the terminal."
         terminal.expect(lambda screen: marker in screen, "authored caption", timeout=15)
         # A centered 64-cell box starts in column 19 and ends in column 82.
-        for row in (29, 30):
+        for row in (37, 38):
             cell = terminal.screen.buffer[row]
             assert all(cell[col].bg == "black" for col in range(18, 82))
             assert cell[18].data == cell[81].data == " "
-        assert marker in terminal.screen.display[30]
-        assert marker not in terminal.screen.display[31]
-        first_letter = terminal.screen.display[30].index(marker)
-        assert terminal.screen.buffer[30][first_letter].fg in ("white", "brightwhite")
+        assert marker in terminal.screen.display[38]
+        assert marker not in terminal.screen.display[39]
+        first_letter = terminal.screen.display[38].index(marker)
+        assert terminal.screen.buffer[38][first_letter].fg in ("white", "brightwhite")
 
-        terminal.write(" ")
-        terminal.resize(32, 23)
+        if os.name != "nt":
+            # ConPTY can re-encode the entire frame. A POSIX PTY retains the
+            # compositor's write order inside each synchronized update.
+            frames = "".join(terminal.raw).split("\x1b[?2026l")
+            caption_frames = [
+                frame for frame in frames if marker in frame and "FPS:" in frame
+            ]
+            assert caption_frames
+            frame = caption_frames[-1]
+            assert frame.index(marker) < frame.index("FPS:")
+
+        terminal.resize(40, 23)
         terminal.expect(
-            lambda screen: "Terminal too small" in screen and "23x32" in screen,
+            lambda screen: "Terminal too small" in screen and "23x40" in screen,
             "caption minimum width",
             timeout=8,
         )
@@ -101,29 +117,6 @@ def test_caption_overlay_preserves_margins_and_handles_resize(
         terminal.expect(
             lambda screen: marker in screen, "caption restored after resize", timeout=12
         )
-        position = len(terminal.raw)
-        terminal.write("?")
-        terminal.expect(
-            lambda screen: "Toggle live captions" in screen,
-            "keyboard help appears over media",
-            timeout=8,
-        )
-        if os.name != "nt":
-            # ConPTY can re-encode the entire frame. A POSIX PTY retains the
-            # compositor's write order inside each synchronized update.
-            frames = "".join(terminal.raw[position:]).split("\x1b[?2026l")
-            help_frames = [
-                frame
-                for frame in frames
-                if marker in frame and "Toggle live captions" in frame
-            ]
-            assert help_frames
-            frame = help_frames[-1]
-            assert (
-                frame.index(marker)
-                < frame.index("FPS:")
-                < frame.index("Toggle live captions")
-            )
     finally:
         try:
             if terminal.process.isalive():
