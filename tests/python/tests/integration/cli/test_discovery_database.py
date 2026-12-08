@@ -96,6 +96,104 @@ def test_invalid_password_does_not_touch_database(
     assert not path.exists()
 
 
+@pytest.mark.parametrize("classes", range(16), ids=lambda mask: f"classes-{mask:04b}")
+def test_cli_enforces_each_password_class_combination(
+    binary, tmp_path, test_environment, classes
+):
+    # Four distinct code points per class. Repeat the selection to satisfy
+    # the length rule independently of the class mask.
+    samples = ("ABCD", "wxyz", "1234", "!@#$")
+    selected = "".join(
+        sample for bit, sample in enumerate(samples) if classes & (1 << bit)
+    )
+    key = selected * 3
+    valid = classes in {0b0111, 0b1011, 0b1101, 0b1110, 0b1111, 0b1100}
+    source = tmp_path / "service.db"
+    shutil.copyfile(FIXTURES / "legacy-plaintext.db", source)
+    original = source.read_bytes()
+    code, output = command(
+        binary,
+        tmp_path,
+        test_environment,
+        "discovery-service",
+        "--database",
+        str(source),
+        f"--database-password={key}",
+        "--database-migrate",
+    )
+    if key:
+        assert key.encode() not in output
+    assert (code == 0) is valid, output
+    if valid:
+        assert not source.read_bytes().startswith(b"SQLite format 3\0")
+    else:
+        assert source.read_bytes() == original
+        if classes:
+            assert b"at least three" in output
+
+
+@pytest.mark.parametrize("length", [11, 12, 256, 257])
+def test_cli_password_counts_code_points(binary, tmp_path, test_environment, length):
+    key = "Éé١" + "字" * (length - 3)
+    source = tmp_path / "service.db"
+    shutil.copyfile(FIXTURES / "legacy-plaintext.db", source)
+    original = source.read_bytes()
+    code, output = command(
+        binary,
+        tmp_path,
+        test_environment,
+        "discovery-service",
+        "--database",
+        str(source),
+        f"--database-password={key}",
+        "--database-migrate",
+    )
+    assert key.encode() not in output
+    if length in (12, 256):
+        assert code == 0, output
+        assert not source.read_bytes().startswith(b"SQLite format 3\0")
+    else:
+        assert code
+        assert b"12 to 256 Unicode code points" in output
+        assert source.read_bytes() == original
+
+
+@pytest.mark.parametrize(
+    ("suffix", "diagnostic"),
+    [
+        (b"\xe2\x82", b"well-formed UTF-8"),
+        (b"\xc0\xaf", b"well-formed UTF-8"),
+        (b"\xed\xa0\x80", b"well-formed UTF-8"),
+        (b"\xf4\x90\x80\x80", b"well-formed UTF-8"),
+        (b"\x00", b"cannot contain NUL"),
+        (b"\t", b"cannot contain NUL"),
+        ("\u00a0".encode(), b"cannot contain NUL"),
+    ],
+)
+def test_malformed_password_file_is_rejected_without_leakage(
+    binary, tmp_path, test_environment, suffix, diagnostic
+):
+    secret = tmp_path / "private-password"
+    secret.write_bytes(SECRET_CANARY.encode() + suffix)
+    if os.name != "nt":
+        secret.chmod(0o600)
+    source = tmp_path / "new.db"
+    code, output = command(
+        binary,
+        tmp_path,
+        test_environment,
+        "discovery-service",
+        "--database",
+        str(source),
+        "--database-password-file",
+        str(secret),
+    )
+    assert code
+    assert diagnostic in output
+    assert SECRET_CANARY.encode() not in output
+    assert not source.exists()
+
+
 @pytest.mark.parametrize("provision_from_file", [False, True])
 def test_cli_migrates_with_unicode_key_through_both_provisioning_paths(
     binary, tmp_path, test_environment, provision_from_file
