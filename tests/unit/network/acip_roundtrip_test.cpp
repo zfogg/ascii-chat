@@ -8,6 +8,19 @@
 #include <catch2/catch_test_macros.hpp>
 #include <string.h>
 
+TEST_CASE("ACIP 64-bit network conversion preserves all wire bytes",
+          "[acip][unit]") {
+  const uint64_t value = UINT64_C(0x89ABCDEF012345FF);
+  const uint8_t expected[] = {0x89, 0xAB, 0xCD, 0xEF, 0x01, 0x23, 0x45, 0xFF};
+  const uint64_t packed = HOST_TO_NET_U64(value);
+  REQUIRE(memcmp(&packed, expected, sizeof(packed)) == 0);
+  REQUIRE(endian_pack_u64(value) == packed);
+  uint64_t received;
+  memcpy(&received, expected, sizeof(received));
+  REQUIRE(NET_TO_HOST_U64(received) == value);
+  REQUIRE(endian_unpack_u64(received) == value);
+}
+
 typedef struct {
   uint8_t wire[4096];
   size_t length;

@@ -88,9 +88,10 @@ ASCIICHAT_API asciichat_error_t acip_security_seal(crypto_context_t *,
                                                    acip_delivery_t,
                                                    const void *, size_t,
                                                    uint8_t **, size_t *);
+/** Accept a specific ACIP traffic class or CRYPTO_RECORD_ANY_CHANNEL. */
 ASCIICHAT_API asciichat_error_t acip_security_open(
-    crypto_context_t *, acip_traffic_class_t, acip_delivery_t, const void *,
-    size_t, uint8_t **, size_t *, uint64_t *, bool *);
+    crypto_context_t *, unsigned flow, acip_delivery_t, const void *, size_t,
+    uint8_t **, size_t *, uint64_t *, bool *);
 
 ASCIICHAT_API asciichat_error_t acip_security_next_control(
     crypto_context_t *, acip_traffic_class_t *, uint8_t **, size_t *);

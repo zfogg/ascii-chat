@@ -29,6 +29,12 @@
  * is 24 bytes: `ACR1`, sender direction, traffic class, delivery mode, one reserved
  * zero byte, a network-order 64-bit sequence, and the same 64-bit epoch. The
  * selector outside encryption is therefore checked against authenticated metadata.
+ * Receivers that already know the transport's traffic class pass it to
+ * `acip_security_open`. A receiver on a single ordered stream can pass
+ * `CRYPTO_RECORD_ANY_CHANNEL` to let the record layer read the authenticated
+ * traffic class. The selector is an unsigned value and the wildcard has no
+ * wire encoding.
+ *
  * Reliable flows track their own monotonic receive sequence; media datagrams use
  * separate 64-packet replay windows. Sequence and replay state span key changes.
  *

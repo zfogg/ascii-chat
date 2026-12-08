@@ -370,8 +370,7 @@ asciichat_error_t acip_security_seal(crypto_context_t *crypto,
   return result;
 }
 
-asciichat_error_t acip_security_open(crypto_context_t *crypto,
-                                     acip_traffic_class_t flow,
+asciichat_error_t acip_security_open(crypto_context_t *crypto, unsigned flow,
                                      acip_delivery_t delivery,
                                      const void *packet, size_t length,
                                      uint8_t **output, size_t *written,
