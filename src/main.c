@@ -1287,6 +1287,7 @@ static int run_application(int argc, char *argv[]) {
       .platform_sleep_ms = platform_sleep_ms,
 #ifdef ASCIICHAT_ENABLE_WHISPER
       .captions_submit = native_captions_submit,
+      .captions_finish = native_captions_finish,
       .captions_reset = native_captions_reset,
       .captions_media_text = native_captions_media_text,
       .captions_toggle = native_captions_toggle,

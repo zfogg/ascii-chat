@@ -39,6 +39,7 @@ typedef struct {
   // Audio
   void (*audio_stop_thread)(void);
   void (*captions_submit)(const float *samples, size_t count);
+  void (*captions_finish)(void);
   void (*captions_reset)(void);
   void (*captions_media_text)(const char *cue);
   bool (*captions_toggle)(void);

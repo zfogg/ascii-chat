@@ -21,5 +21,7 @@ void native_captions_reset(void);
 void native_captions_media_text(const char *cue);
 /** Offer interleaved 48 kHz stereo samples. Called off the device callback. */
 void native_captions_submit(const float *samples, size_t count);
+/** Finalize pending media speech after its last audio block. */
+void native_captions_finish(void);
 /** Copy a current caption or caption status. Returns false when disabled. */
 bool native_captions_snapshot(char *buffer, size_t capacity);

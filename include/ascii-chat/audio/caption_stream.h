@@ -56,8 +56,10 @@ caption_stream_feed(caption_stream_t *stream,
                     void *context);
 
 /** Finish the pending phrase on EOF. Repeated calls are safe. */
-void caption_stream_finish(caption_stream_t *stream, caption_decode_fn decode,
-                           caption_publish_fn publish, void *context);
+ASCIICHAT_API void caption_stream_finish(caption_stream_t *stream,
+                                         caption_decode_fn decode,
+                                         caption_publish_fn publish,
+                                         void *context);
 
 #ifdef __cplusplus
 }

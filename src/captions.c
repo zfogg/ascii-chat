@@ -33,6 +33,7 @@ typedef struct {
   platform_thread_t thread;
   bool started;
   bool prepare_before_audio;
+  bool finish_pending;
   _Atomic bool ready, enabled, stopping, media_track;
   _Atomic uint64_t generation;
   _Atomic size_t missing_samples;
@@ -112,7 +113,8 @@ static void set_caption_status(const char *text) {
 typedef enum {
   CAPTION_WORK_STOP,
   CAPTION_WORK_LOAD_MODEL,
-  CAPTION_WORK_AUDIO
+  CAPTION_WORK_AUDIO,
+  CAPTION_WORK_FINISH
 } caption_work_t;
 
 static caption_work_t worker_next(bool model_ready, float *block,
@@ -122,29 +124,36 @@ static caption_work_t worker_next(bool model_ready, float *block,
   mutex_lock(&worker.mutex);
   while (!atomic_load(&worker.stopping) &&
          (!atomic_load(&worker.enabled) || atomic_load(&worker.media_track) ||
-          (!prepare_early && worker.count < SOURCE_FRAME_SAMPLES)))
+          (!prepare_early && !worker.finish_pending &&
+           worker.count < SOURCE_FRAME_SAMPLES)))
     cond_wait(&worker.changed, &worker.mutex);
   if (atomic_load(&worker.stopping)) {
     mutex_unlock(&worker.mutex);
     return CAPTION_WORK_STOP;
   }
   *generation = atomic_load(&worker.generation);
+  *queue_epoch = worker.queue_epoch;
+  if (worker.finish_pending && worker.count == 0) {
+    worker.finish_pending = false;
+    mutex_unlock(&worker.mutex);
+    return CAPTION_WORK_FINISH;
+  }
   // Load before consuming PCM, so a cold download cannot split a frame
   // from the rest of the audio after the queue catches up.
   if (!model_ready) {
     mutex_unlock(&worker.mutex);
     return CAPTION_WORK_LOAD_MODEL;
   }
+  const size_t take =
+      worker.count < SOURCE_FRAME_SAMPLES ? worker.count : SOURCE_FRAME_SAMPLES;
   const size_t first = SOURCE_QUEUE_SAMPLES - worker.read;
-  const size_t copied =
-      first < SOURCE_FRAME_SAMPLES ? first : SOURCE_FRAME_SAMPLES;
+  const size_t copied = first < take ? first : take;
   memcpy(block, worker.queue + worker.read, copied * sizeof(float));
-  memcpy(block + copied, worker.queue,
-         (SOURCE_FRAME_SAMPLES - copied) * sizeof(float));
-  worker.read = (worker.read + SOURCE_FRAME_SAMPLES) % SOURCE_QUEUE_SAMPLES;
-  worker.count -= SOURCE_FRAME_SAMPLES;
+  memcpy(block + copied, worker.queue, (take - copied) * sizeof(float));
+  memset(block + take, 0, (SOURCE_FRAME_SAMPLES - take) * sizeof(float));
+  worker.read = (worker.read + take) % SOURCE_QUEUE_SAMPLES;
+  worker.count -= take;
   *catch_up = worker.count > 6 * SOURCE_FRAME_SAMPLES;
-  *queue_epoch = worker.queue_epoch;
   mutex_unlock(&worker.mutex);
   return CAPTION_WORK_AUDIO;
 }
@@ -212,6 +221,29 @@ static void *caption_worker_main(void *unused) {
         break;
       }
     }
+    if (work == CAPTION_WORK_FINISH) {
+      if (inference.model) {
+        uint8_t *out = (uint8_t *)(converted + filled);
+        const int tail =
+            swr_convert(resampler, &out,
+                        (int)(2 * CAPTION_FRAME_SAMPLES - filled), NULL, 0);
+        if (tail < 0) {
+          set_caption_status("Captions: audio conversion failed");
+          break;
+        }
+        filled += (size_t)tail;
+        const size_t padded = (filled + CAPTION_FRAME_SAMPLES - 1) /
+                              CAPTION_FRAME_SAMPLES * CAPTION_FRAME_SAMPLES;
+        memset(converted + filled, 0, (padded - filled) * sizeof(float));
+        for (size_t i = 0; i < padded; i += CAPTION_FRAME_SAMPLES)
+          caption_stream_feed(stream, converted + i, true, decode_caption,
+                              publish_captions, &inference);
+        caption_stream_finish(stream, decode_caption, publish_captions,
+                              &inference);
+      }
+      filled = 0;
+      continue;
+    }
     uint8_t *out = (uint8_t *)(converted + filled);
     const uint8_t *in = (const uint8_t *)block;
     const int received =
@@ -245,6 +277,7 @@ static void discard_audio_locked(void) {
 
 static void reset_locked(void) {
   discard_audio_locked();
+  worker.finish_pending = false;
   atomic_fetch_add(&worker.generation, 1);
   atomic_store(&worker.missing_samples, 0);
   static_mutex_lock_named(&snapshot_mutex, "captions text");
@@ -410,6 +443,17 @@ void native_captions_submit(const float *samples, size_t count) {
   queue_audio_locked(samples, count);
   cond_signal(&worker.changed);
 unlock:
+  mutex_unlock(&worker.mutex);
+}
+
+void native_captions_finish(void) {
+  if (!atomic_load(&worker.ready))
+    return;
+  mutex_lock(&worker.mutex);
+  if (atomic_load(&worker.enabled) && !atomic_load(&worker.media_track)) {
+    worker.finish_pending = true;
+    cond_signal(&worker.changed);
+  }
   mutex_unlock(&worker.mutex);
 }
 

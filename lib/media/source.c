@@ -948,6 +948,11 @@ void media_source_set_loop(media_source_t *source, bool loop) {
   }
 }
 
+bool media_source_audio_at_end(media_source_t *source) {
+  return source && source->audio_decoder && !source->loop_enabled &&
+         ffmpeg_decoder_at_end(source->audio_decoder);
+}
+
 bool media_source_at_end(media_source_t *source) {
   if (!source) {
     return true;

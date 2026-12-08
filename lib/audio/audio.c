@@ -315,6 +315,7 @@ static void *audio_worker_thread(void *arg) {
 
   uint64_t media_start_ns = time_get_ns();
   uint64_t media_samples = 0;
+  bool captions_at_end = false;
   // Only this worker uses the wait guard; condition waits release it while
   // sleeping.
   mutex_lock(&ctx->audio_processing_wait_guard);
@@ -455,6 +456,8 @@ static void *audio_worker_thread(void *arg) {
                 ? (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS)
                 : (size_t)(due - media_samples);
         size_t read = count;
+        const bool media_paused =
+            use_media && media_source_is_paused(ctx->capture_media_source);
         if (test_audio) {
           audio_test_pattern(media, count / AUDIO_CHANNELS,
                              media_samples / AUDIO_CHANNELS, AUDIO_SAMPLE_RATE);
@@ -463,8 +466,20 @@ static void *audio_worker_thread(void *arg) {
         } else
           read =
               media_source_read_audio(ctx->capture_media_source, media, count);
-        if (!test_audio && ctx->monitor_local_media && read > 0)
-          app_caption_audio(media, read);
+        if (use_media && ctx->monitor_local_media) {
+          if (!media_paused && read > 0) {
+            app_caption_audio(media, read);
+            captions_at_end = false;
+          }
+          const bool finished =
+              (read == 0 &&
+               media_source_audio_at_end(ctx->capture_media_source)) ||
+              (media_paused && media_source_at_end(ctx->capture_media_source));
+          if (finished && !captions_at_end) {
+            APP_CALLBACK_VOID(captions_finish);
+            captions_at_end = true;
+          }
+        }
         if (read < count)
           memset(media + read, 0, (count - read) * sizeof(float));
         uint64_t recording_ns;
