@@ -1,4 +1,6 @@
-PackageIdentifier: ascii-chat
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.10.0.schema.json
+
+PackageIdentifier: zfogg.ascii-chat
 PackageVersion: {{ .Env.VERSION }}
 PackageLocale: en-US
 Publisher: Zachary Fogg
@@ -9,7 +11,7 @@ PackageUrl: https://ascii-chat.com
 License: MIT
 LicenseUrl: https://github.com/zfogg/ascii-chat/blob/master/LICENSE.txt
 ShortDescription: Video chat in your terminal
-Description: {{ .Env.DESCRIPTION }}
+Description: {{ printf "%q" .Env.DESCRIPTION }}
 Moniker: ascii-chat
 Tags:
 - video
