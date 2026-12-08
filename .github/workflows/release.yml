@@ -1236,6 +1236,23 @@ jobs:
             printf '%s\n\n' '- **Windows:** choose the `.zip` runtime package for your architecture, or the amd64 `.msi` installer. Windows ARM64 ships as ZIP because WiX v3 cannot produce an ARM64 MSI.'
             printf 'For example, install Debian/Ubuntu with `sudo dpkg -i ascii-chat-%s-amd64.deb`, install macOS with the matching `.pkg`, or extract the archive for your platform and run `ascii-chat --help`. Linux and macOS self-extracting installers accept `--prefix=/usr/local`.\n\n' "${RELEASE_TAG#v}"
             bash scripts/release-signature-notes.sh "$RELEASE_TAG" release-assets "$RELEASE_TAG" --macos-signed
+            cat <<'EOF'
+          ### Verify GitHub build provenance
+
+          GitHub attestations cover these `ascii-chat*` and `libasciichat*` files for the architectures listed under Downloads.
+
+          - **Linux:** `.deb`, `.rpm`, `.tar.gz`, and `.sh` downloads.
+          - **macOS:** `.pkg`, `.tar.gz`, and `.sh` downloads.
+          - **Windows:** `.zip` and `.msi` downloads.
+          - **Signature files:** accompanying `.asc` downloads.
+          - **Extracted files:** matching executables and libraries in `bin/` and `lib/` of the portable `.tar.gz` and `.zip` packages. Examples include `ascii-chat`, `ascii-chat.exe`, `libasciichat.a`, and any shipped `libasciichat*.dll` or `libasciichat*.dylib`.
+
+          With the [GitHub CLI](https://cli.github.com/), run the command for the file you downloaded or extracted. Replace the example path with your file's path.
+
+          EOF
+            printf '```bash\ngh attestation verify "./ascii-chat-%s-Windows-amd64.zip" --repo "%s" --signer-workflow "%s/.github/workflows/release.yml"\n```\n\n' \
+              "${RELEASE_TAG#v}" "$GITHUB_REPOSITORY" "$GITHUB_REPOSITORY"
+            printf 'The full source tarball has a SHA-256 checksum in the Source Tarball section below.\n\n'
             printf '## Improvements breakdown: %s -> %s\n\n' "$previous_tag" "$RELEASE_TAG"
             if [[ "$previous_tag" != "initial release" ]]; then
               for section in \
