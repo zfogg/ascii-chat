@@ -18,9 +18,12 @@ export default function SelfHostingSection() {
         flag.
       </p>
       <p className="leading-relaxed mb-4 text-base md:text-lg">
-        Persistent discovery databases use authenticated ChaCha20-Poly1305 encryption. Keep the password in a
-        protected file and back it up separately from the database. See the{" "}
-        <a href="https://zfogg.github.io/ascii-chat/group__module__acds.html#acds_database_encryption" className="text-blue-400 underline">
+        Persistent discovery databases use authenticated ChaCha20-Poly1305 encryption. Keep the password in a protected
+        file and back it up separately from the database. See the{" "}
+        <a
+          href="https://zfogg.github.io/ascii-chat/group__module__acds.html#acds_database_encryption"
+          className="text-blue-400 underline"
+        >
           database setup and migration guide
         </a>{" "}
         before upgrading a plaintext database.
