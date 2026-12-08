@@ -4019,7 +4019,7 @@ if(BUILD_TESTS AND TARGET gotel)
   target_link_libraries(
     test-otel-contract
     PRIVATE
-      ascii-chat-static-lib ascii-chat-static ascii-chat-runtime
+      ascii-chat-static-lib
       ${ASCIICHAT_LIBFLAGS_TARGET} ${_ascii_gotel_contract_testing_target}
       asciichat-mimalloc)
   if(WIN32)
