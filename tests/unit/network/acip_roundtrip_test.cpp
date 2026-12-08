@@ -8,6 +8,14 @@
 #include <catch2/catch_test_macros.hpp>
 #include <string.h>
 
+TEST_CASE("ACIP encodes large 64-bit values in network byte order", "[unit][acip]") {
+  constexpr uint64_t value = UINT64_C(0xfedcba9876543210);
+  const unsigned char expected[] = {0xfe, 0xdc, 0xba, 0x98, 0x76, 0x54, 0x32, 0x10};
+  const uint64_t encoded = HOST_TO_NET_U64(value);
+  CHECK(memcmp(&encoded, expected, sizeof(expected)) == 0);
+  CHECK(NET_TO_HOST_U64(encoded) == value);
+}
+
 typedef struct {
   uint8_t wire[4096];
   size_t length;

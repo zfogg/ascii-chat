@@ -246,7 +246,9 @@ if(BUILD_TESTS)
       )
     endif()
   endif()
-  set(standalone_includes --native-include=${CMAKE_BINARY_DIR}/generated)
+  set(standalone_includes
+      --native-include=${CMAKE_BINARY_DIR}/generated
+      --native-include=${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libplatform/include)
   get_target_property(_asciichat_portaudio_includes asciichat-portaudio
                       INTERFACE_INCLUDE_DIRECTORIES)
   foreach(

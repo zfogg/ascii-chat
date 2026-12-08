@@ -1,6 +1,8 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators_all.hpp>
 #include <iterator>
+#include <optional>
+#include <string>
 #include <stdint.h>
 #include <stdlib.h>
 
@@ -11,6 +13,31 @@
 
 #define setenv(name, value, overwrite) platform_setenv((name), (value))
 #define unsetenv platform_unsetenv
+
+namespace {
+class SavedEnvironment {
+public:
+  explicit SavedEnvironment(const char *name) : name_(name) {
+    if (const char *value = std::getenv(name))
+      value_ = value;
+  }
+
+  SavedEnvironment(const SavedEnvironment &) = delete;
+  SavedEnvironment &operator=(const SavedEnvironment &) = delete;
+
+  ~SavedEnvironment() {
+    if (value_)
+      platform_setenv(name_, value_->c_str());
+    else
+      platform_unsetenv(name_);
+  }
+
+private:
+  const char *name_;
+  std::optional<std::string> value_;
+};
+} // namespace
+
 static inline terminal_capabilities_t detect_terminal_capabilities_test() {
   return ::detect_terminal_capabilities(NULL);
 }
@@ -133,8 +160,8 @@ TEST_CASE("terminal_detect/colorterm_variable_detection_parameterized",
       std::begin(colorterm_cases), std::end(colorterm_cases)));
   auto *tc = &generated_case;
   // Save original environment
-  char *original_colorterm = getenv("COLORTERM");
-  char *original_term = getenv("TERM");
+  const SavedEnvironment original_colorterm("COLORTERM");
+  const SavedEnvironment original_term("TERM");
 
   // Clear TERM to test COLORTERM in isolation
   unsetenv("TERM");
@@ -160,18 +187,6 @@ TEST_CASE("terminal_detect/colorterm_variable_detection_parameterized",
     REQUIRE((result) != (0));
   }
 
-  // Restore original environment
-  if (original_colorterm) {
-    setenv("COLORTERM", original_colorterm, 1);
-  } else {
-    unsetenv("COLORTERM");
-  }
-
-  if (original_term) {
-    setenv("TERM", original_term, 1);
-  } else {
-    unsetenv("TERM");
-  }
 }
 
 // Parameterized test for TERM variable color detection
@@ -200,8 +215,8 @@ TEST_CASE("terminal_detect/term_variable_color_detection_parameterized",
       std::begin(term_color_cases), std::end(term_color_cases)));
   auto *tc = &generated_case;
   // Save original environment
-  char *original_term = getenv("TERM");
-  char *original_colorterm = getenv("COLORTERM");
+  const SavedEnvironment original_term("TERM");
+  const SavedEnvironment original_colorterm("COLORTERM");
 
   // Clear COLORTERM to test TERM variable parsing in isolation
   unsetenv("COLORTERM");
@@ -222,18 +237,6 @@ TEST_CASE("terminal_detect/term_variable_color_detection_parameterized",
     REQUIRE((caps.capabilities & tc->expected_capability_flag) != (0));
   }
 
-  // Restore original environment
-  if (original_term) {
-    setenv("TERM", original_term, 1);
-  } else {
-    unsetenv("TERM");
-  }
-
-  if (original_colorterm) {
-    setenv("COLORTERM", original_colorterm, 1);
-  } else {
-    unsetenv("COLORTERM");
-  }
 }
 
 // Parameterized test for UTF-8 support detection
@@ -260,9 +263,9 @@ TEST_CASE("terminal_detect/utf8_support_detection_parameterized",
       std::begin(utf8_cases), std::end(utf8_cases)));
   auto *tc = &generated_case;
   // Save original environment
-  char *original_lang = getenv("LANG");
-  char *original_lc_all = getenv("LC_ALL");
-  char *original_lc_ctype = getenv("LC_CTYPE");
+  const SavedEnvironment original_lang("LANG");
+  const SavedEnvironment original_lc_all("LC_ALL");
+  const SavedEnvironment original_lc_ctype("LC_CTYPE");
 
   // Set environment variables (empty string means unset)
   if (tc->lang_value[0] == '\0') {
@@ -292,31 +295,16 @@ TEST_CASE("terminal_detect/utf8_support_detection_parameterized",
     REQUIRE((caps.capabilities & TERM_CAP_UTF8) != (0));
   }
 
-  // Restore original environment
-  if (original_lang) {
-    setenv("LANG", original_lang, 1);
-  } else {
-    unsetenv("LANG");
-  }
-
-  if (original_lc_all) {
-    setenv("LC_ALL", original_lc_all, 1);
-  } else {
-    unsetenv("LC_ALL");
-  }
-
-  if (original_lc_ctype) {
-    setenv("LC_CTYPE", original_lc_ctype, 1);
-  } else {
-    unsetenv("LC_CTYPE");
-  }
 }
 
 TEST_CASE("terminal_detect/render_mode_selection", "[terminal_detect] [unit]") {
   // Save original environment
-  char *original_term = getenv("TERM");
-  char *original_lang = getenv("LANG");
-  char *original_colorterm = getenv("COLORTERM");
+  const SavedEnvironment original_term("TERM");
+  const SavedEnvironment original_lang("LANG");
+  const SavedEnvironment original_colorterm("COLORTERM");
+
+  const SavedEnvironment original_lc_all("LC_ALL");
+  const SavedEnvironment original_lc_ctype("LC_CTYPE");
 
   // Test default render mode with color + UTF-8
   // Note: Half-block mode is only used when explicitly requested via
@@ -344,28 +332,12 @@ TEST_CASE("terminal_detect/render_mode_selection", "[terminal_detect] [unit]") {
   REQUIRE((caps.render_mode) == (RENDER_MODE_FOREGROUND));
   REQUIRE((caps.color_level) == (TERM_COLOR_NONE));
 
-  // Restore original environment
-  if (original_term) {
-    setenv("TERM", original_term, 1);
-  } else {
-    unsetenv("TERM");
-  }
-
-  if (original_lang) {
-    setenv("LANG", original_lang, 1);
-  } else {
-    unsetenv("LANG");
-  }
-
-  if (original_colorterm) {
-    setenv("COLORTERM", original_colorterm, 1);
-  }
 }
 
 TEST_CASE("terminal_detect/capability_flags", "[terminal_detect] [unit]") {
   // Save original environment
-  char *original_colorterm = getenv("COLORTERM");
-  char *original_term = getenv("TERM");
+  const SavedEnvironment original_colorterm("COLORTERM");
+  const SavedEnvironment original_term("TERM");
 
   // Clear TERM to test COLORTERM in isolation
   unsetenv("TERM");
@@ -382,24 +354,12 @@ TEST_CASE("terminal_detect/capability_flags", "[terminal_detect] [unit]") {
     REQUIRE((caps.capabilities & TERM_CAP_UTF8) != (0));
   }
 
-  // Restore original environment
-  if (original_colorterm) {
-    setenv("COLORTERM", original_colorterm, 1);
-  } else {
-    unsetenv("COLORTERM");
-  }
-
-  if (original_term) {
-    setenv("TERM", original_term, 1);
-  } else {
-    unsetenv("TERM");
-  }
 }
 
 TEST_CASE("terminal_detect/terminal_type_storage", "[terminal_detect] [unit]") {
   // Save original environment
-  char *original_term = getenv("TERM");
-  char *original_colorterm = getenv("COLORTERM");
+  const SavedEnvironment original_term("TERM");
+  const SavedEnvironment original_colorterm("COLORTERM");
 
   // Test TERM storage
   setenv("TERM", "xterm-256color", 1);
@@ -415,14 +375,6 @@ TEST_CASE("terminal_detect/terminal_type_storage", "[terminal_detect] [unit]") {
   REQUIRE(std::strcmp((caps.term_type), ("unknown")) == 0);
   REQUIRE(std::strcmp((caps.colorterm), ("")) == 0);
 
-  // Restore original environment
-  if (original_term) {
-    setenv("TERM", original_term, 1);
-  }
-
-  if (original_colorterm) {
-    setenv("COLORTERM", original_colorterm, 1);
-  }
 }
 
 /* ============================================================================
