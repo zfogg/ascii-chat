@@ -113,9 +113,10 @@ typedef struct {
   websocket_client_handler_fn client_handler; ///< Handler for new connections
   void *user_data;                            ///< User data passed to handlers
   const char
-      *tls_cert_path; ///< TLS certificate file path (optional, for wss://)
+      *tls_cert_path; ///< TLS certificate PEM or path (optional, for wss://)
   const char
-      *tls_key_path; ///< TLS private key file path (optional, for wss://)
+      *tls_key_path; ///< TLS private key PEM or path (optional, for wss://)
+  const char *tls_key_password; ///< Optional password for the TLS private key
 } websocket_server_config_t;
 
 /**
@@ -129,6 +130,8 @@ struct websocket_server {
   int port;                            ///< Listening port
   bool tls_enabled; ///< True when this listener is configured with TLS
                     ///< credentials
+  const websocket_server_config_t
+      *tls_setup;                   ///< Borrowed during context creation
   struct thread_pool *handler_pool; ///< Thread pool for queueing handler work
 };
 

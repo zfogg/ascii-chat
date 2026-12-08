@@ -11,6 +11,7 @@
 
 #include <ascii-chat/crypto/crypto.h>
 #include <ascii-chat/crypto/key_identity/keymask.h>
+#include <ascii-chat/crypto/keys.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/crypto/ssh/ssh_keys.h>
 #include <ascii-chat/discovery/identity.h>
@@ -43,17 +44,22 @@ acds_identity_generate(uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t
-acds_identity_load(const char *path,
-                   uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],
-                   uint8_t secret_key[ED25519_PRIVATE_KEY_SIZE]) {
+static asciichat_error_t
+load_identity(const char *path, uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],
+              uint8_t secret_key[ED25519_PRIVATE_KEY_SIZE],
+              bool validate_only) {
   if (!path || !public_key || !secret_key) {
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "path, public_key, and secret_key cannot be NULL");
   }
 
-  // Open file for reading
-  FILE *fp = platform_fopen("file_stream", path, "rb");
+  if (private_key_is_inline(path))
+    goto armored;
+
+  struct stat info;
+  FILE *fp = stat(path, &info) == 0 && S_ISREG(info.st_mode)
+                 ? platform_fopen("file_stream", path, "rb")
+                 : NULL;
   if (!fp) {
     if (errno == ENOENT) {
       return SET_ERRNO(ERROR_CONFIG, "Identity file does not exist: %s", path);
@@ -84,23 +90,43 @@ acds_identity_load(const char *path,
   }
   sodium_memzero(raw_secret, sizeof(raw_secret));
 
+armored:
+  if (validate_only)
+    return validate_private_key_input(path);
   private_key_t parsed_key = {0};
-  asciichat_error_t parse_result = parse_ssh_private_key(path, &parsed_key);
+  asciichat_error_t parse_result = parse_private_key(path, &parsed_key);
   if (parse_result != ASCIICHAT_OK) {
     sodium_memzero(&parsed_key, sizeof(parsed_key));
     return parse_result;
   }
-  if (parsed_key.type != KEY_TYPE_ED25519) {
+  if (parsed_key.type != KEY_TYPE_ED25519 || parsed_key.use_ssh_agent ||
+      parsed_key.use_gpg_agent) {
     sodium_memzero(&parsed_key, sizeof(parsed_key));
-    return SET_ERRNO(ERROR_CONFIG, "Discovery identity key must be Ed25519: %s",
-                     path);
+    return SET_ERRNO(ERROR_CONFIG,
+                     "Discovery identity requires an Ed25519 private key");
   }
 
   memcpy(secret_key, parsed_key.key.ed25519, crypto_sign_SECRETKEYBYTES);
   memcpy(public_key, parsed_key.public_key, crypto_sign_PUBLICKEYBYTES);
   sodium_memzero(&parsed_key, sizeof(parsed_key));
-  log_info("Loaded OpenSSH Ed25519 identity from %s", path);
+  log_info("Loaded Ed25519 discovery identity");
   return ASCIICHAT_OK;
+}
+
+asciichat_error_t
+acds_identity_load(const char *path,
+                   uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],
+                   uint8_t secret_key[ED25519_PRIVATE_KEY_SIZE]) {
+  return load_identity(path, public_key, secret_key, false);
+}
+
+asciichat_error_t acds_identity_validate(const char *source) {
+  uint8_t public_key[ED25519_PUBLIC_KEY_SIZE];
+  uint8_t secret_key[ED25519_PRIVATE_KEY_SIZE];
+  asciichat_error_t result =
+      load_identity(source, public_key, secret_key, true);
+  sodium_memzero(secret_key, sizeof(secret_key));
+  return result;
 }
 
 asciichat_error_t

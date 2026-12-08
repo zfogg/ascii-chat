@@ -19,7 +19,9 @@
 #pragma once
 
 #include <ascii-chat/api.h>
+#include <ascii-chat/asciichat_errno.h>
 #include <libplatform/question.h>
+#include <stdbool.h>
 #include <stddef.h>
 
 #ifdef __cplusplus
@@ -32,7 +34,15 @@ extern "C" {
  * Passwords are limited to 256 characters per validate_opt_password().
  * Adding space for null terminator and some margin.
  */
-#define PASSWORD_MAX_LEN 260
+#define PASSWORD_MAX_BYTES 256
+#define PASSWORD_MAX_LEN (PASSWORD_MAX_BYTES + 4)
+
+/** Validate an 8–256 byte UTF-8 password, returning 0 on success. */
+int validate_opt_password(const char *value, char *error, size_t error_size);
+
+/** Resolve an existing file in place, or validate the value as a literal. */
+asciichat_error_t secret_resolve_value(const char *input, char *output,
+                                       size_t capacity, bool password_policy);
 
 /**
  * @brief Prompt the user for a password with secure input

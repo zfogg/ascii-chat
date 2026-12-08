@@ -352,6 +352,10 @@ typedef enum {
  * @ingroup options
  */
 #define OPTIONS_BUFF_SIZE 256
+/** Storage for armored key or certificate text or its file path. */
+#define OPTIONS_KEY_INPUT_BUFFER_SIZE 16384
+/** Storage for a password or TURN credential input, including its file path. */
+#define OPTIONS_SECRET_INPUT_BUFFER_SIZE 4096
 
 // ============================================================================
 // GENERAL CATEGORY - General-purpose options (from --help registry)
@@ -1068,7 +1072,7 @@ typedef enum {
 #define ASCII_RENDERER_DEFAULT ASCII_RENDERER_GLYPH
 
 /** One configured identity key argument. */
-typedef char options_identity_key_t[OPTIONS_BUFF_SIZE];
+typedef char options_identity_key_t[OPTIONS_KEY_INPUT_BUFFER_SIZE];
 
 /**
  * @brief Immutable, RCU-published snapshot of the application's runtime
@@ -1114,21 +1118,25 @@ typedef struct options_state {
   char address6[OPTIONS_BUFF_SIZE]; ///< IPv6 bind address (server only)
   int port;                         ///< Server port number
   int websocket_port; ///< WebSocket server port (server/discovery-service only)
-  char tls_cert[OPTIONS_BUFF_SIZE]; ///< Shared TLS certificate file path for
-                                    ///< secure network listeners
-  char tls_key[OPTIONS_BUFF_SIZE];  ///< Shared TLS private key file path for
-                                    ///< secure network listeners
-  char tls_key_password[OPTIONS_BUFF_SIZE]; ///< Shared TLS private key password
+  char tls_cert[OPTIONS_KEY_INPUT_BUFFER_SIZE]; ///< Shared TLS certificate PEM
+                                                ///< or file path for secure
+                                                ///< network listeners
+  char tls_key[OPTIONS_KEY_INPUT_BUFFER_SIZE];  ///< Shared TLS private key PEM
+                                                ///< or file path for secure
+                                                ///< network listeners
+  char tls_key_password
+      [OPTIONS_SECRET_INPUT_BUFFER_SIZE]; ///< Resolved TLS private key password
   char webtransport_bind_address[OPTIONS_BUFF_SIZE]; ///< Browser HTTP/3
                                                      ///< listener address.
   char webtransport_origin[OPTIONS_BUFF_SIZE]; ///< Allowed browser origin.
   char webtransport_path[OPTIONS_BUFF_SIZE];   ///< HTTP/3 CONNECT path.
   char quic_bind_address[OPTIONS_BUFF_SIZE];   ///< Concrete local QUIC listener
                                              ///< address; empty disables QUIC.
-  char tls_ca_file[OPTIONS_BUFF_SIZE]; ///< Shared TLS client trust anchors;
-                                       ///< empty uses system trust.
-  bool quic_visual_datagrams;          ///< Prefer negotiated visual datagrams.
-  bool quic_audio_datagrams; ///< Prefer negotiated QUIC datagrams for audio.
+  char tls_ca_file[OPTIONS_KEY_INPUT_BUFFER_SIZE]; ///< TLS client trust
+                                                   ///< anchors, PEM or path;
+                                                   ///< empty uses system trust.
+  bool quic_visual_datagrams; ///< Prefer negotiated visual datagrams.
+  bool quic_audio_datagrams;  ///< Prefer negotiated QUIC datagrams for audio.
   bool discovery_quic; ///< Use QUIC for a disclosed discovery host endpoint.
   char webtransport_public_url[OPTIONS_BUFF_SIZE]; ///< Public HTTPS
                                                    ///< WebTransport endpoint
@@ -1320,10 +1328,11 @@ typedef struct options_state {
   // ============================================================================
   // Encryption Options
   // ============================================================================
-  bool encrypt_enabled;                ///< Enable encryption
-  char encrypt_key[OPTIONS_BUFF_SIZE]; ///< SSH/GPG key file path (first --key
-                                       ///< flag, kept for compatibility)
-  char password[OPTIONS_BUFF_SIZE];    ///< Password string
+  bool encrypt_enabled;                            ///< Enable encryption
+  char encrypt_key[OPTIONS_KEY_INPUT_BUFFER_SIZE]; ///< SSH/GPG key input (first
+                                                   ///< --key flag, kept for
+                                                   ///< compatibility)
+  char password[OPTIONS_SECRET_INPUT_BUFFER_SIZE]; ///< Resolved shared password
   char encrypt_keyfile[OPTIONS_BUFF_SIZE]; ///< Alternative key file path
   bool no_encrypt;                         ///< Disable encryption (opt-out)
   bool no_auth; ///< Disable authentication layer (--no-auth)
@@ -1375,16 +1384,19 @@ typedef struct options_state {
   // ============================================================================
   bool enable_upnp; ///< Opt-in TCP/WebSocket and WebRTC UDP mapping via
                     ///< --port-forwarding
-  char stun_servers[OPTIONS_BUFF_SIZE];  ///< ACDS: Comma-separated list of STUN
-                                         ///< server URLs
-  char turn_servers[OPTIONS_BUFF_SIZE];  ///< ACDS: Comma-separated list of TURN
-                                         ///< server URLs
-  char turn_username[OPTIONS_BUFF_SIZE]; ///< ACDS: Username for TURN
-                                         ///< authentication
-  char turn_credential[OPTIONS_BUFF_SIZE]; ///< ACDS: Credential/password for
-                                           ///< TURN authentication
-  char turn_secret[OPTIONS_BUFF_SIZE]; ///< ACDS: Shared secret for dynamic TURN
-                                       ///< credential generation (HMAC-SHA1)
+  char stun_servers[OPTIONS_BUFF_SIZE]; ///< ACDS: Comma-separated list of STUN
+                                        ///< server URLs
+  char turn_servers[OPTIONS_BUFF_SIZE]; ///< ACDS: Comma-separated list of TURN
+                                        ///< server URLs
+  char turn_username[OPTIONS_SECRET_INPUT_BUFFER_SIZE]; ///< ACDS: Username for
+                                                        ///< TURN authentication
+  char turn_credential
+      [OPTIONS_SECRET_INPUT_BUFFER_SIZE]; ///< ACDS: Credential/password for
+                                          ///< TURN authentication
+  char turn_secret[OPTIONS_SECRET_INPUT_BUFFER_SIZE]; ///< ACDS: Shared secret
+                                                      ///< for dynamic TURN
+                                                      ///< credential generation
+                                                      ///< (HMAC-SHA1)
 
   // ============================================================================
   // Palette Configuration

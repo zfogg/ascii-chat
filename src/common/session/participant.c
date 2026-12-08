@@ -80,7 +80,7 @@ typedef struct session_participant {
   /** @brief Server key for verification (if any) */
   char server_key[BUFFER_SIZE_MEDIUM];
 
-  char tls_ca_file[OPTIONS_BUFF_SIZE];
+  char tls_ca_file[OPTIONS_KEY_INPUT_BUFFER_SIZE];
   bool quic_audio_datagrams, quic_visual_datagrams;
 
   /** @brief Audio enabled */

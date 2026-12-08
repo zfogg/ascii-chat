@@ -1,6 +1,7 @@
 #include "rnp_backend.h"
 
 #include <ascii-chat/crypto/gpg/openpgp.h>
+#include <ascii-chat/util/password.h>
 #include <ascii-chat/util/string.h>
 #include <libplatform/filesystem.h>
 #include <libplatform/question.h>
@@ -86,8 +87,13 @@ bool openpgp_password(rnp_ffi_t ffi, void *context, rnp_key_handle_t key,
     return false;
   }
 
-  const char *password = context ? *(const char *const *)context
-                                 : SAFE_GETENV("ASCII_CHAT_KEY_PASSWORD");
+  if (!context) {
+    const char *environment = SAFE_GETENV("ASCII_CHAT_KEY_PASSWORD");
+    if (environment && environment[0])
+      return secret_resolve_value(environment, output, capacity, true) ==
+             ASCIICHAT_OK;
+  }
+  const char *password = context ? *(const char *const *)context : NULL;
   if (password) {
     size_t length = strlen(password);
     if (length >= capacity) {
@@ -411,7 +417,8 @@ try_openpgp_passphrase(const char *passphrase, void *context) {
 
 static asciichat_error_t unlock_openpgp_key(rnp_ffi_t ffi,
                                             rnp_key_handle_t key) {
-  if (SAFE_GETENV("ASCII_CHAT_KEY_PASSWORD") || !platform_is_interactive()) {
+  const char *environment = SAFE_GETENV("ASCII_CHAT_KEY_PASSWORD");
+  if ((environment && environment[0]) || !platform_is_interactive()) {
     if (rnp_key_unlock(key, NULL) == RNP_SUCCESS)
       return ASCIICHAT_OK;
     return SET_ERRNO(

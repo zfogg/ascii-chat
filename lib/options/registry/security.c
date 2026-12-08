@@ -47,8 +47,8 @@ const registry_entry_t g_security_entries[] = {
      OPTION_TYPE_STRING,
      offsetof(options_t, encrypt_key),
      "",
-     0,
-     "Server identity key (SSH Ed25519 or GPG key file, gpg:FINGERPRINT, "
+     OPTIONS_KEY_INPUT_BUFFER_SIZE,
+     "Identity key (SSH Ed25519 or GPG file or inline armor, gpg:FINGERPRINT, "
      "github:USER[.gpg], gitlab:USER[.gpg], or "
      "HTTPS URL like https://example.com/key.pub or .gpg).",
      "SECURITY",
@@ -68,8 +68,9 @@ const registry_entry_t g_security_entries[] = {
      OPTION_TYPE_STRING,
      offsetof(options_t, password),
      "",
-     0,
-     "Shared password for authentication (8-256 characters).",
+     OPTIONS_SECRET_INPUT_BUFFER_SIZE,
+     "Shared authentication password (8-256 bytes), as text or a readable "
+     "file.",
      "SECURITY",
      NULL,
      false,
