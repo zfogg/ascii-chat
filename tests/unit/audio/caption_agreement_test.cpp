@@ -48,6 +48,41 @@ TEST_CASE("Caption agreement uses audio position and rejects stale windows",
   CHECK(caption_agreement_update(&state, late, 1, 1000, false).count == 1);
 }
 
+TEST_CASE(
+    "Caption agreement skips a published yes that shifts before pending today",
+    "[audio][captions]") {
+  caption_agreement_t state{};
+  const caption_unit_t first[] = {{100, 200, "Yes", "yes"}};
+  const caption_unit_t second[] = {{110, 215, "Yes", "yes"},
+                                   {510, 680, " today", "today"}};
+  const caption_unit_t shifted[] = {{390, 485, " yes", "yes"},
+                                    {530, 685, " today", "today"}};
+
+  CHECK(caption_agreement_update(&state, first, 1, 560, false).count == 0);
+  REQUIRE(caption_agreement_update(&state, second, 2, 880, false).count == 1);
+  const auto result = caption_agreement_update(&state, shifted, 2, 1100, false);
+  CHECK(result.first == 1);
+  CHECK(result.count == 1);
+  CHECK(caption_agreement_update(&state, shifted, 2, 1300, false).count == 0);
+}
+
+TEST_CASE("Caption agreement preserves a pending yes when the earlier yes "
+          "leaves the window",
+          "[audio][captions]") {
+  caption_agreement_t state{};
+  const caption_unit_t first[] = {{100, 200, "Yes,", "yes"}};
+  const caption_unit_t second[] = {{105, 205, "Yes,", "yes"},
+                                   {310, 415, " yes", "yes"}};
+  const caption_unit_t clipped[] = {{320, 430, " yes", "yes"},
+                                    {510, 685, " today", "today"}};
+
+  CHECK(caption_agreement_update(&state, first, 1, 360, false).count == 0);
+  REQUIRE(caption_agreement_update(&state, second, 2, 680, false).count == 1);
+  const auto result = caption_agreement_update(&state, clipped, 2, 950, false);
+  CHECK(result.first == 0);
+  CHECK(result.count == 1);
+}
+
 TEST_CASE("Caption agreement supports units without word spaces",
           "[audio][captions]") {
   caption_agreement_t state{};

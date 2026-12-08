@@ -66,14 +66,24 @@ static size_t first_uncommitted(const caption_agreement_t *state,
                       units[i].start_ms - last->end_ms >
                           CAPTION_PAIR_ALIGNMENT_TOLERANCE_MS))
       break;
-    if (midpoint_ms(&units[i]) < last->end_ms)
-      by_position = i + 1;
     const uint64_t difference = distance_ms(units[i].start_ms, last->start_ms);
+    const bool repeats_pending =
+        state->pending_count && same_unit(&state->pending[0], &units[i]) &&
+        distance_ms(units[i].start_ms, state->pending[0].start_ms) < difference;
+    if (!repeats_pending && midpoint_ms(&units[i]) < last->end_ms)
+      by_position = i + 1;
+    // When the confirmed suffix is only one word, its following pending
+    // word can corroborate a larger shift in the confirmed word's timestamp.
+    const bool followed_by_pending =
+        state->pending_count && i + 1 < count &&
+        difference <= CAPTION_PAIR_ALIGNMENT_TOLERANCE_MS &&
+        same_unit(&state->pending[0], &units[i + 1]);
     unsigned words = 0;
     if (i > 0 && retimed_pair(state, &units[i]))
       words = 2;
-    else if (units[i].end_ms > last->start_ms && same_key(last, &units[i]) &&
-             (overlaps || same_unit(last, &units[i])))
+    else if (!repeats_pending && units[i].end_ms > last->start_ms &&
+             same_key(last, &units[i]) &&
+             (overlaps || same_unit(last, &units[i]) || followed_by_pending))
       words = 1;
     if (words > best_words ||
         (words && words == best_words && difference < closest)) {
