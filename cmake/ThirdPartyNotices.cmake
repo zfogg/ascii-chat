@@ -142,6 +142,22 @@ if(TARGET asciichat-rnp)
     "https://github.com/rnpgp/rnp")
 endif()
 
+if(TARGET whisper AND NOT whisper_DIR)
+  include(FetchContent)
+  FetchContent_GetProperties(ascii_chat_whisper SOURCE_DIR _whisper_source_dir)
+  ascii_chat_add_third_party(
+    NAME
+    whisper.cpp
+    VERSION
+    "1.9.6"
+    LICENSE
+    "MIT"
+    LICENSE_FILE
+    "${_whisper_source_dir}/LICENSE"
+    SOURCE_URL
+    "https://github.com/ggml-org/whisper.cpp")
+endif()
+
 ascii_chat_add_third_party(
   NAME
   mdns

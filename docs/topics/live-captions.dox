@@ -1,12 +1,11 @@
 /**
- * @page md_docs_2live-captions Proposed live captions
+ * @page md_docs_2live-captions Live captions
  * @ingroup module_audio
  *
- * This design proposes optional, on-device speech captions for calls, mirror
- * sessions, and media playback. It also specifies how to time captions for
- * recordings. This page describes the native preview and the browser design.
+ * ascii-chat can display on-device speech captions for calls, mirror
+ * sessions, and media playback. Native recordings can export timed subtitles.
  *
- * @section live_captions_preview Native preview
+ * @section live_captions_preview Native captions
  *
  * The CLI builds a pinned whisper.cpp engine by default. Packagers can
  * pass `-Dwhisper_DIR=...` to use an installed whisper.cpp 1.9.6 or later
@@ -25,7 +24,7 @@
  *
  * Muting the speakers leaves decoded PCM available for recognition.
  * Captions receive remote audio in calls and the selected local audio in
- * mirror. The preview uses two overlaid rows and a
+ * mirror. The terminal uses two overlaid rows and a
  * bounded input queue. Timed recording exports and the browser module are
  * described below.
  *
