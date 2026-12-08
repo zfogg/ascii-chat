@@ -327,8 +327,14 @@ function(asciichat_configure_ffmpeg)
       set(NPROC 4)
     endif()
 
-    set(FFMPEG_PREFIX "${ASCIICHAT_DEPS_CACHE_DIR}/ffmpeg")
-    set(FFMPEG_BUILD_DIR "${ASCIICHAT_DEPS_CACHE_DIR}/ffmpeg-build")
+    set(_ffmpeg_cache_name ffmpeg)
+    if(APPLE)
+      # Cached archives from earlier macOS builds have no HTTPS protocol.
+      set(_ffmpeg_cache_name ffmpeg-securetransport)
+    endif()
+    set(FFMPEG_PREFIX "${ASCIICHAT_DEPS_CACHE_DIR}/${_ffmpeg_cache_name}")
+    set(FFMPEG_BUILD_DIR
+        "${ASCIICHAT_DEPS_CACHE_DIR}/${_ffmpeg_cache_name}-build")
     set(FFMPEG_SOURCE_DIR "${FFMPEG_BUILD_DIR}/ffmpeg-${FFMPEG_VERSION}")
 
     # Build FFmpeg if not cached
@@ -454,6 +460,7 @@ function(asciichat_configure_ffmpeg)
       # Platform-specific hardware acceleration flags
       if(APPLE)
         set(FFMPEG_HWACCEL_FLAGS --enable-videotoolbox --enable-audiotoolbox)
+        set(FFMPEG_TLS_FLAGS --enable-securetransport --enable-protocol=https)
       else()
         set(FFMPEG_HWACCEL_FLAGS --disable-videotoolbox --disable-audiotoolbox)
       endif()
@@ -484,6 +491,7 @@ function(asciichat_configure_ffmpeg)
           --disable-autodetect
           --enable-gpl
           ${FFMPEG_HWACCEL_FLAGS}
+          ${FFMPEG_TLS_FLAGS}
           --enable-protocol=file
           --enable-demuxer=mov,matroska,avi,gif,image2,mp3,wav,flac,ogg
           --enable-decoder=h264,hevc,vp8,vp9,av1,mpeg4,png,gif,mjpeg,mp3,aac,flac,vorbis,opus,pcm_s16le
