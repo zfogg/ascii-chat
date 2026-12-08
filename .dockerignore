@@ -21,8 +21,8 @@ todo/
 .DS_Store
 
 # Git (exclude everything git-related, submodules must be pre-cloned)
-.gitignore
 .git
+**/.turbo
 **/.git
 .gitmodules
 

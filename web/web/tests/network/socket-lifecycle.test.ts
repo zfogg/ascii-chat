@@ -1,5 +1,5 @@
+import { SocketBridge } from "ascii-chat/network/SocketBridge";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { SocketBridge } from "../../src/network/SocketBridge";
 class Socket extends EventTarget {
   static OPEN = 1;
   static instances: Socket[] = [];

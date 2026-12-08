@@ -4,7 +4,7 @@ import dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from "url";
 import sitemap from "vite-plugin-sitemap";
-import { defineConfig } from "vite-plus";
+import { defaultClientConditions, defineConfig } from "vite-plus";
 
 // Load .env file
 dotenv.config();
@@ -28,7 +28,7 @@ const getCommitSha = () => {
 
   // Fall back to git command for local development
   try {
-    return execSync("git rev-parse HEAD").toString().trim().substring(0, 8);
+    return (process.env.ASCII_CHAT_BUILD_COMMIT || execSync("git rev-parse HEAD").toString().trim()).substring(0, 8);
   } catch {
     return "unknown";
   }
@@ -55,11 +55,8 @@ export default defineConfig({
     ),
   },
   resolve: {
+    conditions: ["ascii-chat-source", ...defaultClientConditions],
     alias: {
-      "ascii-chat": path.resolve(
-        __dirname,
-        "../../src/web/renderer/src/index.ts",
-      ),
       "@ascii-chat/shared": path.resolve(__dirname, "../packages/shared/src"),
     },
     extensions: [".ts", ".tsx", ".js", ".jsx"],
@@ -82,6 +79,7 @@ export default defineConfig({
     react(),
     sitemap({
       hostname: "https://discovery.ascii-chat.com",
+      lastmod: process.env.ASCII_CHAT_BUILD_DATE ? new Date(process.env.ASCII_CHAT_BUILD_DATE) : undefined,
     }),
   ],
   build: {

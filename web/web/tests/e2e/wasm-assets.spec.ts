@@ -191,7 +191,7 @@ test("binding failures record actionable C errors", async ({ page }) => {
     const { initClientWasm, getClientWasmModule, processClientEvent } = await import(/* @vite-ignore */ moduleUrl);
     await initClientWasm();
     const m =
-      getClientWasmModule() as unknown as import("../../../packages/shared/src/wasm/generated/client-bindings").MainModule;
+      getClientWasmModule() as unknown as import("../../../packages/ascii-chat/src/wasm/generated/client-bindings").MainModule;
     const frame = new m.MirrorFrameBinding();
     const processor = new m.AudioProcessorBinding(48000, true, 16);
     const renderer = new m.AsciiRendererBinding(2, 2, 12, false, 0);

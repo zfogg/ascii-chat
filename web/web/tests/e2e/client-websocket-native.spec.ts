@@ -126,7 +126,7 @@ test("browser sizes every raw upload from the first server render target", async
       const protocolModule = "/src/wasm/client.ts";
       const {
         ClientConnection,
-      }: typeof import("../../src/network/ClientConnection") = await import(
+      }: typeof import("ascii-chat/network/ClientConnection") = await import(
         connectionModule
       );
       const { PacketType }: typeof import("../../src/wasm/client") = await import(protocolModule);

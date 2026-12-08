@@ -67,7 +67,7 @@
     "web/openai-sites/code-atlas/.sites-runtime/**",
     "web/openai-sites/code-atlas/cloudflare-dist/**",
     "web/openai-sites/code-atlas/dist/data.json",
-    "web/packages/shared/src/wasm/generated/**",
+    "web/packages/ascii-chat/src/wasm/generated/**",
     "web/web/dist/**",
     "web/web/src/wasm/dist/**",
     "web/www/dist/**",

@@ -1,12 +1,13 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import {
   buildCapabilitiesPacket,
   buildImageFrameH265Payload,
   buildImageFramePayload,
-} from "../../src/network/packetBuilders";
+} from "ascii-chat/network/packetBuilders";
+import { parseVideoUploadTarget } from "ascii-chat/network/VideoUploadTarget";
+import { VideoUploadEncoder as H265Encoder } from "ascii-chat/video";
+import { videoUploadDimensions } from "ascii-chat/video";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { getVideoEncoding, selectVideoEncoder } from "../../src/network/videoEncoding";
-import { VideoUploadEncoder as H265Encoder } from "../../src/network/VideoUploadEncoder";
-import { parseVideoUploadTarget, videoUploadDimensions } from "../../src/network/VideoUploadTarget";
 
 class FakeEncoder {
   static instances: FakeEncoder[] = [];
@@ -309,7 +310,7 @@ describe("HEVC uploads", () => {
       config,
     }));
     await expect(encoder.initialize(320, 240, 30)).rejects.toThrow(
-      /unsupported.*codec=raw/,
+      /HEVC encoding is unsupported/,
     );
     FakeEncoder.isConfigSupported.mockImplementation(async (config) => ({
       supported: true,
@@ -343,7 +344,7 @@ describe("HEVC uploads", () => {
     vi.stubGlobal("VideoEncoder", FailingEncoder);
     const encoder = new H265Encoder(vi.fn());
     await expect(encoder.initialize(320, 240, 30)).rejects.toThrow(
-      /HEVC.*hardware unavailable.*codec=raw/,
+      /HEVC.*hardware unavailable/,
     );
     expect(FakeEncoder.instances[0]!.close).toHaveBeenCalledOnce();
   });

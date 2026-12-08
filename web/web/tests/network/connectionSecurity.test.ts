@@ -1,5 +1,5 @@
+import { getConnectionSecurityLines } from "ascii-chat/network/connectionSecurity";
 import { describe, expect, it } from "vite-plus/test";
-import { getConnectionSecurityLines } from "../../src/network/connectionSecurity";
 
 describe("connection security display", () => {
   it("identifies HTTPS as WebTransport with required ACIP encryption", () => {

@@ -1,11 +1,11 @@
-import { describe, expect, it, vi } from "vite-plus/test";
-import { encodeAcipQuicDatagram } from "../../src/network/AcipQuicDatagramDecoder";
+import { encodeAcipQuicDatagram } from "ascii-chat/network/AcipQuicDatagramDecoder";
 import {
   createBrowserWebTransportBridge,
   WebTransportBridge,
   type WebTransportPacket,
   type WebTransportSessionLike,
-} from "../../src/network/WebTransportBridge";
+} from "ascii-chat/network/WebTransportBridge";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 function packet(type: number): Uint8Array {
   const bytes = new Uint8Array(23);

@@ -1,4 +1,4 @@
-import type { ColorFilter, ColorMode, Palette, RenderMode, TextRenderer } from "@ascii-chat/shared/wasm";
+import type { ColorFilter, ColorMode, Palette, RenderMode, TextRenderer } from "ascii-chat/wasm";
 
 export interface DemoSettings {
   colorMode?: ColorMode;

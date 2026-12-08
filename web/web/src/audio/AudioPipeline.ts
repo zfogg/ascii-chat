@@ -1,6 +1,6 @@
-import { createTestPatternAudioSource, isTestMode, type TestPatternAudioSource } from "@ascii-chat/shared";
 import { applyAudioOutputDevice } from "@ascii-chat/shared/devices/mediaDevicePreferences";
 import { getMicrophoneLayout } from "@ascii-chat/shared/devices/microphoneLayout";
+import { createTestPatternAudioSource, isTestMode, type TestPatternAudioSource } from "ascii-chat/video";
 import { getMediaDevicePreferences } from "../utils/mediaDevicePreferences";
 import { AVState } from "../wasm/AVState";
 import { getClientModule, PacketType } from "../wasm/client";

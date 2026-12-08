@@ -709,6 +709,52 @@ target_link_options(
     -Wno-js-compiler
     -Wno-pthreads-mem-growth)
 
+# Standalone browser key parser. Share the same C parser and error stack as the
+# client.
+add_executable(crypto-web ${CMAKE_CURRENT_SOURCE_DIR}/bindings/key_parser.cpp
+               ${LIB_ROOT}/network/browser/client.c ${LIB_SRC_CLIENT_CRYPTO})
+target_compile_definitions(crypto-web PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)
+target_compile_options(crypto-web PRIVATE -pthread -msimd128 -sUSE_FREETYPE=1)
+target_link_libraries(
+  crypto-web
+  PRIVATE
+    wasm-common
+    asciichat-icu
+    asciichat-utf8proc
+    asciichat-fftw-float
+    asciichat-libsodium
+    asciichat-pcre2
+    asciichat-opus
+    asciichat-rnnoise
+    asciichat-zstd
+    asciichat-vterm
+    ${ASCIICHAT_LIBPLATFORM_TARGET})
+target_link_options(
+  crypto-web
+  PRIVATE
+    -pthread
+    "-sPTHREAD_POOL_SIZE=0"
+    -sUSE_FREETYPE=1
+    -lembind
+    -sMODULARIZE=1
+    -sEXPORT_ES6=1
+    "-sEXPORT_NAME=CryptoModule"
+    "-sEXPORTED_FUNCTIONS=[]"
+    "-sEXPORTED_RUNTIME_METHODS=FS"
+    -sENVIRONMENT=web,worker
+    -sALLOW_MEMORY_GROWTH=1
+    -sINITIAL_MEMORY=32MB
+    -sMAXIMUM_MEMORY=128MB
+    -sSTACK_SIZE=2097152
+    -msimd128
+    -O3
+    ${ASCII_WEB_MEMORY_PACKING}
+    --no-entry
+    -Wno-js-compiler
+    -Wno-pthreads-mem-growth)
+set_target_properties(crypto-web PROPERTIES OUTPUT_NAME "crypto")
+apply_sanitizers_to_target(crypto-web)
+
 # Set output names to match target names
 set_target_properties(mirror-web PROPERTIES OUTPUT_NAME "mirror")
 set_target_properties(client-web PROPERTIES OUTPUT_NAME "client")
@@ -765,7 +811,7 @@ add_executable(
   ${CMAKE_CURRENT_SOURCE_DIR}/common/opts.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/bindings/frame.cpp
   ${WEB_SRC_MIRROR}
-  ${CMAKE_CURRENT_SOURCE_DIR}/renderer/renderer.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/../../web/packages/ascii-chat/native/renderer.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/bindings/terminal_renderer.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/bindings/test_pattern.cpp
   ${LIB_SRC_MIRROR_ONLY})
@@ -867,7 +913,8 @@ if(EMSCRIPTEN AND CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     set(_recast_find "")
   endif()
 
-  set(_ascii_wasm_defer_targets wasm-common mirror-web client-web renderer-web)
+  set(_ascii_wasm_defer_targets wasm-common mirror-web client-web renderer-web
+      crypto-web)
   # Recast reads the compile database through host libclang. Expose the
   # Emscripten driver's builtin headers as well as its target sysroot.
   execute_process(

@@ -230,6 +230,20 @@
  * The packager refuses to overwrite an existing output, stages public headers plus
  * the required Sokol headers, and invokes `xcodebuild -create-xcframework`.
  *
+ * @section build_web_cache Cached web builds
+ *
+ * Install with `vp install --frozen-lockfile` and run `vp run build:web` from
+ * the repository root for the three websites. Append package targets such as
+ * `discovery`, `atlas`, or `asciiChatPackage` to select builds. Use `all`
+ * to build every web workspace package. Within a single package,
+ * `vp run build` uses the same cache.
+ *
+ * Turborepo restores the build outputs and prints the cached task count.
+ * It writes task-level stats to `.turbo/runs/`. Linked Git worktrees reuse the
+ * main checkout's `.turbo/cache/` when their build inputs match.
+ * The build launcher verifies website WASM and fingerprints the WASM inputs
+ * used by the npm package. CMake and Ninja build those native inputs.
+ *
  * @section build_targets Useful targets
  *
  * | Target | Purpose |

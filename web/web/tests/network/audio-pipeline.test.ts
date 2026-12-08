@@ -5,7 +5,7 @@ import { AudioPipeline } from "../../src/audio/AudioPipeline";
 import { AVState } from "../../src/wasm/AVState";
 import { PacketType } from "../../src/wasm/client";
 
-vi.mock("../../src/wasm/client", () => ({
+vi.mock("ascii-chat/network/client", () => ({
   getClientModule: () => ({}),
   PacketType: { AUDIO_BATCH: 4, AUDIO_OPUS_BATCH: 5 },
 }));

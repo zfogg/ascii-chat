@@ -1,5 +1,5 @@
+import { BrowserHostRuntime } from "ascii-chat/network/BrowserHostRuntime";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BrowserHostRuntime } from "../../src/network/BrowserHostRuntime";
 import { PacketType } from "../../src/wasm/client";
 
 afterEach(() => vi.unstubAllGlobals());

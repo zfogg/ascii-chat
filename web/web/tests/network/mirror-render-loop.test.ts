@@ -1,16 +1,16 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vite-plus/test";
-import { useMirrorRenderLoop } from "../../../packages/shared/src/hooks/useMirrorRenderLoop";
-import { cleanupRenderSession, resetRenderStabilizer } from "../../../packages/shared/src/wasm/mirror";
+import { useMirrorRenderLoop } from "../../../packages/ascii-chat/src/video/useMirrorRenderLoop";
+import { cleanupRenderSession, resetRenderStabilizer } from "../../../packages/ascii-chat/src/wasm/mirror";
 
 const convert = vi.hoisted(() => vi.fn());
-vi.mock("../../../packages/shared/src/wasm/mirror", () => ({
+vi.mock("../../../packages/ascii-chat/src/wasm/mirror", () => ({
   isWasmReady: () => true,
   resetRenderStabilizer: vi.fn(),
   cleanupRenderSession: vi.fn(),
   convertFrameToAscii: convert,
 }));
-vi.mock("../../../packages/shared/src/hooks/useTestPattern", () => ({
+vi.mock("../../../packages/ascii-chat/src/video/useTestPattern", () => ({
   useTestPattern: () => ({ enabled: false }),
 }));
 afterEach(() => {

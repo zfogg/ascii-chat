@@ -3,13 +3,17 @@ name: Web Tests
 on:
   pull_request:
     paths:
-      - "web/web/**"
-      - "web/packages/**"
-      - "web/package.json"
+      - "web/**"
+      - "scripts/build-web.mjs"
+      - "turbo.json"
+      - "CMakeLists.txt"
+      - "CMakePresets.json"
+      - "cmake/**"
+      - "include/**"
+      - "lib/**"
+      - "src/web/**"
+      - ".gitmodules"
       - "package.json"
-      - "src/web/renderer/**"
-      - "web/tsconfig*.json"
-      - "web/vite.config.*"
       - "tests/fixtures/face-follow/create_face_follow_fixture.py"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
@@ -18,13 +22,17 @@ on:
   push:
     branches: [master, main]
     paths:
-      - "web/web/**"
-      - "web/packages/**"
-      - "web/package.json"
+      - "web/**"
+      - "scripts/build-web.mjs"
+      - "turbo.json"
+      - "CMakeLists.txt"
+      - "CMakePresets.json"
+      - "cmake/**"
+      - "include/**"
+      - "lib/**"
+      - "src/web/**"
+      - ".gitmodules"
       - "package.json"
-      - "src/web/renderer/**"
-      - "web/tsconfig*.json"
-      - "web/vite.config.*"
       - "tests/fixtures/face-follow/create_face_follow_fixture.py"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
@@ -42,6 +50,103 @@ concurrency:
 jobs:
   preflight:
     uses: ./.github/workflows/ci-preflight.yml
+
+  web-build:
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      VERCEL: "1"
+      ASCII_CHAT_WASM_ARTIFACT_DIR: build/web
+      SSH_PUBLIC_KEY: ssh-ed25519 AAAA ci-build
+      GPG_PUBLIC_KEY: ci-build-public-key
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          submodules: recursive
+          ref: ${{ github.event.pull_request.head.sha || github.ref }}
+
+      - uses: astral-sh/setup-uv@v6
+      - uses: voidzero-dev/setup-vp@v1.21.2
+        with:
+          version: "1.3.0"
+          node-version: "24"
+          cache: true
+
+      - uses: actions/cache@v4
+        with:
+          path: .turbo/cache
+          key: turbo-web-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
+          restore-keys: turbo-web-v1-${{ runner.os }}-${{ runner.arch }}-
+
+      - run: vp install --frozen-lockfile
+
+      - name: Install native build dependencies
+        uses: ./.github/actions/install-deps
+        with:
+          os: ubuntu
+          extra-packages: lld
+
+      - name: Set up Emscripten
+        uses: emscripten-core/setup-emsdk@4528d102f7230f0e7b276855c01ea1159be0e984
+        with:
+          version: "7.0.1"
+
+      - name: Install dprint
+        env:
+          DPRINT_INSTALL: ${{ runner.temp }}/dprint
+        run: |
+          bash scripts/install-deps.sh --package dprint
+          echo "$DPRINT_INSTALL/bin" >> "$GITHUB_PATH"
+
+      - name: Build the WASM inputs for the websites and the ascii-chat npm package
+        run: |
+          cmake --preset default-clang -B build -DBUILD_WEB=ON -DBUILD_TESTING=OFF
+          cmake --build build --target mirror-web client-web renderer-web crypto-web --parallel 4
+
+      - name: Build all web workspace packages
+        run: vp run build:web all
+
+      - name: Verify the rebuild hits the cache
+        run: |
+          set -o pipefail
+          rm web/web/dist/index.html web/discovery/dist/404.html web/www/dist/index.html \
+            web/packages/ascii-chat/dist/renderer.wasm web/openai-sites/code-atlas/cloudflare-dist/source-data.bin
+          vp run build:web all | tee "$RUNNER_TEMP/turbo-rebuild.log"
+          grep -Eq 'Cached:[[:space:]]+6 cached, 6 total' "$RUNNER_TEMP/turbo-rebuild.log"
+          test -s web/web/dist/index.html
+          test -s web/discovery/dist/404.html
+          test -s web/www/dist/index.html
+          test -s web/packages/ascii-chat/dist/renderer.wasm
+          test -s web/openai-sites/code-atlas/cloudflare-dist/source-data.bin
+
+      - name: Check the packed ascii-chat npm package
+        working-directory: web/packages/ascii-chat
+        run: vp run test:package
+
+      - name: Run all three npm examples in Playwright
+        working-directory: web/packages/ascii-chat
+        run: |
+          vp exec playwright install --with-deps chromium
+          tarball=$(npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP" --json | node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8"))[0].filename')
+          for example in simple network crypto; do
+            cp -r "examples/$example" "$RUNNER_TEMP/$example"
+            (
+              cd "$RUNNER_TEMP/$example"
+              npm install --no-save --package-lock=false "$RUNNER_TEMP/$tarball"
+              npm test
+            )
+          done
+
+      - name: Upload Turborepo run summaries
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: turbo-web-runs
+          path: .turbo/runs/*.json
+          include-hidden-files: true
+          if-no-files-found: ignore
 
   web-unit:
     needs: preflight

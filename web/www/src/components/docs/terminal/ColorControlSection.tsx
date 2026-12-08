@@ -1,6 +1,6 @@
 import { Heading } from "@ascii-chat/shared/components";
 import { CodeBlock } from "@ascii-chat/shared/components";
-import { ColorMode } from "@ascii-chat/shared/wasm";
+import { ColorMode } from "ascii-chat/wasm";
 import type { DemoOption } from "../../demo";
 import { MirrorDemoWidget } from "../../demo";
 import TrackedLink from "../../TrackedLink";

@@ -4,7 +4,7 @@ import { expectMeaningful60Fps } from "./server-fixture";
 
 const mirrorModuleUrl = `/@fs/${
   fileURLToPath(
-    new URL("../../../packages/shared/src/wasm/mirror.ts", import.meta.url),
+    new URL("../../../packages/ascii-chat/src/wasm/mirror.ts", import.meta.url),
   )
     .replaceAll("\\", "/")
     .replace(/^\/+/, "")

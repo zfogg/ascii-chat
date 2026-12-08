@@ -1,12 +1,5 @@
-import { createWasmModule, initMirrorWasm, type MirrorModule } from "@ascii-chat/shared/wasm";
-import {
-  drawSelectedTestPatternFrame,
-  getTestPatternMode,
-  releaseTestPatternFrame,
-} from "../../../packages/shared/src/testPattern";
-import { AudioPipeline } from "../../src/audio/AudioPipeline";
-import { parseAsciiFrame } from "../../src/network/AsciiFrameParser";
-import { BrowserHostSession } from "../../src/network/BrowserHostSession";
+import { parseAsciiFrame } from "ascii-chat/network/AsciiFrameParser";
+import { BrowserHostSession } from "ascii-chat/network/BrowserHostSession";
 import {
   buildCapabilitiesPacket,
   buildImageFrameH265Payload,
@@ -15,11 +8,18 @@ import {
   VIDEO_CODEC_CAP_H264,
   VIDEO_CODEC_CAP_H265,
   VIDEO_CODEC_CAP_RGBA,
-} from "../../src/network/packetBuilders";
-import type { ClientSession } from "../../src/network/Transport";
+} from "ascii-chat/network/packetBuilders";
+import type { ClientSession } from "ascii-chat/network/Transport";
+import { WebRTCSession } from "ascii-chat/network/WebRTCSession";
+import type { VideoUploadEncoder } from "ascii-chat/video";
+import { createWasmModule, initMirrorWasm, type MirrorModule } from "ascii-chat/wasm";
+import {
+  drawSelectedTestPatternFrame,
+  getTestPatternMode,
+  releaseTestPatternFrame,
+} from "../../../packages/ascii-chat/src/testPattern";
+import { AudioPipeline } from "../../src/audio/AudioPipeline";
 import { getVideoEncoding, selectVideoEncoder } from "../../src/network/videoEncoding";
-import type { VideoUploadEncoder } from "../../src/network/VideoUploadEncoder";
-import { WebRTCSession } from "../../src/network/WebRTCSession";
 import { ConnectionState, PacketType } from "../../src/wasm/client";
 
 let session: ClientSession | null = null;

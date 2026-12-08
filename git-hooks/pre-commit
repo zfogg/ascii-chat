@@ -14,7 +14,7 @@ if [[ ! -f "$helper" ]]; then
 fi
 sh "$helper"
 
-# Build web/www and git add man pages
+# Stage man pages that the web build already generated.
 if echo "$all_staged" | grep -q "^(web/www/|web/packages/)"; then
   manpage_files=$(command -p ls web/www/public/ascii-chat*-man*.html 2>/dev/null || true)
   for manpage_file in $manpage_files; do
@@ -25,7 +25,7 @@ if echo "$all_staged" | grep -q "^(web/www/|web/packages/)"; then
   done
 fi
 
-# Build web/web and git add WASM assets
+# Stage WASM assets that the web build already generated.
 web_src_changed=$(echo "$all_staged" | grep -E "^(web/web/|src/web/|web/packages/)" | grep -v "^web/web/src/wasm/dist/" || true)
 if [[ -n "$web_src_changed" ]]; then
   wasm_files="web/web/src/wasm/dist/mirror.js web/web/src/wasm/dist/mirror.wasm"

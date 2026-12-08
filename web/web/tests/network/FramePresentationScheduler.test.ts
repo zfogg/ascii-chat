@@ -1,5 +1,5 @@
+import { FramePresentationScheduler } from "ascii-chat/network/FramePresentationScheduler";
 import { afterEach, expect, it, vi } from "vite-plus/test";
-import { FramePresentationScheduler } from "../../src/network/FramePresentationScheduler";
 afterEach(() => vi.useRealTimers());
 it.each([24, 30, 60])(
   "preserves %i FPS arrivals without a display-clock sampling step",
