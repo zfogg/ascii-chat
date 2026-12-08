@@ -48,7 +48,7 @@ function(asciichat_configure_rnp)
       set(VERSION_SCRIPT_WORKS FALSE)
     elseif(APPLE)
       # The static try-compile probe accepts flags the Mach-O linker rejects.
-      set(DISABLE_BSYMBOLIC ON)
+      set(BSYMBOLIC_WORKS FALSE)
       set(VERSION_SCRIPT_WORKS FALSE)
     endif()
     fetchcontent_makeavailable(asciichat_json_c)

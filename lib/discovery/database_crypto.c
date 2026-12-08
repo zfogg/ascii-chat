@@ -82,10 +82,8 @@ static int copy_database(sqlite3 *source, const char *destination, sqlite3 **cop
 static int lock_plaintext_source(sqlite3 *source) {
   /* Leave WAL only after an exclusive checkpoint. Retain the exclusive
    * lock between transactions while the backup API reads the source. */
-  int result = sqlite3_exec(source, "PRAGMA locking_mode=EXCLUSIVE", NULL, NULL, NULL);
   sqlite3_stmt *mode = NULL;
-  if (result == SQLITE_OK)
-    result = sqlite3_prepare_v2(source, "PRAGMA journal_mode=DELETE", -1, &mode, NULL);
+  int result = sqlite3_prepare_v2(source, "PRAGMA journal_mode=DELETE", -1, &mode, NULL);
   if (result == SQLITE_OK) {
     const char *value = sqlite3_step(mode) == SQLITE_ROW
                             ? (const char *)sqlite3_column_text(mode, 0)
@@ -95,7 +93,7 @@ static int lock_plaintext_source(sqlite3 *source) {
   }
   sqlite3_finalize(mode);
   if (result == SQLITE_OK)
-    result = sqlite3_exec(source, "BEGIN EXCLUSIVE; COMMIT", NULL, NULL, NULL);
+    result = sqlite3_exec(source, "PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE; COMMIT", NULL, NULL, NULL);
   return result == SQLITE_OK ? check_database(source) : result;
 }
 
