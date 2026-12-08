@@ -30,27 +30,40 @@ def notify(session_name):
         return 404
 
     with closing(sqlite3.connect("/acds/rings.db")) as rings, rings:
-        rings.execute("CREATE TABLE IF NOT EXISTS rings (id BLOB PRIMARY KEY, sent_at INTEGER NOT NULL)")
+        rings.execute(
+            "CREATE TABLE IF NOT EXISTS rings (id BLOB PRIMARY KEY, sent_at INTEGER NOT NULL)"
+        )
         rings.execute("DELETE FROM rings WHERE sent_at < ?", (now - 86400,))
         if rings.execute("SELECT 1 FROM rings WHERE id = ?", session).fetchone():
             return 204
-        if rings.execute("SELECT 1 FROM rings WHERE sent_at > ? LIMIT 1", (now - 30,)).fetchone():
+        if rings.execute(
+            "SELECT 1 FROM rings WHERE sent_at > ? LIMIT 1", (now - 30,)
+        ).fetchone():
             return 429
         token = os.environ.get("PUSHOVER_APP_TOKEN")
         user = os.environ.get("PUSHOVER_USER_KEY")
         if not token or not user:
             return 503
-        join = urlencode({"session": session_name, "signalingUrl": TAILNET_ACDS, "connect": "true"})
-        request = Request("https://api.pushover.net/1/messages.json", data=urlencode({
-            "token": token,
-            "user": user,
-            "title": "Video call from zfo.gg",
-            "message": f"Session: {session_name}\nascii-chat --discovery-service {NATIVE_ACDS} {session_name}",
-            "url": f"{CALL_ORIGIN}/discovery?{join}",
-            "url_title": "Answer in ascii-chat",
-        }).encode())
+        join = urlencode(
+            {"session": session_name, "signalingUrl": TAILNET_ACDS, "connect": "true"}
+        )
+        request = Request(
+            "https://api.pushover.net/1/messages.json",
+            data=urlencode(
+                {
+                    "token": token,
+                    "user": user,
+                    "title": "Video call from zfo.gg",
+                    "message": f"Session: {session_name}\nascii-chat --discovery-service {NATIVE_ACDS} {session_name}",
+                    "url": f"{CALL_ORIGIN}/discovery?{join}",
+                    "url_title": "Answer in ascii-chat",
+                }
+            ).encode(),
+        )
         with urlopen(request, timeout=8):
-            rings.execute("INSERT INTO rings (id, sent_at) VALUES (?, ?)", (*session, now))
+            rings.execute(
+                "INSERT INTO rings (id, sent_at) VALUES (?, ?)", (*session, now)
+            )
     return 204
 
 
