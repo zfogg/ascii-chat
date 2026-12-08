@@ -59,7 +59,7 @@ async function load(asset: string, language: string) {
     }
     engine.HEAPU8.set(new Uint8Array(weights), staged);
     engine.stringToUTF8(language, lang, 32);
-    const threads = Math.min(3, Math.max(1, (navigator.hardwareConcurrency || 2) - 1));
+    const threads = Math.min(2, Math.max(1, (navigator.hardwareConcurrency || 2) - 1));
     if (engine._caption_begin(staged, weights.byteLength, lang, threads) !== 0) {
       throw new Error("Could not initialize the caption model");
     }
