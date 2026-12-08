@@ -1,0 +1,219 @@
+diff --git a/lib/windows/system.c b/lib/windows/system.c
+--- a/lib/windows/system.c
++++ b/lib/windows/system.c
+@@ -256,11 +256,208 @@
+ }
+ int platform_execute_subprocess(const char *executable, const char **argv, char *output_buffer, size_t output_size,
+                                 bool (*cancel)(void *), void *data) {
+-  (void)executable;
+-  (void)argv;
+-  (void)output_buffer;
+-  (void)output_size;
+-  (void)cancel;
+-  (void)data;
+-  return -1;
++  if (!executable || !*executable || !argv || !argv[0]) {
++    return -1;
++  }
++
++  if (output_buffer && output_size)
++    output_buffer[0] = '\0';
++  if (cancel && cancel(data))
++    return -1;
++
++  // Quote every argument using the Windows CRT backslash/quote rules. This
++  // passes shell metacharacters and empty arguments directly to CreateProcess.
++  size_t cmd_len = 1;
++  for (size_t i = 0; argv[i]; ++i) {
++    size_t len = strlen(argv[i]);
++    if (cmd_len > SIZE_MAX - 3 || len > (SIZE_MAX - cmd_len - 3) / 2) {
++      return -1;
++    }
++    cmd_len += 2 * len + 3;
++  }
++  char *command_line = malloc(cmd_len);
++  if (!command_line)
++    return -1;
++
++  size_t pos = 0;
++  for (size_t i = 0; argv[i]; ++i) {
++    if (i)
++      command_line[pos++] = ' ';
++    command_line[pos++] = '"';
++    const char *arg = argv[i];
++    while (*arg) {
++      size_t slashes = 0;
++      while (*arg == '\\') {
++        ++slashes;
++        ++arg;
++      }
++      if (*arg == '"' || !*arg) {
++        for (size_t j = 0; j < slashes * 2; ++j)
++          command_line[pos++] = '\\';
++        if (*arg == '"') {
++          command_line[pos++] = '\\';
++          command_line[pos++] = *arg++;
++        }
++      } else {
++        for (size_t j = 0; j < slashes; ++j)
++          command_line[pos++] = '\\';
++        command_line[pos++] = *arg++;
++      }
++    }
++    command_line[pos++] = '"';
++  }
++  command_line[pos] = '\0';
++
++  // Set up pipes for output capture if requested
++  HANDLE stdout_read = NULL;
++  HANDLE stdout_write = NULL;
++  bool capture_output = (output_buffer && output_size > 0);
++
++  if (capture_output) {
++    SECURITY_ATTRIBUTES sa = {
++        .nLength = sizeof(SECURITY_ATTRIBUTES), .bInheritHandle = TRUE, .lpSecurityDescriptor = NULL};
++    if (!CreatePipe(&stdout_read, &stdout_write, &sa, 0)) {
++      free(command_line);
++      return -1;
++    }
++    // The read end should not be inherited by the child
++    SetHandleInformation(stdout_read, HANDLE_FLAG_INHERIT, 0);
++  }
++
++  // Create process
++  STARTUPINFOA startup_info;
++  PROCESS_INFORMATION process_info;
++  ZeroMemory(&startup_info, sizeof(startup_info));
++  startup_info.cb = sizeof(startup_info);
++  ZeroMemory(&process_info, sizeof(process_info));
++
++  if (capture_output) {
++    startup_info.hStdOutput = stdout_write;
++    startup_info.hStdError = GetStdHandle(STD_ERROR_HANDLE);
++    startup_info.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
++    startup_info.dwFlags |= STARTF_USESTDHANDLES;
++  }
++
++  BOOL success = CreateProcessA(NULL,                          // lpApplicationName - NULL so PATH is searched
++                                command_line,                  // lpCommandLine - full command line
++                                NULL,                          // lpProcessAttributes
++                                NULL,                          // lpThreadAttributes
++                                capture_output,                // bInheritHandles - only when capturing output
++                                cancel ? CREATE_SUSPENDED : 0, // Assign cancellable processes to a job first
++                                NULL,                          // lpEnvironment
++                                NULL,                          // lpCurrentDirectory
++                                &startup_info,                 // lpStartupInfo
++                                &process_info                  // lpProcessInformation
++  );
++
++  free(command_line);
++
++  if (!success) {
++    if (stdout_read)
++      CloseHandle(stdout_read);
++    if (stdout_write)
++      CloseHandle(stdout_write);
++    return -1;
++  }
++
++  HANDLE job = NULL;
++  if (cancel) {
++    job = CreateJobObjectA(NULL, NULL);
++    if (!job || !AssignProcessToJobObject(job, process_info.hProcess)) {
++      if (job)
++        CloseHandle(job);
++      TerminateProcess(process_info.hProcess, 1);
++      WaitForSingleObject(process_info.hProcess, INFINITE);
++      CloseHandle(process_info.hProcess);
++      CloseHandle(process_info.hThread);
++      if (stdout_read)
++        CloseHandle(stdout_read);
++      if (stdout_write)
++        CloseHandle(stdout_write);
++      return -1;
++    }
++    if (ResumeThread(process_info.hThread) == (DWORD)-1) {
++      TerminateJobObject(job, 1);
++      WaitForSingleObject(process_info.hProcess, INFINITE);
++      CloseHandle(job);
++      CloseHandle(process_info.hProcess);
++      CloseHandle(process_info.hThread);
++      if (stdout_read)
++        CloseHandle(stdout_read);
++      if (stdout_write)
++        CloseHandle(stdout_write);
++      return -1;
++    }
++  }
++
++  // Close the write end of the pipe in the parent so ReadFile can detect EOF
++  if (stdout_write) {
++    CloseHandle(stdout_write);
++    stdout_write = NULL;
++  }
++
++  size_t total_read = 0;
++  bool capture_failed = false;
++  bool cancelled = false;
++  DWORD wait_result = WAIT_TIMEOUT;
++  bool exited = false;
++  bool pipe_closed = !capture_output;
++  for (;;) {
++    if (cancel && cancel(data)) {
++      cancelled = true;
++      if (job)
++        TerminateJobObject(job, 1);
++      wait_result = WaitForSingleObject(process_info.hProcess, INFINITE);
++      break;
++    }
++    if (capture_output && stdout_read) {
++      DWORD available = 0;
++      BOOL peeked = PeekNamedPipe(stdout_read, NULL, 0, NULL, &available, NULL);
++      if (!peeked) {
++        pipe_closed = true;
++        if (GetLastError() != ERROR_BROKEN_PIPE)
++          capture_failed = true;
++      } else if (available) {
++        char chunk[4096];
++        DWORD bytes_read = 0;
++        DWORD request = available < sizeof(chunk) ? available : sizeof(chunk);
++        if (ReadFile(stdout_read, chunk, request, &bytes_read, NULL) && bytes_read) {
++          size_t remaining = output_size - 1 - total_read;
++          size_t copied = bytes_read < remaining ? bytes_read : remaining;
++          memcpy(output_buffer + total_read, chunk, copied);
++          total_read += copied;
++          if (copied < bytes_read)
++            capture_failed = true;
++          continue;
++        }
++      }
++    }
++    if (exited) {
++      if (pipe_closed)
++        break;
++      Sleep(50);
++      continue;
++    }
++    wait_result = WaitForSingleObject(process_info.hProcess, 50);
++    if (wait_result == WAIT_OBJECT_0)
++      exited = true;
++    else if (wait_result != WAIT_TIMEOUT)
++      break;
++  }
++  if (capture_output)
++    output_buffer[total_read] = '\0';
++  DWORD exit_code = 0;
++  BOOL got_code = GetExitCodeProcess(process_info.hProcess, &exit_code);
++
++  // Clean up handles
++  CloseHandle(process_info.hProcess);
++  CloseHandle(process_info.hThread);
++  if (job)
++    CloseHandle(job);
++  if (stdout_read)
++    CloseHandle(stdout_read);
++
++  return wait_result == WAIT_OBJECT_0 && got_code && !cancelled && !capture_failed
++             ? (int)exit_code
++             : -1;
+ }
