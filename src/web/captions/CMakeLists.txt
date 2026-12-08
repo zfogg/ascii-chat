@@ -6,26 +6,15 @@ endif()
 
 set(CMAKE_C_STANDARD 23)
 set(CMAKE_C_STANDARD_REQUIRED ON)
-set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
-set(WHISPER_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-set(WHISPER_BUILD_SERVER OFF CACHE BOOL "" FORCE)
-set(WHISPER_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
-set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
 
 add_compile_options(-pthread -msimd128)
-include(FetchContent)
-FetchContent_Declare(
-  ascii_chat_whisper
-  URL https://codeload.github.com/ggml-org/whisper.cpp/tar.gz/96ec4d9823e9d0211944172da35f9f29134af990
-  URL_HASH SHA256=4d46e659151f31535b3947e322a58b0c604d3cbe93dfb284294e989a19d25ad7
-  EXCLUDE_FROM_ALL)
+get_filename_component(ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+include("${ROOT}/cmake/deps/Whisper.cmake")
 # Emscripten can report x86 for compatibility with older dependencies.
 # GGML uses the target processor to select its Wasm quantization kernels.
 set(CMAKE_SYSTEM_PROCESSOR wasm32)
-FetchContent_MakeAvailable(ascii_chat_whisper)
+asciichat_add_bundled_whisper()
 
-get_filename_component(ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
 add_executable(
   caption-web
   binding.c

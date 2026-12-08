@@ -8,9 +8,10 @@
  *
  * @section live_captions_preview Native preview
  *
- * Configure the CLI with `-DASCIICHAT_ENABLE_WHISPER=ON` and an installed
- * whisper.cpp 1.9.6 or later CMake package. Pass `-Dwhisper_DIR=...` if
- * CMake cannot find it. Use `--captions` to start with the overlay visible,
+ * The CLI builds a pinned whisper.cpp engine by default. Packagers can
+ * pass `-Dwhisper_DIR=...` to use an installed whisper.cpp 1.9.6 or later
+ * CMake package, or `-DASCIICHAT_ENABLE_WHISPER=OFF` to omit the feature.
+ * Use `--captions` to start with the overlay visible,
  * or press `t` in the session. On first use, the worker downloads and
  * verifies the quantized multilingual base model, then caches it for reuse.
  * Supply a local ggml model with `--caption-model` for offline use or a
@@ -92,8 +93,10 @@
  * worker's existing PCM before it is mixed with the microphone, played,
  * or sent over Opus. This covers separate audio URLs, local files, and
  * direct streams without reopening the input. Native mirror prefers an
- * embedded text subtitle track when a video supplies one. With automatic
- * language selection, the player prefers a default full subtitle track.
+ * embedded text subtitle track when a video supplies one, or an authored
+ * WebVTT or SubRip track reported by yt-dlp. With automatic language
+ * selection, mirror prefers the default full embedded subtitle track and
+ * lets yt-dlp choose its default authored language for external tracks.
  * An explicit language uses only a matching track and falls back to speech
  * recognition when that language is missing. The overlay follows the
  * presented frame and stays blank between cues.

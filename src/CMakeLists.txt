@@ -67,9 +67,14 @@ endif()
 if(BUILD_EXECUTABLES)
   add_executable(ascii-chat ${APP_SRCS})
 
-  option(ASCIICHAT_ENABLE_WHISPER "Build the native Whisper caption backend" OFF)
+  option(ASCIICHAT_ENABLE_WHISPER "Build the native Whisper caption backend" ON)
   if(ASCIICHAT_ENABLE_WHISPER)
-    find_package(whisper 1.9.6 CONFIG REQUIRED)
+    if(whisper_DIR)
+      find_package(whisper 1.9.6 CONFIG REQUIRED)
+    else()
+      include("${PROJECT_SOURCE_DIR}/cmake/deps/Whisper.cmake")
+      asciichat_add_bundled_whisper()
+    endif()
     target_sources(ascii-chat PRIVATE
       "${CMAKE_CURRENT_SOURCE_DIR}/captions.c"
       "${CMAKE_CURRENT_SOURCE_DIR}/caption_model.c"
