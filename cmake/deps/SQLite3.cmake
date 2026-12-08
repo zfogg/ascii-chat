@@ -1,13 +1,5 @@
-# All desktop consumers (including Gotel) share this provider. iOS does not
-# ship discovery-service and continues to use the SDK's SQLite.
-if(PLATFORM_IOS)
-  find_library(_asciichat_ios_sqlite sqlite3 REQUIRED)
-  find_path(_asciichat_ios_sqlite_headers sqlite3.h REQUIRED)
-  add_library(asciichat-sqlite3 INTERFACE)
-  target_link_libraries(asciichat-sqlite3 INTERFACE "${_asciichat_ios_sqlite}")
-  target_include_directories(asciichat-sqlite3 INTERFACE "${_asciichat_ios_sqlite_headers}")
-  return()
-endif()
+# The native CLI includes discovery-service even in the iOS build graph.
+# Native SQLite consumers and Gotel always share the same provider.
 
 set(ASCIICHAT_SQLITE3MC_VERSION 2.7.1)
 set(_sqlite3mc_release sqlite3mc-${ASCIICHAT_SQLITE3MC_VERSION}-sqlite-3.54.1-amalgamation)

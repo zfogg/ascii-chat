@@ -515,7 +515,7 @@ if(_sdk_dependency_targets)
     RUNTIME DESTINATION bin COMPONENT Development
     PUBLIC_HEADER DESTINATION include COMPONENT Development)
 endif()
-if(TARGET asciichat-sqlite3 AND NOT PLATFORM_IOS)
+if(TARGET asciichat-sqlite3)
   install(TARGETS asciichat-sqlite3
     ARCHIVE DESTINATION lib COMPONENT Development
     LIBRARY DESTINATION lib COMPONENT Runtime NAMELINK_COMPONENT Development
