@@ -5,6 +5,7 @@
 #include <ascii-chat/otel.h>
 #include <gotel/testing.h>
 #include <libplatform/filesystem.h>
+#include <libplatform/system.h>
 
 extern void ascii_otel_test_set_host(gotel_host_t *value);
 extern unsigned ascii_otel_test_reader_count(void);
@@ -42,12 +43,18 @@ enum {
   OTEL_CONTRACT_CAPTURE_MAX_BYTES = 8 * 1024 * 1024,
 };
 
+static void report_export(void *context, const otlp_event_t *event) {
+  (void)context;
+  fprintf(stderr, "OTLP test event %d, status %d\n", (int)event->code, event->http_status);
+}
+
 static gotel_host_t *start(double rate) {
   gotel_options_t options = {0};
   options.exporter.service_name = "ascii-chat-contract";
-  options.exporter.endpoint = metrics_endpoint ? metrics_endpoint : "http://127.0.0.1:1";
+  options.exporter.endpoint = "http://127.0.0.1:1";
+  options.exporter.metrics_endpoint = metrics_endpoint;
   options.exporter.queue_capacity = OTEL_CONTRACT_EXPORT_QUEUE_CAPACITY;
-  options.signals = GOTEL_TRACES | GOTEL_METRICS;
+  options.signals = metrics_endpoint ? GOTEL_METRICS : GOTEL_TRACES | GOTEL_METRICS;
   options.operations = operations;
   options.operation_count = ASCII_OTEL_OPERATION_COUNT;
   options.metrics = metrics;
@@ -58,10 +65,13 @@ static gotel_host_t *start(double rate) {
   options.realtime_ns = gotel_test_realtime_ns;
   gotel_test_clock_set(UINT64_C(1000000000), UINT64_C(1700000000000000000));
   gotel_host_t *result = NULL;
-  if (metrics_endpoint)
+  if (metrics_endpoint) {
+    options.exporter.flush_timeout_ms = 5000;
+    options.exporter_event = report_export;
     CHECK(gotel_create(&options, &result) == OTLP_OK);
-  else
+  } else {
     CHECK(gotel_test_create(&options, &result) == OTLP_OK);
+  }
   if (capture)
     CHECK(gotel_test_capture_attach(result, capture) == OTLP_OK);
   ascii_otel_test_set_host(result);
@@ -339,8 +349,10 @@ int main(int argc, char **argv) {
   if (argc >= 3 && strcmp(argv[1], "--metrics") == 0) {
     CHECK((argc == 3 || (argc == 4 && strcmp(argv[3], "--encrypted") == 0)));
     log_init(NULL, LOG_ERROR, false, false);
+    CHECK(platform_init() == ASCIICHAT_OK);
     metrics_endpoint = argv[2];
     catalog_contract(argc == 4);
+    platform_destroy();
     return 0;
   }
   CHECK((argc >= 1 && argc <= 3));

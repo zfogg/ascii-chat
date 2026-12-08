@@ -52,11 +52,17 @@ def test_sqlite_wire_metrics_match_with_encryption(otel_contract_probe, monkeypa
     for flags in ([], ["--encrypted"]):
         with Collector() as receiver:
             subprocess.run(
-                [str(otel_contract_probe), "--metrics", receiver.url, *flags],
+                [
+                    str(otel_contract_probe),
+                    "--metrics",
+                    receiver.endpoint("metrics"),
+                    *flags,
+                ],
                 check=True,
                 timeout=60,
             )
             requests = receiver.records
+        assert any(path == "/v1/metrics" for path, _ in requests), [path for path, _ in requests]
         for _, data in requests:
             assert b"TraceFixture!29ChaCha" not in data
             assert b"PRAGMA key" not in data and b"PRAGMA rekey" not in data
