@@ -33,7 +33,9 @@
  * After these headers come the 24-byte nonce, the encrypted inner ACIP packet,
  * and the 16-byte tag. Check framing and select a candidate key using the epoch;
  * authenticate the record before using its metadata or updating receive state.
- * ACIP 2 peers are incompatible and must be upgraded together.
+ * ACIP 2 peers must be upgraded together. Negotiation reports
+ * ERROR_NETWORK_PROTOCOL for an incompatible major version or record cipher
+ * before key exchange or application traffic.
  * Reliable flows track their own monotonic receive sequence; media datagrams use
  * separate 64-packet replay windows. Sequence and replay state span key changes.
  *

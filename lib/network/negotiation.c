@@ -85,10 +85,8 @@ static asciichat_error_t media_receive(network_negotiation_t *n,
     protocol_version_packet_t version;
     memcpy(&version, payload, sizeof(version));
     uint8_t mode = version.supports_encryption;
-    if (mode > ACIP_CRYPTO_FULL ||
-        NET_TO_HOST_U16(version.protocol_version) != PROTOCOL_VERSION_MAJOR)
-      return SET_ERRNO(ERROR_CRYPTO,
-                       "Unsupported crypto mode or protocol version");
+    if (mode > ACIP_CRYPTO_FULL)
+      return SET_ERRNO(ERROR_CRYPTO, "Unsupported crypto mode");
     bool requires_auth = n->require_auth;
     if (requires_auth && !ACIP_CRYPTO_HAS_AUTH(mode))
       return SET_ERRNO(ERROR_CRYPTO_AUTH, "Server requires authentication");
@@ -146,7 +144,7 @@ static asciichat_error_t media_receive(network_negotiation_t *n,
     if (n->encrypt_data &&
         !(NET_TO_HOST_U16(capabilities.supported_cipher_algorithms) &
           CIPHER_ALGO_XCHACHA20_POLY1305))
-      return SET_ERRNO(ERROR_CRYPTO, "Peer does not support the ACIP v3 record cipher");
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "ACIP protocol mismatch: unsupported record cipher");
 
     crypto_parameters_packet_t parameters = {0};
     parameters.selected_kex = KEX_ALGO_X25519;
@@ -261,12 +259,14 @@ asciichat_error_t network_negotiation_receive(network_negotiation_t *n,
   if (!n || !n->handshake || !transport || n->ready)
     return SET_ERRNO(ERROR_INVALID_STATE,
                      "Invalid connection negotiation state");
-  if (is_quic(transport) && n->step == 0 &&
-      type == PACKET_TYPE_PROTOCOL_VERSION &&
+  if (n->step == 0 && type == PACKET_TYPE_PROTOCOL_VERSION &&
       length == sizeof(protocol_version_packet_t)) {
     protocol_version_packet_t version;
     memcpy(&version, payload, sizeof(version));
-    if (!ACIP_CRYPTO_HAS_ENCRYPT(version.supports_encryption))
+    asciichat_error_t result = network_error_check_protocol_version(&version, false);
+    if (result != ASCIICHAT_OK)
+      return result;
+    if (is_quic(transport) && !ACIP_CRYPTO_HAS_ENCRYPT(version.supports_encryption))
       return SET_ERRNO(ERROR_CRYPTO, "QUIC requires ACIP encryption");
   }
   if (n->protocol == NETWORK_PROTOCOL_MEDIA) {
@@ -289,9 +289,6 @@ asciichat_error_t network_negotiation_receive(network_negotiation_t *n,
                        "Expected discovery protocol version");
     protocol_version_packet_t version;
     memcpy(&version, payload, sizeof(version));
-    if (NET_TO_HOST_U16(version.protocol_version) != PROTOCOL_VERSION_MAJOR)
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Unsupported discovery protocol version");
     uint8_t mode = version.supports_encryption;
     result =
         crypto_policy_check_mode(n->secure, n->require_encryption,
@@ -383,8 +380,8 @@ static asciichat_error_t client_negotiate(acip_transport_t *transport,
           SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Expected media protocol version");
     else {
       memcpy(&version, payload, sizeof(version));
-      if (NET_TO_HOST_U16(version.protocol_version) != PROTOCOL_VERSION_MAJOR ||
-          version.supports_encryption != mode)
+      result = network_error_check_protocol_version(&version, false);
+      if (result == ASCIICHAT_OK && version.supports_encryption != mode)
         result = SET_ERRNO(ERROR_CRYPTO_AUTH,
                            "Peer changed requested security mode");
     }
@@ -422,10 +419,10 @@ static asciichat_error_t client_negotiate(acip_transport_t *transport,
       result = SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Expected crypto parameters");
     else {
       memcpy(&params, payload, sizeof(params));
-      if (params.selected_kex != KEX_ALGO_X25519 ||
-          params.selected_cipher != caps.preferred_cipher)
-        result =
-            SET_ERRNO(ERROR_CRYPTO_AUTH, "Unsupported negotiated algorithms");
+      if (params.selected_cipher != caps.preferred_cipher)
+        result = SET_ERRNO(ERROR_NETWORK_PROTOCOL, "ACIP protocol mismatch: unsupported record cipher");
+      else if (params.selected_kex != KEX_ALGO_X25519)
+        result = SET_ERRNO(ERROR_CRYPTO_AUTH, "Unsupported negotiated key exchange");
       else {
         result = crypto_handshake_set_parameters(ctx, &params);
         if (params.verification_enabled)

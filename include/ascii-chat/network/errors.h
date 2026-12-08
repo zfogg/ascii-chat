@@ -32,6 +32,10 @@ bool network_error_is_local_rejection(asciichat_error_t code);
  * ERROR_INTERNAL. */
 asciichat_error_t network_error_public_code(asciichat_error_t code);
 asciichat_error_t network_error_from_acip(uint8_t code);
+/** Reject an incompatible ACIP wire version before selecting any algorithms. */
+asciichat_error_t network_error_check_protocol_version(const protocol_version_packet_t *version,
+                                                       bool exact);
+
 /** Decode either discovery or application error packets with bounded payload
  * validation. */
 asciichat_error_t network_error_decode(packet_type_t type, const void *payload,

@@ -13,6 +13,7 @@
 #include <ascii-chat/network/compression.h>
 #include <ascii-chat/network/crc32.h>
 #include <ascii-chat/version.h>
+#include <ascii-chat/network/errors.h>
 #include <emscripten.h>
 #include <stdckdint.h>
 #include <string.h>
@@ -1140,6 +1141,8 @@ asciichat_error_t client_handshake_begin(void) {
 
 asciichat_error_t client_handshake_receive(uint32_t type, const void *payload,
                                            size_t length) {
+  if (type == PACKET_TYPE_ERROR_MESSAGE || type == PACKET_TYPE_ACIP_ERROR)
+    return network_error_decode(type, payload, length);
   if (!g_version_received && type != PACKET_TYPE_PROTOCOL_VERSION)
     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
                      "Expected server protocol version first");
@@ -1151,8 +1154,10 @@ asciichat_error_t client_handshake_receive(uint32_t type, const void *payload,
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
                        "Invalid server protocol version");
     const protocol_version_packet_t *version = payload;
-    if (NET_TO_HOST_U16(version->protocol_version) != PROTOCOL_VERSION_MAJOR ||
-        version->supports_encryption != g_crypto_mode)
+    asciichat_error_t version_result = network_error_check_protocol_version(version, false);
+    if (version_result != ASCIICHAT_OK)
+      return version_result;
+    if (version->supports_encryption != g_crypto_mode)
       return SET_ERRNO(ERROR_CRYPTO,
                        "Server rejected requested security policy");
     g_version_received = true;

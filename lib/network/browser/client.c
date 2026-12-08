@@ -15,6 +15,7 @@
 #include <ascii-chat/network/compression.h>
 #include <ascii-chat/network/crc32.h>
 #include <ascii-chat/version.h>
+#include <ascii-chat/network/errors.h>
 #include <stdckdint.h>
 #include <string.h>
 
@@ -843,6 +844,8 @@ browser_client_handshake_receive(browser_transport_t *transport, uint32_t type,
   if (!state)
     return SET_ERRNO(ERROR_INVALID_STATE,
                      "Client transport is not initialized");
+  if (type == PACKET_TYPE_ERROR_MESSAGE || type == PACKET_TYPE_ACIP_ERROR)
+    return network_error_decode(type, payload, length);
   if (!state->version_received && type != PACKET_TYPE_PROTOCOL_VERSION)
     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
                      "Expected server protocol version first");
@@ -854,8 +857,10 @@ browser_client_handshake_receive(browser_transport_t *transport, uint32_t type,
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
                        "Invalid server protocol version");
     const protocol_version_packet_t *version = payload;
-    if (NET_TO_HOST_U16(version->protocol_version) != PROTOCOL_VERSION_MAJOR ||
-        version->supports_encryption != state->crypto_mode)
+    asciichat_error_t version_result = network_error_check_protocol_version(version, false);
+    if (version_result != ASCIICHAT_OK)
+      return version_result;
+    if (version->supports_encryption != state->crypto_mode)
       return SET_ERRNO(ERROR_CRYPTO,
                        "Server rejected requested security policy");
     state->version_received = true;

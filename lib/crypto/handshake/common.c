@@ -82,7 +82,7 @@ crypto_handshake_set_parameters(crypto_handshake_context_t *ctx,
 
   if (params->selected_cipher != CIPHER_ALGO_NONE &&
       params->selected_cipher != CIPHER_ALGO_XCHACHA20_POLY1305)
-    return SET_ERRNO(ERROR_CRYPTO, "Unsupported ACIP v3 record cipher");
+    return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "ACIP protocol mismatch: unsupported record cipher");
   ctx->crypto_ctx.encrypt_data = params->selected_cipher == CIPHER_ALGO_XCHACHA20_POLY1305;
 
   // Client receives network byte order and must convert
