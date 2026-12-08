@@ -97,7 +97,7 @@ TEST_CASE("Encrypted discovery fixture requires the exact password and preserves
   auto before = file_data(path);
   check_rejected(path, {});
   check_rejected(path, wrong_password);
-  CHECK(file_data(path) == before);
+  CHECK((file_data(path) == before));
   CHECK_FALSE(fs::exists(path.string() + "-wal"));
   {
     auto db = open_encrypted(path);
@@ -165,7 +165,22 @@ TEST_CASE("Offline migration refuses ambiguous SQLite sidecars", "[unit][discove
   CHECK(database_migrate_plaintext(name.c_str(), password.data(), password.size()) != ASCIICHAT_OK);
   CLEAR_ERRNO_ALL();
   CHECK(fs::exists(stale_wal));
-  CHECK(file_data(path) == plaintext);
+  CHECK((file_data(path) == plaintext));
+}
+
+TEST_CASE("Offline migration checkpoints a committed plaintext WAL", "[unit][discovery][sqlite]") {
+  Scratch scratch;
+  const auto path = scratch.fixture("legacy-plaintext.db");
+  const auto name = utf8_path(path);
+  sqlite3 *raw = nullptr;
+  REQUIRE(sqlite3_open_v2(name.c_str(), &raw, SQLITE_OPEN_READWRITE, nullptr) == SQLITE_OK);
+  Database plain(raw, database_close);
+  REQUIRE(sqlite3_db_config(plain.get(), SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE, 1, nullptr) == SQLITE_OK);
+  exec(plain.get(), "PRAGMA journal_mode=WAL; INSERT INTO rate_events VALUES(11,'192.0.2.11','wal-commit',123)");
+  plain.reset();
+  REQUIRE(fs::exists(fs::u8path(name + "-wal")));
+  REQUIRE(database_migrate_plaintext(name.c_str(), password.data(), password.size()) == ASCIICHAT_OK);
+  CHECK(scalar(open_encrypted(path).get(), "SELECT event_type FROM rate_events WHERE id=11") == "wal-commit");
 }
 
 TEST_CASE("New encrypted databases keep concurrent WAL and transaction semantics", "[unit][discovery][sqlite]") {
@@ -250,5 +265,5 @@ TEST_CASE("Truncated and tampered discovery databases fail closed", "[unit][disc
   }
   const auto before = file_data(path);
   check_rejected(path, password);
-  CHECK(file_data(path) == before);
+  CHECK((file_data(path) == before));
 }

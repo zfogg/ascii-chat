@@ -525,7 +525,9 @@
  * made only of decimal digits and punctuation or symbols can instead use four
  * distinct digits and four distinct punctuation characters or symbols.
  * Whitespace, controls, NUL and malformed UTF-8 are rejected. Accepted bytes
- * are used without normalization. Generate passwords randomly.
+ * are used without normalization. Generate passwords randomly. When recovering
+ * a password that resembles SQLite3MC raw-key syntax, use ascii-chat's provider
+ * so the tooling applies passphrase derivation to those exact bytes.
  *
  * @subsection acds_database_migration Offline migration and recovery
  *

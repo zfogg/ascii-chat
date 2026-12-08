@@ -165,14 +165,17 @@ static bool migration_has_sidecars(const char *path) {
   return false;
 }
 
-static bool has_plaintext_header(const char *path) {
-  char header[16];
+static bool has_plaintext_header(const char *path, bool *uses_wal) {
+  unsigned char header[20];
   FILE *file = platform_fopen("discovery database header", path, "rb");
   if (!file)
     return false;
   const size_t read = fread(header, 1, sizeof(header), file);
   fclose(file);
-  return read == sizeof(header) && memcmp(header, "SQLite format 3", sizeof(header)) == 0;
+  if (read != sizeof(header) || memcmp(header, "SQLite format 3", 16) != 0)
+    return false;
+  *uses_wal = header[18] == 2 && header[19] == 2;
+  return true;
 }
 #endif
 
@@ -200,8 +203,12 @@ asciichat_error_t database_migrate_plaintext(const char *path, const char *passw
   if (policy != PASSWORD_POLICY_OK)
     return SET_ERRNO(ERROR_CONFIG, "%s", password_policy_message(policy));
 #ifdef ASCIICHAT_WITH_SQLITE3MC
-  if (!path || !*path || !has_plaintext_header(path))
+  bool uses_wal = false;
+  if (!path || !*path || !has_plaintext_header(path, &uses_wal))
     return SET_ERRNO(ERROR_CONFIG, "Migration requires an existing plaintext discovery database");
+  if (!uses_wal && migration_has_sidecars(path))
+    return SET_ERRNO(ERROR_CONFIG,
+        "Unexpected SQLite sidecars for a rollback-mode database. Verify and recover it offline before migration");
 
   char directory[PLATFORM_MAX_PATH_LENGTH];
   char backup_path[PLATFORM_MAX_PATH_LENGTH], staged_path[PLATFORM_MAX_PATH_LENGTH];

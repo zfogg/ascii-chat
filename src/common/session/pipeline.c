@@ -376,7 +376,6 @@ static void *pipeline_capture_thread(void *arg) {
   if (snapshot_mode) {
     // Initialize duration estimate BEFORE encoding frames so PTS scaling works
     // from frame 1
-    extern uint64_t g_snapshot_actual_duration_ms;
     double snapshot_delay = GET_OPTION(snapshot_delay);
     g_snapshot_actual_duration_ms = (uint64_t)(snapshot_delay * 1000.0);
     if (snapshot_delay > 0.0 && snapshot_uses_frame_target) {
@@ -527,8 +526,6 @@ static void *pipeline_capture_thread(void *arg) {
 
         // Update with actual measured duration so encoder can scale frames
         // accurately
-        extern uint64_t g_snapshot_actual_duration_ms;
-        extern uint64_t g_snapshot_last_capture_elapsed_ns;
         uint64_t actual_ms = snapshot_uses_frame_target
                                  ? (uint64_t)(snapshot_delay * 1000.0)
                                  : (uint64_t)(elapsed * 1000.0);
