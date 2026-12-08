@@ -1705,8 +1705,13 @@ static asciichat_error_t load_options_config(options_t *opts,
   return ASCIICHAT_OK;
 }
 
+static const char database_password_conflict[] =
+    "Options --database-password and --database-password-file cannot be used together";
+
 static bool add_ascii_chat_dependencies(flags_schema_builder_t *builder) {
   static const flags_dependency_t dependencies[] = {
+      {"database-password", "database-password-file", FLAGS_DEPENDENCY_CONFLICTS,
+       database_password_conflict},
       {"url", "file", FLAGS_DEPENDENCY_CONFLICTS,
        "Option --url cannot be used with --file"},
       {"url", "loop", FLAGS_DEPENDENCY_CONFLICTS,
@@ -1961,10 +1966,17 @@ static asciichat_error_t parse_mode_options(options_t *opts,
     SAFE_FREE(error_message);
     parsed.positional_argc = 0;
   }
-  asciichat_error_t result =
-      flags_validate(flags_context)
-          ? validate_explicit_options(flags_context, opts)
-          : SET_ERRNO(ERROR_USAGE, "Options violate a libflags dependency");
+  asciichat_error_t result;
+  if (flags_validate(flags_context)) {
+    result = validate_explicit_options(flags_context, opts);
+  } else {
+    const bool password_conflict =
+        flags_was_explicitly_set(flags_context, "database-password") &&
+        flags_was_explicitly_set(flags_context, "database-password-file");
+    result = SET_ERRNO(ERROR_USAGE, "%s", password_conflict
+                           ? database_password_conflict
+                           : "Options violate a libflags dependency");
+  }
   if (result == ASCIICHAT_OK && !flags_explicit_state_merge(flags_context))
     result = SET_ERRNO(ERROR_MEMORY, "Failed to record explicit option state");
   if (result == ASCIICHAT_OK)

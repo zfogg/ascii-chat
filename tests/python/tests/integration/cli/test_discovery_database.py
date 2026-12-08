@@ -54,6 +54,49 @@ def test_database_password_help_is_mode_specific(binary, tmp_path, test_environm
     assert b"--database-password" not in output
 
 
+@pytest.mark.parametrize("source", ["file-first", "password-first", "environment"])
+def test_database_password_sources_conflict(binary, tmp_path, test_environment, source):
+    database = tmp_path / "service.db"
+    shutil.copyfile(FIXTURES / "legacy-plaintext.db", database)
+    original = database.read_bytes()
+    secret = tmp_path / "password"
+    secret.write_bytes(KEY.encode())
+    if os.name != "nt":
+        secret.chmod(0o600)
+
+    password_option = [f"--database-password={SECRET_CANARY}"]
+    file_option = ["--database-password-file", str(secret)]
+    environment = None
+    if source == "environment":
+        options = password_option
+        environment = {"ASCII_CHAT_DATABASE_PASSWORD_FILE": str(secret)}
+    elif source == "file-first":
+        options = file_option + password_option
+    else:
+        options = password_option + file_option
+
+    code, output = command(
+        binary,
+        tmp_path,
+        test_environment,
+        "discovery-service",
+        "--database",
+        str(database),
+        "--database-migrate",
+        *options,
+        env=environment,
+    )
+    assert code != 0
+    assert (
+        b"--database-password and --database-password-file cannot be used together"
+        in output
+    )
+    assert SECRET_CANARY.encode() not in output
+    assert KEY.encode() not in output
+    assert database.read_bytes() == original
+    assert not (tmp_path / "service.db.migration").exists()
+
+
 @pytest.mark.parametrize("relative_path", ["config.toml", "nested/config.toml"])
 def test_generated_configuration_omits_database_secrets(
     binary, tmp_path, test_environment, relative_path
