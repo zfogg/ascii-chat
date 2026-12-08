@@ -11,16 +11,22 @@ from ascii_chat_tests.terminal import Terminal
 pytestmark = [pytest.mark.integration, pytest.mark.media]
 
 
-def test_caption_overlay_preserves_margins_and_handles_resize(
+def test_caption_overlay_grows_stably_and_handles_resize(
     binary, tmp_path, test_environment, ascii_chat_flags
 ):
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
         pytest.skip("ffmpeg unavailable")
     subtitles = tmp_path / "captions.srt"
+    short_caption = "A short caption."
+    first = f"{short_caption} It is growing steadily across the first row."
+    second = "The second line stays visible until a new line needs its row."
+    third = "The third line continues the story on the terminal."
     subtitles.write_text(
-        "1\n00:00:00,000 --> 00:00:09,500\n"
-        "This is an authored subtitle that wraps across the available width on the terminal.\n\n",
+        f"1\n00:00:00,000 --> 00:00:02,000\n{short_caption}\n\n"
+        f"2\n00:00:02,000 --> 00:00:04,000\n{first}\n\n"
+        f"3\n00:00:04,000 --> 00:00:06,000\n{first} {second}\n\n"
+        f"4\n00:00:06,000 --> 00:00:09,500\n{first} {second} {third}\n\n",
         encoding="utf-8",
     )
     video = tmp_path / "captions.mp4"
@@ -78,8 +84,27 @@ def test_caption_overlay_preserves_margins_and_handles_resize(
         cwd=tmp_path,
     )
     try:
+        for top, bottom in (
+            (short_caption, ""),
+            (first, ""),
+            (first, second),
+            (second, third),
+        ):
+            terminal.expect(
+                lambda screen: (bottom or top) in screen,
+                f"caption update with {bottom or top!r}",
+                timeout=15,
+            )
+            video_frames = set()
+            for _ in range(4):
+                terminal.pump(0.12)
+                display = terminal.screen.display
+                assert display[37][18:82] == f" {top:<63}"
+                assert display[38][18:82] == f" {bottom:<63}"
+                video_frames.add(tuple(display[:37]))
+            assert len(video_frames) > 1
+
         marker = "on the terminal."
-        terminal.expect(lambda screen: marker in screen, "authored caption", timeout=15)
         # A centered 64-cell box starts in column 19 and ends in column 82.
         for row in (37, 38):
             cell = terminal.screen.buffer[row]

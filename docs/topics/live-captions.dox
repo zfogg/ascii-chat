@@ -26,8 +26,9 @@
  * Captions receive remote audio in calls and the selected local audio in
  * mirror. The terminal draws white captions on a black box two rows
  * high and up to 64 columns wide, centered one row above the bottom
- * with at least one column of space on each side. The box covers the
- * ASCII art. The FPS counter and interactive screens draw above it.
+ * with at least one column of space on each side. A single caption
+ * line starts on the upper row. The box covers the ASCII art.
+ * The FPS counter and interactive screens draw above it.
  * With captions enabled, terminals smaller than 24 columns by 10 rows
  * show the resize prompt.
  *

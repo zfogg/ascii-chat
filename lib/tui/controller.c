@@ -924,10 +924,13 @@ static void draw_caption_overlay(frame_buffer_t *output, terminal_size_t size,
       if (utf8_display_width_n(line, end) >= text_width / 2)
         bytes = end;
     }
-    starts[0] = starts[1];
-    lengths[0] = lengths[1];
-    starts[1] = line;
-    lengths[1] = bytes;
+    if (lengths[1]) {
+      starts[0] = starts[1];
+      lengths[0] = lengths[1];
+    }
+    int row = lengths[0] ? 1 : 0;
+    starts[row] = line;
+    lengths[row] = bytes;
     line += bytes;
   }
   frame_buffer_append(output, "\033[0;97;40m", sizeof("\033[0;97;40m") - 1);
