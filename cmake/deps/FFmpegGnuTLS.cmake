@@ -1,6 +1,8 @@
 # GnuTLS supplies HTTPS to the portable Linux FFmpeg build. Keep the
 # dependency chain in the musl cache so it cannot pick up host glibc libs.
-set(_ffmpeg_gnutls_prefix "${MUSL_DEPS_DIR_STATIC}/ffmpeg-gnutls")
+set(_ffmpeg_gnutls_version 3.8.14)
+set(_ffmpeg_gnutls_prefix
+    "${MUSL_DEPS_DIR_STATIC}/ffmpeg-gnutls-${_ffmpeg_gnutls_version}-static")
 set(_ffmpeg_gnutls_pkgconfig "${_ffmpeg_gnutls_prefix}/lib/pkgconfig")
 set(_ffmpeg_gnutls_archives)
 foreach(_library IN ITEMS gnutls hogweed nettle tasn1 gmp)
@@ -13,13 +15,18 @@ processorcount(_ffmpeg_gnutls_jobs)
 if(NOT _ffmpeg_gnutls_jobs)
   set(_ffmpeg_gnutls_jobs 4)
 endif()
-string(REPLACE ";" " " _ffmpeg_gnutls_ldflags "${CMAKE_C_STANDARD_LIBRARIES}")
-string(REPLACE "\"" "" _ffmpeg_gnutls_ldflags "${_ffmpeg_gnutls_ldflags}")
-string(PREPEND _ffmpeg_gnutls_ldflags
-       "${CMAKE_EXE_LINKER_FLAGS} -L${_ffmpeg_gnutls_prefix}/lib ")
+# Let Clang supply compiler-rt itself so Libtool only archives object files.
+set(_ffmpeg_gnutls_ldflags
+    "-fuse-ld=lld -static-pie -nostartfiles -rtlib=compiler-rt -unwindlib=none -L${MUSL_LIBDIR} ${MUSL_LIBDIR}/rcrt1.o ${MUSL_LIBDIR}/crti.o ${MUSL_LIBDIR}/crtn.o -L${_ffmpeg_gnutls_prefix}/lib"
+)
 
 function(_asciichat_ffmpeg_tls_project name url sha256)
-  cmake_parse_arguments(PARSE_ARGV 3 _tls "" "" "ARCHIVES;DEPENDS;OPTIONS")
+  cmake_parse_arguments(
+    PARSE_ARGV 3 _tls "" ""
+    "ARCHIVES;DEPENDS;OPTIONS;BUILD_TARGETS;INSTALL_TARGETS")
+  if(NOT _tls_INSTALL_TARGETS)
+    set(_tls_INSTALL_TARGETS install)
+  endif()
   list(TRANSFORM _tls_ARCHIVES PREPEND "${_ffmpeg_gnutls_prefix}/lib/")
   externalproject_add(
     ${name}
@@ -44,8 +51,8 @@ function(_asciichat_ffmpeg_tls_project name url sha256)
       --enable-static
       --disable-shared
       ${_tls_OPTIONS}
-    BUILD_COMMAND make -j${_ffmpeg_gnutls_jobs}
-    INSTALL_COMMAND make install
+    BUILD_COMMAND make -j${_ffmpeg_gnutls_jobs} ${_tls_BUILD_TARGETS}
+    INSTALL_COMMAND make ${_tls_INSTALL_TARGETS}
     INSTALL_BYPRODUCTS ${_tls_ARCHIVES}
     DEPENDS ${_tls_DEPENDS}
     LOG_CONFIGURE TRUE
@@ -72,7 +79,12 @@ _asciichat_ffmpeg_tls_project(
   DEPENDS
   asciichat-ffmpeg-gmp
   OPTIONS
-  --disable-documentation)
+  --disable-documentation
+  BUILD_TARGETS
+  libnettle.a
+  libhogweed.a
+  INSTALL_TARGETS
+  install-here)
 _asciichat_ffmpeg_tls_project(
   asciichat-ffmpeg-libtasn1
   https://ftp.gnu.org/gnu/libtasn1/libtasn1-4.21.0.tar.gz
@@ -83,7 +95,7 @@ _asciichat_ffmpeg_tls_project(
   --disable-doc)
 _asciichat_ffmpeg_tls_project(
   asciichat-ffmpeg-gnutls
-  https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8.14.tar.xz
+  "https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-${_ffmpeg_gnutls_version}.tar.xz"
   7e2d258071f5db9620aa7ff34259331d004f7beafa3eb18560cfaf60acfbf02a
   ARCHIVES
   libgnutls.a

@@ -169,6 +169,13 @@ function(asciichat_configure_ffmpeg)
         "-lm ${_ffmpeg_runtime}/libc++.a ${_ffmpeg_runtime}/libc++abi.a ${_ffmpeg_runtime}/libunwind.a"
     )
     set(_ffmpeg_ldflags "-L${X264_PREFIX}/lib")
+    # Use only the archives built for musl. The private pkg-config flags from
+    # the Autotools builds also contain flags for linking their probe programs.
+    string(JOIN " " _ffmpeg_tls_libs ${_ffmpeg_gnutls_archives})
+    string(APPEND _ffmpeg_libs " ${_ffmpeg_tls_libs}")
+    set(_ffmpeg_codec_includes "-I${X264_PREFIX}/include")
+    set(_ffmpeg_pkgconfig_dirs "${_ffmpeg_gnutls_pkgconfig}"
+        "${X264_PREFIX}/lib/pkgconfig")
     set(_ffmpeg_codec_flags --enable-encoder=libx264 --enable-libx264)
     set(_ffmpeg_codec_link_targets x264::x264)
     set(_ffmpeg_dependencies asciichat-ffmpeg-gnutls)
@@ -177,6 +184,8 @@ function(asciichat_configure_ffmpeg)
     endif()
     if(TARGET x265::x265)
       string(APPEND _ffmpeg_ldflags " -L${X265_PREFIX}/lib")
+      string(APPEND _ffmpeg_codec_includes " -I${X265_PREFIX}/include")
+      list(APPEND _ffmpeg_pkgconfig_dirs "${X265_PREFIX}/lib/pkgconfig")
       list(APPEND _ffmpeg_codec_flags --enable-encoder=libx265 --enable-libx265)
       list(APPEND _ffmpeg_codec_link_targets x265::x265)
       list(APPEND _ffmpeg_dependencies asciichat-x265-stage)
@@ -189,10 +198,10 @@ function(asciichat_configure_ffmpeg)
     foreach(_lib avformat avcodec avutil swscale swresample)
       list(APPEND _ffmpeg_archives "${FFMPEG_PREFIX}/lib/lib${_lib}.a")
     endforeach()
+    list(JOIN _ffmpeg_pkgconfig_dirs ":" _ffmpeg_pkgconfig)
     set(_ffmpeg_env
         "${CMAKE_COMMAND}" -E env "PKG_CONFIG_PATH="
-        "PKG_CONFIG_LIBDIR=${X264_PREFIX}/lib/pkgconfig:${X265_PREFIX}/lib/pkgconfig:${_ffmpeg_gnutls_pkgconfig}"
-        --)
+        "PKG_CONFIG_LIBDIR=${_ffmpeg_pkgconfig}" --)
     externalproject_add(
       asciichat-ffmpeg-musl
       URL "https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.xz"
@@ -204,7 +213,7 @@ function(asciichat_configure_ffmpeg)
         <SOURCE_DIR>/configure
         --prefix=${FFMPEG_PREFIX}
         --cc=${ASCIICHAT_CLANG_EXECUTABLE}
-        "--extra-cflags=${MUSL_KERNEL_CFLAGS} ${ASCIICHAT_MUSL_TARGET_FLAG} -Dfcntl64=fcntl -I${X264_PREFIX}/include -I${X265_PREFIX}/include"
+        "--extra-cflags=${MUSL_KERNEL_CFLAGS} ${ASCIICHAT_MUSL_TARGET_FLAG} -Dfcntl64=fcntl ${_ffmpeg_codec_includes}"
         "--extra-ldflags=${_ffmpeg_ldflags}"
         "--extra-libs=${_ffmpeg_libs}"
         --enable-static
@@ -219,7 +228,6 @@ function(asciichat_configure_ffmpeg)
         --disable-inline-asm
         --enable-gpl
         --enable-gnutls
-        --pkg-config-flags=--static
         --enable-protocol=file,https
         --enable-demuxer=mov,matroska,avi,gif,image2
         --enable-decoder=h264,hevc,vp8,vp9,av1,mpeg4,png,gif,mjpeg
