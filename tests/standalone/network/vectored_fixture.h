@@ -250,15 +250,15 @@ static inline void deadline_and_validation(void) {
   pair(sockets);
   size_t sent = 123;
   socket_buffer_t invalid = {NULL, 1};
-  VECTORED_REQUIRE(socket_sendv(sockets[0], &invalid, 1, &sent) ==
-                   ERROR_INVALID_PARAM);
+  VECTORED_REQUIRE(socket_sendv(sockets[0], &invalid, 1, &sent) == -1);
   VECTORED_REQUIRE(sent == 0);
-  CLEAR_ERRNO_ALL();
   invalid = (socket_buffer_t){"x", SIZE_MAX};
-  VECTORED_REQUIRE(socket_sendv(sockets[0], &invalid, 1, &sent) ==
-                   ERROR_INVALID_PARAM);
-  VECTORED_REQUIRE(socket_sendv(sockets[0], &invalid, SOCKET_IOV_MAX + 1,
-                                &sent) == ERROR_INVALID_PARAM);
+  sent = 123;
+  VECTORED_REQUIRE(socket_sendv(sockets[0], &invalid, 1, &sent) == -1);
+  VECTORED_REQUIRE(sent == 0);
+  sent = 123;
+  VECTORED_REQUIRE(socket_sendv(sockets[0], &invalid, SOCKET_IOV_MAX + 1, &sent) == -1);
+  VECTORED_REQUIRE(sent == 0);
   int small = 1024;
   VECTORED_REQUIRE(socket_setsockopt(sockets[0], SOL_SOCKET, SO_SNDBUF, &small,
                                      sizeof(small)) == 0);
