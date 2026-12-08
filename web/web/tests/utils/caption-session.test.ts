@@ -24,15 +24,22 @@ test("an audio backlog reset preserves confirmed text until an explicit restart"
   const publish = vi.fn();
   const session = new CaptionSession("/wasm/caption-web.mjs", "en", { text: publish, ready: vi.fn(), error: vi.fn() });
   const reply = (data: CaptionReply) => worker.onmessage?.({ data });
-  const feed = (size: number) => session.push(new Float32Array(size), 1, 16_000);
+  const feed = (size: number, value = 0) => session.push(new Float32Array(size).fill(value), 1, 16_000);
 
   reply({ type: "ready" });
   feed(320);
   reply({ type: "processed", epoch: 1, text: " a quick brown fox" });
   feed(320);
-  feed(33_000);
+  feed(18_000, 1);
+  feed(8_000, 2);
+  feed(7_000, 3);
   reply({ type: "processed", epoch: 1, text: "a quick brown fox jumps" });
   expect(sent.at(-1)).toMatchObject({ type: "audio", epoch: 1, reset: true });
+  const afterGap = sent.at(-1);
+  if (afterGap?.type !== "audio") throw new Error("Expected an audio batch");
+  expect(afterGap.samples).toHaveLength(15_000);
+  expect(afterGap.samples[0]).toBe(2);
+  expect(afterGap.samples[8_000]).toBe(3);
   reply({ type: "processed", epoch: 1, text: "" });
   expect(publish.mock.calls).toEqual([["a quick brown fox"], ["a quick brown fox jumps"]]);
 

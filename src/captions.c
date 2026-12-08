@@ -388,11 +388,24 @@ void native_captions_submit(const float *samples, size_t count) {
     count = SOURCE_QUEUE_SAMPLES;
   }
   if (clipped || missing > SOURCE_MAX_PAD_SAMPLES ||
-      worker.count + count + missing > SOURCE_QUEUE_SAMPLES) {
+      count + missing > SOURCE_QUEUE_SAMPLES) {
     discard_audio_locked();
-  } else if (missing) {
-    // Brief lock contention drops a packet, not the whole phrase.
-    queue_audio_locked(NULL, missing);
+  } else {
+    const size_t total = worker.count + count + missing;
+    if (total > SOURCE_QUEUE_SAMPLES) {
+      const size_t incoming = count + missing;
+      const size_t retain = incoming > SOURCE_QUEUE_SAMPLES / 2
+                                ? incoming
+                                : SOURCE_QUEUE_SAMPLES / 2;
+      const size_t dropped = total - retain;
+      worker.read = (worker.read + dropped) % SOURCE_QUEUE_SAMPLES;
+      worker.count -= dropped;
+      ++worker.queue_epoch;
+    }
+    if (missing) {
+      // Brief lock contention drops a packet, not the whole phrase.
+      queue_audio_locked(NULL, missing);
+    }
   }
   queue_audio_locked(samples, count);
   cond_signal(&worker.changed);

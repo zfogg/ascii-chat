@@ -59,8 +59,12 @@ export class CaptionSession {
     const bounded = samples.subarray(Math.max(0, samples.length - max));
     const duration = bounded.length / channels / rate;
     if (bounded.length !== samples.length || this.queuedSeconds + duration > captionBacklogSeconds) {
-      this.queue = [];
-      this.queuedSeconds = 0;
+      // Keep recent context while leaving room for audio that is still arriving.
+      const retain = Math.max(duration, captionBacklogSeconds / 2);
+      while (this.queue.length > 0 && this.queuedSeconds + duration > retain) {
+        const dropped = this.queue.shift()!;
+        this.queuedSeconds = Math.max(0, this.queuedSeconds - dropped.samples.length / dropped.channels / dropped.rate);
+      }
       this.reset = true;
     }
     this.queue.push({ samples: bounded.slice(), channels, rate });
