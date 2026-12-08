@@ -15,3 +15,4 @@ export type {
 } from "@ascii-chat/shared/components/AsciiRenderer/types";
 export { useAsciiRendererHandle } from "@ascii-chat/shared/components/AsciiRenderer/useAsciiRendererHandle";
 export { useInitAsciiRenderer } from "@ascii-chat/shared/components/AsciiRenderer/useInitAsciiRenderer";
+export { SettingsModal, type SettingsModalProps } from "@ascii-chat/shared/components/SettingsModal";

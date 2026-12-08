@@ -13,3 +13,12 @@ export const packetTypes = Object.fromEntries(
     ),
   ].map(([, name, value]) => [name, Number(value)]),
 );
+
+export function readWasmProtocolVersion(headerPath) {
+  const header = readFileSync(headerPath, "utf8");
+  return ["MAJOR", "MINOR", "PATCH"].map((part) => {
+    const match = header.match(new RegExp(`^#define PROTOCOL_VERSION_${part} (\\d+)$`, "m"));
+    if (!match) throw new Error(`Missing protocol version ${part} in ${headerPath}`);
+    return match[1];
+  }).join(".");
+}

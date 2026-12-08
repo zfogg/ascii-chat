@@ -351,6 +351,7 @@ export class BrowserHostSession implements ClientSession {
             if (peer.crypto!.ready && !peer.id) {
               peer.id = this.runtime!.addClient();
               if (!peer.id) throw new Error("Cannot admit authenticated peer");
+              this.options.onPeerChange?.(true);
               this.options.onProgress?.("Hosting — peer security negotiated");
             }
             if (!decoded) return;
@@ -392,7 +393,10 @@ export class BrowserHostSession implements ClientSession {
     const peer = this.peers.get(key);
     if (!peer) return;
     this.peers.delete(key);
-    if (peer.id) this.runtime?.removeClient(peer.id);
+    if (peer.id) {
+      this.runtime?.removeClient(peer.id);
+      this.options.onPeerChange?.(Array.from(this.peers.values()).some((other) => !!other.id));
+    }
     peer.pc.close();
     peer.outbound?.close();
     peer.bridge?.close();

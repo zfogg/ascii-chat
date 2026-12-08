@@ -472,6 +472,7 @@ export function MirrorPage() {
         header={
           <ModeHeader
             showSettings={showSettings}
+            onSettingsClose={() => setShowSettings(false)}
             settingsPanel={
               <BinarySettings
                 cameraFps={cameraFps}
