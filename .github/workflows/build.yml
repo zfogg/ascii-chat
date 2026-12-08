@@ -24,6 +24,8 @@ on:
       - "cmake/**"
       - "CMakeLists.txt"
       - "CMakePresets.json"
+      - "tests/CMakeLists.txt"
+      - "tests/unit/media/ffmpeg_https_test.cpp"
       - ".github/workflows/build.yml"
       - ".github/actions/install-deps/**"
       - "scripts/create-release-tarball.sh"
@@ -50,6 +52,8 @@ on:
       - "cmake/**"
       - "CMakeLists.txt"
       - "CMakePresets.json"
+      - "tests/CMakeLists.txt"
+      - "tests/unit/media/ffmpeg_https_test.cpp"
       - ".github/workflows/build.yml"
       - ".github/actions/install-deps/**"
       - "scripts/create-release-tarball.sh"
@@ -176,7 +180,7 @@ jobs:
       - name: Configure (Unix)
         if: matrix.os != 'Windows'
         run: |
-          CMAKE_ARGS="--preset release"
+          CMAKE_ARGS="--preset release -DASCIICHAT_TEST_FFMPEG_HTTPS=ON"
           cmake $CMAKE_ARGS
 
       - name: Configure (Windows)
@@ -185,12 +189,13 @@ jobs:
         run: |
           # Use windows-release preset which inherits vcpkg toolchain
           # Disable analyzers - GitHub Actions Windows runner has broken cppcheck from Strawberry Perl
-          # Disable tests in the packaging build; the native Catch2 matrix owns test coverage.
+          # Enable the FFmpeg check without building the full native test suite.
           $cmakeArgs = @(
             "--preset", "windows-release",
             "-B", "build_release",
             "-DASCIICHAT_ENABLE_ANALYZERS=OFF",
             "-DASCIICHAT_ENABLE_TESTS=OFF",
+            "-DASCIICHAT_TEST_FFMPEG_HTTPS=ON",
             "-DVCPKG_TARGET_TRIPLET=${{ matrix.vcpkg-static-triplet }}"
           )
           cmake @cmakeArgs
@@ -217,6 +222,11 @@ jobs:
         run: |
           cmake --build build_release --target ascii-chat
           cmake --build build_release --target static-lib
+
+      - name: Check linked FFmpeg for HTTPS
+        run: |
+          cmake --build build_release --target ffmpeg-https-check
+          ctest --test-dir build_release -R "^ffmpeg-https-check$" --no-tests=error --output-on-failure
 
       - name: Build shared library
         if: matrix.os != 'Linux'
