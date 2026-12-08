@@ -12,7 +12,8 @@
 
 #define CAPTION_SEGMENT_BYTES 4096
 
-static void discard_whisper_log(enum ggml_log_level level, const char *text, void *context) {
+static void discard_whisper_log(enum ggml_log_level level, const char *text,
+                                void *context) {
   (void)level;
   (void)text;
   (void)context;
@@ -23,11 +24,13 @@ void caption_whisper_suppress_console_logging(void) {
 }
 
 struct whisper_context *caption_whisper_load_file(const char *path) {
-  return whisper_init_from_file_with_params(path, whisper_context_default_params());
+  return whisper_init_from_file_with_params(path,
+                                            whisper_context_default_params());
 }
 
 struct whisper_context *caption_whisper_load_buffer(void *bytes, size_t size) {
-  return whisper_init_from_buffer_with_params(bytes, size, whisper_context_default_params());
+  return whisper_init_from_buffer_with_params(bytes, size,
+                                              whisper_context_default_params());
 }
 
 void caption_whisper_free(struct whisper_context *model) {
@@ -51,26 +54,36 @@ static uint64_t token_ms(int64_t time, uint64_t fallback, uint64_t duration) {
   return ms < duration ? ms : duration;
 }
 
-static size_t caption_segment(struct whisper_context *model, int segment, uint64_t origin, uint64_t duration, caption_unit_t *units, size_t capacity) {
+static size_t caption_segment(struct whisper_context *model, int segment,
+                              uint64_t origin, uint64_t duration,
+                              caption_unit_t *units, size_t capacity) {
   char text[CAPTION_SEGMENT_BYTES];
   uint32_t start[CAPTION_SEGMENT_BYTES], end[CAPTION_SEGMENT_BYTES];
   size_t length = 0;
-  const uint64_t segment_start = token_ms(whisper_full_get_segment_t0(model, segment), 0, duration);
-  const uint64_t segment_end = token_ms(whisper_full_get_segment_t1(model, segment), duration, duration);
+  const uint64_t segment_start =
+      token_ms(whisper_full_get_segment_t0(model, segment), 0, duration);
+  const uint64_t segment_end =
+      token_ms(whisper_full_get_segment_t1(model, segment), duration, duration);
   const int count = whisper_full_n_tokens(model, segment);
   for (int token = 0; token < count; ++token) {
-    if (whisper_full_get_token_id(model, segment, token) >= whisper_token_eot(model))
+    if (whisper_full_get_token_id(model, segment, token) >=
+        whisper_token_eot(model))
       continue;
     const char *part = whisper_full_get_token_text(model, segment, token);
     const size_t bytes = strlen(part);
     if (bytes > sizeof(text) - length)
       break;
-    const uint64_t token_start = token_ms(whisper_full_get_token_t0(model, segment, token), segment_start, duration);
-    const uint64_t token_end = token_ms(whisper_full_get_token_t1(model, segment, token), segment_end, duration);
+    const uint64_t token_start =
+        token_ms(whisper_full_get_token_t0(model, segment, token),
+                 segment_start, duration);
+    const uint64_t token_end =
+        token_ms(whisper_full_get_token_t1(model, segment, token), segment_end,
+                 duration);
     memcpy(text + length, part, bytes);
     for (size_t byte = 0; byte < bytes; ++byte) {
       start[length + byte] = (uint32_t)token_start;
-      end[length + byte] = (uint32_t)(token_end > token_start ? token_end : token_start);
+      end[length + byte] =
+          (uint32_t)(token_end > token_start ? token_end : token_start);
     }
     length += bytes;
   }
@@ -80,15 +93,22 @@ static size_t caption_segment(struct whisper_context *model, int segment, uint64
   bool unspaced = false, have_base = false;
   while (pos < length && emitted < capacity) {
     int32_t cp;
-    const utf8proc_ssize_t bytes = utf8proc_iterate((const uint8_t *)text + pos, (utf8proc_ssize_t)(length - pos), &cp);
+    const utf8proc_ssize_t bytes = utf8proc_iterate(
+        (const uint8_t *)text + pos, (utf8proc_ssize_t)(length - pos), &cp);
     if (bytes <= 0) {
       ++pos;
       continue;
     }
     const utf8proc_category_t category = utf8proc_category(cp);
-    const bool space = (cp >= 9 && cp <= 13) || (cp == 32) || (category >= UTF8PROC_CATEGORY_ZS && category <= UTF8PROC_CATEGORY_ZP);
-    const bool base = (category >= UTF8PROC_CATEGORY_LU && category <= UTF8PROC_CATEGORY_LO) || (category >= UTF8PROC_CATEGORY_ND && category <= UTF8PROC_CATEGORY_NO);
-    const bool split = have_base && (space || (base && (unspaced || unspaced_script(cp))));
+    const bool space =
+        (cp >= 9 && cp <= 13) || (cp == 32) ||
+        (category >= UTF8PROC_CATEGORY_ZS && category <= UTF8PROC_CATEGORY_ZP);
+    const bool base =
+        (category >= UTF8PROC_CATEGORY_LU &&
+         category <= UTF8PROC_CATEGORY_LO) ||
+        (category >= UTF8PROC_CATEGORY_ND && category <= UTF8PROC_CATEGORY_NO);
+    const bool split =
+        have_base && (space || (base && (unspaced || unspaced_script(cp))));
     if (split || visible + (size_t)bytes >= CAPTION_UNIT_BYTES) {
       if (have_base)
         units[emitted++] = unit;
@@ -102,7 +122,8 @@ static size_t caption_segment(struct whisper_context *model, int segment, uint64
     if (space) {
       if (visible == 0)
         unit.text[visible++] = ' ';
-    } else if (category != UTF8PROC_CATEGORY_CC && category != UTF8PROC_CATEGORY_CF) {
+    } else if (category != UTF8PROC_CATEGORY_CC &&
+               category != UTF8PROC_CATEGORY_CF) {
       if (base && !have_base) {
         unit.start_ms = origin + start[pos];
         have_base = true;
@@ -113,14 +134,17 @@ static size_t caption_segment(struct whisper_context *model, int segment, uint64
       unit.end_ms = origin + end[pos];
       if (unit.end_ms < unit.start_ms)
         unit.end_ms = unit.start_ms;
-      if (base || (category >= UTF8PROC_CATEGORY_MN && category <= UTF8PROC_CATEGORY_ME)) {
+      if (base || (category >= UTF8PROC_CATEGORY_MN &&
+                   category <= UTF8PROC_CATEGORY_ME)) {
         uint8_t folded[4];
-        const utf8proc_ssize_t n = utf8proc_encode_char(utf8proc_tolower(cp), folded);
+        const utf8proc_ssize_t n =
+            utf8proc_encode_char(utf8proc_tolower(cp), folded);
         if (n > 0 && key + (size_t)n < CAPTION_UNIT_BYTES) {
           memcpy(unit.key + key, folded, (size_t)n);
           key += (size_t)n;
         }
-      } else if (have_base && (cp == 0x27 || cp == 0x2019) && key + 1 < CAPTION_UNIT_BYTES) {
+      } else if (have_base && (cp == 0x27 || cp == 0x2019) &&
+                 key + 1 < CAPTION_UNIT_BYTES) {
         unit.key[key++] = '\'';
       }
     }
@@ -131,11 +155,14 @@ static size_t caption_segment(struct whisper_context *model, int segment, uint64
   return emitted;
 }
 
-int caption_whisper_decode_interruptible(struct whisper_context *model, const float *samples, size_t count, uint64_t start_ms, const char *language, int threads, bool (*abort)(void *),
-                                         void *abort_context, caption_unit_t units[CAPTION_MAX_UNITS]) {
+int caption_whisper_decode_interruptible(
+    struct whisper_context *model, const float *samples, size_t count,
+    uint64_t start_ms, const char *language, int threads, bool (*abort)(void *),
+    void *abort_context, caption_unit_t units[CAPTION_MAX_UNITS]) {
   if (count == 0 || count > INT_MAX)
     return -1;
-  struct whisper_full_params params = whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
+  struct whisper_full_params params =
+      whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
   params.language = language && language[0] ? language : "auto";
   params.n_threads = threads > 0 ? threads : 1;
   params.no_context = true;
@@ -163,11 +190,17 @@ int caption_whisper_decode_interruptible(struct whisper_context *model, const fl
   const uint64_t duration = count * UINT64_C(1000) / WHISPER_SAMPLE_RATE;
   const int segments = whisper_full_n_segments(model);
   size_t emitted = 0;
-  for (int segment = 0; segment < segments && emitted < CAPTION_MAX_UNITS; ++segment)
-    emitted += caption_segment(model, segment, start_ms, duration, units + emitted, CAPTION_MAX_UNITS - emitted);
+  for (int segment = 0; segment < segments && emitted < CAPTION_MAX_UNITS;
+       ++segment)
+    emitted += caption_segment(model, segment, start_ms, duration,
+                               units + emitted, CAPTION_MAX_UNITS - emitted);
   return (int)emitted;
 }
 
-int caption_whisper_decode(struct whisper_context *model, const float *samples, size_t count, uint64_t start_ms, const char *language, int threads, caption_unit_t units[CAPTION_MAX_UNITS]) {
-  return caption_whisper_decode_interruptible(model, samples, count, start_ms, language, threads, NULL, NULL, units);
+int caption_whisper_decode(struct whisper_context *model, const float *samples,
+                           size_t count, uint64_t start_ms,
+                           const char *language, int threads,
+                           caption_unit_t units[CAPTION_MAX_UNITS]) {
+  return caption_whisper_decode_interruptible(
+      model, samples, count, start_ms, language, threads, NULL, NULL, units);
 }

@@ -23,10 +23,10 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define SESSION_HELP_ENTRY_CAPACITY 40
 
+#include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/tui/session.h>
-#include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/tui/shortcuts.h>
 #include <ascii-chat/ui/help_menu.h>
 #include <ascii-chat/util/display.h>

@@ -75,13 +75,16 @@ if(BUILD_EXECUTABLES)
       include("${PROJECT_SOURCE_DIR}/cmake/deps/Whisper.cmake")
       asciichat_add_bundled_whisper()
     endif()
-    target_sources(ascii-chat PRIVATE
-      "${CMAKE_CURRENT_SOURCE_DIR}/captions.c"
-      "${CMAKE_CURRENT_SOURCE_DIR}/caption_model.c"
-      "${CMAKE_CURRENT_SOURCE_DIR}/caption_export.c"
-      "${PROJECT_SOURCE_DIR}/lib/audio/caption_whisper.c")
-    target_link_libraries(ascii-chat PRIVATE whisper asciichat-utf8proc
-      asciichat-libuv)
+    target_sources(
+      ascii-chat
+      PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/captions.c"
+        "${CMAKE_CURRENT_SOURCE_DIR}/caption_model.c"
+        "${CMAKE_CURRENT_SOURCE_DIR}/caption_export.c"
+        "${PROJECT_SOURCE_DIR}/lib/audio/caption_whisper.c")
+    target_link_libraries(
+      ascii-chat
+      PRIVATE whisper asciichat-utf8proc asciichat-libuv)
     target_compile_definitions(ascii-chat PRIVATE ASCIICHAT_ENABLE_WHISPER=1)
   endif()
 

@@ -16,9 +16,11 @@ static size_t text_length;
 static unsigned revision;
 static int threads;
 
-static int decode(void *unused, const float *pcm, size_t count, uint64_t start_ms, caption_unit_t units[CAPTION_MAX_UNITS]) {
+static int decode(void *unused, const float *pcm, size_t count,
+                  uint64_t start_ms, caption_unit_t units[CAPTION_MAX_UNITS]) {
   (void)unused;
-  return caption_whisper_decode(model, pcm, count, start_ms, language, threads, units);
+  return caption_whisper_decode(model, pcm, count, start_ms, language, threads,
+                                units);
 }
 
 static void publish(void *unused, const caption_unit_t *units, size_t count) {
@@ -52,23 +54,32 @@ EMSCRIPTEN_KEEPALIVE void caption_close(void) {
   caption_reset();
 }
 
-EMSCRIPTEN_KEEPALIVE int caption_begin(void *weights, size_t size, const char *selected_language, int thread_count) {
+EMSCRIPTEN_KEEPALIVE int caption_begin(void *weights, size_t size,
+                                       const char *selected_language,
+                                       int thread_count) {
   caption_close();
-  if (!weights || !size || !selected_language || strlen(selected_language) >= sizeof(language))
+  if (!weights || !size || !selected_language ||
+      strlen(selected_language) >= sizeof(language))
     return -1;
   threads = thread_count < 1 ? 1 : thread_count > 3 ? 3 : thread_count;
   caption_whisper_suppress_console_logging();
-  const char *recognized = strcmp(selected_language, "auto") != 0 && whisper_lang_id(selected_language) >= 0 ? selected_language : "auto";
+  const char *recognized = strcmp(selected_language, "auto") != 0 &&
+                                   whisper_lang_id(selected_language) >= 0
+                               ? selected_language
+                               : "auto";
   memcpy(language, recognized, strlen(recognized) + 1);
   model = caption_whisper_load_buffer(weights, size);
   return model ? 0 : -1;
 }
 
-EMSCRIPTEN_KEEPALIVE unsigned caption_feed(const float *pcm, size_t count, int catch_up) {
+EMSCRIPTEN_KEEPALIVE unsigned caption_feed(const float *pcm, size_t count,
+                                           int catch_up) {
   if (!model || !pcm || count % CAPTION_FRAME_SAMPLES)
     return revision;
   for (size_t index = 0; index < count; index += CAPTION_FRAME_SAMPLES)
-    caption_stream_feed(&stream, pcm + index, catch_up || index + CAPTION_FRAME_SAMPLES < count, decode, publish, NULL);
+    caption_stream_feed(&stream, pcm + index,
+                        catch_up || index + CAPTION_FRAME_SAMPLES < count,
+                        decode, publish, NULL);
   return revision;
 }
 
@@ -78,6 +89,4 @@ EMSCRIPTEN_KEEPALIVE unsigned caption_finish(void) {
   return revision;
 }
 
-EMSCRIPTEN_KEEPALIVE const char *caption_text(void) {
-  return text;
-}
+EMSCRIPTEN_KEEPALIVE const char *caption_text(void) { return text; }

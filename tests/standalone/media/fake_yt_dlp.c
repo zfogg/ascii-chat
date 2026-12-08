@@ -181,7 +181,9 @@ int main(int argc, char **argv) {
     if (subtitle) {
       fputs(",\"subtitles\":{\"fr\":{\"url\":", stdout);
       json_string(subtitle);
-      fputs(",\"ext\":\"vtt\",\"http_headers\":{\"X-Test\":\"subtitle-fixture\"}}}", stdout);
+      fputs(",\"ext\":\"vtt\",\"http_headers\":{\"X-Test\":\"subtitle-"
+            "fixture\"}}}",
+            stdout);
     }
     puts("}");
   }

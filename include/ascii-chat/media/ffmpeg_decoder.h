@@ -408,15 +408,20 @@ double ffmpeg_decoder_get_duration(ffmpeg_decoder_t *decoder);
 double ffmpeg_decoder_get_position(ffmpeg_decoder_t *decoder);
 
 /** Select embedded text subtitles before launching video prefetch. */
-bool ffmpeg_decoder_select_subtitles(ffmpeg_decoder_t *decoder, const char *language);
+bool ffmpeg_decoder_select_subtitles(ffmpeg_decoder_t *decoder,
+                                     const char *language);
 
-/** Read a standalone HTTP text subtitle track before starting video prefetch. */
-bool ffmpeg_decoder_select_remote_subtitles(ffmpeg_decoder_t *decoder, const char *url,
-                                            const char *format, const char *headers,
-                                            const char *cookies, const char *proxy);
+/** Read a standalone HTTP text subtitle track before starting video prefetch.
+ */
+bool ffmpeg_decoder_select_remote_subtitles(ffmpeg_decoder_t *decoder,
+                                            const char *url, const char *format,
+                                            const char *headers,
+                                            const char *cookies,
+                                            const char *proxy);
 
 /** Copy the cue for the video frame most recently handed to the consumer. */
-bool ffmpeg_decoder_video_subtitle(ffmpeg_decoder_t *decoder, char *text, size_t capacity);
+bool ffmpeg_decoder_video_subtitle(ffmpeg_decoder_t *decoder, char *text,
+                                   size_t capacity);
 
 /** @} */
 

@@ -10,4 +10,6 @@
 asciichat_error_t caption_export_preflight(const char *video_path);
 
 /** Decode the finished recording's audio and publish a timed .srt file. */
-asciichat_error_t caption_export_recording(const char *video_path, const char *model_path, const char *language);
+asciichat_error_t caption_export_recording(const char *video_path,
+                                           const char *model_path,
+                                           const char *language);

@@ -1070,8 +1070,9 @@ static image_t *capture_read_frame(session_capture_ctx_t *ctx) {
     const app_callbacks_t *callbacks = app_callbacks_get();
     if (callbacks && callbacks->captions_media_text) {
       char subtitle[512];
-      const bool selected = is_file && !alternate &&
-                            media_source_video_subtitle(ctx->source, subtitle, sizeof(subtitle));
+      const bool selected =
+          is_file && !alternate &&
+          media_source_video_subtitle(ctx->source, subtitle, sizeof(subtitle));
       callbacks->captions_media_text(selected ? subtitle : NULL);
     }
   }

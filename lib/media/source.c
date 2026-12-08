@@ -176,14 +176,12 @@ static bool url_is_direct_stream(const char *url) {
 /**
  * @brief Resolve URL to playable stream URL using smart routing
  */
-static asciichat_error_t
-media_source_resolve_url(const char *url, const char *yt_dlp_options,
-                         char *output_url, size_t output_size, char *audio_url,
-                         size_t audio_size,
-                         yt_dlp_request_options_t *video_request,
-                         yt_dlp_request_options_t *audio_request,
-                         yt_dlp_subtitle_t *subtitle, const char *subtitle_language,
-                         bool (*cancel)(void *), void *data) {
+static asciichat_error_t media_source_resolve_url(
+    const char *url, const char *yt_dlp_options, char *output_url,
+    size_t output_size, char *audio_url, size_t audio_size,
+    yt_dlp_request_options_t *video_request,
+    yt_dlp_request_options_t *audio_request, yt_dlp_subtitle_t *subtitle,
+    const char *subtitle_language, bool (*cancel)(void *), void *data) {
   ASCII_OTEL_SCOPE(MEDIA_SOURCE_RESOLVE_URL);
   if (!url || !output_url || output_size < 256 || !audio_url ||
       audio_size < 256) {
@@ -217,7 +215,8 @@ media_source_resolve_url(const char *url, const char *yt_dlp_options,
   asciichat_error_t yt_dlp_result = yt_dlp_extract_with_subtitle(
       url, yt_dlp_options, output_url, output_size, audio_url, audio_size,
       video_request, audio_request, subtitle_language, subtitle, cancel, data);
-  if (subtitle && yt_dlp_result == ERROR_YOUTUBE_EXTRACT_FAILED && !(cancel && cancel(data))) {
+  if (subtitle && yt_dlp_result == ERROR_YOUTUBE_EXTRACT_FAILED &&
+      !(cancel && cancel(data))) {
     // An optional subtitle query must not make an otherwise playable URL fail.
     subtitle->url[0] = '\0';
     yt_dlp_result = yt_dlp_extract_with_options(
@@ -455,12 +454,14 @@ media_source_t *media_source_create_interruptible(media_source_type_t type,
     }
 
     if (caption_media && ffmpeg_decoder_has_video(source->video_decoder) &&
-        !ffmpeg_decoder_select_subtitles(source->video_decoder, GET_OPTION(caption_language)) &&
+        !ffmpeg_decoder_select_subtitles(source->video_decoder,
+                                         GET_OPTION(caption_language)) &&
         subtitle.url[0]) {
       const yt_dlp_request_options_t *request = &subtitle.request;
-      ffmpeg_decoder_select_remote_subtitles(source->video_decoder, subtitle.url, subtitle.format,
-                                             request->headers, request->cookies,
-                                             request->proxy_specified ? request->proxy : NULL);
+      ffmpeg_decoder_select_remote_subtitles(
+          source->video_decoder, subtitle.url, subtitle.format,
+          request->headers, request->cookies,
+          request->proxy_specified ? request->proxy : NULL);
     }
     // Start prefetch after choosing the decoder that actually contains video.
     asciichat_errno_scope_t prefetch_scope = errno_scope_begin();
@@ -1173,8 +1174,10 @@ double media_source_get_position(media_source_t *source) {
   }
 }
 
-bool media_source_video_subtitle(media_source_t *source, char *text, size_t capacity) {
-  return ffmpeg_decoder_video_subtitle(source ? source->video_decoder : NULL, text, capacity);
+bool media_source_video_subtitle(media_source_t *source, char *text,
+                                 size_t capacity) {
+  return ffmpeg_decoder_video_subtitle(source ? source->video_decoder : NULL,
+                                       text, capacity);
 }
 
 double media_source_get_video_fps(media_source_t *source) {

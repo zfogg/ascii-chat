@@ -1373,23 +1373,29 @@ static int run_application(int argc, char *argv[]) {
   char caption_language[sizeof(opts->caption_language)];
   if (export_captions) {
     if (strcmp(opts->render_captions, "sidecar") != 0)
-      return SET_ERRNO(ERROR_INVALID_PARAM, "Expected --render-captions=sidecar");
+      return SET_ERRNO(ERROR_INVALID_PARAM,
+                       "Expected --render-captions=sidecar");
     asciichat_error_t check = caption_export_preflight(opts->render_file);
     if (check != ASCIICHAT_OK)
       return check;
-    SAFE_STRNCPY(caption_recording, opts->render_file, sizeof(caption_recording));
+    SAFE_STRNCPY(caption_recording, opts->render_file,
+                 sizeof(caption_recording));
     SAFE_STRNCPY(caption_model, opts->caption_model, sizeof(caption_model));
-    SAFE_STRNCPY(caption_language, opts->caption_language, sizeof(caption_language));
+    SAFE_STRNCPY(caption_language, opts->caption_language,
+                 sizeof(caption_language));
   }
-  if (opts->detected_mode == MODE_CLIENT || opts->detected_mode == MODE_DISCOVERY ||
+  if (opts->detected_mode == MODE_CLIENT ||
+      opts->detected_mode == MODE_DISCOVERY ||
       opts->detected_mode == MODE_MIRROR) {
     if (!native_captions_init(opts->caption_model, opts->caption_language,
                               opts->captions_enabled))
       return SET_ERRNO(ERROR_INIT, "Could not prepare live captions");
   }
 #else
-  if (opts->captions_enabled || opts->caption_model[0] || opts->render_captions[0])
-    return SET_ERRNO(ERROR_NOT_SUPPORTED, "This build does not include Whisper captions");
+  if (opts->captions_enabled || opts->caption_model[0] ||
+      opts->render_captions[0])
+    return SET_ERRNO(ERROR_NOT_SUPPORTED,
+                     "This build does not include Whisper captions");
 #endif
   int exit_code = mode->entry_point();
 #ifdef ASCIICHAT_ENABLE_WHISPER

@@ -15,7 +15,8 @@ TEST_CASE("Live captions commit only an agreed prefix", "[audio][captions]") {
       {910, 1130, " tickets"},
   };
   const caption_unit_t third[] = {
-      {115, 415, "We", "we"}, {430, 640, " need"}, {670, 870, " three"}, {900, 1160, " tickets"}, {1170, 1450, " today"},
+      {115, 415, "We", "we"},  {430, 640, " need"},    {670, 870, " three"},
+      {900, 1160, " tickets"}, {1170, 1450, " today"},
   };
 
   CHECK(caption_agreement_update(&state, first, 3, 1000, false).count == 0);
@@ -35,7 +36,8 @@ TEST_CASE("Live captions commit only an agreed prefix", "[audio][captions]") {
   CHECK(caption_agreement_update(&state, third, 5, 1500, true).count == 0);
 }
 
-TEST_CASE("Caption agreement uses audio position and rejects stale windows", "[audio][captions]") {
+TEST_CASE("Caption agreement uses audio position and rejects stale windows",
+          "[audio][captions]") {
   caption_agreement_t state{};
   const caption_unit_t early[] = {{100, 300, " yes"}};
   const caption_unit_t late[] = {{600, 800, " yes"}};
@@ -46,7 +48,8 @@ TEST_CASE("Caption agreement uses audio position and rejects stale windows", "[a
   CHECK(caption_agreement_update(&state, late, 1, 1000, false).count == 1);
 }
 
-TEST_CASE("Caption agreement supports units without word spaces", "[audio][captions]") {
+TEST_CASE("Caption agreement supports units without word spaces",
+          "[audio][captions]") {
   caption_agreement_t state{};
   const caption_unit_t first[] = {{100, 250, "你好"}};
   const caption_unit_t second[] = {{115, 260, "你好"}, {270, 430, "世界"}};
@@ -56,10 +59,12 @@ TEST_CASE("Caption agreement supports units without word spaces", "[audio][capti
   CHECK(caption_agreement_update(&state, second, 2, 550, true).count == 1);
 }
 
-TEST_CASE("A retimed caption word does not reappear after commit", "[audio][captions]") {
+TEST_CASE("A retimed caption word does not reappear after commit",
+          "[audio][captions]") {
   caption_agreement_t state{};
   const caption_unit_t first[] = {{1170, 2000, " Americans!", "americans"}};
-  const caption_unit_t later[] = {{1510, 3000, " Americans...", "americans"}, {3290, 3650, " ask"}};
+  const caption_unit_t later[] = {{1510, 3000, " Americans...", "americans"},
+                                  {3290, 3650, " ask"}};
 
   REQUIRE(caption_agreement_update(&state, first, 1, 2700, true).count == 1);
   const auto result = caption_agreement_update(&state, later, 2, 3700, true);
@@ -67,7 +72,9 @@ TEST_CASE("A retimed caption word does not reappear after commit", "[audio][capt
   REQUIRE(result.count == 1);
 }
 
-TEST_CASE("Caption agreement preserves definite word repeats across a retimed boundary", "[audio][captions]") {
+TEST_CASE("Caption agreement preserves definite word repeats across a retimed "
+          "boundary",
+          "[audio][captions]") {
   const caption_unit_t first[] = {{620, 740, " fox"}};
   const caption_unit_t retimed[] = {{755, 850, " fox"}, {860, 990, " jumps"}};
   const caption_unit_t repeated[] = {{755, 850, " fox"}, {1020, 1160, " fox"}};
@@ -85,22 +92,33 @@ TEST_CASE("Caption agreement preserves definite word repeats across a retimed bo
   CHECK(result.count == 1);
 }
 
-TEST_CASE("Caption agreement aligns two committed words when their timings move together", "[audio][captions]") {
-  const caption_unit_t committed[] = {{1190, 1420, " over"}, {1420, 1590, " the"}};
+TEST_CASE("Caption agreement aligns two committed words when their timings "
+          "move together",
+          "[audio][captions]") {
+  const caption_unit_t committed[] = {{1190, 1420, " over"},
+                                      {1420, 1590, " the"}};
   const caption_unit_t shifted[] = {
-      {1440, 1740, " over"}, {1750, 1980, " the"}, {1980, 2290, " lazy"}, {2290, 2570, " dog."},
+      {1440, 1740, " over"},
+      {1750, 1980, " the"},
+      {1980, 2290, " lazy"},
+      {2290, 2570, " dog."},
   };
   caption_agreement_t state{};
-  REQUIRE(caption_agreement_update(&state, committed, 2, 2280, true).count == 2);
+  REQUIRE(caption_agreement_update(&state, committed, 2, 2280, true).count ==
+          2);
   auto result = caption_agreement_update(&state, shifted, 4, 2920, true);
   CHECK(result.first == 2);
   CHECK(result.count == 2);
 
   const caption_unit_t repeated[] = {
-      {1190, 1420, " over"}, {1420, 1590, " the"}, {1700, 1850, " over"}, {1850, 1960, " the"},
+      {1190, 1420, " over"},
+      {1420, 1590, " the"},
+      {1700, 1850, " over"},
+      {1850, 1960, " the"},
   };
   state = {};
-  REQUIRE(caption_agreement_update(&state, committed, 2, 1700, true).count == 2);
+  REQUIRE(caption_agreement_update(&state, committed, 2, 1700, true).count ==
+          2);
   result = caption_agreement_update(&state, repeated, 4, 2100, true);
   CHECK(result.first == 2);
   CHECK(result.count == 2);

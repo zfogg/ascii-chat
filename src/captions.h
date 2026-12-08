@@ -7,8 +7,10 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-/** Configure the worker with a local model. The model is loaded on first use. */
-bool native_captions_init(const char *model, const char *language, bool enabled);
+/** Configure the worker with a local model. The model is loaded on first use.
+ */
+bool native_captions_init(const char *model, const char *language,
+                          bool enabled);
 /** Stop and join the worker after the session's audio producers stop. */
 void native_captions_destroy(void);
 /** Toggle display and inference. Returns false if a model is unavailable. */

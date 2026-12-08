@@ -16,11 +16,15 @@ extern "C" {
 #define CAPTION_WINDOW_SAMPLES (6 * CAPTION_SAMPLE_RATE)
 
 /** Decode contiguous mono PCM into chronological units on the source clock. */
-typedef int (*caption_decode_fn)(void *context, const float *samples, size_t count, uint64_t start_ms, caption_unit_t units[CAPTION_MAX_UNITS]);
+typedef int (*caption_decode_fn)(void *context, const float *samples,
+                                 size_t count, uint64_t start_ms,
+                                 caption_unit_t units[CAPTION_MAX_UNITS]);
 /** Receive new stable units. The input expires when the callback returns. */
-typedef void (*caption_publish_fn)(void *context, const caption_unit_t *units, size_t count);
+typedef void (*caption_publish_fn)(void *context, const caption_unit_t *units,
+                                   size_t count);
 
-/** Allocate on the owning worker's heap and initialize with caption_stream_reset. */
+/** Allocate on the owning worker's heap and initialize with
+ * caption_stream_reset. */
 typedef struct {
   float ring[CAPTION_WINDOW_SAMPLES];
   float input[CAPTION_WINDOW_SAMPLES];
@@ -42,10 +46,14 @@ void caption_stream_reset(caption_stream_t *stream, uint64_t start_ms);
  * Accept exactly 20 ms of 16 kHz float mono PCM on the worker thread.
  * Set catch_up when newer audio is already queued to defer interim decodes.
  */
-void caption_stream_feed(caption_stream_t *stream, const float samples[CAPTION_FRAME_SAMPLES], bool catch_up, caption_decode_fn decode, caption_publish_fn publish, void *context);
+void caption_stream_feed(caption_stream_t *stream,
+                         const float samples[CAPTION_FRAME_SAMPLES],
+                         bool catch_up, caption_decode_fn decode,
+                         caption_publish_fn publish, void *context);
 
 /** Finish the pending phrase on EOF. Repeated calls are safe. */
-void caption_stream_finish(caption_stream_t *stream, caption_decode_fn decode, caption_publish_fn publish, void *context);
+void caption_stream_finish(caption_stream_t *stream, caption_decode_fn decode,
+                           caption_publish_fn publish, void *context);
 
 #ifdef __cplusplus
 }

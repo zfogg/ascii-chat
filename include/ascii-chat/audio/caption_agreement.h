@@ -46,14 +46,18 @@ typedef struct {
 /**
  * @brief Submit a decoder window and return the newly committed input range.
  *
- * Pass at most CAPTION_MAX_UNITS complete, NUL-terminated units in chronological
- * order. Times are absolute within one source generation. A nonfinal update
- * requires newer audio than the previous accepted window. A final decode may
- * reuse the latest audio endpoint to publish the remaining suffix. Reset the
- * state after seeks, discontinuities, or replacing a source. The returned
- * indices refer to the caller's units and are consumed before the next update.
+ * Pass at most CAPTION_MAX_UNITS complete, NUL-terminated units in
+ * chronological order. Times are absolute within one source generation. A
+ * nonfinal update requires newer audio than the previous accepted window. A
+ * final decode may reuse the latest audio endpoint to publish the remaining
+ * suffix. Reset the state after seeks, discontinuities, or replacing a source.
+ * The returned indices refer to the caller's units and are consumed before the
+ * next update.
  */
-caption_range_t caption_agreement_update(caption_agreement_t *state, const caption_unit_t *units, size_t count, uint64_t audio_end_ms, bool final);
+caption_range_t caption_agreement_update(caption_agreement_t *state,
+                                         const caption_unit_t *units,
+                                         size_t count, uint64_t audio_end_ms,
+                                         bool final);
 
 #ifdef __cplusplus
 }

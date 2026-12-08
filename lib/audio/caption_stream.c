@@ -12,11 +12,15 @@
 #define CAPTION_PREROLL_SAMPLES (CAPTION_SAMPLE_RATE * 160 / 1000)
 #define CAPTION_SPEECH_POWER 0.000025f
 
-static uint64_t source_time_ms(const caption_stream_t *stream, uint64_t sample) {
+static uint64_t source_time_ms(const caption_stream_t *stream,
+                               uint64_t sample) {
   return stream->origin_ms + sample / (CAPTION_SAMPLE_RATE / 1000);
 }
 
-static void caption_stream_decode(caption_stream_t *stream, caption_decode_fn decode, caption_publish_fn publish, void *context, bool final) {
+static void caption_stream_decode(caption_stream_t *stream,
+                                  caption_decode_fn decode,
+                                  caption_publish_fn publish, void *context,
+                                  bool final) {
   uint64_t start = stream->utterance_start;
   if (stream->samples_seen - start > CAPTION_WINDOW_SAMPLES)
     start = stream->samples_seen - CAPTION_WINDOW_SAMPLES;
@@ -28,10 +32,13 @@ static void caption_stream_decode(caption_stream_t *stream, caption_decode_fn de
   memcpy(stream->input, stream->ring + offset, first * sizeof(float));
   memcpy(stream->input + first, stream->ring, (count - first) * sizeof(float));
 
-  int decoded = decode(context, stream->input, count, source_time_ms(stream, start), stream->units);
+  int decoded = decode(context, stream->input, count,
+                       source_time_ms(stream, start), stream->units);
   if (decoded < 0 || decoded > CAPTION_MAX_UNITS)
     return;
-  caption_range_t committed = caption_agreement_update(&stream->agreement, stream->units, (size_t)decoded, source_time_ms(stream, stream->samples_seen), final);
+  caption_range_t committed = caption_agreement_update(
+      &stream->agreement, stream->units, (size_t)decoded,
+      source_time_ms(stream, stream->samples_seen), final);
   if (committed.count > 0)
     publish(context, stream->units + committed.first, committed.count);
 }
@@ -47,7 +54,8 @@ void caption_stream_reset(caption_stream_t *stream, uint64_t start_ms) {
   stream->speaking = false;
 }
 
-void caption_stream_finish(caption_stream_t *stream, caption_decode_fn decode, caption_publish_fn publish, void *context) {
+void caption_stream_finish(caption_stream_t *stream, caption_decode_fn decode,
+                           caption_publish_fn publish, void *context) {
   if (!stream->speaking)
     return;
   caption_stream_decode(stream, decode, publish, context, true);
@@ -56,7 +64,10 @@ void caption_stream_finish(caption_stream_t *stream, caption_decode_fn decode, c
   stream->agreement.pending_count = 0;
 }
 
-void caption_stream_feed(caption_stream_t *stream, const float samples[CAPTION_FRAME_SAMPLES], bool catch_up, caption_decode_fn decode, caption_publish_fn publish, void *context) {
+void caption_stream_feed(caption_stream_t *stream,
+                         const float samples[CAPTION_FRAME_SAMPLES],
+                         bool catch_up, caption_decode_fn decode,
+                         caption_publish_fn publish, void *context) {
   const uint64_t frame_start = stream->samples_seen;
   const size_t offset = (size_t)(frame_start % CAPTION_WINDOW_SAMPLES);
   memcpy(stream->ring + offset, samples, CAPTION_FRAME_SAMPLES * sizeof(float));
@@ -71,7 +82,9 @@ void caption_stream_feed(caption_stream_t *stream, const float samples[CAPTION_F
     stream->last_speech = stream->samples_seen;
     if (!stream->speaking) {
       const uint64_t preroll = frame_start - stream->preceding_end;
-      stream->utterance_start = frame_start - (preroll < CAPTION_PREROLL_SAMPLES ? preroll : CAPTION_PREROLL_SAMPLES);
+      stream->utterance_start = frame_start - (preroll < CAPTION_PREROLL_SAMPLES
+                                                   ? preroll
+                                                   : CAPTION_PREROLL_SAMPLES);
       stream->next_decode = frame_start + CAPTION_FIRST_DECODE_SAMPLES;
       stream->speaking = true;
     }

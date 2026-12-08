@@ -368,13 +368,15 @@ double ffmpeg_decoder_get_video_fps(ffmpeg_decoder_t *decoder) {
 
 // clang-format on
 
-bool ffmpeg_decoder_select_subtitles(ffmpeg_decoder_t *decoder, const char *language) {
+bool ffmpeg_decoder_select_subtitles(ffmpeg_decoder_t *decoder,
+                                     const char *language) {
   (void)decoder;
   (void)language;
   return false;
 }
 
-bool ffmpeg_decoder_video_subtitle(ffmpeg_decoder_t *decoder, char *text, size_t capacity) {
+bool ffmpeg_decoder_video_subtitle(ffmpeg_decoder_t *decoder, char *text,
+                                   size_t capacity) {
   (void)decoder;
   if (capacity) {
     text[0] = '\0';
@@ -382,9 +384,11 @@ bool ffmpeg_decoder_video_subtitle(ffmpeg_decoder_t *decoder, char *text, size_t
   return false;
 }
 
-bool ffmpeg_decoder_select_remote_subtitles(ffmpeg_decoder_t *decoder, const char *url,
-                                            const char *format, const char *headers,
-                                            const char *cookies, const char *proxy) {
+bool ffmpeg_decoder_select_remote_subtitles(ffmpeg_decoder_t *decoder,
+                                            const char *url, const char *format,
+                                            const char *headers,
+                                            const char *cookies,
+                                            const char *proxy) {
   (void)decoder;
   (void)url;
   (void)format;

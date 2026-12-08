@@ -16,29 +16,28 @@ set(CMAKE_SYSTEM_PROCESSOR wasm32)
 asciichat_add_bundled_whisper()
 
 add_executable(
-  caption-web
-  binding.c
-  "${ROOT}/lib/audio/caption_agreement.c"
-  "${ROOT}/lib/audio/caption_stream.c"
-  "${ROOT}/lib/audio/caption_whisper.c"
+  caption-web binding.c "${ROOT}/lib/audio/caption_agreement.c"
+  "${ROOT}/lib/audio/caption_stream.c" "${ROOT}/lib/audio/caption_whisper.c"
   "${ROOT}/deps/ascii-chat-deps/utf8proc/utf8proc.c")
 target_include_directories(caption-web PRIVATE "${ROOT}/include" "${ROOT}/deps")
 target_compile_definitions(caption-web PRIVATE UTF8PROC_STATIC)
 target_link_libraries(caption-web PRIVATE whisper)
 set_target_properties(
-  caption-web PROPERTIES SUFFIX ".mjs"
-                         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+  caption-web
+  PROPERTIES SUFFIX ".mjs" RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
 target_link_options(
-  caption-web PRIVATE
-  --no-entry
-  -pthread
-  -msimd128
-  -sALLOW_MEMORY_GROWTH=1
-  -sINITIAL_MEMORY=67108864
-  -sMAXIMUM_MEMORY=1073741824
-  -sPTHREAD_POOL_SIZE=3
-  -sMODULARIZE=1
-  -sEXPORT_ES6=1
-  "-sENVIRONMENT=worker,node"
-  "-sEXPORTED_FUNCTIONS=['_malloc','_free']"
-  "-sEXPORTED_RUNTIME_METHODS=['HEAPU8','HEAPF32','UTF8ToString','stringToUTF8']")
+  caption-web
+  PRIVATE
+    --no-entry
+    -pthread
+    -msimd128
+    -sALLOW_MEMORY_GROWTH=1
+    -sINITIAL_MEMORY=67108864
+    -sMAXIMUM_MEMORY=1073741824
+    -sPTHREAD_POOL_SIZE=3
+    -sMODULARIZE=1
+    -sEXPORT_ES6=1
+    "-sENVIRONMENT=worker,node"
+    "-sEXPORTED_FUNCTIONS=['_malloc','_free']"
+    "-sEXPORTED_RUNTIME_METHODS=['HEAPU8','HEAPF32','UTF8ToString','stringToUTF8']"
+)

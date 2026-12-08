@@ -596,7 +596,7 @@ static void *audio_capture_thread_func(void *arg) {
   // Keep each burst below the server's per-listener queue capacity. Large
   // capture batches make the mixer discard speech even on a fast connection.
 #define CAPTURE_BATCH_FRAMES 2
-#define BATCH_TIMEOUT_NS \
+#define BATCH_TIMEOUT_NS                                                       \
   (CAPTURE_BATCH_FRAMES * CLIENT_AUDIO_PIPELINE_FRAME_MS * NS_PER_MS_INT)
   uint8_t batch_buffer[CAPTURE_BATCH_FRAMES * OPUS_MAX_PACKET_SIZE];
   uint16_t batch_frame_sizes[CAPTURE_BATCH_FRAMES];
@@ -843,8 +843,8 @@ static void *audio_capture_thread_func(void *arg) {
           int queue_result =
               audio_queue_packet(connection, batch_buffer, batch_total_size,
                                  batch_frame_sizes, batch_frame_count);
-          double queue_time_ns =
-              (double)time_elapsed_ns(audio_queue_packet_start_ns, time_get_ns());
+          double queue_time_ns = (double)time_elapsed_ns(
+              audio_queue_packet_start_ns, time_get_ns());
 
           total_queue_ns += queue_time_ns;
           if (queue_time_ns > max_queue_ns)
