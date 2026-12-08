@@ -121,7 +121,7 @@ export function MirrorPage() {
     firstFrameTimeRef,
   } = optionsManager;
 
-  const captions = useCaptions();
+  const captions = useCaptions("mirror");
   const mediaAudio = useMediaAudio(() => ({
     localOnly: true,
     onError: (cause) => setError(cause.message),

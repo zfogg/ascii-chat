@@ -39,7 +39,6 @@ const char *utf8_script(uint32_t codepoint) {
   return "Unknown";
 }
 
-#if !defined(ASCIICHAT_UTF8_SCRIPT_ONLY)
 #include "ascii-chat/asciichat_errno.h"
 #include "ascii-chat/common/error_codes.h"
 #include <ascii-chat-deps/utf8proc/utf8proc.h>
@@ -358,7 +357,5 @@ void utf8_write_lowercase(FILE *output, const char *text) {
     }
   }
 }
-
-#endif
 
 /** @} */

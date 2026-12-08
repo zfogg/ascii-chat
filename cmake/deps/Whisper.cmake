@@ -29,6 +29,10 @@ function(asciichat_add_bundled_whisper)
   set(GGML_OPENMP OFF)
   set(GGML_NATIVE OFF)
   set(GGML_METAL OFF)
+  if(EMSCRIPTEN)
+    # GGML selects its SIMD quantization kernels from the target processor.
+    set(CMAKE_SYSTEM_PROCESSOR wasm32)
+  endif()
   # Release binaries also run on x86 systems without AVX.
   set(GGML_SSE42 OFF)
   set(GGML_AVX OFF)

@@ -1,11 +1,11 @@
-import { getWasmAssetUrl } from "@ascii-chat/shared/wasm";
+import type { ClientLikeKind } from "@ascii-chat/shared/wasm";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CaptionSession } from "../captions/CaptionSession";
 
 const browserLanguage = globalThis.navigator?.language.toLowerCase().split("-")[0] ?? "";
 const locale = /^[a-z]{2,3}$/.test(browserLanguage) ? browserLanguage : "auto";
 
-export function useCaptions() {
+export function useCaptions(kind: ClientLikeKind) {
   const current = useRef<CaptionSession | null>(null);
   const [language, setLanguage] = useState(locale);
   const authoredActive = useRef(false);
@@ -45,7 +45,7 @@ export function useCaptions() {
     queueMicrotask(() => {
       if (!open) return;
       try {
-        current.current = new CaptionSession(getWasmAssetUrl("caption-web.mjs"), language, {
+        current.current = new CaptionSession(kind, language, {
           text: setText,
           ready: () => setStatus("Listening"),
           error: fail,
@@ -58,7 +58,7 @@ export function useCaptions() {
       open = false;
       stop();
     };
-  }, [authored, enabled, language, fail, stop]);
+  }, [authored, enabled, kind, language, fail, stop]);
 
   const push = useCallback((samples: Float32Array, channels: number, rate: number) => {
     current.current?.push(samples, channels, rate);

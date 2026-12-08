@@ -77,10 +77,6 @@ if(NOT ASCIICHAT_DEPS_CACHE_ROOT)
       CACHE PATH "Dependency cache root" FORCE)
 endif()
 
-if(EMSCRIPTEN)
-  add_subdirectory(captions EXCLUDE_FROM_ALL)
-endif()
-
 # Standalone and parent-driven builds use the repository dependency cache.
 if(NOT WEB_DEPS_CACHE_DIR
    OR WEB_DEPS_CACHE_DIR MATCHES "[/\\\\]_deps[/\\\\]legacy[/\\\\]")
@@ -636,9 +632,24 @@ target_link_libraries(
 # Apply sanitizers
 apply_sanitizers_to_target(client-web)
 
-# Embind is the JavaScript API. FS and the current heap view are retained for
-# key-file loading and detecting input arrays that alias growable WASM memory.
-set(EXPORTED_RUNTIME_METHODS_CSV "HEAPU8,FS")
+# Both site modules expose the same caption API. The caption worker can create
+# its own instance of either module without initializing video or networking.
+include(${_cmake_dir}/deps/Whisper.cmake)
+asciichat_add_bundled_whisper()
+foreach(_caption_target IN ITEMS mirror-web client-web)
+  target_sources(
+    ${_caption_target}
+    PRIVATE
+      ${CMAKE_CURRENT_SOURCE_DIR}/bindings/captions.c
+      ${LIB_ROOT}/audio/caption_agreement.c ${LIB_ROOT}/audio/caption_stream.c
+      ${LIB_ROOT}/audio/caption_whisper.c)
+  target_link_libraries(${_caption_target} PRIVATE whisper)
+endforeach()
+
+# Embind is the JavaScript API. The caption worker also uses the current heap
+# views and UTF-8 helpers to move model weights, PCM, and text across the
+# boundary.
+set(EXPORTED_RUNTIME_METHODS_CSV "HEAPU8,FS,HEAPF32,UTF8ToString,stringToUTF8")
 
 # Emscripten's threaded modules contain passive TLS initialization segments.
 # Pack their zero ranges into memory.fill operations rather than embedding
@@ -668,12 +679,12 @@ target_link_options(
     -sMODULARIZE=1
     -sEXPORT_ES6=1
     "-sEXPORT_NAME=MirrorModule"
-    "-sEXPORTED_FUNCTIONS=[]"
+    "-sEXPORTED_FUNCTIONS=['_malloc','_free']"
     "-sEXPORTED_RUNTIME_METHODS=${EXPORTED_RUNTIME_METHODS_CSV}"
     -sENVIRONMENT=web,worker
     -sALLOW_MEMORY_GROWTH=1
     -sINITIAL_MEMORY=32MB
-    -sMAXIMUM_MEMORY=128MB
+    -sMAXIMUM_MEMORY=1GB
     -sSTACK_SIZE=2097152
     -sUSE_WEBGL2=1
     -sFULL_ES2=1
@@ -695,12 +706,12 @@ target_link_options(
     -sMODULARIZE=1
     -sEXPORT_ES6=1
     "-sEXPORT_NAME=ClientModule"
-    "-sEXPORTED_FUNCTIONS=[]"
+    "-sEXPORTED_FUNCTIONS=['_malloc','_free']"
     "-sEXPORTED_RUNTIME_METHODS=${EXPORTED_RUNTIME_METHODS_CSV}"
     -sENVIRONMENT=web,worker
     -sALLOW_MEMORY_GROWTH=1
     -sINITIAL_MEMORY=32MB
-    -sMAXIMUM_MEMORY=256MB
+    -sMAXIMUM_MEMORY=1GB
     -sSTACK_SIZE=2097152
     -sUSE_WEBGL2=1
     -sFULL_ES2=1

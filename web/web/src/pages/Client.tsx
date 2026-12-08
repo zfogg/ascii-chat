@@ -232,7 +232,7 @@ export function ClientPage({
   const [connecting, setConnecting] = useState(requestedConnection);
   const settingsRef = useRef<BinarySettingsConfig>(DEFAULT_SETTINGS);
   const audioStreamStartedRef = useRef(false);
-  const captions = useCaptions();
+  const captions = useCaptions("client");
   const mediaAudio = useMediaAudio(() => ({
     onError: (error) => {
       setError(error.message);

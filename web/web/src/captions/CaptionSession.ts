@@ -1,3 +1,4 @@
+import type { ClientLikeKind } from "@ascii-chat/shared/wasm";
 import type { CaptionReply, CaptionRequest } from "./caption.worker";
 import { captionBacklogSeconds } from "./CaptionAudio";
 
@@ -19,7 +20,7 @@ export class CaptionSession {
   private textBeforeGap = "";
 
   constructor(
-    asset: string,
+    kind: ClientLikeKind,
     language: string,
     private callbacks: { text(value: string): void; ready(): void; error(message: string): void },
   ) {
@@ -46,7 +47,7 @@ export class CaptionSession {
       }
     };
     this.worker.onerror = (event) => this.callbacks.error(event.message || "Could not start captions");
-    this.send({ type: "load", asset, language });
+    this.send({ type: "load", kind, language });
   }
 
   private send(request: CaptionRequest) {

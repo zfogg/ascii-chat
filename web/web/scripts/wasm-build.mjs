@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 import { execFileSync } from "node:child_process";
 import console from "node:console";
 import { createHash } from "node:crypto";
@@ -16,21 +17,19 @@ if (stagingRelease && (!releaseBuild || !releaseStage)) {
 }
 const output = stagingRelease ? resolve(releaseStage) : resolve(app, "src/wasm/dist");
 const publicOutput = resolve(app, "public/wasm");
-const coreFiles = ["mirror.js", "mirror.wasm", "client.js", "client.wasm"];
-const captionFiles = ["caption-web.mjs", "caption-web.wasm"];
-function artifactFiles(has) {
-  const included = captionFiles.filter(has);
-  if (included.length !== 0 && included.length !== captionFiles.length) {
-    throw new Error("Caption WASM requires both the JavaScript loader and the WASM module.");
-  }
-  return [...coreFiles, ...included];
-}
-let files = coreFiles;
+const files = ["mirror.js", "mirror.wasm", "client.js", "client.wasm"];
 const releaseBase = "https://github.com/zfogg/ascii-chat/releases/download/build-tools";
 const typeOutput = resolve(repo, "web/packages/shared/src/wasm/generated");
 const types = ["mirror-bindings.d.ts", "client-bindings.d.ts"];
 const removedFiles = ["face-follow.js", "face-follow.wasm"];
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const requiredCaptionExports = [
+  "_caption_begin",
+  "_caption_feed",
+  "_caption_finish",
+  "_caption_reset",
+  "_caption_text",
+];
 const requiredExports = {
   mirror: ["AsciiRendererBinding", "MirrorFrameBinding"],
   client: [
@@ -41,7 +40,15 @@ const requiredExports = {
     "AudioSessionBinding",
   ],
 };
+function validateCaptionExports(kind, source) {
+  for (const name of requiredCaptionExports) {
+    if (!source.includes(name)) {
+      throw new Error(`WASM ${kind} artifact does not export ${name}`);
+    }
+  }
+}
 function validateArtifactExports(kind, artifact, declaration) {
+  validateCaptionExports(kind, readFileSync(artifact, "utf8"));
   const source = readFileSync(declaration ?? artifact, "utf8");
   for (const name of requiredExports[kind]) {
     if (!source.includes(name)) {
@@ -191,7 +198,7 @@ function sourceHash() {
         continue;
       }
       if (entry.isDirectory()) walk(path);
-      else if (/\.(c|cpp|h|cmake|txt|in)$/.test(entry.name)) {
+      else if (/\.(c|cpp|h|cmake|txt|in|inc)$/.test(entry.name)) {
         digest.update(relative(repo, path).replaceAll("\\", "/"));
         digest.update(readFileSync(path, "utf8").replaceAll("\r\n", "\n"));
       }
@@ -237,6 +244,9 @@ function verifyPrebuilt(manifest, readArtifact) {
       throw new Error(`WASM artifact mismatch: ${file}`);
     }
   }
+  for (const kind of ["mirror", "client"]) {
+    validateCaptionExports(kind, readArtifact(`${kind}.js`).toString("utf8"));
+  }
   for (const file of types) {
     if (
       manifest.types?.[file] !== hash(readFileSync(resolve(typeOutput, file)))
@@ -252,15 +262,14 @@ const preparingOnVercel = mode === "--prepare" && process.env.VERCEL === "1";
 const useCheckedInBundle = preparingOnVercel && existsSync(manifestPath);
 if (mode === "--download-release" || (preparingOnVercel && !useCheckedInBundle)) {
   async function download(file) {
-    const response = await fetch(`${releaseBase}/ascii-chat-web-${file}`, {
-      signal: AbortSignal.timeout(60_000),
+    const response = await globalThis.fetch(`${releaseBase}/ascii-chat-web-${file}`, {
+      signal: globalThis.AbortSignal.timeout(60_000),
     });
     if (!response.ok) throw new Error(`Downloading ${file} failed: HTTP ${response.status}`);
     return Buffer.from(await response.arrayBuffer());
   }
   const manifest = await download("manifest.json");
   const metadata = JSON.parse(manifest.toString("utf8"));
-  files = artifactFiles((file) => Object.hasOwn(metadata.files, file));
   const artifacts = new Map(await Promise.all(files.map(async (file) => [file, await download(file)])));
   verifyPrebuilt(metadata, (file) => artifacts.get(file));
   mkdirSync(output, { recursive: true });
@@ -274,7 +283,6 @@ if (mode === "--download-release" || (preparingOnVercel && !useCheckedInBundle))
     throw new Error("Prebuilt WASM requires a manifest from a successful WASM build.");
   }
   const metadata = JSON.parse(readFileSync(manifestPath, "utf8"));
-  files = artifactFiles((file) => Object.hasOwn(metadata.files, file));
   verifyPrebuilt(metadata, (file) => readFileSync(resolve(output, file)));
 } else {
   const artifactDirectory = stagingRelease ? releaseBuild : process.env.ASCII_CHAT_WASM_ARTIFACT_DIR;
@@ -282,7 +290,7 @@ if (mode === "--download-release" || (preparingOnVercel && !useCheckedInBundle))
   if (!artifactDirectory) {
     execFileSync(
       "cmake",
-      ["--build", build, "--target", "mirror-web", "client-web", "caption-web"],
+      ["--build", build, "--target", "mirror-web", "client-web"],
       {
         stdio: "inherit",
       },
@@ -293,14 +301,13 @@ if (mode === "--download-release" || (preparingOnVercel && !useCheckedInBundle))
     : existsSync(resolve(build, "client.wasm"))
     ? build
     : resolve(build, "web");
-  files = artifactFiles((file) => existsSync(resolve(source, file)));
   const protocolVersion = readWasmProtocolVersion(source);
   mkdirSync(output, { recursive: true });
   for (const file of files) {
     copyArtifact(resolve(source, file), resolve(output, file));
   }
   for (const file of files.filter((name) => name.endsWith(".wasm"))) {
-    if (!WebAssembly.validate(readFileSync(resolve(output, file)))) {
+    if (!globalThis.WebAssembly.validate(readFileSync(resolve(output, file)))) {
       throw new Error(`Invalid WebAssembly module: ${file}`);
     }
   }
@@ -346,7 +353,7 @@ if (mode === "--download-release" || (preparingOnVercel && !useCheckedInBundle))
             codecs: ["raw", "h264", "hevc", "opus"],
             transports: ["webrtc", "webtransport", "websocket"],
             rendererModes: ["luminance", "glyph"],
-            features: { stabilization: true, renderer: true, opus: true },
+            features: { stabilization: true, renderer: true, opus: true, captions: true },
           },
           client: {
             module: "client",
@@ -354,7 +361,7 @@ if (mode === "--download-release" || (preparingOnVercel && !useCheckedInBundle))
             codecs: ["raw", "h264", "hevc", "opus"],
             transports: ["webrtc", "webtransport", "websocket"],
             rendererModes: [],
-            features: { stabilization: false, renderer: false, opus: true },
+            features: { stabilization: false, renderer: false, opus: true, captions: true },
           },
         },
         files: Object.fromEntries(

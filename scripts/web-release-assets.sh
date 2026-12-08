@@ -5,7 +5,6 @@ readonly repo=zfogg/ascii-chat tag=build-tools release_id=267457303
 readonly release_url="https://github.com/$repo/releases/tag/$tag"
 readonly -a names=(ascii-chat-web-mirror.js ascii-chat-web-mirror.wasm
 	ascii-chat-web-client.js ascii-chat-web-client.wasm
-	ascii-chat-web-caption-web.mjs ascii-chat-web-caption-web.wasm
 	ascii-chat-web-manifest.json)
 
 usage() {
@@ -16,7 +15,7 @@ Usage:
   $0 --update [--cmake-args 'DEFINITIONS'] [--build-dir DIR]
 
 Install once into $release_url (the full GitHub URL is accepted).
-Update skips identical assets and can add the caption module to an existing set.
+Update skips identical assets.
 The Release build directory defaults to build_release, relative to the repo root.
 Pass quoted CMake -D definitions via --cmake-args.
 EOF
@@ -96,7 +95,7 @@ for name in "${names[@]}"; do
 	entry=$(awk -F '\t' -v name="$name" '$1 == name' <<<"$initial")
 	if [[ $mode == install ]]; then
 		[[ -z $entry ]] || die "$name already exists; install requires an unused asset set"
-	elif [[ -n $entry || $name != ascii-chat-web-caption-web.* ]]; then
+	else
 		[[ $(cut -f3 <<<"$entry") == uploaded ]] || die "$name is missing or incomplete; update requires every asset"
 	fi
 done
@@ -105,7 +104,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 cmake --preset release -B "$build_dir" "${cmake_args[@]}" -DBUILD_WEB=ON
 tr -d '\r' <"$build_dir/web/CMakeCache.txt" | grep -x 'CMAKE_BUILD_TYPE:STRING=Release' >/dev/null ||
 	die "$build_dir/web must be configured as Release"
-cmake --build "$build_dir" --target mirror-web client-web caption-web
+cmake --build "$build_dir" --target mirror-web client-web
 
 stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT

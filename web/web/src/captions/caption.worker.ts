@@ -1,3 +1,4 @@
+import { type ClientLikeKind, createWasmModule } from "@ascii-chat/shared/wasm";
 import { CaptionAudio, captionBatch } from "./CaptionAudio";
 import { loadCaptionWeights } from "./model";
 
@@ -16,7 +17,7 @@ type CaptionModule = {
 };
 
 export type CaptionRequest =
-  | { type: "load"; asset: string; language: string }
+  | { type: "load"; kind: ClientLikeKind; language: string }
   | { type: "audio"; epoch: number; samples: Float32Array; channels: number; rate: number; reset: boolean }
   | { type: "finish"; epoch: number };
 
@@ -36,20 +37,18 @@ let revision: number | undefined;
 let lastEpoch: number | undefined;
 let loading = false;
 
-async function load(asset: string, language: string) {
+async function load(kind: ClientLikeKind, language: string) {
   if (!globalThis.crossOriginIsolated) throw new Error("This session cannot run threaded captions");
   const abort = new AbortController();
-  const url = new URL(asset, self.location.href);
-  const [loader, weights] = await Promise.all([
-    import(/* @vite-ignore */ url.href) as Promise<{
-      default(options: { locateFile(name: string): string }): Promise<CaptionModule>;
-    }>,
+  const cores = navigator.hardwareConcurrency || 2;
+  const threads = cores >= 6 ? 3 : Math.min(2, Math.max(1, cores - 1));
+  const [engine, weights] = await Promise.all([
+    createWasmModule<CaptionModule>(kind, { pthreadPoolSize: threads - 1 }),
     loadCaptionWeights(abort.signal),
   ]).catch((error: unknown) => {
     abort.abort();
     throw error;
   });
-  const engine = await loader.default({ locateFile: (name) => new URL(name, url).href });
   // Allocate both staging blocks before taking a heap view, which can change on memory growth.
   const staged = engine._malloc(weights.byteLength);
   const lang = engine._malloc(32);
@@ -59,8 +58,6 @@ async function load(asset: string, language: string) {
     }
     engine.HEAPU8.set(new Uint8Array(weights), staged);
     engine.stringToUTF8(language, lang, 32);
-    const cores = navigator.hardwareConcurrency || 2;
-    const threads = cores >= 6 ? 3 : Math.min(2, Math.max(1, cores - 1));
     if (engine._caption_begin(staged, weights.byteLength, lang, threads) !== 0) {
       throw new Error("Could not initialize the caption model");
     }
@@ -78,7 +75,7 @@ worker.onmessage = ({ data }) => {
   if (data.type === "load") {
     if (loading) return;
     loading = true;
-    void load(data.asset, data.language).catch((error: unknown) => {
+    void load(data.kind, data.language).catch((error: unknown) => {
       worker.postMessage({ type: "error", message: error instanceof Error ? error.message : "Captions failed" });
     });
     return;

@@ -145,9 +145,11 @@
  *
  * @section live_captions_browser Browser and WebAssembly
  *
- * The browser lazy-loads a dedicated whisper.cpp and ggml WASM module in
- * a Web Worker. On first use it fetches the multilingual tiny-q5_1 weights
- * from a pinned Hugging Face revision, verifies their size and SHA-256
+ * The mirror and client WASM modules both include whisper.cpp. When speech
+ * captions are enabled, a Web Worker creates an instance of the current
+ * mode's module to keep inference off the UI thread. On first use it fetches
+ * the multilingual tiny-q5_1 weights from a pinned Hugging Face revision,
+ * verifies their size and SHA-256
  * digest, and caches the verified bytes in browser storage. Choose
  * Browser language to use the browser locale or Detect language to
  * transcribe the language heard in the audio.
@@ -162,7 +164,7 @@
  * mirror from the browser media audio tap. Browser mirror uses matching
  * text tracks exposed by the browser or extracted as WebVTT by its existing
  * FFmpeg worker. When a matching track is ready, the page follows its
- * timed cues without loading the Whisper module or model. The caption
+ * timed cues without starting the inference worker or loading the model. The caption
  * worker requires a cross-origin-isolated browser context to use shared
  * memory. It uses up to three inference threads, based on the number of
  * logical CPU cores reported by the browser.
