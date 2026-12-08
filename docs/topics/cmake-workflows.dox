@@ -44,14 +44,13 @@
  * `ASCII_CHAT_QUESTION_PROMPT_RESPONSE=y` for each generator invocation so
  * existing generated scripts can be overwritten during unattended builds.
  *
- * The native build generates the server's packet dispatch include before
- * compiling the server. Edit the ordered packet and handler pairs in
- * `lib/network/packet/gen_dispatch.config.json` and build normally. The
- * build reruns the host generator when the mapping or packet enum changes.
- * Both dispatch headers expose the full packet enum from
- * include/ascii-chat/network/packet/types.h.
- * Editors can use the checked-in `include/ascii-chat/network/packet/server_dispatch.h`
- * before a build. Compilation and the Development package use the generated
+ * Define packet IDs and handler routes together in
+ * `include/ascii-chat/network/packet/types.h`. The native build uses
+ * `lib/network/packet/gen_dispatch.config.json` to generate the legacy server
+ * lookup from that registry. CMake regenerates it when the registry or config
+ * changes. clangd can use the checked-in
+ * `include/ascii-chat/network/packet/server_dispatch.h` before generation.
+ * Compilation and the Development package use the generated
  * header from the build directory. With clangd, use the compile_commands.json
  * generated for the checkout you have open.
  * Run `asciichat-dispatch-table --config FILE` to inspect the generated C.

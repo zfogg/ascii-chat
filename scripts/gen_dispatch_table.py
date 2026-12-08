@@ -18,14 +18,32 @@ from pathlib import Path
 from typing import Optional
 
 
+def read_packet_header(header_path: Path) -> str:
+    content = header_path.read_text(encoding="utf-8")
+    if header_path.name == "packet.h" and '#include "types.h"' in content:
+        content = header_path.with_name("types.h").read_text(encoding="utf-8")
+    return content
+
+
+def registry_rows(content: str) -> list[tuple[str, str, str]]:
+    return re.findall(
+        r"\bX\(\s*(PACKET_TYPE_\w+)\s*,\s*(0x[0-9A-Fa-f]+|\d+)\s*,\s*(\w+)\s*,",
+        content.replace("\\\n", ""),
+    )
+
+
 def parse_enum_values(
     header_path: Path, enum_prefix: str = "PACKET_TYPE_"
 ) -> dict[str, int]:
     """Parse enum values from a C header file."""
-    content = header_path.read_text(encoding="utf-8")
-    # Keep accepting the umbrella packet header used by older invocations.
-    if header_path.name == "packet.h" and '#include "types.h"' in content:
-        content = header_path.with_name("types.h").read_text(encoding="utf-8")
+    content = read_packet_header(header_path)
+    rows = registry_rows(content)
+    if rows:
+        return {
+            name: int(number, 0)
+            for name, number, _ in rows
+            if name.startswith(enum_prefix)
+        }
 
     # Match enum definitions like: PACKET_TYPE_FOO = 123,
     # Also handles hex values and expressions
@@ -246,7 +264,18 @@ def main():
                 raise ValueError("expected a JSON object")
             if "header" in config:
                 args.header = args.config.parent / config["header"]
-            if "entries" in config:
+            if "routes" in config:
+                if config["routes"] != "legacy" or "entries" in config:
+                    raise ValueError("routes must be legacy and used without entries")
+                if args.header is None:
+                    raise ValueError("the registry header is required")
+                rows = registry_rows(read_packet_header(args.header))
+                handlers = [
+                    (name, handler) for name, _, handler in rows if handler != "NULL"
+                ]
+                args.types = ",".join(name for name, _ in handlers)
+                args.handlers = ",".join(handler for _, handler in handlers)
+            elif "entries" in config:
                 args.types = ",".join(entry["packet"] for entry in config["entries"])
                 args.handlers = ",".join(
                     entry["handler"] for entry in config["entries"]

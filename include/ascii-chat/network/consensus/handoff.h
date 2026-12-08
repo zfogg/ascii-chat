@@ -10,6 +10,7 @@
 
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/sizes.h>
+#include <ascii-chat/network/packet/types.h>
 #pragma once
 
 #include <ascii-chat/network/consensus/election.h>
@@ -20,7 +21,7 @@ extern "C" {
 
 /* Versioned control frames. Integer fields are explicitly encoded, never cast
  * from transport buffers. All deadlines belong to the receiver's clock. */
-#define CONSENSUS_HANDOFF_PACKET 6090
+#define CONSENSUS_HANDOFF_PACKET PACKET_TYPE_CONSENSUS_HANDOFF
 #define CONSENSUS_HANDOFF_VERSION 1
 #define CONSENSUS_HANDOFF_HEADER 64
 #define CONSENSUS_HANDOFF_PROBE_BYTES 65536
