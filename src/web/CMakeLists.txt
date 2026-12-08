@@ -333,7 +333,6 @@ set(LIB_SRC_COMMON
     ${LIB_ROOT}/util/flow_control.c
     ${LIB_ROOT}/util/string.c
     ${LIB_ROOT}/util/utf8.c
-    ${LIB_ROOT}/util/utf8_script.c
     ${LIB_ROOT}/util/display.c
     ${LIB_ROOT}/util/env.c
     ${LIB_ROOT}/util/pcre2.c

@@ -21,8 +21,12 @@ add_executable(
   "${ROOT}/lib/audio/caption_agreement.c"
   "${ROOT}/lib/audio/caption_stream.c"
   "${ROOT}/lib/audio/caption_whisper.c"
-  "${ROOT}/lib/util/utf8_script.c"
+  "${ROOT}/lib/util/utf8.c"
   "${ROOT}/deps/ascii-chat-deps/utf8proc/utf8proc.c")
+# The standalone worker uses script lookup without the terminal/runtime APIs.
+set_source_files_properties(
+  "${ROOT}/lib/util/utf8.c"
+  PROPERTIES COMPILE_DEFINITIONS ASCIICHAT_UTF8_SCRIPT_ONLY)
 target_include_directories(caption-web PRIVATE "${ROOT}/include" "${ROOT}/deps")
 target_compile_definitions(caption-web PRIVATE UTF8PROC_STATIC)
 target_link_libraries(caption-web PRIVATE whisper)

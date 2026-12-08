@@ -12,10 +12,37 @@
  * @{
  */
 
+#include <ascii-chat/util/utf8.h>
+
+static const struct {
+  uint32_t first;
+  uint32_t last;
+  const char *script;
+} utf8_script_ranges[] = {
+#include "unicode_script_data.inc"
+};
+
+const char *utf8_script(uint32_t codepoint) {
+  size_t first = 0;
+  size_t last = sizeof(utf8_script_ranges) / sizeof(utf8_script_ranges[0]);
+
+  while (first < last) {
+    const size_t middle = first + (last - first) / 2;
+    if (codepoint < utf8_script_ranges[middle].first)
+      last = middle;
+    else if (codepoint > utf8_script_ranges[middle].last)
+      first = middle + 1;
+    else
+      return utf8_script_ranges[middle].script;
+  }
+
+  return "Unknown";
+}
+
+#if !defined(ASCIICHAT_UTF8_SCRIPT_ONLY)
 #include "ascii-chat/asciichat_errno.h"
 #include "ascii-chat/common/error_codes.h"
 #include <ascii-chat-deps/utf8proc/utf8proc.h>
-#include <ascii-chat/util/utf8.h>
 #include <ascii-chat/video/terminal/ansi.h>
 #include <libplatform/terminal.h>
 #include <limits.h>
@@ -331,5 +358,7 @@ void utf8_write_lowercase(FILE *output, const char *text) {
     }
   }
 }
+
+#endif
 
 /** @} */
