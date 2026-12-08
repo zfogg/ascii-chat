@@ -694,23 +694,21 @@ Version: GnuPG v2.X
           </dl>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="Requirements">
-            <a class="permalink" href="#Requirements">Requirements</a>
+          <h2 class="Ss" id="OpenPGP_key_storage">
+            <a class="permalink" href="#OpenPGP_key_storage"
+            >OpenPGP key storage</a>
           </h2>
+          <p class="Pp">
+            ascii-chat reads local OpenPGP keyrings and imports key files in
+            process.
+          </p>
           <dl class="Bl-tag">
-            <dt id="gpg">
-              <a class="permalink" href="#gpg"><b>gpg</b></a>
-            </dt>
-            <dd>
-              Requires the <b>gpg</b> command-line tool to be installed and
-              available in PATH
-            </dd>
             <dt id="gpg-agent">
               <a class="permalink" href="#gpg-agent"><b>gpg-agent</b></a>
             </dt>
             <dd>
-              For encrypted keys, requires GPG Agent for passphrase management
-              (recommended over prompting)
+              Signing with agent-managed keys uses an existing gpg-agent socket.
+              Set ASCII_CHAT_GPG_AGENT_SOCKET to select a specific socket.
             </dd>
           </dl>
         </section>
@@ -755,8 +753,7 @@ Version: GnuPG v2.X
         </h1>
         <p class="Pp">
           <b>ascii-chat</b>(1), <b>ssh-keygen</b>(1), <b>ssh-agent</b>(1),
-          <b>ssh-keyscan</b>(1), <b>gpg</b>(1), <b>gpg-agent</b>(1),
-          <b>gpgconf</b>(1)
+          <b>ssh-keyscan</b>(1), <b>gpg-agent</b>(1)
         </p>
         <p class="Pp">Project homepage: https://ascii-chat.com</p>
         <p class="Pp">Web Client: https://web.ascii-chat.com</p>

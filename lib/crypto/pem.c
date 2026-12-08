@@ -175,7 +175,7 @@ static int looks_like_DER(const unsigned char *buf, size_t len) {
     }
     len -= (size_t)fb;
     dlen = 0;
-    while (fb-- > 0) {
+    for (; fb > 0; --fb) {
       if (dlen > (len >> 8)) {
         return 0;
       }

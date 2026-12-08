@@ -74,18 +74,36 @@
  * -----END PGP PUBLIC KEY BLOCK-----
  * ```
  *
- * **Supported Operations**:
- * - Parse GPG public key from keyring via `gpg --list-keys` and keygrip
- * - Extract Ed25519 public key via gpg-agent READKEY command
- * - Sign challenges using gpg-agent PKSIGN command (Assuan protocol)
- * - Verify signatures using `gpg --verify` for deterministic Ed25519
- * - Convert GPG Ed25519 keys to X25519 for key exchange
- * - Accept 8, 16, or 40 character key IDs (short, long, full fingerprint)
+ * **Supported Operations**
+ * - Read local OpenPGP certificates from GPG, KBX, and keyboxd stores and import armored or binary key files in memory.
+ * - Resolve Ed25519 signing keys by an 8- or 16-digit key ID or a full fingerprint and read their keygrip and expiration.
+ * - Sign and verify detached OpenPGP packets with RNP and OpenSSL.
+ * - Sign and verify raw Ed25519 authentication challenges with libsodium.
+ * - Sign with agent-managed keys over Assuan when an existing gpg-agent is available.
  *
- * **Requirements**:
- * - Only Ed25519 GPG keys are supported (not RSA/DSA)
- * - `gpg` binary must be in PATH
- * - gpg-agent must be running for signing operations
+ * On Windows, local key lookup reads `GNUPGHOME` first, then
+ * `HKCU\Software\GNU\GnuPG:HomeDir`, then the `gnupg` directory in `APPDATA`.
+ *
+ * Software keys use the native OpenPGP path. Protected software keys can read
+ * their passphrase from `ASCII_CHAT_KEY_PASSWORD`. Agent-managed keys use the
+ * socket in the configured GnuPG home or `ASCII_CHAT_GPG_AGENT_SOCKET`.
+ * On Unix, ascii-chat also checks standard runtime directories. If those
+ * checks fail, it can use an installed `gpgconf` to locate a custom socket.
+ * It forwards the current terminal, display, and locale settings to the agent
+ * for Pinentry. Set `GPG_TTY` to the terminal you want Pinentry to use.
+ * The runtime can use these flows with the `gpg` executable absent.
+ *
+ * In WebAssembly, a supplied version 4 public certificate can provide its
+ * fingerprint, long key ID, and first User ID packet for display.
+ * `KeyParserBinding.openpgpMetadata()` accepts armored and binary
+ * certificates. The browser parser does not verify the user ID certification,
+ * expiry, or revocation. In the browser's Crypto settings, an armored or
+ * binary Ed25519 private export can be unlocked locally with its passphrase.
+ * OpenPGP.js unlocks the export in the key parser worker, then the WASM
+ * parser validates the Ed25519 key material. Saved protected exports remain
+ * encrypted and require unlocking again after reloading the page.
+ * Local GnuPG stores, agent connections, and detached OpenPGP packet
+ * signatures use the native implementation.
  *
  * **Example**:
  * @code{.c}
@@ -449,7 +467,7 @@
  *
  * **Format-Specific Modules**:
  * - `ssh_keys.h`: SSH Ed25519 key parsing
- * - `gpg_keys.h`: GPG key parsing (may be disabled)
+ * - `gpg_keys.h`: OpenPGP key parsing
  * - `https_keys.h`: HTTPS key fetching from GitHub/GitLab
  *
  * **Support Modules**:
@@ -477,7 +495,7 @@
  *     } key;
  *     char comment[256];      // Optional comment/label
  *     bool use_ssh_agent;     // Use SSH agent for signing
- *     bool use_gpg_agent;     // Use GPG agent for signing (may be disabled)
+ *     bool use_gpg_agent;     // Use GnuPG agent for signing
  * } private_key_t;
  * @endcode
  *
@@ -640,7 +658,7 @@
  * **Currently Supported**:
  * - Ed25519 public and private keys (SSH format)
  * - X25519 keys (raw hex or base64)
- * - GPG Ed25519 keys (may be disabled)
+ * - OpenPGP Ed25519 keys
  *
  * **Not Supported**:
  * - RSA keys (any size)
@@ -657,8 +675,7 @@
  *
  * **Current Status**:
  * - GPG key parsing code exists
- * - GPG support may be disabled in build configuration
- * - GPG agent support exists but may not be enabled
+ * - Agent-managed signing requires an existing agent socket
  *
  * **Workaround**:
  * - Use SSH keys instead of GPG keys

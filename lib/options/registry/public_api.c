@@ -22,6 +22,7 @@
 #include <libflags/builder.h>
 #include <libflags/config/keys.h>
 #include <libflags/flags.h>
+#include <limits.h>
 #include <options/actions.h>
 #include <options/registry/core.h>
 #include <options/registry/registry.h>
@@ -37,6 +38,8 @@ static bool registry_flags_validate(const flags_context_t *context,
   (void)error;
   (void)error_size;
   const registry_entry_t *entry = user_data;
+  if (entry && value && entry->type == OPTION_TYPE_INT)
+    return value->integer >= INT_MIN && value->integer <= INT_MAX;
   if (entry && value &&
       (entry->type == OPTION_TYPE_SIZE || entry->type == OPTION_TYPE_UINT64)) {
     uint64_t limit =
@@ -190,7 +193,7 @@ static asciichat_error_t registry_add_flag(flags_schema_builder_t *builder, cons
                                 .enum_value_count = 0,
                                 .dynamic_string = entry->owns_memory,
                                 .parse = entry->type == OPTION_TYPE_CALLBACK ? registry_flags_parse : NULL,
-                                .validate = (entry->type == OPTION_TYPE_DOUBLE || entry->type == OPTION_TYPE_SIZE || entry->type == OPTION_TYPE_UINT64) ? registry_flags_validate : NULL,
+                                .validate = (entry->type == OPTION_TYPE_INT || entry->type == OPTION_TYPE_DOUBLE || entry->type == OPTION_TYPE_SIZE || entry->type == OPTION_TYPE_UINT64) ? registry_flags_validate : NULL,
                                 .validation_regex = entry->metadata.validation_pattern,
                                 .on_change = entry->type == OPTION_TYPE_ACTION || (entry->type == OPTION_TYPE_STRING && entry->parse_fn) ? registry_flags_change : NULL,
                                 .user_data = (void *)entry};

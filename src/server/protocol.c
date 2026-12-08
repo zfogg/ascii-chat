@@ -130,6 +130,7 @@
 #include <libplatform/atomic.h>
 #include <math.h>
 #include <stdarg.h>
+#include <stdckdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
@@ -871,14 +872,14 @@ void handle_image_frame_packet(client_info_t *client, void *data, size_t len) {
   }
 
   // Only support legacy format: [width:4][height:4][rgb_data:w*h*3]
-  if (rgb_size > SIZE_MAX - FRAME_HEADER_SIZE_LEGACY) {
+  size_t expected_size;
+  if (ckd_add(&expected_size, FRAME_HEADER_SIZE_LEGACY, rgb_size)) {
     char size_str[SERVER_PROTOCOL_SIZE_BUFFER_SIZE];
     format_bytes_pretty(rgb_size, size_str, sizeof(size_str));
     disconnect_client_for_bad_data(
         client, "IMAGE_FRAME legacy packet size overflow: %s", size_str);
     return;
   }
-  size_t expected_size = FRAME_HEADER_SIZE_LEGACY + rgb_size;
 
   if (len != expected_size) {
     disconnect_client_for_bad_data(

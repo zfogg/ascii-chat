@@ -115,6 +115,11 @@
  * Do not reuse dependency artifacts across incompatible SDKs, architectures,
  * compilers, or musl/glibc configurations.
  *
+ * On Windows, Clang AddressSanitizer uses dependencies linked against the
+ * release DLL C runtime. `windows-debug` keeps those packages under
+ * `.deps-cache/vcpkg-windows-asan` and builds the application in Debug mode.
+ * Existing `vcpkg-windows-release` caches can still be reused by the toolchain.
+ *
  * Git submodules are not required by the documentation-only project. Native
  * configuration may initialize declared submodules when a dependency or feature
  * needs them. If initialization reports that a submodule directory is non-empty,

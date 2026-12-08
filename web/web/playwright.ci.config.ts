@@ -1,3 +1,5 @@
+/// <reference types="node" />
+
 import { defineConfig } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 import base from "./playwright.config";
@@ -9,6 +11,7 @@ export default defineConfig({
   testMatch: [
     "error-overlay.integration.spec.ts",
     "connection-ci.spec.ts",
+    "crypto-key-lock.spec.ts",
     "settings-lifecycle.spec.ts",
     "settings-persistence.spec.ts",
     "session-ui.spec.ts",

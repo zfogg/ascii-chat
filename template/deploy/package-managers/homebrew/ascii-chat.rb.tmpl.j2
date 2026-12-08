@@ -11,7 +11,6 @@
     sha256 "{{ .Env.RUNTIME_MAC_X64_SHA256 }}"
   end
 
-  depends_on "gnupg"
   depends_on "openssh"
   depends_on "yt-dlp"
 

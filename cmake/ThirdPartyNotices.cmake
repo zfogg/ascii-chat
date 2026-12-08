@@ -102,6 +102,46 @@ ascii_chat_add_third_party(
   "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/LICENSE"
   SOURCE_URL
   "https://github.com/zfogg/libsodium-bcrypt-pbkdf")
+if(TARGET asciichat-rnp)
+  # RNP is the direct dependency. Keep its bundled providers' copyright
+  # and license terms together with RNP's license when redistributing them.
+  set(_rnp_source "${ASCIICHAT_DEPS_CACHE_DIR}/src/asciichat_rnp")
+  set(_rnp_license_sources
+      "${_rnp_source}/LICENSE.md" "${_rnp_source}/LICENSE-OCB.md"
+      "${_rnp_source}/src/libsexpp/LICENSE.md"
+      "${ASCIICHAT_DEPS_CACHE_DIR}/src/asciichat_json_c/COPYING")
+  if(MSVC OR CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
+    list(APPEND _rnp_license_sources
+         "${ASCIICHAT_DEPS_CACHE_DIR}/src/asciichat_rnp_dirent/LICENSE")
+  endif()
+  set_property(
+    DIRECTORY
+    APPEND
+    PROPERTY CMAKE_CONFIGURE_DEPENDS ${_rnp_license_sources})
+  set(_rnp_license_text "")
+  foreach(_rnp_license IN LISTS _rnp_license_sources)
+    file(READ "${_rnp_license}" _rnp_license_part)
+    string(APPEND _rnp_license_text "${_rnp_license_part}\n\n")
+  endforeach()
+  set(_rnp_license_bundle "${CMAKE_CURRENT_BINARY_DIR}/RNP-LICENSES.txt")
+  file(
+    CONFIGURE
+    OUTPUT "${_rnp_license_bundle}"
+    CONTENT "${_rnp_license_text}"
+    @ONLY)
+  ascii_chat_add_third_party(
+    NAME
+    rnp
+    VERSION
+    "0.18.1"
+    LICENSE
+    "See bundled license text"
+    LICENSE_FILE
+    "${_rnp_license_bundle}"
+    SOURCE_URL
+    "https://github.com/rnpgp/rnp")
+endif()
+
 ascii_chat_add_third_party(
   NAME
   mdns

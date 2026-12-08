@@ -4,6 +4,10 @@ set -e
 
 cd "$(dirname "$0")/.."
 
+if [[ "${VERCEL:-}" == 1 ]]; then
+	node ../web/scripts/wasm-build.mjs --download-release
+fi
+
 echo "Building with vite..."
 build_commands=("pnpm run vite:build")
 

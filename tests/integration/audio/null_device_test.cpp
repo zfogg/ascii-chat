@@ -17,7 +17,7 @@ static client_audio_pipeline_t *pipeline;
 static void assert_audio_ok(asciichat_error_t result, const char *operation) {
   if (result == ASCIICHAT_OK)
     return;
-  asciichat_error_context_t error = {0};
+  asciichat_error_context_t error{};
   (void)HAS_ERRNO(&error);
   const PaHostErrorInfo *host = Pa_GetLastHostErrorInfo();
   REQUIRE((result) == (ASCIICHAT_OK));

@@ -42,6 +42,11 @@ set(CMAKE_C_STANDARD 23)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
 if(EMSCRIPTEN)
+  # Each browser module links its dependencies into one WebAssembly binary.
+  set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build static libraries for WASM" FORCE)
+  set(BUILD_SHARED_LIBS OFF)
+  set(LIBPLATFORM_BUILD_SHARED OFF
+      CACHE BOOL "Build static libplatform for WASM" FORCE)
   # The browser modules use shared memory. Their static dependencies must
   # be built with the same atomics and bulk-memory features.
   add_compile_options(-pthread)
@@ -173,6 +178,7 @@ set(WEB_SRC_MIRROR ${CMAKE_CURRENT_SOURCE_DIR}/main_wasm.c
 # Application-specific browser adapters complement the shared libplatform
 # target.
 set(PLATFORM_SRC
+    ${DEPS_ROOT}/ascii-chat-deps/libplatform/lib/keyboard.c
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/filesystem.c
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/init.c
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/string.c
@@ -423,9 +429,14 @@ set(LIB_SRC_MIRROR_ONLY
 
 # Client-specific sources (crypto + network)
 set(LIB_SRC_CLIENT_CRYPTO
-    ${LIB_ROOT}/crypto/handshake/common.c ${LIB_ROOT}/crypto/handshake/client.c
-    ${LIB_ROOT}/crypto/handshake/server.c ${LIB_ROOT}/crypto/regex.c
-    ${LIB_ROOT}/crypto/ssh/ssh_keys.c ${LIB_ROOT}/crypto/gpg/openpgp.c)
+    ${LIB_ROOT}/crypto/handshake/common.c
+    ${LIB_ROOT}/crypto/handshake/client.c
+    ${LIB_ROOT}/crypto/handshake/server.c
+    ${LIB_ROOT}/crypto/regex.c
+    ${LIB_ROOT}/crypto/ssh/ssh_keys.c
+    ${LIB_ROOT}/crypto/gpg/openpgp.c
+    ${LIB_ROOT}/crypto/gpg/gpg_keys.c
+    ${LIB_ROOT}/crypto/sha1.c)
 
 set(LIB_SRC_CLIENT_NETWORK
     ${LIB_ROOT}/network/network.c
@@ -869,6 +880,11 @@ if(EMSCRIPTEN AND CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
       PROPERTIES IMPORTED_LOCATION "${RECAST_NATIVE_BINARY}")
   endif()
   include("${RECAST_TOOL_ROOT}/Recast.cmake")
+  if(CMAKE_HOST_WIN32)
+    # Emscripten sets UNIX for the target, but Windows find.exe is not POSIX
+    # find.
+    set(_recast_find "")
+  endif()
 
   set(_ascii_wasm_defer_targets wasm-common mirror-web client-web renderer-web)
   # Recast reads the compile database through host libclang. Expose the
@@ -897,7 +913,8 @@ if(EMSCRIPTEN AND CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
   # must exist before any scan or transformation can run on a clean build.
   get_property(_wasm_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
   foreach(_wasm_target IN LISTS _wasm_targets)
-    if(_wasm_target MATCHES "^(defer-|recast-)")
+    if(TARGET asciichat-libsodium-wasm
+       AND _wasm_target MATCHES "^(defer-|recast-)")
       add_dependencies(${_wasm_target} asciichat-libsodium-wasm)
     endif()
   endforeach()

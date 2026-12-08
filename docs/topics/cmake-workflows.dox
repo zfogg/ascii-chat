@@ -89,6 +89,8 @@
  * Run `dprint fmt` from the repository root to format source, web, configuration,
  * and documentation files covered by `dprint.json`. Use `dprint check` to verify
  * formatting or `dprint fmt web/web/` to focus on the browser client.
+ * The optional pre-commit hook formats the staged versions of files in a temporary
+ * checkout, so you can commit partially staged files while keeping unstaged edits.
  * The Make and CMake `format` and `format-check` targets run the same commands.
  * The configuration skips dependency and build directories, generated manuals
  * and WASM files, test reports, and benchmark artifacts. Install dprint with

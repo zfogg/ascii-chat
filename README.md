@@ -82,6 +82,8 @@ archives for Linux, macOS, and Windows, libasciichat development packages, and
 detached `.asc` signatures where available.
 [Download the latest release](https://github.com/zfogg/ascii-chat/releases/latest)
 
+The `ascii-chat` and `libasciichat` releases target **Windows 10 → Windows 11, Windows Server 2016 → Windows Server 2025**. Choose a package that matches your OS architecture (x64 or ARM64). The executable requires Windows Media Foundation.
+
 ### Install from a package manager
 
 **macOS (Homebrew):**
@@ -175,11 +177,11 @@ The [README signing keys workflow](.github/workflows/readme-signing-keys.yml) re
 
 ```bash
 # 1. Clone the repository
-git clone git@github.com:zfogg/ascii-chat.git
+git clone --recurse-submodules --shallow-submodules git@github.com:zfogg/ascii-chat.git
 cd ascii-chat
 
 # 2. Get submodules
-git submodule update --init --recursive
+git submodule update --init --recursive --depth 1
 
 # 3. Install dependencies (see supported platforms above)
 ./scripts/install-deps.sh # Linux or macOS
@@ -216,7 +218,7 @@ Use `--list-packages` or `-ListPackages` to see supported names. On APT-based sy
 
 For detailed build instructions, configuration options, and troubleshooting, see the **[Build System Documentation](https://zfogg.github.io/ascii-chat/group__build.html)**.
 
-See [Dependency builds](docs/dependency-builds.md) for upstream CMake targets,
+See [Dependency builds](docs/topics/dependency-builds.dox) for upstream CMake targets,
 static and shared linkage, and the source dependency smoke tests.
 
 ### Useful CMake Targets
@@ -541,7 +543,7 @@ The first thing you need to do is get the dependencies. Some of them are git sub
 
 ```bash
 git submodule init
-git submodule update --recursive
+git submodule update --init --recursive --depth 1
 ```
 
 Now let's list out and talk about the dependencies before we install them.
@@ -567,7 +569,8 @@ ascii-chat is built on operating system code and several libraries.
 - [**ICU**](https://icu.unicode.org/) - Unicode and locale support
 - [**libsodium**](https://libsodium.org/) - End-to-end encryption and authentication
 - [**libsodium-bcrypt-pbkdf**](https://github.com/imaami/libsodium-bcrypt-pbkdf) - Decrypt password-protected SSH Ed25519 keys
-- [**OpenSSL**](https://www.openssl.org/) - TLS and cryptographic support for WebRTC, WebSockets, and TURN credentials
+- [**OpenSSL**](https://www.openssl.org/) - TLS for network transports and the crypto backend for OpenPGP
+- [**RNP**](https://github.com/rnpgp/rnp) - Embedded OpenPGP keyring and packet operations, with json-c bundled as an RNP dependency
 - [**BearSSL**](https://bearssl.org/) - HTTPS client for GitHub/GitLab key fetching; AES for SSH key decryption
 - [**zlib**](https://zlib.net/) - Compression support required by libwebsockets and FFmpeg
 - [**zstd**](https://facebook.github.io/zstd/) - Network data compression
@@ -575,7 +578,7 @@ ascii-chat is built on operating system code and several libraries.
 - [**Abseil**](https://abseil.io/) - C++ support library used by WebRTC audio processing
 - [**WebRTC AEC3**](https://github.com/nicnacnic/webrtc_AEC3) - WebRTC acoustic echo cancellation so you can talk to each other without hearing yourself
 - [**Sokol**](https://github.com/floooh/sokol) - Header-only cross-platform utilities (timing, audio)
-- [**SQLite3**](https://www.sqlite.org/) - Database for discovery service session storage
+- [**SQLite3**](https://www.sqlite.org/) - Discovery session storage and read-only GnuPG keyboxd lookup
 - [**libdatachannel**](https://github.com/paullouisageneau/libdatachannel) - WebRTC DataChannels
 - [**libwebsockets**](https://libwebsockets.org/) - WebSocket server for browser clients
 - [**miniupnpc**](https://miniupnp.tuxfamily.org/) - Opens ports in your router to ascii-chat so clients can connect
@@ -749,7 +752,7 @@ build/bin/benchmarks "[benchmark]"
 - [ ] submit an ascii-chat discovery service (ACDS) ietf rfc
 - [x] ascii-chat homebrew tap (zfogg/homebrew-ascii-chat)
 - [ ] ascii-chat official homebrew bottles (brew install ascii-chat with no tap)
-- [ ] get libgcrypt and gpg fixed and integrate with libgcrypt
+- [x] Link native OpenPGP support with RNP and OpenSSL
 
 ## Links
 

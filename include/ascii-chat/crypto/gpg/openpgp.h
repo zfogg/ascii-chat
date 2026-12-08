@@ -10,21 +10,22 @@
  * @addtogroup crypto
  * @{
  *
- * Implements parsing of OpenPGP packet format (RFC 4880) for extracting
- * Ed25519 public keys from PGP armored key blocks.
+ * Implements OpenPGP packet decoding for exported certificates and Ed25519
+ * keys. The portable readers work on supplied data in native and WASM builds.
  *
  * Supported features:
  * - PGP armored format (-----BEGIN PGP PUBLIC KEY BLOCK-----)
  * - Base64 decoding of armored data
  * - OpenPGP packet header parsing (old and new formats)
- * - Public Key Packet (tag 6) parsing
- * - Ed25519 (algorithm 22) key extraction
+ * - Version 4 public key fingerprints and user ID packets for display
+ * - Ed25519 (algorithm 22) public key and unencrypted secret seed extraction
+ * - Native import of protected Ed25519 secret keys through RNP
  *
  * @note Limitations:
- * - Only supports Ed25519 keys (algorithm 22)
- * - Only parses public key packets (tag 6)
- * - Does not verify signatures or checksums
- * - Does not support encrypted keys
+ * - Portable key extraction supports version 4 Ed25519 (algorithm 22).
+ * - Metadata is read from packets without verifying certificate signatures.
+ * - The public armor reader skips the armor checksum.
+ * - WASM secret key extraction supports unencrypted exports.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
@@ -150,6 +151,31 @@ typedef struct {
  */
 
 /**
+ * @brief Decode public key armor. Release the returned packet buffer with
+ * SAFE_FREE(). The armor checksum is skipped.
+ */
+asciichat_error_t openpgp_decode_public_armor(const char *armored_text,
+                                              uint8_t **binary_out,
+                                              size_t *binary_len);
+
+/**
+ * @brief Read a version 4 certificate fingerprint and optionally its first user
+ * ID.
+ * @param packets Binary public certificate bytes.
+ * @param packet_len Length of packets in bytes.
+ * @param fingerprint Buffer for GPG_FINGERPRINT_SIZE bytes.
+ * @param user_id Optional buffer for the first user ID.
+ * @param user_id_capacity Buffer capacity including the NUL terminator.
+ * @return ASCIICHAT_OK or an ascii-chat error code.
+ * @warning The user ID is unverified display metadata. The parser does not
+ * evaluate self-signatures or resolve the certified primary user ID.
+ */
+asciichat_error_t
+openpgp_read_public_metadata(const uint8_t *packets, size_t packet_len,
+                             uint8_t fingerprint[GPG_FINGERPRINT_SIZE],
+                             char *user_id, size_t user_id_capacity);
+
+/**
  * @brief Parse PGP armored key block and extract Ed25519 public key
  * @param armored_text PGP armored text (-----BEGIN PGP PUBLIC KEY BLOCK-----)
  * @param ed25519_pk Output buffer for Ed25519 public key (32 bytes)
@@ -202,7 +228,9 @@ openpgp_parse_binary_pubkey(const uint8_t *data, size_t data_len,
  * 4. Extracts Ed25519 public and secret keys from packet body
  *
  * @note Only supports Ed25519 keys (algorithm 22)
- * @note Only supports unencrypted secret keys (S2K usage = 0)
+ * @note The portable path supports unencrypted secret keys (S2K usage = 0).
+ * Native builds pass protected keys to RNP, using ASCII_CHAT_KEY_PASSWORD or
+ * an interactive prompt.
  * @note Ignores signatures, user IDs, and other packet types
  * @note Does not verify checksums or signatures
  *
@@ -223,7 +251,9 @@ openpgp_parse_armored_seckey(const char *armored_text,
                              uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE],
                              uint8_t ed25519_sk[ED25519_SEED_SIZE]);
 
-/** Parse an unencrypted binary OpenPGP secret-key packet stream. */
+/** Read a binary OpenPGP Ed25519 secret-key stream. Native builds can unlock
+ * protected exports through RNP. The WASM reader accepts unencrypted exports.
+ */
 asciichat_error_t
 openpgp_parse_binary_seckey(const uint8_t *data, size_t data_len,
                             uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE],

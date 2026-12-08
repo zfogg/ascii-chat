@@ -246,17 +246,18 @@ ascii-chat client --file music.mp4 --audio-capture-source both --waveform
 
 .\" MANUAL-START: CONFIGURATION
 .SH CONFIGURATION
-Configuration is stored in TOML format and can be specified via \fB\-\-config\fR
+Configuration is stored in TOML, JSON, or YAML and can be specified via \fB\-\-config\fR
 or placed in the default configuration directory. Use \fB\-\-config\-create\fR
 to generate a default configuration file.
 Values are applied in order of precedence: command-line arguments override
 environment variables (ASCII_CHAT_*), which override config file values, which
 override defaults.
 .PP
-For complete configuration documentation including file format, locations, and
-option mappings, see the
-.B config.toml
-section in
+Mode-specific sections such as
+.B [server.network]
+can override shared settings such as those in
+.B [network]
+for the selected mode. See
 .BR ascii-chat (5).
 .\" MANUAL-END: CONFIGURATION
 
@@ -626,7 +627,7 @@ for file format details). Keys can be specified as:
 \fB\-\-server\-key github:zfogg.gpg\fR or \fB\-\-client\-keys gitlab:zfogg.gpg\fR
 .TP
 .B GPG key fingerprints:
-\fB\-\-server\-key gpg:897607FA43DC66F6\fR or \fB\-\-key gpg:MYKEYID\fR (uses system GPG keyring via gpg-agent)
+\fB\-\-server\-key gpg:897607FA43DC66F6\fR or \fB\-\-key gpg:MYKEYID\fR (reads the local OpenPGP keyring)
 .RE
 .PP
 \fBClient Whitelisting:\fR Server restricts connections to pre-approved client keys via \fB\-\-client\-keys\fR (accepts local file, HTTPS URL, or GitHub/GitLab shorthand). Prevents unauthorized client connections. See
@@ -838,9 +839,7 @@ Report bugs at: https://github.com/zfogg/ascii-chat/issues
 .BR ssh-keygen (1),
 .BR ssh-agent (1),
 .BR ssh-keyscan (1),
-.BR gpg (1),
 .BR gpg-agent (1),
-.BR gpgconf (1),
 .BR stty (1),
 .BR ffmpeg-formats (1),
 .BR ffmpeg-codecs (1),

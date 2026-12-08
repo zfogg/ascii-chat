@@ -9,9 +9,15 @@ import { readWasmProtocolVersion } from "../../../scripts/wasm-protocol-version.
 
 const app = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = resolve(app, "../..");
-const output = resolve(app, "src/wasm/dist");
+const [mode, releaseBuild, releaseStage] = process.argv.slice(2);
+const stagingRelease = mode === "--stage-release";
+if (stagingRelease && (!releaseBuild || !releaseStage)) {
+  throw new Error("--stage-release requires a WASM build directory and a staging directory.");
+}
+const output = stagingRelease ? resolve(releaseStage) : resolve(app, "src/wasm/dist");
 const publicOutput = resolve(app, "public/wasm");
 const files = ["mirror.js", "mirror.wasm", "client.js", "client.wasm"];
+const releaseBase = "https://github.com/zfogg/ascii-chat/releases/download/build-tools";
 const typeOutput = resolve(repo, "web/packages/shared/src/wasm/generated");
 const types = ["mirror-bindings.d.ts", "client-bindings.d.ts"];
 const removedFiles = ["face-follow.js", "face-follow.wasm"];
@@ -217,16 +223,13 @@ function sourceHash() {
 }
 
 const manifestPath = resolve(output, "manifest.json");
-if (
-  process.env.ASCII_CHAT_WASM_USE_PREBUILT === "1"
-  || process.argv.includes("--publish-only")
-) {
-  if (!existsSync(manifestPath)) {
-    throw new Error(
-      "Prebuilt WASM requires a manifest from a successful WASM build.",
-    );
-  }
-  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+if (mode === "--prepare" && process.env.VERCEL !== "1") {
+  execFileSync(process.execPath, [resolve(repo, "scripts/generate-wasm-protocol.mjs")], {
+    stdio: "inherit",
+  });
+}
+
+function verifyPrebuilt(manifest, readArtifact) {
   if (
     process.env.VERCEL !== "1"
     && existsSync(resolve(repo, "src/web"))
@@ -237,7 +240,7 @@ if (
     );
   }
   for (const file of files) {
-    if (manifest.files[file] !== hash(readFileSync(resolve(output, file)))) {
+    if (manifest.files[file] !== hash(readArtifact(file))) {
       throw new Error(`WASM artifact mismatch: ${file}`);
     }
   }
@@ -248,8 +251,32 @@ if (
       throw new Error(`WASM declaration mismatch: ${file}`);
     }
   }
+}
+
+if (mode === "--download-release" || (mode === "--prepare" && process.env.VERCEL === "1")) {
+  async function download(file) {
+    const response = await fetch(`${releaseBase}/ascii-chat-web-${file}`, {
+      signal: AbortSignal.timeout(60_000),
+    });
+    if (!response.ok) throw new Error(`Downloading ${file} failed: HTTP ${response.status}`);
+    return Buffer.from(await response.arrayBuffer());
+  }
+  const manifest = await download("manifest.json");
+  const artifacts = new Map(await Promise.all(files.map(async (file) => [file, await download(file)])));
+  verifyPrebuilt(JSON.parse(manifest.toString("utf8")), (file) => artifacts.get(file));
+  mkdirSync(output, { recursive: true });
+  for (const [file, bytes] of artifacts) writeFileSync(resolve(output, file), bytes);
+  writeFileSync(manifestPath, manifest);
+} else if (
+  !stagingRelease
+  && (process.env.ASCII_CHAT_WASM_USE_PREBUILT === "1" || mode === "--publish-only")
+) {
+  if (!existsSync(manifestPath)) {
+    throw new Error("Prebuilt WASM requires a manifest from a successful WASM build.");
+  }
+  verifyPrebuilt(JSON.parse(readFileSync(manifestPath, "utf8")), (file) => readFileSync(resolve(output, file)));
 } else {
-  const artifactDirectory = process.env.ASCII_CHAT_WASM_ARTIFACT_DIR;
+  const artifactDirectory = stagingRelease ? releaseBuild : process.env.ASCII_CHAT_WASM_ARTIFACT_DIR;
   const build = resolve(repo, process.env.ASCII_CHAT_WASM_BUILD_DIR || "build");
   if (!artifactDirectory) {
     execFileSync(
@@ -269,6 +296,11 @@ if (
   mkdirSync(output, { recursive: true });
   for (const file of files) {
     copyArtifact(resolve(source, file), resolve(output, file));
+  }
+  for (const file of files.filter((name) => name.endsWith(".wasm"))) {
+    if (!WebAssembly.validate(readFileSync(resolve(output, file)))) {
+      throw new Error(`Invalid WebAssembly module: ${file}`);
+    }
   }
   mkdirSync(typeOutput, { recursive: true });
   for (const file of types) {
@@ -340,6 +372,10 @@ if (
       2,
     ) + "\n",
   );
+}
+if (stagingRelease) {
+  console.log("Verified and staged mirror/client WASM assets.");
+  process.exit(0);
 }
 mkdirSync(publicOutput, { recursive: true });
 for (const directory of [

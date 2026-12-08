@@ -11,6 +11,7 @@
 #include <ascii-chat/common.h>
 #include <ascii-chat/video/ascii/render/common.h>
 #include <ascii-chat/video/ascii/stabilize.h>
+#include <stdckdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -36,14 +37,15 @@ void ascii_stabilizer_reset(ascii_stabilizer_t *state) {
 asciichat_error_t ascii_stabilizer_prepare(ascii_stabilizer_t *state,
                                            size_t width, size_t height,
                                            uint64_t configuration) {
-  if (!state || !width || !height || width > SIZE_MAX / height ||
-      width * height > SIZE_MAX / sizeof(ascii_temporal_cell_t))
+  size_t cell_count, cell_bytes;
+  if (!state || !width || !height || ckd_mul(&cell_count, width, height) ||
+      ckd_mul(&cell_bytes, cell_count, sizeof(ascii_temporal_cell_t)))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid stabilization viewport");
   if (state->cells && state->width == width && state->height == height &&
       state->configuration == configuration)
     return ASCIICHAT_OK;
   ascii_temporal_cell_t *cells =
-      SAFE_CALLOC(width * height, sizeof(*cells), ascii_temporal_cell_t *);
+      SAFE_CALLOC(cell_count, sizeof(*cells), ascii_temporal_cell_t *);
   if (!cells)
     return SET_ERRNO(ERROR_MEMORY, "Cannot allocate stabilization history");
   SAFE_FREE(state->cells);

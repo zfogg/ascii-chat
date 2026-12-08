@@ -12,9 +12,6 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define CRYPTO_GPG_GPG_KEYS_HEX_KEY_ID_BUFFER_SIZE 17
 
-/* Existing buffer budgets in bytes, including NUL for text storage. */
-#define GPG_COLON_FIELD_CAPACITY 12
-
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/gpg/export.h> // For gpg_get_public_key()
@@ -23,12 +20,15 @@
 #include <ascii-chat/crypto/keys_validation.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/util/string.h>
-#include <libplatform/process.h>
+#include <recast/defer.h>
+#if !defined(__EMSCRIPTEN__)
+#include "rnp_backend.h"
+#include <rnp/rnp_err.h>
+#endif
 #include <sodium.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
 
 // =============================================================================
 // GPG Key Parsing Implementation
@@ -71,7 +71,7 @@ asciichat_error_t parse_gpg_key(const char *gpg_key_id, public_key_t *key_out) {
     }
   }
 
-  // Extract Ed25519 public key from GPG keyring using gpg --list-keys
+  // Resolve the Ed25519 signing key in the local OpenPGP key store
   uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE];
   asciichat_error_t extract_result =
       extract_ed25519_from_gpg(key_id, ed25519_pk);
@@ -106,11 +106,20 @@ asciichat_error_t parse_gpg_key_binary(const uint8_t *gpg_key_binary,
   }
 
   uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE];
+#if !defined(__EMSCRIPTEN__)
+  asciichat_error_t result =
+      openpgp_import_public(gpg_key_binary, key_size, ed25519_pk);
+#else
   asciichat_error_t result;
-  if (key_size >= strlen("-----BEGIN PGP PUBLIC KEY BLOCK-----") &&
-      memcmp(gpg_key_binary, "-----BEGIN PGP PUBLIC KEY BLOCK-----",
-             strlen("-----BEGIN PGP PUBLIC KEY BLOCK-----")) == 0) {
+  static const char armor_header[] = "-----BEGIN PGP PUBLIC KEY BLOCK-----";
+  if (key_size >= sizeof(armor_header) - 1 &&
+      memcmp(gpg_key_binary, armor_header, sizeof(armor_header) - 1) == 0) {
+    if (key_size == SIZE_MAX)
+      return SET_ERRNO(ERROR_INVALID_PARAM,
+                       "OpenPGP key exceeds the input limit");
     char *armored_text = SAFE_MALLOC(key_size + 1, char *);
+    if (!armored_text)
+      return SET_ERRNO(ERROR_MEMORY, "Cannot allocate OpenPGP key buffer");
     memcpy(armored_text, gpg_key_binary, key_size);
     armored_text[key_size] = '\0';
     result = openpgp_parse_armored_pubkey(armored_text, ed25519_pk);
@@ -118,6 +127,7 @@ asciichat_error_t parse_gpg_key_binary(const uint8_t *gpg_key_binary,
   } else {
     result = openpgp_parse_binary_pubkey(gpg_key_binary, key_size, ed25519_pk);
   }
+#endif
 
   if (result != ASCIICHAT_OK) {
     return result;
@@ -144,6 +154,10 @@ extract_ed25519_from_gpg(const char *gpg_key_id,
     return ERROR_INVALID_PARAM;
   }
 
+#ifdef __EMSCRIPTEN__
+  return SET_ERRNO(ERROR_NOT_SUPPORTED,
+                   "Local GnuPG key lookup is unavailable in the browser");
+#else
   // Use gpg_get_public_key() to extract Ed25519 public key from GPG keyring
   // Note: gpg_key_id should be the key ID (e.g., "7FE90A79F2E80ED3")
   char keygrip[MAX_GPG_KEYGRIP_LEN];
@@ -155,6 +169,7 @@ extract_ed25519_from_gpg(const char *gpg_key_id,
   }
 
   return ASCIICHAT_OK;
+#endif
 }
 
 asciichat_error_t gpg_to_x25519_public(const char *gpg_key_text,
@@ -187,6 +202,92 @@ asciichat_error_t gpg_to_x25519_public(const char *gpg_key_text,
 // GPG Key Operations
 // =============================================================================
 
+#if !defined(__EMSCRIPTEN__)
+static asciichat_error_t load_metadata_key(const char *text, rnp_ffi_t *ffi,
+                                           rnp_key_handle_t *key) {
+  static const char marker[] = "-----BEGIN PGP ";
+  if (strncmp(text, marker, sizeof(marker) - 1) != 0) {
+    asciichat_error_t result = openpgp_local_store(false, ffi);
+    return result == ASCIICHAT_OK ? openpgp_lookup_key(*ffi, text, key)
+                                  : result;
+  }
+
+  if (rnp_ffi_create(ffi, "GPG", "GPG"))
+    return SET_ERRNO(ERROR_CRYPTO_INIT,
+                     "Cannot initialize OpenPGP metadata import");
+  asciichat_error_t result =
+      openpgp_import(*ffi, text, strlen(text), RNP_LOAD_SAVE_PUBLIC_KEYS);
+  if (result != ASCIICHAT_OK)
+    return result;
+
+  rnp_identifier_iterator_t iterator = NULL;
+  defer(rnp_identifier_iterator_destroy(iterator));
+  if (rnp_identifier_iterator_create(*ffi, &iterator, "fingerprint"))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot enumerate OpenPGP certificates");
+
+  const char *fingerprint = NULL;
+  rnp_result_t rc;
+  while (!(rc = rnp_identifier_iterator_next(iterator, &fingerprint)) &&
+         fingerprint) {
+    rnp_key_handle_t candidate = NULL;
+    defer(rnp_key_handle_destroy(candidate));
+    bool primary = false;
+    if (rnp_locate_key(*ffi, "fingerprint", fingerprint, &candidate) ||
+        !candidate || rnp_key_is_primary(candidate, &primary))
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot identify OpenPGP primary key");
+    if (!primary)
+      continue;
+    if (*key)
+      return SET_ERRNO(ERROR_CRYPTO_KEY,
+                       "OpenPGP metadata requires a single certificate");
+    *key = candidate;
+    candidate = NULL;
+  }
+  if (!*key || (rc && rc != RNP_ERROR_EOF))
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "OpenPGP certificate has no primary key");
+  return ASCIICHAT_OK;
+}
+
+static asciichat_error_t
+read_metadata_hex(const char *text, uint8_t *output, size_t size,
+                  rnp_result_t (*get_hex)(rnp_key_handle_t, char **)) {
+  rnp_ffi_t ffi = NULL;
+  rnp_key_handle_t key = NULL;
+  char *hex = NULL;
+  defer(rnp_ffi_destroy(ffi));
+  defer(rnp_key_handle_destroy(key));
+  defer(rnp_buffer_destroy(hex));
+  asciichat_error_t result = load_metadata_key(text, &ffi, &key);
+  if (result != ASCIICHAT_OK)
+    return result;
+  size_t output_size = 0;
+  if (get_hex(key, &hex) || !hex || strlen(hex) != size * 2 ||
+      sodium_hex2bin(output, size, hex, size * 2, NULL, &output_size, NULL) ||
+      output_size != size)
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "OpenPGP key metadata does not fit the requested format");
+  return ASCIICHAT_OK;
+}
+#else
+static asciichat_error_t
+browser_key_metadata(const char *text,
+                     uint8_t fingerprint[GPG_FINGERPRINT_SIZE], char *uid,
+                     size_t uid_capacity) {
+  if (!strstr(text, "-----BEGIN PGP PUBLIC KEY BLOCK-----"))
+    return SET_ERRNO(ERROR_NOT_SUPPORTED,
+                     "Browser OpenPGP metadata requires a public key export");
+  uint8_t *packets = NULL;
+  size_t length = 0;
+  defer(SAFE_FREE(packets));
+  asciichat_error_t rc = openpgp_decode_public_armor(text, &packets, &length);
+  return rc == ASCIICHAT_OK
+             ? openpgp_read_public_metadata(packets, length, fingerprint, uid,
+                                            uid_capacity)
+             : rc;
+}
+#endif
+
 asciichat_error_t
 get_gpg_fingerprint(const char *gpg_key_text,
                     uint8_t fingerprint_out[GPG_FINGERPRINT_SIZE]) {
@@ -197,11 +298,12 @@ get_gpg_fingerprint(const char *gpg_key_text,
     return ERROR_INVALID_PARAM;
   }
 
-  // TODO: Implement GPG fingerprint extraction
-  // This requires parsing the OpenPGP packet structure and computing SHA-1
-
-  SET_ERRNO(ERROR_CRYPTO_KEY, "GPG fingerprint extraction not yet implemented");
-  return ERROR_CRYPTO_KEY;
+#if !defined(__EMSCRIPTEN__)
+  return read_metadata_hex(gpg_key_text, fingerprint_out, GPG_FINGERPRINT_SIZE,
+                           rnp_key_get_fprint);
+#else
+  return browser_key_metadata(gpg_key_text, fingerprint_out, NULL, 0);
+#endif
 }
 
 asciichat_error_t get_gpg_key_id(const char *gpg_key_text,
@@ -213,11 +315,17 @@ asciichat_error_t get_gpg_key_id(const char *gpg_key_text,
     return ERROR_INVALID_PARAM;
   }
 
-  // TODO: Implement GPG key ID extraction
-  // This is typically the last 8 bytes of the fingerprint
-
-  SET_ERRNO(ERROR_CRYPTO_KEY, "GPG key ID extraction not yet implemented");
-  return ERROR_CRYPTO_KEY;
+#if !defined(__EMSCRIPTEN__)
+  return read_metadata_hex(gpg_key_text, key_id_out, GPG_KEY_ID_SIZE,
+                           rnp_key_get_keyid);
+#else
+  uint8_t fingerprint[GPG_FINGERPRINT_SIZE];
+  asciichat_error_t rc = get_gpg_fingerprint(gpg_key_text, fingerprint);
+  if (rc == ASCIICHAT_OK)
+    memcpy(key_id_out, fingerprint + GPG_FINGERPRINT_SIZE - GPG_KEY_ID_SIZE,
+           GPG_KEY_ID_SIZE);
+  return rc;
+#endif
 }
 
 asciichat_error_t check_gpg_key_expiry(const char *gpg_key_text,
@@ -229,103 +337,29 @@ asciichat_error_t check_gpg_key_expiry(const char *gpg_key_text,
     return ERROR_INVALID_PARAM;
   }
 
-  // For GPG key expiry checking, we need a key ID
-  // If gpg_key_text is a key ID (8, 16, or 40 hex chars), use it directly
-  // Otherwise, we'd need to parse the GPG armored text (complex)
-  size_t key_len = strlen(gpg_key_text);
-  const char *key_id = gpg_key_text;
-
-  // Check if it looks like a key ID (hex characters only)
-  bool is_hex = true;
-  for (size_t i = 0; i < key_len; i++) {
-    if (!((gpg_key_text[i] >= '0' && gpg_key_text[i] <= '9') ||
-          (gpg_key_text[i] >= 'A' && gpg_key_text[i] <= 'F') ||
-          (gpg_key_text[i] >= 'a' && gpg_key_text[i] <= 'f'))) {
-      is_hex = false;
-      break;
-    }
-  }
-
-  // Only support key ID format (8, 16, or 40 hex chars)
-  if (!is_hex || (key_len != 8 && key_len != 16 && key_len != 40)) {
-    log_warn("Input is not a key ID format (expected 8/16/40 hex chars)");
-    *is_expired = false; // Assume not expired if we can't check
-    return ASCIICHAT_OK;
-  }
-
-  // Use gpg --list-keys with colon-separated output to check expiry
-  char cmd[BUFFER_SIZE_MEDIUM];
-  safe_snprintf(
-      cmd, sizeof(cmd),
-      "gpg --list-keys --with-colons %s " PLATFORM_SHELL_NULL_REDIRECT, key_id);
-
-  FILE *fp = NULL;
-  if (platform_popen("gpg_keys", cmd, "r", &fp) != ASCIICHAT_OK || !fp) {
-    log_error("Failed to run gpg --list-keys for key %s", key_id);
-    *is_expired = false; // Assume not expired if we can't check
-    return ASCIICHAT_OK;
-  }
-
-  char line[BUFFER_SIZE_LARGE];
-  bool found_pub = false;
+#if defined(__EMSCRIPTEN__)
   *is_expired = false;
-
-  // Parse colon-separated output
-  // Format: pub:trust:keylen:algo:keyid:creation:expiry:...
-  // Field 6 is expiry timestamp (seconds since epoch), or empty if no expiry
-  while (fgets(line, sizeof(line), fp)) {
-    if (strncmp(line, "pub:", 4) == 0) {
-      found_pub = true;
-
-      // Split line by colons
-      char *fields[GPG_COLON_FIELD_CAPACITY];
-      int field_count = 0;
-      char *ptr = line;
-      char *field_start = ptr;
-
-      while (*ptr && field_count < GPG_COLON_FIELD_CAPACITY) {
-        if (*ptr == ':' || *ptr == '\n') {
-          *ptr = '\0';
-          fields[field_count++] = field_start;
-          field_start = ptr + 1;
-        }
-        ptr++;
-      }
-
-      // Field 6 is expiry date (index 6)
-      if (field_count >= 7 && strlen(fields[6]) > 0) {
-        // Parse expiry timestamp
-        long expiry_timestamp = strtol(fields[6], NULL, 10);
-        time_t now = time(NULL);
-
-        if (expiry_timestamp > 0 && expiry_timestamp <= now) {
-          *is_expired = true;
-          log_warn("GPG key %s has expired (expiry: %ld, now: %ld)", key_id,
-                   expiry_timestamp, (long)now);
-        } else if (expiry_timestamp > 0) {
-          log_debug("GPG key %s expires at timestamp %ld (valid)", key_id,
-                    expiry_timestamp);
-        } else {
-          log_debug("GPG key %s has no expiration date", key_id);
-        }
-      } else {
-        log_debug("GPG key %s has no expiration date (field empty)", key_id);
-      }
-
-      break; // Found the pub line, stop parsing
-    }
-  }
-
-  platform_pclose(&fp);
-
-  if (!found_pub) {
-    log_warn("Could not find GPG key %s in keyring", key_id);
-    *is_expired = false; // Assume not expired if key not found
-  }
-
+  return SET_ERRNO(
+      ERROR_NOT_SUPPORTED,
+      "Browser OpenPGP parsing does not verify expiration self-signatures");
+#else
+  *is_expired = false;
+  rnp_ffi_t ffi = NULL;
+  rnp_key_handle_t key = NULL;
+  defer(rnp_ffi_destroy(ffi));
+  defer(rnp_key_handle_destroy(key));
+  asciichat_errno_scope_t lookup = errno_scope_begin();
+  asciichat_error_t result = load_metadata_key(gpg_key_text, &ffi, &key);
+  errno_scope_end(lookup, ASCIICHAT_ERRNO_DISMISSED);
+  if (result != ASCIICHAT_OK)
+    return ASCIICHAT_OK;
+  rnp_result_t rc = rnp_key_is_expired(key, is_expired);
+  if (rc)
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot read OpenPGP key expiry: %s",
+                     rnp_result_to_string(rc));
   return ASCIICHAT_OK;
+#endif
 }
-
 // =============================================================================
 // GPG Key Formatting
 // =============================================================================
@@ -386,13 +420,29 @@ asciichat_error_t extract_gpg_key_comment(const char *gpg_key_text,
     return ERROR_INVALID_PARAM;
   }
 
-  // TODO: Implement GPG key comment extraction
-  // This requires parsing the OpenPGP packet structure and extracting user ID
-  // packets
-
-  // For now, use a generic comment
-  SAFE_STRNCPY(comment_out, "GPG key", comment_size - 1);
+#if !defined(__EMSCRIPTEN__)
+  rnp_ffi_t ffi = NULL;
+  rnp_key_handle_t key = NULL;
+  char *uid = NULL;
+  defer(rnp_ffi_destroy(ffi));
+  defer(rnp_key_handle_destroy(key));
+  defer(rnp_buffer_destroy(uid));
+  asciichat_error_t result = load_metadata_key(gpg_key_text, &ffi, &key);
+  if (result != ASCIICHAT_OK)
+    return result;
+  if (rnp_key_get_primary_uid(key, &uid) || !uid)
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "OpenPGP certificate has no primary user ID");
+  if (strlen(uid) >= comment_size)
+    return SET_ERRNO(ERROR_BUFFER,
+                     "OpenPGP user ID does not fit the comment buffer");
+  memcpy(comment_out, uid, strlen(uid) + 1);
   return ASCIICHAT_OK;
+#else
+  uint8_t fingerprint[GPG_FINGERPRINT_SIZE];
+  return browser_key_metadata(gpg_key_text, fingerprint, comment_out,
+                              comment_size);
+#endif
 }
 
 /** @} */

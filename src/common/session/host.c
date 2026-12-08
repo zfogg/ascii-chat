@@ -1172,9 +1172,10 @@ static asciichat_error_t host_connection_open(network_connection_t *connection,
   if (!client)
     return SET_ERRNO(ERROR_MEMORY, "Cannot allocate host connection");
   network_connection_set_context(connection, client);
-  client->client_id = session_host_add_client(
-      host, network_connection_transport(connection), ACIP_TRANSPORT_BORROWED,
-      network_connection_peer(connection), 0);
+  // Reserve a slot without exposing the transport to the media render thread.
+  client->client_id =
+      session_host_add_client(host, NULL, ACIP_TRANSPORT_BORROWED,
+                              network_connection_peer(connection), 0);
   if (!client->client_id)
     return SET_ERRNO(ERROR_SESSION_FULL, "Host has no participant capacity");
   mutex_lock(&host->clients_mutex);
@@ -1218,8 +1219,7 @@ host_connection_packet(network_connection_t *connection, packet_type_t type,
         payload, length);
     if (result == ASCIICHAT_OK && client->negotiation.ready) {
       network_connection_ready(connection);
-      // Admission attaches the transport before security negotiation. Publish
-      // protocol readiness only now, so browser peers can begin STREAM_START.
+      // Publish the transport only after the final handshake response is sent.
       return session_host_set_client_transport(
           arg, client->client_id, network_connection_transport(connection),
           ACIP_TRANSPORT_BORROWED);

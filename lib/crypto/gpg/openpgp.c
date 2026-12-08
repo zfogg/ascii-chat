@@ -15,11 +15,15 @@
 
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
-#include <ascii-chat/crypto/gpg/homedir.h>
+#ifndef EMSCRIPTEN_BUILD
+#include "rnp_backend.h"
+#endif
 #include <ascii-chat/crypto/gpg/openpgp.h>
+#include <ascii-chat/crypto/sha1.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/log/io.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/util/utf8.h>
 #include <libplatform/compiler.h>
 #include <libplatform/filesystem.h>
 #include <libplatform/question.h>
@@ -45,13 +49,15 @@
 asciichat_error_t openpgp_base64_decode(const char *base64, size_t base64_len,
                                         uint8_t **binary_out,
                                         size_t *binary_len) {
-  if (!base64 || !binary_out || !binary_len) {
+  if (!base64 || !binary_out || !binary_len || base64_len == SIZE_MAX) {
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Invalid parameters for base64 decode");
   }
 
   // Remove whitespace from base64 input (PGP armor has newlines)
   SAFE_MALLOC_DEFER_FREE(clean_base64, base64_len + 1, char *);
+  if (!clean_base64)
+    return SET_ERRNO(ERROR_MEMORY, "Cannot allocate OpenPGP base64 buffer");
   char *clean_ptr = clean_base64;
   for (size_t i = 0; i < base64_len; i++) {
     if (base64[i] != '\n' && base64[i] != '\r' && base64[i] != ' ' &&
@@ -61,9 +67,13 @@ asciichat_error_t openpgp_base64_decode(const char *base64, size_t base64_len,
   }
   *clean_ptr = '\0';
   size_t clean_len = (size_t)(clean_ptr - clean_base64);
+  if (!clean_len)
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "OpenPGP armor has no packet data");
 
   // Allocate max possible output size
   *binary_out = SAFE_MALLOC(clean_len, uint8_t *);
+  if (!*binary_out)
+    return SET_ERRNO(ERROR_MEMORY, "Cannot allocate OpenPGP packet buffer");
 
   const char *end;
   int result =
@@ -364,13 +374,12 @@ openpgp_parse_binary_pubkey(const uint8_t *data, size_t data_len,
                    "No Ed25519 public key found in OpenPGP data");
 }
 
-asciichat_error_t
-openpgp_parse_armored_pubkey(const char *armored_text,
-                             uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE]) {
-  if (!armored_text || !ed25519_pk) {
+asciichat_error_t openpgp_decode_public_armor(const char *armored_text,
+                                              uint8_t **binary_out,
+                                              size_t *binary_len) {
+  if (!armored_text || !binary_out || !binary_len)
     return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Invalid parameters for armored pubkey parsing");
-  }
+                     "Missing OpenPGP armor input or output");
 
   // Find the BEGIN marker
   const char *begin =
@@ -396,40 +405,110 @@ openpgp_parse_armored_pubkey(const char *armored_text,
                      "Missing PGP PUBLIC KEY BLOCK END marker");
   }
 
-  // Find the checksum line (starts with '=') and exclude it
+  // Skip optional armor headers before the encoded payload.
+  while (base64_start < end) {
+    const char *next = strchr(base64_start, '\n');
+    if (!next || next >= end ||
+        !memchr(base64_start, ':', (size_t)(next - base64_start)))
+      break;
+    base64_start = next + 1;
+  }
+
+  // Checksum lines start with '='. Base64 padding stays in the payload.
   const char *base64_end = end;
-  const char *checksum = base64_end;
-  while (checksum > base64_start && *checksum != '=') {
-    checksum--;
-  }
-  if (*checksum == '=') {
-    // Move back to before the checksum line
-    while (checksum > base64_start &&
-           (checksum[-1] == '\n' || checksum[-1] == '\r')) {
-      checksum--;
+  for (const char *line = base64_start; line < end;) {
+    if (*line == '=') {
+      base64_end = line;
+      break;
     }
-    base64_end = checksum;
+    const char *next = strchr(line, '\n');
+    if (!next || next >= end)
+      break;
+    line = next + 1;
+  }
+  return openpgp_base64_decode(base64_start,
+                               (size_t)(base64_end - base64_start), binary_out,
+                               binary_len);
+}
+
+asciichat_error_t
+openpgp_read_public_metadata(const uint8_t *packets, size_t packet_len,
+                             uint8_t fingerprint[GPG_FINGERPRINT_SIZE],
+                             char *user_id, size_t user_id_capacity) {
+  if (!packets || !packet_len || !fingerprint || (user_id && !user_id_capacity))
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Missing OpenPGP metadata input or output");
+
+  const uint8_t *primary = NULL;
+  size_t primary_len = 0;
+  const uint8_t *uid = NULL;
+  size_t uid_len = 0;
+  for (size_t offset = 0; offset < packet_len;) {
+    openpgp_packet_header_t header;
+    asciichat_error_t rc = openpgp_parse_packet_header(
+        packets + offset, packet_len - offset, &header);
+    if (rc != ASCIICHAT_OK)
+      return rc;
+    if (header.header_len > packet_len - offset ||
+        header.length > packet_len - offset - header.header_len)
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated OpenPGP metadata packet");
+    const uint8_t *body = packets + offset + header.header_len;
+    if (header.tag == OPENPGP_TAG_PUBLIC_KEY) {
+      if (primary || header.length < 6 || header.length > UINT16_MAX ||
+          body[0] != 4)
+        return SET_ERRNO(ERROR_CRYPTO_KEY,
+                         "Expected one OpenPGP version 4 certificate");
+      primary = body;
+      primary_len = header.length;
+    } else if (header.tag == OPENPGP_TAG_USER_ID && primary && !uid) {
+      uid = body;
+      uid_len = header.length;
+    }
+    offset += header.header_len + header.length;
+  }
+  if (!primary)
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "OpenPGP certificate has no primary key packet");
+
+  if (user_id) {
+    if (!uid || !uid_len || memchr(uid, '\0', uid_len))
+      return SET_ERRNO(ERROR_CRYPTO_KEY,
+                       "OpenPGP certificate has no usable user ID");
+    if (uid_len >= user_id_capacity)
+      return SET_ERRNO(ERROR_BUFFER,
+                       "OpenPGP user ID does not fit the comment buffer");
+    memcpy(user_id, uid, uid_len);
+    user_id[uid_len] = '\0';
+    if (!utf8_is_valid(user_id)) {
+      user_id[0] = '\0';
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "OpenPGP user ID is not valid UTF-8");
+    }
   }
 
-  size_t base64_len = (size_t)(base64_end - base64_start);
+  // Version 4 fingerprints hash the primary packet body with its RFC prefix.
+  const uint8_t prefix[] = {0x99, (uint8_t)(primary_len >> 8),
+                            (uint8_t)primary_len};
+  SHA1_CTX hash;
+  SHA1Init(&hash);
+  SHA1Update(&hash, prefix, sizeof(prefix));
+  SHA1Update(&hash, primary, (unsigned int)primary_len);
+  SHA1Final(fingerprint, &hash);
+  return ASCIICHAT_OK;
+}
 
-  log_debug("Extracting base64 data from PGP armor (%zu bytes)", base64_len);
-
-  // Decode base64 to binary OpenPGP packets
-  uint8_t *binary_data;
-  size_t binary_len;
-  asciichat_error_t decode_result = openpgp_base64_decode(
-      base64_start, base64_len, &binary_data, &binary_len);
-  if (decode_result != ASCIICHAT_OK) {
-    return decode_result;
-  }
-
+asciichat_error_t
+openpgp_parse_armored_pubkey(const char *armored_text,
+                             uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE]) {
+  if (!ed25519_pk)
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Missing OpenPGP public key output");
+  uint8_t *binary_data = NULL;
+  size_t binary_len = 0;
   defer(SAFE_FREE(binary_data));
-  log_debug("Decoded %zu bytes of OpenPGP packet data", binary_len);
-
-  asciichat_error_t result =
-      openpgp_parse_binary_pubkey(binary_data, binary_len, ed25519_pk);
-  return result;
+  asciichat_error_t rc =
+      openpgp_decode_public_armor(armored_text, &binary_data, &binary_len);
+  return rc == ASCIICHAT_OK
+             ? openpgp_parse_binary_pubkey(binary_data, binary_len, ed25519_pk)
+             : rc;
 }
 
 // =============================================================================
@@ -558,283 +637,6 @@ openpgp_parse_secret_key_packet(const uint8_t *packet_body, size_t body_len,
   return ASCIICHAT_OK;
 }
 
-/**
- * @brief Decrypt GPG armored secret key using gpg binary with temporary homedir
- * @param armored_text Encrypted GPG armored text
- * @param decrypted_out Output buffer for decrypted armored text (caller must
- * free)
- * @return ASCIICHAT_OK on success, error code on failure
- *
- * Uses a temporary GPG homedir to import, decrypt, and re-export the key.
- * This approach is safer than importing into the user's keyring because:
- * - No risk of deleting the wrong key
- * - Automatic cleanup via directory deletion
- * - Better error handling and no race conditions
- */
-#ifndef EMSCRIPTEN_BUILD
-static asciichat_error_t openpgp_decrypt_with_gpg(const char *armored_text,
-                                                  char **decrypted_out) {
-  if (!armored_text || !decrypted_out) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Invalid parameters for GPG decryption");
-  }
-
-  // Get passphrase from environment variable or interactive prompt
-  const char *passphrase = SAFE_GETENV("ASCII_CHAT_KEY_PASSWORD");
-  char passphrase_buffer[CRYPTO_GPG_OPENPGP_PASSPHRASE_BUFFER_SIZE] = {0};
-
-  if (!passphrase) {
-    // No environment variable - try interactive prompt
-    if (platform_is_interactive()) {
-      log_info("GPG key is encrypted - prompting for passphrase");
-      prompt_opts_t prompt_opts = PROMPT_OPTS_PASSWORD;
-      prompt_opts.kind = UI_PROMPT_GPG_PASSPHRASE;
-      if (platform_prompt_question("Enter passphrase for GPG key",
-                                   passphrase_buffer, sizeof(passphrase_buffer),
-                                   prompt_opts) != 0) {
-        return SET_ERRNO(ERROR_CRYPTO_KEY,
-                         "Failed to read passphrase for encrypted GPG key");
-      }
-      passphrase = passphrase_buffer;
-    } else {
-      return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "Encrypted GPG key requires passphrase. Set "
-                       "ASCII_CHAT_KEY_PASSWORD environment variable or "
-                       "run interactively.");
-    }
-  }
-
-  // Create a temporary GPG homedir (isolated from user's keyring)
-  gpg_homedir_t *homedir = gpg_homedir_create();
-  if (!homedir) {
-    sodium_memzero(passphrase_buffer, sizeof(passphrase_buffer));
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Failed to create temporary GPG homedir");
-  }
-
-  // Create temporary files for input (armored key) and output (decrypted key)
-  char input_path[PLATFORM_MAX_PATH_LENGTH];
-  int input_fd = -1;
-  if (platform_create_temp_file(input_path, sizeof(input_path), "asc_gpg_in",
-                                &input_fd) != 0) {
-    gpg_homedir_destroy(homedir);
-    sodium_memzero(passphrase_buffer, sizeof(passphrase_buffer));
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to create temporary input file");
-  }
-
-#ifdef _WIN32
-  // On Windows, platform_create_temp_file returns fd=-1, need to open
-  // separately
-  input_fd = platform_open("gpg_input_file", input_path, O_WRONLY | O_BINARY);
-  if (input_fd < 0) {
-    platform_delete_temp_file(input_path);
-    gpg_homedir_destroy(homedir);
-    sodium_memzero(passphrase_buffer, sizeof(passphrase_buffer));
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to open temporary input file");
-  }
-#endif
-
-  // Write armored key to temp file
-  size_t armored_len = strlen(armored_text);
-  ssize_t written = write(input_fd, armored_text, armored_len);
-  close(input_fd);
-
-  if (written != (ssize_t)armored_len) {
-    platform_unlink(input_path);
-    gpg_homedir_destroy(homedir);
-    sodium_memzero(passphrase_buffer, sizeof(passphrase_buffer));
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Failed to write armored key to temp file");
-  }
-
-  // Create temporary output file for decrypted key
-  char output_path[PLATFORM_MAX_PATH_LENGTH];
-  int output_fd = -1;
-  if (platform_create_temp_file(output_path, sizeof(output_path), "asc_gpg_out",
-                                &output_fd) != 0) {
-    platform_unlink(input_path);
-    gpg_homedir_destroy(homedir);
-    sodium_memzero(passphrase_buffer, sizeof(passphrase_buffer));
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Failed to create temporary output file");
-  }
-  if (output_fd >= 0) {
-    close(output_fd);
-  }
-
-  // Use temporary homedir for isolation instead of shell pipeline
-  const char *homedir_path = gpg_homedir_path(homedir);
-
-  // Step 1: Import the key into the temporary homedir
-  log_debug("Importing GPG key into temporary homedir");
-  const char *argv_import[] = {"gpg",      "--homedir", homedir_path, "--batch",
-                               "--import", input_path,  NULL};
-  int status = 0;
-  LOG_IO("gpg", {
-    status =
-        platform_execute_subprocess("gpg", argv_import, NULL, 0, NULL, NULL);
-  });
-
-  // Clean up input file (no longer needed)
-  platform_unlink(input_path);
-
-  if (status != 0) {
-    platform_unlink(output_path);
-    gpg_homedir_destroy(homedir);
-    sodium_memzero(passphrase_buffer, sizeof(passphrase_buffer));
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Failed to import GPG key into temporary homedir");
-  }
-
-  // Step 2: Get the key fingerprint from the temporary homedir
-  log_debug("Retrieving GPG key fingerprint");
-  char fpr_output[CRYPTO_GPG_OPENPGP_FPR_OUTPUT_BUFFER_SIZE];
-  const char *argv_list[] = {"gpg",     "--homedir",          homedir_path,
-                             "--batch", "--list-secret-keys", "--with-colons",
-                             NULL};
-  LOG_IO("gpg", {
-    status = platform_execute_subprocess("gpg", argv_list, fpr_output,
-                                         sizeof(fpr_output), NULL, NULL);
-  });
-
-  if (status != 0) {
-    platform_unlink(output_path);
-    gpg_homedir_destroy(homedir);
-    sodium_memzero(passphrase_buffer, sizeof(passphrase_buffer));
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Failed to retrieve GPG key fingerprint");
-  }
-
-  // Parse fingerprint from output: find line starting with "fpr" and extract
-  // field 10
-  char key_fpr[GPG_FINGERPRINT_HEX_BUFFER_SIZE] = {
-      0}; // Ed25519 fingerprints are 40 hex chars
-  const char *line = fpr_output;
-  while (*line) {
-    if (strncmp(line, "fpr:", 4) == 0) {
-      // Found fpr line, extract the fingerprint (field 10, colon-separated)
-      int field_count = 0;
-      const char *field_start = line;
-      for (const char *p = line; *p && *p != '\n'; p++) {
-        if (*p == ':') {
-          field_count++;
-          field_start = p + 1;
-          if (field_count == 10) {
-            // Found field 10, copy until next colon or newline
-            size_t fpr_len = 0;
-            while (field_start[fpr_len] && field_start[fpr_len] != ':' &&
-                   field_start[fpr_len] != '\n' &&
-                   fpr_len < sizeof(key_fpr) - 1) {
-              fpr_len++;
-            }
-            if (fpr_len > 0 && fpr_len < sizeof(key_fpr)) {
-              safe_snprintf(key_fpr, sizeof(key_fpr), "%.*s", (int)fpr_len,
-                            field_start);
-            }
-            break;
-          }
-        }
-      }
-      break;
-    }
-    // Skip to next line
-    while (*line && *line != '\n')
-      line++;
-    if (*line == '\n')
-      line++;
-  }
-
-  if (!key_fpr[0]) {
-    log_error("Could not find GPG key fingerprint in output");
-    platform_unlink(output_path);
-    gpg_homedir_destroy(homedir);
-    sodium_memzero(passphrase_buffer, sizeof(passphrase_buffer));
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "GPG key fingerprint not found in keyring");
-  }
-
-  log_debug("Found GPG key fingerprint: %s", key_fpr);
-
-  // Step 3: Export the secret key using the fingerprint with passphrase
-  log_debug("Exporting decrypted GPG key");
-  const char *argv_export[] = {"gpg",
-                               "--homedir",
-                               homedir_path,
-                               "--batch",
-                               "--pinentry-mode",
-                               "loopback",
-                               "--passphrase",
-                               passphrase,
-                               "--armor",
-                               "--export-secret-keys",
-                               "--export-options",
-                               "export-minimal,no-export-attributes",
-                               "--output",
-                               output_path,
-                               key_fpr,
-                               NULL};
-  LOG_IO("gpg", {
-    status =
-        platform_execute_subprocess("gpg", argv_export, NULL, 0, NULL, NULL);
-  });
-
-  if (status != 0) {
-    platform_unlink(output_path);
-    gpg_homedir_destroy(homedir);
-    sodium_memzero(passphrase_buffer, sizeof(passphrase_buffer));
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "GPG export failed. Check passphrase and key format.");
-  }
-
-  // Read the decrypted output
-  FILE *output_file = platform_fopen("file_stream", output_path, "r");
-  if (!output_file) {
-    platform_unlink(output_path);
-    gpg_homedir_destroy(homedir);
-    sodium_memzero(passphrase_buffer, sizeof(passphrase_buffer));
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to read decrypted GPG output");
-  }
-
-  fseek(output_file, 0, SEEK_END);
-  long output_size = ftell(output_file);
-  fseek(output_file, 0, SEEK_SET);
-
-  if (output_size <= 0 || output_size > 1024 * 1024) {
-    fclose(output_file);
-    platform_unlink(output_path);
-    gpg_homedir_destroy(homedir);
-    sodium_memzero(passphrase_buffer, sizeof(passphrase_buffer));
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Invalid decrypted GPG output size: %ld bytes",
-                     output_size);
-  }
-
-  // Read the decrypted key data
-  *decrypted_out = SAFE_MALLOC((size_t)output_size + 1, char *);
-  if (!*decrypted_out) {
-    fclose(output_file);
-    return SET_ERRNO(ERROR_MEMORY,
-                     "Failed to allocate memory for decrypted GPG output");
-  }
-  size_t bytes_read =
-      fread(*decrypted_out, 1, (size_t)output_size, output_file);
-  (*decrypted_out)[bytes_read] = '\0';
-  fclose(output_file);
-
-  // Clean up temporary output file
-  platform_unlink(output_path);
-
-  // Clean up temporary GPG homedir (automatic: deletes entire directory)
-  gpg_homedir_destroy(homedir);
-
-  // Securely erase passphrase from memory
-  sodium_memzero(passphrase_buffer, sizeof(passphrase_buffer));
-
-  log_debug("Successfully decrypted GPG key using passphrase");
-  return ASCIICHAT_OK;
-}
-#endif
-
 asciichat_error_t
 openpgp_parse_binary_seckey(const uint8_t *data, size_t data_len,
                             uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE],
@@ -863,9 +665,13 @@ openpgp_parse_binary_seckey(const uint8_t *data, size_t data_len,
           data + offset + header.header_len, header.length, &seckey);
       if (result == ASCIICHAT_OK) {
         if (seckey.is_encrypted) {
+#ifdef EMSCRIPTEN_BUILD
           return SET_ERRNO(ERROR_NOT_SUPPORTED,
-                           "Encrypted binary OpenPGP private keys are not "
-                           "supported; use an unencrypted key");
+                           "Encrypted OpenPGP private keys are not supported "
+                           "in the browser");
+#else
+          return openpgp_import_secret(data, data_len, ed25519_pk, ed25519_sk);
+#endif
         }
         memcpy(ed25519_pk, seckey.pubkey, ED25519_PUBLIC_KEY_SIZE);
         memcpy(ed25519_sk, seckey.seckey, ED25519_SEED_SIZE);
@@ -946,9 +752,10 @@ openpgp_parse_armored_seckey(const char *armored_text,
     return decode_result;
   }
 
-  defer(SAFE_FREE(binary_data));
-
-  log_debug("Decoded %zu bytes of OpenPGP secret key packet data", binary_len);
+  defer({
+    sodium_memzero(binary_data, binary_len);
+    SAFE_FREE(binary_data);
+  });
 
   // Parse OpenPGP packets to find the secret key packet (tag 5)
   size_t offset = 0;
@@ -979,22 +786,8 @@ openpgp_parse_armored_seckey(const char *armored_text,
                            "Encrypted OpenPGP private keys are not supported "
                            "in the browser; use an unencrypted key");
 #else
-          log_debug("Detected encrypted GPG key, attempting to decrypt with "
-                    "passphrase");
-
-          // Decrypt the key using gpg binary
-          char *decrypted_text = NULL;
-          asciichat_error_t decrypt_result =
-              openpgp_decrypt_with_gpg(armored_text, &decrypted_text);
-          if (decrypt_result != ASCIICHAT_OK) {
-            return decrypt_result;
-          }
-
-          // Recursively parse the decrypted key
-          asciichat_error_t recursive_result = openpgp_parse_armored_seckey(
-              decrypted_text, ed25519_pk, ed25519_sk);
-          SAFE_FREE(decrypted_text);
-          return recursive_result;
+          return openpgp_import_secret(binary_data, binary_len, ed25519_pk,
+                                       ed25519_sk);
 #endif
         }
 

@@ -94,6 +94,12 @@ if [[ -e "$extra_destination" || -L "$extra_destination" ]]; then
 		exit 1
 	fi
 fi
+for hook in "${hooks[@]}"; do
+	if [[ "$hook" == pre-commit ]]; then
+		git -C "$root" submodule update --init -- deps/dprint-pre-commit
+		break
+	fi
+done
 mkdir -p "$hooks_dir"
 for hook in "${hooks[@]}"; do
 	destination="$hooks_dir/$hook"

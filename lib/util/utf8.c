@@ -21,6 +21,7 @@
 #include <limits.h>
 #include <options/options.h>
 #include <stdbool.h>
+#include <stdckdint.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -62,9 +63,9 @@ static size_t utf8_prefix_scan(const char *str, size_t max_bytes, int max_width,
         const char *q = p + 2;
         while (q < next - 1 && *q >= '0' && *q <= '9') {
           unsigned digit = (unsigned)(*q++ - '0');
-          if (repeats > (UINT_MAX - digit) / 10)
+          if (ckd_mul(&repeats, repeats, 10) ||
+              ckd_add(&repeats, repeats, digit))
             return (size_t)(p - str);
-          repeats = repeats * 10 + digit;
         }
         if (q != next - 1 || previous_width <= 0)
           break;

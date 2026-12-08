@@ -16,6 +16,106 @@ async function expectKeyActive(
   ).toBeVisible();
 }
 
+const protectedOpenPgpFixture = {
+  armor: new URL("../../../../tests/fixtures/openpgp/secret.asc", import.meta.url),
+  binary: new URL("../../../../tests/fixtures/openpgp/secret.pgp", import.meta.url),
+  passphrase: "ascii-chat-fixture",
+};
+
+for (const format of ["armor", "binary"] as const) {
+  test(`Crypto unlocks a protected OpenPGP ${format} key without storing its passphrase`, async ({ page }) => {
+    const { passphrase } = protectedOpenPgpFixture;
+    const rawKey = readFileSync(protectedOpenPgpFixture[format]);
+    const storedKey = format === "armor"
+      ? rawKey.toString().trim()
+      : `ascii-chat:openpgp-binary-base64:${rawKey.toString("base64")}`;
+    const crypto = page.getByRole("button", { name: "Crypto", exact: true });
+    const row = page.getByRole("row").filter({ hasText: "Protected browser key" });
+    await page.goto("/client");
+    await crypto.click({ force: true });
+    await page.getByRole("button", { name: /Add private key/ }).click();
+    const add = page.getByRole("button", { name: "Add to list" }).first();
+    if (format === "armor") {
+      await page.getByLabel("Private key text").fill(rawKey.toString());
+      await add.click();
+    } else {
+      await page.getByLabel("Private key file").setInputFiles({
+        name: "protected.pgp",
+        mimeType: "application/pgp-keys",
+        buffer: rawKey,
+      });
+    }
+    const importPassphrase = page.getByLabel("OpenPGP passphrase", { exact: true });
+    await expect(importPassphrase).toBeVisible();
+    await page.getByLabel("Private key name").fill("Protected browser key");
+    await importPassphrase.fill("wrong-passphrase");
+    await add.click();
+    await expect(page.getByRole("alert")).toContainText("Could not unlock");
+    await expect(row).toHaveCount(0);
+    await importPassphrase.fill(passphrase);
+    await add.click();
+    await expect(row).toContainText("UNLOCKED");
+    await page.getByRole("button", { name: "Save security settings" }).click();
+    const stored = await page.evaluate(() => ({
+      saved: localStorage.getItem("ascii-chat.crypto-settings.v1") ?? "",
+      draft: sessionStorage.getItem("ascii-chat.crypto-draft") ?? "",
+      url: window.location.href,
+    }));
+    expect(JSON.parse(stored.saved).privateKeys[0]).toMatchObject({ contents: storedKey, protectedOpenPgp: true });
+    for (const value of Object.values(stored)) expect(value).not.toContain(passphrase);
+    await page.reload();
+    await crypto.click({ force: true });
+    await expect(row).toContainText(/\bLOCKED\b/);
+    await row.getByRole("button", { name: "Unlock key" }).click();
+    await page.getByLabel("OpenPGP passphrase for Protected browser key").fill(passphrase);
+    await page.getByRole("button", { name: "Unlock for this session" }).click();
+    await expect(row).toContainText("UNLOCKED");
+  });
+}
+
+test("Crypto shows public key comments and the full fingerprint on hover and focus", async ({ page }) => {
+  const certificate = readFileSync(
+    new URL("../../../../tests/fixtures/openpgp/public.pgp", import.meta.url),
+  );
+  const fingerprint = "55D56ACA2AD602CE9F8E7BBD4C8EB0BC2A0E8DC4";
+  const comment = "ascii-chat throwaway test <openpgp@example.invalid>";
+  await page.addInitScript((contents) => {
+    localStorage.setItem(
+      "ascii-chat.crypto-settings.v1",
+      JSON.stringify({
+        customEncryption: true,
+        verificationKeys: [{
+          id: "pgp",
+          name: "Pinned chat key",
+          contents,
+          target: "client-server",
+        }],
+        activeVerificationKeyIds: { "client-server": "pgp" },
+      }),
+    );
+  }, `ascii-chat:openpgp-binary-base64:${certificate.toString("base64")}`);
+  await page.goto("/client");
+  const key = page.getByRole("button", { name: new RegExp(`Server key ${fingerprint}`) });
+  await expect(key).toContainText("55D5…8DC4");
+  await expect(key).toContainText(comment);
+  await key.focus();
+  await expect(page.getByRole("tooltip")).toHaveText(fingerprint);
+  await key.blur();
+  await key.hover({ force: true });
+  await expect(page.getByRole("tooltip")).toHaveText(fingerprint);
+
+  for (const width of [1280, 375]) {
+    await page.setViewportSize({ width, height: 760 });
+    await page.getByRole("button", { name: "Crypto", exact: true }).click({ force: true });
+    const table = page.getByRole("table", { name: "Public verification keys" });
+    await expect(table.getByRole("columnheader", { name: "Comment" })).toBeVisible();
+    await expect(table.getByRole("cell", { name: comment })).toBeVisible();
+    await expect(table.getByRole("rowheader")).toContainText(fingerprint);
+    expect(await table.evaluate((element) => element.getBoundingClientRect().right)).toBeLessThanOrEqual(width);
+    await page.getByRole("button", { name: "Close" }).click({ force: true });
+  }
+});
+
 async function unusedTcpPorts(count: number): Promise<number[]> {
   const servers = Array.from({ length: count }, () => net.createServer());
   await Promise.all(
@@ -103,6 +203,7 @@ async function expectClientRendersChangingFrames(
 }
 
 test("Crypto validates SSH keys, shares settings across network modes, and exposes Client password", async ({ page }) => {
+  const comment = "Browser SSH identity";
   const keyDir = mkdtempSync(join(tmpdir(), "ascii-chat-browser-keys-"));
   const keyPath = join(keyDir, "identity");
   try {
@@ -112,6 +213,8 @@ test("Crypto validates SSH keys, shares settings across network modes, and expos
       "ed25519",
       "-N",
       "",
+      "-C",
+      comment,
       "-f",
       keyPath,
     ]);
@@ -156,6 +259,10 @@ test("Crypto validates SSH keys, shares settings across network modes, and expos
       .click({ force: true });
     await expectKeyActive(page, "Verification key 1");
     await expect(page.getByText(/SHA256:/).first()).toBeVisible();
+    await expect(page.getByRole("table", { name: "Public verification keys" }).getByRole("cell", { name: comment }))
+      .toBeVisible();
+    await expect(page.getByRole("table", { name: "Private keys" }).getByRole("cell", { name: comment }))
+      .toBeVisible();
     await page
       .getByLabel("Custom crypto password")
       .fill("modal-shared-password");

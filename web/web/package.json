@@ -6,7 +6,7 @@
   "scripts": {
     "template": "git -C ../.. submodule update --init -- deps/raplace && cmake -DSOURCE_DIR=\"../..\" -DPACKAGE_DIR=deps/raplace -DSCOPE=web -P ../../deps/raplace/cmake/Raplace.cmake",
     "dev": "vp dev",
-    "build": "pnpm run wasm:generate-protocol && vp run type-check && vp run format:check && vp run lint && vp run wasm:build && vp run vite:build",
+    "build": "node scripts/wasm-build.mjs --prepare && vp run type-check && vp run format:check && vp run lint && vp run vite:build",
     "preview": "vp preview",
     "start:caddy": "caddy run --config /etc/caddy/Caddyfile",
     "vite:build": "vp build",
@@ -25,8 +25,7 @@
     "wasm:build:mirror": "cd ../.. && cmake --build build --target mirror-web",
     "wasm:build:client": "cd ../.. && cmake --build build --target client-web",
     "wasm:watch": "nodemon --watch ../../../lib --watch ../../../src/web -e c,h --exec 'pnpm run wasm:build'",
-    "wasm:clean": "rm -rf src/wasm/dist",
-    "prebuild": "node -e \"console.log('WASM must be configured before building; see README.md')\""
+    "wasm:clean": "rm -rf src/wasm/dist"
   },
   "dependencies": {
     "@ascii-chat/shared": "workspace:*",
@@ -37,6 +36,7 @@
     "fzstd": "^0.1.1",
     "gifuct-js": "^2.1.2",
     "hls.js": "^1.6.15",
+    "openpgp": "^6.3.3",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-dropzone": "^15.0.0",

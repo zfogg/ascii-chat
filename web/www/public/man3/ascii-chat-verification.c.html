@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>verification.c(3)</title>
   </head>
@@ -59,7 +31,8 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          verification.c - GPG signature verification implementation.
+          verification.c - Verify OpenPGP packets with RNP and raw signatures
+          with libsodium.
         </p>
         <p class="Pp"></p>
       </section>
@@ -68,106 +41,77 @@
           <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss" id="Macros">
-            <a class="permalink" href="#Macros">Macros</a>
-          </h2>
-          <br />
-          <p class="Pp">
-            #define <b>CRYPTO_GPG_VERIFICATION_CMD_BUFFER_SIZE</b> 1024
-            <br />
-            #define <b>CRYPTO_GPG_VERIFICATION_OUTPUT_BUFFER_SIZE</b> 4096
-            <br />
-            #define <b>CRYPTO_GPG_VERIFICATION_MSG_HEX_BUFFER_SIZE</b> 128
-            <br />
-            <br />
-          </p>
-        </section>
-        <section class="Ss">
           <h2 class="Ss" id="Functions">
             <a class="permalink" href="#Functions">Functions</a>
           </h2>
           <br />
           <p class="Pp">
-            int <b>gpg_verify_detached_ed25519</b> (const char *key_id, const
-            <b>uint8_t</b> *message, size_t message_len, const <b>uint8_t</b>
-            signature[<b>ED25519_SIGNATURE_SIZE</b>])
+            <b>asciichat_error_t</b> <b>gpg_verify_signature</b> (const
+            <b>uint8_t</b> *public_key, const <b>uint8_t</b> *message, size_t
+            message_len, const <b>uint8_t</b> *signature)
             <br />
-            Verify Ed25519 signature using GPG binary. int
-            <b>gpg_verify_signature</b> (const <b>uint8_t</b> *public_key, const
-            <b>uint8_t</b> *message, size_t message_len, const
+            Verify raw Ed25519 over the exact bytes supplied using libsodium.
+            <b>asciichat_error_t</b> <b>gpg_verify_detached_ed25519</b> (const
+            char *key_id, const <b>uint8_t</b> *message, size_t message_len,
+            const
             <b>uint8_t</b> *signature)
             <br />
-            Verify Ed25519 signature using libgcrypt (no GPG binary required).
-            int
-            <b>gpg_verify_signature_with_binary</b> (const
-            <b>uint8_t</b> *signature, size_t signature_len, const
-            <b>uint8_t</b> *message, size_t message_len, const char
-            *expected_key_id)
+            <b>asciichat_error_t</b> <b>gpg_verify_signature_with_binary</b>
+            (const
+            <b>uint8_t</b> *signature, size_t signature_len, const <b
+            >uint8_t</b>
+            *message, size_t message_len, const char *expected_key_id)
             <br />
-            Verify OpenPGP signature using GPG binary.
+            Verify a binary detached OpenPGP packet with RNP.
             <br />
           </p>
         </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Detailed_Description">
-          <a class="permalink" href="#Detailed_Description"
-          >Detailed Description</a>
-        </h1>
-        <p class="Pp">GPG signature verification implementation.</p>
-        <p class="Pp"></p>
-        <p class="Pp"></p>
-        <p class="Pp">Definition in file <b>verification.c</b>.</p>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Macro_Definition_Documentation">
-          <a class="permalink" href="#Macro_Definition_Documentation"
-          >Macro Definition Documentation</a>
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
         </h1>
         <section class="Ss">
-          <h2
-            class="Ss"
-            id="_define_CRYPTO_GPG_VERIFICATION_CMD_BUFFER_SIZE___1024"
-          >
-            <a
-              class="permalink"
-              href="#_define_CRYPTO_GPG_VERIFICATION_CMD_BUFFER_SIZE___1024"
-            >#define CRYPTO_GPG_VERIFICATION_CMD_BUFFER_SIZE 1024</a>
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> gpg_verify_detached_ed25519 (const char *
+            key_id, const <b>uint8_t</b> * message, size_t message_len, const
+            <b>uint8_t</b> * signature)
           </h2>
           <p class="Pp">
-            Definition at line <b>8</b> of file <b>verification.c</b>.
+            Definition at line <b>29</b> of file <b>verification.c</b>.
           </p>
-          <p class="Pp">Referenced by <b>gpg_verify_detached_ed25519()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2
-            class="Ss"
-            id="_define_CRYPTO_GPG_VERIFICATION_MSG_HEX_BUFFER_SIZE___128"
-          >
-            <a
-              class="permalink"
-              href="#_define_CRYPTO_GPG_VERIFICATION_MSG_HEX_BUFFER_SIZE___128"
-            >#define CRYPTO_GPG_VERIFICATION_MSG_HEX_BUFFER_SIZE 128</a>
-          </h2>
+          <pre>32                                                                         {
+33   if (!key_id || !*key_id || !message || !message_len || !signature)
+34     return SET_ERRNO(ERROR_INVALID_PARAM,
+35                      &quot;Missing OpenPGP key ID, message, or raw signature&quot;);
+36
+37   uint8_t public_key[ED25519_PUBLIC_KEY_SIZE];
+38   asciichat_error_t result = gpg_get_public_key(key_id, public_key, NULL);
+39   if (result != ASCIICHAT_OK)
+40     return result;
+41
+42   uint8_t digest[crypto_hash_sha512_BYTES];
+43   crypto_hash_sha512(digest, message, message_len);
+44   if (crypto_sign_verify_detached(signature, digest, sizeof(digest),
+45                                   public_key))
+46     return SET_ERRNO(ERROR_INVALID_SIGNATURE,
+47                      &quot;Invalid GnuPG agent Ed25519 signature&quot;);
+48   return ASCIICHAT_OK;
+49 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
           <p class="Pp">
-            Definition at line <b>10</b> of file <b>verification.c</b>.
+            References <b>ASCIICHAT_OK</b>, <b>ED25519_PUBLIC_KEY_SIZE</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_INVALID_SIGNATURE</b>,
+            <b>gpg_get_public_key()</b>, <b>gpg_verify_detached_ed25519()</b>,
+            and
+            <b>SET_ERRNO</b>.
           </p>
-          <p class="Pp">Referenced by <b>gpg_verify_signature()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2
-            class="Ss"
-            id="_define_CRYPTO_GPG_VERIFICATION_OUTPUT_BUFFER_SIZE___4096"
-          >
-            <a
-              class="permalink"
-              href="#_define_CRYPTO_GPG_VERIFICATION_OUTPUT_BUFFER_SIZE___4096"
-            >#define CRYPTO_GPG_VERIFICATION_OUTPUT_BUFFER_SIZE 4096</a>
-          </h2>
           <p class="Pp">
-            Definition at line <b>9</b> of file <b>verification.c</b>.
+            Referenced by <b>gpg_verify_detached_ed25519()</b>, and
+            <b>gpg_verify_detached_ed25519()</b>.
           </p>
-          <p class="Pp">Referenced by <b>gpg_verify_detached_ed25519()</b>.</p>
         </section>
       </section>
       <section class="Sh">
@@ -179,7 +123,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.16.125</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

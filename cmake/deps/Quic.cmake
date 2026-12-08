@@ -407,6 +407,13 @@ endif()
     asciichat_check_quic_tls()
   endif()
 
+  # The executable's RUNPATH is not inherited by a shared ngtcp2 backend.
+  # Give the isolated backend its own search path for staged OpenSSL.
+  set(_quic_openssl_runtime_args)
+  if(UNIX AND _quic_shared AND ASCIICHAT_OPENSSL_RUNTIME_DIR)
+    list(APPEND _quic_openssl_runtime_args
+         "-DCMAKE_BUILD_RPATH:STRING=${ASCIICHAT_OPENSSL_RUNTIME_DIR}")
+  endif()
   externalproject_add(
     asciichat-ngtcp2-build
     SOURCE_DIR "${_ngtcp2_source}"
@@ -426,6 +433,7 @@ endif()
       "-DOPENSSL_CRYPTO_LIBRARY:FILEPATH=${_quic_crypto_file}"
       "-DOPENSSL_USE_STATIC_LIBS:BOOL=${OPENSSL_USE_STATIC_LIBS}"
       ${_quic_openssl_cache_args}
+      ${_quic_openssl_runtime_args}
       "-DVCPKG_MANIFEST_INSTALL:BOOL=OFF"
     BUILD_COMMAND
       ${CMAKE_COMMAND}

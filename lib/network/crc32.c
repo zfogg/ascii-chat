@@ -45,7 +45,7 @@ crc32_arm_hw(uint32_t previous, const void *data, size_t len) {
     bytes += sizeof(uint64_t);
     len -= sizeof(uint64_t);
   }
-  while (len--)
+  for (; len; --len)
     crc = __crc32cb(crc, *bytes++);
   return ~crc;
 }
@@ -61,7 +61,7 @@ crc32_intel_hw(uint32_t previous, const void *data, size_t len) {
     bytes += sizeof(uint64_t);
     len -= sizeof(uint64_t);
   }
-  while (len--)
+  for (; len; --len)
     crc = _mm_crc32_u8(crc, *bytes++);
   return ~crc;
 }

@@ -8,6 +8,7 @@ interface TooltipProps {
   id?: string;
   inline?: boolean;
   showOnFocus?: boolean;
+  monospace?: boolean;
   helpLabel?: string;
 }
 
@@ -18,6 +19,7 @@ export function Tooltip({
   id,
   inline = false,
   showOnFocus = false,
+  monospace = false,
   helpLabel,
 }: TooltipProps) {
   const generatedId = useId();
@@ -151,11 +153,13 @@ export function Tooltip({
             onMouseLeave={() => {
               if (!focusedRef.current) setVisible(false);
             }}
-            className="fixed z-50 whitespace-normal break-words rounded bg-gray-800 p-2 text-xs font-normal text-white shadow-lg"
+            className={`fixed z-50 whitespace-normal break-words rounded bg-gray-800 p-2 text-xs font-normal text-white shadow-lg${
+              monospace ? " font-mono" : ""
+            }`}
             style={{
               left: position.left,
               top: position.top,
-              width: "min(20rem, calc(100vw - 16px))",
+              width: `min(${monospace ? 24 : 20}rem, calc(100vw - 16px))`,
               maxHeight: "calc(100vh - 16px)",
               overflow: "auto",
               visibility: visible ? "visible" : "hidden",

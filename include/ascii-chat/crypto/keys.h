@@ -23,7 +23,7 @@
  *
  * @note All keys are normalized to 32-byte X25519 format for key exchange.
  * @note GPG support: GPG Ed25519 keys are fully supported via gpg-agent
- * (requires gpg binary in PATH).
+ *.
  * @note GitHub/GitLab fetching: Uses BearSSL for HTTPS requests.
  *
  * @author Zachary Fogg <me@zfo.gg>
@@ -74,7 +74,7 @@ extern "C" {
  * https://github.com/username.gpg)
  * - GitLab GPG: "gitlab:username.gpg" (fetches GPG key from
  * https://gitlab.com/username.gpg)
- * - GPG keyring: "gpg:0xKEYID" (shells out to `gpg --export KEYID`)
+ * - GPG keyring: "gpg:0xKEYID" (reads the local OpenPGP key store)
  * - File path: Path to `.pub` file or any file containing key (reads first
  * line)
  * - Raw hex: 64 hex chars for X25519 key
@@ -89,9 +89,8 @@ extern "C" {
  * @note Key normalization: All keys are converted to X25519 format for key
  * exchange. Ed25519 keys are converted using libsodium conversion function.
  *
- * @note GPG support: GPG Ed25519 keys are fully supported. Accepts 8, 16, or 40
- * character key IDs (short/long/full fingerprint). Requires `gpg` binary in
- * PATH and gpg-agent running.
+ * @note OpenPGP Ed25519 keys are imported in process. Local lookup accepts
+ * 8- or 16-digit key IDs and full fingerprints without a running agent.
  *
  * @note HTTPS URLs: Can be any HTTPS URL (e.g.,
  * https://discovery.ascii-chat.com/key.pub). Response content is parsed as key

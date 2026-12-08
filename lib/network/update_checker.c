@@ -302,8 +302,11 @@ static bool parse_github_release_json(const char *json, char *tag_name,
   }
 
   yyjson_val *root = yyjson_doc_get_root(doc);
-  yyjson_val *tag = yyjson_obj_get(root, "tag_name");
-  yyjson_val *url = yyjson_obj_get(root, "html_url");
+  yyjson_obj_iter iter;
+  bool valid = yyjson_obj_iter_init(root, &iter);
+  yyjson_obj_iter url_iter = iter;
+  yyjson_val *tag = valid ? yyjson_obj_iter_get(&iter, "tag_name") : NULL;
+  yyjson_val *url = valid ? yyjson_obj_iter_get(&url_iter, "html_url") : NULL;
 
   bool ok = false;
   if (yyjson_is_str(tag) && yyjson_is_str(url)) {

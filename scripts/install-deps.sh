@@ -119,7 +119,7 @@ verify_llvm_for_defer() {
 configure_project_go() {
 	mmmbed_go_mod="$PROJECT_ROOT/deps/ascii-chat-deps/mmmbed/go.mod"
 	if [ ! -f "$mmmbed_go_mod" ]; then
-		echo >&2 "ERROR: mmmbed source is missing; run git submodule update --init --checkout -- deps/ascii-chat-deps/mmmbed"
+		echo >&2 "ERROR: mmmbed source is missing; run git submodule update --init --checkout --depth 1 -- deps/ascii-chat-deps/mmmbed"
 		exit 1
 	fi
 	go_tool_version=$(sed -n 's/^go //p' "$mmmbed_go_mod")

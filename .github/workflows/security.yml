@@ -61,7 +61,9 @@ jobs:
         with:
           fetch-depth: 1
           fetch-tags: true
-          submodules: true
+
+      - name: Initialize shallow submodules
+        run: git submodule update --init --recursive --depth 1
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v3
@@ -91,7 +93,9 @@ jobs:
         with:
           fetch-depth: 1
           fetch-tags: true
-          submodules: true
+
+      - name: Initialize shallow submodules
+        run: git submodule update --init --recursive --depth 1
 
       - name: Install dependencies with caching
         uses: ./.github/actions/install-deps
@@ -159,7 +163,9 @@ jobs:
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
-          submodules: true
+
+      - name: Initialize shallow submodules
+        run: git submodule update --init --recursive --depth 1
 
       - name: Install dependencies with caching
         uses: ./.github/actions/install-deps

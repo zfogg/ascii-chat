@@ -90,6 +90,7 @@ render. Font data can come from an `Arc<[u8]>`.
 
 ```sh
 cargo run --release --manifest-path rust/Cargo.toml --example ascii-cat
+cargo run --release --manifest-path rust/Cargo.toml --example ascii-cat -- --output-file output.txt
 cargo run --release --manifest-path rust/Cargo.toml --example ascii-cat -- --color --output-file ascii-cat.gif
 cargo run --release --manifest-path rust/Cargo.toml --example ascii-cat -- --output-file ascii-cat.jpg --encoding png
 cargo test --locked --manifest-path rust/Cargo.toml --all-targets
@@ -100,20 +101,26 @@ With the default Cargo target directory, the release executable is under
 `rust/target/release/examples/`.
 
 Each run fetches a random image from [Cataas](https://cataas.com/cat). Terminal
-output defaults to monochrome. A file contains a raster image of the rendered
-cells. Use a `.jpg`, `.jpeg`, `.png`, or `.gif` extension. With no extension the
-example writes PNG. `--encoding` takes precedence over the extension and leaves
-the filename as supplied. An animated source contributes its first image to the
-output.
+and text file output default to monochrome. Use `.txt` to save the frame as UTF-8
+text, or `.jpg`, `.jpeg`, `.png`, or `.gif` to save an image. With no extension
+the example writes PNG. Set `--encoding text|png|jpg|jpeg|gif` to override the
+format while keeping the filename. If the extension and encoding differ,
+`ascii-cat` warns and asks for confirmation when stdin and stdout are
+terminals. With redirected stdin or stdout, or in recognized CI and agent
+sessions, it warns and proceeds. With `--color`, text includes ANSI color
+sequences. An animated source contributes its first image to the output.
 
-## ascii-discovery example
+## ascii-chat-discovery-rs example
 
 Start a discovery call with a camera or a test pattern on the host. With a
 local discovery service, pass the session string printed by the host:
 
 ```sh
-cargo run --release --manifest-path rust/Cargo.toml --example ascii-discovery -- SESSION
+cargo run --release --manifest-path rust/Cargo.toml --example ascii-chat-discovery-rs -- SESSION
 ```
+
+Cargo builds `ascii-chat-discovery-rs.exe` on Windows and
+`ascii-chat-discovery-rs` on POSIX.
 
 The example uses a generated camera image and joins the call over the native
 encrypted discovery connection. It exits after printing one verified composite

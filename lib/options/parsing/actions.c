@@ -563,7 +563,14 @@ void action_create_manpage(const char *output_path) {
       flags_manpage_write_environment(flags_schema_builder_schema(builder),
                                       "ASCII_CHAT_", output);
   if (written) {
-    fputs("\n.SH MCP SERVER\n"
+    fputs("\n.SH CONFIGURATION\n"
+          "Mode-specific sections such as\n"
+          ".B [server.network]\n"
+          "can override shared settings such as those in\n"
+          ".B [network]\n"
+          "for the selected mode. See\n"
+          ".BR ascii-chat (5).\n"
+          "\n.SH MCP SERVER\n"
           "ascii-chat mcp-server exposes ASCII rendering tools through the "
           "Model Context Protocol.\n"
           "Use the stdio transport for an MCP client-launched process, or "
