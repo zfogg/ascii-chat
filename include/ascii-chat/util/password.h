@@ -19,6 +19,7 @@
 #pragma once
 
 #include <libplatform/question.h>
+#include <stdbool.h>
 #include <stddef.h>
 
 #ifdef __cplusplus
@@ -32,6 +33,28 @@ extern "C" {
  * Adding space for null terminator and some margin.
  */
 #define PASSWORD_MAX_LEN 260
+
+/** Maximum encoded size for a 256-code-point password. */
+#define PASSWORD_POLICY_MAX_BYTES 1024
+
+typedef enum {
+  PASSWORD_POLICY_OK,
+  PASSWORD_POLICY_UTF8,
+  PASSWORD_POLICY_FORBIDDEN,
+  PASSWORD_POLICY_LENGTH,
+  PASSWORD_POLICY_COMPOSITION,
+} password_policy_result_t;
+
+/** Evaluate the four-class rule and the digit/symbol-only exception. */
+bool password_has_valid_composition(bool upper, bool lower, bool digit,
+                                    bool special, bool only_digits_and_special,
+                                    size_t distinct_digits, size_t distinct_special);
+
+/** Validate exactly length bytes of UTF-8 without modifying the input. */
+password_policy_result_t password_validate(const char *password, size_t length);
+
+/** Return a fixed, secret-free diagnostic for a validation result. */
+const char *password_policy_message(password_policy_result_t result);
 
 /**
  * @brief Prompt the user for a password with secure input
