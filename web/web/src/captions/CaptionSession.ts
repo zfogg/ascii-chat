@@ -1,6 +1,8 @@
 import type { CaptionReply, CaptionRequest } from "./caption.worker";
 import { captionBacklogSeconds } from "./CaptionAudio";
 
+const captionDisplayLimit = 512;
+
 type Stream = { samples: Float32Array; channels: number; rate: number };
 
 /** At most one message is in flight, and paused inference cannot grow the send queue. */
@@ -13,6 +15,8 @@ export class CaptionSession {
   private finishing = false;
   private queue: Stream[] = [];
   private queuedSeconds = 0;
+  private confirmedText = "";
+  private textBeforeGap = "";
 
   constructor(
     asset: string,
@@ -27,7 +31,17 @@ export class CaptionSession {
         this.callbacks.ready();
       } else {
         this.busy = false;
-        if (data.epoch === this.epoch && data.text !== undefined) this.callbacks.text(data.text);
+        if (data.epoch === this.epoch && data.text) {
+          const parts = [this.textBeforeGap, data.text.trimStart()].filter(Boolean);
+          const merged = parts.join(" ");
+          const confirmed = merged.length > captionDisplayLimit
+            ? Array.from(merged).slice(-captionDisplayLimit).join("")
+            : merged;
+          if (confirmed !== this.confirmedText) {
+            this.confirmedText = confirmed;
+            this.callbacks.text(confirmed);
+          }
+        }
         this.dispatch();
       }
     };
@@ -47,6 +61,7 @@ export class CaptionSession {
     if (bounded.length !== samples.length || this.queuedSeconds + duration > captionBacklogSeconds) {
       this.queue = [];
       this.queuedSeconds = 0;
+      this.textBeforeGap = this.confirmedText;
       this.epoch++;
       this.reset = true;
     }
@@ -98,6 +113,8 @@ export class CaptionSession {
     this.finishing = false;
     this.queue = [];
     this.queuedSeconds = 0;
+    this.confirmedText = "";
+    this.textBeforeGap = "";
     this.callbacks.text("");
   }
 
