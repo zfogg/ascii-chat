@@ -3,6 +3,7 @@
  * @ingroup module_audio
  */
 #include <ascii-chat/audio/caption_whisper.h>
+#include <ascii-chat/util/utf8.h>
 
 #include <ascii-chat-deps/utf8proc/utf8proc.h>
 #include <whisper.h>
@@ -38,23 +39,16 @@ void caption_whisper_free(struct whisper_context *model) {
     whisper_free(model);
 }
 
-static bool unspaced_script(int32_t codepoint) {
-  // utf8proc provides character categories but does not expose script data.
-  // These ranges let caption agreement publish incrementally where spaces are
-  // rare.
-  static const struct {
-    int32_t first;
-    int32_t last;
-  } ranges[] = {
-      {0x0e00, 0x0fff},  // Thai, Lao, and Tibetan
-      {0x1000, 0x109f},  // Myanmar
-      {0x1780, 0x17ff},  // Khmer
-      {0x3040, 0x30ff},  // Hiragana and Katakana
-      {0x3400, 0x9fff},  // Han, including Extension A
-      {0x20000, 0x323af} // Supplementary Han
+static bool unspaced_script(uint32_t codepoint) {
+  // Caption agreement needs smaller units for scripts commonly written without
+  // spaces.
+  static const char *const scripts[] = {
+      "Han", "Hiragana", "Katakana", "Khmer",
+      "Lao", "Myanmar",  "Thai",     "Tibetan",
   };
-  for (size_t i = 0; i < sizeof(ranges) / sizeof(ranges[0]); ++i) {
-    if (ranges[i].first <= codepoint && codepoint <= ranges[i].last)
+  const char *script = utf8_script(codepoint);
+  for (size_t i = 0; i < sizeof(scripts) / sizeof(scripts[0]); ++i) {
+    if (strcmp(script, scripts[i]) == 0)
       return true;
   }
   return false;

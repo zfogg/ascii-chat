@@ -16,8 +16,12 @@ set(CMAKE_SYSTEM_PROCESSOR wasm32)
 asciichat_add_bundled_whisper()
 
 add_executable(
-  caption-web binding.c "${ROOT}/lib/audio/caption_agreement.c"
-  "${ROOT}/lib/audio/caption_stream.c" "${ROOT}/lib/audio/caption_whisper.c"
+  caption-web
+  binding.c
+  "${ROOT}/lib/audio/caption_agreement.c"
+  "${ROOT}/lib/audio/caption_stream.c"
+  "${ROOT}/lib/audio/caption_whisper.c"
+  "${ROOT}/lib/util/utf8_script.c"
   "${ROOT}/deps/ascii-chat-deps/utf8proc/utf8proc.c")
 target_include_directories(caption-web PRIVATE "${ROOT}/include" "${ROOT}/deps")
 target_compile_definitions(caption-web PRIVATE UTF8PROC_STATIC)

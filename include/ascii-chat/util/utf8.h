@@ -97,6 +97,15 @@ extern "C" {
  */
 ASCIICHAT_API int utf8_decode(const uint8_t *s, uint32_t *codepoint);
 
+/**
+ * @brief Look up the Unicode Script property of a decoded code point
+ * @param codepoint Unicode code point
+ * @return Static Unicode 17 script name such as "Latin", "Han", "Common", or
+ * "Inherited". Unassigned code points, surrogates, and out-of-range values
+ * return "Unknown".
+ */
+ASCIICHAT_API const char *utf8_script(uint32_t codepoint);
+
 /* ============================================================================
  * UTF-8 Display Width Calculation
  * ========================================================================== */

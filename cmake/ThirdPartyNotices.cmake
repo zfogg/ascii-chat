@@ -204,6 +204,17 @@ ascii_chat_add_third_party(
   "https://troydhanson.github.io/uthash/")
 ascii_chat_add_third_party(
   NAME
+  unicode-script-data
+  VERSION
+  "17.0.0"
+  LICENSE
+  "Unicode-3.0"
+  LICENSE_FILE
+  "${ASCIICHAT_SOURCE_DIR}/share/third-party/unicode-LICENSE.txt"
+  SOURCE_URL
+  "https://www.unicode.org/Public/17.0.0/ucd/Scripts.txt")
+ascii_chat_add_third_party(
+  NAME
   utf8proc
   VERSION
   "git submodule"
