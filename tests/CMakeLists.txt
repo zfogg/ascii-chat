@@ -994,11 +994,20 @@ if(BUILD_TESTS)
       add_dependencies(${test_exe_name} build-ascii-chat-static-lib)
     endif()
 
-    # Link against shared library which contains all code
+    set(_ascii_tests_runtime ascii-chat-runtime)
+    if(test_exe_name STREQUAL "test_integration_crypto_gpg_keyring")
+      target_compile_definitions(${test_exe_name} PRIVATE
+        "ASCIICHAT_OPENPGP_FIXTURES=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/openpgp\"")
+      if(TARGET ascii-chat-shared)
+        # The keyboxd regression exercises the public library; linking its
+        # runtime objects again duplicates globals and thread-local error state.
+        unset(_ascii_tests_runtime)
+      endif()
+    endif()
     target_link_libraries(
       ${test_exe_name}
       PRIVATE
-        ${_ascii_tests_library} asciichat-project-includes ascii-chat-runtime
+        ${_ascii_tests_library} asciichat-project-includes ${_ascii_tests_runtime}
         ${ASCIICHAT_LIBFLAGS_TARGET} ${TEST_LDFLAGS})
 
     if(test_exe_name STREQUAL "test_unit_log_json")

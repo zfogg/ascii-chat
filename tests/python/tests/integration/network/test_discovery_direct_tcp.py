@@ -65,10 +65,11 @@ def test_discovery_direct_tcp(binary, tmp_path):
             "server",
             server_options(tcp_port, ws_port)
             + discovery
-            + ["--discovery", "--webrtc", "--password", "route-test-password"],
+            + ["--discovery", "--password", "route-test-password"],
             environment,
         )
         host.wait_for("Session created:")
+        host.wait_for("ACDS session type: WebRTC")
         session = require_match(
             r"Session created: ([a-z]+-[a-z]+-[a-z]+)", host.text()
         )[1]

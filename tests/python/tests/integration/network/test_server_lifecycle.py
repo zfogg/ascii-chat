@@ -120,7 +120,6 @@ def test_discovery_privacy_and_host_join(binary, tmp_path, service_factory, publ
         auth = (
             [
                 "--discovery-expose-ip",
-                "--webrtc",
                 "--turn-servers",
                 "turn:127.0.0.1:9",
                 "--turn-username",
