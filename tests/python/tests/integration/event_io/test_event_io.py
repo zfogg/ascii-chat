@@ -205,6 +205,7 @@ def test_video_upload_generation_discards_late_frames(binary, tmp_path):
             assert width and height and generation
             upload(peer, 0, 20)
             upload(peer, generation, 24)
+            server.wait_for("width=24 height=12")
             upload(peer, 0, 28)
             send_packet(peer, 5006, video)
             width, height, fit, reset = struct.unpack("!IIII", receive(peer, 5009))
@@ -223,7 +224,6 @@ def test_video_upload_generation_discards_late_frames(binary, tmp_path):
                 if "CALLBACK_IMAGE_FRAME:" in line
             ]
             assert [line.split("width=", 1)[1].split()[0] for line in callbacks] == [
-                "20",
                 "24",
                 "40",
             ]
