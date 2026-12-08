@@ -6,6 +6,7 @@
 #include <sqlite3mc_amalgamation.h>
 
 #include <algorithm>
+#include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <future>
@@ -64,6 +65,15 @@ std::string file_data(const fs::path &path) {
   std::ifstream input(path, std::ios::binary);
   REQUIRE(input.is_open());
   return {std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>()};
+}
+
+void write_file_data(const fs::path &path, std::string_view bytes) {
+  const auto name = utf8_path(path);
+  std::unique_ptr<FILE, decltype(&fclose)> file(
+      platform_fopen("discovery fixture mutation", name.c_str(), "wb"), fclose);
+  REQUIRE(file);
+  REQUIRE(fwrite(bytes.data(), 1, bytes.size(), file.get()) == bytes.size());
+  REQUIRE(fflush(file.get()) == 0);
 }
 
 void exec(sqlite3 *db, const char *sql) {
@@ -363,8 +373,7 @@ TEST_CASE("Truncated and tampered discovery databases fail closed", "[unit][disc
   SECTION("first-page SQLite header metadata modified") {
     auto bytes = file_data(path);
     bytes[21] ^= 1;
-    std::ofstream file(path, std::ios::binary | std::ios::trunc);
-    file.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+    write_file_data(path, bytes);
   }
   SECTION("first-page nonce or tag modified") {
     constexpr size_t page_size = 4096;
@@ -372,8 +381,7 @@ TEST_CASE("Truncated and tampered discovery databases fail closed", "[unit][disc
     const auto offset = GENERATE(page_size - 40, page_size - 1);
     REQUIRE(bytes.size() >= page_size);
     bytes[offset] ^= 1;
-    std::ofstream file(path, std::ios::binary | std::ios::trunc);
-    file.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+    write_file_data(path, bytes);
   }
   SECTION("first page modified") {
     std::fstream file(path, std::ios::binary | std::ios::in | std::ios::out);
@@ -407,11 +415,7 @@ TEST_CASE("Encrypted discovery pages cannot be moved to another page number", "[
   char *sessions = bytes.data() + (sessions_page - 1) * page_size;
   char *rate = bytes.data() + (rate_page - 1) * page_size;
   std::swap_ranges(sessions, sessions + page_size, rate);
-  {
-    std::ofstream file(path, std::ios::binary | std::ios::trunc);
-    file.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
-    REQUIRE(file.good());
-  }
+  write_file_data(path, bytes);
 
   sqlite3 *raw = nullptr;
   const auto name = utf8_path(path);
@@ -419,8 +423,8 @@ TEST_CASE("Encrypted discovery pages cannot be moved to another page number", "[
   std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
   const int cipher = sqlite3mc_cipher_index("xchacha20");
   REQUIRE(sqlite3mc_config(raw, "cipher", cipher) == cipher);
-  REQUIRE(sqlite3_key(raw, password.data(), static_cast<int>(password.size())) == SQLITE_OK);
   // Even a caller that disables SQLite3MC's optional HMAC check cannot bypass AEAD.
   REQUIRE(sqlite3mc_config(raw, "hmac_check", 0) == 0);
+  REQUIRE(sqlite3_key(raw, password.data(), static_cast<int>(password.size())) == SQLITE_OK);
   CHECK((sqlite3_exec(raw, "SELECT * FROM sessions", nullptr, nullptr, nullptr) & 0xff) == SQLITE_CORRUPT);
 }
