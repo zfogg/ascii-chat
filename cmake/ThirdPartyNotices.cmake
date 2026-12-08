@@ -144,7 +144,7 @@ endif()
 
 if(TARGET whisper AND NOT whisper_DIR)
   include(FetchContent)
-  FetchContent_GetProperties(ascii_chat_whisper SOURCE_DIR _whisper_source_dir)
+  fetchcontent_getproperties(ascii_chat_whisper SOURCE_DIR _whisper_source_dir)
   ascii_chat_add_third_party(
     NAME
     whisper.cpp
