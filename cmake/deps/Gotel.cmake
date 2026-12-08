@@ -53,22 +53,27 @@ set(_asciichat_gotel_cache_dir
     "${ASCIICHAT_DEPS_CACHE_DIR}/gotel-${_asciichat_gotel_compiler_cache}-${_asciichat_gotel_generator_cache}"
 )
 file(MAKE_DIRECTORY "${_asciichat_gotel_cache_dir}")
-set(_asciichat_sequel_source "${ASCIICHAT_DEPS_CACHE_DIR}/sequel-src")
+set(_asciichat_sequel_revision ba6d16da053b070ff2b8252a497db1111ee179ef)
+# Key the cache by revision so a populated checkout cannot mask a pin update.
+string(SUBSTRING "${_asciichat_sequel_revision}" 0 12 _asciichat_sequel_key)
+set(_asciichat_sequel_source
+    "${ASCIICHAT_DEPS_CACHE_DIR}/sequel-${_asciichat_sequel_key}-src")
+set(_asciichat_sequel_build
+    "${_asciichat_gotel_cache_dir}/fetch/sequel-${_asciichat_sequel_key}-build")
 if(EXISTS "${_asciichat_sequel_source}/CMakeLists.txt")
-  asciichat_fetchcontent_declare(
-    sequel SOURCE_DIR "${_asciichat_sequel_source}" BINARY_DIR
-    "${_asciichat_gotel_cache_dir}/sequel-build")
+  asciichat_fetchcontent_declare(sequel SOURCE_DIR "${_asciichat_sequel_source}"
+                                 BINARY_DIR "${_asciichat_sequel_build}")
 else()
   asciichat_fetchcontent_declare(
     sequel
     GIT_REPOSITORY
     https://github.com/zfogg/sequel.git
     GIT_TAG
-    f0865335e0c90b872ad2d4b40d2590509439f1fe
+    "${_asciichat_sequel_revision}"
     SOURCE_DIR
     "${_asciichat_sequel_source}"
     BINARY_DIR
-    "${_asciichat_gotel_cache_dir}/sequel-build")
+    "${_asciichat_sequel_build}")
 endif()
 set(_asciichat_otlp_c_source "${ASCIICHAT_DEPS_CACHE_DIR}/otlp_c-src")
 if(EXISTS "${_asciichat_otlp_c_source}/CMakeLists.txt")
@@ -147,7 +152,7 @@ foreach(_asciichat_fetchcontent_name IN ITEMS sequel otlp_c gotel_nghttp2)
   unset(${_asciichat_fetchcontent_name}_BINARY_DIR CACHE)
   unset(${_asciichat_fetchcontent_name}_BINARY_DIR)
 endforeach()
-set(sequel_BINARY_DIR "${_asciichat_parent_fetchcontent_base_dir}/sequel-build"
+set(sequel_BINARY_DIR "${_asciichat_sequel_build}"
     CACHE PATH "Sequel FetchContent build directory" FORCE)
 set(otlp_c_BINARY_DIR "${_asciichat_parent_fetchcontent_base_dir}/otlp_c-build"
     CACHE PATH "otlp-c FetchContent build directory" FORCE)
