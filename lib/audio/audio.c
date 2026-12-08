@@ -214,7 +214,7 @@ static void audio_publish_local_capture(audio_context_t *ctx, float *samples,
                                       read);
     for (size_t i = 0; i < read; i++)
       samples[i] = fmaxf(-1.0f, fminf(1.0f, samples[i] + media[i]));
-    if (ctx->monitor_local_media)
+    if (ctx->monitor_local_media && !GET_OPTION(audio_no_playback))
       audio_ring_buffer_write(ctx->playback_buffer, media, (int)read);
   }
   if (ctx->monitor_local_media)
@@ -460,7 +460,8 @@ static void *audio_worker_thread(void *arg) {
              audio_ring_buffer_available_read(ctx->capture_buffer) + count <=
                  AUDIO_JITTER_HIGH_WATER_MARK))
           audio_ring_buffer_write(ctx->capture_buffer, media, (int)count);
-        if (!test_audio && ctx->monitor_local_media)
+        if (!test_audio && ctx->monitor_local_media &&
+            !GET_OPTION(audio_no_playback))
           audio_ring_buffer_write(ctx->playback_buffer, media, (int)count);
         media_samples += count;
       }
@@ -2469,6 +2470,8 @@ asciichat_error_t audio_write_samples(audio_context_t *ctx, const float *buffer,
                          time_get_ns());
   audio_visualization_submit_stereo(AUDIO_VISUALIZATION_SOURCE_REMOTE, buffer,
                                     (size_t)num_samples);
+  if (GET_OPTION(audio_no_playback))
+    return ASCIICHAT_OK;
   asciichat_error_t result =
       audio_ring_buffer_write(ctx->playback_buffer, buffer, num_samples);
 

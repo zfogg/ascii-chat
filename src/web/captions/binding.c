@@ -19,8 +19,8 @@ static int threads;
 static int decode(void *unused, const float *pcm, size_t count,
                   uint64_t start_ms, caption_unit_t units[CAPTION_MAX_UNITS]) {
   (void)unused;
-  return caption_whisper_decode(model, pcm, count, start_ms, language, threads,
-                                units);
+  return caption_whisper_decode_live(model, pcm, count, start_ms, language,
+                                     threads, NULL, NULL, units);
 }
 
 static void publish(void *unused, const caption_unit_t *units, size_t count) {

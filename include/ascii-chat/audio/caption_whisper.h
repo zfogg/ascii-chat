@@ -28,11 +28,14 @@ int caption_whisper_decode(struct whisper_context *model, const float *samples,
                            const char *language, int threads,
                            caption_unit_t units[CAPTION_MAX_UNITS]);
 
-/** Decode with a callback that may abort upon session cancellation. */
-int caption_whisper_decode_interruptible(
-    struct whisper_context *model, const float *samples, size_t count,
-    uint64_t start_ms, const char *language, int threads, bool (*abort)(void *),
-    void *abort_context, caption_unit_t units[CAPTION_MAX_UNITS]);
+/** Decode a short live window, with an optional session cancellation callback.
+ */
+int caption_whisper_decode_live(struct whisper_context *model,
+                                const float *samples, size_t count,
+                                uint64_t start_ms, const char *language,
+                                int threads, bool (*abort)(void *),
+                                void *abort_context,
+                                caption_unit_t units[CAPTION_MAX_UNITS]);
 
 #ifdef __cplusplus
 }

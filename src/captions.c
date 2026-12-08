@@ -37,6 +37,7 @@ typedef struct {
   _Atomic size_t missing_samples;
   float queue[SOURCE_QUEUE_SAMPLES];
   size_t read, count;
+  uint64_t queue_epoch;
   char model[OPTIONS_BUFF_SIZE];
   char language[32];
   char text[SNAPSHOT_BYTES];
@@ -69,9 +70,9 @@ static int decode_caption(void *context, const float *samples, size_t count,
   caption_inference_t *inference = context;
   if (caption_cancelled(context))
     return -1;
-  return caption_whisper_decode_interruptible(
-      inference->model, samples, count, start_ms, worker.language, 4,
-      caption_cancelled, context, units);
+  return caption_whisper_decode_live(inference->model, samples, count, start_ms,
+                                     worker.language, 4, caption_cancelled,
+                                     context, units);
 }
 
 static void publish_captions(void *context, const caption_unit_t *units,
@@ -106,7 +107,8 @@ static void set_caption_status(const char *text) {
   ui_controller_redraw();
 }
 
-static bool worker_read(float *block, uint64_t *generation, bool *catch_up) {
+static bool worker_read(float *block, uint64_t *generation,
+                        uint64_t *queue_epoch, bool *catch_up) {
   mutex_lock(&worker.mutex);
   while (!atomic_load(&worker.stopping) &&
          (!atomic_load(&worker.enabled) || atomic_load(&worker.media_track) ||
@@ -126,6 +128,7 @@ static bool worker_read(float *block, uint64_t *generation, bool *catch_up) {
   worker.count -= SOURCE_FRAME_SAMPLES;
   *catch_up = worker.count > 6 * SOURCE_FRAME_SAMPLES;
   *generation = atomic_load(&worker.generation);
+  *queue_epoch = worker.queue_epoch;
   mutex_unlock(&worker.mutex);
   return true;
 }
@@ -152,8 +155,9 @@ static void *caption_worker_main(void *unused) {
   float converted[2 * CAPTION_FRAME_SAMPLES];
   size_t filled = 0;
   uint64_t generation;
+  uint64_t queue_epoch, previous_queue_epoch = 0;
   bool catch_up;
-  while (worker_read(block, &generation, &catch_up)) {
+  while (worker_read(block, &generation, &queue_epoch, &catch_up)) {
     if (!inference.model) {
       char path[PLATFORM_MAX_PATH_LENGTH];
       set_caption_status(worker.model[0]
@@ -175,8 +179,10 @@ static void *caption_worker_main(void *unused) {
       }
       set_caption_status("");
     }
-    if (inference.generation != generation) {
+    if (inference.generation != generation ||
+        previous_queue_epoch != queue_epoch) {
       inference.generation = generation;
+      previous_queue_epoch = queue_epoch;
       caption_stream_reset(stream, 0);
       filled = 0;
       swr_close(resampler);
@@ -210,12 +216,15 @@ static void *caption_worker_main(void *unused) {
 }
 
 static void discard_audio_locked(void) {
+  // Reset the stream when the worker reaches the next audio block. A decode
+  // already running can still finish with the audio it has.
   worker.read = worker.count = 0;
-  atomic_fetch_add(&worker.generation, 1);
+  ++worker.queue_epoch;
 }
 
 static void reset_locked(void) {
   discard_audio_locked();
+  atomic_fetch_add(&worker.generation, 1);
   atomic_store(&worker.missing_samples, 0);
   static_mutex_lock_named(&snapshot_mutex, "captions text");
   worker.text[0] = '\0';

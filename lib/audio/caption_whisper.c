@@ -155,10 +155,11 @@ static size_t caption_segment(struct whisper_context *model, int segment,
   return emitted;
 }
 
-int caption_whisper_decode_interruptible(
-    struct whisper_context *model, const float *samples, size_t count,
-    uint64_t start_ms, const char *language, int threads, bool (*abort)(void *),
-    void *abort_context, caption_unit_t units[CAPTION_MAX_UNITS]) {
+static int decode(struct whisper_context *model, const float *samples,
+                  size_t count, uint64_t start_ms, const char *language,
+                  int threads, bool live, bool (*abort)(void *),
+                  void *abort_context,
+                  caption_unit_t units[CAPTION_MAX_UNITS]) {
   if (count == 0 || count > INT_MAX)
     return -1;
   struct whisper_full_params params =
@@ -175,6 +176,12 @@ int caption_whisper_decode_interruptible(
   params.abort_callback_user_data = abort_context;
   params.temperature = 0.0f;
   params.temperature_inc = 0.0f;
+  if (live) {
+    /* Each rolling window can produce one short hypothesis. Bounding the
+     * token search keeps a bad hypothesis from backing up the audio queue. */
+    params.single_segment = true;
+    params.max_tokens = 48;
+  }
 
   /* Whisper uses one encoder position per 20 ms of PCM. Keep
    * two seconds of padding so short live windows avoid the full
@@ -201,6 +208,16 @@ int caption_whisper_decode(struct whisper_context *model, const float *samples,
                            size_t count, uint64_t start_ms,
                            const char *language, int threads,
                            caption_unit_t units[CAPTION_MAX_UNITS]) {
-  return caption_whisper_decode_interruptible(
-      model, samples, count, start_ms, language, threads, NULL, NULL, units);
+  return decode(model, samples, count, start_ms, language, threads, false, NULL,
+                NULL, units);
+}
+
+int caption_whisper_decode_live(struct whisper_context *model,
+                                const float *samples, size_t count,
+                                uint64_t start_ms, const char *language,
+                                int threads, bool (*abort)(void *),
+                                void *abort_context,
+                                caption_unit_t units[CAPTION_MAX_UNITS]) {
+  return decode(model, samples, count, start_ms, language, threads, true, abort,
+                abort_context, units);
 }
