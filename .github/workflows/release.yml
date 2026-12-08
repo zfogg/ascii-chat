@@ -893,6 +893,10 @@ jobs:
     name: Package Windows installers (${{ matrix.arch }})
     needs: [create-release]
     runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     # Cold vcpkg builds can take over 80 minutes before packaging starts.
     timeout-minutes: 150
     strategy:
@@ -1114,6 +1118,13 @@ jobs:
             exit 1
           }
           Write-Host "All required packages found (runtime + development)"
+
+      - name: Attest Windows release packages
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            dist/*.msi
+            dist/*.zip
 
       - name: Upload Windows packages
         uses: actions/upload-artifact@v5

@@ -169,6 +169,15 @@ SHA-256 fingerprint. macOS reports the self-signed certificate as untrusted by d
 
 The [README signing keys workflow](.github/workflows/readme-signing-keys.yml) refreshes the short identifiers when the public key files change.
 
+Windows MSI and ZIP packages and the website's `install.ps1` carry GitHub build
+provenance after they pass through the attestation-enabled workflows. Verify a
+download with the GitHub CLI, using the matching workflow for each file.
+
+```powershell
+gh attestation verify ./downloaded-package.zip --repo zfogg/ascii-chat --signer-workflow zfogg/ascii-chat/.github/workflows/release.yml
+gh attestation verify ./install.ps1 --repo zfogg/ascii-chat --signer-workflow zfogg/ascii-chat/.github/workflows/deploy-web-www.yml
+```
+
 ## Build From Source
 
 > 📚 **Complete build guide: [Build System Documentation](https://zfogg.github.io/ascii-chat/group__build.html)** — CMake presets, configuration options, troubleshooting, and platform-specific details.
