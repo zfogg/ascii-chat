@@ -742,8 +742,19 @@ jobs:
 
   memory-tests:
     needs: preflight
+    name: Memory tests (${{ matrix.detector }})
     runs-on: ubuntu-latest
-
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - detector: asan
+            sanitizers: "ON"
+            extra-packages: ""
+          - detector: valgrind
+            sanitizers: "OFF"
+            extra-packages: valgrind
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -754,38 +765,30 @@ jobs:
       - name: Initialize shallow submodules
         run: git submodule update --init --recursive --depth 1
 
-      - name: Install dependencies with caching
+      - name: Install dependencies
         uses: ./.github/actions/install-deps
         with:
           os: ubuntu
-          extra-packages: valgrind
+          extra-packages: ${{ matrix.extra-packages }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Cache build, dependencies, and ccache
         id: cache-build
         uses: ./.github/actions/cache-build
         with:
-          cache-version: v7
+          cache-version: v8
+          build-directory: build-memory-${{ matrix.detector }}
+          build-cache-key: ${{ matrix.detector }}
+          ccache-cache-key: ${{ matrix.detector }}
 
-      - name: Clean test executables and libraries only
+      - name: Configure ascii-chat for ${{ matrix.detector }}
         run: |
-          # Only clean test executables and old libraries
-          # Keep CMakeCache.txt and CMakeFiles to preserve configure cache
-          rm -rf build/bin/test_*
-          rm -rf build/lib/*.a
-
-      - name: Configure with AddressSanitizer
-        run: |
-          # Use CMake build system with AddressSanitizer
-          FLAGS="-std=c2x -fsanitize=address"
-
-          # The restored build cache may come from a static musl release build.
-          # Start from a clean configure so sanitizer builds use the host libc.
-          rm -rf build/
-          cmake -B build --preset github \
+          cmake --preset github -B "build-memory-${{ matrix.detector }}" \
             -DCMAKE_BUILD_TYPE=Debug \
-            -DCMAKE_C_FLAGS="${FLAGS}" \
-            -DASCIICHAT_ENABLE_COVERAGE=OFF
+            -DASCIICHAT_ENABLE_SANITIZERS=${{ matrix.sanitizers }} \
+            -DASCIICHAT_ENABLE_COVERAGE=OFF \
+            -DUSE_MIMALLOC=OFF \
+            -DBUILD_TESTS=OFF
 
       - name: Save configure cache (memory-tests)
         if: always()
@@ -805,34 +808,14 @@ jobs:
           ccache-cache-key: ${{ steps.cache-build.outputs['ccache-cache-key'] }}
           ccache-cache-hit: ${{ steps.cache-build.outputs['ccache-cache-hit'] }}
 
-      - name: Build with AddressSanitizer
+      - name: Build ascii-chat
         run: |
-          cmake --build build --target ascii-chat
+          cmake --build "build-memory-${{ matrix.detector }}" --target ascii-chat
 
-      - name: Run memory leak detection
+      - name: Verify detector and run memory checks
         run: |
-          echo "Testing binary memory usage..."
-          # NOTE: THese are started with "&" and run in the background with no logs.
-          timeout 10s valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes \
-            ./build/bin/ascii-chat server > valgrind-server.log 2>&1 &
-          SERVER_PID=$!
-          # Run server in the background so the command doesn't block until the process is dead so we can start the client.
-          timeout 10s valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes \
-            ./build/bin/ascii-chat client --test-pattern > valgrind-client.log 2>&1 &
-          CLIENT_PID=$!
-          # Wait for both processes - timeout exit code 124 is expected (processes ran for full duration)
-          wait $SERVER_PID || true
-          wait $CLIENT_PID || true
-
-      - name: Analyze memory reports
-        run: |
-          echo "=== Binary Memory Analysis ==="
-          if grep -q "definitely lost" valgrind-*.log; then
-            echo "❌ Memory leaks detected"
-            grep "definitely lost" valgrind-*.log
-          else
-            echo "✅ No memory leaks detected"
-          fi
+          bash .github/scripts/check-memory.sh "${{ matrix.detector }}" \
+            "$PWD/build-memory-${{ matrix.detector }}/bin/ascii-chat" "$PWD/memory-logs"
 
       - name: Save build cache (memory-tests)
         if: always()
@@ -852,14 +835,13 @@ jobs:
           ccache-cache-key: ${{ steps.cache-build.outputs['ccache-cache-key'] }}
           ccache-cache-hit: ${{ steps.cache-build.outputs['ccache-cache-hit'] }}
 
-      - name: Upload memory test artifacts
+      - name: Upload memory reports
         if: always()
         uses: actions/upload-artifact@v5
         with:
-          name: memory-test-results
-          path: |
-            valgrind-*.log
-          retention-days: 7
+          name: memory-tests-${{ matrix.detector }}
+          path: memory-logs/
+          if-no-files-found: ignore
 
   functional-tests:
     needs: preflight

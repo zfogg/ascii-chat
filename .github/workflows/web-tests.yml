@@ -108,6 +108,18 @@ jobs:
       - name: Build all web workspace packages
         run: vp run build:web all
 
+      - name: Stage regenerated website WASM bundle
+        run: |
+          node web/web/scripts/wasm-build.mjs --stage-release build/web "$RUNNER_TEMP/website-wasm"
+          cp web/packages/ascii-chat/src/wasm/generated/{client,mirror}-bindings.d.ts "$RUNNER_TEMP/website-wasm/"
+
+      - name: Upload regenerated website WASM bundle
+        uses: actions/upload-artifact@v5
+        with:
+          name: website-wasm
+          path: ${{ runner.temp }}/website-wasm/
+          if-no-files-found: error
+
       - name: Verify the rebuild hits the cache
         run: |
           set -o pipefail

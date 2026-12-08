@@ -601,17 +601,6 @@ target_link_options(
     -pthread "-sPTHREAD_POOL_SIZE=Module['pthreadPoolSize']??4"
     -Wno-error=pthreads-mem-growth -sUSE_FREETYPE=1)
 
-if(EMSCRIPTEN AND EXISTS "${WEB_NODE_MODULES_DIR}/.bin/tsc")
-  foreach(_web_wasm_target IN ITEMS mirror-web client-web)
-    set_property(
-      TARGET ${_web_wasm_target}
-      PROPERTY
-        RULE_LAUNCH_LINK
-        "\"${CMAKE_COMMAND}\" -E env --modify \"PATH=path_list_prepend:${WEB_NODE_MODULES_DIR}/.bin\" --"
-    )
-  endforeach()
-endif()
-
 # Add library search paths if needed
 
 # Link dependencies for client mode
@@ -863,6 +852,18 @@ target_link_options(
     -Wno-pthreads-mem-growth)
 set_target_properties(renderer-web PROPERTIES OUTPUT_NAME "renderer")
 apply_sanitizers_to_target(renderer-web)
+
+# All three --emit-tsd links use the same workspace TypeScript executable.
+if(EMSCRIPTEN)
+  foreach(_web_wasm_target IN ITEMS mirror-web client-web renderer-web)
+    set_property(
+      TARGET ${_web_wasm_target}
+      PROPERTY
+        RULE_LAUNCH_LINK
+        "\"${CMAKE_COMMAND}\" -E env --modify \"PATH=path_list_prepend:${WEB_NODE_MODULES_DIR}/.bin\" --"
+    )
+  endforeach()
+endif()
 
 target_sources(
   mirror-web
