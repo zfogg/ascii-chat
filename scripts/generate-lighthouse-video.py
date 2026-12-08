@@ -2,9 +2,10 @@
 """Generate the narrated lighthouse video used in the live-caption demo.
 
 Run with uv run --frozen python scripts/generate-lighthouse-video.py.
-Requires FFmpeg with libx264 and AAC. The default narration uses the Windows
-Microsoft Zira Desktop voice. Pass --speech-wav to render from recorded audio
-on any platform. Byte-for-byte reproduction requires the original speech and
+Requires FFmpeg with libx264 and AAC. Narration uses Microsoft Zira Desktop
+on Windows, say on macOS, and espeak-ng (or espeak) on other Unix systems.
+Pass --speech-wav to use recorded narration on any platform.
+Byte-for-byte reproduction of the reference requires the original speech and
 encoder builds. The reference used Pillow 12.3.0 and FFmpeg 9.1 (Gyan full build).
 """
 
@@ -14,7 +15,9 @@ import hashlib
 import math
 import os
 from pathlib import Path
+import shutil
 import subprocess
+import sys
 import tempfile
 
 from PIL import Image, ImageDraw
@@ -121,18 +124,47 @@ def draw_frame(seconds: float) -> Image.Image:
     return frame
 
 
-def synthesize(path: Path, narration: str, voice: str, rate: int) -> None:
-    subprocess.run(
-        ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", SPEAK],
-        env={
-            **os.environ,
-            "LIGHTHOUSE_WAV": str(path),
-            "LIGHTHOUSE_NARRATION": narration,
-            "LIGHTHOUSE_VOICE": voice,
-            "LIGHTHOUSE_VOICE_RATE": str(rate),
-        },
-        check=True,
-    )
+def synthesize(directory: Path, narration: str, voice: str | None, rate: int) -> Path:
+    if os.name == "nt":
+        path = directory / "speech.wav"
+        subprocess.run(
+            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", SPEAK],
+            env={
+                **os.environ,
+                "LIGHTHOUSE_WAV": str(path),
+                "LIGHTHOUSE_NARRATION": narration,
+                "LIGHTHOUSE_VOICE": voice or "Microsoft Zira Desktop",
+                "LIGHTHOUSE_VOICE_RATE": str(rate),
+            },
+            check=True,
+        )
+        return path
+
+    words_per_minute = str(175 + 10 * rate)
+    if sys.platform == "darwin":
+        path = directory / "speech.aiff"
+        command = ["say", "-r", words_per_minute, "-o", str(path), "-f", "-"]
+        if voice:
+            command.extend(["-v", voice])
+    else:
+        synth = shutil.which("espeak-ng") or shutil.which("espeak")
+        if synth is None:
+            raise RuntimeError("Install espeak-ng or espeak, or supply --speech-wav.")
+        path = directory / "speech.wav"
+        command = [
+            synth,
+            "-s",
+            words_per_minute,
+            "-v",
+            voice or "en-us",
+            "-w",
+            str(path),
+            "-b",
+            "1",
+            "--stdin",
+        ]
+    subprocess.run(command, input=narration, encoding="utf-8", check=True)
+    return path
 
 
 def encode(ffmpeg: str, output: Path, speech: Path, fps: int, duration: int) -> None:
@@ -205,7 +237,7 @@ def main() -> None:
     audio.add_argument(
         "--speech-wav",
         type=Path,
-        help="use a WAV file instead of Windows speech synthesis",
+        help="use a WAV file instead of synthesizing narration",
     )
     audio.add_argument(
         "--narration",
@@ -214,14 +246,13 @@ def main() -> None:
     )
     parser.add_argument(
         "--voice",
-        default="Microsoft Zira Desktop",
-        help="Windows speech synthesis voice",
+        help="voice name for the platform's speech synthesizer",
     )
     parser.add_argument(
         "--rate",
         type=int,
         default=-1,
-        help="Windows voice rate from -10 to 10 (default: -1)",
+        help="voice speed adjustment from -10 to 10 (default: -1)",
     )
     parser.add_argument(
         "--verify-against",
@@ -234,8 +265,6 @@ def main() -> None:
         parser.error("--fps and --duration must be positive")
     if not -10 <= args.rate <= 10:
         parser.error("--rate must be between -10 and 10")
-    if args.speech_wav is None and os.name != "nt":
-        parser.error("--speech-wav is required outside Windows")
     for source in (args.speech_wav, args.verify_against):
         if source is not None and not source.is_file():
             parser.error(f"File not found: {source}")
@@ -251,8 +280,7 @@ def main() -> None:
             work = Path(directory)
             speech = args.speech_wav
             if speech is None:
-                speech = work / "speech.wav"
-                synthesize(speech, args.narration, args.voice, args.rate)
+                speech = synthesize(work, args.narration, args.voice, args.rate)
             video = work / "lighthouse.mp4"
             encode(args.ffmpeg, video, speech, args.fps, args.duration)
             if args.verify_against and not filecmp.cmp(
