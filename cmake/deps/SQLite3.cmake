@@ -108,7 +108,6 @@ if(UNIX)
   target_link_libraries(asciichat-sqlite3 PRIVATE Threads::Threads m ${CMAKE_DL_LIBS})
 endif()
 
-add_compile_definitions(ASCIICHAT_WITH_SQLITE3MC=1)
 set(_asciichat_sqlite3_found TRUE)
 set(_asciichat_sqlite3_link asciichat-sqlite3)
 set(_asciichat_sqlite3_include "${_sqlite3mc_source}")

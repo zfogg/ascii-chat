@@ -34,7 +34,6 @@
 
 #include "queries.h"
 #include "database_crypto.h"
-#include <ascii-chat/util/password.h>
 
 /** Generate a random RFC 4122 version 4 UUID. */
 static void generate_uuid(uint8_t uuid_out[SESSION_ID_SIZE]) {
@@ -202,8 +201,9 @@ static int read_wal_mode(void *context, int columns, char **values, char **names
   return 0;
 }
 
-static asciichat_error_t database_init_impl(const char *db_path, const char *password,
-                                            size_t password_size, sqlite3 **db) {
+asciichat_error_t discovery_database_init(const char *db_path, const char *password,
+                                         size_t password_size, sqlite3 **db,
+                                         discovery_database_open_fn open_database) {
   ASCII_OTEL_SCOPE(DATABASE_INIT);
   if (!db_path || !db) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "db_path or db is NULL");
@@ -211,12 +211,7 @@ static asciichat_error_t database_init_impl(const char *db_path, const char *pas
 
   log_info("Opening database: %s", db_path);
 
-  // Signaling workers share this connection; macOS SQLite defaults to
-  // multi-thread mode.
-  int rc = password
-               ? discovery_database_open_encrypted(db_path, password, password_size, db)
-               : sqlite3_open_v2(db_path, db,
-                     SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX, NULL);
+  int rc = open_database(db_path, password, password_size, db);
   if (rc != SQLITE_OK) {
     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
@@ -364,22 +359,16 @@ static asciichat_error_t database_init_impl(const char *db_path, const char *pas
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t database_init(const char *db_path, sqlite3 **db) {
-  return database_init_impl(db_path, NULL, 0, db);
+static int open_plaintext(const char *path, const char *password, size_t size, sqlite3 **db) {
+  (void)password;
+  (void)size;
+  // Signaling workers share this connection.
+  return sqlite3_open_v2(path, db,
+                         SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX, NULL);
 }
 
-asciichat_error_t database_init_encrypted(const char *db_path, const char *password,
-                                         size_t password_size, sqlite3 **db) {
-  if (db)
-    *db = NULL;
-  if (!password || !password_size)
-    return SET_ERRNO(ERROR_CONFIG, "A password is required for a persistent discovery database");
-  const password_policy_result_t policy = password_validate(password, password_size);
-  if (policy != PASSWORD_POLICY_OK)
-    return SET_ERRNO(ERROR_CONFIG, "%s", password_policy_message(policy));
-  if (!db_path || !*db_path || strcmp(db_path, ":memory:") == 0)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "An encrypted discovery database needs a file path");
-  return database_init_impl(db_path, password, password_size, db);
+asciichat_error_t database_init(const char *db_path, sqlite3 **db) {
+  return discovery_database_init(db_path, NULL, 0, db, open_plaintext);
 }
 
 void database_close(sqlite3 *db) {

@@ -3,20 +3,11 @@
 #include <ascii-chat/discovery/database.h>
 #include <ascii-chat/util/password.h>
 
-#ifdef ASCIICHAT_WITH_SQLITE3MC
 #include <sqlite3mc_amalgamation.h>
 #include <libplatform/filesystem.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#ifdef _WIN32
-#include <windows.h>
-#include <sddl.h>
-#else
-#include <fcntl.h>
-#include <sys/stat.h>
-#include <unistd.h>
-#endif
 
 #define DATABASE_OPEN_FLAGS (SQLITE_OPEN_FULLMUTEX | SQLITE_OPEN_NOFOLLOW)
 
@@ -98,85 +89,6 @@ static int lock_plaintext_source(sqlite3 *source) {
   return result == SQLITE_OK ? check_database(source) : result;
 }
 
-static bool create_migration_directory(const char *directory) {
-#ifdef _WIN32
-  wchar_t wide[PLATFORM_MAX_PATH_LENGTH];
-  PSECURITY_DESCRIPTOR descriptor = NULL;
-  if (!MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, directory, -1,
-                          wide, PLATFORM_MAX_PATH_LENGTH) ||
-      !ConvertStringSecurityDescriptorToSecurityDescriptorW(
-          L"D:P(A;OICI;FA;;;OW)(A;OICI;FA;;;SY)", SDDL_REVISION_1,
-          &descriptor, NULL))
-    return false;
-  SECURITY_ATTRIBUTES attributes = {sizeof(attributes), descriptor, FALSE};
-  const bool created = CreateDirectoryW(wide, &attributes) != 0;
-  LocalFree(descriptor);
-  return created;
-#else
-  return mkdir(directory, 0700) == 0;
-#endif
-}
-
-static bool install_migrated_database(const char *staged, const char *path) {
-#ifdef _WIN32
-  wchar_t from[PLATFORM_MAX_PATH_LENGTH], to[PLATFORM_MAX_PATH_LENGTH];
-  return MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, staged, -1,
-                             from, PLATFORM_MAX_PATH_LENGTH) &&
-         MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1,
-                             to, PLATFORM_MAX_PATH_LENGTH) &&
-         MoveFileExW(from, to, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
-#else
-  return rename(staged, path) == 0;
-#endif
-}
-
-#ifndef _WIN32
-/* SQLite's NOFOLLOW flag also rejects symlinks in parent directories. Resolve
- * just the parent so standard paths such as macOS /tmp work and SQLite still
- * rejects a symlink at the database itself. */
-static bool resolve_database_parent(const char *path, char resolved[PLATFORM_MAX_PATH_LENGTH]) {
-  const char *slash = strrchr(path, '/');
-  const char *name = slash ? slash + 1 : path;
-  if (!*name || strcmp(name, ".") == 0 || strcmp(name, "..") == 0)
-    return false;
-  char parent[PLATFORM_MAX_PATH_LENGTH];
-  size_t size = slash && slash != path ? (size_t)(slash - path) : 1;
-  if (size >= sizeof(parent))
-    return false;
-  memcpy(parent, slash ? path : ".", size);
-  parent[size] = '\0';
-  char *directory = realpath(parent, NULL);
-  if (!directory)
-    return false;
-  const int length = snprintf(resolved, PLATFORM_MAX_PATH_LENGTH, "%s%s%s",
-                              directory, strcmp(directory, "/") == 0 ? "" : "/", name);
-  free(directory);
-  return length >= 0 && (size_t)length < PLATFORM_MAX_PATH_LENGTH;
-}
-
-static bool sync_directory(const char *path) {
-  const int fd = open(path, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
-  if (fd < 0)
-    return false;
-  const bool synced = fsync(fd) == 0;
-  close(fd);
-  return synced;
-}
-
-static bool sync_parent_directory(const char *path) {
-  const char *slash = strrchr(path, '/');
-  if (!slash)
-    return sync_directory(".");
-  if (slash == path)
-    return sync_directory("/");
-  char parent[PLATFORM_MAX_PATH_LENGTH];
-  const size_t size = (size_t)(slash - path);
-  memcpy(parent, path, size);
-  parent[size] = '\0';
-  return sync_directory(parent);
-}
-#endif
-
 static bool migration_has_sidecars(const char *path) {
   const char *suffixes[] = {"-wal", "-shm", "-journal"};
   for (size_t i = 0; i < sizeof(suffixes) / sizeof(suffixes[0]); ++i) {
@@ -201,30 +113,35 @@ static bool has_plaintext_header(const char *path, bool *uses_wal) {
   *uses_wal = header[18] == 2 && header[19] == 2;
   return true;
 }
-#endif
 
-int discovery_database_open_encrypted(const char *path, const char *password,
+static int discovery_database_open_encrypted(const char *path, const char *password,
                                      size_t size, sqlite3 **db) {
   *db = NULL;
-#ifdef ASCIICHAT_WITH_SQLITE3MC
-#ifndef _WIN32
   char resolved[PLATFORM_MAX_PATH_LENGTH];
-  if (!resolve_database_parent(path, resolved))
+  if (platform_resolve_file_parent(path, resolved, sizeof(resolved)) != 0)
     return SQLITE_CANTOPEN;
   path = resolved;
-#endif
   platform_stat_t info;
   const bool exists = platform_stat(path, &info) == 0;
   if (exists && info.size == 0)
     return SQLITE_CORRUPT;
   return open_encrypted(path, password, size,
       SQLITE_OPEN_READWRITE | (exists ? 0 : SQLITE_OPEN_CREATE), db);
-#else
-  (void)path;
-  (void)password;
-  (void)size;
-  return SQLITE_ERROR;
-#endif
+}
+
+asciichat_error_t database_init_encrypted(const char *db_path, const char *password,
+                                         size_t password_size, sqlite3 **db) {
+  if (db)
+    *db = NULL;
+  if (!password || !password_size)
+    return SET_ERRNO(ERROR_CONFIG, "A password is required for a persistent discovery database");
+  const password_policy_result_t policy = password_validate(password, password_size);
+  if (policy != PASSWORD_POLICY_OK)
+    return SET_ERRNO(ERROR_CONFIG, "%s", password_policy_message(policy));
+  if (!db_path || !*db_path || strcmp(db_path, ":memory:") == 0)
+    return SET_ERRNO(ERROR_INVALID_PARAM, "An encrypted discovery database needs a file path");
+  return discovery_database_init(db_path, password, password_size, db,
+                                 discovery_database_open_encrypted);
 }
 
 asciichat_error_t database_migrate_plaintext(const char *path, const char *password,
@@ -232,17 +149,13 @@ asciichat_error_t database_migrate_plaintext(const char *path, const char *passw
   const password_policy_result_t policy = password_validate(password, size);
   if (policy != PASSWORD_POLICY_OK)
     return SET_ERRNO(ERROR_CONFIG, "%s", password_policy_message(policy));
-#ifdef ASCIICHAT_WITH_SQLITE3MC
   if (!path || !*path)
     return SET_ERRNO(ERROR_CONFIG, "Migration requires an existing plaintext discovery database");
-#ifndef _WIN32
   char resolved[PLATFORM_MAX_PATH_LENGTH];
-  struct stat source_info;
-  if (!resolve_database_parent(path, resolved) || lstat(resolved, &source_info) != 0 ||
-      !S_ISREG(source_info.st_mode))
+  if (platform_resolve_file_parent(path, resolved, sizeof(resolved)) != 0 ||
+      !platform_is_regular_file_nofollow(resolved))
     return SET_ERRNO(ERROR_CONFIG, "Migration requires a regular plaintext discovery database");
   path = resolved;
-#endif
   bool uses_wal = false;
   if (!has_plaintext_header(path, &uses_wal))
     return SET_ERRNO(ERROR_CONFIG, "Migration requires an existing plaintext discovery database");
@@ -270,7 +183,7 @@ asciichat_error_t database_migrate_plaintext(const char *path, const char *passw
     result = lock_plaintext_source(source);
   if (result == SQLITE_OK && migration_has_sidecars(path))
     result = SQLITE_BUSY;
-  if (result == SQLITE_OK && !create_migration_directory(directory))
+  if (result == SQLITE_OK && platform_mkdir_private(directory) != 0)
     result = SQLITE_CANTOPEN;
   if (result == SQLITE_OK)
     result = copy_database(source, backup_path, &backup);
@@ -292,31 +205,24 @@ asciichat_error_t database_migrate_plaintext(const char *path, const char *passw
     result = check_database(staged);
   sqlite3_close(staged);
 
-#ifdef _WIN32
-  /* Windows SQLite handles omit FILE_SHARE_DELETE. */
-  sqlite3_close(source);
-  source = NULL;
-#else
-  // Publish the backup's directory entries before replacing the source.
+  // Flush the recovery copy's directory entries before replacing the original.
   if (result == SQLITE_OK &&
-      (!sync_directory(directory) || !sync_parent_directory(path)))
+      (platform_sync_directory(directory) != 0 || platform_sync_parent_directory(path) != 0))
     result = SQLITE_IOERR_FSYNC;
-#endif
-  if (result == SQLITE_OK && !install_migrated_database(staged_path, path))
+  // Keep SQLite's exclusive lock through replacement where supported.
+  if (!PLATFORM_CAN_REPLACE_OPEN_FILE) {
+    sqlite3_close(source);
+    source = NULL;
+  }
+  if (result == SQLITE_OK && platform_replace_file(staged_path, path) != 0)
     result = SQLITE_IOERR;
   sqlite3_close(source);
   if (result != SQLITE_OK)
     return SET_ERRNO(ERROR_CONFIG,
         "Discovery database migration failed (SQLite status %d). Stop all writers and inspect the .migration directory before retrying",
         result);
-#ifndef _WIN32
-  if (!sync_parent_directory(path) || !sync_directory(directory))
+  if (platform_sync_parent_directory(path) != 0 || platform_sync_directory(directory) != 0)
     return SET_ERRNO(ERROR_CONFIG,
         "Encrypted discovery database installed, but directory sync failed. Verify the database and retained backup before starting the service");
-#endif
   return ASCIICHAT_OK;
-#else
-  (void)path;
-  return SET_ERRNO(ERROR_CONFIG, "Encrypted discovery databases are unavailable in this build");
-#endif
 }

@@ -144,7 +144,6 @@ set(CORE_SRCS
     # discovery/ (library)
     ${LIB_DIR}/discovery/session.c
     ${LIB_DIR}/discovery/database.c
-    ${LIB_DIR}/discovery/database_crypto.c
     ${LIB_DIR}/discovery/key_set.c
     ${LIB_DIR}/discovery/identity.c
     ${LIB_DIR}/discovery/strings.c
@@ -182,6 +181,10 @@ set(CORE_SRCS
     ${CMAKE_SOURCE_DIR}/lib/terminal/fd/writer.c
     # Third-party: tomlc17
     ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/tomlc17/src/tomlc17.c)
+
+if(NOT PLATFORM_IOS)
+  list(APPEND CORE_SRCS ${LIB_DIR}/discovery/database_crypto.c)
+endif()
 
 if(WIN32)
   # The upstream TOML parser uses portable C stdio rather than MSVC's secure CRT

@@ -51,11 +51,6 @@
 #include <options/registry/database.h>
 #include <ascii-chat/util/password.h>
 #include <sodium.h>
-#ifndef _WIN32
-#include <fcntl.h>
-#include <sys/stat.h>
-#include <unistd.h>
-#endif
 #include <options/rcu.h>
 #include <util/string.h>
 
@@ -71,27 +66,6 @@ typedef struct {
   size_t size;
 } database_password_t;
 
-static FILE *open_password_file(const char *path) {
-#ifdef _WIN32
-  return platform_fopen("database password file", path, "rb");
-#else
-  const int fd = open(path, O_RDONLY | O_CLOEXEC | O_NONBLOCK);
-  if (fd < 0)
-    return NULL;
-  struct stat info;
-  if (fstat(fd, &info) != 0 || !S_ISREG(info.st_mode) ||
-      (info.st_mode & (S_IRWXG | S_IRWXO)) != 0 ||
-      (info.st_uid != geteuid() && info.st_uid != 0)) {
-    close(fd);
-    return NULL;
-  }
-  FILE *file = fdopen(fd, "rb");
-  if (!file)
-    close(fd);
-  return file;
-#endif
-}
-
 static asciichat_error_t load_database_password(const options_t *opts, database_password_t *password) {
   const char *file_path = opts->discovery_database_password_file;
   if (opts->discovery_database_password_cli && *file_path)
@@ -100,7 +74,7 @@ static asciichat_error_t load_database_password(const options_t *opts, database_
   if (opts->discovery_database_password_cli) {
     password->size = options_database_password_take(password->bytes);
   } else if (*file_path) {
-    FILE *file = open_password_file(file_path);
+    FILE *file = platform_fopen_private_read(file_path);
     if (!file)
       return SET_ERRNO(ERROR_CONFIG, "Cannot open the protected discovery database password file");
     size_t size = fread(password->bytes, 1, sizeof(password->bytes), file);
