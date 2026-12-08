@@ -688,8 +688,7 @@ for configuration details.
 .PP
 .\" MANUAL-END: SECURITY
 
-.\" MERGE-START: ENVIRONMENT
-.\" MANUAL-START: ENVIRONMENT
+.\" MANUAL-START: DISCOVERY DATABASE
 .SH DISCOVERY DATABASE
 Persistent discovery-service databases use authenticated XChaCha20-Poly1305.
 Use a protected UTF-8 password file with
@@ -714,6 +713,10 @@ For a legacy encrypted database, use its existing password. The command
 retains a recovery copy in the sibling .migration directory.
 Keep the password separately from database backups. At-rest encryption does
 not protect unlocked process memory or earlier plaintext copies.
+.\" MANUAL-END: DISCOVERY DATABASE
+
+.\" MERGE-START: ENVIRONMENT
+.\" MANUAL-START: ENVIRONMENT
 .SH ENVIRONMENT
 .TP
 .B APPDATA

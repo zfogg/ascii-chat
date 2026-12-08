@@ -70,8 +70,8 @@ def test_manpage_generation(binary, tmp_path, test_environment):
         "output_path",
         "render-font-size",
         ".SH DISCOVERY DATABASE",
-        "XChaCha20-Poly1305",
-        "database-password-file",
+        "Persistent discovery-service databases use authenticated XChaCha20-Poly1305.",
+        "For a legacy encrypted database, use its existing password.",
     ):
         if text not in stdout:
             raise AssertionError(f"Missing manual documentation: {text}")
