@@ -147,7 +147,7 @@ const void *get_default_port(asciichat_mode_t mode) {
     return &port;
   }
   case MODE_API_SERVER: {
-    static const int port = OPT_MCP_PORT_DEFAULT;
+    static const int port = OPT_API_PORT_DEFAULT;
     return &port;
   }
   case MODE_SERVER:

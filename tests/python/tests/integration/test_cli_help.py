@@ -172,7 +172,7 @@ def test_help_default_uses_theme_orange(
         ("server", 27224),
         ("client", 27224),
         ("discovery-service", 27225),
-        ("api-server", 27228),
+        ("api-server", 27229),
         ("mcp-server", 27228),
     ],
 )
