@@ -18,7 +18,8 @@
  * CMake builds. libvterm has a small local target because upstream supplies a
  * Makefile; its generated encoding tables are tracked build outputs.
  * Native OpenPGP builds link pinned RNP with the OpenSSL provider selected by
- * CMake. RNP and its bundled json-c and sexpp libraries follow
+ * CMake. On musl, RNP compilation waits for the staged bzip2 headers and
+ * archive. RNP and its bundled json-c and sexpp libraries follow
  * `BUILD_SHARED_LIBS` and `BUILD_STATIC_LIBS`. With both enabled, the
  * application links the shared libraries and the corresponding static
  * archives are built as well. The dependency installers do not provision a
