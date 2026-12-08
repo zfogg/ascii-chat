@@ -106,6 +106,11 @@ function(asciichat_configure_rnp)
     "${_export_patch}"
     EXCLUDE_FROM_ALL)
   fetchcontent_makeavailable(asciichat_rnp)
+  if(USE_MUSL AND TARGET BZip2::BZip2)
+    # RNP compiles its compression support in an object target. That target
+    # needs the headers and build order from the staged musl BZip2 provider.
+    target_link_libraries(librnp-obj PRIVATE BZip2::BZip2)
+  endif()
   if(MSVC OR CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
     # RNP uses the wide-character dirent interfaces for G10 on Windows.
     asciichat_fetchcontent_declare(
