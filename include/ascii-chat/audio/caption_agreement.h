@@ -32,7 +32,9 @@ typedef struct {
   size_t pending_count;
   uint64_t audio_end_ms;
   caption_unit_t last_committed;
+  caption_unit_t preceding_committed;
   bool committed;
+  bool has_preceding_committed;
   bool received;
 } caption_agreement_t;
 

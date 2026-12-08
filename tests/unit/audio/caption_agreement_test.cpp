@@ -84,3 +84,24 @@ TEST_CASE("Caption agreement preserves definite word repeats across a retimed bo
   CHECK(result.first == 1);
   CHECK(result.count == 1);
 }
+
+TEST_CASE("Caption agreement aligns two committed words when their timings move together", "[audio][captions]") {
+  const caption_unit_t committed[] = {{1190, 1420, " over"}, {1420, 1590, " the"}};
+  const caption_unit_t shifted[] = {
+      {1440, 1740, " over"}, {1750, 1980, " the"}, {1980, 2290, " lazy"}, {2290, 2570, " dog."},
+  };
+  caption_agreement_t state{};
+  REQUIRE(caption_agreement_update(&state, committed, 2, 2280, true).count == 2);
+  auto result = caption_agreement_update(&state, shifted, 4, 2920, true);
+  CHECK(result.first == 2);
+  CHECK(result.count == 2);
+
+  const caption_unit_t repeated[] = {
+      {1190, 1420, " over"}, {1420, 1590, " the"}, {1700, 1850, " over"}, {1850, 1960, " the"},
+  };
+  state = {};
+  REQUIRE(caption_agreement_update(&state, committed, 2, 1700, true).count == 2);
+  result = caption_agreement_update(&state, repeated, 4, 2100, true);
+  CHECK(result.first == 2);
+  CHECK(result.count == 2);
+}

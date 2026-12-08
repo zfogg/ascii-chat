@@ -8,6 +8,7 @@
 
 /* Word alignments from overlapping decodes can move by a few audio frames. */
 #define CAPTION_ALIGNMENT_TOLERANCE_MS 250
+#define CAPTION_PAIR_ALIGNMENT_TOLERANCE_MS 450
 
 static uint64_t midpoint_ms(const caption_unit_t *unit) {
   return unit->start_ms + (unit->end_ms - unit->start_ms) / 2;
@@ -28,18 +29,43 @@ static bool same_unit(const caption_unit_t *previous, const caption_unit_t *curr
          same_key(previous, current);
 }
 
-static size_t first_uncommitted(const caption_unit_t *last, const caption_unit_t *units, size_t count, uint64_t previous_audio_end) {
+static bool retimed_pair(const caption_agreement_t *state, const caption_unit_t *trailing) {
+  if (!state->has_preceding_committed)
+    return false;
+  const caption_unit_t *preceding = &state->preceding_committed;
+  const caption_unit_t *last = &state->last_committed;
+  const caption_unit_t *leading = trailing - 1;
+  if (same_key(preceding, last) || !same_key(preceding, leading) || !same_key(last, trailing))
+    return false;
+  const uint64_t old_gap = distance_ms(last->start_ms, preceding->start_ms);
+  const uint64_t new_gap = distance_ms(trailing->start_ms, leading->start_ms);
+  return distance_ms(preceding->start_ms, leading->start_ms) <= CAPTION_PAIR_ALIGNMENT_TOLERANCE_MS &&
+         distance_ms(last->start_ms, trailing->start_ms) <= CAPTION_PAIR_ALIGNMENT_TOLERANCE_MS &&
+         distance_ms(old_gap, new_gap) <= CAPTION_ALIGNMENT_TOLERANCE_MS;
+}
+
+static size_t first_uncommitted(const caption_agreement_t *state, const caption_unit_t *units, size_t count) {
+  const caption_unit_t *last = &state->last_committed;
   size_t by_position = 0;
   size_t anchor = count;
+  unsigned best_words = 0;
   uint64_t closest = UINT64_MAX;
   for (size_t i = 0; i < count; ++i) {
     const bool overlaps = units[i].start_ms < last->end_ms;
-    if (!overlaps && (units[i].start_ms >= previous_audio_end || units[i].start_ms - last->end_ms > CAPTION_ALIGNMENT_TOLERANCE_MS))
+    if (!overlaps && (units[i].start_ms >= state->audio_end_ms ||
+                      units[i].start_ms - last->end_ms > CAPTION_PAIR_ALIGNMENT_TOLERANCE_MS))
       break;
     if (midpoint_ms(&units[i]) < last->end_ms)
       by_position = i + 1;
     const uint64_t difference = distance_ms(units[i].start_ms, last->start_ms);
-    if (difference < closest && units[i].end_ms > last->start_ms && same_key(last, &units[i]) && (overlaps || same_unit(last, &units[i]))) {
+    unsigned words = 0;
+    if (i > 0 && retimed_pair(state, &units[i]))
+      words = 2;
+    else if (units[i].end_ms > last->start_ms && same_key(last, &units[i]) &&
+             (overlaps || same_unit(last, &units[i])))
+      words = 1;
+    if (words > best_words || (words && words == best_words && difference < closest)) {
+      best_words = words;
       closest = difference;
       anchor = i;
     }
@@ -53,7 +79,7 @@ caption_range_t caption_agreement_update(caption_agreement_t *state, const capti
     return committed;
 
   if (state->committed)
-    committed.first = first_uncommitted(&state->last_committed, units, count, state->audio_end_ms);
+    committed.first = first_uncommitted(state, units, count);
 
   const size_t remaining = count - committed.first;
   if (final) {
@@ -65,6 +91,13 @@ caption_range_t caption_agreement_update(caption_agreement_t *state, const capti
 
   const size_t next = committed.first + committed.count;
   if (committed.count > 0) {
+    if (committed.count >= 2) {
+      state->preceding_committed = units[next - 2];
+      state->has_preceding_committed = true;
+    } else if (state->committed) {
+      state->preceding_committed = state->last_committed;
+      state->has_preceding_committed = true;
+    }
     state->last_committed = units[next - 1];
     state->committed = true;
   }
