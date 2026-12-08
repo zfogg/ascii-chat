@@ -61,10 +61,11 @@ h265_server_client_t *h265_server_get_client_decoder(h265_server_context_t *ctx,
  * @param client Client decoder handle
  * @param h265_packet H.265 encoded packet data (with header)
  * @param packet_size Size of packet
- * @param output_rgba Output buffer for RGBA pixel data
+ * @param output_rgba Receives an owned pool buffer on success. Release it with
+ * buffer_release().
  * @param output_width Output: frame width in pixels
  * @param output_height Output: frame height in pixels
- * @param output_size Input: buffer size, Output: actual RGBA size
+ * @param output_size Output: actual RGBA size
  * (width*height*4)
  * @return Error code (ASCIICHAT_OK on success)
  *
@@ -74,7 +75,7 @@ h265_server_client_t *h265_server_get_client_decoder(h265_server_context_t *ctx,
 asciichat_error_t
 h265_server_decode_and_convert(h265_server_client_t *client,
                                const uint8_t *h265_packet, size_t packet_size,
-                               uint8_t *output_rgba, uint16_t *output_width,
+                               uint8_t **output_rgba, uint16_t *output_width,
                                uint16_t *output_height, size_t *output_size);
 
 /**

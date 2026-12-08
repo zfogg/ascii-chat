@@ -3154,9 +3154,7 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
     ${CMAKE_SOURCE_DIR}/src/server/protocol.c
     ${CMAKE_SOURCE_DIR}/src/session/h265/server.c)
   asciichat_configure_contract(test-server-protocol)
-  target_link_libraries(
-    test-server-protocol
-    PRIVATE ascii-chat-static asciichat-mimalloc)
+  target_link_libraries(test-server-protocol PRIVATE ascii-chat-static)
   target_include_directories(
     test-server-protocol
     PRIVATE
