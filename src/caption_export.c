@@ -239,7 +239,7 @@ asciichat_error_t caption_export_recording(const char *video_path,
     return SET_ERRNO(ERROR_INVALID_PARAM, "Staging subtitle path is too long");
 
   char model_file[PLATFORM_MAX_PATH_LENGTH];
-  if (caption_model_resolve(model_path, model_file, sizeof(model_file),
+  if (caption_model_resolve(model_path, false, model_file, sizeof(model_file),
                             keep_exporting, NULL) != 0)
     return SET_ERRNO(ERROR_MEDIA_INIT, "Could not resolve the subtitle model");
   struct whisper_context *model = caption_whisper_load_file(model_file);

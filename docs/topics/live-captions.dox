@@ -12,7 +12,7 @@
  * CMake package, or `-DASCIICHAT_ENABLE_WHISPER=OFF` to omit the feature.
  * Use `--captions` to start with the overlay visible,
  * or press `t` in the session. On first use, the worker downloads and
- * verifies the quantized multilingual base model, then caches it for reuse.
+ * verifies the quantized multilingual tiny model, then caches it for reuse.
  * Supply a local ggml model with `--caption-model` for offline use or a
  * different model. Set `ASCII_CHAT_CAPTION_CACHE_DIR` to select a model cache.
  * Use `--caption-language` to override automatic language recognition.
@@ -79,12 +79,11 @@
  * Build the whisper.cpp engine as an optional dependency. Load pretrained
  * ggml weights as a separate file. Offer an on-demand verified download,
  * reuse a per-user cache, and accept a local file for offline installations.
- * Benchmark multilingual base-q5_1 as the default and multilingual tiny
- * on slower devices. English-only base.en-q5_1 is an option if its accuracy
- * warrants it. The UI locale may influence the download suggestion. Choose
- * recognition language from an explicit setting or speech detection, and
- * hold the detected language through a phrase. Show the original spoken
- * language by default.
+ * Live captions default to the multilingual tiny-q5_1 model to keep
+ * inference fast. Sidecar export defaults to multilingual base-q5_1.
+ * Both accept a local model through `--caption-model`. Whisper can
+ * detect the language from speech, and `--caption-language` supplies
+ * an explicit choice. Captions show the original spoken language.
  *
  * @section live_captions_media Media and mirror
  *

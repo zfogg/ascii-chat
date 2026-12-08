@@ -70,8 +70,9 @@ static int decode_caption(void *context, const float *samples, size_t count,
   caption_inference_t *inference = context;
   if (caption_cancelled(context))
     return -1;
+  // Leave CPU time for audio and rendering while inference is running.
   return caption_whisper_decode_live(inference->model, samples, count, start_ms,
-                                     worker.language, 4, caption_cancelled,
+                                     worker.language, 2, caption_cancelled,
                                      context, units);
 }
 
@@ -163,7 +164,7 @@ static void *caption_worker_main(void *unused) {
       set_caption_status(worker.model[0]
                              ? "Captions: loading model"
                              : "Captions: preparing multilingual model");
-      if (caption_model_resolve(worker.model, path, sizeof(path),
+      if (caption_model_resolve(worker.model, true, path, sizeof(path),
                                 model_cancelled, NULL) == 0)
         inference.model = caption_whisper_load_file(path);
       if (!inference.model) {
