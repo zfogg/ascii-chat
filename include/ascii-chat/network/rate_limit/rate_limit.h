@@ -42,6 +42,7 @@
 
 #pragma once
 
+#include "../../api.h"
 #include "../../asciichat_errno.h"
 #include <stdbool.h>
 #include <stddef.h>

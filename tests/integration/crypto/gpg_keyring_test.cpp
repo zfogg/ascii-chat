@@ -1,5 +1,6 @@
 #ifndef _WIN32
 #include <sys/un.h>
+#include <unistd.h>
 #endif
 
 #include <ascii-chat/asciichat_errno.h>
@@ -118,7 +119,6 @@ struct TestAgent {
 #ifdef _WIN32
     const auto parent = std::filesystem::temp_directory_path();
 #else
-#include <unistd.h>
     const auto parent = std::filesystem::path("/tmp");
 #endif
     const auto location = parent / (std::string("ac-agent-") + suffix);

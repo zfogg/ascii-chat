@@ -46,6 +46,10 @@ function(asciichat_configure_rnp)
       # The GNU-style Clang driver accepts the probe, but lld-link cannot
       # use an ELF version script when linking json-c's Windows DLL.
       set(VERSION_SCRIPT_WORKS FALSE)
+    elseif(APPLE)
+      # The static try-compile probe accepts flags the Mach-O linker rejects.
+      set(DISABLE_BSYMBOLIC ON)
+      set(VERSION_SCRIPT_WORKS FALSE)
     endif()
     fetchcontent_makeavailable(asciichat_json_c)
   endblock()
