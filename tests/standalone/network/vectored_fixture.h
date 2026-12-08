@@ -270,14 +270,12 @@ static inline void deadline_and_validation(void) {
   memset(data, 0x5a, len);
   socket_buffer_t slices[] = {{data, 17}, {data + 17, len - 17}};
   uint64_t before = time_get_ns();
-  asciichat_error_t blocked = ASCIICHAT_OK;
-  for (size_t i = 0; i < 64 && blocked == ASCIICHAT_OK; ++i)
-    blocked = (asciichat_error_t)socket_sendv_all(sockets[0], slices, 2,
-                                                  50 * NS_PER_MS_INT);
-  VECTORED_REQUIRE(blocked != ASCIICHAT_OK);
+  int blocked = 0;
+  for (size_t i = 0; i < 64 && blocked == 0; ++i)
+    blocked = socket_sendv_all(sockets[0], slices, 2, 50 * NS_PER_MS_INT);
+  VECTORED_REQUIRE(blocked == -1);
   VECTORED_REQUIRE(time_get_ns() - before < 2 * NS_PER_SEC_INT);
-  VECTORED_REQUIRE(socket_sendv_all(sockets[0], slices, 2, NS_PER_MS_INT) !=
-                   ASCIICHAT_OK);
+  VECTORED_REQUIRE(socket_sendv_all(sockets[0], slices, 2, NS_PER_MS_INT) == -1);
   buffer_release(data);
   socket_close(sockets[0]);
   socket_close(sockets[1]);
