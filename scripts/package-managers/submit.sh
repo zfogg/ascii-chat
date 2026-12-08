@@ -2,10 +2,26 @@
 set -euo pipefail
 
 # Shared release publisher for WinGet, Homebrew, Scoop, Chocolatey, and Npackd.
-# Usage: submit.sh <winget|homebrew|scoop|chocolatey|npackd> <version-without-v> [repository]
-
-TARGET="${1:?usage: $0 <scoop|chocolatey|npackd> <version> [repository]}"
-VERSION="${2:?usage: $0 <scoop|chocolatey|npackd> <version> [repository]}"
+usage() {
+	printf 'Usage: %s {winget|homebrew|scoop|chocolatey|npackd} VERSION [OWNER/REPO]\n\nSubmit a package update. VERSION omits the v prefix. The default source is zfogg/ascii-chat.\n' "$0"
+}
+case ${1:-} in
+-h | --help)
+	usage
+	exit 0
+	;;
+winget | homebrew | scoop | chocolatey | npackd) ;;
+*)
+	usage >&2
+	exit 2
+	;;
+esac
+if (($# < 2 || $# > 3)) || [[ -z $2 || $2 == -* ]]; then
+	usage >&2
+	exit 2
+fi
+TARGET="$1"
+VERSION="$2"
 REPOSITORY="${3:-zfogg/ascii-chat}"
 TOKEN="${PACKAGE_MANAGER_GITHUB_TOKEN:-}"
 SCOOP_REPOSITORY="${SCOOP_REPOSITORY:-zfogg/ascii-chat-scoop}"

@@ -30,7 +30,7 @@ build_dir=build_release
 cmake_args=()
 while (($#)); do
 	case "$1" in
-	--help)
+	-h | --help)
 		(($# == 1)) && [[ -z $mode ]] || die '--help must be used alone'
 		usage
 		exit 0

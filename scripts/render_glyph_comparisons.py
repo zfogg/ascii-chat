@@ -6,16 +6,15 @@ CAPTURE_DIR contains pattern0-{baseline,glyph}.log, pattern1-*.log and testsrc-*
 produced by the commands in docs/glyph-match-prototype.md. Requires Pillow.
 """
 
+import argparse
 from pathlib import Path
 import re
-import sys
 from PIL import Image, ImageDraw, ImageFont
 
-font = None
 escape = re.compile(rb"\x1b\[([0-9;]*)([mb])")
 
 
-def frames(path):
+def frames(path, font):
     lines = [
         line
         for line in path.read_bytes().splitlines()
@@ -57,14 +56,21 @@ def frames(path):
 
 
 if __name__ == "__main__":
-    source, destination = map(Path, sys.argv[1:3])
-    font = ImageFont.truetype(sys.argv[3], 16)
-    label = ImageFont.truetype(sys.argv[3], 20)
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("source", type=Path, help="directory of paired ANSI logs")
+    parser.add_argument(
+        "destination", type=Path, help="output directory for GIFs and PNGs"
+    )
+    parser.add_argument("font", type=Path, help="font file")
+    args = parser.parse_args()
+    source, destination = args.source, args.destination
+    font = ImageFont.truetype(str(args.font), 16)
+    label = ImageFont.truetype(str(args.font), 20)
     destination.mkdir(parents=True, exist_ok=True)
     for name in ("pattern0", "pattern1", "testsrc"):
         before, after = (
-            frames(source / f"{name}-baseline.log"),
-            frames(source / f"{name}-glyph.log"),
+            frames(source / f"{name}-baseline.log", font),
+            frames(source / f"{name}-glyph.log", font),
         )
         combined = []
         for left, right in zip(before, after):
