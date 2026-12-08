@@ -59,9 +59,11 @@
  *
  * Use greedy decoding at zero temperature and disable temperature fallback
  * during live passes. New samples can still change an earlier interpretation.
- * Align each hypothesis to the last committed point using timestamps and
- * text. Append the longest complete prefix confirmed by two successive
- * passes with fresh audio. Use script-appropriate text boundaries where
+ * Align each hypothesis using the text and timing of up to three previously
+ * committed words. Require more matching words when their timing shifts farther.
+ * Append the longest complete prefix confirmed by two successive passes with
+ * fresh audio.
+ * Use script-appropriate text boundaries where
  * spaces do not delimit words. Keep published words stable. A short pause or
  * EOF triggers a final pass to settle the pending tail. Voice activity
  * detection avoids decoding silence and provides pause boundaries.

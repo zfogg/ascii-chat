@@ -9,6 +9,7 @@
 /* Word alignments from overlapping decodes can move by a few audio frames. */
 #define CAPTION_ALIGNMENT_TOLERANCE_MS 250
 #define CAPTION_PAIR_ALIGNMENT_TOLERANCE_MS 450
+#define CAPTION_TRIPLE_ALIGNMENT_TOLERANCE_MS 900
 
 static uint64_t midpoint_ms(const caption_unit_t *unit) {
   return unit->start_ms + (unit->end_ms - unit->start_ms) / 2;
@@ -34,28 +35,37 @@ static bool same_unit(const caption_unit_t *previous,
          same_key(previous, current);
 }
 
-static bool retimed_pair(const caption_agreement_t *state,
-                         const caption_unit_t *trailing) {
-  if (!state->has_preceding_committed)
+static bool retimed_suffix(const caption_agreement_t *state,
+                           const caption_unit_t *units, size_t count,
+                           uint64_t tolerance) {
+  if (state->committed_count < count)
     return false;
-  const caption_unit_t *preceding = &state->preceding_committed;
-  const caption_unit_t *last = &state->last_committed;
-  const caption_unit_t *leading = trailing - 1;
-  if (same_key(preceding, last) || !same_key(preceding, leading) ||
-      !same_key(last, trailing))
+  const caption_unit_t *tail =
+      state->committed_tail + state->committed_count - count;
+  // A phrase wholly beyond the old boundary can be a genuine repetition.
+  if (units[0].start_ms >= tail[count - 1].end_ms)
     return false;
-  const uint64_t old_gap = distance_ms(last->start_ms, preceding->start_ms);
-  const uint64_t new_gap = distance_ms(trailing->start_ms, leading->start_ms);
-  return distance_ms(preceding->start_ms, leading->start_ms) <=
-             CAPTION_PAIR_ALIGNMENT_TOLERANCE_MS &&
-         distance_ms(last->start_ms, trailing->start_ms) <=
-             CAPTION_PAIR_ALIGNMENT_TOLERANCE_MS &&
-         distance_ms(old_gap, new_gap) <= CAPTION_ALIGNMENT_TOLERANCE_MS;
+  for (size_t i = 0; i < count; ++i) {
+    if (!same_key(&tail[i], &units[i]) ||
+        distance_ms(tail[i].start_ms, units[i].start_ms) > tolerance)
+      return false;
+    if (i > 0) {
+      const uint64_t old_gap =
+          distance_ms(tail[i].start_ms, tail[i - 1].start_ms);
+      const uint64_t new_gap =
+          distance_ms(units[i].start_ms, units[i - 1].start_ms);
+      if (same_key(&tail[i - 1], &tail[i]) ||
+          distance_ms(old_gap, new_gap) > CAPTION_ALIGNMENT_TOLERANCE_MS)
+        return false;
+    }
+  }
+  return true;
 }
 
 static size_t first_uncommitted(const caption_agreement_t *state,
                                 const caption_unit_t *units, size_t count) {
-  const caption_unit_t *last = &state->last_committed;
+  const caption_unit_t *last =
+      &state->committed_tail[state->committed_count - 1];
   size_t by_position = 0;
   size_t anchor = count;
   unsigned best_words = 0;
@@ -64,7 +74,7 @@ static size_t first_uncommitted(const caption_agreement_t *state,
     const bool overlaps = units[i].start_ms < last->end_ms;
     if (!overlaps && (units[i].start_ms >= state->audio_end_ms ||
                       units[i].start_ms - last->end_ms >
-                          CAPTION_PAIR_ALIGNMENT_TOLERANCE_MS))
+                          CAPTION_TRIPLE_ALIGNMENT_TOLERANCE_MS))
       break;
     const uint64_t difference = distance_ms(units[i].start_ms, last->start_ms);
     const bool repeats_pending =
@@ -79,7 +89,11 @@ static size_t first_uncommitted(const caption_agreement_t *state,
         difference <= CAPTION_PAIR_ALIGNMENT_TOLERANCE_MS &&
         same_unit(&state->pending[0], &units[i + 1]);
     unsigned words = 0;
-    if (i > 0 && retimed_pair(state, &units[i]))
+    if (i >= 2 && retimed_suffix(state, &units[i - 2], 3,
+                                 CAPTION_TRIPLE_ALIGNMENT_TOLERANCE_MS))
+      words = 3;
+    else if (i > 0 && retimed_suffix(state, &units[i - 1], 2,
+                                     CAPTION_PAIR_ALIGNMENT_TOLERANCE_MS))
       words = 2;
     else if (!repeats_pending && units[i].end_ms > last->start_ms &&
              same_key(last, &units[i]) &&
@@ -105,7 +119,7 @@ caption_range_t caption_agreement_update(caption_agreement_t *state,
                            (!final && audio_end_ms == state->audio_end_ms))))
     return committed;
 
-  if (state->committed)
+  if (state->committed_count > 0)
     committed.first = first_uncommitted(state, units, count);
 
   const size_t remaining = count - committed.first;
@@ -121,15 +135,18 @@ caption_range_t caption_agreement_update(caption_agreement_t *state,
 
   const size_t next = committed.first + committed.count;
   if (committed.count > 0) {
-    if (committed.count >= 2) {
-      state->preceding_committed = units[next - 2];
-      state->has_preceding_committed = true;
-    } else if (state->committed) {
-      state->preceding_committed = state->last_committed;
-      state->has_preceding_committed = true;
-    }
-    state->last_committed = units[next - 1];
-    state->committed = true;
+    const size_t added = committed.count < CAPTION_COMMITTED_TAIL
+                             ? committed.count
+                             : CAPTION_COMMITTED_TAIL;
+    const size_t space = CAPTION_COMMITTED_TAIL - added;
+    const size_t retained =
+        state->committed_count < space ? state->committed_count : space;
+    memmove(state->committed_tail,
+            state->committed_tail + state->committed_count - retained,
+            retained * sizeof(caption_unit_t));
+    memcpy(state->committed_tail + retained, units + next - added,
+           added * sizeof(caption_unit_t));
+    state->committed_count = retained + added;
   }
   state->pending_count = count - next;
   if (state->pending_count > 0)

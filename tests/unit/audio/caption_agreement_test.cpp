@@ -158,3 +158,47 @@ TEST_CASE("Caption agreement aligns two committed words when their timings "
   CHECK(result.first == 2);
   CHECK(result.count == 2);
 }
+
+TEST_CASE("Three committed words anchor a longer timestamp shift",
+          "[audio][captions]") {
+  const caption_unit_t committed[] = {
+      {11610, 11820, " jumps"},
+      {11880, 12040, " over"},
+      {12040, 12140, " the"},
+  };
+  const caption_unit_t shifted[] = {
+      {12040, 12430, " jumps"}, {12430, 12730, " over"}, {12740, 12980, " the"},
+      {12980, 13290, " lazy"},  {13290, 13580, " dog."},
+  };
+  caption_agreement_t state{};
+  REQUIRE(caption_agreement_update(&state, committed, 3, 13280, false).count ==
+          0);
+  REQUIRE(caption_agreement_update(&state, committed, 3, 13500, false).count ==
+          3);
+  auto result = caption_agreement_update(&state, shifted, 5, 13740, false);
+  CHECK(result.first == 3);
+  CHECK(result.count == 0);
+  result = caption_agreement_update(&state, shifted, 5, 13940, true);
+  CHECK(result.first == 3);
+  CHECK(result.count == 2);
+}
+
+TEST_CASE("A repeated phrase after the committed boundary stays visible",
+          "[audio][captions]") {
+  const caption_unit_t first[] = {
+      {1000, 1180, " tell"},
+      {1190, 1370, " me"},
+      {1380, 1490, " why"},
+  };
+  const caption_unit_t second[] = {
+      {1510, 1630, " tell"},
+      {1640, 1820, " me"},
+      {1830, 2080, " why"},
+  };
+  caption_agreement_t state{};
+  REQUIRE(caption_agreement_update(&state, first, 3, 1600, false).count == 0);
+  REQUIRE(caption_agreement_update(&state, first, 3, 2050, false).count == 3);
+  const auto result = caption_agreement_update(&state, second, 3, 2250, true);
+  CHECK(result.first == 0);
+  CHECK(result.count == 3);
+}

@@ -17,6 +17,7 @@ extern "C" {
 
 #define CAPTION_MAX_UNITS 96
 #define CAPTION_UNIT_BYTES 96
+#define CAPTION_COMMITTED_TAIL 3
 
 /** One complete word or script-appropriate text unit from the recognizer. */
 typedef struct {
@@ -33,10 +34,8 @@ typedef struct {
   caption_unit_t pending[CAPTION_MAX_UNITS];
   size_t pending_count;
   uint64_t audio_end_ms;
-  caption_unit_t last_committed;
-  caption_unit_t preceding_committed;
-  bool committed;
-  bool has_preceding_committed;
+  caption_unit_t committed_tail[CAPTION_COMMITTED_TAIL];
+  size_t committed_count;
   bool received;
 } caption_agreement_t;
 
