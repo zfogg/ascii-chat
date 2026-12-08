@@ -245,7 +245,11 @@ function verifyPrebuilt(manifest, readArtifact) {
   }
 }
 
-if (mode === "--download-release" || (mode === "--prepare" && process.env.VERCEL === "1")) {
+// A preview must use the artifacts from the branch it is building. The
+// published release remains a fallback for checkouts without a bundle.
+const preparingOnVercel = mode === "--prepare" && process.env.VERCEL === "1";
+const useCheckedInBundle = preparingOnVercel && existsSync(manifestPath);
+if (mode === "--download-release" || (preparingOnVercel && !useCheckedInBundle)) {
   async function download(file) {
     const response = await fetch(`${releaseBase}/ascii-chat-web-${file}`, {
       signal: AbortSignal.timeout(60_000),
@@ -263,7 +267,7 @@ if (mode === "--download-release" || (mode === "--prepare" && process.env.VERCEL
   writeFileSync(manifestPath, manifest);
 } else if (
   !stagingRelease
-  && (process.env.ASCII_CHAT_WASM_USE_PREBUILT === "1" || mode === "--publish-only")
+  && (process.env.ASCII_CHAT_WASM_USE_PREBUILT === "1" || mode === "--publish-only" || useCheckedInBundle)
 ) {
   if (!existsSync(manifestPath)) {
     throw new Error("Prebuilt WASM requires a manifest from a successful WASM build.");
