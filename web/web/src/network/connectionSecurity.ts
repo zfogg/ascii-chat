@@ -21,7 +21,7 @@ export function getConnectionSecurityLines(
       { label: "Transport", value: "WebTransport (HTTP/3 TLS encrypted)" },
       {
         label: "Application encryption",
-        value: "X25519 + XSalsa20-Poly1305 AEAD",
+        value: "X25519 + XChaCha20-Poly1305 AEAD",
       },
     ];
   }
@@ -37,13 +37,13 @@ export function getConnectionSecurityLines(
         label: "Signaling",
         value: protocol === "wss:"
           ? "WSS (TLS encrypted)"
-          : "WS with X25519 + XSalsa20-Poly1305 AEAD",
+          : "WS with X25519 + XChaCha20-Poly1305 AEAD",
       },
     ];
     if (protocol === "wss:" && applicationEncryption) {
       lines.push({
         label: "Signaling application encryption",
-        value: "X25519 + XSalsa20-Poly1305 AEAD",
+        value: "X25519 + XChaCha20-Poly1305 AEAD",
       });
     }
     return lines;
@@ -55,7 +55,7 @@ export function getConnectionSecurityLines(
         { label: "Transport", value: "WSS (TLS encrypted)" },
         {
           label: "Additional application encryption",
-          value: "X25519 + XSalsa20-Poly1305 AEAD",
+          value: "X25519 + XChaCha20-Poly1305 AEAD",
         },
       ]
       : [{ label: "Transport", value: "WSS (TLS encrypted)" }]
@@ -63,7 +63,7 @@ export function getConnectionSecurityLines(
       { label: "Transport", value: "WebSocket (WS)" },
       {
         label: "Application encryption",
-        value: "X25519 + XSalsa20-Poly1305 AEAD",
+        value: "X25519 + XChaCha20-Poly1305 AEAD",
       },
     ];
 }

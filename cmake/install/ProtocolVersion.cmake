@@ -27,20 +27,18 @@ function(protocol_version_from_git source_dir out_tag)
 endfunction()
 
 macro(protocol_version_detect)
-  protocol_version_from_git("${ASCIICHAT_SOURCE_DIR}"
-                            ASCIICHAT_PROTOCOL_VERSION_TAG)
-  if(ASCIICHAT_PROTOCOL_VERSION_TAG)
-    message(
-      STATUS "ACIP version from Git tag ${ASCIICHAT_PROTOCOL_VERSION_TAG}")
+  file(STRINGS "${ASCIICHAT_SOURCE_DIR}/cmake/install/ProtocolVersion.txt"
+       _recorded_protocol LIMIT_COUNT 1)
+  protocol_version_from_git("${ASCIICHAT_SOURCE_DIR}" _tagged_protocol)
+  string(REPLACE "proto/v" "" _recorded_version "${_recorded_protocol}")
+  string(REPLACE "proto/v" "" _tagged_version "${_tagged_protocol}")
+  # A protocol change must take effect while its release tag is still pending.
+  if(_tagged_version VERSION_GREATER _recorded_version)
+    set(ASCIICHAT_PROTOCOL_VERSION_TAG "${_tagged_protocol}")
   else()
-    file(
-      STRINGS "${ASCIICHAT_SOURCE_DIR}/cmake/install/ProtocolVersion.txt"
-      ASCIICHAT_PROTOCOL_VERSION_TAG
-      LIMIT_COUNT 1)
-    message(
-      STATUS
-        "ACIP version from recorded Git tag ${ASCIICHAT_PROTOCOL_VERSION_TAG}")
+    set(ASCIICHAT_PROTOCOL_VERSION_TAG "${_recorded_protocol}")
   endif()
+  message(STATUS "ACIP version ${ASCIICHAT_PROTOCOL_VERSION_TAG}")
 
   if(NOT ASCIICHAT_PROTOCOL_VERSION_TAG MATCHES
      "^proto/v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$")
@@ -60,6 +58,12 @@ if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
   protocol_version_from_git("${source_dir}" tag)
   if(NOT tag)
     message(FATAL_ERROR "No stable proto/vX.Y.Z Git tag is reachable from HEAD")
+  endif()
+  file(STRINGS "${CMAKE_CURRENT_LIST_DIR}/ProtocolVersion.txt" recorded LIMIT_COUNT 1)
+  string(REPLACE "proto/v" "" recorded_version "${recorded}")
+  string(REPLACE "proto/v" "" tag_version "${tag}")
+  if(tag_version VERSION_LESS recorded_version)
+    message(FATAL_ERROR "Reachable protocol tag predates ${recorded}")
   endif()
   file(WRITE "${CMAKE_CURRENT_LIST_DIR}/ProtocolVersion.txt" "${tag}\n")
   message(STATUS "Recorded ${tag} for builds without the Git tag")

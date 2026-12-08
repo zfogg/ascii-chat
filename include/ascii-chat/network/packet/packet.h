@@ -690,6 +690,9 @@ typedef struct {
 PACKED_ATTR /** @endcond */ packet_header_t;
 
 /** Shared ACIP wire codec. Headers are returned in network byte order. */
+/** Build the canonical v3 encrypted envelope header that is authenticated as AAD. */
+packet_header_t packet_encrypted_header(size_t length);
+
 asciichat_error_t packet_header_build(packet_header_t *header,
                                       packet_type_t type,
                                       const socket_buffer_t *payload,
@@ -1242,6 +1245,8 @@ PACKED_ATTR /** @endcond */ terminal_capabilities_packet_t;
 #define AUTH_ALGO_NONE 0x00 /**< @brief No authentication (plaintext mode) */
 #define CIPHER_ALGO_XSALSA20_POLY1305                                          \
   0x01 /**< @brief XSalsa20-Poly1305 authenticated encryption */
+#define CIPHER_ALGO_XCHACHA20_POLY1305                                       \
+  0x02 /**< @brief XChaCha20-Poly1305 authenticated ACIP v3 records */
 #define CIPHER_ALGO_NONE 0x00 /**< @brief No encryption (plaintext mode) */
 
 /**

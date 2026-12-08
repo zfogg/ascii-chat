@@ -53,13 +53,33 @@ endif()
 string(REPLACE "${_sqlite3mc_poly1305}" [=[#if !defined(_MSC_VER) || defined(HAVE_TI_MODE)
 #define SODIUM_MUL(out, x, y) out = ((uint128_t) x * y)]=]
   _sqlite3mc_code "${_sqlite3mc_code}")
+# Register the application codec inside SQLite's own once-only initialization.
+# Keep the default cipher and unkeyed connection behavior unchanged for Gotel
+# and other SQLite consumers.
+set(_sqlite3mc_init_anchor [=[  if (rc != SQLITE_OK)
+  {
+    /* Initialization failed, clean up cipher tables */]=])
+string(FIND "${_sqlite3mc_code}" "${_sqlite3mc_init_anchor}" _sqlite3mc_init_offset)
+if(_sqlite3mc_init_offset LESS 0)
+  message(FATAL_ERROR "SQLite3MC cipher registration patch no longer applies")
+endif()
+string(REPLACE "${_sqlite3mc_init_anchor}" [=[  extern const CipherDescriptor asciichat_xchacha20_cipher;
+  static const CipherParams asciichat_xchacha20_params[] = {{"", 0, 0, 0, 0}};
+  if (rc == SQLITE_OK)
+    rc = sqlite3mcRegisterCipher(&asciichat_xchacha20_cipher, asciichat_xchacha20_params, 0);
+  if (rc != SQLITE_OK)
+  {
+    /* Initialization failed, clean up cipher tables */]=]
+  _sqlite3mc_code "${_sqlite3mc_code}")
 set(_sqlite3mc_c "${CMAKE_CURRENT_BINARY_DIR}/generated/sqlite3mc_amalgamation.c")
 file(CONFIGURE OUTPUT "${_sqlite3mc_c}" CONTENT "@_sqlite3mc_code@" @ONLY)
 unset(_sqlite3mc_code)
 
 # Match Gotel's linkage. When Gotel is a DLL/dylib/so the SQLite provider
 # must also be shared, otherwise each consumer embeds its own implementation.
-add_library(asciichat-sqlite3 "${_sqlite3mc_c}")
+add_library(asciichat-sqlite3 "${_sqlite3mc_c}"
+  "${CMAKE_SOURCE_DIR}/cmake/deps/sqlite3mc/xchacha20.c")
+target_link_libraries(asciichat-sqlite3 PRIVATE asciichat-libsodium)
 set_target_properties(asciichat-sqlite3 PROPERTIES
   C_STANDARD 11 C_EXTENSIONS ON POSITION_INDEPENDENT_CODE ON
   OUTPUT_NAME asciichat-sqlite3mc WINDOWS_EXPORT_ALL_SYMBOLS ON
@@ -85,7 +105,7 @@ set(_sqlite3mc_sodium_symbols
   crypto_stream_chacha20_ref_implementation
   crypto_stream_chacha20_xor_ic)
 foreach(_sqlite3mc_symbol IN LISTS _sqlite3mc_sodium_symbols)
-  target_compile_definitions(asciichat-sqlite3 PRIVATE
+  set_property(SOURCE "${_sqlite3mc_c}" APPEND PROPERTY COMPILE_DEFINITIONS
     "${_sqlite3mc_symbol}=asciichat_sqlite3mc_${_sqlite3mc_symbol}")
 endforeach()
 

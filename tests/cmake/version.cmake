@@ -232,3 +232,13 @@ if(NOT ref_header MATCHES "#define PROTOCOL_VERSION_MINOR 7\n")
     FATAL_ERROR
       "A newly reachable protocol tag did not update the generated version")
 endif()
+
+# A development protocol bump applies before the corresponding tag is published.
+file(WRITE "${fixture}/cmake/install/ProtocolVersion.txt" "proto/v3.0.0\n")
+run("${CMAKE_COMMAND}" -S "${fixture}" -B "${ref_build}")
+run("${CMAKE_COMMAND}" --build "${ref_build}" --target generate_version)
+file(READ "${ref_build}/generated/ascii-chat/version.h" ref_header)
+if(NOT ref_header MATCHES "#define PROTOCOL_VERSION_MAJOR 3\n" OR
+   NOT ref_header MATCHES "#define PROTOCOL_VERSION_MINOR 0\n")
+  message(FATAL_ERROR "A prior release tag masked the recorded protocol bump")
+endif()

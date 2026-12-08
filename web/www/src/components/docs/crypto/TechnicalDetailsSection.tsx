@@ -22,7 +22,7 @@ export default function TechnicalDetailsSection() {
             <li>Both sides generate ephemeral X25519 keypairs</li>
             <li>Diffie-Hellman key exchange computes shared secret</li>
             <li>
-              Shared secret derives session keys for XSalsa20-Poly1305 encryption
+              Shared secret derives session keys for XChaCha20-Poly1305 encryption
             </li>
             <li>All packets encrypted with session keys</li>
           </ol>
@@ -47,7 +47,7 @@ export default function TechnicalDetailsSection() {
             </li>
             <li>
               <code className="text-teal-400 bg-gray-950 px-2 py-1 rounded">
-                XSalsa20-Poly1305
+                XChaCha20-Poly1305
               </code>{" "}
               - AEAD cipher (encrypt + authenticate)
             </li>
@@ -103,7 +103,7 @@ export default function TechnicalDetailsSection() {
             Nonce Construction
           </Heading>
           <p className="text-gray-300 mb-2">
-            XSalsa20-Poly1305 uses 24-byte nonces constructed as{" "}
+            XChaCha20-Poly1305 uses 24-byte nonces constructed as{" "}
             <code className="text-purple-400 bg-gray-950 px-2 py-1 rounded">
               session_id || counter
             </code>

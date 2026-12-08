@@ -143,10 +143,15 @@ static asciichat_error_t media_receive(network_negotiation_t *n,
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Expected crypto capabilities");
     crypto_capabilities_packet_t capabilities;
     memcpy(&capabilities, payload, sizeof(capabilities));
+    if (n->encrypt_data &&
+        !(NET_TO_HOST_U16(capabilities.supported_cipher_algorithms) &
+          CIPHER_ALGO_XCHACHA20_POLY1305))
+      return SET_ERRNO(ERROR_CRYPTO, "Peer does not support the ACIP v3 record cipher");
+
     crypto_parameters_packet_t parameters = {0};
     parameters.selected_kex = KEX_ALGO_X25519;
     parameters.selected_cipher =
-        n->encrypt_data ? CIPHER_ALGO_XSALSA20_POLY1305 : CIPHER_ALGO_NONE;
+        n->encrypt_data ? CIPHER_ALGO_XCHACHA20_POLY1305 : CIPHER_ALGO_NONE;
     parameters.selected_auth =
         n->identity_key_count && n->identity_keys[0].type == KEY_TYPE_ED25519
             ? AUTH_ALGO_ED25519
@@ -396,14 +401,14 @@ static asciichat_error_t client_negotiate(acip_transport_t *transport,
       .supported_auth_algorithms =
           HOST_TO_NET_U16(AUTH_ALGO_ED25519 | AUTH_ALGO_NONE),
       .supported_cipher_algorithms =
-          HOST_TO_NET_U16(CIPHER_ALGO_XSALSA20_POLY1305 | CIPHER_ALGO_NONE),
+          HOST_TO_NET_U16(CIPHER_ALGO_XCHACHA20_POLY1305 | CIPHER_ALGO_NONE),
       .requires_verification =
           ctx->verify_server_key && ctx->expected_server_key[0],
       .preferred_kex = KEX_ALGO_X25519,
       .preferred_auth =
           ACIP_CRYPTO_HAS_AUTH(mode) ? AUTH_ALGO_ED25519 : AUTH_ALGO_NONE,
       .preferred_cipher = ACIP_CRYPTO_HAS_ENCRYPT(mode)
-                              ? CIPHER_ALGO_XSALSA20_POLY1305
+                              ? CIPHER_ALGO_XCHACHA20_POLY1305
                               : CIPHER_ALGO_NONE};
   result = packet_send_via_transport(transport, PACKET_TYPE_CRYPTO_CAPABILITIES,
                                      &caps, sizeof(caps), 0);

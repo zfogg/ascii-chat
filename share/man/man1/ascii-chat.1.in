@@ -589,7 +589,7 @@ Signal and compression errors.
 .\" MANUAL-START: SECURITY
 .SH SECURITY
 .B ascii-chat
-implements end-to-end encryption by default using libsodium (the same cryptographic library used by Signal, WireGuard, and Zcash). All video and audio data is encrypted after the handshake using \fBXSalsa20-Poly1305\fR AEAD encryption. Session establishment uses \fBX25519\fR elliptic curve Diffie-Hellman for key exchange and \fBEd25519\fR for optional identity verification. Encryption cannot be disabled in production builds (use \fB\-\-no\-encrypt\fR only for trusted local testing).
+implements end-to-end encryption by default using libsodium (the same cryptographic library used by Signal, WireGuard, and Zcash). All video and audio data is encrypted after the handshake using \fBXChaCha20-Poly1305\fR AEAD encryption. Session establishment uses \fBX25519\fR elliptic curve Diffie-Hellman for key exchange and \fBEd25519\fR for optional identity verification. Encryption cannot be disabled in production builds (use \fB\-\-no\-encrypt\fR only for trusted local testing).
 .PP
 Unlike HTTPS, ascii-chat has no global certificate authority to bootstrap trust.
 This creates a fundamental design choice: you get \fIprivacy\fR (encryption
@@ -691,7 +691,7 @@ for configuration details.
 .\" MERGE-START: ENVIRONMENT
 .\" MANUAL-START: ENVIRONMENT
 .SH DISCOVERY DATABASE
-Persistent discovery-service databases use authenticated ChaCha20-Poly1305.
+Persistent discovery-service databases use authenticated XChaCha20-Poly1305.
 Use a protected UTF-8 password file with
 .B --database-password-file
 or set
@@ -706,10 +706,12 @@ Passwords made only of digits and symbols require four distinct digits and four
 distinct punctuation characters or symbols. Whitespace, controls, NUL and
 malformed UTF-8 are rejected. The service does not normalize passwords.
 .PP
-To migrate a plaintext database, stop its readers and writers and run
-discovery-service with its database path, the protected password file and
+Stop all database readers and writers before migrating a plaintext or legacy
+ChaCha20 database. Run discovery-service with its database path, the protected
+password file and
 .BR --database-migrate .
-The command retains a protected copy in the sibling .migration directory.
+For a legacy encrypted database, use its existing password. The command
+retains a recovery copy in the sibling .migration directory.
 Keep the password separately from database backups. At-rest encryption does
 not protect unlocked process memory or earlier plaintext copies.
 .SH ENVIRONMENT

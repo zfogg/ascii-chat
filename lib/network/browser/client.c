@@ -869,13 +869,13 @@ browser_client_handshake_receive(browser_transport_t *transport, uint32_t type,
     caps.supported_auth_algorithms =
         HOST_TO_NET_U16(AUTH_ALGO_ED25519 | AUTH_ALGO_NONE);
     caps.supported_cipher_algorithms =
-        HOST_TO_NET_U16(CIPHER_ALGO_XSALSA20_POLY1305 | CIPHER_ALGO_NONE);
+        HOST_TO_NET_U16(CIPHER_ALGO_XCHACHA20_POLY1305 | CIPHER_ALGO_NONE);
     caps.preferred_kex = KEX_ALGO_X25519;
     caps.preferred_auth = ACIP_CRYPTO_HAS_AUTH(state->crypto_mode)
                               ? AUTH_ALGO_ED25519
                               : AUTH_ALGO_NONE;
     caps.preferred_cipher = ACIP_CRYPTO_HAS_ENCRYPT(state->crypto_mode)
-                                ? CIPHER_ALGO_XSALSA20_POLY1305
+                                ? CIPHER_ALGO_XCHACHA20_POLY1305
                                 : CIPHER_ALGO_NONE;
     caps.requires_verification = state->has_expected_server_identity_key;
     asciichat_error_t result = packet_send_via_transport(

@@ -504,11 +504,15 @@
  * @section acds_database_encryption Discovery database encryption
  *
  * Persistent discovery databases use SQLite3 Multiple Ciphers 2.7.1 (SQLite
- * 3.54.1) with authenticated ChaCha20-Poly1305, legacy mode off, page
- * authentication on and PBKDF2-HMAC-SHA256 with 64,007 iterations. The database
- * and WAL/journal page payloads are encrypted. Filesystem metadata, the
- * separate identity key, unlocked process memory and older plaintext copies
- * are outside this protection. Keep the password separately from database
+ * 3.54.1) with a registered libsodium XChaCha20-Poly1305 page codec.
+ * Argon2id derives the key from the password and a random 16-byte salt using
+ * two passes and 64 MiB of memory. Each page write gets a random 24-byte
+ * nonce. Authentication binds the page number and the visible first-page
+ * header. The database and WAL/journal page payloads are encrypted. File
+ * size, page layout metadata, the separate identity key, unlocked process
+ * memory and older plaintext copies are outside this protection. An attacker
+ * with write access can restore an older intact database or replay an
+ * authenticated page at its original position. Keep the password separately from database
  * backups in a secret manager. Use the same password on every restart.
  *
  * Use `--database-password-file FILE` or set
@@ -518,22 +522,23 @@
  * shipped systemd unit loads `/etc/ascii-chat/acds-db-password` with
  * `LoadCredential=`. Literal `--database-password PASSWORD` values may appear
  * in process listings or shell history. `--database :memory:` selects
- * ephemeral storage.
+ * ephemeral storage. The password and password-file options are mutually exclusive.
  *
  * Use 12–256 Unicode code points and at least three of uppercase letters,
  * lowercase letters, decimal digits, and punctuation or symbols. A password
  * made only of decimal digits and punctuation or symbols can instead use four
  * distinct digits and four distinct punctuation characters or symbols.
  * Whitespace, controls, NUL and malformed UTF-8 are rejected. Accepted bytes
- * are used without normalization. Generate passwords randomly. When recovering
- * a password that resembles SQLite3MC raw-key syntax, use ascii-chat's provider
- * so the tooling applies passphrase derivation to those exact bytes.
+ * are used without normalization and always treated as a passphrase. Generate
+ * passwords randomly. Use the ascii-chat SQLite3MC provider to read this format.
  *
  * @subsection acds_database_migration Offline migration and recovery
  *
  * Stop the service and all other readers and writers. Take a protected
  * offline backup of the database and any WAL. As the service account, use
- * the existing database path and the new protected password file.
+ * the existing database path and a protected password file. For a plaintext
+ * source, choose a new password. For the legacy SQLite3MC ChaCha20 format,
+ * supply the existing password.
  *
  * @code{.sh}
  * ascii-chat discovery-service --database /var/lib/acds/sessions.db \
@@ -543,22 +548,23 @@
  * Migration checkpoints the original, copies its schema and data, and
  * reopens the encrypted copy to verify integrity and foreign keys before
  * replacing the original atomically. It retains
- * `DATABASE.migration/plaintext.db`. Start the updated service with the
+ * `DATABASE.migration/plaintext.db` for a plaintext source or an encrypted
+ * `DATABASE.migration/chacha20.db` for a legacy ChaCha20 source. Start the updated service with the
  * same password file and verify the expected records.
  *
  * If interrupted, keep the service offline and inspect both copies and
  * their sidecars. Move the migration directory into protected storage
- * before retrying from a verified plaintext source. If the swap succeeded,
+ * before retrying from a verified source. If the swap succeeded,
  * open the encrypted database with its password. Never mix sidecars from
  * different copies. To roll back to an older binary, restore the protected
- * plaintext backup offline. Retain the encrypted copy and its sidecars.
+ * backup offline using the appropriate password and binary. Retain the encrypted copy and its sidecars.
  * Restrict access to plaintext backups and snapshots. Unlinking a file
  * does not guarantee erasure on SSDs or copy-on-write filesystems.
  *
  * Recover a lost password from the secret manager or restore a backup
  * whose password you still have. For rotation, take a protected offline
- * encrypted backup, export a verified plaintext copy with matching
- * SQLite3MC tooling in a private maintenance environment, then run migration
+ * encrypted backup, export a verified plaintext copy with tooling linked against the
+ * ascii-chat SQLite3MC provider in a private maintenance environment, then run migration
  * on the copy with a newly validated password. Verify the replacement before
  * installing it. Protect the plaintext export and its backup. Replacing the
  * secret file alone does not rotate the key. Keep access to the prior

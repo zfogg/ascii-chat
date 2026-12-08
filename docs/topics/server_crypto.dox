@@ -74,10 +74,10 @@
  *
  * **Step 0d: Select Algorithms and Send Parameters**
  * @code{.c}
- * // Select algorithms (currently only X25519 + Ed25519 + XSalsa20-Poly1305)
+ * // Select algorithms (currently only X25519 + Ed25519 + XChaCha20-Poly1305)
  * crypto_parameters_packet_t server_params = {0};
  * server_params.selected_kex = KEX_ALGO_X25519;
- * server_params.selected_cipher = CIPHER_ALGO_XSALSA20_POLY1305;
+ * server_params.selected_cipher = CIPHER_ALGO_XCHACHA20_POLY1305;
  *
  * // Select authentication algorithm based on server configuration
  * if (g_server_encryption_enabled && g_server_private_key.type == KEY_TYPE_ED25519) {
@@ -294,7 +294,7 @@
  *     return 0;
  *   }
  *
- *   // Encrypt packet using XSalsa20-Poly1305
+ *   // Encrypt packet using the low-level XSalsa20-Poly1305 API
  *   int result = xsalsa20poly1305_encrypt(ciphertext, ciphertext_len,
  *                                         plaintext, plaintext_len,
  *                                         NULL, 0,  // No additional data
@@ -324,7 +324,7 @@
  *     return 0;
  *   }
  *
- *   // Decrypt packet using XSalsa20-Poly1305
+ *   // Decrypt packet using the low-level XSalsa20-Poly1305 API
  *   int result = xsalsa20poly1305_decrypt(plaintext, plaintext_len,
  *                                         ciphertext, ciphertext_len,
  *                                         NULL, 0,  // No additional data
@@ -411,14 +411,14 @@
  *
  * **Current Algorithms**:
  * - **Key Exchange**: X25519 (Elliptic Curve Diffie-Hellman)
- * - **Cipher**: XSalsa20-Poly1305 (Authenticated Encryption)
+ * - **Session record cipher**: XChaCha20-Poly1305 with visible headers as associated data
  * - **Authentication**: Ed25519 (when server has identity key)
  * - **Key Derivation**: Argon2id (for password-based authentication)
  * - **HMAC**: HMAC-SHA256 (for additional integrity protection)
  *
  * **Future Algorithm Support**:
  * - Additional key exchange algorithms (ECDH-P256, etc.)
- * - Additional cipher algorithms (ChaCha20-Poly1305, etc.)
+ * - Additional cipher algorithms
  * - Additional authentication algorithms (ECDSA, etc.)
  *
  * @section server_crypto_integration Integration with Other Modules

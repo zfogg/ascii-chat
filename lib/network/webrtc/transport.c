@@ -318,7 +318,7 @@ static void webrtc_on_message(webrtc_data_channel_t *channel,
       else
         result = packet_decrypt_envelope(&envelope, crypto);
     } else if (crypto && crypto->encrypt_data && crypto_is_ready(crypto) &&
-               !packet_is_initial_handshake_type(envelope.type)) {
+               (crypto->handshake_complete || !packet_is_initial_handshake_type(envelope.type))) {
       result = SET_ERRNO(
           ERROR_CRYPTO,
           "Plaintext application packet on encrypted WebRTC connection");

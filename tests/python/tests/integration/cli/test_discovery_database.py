@@ -274,27 +274,35 @@ def test_cli_migrates_with_unicode_key_through_both_provisioning_paths(
         with pytest.raises(sqlite3.DatabaseError):
             stock.execute("SELECT * FROM sqlite_schema").fetchall()
 
-    # An already encrypted database must not enter the plaintext migration path.
     original = source.read_bytes()
-    code, output = command(
-        binary,
-        tmp_path,
-        test_environment,
-        *args,
-        *(password_arg if provision_from_file else []),
-        env=None if provision_from_file else key_path_env,
-    )
-    assert code
-    assert b"existing plaintext discovery database" in output
-    assert key.encode() not in output
-    assert source.read_bytes() == original
+    recovery = source.with_name(source.name + ".migration")
+    for diagnostic in (
+        b".migration directory already exists",
+        b"plaintext or legacy ChaCha20 discovery database",
+    ):
+        code, output = command(
+            binary,
+            tmp_path,
+            test_environment,
+            *args,
+            *([] if provision_from_file else password_arg),
+            env=key_path_env if provision_from_file else None,
+        )
+        assert code
+        assert diagnostic in output
+        assert key.encode() not in output
+        assert source.read_bytes() == original
+        if recovery.exists():
+            recovery.rename(tmp_path / "verified-recovery")
+    assert not recovery.exists()
+
 
 
 def test_duplicate_or_wrong_cli_password_never_reaches_diagnostics(
     binary, tmp_path, test_environment
 ):
     source = tmp_path / "service.db"
-    shutil.copyfile(FIXTURES / "legacy-encrypted.db", source)
+    shutil.copyfile(FIXTURES / "xchacha20-encrypted.db", source)
     original = source.read_bytes()
     args = ["discovery-service", "--database", str(source), "--status-screen=false"]
     for options in (

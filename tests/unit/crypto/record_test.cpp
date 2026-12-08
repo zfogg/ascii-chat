@@ -8,6 +8,8 @@
 #include <ascii-chat/util/endian.h>
 #include <catch2/catch_test_macros.hpp>
 #include <string.h>
+#include <sodium.h>
+#include <vector>
 
 static void setup(void) {
   log_init(NULL, LOG_WARN, false, false);
@@ -79,6 +81,63 @@ static uint8_t *make_packet(packet_type_t type, size_t payload_length,
   return packet;
 }
 
+TEST_CASE("crypto_records/v3_transmits_and_authenticates_the_full_visible_header",
+          "[crypto_records] [unit]") {
+  crypto_context_t sender, receiver;
+  REQUIRE(crypto_init(&sender) == CRYPTO_OK);
+  REQUIRE(crypto_init(&receiver) == CRYPTO_OK);
+  REQUIRE(crypto_set_peer_public_key(&sender, receiver.public_key) == CRYPTO_OK);
+  REQUIRE(crypto_set_peer_public_key(&receiver, sender.public_key) == CRYPTO_OK);
+  sender.handshake_complete = receiver.handshake_complete = true;
+
+  crypto_record_t outbound{}, inbound{};
+  REQUIRE(crypto_record_init(&outbound, &sender, false) == ASCIICHAT_OK);
+  REQUIRE(crypto_record_init(&inbound, &receiver, true) == ASCIICHAT_OK);
+  size_t packet_length = 0, wire_length = 0;
+  uint8_t *packet = make_packet(PACKET_TYPE_AUDIO_BATCH, 16, &packet_length);
+  uint8_t *wire = nullptr;
+  REQUIRE(acip_packet_seal(&outbound, ACIP_TRAFFIC_AUDIO, ACIP_DELIVERY_DATAGRAM,
+                          packet, packet_length, &wire, &wire_length) == ASCIICHAT_OK);
+  const size_t header_length = sizeof(packet_header_t) + 32;
+  CHECK(memcmp(wire + sizeof(packet_header_t) + 8, "ACR3", 4) == 0);
+  CHECK(wire[sizeof(packet_header_t) + 13] == ACIP_TRAFFIC_AUDIO);
+  CHECK(wire[sizeof(packet_header_t) + 14] == ACIP_DELIVERY_DATAGRAM);
+  const uint8_t *nonce = wire + header_length;
+  const uint8_t *cipher = nonce + crypto_aead_xchacha20poly1305_ietf_NPUBBYTES;
+  std::vector<uint8_t> decoded(packet_length);
+  unsigned long long decoded_length = 0;
+  REQUIRE(crypto_aead_xchacha20poly1305_ietf_decrypt(
+              decoded.data(), &decoded_length, nullptr, cipher,
+              wire_length - static_cast<size_t>(cipher - wire), wire, header_length,
+              nonce, receiver.shared_key) == 0);
+  REQUIRE(decoded_length == packet_length);
+  CHECK(memcmp(decoded.data(), packet, packet_length) == 0);
+
+  uint8_t *plain = nullptr;
+  size_t plain_length = 0;
+  std::vector<uint8_t> altered(wire, wire + wire_length);
+  for (size_t i = 0; i < header_length; ++i) {
+    CAPTURE(i);
+    altered[i] ^= 1;
+    CHECK(acip_packet_open(&inbound, ACIP_TRAFFIC_AUDIO, ACIP_DELIVERY_DATAGRAM,
+                           altered.data(), altered.size(), &plain, &plain_length) != ASCIICHAT_OK);
+    CHECK(plain == nullptr);
+    CHECK(plain_length == 0);
+    altered[i] ^= 1;
+    CLEAR_ERRNO_ALL();
+  }
+  CHECK(inbound.receive_high[ACIP_TRAFFIC_AUDIO][ACIP_DELIVERY_DATAGRAM] == 0);
+  REQUIRE(acip_packet_open(&inbound, ACIP_TRAFFIC_AUDIO, ACIP_DELIVERY_DATAGRAM,
+                          wire, wire_length, &plain, &plain_length) == ASCIICHAT_OK);
+  CHECK(plain_length == packet_length);
+  CHECK(inbound.receive_high[ACIP_TRAFFIC_AUDIO][ACIP_DELIVERY_DATAGRAM] == 1);
+  buffer_release(plain);
+  buffer_release(wire);
+  buffer_release(packet);
+  crypto_destroy(&sender);
+  crypto_destroy(&receiver);
+}
+
 TEST_CASE(
     "crypto_records/authenticates_channels_and_delivery_and_rejects_replays",
     "[crypto_records] [unit]") {
@@ -108,8 +167,8 @@ TEST_CASE(
     REQUIRE(acip_packet_seal(&client, ACIP_TRAFFIC_AUDIO,
                              ACIP_DELIVERY_DATAGRAM, audio, audio_length,
                              &wire[i], &wire_length[i]) == ASCIICHAT_OK);
-  REQUIRE(memcmp(wire[0] + sizeof(packet_header_t) + 8,
-                 wire[1] + sizeof(packet_header_t) + 8,
+  REQUIRE(memcmp(wire[0] + sizeof(packet_header_t) + 32,
+                 wire[1] + sizeof(packet_header_t) + 32,
                  CRYPTO_NONCE_SIZE) != 0);
   REQUIRE((acip_packet_open(&server, ACIP_TRAFFIC_VISUAL,
                             ACIP_DELIVERY_DATAGRAM, wire[1], wire_length[1],
@@ -144,11 +203,6 @@ TEST_CASE(
   REQUIRE(tampered);
   memcpy(tampered, wire[2], wire_length[2]);
   tampered[wire_length[2] - 1] ^= 1;
-  packet_header_t outer;
-  memcpy(&outer, tampered, sizeof(outer));
-  outer.crc32 = HOST_TO_NET_U32(asciichat_crc32(
-      tampered + sizeof(outer), wire_length[2] - sizeof(outer)));
-  memcpy(tampered, &outer, sizeof(outer));
   REQUIRE((acip_packet_open(&server, ACIP_TRAFFIC_AUDIO, ACIP_DELIVERY_DATAGRAM,
                             tampered, wire_length[2], &plain,
                             &plain_length) == ERROR_CRYPTO &&
@@ -476,11 +530,6 @@ TEST_CASE("crypto_records/"
   REQUIRE(forged);
   memcpy(forged, next, next_length);
   memset(forged + sizeof(packet_header_t), 0, 8);
-  packet_header_t header;
-  memcpy(&header, forged, sizeof(header));
-  header.crc32 = HOST_TO_NET_U32(
-      asciichat_crc32(forged + sizeof(header), next_length - sizeof(header)));
-  memcpy(forged, &header, sizeof(header));
   REQUIRE((acip_packet_open(&client, ACIP_TRAFFIC_AUDIO, ACIP_DELIVERY_DATAGRAM,
                             forged, next_length, &plain,
                             &plain_length) == ERROR_CRYPTO &&

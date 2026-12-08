@@ -13,7 +13,7 @@ FIXTURES = Path(__file__).resolve().parent
 PASSWORD = "FixtureOnly!7ChaCha"
 
 
-def generate(shell: Path) -> None:
+def generate(shell: Path, probe: Path) -> None:
     with tempfile.TemporaryDirectory() as temp:
         plain = Path(temp) / "legacy-plaintext.db"
         encrypted = Path(temp) / "legacy-encrypted.db"
@@ -48,7 +48,14 @@ def generate(shell: Path) -> None:
         ):
             raise RuntimeError("Encrypted fixture failed its reopen check")
 
-        for fixture in (plain, encrypted):
+        xchacha = Path(temp) / "xchacha20-encrypted.db"
+        shutil.copyfile(plain, xchacha)
+        subprocess.run([str(probe), "--encrypt-fixture", str(xchacha)], check=True)
+        verified = subprocess.check_output([str(probe), str(xchacha), "PRAGMA integrity_check"])
+        if verified.strip() != b"ok" or xchacha.read_bytes().startswith(b"SQLite format 3"):
+            raise RuntimeError("XChaCha20 fixture failed its reopen check")
+
+        for fixture in (plain, encrypted, xchacha):
             shutil.copyfile(fixture, FIXTURES / fixture.name)
             print(f"{hashlib.sha256(fixture.read_bytes()).hexdigest()}  {fixture.name}")
 
@@ -56,4 +63,6 @@ def generate(shell: Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("sqlite3mc_shell", type=Path)
-    generate(parser.parse_args().sqlite3mc_shell.resolve(strict=True))
+    parser.add_argument("database_probe", type=Path)
+    args = parser.parse_args()
+    generate(args.sqlite3mc_shell.resolve(strict=True), args.database_probe.resolve(strict=True))

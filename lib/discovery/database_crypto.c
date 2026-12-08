@@ -11,22 +11,23 @@
 
 #define DATABASE_OPEN_FLAGS (SQLITE_OPEN_FULLMUTEX | SQLITE_OPEN_NOFOLLOW)
 
-static int configure_cipher(sqlite3 *db) {
-  const int cipher = sqlite3mc_cipher_index("chacha20");
-  return cipher > 0 &&
-                 sqlite3mc_config(db, "cipher", cipher) == cipher &&
-                 sqlite3mc_config(db, "hmac_check", 1) == 1 &&
-                 sqlite3mc_config_cipher(db, "chacha20", "legacy", 0) == 0 &&
-                 sqlite3mc_config_cipher(db, "chacha20", "kdf_iter", 64007) == 64007
-             ? SQLITE_OK
-             : SQLITE_ERROR;
+static int configure_cipher(sqlite3 *db, bool legacy) {
+  const char *name = legacy ? "chacha20" : "xchacha20";
+  const int cipher = sqlite3mc_cipher_index(name);
+  if (cipher <= 0 || sqlite3mc_config(db, "cipher", cipher) != cipher ||
+      sqlite3mc_config(db, "hmac_check", 1) != 1)
+    return SQLITE_ERROR;
+  if (legacy && (sqlite3mc_config_cipher(db, name, "legacy", 0) != 0 ||
+                 sqlite3mc_config_cipher(db, name, "kdf_iter", 64007) != 64007))
+    return SQLITE_ERROR;
+  return SQLITE_OK;
 }
 
 static int open_encrypted(const char *path, const char *password, size_t size,
-                          int flags, sqlite3 **db) {
+                          int flags, bool legacy, sqlite3 **db) {
   int result = sqlite3_open_v2(path, db, flags | DATABASE_OPEN_FLAGS, NULL);
   if (result == SQLITE_OK)
-    result = configure_cipher(*db);
+    result = configure_cipher(*db, legacy);
   if (result == SQLITE_OK)
     result = sqlite3_key(*db, password, (int)size);
   if (result == SQLITE_OK)
@@ -58,9 +59,11 @@ static int check_database(sqlite3 *db) {
   return result;
 }
 
-static int copy_database(sqlite3 *source, const char *destination, sqlite3 **copy) {
-  int result = sqlite3_open_v2(destination, copy,
-      DATABASE_OPEN_FLAGS | SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, NULL);
+static int copy_database(sqlite3 *source, const char *destination,
+                         const char *password, size_t size, sqlite3 **copy) {
+  const int flags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE;
+  int result = password ? open_encrypted(destination, password, size, flags, true, copy)
+                        : sqlite3_open_v2(destination, copy, DATABASE_OPEN_FLAGS | flags, NULL);
   if (result != SQLITE_OK)
     return result;
   sqlite3_backup *backup = sqlite3_backup_init(*copy, "main", source, "main");
@@ -71,7 +74,7 @@ static int copy_database(sqlite3 *source, const char *destination, sqlite3 **cop
   return result == SQLITE_DONE ? finish : result;
 }
 
-static int lock_plaintext_source(sqlite3 *source) {
+static int lock_migration_source(sqlite3 *source) {
   /* Leave WAL only after an exclusive checkpoint. Retain the exclusive
    * lock between transactions while the backup API reads the source. */
   sqlite3_stmt *mode = NULL;
@@ -126,7 +129,7 @@ static int discovery_database_open_encrypted(const char *path, const char *passw
   if (exists && info.size == 0)
     return SQLITE_CORRUPT;
   return open_encrypted(path, password, size,
-      SQLITE_OPEN_READWRITE | (exists ? 0 : SQLITE_OPEN_CREATE), db);
+      SQLITE_OPEN_READWRITE | (exists ? 0 : SQLITE_OPEN_CREATE), false, db);
 }
 
 asciichat_error_t database_init_encrypted(const char *db_path, const char *password,
@@ -144,22 +147,21 @@ asciichat_error_t database_init_encrypted(const char *db_path, const char *passw
                                  discovery_database_open_encrypted);
 }
 
-asciichat_error_t database_migrate_plaintext(const char *path, const char *password,
+asciichat_error_t database_migrate(const char *path, const char *password,
                                              size_t size) {
   const password_policy_result_t policy = password_validate(password, size);
   if (policy != PASSWORD_POLICY_OK)
     return SET_ERRNO(ERROR_CONFIG, "%s", password_policy_message(policy));
   if (!path || !*path)
-    return SET_ERRNO(ERROR_CONFIG, "Migration requires an existing plaintext discovery database");
+    return SET_ERRNO(ERROR_CONFIG, "Migration requires an existing discovery database");
   char resolved[PLATFORM_MAX_PATH_LENGTH];
   if (platform_resolve_file_parent(path, resolved, sizeof(resolved)) != 0 ||
       !platform_is_regular_file_nofollow(resolved))
-    return SET_ERRNO(ERROR_CONFIG, "Migration requires a regular plaintext discovery database");
+    return SET_ERRNO(ERROR_CONFIG, "Migration requires a regular discovery database file");
   path = resolved;
   bool uses_wal = false;
-  if (!has_plaintext_header(path, &uses_wal))
-    return SET_ERRNO(ERROR_CONFIG, "Migration requires an existing plaintext discovery database");
-  if (!uses_wal && migration_has_sidecars(path))
+  const bool plaintext = has_plaintext_header(path, &uses_wal);
+  if (plaintext && !uses_wal && migration_has_sidecars(path))
     return SET_ERRNO(ERROR_CONFIG,
         "Unexpected SQLite sidecars for a rollback-mode database. Verify and recover it offline before migration");
 
@@ -168,7 +170,8 @@ asciichat_error_t database_migrate_plaintext(const char *path, const char *passw
   const int directory_size = snprintf(directory, sizeof(directory), "%s.migration", path);
   if (directory_size < 0 || (size_t)directory_size >= sizeof(directory))
     return SET_ERRNO(ERROR_CONFIG, "Discovery database path is too long for migration");
-  const int backup_size = snprintf(backup_path, sizeof(backup_path), "%s/plaintext.db", directory);
+  const int backup_size = snprintf(backup_path, sizeof(backup_path), "%s/%s", directory,
+                                   plaintext ? "plaintext.db" : "chacha20.db");
   const int staged_size = snprintf(staged_path, sizeof(staged_path), "%s/encrypted.db", directory);
   if (backup_size < 0 || (size_t)backup_size >= sizeof(backup_path) ||
       staged_size < 0 || (size_t)staged_size >= sizeof(staged_path))
@@ -178,21 +181,25 @@ asciichat_error_t database_migrate_plaintext(const char *path, const char *passw
     return SET_ERRNO(ERROR_CONFIG, "A discovery database .migration directory already exists. Verify its contents before retrying");
 
   sqlite3 *source = NULL, *backup = NULL, *staged = NULL;
-  int result = sqlite3_open_v2(path, &source, DATABASE_OPEN_FLAGS | SQLITE_OPEN_READWRITE, NULL);
+  int result = plaintext ? sqlite3_open_v2(path, &source, DATABASE_OPEN_FLAGS | SQLITE_OPEN_READWRITE, NULL)
+                         : open_encrypted(path, password, size, SQLITE_OPEN_READWRITE, true, &source);
+  if (!plaintext && result != SQLITE_OK)
+    return SET_ERRNO(ERROR_CONFIG,
+        "Migration requires a plaintext or legacy ChaCha20 discovery database readable with the supplied password");
   if (result == SQLITE_OK)
-    result = lock_plaintext_source(source);
+    result = lock_migration_source(source);
   if (result == SQLITE_OK && migration_has_sidecars(path))
     result = SQLITE_BUSY;
   if (result == SQLITE_OK && platform_mkdir_private(directory) != 0)
     result = SQLITE_CANTOPEN;
   if (result == SQLITE_OK)
-    result = copy_database(source, backup_path, &backup);
+    result = copy_database(source, backup_path, plaintext ? NULL : password, size, &backup);
   if (result == SQLITE_OK)
     result = check_database(backup);
   if (result == SQLITE_OK)
-    result = copy_database(backup, staged_path, &staged);
+    result = copy_database(backup, staged_path, plaintext ? NULL : password, size, &staged);
   if (result == SQLITE_OK)
-    result = configure_cipher(staged);
+    result = configure_cipher(staged, false);
   if (result == SQLITE_OK)
     result = sqlite3_rekey(staged, password, (int)size);
 
@@ -200,7 +207,7 @@ asciichat_error_t database_migrate_plaintext(const char *path, const char *passw
   sqlite3_close(staged);
   staged = NULL;
   if (result == SQLITE_OK)
-    result = open_encrypted(staged_path, password, size, SQLITE_OPEN_READONLY, &staged);
+    result = open_encrypted(staged_path, password, size, SQLITE_OPEN_READONLY, false, &staged);
   if (result == SQLITE_OK)
     result = check_database(staged);
   sqlite3_close(staged);

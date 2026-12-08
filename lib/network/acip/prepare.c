@@ -10,7 +10,6 @@
 
 #include <ascii-chat/crypto/session.h>
 #include <ascii-chat/network/acip/prepare.h>
-#include <ascii-chat/network/crc32.h>
 #include <ascii-chat/util/endian.h>
 #include <string.h>
 
@@ -54,9 +53,9 @@ asciichat_error_t acip_packet_plan(crypto_context_t *crypto,
   size_t capacity = 0;
   crypto_record_t *records = NULL;
   if (encrypt) {
-    if (size > CRYPTO_MAX_PLAINTEXT_SIZE - 24 ||
+    if (size > CRYPTO_RECORD_MAX_PACKET_SIZE ||
         size > SOCKET_SEND_BUFFER_MAX - sizeof(packet_header_t) -
-                   CRYPTO_NONCE_SIZE - CRYPTO_MAC_SIZE)
+                   CRYPTO_NONCE_SIZE - CRYPTO_MAC_SIZE - CRYPTO_RECORD_HEADER_SIZE)
       return SET_ERRNO(ERROR_NETWORK_SIZE, "Encrypted ACIP packet too large");
     crypto_session_t *session = NULL;
     asciichat_error_t result = crypto_session_lock(crypto, &session);
@@ -64,7 +63,7 @@ asciichat_error_t acip_packet_plan(crypto_context_t *crypto,
       return result;
     records = &session->records;
     crypto_session_unlock(session);
-    capacity = size + 32 + crypto->nonce_size + crypto->mac_size;
+    capacity = size + CRYPTO_RECORD_HEADER_SIZE + crypto->nonce_size + crypto->mac_size;
   }
   *plan = (acip_packet_plan_t){.buffers = buffers,
                                .count = count,
@@ -123,11 +122,7 @@ asciichat_error_t acip_packet_encrypt(crypto_context_t *crypto,
   buffer_release(gathered);
   if (encrypted != ASCIICHAT_OK)
     return encrypted;
-  socket_buffer_t slice = {ciphertext, encrypted_length};
-  asciichat_error_t result =
-      packet_header_build(header, PACKET_TYPE_ENCRYPTED, &slice, 1, 0);
-  if (result != ASCIICHAT_OK)
-    return result;
+  *header = packet_encrypted_header(encrypted_length);
   *length = encrypted_length;
   return ASCIICHAT_OK;
 }
@@ -172,7 +167,7 @@ asciichat_error_t acip_packet_seal(crypto_record_t *records,
   if (result != ASCIICHAT_OK)
     return result;
   socket_buffer_t slice = {packet, length};
-  if (length > CRYPTO_MAX_PLAINTEXT_SIZE - 24)
+  if (length > CRYPTO_RECORD_MAX_PACKET_SIZE)
     return SET_ERRNO(ERROR_NETWORK_SIZE,
                      "Packet exceeds record plaintext capacity");
   acip_packet_plan_t plan = {
@@ -183,7 +178,7 @@ asciichat_error_t acip_packet_seal(crypto_record_t *records,
       .records = records,
       .records_locked = true,
       .options = {.traffic_class = flow, .delivery = delivery},
-      .ciphertext_capacity = length + 32 + records->crypto->nonce_size +
+      .ciphertext_capacity = length + CRYPTO_RECORD_HEADER_SIZE + records->crypto->nonce_size +
                              records->crypto->mac_size};
   uint8_t *wire = (uint8_t *)buffer_alloc(
       plan.domain, sizeof(packet_header_t) + plan.ciphertext_capacity);

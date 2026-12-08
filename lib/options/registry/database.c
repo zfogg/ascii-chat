@@ -136,7 +136,7 @@ const registry_entry_t g_database_entries[] = {
     {.long_name = MIGRATE_OPTION,
      .type = OPTION_TYPE_BOOL,
      .offset = offsetof(options_t, discovery_database_migrate),
-     .help_text = "Convert an offline plaintext database to encrypted storage and exit.",
+     .help_text = "Convert an offline plaintext or legacy ChaCha20 database to XChaCha20-Poly1305 and exit.",
      .group = "DATABASE",
      .mode_bitmask = OPTION_MODE_DISCOVERY_SVC},
     REGISTRY_TERMINATOR()};

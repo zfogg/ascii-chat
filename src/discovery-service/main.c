@@ -424,7 +424,7 @@ int acds_main(void) {
     return result;
   }
   if (opts->discovery_database_migrate) {
-    result = database_migrate_plaintext(opts->discovery_database_path, password.bytes, password.size);
+    result = database_migrate(opts->discovery_database_path, password.bytes, password.size);
     sodium_memzero(&password, sizeof(password));
     if (result == ASCIICHAT_OK)
       log_info("Discovery database encrypted. Protected plaintext backup retained in the .migration directory.");

@@ -28,7 +28,7 @@ The `export-keys.sh` script extracts the public key and converts it to distribut
 
 ### Running Your Own Discovery Service
 
-Persistent session storage uses authenticated ChaCha20-Poly1305. Keep a
+Persistent session storage uses authenticated XChaCha20-Poly1305. Keep a
 protected password for service restarts and backup recovery.
 
 ```sh

@@ -9,7 +9,7 @@ describe("connection security display", () => {
       { label: "Transport", value: "WebTransport (HTTP/3 TLS encrypted)" },
       {
         label: "Application encryption",
-        value: "X25519 + XSalsa20-Poly1305 AEAD",
+        value: "X25519 + XChaCha20-Poly1305 AEAD",
       },
     ]);
   });

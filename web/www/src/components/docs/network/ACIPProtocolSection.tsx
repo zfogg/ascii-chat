@@ -19,7 +19,7 @@ export default function ACIPProtocolSection() {
         </p>
         <ul className="space-y-1 text-gray-300 text-sm ml-4 list-disc">
           <li>Efficient binary encoding (22-byte headers)</li>
-          <li>Encryption by default (XSalsa20-Poly1305 AEAD)</li>
+          <li>Encryption by default (XChaCha20-Poly1305 AEAD)</li>
           <li>Terminal awareness (color depth, dimensions, capabilities)</li>
           <li>Multi-client conferencing with server-side rendering</li>
           <li>P2P connections with automatic host election</li>
@@ -139,7 +139,7 @@ export default function ACIPProtocolSection() {
             <p className="text-gray-400 text-sm">
               <code className="code-inline">1200</code> = PACKET_ENCRYPTED
               <br />
-              Encrypted session packet wrapper (XSalsa20-Poly1305 AEAD). After handshake completion, all packet types ≥
+              Encrypted session packet wrapper (XChaCha20-Poly1305 AEAD). After handshake completion, all packet types ≥
               2000 are wrapped in PACKET_ENCRYPTED before transmission. The original packet type is included in the
               encrypted payload, not the packet header.
               <br />

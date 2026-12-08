@@ -1165,13 +1165,13 @@ asciichat_error_t client_handshake_receive(uint32_t type, const void *payload,
     caps.supported_auth_algorithms =
         HOST_TO_NET_U16(AUTH_ALGO_ED25519 | AUTH_ALGO_NONE);
     caps.supported_cipher_algorithms =
-        HOST_TO_NET_U16(CIPHER_ALGO_XSALSA20_POLY1305 | CIPHER_ALGO_NONE);
+        HOST_TO_NET_U16(CIPHER_ALGO_XCHACHA20_POLY1305 | CIPHER_ALGO_NONE);
     caps.preferred_kex = KEX_ALGO_X25519;
     caps.preferred_auth = ACIP_CRYPTO_HAS_AUTH(g_crypto_mode)
                               ? AUTH_ALGO_ED25519
                               : AUTH_ALGO_NONE;
     caps.preferred_cipher = ACIP_CRYPTO_HAS_ENCRYPT(g_crypto_mode)
-                                ? CIPHER_ALGO_XSALSA20_POLY1305
+                                ? CIPHER_ALGO_XCHACHA20_POLY1305
                                 : CIPHER_ALGO_NONE;
     caps.requires_verification = g_has_expected_server_identity_key;
     asciichat_error_t result = packet_send_via_transport(

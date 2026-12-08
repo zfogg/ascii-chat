@@ -3,7 +3,9 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 #include <libplatform/filesystem.h>
+#include <sqlite3mc_amalgamation.h>
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <future>
@@ -131,7 +133,7 @@ TEST_CASE("The SQLite rate limiter keeps events across encrypted and plaintext r
 
 TEST_CASE("Encrypted discovery fixture requires the exact password and preserves schema", "[unit][discovery][sqlite]") {
   Scratch scratch;
-  auto path = scratch.fixture("legacy-encrypted.db");
+  auto path = scratch.fixture("xchacha20-encrypted.db");
   auto before = file_data(path);
   check_rejected(path, {});
   check_rejected(path, wrong_password);
@@ -159,6 +161,41 @@ TEST_CASE("Encrypted discovery fixture requires the exact password and preserves
   CHECK(scalar(reopened.get(), "SELECT count(*) FROM session_transports") == "0");
 }
 
+TEST_CASE("Offline discovery migration upgrades ChaCha20 without a plaintext recovery copy",
+          "[unit][discovery][sqlite]") {
+  Scratch scratch;
+  const auto path = scratch.fixture("legacy-encrypted.db");
+  const auto name = utf8_path(path);
+  const auto before = file_data(path);
+  const auto directory = fs::path(path.string() + ".migration");
+
+  check_rejected(path, password);
+  CHECK(database_migrate(name.c_str(), wrong_password.data(), wrong_password.size()) != ASCIICHAT_OK);
+  CHECK(file_data(path) == before);
+  CHECK_FALSE(fs::exists(directory));
+  CLEAR_ERRNO_ALL();
+
+  REQUIRE(database_migrate(name.c_str(), password.data(), password.size()) == ASCIICHAT_OK);
+  REQUIRE(fs::exists(directory / "chacha20.db"));
+  CHECK_FALSE(fs::exists(directory / "plaintext.db"));
+  const auto backup_data = file_data(directory / "chacha20.db");
+  CHECK_FALSE(backup_data.starts_with(std::string_view("SQLite format 3\0", 16)));
+  CHECK(backup_data.find("fixture-storage-canary") == std::string::npos);
+  CHECK(file_data(path).find("fixture-storage-canary") == std::string::npos);
+  verify_contents(open_encrypted(path).get());
+
+  sqlite3 *raw = nullptr;
+  const auto recovery = utf8_path(directory / "chacha20.db");
+  REQUIRE(sqlite3_open_v2(recovery.c_str(), &raw, SQLITE_OPEN_READONLY, nullptr) == SQLITE_OK);
+  std::unique_ptr<sqlite3, decltype(&sqlite3_close)> backup(raw, sqlite3_close);
+  const int cipher = sqlite3mc_cipher_index("chacha20");
+  REQUIRE(sqlite3mc_config(raw, "cipher", cipher) == cipher);
+  REQUIRE(sqlite3_key(raw, password.data(), static_cast<int>(password.size())) == SQLITE_OK);
+  CHECK(scalar(raw, "PRAGMA integrity_check") == "ok");
+  CHECK(scalar(raw, "SELECT count(*) FROM sessions") == "2");
+  CHECK(scalar(raw, "SELECT hex(metadata) FROM session_transports") == "7472616E73706F72742D63616E617279");
+}
+
 TEST_CASE("Offline discovery migration copies all records and leaves a plaintext recovery copy", "[unit][discovery][sqlite]") {
   Scratch scratch;
   auto path = scratch.fixture("legacy-plaintext.db");
@@ -170,25 +207,25 @@ TEST_CASE("Offline discovery migration copies all records and leaves a plaintext
     Database db(plain, database_close);
     verify_contents(db.get());
     exec(db.get(), "BEGIN IMMEDIATE; INSERT INTO rate_events VALUES(11,'192.0.2.11','blocked',123)");
-    CHECK(database_migrate_plaintext(name.c_str(), password.data(), password.size()) != ASCIICHAT_OK);
+    CHECK(database_migrate(name.c_str(), password.data(), password.size()) != ASCIICHAT_OK);
     CLEAR_ERRNO_ALL();
     exec(db.get(), "ROLLBACK");
   }
   const auto before = file_data(path);
   const auto migration = fs::u8path(name + ".migration");
   REQUIRE(fs::create_directory(migration));
-  CHECK(database_migrate_plaintext(name.c_str(), password.data(), password.size()) != ASCIICHAT_OK);
+  CHECK(database_migrate(name.c_str(), password.data(), password.size()) != ASCIICHAT_OK);
   CLEAR_ERRNO_ALL();
   CHECK(file_data(path).substr(0, 16) == before.substr(0, 16));
   REQUIRE(fs::remove(migration));
-  REQUIRE(database_migrate_plaintext(name.c_str(), password.data(), password.size()) == ASCIICHAT_OK);
+  REQUIRE(database_migrate(name.c_str(), password.data(), password.size()) == ASCIICHAT_OK);
   CHECK(file_data(path).find("fixture-storage-canary") == std::string::npos);
   CHECK(file_data(migration / "plaintext.db").find("fixture-storage-canary") != std::string::npos);
   {
     auto db = open_encrypted(path);
     verify_contents(db.get());
   }
-  CHECK(database_migrate_plaintext(name.c_str(), wrong_password.data(), wrong_password.size()) != ASCIICHAT_OK);
+  CHECK(database_migrate(name.c_str(), wrong_password.data(), wrong_password.size()) != ASCIICHAT_OK);
   CLEAR_ERRNO_ALL();
   verify_contents(open_encrypted(path).get());
 }
@@ -200,7 +237,7 @@ TEST_CASE("Offline migration refuses ambiguous SQLite sidecars", "[unit][discove
   auto plaintext = file_data(path);
   auto stale_wal = fs::u8path(name + "-wal");
   std::ofstream(stale_wal, std::ios::binary) << "unexpected SQLite WAL";
-  CHECK(database_migrate_plaintext(name.c_str(), password.data(), password.size()) != ASCIICHAT_OK);
+  CHECK(database_migrate(name.c_str(), password.data(), password.size()) != ASCIICHAT_OK);
   CLEAR_ERRNO_ALL();
   CHECK(fs::exists(stale_wal));
   CHECK((file_data(path) == plaintext));
@@ -226,11 +263,11 @@ TEST_CASE("Discovery database paths accept symlinked parents and reject symlinke
   const auto symlink = target / "symlink.db";
   fs::create_symlink(plain, symlink);
   check_rejected(symlink, password);
-  CHECK(database_migrate_plaintext(utf8_path(symlink).c_str(), password.data(), password.size()) != ASCIICHAT_OK);
+  CHECK(database_migrate(utf8_path(symlink).c_str(), password.data(), password.size()) != ASCIICHAT_OK);
   CLEAR_ERRNO_ALL();
   CHECK(file_data(plain) == file_data(original));
   const auto aliased = alias / "migrate.db";
-  REQUIRE(database_migrate_plaintext(utf8_path(aliased).c_str(), password.data(), password.size()) == ASCIICHAT_OK);
+  REQUIRE(database_migrate(utf8_path(aliased).c_str(), password.data(), password.size()) == ASCIICHAT_OK);
   auto db = open_encrypted(aliased);
   verify_contents(db.get());
 }
@@ -247,7 +284,7 @@ TEST_CASE("Offline migration checkpoints a committed plaintext WAL", "[unit][dis
   exec(plain.get(), "PRAGMA journal_mode=WAL; INSERT INTO rate_events VALUES(11,'192.0.2.11','wal-commit',123)");
   plain.reset();
   REQUIRE(fs::exists(fs::u8path(name + "-wal")));
-  REQUIRE(database_migrate_plaintext(name.c_str(), password.data(), password.size()) == ASCIICHAT_OK);
+  REQUIRE(database_migrate(name.c_str(), password.data(), password.size()) == ASCIICHAT_OK);
   CHECK(scalar(open_encrypted(path).get(), "SELECT event_type FROM rate_events WHERE id=11") == "wal-commit");
 }
 
@@ -316,12 +353,27 @@ TEST_CASE("Database passwords distinguish Unicode encodings and raw-key syntax",
 
 TEST_CASE("Truncated and tampered discovery databases fail closed", "[unit][discovery][sqlite]") {
   Scratch scratch;
-  auto path = scratch.fixture("legacy-encrypted.db");
+  auto path = scratch.fixture("xchacha20-encrypted.db");
   SECTION("entire file truncated") {
     fs::resize_file(path, 0);
   }
   SECTION("first page truncated") {
     fs::resize_file(path, 200);
+  }
+  SECTION("first-page SQLite header metadata modified") {
+    auto bytes = file_data(path);
+    bytes[21] ^= 1;
+    std::ofstream file(path, std::ios::binary | std::ios::trunc);
+    file.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+  }
+  SECTION("first-page nonce or tag modified") {
+    constexpr size_t page_size = 4096;
+    auto bytes = file_data(path);
+    const auto offset = GENERATE(page_size - 40, page_size - 1);
+    REQUIRE(bytes.size() >= page_size);
+    bytes[offset] ^= 1;
+    std::ofstream file(path, std::ios::binary | std::ios::trunc);
+    file.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
   }
   SECTION("first page modified") {
     std::fstream file(path, std::ios::binary | std::ios::in | std::ios::out);
@@ -334,4 +386,41 @@ TEST_CASE("Truncated and tampered discovery databases fail closed", "[unit][disc
   const auto before = file_data(path);
   check_rejected(path, password);
   CHECK((file_data(path) == before));
+}
+
+
+TEST_CASE("Encrypted discovery pages cannot be moved to another page number", "[unit][discovery][sqlite]") {
+  Scratch scratch;
+  const auto path = scratch.fixture("xchacha20-encrypted.db");
+  size_t sessions_page, rate_page, page_size;
+  {
+    auto db = open_encrypted(path);
+    page_size = std::stoul(scalar(db.get(), "PRAGMA page_size"));
+    sessions_page = std::stoul(scalar(db.get(), "SELECT rootpage FROM sqlite_schema WHERE name='sessions'"));
+    rate_page = std::stoul(scalar(db.get(), "SELECT rootpage FROM sqlite_schema WHERE name='rate_events'"));
+  }
+  auto bytes = file_data(path);
+  REQUIRE(sessions_page > 1);
+  REQUIRE(rate_page > 1);
+  REQUIRE(sessions_page != rate_page);
+  REQUIRE(std::max(sessions_page, rate_page) <= bytes.size() / page_size);
+  char *sessions = bytes.data() + (sessions_page - 1) * page_size;
+  char *rate = bytes.data() + (rate_page - 1) * page_size;
+  std::swap_ranges(sessions, sessions + page_size, rate);
+  {
+    std::ofstream file(path, std::ios::binary | std::ios::trunc);
+    file.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+    REQUIRE(file.good());
+  }
+
+  sqlite3 *raw = nullptr;
+  const auto name = utf8_path(path);
+  REQUIRE(sqlite3_open_v2(name.c_str(), &raw, SQLITE_OPEN_READONLY, nullptr) == SQLITE_OK);
+  std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+  const int cipher = sqlite3mc_cipher_index("xchacha20");
+  REQUIRE(sqlite3mc_config(raw, "cipher", cipher) == cipher);
+  REQUIRE(sqlite3_key(raw, password.data(), static_cast<int>(password.size())) == SQLITE_OK);
+  // Even a caller that disables SQLite3MC's optional HMAC check cannot bypass AEAD.
+  REQUIRE(sqlite3mc_config(raw, "hmac_check", 0) == 0);
+  CHECK((sqlite3_exec(raw, "SELECT * FROM sessions", nullptr, nullptr, nullptr) & 0xff) == SQLITE_CORRUPT);
 }

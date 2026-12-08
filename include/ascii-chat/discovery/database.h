@@ -65,8 +65,8 @@ asciichat_error_t database_init(const char *db_path, sqlite3 **db);
 asciichat_error_t database_init_encrypted(const char *db_path, const char *password,
                                          size_t password_size, sqlite3 **db);
 
-/** Convert an offline plaintext database, retaining a protected backup. */
-asciichat_error_t database_migrate_plaintext(const char *db_path, const char *password,
+/** Convert an offline plaintext or legacy ChaCha20 database and retain a protected backup. */
+asciichat_error_t database_migrate(const char *db_path, const char *password,
                                              size_t password_size);
 
 /**

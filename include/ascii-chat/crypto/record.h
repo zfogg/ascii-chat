@@ -18,6 +18,9 @@
 extern "C" {
 #endif
 
+/* The v3 record header is sent in the clear and authenticated as AAD. */
+#define CRYPTO_RECORD_HEADER_SIZE 32
+#define CRYPTO_RECORD_MAX_PACKET_SIZE (CRYPTO_MAX_PLAINTEXT_SIZE - 24)
 #define CRYPTO_RECORD_CHANNELS 3
 #define CRYPTO_RECORD_CONTROL_CHANNEL 0
 #define CRYPTO_RECORD_RELIABLE 0
@@ -52,8 +55,8 @@ typedef asciichat_error_t (*crypto_record_validate_fn)(void *, unsigned,
                                                        size_t);
 asciichat_error_t crypto_record_init(crypto_record_t *, crypto_context_t *,
                                      bool server);
-/** Output buffers belong to the buffer library. No packet headers or CRCs are
- * added here. */
+/** Seal a v3 record payload. The caller sends the canonical ACIP encrypted
+ * packet header before this payload. Both headers are authenticated. */
 asciichat_error_t crypto_record_seal_into(crypto_record_t *, unsigned channel,
                                           unsigned delivery, const void *,
                                           size_t, uint8_t *, size_t, size_t *);

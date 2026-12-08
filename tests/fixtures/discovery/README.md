@@ -6,11 +6,14 @@ rate event, a revoked legacy identity, an active typed identity with a policy
 row, and one transport with its host.
 
 **Public test-only password** `FixtureOnly!7ChaCha`. Never reuse it outside
-tests. The encrypted fixture uses SQLite3MC 2.7.1 (SQLite 3.54.1), ChaCha20 with
-legacy mode off, Poly1305 authentication on and 64,007 PBKDF2 iterations.
+tests. The current fixture uses the XChaCha20-Poly1305 page codec from
+ascii-chat's SQLite3MC 2.7.1 provider. The legacy encrypted fixture uses the
+built-in ChaCha20 cipher with legacy mode off, page authentication on and
+64,007 PBKDF2 iterations.
 
-Build the matching shell from the pinned 2.7.1 amalgamation, then run
-`uv run --frozen python tests/fixtures/discovery/generate.py /path/to/sqlite3mc`.
+Build the matching SQLite3MC shell from the pinned 2.7.1 amalgamation and
+build the ascii-chat `test-discovery-database-query` target. Run
+`uv run --frozen python tests/fixtures/discovery/generate.py /path/to/sqlite3mc /path/to/test-discovery-database-query`.
 The generator prints checksums. Random salts and nonces change the encrypted
 checksum on regeneration. Run tests on copies of the fixtures.
 
@@ -18,3 +21,4 @@ checksum on regeneration. Run tests on copies of the fixtures.
 | --- | --- |
 | `legacy-plaintext.db` | `f7791516ecb146dd385ea67ce35209c28772e679758155a37857d1df63d91492` |
 | `legacy-encrypted.db` | `3cb4267510b52adec3cb45d110c83f63591138a01decccc552991e953f1008d1` |
+| `xchacha20-encrypted.db` | `00718bcd5a81039408727ebb8651df51d8f13f9e238a73fa7912fac9aa226a87` |

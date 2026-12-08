@@ -250,7 +250,8 @@ static asciichat_error_t async_recv(acip_transport_t *transport, void **data,
             SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid decrypted async packet");
     }
   } else if (transport->crypto_ctx && transport->crypto_ctx->encrypt_data &&
-             !packet_is_initial_handshake_type(envelope.type)) {
+             (transport->crypto_ctx->handshake_complete ||
+              !packet_is_initial_handshake_type(envelope.type))) {
     result = SET_ERRNO(ERROR_CRYPTO, "Unexpected plaintext packet");
   }
   if (result != ASCIICHAT_OK || envelope.consumed) {

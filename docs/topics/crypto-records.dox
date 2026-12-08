@@ -23,12 +23,17 @@
  * have no transport dependencies. Each `crypto_context_t` owns one serialized session
  * with bounded control output. There is no alternate encrypted packet format.
  *
- * The shared record codec uses the `ACR1` encrypted envelope. The outer ACIP
- * ENCRYPTED payload begins with an eight-byte network-order key epoch, followed
- * by the existing ACIP nonce and authenticated ciphertext. Its encrypted prefix
- * is 24 bytes: `ACR1`, sender direction, traffic class, delivery mode, one reserved
- * zero byte, a network-order 64-bit sequence, and the same 64-bit epoch. The
- * selector outside encryption is therefore checked against authenticated metadata.
+ * ACIP protocol 3 uses the ACR3 authenticated record format. Its outer ACIP
+ * ENCRYPTED header has zero CRC and client ID fields. All of its bytes, followed
+ * by the 32-byte clear record header, are XChaCha20-Poly1305 associated data.
+ * The record header contains an eight-byte key epoch, the four-byte ASCII
+ * marker ACR3, one byte each for sender direction, traffic class, delivery mode,
+ * and a reserved zero byte, followed by an eight-byte sequence and eight-byte
+ * inner packet length. All integers wider than a byte are in network byte order.
+ * After these headers come the 24-byte nonce, the encrypted inner ACIP packet,
+ * and the 16-byte tag. Check framing and select a candidate key using the epoch;
+ * authenticate the record before using its metadata or updating receive state.
+ * ACIP 2 peers are incompatible and must be upgraded together.
  * Reliable flows track their own monotonic receive sequence; media datagrams use
  * separate 64-packet replay windows. Sequence and replay state span key changes.
  *

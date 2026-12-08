@@ -206,12 +206,12 @@ asciichat_error_t browser_session_receive(browser_session_t *peer,
     caps.supported_auth_algorithms =
         HOST_TO_NET_U16(AUTH_ALGO_ED25519 | AUTH_ALGO_NONE);
     caps.supported_cipher_algorithms =
-        HOST_TO_NET_U16(CIPHER_ALGO_XSALSA20_POLY1305 | CIPHER_ALGO_NONE);
+        HOST_TO_NET_U16(CIPHER_ALGO_XCHACHA20_POLY1305 | CIPHER_ALGO_NONE);
     caps.preferred_kex = KEX_ALGO_X25519;
     caps.preferred_auth = ACIP_CRYPTO_HAS_AUTH(peer->security.mode)
                               ? AUTH_ALGO_ED25519
                               : AUTH_ALGO_NONE;
-    caps.preferred_cipher = CIPHER_ALGO_XSALSA20_POLY1305;
+    caps.preferred_cipher = CIPHER_ALGO_XCHACHA20_POLY1305;
     caps.requires_verification = peer->security.handshake.verify_server_key;
     result = packet_send_via_transport(browser_transport_base(peer->browser),
                                        PACKET_TYPE_CRYPTO_CAPABILITIES, &caps,

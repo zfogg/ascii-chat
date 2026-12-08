@@ -52,6 +52,14 @@ void protocol_version_packet_init(protocol_version_packet_t *version,
   version->supports_encryption = supports_encryption;
 }
 
+packet_header_t packet_encrypted_header(size_t length) {
+  return (packet_header_t){.magic = HOST_TO_NET_U64(PACKET_MAGIC),
+                           .type = HOST_TO_NET_U16(PACKET_TYPE_ENCRYPTED),
+                           .length = HOST_TO_NET_U32((uint32_t)length),
+                           .crc32 = 0,
+                           .client_id = 0};
+}
+
 asciichat_error_t packet_header_build(packet_header_t *header,
                                       packet_type_t type,
                                       const socket_buffer_t *payload,
@@ -65,7 +73,14 @@ asciichat_error_t packet_header_build(packet_header_t *header,
         payload[i].len > MAX_PACKET_SIZE - length)
       return SET_ERRNO(ERROR_NETWORK_SIZE, "Invalid packet payload size");
     length += payload[i].len;
-    crc = asciichat_crc32_update(crc, payload[i].data, payload[i].len);
+    if (type != PACKET_TYPE_ENCRYPTED)
+      crc = asciichat_crc32_update(crc, payload[i].data, payload[i].len);
+  }
+  if (type == PACKET_TYPE_ENCRYPTED) {
+    if (client_id != 0)
+      return SET_ERRNO(ERROR_INVALID_PARAM, "Encrypted packet client ID must be zero");
+    *header = packet_encrypted_header(length);
+    return ASCIICHAT_OK;
   }
   *header = (packet_header_t){.magic = HOST_TO_NET_U64(PACKET_MAGIC),
                               .type = HOST_TO_NET_U16(type),
@@ -108,9 +123,14 @@ asciichat_error_t packet_validate(const void *packet, size_t length,
       NET_TO_HOST_U32(header.length) != payload ||
       payload > (limit ? limit : MAX_PACKET_SIZE))
     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid packet framing or size");
-  if (asciichat_crc32((const uint8_t *)packet + sizeof(header), payload) !=
-      NET_TO_HOST_U32(header.crc32))
+  if (NET_TO_HOST_U16(header.type) == PACKET_TYPE_ENCRYPTED) {
+    const packet_header_t canonical = packet_encrypted_header(payload);
+    if (memcmp(&header, &canonical, sizeof(header)) != 0)
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid encrypted packet header");
+  } else if (asciichat_crc32((const uint8_t *)packet + sizeof(header), payload) !=
+             NET_TO_HOST_U32(header.crc32)) {
     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Packet CRC mismatch");
+  }
   if (output)
     *output = header;
   return ASCIICHAT_OK;
@@ -330,6 +350,8 @@ static asciichat_error_t packet_validate_header(const packet_header_t *header,
   case PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE:
   case PACKET_TYPE_CRYPTO_NO_ENCRYPTION:
   case PACKET_TYPE_ENCRYPTED:
+    if (crc != 0 || header->client_id != 0)
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid encrypted packet header");
     // Crypto packets are validated by the crypto handshake context
     // This is just a basic sanity check for extremely large packets
     if (len > 65536) { // 64KB should be enough for even large post-quantum
@@ -439,19 +461,17 @@ asciichat_error_t packet_send(socket_t sockfd, packet_type_t type,
 
   if (len && !data)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing packet payload");
-  packet_header_t header = {
-      .magic = HOST_TO_NET_U64(PACKET_MAGIC),
-      .type = HOST_TO_NET_U16((uint16_t)type),
-      .length = HOST_TO_NET_U32((uint32_t)len),
-      .crc32 = HOST_TO_NET_U32(len > 0 ? asciichat_crc32(data, len) : 0),
-      .client_id = HOST_TO_NET_U32(
-          0)}; // Always initialize client_id to 0 in network byte order
+  packet_header_t header;
+  const socket_buffer_t payload = {data, len};
+  asciichat_error_t result = packet_header_build(&header, type, &payload, 1, 0);
+  if (result != ASCIICHAT_OK)
+    return result;
 
   // Calculate timeout based on packet size (in nanoseconds)
   uint64_t timeout = packet_send_timeout_ns(len);
 
   socket_buffer_t slices[] = {{&header, sizeof(header)}, {data, len}};
-  asciichat_error_t result = socket_sendv_all(sockfd, slices, 2, timeout);
+  result = socket_sendv_all(sockfd, slices, 2, timeout);
   if (result != ASCIICHAT_OK)
     return result;
 
@@ -538,7 +558,8 @@ asciichat_error_t packet_receive(socket_t sockfd, packet_type_t *type,
     }
 
     // Validate CRC32
-    if (packet_validate_crc32(payload, pkt_len, expected_crc) != ASCIICHAT_OK) {
+    if (pkt_type != PACKET_TYPE_ENCRYPTED &&
+        packet_validate_crc32(payload, pkt_len, expected_crc) != ASCIICHAT_OK) {
       // Error context is already set by packet_validate_crc32
       return ERROR_NETWORK_PROTOCOL;
     }
@@ -1383,8 +1404,10 @@ packet_recv_result_t receive_packet_secure_with_timeout(
   asciichat_error_t result =
       packet_validate(packet, length, MAX_PACKET_SIZE, NULL);
   packet_type_t type = NET_TO_HOST_U16(header.type);
+  const crypto_context_t *crypto = crypto_ctx;
   if (result == ASCIICHAT_OK && enforce_encryption &&
-      type != PACKET_TYPE_ENCRYPTED && !packet_is_initial_handshake_type(type))
+      type != PACKET_TYPE_ENCRYPTED &&
+      (!packet_is_initial_handshake_type(type) || (crypto && crypto->handshake_complete)))
     result = SET_ERRNO(ERROR_CRYPTO, "Unencrypted packet in encrypted session");
   if (result != ASCIICHAT_OK) {
     buffer_release(packet);

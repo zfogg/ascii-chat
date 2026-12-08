@@ -17,6 +17,7 @@
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/crypto.h>
+#include "aead.h"
 #include <ascii-chat/crypto/session.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/otel.h>
@@ -485,9 +486,18 @@ crypto_result_t crypto_encrypt(crypto_context_t *ctx, const uint8_t *plaintext,
                                size_t plaintext_len, uint8_t *ciphertext_out,
                                size_t ciphertext_out_size,
                                size_t *ciphertext_len_out) {
+  return crypto_encrypt_aad(ctx, plaintext, plaintext_len, ciphertext_out,
+                            ciphertext_out_size, ciphertext_len_out, NULL, 0);
+}
+
+crypto_result_t crypto_encrypt_aad(crypto_context_t *ctx, const uint8_t *plaintext,
+                               size_t plaintext_len, uint8_t *ciphertext_out,
+                               size_t ciphertext_out_size,
+                               size_t *ciphertext_len_out, const uint8_t *aad,
+                                  size_t aad_len) {
   ASCII_OTEL_SCOPE(CRYPTO_ENCRYPT);
   ASCII_OTEL_ATTR_STRING("crypto.operation", "encrypt");
-  ASCII_OTEL_ATTR_STRING("crypto.algorithm", "xsalsa20-poly1305");
+  ASCII_OTEL_ATTR_STRING("crypto.algorithm", aad ? "xchacha20-poly1305" : "xsalsa20-poly1305");
   ASCII_OTEL_ATTR_INT("crypto.input.size", (int64_t)plaintext_len);
   ASCII_OTEL_ATTR_INT("crypto.output.capacity", (int64_t)ciphertext_out_size);
   if (!ctx || !ctx->initialized || !plaintext || !ciphertext_out ||
@@ -555,9 +565,13 @@ crypto_result_t crypto_encrypt(crypto_context_t *ctx, const uint8_t *plaintext,
                   "Encrypting packet: counter=%llu plaintext_len=%zu",
                   (unsigned long long)(ctx->nonce_counter - 1), plaintext_len);
 
-  // Encrypt using NaCl secretbox (XSalsa20 + Poly1305)
-  if (crypto_secretbox_easy(ciphertext_out + ctx->nonce_size, plaintext,
-                            plaintext_len, nonce, encryption_key) != 0) {
+  uint8_t *encrypted = ciphertext_out + ctx->nonce_size;
+  int status = aad ? crypto_aead_xchacha20poly1305_ietf_encrypt(
+                         encrypted, NULL, plaintext, plaintext_len, aad,
+                         aad_len, NULL, nonce, encryption_key)
+                   : crypto_secretbox_easy(encrypted, plaintext, plaintext_len,
+                                           nonce, encryption_key);
+  if (status != 0) {
     SET_ERRNO(ERROR_CRYPTO, "Encryption failed");
     return CRYPTO_ERROR_ENCRYPTION;
   }
@@ -578,9 +592,18 @@ crypto_result_t crypto_decrypt(crypto_context_t *ctx, const uint8_t *ciphertext,
                                size_t ciphertext_len, uint8_t *plaintext_out,
                                size_t plaintext_out_size,
                                size_t *plaintext_len_out) {
+  return crypto_decrypt_aad(ctx, ciphertext, ciphertext_len, plaintext_out,
+                            plaintext_out_size, plaintext_len_out, NULL, 0);
+}
+
+crypto_result_t crypto_decrypt_aad(crypto_context_t *ctx, const uint8_t *ciphertext,
+                               size_t ciphertext_len, uint8_t *plaintext_out,
+                               size_t plaintext_out_size,
+                               size_t *plaintext_len_out, const uint8_t *aad,
+                                  size_t aad_len) {
   ASCII_OTEL_SCOPE(CRYPTO_DECRYPT);
   ASCII_OTEL_ATTR_STRING("crypto.operation", "decrypt");
-  ASCII_OTEL_ATTR_STRING("crypto.algorithm", "xsalsa20-poly1305");
+  ASCII_OTEL_ATTR_STRING("crypto.algorithm", aad ? "xchacha20-poly1305" : "xsalsa20-poly1305");
   ASCII_OTEL_ATTR_INT("crypto.input.size", (int64_t)ciphertext_len);
   ASCII_OTEL_ATTR_INT("crypto.output.capacity", (int64_t)plaintext_out_size);
   if (!ctx || !ctx->initialized || !ciphertext || !plaintext_out ||
@@ -633,10 +656,13 @@ crypto_result_t crypto_decrypt(crypto_context_t *ctx, const uint8_t *ciphertext,
     return CRYPTO_ERROR_KEY_EXCHANGE_INCOMPLETE;
   }
 
-  // Decrypt using NaCl secretbox (XSalsa20 + Poly1305)
-  if (crypto_secretbox_open_easy(plaintext_out, encrypted_data,
-                                 ciphertext_len - ctx->nonce_size, nonce,
-                                 decryption_key) != 0) {
+  const size_t encrypted_len = ciphertext_len - ctx->nonce_size;
+  int status = aad ? crypto_aead_xchacha20poly1305_ietf_decrypt(
+                         plaintext_out, NULL, NULL, encrypted_data, encrypted_len,
+                         aad, aad_len, nonce, decryption_key)
+                   : crypto_secretbox_open_easy(plaintext_out, encrypted_data,
+                                                encrypted_len, nonce, decryption_key);
+  if (status != 0) {
     log_error_every(US_PER_SEC_INT,
                     "Decryption failed: cipherlen=%zu key_exchange_complete=%d "
                     "has_password=%d (invalid MAC)",

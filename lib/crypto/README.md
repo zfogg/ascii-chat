@@ -2,7 +2,7 @@
 
 # Crypto Module - lib/crypto/
 
-End-to-end encrypted communication for ascii-chat using modern cryptography (X25519, XSalsa20-Poly1305, Ed25519).
+End-to-end encrypted communication for ascii-chat uses X25519, XChaCha20-Poly1305 authenticated records, and Ed25519. The low-level crypto_encrypt and crypto_decrypt helpers retain their XSalsa20-Poly1305 API.
 
 ## Quick Overview
 

@@ -24,7 +24,7 @@ The major changes visible in the last six months are:
   authenticated application-key epochs while media is live. Discovery and
   direct transport code must use the shared authenticated-record and rekey
   abstractions.
-- The wire compatibility marker is currently protocol `2.3.0`. Change the
+- The wire compatibility marker is currently protocol `3.0.0`. Change the
   protocol constants deliberately and update the compatibility tests and
   release annotation when changing packet layouts, negotiation, or encoded
   media contracts.

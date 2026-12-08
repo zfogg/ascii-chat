@@ -2,18 +2,27 @@
  * The only supported password is the public fixture credential. */
 #include <sqlite3mc_amalgamation.h>
 #include <stdio.h>
+#include <string.h>
 
 int main(int argc, char **argv) {
   static const char test_only_password[] = "FixtureOnly!7ChaCha";
   if (argc < 3 || argc > 4)
     return 1;
+  const int generate = argc == 3 && strcmp(argv[1], "--encrypt-fixture") == 0;
   sqlite3 *db = NULL;
   sqlite3_stmt *statement = NULL;
-  int result = sqlite3_open_v2(argv[1], &db, SQLITE_OPEN_READONLY, NULL);
+  int result = sqlite3_open_v2(generate ? argv[2] : argv[1], &db,
+                               generate ? SQLITE_OPEN_READWRITE : SQLITE_OPEN_READONLY, NULL);
   if (result == SQLITE_OK) {
-    const int cipher = sqlite3mc_cipher_index("chacha20");
+    const int cipher = sqlite3mc_cipher_index("xchacha20");
     if (cipher <= 0 || sqlite3mc_config(db, "cipher", cipher) != cipher)
       result = SQLITE_ERROR;
+  }
+  if (generate) {
+    if (result == SQLITE_OK)
+      result = sqlite3_rekey(db, test_only_password, sizeof(test_only_password) - 1);
+    sqlite3_close(db);
+    return result;
   }
   if (result == SQLITE_OK)
     result = sqlite3_key(db, test_only_password, sizeof(test_only_password) - 1);
