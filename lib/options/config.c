@@ -276,20 +276,18 @@ config_create_default_with_format(const char *config_path,
                        output_path, platform_strerror(errno));
     }
 
-    char *directory = platform_strdup(output_path);
-    if (!directory)
-      return SET_ERRNO(ERROR_MEMORY,
-                       "Failed to allocate memory for config directory");
-    char *separator = strrchr(directory, PATH_DELIM);
-    if (separator) {
-      *separator = '\0';
+    const char *separator = strrchr(output_path, PATH_DELIM);
+    if (separator && separator != output_path) {
+      char directory[PLATFORM_MAX_PATH_LENGTH];
+      const size_t length = (size_t)(separator - output_path);
+      if (length >= sizeof(directory))
+        return SET_ERRNO(ERROR_CONFIG, "Configuration directory path is too long");
+      memcpy(directory, output_path, length);
+      directory[length] = '\0';
       asciichat_error_t mkdir_result =
           platform_mkdir_recursive(directory, DIR_PERM_PRIVATE);
-      SAFE_FREE(directory);
       if (mkdir_result != ASCIICHAT_OK)
         return mkdir_result;
-    } else {
-      SAFE_FREE(directory);
     }
   }
 

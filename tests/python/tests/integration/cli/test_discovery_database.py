@@ -41,9 +41,7 @@ def test_database_password_is_mode_limited_and_redacted(
     assert b"database-password" in output.lower()
 
 
-def test_database_password_help_and_generated_configuration(
-    binary, tmp_path, test_environment
-):
+def test_database_password_help_is_mode_specific(binary, tmp_path, test_environment):
     code, output = command(
         binary, tmp_path, test_environment, "discovery-service", "--help"
     )
@@ -53,7 +51,13 @@ def test_database_password_help_and_generated_configuration(
     code, output = command(binary, tmp_path, test_environment, "server", "--help")
     assert code == 0
     assert b"--database-password" not in output
-    output_file = tmp_path / "config.toml"
+
+
+@pytest.mark.parametrize("relative_path", ["config.toml", "nested/config.toml"])
+def test_generated_configuration_omits_database_secrets(
+    binary, tmp_path, test_environment, relative_path
+):
+    output_file = tmp_path / relative_path
     code, output = command(
         binary,
         tmp_path,
