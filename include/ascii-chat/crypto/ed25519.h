@@ -6,6 +6,7 @@
  * @brief Ed25519 signing and verification for ascii-chat authentication.
  */
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/crypto/key_types.h>
 
@@ -28,10 +29,9 @@ extern "C" {
  * Both GnuPG keyring paths sign the SHA-512 digest of the message for Assuan
  * compatibility. Browser builds support in-memory identities.
  */
-asciichat_error_t
-ed25519_sign_message(const private_key_t *key, const uint8_t *message,
-                     size_t message_len,
-                     uint8_t signature[ED25519_SIGNATURE_SIZE]);
+ASCIICHAT_API asciichat_error_t ed25519_sign_message(
+    const private_key_t *key, const uint8_t *message, size_t message_len,
+    uint8_t signature[ED25519_SIGNATURE_SIZE]);
 
 /**
  * @brief Verify an Ed25519 signature against the selected public key.
@@ -46,11 +46,10 @@ ed25519_sign_message(const private_key_t *key, const uint8_t *message,
  * Verification tries the message first. For an OpenPGP identity it also tries
  * the SHA-512 digest used by GnuPG keyring signing. Both checks use libsodium.
  */
-asciichat_error_t
-ed25519_verify_signature(const uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],
-                         const uint8_t *message, size_t message_len,
-                         const uint8_t signature[ED25519_SIGNATURE_SIZE],
-                         const char *gpg_key_id);
+ASCIICHAT_API asciichat_error_t ed25519_verify_signature(
+    const uint8_t public_key[ED25519_PUBLIC_KEY_SIZE], const uint8_t *message,
+    size_t message_len, const uint8_t signature[ED25519_SIGNATURE_SIZE],
+    const char *gpg_key_id);
 
 #ifdef __cplusplus
 }

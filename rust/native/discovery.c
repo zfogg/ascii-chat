@@ -19,8 +19,8 @@ typedef struct {
   bool terminal;
 } rust_acds_view_t;
 
-acds_protocol_t *asciichat_rust_v1_acds_new(acds_protocol_send_fn send,
-                                            void *data) {
+ASCIICHAT_API acds_protocol_t *
+asciichat_rust_v1_acds_new(acds_protocol_send_fn send, void *data) {
   acds_protocol_t *protocol =
       SAFE_CALLOC(1, sizeof(*protocol), acds_protocol_t *);
   if (protocol)
@@ -28,13 +28,13 @@ acds_protocol_t *asciichat_rust_v1_acds_new(acds_protocol_send_fn send,
   return protocol;
 }
 
-void asciichat_rust_v1_acds_destroy(acds_protocol_t *protocol) {
+ASCIICHAT_API void asciichat_rust_v1_acds_destroy(acds_protocol_t *protocol) {
   acds_protocol_destroy(protocol);
   SAFE_FREE(protocol);
 }
 
-int asciichat_rust_v1_acds_view(const acds_protocol_t *protocol,
-                                rust_acds_view_t *view) {
+ASCIICHAT_API int asciichat_rust_v1_acds_view(const acds_protocol_t *protocol,
+                                              rust_acds_view_t *view) {
   const acip_session_joined_t *joined = &protocol->joined;
   *view = (rust_acds_view_t){
       .name = protocol->name,
@@ -117,12 +117,12 @@ rust_discovery_receive(network_connection_t *connection, packet_type_t type,
   return ASCIICHAT_OK;
 }
 
-int asciichat_rust_v1_discovery_init(void) {
+ASCIICHAT_API int asciichat_rust_v1_discovery_init(void) {
   asciichat_error_t code = asciichat_shared_init_embedded();
   return code == ASCIICHAT_OK ? options_state_init() : code;
 }
 
-int asciichat_rust_v1_discovery_snapshot(
+ASCIICHAT_API int asciichat_rust_v1_discovery_snapshot(
     const char *service_url, const char *service_host, uint16_t service_port,
     const char *session_name, const char *password, bool direct_tcp,
     uint16_t columns, uint16_t rows, uint64_t timeout_ns, const uint8_t *pixels,

@@ -1,3 +1,4 @@
+#include <ascii-chat/api.h>
 #include <ascii-chat/network/connection.h>
 /**
  * @file
@@ -450,7 +451,8 @@ asciichat_error_t session_participant_take_connection(session_participant_t *,
  *
  * @ingroup session
  */
-acip_transport_t *session_participant_get_transport(session_participant_t *p);
+ASCIICHAT_API acip_transport_t *
+session_participant_get_transport(session_participant_t *p);
 
 /**
  * @brief Check if participant has a selected transport
@@ -469,7 +471,8 @@ bool session_participant_has_transport(session_participant_t *p);
 /** @} */
 
 /** Borrow the connection until the participant stops or transfers ownership. */
-network_connection_t *session_participant_connection(session_participant_t *p);
+ASCIICHAT_API network_connection_t *
+session_participant_connection(session_participant_t *p);
 /** Dispatch SETTINGS_ACK on the connection owner thread; callbacks run outside
  * locks. */
 asciichat_error_t session_participant_receive_settings(session_participant_t *p,

@@ -33,6 +33,7 @@
 #include "../../network/acip/messages.h"
 #include "../../network/acip/transport.h"
 #include "../../network/webrtc/webrtc.h"
+#include <ascii-chat/api.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -190,7 +191,7 @@ asciichat_error_t webrtc_peer_manager_create(
  * Closes all active peer connections gracefully and frees resources.
  * Safe to call with NULL pointer.
  */
-void webrtc_peer_manager_destroy(webrtc_peer_manager_t *manager);
+ASCIICHAT_API void webrtc_peer_manager_destroy(webrtc_peer_manager_t *manager);
 
 // ============================================================================
 // Signaling Message Processing
@@ -209,8 +210,8 @@ void webrtc_peer_manager_destroy(webrtc_peer_manager_t *manager);
  *
  * Sends response SDP via signaling callbacks.
  */
-asciichat_error_t webrtc_peer_manager_handle_sdp(webrtc_peer_manager_t *manager,
-                                                 const acip_webrtc_sdp_t *sdp);
+ASCIICHAT_API asciichat_error_t webrtc_peer_manager_handle_sdp(
+    webrtc_peer_manager_t *manager, const acip_webrtc_sdp_t *sdp);
 
 /**
  * @brief Handle incoming ICE candidate from ACDS
@@ -221,8 +222,8 @@ asciichat_error_t webrtc_peer_manager_handle_sdp(webrtc_peer_manager_t *manager,
  * Adds remote ICE candidate to the appropriate peer connection.
  * If peer connection doesn't exist yet, queues candidate for later.
  */
-asciichat_error_t webrtc_peer_manager_handle_ice(webrtc_peer_manager_t *manager,
-                                                 const acip_webrtc_ice_t *ice);
+ASCIICHAT_API asciichat_error_t webrtc_peer_manager_handle_ice(
+    webrtc_peer_manager_t *manager, const acip_webrtc_ice_t *ice);
 
 // ============================================================================
 // Connection Initiation (Joiner Role)
@@ -279,7 +280,7 @@ int webrtc_peer_manager_check_gathering_timeouts(webrtc_peer_manager_t *manager,
 /** Deliver ready transports on the thread that created the manager.
  * Serialize this call with peer removal and manager destruction.
  * NULL is a no-op. Foreign-thread calls leave pending transports untouched. */
-asciichat_error_t
+ASCIICHAT_API asciichat_error_t
 webrtc_peer_manager_dispatch_ready(webrtc_peer_manager_t *manager);
 
 /** @} */ // end of webrtc_peer_manager group

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ascii-chat/api.h>
+
 /**
  * @file
  * @ingroup keys
@@ -47,7 +49,8 @@ extern "C" {
  * @return ASCIICHAT_OK on success, ERROR_INVALID_PARAM for NULL arguments,
  * or ERROR_CRYPTO_KEY for an invalid or unresolved ID.
  */
-asciichat_error_t parse_gpg_key(const char *gpg_key_id, public_key_t *key_out);
+ASCIICHAT_API asciichat_error_t parse_gpg_key(const char *gpg_key_id,
+                                              public_key_t *key_out);
 
 /**
  * @brief Read an armored or binary OpenPGP public certificate.

@@ -79,6 +79,7 @@
 #include "../../audio/audio.h"
 #include "../../common.h"
 #include "../../util/endian.h"
+#include <ascii-chat/api.h>
 #include <ascii-chat/buffer.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -327,11 +328,10 @@ static inline void packet_read_u16_net(const void *src, uint16_t *out_value) {
  *
  * @ingroup packet_parsing
  */
-asciichat_error_t
-packet_parse_opus_batch(const void *packet_data, size_t packet_len,
-                        const uint8_t **out_opus_data, size_t *out_opus_size,
-                        const uint16_t **out_frame_sizes, int *out_sample_rate,
-                        int *out_frame_duration, int *out_frame_count);
+ASCIICHAT_API asciichat_error_t packet_parse_opus_batch(
+    const void *packet_data, size_t packet_len, const uint8_t **out_opus_data,
+    size_t *out_opus_size, const uint16_t **out_frame_sizes,
+    int *out_sample_rate, int *out_frame_duration, int *out_frame_count);
 
 /** @} */
 

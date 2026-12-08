@@ -17,7 +17,8 @@
  * - Without proper export/import, each module gets its own copy of globals
  *
  * **Unix Behavior:**
- * - No special handling needed (symbols are visible by default)
+ * - Shared objects compile with hidden visibility; ASCIICHAT_API publishes the
+ * declaration.
  *
  * **Usage:**
  * ```c

@@ -3,6 +3,7 @@
  * @{
  */
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/network/compression.h>
 /**
  * @file
@@ -50,7 +51,7 @@ extern "C" {
  * @param callbacks Callback structure for handling received packets
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t
+ASCIICHAT_API asciichat_error_t
 acip_server_receive_and_dispatch(acip_transport_t *transport, void *client_ctx,
                                  const acip_server_callbacks_t *callbacks);
 
@@ -79,15 +80,15 @@ acip_server_receive_and_dispatch(acip_transport_t *transport, void *client_ctx,
 typedef struct {
   compression_workspace_t compression;
 } acip_frame_workspace_t;
-void acip_frame_workspace_destroy(acip_frame_workspace_t *workspace);
+ASCIICHAT_API void
+acip_frame_workspace_destroy(acip_frame_workspace_t *workspace);
 
-asciichat_error_t acip_send_ascii_frame(acip_transport_t *transport,
-                                        acip_frame_workspace_t *workspace,
-                                        const char *frame_data,
-                                        size_t frame_size, uint32_t width,
-                                        uint32_t height, const char *client_id);
+ASCIICHAT_API asciichat_error_t acip_send_ascii_frame(
+    acip_transport_t *transport, acip_frame_workspace_t *workspace,
+    const char *frame_data, size_t frame_size, uint32_t width, uint32_t height,
+    const char *client_id);
 
-asciichat_error_t acip_send_ascii_frame_contract(
+ASCIICHAT_API asciichat_error_t acip_send_ascii_frame_contract(
     acip_transport_t *transport, acip_frame_workspace_t *workspace,
     const char *text, size_t length, uint32_t width, uint32_t height,
     const acip_render_settings_t *settings, uint32_t effects,
@@ -101,7 +102,8 @@ asciichat_error_t acip_send_ascii_frame_contract(
  * @param transport Transport instance
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t acip_send_clear_console(acip_transport_t *transport);
+ASCIICHAT_API asciichat_error_t
+acip_send_clear_console(acip_transport_t *transport);
 
 /**
  * @brief Send server state update to client (server → client)
@@ -112,8 +114,8 @@ asciichat_error_t acip_send_clear_console(acip_transport_t *transport);
  * @param state Server state structure
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t acip_send_server_state(acip_transport_t *transport,
-                                         const server_state_packet_t *state);
+ASCIICHAT_API asciichat_error_t acip_send_server_state(
+    acip_transport_t *transport, const server_state_packet_t *state);
 
 #ifdef __cplusplus
 }

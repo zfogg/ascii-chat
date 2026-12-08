@@ -234,6 +234,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/video/anim/fft.h>
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -1448,9 +1449,9 @@ typedef struct options_state {
  *
  * @return Pointer to current options (never NULL after options_init())
  */
-const options_t *options_get(void);
+ASCIICHAT_API const options_t *options_get(void);
 
-const terminal_options_t *options_terminal_settings_ptr(void);
+ASCIICHAT_API const terminal_options_t *options_terminal_settings_ptr(void);
 
 /*
  * Keep terminal settings out of the Windows DLL return-value ABI.  The
@@ -1539,9 +1540,12 @@ const terminal_options_t *options_terminal_settings_ptr(void);
  * **Thread Safety**: Multiple writers are serialized with a mutex.
  * Readers are never blocked (lock-free reads via GET_OPTION).
  */
-asciichat_error_t options_set_int(const char *field_name, int value);
-asciichat_error_t options_set_bool(const char *field_name, bool value);
-asciichat_error_t options_set_string(const char *field_name, const char *value);
+ASCIICHAT_API asciichat_error_t options_set_int(const char *field_name,
+                                                int value);
+ASCIICHAT_API asciichat_error_t options_set_bool(const char *field_name,
+                                                 bool value);
+ASCIICHAT_API asciichat_error_t options_set_string(const char *field_name,
+                                                   const char *value);
 asciichat_error_t options_set_double(const char *field_name, double value);
 
 /**
@@ -1911,7 +1915,7 @@ options_t options_t_new(void);
  *
  * @ingroup options
  */
-asciichat_error_t options_init(int argc, char **argv);
+ASCIICHAT_API asciichat_error_t options_init(int argc, char **argv);
 
 /**
  * @brief Print usage information for a specific mode
@@ -1956,7 +1960,7 @@ asciichat_error_t options_init(int argc, char **argv);
  *
  * @ingroup options
  */
-void usage(FILE *stream, asciichat_mode_t mode);
+ASCIICHAT_API void usage(FILE *stream, asciichat_mode_t mode);
 
 /** @} */
 

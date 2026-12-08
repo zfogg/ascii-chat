@@ -28,6 +28,7 @@
 
 #include "../../common.h"
 #include "../../crypto/key_types.h" // Include the key type definitions
+#include <ascii-chat/api.h>
 #include <ascii-chat/crypto/ed25519.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <stdbool.h>
@@ -145,7 +146,7 @@ asciichat_error_t parse_ssh_private_key(const char *key_path,
  * permissions (0600). Function warns but does not fail on overly permissive
  * permissions.
  */
-asciichat_error_t validate_ssh_key_file(const char *key_path);
+ASCIICHAT_API asciichat_error_t validate_ssh_key_file(const char *key_path);
 
 /** @} */
 

@@ -113,7 +113,7 @@ find_similar_option_with_mode(const char *unknown_opt,
     const option_descriptor_t *candidate = &config->descriptors[i];
     if (!candidate->long_name)
       continue;
-    size_t d = levenshtein(name, candidate->long_name);
+    size_t d = asciichat_levenshtein(name, candidate->long_name);
     if (d < distance) {
       distance = d;
       best = candidate;
@@ -330,7 +330,7 @@ char *read_password_from_stdin(const char *prompt) {
 // ============================================================================
 
 // These flags are used during parsing, not part of RCU options
-ASCIICHAT_API bool auto_width = true, auto_height = true;
+bool auto_width = true, auto_height = true;
 
 // Default weights; must add up to 1.0
 ASCIICHAT_API const float weight_red = 0.2989f;
