@@ -1706,7 +1706,7 @@ static asciichat_error_t load_options_config(options_t *opts,
 }
 
 static const char database_password_conflict[] =
-    "Options --database-password and --database-password-file cannot be used together";
+    "--database-password conflicts with --database-password-file";
 
 static bool add_ascii_chat_dependencies(flags_schema_builder_t *builder) {
   static const flags_dependency_t dependencies[] = {

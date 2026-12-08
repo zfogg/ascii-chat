@@ -87,10 +87,7 @@ def test_database_password_sources_conflict(binary, tmp_path, test_environment, 
         env=environment,
     )
     assert code != 0
-    assert (
-        b"--database-password and --database-password-file cannot be used together"
-        in output
-    )
+    assert b"--database-password conflicts with --database-password-file" in output
     assert SECRET_CANARY.encode() not in output
     assert KEY.encode() not in output
     assert database.read_bytes() == original
