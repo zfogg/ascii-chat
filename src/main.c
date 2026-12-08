@@ -1387,8 +1387,10 @@ static int run_application(int argc, char *argv[]) {
   if (opts->detected_mode == MODE_CLIENT ||
       opts->detected_mode == MODE_DISCOVERY ||
       opts->detected_mode == MODE_MIRROR) {
+    // Mirror chooses authored subtitles before requesting a speech model.
+    const bool prepare_captions = opts->detected_mode != MODE_MIRROR;
     if (!native_captions_init(opts->caption_model, opts->caption_language,
-                              opts->captions_enabled))
+                              opts->captions_enabled, prepare_captions))
       return SET_ERRNO(ERROR_INIT, "Could not prepare live captions");
   }
 #else

@@ -32,6 +32,7 @@ typedef struct {
   cond_t changed;
   platform_thread_t thread;
   bool started;
+  bool prepare_before_audio;
   _Atomic bool ready, enabled, stopping, media_track;
   _Atomic uint64_t generation;
   _Atomic size_t missing_samples;
@@ -108,16 +109,31 @@ static void set_caption_status(const char *text) {
   ui_controller_redraw();
 }
 
-static bool worker_read(float *block, uint64_t *generation,
-                        uint64_t *queue_epoch, bool *catch_up) {
+typedef enum {
+  CAPTION_WORK_STOP,
+  CAPTION_WORK_LOAD_MODEL,
+  CAPTION_WORK_AUDIO
+} caption_work_t;
+
+static caption_work_t worker_next(bool model_ready, float *block,
+                                  uint64_t *generation, uint64_t *queue_epoch,
+                                  bool *catch_up) {
+  const bool prepare_early = !model_ready && worker.prepare_before_audio;
   mutex_lock(&worker.mutex);
   while (!atomic_load(&worker.stopping) &&
          (!atomic_load(&worker.enabled) || atomic_load(&worker.media_track) ||
-          worker.count < SOURCE_FRAME_SAMPLES))
+          (!prepare_early && worker.count < SOURCE_FRAME_SAMPLES)))
     cond_wait(&worker.changed, &worker.mutex);
   if (atomic_load(&worker.stopping)) {
     mutex_unlock(&worker.mutex);
-    return false;
+    return CAPTION_WORK_STOP;
+  }
+  *generation = atomic_load(&worker.generation);
+  // Load before consuming PCM, so a cold download cannot split a frame
+  // from the rest of the audio after the queue catches up.
+  if (!model_ready) {
+    mutex_unlock(&worker.mutex);
+    return CAPTION_WORK_LOAD_MODEL;
   }
   const size_t first = SOURCE_QUEUE_SAMPLES - worker.read;
   const size_t copied =
@@ -128,10 +144,9 @@ static bool worker_read(float *block, uint64_t *generation,
   worker.read = (worker.read + SOURCE_FRAME_SAMPLES) % SOURCE_QUEUE_SAMPLES;
   worker.count -= SOURCE_FRAME_SAMPLES;
   *catch_up = worker.count > 6 * SOURCE_FRAME_SAMPLES;
-  *generation = atomic_load(&worker.generation);
   *queue_epoch = worker.queue_epoch;
   mutex_unlock(&worker.mutex);
-  return true;
+  return CAPTION_WORK_AUDIO;
 }
 
 static void *caption_worker_main(void *unused) {
@@ -158,8 +173,12 @@ static void *caption_worker_main(void *unused) {
   uint64_t generation;
   uint64_t queue_epoch, previous_queue_epoch = 0;
   bool catch_up;
-  while (worker_read(block, &generation, &queue_epoch, &catch_up)) {
-    if (!inference.model) {
+  for (;;) {
+    const caption_work_t work = worker_next(
+        inference.model != NULL, block, &generation, &queue_epoch, &catch_up);
+    if (work == CAPTION_WORK_STOP)
+      break;
+    if (work == CAPTION_WORK_LOAD_MODEL) {
       char path[PLATFORM_MAX_PATH_LENGTH];
       set_caption_status(worker.model[0]
                              ? "Captions: loading model"
@@ -179,6 +198,7 @@ static void *caption_worker_main(void *unused) {
         continue;
       }
       set_caption_status("");
+      continue;
     }
     if (inference.generation != generation ||
         previous_queue_epoch != queue_epoch) {
@@ -239,8 +259,8 @@ static bool start_locked(void) {
   return worker.started;
 }
 
-bool native_captions_init(const char *model, const char *language,
-                          bool enabled) {
+bool native_captions_init(const char *model, const char *language, bool enabled,
+                          bool prepare_before_audio) {
   if (mutex_init(&worker.mutex, "captions") != 0)
     return false;
   if (cond_init(&worker.changed, "captions") != 0) {
@@ -255,6 +275,7 @@ bool native_captions_init(const char *model, const char *language,
   worker.media_text[0] = '\0';
   reset_locked();
   worker.started = false;
+  worker.prepare_before_audio = prepare_before_audio;
   caption_whisper_suppress_console_logging();
   if (enabled && !start_locked()) {
     cond_destroy(&worker.changed);
