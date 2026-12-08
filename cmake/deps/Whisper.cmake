@@ -1,4 +1,5 @@
 include(FetchContent)
+include("${CMAKE_CURRENT_LIST_DIR}/WhisperX86.cmake")
 
 # The native CLI and standalone browser worker use the same engine revision.
 fetchcontent_declare(
@@ -10,6 +11,9 @@ fetchcontent_declare(
   EXCLUDE_FROM_ALL)
 
 function(asciichat_add_bundled_whisper)
+  # Keep these build options local even when the upstream project uses an
+  # older CMake policy baseline.
+  set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
   set(BUILD_SHARED_LIBS OFF)
   set(WHISPER_BUILD_EXAMPLES OFF)
   set(WHISPER_BUILD_SERVER OFF)
@@ -25,6 +29,7 @@ function(asciichat_add_bundled_whisper)
   set(GGML_FMA OFF)
   set(GGML_F16C OFF)
   fetchcontent_makeavailable(ascii_chat_whisper)
+  asciichat_add_whisper_x86_dispatch()
 
   # Unoptimized inference falls too far behind real-time audio, even with
   # the tiny model. Keep the CLI debuggable while optimizing this dependency.

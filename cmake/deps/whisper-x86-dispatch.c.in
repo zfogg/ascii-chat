@@ -1,0 +1,35 @@
+#include <stdbool.h>
+
+// The upstream portable kernels keep their usual behavior on older CPUs.
+#define ggml_vec_dot_q5_0_q8_0 asciichat_portable_ggml_vec_dot_q5_0_q8_0
+#define ggml_vec_dot_q5_1_q8_1 asciichat_portable_ggml_vec_dot_q5_1_q8_1
+#include "@WHISPER_X86_QUANTS@"
+#undef ggml_vec_dot_q5_0_q8_0
+#undef ggml_vec_dot_q5_1_q8_1
+
+static bool asciichat_whisper_has_avx2(void) {
+  return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("fma") &&
+         __builtin_cpu_supports("f16c") && __builtin_cpu_supports("bmi2");
+}
+
+#define ASCIICHAT_DOT_ARGUMENTS                                                \
+  int n, float *result, size_t result_stride, const void *x, size_t x_stride,   \
+      const void *y, size_t y_stride, int rows
+
+#define ASCIICHAT_DISPATCH_DOT(kernel)                                         \
+  void asciichat_avx2_##kernel(ASCIICHAT_DOT_ARGUMENTS);                         \
+  void kernel(ASCIICHAT_DOT_ARGUMENTS);                                         \
+  void kernel(ASCIICHAT_DOT_ARGUMENTS) {                                        \
+    if (asciichat_whisper_has_avx2()) {                                         \
+      asciichat_avx2_##kernel(n, result, result_stride, x, x_stride, y,          \
+                              y_stride, rows);                                 \
+    } else {                                                                   \
+      asciichat_portable_##kernel(n, result, result_stride, x, x_stride, y,     \
+                                  y_stride, rows);                             \
+    }                                                                          \
+  }
+
+ASCIICHAT_DISPATCH_DOT(ggml_vec_dot_q5_0_q8_0)
+ASCIICHAT_DISPATCH_DOT(ggml_vec_dot_q5_1_q8_1)
+#undef ASCIICHAT_DISPATCH_DOT
+#undef ASCIICHAT_DOT_ARGUMENTS
