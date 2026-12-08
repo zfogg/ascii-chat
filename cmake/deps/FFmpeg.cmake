@@ -15,6 +15,53 @@ option(
   ASCIICHAT_USE_SYSTEM_FFMPEG
   "Use system FFmpeg when all required pkg-config modules are available" ON)
 
+# FFmpeg's configure script needs pkg-config metadata for the same library
+# the application already links. The upstream opus.pc can point at an install
+# prefix even when ascii-chat builds Opus in its own build tree.
+function(asciichat_ffmpeg_opus_pkgconfig output)
+  if(TARGET Opus::opus)
+    get_target_property(_opus_source Opus::opus SOURCE_DIR)
+    get_target_property(_opus_build Opus::opus BINARY_DIR)
+    set(_opus_include "${_opus_source}/include")
+    set(_opus_archive "$<TARGET_FILE:Opus::opus>")
+    set(_opus_original_pc "${_opus_build}/opus.pc")
+    set(_opus_dependency Opus::opus)
+  else()
+    set(_opus_include "${_opus_header_include_dir}")
+    get_target_property(_opus_archive asciichat-opus INTERFACE_LINK_LIBRARIES)
+    if(TARGET "${_opus_archive}")
+      get_target_property(_opus_archive "${_opus_archive}"
+                          INTERFACE_LINK_LIBRARIES)
+    endif()
+    list(GET _opus_archive 0 _opus_archive)
+    set(_opus_dependency "${_opus_archive}")
+    get_filename_component(_opus_lib_dir "${_opus_archive}" DIRECTORY)
+    set(_opus_original_pc "${_opus_lib_dir}/pkgconfig/opus.pc")
+  endif()
+  set(_opus_version "Version: 0")
+  if(EXISTS "${_opus_original_pc}")
+    file(STRINGS "${_opus_original_pc}" _opus_version REGEX "^Version:")
+  endif()
+  set(_opus_pc "${CMAKE_CURRENT_BINARY_DIR}/ffmpeg-opus/$<CONFIG>")
+  file(
+    GENERATE
+    OUTPUT "${_opus_pc}/opus.pc"
+    CONTENT
+      "Name: Opus\nDescription: Opus library selected by ascii-chat\n${_opus_version}\nLibs: -L\"${_opus_pc}\" -lopus -lm\nCflags: -I\"${_opus_include}\"\n"
+  )
+  # FFmpeg separates -l options from linker flags and places only the former
+  # after its test object. Limit -lopus to the archive selected by CMake.
+  add_custom_command(
+    OUTPUT "${_opus_pc}/libopus.a"
+    COMMAND
+      "${CMAKE_COMMAND}" -E create_symlink "${_opus_archive}"
+      "${_opus_pc}/libopus.a"
+    DEPENDS ${_opus_dependency}
+    VERBATIM)
+  add_custom_target(asciichat-ffmpeg-opus DEPENDS "${_opus_pc}/libopus.a")
+  set(${output} "${_opus_pc}" PARENT_SCOPE)
+endfunction()
+
 function(asciichat_configure_ffmpeg)
 
   # iOS build: Build from source for iOS cross-compilation
@@ -157,6 +204,7 @@ function(asciichat_configure_ffmpeg)
   if(USE_MUSL)
     include(ExternalProject)
     include("${CMAKE_SOURCE_DIR}/cmake/deps/FFmpegGnuTLS.cmake")
+    asciichat_ffmpeg_opus_pkgconfig(_ffmpeg_opus_pkgconfig)
     set(FFMPEG_PREFIX
         "${ASCIICHAT_DEPS_CACHE_DIR}/build/installed/ffmpeg-gnutls")
     set(FFMPEG_INCLUDE_DIRS "${FFMPEG_PREFIX}/include")
@@ -174,11 +222,11 @@ function(asciichat_configure_ffmpeg)
     string(JOIN " " _ffmpeg_tls_libs ${_ffmpeg_gnutls_archives})
     string(APPEND _ffmpeg_libs " ${_ffmpeg_tls_libs}")
     set(_ffmpeg_codec_includes "-I${X264_PREFIX}/include")
-    set(_ffmpeg_pkgconfig_dirs "${_ffmpeg_gnutls_pkgconfig}"
-        "${X264_PREFIX}/lib/pkgconfig")
+    set(_ffmpeg_pkgconfig_dirs "${_ffmpeg_opus_pkgconfig}"
+        "${_ffmpeg_gnutls_pkgconfig}" "${X264_PREFIX}/lib/pkgconfig")
     set(_ffmpeg_codec_flags --enable-encoder=libx264 --enable-libx264)
-    set(_ffmpeg_codec_link_targets x264::x264)
-    set(_ffmpeg_dependencies asciichat-ffmpeg-gnutls)
+    set(_ffmpeg_codec_link_targets x264::x264 asciichat-opus)
+    set(_ffmpeg_dependencies asciichat-ffmpeg-gnutls asciichat-ffmpeg-opus)
     if(TARGET asciichat-x264-musl)
       list(APPEND _ffmpeg_dependencies asciichat-x264-musl)
     endif()
@@ -228,6 +276,8 @@ function(asciichat_configure_ffmpeg)
         --disable-inline-asm
         --enable-gpl
         --enable-gnutls
+        --enable-libopus
+        --enable-encoder=libopus
         --enable-protocol=file,https
         --enable-demuxer=mov,matroska,avi,gif,image2
         --enable-decoder=h264,hevc,vp8,vp9,av1,mpeg4,png,gif,mjpeg
@@ -292,7 +342,7 @@ function(asciichat_configure_ffmpeg)
         PATHS "${VCPKG_LIB_PATH}"
         REQUIRED)
       list(APPEND _ffmpeg_windows_libs "${_ffmpeg_x264_library}"
-           "${_ffmpeg_x265_library}")
+           "${_ffmpeg_x265_library}" asciichat-opus)
     endif()
     if(NOT TARGET asciichat-ffmpeg)
       add_library(asciichat-ffmpeg INTERFACE IMPORTED GLOBAL)
@@ -337,10 +387,9 @@ function(asciichat_configure_ffmpeg)
       set(NPROC 4)
     endif()
 
-    set(_ffmpeg_cache_name ffmpeg)
+    set(_ffmpeg_cache_name ffmpeg-opus)
     if(APPLE)
-      # Cached archives from earlier macOS builds have no HTTPS protocol.
-      set(_ffmpeg_cache_name ffmpeg-securetransport)
+      set(_ffmpeg_cache_name ffmpeg-securetransport-opus)
     endif()
     set(FFMPEG_PREFIX "${ASCIICHAT_DEPS_CACHE_DIR}/${_ffmpeg_cache_name}")
     set(FFMPEG_BUILD_DIR
@@ -480,11 +529,22 @@ function(asciichat_configure_ffmpeg)
       # so we use standard optimizations instead. The main binary still uses
       # LTO.
       set(FFMPEG_CFLAGS "-fPIC -O3")
+      if(NOT EMSCRIPTEN)
+        asciichat_ffmpeg_opus_pkgconfig(_ffmpeg_opus_pkgconfig)
+        set(_ffmpeg_opus_env
+            "${CMAKE_COMMAND}" -E env
+            "PKG_CONFIG_PATH=${_ffmpeg_opus_pkgconfig}:$ENV{PKG_CONFIG_PATH}" --
+        )
+        list(
+          APPEND FFMPEG_CODEC_FLAGS --enable-libopus --enable-encoder=libopus)
+        set(_ffmpeg_opus_dependency asciichat-ffmpeg-opus)
+      endif()
 
       externalproject_add(
         asciichat-ffmpeg-release
         SOURCE_DIR "${FFMPEG_SOURCE_DIR}"
         CONFIGURE_COMMAND
+          ${_ffmpeg_opus_env}
           "${FFMPEG_SOURCE_DIR}/configure"
           --prefix=${FFMPEG_PREFIX}
           --enable-static
@@ -513,6 +573,7 @@ function(asciichat_configure_ffmpeg)
           ${FFMPEG_ARCH_FLAGS}
         BUILD_COMMAND make -j${NPROC}
         INSTALL_COMMAND make install
+        DEPENDS ${_ffmpeg_opus_dependency}
         BUILD_BYPRODUCTS
           ${FFMPEG_PREFIX}/lib/libavformat.a ${FFMPEG_PREFIX}/lib/libavcodec.a
           ${FFMPEG_PREFIX}/lib/libavutil.a ${FFMPEG_PREFIX}/lib/libswscale.a
@@ -554,6 +615,9 @@ function(asciichat_configure_ffmpeg)
         pkg_check_modules(X265_PKG x265)
         list(APPEND FFMPEG_LIBRARIES ${X264_PKG_LDFLAGS} ${X265_PKG_LDFLAGS})
       endif()
+    endif()
+    if(NOT EMSCRIPTEN)
+      list(APPEND FFMPEG_LIBRARIES asciichat-opus)
     endif()
 
     # Add macOS frameworks only on macOS

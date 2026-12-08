@@ -98,6 +98,7 @@ typedef struct {
   terminal_size_t minimum;
   bool dirty;
   bool clear;
+  bool host_draws_help_logo;
   uint64_t refresh_ns;
   ui_session_draw_fn draw;
   void *context;
@@ -110,6 +111,8 @@ int ui_session_select_screen(uint32_t visible_screens);
  */
 const char *ui_session_render(ui_session_t *session,
                               const ui_session_view_t *view, uint64_t now_ns);
+void ui_session_draw_help_logo(frame_buffer_t *output, terminal_size_t size,
+                               int help_rows, double animation_seconds);
 bool ui_session_is_covered(const ui_session_t *session);
 ASCIICHAT_API size_t ui_session_frame_length(const ui_session_t *session);
 /** Next visible animation deadline, or UINT64_MAX while animation is
