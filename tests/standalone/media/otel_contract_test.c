@@ -51,8 +51,8 @@ static void report_export(void *context, const otlp_event_t *event) {
 static gotel_host_t *start(double rate) {
   gotel_options_t options = {0};
   options.exporter.service_name = "ascii-chat-contract";
-  options.exporter.endpoint = "http://127.0.0.1:1";
-  options.exporter.metrics_endpoint = metrics_endpoint;
+  options.exporter.endpoint = metrics_endpoint ? metrics_endpoint : "http://127.0.0.1:1";
+  options.protocol = metrics_endpoint ? "grpc" : NULL;
   options.exporter.queue_capacity = OTEL_CONTRACT_EXPORT_QUEUE_CAPACITY;
   options.signals = metrics_endpoint ? GOTEL_METRICS : GOTEL_TRACES | GOTEL_METRICS;
   options.operations = operations;

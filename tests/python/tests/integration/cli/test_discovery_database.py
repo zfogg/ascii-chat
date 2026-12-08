@@ -99,13 +99,8 @@ def test_cli_migrates_with_unicode_key_through_both_provisioning_paths(
     key = "-Écho!7Password"
     source = tmp_path / "service.db"
     shutil.copyfile(FIXTURES / "legacy-plaintext.db", source)
-    args = [
-        "--check-update",
-        "discovery-service",
-        "--database",
-        str(source),
-        "--database-migrate",
-    ]
+    args = ["discovery-service", "--database", str(source), "--database-migrate"]
+    test_environment = {**test_environment, "ASCII_CHAT_NO_CHECK_UPDATE": "0"}
     secret = tmp_path / "secret"
     secret.write_bytes(key.encode() + b"\r\n")
     if os.name != "nt":
