@@ -2,7 +2,7 @@
  * @file
  * @ingroup module_audio
  */
-#include <ascii-chat/audio/caption_whisper.h>
+#include <ascii-chat/audio/captions/whisper.h>
 #include <ascii-chat/util/utf8.h>
 
 #include <ascii-chat-deps/utf8proc/utf8proc.h>
@@ -37,21 +37,6 @@ struct whisper_context *caption_whisper_load_buffer(void *bytes, size_t size) {
 void caption_whisper_free(struct whisper_context *model) {
   if (model)
     whisper_free(model);
-}
-
-static bool unspaced_script(uint32_t codepoint) {
-  // Caption agreement needs smaller units for scripts commonly written without
-  // spaces.
-  static const char *const scripts[] = {
-      "Han", "Hiragana", "Katakana", "Khmer",
-      "Lao", "Myanmar",  "Thai",     "Tibetan",
-  };
-  const char *script = utf8_script(codepoint);
-  for (size_t i = 0; i < sizeof(scripts) / sizeof(scripts[0]); ++i) {
-    if (strcmp(script, scripts[i]) == 0)
-      return true;
-  }
-  return false;
 }
 
 static uint64_t token_ms(int64_t time, uint64_t fallback, uint64_t duration) {
@@ -107,14 +92,12 @@ static size_t caption_segment(struct whisper_context *model, int segment,
       continue;
     }
     const utf8proc_category_t category = utf8proc_category(cp);
-    const bool space =
-        (cp >= 9 && cp <= 13) || (cp == 32) ||
-        (category >= UTF8PROC_CATEGORY_ZS && category <= UTF8PROC_CATEGORY_ZP);
+    const bool space = utf8_is_whitespace((uint32_t)cp);
     const bool base =
         (category >= UTF8PROC_CATEGORY_LU &&
          category <= UTF8PROC_CATEGORY_LO) ||
         (category >= UTF8PROC_CATEGORY_ND && category <= UTF8PROC_CATEGORY_NO);
-    const bool codepoint_unspaced = base && unspaced_script(cp);
+    const bool codepoint_unspaced = base && utf8_is_unspaced_script((uint32_t)cp);
     const bool split =
         have_base && (space || (base && (unspaced || codepoint_unspaced)));
     if (split || visible + (size_t)bytes >= CAPTION_UNIT_BYTES) {

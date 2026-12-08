@@ -641,8 +641,8 @@ foreach(_caption_target IN ITEMS mirror-web client-web)
     ${_caption_target}
     PRIVATE
       ${CMAKE_CURRENT_SOURCE_DIR}/bindings/captions.c
-      ${LIB_ROOT}/audio/caption_agreement.c ${LIB_ROOT}/audio/caption_stream.c
-      ${LIB_ROOT}/audio/caption_whisper.c)
+      ${LIB_ROOT}/audio/captions/agreement.c ${LIB_ROOT}/audio/captions/stream.c
+      ${LIB_ROOT}/audio/captions/whisper.c)
   target_link_libraries(${_caption_target} PRIVATE whisper)
 endforeach()
 

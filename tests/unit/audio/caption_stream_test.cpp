@@ -1,4 +1,4 @@
-#include <ascii-chat/audio/caption_stream.h>
+#include <ascii-chat/audio/captions/stream.h>
 #include <catch2/catch_test_macros.hpp>
 
 #include <array>

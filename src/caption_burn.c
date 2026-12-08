@@ -1,5 +1,6 @@
 /** @file Paint the recorder's timed subtitles with the native terminal renderer. */
 #include "caption_export.h"
+#include <ascii-chat/audio/captions/rollup.h>
 
 #include <ascii-chat/common.h>
 #include <ascii-chat/font.h>
@@ -14,58 +15,23 @@
 #include <libplatform/filesystem.h>
 #include <uv.h>
 
-#include <inttypes.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
 
-#define BURN_COLS 64
-#define BURN_ROWS 2
+#define BURN_COLS (CAPTION_ROLLUP_COLS + 2)
 
-typedef struct {
-  uint64_t start_ms, end_ms;
-  char text[256];
-} recording_cue_t;
-
-static bool read_recording_cue(FILE *file, recording_cue_t *cue) {
-  char line[128];
-  do {
-    if (!fgets(line, sizeof(line), file))
-      return false;
-  } while (line[0] == '\n' || line[0] == '\r');
-  if (!fgets(line, sizeof(line), file))
-    return false;
-  uint64_t sh, sm, ss, sx, eh, em, es, ex;
-  if (sscanf(line, "%" SCNu64 ":%" SCNu64 ":%" SCNu64 ",%" SCNu64 " --> %" SCNu64 ":%" SCNu64 ":%" SCNu64 ",%" SCNu64, &sh, &sm, &ss, &sx, &eh, &em, &es, &ex) != 8 ||
-      !fgets(cue->text, sizeof(cue->text), file))
-    return false;
-  cue->text[strcspn(cue->text, "\r\n")] = '\0';
-  cue->start_ms = ((sh * 60 + sm) * 60 + ss) * 1000 + sx;
-  cue->end_ms = ((eh * 60 + em) * 60 + es) * 1000 + ex;
-  return true;
-}
-
-static asciichat_error_t paint_cue(terminal_renderer_t *renderer, const char *text) {
+static asciichat_error_t paint_caption_rows(terminal_renderer_t *renderer, const caption_rollup_t *layout) {
   char ansi[768];
   size_t used = 0;
-  for (int row = 0; row < BURN_ROWS; ++row) {
-    while (*text == ' ')
-      ++text;
-    size_t length = strlen(text);
-    size_t bytes = utf8_prefix_bytes_for_width(text, length, BURN_COLS - 2);
-    if (bytes < length && text[bytes] != ' ' && row + 1 < BURN_ROWS) {
-      size_t wrap = bytes;
-      while (wrap && text[wrap] != ' ')
-        --wrap;
-      if (wrap && utf8_display_width(text + wrap + 1) <= BURN_COLS - 2)
-        bytes = wrap;
-    }
-    const int cells = utf8_display_width_n(text, bytes);
-    const int written = safe_snprintf(ansi + used, sizeof(ansi) - used, "\033[%d;1H\033[97;40m %.*s%*s", row + 1, (int)bytes, text, BURN_COLS - cells - 1, "");
+  for (int row = 0; row < CAPTION_ROLLUP_ROWS; ++row) {
+    const char *text = layout->rows[row];
+    const int cells = utf8_display_width(text);
+    const int written = safe_snprintf(ansi + used, sizeof(ansi) - used,
+        "\033[%d;1H\033[97;40m %s%*s", row + 1, text, BURN_COLS - cells - 1, "");
     if (written < 0 || (size_t)written >= sizeof(ansi) - used)
       return SET_ERRNO(ERROR_INVALID_PARAM, "Subtitle did not fit the renderer");
     used += (size_t)written;
-    text += bytes;
   }
   return term_renderer_feed(renderer, ansi, used);
 }
@@ -94,7 +60,7 @@ static void composite_caption(uint8_t *rgba, const image_t *image, terminal_rend
 static asciichat_error_t create_cue_renderer(int width, int height, terminal_renderer_t **renderer) {
   term_renderer_config_t config = {
       .cols = BURN_COLS,
-      .rows = BURN_ROWS,
+      .rows = CAPTION_ROLLUP_ROWS,
       .font_size_pt = fmin(14.0, fmin(width / 61.0, height / 8.0)),
       .theme = TERM_RENDERER_THEME_DARK,
       .font_data = g_font_default,
@@ -106,7 +72,7 @@ static asciichat_error_t create_cue_renderer(int width, int height, terminal_ren
   return error;
 }
 
-static asciichat_error_t burn_frames(const char *source, const char *output, FILE *subtitles) {
+static asciichat_error_t burn_frames(const char *source, const char *output, FILE *words) {
   ffmpeg_decoder_t *video = ffmpeg_decoder_create(source);
   ffmpeg_decoder_t *audio = ffmpeg_decoder_create(source);
   terminal_renderer_t *renderer = NULL;
@@ -129,9 +95,9 @@ static asciichat_error_t burn_frames(const char *source, const char *output, FIL
   error = ffmpeg_decoder_start_prefetch(video);
   if (error != ASCIICHAT_OK)
     goto done;
-  recording_cue_t cue = {0};
-  bool has_cue = read_recording_cue(subtitles, &cue);
-  if (has_cue) {
+  caption_rollup_t layout;
+  caption_rollup_init(&layout, words, CAPTION_ROLLUP_COLS);
+  if (layout.has_next) {
     error = create_cue_renderer(width, height, &renderer);
     if (error != ASCIICHAT_OK)
       goto done;
@@ -147,7 +113,6 @@ static asciichat_error_t burn_frames(const char *source, const char *output, FIL
   uint64_t previous_tick = 0;
   double first_seconds = 0;
   bool audio_available = ffmpeg_decoder_has_audio(audio);
-  bool paint = has_cue;
   for (;;) {
     image_t *frame = NULL;
     asciichat_error_context_t failure;
@@ -174,15 +139,12 @@ static asciichat_error_t burn_frames(const char *source, const char *output, FIL
     previous_tick = tick;
     seconds = (double)tick / fps;
     const uint64_t ms = (uint64_t)llround(seconds * 1000);
-    while (has_cue && ms >= cue.end_ms) {
-      has_cue = read_recording_cue(subtitles, &cue);
-      paint = has_cue;
-    }
-    const bool visible = has_cue && ms >= cue.start_ms;
-    if (visible && paint) {
-      error = paint_cue(renderer, cue.text);
-      paint = false;
-    }
+    const bool changed = caption_rollup_advance(&layout, ms);
+    const bool visible = layout.rows[0][0] != '\0';
+    if (layout.read_failed)
+      error = SET_ERRNO(ERROR_FILE_OPERATION, "Could not read timed caption words");
+    if (error == ASCIICHAT_OK && visible && changed)
+      error = paint_caption_rows(renderer, &layout);
     if (error == ASCIICHAT_OK && (frame->w != width || frame->h != height))
       error = SET_ERRNO(ERROR_MEDIA_INIT, "Recording dimensions changed during caption rendering");
     if (error == ASCIICHAT_OK) {
@@ -231,8 +193,8 @@ done:
   return error;
 }
 
-asciichat_error_t caption_burn_recording(const char *output, const char *staging, const char *subtitles) {
-  FILE *cues = platform_fopen("recording captions", subtitles, "rb");
+asciichat_error_t caption_burn_recording(const char *output, const char *staging, const char *words) {
+  FILE *cues = platform_fopen("timed caption words", words, "rb");
   if (!cues)
     return SET_ERRNO_SYS(ERROR_FILE_OPERATION, "Could not read recorded captions");
   if (staging[0]) {

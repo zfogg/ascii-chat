@@ -4,8 +4,9 @@ set(AUDIO_SRCS
     ${CMAKE_CURRENT_SOURCE_DIR}/test_pattern.c
     ${CMAKE_CURRENT_SOURCE_DIR}/processor.c
     ${CMAKE_CURRENT_SOURCE_DIR}/format.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/caption_agreement.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/caption_stream.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/captions/agreement.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/captions/stream.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/captions/rollup.c
     ${CMAKE_CURRENT_SOURCE_DIR}/effects.c
     ${CMAKE_CURRENT_SOURCE_DIR}/spectral.c
     ${CMAKE_CURRENT_SOURCE_DIR}/audio.c

@@ -26,6 +26,9 @@ import tempfile
 from PIL import Image, ImageDraw
 
 WIDTH, HEIGHT = 400, 224
+FIXTURE_PATH = (
+    Path(__file__).resolve().parents[1] / "tests/fixtures/video/lighthouse.mp4"
+)
 NARRATION = (
     "The little lighthouse guides the boats home. "
     "Each evening its beam sweeps across the water, and the harbor comes to life."
@@ -317,10 +320,10 @@ def main() -> None:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument(
+        "--output-file",
         "--output",
         type=Path,
-        default=Path("lighthouse.mp4"),
-        help="output MP4 (default: lighthouse.mp4)",
+        help="output MP4 (default: regenerate tests/fixtures/video/lighthouse.mp4)",
     )
     parser.add_argument(
         "--overwrite", action="store_true", help="replace an existing output"
@@ -375,8 +378,9 @@ def main() -> None:
     if shutil.which(args.ffmpeg) is None:
         parser.error(f"FFmpeg executable not found: {args.ffmpeg}")
 
-    output = args.output.absolute()
-    if output.exists() and not args.overwrite:
+    output = (args.output_file or FIXTURE_PATH).absolute()
+    overwrite = args.overwrite or args.output_file is None
+    if output.exists() and not overwrite:
         parser.error(f"{output} already exists. Use --overwrite to replace it.")
     try:
         output.parent.mkdir(parents=True, exist_ok=True)
@@ -395,7 +399,7 @@ def main() -> None:
                 video, args.verify_against, shallow=False
             ):
                 raise RuntimeError(f"Generated MP4 differs from {args.verify_against}")
-            if args.overwrite:
+            if overwrite:
                 video.replace(output)
             else:
                 output.hardlink_to(video)

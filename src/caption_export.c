@@ -4,9 +4,10 @@
  */
 #include "caption_export.h"
 #include "caption_model.h"
+#include <ascii-chat/audio/captions/rollup.h>
 
-#include <ascii-chat/audio/caption_stream.h>
-#include <ascii-chat/audio/caption_whisper.h>
+#include <ascii-chat/audio/captions/stream.h>
+#include <ascii-chat/audio/captions/whisper.h>
 #include <ascii-chat/audio/limits.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/media/render/renderer.h>
@@ -27,12 +28,14 @@
 
 typedef struct {
   FILE *file;
+  FILE *word_file;
   char text[CUE_MAX_BYTES];
   size_t length;
   size_t index;
   uint64_t start;
   uint64_t end;
   uint64_t previous_end;
+  uint64_t last_word_start;
 } subtitle_writer_t;
 
 typedef struct {
@@ -50,8 +53,8 @@ static struct {
   subtitle_writer_t writer;
   char language[32];
   char subtitle_path[PLATFORM_MAX_PATH_LENGTH];
+  char word_path[PLATFORM_MAX_PATH_LENGTH];
   char staging_video[PLATFORM_MAX_PATH_LENGTH];
-  bool temporary_subtitles;
   bool failed;
 } recording;
 
@@ -104,6 +107,21 @@ static bool add_cue_unit(subtitle_writer_t *writer, const caption_unit_t *unit) 
   return true;
 }
 
+static bool write_caption_unit(subtitle_writer_t *writer, const caption_unit_t *unit) {
+  if (writer->word_file) {
+    caption_rollup_word_t word = {.start_ms = unit->start_ms, .end_ms = unit->end_ms};
+    if (word.start_ms < writer->last_word_start)
+      word.start_ms = writer->last_word_start;
+    if (word.end_ms < word.start_ms)
+      word.end_ms = word.start_ms;
+    memcpy(word.text, unit->text, sizeof(word.text));
+    if (fwrite(&word, sizeof(word), 1, writer->word_file) != 1)
+      return false;
+    writer->last_word_start = word.start_ms;
+  }
+  return !writer->file || add_cue_unit(writer, unit);
+}
+
 static bool decode_window(caption_export_audio_t *audio, struct whisper_context *model, const char *language, subtitle_writer_t *writer, bool final) {
   float power = 0.0f;
   for (size_t i = 0; i < audio->filled; ++i)
@@ -122,7 +140,7 @@ static bool decode_window(caption_export_audio_t *audio, struct whisper_context 
 
   caption_range_t range = caption_agreement_update(&audio->agreement, audio->units, (size_t)decoded, end_ms, true);
   for (size_t i = range.first; i < range.first + range.count; ++i)
-    if (!add_cue_unit(writer, &audio->units[i]))
+    if (!write_caption_unit(writer, &audio->units[i]))
       return false;
   return true;
 }
@@ -208,7 +226,7 @@ static asciichat_error_t record_samples(const float *samples, size_t count) {
   if (!recording.failed)
     recording.failed = !transcribe_samples(samples, count / AUDIO_CHANNELS);
   if (recording.failed)
-    return SET_ERRNO(ERROR_FILE_OPERATION, "Could not stream subtitles to %s", recording.subtitle_path);
+    return SET_ERRNO(ERROR_FILE_OPERATION, "Could not stream recording captions");
   return ASCIICHAT_OK;
 }
 
@@ -236,13 +254,14 @@ asciichat_error_t caption_export_start(const char *video_path, const char *reque
     error = SET_ERRNO(ERROR_MEDIA_INIT, "Could not initialize subtitle audio resampling");
   if (error == ASCIICHAT_OK && burn && stdout_video && !prepare_temp(recording.staging_video, "asc-video"))
     error = SET_ERRNO_SYS(ERROR_FILE_OPERATION, "Could not stage the captioned MP4");
-  if (error == ASCIICHAT_OK && !requested_sidecar) {
-    recording.temporary_subtitles = true;
-    if (!prepare_temp(recording.subtitle_path, "asc-cues"))
-      error = SET_ERRNO_SYS(ERROR_FILE_OPERATION, "Could not stage the recording captions");
+  if (error == ASCIICHAT_OK && burn) {
+    if (prepare_temp(recording.word_path, "asc-cues"))
+      recording.writer.word_file = platform_fopen("timed caption words", recording.word_path, "wb");
+    if (!recording.writer.word_file)
+      error = SET_ERRNO_SYS(ERROR_FILE_OPERATION, "Could not stage the timed caption words");
   }
-  if (error == ASCIICHAT_OK) {
-    recording.writer.file = platform_fopen("subtitle export", recording.subtitle_path, requested_sidecar ? "wbx" : "wb");
+  if (error == ASCIICHAT_OK && requested_sidecar) {
+    recording.writer.file = platform_fopen("subtitle export", recording.subtitle_path, "wbx");
     if (!recording.writer.file)
       error = SET_ERRNO_SYS(ERROR_FILE_OPERATION, "Could not open subtitles: %s", recording.subtitle_path);
   }
@@ -260,9 +279,11 @@ asciichat_error_t caption_export_start(const char *video_path, const char *reque
 asciichat_error_t caption_export_close(const char *video_path, bool burn) {
   render_file_set_caption_export(NULL, NULL);
   bool ok = !recording.failed;
+  if (ok && recording.audio)
+    ok = transcribe_samples(NULL, 0) && write_cue(&recording.writer);
+  if (recording.writer.word_file && fclose(recording.writer.word_file) != 0)
+    ok = false;
   if (recording.writer.file) {
-    if (ok && recording.audio)
-      ok = transcribe_samples(NULL, 0) && write_cue(&recording.writer);
     if (fflush(recording.writer.file) != 0 || platform_fsync(platform_fileno(recording.writer.file)) != 0)
       ok = false;
     if (fclose(recording.writer.file) != 0)
@@ -275,11 +296,11 @@ asciichat_error_t caption_export_close(const char *video_path, bool burn) {
 
   asciichat_error_t result = ASCIICHAT_OK;
   if (!ok)
-    result = SET_ERRNO(ERROR_FILE_OPERATION, "Could not finalize subtitles: %s", recording.subtitle_path);
+    result = SET_ERRNO(ERROR_FILE_OPERATION, "Could not finalize recording captions");
   else if (burn)
-    result = caption_burn_recording(video_path, recording.staging_video, recording.subtitle_path);
-  if (recording.temporary_subtitles && recording.subtitle_path[0])
-    platform_delete_temp_file(recording.subtitle_path);
+    result = caption_burn_recording(video_path, recording.staging_video, recording.word_path);
+  if (recording.word_path[0])
+    platform_delete_temp_file(recording.word_path);
   if (recording.staging_video[0])
     platform_delete_temp_file(recording.staging_video);
   memset(&recording, 0, sizeof(recording));

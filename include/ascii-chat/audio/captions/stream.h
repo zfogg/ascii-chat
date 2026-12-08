@@ -7,7 +7,7 @@
 
 #include <ascii-chat/api.h>
 
-#include "caption_agreement.h"
+#include "agreement.h"
 
 #ifdef __cplusplus
 extern "C" {

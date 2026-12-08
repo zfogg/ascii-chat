@@ -1,5 +1,5 @@
-#include <ascii-chat/audio/caption_stream.h>
-#include <ascii-chat/audio/caption_whisper.h>
+#include <ascii-chat/audio/captions/stream.h>
+#include <ascii-chat/audio/captions/whisper.h>
 #include <emscripten/emscripten.h>
 #include <string.h>
 #include <whisper.h>

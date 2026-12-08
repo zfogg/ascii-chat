@@ -1,4 +1,4 @@
-#include <ascii-chat/audio/caption_agreement.h>
+#include <ascii-chat/audio/captions/agreement.h>
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("Live captions commit only an agreed prefix", "[audio][captions]") {

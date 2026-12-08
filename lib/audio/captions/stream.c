@@ -2,7 +2,7 @@
  * @file
  * @ingroup module_audio
  */
-#include <ascii-chat/audio/caption_stream.h>
+#include <ascii-chat/audio/captions/stream.h>
 
 #include <string.h>
 

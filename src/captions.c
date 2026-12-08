@@ -5,8 +5,8 @@
 #include "captions.h"
 #include "caption_model.h"
 
-#include <ascii-chat/audio/caption_stream.h>
-#include <ascii-chat/audio/caption_whisper.h>
+#include <ascii-chat/audio/captions/stream.h>
+#include <ascii-chat/audio/captions/whisper.h>
 #include <ascii-chat/audio/limits.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/sync.h>

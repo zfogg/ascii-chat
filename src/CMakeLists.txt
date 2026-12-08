@@ -84,7 +84,7 @@ if(BUILD_EXECUTABLES)
       "${CMAKE_CURRENT_SOURCE_DIR}/caption_model.c"
       "${CMAKE_CURRENT_SOURCE_DIR}/caption_export.c"
       "${CMAKE_CURRENT_SOURCE_DIR}/caption_burn.c"
-      "${PROJECT_SOURCE_DIR}/lib/audio/caption_whisper.c")
+      "${PROJECT_SOURCE_DIR}/lib/audio/captions/whisper.c")
   target_link_libraries(
     ascii-chat
     PRIVATE whisper asciichat-utf8proc asciichat-libuv)
