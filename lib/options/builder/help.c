@@ -755,7 +755,7 @@ static void print_modes_section(const options_config_t *config, FILE *stream,
 
 /** Format registry defaults and defaults written into option descriptions. */
 static void format_option_help_description(const option_descriptor_t *desc,
-                                           bool use_cpu_default, char *out,
+                                           asciichat_mode_t mode, char *out,
                                            size_t out_size) {
   const char *help = desc->help_text ? desc->help_text : "";
   const char *required = desc->required ? " [REQUIRED]" : "";
@@ -776,12 +776,20 @@ static void format_option_help_description(const option_descriptor_t *desc,
     }
   }
 
-  if (desc->default_value && !strstr(help, "(default:") &&
+  const void *default_value =
+      mode != MODE_DISCOVERY && desc->mode_default_getter
+          ? desc->mode_default_getter(mode)
+          : desc->default_value;
+  if (default_value && !strstr(help, "(default:") &&
       !strstr(help, "=default)")) {
+    option_descriptor_t resolved = *desc;
+    resolved.default_value = default_value;
+    const bool use_cpu_default =
+        mode == MODE_MCP_SERVER && strcmp(desc->long_name, "max-clients") == 0;
     int length =
         use_cpu_default
             ? safe_snprintf(value, sizeof(value), "available CPUs")
-            : format_option_default_value_str(desc, value, sizeof(value));
+            : format_option_default_value_str(&resolved, value, sizeof(value));
     if (length > 0) {
       safe_snprintf(out, out_size, "%s (%s: %s)%s", help,
                     colored_string(LOG_COLOR_FATAL, "default"),
@@ -950,7 +958,7 @@ void options_config_print_usage(const options_config_t *config, FILE *stream) {
       }
 
       char desc_str[OPTIONS_BUILDER_HELP_DESC_BUFFER_SIZE];
-      format_option_help_description(desc, false, desc_str, sizeof(desc_str));
+      format_option_help_description(desc, mode, desc_str, sizeof(desc_str));
 
       // Use layout function with section-specific column width for consistent
       // alignment option_str already contains colored_string() results, so pass
@@ -1181,10 +1189,7 @@ void options_config_print_options_sections_with_width(
       }
 
       char desc_str[OPTIONS_BUILDER_HELP_DESC_BUFFER_SIZE];
-      bool use_cpu_default =
-          mode == MODE_MCP_SERVER && !strcmp(desc->long_name, "max-clients");
-      format_option_help_description(desc, use_cpu_default, desc_str,
-                                     sizeof(desc_str));
+      format_option_help_description(desc, mode, desc_str, sizeof(desc_str));
 
       layout_print_two_column_row(stream, colored_option_str, desc_str,
                                   max_col_width, term_width, 2);

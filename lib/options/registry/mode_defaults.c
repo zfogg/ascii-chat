@@ -199,29 +199,16 @@ const void *get_default_websocket_port(asciichat_mode_t mode) {
 // ============================================================================
 
 /**
- * @brief Apply mode-specific defaults to an options struct after mode detection
+ * @brief Resolve the WebSocket default after config and CLI parsing
  *
- * This function updates options that have mode-dependent defaults (port and
- * websocket_port) based on the detected mode. Log file paths are handled
- * separately by options_get_log_filepath().
+ * The TCP port default is initialized before config, environment and CLI
+ * settings are applied. The WebSocket default also depends on TLS settings.
  *
  * @param opts Options struct to update (must have detected_mode already set)
  */
 void apply_mode_specific_defaults(options_t *opts) {
   if (!opts) {
     return;
-  }
-
-  // Apply port default based on mode
-  const int *mode_port = (const int *)get_default_port(opts->detected_mode);
-  if (mode_port && !flags_explicit_state_was_set("port") &&
-      opts->detected_mode != MODE_MCP_SERVER &&
-      opts->detected_mode != MODE_API_SERVER) {
-    // Only update if still at a generic default (27224 or 27225)
-    if (opts->port == OPT_PORT_INT_DEFAULT ||
-        opts->port == OPT_ACDS_PORT_INT_DEFAULT) {
-      opts->port = *mode_port;
-    }
   }
 
   if (!flags_explicit_state_was_set("websocket-port") &&

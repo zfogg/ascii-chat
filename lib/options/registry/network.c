@@ -90,11 +90,11 @@ const registry_entry_t g_network_entries[] = {
      offsetof(options_t, port),
      NULL, // Use mode_default_getter instead
      sizeof(int),
-     "Port to host a server or discovery-service on, or port to connect to a "
-     "server as a client (default: 27224 for "
-     "server/client, 27225 for discovery-service, 27228 for HTTP servers).",
+     "Port to connect to as a client or listen on in server, "
+     "discovery-service, api-server, or mcp-server (HTTP) mode. "
+     "Uses PORT when ASCII_CHAT_PORT is unset.",
      "NETWORK",
-     NULL,
+     "PORT",
      false,
      "ASCII_CHAT_PORT",
      NULL,

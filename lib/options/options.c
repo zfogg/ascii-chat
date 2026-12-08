@@ -1589,8 +1589,8 @@ static void initialize_mode_defaults(options_t *opts,
   // binary-level options (--quiet, --verbose, --log-level, etc.) from being
   // reset
   (*opts) = options_t_new_preserve_binary(opts);
+  opts->port = *(const int *)get_default_port(detected_mode);
   if (detected_mode == MODE_MCP_SERVER || detected_mode == MODE_API_SERVER) {
-    opts->port = OPT_MCP_PORT_DEFAULT;
     // Zero means use the available CPU count unless max-clients is configured.
     opts->max_clients = 0;
   }
@@ -2222,7 +2222,7 @@ static asciichat_error_t validate_parsed_options(options_t *opts,
 static asciichat_error_t
 finalize_mode_defaults(options_t *opts, asciichat_mode_t detected_mode) {
   // Mode-specific post-processing
-  // Apply mode-specific defaults (port, websocket-port)
+  // Finish resolving the WebSocket port after parsing TLS settings.
   log_dev("★ APPLY_MODE_SPECIFIC: About to call");
   apply_mode_specific_defaults(opts);
   log_dev("★ APPLY_MODE_SPECIFIC: Done");

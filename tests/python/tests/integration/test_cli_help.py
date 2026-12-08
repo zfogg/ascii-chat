@@ -163,3 +163,35 @@ def test_help_default_uses_theme_orange(
         text,
     )
     assert f"\x1b[38;2;{orange}m/acip\x1b[0m)." in text
+
+
+@pytest.mark.parametrize(
+    ("mode", "default_port"),
+    [
+        (None, None),
+        ("server", 27224),
+        ("client", 27224),
+        ("discovery-service", 27225),
+        ("api-server", 27228),
+        ("mcp-server", 27228),
+    ],
+)
+def test_help_port_default(binary, test_environment, mode, default_port):
+    args = (mode,) if mode else ()
+    result = subprocess.run(
+        cli_command(binary, "--color=false", *args, "--help"),
+        env=test_environment | {"COLUMNS": "120", "PORT": "31987"},
+        capture_output=True,
+        check=True,
+        timeout=30,
+        encoding="utf-8",
+    )
+    port_row = re.search(r"(?m)^  -p, --port PORT\b.*(?:\n {4,}\S.*)*", result.stdout)
+    assert port_row is not None
+    description = " ".join(port_row[0].split())
+    assert "Uses PORT when ASCII_CHAT_PORT is unset." in description
+    assert "api-server" in description and "mcp-server" in description
+    if default_port is None:
+        assert "(default:" not in description
+    else:
+        assert description.endswith(f"(default: {default_port})")

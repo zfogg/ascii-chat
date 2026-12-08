@@ -57,7 +57,12 @@
  * **Network Options**:
  * - `[address][:port]` (positional for client) - Server address with optional port (default: localhost:27224)
  * - `[address1] [address2]` (positional for server) - Bind addresses, 0-2 IPv4/IPv6 addresses
- * - `--port PORT` - Server port (default: 27224)
+ * - `--port PORT` selects the connection or listen port. The default is 27224
+ *   for server, client, and implicit discovery, 27225 for discovery-service,
+ *   and 27228 for api-server and mcp-server over HTTP. Each subcommand's
+ *   `--help` displays its default. For this option, precedence from highest to
+ *   lowest is `--port`, `ASCII_CHAT_PORT`, `PORT`, the config file, and the
+ *   built-in default.
  *
  * **Display Options**:
  * - `--width WIDTH` - Terminal width (default: auto-detect)
