@@ -43,8 +43,11 @@ function(asciichat_configure_rnp)
     if(WIN32 AND CMAKE_C_COMPILER_TARGET MATCHES "-windows-msvc")
       set(HAVE_SIZEOF_SSIZE_T TRUE)
       set(SIZEOF_SSIZE_T "${CMAKE_SIZEOF_VOID_P}")
-      # The GNU-style Clang driver accepts the probe, but lld-link cannot
-      # use an ELF version script when linking json-c's Windows DLL.
+    endif()
+    # These json-c probes can run as static-library checks without linking.
+    # Only ELF targets can use the resulting shared-library linker flags.
+    if(NOT CMAKE_EXECUTABLE_FORMAT STREQUAL "ELF")
+      set(BSYMBOLIC_WORKS FALSE)
       set(VERSION_SCRIPT_WORKS FALSE)
     endif()
     fetchcontent_makeavailable(asciichat_json_c)
