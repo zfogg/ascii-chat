@@ -77,6 +77,26 @@ target_compile_definitions(asciichat-sqlite3 PRIVATE
   SQLITE_THREADSAFE=1 SQLITE_DEFAULT_PAGE_SIZE=4096 SQLITE_ENABLE_COLUMN_METADATA SQLITE_ENABLE_FTS5
   SQLITE_ENABLE_RTREE SQLITE_ENABLE_DBSTAT_VTAB SQLITE_ENABLE_MATH_FUNCTIONS
   SQLITE_TEMP_STORE=3)
+# SQLite3MC embeds sodium primitives, and ascii-chat also links libsodium.
+# Reserve a private namespace for SQLite3MC's embedded symbols so a static
+# link cannot substitute libsodium's implementation or implementation tables.
+set(_sqlite3mc_sodium_symbols
+  crypto_onetimeauth_poly1305_donna_implementation
+  crypto_onetimeauth_poly1305_sse2_implementation
+  crypto_stream_chacha20_dolbeau_avx2_implementation
+  crypto_stream_chacha20_dolbeau_avx512_implementation
+  crypto_stream_chacha20_dolbeau_neon_implementation
+  crypto_stream_chacha20_dolbeau_ssse3_implementation
+  crypto_stream_chacha20_ietf_ext_xor_ic
+  crypto_stream_chacha20_ietf_xor_ic
+  crypto_stream_chacha20_pick_best_implementation
+  crypto_stream_chacha20_ref_implementation
+  crypto_stream_chacha20_xor_ic)
+foreach(_sqlite3mc_symbol IN LISTS _sqlite3mc_sodium_symbols)
+  target_compile_definitions(asciichat-sqlite3 PRIVATE
+    "${_sqlite3mc_symbol}=asciichat_sqlite3mc_${_sqlite3mc_symbol}")
+endforeach()
+
 if(WIN32)
   target_compile_definitions(asciichat-sqlite3 PRIVATE _CRT_SECURE_NO_WARNINGS)
 endif()
