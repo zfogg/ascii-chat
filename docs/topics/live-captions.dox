@@ -9,7 +9,7 @@
  *
  * The CLI builds a pinned whisper.cpp engine by default. Packagers can
  * pass `-Dwhisper_DIR=...` to use an installed whisper.cpp 1.9.6 or later
- * CMake package, or `-DASCIICHAT_ENABLE_WHISPER=OFF` to omit the feature.
+ * CMake package.
  * Use `--captions` to start with the overlay visible,
  * or press `t` in the session. On first use, the worker downloads and
  * verifies the quantized multilingual tiny model, then caches it for reuse.
@@ -78,8 +78,8 @@
  *
  * @section live_captions_models Models and packaging
  *
- * Build the whisper.cpp engine as an optional dependency. Load pretrained
- * ggml weights as a separate file. Offer an on-demand verified download,
+ * Build the required whisper.cpp engine into the CLI. Load pretrained ggml
+ * weights as a separate file. Offer an on-demand verified download,
  * reuse a per-user cache, and accept a local file for offline installations.
  * Live captions default to the multilingual tiny-q5_1 model to keep
  * inference fast. Sidecar export defaults to multilingual base-q5_1.
@@ -111,9 +111,13 @@
  * @section live_captions_recording Recording and FFmpeg
  *
  * The live toggle is independent of recorded subtitles. Pass
- * `--render-captions=sidecar` with `--render-file session.mp4` to write
- * `session.srt`. After the video is finalized, the native exporter reads the
- * muxed audio with FFmpeg and transcribes it with longer Whisper windows.
+ * `--render-captions` with `--render-file recordings/session.mp4` to write
+ * `recordings/session.srt`. Pass `--render-captions PATH` to choose where
+ * to write the SRT. An explicit subtitle path is required with
+ * `--render-file=-` or `--render-file=pipe:`. When the video goes to
+ * stdout, the CLI keeps a temporary copy and removes it after export.
+ * After the video is finalized, the native exporter reads the muxed
+ * audio with FFmpeg and transcribes it with longer Whisper windows.
  * That audio contains the mic, media, and remote call audio selected for the
  * recording. Cue times follow the recorded audio clock. Caption confirmation
  * latency, playback pauses and source seeks do not shift the export clock.
@@ -124,8 +128,7 @@
  * A selectable subtitle track can be added in a final muxing pass for
  * supported containers. Burn-in needs delayed frames or a second pass
  * plus font coverage and shaping for supported scripts. A still image
- * or GIF cannot carry a timed subtitle track. Binary stdout can use a
- * separately requested subtitle path.
+ * or GIF cannot carry a timed subtitle track.
  *
  * FFmpeg's optional [whisper filter](https://ffmpeg.org/ffmpeg-filters.html#whisper)
  * can produce SRT from a completed recording and is a baseline for batch

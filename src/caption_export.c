@@ -196,19 +196,7 @@ static int keep_exporting(void *context) {
   return 0;
 }
 
-static asciichat_error_t sidecar_path(const char *video_path, char *sidecar,
-                                      size_t capacity) {
-  if (!caption_export_supported(video_path))
-    return SET_ERRNO(
-        ERROR_INVALID_PARAM,
-        "Use --render-captions=sidecar with a named --render-file video");
-
-  const char *ext = strrchr(video_path, '.');
-  int size = safe_snprintf(sidecar, capacity, "%.*s.srt",
-                           (int)(ext - video_path), video_path);
-  if (size < 0 || (size_t)size >= capacity)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Subtitle output path is too long");
-
+static asciichat_error_t check_sidecar_destination(const char *sidecar) {
   uv_fs_t request;
   const int status = uv_fs_lstat(NULL, &request, sidecar, NULL);
   uv_fs_req_cleanup(&request);
@@ -221,16 +209,45 @@ static asciichat_error_t sidecar_path(const char *video_path, char *sidecar,
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t caption_export_preflight(const char *video_path) {
-  char sidecar[PLATFORM_MAX_PATH_LENGTH];
-  return sidecar_path(video_path, sidecar, sizeof(sidecar));
+asciichat_error_t caption_export_preflight(const char *video_path,
+                                           const char *requested_path,
+                                           char *sidecar, size_t capacity) {
+  const bool stdout_video =
+      strcmp(video_path, "-") == 0 || strcmp(video_path, "pipe:") == 0;
+  if (stdout_video && !requested_path[0])
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "--render-captions requires a subtitle path when "
+                     "--render-file writes to stdout");
+  if (!stdout_video && !caption_export_supported(video_path))
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "--render-captions requires --render-file video output");
+  if (strcmp(requested_path, "-") == 0 ||
+      strcmp(requested_path, "pipe:") == 0 || strstr(requested_path, "://"))
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "--render-captions requires a local subtitle path");
+  if (requested_path[0] && strcmp(requested_path, video_path) == 0)
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Video and subtitles require different output paths");
+
+  int size;
+  if (requested_path[0]) {
+    size = safe_snprintf(sidecar, capacity, "%s", requested_path);
+  } else {
+    const char *ext = strrchr(video_path, '.');
+    size = safe_snprintf(sidecar, capacity, "%.*s.srt",
+                         (int)(ext - video_path), video_path);
+  }
+  if (size < 0 || (size_t)size >= capacity)
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Subtitle output path is too long");
+  return check_sidecar_destination(sidecar);
 }
 
 asciichat_error_t caption_export_recording(const char *video_path,
+                                           const char *sidecar,
                                            const char *model_path,
                                            const char *language) {
-  char sidecar[PLATFORM_MAX_PATH_LENGTH], temporary[PLATFORM_MAX_PATH_LENGTH];
-  asciichat_error_t check = sidecar_path(video_path, sidecar, sizeof(sidecar));
+  char temporary[PLATFORM_MAX_PATH_LENGTH];
+  asciichat_error_t check = check_sidecar_destination(sidecar);
   if (check != ASCIICHAT_OK)
     return check;
   int size = safe_snprintf(temporary, sizeof(temporary), "%s.%08x.part",

@@ -64,12 +64,11 @@
 #include <uv.h>
 #endif
 
-// Application callbacks for library integration
-#include <ascii-chat/app_callbacks.h>
-#ifdef ASCIICHAT_ENABLE_WHISPER
 #include "caption_export.h"
 #include "captions.h"
-#endif
+#include <ascii-chat/app_callbacks.h>
+#include <ascii-chat/media/ffmpeg_encoder.h>
+#include <libplatform/filesystem.h>
 
 // Keyboard help UI
 #include <ascii-chat/tui/keyboard_help.h>
@@ -1285,14 +1284,12 @@ static int run_application(int argc, char *argv[]) {
       .signal_exit = signal_exit,
       .platform_get_monotonic_time_us = platform_get_monotonic_time_us,
       .platform_sleep_ms = platform_sleep_ms,
-#ifdef ASCIICHAT_ENABLE_WHISPER
       .captions_submit = native_captions_submit,
       .captions_finish = native_captions_finish,
       .captions_reset = native_captions_reset,
       .captions_media_text = native_captions_media_text,
       .captions_toggle = native_captions_toggle,
       .captions_snapshot = native_captions_snapshot,
-#endif
   };
   app_callbacks_register(&app_callbacks);
 
@@ -1367,18 +1364,22 @@ static int run_application(int argc, char *argv[]) {
               asciichat_error_format(detail, otel_result));
     return otel_result;
   }
-#ifdef ASCIICHAT_ENABLE_WHISPER
-  const bool export_captions = opts->render_captions[0] != '\0';
+  const bool export_captions = opts->render_captions_enabled;
+  const bool caption_stdout =
+      export_captions && (strcmp(opts->render_file, "-") == 0 ||
+                          strcmp(opts->render_file, "pipe:") == 0);
   char caption_recording[OPTIONS_BUFF_SIZE];
   char caption_model[OPTIONS_BUFF_SIZE];
   char caption_language[sizeof(opts->caption_language)];
+  char caption_sidecar[PLATFORM_MAX_PATH_LENGTH];
   if (export_captions) {
-    if (strcmp(opts->render_captions, "sidecar") != 0)
-      return SET_ERRNO(ERROR_INVALID_PARAM,
-                       "Expected --render-captions=sidecar");
-    asciichat_error_t check = caption_export_preflight(opts->render_file);
-    if (check != ASCIICHAT_OK)
+    asciichat_error_t check = caption_export_preflight(
+        opts->render_file, opts->render_captions, caption_sidecar,
+        sizeof(caption_sidecar));
+    if (check != ASCIICHAT_OK) {
+      LOG_ERRNO_IF_SET("Cannot prepare subtitle export");
       return check;
+    }
     SAFE_STRNCPY(caption_recording, opts->render_file,
                  sizeof(caption_recording));
     SAFE_STRNCPY(caption_model, opts->caption_model, sizeof(caption_model));
@@ -1394,19 +1395,44 @@ static int run_application(int argc, char *argv[]) {
                               opts->captions_enabled, prepare_captions))
       return SET_ERRNO(ERROR_INIT, "Could not prepare live captions");
   }
-#else
-  if (opts->captions_enabled || opts->caption_model[0] ||
-      opts->render_captions[0])
-    return SET_ERRNO(ERROR_NOT_SUPPORTED,
-                     "This build does not include Whisper captions");
-#endif
+  FILE *stdout_copy = NULL;
+  char caption_temporary[PLATFORM_MAX_PATH_LENGTH];
+  if (caption_stdout) {
+    int fd = -1;
+    if (platform_create_temp_file(caption_temporary, sizeof(caption_temporary),
+                                  "asc-caption", &fd) != 0) {
+      native_captions_destroy();
+      return SET_ERRNO_SYS(ERROR_FILE_OPERATION,
+                           "Could not stage the stdout recording for captions");
+    }
+    stdout_copy = platform_fdopen("caption recording", fd, "wb");
+    if (!stdout_copy) {
+      platform_close(fd);
+      platform_delete_temp_file(caption_temporary);
+      native_captions_destroy();
+      return SET_ERRNO_SYS(ERROR_FILE_OPERATION,
+                           "Could not open the temporary caption recording");
+    }
+    ffmpeg_encoder_set_stdout_copy(stdout_copy);
+  }
   int exit_code = mode->entry_point();
-#ifdef ASCIICHAT_ENABLE_WHISPER
+  if (caption_stdout) {
+    ffmpeg_encoder_set_stdout_copy(NULL);
+    const bool copy_failed = ferror(stdout_copy);
+    if ((fclose(stdout_copy) != 0 || copy_failed) && exit_code == ASCIICHAT_OK)
+      exit_code = SET_ERRNO(ERROR_FILE_OPERATION,
+                            "Could not save the temporary caption recording");
+  }
   native_captions_destroy();
-  if (exit_code == ASCIICHAT_OK && export_captions)
-    exit_code = caption_export_recording(caption_recording, caption_model,
-                                         caption_language);
-#endif
+  if (exit_code == ASCIICHAT_OK && export_captions) {
+    exit_code = caption_export_recording(
+        caption_stdout ? caption_temporary : caption_recording, caption_sidecar,
+        caption_model, caption_language);
+    if (exit_code != ASCIICHAT_OK)
+      LOG_ERRNO_IF_SET("Cannot export subtitles");
+  }
+  if (caption_stdout)
+    platform_delete_temp_file(caption_temporary);
   asciichat_error_t requested_exit = errno_exit_code();
   if (requested_exit != ASCIICHAT_OK)
     exit_code = requested_exit;

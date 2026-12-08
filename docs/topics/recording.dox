@@ -36,6 +36,15 @@
  * ascii-chat client localhost --file music.wav --audio-capture-source both --render-file call.mp4
  * ```
  *
+ * Use `--render-captions` to write an SRT next to a named video, or supply
+ * an explicit path. An explicit subtitle path is required for stdout video.
+ * See @ref live_captions_recording "recorded subtitles" for details.
+ *
+ * ```sh
+ * ascii-chat mirror --file clip.mp4 --render-file call.mp4 --render-captions
+ * ascii-chat mirror --file clip.mp4 --render-file=- --render-captions call.srt > call.mp4
+ * ```
+ *
  * A few practical variations:
  *
  * ```sh

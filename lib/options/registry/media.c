@@ -111,6 +111,20 @@ static bool parse_media_url(const char *arg, void *field, char **error) {
   return parse_media_argument(arg, field, true, error);
 }
 
+static bool parse_render_captions(const char *arg, void *field, char **error) {
+  options_t *opts =
+      (options_t *)((char *)field - offsetof(options_t, render_captions));
+  if (arg && (!*arg || strlen(arg) >= sizeof(opts->render_captions))) {
+    if (error)
+      *error = platform_strdup("Invalid subtitle output path");
+    return false;
+  }
+  SAFE_STRNCPY(opts->render_captions, arg ? arg : "",
+              sizeof(opts->render_captions));
+  opts->render_captions_enabled = true;
+  return true;
+}
+
 // ============================================================================
 // MEDIA CATEGORY - Media file and stream options
 // ============================================================================
@@ -305,24 +319,19 @@ const registry_entry_t g_media_entries[] = {
      {.input_type = OPTION_INPUT_FILEPATH},
      NULL},
 
-    {"render-captions",
-     '\0',
-     OPTION_TYPE_STRING,
-     offsetof(options_t, render_captions),
-     "",
-     sizeof(((options_t *)0)->render_captions),
-     "Write a timed subtitle sidecar after rendering a video. Use sidecar.",
-     "MEDIA",
-     "MODE",
-     false,
-     "ASCII_CHAT_RENDER_CAPTIONS",
-     NULL,
-     NULL,
-     false,
-     false,
-     RENDER_FILE_MODES,
-     {0},
-     NULL},
+    {.long_name = "render-captions",
+     .type = OPTION_TYPE_CALLBACK,
+     .offset = offsetof(options_t, render_captions),
+     .default_value_size = sizeof(((options_t *)0)->render_captions),
+     .help_text = "Write timed SRT subtitles alongside the video or to PATH. "
+                  "PATH is required when video goes to stdout.",
+     .group = "MEDIA",
+     .arg_placeholder = "PATH",
+     .env_var_name = "ASCII_CHAT_RENDER_CAPTIONS",
+     .parse_fn = parse_render_captions,
+     .optional_arg = true,
+     .mode_bitmask = RENDER_FILE_MODES,
+     .metadata = {.input_type = OPTION_INPUT_FILEPATH}},
 
     {"render-theme",
      '\0',
