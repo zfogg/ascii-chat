@@ -42,8 +42,8 @@
 
 #pragma once
 
-#include <ascii-chat/api.h>
 #include "../../asciichat_errno.h"
+#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -160,7 +160,8 @@ ASCIICHAT_API rate_limiter_t *rate_limiter_create_sqlite(const char *db_path);
  * @param limiter Rate limiter instance (must be SQLite backend)
  * @param db SQLite database handle
  */
-ASCIICHAT_API void rate_limiter_set_sqlite_db(rate_limiter_t *limiter, void *db);
+ASCIICHAT_API void rate_limiter_set_sqlite_db(rate_limiter_t *limiter,
+                                              void *db);
 
 /**
  * @brief Destroy rate limiter and free resources
@@ -185,11 +186,10 @@ ASCIICHAT_API void rate_limiter_destroy(rate_limiter_t *limiter);
  * @param[out] allowed True if event is allowed, false if rate limited
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-ASCIICHAT_API asciichat_error_t rate_limiter_check(rate_limiter_t *limiter,
-                                     const char *ip_address,
-                                     rate_event_type_t event_type,
-                                     const rate_limit_config_t *config,
-                                     bool *allowed);
+ASCIICHAT_API asciichat_error_t
+rate_limiter_check(rate_limiter_t *limiter, const char *ip_address,
+                   rate_event_type_t event_type,
+                   const rate_limit_config_t *config, bool *allowed);
 
 /**
  * @brief Record a rate limit event
@@ -201,9 +201,9 @@ ASCIICHAT_API asciichat_error_t rate_limiter_check(rate_limiter_t *limiter,
  * @param event_type Type of event
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-ASCIICHAT_API asciichat_error_t rate_limiter_record(rate_limiter_t *limiter,
-                                      const char *ip_address,
-                                      rate_event_type_t event_type);
+ASCIICHAT_API asciichat_error_t
+rate_limiter_record(rate_limiter_t *limiter, const char *ip_address,
+                    rate_event_type_t event_type);
 
 /**
  * @brief Clean up old rate limit events
@@ -216,7 +216,7 @@ ASCIICHAT_API asciichat_error_t rate_limiter_record(rate_limiter_t *limiter,
  * @return ASCIICHAT_OK on success, error code otherwise
  */
 ASCIICHAT_API asciichat_error_t rate_limiter_prune(rate_limiter_t *limiter,
-                                     uint32_t max_age_secs);
+                                                   uint32_t max_age_secs);
 
 // ============================================================================
 // Utility Functions

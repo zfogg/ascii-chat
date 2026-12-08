@@ -37,8 +37,9 @@ key_fingerprint_digest(const uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],
  * ASCII and UTF-8 represent the same geometry. No terminal I/O or allocations.
  * This is a recognition aid; exact and perceptual collisions are possible.
  */
-ASCIICHAT_API asciichat_error_t keymask_render(const uint8_t digest[KEYMASK_DIGEST_SIZE],
-                                 bool unicode, char *out, size_t size);
+ASCIICHAT_API asciichat_error_t
+keymask_render(const uint8_t digest[KEYMASK_DIGEST_SIZE], bool unicode,
+               char *out, size_t size);
 
 #ifdef __cplusplus
 }

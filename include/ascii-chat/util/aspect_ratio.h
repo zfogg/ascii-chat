@@ -168,8 +168,9 @@ void aspect_ratio2(const ssize_t img_width, const ssize_t img_height,
  * @ingroup util
  */
 ASCIICHAT_API void calculate_fit_dimensions_pixel(int img_width, int img_height,
-                                    int max_width, int max_height,
-                                    int *out_width, int *out_height);
+                                                  int max_width, int max_height,
+                                                  int *out_width,
+                                                  int *out_height);
 
 /** @} */
 

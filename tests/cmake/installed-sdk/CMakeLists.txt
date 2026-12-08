@@ -18,4 +18,6 @@ if(WIN32 AND DEFINED ascii-chat_MSVC_RUNTIME_LIBRARY)
     PROPERTY MSVC_RUNTIME_LIBRARY "${ascii-chat_MSVC_RUNTIME_LIBRARY}")
 endif()
 enable_testing()
-add_test(NAME installed-sdk COMMAND sdk-consumer "${CMAKE_CURRENT_SOURCE_DIR}/frame.ppm")
+add_test(
+  NAME installed-sdk
+  COMMAND sdk-consumer "${CMAKE_CURRENT_SOURCE_DIR}/frame.ppm")

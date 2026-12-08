@@ -97,8 +97,8 @@ typedef struct {
   void *user_data;
 } http_server_config_t;
 
-ASCIICHAT_API asciichat_error_t http_server_init(http_server_t **server,
-                                   const http_server_config_t *config);
+ASCIICHAT_API asciichat_error_t
+http_server_init(http_server_t **server, const http_server_config_t *config);
 ASCIICHAT_API asciichat_error_t http_server_start(http_server_t *server);
 /** Adopt an already-listening native socket before starting the server. */
 asciichat_error_t http_server_adopt_socket(http_server_t *server,
@@ -111,23 +111,26 @@ ASCIICHAT_API void http_server_destroy(http_server_t **server);
  */
 asciichat_error_t http_server_run(http_server_t *server);
 
-ASCIICHAT_API const http_request_info_t *http_request_info(const http_request_t *request);
-ASCIICHAT_API const void *http_request_body(const http_request_t *request, size_t *length);
+ASCIICHAT_API const http_request_info_t *
+http_request_info(const http_request_t *request);
+ASCIICHAT_API const void *http_request_body(const http_request_t *request,
+                                            size_t *length);
 bool http_request_is_cancelled(const http_request_t *request);
 asciichat_error_t http_request_cancel(http_request_t *request);
 ASCIICHAT_API bool http_response_is_cancelled(const http_response_t *response);
 
-ASCIICHAT_API asciichat_error_t http_response_set_status(http_response_t *response,
-                                           unsigned status);
+ASCIICHAT_API asciichat_error_t
+http_response_set_status(http_response_t *response, unsigned status);
 /** Retain a response for completion after the request callback returns. */
-ASCIICHAT_API asciichat_error_t http_response_retain(http_response_t *response,
-                                       http_response_t **retained);
+ASCIICHAT_API asciichat_error_t
+http_response_retain(http_response_t *response, http_response_t **retained);
 /** Release a response retained with http_response_retain(). */
 ASCIICHAT_API void http_response_release(http_response_t **response);
-ASCIICHAT_API asciichat_error_t http_response_set_header(http_response_t *response,
-                                           const char *name, const char *value);
+ASCIICHAT_API asciichat_error_t http_response_set_header(
+    http_response_t *response, const char *name, const char *value);
 ASCIICHAT_API asciichat_error_t http_response_write(http_response_t *response,
-                                      const void *data, size_t length);
+                                                    const void *data,
+                                                    size_t length);
 /** Return the number of bytes buffered for the response body. */
 ASCIICHAT_API size_t http_response_body_length(const http_response_t *response);
 /** Discard a buffered response body before sending a final status. */

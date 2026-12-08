@@ -98,8 +98,9 @@ ASCIICHAT_API void fps_init(fps_t *tracker, int expected_fps, const char *name);
  * @param report_interval_ns Custom report interval in nanoseconds (e.g.,
  * 10000000000 = 10 seconds)
  */
-ASCIICHAT_API void fps_init_with_interval(fps_t *tracker, int expected_fps, const char *name,
-                            uint64_t report_interval_ns);
+ASCIICHAT_API void fps_init_with_interval(fps_t *tracker, int expected_fps,
+                                          const char *name,
+                                          uint64_t report_interval_ns);
 
 /**
  * @brief Track a frame and detect lag conditions (nanosecond version - PRIMARY)
@@ -126,7 +127,7 @@ ASCIICHAT_API void fps_init_with_interval(fps_t *tracker, int expected_fps, cons
  * ```
  */
 ASCIICHAT_API void fps_frame_ns(fps_t *tracker, uint64_t current_time_ns,
-                  const char *context);
+                                const char *context);
 
 /** @} */
 

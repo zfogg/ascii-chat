@@ -84,11 +84,11 @@
 
 #pragma once
 
-#include <ascii-chat/api.h>
 #include "../../asciichat_errno.h"
 #include "../../network/acip/acds.h"
 #include "../../network/acip/protocol.h"
 #include "../../network/packet/packet.h"
+#include <ascii-chat/api.h>
 #include <libplatform/socket.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -164,9 +164,8 @@ acip_server_validate_session_join(const acip_session_join_t *req);
  *
  * @ingroup acds_server
  */
-ASCIICHAT_API asciichat_error_t acip_server_send_error(socket_t sockfd,
-                                         acip_error_code_t error_code,
-                                         const char *error_message);
+ASCIICHAT_API asciichat_error_t acip_server_send_error(
+    socket_t sockfd, acip_error_code_t error_code, const char *error_message);
 
 /** @} */
 

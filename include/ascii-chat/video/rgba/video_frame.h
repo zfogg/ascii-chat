@@ -312,7 +312,8 @@ typedef struct {
  *
  * @ingroup video_frame
  */
-ASCIICHAT_API video_frame_buffer_t *video_frame_buffer_create(const char *client_id);
+ASCIICHAT_API video_frame_buffer_t *
+video_frame_buffer_create(const char *client_id);
 
 /**
  * @brief Destroy frame buffer and free all resources
@@ -351,8 +352,8 @@ ASCIICHAT_API void video_frame_buffer_destroy(video_frame_buffer_t *vfb);
 ASCIICHAT_API video_frame_t *video_frame_begin_write(video_frame_buffer_t *vfb);
 
 /** Get the back buffer, growing its budgeted storage when needed. */
-ASCIICHAT_API video_frame_t *video_frame_begin_write_sized(video_frame_buffer_t *vfb,
-                                             size_t size);
+ASCIICHAT_API video_frame_t *
+video_frame_begin_write_sized(video_frame_buffer_t *vfb, size_t size);
 
 /**
  * @brief Writer API: Commit the frame and swap buffers
@@ -390,13 +391,15 @@ ASCIICHAT_API void video_frame_commit(video_frame_buffer_t *vfb);
  *
  * @ingroup video_frame
  */
-ASCIICHAT_API const video_frame_t *video_frame_get_latest(video_frame_buffer_t *vfb);
+ASCIICHAT_API const video_frame_t *
+video_frame_get_latest(video_frame_buffer_t *vfb);
 
 /** Return the latest committed frame without consuming the new-frame flag.
  * The returned pointer has the same borrowed lifetime as
  * video_frame_get_latest().
  */
-ASCIICHAT_API const video_frame_t *video_frame_peek_latest(video_frame_buffer_t *vfb);
+ASCIICHAT_API const video_frame_t *
+video_frame_peek_latest(video_frame_buffer_t *vfb);
 
 /**
  * @brief Get frame statistics for quality monitoring
@@ -413,7 +416,7 @@ ASCIICHAT_API const video_frame_t *video_frame_peek_latest(video_frame_buffer_t 
  * @ingroup video_frame
  */
 ASCIICHAT_API void video_frame_get_stats(video_frame_buffer_t *vfb,
-                           video_frame_stats_t *stats);
+                                         video_frame_stats_t *stats);
 
 /** @} */
 
@@ -468,8 +471,8 @@ ASCIICHAT_API void simple_frame_swap_destroy(simple_frame_swap_t *sfs);
  *
  * @ingroup video_frame
  */
-ASCIICHAT_API void simple_frame_swap_update(simple_frame_swap_t *sfs, const void *data,
-                              size_t size);
+ASCIICHAT_API void simple_frame_swap_update(simple_frame_swap_t *sfs,
+                                            const void *data, size_t size);
 
 /**
  * @brief Get current frame from simple frame swap
@@ -485,7 +488,8 @@ ASCIICHAT_API void simple_frame_swap_update(simple_frame_swap_t *sfs, const void
  *
  * @ingroup video_frame
  */
-ASCIICHAT_API const video_frame_t *simple_frame_swap_get(simple_frame_swap_t *sfs);
+ASCIICHAT_API const video_frame_t *
+simple_frame_swap_get(simple_frame_swap_t *sfs);
 
 /** @} */
 

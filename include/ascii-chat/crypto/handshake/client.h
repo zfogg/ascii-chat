@@ -11,10 +11,10 @@
  * @brief Client-side handshake functions
  */
 
-#include <ascii-chat/api.h>
 #include "../../common.h"
 #include "../../crypto/handshake/common.h"
 #include "../../network/acip/transport.h"
+#include <ascii-chat/api.h>
 
 #ifdef __cplusplus
 extern "C" {

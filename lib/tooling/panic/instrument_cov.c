@@ -43,7 +43,8 @@ ASCIICHAT_API void __sanitizer_cov_trace_pc_guard(uint32_t *guard) {
 #endif
 }
 
-ASCIICHAT_API void __sanitizer_cov_trace_pc_guard_init(uint32_t *start, uint32_t *stop) {
+ASCIICHAT_API void __sanitizer_cov_trace_pc_guard_init(uint32_t *start,
+                                                       uint32_t *stop) {
   if (start == NULL || stop == NULL || start == stop) {
     return;
   }

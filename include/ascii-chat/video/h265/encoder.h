@@ -53,14 +53,14 @@ typedef struct h265_encoder h265_encoder_t;
  * @return Encoder handle, or NULL on error
  */
 ASCIICHAT_API h265_encoder_t *h265_encoder_create(uint16_t initial_width,
-                                    uint16_t initial_height);
+                                                  uint16_t initial_height);
 
 /** Create an HEVC or H.264 RGB24 upload encoder with the shared frame envelope.
  * The legacy h265 encode/destroy functions also operate on H.264 instances.
  */
 ASCIICHAT_API h265_encoder_t *video_encoder_create(video_codec_t codec,
-                                     uint16_t initial_width,
-                                     uint16_t initial_height);
+                                                   uint16_t initial_width,
+                                                   uint16_t initial_height);
 
 /** Return whether a usable software encoder is registered for @p codec.
  *
@@ -94,9 +94,11 @@ ASCIICHAT_API void h265_encoder_destroy(h265_encoder_t *encoder);
  * OUTPUT PACKET FORMAT:
  *   [flags: u8][width: u16][height: u16][x265_data...]
  */
-ASCIICHAT_API asciichat_error_t h265_encode(h265_encoder_t *encoder, uint16_t width,
-                              uint16_t height, const uint8_t *ascii_data,
-                              uint8_t *output_buf, size_t *output_size);
+ASCIICHAT_API asciichat_error_t h265_encode(h265_encoder_t *encoder,
+                                            uint16_t width, uint16_t height,
+                                            const uint8_t *ascii_data,
+                                            uint8_t *output_buf,
+                                            size_t *output_size);
 
 /**
  * Request a keyframe on the next encode
@@ -142,8 +144,10 @@ asciichat_error_t h265_encoder_flush(h265_encoder_t *encoder,
  * @param keyframes Output: total keyframes encoded
  * @param avg_bitrate Output: average bitrate in bits per second
  */
-ASCIICHAT_API void h265_encoder_get_stats(h265_encoder_t *encoder, uint64_t *total_frames,
-                            uint64_t *keyframes, uint32_t *avg_bitrate);
+ASCIICHAT_API void h265_encoder_get_stats(h265_encoder_t *encoder,
+                                          uint64_t *total_frames,
+                                          uint64_t *keyframes,
+                                          uint32_t *avg_bitrate);
 
 #ifdef __cplusplus
 }

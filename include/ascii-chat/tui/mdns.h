@@ -149,7 +149,8 @@ typedef struct {
  * }
  * @endcode
  */
-ASCIICHAT_API ui_mdns_server_t *ui_mdns_query(const ui_mdns_config_t *config, int *out_count);
+ASCIICHAT_API ui_mdns_server_t *ui_mdns_query(const ui_mdns_config_t *config,
+                                              int *out_count);
 
 /**
  * @brief Free results from TUI discovery query
@@ -186,8 +187,9 @@ int ui_mdns_select_until(const ui_mdns_server_t *servers, int count,
  * endpoint identity as the list changes; the worker is stopped and joined
  * before returning.
  */
-ASCIICHAT_API int ui_mdns_select_live(const ui_mdns_server_t *servers, int count,
-                        uint64_t deadline, ui_mdns_server_t *chosen);
+ASCIICHAT_API int ui_mdns_select_live(const ui_mdns_server_t *servers,
+                                      int count, uint64_t deadline,
+                                      ui_mdns_server_t *chosen);
 
 /**
  * @brief Get best address representation for a discovered server
@@ -203,7 +205,8 @@ ASCIICHAT_API int ui_mdns_select_live(const ui_mdns_server_t *servers, int count
  * @param server Discovered server
  * @return Pointer to best address string (points to field in server struct)
  */
-ASCIICHAT_API const char *ui_mdns_get_best_address(const ui_mdns_server_t *server);
+ASCIICHAT_API const char *
+ui_mdns_get_best_address(const ui_mdns_server_t *server);
 
 #ifdef __cplusplus
 }

@@ -50,8 +50,8 @@
  * @date February 2026
  */
 
-#include <ascii-chat/api.h>
 #include "../asciichat_errno.h"
+#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stdint.h>
 

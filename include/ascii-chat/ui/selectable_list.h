@@ -30,10 +30,10 @@ typedef struct {
 } ui_selectable_list_t;
 
 ASCIICHAT_API void ui_selectable_list_reset(ui_selectable_list_t *list);
-ASCIICHAT_API void ui_selectable_list_move(ui_selectable_list_t *list, int count, int rows,
-                             int delta);
-ASCIICHAT_API void ui_selectable_list_keep_visible(ui_selectable_list_t *list, int count,
-                                     int rows);
+ASCIICHAT_API void ui_selectable_list_move(ui_selectable_list_t *list,
+                                           int count, int rows, int delta);
+ASCIICHAT_API void ui_selectable_list_keep_visible(ui_selectable_list_t *list,
+                                                   int count, int rows);
 
 #ifdef __cplusplus
 }

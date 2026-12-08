@@ -44,7 +44,8 @@ typedef struct ascii_otel_scope {
   bool retained;
   struct ascii_otel_scope *previous;
 } ascii_otel_scope_t;
-ASCIICHAT_API asciichat_error_t ascii_otel_init(const char *mode, int argc, char **argv);
+ASCIICHAT_API asciichat_error_t ascii_otel_init(const char *mode, int argc,
+                                                char **argv);
 ASCIICHAT_API void ascii_otel_shutdown(void);
 /** Request exporter cancellation without draining or freeing telemetry state.
  */
@@ -56,7 +57,7 @@ void ascii_otel_stats_attach(stats_scope_t *scope);
 ascii_otel_metric_t ascii_otel_stats_metric(stats_record_kind_t kind,
                                             unsigned id);
 ASCIICHAT_API void ascii_otel_ui_usage(const char *screen, const char *event,
-                         uint64_t duration_ns);
+                                       uint64_t duration_ns);
 void ascii_otel_call_session_used(const char *session_string);
 void ascii_otel_packet(ascii_otel_scope_t *scope, uint16_t type,
                        size_t payload_size, const char *action, int transport);
@@ -65,15 +66,15 @@ void ascii_otel_frame_rejected(const char *validator, const char *reason,
                                size_t bytes, uint32_t width, uint32_t height,
                                asciichat_error_t code);
 ASCIICHAT_API gotel_context_t ascii_otel_context(void);
-ASCIICHAT_API void ascii_otel_scope_int(ascii_otel_scope_t *scope, const char *key,
-                          int64_t value);
-ASCIICHAT_API void ascii_otel_scope_string(ascii_otel_scope_t *scope, const char *key,
-                             const char *value);
+ASCIICHAT_API void ascii_otel_scope_int(ascii_otel_scope_t *scope,
+                                        const char *key, int64_t value);
+ASCIICHAT_API void ascii_otel_scope_string(ascii_otel_scope_t *scope,
+                                           const char *key, const char *value);
 ASCIICHAT_API void ascii_otel_scope_parent(ascii_otel_scope_t *scope,
-                             ascii_otel_operation_t operation,
-                             const gotel_context_t *parent);
+                                           ascii_otel_operation_t operation,
+                                           const gotel_context_t *parent);
 ASCIICHAT_API void ascii_otel_scope_begin(ascii_otel_scope_t *scope,
-                            ascii_otel_operation_t operation);
+                                          ascii_otel_operation_t operation);
 ASCIICHAT_API void ascii_otel_scope_end(ascii_otel_scope_t *scope);
 void ascii_otel_log(int level, const char *file, int line, const char *function,
                     const char *format, va_list args);

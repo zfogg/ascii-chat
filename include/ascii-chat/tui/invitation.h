@@ -25,8 +25,8 @@ extern "C" {
  * the string.
  */
 ASCIICHAT_API void invitation_render(frame_buffer_t *buf, terminal_size_t size,
-                       const char *session_string, bool joining,
-                       int animation_frame, bool use_colors);
+                                     const char *session_string, bool joining,
+                                     int animation_frame, bool use_colors);
 
 /** Shared rainbow logo used by the startup splash and discovery invitation. */
 void invitation_render_logo(frame_buffer_t *buf, int cols, int animation_frame,

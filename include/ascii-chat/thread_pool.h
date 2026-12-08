@@ -78,8 +78,8 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define THREAD_POOL_NAME_BUFFER_SIZE 64
 
-#include <ascii-chat/api.h>
 #include "common.h"
+#include <ascii-chat/api.h>
 #include <libplatform/cond.h>
 #include <libplatform/mutex.h>
 #include <libplatform/thread.h>
@@ -250,9 +250,9 @@ asciichat_error_t thread_pool_queue_work(const char *name, thread_pool_t *pool,
  * @return ASCIICHAT_OK on success, error code on failure
  */
 ASCIICHAT_API asciichat_error_t thread_pool_spawn(thread_pool_t *pool,
-                                    void *(*thread_func)(void *),
-                                    void *thread_arg, int stop_id,
-                                    const char *thread_name);
+                                                  void *(*thread_func)(void *),
+                                                  void *thread_arg, int stop_id,
+                                                  const char *thread_name);
 
 /**
  * @brief Stop all threads in the pool in stop_id order

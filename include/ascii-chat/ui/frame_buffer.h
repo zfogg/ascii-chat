@@ -79,7 +79,8 @@ ASCIICHAT_API void frame_buffer_reset(frame_buffer_t *buf);
  *
  * Grows the buffer as needed. Does not add newlines or NULL terminators.
  */
-ASCIICHAT_API void frame_buffer_append(frame_buffer_t *buf, const char *str, size_t len);
+ASCIICHAT_API void frame_buffer_append(frame_buffer_t *buf, const char *str,
+                                       size_t len);
 
 /**
  * @brief Printf-style append to the buffer
@@ -90,7 +91,8 @@ ASCIICHAT_API void frame_buffer_append(frame_buffer_t *buf, const char *str, siz
  *
  * Formats the string into the buffer using snprintf. Grows buffer as needed.
  */
-ASCIICHAT_API void frame_buffer_printf(frame_buffer_t *buf, const char *fmt, ...);
+ASCIICHAT_API void frame_buffer_printf(frame_buffer_t *buf, const char *fmt,
+                                       ...);
 
 /**
  * @brief Append cursor home escape code (\033[H)
@@ -149,11 +151,11 @@ ASCIICHAT_API const char *frame_buffer_get_content(const frame_buffer_t *buf);
  * color
  */
 ASCIICHAT_API void frame_buffer_render_border(frame_buffer_t *buf, int cols,
-                                const char *color);
+                                              const char *color);
 
 /** Theme-blue divider of exactly width cells, followed by a newline. */
-ASCIICHAT_API void frame_buffer_render_divider(frame_buffer_t *buf, int width, bool use_utf8,
-                                 bool use_colors);
+ASCIICHAT_API void frame_buffer_render_divider(frame_buffer_t *buf, int width,
+                                               bool use_utf8, bool use_colors);
 
 /**
  * @brief Render centered text (used by both splash and status screens)
@@ -165,8 +167,8 @@ ASCIICHAT_API void frame_buffer_render_divider(frame_buffer_t *buf, int width, b
  *
  * Automatically centers the text accounting for ANSI escape codes.
  */
-ASCIICHAT_API int frame_buffer_render_centered(frame_buffer_t *buf, const char *text,
-                                 int cols);
+ASCIICHAT_API int frame_buffer_render_centered(frame_buffer_t *buf,
+                                               const char *text, int cols);
 
 /**
  * @brief Set output file descriptor for terminal screen (splash/status)

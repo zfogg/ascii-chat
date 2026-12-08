@@ -62,13 +62,15 @@ typedef struct {
 } term_renderer_config_t;
 
 // Implemented in lib/media/render/terminal.c using FreeType on all platforms.
-ASCIICHAT_API asciichat_error_t term_renderer_create(const term_renderer_config_t *cfg,
-                                       terminal_renderer_t **out);
+ASCIICHAT_API asciichat_error_t term_renderer_create(
+    const term_renderer_config_t *cfg, terminal_renderer_t **out);
 /** Enable raster Zalgo (1-10), or disable with zero. */
-ASCIICHAT_API asciichat_error_t term_renderer_set_zalgo(terminal_renderer_t *r, int level);
+ASCIICHAT_API asciichat_error_t term_renderer_set_zalgo(terminal_renderer_t *r,
+                                                        int level);
 
 ASCIICHAT_API asciichat_error_t term_renderer_feed(terminal_renderer_t *r,
-                                     const char *ansi_frame, size_t len);
+                                                   const char *ansi_frame,
+                                                   size_t len);
 ASCIICHAT_API const uint8_t *term_renderer_pixels(terminal_renderer_t *r);
 ASCIICHAT_API int term_renderer_width_px(terminal_renderer_t *r);
 ASCIICHAT_API int term_renderer_height_px(terminal_renderer_t *r);
@@ -83,29 +85,31 @@ typedef struct render_file_ctx_s render_file_ctx_t;
 
 // Create: allocates renderer + FFmpeg encoder.
 // cols/rows from terminal size; fps/theme from GET_OPTION().
-ASCIICHAT_API asciichat_error_t render_file_create(const char *output_path, int cols,
-                                     int rows, int fps, int theme,
-                                     render_file_ctx_t **out);
+ASCIICHAT_API asciichat_error_t render_file_create(const char *output_path,
+                                                   int cols, int rows, int fps,
+                                                   int theme,
+                                                   render_file_ctx_t **out);
 
 // Feed one ANSI frame string — renders pixels then writes to encoder, synced
 // with audio. captured_ns is the wall-clock timestamp (in nanoseconds) when the
 // frame was captured for proper frame timing in the output video.
 ASCIICHAT_API asciichat_error_t render_file_write_frame(render_file_ctx_t *ctx,
-                                          const char *ansi_frame,
-                                          uint64_t captured_ns);
+                                                        const char *ansi_frame,
+                                                        uint64_t captured_ns);
 
 /* Live sessions use capture timestamps; file conversion retains
  * constant-frame-rate timing. */
 ASCIICHAT_API void render_file_set_live_timing(render_file_ctx_t *ctx);
 
 // Set actual wall-clock duration for snapshot mode (passes through to encoder).
-ASCIICHAT_API void render_file_set_snapshot_actual_duration(render_file_ctx_t *ctx,
-                                              double actual_duration_sec);
+ASCIICHAT_API void
+render_file_set_snapshot_actual_duration(render_file_ctx_t *ctx,
+                                         double actual_duration_sec);
 
 // Show terminal progress while accepted frames drain. Safe alongside frame
 // writes.
-ASCIICHAT_API void render_file_begin_drain(render_file_ctx_t *ctx, uint64_t total,
-                             bool total_known);
+ASCIICHAT_API void render_file_begin_drain(render_file_ctx_t *ctx,
+                                           uint64_t total, bool total_known);
 
 // Flush encoder and close file.  Always frees *ctx regardless of error.
 ASCIICHAT_API asciichat_error_t render_file_destroy(render_file_ctx_t *ctx);

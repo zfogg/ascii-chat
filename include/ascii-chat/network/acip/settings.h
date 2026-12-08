@@ -62,26 +62,26 @@ acip_render_settings_capabilities(acip_render_settings_t *state,
  * boundary. */
 ASCIICHAT_API terminal_color_mode_t
 acip_render_settings_normalize_color_mode(terminal_color_mode_t mode);
+ASCIICHAT_API asciichat_error_t acip_render_settings_prepare(
+    acip_render_settings_t *candidate, const options_t *values);
+ASCIICHAT_API void
+acip_render_settings_options(const acip_render_settings_t *state,
+                             options_t *values);
+ASCIICHAT_API asciichat_error_t acip_settings_decode(
+    const void *payload, size_t length, acip_settings_header_t *header,
+    const char **json, size_t *json_length);
 ASCIICHAT_API asciichat_error_t
-acip_render_settings_prepare(acip_render_settings_t *candidate,
-                             const options_t *values);
-ASCIICHAT_API void acip_render_settings_options(const acip_render_settings_t *state,
-                                  options_t *values);
-ASCIICHAT_API asciichat_error_t acip_settings_decode(const void *payload, size_t length,
-                                       acip_settings_header_t *header,
-                                       const char **json, size_t *json_length);
-ASCIICHAT_API asciichat_error_t acip_settings_encode(const acip_settings_header_t *header,
-                                       const char *json, uint8_t *buffer,
-                                       size_t capacity, size_t *length);
+acip_settings_encode(const acip_settings_header_t *header, const char *json,
+                     uint8_t *buffer, size_t capacity, size_t *length);
 /** A rejected request returns current effective values without changing state.
  */
-ASCIICHAT_API asciichat_error_t acip_settings_request(acip_render_settings_t *state,
-                                        const void *payload, size_t length,
-                                        uint8_t *reply, size_t capacity,
-                                        size_t *reply_length);
+ASCIICHAT_API asciichat_error_t acip_settings_request(
+    acip_render_settings_t *state, const void *payload, size_t length,
+    uint8_t *reply, size_t capacity, size_t *reply_length);
 ASCIICHAT_API asciichat_error_t acip_settings_send(acip_transport_t *transport,
-                                     const options_t *values, uint32_t request,
-                                     uint32_t expected_revision);
+                                                   const options_t *values,
+                                                   uint32_t request,
+                                                   uint32_t expected_revision);
 
 #ifdef __cplusplus
 }

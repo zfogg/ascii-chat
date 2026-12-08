@@ -35,7 +35,8 @@ extern "C" {
  * @param response_size Size of response_out buffer
  * @return true if a response was successfully popped, false otherwise
  */
-ASCIICHAT_API bool env_pop_prompt_response(char *response_out, size_t response_size);
+ASCIICHAT_API bool env_pop_prompt_response(char *response_out,
+                                           size_t response_size);
 
 /**
  * @brief Check if ASCII_CHAT_QUESTION_PROMPT_RESPONSE has any responses

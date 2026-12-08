@@ -156,10 +156,9 @@ struct http_renderer_job {
 
 ASCIICHAT_API void http_render_request_init(http_render_request_t *request);
 ASCIICHAT_API void http_render_result_destroy(http_render_result_t *result);
-ASCIICHAT_API asciichat_error_t
-http_render_result_add_text_frame(http_render_result_t *result,
-                                  const char *text, size_t length,
-                                  uint64_t timestamp_ms);
+ASCIICHAT_API asciichat_error_t http_render_result_add_text_frame(
+    http_render_result_t *result, const char *text, size_t length,
+    uint64_t timestamp_ms);
 asciichat_error_t
 http_render_result_add_file_frame(http_render_result_t *result,
                                   const char *path, uint64_t timestamp_ms);
@@ -169,26 +168,23 @@ void http_renderer_process(http_renderer_process_request_t *request,
 void http_renderer_process_result_destroy(
     http_renderer_process_result_t *result);
 
-ASCIICHAT_API asciichat_error_t
-http_renderer_render_file(const char *path,
-                          const http_render_request_t *request,
-                          http_render_result_t *result, atomic_t *cancelled);
+ASCIICHAT_API asciichat_error_t http_renderer_render_file(
+    const char *path, const http_render_request_t *request,
+    http_render_result_t *result, atomic_t *cancelled);
 
-ASCIICHAT_API asciichat_error_t http_renderer_job_start(http_renderer_job_t *job,
-                                          const char *name,
-                                          http_renderer_job_fn execute,
-                                          void *context);
+ASCIICHAT_API asciichat_error_t
+http_renderer_job_start(http_renderer_job_t *job, const char *name,
+                        http_renderer_job_fn execute, void *context);
 ASCIICHAT_API void http_renderer_job_cancel(http_renderer_job_t *job);
 ASCIICHAT_API bool http_renderer_job_is_done(const http_renderer_job_t *job);
 ASCIICHAT_API void http_renderer_job_join(http_renderer_job_t *job);
 void http_renderer_job_reset(http_renderer_job_t *job);
 
-ASCIICHAT_API asciichat_error_t http_renderer_init(http_renderer_t **out,
-                                     const http_renderer_config_t *config);
-ASCIICHAT_API asciichat_error_t http_renderer_submit(http_renderer_t *renderer,
-                                       const http_render_request_t *request,
-                                       void *user_data,
-                                       http_renderer_job_t **out_job);
+ASCIICHAT_API asciichat_error_t
+http_renderer_init(http_renderer_t **out, const http_renderer_config_t *config);
+ASCIICHAT_API asciichat_error_t http_renderer_submit(
+    http_renderer_t *renderer, const http_render_request_t *request,
+    void *user_data, http_renderer_job_t **out_job);
 ASCIICHAT_API asciichat_error_t http_renderer_cancel(http_renderer_job_t *job);
 ASCIICHAT_API void http_renderer_reap(http_renderer_t *renderer, bool all);
 void http_renderer_stop(http_renderer_t *renderer);

@@ -111,10 +111,9 @@ extern "C" {
 #endif
 #endif
 
-ASCIICHAT_API ASCIICHAT_NORETURN void asciichat_fatal_with_context(asciichat_error_t code,
-                                                     const char *file, int line,
-                                                     const char *function,
-                                                     const char *format, ...);
+ASCIICHAT_API ASCIICHAT_NORETURN void
+asciichat_fatal_with_context(asciichat_error_t code, const char *file, int line,
+                             const char *function, const char *format, ...);
 
 #ifdef __cplusplus
 }
@@ -658,8 +657,9 @@ static inline void *asciichat_safe_realloc(void *ptr, size_t size) {
 #ifdef __cplusplus
 extern "C" {
 #endif
-ASCIICHAT_API asciichat_error_t asciichat_shared_init(const char *log_file, bool is_client,
-                                        bool quiet_startup);
+ASCIICHAT_API asciichat_error_t asciichat_shared_init(const char *log_file,
+                                                      bool is_client,
+                                                      bool quiet_startup);
 /** Release an owned text buffer returned by the native rendering SDK. */
 ASCIICHAT_API void asciichat_free(void *buffer);
 

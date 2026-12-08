@@ -43,8 +43,8 @@
  * @date February 2026
  */
 
-#include <ascii-chat/api.h>
 #include "../../common.h"
+#include <ascii-chat/api.h>
 #include <ascii-chat/video/anim/controller.h>
 #include <libplatform/terminal.h>
 #include <stdbool.h>
@@ -230,7 +230,7 @@ ASCIICHAT_API void digital_rain_destroy(digital_rain_t *rain);
  * @note Preserves existing ANSI codes (may override colors)
  */
 ASCIICHAT_API char *digital_rain_apply(digital_rain_t *rain, const char *frame,
-                         float delta_time);
+                                       float delta_time);
 
 /**
  * @brief Reset digital rain effect state
@@ -280,7 +280,7 @@ void digital_rain_set_color(digital_rain_t *rain, uint8_t r, uint8_t g,
  * If filter is COLOR_FILTER_NONE, uses default Matrix green.
  */
 ASCIICHAT_API void digital_rain_set_color_from_filter(digital_rain_t *rain,
-                                        color_filter_t filter);
+                                                      color_filter_t filter);
 
 /** Approximate ink-coverage group for printable ASCII, or -1 for an unmapped
  * glyph. */

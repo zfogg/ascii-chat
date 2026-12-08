@@ -6,7 +6,9 @@
  * Initialize an embedding process with asciichat_shared_init_embedded()
  * and call asciichat_shared_destroy() after releasing its objects.
  *
- * - Render pixels with ascii_render_image(). Open local files or URLs with
+ * - Render pixels with ascii_render_image(), or call ascii_luminance_render()
+ *   and ascii_glyph_render() directly. These renderers select a backend when
+ *   passed NULL. Open local files or URLs with
  *   media_source_create(). Feed ANSI output to term_renderer_feed() for
  *   raster pixels or to render_file_write_frame() for encoded output.
  * - Submit caller-owned samples with audio_visualization_submit() and

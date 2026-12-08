@@ -47,12 +47,14 @@ typedef struct {
  * Never call stats_runtime_set_provider() from a provider. */
 typedef void (*stats_provider_fn)(stats_view_t *view, void *data);
 ASCIICHAT_API asciichat_error_t stats_runtime_start(const char *mode,
-                                      unsigned interval_seconds);
+                                                    unsigned interval_seconds);
 ASCIICHAT_API void stats_runtime_stop(void);
 ASCIICHAT_API stats_scope_t *stats_runtime_scope(void);
-ASCIICHAT_API void stats_runtime_set_provider(stats_provider_fn provider, void *data);
+ASCIICHAT_API void stats_runtime_set_provider(stats_provider_fn provider,
+                                              void *data);
 ASCIICHAT_API void stats_view_add(stats_view_t *view, const char *format, ...);
-ASCIICHAT_API void stats_view_add_header(stats_view_t *view, const char *format, ...);
+ASCIICHAT_API void stats_view_add_header(stats_view_t *view, const char *format,
+                                         ...);
 void stats_runtime_toggle(void);
 bool stats_runtime_active(void);
 stats_peer_t *stats_runtime_peer_open(const char *transport);

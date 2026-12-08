@@ -236,7 +236,8 @@ ASCIICHAT_API bool splash_is_running(void);
 
 /** Store discovery presentation before or during splash startup. The string is
  * copied. */
-ASCIICHAT_API void splash_set_discovery_session(const char *session_string, bool joining);
+ASCIICHAT_API void splash_set_discovery_session(const char *session_string,
+                                                bool joining);
 
 /** Reset discovery presentation after the animation has been joined. */
 ASCIICHAT_API void splash_clear_discovery_session(void);

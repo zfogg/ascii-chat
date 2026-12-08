@@ -45,8 +45,8 @@ typedef struct {
  * @param channels Number of channels (1=mono, 2=stereo)
  * @return WAV writer context or NULL on error
  */
-ASCIICHAT_API wav_writer_t *wav_writer_open(const char *filepath, int sample_rate,
-                              int channels);
+ASCIICHAT_API wav_writer_t *wav_writer_open(const char *filepath,
+                                            int sample_rate, int channels);
 
 /**
  * @brief Write audio samples to WAV file
@@ -56,7 +56,7 @@ ASCIICHAT_API wav_writer_t *wav_writer_open(const char *filepath, int sample_rat
  * @return 0 on success, -1 on error
  */
 ASCIICHAT_API int wav_writer_write(wav_writer_t *writer, const float *samples,
-                     int num_samples);
+                                   int num_samples);
 
 /**
  * @brief Close WAV file and finalize header

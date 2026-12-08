@@ -32,8 +32,8 @@
 #define ASCII_LUMINANCE_LEVELS 256
 #define ASCII_PALETTE_BUFFER_SIZE 256
 
-#include <ascii-chat/api.h>
 #include "../../common.h"
+#include <ascii-chat/api.h>
 #include <ascii-chat/uthash.h>
 #include <ascii-chat/video/rgba/image.h>
 #include <libplatform/atomic.h>

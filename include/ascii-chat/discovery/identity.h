@@ -44,10 +44,9 @@ acds_identity_generate(uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],
  * @param secret_key Output buffer for 64-byte secret key
  * @return ASCIICHAT_OK on success, ERROR_CONFIG if file doesn't exist
  */
-ASCIICHAT_API asciichat_error_t
-acds_identity_load(const char *path,
-                   uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],
-                   uint8_t secret_key[ED25519_PRIVATE_KEY_SIZE]);
+ASCIICHAT_API asciichat_error_t acds_identity_load(
+    const char *path, uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],
+    uint8_t secret_key[ED25519_PRIVATE_KEY_SIZE]);
 
 /**
  * @brief Save identity to file
@@ -56,10 +55,9 @@ acds_identity_load(const char *path,
  * @param secret_key 64-byte secret key
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-ASCIICHAT_API asciichat_error_t
-acds_identity_save(const char *path,
-                   const uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],
-                   const uint8_t secret_key[ED25519_PRIVATE_KEY_SIZE]);
+ASCIICHAT_API asciichat_error_t acds_identity_save(
+    const char *path, const uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],
+    const uint8_t secret_key[ED25519_PRIVATE_KEY_SIZE]);
 
 /**
  * @brief Compute SHA256 fingerprint of public key
@@ -67,9 +65,9 @@ acds_identity_save(const char *path,
  * @param fingerprint Output buffer for 65 bytes (64 hex chars + null
  * terminator)
  */
-ASCIICHAT_API void acds_identity_fingerprint(
-    const uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],
-    char fingerprint[HEX_STRING_SIZE_32]);
+ASCIICHAT_API void
+acds_identity_fingerprint(const uint8_t public_key[ED25519_PUBLIC_KEY_SIZE],
+                          char fingerprint[HEX_STRING_SIZE_32]);
 
 /**
  * @brief Get default identity file path for current platform

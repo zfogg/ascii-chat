@@ -58,11 +58,11 @@
 
 #pragma once
 
-#include <ascii-chat/api.h>
 #include "session/capture.h"
 #include "session/display.h"
 #include "session/keyboard_handler.h"
 #include "session/render.h"
+#include <ascii-chat/api.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <stdbool.h>
 

@@ -29,19 +29,22 @@ typedef enum {
 } ui_popup_edge_t;
 /** Shared chrome for streaming notices and nested dialog panels. No newline. */
 ASCIICHAT_API asciichat_error_t ui_popup_rule(frame_buffer_t *output, int width,
-                                ui_popup_edge_t edge, bool double_border,
-                                bool unicode, log_color_t color);
-ASCIICHAT_API asciichat_error_t ui_popup_frame(frame_buffer_t *output, int row, int column,
-                                 int width, int height, log_color_t color);
-ASCIICHAT_API asciichat_error_t ui_popup_frame_with_encoding(frame_buffer_t *output, int row,
+                                              ui_popup_edge_t edge,
+                                              bool double_border, bool unicode,
+                                              log_color_t color);
+ASCIICHAT_API asciichat_error_t ui_popup_frame(frame_buffer_t *output, int row,
                                                int column, int width,
-                                               int height, log_color_t color,
-                                               bool unicode);
+                                               int height, log_color_t color);
+ASCIICHAT_API asciichat_error_t ui_popup_frame_with_encoding(
+    frame_buffer_t *output, int row, int column, int width, int height,
+    log_color_t color, bool unicode);
 
 /** Draw a frame with a centered, clipped title embedded in its top border. */
-ASCIICHAT_API asciichat_error_t ui_popup_frame_titled(frame_buffer_t *output, int row,
-                                        int column, int width, int height,
-                                        log_color_t color, const char *title);
+ASCIICHAT_API asciichat_error_t ui_popup_frame_titled(frame_buffer_t *output,
+                                                      int row, int column,
+                                                      int width, int height,
+                                                      log_color_t color,
+                                                      const char *title);
 
 /** A compact modal drawn over an already-rendered terminal frame. */
 /**
@@ -61,7 +64,7 @@ typedef struct {
 
 /** Draw a centered box without clearing the frame beneath it. */
 ASCIICHAT_API bool ui_popup_render(frame_buffer_t *output, terminal_size_t size,
-                     const ui_popup_t *box);
+                                   const ui_popup_t *box);
 
 #ifdef __cplusplus
 }

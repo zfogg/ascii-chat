@@ -95,7 +95,8 @@ void session_log_buffer_clear(session_log_buffer_t *buf);
  * @param buf Buffer instance (must not be NULL)
  * @param message Log message text (already formatted with colors)
  */
-ASCIICHAT_API void session_log_buffer_append(session_log_buffer_t *buf, const char *message);
+ASCIICHAT_API void session_log_buffer_append(session_log_buffer_t *buf,
+                                             const char *message);
 
 /**
  * @brief Get recent log entries from buffer
@@ -108,9 +109,9 @@ ASCIICHAT_API void session_log_buffer_append(session_log_buffer_t *buf, const ch
  * @param max_count Maximum number of entries to return
  * @return Number of entries actually copied (may be less than max_count)
  */
-ASCIICHAT_API size_t session_log_buffer_get_recent(session_log_buffer_t *buf,
-                                     session_log_entry_t *out_entries,
-                                     size_t max_count);
+ASCIICHAT_API size_t session_log_buffer_get_recent(
+    session_log_buffer_t *buf, session_log_entry_t *out_entries,
+    size_t max_count);
 
 #ifdef __cplusplus
 }

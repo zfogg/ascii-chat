@@ -51,8 +51,10 @@ extern category_builder_t g_category_builders[];
 void registry_init_from_builders(void);
 asciichat_error_t registry_validate_unique_options(void);
 ASCIICHAT_API void registry_init_size(void);
-ASCIICHAT_API const registry_entry_t *registry_find_entry_by_name(const char *long_name);
-ASCIICHAT_API const registry_entry_t *registry_find_entry_by_short(char short_name);
+ASCIICHAT_API const registry_entry_t *
+registry_find_entry_by_name(const char *long_name);
+ASCIICHAT_API const registry_entry_t *
+registry_find_entry_by_short(char short_name);
 option_descriptor_t registry_entry_to_descriptor(const registry_entry_t *entry);
 bool registry_entry_applies_to_mode(const registry_entry_t *entry,
                                     asciichat_mode_t mode,

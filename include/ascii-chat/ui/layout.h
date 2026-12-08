@@ -26,9 +26,11 @@ typedef struct {
    */
 } ui_layout_t;
 /** Fixed chrome with a bounded, possibly empty body viewport. */
-ASCIICHAT_API asciichat_error_t ui_layout_measure(terminal_size_t size, int header_rows,
-                                    int detail_rows, int footer_rows,
-                                    ui_layout_t *out);
+ASCIICHAT_API asciichat_error_t ui_layout_measure(terminal_size_t size,
+                                                  int header_rows,
+                                                  int detail_rows,
+                                                  int footer_rows,
+                                                  ui_layout_t *out);
 
 #ifdef __cplusplus
 }

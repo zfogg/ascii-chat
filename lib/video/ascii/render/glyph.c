@@ -725,12 +725,14 @@ static void glyph_emit_row(ascii_frame_t *frame, int y, const simd_cells_t *ops,
 char *ascii_glyph_render(const image_t *image, ascii_color_t mode,
                          const simd_cells_t *ops, const char *palette,
                          bool background) {
-  if (!image || !image->pixels || !ops || image->w <= 0 || image->h <= 0 ||
+  if (!image || !image->pixels || image->w <= 0 || image->h <= 0 ||
       image->w % 8 || image->h % 8 || mode < ASCII_COLOR_NONE ||
       mode > ASCII_COLOR_TRUE) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid glyph matching input");
     return NULL;
   }
+  if (!ops)
+    ops = simd_cells_backend();
   int candidates[GLYPH_COUNT];
   size_t candidate_count = glyph_palette_candidates(palette, candidates);
   if (!candidate_count)

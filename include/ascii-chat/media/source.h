@@ -81,8 +81,8 @@
  * @date January 2026
  */
 
-#include <ascii-chat/api.h>
 #include "../common.h"
+#include <ascii-chat/api.h>
 #include <ascii-chat/video/rgba/image.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -155,7 +155,8 @@ typedef struct media_source_t media_source_t;
  *
  * @ingroup media
  */
-ASCIICHAT_API media_source_t *media_source_create(media_source_type_t type, const char *path);
+ASCIICHAT_API media_source_t *media_source_create(media_source_type_t type,
+                                                  const char *path);
 
 /**
  * @brief Destroy media source and free resources
@@ -247,8 +248,8 @@ ASCIICHAT_API bool media_source_has_video(media_source_t *source);
  *
  * @ingroup media
  */
-ASCIICHAT_API size_t media_source_read_audio(media_source_t *source, float *buffer,
-                               size_t num_samples);
+ASCIICHAT_API size_t media_source_read_audio(media_source_t *source,
+                                             float *buffer, size_t num_samples);
 
 /**
  * @brief Check if media source has audio stream
@@ -410,7 +411,7 @@ ASCIICHAT_API asciichat_error_t media_source_rewind(media_source_t *source);
  * @ingroup media
  */
 ASCIICHAT_API asciichat_error_t media_source_seek(media_source_t *source,
-                                    double timestamp_sec);
+                                                  double timestamp_sec);
 
 /**
  * @brief Get media source type
@@ -489,7 +490,8 @@ ASCIICHAT_API double media_source_get_video_fps(media_source_t *source);
  *
  * @ingroup media
  */
-ASCIICHAT_API void media_source_set_audio_context(media_source_t *source, void *audio_ctx);
+ASCIICHAT_API void media_source_set_audio_context(media_source_t *source,
+                                                  void *audio_ctx);
 
 /**
  * @brief Set exit signal callback for graceful shutdown during I/O
@@ -512,21 +514,22 @@ ASCIICHAT_API void media_source_set_audio_context(media_source_t *source, void *
  *
  * @ingroup media
  */
-ASCIICHAT_API void media_source_set_exit_callback(media_source_t *source,
-                                    bool (*should_exit_callback)(void *),
-                                    void *user_data);
+ASCIICHAT_API void
+media_source_set_exit_callback(media_source_t *source,
+                               bool (*should_exit_callback)(void *),
+                               void *user_data);
 
 /** @} */
 
 /* Audio-only sources retain file audio and select webcam video. Metadata
  * probing does not open the camera. */
 ASCIICHAT_API bool media_source_uses_webcam(media_source_t *source);
-ASCIICHAT_API asciichat_error_t media_source_start_video(media_source_t *source);
+ASCIICHAT_API asciichat_error_t
+media_source_start_video(media_source_t *source);
 
-ASCIICHAT_API media_source_t *media_source_create_interruptible(media_source_type_t type,
-                                                  const char *path,
-                                                  bool (*cancel)(void *),
-                                                  void *data);
+ASCIICHAT_API media_source_t *
+media_source_create_interruptible(media_source_type_t type, const char *path,
+                                  bool (*cancel)(void *), void *data);
 
 #ifdef __cplusplus
 }

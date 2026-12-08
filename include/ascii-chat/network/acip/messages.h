@@ -29,9 +29,9 @@
 
 #pragma once
 
-#include <ascii-chat/api.h>
 #include "../../network/acip/acds.h"
 #include "../../network/packet/packet.h"
+#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stdint.h>
 

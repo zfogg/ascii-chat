@@ -52,16 +52,18 @@ ASCIICHAT_API session_av_state_t *session_av_state_create(void);
 ASCIICHAT_API void session_av_state_destroy(session_av_state_t *state);
 /** @brief Read the owner-managed startup generation; returns zero for NULL or a
  * new state. */
-ASCIICHAT_API uint32_t session_av_state_generation(const session_av_state_t *state);
+ASCIICHAT_API uint32_t
+session_av_state_generation(const session_av_state_t *state);
 
 /** Returns a nonzero startup token, or zero when already
  * starting/active/stopping. */
 ASCIICHAT_API uint32_t session_av_state_begin(session_av_state_t *state);
 /** Only the current startup can become active; cancelled completions return
  * false. */
-ASCIICHAT_API bool session_av_state_complete(session_av_state_t *state, uint32_t generation);
+ASCIICHAT_API bool session_av_state_complete(session_av_state_t *state,
+                                             uint32_t generation);
 ASCIICHAT_API bool session_av_state_is_current(session_av_state_t *state,
-                                 uint32_t generation);
+                                               uint32_t generation);
 ASCIICHAT_API bool session_av_state_is_active(session_av_state_t *state);
 bool session_av_state_should_run(session_av_state_t *state);
 /** Invalidate pending startup before the adapter stops and joins/releases

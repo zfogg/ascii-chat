@@ -45,9 +45,9 @@ typedef struct {
   unsigned step;
 } network_negotiation_t;
 
-ASCIICHAT_API asciichat_error_t network_negotiation_receive(network_negotiation_t *,
-                                              acip_transport_t *, packet_type_t,
-                                              const void *, size_t);
+ASCIICHAT_API asciichat_error_t
+network_negotiation_receive(network_negotiation_t *, acip_transport_t *,
+                            packet_type_t, const void *, size_t);
 
 /** Drive a client wire profile using connection-owned security storage.
  * A single absolute deadline covers negotiation; the caller retains transport

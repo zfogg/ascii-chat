@@ -25,8 +25,8 @@
 #define NETWORK_NAT_UPNP_SERVICE_TYPE_BUFFER_SIZE 128
 #define NETWORK_NAT_UPNP_DESCRIPTION_BUFFER_SIZE 128
 
-#include <ascii-chat/api.h>
 #include "../../common.h"
+#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -94,8 +94,9 @@ typedef struct nat_upnp_context {
  * }
  * ```
  */
-ASCIICHAT_API asciichat_error_t nat_upnp_open(uint16_t internal_port, const char *description,
-                                nat_upnp_context_t **ctx);
+ASCIICHAT_API asciichat_error_t nat_upnp_open(uint16_t internal_port,
+                                              const char *description,
+                                              nat_upnp_context_t **ctx);
 
 /** @brief Open an owned TCP or UDP mapping; close with nat_upnp_close(). */
 asciichat_error_t nat_upnp_open_protocol(uint16_t internal_port,

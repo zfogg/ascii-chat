@@ -356,9 +356,10 @@ ASCIICHAT_API char *image_print_color(const image_t *p, const char *palette);
  *
  * @ingroup video
  */
-ASCIICHAT_API char *image_print_with_capabilities(const image_t *image,
-                                    const terminal_capabilities_t *caps,
-                                    const char *palette);
+ASCIICHAT_API char *
+image_print_with_capabilities(const image_t *image,
+                              const terminal_capabilities_t *caps,
+                              const char *palette);
 
 /**
  * @brief Print image using 256-color ANSI mode
@@ -378,7 +379,8 @@ ASCIICHAT_API char *image_print_with_capabilities(const image_t *image,
  *
  * @ingroup video
  */
-ASCIICHAT_API char *image_print_256color(const image_t *image, const char *palette);
+ASCIICHAT_API char *image_print_256color(const image_t *image,
+                                         const char *palette);
 
 /**
  * @brief Print image using 16-color ANSI mode
@@ -398,7 +400,8 @@ ASCIICHAT_API char *image_print_256color(const image_t *image, const char *palet
  *
  * @ingroup video
  */
-ASCIICHAT_API char *image_print_16color(const image_t *image, const char *palette);
+ASCIICHAT_API char *image_print_16color(const image_t *image,
+                                        const char *palette);
 
 /**
  * @brief Print image using 16-color ANSI mode with dithering
@@ -424,7 +427,8 @@ ASCIICHAT_API char *image_print_16color(const image_t *image, const char *palett
  *
  * @ingroup video
  */
-ASCIICHAT_API char *image_print_16color_dithered(const image_t *image, const char *palette);
+ASCIICHAT_API char *image_print_16color_dithered(const image_t *image,
+                                                 const char *palette);
 
 /**
  * @brief Print image using 16-color ANSI mode with dithering and background
@@ -453,9 +457,8 @@ ASCIICHAT_API char *image_print_16color_dithered(const image_t *image, const cha
  *
  * @ingroup video
  */
-ASCIICHAT_API char *image_print_16color_dithered_with_background(const image_t *image,
-                                                   bool use_background,
-                                                   const char *palette);
+ASCIICHAT_API char *image_print_16color_dithered_with_background(
+    const image_t *image, bool use_background, const char *palette);
 
 /** @} */
 
@@ -514,7 +517,8 @@ ASCIICHAT_API void quantize_color(int *r, int *g, int *b, int levels);
  *
  * @ingroup video
  */
-ASCIICHAT_API void precalc_rgb_palettes(const float red, const float green, const float blue);
+ASCIICHAT_API void precalc_rgb_palettes(const float red, const float green,
+                                        const float blue);
 
 /** @} */
 
@@ -567,7 +571,8 @@ ASCIICHAT_API void image_resize(const image_t *source, image_t *dest);
  *
  * @ingroup video
  */
-ASCIICHAT_API void image_resize_interpolation(const image_t *source, image_t *dest);
+ASCIICHAT_API void image_resize_interpolation(const image_t *source,
+                                              image_t *dest);
 
 /** @} */
 
@@ -640,7 +645,8 @@ ASCIICHAT_API char *rgb_to_ansi_bg(int r, int g, int b);
  *
  * @ingroup video
  */
-ASCIICHAT_API void rgb_to_ansi_8bit(int r, int g, int b, int *fg_code, int *bg_code);
+ASCIICHAT_API void rgb_to_ansi_8bit(int r, int g, int b, int *fg_code,
+                                    int *bg_code);
 
 /** @} */
 

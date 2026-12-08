@@ -29,8 +29,8 @@
 #define TUI_STATUS_IPV4_ADDRESS_BUFFER_SIZE 256
 #define TUI_STATUS_IPV6_ADDRESS_BUFFER_SIZE 256
 
-#include <ascii-chat/api.h>
 #include "../common.h"
+#include <ascii-chat/api.h>
 #include <ascii-chat/ui/frame_buffer.h>
 #include <libplatform/terminal.h>
 #include <time.h>

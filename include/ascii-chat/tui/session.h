@@ -47,8 +47,9 @@ typedef struct {
 void ui_session_splash_render(frame_buffer_t *buf, terminal_size_t size,
                               void *view);
 /** Returns owned ANSI text, released with SAFE_FREE. */
-ASCIICHAT_API char *ui_session_help_render(terminal_size_t size, bool has_media, bool browser,
-                             terminal_size_t *minimum);
+ASCIICHAT_API char *ui_session_help_render(terminal_size_t size, bool has_media,
+                                           bool browser,
+                                           terminal_size_t *minimum);
 /** Release rendered help with the same allocator that created it. */
 ASCIICHAT_API void ui_session_help_free(char *text);
 char *ui_session_context_help_render(terminal_size_t size, ui_screen_t screen,
@@ -117,17 +118,21 @@ ASCIICHAT_API ui_session_t *ui_session_create(void);
 ASCIICHAT_API void ui_session_destroy(ui_session_t *session);
 ASCIICHAT_API void ui_session_resize(ui_session_t *session, int cols, int rows);
 ASCIICHAT_API void ui_session_loading(ui_session_t *session, bool loading,
-                        const char *message);
+                                      const char *message);
 /** Show the independent reconnect view while the host continues retrying. */
-ASCIICHAT_API void ui_session_reconnecting(ui_session_t *session, bool reconnecting,
-                             const ui_reconnect_view_t *view);
+ASCIICHAT_API void ui_session_reconnecting(ui_session_t *session,
+                                           bool reconnecting,
+                                           const ui_reconnect_view_t *view);
 ASCIICHAT_API void ui_session_log(ui_session_t *session, const char *message);
-ASCIICHAT_API asciichat_error_t ui_session_media(ui_session_t *session, const char *data,
-                                   size_t length);
-ASCIICHAT_API ui_session_action_t ui_session_input(ui_session_t *session, keyboard_key_t key);
+ASCIICHAT_API asciichat_error_t ui_session_media(ui_session_t *session,
+                                                 const char *data,
+                                                 size_t length);
+ASCIICHAT_API ui_session_action_t ui_session_input(ui_session_t *session,
+                                                   keyboard_key_t key);
 /** No sleeps or I/O. Returned frame remains valid until the next call. NULL
  * means unchanged. */
-ASCIICHAT_API const char *ui_session_tick(ui_session_t *session, uint64_t now_ns);
+ASCIICHAT_API const char *ui_session_tick(ui_session_t *session,
+                                          uint64_t now_ns);
 ASCIICHAT_API void ui_session_clear(ui_session_t *session);
 ASCIICHAT_API void ui_session_redraw(ui_session_t *session);
 /** Shared live log view, used by the native adapter and browser compositor. */

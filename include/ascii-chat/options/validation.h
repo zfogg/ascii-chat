@@ -53,7 +53,7 @@ asciichat_error_t validate_glyph_palette(const options_t *opts);
  * @ingroup options
  */
 int validate_opt_port(const char *value_str, char *error_msg,
-                                    size_t error_msg_size);
+                      size_t error_msg_size);
 
 /**
  * @brief Validate positive integer
@@ -66,9 +66,8 @@ int validate_opt_port(const char *value_str, char *error_msg,
  *
  * @ingroup options
  */
-int validate_opt_positive_int(const char *value_str,
-                                            char *error_msg,
-                                            size_t error_msg_size);
+int validate_opt_positive_int(const char *value_str, char *error_msg,
+                              size_t error_msg_size);
 
 /**
  * @brief Validate non-negative integer
@@ -81,9 +80,8 @@ int validate_opt_positive_int(const char *value_str,
  *
  * @ingroup options
  */
-int validate_opt_non_negative_int(const char *value_str,
-                                                char *error_msg,
-                                                size_t error_msg_size);
+int validate_opt_non_negative_int(const char *value_str, char *error_msg,
+                                  size_t error_msg_size);
 
 /**
  * @brief Validate color mode string
@@ -96,9 +94,8 @@ int validate_opt_non_negative_int(const char *value_str,
  *
  * @ingroup options
  */
-int validate_opt_color_mode(const char *value_str,
-                                          char *error_msg,
-                                          size_t error_msg_size);
+int validate_opt_color_mode(const char *value_str, char *error_msg,
+                            size_t error_msg_size);
 
 /**
  * @brief Validate render mode string
@@ -111,9 +108,8 @@ int validate_opt_color_mode(const char *value_str,
  *
  * @ingroup options
  */
-int validate_opt_render_mode(const char *value_str,
-                                           char *error_msg,
-                                           size_t error_msg_size);
+int validate_opt_render_mode(const char *value_str, char *error_msg,
+                             size_t error_msg_size);
 
 /**
  * @brief Validate palette type string
@@ -127,7 +123,7 @@ int validate_opt_render_mode(const char *value_str,
  * @ingroup options
  */
 int validate_opt_palette(const char *value_str, char *error_msg,
-                                       size_t error_msg_size);
+                         size_t error_msg_size);
 
 /**
  * @brief Validate log level string
@@ -141,7 +137,7 @@ int validate_opt_palette(const char *value_str, char *error_msg,
  * @ingroup options
  */
 int validate_opt_log_level(const char *value_str, char *error_msg,
-                                         size_t error_msg_size);
+                           size_t error_msg_size);
 
 /**
  * @brief Validate IP address or hostname
@@ -157,11 +153,9 @@ int validate_opt_log_level(const char *value_str, char *error_msg,
  *
  * @ingroup options
  */
-int validate_opt_ip_address(const char *value_str,
-                                          char *parsed_address,
-                                          size_t address_size, bool is_client,
-                                          char *error_msg,
-                                          size_t error_msg_size);
+int validate_opt_ip_address(const char *value_str, char *parsed_address,
+                            size_t address_size, bool is_client,
+                            char *error_msg, size_t error_msg_size);
 
 /**
  * @brief Validate non-negative float value
@@ -174,9 +168,8 @@ int validate_opt_ip_address(const char *value_str,
  *
  * @ingroup options
  */
-float validate_opt_float_non_negative(const char *value_str,
-                                                    char *error_msg,
-                                                    size_t error_msg_size);
+float validate_opt_float_non_negative(const char *value_str, char *error_msg,
+                                      size_t error_msg_size);
 
 /**
  * @brief Validate volume value (0.0-1.0)
@@ -191,7 +184,7 @@ float validate_opt_float_non_negative(const char *value_str,
  * @ingroup options
  */
 float validate_opt_volume(const char *value_str, char *error_msg,
-                                        size_t error_msg_size);
+                          size_t error_msg_size);
 
 /**
  * @brief Validate FPS value (0 for auto, otherwise 1-144)
@@ -205,7 +198,7 @@ float validate_opt_volume(const char *value_str, char *error_msg,
  * @ingroup options
  */
 int validate_opt_fps(const char *value_str, char *error_msg,
-                                   size_t error_msg_size);
+                     size_t error_msg_size);
 
 /**
  * @brief Validate max clients value (1-128)
@@ -218,9 +211,8 @@ int validate_opt_fps(const char *value_str, char *error_msg,
  *
  * @ingroup options
  */
-int validate_opt_max_clients(const char *value_str,
-                                           char *error_msg,
-                                           size_t error_msg_size);
+int validate_opt_max_clients(const char *value_str, char *error_msg,
+                             size_t error_msg_size);
 
 /**
  * @brief Validate compression level (1-9)
@@ -233,9 +225,8 @@ int validate_opt_max_clients(const char *value_str,
  *
  * @ingroup options
  */
-int validate_opt_compression_level(const char *value_str,
-                                                 char *error_msg,
-                                                 size_t error_msg_size);
+int validate_opt_compression_level(const char *value_str, char *error_msg,
+                                   size_t error_msg_size);
 
 /**
  * @brief Validate reconnect value
@@ -252,7 +243,7 @@ int validate_opt_compression_level(const char *value_str,
  * @ingroup options
  */
 int validate_opt_reconnect(const char *value_str, char *error_msg,
-                                         size_t error_msg_size);
+                           size_t error_msg_size);
 
 /**
  * @brief Validate device index (-1 for default, 0+ for specific device)
@@ -266,9 +257,8 @@ int validate_opt_reconnect(const char *value_str, char *error_msg,
  *
  * @ingroup options
  */
-int validate_opt_device_index(const char *value_str,
-                                            char *error_msg,
-                                            size_t error_msg_size);
+int validate_opt_device_index(const char *value_str, char *error_msg,
+                              size_t error_msg_size);
 
 /**
  * @brief Validate password (8-256 characters)
@@ -282,7 +272,7 @@ int validate_opt_device_index(const char *value_str,
  * @ingroup options
  */
 int validate_opt_password(const char *value_str, char *error_msg,
-                                        size_t error_msg_size);
+                          size_t error_msg_size);
 
 /**
  * @brief Collect multiple --key flags into identity_keys array
@@ -305,8 +295,7 @@ int validate_opt_password(const char *value_str, char *error_msg,
  *
  * @ingroup options
  */
-int options_collect_identity_keys(options_t *opts, int argc,
-                                                char *argv[]);
+int options_collect_identity_keys(options_t *opts, int argc, char *argv[]);
 
 /** Release key arguments owned by a local options builder. */
 void options_clear_identity_keys(options_t *opts);

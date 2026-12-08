@@ -87,7 +87,8 @@ void buffer_domain_close(buffer_domain_t **domain);
  * path. */
 ASCIICHAT_API void buffer_domain_trim(buffer_domain_t *domain);
 void buffer_domain_stats(buffer_domain_t *domain, buffer_stats_t *out);
-ASCIICHAT_API void buffer_domain_log_stats(buffer_domain_t *domain, const char *name);
+ASCIICHAT_API void buffer_domain_log_stats(buffer_domain_t *domain,
+                                           const char *name);
 size_t buffer_process_reserved(void);
 
 /** Budget lease for platform storage that cannot be recycled (e.g. pinned

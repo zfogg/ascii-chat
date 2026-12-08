@@ -34,10 +34,10 @@ typedef struct {
 typedef struct {
   size_t page, pages, page_first, page_count, first, count;
 } ui_viewport_range_t;
-ASCIICHAT_API ui_viewport_range_t ui_viewport_update(ui_viewport_t *view, size_t count,
-                                       size_t rows);
-ASCIICHAT_API bool ui_viewport_key(ui_viewport_t *view, size_t count, size_t rows,
-                     keyboard_key_t key);
+ASCIICHAT_API ui_viewport_range_t ui_viewport_update(ui_viewport_t *view,
+                                                     size_t count, size_t rows);
+ASCIICHAT_API bool ui_viewport_key(ui_viewport_t *view, size_t count,
+                                   size_t rows, keyboard_key_t key);
 
 #ifdef __cplusplus
 }

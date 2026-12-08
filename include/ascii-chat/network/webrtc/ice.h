@@ -64,9 +64,9 @@
 #define NETWORK_WEBRTC_ICE_RADDR_BUFFER_SIZE 64
 #define NETWORK_WEBRTC_ICE_EXTENSIONS_BUFFER_SIZE 256
 
-#include <ascii-chat/api.h>
 #include "../../asciichat_errno.h"
 #include "../../common.h"
+#include <ascii-chat/api.h>
 #include <ascii-chat/common/limits.h>
 #include <stdbool.h>
 #include <stddef.h>

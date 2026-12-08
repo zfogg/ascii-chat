@@ -55,8 +55,8 @@ asciichat_error_t ui_reconnect_render(frame_buffer_t *output,
                                       uint64_t animation_frame);
 
 /** Publish or remove the native controller's reconnect screen. */
-ASCIICHAT_API asciichat_error_t ui_reconnect_controller_set(bool visible,
-                                              const ui_reconnect_view_t *view);
+ASCIICHAT_API asciichat_error_t
+ui_reconnect_controller_set(bool visible, const ui_reconnect_view_t *view);
 
 #ifdef __cplusplus
 }

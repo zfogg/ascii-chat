@@ -55,13 +55,18 @@ typedef struct {
 } session_connection_t;
 
 ASCIICHAT_API void session_connection_init(session_connection_t *connection,
-                             session_connection_ops_t ops, void *context);
-ASCIICHAT_API asciichat_error_t session_connection_start(session_connection_t *connection);
-ASCIICHAT_API void session_connection_request_stop(session_connection_t *connection);
-ASCIICHAT_API asciichat_error_t session_connection_stop(session_connection_t *connection);
+                                           session_connection_ops_t ops,
+                                           void *context);
+ASCIICHAT_API asciichat_error_t
+session_connection_start(session_connection_t *connection);
+ASCIICHAT_API void
+session_connection_request_stop(session_connection_t *connection);
+ASCIICHAT_API asciichat_error_t
+session_connection_stop(session_connection_t *connection);
 /* Normal-thread interruption; retains the transport and its callback context.
  */
-ASCIICHAT_API void session_connection_interrupt_transport(acip_transport_t *transport);
+ASCIICHAT_API void
+session_connection_interrupt_transport(acip_transport_t *transport);
 
 /* Establish one media connection, retrying only a server password challenge.
  * prepare retains mode-specific identity policy and publishes borrowed aliases.

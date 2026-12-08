@@ -79,18 +79,18 @@ typedef struct {
 } session_protocol_t;
 
 ASCIICHAT_API void session_protocol_init(session_protocol_t *protocol,
-                           acip_transport_t *transport,
-                           session_protocol_media_t media,
-                           acip_client_callbacks_t control);
+                                         acip_transport_t *transport,
+                                         session_protocol_media_t media,
+                                         acip_client_callbacks_t control);
 /* Dispatch borrows its payload from the shared connection executor. */
-ASCIICHAT_API asciichat_error_t session_protocol_dispatch(session_protocol_t *protocol,
-                                            packet_type_t type,
-                                            const void *payload, size_t length);
+ASCIICHAT_API asciichat_error_t
+session_protocol_dispatch(session_protocol_t *protocol, packet_type_t type,
+                          const void *payload, size_t length);
 
 /* Physical capability advertisement for the initial join. */
-ASCIICHAT_API void session_protocol_build_capabilities(
-    unsigned short width, unsigned short height,
-    terminal_capabilities_packet_t *packet);
+ASCIICHAT_API void
+session_protocol_build_capabilities(unsigned short width, unsigned short height,
+                                    terminal_capabilities_packet_t *packet);
 typedef asciichat_error_t (*session_protocol_send_settings_fn)(
     const options_t *values, uint32_t request, void *context);
 /* Call on the connection owner thread. UI publishes automatic dimensions

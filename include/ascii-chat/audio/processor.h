@@ -56,17 +56,19 @@ typedef struct {
 
 /** Microphone defaults shared by native and browser hosts; no global options.
  */
-ASCIICHAT_API audio_processor_config_t audio_processor_default_config(int sample_rate);
-ASCIICHAT_API asciichat_error_t audio_processor_create(const audio_processor_config_t *config,
-                                         audio_processor_t **out);
+ASCIICHAT_API audio_processor_config_t
+audio_processor_default_config(int sample_rate);
+ASCIICHAT_API asciichat_error_t audio_processor_create(
+    const audio_processor_config_t *config, audio_processor_t **out);
 /** Arbitrary block sizes, in-place buffers, and no allocations or locks. AEC
  * precedes this operation. */
-ASCIICHAT_API asciichat_error_t audio_processor_process(audio_processor_t *processor,
-                                          const float *input, float *output,
-                                          size_t count);
+ASCIICHAT_API asciichat_error_t
+audio_processor_process(audio_processor_t *processor, const float *input,
+                        float *output, size_t count);
 ASCIICHAT_API void audio_processor_set_flags(audio_processor_t *processor,
-                               audio_processor_flags_t flags);
-ASCIICHAT_API asciichat_error_t audio_processor_reset(audio_processor_t *processor);
+                                             audio_processor_flags_t flags);
+ASCIICHAT_API asciichat_error_t
+audio_processor_reset(audio_processor_t *processor);
 ASCIICHAT_API void audio_processor_destroy(audio_processor_t *processor);
 
 #ifdef __cplusplus

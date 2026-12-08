@@ -19,8 +19,8 @@ typedef struct {
   bool terminal;
 } rust_acds_view_t;
 
-ASCIICHAT_API acds_protocol_t *asciichat_rust_v1_acds_new(acds_protocol_send_fn send,
-                                            void *data) {
+ASCIICHAT_API acds_protocol_t *
+asciichat_rust_v1_acds_new(acds_protocol_send_fn send, void *data) {
   acds_protocol_t *protocol =
       SAFE_CALLOC(1, sizeof(*protocol), acds_protocol_t *);
   if (protocol)
@@ -34,7 +34,7 @@ ASCIICHAT_API void asciichat_rust_v1_acds_destroy(acds_protocol_t *protocol) {
 }
 
 ASCIICHAT_API int asciichat_rust_v1_acds_view(const acds_protocol_t *protocol,
-                                rust_acds_view_t *view) {
+                                              rust_acds_view_t *view) {
   const acip_session_joined_t *joined = &protocol->joined;
   *view = (rust_acds_view_t){
       .name = protocol->name,

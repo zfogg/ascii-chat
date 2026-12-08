@@ -94,8 +94,8 @@
 
 #pragma once
 
-#include <ascii-chat/api.h>
 #include "../options/options.h" // Provides options_t struct definition
+#include <ascii-chat/api.h>
 #include <libplatform/atomic.h>
 #include <libplatform/mutex.h>
 #include <stdbool.h>
@@ -207,15 +207,6 @@ ASCIICHAT_API const options_t *options_get(void);
 
 /** Number of retired borrowed snapshots retained until shutdown. */
 ASCIICHAT_API size_t options_retired_snapshot_count(void);
-
-/**
- * @brief Clean up schema resources
- *
- * Frees the dynamically allocated options schema array and all associated
- * strings. Should be called at program shutdown after options_state_destroy().
- * Safe to call multiple times or if schema was never built.
- */
-ASCIICHAT_API void options_cleanup_schema(void);
 
 #ifdef __cplusplus
 }

@@ -43,9 +43,9 @@
  * @date October 2025
  */
 
-#include <libplatform/api.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common/error_codes.h>
+#include <libplatform/api.h>
 #include <stdarg.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -64,15 +64,19 @@ typedef SSIZE_T ssize_t;
 extern "C" {
 #endif
 
-PLATFORM_API int platform_vsnprintf(char *str, size_t size, const char *format, va_list ap);
+PLATFORM_API int platform_vsnprintf(char *str, size_t size, const char *format,
+                                    va_list ap);
 PLATFORM_API int platform_asprintf(char **strp, const char *format, ...);
-PLATFORM_API int platform_vasprintf(char **strp, const char *format, va_list ap);
+PLATFORM_API int platform_vasprintf(char **strp, const char *format,
+                                    va_list ap);
 PLATFORM_API char *platform_strdup(const char *s);
 PLATFORM_API int platform_strcasecmp(const char *s1, const char *s2);
 PLATFORM_API int platform_strncasecmp(const char *s1, const char *s2, size_t n);
-PLATFORM_API char *platform_strtok_r(char *str, const char *delim, char **saveptr);
+PLATFORM_API char *platform_strtok_r(char *str, const char *delim,
+                                     char **saveptr);
 PLATFORM_API size_t platform_strlcpy(char *dst, const char *src, size_t size);
-PLATFORM_API int platform_strncpy(char *dst, size_t dst_size, const char *src, size_t count);
+PLATFORM_API int platform_strncpy(char *dst, size_t dst_size, const char *src,
+                                  size_t count);
 PLATFORM_API ssize_t platform_getline(char **lineptr, size_t *n, FILE *stream);
 asciichat_error_t platform_escape_shell_path(const char *path, char *output,
                                              size_t output_size);
@@ -99,8 +103,8 @@ asciichat_error_t platform_escape_shell_path(const char *path, char *output,
  *
  * @ingroup util
  */
-PLATFORM_API void escape_ascii(const char *str, const char *escape_char, char *out_buffer,
-                  size_t out_buffer_size);
+PLATFORM_API void escape_ascii(const char *str, const char *escape_char,
+                               char *out_buffer, size_t out_buffer_size);
 
 /**
  * @brief Validate that a string contains only safe characters for shell
@@ -134,7 +138,8 @@ PLATFORM_API void escape_ascii(const char *str, const char *escape_char, char *o
  *
  * @ingroup util
  */
-PLATFORM_API bool validate_shell_safe(const char *str, const char *allowed_chars);
+PLATFORM_API bool validate_shell_safe(const char *str,
+                                      const char *allowed_chars);
 
 /**
  * @brief Escape a string for safe use in shell commands (single quotes)
@@ -256,7 +261,7 @@ bool string_needs_shell_quoting(const char *str);
  * @ingroup util
  */
 PLATFORM_API bool escape_path_for_shell(const char *path, char *out_buffer,
-                           size_t out_buffer_size);
+                                        size_t out_buffer_size);
 
 /** @} */
 

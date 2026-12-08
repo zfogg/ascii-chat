@@ -93,7 +93,8 @@ extern "C" {
  *
  * @ingroup util
  */
-PLATFORM_API void format_bytes_pretty(size_t bytes, char *out, size_t out_capacity);
+PLATFORM_API void format_bytes_pretty(size_t bytes, char *out,
+                                      size_t out_capacity);
 
 /** @} */
 

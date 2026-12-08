@@ -59,7 +59,7 @@ size_t asciichat_levenshtein(const char *a, const char *b);
  * @return Edit distance, or SIZE_MAX on error
  */
 size_t asciichat_levenshtein_n(const char *a, const size_t length,
-                                   const char *b, const size_t bLength);
+                               const char *b, const size_t bLength);
 
 /**
  * @brief Find the most similar string from a NULL-terminated array
@@ -71,8 +71,8 @@ size_t asciichat_levenshtein_n(const char *a, const size_t length,
  * @param candidates NULL-terminated array of candidate strings
  * @return Best matching string, or NULL if no match within threshold
  */
-const char *
-asciichat_levenshtein_find_similar(const char *unknown, const char *const *candidates);
+const char *asciichat_levenshtein_find_similar(const char *unknown,
+                                               const char *const *candidates);
 
 /** @} */
 

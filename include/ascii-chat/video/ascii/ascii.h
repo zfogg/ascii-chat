@@ -274,9 +274,10 @@ ASCIICHAT_API char *ascii_convert_with_buffers_stabilized(
  * @note Returns dynamically allocated string that must be freed by caller.
  * @ingroup video
  */
-ASCIICHAT_API char *image_print_with_capabilities(const image_t *image,
-                                    const terminal_capabilities_t *caps,
-                                    const char *palette);
+ASCIICHAT_API char *
+image_print_with_capabilities(const image_t *image,
+                              const terminal_capabilities_t *caps,
+                              const char *palette);
 
 /** @} */
 
@@ -441,8 +442,9 @@ asciichat_error_t ascii_grid_layout(int source_count, int width, int height,
  *
  * @ingroup video
  */
-ASCIICHAT_API char *ascii_create_grid(ascii_frame_source_t *sources, int source_count,
-                        int width, int height, size_t *out_size);
+ASCIICHAT_API char *ascii_create_grid(ascii_frame_source_t *sources,
+                                      int source_count, int width, int height,
+                                      size_t *out_size);
 
 /** @} */
 

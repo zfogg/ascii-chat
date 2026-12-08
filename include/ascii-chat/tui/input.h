@@ -36,8 +36,9 @@ ASCIICHAT_API uint64_t ui_input_deadline(unsigned seconds);
 bool ui_input_expired(uint64_t deadline);
 void ui_input_timeout_report(unsigned seconds, const char *consequence);
 
-ASCIICHAT_API asciichat_error_t ui_input_prompt(const char *prompt, char *buffer,
-                                  size_t max_len, prompt_opts_t opts);
+ASCIICHAT_API asciichat_error_t ui_input_prompt(const char *prompt,
+                                                char *buffer, size_t max_len,
+                                                prompt_opts_t opts);
 
 /** Copy a complete paste event. Invalid/oversized payloads fail without
  * truncation. */

@@ -23,8 +23,8 @@
 // See <https://en.wikipedia.org/wiki/Levenshtein_distance> for more
 // information. Works with UTF-8 strings by comparing codepoints instead of
 // bytes.
-size_t asciichat_levenshtein_n(const char *a, const size_t length, const char *b,
-                     const size_t bLength) {
+size_t asciichat_levenshtein_n(const char *a, const size_t length,
+                               const char *b, const size_t bLength) {
   // Shortcut optimizations / degenerate cases.
   if (a == b) {
     return 0;
@@ -147,7 +147,7 @@ size_t asciichat_levenshtein(const char *a, const char *b) {
 }
 
 const char *asciichat_levenshtein_find_similar(const char *unknown,
-                                     const char *const *candidates) {
+                                               const char *const *candidates) {
   if (!unknown || !candidates) {
     return NULL;
   }

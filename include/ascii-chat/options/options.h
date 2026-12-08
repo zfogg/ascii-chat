@@ -1540,9 +1540,12 @@ ASCIICHAT_API const terminal_options_t *options_terminal_settings_ptr(void);
  * **Thread Safety**: Multiple writers are serialized with a mutex.
  * Readers are never blocked (lock-free reads via GET_OPTION).
  */
-ASCIICHAT_API asciichat_error_t options_set_int(const char *field_name, int value);
-ASCIICHAT_API asciichat_error_t options_set_bool(const char *field_name, bool value);
-ASCIICHAT_API asciichat_error_t options_set_string(const char *field_name, const char *value);
+ASCIICHAT_API asciichat_error_t options_set_int(const char *field_name,
+                                                int value);
+ASCIICHAT_API asciichat_error_t options_set_bool(const char *field_name,
+                                                 bool value);
+ASCIICHAT_API asciichat_error_t options_set_string(const char *field_name,
+                                                   const char *value);
 asciichat_error_t options_set_double(const char *field_name, double value);
 
 /**

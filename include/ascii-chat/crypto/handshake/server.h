@@ -11,10 +11,10 @@
  * @brief Server-side handshake functions
  */
 
-#include <ascii-chat/api.h>
 #include "../../common.h"
 #include "../../crypto/handshake/common.h"
 #include "../../network/acip/transport.h"
+#include <ascii-chat/api.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -44,8 +44,8 @@ extern "C" {
  * @note State transition: CRYPTO_HANDSHAKE_INIT ->
  * CRYPTO_HANDSHAKE_KEY_EXCHANGE
  */
-ASCIICHAT_API asciichat_error_t crypto_handshake_server_start(crypto_handshake_context_t *ctx,
-                                                acip_transport_t *transport);
+ASCIICHAT_API asciichat_error_t crypto_handshake_server_start(
+    crypto_handshake_context_t *ctx, acip_transport_t *transport);
 
 /**
  * @brief Server: Send CRYPTO_PARAMETERS and set handshake context sizes
@@ -61,9 +61,8 @@ ASCIICHAT_API asciichat_error_t crypto_handshake_server_start(crypto_handshake_c
  * src/server/crypto.c (which customizes parameters based on client
  * capabilities). WebSocket and discovery-service paths call this directly.
  */
-ASCIICHAT_API asciichat_error_t
-crypto_handshake_server_send_parameters(crypto_handshake_context_t *ctx,
-                                        acip_transport_t *transport);
+ASCIICHAT_API asciichat_error_t crypto_handshake_server_send_parameters(
+    crypto_handshake_context_t *ctx, acip_transport_t *transport);
 
 /**
  * @brief Server: Process client's public key and send auth challenge

@@ -29,11 +29,11 @@
 
 #pragma once
 
-#include <ascii-chat/api.h>
 #include "../../common.h"
 #include "../../network/acip/messages.h"
 #include "../../network/acip/transport.h"
 #include "../../network/webrtc/webrtc.h"
+#include <ascii-chat/api.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -210,8 +210,8 @@ ASCIICHAT_API void webrtc_peer_manager_destroy(webrtc_peer_manager_t *manager);
  *
  * Sends response SDP via signaling callbacks.
  */
-ASCIICHAT_API asciichat_error_t webrtc_peer_manager_handle_sdp(webrtc_peer_manager_t *manager,
-                                                 const acip_webrtc_sdp_t *sdp);
+ASCIICHAT_API asciichat_error_t webrtc_peer_manager_handle_sdp(
+    webrtc_peer_manager_t *manager, const acip_webrtc_sdp_t *sdp);
 
 /**
  * @brief Handle incoming ICE candidate from ACDS
@@ -222,8 +222,8 @@ ASCIICHAT_API asciichat_error_t webrtc_peer_manager_handle_sdp(webrtc_peer_manag
  * Adds remote ICE candidate to the appropriate peer connection.
  * If peer connection doesn't exist yet, queues candidate for later.
  */
-ASCIICHAT_API asciichat_error_t webrtc_peer_manager_handle_ice(webrtc_peer_manager_t *manager,
-                                                 const acip_webrtc_ice_t *ice);
+ASCIICHAT_API asciichat_error_t webrtc_peer_manager_handle_ice(
+    webrtc_peer_manager_t *manager, const acip_webrtc_ice_t *ice);
 
 // ============================================================================
 // Connection Initiation (Joiner Role)

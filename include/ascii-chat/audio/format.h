@@ -33,9 +33,9 @@ asciichat_error_t audio_route_capture(const float *input, size_t frames,
                                       float *output);
 /** Convert interleaved mono/stereo PCM. In-place conversion is supported in
  * both directions. */
-ASCIICHAT_API asciichat_error_t audio_convert_channels(const float *input, size_t frames,
-                                         unsigned input_channels, float *output,
-                                         unsigned output_channels);
+ASCIICHAT_API asciichat_error_t audio_convert_channels(
+    const float *input, size_t frames, unsigned input_channels, float *output,
+    unsigned output_channels);
 
 /**
  * @brief When code needs to work with audio resampler, it keeps `phase`,

@@ -159,8 +159,8 @@ extern "C" {
  *       - Terminal output uses atomic fprintf/fwrite to fd
  *       - No mutex is ever acquired in the hot path
  */
-ASCIICHAT_API void log_init(const char *filename, log_level_t level, bool force_stderr,
-              bool use_mmap);
+ASCIICHAT_API void log_init(const char *filename, log_level_t level,
+                            bool force_stderr, bool use_mmap);
 
 /**
  * @brief Destroy the logging system and close log file
@@ -212,7 +212,8 @@ log_level_t log_get_level(void);
  * @return ASCIICHAT_OK on success, error code on failure
  * @ingroup logging
  */
-ASCIICHAT_API asciichat_error_t log_set_format(const char *format_str, bool console_only);
+ASCIICHAT_API asciichat_error_t log_set_format(const char *format_str,
+                                               bool console_only);
 
 /**
  * @brief Control stderr output to terminal
@@ -276,8 +277,8 @@ ASCIICHAT_API void log_truncate_if_large(void);
  * @param ... Format arguments
  * @ingroup logging
  */
-ASCIICHAT_API void log_msg(log_level_t level, const char *file, int line, const char *func,
-             const char *fmt, ...);
+ASCIICHAT_API void log_msg(log_level_t level, const char *file, int line,
+                           const char *func, const char *fmt, ...);
 
 /**
  * @brief Log a message to terminal only (no file output)
@@ -533,11 +534,10 @@ struct acip_transport;
  * @param ... Format arguments
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-ASCIICHAT_API asciichat_error_t log_net_message(struct acip_transport *transport,
-                                  log_level_t level,
-                                  remote_log_direction_t direction,
-                                  const char *file, int line, const char *func,
-                                  const char *fmt, ...);
+ASCIICHAT_API asciichat_error_t
+log_net_message(struct acip_transport *transport, log_level_t level,
+                remote_log_direction_t direction, const char *file, int line,
+                const char *func, const char *fmt, ...);
 
 /**
  * @name Logging Macros
@@ -1111,8 +1111,9 @@ const char *get_level_string_padded(log_level_t level);
 // For signal handlers and initialization paths where file logging is not safe
 // Automatically chooses between text and JSON based on --json flag
 // Captures call site (file, line, function) for better debugging
-ASCIICHAT_API void log_console_impl(log_level_t level, const char *file, int line,
-                      const char *func, const char *message);
+ASCIICHAT_API void log_console_impl(log_level_t level, const char *file,
+                                    int line, const char *func,
+                                    const char *message);
 /** @ingroup logging */
 #define log_console(level, message)                                            \
   log_console_impl((level), __FILE__, __LINE__, __func__, (message))

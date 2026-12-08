@@ -246,7 +246,8 @@ char *append_256color_bg(char *dst, uint8_t color_index);
 ASCIICHAT_API uint8_t rgb_to_256color(uint8_t r, uint8_t g, uint8_t b);
 
 /** Expand an xterm 256-color palette entry to RGB. */
-ASCIICHAT_API void get_256color_rgb(uint8_t index, uint8_t *r, uint8_t *g, uint8_t *b);
+ASCIICHAT_API void get_256color_rgb(uint8_t index, uint8_t *r, uint8_t *g,
+                                    uint8_t *b);
 
 /* ===== 16-Color Functions ===== */
 
@@ -283,7 +284,8 @@ ASCIICHAT_API uint8_t rgb_to_16color(uint8_t r, uint8_t g, uint8_t b);
  * @param g Output green component
  * @param b Output blue component
  */
-ASCIICHAT_API void get_16color_rgb(uint8_t color_index, uint8_t *r, uint8_t *g, uint8_t *b);
+ASCIICHAT_API void get_16color_rgb(uint8_t color_index, uint8_t *r, uint8_t *g,
+                                   uint8_t *b);
 
 /**
  * Convert RGB to 16-color with Floyd-Steinberg dithering

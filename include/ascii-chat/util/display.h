@@ -64,7 +64,8 @@ ASCIICHAT_API int display_width(const char *text);
  *
  * @ingroup util
  */
-ASCIICHAT_API int display_center_horizontal(const char *text, int terminal_width);
+ASCIICHAT_API int display_center_horizontal(const char *text,
+                                            int terminal_width);
 
 /**
  * @brief Calculate top padding needed to vertically center content
@@ -85,7 +86,8 @@ ASCIICHAT_API int display_center_horizontal(const char *text, int terminal_width
  *
  * @ingroup util
  */
-ASCIICHAT_API int display_center_vertical(int content_height, int terminal_height);
+ASCIICHAT_API int display_center_vertical(int content_height,
+                                          int terminal_height);
 
 /**
  * @brief Calculate how many display lines text will consume when wrapped

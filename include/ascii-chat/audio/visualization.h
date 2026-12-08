@@ -33,16 +33,18 @@ typedef enum {
 #define AUDIO_VISUALIZATION_COLOR_BRIGHTER 2
 
 /* Publish mono float PCM without taking ownership of the caller's buffer. */
-ASCIICHAT_API void audio_visualization_submit(audio_visualization_source_t source,
-                                const float *samples, size_t count);
+ASCIICHAT_API void
+audio_visualization_submit(audio_visualization_source_t source,
+                           const float *samples, size_t count);
 /** Downmix interleaved stereo only for display analysis, preserving its sample
  * clock. */
-ASCIICHAT_API void audio_visualization_submit_stereo(audio_visualization_source_t source,
-                                       const float *samples, size_t count);
+ASCIICHAT_API void
+audio_visualization_submit_stereo(audio_visualization_source_t source,
+                                  const float *samples, size_t count);
 
 /* Read the latest samples from one source, or combine the source groups. */
 ASCIICHAT_API void audio_visualization_read(audio_visualization_source_t source,
-                              float *samples, size_t count);
+                                            float *samples, size_t count);
 
 #ifdef __cplusplus
 }

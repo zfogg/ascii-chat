@@ -182,7 +182,8 @@ typedef struct {
  * @brief Get default configuration
  * @return Configuration with sensible defaults for voice chat
  */
-ASCIICHAT_API client_audio_pipeline_config_t client_audio_pipeline_default_config(void);
+ASCIICHAT_API client_audio_pipeline_config_t
+client_audio_pipeline_default_config(void);
 
 /** Select the codec profile using current capture options and actual media
  * audio availability. */
@@ -280,7 +281,8 @@ client_audio_pipeline_create(const client_audio_pipeline_config_t *config);
  * Frees all resources including SpeexDSP states, Opus codec,
  * and all work buffers.
  */
-ASCIICHAT_API void client_audio_pipeline_destroy(client_audio_pipeline_t *pipeline);
+ASCIICHAT_API void
+client_audio_pipeline_destroy(client_audio_pipeline_t *pipeline);
 
 /** @} */
 
@@ -296,8 +298,9 @@ ASCIICHAT_API void client_audio_pipeline_destroy(client_audio_pipeline_t *pipeli
  *
  * Thread-safe. Changes take effect on next capture/playback call.
  */
-ASCIICHAT_API void client_audio_pipeline_set_flags(client_audio_pipeline_t *pipeline,
-                                     client_audio_pipeline_flags_t flags);
+ASCIICHAT_API void
+client_audio_pipeline_set_flags(client_audio_pipeline_t *pipeline,
+                                client_audio_pipeline_flags_t flags);
 
 /**
  * @brief Get current component enable flags
@@ -334,9 +337,10 @@ client_audio_pipeline_get_flags(client_audio_pipeline_t *pipeline);
  * 8. Compressor
  * 9. Opus encode
  */
-ASCIICHAT_API int client_audio_pipeline_capture(client_audio_pipeline_t *pipeline,
-                                  const float *input, int num_samples,
-                                  uint8_t *opus_out, int opus_out_size);
+ASCIICHAT_API int
+client_audio_pipeline_capture(client_audio_pipeline_t *pipeline,
+                              const float *input, int num_samples,
+                              uint8_t *opus_out, int opus_out_size);
 
 /** @} */
 
@@ -363,9 +367,10 @@ ASCIICHAT_API int client_audio_pipeline_capture(client_audio_pipeline_t *pipelin
  * Note: Output should be fed to speakers AND to echo reference
  * via client_audio_pipeline_feed_echo_ref().
  */
-ASCIICHAT_API int client_audio_pipeline_playback(client_audio_pipeline_t *pipeline,
-                                   const uint8_t *opus_in, int opus_len,
-                                   float *output, int max_samples);
+ASCIICHAT_API int
+client_audio_pipeline_playback(client_audio_pipeline_t *pipeline,
+                               const uint8_t *opus_in, int opus_len,
+                               float *output, int max_samples);
 
 /**
  * @brief Get audio frame from jitter buffer for playback callback
@@ -407,12 +412,10 @@ int client_audio_pipeline_get_playback_frame(client_audio_pipeline_t *pipeline,
  *
  * REAL-TIME SAFE: No mutexes, no allocations, no blocking.
  */
-ASCIICHAT_API void client_audio_pipeline_process_duplex(client_audio_pipeline_t *pipeline,
-                                          const float *render_samples,
-                                          int render_count,
-                                          const float *capture_samples,
-                                          int capture_count,
-                                          float *processed_output);
+ASCIICHAT_API void client_audio_pipeline_process_duplex(
+    client_audio_pipeline_t *pipeline, const float *render_samples,
+    int render_count, const float *capture_samples, int capture_count,
+    float *processed_output);
 
 /** @} */
 

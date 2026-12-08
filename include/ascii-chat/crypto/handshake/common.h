@@ -196,9 +196,8 @@ typedef struct crypto_handshake_context_t {
  *
  * The context is automatically registered with the debug naming system.
  */
-ASCIICHAT_API asciichat_error_t crypto_handshake_init(const char *name,
-                                        crypto_handshake_context_t *ctx,
-                                        bool is_server);
+ASCIICHAT_API asciichat_error_t crypto_handshake_init(
+    const char *name, crypto_handshake_context_t *ctx, bool is_server);
 
 /**
  * @brief Set crypto parameters from crypto_parameters_packet_t
@@ -249,7 +248,8 @@ void crypto_handshake_destroy(crypto_handshake_context_t *ctx);
  * @return true if handshake is complete and encryption is ready, false
  * otherwise
  */
-ASCIICHAT_API bool crypto_handshake_is_ready(const crypto_handshake_context_t *ctx);
+ASCIICHAT_API bool
+crypto_handshake_is_ready(const crypto_handshake_context_t *ctx);
 
 /**
  * @brief Get the crypto context for encryption/decryption

@@ -343,28 +343,26 @@ ASCIICHAT_API void acip_transport_destroy(acip_transport_t *transport);
  * @param len Data length
  * @return ASCIICHAT_OK on success, error code on failure
  */
-ASCIICHAT_API asciichat_error_t acip_transport_sendv(acip_transport_t *transport,
-                                       const socket_buffer_t *buffers,
-                                       size_t count);
+ASCIICHAT_API asciichat_error_t acip_transport_sendv(
+    acip_transport_t *transport, const socket_buffer_t *buffers, size_t count);
 
 /** Send with explicit delivery metadata. Unsupported datagrams or deadlines
  * return ERROR_NOT_SUPPORTED and are never silently changed into reliable
  * delivery. A deadline uses time_get_ns()'s monotonic clock.
  */
-ASCIICHAT_API asciichat_error_t acip_transport_sendv_ex(acip_transport_t *transport,
-                                          const socket_buffer_t *buffers,
-                                          size_t count,
-                                          const acip_send_options_t *options);
+ASCIICHAT_API asciichat_error_t acip_transport_sendv_ex(
+    acip_transport_t *transport, const socket_buffer_t *buffers, size_t count,
+    const acip_send_options_t *options);
 
 /** A backend with no capability method reports no optional capabilities.
  * Negotiated backends can return ERROR_INVALID_STATE until negotiation
  * finishes. */
-ASCIICHAT_API asciichat_error_t
-acip_transport_get_capabilities(acip_transport_t *transport,
-                                acip_transport_capabilities_t *out);
+ASCIICHAT_API asciichat_error_t acip_transport_get_capabilities(
+    acip_transport_t *transport, acip_transport_capabilities_t *out);
 
 ASCIICHAT_API asciichat_error_t acip_transport_send(acip_transport_t *transport,
-                                      const void *data, size_t len);
+                                                    const void *data,
+                                                    size_t len);
 
 /**
  * @brief Receive data from transport
@@ -481,8 +479,9 @@ acip_transport_has_pending_data(acip_transport_t *transport) {
  *
  * @note Caller retains socket ownership (transport doesn't close on destroy)
  */
-ASCIICHAT_API acip_transport_t *acip_tcp_transport_create(const char *name, socket_t sockfd,
-                                            crypto_context_t *crypto_ctx);
+ASCIICHAT_API acip_transport_t *
+acip_tcp_transport_create(const char *name, socket_t sockfd,
+                          crypto_context_t *crypto_ctx);
 
 /**
  * @brief Create a TCP transport that owns its connected socket.
@@ -492,17 +491,17 @@ ASCIICHAT_API acip_transport_t *acip_tcp_transport_create(const char *name, sock
  * @return Transport instance or NULL on error
  * Closing or destroying the transport closes the socket.
  */
-ASCIICHAT_API acip_transport_t *acip_tcp_transport_create_owned(const char *name,
-                                                  socket_t sockfd,
-                                                  crypto_context_t *crypto_ctx);
+ASCIICHAT_API acip_transport_t *
+acip_tcp_transport_create_owned(const char *name, socket_t sockfd,
+                                crypto_context_t *crypto_ctx);
 
 /** Override the automatic kernel copy-avoidance policy for this TCP transport.
  * Large Linux encrypted sends may pin pages; other platforms fall back to
  * vectors. Copy avoidance is attempted automatically and disabled after copied
  * completions.
  */
-ASCIICHAT_API asciichat_error_t acip_tcp_transport_set_zerocopy(acip_transport_t *transport,
-                                                  bool enabled);
+ASCIICHAT_API asciichat_error_t
+acip_tcp_transport_set_zerocopy(acip_transport_t *transport, bool enabled);
 
 /**
  * @brief Create WebSocket client transport
@@ -523,15 +522,17 @@ ASCIICHAT_API asciichat_error_t acip_tcp_transport_set_zerocopy(acip_transport_t
  */
 /** Wait for queued messages to reach their writable completion callback.
  * Call from a worker, never from the libwebsockets service thread. */
-ASCIICHAT_API asciichat_error_t acip_websocket_transport_flush(acip_transport_t *transport,
-                                                 uint64_t timeout_ns);
+ASCIICHAT_API asciichat_error_t acip_websocket_transport_flush(
+    acip_transport_t *transport, uint64_t timeout_ns);
 
 /** Application lifetime reference for libwebsockets TLS initialization.
  * Keep it alive across connection contexts and release it after the last user.
  */
 typedef struct acip_websocket_runtime acip_websocket_runtime_t;
-ASCIICHAT_API asciichat_error_t acip_websocket_runtime_create(acip_websocket_runtime_t **out);
-ASCIICHAT_API void acip_websocket_runtime_destroy(acip_websocket_runtime_t **runtime);
+ASCIICHAT_API asciichat_error_t
+acip_websocket_runtime_create(acip_websocket_runtime_t **out);
+ASCIICHAT_API void
+acip_websocket_runtime_destroy(acip_websocket_runtime_t **runtime);
 
 ASCIICHAT_API acip_transport_t *
 acip_websocket_client_transport_create(const char *name, const char *url,

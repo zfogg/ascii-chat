@@ -105,8 +105,8 @@
 #ifndef OPTIONS_COMMON_H
 #define OPTIONS_COMMON_H
 
-#include <ascii-chat/api.h>
 #include "../options/options.h"
+#include <ascii-chat/api.h>
 #ifdef _WIN32
 #include <libplatform/windows/getopt.h>
 #else

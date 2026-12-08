@@ -78,7 +78,8 @@ asciichat_error_t network_server_stop(network_server_t *);
 void network_server_destroy(network_server_t **);
 size_t network_server_connection_count(network_server_t *);
 bool network_server_websocket_enabled(network_server_t *);
-ASCIICHAT_API const network_server_config_t *network_server_config(network_server_t *);
+ASCIICHAT_API const network_server_config_t *
+network_server_config(network_server_t *);
 
 /** Adopt an authenticated peer transport on success; the caller retains it on
  * failure. */
@@ -97,15 +98,18 @@ asciichat_error_t network_server_adopt_negotiating(network_server_t *,
  * shutdown.
  */
 typedef void (*network_connection_visit_fn)(network_connection_t *, void *);
-ASCIICHAT_API void network_server_foreach(network_server_t *, network_connection_visit_fn,
-                            void *);
+ASCIICHAT_API void network_server_foreach(network_server_t *,
+                                          network_connection_visit_fn, void *);
 
-ASCIICHAT_API acip_transport_t *network_connection_transport(network_connection_t *);
+ASCIICHAT_API acip_transport_t *
+network_connection_transport(network_connection_t *);
 ASCIICHAT_API void *network_connection_context(network_connection_t *);
-ASCIICHAT_API void network_connection_set_context(network_connection_t *, void *);
+ASCIICHAT_API void network_connection_set_context(network_connection_t *,
+                                                  void *);
 ASCIICHAT_API const char *network_connection_peer(network_connection_t *);
 ASCIICHAT_API bool network_connection_secure(network_connection_t *);
-ASCIICHAT_API network_connection_state_t network_connection_state(network_connection_t *);
+ASCIICHAT_API network_connection_state_t
+network_connection_state(network_connection_t *);
 ASCIICHAT_API void network_connection_ready(network_connection_t *);
 ASCIICHAT_API void network_connection_request_stop(network_connection_t *);
 
@@ -113,9 +117,8 @@ ASCIICHAT_API void network_connection_request_stop(network_connection_t *);
  * fallback. */
 ASCIICHAT_API crypto_handshake_context_t *
 network_connection_handshake(network_connection_t *);
-ASCIICHAT_API asciichat_error_t network_connection_prepare_security(network_connection_t *,
-                                                      bool server,
-                                                      const char *password);
+ASCIICHAT_API asciichat_error_t network_connection_prepare_security(
+    network_connection_t *, bool server, const char *password);
 /** Wrap an already authenticated transport in the same ownership contract. */
 asciichat_error_t network_connection_adopt(acip_transport_t *,
                                            network_connection_t **);
@@ -166,9 +169,8 @@ ASCIICHAT_API uint8_t network_connection_crypto_mode(network_connection_t *);
 /** Execute an outbound connection on its controlling worker. The owner joins
  * that worker before destroy; this call retains all resources on return.
  */
-ASCIICHAT_API asciichat_error_t network_connection_run(network_connection_t *,
-                                         const network_connection_callbacks_t *,
-                                         void *);
+ASCIICHAT_API asciichat_error_t network_connection_run(
+    network_connection_t *, const network_connection_callbacks_t *, void *);
 /** Run with an absolute time_get_ns() deadline. Zero leaves the run unbounded.
  */
 asciichat_error_t

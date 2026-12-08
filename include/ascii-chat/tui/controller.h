@@ -66,7 +66,8 @@ void ui_controller_dismiss(ui_screen_t screen, int previous);
 ASCIICHAT_API void ui_controller_shutdown(void);
 /** Start interactive title presentation. Producer events never write to the
  * terminal. */
-ASCIICHAT_API asciichat_error_t ui_controller_title_start(const char *mode, int fd);
+ASCIICHAT_API asciichat_error_t ui_controller_title_start(const char *mode,
+                                                          int fd);
 typedef enum {
   UI_TITLE_IDLE,
   UI_TITLE_RENDERING,
@@ -137,7 +138,8 @@ void ui_controller_select_interactive(int screen);
  * callback. Other terminal text is suppressed while a screen owns the terminal;
  * non-TTY output remains synchronous.
  */
-ASCIICHAT_API asciichat_error_t ui_controller_write(int fd, const char *data, size_t len);
+ASCIICHAT_API asciichat_error_t ui_controller_write(int fd, const char *data,
+                                                    size_t len);
 
 /** Return the largest prefix of a chunk that does not end in a UTF-8
  * continuation byte. */
@@ -147,9 +149,11 @@ size_t ui_controller_trim_utf8_chunk(const char *data, size_t length);
 ASCIICHAT_API void ui_controller_finish(int fd, const char *data, size_t len);
 
 /** Publish an owned copy of an already rendered frame. */
-ASCIICHAT_API asciichat_error_t ui_controller_present(ui_screen_t screen, int fd,
-                                        terminal_size_t minimum,
-                                        const char *data, size_t len);
+ASCIICHAT_API asciichat_error_t ui_controller_present(ui_screen_t screen,
+                                                      int fd,
+                                                      terminal_size_t minimum,
+                                                      const char *data,
+                                                      size_t len);
 
 asciichat_error_t ui_controller_printf(int fd, const char *format, ...);
 

@@ -325,8 +325,8 @@ uint32_t session_display_get_render_fps(session_display_ctx_t *ctx);
  * @param fps Frame rate used for output timing
  * @return ASCIICHAT_OK on success
  */
-ASCIICHAT_API asciichat_error_t session_display_init_render_file(session_display_ctx_t *ctx,
-                                                   uint32_t fps);
+ASCIICHAT_API asciichat_error_t
+session_display_init_render_file(session_display_ctx_t *ctx, uint32_t fps);
 
 void session_display_set_render_live_timing(session_display_ctx_t *ctx);
 
@@ -388,11 +388,12 @@ void session_display_reset_first_frame(session_display_ctx_t *ctx);
  * @ingroup session
  */
 ASCIICHAT_API char *session_display_convert_to_ascii(session_display_ctx_t *ctx,
-                                       const image_t *image);
+                                                     const image_t *image);
 /** Single display owner; result must be released before its next conversion. */
 char *session_display_convert_to_ascii_reuse(session_display_ctx_t *ctx,
                                              const image_t *image);
-ASCIICHAT_API void session_display_release_ascii(session_display_ctx_t *ctx, char *ascii);
+ASCIICHAT_API void session_display_release_ascii(session_display_ctx_t *ctx,
+                                                 char *ascii);
 /** Clear only the history owned by the calling display or recording worker. */
 void session_display_reset_stabilizer(session_display_ctx_t *ctx,
                                       bool recording);
@@ -415,7 +416,7 @@ void session_display_reset_stabilizer(session_display_ctx_t *ctx,
  * @ingroup session
  */
 ASCIICHAT_API void session_display_write_ascii(session_display_ctx_t *ctx,
-                                 const char *frame_data);
+                                               const char *frame_data);
 
 /**
  * @brief Encode frame to render-file (FFmpeg only, no terminal output)
@@ -427,9 +428,8 @@ ASCIICHAT_API void session_display_write_ascii(session_display_ctx_t *ctx,
  *
  * @ingroup session
  */
-ASCIICHAT_API asciichat_error_t session_display_encode_frame(session_display_ctx_t *ctx,
-                                               const image_t *image,
-                                               uint64_t captured_ns);
+ASCIICHAT_API asciichat_error_t session_display_encode_frame(
+    session_display_ctx_t *ctx, const image_t *image, uint64_t captured_ns);
 
 /**
  * @brief Render an ASCII frame to the terminal
@@ -446,7 +446,7 @@ ASCIICHAT_API asciichat_error_t session_display_encode_frame(session_display_ctx
  * @ingroup session
  */
 ASCIICHAT_API void session_display_render_frame(session_display_ctx_t *ctx,
-                                  const char *frame_data);
+                                                const char *frame_data);
 
 /**
  * @brief Render raw bytes to the terminal without frame processing
@@ -535,9 +535,8 @@ bool session_display_has_audio_playback(session_display_ctx_t *ctx);
  *
  * @ingroup session
  */
-ASCIICHAT_API asciichat_error_t session_display_write_audio(session_display_ctx_t *ctx,
-                                              const float *buffer,
-                                              size_t num_samples);
+ASCIICHAT_API asciichat_error_t session_display_write_audio(
+    session_display_ctx_t *ctx, const float *buffer, size_t num_samples);
 
 /** @} */
 

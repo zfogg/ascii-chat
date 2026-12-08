@@ -14,10 +14,10 @@
 
 #pragma once
 
-#include <ascii-chat/api.h>
 #include "../../common.h"
 #include "../../network/webrtc/stun.h"
 #include "../../network/webrtc/turn.h"
+#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -206,9 +206,8 @@ ASCIICHAT_API void webrtc_destroy(void);
  * Creates a new peer connection with the specified configuration.
  * The connection starts in WEBRTC_STATE_NEW state.
  */
-ASCIICHAT_API asciichat_error_t
-webrtc_create_peer_connection(const webrtc_config_t *config,
-                              webrtc_peer_connection_t **pc_out);
+ASCIICHAT_API asciichat_error_t webrtc_create_peer_connection(
+    const webrtc_config_t *config, webrtc_peer_connection_t **pc_out);
 
 /**
  * @brief Close and destroy a peer connection
@@ -275,9 +274,8 @@ asciichat_error_t webrtc_create_offer(webrtc_peer_connection_t *pc);
  * Sets the remote peer's SDP. If this is an offer, triggers automatic
  * answer generation via the local description callback.
  */
-ASCIICHAT_API asciichat_error_t webrtc_set_remote_description(webrtc_peer_connection_t *pc,
-                                                const char *sdp,
-                                                const char *type);
+ASCIICHAT_API asciichat_error_t webrtc_set_remote_description(
+    webrtc_peer_connection_t *pc, const char *sdp, const char *type);
 
 // ============================================================================
 // ICE Candidate Exchange
@@ -292,9 +290,8 @@ ASCIICHAT_API asciichat_error_t webrtc_set_remote_description(webrtc_peer_connec
  *
  * Adds a remote ICE candidate received via signaling channel.
  */
-ASCIICHAT_API asciichat_error_t webrtc_add_remote_candidate(webrtc_peer_connection_t *pc,
-                                              const char *candidate,
-                                              const char *mid);
+ASCIICHAT_API asciichat_error_t webrtc_add_remote_candidate(
+    webrtc_peer_connection_t *pc, const char *candidate, const char *mid);
 
 // ============================================================================
 // DataChannel Management
@@ -310,9 +307,9 @@ ASCIICHAT_API asciichat_error_t webrtc_add_remote_candidate(webrtc_peer_connecti
  * Creates a new DataChannel. The initiator should create the channel,
  * while the responder receives it via the datachannel callback.
  */
-ASCIICHAT_API asciichat_error_t webrtc_create_datachannel(webrtc_peer_connection_t *pc,
-                                            const char *label,
-                                            webrtc_data_channel_t **dc_out);
+ASCIICHAT_API asciichat_error_t
+webrtc_create_datachannel(webrtc_peer_connection_t *pc, const char *label,
+                          webrtc_data_channel_t **dc_out);
 
 /**
  * @brief Send data over DataChannel
@@ -323,8 +320,8 @@ ASCIICHAT_API asciichat_error_t webrtc_create_datachannel(webrtc_peer_connection
  *
  * Sends binary data over the DataChannel. Returns error if channel is not open.
  */
-ASCIICHAT_API asciichat_error_t webrtc_datachannel_send(webrtc_data_channel_t *dc,
-                                          const uint8_t *data, size_t size);
+ASCIICHAT_API asciichat_error_t webrtc_datachannel_send(
+    webrtc_data_channel_t *dc, const uint8_t *data, size_t size);
 asciichat_error_t
 webrtc_datachannel_get_buffered_amount(webrtc_data_channel_t *dc,
                                        size_t *amount);

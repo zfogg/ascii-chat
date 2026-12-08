@@ -112,7 +112,8 @@ ASCIICHAT_API void session_audio_destroy(session_audio_ctx_t *ctx);
  *
  * @ingroup session
  */
-ASCIICHAT_API asciichat_error_t session_audio_start_capture(session_audio_ctx_t *ctx);
+ASCIICHAT_API asciichat_error_t
+session_audio_start_capture(session_audio_ctx_t *ctx);
 
 /**
  * @brief Start audio playback (speaker output)
@@ -177,8 +178,9 @@ bool session_audio_is_running(session_audio_ctx_t *ctx);
  *
  * @ingroup session
  */
-ASCIICHAT_API size_t session_audio_read_captured(session_audio_ctx_t *ctx, float *buffer,
-                                   size_t num_samples);
+ASCIICHAT_API size_t session_audio_read_captured(session_audio_ctx_t *ctx,
+                                                 float *buffer,
+                                                 size_t num_samples);
 
 /**
  * @brief Write audio samples for playback
@@ -276,7 +278,8 @@ size_t session_audio_mix_excluding(session_audio_ctx_t *ctx,
 /** @} */
 
 /* Configure a borrowed local source before starting audio. */
-ASCIICHAT_API void session_audio_set_capture_source(session_audio_ctx_t *ctx, void *source);
+ASCIICHAT_API void session_audio_set_capture_source(session_audio_ctx_t *ctx,
+                                                    void *source);
 
 ASCIICHAT_API void *session_audio_get_context(session_audio_ctx_t *ctx);
 

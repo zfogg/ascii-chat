@@ -11,8 +11,8 @@ ASCIICHAT_API session_host_t *asciichat_rust_v1_host_new(int capacity) {
   return session_host_create(&config);
 }
 
-ASCIICHAT_API uint32_t asciichat_rust_v1_host_add_remote(session_host_t *host,
-                                           browser_transport_t *transport) {
+ASCIICHAT_API uint32_t asciichat_rust_v1_host_add_remote(
+    session_host_t *host, browser_transport_t *transport) {
   uint32_t id =
       session_host_add_client(host, NULL, ACIP_TRANSPORT_BORROWED, "rust", 0);
   if (!id)
@@ -26,22 +26,25 @@ ASCIICHAT_API uint32_t asciichat_rust_v1_host_add_remote(session_host_t *host,
   return id;
 }
 
-ASCIICHAT_API int asciichat_rust_v1_host_set_local(session_host_t *host, uint32_t id) {
+ASCIICHAT_API int asciichat_rust_v1_host_set_local(session_host_t *host,
+                                                   uint32_t id) {
   session_host_render_target_t target = {.client_id = id};
   return session_host_set_render_target(host, id ? &target : NULL);
 }
 
-ASCIICHAT_API int asciichat_rust_v1_host_viewport(session_host_t *host, uint32_t id,
-                                    uint16_t columns, uint16_t rows) {
+ASCIICHAT_API int asciichat_rust_v1_host_viewport(session_host_t *host,
+                                                  uint32_t id, uint16_t columns,
+                                                  uint16_t rows) {
   terminal_capabilities_packet_t packet;
   session_protocol_build_capabilities(columns, rows, &packet);
   return session_host_receive_packet(host, id, PACKET_TYPE_CLIENT_CAPABILITIES,
                                      &packet, sizeof(packet));
 }
 
-ASCIICHAT_API int asciichat_rust_v1_host_inject_rgb(session_host_t *host, uint32_t client,
-                                      const uint8_t *pixels, int width,
-                                      int height) {
+ASCIICHAT_API int asciichat_rust_v1_host_inject_rgb(session_host_t *host,
+                                                    uint32_t client,
+                                                    const uint8_t *pixels,
+                                                    int width, int height) {
   const image_t view = {
       .w = width, .h = height, .pixels = (rgb_pixel_t *)pixels};
   return session_host_inject_frame(host, client, &view);

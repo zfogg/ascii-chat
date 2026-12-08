@@ -467,7 +467,7 @@ bool timer_is_initialized(void);
  * @ingroup module_utilities
  */
 ASCIICHAT_API int time_pretty(uint64_t nanoseconds, int decimals, char *buffer,
-                size_t buffer_size);
+                              size_t buffer_size);
 
 /**
  * @brief Format current monotonic time as pretty duration

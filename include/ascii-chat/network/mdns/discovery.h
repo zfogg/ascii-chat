@@ -261,7 +261,7 @@ void discovery_mdns_destroy(ui_mdns_server_t *servers);
  * @param hex_out Output hex string buffer (must be at least 65 bytes)
  */
 ASCIICHAT_API void pubkey_to_hex(const uint8_t pubkey[ED25519_PUBLIC_KEY_SIZE],
-                   char hex_out[HEX_STRING_SIZE_32]);
+                                 char hex_out[HEX_STRING_SIZE_32]);
 
 /**
  * @brief Convert hex string to Ed25519 public key

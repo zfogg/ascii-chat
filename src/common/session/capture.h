@@ -240,13 +240,15 @@ ASCIICHAT_API void session_capture_destroy(session_capture_ctx_t *ctx);
 /**
  * @brief Read the next video frame from the capture source
  * @param ctx Capture context (must not be NULL)
- * @return Pointer to an image frame, or NULL while waiting, on error, or at end of input.
+ * @return Pointer to an image frame, or NULL while waiting, on error, or at end
+ * of input.
  *
  * Reads the next video frame from the media source. The returned image
  * is owned by the media source and should NOT be freed by the caller.
  *
  * @note Frame is valid until next call or context destruction.
- * @note Check session_capture_at_end() for EOF. File decoding can initially return NULL while the decoder prefetches frames.
+ * @note Check session_capture_at_end() for EOF. File decoding can initially
+ * return NULL while the decoder prefetches frames.
  *
  * @ingroup session
  */
@@ -267,13 +269,13 @@ ASCIICHAT_API image_t *session_capture_read_frame(session_capture_ctx_t *ctx);
  *
  * @ingroup session
  */
-ASCIICHAT_API image_t *session_capture_process_for_transmission(session_capture_ctx_t *ctx,
-                                                  image_t *frame);
+ASCIICHAT_API image_t *
+session_capture_process_for_transmission(session_capture_ctx_t *ctx,
+                                         image_t *frame);
 /** Reuse capture-worker-owned storage; preserves it on allocation failure.
  * The caller destroys *output after capture joins. Input may equal *output. */
-ASCIICHAT_API asciichat_error_t
-session_capture_process_for_transmission_into(session_capture_ctx_t *ctx,
-                                              image_t *frame, image_t **output);
+ASCIICHAT_API asciichat_error_t session_capture_process_for_transmission_into(
+    session_capture_ctx_t *ctx, image_t *frame, image_t **output);
 
 /**
  * @brief Sleep to maintain target frame rate
@@ -316,7 +318,8 @@ ASCIICHAT_API bool session_capture_is_valid(session_capture_ctx_t *ctx);
  *
  * @ingroup session
  */
-ASCIICHAT_API double session_capture_get_current_fps(session_capture_ctx_t *ctx);
+ASCIICHAT_API double
+session_capture_get_current_fps(session_capture_ctx_t *ctx);
 
 /**
  * @brief Get the target FPS configured for this capture context
@@ -325,7 +328,8 @@ ASCIICHAT_API double session_capture_get_current_fps(session_capture_ctx_t *ctx)
  *
  * @ingroup session
  */
-ASCIICHAT_API uint32_t session_capture_get_target_fps(session_capture_ctx_t *ctx);
+ASCIICHAT_API uint32_t
+session_capture_get_target_fps(session_capture_ctx_t *ctx);
 
 /**
  * @brief Check if capture source has audio available
@@ -353,8 +357,9 @@ ASCIICHAT_API bool session_capture_has_audio(session_capture_ctx_t *ctx);
  *
  * @ingroup session
  */
-ASCIICHAT_API size_t session_capture_read_audio(session_capture_ctx_t *ctx, float *buffer,
-                                  size_t num_samples);
+ASCIICHAT_API size_t session_capture_read_audio(session_capture_ctx_t *ctx,
+                                                float *buffer,
+                                                size_t num_samples);
 
 /**
  * @brief Check if currently using file audio vs microphone fallback
@@ -382,7 +387,8 @@ ASCIICHAT_API bool session_capture_using_file_audio(session_capture_ctx_t *ctx);
  *
  * @ingroup session
  */
-ASCIICHAT_API void *session_capture_get_media_source(session_capture_ctx_t *ctx);
+ASCIICHAT_API void *
+session_capture_get_media_source(session_capture_ctx_t *ctx);
 
 /**
  * @brief Get the audio context for playback control
@@ -397,7 +403,7 @@ void *session_capture_get_audio_context(session_capture_ctx_t *ctx);
  * @param audio_ctx Audio context pointer (borrowed, not owned)
  */
 ASCIICHAT_API void session_capture_set_audio_context(session_capture_ctx_t *ctx,
-                                       void *audio_ctx);
+                                                     void *audio_ctx);
 
 /** Capture-owner callback for on-demand local audio; NULL keeps existing
  * behavior.
@@ -420,8 +426,8 @@ bool session_capture_media_active(session_capture_ctx_t *ctx);
 
 void session_capture_redraw_media(session_capture_ctx_t *ctx);
 
-ASCIICHAT_API asciichat_error_t session_capture_open_media(session_capture_ctx_t *ctx,
-                                             const char *path);
+ASCIICHAT_API asciichat_error_t
+session_capture_open_media(session_capture_ctx_t *ctx, const char *path);
 ASCIICHAT_API bool session_capture_cancel_open(session_capture_ctx_t *ctx);
 /** Serialize decoder controls with capture-owner replacement. */
 void session_capture_lock_source(session_capture_ctx_t *ctx);
@@ -433,13 +439,15 @@ ASCIICHAT_API uint64_t session_capture_source_epoch(session_capture_ctx_t *ctx);
 uint64_t session_capture_frame_serial(session_capture_ctx_t *ctx);
 /** Reveal the committed source after its first frame has been published or
  * transmitted. */
-ASCIICHAT_API void session_capture_complete_open(session_capture_ctx_t *ctx, uint64_t epoch);
+ASCIICHAT_API void session_capture_complete_open(session_capture_ctx_t *ctx,
+                                                 uint64_t epoch);
 
 /** Replace the current playlist with quoted paths or URLs. */
-ASCIICHAT_API asciichat_error_t session_capture_open_playlist(session_capture_ctx_t *ctx,
-                                                const char *text);
+ASCIICHAT_API asciichat_error_t
+session_capture_open_playlist(session_capture_ctx_t *ctx, const char *text);
 /** Queue a relative playlist change on the capture owner. */
-ASCIICHAT_API void session_capture_skip_media(session_capture_ctx_t *ctx, int direction);
+ASCIICHAT_API void session_capture_skip_media(session_capture_ctx_t *ctx,
+                                              int direction);
 
 #ifdef __cplusplus
 }

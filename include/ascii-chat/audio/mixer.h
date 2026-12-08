@@ -423,7 +423,7 @@ typedef struct {
  */
 ASCIICHAT_API mixer_t *mixer_create(int max_sources, int sample_rate);
 ASCIICHAT_API mixer_t *mixer_create_channels(int max_sources, int sample_rate,
-                               unsigned channels);
+                                             unsigned channels);
 /** Return the current number of registered audio sources without taking the
  * mixer lock. */
 ASCIICHAT_API int mixer_source_count(const mixer_t *mixer);
@@ -466,7 +466,7 @@ ASCIICHAT_API void mixer_destroy(mixer_t *mixer);
  * @ingroup audio
  */
 ASCIICHAT_API int mixer_add_source(mixer_t *mixer, const char *client_id,
-                     audio_ring_buffer_t *buffer);
+                                   audio_ring_buffer_t *buffer);
 
 /**
  * @brief Remove an audio source from the mixer
@@ -499,8 +499,8 @@ ASCIICHAT_API void mixer_remove_source(mixer_t *mixer, const char *client_id);
  *
  * @ingroup audio
  */
-ASCIICHAT_API void mixer_set_source_active(mixer_t *mixer, const char *client_id,
-                             bool active);
+ASCIICHAT_API void mixer_set_source_active(mixer_t *mixer,
+                                           const char *client_id, bool active);
 
 /* ============================================================================
  * Mixer Hash Table Helpers (Internal API)
@@ -623,7 +623,8 @@ ASCIICHAT_API int mixer_process(mixer_t *mixer, float *output, int num_samples);
  * @ingroup audio
  */
 ASCIICHAT_API int mixer_process_excluding_source(mixer_t *mixer, float *output,
-                                   int num_samples, uint32_t exclude_client_id);
+                                                 int num_samples,
+                                                 uint32_t exclude_client_id);
 
 /** @} */
 
@@ -703,9 +704,9 @@ ASCIICHAT_API void compressor_init(compressor_t *comp, float sample_rate);
  *
  * @ingroup audio
  */
-ASCIICHAT_API void compressor_set_params(compressor_t *comp, float threshold_dB, float ratio,
-                           uint64_t attack_ns, uint64_t release_ns,
-                           float makeup_dB);
+ASCIICHAT_API void compressor_set_params(compressor_t *comp, float threshold_dB,
+                                         float ratio, uint64_t attack_ns,
+                                         uint64_t release_ns, float makeup_dB);
 
 /**
  * @brief Process a single sample through compressor
@@ -722,7 +723,8 @@ ASCIICHAT_API void compressor_set_params(compressor_t *comp, float threshold_dB,
  *
  * @ingroup audio
  */
-ASCIICHAT_API float compressor_process_sample(compressor_t *comp, float sidechain);
+ASCIICHAT_API float compressor_process_sample(compressor_t *comp,
+                                              float sidechain);
 
 /** @} */
 
@@ -746,7 +748,8 @@ ASCIICHAT_API float compressor_process_sample(compressor_t *comp, float sidechai
  * @return ASCIICHAT_OK on success, error code on failure
  * @ingroup audio
  */
-ASCIICHAT_API int ducking_init(ducking_t *duck, int num_sources, float sample_rate);
+ASCIICHAT_API int ducking_init(ducking_t *duck, int num_sources,
+                               float sample_rate);
 
 /**
  * @brief Free ducking system resources
@@ -773,8 +776,8 @@ ASCIICHAT_API void ducking_destroy(ducking_t *duck);
  * @ingroup audio
  */
 ASCIICHAT_API void ducking_set_params(ducking_t *duck, float threshold_dB,
-                        float leader_margin_dB, float atten_dB,
-                        uint64_t attack_ns, uint64_t release_ns);
+                                      float leader_margin_dB, float atten_dB,
+                                      uint64_t attack_ns, uint64_t release_ns);
 
 /**
  * @brief Process a frame of audio through ducking system
@@ -791,8 +794,8 @@ ASCIICHAT_API void ducking_set_params(ducking_t *duck, float threshold_dB,
  *
  * @ingroup audio
  */
-ASCIICHAT_API void ducking_process_frame(ducking_t *duck, float *envelopes, float *gains,
-                           int num_sources);
+ASCIICHAT_API void ducking_process_frame(ducking_t *duck, float *envelopes,
+                                         float *gains, int num_sources);
 
 /** @} */
 
@@ -828,8 +831,8 @@ ASCIICHAT_API void noise_gate_init(noise_gate_t *gate, float sample_rate);
  * @ingroup audio
  */
 ASCIICHAT_API void noise_gate_set_params(noise_gate_t *gate, float threshold,
-                           uint64_t attack_ns, uint64_t release_ns,
-                           float hysteresis);
+                                         uint64_t attack_ns,
+                                         uint64_t release_ns, float hysteresis);
 
 /**
  * @brief Process a single sample through noise gate
@@ -846,7 +849,7 @@ ASCIICHAT_API void noise_gate_set_params(noise_gate_t *gate, float threshold,
  * @ingroup audio
  */
 ASCIICHAT_API float noise_gate_process_sample(noise_gate_t *gate, float input,
-                                float peak_amplitude);
+                                              float peak_amplitude);
 
 /**
  * @brief Process a buffer of samples through noise gate
@@ -861,7 +864,7 @@ ASCIICHAT_API float noise_gate_process_sample(noise_gate_t *gate, float input,
  * @ingroup audio
  */
 ASCIICHAT_API void noise_gate_process_buffer(noise_gate_t *gate, float *buffer,
-                               int num_samples);
+                                             int num_samples);
 
 /**
  * @brief Check if noise gate is currently open
@@ -893,8 +896,8 @@ ASCIICHAT_API bool noise_gate_is_open(const noise_gate_t *gate);
  *
  * @ingroup audio
  */
-ASCIICHAT_API void highpass_filter_init(highpass_filter_t *filter, float cutoff_hz,
-                          float sample_rate);
+ASCIICHAT_API void highpass_filter_init(highpass_filter_t *filter,
+                                        float cutoff_hz, float sample_rate);
 
 /**
  * @brief Reset high-pass filter state
@@ -918,7 +921,8 @@ ASCIICHAT_API void highpass_filter_reset(highpass_filter_t *filter);
  *
  * @ingroup audio
  */
-ASCIICHAT_API float highpass_filter_process_sample(highpass_filter_t *filter, float input);
+ASCIICHAT_API float highpass_filter_process_sample(highpass_filter_t *filter,
+                                                   float input);
 
 /**
  * @brief Process a buffer of samples through high-pass filter
@@ -931,8 +935,9 @@ ASCIICHAT_API float highpass_filter_process_sample(highpass_filter_t *filter, fl
  *
  * @ingroup audio
  */
-ASCIICHAT_API void highpass_filter_process_buffer(highpass_filter_t *filter, float *buffer,
-                                    int num_samples);
+ASCIICHAT_API void highpass_filter_process_buffer(highpass_filter_t *filter,
+                                                  float *buffer,
+                                                  int num_samples);
 
 /** @} */
 
@@ -953,8 +958,8 @@ ASCIICHAT_API void highpass_filter_process_buffer(highpass_filter_t *filter, flo
  *
  * @ingroup audio
  */
-ASCIICHAT_API void lowpass_filter_init(lowpass_filter_t *filter, float cutoff_hz,
-                         float sample_rate);
+ASCIICHAT_API void lowpass_filter_init(lowpass_filter_t *filter,
+                                       float cutoff_hz, float sample_rate);
 
 /**
  * @brief Reset low-pass filter state
@@ -977,7 +982,8 @@ ASCIICHAT_API void lowpass_filter_reset(lowpass_filter_t *filter);
  *
  * @ingroup audio
  */
-ASCIICHAT_API float lowpass_filter_process_sample(lowpass_filter_t *filter, float input);
+ASCIICHAT_API float lowpass_filter_process_sample(lowpass_filter_t *filter,
+                                                  float input);
 
 /**
  * @brief Process a buffer of samples through low-pass filter
@@ -989,8 +995,9 @@ ASCIICHAT_API float lowpass_filter_process_sample(lowpass_filter_t *filter, floa
  *
  * @ingroup audio
  */
-ASCIICHAT_API void lowpass_filter_process_buffer(lowpass_filter_t *filter, float *buffer,
-                                   int num_samples);
+ASCIICHAT_API void lowpass_filter_process_buffer(lowpass_filter_t *filter,
+                                                 float *buffer,
+                                                 int num_samples);
 
 /** @} */
 
@@ -1045,7 +1052,8 @@ ASCIICHAT_API float int16_to_float(int16_t sample);
  *
  * @ingroup audio
  */
-ASCIICHAT_API void buffer_float_to_int16(const float *src, int16_t *dst, int count);
+ASCIICHAT_API void buffer_float_to_int16(const float *src, int16_t *dst,
+                                         int count);
 
 /**
  * @brief Convert int16 buffer to float buffer
@@ -1057,7 +1065,8 @@ ASCIICHAT_API void buffer_float_to_int16(const float *src, int16_t *dst, int cou
  *
  * @ingroup audio
  */
-ASCIICHAT_API void buffer_int16_to_float(const int16_t *src, float *dst, int count);
+ASCIICHAT_API void buffer_int16_to_float(const int16_t *src, float *dst,
+                                         int count);
 
 /**
  * @brief Find peak absolute value in buffer
@@ -1097,7 +1106,8 @@ ASCIICHAT_API void apply_gain_buffer(float *buffer, int count, float gain);
  *
  * @ingroup audio
  */
-ASCIICHAT_API void fade_buffer(float *buffer, int count, float start_gain, float end_gain);
+ASCIICHAT_API void fade_buffer(float *buffer, int count, float start_gain,
+                               float end_gain);
 
 /**
  * @brief Apply smoothstep fade to buffer in-place
@@ -1123,7 +1133,8 @@ ASCIICHAT_API void fade_buffer_smooth(float *buffer, int count, bool fade_in);
  *
  * @ingroup audio
  */
-ASCIICHAT_API void copy_buffer_with_gain(const float *src, float *dst, int count, float gain);
+ASCIICHAT_API void copy_buffer_with_gain(const float *src, float *dst,
+                                         int count, float gain);
 
 /** @} */
 
@@ -1168,8 +1179,8 @@ ASCIICHAT_API float soft_clip(float sample, float threshold, float steepness);
  *
  * @ingroup audio
  */
-ASCIICHAT_API void soft_clip_buffer(float *buffer, int num_samples, float threshold,
-                      float steepness);
+ASCIICHAT_API void soft_clip_buffer(float *buffer, int num_samples,
+                                    float threshold, float steepness);
 
 /** @} */
 

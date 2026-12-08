@@ -175,8 +175,9 @@ ASCIICHAT_API int utf8_display_width_n(const char *str, size_t max_bytes);
  * terminal-specific emoji shaping. A zero-column limit may include leading
  * zero-width tokens.
  */
-ASCIICHAT_API size_t utf8_prefix_bytes_for_width(const char *str, size_t max_bytes,
-                                   int max_width);
+ASCIICHAT_API size_t utf8_prefix_bytes_for_width(const char *str,
+                                                 size_t max_bytes,
+                                                 int max_width);
 
 /**
  * @brief Return whether terminal output should use UTF-8 according to --utf8.
@@ -322,8 +323,9 @@ ASCIICHAT_API size_t utf8_char_count(const char *str);
  *
  * @ingroup util
  */
-ASCIICHAT_API size_t utf8_to_codepoints(const char *str, uint32_t *out_codepoints,
-                          size_t max_codepoints);
+ASCIICHAT_API size_t utf8_to_codepoints(const char *str,
+                                        uint32_t *out_codepoints,
+                                        size_t max_codepoints);
 
 /**
  * @brief Get byte length of next UTF-8 character
@@ -391,7 +393,8 @@ ASCIICHAT_API int utf8_next_char_bytes(const char *str, size_t max_bytes);
  *
  * @ingroup util
  */
-ASCIICHAT_API const char *utf8_strcasestr(const char *haystack, const char *needle);
+ASCIICHAT_API const char *utf8_strcasestr(const char *haystack,
+                                          const char *needle);
 
 /**
  * @brief Write UTF-8 string to file with ASCII lowercase conversion

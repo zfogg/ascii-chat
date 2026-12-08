@@ -196,8 +196,8 @@ typedef struct {
  * @param config Connection configuration
  * @return ASCIICHAT_OK on success, error code on failure
  */
-ASCIICHAT_API asciichat_error_t acds_client_connect(acds_client_t *client,
-                                      const acds_client_config_t *config);
+ASCIICHAT_API asciichat_error_t
+acds_client_connect(acds_client_t *client, const acds_client_config_t *config);
 
 /**
  * @brief Disconnect from ACDS server
@@ -260,10 +260,9 @@ typedef struct {
  * @param result Session creation result (output)
  * @return ASCIICHAT_OK on success, error code on failure
  */
-ASCIICHAT_API asciichat_error_t
-acds_session_create(acds_client_t *client,
-                    const acds_session_create_params_t *params,
-                    acds_session_create_result_t *result);
+ASCIICHAT_API asciichat_error_t acds_session_create(
+    acds_client_t *client, const acds_session_create_params_t *params,
+    acds_session_create_result_t *result);
 
 /**
  * @brief Session lookup result
@@ -299,9 +298,9 @@ typedef struct {
  * @param result Lookup result (output)
  * @return ASCIICHAT_OK on success, error code on failure
  */
-ASCIICHAT_API asciichat_error_t acds_session_lookup(acds_client_t *client,
-                                      const char *session_string,
-                                      acds_session_lookup_result_t *result);
+ASCIICHAT_API asciichat_error_t
+acds_session_lookup(acds_client_t *client, const char *session_string,
+                    acds_session_lookup_result_t *result);
 
 /**
  * @brief Session join parameters
@@ -348,9 +347,9 @@ typedef struct {
  * @param result Join result (output)
  * @return ASCIICHAT_OK on success, error code on failure
  */
-ASCIICHAT_API asciichat_error_t acds_session_join(acds_client_t *client,
-                                    const acds_session_join_params_t *params,
-                                    acds_session_join_result_t *result);
+ASCIICHAT_API asciichat_error_t acds_session_join(
+    acds_client_t *client, const acds_session_join_params_t *params,
+    acds_session_join_result_t *result);
 
 // ============================================================================
 // Cryptographic Signature Helpers
@@ -402,10 +401,9 @@ ASCIICHAT_API asciichat_error_t acds_verify_session_create(
  * @param signature_out Output buffer for signature (64 bytes)
  * @return ASCIICHAT_OK on success, error code on failure
  */
-ASCIICHAT_API asciichat_error_t
-acds_sign_session_join(const uint8_t identity_seckey[ED25519_PRIVATE_KEY_SIZE],
-                       uint64_t timestamp, const char *session_string,
-                       uint8_t signature_out[ED25519_SIGNATURE_SIZE]);
+ASCIICHAT_API asciichat_error_t acds_sign_session_join(
+    const uint8_t identity_seckey[ED25519_PRIVATE_KEY_SIZE], uint64_t timestamp,
+    const char *session_string, uint8_t signature_out[ED25519_SIGNATURE_SIZE]);
 
 /**
  * @brief Verify SESSION_JOIN signature
@@ -433,7 +431,8 @@ acds_verify_session_join(const uint8_t identity_pubkey[ED25519_PUBLIC_KEY_SIZE],
  * @param window_seconds Acceptable age window (e.g., 300 for 5 minutes)
  * @return true if timestamp is valid, false if too old or in the future
  */
-ASCIICHAT_API bool acds_validate_timestamp(uint64_t timestamp_ms, uint32_t window_seconds);
+ASCIICHAT_API bool acds_validate_timestamp(uint64_t timestamp_ms,
+                                           uint32_t window_seconds);
 
 // ============================================================================
 // Helper Functions
@@ -449,20 +448,19 @@ ASCIICHAT_API bool acds_validate_timestamp(uint64_t timestamp_ms, uint32_t windo
  *
  * @param config Configuration to initialize
  */
-ASCIICHAT_API void acds_client_config_init_defaults(acds_client_config_t *config);
+ASCIICHAT_API void
+acds_client_config_init_defaults(acds_client_config_t *config);
 
 /** @ingroup acds_client */
 #define ACDS_TRANSPORT_METADATA_MAX 521
 /* ACQT v1 is optional. An absent extension decodes to no advertised endpoints.
  */
-ASCIICHAT_API asciichat_error_t acds_transport_metadata_encode(uint16_t quic_port,
-                                                 const char *url, void *output,
-                                                 size_t capacity,
-                                                 size_t *length);
-ASCIICHAT_API asciichat_error_t acds_transport_metadata_decode(const void *bytes,
-                                                 size_t length,
-                                                 uint16_t *quic_port, char *url,
-                                                 size_t capacity);
+ASCIICHAT_API asciichat_error_t
+acds_transport_metadata_encode(uint16_t quic_port, const char *url,
+                               void *output, size_t capacity, size_t *length);
+ASCIICHAT_API asciichat_error_t
+acds_transport_metadata_decode(const void *bytes, size_t length,
+                               uint16_t *quic_port, char *url, size_t capacity);
 
 #ifdef __cplusplus
 }
