@@ -62,7 +62,8 @@
  * Align each hypothesis using the text and timing of up to three previously
  * committed words. Require more matching words when their timing shifts farther.
  * Append the longest complete prefix confirmed by two successive passes with
- * fresh audio.
+ * fresh audio. In automatic language mode, reuse the language once two
+ * decoding passes agree. Detect again after a speech pause.
  * Use script-appropriate text boundaries where
  * spaces do not delimit words. Keep published words stable. A short pause or
  * EOF triggers a final pass to settle the pending tail. Voice activity

@@ -1,6 +1,10 @@
 include(FetchContent)
 include("${CMAKE_CURRENT_LIST_DIR}/WhisperX86.cmake")
 
+set(_whisper_audio_patch
+    "${CMAKE_CURRENT_LIST_DIR}/../patches/WhisperAudioContext.cmake")
+file(SHA256 "${_whisper_audio_patch}" _whisper_audio_patch_hash)
+
 # The native CLI and standalone browser worker use the same engine revision.
 fetchcontent_declare(
   ascii_chat_whisper
@@ -8,6 +12,10 @@ fetchcontent_declare(
     https://codeload.github.com/ggml-org/whisper.cpp/tar.gz/96ec4d9823e9d0211944172da35f9f29134af990
   URL_HASH
     SHA256=4d46e659151f31535b3947e322a58b0c604d3cbe93dfb284294e989a19d25ad7
+  PATCH_COMMAND
+    "${CMAKE_COMMAND}" "-DWHISPER_SOURCE_DIR=<SOURCE_DIR>"
+    "-DWHISPER_PATCH_HASH=${_whisper_audio_patch_hash}" -P
+    "${_whisper_audio_patch}"
   EXCLUDE_FROM_ALL)
 
 function(asciichat_add_bundled_whisper)

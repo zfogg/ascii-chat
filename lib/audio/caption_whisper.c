@@ -215,9 +215,25 @@ int caption_whisper_decode(struct whisper_context *model, const float *samples,
 int caption_whisper_decode_live(struct whisper_context *model,
                                 const float *samples, size_t count,
                                 uint64_t start_ms, const char *language,
-                                int threads, bool (*abort)(void *),
-                                void *abort_context,
+                                caption_language_state_t *detection,
+                                bool first_pass, int threads,
+                                bool (*abort)(void *), void *abort_context,
                                 caption_unit_t units[CAPTION_MAX_UNITS]) {
-  return decode(model, samples, count, start_ms, language, threads, true, abort,
-                abort_context, units);
+  if (first_pass)
+    *detection = (caption_language_state_t){.candidate = -1};
+  const bool automatic =
+      !language || !language[0] || strcmp(language, "auto") == 0;
+  const char *resolved = automatic && detection->confirmed
+                             ? whisper_lang_str(detection->candidate)
+                             : language;
+  const int decoded = decode(model, samples, count, start_ms, resolved, threads,
+                             true, abort, abort_context, units);
+  if (automatic && !detection->confirmed && decoded > 0) {
+    const int detected = whisper_full_lang_id(model);
+    if (detected >= 0) {
+      detection->confirmed = detection->candidate == detected;
+      detection->candidate = detected;
+    }
+  }
+  return decoded;
 }

@@ -49,6 +49,7 @@ typedef struct {
 typedef struct {
   struct whisper_context *model;
   uint64_t generation;
+  caption_language_state_t detection;
 } caption_inference_t;
 
 static native_caption_worker_t worker;
@@ -67,15 +68,15 @@ static bool caption_cancelled(void *context) {
 }
 
 static int decode_caption(void *context, const float *samples, size_t count,
-                          uint64_t start_ms,
+                          uint64_t start_ms, bool first_pass,
                           caption_unit_t units[CAPTION_MAX_UNITS]) {
   caption_inference_t *inference = context;
   if (caption_cancelled(context))
     return -1;
   // Leave CPU time for audio and rendering while inference is running.
-  return caption_whisper_decode_live(inference->model, samples, count, start_ms,
-                                     worker.language, 2, caption_cancelled,
-                                     context, units);
+  return caption_whisper_decode_live(
+      inference->model, samples, count, start_ms, worker.language,
+      &inference->detection, first_pass, 2, caption_cancelled, context, units);
 }
 
 static void publish_captions(void *context, const caption_unit_t *units,

@@ -20,6 +20,7 @@ extern "C" {
 /** Decode contiguous mono PCM into chronological units on the source clock. */
 typedef int (*caption_decode_fn)(void *context, const float *samples,
                                  size_t count, uint64_t start_ms,
+                                 bool first_pass,
                                  caption_unit_t units[CAPTION_MAX_UNITS]);
 /** Receive new stable units. The input expires when the callback returns. */
 typedef void (*caption_publish_fn)(void *context, const caption_unit_t *units,
@@ -39,6 +40,7 @@ typedef struct {
   uint64_t last_speech;
   uint64_t next_decode;
   bool speaking;
+  bool utterance_decoded;
 } caption_stream_t;
 
 /** Discard pending work and start a new source timeline. */

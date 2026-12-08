@@ -130,7 +130,7 @@ if(USE_MUSL)
   set(BZIP2_LIBRARY "${BZIP2_PREFIX}/lib/libbz2.a")
   set(BZIP2_INCLUDE_DIR "${BZIP2_PREFIX}/include")
 
-  if(NOT EXISTS "${BZIP2_LIBRARY}")
+  if(NOT EXISTS "${BZIP2_LIBRARY}" OR NOT EXISTS "${BZIP2_INCLUDE_DIR}/bzlib.h")
     externalproject_add(
       asciichat-bzip2-musl
       URL https://www.sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz
@@ -148,7 +148,7 @@ if(USE_MUSL)
       INSTALL_COMMAND
         bash -c
         "mkdir -p ${BZIP2_PREFIX}/lib ${BZIP2_PREFIX}/include && cp <SOURCE_DIR>/bzlib.h ${BZIP2_PREFIX}/include/ && cp <SOURCE_DIR>/libbz2.a ${BZIP2_PREFIX}/lib/"
-      BUILD_BYPRODUCTS ${BZIP2_LIBRARY}
+      INSTALL_BYPRODUCTS "${BZIP2_LIBRARY}" "${BZIP2_INCLUDE_DIR}/bzlib.h"
       LOG_BUILD TRUE
       LOG_INSTALL TRUE
       LOG_OUTPUT_ON_FAILURE TRUE)
@@ -168,6 +168,7 @@ if(USE_MUSL)
       PROPERTIES
         IMPORTED_LOCATION "${BZIP2_LIBRARY}" INTERFACE_INCLUDE_DIRECTORIES
         "${BZIP2_INCLUDE_DIR}")
+    add_dependencies(BZip2::BZip2 asciichat-bzip2-musl)
   endif()
   if(NOT TARGET asciichat-bzip2)
     add_library(asciichat-bzip2 INTERFACE)

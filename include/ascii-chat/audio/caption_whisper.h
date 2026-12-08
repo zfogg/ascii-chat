@@ -13,6 +13,11 @@ extern "C" {
 
 struct whisper_context;
 
+typedef struct {
+  int candidate;
+  bool confirmed;
+} caption_language_state_t;
+
 /** Prevent upstream diagnostics from writing into the terminal presenter. */
 void caption_whisper_suppress_console_logging(void);
 
@@ -33,8 +38,9 @@ int caption_whisper_decode(struct whisper_context *model, const float *samples,
 int caption_whisper_decode_live(struct whisper_context *model,
                                 const float *samples, size_t count,
                                 uint64_t start_ms, const char *language,
-                                int threads, bool (*abort)(void *),
-                                void *abort_context,
+                                caption_language_state_t *detection,
+                                bool first_pass, int threads,
+                                bool (*abort)(void *), void *abort_context,
                                 caption_unit_t units[CAPTION_MAX_UNITS]);
 
 #ifdef __cplusplus

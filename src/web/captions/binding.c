@@ -11,16 +11,19 @@
 static struct whisper_context *model;
 static caption_stream_t stream;
 static char language[32];
+static caption_language_state_t detection;
 static char text[CAPTION_TEXT_BYTES];
 static size_t text_length;
 static unsigned revision;
 static int threads;
 
 static int decode(void *unused, const float *pcm, size_t count,
-                  uint64_t start_ms, caption_unit_t units[CAPTION_MAX_UNITS]) {
+                  uint64_t start_ms, bool first_pass,
+                  caption_unit_t units[CAPTION_MAX_UNITS]) {
   (void)unused;
   return caption_whisper_decode_live(model, pcm, count, start_ms, language,
-                                     threads, NULL, NULL, units);
+                                     &detection, first_pass, threads, NULL,
+                                     NULL, units);
 }
 
 static void publish(void *unused, const caption_unit_t *units, size_t count) {

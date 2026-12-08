@@ -32,10 +32,12 @@ static void caption_stream_decode(caption_stream_t *stream,
   memcpy(stream->input, stream->ring + offset, first * sizeof(float));
   memcpy(stream->input + first, stream->ring, (count - first) * sizeof(float));
 
-  int decoded = decode(context, stream->input, count,
-                       source_time_ms(stream, start), stream->units);
+  int decoded =
+      decode(context, stream->input, count, source_time_ms(stream, start),
+             !stream->utterance_decoded, stream->units);
   if (decoded < 0 || decoded > CAPTION_MAX_UNITS)
     return;
+  stream->utterance_decoded = true;
   caption_range_t committed = caption_agreement_update(
       &stream->agreement, stream->units, (size_t)decoded,
       source_time_ms(stream, stream->samples_seen), final);
@@ -52,6 +54,7 @@ void caption_stream_reset(caption_stream_t *stream, uint64_t start_ms) {
   stream->last_speech = 0;
   stream->next_decode = 0;
   stream->speaking = false;
+  stream->utterance_decoded = false;
 }
 
 void caption_stream_finish(caption_stream_t *stream, caption_decode_fn decode,
@@ -87,6 +90,7 @@ void caption_stream_feed(caption_stream_t *stream,
                                                    : CAPTION_PREROLL_SAMPLES);
       stream->next_decode = frame_start + CAPTION_FIRST_DECODE_SAMPLES;
       stream->speaking = true;
+      stream->utterance_decoded = false;
     }
   }
   if (!stream->speaking)
