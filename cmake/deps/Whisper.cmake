@@ -25,4 +25,20 @@ function(asciichat_add_bundled_whisper)
   set(GGML_FMA OFF)
   set(GGML_F16C OFF)
   fetchcontent_makeavailable(ascii_chat_whisper)
+
+  # Unoptimized inference falls too far behind real-time audio, even with
+  # the tiny model. Keep the CLI debuggable while optimizing this dependency.
+  if(CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"
+     OR CMAKE_C_COMPILER_ID STREQUAL "MSVC")
+    set(_debug_optimization /O2)
+  elseif(CMAKE_C_COMPILER_ID MATCHES "Clang|GNU")
+    set(_debug_optimization -O2)
+  endif()
+  if(_debug_optimization)
+    foreach(_target IN ITEMS whisper ggml ggml-base ggml-cpu)
+      target_compile_options(
+        ${_target}
+        PRIVATE "$<$<CONFIG:Debug,Dev>:${_debug_optimization}>")
+    endforeach()
+  endif()
 endfunction()
