@@ -56,6 +56,7 @@ def test_caption_overlay_preserves_margins_and_handles_resize(
             "--splash-screen=false",
             "--file",
             str(video),
+            "--loop=true",
             "--no-audio-playback",
             "--captions",
             "--caption-language",
@@ -83,15 +84,16 @@ def test_caption_overlay_preserves_margins_and_handles_resize(
         first_letter = terminal.screen.display[30].index(marker)
         assert terminal.screen.buffer[30][first_letter].fg in ("white", "brightwhite")
 
+        terminal.write(" ")
         terminal.resize(32, 23)
         terminal.expect(
-            lambda screen: "Terminal too small" in screen,
+            lambda screen: "Terminal too small" in screen and "23x32" in screen,
             "caption minimum width",
             timeout=8,
         )
         terminal.resize(9, 100)
         terminal.expect(
-            lambda screen: "Terminal too small" in screen,
+            lambda screen: "Terminal too small" in screen and "100x9" in screen,
             "caption minimum height",
             timeout=8,
         )

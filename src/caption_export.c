@@ -234,8 +234,8 @@ asciichat_error_t caption_export_preflight(const char *video_path,
     size = safe_snprintf(sidecar, capacity, "%s", requested_path);
   } else {
     const char *ext = strrchr(video_path, '.');
-    size = safe_snprintf(sidecar, capacity, "%.*s.srt",
-                         (int)(ext - video_path), video_path);
+    size = safe_snprintf(sidecar, capacity, "%.*s.srt", (int)(ext - video_path),
+                         video_path);
   }
   if (size < 0 || (size_t)size >= capacity)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Subtitle output path is too long");

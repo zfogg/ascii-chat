@@ -530,14 +530,13 @@ const char *update_check_get_aur_helper(void) {
     const char *paru[] = {"paru", "--version", NULL};
     const char *yay[] = {"yay", "--version", NULL};
     char output[NETWORK_UPDATE_CHECKER_LINE_SHORT_BUFFER_SIZE];
-    helper =
-        platform_execute_subprocess("paru", paru, output, sizeof(output), NULL,
-                                    NULL) == 0
-            ? 1
-        : platform_execute_subprocess("yay", yay, output, sizeof(output), NULL,
-                                      NULL) == 0
-            ? 2
-            : -1;
+    helper = platform_execute_subprocess("paru", paru, output, sizeof(output),
+                                         NULL, NULL) == 0
+                 ? 1
+             : platform_execute_subprocess("yay", yay, output, sizeof(output),
+                                           NULL, NULL) == 0
+                 ? 2
+                 : -1;
     atomic_store_int(&cached_helper, helper);
   }
   return helper == 1 ? "paru" : helper == 2 ? "yay" : NULL;

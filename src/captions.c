@@ -57,13 +57,15 @@ static static_mutex_t snapshot_mutex = STATIC_MUTEX_INIT;
 
 static int model_cancelled(void *unused) {
   (void)unused;
-  return !atomic_load_bool(&worker.enabled) || atomic_load_bool(&worker.stopping) ||
+  return !atomic_load_bool(&worker.enabled) ||
+         atomic_load_bool(&worker.stopping) ||
          atomic_load_bool(&worker.media_track);
 }
 
 static bool caption_cancelled(void *context) {
   caption_inference_t *inference = context;
-  return !atomic_load_bool(&worker.enabled) || atomic_load_bool(&worker.stopping) ||
+  return !atomic_load_bool(&worker.enabled) ||
+         atomic_load_bool(&worker.stopping) ||
          inference->generation != atomic_load_u64(&worker.generation);
 }
 
@@ -124,7 +126,8 @@ static caption_work_t worker_next(bool model_ready, float *block,
   const bool prepare_early = !model_ready && worker.prepare_before_audio;
   mutex_lock(&worker.mutex);
   while (!atomic_load_bool(&worker.stopping) &&
-         (!atomic_load_bool(&worker.enabled) || atomic_load_bool(&worker.media_track) ||
+         (!atomic_load_bool(&worker.enabled) ||
+          atomic_load_bool(&worker.media_track) ||
           (!prepare_early && !worker.finish_pending &&
            worker.count < SOURCE_FRAME_SAMPLES)))
     cond_wait(&worker.changed, &worker.mutex);
@@ -412,7 +415,8 @@ void native_captions_submit(const float *samples, size_t count) {
     atomic_fetch_add_u64(&worker.missing_samples, missed);
     return;
   }
-  if (!atomic_load_bool(&worker.enabled) || atomic_load_bool(&worker.media_track))
+  if (!atomic_load_bool(&worker.enabled) ||
+      atomic_load_bool(&worker.media_track))
     goto unlock;
   const size_t missing = atomic_exchange_u64(&worker.missing_samples, 0);
   const bool clipped = count > SOURCE_QUEUE_SAMPLES;
@@ -450,7 +454,8 @@ void native_captions_finish(void) {
   if (!atomic_load_bool(&worker.ready))
     return;
   mutex_lock(&worker.mutex);
-  if (atomic_load_bool(&worker.enabled) && !atomic_load_bool(&worker.media_track)) {
+  if (atomic_load_bool(&worker.enabled) &&
+      !atomic_load_bool(&worker.media_track)) {
     worker.finish_pending = true;
     cond_signal(&worker.changed);
   }
@@ -458,7 +463,8 @@ void native_captions_finish(void) {
 }
 
 bool native_captions_snapshot(char *buffer, size_t capacity) {
-  if (!capacity || !atomic_load_bool(&worker.ready) || !atomic_load_bool(&worker.enabled))
+  if (!capacity || !atomic_load_bool(&worker.ready) ||
+      !atomic_load_bool(&worker.enabled))
     return false;
   static_mutex_lock_named(&snapshot_mutex, "captions snapshot");
   const bool available =
@@ -466,8 +472,8 @@ bool native_captions_snapshot(char *buffer, size_t capacity) {
   if (available) {
     SAFE_STRNCPY(buffer,
                  atomic_load_bool(&worker.media_track) ? worker.media_text
-                 : worker.text[0]                 ? worker.text
-                                                  : "Captions: listening",
+                 : worker.text[0]                      ? worker.text
+                                                       : "Captions: listening",
                  capacity);
   }
   static_mutex_unlock(&snapshot_mutex);

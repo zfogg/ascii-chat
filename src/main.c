@@ -1373,9 +1373,9 @@ static int run_application(int argc, char *argv[]) {
   char caption_language[sizeof(opts->caption_language)];
   char caption_sidecar[PLATFORM_MAX_PATH_LENGTH];
   if (export_captions) {
-    asciichat_error_t check = caption_export_preflight(
-        opts->render_file, opts->render_captions, caption_sidecar,
-        sizeof(caption_sidecar));
+    asciichat_error_t check =
+        caption_export_preflight(opts->render_file, opts->render_captions,
+                                 caption_sidecar, sizeof(caption_sidecar));
     if (check != ASCIICHAT_OK) {
       LOG_ERRNO_IF_SET("Cannot prepare subtitle export");
       return check;

@@ -751,9 +751,9 @@ static asciichat_error_t encoder_open_output(ffmpeg_encoder_t *enc,
       }
       uint8_t *buffer = av_malloc(FFMPEG_STDOUT_AVIO_BUFFER_SIZE);
       if (buffer && enc->stdout_stream)
-        enc->fmt_ctx->pb = avio_alloc_context(
-            buffer, FFMPEG_STDOUT_AVIO_BUFFER_SIZE, 1, enc, NULL,
-            encoder_stdout_write, NULL);
+        enc->fmt_ctx->pb =
+            avio_alloc_context(buffer, FFMPEG_STDOUT_AVIO_BUFFER_SIZE, 1, enc,
+                               NULL, encoder_stdout_write, NULL);
       if (!enc->fmt_ctx->pb) {
         av_free(buffer);
         if (enc->stdout_stream) {

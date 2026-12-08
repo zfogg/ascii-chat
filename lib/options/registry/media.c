@@ -120,7 +120,7 @@ static bool parse_render_captions(const char *arg, void *field, char **error) {
     return false;
   }
   SAFE_STRNCPY(opts->render_captions, arg ? arg : "",
-              sizeof(opts->render_captions));
+               sizeof(opts->render_captions));
   opts->render_captions_enabled = true;
   return true;
 }

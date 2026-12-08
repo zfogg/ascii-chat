@@ -84,8 +84,9 @@ if(BUILD_EXECUTABLES)
       "${CMAKE_CURRENT_SOURCE_DIR}/caption_model.c"
       "${CMAKE_CURRENT_SOURCE_DIR}/caption_export.c"
       "${PROJECT_SOURCE_DIR}/lib/audio/caption_whisper.c")
-  target_link_libraries(ascii-chat PRIVATE whisper asciichat-utf8proc
-                                           asciichat-libuv)
+  target_link_libraries(
+    ascii-chat
+    PRIVATE whisper asciichat-utf8proc asciichat-libuv)
 
   # Prefer the distribution ABI for system shared libraries at build/run time.
   # Homebrew may appear in the global prefix path, but its libuv can require a
