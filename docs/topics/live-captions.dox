@@ -172,7 +172,10 @@
  * memory. It uses up to three inference threads, based on the number of
  * logical CPU cores reported by the browser.
  *
- * The browser puts captions in an on-screen overlay. Timed sidecar export
+ * The browser puts captions in an on-screen overlay. Enable Captions in
+ * Settings. Client and Discovery caption incoming call audio even with
+ * local speakers muted. Mirror can caption the selected microphone, an
+ * uploaded video, or a screen share that includes audio. Timed sidecar export
  * is available through the native CLI. Native yt-dlp extraction uses a
  * separate input adapter from the browser's media pipeline.
  *

@@ -1,4 +1,49 @@
-import { useEffect } from "react";
+import { useEffect, useId } from "react";
+import { Tooltip } from "./Tooltip";
+
+export interface CaptionSettingsProps {
+  enabled: boolean;
+  toggle: () => void;
+  locale: string;
+  language: string;
+  setLanguage: (language: string) => void;
+}
+
+export function CaptionSettings({ enabled, toggle, locale, language, setLanguage }: CaptionSettingsProps) {
+  const tooltipId = useId();
+  return (
+    <div className="flex-1 min-w-[200px] flex items-center gap-2">
+      <Tooltip text="Use AI to automatically generate captions from the audio" id={tooltipId} showOnFocus>
+        <button
+          type="button"
+          aria-describedby={tooltipId}
+          aria-keyshortcuts="T"
+          aria-pressed={enabled}
+          onClick={toggle}
+          className={`w-full px-4 py-2 border rounded text-sm font-medium transition-colors ${
+            enabled
+              ? "border-transparent bg-terminal-2 text-terminal-bg hover:bg-terminal-10"
+              : "bg-terminal-bg text-terminal-fg border-terminal-8 hover:border-terminal-fg"
+          }`}
+        >
+          Captions
+        </button>
+      </Tooltip>
+      {locale !== "auto" && (
+        <select
+          aria-label="Caption language"
+          className="rounded border border-terminal-8 bg-terminal-0 px-2 py-1 text-sm"
+          value={language}
+          disabled={enabled}
+          onChange={(event) => setLanguage(event.target.value)}
+        >
+          <option value={locale}>Browser language ({locale})</option>
+          <option value="auto">Detect language</option>
+        </select>
+      )}
+    </div>
+  );
+}
 
 interface CaptionControlsProps {
   enabled: boolean;
@@ -6,9 +51,6 @@ interface CaptionControlsProps {
   text: string;
   toggle: () => void;
   available: boolean;
-  locale: string;
-  language: string;
-  setLanguage: (language: string) => void;
 }
 
 export function CaptionControls({
@@ -17,9 +59,6 @@ export function CaptionControls({
   text,
   toggle,
   available,
-  locale,
-  language,
-  setLanguage,
 }: CaptionControlsProps) {
   useEffect(() => {
     if (!available) return;
@@ -37,36 +76,10 @@ export function CaptionControls({
     return () => document.removeEventListener("keydown", handle);
   }, [available, toggle]);
 
+  if (!enabled && !status) return null;
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-terminal-8 px-4 py-2">
-      <button
-        type="button"
-        className="rounded border border-terminal-8 px-3 py-1 disabled:opacity-50"
-        aria-label="Live captions"
-        aria-keyshortcuts="T"
-        aria-pressed={enabled}
-        disabled={!available}
-        onClick={toggle}
-      >
-        Captions
-      </button>
-      {available && locale !== "auto" && (
-        <select
-          aria-label="Caption language"
-          className="rounded border border-terminal-8 bg-terminal-0 px-2 py-1"
-          value={language}
-          disabled={enabled}
-          onChange={(event) => setLanguage(event.target.value)}
-        >
-          <option value={locale}>Browser language ({locale})</option>
-          <option value="auto">Detect language</option>
-        </select>
-      )}
-      {(enabled || status) && (
-        <p role="status" dir="auto" className="min-w-0 flex-1 break-words">
-          {enabled && text ? text : status}
-        </p>
-      )}
-    </div>
+    <p role="status" dir="auto" className="min-w-0 break-words border-t border-terminal-8 px-4 py-2">
+      {enabled && text ? text : status}
+    </p>
   );
 }

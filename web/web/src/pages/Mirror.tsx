@@ -300,6 +300,8 @@ export function MirrorPage() {
   }, [
     captionsEnabled,
     authoredCaptions,
+    mediaSource,
+    screenCapture.revision,
     fileActive,
     fileMedia.kind,
     fileMedia.revision,
@@ -503,7 +505,12 @@ export function MirrorPage() {
         url={`${SITES.WEB}/mirror`}
       />
       <PageLayout
-        captions={<CaptionControls {...captions} available={fileActive || microphoneEnabled} />}
+        captions={
+          <CaptionControls
+            {...captions}
+            available={(fileActive && fileMedia.kind === "video") || screenCapture.active || microphoneEnabled}
+          />
+        }
         loading={!wasmInitialized}
         loadingError={wasmError}
         videoRef={videoRef}
@@ -514,6 +521,7 @@ export function MirrorPage() {
             settingsPanel={
               <BinarySettings
                 cameraFps={cameraFps}
+                captions={captions}
                 config={contentSettings}
                 onChange={handleSettingsChange}
                 mode={AsciiChatMode.MIRROR}

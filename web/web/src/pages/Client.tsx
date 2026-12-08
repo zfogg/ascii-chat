@@ -1392,6 +1392,7 @@ export function ClientPage({
                 )}
                 <BinarySettings
                   cameraFps={cameraFps}
+                  captions={captions}
                   separateCameraFps
                   config={settings}
                   onChange={setSettings}

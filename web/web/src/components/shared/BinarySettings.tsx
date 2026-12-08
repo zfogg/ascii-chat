@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { useCameraFrameRate } from "../../hooks/useCameraFrameRate";
 import { AsciiChatMode, getOptionHelp } from "../../utils";
 import { DEFAULT_PALETTE_CHARS, PALETTE_INPUT_DEBOUNCE_MS } from "../../utils/defaultSettings";
+import { CaptionSettings, type CaptionSettingsProps } from "../CaptionControls";
 import { HelpIcon as DimensionHelp } from "../HelpIcon";
 import { LOCKED_SETTINGS_HELP } from "../lockedSettings";
 import { Tooltip } from "../Tooltip";
@@ -66,6 +67,7 @@ interface BinarySettingsProps {
   onContentFitChange?: (fit: "contain" | "cover") => void;
   cameraFps?: ReturnType<typeof useCameraFrameRate>;
   separateCameraFps?: boolean;
+  captions?: CaptionSettingsProps;
 }
 
 export function BinarySettings({
@@ -77,6 +79,7 @@ export function BinarySettings({
   onContentFitChange,
   cameraFps,
   separateCameraFps = false,
+  captions,
 }: BinarySettingsProps) {
   const dimensionsId = useId();
   const paletteInputId = useId();
@@ -746,6 +749,7 @@ export function BinarySettings({
               </button>
             </div>
           </Tooltip>
+          {captions && <CaptionSettings {...captions} />}
         </div>
       </div>
     </div>
