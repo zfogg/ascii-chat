@@ -1,10 +1,10 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators_all.hpp>
+#include <cstdlib>
 #include <iterator>
 #include <optional>
 #include <string>
 #include <stdint.h>
-#include <stdlib.h>
 
 #include <ascii-chat/tests/logging.h>
 #include <libplatform/system.h>
