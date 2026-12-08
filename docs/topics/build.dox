@@ -115,6 +115,9 @@
  * Do not reuse dependency artifacts across incompatible SDKs, architectures,
  * compilers, or musl/glibc configurations.
  *
+ * Gotel uses Sequel's C library. Native builds set `SEQUEL_BUILD_CXX=OFF`
+ * so Sequel's optional C++ facade adds no C++2d requirement.
+ *
  * On Windows, Clang AddressSanitizer uses dependencies linked against the
  * release DLL C runtime. `windows-debug` keeps those packages under
  * `.deps-cache/vcpkg-windows-asan` and builds the application in Debug mode.

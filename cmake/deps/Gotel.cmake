@@ -18,6 +18,8 @@ set(GOTEL_WITH_GRPC ON
     CACHE BOOL "Build native OTLP/gRPC telemetry transport" FORCE)
 set(GOTEL_UTF8PROC_TARGET utf8proc
     CACHE STRING "Use ascii-chat's utf8proc target" FORCE)
+# Gotel links Sequel's C target. Skip the optional facade's C++2d probe.
+set(SEQUEL_BUILD_CXX OFF CACHE BOOL "Build Sequel's C++ facade" FORCE)
 
 add_library(asciichat-gotel-pcre2 INTERFACE)
 target_link_libraries(asciichat-gotel-pcre2 INTERFACE asciichat-pcre2)
