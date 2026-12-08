@@ -1546,6 +1546,10 @@ void http_server_destroy(http_server_t **p) {
     return;
   http_server_t *s = *p;
   http_server_stop(s);
+  // The async handles keep the event loop alive from initialization onward.
+  // A server destroyed before start has no loop thread to close them.
+  if (!s->foreground_running && !uv_is_closing((uv_handle_t *)&s->stop_async))
+    stop_async_cb(&s->stop_async);
   while (uv_run(&s->loop, UV_RUN_NOWAIT) != 0)
     ;
   uv_loop_close(&s->loop);
