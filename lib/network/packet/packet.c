@@ -1228,7 +1228,11 @@ av_send_audio_opus_batch(socket_t sockfd, const uint8_t *opus_data,
   size_t header_size =
       16; // sample_rate (4), frame_duration (4), frame_count (4), reserved (4)
   size_t frame_sizes_bytes = (size_t)frame_count * sizeof(uint16_t);
-  size_t total_size = header_size + frame_sizes_bytes + opus_size;
+  size_t total_size;
+  if (checked_size_add(header_size + frame_sizes_bytes, opus_size,
+                       &total_size) != ASCIICHAT_OK ||
+      total_size > MAX_PACKET_SIZE)
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Opus batch exceeds the packet limit");
   void *packet_data = buffer_alloc(NULL, total_size);
   if (!packet_data) {
     return SET_ERRNO(
