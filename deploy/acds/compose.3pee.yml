@@ -11,6 +11,7 @@ services:
       XDG_CONFIG_HOME: /acds/config
       GNUPGHOME: /acds/gnupg
     ports:
+      - "127.0.0.1:27225:27225"
       - "127.0.0.1:27227:27227"
     volumes:
       - ./state:/acds

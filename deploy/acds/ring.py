@@ -12,6 +12,7 @@ from urllib.request import Request, urlopen
 
 CALL_ORIGIN = "https://web.ascii-chat.com"
 TAILNET_ACDS = "wss://3pee.egret-sunfish.ts.net/acds"
+NATIVE_ACDS = "3pee.egret-sunfish.ts.net:27225"
 
 
 def notify(session_name):
@@ -44,7 +45,7 @@ def notify(session_name):
             "token": token,
             "user": user,
             "title": "Video call from zfo.gg",
-            "message": f"Session: {session_name}\nascii-chat --discovery-service {TAILNET_ACDS} {session_name}",
+            "message": f"Session: {session_name}\nascii-chat --discovery-service {NATIVE_ACDS} {session_name}",
             "url": f"{CALL_ORIGIN}/discovery?{join}",
             "url_title": "Answer in ascii-chat",
         }).encode())
