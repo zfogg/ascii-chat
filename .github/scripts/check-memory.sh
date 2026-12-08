@@ -24,6 +24,7 @@ run_checked() {
   fi
   local -a command=("$@")
   if [[ $detector == valgrind ]]; then
+    : >"$logs/$name.valgrind.log"
     command=(valgrind --leak-check=full --show-leak-kinds=all
       --errors-for-leak-kinds=definite,possible --error-exitcode=97
       "--log-file=$logs/$name.valgrind.log" "${command[@]}")
@@ -81,16 +82,19 @@ fi
 # Exercise a real client/server session. Only the server needs a scheduled
 # SIGTERM, since the client exits after its snapshot.
 : >"$logs/server-app.log"
-run_checked server 40s "$binary" server 127.0.0.1 --port 27224 \
-  --websocket-port 27225 --status-screen=false --log-file "$logs/server-app.log" &
+export ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK=1
+run_checked server 40s "$binary" --no-check-update --log-file "$logs/server-app.log" \
+  server 127.0.0.1 --port 27224 --websocket-port 27225 --status-screen=false \
+  --password memory-ci-loopback &
 server_pid=$!
 client_started=false
 client_status=0
 for (( attempt = 0; attempt < 200; attempt++ )); do
   if grep -q 'Listening' "$logs/server-app.log" 2>/dev/null; then
     client_started=true
-    run_checked client 25s "$binary" client 127.0.0.1:27224 --test-pattern \
-      --audio=false --video-codec raw --snapshot --snapshot-delay=1 || client_status=$?
+    run_checked client 25s "$binary" --no-check-update client 127.0.0.1:27224 \
+      --password memory-ci-loopback --test-pattern --audio=false --video-codec raw \
+      --snapshot --snapshot-delay=1 || client_status=$?
     break
   fi
   if ! kill -0 "$server_pid" 2>/dev/null; then

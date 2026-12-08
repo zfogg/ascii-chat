@@ -105,9 +105,6 @@ jobs:
           cmake --preset default-clang -B build -DBUILD_WEB=ON -DBUILD_TESTING=OFF
           cmake --build build --target mirror-web client-web renderer-web crypto-web --parallel 4
 
-      - name: Build all web workspace packages
-        run: vp run build:web all
-
       - name: Stage regenerated website WASM bundle
         run: |
           node web/web/scripts/wasm-build.mjs --stage-release build/web "$RUNNER_TEMP/website-wasm"
@@ -119,6 +116,9 @@ jobs:
           name: website-wasm
           path: ${{ runner.temp }}/website-wasm/
           if-no-files-found: error
+
+      - name: Build all web workspace packages
+        run: vp run build:web all
 
       - name: Verify the rebuild hits the cache
         run: |

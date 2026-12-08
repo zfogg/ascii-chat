@@ -28,6 +28,7 @@ on:
       - "codecov.yml"
       - ".github/scripts/*coverage*.py"
       - ".github/scripts/*junit*.py"
+      - ".github/scripts/check-memory.sh"
       - ".github/actions/generate-coverage/**"
       - ".github/actions/publish-test-results/**"
   pull_request:
@@ -51,6 +52,7 @@ on:
       - "codecov.yml"
       - ".github/scripts/*coverage*.py"
       - ".github/scripts/*junit*.py"
+      - ".github/scripts/check-memory.sh"
       - ".github/actions/generate-coverage/**"
       - ".github/actions/publish-test-results/**"
 
@@ -776,7 +778,7 @@ jobs:
         id: cache-build
         uses: ./.github/actions/cache-build
         with:
-          cache-version: v8
+          cache-version: memory-${{ matrix.detector }}-v1
           build-directory: build-memory-${{ matrix.detector }}
           build-cache-key: ${{ matrix.detector }}
           ccache-cache-key: ${{ matrix.detector }}
