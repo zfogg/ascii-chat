@@ -1636,6 +1636,15 @@ if(WIN32)
   target_link_libraries(
     ascii-chat-static-lib
     INTERFACE mf mfplat mfreadwrite mfuuid)
+elseif(APPLE)
+  # Direct consumers of the combined archive also need its native capture and
+  # port-mapping dependencies, without selecting the Debug shared facade.
+  target_link_libraries(ascii-chat-static-lib INTERFACE
+    "-framework Foundation" "-framework AVFoundation"
+    "-framework CoreMedia" "-framework CoreVideo")
+  if(NATPMP_LIBRARY)
+    target_link_libraries(ascii-chat-static-lib INTERFACE ${NATPMP_LIBRARY})
+  endif()
 endif()
 
 # Create a custom target to actually build the archive

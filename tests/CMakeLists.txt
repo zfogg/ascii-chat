@@ -2551,14 +2551,6 @@ if(BUILD_TESTS AND TARGET ascii-chat-static AND NOT EMSCRIPTEN AND BUILD_TESTS)
   target_link_libraries(
     test-render-loop
     PRIVATE ascii-chat-static-lib asciichat-mimalloc)
-  if(APPLE)
-    # The static archive includes native capture and port-mapping implementations.
-    target_link_libraries(test-render-loop PRIVATE
-      "-framework Foundation" "-framework AVFoundation" "-framework CoreMedia" "-framework CoreVideo")
-    if(NATPMP_LIBRARY)
-      target_link_libraries(test-render-loop PRIVATE ${NATPMP_LIBRARY})
-    endif()
-  endif()
   target_include_directories(
     test-render-loop
     PRIVATE

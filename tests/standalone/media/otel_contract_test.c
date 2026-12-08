@@ -241,6 +241,12 @@ static void catalog_contract(bool encrypted) {
     CHECK(database_init(":memory:", &db) == ASCIICHAT_OK);
   }
   CHECK(db != NULL);
+  // This named legacy query cannot prepare against a current database.
+  sqlite3_stmt *legacy_statement = NULL;
+  CHECK(ascii_otel_sqlite_prepare(
+            db, database_queries[DATABASE_QUERY_ImportLegacySessionKeys].sql,
+            &legacy_statement) == SQLITE_ERROR);
+  CHECK(legacy_statement == NULL);
   // Opening the real database checks schema/migration names and attachment
   // uniqueness. Every prepared application query must compile in that schema.
   for (size_t i = 0; i < sizeof(database_queries) / sizeof(database_queries[0]);
