@@ -3,7 +3,8 @@
 
 Run with uv run --frozen python scripts/generate-lighthouse-video.py.
 Requires FFmpeg with libx264 and AAC. Narration uses Microsoft Zira Desktop
-on Windows, say on macOS, and espeak-ng (or espeak) on other Unix systems.
+on Windows and say on macOS. On Unix, the script can also use espeak-ng,
+espeak, or flite. If none are available, it can offer to install espeak-ng.
 Pass --speech-wav to use recorded narration on any platform.
 Byte-for-byte reproduction of the reference requires the original speech and
 encoder builds. The reference used Pillow 12.3.0 and FFmpeg 9.1 (Gyan full build).
@@ -15,6 +16,8 @@ import hashlib
 import math
 import os
 from pathlib import Path
+import platform
+import shlex
 import shutil
 import subprocess
 import sys
@@ -40,6 +43,24 @@ try {
     $voice.Dispose()
 }
 """
+UNIX_SPEECH_TOOLS = ("espeak-ng", "espeak", "flite")
+INSTALL_ARGS = {
+    "pacman": ["-S", "--needed", "--noconfirm", "espeak-ng"],
+    "apt-get": ["install", "-y", "espeak-ng"],
+    "apt": ["install", "-y", "espeak-ng"],
+    "dnf": ["install", "-y", "espeak-ng"],
+    "yum": ["install", "-y", "espeak-ng"],
+    "brew": ["install", "espeak-ng"],
+}
+DISTRO_MANAGERS = {
+    "arch": ("pacman",),
+    "manjaro": ("pacman",),
+    "debian": ("apt-get", "apt"),
+    "ubuntu": ("apt-get", "apt"),
+    "fedora": ("dnf", "yum"),
+    "rhel": ("dnf", "yum"),
+    "centos": ("dnf", "yum"),
+}
 
 
 def draw_frame(seconds: float) -> Image.Image:
@@ -124,7 +145,73 @@ def draw_frame(seconds: float) -> Image.Image:
     return frame
 
 
-def synthesize(directory: Path, narration: str, voice: str | None, rate: int) -> Path:
+def find_speech_tool() -> tuple[str, str] | None:
+    names = (
+        ("say", *UNIX_SPEECH_TOOLS) if sys.platform == "darwin" else UNIX_SPEECH_TOOLS
+    )
+    for name in names:
+        if executable := shutil.which(name):
+            return name, executable
+    return None
+
+
+def speech_install_command() -> list[str] | None:
+    if sys.platform == "darwin":
+        managers = ("brew",)
+    elif sys.platform.startswith("linux"):
+        try:
+            distro = platform.freedesktop_os_release()
+        except OSError:
+            distro = {}
+        families = [distro.get("ID", ""), *distro.get("ID_LIKE", "").split()]
+        preferred = (
+            manager
+            for family in families
+            for manager in DISTRO_MANAGERS.get(family, ())
+        )
+        managers = tuple(dict.fromkeys((*preferred, *INSTALL_ARGS)))
+    else:
+        return None
+    for manager in managers:
+        if executable := shutil.which(manager):
+            command = [executable, *INSTALL_ARGS[manager]]
+            if manager != "brew" and hasattr(os, "geteuid") and os.geteuid() != 0:
+                command.insert(0, "sudo")
+            return command
+    return None
+
+
+def require_speech_tool(install: bool | None) -> tuple[str, str]:
+    if tool := find_speech_tool():
+        return tool
+
+    command = speech_install_command()
+    missing = "No speech tool found (espeak-ng, espeak, or flite)."
+    if command is None:
+        raise RuntimeError(f"{missing} Install a speech tool or supply --speech-wav.")
+    hint = f"Run {shlex.join(command)} or supply --speech-wav."
+    if install is None and sys.stdin.isatty():
+        print(missing)
+        try:
+            response = input(f"Run {shlex.join(command)} now? [y/N] ")
+        except EOFError:
+            response = ""
+        install = response.strip().casefold() in ("y", "yes")
+    if not install:
+        raise RuntimeError(f"{missing} {hint}")
+
+    # Leave the terminal attached so sudo can read a password if required.
+    subprocess.run(command, check=True)
+    if tool := find_speech_tool():
+        return tool
+    raise RuntimeError(
+        "Installation finished but no speech tool is on PATH. Supply --speech-wav or fix PATH."
+    )
+
+
+def synthesize(
+    directory: Path, narration: str, voice: str | None, rate: int, install: bool | None
+) -> Path:
     if os.name == "nt":
         path = directory / "speech.wav"
         subprocess.run(
@@ -140,21 +227,33 @@ def synthesize(directory: Path, narration: str, voice: str | None, rate: int) ->
         )
         return path
 
-    words_per_minute = str(175 + 10 * rate)
-    if sys.platform == "darwin":
+    engine, executable = require_speech_tool(install)
+    words_per_minute = 175 + 10 * rate
+    if engine == "say":
         path = directory / "speech.aiff"
-        command = ["say", "-r", words_per_minute, "-o", str(path), "-f", "-"]
+        command = [executable, "-r", str(words_per_minute), "-o", str(path), "-f", "-"]
         if voice:
             command.extend(["-v", voice])
+    elif engine == "flite":
+        path = directory / "speech.wav"
+        text = directory / "narration.txt"
+        text.write_text(narration, encoding="utf-8")
+        command = [
+            executable,
+            "--setf",
+            f"duration_stretch={175 / words_per_minute:.6f}",
+        ]
+        if voice:
+            command.extend(["-voice", voice])
+        command.extend(["-f", str(text), "-o", str(path)])
+        subprocess.run(command, check=True)
+        return path
     else:
-        synth = shutil.which("espeak-ng") or shutil.which("espeak")
-        if synth is None:
-            raise RuntimeError("Install espeak-ng or espeak, or supply --speech-wav.")
         path = directory / "speech.wav"
         command = [
-            synth,
+            executable,
             "-s",
-            words_per_minute,
+            str(words_per_minute),
             "-v",
             voice or "en-us",
             "-w",
@@ -259,6 +358,11 @@ def main() -> None:
         type=Path,
         help="require a byte-for-byte match with this MP4",
     )
+    parser.add_argument(
+        "--install-speech",
+        action=argparse.BooleanOptionalAction,
+        help="approve or skip the speech package install without the script's prompt (default: ask in a terminal)",
+    )
     args = parser.parse_args()
 
     if args.fps <= 0 or args.duration <= 0:
@@ -268,6 +372,8 @@ def main() -> None:
     for source in (args.speech_wav, args.verify_against):
         if source is not None and not source.is_file():
             parser.error(f"File not found: {source}")
+    if shutil.which(args.ffmpeg) is None:
+        parser.error(f"FFmpeg executable not found: {args.ffmpeg}")
 
     output = args.output.absolute()
     if output.exists() and not args.overwrite:
@@ -280,7 +386,9 @@ def main() -> None:
             work = Path(directory)
             speech = args.speech_wav
             if speech is None:
-                speech = synthesize(work, args.narration, args.voice, args.rate)
+                speech = synthesize(
+                    work, args.narration, args.voice, args.rate, args.install_speech
+                )
             video = work / "lighthouse.mp4"
             encode(args.ffmpeg, video, speech, args.fps, args.duration)
             if args.verify_against and not filecmp.cmp(
