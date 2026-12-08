@@ -172,7 +172,7 @@ static void acds_stats_provider(stats_view_t *view, void *data) {
 }
 
 static asciichat_error_t acds_init_fn(void *user_data) {
-  (void)user_data;
+  database_password_t *database_password = user_data;
   asciichat_error_t result;
 
   const options_t *opts = options_get();
@@ -391,14 +391,10 @@ static asciichat_error_t acds_init_fn(void *user_data) {
 
   // Initialize server (DB, rate limiter, worker pool — TCP server comes from
   // server_like)
-  database_password_t database_password = {0};
-  result = load_database_password(opts, &database_password);
-  if (result == ASCIICHAT_OK) {
-    config.database_password = database_password.size ? database_password.bytes : NULL;
-    config.database_password_size = database_password.size;
-    result = acds_server_init(&g_server, &config);
-  }
-  sodium_memzero(&database_password, sizeof(database_password));
+  config.database_password = database_password->size ? database_password->bytes : NULL;
+  config.database_password_size = database_password->size;
+  result = acds_server_init(&g_server, &config);
+  sodium_memzero(database_password, sizeof(*database_password));
   if (result != ASCIICHAT_OK) {
     log_error("Server initialization failed");
     return result;
@@ -447,11 +443,14 @@ static void acds_status_fn(void *user_data, ui_status_t *status) {
 
 int acds_main(void) {
   const options_t *opts = options_get();
-  if (opts && opts->discovery_database_migrate) {
-    database_password_t password = {0};
-    asciichat_error_t result = load_database_password(opts, &password);
-    if (result == ASCIICHAT_OK)
-      result = database_migrate_plaintext(opts->discovery_database_path, password.bytes, password.size);
+  database_password_t password = {0};
+  asciichat_error_t result = load_database_password(opts, &password);
+  if (result != ASCIICHAT_OK) {
+    sodium_memzero(&password, sizeof(password));
+    return result;
+  }
+  if (opts->discovery_database_migrate) {
+    result = database_migrate_plaintext(opts->discovery_database_path, password.bytes, password.size);
     sodium_memzero(&password, sizeof(password));
     if (result == ASCIICHAT_OK)
       log_info("Discovery database encrypted. Protected plaintext backup retained in the .migration directory.");
@@ -461,7 +460,7 @@ int acds_main(void) {
       // Required callbacks
       .init_fn = acds_init_fn,
       .ready_fn = windows_service_ready,
-      .init_user_data = NULL,
+      .init_user_data = &password,
       .interrupt_fn = acds_interrupt_fn,
 
       // Cleanup
@@ -503,8 +502,9 @@ int acds_main(void) {
   // handler. Route them through the owner so the listener stops and its mapping
   // is removed.
   set_interrupt_callback(session_server_like_request_shutdown);
-  asciichat_error_t result = session_server_like_run(&config);
+  result = session_server_like_run(&config);
   set_interrupt_callback(NULL);
+  sodium_memzero(&password, sizeof(password));
   return result;
 }
 

@@ -1,5 +1,6 @@
 import os
 import shutil
+import socket
 import sqlite3
 import subprocess
 from pathlib import Path
@@ -178,16 +179,23 @@ def test_malformed_password_file_is_rejected_without_leakage(
     if os.name != "nt":
         secret.chmod(0o600)
     source = tmp_path / "new.db"
-    code, output = command(
-        binary,
-        tmp_path,
-        test_environment,
-        "discovery-service",
-        "--database",
-        str(source),
-        "--database-password-file",
-        str(secret),
-    )
+    # The password error must take precedence over startup or bind failures.
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen()
+        code, output = command(
+            binary,
+            tmp_path,
+            test_environment,
+            "discovery-service",
+            "127.0.0.1",
+            "--port",
+            str(listener.getsockname()[1]),
+            "--database",
+            str(source),
+            "--database-password-file",
+            str(secret),
+        )
     assert code
     assert diagnostic in output
     assert SECRET_CANARY.encode() not in output
