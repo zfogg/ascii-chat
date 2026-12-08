@@ -28,7 +28,6 @@
  * bounded input queue. Timed recording exports and the browser module are
  * described below.
  *
-
  * @section live_captions_input Audio input and display
  *
  * Run inference on the listener's device. Direct client and discovery
@@ -52,10 +51,10 @@
  *
  * @section live_captions_policy Partial results
  *
- * Start decoding after roughly 700–1,000 ms of voiced audio. Try another pass
- * every 400–500 ms while speech continues. Retain several seconds of rolling
- * context and a little overlap behind the last committed text. These numbers
- * are initial benchmark settings.
+ * The worker schedules its first decode 800 ms after speech starts and
+ * subsequent passes every 450 ms of audio while speech continues. Each pass
+ * can use up to six seconds of rolling context. The time until words appear
+ * also depends on inference speed and when successive passes agree.
  *
  * Use greedy decoding at zero temperature and disable temperature fallback
  * during live passes. New samples can still change an earlier interpretation.
@@ -140,11 +139,15 @@
  *
  * @section live_captions_browser Browser and WebAssembly
  *
- * Build whisper.cpp and ggml into a dedicated WASM module and lazy-load
- * it in a Web Worker. On request, fetch the versioned weights as a
- * separate asset, verify their hash, and cache them in browser storage.
- * Copy the bytes to temporary WASM linear memory and initialize Whisper
- * with [its buffer API](https://github.com/ggml-org/whisper.cpp/blob/master/include/whisper.h).
+ * The browser lazy-loads a dedicated whisper.cpp and ggml WASM module in
+ * a Web Worker. On first use it fetches the multilingual tiny-q5_1 weights
+ * from a pinned Hugging Face revision, verifies their size and SHA-256
+ * digest, and caches the verified bytes in browser storage. Choose
+ * Browser language to use the browser locale or Detect language to
+ * transcribe the language heard in the audio.
+ *
+ * The worker copies the bytes to temporary WASM linear memory and initializes
+ * Whisper with [its buffer API](https://github.com/ggml-org/whisper.cpp/blob/master/include/whisper.h).
  * Release staging memory once initialization finishes. Keep the model
  * context and reusable PCM workspace in the worker. Measure peak init
  * memory as well as per-update inference time.
@@ -153,14 +156,14 @@
  * mirror from the browser media audio tap. Browser mirror uses matching
  * text tracks exposed by the browser or extracted as WebVTT by its existing
  * FFmpeg worker. When a matching track is ready, the page follows its
- * timed cues without loading the Whisper module or model. Run inference off
- * the UI thread
- * and AudioWorklet. Host model assets same-origin for cross-origin
- * isolation, and check availability of shared memory for threaded builds.
- * Choose the browser model and thread budget from benchmarks. Browser
- * recording captures a canvas, so export a sidecar or composite text into
- * the recorded canvas. Native yt-dlp extraction remains a separate input
- * adapter from the browser's media pipeline.
+ * timed cues without loading the Whisper module or model. The caption
+ * worker requires a cross-origin-isolated browser context to use shared
+ * memory. It uses up to three inference threads, based on the number of
+ * logical CPU cores reported by the browser.
+ *
+ * The browser puts captions in an on-screen overlay. Timed sidecar export
+ * is available through the native CLI. Native yt-dlp extraction uses a
+ * separate input adapter from the browser's media pipeline.
  *
 
  * @section live_captions_validation Validation
