@@ -41,8 +41,6 @@ bool options_database_password_scrub(int argc, char **argv) {
   bool valid = true, found = false;
   for (int i = 1; i < argc; ++i) {
     char *arg = argv[i];
-    if (strcmp(arg, "--") == 0)
-      break;
 
     const size_t flag_length = sizeof(PASSWORD_FLAG) - 1;
     if (strncmp(arg, PASSWORD_FLAG, flag_length) != 0 ||

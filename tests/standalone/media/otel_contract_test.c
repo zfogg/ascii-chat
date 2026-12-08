@@ -34,6 +34,7 @@ static const gotel_metric_t metrics[] = {
 #endif
 
 static gotel_test_capture_t *capture;
+static const char *metrics_endpoint;
 
 /* Fixture storage in exporter records and retained protobuf bytes. */
 enum {
@@ -44,7 +45,7 @@ enum {
 static gotel_host_t *start(double rate) {
   gotel_options_t options = {0};
   options.exporter.service_name = "ascii-chat-contract";
-  options.exporter.endpoint = "http://127.0.0.1:1";
+  options.exporter.endpoint = metrics_endpoint ? metrics_endpoint : "http://127.0.0.1:1";
   options.exporter.queue_capacity = OTEL_CONTRACT_EXPORT_QUEUE_CAPACITY;
   options.signals = GOTEL_TRACES | GOTEL_METRICS;
   options.operations = operations;
@@ -57,7 +58,10 @@ static gotel_host_t *start(double rate) {
   options.realtime_ns = gotel_test_realtime_ns;
   gotel_test_clock_set(UINT64_C(1000000000), UINT64_C(1700000000000000000));
   gotel_host_t *result = NULL;
-  CHECK(gotel_test_create(&options, &result) == OTLP_OK);
+  if (metrics_endpoint)
+    CHECK(gotel_create(&options, &result) == OTLP_OK);
+  else
+    CHECK(gotel_test_create(&options, &result) == OTLP_OK);
   if (capture)
     CHECK(gotel_test_capture_attach(result, capture) == OTLP_OK);
   ascii_otel_test_set_host(result);
@@ -332,6 +336,13 @@ static void catalog_contract(bool encrypted) {
 }
 
 int main(int argc, char **argv) {
+  if (argc >= 3 && strcmp(argv[1], "--metrics") == 0) {
+    CHECK((argc == 3 || (argc == 4 && strcmp(argv[3], "--encrypted") == 0)));
+    log_init(NULL, LOG_ERROR, false, false);
+    metrics_endpoint = argv[2];
+    catalog_contract(argc == 4);
+    return 0;
+  }
   CHECK((argc >= 1 && argc <= 3));
   const bool encrypted = argc == 3 && strcmp(argv[2], "--encrypted") == 0;
   CHECK((argc != 3 || encrypted));

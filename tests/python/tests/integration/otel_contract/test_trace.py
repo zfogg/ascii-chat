@@ -39,3 +39,51 @@ def test_trace_contract(otel_contract_probe, tmp_path, request, encrypted):
         check=True,
         timeout=30,
     )
+
+
+def test_sqlite_wire_metrics_match_with_encryption(otel_contract_probe, monkeypatch):
+    root = Path(__file__).resolve().parents[5]
+    monkeypatch.syspath_prepend(
+        str(root / "deps/ascii-chat-deps/gotel/c/testing/python")
+    )
+    from gotel_testing import Collector, protobuf, records
+
+    named_queries = []
+    for flags in ([], ["--encrypted"]):
+        with Collector() as receiver:
+            subprocess.run(
+                [str(otel_contract_probe), "--metrics", receiver.url, *flags],
+                check=True,
+                timeout=60,
+            )
+            requests = receiver.records
+        for _, data in requests:
+            assert b"TraceFixture!29ChaCha" not in data
+            assert b"PRAGMA key" not in data and b"PRAGMA rekey" not in data
+
+        queries = set()
+        prepare_error = False
+        for metric in records(requests, "/v1/metrics"):
+            if metric.get(1) != [b"db.client.operation.duration"]:
+                continue
+            for point in protobuf(metric[9][0]).get(1, []):
+                attributes = {}
+                for attr in protobuf(point).get(9, []):
+                    pair = protobuf(attr)
+                    attributes[pair[1][0]] = protobuf(pair[2][0]).get(1, [None])[0]
+                assert attributes[b"db.system.name"] == b"sqlite"
+                name = attributes.get(b"gotel.db.query.name")
+                if name:
+                    queries.add(name)
+                prepare_error |= (
+                    attributes.get(b"db.operation.name") == b"PREPARE"
+                    and attributes.get(b"operation.outcome") == b"error"
+                )
+        assert {
+            b"ascii-chat.storage.LookupSessionString",
+            b"ascii-chat.storage.CountRateEvents",
+            b"ascii-chat.storage.InsertRateEvent",
+        } <= queries
+        assert prepare_error
+        named_queries.append(queries)
+    assert named_queries[0] == named_queries[1]

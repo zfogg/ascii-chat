@@ -154,3 +154,18 @@ def test_duplicate_or_wrong_cli_password_never_reaches_diagnostics(
         assert SECRET_CANARY.encode() not in output
         assert KEY.encode() not in output
         assert source.read_bytes() == original
+
+
+def test_database_password_is_redacted_after_option_delimiter(
+    binary, tmp_path, test_environment
+):
+    _, output = command(
+        binary,
+        tmp_path,
+        test_environment,
+        "server",
+        "--help",
+        "--",
+        f"--database-password={SECRET_CANARY}",
+    )
+    assert SECRET_CANARY.encode() not in output
