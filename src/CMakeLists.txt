@@ -64,8 +64,12 @@ if(NOT DEFINED BUILD_EXECUTABLES)
   set(BUILD_EXECUTABLES ON) # Default: build executables
 endif()
 
+include("${CMAKE_SOURCE_DIR}/cmake/tools/PacketDispatch.cmake")
+asciichat_prepare_packet_dispatch()
+
 if(BUILD_EXECUTABLES)
   add_executable(ascii-chat ${APP_SRCS})
+  asciichat_use_packet_dispatch(ascii-chat)
 
   option(ASCIICHAT_ENABLE_WHISPER "Build the native Whisper caption backend" ON)
   if(ASCIICHAT_ENABLE_WHISPER)

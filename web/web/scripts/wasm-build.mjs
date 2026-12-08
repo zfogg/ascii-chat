@@ -5,6 +5,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync,
 import { dirname, relative, resolve } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { readWasmProtocolVersion } from "../../../scripts/lib/wasm-version.mjs";
 
 const app = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = resolve(app, "../..");
@@ -293,23 +294,7 @@ if (mode === "--download-release" || (preparingOnVercel && !useCheckedInBundle))
     ? build
     : resolve(build, "web");
   files = artifactFiles((file) => existsSync(resolve(source, file)));
-  const versionHeader = readFileSync(
-    resolve(source, "generated/ascii-chat/version.h"),
-    "utf8",
-  );
-  const protocolVersion = ["MAJOR", "MINOR", "PATCH"]
-    .map((part) => {
-      const match = versionHeader.match(
-        new RegExp(`^#define PROTOCOL_VERSION_${part} (\\d+)$`, "m"),
-      );
-      if (!match) {
-        throw new Error(
-          `Missing protocol version ${part} in generated version.h`,
-        );
-      }
-      return match[1];
-    })
-    .join(".");
+  const protocolVersion = readWasmProtocolVersion(source);
   mkdirSync(output, { recursive: true });
   for (const file of files) {
     copyArtifact(resolve(source, file), resolve(output, file));

@@ -178,7 +178,12 @@ registry_entry_to_descriptor(const registry_entry_t *entry) {
   descriptor.short_name = entry->short_name;
   descriptor.type = entry->type;
   descriptor.offset = entry->offset;
-  descriptor.default_value = entry->default_value;
+  // Legacy descriptors store string defaults in a pointer slot. The registry
+  // and libflags use the string itself.
+  descriptor.default_value =
+      entry->type == OPTION_TYPE_STRING && entry->default_value
+          ? &entry->default_value
+          : entry->default_value;
   descriptor.help_text = entry->help_text;
   descriptor.group = entry->group;
   descriptor.arg_placeholder = entry->arg_placeholder;

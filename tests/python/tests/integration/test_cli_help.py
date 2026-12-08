@@ -1,0 +1,125 @@
+import os
+import re
+import subprocess
+
+import pytest
+
+from ascii_chat_tests.cli import cli_command
+
+
+pytestmark = pytest.mark.integration
+
+
+@pytest.mark.parametrize("color", [False, True])
+@pytest.mark.parametrize("utf8", [False, True])
+def test_help_respects_output_preferences(binary, test_environment, color, utf8):
+    result = subprocess.run(
+        cli_command(
+            str(binary),
+            f"--color={str(color).lower()}",
+            "--help",
+            f"--utf8={str(utf8).lower()}",
+        ),
+        env=test_environment | {"COLUMNS": "80"},
+        capture_output=True,
+        check=True,
+        timeout=30,
+    )
+    text = result.stdout.decode("utf-8")
+    assert ("\x1b[" in text) == color
+    assert ("💻📸" in text) == utf8
+    assert ("🔗" in text) == utf8
+    if not utf8:
+        assert text.isascii()
+    lines = re.sub(r"\x1b\[[0-9;]*m", "", text).splitlines()
+    assert lines[0].startswith("  __ _ ___")
+    assert "https://ascii-chat.com" in text
+    assert {"USAGE", "MODES", "EXAMPLES", "GENERAL", "ENVIRONMENT"} <= set(lines)
+
+
+@pytest.mark.parametrize(
+    ("columns", "usage_row"),
+    [
+        (
+            "50",
+            "  ascii-chat client [address] [options...]\n"
+            "    Connect to server (defaults to\n"
+            "    localhost:27224)",
+        ),
+        (
+            "140",
+            "  ascii-chat client [address] [options...]"
+            + (" " * (6 if os.name == "nt" else 2))
+            + "Connect to server (defaults to localhost:27224)",
+        ),
+    ],
+)
+def test_mode_help_with_separate_presentation_values(
+    binary, test_environment, columns, usage_row
+):
+    result = subprocess.run(
+        cli_command(
+            str(binary), "--utf8", "false", "client", "--color", "false", "--help"
+        ),
+        env=test_environment | {"COLUMNS": columns},
+        capture_output=True,
+        check=True,
+        timeout=30,
+    )
+    text = result.stdout.decode("utf-8")
+    lines = text.splitlines()
+    assert "ascii-chat client - connect to an ascii-chat server" in lines
+    assert usage_row in "\n".join(lines)
+    assert "MODES" not in lines
+    assert "POSITIONAL ARGUMENTS" in lines
+    assert "EXAMPLES" in lines
+    assert re.search(r"ascii-chat(?:\.exe)? client example\.com:8080", text)
+    assert "\x1b[" not in text
+    assert not re.search(r"^\s+\(env: ", text, re.MULTILINE)
+
+
+@pytest.mark.parametrize(
+    ("background", "heading", "option"),
+    [
+        ("light", "65;111;146", "156;132;94"),
+        ("dark", "101;172;225", "240;204;145"),
+    ],
+)
+def test_help_uses_the_historical_pastel_palette(
+    binary, test_environment, background, heading, option
+):
+    result = subprocess.run(
+        cli_command(
+            str(binary),
+            "--color=true",
+            "--color-mode=truecolor",
+            "--color-scheme",
+            "pastel",
+            "client",
+            "--help",
+        ),
+        env=test_environment | {"TERM_BACKGROUND": background, "COLUMNS": "80"},
+        capture_output=True,
+        check=True,
+        timeout=30,
+    )
+    assert f"\x1b[38;2;{heading}mUSAGE\x1b[0m".encode() in result.stdout
+    assert f"\x1b[38;2;{option}m--help\x1b[0m".encode() in result.stdout
+
+
+@pytest.mark.parametrize("switch", ["--color", "--utf8"])
+def test_bare_presentation_switch_preserves_command(binary, test_environment, switch):
+    result = subprocess.run(
+        cli_command(str(binary), switch, "server", "--help"),
+        env=test_environment | {"COLUMNS": "50"},
+        capture_output=True,
+        check=True,
+        timeout=30,
+    )
+    text = result.stdout.decode("utf-8")
+    if switch == "--color":
+        assert "\x1b[" in text
+    else:
+        assert "🔗" in text
+    plain = re.sub(r"\x1b\[[0-9;]*m", "", text)
+    assert plain.startswith("ascii-chat server ")

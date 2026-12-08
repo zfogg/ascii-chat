@@ -30,7 +30,7 @@ import sys
 import time
 from dataclasses import dataclass
 
-# ACIP Packet Types (from include/ascii-chat/network/packet/packet.h)
+# ACIP Packet Types (from include/ascii-chat/network/packet/types.h)
 PACKET_TYPE_ACIP_SESSION_CREATE = 6000
 PACKET_TYPE_ACIP_SESSION_CREATED = 6001
 PACKET_TYPE_ACIP_SESSION_LOOKUP = 6002

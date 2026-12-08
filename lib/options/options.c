@@ -407,8 +407,6 @@ static bool options_command_mode(const char *name, asciichat_mode_t *mode) {
   return false;
 }
 
-static void show_command_help(char **argv, int help_index);
-
 static asciichat_error_t options_detect_mode(int argc, char **argv,
                                              asciichat_mode_t *out_mode,
                                              char *out_session_string,
@@ -502,10 +500,15 @@ static asciichat_error_t options_detect_mode(int argc, char **argv,
         "Run 'ascii-chat' without a subcommand to start discovery mode.");
   }
   if (help_index >= 0) {
+    asciichat_mode_t help_mode = MODE_DISCOVERY;
+    if (resolution.command_index >= 0 && resolution.command_index < help_index)
+      options_command_mode(flags_command_name(resolution.command), &help_mode);
     flags_schema_builder_destroy(schema_builder);
     flags_command_destroy(root);
-    show_command_help(argv, help_index);
-    return ASCIICHAT_OK;
+    usage(stdout, help_mode);
+    int status = fflush(stdout) == 0 && !ferror(stdout) ? 0 : 1;
+    asciichat_coverage_flush();
+    _Exit(status);
   }
   flags_context_t *command_context =
       flags_create(flags_schema_builder_schema(schema_builder), NULL, 0);
@@ -1201,25 +1204,11 @@ asciichat_error_t options_extract_seed(int *argc, char **argv) {
 }
 
 static int find_help_option(int argc, char **argv) {
-  for (int i = 1; i < argc; i++) {
+  for (int i = 1; i < argc && strcmp(argv[i], "--") != 0; i++) {
     if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0)
       return i;
   }
   return -1;
-}
-
-static void show_command_help(char **argv, int help_index) {
-  asciichat_mode_t help_mode = MODE_DISCOVERY;
-  for (int i = help_index - 1; i >= 1; i--) {
-    if (argv[i][0] != '-') {
-      options_command_mode(argv[i], &help_mode);
-      break;
-    }
-  }
-  usage(stdout, help_mode);
-  fflush(NULL);
-  asciichat_coverage_flush();
-  _Exit(0);
 }
 
 static asciichat_error_t scan_binary_actions(int argc, char **argv,
@@ -2583,7 +2572,17 @@ asciichat_error_t options_init(int argc, char **argv) {
   int mode_index = -1;
   int help_index = find_help_option(argc, argv);
   if (help_index >= 0) {
-    return options_detect_mode(argc, argv, &detected_mode,
+    // Keep a command following a bare presentation flag visible to libflags.
+    // Terminal defaults have already interpreted these as enable switches.
+    for (int i = 1; i + 1 < help_index; ++i) {
+      bool color = strcmp(argv[i], "--color") == 0;
+      if (color || strcmp(argv[i], "--utf8") == 0) {
+        asciichat_mode_t next_mode;
+        if (options_command_mode(argv[i + 1], &next_mode))
+          argv[i] = color ? "--color=true" : "--utf8=true";
+      }
+    }
+    return options_detect_mode(help_index + 1, argv, &detected_mode,
                                detected_session_string, &mode_index,
                                help_index);
   }

@@ -1,4 +1,4 @@
-/** Generated from include/ascii-chat/network/packet/packet.h. Do not edit. */
+/** Generated from include/ascii-chat/network/packet/types.h. Do not edit. */
 const packetTypeDefaults = {
   PROTOCOL_VERSION: 1,
   CRYPTO_CLIENT_HELLO: 1000,
@@ -72,6 +72,7 @@ const packetTypeDefaults = {
   ACIP_BANDWIDTH_TEST: 6070,
   ACIP_BANDWIDTH_RESULT: 6071,
   ACIP_BROADCAST_ACK: 6075,
+  CONSENSUS_HANDOFF: 6090,
   RING_MEMBERS: 6100,
   STATS_COLLECTION_START: 6101,
   STATS_UPDATE: 6102,
