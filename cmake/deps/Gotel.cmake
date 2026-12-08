@@ -55,7 +55,7 @@ set(_asciichat_gotel_cache_dir
     "${ASCIICHAT_DEPS_CACHE_DIR}/gotel-${_asciichat_gotel_compiler_cache}-${_asciichat_gotel_generator_cache}"
 )
 file(MAKE_DIRECTORY "${_asciichat_gotel_cache_dir}")
-set(_asciichat_sequel_revision ba6d16da053b070ff2b8252a497db1111ee179ef)
+set(_asciichat_sequel_revision 05c3c825b3db2b6d4cd1564df648d8c64ee6442f)
 # Key the cache by revision so a populated checkout cannot mask a pin update.
 string(SUBSTRING "${_asciichat_sequel_revision}" 0 12 _asciichat_sequel_key)
 set(_asciichat_sequel_source
