@@ -163,7 +163,6 @@ project(
 # Import the shared cache-launcher implementation after project() and before
 # any project or dependency targets are created.
 include(${CMAKE_SOURCE_DIR}/deps/cmake-utils/CacheLauncher.cmake)
-include(${CMAKE_SOURCE_DIR}/deps/cmake-utils/CxxApi.cmake)
 
 # Configure the shared compiler cache launcher after project() has enabled the
 # languages, before any project or dependency targets are created.
@@ -433,6 +432,8 @@ asciichat_enable_analyzers_for_targets()
 # Note: Using include() instead of add_subdirectory() so defer/panic tooling
 # runs in the same scope as source variable definitions
 # =============================================================================
+# Load the pinned API helper after dependencies have loaded their copies.
+include(${CMAKE_SOURCE_DIR}/deps/cmake-utils/CxxApi.cmake)
 include(${CMAKE_SOURCE_DIR}/lib/CMakeLists.txt)
 asciichat_sanitize_musl_include_properties()
 
