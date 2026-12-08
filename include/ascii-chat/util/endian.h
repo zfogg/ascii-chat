@@ -54,6 +54,9 @@
 
 #include <ascii-chat/network/platform.h>
 #include <stdint.h>
+#ifdef _WIN32
+#include <stdlib.h>
+#endif
 
 #ifdef __cplusplus
 extern "C" {
@@ -211,7 +214,13 @@ static inline uint16_t endian_pack_u16(uint16_t val) { return htons(val); }
  * packet.magic = HOST_TO_NET_U64(magic);
  * @endcode
  */
+#ifdef _WIN32
+// Windows targets are little-endian. The intrinsic avoids the unmasked
+// shifts in the Winsock inline implementation.
+#define HOST_TO_NET_U64(val) _byteswap_uint64((val))
+#else
 #define HOST_TO_NET_U64(val) htonll((val))
+#endif
 
 /**
  * Convert a 64-bit value from network byte order to host byte order.
@@ -226,7 +235,11 @@ static inline uint16_t endian_pack_u16(uint16_t val) { return htons(val); }
  * uint64_t magic = NET_TO_HOST_U64(pkt->magic);
  * @endcode
  */
+#ifdef _WIN32
+#define NET_TO_HOST_U64(val) HOST_TO_NET_U64(val)
+#else
 #define NET_TO_HOST_U64(val) ntohll((val))
+#endif
 
 /**
  * Unpack a 64-bit value from network byte order.
@@ -235,7 +248,9 @@ static inline uint16_t endian_pack_u16(uint16_t val) { return htons(val); }
  * @param val 64-bit unsigned integer in network byte order
  * @return Same value in host byte order
  */
-static inline uint64_t endian_unpack_u64(uint64_t val) { return ntohll(val); }
+static inline uint64_t endian_unpack_u64(uint64_t val) {
+  return NET_TO_HOST_U64(val);
+}
 
 /**
  * Pack a 64-bit value to network byte order.
@@ -244,7 +259,9 @@ static inline uint64_t endian_unpack_u64(uint64_t val) { return ntohll(val); }
  * @param val 64-bit unsigned integer in host byte order
  * @return Same value in network byte order
  */
-static inline uint64_t endian_pack_u64(uint64_t val) { return htonll(val); }
+static inline uint64_t endian_pack_u64(uint64_t val) {
+  return HOST_TO_NET_U64(val);
+}
 
 #ifdef __cplusplus
 }
