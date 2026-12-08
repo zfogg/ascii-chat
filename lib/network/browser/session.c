@@ -239,7 +239,7 @@ asciichat_error_t browser_session_receive(browser_session_t *peer,
   bool consumed = false;
   uint64_t sequence;
   asciichat_error_t result = acip_security_open(
-      &peer->security.handshake.crypto_ctx, CRYPTO_RECORD_ANY_CHANNEL,
+      &peer->security.handshake.crypto_ctx, (acip_traffic_class_t)CRYPTO_RECORD_ANY_CHANNEL,
       ACIP_DELIVERY_RELIABLE, data, length, (uint8_t **)&peer->received,
       &peer->received_length, &sequence, &consumed);
   if (consumed) {

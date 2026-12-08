@@ -216,7 +216,7 @@ asciichat_error_t acip_packet_open_sequence(crypto_record_t *records,
   if (NET_TO_HOST_U16(header.type) != PACKET_TYPE_ENCRYPTED)
     return SET_ERRNO(ERROR_CRYPTO, "Expected encrypted packet");
   return acip_packet_decrypt_payload(
-      records, flow, delivery, (const uint8_t *)packet + sizeof(header),
+      records, (unsigned)flow, delivery, (const uint8_t *)packet + sizeof(header),
       length - sizeof(header), output, written, sequence);
 }
 

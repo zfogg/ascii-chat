@@ -127,8 +127,9 @@ TEST_CASE("crypto_records/v3_transmits_and_authenticates_the_full_visible_header
     CLEAR_ERRNO_ALL();
   }
   CHECK(inbound.receive_high[ACIP_TRAFFIC_AUDIO][ACIP_DELIVERY_DATAGRAM] == 0);
-  REQUIRE(acip_packet_open(&inbound, ACIP_TRAFFIC_AUDIO, ACIP_DELIVERY_DATAGRAM,
-                          wire, wire_length, &plain, &plain_length) == ASCIICHAT_OK);
+  REQUIRE(acip_packet_open(&inbound, static_cast<acip_traffic_class_t>(CRYPTO_RECORD_ANY_CHANNEL),
+                          ACIP_DELIVERY_DATAGRAM, wire, wire_length,
+                          &plain, &plain_length) == ASCIICHAT_OK);
   CHECK(plain_length == packet_length);
   CHECK(inbound.receive_high[ACIP_TRAFFIC_AUDIO][ACIP_DELIVERY_DATAGRAM] == 1);
   buffer_release(plain);
