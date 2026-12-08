@@ -363,7 +363,7 @@ function(configure_asan_ubsan_sanitizers)
         if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND
            CMAKE_C_COMPILER_ID MATCHES "Clang")
           list(APPEND ASCIICHAT_SANITIZER_COMPILE_FLAGS
-               "-fsanitize-ignorelist=${CMAKE_CURRENT_FUNCTION_LIST_DIR}/libstdcxx-integer.ignore")
+               "$<$<COMPILE_LANG_AND_ID:CXX,Clang>:-fsanitize-ignorelist=${CMAKE_CURRENT_FUNCTION_LIST_DIR}/libstdcxx-integer.ignore>")
         endif()
       endif()
       # Find the clang runtime library directory for rpath
