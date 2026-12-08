@@ -7,49 +7,61 @@
 #include <options/runtime.h>
 #include <string.h>
 
-static session_display_ctx_t *display;
-static image_t *image;
+namespace {
+struct DisplayConversionFixture {
+  session_display_ctx_t *display = nullptr;
+  image_t *image = nullptr;
 
-static void setup(void) {
-  log_init(NULL, LOG_DEV, false, false);
-  log_set_terminal_output(false);
-  REQUIRE((options_state_init()) == (ASCIICHAT_OK));
-  options_t *options = SAFE_MALLOC(sizeof(*options), options_t *);
-  *options = options_t_new();
-  options->width = 64;
-  options->height = 24;
-  options->stretch = true;
-  options->color_mode = TERM_COLOR_NONE;
-  options->render_mode = RENDER_MODE_FOREGROUND;
-  options->force_utf8 = UTF8_SETTING_TRUE;
-  REQUIRE((options_state_set(options)) == (ASCIICHAT_OK));
-  SAFE_FREE(options);
-  session_display_config_t config = {.snapshot_mode = true,
-                                     .palette_type = PALETTE_CUSTOM,
-                                     .custom_palette = ".#",
-                                     .color_mode = TERM_COLOR_NONE};
-  display = session_display_create(&config);
-  REQUIRE((display) != nullptr);
-  image = image_new(8, 4);
-  REQUIRE((image) != nullptr);
-  for (int y = 0; y < 4; ++y)
-    for (int x = 0; x < 8; ++x) {
-      uint8_t gray = y < 2 ? (x < 4 ? 0 : 255) : (x < 4 ? 170 : 85);
-      image->pixels[y * 8 + x] = (rgb_pixel_t){gray, gray, gray};
+  DisplayConversionFixture() {
+    try {
+      log_init(NULL, LOG_DEV, false, false);
+      log_set_terminal_output(false);
+      REQUIRE((options_state_init()) == (ASCIICHAT_OK));
+      options_t options = options_t_new();
+      options.width = 64;
+      options.height = 24;
+      options.stretch = true;
+      options.color_mode = TERM_COLOR_NONE;
+      options.render_mode = RENDER_MODE_FOREGROUND;
+      options.renderer = ASCII_RENDERER_LUMINANCE;
+      options.force_utf8 = UTF8_SETTING_TRUE;
+      REQUIRE((options_state_set(&options)) == (ASCIICHAT_OK));
+      session_display_config_t config = {.snapshot_mode = true,
+                                         .palette_type = PALETTE_CUSTOM,
+                                         .custom_palette = ".#",
+                                         .color_mode = TERM_COLOR_NONE};
+      display = session_display_create(&config);
+      REQUIRE((display) != nullptr);
+      image = image_new(8, 4);
+      REQUIRE((image) != nullptr);
+      for (int y = 0; y < 4; ++y)
+        for (int x = 0; x < 8; ++x) {
+          uint8_t gray = y < 2 ? (x < 4 ? 0 : 255) : (x < 4 ? 170 : 85);
+          image->pixels[y * 8 + x] = (rgb_pixel_t){gray, gray, gray};
+        }
+    } catch (...) {
+      release();
+      throw;
     }
-}
+  }
 
-static void teardown(void) {
-  image_destroy(image);
-  session_display_set_global_context_public(NULL);
-  session_display_destroy(display);
-  options_state_destroy();
-  CLEAR_ERRNO_ALL();
-  log_destroy();
-}
-TEST_CASE("session_display_conversion/"
-          "flips_match_explicit_quadrants_and_never_modify_the_input",
-          "[session_display_conversion] [unit]") {
+  ~DisplayConversionFixture() { release(); }
+
+  void release() {
+    image_destroy(image);
+    session_display_set_global_context_public(NULL);
+    session_display_destroy(display);
+    options_state_destroy();
+    CLEAR_ERRNO_ALL();
+    log_destroy();
+  }
+};
+} // namespace
+
+TEST_CASE_METHOD(DisplayConversionFixture,
+                 "session_display_conversion/"
+                 "flips_match_explicit_quadrants_and_never_modify_the_input",
+                 "[session_display_conversion] [unit]") {
   rgb_pixel_t original[32];
   memcpy(original, image->pixels, sizeof(original));
   const uint8_t quadrants[4][4] = {{0, 255, 170, 85},
@@ -80,9 +92,11 @@ TEST_CASE("session_display_conversion/"
   image_destroy(expected);
 }
 
-TEST_CASE("session_display_conversion/"
-          "reused_output_can_be_followed_by_owned_output_and_a_size_change",
-          "[session_display_conversion] [unit]") {
+TEST_CASE_METHOD(
+    DisplayConversionFixture,
+    "session_display_conversion/"
+    "reused_output_can_be_followed_by_owned_output_and_a_size_change",
+    "[session_display_conversion] [unit]") {
   char *owned = session_display_convert_to_ascii(display, image);
   REQUIRE((owned) != nullptr);
   char *reused = session_display_convert_to_ascii_reuse(display, image);
@@ -104,7 +118,8 @@ TEST_CASE("session_display_conversion/"
   SAFE_FREE(owned);
 }
 
-TEST_CASE(
+TEST_CASE_METHOD(
+    DisplayConversionFixture,
     "session_display_conversion/runtime_renderer_and_palette_change_together",
     "[session_display_conversion] [unit]") {
   REQUIRE((options_set_int("palette_type", PALETTE_DIGITAL)) == (ASCIICHAT_OK));
@@ -131,9 +146,10 @@ TEST_CASE(
   session_display_release_ascii(display, after);
 }
 
-TEST_CASE("session_display_conversion/"
-          "filters_and_dynamic_rain_leave_the_source_image_intact",
-          "[session_display_conversion] [unit]") {
+TEST_CASE_METHOD(DisplayConversionFixture,
+                 "session_display_conversion/"
+                 "filters_and_dynamic_rain_leave_the_source_image_intact",
+                 "[session_display_conversion] [unit]") {
   rgb_pixel_t original[32];
   memcpy(original, image->pixels, sizeof(original));
   char *plain = session_display_convert_to_ascii(display, image);
@@ -162,7 +178,8 @@ TEST_CASE("session_display_conversion/"
   SAFE_FREE(plain);
 }
 
-TEST_CASE(
+TEST_CASE_METHOD(
+    DisplayConversionFixture,
     "session_display_conversion/"
     "display_queries_track_borrowed_reader_and_frame_rate_without_recording",
     "[session_display_conversion] [unit]") {
@@ -198,7 +215,8 @@ static bool cancel(void *context) {
   ++*(unsigned *)context;
   return true;
 }
-TEST_CASE(
+TEST_CASE_METHOD(
+    DisplayConversionFixture,
     "session_display_conversion/"
     "cancellation_prevents_context_creation_and_invalid_palette_falls_back",
     "[session_display_conversion] [unit]") {
