@@ -221,12 +221,22 @@ TEST_CASE("terminal_detect/term_variable_color_detection_parameterized",
   // Clear COLORTERM to test TERM variable parsing in isolation
   unsetenv("COLORTERM");
 
+#ifdef _WIN32
+  // Windows derives color support from the console, independently of TERM.
+  const auto console = detect_terminal_capabilities(options_terminal_settings());
+#endif
   // Set TERM value
   setenv("TERM", tc->term_value, 1);
 
   terminal_capabilities_t caps =
       detect_terminal_capabilities(options_terminal_settings());
 
+#ifdef _WIN32
+  CHECK(std::strcmp(caps.term_type, tc->term_value) == 0);
+  CHECK(caps.color_level == console.color_level);
+  CHECK(caps.color_count == console.color_count);
+  CHECK(caps.capabilities == console.capabilities);
+#else
   REQUIRE((caps.color_level) == (tc->expected_color_level));
 
   if (tc->expected_color_count > 0) {
@@ -236,6 +246,7 @@ TEST_CASE("terminal_detect/term_variable_color_detection_parameterized",
   if (tc->expected_capability_flag != 0) {
     REQUIRE((caps.capabilities & tc->expected_capability_flag) != (0));
   }
+#endif
 
 }
 
