@@ -180,10 +180,15 @@ elseif(APPLE)
 else()
   set(_CCACHE_HINTS /usr/lib/ccache /usr/local/bin)
 endif()
-find_program(
-  ASCIICHAT_CCACHE_EXECUTABLE ccache
-  HINTS ${_CCACHE_HINTS}
-  DOC "ccache compiler cache")
+if(ASCIICHAT_DISABLE_CCACHE)
+  set(ASCIICHAT_CCACHE_EXECUTABLE "ASCIICHAT_CCACHE_EXECUTABLE-NOTFOUND"
+      CACHE FILEPATH "ccache compiler cache" FORCE)
+else()
+  find_program(
+    ASCIICHAT_CCACHE_EXECUTABLE ccache
+    HINTS ${_CCACHE_HINTS}
+    DOC "ccache compiler cache")
+endif()
 unset(_CCACHE_HINTS)
 
 # =============================================================================
