@@ -21,7 +21,14 @@ export function bufferedAhead(ranges: TimeRanges, time: number) {
 
 export interface MediaProbe {
   format?: { duration?: string };
-  streams?: { codec_type?: string; codec_name?: string; profile?: string }[];
+  streams?: {
+    index?: number;
+    codec_type?: string;
+    codec_name?: string;
+    profile?: string;
+    tags?: { language?: string };
+    disposition?: { default?: number; forced?: number };
+  }[];
 }
 
 export function nativeAudioSupported(info: MediaProbe) {

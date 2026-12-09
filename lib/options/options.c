@@ -62,7 +62,10 @@
 #define OPTIONS_LONG_FORM_EQ_BUFFER_SIZE 256
 #define OPTIONS_NORMALIZED_URL_BUFFER_SIZE 2048
 
+#include <ascii-chat/crypto/keys.h>
 #include <ascii-chat/crypto/policy.h>
+#include <ascii-chat/discovery/identity.h>
+#include <ascii-chat/options/json.h>
 #include <ascii-chat/source_root.h>
 #include <ctype.h>
 #include <options/actions.h>
@@ -82,6 +85,7 @@
 #include <ascii-chat/debug/memory.h>
 #include <ascii-chat/log/grep.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/util/password.h>
 #include <ascii-chat/util/path.h>
 #include <ascii-chat/util/random.h>
 #include <ascii-chat/util/time.h>
@@ -100,6 +104,10 @@
 #include <options/config.h>
 #include <options/strings.h> // Enum/mode string conversions
 #include <yyjson.h>
+
+#ifndef __EMSCRIPTEN__
+#include <crypto/tls.h>
+#endif
 
 #ifdef _WIN32
 #include <io.h>
@@ -406,8 +414,6 @@ static bool options_command_mode(const char *name, asciichat_mode_t *mode) {
   return false;
 }
 
-static void show_command_help(char **argv, int help_index);
-
 static asciichat_error_t options_detect_mode(int argc, char **argv,
                                              asciichat_mode_t *out_mode,
                                              char *out_session_string,
@@ -501,10 +507,15 @@ static asciichat_error_t options_detect_mode(int argc, char **argv,
         "Run 'ascii-chat' without a subcommand to start discovery mode.");
   }
   if (help_index >= 0) {
+    asciichat_mode_t help_mode = MODE_DISCOVERY;
+    if (resolution.command_index >= 0 && resolution.command_index < help_index)
+      options_command_mode(flags_command_name(resolution.command), &help_mode);
     flags_schema_builder_destroy(schema_builder);
     flags_command_destroy(root);
-    show_command_help(argv, help_index);
-    return ASCIICHAT_OK;
+    usage(stdout, help_mode);
+    int status = fflush(stdout) == 0 && !ferror(stdout) ? 0 : 1;
+    asciichat_coverage_flush();
+    _Exit(status);
   }
   flags_context_t *command_context =
       flags_create(flags_schema_builder_schema(schema_builder), NULL, 0);
@@ -1007,25 +1018,11 @@ asciichat_error_t options_extract_seed(int *argc, char **argv) {
 }
 
 static int find_help_option(int argc, char **argv) {
-  for (int i = 1; i < argc; i++) {
+  for (int i = 1; i < argc && strcmp(argv[i], "--") != 0; i++) {
     if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0)
       return i;
   }
   return -1;
-}
-
-static void show_command_help(char **argv, int help_index) {
-  asciichat_mode_t help_mode = MODE_DISCOVERY;
-  for (int i = help_index - 1; i >= 1; i--) {
-    if (argv[i][0] != '-') {
-      options_command_mode(argv[i], &help_mode);
-      break;
-    }
-  }
-  usage(stdout, help_mode);
-  fflush(NULL);
-  asciichat_coverage_flush();
-  _Exit(0);
 }
 
 static asciichat_error_t scan_binary_actions(int argc, char **argv,
@@ -1406,8 +1403,8 @@ static void initialize_mode_defaults(options_t *opts,
   // binary-level options (--quiet, --verbose, --log-level, etc.) from being
   // reset
   (*opts) = options_t_new_preserve_binary(opts);
+  opts->port = *(const int *)get_default_port(detected_mode);
   if (detected_mode == MODE_MCP_SERVER || detected_mode == MODE_API_SERVER) {
-    opts->port = OPT_MCP_PORT_DEFAULT;
     // Zero means use the available CPU count unless max-clients is configured.
     opts->max_clients = 0;
   }
@@ -1862,6 +1859,37 @@ static asciichat_error_t validate_custom_palette(options_t *opts) {
   return ASCIICHAT_OK;
 }
 
+#ifndef __EMSCRIPTEN__
+// Browser sessions receive credentials through the session bindings.
+static asciichat_error_t resolve_sensitive_options(options_t *opts) {
+  struct {
+    char *value;
+    size_t capacity;
+    bool password_policy;
+  } inputs[] = {
+      {opts->password, PASSWORD_MAX_BYTES + 1, true},
+      {opts->tls_key_password, PASSWORD_MAX_BYTES + 1, true},
+      {opts->turn_username, OPTIONS_BUFF_SIZE, false},
+      {opts->turn_credential, OPTIONS_BUFF_SIZE, false},
+      {opts->turn_secret, OPTIONS_BUFF_SIZE, false},
+  };
+  for (size_t i = 0; i < sizeof(inputs) / sizeof(inputs[0]); ++i) {
+    if (!inputs[i].value[0])
+      continue;
+    asciichat_error_t result =
+        secret_resolve_value(inputs[i].value, inputs[i].value,
+                             inputs[i].capacity, inputs[i].password_policy);
+    if (result != ASCIICHAT_OK)
+      return result;
+  }
+  return tls_validate_credentials(
+      opts->tls_cert[0] ? opts->tls_cert : NULL,
+      opts->tls_key[0] ? opts->tls_key : NULL,
+      opts->tls_key_password[0] ? opts->tls_key_password : NULL,
+      opts->tls_ca_file[0] ? opts->tls_ca_file : NULL);
+}
+#endif
+
 static asciichat_error_t validate_encryption_key(options_t *opts) {
   crypto_policy_t policy = {
       .encrypt = opts->encrypt_enabled,
@@ -1878,29 +1906,22 @@ static asciichat_error_t validate_encryption_key(options_t *opts) {
   if (result != ASCIICHAT_OK)
     return result;
 
-  // Validate identity paths without changing the encryption policy.
-  if (opts->encrypt_key[0] != '\0') {
-    // A key may be a local file, a remote reference, or inline key material.
-    // Only validate filesystem paths when the value is actually path-like;
-    // inline SSH/base64/password keys must not be rejected by stat().
-    bool key_is_inline = !path_looks_like_path(opts->encrypt_key);
-    if (!is_remote_key_path(opts->encrypt_key) && !key_is_inline) {
-      struct stat st;
-      if (stat(opts->encrypt_key, &st) != 0) {
-        log_error("Key file not found: %s", opts->encrypt_key);
-
-        return SET_ERRNO(ERROR_CRYPTO_KEY, "Key file not found: %s",
-                         opts->encrypt_key);
-      }
-      if ((st.st_mode & S_IFMT) != S_IFREG) {
-        log_error("Key path is not a regular file: %s", opts->encrypt_key);
-
-        return SET_ERRNO(ERROR_CRYPTO_KEY, "Key path is not a regular file: %s",
-                         opts->encrypt_key);
-      }
-    }
-    // Identity keys select authentication independently of payload encryption.
+#ifndef __EMSCRIPTEN__
+  const size_t count = opts->num_identity_keys ? opts->num_identity_keys
+                                               : (opts->encrypt_key[0] != '\0');
+  for (size_t i = 0; i < count; ++i) {
+    const char *key =
+        opts->num_identity_keys ? opts->identity_keys[i] : opts->encrypt_key;
+    if (is_remote_key_path(key) && strncmp(key, "gpg:", 4) != 0)
+      continue;
+    result = (opts->detected_mode == MODE_DISCOVERY_SERVICE ||
+              opts->detected_mode == MODE_DISCOVERY)
+                 ? acds_identity_validate(key)
+                 : validate_private_key_input(key);
+    if (result != ASCIICHAT_OK)
+      return result;
   }
+#endif
   return ASCIICHAT_OK;
 }
 
@@ -2002,7 +2023,6 @@ static asciichat_error_t validate_option_strings(const options_t *opts) {
     // Validate UTF-8
     if (!utf8_is_valid(field_value)) {
       log_error("Option --%s contains invalid UTF-8 sequences", field_name);
-      log_error("       Value: %s", field_value);
 
       return option_error_invalid();
     }
@@ -2039,7 +2059,7 @@ static asciichat_error_t validate_parsed_options(options_t *opts,
 static asciichat_error_t
 finalize_mode_defaults(options_t *opts, asciichat_mode_t detected_mode) {
   // Mode-specific post-processing
-  // Apply mode-specific defaults (port, websocket-port)
+  // Finish resolving the WebSocket port after parsing TLS settings.
   log_dev("★ APPLY_MODE_SPECIFIC: About to call");
   apply_mode_specific_defaults(opts);
   log_dev("★ APPLY_MODE_SPECIFIC: Done");
@@ -2389,7 +2409,17 @@ asciichat_error_t options_init(int argc, char **argv) {
   int mode_index = -1;
   int help_index = find_help_option(argc, argv);
   if (help_index >= 0) {
-    return options_detect_mode(argc, argv, &detected_mode,
+    // Keep a command following a bare presentation flag visible to libflags.
+    // Terminal defaults have already interpreted these as enable switches.
+    for (int i = 1; i + 1 < help_index; ++i) {
+      bool color = strcmp(argv[i], "--color") == 0;
+      if (color || strcmp(argv[i], "--utf8") == 0) {
+        asciichat_mode_t next_mode;
+        if (options_command_mode(argv[i + 1], &next_mode))
+          argv[i] = color ? "--color=true" : "--utf8=true";
+      }
+    }
+    return options_detect_mode(help_index + 1, argv, &detected_mode,
                                detected_session_string, &mode_index,
                                help_index);
   }
@@ -2462,6 +2492,14 @@ asciichat_error_t options_init(int argc, char **argv) {
   if (result != ASCIICHAT_OK) {
     goto cleanup;
   }
+#ifndef __EMSCRIPTEN__
+  result = resolve_sensitive_options(&opts);
+  if (result != ASCIICHAT_OK)
+    goto cleanup;
+#endif
+  result = collect_server_identity_keys(&opts, detected_mode, argc, argv);
+  if (result != ASCIICHAT_OK)
+    goto cleanup;
   result = validate_custom_palette(&opts);
   if (result != ASCIICHAT_OK) {
     goto cleanup;
@@ -2496,12 +2534,7 @@ asciichat_error_t options_init(int argc, char **argv) {
     goto cleanup;
   }
   log_dev("★ STAGE 7: Starting post-processing");
-  // Resolve identity, dimensions, and media before exposing the final options
-  // to actions.
-  result = collect_server_identity_keys(&opts, detected_mode, argc, argv);
-  if (result != ASCIICHAT_OK) {
-    goto cleanup;
-  }
+  // Resolve dimensions and media before exposing the final options to actions.
   finalize_dimensions(&opts);
   result = finalize_media_options(&opts);
   if (result != ASCIICHAT_OK) {

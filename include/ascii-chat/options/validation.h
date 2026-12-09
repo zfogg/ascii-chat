@@ -28,13 +28,14 @@
 
 #include "../common.h"
 #include "../options/options.h" // For strtoint_safe()
+#include "../util/password.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 /** Validate the selected glyph palette after options have been normalized. */
-ASCIICHAT_API asciichat_error_t validate_glyph_palette(const options_t *opts);
+asciichat_error_t validate_glyph_palette(const options_t *opts);
 
 /**
  * @name Validation Functions
@@ -52,8 +53,8 @@ ASCIICHAT_API asciichat_error_t validate_glyph_palette(const options_t *opts);
  *
  * @ingroup options
  */
-ASCIICHAT_API int validate_opt_port(const char *value_str, char *error_msg,
-                                    size_t error_msg_size);
+int validate_opt_port(const char *value_str, char *error_msg,
+                      size_t error_msg_size);
 
 /**
  * @brief Validate positive integer
@@ -66,9 +67,8 @@ ASCIICHAT_API int validate_opt_port(const char *value_str, char *error_msg,
  *
  * @ingroup options
  */
-ASCIICHAT_API int validate_opt_positive_int(const char *value_str,
-                                            char *error_msg,
-                                            size_t error_msg_size);
+int validate_opt_positive_int(const char *value_str, char *error_msg,
+                              size_t error_msg_size);
 
 /**
  * @brief Validate non-negative integer
@@ -81,9 +81,8 @@ ASCIICHAT_API int validate_opt_positive_int(const char *value_str,
  *
  * @ingroup options
  */
-ASCIICHAT_API int validate_opt_non_negative_int(const char *value_str,
-                                                char *error_msg,
-                                                size_t error_msg_size);
+int validate_opt_non_negative_int(const char *value_str, char *error_msg,
+                                  size_t error_msg_size);
 
 /**
  * @brief Validate color mode string
@@ -96,9 +95,8 @@ ASCIICHAT_API int validate_opt_non_negative_int(const char *value_str,
  *
  * @ingroup options
  */
-ASCIICHAT_API int validate_opt_color_mode(const char *value_str,
-                                          char *error_msg,
-                                          size_t error_msg_size);
+int validate_opt_color_mode(const char *value_str, char *error_msg,
+                            size_t error_msg_size);
 
 /**
  * @brief Validate render mode string
@@ -111,9 +109,8 @@ ASCIICHAT_API int validate_opt_color_mode(const char *value_str,
  *
  * @ingroup options
  */
-ASCIICHAT_API int validate_opt_render_mode(const char *value_str,
-                                           char *error_msg,
-                                           size_t error_msg_size);
+int validate_opt_render_mode(const char *value_str, char *error_msg,
+                             size_t error_msg_size);
 
 /**
  * @brief Validate palette type string
@@ -126,8 +123,8 @@ ASCIICHAT_API int validate_opt_render_mode(const char *value_str,
  *
  * @ingroup options
  */
-ASCIICHAT_API int validate_opt_palette(const char *value_str, char *error_msg,
-                                       size_t error_msg_size);
+int validate_opt_palette(const char *value_str, char *error_msg,
+                         size_t error_msg_size);
 
 /**
  * @brief Validate log level string
@@ -140,8 +137,8 @@ ASCIICHAT_API int validate_opt_palette(const char *value_str, char *error_msg,
  *
  * @ingroup options
  */
-ASCIICHAT_API int validate_opt_log_level(const char *value_str, char *error_msg,
-                                         size_t error_msg_size);
+int validate_opt_log_level(const char *value_str, char *error_msg,
+                           size_t error_msg_size);
 
 /**
  * @brief Validate IP address or hostname
@@ -157,11 +154,9 @@ ASCIICHAT_API int validate_opt_log_level(const char *value_str, char *error_msg,
  *
  * @ingroup options
  */
-ASCIICHAT_API int validate_opt_ip_address(const char *value_str,
-                                          char *parsed_address,
-                                          size_t address_size, bool is_client,
-                                          char *error_msg,
-                                          size_t error_msg_size);
+int validate_opt_ip_address(const char *value_str, char *parsed_address,
+                            size_t address_size, bool is_client,
+                            char *error_msg, size_t error_msg_size);
 
 /**
  * @brief Validate non-negative float value
@@ -174,9 +169,8 @@ ASCIICHAT_API int validate_opt_ip_address(const char *value_str,
  *
  * @ingroup options
  */
-ASCIICHAT_API float validate_opt_float_non_negative(const char *value_str,
-                                                    char *error_msg,
-                                                    size_t error_msg_size);
+float validate_opt_float_non_negative(const char *value_str, char *error_msg,
+                                      size_t error_msg_size);
 
 /**
  * @brief Validate volume value (0.0-1.0)
@@ -190,8 +184,8 @@ ASCIICHAT_API float validate_opt_float_non_negative(const char *value_str,
  *
  * @ingroup options
  */
-ASCIICHAT_API float validate_opt_volume(const char *value_str, char *error_msg,
-                                        size_t error_msg_size);
+float validate_opt_volume(const char *value_str, char *error_msg,
+                          size_t error_msg_size);
 
 /**
  * @brief Validate FPS value (0 for auto, otherwise 1-144)
@@ -204,8 +198,8 @@ ASCIICHAT_API float validate_opt_volume(const char *value_str, char *error_msg,
  *
  * @ingroup options
  */
-ASCIICHAT_API int validate_opt_fps(const char *value_str, char *error_msg,
-                                   size_t error_msg_size);
+int validate_opt_fps(const char *value_str, char *error_msg,
+                     size_t error_msg_size);
 
 /**
  * @brief Validate max clients value (1-128)
@@ -218,9 +212,8 @@ ASCIICHAT_API int validate_opt_fps(const char *value_str, char *error_msg,
  *
  * @ingroup options
  */
-ASCIICHAT_API int validate_opt_max_clients(const char *value_str,
-                                           char *error_msg,
-                                           size_t error_msg_size);
+int validate_opt_max_clients(const char *value_str, char *error_msg,
+                             size_t error_msg_size);
 
 /**
  * @brief Validate compression level (1-9)
@@ -233,9 +226,8 @@ ASCIICHAT_API int validate_opt_max_clients(const char *value_str,
  *
  * @ingroup options
  */
-ASCIICHAT_API int validate_opt_compression_level(const char *value_str,
-                                                 char *error_msg,
-                                                 size_t error_msg_size);
+int validate_opt_compression_level(const char *value_str, char *error_msg,
+                                   size_t error_msg_size);
 
 /**
  * @brief Validate reconnect value
@@ -251,8 +243,8 @@ ASCIICHAT_API int validate_opt_compression_level(const char *value_str,
  *
  * @ingroup options
  */
-ASCIICHAT_API int validate_opt_reconnect(const char *value_str, char *error_msg,
-                                         size_t error_msg_size);
+int validate_opt_reconnect(const char *value_str, char *error_msg,
+                           size_t error_msg_size);
 
 /**
  * @brief Validate device index (-1 for default, 0+ for specific device)
@@ -266,23 +258,8 @@ ASCIICHAT_API int validate_opt_reconnect(const char *value_str, char *error_msg,
  *
  * @ingroup options
  */
-ASCIICHAT_API int validate_opt_device_index(const char *value_str,
-                                            char *error_msg,
-                                            size_t error_msg_size);
-
-/**
- * @brief Validate password (8-256 characters)
- * @param value_str Password string
- * @param error_msg Buffer for error message (can be NULL)
- * @param error_msg_size Size of error message buffer
- * @return 0 on success, -1 on error
- *
- * Validates password length is 8-256 characters and contains no null bytes.
- *
- * @ingroup options
- */
-ASCIICHAT_API int validate_opt_password(const char *value_str, char *error_msg,
-                                        size_t error_msg_size);
+int validate_opt_device_index(const char *value_str, char *error_msg,
+                              size_t error_msg_size);
 
 /**
  * @brief Collect multiple --key flags into identity_keys array
@@ -305,11 +282,10 @@ ASCIICHAT_API int validate_opt_password(const char *value_str, char *error_msg,
  *
  * @ingroup options
  */
-ASCIICHAT_API int options_collect_identity_keys(options_t *opts, int argc,
-                                                char *argv[]);
+int options_collect_identity_keys(options_t *opts, int argc, char *argv[]);
 
 /** Release key arguments owned by a local options builder. */
-ASCIICHAT_API void options_clear_identity_keys(options_t *opts);
+void options_clear_identity_keys(options_t *opts);
 
 /**
  * @brief Check if a key path is a remote/virtual key (not a local file)
@@ -321,7 +297,7 @@ ASCIICHAT_API void options_clear_identity_keys(options_t *opts);
  *
  * @ingroup options
  */
-ASCIICHAT_API bool is_remote_key_path(const char *key_path);
+bool is_remote_key_path(const char *key_path);
 
 /** @} */
 

@@ -246,6 +246,8 @@ asciichat_error_t asciichat_shared_init_embedded(void) {
  * @note This function is safe to call even if init failed or wasn't called.
  * @note All subsystem cleanup functions must remain idempotent.
  */
+void asciichat_free(void *buffer) { SAFE_FREE(buffer); }
+
 void asciichat_shared_destroy(void) {
   // Guard against double cleanup (can be called explicitly + via atexit)
   static bool shutdown_done = false;

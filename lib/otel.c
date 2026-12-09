@@ -571,10 +571,7 @@ void ascii_otel_shutdown(void) {
   bool producers_active =
       atomic_load_explicit(&readers, memory_order_seq_cst) != 0;
   if (worker_started) {
-    // Interrupt any exporter request before waiting for the worker. Waiting
-    // first makes cancellation unreachable when the worker is blocked in
-    // DNS/TLS/HTTP, which turns a bounded shutdown into a process hang.
-    (void)otel_status(gotel_drain(h), "Drain telemetry exporter");
+    // The worker alone advances the exporter, including its final drain.
     while (!atomic_load_explicit(&worker_done, memory_order_acquire) &&
            time_get_ns() - started < budget_ns)
       platform_sleep_ms(1);
@@ -592,6 +589,8 @@ void ascii_otel_shutdown(void) {
 #endif
     }
     if (joined != 0) {
+      // Cancellation is thread-safe while the worker still owns the exporter.
+      (void)otel_status(gotel_shutdown(h), "Cancel telemetry exporter");
       log_warn("Telemetry worker did not stop within its deadline; exporter "
                "retained until process exit");
       return;

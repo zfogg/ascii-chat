@@ -1,4 +1,6 @@
-{% raw %}PackageIdentifier: ascii-chat
+{% raw %}# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.10.0.schema.json
+
+PackageIdentifier: zfogg.ascii-chat
 PackageVersion: {{ .Env.VERSION }}
 PackageLocale: en-US
 {% endraw %}{{ "Publisher: " ~ (brand.maintainer_name|tojson) }}{% raw %}
@@ -9,7 +11,7 @@ PackageUrl: {% endraw %}{{ service.project_homepage|tojson }}{% raw %}
 License: MIT
 LicenseUrl: {% endraw %}{{ (brand.repository ~ "/blob/master/LICENSE.txt")|tojson }}{% raw %}
 {% endraw %}ShortDescription: {{ brand.motto.title|tojson }}{% raw %}
-Description: {% endraw %}{{ brand.release_description|tojson }}{% raw %}
+Description: {{ printf "%q" .Env.DESCRIPTION }}
 Moniker: ascii-chat
 Tags:
 - video

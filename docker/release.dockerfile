@@ -103,8 +103,9 @@ WORKDIR /home/ascii
 # 27226: ascii-chat WebSocket listener
 # 27227: ACDS discovery-service WebSocket listener
 # 27228: MCP HTTP listener
+# 27229: image-to-ASCII HTTP API listener
 # 443: TLS WebSocket listener
-EXPOSE 27224/tcp 27224/udp 27225/tcp 27226/tcp 27227/tcp 27228/tcp 443/tcp
+EXPOSE 27224/tcp 27224/udp 27225/tcp 27226/tcp 27227/tcp 27228/tcp 27229/tcp 443/tcp
 LABEL org.opencontainers.image.description="Video chat in your terminal"
 
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]

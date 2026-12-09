@@ -6,7 +6,7 @@ import {
   type RuntimeSnapshot,
   type RuntimeValues,
   TextRenderer,
-} from "@ascii-chat/shared/wasm";
+} from "ascii-chat/wasm";
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import type { BinarySettingsConfig } from "../components";
 import { acknowledgeEngineSettings, applyMirrorWasmSettings } from "./useWasmOptions";

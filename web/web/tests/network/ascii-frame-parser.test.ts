@@ -8,7 +8,7 @@ import { validateReceivedFrame } from "../../src/wasm/client";
 
 // These tests exercise wire framing only. Actual content policy is exercised
 // against the shared C validator by the native corpus and real WASM/browser tests.
-vi.mock("../../src/wasm/client", () => ({
+vi.mock("ascii-chat/network/client", () => ({
   validateReceivedFrame: vi.fn(
     (
       bytes: Uint8Array,
@@ -27,7 +27,7 @@ vi.mock("../../src/wasm/client", () => ({
     },
   ),
 }));
-import { ASCII_FRAME_HEADER_SIZE, FrameFlags, parseAsciiFrame } from "../../src/network/AsciiFrameParser";
+import { ASCII_FRAME_HEADER_SIZE, FrameFlags, parseAsciiFrame } from "ascii-chat/network/AsciiFrameParser";
 
 function buildFramePayload(
   width: number,

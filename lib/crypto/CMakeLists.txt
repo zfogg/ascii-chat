@@ -16,6 +16,7 @@ set(CRYPTO_SRCS
     ${CMAKE_CURRENT_SOURCE_DIR}/https_keys.c
     ${CMAKE_CURRENT_SOURCE_DIR}/discovery_keys.c
     ${CMAKE_CURRENT_SOURCE_DIR}/keys_validation.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ed25519.c
     # handshake/
     ${CMAKE_CURRENT_SOURCE_DIR}/handshake/common.c
     ${CMAKE_CURRENT_SOURCE_DIR}/handshake/server.c

@@ -1,6 +1,6 @@
+import { type CompressedVideoEncoding, supportedVideoEncoders, type VideoChunk } from "ascii-chat/video";
 import { useCallback, useEffect, useState } from "react";
 import { getVideoEncoding, selectVideoEncoder, type VideoEncoding } from "../network/videoEncoding";
-import { type CompressedVideoEncoding, type VideoChunk, VideoUploadEncoder } from "../network/VideoUploadEncoder";
 import { writeUrlValue } from "../utils/urlState";
 
 export const VIDEO_ENCODING_STORAGE_KEY = "ascii-chat.video-encoding";
@@ -65,21 +65,9 @@ export function useVideoEncodings({
   }, []);
   useEffect(() => {
     let cancelled = false;
-    void Promise.all(
-      (["hevc", "h264"] as const).map(async (codec) => ({
-        codec,
-        supported: await VideoUploadEncoder.supports(
-          VideoUploadEncoder.configuration(codec, width, height, fps),
-        ),
-      })),
-    ).then((results) => {
+    void supportedVideoEncoders(width, height, fps).then((codecs) => {
       if (cancelled) return;
-      setSupportedEncodings([
-        ...results
-          .filter((result) => result.supported)
-          .map((result) => result.codec),
-        "raw",
-      ]);
+      setSupportedEncodings([...codecs, "raw"]);
       setResolvedConfig(configurationKey);
     });
     return () => {

@@ -23,6 +23,7 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define SESSION_HELP_ENTRY_CAPACITY 40
 
+#include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/tui/session.h>
@@ -253,6 +254,11 @@ char *ui_session_help_render(terminal_size_t size, bool has_media, bool browser,
       entries[count] = (ui_help_entry_t){.description = line};
     ++count;
   }
+  const app_callbacks_t *callbacks = app_callbacks_get();
+  if (!server && !discovery && callbacks && callbacks->captions_toggle &&
+      count < TUI_SESSION_HELP_KEY_STORAGE_COUNT)
+    entries[count++] =
+        (ui_help_entry_t){.keys = "t", .description = "Toggle live captions"};
   count += tui_shortcut_help(entries + count, 40 - count, server || discovery,
                              browser);
   if (server || discovery) {

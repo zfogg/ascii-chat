@@ -49,11 +49,9 @@ TEST_CASE("crypto_records/"
   REQUIRE(acip_security_seal(&sender, ACIP_TRAFFIC_CONTROL,
                              ACIP_DELIVERY_RELIABLE, packet, packet_length,
                              &wire, &wire_length) == ASCIICHAT_OK);
-  REQUIRE(acip_security_open(
-              &receiver,
-              static_cast<acip_traffic_class_t>(CRYPTO_RECORD_ANY_CHANNEL),
-              ACIP_DELIVERY_RELIABLE, wire, wire_length, &plain, &length,
-              &sequence, &consumed) == ASCIICHAT_OK);
+  REQUIRE(acip_security_open(&receiver, CRYPTO_RECORD_ANY_CHANNEL,
+                             ACIP_DELIVERY_RELIABLE, wire, wire_length, &plain,
+                             &length, &sequence, &consumed) == ASCIICHAT_OK);
   REQUIRE((!consumed && sequence == 1 && length == packet_length &&
            !memcmp(plain, packet, length)));
   buffer_release(plain);

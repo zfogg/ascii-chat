@@ -1,4 +1,4 @@
-import { useCanvasCapture } from "@ascii-chat/shared/hooks";
+import { useCanvasCapture } from "ascii-chat/video";
 import { RefObject, useCallback, useEffect, useRef, useState } from "react";
 import type { AsciiRendererHandle, BinarySettingsConfig } from "../components";
 import { useAutoGridSize } from "./useAutoGridSize";

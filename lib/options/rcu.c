@@ -223,6 +223,7 @@ void options_init_terminal_defaults(int argc, char **argv) {
   g_default_options.color = platform_systemd_is_managed()
                                 ? COLOR_SETTING_FALSE
                                 : OPT_STATE_COLOR_DEFAULT;
+  g_default_options.force_utf8 = OPT_STATE_FORCE_UTF8_DEFAULT;
 
   for (int i = 1; i < argc && argv[i] && strcmp(argv[i], "--") != 0; ++i) {
     const char *arg = argv[i];
@@ -238,6 +239,15 @@ void options_init_terminal_defaults(int argc, char **argv) {
         ++i;
       } else {
         parse_color_setting(value, &g_default_options.color, NULL);
+      }
+    } else if (name_length == sizeof("--utf8") - 1 &&
+               strncmp(arg, "--utf8", name_length) == 0) {
+      if (!value && i + 1 < argc &&
+          parse_utf8_setting(argv[i + 1], &g_default_options.force_utf8,
+                             NULL)) {
+        ++i;
+      } else {
+        parse_utf8_setting(value, &g_default_options.force_utf8, NULL);
       }
     } else if (name_length == sizeof("--color-mode") - 1 &&
                strncmp(arg, "--color-mode", name_length) == 0) {
@@ -332,6 +342,7 @@ asciichat_error_t options_state_init(void) {
   *initial_opts = options_t_new();
   initial_opts->color = g_default_options.color;
   initial_opts->color_mode = g_default_options.color_mode;
+  initial_opts->force_utf8 = g_default_options.force_utf8;
   initial_opts->strip_ansi = g_default_options.strip_ansi;
 
   // Publish initial struct (release semantics - make all fields visible to

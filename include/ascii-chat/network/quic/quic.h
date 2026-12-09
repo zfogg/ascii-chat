@@ -10,6 +10,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/network/acip/transport.h>
 
 #ifdef __cplusplus
@@ -25,10 +26,12 @@ typedef struct quic_endpoint quic_endpoint_t;
 typedef struct http_server http_server_t;
 
 typedef struct {
-  const char *alpn;             /**< NULL selects "acip/1". */
-  const char *certificate_file; /**< Required for listeners. */
-  const char *private_key_file; /**< Required for listeners. */
-  const char *ca_file;          /**< NULL selects system trust for clients. */
+  const char *alpn; /**< NULL selects "acip/1". */
+  const char
+      *certificate_file; /**< Certificate path or PEM required for listeners. */
+  const char *
+      private_key_file; /**< PEM private key or path, required for listeners. */
+  const char *ca_file; /**< PEM trust bundle or path. NULL uses system trust. */
   const char *webtransport_origin; /**< Exact HTTPS origin; enables the server
                                       HTTP/3 listener. */
   const char
@@ -44,6 +47,8 @@ typedef struct {
   /** Optional shared HTTP handler for generic HTTP/3 requests on this endpoint.
    */
   http_server_t *http_server;
+  const char
+      *private_key_password; /**< Optional passphrase for the listener key. */
 } quic_config_t;
 
 /** Attach the shared HTTP handler before accepting new HTTP/3 streams. */
@@ -53,10 +58,9 @@ asciichat_error_t quic_endpoint_set_http_server(quic_endpoint_t *endpoint,
 /** Bind a concrete IPv4 or IPv6 local address and start the endpoint worker.
  * Configuration strings are consumed during this call. The caller retains
  * address storage. A listener requires a matching certificate and key. */
-asciichat_error_t quic_endpoint_open(const struct sockaddr *bind_address,
-                                     socklen_t bind_length, bool listener,
-                                     const quic_config_t *config,
-                                     quic_endpoint_t **out);
+ASCIICHAT_API asciichat_error_t quic_endpoint_open(
+    const struct sockaddr *bind_address, socklen_t bind_length, bool listener,
+    const quic_config_t *config, quic_endpoint_t **out);
 asciichat_error_t quic_endpoint_address(quic_endpoint_t *endpoint,
                                         struct sockaddr_storage *address,
                                         socklen_t *length);
@@ -96,11 +100,12 @@ asciichat_error_t quic_release(quic_endpoint_t *endpoint,
                                acip_transport_t **transport);
 /** Stop and join the worker and interrupt remaining transports. Unclaimed
  * accepts are discarded. Claimed transports must still be destroyed. */
-asciichat_error_t quic_endpoint_stop(quic_endpoint_t *endpoint);
+ASCIICHAT_API asciichat_error_t quic_endpoint_stop(quic_endpoint_t *endpoint);
 /** Stop must succeed and all claimed transports must be destroyed first.
  * Lifecycle calls and destruction must not run concurrently with other calls.
  */
-asciichat_error_t quic_endpoint_destroy(quic_endpoint_t **endpoint);
+ASCIICHAT_API asciichat_error_t
+quic_endpoint_destroy(quic_endpoint_t **endpoint);
 
 /** Move a single-connection client endpoint to a new concrete local address.
  * Port zero requests a new ephemeral port. TLS, ACIP keys, and stream state

@@ -5,7 +5,7 @@ import { AudioPipeline } from "../../src/audio/AudioPipeline";
 import { AVState } from "../../src/wasm/AVState";
 import { PacketType } from "../../src/wasm/client";
 
-vi.mock("../../src/wasm/client", () => ({
+vi.mock("ascii-chat/network/client", () => ({
   getClientModule: () => ({}),
   PacketType: { AUDIO_BATCH: 4, AUDIO_OPUS_BATCH: 5 },
 }));
@@ -493,6 +493,26 @@ describe("AudioPipeline", () => {
     expect(() => pipeline.playPacket(PacketType.AUDIO_OPUS_BATCH, payload.slice(0, 20))).toThrow(
       "Truncated Opus frame",
     );
+    pipeline.close();
+  });
+
+  it("decodes remote audio for captions with speakers and microphone off", async () => {
+    const pipeline = new AudioPipeline();
+    const caption = vi.fn();
+    await pipeline.setRemoteCaptionTap(caption);
+    const payload = new Uint8Array(21);
+    const header = new DataView(payload.buffer);
+    header.setUint32(0, 48000);
+    header.setUint32(4, 20);
+    header.setUint32(8, 1);
+    header.setUint16(16, 3);
+    pipeline.playPacket(PacketType.AUDIO_OPUS_BATCH, payload);
+    expect(caption).toHaveBeenCalledWith(new Float32Array(1920).fill(0.25), 2, 48000);
+    expect(playbackSources).toHaveLength(0);
+    expect(getUserMedia).not.toHaveBeenCalled();
+    await pipeline.setRemoteCaptionTap(null);
+    pipeline.playPacket(PacketType.AUDIO_OPUS_BATCH, payload);
+    expect(caption).toHaveBeenCalledOnce();
     pipeline.close();
   });
 

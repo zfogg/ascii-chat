@@ -982,21 +982,10 @@ if(BUILD_TESTS)
         PRIVATE CATCH_CONFIG_DISABLE_EXCEPTIONS=1)
     endif()
 
-    # Link test dependencies via shared library + external dependencies
-    # Ensure shared library is built first (not available on all platforms)
-    if(TARGET ascii-chat-shared)
-      set(_ascii_tests_library ascii-chat-shared)
-      add_dependencies(${test_exe_name} ascii-chat-shared)
-    else()
-      set(_ascii_tests_library ascii-chat-static)
-      add_dependencies(${test_exe_name} build-ascii-chat-static-lib)
-    endif()
-
-    # Link against shared library which contains all code
     target_link_libraries(
       ${test_exe_name}
       PRIVATE
-        ${_ascii_tests_library} asciichat-project-includes ascii-chat-runtime
+        ascii-chat-static asciichat-project-includes ascii-chat-runtime
         ${ASCIICHAT_LIBFLAGS_TARGET} ${TEST_LDFLAGS})
 
     if(test_exe_name STREQUAL "test_unit_log_json")
@@ -1542,7 +1531,7 @@ if(TARGET ascii-chat-shared)
       test-source-paths
       EXCLUDE_FROM_ALL integration/source_paths.cpp)
     asciichat_configure_contract(test-source-paths)
-    target_link_libraries(test-source-paths PRIVATE ascii-chat-shared)
+    target_link_libraries(test-source-paths PRIVATE ascii-chat-static)
     apply_sanitizers_to_target(test-source-paths)
     target_include_directories(
       test-source-paths
@@ -1568,7 +1557,7 @@ if(TARGET ascii-chat-shared)
   add_executable(
     test-sync-regressions
     EXCLUDE_FROM_ALL integration/sync_regressions.c)
-  target_link_libraries(test-sync-regressions PRIVATE ascii-chat-shared)
+  target_link_libraries(test-sync-regressions PRIVATE ascii-chat-static)
   apply_sanitizers_to_target(test-sync-regressions)
   target_include_directories(
     test-sync-regressions
@@ -1615,7 +1604,7 @@ if(TARGET ascii-chat-shared)
     PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
   # Make sure shared library is built first
-  add_dependencies(test-shared-lib ascii-chat-shared)
+  add_dependencies(test-shared-lib ascii-chat-exports)
 
   message(
     STATUS
@@ -1898,7 +1887,7 @@ if(BUILD_TESTS)
   if(TARGET ascii-chat-shared)
     target_link_libraries(
       test-splash-init
-      PRIVATE ascii-chat-shared asciichat-mimalloc)
+      PRIVATE ascii-chat-static asciichat-mimalloc)
   else()
     target_link_libraries(
       test-splash-init
@@ -1930,7 +1919,7 @@ if(BUILD_TESTS)
   if(TARGET ascii-chat-shared)
     target_link_libraries(
       test-client-like-lifecycle
-      PRIVATE ascii-chat-shared asciichat-mimalloc)
+      PRIVATE ascii-chat-static asciichat-mimalloc)
   else()
     target_link_libraries(
       test-client-like-lifecycle
@@ -2012,7 +2001,7 @@ if(BUILD_TESTS)
   if(TARGET ascii-chat-shared)
     target_link_libraries(
       test-discovery-session-process
-      PRIVATE ascii-chat-shared asciichat-mimalloc)
+      PRIVATE ascii-chat-static asciichat-mimalloc)
   else()
     target_link_libraries(
       test-discovery-session-process
@@ -3103,6 +3092,8 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
     ${CMAKE_SOURCE_DIR}/src/server/render.c
     ${CMAKE_SOURCE_DIR}/src/server/stats.c
     ${CMAKE_SOURCE_DIR}/src/session/h265/server.c)
+  include("${CMAKE_SOURCE_DIR}/cmake/tools/PacketDispatch.cmake")
+  asciichat_use_packet_dispatch(test-server-main)
   asciichat_configure_contract(test-server-main)
   target_link_libraries(
     test-server-main
@@ -3164,9 +3155,7 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
     ${CMAKE_SOURCE_DIR}/src/server/protocol.c
     ${CMAKE_SOURCE_DIR}/src/session/h265/server.c)
   asciichat_configure_contract(test-server-protocol)
-  target_link_libraries(
-    test-server-protocol
-    PRIVATE ascii-chat-static asciichat-mimalloc)
+  target_link_libraries(test-server-protocol PRIVATE ascii-chat-static)
   target_include_directories(
     test-server-protocol
     PRIVATE
@@ -3479,6 +3468,28 @@ if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
       )
     endif()
   endif()
+endif()
+
+# Recorded caption layout on actual decoded video timestamps.
+if(BUILD_TESTS AND NOT EMSCRIPTEN)
+  add_executable(test-caption-rollup contracts/media/caption_rollup_test.cpp)
+  asciichat_configure_contract(test-caption-rollup)
+  target_link_libraries(
+    test-caption-rollup
+    PRIVATE ascii-chat-static asciichat-mimalloc)
+  target_include_directories(
+    test-caption-rollup
+    PRIVATE "${CMAKE_BINARY_DIR}/generated")
+  target_compile_definitions(
+    test-caption-rollup
+    PRIVATE
+      ASCIICHAT_LIGHTHOUSE_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/video/lighthouse.mp4"
+  )
+  apply_sanitizers_to_target(test-caption-rollup)
+  asciichat_add_contract_test(caption-rollup test-caption-rollup)
+  set_tests_properties(
+    caption-rollup
+    PROPERTIES LABELS "unit;integration;media" TIMEOUT 30)
 endif()
 
 # Catch2 parser and UI paste collector tests; no camera or clipboard mutation.

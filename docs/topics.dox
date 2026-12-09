@@ -18,6 +18,8 @@
  * authored guides and notes. The sections below are the source-oriented architecture
  * map; each topic page connects its design notes to the relevant files and symbols.
  *
+ * - @ref native_sdk "Native SDK"
+ *
  * @section topics_utilities 🛠️ Utilities
  *
  * @copybrief module_utilities
@@ -144,6 +146,7 @@
  *
  * - @ref topic_server "Server"
  * - @ref md_docs_2recording "Recording session audio and ASCII video"
+ * - @ref md_docs_2live-captions "Live captions"
  * - @ref topic_server_main "Server Main"
  * - @ref topic_server_client "Server Client"
  * - @ref topic_server_protocol "Server Protocol"

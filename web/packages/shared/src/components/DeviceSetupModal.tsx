@@ -1,5 +1,5 @@
+import { cameraRateStore } from "ascii-chat/capture/cameraRate";
 import { type Dispatch, type SetStateAction, useCallback, useEffect, useRef, useState } from "react";
-import { cameraRateStore } from "../capture/cameraRate";
 import { acquireCameraPreview } from "../devices/acquireCameraPreview";
 import { acquireMediaStream } from "../devices/acquireMediaStream";
 import { supportsFastExposure } from "../devices/cameraExposure";

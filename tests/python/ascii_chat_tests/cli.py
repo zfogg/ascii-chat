@@ -99,7 +99,15 @@ def prepare_test_command(command):
 
 _CLI_INVOCATIONS = {}
 _CLI_LOGS = {}
-_MODES = {"server", "client", "mirror", "discovery", "discovery-service", "mcp-server"}
+_MODES = {
+    "server",
+    "client",
+    "mirror",
+    "discovery",
+    "discovery-service",
+    "api-server",
+    "mcp-server",
+}
 
 
 def _next_invocation(test_id):
@@ -160,7 +168,7 @@ def clean_environment():
     return {
         key: value
         for key, value in os.environ.items()
-        if not key.startswith("ASCII_CHAT_")
+        if not key.startswith("ASCII_CHAT_") and key != "PORT"
     }
 
 

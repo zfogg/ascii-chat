@@ -18,6 +18,8 @@ set(GOTEL_WITH_GRPC ON
     CACHE BOOL "Build native OTLP/gRPC telemetry transport" FORCE)
 set(GOTEL_UTF8PROC_TARGET utf8proc
     CACHE STRING "Use ascii-chat's utf8proc target" FORCE)
+# Gotel links Sequel's C target. Skip the optional facade's C++2d probe.
+set(SEQUEL_BUILD_CXX OFF CACHE BOOL "Build Sequel's C++ facade" FORCE)
 
 add_library(asciichat-gotel-pcre2 INTERFACE)
 target_link_libraries(asciichat-gotel-pcre2 INTERFACE asciichat-pcre2)
@@ -38,6 +40,9 @@ else()
       CACHE STRING "C++ standard for the gotel facade" FORCE)
 endif()
 
+# Gotel links to Sequel's C target. Leave its optional C++2d facade opt-in.
+option(SEQUEL_BUILD_CXX "Build the optional Sequel C++ facade" OFF)
+
 # Gotel declares Sequel in its nested CMake project. Predeclare the persistent
 # cache checkout here so reconfiguring another parent build directory does not
 # clone Sequel again.
@@ -53,22 +58,27 @@ set(_asciichat_gotel_cache_dir
     "${ASCIICHAT_DEPS_CACHE_DIR}/gotel-${_asciichat_gotel_compiler_cache}-${_asciichat_gotel_generator_cache}"
 )
 file(MAKE_DIRECTORY "${_asciichat_gotel_cache_dir}")
-set(_asciichat_sequel_source "${ASCIICHAT_DEPS_CACHE_DIR}/sequel-src")
+set(_asciichat_sequel_revision b1928bab2fc364ca5999bdb90ae2df25618c1621)
+# Key the cache by revision so a populated checkout cannot mask a pin update.
+string(SUBSTRING "${_asciichat_sequel_revision}" 0 12 _asciichat_sequel_key)
+set(_asciichat_sequel_source
+    "${ASCIICHAT_DEPS_CACHE_DIR}/sequel-${_asciichat_sequel_key}-src")
+set(_asciichat_sequel_build
+    "${_asciichat_gotel_cache_dir}/fetch/sequel-${_asciichat_sequel_key}-build")
 if(EXISTS "${_asciichat_sequel_source}/CMakeLists.txt")
-  asciichat_fetchcontent_declare(
-    sequel SOURCE_DIR "${_asciichat_sequel_source}" BINARY_DIR
-    "${_asciichat_gotel_cache_dir}/sequel-build")
+  asciichat_fetchcontent_declare(sequel SOURCE_DIR "${_asciichat_sequel_source}"
+                                 BINARY_DIR "${_asciichat_sequel_build}")
 else()
   asciichat_fetchcontent_declare(
     sequel
     GIT_REPOSITORY
     https://github.com/zfogg/sequel.git
     GIT_TAG
-    f0865335e0c90b872ad2d4b40d2590509439f1fe
+    "${_asciichat_sequel_revision}"
     SOURCE_DIR
     "${_asciichat_sequel_source}"
     BINARY_DIR
-    "${_asciichat_gotel_cache_dir}/sequel-build")
+    "${_asciichat_sequel_build}")
 endif()
 set(_asciichat_otlp_c_source "${ASCIICHAT_DEPS_CACHE_DIR}/otlp_c-src")
 if(EXISTS "${_asciichat_otlp_c_source}/CMakeLists.txt")
@@ -147,7 +157,7 @@ foreach(_asciichat_fetchcontent_name IN ITEMS sequel otlp_c gotel_nghttp2)
   unset(${_asciichat_fetchcontent_name}_BINARY_DIR CACHE)
   unset(${_asciichat_fetchcontent_name}_BINARY_DIR)
 endforeach()
-set(sequel_BINARY_DIR "${_asciichat_parent_fetchcontent_base_dir}/sequel-build"
+set(sequel_BINARY_DIR "${_asciichat_sequel_build}"
     CACHE PATH "Sequel FetchContent build directory" FORCE)
 set(otlp_c_BINARY_DIR "${_asciichat_parent_fetchcontent_base_dir}/otlp_c-build"
     CACHE PATH "otlp-c FetchContent build directory" FORCE)

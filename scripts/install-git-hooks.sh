@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage() {
 	cat <<'EOF'
-Usage: scripts/git-hooks.sh [--symlink | --copy] [--force] [--all | HOOK ...]
+Usage: scripts/install-git-hooks.sh [--symlink | --copy] [--force] [--all | HOOK ...]
 
 Install hooks from git-hooks/ into Git's configured hooks directory.
 With no hook names, install all hooks. The shared extra/ directory is always installed.

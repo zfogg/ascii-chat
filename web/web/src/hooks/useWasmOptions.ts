@@ -7,7 +7,7 @@ import {
   type RuntimeOptionsStore,
   type RuntimeValues,
   TextRenderer,
-} from "@ascii-chat/shared/wasm";
+} from "ascii-chat/wasm";
 import type { BinarySettingsConfig } from "../components";
 import { mapColorFilterToWasm, mapColorModeToWasm } from "../utils";
 import { DEFAULT_PALETTE_CHARS } from "../utils/defaultSettings";

@@ -1,6 +1,6 @@
 ---
 name: ascii-chat-wasm-development
-description: Develop, debug, review, and build ascii-chat's Emscripten/WASM browser modules, Embind APIs, shared web renderer, and browser transports. Use when work crosses src/web, the libplatform WASM backend, web/packages/shared, web/web, or the CMake WASM targets.
+description: Develop, debug, review, and build ascii-chat's Emscripten browser modules, Embind APIs, web renderer npm package, and browser transports. Use for src/web, web/packages/ascii-chat, the libplatform WASM backend, web/web, and CMake WASM targets.
 metadata:
   short-description: ascii-chat browser WASM development
 ---
@@ -28,7 +28,7 @@ Before changing code, inspect the current tree and run `git status --short
   `src/web/client.c` source has been removed.
 - `src/web/bindings/`: Embind translation units. These are the deliberate
   JavaScript ABI, not a place to expose every C function. Generated TypeScript
-  declarations live separately under `web/packages/shared/src/wasm/generated/`.
+  declarations live separately under `web/packages/ascii-chat/src/wasm/generated/`.
 - `deps/ascii-chat-deps/libplatform/lib/wasm/`: browser implementations of platform services and
   stubs. `stubs/` supplies APIs that make sense for native CLI code but not in
   a browser. `ffmpeg_decoder.c` and `lib/video/webcam/wasm/webcam_wasm.c` are
@@ -43,9 +43,9 @@ Before changing code, inspect the current tree and run `git status --short
 - `cmake/`: authoritative build machinery. Read `cmake/targets/Wasm.cmake`,
   `cmake/scripts/build_wasm.cmake`, `cmake/toolchains/Emscripten.cmake`,
   `cmake/init/Options.cmake`, `cmake/deps/*.cmake`, and `cmake/targets/Fonts.cmake`.
-- `web/packages/shared/`: reusable TypeScript/React-facing browser package.
-  `src/wasm/options.ts` is the shared, typed options contract; `src/wasm/`
-  contains module loaders and generated binding types; `src/components/AsciiRenderer/`
+- `web/packages/ascii-chat/`: the standalone `ascii-chat` npm package.
+  `src/options.ts` defines the typed options contract, `src/wasm/` contains
+  module loaders and generated binding types, and `src/react-renderer/`
   contains the renderer component, hooks, workers, and raster helpers.
 - `web/web/`: the `web.ascii-chat.com` application. `src/wasm/` loads the
   module artifacts; `src/network/` owns WebRTC, WebTransport/QUIC, WSS/fallback,
@@ -95,7 +95,7 @@ cmake --preset default -B build -DBUILD_WEB=ON
 cmake --build build --target client-web
 cmake --build build --target web
 cmake --build build --target mirror-web
-cmake --build build --target renderer-web
+cmake --build build --target renderer-web client-web crypto-web
 ```
 
 Use the current preset and `cmake --build` output as the authority if these
@@ -149,7 +149,7 @@ surfaces instead of a native file/terminal. `libvterm` is central to terminal
 cell semantics. The generated font data and the project's font/render support
 (including FreeType-backed paths where enabled) are central to converting
 pixels into stable glyph output. Read `lib/media/render/terminal.c`, the
-renderer sources, `src/web/renderer/`, and `cmake/targets/Fonts.cmake` before
+renderer sources, `web/packages/ascii-chat/native/`, and `cmake/targets/Fonts.cmake` before
 changing rendering. Preserve the allocation-free hot path, dimensions/stride,
 palette, glyph, stabilization, and ownership rules.
 
@@ -207,7 +207,7 @@ current binding families are:
   C++-held output buffer where possible.
 - `test_pattern.cpp`: `TestPatternBinding` (`valid`, `render`).
 
-Generated declarations in `web/packages/shared/src/wasm/generated/` are useful
+Generated declarations in `web/packages/ascii-chat/src/wasm/generated/` are useful
 for TypeScript but are not the source of truth. Change the C++ binding and
 regenerate/verify the declarations and loaders used by the relevant module.
 
@@ -253,7 +253,7 @@ as the default interchange format.
 
 ## Options and renderer package
 
-`web/packages/shared/src/wasm/options.ts` is the browser/native options
+`web/packages/ascii-chat/src/options.ts` is the browser/native options
 contract. Its enums mirror native values (`ColorMode`, `RenderMode`,
 `ColorFilter`, `TextRenderer`), it owns browser defaults/palettes, validates
 option patches and UTF-8 palette limits, and the `Options` class applies
@@ -261,9 +261,18 @@ revision-aware atomic patches through `readOptions()`/`patchOptions()`. Keep
 those numeric values synchronized with native option enums and treat revision
 conflicts as a refresh/retry, not as permission to overwrite state.
 
-The shared package's `AsciiRenderer`, hooks, raster worker, and utilities are
-the intended consumer of `renderer-web`. Extend those APIs when adding a
-renderer feature; do not make `web/web` privately reimplement the renderer.
+Import standalone rendering from `ascii-chat`, React components from
+`ascii-chat/react`, render and capture hooks from `ascii-chat/video`, and
+client or mirror bindings from `ascii-chat/wasm`. Workspace consumers resolve
+the `ascii-chat-source` export condition. Package consumers load the bundled
+entries, workers, and declarations from `dist/`. Build with
+`vp run build:web asciiChatPackage` after CMake has built `renderer-web`,
+`client-web`, and `crypto-web`. Use `ascii-chat/video` for capture and WebCodecs,
+`ascii-chat/network` for ACIP sessions and transports, `ascii-chat/crypto` for
+key operations and React helpers, and `ascii-chat/util` for WASM and worker
+loading. Reuse the native crypto parsers for browser key operations. Verify
+the npm surface using the packed consumer test and all three Playwright
+examples under `web/packages/ascii-chat/examples`.
 
 Do not add wrapper functions around already-bound methods. Call the generated
 Embind class or the existing coarse event boundary directly. A helper is only
@@ -271,18 +280,14 @@ appropriate when it owns real browser lifecycle work, validation, or domain
 behavior; a function that merely forwards arguments to a WASM method is extra
 ABI-shaped indirection and should not be introduced.
 
-The longer-term goal is to publish `renderer-web` as the open-source
-`ascii-chat` npm package: a polished browser renderer anyone can use to render
-ASCII art. Expect that package to grow around the same core with H.264/HEVC
-support, face and frame stabilization, an FPS-controlled render loop, and a
-callback hook that lets an application supply pixels to the renderer. Keep
-those features reusable and browser-agnostic rather than coupling them to
+The published `ascii-chat` npm package bundles rendering, video capture and
+codecs, networking, and key parsing. Keep these features reusable outside
 `web.ascii-chat.com`.
 
 ## Browser video codecs
 
 Browser capture uses WebCodecs `VideoEncoder` in
-`web/web/src/network/VideoUploadEncoder.ts`. It probes the exact H.264 and
+`web/packages/ascii-chat/src/video/VideoUploadEncoder.ts`. It probes the exact H.264 and
 HEVC configurations with `VideoEncoder.isConfigSupported()`, and the selection
 logic in `videoEncoding.ts`/`useVideoEncodings.ts` prefers HEVC in `auto` only
 when the browser actually supports the tested configuration, then H.264, then
@@ -333,7 +338,7 @@ crypto handshake or packet format.
 Useful checks include:
 
 ```powershell
-cmake --build build/web --target mirror-web client-web renderer-web
+cmake --build build/web --target mirror-web client-web renderer-web crypto-web
 pnpm --dir web/web test
 pnpm --dir web/web exec playwright test tests/e2e/video-encoding.spec.ts
 ```

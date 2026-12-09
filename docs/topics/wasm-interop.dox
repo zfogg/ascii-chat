@@ -18,7 +18,7 @@
  *
  * The mirror and client modules expose the C implementation through the C++
  * adapters in `src/web/bindings/`. Embind generates the declarations in
- * `web/packages/shared/src/wasm/generated/` from those adapters. The adapters
+ * `web/packages/ascii-chat/src/wasm/generated/` from those adapters. The adapters
  * are only compiled for WASM; native APIs remain C APIs. `wasm-build.mjs` copies
  * the declarations from both builds and records their hashes alongside the WASM
  * artifacts. Rebuild and publish both modules together after changing a binding.
@@ -81,7 +81,7 @@
  * with initialization operations, keeping the modules small while retaining
  * per-thread initialization and the renderer's allocation-free scratch pools.
  *
- * The standalone [`ascii-chat` renderer package](https://github.com/zfogg/ascii-chat/blob/master/src/web/renderer/README.md)
+ * The standalone [`ascii-chat` renderer package](https://github.com/zfogg/ascii-chat/blob/master/web/packages/ascii-chat/README.md)
  * uses shared Embind frame bindings and options in `src/web/bindings/` and `src/web/common/` and is
  * built by the separate `renderer-web` target. It produces an independently
  * initialized WASM module and npm package rather than adding another site asset.

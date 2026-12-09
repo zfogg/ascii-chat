@@ -6,44 +6,52 @@
 #include <libplatform/filesystem.h>
 #include <string.h>
 
-static char path[512];
-static int fd = -1;
-static terminal_fd_reader_t *reader;
-static terminal_fd_writer_t *writer;
-static char *frame;
+namespace {
+struct TerminalFdStreamFixture {
+  char path[512]{};
+  int fd = -1;
+  terminal_fd_reader_t *reader = nullptr;
+  terminal_fd_writer_t *writer = nullptr;
+  char *frame = nullptr;
 
-static void setup(void) {
-  REQUIRE((platform_create_temp_file(path, sizeof(path), "terminal-stream",
-                                     &fd)) == (0));
-  REQUIRE((platform_temp_file_open("terminal-stream", path, &fd)) ==
-          (ASCIICHAT_OK));
-}
+  TerminalFdStreamFixture() {
+    try {
+      REQUIRE((platform_create_temp_file(path, sizeof(path), "terminal-stream",
+                                         &fd)) == (0));
+    } catch (...) {
+      release();
+      throw;
+    }
+  }
 
-static void cleanup(void) {
-  SAFE_FREE(frame);
-  terminal_fd_reader_destroy(reader);
-  terminal_fd_writer_destroy(writer);
-  reader = NULL;
-  writer = NULL;
-  if (fd >= 0)
-    platform_close(fd);
-  fd = -1;
-  if (path[0])
-    platform_delete_temp_file(path);
-  path[0] = '\0';
-}
+  ~TerminalFdStreamFixture() { release(); }
 
-static void open_reader(int height) {
-  if (fd >= 0)
-    platform_close(fd);
-  fd = platform_open("terminal-read-fixture", path, O_RDONLY);
-  REQUIRE((fd) >= (0));
-  REQUIRE((terminal_fd_reader_create(fd, height, &reader)) == (ASCIICHAT_OK));
-  fd = -1; // Reader owns the descriptor.
-}
-TEST_CASE("terminal_fd_stream/"
-          "writer_and_reader_preserve_ansi_frames_and_partial_final_frame",
-          "[terminal_fd_stream] [unit]") {
+  void release() {
+    SAFE_FREE(frame);
+    terminal_fd_reader_destroy(reader);
+    terminal_fd_writer_destroy(writer);
+    if (fd >= 0)
+      platform_close(fd);
+    if (path[0])
+      platform_delete_temp_file(path);
+  }
+
+  void open_reader(int height) {
+    if (fd >= 0)
+      platform_close(fd);
+    fd = platform_open("terminal-read-fixture", path, O_RDONLY);
+    REQUIRE((fd) >= (0));
+    REQUIRE((terminal_fd_reader_create(fd, height, &reader)) == (ASCIICHAT_OK));
+    fd = -1; // Reader owns the descriptor.
+  }
+};
+} // namespace
+
+TEST_CASE_METHOD(
+    TerminalFdStreamFixture,
+    "terminal_fd_stream/"
+    "writer_and_reader_preserve_ansi_frames_and_partial_final_frame",
+    "[terminal_fd_stream] [unit]") {
   const char first[] = "\033[31mred\033[0m\nblue";
   REQUIRE((terminal_fd_writer_create(fd, &writer)) == (ASCIICHAT_OK));
   fd = -1;
@@ -68,7 +76,8 @@ TEST_CASE("terminal_fd_stream/"
   REQUIRE((frame) == nullptr);
 }
 
-TEST_CASE(
+TEST_CASE_METHOD(
+    TerminalFdStreamFixture,
     "terminal_fd_stream/unterminated_input_line_becomes_a_terminated_frame",
     "[terminal_fd_stream] [unit]") {
   REQUIRE((platform_write(fd, "last line", 9)) == (9));
@@ -82,8 +91,9 @@ TEST_CASE(
   REQUIRE((frame) == nullptr);
 }
 
-TEST_CASE("terminal_fd_stream/empty_input_and_empty_frames_are_distinct",
-          "[terminal_fd_stream] [unit]") {
+TEST_CASE_METHOD(TerminalFdStreamFixture,
+                 "terminal_fd_stream/empty_input_and_empty_frames_are_distinct",
+                 "[terminal_fd_stream] [unit]") {
   open_reader(2);
   REQUIRE((terminal_fd_reader_next(reader, &frame)) == (ASCIICHAT_OK));
   REQUIRE((frame) == nullptr);
@@ -103,8 +113,9 @@ TEST_CASE("terminal_fd_stream/empty_input_and_empty_frames_are_distinct",
   REQUIRE((frame) == nullptr);
 }
 
-TEST_CASE("terminal_fd_stream/invalid_parameters_do_not_create_streams",
-          "[terminal_fd_stream] [unit]") {
+TEST_CASE_METHOD(TerminalFdStreamFixture,
+                 "terminal_fd_stream/invalid_parameters_do_not_create_streams",
+                 "[terminal_fd_stream] [unit]") {
   REQUIRE((terminal_fd_reader_create(fd, 1, NULL)) == (ERROR_INVALID_PARAM));
   REQUIRE((terminal_fd_writer_create(fd, NULL)) == (ERROR_INVALID_PARAM));
   REQUIRE((terminal_fd_reader_create(-1, 1, &reader)) == (ERROR_INVALID_PARAM));

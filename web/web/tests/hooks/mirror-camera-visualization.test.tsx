@@ -6,7 +6,7 @@ import { DEFAULT_SETTINGS } from "../../src/utils/defaultSettings";
 const { resolveCameraDeviceId } = vi.hoisted(() => ({
   resolveCameraDeviceId: vi.fn(async () => "selected-camera"),
 }));
-vi.mock("@ascii-chat/shared/hooks", () => ({
+vi.mock("ascii-chat/video", () => ({
   useTestPattern: () => ({ enabled: false }),
 }));
 vi.mock("../../src/hooks/useWasmOptions", () => ({

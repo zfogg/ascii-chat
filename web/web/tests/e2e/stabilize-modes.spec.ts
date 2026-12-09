@@ -21,7 +21,7 @@ test("mirror WASM stabilizes every render mode", async ({ page }) => {
       page.evaluate(async (url) => {
         const { getMirrorModule } = await import(url);
         return !!getMirrorModule();
-      }, moduleUrl("../../../packages/shared/src/wasm/mirror.ts"))
+      }, moduleUrl("../../../packages/ascii-chat/src/wasm/mirror.ts"))
     )
     .toBe(true);
   const result = await page.evaluate(
@@ -87,8 +87,8 @@ test("mirror WASM stabilizes every render mode", async ({ page }) => {
       }
     },
     [
-      moduleUrl("../../../packages/shared/src/wasm/mirror.ts"),
-      moduleUrl("../../../packages/shared/src/wasm/common/runtimeOptions.ts"),
+      moduleUrl("../../../packages/ascii-chat/src/wasm/mirror.ts"),
+      moduleUrl("../../../packages/ascii-chat/src/wasm/common/runtimeOptions.ts"),
     ],
   );
   expect(result).toHaveLength(6);

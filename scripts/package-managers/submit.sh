@@ -2,10 +2,26 @@
 set -euo pipefail
 
 # Shared release publisher for WinGet, Homebrew, Scoop, Chocolatey, and Npackd.
-# Usage: submit.sh <winget|homebrew|scoop|chocolatey|npackd> <version-without-v> [repository]
-
-TARGET="${1:?usage: $0 <scoop|chocolatey|npackd> <version> [repository]}"
-VERSION="${2:?usage: $0 <scoop|chocolatey|npackd> <version> [repository]}"
+usage() {
+	printf 'Usage: %s {winget|homebrew|scoop|chocolatey|npackd} VERSION [OWNER/REPO]\n\nSubmit a package update. VERSION omits the v prefix. The default source is zfogg/ascii-chat.\n' "$0"
+}
+case ${1:-} in
+-h | --help)
+	usage
+	exit 0
+	;;
+winget | homebrew | scoop | chocolatey | npackd) ;;
+*)
+	usage >&2
+	exit 2
+	;;
+esac
+if (($# < 2 || $# > 3)) || [[ -z $2 || $2 == -* ]]; then
+	usage >&2
+	exit 2
+fi
+TARGET="$1"
+VERSION="$2"
 REPOSITORY="${3:-zfogg/ascii-chat}"
 TOKEN="${PACKAGE_MANAGER_GITHUB_TOKEN:-}"
 SCOOP_REPOSITORY="${SCOOP_REPOSITORY:-zfogg/ascii-chat-scoop}"
@@ -153,18 +169,19 @@ homebrew)
 	git -C "$WORK_DIR/repo" push origin HEAD:main
 	;;
 winget)
-	mkdir -p "$WORK_DIR/generated/manifests/a/ascii-chat/$VERSION"
-	render_template winget/ascii-chat.yaml.tmpl "$WORK_DIR/generated/manifests/a/ascii-chat/$VERSION/ascii-chat.yaml"
-	render_template winget/ascii-chat.locale.en-US.yaml.tmpl "$WORK_DIR/generated/manifests/a/ascii-chat/$VERSION/ascii-chat.locale.en-US.yaml"
-	render_template winget/ascii-chat.installer.yaml.tmpl "$WORK_DIR/generated/manifests/a/ascii-chat/$VERSION/ascii-chat.installer.yaml"
+	package_id="zfogg.ascii-chat"
+	manifest_dir="manifests/z/zfogg/ascii-chat/$VERSION"
+	render_template winget/ascii-chat.yaml.tmpl "$WORK_DIR/generated/$manifest_dir/$package_id.yaml"
+	render_template winget/ascii-chat.locale.en-US.yaml.tmpl "$WORK_DIR/generated/$manifest_dir/$package_id.locale.en-US.yaml"
+	render_template winget/ascii-chat.installer.yaml.tmpl "$WORK_DIR/generated/$manifest_dir/$package_id.installer.yaml"
 	git clone --depth 1 "https://x-access-token:$TOKEN@github.com/$WINGET_FORK_REPOSITORY.git" "$WORK_DIR/repo"
 	git -C "$WORK_DIR/repo" checkout -B "ascii-chat-$VERSION"
-	rm -rf "$WORK_DIR/repo/manifests/a/ascii-chat/$VERSION"
-	mkdir -p "$WORK_DIR/repo/manifests/a/ascii-chat"
-	cp -R "$WORK_DIR/generated/manifests/a/ascii-chat/$VERSION" "$WORK_DIR/repo/manifests/a/ascii-chat/"
+	rm -rf "$WORK_DIR/repo/$manifest_dir"
+	mkdir -p "$WORK_DIR/repo/$manifest_dir"
+	cp -R "$WORK_DIR/generated/$manifest_dir/." "$WORK_DIR/repo/$manifest_dir/"
 	git -C "$WORK_DIR/repo" config user.name "github-actions[bot]"
 	git -C "$WORK_DIR/repo" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-	git -C "$WORK_DIR/repo" add "manifests/a/ascii-chat/$VERSION"
+	git -C "$WORK_DIR/repo" add "$manifest_dir"
 	git -C "$WORK_DIR/repo" commit -m "New version: ascii-chat version $VERSION"
 	git -C "$WORK_DIR/repo" push origin "ascii-chat-$VERSION"
 	head="$(cut -d/ -f1 <<<"$WINGET_FORK_REPOSITORY"):ascii-chat-$VERSION"

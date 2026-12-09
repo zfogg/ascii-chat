@@ -6,6 +6,7 @@
 #define ASCIICHAT_MOTTO_LOWER "{{ brand.motto.lower|escape(c) }}"
 #define ASCIICHAT_BRAND_MARK_LEFT "{{ brand.mark.left|join }}"
 #define ASCIICHAT_BRAND_MARK_RIGHT "{{ brand.mark.right|join }}"
+#define ASCIICHAT_BRAND_NAME {{ brand.name|tojson }}
 #define ASCIICHAT_BRAND_NAME_EMOJI ASCIICHAT_BRAND_MARK_LEFT " {{ brand.name|escape(c) }} " ASCIICHAT_BRAND_MARK_RIGHT
 #define ASCIICHAT_BRAND_REPOSITORY "{{ brand.repository|escape(c) }}"
 #define ASCIICHAT_MAINTAINER_NAME "{{ brand.maintainer_name|escape(c) }}"

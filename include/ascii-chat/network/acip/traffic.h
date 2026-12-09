@@ -10,6 +10,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -40,7 +41,7 @@ typedef struct {
 } acip_send_options_t;
 
 /** Classify a plaintext ACIP packet type before any transport encryption. */
-acip_traffic_class_t acip_packet_traffic_class(uint16_t type);
+ASCIICHAT_API acip_traffic_class_t acip_packet_traffic_class(uint16_t type);
 
 #ifdef __cplusplus
 }

@@ -1,7 +1,7 @@
-import { type RuntimeOptionsModule, RuntimeOptionsStore } from "@ascii-chat/shared/wasm";
+import { RenderSettingsControl } from "ascii-chat/network/RenderSettings";
+import type { ClientSession } from "ascii-chat/network/Transport";
+import { type RuntimeOptionsModule, RuntimeOptionsStore } from "ascii-chat/wasm";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { RenderSettingsControl } from "../src/network/RenderSettings";
-import type { ClientSession } from "../src/network/Transport";
 
 function engine() {
   let revision = 1;

@@ -18,6 +18,7 @@
 // C++ headers must come FIRST before any C headers that include stdatomic.h
 #include <algorithm>
 #include <atomic>
+#include <climits>
 #include <cmath>
 #include <cstring>
 #include <libplatform/filesystem.h>
@@ -209,10 +210,20 @@ client_audio_pipeline_create(const client_audio_pipeline_config_t *config) {
     SAFE_FREE(p);
     return NULL;
   }
+  uint64_t rate_times_duration;
+  uint64_t frame_size;
+  if (p->config.sample_rate <= 0 || p->config.frame_duration_ms == 0 ||
+      __builtin_mul_overflow(p->config.sample_rate, p->config.frame_duration_ms,
+                             &rate_times_duration) ||
+      __builtin_mul_overflow(rate_times_duration / 1000, p->config.channels,
+                             &frame_size) ||
+      frame_size == 0 || frame_size > INT_MAX) {
+    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid audio pipeline frame size");
+    SAFE_FREE(p);
+    return NULL;
+  }
   p->flags = p->config.flags;
-  p->frame_size =
-      static_cast<int>(p->config.sample_rate * p->config.frame_duration_ms /
-                       1000 * p->config.channels);
+  p->frame_size = static_cast<int>(frame_size);
 
   // No mutex needed - full-duplex means single callback thread handles all AEC3
 

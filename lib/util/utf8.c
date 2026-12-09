@@ -12,10 +12,36 @@
  * @{
  */
 
+#include <ascii-chat/util/utf8.h>
+
+static const struct {
+  uint32_t first;
+  uint32_t last;
+  const char *script;
+} utf8_script_ranges[] = {
+#include "unicode_script_data.inc"
+};
+
+const char *utf8_script(uint32_t codepoint) {
+  size_t first = 0;
+  size_t last = sizeof(utf8_script_ranges) / sizeof(utf8_script_ranges[0]);
+
+  while (first < last) {
+    const size_t middle = first + (last - first) / 2;
+    if (codepoint < utf8_script_ranges[middle].first)
+      last = middle;
+    else if (codepoint > utf8_script_ranges[middle].last)
+      first = middle + 1;
+    else
+      return utf8_script_ranges[middle].script;
+  }
+
+  return "Unknown";
+}
+
 #include "ascii-chat/asciichat_errno.h"
 #include "ascii-chat/common/error_codes.h"
 #include <ascii-chat-deps/utf8proc/utf8proc.h>
-#include <ascii-chat/util/utf8.h>
 #include <ascii-chat/video/terminal/ansi.h>
 #include <libplatform/terminal.h>
 #include <limits.h>
@@ -24,6 +50,61 @@
 #include <stdckdint.h>
 #include <stdio.h>
 #include <string.h>
+
+bool utf8_is_unspaced_script(uint32_t codepoint) {
+  static const char *const scripts[] = {
+      "Han", "Hiragana", "Katakana", "Khmer",
+      "Lao", "Myanmar",  "Thai",     "Tibetan",
+  };
+  const char *script = utf8_script(codepoint);
+  for (size_t i = 0; i < sizeof(scripts) / sizeof(scripts[0]); ++i)
+    if (strcmp(script, scripts[i]) == 0)
+      return true;
+  return false;
+}
+
+bool utf8_is_whitespace(uint32_t codepoint) {
+  const utf8proc_category_t category = utf8proc_category((int32_t)codepoint);
+  return (codepoint >= '\t' && codepoint <= '\r') || codepoint == 0x85 ||
+         (category >= UTF8PROC_CATEGORY_ZS && category <= UTF8PROC_CATEGORY_ZP);
+}
+
+bool utf8_ends_sentence(const char *text) {
+  if (!text)
+    return false;
+  int32_t last = 0;
+  size_t remaining = strlen(text);
+  const uint8_t *cursor = (const uint8_t *)text;
+  while (remaining) {
+    int32_t cp;
+    const utf8proc_ssize_t bytes =
+        utf8proc_iterate(cursor, (utf8proc_ssize_t)remaining, &cp);
+    if (bytes <= 0)
+      return false;
+    cursor += bytes;
+    remaining -= (size_t)bytes;
+    const utf8proc_category_t category = utf8proc_category(cp);
+    if (!utf8_is_whitespace((uint32_t)cp) && category != UTF8PROC_CATEGORY_PE &&
+        category != UTF8PROC_CATEGORY_PF && cp != '"' && cp != '\'')
+      last = cp;
+  }
+  switch (last) {
+  case '.':
+  case '?':
+  case '!':
+  case 0x061f: // Arabic question mark
+  case 0x0964: // Danda
+  case 0x0965: // Double danda
+  case 0x2026: // Ellipsis
+  case 0x3002: // Ideographic full stop
+  case 0xff01: // Fullwidth exclamation mark
+  case 0xff0e: // Fullwidth full stop
+  case 0xff1f: // Fullwidth question mark
+    return true;
+  default:
+    return false;
+  }
+}
 
 bool utf8_output_enabled(void) {
   utf8_setting_t setting = GET_OPTION(force_utf8);

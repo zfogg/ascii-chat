@@ -4,7 +4,6 @@
  * @brief ACIP protocol packet handlers implementation
  *
  * Implements packet dispatching for both client and server sides.
- * Uses O(1) array-based dispatch instead of O(n) switch statements.
  * Parses packet payloads and dispatches to registered callbacks.
  *
  * @author Zachary Fogg <me@zfo.gg>
@@ -38,115 +37,9 @@
 // Handler Function Pointer Types
 // =============================================================================
 
-typedef asciichat_error_t (*acip_client_handler_func_t)(
-    const void *payload, size_t payload_len,
-    const acip_client_callbacks_t *callbacks);
-
 typedef asciichat_error_t (*acip_server_handler_func_t)(
     const void *payload, size_t payload_len, void *client_ctx,
     const acip_server_callbacks_t *callbacks);
-
-// =============================================================================
-// Packet Type to Handler Index Mapping (O(1) hash table lookup)
-// =============================================================================
-// Open-addressing hash table with linear probing. key=0 means empty slot.
-// Stores handler_idx+1 so that 0 can indicate "not found" after lookup.
-
-#define HANDLER_HASH_SIZE 32    // ~50% load factor for 14-16 entries
-#define CLIENT_HANDLER_COUNT 20 // Added 6 crypto handshake handlers
-#define SERVER_HANDLER_COUNT 21
-
-/**
- * @brief Hash table entry for packet type to handler mapping
- * @brief Hash table entry for packet type to handler mapping
- */
-typedef struct {
-  packet_type_t key;   ///< Packet type (0 = empty slot)
-  uint8_t handler_idx; ///< Handler index (0-based)
-} handler_hash_entry_t;
-
-// Hash function: simple modulo
-#define HANDLER_HASH(type) ((type) % HANDLER_HASH_SIZE)
-
-// Lookup function: linear probing with full table scan
-// Must check all HANDLER_HASH_SIZE slots because gaps can exist in the hash
-// table
-static inline int handler_hash_lookup(const handler_hash_entry_t *table,
-                                      packet_type_t type) {
-  uint32_t h = HANDLER_HASH(type);
-  log_dev_every(4500 * US_PER_MS_INT, "type=%d, hash=%u", type, h);
-  for (int i = 0; i < HANDLER_HASH_SIZE; i++) {
-    uint32_t slot = (h + i) % HANDLER_HASH_SIZE;
-    log_dev_every(4500 * US_PER_MS_INT,
-                  "  Checking slot %u: key=%d, handler_idx=%d", slot,
-                  table[slot].key, table[slot].handler_idx);
-    // Match found - return handler index immediately
-    if (table[slot].key == type) {
-      log_dev_every(4500 * US_PER_MS_INT,
-                    "  Found match at slot %u, handler_idx=%d", slot,
-                    table[slot].handler_idx);
-      return table[slot].handler_idx;
-    }
-    // NOTE: Do NOT return on empty slot! Hash table can have gaps due to
-    // collision chains. Continue probing through entire table to find the key.
-  }
-  log_debug("  No match found after scanning all %u slots", HANDLER_HASH_SIZE);
-  return -1; // Not found after checking all slots
-}
-
-// Client packet type -> handler index hash table
-// Slots computed via linear probing: hash = type % 32
-// clang-format off
-static const handler_hash_entry_t g_client_handler_hash[HANDLER_HASH_SIZE] = {
-   [0]  = {PACKET_TYPE_AUDIO_BATCH,                 1},   // hash(4000)=0
-   [1]  = {PACKET_TYPE_AUDIO_OPUS_BATCH,            2},   // hash(4001)=1
-   [7]  = {PACKET_TYPE_CRYPTO_AUTH_CHALLENGE,       15},  // hash(1104)=16, probed->7
-   [8]  = {PACKET_TYPE_CRYPTO_SERVER_AUTH_RESP,     16},  // hash(1107)=19, probed->8
-   [9]  = {PACKET_TYPE_PING,                        6},   // hash(5001)=9
-   [10] = {PACKET_TYPE_PONG,                        7},   // hash(5002)=10
-   [11] = {PACKET_TYPE_CRYPTO_AUTH_FAILED,          17},  // hash(1106)=18, probed->11
-   [13] = {PACKET_TYPE_CRYPTO_PARAMETERS,            19},  // hash(1101)=13
-   [14] = {PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE,   18},  // hash(1108)=20, probed->14
-   [15] = {PACKET_TYPE_CLEAR_CONSOLE,               8},   // hash(5007)=15
-   [16] = {PACKET_TYPE_SERVER_STATE,                3},   // hash(5008)=16
-   [17] = {PACKET_TYPE_CRYPTO_REKEY_REQUEST,        9},   // hash(1201)=17
-   [18] = {PACKET_TYPE_CRYPTO_REKEY_RESPONSE,       10},  // hash(1202)=18
-   [19] = {PACKET_TYPE_ERROR_MESSAGE,               4},   // hash(2003)=19
-   [20] = {PACKET_TYPE_REMOTE_LOG,                  5},   // hash(2004)=20
-   [21] = {PACKET_TYPE_ACIP_SESSION_JOINED,         13},  // hash(6005)=21
-   [22] = {PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT,    14},  // hash(1102)=14, probed->22
-   [24] = {PACKET_TYPE_ASCII_FRAME,                 0},   // hash(3000)=24
-   [25] = {PACKET_TYPE_ACIP_WEBRTC_SDP,             11},  // hash(6009)=25
-   [26] = {PACKET_TYPE_ACIP_WEBRTC_ICE,             12},  // hash(6010)=26
-};
-// clang-format on
-
-// Server packet type -> handler index hash table
-// clang-format off
-static const handler_hash_entry_t g_server_handler_hash[HANDLER_HASH_SIZE] = {
-   [0]  = {PACKET_TYPE_AUDIO_BATCH,                3},   // hash(4000)=0
-   [1]  = {PACKET_TYPE_PROTOCOL_VERSION,           0},   // hash(1)=1
-   [2]  = {PACKET_TYPE_AUDIO_OPUS_BATCH,           4},   // hash(4001)=1, probed->2
-   [8]  = {PACKET_TYPE_CLIENT_CAPABILITIES,        5},   // hash(5000)=8
-   [9]  = {PACKET_TYPE_PING,                       6},   // hash(5001)=9
-   [10] = {PACKET_TYPE_PONG,                       7},   // hash(5002)=10
-   [11] = {PACKET_TYPE_CLIENT_JOIN,                8},   // hash(5003)=11
-   [12] = {PACKET_TYPE_CLIENT_LEAVE,               9},   // hash(5004)=12
-   [13] = {PACKET_TYPE_STREAM_START,               10},  // hash(5005)=13
-   [14] = {PACKET_TYPE_STREAM_STOP,                11},  // hash(5006)=14
-   [15] = {PACKET_TYPE_CRYPTO_KEY_EXCHANGE_RESP,   17},  // hash(1103)=15
-   [17] = {PACKET_TYPE_CRYPTO_REKEY_REQUEST,       14},  // hash(1201)=17
-   [18] = {PACKET_TYPE_CRYPTO_REKEY_RESPONSE,      15},  // hash(1202)=18
-   [19] = {PACKET_TYPE_ERROR_MESSAGE,              13},  // hash(2003)=19
-   [20] = {PACKET_TYPE_REMOTE_LOG,                 12},  // hash(2004)=20
-   [21] = {PACKET_TYPE_CRYPTO_REKEY_COMPLETE,      16},  // hash(1203)=19, probed->21
-   [22] = {PACKET_TYPE_CRYPTO_AUTH_RESPONSE,       18},  // hash(1105)=17, probed->22
-   [23] = {PACKET_TYPE_CRYPTO_NO_ENCRYPTION,       19},  // hash(1109)=21, probed->23
-   [25] = {PACKET_TYPE_IMAGE_FRAME,                1},   // hash(3001)=25
-   [27] = {PACKET_TYPE_IMAGE_FRAME_H264,          20},
-   [26] = {PACKET_TYPE_IMAGE_FRAME_H265,           2},   // hash(3002)=26
-};
-// clang-format on
 
 // =============================================================================
 // Client-Side Packet Handlers
@@ -208,30 +101,30 @@ static asciichat_error_t
 handle_client_crypto_parameters(const void *payload, size_t payload_len,
                                 const acip_client_callbacks_t *callbacks);
 
-// Client handler dispatch table (indexed by client_handler_index())
-static const acip_client_handler_func_t
-    g_client_handlers[CLIENT_HANDLER_COUNT] = {
-        handle_client_ascii_frame,               // 0
-        handle_client_audio_batch,               // 1
-        handle_client_audio_opus_batch,          // 2
-        handle_client_server_state,              // 3
-        handle_client_error_message,             // 4
-        handle_client_remote_log,                // 5
-        handle_client_ping,                      // 6
-        handle_client_pong,                      // 7
-        handle_client_clear_console,             // 8
-        NULL,                                    // 9
-        NULL,                                    // 10
-        handle_client_webrtc_sdp,                // 11
-        handle_client_webrtc_ice,                // 12
-        handle_client_session_joined,            // 13
-        handle_client_crypto_key_exchange_init,  // 14
-        handle_client_crypto_auth_challenge,     // 15
-        handle_client_crypto_server_auth_resp,   // 16
-        handle_client_crypto_auth_failed,        // 17
-        handle_client_crypto_handshake_complete, // 18
-        handle_client_crypto_parameters,         // 19
-};
+static asciichat_error_t
+handle_client_video_upload_target(acip_transport_t *transport,
+                                  const void *payload, size_t payload_len) {
+  if (!payload || payload_len != sizeof(video_upload_target_packet_t))
+    return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+                     "Invalid video upload target length");
+  video_upload_target_packet_t target;
+  memcpy(&target, payload, sizeof(target));
+  uint32_t width = NET_TO_HOST_U32(target.width);
+  uint32_t height = NET_TO_HOST_U32(target.height);
+  uint32_t fit = NET_TO_HOST_U32(target.fit);
+  uint32_t generation = NET_TO_HOST_U32(target.generation);
+  if (width > IMAGE_MAX_WIDTH || height > IMAGE_MAX_HEIGHT || fit > 1 ||
+      (width == 0) != (height == 0) || (!width && fit) || !generation)
+    return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+                     "Invalid video upload target dimensions or fit");
+  uint64_t current = atomic_load_u64(&transport->video_upload_target);
+  uint64_t next = ((uint64_t)generation << 32) | ((uint64_t)fit << 31) |
+                  ((uint64_t)width << 16) | height;
+  while (generation > (uint32_t)(current >> 32) &&
+         !atomic_cas_u64(&transport->video_upload_target, &current, next)) {
+  }
+  return ASCIICHAT_OK;
+}
 
 asciichat_error_t
 acip_handle_client_packet(acip_transport_t *transport, packet_type_t type,
@@ -242,49 +135,31 @@ acip_handle_client_packet(acip_transport_t *transport, packet_type_t type,
   if (!transport || !callbacks) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid transport or callbacks");
   }
-  if (type == PACKET_TYPE_VIDEO_UPLOAD_TARGET) {
-    if (!payload || payload_len != sizeof(video_upload_target_packet_t))
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Invalid video upload target length");
-    video_upload_target_packet_t target;
-    memcpy(&target, payload, sizeof(target));
-    uint32_t width = NET_TO_HOST_U32(target.width);
-    uint32_t height = NET_TO_HOST_U32(target.height);
-    uint32_t fit = NET_TO_HOST_U32(target.fit);
-    uint32_t generation = NET_TO_HOST_U32(target.generation);
-    if (width > IMAGE_MAX_WIDTH || height > IMAGE_MAX_HEIGHT || fit > 1 ||
-        (width == 0) != (height == 0) || (!width && fit) || !generation)
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Invalid video upload target dimensions or fit");
-    uint64_t current = atomic_load_u64(&transport->video_upload_target);
-    uint64_t next = ((uint64_t)generation << 32) | ((uint64_t)fit << 31) |
-                    ((uint64_t)width << 16) | height;
-    while (generation > (uint32_t)(current >> 32) &&
-           !atomic_cas_u64(&transport->video_upload_target, &current, next)) {
-    }
-    return ASCIICHAT_OK;
+  // Participant lifecycle notifications have no generic client callback.
+#define CLIENT_HANDLER(handler) return handler(payload, payload_len, callbacks)
+#define CLIENT_TRANSPORT_HANDLER(handler)                                      \
+  return handler(transport, payload, payload_len)
+#define CLIENT_IGNORE return ASCIICHAT_OK
+#define CLIENT_UNHANDLED break
+#define CLIENT_ROUTE(packet, value, legacy, client, server, discovery)         \
+  case packet:                                                                 \
+    client;
+  switch (type) {
+    ASCIICHAT_PACKET_ROUTES(CLIENT_ROUTE)
+  default:
+    break;
   }
-
-  // ACDS broadcasts participant lifecycle notifications to peers. The generic
-  // client callback set does not expose them, so ignore them while keeping the
-  // signaling receive loop alive for subsequent SDP and ICE packets.
-  if (type == PACKET_TYPE_ACIP_PARTICIPANT_JOINED ||
-      type == PACKET_TYPE_ACIP_PARTICIPANT_LEFT) {
-    return ASCIICHAT_OK;
-  }
-
-  // O(1) dispatch via hash table lookup
-  int idx = handler_hash_lookup(g_client_handler_hash, type);
-  if (idx < 0) {
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Unhandled client packet type: %d",
-                     type);
-  }
-
-  return g_client_handlers[idx](payload, payload_len, callbacks);
+#undef CLIENT_ROUTE
+#undef CLIENT_UNHANDLED
+#undef CLIENT_IGNORE
+#undef CLIENT_TRANSPORT_HANDLER
+#undef CLIENT_HANDLER
+  return SET_ERRNO(ERROR_INVALID_PARAM, "Unhandled client packet type: %d",
+                   type);
 }
 
 // =============================================================================
-// Client Handler Implementations (extracted from switch cases)
+// Client Handler Implementations
 // =============================================================================
 
 static asciichat_error_t
@@ -757,186 +632,28 @@ handle_server_crypto_no_encryption(const void *payload, size_t payload_len,
                                    void *client_ctx,
                                    const acip_server_callbacks_t *callbacks);
 
-// Server handler dispatch table (indexed by server_handler_index())
-static const acip_server_handler_func_t
-    g_server_handlers[SERVER_HANDLER_COUNT] = {
-        handle_server_protocol_version,         // 0
-        handle_server_image_frame,              // 1
-        handle_server_image_frame_h265,         // 2
-        handle_server_audio_batch,              // 3
-        handle_server_audio_opus_batch,         // 4
-        handle_server_capabilities,             // 5
-        handle_server_ping,                     // 6
-        handle_server_pong,                     // 7
-        handle_server_client_join,              // 8
-        handle_server_client_leave,             // 9
-        handle_server_stream_start,             // 10
-        handle_server_stream_stop,              // 11
-        handle_server_remote_log,               // 12
-        handle_server_error_message,            // 13
-        NULL,                                   // 14
-        NULL,                                   // 15
-        NULL,                                   // 16
-        handle_server_crypto_key_exchange_resp, // 17
-        handle_server_crypto_auth_response,     // 18
-        handle_server_crypto_no_encryption,     // 19
-        handle_server_image_frame_h264,         // 20
-};
-
-// Canonical names for the wire packet types.
-const char *acip_packet_type_name(uint16_t type) {
+static acip_server_handler_func_t server_packet_handler(packet_type_t type) {
+#define SERVER_ROUTE(packet, value, legacy, client, server, discovery)         \
+  case packet:                                                                 \
+    return server;
   switch (type) {
-  case PACKET_TYPE_PROTOCOL_VERSION:
-    return "PROTOCOL_VERSION";
-  case PACKET_TYPE_CRYPTO_CLIENT_HELLO:
-    return "CRYPTO_CLIENT_HELLO";
-  case PACKET_TYPE_CRYPTO_CAPABILITIES:
-    return "CRYPTO_CAPABILITIES";
-  case PACKET_TYPE_CRYPTO_PARAMETERS:
-    return "CRYPTO_PARAMETERS";
-  case PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT:
-    return "CRYPTO_KEY_EXCHANGE_INIT";
-  case PACKET_TYPE_CRYPTO_KEY_EXCHANGE_RESP:
-    return "CRYPTO_KEY_EXCHANGE_RESP";
-  case PACKET_TYPE_CRYPTO_AUTH_CHALLENGE:
-    return "CRYPTO_AUTH_CHALLENGE";
-  case PACKET_TYPE_CRYPTO_AUTH_RESPONSE:
-    return "CRYPTO_AUTH_RESPONSE";
-  case PACKET_TYPE_CRYPTO_AUTH_FAILED:
-    return "CRYPTO_AUTH_FAILED";
-  case PACKET_TYPE_CRYPTO_SERVER_AUTH_RESP:
-    return "CRYPTO_SERVER_AUTH_RESP";
-  case PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE:
-    return "CRYPTO_HANDSHAKE_COMPLETE";
-  case PACKET_TYPE_CRYPTO_NO_ENCRYPTION:
-    return "CRYPTO_NO_ENCRYPTION";
-  case PACKET_TYPE_ENCRYPTED:
-    return "ENCRYPTED";
-  case PACKET_TYPE_CRYPTO_REKEY_REQUEST:
-    return "CRYPTO_REKEY_REQUEST";
-  case PACKET_TYPE_CRYPTO_REKEY_RESPONSE:
-    return "CRYPTO_REKEY_RESPONSE";
-  case PACKET_TYPE_CRYPTO_REKEY_COMPLETE:
-    return "CRYPTO_REKEY_COMPLETE";
-  case PACKET_TYPE_SIZE_MESSAGE:
-    return "SIZE_MESSAGE";
-  case PACKET_TYPE_AUDIO_MESSAGE:
-    return "AUDIO_MESSAGE";
-  case PACKET_TYPE_TEXT_MESSAGE:
-    return "TEXT_MESSAGE";
-  case PACKET_TYPE_ERROR_MESSAGE:
-    return "ERROR_MESSAGE";
-  case PACKET_TYPE_REMOTE_LOG:
-    return "REMOTE_LOG";
-  case PACKET_TYPE_ASCII_FRAME:
-    return "ASCII_FRAME";
-  case PACKET_TYPE_IMAGE_FRAME:
-    return "IMAGE_FRAME";
-  case PACKET_TYPE_IMAGE_FRAME_H265:
-    return "IMAGE_FRAME_H265";
-  case PACKET_TYPE_IMAGE_FRAME_H264:
-    return "IMAGE_FRAME_H264";
-  case PACKET_TYPE_AUDIO_BATCH:
-    return "AUDIO_BATCH";
-  case PACKET_TYPE_AUDIO_OPUS_BATCH:
-    return "AUDIO_OPUS_BATCH";
-  case PACKET_TYPE_CLIENT_CAPABILITIES:
-    return "CLIENT_CAPABILITIES";
-  case PACKET_TYPE_PING:
-    return "PING";
-  case PACKET_TYPE_PONG:
-    return "PONG";
-  case PACKET_TYPE_CLIENT_JOIN:
-    return "CLIENT_JOIN";
-  case PACKET_TYPE_CLIENT_LEAVE:
-    return "CLIENT_LEAVE";
-  case PACKET_TYPE_STREAM_START:
-    return "STREAM_START";
-  case PACKET_TYPE_STREAM_STOP:
-    return "STREAM_STOP";
-  case PACKET_TYPE_CLEAR_CONSOLE:
-    return "CLEAR_CONSOLE";
-  case PACKET_TYPE_SERVER_STATE:
-    return "SERVER_STATE";
-  case PACKET_TYPE_VIDEO_UPLOAD_TARGET:
-    return "VIDEO_UPLOAD_TARGET";
-  case PACKET_TYPE_RENDER_DIMENSIONS:
-    return "RENDER_DIMENSIONS";
-  case PACKET_TYPE_ACIP_SESSION_CREATE:
-    return "ACIP_SESSION_CREATE";
-  case PACKET_TYPE_ACIP_SESSION_CREATED:
-    return "ACIP_SESSION_CREATED";
-  case PACKET_TYPE_ACIP_SESSION_LOOKUP:
-    return "ACIP_SESSION_LOOKUP";
-  case PACKET_TYPE_ACIP_SESSION_INFO:
-    return "ACIP_SESSION_INFO";
-  case PACKET_TYPE_ACIP_SESSION_JOIN:
-    return "ACIP_SESSION_JOIN";
-  case PACKET_TYPE_ACIP_SESSION_JOINED:
-    return "ACIP_SESSION_JOINED";
-  case PACKET_TYPE_ACIP_SESSION_LEAVE:
-    return "ACIP_SESSION_LEAVE";
-  case PACKET_TYPE_ACIP_SESSION_END:
-    return "ACIP_SESSION_END";
-  case PACKET_TYPE_ACIP_SESSION_RECONNECT:
-    return "ACIP_SESSION_RECONNECT";
-  case PACKET_TYPE_ACIP_WEBRTC_SDP:
-    return "ACIP_WEBRTC_SDP";
-  case PACKET_TYPE_ACIP_WEBRTC_ICE:
-    return "ACIP_WEBRTC_ICE";
-  case PACKET_TYPE_ACIP_STRING_RESERVE:
-    return "ACIP_STRING_RESERVE";
-  case PACKET_TYPE_ACIP_STRING_RESERVED:
-    return "ACIP_STRING_RESERVED";
-  case PACKET_TYPE_ACIP_STRING_RENEW:
-    return "ACIP_STRING_RENEW";
-  case PACKET_TYPE_ACIP_STRING_RELEASE:
-    return "ACIP_STRING_RELEASE";
-  case PACKET_TYPE_ACIP_PARTICIPANT_LIST:
-    return "ACIP_PARTICIPANT_LIST";
-  case PACKET_TYPE_ACIP_RING_COLLECT:
-    return "ACIP_RING_COLLECT";
-  case PACKET_TYPE_ACIP_NETWORK_QUALITY:
-    return "ACIP_NETWORK_QUALITY";
-  case PACKET_TYPE_ACIP_HOST_ANNOUNCEMENT:
-    return "ACIP_HOST_ANNOUNCEMENT";
-  case PACKET_TYPE_ACIP_HOST_DESIGNATED:
-    return "ACIP_HOST_DESIGNATED";
-  case PACKET_TYPE_ACIP_SETTINGS_SYNC:
-    return "ACIP_SETTINGS_SYNC";
-  case PACKET_TYPE_ACIP_SETTINGS_ACK:
-    return "ACIP_SETTINGS_ACK";
-  case PACKET_TYPE_ACIP_HOST_LOST:
-    return "ACIP_HOST_LOST";
-  case PACKET_TYPE_ACIP_FUTURE_HOST_ELECTED:
-    return "ACIP_FUTURE_HOST_ELECTED";
-  case PACKET_TYPE_ACIP_PARTICIPANT_JOINED:
-    return "ACIP_PARTICIPANT_JOINED";
-  case PACKET_TYPE_ACIP_PARTICIPANT_LEFT:
-    return "ACIP_PARTICIPANT_LEFT";
-  case PACKET_TYPE_ACIP_BANDWIDTH_TEST:
-    return "ACIP_BANDWIDTH_TEST";
-  case PACKET_TYPE_ACIP_BANDWIDTH_RESULT:
-    return "ACIP_BANDWIDTH_RESULT";
-  case PACKET_TYPE_ACIP_BROADCAST_ACK:
-    return "ACIP_BROADCAST_ACK";
-  case PACKET_TYPE_RING_MEMBERS:
-    return "RING_MEMBERS";
-  case PACKET_TYPE_STATS_COLLECTION_START:
-    return "STATS_COLLECTION_START";
-  case PACKET_TYPE_STATS_UPDATE:
-    return "STATS_UPDATE";
-  case PACKET_TYPE_RING_ELECTION_RESULT:
-    return "RING_ELECTION_RESULT";
-  case PACKET_TYPE_STATS_ACK:
-    return "STATS_ACK";
-  case PACKET_TYPE_ACIP_DISCOVERY_PING:
-    return "ACIP_DISCOVERY_PING";
-  case PACKET_TYPE_ACIP_ERROR:
-    return "ACIP_ERROR";
+    ASCIICHAT_PACKET_ROUTES(SERVER_ROUTE)
+  default:
+    return NULL;
+  }
+#undef SERVER_ROUTE
+}
+
+const char *acip_packet_type_name(uint16_t type) {
+#define PACKET_NAME(packet, value, legacy, client, server, discovery)          \
+  case packet:                                                                 \
+    return &#packet[sizeof("PACKET_TYPE_") - 1];
+  switch (type) {
+    ASCIICHAT_PACKET_ROUTES(PACKET_NAME)
   default:
     return "UNKNOWN";
   }
+#undef PACKET_NAME
 }
 
 asciichat_error_t
@@ -954,9 +671,8 @@ acip_handle_server_packet(acip_transport_t *transport, packet_type_t type,
   // DEBUG: Log all packet types received
   log_dev("ACIP_HANDLE: type=%d payload_len=%zu", type, payload_len);
 
-  // O(1) dispatch via hash table lookup
-  int idx = handler_hash_lookup(g_server_handler_hash, type);
-  if (idx < 0) {
+  acip_server_handler_func_t handler = server_packet_handler(type);
+  if (!handler) {
     log_error("ACIP_HANDLER_NOT_FOUND: No handler for packet type=%d (0x%04x, "
               "name=%s)",
               type, type, acip_packet_type_name(type));
@@ -964,10 +680,10 @@ acip_handle_server_packet(acip_transport_t *transport, packet_type_t type,
                      type);
   }
 
-  log_dev("HANDLER_DISPATCH: type=%d (%s), handler_idx=%d, payload=%zu bytes",
-          type, acip_packet_type_name(type), idx, payload_len);
+  log_dev("HANDLER_DISPATCH: type=%d (%s), payload=%zu bytes", type,
+          acip_packet_type_name(type), payload_len);
   asciichat_error_t result =
-      g_server_handlers[idx](payload, payload_len, client_ctx, callbacks);
+      handler(payload, payload_len, client_ctx, callbacks);
 
   if (result != ASCIICHAT_OK) {
     log_error("❌ [HANDLER_ERROR] Handler failed: type=%d (%s), result=%s",
@@ -982,7 +698,7 @@ acip_handle_server_packet(acip_transport_t *transport, packet_type_t type,
 }
 
 // =============================================================================
-// Server Handler Implementations (extracted from switch cases)
+// Server Handler Implementations
 // =============================================================================
 
 static asciichat_error_t

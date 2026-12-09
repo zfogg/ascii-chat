@@ -111,6 +111,22 @@ static bool parse_media_url(const char *arg, void *field, char **error) {
   return parse_media_argument(arg, field, true, error);
 }
 
+static const bool default_media_captions_enabled = false;
+
+static bool parse_captions_file(const char *arg, void *field, char **error) {
+  options_t *opts =
+      (options_t *)((char *)field - offsetof(options_t, captions_file));
+  if (arg && (!*arg || strlen(arg) >= sizeof(opts->captions_file))) {
+    if (error)
+      *error = platform_strdup("Invalid subtitle output path");
+    return false;
+  }
+  SAFE_STRNCPY(opts->captions_file, arg ? arg : "",
+               sizeof(opts->captions_file));
+  opts->captions_file_enabled = true;
+  return true;
+}
+
 // ============================================================================
 // MEDIA CATEGORY - Media file and stream options
 // ============================================================================
@@ -285,6 +301,74 @@ const registry_entry_t g_media_entries[] = {
      RENDER_FILE_MODES,
      {.input_type = OPTION_INPUT_FILEPATH},
      NULL},
+
+    {"captions",
+     '\0',
+     OPTION_TYPE_BOOL,
+     offsetof(options_t, captions_enabled),
+     &default_media_captions_enabled,
+     sizeof(bool),
+     "Show live captions and make them visible in video recordings.",
+     "MEDIA",
+     NULL,
+     false,
+     "ASCII_CHAT_CAPTIONS",
+     NULL,
+     NULL,
+     false,
+     false,
+     OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY,
+     {0},
+     NULL},
+    {"caption-model",
+     '\0',
+     OPTION_TYPE_STRING,
+     offsetof(options_t, caption_model),
+     "",
+     sizeof(((options_t *)0)->caption_model),
+     "Path to the local Whisper ggml model used for captions.",
+     "MEDIA",
+     "PATH",
+     false,
+     "ASCII_CHAT_CAPTION_MODEL",
+     NULL,
+     NULL,
+     false,
+     false,
+     OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY,
+     {.input_type = OPTION_INPUT_FILEPATH},
+     NULL},
+    {"caption-language",
+     '\0',
+     OPTION_TYPE_STRING,
+     offsetof(options_t, caption_language),
+     "auto",
+     sizeof(((options_t *)0)->caption_language),
+     "Spoken language for caption recognition, or auto.",
+     "MEDIA",
+     "LANGUAGE",
+     false,
+     "ASCII_CHAT_CAPTION_LANGUAGE",
+     NULL,
+     NULL,
+     false,
+     false,
+     OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY,
+     {0},
+     NULL},
+    {.long_name = "captions-file",
+     .type = OPTION_TYPE_CALLBACK,
+     .offset = offsetof(options_t, captions_file),
+     .default_value_size = sizeof(((options_t *)0)->captions_file),
+     .help_text = "Write timed SRT subtitles alongside the video or to PATH. "
+                  "PATH is required when video goes to stdout.",
+     .group = "MEDIA",
+     .arg_placeholder = "PATH",
+     .env_var_name = "ASCII_CHAT_CAPTIONS_FILE",
+     .parse_fn = parse_captions_file,
+     .optional_arg = true,
+     .mode_bitmask = RENDER_FILE_MODES,
+     .metadata = {.input_type = OPTION_INPUT_FILEPATH}},
 
     {"render-theme",
      '\0',

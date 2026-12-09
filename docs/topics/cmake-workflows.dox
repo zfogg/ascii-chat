@@ -44,6 +44,45 @@
  * `ASCII_CHAT_QUESTION_PROMPT_RESPONSE=y` for each generator invocation so
  * existing generated scripts can be overwritten during unattended builds.
  *
+ * Define packet IDs and handler routes together in
+ * `include/ascii-chat/network/packet/types.h`. The native build uses
+ * `lib/network/packet/gen_dispatch.config.json` to generate the legacy server
+ * lookup from that registry. CMake regenerates it when the registry or config
+ * changes. clangd can use the checked-in
+ * `include/ascii-chat/network/packet/server_dispatch.h` before generation.
+ * Compilation and the Development package use the generated
+ * header from the build directory. With clangd, use the compile_commands.json
+ * generated for the checkout you have open.
+ * Run `asciichat-dispatch-table --config FILE` to inspect the generated C.
+ * The build tool uses C++ and bundled yyjson and requires no Python environment.
+ *
+ * ## Developer scripts
+ *
+ * Run `scripts/watch.sh --help` for rebuild-and-restart commands for server,
+ * client, mirror, and discovery. Put mode arguments after `--`. Use
+ * `scripts/watch-docs.sh --help` for the Doxygen watcher.
+ *
+ * Run `uv run --frozen python scripts/session-smoke.py --help` to exercise
+ * TCP, WebSocket, or secure WebSocket with the native binary. Each run starts
+ * a private loopback server and prints the locations of its logs.
+ * `scripts/profile-ws.py` reads callback timing from named server logs.
+ * `scripts/backtrace.py` can attach to an explicit PID, launch a command
+ * under LLDB, or start a loopback or browser debugging session.
+ *
+ * The maintained discovery and frame-rate tests can be run directly:
+ *
+ * ```sh
+ * uv run --frozen pytest tests/python/tests/integration/discovery/test_discovery_webrtc.py --discovery-debug-ice --ascii-chat-binary /path/to/ascii-chat
+ * uv run --frozen pytest tests/python/tests/performance/fps --ascii-chat-binary /path/to/ascii-chat
+ * ```
+ *
+ * Hardware, terminal, and two-host probes live in `tests/manual/`. Run a
+ * probe's `--help` for its binary path, SSH host, or device requirements.
+ * For new commands, use lowercase hyphenated filenames, give CLI commands
+ * side-effect-free help, and resolve default checkout paths from the script's
+ * location. Shared Bash functions live in `scripts/lib/common.sh`. Sourceable
+ * Zsh and PowerShell aliases stay in `scripts/developer-helpers.*`.
+ *
  * ## Musl toolchain
  *
  * `USE_MUSL=ON` selects `cmake/toolchains/Musl.cmake` before `project()`.

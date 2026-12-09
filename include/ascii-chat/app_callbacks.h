@@ -15,6 +15,7 @@
 #ifndef APP_CALLBACKS_H
 #define APP_CALLBACKS_H
 
+#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -37,6 +38,12 @@ typedef struct {
 
   // Audio
   void (*audio_stop_thread)(void);
+  void (*captions_submit)(const float *samples, size_t count);
+  void (*captions_finish)(void);
+  void (*captions_reset)(void);
+  void (*captions_media_text)(const char *cue);
+  bool (*captions_toggle)(void);
+  bool (*captions_snapshot)(char *text, size_t capacity);
 
   app_debug_write_fn write_sync_state;
   app_debug_write_fn write_memory_report;
@@ -50,12 +57,19 @@ typedef struct {
  * @brief Callbacks and operations used by app callbacks.
  * Register application callbacks
  */
-void app_callbacks_register(const app_callbacks_t *callbacks);
+ASCIICHAT_API void app_callbacks_register(const app_callbacks_t *callbacks);
 
 /**
  * Get registered callbacks (returns NULL if not registered)
  */
-const app_callbacks_t *app_callbacks_get(void);
+ASCIICHAT_API const app_callbacks_t *app_callbacks_get(void);
+
+/** Offer decoded PCM to the application's optional live caption worker. */
+static inline void app_caption_audio(const float *samples, size_t count) {
+  const app_callbacks_t *callbacks = app_callbacks_get();
+  if (callbacks && callbacks->captions_submit)
+    callbacks->captions_submit(samples, count);
+}
 
 /* ============================================================================
  * Convenience Macros for Safe Callback Invocation

@@ -13,6 +13,7 @@
 /* Client mode adapter: worker startup, display/snapshot effects and
  * crypto/control callbacks. Media parsing and participant state live in
  * session/protocol. */
+#include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/network/errors.h>
 #include <ascii-chat/stats/runtime.h>
 #include <ascii-chat/tui/notice.h>
@@ -285,6 +286,7 @@ static asciichat_error_t client_play_samples(const float *samples, size_t count,
                                              void *context) {
   if (GET_OPTION(audio_enabled))
     audio_process_received_samples(context, samples, (int)count);
+  app_caption_audio(samples, count);
   return ASCIICHAT_OK;
 }
 

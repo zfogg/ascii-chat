@@ -615,6 +615,7 @@ int api_server_main(void) {
       quic_config_t quic_config = {.alpn = "h3",
                                    .certificate_file = tls_cert,
                                    .private_key_file = tls_key,
+                                   .private_key_password = tls_password,
                                    .enable_http3 = true,
                                    .http_server = server};
       err =

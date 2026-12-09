@@ -41,20 +41,6 @@ set(_ascii_chat_libplatform_source
 set(_ascii_chat_libplatform_build
     "${ASCIICHAT_DEPS_CACHE_DIR}/build/libplatform")
 if(NOT TARGET libplatform)
-  if(APPLE)
-    include("${_ascii_chat_repo_root}/cmake/utils/Patching.cmake")
-    apply_patch(
-      TARGET_DIR
-      "${_ascii_chat_libplatform_source}"
-      PATCH_FILE
-      "${_ascii_chat_repo_root}/cmake/deps/patches/libplatform-0-fix-apple-ca-guard.patch"
-      PATCH_NUM
-      0
-      DESCRIPTION
-      "Select the desktop CA loader with Apple target macros"
-      ASSUME_UNCHANGED
-      lib/posix/system.c)
-  endif()
   set(LIBPLATFORM_PRIVATE_LINK_LIBRARIES "")
   foreach(_platform_dependency IN ITEMS asciichat-libexecinfo
           asciichat-fontconfig)
@@ -65,6 +51,17 @@ if(NOT TARGET libplatform)
   add_subdirectory(
     "${_ascii_chat_libplatform_source}" "${_ascii_chat_libplatform_build}"
     EXCLUDE_FROM_ALL)
+endif()
+
+# Compile the tracked allocator when ascii-chat enables it for its callers.
+if(NOT EMSCRIPTEN
+   AND TARGET asciichat-project-options AND TARGET libplatform-objects)
+  get_target_property(_asciichat_compile_definitions asciichat-project-options
+                      INTERFACE_COMPILE_DEFINITIONS)
+  if("DEBUG_MEMORY" IN_LIST _asciichat_compile_definitions)
+    target_compile_definitions(libplatform-objects PRIVATE DEBUG_MEMORY)
+  endif()
+  unset(_asciichat_compile_definitions)
 endif()
 
 if(NOT TARGET libplatform::libplatform)

@@ -1,5 +1,5 @@
+import { OUTBOUND_BUDGET, OutboundQueue } from "ascii-chat/network/OutboundQueue";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { OUTBOUND_BUDGET, OutboundQueue } from "../../src/network/OutboundQueue";
 
 const queues: OutboundQueue[] = [];
 afterEach(() => {

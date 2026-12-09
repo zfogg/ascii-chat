@@ -440,6 +440,21 @@ TEST_CASE(
                                  NULL, 0, &client)) == (ASCIICHAT_OK));
 }
 
+TEST_CASE("acip_handlers/rekey_packets_are_owned_by_the_transport",
+          "[acip_handlers] [unit]") {
+  acip_transport_t transport = {0};
+  acip_client_callbacks_t client = {0};
+  acip_server_callbacks_t server = {0};
+  for (auto type :
+       {PACKET_TYPE_CRYPTO_REKEY_REQUEST, PACKET_TYPE_CRYPTO_REKEY_RESPONSE,
+        PACKET_TYPE_CRYPTO_REKEY_COMPLETE}) {
+    REQUIRE(acip_handle_client_packet(&transport, type, NULL, 0, &client) ==
+            ERROR_INVALID_PARAM);
+    REQUIRE(acip_handle_server_packet(&transport, type, NULL, 0, NULL,
+                                      &server) == ERROR_INVALID_PARAM);
+  }
+}
+
 TEST_CASE("acip_handlers/session_create_participant_and_key_boundaries",
           "[acip_handlers] [unit]") {
   acip_session_create_t req = {.max_participants = MAX_SESSION_PARTICIPANTS,

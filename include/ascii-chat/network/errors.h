@@ -17,6 +17,7 @@
 #include "../common.h"
 #include "../network/acip/acds.h"
 #include "../network/rate_limit/rate_limit.h"
+#include <ascii-chat/api.h>
 #include <libplatform/socket.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -27,21 +28,24 @@ extern "C" {
 
 /** True only for local packet construction failures that have not reached
  * transport I/O. */
-bool network_error_is_local_rejection(asciichat_error_t code);
+ASCIICHAT_API bool network_error_is_local_rejection(asciichat_error_t code);
 /** Allowlisted public application code; internal failures become
  * ERROR_INTERNAL. */
-asciichat_error_t network_error_public_code(asciichat_error_t code);
+ASCIICHAT_API asciichat_error_t
+network_error_public_code(asciichat_error_t code);
 asciichat_error_t network_error_from_acip(uint8_t code);
 /** Decode either discovery or application error packets with bounded payload
  * validation. */
-asciichat_error_t network_error_decode(packet_type_t type, const void *payload,
-                                       size_t size);
+ASCIICHAT_API asciichat_error_t network_error_decode(packet_type_t type,
+                                                     const void *payload,
+                                                     size_t size);
 typedef enum {
   NETWORK_ERROR_RETRY,
   NETWORK_ERROR_STOP,
   NETWORK_ERROR_CONTINUE
 } network_error_action_t;
-network_error_action_t network_error_action(asciichat_error_t code);
+ASCIICHAT_API network_error_action_t
+network_error_action(asciichat_error_t code);
 
 /**
  * @brief Send an ACIP error packet using asciichat_error_t
@@ -113,10 +117,9 @@ asciichat_error_t check_and_record_rate_limit(rate_limiter_t *rate_limiter,
  * @param allowed Output quota decision; false on failure
  * @return ASCIICHAT_OK for a completed decision, typed failure otherwise
  */
-asciichat_error_t
-check_and_record_packet_rate_limit(rate_limiter_t *rate_limiter,
-                                   const char *client_ip,
-                                   packet_type_t packet_type, bool *allowed);
+ASCIICHAT_API asciichat_error_t check_and_record_packet_rate_limit(
+    rate_limiter_t *rate_limiter, const char *client_ip,
+    packet_type_t packet_type, bool *allowed);
 
 #ifdef __cplusplus
 }

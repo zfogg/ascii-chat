@@ -1,7 +1,7 @@
+import { createBandwidthSampler, formatBandwidth, recordDownload, recordUpload } from "ascii-chat/network/bandwidth";
+import { OutboundQueue } from "ascii-chat/network/OutboundQueue";
+import { WebRTCBridge } from "ascii-chat/network/WebRTCBridge";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { createBandwidthSampler, formatBandwidth, recordDownload, recordUpload } from "../../src/network/bandwidth";
-import { OutboundQueue } from "../../src/network/OutboundQueue";
-import { WebRTCBridge } from "../../src/network/WebRTCBridge";
 
 afterEach(() => vi.restoreAllMocks());
 describe("bandwidth", () => {

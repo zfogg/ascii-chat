@@ -3,7 +3,7 @@
 [value.option.flag_default]
 NETWORK_ADDRESS = { string = "127.0.0.1" }
 NETWORK_ADDRESS6 = { string = "" }
-NETWORK_PORT = { c = "NULL", symbol = "OPTION_HELP_NETWORK_PORT", help_default = "@ACIP_PORT@ for server/client, @ACDS_PORT@ for discovery-service, @MCP_PORT@ for HTTP servers" }
+NETWORK_PORT = { c = "NULL", symbol = "OPTION_HELP_NETWORK_PORT", help_default = "@ACIP_PORT@ for server/client, @ACDS_PORT@ for discovery-service, @MCP_PORT@ for MCP HTTP, @API_PORT@ for the HTTP API" }
 NETWORK_TLS_CERT = { c = "NULL" }
 NETWORK_TLS_KEY = { c = "NULL" }
 NETWORK_TLS_KEY_PASSWORD = { c = "NULL" }

@@ -25,7 +25,6 @@ COPY pnpm-lock.yaml pnpm-lock.yaml
 COPY pnpm-workspace.yaml pnpm-workspace.yaml
 COPY package.json ./
 COPY web/ web/
-COPY src/web/renderer/package.json src/web/renderer/package.json
 
 # Use the workspace-pinned Vite+ CLI. The image context has no Git hooks to configure.
 RUN pnpm install --frozen-lockfile --ignore-scripts
@@ -66,7 +65,7 @@ ENV ASCII_CHAT_WASM_USE_PREBUILT=1
 RUN dprint check web/ && cd web && vp check --no-fmt
 
 # Build all sites
-RUN cd web && vp run build:websites
+RUN --mount=type=cache,target=/app/.turbo/cache vp run build:web
 
 # ============================================
 # Production stage - serve all apps with Caddy

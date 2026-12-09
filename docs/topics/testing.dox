@@ -89,6 +89,16 @@
  * boundary that Catch2 cannot own; `tests/standalone/README.md` documents
  * each exception. Python tests remain pytest tests and may launch subprocesses.
  *
+ * @section testing_help_screenshots Capturing CLI help
+ * The pytest terminal harness captures the full help page through ConPTY on
+ * Windows and a PTY on Linux and macOS. It writes a PNG, a rendered text
+ * file, and the captured ANSI stream.
+ * @code{.sh}
+ * uv run --frozen pytest -n 0 tests/python/tests/integration/test_help_screenshot.py --ascii-chat-binary build/bin/ascii-chat.exe --help-screenshot-mode global --help-screenshot-mode server --help-screenshot-dir build/help-screenshots
+ * @endcode
+ * Omit `--help-screenshot-mode` for global help. Repeat the flag to capture
+ * additional modes in the same run.
+ *
  * @section testing_troubleshooting Troubleshooting
  * List tests with `unit_tests --list-tests` and inspect CTest with `ctest -N`.
  * Run a focused case with a Catch2 expression and write XML with

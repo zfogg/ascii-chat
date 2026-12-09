@@ -24,6 +24,8 @@ on:
       - "cmake/**"
       - "CMakeLists.txt"
       - "CMakePresets.json"
+      - "tests/CMakeLists.txt"
+      - "tests/unit/media/ffmpeg_https_test.cpp"
       - ".github/workflows/build.yml"
       - ".github/actions/install-deps/**"
       - "scripts/create-release-tarball.sh"
@@ -50,6 +52,8 @@ on:
       - "cmake/**"
       - "CMakeLists.txt"
       - "CMakePresets.json"
+      - "tests/CMakeLists.txt"
+      - "tests/unit/media/ffmpeg_https_test.cpp"
       - ".github/workflows/build.yml"
       - ".github/actions/install-deps/**"
       - "scripts/create-release-tarball.sh"
@@ -186,7 +190,7 @@ jobs:
         run: |
           # Use windows-release preset which inherits vcpkg toolchain
           # Disable analyzers - GitHub Actions Windows runner has broken cppcheck from Strawberry Perl
-          # Disable tests in the packaging build; the native Catch2 matrix owns test coverage.
+          # Enable the FFmpeg check without building the full native test suite.
           $cmakeArgs = @(
             "--preset", "windows-release",
             "-B", "build_release",

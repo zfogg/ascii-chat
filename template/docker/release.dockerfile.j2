@@ -103,8 +103,9 @@ WORKDIR /home/ascii
 # {{ service.server_websocket_port }}: ascii-chat WebSocket listener
 # {{ service.acds_websocket_port }}: ACDS discovery-service WebSocket listener
 # {{ service.mcp_port }}: MCP HTTP listener
+# {{ service.api_port }}: image-to-ASCII HTTP API listener
 # 443: TLS WebSocket listener
-EXPOSE {{ service.acip_port }}/tcp {{ service.acip_port }}/udp {{ service.acds_port }}/tcp {{ service.server_websocket_port }}/tcp {{ service.acds_websocket_port }}/tcp {{ service.mcp_port }}/tcp 443/tcp
+EXPOSE {{ service.acip_port }}/tcp {{ service.acip_port }}/udp {{ service.acds_port }}/tcp {{ service.server_websocket_port }}/tcp {{ service.acds_websocket_port }}/tcp {{ service.mcp_port }}/tcp {{ service.api_port }}/tcp 443/tcp
 LABEL org.opencontainers.image.description={{ brand.motto.title|tojson }}
 
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]

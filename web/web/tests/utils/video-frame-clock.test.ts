@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { VideoFrameClock } from "../../../packages/shared/src/hooks/videoFrameClock";
+import { VideoFrameClock } from "../../../packages/ascii-chat/src/video/videoFrameClock";
 
 for (const fps of [
   24000 / 1001,

@@ -1,19 +1,15 @@
-import { useMirrorRenderLoop } from "@ascii-chat/shared/hooks";
-import { useTestPattern } from "@ascii-chat/shared/hooks";
 import { SITES } from "@ascii-chat/shared/utils";
-import { submitAudioVisualizationSamples } from "@ascii-chat/shared/wasm";
-import {
-  createWasmModule,
-  getMirrorModule,
-  initMirrorWasm,
-  isWasmReady,
-  type MirrorModule,
-} from "@ascii-chat/shared/wasm";
 import { AsciiRenderer as AsciiCanvas } from "ascii-chat/react";
+import { useMirrorRenderLoop } from "ascii-chat/video";
+import { useTestPattern } from "ascii-chat/video";
+import { submitAudioVisualizationSamples } from "ascii-chat/wasm";
+import { createWasmModule, getMirrorModule, initMirrorWasm, isWasmReady, type MirrorModule } from "ascii-chat/wasm";
 import { useLayoutEffect } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { attachMediaCaptions } from "../captions/mediaAudio";
 import type { BinarySettingsConfig } from "../components";
 import { AsciiChatWebHead } from "../components/AsciiChatWebHead";
+import { CaptionControls } from "../components/CaptionControls";
 import { MediaAudioControls } from "../components/MediaAudioControls";
 import { ModeHeader } from "../components/ModeHeader";
 import { PageLayout } from "../components/PageLayout";
@@ -21,11 +17,13 @@ import { RecordingControls } from "../components/RecordingControls";
 import { ScreenShareControls } from "../components/ScreenShareControls";
 import { BinarySettings } from "../components/shared/BinarySettings";
 import { useCameraFrameRate } from "../hooks/useCameraFrameRate";
+import { useCaptions } from "../hooks/useCaptions";
 import { MediaSourceType } from "../hooks/useClientLike";
 import { useClientLike } from "../hooks/useClientLike";
 import { useDisplayCapture } from "../hooks/useDisplayCapture";
 import { useEngineSettings } from "../hooks/useEngineSettings";
 import { useMediaAudio } from "../hooks/useMediaAudio";
+import { useMediaTextTrack } from "../hooks/useMediaTextTrack";
 import { useMirrorFile } from "../hooks/useMirrorFile";
 import { useMirrorWebcam } from "../hooks/useMirrorWebcam";
 import { useSessionRecording } from "../hooks/useSessionRecording";
@@ -117,10 +115,12 @@ export function MirrorPage() {
     firstFrameTimeRef,
   } = optionsManager;
 
+  const captions = useCaptions("mirror");
   const mediaAudio = useMediaAudio(() => ({
     localOnly: true,
     onError: (cause) => setError(cause.message),
     onMicrophoneSamples: (samples) => {
+      if (mediaSource !== MediaSourceType.FILE) captions.push(samples, 1, 48000);
       if (isWasmReady()) submitAudioVisualizationSamples(samples, "microphone");
     },
   }));
@@ -211,7 +211,21 @@ export function MirrorPage() {
     cancelWebcamStart();
   }, [cancelWebcamStart]);
 
+  const {
+    enabled: captionsEnabled,
+    push: pushCaptionAudio,
+    restart: restartCaptions,
+    finish: finishCaptions,
+    fail: failCaptions,
+  } = captions;
+  const attachFileCaptions = useCallback((element: HTMLVideoElement) => {
+    restartCaptions();
+    return attachMediaCaptions(element, pushCaptionAudio, restartCaptions, finishCaptions, failCaptions);
+  }, [pushCaptionAudio, restartCaptions, finishCaptions, failCaptions]);
+
   const fileMedia = useMirrorFile({
+    attachFileCaptions: captionsEnabled ? attachFileCaptions : undefined,
+    subtitleLocale: captions.locale,
     settings,
     videoRef: fileVideoRef,
     captureWidth: terminalDimensions.cols * 4,
@@ -250,6 +264,7 @@ export function MirrorPage() {
         stopWebcam(true);
         setMediaSource(MediaSourceType.FILE);
         setIsWebcamRunning(true);
+        restartCaptions();
         fileMedia.setSuspended(false);
       } else if (screenRestore.current.isWebcamRunning) {
         // Keep the microphone alive while replacing the display video.
@@ -270,6 +285,16 @@ export function MirrorPage() {
     );
   }, [speakersEnabled, microphoneEnabled, screenCapture.active]);
   const fileActive = mediaSource === MediaSourceType.FILE;
+  useMediaTextTrack(
+    fileVideoRef,
+    fileActive && fileMedia.kind === "video",
+    fileMedia.subtitles,
+    captions.language,
+    captions.setAuthoredText,
+  );
+  useEffect(() => {
+    if (!fileActive && !fileMedia.loading) restartCaptions();
+  }, [fileActive, fileMedia.loading, mediaSource, screenCapture.revision, restartCaptions]);
   const cameraFps = useCameraFrameRate(
     settings,
     setSettings,
@@ -465,6 +490,12 @@ export function MirrorPage() {
         url={`${SITES.WEB}/mirror`}
       />
       <PageLayout
+        captions={
+          <CaptionControls
+            {...captions}
+            available={(fileActive && fileMedia.kind === "video") || screenCapture.active || microphoneEnabled}
+          />
+        }
         loading={!wasmInitialized}
         loadingError={wasmError}
         videoRef={videoRef}
@@ -475,6 +506,7 @@ export function MirrorPage() {
             settingsPanel={
               <BinarySettings
                 cameraFps={cameraFps}
+                captions={captions}
                 config={contentSettings}
                 onChange={handleSettingsChange}
                 mode={AsciiChatMode.MIRROR}

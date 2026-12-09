@@ -1,6 +1,6 @@
+import { AcipQuicStreamDecoder } from "ascii-chat/network/AcipQuicStreamDecoder";
+import { AcipStreamDecoder } from "ascii-chat/network/AcipStreamDecoder";
 import { describe, expect, it } from "vite-plus/test";
-import { AcipQuicStreamDecoder } from "../../src/network/AcipQuicStreamDecoder";
-import { AcipStreamDecoder } from "../../src/network/AcipStreamDecoder";
 
 function packet(type = 4000): Uint8Array {
   const bytes = new Uint8Array(23);

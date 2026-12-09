@@ -186,6 +186,13 @@ static asciichat_error_t registry_add_flag(flags_schema_builder_t *builder,
                    ? "NETWORKING"
                    : entry->group,
       .required = entry->required,
+      .secret = !strcmp(entry->long_name, "key") ||
+                !strcmp(entry->long_name, "password") ||
+                !strcmp(entry->long_name, "tls-key") ||
+                !strcmp(entry->long_name, "tls-key-password") ||
+                !strcmp(entry->long_name, "turn-username") ||
+                !strcmp(entry->long_name, "turn-credential") ||
+                !strcmp(entry->long_name, "turn-secret"),
       .metavar = entry->arg_placeholder,
       .environment_name = entry->env_var_name,
       .behavior = FLAGS_BEHAVIOR_VALUE,
@@ -229,7 +236,24 @@ static asciichat_error_t registry_add_flag(flags_schema_builder_t *builder,
   // The [otel] table supplies the prefix that command-line flags spell
   // explicitly. Seed is supplied by the command line or environment.
   char config_key[256];
+  static const char *const port_environment_aliases[] = {"PORT"};
+  static const char *const tls_ca_aliases[] = {"tls-ca-file"};
+  static const char *const tls_ca_environment_aliases[] = {
+      "ASCII_CHAT_TLS_CA_FILE"};
   const char *config_field = entry->long_name;
+  if (entry->env_var_name &&
+      strcmp(entry->env_var_name, "ASCII_CHAT_PORT") == 0) {
+    option.environment_aliases = port_environment_aliases;
+    option.environment_alias_count = 1;
+  }
+  if (strcmp(entry->long_name, "tls-ca-cert") == 0) {
+    option.aliases = tls_ca_aliases;
+    option.alias_count = 1;
+    option.environment_aliases = tls_ca_environment_aliases;
+    option.environment_alias_count = 1;
+    // Preserve the established network.tls_ca_file configuration key.
+    config_field = tls_ca_aliases[0];
+  }
   if (entry->group && strcmp(entry->group, "OTEL") == 0 &&
       strncmp(config_field, "otel-", 5) == 0)
     config_field += 5;

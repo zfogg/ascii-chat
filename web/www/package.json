@@ -11,11 +11,12 @@
     "start:caddy": "concurrently \"node api.ts\" \"caddy run --config /etc/caddy/Caddyfile\"",
     "format": "dprint fmt .",
     "format:check": "dprint check .",
-    "build": "bash scripts/build.sh",
+    "build": "node ../../scripts/build-web.mjs www",
     "lint": "vp lint . --max-warnings 0",
     "type-check": "pnpm exec tsc --noEmit",
     "preview": "vp preview",
-    "vite:build": "vp build",
+    "vite:build": "node ../../scripts/build-web.mjs www",
+    "build:artifact": "vp build && node -e \"require('node:fs').copyFileSync('dist/index.html', 'dist/404.html')\"",
     "test": "playwright test"
   },
   "dependencies": {

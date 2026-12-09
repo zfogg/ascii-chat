@@ -6,6 +6,7 @@ acds_port = 27225
 server_websocket_port = 27226
 acds_websocket_port = 27227
 mcp_port = 27228
+api_port = 27229
 mcp_origin = "https://mcp.ascii-chat.com"
 acds_host = "discovery-service.ascii-chat.com"
 discovery_site = "https://discovery.ascii-chat.com"

@@ -9,11 +9,12 @@
     "start:caddy": "caddy run --config /etc/caddy/Caddyfile",
     "format": "dprint fmt .",
     "format:check": "dprint check .",
-    "build": "bash scripts/build.sh",
+    "build": "node ../../scripts/build-web.mjs discovery",
     "lint": "vp lint . --max-warnings 0",
     "type-check": "pnpm exec tsc --noEmit",
     "preview": "vp preview",
-    "vite:build": "vp build"
+    "vite:build": "node ../../scripts/build-web.mjs discovery",
+    "build:artifact": "vp run type-check && vp run format:check && vp run lint && vp build && node -e \"require('node:fs').copyFileSync('dist/index.html', 'dist/404.html')\""
   },
   "dependencies": {
     "@ascii-chat/shared": "workspace:*",

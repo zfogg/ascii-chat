@@ -26,15 +26,15 @@
   ],
   "snapshots": {
     "web": [
-      "web/packages/shared/src/wasm/catalog.ts",
-      "web/packages/shared/src/service.ts",
+      "web/packages/ascii-chat/src/catalog.ts",
+      "web/packages/ascii-chat/src/service.ts",
       "web/discovery/src/config/key.ts",
       "web/discovery/index.html",
       "web/packages/shared/src/brand.ts",
       "web/www/index.html",
       "web/www/public/install.sh",
       "web/www/public/install.ps1",
-      "web/packages/shared/src/wasm/codecs.ts"
+      "web/packages/ascii-chat/src/codecs.ts"
     ],
     "sdk": [
       "rust/src/catalog.rs",

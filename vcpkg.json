@@ -29,7 +29,7 @@
     {
       "name": "ffmpeg",
       "default-features": false,
-      "features": ["avcodec", "avformat", "swscale", "swresample", "x264", "x265", "zlib"]
+      "features": ["avcodec", "avformat", "opus", "swscale", "swresample", "x264", "x265", "zlib"]
     },
     "abseil",
     "freetype",

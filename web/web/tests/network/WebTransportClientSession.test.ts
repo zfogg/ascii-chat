@@ -1,5 +1,5 @@
+import type { WebTransportAcipCallbacks } from "ascii-chat/network/WebTransportAcipChannel";
 import { describe, expect, it, vi } from "vite-plus/test";
-import type { WebTransportAcipCallbacks } from "../../src/network/WebTransportAcipChannel";
 
 const state = vi.hoisted(() => ({
   callbacks: null as WebTransportAcipCallbacks | null,
@@ -42,7 +42,7 @@ const state = vi.hoisted(() => ({
     return { code: 0, state: 1 };
   }),
 }));
-vi.mock("../../src/wasm/client", () => ({
+vi.mock("ascii-chat/network/client", () => ({
   ConnectionState: {
     DISCONNECTED: 0,
     CONNECTING: 1,
@@ -85,7 +85,7 @@ vi.mock("../../src/wasm/client", () => ({
     return { code: 0, state: 1, mode: 1 };
   },
 }));
-vi.mock("../../src/network/WebTransportAcipChannel", () => ({
+vi.mock("ascii-chat/network/WebTransportAcipChannel", () => ({
   WebTransportAcipChannel: class {
     constructor(url: string, callbacks: WebTransportAcipCallbacks) {
       state.endpoint = url;
@@ -111,7 +111,7 @@ vi.mock("../../src/network/WebTransportAcipChannel", () => ({
     }
   },
 }));
-import { WebTransportClientSession } from "../../src/network/WebTransportClientSession";
+import { WebTransportClientSession } from "ascii-chat/network/WebTransportClientSession";
 
 describe("WebTransport client session", () => {
   it("connects a quic URL through the HTTPS WebTransport endpoint", async () => {

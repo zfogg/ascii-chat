@@ -4,4 +4,4 @@ check:
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) \
 		$$(pkg-config --cflags "$(PKG_CONFIG_FILE)") main.c \
 		-o "$(OUTPUT)" $$(pkg-config --libs "$(PKG_CONFIG_FILE)")
-	"$(OUTPUT)"
+	"$(OUTPUT)" frame.ppm

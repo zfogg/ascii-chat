@@ -1,4 +1,4 @@
-import { AsciiChatMode, binaryOptionMode, optionHelp } from "@ascii-chat/shared/wasm/options";
+import { AsciiChatMode, binaryOptionMode, optionHelp } from "ascii-chat/options";
 
 export { AsciiChatMode };
 

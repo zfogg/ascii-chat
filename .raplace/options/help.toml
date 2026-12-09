@@ -708,31 +708,31 @@ modes = ["mcp-server", "api-server"]
 [[value.option.help]]
 name = "port"
 symbol = "OPTION_HELP_NETWORK_PORT"
-text = "Port to host a server or discovery-service on, or port to connect to a server as a client."
+text = "TCP connection port in client mode, direct TCP hosting port in discovery mode, or listen port in server, discovery-service, api-server, or mcp-server (HTTP) mode. Uses PORT when ASCII_CHAT_PORT is unset."
 modes = ["server", "client", "discovery-service", "discovery", "mcp-server", "api-server"]
 
 [[value.option.help]]
 name = "tls-cert"
 symbol = "OPTION_HELP_NETWORK_TLS_CERT"
-text = "TLS certificate file path for secure network listeners."
+text = "TLS certificate chain as a readable PEM file or inline PEM."
 modes = ["server", "discovery-service", "discovery", "mcp-server", "api-server"]
 
 [[value.option.help]]
 name = "tls-key"
 symbol = "OPTION_HELP_NETWORK_TLS_KEY"
-text = "TLS private key file path for secure network listeners."
+text = "TLS private key as a readable PEM file or inline PEM."
 modes = ["server", "discovery-service", "discovery", "mcp-server", "api-server"]
 
 [[value.option.help]]
 name = "tls-key-password"
 symbol = "OPTION_HELP_NETWORK_TLS_KEY_PASSWORD"
-text = "Password for password-protected TLS private key (use ASCII_CHAT_TLS_KEY_PASSWORD env var for security)."
+text = "Password for the TLS private key, as literal text or a readable text file. Also accepts ASCII_CHAT_TLS_KEY_PASSWORD."
 modes = ["server", "discovery-service", "discovery", "mcp-server", "api-server"]
 
 [[value.option.help]]
-name = "tls-ca-file"
+name = "tls-ca-cert"
 symbol = "OPTION_HELP_NETWORK_TLS_CA_FILE"
-text = "CA certificate file for secure network client verification (default: system trust)."
+text = "CA certificates as a readable PEM file or inline PEM for QUIC client verification (default: system trust)."
 modes = ["client", "discovery"]
 
 [[value.option.help]]
@@ -774,7 +774,7 @@ modes = ["server", "client", "discovery"]
 [[value.option.help]]
 name = "discovery-service"
 symbol = "OPTION_HELP_NETWORK_DISCOVERY_SERVICE"
-text = "Discovery service URL, including an optional port (for example, ws://host:27225 or wss://host:443)."
+text = "Discovery signaling endpoint (for example, host:@ACDS_PORT@ over TCP, ws://host:@ACDS_WS_PORT@ over WebSocket, or wss://host:443 over TLS)."
 modes = ["server", "client", "discovery"]
 
 [[value.option.help]]
@@ -864,19 +864,19 @@ modes = ["server", "client", "discovery-service", "discovery"]
 [[value.option.help]]
 name = "turn-username"
 symbol = "OPTION_HELP_NETWORK_TURN_USERNAME"
-text = "Username for WebRTC+TURN authentication."
+text = "Username for WebRTC+TURN authentication, as text or a readable file."
 modes = ["server", "client", "discovery-service", "discovery"]
 
 [[value.option.help]]
 name = "turn-credential"
 symbol = "OPTION_HELP_NETWORK_TURN_CREDENTIAL"
-text = "Credential/password for WebRTC+TURN authentication."
+text = "WebRTC+TURN credential, as text or a readable file."
 modes = ["server", "client", "discovery-service", "discovery"]
 
 [[value.option.help]]
 name = "turn-secret"
 symbol = "OPTION_HELP_NETWORK_TURN_SECRET"
-text = "Shared secret for dynamic WebRTC+TURN credential generation (HMAC-SHA1)."
+text = "Shared TURN credential generation secret, as text or a readable file."
 modes = ["server", "client", "discovery-service", "discovery"]
 
 [[value.option.help]]
@@ -888,13 +888,13 @@ modes = ["server", "client", "discovery-service", "discovery"]
 [[value.option.help]]
 name = "key"
 symbol = "OPTION_HELP_SECURITY_KEY"
-text = "Server identity key (SSH Ed25519 or GPG key file, gpg:FINGERPRINT, github:USER[.gpg], gitlab:USER[.gpg], or HTTPS URL like https://example.com/key.pub or .gpg)."
+text = "Identity key (SSH Ed25519 or GPG file or inline armor, gpg:FINGERPRINT, github:USER[.gpg], gitlab:USER[.gpg], or HTTPS URL like https://example.com/key.pub or .gpg)."
 modes = ["server", "client", "discovery-service", "discovery"]
 
 [[value.option.help]]
 name = "password"
 symbol = "OPTION_HELP_SECURITY_PASSWORD"
-text = "Shared password for authentication (8-256 characters)."
+text = "Shared authentication password (8-256 bytes), as text or a readable file."
 modes = ["server", "client", "discovery-service", "discovery"]
 
 [[value.option.help]]

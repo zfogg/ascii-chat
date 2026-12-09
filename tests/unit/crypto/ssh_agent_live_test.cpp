@@ -7,8 +7,10 @@
 #include <libplatform/filesystem.h>
 #include <libplatform/system.h>
 #include <libplatform/thread.h>
+#include <recast/defer.h>
 #include <sodium.h>
 #include <string.h>
+#include <vector>
 
 static bool agent_started;
 static char directory[PLATFORM_MAX_PATH_LENGTH],
@@ -387,4 +389,82 @@ TEST_CASE("ssh_agent_live/truncated_and_oversized_openssh_fields_are_rejected",
   REQUIRE((parse_ssh_private_key(malformed, &secret)) == (ERROR_CRYPTO_KEY));
   sodium_memzero(blob, sizeof(blob));
   sodium_memzero(text, sizeof(text));
+}
+
+TEST_CASE("ssh_key_bounds/fields_must_fit_within_their_declared_sections",
+          "[ssh_key_bounds] [unit]") {
+  REQUIRE(sodium_init() >= 0);
+  char path[PLATFORM_MAX_PATH_LENGTH];
+  int fd;
+  REQUIRE(platform_create_temp_file(path, sizeof(path), "openssh-sections",
+                                    &fd) == 0);
+  platform_close(fd);
+  defer(platform_delete_temp_file(path));
+
+  private_key_t secret;
+  public_key_t public_key;
+  make_key(&secret, &public_key, 14);
+  defer(sodium_memzero(&secret, sizeof(secret)));
+
+  const uint8_t magic[] = "openssh-key-v1";
+  std::vector<uint8_t> blob(std::begin(magic), std::end(magic));
+  auto append_u32 = [&](uint32_t value) {
+    uint8_t bytes[4];
+    write_u32_be(bytes, value);
+    blob.insert(blob.end(), std::begin(bytes), std::end(bytes));
+  };
+  auto append_field = [&](const void *data, uint32_t size) {
+    append_u32(size);
+    if (size) {
+      const auto *bytes = static_cast<const uint8_t *>(data);
+      blob.insert(blob.end(), bytes, bytes + size);
+    }
+  };
+  append_field("none", 4);
+  append_field("none", 4);
+  append_field(nullptr, 0);
+  append_u32(1);
+
+  const size_t public_length_offset = blob.size();
+  append_u32(0);
+  const size_t public_start = blob.size();
+  append_field("ssh-ed25519", 11);
+  append_field(public_key.key, ED25519_PUBLIC_KEY_SIZE);
+  const auto public_length = static_cast<uint32_t>(blob.size() - public_start);
+  write_u32_be(blob.data() + public_length_offset, public_length);
+
+  const size_t private_length_offset = blob.size();
+  append_u32(0);
+  const size_t private_start = blob.size();
+  append_u32(1);
+  append_u32(1);
+  append_field("ssh-ed25519", 11);
+  append_field(public_key.key, ED25519_PUBLIC_KEY_SIZE);
+  append_field(secret.key.ed25519, sizeof(secret.key.ed25519));
+  const auto private_key_end =
+      static_cast<uint32_t>(blob.size() - private_start);
+  append_field(nullptr, 0);
+  for (uint8_t padding = 1; (blob.size() - private_start) % 8; ++padding)
+    blob.push_back(padding);
+  const auto private_length =
+      static_cast<uint32_t>(blob.size() - private_start);
+  write_u32_be(blob.data() + private_length_offset, private_length);
+  defer(sodium_memzero(blob.data(), blob.size()));
+
+  private_key_t parsed{};
+  defer(sodium_memzero(&parsed, sizeof(parsed)));
+  write_blob(path, blob.data(), blob.size());
+  REQUIRE(parse_ssh_private_key(path, &parsed) == ASCIICHAT_OK);
+  CHECK(sodium_memcmp(secret.key.ed25519, parsed.key.ed25519,
+                      sizeof(secret.key.ed25519)) == 0);
+
+  write_u32_be(blob.data() + public_length_offset, public_length - 1);
+  write_blob(path, blob.data(), blob.size());
+  CHECK(parse_ssh_private_key(path, &parsed) == ERROR_CRYPTO_KEY);
+  write_u32_be(blob.data() + public_length_offset, public_length);
+
+  write_u32_be(blob.data() + private_length_offset, private_key_end - 1);
+  write_blob(path, blob.data(), blob.size());
+  CHECK(parse_ssh_private_key(path, &parsed) == ERROR_CRYPTO_KEY);
+  CLEAR_ERRNO_ALL();
 }

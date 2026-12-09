@@ -10,10 +10,13 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
+
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define ASCII_INLINE_SCRATCH_COLUMNS 512
 #define ASCII_SCRATCH_PLANES 6
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/video/ascii/output_buffer.h>
 #include <ascii-chat/video/ascii/render/render.h>
 #include <ascii-chat/video/ascii/simd/cells.h>
@@ -28,7 +31,7 @@ extern "C" {
 asciichat_error_t ascii_stabilizer_prepare(ascii_stabilizer_t *state,
                                            size_t width, size_t height,
                                            uint64_t configuration);
-void ascii_stabilizer_reset(ascii_stabilizer_t *state);
+ASCIICHAT_API void ascii_stabilizer_reset(ascii_stabilizer_t *state);
 /** Select history for the current thread until the previous target is restored.
  */
 ascii_stabilizer_t *ascii_stabilizer_set_target(ascii_stabilizer_t *state);
@@ -44,7 +47,7 @@ char *ascii_render(const image_t *image, const char *palette,
                    ascii_color_t color, bool background, bool dither,
                    const simd_cells_t *ops);
 
-bool ascii_glyph_palette_supported(const char *palette);
+ASCIICHAT_API bool ascii_glyph_palette_supported(const char *palette);
 char *ascii_render_glyph_match(const image_t *image, ascii_color_t color,
                                const simd_cells_t *ops, const char *palette);
 char *ascii_render_glyph_match_mode(const image_t *image, ascii_color_t color,
@@ -118,7 +121,7 @@ DECLARE_HALF_PROCESSOR(sve);
 /** Internal one-shot output target, consumed by the next frame initializer.
  * Returns the prior target so capability conversion can restore its scope.
  */
-outbuf_t *ascii_render_set_output_target(outbuf_t *target);
+ASCIICHAT_API outbuf_t *ascii_render_set_output_target(outbuf_t *target);
 #endif
 
 #ifdef __cplusplus

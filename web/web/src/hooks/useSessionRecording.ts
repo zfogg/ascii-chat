@@ -1,4 +1,4 @@
-import type { AsciiRendererHandle } from "@ascii-chat/shared/components/AsciiRenderer";
+import type { AsciiRendererHandle } from "ascii-chat/react";
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { AudioPipeline } from "../audio/AudioPipeline";
 import { LocalRecording, recordingMimeType, type RecordingState } from "../recording/LocalRecording";

@@ -1,11 +1,11 @@
-import { describe, expect, it } from "vite-plus/test";
 import {
   buildCapabilitiesPacket,
   buildImageFramePayload,
   VIDEO_CODEC_CAP_H264,
   VIDEO_CODEC_CAP_H265,
   VIDEO_CODEC_CAP_RGBA,
-} from "../../src/network/packetBuilders";
+} from "ascii-chat/network/packetBuilders";
+import { describe, expect, it } from "vite-plus/test";
 
 describe("buildImageFramePayload", () => {
   it("writes the native 24-byte RGB24 image header before pixel data", () => {

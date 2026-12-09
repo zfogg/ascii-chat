@@ -133,8 +133,9 @@ discovery_keys_verify(const char *acds_server, const char *key_spec,
  * @param pubkey_out Ed25519 public key output (32 bytes)
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-ASCIICHAT_API asciichat_error_t discovery_keys_download_https(
-    const char *url, uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]);
+asciichat_error_t
+discovery_keys_download_https(const char *url,
+                              uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]);
 
 /**
  * @brief Load key from local file
@@ -148,8 +149,9 @@ ASCIICHAT_API asciichat_error_t discovery_keys_download_https(
  * @param pubkey_out Ed25519 public key output (32 bytes)
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-ASCIICHAT_API asciichat_error_t discovery_keys_load_file(
-    const char *file_path, uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]);
+asciichat_error_t
+discovery_keys_load_file(const char *file_path,
+                         uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]);
 
 /**
  * @brief Get cached key path for ACDS server
@@ -162,8 +164,9 @@ ASCIICHAT_API asciichat_error_t discovery_keys_load_file(
  * @param path_size Size of output buffer
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-ASCIICHAT_API asciichat_error_t discovery_keys_get_cache_path(
-    const char *acds_server, char *path_out, size_t path_size);
+asciichat_error_t discovery_keys_get_cache_path(const char *acds_server,
+                                                char *path_out,
+                                                size_t path_size);
 
 /**
  * @brief Check if cached key exists and load it
@@ -175,8 +178,9 @@ ASCIICHAT_API asciichat_error_t discovery_keys_get_cache_path(
  * @return ASCIICHAT_OK if cached key exists and loaded successfully, error
  * otherwise
  */
-ASCIICHAT_API asciichat_error_t discovery_keys_load_cached(
-    const char *acds_server, uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]);
+asciichat_error_t
+discovery_keys_load_cached(const char *acds_server,
+                           uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]);
 
 /**
  * @brief Save key to cache
@@ -187,8 +191,9 @@ ASCIICHAT_API asciichat_error_t discovery_keys_load_cached(
  * @param pubkey Public key to cache (32 bytes)
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-ASCIICHAT_API asciichat_error_t discovery_keys_save_cached(
-    const char *acds_server, const uint8_t pubkey[ED25519_PUBLIC_KEY_SIZE]);
+asciichat_error_t
+discovery_keys_save_cached(const char *acds_server,
+                           const uint8_t pubkey[ED25519_PUBLIC_KEY_SIZE]);
 
 /**
  * @brief Verify key change with user
@@ -220,8 +225,7 @@ ASCIICHAT_API asciichat_error_t discovery_keys_verify_change(
  * @param acds_server ACDS server hostname
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-ASCIICHAT_API asciichat_error_t
-discovery_keys_clear_cache(const char *acds_server);
+asciichat_error_t discovery_keys_clear_cache(const char *acds_server);
 
 #ifdef __cplusplus
 }
