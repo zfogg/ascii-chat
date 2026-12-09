@@ -44,6 +44,7 @@
  * @date October 2025
  */
 
+#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stddef.h>
 
@@ -183,7 +184,7 @@ char *expand_path(const char *path);
  * free(config_dir);
  * @endcode
  */
-char *get_config_dir(void);
+ASCIICHAT_API char *get_config_dir(void);
 
 /**
  * @brief Get application data directory path
@@ -405,7 +406,7 @@ asciichat_error_t path_validate_user_path(const char *input, path_role_t role,
  *
  * @ingroup util
  */
-void path_cleanup_thread_locals(void);
+ASCIICHAT_API void path_cleanup_thread_locals(void);
 
 /** @} */
 

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "globalDependencies": [
+    "scripts/build-web.mjs",
+    "vite.config.ts",
+    "web/vite.config.ts",
+    "web/tsconfig*.json",
+    "dprint.json"
+  ],
+  "globalEnv": ["ASCII_CHAT_BUILD_RUNTIME"],
+  "tasks": {
+    "source": {
+      "dependsOn": ["^source"]
+    },
+    "build:artifact": {
+      "dependsOn": ["^source"],
+      "env": [
+        "ASCII_CHAT_BUILD_COMMIT",
+        "ASCII_CHAT_BUILD_DATE",
+        "VERCEL_GIT_COMMIT_SHA",
+        "SOURCE_COMMIT",
+        "GITHUB_SHA",
+        "CI_COMMIT_SHA",
+        "VERCEL",
+        "NODE_ENV",
+        "VITE_*"
+      ],
+      "passThroughEnv": ["ASCII_CHAT_WASM_PREPARED"],
+      "outputs": ["dist/**"]
+    },
+    "@ascii-chat/shared#build:artifact": {
+      "dependsOn": ["^source"]
+    },
+    "ascii-chat#build:artifact": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/LICENSE.txt",
+        "$TURBO_ROOT$/scripts/lib/wasm-version.mjs"
+      ],
+      "env": ["ASCII_CHAT_PACKAGE_WASM_HASH"],
+      "passThroughEnv": ["ASCII_CHAT_WASM_ARTIFACT_DIR"],
+      "outputs": ["dist/**"]
+    },
+    "ascii-chat-code-atlas#build:artifact": {
+      "env": ["ASCII_CHAT_BUILD_COMMIT", "ASCII_CHAT_ATLAS_INPUT_HASH"],
+      "outputs": ["dist/data.json", "ascii-chat-code-atlas.html", "cloudflare-dist/**"]
+    }
+  }
+}

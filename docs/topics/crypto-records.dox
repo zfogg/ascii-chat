@@ -36,6 +36,10 @@
  * ACIP 2 peers must be upgraded together. Negotiation reports
  * ERROR_NETWORK_PROTOCOL for an incompatible major version or record cipher
  * before key exchange or application traffic.
+ * A receiver on a single ordered stream can pass
+ * `CRYPTO_RECORD_ANY_CHANNEL` to read the authenticated traffic class.
+ * The unsigned selector has no wire encoding.
+ *
  * Reliable flows track their own monotonic receive sequence; media datagrams use
  * separate 64-packet replay windows. Sequence and replay state span key changes.
  *

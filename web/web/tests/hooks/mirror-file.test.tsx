@@ -11,7 +11,7 @@ vi.mock("../../src/utils/transcodeMedia", () => ({
   transcodeMedia: backend.transcode,
 }));
 vi.mock("../../src/utils/playMedia", () => ({ playMedia: backend.play }));
-vi.mock("@ascii-chat/shared/hooks", () => ({
+vi.mock("ascii-chat/video", () => ({
   useCanvasCapture: () => ({ captureFrame: backend.capture }),
 }));
 

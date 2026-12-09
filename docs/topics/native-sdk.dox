@@ -1,0 +1,34 @@
+/**
+ * @page native_sdk Native SDK
+ *
+ * Link the installed shared SDK through the CMake target
+ * @c ascii-chat::shared. Use @c ascii-chat::static for an archive build.
+ * Initialize an embedding process with asciichat_shared_init_embedded()
+ * and call asciichat_shared_destroy() after releasing its objects.
+ *
+ * - Render pixels with ascii_render_image(), or call ascii_luminance_render()
+ *   and ascii_glyph_render() directly. These renderers select a backend when
+ *   passed NULL. Open local files or URLs with
+ *   media_source_create(). Feed ANSI output to term_renderer_feed() for
+ *   raster pixels or to render_file_write_frame() for encoded output.
+ * - Submit caller-owned samples with audio_visualization_submit() and
+ *   render them with audio_visualization_render_waveform() or
+ *   audio_visualization_render_fft(). Release owned text with asciichat_free().
+ * - Use the complete C interfaces declared in @c ascii-chat/network/acip/
+ *   for ACIP and ACDS. They cover transports, client/server dispatch,
+ *   settings, frame/audio/control messages, and authenticated records.
+ *   The crypto headers also provide standalone handshake and record APIs.
+ * - Compose a rendering session from @c ascii-chat/session/capture.h,
+ *   @c ascii-chat/session/display.h, and @c ascii-chat/session/render.h.
+ *   Use capture for source changes and media reads. Pass owned images to
+ *   the display converters and return reusable text with
+ *   session_display_release_ascii().
+ * - Use viewport input, frame buffers, layout, and prompts to build a terminal
+ *   UI. The utility headers also expose IP parsing, UTF-8, and display width.
+ *
+ * The shared-library contract consists of the declarations marked
+ * @c ASCIICHAT_API. Some installed headers contain implementation
+ * declarations needed to describe public types. Static consumers use their
+ * own compile definition, supplied by the installed target and static
+ * pkg-config file.
+ */

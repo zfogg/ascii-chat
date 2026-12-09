@@ -9,6 +9,7 @@
  */
 
 #pragma once
+#include <ascii-chat/api.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -21,8 +22,10 @@ extern "C" {
  * Geometry uses utf8proc display cells, matching the shared grid renderer.
  * Returns ERROR_INVALID_FRAME for malformed content. Binary image/video output
  * and terminal UI control sequences are separate presentation surfaces. */
-asciichat_error_t session_frame_validate(const char *text, size_t length,
-                                         uint32_t width, uint32_t height);
+ASCIICHAT_API asciichat_error_t session_frame_validate(const char *text,
+                                                       size_t length,
+                                                       uint32_t width,
+                                                       uint32_t height);
 
 #include <ascii-chat/network/render_contract.h>
 

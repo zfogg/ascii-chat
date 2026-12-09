@@ -5,14 +5,16 @@ import { createHash } from "node:crypto";
 import path from "path";
 import { fileURLToPath } from "url";
 import sitemap from "vite-plugin-sitemap";
-import { defineConfig } from "vite-plus";
+import { defaultClientConditions, defineConfig } from "vite-plus";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-execFileSync(
-  process.execPath,
-  [path.resolve(__dirname, "../web/scripts/wasm-build.mjs"), "--publish-only"],
-  { stdio: "inherit" },
-);
+if (process.env.ASCII_CHAT_WASM_PREPARED !== "1") {
+  execFileSync(
+    process.execPath,
+    [path.resolve(__dirname, "../web/scripts/wasm-build.mjs"), "--publish-only"],
+    { stdio: "inherit" },
+  );
+}
 const wasmDirectory = path.resolve(__dirname, "../web/src/wasm/dist");
 const wasmVersion = createHash("sha256")
   .update(readFileSync(path.join(wasmDirectory, "manifest.json")))
@@ -37,7 +39,7 @@ const getCommitSha = () => {
 
   // Fall back to git command for local development
   try {
-    return execSync("git rev-parse HEAD").toString().trim();
+    return process.env.ASCII_CHAT_BUILD_COMMIT || execSync("git rev-parse HEAD").toString().trim();
   } catch {
     return "unknown";
   }
@@ -57,9 +59,8 @@ export default defineConfig({
     __WASM_ASSET_BASE__: JSON.stringify(`/wasm/${wasmVersion}/`),
   },
   resolve: {
+    conditions: ["ascii-chat-source", ...defaultClientConditions],
     alias: {
-      "ascii-chat/react": path.resolve(__dirname, "../../src/web/renderer/src/react.ts"),
-      "ascii-chat": path.resolve(__dirname, "../../src/web/renderer/src/index.ts"),
       "@ascii-chat/shared": path.resolve(__dirname, "../packages/shared/src"),
     },
     extensions: [".ts", ".tsx", ".js", ".jsx"],
@@ -123,6 +124,7 @@ export default defineConfig({
     },
     sitemap({
       hostname: "https://ascii-chat.com",
+      lastmod: process.env.ASCII_CHAT_BUILD_DATE ? new Date(process.env.ASCII_CHAT_BUILD_DATE) : undefined,
       dynamicRoutes: [
         "/crypto",
         "/man",

@@ -1,5 +1,5 @@
+import { createBandwidthSampler, formatBandwidth } from "ascii-chat/network/bandwidth";
 import { useEffect, useState } from "react";
-import { createBandwidthSampler, formatBandwidth } from "../network/bandwidth";
 import { HelpIcon } from "./HelpIcon";
 
 export function BandwidthMeter() {

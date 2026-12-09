@@ -3,7 +3,7 @@ import { afterEach, expect, test, vi } from "vite-plus/test";
 import { useMirrorWebcam } from "../../src/hooks/useMirrorWebcam";
 import { DEFAULT_SETTINGS } from "../../src/utils/defaultSettings";
 
-vi.mock("@ascii-chat/shared/hooks", () => ({
+vi.mock("ascii-chat/video", () => ({
   useTestPattern: () => ({ enabled: false }),
 }));
 vi.mock("../../src/hooks/useWasmOptions", () => ({

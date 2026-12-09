@@ -72,7 +72,7 @@ npm install
 npm run dev
 
 # Build for production
-npm run build
+vp run build
 
 # Preview production build
 npm run preview

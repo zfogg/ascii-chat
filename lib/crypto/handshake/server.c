@@ -21,6 +21,7 @@
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/crypto.h>
+#include <ascii-chat/crypto/ed25519.h>
 #include <ascii-chat/crypto/gpg/gpg.h>
 #include <ascii-chat/crypto/handshake/server.h>
 #include <ascii-chat/network/acip/send.h>

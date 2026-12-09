@@ -11,6 +11,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/log/log.h>
 #include <stdint.h>
 
@@ -74,14 +75,14 @@ bool log_json_write_record(int fd, log_level_t level, uint64_t time_nanoseconds,
  *
  * @note This function is thread-safe (uses atomic operations)
  */
-void log_set_json_output(int fd);
+ASCIICHAT_API void log_set_json_output(int fd);
 
 /**
  * @brief Open an owned JSON log file and recover it if its path disappears.
  * @param path Path to the log file
  * @return ASCIICHAT_OK on success, or an error if the file could not be opened
  */
-asciichat_error_t log_set_json_file(const char *path);
+ASCIICHAT_API asciichat_error_t log_set_json_file(const char *path);
 
 /**
  * @brief Async-safe JSON logging for signal handlers

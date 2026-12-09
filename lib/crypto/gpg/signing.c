@@ -5,6 +5,7 @@
  */
 
 #include "rnp.h"
+#include "signing_internal.h"
 
 #include <ascii-chat/crypto/gpg/agent.h>
 #include <ascii-chat/crypto/gpg/export.h>
@@ -64,19 +65,9 @@ asciichat_error_t gpg_sign_with_key(const char *key_id, const uint8_t *message,
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t gpg_sign_detached_ed25519(const char *key_id,
-                                            const uint8_t *message,
-                                            size_t message_len,
-                                            uint8_t *signature_out) {
-  if (!key_id || !*key_id || !message || !message_len || !signature_out)
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Missing OpenPGP key, message, or raw signature output");
-
-  uint8_t public_key[ED25519_PUBLIC_KEY_SIZE];
-  char grip[MAX_GPG_KEYGRIP_LEN];
-  asciichat_error_t rc = gpg_get_public_key(key_id, public_key, grip);
-  if (rc != ASCIICHAT_OK)
-    return rc;
+static asciichat_error_t
+sign_raw_challenge(const char *key_id, const char *grip, const uint8_t *message,
+                   size_t message_len, uint8_t *signature_out) {
   asciichat_errno_scope_t agent_attempt = errno_scope_begin();
   intptr_t connection = gpg_agent_connect();
   errno_scope_end(agent_attempt, ASCIICHAT_ERRNO_DISMISSED);
@@ -91,21 +82,26 @@ asciichat_error_t gpg_sign_detached_ed25519(const char *key_id,
     return ASCIICHAT_OK;
   }
 
+  if (!key_id || !*key_id)
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Missing OpenPGP key ID for software signing");
+
   rnp_ffi_t ffi = NULL;
   rnp_key_handle_t key = NULL;
   defer(rnp_ffi_destroy(ffi));
   defer(rnp_key_handle_destroy(key));
-  rc = openpgp_local_key(key_id, true, &ffi, &key);
+  asciichat_error_t rc = openpgp_local_key(key_id, true, &ffi, &key);
   if (rc != ASCIICHAT_OK)
     return rc;
 
   uint8_t seed[ED25519_SEED_SIZE] = {0};
   uint8_t secret[ED25519_PRIVATE_KEY_SIZE] = {0};
+  uint8_t public_key[ED25519_PUBLIC_KEY_SIZE];
   uint8_t derived_public[ED25519_PUBLIC_KEY_SIZE];
   uint8_t digest[crypto_hash_sha512_BYTES];
   defer(sodium_memzero(seed, sizeof(seed)));
   defer(sodium_memzero(secret, sizeof(secret)));
-  rc = openpgp_secret_bytes(key, public_key, seed);
+  rc = openpgp_secret_bytes(ffi, key, public_key, seed);
   if (rc != ASCIICHAT_OK)
     return rc;
   if (crypto_sign_seed_keypair(derived_public, secret, seed) ||
@@ -114,4 +110,36 @@ asciichat_error_t gpg_sign_detached_ed25519(const char *key_id,
     return SET_ERRNO(ERROR_CRYPTO,
                      "Cannot sign the Ed25519 challenge with the OpenPGP key");
   return ASCIICHAT_OK;
+}
+
+asciichat_error_t
+gpg_sign_auth_challenge(const private_key_t *key, const uint8_t *message,
+                        size_t message_len,
+                        uint8_t signature[ED25519_SIGNATURE_SIZE]) {
+  if (!key || !message || !message_len || !signature)
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Missing OpenPGP key, message, or raw signature output");
+
+  const char prefix[] = "GPG key ";
+  const char *key_id = NULL;
+  if (!strncmp(key->key_comment, prefix, sizeof(prefix) - 1))
+    key_id = key->key_comment + sizeof(prefix) - 1;
+  return sign_raw_challenge(key_id, key->gpg_keygrip, message, message_len,
+                            signature);
+}
+
+asciichat_error_t gpg_sign_detached_ed25519(const char *key_id,
+                                            const uint8_t *message,
+                                            size_t message_len,
+                                            uint8_t *signature_out) {
+  if (!key_id || !*key_id || !message || !message_len || !signature_out)
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Missing OpenPGP key, message, or raw signature output");
+
+  uint8_t public_key[ED25519_PUBLIC_KEY_SIZE];
+  char grip[MAX_GPG_KEYGRIP_LEN];
+  asciichat_error_t rc = gpg_get_public_key(key_id, public_key, grip);
+  if (rc != ASCIICHAT_OK)
+    return rc;
+  return sign_raw_challenge(key_id, grip, message, message_len, signature_out);
 }

@@ -4,6 +4,7 @@
 #include "session/h265/server.h"
 #include <ascii-chat/audio/limits.h>
 #include <ascii-chat/audio/opus.h>
+#include <ascii-chat/buffer.h>
 #include <ascii-chat/media/codecs.h>
 #include <ascii-chat/network/acip/transport.h>
 #include <ascii-chat/network/packet/packet.h>
@@ -15,7 +16,10 @@
 #include <ascii-chat/video/rgba/video_frame.h>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
+#include <memory>
 #include <string.h>
+#include <vector>
 
 atomic_t g_should_exit;
 client_manager_t g_client_manager;
@@ -494,6 +498,114 @@ TEST_CASE_METHOD(
   h265_server_remove_client(g_h265_server, 7);
   h265_server_remove_client(g_h265_server, 7);
   REQUIRE((h265_server_get_client_decoder(g_h265_server, 7)) != nullptr);
+}
+
+TEST_CASE_METHOD(ServerProtocolFixture, "server_protocol/hevc_pooled_scratch",
+                 "[server_protocol] [contract] [hevc_pool]") {
+  const auto [width, height] =
+      GENERATE(Catch::Generators::table<uint16_t, uint16_t>(
+          {{1280, 720}, {1920, 1080}, {3840, 2160}}));
+  CAPTURE(width, height);
+  const size_t pixels = (size_t)width * height;
+  const std::vector<uint8_t> rgb(pixels * 3, 96);
+  std::unique_ptr<h265_encoder_t, decltype(&h265_encoder_destroy)> encoder(
+      h265_encoder_create(width, height), h265_encoder_destroy);
+  REQUIRE(encoder);
+  std::vector<uint8_t> packet(128 * 1024);
+  size_t length = packet.size();
+  REQUIRE(h265_encode(encoder.get(), width, height, rgb.data(), packet.data(),
+                      &length) == ASCIICHAT_OK);
+  REQUIRE(length > 5);
+  encoder.reset();
+
+  g_h265_server = h265_server_context_create();
+  REQUIRE(g_h265_server);
+  client->incoming_video_buffer = video_frame_buffer_create(client->client_id);
+  REQUIRE(client->incoming_video_buffer);
+  client->codec_capabilities_video = VIDEO_CODEC_CAP_H265;
+
+  buffer_domain_t *pool = buffer_default_domain();
+  buffer_stats_t before{};
+  // Exercise both frame slots, then decode once more with both already sized.
+  for (unsigned i = 0; i < 3; ++i) {
+    buffer_domain_stats(pool, &before);
+    handle_image_frame_h265_packet(client, packet.data(), length);
+    REQUIRE_FALSE(atomic_load_bool(&client->protocol_disconnect_requested));
+    const video_frame_t *frame =
+        video_frame_get_latest(client->incoming_video_buffer);
+    REQUIRE(frame);
+    CHECK(frame->width == width);
+    CHECK(frame->height == height);
+    REQUIRE(frame->size == pixels * 4);
+    CHECK(frame->is_keyframe);
+    const uint8_t *rgba = static_cast<const uint8_t *>(frame->data);
+    for (size_t index : {size_t{0}, pixels - 1}) {
+      const uint8_t *pixel = rgba + index * 4;
+      CHECK(pixel[0] >= 95);
+      CHECK(pixel[0] <= 101);
+      CHECK(pixel[0] == pixel[1]);
+      CHECK(pixel[1] == pixel[2]);
+      CHECK(pixel[3] == 255);
+    }
+
+    buffer_stats_t after{};
+    buffer_domain_stats(pool, &after);
+    CHECK(after.outstanding == before.outstanding);
+    CHECK(after.hits + after.allocations >=
+          before.hits + before.allocations + 2);
+  }
+  REQUIRE(client->frames_received == 3);
+
+  buffer_domain_stats(pool, &before);
+  client->incoming_video_buffer->active = false;
+  handle_image_frame_h265_packet(client, packet.data(), length);
+  client->incoming_video_buffer->active = true;
+  CHECK_FALSE(atomic_load_bool(&client->protocol_disconnect_requested));
+  CHECK(client->frames_received == 3);
+  buffer_stats_t after{};
+  buffer_domain_stats(pool, &after);
+  CHECK(after.outstanding == before.outstanding);
+  CHECK(after.requested_bytes == before.requested_bytes);
+}
+
+TEST_CASE_METHOD(ServerProtocolFixture,
+                 "server_protocol/hevc_releases_failed_decode_scratch",
+                 "[server_protocol] [contract] [hevc_pool]") {
+  g_h265_server = h265_server_context_create();
+  REQUIRE(g_h265_server);
+  client->incoming_video_buffer = video_frame_buffer_create(client->client_id);
+  REQUIRE(client->incoming_video_buffer);
+  client->codec_capabilities_video = VIDEO_CODEC_CAP_H265;
+
+  const struct {
+    uint16_t width;
+    uint16_t height;
+    unsigned scratch_acquisitions;
+  } cases[] = {{1280, 720, 1}, {16385, 16, 0}, {15360, 8640, 0}};
+  buffer_domain_t *pool = buffer_default_domain();
+  for (const auto &[width, height, scratch_acquisitions] : cases) {
+    CAPTURE(width, height);
+    const uint8_t packet[] = {H265_DECODER_FLAG_KEYFRAME,
+                              static_cast<uint8_t>(width >> 8),
+                              static_cast<uint8_t>(width),
+                              static_cast<uint8_t>(height >> 8),
+                              static_cast<uint8_t>(height),
+                              0xff,
+                              0xff,
+                              0xff};
+    reset_disconnect();
+    buffer_stats_t before{}, after{};
+    buffer_domain_stats(pool, &before);
+    handle_image_frame_h265_packet(client, packet, sizeof(packet));
+    expect_disconnect();
+    CHECK(client->frames_received == 0);
+    CHECK(video_frame_get_latest(client->incoming_video_buffer) == nullptr);
+    buffer_domain_stats(pool, &after);
+    CHECK(after.outstanding == before.outstanding);
+    CHECK(after.requested_bytes == before.requested_bytes);
+    CHECK(after.hits + after.allocations ==
+          before.hits + before.allocations + scratch_acquisitions);
+  }
 }
 
 TEST_CASE_METHOD(

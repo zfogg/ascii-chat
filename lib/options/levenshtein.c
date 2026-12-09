@@ -23,8 +23,8 @@
 // See <https://en.wikipedia.org/wiki/Levenshtein_distance> for more
 // information. Works with UTF-8 strings by comparing codepoints instead of
 // bytes.
-size_t levenshtein_n(const char *a, const size_t length, const char *b,
-                     const size_t bLength) {
+size_t asciichat_levenshtein_n(const char *a, const size_t length,
+                               const char *b, const size_t bLength) {
   // Shortcut optimizations / degenerate cases.
   if (a == b) {
     return 0;
@@ -77,7 +77,7 @@ size_t levenshtein_n(const char *a, const size_t length, const char *b,
   return result;
 }
 
-size_t levenshtein(const char *a, const char *b) {
+size_t asciichat_levenshtein(const char *a, const char *b) {
   if (!a || !b) {
     return SIZE_MAX;
   }
@@ -146,8 +146,8 @@ size_t levenshtein(const char *a, const char *b) {
   return result;
 }
 
-const char *levenshtein_find_similar(const char *unknown,
-                                     const char *const *candidates) {
+const char *asciichat_levenshtein_find_similar(const char *unknown,
+                                               const char *const *candidates) {
   if (!unknown || !candidates) {
     return NULL;
   }
@@ -156,7 +156,7 @@ const char *levenshtein_find_similar(const char *unknown,
   size_t best_distance = SIZE_MAX;
 
   for (int i = 0; candidates[i] != NULL; i++) {
-    size_t dist = levenshtein(unknown, candidates[i]);
+    size_t dist = asciichat_levenshtein(unknown, candidates[i]);
     if (dist < best_distance) {
       best_distance = dist;
       best_match = candidates[i];

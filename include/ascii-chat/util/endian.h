@@ -57,6 +57,9 @@
 #include <stdlib.h>
 #endif
 #include <stdint.h>
+#ifdef _WIN32
+#include <stdlib.h>
+#endif
 
 #ifdef __cplusplus
 extern "C" {
@@ -215,7 +218,9 @@ static inline uint16_t endian_pack_u16(uint16_t val) { return htons(val); }
  * @endcode
  */
 #ifdef _WIN32
-#define HOST_TO_NET_U64(val) endian_pack_u64((val))
+// Windows targets are little-endian. The intrinsic avoids the unmasked
+// shifts in the Winsock inline implementation.
+#define HOST_TO_NET_U64(val) _byteswap_uint64((val))
 #else
 #define HOST_TO_NET_U64(val) htonll((val))
 #endif
@@ -234,7 +239,7 @@ static inline uint16_t endian_pack_u16(uint16_t val) { return htons(val); }
  * @endcode
  */
 #ifdef _WIN32
-#define NET_TO_HOST_U64(val) endian_unpack_u64((val))
+#define NET_TO_HOST_U64(val) HOST_TO_NET_U64(val)
 #else
 #define NET_TO_HOST_U64(val) ntohll((val))
 #endif
@@ -247,11 +252,7 @@ static inline uint16_t endian_pack_u16(uint16_t val) { return htons(val); }
  * @return Same value in host byte order
  */
 static inline uint64_t endian_unpack_u64(uint64_t val) {
-#ifdef _WIN32
-  return _byteswap_uint64(val);
-#else
-  return ntohll(val);
-#endif
+  return NET_TO_HOST_U64(val);
 }
 
 /**
@@ -262,11 +263,7 @@ static inline uint64_t endian_unpack_u64(uint64_t val) {
  * @return Same value in network byte order
  */
 static inline uint64_t endian_pack_u64(uint64_t val) {
-#ifdef _WIN32
-  return _byteswap_uint64(val);
-#else
-  return htonll(val);
-#endif
+  return HOST_TO_NET_U64(val);
 }
 
 #ifdef __cplusplus

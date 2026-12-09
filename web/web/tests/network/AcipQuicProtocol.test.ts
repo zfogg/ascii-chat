@@ -1,7 +1,7 @@
+import { AcipQuicProtocol } from "ascii-chat/network/AcipQuicProtocol";
+import type { AcipFlow } from "ascii-chat/network/AcipQuicStreamDecoder";
+import type { WebTransportPacket } from "ascii-chat/network/WebTransportBridge";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { AcipQuicProtocol } from "../../src/network/AcipQuicProtocol";
-import type { AcipFlow } from "../../src/network/AcipQuicStreamDecoder";
-import type { WebTransportPacket } from "../../src/network/WebTransportBridge";
 
 type Delivery = "reliable" | "datagram";
 function packet(

@@ -1,6 +1,6 @@
-import { useCanvasCapture } from "@ascii-chat/shared/hooks";
+import { drawFaceFollow } from "ascii-chat/capture/faceFollow";
+import { useCanvasCapture } from "ascii-chat/video";
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
-import { drawFaceFollow } from "../../../packages/shared/src/capture/faceFollow";
 import type { BinarySettingsConfig } from "../components";
 import { createGifPlayer } from "../utils/gifPlayer";
 import { MAX_MEDIA_FILE_SIZE } from "../utils/mediaUpload";

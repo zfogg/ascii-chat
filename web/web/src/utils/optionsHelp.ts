@@ -5,7 +5,7 @@
  * help text for CLI options based on mode.
  */
 
-import { getMirrorModule } from "@ascii-chat/shared/wasm";
+import { getMirrorModule } from "ascii-chat/wasm";
 import { getClientWasmModule } from "../wasm/client";
 
 /**

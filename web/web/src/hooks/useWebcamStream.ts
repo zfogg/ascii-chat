@@ -1,17 +1,11 @@
-import { createTestPatternVideoSource, type TestPatternVideoSource, useTestPattern } from "@ascii-chat/shared";
-import { useLayoutEffect } from "react";
-import { useCallback, useEffect, useRef, useState } from "react";
 import {
   cameraAcquisitionFps,
   cameraNeedsFrameLimit,
   reportCameraFrame,
   reportCameraTrack,
   reportCameraVideoFrame,
-} from "../../../packages/shared/src/capture/cameraRate";
-import { drawFaceFollow } from "../../../packages/shared/src/capture/faceFollow";
-import { VideoFrameClock } from "../../../packages/shared/src/hooks/videoFrameClock";
-import type { BinarySettingsConfig } from "../components";
-import { publishBrowserError } from "../errors/errorBus";
+} from "ascii-chat/capture/cameraRate";
+import { drawFaceFollow } from "ascii-chat/capture/faceFollow";
 import {
   buildCapabilitiesPacket,
   buildImageFrameH265Payload,
@@ -21,11 +15,17 @@ import {
   VIDEO_CODEC_CAP_H265,
   VIDEO_CODEC_CAP_RGBA,
   VideoUploadEncoder,
-} from "../network";
-import type { AsciiFrame } from "../network/AsciiFrameParser";
-import type { ClientSession } from "../network/Transport";
-import type { CompressedVideoEncoding } from "../network/VideoUploadEncoder";
-import { videoUploadDimensions } from "../network/VideoUploadTarget";
+} from "ascii-chat/network";
+import type { AsciiFrame } from "ascii-chat/network/AsciiFrameParser";
+import type { ClientSession } from "ascii-chat/network/Transport";
+import type { CompressedVideoEncoding } from "ascii-chat/video";
+import { createTestPatternVideoSource, type TestPatternVideoSource, useTestPattern } from "ascii-chat/video";
+import { VideoFrameClock } from "ascii-chat/video";
+import { videoUploadDimensions } from "ascii-chat/video";
+import { useLayoutEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { BinarySettingsConfig } from "../components";
+import { publishBrowserError } from "../errors/errorBus";
 import { resolveCameraDeviceId } from "../utils/mediaDevicePreferences";
 import { MEDIA_DEVICE_PREFERENCES_CHANGED, type MediaDevicePreferencesChange } from "../utils/mediaDevicePreferences";
 import { orientUpload } from "../utils/orientUpload";

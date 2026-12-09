@@ -18,6 +18,7 @@
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/ui/output.h>
 #include <ascii-chat/util/display.h>
+#include <ascii-chat/util/overflow.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
@@ -25,6 +26,7 @@
 
 #include <stdarg.h>
 #include <stdbool.h>
+#include <stdckdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -46,14 +48,18 @@ struct frame_buffer {
 };
 
 frame_buffer_t *frame_buffer_create(int rows, int cols) {
+  // Allow 16 bytes per cell for ANSI codes.
+  size_t initial_capacity = 4096;
+  if (rows > 0 && cols > 0 &&
+      checked_size_mul3((size_t)rows, (size_t)cols, 16, &initial_capacity) !=
+          ASCIICHAT_OK) {
+    SET_ERRNO(ERROR_BUFFER_OVERFLOW, "Terminal frame dimensions are too large");
+    return NULL;
+  }
   frame_buffer_t *buf = SAFE_MALLOC(sizeof(frame_buffer_t), frame_buffer_t *);
   if (!buf) {
     return NULL;
   }
-
-  // Initial capacity: rows * cols * 16 to account for ANSI codes
-  size_t initial_capacity =
-      (rows > 0 && cols > 0) ? (size_t)rows * cols * 16 : 4096;
 
   buf->data = SAFE_MALLOC(initial_capacity, char *);
   if (!buf->data) {
@@ -89,11 +95,16 @@ void frame_buffer_append(frame_buffer_t *buf, const char *str, size_t len) {
     return;
   }
 
-  // Grow buffer if needed
-  if (buf->len + len > buf->capacity) {
-    size_t new_capacity = buf->capacity * 2;
-    while (new_capacity < buf->len + len) {
-      new_capacity *= 2;
+  size_t required_capacity;
+  if (ckd_add(&required_capacity, buf->len, len)) {
+    SET_ERRNO(ERROR_BUFFER_OVERFLOW, "Terminal frame size is too large");
+    return;
+  }
+  if (required_capacity > buf->capacity) {
+    size_t new_capacity = buf->capacity;
+    while (new_capacity < required_capacity) {
+      if (ckd_mul(&new_capacity, new_capacity, 2))
+        new_capacity = required_capacity;
     }
 
     char *new_data = SAFE_MALLOC(new_capacity, char *);
@@ -112,7 +123,7 @@ void frame_buffer_append(frame_buffer_t *buf, const char *str, size_t len) {
 
   // Append the data
   memcpy(buf->data + buf->len, str, len);
-  buf->len += len;
+  buf->len = required_capacity;
 }
 
 void frame_buffer_printf(frame_buffer_t *buf, const char *fmt, ...) {
@@ -125,7 +136,11 @@ void frame_buffer_printf(frame_buffer_t *buf, const char *fmt, ...) {
   size_t remaining = buf->capacity - buf->len;
   if (remaining < 256) {
     // Grow buffer to have at least 512 bytes of space
-    size_t new_capacity = buf->capacity + 512;
+    size_t new_capacity;
+    if (ckd_add(&new_capacity, buf->capacity, 512)) {
+      SET_ERRNO(ERROR_BUFFER_OVERFLOW, "Formatted terminal frame is too large");
+      return;
+    }
     char *new_data = SAFE_MALLOC(new_capacity, char *);
     if (!new_data) {
       return;
@@ -147,7 +162,7 @@ void frame_buffer_printf(frame_buffer_t *buf, const char *fmt, ...) {
   int written = vsnprintf(buf->data + buf->len, remaining, fmt, args);
   va_end(args);
 
-  if (written > 0 && written < (int)remaining) {
+  if (written > 0 && (size_t)written < remaining) {
     buf->len += (size_t)written;
   }
   // If vsnprintf failed or truncated, we silently ignore (buffer may be full)

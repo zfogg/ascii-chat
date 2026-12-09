@@ -19,6 +19,7 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define DISCOVERY_DATABASE_SESSION_STRING_BUFFER_SIZE 64
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <sqlite3.h>
 #include <stdbool.h>
@@ -38,10 +39,9 @@ asciichat_error_t
 database_session_transport_set(sqlite3 *db,
                                const uint8_t session_id[SESSION_ID_SIZE],
                                const void *metadata, size_t length);
-asciichat_error_t
-database_session_transport_get(sqlite3 *db,
-                               const uint8_t session_id[SESSION_ID_SIZE],
-                               void *metadata, size_t capacity, size_t *length);
+ASCIICHAT_API asciichat_error_t database_session_transport_get(
+    sqlite3 *db, const uint8_t session_id[SESSION_ID_SIZE], void *metadata,
+    size_t capacity, size_t *length);
 
 /**
  * @brief Discovery database handle (sqlite3 wrapper)
@@ -59,7 +59,8 @@ typedef sqlite3 discovery_database_t;
  * @param db Output database handle
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-asciichat_error_t database_init(const char *db_path, sqlite3 **db);
+ASCIICHAT_API asciichat_error_t database_init(const char *db_path,
+                                              sqlite3 **db);
 
 /** Open an encrypted persistent database using the exact UTF-8 password bytes. */
 asciichat_error_t database_init_encrypted(const char *db_path, const char *password,
@@ -74,7 +75,7 @@ asciichat_error_t database_migrate(const char *db_path, const char *password,
  *
  * @param db Database handle to close
  */
-void database_close(sqlite3 *db);
+ASCIICHAT_API void database_close(sqlite3 *db);
 
 // ============================================================================
 // Session Operations (SQLite as single source of truth)
@@ -103,7 +104,7 @@ asciichat_error_t database_session_create_keys(
 
 /** Persist advertised transports in the same transaction as the session and key
  * set. */
-asciichat_error_t database_session_create_keys_with_transport(
+ASCIICHAT_API asciichat_error_t database_session_create_keys_with_transport(
     sqlite3 *db, const acip_session_create_t *req, const uint8_t (*keys)[32],
     size_t count, const acds_config_t *config, acip_session_created_t *resp,
     const void *metadata, size_t metadata_length);
@@ -117,10 +118,9 @@ asciichat_error_t database_session_create_keys_with_transport(
  * @param resp Session info response (output)
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-asciichat_error_t database_session_lookup(sqlite3 *db,
-                                          const char *session_string,
-                                          const acds_config_t *config,
-                                          acip_session_info_t *resp);
+ASCIICHAT_API asciichat_error_t
+database_session_lookup(sqlite3 *db, const char *session_string,
+                        const acds_config_t *config, acip_session_info_t *resp);
 
 /**
  * @brief Join existing session
@@ -131,10 +131,9 @@ asciichat_error_t database_session_lookup(sqlite3 *db,
  * @param resp Join response (output)
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-asciichat_error_t database_session_join(sqlite3 *db,
-                                        const acip_session_join_t *req,
-                                        const acds_config_t *config,
-                                        acip_session_joined_t *resp);
+ASCIICHAT_API asciichat_error_t
+database_session_join(sqlite3 *db, const acip_session_join_t *req,
+                      const acds_config_t *config, acip_session_joined_t *resp);
 
 /**
  * @brief Leave session
@@ -144,7 +143,7 @@ asciichat_error_t database_session_join(sqlite3 *db,
  * @param participant_id Participant UUID
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-asciichat_error_t
+ASCIICHAT_API asciichat_error_t
 database_session_leave(sqlite3 *db, const uint8_t session_id[SESSION_ID_SIZE],
                        const uint8_t participant_id[SESSION_ID_SIZE]);
 
@@ -158,7 +157,7 @@ database_session_leave(sqlite3 *db, const uint8_t session_id[SESSION_ID_SIZE],
  * @param session_id Session UUID to find
  * @return Allocated session entry (caller owns), or NULL if not found
  */
-session_entry_t *
+ASCIICHAT_API session_entry_t *
 database_session_find_by_id(sqlite3 *db,
                             const uint8_t session_id[SESSION_ID_SIZE]);
 
@@ -184,7 +183,7 @@ session_entry_t *database_session_find_by_string(sqlite3 *db,
  *
  * @param db Database handle
  */
-void database_session_cleanup_expired(sqlite3 *db);
+ASCIICHAT_API void database_session_cleanup_expired(sqlite3 *db);
 
 /**
  * @brief Update session host (discovery mode)
@@ -200,7 +199,7 @@ void database_session_cleanup_expired(sqlite3 *db);
  * @param connection_type How to reach host (ACIP_CONNECTION_TYPE_*)
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-asciichat_error_t database_session_update_host(
+ASCIICHAT_API asciichat_error_t database_session_update_host(
     sqlite3 *db, const uint8_t session_id[SESSION_ID_SIZE],
     const uint8_t host_participant_id[SESSION_ID_SIZE],
     const char *host_address, uint16_t host_port, uint8_t connection_type);
@@ -215,9 +214,8 @@ asciichat_error_t database_session_update_host(
  * @param session_id Session UUID
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-asciichat_error_t
-database_session_clear_host(sqlite3 *db,
-                            const uint8_t session_id[SESSION_ID_SIZE]);
+ASCIICHAT_API asciichat_error_t database_session_clear_host(
+    sqlite3 *db, const uint8_t session_id[SESSION_ID_SIZE]);
 
 /**
  * @brief Start host migration (discovery mode)
@@ -342,13 +340,11 @@ typedef struct {
   bool host_ready;
   bool migrating;
 } database_session_stats_t;
-asciichat_error_t database_stats_snapshot(sqlite3 *db,
-                                          database_session_stats_t *rows,
-                                          size_t capacity, size_t *row_count,
-                                          uint64_t *sessions,
-                                          uint64_t *participants);
+ASCIICHAT_API asciichat_error_t database_stats_snapshot(
+    sqlite3 *db, database_session_stats_t *rows, size_t capacity,
+    size_t *row_count, uint64_t *sessions, uint64_t *participants);
 
-asciichat_error_t database_session_update_host_with_transport(
+ASCIICHAT_API asciichat_error_t database_session_update_host_with_transport(
     sqlite3 *db, const uint8_t session[SESSION_ID_SIZE],
     const uint8_t host[SESSION_ID_SIZE], const char *address, uint16_t port,
     uint8_t type, const void *metadata, size_t length);

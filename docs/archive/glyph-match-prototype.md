@@ -81,7 +81,7 @@ ascii-chat --quiet --no-check-update mirror \
 	--file=demo-action.mp4 \
 	--snapshot --snapshot-delay=30 --audio=false --fps=8 --width=80 --height=32 \
 	--color-mode=truecolor --renderer=glyph >glyph.log 2>&1
-uv run --frozen python scripts/render_ansi_video.py baseline.log glyph.log website-demo.mp4 DejaVuSansMono.ttf
+uv run --frozen python scripts/render-ansi-video.py baseline.log glyph.log website-demo.mp4 DejaVuSansMono.ttf
 ```
 
 ## Historical renderer-only timing

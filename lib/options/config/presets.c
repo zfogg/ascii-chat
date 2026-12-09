@@ -196,22 +196,11 @@ options_config_t *options_preset_unified(const char *program_name,
   options_builder_add_usage(b, NULL, "<session-string>", true,
                             "Join an existing session");
   options_builder_add_usage(b, NULL, "<mode>", true, "Run in a specific mode");
-  options_builder_add_usage(
-      b, "mcp-server",
-      "[--transport http|stdio] [--server] [bind-address] [bind-address]", true,
-      "MCP rendering tools (stdio locally, HTTP with --transport http, default "
-      "port 27228)");
-  options_builder_add_example(b, OPTION_MODE_MCP_SERVER, "",
-                              "Local MCP tools over stdio", false);
-  options_builder_add_example(
-      b, OPTION_MODE_MCP_SERVER,
-      "--transport http --address 127.0.0.1 --port 27228",
-      "Local MCP tools over Streamable HTTP", false);
+  options_builder_add_usage(b, "client", "[address]", true,
+                            "Connect to server (defaults to localhost:27224)");
   options_builder_add_usage(b, "server", "[bind-address] [bind-address]", true,
                             "Start server (can specify 0-2 bind addresses, one "
                             "IPv4 and the other IPv6)");
-  options_builder_add_usage(b, "client", "[address]", true,
-                            "Connect to server (defaults to localhost:27224)");
   options_builder_add_usage(
       b, "mirror", "[file|url]", true,
       "View local webcam or media file or URL as ASCII art");
@@ -219,8 +208,22 @@ options_config_t *options_preset_unified(const char *program_name,
                             "[bind-address] [bind-address]", true,
                             "Start discovery service (can specify 0-2 bind "
                             "addresses, one IPv4 and the other IPv6)");
+  options_builder_add_usage(b, "api-server", NULL, true,
+                            "Start the HTTP image-to-ASCII API");
+  options_builder_add_usage(
+      b, "mcp-server",
+      "[--transport http|stdio] [--server] [bind-address] [bind-address]", true,
+      "MCP rendering tools (stdio locally, HTTP with --transport http, default "
+      "port 27228)");
   options_builder_add_usage(b, NULL, "[mode] --help", false,
                             "Show help for a specific mode");
+
+  options_builder_add_example(b, OPTION_MODE_MCP_SERVER, "",
+                              "Local MCP tools over stdio", false);
+  options_builder_add_example(
+      b, OPTION_MODE_MCP_SERVER,
+      "--transport http --address 127.0.0.1 --port 27228",
+      "Local MCP tools over Streamable HTTP", false);
 
   // Add examples for binary-level help and discovery mode
   options_builder_add_example(b, OPTION_MODE_BINARY, NULL,
@@ -365,16 +368,16 @@ options_config_t *options_preset_unified(const char *program_name,
       "either client or server automatically and "
       "uses the discovery-service to make peer connections with session "
       "strings");
-  options_builder_add_mode(b, "server",
-                           "Run as multi-client video chat server");
   options_builder_add_mode(b, "client",
                            "Run as video chat client (connect to server)");
+  options_builder_add_mode(b, "server",
+                           "Run as multi-client video chat server");
   options_builder_add_mode(b, "mirror",
                            "View local media as ASCII art (no server)");
   options_builder_add_mode(b, "discovery-service",
                            "Secure P2P session signalling");
-  options_builder_add_mode(b, "mcp-server", "MCP media rendering tools");
   options_builder_add_mode(b, "api-server", "HTTP image-to-ASCII API");
+  options_builder_add_mode(b, "mcp-server", "MCP media rendering tools");
 
   // Add custom help sections for interactive modes (client, mirror, and
   // discovery)

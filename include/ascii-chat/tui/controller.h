@@ -10,6 +10,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/video/anim/controller.h>
 #include <libplatform/terminal.h>
@@ -57,15 +58,16 @@ asciichat_error_t ui_controller_submit(ui_screen_t screen, int fd,
                                        terminal_size_t minimum,
                                        ui_render_fn render,
                                        const void *snapshot, size_t bytes);
-void ui_controller_remove(ui_screen_t screen);
+ASCIICHAT_API void ui_controller_remove(ui_screen_t screen);
 /** Retire a modal and atomically restore its previous interactive owner if
  * still live. Does not steal focus from a screen selected after the modal
  * opened. */
 void ui_controller_dismiss(ui_screen_t screen, int previous);
-void ui_controller_shutdown(void);
+ASCIICHAT_API void ui_controller_shutdown(void);
 /** Start interactive title presentation. Producer events never write to the
  * terminal. */
-asciichat_error_t ui_controller_title_start(const char *mode, int fd);
+ASCIICHAT_API asciichat_error_t ui_controller_title_start(const char *mode,
+                                                          int fd);
 typedef enum {
   UI_TITLE_IDLE,
   UI_TITLE_RENDERING,
@@ -73,7 +75,7 @@ typedef enum {
   UI_TITLE_FAILED
 } ui_title_render_t;
 void ui_controller_title_render(ui_title_render_t phase);
-void ui_controller_title_ready(void);
+ASCIICHAT_API void ui_controller_title_ready(void);
 typedef enum {
   UI_TITLE_ACTIVITY_IDLE,
   UI_TITLE_LOADING_URL,
@@ -86,7 +88,7 @@ typedef enum {
   UI_TITLE_JOINING_SESSION,
   UI_TITLE_WAITING_PEERS
 } ui_title_activity_t;
-void ui_controller_title_activity(ui_title_activity_t activity);
+ASCIICHAT_API void ui_controller_title_activity(ui_title_activity_t activity);
 /** Current connection or session activity published by the host. */
 ui_title_activity_t ui_controller_get_title_activity(void);
 void ui_controller_title_discovery(bool has_session, bool joining);
@@ -97,9 +99,9 @@ void ui_controller_packet_begin(void);
 void ui_controller_packet_end(void);
 /** Stop presentation and restore cursor visibility on an interactive terminal.
  */
-void ui_controller_restore_terminal(void);
+ASCIICHAT_API void ui_controller_restore_terminal(void);
 /** Restore terminal output without acquiring controller/UI locks. */
-void ui_controller_restore_terminal_output(void);
+ASCIICHAT_API void ui_controller_restore_terminal_output(void);
 void ui_controller_redraw(void);
 
 /** Invalidate a media snapshot already queued for presentation. */
@@ -136,19 +138,22 @@ void ui_controller_select_interactive(int screen);
  * callback. Other terminal text is suppressed while a screen owns the terminal;
  * non-TTY output remains synchronous.
  */
-asciichat_error_t ui_controller_write(int fd, const char *data, size_t len);
+ASCIICHAT_API asciichat_error_t ui_controller_write(int fd, const char *data,
+                                                    size_t len);
 
 /** Return the largest prefix of a chunk that does not end in a UTF-8
  * continuation byte. */
 size_t ui_controller_trim_utf8_chunk(const char *data, size_t length);
 /** Retire live screens and synchronously render final text before the caller
  * exits. */
-void ui_controller_finish(int fd, const char *data, size_t len);
+ASCIICHAT_API void ui_controller_finish(int fd, const char *data, size_t len);
 
 /** Publish an owned copy of an already rendered frame. */
-asciichat_error_t ui_controller_present(ui_screen_t screen, int fd,
-                                        terminal_size_t minimum,
-                                        const char *data, size_t len);
+ASCIICHAT_API asciichat_error_t ui_controller_present(ui_screen_t screen,
+                                                      int fd,
+                                                      terminal_size_t minimum,
+                                                      const char *data,
+                                                      size_t len);
 
 asciichat_error_t ui_controller_printf(int fd, const char *format, ...);
 

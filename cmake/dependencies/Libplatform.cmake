@@ -67,10 +67,9 @@ if(NOT TARGET libplatform)
     EXCLUDE_FROM_ALL)
 endif()
 
-# Embedded libplatform builds inherit the allocator choice from ascii-chat.
+# Compile the tracked allocator when ascii-chat enables it for its callers.
 if(NOT EMSCRIPTEN
-   AND TARGET asciichat-project-options
-   AND TARGET libplatform-objects)
+   AND TARGET asciichat-project-options AND TARGET libplatform-objects)
   get_target_property(_asciichat_compile_definitions asciichat-project-options
                       INTERFACE_COMPILE_DEFINITIONS)
   if("DEBUG_MEMORY" IN_LIST _asciichat_compile_definitions)

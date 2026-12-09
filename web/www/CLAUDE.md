@@ -159,9 +159,9 @@ The `web/` directory is a Bun monorepo with three main sites:
 bun run dev # Start all 3 sites simultaneously
 
 # Building
-bun run build          # Build all workspaces
-bun run build:shared   # Build shared package only
-bun run build:websites # Build all 3 sites only
+vp run build          # Build all web workspaces and the ascii-chat npm package
+vp run build:shared   # Build shared package only
+vp run build:websites # Build all 3 sites through Turborepo
 
 # Code quality (runs on all 3 sites)
 dprint fmt .       # Format all sites from web/

@@ -1,0 +1,16 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build:artifact": {
+      "inputs": ["$TURBO_DEFAULT$", ".env*", "public/**"],
+      "env": [
+        "$TURBO_EXTENDS$",
+        "SSH_PUBLIC_KEY",
+        "GPG_PUBLIC_KEY",
+        "DISCOVERY_WEBRTC_SERVERS",
+        "DISCOVERY_STUN_SERVERS",
+        "DISCOVERY_TURN_SERVERS"
+      ]
+    }
+  }
+}

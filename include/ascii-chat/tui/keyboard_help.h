@@ -31,6 +31,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <stdbool.h>
 
 #ifdef __cplusplus
@@ -72,7 +73,7 @@ const char *keyboard_help_screen_name(int parent);
  * @note Thread-safe: Uses atomic load
  * @ingroup tui
  */
-bool keyboard_help_is_active(session_display_ctx_t *ctx);
+ASCIICHAT_API bool keyboard_help_is_active(session_display_ctx_t *ctx);
 
 /**
  * @brief Render keyboard help TUI overlay
@@ -102,7 +103,7 @@ bool keyboard_help_is_active(session_display_ctx_t *ctx);
  * @note Uses session_display_write_raw() for atomic terminal output
  * @ingroup tui
  */
-void keyboard_help_render(session_display_ctx_t *ctx);
+ASCIICHAT_API void keyboard_help_render(session_display_ctx_t *ctx);
 
 /**
  * @brief Set the global display context (for signal handlers like Ctrl+C)
@@ -128,7 +129,7 @@ void session_display_set_global_context(session_display_ctx_t *ctx);
  * @note Safe to call from signal handlers
  * @ingroup tui
  */
-bool keyboard_help_is_active_global(void);
+ASCIICHAT_API bool keyboard_help_is_active_global(void);
 
 /**
  * @brief Toggle keyboard help (global accessor for signal handlers)
@@ -140,7 +141,7 @@ bool keyboard_help_is_active_global(void);
  * @note Safe to call from signal handlers
  * @ingroup tui
  */
-void keyboard_help_toggle_global(void);
+ASCIICHAT_API void keyboard_help_toggle_global(void);
 
 /**
  * @brief Request help screen closure from signal handler (Ctrl+C)

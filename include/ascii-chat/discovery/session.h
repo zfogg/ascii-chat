@@ -5,6 +5,7 @@
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/network/acip/acds_sizes.h>
@@ -126,7 +127,7 @@ typedef struct session_entry {
  * @brief Free a session entry and all its resources
  * @param entry Session entry to free
  */
-void session_entry_destroy(session_entry_t *entry);
+ASCIICHAT_API void session_entry_destroy(session_entry_t *entry);
 
 #ifdef __cplusplus
 }

@@ -1,17 +1,17 @@
-import type { RuntimeValues } from "@ascii-chat/shared/wasm";
+import { buildCapabilitiesPacket, buildStreamStartPacket, ClientConnection, parseAsciiFrame } from "ascii-chat/network";
+import { type AsciiFrame, FrameFlags, parseRenderDimensions } from "ascii-chat/network/AsciiFrameParser";
+import { BrowserHostSession } from "ascii-chat/network/BrowserHostSession";
+import { clientEndpoint } from "ascii-chat/network/clientEndpoint";
+import { RenderSettingsControl, SETTINGS_ACK } from "ascii-chat/network/RenderSettings";
+import type { ClientSession } from "ascii-chat/network/Transport";
+import { parseVideoUploadTarget } from "ascii-chat/network/VideoUploadTarget";
+import { type DiscoveryOptions, WebRTCSession } from "ascii-chat/network/WebRTCSession";
+import { WebTransportClientSession } from "ascii-chat/network/WebTransportClientSession";
+import { WebTransportFallbackSession } from "ascii-chat/network/WebTransportFallbackSession";
+import type { RuntimeValues } from "ascii-chat/wasm";
 import { useLayoutEffect } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AsciiRendererHandle, BinarySettingsConfig } from "../components";
-import { buildCapabilitiesPacket, buildStreamStartPacket, ClientConnection, parseAsciiFrame } from "../network";
-import { type AsciiFrame, FrameFlags, parseRenderDimensions } from "../network/AsciiFrameParser";
-import { BrowserHostSession } from "../network/BrowserHostSession";
-import { clientEndpoint } from "../network/clientEndpoint";
-import { RenderSettingsControl, SETTINGS_ACK } from "../network/RenderSettings";
-import type { ClientSession } from "../network/Transport";
-import { parseVideoUploadTarget } from "../network/VideoUploadTarget";
-import { type DiscoveryOptions, WebRTCSession } from "../network/WebRTCSession";
-import { WebTransportClientSession } from "../network/WebTransportClientSession";
-import { WebTransportFallbackSession } from "../network/WebTransportFallbackSession";
 import type { ClientCryptoOptions } from "../wasm/client";
 import {
   ConnectionState,

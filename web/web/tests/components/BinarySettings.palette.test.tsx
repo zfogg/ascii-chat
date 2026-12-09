@@ -1,6 +1,6 @@
 import { HeadingProvider } from "@ascii-chat/shared/components";
-import { brailleGlyphPalette, defaultGlyphPalette, defaultPalettes } from "@ascii-chat/shared/wasm";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { brailleGlyphPalette, defaultGlyphPalette, defaultPalettes } from "ascii-chat/wasm";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { BinarySettings } from "../../src/components/shared/BinarySettings";
 import { DEFAULT_PALETTE_CHARS, DEFAULT_SETTINGS, PALETTE_INPUT_DEBOUNCE_MS } from "../../src/utils/defaultSettings";

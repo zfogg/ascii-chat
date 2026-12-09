@@ -328,6 +328,7 @@ session_server_like_run(const session_server_like_config_t *config) {
       .websocket_port = GET_OPTION(websocket_port),
       .tls_cert_path = GET_OPTION(tls_cert),
       .tls_key_path = GET_OPTION(tls_key),
+      .tls_key_password = GET_OPTION(tls_key_password),
       .tick = config->tick_fn,
       .tick_context = config->tick_user_data,
       .user_data = config->connection_user_data,

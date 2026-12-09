@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <stdbool.h>
 
 #ifdef __cplusplus
@@ -47,7 +48,7 @@ typedef bool (*shutdown_check_fn)(void);
  *
  * @ingroup shutdown
  */
-void shutdown_register_callback(shutdown_check_fn callback);
+ASCIICHAT_API void shutdown_register_callback(shutdown_check_fn callback);
 
 /** Request a clean application shutdown from shared library code. */
 void shutdown_request(void);
@@ -62,7 +63,7 @@ void shutdown_request(void);
  *
  * @ingroup shutdown
  */
-bool shutdown_is_requested(void);
+ASCIICHAT_API bool shutdown_is_requested(void);
 
 /** @} */
 

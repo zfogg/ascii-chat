@@ -1,5 +1,4 @@
 packages:
-  - "src/web/renderer"
   - "web"
   - "web/packages/*"
   - "web/openai-sites/*"

@@ -1,6 +1,6 @@
+import { browserVideoDecodeCapabilities, BrowserVideoDecoder } from "ascii-chat/network/BrowserVideoDecoder";
+import { VIDEO_CODEC_CAP_H264, VIDEO_CODEC_CAP_RGBA } from "ascii-chat/network/packetBuilders";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { browserVideoDecodeCapabilities, BrowserVideoDecoder } from "../../src/network/BrowserVideoDecoder";
-import { VIDEO_CODEC_CAP_H264, VIDEO_CODEC_CAP_RGBA } from "../../src/network/packetBuilders";
 import { PacketType } from "../../src/wasm/client";
 
 function packet(flags = 1) {

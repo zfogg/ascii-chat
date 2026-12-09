@@ -1,8 +1,8 @@
 import { cleanup, renderHook } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vite-plus/test";
-import { useMirrorRenderLoop } from "../../../packages/shared/src/hooks/useMirrorRenderLoop";
-import { convertFrameToAscii, renderAudioVisualization } from "../../../packages/shared/src/wasm/mirror";
-vi.mock("../../../packages/shared/src/wasm/mirror", () => ({
+import { useMirrorRenderLoop } from "../../../packages/ascii-chat/src/video/useMirrorRenderLoop";
+import { convertFrameToAscii, renderAudioVisualization } from "../../../packages/ascii-chat/src/wasm/mirror";
+vi.mock("../../../packages/ascii-chat/src/wasm/mirror", () => ({
   isWasmReady: () => true,
   resetRenderStabilizer: vi.fn(),
   cleanupRenderSession: vi.fn(),
@@ -10,7 +10,7 @@ vi.mock("../../../packages/shared/src/wasm/mirror", () => ({
   renderAudioVisualization: vi.fn(() => "silence"),
   submitAudioVisualizationSamples: vi.fn(),
 }));
-vi.mock("../../../packages/shared/src/hooks/useTestPattern", () => ({
+vi.mock("../../../packages/ascii-chat/src/video/useTestPattern", () => ({
   useTestPattern: () => ({ enabled: false }),
 }));
 afterEach(() => {

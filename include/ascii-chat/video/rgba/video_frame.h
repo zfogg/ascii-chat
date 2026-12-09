@@ -1,4 +1,5 @@
 #pragma once
+#include <ascii-chat/api.h>
 #include <libplatform/mutex.h>
 
 /**
@@ -311,7 +312,8 @@ typedef struct {
  *
  * @ingroup video_frame
  */
-video_frame_buffer_t *video_frame_buffer_create(const char *client_id);
+ASCIICHAT_API video_frame_buffer_t *
+video_frame_buffer_create(const char *client_id);
 
 /**
  * @brief Destroy frame buffer and free all resources
@@ -324,7 +326,7 @@ video_frame_buffer_t *video_frame_buffer_create(const char *client_id);
  *
  * @ingroup video_frame
  */
-void video_frame_buffer_destroy(video_frame_buffer_t *vfb);
+ASCIICHAT_API void video_frame_buffer_destroy(video_frame_buffer_t *vfb);
 
 /**
  * @brief Writer API: Start writing a new frame
@@ -347,11 +349,11 @@ void video_frame_buffer_destroy(video_frame_buffer_t *vfb);
  *
  * @ingroup video_frame
  */
-video_frame_t *video_frame_begin_write(video_frame_buffer_t *vfb);
+ASCIICHAT_API video_frame_t *video_frame_begin_write(video_frame_buffer_t *vfb);
 
 /** Get the back buffer, growing its budgeted storage when needed. */
-video_frame_t *video_frame_begin_write_sized(video_frame_buffer_t *vfb,
-                                             size_t size);
+ASCIICHAT_API video_frame_t *
+video_frame_begin_write_sized(video_frame_buffer_t *vfb, size_t size);
 
 /**
  * @brief Writer API: Commit the frame and swap buffers
@@ -370,7 +372,7 @@ video_frame_t *video_frame_begin_write_sized(video_frame_buffer_t *vfb,
  *
  * @ingroup video_frame
  */
-void video_frame_commit(video_frame_buffer_t *vfb);
+ASCIICHAT_API void video_frame_commit(video_frame_buffer_t *vfb);
 
 /**
  * @brief Reader API: Get latest frame if available
@@ -389,13 +391,15 @@ void video_frame_commit(video_frame_buffer_t *vfb);
  *
  * @ingroup video_frame
  */
-const video_frame_t *video_frame_get_latest(video_frame_buffer_t *vfb);
+ASCIICHAT_API const video_frame_t *
+video_frame_get_latest(video_frame_buffer_t *vfb);
 
 /** Return the latest committed frame without consuming the new-frame flag.
  * The returned pointer has the same borrowed lifetime as
  * video_frame_get_latest().
  */
-const video_frame_t *video_frame_peek_latest(video_frame_buffer_t *vfb);
+ASCIICHAT_API const video_frame_t *
+video_frame_peek_latest(video_frame_buffer_t *vfb);
 
 /**
  * @brief Get frame statistics for quality monitoring
@@ -411,8 +415,8 @@ const video_frame_t *video_frame_peek_latest(video_frame_buffer_t *vfb);
  *
  * @ingroup video_frame
  */
-void video_frame_get_stats(video_frame_buffer_t *vfb,
-                           video_frame_stats_t *stats);
+ASCIICHAT_API void video_frame_get_stats(video_frame_buffer_t *vfb,
+                                         video_frame_stats_t *stats);
 
 /** @} */
 
@@ -436,7 +440,7 @@ void video_frame_get_stats(video_frame_buffer_t *vfb,
  *
  * @ingroup video_frame
  */
-simple_frame_swap_t *simple_frame_swap_create(void);
+ASCIICHAT_API simple_frame_swap_t *simple_frame_swap_create(void);
 
 /**
  * @brief Destroy simple frame swap and free resources
@@ -447,7 +451,7 @@ simple_frame_swap_t *simple_frame_swap_create(void);
  *
  * @ingroup video_frame
  */
-void simple_frame_swap_destroy(simple_frame_swap_t *sfs);
+ASCIICHAT_API void simple_frame_swap_destroy(simple_frame_swap_t *sfs);
 
 /**
  * @brief Update frame data in simple frame swap
@@ -467,8 +471,8 @@ void simple_frame_swap_destroy(simple_frame_swap_t *sfs);
  *
  * @ingroup video_frame
  */
-void simple_frame_swap_update(simple_frame_swap_t *sfs, const void *data,
-                              size_t size);
+ASCIICHAT_API void simple_frame_swap_update(simple_frame_swap_t *sfs,
+                                            const void *data, size_t size);
 
 /**
  * @brief Get current frame from simple frame swap
@@ -484,7 +488,8 @@ void simple_frame_swap_update(simple_frame_swap_t *sfs, const void *data,
  *
  * @ingroup video_frame
  */
-const video_frame_t *simple_frame_swap_get(simple_frame_swap_t *sfs);
+ASCIICHAT_API const video_frame_t *
+simple_frame_swap_get(simple_frame_swap_t *sfs);
 
 /** @} */
 

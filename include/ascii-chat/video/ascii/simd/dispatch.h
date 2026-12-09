@@ -10,6 +10,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <libplatform/cpu.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -38,7 +39,7 @@ typedef struct {
 const simd_backend_t *simd_select_backend(uint32_t features);
 /** Immutable dispatch table cached per thread; no startup constructors
  * required. */
-const simd_backend_t *simd_backend(void);
+ASCIICHAT_API const simd_backend_t *simd_backend(void);
 void simd_luminance_scalar(const uint8_t *rgb, uint8_t *out, size_t count);
 void simd_luminance_sse2(const uint8_t *rgb, uint8_t *out, size_t count);
 void simd_luminance_ssse3(const uint8_t *rgb, uint8_t *out, size_t count);

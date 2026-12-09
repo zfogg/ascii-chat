@@ -21,6 +21,8 @@
 #include <libflags/format.h>
 #include <libflags/help.h>
 #include <libflags/values.h>
+#include <libplatform/system.h>
+#include <libplatform/terminal.h>
 #include <limits.h>
 #include <options/builder.h>
 #include <options/common.h>
@@ -31,6 +33,8 @@
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/util/string.h>
+#include <ascii-chat/util/utf8.h>
 #include <options/levenshtein.h>
 #include <options/validation.h>
 
@@ -88,9 +92,11 @@ int options_format_default_value(option_type_t type, const void *default_value,
                                                       : OPT_VALUE_FALSE);
   case OPTION_TYPE_INT:
     return safe_snprintf(buf, bufsize, "%d", *(const int *)default_value);
-  case OPTION_TYPE_STRING:
-    return safe_snprintf(buf, bufsize, "%s",
-                         *(const char *const *)default_value);
+  case OPTION_TYPE_STRING: {
+    const char *text;
+    memcpy(&text, default_value, sizeof(text));
+    return text ? safe_snprintf(buf, bufsize, "%s", text) : 0;
+  }
   case OPTION_TYPE_DOUBLE:
     return safe_snprintf(buf, bufsize, "%.2f", *(const double *)default_value);
   default:
@@ -113,7 +119,7 @@ find_similar_option_with_mode(const char *unknown_opt,
     const option_descriptor_t *candidate = &config->descriptors[i];
     if (!candidate->long_name)
       continue;
-    size_t d = levenshtein(name, candidate->long_name);
+    size_t d = asciichat_levenshtein(name, candidate->long_name);
     if (d < distance) {
       distance = d;
       best = candidate;
@@ -330,7 +336,7 @@ char *read_password_from_stdin(const char *prompt) {
 // ============================================================================
 
 // These flags are used during parsing, not part of RCU options
-ASCIICHAT_API bool auto_width = true, auto_height = true;
+bool auto_width = true, auto_height = true;
 
 // Default weights; must add up to 1.0
 ASCIICHAT_API const float weight_red = 0.2989f;
@@ -630,56 +636,28 @@ void update_dimensions_to_terminal_size(options_t *opts) {
  * @brief Mode metadata for usage display
  */
 typedef struct {
-  asciichat_mode_t mode;    ///< Application mode
-  const char *program_name; ///< Program name shown in usage
-  const char *description;  ///< One-line description of mode
+  asciichat_mode_t mode;   ///< Application mode
+  const char *command;     ///< Subcommand, or NULL for top-level help
+  const char *description; ///< One-line description of mode
 } mode_metadata_t;
 
 static const mode_metadata_t mode_info[] = {
-    {MODE_API_SERVER, "ascii-chat api-server", "HTTP image-to-ASCII API"},
-    {MODE_MCP_SERVER, "ascii-chat mcp-server",
-     "MCP rendering tools over stdio or HTTP"},
-    {MODE_SERVER, "ascii-chat server",
+    {MODE_API_SERVER, "api-server", "HTTP image-to-ASCII API"},
+    {MODE_MCP_SERVER, "mcp-server", "MCP rendering tools over stdio or HTTP"},
+    {MODE_SERVER, "server",
      "host a server mixing video and audio for ascii-chat clients"},
-    {MODE_CLIENT, "ascii-chat client", "connect to an ascii-chat server"},
-    {MODE_MIRROR, "ascii-chat mirror",
+    {MODE_CLIENT, "client", "connect to an ascii-chat server"},
+    {MODE_MIRROR, "mirror",
      "use the webcam or files or urls without network connections"},
-    {MODE_DISCOVERY_SERVICE, "ascii-chat discovery-service",
+    {MODE_DISCOVERY_SERVICE, "discovery-service",
      "secure p2p session signalling"},
-    {MODE_DISCOVERY, "💻📸 ascii-chat 🔡💬", "Video chat in your terminal"},
+    {MODE_DISCOVERY, NULL, "Video chat in your terminal"},
 };
 
-#ifndef __EMSCRIPTEN__
-static void print_positional_arguments(FILE *desc, asciichat_mode_t mode,
-                                       const mode_metadata_t *metadata) {
-  options_config_t *config =
-      options_preset_unified(metadata->program_name, metadata->description);
-  if (!config)
-    return;
-
-  bool heading_printed = false;
-  const option_mode_bitmask_t mode_mask = 1U << mode;
-  for (size_t i = 0; i < config->num_positional_args; ++i) {
-    const positional_arg_descriptor_t *arg = &config->positional_args[i];
-    if (!(arg->mode_bitmask & mode_mask))
-      continue;
-    if (!heading_printed) {
-      (void)fprintf(desc, "\nPOSITIONAL ARGUMENTS\n");
-      heading_printed = true;
-    }
-    (void)fprintf(desc, "  %-20s %s\n", arg->name, arg->help_text);
-  }
-
-  options_config_destroy(config);
-}
-#endif
-
 void usage(FILE *desc, asciichat_mode_t mode) {
-  if (!desc) {
+  if (!desc)
     return;
-  }
 
-  // Find mode metadata
   const mode_metadata_t *metadata = NULL;
   for (size_t i = 0; i < sizeof(mode_info) / sizeof(mode_info[0]); i++) {
     if (mode_info[i].mode == mode) {
@@ -687,31 +665,55 @@ void usage(FILE *desc, asciichat_mode_t mode) {
       break;
     }
   }
-
   if (!metadata) {
-    (void)fprintf(desc, "error: Unknown mode\n");
+    fprintf(desc, "error: Unknown mode\n");
     return;
   }
 
-  flags_schema_builder_t *builder = flags_schema_builder_create();
-  if (!builder) {
-    (void)fprintf(desc, "Error: Failed to create libflags schema\n");
+  char program[BUFFER_SIZE_SMALL];
+  safe_snprintf(program, sizeof(program), "ascii-chat%s%s",
+                metadata->command ? " " : "",
+                metadata->command ? metadata->command : "");
+  const char *title = !metadata->command && utf8_output_enabled()
+                          ? "💻📸 ascii-chat 🔡💬"
+                          : program;
+
+#ifndef __EMSCRIPTEN__
+  options_config_t *config =
+      options_preset_unified(title, metadata->description);
+  if (!config) {
+    fprintf(desc, "Error: Failed to create options config\n");
     return;
   }
+  // The preset supplies usage and examples. Its legacy parser descriptors
+  // are disabled, so populate the renderer from the current option registry.
+  size_t option_count;
+  const option_descriptor_t *options = options_registry_get_for_display(
+      mode, mode == MODE_DISCOVERY, &option_count);
+  if (!options) {
+    fprintf(desc, "Error: Failed to load options for help\n");
+    options_config_destroy(config);
+    return;
+  }
+  SAFE_FREE(config->descriptors);
+  config->descriptors = (option_descriptor_t *)options;
+  config->num_descriptors = option_count;
+
+  const int previous_fd = colored_string_set_output_fd(platform_fileno(desc));
+  options_print_help_for_mode(config, mode, title, metadata->description, desc);
+  colored_string_set_output_fd(previous_fd);
+  options_config_destroy(config);
+#else
+  flags_schema_builder_t *builder = flags_schema_builder_create();
   const option_mode_bitmask_t mode_mask =
       (option_mode_bitmask_t)(OPTION_MODE_BINARY | (1U << mode));
-  bool rendered =
-      registry_add_all_to_flags_builder(builder, mode_mask) == ASCIICHAT_OK &&
-      flags_help_write_grouped_options(flags_schema_builder_schema(builder),
-                                       metadata->program_name,
-                                       metadata->description, desc);
-  flags_schema_builder_destroy(builder);
-  if (!rendered) {
-    (void)fprintf(desc, "Error: Failed to render options\n");
-    return;
-  }
-#ifndef __EMSCRIPTEN__
-  print_positional_arguments(desc, mode, metadata);
+  if (!builder ||
+      registry_add_all_to_flags_builder(builder, mode_mask) != ASCIICHAT_OK ||
+      !flags_help_write_grouped_options(flags_schema_builder_schema(builder),
+                                        title, metadata->description, desc))
+    fprintf(desc, "Error: Failed to render options\n");
+  if (builder)
+    flags_schema_builder_destroy(builder);
 #endif
 }
 
@@ -766,10 +768,11 @@ void print_project_links(FILE *desc) {
     return;
   }
 
-  (void)fprintf(desc, "🔗 %s\n",
+  const char *prefix = utf8_output_enabled() ? "🔗" : "-";
+  (void)fprintf(desc, "%s %s\n", prefix,
                 colored_string(LOG_COLOR_GREY, "https://ascii-chat.com"));
   (void)fprintf(
-      desc, "🔗 %s\n",
+      desc, "%s %s\n", prefix,
       colored_string(LOG_COLOR_GREY, "https://github.com/zfogg/ascii-chat"));
 }
 

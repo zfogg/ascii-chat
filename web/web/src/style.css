@@ -6,6 +6,7 @@
 
 @source ".";
 @source "../../packages/shared/src";
+@source "../../packages/ascii-chat/src/react-renderer";
 
 /* Recording text and downloads occupy the same slots in every state. Reserve
    their width before capture starts so the header cannot resize the raster. */

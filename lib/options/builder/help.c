@@ -753,6 +753,53 @@ static void print_modes_section(const options_config_t *config, FILE *stream,
   fprintf(stream, "\n");
 }
 
+/** Format registry defaults and defaults written into option descriptions. */
+static void format_option_help_description(const option_descriptor_t *desc,
+                                           asciichat_mode_t mode, char *out,
+                                           size_t out_size) {
+  const char *help = desc->help_text ? desc->help_text : "";
+  const char *required = desc->required ? " [REQUIRED]" : "";
+  const char *annotation = strstr(help, "(default: ");
+  char value[OPTIONS_BUILDER_HELP_DEFAULT_BUFFER_SIZE];
+
+  if (annotation) {
+    const char *start = annotation + sizeof("(default: ") - 1;
+    const char *end = strchr(start, ')');
+    if (end && (size_t)(end - start) < sizeof(value)) {
+      size_t length = (size_t)(end - start);
+      memcpy(value, start, length);
+      value[length] = '\0';
+      safe_snprintf(out, out_size, "%.*s(%s: %s%s%s", (int)(annotation - help),
+                    help, colored_string(LOG_COLOR_FATAL, "default"),
+                    colored_string(LOG_COLOR_DEV, value), end, required);
+      return;
+    }
+  }
+
+  const void *default_value = desc->mode_default_getter
+                                  ? desc->mode_default_getter(mode)
+                                  : desc->default_value;
+  if (default_value && !strstr(help, "(default:") &&
+      !strstr(help, "=default)")) {
+    option_descriptor_t resolved = *desc;
+    resolved.default_value = default_value;
+    const bool use_cpu_default =
+        mode == MODE_MCP_SERVER && strcmp(desc->long_name, "max-clients") == 0;
+    int length =
+        use_cpu_default
+            ? safe_snprintf(value, sizeof(value), "available CPUs")
+            : format_option_default_value_str(&resolved, value, sizeof(value));
+    if (length > 0) {
+      safe_snprintf(out, out_size, "%s (%s: %s)%s", help,
+                    colored_string(LOG_COLOR_FATAL, "default"),
+                    colored_string(LOG_COLOR_DEV, value), required);
+      return;
+    }
+  }
+
+  safe_snprintf(out, out_size, "%s%s", help, required);
+}
+
 /**
  * @brief Print MODE-OPTIONS section programmatically
  */
@@ -909,37 +956,8 @@ void options_config_print_usage(const options_config_t *config, FILE *stream) {
         }
       }
 
-      // Build description string (plain text, colors applied when printing)
-      char desc_str[BUFFER_SIZE_MEDIUM] = "";
-      int desc_len = 0;
-
-      if (desc->help_text) {
-        desc_len +=
-            safe_snprintf(desc_str + desc_len, sizeof(desc_str) - desc_len,
-                          "%s", desc->help_text);
-      }
-
-      // Skip adding default if the description already mentions it
-      bool description_has_default =
-          desc->help_text && (strstr(desc->help_text, "(default:") ||
-                              strstr(desc->help_text, "=default)"));
-
-      if (desc->default_value && !description_has_default) {
-        char default_buf[OPTIONS_BUILDER_HELP_DEFAULT_BUFFER_SIZE];
-        int default_len = format_option_default_value_str(desc, default_buf,
-                                                          sizeof(default_buf));
-        if (default_len > 0) {
-          desc_len += safe_snprintf(
-              desc_str + desc_len, sizeof(desc_str) - desc_len, " (%s %s)",
-              colored_string(LOG_COLOR_FATAL, "default:"),
-              colored_string(LOG_COLOR_FATAL, default_buf));
-        }
-      }
-
-      if (desc->required) {
-        desc_len += safe_snprintf(desc_str + desc_len,
-                                  sizeof(desc_str) - desc_len, " [REQUIRED]");
-      }
+      char desc_str[OPTIONS_BUILDER_HELP_DESC_BUFFER_SIZE];
+      format_option_help_description(desc, mode, desc_str, sizeof(desc_str));
 
       // Use layout function with section-specific column width for consistent
       // alignment option_str already contains colored_string() results, so pass
@@ -1169,41 +1187,8 @@ void options_config_print_options_sections_with_width(
         }
       }
 
-      // Build description with defaults and env vars
-      char desc_str[OPTIONS_BUILDER_HELP_DESC_BUFFER_SIZE] = "";
-      int desc_len = 0;
-
-      if (desc->help_text) {
-        desc_len +=
-            safe_snprintf(desc_str + desc_len, sizeof(desc_str) - desc_len,
-                          "%s", desc->help_text);
-      }
-
-      // Skip adding default if the description already mentions it
-      bool description_has_default =
-          desc->help_text && (strstr(desc->help_text, "(default:") ||
-                              strstr(desc->help_text, "=default)"));
-
-      if (desc->default_value && !description_has_default) {
-        char default_buf[OPTIONS_BUILDER_HELP_DEFAULT_BUFFER_SIZE];
-        int default_len =
-            mode == MODE_MCP_SERVER && !strcmp(desc->long_name, "max-clients")
-                ? safe_snprintf(default_buf, sizeof(default_buf),
-                                "available CPUs")
-                : format_option_default_value_str(desc, default_buf,
-                                                  sizeof(default_buf));
-        if (default_len > 0) {
-          desc_len += safe_snprintf(
-              desc_str + desc_len, sizeof(desc_str) - desc_len, " (%s %s)",
-              colored_string(LOG_COLOR_FATAL, "default:"),
-              colored_string(LOG_COLOR_FATAL, default_buf));
-        }
-      }
-
-      if (desc->required) {
-        desc_len += safe_snprintf(desc_str + desc_len,
-                                  sizeof(desc_str) - desc_len, " [REQUIRED]");
-      }
+      char desc_str[OPTIONS_BUILDER_HELP_DESC_BUFFER_SIZE];
+      format_option_help_description(desc, mode, desc_str, sizeof(desc_str));
 
       layout_print_two_column_row(stream, colored_option_str, desc_str,
                                   max_col_width, term_width, 2);

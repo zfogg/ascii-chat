@@ -64,8 +64,12 @@ if(NOT DEFINED BUILD_EXECUTABLES)
   set(BUILD_EXECUTABLES ON) # Default: build executables
 endif()
 
+include("${CMAKE_SOURCE_DIR}/cmake/tools/PacketDispatch.cmake")
+asciichat_prepare_packet_dispatch()
+
 if(BUILD_EXECUTABLES)
   add_executable(ascii-chat ${APP_SRCS})
+  asciichat_use_packet_dispatch(ascii-chat)
 
   # Prefer the distribution ABI for system shared libraries at build/run time.
   # Homebrew may appear in the global prefix path, but its libuv can require a
@@ -221,7 +225,8 @@ if(BUILD_EXECUTABLES)
 
     set_property(TARGET ascii-chat PROPERTY LINKER_LANGUAGE CXX)
   elseif(BUILD_SHARED_LIBS AND NOT USE_MUSL)
-    add_dependencies(ascii-chat ascii-chat-shared generate_version)
+    add_dependencies(ascii-chat ascii-chat-exports ascii-chat-shared
+                     generate_version)
     target_link_libraries(
       ascii-chat
       PRIVATE

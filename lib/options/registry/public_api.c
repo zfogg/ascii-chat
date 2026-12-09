@@ -109,6 +109,10 @@ static bool registry_flags_parse(flags_context_t *context, const char *text,
 asciichat_error_t
 registry_add_all_to_flags_builder(flags_schema_builder_t *builder,
                                   option_mode_bitmask_t mode_mask) {
+  static const char *const port_environment_aliases[] = {"PORT"};
+  static const char *const tls_ca_aliases[] = {"tls-ca-file"};
+  static const char *const tls_ca_environment_aliases[] = {
+      "ASCII_CHAT_TLS_CA_FILE"};
   if (!builder)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Flags builder is NULL");
   registry_init_size();
@@ -166,6 +170,13 @@ registry_add_all_to_flags_builder(flags_schema_builder_t *builder,
                      ? "NETWORKING"
                      : entry->group,
         .required = entry->required,
+        .secret = !strcmp(entry->long_name, "key") ||
+                  !strcmp(entry->long_name, "password") ||
+                  !strcmp(entry->long_name, "tls-key") ||
+                  !strcmp(entry->long_name, "tls-key-password") ||
+                  !strcmp(entry->long_name, "turn-username") ||
+                  !strcmp(entry->long_name, "turn-credential") ||
+                  !strcmp(entry->long_name, "turn-secret"),
         .metavar = entry->arg_placeholder,
         .environment_name = entry->env_var_name,
         .type = type,
@@ -212,6 +223,12 @@ registry_add_all_to_flags_builder(flags_schema_builder_t *builder,
                 ? registry_flags_change
                 : NULL,
         .user_data = (void *)entry};
+    if (entry->env_var_name &&
+        strcmp(entry->env_var_name, "ASCII_CHAT_PORT") == 0) {
+      option.environment_aliases = port_environment_aliases;
+      option.environment_alias_count = sizeof(port_environment_aliases) /
+                                       sizeof(port_environment_aliases[0]);
+    }
     if (entry->type == OPTION_TYPE_CALLBACK ||
         entry->type == OPTION_TYPE_ACTION)
       option.storage_size = 0;
@@ -221,6 +238,14 @@ registry_add_all_to_flags_builder(flags_schema_builder_t *builder,
     }
     char config_key[256];
     const char *config_field = entry->long_name;
+    if (!strcmp(entry->long_name, "tls-ca-cert")) {
+      option.aliases = tls_ca_aliases;
+      option.alias_count = 1;
+      option.environment_aliases = tls_ca_environment_aliases;
+      option.environment_alias_count = 1;
+      /* Keep reading the established network.tls_ca_file configuration key. */
+      config_field = tls_ca_aliases[0];
+    }
     if (entry->group && strcmp(entry->group, "OTEL") == 0 &&
         strncmp(config_field, "otel-", 5) == 0)
       config_field += 5;

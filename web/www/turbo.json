@@ -1,0 +1,8 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build:artifact": {
+      "inputs": ["$TURBO_DEFAULT$", ".env*", "public/**", "$TURBO_ROOT$/web/web/src/wasm/dist/manifest.json"]
+    }
+  }
+}

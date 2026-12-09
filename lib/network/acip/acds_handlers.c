@@ -1,9 +1,9 @@
 /**
  * @file
  * @ingroup acds_server
- * @brief ACIP Discovery Server (ACDS) packet handlers with O(1) dispatch
+ * @brief ACIP Discovery Server (ACDS) packet handlers
  *
- * Implements O(1) array-based packet dispatching for ascii-chat Discovery
+ * Implements registry-based packet dispatch for ascii-chat Discovery
  * Server. Handles ACIP packets 6000-6199: session management, WebRTC signaling,
  * discovery, host election.
  *
@@ -37,34 +37,6 @@
 typedef asciichat_error_t (*acip_acds_handler_func_t)(
     const void *payload, size_t payload_len, acip_transport_t *transport,
     const char *client_ip, const acip_acds_callbacks_t *callbacks);
-
-// Hash table for O(1) packet dispatch
-#define ACDS_HASH_SIZE 32
-#define ACDS_HANDLER_COUNT 11
-
-/**
- * @brief Hash table entry for ACDS packet type to handler mapping
- * @brief Hash table entry for ACDS packet type to handler mapping
- */
-typedef struct {
-  packet_type_t key;   ///< Packet type (0 = empty slot)
-  uint8_t handler_idx; ///< Handler index (0-based)
-} acds_hash_entry_t;
-
-#define ACDS_HASH(type) ((type) % ACDS_HASH_SIZE)
-
-static inline int acds_handler_hash_lookup(const acds_hash_entry_t *table,
-                                           packet_type_t type) {
-  uint32_t h = ACDS_HASH(type);
-  for (int i = 0; i < ACDS_HASH_SIZE; i++) {
-    uint32_t slot = (h + i) % ACDS_HASH_SIZE;
-    if (table[slot].key == 0)
-      return -1;
-    if (table[slot].key == type)
-      return table[slot].handler_idx;
-  }
-  return -1;
-}
 
 // =============================================================================
 // Forward Declarations
@@ -114,37 +86,28 @@ handle_acds_network_quality(const void *payload, size_t payload_len,
                             acip_transport_t *transport, const char *client_ip,
                             const acip_acds_callbacks_t *callbacks);
 
-// ACDS handler dispatch table
-static const acip_acds_handler_func_t g_acds_handlers[ACDS_HANDLER_COUNT] = {
-    handle_acds_ping,              // 0
-    handle_acds_pong,              // 1
-    handle_acds_session_create,    // 2
-    handle_acds_session_lookup,    // 3
-    handle_acds_session_join,      // 4
-    handle_acds_session_leave,     // 5
-    handle_acds_webrtc_sdp,        // 6
-    handle_acds_webrtc_ice,        // 7
-    handle_acds_host_announcement, // 8
-    handle_acds_host_lost,         // 9
-    handle_acds_network_quality,   // 10
-};
+static asciichat_error_t
+handle_acds_handoff(const void *payload, size_t payload_len,
+                    acip_transport_t *transport, const char *client_ip,
+                    const acip_acds_callbacks_t *callbacks) {
+  (void)client_ip;
+  if (!callbacks->on_handoff)
+    return SET_ERRNO(ERROR_INVALID_STATE, "Handoff unsupported");
+  return callbacks->on_handoff(payload, payload_len, transport,
+                               callbacks->app_ctx);
+}
 
-// ACDS packet type -> handler index hash table
-// clang-format off
-static const acds_hash_entry_t g_acds_handler_hash[ACDS_HASH_SIZE] = {
-    [9]  = {PACKET_TYPE_PING,                   0},   // hash(5001)=9
-    [10] = {PACKET_TYPE_PONG,                   1},   // hash(5002)=10
-    [13] = {PACKET_TYPE_ACIP_HOST_ANNOUNCEMENT, 8},   // hash(6061)=13
-    [16] = {PACKET_TYPE_ACIP_SESSION_CREATE,    2},   // hash(6000)=16
-    [17] = {PACKET_TYPE_ACIP_HOST_LOST,         9},   // hash(6065)=17
-    [18] = {PACKET_TYPE_ACIP_SESSION_LOOKUP,    3},   // hash(6002)=18
-    [20] = {PACKET_TYPE_ACIP_SESSION_JOIN,      4},   // hash(6004)=20
-    [22] = {PACKET_TYPE_ACIP_SESSION_LEAVE,     5},   // hash(6006)=22
-    [25] = {PACKET_TYPE_ACIP_WEBRTC_SDP,        6},   // hash(6009)=25
-    [26] = {PACKET_TYPE_ACIP_WEBRTC_ICE,        7},   // hash(6010)=26
-    [28] = {PACKET_TYPE_ACIP_NETWORK_QUALITY,   10},  // hash(6060)=28
-};
-// clang-format on
+static acip_acds_handler_func_t discovery_packet_handler(packet_type_t type) {
+#define DISCOVERY_ROUTE(packet, value, legacy, client, server, discovery)      \
+  case packet:                                                                 \
+    return discovery;
+  switch (type) {
+    ASCIICHAT_PACKET_ROUTES(DISCOVERY_ROUTE)
+  default:
+    return NULL;
+  }
+#undef DISCOVERY_ROUTE
+}
 
 // =============================================================================
 // Public API
@@ -168,29 +131,16 @@ acip_handle_acds_packet(acip_transport_t *transport, packet_type_t type,
                     type, client_ip, payload_len);
   }
 
-  if ((unsigned)type == CONSENSUS_HANDOFF_PACKET) {
-    if (!callbacks->on_handoff)
-      return SET_ERRNO(ERROR_INVALID_STATE, "Handoff unsupported");
-    return callbacks->on_handoff(payload, payload_len, transport,
-                                 callbacks->app_ctx);
-  }
-
-  // O(1) dispatch via hash table lookup
-  int idx = acds_handler_hash_lookup(g_acds_handler_hash, type);
-  if (idx < 0) {
+  acip_acds_handler_func_t handler = discovery_packet_handler(type);
+  if (!handler)
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Unhandled ACDS packet type: %d from %s", type, client_ip);
-  }
-
-  if (type == PACKET_TYPE_ACIP_NETWORK_QUALITY) {
-    log_debug_every(US_PER_SEC_INT,
-                    "★ ACIP_HANDLE_ACDS_PACKET: Found handler at index=%d",
-                    idx);
-  }
+  if (handler == handle_acds_handoff)
+    return handler(payload, payload_len, transport, client_ip, callbacks);
 
   uint64_t stats_start = time_get_ns();
-  asciichat_error_t result = g_acds_handlers[idx](
-      payload, payload_len, transport, client_ip, callbacks);
+  asciichat_error_t result =
+      handler(payload, payload_len, transport, client_ip, callbacks);
   stats_duration_record(stats_runtime_scope(), STATS_DURATION_REQUEST,
                         time_get_ns() - stats_start);
   if (result != ASCIICHAT_OK)

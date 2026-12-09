@@ -30,6 +30,7 @@
 #define TUI_STATUS_IPV6_ADDRESS_BUFFER_SIZE 256
 
 #include "../common.h"
+#include <ascii-chat/api.h>
 #include <ascii-chat/ui/frame_buffer.h>
 #include <libplatform/terminal.h>
 #include <time.h>
@@ -89,7 +90,7 @@ const char *ui_status_log_controls(void);
  * @param[out] out_status Output status structure
  * @return ASCIICHAT_OK on success
  */
-asciichat_error_t
+ASCIICHAT_API asciichat_error_t
 ui_status_gather(network_server_t *server, const char *session_string,
                  const char *ipv4_address, const char *ipv6_address,
                  uint16_t port, time_t start_time, const char *mode_name,

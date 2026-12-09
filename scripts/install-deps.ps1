@@ -26,6 +26,9 @@
 .PARAMETER ListPackages
     List supported package names and exit
 
+.PARAMETER Help
+    Show usage and exit before installing anything
+
 .EXAMPLE
     ./install-deps.ps1
     ./install-deps.ps1 -Package dprint -Package opus
@@ -42,8 +45,20 @@ param(
     [ValidateSet("x64", "x86", "arm64", "arm", "")]
     [string]$Architecture = "",
     [switch]$Release,
-    [switch]$ListPackages
+    [switch]$ListPackages,
+    [switch]$Help
 )
+
+if ($Help) {
+    Write-Output @'
+Usage: install-deps.ps1 [-Triplet TRIPLET] [-Config Debug|Release|Dev]
+    [-Architecture ARCH] [-Release] [-Package NAME ...] [-ListPackages] [-Help]
+
+Install the ascii-chat build dependencies. Repeat -Package to select packages,
+or use -ListPackages to list names. With no selection, install all dependencies.
+'@
+    return
+}
 
 $ErrorActionPreference = "Stop"
 

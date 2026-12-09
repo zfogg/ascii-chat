@@ -40,6 +40,7 @@
  */
 
 #include <inttypes.h>
+#include <libplatform/api.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -94,7 +95,8 @@ extern "C" {
  *
  * @ingroup util
  */
-void format_bytes_pretty(size_t bytes, char *out, size_t out_capacity);
+PLATFORM_API void format_bytes_pretty(size_t bytes, char *out,
+                                      size_t out_capacity);
 
 /** @} */
 
@@ -103,7 +105,8 @@ void format_bytes_pretty(size_t bytes, char *out, size_t out_capacity);
  * Values below 1,000 stay exact; rounded 1,000-unit values promote a tier.
  * Output is NUL-terminated when capacity is nonzero; NULL output is ignored.
  */
-static inline void format_number_compact(uint64_t value, char *out, size_t out_capacity) {
+static inline void format_number_compact(uint64_t value, char *out,
+                                         size_t out_capacity) {
   if (!out || !out_capacity) {
     return;
   }
@@ -130,7 +133,8 @@ static inline void format_number_compact(uint64_t value, char *out, size_t out_c
     ++unit;
   }
   if (fraction) {
-    (void)snprintf(out, out_capacity, "%" PRIu64 ".%" PRIu64 "%c", whole, fraction, suffixes[unit]);
+    (void)snprintf(out, out_capacity, "%" PRIu64 ".%" PRIu64 "%c", whole,
+                   fraction, suffixes[unit]);
   } else {
     (void)snprintf(out, out_capacity, "%" PRIu64 "%c", whole, suffixes[unit]);
   }

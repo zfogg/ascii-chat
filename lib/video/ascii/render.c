@@ -675,7 +675,7 @@ static uint32_t glyph_key(int index) {
   return key;
 }
 
-bool ascii_glyph_palette_supported(const char *palette) {
+ASCIICHAT_API bool ascii_glyph_palette_supported(const char *palette) {
   if (!palette || !*palette)
     return false;
   for (const uint8_t *p = (const uint8_t *)palette; *p;) {

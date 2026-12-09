@@ -9,6 +9,10 @@ add_library(asciichat-project-includes INTERFACE)
 function(asciichat_apply_project_settings directory)
   get_property(_targets DIRECTORY "${directory}" PROPERTY BUILDSYSTEM_TARGETS)
   foreach(_target IN LISTS _targets)
+    get_target_property(_host_tool "${_target}" ASCIICHAT_HOST_TOOL)
+    if(_host_tool)
+      continue()
+    endif()
     get_target_property(_type "${_target}" TYPE)
     if(
       NOT _type MATCHES

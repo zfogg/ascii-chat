@@ -33,6 +33,7 @@
 #include <ascii-chat/ringbuffer.h>
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/version.h>
+#include <crypto/tls.h>
 #include <discovery-service/server.h>
 #include <errno.h>
 #include <libplatform/compiler.h>
@@ -677,6 +678,19 @@ static asciichat_error_t websocket_request_writable_callbacks(struct lws *wsi) {
 static int websocket_server_callback(struct lws *wsi,
                                      enum lws_callback_reasons reason,
                                      void *user, void *in, size_t len) {
+#ifdef LWS_WITH_TLS
+  if (reason == LWS_CALLBACK_OPENSSL_LOAD_EXTRA_SERVER_VERIFY_CERTS) {
+    websocket_server_t *server = lws_get_vhost_user(in);
+    const websocket_server_config_t *config = server ? server->tls_setup : NULL;
+    if (!config)
+      return 0;
+    return tls_load_server_credentials(user, config->tls_cert_path,
+                                       config->tls_key_path,
+                                       config->tls_key_password) == ASCIICHAT_OK
+               ? 0
+               : -1;
+  }
+#endif
   websocket_connection_data_t *conn_data = (websocket_connection_data_t *)user;
   const char *proto_name =
       lws_get_protocol(wsi) ? lws_get_protocol(wsi)->name : "NULL";
@@ -849,6 +863,7 @@ websocket_server_init(websocket_server_t *server,
   // Configure libwebsockets context
   struct lws_context_creation_info info = {0};
   info.port = config->port;
+  info.user = server;
   info.iface = config->bind_address;
   info.protocols = websocket_protocols;
   info.mounts = &health_mount;
@@ -868,23 +883,10 @@ websocket_server_init(websocket_server_t *server,
   if (config->tls_cert_path && config->tls_cert_path[0] != '\0' &&
       config->tls_key_path && config->tls_key_path[0] != '\0') {
 #ifdef LWS_WITH_TLS
-    // Validate certificate and key files are readable
-    if (platform_access(config->tls_cert_path, R_OK) != 0) {
-      return SET_ERRNO(ERROR_NETWORK_BIND,
-                       "TLS certificate file not readable: %s (errno=%d)",
-                       config->tls_cert_path, errno);
-    }
-    if (platform_access(config->tls_key_path, R_OK) != 0) {
-      return SET_ERRNO(ERROR_NETWORK_BIND,
-                       "TLS key file not readable: %s (errno=%d)",
-                       config->tls_key_path, errno);
-    }
-
-    info.ssl_cert_filepath = config->tls_cert_path;
-    info.ssl_private_key_filepath = config->tls_key_path;
+    info.options |= LWS_SERVER_OPTION_CREATE_VHOST_SSL_CTX;
+    server->tls_setup = config;
     server->tls_enabled = true;
-    log_info("WebSocket server configured for WSS (TLS): cert=%s, key=%s",
-             config->tls_cert_path, config->tls_key_path);
+    log_info("WebSocket server configured for WSS (TLS)");
 #else
     log_warn("WebSocket server: TLS support not compiled in libwebsockets; WSS "
              "unavailable");
@@ -922,6 +924,7 @@ websocket_server_init(websocket_server_t *server,
             info.port, (void *)info.protocols, info.options);
 
   server->context = lws_create_context(&info);
+  server->tls_setup = NULL;
   if (!server->context) {
     // Capture any OpenSSL errors that may have occurred during context creation
     unsigned long ssl_err = 0;

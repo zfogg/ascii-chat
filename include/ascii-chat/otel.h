@@ -9,6 +9,7 @@
  * @file
  * @ingroup telemetry
  */
+#include <ascii-chat/api.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/stats/stats.h>
 #include <stdarg.h>
@@ -27,11 +28,13 @@ typedef enum {
 } ascii_otel_metric_t;
 #ifndef __EMSCRIPTEN__
 #include <gotel/gotel.h>
-#include <gotel/sqlite.h>
 #include <sqlite3.h>
 #ifdef __cplusplus
 extern "C" {
 #endif
+// Gotel's SQLite header includes the pinned Sequel C API and its subheaders.
+#include <gotel/sqlite.h>
+
 /**
  * @brief ascii otel scope is intentionally a small, concrete record. Fields
  * such as `scope`, `retained`, `previous` give callers the identity and current
@@ -43,40 +46,41 @@ typedef struct ascii_otel_scope {
   bool retained;
   struct ascii_otel_scope *previous;
 } ascii_otel_scope_t;
-asciichat_error_t ascii_otel_init(const char *mode, int argc, char **argv);
-void ascii_otel_shutdown(void);
+ASCIICHAT_API asciichat_error_t ascii_otel_init(const char *mode, int argc,
+                                                char **argv);
+ASCIICHAT_API void ascii_otel_shutdown(void);
 /** Request exporter cancellation without draining or freeing telemetry state.
  */
-void ascii_otel_request_shutdown(void);
+ASCIICHAT_API void ascii_otel_request_shutdown(void);
 bool ascii_otel_enabled(void);
 const char *ascii_otel_current_operation(void);
-void ascii_otel_metric(ascii_otel_metric_t metric, double value);
+ASCIICHAT_API void ascii_otel_metric(ascii_otel_metric_t metric, double value);
 void ascii_otel_stats_attach(stats_scope_t *scope);
 ascii_otel_metric_t ascii_otel_stats_metric(stats_record_kind_t kind,
                                             unsigned id);
-void ascii_otel_ui_usage(const char *screen, const char *event,
-                         uint64_t duration_ns);
+ASCIICHAT_API void ascii_otel_ui_usage(const char *screen, const char *event,
+                                       uint64_t duration_ns);
 void ascii_otel_call_session_used(const char *session_string);
 void ascii_otel_packet(ascii_otel_scope_t *scope, uint16_t type,
                        size_t payload_size, const char *action, int transport);
-void ascii_otel_exit(int code);
+ASCIICHAT_API void ascii_otel_exit(int code);
 void ascii_otel_frame_rejected(const char *validator, const char *reason,
                                size_t bytes, uint32_t width, uint32_t height,
                                asciichat_error_t code);
-gotel_context_t ascii_otel_context(void);
-void ascii_otel_scope_int(ascii_otel_scope_t *scope, const char *key,
-                          int64_t value);
-void ascii_otel_scope_string(ascii_otel_scope_t *scope, const char *key,
-                             const char *value);
-void ascii_otel_scope_parent(ascii_otel_scope_t *scope,
-                             ascii_otel_operation_t operation,
-                             const gotel_context_t *parent);
-void ascii_otel_scope_begin(ascii_otel_scope_t *scope,
-                            ascii_otel_operation_t operation);
-void ascii_otel_scope_end(ascii_otel_scope_t *scope);
+ASCIICHAT_API gotel_context_t ascii_otel_context(void);
+ASCIICHAT_API void ascii_otel_scope_int(ascii_otel_scope_t *scope,
+                                        const char *key, int64_t value);
+ASCIICHAT_API void ascii_otel_scope_string(ascii_otel_scope_t *scope,
+                                           const char *key, const char *value);
+ASCIICHAT_API void ascii_otel_scope_parent(ascii_otel_scope_t *scope,
+                                           ascii_otel_operation_t operation,
+                                           const gotel_context_t *parent);
+ASCIICHAT_API void ascii_otel_scope_begin(ascii_otel_scope_t *scope,
+                                          ascii_otel_operation_t operation);
+ASCIICHAT_API void ascii_otel_scope_end(ascii_otel_scope_t *scope);
 void ascii_otel_log(int level, const char *file, int line, const char *function,
                     const char *format, va_list args);
-void ascii_otel_error(const char *message);
+ASCIICHAT_API void ascii_otel_error(const char *message);
 void ascii_otel_error_code(asciichat_error_t code, const char *message);
 ascii_otel_operation_t ascii_otel_failure_operation(asciichat_error_t code,
                                                     const char *origin);

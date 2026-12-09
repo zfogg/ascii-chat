@@ -167,6 +167,7 @@ static asciichat_error_t acds_init_fn(void *user_data) {
   uint8_t secret_key[ED25519_PRIVATE_KEY_SIZE];
 
   const char *acds_key_path = GET_OPTION(encrypt_key);
+  bool explicit_identity = acds_key_path && acds_key_path[0];
   char default_key_path[PLATFORM_MAX_PATH_LENGTH] = {0};
   if (!acds_key_path || acds_key_path[0] == '\0') {
     if (windows_service_is_active()) {
@@ -181,12 +182,13 @@ static asciichat_error_t acds_init_fn(void *user_data) {
       }
     }
   }
-  log_info("Loading identity key from %s", acds_key_path);
+  log_info("Loading discovery identity key");
   result = acds_identity_load(acds_key_path, public_key, secret_key);
 
   if (result != ASCIICHAT_OK) {
-    if (platform_access(acds_key_path, PLATFORM_ACCESS_EXISTS) == 0) {
-      log_error("Failed to load discovery identity key from %s", acds_key_path);
+    if (explicit_identity ||
+        platform_access(acds_key_path, PLATFORM_ACCESS_EXISTS) == 0) {
+      log_error("Failed to load discovery identity key");
       return result;
     }
     log_info("Identity key not found, generating new key...");

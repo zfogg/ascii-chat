@@ -31,6 +31,7 @@
 
 #include "../../network/acip/acds.h"
 #include "../../network/packet/packet.h"
+#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -164,7 +165,7 @@ static inline size_t acip_get_min_packet_size(uint16_t type) {
  * @param type Packet type from packet_type_t enum
  * @return String name or "UNKNOWN"
  */
-const char *acip_packet_type_name(uint16_t type);
+ASCIICHAT_API const char *acip_packet_type_name(uint16_t type);
 
 #ifdef __cplusplus
 }

@@ -1,5 +1,5 @@
+import type { SocketBridge } from "ascii-chat/network/SocketBridge";
 import { WebSocketServer } from "ws";
-import type { SocketBridge } from "../../src/network/SocketBridge";
 import { expect, test } from "./browser-fixture";
 
 declare global {

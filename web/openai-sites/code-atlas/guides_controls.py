@@ -78,7 +78,7 @@ def make_control_guides(P, C, G, S, W, B, N, L):
                         "ClientPage",
                         "Share into a call",
                         "The client page coordinates selected media with outgoing video/audio. Local Mirror playback alone is not a network send.",
-                        N + "VideoUploadEncoder.ts",
+                        B + "video/VideoUploadEncoder.ts",
                     ),
                 ),
             ],
@@ -99,7 +99,7 @@ def make_control_guides(P, C, G, S, W, B, N, L):
                     "Resolve values",
                     "Native options and browser URL state enter different adapters before C runtime use.",
                     P(
-                        L + "options/core.c",
+                        L + "options/options.c",
                         "options_init",
                         "Resolve native configuration",
                         "Mode defaults, configuration/environment values, explicit arguments, validation, and publication happen in the option system.",
@@ -152,7 +152,7 @@ def make_control_guides(P, C, G, S, W, B, N, L):
                         "session_handle_keyboard_input",
                         "Apply native actions",
                         "Mute, pause, help, and display actions route through session controls/options rather than raw terminal text.",
-                        L + "ui/session_input.c",
+                        L + "tui/session_input.c",
                     ),
                     P(
                         W + "hooks/useClientConnection.ts",
@@ -163,9 +163,9 @@ def make_control_guides(P, C, G, S, W, B, N, L):
                     ),
                     P(
                         S + "settings.c",
-                        "session_settings_apply_to_options",
+                        "session_settings_to_options",
                         "Apply session settings",
-                        "Shared settings have explicit serialization, version comparison, and option application. This boundary differs from a local widget.",
+                        "Shared session settings are copied into the destination options through the session settings boundary.",
                     ),
                 ),
             ],
@@ -334,7 +334,7 @@ def make_control_guides(P, C, G, S, W, B, N, L):
                         "session_log_buffer_append",
                         "Collect screen logs",
                         "Session screens consume a recent-log buffer rather than letting raw debug printing interrupt terminal rendering.",
-                        L + "ui/session.c",
+                        L + "tui/session.c",
                     ),
                     P(
                         "src/server/stats.c",

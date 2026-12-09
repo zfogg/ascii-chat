@@ -14,7 +14,7 @@ interface GoogleAnalyticsWindow extends Window {
   gtag?: (
     command: string,
     eventName: string,
-    parameters?: Record<string, string>,
+    parameters?: Record<string, unknown>,
   ) => void;
 }
 
