@@ -1,6 +1,7 @@
 #include "rnp.h"
 
 #include <ascii-chat/crypto/gpg/openpgp.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/util/password.h>
 #include <ascii-chat/util/string.h>
 #include <libplatform/filesystem.h>
@@ -80,8 +81,19 @@ asciichat_error_t openpgp_gnupg_home(char *path, size_t capacity) {
 bool openpgp_password(rnp_ffi_t ffi, void *context, rnp_key_handle_t key,
                       const char *purpose, char *output, size_t capacity) {
   (void)ffi;
+  char *key_id = NULL;
+#ifdef CMAKE_BUILD_TYPE_DEBUG
+  if (key)
+    rnp_key_get_keyid(key, &key_id);
+#else
   (void)key;
-  (void)purpose;
+#endif
+  log_as(LOG_DEBUG, "OpenPGP passphrase requested: %s%s%s",
+         purpose ? purpose : "unknown", key_id ? ", key ID " : "",
+         key_id ? key_id : "");
+#ifdef CMAKE_BUILD_TYPE_DEBUG
+  rnp_buffer_destroy(key_id);
+#endif
   if (!output || !capacity) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Missing OpenPGP passphrase buffer");
     return false;
