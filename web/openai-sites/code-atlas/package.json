@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "node ../../../scripts/build-web.mjs atlas",
+    "build:artifact": "uv run --no-project python generate.py && uv run --no-project python package.py && uv run --no-project python prepare_cloudflare.py",
     "highlight": "node highlight.mjs"
   },
   "devDependencies": {

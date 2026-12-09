@@ -18,6 +18,8 @@ set(GOTEL_WITH_GRPC ON
     CACHE BOOL "Build native OTLP/gRPC telemetry transport" FORCE)
 set(GOTEL_UTF8PROC_TARGET utf8proc
     CACHE STRING "Use ascii-chat's utf8proc target" FORCE)
+# Gotel links Sequel's C target. Skip the optional facade's C++2d probe.
+set(SEQUEL_BUILD_CXX OFF CACHE BOOL "Build Sequel's C++ facade" FORCE)
 
 add_library(asciichat-gotel-pcre2 INTERFACE)
 target_link_libraries(asciichat-gotel-pcre2 INTERFACE asciichat-pcre2)
@@ -56,7 +58,7 @@ set(_asciichat_gotel_cache_dir
     "${ASCIICHAT_DEPS_CACHE_DIR}/gotel-${_asciichat_gotel_compiler_cache}-${_asciichat_gotel_generator_cache}"
 )
 file(MAKE_DIRECTORY "${_asciichat_gotel_cache_dir}")
-set(_asciichat_sequel_revision ba6d16da053b070ff2b8252a497db1111ee179ef)
+set(_asciichat_sequel_revision b1928bab2fc364ca5999bdb90ae2df25618c1621)
 # Key the cache by revision so a populated checkout cannot mask a pin update.
 string(SUBSTRING "${_asciichat_sequel_revision}" 0 12 _asciichat_sequel_key)
 set(_asciichat_sequel_source

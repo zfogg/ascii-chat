@@ -123,3 +123,74 @@ def test_bare_presentation_switch_preserves_command(binary, test_environment, sw
         assert "🔗" in text
     plain = re.sub(r"\x1b\[[0-9;]*m", "", text)
     assert plain.startswith("ascii-chat server ")
+
+
+@pytest.mark.parametrize(
+    ("scheme", "dark", "light"),
+    [
+        ("pastel", "240;150;100", "156;97;65"),
+        ("nord", "191;144;97", "148;85;46"),
+        ("solarized", "203;75;22", "161;105;70"),
+        ("dracula", "255;121;84", "169;75;25"),
+        ("gruvbox", "254;128;25", "175;58;3"),
+        ("monokai", "253;151;31", "158;82;9"),
+        ("base16-default", "220;150;86", "148;87;34"),
+    ],
+)
+@pytest.mark.parametrize("background", ["dark", "light"])
+def test_help_default_uses_theme_orange(
+    binary, test_environment, scheme, dark, light, background
+):
+    result = subprocess.run(
+        cli_command(
+            binary,
+            "--color=true",
+            "--color-mode=truecolor",
+            "--color-scheme",
+            scheme,
+            "server",
+            "--help",
+        ),
+        env=test_environment | {"TERM_BACKGROUND": background, "COLUMNS": "120"},
+        capture_output=True,
+        check=True,
+        timeout=30,
+    )
+    orange = light if background == "light" else dark
+    text = result.stdout.decode("utf-8")
+    assert re.search(
+        rf"\(\x1b\[38;2;[0-9;]+mdefault\x1b\[0m: \x1b\[38;2;{orange}mfalse\x1b\[0m\)",
+        text,
+    )
+    assert f"\x1b[38;2;{orange}m/acip\x1b[0m)." in text
+
+
+@pytest.mark.parametrize(
+    ("mode", "default_port"),
+    [
+        (None, 27224),
+        ("server", 27224),
+        ("client", 27224),
+        ("discovery-service", 27225),
+        ("api-server", 27229),
+        ("mcp-server", 27228),
+    ],
+)
+def test_help_port_default(binary, test_environment, mode, default_port):
+    args = (mode,) if mode else ()
+    result = subprocess.run(
+        cli_command(binary, "--color=false", *args, "--help"),
+        env=test_environment | {"COLUMNS": "120", "PORT": "31987"},
+        capture_output=True,
+        check=True,
+        timeout=30,
+        encoding="utf-8",
+    )
+    port_row = re.search(r"(?m)^  -p, --port PORT\b.*(?:\n {4,}\S.*)*", result.stdout)
+    assert port_row is not None
+    description = " ".join(port_row[0].split())
+    assert "Uses PORT when ASCII_CHAT_PORT is unset." in description
+    assert "api-server" in description and "mcp-server" in description
+    assert description.endswith(f"(default: {default_port})")
+    if mode is None:
+        assert "ws://host:27227" in result.stdout

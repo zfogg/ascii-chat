@@ -120,6 +120,8 @@ parse_ssh_ed25519_line(const char *line,
  */
 asciichat_error_t parse_ssh_private_key(const char *key_path,
                                         private_key_t *key_out);
+/** Validate an OpenSSH input without prompting for a passphrase. */
+asciichat_error_t validate_ssh_private_key(const char *source);
 
 /**
  * @brief Validate SSH key file permissions and format

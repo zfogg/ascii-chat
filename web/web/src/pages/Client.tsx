@@ -1,5 +1,6 @@
 const VISUALIZATION_READ_SAMPLES = 1024;
 import { fetchSessionStrings } from "@ascii-chat/shared/utils";
+import { FramePresentationScheduler } from "ascii-chat/network/FramePresentationScheduler";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatedPanel, PanelChevron } from "../components/AnimatedPanel";
 import { MediaAudioControls } from "../components/MediaAudioControls";
@@ -16,7 +17,6 @@ import { useMirrorFile } from "../hooks/useMirrorFile";
 import { useRenderSettings } from "../hooks/useRenderSettings";
 import { useSessionRecording } from "../hooks/useSessionRecording";
 import { useUrlState } from "../hooks/useUrlState";
-import { FramePresentationScheduler } from "../network/FramePresentationScheduler";
 import { sessionUiMedia } from "../utils/sessionUi";
 import { readUrlValue } from "../utils/urlState";
 
@@ -41,10 +41,13 @@ declare global {
     };
   }
 }
-import { isTestMode } from "@ascii-chat/shared";
-import type { SessionReconnectView } from "@ascii-chat/shared/components";
 import { DISCOVERY_SERVICE_URL, SITES } from "@ascii-chat/shared/utils";
-import type { MirrorModule } from "@ascii-chat/shared/wasm";
+import { buildStreamStartPacket } from "ascii-chat/network";
+import type { AsciiFrame } from "ascii-chat/network/AsciiFrameParser";
+import type { DiscoveryOptions } from "ascii-chat/network/WebRTCSession";
+import type { SessionReconnectView } from "ascii-chat/react";
+import { isTestMode } from "ascii-chat/video";
+import type { MirrorModule } from "ascii-chat/wasm";
 import {
   adoptMirrorWasmModule,
   cleanupRenderSession,
@@ -53,7 +56,7 @@ import {
   renderAudioVisualization,
   resetAdoptedMirrorWasmModule,
   submitAudioVisualizationSamples,
-} from "@ascii-chat/shared/wasm";
+} from "ascii-chat/wasm";
 import type { AsciiRendererHandle, BinarySettingsConfig } from "../components";
 import { AsciiCanvas, AsciiChatWebHead, BinarySettings, ModeHeader, PageLayout } from "../components";
 import { CaptionControls } from "../components/CaptionControls";
@@ -69,9 +72,6 @@ import {
   useWebcamStream,
 } from "../hooks";
 import { useCaptions } from "../hooks/useCaptions";
-import { buildStreamStartPacket } from "../network";
-import type { AsciiFrame } from "../network/AsciiFrameParser";
-import type { DiscoveryOptions } from "../network/WebRTCSession";
 import { AsciiChatMode, DEFAULT_SETTINGS } from "../utils";
 import type { CryptoSettings, VerificationKeyTarget } from "../utils/cryptoSettings";
 import {

@@ -1,4 +1,4 @@
-import { type ClientLikeKind, createWasmModule } from "@ascii-chat/shared/wasm";
+import { type ClientLikeKind, createWasmModule } from "ascii-chat/wasm";
 import { CaptionAudio, captionBatch } from "./CaptionAudio";
 import { loadCaptionWeights } from "./model";
 

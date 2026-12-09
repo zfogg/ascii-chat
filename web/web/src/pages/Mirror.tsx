@@ -1,15 +1,9 @@
-import { useMirrorRenderLoop } from "@ascii-chat/shared/hooks";
-import { useTestPattern } from "@ascii-chat/shared/hooks";
 import { SITES } from "@ascii-chat/shared/utils";
-import { submitAudioVisualizationSamples } from "@ascii-chat/shared/wasm";
-import {
-  createWasmModule,
-  getMirrorModule,
-  initMirrorWasm,
-  isWasmReady,
-  type MirrorModule,
-} from "@ascii-chat/shared/wasm";
 import { AsciiRenderer as AsciiCanvas } from "ascii-chat/react";
+import { useMirrorRenderLoop } from "ascii-chat/video";
+import { useTestPattern } from "ascii-chat/video";
+import { submitAudioVisualizationSamples } from "ascii-chat/wasm";
+import { createWasmModule, getMirrorModule, initMirrorWasm, isWasmReady, type MirrorModule } from "ascii-chat/wasm";
 import { useLayoutEffect } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { attachMediaCaptions } from "../captions/mediaAudio";

@@ -67,7 +67,7 @@ Each project is intentionally disconnected from Vercel's Git integration. Do not
 
 - When C or WASM build inputs change, run `bash scripts/web-release-assets.sh --update` from the main worktree before pushing a web deployment branch. The script configures `build_release/` with the `release` preset and `BUILD_WEB=ON`, builds the two site targets, and publishes their verified JavaScript, WASM, and manifest to the existing `build-tools` release. Use `--build-dir DIR` for another Release build tree and `--cmake-args 'DEFINITIONS'` for additional CMake cache definitions.
 - Frontend-only changes can reuse the published assets. Run `node web/web/scripts/wasm-build.mjs --download-release` to verify the release against the current sources and declarations and copy the files into the local runtime directories.
-- Review and commit changes to the generated binding declarations and protocol table under `web/packages/shared/src/wasm/`. Leave the site artifact bundle and runtime copies out of release commits.
+- Review and commit changes to the generated binding declarations and protocol table under `web/packages/ascii-chat/src/wasm/`. Leave the site artifact bundle and runtime copies out of release commits.
 - Both Vercel site builds download the release bundle and check its artifact and declaration hashes. Publish and verify the complete set before deploying.
 
 ## Domains and DNS

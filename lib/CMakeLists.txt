@@ -481,9 +481,15 @@ endif()
 # -----------------------------------------------------------------------------
 # Module 3: Cryptography (depends on: util, platform)
 # -----------------------------------------------------------------------------
+if(NOT EMSCRIPTEN)
+  list(APPEND CRYPTO_SRCS "${CMAKE_CURRENT_SOURCE_DIR}/lib/crypto/tls.c")
+endif()
 create_ascii_chat_module(ascii-chat-crypto "${CRYPTO_SRCS}")
 # For OBJECT libs, link external deps only (no module deps)
 target_link_libraries(ascii-chat-crypto PRIVATE asciichat-libsodium)
+if(NOT EMSCRIPTEN)
+  target_link_libraries(ascii-chat-crypto PRIVATE OpenSSL::SSL)
+endif()
 
 # PCRE2: Configure for crypto module (for SSH parser regex)
 # Define PCRE2_CODE_UNIT_WIDTH=8 for 8-bit API (UTF-8 support)

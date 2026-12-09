@@ -1,5 +1,5 @@
 import { Heading } from "@ascii-chat/shared/components/Heading";
-import { brailleGlyphPalette, defaultGlyphPalette, defaultPalettes } from "@ascii-chat/shared/wasm";
+import { brailleGlyphPalette, defaultGlyphPalette, defaultPalettes } from "ascii-chat/wasm";
 import { useEffect, useId, useRef, useState } from "react";
 import type { useCameraFrameRate } from "../../hooks/useCameraFrameRate";
 import { AsciiChatMode, getOptionHelp } from "../../utils";

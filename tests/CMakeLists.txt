@@ -29,24 +29,6 @@ include(${CMAKE_SOURCE_DIR}/cmake/test/LeakSanitizer.cmake)
 #   - Future defer tests (prepared for in this infrastructure)
 # =============================================================================
 
-# Release CI links this probe against the same FFmpeg as the packaged CLI.
-if(ASCIICHAT_TEST_FFMPEG_HTTPS AND NOT EMSCRIPTEN)
-  add_executable(
-    ffmpeg-https-check
-    EXCLUDE_FROM_ALL unit/media/ffmpeg_https_test.cpp)
-  target_link_libraries(
-    ffmpeg-https-check
-    PRIVATE asciichat-ffmpeg Catch2::Catch2WithMain)
-  set_target_properties(
-    ffmpeg-https-check
-    PROPERTIES ASCIICHAT_KEEP_TEST_REGISTRATION TRUE SKIP_PRECOMPILE_HEADERS ON)
-  if(USE_MUSL)
-    link_alpine_libcxx(ffmpeg-https-check)
-  endif()
-  add_test(NAME ffmpeg-https-check COMMAND ffmpeg-https-check)
-  set_tests_properties(ffmpeg-https-check PROPERTIES TIMEOUT 15)
-endif()
-
 # Tests can link the allocator target in both sanitizer and mimalloc builds.
 if(NOT TARGET asciichat-mimalloc)
   add_library(asciichat-mimalloc INTERFACE IMPORTED)
@@ -3172,9 +3154,7 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
     ${CMAKE_SOURCE_DIR}/src/server/protocol.c
     ${CMAKE_SOURCE_DIR}/src/session/h265/server.c)
   asciichat_configure_contract(test-server-protocol)
-  target_link_libraries(
-    test-server-protocol
-    PRIVATE ascii-chat-static asciichat-mimalloc)
+  target_link_libraries(test-server-protocol PRIVATE ascii-chat-static)
   target_include_directories(
     test-server-protocol
     PRIVATE

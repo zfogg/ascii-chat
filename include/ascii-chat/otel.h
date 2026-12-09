@@ -28,11 +28,13 @@ typedef enum {
 } ascii_otel_metric_t;
 #ifndef __EMSCRIPTEN__
 #include <gotel/gotel.h>
-#include <gotel/sqlite.h>
 #include <sqlite3.h>
 #ifdef __cplusplus
 extern "C" {
 #endif
+// Gotel's SQLite header includes the pinned Sequel C API and its subheaders.
+#include <gotel/sqlite.h>
+
 /**
  * @brief ascii otel scope is intentionally a small, concrete record. Fields
  * such as `scope`, `retained`, `previous` give callers the identity and current

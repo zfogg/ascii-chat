@@ -17,6 +17,3 @@ asciichat_error_t caption_export_start(const char *video_path, const char *reque
 
 /** Flush the last cue and sync the file, then render captions if requested. */
 asciichat_error_t caption_export_close(const char *video_path, bool burn);
-
-/** Paint the completed cues on a recording, or send the captioned MP4 to stdout. */
-asciichat_error_t caption_burn_recording(const char *output, const char *staging, const char *words);

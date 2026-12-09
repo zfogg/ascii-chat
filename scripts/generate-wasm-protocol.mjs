@@ -33,10 +33,10 @@ export function installPacketTypes(
 }
 `;
 
-mkdirSync(new URL("../web/packages/shared/src/wasm/", import.meta.url), {
+mkdirSync(new URL("../web/packages/ascii-chat/src/wasm/", import.meta.url), {
   recursive: true,
 });
 writeFileSync(
-  new URL("../web/packages/shared/src/wasm/protocol.ts", import.meta.url),
+  new URL("../web/packages/ascii-chat/src/wasm/protocol.ts", import.meta.url),
   output,
 );

@@ -57,7 +57,32 @@
  * **Network Options**:
  * - `[address][:port]` (positional for client) - Server address with optional port (default: localhost:27224)
  * - `[address1] [address2]` (positional for server) - Bind addresses, 0-2 IPv4/IPv6 addresses
- * - `--port PORT` - Server port (default: 27224)
+ * - `--port PORT` defaults to 27224 for server and client TCP, 27225 for
+ *   discovery-service, 27228 for MCP over HTTP, and 27229 for `api-server`.
+ *   Implicit discovery also defaults to 27224 for direct TCP hosting. Its
+ *   WebRTC peer connections obtain UDP ports through ICE. A self-hosted
+ *   discovery service uses 27225 for TCP signaling and 27227 for WebSocket
+ *   signaling when TLS is disabled. Each networked
+ *   mode's `--help` displays its default, with discovery shown by
+ *   `ascii-chat --help`. For this option, precedence from highest to lowest
+ *   is `--port`, `ASCII_CHAT_PORT`, `PORT`, the config file, and the built-in
+ *   default.
+ *
+ * **Credentials and keys**
+ *
+ * `--password`, `--tls-key-password`, and the TURN username, credential,
+ * and secret options accept literal text or a readable file. The matching
+ * environment variables and configuration settings accept the same values.
+ * A text file may end with a newline. `--key` accepts an OpenSSH or
+ * OpenPGP private-key file or complete inline armor, and
+ * `ASCII_CHAT_KEY_PASSWORD` accepts a passphrase or readable file for
+ * protected OpenSSH and OpenPGP keys. References such as
+ * `gpg:FINGERPRINT` still use the keyring.
+ *
+ * `--tls-cert`, `--tls-key`, and `--tls-ca-cert` accept readable PEM files
+ * or complete multiline PEM. Quote shell variable expansions to preserve
+ * line breaks. The established `network.tls_ca_file` config key accepts
+ * either form. See @ref topic_quic for QUIC trust and listener examples.
  *
  * **Display Options**:
  * - `--width WIDTH` - Terminal width (default: auto-detect)

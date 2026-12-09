@@ -120,7 +120,7 @@ static const color_scheme_t NORD_SCHEME = {
     .has_light_variant = true,
     .log_colors_light =
         {
-            {76, 86, 106},  /* DEV: Nord bg dark */
+            {148, 85, 46},  /* DEV: Darker Nord orange */
             {67, 76, 94},   /* DEBUG: Nord bg darker */
             {89, 131, 52},  /* INFO: Darker green */
             {191, 144, 0},  /* WARN: Darker yellow */
@@ -169,7 +169,7 @@ static const color_scheme_t SOLARIZED_SCHEME = {
  */
 static const color_scheme_t DRACULA_SCHEME = {
     .name = "dracula",
-    .description = "Dracula dark theme - vampiric colors",
+    .description = "Dracula theme - vampiric colors",
     .log_colors_dark =
         {
             {255, 121, 84},  /* DEV: Orange */
@@ -181,7 +181,18 @@ static const color_scheme_t DRACULA_SCHEME = {
             {98, 114, 164},  /* GREY: Comment */
             {255, 255, 255}  /* RESET */
         },
-    .has_light_variant = false,
+    .has_light_variant = true,
+    .log_colors_light =
+        {
+            {169, 75, 25},  /* DEV: Darker orange */
+            {20, 106, 125}, /* DEBUG: Darker cyan */
+            {26, 113, 53},  /* INFO: Darker green */
+            {102, 108, 24}, /* WARN: Darker yellow */
+            {163, 51, 111}, /* ERROR: Darker pink */
+            {103, 65, 167}, /* FATAL: Darker purple */
+            {76, 88, 126},  /* GREY: Darker comment */
+            {0, 0, 0}       /* RESET */
+        },
     .is_builtin = true};
 
 /**
@@ -234,7 +245,18 @@ static const color_scheme_t MONOKAI_SCHEME = {
             {117, 113, 94},  /* GREY: Comment */
             {255, 255, 255}  /* RESET */
         },
-    .has_light_variant = false,
+    .has_light_variant = true,
+    .log_colors_light =
+        {
+            {158, 82, 9},   /* DEV: Darker orange */
+            {78, 110, 15},  /* DEBUG: Darker green */
+            {72, 111, 40},  /* INFO: Darker light green */
+            {102, 108, 24}, /* WARN: Darker yellow */
+            {166, 25, 76},  /* ERROR: Darker magenta */
+            {103, 65, 157}, /* FATAL: Darker purple */
+            {90, 87, 71},   /* GREY: Darker comment */
+            {0, 0, 0}       /* RESET */
+        },
     .is_builtin = true};
 
 /**
@@ -258,7 +280,7 @@ static const color_scheme_t BASE16_DEFAULT_SCHEME = {
     .has_light_variant = true,
     .log_colors_light =
         {
-            {161, 105, 70},  /* DEV: base0F (brown) */
+            {148, 87, 34},   /* DEV: Darker base09 (orange) */
             {124, 175, 194}, /* DEBUG: base0D (blue) */
             {161, 181, 108}, /* INFO: base0B (green) */
             {247, 202, 136}, /* WARN: base0A (yellow) */

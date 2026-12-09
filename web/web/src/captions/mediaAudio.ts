@@ -1,4 +1,4 @@
-import { prepareVisualizationAudio } from "@ascii-chat/shared/hooks";
+import { prepareVisualizationAudio } from "ascii-chat/video";
 
 /** Read a media element independently of its local speaker gain. */
 export function attachMediaCaptions(

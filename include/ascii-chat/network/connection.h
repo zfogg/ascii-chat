@@ -64,6 +64,7 @@ typedef struct {
   quic_endpoint_t *quic_endpoint;
   /** Optional borrowed HTTP/3 WebTransport listener. */
   quic_endpoint_t *webtransport_endpoint;
+  const char *tls_key_password;
 } network_server_config_t;
 
 asciichat_error_t network_server_create(const network_server_config_t *,

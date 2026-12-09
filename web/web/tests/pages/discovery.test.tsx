@@ -3,10 +3,10 @@ import { HeadingProvider } from "@ascii-chat/shared/components";
 import { fetchSessionStrings } from "@ascii-chat/shared/utils";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { DiscoveryOptions } from "ascii-chat/network/WebRTCSession";
 import { StrictMode, useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { LOCKED_SETTINGS_HELP } from "../../src/components/lockedSettings";
-import type { DiscoveryOptions } from "../../src/network/WebRTCSession";
 import { ClientPage } from "../../src/pages/Client";
 import { ConnectionState } from "../../src/wasm/client";
 vi.mock("@ascii-chat/shared/utils", async (importOriginal) => ({
@@ -59,12 +59,12 @@ vi.mock("../../src/hooks", () => ({
     isWebcamRunning: false,
   }),
 }));
-vi.mock("@ascii-chat/shared/wasm", async (importOriginal) => ({
+vi.mock("ascii-chat/wasm", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   initMirrorWasm: vi.fn().mockResolvedValue(undefined),
   adoptMirrorWasmModule: vi.fn(),
 }));
-vi.mock("../../src/wasm/client", async (importOriginal) => ({
+vi.mock("ascii-chat/network/client", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   initClientWasm: vi.fn().mockResolvedValue(undefined),
   getClientWasmModule: () => ({}),

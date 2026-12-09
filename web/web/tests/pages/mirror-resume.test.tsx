@@ -17,13 +17,13 @@ const backend = vi.hoisted(() => ({
   start: vi.fn(),
   stop: vi.fn(),
 }));
-vi.mock("@ascii-chat/shared/hooks", () => ({
+vi.mock("ascii-chat/video", () => ({
   useMirrorRenderLoop: vi.fn(),
   useTestPattern: () => ({ enabled: false }),
   useCanvasCapture: () => ({ captureFrame: vi.fn() }),
 }));
-vi.mock("@ascii-chat/shared/wasm", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@ascii-chat/shared/wasm")>()),
+vi.mock("ascii-chat/wasm", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("ascii-chat/wasm")>()),
   getMirrorModule: () => null,
   initMirrorWasm: vi.fn(),
   createWasmModule: vi.fn(),

@@ -1,9 +1,9 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vite-plus/test";
-import { useInitAsciiRenderer } from "../../../packages/shared/src/components/AsciiRenderer/useInitAsciiRenderer";
+import { useInitAsciiRenderer } from "../../../packages/ascii-chat/src/react-renderer/useInitAsciiRenderer";
 
 const state = vi.hoisted(() => ({ module: null as unknown }));
-vi.mock("../../../packages/shared/src/wasm/mirror", () => ({
+vi.mock("../../../packages/ascii-chat/src/wasm/mirror", () => ({
   getMirrorModule: () => state.module,
 }));
 afterEach(() => {

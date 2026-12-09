@@ -1,13 +1,14 @@
 import react from "@vitejs/plugin-react";
 import { execFileSync, execSync } from "child_process";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { cpSync, readFileSync } from "node:fs";
 import path from "path";
 import sitemap from "vite-plugin-sitemap";
-import { defineConfig } from "vite-plus";
+import { defaultClientConditions, defineConfig } from "vite-plus";
 
 // Static checks load this config too. Publish only when Vite serves or builds the app.
 function publishWasmAssets() {
+  if (process.env.ASCII_CHAT_WASM_PREPARED === "1") return;
   execFileSync(
     process.execPath,
     [path.resolve(__dirname, "scripts/wasm-build.mjs"), "--publish-only"],
@@ -19,6 +20,8 @@ const wasmVersion = createHash("sha256")
   .update(readFileSync(wasmManifestPath))
   .digest("hex")
   .slice(0, 32);
+const publicDirectory = path.resolve(__dirname, "public");
+const wasmAssets = new Set(["manifest.json", "mirror.js", "mirror.wasm", "client.js", "client.wasm"]);
 
 const getCommitSha = () => {
   // Check deployment platform environment variables in order
@@ -36,7 +39,7 @@ const getCommitSha = () => {
   }
 
   try {
-    return execSync("git rev-parse HEAD").toString().trim().substring(0, 8);
+    return (process.env.ASCII_CHAT_BUILD_COMMIT || execSync("git rev-parse HEAD").toString().trim()).substring(0, 8);
   } catch {
     return "unknown";
   }
@@ -69,6 +72,18 @@ export default defineConfig({
       name: "wasm-assets-build",
       apply: "build",
       buildStart: publishWasmAssets,
+      writeBundle({ dir }) {
+        // The dev server keeps older WASM versions for open tabs. Production
+        // bundles carry only the verified version used by this build.
+        cpSync(publicDirectory, dir ?? "dist", {
+          recursive: true,
+          filter(source) {
+            const [directory, name, file] = path.relative(publicDirectory, source).split(path.sep);
+            return directory !== "wasm" || !name || wasmAssets.has(name)
+              || (name === wasmVersion && (!file || wasmAssets.has(file)));
+          },
+        });
+      },
     },
     react(),
     sitemap({
@@ -76,19 +91,12 @@ export default defineConfig({
       dynamicRoutes: ["/", "/mirror", "/client", "/discovery"],
       changefreq: "daily",
       priority: 1.0,
-      lastmod: new Date(),
+      lastmod: process.env.ASCII_CHAT_BUILD_DATE ? new Date(process.env.ASCII_CHAT_BUILD_DATE) : new Date(),
     }),
   ],
   resolve: {
+    conditions: ["ascii-chat-source", ...defaultClientConditions],
     alias: {
-      "ascii-chat/react": path.resolve(
-        __dirname,
-        "../../src/web/renderer/src/react.ts",
-      ),
-      "ascii-chat": path.resolve(
-        __dirname,
-        "../../src/web/renderer/src/index.ts",
-      ),
       "@": path.resolve(__dirname, "./src"),
       "@ascii-chat/shared": path.resolve(__dirname, "../packages/shared/src"),
     },
@@ -118,6 +126,7 @@ export default defineConfig({
     },
   },
   build: {
+    copyPublicDir: false,
     target: "esnext",
     minify: "terser",
     chunkSizeWarningLimit: 600,

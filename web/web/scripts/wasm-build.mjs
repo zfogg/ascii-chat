@@ -19,7 +19,7 @@ const output = stagingRelease ? resolve(releaseStage) : resolve(app, "src/wasm/d
 const publicOutput = resolve(app, "public/wasm");
 const files = ["mirror.js", "mirror.wasm", "client.js", "client.wasm"];
 const releaseBase = "https://github.com/zfogg/ascii-chat/releases/download/build-tools";
-const typeOutput = resolve(repo, "web/packages/shared/src/wasm/generated");
+const typeOutput = resolve(repo, "web/packages/ascii-chat/src/wasm/generated");
 const types = ["mirror-bindings.d.ts", "client-bindings.d.ts"];
 const removedFiles = ["face-follow.js", "face-follow.wasm"];
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -185,9 +185,7 @@ function sourceHash() {
       )
     ) {
       const path = resolve(directory, entry.name);
-      // The standalone npm renderer has its own build and dependency tree.
-      // It does not contribute sources to the site modules.
-      if (relative(repo, path).replaceAll("\\", "/") === "src/web/renderer") {
+      if (entry.isDirectory() && ["node_modules", "dist"].includes(entry.name)) {
         continue;
       }
       // version.h is generated for the build machine; version.h.in is the source.
@@ -258,7 +256,8 @@ function verifyPrebuilt(manifest, readArtifact) {
 
 // A preview must use the artifacts from the branch it is building. The
 // published release remains a fallback for checkouts without a bundle.
-const preparingOnVercel = mode === "--prepare" && process.env.VERCEL === "1";
+const preparingOnVercel = mode === "--prepare" && process.env.VERCEL === "1"
+  && !process.env.ASCII_CHAT_WASM_ARTIFACT_DIR;
 const useCheckedInBundle = preparingOnVercel && existsSync(manifestPath);
 if (mode === "--download-release" || (preparingOnVercel && !useCheckedInBundle)) {
   async function download(file) {

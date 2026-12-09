@@ -1,6 +1,4 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
-import { useState } from "react";
-import { afterEach, expect, test, vi } from "vite-plus/test";
 import {
   cameraAcquisitionFps,
   CameraCadence,
@@ -8,7 +6,9 @@ import {
   normalizeCameraFps,
   reportCameraFrame,
   reportCameraTrack,
-} from "../../../packages/shared/src/capture/cameraRate";
+} from "ascii-chat/capture/cameraRate";
+import { useState } from "react";
+import { afterEach, expect, test, vi } from "vite-plus/test";
 import { effectiveCameraFps, useCameraFrameRate } from "../../src/hooks/useCameraFrameRate";
 import { DEFAULT_SETTINGS } from "../../src/utils/defaultSettings";
 

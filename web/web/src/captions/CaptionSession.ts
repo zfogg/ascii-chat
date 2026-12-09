@@ -1,4 +1,4 @@
-import type { ClientLikeKind } from "@ascii-chat/shared/wasm";
+import type { ClientLikeKind } from "ascii-chat/wasm";
 import type { CaptionReply, CaptionRequest } from "./caption.worker";
 import { captionBacklogSeconds } from "./CaptionAudio";
 

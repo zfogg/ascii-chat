@@ -56,6 +56,7 @@ if(TARGET asciichat-ffmpeg)
     APPEND VIDEO_SRCS ${CMAKE_SOURCE_DIR}/lib/media/render/renderer.c
     ${CMAKE_SOURCE_DIR}/lib/media/kitty/image.c
     ${CMAKE_SOURCE_DIR}/lib/media/render/terminal.c
+    ${CMAKE_SOURCE_DIR}/lib/media/render/caption_burn.c
     ${CMAKE_SOURCE_DIR}/rust/native/render.c)
 endif()
 

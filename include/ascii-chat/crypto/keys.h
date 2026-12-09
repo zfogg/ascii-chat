@@ -208,6 +208,12 @@ ASCIICHAT_API asciichat_error_t parse_public_keys(const char *input,
 ASCIICHAT_API asciichat_error_t parse_private_key(const char *path,
                                                   private_key_t *key_out);
 
+/** Check whether the value is inline private-key armor. */
+ASCIICHAT_API bool private_key_is_inline(const char *source);
+
+/** Validate a private key without an interactive passphrase prompt. */
+asciichat_error_t validate_private_key_input(const char *source);
+
 /** @} */
 
 /**

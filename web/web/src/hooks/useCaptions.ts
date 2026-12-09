@@ -1,4 +1,4 @@
-import type { ClientLikeKind } from "@ascii-chat/shared/wasm";
+import type { ClientLikeKind } from "ascii-chat/wasm";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CaptionSession } from "../captions/CaptionSession";
 

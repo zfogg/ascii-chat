@@ -132,14 +132,12 @@ discovery_session_create(const discovery_config_t *config) {
   const options_t *opts = options_get();
   bool explicit_identity = opts && opts->encrypt_key[0];
   char identity_path[DISCOVERY_SESSION_IDENTITY_PATH_BUFFER_SIZE];
-  asciichat_error_t id_result;
-  if (explicit_identity) {
-    SAFE_STRNCPY(identity_path, opts->encrypt_key, sizeof(identity_path));
-    id_result = ASCIICHAT_OK;
-  } else {
-    id_result =
-        acds_identity_default_path(identity_path, sizeof(identity_path));
-  }
+  const char *identity_source =
+      explicit_identity ? opts->encrypt_key : identity_path;
+  asciichat_error_t id_result =
+      explicit_identity
+          ? ASCIICHAT_OK
+          : acds_identity_default_path(identity_path, sizeof(identity_path));
   if (id_result == ASCIICHAT_OK) {
     asciichat_errno_scope_t load_scope = {0};
     bool suppressed = false;
@@ -151,7 +149,7 @@ discovery_session_create(const discovery_config_t *config) {
         platform_access(identity_path, PLATFORM_ACCESS_EXISTS) != 0)
       id_result = ERROR_CONFIG;
     else
-      id_result = acds_identity_load(identity_path, session->identity_pubkey,
+      id_result = acds_identity_load(identity_source, session->identity_pubkey,
                                      session->identity_seckey);
     if (!explicit_identity) {
       errno_notifications_suppress(suppressed);
@@ -205,8 +203,7 @@ discovery_session_create(const discovery_config_t *config) {
         log_info("Loaded identity key #%zu with fingerprint: %.16s...", i + 1,
                  fingerprint);
       } else {
-        log_warn("Failed to load identity key #%zu from %s", i + 1,
-                 opts->identity_keys[i]);
+        log_warn("Failed to load identity key #%zu", i + 1);
       }
     }
     if (session->num_identity_keys != opts->num_identity_keys) {

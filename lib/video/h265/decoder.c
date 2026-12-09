@@ -20,6 +20,7 @@
 #include <ascii-chat/debug/named.h>
 #include <ascii-chat/log/io.h>
 #include <ascii-chat/video/h265/decoder.h>
+#include <ascii-chat/video/rgba/video_frame.h>
 #include <libplatform/system.h>
 
 #include <libavcodec/avcodec.h>
@@ -66,6 +67,9 @@ h265_decoder_t *h265_decoder_create(void) {
     SET_ERRNO(ERROR_MEMORY, "Failed to allocate codec context");
     return NULL;
   }
+
+  // Allow coded-frame padding above the maximum publishable RGBA pixel count.
+  dec->codec_ctx->max_pixels = VIDEO_FRAME_BUFFER_MAX_SIZE / 2;
 
   // Open decoder (capture x265 library output during initialization)
   int codec_open_result = 0;
@@ -125,9 +129,8 @@ asciichat_error_t h265_decode(h265_decoder_t *decoder,
     return SET_ERRNO(ERROR_INTERNAL, "Invalid decoder arguments");
   }
 
-  if (packet_size < 5) {
-    return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                     "Packet too small (minimum 5 bytes)");
+  if (packet_size <= 5) {
+    return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Missing HEVC frame payload");
   }
 
   // Parse header
@@ -140,70 +143,59 @@ asciichat_error_t h265_decode(h265_decoder_t *decoder,
                      width, height);
   }
 
-  size_t required_output = width * height;
+  const size_t required_output = (size_t)width * height;
   if (*output_size < required_output) {
+    const size_t capacity = *output_size;
     *output_size = required_output;
     return SET_ERRNO(ERROR_NETWORK_SIZE,
                      "Output buffer too small: need %zu, have %zu",
-                     required_output, *output_size);
+                     required_output, capacity);
   }
 
-  // Decode HEVC data
-  if (packet_size > 5) {
-    const uint8_t *hevc_data = encoded_packet + 5;
-    size_t hevc_size = packet_size - 5;
+  const uint8_t *hevc_data = encoded_packet + 5;
+  const size_t hevc_size = packet_size - 5;
 
-    // Send packet to decoder
-    // FFmpeg owns packet storage and requires zero padding after the payload.
-    // The wire buffer belongs to the caller and may be stack allocated.
-    if (hevc_size > INT_MAX)
-      return SET_ERRNO(ERROR_NETWORK_SIZE,
-                       "Encoded video packet exceeds FFmpeg limits");
-    av_packet_unref(decoder->packet);
-    if (av_new_packet(decoder->packet, (int)hevc_size) < 0)
-      return SET_ERRNO(ERROR_MEMORY, "Cannot allocate decoder packet");
-    memcpy(decoder->packet->data, hevc_data, hevc_size);
+  // FFmpeg owns packet storage and requires zero padding after the payload.
+  if (hevc_size > INT_MAX)
+    return SET_ERRNO(ERROR_NETWORK_SIZE,
+                     "Encoded video packet exceeds FFmpeg limits");
+  av_packet_unref(decoder->packet);
+  if (av_new_packet(decoder->packet, (int)hevc_size) < 0)
+    return SET_ERRNO(ERROR_MEMORY, "Cannot allocate decoder packet");
+  memcpy(decoder->packet->data, hevc_data, hevc_size);
 
-    uint64_t stats_codec_start = time_get_ns();
-    int send_result = avcodec_send_packet(decoder->codec_ctx, decoder->packet);
-    av_packet_unref(decoder->packet);
-    if (send_result < 0) {
-      return SET_ERRNO(ERROR_MEDIA_DECODE, "Failed to send packet to decoder");
-    }
-
-    int stats_decode_result =
-        avcodec_receive_frame(decoder->codec_ctx, decoder->frame);
-    stats_duration_record(stats_runtime_scope(), STATS_DURATION_DECODE,
-                          time_get_ns() - stats_codec_start);
-    if (stats_decode_result < 0) {
-      return SET_ERRNO(ERROR_MEDIA_DECODE, "Failed to receive decoded frame");
-    }
-  } else {
-    // Empty packet - just signal a frame boundary
-    if (avcodec_send_packet(decoder->codec_ctx, NULL) < 0) {
-      return SET_ERRNO(ERROR_MEDIA_DECODE, "Failed to flush decoder");
-    }
+  uint64_t stats_codec_start = time_get_ns();
+  int send_result = avcodec_send_packet(decoder->codec_ctx, decoder->packet);
+  av_packet_unref(decoder->packet);
+  if (send_result < 0) {
+    return SET_ERRNO(ERROR_MEDIA_DECODE, "Failed to send packet to decoder");
   }
 
-  // Extract Y plane (grayscale intensity)
-  uint8_t *y_plane = decoder->frame->data[0];
-  int y_stride = decoder->frame->linesize[0];
-  int img_width = decoder->frame->width;
-  int img_height = decoder->frame->height;
+  AVFrame *frame = decoder->frame;
+  int stats_decode_result = avcodec_receive_frame(decoder->codec_ctx, frame);
+  stats_duration_record(stats_runtime_scope(), STATS_DURATION_DECODE,
+                        time_get_ns() - stats_codec_start);
+  if (stats_decode_result < 0) {
+    return SET_ERRNO(ERROR_MEDIA_DECODE, "Failed to receive decoded frame");
+  }
+  defer(av_frame_unref(frame));
 
-  if (img_width != (int)width || img_height != (int)height) {
-    log_warn("Image dimensions mismatch: expected %ux%u, got %dx%d", width,
-             height, img_width, img_height);
+  if (frame->width != width || frame->height != height) {
+    return SET_ERRNO(
+        ERROR_NETWORK_PROTOCOL,
+        "HEVC frame dimensions do not match packet: %dx%d vs %ux%u",
+        frame->width, frame->height, width, height);
   }
 
-  // Copy Y plane to output (ASCII intensity values)
-  for (int y = 0; y < img_height && y < (int)height; y++) {
-    memcpy(output_buf + y * width, y_plane + y * y_stride, width);
+  const uint8_t *y_plane = frame->data[0];
+  const int y_stride = frame->linesize[0];
+  for (size_t y = 0; y < height; ++y) {
+    memcpy(output_buf + y * width, y_plane + (ptrdiff_t)y * y_stride, width);
   }
 
   *output_width = width;
   *output_height = height;
-  *output_size = width * height;
+  *output_size = required_output;
 
   decoder->last_width = width;
   decoder->last_height = height;

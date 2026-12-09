@@ -5,21 +5,18 @@
   "exports": {
     ".": "./src/index.ts",
     "./components": "./src/components/index.ts",
-    "./hooks": "./src/hooks/index.ts",
-    "./wasm": "./src/wasm/index.ts",
     "./utils": "./src/utils/index.ts",
     "./tailwind.config.js": "./tailwind.config.js",
     "./styles/base.css": "./src/styles/base.css",
     "./components/*": "./src/components/*",
     "./devices/*": "./src/devices/*.ts",
-    "./hooks/*": "./src/hooks/*.ts",
-    "./capture/*": "./src/capture/*.ts",
-    "./wasm/options": "./src/wasm/options.ts"
+    "./hooks/*": "./src/hooks/*.ts"
   },
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {
-    "build": "echo 'Shared package (no build needed)'"
+    "build": "node ../../../scripts/build-web.mjs shared",
+    "build:artifact": "echo Shared package is built from source by its consumers"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.9",
