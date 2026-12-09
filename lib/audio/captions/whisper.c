@@ -3,6 +3,8 @@
  * @ingroup module_audio
  */
 #include <ascii-chat/audio/captions/whisper.h>
+#include <ascii-chat/common/sync.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/util/utf8.h>
 
 #include <ascii-chat-deps/utf8proc/utf8proc.h>
@@ -13,23 +15,56 @@
 
 #define CAPTION_SEGMENT_BYTES 4096
 
-static void discard_whisper_log(enum ggml_log_level level, const char *text,
+static void caption_whisper_log(enum ggml_log_level level, const char *text,
                                 void *context) {
-  (void)level;
-  (void)text;
   (void)context;
+  static _Thread_local log_level_t previous = LOG_DEBUG;
+  switch (level) {
+  case GGML_LOG_LEVEL_CONT:
+    break;
+  case GGML_LOG_LEVEL_ERROR:
+    previous = LOG_ERROR;
+    break;
+  case GGML_LOG_LEVEL_WARN:
+    previous = LOG_WARN;
+    break;
+  case GGML_LOG_LEVEL_INFO:
+    previous = LOG_INFO;
+    break;
+  default:
+    previous = LOG_DEBUG;
+    break;
+  }
+
+  // GGML supplies its own line endings. Each record gets one from our logger.
+  while (text && *text) {
+    const size_t length = strcspn(text, "\r\n");
+    if (length)
+      log_as(previous, "[Whisper] %.*s", (int)length, text);
+    text += length;
+    text += strspn(text, "\r\n");
+  }
 }
 
-void caption_whisper_suppress_console_logging(void) {
-  whisper_log_set(discard_whisper_log, NULL);
+static void caption_whisper_configure_logging(void) {
+  static static_mutex_t lock = STATIC_MUTEX_INIT;
+  static bool installed;
+  static_mutex_lock_named(&lock, "Whisper logging");
+  if (!installed) {
+    whisper_log_set(caption_whisper_log, NULL);
+    installed = true;
+  }
+  static_mutex_unlock(&lock);
 }
 
 struct whisper_context *caption_whisper_load_file(const char *path) {
+  caption_whisper_configure_logging();
   return whisper_init_from_file_with_params(path,
                                             whisper_context_default_params());
 }
 
 struct whisper_context *caption_whisper_load_buffer(void *bytes, size_t size) {
+  caption_whisper_configure_logging();
   return whisper_init_from_buffer_with_params(bytes, size,
                                               whisper_context_default_params());
 }

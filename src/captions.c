@@ -321,7 +321,6 @@ bool native_captions_init(const char *model, const char *language, bool enabled,
   reset_locked();
   worker.started = false;
   worker.prepare_before_audio = prepare_before_audio;
-  caption_whisper_suppress_console_logging();
   if (enabled && !start_locked()) {
     cond_destroy(&worker.changed);
     mutex_destroy(&worker.mutex);

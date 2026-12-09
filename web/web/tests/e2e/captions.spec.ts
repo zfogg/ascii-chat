@@ -54,6 +54,12 @@ test("Mirror renders progressively with real Whisper", async ({ page, context })
     return;
   }
   test.setTimeout(90000);
+  const whisperLogs: string[] = [];
+  page.on("worker", (worker) => {
+    worker.on("console", (message) => {
+      if (message.text().startsWith("[Whisper]")) whisperLogs.push(message.text());
+    });
+  });
   await context.route("**/ggml-tiny-q5_1.bin", (route) =>
     route.fulfill({
       path: modelPath,
@@ -63,6 +69,7 @@ test("Mirror renders progressively with real Whisper", async ({ page, context })
   await enableCaptions(page);
   await expect(page.getByRole("slider", { name: "Frame rate", exact: true })).toHaveValue("60");
   await expect(page.getByText("Listening", { exact: true })).toBeVisible({ timeout: 45000 });
+  await expect.poll(() => whisperLogs.join("\n")).toContain("whisper_model_load");
   await page.getByRole("button", { name: "Upload file", exact: true }).click();
   await page.getByLabel("Choose media file").setInputFiles(lighthouse);
 

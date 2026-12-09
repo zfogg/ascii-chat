@@ -1,5 +1,6 @@
 #include <ascii-chat/audio/captions/stream.h>
 #include <ascii-chat/audio/captions/whisper.h>
+#include <ascii-chat/log/log.h>
 #include <emscripten/emscripten.h>
 #include <string.h>
 #include <whisper.h>
@@ -65,7 +66,11 @@ EMSCRIPTEN_KEEPALIVE int caption_begin(void *weights, size_t size,
       strlen(selected_language) >= sizeof(language))
     return -1;
   threads = thread_count < 1 ? 1 : thread_count > 3 ? 3 : thread_count;
-  caption_whisper_suppress_console_logging();
+  static bool logging_initialized;
+  if (!logging_initialized) {
+    log_init(NULL, DEFAULT_LOG_LEVEL, false, false);
+    logging_initialized = true;
+  }
   const char *recognized = strcmp(selected_language, "auto") != 0 &&
                                    whisper_lang_id(selected_language) >= 0
                                ? selected_language

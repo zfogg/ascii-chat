@@ -16,6 +16,9 @@
  * Supply a local ggml model with `--caption-model` for offline use or a
  * different model. Set `ASCII_CHAT_CAPTION_CACHE_DIR` to select a model cache.
  * Use `--caption-language` to override automatic language recognition.
+ * Whisper diagnostics use the ordinary log level and destinations, including
+ * `--log-file`. The logger applies the same terminal output rules as for other
+ * diagnostics during rendering and interactive screens.
  *
  * ```sh
  * ascii-chat mirror --file speech.mp4 --caption-model model.bin --captions --no-audio-playback
