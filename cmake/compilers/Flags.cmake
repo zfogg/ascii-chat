@@ -455,7 +455,7 @@ function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA
       # RelWithDebInfo: Keep debug symbols but still optimize
       target_compile_options(asciichat-project-options INTERFACE -g)
       message(STATUS "Release build with debug info: keeping debug symbols")
-    else()
+    elseif(NOT PLATFORM_IOS)
       # Release: No debug info
       target_compile_options(asciichat-project-options INTERFACE -g0)
     endif()
