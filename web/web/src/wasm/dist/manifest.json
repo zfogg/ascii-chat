@@ -1,5 +1,5 @@
 {
-  "sourceHash": "66927ef76556fba2450751fb52e2f22cb9c48516c60a28f32b14d242a7222126",
+  "sourceHash": "4c5e7d26283e1fc6e01d2a81104898fd275be3cb27cbcb0833990588ccde269f",
   "capabilities": {
     "mirror": {
       "module": "mirror",
@@ -50,13 +50,13 @@
     }
   },
   "files": {
-    "mirror.js": "d49c6832b700359e74d9cb9597be1aa352fd6a4ce124cf2aed8ff0ffa537d40a",
-    "mirror.wasm": "5fe7fa3db9454605af91066e2901acd897fc8090a1253d59f328c86c28eb6032",
-    "client.js": "83a53c9d72ce866a2fbf1f3c50d94be56d0f8b0ed817c362cde17036d381b4d9",
-    "client.wasm": "f8d6910264ace3e4696a90a2f66d1727c6c89c51d04e8b1c0699eb9894b58519"
+    "mirror.js": "d5fa3b101e3f6853b739077e47a306754df1cc7e3baee0768f14c15dbd29faa2",
+    "mirror.wasm": "e9a7eb331551d5fed2478f9d4516344a33b32ef07fe4ac2ed1db814c8cb70b27",
+    "client.js": "2d9a5622e72281f154aaa581dc6f8187cf48f9e9f65aebdc5d125579754b20c1",
+    "client.wasm": "fbfdb73fa5e6d3dfe9721746003a85f50e75cf5ac5d6dae1cfe6f0a5037bfd33"
   },
   "types": {
-    "mirror-bindings.d.ts": "d4cd76e70b93a28f468ee8dcc9d5c67fbc83ecbd25fadff138fda43d23fab7a1",
-    "client-bindings.d.ts": "169ee292228f0545a74a509a9558ef492e27b12e31a8c5407f8927abe685a36e"
+    "mirror-bindings.d.ts": "2c8d374af260ae815a17fed0c124d30c649d52dd7e17b6204050912e3c7036d0",
+    "client-bindings.d.ts": "6421c4a04de5b5db178a2d854e69983c092c0f3ba22f9612d30d12f523540a84"
   }
 }
