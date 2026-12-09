@@ -23,6 +23,13 @@ const typeOutput = resolve(repo, "web/packages/ascii-chat/src/wasm/generated");
 const types = ["mirror-bindings.d.ts", "client-bindings.d.ts"];
 const removedFiles = ["face-follow.js", "face-follow.wasm"];
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const requiredCaptionExports = [
+  "_caption_begin",
+  "_caption_feed",
+  "_caption_finish",
+  "_caption_reset",
+  "_caption_text",
+];
 const requiredExports = {
   mirror: ["AsciiRendererBinding", "MirrorFrameBinding"],
   client: [
@@ -33,7 +40,15 @@ const requiredExports = {
     "AudioSessionBinding",
   ],
 };
+function validateCaptionExports(kind, source) {
+  for (const name of requiredCaptionExports) {
+    if (!source.includes(name)) {
+      throw new Error(`WASM ${kind} artifact does not export ${name}`);
+    }
+  }
+}
 function validateArtifactExports(kind, artifact, declaration) {
+  validateCaptionExports(kind, readFileSync(artifact, "utf8"));
   const source = readFileSync(declaration ?? artifact, "utf8");
   for (const name of requiredExports[kind]) {
     if (!source.includes(name)) {
@@ -181,7 +196,7 @@ function sourceHash() {
         continue;
       }
       if (entry.isDirectory()) walk(path);
-      else if (/\.(c|cpp|h|cmake|txt|in)$/.test(entry.name)) {
+      else if (/\.(c|cpp|h|cmake|txt|in|inc)$/.test(entry.name)) {
         digest.update(relative(repo, path).replaceAll("\\", "/"));
         digest.update(readFileSync(path, "utf8").replaceAll("\r\n", "\n"));
       }
@@ -227,6 +242,9 @@ function verifyPrebuilt(manifest, readArtifact) {
       throw new Error(`WASM artifact mismatch: ${file}`);
     }
   }
+  for (const kind of ["mirror", "client"]) {
+    validateCaptionExports(kind, readArtifact(`${kind}.js`).toString("utf8"));
+  }
   for (const file of types) {
     if (
       manifest.types?.[file] !== hash(readFileSync(resolve(typeOutput, file)))
@@ -236,10 +254,12 @@ function verifyPrebuilt(manifest, readArtifact) {
   }
 }
 
-if (
-  mode === "--download-release"
-  || (mode === "--prepare" && process.env.VERCEL === "1" && !process.env.ASCII_CHAT_WASM_ARTIFACT_DIR)
-) {
+// A preview must use the artifacts from the branch it is building. The
+// published release remains a fallback for checkouts without a bundle.
+const preparingOnVercel = mode === "--prepare" && process.env.VERCEL === "1"
+  && !process.env.ASCII_CHAT_WASM_ARTIFACT_DIR;
+const useCheckedInBundle = preparingOnVercel && existsSync(manifestPath);
+if (mode === "--download-release" || (preparingOnVercel && !useCheckedInBundle)) {
   async function download(file) {
     const response = await globalThis.fetch(`${releaseBase}/ascii-chat-web-${file}`, {
       signal: globalThis.AbortSignal.timeout(60_000),
@@ -248,19 +268,21 @@ if (
     return Buffer.from(await response.arrayBuffer());
   }
   const manifest = await download("manifest.json");
+  const metadata = JSON.parse(manifest.toString("utf8"));
   const artifacts = new Map(await Promise.all(files.map(async (file) => [file, await download(file)])));
-  verifyPrebuilt(JSON.parse(manifest.toString("utf8")), (file) => artifacts.get(file));
+  verifyPrebuilt(metadata, (file) => artifacts.get(file));
   mkdirSync(output, { recursive: true });
   for (const [file, bytes] of artifacts) writeFileSync(resolve(output, file), bytes);
   writeFileSync(manifestPath, manifest);
 } else if (
   !stagingRelease
-  && (process.env.ASCII_CHAT_WASM_USE_PREBUILT === "1" || mode === "--publish-only")
+  && (process.env.ASCII_CHAT_WASM_USE_PREBUILT === "1" || mode === "--publish-only" || useCheckedInBundle)
 ) {
   if (!existsSync(manifestPath)) {
     throw new Error("Prebuilt WASM requires a manifest from a successful WASM build.");
   }
-  verifyPrebuilt(JSON.parse(readFileSync(manifestPath, "utf8")), (file) => readFileSync(resolve(output, file)));
+  const metadata = JSON.parse(readFileSync(manifestPath, "utf8"));
+  verifyPrebuilt(metadata, (file) => readFileSync(resolve(output, file)));
 } else {
   const artifactDirectory = stagingRelease ? releaseBuild : process.env.ASCII_CHAT_WASM_ARTIFACT_DIR;
   const build = resolve(repo, process.env.ASCII_CHAT_WASM_BUILD_DIR || "build");
@@ -330,7 +352,7 @@ if (
             codecs: ["raw", "h264", "hevc", "opus"],
             transports: ["webrtc", "webtransport", "websocket"],
             rendererModes: ["luminance", "glyph"],
-            features: { stabilization: true, renderer: true, opus: true },
+            features: { stabilization: true, renderer: true, opus: true, captions: true },
           },
           client: {
             module: "client",
@@ -338,7 +360,7 @@ if (
             codecs: ["raw", "h264", "hevc", "opus"],
             transports: ["webrtc", "webtransport", "websocket"],
             rendererModes: [],
-            features: { stabilization: false, renderer: false, opus: true },
+            features: { stabilization: false, renderer: false, opus: true, captions: true },
           },
         },
         files: Object.fromEntries(

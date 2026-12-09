@@ -148,6 +148,7 @@ export class AudioPipeline {
     }
   }
   private codec: OpusEncoder | null = null;
+  private remoteCaptionTap: ((samples: Float32Array, channels: number, rate: number) => void) | null = null;
   private playback: AudioWorkletNode | null = null;
   private playbackInit: Promise<void> | null = null;
   private playAt = 0;
@@ -237,11 +238,30 @@ export class AudioPipeline {
     }
     await this.playbackInit;
     if (this.context !== playbackContext) return;
-    if (!this.codec && !this.options.localOnly) {
-      const module = getClientModule();
-      if (!module) throw new Error("Connect before enabling audio");
-      this.codec = new OpusEncoder({ sampleRate: 48000, channelCount: 2 });
-      await this.codec.init(module);
+    if (!this.options.localOnly) await this.initializeCodec();
+  }
+  private async initializeCodec(): Promise<void> {
+    if (this.codec) return;
+    const module = getClientModule();
+    if (!module) throw new Error("Connect before enabling audio");
+    const codec = new OpusEncoder({ sampleRate: 48000, channelCount: 2 });
+    this.codec = codec;
+    try {
+      await codec.init(module);
+    } catch (error) {
+      if (this.codec === codec) this.codec = null;
+      throw error;
+    }
+  }
+  async setRemoteCaptionTap(tap: AudioPipeline["remoteCaptionTap"]): Promise<void> {
+    this.remoteCaptionTap = tap;
+    if (tap) {
+      try {
+        await this.initializeCodec();
+      } catch (error) {
+        if (this.remoteCaptionTap === tap) this.remoteCaptionTap = null;
+        throw error;
+      }
     }
   }
   get captureActive(): boolean {
@@ -617,14 +637,8 @@ export class AudioPipeline {
     await operation;
   }
   playPacket(type: number, payload: Uint8Array): void {
-    if (
-      (!this.playbackEnabled && !this.recording)
-      || !this.context
-      || !this.codec
-      || this.context.state !== "running"
-    ) {
-      return;
-    }
+    const monitoring = (this.playbackEnabled || this.recording) && this.context?.state === "running";
+    if ((!monitoring && !this.remoteCaptionTap) || !this.codec) return;
     const view = new DataView(
       payload.buffer,
       payload.byteOffset,
@@ -690,7 +704,9 @@ export class AudioPipeline {
     sampleRate: number,
     channels: number,
   ): void {
-    const context = this.context!;
+    this.remoteCaptionTap?.(samples, channels, sampleRate);
+    const context = this.context;
+    if ((!this.playbackEnabled && !this.recording) || context?.state !== "running") return;
     this.options.onPlaybackSamples?.(monoSamples(samples, channels));
     if (this.playback && sampleRate === context.sampleRate) {
       this.playbackLevel = Math.sqrt(
@@ -753,6 +769,7 @@ export class AudioPipeline {
     });
   }
   close(): void {
+    this.remoteCaptionTap = null;
     this.stopRecording();
     this.closed = true;
     this.playbackEnabled = false;

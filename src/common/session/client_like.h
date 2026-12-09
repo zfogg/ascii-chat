@@ -237,6 +237,9 @@ typedef struct session_client_like_config {
    */
   session_keyboard_handler_fn keyboard_handler;
 
+  /** Optional live caption demand used by mirror audio capture. */
+  bool (*captions_enabled)(void);
+
   /* ================================================================ */
   /* Terminal Behavior                                                  */
   /* ================================================================ */

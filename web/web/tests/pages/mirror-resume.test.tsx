@@ -165,6 +165,7 @@ vi.mock("../../src/hooks/useMirrorWebcam", () => ({
 vi.mock("../../src/hooks/useMirrorFile", () => ({
   useMirrorFile: ({ stopWebcam }: { stopWebcam: () => void }) => ({
     kind: backend.file ? "video" : null,
+    subtitles: [],
     loading: backend.loading,
     setSuspended: backend.suspended,
     stop: stopWebcam,
@@ -172,13 +173,18 @@ vi.mock("../../src/hooks/useMirrorFile", () => ({
 }));
 beforeEach(() => {
   vi.clearAllMocks();
+  const tracks = Object.assign(new EventTarget(), { length: 0, getTrackById: () => null });
+  vi.spyOn(HTMLMediaElement.prototype, "textTracks", "get").mockReturnValue(tracks as unknown as TextTrackList);
   backend.ready = false;
   backend.file = false;
   backend.loading = false;
   backend.cameraReady = null;
   history.replaceState({}, "", "/mirror");
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 test("refresh resumes once after WASM and dimensions are ready, and Stop clears intent", async () => {
   history.replaceState({}, "", "/mirror?playing=true");

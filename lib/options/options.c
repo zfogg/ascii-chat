@@ -2052,6 +2052,8 @@ static asciichat_error_t validate_custom_palette(options_t *opts) {
   return ASCIICHAT_OK;
 }
 
+#ifndef __EMSCRIPTEN__
+// Browser sessions receive credentials through the session bindings.
 static asciichat_error_t resolve_sensitive_options(options_t *opts) {
   struct {
     char *value;
@@ -2073,16 +2075,13 @@ static asciichat_error_t resolve_sensitive_options(options_t *opts) {
     if (result != ASCIICHAT_OK)
       return result;
   }
-#ifndef __EMSCRIPTEN__
   return tls_validate_credentials(
       opts->tls_cert[0] ? opts->tls_cert : NULL,
       opts->tls_key[0] ? opts->tls_key : NULL,
       opts->tls_key_password[0] ? opts->tls_key_password : NULL,
       opts->tls_ca_file[0] ? opts->tls_ca_file : NULL);
-#else
-  return ASCIICHAT_OK;
-#endif
 }
+#endif
 
 static asciichat_error_t validate_encryption_key(options_t *opts) {
   crypto_policy_t policy = {
@@ -2100,6 +2099,7 @@ static asciichat_error_t validate_encryption_key(options_t *opts) {
   if (result != ASCIICHAT_OK)
     return result;
 
+#ifndef __EMSCRIPTEN__
   const size_t count = opts->num_identity_keys ? opts->num_identity_keys
                                                : (opts->encrypt_key[0] != '\0');
   for (size_t i = 0; i < count; ++i) {
@@ -2107,17 +2107,14 @@ static asciichat_error_t validate_encryption_key(options_t *opts) {
         opts->num_identity_keys ? opts->identity_keys[i] : opts->encrypt_key;
     if (is_remote_key_path(key) && strncmp(key, "gpg:", 4) != 0)
       continue;
-#ifndef __EMSCRIPTEN__
     result = (opts->detected_mode == MODE_DISCOVERY_SERVICE ||
               opts->detected_mode == MODE_DISCOVERY)
                  ? acds_identity_validate(key)
                  : validate_private_key_input(key);
-#else
-    result = validate_private_key_input(key);
-#endif
     if (result != ASCIICHAT_OK)
       return result;
   }
+#endif
   return ASCIICHAT_OK;
 }
 
@@ -2688,9 +2685,11 @@ asciichat_error_t options_init(int argc, char **argv) {
   if (result != ASCIICHAT_OK) {
     goto cleanup;
   }
+#ifndef __EMSCRIPTEN__
   result = resolve_sensitive_options(&opts);
   if (result != ASCIICHAT_OK)
     goto cleanup;
+#endif
   result = collect_server_identity_keys(&opts, detected_mode, argc, argv);
   if (result != ASCIICHAT_OK)
     goto cleanup;

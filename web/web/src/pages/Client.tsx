@@ -59,6 +59,7 @@ import {
 } from "ascii-chat/wasm";
 import type { AsciiRendererHandle, BinarySettingsConfig } from "../components";
 import { AsciiCanvas, AsciiChatWebHead, BinarySettings, ModeHeader, PageLayout } from "../components";
+import { CaptionControls } from "../components/CaptionControls";
 import { HelpLabel } from "../components/HelpLabel";
 import { LOCKED_SETTINGS_HELP } from "../components/lockedSettings";
 import { SecuritySetupModal } from "../components/SecuritySetupModal";
@@ -70,6 +71,7 @@ import {
   useRenderLoop,
   useWebcamStream,
 } from "../hooks";
+import { useCaptions } from "../hooks/useCaptions";
 import { AsciiChatMode, DEFAULT_SETTINGS } from "../utils";
 import type { CryptoSettings, VerificationKeyTarget } from "../utils/cryptoSettings";
 import {
@@ -230,6 +232,7 @@ export function ClientPage({
   const [connecting, setConnecting] = useState(requestedConnection);
   const settingsRef = useRef<BinarySettingsConfig>(DEFAULT_SETTINGS);
   const audioStreamStartedRef = useRef(false);
+  const captions = useCaptions("client");
   const mediaAudio = useMediaAudio(() => ({
     onError: (error) => {
       setError(error.message);
@@ -1310,6 +1313,26 @@ export function ClientPage({
   const disabledSettingsHelp = settingsDisabled
     ? LOCKED_SETTINGS_HELP
     : undefined;
+  const { enabled: captionsEnabled, push: pushCaptionAudio, restart: restartCaptions, fail: failCaptions } = captions;
+  useEffect(() => {
+    if (!captionsEnabled || connectionState !== ConnectionState.CONNECTED) return;
+    const pipeline = ensureAudio();
+    let active = true;
+    void pipeline.setRemoteCaptionTap(pushCaptionAudio).then(() => {
+      if (!active || audioStreamStartedRef.current) return;
+      const client = clientRef.current;
+      if (!client) throw new Error("Connect before enabling live captions");
+      client.sendPacket(PacketType.STREAM_START, buildStreamStartPacket(true));
+      audioStreamStartedRef.current = true;
+    }).catch((error: unknown) => {
+      if (active) failCaptions(error instanceof Error ? error.message : String(error));
+    });
+    return () => {
+      active = false;
+      void pipeline.setRemoteCaptionTap(null);
+      restartCaptions();
+    };
+  }, [captionsEnabled, connectionState, ensureAudio, pushCaptionAudio, restartCaptions, failCaptions, clientRef]);
   const audioControls = connectionState === ConnectionState.CONNECTED
     ? (
       <>
@@ -1351,6 +1374,7 @@ export function ClientPage({
       <video ref={fileVideoRef} playsInline style={{ display: "none" }} />
       <canvas ref={fileCanvasRef} style={{ display: "none" }} />
       <PageLayout
+        captions={<CaptionControls {...captions} available={connectionState === ConnectionState.CONNECTED} />}
         loading={rendererRequested && !rendererReady}
         loadingError={rendererError}
         videoRef={videoRef}
@@ -1368,6 +1392,7 @@ export function ClientPage({
                 )}
                 <BinarySettings
                   cameraFps={cameraFps}
+                  captions={captions}
                   separateCameraFps
                   config={settings}
                   onChange={setSettings}

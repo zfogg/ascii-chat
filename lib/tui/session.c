@@ -230,6 +230,21 @@ uint64_t ui_session_next_frame_ns(const ui_session_t *s) {
                                    : UINT64_MAX;
 }
 
+void ui_session_draw_help_logo(frame_buffer_t *output, terminal_size_t size,
+                               int help_rows, double animation_seconds) {
+  const int top = (size.rows - help_rows) / 2;
+  const terminal_color_mode_t mode = GET_OPTION(color_mode);
+  bool colors =
+      mode != TERM_COLOR_NONE && GET_OPTION(color) != COLOR_SETTING_FALSE &&
+      !GET_OPTION(strip_ansi) &&
+      (mode != TERM_COLOR_AUTO ||
+       detect_terminal_capabilities(options_terminal_settings()).color_level !=
+           TERM_COLOR_NONE);
+  frame_buffer_printf(output, "\033[%d;1H", top + 2);
+  invitation_render_logo(output, size.cols, (int)(animation_seconds * 60),
+                         colors, false);
+}
+
 const char *ui_session_render(ui_session_t *s, const ui_session_view_t *view,
                               uint64_t now_ns) {
   if (!s || !view)
@@ -284,20 +299,9 @@ const char *ui_session_render(ui_session_t *s, const ui_session_view_t *view,
     // and cached visibility becomes stale when another screen shows the cursor.
     if (view->screen == UI_SCREEN_MEDIA)
       frame_buffer_append(s->frame, "\033[?25l", 6);
-    if (view->screen == UI_SCREEN_HELP) {
-      int top = (s->size.rows - view->minimum.rows) / 2;
-      terminal_color_mode_t mode = GET_OPTION(color_mode);
-      bool colors = mode != TERM_COLOR_NONE &&
-                    GET_OPTION(color) != COLOR_SETTING_FALSE &&
-                    !GET_OPTION(strip_ansi) &&
-                    (mode != TERM_COLOR_AUTO ||
-                     detect_terminal_capabilities(options_terminal_settings())
-                             .color_level != TERM_COLOR_NONE);
-      frame_buffer_printf(s->frame, "\033[%d;1H", top + 2);
-      invitation_render_logo(s->frame, s->size.cols,
-                             (int)(s->splash.animation.seconds * 60), colors,
-                             false);
-    }
+    if (view->screen == UI_SCREEN_HELP && !view->host_draws_help_logo)
+      ui_session_draw_help_logo(s->frame, s->size, view->minimum.rows,
+                                s->splash.animation.seconds);
     view->draw(s->frame, s->size, &s->splash.animation, view->context);
   }
   frame_buffer_append(s->frame, "\0", 1);

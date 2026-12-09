@@ -909,6 +909,99 @@ class MediaExtractor(unittest.TestCase):
             result.returncode, 0, result.stderr.decode(errors="replace")[-4000:]
         )
 
+    @pytest.mark.terminal
+    def test_mirror_prefers_extracted_authored_subtitles(self):
+        """Display authored cues through the native mirror playback path."""
+        ffmpeg = shutil.which("ffmpeg")
+        if not ffmpeg:
+            self.skipTest("ffmpeg is required to generate the video fixture")
+        media = self.root / "caption-video.mp4"
+        subprocess.run(
+            [
+                ffmpeg,
+                "-v",
+                "error",
+                "-loop",
+                "1",
+                "-i",
+                str(self.root / "video.ppm"),
+                "-t",
+                "6",
+                "-c:v",
+                "mpeg4",
+                "-pix_fmt",
+                "yuv420p",
+                "-movflags",
+                "+faststart",
+                str(media),
+            ],
+            check=True,
+            timeout=15,
+        )
+        (self.root / "captions.vtt").write_text(
+            "WEBVTT\n\n00:00:00.500 --> 00:00:01.800\nBONJOUR DU SITE\n\n"
+            "00:00:03.300 --> 00:00:05.500\nAU REVOIR DU SITE\n",
+            encoding="utf-8",
+        )
+        env = dict(
+            self.env,
+            FAKE_YTDLP_MODE="combined",
+            FAKE_YTDLP_VIDEO=self.base + "/" + media.name,
+            FAKE_YTDLP_SUBTITLE=self.base + "/captions.vtt",
+        )
+        term = Terminal(
+            cli_command(
+                self.binary,
+                "mirror",
+                self.base + "/watch",
+                "--captions",
+                "--caption-language",
+                "fr",
+                "--caption-model",
+                str(self.root / "unavailable.bin"),
+                "--no-audio-playback",
+            ),
+            rows=24,
+            cols=100,
+            terminal_replies=True,
+            environment=env,
+        )
+        try:
+            term.expect(
+                lambda text: "BONJOUR DU SITE" in text, "first authored cue", timeout=15
+            )
+            term.expect(
+                lambda text: "BONJOUR DU SITE" not in text,
+                "first cue expires",
+                timeout=4,
+            )
+            term.expect(
+                lambda text: "AU REVOIR DU SITE" in text,
+                "second authored cue",
+                timeout=5,
+            )
+        finally:
+            if term.process.isalive():
+                term.interrupt()
+
+        args = self.trace.read_text().splitlines()
+        self.assertIn("--write-subs", args)
+        self.assertIn("--no-write-auto-subs", args)
+        self.assertIn("fr([-_].*)?", args)
+        subtitle_headers = [
+            headers
+            for path, headers in zip(self.requests, self.request_headers)
+            if path == "/captions.vtt"
+        ]
+        self.assertTrue(subtitle_headers)
+        self.assertTrue(
+            all(
+                headers.get("X-Test") == "subtitle-fixture"
+                for headers in subtitle_headers
+            ),
+            subtitle_headers,
+        )
+
     def test_separate_audio_produces_samples(self):
         """Decode audio from a separate extracted stream."""
         env = dict(self.env, FAKE_YTDLP_MODE="split")

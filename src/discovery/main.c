@@ -254,6 +254,7 @@ static asciichat_error_t discovery_play_samples(const float *samples,
   discovery_video_receiver_t *receiver = context;
   if (!receiver->audio)
     return ASCIICHAT_OK;
+  app_caption_audio(samples, count);
   size_t observed_count = count;
   double energy = 0;
   if (GET_OPTION(test_audio))

@@ -246,7 +246,7 @@ async function ClientModule(moduleArg = {}) {
     HEAPU16 = new Uint16Array(b);
     HEAP32 = new Int32Array(b);
     HEAPU32 = new Uint32Array(b);
-    HEAPF32 = new Float32Array(b);
+    Module["HEAPF32"] = HEAPF32 = new Float32Array(b);
     HEAPF64 = new Float64Array(b);
     HEAP64 = new BigInt64Array(b);
     HEAPU64 = new BigUint64Array(b);
@@ -800,7 +800,7 @@ async function ClientModule(moduleArg = {}) {
   var UTF8ToString_cache = {};
   var UTF8ToString = (ptr, maxBytesToRead, ignoreNul) => {
     assert(typeof ptr === "number", `UTF8ToString expects a number (got ${typeof ptr})`);
-    var useCache = maxBytesToRead == null && ptr >= 1024 && ptr < 1704401;
+    var useCache = maxBytesToRead == null && ptr >= 1024 && ptr < 1841297;
     if (useCache) {
       var rtn = UTF8ToString_cache[ptr];
       if (rtn != null) return rtn;
@@ -873,6 +873,29 @@ async function ClientModule(moduleArg = {}) {
     info.init(type, destructor);
     uncaughtExceptionCount++;
     __Unwind_RaiseException();
+  };
+  function pthreadCreateProxied(pthread_ptr, attr, startRoutine, arg) {
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(2, 0, 1, pthread_ptr, attr, startRoutine, arg);
+    return ___pthread_create_js(pthread_ptr, attr, startRoutine, arg);
+  }
+  var _emscripten_has_threading_support = () => !!globalThis.SharedArrayBuffer;
+  var ___pthread_create_js = (pthread_ptr, attr, startRoutine, arg) => {
+    if (!_emscripten_has_threading_support()) {
+      dbg("pthread_create: environment does not support SharedArrayBuffer, pthreads are not available");
+      return 6;
+    }
+    var transferList = [];
+    if (ENVIRONMENT_IS_PTHREAD && (!transferList.length || 0)) {
+      return pthreadCreateProxied(pthread_ptr, attr, startRoutine, arg);
+    }
+    if (0) return 0;
+    var threadParams = { startRoutine, pthread_ptr, arg, transferList };
+    if (ENVIRONMENT_IS_PTHREAD) {
+      threadParams.cmd = 5;
+      postMessage(threadParams, transferList);
+      return 0;
+    }
+    return spawnThread(threadParams);
   };
   const EBADF = 8;
   const EFBIG = 22;
@@ -2822,7 +2845,7 @@ async function ClientModule(moduleArg = {}) {
     },
   };
   function ___syscall_dup(fd) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(2, 0, 1, fd);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(3, 0, 1, fd);
     try {
       var old = SYSCALLS.getStreamFromFD(fd);
       return FS.dupStream(old).fd;
@@ -2833,7 +2856,7 @@ async function ClientModule(moduleArg = {}) {
   }
   const O_CLOEXEC = 524288;
   function ___syscall_dup3(fd, newfd, flags) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(3, 0, 1, fd, newfd, flags);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(4, 0, 1, fd, newfd, flags);
     try {
       if (fd === newfd) return -EINVAL;
       if (flags & ~O_CLOEXEC) return -EINVAL;
@@ -2870,7 +2893,7 @@ async function ClientModule(moduleArg = {}) {
     return ret;
   };
   function ___syscall_fcntl64(fd, cmd, varargs) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(4, 0, 1, fd, cmd, varargs);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(5, 0, 1, fd, cmd, varargs);
     SYSCALLS.varargs = varargs;
     try {
       var stream = SYSCALLS.getStreamFromFD(fd);
@@ -2907,7 +2930,7 @@ async function ClientModule(moduleArg = {}) {
     }
   }
   function ___syscall_fstat64(fd, buf) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(5, 0, 1, fd, buf);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(6, 0, 1, fd, buf);
     try {
       return SYSCALLS.writeStat(buf, FS.fstat(fd));
     } catch (e) {
@@ -2932,7 +2955,7 @@ async function ClientModule(moduleArg = {}) {
   const TIOCSPGRP = 21520;
   const TIOCSWINSZ = 21524;
   function ___syscall_ioctl(fd, op, varargs) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(6, 0, 1, fd, op, varargs);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(7, 0, 1, fd, op, varargs);
     SYSCALLS.varargs = varargs;
     try {
       var stream = SYSCALLS.getStreamFromFD(fd);
@@ -3009,7 +3032,7 @@ async function ClientModule(moduleArg = {}) {
     }
   }
   function ___syscall_lstat64(path, buf) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(7, 0, 1, path, buf);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(8, 0, 1, path, buf);
     try {
       path = SYSCALLS.getStr(path);
       return SYSCALLS.writeStat(buf, FS.lstat(path));
@@ -3022,7 +3045,7 @@ async function ClientModule(moduleArg = {}) {
   const AT_NO_AUTOMOUNT = 2048;
   const AT_SYMLINK_NOFOLLOW = 256;
   function ___syscall_newfstatat(dirfd, path, buf, flags) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(8, 0, 1, dirfd, path, buf, flags);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(9, 0, 1, dirfd, path, buf, flags);
     try {
       path = SYSCALLS.getStr(path);
       var nofollow = flags & AT_SYMLINK_NOFOLLOW;
@@ -3037,7 +3060,7 @@ async function ClientModule(moduleArg = {}) {
     }
   }
   function ___syscall_openat(dirfd, path, flags, varargs) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(9, 0, 1, dirfd, path, flags, varargs);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(10, 0, 1, dirfd, path, flags, varargs);
     SYSCALLS.varargs = varargs;
     try {
       path = SYSCALLS.getStr(path);
@@ -3051,7 +3074,7 @@ async function ClientModule(moduleArg = {}) {
     }
   }
   function ___syscall_stat64(path, buf) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(10, 0, 1, path, buf);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(11, 0, 1, path, buf);
     try {
       path = SYSCALLS.getStr(path);
       return SYSCALLS.writeStat(buf, FS.stat(path));
@@ -3062,7 +3085,7 @@ async function ClientModule(moduleArg = {}) {
   }
   const AT_REMOVEDIR = 512;
   function ___syscall_unlinkat(dirfd, path, flags) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(11, 0, 1, dirfd, path, flags);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(12, 0, 1, dirfd, path, flags);
     try {
       path = SYSCALLS.getStr(path);
       path = SYSCALLS.calculateAt(dirfd, path);
@@ -3079,7 +3102,7 @@ async function ClientModule(moduleArg = {}) {
   var AsciiToString_cache = {};
   var AsciiToString = ptr => {
     var origPtr = ptr;
-    var useCache = ptr >= 1024 && ptr < 1704401;
+    var useCache = ptr >= 1024 && ptr < 1841297;
     if (useCache) {
       var rtn = AsciiToString_cache[origPtr];
       if (rtn != null) return rtn;
@@ -4873,7 +4896,7 @@ async function ClientModule(moduleArg = {}) {
     return 0;
   }
   function __mmap_js(len, prot, flags, fd, offset, allocated, addr) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(12, 0, 1, len, prot, flags, fd, offset, allocated, addr);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(13, 0, 1, len, prot, flags, fd, offset, allocated, addr);
     offset = bigintToI53Checked(offset);
     try {
       assert(!isNaN(offset));
@@ -4889,7 +4912,7 @@ async function ClientModule(moduleArg = {}) {
     }
   }
   function __munmap_js(addr, len, prot, flags, fd, offset) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(13, 0, 1, addr, len, prot, flags, fd, offset);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(14, 0, 1, addr, len, prot, flags, fd, offset);
     offset = bigintToI53Checked(offset);
     try {
       var stream = SYSCALLS.getStreamFromFD(fd);
@@ -4999,7 +5022,7 @@ async function ClientModule(moduleArg = {}) {
     runtimeKeepalivePush();
     throw "unwind";
   };
-  var getHeapMax = () => 268435456;
+  var getHeapMax = () => 1073741824;
   var _emscripten_get_heap_max = () => getHeapMax();
   var _emscripten_num_logical_cores = () => navigator["hardwareConcurrency"];
   var growMemory = size => {
@@ -5057,7 +5080,7 @@ async function ClientModule(moduleArg = {}) {
     return getEnvStrings.strings;
   };
   function _environ_get(__environ, environ_buf) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(14, 0, 1, __environ, environ_buf);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(15, 0, 1, __environ, environ_buf);
     var bufSize = 0;
     var envp = 0;
     for (var string of getEnvStrings()) {
@@ -5069,7 +5092,7 @@ async function ClientModule(moduleArg = {}) {
     return 0;
   }
   function _environ_sizes_get(penviron_count, penviron_buf_size) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(15, 0, 1, penviron_count, penviron_buf_size);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(16, 0, 1, penviron_count, penviron_buf_size);
     var strings = getEnvStrings();
     (growMemViews(), HEAPU32)[penviron_count >> 2] = strings.length;
     var bufSize = 0;
@@ -5078,7 +5101,7 @@ async function ClientModule(moduleArg = {}) {
     return 0;
   }
   function _fd_close(fd) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(16, 0, 1, fd);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(17, 0, 1, fd);
     try {
       var stream = SYSCALLS.getStreamFromFD(fd);
       FS.close(stream);
@@ -5093,7 +5116,7 @@ async function ClientModule(moduleArg = {}) {
   const __WASI_FILETYPE_REGULAR_FILE = 4;
   const __WASI_FILETYPE_SYMBOLIC_LINK = 7;
   function _fd_fdstat_get(fd, pbuf) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(17, 0, 1, fd, pbuf);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(18, 0, 1, fd, pbuf);
     try {
       var stream = SYSCALLS.getStreamFromFD(fd);
       var type = stream.tty
@@ -5133,7 +5156,7 @@ async function ClientModule(moduleArg = {}) {
     return ret;
   };
   function _fd_read(fd, iov, iovcnt, pnum) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(18, 0, 1, fd, iov, iovcnt, pnum);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(19, 0, 1, fd, iov, iovcnt, pnum);
     try {
       var stream = SYSCALLS.getStreamFromFD(fd);
       var num = doReadv(stream, iov, iovcnt);
@@ -5145,7 +5168,7 @@ async function ClientModule(moduleArg = {}) {
     }
   }
   function _fd_seek(fd, offset, whence, newOffset) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(19, 0, 1, fd, offset, whence, newOffset);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(20, 0, 1, fd, offset, whence, newOffset);
     offset = bigintToI53Checked(offset);
     try {
       if (isNaN(offset)) return EFBIG;
@@ -5182,7 +5205,7 @@ async function ClientModule(moduleArg = {}) {
     return FS.write(stream, view, 0, total, offset);
   };
   function _fd_write(fd, iov, iovcnt, pnum) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(20, 0, 1, fd, iov, iovcnt, pnum);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(21, 0, 1, fd, iov, iovcnt, pnum);
     try {
       var stream = SYSCALLS.getStreamFromFD(fd);
       var num = doWritev(stream, iov, iovcnt);
@@ -5307,7 +5330,7 @@ async function ClientModule(moduleArg = {}) {
   (function() {
     if (ENVIRONMENT_IS_PTHREAD) return;
     assert(true, "INITIAL_MEMORY should be larger than STACK_SIZE, was 33554432! (STACK_SIZE=2097152)");
-    wasmMemory = new WebAssembly.Memory({ initial: 512, maximum: 4096, shared: true });
+    wasmMemory = new WebAssembly.Memory({ initial: 512, maximum: 16384, shared: true });
     updateMemoryViews();
   })();
   if (Module["noExitRuntime"]) noExitRuntime = Module["noExitRuntime"];
@@ -5382,6 +5405,8 @@ async function ClientModule(moduleArg = {}) {
     while (preInit.length > 0) preInit.shift()();
   }
   consumedModuleProp("preInit");
+  Module["UTF8ToString"] = UTF8ToString;
+  Module["stringToUTF8"] = stringToUTF8;
   Module["FS"] = FS;
   [
     "writeI53ToI64",
@@ -5572,7 +5597,6 @@ async function ClientModule(moduleArg = {}) {
     "HEAPU16",
     "HEAP32",
     "HEAPU32",
-    "HEAPF32",
     "HEAPF64",
     "HEAP64",
     "HEAPU64",
@@ -5621,9 +5645,7 @@ async function ClientModule(moduleArg = {}) {
     "PATH_FS",
     "UTF8Decoder",
     "UTF8ArrayToString",
-    "UTF8ToString",
     "stringToUTF8Array",
-    "stringToUTF8",
     "lengthBytesUTF8",
     "intArrayFromString",
     "AsciiToString",
@@ -5875,6 +5897,7 @@ async function ClientModule(moduleArg = {}) {
   var proxiedFunctionTable = [
     exitOnMainThread,
     _proc_exit,
+    pthreadCreateProxied,
     ___syscall_dup,
     ___syscall_dup3,
     ___syscall_fcntl64,
@@ -5896,8 +5919,8 @@ async function ClientModule(moduleArg = {}) {
     _fd_write,
   ];
   var ASM_CONSTS = {
-    1988030: () => Module.getRandomValue(),
-    1988066: () => {
+    2209450: () => Module.getRandomValue(),
+    2209486: () => {
       if (Module.getRandomValue === void 0) {
         try {
           var window_ = "object" === typeof window ? window : self;
@@ -5947,12 +5970,18 @@ async function ClientModule(moduleArg = {}) {
   var ___getTypeName = makeInvalidEarlyAccess("___getTypeName");
   var __embind_initialize_bindings = makeInvalidEarlyAccess("__embind_initialize_bindings");
   var _strerror = makeInvalidEarlyAccess("_strerror");
-  var _malloc = makeInvalidEarlyAccess("_malloc");
-  var _free = makeInvalidEarlyAccess("_free");
+  var _malloc = Module["_malloc"] = makeInvalidEarlyAccess("_malloc");
+  var _free = Module["_free"] = makeInvalidEarlyAccess("_free");
   var _fflush = makeInvalidEarlyAccess("_fflush");
   makeInvalidEarlyAccess("_htons");
   makeInvalidEarlyAccess("_ntohs");
   var _pthread_self = makeInvalidEarlyAccess("_pthread_self");
+  Module["_caption_reset"] = makeInvalidEarlyAccess("_caption_reset");
+  Module["_caption_close"] = makeInvalidEarlyAccess("_caption_close");
+  Module["_caption_begin"] = makeInvalidEarlyAccess("_caption_begin");
+  Module["_caption_feed"] = makeInvalidEarlyAccess("_caption_feed");
+  Module["_caption_finish"] = makeInvalidEarlyAccess("_caption_finish");
+  Module["_caption_text"] = makeInvalidEarlyAccess("_caption_text");
   makeInvalidEarlyAccess("__emscripten_tls_init");
   var _emscripten_builtin_memalign = makeInvalidEarlyAccess("_emscripten_builtin_memalign");
   var __emscripten_thread_init = makeInvalidEarlyAccess("__emscripten_thread_init");
@@ -5987,6 +6016,12 @@ async function ClientModule(moduleArg = {}) {
     assert(typeof wasmExports["htons"] !== "undefined", "missing Wasm export: htons");
     assert(typeof wasmExports["ntohs"] !== "undefined", "missing Wasm export: ntohs");
     assert(typeof wasmExports["pthread_self"] !== "undefined", "missing Wasm export: pthread_self");
+    assert(typeof wasmExports["caption_reset"] !== "undefined", "missing Wasm export: caption_reset");
+    assert(typeof wasmExports["caption_close"] !== "undefined", "missing Wasm export: caption_close");
+    assert(typeof wasmExports["caption_begin"] !== "undefined", "missing Wasm export: caption_begin");
+    assert(typeof wasmExports["caption_feed"] !== "undefined", "missing Wasm export: caption_feed");
+    assert(typeof wasmExports["caption_finish"] !== "undefined", "missing Wasm export: caption_finish");
+    assert(typeof wasmExports["caption_text"] !== "undefined", "missing Wasm export: caption_text");
     assert(typeof wasmExports["_emscripten_tls_init"] !== "undefined", "missing Wasm export: _emscripten_tls_init");
     assert(
       typeof wasmExports["emscripten_builtin_memalign"] !== "undefined",
@@ -6062,12 +6097,18 @@ async function ClientModule(moduleArg = {}) {
       0,
     );
     _strerror = createExportWrapper("strerror", wasmExports["strerror"], 1);
-    _malloc = createExportWrapper("malloc", wasmExports["malloc"], 1);
-    _free = createExportWrapper("free", wasmExports["free"], 1);
+    _malloc = Module["_malloc"] = createExportWrapper("malloc", wasmExports["malloc"], 1);
+    _free = Module["_free"] = createExportWrapper("free", wasmExports["free"], 1);
     _fflush = createExportWrapper("fflush", wasmExports["fflush"], 1);
     createExportWrapper("htons", wasmExports["htons"], 1);
     createExportWrapper("ntohs", wasmExports["ntohs"], 1);
     _pthread_self = wasmExports["pthread_self"];
+    Module["_caption_reset"] = createExportWrapper("caption_reset", wasmExports["caption_reset"], 0);
+    Module["_caption_close"] = createExportWrapper("caption_close", wasmExports["caption_close"], 0);
+    Module["_caption_begin"] = createExportWrapper("caption_begin", wasmExports["caption_begin"], 4);
+    Module["_caption_feed"] = createExportWrapper("caption_feed", wasmExports["caption_feed"], 3);
+    Module["_caption_finish"] = createExportWrapper("caption_finish", wasmExports["caption_finish"], 0);
+    Module["_caption_text"] = createExportWrapper("caption_text", wasmExports["caption_text"], 0);
     createExportWrapper("_emscripten_tls_init", wasmExports["_emscripten_tls_init"], 0);
     _emscripten_builtin_memalign = createExportWrapper(
       "emscripten_builtin_memalign",
@@ -6126,6 +6167,7 @@ async function ClientModule(moduleArg = {}) {
     wasmImports = {
       __assert_fail: ___assert_fail,
       __cxa_throw: ___cxa_throw,
+      __pthread_create_js: ___pthread_create_js,
       __syscall_dup: ___syscall_dup,
       __syscall_dup3: ___syscall_dup3,
       __syscall_fcntl64: ___syscall_fcntl64,

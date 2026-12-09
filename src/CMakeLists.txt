@@ -71,6 +71,23 @@ if(BUILD_EXECUTABLES)
   add_executable(ascii-chat ${APP_SRCS})
   asciichat_use_packet_dispatch(ascii-chat)
 
+  if(whisper_DIR)
+    find_package(whisper 1.9.6 CONFIG REQUIRED)
+  else()
+    include("${PROJECT_SOURCE_DIR}/cmake/deps/Whisper.cmake")
+    asciichat_add_bundled_whisper()
+  endif()
+  target_sources(
+    ascii-chat
+    PRIVATE
+      "${CMAKE_CURRENT_SOURCE_DIR}/captions.c"
+      "${CMAKE_CURRENT_SOURCE_DIR}/caption_model.c"
+      "${CMAKE_CURRENT_SOURCE_DIR}/caption_export.c"
+      "${PROJECT_SOURCE_DIR}/lib/audio/captions/whisper.c")
+  target_link_libraries(
+    ascii-chat
+    PRIVATE whisper asciichat-utf8proc asciichat-libuv)
+
   # Prefer the distribution ABI for system shared libraries at build/run time.
   # Homebrew may appear in the global prefix path, but its libuv can require a
   # newer glibc than the Ubuntu runner.

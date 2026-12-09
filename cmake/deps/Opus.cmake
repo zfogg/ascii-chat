@@ -53,9 +53,10 @@ if(EMSCRIPTEN OR PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
   if(NOT TARGET asciichat-opus)
     add_library(asciichat-opus INTERFACE)
     target_link_libraries(asciichat-opus INTERFACE Opus::opus)
+    get_target_property(_opus_source Opus::opus SOURCE_DIR)
     target_include_directories(
       asciichat-opus
-      INTERFACE "${asciichat_opus_SOURCE_DIR}/include")
+      INTERFACE "${_opus_source}/include")
   endif()
   return()
 endif()

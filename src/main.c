@@ -64,8 +64,10 @@
 #include <uv.h>
 #endif
 
-// Application callbacks for library integration
+#include "caption_export.h"
+#include "captions.h"
 #include <ascii-chat/app_callbacks.h>
+#include <libplatform/filesystem.h>
 
 // Keyboard help UI
 #include <ascii-chat/tui/keyboard_help.h>
@@ -1281,6 +1283,12 @@ static int run_application(int argc, char *argv[]) {
       .signal_exit = signal_exit,
       .platform_get_monotonic_time_us = platform_get_monotonic_time_us,
       .platform_sleep_ms = platform_sleep_ms,
+      .captions_submit = native_captions_submit,
+      .captions_finish = native_captions_finish,
+      .captions_reset = native_captions_reset,
+      .captions_media_text = native_captions_media_text,
+      .captions_toggle = native_captions_toggle,
+      .captions_snapshot = native_captions_snapshot,
   };
   app_callbacks_register(&app_callbacks);
 
@@ -1355,7 +1363,42 @@ static int run_application(int argc, char *argv[]) {
               asciichat_error_format(detail, otel_result));
     return otel_result;
   }
+  const bool burn_captions = opts->captions_enabled && opts->render_file[0];
+  const bool record_captions = burn_captions || opts->captions_file_enabled;
+  char caption_recording[OPTIONS_BUFF_SIZE];
+  SAFE_STRNCPY(caption_recording, opts->render_file, sizeof(caption_recording));
+  if (opts->detected_mode == MODE_CLIENT ||
+      opts->detected_mode == MODE_DISCOVERY ||
+      opts->detected_mode == MODE_MIRROR) {
+    // Mirror chooses authored subtitles before requesting a speech model.
+    const bool prepare_captions = opts->detected_mode != MODE_MIRROR;
+    if (!native_captions_init(opts->caption_model, opts->caption_language,
+                              opts->captions_enabled && !burn_captions,
+                              prepare_captions))
+      return SET_ERRNO(ERROR_INIT, "Could not prepare live captions");
+  }
+  if (record_captions) {
+    asciichat_error_t error = caption_export_start(
+        caption_recording,
+        opts->captions_file_enabled ? opts->captions_file : NULL, burn_captions,
+        opts->caption_model, opts->caption_language);
+    if (error != ASCIICHAT_OK) {
+      native_captions_destroy();
+      LOG_ERRNO_IF_SET("Cannot prepare subtitle recording");
+      return error;
+    }
+  }
   int exit_code = mode->entry_point();
+  native_captions_destroy();
+  if (record_captions) {
+    asciichat_error_t error = caption_export_close(
+        caption_recording, burn_captions && exit_code == ASCIICHAT_OK);
+    if (error != ASCIICHAT_OK) {
+      LOG_ERRNO_IF_SET("Cannot finish recording captions");
+      if (exit_code == ASCIICHAT_OK)
+        exit_code = error;
+    }
+  }
   asciichat_error_t requested_exit = errno_exit_code();
   if (requested_exit != ASCIICHAT_OK)
     exit_code = requested_exit;

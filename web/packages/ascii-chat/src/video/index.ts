@@ -12,7 +12,7 @@ export type { VideoUploadTarget } from "./VideoUploadTarget.js";
 export { probeVideoCodecs, supportedVideoEncoders } from "./capabilities.js";
 export { useVideoCodecs, useVideoSource } from "./useVideo.js";
 
-export { captureVisualizationAudio } from "../audio/visualizationCapture.js";
+export { captureVisualizationAudio, prepareVisualizationAudio } from "../audio/visualizationCapture.js";
 export * from "../testPattern.js";
 export { useCanvasCapture } from "./useCanvasCapture.js";
 export { useMirrorRenderLoop } from "./useMirrorRenderLoop.js";
