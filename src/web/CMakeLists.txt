@@ -911,6 +911,19 @@ target_sources(
     ${CMAKE_CURRENT_SOURCE_DIR}/common/opts.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/bindings/frame.cpp)
 
+# Embind requires C++17 even when a dependency defaults to an older standard.
+foreach(
+  _wasm_binding_target
+  IN
+  ITEMS
+  wasm-common
+  mirror-web
+  client-web
+  renderer-web
+  crypto-web)
+  target_compile_features(${_wasm_binding_target} PRIVATE cxx_std_17)
+endforeach()
+
 # The platform implementation is a static library; link it explicitly into
 # each Emscripten entry point so its object files are retained by wasm-ld.
 target_link_libraries(client-web PRIVATE ${ASCIICHAT_LIBPLATFORM_TARGET})
