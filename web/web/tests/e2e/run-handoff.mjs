@@ -199,6 +199,8 @@ async function scenario(kind) {
       String(base),
       "--websocket-port",
       String(base + 1),
+      "--database-password",
+      "FixtureOnly!7ChaCha",
       "--database",
       path.join(directory, `${kind}.db`),
       "--status-screen=false",

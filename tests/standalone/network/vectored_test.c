@@ -23,9 +23,9 @@ int main(int argc, char **argv) {
   for (size_t i = 0; i < sizeof(sizes) / sizeof(sizes[0]); ++i) {
     for (int encrypted = 0; encrypted < 2; ++encrypted) {
       if (!assembled_only)
-        roundtrip(sizes[i], encrypted != 0, 100, false);
+        roundtrip(sizes[i], encrypted != 0, 100, false, true);
       if (!vectored_only)
-        roundtrip(sizes[i], encrypted != 0, 100, true);
+        roundtrip(sizes[i], encrypted != 0, 100, true, true);
     }
   }
   socket_cleanup();

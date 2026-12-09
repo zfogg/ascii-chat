@@ -4,7 +4,7 @@
  * @brief OpenPGP packet signing and raw Ed25519 challenge signing.
  */
 
-#include "rnp_backend.h"
+#include "rnp.h"
 #include "signing_internal.h"
 
 #include <ascii-chat/crypto/gpg/agent.h>

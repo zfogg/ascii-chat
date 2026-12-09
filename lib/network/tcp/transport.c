@@ -48,6 +48,13 @@ typedef struct {
                       ///< may send packets)
 } tcp_transport_data_t;
 
+static void tcp_release_wire(socket_send_buffer_t *wire, bool from_pool) {
+  if (from_pool)
+    buffer_release(wire->data);
+  else
+    socket_send_buffer_free(wire);
+}
+
 static asciichat_error_t tcp_sendv(acip_transport_t *transport,
                                    const socket_buffer_t *buffers,
                                    size_t count) {
@@ -70,7 +77,8 @@ static asciichat_error_t tcp_sendv(acip_transport_t *transport,
   } else {
     size_t capacity = sizeof(packet_header_t) + plan.ciphertext_capacity;
     socket_send_buffer_t wire = {0};
-    if (tcp->zerocopy_disabled || plan.domain) {
+    const bool from_pool = tcp->zerocopy_disabled || plan.domain;
+    if (from_pool) {
       wire.data = buffer_alloc(plan.domain, capacity);
       wire.capacity = capacity;
       result = wire.data
@@ -90,7 +98,7 @@ static asciichat_error_t tcp_sendv(acip_transport_t *transport,
                             (uint8_t *)wire.data + sizeof(outer),
                             plan.ciphertext_capacity, &outer, &ciphertext_len);
     if (result != ASCIICHAT_OK) {
-      socket_send_buffer_free(&wire);
+      tcp_release_wire(&wire, from_pool);
       mutex_unlock(&tcp->send_mutex);
       return result;
     }
@@ -116,7 +124,7 @@ static asciichat_error_t tcp_sendv(acip_transport_t *transport,
         result = (asciichat_error_t)socket_sendv_all(tcp->sockfd, &slice, 1,
                                                      timeout - elapsed);
     }
-    socket_send_buffer_free(&wire);
+    tcp_release_wire(&wire, from_pool);
   }
   if (result != ASCIICHAT_OK) {
     tcp->is_connected = false;

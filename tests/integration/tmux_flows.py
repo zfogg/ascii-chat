@@ -127,6 +127,8 @@ def main():
             str(port()),
             "--websocket-port",
             str(port()),
+            "--database-password",
+            "FixtureOnly!7ChaCha",
             "--database",
             str(root / "acds.db"),
         ],

@@ -232,6 +232,8 @@ test("Discovery WebRTC test2 sustains 55+ FPS on a 1920x1080 canvas through TURN
         String(acdsTcpPort),
         "--websocket-port",
         String(acdsWsPort),
+        "--database-password",
+        "FixtureOnly!7ChaCha",
         "--database",
         path.join(root, "acds.sqlite"),
         "--stun-servers",

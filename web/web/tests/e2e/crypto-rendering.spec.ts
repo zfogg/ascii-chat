@@ -336,6 +336,8 @@ async function runCryptoRenderCase(
           String(acdsTcpPort),
           "--websocket-port",
           String(acdsWsPort),
+          "--database-password",
+          "FixtureOnly!7ChaCha",
           "--database",
           path.join(root, "acds.sqlite"),
           "--key",

@@ -53,6 +53,9 @@
 #pragma once
 
 #include <ascii-chat/network/platform.h>
+#ifdef _WIN32
+#include <stdlib.h>
+#endif
 #include <stdint.h>
 #ifdef _WIN32
 #include <stdlib.h>

@@ -245,6 +245,8 @@ def test_first_use_terminal(binary, tmp_path, terminal_factory):
             str(free_port()),
             "--websocket-port",
             str(free_port()),
+            "--database-password",
+            "FixtureOnly!7ChaCha",
             "--database",
             str(root / "discovery.db"),
             "--status-screen",

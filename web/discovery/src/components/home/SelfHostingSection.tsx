@@ -17,9 +17,21 @@ export default function SelfHostingSection() {
         </code>{" "}
         flag.
       </p>
+      <p className="leading-relaxed mb-4 text-base md:text-lg">
+        Persistent discovery databases use authenticated XChaCha20-Poly1305 encryption. Keep the password in a protected
+        file and back it up separately from the database. See the{" "}
+        <a
+          href="https://zfogg.github.io/ascii-chat/group__module__acds.html#acds_database_encryption"
+          className="text-blue-400 underline"
+        >
+          database setup and migration guide
+        </a>{" "}
+        before upgrading a plaintext database.
+      </p>
       <CodeBlock language="bash">
-        {`# Start your own ACDS server with SSH and GPG keys
+        {`# Start your own ACDS server with a protected database password file
 ascii-chat discovery-service 0.0.0.0 :: --port 27225 \\
+  --database-password-file /run/credentials/acds-db \\
   --key ~/.ssh/id_ed25519 \\
   --key gpg:YOUR_GPG_KEY_ID
 

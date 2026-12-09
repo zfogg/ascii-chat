@@ -60,7 +60,7 @@ export default function OpenSourceSection() {
               <strong className="text-purple-400">Audio:</strong> Opus codec, WebRTC AEC3 echo cancellation
             </li>
             <li>
-              <strong className="text-teal-400">Crypto:</strong> Ed25519, X25519, XSalsa20-Poly1305, Argon2
+              <strong className="text-teal-400">Crypto:</strong> Ed25519, X25519, XChaCha20-Poly1305, Argon2
             </li>
             <li>
               <strong className="text-pink-400">Network:</strong> TCP, NAT traversal, WebRTC ICE, ACDS

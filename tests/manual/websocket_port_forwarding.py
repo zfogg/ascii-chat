@@ -121,7 +121,12 @@ for index, mode in enumerate(["server", "discovery-service"]):
             "--status-screen=false",
         ]
         if mode == "discovery-service":
-            command += ["--database", str(Path(directory) / "acds.db")]
+            command += [
+                "--database-password",
+                "FixtureOnly!7ChaCha",
+                "--database",
+                str(Path(directory) / "acds.db"),
+            ]
         startup = subprocess.STARTUPINFO()
         startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
         startup.wShowWindow = 0

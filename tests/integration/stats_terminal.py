@@ -135,6 +135,8 @@ def main():
                 str(ap),
                 "--websocket-port",
                 str(free_port()),
+                "--database-password",
+                "FixtureOnly!7ChaCha",
                 "--database",
                 str(root / "sessions.db"),
                 "--status-screen=false",

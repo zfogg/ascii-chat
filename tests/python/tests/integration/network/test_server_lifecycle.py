@@ -3,7 +3,7 @@
 import contextlib
 import json
 import re
-import sqlite3
+from ascii_chat_tests.discovery_database import discovery_rows
 import time
 import urllib.request
 
@@ -94,6 +94,8 @@ def local_discovery_service(tmp_path, service_factory):
             str(acds_port),
             "--websocket-port",
             str(acds_ws),
+            "--database-password",
+            "FixtureOnly!7ChaCha",
             "--database",
             str(tmp_path / "acds.db"),
             "--status-screen=false",
@@ -118,7 +120,6 @@ def test_discovery_privacy_and_host_join(binary, tmp_path, service_factory, publ
         auth = (
             [
                 "--discovery-expose-ip",
-                "--webrtc",
                 "--turn-servers",
                 "turn:127.0.0.1:9",
                 "--turn-username",
@@ -131,24 +132,21 @@ def test_discovery_privacy_and_host_join(binary, tmp_path, service_factory, publ
         )
 
         def verify_and_stop_acds():
-            with contextlib.closing(sqlite3.connect(tmp_path / "acds.db")) as db:
-                rows = db.execute(
-                    "SELECT has_password, expose_ip_publicly FROM sessions"
-                ).fetchall()
-                assert rows == ([(0, 1)] if public else [(1, 0)])
-                deadline = time.monotonic() + 20
-                participants = db.execute(
-                    "SELECT COUNT(*) FROM participants"
-                ).fetchone()[0]
-                while participants == 0 and time.monotonic() < deadline:
-                    assert acds.process.poll() is None, (
-                        "Discovery service exited before the host joined"
-                    )
-                    time.sleep(0.05)
-                    participants = db.execute(
-                        "SELECT COUNT(*) FROM participants"
-                    ).fetchone()[0]
-                assert participants == 1
+            path = tmp_path / "acds.db"
+            rows = discovery_rows(
+                binary, path, "SELECT has_password, expose_ip_publicly FROM sessions"
+            )
+            assert rows == ([["0", "1"]] if public else [["1", "0"]])
+            deadline = time.monotonic() + 20
+            participants_sql = "SELECT COUNT(*) FROM participants"
+            participants = int(discovery_rows(binary, path, participants_sql)[0][0])
+            while participants == 0 and time.monotonic() < deadline:
+                assert acds.process.poll() is None, (
+                    "Discovery service exited before the host joined"
+                )
+                time.sleep(0.05)
+                participants = int(discovery_rows(binary, path, participants_sql)[0][0])
+            assert participants == 1
             # The receive thread needs the signaling peer closed before it joins.
             acds.stop()
 

@@ -1,1 +1,1 @@
-proto/v2.4.0
+proto/v3.0.0
