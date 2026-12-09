@@ -154,12 +154,17 @@ function(configure_compiler_post_project)
   # Use CMake's launcher interface for every native compiler family.  This
   # keeps ccache in the compile path without wrapping the compiler name and
   # lets each preset retain its native compiler/tool suite.
-  if(ASCIICHAT_CCACHE_EXECUTABLE)
-    if(NOT CMAKE_C_COMPILER_LAUNCHER)
+  if(ASCIICHAT_DISABLE_CCACHE)
+    unset(CMAKE_C_COMPILER_LAUNCHER)
+    unset(CMAKE_CXX_COMPILER_LAUNCHER)
+    unset(CMAKE_C_COMPILER_LAUNCHER CACHE)
+    unset(CMAKE_CXX_COMPILER_LAUNCHER CACHE)
+  elseif(ASCIICHAT_CCACHE_EXECUTABLE)
+    if(NOT DEFINED CMAKE_C_COMPILER_LAUNCHER)
       set(CMAKE_C_COMPILER_LAUNCHER "${ASCIICHAT_CCACHE_EXECUTABLE}"
           CACHE FILEPATH "C compiler cache launcher" FORCE)
     endif()
-    if(NOT CMAKE_CXX_COMPILER_LAUNCHER)
+    if(NOT DEFINED CMAKE_CXX_COMPILER_LAUNCHER)
       set(CMAKE_CXX_COMPILER_LAUNCHER "${ASCIICHAT_CCACHE_EXECUTABLE}"
           CACHE FILEPATH "C++ compiler cache launcher" FORCE)
     endif()
