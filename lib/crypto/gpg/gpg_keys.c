@@ -22,7 +22,7 @@
 #include <ascii-chat/util/string.h>
 #include <recast/defer.h>
 #if !defined(__EMSCRIPTEN__)
-#include "rnp_backend.h"
+#include "rnp.h"
 #include <rnp/rnp_err.h>
 #endif
 #include <sodium.h>

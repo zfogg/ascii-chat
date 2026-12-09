@@ -16,7 +16,7 @@
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
 #ifndef EMSCRIPTEN_BUILD
-#include "rnp_backend.h"
+#include "rnp.h"
 #endif
 #include <ascii-chat/crypto/gpg/openpgp.h>
 #include <ascii-chat/crypto/sha1.h>

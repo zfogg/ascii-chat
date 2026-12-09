@@ -1,4 +1,4 @@
-#include "rnp_backend.h"
+#include "rnp.h"
 
 #include <ascii-chat/crypto/gpg/openpgp.h>
 #include <ascii-chat/util/string.h>
