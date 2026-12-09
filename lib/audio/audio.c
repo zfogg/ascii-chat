@@ -1044,7 +1044,9 @@ audio_ring_buffer_create_internal(bool jitter_buffer_enabled) {
     return NULL;
   }
 
-  SAFE_MEMSET(rb->data, sizeof(rb->data), 0, sizeof(rb->data));
+  // Debug atomic stores inspect both the previous value and tracking fields.
+  // buffer_alloc may return reused, uninitialized storage.
+  SAFE_MEMSET(rb, rb_size, 0, rb_size);
   atomic_store_u64(&rb->write_index, 0);
   atomic_store_u64(&rb->read_index, 0);
   atomic_store_bool(&rb->discard_pending, false);
