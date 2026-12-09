@@ -61,7 +61,9 @@ endif()
 
 target_compile_options(
   ascii-chat-ios-app
-  PRIVATE "$<$<COMPILE_LANGUAGE:Swift>:-parse-as-library>")
+  PRIVATE
+    "$<$<COMPILE_LANGUAGE:Swift>:-parse-as-library>"
+    "$<$<AND:$<COMPILE_LANGUAGE:Swift>,$<CONFIG:Release>>:-whole-module-optimization>")
 
 target_link_libraries(
   ascii-chat-ios-app

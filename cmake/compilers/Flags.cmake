@@ -571,7 +571,7 @@ function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA
       include(CheckCCompilerFlag)
       check_c_compiler_flag("-mllvm -polly" COMPILER_SUPPORTS_POLLY)
 
-      if(COMPILER_SUPPORTS_POLLY)
+      if(COMPILER_SUPPORTS_POLLY AND NOT PLATFORM_IOS)
         target_compile_options(
           asciichat-project-options
           INTERFACE -mllvm -polly) # Enable Polly loop optimizer
