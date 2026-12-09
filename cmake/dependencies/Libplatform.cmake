@@ -41,36 +41,6 @@ set(_ascii_chat_libplatform_source
 set(_ascii_chat_libplatform_build
     "${ASCIICHAT_DEPS_CACHE_DIR}/build/libplatform")
 if(NOT TARGET libplatform)
-  if(APPLE OR WIN32)
-    include("${_ascii_chat_repo_root}/cmake/utils/Patching.cmake")
-  endif()
-  if(APPLE)
-    apply_patch(
-      TARGET_DIR
-      "${_ascii_chat_libplatform_source}"
-      PATCH_FILE
-      "${_ascii_chat_repo_root}/cmake/deps/patches/libplatform-0-fix-apple-ca-guard.patch"
-      PATCH_NUM
-      0
-      DESCRIPTION
-      "Select the desktop CA loader with Apple target macros"
-      ASSUME_UNCHANGED
-      lib/posix/system.c)
-  elseif(WIN32)
-    # The migration to libplatform replaced the Windows extractor launcher
-    # with a stub. Restore capture and cancellation on the pinned revision.
-    apply_patch(
-      TARGET_DIR
-      "${_ascii_chat_libplatform_source}"
-      PATCH_FILE
-      "${_ascii_chat_repo_root}/cmake/deps/patches/libplatform-1-restore-windows-subprocess.patch"
-      PATCH_NUM
-      1
-      DESCRIPTION
-      "Restore Windows subprocess execution for media extractors"
-      ASSUME_UNCHANGED
-      lib/windows/system.c)
-  endif()
   set(LIBPLATFORM_PRIVATE_LINK_LIBRARIES "")
   foreach(_platform_dependency IN ITEMS asciichat-libexecinfo
           asciichat-fontconfig)
