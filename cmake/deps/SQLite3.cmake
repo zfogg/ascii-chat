@@ -99,8 +99,12 @@ unset(_sqlite3mc_code)
 
 # Match Gotel's linkage. When Gotel is a DLL/dylib/so the SQLite provider
 # must also be shared, otherwise each consumer embeds its own implementation.
-add_library(asciichat-sqlite3 "${_sqlite3mc_c}"
-            "${CMAKE_SOURCE_DIR}/cmake/deps/sqlite3mc/xchacha20.c")
+set(_sqlite3mc_codec "${CMAKE_CURRENT_BINARY_DIR}/sqlite3mc_codec.c")
+file(WRITE "${_sqlite3mc_codec}"
+     "#include \"${CMAKE_SOURCE_DIR}/lib/discovery/database_crypto.c\"\n"
+)
+add_library(asciichat-sqlite3 "${_sqlite3mc_c}" "${_sqlite3mc_codec}")
+target_compile_definitions(asciichat-sqlite3 PRIVATE ASCIICHAT_SQLITE3MC_CODEC)
 target_link_libraries(asciichat-sqlite3 PRIVATE asciichat-libsodium)
 set_target_properties(
   asciichat-sqlite3
