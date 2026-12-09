@@ -712,7 +712,7 @@
  *
  * All connections are encrypted by default using:
  * - **X25519**: Key exchange
- * - **XSalsa20-Poly1305**: AEAD symmetric encryption
+ * - **XChaCha20-Poly1305**: ACIP v3 authenticated packet records
  * - **Ed25519**: Signature verification (SSH key auth)
  *
  * Supported authentication modes:

@@ -2001,7 +2001,9 @@ SAFE_FREE(buffer);</pre>
           <p class="Pp">All connections are encrypted by default using:</p>
           <ul class="Bl-bullet">
             <li><b>X25519</b>: Key exchange</li>
-            <li><b>XSalsa20-Poly1305</b>: AEAD symmetric encryption</li>
+            <li>
+              <b>XChaCha20-Poly1305</b>: ACIP v3 authenticated packet records
+            </li>
             <li><b>Ed25519</b>: Signature verification (SSH key auth)</li>
           </ul>
           <p class="Pp">Supported authentication modes:</p>

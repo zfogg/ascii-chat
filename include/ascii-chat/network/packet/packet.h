@@ -312,7 +312,7 @@ extern "C" {
  * Important Handling:
  * - Handshake packets are always sent in plaintext
  * - This includes all crypto negotiation packets
- * - PACKET_TYPE_ENCRYPTED (24) is NOT a handshake packet
+ * - PACKET_TYPE_ENCRYPTED (1200) is NOT a handshake packet
  * - PACKET_TYPE_CRYPTO_REKEY_COMPLETE (27) is encrypted with NEW key,
  *   but still considered handshake for routing purposes
  *
@@ -897,7 +897,7 @@ typedef struct {
   uint16_t signature_size;
   /** @brief Shared secret size in bytes (e.g., 32 for X25519) */
   uint16_t shared_secret_size;
-  /** @brief Nonce size in bytes (e.g., 24 for XSalsa20) */
+  /** @brief Nonce size in bytes (24 for XChaCha20-Poly1305) */
   uint8_t nonce_size;
   /** @brief MAC size in bytes (e.g., 16 for Poly1305) */
   uint8_t mac_size;
@@ -969,7 +969,7 @@ PACKED_ATTR /** @endcond */ terminal_capabilities_packet_t;
   0x01 /**< @brief Ed25519 authentication (Edwards-curve signatures) */
 #define AUTH_ALGO_NONE 0x00 /**< @brief No authentication (plaintext mode) */
 #define CIPHER_ALGO_XSALSA20_POLY1305                                          \
-  0x01 /**< @brief XSalsa20-Poly1305 authenticated encryption */
+  0x01 /**< @brief ACIP 2 cipher identifier, unsupported for ACIP 3 records */
 #define CIPHER_ALGO_XCHACHA20_POLY1305                                         \
   0x02 /**< @brief XChaCha20-Poly1305 authenticated ACIP v3 records */
 #define CIPHER_ALGO_NONE 0x00 /**< @brief No encryption (plaintext mode) */

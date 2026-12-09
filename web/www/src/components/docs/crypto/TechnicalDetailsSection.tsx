@@ -105,21 +105,22 @@ export default function TechnicalDetailsSection() {
           <p className="text-gray-300 mb-2">
             XChaCha20-Poly1305 uses 24-byte nonces constructed as{" "}
             <code className="text-purple-400 bg-gray-950 px-2 py-1 rounded">
-              session_id || counter
+              prefix || counter
             </code>
             :
           </p>
           <ul className="list-disc list-inside space-y-1 text-gray-300 text-sm">
             <li>
-              First 16 bytes: Random session ID (generated at connection start)
+              First 16 bytes: Random prefix generated at connection start and refreshed at rekey
             </li>
             <li>
               Remaining 8 bytes: Monotonic packet counter (increments per packet)
             </li>
           </ul>
           <p className="text-gray-300 mt-2 text-sm">
-            This prevents both within-session and cross-session replay attacks. Even if an attacker captures encrypted
-            packets, they can't be replayed because the nonce is unique per packet and per session.
+            The prefix and counter prevent nonce reuse. Receivers reject replayed records using authenticated sequence
+            numbers. Reliable traffic checks for increasing sequences, and media datagrams use a 64-packet replay
+            window.
           </p>
         </div>
 

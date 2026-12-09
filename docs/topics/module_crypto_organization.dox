@@ -556,7 +556,7 @@
  * ```
  *
  * **Dependencies:**
- * - `libsodium` - Modern cryptography (X25519, XSalsa20-Poly1305, Argon2id, Ed25519)
+ * - `libsodium` - Modern cryptography (X25519, XChaCha20-Poly1305, XSalsa20-Poly1305, Argon2id, Ed25519)
  * - `BearSSL` - TLS for HTTPS key fetching
  * - `OpenSSL` - System integration (gpg-agent communication)
  * - `libgpgme` (optional) - GPG operations

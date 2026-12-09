@@ -515,7 +515,7 @@
         {
           "id": "net-handshake",
           "name": "Crypto Handshake",
-          "description": "The handshake is a 6-message exchange using X25519 ephemeral DH + optional Ed25519 identity keys. Client sends CRYPTO_CLIENT_HELLO → server responds CRYPTO_CAPABILITIES → CRYPTO_PARAMETERS → CRYPTO_KEY_EXCHANGE_INIT (server ephemeral pubkey + identity pubkey + signature) → client sends CRYPTO_KEY_EXCHANGE_RESP → both derive shared secret via X25519 → server sends CRYPTO_HANDSHAKE_COMPLETE. Password auth inserts a CRYPTO_AUTH_CHALLENGE/RESPONSE round. All subsequent packets use XSalsa20-Poly1305 AEAD.",
+          "description": "The handshake is a 6-message exchange using X25519 ephemeral DH + optional Ed25519 identity keys. Client sends CRYPTO_CLIENT_HELLO → server responds CRYPTO_CAPABILITIES → CRYPTO_PARAMETERS → CRYPTO_KEY_EXCHANGE_INIT (server ephemeral pubkey + identity pubkey + signature) → client sends CRYPTO_KEY_EXCHANGE_RESP → both derive shared secret via X25519 → server sends CRYPTO_HANDSHAKE_COMPLETE. Password auth inserts a CRYPTO_AUTH_CHALLENGE/RESPONSE round. Encrypted traffic uses ACIP v3 XChaCha20-Poly1305 records.",
           "files": [
             {
               "path": "lib/crypto/handshake/client.c",
@@ -533,7 +533,7 @@
               "path": "lib/crypto/crypto.c",
               "fn": "crypto_derive_shared_secret()",
               "line": 1,
-              "note": "X25519 DH: crypto_box_beforenm() from libsodium"
+              "note": "X25519 key agreement via libsodium"
             },
             {
               "path": "lib/crypto/known_hosts.c",
@@ -552,7 +552,7 @@
         {
           "id": "net-packet",
           "name": "Packet Structure",
-          "description": "Every packet: [magic:8B][type:2B][length:4B][crc32:4B][client_id:4B][payload:N]. Magic is the hex approximation of 'ASCIICCHAT'. CRC32 is computed over the payload. For encrypted packets, the payload is XSalsa20-Poly1305 ciphertext (type = PACKET_TYPE_ENCRYPTED=1200). The original type is embedded in the first bytes of the plaintext.",
+          "description": "Every packet: [magic:8B][type:2B][length:4B][crc32c:4B][client_id:4B][payload:N]. Magic is the hex approximation of 'ASCIICCHAT'. Plaintext packets use CRC32C. In encrypted ACIP v3 packets (type = PACKET_TYPE_ENCRYPTED=1200), CRC and client ID are zero. The visible outer header and 32-byte ACR3 record header are associated data. The record carries a 24-byte nonce, encrypted inner packet, and 16-byte tag.",
           "files": [
             {
               "path": "include/ascii-chat/network/packet/packet.h",

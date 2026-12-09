@@ -24,8 +24,9 @@
  * - **Magic Number**: 0xA5C11C4A1 (validates all packet types)
  * - **Authentication**: Ed25519 digital signatures (handshake) or
  * Diffie-Hellman
- * - **Encryption**: XSalsa20-Poly1305 AEAD (after handshake)
- * - **Integrity**: CRC32 checksum per packet payload
+ * - **Encryption**: XChaCha20-Poly1305 authenticated records (after handshake)
+ * - **Integrity**: CRC32C for plaintext payloads and AEAD tags for encrypted
+ * records
  * - **Client Identification**: 32-bit client ID (0 = server, >0 = client)
  *
  * ## Universal Packet Structure
@@ -36,9 +37,10 @@
  * 0       8     magic          Magic number 0xA5C11C4A1 (spells "ASCIICHAT" in
  * hex) 8       2     type           Packet type enum (packet_type_t) - see full
  * range below 10      4     length         Payload length in bytes (0 =
- * header-only, max ~2MB) 14      4     crc32          CRC32 checksum of payload
- * (0 if length == 0) 18      4     client_id      Client identifier (0=server,
- * 1-9=clients) 22      N     payload        Payload data (N = length)
+ * header-only, max ~2MB) 14      4     crc32          CRC32C checksum of
+ * plaintext payload (0 if length == 0) 18      4     client_id      Client
+ * identifier (0=server, 1-9=clients) 22      N     payload        Payload data
+ * (N = length)
  * ------
  * Total: 22 + payload_length bytes
  * ```
@@ -105,9 +107,12 @@
  * 5. Server sends CRYPTO_HANDSHAKE_COMPLETE (type 1108)
  *
  * **Encrypted Phase** (after handshake):
- * - All non-handshake packets are encrypted with XSalsa20-Poly1305
+ * - Encrypted sessions use ACR3 records. XChaCha20-Poly1305 encrypts the
+ *   complete inner packet and authenticates the visible outer and record
+ * headers.
  * - Handshake packets are NEVER encrypted (protocol compliance)
- * - Rekeying packets (types 1201-1203) use old keys, then switch to new keys
+ * - Rekey requests and responses use the current epoch. The completion
+ *   record uses the new epoch.
  *
  * ## ACIP (ASCII-Chat IP) Discovery Service
  * ACIP is the discovery protocol layer that runs on top of the core binary
@@ -140,15 +145,15 @@
  * - **lib/network/acip** (send.c, handlers.c, etc.): Protocol implementation
  *
  * ## Version Information
- * - **Protocol Version**: 1.0
- * - **Release Date**: January 2026
- * - **Status**: Production
- * - **Packet Format Stability**: Version-locked to 1.0 (no breaking changes)
+ * - **Protocol Version**: 3.0.0
+ * - ACIP 2 peers and peers without the ACIP 3 record cipher receive
+ *   `ERROR_NETWORK_PROTOCOL` during negotiation.
+ * - See @ref crypto_records for the record layout and replay protection.
  *
  * @note The packet_header_t structure is identical for ALL 200+ packet types.
  *       The only difference is the 'type' field and payload structure.
  *
- * @note CRC32 is computed over payload bytes ONLY (not including the 22-byte
+ * @note For plaintext packets, CRC32C covers the payload (excluding the 22-byte
  * header).
  *
  * @note This file documents protocol architecture. Detailed packet definitions

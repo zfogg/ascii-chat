@@ -755,7 +755,7 @@ Stream URLs extracted by yt-dlp are cached for 30 seconds to avoid repeated subp
 ascii-chat uses libsodium for E2E encryption by default:
 
 - **X25519** - Key exchange
-- **XSalsa20-Poly1305** - AEAD cipher
+- **XChaCha20-Poly1305** - ACIP v3 authenticated packet records
 - **Ed25519** - SSH key signatures
 
 ### Authentication Modes

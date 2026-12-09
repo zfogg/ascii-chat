@@ -274,70 +274,12 @@
  *
  * @section server_crypto_encryption_decryption Encryption and Decryption Operations
  *
- * @subsection server_crypto_packet_encryption Packet Encryption
- *
- * After handshake completion, all packets are encrypted before transmission:
- *
- * @code{.c}
- * int crypto_server_encrypt_packet(uint32_t client_id,
- *                                   const void *plaintext, size_t plaintext_len,
- *                                   void *ciphertext, size_t *ciphertext_len)
- * {
- *   // Get client's crypto context
- *   client_info_t *client = get_client_by_id(client_id);
- *
- *   // Check if encryption is enabled
- *   if (!client->crypto_initialized) {
- *     // Encryption not initialized - passthrough
- *     memcpy(ciphertext, plaintext, plaintext_len);
- *     *ciphertext_len = plaintext_len;
- *     return 0;
- *   }
- *
- *   // Encrypt packet using the low-level XSalsa20-Poly1305 API
- *   int result = xsalsa20poly1305_encrypt(ciphertext, ciphertext_len,
- *                                         plaintext, plaintext_len,
- *                                         NULL, 0,  // No additional data
- *                                         client->crypto_ctx.session_keys.encryption_key);
- *
- *   return result;
- * }
- * @endcode
- *
- * @subsection server_crypto_packet_decryption Packet Decryption
- *
- * All received packets are decrypted before processing:
- *
- * @code{.c}
- * int crypto_server_decrypt_packet(uint32_t client_id,
- *                                   const void *ciphertext, size_t ciphertext_len,
- *                                   void *plaintext, size_t *plaintext_len)
- * {
- *   // Get client's crypto context
- *   client_info_t *client = get_client_by_id(client_id);
- *
- *   // Check if encryption is enabled
- *   if (!client->crypto_initialized) {
- *     // Encryption not initialized - passthrough
- *     memcpy(plaintext, ciphertext, ciphertext_len);
- *     *plaintext_len = ciphertext_len;
- *     return 0;
- *   }
- *
- *   // Decrypt packet using the low-level XSalsa20-Poly1305 API
- *   int result = xsalsa20poly1305_decrypt(plaintext, plaintext_len,
- *                                         ciphertext, ciphertext_len,
- *                                         NULL, 0,  // No additional data
- *                                         client->crypto_ctx.session_keys.decryption_key);
- *
- *   return result;
- * }
- * @endcode
- *
- * **Automatic Passthrough**:
- * - When encryption is disabled (--no-encrypt), packets pass through unchanged
- * - No performance overhead when encryption disabled
- * - Seamless integration with non-encrypted mode
+ * For an encrypted session, the ACIP packet preparation layer hands the
+ * complete inner packet to the shared record codec. The codec seals it with
+ * XChaCha20-Poly1305, using the visible ACIP and ACR3 headers as associated
+ * data. The receiver verifies the tag and checks the authenticated sequence
+ * before dispatching the inner packet. See @ref crypto_records for the wire
+ * layout and key rotation rules.
  *
  * @section server_crypto_whitelist Client Whitelist Integration
  *

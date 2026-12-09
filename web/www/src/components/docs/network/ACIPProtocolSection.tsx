@@ -139,9 +139,9 @@ export default function ACIPProtocolSection() {
             <p className="text-gray-400 text-sm">
               <code className="code-inline">1200</code> = PACKET_ENCRYPTED
               <br />
-              Encrypted session packet wrapper (XChaCha20-Poly1305 AEAD). After handshake completion, all packet types ≥
-              2000 are wrapped in PACKET_ENCRYPTED before transmission. The original packet type is included in the
-              encrypted payload, not the packet header.
+              ACIP v3 encrypts the complete inner packet with XChaCha20-Poly1305. The visible outer ACIP header and
+              32-byte ACR3 record header are authenticated as associated data. The inner packet carries the original
+              packet type. ACIP v2 and incompatible record ciphers are rejected during negotiation.
               <br />
               <br />
               <code className="code-inline">1201</code> = CRYPTO_REKEY_REQUEST (Initiator → Responder)
@@ -156,7 +156,7 @@ export default function ACIPProtocolSection() {
               <br />
               <code className="code-inline">1203</code> = CRYPTO_REKEY_COMPLETE (Initiator → Responder)
               <br />
-              Empty packet encrypted with NEW key (signals rekey complete)
+              Single zero byte encrypted with the new epoch key (confirms rekey completion)
             </p>
           </div>
 
