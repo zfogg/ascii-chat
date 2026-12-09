@@ -12,7 +12,8 @@ import {
 import { getMicrophoneLayout, saveMicrophoneLayout } from "../devices/microphoneLayout";
 import { playMedia } from "../devices/playMedia";
 import { type CameraExposurePreference, useCameraExposure } from "../hooks/useCameraExposure";
-import { Modal, ModalTitle } from "./Modal";
+import { GreenModal, GreenModalHeader, GreenSwitch } from "./Modal";
+import "./DeviceSetupModal.css";
 
 export type VideoEncoding = "auto" | "hevc" | "h264" | "raw";
 const VIDEO_ENCODING_LABELS = {
@@ -146,6 +147,7 @@ export function DeviceSetupModal({
   const microphoneSourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
   const animationFrameRef = useRef<number | null>(null);
   const previewGenerationRef = useRef({ cameraId: 0, microphoneId: 0 });
+  const previewRequestedRef = useRef({ cameraId: false, microphoneId: false });
   const previewOwnersRef = useRef<
     Record<InputDeviceKey, AbortController | null>
   >({
@@ -216,6 +218,7 @@ export function DeviceSetupModal({
   }, []);
 
   const stopPreview = useCallback(() => {
+    previewRequestedRef.current = { cameraId: false, microphoneId: false };
     for (const key of INPUT_DEVICE_KEYS) {
       previewGenerationRef.current[key]++;
       previewOwnersRef.current[key]?.abort();
@@ -519,7 +522,7 @@ export function DeviceSetupModal({
           preferences.speakerId,
         ).catch(() => setError("This browser cannot select a speaker output."));
       }
-      void startPreview(preferences);
+      void refreshDevices().catch((cause: unknown) => setError(describeDeviceError(cause)));
       const onDeviceChange = () => {
         void refreshDevices().catch(() => undefined);
       };
@@ -565,7 +568,7 @@ export function DeviceSetupModal({
             ),
         );
       }
-    } else {
+    } else if (previewRequestedRef.current[key]) {
       void startPreview(nextPreferences, key);
     }
   };
@@ -629,33 +632,16 @@ export function DeviceSetupModal({
   };
 
   return (
-    <Modal
+    <GreenModal
       open={open}
       onClose={onClose}
-      className="max-w-3xl rounded-lg border border-gray-500 bg-gray-950 text-gray-100 shadow-2xl"
+      className="device-setup-modal"
     >
-      <header className="flex items-start justify-between border-b border-gray-500 px-6 py-5">
-        <div>
-          <ModalTitle
-            as="h2"
-            className="text-xl font-semibold"
-            id="device-setup-title"
-          >
-            Device setup
-          </ModalTitle>
-          <p className="mt-1 text-sm text-gray-500">
-            Choose your camera and microphone, then check your levels.
-          </p>
-        </div>
-        <button
-          aria-label="Close device setup"
-          className="rounded px-2 text-2xl leading-none text-gray-500 hover:bg-gray-500 hover:text-gray-100"
-          onClick={onClose}
-          type="button"
-        >
-          ×
-        </button>
-      </header>
+      <GreenModalHeader
+        title="Device setup"
+        description="Choose your camera and microphone, then check your levels."
+        onClose={onClose}
+      />
 
       <div className="grid gap-6 p-6 md:grid-cols-2">
         <div>
@@ -675,7 +661,7 @@ export function DeviceSetupModal({
             )}
             {!loading.cameraId && !hasCamera && (
               <div className="absolute inset-0 grid place-items-center text-sm text-gray-500">
-                Camera preview unavailable
+                {deviceErrors.cameraId ? "Camera preview unavailable" : "Start the camera test to see your preview."}
               </div>
             )}
             <span className="absolute left-3 top-3 rounded bg-black/70 px-2 py-1 text-xs text-gray-100">
@@ -685,6 +671,17 @@ export function DeviceSetupModal({
           <p className="mt-2 text-xs text-gray-500">
             Preview stays local to this browser.
           </p>
+          <button
+            type="button"
+            className="device-action"
+            disabled={loading.cameraId}
+            onClick={() => {
+              previewRequestedRef.current.cameraId = true;
+              void startPreview(preferences, "cameraId");
+            }}
+          >
+            {hasCamera ? "Restart camera test" : "Test camera"}
+          </button>
           <button
             className={`mt-3 text-xs underline ${refreshedAt !== null ? "text-green-400" : ""}`}
             onClick={() => {
@@ -731,16 +728,15 @@ export function DeviceSetupModal({
                 ))}
               </select>
             </label>
-            <label className="mt-3 flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                aria-label="Fast camera exposure"
+            <div className="mt-3 flex items-center justify-between gap-2 text-sm">
+              <span>Fast camera exposure (debug)</span>
+              <GreenSwitch
+                label="Fast camera exposure"
                 checked={exposure.enabled}
                 disabled={!exposureSupported}
-                onChange={(event) => exposure.select(event.target.checked)}
+                onChange={() => exposure.select(!exposure.enabled)}
               />
-              Fast camera exposure (debug)
-            </label>
+            </div>
             <p className="text-xs text-gray-500">
               Shortens exposure for camera timing tests and may darken the image. Off by default.
             </p>
@@ -868,7 +864,7 @@ export function DeviceSetupModal({
                   };
                   microphoneLayoutRef.current = next;
                   setMicrophoneLayout(next);
-                  void startPreview(preferences, "microphoneId", next);
+                  if (previewRequestedRef.current.microphoneId) void startPreview(preferences, "microphoneId", next);
                 }}
               >
                 <option value={1}>Mono speech</option>
@@ -897,7 +893,7 @@ export function DeviceSetupModal({
                   const next = { ...microphoneLayout, firstChannel };
                   microphoneLayoutRef.current = next;
                   setMicrophoneLayout(next);
-                  void startPreview(preferences, "microphoneId", next);
+                  if (previewRequestedRef.current.microphoneId) void startPreview(preferences, "microphoneId", next);
                 }}
               />
             </label>
@@ -959,16 +955,26 @@ export function DeviceSetupModal({
               <span className="text-sm font-medium">Microphone level</span>
               <button
                 className="rounded border border-gray-500 px-3 py-1.5 text-xs hover:bg-gray-500 disabled:opacity-50"
-                disabled={!hasMicrophone || loading.microphoneId}
+                disabled={loading.microphoneId}
                 onClick={() => {
                   if (microphoneTestRunning) {
                     setTestingMicrophone(false);
                     setLevel(0);
+                    previewRequestedRef.current.microphoneId = false;
+                    previewGenerationRef.current.microphoneId++;
+                    previewOwnersRef.current.microphoneId?.abort();
+                    streamRef.current?.getAudioTracks().forEach((track) => {
+                      track.stop();
+                      streamRef.current?.removeTrack(track);
+                    });
+                    setHasMicrophone(false);
                     return;
                   }
                   const context = audioContextRef.current;
                   if (!context) return;
+                  previewRequestedRef.current.microphoneId = true;
                   setTestingMicrophone(true);
+                  void startPreview(preferences, "microphoneId");
                   void context.resume().then(
                     () => {
                       if (audioContextRef.current === context) {
@@ -1033,6 +1039,6 @@ export function DeviceSetupModal({
           Done
         </button>
       </footer>
-    </Modal>
+    </GreenModal>
   );
 }

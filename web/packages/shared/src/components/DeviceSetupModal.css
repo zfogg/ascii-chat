@@ -1,0 +1,42 @@
+.device-setup-modal {
+  max-width: 820px;
+}
+.device-setup-modal > .grid {
+  gap: 16px;
+}
+.device-setup-modal > .grid > div {
+  min-width: 0;
+}
+.device-setup-modal .bg-black {
+  background: #101715;
+  border-color: #40514b;
+}
+.device-setup-modal .text-gray-500 {
+  color: #a5b7ad;
+}
+.device-setup-modal select,
+.device-setup-modal input[type="number"] {
+  background: #101715;
+  color: #edf4ee;
+  border-color: #40514b;
+}
+.device-setup-modal footer {
+  border-color: #344340;
+}
+.device-setup-modal footer button,
+.device-action {
+  border: 1px solid #4a5a54;
+  border-radius: 4px;
+  padding: 7px 12px;
+  background: transparent;
+  color: #d4e0d8;
+}
+.device-action {
+  margin-top: 10px;
+  font-size: 12px;
+}
+.device-setup-modal footer button:last-child {
+  border-color: #bddf8d;
+  background: #b6f36b;
+  color: #182315;
+}
