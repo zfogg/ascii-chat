@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { MAX_MEDIA_FILE_SIZE } from "../utils/mediaUpload";
-import { Modal, ModalTitle } from "./Modal";
+import { GreenModalHeader, Modal } from "./Modal";
 
 interface VideoUploadModalProps {
   isOpen: boolean;
@@ -76,14 +76,10 @@ export function VideoUploadModal({
     <Modal
       open={isOpen}
       onClose={onClose}
-      backdropClassName="bg-black/60"
-      className="max-w-md bg-terminal-0 border border-terminal-8 rounded-lg shadow-xl"
+      className="max-w-md"
     >
+      <GreenModalHeader title="Upload file" onClose={onClose} />
       <div className="p-6">
-        <ModalTitle className="text-lg font-semibold text-terminal-fg mb-4">
-          Upload file
-        </ModalTitle>
-
         <div
           {...getRootProps()}
           className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
@@ -120,7 +116,7 @@ export function VideoUploadModal({
         )}
         <button
           onClick={onClose}
-          className="w-full mt-4 px-4 py-2 bg-terminal-8 text-terminal-fg rounded hover:bg-terminal-7 text-sm"
+          className="green-secondary w-full mt-4"
         >
           Cancel
         </button>

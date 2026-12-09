@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useUrlState } from "../hooks/useUrlState";
 import { useKeyDetails } from "../utils/useKeyDetails";
-import { Modal, ModalTitle } from "./Modal";
+import { GreenModalHeader, GreenSwitch, Modal } from "./Modal";
 import "./SecuritySetupModal.css";
 import type {
   CryptoSettings,
@@ -371,24 +371,11 @@ export function SecuritySetupModal({ open, settings, requestedUnlockId = null, o
       backdropClassName="crypto-scrim"
       className="crypto-modal"
     >
-      <header className="crypto-modal-head">
-        <div>
-          <ModalTitle as="h2" id="crypto-setup-title">
-            Crypto
-          </ModalTitle>
-          <p>
-            Set up ascii-chat encryption, authentication, and server verification.
-          </p>
-        </div>
-        <button
-          type="button"
-          aria-label="Close"
-          className="crypto-close"
-          onClick={close}
-        >
-          ×
-        </button>
-      </header>
+      <GreenModalHeader
+        title="Crypto"
+        description="Set up ascii-chat encryption, authentication, and server verification."
+        onClose={close}
+      />
 
       <div className="crypto-scope">
         <span className="crypto-scope-mark">●</span>
@@ -443,13 +430,10 @@ export function SecuritySetupModal({ open, settings, requestedUnlockId = null, o
                   Prove identity with a password, an identity key, or both when requested.
                 </small>
               </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={draft.authenticationEnabled}
-                aria-label="Require authentication"
-                className="crypto-switch"
-                onClick={() =>
+              <GreenSwitch
+                checked={draft.authenticationEnabled}
+                label="Require authentication"
+                onChange={() =>
                   update({
                     authenticationEnabled: !draft.authenticationEnabled,
                   })}
@@ -835,13 +819,10 @@ export function SecuritySetupModal({ open, settings, requestedUnlockId = null, o
                   Allow connecting without a matching trusted server key. This can expose you to impersonation.
                 </small>
               </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={draft.skipServerVerification}
-                aria-label="Skip server identity verification"
-                className="crypto-switch"
-                onClick={() =>
+              <GreenSwitch
+                checked={draft.skipServerVerification}
+                label="Skip server identity verification"
+                onChange={() =>
                   update({
                     skipServerVerification: !draft.skipServerVerification,
                   })}

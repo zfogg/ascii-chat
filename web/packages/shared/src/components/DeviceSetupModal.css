@@ -7,6 +7,37 @@
 .device-setup-modal > .grid > div {
   min-width: 0;
 }
+.device-preview-section,
+.device-section {
+  padding: 14px;
+  border: 1px solid #34433e;
+  border-radius: 5px;
+  background: #141c1a;
+}
+.device-preview-section {
+  align-self: start;
+}
+.device-groups {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+.device-preview-section h3,
+.device-section h3 {
+  margin: 0 0 10px;
+  color: #d9e8d9;
+  font-size: 14px;
+  font-weight: 650;
+}
+.device-section > * + * {
+  margin-top: 12px;
+}
+.device-section label span {
+  white-space: nowrap;
+}
+.device-setup-modal .device-preview-section > button + button {
+  margin-left: 12px;
+}
 .device-setup-modal .bg-black {
   background: #101715;
   border-color: #40514b;

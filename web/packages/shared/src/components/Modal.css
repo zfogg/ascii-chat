@@ -1,5 +1,6 @@
 .modal {
-  position: relative;
+  position: fixed;
+  inset: 0;
   z-index: 100;
 }
 
@@ -57,6 +58,19 @@
 .green-modal button:disabled {
   cursor: default;
   opacity: 0.55;
+}
+.green-secondary {
+  min-height: 37px;
+  border: 1px solid #4a5a54;
+  border-radius: 4px;
+  padding: 0 14px;
+  background: transparent;
+  color: #d4e0d8;
+  font-size: 12px;
+  font-weight: 650;
+}
+.green-secondary:hover {
+  background: #ffffff0c;
 }
 .green-modal-head {
   display: flex;

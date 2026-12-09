@@ -1,12 +1,12 @@
-import { Heading } from "@ascii-chat/shared/components/Heading";
+import { GreenSwitch } from "@ascii-chat/shared/components/Modal";
 import { brailleGlyphPalette, defaultGlyphPalette, defaultPalettes } from "ascii-chat/wasm";
+import type { ReactNode } from "react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { useCameraFrameRate } from "../../hooks/useCameraFrameRate";
 import { AsciiChatMode, getOptionHelp } from "../../utils";
 import { DEFAULT_PALETTE_CHARS, PALETTE_INPUT_DEBOUNCE_MS } from "../../utils/defaultSettings";
 import { HelpIcon as DimensionHelp } from "../HelpIcon";
 import { LOCKED_SETTINGS_HELP } from "../lockedSettings";
-import { Tooltip } from "../Tooltip";
 
 export type ColorMode = "auto" | "none" | "16" | "256" | "truecolor";
 export type ColorFilter =
@@ -68,6 +68,27 @@ interface BinarySettingsProps {
   separateCameraFps?: boolean;
 }
 
+function SettingRow({ label, help, children }: { label: string; help: string; children: ReactNode }) {
+  return (
+    <div className="setting-row">
+      <div className="setting-caption">
+        <span>{label}</span>
+        <DimensionHelp label={label} text={help} />
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function SettingSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="setting-section">
+      <h3>{title}</h3>
+      {children}
+    </section>
+  );
+}
+
 export function BinarySettings({
   config,
   onChange,
@@ -78,7 +99,6 @@ export function BinarySettings({
   cameraFps,
   separateCameraFps = false,
 }: BinarySettingsProps) {
-  const dimensionsId = useId();
   const paletteInputId = useId();
   const paletteSelectId = useId();
   const rendererSelectId = useId();
@@ -148,605 +168,322 @@ export function BinarySettings({
     }, PALETTE_INPUT_DEBOUNCE_MS);
   };
 
+  const help = (text: string | undefined) => disabled ? LOCKED_SETTINGS_HELP : text ?? "Adjust this setting.";
+  const paletteValue = config.palette === "custom"
+    ? paletteDraft
+    : config.renderer === "glyph" && !config.paletteExplicit && config.palette === "standard"
+    ? defaultGlyphPalette
+    : config.palette === "braille" && config.renderer === "glyph"
+    ? brailleGlyphPalette
+    : defaultPalettes[config.palette];
+  const toggle = (label: string, text: string | undefined, checked: boolean, onChange: () => void) => (
+    <SettingRow label={label} help={help(text)}>
+      <GreenSwitch label={label} checked={checked} disabled={disabled} onChange={onChange} />
+    </SettingRow>
+  );
+  const range = (
+    label: string,
+    text: string | undefined,
+    value: number,
+    min: number,
+    max: number,
+    step: number,
+    onChange: (value: number) => void,
+    maxAction?: () => void,
+    followsMaximum?: boolean,
+  ) => (
+    <div className="setting-range">
+      <div className="setting-range-head">
+        <div className="setting-caption">
+          <span>{label}</span>
+          <DimensionHelp label={label} text={help(text)} />
+        </div>
+        <div>
+          <output>{value} FPS</output>
+          {maxAction && (
+            <button type="button" disabled={disabled} aria-pressed={followsMaximum} onClick={maxAction}>Max</button>
+          )}
+        </div>
+      </div>
+      <input
+        aria-label={label}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        disabled={disabled}
+        onChange={(event) => onChange(Number(event.target.value))}
+        style={{
+          background: `linear-gradient(to right, #b6f36b ${
+            max === min ? 0 : (value - min) * 100 / (max - min)
+          }%, #33453c 0)`,
+        }}
+      />
+      <div className="setting-scale">
+        <span>{min} FPS</span>
+        <span>{max} FPS</span>
+      </div>
+    </div>
+  );
   return (
-    <div
-      className={`border-b border-terminal-8 bg-terminal-0 overflow-visible ${disabled ? "settings-locked" : ""}`}
-    >
-      <div className="px-4 py-3 overflow-visible">
-        <Heading
-          level={3}
-          className="text-sm font-semibold text-terminal-fg mb-3"
-        >
-          Settings
-        </Heading>
-        <div className="flex flex-wrap gap-3">
-          <div className="flex-1 min-w-[100px]">
-            <div className="flex items-center gap-1.5 mb-1">
-              <label
-                htmlFor={`${dimensionsId}-width`}
-                className="text-xs font-medium text-terminal-8"
-              >
-                Width
-              </label>
-              <DimensionHelp
-                label="Width"
-                text={disabled
-                  ? LOCKED_SETTINGS_HELP
-                  : "Width in character columns. Set to 0 to fit automatically."}
-              />
-            </div>
+    <div className="settings-grid">
+      <div className="settings-column">
+        <SettingSection title="Output">
+          <SettingRow label="Width" help={help("Width in character columns. Set to 0 to fit automatically.")}>
             <input
-              id={`${dimensionsId}-width`}
+              aria-label="Width"
               type="number"
               min="0"
               max="400"
               value={config.width}
-              onChange={(e) =>
-                updateConfig({
-                  width: Math.min(
-                    400,
-                    Math.max(0, parseInt(e.target.value) || 0),
-                  ),
-                })}
               disabled={disabled}
-              className="w-full px-2 py-1 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg focus:outline-none focus:border-terminal-4"
+              onChange={(event) => updateConfig({ width: Math.min(400, Math.max(0, Number(event.target.value) || 0)) })}
             />
-          </div>
-
-          <div className="flex-1 min-w-[100px]">
-            <div className="flex items-center gap-1.5 mb-1">
-              <label
-                htmlFor={`${dimensionsId}-height`}
-                className="text-xs font-medium text-terminal-8"
-              >
-                Height
-              </label>
-              <DimensionHelp
-                label="Height"
-                text={disabled
-                  ? LOCKED_SETTINGS_HELP
-                  : "Height in character rows. Set to 0 to fit automatically."}
-              />
-            </div>
+          </SettingRow>
+          <SettingRow label="Height" help={help("Height in character rows. Set to 0 to fit automatically.")}>
             <input
-              id={`${dimensionsId}-height`}
+              aria-label="Height"
               type="number"
               min="0"
               max="150"
               value={config.height}
-              onChange={(e) =>
-                updateConfig({
-                  height: Math.min(
-                    150,
-                    Math.max(0, parseInt(e.target.value) || 0),
-                  ),
-                })}
               disabled={disabled}
-              className="w-full px-2 py-1 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg focus:outline-none focus:border-terminal-4"
+              onChange={(event) =>
+                updateConfig({ height: Math.min(150, Math.max(0, Number(event.target.value) || 0)) })}
             />
-          </div>
-
+          </SettingRow>
           {contentFit && onContentFitChange && (
-            <Tooltip
-              helpLabel="Content fit"
-              text="Contain shows the entire image with black bars. Cover fills the canvas and crops the edges."
+            <SettingRow
+              label="Content fit"
+              help={help("Contain shows the entire image with black bars. Cover fills the canvas and crops the edges.")}
             >
-              <div className="flex-1 min-w-[100px]">
-                <label
-                  htmlFor={`${dimensionsId}-fit`}
-                  className="block text-xs font-medium text-terminal-8 mb-1"
-                >
-                  Content fit
-                </label>
-                <select
-                  id={`${dimensionsId}-fit`}
-                  value={contentFit}
-                  disabled={disabled}
-                  onChange={(event) =>
-                    onContentFitChange(
-                      event.target.value === "cover" ? "cover" : "contain",
-                    )}
-                  className="w-full px-2 py-1 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg focus:outline-none focus:border-terminal-4"
-                >
-                  <option value="contain">Contain</option>
-                  <option value="cover">Cover</option>
-                </select>
-              </div>
-            </Tooltip>
+              <select
+                aria-label="Content fit"
+                value={contentFit}
+                disabled={disabled}
+                onChange={(event) => onContentFitChange(event.target.value === "cover" ? "cover" : "contain")}
+              >
+                <option value="contain">Contain</option>
+                <option value="cover">Cover</option>
+              </select>
+            </SettingRow>
           )}
-
-          <Tooltip
-            helpLabel="Frame Rate"
-            text={disabled ? LOCKED_SETTINGS_HELP : getOptionHelp(mode, "fps")}
-          >
-            <div className="flex-1 min-w-[200px]">
-              <label className="block text-xs font-medium text-terminal-8 mb-1">
-                Frame Rate: {config.targetFps} FPS
-                {adaptiveRate && (
-                  <span className="ml-2">
-                    <DimensionHelp
-                      label="Webcam frame rate"
-                      text={cameraHelp}
-                    />
-                  </span>
-                )}
-              </label>
-              <input
-                type="range"
-                aria-label="Frame rate"
-                min={minimumFps}
-                max={maximumFps}
-                step={adaptiveRate ? 1 : 15}
-                value={config.targetFps}
-                onChange={(e) =>
-                  cameraFps && !separateCameraFps
-                    ? cameraFps.select(parseInt(e.target.value))
-                    : updateConfig({ targetFps: parseInt(e.target.value) })}
-                disabled={disabled}
-                className="w-full"
-              />
-              <div className="flex justify-between text-xs text-terminal-8 mt-1">
-                <span>{minimumFps}</span>
-                {!adaptiveRate && (
-                  <>
-                    <span>30</span>
-                    <span>45</span>
-                  </>
-                )}
-                <span>{maximumFps}</span>
-              </div>
-              {adaptiveRate && cameraFps && (
-                <div className="mt-1 flex items-center justify-between gap-2 text-xs text-terminal-8">
-                  <span>
-                    {adaptiveRate.observed === undefined
-                      ? "Measuring camera…"
-                      : `Capture: ${adaptiveRate.observed} FPS`}
-                  </span>
-                  <button
-                    type="button"
-                    disabled={disabled}
-                    aria-pressed={cameraFps.followsMaximum}
-                    onClick={() => cameraFps.select(maximumFps)}
-                    className="rounded border border-terminal-8 px-2 py-0.5 hover:text-terminal-fg"
-                  >
-                    Max
-                  </button>
-                </div>
-              )}
-            </div>
-          </Tooltip>
-
-          {separateCameraFps && cameraRate && cameraFps && (
-            <div className="flex-1 min-w-[200px]">
-              <label className="block text-xs font-medium text-terminal-8 mb-1">
-                Camera upload: {cameraFps.target} FPS
-                <span className="ml-2">
-                  <DimensionHelp label="Webcam frame rate" text={cameraHelp} />
-                </span>
-              </label>
-              <input
-                aria-label="Camera upload frame rate"
-                type="range"
-                min={1}
-                max={cameraFps.maximum}
-                step={1}
-                value={cameraFps.target}
-                onChange={(event) => cameraFps.select(Number(event.target.value))}
-                disabled={disabled}
-                className="w-full"
-              />
-              <div className="mt-1 flex items-center justify-between gap-2 text-xs text-terminal-8">
-                <span>
-                  {cameraRate.observed === undefined
-                    ? "Measuring camera…"
-                    : `Capture: ${cameraRate.observed} FPS`}
-                </span>
-                <button
-                  type="button"
-                  disabled={disabled}
-                  aria-pressed={cameraFps.followsMaximum}
-                  onClick={() => cameraFps.select(cameraFps.maximum)}
-                  className="rounded border border-terminal-8 px-2 py-0.5 hover:text-terminal-fg"
-                >
-                  Max
-                </button>
-              </div>
-            </div>
+          {range(
+            "Frame rate",
+            adaptiveRate ? `${getOptionHelp(mode, "fps")} ${cameraHelp}` : getOptionHelp(mode, "fps"),
+            config.targetFps,
+            minimumFps,
+            maximumFps,
+            adaptiveRate ? 1 : 15,
+            (value) => cameraFps && !separateCameraFps ? cameraFps.select(value) : updateConfig({ targetFps: value }),
+            adaptiveRate && cameraFps ? () => cameraFps.select(maximumFps) : undefined,
+            cameraFps?.followsMaximum,
           )}
-
-          <Tooltip
-            helpLabel="Color Mode"
-            text={disabled
-              ? LOCKED_SETTINGS_HELP
-              : getOptionHelp(mode, "color-mode")}
-          >
-            <div className="flex-1 min-w-[200px]">
-              <label className="block text-xs font-medium text-terminal-8 mb-1">
-                Color Mode
-              </label>
-              <select
-                value={config.colorMode}
-                onChange={(e) => updateConfig({ colorMode: e.target.value as ColorMode })}
-                disabled={disabled}
-                className="w-full px-2 py-1 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg focus:outline-none focus:border-terminal-4"
-              >
-                <option value="auto">Auto</option>
-                <option value="none">Monochrome</option>
-                <option value="16">16-color</option>
-                <option value="256">256-color</option>
-                <option value="truecolor">Truecolor (24-bit)</option>
-              </select>
-            </div>
-          </Tooltip>
-
-          <Tooltip
-            helpLabel="Render Mode"
-            text={disabled
-              ? LOCKED_SETTINGS_HELP
-              : "Foreground colors the text; Background colors each character cell; Half-block uses two vertically stacked pixels per cell for more detail."}
-          >
-            <div className="flex-1 min-w-[200px]">
-              <label
-                htmlFor={`${dimensionsId}-render-mode`}
-                className="block text-xs font-medium text-terminal-8 mb-1"
-              >
-                Render Mode
-              </label>
-              <select
-                id={`${dimensionsId}-render-mode`}
-                value={config.renderMode ?? 0}
-                onChange={(e) => updateConfig({ renderMode: Number(e.target.value) })}
-                disabled={disabled}
-                className="w-full px-2 py-1 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg focus:outline-none focus:border-terminal-4"
-              >
-                <option value={0}>Foreground</option>
-                <option value={1}>Background</option>
-                <option value={2}>Half-block</option>
-              </select>
-            </div>
-          </Tooltip>
-
-          <Tooltip
-            helpLabel="Color Filter"
-            text={disabled
-              ? LOCKED_SETTINGS_HELP
-              : getOptionHelp(mode, "color-filter")}
-          >
-            <div className="flex-1 min-w-[200px]">
-              <label className="block text-xs font-medium text-terminal-8 mb-1">
-                Color Filter
-              </label>
-              <select
-                value={config.colorFilter}
-                onChange={(e) => updateConfig({ colorFilter: e.target.value as ColorFilter })}
-                disabled={disabled || audioVisualizationSelected}
-                className="w-full px-2 py-1 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg focus:outline-none focus:border-terminal-4"
-              >
-                <option value="none">None</option>
-                <option value="black">Black</option>
-                <option value="white">White</option>
-                <option value="green">Green</option>
-                <option value="magenta">Magenta</option>
-                <option value="fuchsia">Fuchsia</option>
-                <option value="orange">Orange</option>
-                <option value="teal">Teal</option>
-                <option value="cyan">Cyan</option>
-                <option value="pink">Pink</option>
-                <option value="red">Red</option>
-                <option value="yellow">Yellow</option>
-                <option value="rainbow">Rainbow (3.5s cycle)</option>
-              </select>
-            </div>
-          </Tooltip>
-
-          <Tooltip
-            helpLabel="Text Art Render Algorithm"
-            text="Choose luminance mapping or glyph-shape matching. Both support the Braille palette."
-          >
-            <div className="flex-1 min-w-[200px]">
-              <label
-                htmlFor={rendererSelectId}
-                className="block text-xs font-medium text-terminal-8 mb-1"
-              >
-                Text Art Render Algorithm
-              </label>
-              <select
-                id={rendererSelectId}
-                value={config.renderer ?? "glyph"}
-                onChange={(e) =>
-                  updateConfig({
-                    renderer: e.target.value as "luminance" | "glyph",
-                  })}
-                disabled={disabled}
-                className="w-full px-2 py-1 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg focus:outline-none focus:border-terminal-4"
-              >
-                <option value="luminance">Luminance</option>
-                <option value="glyph">Glyph matching</option>
-              </select>
-            </div>
-          </Tooltip>
-
-          <Tooltip
-            helpLabel="Palette"
-            text={disabled
-              ? LOCKED_SETTINGS_HELP
-              : "Enter characters from darkest to brightest. Typing selects Custom after 750 ms."}
-          >
-            <div className="flex-1 min-w-[200px]">
-              <label
-                htmlFor={paletteSelectId}
-                className="block text-xs font-medium text-terminal-8 mb-1"
-              >
-                Palette
-              </label>
-              <select
-                id={paletteSelectId}
-                value={config.renderer === "glyph"
-                    && !config.paletteExplicit
-                    && config.palette === "standard"
-                  ? "glyph-default"
-                  : config.palette}
-                onChange={(e) => {
-                  if (paletteTimerRef.current !== null) {
-                    clearTimeout(paletteTimerRef.current);
-                    paletteTimerRef.current = null;
-                    setPaletteDraft(
-                      config.paletteChars ?? DEFAULT_PALETTE_CHARS,
-                    );
-                  }
-                  if (e.target.value === "glyph-default") {
-                    updateConfig({
-                      palette: "standard",
-                      paletteExplicit: false,
-                    });
-                  } else {
-                    updateConfig({
-                      palette: e.target.value as Palette,
-                      paletteExplicit: true,
-                    });
-                  }
-                }}
-                disabled={disabled}
-                className="w-full px-2 py-1 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg focus:outline-none focus:border-terminal-4"
-              >
-                {config.renderer === "glyph" && (
-                  <option value="glyph-default">
-                    Glyph default (95 ASCII)
-                  </option>
-                )}
-                <option value="standard">Standard</option>
-                <option value="blocks">Blocks</option>
-                <option value="digital">Digital</option>
-                <option value="minimal">Minimal</option>
-                <option value="cool">Cool</option>
-                <option value="braille">Braille</option>
-                <option value="custom">Custom</option>
-              </select>
-            </div>
-          </Tooltip>
-
-          <div className="flex-1 min-w-[200px]">
-            <div className="flex items-center gap-1.5 mb-1">
-              <label
-                htmlFor={paletteInputId}
-                className="text-xs font-medium text-terminal-8"
-              >
-                Palette characters
-              </label>
-              <DimensionHelp
-                label="Palette characters"
-                text={disabled
-                  ? LOCKED_SETTINGS_HELP
-                  : "Select Custom in Palette to edit these characters. Enter custom characters from darkest to brightest."}
-              />
-            </div>
-            <input
-              id={paletteInputId}
-              type="text"
-              value={config.palette === "custom"
-                ? paletteDraft
-                : config.renderer === "glyph"
-                    && !config.paletteExplicit
-                    && config.palette === "standard"
-                ? defaultGlyphPalette
-                : config.palette === "braille"
-                    && config.renderer === "glyph"
-                ? brailleGlyphPalette
-                : defaultPalettes[config.palette]}
-              onChange={(event) => updatePaletteDraft(event.target.value)}
-              disabled={disabled || config.palette !== "custom"}
-              className="w-full px-2 py-1 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg focus:outline-none focus:border-terminal-4 font-mono"
-            />
-          </div>
-
-          <Tooltip
-            helpLabel="Animation"
-            text={disabled ? LOCKED_SETTINGS_HELP : getOptionHelp(mode, "matrix")}
-          >
-            <div className="flex-1 min-w-[200px]">
-              <label className="block text-xs font-medium text-terminal-8 mb-1">
-                Animation
-              </label>
-              <button
-                onClick={() =>
-                  updateConfig({
-                    animationEnabled: !config.animationEnabled,
-                    matrixRain: !config.animationEnabled
-                      && (config.animation ?? "matrix") === "matrix",
-                    colorFilter: !config.animationEnabled
-                        && ((config.animation ?? "matrix") === "waveform"
-                          || (config.animation ?? "matrix") === "fft")
-                      ? "none"
-                      : config.colorFilter,
-                  })}
-                disabled={disabled}
-                className={`w-full px-4 py-2 rounded text-sm font-medium transition-colors ${
-                  config.animationEnabled
-                    ? "bg-terminal-2 text-terminal-bg hover:bg-terminal-10"
-                    : "bg-terminal-8 text-terminal-fg hover:bg-terminal-7"
-                }`}
-              >
-                {config.animationEnabled ? "🟢 Animation" : "Animation"}
-              </button>
-            </div>
-          </Tooltip>
-
-          <div className="flex-1 min-w-[200px]">
-            <label
-              htmlFor={`${dimensionsId}-zalgo`}
-              className="block text-xs font-medium text-terminal-8 mb-1"
-            >
-              Zalgo
-            </label>
+          {separateCameraFps && cameraRate && cameraFps
+            && range(
+              "Camera upload rate",
+              cameraHelp,
+              cameraFps.target,
+              1,
+              cameraFps.maximum,
+              1,
+              cameraFps.select,
+              () => cameraFps.select(cameraFps.maximum),
+              cameraFps.followsMaximum,
+            )}
+        </SettingSection>
+        <SettingSection title="Framing & stability">
+          {toggle(
+            "Face follow",
+            "Automatically zoom and pan to keep your face in view.",
+            !!config.faceFollow,
+            () => updateConfig({ faceFollow: !config.faceFollow }),
+          )}
+          {toggle(
+            "Reduce flicker",
+            audioVisualizationSelected
+              ? "Audio visualizations disable temporal stabilization by default."
+              : "Reduce character and color flicker between frames.",
+            config.stabilize ?? true,
+            () => updateConfig({ stabilize: !(config.stabilize ?? true), stabilizeExplicit: true }),
+          )}
+          {toggle(
+            "Flip horizontally",
+            getOptionHelp(mode, "flip-x"),
+            !!config.flipX,
+            () => updateConfig({ flipX: !config.flipX }),
+          )}
+          {toggle(
+            "Flip vertically",
+            getOptionHelp(mode, "flip-y"),
+            !!config.flipY,
+            () => updateConfig({ flipY: !config.flipY }),
+          )}
+        </SettingSection>
+      </div>
+      <div className="settings-column">
+        <SettingSection title="Appearance">
+          <SettingRow label="Renderer" help={help("Choose luminance mapping or glyph-shape matching.")}>
             <select
-              id={`${dimensionsId}-zalgo`}
-              value={config.zalgo ?? 0}
-              onChange={(e) => updateConfig({ zalgo: Number(e.target.value) })}
+              aria-label="Renderer"
+              id={rendererSelectId}
+              value={config.renderer ?? "glyph"}
               disabled={disabled}
-              className="w-full px-2 py-1 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg focus:outline-none focus:border-terminal-4"
+              onChange={(event) => updateConfig({ renderer: event.target.value as "luminance" | "glyph" })}
             >
-              <option value={0}>Off</option>
-              {Array.from({ length: 10 }, (_, i) => i + 1).map((level) => (
-                <option key={level} value={level}>
-                  Level {level}
-                  {level === 7 ? " (default)" : ""}
+              <option value="luminance">Luminance</option>
+              <option value="glyph">Glyph matching</option>
+            </select>
+          </SettingRow>
+          <SettingRow label="Color mode" help={help(getOptionHelp(mode, "color-mode"))}>
+            <select
+              aria-label="Color Mode"
+              value={config.colorMode}
+              disabled={disabled}
+              onChange={(event) => updateConfig({ colorMode: event.target.value as ColorMode })}
+            >
+              <option value="auto">Auto</option>
+              <option value="none">Monochrome</option>
+              <option value="16">16-color</option>
+              <option value="256">256-color</option>
+              <option value="truecolor">Truecolor (24-bit)</option>
+            </select>
+          </SettingRow>
+          <SettingRow label="Color placement" help={help("Color the foreground, background, or half-blocks.")}>
+            <select
+              aria-label="Render Mode"
+              value={config.renderMode ?? 0}
+              disabled={disabled}
+              onChange={(event) => updateConfig({ renderMode: Number(event.target.value) })}
+            >
+              <option value={0}>Foreground</option>
+              <option value={1}>Background</option>
+              <option value={2}>Half-block</option>
+            </select>
+          </SettingRow>
+          <SettingRow label="Color filter" help={help(getOptionHelp(mode, "color-filter"))}>
+            <select
+              aria-label="Color Filter"
+              value={config.colorFilter}
+              disabled={disabled || audioVisualizationSelected}
+              onChange={(event) => updateConfig({ colorFilter: event.target.value as ColorFilter })}
+            >
+              {[
+                "none",
+                "black",
+                "white",
+                "green",
+                "magenta",
+                "fuchsia",
+                "orange",
+                "teal",
+                "cyan",
+                "pink",
+                "red",
+                "yellow",
+                "rainbow",
+              ].map((value) => (
+                <option value={value} key={value}>
+                  {value === "rainbow" ? "Rainbow (3.5s cycle)" : value.charAt(0).toUpperCase() + value.slice(1)}
                 </option>
               ))}
             </select>
-          </div>
-
+          </SettingRow>
+          <SettingRow label="Palette" help={help("Choose a palette or select Custom to edit characters.")}>
+            <select
+              aria-label="Palette"
+              id={paletteSelectId}
+              value={config.renderer === "glyph" && !config.paletteExplicit && config.palette === "standard"
+                ? "glyph-default"
+                : config.palette}
+              disabled={disabled}
+              onChange={(event) => {
+                if (paletteTimerRef.current !== null) {
+                  clearTimeout(paletteTimerRef.current);
+                  paletteTimerRef.current = null;
+                  setPaletteDraft(config.paletteChars ?? DEFAULT_PALETTE_CHARS);
+                }
+                if (event.target.value === "glyph-default") {
+                  updateConfig({ palette: "standard", paletteExplicit: false });
+                } else updateConfig({ palette: event.target.value as Palette, paletteExplicit: true });
+              }}
+            >
+              {config.renderer === "glyph" && <option value="glyph-default">Glyph default (95 ASCII)</option>}
+              {["standard", "blocks", "digital", "minimal", "cool", "braille", "custom"].map((value) => (
+                <option value={value} key={value}>{value.charAt(0).toUpperCase() + value.slice(1)}</option>
+              ))}
+            </select>
+          </SettingRow>
+          <SettingRow
+            label="Palette characters"
+            help={help("Select Custom in Palette to edit characters from darkest to brightest.")}
+          >
+            <textarea
+              aria-label="Palette characters"
+              id={paletteInputId}
+              rows={2}
+              value={paletteValue}
+              disabled={disabled || config.palette !== "custom"}
+              onChange={(event) => updatePaletteDraft(event.target.value)}
+              onBlur={() => {
+                if (paletteTimerRef.current === null) return;
+                clearTimeout(paletteTimerRef.current);
+                paletteTimerRef.current = null;
+                if (paletteDraft) {
+                  updateConfig({ palette: "custom", paletteExplicit: true, paletteChars: paletteDraft });
+                } else setPaletteDraft(configRef.current.paletteChars ?? DEFAULT_PALETTE_CHARS);
+              }}
+            />
+          </SettingRow>
+        </SettingSection>
+        <SettingSection title="Effects">
+          {toggle("Animation", getOptionHelp(mode, "matrix"), !!config.animationEnabled, () =>
+            updateConfig({
+              animationEnabled: !config.animationEnabled,
+              matrixRain: !config.animationEnabled && (config.animation ?? "matrix") === "matrix",
+              colorFilter: !config.animationEnabled && (config.animation === "waveform" || config.animation === "fft")
+                ? "none"
+                : config.colorFilter,
+            }))}
           {config.animationEnabled && (
-            <div className="flex-1 min-w-[200px]">
-              <label className="block text-xs font-medium text-terminal-8 mb-1">
-                Animation Selection
-              </label>
+            <SettingRow label="Animation style" help={help("Choose an animation or audio visualization.")}>
               <select
+                aria-label="Animation Selection"
                 value={config.animation ?? "matrix"}
-                onChange={(e) => {
+                disabled={disabled}
+                onChange={(event) =>
                   updateConfig({
-                    animation: e.target.value as Animation,
-                    matrixRain: e.target.value === "matrix",
-                    colorFilter: e.target.value === "waveform" || e.target.value === "fft"
+                    animation: event.target.value as Animation,
+                    matrixRain: event.target.value === "matrix",
+                    colorFilter: event.target.value === "waveform" || event.target.value === "fft"
                       ? "none"
                       : config.colorFilter,
-                  });
-                }}
-                disabled={disabled}
-                className="w-full px-2 py-1 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg focus:outline-none focus:border-terminal-4"
+                  })}
               >
                 <option value="matrix">Matrix Digital Rain</option>
                 <option value="waveform">Audio Waveform</option>
                 <option value="fft">Audio Fast Fourier Transform</option>
               </select>
-            </div>
+            </SettingRow>
           )}
-
-          <div className="flex-1 min-w-[200px]">
-            <div className="flex items-center gap-1.5 mb-1">
-              <label className="text-xs font-medium text-terminal-8">
-                Camera Framing
-              </label>
-              <DimensionHelp
-                label="Camera Framing"
-                text={disabled
-                  ? LOCKED_SETTINGS_HELP
-                  : "Automatically zoom and pan to keep your face in view. Widens smoothly when your face is lost."}
-              />
-            </div>
-            <button
-              type="button"
-              aria-label="Face Follow"
-              aria-pressed={!!config.faceFollow}
+          <SettingRow
+            label="Zalgo"
+            help={help("Add combining marks to the output. Higher levels produce a stronger effect.")}
+          >
+            <select
+              aria-label="Zalgo"
+              value={config.zalgo ?? 0}
               disabled={disabled}
-              onClick={() => updateConfig({ faceFollow: !config.faceFollow })}
-              className={`w-full px-4 py-2 border rounded text-sm font-medium transition-colors ${
-                config.faceFollow
-                  ? "border-transparent bg-terminal-2 text-terminal-bg hover:bg-terminal-10"
-                  : "bg-terminal-bg text-terminal-fg border-terminal-8 hover:border-terminal-fg"
-              }`}
+              onChange={(event) => updateConfig({ zalgo: Number(event.target.value) })}
             >
-              Face Follow{config.faceFollow ? " On" : " Off"}
-            </button>
-          </div>
-
-          <Tooltip
-            helpLabel="Stabilization"
-            text={disabled
-              ? LOCKED_SETTINGS_HELP
-              : audioVisualizationSelected
-              ? "Audio visualizations disable temporal stabilization by default. Enable it explicitly to keep it on when switching back to video."
-              : "Reduce character and color flicker between webcam frames. Enabled by default for video."}
-          >
-            <div className="flex-1 min-w-[200px]">
-              <label className="block text-xs font-medium text-terminal-8 mb-1">
-                Stabilization
-              </label>
-              <button
-                type="button"
-                aria-label="Reduce flicker"
-                aria-pressed={config.stabilize ?? true}
-                disabled={disabled}
-                onClick={() =>
-                  updateConfig({
-                    stabilize: !(config.stabilize ?? true),
-                    stabilizeExplicit: true,
-                  })}
-                className={`w-full px-4 py-2 border rounded text-sm font-medium transition-colors ${
-                  (config.stabilize ?? true)
-                    ? "border-transparent bg-terminal-2 text-terminal-bg hover:bg-terminal-10"
-                    : "bg-terminal-bg text-terminal-fg border-terminal-8 hover:border-terminal-fg"
-                }`}
-              >
-                Reduce flicker{(config.stabilize ?? true) ? " On" : " Off"}
-              </button>
-            </div>
-          </Tooltip>
-          <Tooltip
-            helpLabel="Content Horizontal Flip"
-            text={disabled ? LOCKED_SETTINGS_HELP : getOptionHelp(mode, "flip-x")}
-          >
-            <div className="flex-1 min-w-[200px]">
-              <label className="block text-xs font-medium text-terminal-8 mb-1">
-                Content Horizontal Flip
-              </label>
-              <button
-                aria-pressed={!!config.flipX}
-                onClick={() => updateConfig({ flipX: !config.flipX })}
-                disabled={disabled}
-                className={`w-full px-4 py-2 border rounded text-sm font-medium transition-colors ${
-                  config.flipX
-                    ? "border-transparent bg-terminal-2 text-terminal-bg hover:bg-terminal-10"
-                    : "bg-terminal-bg text-terminal-fg border-terminal-8 hover:border-terminal-fg"
-                }`}
-              >
-                {config.flipX ? "🟢 Flip Horizontal" : "Flip Horizontal"}
-              </button>
-            </div>
-          </Tooltip>
-
-          <Tooltip
-            helpLabel="Content Vertical Flip"
-            text={disabled ? LOCKED_SETTINGS_HELP : getOptionHelp(mode, "flip-y")}
-          >
-            <div className="flex-1 min-w-[200px]">
-              <label className="block text-xs font-medium text-terminal-8 mb-1">
-                Content Vertical Flip
-              </label>
-              <button
-                aria-pressed={!!config.flipY}
-                onClick={() => updateConfig({ flipY: !config.flipY })}
-                disabled={disabled}
-                className={`w-full px-4 py-2 border rounded text-sm font-medium transition-colors ${
-                  config.flipY
-                    ? "border-transparent bg-terminal-2 text-terminal-bg hover:bg-terminal-10"
-                    : "bg-terminal-bg text-terminal-fg border-terminal-8 hover:border-terminal-fg"
-                }`}
-              >
-                {config.flipY ? "🟢 Flip Vertical" : "Flip Vertical"}
-              </button>
-            </div>
-          </Tooltip>
-        </div>
+              <option value={0}>Off</option>
+              {Array.from({ length: 10 }, (_, index) => (
+                <option value={index + 1} key={index}>Level {index + 1}{index === 6 ? " (default)" : ""}</option>
+              ))}
+            </select>
+          </SettingRow>
+        </SettingSection>
       </div>
     </div>
   );
