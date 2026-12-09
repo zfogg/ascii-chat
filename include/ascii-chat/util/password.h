@@ -56,15 +56,19 @@ typedef enum {
 } password_policy_result_t;
 
 /** Evaluate the four-class rule and the digit/symbol-only exception. */
-bool password_has_valid_composition(bool upper, bool lower, bool digit,
-                                    bool special, bool only_digits_and_special,
-                                    size_t distinct_digits, size_t distinct_special);
+ASCIICHAT_API bool password_has_valid_composition(bool upper, bool lower,
+                                                  bool digit, bool special,
+                                                  bool only_digits_and_special,
+                                                  size_t distinct_digits,
+                                                  size_t distinct_special);
 
 /** Validate exactly length bytes of UTF-8 without modifying the input. */
-password_policy_result_t password_validate(const char *password, size_t length);
+ASCIICHAT_API password_policy_result_t password_validate(const char *password,
+                                                         size_t length);
 
 /** Return a fixed, secret-free diagnostic for a validation result. */
-const char *password_policy_message(password_policy_result_t result);
+ASCIICHAT_API const char *
+password_policy_message(password_policy_result_t result);
 
 /**
  * @brief Prompt the user for a password with secure input
