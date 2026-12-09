@@ -147,6 +147,14 @@ function(asciichat_configure_quic)
       list(APPEND _quic_common_args "-D${_variable}:STRING=${${_variable}}")
     endif()
   endforeach()
+  if(PLATFORM_IOS)
+    # Never let a host macOS environment or a reused child cache inject
+    # Homebrew libc++/libunwind into an iOS simulator/device link.
+    list(APPEND _quic_common_args
+         "-DCMAKE_EXE_LINKER_FLAGS:STRING="
+         "-DCMAKE_SHARED_LINKER_FLAGS:STRING="
+         "-DCMAKE_MODULE_LINKER_FLAGS:STRING=")
+  endif()
   # Explicitly clear a previously cached parent toolchain in a reused
   # generator-specific directory; ngtcp2/nghttp3 receive their dependency
   # locations through the arguments below and do not need vcpkg's toolchain.

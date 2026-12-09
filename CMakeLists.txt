@@ -401,7 +401,9 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/Tomlc17.cmake)
 configure_tomlc17()
 
 include(${CMAKE_SOURCE_DIR}/cmake/deps/LibsodiumBcryptPbkdf.cmake)
-configure_libsodium_bcrypt_pbkdf()
+if(NOT PLATFORM_IOS)
+  configure_libsodium_bcrypt_pbkdf()
+endif()
 
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Uthash.cmake)
 configure_uthash()
@@ -540,6 +542,9 @@ ascii_build_tooling_runtime()
 include(${CMAKE_SOURCE_DIR}/cmake/compilers/PCH.cmake)
 
 add_subdirectory(${CMAKE_SOURCE_DIR}/src ${CMAKE_BINARY_DIR}/src)
+if(PLATFORM_IOS)
+  add_subdirectory(${CMAKE_SOURCE_DIR}/src/ios ${CMAKE_BINARY_DIR}/src/ios)
+endif()
 # Defer transformation consumes the compile database during the build. Apply
 # project include/link settings before it captures commands for native sources;
 # the deferred pass below still covers targets declared later (notably tests).
@@ -578,8 +583,10 @@ set(RECAST_EXTRA_INCLUDE_DIRS ${_asciichat_sqlite_includes}
 recast_targets(${_defer_targets})
 unset(RECAST_SOURCE_HOOK)
 enable_testing()
-add_test(NAME ascii-chat-version COMMAND $<TARGET_FILE:ascii-chat> --version)
-set_tests_properties(ascii-chat-version PROPERTIES LABELS smoke TIMEOUT 15)
+if(TARGET ascii-chat)
+  add_test(NAME ascii-chat-version COMMAND $<TARGET_FILE:ascii-chat> --version)
+  set_tests_properties(ascii-chat-version PROPERTIES LABELS smoke TIMEOUT 15)
+endif()
 ascii_panic_finalize()
 ascii_query_finalize()
 

@@ -54,6 +54,19 @@ if(PLATFORM_IOS)
   )
 
   set(OPENSSL_VERSION "${ASCIICHAT_OPENSSL_SOURCE_VERSION}")
+  set(_openssl_ios_arch "${CMAKE_OSX_ARCHITECTURES}")
+  if(NOT _openssl_ios_arch MATCHES "^(arm64|x86_64)$")
+    message(
+      FATAL_ERROR
+        "OpenSSL iOS builds require one architecture (arm64 or x86_64)")
+  endif()
+  if(NOT BUILD_IOS_SIM AND NOT _openssl_ios_arch STREQUAL "arm64")
+    message(FATAL_ERROR "iOS device OpenSSL builds require arm64")
+  endif()
+  set(_openssl_ios_build_suffix "")
+  if(NOT _openssl_ios_arch STREQUAL "arm64")
+    set(_openssl_ios_build_suffix "-${_openssl_ios_arch}")
+  endif()
   if(BUILD_IOS_SIM)
     set(_OPENSSL_IOS_VARIANT "sim")
     set(_OPENSSL_IOS_MIN_VERSION_FLAG "-mios-simulator-version-min=16.0")
@@ -65,7 +78,7 @@ if(PLATFORM_IOS)
       "${IOS_DEPS_CACHE_DIR}/openssl-${OPENSSL_VERSION}-${_OPENSSL_IOS_VARIANT}"
   )
   set(OPENSSL_BUILD_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/openssl-ios-${OPENSSL_VERSION}-${_OPENSSL_IOS_VARIANT}-build"
+      "${ASCIICHAT_DEPS_CACHE_DIR}/openssl-ios-${OPENSSL_VERSION}-${_OPENSSL_IOS_VARIANT}${_openssl_ios_build_suffix}-build"
   )
   set(OPENSSL_SOURCE_DIR "${OPENSSL_BUILD_DIR}/src/openssl")
   set(OPENSSL_LIBDIR "lib")
@@ -128,19 +141,19 @@ if(PLATFORM_IOS)
 
     # Configure OpenSSL for iOS using clang directly (more reliable than
     # ios64-cross)
-    message(STATUS "  Configuring OpenSSL for iOS (arm64)...")
+    message(STATUS "  Configuring OpenSSL for iOS (${_openssl_ios_arch})...")
 
     execute_process(
       COMMAND
         bash -c
         "
                 export CC='${CMAKE_C_COMPILER}'
-                export CFLAGS='-arch arm64 -isysroot ${IOS_SDK_PATH} ${_OPENSSL_IOS_MIN_VERSION_FLAG} -fPIC'
-                export LDFLAGS='-arch arm64 -isysroot ${IOS_SDK_PATH} -fPIC'
-                '${OPENSSL_SOURCE_DIR}/Configure' darwin64-arm64-cc --prefix=${OPENSSL_PREFIX} --libdir=lib no-shared no-tests < /dev/null
+                export CFLAGS='-arch ${_openssl_ios_arch} -isysroot ${IOS_SDK_PATH} ${_OPENSSL_IOS_MIN_VERSION_FLAG} -fPIC'
+                export LDFLAGS='-arch ${_openssl_ios_arch} -isysroot ${IOS_SDK_PATH} ${_OPENSSL_IOS_MIN_VERSION_FLAG} -fPIC'
+                '${OPENSSL_SOURCE_DIR}/Configure' darwin64-${_openssl_ios_arch}-cc --prefix=${OPENSSL_PREFIX} --libdir=lib no-shared no-tests < /dev/null
             "
       WORKING_DIRECTORY "${OPENSSL_SOURCE_DIR}"
-      TIMEOUT 60
+      TIMEOUT 180
       RESULT_VARIABLE CONFIG_RESULT
       OUTPUT_VARIABLE CONFIG_OUTPUT
       ERROR_VARIABLE CONFIG_ERROR)

@@ -82,7 +82,7 @@ _asciichat_wrap_target(asciichat-libdatachannel libdatachannel)
 _asciichat_wrap_target(asciichat-miniupnpc)
 _asciichat_wrap_target(asciichat-freetype Freetype::Freetype PkgConfig::FREETYPE
                        freetype)
-if(NOT WIN32)
+if(NOT WIN32 AND (NOT PLATFORM_IOS OR BUILD_EXECUTABLES))
   _asciichat_wrap_target(asciichat-fontconfig PkgConfig::FONTCONFIG
                          ${FONTCONFIG_LINK_LIBRARIES})
 endif()

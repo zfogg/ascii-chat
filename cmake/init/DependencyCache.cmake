@@ -83,6 +83,24 @@ if(
   set(ASCIICHAT_DEPS_CACHE_DIR
       "${ASCIICHAT_DEPS_CACHE_ROOT}/${CMAKE_BUILD_TYPE}")
 endif()
+# Keep SDK-specific objects out of the native cache and out of other iOS SDKs.
+if(BUILD_IOS OR BUILD_IOS_SIM)
+  set(_ios_dependency_arch "${CMAKE_OSX_ARCHITECTURES}")
+  if(NOT _ios_dependency_arch)
+    set(_ios_dependency_arch arm64)
+  endif()
+  if(BUILD_IOS_SIM)
+    set(_ios_dependency_sdk sim)
+  else()
+    set(_ios_dependency_sdk device)
+  endif()
+  if(ASCIICHAT_DEPS_CACHE_DIR STREQUAL
+     "${ASCIICHAT_DEPS_CACHE_ROOT}/${CMAKE_BUILD_TYPE}")
+    set(ASCIICHAT_DEPS_CACHE_DIR
+        "${ASCIICHAT_DEPS_CACHE_DIR}/ios-${_ios_dependency_sdk}-${_ios_dependency_arch}"
+    )
+  endif()
+endif()
 set(ASCIICHAT_DEPS_CACHE_DIR "${ASCIICHAT_DEPS_CACHE_DIR}"
     CACHE PATH "Dependency cache for current build type" FORCE)
 string(REGEX REPLACE "[^A-Za-z0-9_.-]" "-" _asciichat_generator_cache

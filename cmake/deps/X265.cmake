@@ -34,12 +34,12 @@ endif()
 # =============================================================================
 # musl: Build from source
 # =============================================================================
-if(USE_MUSL)
+if(USE_MUSL OR PLATFORM_IOS)
   # GCC's host libstdc++/glibc toolchain cannot produce a musl-compatible
   # x265 archive on this platform: GCC 16 emits glibc __isoc23_* and libmvec
   # references from x265's C++ sources. Clang's musl libc++ path remains
   # supported; GCC+musl uses FFmpeg's built-in codecs instead.
-  if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+  if(USE_MUSL AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     message(
       STATUS
         "x265 disabled for GCC musl builds (host C++ runtime is not musl-compatible)"
@@ -48,9 +48,10 @@ if(USE_MUSL)
     return()
   endif()
   include(${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake)
+  set(X265_PREFIX "${ASCIICHAT_DEPS_CACHE_DIR}/build/installed/x265")
   function(asciichat_build_x265)
     asciichat_dependency_defaults()
-    set(_prefix "${ASCIICHAT_DEPS_CACHE_DIR}/build/installed/x265")
+    set(_prefix "${X265_PREFIX}")
     set(CMAKE_INSTALL_PREFIX "${_prefix}")
     set(CMAKE_CXX_STANDARD 14)
     set(ENABLE_SHARED OFF)

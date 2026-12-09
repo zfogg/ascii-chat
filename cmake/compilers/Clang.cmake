@@ -510,8 +510,10 @@ function(configure_clang_post_project)
   # For self-contained LLVM (Homebrew, git-built), clear CMAKE_OSX_SYSROOT.
   # CMake's project() auto-sets it via xcrun, but these compilers find system
   # headers on their own. The extra -isysroot breaks include ordering.
-  if(LLVM_SOURCE_NAME MATCHES "Homebrew"
-     OR LLVM_SOURCE_NAME MATCHES "git-built")
+  if(
+    NOT PLATFORM_IOS AND
+    (LLVM_SOURCE_NAME MATCHES "Homebrew"
+     OR LLVM_SOURCE_NAME MATCHES "git-built"))
     if(CMAKE_OSX_SYSROOT)
       message(
         STATUS
@@ -527,7 +529,11 @@ function(configure_clang_post_project)
   # Release executables must not retain a dependency on Homebrew's LLVM runtime.
   # On Linux with musl, this is handled separately in Musl.cmake.
   set(_need_llvm_libs FALSE)
-  if(NOT CMAKE_BUILD_TYPE STREQUAL "Release")
+  if(PLATFORM_IOS)
+    # iOS must link against the SDK's libc++/unwind; never inject the host
+    # Homebrew runtime or inherit host LDFLAGS into an iOS link.
+    set(_need_llvm_libs FALSE)
+  elseif(NOT CMAKE_BUILD_TYPE STREQUAL "Release")
     set(_need_llvm_libs TRUE)
   elseif(APPLE AND BUILD_SHARED_LIBS)
     # macOS Release with shared libraries: need LLVM library paths for dynamic
