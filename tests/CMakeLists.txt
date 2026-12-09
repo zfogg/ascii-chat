@@ -997,6 +997,13 @@ if(BUILD_TESTS)
         PRIVATE
           "ASCIICHAT_OPENPGP_FIXTURES=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/openpgp\""
       )
+      if(WIN32)
+        target_compile_options(
+          ${test_exe_name}
+          PRIVATE
+            "$<$<COMPILE_LANG_AND_ID:CXX,Clang>:-fsanitize-ignorelist=${CMAKE_CURRENT_SOURCE_DIR}/msvc-stl-integer.ignore>"
+        )
+      endif()
     endif()
     target_link_libraries(
       ${test_exe_name}
