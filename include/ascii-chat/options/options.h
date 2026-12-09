@@ -1173,6 +1173,9 @@ typedef struct options_state {
   char discovery_service_key[OPTIONS_BUFF_SIZE]; ///< discovery server public
                                                  ///< key for trust verification
                                                  ///< (SSH/GPG key or HTTPS URL)
+  bool discovery_database_password_cli;
+  bool discovery_database_migrate;
+  char discovery_database_password_file[PLATFORM_MAX_PATH_LENGTH];
   char discovery_database_path
       [OPTIONS_BUFF_SIZE]; ///< discovery database file path (default:
                            ///< ~/.ascii-chat/discovery.db)
@@ -2071,11 +2074,13 @@ void update_dimensions_for_full_height(options_t *opts);
  */
 extern ASCIICHAT_API bool g_snapshot_first_frame_rendered;
 extern ASCIICHAT_API uint64_t
-    g_snapshot_first_frame_rendered_ns;      // Timestamp when first frame was
-                                             // rendered (nanoseconds)
-extern uint64_t g_snapshot_first_capture_ns; // Timestamp when first frame was
-                                             // captured (nanoseconds)
-extern uint64_t
+    g_snapshot_first_frame_rendered_ns; // Timestamp when first frame was
+                                        // rendered (nanoseconds)
+extern ASCIICHAT_API uint64_t g_snapshot_last_capture_elapsed_ns;
+extern ASCIICHAT_API uint64_t
+    g_snapshot_first_capture_ns; // Timestamp when first frame was
+                                 // captured (nanoseconds)
+extern ASCIICHAT_API uint64_t
     g_snapshot_actual_duration_ms; // Actual wall-clock duration in ms when
                                    // snapshot timeout reached
 

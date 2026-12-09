@@ -4,7 +4,7 @@
  * @brief Verify OpenPGP packets with RNP and raw signatures with libsodium.
  */
 
-#include "rnp_backend.h"
+#include "rnp.h"
 
 #include <ascii-chat/crypto/gpg/export.h>
 #include <ascii-chat/crypto/gpg/signing.h>

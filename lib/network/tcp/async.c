@@ -250,7 +250,8 @@ static asciichat_error_t async_recv(acip_transport_t *transport, void **data,
             SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid decrypted async packet");
     }
   } else if (transport->crypto_ctx && transport->crypto_ctx->encrypt_data &&
-             !packet_is_initial_handshake_type(envelope.type)) {
+             (transport->crypto_ctx->handshake_complete ||
+              !packet_is_initial_handshake_type(envelope.type))) {
     result = SET_ERRNO(ERROR_CRYPTO, "Unexpected plaintext packet");
   }
   if (result != ASCIICHAT_OK || envelope.consumed) {
@@ -351,8 +352,6 @@ static void async_destroy(acip_transport_t *transport) {
       buffer_release(packet->data);
       SAFE_FREE(packet);
     }
-    ringbuffer_destroy(tcp->receive_queue);
-    tcp->receive_queue = NULL;
     while (tcp->held) {
       packet = tcp->held;
       tcp->held = packet->next;
@@ -374,6 +373,11 @@ static void async_destroy(acip_transport_t *transport) {
     }
     cond_destroy(&tcp->received);
   }
+  // The transport constructor allocates the queue before enabling queued
+  // receives. Borrowed server streams and partially initialized transports
+  // still own that allocation.
+  ringbuffer_destroy(tcp->receive_queue);
+  tcp->receive_queue = NULL;
   cond_destroy(&tcp->writable);
   buffer_workspace_destroy(&tcp->ciphertext);
   mutex_destroy(&tcp->receive_mutex);

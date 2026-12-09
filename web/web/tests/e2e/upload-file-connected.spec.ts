@@ -83,6 +83,8 @@ for (const mode of ["client", "discovery", "mirror"]) {
             String(acdsPort),
             "--websocket-port",
             String(acdsWs),
+            "--database-password",
+            "FixtureOnly!7ChaCha",
             "--database",
             path.join(proof, `acds-${acdsPort}.sqlite`),
             "--status-screen=false",

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>custom_session_module(3)</title>
   </head>
@@ -119,10 +91,9 @@
           <p class="Pp">
             protocol.c and protocol.h provide the participant protocol used by
             native client mode and the discovery WebRTC receiver. Each receive
-            worker has its own
-            <b>session_protocol_t</b><b>: packet/frame/audio counters, server
-              participant count, and pending layout state. The protocol borrows
-              its transport until the worker joins.</b>
+            worker has its own <b>session_protocol_t</b><b>: packet/frame/audio
+              counters, server participant count, and pending layout state. The
+              protocol borrows its transport until the worker joins.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -142,9 +113,10 @@
               crypto/control callbacks. Discovery retains negotiation, host
               migration, audio-device effects, and newest-frame presentation.
               Both call
-            </b><b>network_connection_run()</b><b> and </b><b
-            >session_protocol_dispatch()</b><b>; neither implements its own
-              media packet parser. Mirror mode does not use this network
+            </b><b>network_connection_run()</b><b>
+              and
+            </b><b>session_protocol_dispatch()</b><b>; neither implements its
+              own media packet parser. Mirror mode does not use this network
               protocol.</b>
           </p>
           <p class="Pp"></p>
@@ -153,8 +125,7 @@
           <h2 class="Ss" id="Core_Components">
             <a class="permalink" href="#Core_Components">Core Components</a>
           </h2>
-          <pre>
-&#x250C;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2510;
+          <pre>&#x250C;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2510;
 &#x2502;                    Session Module                           &#x2502;
 &#x251C;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2524;
 &#x2502;                                                              &#x2502;
@@ -457,8 +428,7 @@
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>
-// Host side
+          <pre>// Host side
 typedef struct session_host session_host_t;
 // Client side
 typedef struct session_participant session_participant_t;
@@ -479,55 +449,57 @@ typedef struct session_log_buffer session_log_buffer_t;</pre>
 <br/>
   int port;                           // Listen port (27224)
 <br/>
-  const char *ipv4_address;          // IPv4 bind address
+  const char *ipv4_address;           // IPv4 bind address
 <br/>
-  const char *ipv6_address;          // IPv6 bind address
+  const char *ipv6_address;           // IPv6 bind address
 <br/>
-  int max_clients;                   // Max concurrent clients
+  int max_clients;                    // Max concurrent clients
 <br/>
   bool encryption_enabled;            // E2E encryption
 <br/>
-  const char *key_path;              // Server identity key
+  const char *key_path;               // Server identity key
 <br/>
-  const char *password;              // Optional password auth
+  const char *password;               // Optional password auth
 <br/>
   session_host_callbacks_t callbacks; // Event callbacks
 <br/>
-  void *user_data;                   // Context for callbacks
+  void *user_data;                    // Context for callbacks
 } session_host_config_t;</pre>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>Participant Configuration</b> (<b>participant.h</b><b>)</b>
+            <b>Participant Configuration</b>
+            (<b>participant.h</b><b>)</b>
           </h2>
           <pre>typedef struct {
 <br/>
-  const char *address;               // Server address
+  const char *address;     // Server address
 <br/>
-  int port;                          // Server port
+  int port;                // Server port
 <br/>
-  bool encryption_enabled;            // E2E encryption
+  bool encryption_enabled; // E2E encryption
 <br/>
-  const char *key_path;              // Client key (optional)
+  const char *key_path;    // Client key (optional)
 <br/>
-  const char *password;              // Password auth (optional)
+  const char *password;    // Password auth (optional)
 <br/>
   session_participant_callbacks_t callbacks;
 <br/>
-  void *user_data;                   // Context for callbacks
+  void *user_data; // Context for callbacks
 } session_participant_config_t;</pre>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>Client-Like Configuration</b> (<b>client_like.h</b><b>)</b>
+            <b>Client-Like Configuration</b>
+            (<b>client_like.h</b><b>)</b>
           </h2>
           <pre>typedef struct {
 <br/>
-  session_media_source_t media_source;  // What to capture
+  session_media_source_t media_source; // What to capture
 <br/>
-  session_client_like_run_fn run_fn;    // Mode-specific loop
+  session_client_like_run_fn run_fn;   // Mode-specific loop
 <br/>
-  void *run_user_data;                  // Context for run_fn
+  void *run_user_data;                 // Context for run_fn
 <br/>
   // ... audio, display, keyboard config ...
 } session_client_like_config_t;</pre>
@@ -548,15 +520,15 @@ typedef struct session_log_buffer session_log_buffer_t;</pre>
 <br/>
   void (*on_frame_received)(session_host_t *h, uint32_t client_id,
 <br/>
-                           const image_t *frame, void *data);
+                            const image_t *frame, void *data);
 <br/>
   void (*on_audio_received)(session_host_t *h, uint32_t client_id,
 <br/>
-                           const float *samples, size_t count, void *data);
+                            const float *samples, size_t count, void *data);
 <br/>
   void (*on_error)(session_host_t *h, asciichat_error_t error,
 <br/>
-                  const char *message, void *data);
+                   const char *message, void *data);
 } session_host_callbacks_t;</pre>
         </section>
         <section class="Ss">
@@ -567,15 +539,17 @@ typedef struct session_log_buffer session_log_buffer_t;</pre>
 <br/>
   void (*on_disconnected)(session_participant_t *p, void *data);
 <br/>
-  void (*on_frame_received)(session_participant_t *p, const char *frame, void *data);
+  void (*on_frame_received)(session_participant_t *p, const char *frame,
 <br/>
-  void (*on_audio_received)(session_participant_t *p,
+                            void *data);
 <br/>
-                           const float *samples, size_t count, void *data);
+  void (*on_audio_received)(session_participant_t *p, const float *samples,
+<br/>
+                            size_t count, void *data);
 <br/>
   void (*on_error)(session_participant_t *p, asciichat_error_t error,
 <br/>
-                  const char *message, void *data);
+                   const char *message, void *data);
 } session_participant_callbacks_t;</pre>
         </section>
         <section class="Ss">
@@ -585,7 +559,7 @@ typedef struct session_log_buffer session_log_buffer_t;</pre>
           </h2>
           <pre>typedef struct {
 <br/>
-  char message[SESSION_LOG_LINE_MAX];  // Formatted log (with ANSI colors)
+  char message[SESSION_LOG_LINE_MAX]; // Formatted log (with ANSI colors)
 <br/>
   uint64_t sequence;                  // Monotonic ordering sequence
 } session_log_entry_t;</pre>
@@ -681,22 +655,24 @@ typedef struct session_log_buffer session_log_buffer_t;</pre>
             </dd>
           </dl>
           <p class="Pp"></p>
-          <pre>session_render_loop(capture, display, should_exit_fn,
+          <pre>session_render_loop(capture, display, should_exit_fn, NULL, NULL,
 <br/>
-                   NULL, NULL, keyboard_handler, user_data);</pre>
+                    keyboard_handler, user_data);</pre>
           <dl class="Bl-tag">
             <dt>&#x2022;</dt>
             <dd>Capture &#x2192; ASCII conversion &#x2192; Render loop</dd>
             <dt>&#x2022;</dt>
             <dd>Frame rate driven by media source</dd>
             <dt>2.</dt>
-            <dd><b>Event-Driven Mode</b> (with callbacks, no capture)</dd>
+            <dd>
+              <b>Event-Driven Mode</b> (with callbacks, no capture)
+              <p class="Pp"></p>
+            </dd>
           </dl>
           <p class="Pp"></p>
-          <pre>session_render_loop(NULL, display, should_exit_fn,
+          <pre>session_render_loop(NULL, display, should_exit_fn, capture_fn, sleep_fn,
 <br/>
-                   capture_fn, sleep_fn, keyboard_handler, user_data);
-</pre>
+                    keyboard_handler, user_data);</pre>
           <dl class="Bl-tag">
             <dt>&#x2022;</dt>
             <dd>Custom frame/sleep callbacks</dd>
@@ -753,8 +729,8 @@ typedef struct session_log_buffer session_log_buffer_t;</pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Session_Log_Buffer_(">
-            <a class="permalink" href="#Session_Log_Buffer_("
-            >Session Log Buffer (session_log_buffer.h)</a>
+            <a class="permalink" href="#Session_Log_Buffer_(">Session Log Buffer
+              (<b>session_log_buffer.h</b><b>)</b></a>
           </h2>
           <p class="Pp">
             <b>Purpose</b>: Capture logs for status/splash screens
@@ -845,8 +821,7 @@ STREAMING:
           <p class="Pp">All settings use RCU for lock-free reads:</p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>
-// Read (lock-free)
+          <pre>// Read (lock-free)
 session_settings_get_volume();
 // Write (brief lock, copies old data)
 session_settings_set_color_mode(COLOR_MODE_256);</pre>
@@ -867,7 +842,9 @@ session_settings_set_color_mode(COLOR_MODE_256);</pre>
           <p class="Pp"></p>
           <ul class="Bl-bullet">
             <li><b>X25519</b> - Key exchange</li>
-            <li><b>XSalsa20-Poly1305</b> - AEAD symmetric cipher</li>
+            <li>
+              <b>XChaCha20-Poly1305</b> - ACIP v3 authenticated packet records
+            </li>
             <li><b>Ed25519</b> - Signature verification</li>
           </ul>
         </section>
@@ -903,8 +880,7 @@ session_settings_set_color_mode(COLOR_MODE_256);</pre>
           <h2 class="Ss" id="Configuration">
             <a class="permalink" href="#Configuration">Configuration</a>
           </h2>
-          <pre>
-// Ephemeral (default)
+          <pre>// Ephemeral (default)
 config.encryption_enabled = true;
 // Password
 config.password = &quot;secret&quot;;
@@ -980,24 +956,23 @@ if (result != ASCIICHAT_OK) {
             >Server with Client Hosting</a>
           </h2>
           <pre>// Create server host
-session_host_config_t config = {
+session_host_config_t config = {.port = 27224,
 <br/>
-  .port = 27224,
+                                .max_clients = 32,
 <br/>
-  .max_clients = 32,
+                                .callbacks =
 <br/>
-  .callbacks = {
+                                    {
 <br/>
-    .on_client_join = handle_client_join,
+                                        .on_client_join = handle_client_join,
 <br/>
-    .on_frame_received = handle_frame,
+                                        .on_frame_received = handle_frame,
 <br/>
-    // ...
+                                        // ...
 <br/>
-  },
+                                    },
 <br/>
-  .user_data = app_context
-};
+                                .user_data = app_context};
 session_host_t *host = session_host_create(&amp;config);
 // Start accepting clients
 session_host_start(host);
@@ -1017,22 +992,23 @@ session_host_destroy(host);</pre>
           <pre>// Create client participant
 session_participant_config_t config = {
 <br/>
-  .address = &quot;127.0.0.1&quot;,
+    .address = &quot;127.0.0.1&quot;,
 <br/>
-  .port = 27224,
+    .port = 27224,
 <br/>
-  .callbacks = {
+    .callbacks =
 <br/>
-    .on_connected = handle_connected,
+        {
 <br/>
-    .on_frame_received = render_frame,
+            .on_connected = handle_connected,
 <br/>
-    // ...
+            .on_frame_received = render_frame,
 <br/>
-  },
+            // ...
 <br/>
-  .user_data = app_context
-};
+        },
+<br/>
+    .user_data = app_context};
 session_participant_t *p = session_participant_create(&amp;config);
 // Connect to server
 session_participant_connect(p);
@@ -1049,20 +1025,17 @@ session_participant_destroy(p);</pre>
             >Mirror/Discovery Mode (via client_like)</a>
           </h2>
           <pre>// Configure media source
-session_media_source_t source = {
-<br/>
-  .type = MEDIA_SOURCE_WEBCAM
-};
+session_media_source_t source = {.type = MEDIA_SOURCE_WEBCAM};
 // Configure client-like framework
 session_client_like_config_t config = {
 <br/>
-  .media_source = source,
+    .media_source = source,
 <br/>
-  .run_fn = my_render_loop,
+    .run_fn = my_render_loop,
 <br/>
-  .run_user_data = my_context,
+    .run_user_data = my_context,
 <br/>
-  // ... audio, display config ...
+    // ... audio, display config ...
 };
 // Run unified initialization and mode loop
 asciichat_error_t result = session_client_like_run(&amp;config);
@@ -1139,16 +1112,21 @@ asciichat_error_t result = session_client_like_run(&amp;config);
               Client session participation
             </b><b></b><b>client_like.h</b><b></b><b>
               Unified client-like mode framework
-            </b><b>capture.h</b><b> Media source abstraction </b><b
-            >display.h</b><b> Terminal abstraction and rendering </b><b
-            >render.h</b><b> Unified render loop </b><b>audio.h</b><b>
+            </b><b>capture.h</b><b>
+              Media source abstraction
+            </b><b>display.h</b><b>
+              Terminal abstraction and rendering
+            </b><b>render.h</b><b> Unified render loop </b><b>audio.h</b><b>
               Audio capture/playback
             </b><b></b><b>keyboard_handler.h</b><b></b><b>
               Interactive controls
-            </b><b>session_log_buffer.h</b><b> Log capture for screens </b><b
-            >settings.h</b><b> Thread-safe session settings </b><b></b><b
-            >consensus.h</b><b></b><b> State coordination protocol </b><b></b><b
-            >consensus_integration.h</b><b></b><b>
+            </b><b></b><b>session_log_buffer.h</b><b></b><b>
+              Log capture for screens
+            </b><b>settings.h</b><b>
+              Thread-safe session settings
+            </b><b></b><b>consensus.h</b><b></b><b>
+              State coordination protocol
+            </b><b></b><b>consensus_integration.h</b><b></b><b>
               Consensus integration helpers</b>
           </p>
           <p class="Pp"></p>
@@ -1166,7 +1144,7 @@ asciichat_error_t result = session_client_like_run(&amp;config);
               <b>Network Protocol</b>: lib/network/ - ACIP packet protocol
             </li>
             <li>
-              <b>Platform Abstraction</b>: lib/platform/ - Cross-platform
+              <b>Platform Abstraction</b>: libplatform - Cross-platform
               internals
             </li>
             <li>
@@ -1214,16 +1192,16 @@ asciichat_error_t result = session_client_like_run(&amp;config);
           <pre>asciichat_error_t error = session_participant_start_video(participant);
 if (error != ASCIICHAT_OK) {
 <br/>
-    session_participant_destroy(participant);
+  session_participant_destroy(participant);
 <br/>
-    return error;
+  return error;
 }</pre>
         </section>
       </section>
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.16.125</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

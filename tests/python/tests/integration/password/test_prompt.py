@@ -483,6 +483,8 @@ def test_password_prompt(binary, tmp_path, monkeypatch):
                 str(acds_port),
                 "--websocket-port",
                 str(free_port()),
+                "--database-password",
+                "FixtureOnly!7ChaCha",
                 "--database",
                 str(root / "acds.db"),
                 "--status-screen=false",
