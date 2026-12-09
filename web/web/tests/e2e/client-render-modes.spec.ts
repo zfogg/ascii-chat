@@ -55,7 +55,7 @@ for (const [modeIndex, renderMode] of [0, 1, 2].entries()) {
           () => window.__clientFrameMetrics?.rendered ?? 0,
         );
         await page
-          .getByRole("button", { name: "Animation", exact: true })
+          .getByRole("switch", { name: "Animation", exact: true })
           .click();
         await expect
           .poll(() => page.evaluate(() => window.location.search))

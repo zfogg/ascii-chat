@@ -49,10 +49,12 @@ export function GreenModalHeader({
   title,
   description,
   onClose,
+  closeLabel,
 }: {
   title: string;
   description?: string;
   onClose: () => void;
+  closeLabel?: string;
 }) {
   return (
     <header className="green-modal-head">
@@ -60,7 +62,14 @@ export function GreenModalHeader({
         <DialogTitle as="h2">{title}</DialogTitle>
         {description && <p>{description}</p>}
       </div>
-      <button type="button" className="green-modal-close" aria-label={`Close ${title}`} onClick={onClose}>×</button>
+      <button
+        type="button"
+        className="green-modal-close"
+        aria-label={closeLabel ?? `Close ${title.toLowerCase()}`}
+        onClick={onClose}
+      >
+        ×
+      </button>
     </header>
   );
 }

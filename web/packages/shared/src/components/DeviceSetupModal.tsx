@@ -649,59 +649,132 @@ export function DeviceSetupModal({
       />
 
       <div className="grid gap-6 p-6 md:grid-cols-2">
-        <div className="device-preview-section">
-          <h3>Camera preview</h3>
-          <div className="relative aspect-video overflow-hidden rounded border border-gray-500 bg-black">
-            <video
-              aria-label="Camera preview"
-              autoPlay
-              className="h-full w-full object-cover"
-              muted
-              playsInline
-              ref={attachPreview}
-            />
-            {loading.cameraId && (
-              <div className="absolute inset-0 grid place-items-center text-sm text-gray-500">
-                Starting camera preview…
+        <div className="device-preview-column">
+          <section className="device-preview-section">
+            <h3>Camera preview</h3>
+            <div className="relative aspect-video overflow-hidden rounded border border-gray-500 bg-black">
+              <video
+                aria-label="Camera preview"
+                autoPlay
+                className="h-full w-full object-cover"
+                muted
+                playsInline
+                ref={attachPreview}
+              />
+              {loading.cameraId && (
+                <div className="absolute inset-0 grid place-items-center text-sm text-gray-500">
+                  Starting camera preview…
+                </div>
+              )}
+              {!loading.cameraId && !hasCamera && (
+                <div className="absolute inset-0 grid place-items-center text-sm text-gray-500">
+                  {deviceErrors.cameraId ? "Camera preview unavailable" : "Start the camera test to see your preview."}
+                </div>
+              )}
+              <span className="absolute left-3 top-3 rounded bg-black/70 px-2 py-1 text-xs text-gray-100">
+                Camera preview
+              </span>
+            </div>
+            <p className="mt-2 text-xs text-gray-500">
+              Preview stays local to this browser.
+            </p>
+            <button
+              type="button"
+              className="device-action"
+              disabled={loading.cameraId}
+              onClick={() => {
+                previewRequestedRef.current.cameraId = true;
+                void startPreview(preferences, "cameraId");
+              }}
+            >
+              {hasCamera ? "Restart camera test" : "Test camera"}
+            </button>
+            <button
+              className={`mt-3 text-xs underline ${refreshedAt !== null ? "text-green-400" : ""}`}
+              onClick={() => {
+                setUnavailableDevices({});
+                setRefreshedAt(null);
+                void refreshDevices().then(
+                  () => setRefreshedAt(Date.now()),
+                  (cause: unknown) => setError(describeDeviceError(cause)),
+                );
+              }}
+              type="button"
+            >
+              {refreshedAt !== null ? "Refreshed!" : "Refresh device list"}
+            </button>
+          </section>
+          <section className="device-section device-meter">
+            <div>
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-sm font-medium">Microphone level</span>
+                <button
+                  className="rounded border border-gray-500 px-3 py-1.5 text-xs hover:bg-gray-500 disabled:opacity-50"
+                  disabled={loading.microphoneId}
+                  onClick={() => {
+                    if (microphoneTestRunning) {
+                      setTestingMicrophone(false);
+                      setLevel(0);
+                      previewRequestedRef.current.microphoneId = false;
+                      previewGenerationRef.current.microphoneId++;
+                      previewOwnersRef.current.microphoneId?.abort();
+                      previewOwnersRef.current.microphoneId = null;
+                      microphoneSourceRef.current?.disconnect();
+                      microphoneSourceRef.current = null;
+                      if (animationFrameRef.current !== null) cancelAnimationFrame(animationFrameRef.current);
+                      animationFrameRef.current = null;
+                      streamRef.current?.getAudioTracks().forEach((track) => {
+                        track.stop();
+                        streamRef.current?.removeTrack(track);
+                      });
+                      setHasMicrophone(false);
+                      return;
+                    }
+                    const context = audioContextRef.current;
+                    if (!context) return;
+                    previewRequestedRef.current.microphoneId = true;
+                    setTestingMicrophone(true);
+                    void startPreview(preferences, "microphoneId");
+                    void context.resume().then(
+                      () => {
+                        if (audioContextRef.current === context) {
+                          setAudioRunning(context.state === "running");
+                        }
+                      },
+                      (cause: unknown) => {
+                        if (audioContextRef.current === context) {
+                          setError(describeDeviceError(cause));
+                        }
+                      },
+                    );
+                  }}
+                  type="button"
+                >
+                  {microphoneTestRunning ? "Stop test" : "Test microphone"}
+                </button>
               </div>
-            )}
-            {!loading.cameraId && !hasCamera && (
-              <div className="absolute inset-0 grid place-items-center text-sm text-gray-500">
-                {deviceErrors.cameraId ? "Camera preview unavailable" : "Start the camera test to see your preview."}
+              <div
+                aria-label="Microphone input level"
+                className="h-3 overflow-hidden rounded bg-gray-500"
+                role="meter"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(displayedLevel * 100)}
+              >
+                <div
+                  className="h-full bg-green-400 transition-[width] duration-100"
+                  style={{ width: `${displayedLevel * 100}%` }}
+                />
               </div>
-            )}
-            <span className="absolute left-3 top-3 rounded bg-black/70 px-2 py-1 text-xs text-gray-100">
-              Camera preview
-            </span>
-          </div>
-          <p className="mt-2 text-xs text-gray-500">
-            Preview stays local to this browser.
-          </p>
-          <button
-            type="button"
-            className="device-action"
-            disabled={loading.cameraId}
-            onClick={() => {
-              previewRequestedRef.current.cameraId = true;
-              void startPreview(preferences, "cameraId");
-            }}
-          >
-            {hasCamera ? "Restart camera test" : "Test camera"}
-          </button>
-          <button
-            className={`mt-3 text-xs underline ${refreshedAt !== null ? "text-green-400" : ""}`}
-            onClick={() => {
-              setUnavailableDevices({});
-              setRefreshedAt(null);
-              void refreshDevices().then(
-                () => setRefreshedAt(Date.now()),
-                (cause: unknown) => setError(describeDeviceError(cause)),
-              );
-            }}
-            type="button"
-          >
-            {refreshedAt !== null ? "Refreshed!" : "Refresh device list"}
-          </button>
+              <p className="mt-2 text-xs text-gray-500">
+                {microphoneTestRunning
+                  ? "Speak to see your input level."
+                  : !audioRunning
+                  ? "Click Test microphone to enable microphone levels."
+                  : "Start the test and speak to check your mic."}
+              </p>
+            </div>
+          </section>
         </div>
 
         <div className="device-groups">
@@ -737,7 +810,7 @@ export function DeviceSetupModal({
                 </select>
               </label>
               <div className="mt-3 flex items-center justify-between gap-2 text-sm">
-                <span>Fast camera exposure (debug)</span>
+                <span>Fast exposure</span>
                 <GreenSwitch
                   label="Fast camera exposure"
                   checked={exposure.enabled}
@@ -959,76 +1032,6 @@ export function DeviceSetupModal({
                   </button>
                 </div>
               )}
-            </div>
-
-            <div>
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-sm font-medium">Microphone level</span>
-                <button
-                  className="rounded border border-gray-500 px-3 py-1.5 text-xs hover:bg-gray-500 disabled:opacity-50"
-                  disabled={loading.microphoneId}
-                  onClick={() => {
-                    if (microphoneTestRunning) {
-                      setTestingMicrophone(false);
-                      setLevel(0);
-                      previewRequestedRef.current.microphoneId = false;
-                      previewGenerationRef.current.microphoneId++;
-                      previewOwnersRef.current.microphoneId?.abort();
-                      previewOwnersRef.current.microphoneId = null;
-                      microphoneSourceRef.current?.disconnect();
-                      microphoneSourceRef.current = null;
-                      if (animationFrameRef.current !== null) cancelAnimationFrame(animationFrameRef.current);
-                      animationFrameRef.current = null;
-                      streamRef.current?.getAudioTracks().forEach((track) => {
-                        track.stop();
-                        streamRef.current?.removeTrack(track);
-                      });
-                      setHasMicrophone(false);
-                      return;
-                    }
-                    const context = audioContextRef.current;
-                    if (!context) return;
-                    previewRequestedRef.current.microphoneId = true;
-                    setTestingMicrophone(true);
-                    void startPreview(preferences, "microphoneId");
-                    void context.resume().then(
-                      () => {
-                        if (audioContextRef.current === context) {
-                          setAudioRunning(context.state === "running");
-                        }
-                      },
-                      (cause: unknown) => {
-                        if (audioContextRef.current === context) {
-                          setError(describeDeviceError(cause));
-                        }
-                      },
-                    );
-                  }}
-                  type="button"
-                >
-                  {microphoneTestRunning ? "Stop test" : "Test microphone"}
-                </button>
-              </div>
-              <div
-                aria-label="Microphone input level"
-                className="h-3 overflow-hidden rounded bg-gray-500"
-                role="meter"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={Math.round(displayedLevel * 100)}
-              >
-                <div
-                  className="h-full bg-green-400 transition-[width] duration-100"
-                  style={{ width: `${displayedLevel * 100}%` }}
-                />
-              </div>
-              <p className="mt-2 text-xs text-gray-500">
-                {microphoneTestRunning
-                  ? "Speak to see your input level."
-                  : !audioRunning
-                  ? "Click Test microphone to enable microphone levels."
-                  : "Start the test and speak to check your mic."}
-              </p>
             </div>
           </section>
         </div>

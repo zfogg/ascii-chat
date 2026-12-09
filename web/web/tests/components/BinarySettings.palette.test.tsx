@@ -114,6 +114,27 @@ test("resets the debounce while the user continues typing", () => {
   });
 });
 
+test("commits a pending palette edit when the settings modal closes", () => {
+  vi.useFakeTimers();
+  const onChange = vi.fn();
+  const view = render(
+    <BinarySettings
+      config={{ ...DEFAULT_SETTINGS, palette: "custom" }}
+      mode={AsciiChatMode.MIRROR}
+      onChange={onChange}
+    />,
+    { wrapper: HeadingProvider },
+  );
+  fireEvent.change(screen.getByLabelText("Palette characters"), { target: { value: " .+#" } });
+  view.unmount();
+  expect(onChange).toHaveBeenCalledWith({
+    ...DEFAULT_SETTINGS,
+    palette: "custom",
+    paletteExplicit: true,
+    paletteChars: " .+#",
+  });
+});
+
 test.each([
   AsciiChatMode.MIRROR,
   AsciiChatMode.CLIENT,

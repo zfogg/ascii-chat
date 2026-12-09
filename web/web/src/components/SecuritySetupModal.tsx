@@ -375,6 +375,7 @@ export function SecuritySetupModal({ open, settings, requestedUnlockId = null, o
         title="Crypto"
         description="Set up ascii-chat encryption, authentication, and server verification."
         onClose={close}
+        closeLabel="Close"
       />
 
       <div className="crypto-scope">

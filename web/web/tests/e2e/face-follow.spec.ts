@@ -99,7 +99,7 @@ test.describe("live webcam", () => {
       await expect(
         page.getByRole("button", { name: /Face Follow.*(debug|outlined)/i }),
       ).toHaveCount(0);
-      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await page.getByRole("button", { name: "Done", exact: true }).click();
       await expect
         .poll(() => redPixels("canvas.ascii-canvas"))
         .toBeGreaterThan(10);
@@ -162,12 +162,12 @@ test("screen capture honors user-enabled Face Follow and its debug view", async 
     .toBeLessThan(0.75);
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await expect(
-    page.getByRole("button", { name: /Flip Horizontal/ }),
-  ).toHaveAttribute("aria-pressed", "true");
+    page.getByRole("switch", { name: "Flip horizontally" }),
+  ).toHaveAttribute("aria-checked", "true");
   await expect(
-    page.getByRole("button", { name: "Face Follow", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
+    page.getByRole("switch", { name: "Face follow", exact: true }),
+  ).toHaveAttribute("aria-checked", "true");
+  await page.getByRole("button", { name: "Done", exact: true }).click();
   await page.screenshot({
     path: testInfo.outputPath("screen-face-follow.png"),
     fullPage: true,
@@ -226,6 +226,7 @@ test("real detector follows a moving face, retains its subject, widens on loss a
   );
   test.setTimeout(90_000);
   await page.goto("/mirror?faceFollow&faceFollowDebug");
+  await page.getByRole("button", { name: "Done", exact: true }).click();
   await page.getByRole("button", { name: "Upload file", exact: true }).click();
   await page.getByLabel("Choose media file").setInputFiles(fixture);
   await expect(page.locator("canvas[data-face-follow]")).toHaveCount(1, {
@@ -403,19 +404,21 @@ test("settings panel toggles real framing and the setting survives reload", asyn
   test.setTimeout(90_000);
   await page.goto("/mirror?faceFollowDebug");
   await page.getByRole("button", { name: "Settings", exact: true }).click();
-  const toggle = page.getByRole("button", { name: "Face Follow", exact: true });
-  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  const toggle = page.getByRole("switch", { name: "Face follow", exact: true });
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
   await expect(
     page.getByRole("button", { name: /Face Follow Debug/i }),
   ).toHaveCount(0);
+  await page.getByRole("button", { name: "Done", exact: true }).click();
   await page.getByRole("button", { name: "Upload file", exact: true }).click();
   await page.getByLabel("Choose media file").setInputFiles(fixture);
   await expect(page.locator("canvas[data-face-follow]")).toHaveCount(1, {
     timeout: 30_000,
   });
   expect((await state(page))[2]).toBe(1);
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
   await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
   await expect
     .poll(() => state(page).then((s) => s[2]), { timeout: 15_000 })
     .toBeLessThan(0.75);
@@ -431,6 +434,5 @@ test("settings panel toggles real framing and the setting survives reload", asyn
   await toggle.click();
   await expect(page).toHaveURL(/faceFollow=true/);
   await page.reload();
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
 });

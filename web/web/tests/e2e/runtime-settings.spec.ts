@@ -172,7 +172,7 @@ test("native host applies live browser settings and isolates two viewers", async
     }
     for (const mode of [1, 2, 0]) {
       await page
-        .getByLabel("Render Mode", { exact: true })
+        .getByLabel("Color placement", { exact: true })
         .selectOption(String(mode));
       await expect
         .poll(async () => (await effective(page)).render_mode)

@@ -126,10 +126,11 @@ for (const viewport of [
   }
 }
 
-test("device meter responds to microphone input without a separate start toggle", async ({ page }) => {
+test("device meter responds after starting the microphone test", async ({ page }) => {
   test.setTimeout(30_000);
   await page.goto("/mirror");
   await page.getByRole("button", { name: "Device setup", exact: true }).click();
+  await page.getByRole("button", { name: "Test microphone", exact: true }).click();
   const meter = page.getByRole("meter", {
     name: "Microphone input level",
     exact: true,

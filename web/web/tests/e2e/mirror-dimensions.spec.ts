@@ -120,7 +120,7 @@ test("automatic grid fills the canvas when toggling Matrix animation", async ({
   await expectFullRaster();
   for (let attempt = 0; attempt < 2; attempt++) {
     matrix = true;
-    await page.getByRole("button", { name: "Animation", exact: true }).click();
+    await page.getByRole("switch", { name: "Animation", exact: true }).click();
     await expect(page).toHaveURL(/matrixRain=true/);
     await expectFullRaster();
     await page.setViewportSize({
@@ -128,7 +128,7 @@ test("automatic grid fills the canvas when toggling Matrix animation", async ({
       height: 800 + attempt * 100,
     });
     await expectFullRaster();
-    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.getByRole("button", { name: "Done", exact: true }).click();
     await expectFullRaster();
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await expectFullRaster();
@@ -143,7 +143,7 @@ test("automatic grid fills the canvas when toggling Matrix animation", async ({
       });
     }
     await page
-      .getByRole("button", { name: "🟢 Animation", exact: true })
+      .getByRole("switch", { name: "Animation", exact: true })
       .click();
     matrix = false;
     await expectFullRaster();
@@ -230,7 +230,7 @@ for (const matrix of [false, true]) {
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     if (matrix) {
       await page
-        .getByRole("button", { name: "Animation", exact: true })
+        .getByRole("switch", { name: "Animation", exact: true })
         .click();
     }
     const fit = page.getByLabel("Content fit", { exact: true });

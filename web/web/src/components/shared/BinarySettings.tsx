@@ -103,13 +103,16 @@ export function BinarySettings({
   const paletteSelectId = useId();
   const rendererSelectId = useId();
   const configRef = useRef(config);
+  const onChangeRef = useRef(onChange);
   const paletteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingPaletteRef = useRef<string | null>(null);
   const [paletteDraft, setPaletteDraft] = useState(
     config.paletteChars ?? DEFAULT_PALETTE_CHARS,
   );
   useEffect(() => {
     configRef.current = config;
-  }, [config]);
+    onChangeRef.current = onChange;
+  }, [config, onChange]);
   useEffect(() => {
     if (paletteTimerRef.current === null) {
       setPaletteDraft(config.paletteChars ?? DEFAULT_PALETTE_CHARS);
@@ -119,6 +122,7 @@ export function BinarySettings({
     if (disabled && paletteTimerRef.current !== null) {
       clearTimeout(paletteTimerRef.current);
       paletteTimerRef.current = null;
+      pendingPaletteRef.current = null;
       setPaletteDraft(configRef.current.paletteChars ?? DEFAULT_PALETTE_CHARS);
     }
   }, [disabled]);
@@ -126,6 +130,14 @@ export function BinarySettings({
     () => () => {
       if (paletteTimerRef.current !== null) {
         clearTimeout(paletteTimerRef.current);
+        if (pendingPaletteRef.current) {
+          onChangeRef.current({
+            ...configRef.current,
+            palette: "custom",
+            paletteExplicit: true,
+            paletteChars: pendingPaletteRef.current,
+          });
+        }
       }
     },
     [],
@@ -148,11 +160,13 @@ export function BinarySettings({
   };
   const updatePaletteDraft = (value: string) => {
     setPaletteDraft(value);
+    pendingPaletteRef.current = value;
     if (paletteTimerRef.current !== null) {
       clearTimeout(paletteTimerRef.current);
     }
     paletteTimerRef.current = setTimeout(() => {
       paletteTimerRef.current = null;
+      pendingPaletteRef.current = null;
       if (value.length > 0) {
         onChange({
           ...configRef.current,
@@ -271,7 +285,9 @@ export function BinarySettings({
           )}
           {range(
             "Frame rate",
-            adaptiveRate ? `${getOptionHelp(mode, "fps")} ${cameraHelp}` : getOptionHelp(mode, "fps"),
+            adaptiveRate
+              ? `${getOptionHelp(mode, "fps") ?? "Set the target rendering frame rate."} ${cameraHelp}`
+              : getOptionHelp(mode, "fps") ?? "Set the target rendering frame rate.",
             config.targetFps,
             minimumFps,
             maximumFps,
@@ -310,13 +326,13 @@ export function BinarySettings({
           )}
           {toggle(
             "Flip horizontally",
-            getOptionHelp(mode, "flip-x"),
+            getOptionHelp(mode, "flip-x") ?? "Mirror the content horizontally.",
             !!config.flipX,
             () => updateConfig({ flipX: !config.flipX }),
           )}
           {toggle(
             "Flip vertically",
-            getOptionHelp(mode, "flip-y"),
+            getOptionHelp(mode, "flip-y") ?? "Flip the content vertically.",
             !!config.flipY,
             () => updateConfig({ flipY: !config.flipY }),
           )}
@@ -336,9 +352,12 @@ export function BinarySettings({
               <option value="glyph">Glyph matching</option>
             </select>
           </SettingRow>
-          <SettingRow label="Color mode" help={help(getOptionHelp(mode, "color-mode"))}>
+          <SettingRow
+            label="Color mode"
+            help={help(getOptionHelp(mode, "color-mode") ?? "Choose the color depth of the output.")}
+          >
             <select
-              aria-label="Color Mode"
+              aria-label="Color mode"
               value={config.colorMode}
               disabled={disabled}
               onChange={(event) => updateConfig({ colorMode: event.target.value as ColorMode })}
@@ -352,7 +371,7 @@ export function BinarySettings({
           </SettingRow>
           <SettingRow label="Color placement" help={help("Color the foreground, background, or half-blocks.")}>
             <select
-              aria-label="Render Mode"
+              aria-label="Color placement"
               value={config.renderMode ?? 0}
               disabled={disabled}
               onChange={(event) => updateConfig({ renderMode: Number(event.target.value) })}
@@ -362,9 +381,12 @@ export function BinarySettings({
               <option value={2}>Half-block</option>
             </select>
           </SettingRow>
-          <SettingRow label="Color filter" help={help(getOptionHelp(mode, "color-filter"))}>
+          <SettingRow
+            label="Color filter"
+            help={help(getOptionHelp(mode, "color-filter") ?? "Tint the output with a color or a cycling rainbow.")}
+          >
             <select
-              aria-label="Color Filter"
+              aria-label="Color filter"
               value={config.colorFilter}
               disabled={disabled || audioVisualizationSelected}
               onChange={(event) => updateConfig({ colorFilter: event.target.value as ColorFilter })}
@@ -402,6 +424,7 @@ export function BinarySettings({
                 if (paletteTimerRef.current !== null) {
                   clearTimeout(paletteTimerRef.current);
                   paletteTimerRef.current = null;
+                  pendingPaletteRef.current = null;
                   setPaletteDraft(config.paletteChars ?? DEFAULT_PALETTE_CHARS);
                 }
                 if (event.target.value === "glyph-default") {
@@ -430,6 +453,7 @@ export function BinarySettings({
                 if (paletteTimerRef.current === null) return;
                 clearTimeout(paletteTimerRef.current);
                 paletteTimerRef.current = null;
+                pendingPaletteRef.current = null;
                 if (paletteDraft) {
                   updateConfig({ palette: "custom", paletteExplicit: true, paletteChars: paletteDraft });
                 } else setPaletteDraft(configRef.current.paletteChars ?? DEFAULT_PALETTE_CHARS);
@@ -438,18 +462,23 @@ export function BinarySettings({
           </SettingRow>
         </SettingSection>
         <SettingSection title="Effects">
-          {toggle("Animation", getOptionHelp(mode, "matrix"), !!config.animationEnabled, () =>
-            updateConfig({
-              animationEnabled: !config.animationEnabled,
-              matrixRain: !config.animationEnabled && (config.animation ?? "matrix") === "matrix",
-              colorFilter: !config.animationEnabled && (config.animation === "waveform" || config.animation === "fft")
-                ? "none"
-                : config.colorFilter,
-            }))}
+          {toggle(
+            "Animation",
+            getOptionHelp(mode, "matrix") ?? "Show an animation or an audio visualization.",
+            !!config.animationEnabled,
+            () =>
+              updateConfig({
+                animationEnabled: !config.animationEnabled,
+                matrixRain: !config.animationEnabled && (config.animation ?? "matrix") === "matrix",
+                colorFilter: !config.animationEnabled && (config.animation === "waveform" || config.animation === "fft")
+                  ? "none"
+                  : config.colorFilter,
+              }),
+          )}
           {config.animationEnabled && (
             <SettingRow label="Animation style" help={help("Choose an animation or audio visualization.")}>
               <select
-                aria-label="Animation Selection"
+                aria-label="Animation style"
                 value={config.animation ?? "matrix"}
                 disabled={disabled}
                 onChange={(event) =>

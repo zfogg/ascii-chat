@@ -114,7 +114,7 @@ test("browser sizes every raw upload from the first server render target", async
         + encodeURIComponent(server.getUrl()),
     );
     await page
-      .getByLabel("Text Art Render Algorithm", { exact: true })
+      .getByLabel("Renderer", { exact: true })
       .selectOption("luminance");
     const width = page.getByLabel("Width", { exact: true });
     const height = page.getByLabel("Height", { exact: true });

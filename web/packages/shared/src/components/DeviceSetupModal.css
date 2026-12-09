@@ -14,9 +14,7 @@
   border-radius: 5px;
   background: #141c1a;
 }
-.device-preview-section {
-  align-self: start;
-}
+.device-preview-column,
 .device-groups {
   display: grid;
   gap: 14px;
@@ -32,6 +30,32 @@
 .device-section > * + * {
   margin-top: 12px;
 }
+.device-section label {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, 153px);
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  border-top: 1px solid #2a3732;
+}
+.device-section label span {
+  margin: 0;
+  font-size: 12px;
+}
+.device-section label :is(select, input) {
+  min-width: 0;
+  padding: 6px 9px;
+  font-size: 12px;
+}
+.device-section label input[type="number"] {
+  max-width: 75px;
+  justify-self: end;
+}
+.device-meter > div {
+  margin: 0;
+}
+.device-meter [role="meter"] { background: #26362e; }
+.device-meter [role="meter"] > div { background: #b6f36b; }
 .device-section label span {
   white-space: nowrap;
 }

@@ -142,6 +142,7 @@ afterEach(() => {
 describe("Device setup microphone levels", () => {
   it("meters quiet input automatically and keeps the displayed and accessible levels in sync", async () => {
     render(<DeviceSetupModal open onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Test microphone" }));
     await screen.findByRole("button", { name: "Stop test" });
     const meter = screen.getByRole("meter", { name: "Microphone input level" });
     const readNextLevel = () => {
@@ -175,6 +176,7 @@ describe("Device setup microphone levels", () => {
     expect(meter).toHaveAttribute("aria-valuenow", "0");
     expect(meter.firstChild).toHaveStyle({ width: "0%" });
     fireEvent.click(screen.getByRole("button", { name: "Test microphone" }));
+    await screen.findByRole("button", { name: "Stop test" });
     readNextLevel();
     expect(Number(meter.getAttribute("aria-valuenow"))).toBeGreaterThan(
       quietLevel,
