@@ -1958,7 +1958,7 @@ if(BUILD_TESTS)
     PROPERTIES
       LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   # Cover both the documented tests target and the Catch2 run targets.
-  foreach(test_build_target tests-lib-build)
+  foreach(test_build_target tests tests-lib-build)
     if(TARGET ${test_build_target})
       add_dependencies(${test_build_target} test-client-like-lifecycle
                        test-splash-init)
