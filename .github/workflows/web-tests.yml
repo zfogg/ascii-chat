@@ -140,13 +140,13 @@ jobs:
       - name: Run all three npm examples in Playwright
         working-directory: web/packages/ascii-chat
         run: |
-          vp exec playwright install --with-deps chromium
           tarball=$(npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP" --json | node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8"))[0].filename')
           for example in simple network crypto; do
             cp -r "examples/$example" "$RUNNER_TEMP/$example"
             (
               cd "$RUNNER_TEMP/$example"
               npm install --no-save --package-lock=false "$RUNNER_TEMP/$tarball"
+              npx --no-install playwright install --with-deps chromium
               npm test
             )
           done
