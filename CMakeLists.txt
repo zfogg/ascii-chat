@@ -301,6 +301,15 @@ elseif(CMAKE_C_COMPILER_ID STREQUAL "MSVC")
   configure_msvc_post_project()
 endif()
 configure_compiler_post_project()
+
+# Allow isolated or managed builds to opt out of a host ccache installation
+# whose cache directory may be unavailable.  Do this after compiler setup so
+# no later launcher discovery can repopulate the generated Ninja rules.
+if(ASCIICHAT_DISABLE_CCACHE)
+  set(CMAKE_C_COMPILER_LAUNCHER "" CACHE STRING "C compiler launcher" FORCE)
+  set(CMAKE_CXX_COMPILER_LAUNCHER "" CACHE STRING "C++ compiler launcher" FORCE)
+endif()
+
 configure_musl_post_project()
 
 include(${CMAKE_SOURCE_DIR}/cmake/platform/WindowsWorkarounds.cmake)
