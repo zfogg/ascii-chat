@@ -144,7 +144,8 @@ static asciichat_error_t media_receive(network_negotiation_t *n,
     if (n->encrypt_data &&
         !(NET_TO_HOST_U16(capabilities.supported_cipher_algorithms) &
           CIPHER_ALGO_XCHACHA20_POLY1305))
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "ACIP protocol mismatch: unsupported record cipher");
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+                       "ACIP protocol mismatch: unsupported record cipher");
 
     crypto_parameters_packet_t parameters = {0};
     parameters.selected_kex = KEX_ALGO_X25519;
@@ -263,10 +264,12 @@ asciichat_error_t network_negotiation_receive(network_negotiation_t *n,
       length == sizeof(protocol_version_packet_t)) {
     protocol_version_packet_t version;
     memcpy(&version, payload, sizeof(version));
-    asciichat_error_t result = network_error_check_protocol_version(&version, false);
+    asciichat_error_t result =
+        network_error_check_protocol_version(&version, false);
     if (result != ASCIICHAT_OK)
       return result;
-    if (is_quic(transport) && !ACIP_CRYPTO_HAS_ENCRYPT(version.supports_encryption))
+    if (is_quic(transport) &&
+        !ACIP_CRYPTO_HAS_ENCRYPT(version.supports_encryption))
       return SET_ERRNO(ERROR_CRYPTO, "QUIC requires ACIP encryption");
   }
   if (n->protocol == NETWORK_PROTOCOL_MEDIA) {
@@ -420,9 +423,11 @@ static asciichat_error_t client_negotiate(acip_transport_t *transport,
     else {
       memcpy(&params, payload, sizeof(params));
       if (params.selected_cipher != caps.preferred_cipher)
-        result = SET_ERRNO(ERROR_NETWORK_PROTOCOL, "ACIP protocol mismatch: unsupported record cipher");
+        result = SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+                           "ACIP protocol mismatch: unsupported record cipher");
       else if (params.selected_kex != KEX_ALGO_X25519)
-        result = SET_ERRNO(ERROR_CRYPTO_AUTH, "Unsupported negotiated key exchange");
+        result =
+            SET_ERRNO(ERROR_CRYPTO_AUTH, "Unsupported negotiated key exchange");
       else {
         result = crypto_handshake_set_parameters(ctx, &params);
         if (params.verification_enabled)

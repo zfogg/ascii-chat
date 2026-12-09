@@ -540,8 +540,8 @@ void action_create_manpage(const char *output_path) {
   if (!config)
     action_exit(ERROR_CONFIG);
 
-  const asciichat_error_t result =
-      options_config_generate_manpage_merged(config, program, NULL, output_path, description);
+  const asciichat_error_t result = options_config_generate_manpage_merged(
+      config, program, NULL, output_path, description);
   options_config_destroy(config);
   action_exit(result);
 }

@@ -248,7 +248,8 @@ if(BUILD_TESTS)
   endif()
   set(standalone_includes
       --native-include=${CMAKE_BINARY_DIR}/generated
-      --native-include=${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libplatform/include)
+      --native-include=${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libplatform/include
+  )
   get_target_property(_asciichat_portaudio_includes asciichat-portaudio
                       INTERFACE_INCLUDE_DIRECTORIES)
   foreach(
@@ -659,8 +660,12 @@ if(BUILD_TESTS)
   # All ordinary unit cases share one Catch2 executable. Catch's CMake
   # discovery registers each TEST_CASE as an independent CTest process, so
   # CTest remains the only parallel scheduler.
-  set_source_files_properties(unit/discovery/database_encryption_test.cpp
-    PROPERTIES COMPILE_DEFINITIONS "ASCIICHAT_DISCOVERY_FIXTURES=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/discovery\"")
+  set_source_files_properties(
+    unit/discovery/database_encryption_test.cpp
+    PROPERTIES
+      COMPILE_DEFINITIONS
+      "ASCIICHAT_DISCOVERY_FIXTURES=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/discovery\""
+  )
   file(GLOB_RECURSE UNIT_TEST_SRCS CONFIGURE_DEPENDS
        ${CMAKE_CURRENT_SOURCE_DIR}/unit/*.cpp)
   if(NOT TARGET ascii-query-runtime)
@@ -987,8 +992,11 @@ if(BUILD_TESTS)
     endif()
 
     if(test_exe_name STREQUAL "test_integration_crypto_gpg_keyring")
-      target_compile_definitions(${test_exe_name} PRIVATE
-        "ASCIICHAT_OPENPGP_FIXTURES=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/openpgp\"")
+      target_compile_definitions(
+        ${test_exe_name}
+        PRIVATE
+          "ASCIICHAT_OPENPGP_FIXTURES=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/openpgp\""
+      )
     endif()
     target_link_libraries(
       ${test_exe_name}
@@ -3992,14 +4000,19 @@ if(BUILD_TESTS AND TARGET gotel)
     set(_ascii_gotel_contract_testing_sources)
     set(_ascii_gotel_contract_testing_target gotel::testing)
   endif()
-  add_executable(test-discovery-database-query standalone/discovery_database_query.c)
+  add_executable(test-discovery-database-query
+                 standalone/discovery_database_query.c)
   target_link_libraries(test-discovery-database-query PRIVATE asciichat-sqlite3)
   if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_NM)
-    add_test(NAME sqlite3mc-provider-symbols
-      COMMAND ${CMAKE_COMMAND} "-DNM=${CMAKE_NM}"
-        "-DPROVIDER=$<TARGET_FILE:asciichat-sqlite3>"
-        -P ${CMAKE_CURRENT_SOURCE_DIR}/sqlite3mc_provider_symbols.cmake)
-    set_tests_properties(sqlite3mc-provider-symbols PROPERTIES LABELS "unit;discovery")
+    add_test(
+      NAME sqlite3mc-provider-symbols
+      COMMAND
+        ${CMAKE_COMMAND} "-DNM=${CMAKE_NM}"
+        "-DPROVIDER=$<TARGET_FILE:asciichat-sqlite3>" -P
+        ${CMAKE_CURRENT_SOURCE_DIR}/sqlite3mc_provider_symbols.cmake)
+    set_tests_properties(
+      sqlite3mc-provider-symbols
+      PROPERTIES LABELS "unit;discovery")
   endif()
   if(TARGET tests)
     add_dependencies(tests test-discovery-database-query)
@@ -4013,9 +4026,8 @@ if(BUILD_TESTS AND TARGET gotel)
   target_link_libraries(
     test-otel-contract
     PRIVATE
-      ascii-chat-static-lib
-      ${ASCIICHAT_LIBFLAGS_TARGET} ${_ascii_gotel_contract_testing_target}
-      asciichat-mimalloc)
+      ascii-chat-static-lib ${ASCIICHAT_LIBFLAGS_TARGET}
+      ${_ascii_gotel_contract_testing_target} asciichat-mimalloc)
   if(WIN32)
     target_link_libraries(test-otel-contract PRIVATE nghttp2 winmm)
   endif()

@@ -12,8 +12,8 @@
 #include <ascii-chat/network/acip/settings.h>
 #include <ascii-chat/network/compression.h>
 #include <ascii-chat/network/crc32.h>
-#include <ascii-chat/version.h>
 #include <ascii-chat/network/errors.h>
+#include <ascii-chat/version.h>
 #include <emscripten.h>
 #include <stdckdint.h>
 #include <string.h>
@@ -1154,7 +1154,8 @@ asciichat_error_t client_handshake_receive(uint32_t type, const void *payload,
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
                        "Invalid server protocol version");
     const protocol_version_packet_t *version = payload;
-    asciichat_error_t version_result = network_error_check_protocol_version(version, false);
+    asciichat_error_t version_result =
+        network_error_check_protocol_version(version, false);
     if (version_result != ASCIICHAT_OK)
       return version_result;
     if (version->supports_encryption != g_crypto_mode)

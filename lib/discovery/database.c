@@ -32,8 +32,8 @@
 // SQL Query Constants (Defined Once - Compile-time string concatenation)
 // ============================================================================
 
-#include "queries.h"
 #include "database_crypto.h"
+#include "queries.h"
 
 /** Generate a random RFC 4122 version 4 UUID. */
 static void generate_uuid(uint8_t uuid_out[SESSION_ID_SIZE]) {
@@ -194,16 +194,18 @@ static void load_session_participants(sqlite3 *db, session_entry_t *session) {
 // Database Lifecycle
 // ============================================================================
 
-static int read_wal_mode(void *context, int columns, char **values, char **names) {
+static int read_wal_mode(void *context, int columns, char **values,
+                         char **names) {
   (void)names;
   if (columns == 1 && values[0] && strcmp(values[0], "wal") == 0)
     *(bool *)context = true;
   return 0;
 }
 
-asciichat_error_t discovery_database_init(const char *db_path, const char *password,
-                                         size_t password_size, sqlite3 **db,
-                                         discovery_database_open_fn open_database) {
+asciichat_error_t
+discovery_database_init(const char *db_path, const char *password,
+                        size_t password_size, sqlite3 **db,
+                        discovery_database_open_fn open_database) {
   ASCII_OTEL_SCOPE(DATABASE_INIT);
   if (!db_path || !db) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "db_path or db is NULL");
@@ -217,8 +219,10 @@ asciichat_error_t discovery_database_init(const char *db_path, const char *passw
       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
     sqlite3_close(*db);
     *db = NULL;
-    return SET_ERRNO(ERROR_CONFIG,
-        "Failed to open discovery database (SQLite status %d). Check the password, file integrity and whether plaintext migration is needed",
+    return SET_ERRNO(
+        ERROR_CONFIG,
+        "Failed to open discovery database (SQLite status %d). Check the "
+        "password, file integrity and whether plaintext migration is needed",
         rc);
   }
 
@@ -236,7 +240,10 @@ asciichat_error_t discovery_database_init(const char *db_path, const char *passw
     sqlite3_free(err_msg);
     sqlite3_close(*db);
     *db = NULL;
-    return SET_ERRNO(ERROR_CONFIG, "Cannot enable WAL for encrypted discovery database (SQLite status %d)", rc);
+    return SET_ERRNO(
+        ERROR_CONFIG,
+        "Cannot enable WAL for encrypted discovery database (SQLite status %d)",
+        rc);
   }
   if (rc != SQLITE_OK) {
     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
@@ -359,12 +366,14 @@ asciichat_error_t discovery_database_init(const char *db_path, const char *passw
   return ASCIICHAT_OK;
 }
 
-static int open_plaintext(const char *path, const char *password, size_t size, sqlite3 **db) {
+static int open_plaintext(const char *path, const char *password, size_t size,
+                          sqlite3 **db) {
   (void)password;
   (void)size;
   // Signaling workers share this connection.
-  return sqlite3_open_v2(path, db,
-                         SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX, NULL);
+  return sqlite3_open_v2(
+      path, db,
+      SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX, NULL);
 }
 
 asciichat_error_t database_init(const char *db_path, sqlite3 **db) {

@@ -137,10 +137,12 @@ asciichat_error_t acds_server_init(acds_server_t *server,
   server->stats.start_time = time(NULL);
 
   // Open database (SQLite as single source of truth)
-  asciichat_error_t result = strcmp(config->database_path, ":memory:") == 0
-      ? database_init(config->database_path, &server->db)
-      : database_init_encrypted(config->database_path, config->database_password,
-                                config->database_password_size, &server->db);
+  asciichat_error_t result =
+      strcmp(config->database_path, ":memory:") == 0
+          ? database_init(config->database_path, &server->db)
+          : database_init_encrypted(
+                config->database_path, config->database_password,
+                config->database_password_size, &server->db);
   if (result != ASCIICHAT_OK) {
     goto init_failed;
   }

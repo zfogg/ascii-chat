@@ -66,7 +66,6 @@
 #include <ascii-chat/crypto/policy.h>
 #include <ascii-chat/discovery/identity.h>
 #include <ascii-chat/options/json.h>
-#include <options/registry/database.h>
 #include <ascii-chat/source_root.h>
 #include <ctype.h>
 #include <options/actions.h>
@@ -75,6 +74,7 @@
 #include <options/parsers.h>
 #include <options/rcu.h> // RCU-based thread-safe options
 #include <options/registry/core.h>
+#include <options/registry/database.h>
 #include <options/registry/mode_defaults.h> // Mode-aware defaults
 #include <options/registry/registry.h>
 #include <options/validation.h>
@@ -178,7 +178,8 @@ yyjson_mut_val *options_json_schema_for_option(yyjson_mut_doc *document,
     return NULL;
   }
   const registry_entry_t *entry = registry_find_entry_by_name(name);
-  if (!entry || entry->type == OPTION_TYPE_ACTION || options_database_cli_only(name)) {
+  if (!entry || entry->type == OPTION_TYPE_ACTION ||
+      options_database_cli_only(name)) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Unknown value option: %s", name);
     return NULL;
   }
@@ -1707,8 +1708,8 @@ static const char database_password_conflict[] =
 
 static bool add_ascii_chat_dependencies(flags_schema_builder_t *builder) {
   static const flags_dependency_t dependencies[] = {
-      {"database-password", "database-password-file", FLAGS_DEPENDENCY_CONFLICTS,
-       database_password_conflict},
+      {"database-password", "database-password-file",
+       FLAGS_DEPENDENCY_CONFLICTS, database_password_conflict},
       {"url", "file", FLAGS_DEPENDENCY_CONFLICTS,
        "Option --url cannot be used with --file"},
       {"url", "loop", FLAGS_DEPENDENCY_CONFLICTS,
@@ -1970,9 +1971,10 @@ static asciichat_error_t parse_mode_options(options_t *opts,
     const bool password_conflict =
         flags_was_explicitly_set(flags_context, "database-password") &&
         flags_was_explicitly_set(flags_context, "database-password-file");
-    result = SET_ERRNO(ERROR_USAGE, "%s", password_conflict
-                           ? database_password_conflict
-                           : "Options violate a libflags dependency");
+    result =
+        SET_ERRNO(ERROR_USAGE, "%s",
+                  password_conflict ? database_password_conflict
+                                    : "Options violate a libflags dependency");
   }
   if (result == ASCIICHAT_OK && !flags_explicit_state_merge(flags_context))
     result = SET_ERRNO(ERROR_MEMORY, "Failed to record explicit option state");

@@ -78,10 +78,9 @@ crypto_handshake_server_send_parameters(crypto_handshake_context_t *ctx,
     return SET_ERRNO(ERROR_NETWORK, "Failed to send CRYPTO_PARAMETERS packet");
   }
 
-  log_debug(
-      "[HANDSHAKE] CRYPTO_PARAMETERS sent: auth=%s, cipher=%s",
-      has_identity_key ? "ED25519" : "NONE",
-      ctx->crypto_ctx.encrypt_data ? "XCHACHA20_POLY1305" : "NONE");
+  log_debug("[HANDSHAKE] CRYPTO_PARAMETERS sent: auth=%s, cipher=%s",
+            has_identity_key ? "ED25519" : "NONE",
+            ctx->crypto_ctx.encrypt_data ? "XCHACHA20_POLY1305" : "NONE");
   return ASCIICHAT_OK;
 }
 

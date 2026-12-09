@@ -257,7 +257,8 @@ static inline void deadline_and_validation(void) {
   VECTORED_REQUIRE(socket_sendv(sockets[0], &invalid, 1, &sent) == -1);
   VECTORED_REQUIRE(sent == 0);
   sent = 123;
-  VECTORED_REQUIRE(socket_sendv(sockets[0], &invalid, SOCKET_IOV_MAX + 1, &sent) == -1);
+  VECTORED_REQUIRE(
+      socket_sendv(sockets[0], &invalid, SOCKET_IOV_MAX + 1, &sent) == -1);
   VECTORED_REQUIRE(sent == 0);
   int small = 1024;
   VECTORED_REQUIRE(socket_setsockopt(sockets[0], SOL_SOCKET, SO_SNDBUF, &small,
@@ -275,7 +276,8 @@ static inline void deadline_and_validation(void) {
     blocked = socket_sendv_all(sockets[0], slices, 2, 50 * NS_PER_MS_INT);
   VECTORED_REQUIRE(blocked == -1);
   VECTORED_REQUIRE(time_get_ns() - before < 2 * NS_PER_SEC_INT);
-  VECTORED_REQUIRE(socket_sendv_all(sockets[0], slices, 2, NS_PER_MS_INT) == -1);
+  VECTORED_REQUIRE(socket_sendv_all(sockets[0], slices, 2, NS_PER_MS_INT) ==
+                   -1);
   buffer_release(data);
   socket_close(sockets[0]);
   socket_close(sockets[1]);

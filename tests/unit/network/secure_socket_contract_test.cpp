@@ -82,7 +82,8 @@ static size_t read_secure(packet_type_t expected, bool encrypted, void *output,
   return length;
 }
 
-TEST_CASE_METHOD(SecureSocketFixture,
+TEST_CASE_METHOD(
+    SecureSocketFixture,
     "secure_socket_contract/"
     "encrypted_sender_protects_an_entire_network_order_header_and_payload",
     "[secure_socket_contract] [unit]") {
@@ -125,10 +126,12 @@ TEST_CASE_METHOD(SecureSocketFixture,
   }
 }
 
-TEST_CASE_METHOD(SecureSocketFixture, "secure_socket_contract/"
-          "handshake_and_explicit_plaintext_bypass_encryption_but_ready_data_"
-          "roundtrips",
-          "[secure_socket_contract] [unit]") {
+TEST_CASE_METHOD(
+    SecureSocketFixture,
+    "secure_socket_contract/"
+    "handshake_and_explicit_plaintext_bypass_encryption_but_ready_data_"
+    "roundtrips",
+    "[secure_socket_contract] [unit]") {
   const uint8_t payload[] = {0, 0xff, 'x'};
   uint8_t output[8];
   sender.handshake_complete = receiver.handshake_complete = false;
@@ -164,10 +167,12 @@ TEST_CASE_METHOD(SecureSocketFixture, "secure_socket_contract/"
           (ERROR_NETWORK_SIZE));
 }
 
-TEST_CASE_METHOD(SecureSocketFixture, "secure_socket_contract/"
-          "authenticated_malformed_inner_packets_are_rejected_and_the_next_"
-          "valid_packet_survives",
-          "[secure_socket_contract] [unit]") {
+TEST_CASE_METHOD(
+    SecureSocketFixture,
+    "secure_socket_contract/"
+    "authenticated_malformed_inner_packets_are_rejected_and_the_next_"
+    "valid_packet_survives",
+    "[secure_socket_contract] [unit]") {
   for (unsigned scenario = 0; scenario < 7; ++scenario) {
     uint8_t plaintext[sizeof(packet_header_t) + 4], ciphertext[256];
     const uint8_t payload[] = {'d', 'a', 't', 'a'};
@@ -194,8 +199,10 @@ TEST_CASE_METHOD(SecureSocketFixture, "secure_socket_contract/"
       ciphertext[length - 1] ^= 1;
     // A record with a rewritten type must not enter plaintext dispatch after
     // the handshake, even if framing and the plaintext checksum are valid.
-    const auto outer_type = scenario == 5 ? PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT : PACKET_TYPE_ENCRYPTED;
-    REQUIRE(packet_send(sender_fd, outer_type, ciphertext, length) == ASCIICHAT_OK);
+    const auto outer_type = scenario == 5 ? PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT
+                                          : PACKET_TYPE_ENCRYPTED;
+    REQUIRE(packet_send(sender_fd, outer_type, ciphertext, length) ==
+            ASCIICHAT_OK);
     packet_envelope_t envelope;
     packet_recv_result_t result = receive_packet_secure_with_timeout(
         receiver_fd, &receiver, true, &envelope, 1000000000ULL);
@@ -212,7 +219,8 @@ TEST_CASE_METHOD(SecureSocketFixture, "secure_socket_contract/"
   }
 }
 
-TEST_CASE_METHOD(SecureSocketFixture,
+TEST_CASE_METHOD(
+    SecureSocketFixture,
     "secure_socket_contract/"
     "remote_log_sender_preserves_fields_and_marks_only_truncated_messages",
     "[secure_socket_contract] [unit]") {
@@ -263,7 +271,8 @@ TEST_CASE_METHOD(SecureSocketFixture,
           (ERROR_INVALID_PARAM));
 }
 
-TEST_CASE_METHOD(SecureSocketFixture,
+TEST_CASE_METHOD(
+    SecureSocketFixture,
     "secure_socket_contract/"
     "opus_batch_and_rgb_image_senders_use_network_order_with_exact_payloads",
     "[secure_socket_contract] [unit]") {

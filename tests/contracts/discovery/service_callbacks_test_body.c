@@ -526,7 +526,8 @@ static void startup_identity(void) {
   options_t *v = SAFE_MALLOC(sizeof(*v), options_t *);
   *v = *options_get();
   SAFE_STRNCPY(v->encrypt_key, startup_path, sizeof(v->encrypt_key));
-  SAFE_STRNCPY(v->discovery_database_path, ":memory:", sizeof(v->discovery_database_path));
+  SAFE_STRNCPY(v->discovery_database_path,
+               ":memory:", sizeof(v->discovery_database_path));
   v->port = 27002;
   REQUIRE((options_state_set(v)) == (ASCIICHAT_OK));
   SAFE_FREE(v);

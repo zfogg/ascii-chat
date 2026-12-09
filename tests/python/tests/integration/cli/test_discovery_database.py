@@ -297,7 +297,6 @@ def test_cli_migrates_with_unicode_key_through_both_provisioning_paths(
     assert not recovery.exists()
 
 
-
 def test_duplicate_or_wrong_cli_password_never_reaches_diagnostics(
     binary, tmp_path, test_environment
 ):

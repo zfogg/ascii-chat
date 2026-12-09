@@ -8,8 +8,8 @@
  * @{
  */
 
-#include <ascii-chat/crypto/record.h>
 #include "aead.h"
+#include <ascii-chat/crypto/record.h>
 #include <ascii-chat/network/packet/packet.h>
 #include <recast/defer.h>
 
@@ -83,9 +83,11 @@ asciichat_error_t crypto_record_seal_into_domain(
       state->send_sequence[traffic_class][delivery] == UINT64_MAX)
     return SET_ERRNO(ERROR_NETWORK_SIZE,
                      "Record packet or sequence limit exceeded");
-  const size_t cipher_capacity = length + state->crypto->nonce_size + state->crypto->mac_size;
+  const size_t cipher_capacity =
+      length + state->crypto->nonce_size + state->crypto->mac_size;
   if (capacity < CRYPTO_RECORD_HEADER_SIZE + cipher_capacity)
-    return SET_ERRNO(ERROR_NETWORK_SIZE, "Record ciphertext output is too small");
+    return SET_ERRNO(ERROR_NETWORK_SIZE,
+                     "Record ciphertext output is too small");
   (void)requested_domain;
 
   uint64_t sequence = state->send_sequence[traffic_class][delivery] + 1;
@@ -104,8 +106,9 @@ asciichat_error_t crypto_record_seal_into_domain(
   uint8_t aad[RECORD_AAD_SIZE];
   record_aad(aad, wire, CRYPTO_RECORD_HEADER_SIZE + cipher_capacity);
   size_t cipher_length = 0;
-  if (crypto_encrypt_aad(state->crypto, packet, length, wire + CRYPTO_RECORD_HEADER_SIZE,
-                         cipher_capacity, &cipher_length, aad, sizeof(aad)) != CRYPTO_OK)
+  if (crypto_encrypt_aad(state->crypto, packet, length,
+                         wire + CRYPTO_RECORD_HEADER_SIZE, cipher_capacity,
+                         &cipher_length, aad, sizeof(aad)) != CRYPTO_OK)
     return SET_ERRNO(ERROR_CRYPTO, "Cannot encrypt Record packet");
   cipher_length += CRYPTO_RECORD_HEADER_SIZE;
   state->send_sequence[traffic_class][delivery] = sequence;
@@ -189,12 +192,13 @@ asciichat_error_t crypto_record_open_sequence(
   uint64_t network_length;
   memcpy(&network_length, record + 24, sizeof(network_length));
   if (NET_TO_HOST_U64(network_length) != plain_length ||
-      memcmp(record + 8, "ACR3", 4) ||
-      record[12] != (state->server ? 0 : 1) ||
-      (traffic_class != CRYPTO_RECORD_ANY_CHANNEL && record[13] != traffic_class) ||
+      memcmp(record + 8, "ACR3", 4) || record[12] != (state->server ? 0 : 1) ||
+      (traffic_class != CRYPTO_RECORD_ANY_CHANNEL &&
+       record[13] != traffic_class) ||
       record[13] >= CRYPTO_RECORD_CHANNELS || record[14] != (uint8_t)delivery ||
       record[15]) {
-    return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid authenticated record flow metadata");
+    return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+                     "Invalid authenticated record flow metadata");
   }
   traffic_class = record[13];
   if (epoch == state->previous_epoch && state->previous_valid &&
@@ -213,8 +217,7 @@ asciichat_error_t crypto_record_open_sequence(
     return SET_ERRNO(ERROR_CRYPTO, "Replayed or stale Record packet");
   }
   asciichat_error_t result =
-      validate ? validate(context, traffic_class, delivery,
-                          plain, plain_length)
+      validate ? validate(context, traffic_class, delivery, plain, plain_length)
                : ASCIICHAT_OK;
   if (result != ASCIICHAT_OK) {
     return result;

@@ -144,8 +144,13 @@ if(USE_MUSL)
       BUILD_ALWAYS 0
       CONFIGURE_COMMAND ""
       BUILD_COMMAND
-        make -C <SOURCE_DIR> -j
-        "CC=${ASCIICHAT_CLANG_EXECUTABLE}" "AR=${CMAKE_AR}" "RANLIB=${CMAKE_RANLIB}"
+        make
+        -C
+        <SOURCE_DIR>
+        -j
+        "CC=${ASCIICHAT_CLANG_EXECUTABLE}"
+        "AR=${CMAKE_AR}"
+        "RANLIB=${CMAKE_RANLIB}"
         "CFLAGS=-nostdlibinc -isystem ${MUSL_INCLUDE_DIR} ${MUSL_KERNEL_CFLAGS} ${ASCIICHAT_MUSL_TARGET_FLAG} -D_FILE_OFFSET_BITS=64 -fPIC"
         libbz2.a
       INSTALL_COMMAND

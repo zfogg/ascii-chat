@@ -124,7 +124,8 @@ typedef struct {
 /**
  * @brief Default rate limits for each event type
  */
-extern ASCIICHAT_API const rate_limit_config_t DEFAULT_RATE_LIMITS[RATE_EVENT_MAX];
+extern ASCIICHAT_API const rate_limit_config_t
+    DEFAULT_RATE_LIMITS[RATE_EVENT_MAX];
 
 // ============================================================================
 // Rate Limiter Creation

@@ -55,7 +55,8 @@ asciichat_error_t acip_packet_plan(crypto_context_t *crypto,
   if (encrypt) {
     if (size > CRYPTO_RECORD_MAX_PACKET_SIZE ||
         size > SOCKET_SEND_BUFFER_MAX - sizeof(packet_header_t) -
-                   CRYPTO_NONCE_SIZE - CRYPTO_MAC_SIZE - CRYPTO_RECORD_HEADER_SIZE)
+                   CRYPTO_NONCE_SIZE - CRYPTO_MAC_SIZE -
+                   CRYPTO_RECORD_HEADER_SIZE)
       return SET_ERRNO(ERROR_NETWORK_SIZE, "Encrypted ACIP packet too large");
     crypto_session_t *session = NULL;
     asciichat_error_t result = crypto_session_lock(crypto, &session);
@@ -63,7 +64,8 @@ asciichat_error_t acip_packet_plan(crypto_context_t *crypto,
       return result;
     records = &session->records;
     crypto_session_unlock(session);
-    capacity = size + CRYPTO_RECORD_HEADER_SIZE + crypto->nonce_size + crypto->mac_size;
+    capacity = size + CRYPTO_RECORD_HEADER_SIZE + crypto->nonce_size +
+               crypto->mac_size;
   }
   *plan = (acip_packet_plan_t){.buffers = buffers,
                                .count = count,
@@ -178,7 +180,8 @@ asciichat_error_t acip_packet_seal(crypto_record_t *records,
       .records = records,
       .records_locked = true,
       .options = {.traffic_class = flow, .delivery = delivery},
-      .ciphertext_capacity = length + CRYPTO_RECORD_HEADER_SIZE + records->crypto->nonce_size +
+      .ciphertext_capacity = length + CRYPTO_RECORD_HEADER_SIZE +
+                             records->crypto->nonce_size +
                              records->crypto->mac_size};
   uint8_t *wire = (uint8_t *)buffer_alloc(
       plan.domain, sizeof(packet_header_t) + plan.ciphertext_capacity);
@@ -215,9 +218,10 @@ asciichat_error_t acip_packet_open_sequence(crypto_record_t *records,
     return result;
   if (NET_TO_HOST_U16(header.type) != PACKET_TYPE_ENCRYPTED)
     return SET_ERRNO(ERROR_CRYPTO, "Expected encrypted packet");
-  return acip_packet_decrypt_payload(
-      records, (unsigned)flow, delivery, (const uint8_t *)packet + sizeof(header),
-      length - sizeof(header), output, written, sequence);
+  return acip_packet_decrypt_payload(records, (unsigned)flow, delivery,
+                                     (const uint8_t *)packet + sizeof(header),
+                                     length - sizeof(header), output, written,
+                                     sequence);
 }
 
 asciichat_error_t acip_packet_open(crypto_record_t *records,

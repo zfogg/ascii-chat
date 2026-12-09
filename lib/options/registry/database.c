@@ -14,8 +14,8 @@
  * @{
  */
 
-#include <options/registry/common.h>
 #include "database.h"
+#include <options/registry/common.h>
 
 #include <ascii-chat/util/password.h>
 #include <sodium.h>
@@ -82,7 +82,8 @@ size_t options_database_password_take(char *out) {
   return size;
 }
 
-static bool parse_password_marker(const char *arg, void *dest, char **error_msg) {
+static bool parse_password_marker(const char *arg, void *dest,
+                                  char **error_msg) {
   (void)error_msg;
   if (!arg || *arg == '\0' || arg[strspn(arg, "*")] != '\0')
     return false;
@@ -118,7 +119,9 @@ const registry_entry_t g_database_entries[] = {
      .type = OPTION_TYPE_CALLBACK,
      .offset = offsetof(options_t, discovery_database_password_cli),
      .arg_placeholder = "PASSWORD",
-     .help_text = "Unlock the discovery database. Prefer a protected password file because command-line passwords can appear in process listings and shell history.",
+     .help_text = "Unlock the discovery database. Prefer a protected password "
+                  "file because command-line passwords can appear in process "
+                  "listings and shell history.",
      .group = "DATABASE",
      .parse_fn = parse_password_marker,
      .mode_bitmask = OPTION_MODE_DISCOVERY_SVC},
@@ -126,17 +129,20 @@ const registry_entry_t g_database_entries[] = {
      .type = OPTION_TYPE_STRING,
      .offset = offsetof(options_t, discovery_database_password_file),
      .default_value = "",
-     .default_value_size = sizeof(((options_t *)0)->discovery_database_password_file),
+     .default_value_size =
+         sizeof(((options_t *)0)->discovery_database_password_file),
      .arg_placeholder = "FILE",
      .env_var_name = "ASCII_CHAT_DATABASE_PASSWORD_FILE",
-     .help_text = "Read the discovery database password from a protected UTF-8 file.",
+     .help_text =
+         "Read the discovery database password from a protected UTF-8 file.",
      .group = "DATABASE",
      .mode_bitmask = OPTION_MODE_DISCOVERY_SVC,
      .metadata = {.input_type = OPTION_INPUT_FILEPATH}},
     {.long_name = MIGRATE_OPTION,
      .type = OPTION_TYPE_BOOL,
      .offset = offsetof(options_t, discovery_database_migrate),
-     .help_text = "Convert an offline plaintext or legacy ChaCha20 database to XChaCha20-Poly1305 and exit.",
+     .help_text = "Convert an offline plaintext or legacy ChaCha20 database to "
+                  "XChaCha20-Poly1305 and exit.",
      .group = "DATABASE",
      .mode_bitmask = OPTION_MODE_DISCOVERY_SVC},
     REGISTRY_TERMINATOR()};

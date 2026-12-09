@@ -21,7 +21,6 @@
 #define SCHEMA_INITIAL_STRING_CAPACITY 64
 
 #include <ascii-chat/common.h>
-#include <options/registry/database.h>
 #include <ascii-chat/options/builder.h>
 #include <ascii-chat/options/options.h>
 #include <ascii-chat/options/presets.h>
@@ -31,6 +30,7 @@
 #include <ascii-chat/video/ascii/palette.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
+#include <options/registry/database.h>
 
 #include <ctype.h>
 #include <limits.h>

@@ -79,8 +79,8 @@ static inline void fixtures(void) {
       CHECK(acip_packet_plan(&crypto, vector ? slices : &contiguous,
                              vector ? 4 : 1, &plan) == ASCIICHAT_OK);
       CHECK(plan.encrypt && plan.plaintext_size == sizeof(original));
-      uint8_t ciphertext[sizeof(original) + CRYPTO_RECORD_HEADER_SIZE + CRYPTO_NONCE_SIZE +
-                         CRYPTO_MAC_SIZE];
+      uint8_t ciphertext[sizeof(original) + CRYPTO_RECORD_HEADER_SIZE +
+                         CRYPTO_NONCE_SIZE + CRYPTO_MAC_SIZE];
       packet_header_t outer;
       size_t length = 0;
       // Decrypted packets have a separate owner. A retained wire reference
@@ -288,7 +288,8 @@ websocket_fixture(const char *url, void (*before_destroy)(acip_transport_t *)) {
   size_t length = 0;
   uint64_t sequence;
   bool consumed;
-  CHECK(acip_security_open(&peer, (acip_traffic_class_t)CRYPTO_RECORD_ANY_CHANNEL,
+  CHECK(acip_security_open(&peer,
+                           (acip_traffic_class_t)CRYPTO_RECORD_ANY_CHANNEL,
                            ACIP_DELIVERY_RELIABLE, data, size, &plain, &length,
                            &sequence, &consumed) == ASCIICHAT_OK &&
         !consumed);

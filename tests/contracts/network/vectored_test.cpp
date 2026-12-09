@@ -93,8 +93,8 @@ TEST_CASE("vectored/maximum_packet", "[vectored] [contract]") {
   roundtrip(MAX_PACKET_SIZE, false, 2, false, true);
 }
 
-
-TEST_CASE("vectored/encrypted_tcp_fallback_releases_pooled_wire_buffers", "[vectored] [contract]") {
+TEST_CASE("vectored/encrypted_tcp_fallback_releases_pooled_wire_buffers",
+          "[vectored] [contract]") {
   buffer_stats_t before, after;
   buffer_domain_stats(buffer_default_domain(), &before);
   roundtrip(65536, true, 3, false, false);

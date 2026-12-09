@@ -20,14 +20,16 @@
 
 bool password_has_valid_composition(bool upper, bool lower, bool digit,
                                     bool special, bool only_digits_and_special,
-                                    size_t distinct_digits, size_t distinct_special) {
+                                    size_t distinct_digits,
+                                    size_t distinct_special) {
   const int classes = (int)upper + (int)lower + (int)digit + (int)special;
   return classes >= 3 ||
          (classes == 2 && digit && special && only_digits_and_special &&
           distinct_digits >= 4 && distinct_special >= 4);
 }
 
-static void record_distinct(utf8proc_int32_t set[4], size_t *count, utf8proc_int32_t cp) {
+static void record_distinct(utf8proc_int32_t set[4], size_t *count,
+                            utf8proc_int32_t cp) {
   if (*count == 4)
     return;
   for (size_t i = 0; i < *count; ++i) {
@@ -37,7 +39,8 @@ static void record_distinct(utf8proc_int32_t set[4], size_t *count, utf8proc_int
   set[(*count)++] = cp;
 }
 
-password_policy_result_t password_validate(const char *password, size_t length) {
+password_policy_result_t password_validate(const char *password,
+                                           size_t length) {
   if (!password)
     return PASSWORD_POLICY_UTF8;
   if (length > PASSWORD_POLICY_MAX_BYTES)
@@ -48,9 +51,9 @@ password_policy_result_t password_validate(const char *password, size_t length) 
   size_t codepoints = 0, digit_count = 0, special_count = 0;
   for (size_t offset = 0; offset < length; ++codepoints) {
     utf8proc_int32_t cp;
-    utf8proc_ssize_t size = utf8proc_iterate(
-        (const utf8proc_uint8_t *)password + offset,
-        (utf8proc_ssize_t)(length - offset), &cp);
+    utf8proc_ssize_t size =
+        utf8proc_iterate((const utf8proc_uint8_t *)password + offset,
+                         (utf8proc_ssize_t)(length - offset), &cp);
     if (size <= 0)
       return PASSWORD_POLICY_UTF8;
     offset += (size_t)size;
@@ -59,7 +62,8 @@ password_policy_result_t password_validate(const char *password, size_t length) 
         (category >= UTF8PROC_CATEGORY_ZS && category <= UTF8PROC_CATEGORY_ZP))
       return PASSWORD_POLICY_FORBIDDEN;
     const bool digit = category == UTF8PROC_CATEGORY_ND;
-    const bool special = category >= UTF8PROC_CATEGORY_PC && category <= UTF8PROC_CATEGORY_SO;
+    const bool special =
+        category >= UTF8PROC_CATEGORY_PC && category <= UTF8PROC_CATEGORY_SO;
     upper |= category == UTF8PROC_CATEGORY_LU;
     lower |= category == UTF8PROC_CATEGORY_LL;
     only_digits_and_special &= digit || special;
@@ -69,7 +73,8 @@ password_policy_result_t password_validate(const char *password, size_t length) 
       record_distinct(specials, &special_count, cp);
   }
   const bool composition = password_has_valid_composition(
-      upper, lower, digit_count > 0, special_count > 0, only_digits_and_special, digit_count, special_count);
+      upper, lower, digit_count > 0, special_count > 0, only_digits_and_special,
+      digit_count, special_count);
 
   if (codepoints < 12 || codepoints > 256)
     return PASSWORD_POLICY_LENGTH;
@@ -87,7 +92,10 @@ const char *password_policy_message(password_policy_result_t result) {
   case PASSWORD_POLICY_LENGTH:
     return "Password must contain 12 to 256 Unicode code points";
   case PASSWORD_POLICY_COMPOSITION:
-    return "Password must use at least three of uppercase letters, lowercase letters, decimal digits, and punctuation or symbols. A digits-and-symbols-only password needs four distinct digits and four distinct punctuation characters or symbols";
+    return "Password must use at least three of uppercase letters, lowercase "
+           "letters, decimal digits, and punctuation or symbols. A "
+           "digits-and-symbols-only password needs four distinct digits and "
+           "four distinct punctuation characters or symbols";
   }
   return "Invalid password";
 }

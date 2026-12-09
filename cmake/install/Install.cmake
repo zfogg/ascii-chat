@@ -552,12 +552,15 @@ if(_sdk_dependency_targets)
     PUBLIC_HEADER DESTINATION include COMPONENT Development)
 endif()
 if(TARGET asciichat-sqlite3)
-  install(TARGETS asciichat-sqlite3
+  install(
+    TARGETS asciichat-sqlite3
     ARCHIVE DESTINATION lib COMPONENT Development
     LIBRARY DESTINATION lib COMPONENT Runtime NAMELINK_COMPONENT Development
     RUNTIME DESTINATION bin COMPONENT Runtime)
-  install(FILES "${_asciichat_sqlite3_include}/sqlite3.h"
-    DESTINATION include/ascii-chat COMPONENT Development)
+  install(
+    FILES "${_asciichat_sqlite3_include}/sqlite3.h"
+    DESTINATION include/ascii-chat
+    COMPONENT Development)
 endif()
 if(WIN32 AND TARGET ascii-chat-shared)
   install(

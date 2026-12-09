@@ -3,8 +3,8 @@
 #include <cstdlib>
 #include <iterator>
 #include <optional>
-#include <string>
 #include <stdint.h>
+#include <string>
 
 #include <ascii-chat/tests/logging.h>
 #include <libplatform/system.h>
@@ -186,7 +186,6 @@ TEST_CASE("terminal_detect/colorterm_variable_detection_parameterized",
     uint32_t result = caps.capabilities & TERM_CAP_COLOR_TRUE;
     REQUIRE((result) != (0));
   }
-
 }
 
 // Parameterized test for TERM variable color detection
@@ -223,7 +222,8 @@ TEST_CASE("terminal_detect/term_variable_color_detection_parameterized",
 
 #ifdef _WIN32
   // Windows derives color support from the console, independently of TERM.
-  const auto console = detect_terminal_capabilities(options_terminal_settings());
+  const auto console =
+      detect_terminal_capabilities(options_terminal_settings());
 #endif
   // Set TERM value
   setenv("TERM", tc->term_value, 1);
@@ -247,7 +247,6 @@ TEST_CASE("terminal_detect/term_variable_color_detection_parameterized",
     REQUIRE((caps.capabilities & tc->expected_capability_flag) != (0));
   }
 #endif
-
 }
 
 // Parameterized test for UTF-8 support detection
@@ -305,7 +304,6 @@ TEST_CASE("terminal_detect/utf8_support_detection_parameterized",
   if (tc->expected_utf8_support) {
     REQUIRE((caps.capabilities & TERM_CAP_UTF8) != (0));
   }
-
 }
 
 TEST_CASE("terminal_detect/render_mode_selection", "[terminal_detect] [unit]") {
@@ -342,7 +340,6 @@ TEST_CASE("terminal_detect/render_mode_selection", "[terminal_detect] [unit]") {
   caps = detect_terminal_capabilities();
   REQUIRE((caps.render_mode) == (RENDER_MODE_FOREGROUND));
   REQUIRE((caps.color_level) == (TERM_COLOR_NONE));
-
 }
 
 TEST_CASE("terminal_detect/capability_flags", "[terminal_detect] [unit]") {
@@ -364,7 +361,6 @@ TEST_CASE("terminal_detect/capability_flags", "[terminal_detect] [unit]") {
   if (caps.utf8_support) {
     REQUIRE((caps.capabilities & TERM_CAP_UTF8) != (0));
   }
-
 }
 
 TEST_CASE("terminal_detect/terminal_type_storage", "[terminal_detect] [unit]") {
@@ -385,7 +381,6 @@ TEST_CASE("terminal_detect/terminal_type_storage", "[terminal_detect] [unit]") {
   caps = detect_terminal_capabilities();
   REQUIRE(std::strcmp((caps.term_type), ("unknown")) == 0);
   REQUIRE(std::strcmp((caps.colorterm), ("")) == 0);
-
 }
 
 /* ============================================================================

@@ -45,16 +45,19 @@ enum {
 
 static void report_export(void *context, const otlp_event_t *event) {
   (void)context;
-  fprintf(stderr, "OTLP test event %d, status %d\n", (int)event->code, event->http_status);
+  fprintf(stderr, "OTLP test event %d, status %d\n", (int)event->code,
+          event->http_status);
 }
 
 static gotel_host_t *start(double rate) {
   gotel_options_t options = {0};
   options.exporter.service_name = "ascii-chat-contract";
-  options.exporter.endpoint = metrics_endpoint ? metrics_endpoint : "http://127.0.0.1:1";
+  options.exporter.endpoint =
+      metrics_endpoint ? metrics_endpoint : "http://127.0.0.1:1";
   options.protocol = metrics_endpoint ? "grpc" : NULL;
   options.exporter.queue_capacity = OTEL_CONTRACT_EXPORT_QUEUE_CAPACITY;
-  options.signals = metrics_endpoint ? GOTEL_METRICS : GOTEL_TRACES | GOTEL_METRICS;
+  options.signals =
+      metrics_endpoint ? GOTEL_METRICS : GOTEL_TRACES | GOTEL_METRICS;
   options.operations = operations;
   options.operation_count = ASCII_OTEL_OPERATION_COUNT;
   options.metrics = metrics;
@@ -234,9 +237,12 @@ static void catalog_contract(bool encrypted) {
   db = NULL;
   if (encrypted) {
     CHECK(platform_mkdtemp(directory, sizeof(directory), "acds-otel") == 0);
-    const int length = snprintf(db_path, sizeof(db_path), "%s/trace.db", directory);
+    const int length =
+        snprintf(db_path, sizeof(db_path), "%s/trace.db", directory);
     CHECK((length > 0 && (size_t)length < sizeof(db_path)));
-    CHECK(database_init_encrypted(db_path, public_test_password, sizeof(public_test_password) - 1, &db) == ASCIICHAT_OK);
+    CHECK(database_init_encrypted(db_path, public_test_password,
+                                  sizeof(public_test_password) - 1,
+                                  &db) == ASCIICHAT_OK);
   } else {
     CHECK(database_init(":memory:", &db) == ASCIICHAT_OK);
   }

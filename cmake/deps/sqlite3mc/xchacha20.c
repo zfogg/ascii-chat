@@ -1,6 +1,6 @@
 /* SQLite3MC codec for authenticated discovery database pages. */
-#include <sqlite3mc_amalgamation.h>
 #include <sodium.h>
+#include <sqlite3mc_amalgamation.h>
 #include <stdint.h>
 #include <string.h>
 
@@ -67,14 +67,14 @@ static int page_cipher_key(void *opaque, char *password, int length, int rekey,
 
   /* These are file format constants, independent of libsodium defaults. */
   return crypto_pwhash(cipher->key, sizeof(cipher->key), password,
-                       (unsigned long long)length, cipher->salt,
-                       2, 64U * 1024U * 1024U, crypto_pwhash_ALG_ARGON2ID13) == 0
+                       (unsigned long long)length, cipher->salt, 2,
+                       64U * 1024U * 1024U, crypto_pwhash_ALG_ARGON2ID13) == 0
              ? SQLITE_OK
              : SQLITE_NOMEM;
 }
 
-static size_t page_aad(unsigned char *aad, uint32_t page, const unsigned char *data,
-                       size_t header_size) {
+static size_t page_aad(unsigned char *aad, uint32_t page,
+                       const unsigned char *data, size_t header_size) {
   memcpy(aad, page_domain, sizeof(page_domain) - 1);
   size_t offset = sizeof(page_domain) - 1;
   for (size_t i = 0; i < PAGE_NUMBER_SIZE; ++i)
@@ -93,14 +93,15 @@ static int page_cipher_encrypt(void *opaque, int page, unsigned char *data,
 
   if (page == 1)
     memcpy(data, cipher->salt, sizeof(cipher->salt));
-  unsigned char aad[sizeof(page_domain) - 1 + PAGE_NUMBER_SIZE + PAGE_ONE_HEADER_SIZE];
+  unsigned char
+      aad[sizeof(page_domain) - 1 + PAGE_NUMBER_SIZE + PAGE_ONE_HEADER_SIZE];
   const size_t aad_length = page_aad(aad, (uint32_t)page, data, offset);
   unsigned char *nonce = data + length - reserved;
   randombytes_buf(nonce, PAGE_NONCE_SIZE);
   return crypto_aead_xchacha20poly1305_ietf_encrypt_detached(
              data + offset, nonce + PAGE_NONCE_SIZE, NULL, data + offset,
-             (size_t)(length - reserved) - offset, aad, aad_length, NULL,
-             nonce, cipher->key) == 0
+             (size_t)(length - reserved) - offset, aad, aad_length, NULL, nonce,
+             cipher->key) == 0
              ? SQLITE_OK
              : SQLITE_IOERR;
 }
@@ -114,12 +115,14 @@ static int page_cipher_decrypt(void *opaque, int page, unsigned char *data,
   if (reserved != PAGE_RESERVED_SIZE || length <= reserved + (int)offset)
     return invalid_page;
 
-  unsigned char aad[sizeof(page_domain) - 1 + PAGE_NUMBER_SIZE + PAGE_ONE_HEADER_SIZE];
+  unsigned char
+      aad[sizeof(page_domain) - 1 + PAGE_NUMBER_SIZE + PAGE_ONE_HEADER_SIZE];
   const size_t aad_length = page_aad(aad, (uint32_t)page, data, offset);
   const unsigned char *nonce = data + length - reserved;
   if (crypto_aead_xchacha20poly1305_ietf_decrypt_detached(
-          data + offset, NULL, data + offset, (size_t)(length - reserved) - offset,
-          nonce + PAGE_NONCE_SIZE, aad, aad_length, nonce, cipher->key) != 0)
+          data + offset, NULL, data + offset,
+          (size_t)(length - reserved) - offset, nonce + PAGE_NONCE_SIZE, aad,
+          aad_length, nonce, cipher->key) != 0)
     return invalid_page;
   if (page == 1)
     memcpy(data, sqlite_header, sizeof(sqlite_header));
@@ -129,7 +132,8 @@ static int page_cipher_decrypt(void *opaque, int page, unsigned char *data,
 /* Registered under SQLite's initialization mutex with the built-in ciphers,
  * before any Gotel or application connection can snapshot the cipher list. */
 const CipherDescriptor asciichat_xchacha20_cipher = {
-    "xchacha20", page_cipher_allocate, page_cipher_free, page_cipher_clone,
-    page_cipher_default, page_cipher_default, page_cipher_reserved, page_cipher_salt,
-    page_cipher_key, page_cipher_encrypt, page_cipher_decrypt,
+    "xchacha20",          page_cipher_allocate, page_cipher_free,
+    page_cipher_clone,    page_cipher_default,  page_cipher_default,
+    page_cipher_reserved, page_cipher_salt,     page_cipher_key,
+    page_cipher_encrypt,  page_cipher_decrypt,
 };

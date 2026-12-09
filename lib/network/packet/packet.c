@@ -78,7 +78,8 @@ asciichat_error_t packet_header_build(packet_header_t *header,
   }
   if (type == PACKET_TYPE_ENCRYPTED) {
     if (client_id != 0)
-      return SET_ERRNO(ERROR_INVALID_PARAM, "Encrypted packet client ID must be zero");
+      return SET_ERRNO(ERROR_INVALID_PARAM,
+                       "Encrypted packet client ID must be zero");
     *header = packet_encrypted_header(length);
     return ASCIICHAT_OK;
   }
@@ -126,9 +127,10 @@ asciichat_error_t packet_validate(const void *packet, size_t length,
   if (NET_TO_HOST_U16(header.type) == PACKET_TYPE_ENCRYPTED) {
     const packet_header_t canonical = packet_encrypted_header(payload);
     if (memcmp(&header, &canonical, sizeof(header)) != 0)
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid encrypted packet header");
-  } else if (asciichat_crc32((const uint8_t *)packet + sizeof(header), payload) !=
-             NET_TO_HOST_U32(header.crc32)) {
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+                       "Invalid encrypted packet header");
+  } else if (asciichat_crc32((const uint8_t *)packet + sizeof(header),
+                             payload) != NET_TO_HOST_U32(header.crc32)) {
     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Packet CRC mismatch");
   }
   if (output)
@@ -351,7 +353,8 @@ static asciichat_error_t packet_validate_header(const packet_header_t *header,
   case PACKET_TYPE_CRYPTO_NO_ENCRYPTION:
   case PACKET_TYPE_ENCRYPTED:
     if (crc != 0 || header->client_id != 0)
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid encrypted packet header");
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+                       "Invalid encrypted packet header");
     // Crypto packets are validated by the crypto handshake context
     // This is just a basic sanity check for extremely large packets
     if (len > 65536) { // 64KB should be enough for even large post-quantum
@@ -1411,7 +1414,8 @@ packet_recv_result_t receive_packet_secure_with_timeout(
   const crypto_context_t *crypto = crypto_ctx;
   if (result == ASCIICHAT_OK && enforce_encryption &&
       type != PACKET_TYPE_ENCRYPTED &&
-      (!packet_is_initial_handshake_type(type) || (crypto && crypto->handshake_complete)))
+      (!packet_is_initial_handshake_type(type) ||
+       (crypto && crypto->handshake_complete)))
     result = SET_ERRNO(ERROR_CRYPTO, "Unencrypted packet in encrypted session");
   if (result != ASCIICHAT_OK) {
     buffer_release(packet);

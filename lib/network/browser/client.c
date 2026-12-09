@@ -14,8 +14,8 @@
 #include <ascii-chat/network/browser/transport.h>
 #include <ascii-chat/network/compression.h>
 #include <ascii-chat/network/crc32.h>
-#include <ascii-chat/version.h>
 #include <ascii-chat/network/errors.h>
+#include <ascii-chat/version.h>
 #include <stdckdint.h>
 #include <string.h>
 
@@ -857,7 +857,8 @@ browser_client_handshake_receive(browser_transport_t *transport, uint32_t type,
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
                        "Invalid server protocol version");
     const protocol_version_packet_t *version = payload;
-    asciichat_error_t version_result = network_error_check_protocol_version(version, false);
+    asciichat_error_t version_result =
+        network_error_check_protocol_version(version, false);
     if (version_result != ASCIICHAT_OK)
       return version_result;
     if (version->supports_encryption != state->crypto_mode)

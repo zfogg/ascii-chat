@@ -281,7 +281,8 @@ config_create_default_with_format(const char *config_path,
       char directory[PLATFORM_MAX_PATH_LENGTH];
       const size_t length = (size_t)(separator - output_path);
       if (length >= sizeof(directory))
-        return SET_ERRNO(ERROR_CONFIG, "Configuration directory path is too long");
+        return SET_ERRNO(ERROR_CONFIG,
+                         "Configuration directory path is too long");
       memcpy(directory, output_path, length);
       directory[length] = '\0';
       asciichat_error_t mkdir_result =
