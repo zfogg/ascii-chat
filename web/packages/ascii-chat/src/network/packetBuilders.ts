@@ -1,4 +1,4 @@
-import { colorFilterValues, paletteTypes } from "ascii-chat/options";
+import { colorFilterValues, paletteTypes } from "../options.js";
 export const CAPABILITIES_PACKET_SIZE = 168; // Includes codec capabilities (added 8 bytes)
 export const STREAM_TYPE_VIDEO = 0x01;
 export const STREAM_TYPE_AUDIO = 0x02;
