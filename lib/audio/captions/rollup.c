@@ -44,8 +44,9 @@ static void append_word(caption_rollup_t *state, const char *word) {
     const size_t used = strlen(row);
     const size_t room = sizeof(state->rows[0]) - used - 1;
     const size_t length = strlen(word);
-    const size_t bytes = utf8_prefix_bytes_for_width(
-        word, length < room ? length : room, state->columns - utf8_display_width(row));
+    const size_t bytes =
+        utf8_prefix_bytes_for_width(word, length < room ? length : room,
+                                    state->columns - utf8_display_width(row));
     if (!bytes && !used)
       return;
     memcpy(row + used, word, bytes);

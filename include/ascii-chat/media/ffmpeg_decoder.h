@@ -283,7 +283,8 @@ asciichat_error_t ffmpeg_decoder_get_video_dimensions(ffmpeg_decoder_t *decoder,
  */
 double ffmpeg_decoder_get_video_fps(ffmpeg_decoder_t *decoder);
 
-/** Nominal video rate, including slots for frames dropped by a live recording. */
+/** Nominal video rate, including slots for frames dropped by a live recording.
+ */
 double ffmpeg_decoder_get_video_nominal_fps(ffmpeg_decoder_t *decoder);
 
 /* ============================================================================

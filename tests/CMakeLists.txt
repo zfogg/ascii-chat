@@ -3473,14 +3473,22 @@ endif()
 if(BUILD_TESTS AND NOT EMSCRIPTEN)
   add_executable(test-caption-rollup contracts/media/caption_rollup_test.cpp)
   asciichat_configure_contract(test-caption-rollup)
-  target_link_libraries(test-caption-rollup PRIVATE ascii-chat-static asciichat-mimalloc)
-  target_include_directories(test-caption-rollup PRIVATE
-                             "${CMAKE_BINARY_DIR}/generated")
-  target_compile_definitions(test-caption-rollup PRIVATE
-    ASCIICHAT_LIGHTHOUSE_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/video/lighthouse.mp4")
+  target_link_libraries(
+    test-caption-rollup
+    PRIVATE ascii-chat-static asciichat-mimalloc)
+  target_include_directories(
+    test-caption-rollup
+    PRIVATE "${CMAKE_BINARY_DIR}/generated")
+  target_compile_definitions(
+    test-caption-rollup
+    PRIVATE
+      ASCIICHAT_LIGHTHOUSE_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/video/lighthouse.mp4"
+  )
   apply_sanitizers_to_target(test-caption-rollup)
   asciichat_add_contract_test(caption-rollup test-caption-rollup)
-  set_tests_properties(caption-rollup PROPERTIES LABELS "unit;integration;media" TIMEOUT 30)
+  set_tests_properties(
+    caption-rollup
+    PROPERTIES LABELS "unit;integration;media" TIMEOUT 30)
 endif()
 
 # Catch2 parser and UI paste collector tests; no camera or clipboard mutation.

@@ -275,7 +275,8 @@ asciichat_error_t render_file_create(const char *output_path, int cols,
     if (output_height_px < 2)
       output_height_px = 2;
   }
-  const char *encoder_output = caption_staging_output ? caption_staging_output : output_path;
+  const char *encoder_output =
+      caption_staging_output ? caption_staging_output : output_path;
   err = ffmpeg_encoder_create_scaled(encoder_output, actual_width_px,
                                      actual_height_px, output_width_px,
                                      output_height_px, fps, &ctx->encoder);

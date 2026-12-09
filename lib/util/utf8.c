@@ -53,7 +53,8 @@ const char *utf8_script(uint32_t codepoint) {
 
 bool utf8_is_unspaced_script(uint32_t codepoint) {
   static const char *const scripts[] = {
-      "Han", "Hiragana", "Katakana", "Khmer", "Lao", "Myanmar", "Thai", "Tibetan",
+      "Han", "Hiragana", "Katakana", "Khmer",
+      "Lao", "Myanmar",  "Thai",     "Tibetan",
   };
   const char *script = utf8_script(codepoint);
   for (size_t i = 0; i < sizeof(scripts) / sizeof(scripts[0]); ++i)
@@ -76,7 +77,8 @@ bool utf8_ends_sentence(const char *text) {
   const uint8_t *cursor = (const uint8_t *)text;
   while (remaining) {
     int32_t cp;
-    const utf8proc_ssize_t bytes = utf8proc_iterate(cursor, (utf8proc_ssize_t)remaining, &cp);
+    const utf8proc_ssize_t bytes =
+        utf8proc_iterate(cursor, (utf8proc_ssize_t)remaining, &cp);
     if (bytes <= 0)
       return false;
     cursor += bytes;

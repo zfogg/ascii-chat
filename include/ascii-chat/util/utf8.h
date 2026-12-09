@@ -106,13 +106,15 @@ ASCIICHAT_API int utf8_decode(const uint8_t *s, uint32_t *codepoint);
  */
 ASCIICHAT_API const char *utf8_script(uint32_t codepoint);
 
-/** Whether this character belongs to a script commonly written without word spaces. */
+/** Whether this character belongs to a script commonly written without word
+ * spaces. */
 ASCIICHAT_API bool utf8_is_unspaced_script(uint32_t codepoint);
 
 /** Whether a code point has the Unicode White_Space property. */
 ASCIICHAT_API bool utf8_is_whitespace(uint32_t codepoint);
 
-/** Check for sentence punctuation before trailing whitespace or closing quotes. */
+/** Check for sentence punctuation before trailing whitespace or closing quotes.
+ */
 ASCIICHAT_API bool utf8_ends_sentence(const char *text);
 
 /* ============================================================================

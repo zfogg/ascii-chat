@@ -83,11 +83,13 @@ ASCIICHAT_API void term_renderer_destroy(terminal_renderer_t *r);
 
 typedef struct render_file_ctx_s render_file_ctx_t;
 typedef asciichat_error_t (*render_file_caption_audio_fn)(const float *samples,
-                                                           size_t count);
+                                                          size_t count);
 
-/** Set the CLI recording's PCM consumer and optional staging output before launch. */
-ASCIICHAT_API void render_file_set_caption_export(render_file_caption_audio_fn audio,
-                                                   const char *staging_output);
+/** Set the CLI recording's PCM consumer and optional staging output before
+ * launch. */
+ASCIICHAT_API void
+render_file_set_caption_export(render_file_caption_audio_fn audio,
+                               const char *staging_output);
 
 /** Paint timed cues on a completed recording or stream the captioned MP4. */
 ASCIICHAT_API asciichat_error_t caption_burn_recording(const char *output,

@@ -1379,8 +1379,9 @@ static int run_application(int argc, char *argv[]) {
   }
   if (record_captions) {
     asciichat_error_t error = caption_export_start(
-        caption_recording, opts->captions_file_enabled ? opts->captions_file : NULL,
-        burn_captions, opts->caption_model, opts->caption_language);
+        caption_recording,
+        opts->captions_file_enabled ? opts->captions_file : NULL, burn_captions,
+        opts->caption_model, opts->caption_language);
     if (error != ASCIICHAT_OK) {
       native_captions_destroy();
       LOG_ERRNO_IF_SET("Cannot prepare subtitle recording");
@@ -1390,8 +1391,8 @@ static int run_application(int argc, char *argv[]) {
   int exit_code = mode->entry_point();
   native_captions_destroy();
   if (record_captions) {
-    asciichat_error_t error =
-        caption_export_close(caption_recording, burn_captions && exit_code == ASCIICHAT_OK);
+    asciichat_error_t error = caption_export_close(
+        caption_recording, burn_captions && exit_code == ASCIICHAT_OK);
     if (error != ASCIICHAT_OK) {
       LOG_ERRNO_IF_SET("Cannot finish recording captions");
       if (exit_code == ASCIICHAT_OK)

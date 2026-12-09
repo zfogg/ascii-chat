@@ -132,7 +132,8 @@ static size_t caption_segment(struct whisper_context *model, int segment,
         (category >= UTF8PROC_CATEGORY_LU &&
          category <= UTF8PROC_CATEGORY_LO) ||
         (category >= UTF8PROC_CATEGORY_ND && category <= UTF8PROC_CATEGORY_NO);
-    const bool codepoint_unspaced = base && utf8_is_unspaced_script((uint32_t)cp);
+    const bool codepoint_unspaced =
+        base && utf8_is_unspaced_script((uint32_t)cp);
     const bool split =
         have_base && (space || (base && (unspaced || codepoint_unspaced)));
     if (split || visible + (size_t)bytes >= CAPTION_UNIT_BYTES) {

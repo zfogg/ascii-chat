@@ -32,10 +32,12 @@ typedef struct {
 } caption_rollup_t;
 
 /** Initialize from a stream of caption_rollup_word_t records. */
-ASCIICHAT_API void caption_rollup_init(caption_rollup_t *state, FILE *words, int columns);
+ASCIICHAT_API void caption_rollup_init(caption_rollup_t *state, FILE *words,
+                                       int columns);
 
 /** Reveal words up to the video frame's PTS. Returns true if rows changed. */
-ASCIICHAT_API bool caption_rollup_advance(caption_rollup_t *state, uint64_t frame_ms);
+ASCIICHAT_API bool caption_rollup_advance(caption_rollup_t *state,
+                                          uint64_t frame_ms);
 
 #ifdef __cplusplus
 }
