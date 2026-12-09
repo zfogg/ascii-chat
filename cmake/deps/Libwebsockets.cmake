@@ -125,6 +125,11 @@ function(asciichat_build_libwebsockets)
   set(DISABLE_WERROR ON)
   set(LWS_WITH_SSL ON)
   if(PLATFORM_IOS)
+    # libwebsockets' Unix spawn implementation depends on macOS-only
+    # libproc.h.  It is unrelated to websocket, TLS, or QUIC transport and
+    # must not be compiled into the iOS target.
+    set(LWS_WITH_SPAWN OFF CACHE BOOL
+        "Disable libwebsockets subprocess support on iOS" FORCE)
     # Use the target archives for upstream feature probes and linkage.
     get_target_property(LWS_OPENSSL_INCLUDE_DIRS OpenSSL::SSL
                         INTERFACE_INCLUDE_DIRECTORIES)

@@ -1,11 +1,10 @@
 # Use the installed package or upstream targets, including its allocator feature
 # options.
 if(PLATFORM_IOS)
-  if(TARGET asciichat-project-options)
-    target_compile_definitions(
-      asciichat-project-options
-      INTERFACE USE_MIMALLOC=0)
-  endif()
+  # iOS uses the system allocator.  Do not define USE_MIMALLOC=0: the C
+  # headers intentionally test whether the macro is defined, so a zero-valued
+  # definition would still make them include the unavailable mimalloc header.
+  set(USE_MIMALLOC OFF CACHE BOOL "Use mimalloc" FORCE)
   return()
 endif()
 if(NOT USE_MIMALLOC)

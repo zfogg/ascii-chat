@@ -17,7 +17,14 @@ function(asciichat_check_quic_tls)
   if(TARGET Threads::Threads)
     list(APPEND CMAKE_REQUIRED_LIBRARIES Threads::Threads)
   endif()
-  set(CMAKE_REQUIRED_INCLUDES "${OPENSSL_INCLUDE_DIR}")
+  if(PLATFORM_IOS)
+    # OpenSSL.cmake publishes the simulator/device prefix after CMake's host
+    # package discovery has populated OPENSSL_INCLUDE_DIR. Do not probe QUIC
+    # against Homebrew headers with iOS static libraries.
+    set(CMAKE_REQUIRED_INCLUDES "${OPENSSL_PREFIX}/include")
+  else()
+    set(CMAKE_REQUIRED_INCLUDES "${OPENSSL_INCLUDE_DIR}")
+  endif()
   unset(ASCIICHAT_OPENSSL_QUIC_TLS_LINKS CACHE)
   check_c_source_compiles(
     [=[

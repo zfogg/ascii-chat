@@ -91,6 +91,7 @@ function(asciichat_configure_ffmpeg)
                 --extra-libs=-lc++ \
                 --arch=${CMAKE_OSX_ARCHITECTURES} \
                 --cc='${CMAKE_C_COMPILER}' \
+                --host-cc='${CMAKE_C_COMPILER}' \
                 --sysroot='${IOS_SDK_PATH}' \
                 --extra-cflags='-isysroot ${IOS_SDK_PATH} -target ${_ios_compiler_target}' \
                 --extra-ldflags='-isysroot ${IOS_SDK_PATH} -target ${_ios_compiler_target}' \
@@ -108,7 +109,7 @@ function(asciichat_configure_ffmpeg)
                 --disable-asm \
                 --disable-inline-asm \
                 --enable-gpl \
-                --enable-protocol=file,http,https,rtsp,rtmp,hls \
+                --enable-protocol=file,http,rtsp,rtmp,hls \
                 --enable-demuxer=mov,matroska,avi,gif,image2,mp3,wav,flac,ogg,hls \
                 --enable-decoder=h264,hevc,vp8,vp9,av1,mpeg4,png,gif,mjpeg,mp3,aac,flac,vorbis,opus,pcm_s16le \
                 --enable-encoder=hevc_videotoolbox,libx265 \

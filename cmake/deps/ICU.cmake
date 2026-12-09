@@ -132,6 +132,16 @@ elseif(USE_MUSL OR PLATFORM_IOS)
     set(_icu_cxxflags
         "${CMAKE_CXX_FLAGS} -isysroot ${CMAKE_OSX_SYSROOT} -arch ${CMAKE_OSX_ARCHITECTURES}"
     )
+    set(_icu_cxx_wrapper "${CMAKE_BINARY_DIR}/icu-ios-host-aware-cxx.sh")
+set(_icu_cc_wrapper "${CMAKE_BINARY_DIR}/icu-ios-host-aware-cc.sh")
+    configure_file(
+      "${CMAKE_CURRENT_LIST_DIR}/../scripts/icu-ios-host-aware-cxx.sh"
+      "${_icu_cxx_wrapper}" COPYONLY)
+configure_file(
+"${CMAKE_CURRENT_LIST_DIR}/../scripts/icu-ios-host-aware-cc.sh"
+"${_icu_cc_wrapper}" COPYONLY)
+    file(CHMOD "${_icu_cxx_wrapper}" PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE)
+file(CHMOD "${_icu_cc_wrapper}" PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE)
   endif()
   file(MAKE_DIRECTORY "${_icu_prefix}/include")
   externalproject_add(
@@ -146,6 +156,8 @@ elseif(USE_MUSL OR PLATFORM_IOS)
       env
       "CC=${_icu_cc}"
       "CXX=${_icu_cxx}"
+      "ASCIICHAT_ICU_TARGET_CXX=${CMAKE_CXX_COMPILER}"
+      "ASCIICHAT_ICU_HOST_CXX=${_icu_host_cxx}"
       "CFLAGS=${_icu_cflags}"
       "CXXFLAGS=${_icu_cxxflags}"
       "LDFLAGS=${_icu_ldflags}"
@@ -156,7 +168,15 @@ elseif(USE_MUSL OR PLATFORM_IOS)
       --host=${_icu_host}
       --with-cross-build=${_icu_host_build}
       --prefix=${_icu_prefix}
-    BUILD_COMMAND ${_icu_make} -j8
+    BUILD_COMMAND
+      ${CMAKE_COMMAND} -E env
+      "ASCIICHAT_ICU_TARGET_CXX=${CMAKE_CXX_COMPILER}"
+      "ASCIICHAT_ICU_HOST_CXX=${_icu_host_cxx}"
+"ASCIICHAT_ICU_TARGET_CC=${CMAKE_C_COMPILER}"
+"ASCIICHAT_ICU_HOST_CC=${_icu_host_cc}"
+"ASCIICHAT_ICU_HOST_LIBDIR=${_icu_host_build}/lib"
+"ASCIICHAT_ICU_HOST_STUBDIR=${_icu_host_build}/stubdata"
+${_icu_make} CC=${_icu_cc_wrapper} CXX=${_icu_cxx_wrapper} -j8
     INSTALL_COMMAND ${_icu_make} install
     INSTALL_BYPRODUCTS
       "${_icu_prefix}/lib/libicuuc.a" "${_icu_prefix}/lib/libicudata.a"

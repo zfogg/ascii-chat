@@ -69,6 +69,23 @@ if(CMAKE_SYSTEM_NAME MATCHES "iOS"
   file(WRITE "${_file}" "${_contents}")
 endif()
 
+# The Unix spawn tree implementation uses macOS libproc APIs that are not
+# available in the iOS SDK.  Spawn support is not used by ascii-chat, so omit
+# the source at its CMake source-list boundary even when a reused dependency
+# build directory contains stale LWS_WITH_SPAWN state.
+if(CMAKE_SYSTEM_NAME MATCHES "iOS")
+  set(_file "${LWS_SOURCE_DIR}/lib/plat/unix/CMakeLists.txt")
+  file(READ "${_file}" _contents)
+  if(NOT _contents MATCHES "asciichat iOS spawn")
+    string(
+      REPLACE
+      "if (LWS_WITH_SPAWN)\n\tlist(APPEND SOURCES plat/unix/unix-spawn.c)\n\tlist(APPEND SOURCES plat/unix/unix-spawn-tree.c)\nendif()"
+      "# asciichat iOS spawn\nif (LWS_WITH_SPAWN)\n\tlist(APPEND SOURCES plat/unix/unix-spawn.c)\nendif()"
+      _contents "${_contents}")
+    file(WRITE "${_file}" "${_contents}")
+  endif()
+endif()
+
 set(_file "${LWS_SOURCE_DIR}/lib/CMakeLists.txt")
 file(READ "${_file}" _contents)
 set(_original "${_contents}")
