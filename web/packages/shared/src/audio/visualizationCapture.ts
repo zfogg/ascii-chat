@@ -1,14 +1,14 @@
 import workletUrl from "./visualization-worklet.js?url";
 
-/** Attach a continuous, ordered PCM tap to a 48 kHz audio graph. */
-export function captureVisualizationAudio(
+/** Prepare a continuous, ordered PCM tap and signal when it is connected. */
+export function prepareVisualizationAudio(
   context: AudioContext,
   source: AudioNode,
   onSamples: (samples: Float32Array) => void,
-): () => void {
+) {
   let disposed = false;
   let node: AudioWorkletNode | null = null;
-  void context.audioWorklet
+  const ready = context.audioWorklet
     .addModule(workletUrl)
     .then(() => {
       if (disposed) return;
@@ -18,11 +18,8 @@ export function captureVisualizationAudio(
       };
       source.connect(node);
       node.connect(context.destination);
-    })
-    .catch((error: unknown) => {
-      if (!disposed) console.error("Audio visualization capture failed", error);
     });
-  return () => {
+  const dispose = () => {
     disposed = true;
     if (node) {
       source.disconnect(node);
@@ -31,4 +28,18 @@ export function captureVisualizationAudio(
       node.disconnect();
     }
   };
+  return { ready, dispose };
+}
+
+/** Attach a continuous, ordered PCM tap to a 48 kHz audio graph. */
+export function captureVisualizationAudio(
+  context: AudioContext,
+  source: AudioNode,
+  onSamples: (samples: Float32Array) => void,
+): () => void {
+  const tap = prepareVisualizationAudio(context, source, onSamples);
+  void tap.ready.catch((error: unknown) => {
+    if (context.state !== "closed") console.error("Audio visualization capture failed", error);
+  });
+  return tap.dispose;
 }

@@ -41,7 +41,7 @@ async function enableCaptions(page: Page) {
   const captions = page.getByRole("button", { name: "Captions", exact: true });
   await expect(captions).toHaveAttribute("aria-pressed", "false");
   await captions.focus();
-  await expect(page.getByRole("tooltip")).toHaveText(tooltip);
+  await expect(page.getByRole("tooltip", { name: tooltip, exact: true })).toBeVisible();
   await captions.click();
   await expect(captions).toHaveAttribute("aria-pressed", "true");
   return captions;
@@ -61,10 +61,7 @@ test("Mirror renders progressively with real Whisper", async ({ page, context })
     }));
   await page.goto("/mirror");
   await enableCaptions(page);
-  // Reserve CPU for inference even on a busy test host.
-  const frameRate = page.getByRole("slider", { name: "Frame rate", exact: true });
-  await frameRate.press("Home");
-  await expect(frameRate).toHaveValue("15");
+  await expect(page.getByRole("slider", { name: "Frame rate", exact: true })).toHaveValue("60");
   await expect(page.getByText("Listening", { exact: true })).toBeVisible({ timeout: 45000 });
   await page.getByRole("button", { name: "Upload file", exact: true }).click();
   await page.getByLabel("Choose media file").setInputFiles(lighthouse);
@@ -75,19 +72,37 @@ test("Mirror renders progressively with real Whisper", async ({ page, context })
   expect(first).not.toMatch(/water/i);
   await expect(caption).toContainText(/water/i, { timeout: 12000 });
   expect((await caption.innerText()).length).toBeGreaterThan(first.length);
+  await expect(page.locator("video[src^=\"blob:\"]")).toHaveJSProperty("ended", false);
 });
 
 test("Mirror captions receive uploaded file audio", async ({ page }) => {
   await routeCaptionWorker(page);
+  await page.addInitScript(() => {
+    const addModule = Worklet.prototype.addModule;
+    Worklet.prototype.addModule = async function(module, options) {
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      await addModule.call(this, module, options);
+      document.documentElement.dataset["audioWorkletReady"] = "true";
+    };
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function() {
+      const captureSetup = document.documentElement.dataset;
+      captureSetup["audioWorkletReadyOnPlay"] = captureSetup["audioWorkletReady"] ?? "false";
+      return play.call(this);
+    };
+  });
   await page.goto("/mirror");
   const captions = await enableCaptions(page);
   await expect(page.getByText("Listening", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Upload file", exact: true }).click();
   await page.getByLabel("Choose media file").setInputFiles(lighthouse);
   await expect(page.getByText("mirror caption audio reached worker")).toBeVisible({ timeout: 20000 });
+  await expect(page.locator("html")).toHaveAttribute("data-audio-worklet-ready-on-play", "true");
   await captions.click();
   await expect(captions).toHaveAttribute("aria-pressed", "false");
   await expect(page.getByText("mirror caption audio reached worker")).toHaveCount(0);
+  await captions.click();
+  await expect(page.getByText("mirror caption audio reached worker")).toBeVisible({ timeout: 10000 });
 });
 
 test("Mirror captions receive display audio with the microphone off", async ({ page }) => {

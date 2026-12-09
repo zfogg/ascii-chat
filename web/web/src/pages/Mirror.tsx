@@ -217,7 +217,20 @@ export function MirrorPage() {
     cancelWebcamStart();
   }, [cancelWebcamStart]);
 
+  const {
+    enabled: captionsEnabled,
+    push: pushCaptionAudio,
+    restart: restartCaptions,
+    finish: finishCaptions,
+    fail: failCaptions,
+  } = captions;
+  const attachFileCaptions = useCallback((element: HTMLVideoElement) => {
+    restartCaptions();
+    return attachMediaCaptions(element, pushCaptionAudio, restartCaptions, finishCaptions, failCaptions);
+  }, [pushCaptionAudio, restartCaptions, finishCaptions, failCaptions]);
+
   const fileMedia = useMirrorFile({
+    attachFileCaptions: captionsEnabled ? attachFileCaptions : undefined,
     subtitleLocale: captions.locale,
     settings,
     videoRef: fileVideoRef,
@@ -257,6 +270,7 @@ export function MirrorPage() {
         stopWebcam(true);
         setMediaSource(MediaSourceType.FILE);
         setIsWebcamRunning(true);
+        restartCaptions();
         fileMedia.setSuspended(false);
       } else if (screenRestore.current.isWebcamRunning) {
         // Keep the microphone alive while replacing the display video.
@@ -284,32 +298,9 @@ export function MirrorPage() {
     captions.language,
     captions.setAuthoredText,
   );
-  const {
-    enabled: captionsEnabled,
-    authored: authoredCaptions,
-    push: pushCaptionAudio,
-    restart: restartCaptions,
-    finish: finishCaptions,
-    fail: failCaptions,
-  } = captions;
   useEffect(() => {
-    restartCaptions();
-    const element = fileVideoRef.current;
-    if (!captionsEnabled || authoredCaptions || !fileActive || !element || fileMedia.kind !== "video") return;
-    return attachMediaCaptions(element, pushCaptionAudio, restartCaptions, finishCaptions, failCaptions);
-  }, [
-    captionsEnabled,
-    authoredCaptions,
-    mediaSource,
-    screenCapture.revision,
-    fileActive,
-    fileMedia.kind,
-    fileMedia.revision,
-    pushCaptionAudio,
-    restartCaptions,
-    finishCaptions,
-    failCaptions,
-  ]);
+    if (!fileActive && !fileMedia.loading) restartCaptions();
+  }, [fileActive, fileMedia.loading, mediaSource, screenCapture.revision, restartCaptions]);
   const cameraFps = useCameraFrameRate(
     settings,
     setSettings,

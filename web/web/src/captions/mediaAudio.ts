@@ -1,4 +1,4 @@
-import { captureVisualizationAudio } from "@ascii-chat/shared/hooks";
+import { prepareVisualizationAudio } from "@ascii-chat/shared/hooks";
 
 /** Read a media element independently of its local speaker gain. */
 export function attachMediaCaptions(
@@ -7,7 +7,7 @@ export function attachMediaCaptions(
   restart: () => void,
   finish: () => void,
   fail: (message: string) => void,
-): (() => void) | undefined {
+) {
   const media = element as HTMLMediaElement & {
     captureStream?: () => MediaStream;
     mozCaptureStream?: () => MediaStream;
@@ -28,19 +28,17 @@ export function attachMediaCaptions(
   }
 
   let disposed = false;
-  let detach: (() => void) | undefined;
+  const input = context.createGain();
+  const tap = prepareVisualizationAudio(context, input, (pcm) => {
+    if (!media.seeking && !media.paused) samples(pcm, 1, context.sampleRate);
+  });
+  let source: MediaStreamAudioSourceNode | undefined;
   function update() {
-    detach?.();
-    detach = undefined;
+    source?.disconnect();
+    source = undefined;
     if (stream.getAudioTracks().length === 0) return;
-    const source = context.createMediaStreamSource(stream);
-    const stop = captureVisualizationAudio(context, source, (pcm) => {
-      if (!disposed && !media.seeking && !media.paused) samples(pcm, 1, context.sampleRate);
-    });
-    detach = () => {
-      stop();
-      source.disconnect();
-    };
+    source = context.createMediaStreamSource(stream);
+    source.connect(input);
   }
   media.addEventListener("seeking", restart);
   media.addEventListener("ended", finish);
@@ -48,18 +46,22 @@ export function attachMediaCaptions(
   stream.addEventListener("addtrack", update);
   stream.addEventListener("removetrack", update);
   update();
-  void context.resume().catch((error: unknown) => {
+  const reportError = (error: unknown) => {
     if (!disposed) fail(error instanceof Error ? error.message : String(error));
-  });
-  return () => {
+  };
+  void context.resume().catch(reportError);
+  const ready = tap.ready.catch(reportError);
+  const dispose = () => {
     disposed = true;
     media.removeEventListener("seeking", restart);
     media.removeEventListener("ended", finish);
     media.removeEventListener("pause", finish);
     stream.removeEventListener("addtrack", update);
     stream.removeEventListener("removetrack", update);
-    detach?.();
+    tap.dispose();
+    source?.disconnect();
     stream.getTracks().forEach((track) => track.stop());
     void context.close().catch(() => undefined);
   };
+  return { ready, dispose };
 }

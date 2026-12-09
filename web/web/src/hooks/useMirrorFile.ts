@@ -10,7 +10,10 @@ import type { StreamPlayback } from "../utils/streamMedia";
 import type { MediaSource } from "./useClientLike";
 import { MediaSourceType } from "./useClientLike";
 
+type AttachFileCaptions = (video: HTMLVideoElement) => { ready: Promise<void>; dispose: () => void } | undefined;
+
 interface Options {
+  attachFileCaptions?: AttachFileCaptions | undefined;
   subtitleLocale?: string;
   settings?: BinarySettingsConfig;
   videoRef: RefObject<HTMLVideoElement | null>;
@@ -25,6 +28,7 @@ interface Options {
 
 /** One owner for file URLs, pending loads, GIF timing, and audible video playback. */
 export function useMirrorFile({
+  attachFileCaptions,
   subtitleLocale,
   settings,
   videoRef,
@@ -51,6 +55,15 @@ export function useMirrorFile({
   const owner = useRef<AbortController | null>(null);
   const streaming = useRef<StreamPlayback | null>(null);
   const release = useRef<(() => void) | null>(null);
+  const activeVideo = useRef<HTMLVideoElement | null>(null);
+  const captionTap = useRef<ReturnType<AttachFileCaptions>>(undefined);
+  const attachCaptions = useRef<AttachFileCaptions | undefined>(undefined);
+  useEffect(() => {
+    attachCaptions.current = attachFileCaptions;
+    captionTap.current?.dispose();
+    const video = activeVideo.current;
+    captionTap.current = video ? attachFileCaptions?.(video) : undefined;
+  }, [attachFileCaptions]);
   const picture = useRef<((elapsed: number) => CanvasImageSource) | null>(null);
   const clock = useRef({ start: 0, elapsed: 0, paused: false });
   const { captureFrame: capture } = useCanvasCapture(
@@ -62,6 +75,9 @@ export function useMirrorFile({
   const dispose = useCallback(() => {
     owner.current?.abort();
     owner.current = null;
+    activeVideo.current = null;
+    captionTap.current?.dispose();
+    captionTap.current = undefined;
     streaming.current = null;
     suspended.current = false;
     release.current?.();
@@ -146,6 +162,11 @@ export function useMirrorFile({
           video.muted = false;
           video.volume = 1;
           video.playsInline = true;
+          // Arm the audio tap before any native or transcoded playback starts.
+          activeVideo.current = video;
+          captionTap.current = attachCaptions.current?.(video);
+          await captionTap.current?.ready;
+          if (signal.aborted) return;
           video.src = url;
           const { transcodeMedia } = await import("../utils/transcodeMedia");
           if (signal.aborted) return;
