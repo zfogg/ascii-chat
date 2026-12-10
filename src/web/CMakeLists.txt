@@ -406,7 +406,7 @@ set(LIB_SRC_COMMON
     ${LIB_ROOT}/tui/reconnect.c
     ${LIB_ROOT}/tui/invitation.c
     ${LIB_ROOT}/tui/too_small.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../common/session/session_log_buffer.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../common/session/log_buffer.c
     ${LIB_ROOT}/ui/output.c
     ${LIB_ROOT}/ui/text.c
     ${LIB_ROOT}/ui/popup.c

@@ -26,7 +26,7 @@
 /** Server status presentation shared by native and browser sessions. */
 #include <ascii-chat/log/grep.h>
 #include <ascii-chat/log/search.h>
-#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/session/log_buffer.h>
 #include <ascii-chat/tui/status.h>
 #include <ascii-chat/tui/terminal_screen.h>
 #include <ascii-chat/ui/popup.h>

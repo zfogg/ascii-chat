@@ -1,6 +1,6 @@
 #include <ascii-chat/log/grep.h>
 #include <ascii-chat/log/search.h>
-#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/session/log_buffer.h>
 #include <ascii-chat/tests/logging.h>
 #include <ascii-chat/util/string.h>
 #include <catch2/catch_test_macros.hpp>

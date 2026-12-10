@@ -91,7 +91,7 @@
 #include <ascii-chat/audio/analysis.h>
 #include <ascii-chat/log/search.h>
 #include <ascii-chat/network/mdns/discovery.h>
-#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/session/log_buffer.h>
 #include <ascii-chat/tui/input.h>
 #include <ascii-chat/tui/mdns.h>
 #include <ascii-chat/tui/reconnect.h>

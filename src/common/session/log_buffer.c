@@ -11,7 +11,7 @@
 
 #include <ascii-chat/common.h>
 #include <ascii-chat/debug/memory.h>
-#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/session/log_buffer.h>
 #include <libplatform/atomic.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>

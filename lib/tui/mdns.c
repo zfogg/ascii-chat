@@ -27,7 +27,7 @@
 #include <ascii-chat/common/shutdown.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/network/mdns/discovery.h>
-#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/session/log_buffer.h>
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/input.h>
 #include <ascii-chat/tui/invitation.h>

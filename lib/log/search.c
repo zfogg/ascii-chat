@@ -25,7 +25,7 @@
 #include "ascii-chat/util/pcre2.h"
 #include "ascii-chat/util/time.h"
 #include "ascii-chat/util/utf8.h"
-#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/session/log_buffer.h>
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/ui/input.h>
 #include <ascii-chat/video/terminal/ansi.h>

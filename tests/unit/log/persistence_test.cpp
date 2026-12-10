@@ -1,6 +1,6 @@
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
-#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/session/log_buffer.h>
 #include <ascii-chat/tui/notice.h>
 #include <ascii-chat/util/utf8.h>
 #include <catch2/catch_test_macros.hpp>
