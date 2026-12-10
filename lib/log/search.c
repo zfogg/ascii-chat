@@ -44,7 +44,7 @@
  * Constants
  * ========================================================================== */
 
-#define MAX_LOG_SEARCH_PATTERNS 32 ///< Maximum number of patterns to support
+#define MAX_LOG_SEARCH_PATTERNS 32       ///< Maximum number of patterns to support
 #define LOG_SEARCH_INPUT_BUFFER_SIZE 256 ///< Input buffer size
 #define LOG_SEARCH_DEBOUNCE_NS 200000000ULL
 
@@ -77,8 +77,8 @@ typedef struct {
   mutex_t mutex;
   lifecycle_t lifecycle;
   atomic_t needs_rerender;
-  atomic_t signal_cancelled; ///< Set by signal handler, checked by render loop
-  atomic_t mode_atomic;      ///< Shadow of mode for signal-safe reads
+  atomic_t signal_cancelled;       ///< Set by signal handler, checked by render loop
+  atomic_t mode_atomic;            ///< Shadow of mode for signal-safe reads
   bool cli_pattern_auto_populated; ///< Track if CLI pattern was already
                                    ///< populated
   flow_control_debounce_t debounce;
@@ -139,8 +139,7 @@ static bool validate_pcre2_pattern(const char *input) {
 
   // Try to compile pattern with full pcre2_options (includes UTF, UCP,
   // CASELESS, etc.)
-  pcre2_code *code =
-      asciichat_pcre2_compile(parsed.pattern, parsed.pcre2_options);
+  pcre2_code *code = asciichat_pcre2_compile(parsed.pattern, parsed.pcre2_options);
   if (!code)
     return false;
   pcre2_code_free(code);
@@ -182,8 +181,7 @@ asciichat_error_t log_search_init(void) {
   }
 
   // Load CLI pattern into input buffer
-  SAFE_STRNCPY(g_search_state.input_buffer, cli_pattern,
-               LOG_SEARCH_INPUT_BUFFER_SIZE - 1);
+  SAFE_STRNCPY(g_search_state.input_buffer, cli_pattern, LOG_SEARCH_INPUT_BUFFER_SIZE - 1);
   g_search_state.len = strlen(cli_pattern);
   g_search_state.cursor = g_search_state.len;
   g_search_state.mode = LOG_SEARCH_MODE_ACTIVE;
@@ -192,8 +190,7 @@ asciichat_error_t log_search_init(void) {
   // Compile the initial pattern
   grep_parse_result_t parsed = grep_parse_pattern(cli_pattern);
   if (parsed.valid) {
-    pcre2_code *compiled =
-        asciichat_pcre2_compile(parsed.pattern, parsed.pcre2_options);
+    pcre2_code *compiled = asciichat_pcre2_compile(parsed.pattern, parsed.pcre2_options);
     if (compiled) {
       g_search_state.active_patterns[0] = compiled;
       g_search_state.active_pattern_count = 1;
@@ -273,8 +270,7 @@ void log_search_enter_mode(void) {
         g_search_state.cli_pattern_auto_populated = true;
 
         // Compile and apply the pattern immediately so it starts filtering
-        grep_parse_result_t parsed =
-            grep_parse_pattern(g_search_state.input_buffer);
+        grep_parse_result_t parsed = grep_parse_pattern(g_search_state.input_buffer);
         if (parsed.valid) {
           // Store parsed flags
           g_search_state.case_insensitive = parsed.case_insensitive;
@@ -286,8 +282,7 @@ void log_search_enter_mode(void) {
 
           // Compile pattern if not fixed string
           if (strlen(parsed.pattern) > 0 && !parsed.is_fixed_string) {
-            pcre2_code *compiled =
-                asciichat_pcre2_compile(parsed.pattern, parsed.pcre2_options);
+            pcre2_code *compiled = asciichat_pcre2_compile(parsed.pattern, parsed.pcre2_options);
             if (compiled) {
               pcre2_code *code = compiled;
               if (code) {
@@ -318,8 +313,7 @@ void log_search_enter_mode(void) {
 void log_search_exit_mode(bool accept) {
   mutex_lock(&g_search_state.mutex);
 
-  if (g_search_state.mode == LOG_SEARCH_MODE_INACTIVE ||
-      (accept && g_search_state.mode != LOG_SEARCH_MODE_ENTERING)) {
+  if (g_search_state.mode == LOG_SEARCH_MODE_INACTIVE || (accept && g_search_state.mode != LOG_SEARCH_MODE_ENTERING)) {
     mutex_unlock(&g_search_state.mutex);
     return;
   }
@@ -380,8 +374,7 @@ void log_search_exit_mode(bool accept) {
 
   // Compile and store new pattern (if not fixed string)
   if (strlen(parsed.pattern) > 0 && !parsed.is_fixed_string) {
-    pcre2_code *compiled =
-        asciichat_pcre2_compile(parsed.pattern, parsed.pcre2_options);
+    pcre2_code *compiled = asciichat_pcre2_compile(parsed.pattern, parsed.pcre2_options);
     if (compiled) {
       // Verify the pattern actually compiles
       pcre2_code *code = compiled;
@@ -390,8 +383,7 @@ void log_search_exit_mode(bool accept) {
         g_search_state.active_pattern_count = 1;
       } else {
         // Compilation failed - fall back to fixed string matching
-        g_search_state.fixed_string =
-            true; // Override to use fixed string instead
+        g_search_state.fixed_string = true; // Override to use fixed string instead
       }
     } else {
       // Malloc failed - fall back to fixed string
@@ -413,8 +405,7 @@ void log_search_exit_mode(bool accept) {
  * ========================================================================== */
 
 bool log_search_is_entering_atomic(void) {
-  return atomic_load_int(&g_search_state.mode_atomic) ==
-         LOG_SEARCH_MODE_ENTERING;
+  return atomic_load_int(&g_search_state.mode_atomic) == LOG_SEARCH_MODE_ENTERING;
 }
 
 void log_search_signal_cancel(void) {
@@ -429,15 +420,13 @@ bool log_search_check_signal_cancel(void) {
 bool log_search_is_entering(void) {
   // Use atomic read (async-signal-safe) to avoid mutex issues when called from
   // signal handlers
-  return atomic_load_int(&g_search_state.mode_atomic) ==
-         LOG_SEARCH_MODE_ENTERING;
+  return atomic_load_int(&g_search_state.mode_atomic) == LOG_SEARCH_MODE_ENTERING;
 }
 
 bool log_search_is_active(void) {
   // Use atomic read (async-signal-safe) to avoid mutex issues when called from
   // signal handlers
-  return atomic_load_int(&g_search_state.mode_atomic) !=
-         LOG_SEARCH_MODE_INACTIVE;
+  return atomic_load_int(&g_search_state.mode_atomic) != LOG_SEARCH_MODE_INACTIVE;
 }
 
 /* ============================================================================
@@ -477,8 +466,7 @@ static void log_search_update_filter_locked(void) {
   g_search_state.case_insensitive = parsed.case_insensitive;
   g_search_state.fixed_string = parsed.is_fixed_string;
   if (!parsed.is_fixed_string) {
-    pcre2_code *compiled =
-        asciichat_pcre2_compile(parsed.pattern, parsed.pcre2_options);
+    pcre2_code *compiled = asciichat_pcre2_compile(parsed.pattern, parsed.pcre2_options);
     if (compiled) {
       g_search_state.active_patterns[0] = compiled;
       g_search_state.active_pattern_count = 1;
@@ -494,9 +482,7 @@ static void log_search_update_filter_locked(void) {
 
 void log_search_process_pending(void) {
   mutex_lock(&g_search_state.mutex);
-  bool ready =
-      g_search_state.mode == LOG_SEARCH_MODE_ENTERING &&
-      flow_control_debounce_take_ready(&g_search_state.debounce, time_get_ns());
+  bool ready = g_search_state.mode == LOG_SEARCH_MODE_ENTERING && flow_control_debounce_take_ready(&g_search_state.debounce, time_get_ns());
   if (ready)
     log_search_update_filter_locked();
   mutex_unlock(&g_search_state.mutex);
@@ -506,8 +492,7 @@ void log_search_process_pending(void) {
 
 asciichat_error_t log_search_insert_text(const char *text) {
   if (!text || strlen(text) >= LOG_SEARCH_INPUT_BUFFER_SIZE)
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Search paste exceeds input capacity");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Search paste exceeds input capacity");
   if (!log_search_is_entering())
     return SET_ERRNO(ERROR_INVALID_STATE, "Search input is not active");
   char normalized[LOG_SEARCH_INPUT_BUFFER_SIZE];
@@ -522,12 +507,9 @@ asciichat_error_t log_search_insert_text(const char *text) {
   if (g_search_state.mode != LOG_SEARCH_MODE_ENTERING)
     result = SET_ERRNO(ERROR_INVALID_STATE, "Search input is not active");
   else {
-    result = ui_input_insert(
-        g_search_state.input_buffer, sizeof(g_search_state.input_buffer),
-        &g_search_state.len, &g_search_state.cursor, normalized);
+    result = ui_input_insert(g_search_state.input_buffer, sizeof(g_search_state.input_buffer), &g_search_state.len, &g_search_state.cursor, normalized);
     if (result == ASCIICHAT_OK)
-      flow_control_debounce_trigger(&g_search_state.debounce, time_get_ns(),
-                                    LOG_SEARCH_DEBOUNCE_NS);
+      flow_control_debounce_trigger(&g_search_state.debounce, time_get_ns(), LOG_SEARCH_DEBOUNCE_NS);
   }
   mutex_unlock(&g_search_state.mutex);
   if (result == ASCIICHAT_OK)
@@ -558,19 +540,16 @@ asciichat_error_t log_search_handle_key(keyboard_key_t key) {
       .max_len = sizeof(g_search_state.input_buffer),
       .len = &g_search_state.len,
       .cursor = &g_search_state.cursor,
-      .echo = false,  // We handle rendering ourselves
-      .mask_char = 0, // No masking
-      .prefix = NULL, // Don't render prefix - log_search_render_input_line()
-                      // handles it
+      .echo = false,                       // We handle rendering ourselves
+      .mask_char = 0,                      // No masking
+      .prefix = NULL,                      // Don't render prefix - log_search_render_input_line()
+                                           // handles it
       .validator = validate_pcre2_pattern, // Live validation
       .key = key                           // Pass the pre-read key
   };
 
   const bool inserting = key >= 32 && key < 0x110000 && key != 127;
-  keyboard_line_edit_result_t result =
-      inserting && *opts.len >= opts.max_len - 1
-          ? LINE_EDIT_NO_INPUT
-          : keyboard_read_line_interactive(&opts);
+  keyboard_line_edit_result_t result = inserting && *opts.len >= opts.max_len - 1 ? LINE_EDIT_NO_INPUT : keyboard_read_line_interactive(&opts);
 
   switch (result) {
   case LINE_EDIT_ACCEPTED:
@@ -584,8 +563,7 @@ asciichat_error_t log_search_handle_key(keyboard_key_t key) {
     log_search_exit_mode(false); // Restore previous
     break;
   case LINE_EDIT_CONTINUE:
-    flow_control_debounce_trigger(&g_search_state.debounce, time_get_ns(),
-                                  LOG_SEARCH_DEBOUNCE_NS);
+    flow_control_debounce_trigger(&g_search_state.debounce, time_get_ns(), LOG_SEARCH_DEBOUNCE_NS);
     mutex_unlock(&g_search_state.mutex);
     atomic_store_bool(&g_search_state.needs_rerender, true);
     break;
@@ -602,56 +580,44 @@ asciichat_error_t log_search_handle_key(keyboard_key_t key) {
  * Log Filtering
  * ========================================================================== */
 
-asciichat_error_t
-log_search_gather_and_filter_logs(session_log_entry_t **out_entries,
-                                  size_t *out_count) {
+asciichat_error_t log_search_gather_and_filter_logs(session_log_entry_t **out_entries, size_t *out_count) {
   session_log_buffer_t *logs = log_get_history_buffer();
-  return log_search_filter_buffer(logs ? logs : log_get_session_log_buffer(),
-                                  out_entries, out_count);
+  return log_search_filter_buffer(logs ? logs : log_get_session_log_buffer(), out_entries, out_count);
 }
 
-asciichat_error_t log_search_filter_buffer(session_log_buffer_t *log_buf,
-                                           session_log_entry_t **out_entries,
-                                           size_t *out_count) {
+asciichat_error_t log_search_filter_buffer(session_log_buffer_t *log_buf, session_log_entry_t **out_entries, size_t *out_count) {
   if (!out_entries || !out_count) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "out_entries and out_count must not be NULL");
+    return SET_ERRNO(ERROR_INVALID_PARAM, "out_entries and out_count must not be NULL");
   }
 
   // Get logs from in-memory buffer
-  session_log_entry_t *buffer_entries =
-      SAFE_MALLOC(SESSION_LOG_BUFFER_SIZE * sizeof(session_log_entry_t),
-                  session_log_entry_t *);
+  session_log_entry_t *buffer_entries = SAFE_MALLOC(SESSION_LOG_BUFFER_SIZE * sizeof(session_log_entry_t), session_log_entry_t *);
   if (!buffer_entries) {
     return SET_ERRNO(ERROR_MEMORY, "Failed to allocate log buffer");
   }
 
-  size_t buffer_count = session_log_buffer_get_recent(log_buf, buffer_entries,
-                                                      SESSION_LOG_BUFFER_SIZE);
+  size_t buffer_count = session_log_buffer_get_recent(log_buf, buffer_entries, SESSION_LOG_BUFFER_SIZE);
 
+  log_search_filter_entries(buffer_entries, &buffer_count);
+  *out_entries = buffer_entries;
+  *out_count = buffer_count;
+  return ASCIICHAT_OK;
+}
+
+void log_search_filter_entries(session_log_entry_t *buffer_entries, size_t *count) {
+  if (!buffer_entries || !count)
+    return;
+  size_t buffer_count = *count;
   // Check if filtering is active (either regex patterns or fixed string)
   mutex_lock(&g_search_state.mutex);
   bool has_regex_patterns = (g_search_state.active_pattern_count > 0);
-  bool has_fixed_string =
-      (g_search_state.fixed_string && g_search_state.len > 0);
+  bool has_fixed_string = (g_search_state.fixed_string && g_search_state.len > 0);
   bool filtering_active = has_regex_patterns || has_fixed_string;
 
   if (!filtering_active) {
     // No filtering active - return all entries
     mutex_unlock(&g_search_state.mutex);
-    *out_entries = buffer_entries;
-    *out_count = buffer_count;
-    return ASCIICHAT_OK;
-  }
-
-  // Filter entries with PCRE2
-  session_log_entry_t *filtered =
-      SAFE_MALLOC(SESSION_LOG_BUFFER_SIZE * sizeof(session_log_entry_t),
-                  session_log_entry_t *);
-  if (!filtered) {
-    mutex_unlock(&g_search_state.mutex);
-    SAFE_FREE(buffer_entries);
-    return SET_ERRNO(ERROR_MEMORY, "Failed to allocate filtered buffer");
+    return;
   }
 
   size_t filtered_count = 0;
@@ -671,10 +637,7 @@ asciichat_error_t log_search_filter_buffer(session_log_buffer_t *log_buf,
   if (!match_data && g_search_state.active_pattern_count > 0) {
     // Couldn't create match data - fall back to returning all entries
     mutex_unlock(&g_search_state.mutex);
-    SAFE_FREE(filtered);
-    *out_entries = buffer_entries;
-    *out_count = buffer_count;
-    return ASCIICHAT_OK;
+    return;
   }
 
   // Parse pattern once before loop (for fixed string mode)
@@ -701,8 +664,7 @@ asciichat_error_t log_search_filter_buffer(session_log_buffer_t *log_buf,
         if (*src == '\x1b' && src[1] != '\0' && src[1] == '[') {
           // CSI sequence - skip until final byte
           src += 2;
-          while (*src && pos < dst_size - 1 &&
-                 !(*src >= 0x40 && *src <= 0x7E)) {
+          while (*src && pos < dst_size - 1 && !(*src >= 0x40 && *src <= 0x7E)) {
             src++;
           }
           if (*src)
@@ -743,8 +705,7 @@ asciichat_error_t log_search_filter_buffer(session_log_buffer_t *log_buf,
         }
 
         // Match against plain message (without ANSI codes)
-        int rc = pcre2_match(code, (PCRE2_SPTR)plain_message, message_len, 0, 0,
-                             match_data, NULL);
+        int rc = pcre2_match(code, (PCRE2_SPTR)plain_message, message_len, 0, 0, match_data, NULL);
         if (rc >= 0) {
           matches = true;
           break;
@@ -758,7 +719,7 @@ asciichat_error_t log_search_filter_buffer(session_log_buffer_t *log_buf,
     }
 
     if (matches) {
-      filtered[filtered_count++] = buffer_entries[i];
+      buffer_entries[filtered_count++] = buffer_entries[i];
     }
   }
 
@@ -769,10 +730,7 @@ asciichat_error_t log_search_filter_buffer(session_log_buffer_t *log_buf,
 
   mutex_unlock(&g_search_state.mutex);
 
-  SAFE_FREE(buffer_entries);
-  *out_entries = filtered;
-  *out_count = filtered_count;
-  return ASCIICHAT_OK;
+  *count = filtered_count;
 }
 
 /* ============================================================================
@@ -793,9 +751,7 @@ void log_search_render_input_line(int width) {
   char output_buf[LOG_SEARCH_OUTPUT_BUFFER_SIZE];
 
   // Build output: "/" + pattern
-  int pattern_len =
-      snprintf(output_buf, sizeof(output_buf), "/%.*s", (int)g_search_state.len,
-               g_search_state.input_buffer);
+  int pattern_len = snprintf(output_buf, sizeof(output_buf), "/%.*s", (int)g_search_state.len, g_search_state.input_buffer);
 
   if (pattern_len > 0 && pattern_len < (int)sizeof(output_buf)) {
     // Write the pattern to terminal
@@ -818,8 +774,7 @@ void log_search_render_input_line(int width) {
  * Display Highlighting
  * ========================================================================== */
 
-bool log_search_get_match_info(const char *message, size_t *out_match_start,
-                               size_t *out_match_len) {
+bool log_search_get_match_info(const char *message, size_t *out_match_start, size_t *out_match_len) {
   if (!message || !out_match_start || !out_match_len) {
     return false;
   }
@@ -846,14 +801,11 @@ bool log_search_get_match_info(const char *message, size_t *out_match_start,
 
   if (has_fixed_string) {
     // Parse the input buffer to extract just the pattern part (without flags)
-    grep_parse_result_t parsed =
-        grep_parse_pattern(g_search_state.input_buffer);
-    const char *src =
-        parsed.valid ? parsed.pattern : g_search_state.input_buffer;
+    grep_parse_result_t parsed = grep_parse_pattern(g_search_state.input_buffer);
+    const char *src = parsed.valid ? parsed.pattern : g_search_state.input_buffer;
     SAFE_STRNCPY(pattern_copy, src, sizeof(pattern_copy) - 1);
     pattern_copy[sizeof(pattern_copy) - 1] = '\0';
-    pattern_len = strlen(
-        pattern_copy); // Update pattern_len for the actual parsed pattern
+    pattern_len = strlen(pattern_copy); // Update pattern_len for the actual parsed pattern
   }
 
   for (int i = 0; i < pattern_count && i < MAX_LOG_SEARCH_PATTERNS; i++) {
@@ -932,8 +884,7 @@ bool log_search_get_match_info(const char *message, size_t *out_match_start,
           continue;
         }
 
-        int rc = pcre2_match(code, (PCRE2_SPTR)message, message_len, 0, 0,
-                             match_data, NULL);
+        int rc = pcre2_match(code, (PCRE2_SPTR)message, message_len, 0, 0, match_data, NULL);
         if (rc >= 0) {
           matches = true;
           PCRE2_SIZE *ovector = pcre2_get_ovector_pointer(match_data);
@@ -946,8 +897,7 @@ bool log_search_get_match_info(const char *message, size_t *out_match_start,
           size_t char_start = 0;
           for (size_t i = 0; i < byte_start && message[i] != '\0';) {
             uint32_t codepoint;
-            int utf8_len =
-                utf8_decode((const uint8_t *)(message + i), &codepoint);
+            int utf8_len = utf8_decode((const uint8_t *)(message + i), &codepoint);
             if (utf8_len <= 0)
               utf8_len = 1;
             i += utf8_len;
@@ -958,8 +908,7 @@ bool log_search_get_match_info(const char *message, size_t *out_match_start,
           size_t char_end = char_start;
           for (size_t i = byte_start; i < byte_end && message[i] != '\0';) {
             uint32_t codepoint;
-            int utf8_len =
-                utf8_decode((const uint8_t *)(message + i), &codepoint);
+            int utf8_len = utf8_decode((const uint8_t *)(message + i), &codepoint);
             if (utf8_len <= 0)
               utf8_len = 1;
             i += utf8_len;
@@ -1038,11 +987,17 @@ void *log_search_copy_pattern(void) {
  * Internal Access for Atomic Rendering
  * ========================================================================== */
 
-void *log_search_get_mutex(void) { return (void *)&g_search_state.mutex; }
+void *log_search_get_mutex(void) {
+  return (void *)&g_search_state.mutex;
+}
 
-int log_search_get_input_len(void) { return (int)g_search_state.len; }
+int log_search_get_input_len(void) {
+  return (int)g_search_state.len;
+}
 
-int log_search_get_cursor_position(void) { return (int)g_search_state.cursor; }
+int log_search_get_cursor_position(void) {
+  return (int)g_search_state.cursor;
+}
 
 const char *log_search_get_input_buffer(void) {
   return g_search_state.input_buffer;
