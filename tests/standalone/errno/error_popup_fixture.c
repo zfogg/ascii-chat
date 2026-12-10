@@ -114,10 +114,10 @@ static int journal_contract(void) {
     CHECK(!external);
     CHECK(!strcmp(source, "tests\\standalone\\errno\\error_popup_fixture.c"));
   }
-  CHECK(symbol_format_source_path_with_modules("vendor.dll", "test-error-popup-fixture",
-                                  NULL, "D:\\external\\vendor.c", source,
-                                  sizeof(source), &external,
-                                  NULL) == ASCIICHAT_OK);
+  CHECK(symbol_format_source_path_with_modules(
+            "vendor.dll", "test-error-popup-fixture", NULL,
+            "D:\\external\\vendor.c", source, sizeof(source), &external,
+            NULL) == ASCIICHAT_OK);
   CHECK(external);
   CHECK(!strcmp(source, "D:\\external\\vendor.c"));
   asciichat_error_context_t entries[ASCIICHAT_ERRNO_HISTORY_SIZE];

@@ -161,9 +161,9 @@ TEST_CASE("symbol_cache_lifecycle/"
   REQUIRE(!(symbol_module_matches(NULL, libraries, library_count)));
   char output[256];
   bool external;
-  REQUIRE(symbol_format_source_path_with_modules("libasciichat.so", "ascii-chat", libraries,
-                                    "lib/audio/audio.c", output, sizeof(output),
-                                    &external, owned_dirs) == 0);
+  REQUIRE(symbol_format_source_path_with_modules(
+              "libasciichat.so", "ascii-chat", libraries, "lib/audio/audio.c",
+              output, sizeof(output), &external, owned_dirs) == 0);
   REQUIRE(!(external));
   REQUIRE(std::strcmp((output), ("lib/audio/audio.c")) == 0);
   REQUIRE(symbol_format_source_path_with_modules(
@@ -172,9 +172,9 @@ TEST_CASE("symbol_cache_lifecycle/"
   REQUIRE(external);
   REQUIRE((strstr(output, "c/d/e/f/source.c")) != nullptr);
   strcpy(output, "unchanged");
-  REQUIRE(symbol_format_source_path_with_modules("libc.so", "ascii-chat", libraries,
-                                    "/a/b/source.c", output, 2, &external,
-                                    owned_dirs) != 0);
+  REQUIRE(symbol_format_source_path_with_modules(
+              "libc.so", "ascii-chat", libraries, "/a/b/source.c", output, 2,
+              &external, owned_dirs) != 0);
   REQUIRE(std::strcmp((output), ("unchanged")) == 0);
   symbol_cache_destroy();
 }
