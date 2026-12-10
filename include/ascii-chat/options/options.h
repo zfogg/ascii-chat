@@ -397,7 +397,7 @@ extern "C" {
 
 /** @brief Primary TURN server (ascii-chat hosted) */
 #define OPT_ENDPOINT_TURN_PRIMARY                                              \
-  "turn:" OPT_TURN_SERVER_HOST ":" STUN_DEFAULT_PORT_STRING
+  "turn:" OPT_TURN_SERVER_HOST ":" OPT_TURN_SERVER_PORT_STRING
 
 /** @brief STUN server hostname only (without protocol/port) */
 #define OPT_STUN_SERVER_HOST_PRIMARY "stun.ascii-chat.com"
@@ -412,10 +412,11 @@ extern "C" {
 #define OPT_STUN_SERVER_PORT_FALLBACK 19302
 
 /** @brief TURN server hostname only */
-#define OPT_TURN_SERVER_HOST "turn.ascii-chat.com"
+#define OPT_TURN_SERVER_HOST "discovery.ascii-chat.com"
 
 /** @brief TURN server port */
-#define OPT_TURN_SERVER_PORT TURN_DEFAULT_PORT
+#define OPT_TURN_SERVER_PORT 3479
+#define OPT_TURN_SERVER_PORT_STRING "3479"
 
 /** @} */
 

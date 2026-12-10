@@ -291,6 +291,8 @@ TEST_CASE("acds_ip_privacy/webrtc_session_ip_privacy",
 
   acds_config_t config;
   memset(&config, 0, sizeof(config));
+  SAFE_STRNCPY(config.turn_secret, "privacy-test-turn-secret",
+               sizeof(config.turn_secret));
 
   // Create WebRTC session WITHOUT password and WITHOUT expose_ip_publicly
   acip_session_create_t create_req;
@@ -326,9 +328,9 @@ TEST_CASE("acds_ip_privacy/webrtc_session_ip_privacy",
   REQUIRE((join_resp.server_port) == (0));
   REQUIRE((join_resp.session_type) == (SESSION_TYPE_WEBRTC));
 
-  // TURN credentials should also NOT be generated (IP not revealed)
-  REQUIRE((join_resp.turn_username[0]) == ('\0'));
-  REQUIRE((join_resp.turn_password[0]) == ('\0'));
+  // Relay access does not require revealing the host's address.
+  REQUIRE((join_resp.turn_username[0]) != ('\0'));
+  REQUIRE((join_resp.turn_password[0]) != ('\0'));
 
   database_close(db);
   cleanup_test_db(db_path);

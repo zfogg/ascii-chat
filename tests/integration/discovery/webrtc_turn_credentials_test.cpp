@@ -96,10 +96,11 @@ TEST_CASE("acds_webrtc_turn/join_generates_turn_credentials",
   REQUIRE((join_resp.turn_username[0]) != ('\0'));
   REQUIRE((join_resp.turn_password[0]) != ('\0'));
 
-  // Verify username format: "{timestamp}:{session_id}"
+  // Verify the compact username fits the TURN server wire field.
   char *colon = strchr(join_resp.turn_username, ':');
   REQUIRE((colon) != nullptr);
-  REQUIRE(std::strcmp((colon + 1), (session_string)) == 0);
+  REQUIRE(strlen(colon + 1) == 16);
+  REQUIRE(strlen(join_resp.turn_username) < 32);
 
   // Verify password is valid base64
   for (size_t i = 0; join_resp.turn_password[i] != '\0'; i++) {
@@ -295,8 +296,8 @@ TEST_CASE("acds_webrtc_turn/credentials_unique_per_join",
   const char *session2 = strchr(join_resp2.turn_username, ':');
   REQUIRE((session1) != nullptr);
   REQUIRE((session2) != nullptr);
-  REQUIRE(std::strcmp((session1 + 1), (create_resp.session_string)) == 0);
-  REQUIRE(std::strcmp((session2 + 1), (create_resp.session_string)) == 0);
+  REQUIRE(std::strcmp((session1 + 1), (session2 + 1)) == 0);
+  REQUIRE(strlen(session1 + 1) == 16);
   if (strcmp(join_resp1.turn_username, join_resp2.turn_username) == 0)
     REQUIRE(std::strcmp((join_resp1.turn_password),
                         (join_resp2.turn_password)) == 0);

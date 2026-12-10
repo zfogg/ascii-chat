@@ -26,6 +26,13 @@
  * @defgroup turn TURN
  * @ingroup webrtc
  * @brief TURN relay credentials and configuration.
+ *
+ * Discovery defaults to `turn:discovery.ascii-chat.com:3479`. A discovery
+ * service configured with a shared TURN secret issues time-limited credentials
+ * to authorized WebRTC participants, including when the host IP is withheld.
+ * Coturn must use the same secret for REST authentication. The standard port
+ * 3478 remains available for the existing static TURN users. Explicit TURN
+ * server and credential options override the defaults.
  */
 
 /**
