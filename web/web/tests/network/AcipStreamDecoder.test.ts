@@ -8,7 +8,7 @@ function packet(type = 4000): Uint8Array {
   header.setBigUint64(0, 0xa5c11c4a1n);
   header.setUint16(8, type);
   header.setUint32(10, 1);
-  header.setUint32(14, 0xb048173d);
+  header.setUint32(14, type === 1200 ? 0 : 0xb048173d);
   bytes[22] = 17;
   return bytes;
 }
@@ -47,6 +47,21 @@ describe("incremental ACIP streams", () => {
     decoder.reset();
     decoder.feed(packet().subarray(0, 22), () => {});
     expect(() => decoder.finish()).toThrow("Truncated");
+  });
+
+  it("accepts authenticated encrypted envelopes and rejects noncanonical headers", () => {
+    const decoder = new AcipStreamDecoder();
+    const encrypted = packet(1200);
+    const output: Uint8Array[] = [];
+    decoder.feed(encrypted, (value) => output.push(value));
+    expect(output).toEqual([encrypted]);
+    const badChecksum = packet(1200);
+    new DataView(badChecksum.buffer).setUint32(14, 1);
+    expect(() => decoder.feed(badChecksum, () => {})).toThrow("encrypted ACIP packet header");
+    decoder.reset();
+    const badClient = packet(1200);
+    new DataView(badClient.buffer).setUint32(18, 1);
+    expect(() => decoder.feed(badClient, () => {})).toThrow("encrypted ACIP packet header");
   });
 
   it("validates QUIC stream preambles and plaintext traffic classes", () => {

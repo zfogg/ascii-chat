@@ -1,5 +1,6 @@
 /** Incremental ACIP packet framing used by byte-stream transports. */
 const HEADER_SIZE = 22;
+const ENCRYPTED_PACKET_TYPE = 1200;
 const MAX_PAYLOAD = 5 * 1024 * 1024;
 const MAGIC = [0, 0, 0, 0x0a, 0x5c, 0x11, 0xc4, 0xa1];
 const CRC_TABLE = Uint32Array.from({ length: 256 }, (_, index) => {
@@ -63,11 +64,15 @@ export class AcipStreamDecoder {
       this.packetUsed += take;
       offset += take;
       if (this.packetUsed !== packet.length) return;
-      const checksum = new DataView(packet.buffer).getUint32(14);
-      if (
-        packet.length > HEADER_SIZE
-        && crc32(packet.subarray(HEADER_SIZE)) !== checksum
-      ) {
+      const view = new DataView(packet.buffer);
+      const checksum = view.getUint32(14);
+      if (view.getUint16(8) === ENCRYPTED_PACKET_TYPE) {
+        // ACIP 3 authenticates the canonical header and payload with AEAD.
+        if (checksum !== 0 || view.getUint32(18) !== 0) {
+          this.failed = true;
+          throw new Error("Invalid encrypted ACIP packet header");
+        }
+      } else if (crc32(packet.subarray(HEADER_SIZE)) !== checksum) {
         this.failed = true;
         throw new Error("Invalid ACIP packet checksum");
       }

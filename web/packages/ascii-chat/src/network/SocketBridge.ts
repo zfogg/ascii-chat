@@ -119,7 +119,7 @@ export class SocketBridge {
         this.onErrorCallback?.(
           error instanceof Error ? error : new Error(String(error)),
         );
-        socket.close(1002, "Invalid ACIP packet");
+        socket.close(4002, "Invalid ACIP packet");
       }
     };
 
