@@ -34,23 +34,22 @@ set(CRYPTO_SRCS
     ${CMAKE_CURRENT_SOURCE_DIR}/ssh/ssh_agent.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ssh/ssh_keys.c
     # Third-party: libsodium-bcrypt-pbkdf
-    ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/src/openbsd-compat/bcrypt_pbkdf.c
-    ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/src/openbsd-compat/blowfish.c
-    ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/src/sodium_bcrypt_pbkdf.c
-)
+    ${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}/src/openbsd-compat/bcrypt_pbkdf.c
+    ${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}/src/openbsd-compat/blowfish.c
+    ${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}/src/sodium_bcrypt_pbkdf.c)
 
 # Third-party code properties
 set_source_files_properties(
-  ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/src/openbsd-compat/bcrypt_pbkdf.c
-  ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/src/openbsd-compat/blowfish.c
+  ${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}/src/openbsd-compat/bcrypt_pbkdf.c
+  ${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}/src/openbsd-compat/blowfish.c
   PROPERTIES COMPILE_FLAGS "-Wno-sizeof-array-div"
   DIRECTORY ${CMAKE_SOURCE_DIR})
 
 set_source_files_properties(
   ${CMAKE_SOURCE_DIR}/lib/crypto/sha1.c
-  ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/src/openbsd-compat/bcrypt_pbkdf.c
-  ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/src/openbsd-compat/blowfish.c
-  ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/src/sodium_bcrypt_pbkdf.c
+  ${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}/src/openbsd-compat/bcrypt_pbkdf.c
+  ${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}/src/openbsd-compat/blowfish.c
+  ${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}/src/sodium_bcrypt_pbkdf.c
   PROPERTIES SKIP_LINTING ON
   DIRECTORY ${CMAKE_SOURCE_DIR})
 

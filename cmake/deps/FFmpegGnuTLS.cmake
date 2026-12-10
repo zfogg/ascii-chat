@@ -1,8 +1,7 @@
 # GnuTLS supplies HTTPS to the portable Linux FFmpeg build. Keep the
 # dependency chain in the musl cache so it cannot pick up host glibc libs.
 set(_ffmpeg_gnutls_version 3.8.14)
-set(_ffmpeg_gnutls_prefix
-    "${MUSL_DEPS_DIR_STATIC}/ffmpeg-gnutls-${_ffmpeg_gnutls_version}-static")
+set(_ffmpeg_gnutls_prefix "${DEPENDENCY_CACHE_BUILD_DIR}/gnutls/install")
 set(_ffmpeg_gnutls_pkgconfig "${_ffmpeg_gnutls_prefix}/lib/pkgconfig")
 set(_ffmpeg_gnutls_archives)
 foreach(_library IN ITEMS gnutls hogweed nettle tasn1 gmp)
@@ -29,8 +28,9 @@ function(_asciichat_ffmpeg_tls_project name url sha256)
   endif()
   list(TRANSFORM _tls_ARCHIVES PREPEND "${_ffmpeg_gnutls_prefix}/lib/")
   externalproject_add(
-    ${name}
-    PREFIX "${_ffmpeg_gnutls_prefix}-build/${name}"
+    asciichat-ffmpeg-${name}
+    PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/${name}/build"
+    SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/${name}"
     URL "${url}"
     URL_HASH "SHA256=${sha256}"
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE
@@ -62,7 +62,7 @@ function(_asciichat_ffmpeg_tls_project name url sha256)
 endfunction()
 
 _asciichat_ffmpeg_tls_project(
-  asciichat-ffmpeg-gmp
+  gmp
   https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz
   a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898
   ARCHIVES
@@ -70,7 +70,7 @@ _asciichat_ffmpeg_tls_project(
   OPTIONS
   --disable-cxx)
 _asciichat_ffmpeg_tls_project(
-  asciichat-ffmpeg-nettle
+  nettle
   https://ftp.gnu.org/gnu/nettle/nettle-3.10.2.tar.gz
   fe9ff51cb1f2abb5e65a6b8c10a92da0ab5ab6eaf26e7fc2b675c45f1fb519b5
   ARCHIVES
@@ -86,7 +86,7 @@ _asciichat_ffmpeg_tls_project(
   INSTALL_TARGETS
   install-here)
 _asciichat_ffmpeg_tls_project(
-  asciichat-ffmpeg-libtasn1
+  libtasn1
   https://ftp.gnu.org/gnu/libtasn1/libtasn1-4.21.0.tar.gz
   1d8a444a223cc5464240777346e125de51d8e6abf0b8bac742ac84609167dc87
   ARCHIVES
@@ -94,7 +94,7 @@ _asciichat_ffmpeg_tls_project(
   OPTIONS
   --disable-doc)
 _asciichat_ffmpeg_tls_project(
-  asciichat-ffmpeg-gnutls
+  gnutls
   "https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-${_ffmpeg_gnutls_version}.tar.xz"
   7e2d258071f5db9620aa7ff34259331d004f7beafa3eb18560cfaf60acfbf02a
   ARCHIVES

@@ -11,7 +11,7 @@ set(CTOON_BUILD_DOCS OFF
     CACHE BOOL "Disable CToon documentation in ascii-chat" FORCE)
 
 if(NOT TARGET ctoon::ctoon)
-  asciichat_fetchcontent_declare(
+  dependency_cache_declare(
     ctoon
     GIT_REPOSITORY
     https://github.com/MohammadRaziei/ctoon.git
@@ -19,21 +19,35 @@ if(NOT TARGET ctoon::ctoon)
     v0.9.0
     GIT_SHALLOW
     TRUE)
-  fetchcontent_makeavailable(ctoon)
+  fetchcontent_getproperties(ctoon)
+  if(NOT ctoon_POPULATED)
+    dependency_cache_populate(ctoon)
+  endif()
+  include("${CMAKE_SOURCE_DIR}/cmake/utils/CachedChildLibrary.cmake")
+  set(ASCIICHAT_CACHED_LIBRARY_SHARED "${BUILD_SHARED_LIBS}")
+  asciichat_cached_child_library(
+    ctoon
+    "${CMAKE_SOURCE_DIR}/cmake/deps/ctoon"
+    "${ctoon_SOURCE_DIR}"
+    CTOON_SOURCE_DIR
+    ctoon
+    ctoon
+    ctoon
+    _ctoon_child_binary)
+  unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
+  target_include_directories(ctoon INTERFACE "${ctoon_SOURCE_DIR}/include")
+  add_library(ctoon::ctoon ALIAS ctoon)
+  if(BUILD_SHARED_LIBS)
+    if(WIN32)
+      install(FILES "$<TARGET_FILE:ctoon>" DESTINATION bin COMPONENT Runtime)
+    else()
+      install(FILES "$<TARGET_FILE:ctoon>" DESTINATION lib COMPONENT Runtime)
+    endif()
+  endif()
 endif()
 
 if(NOT TARGET ctoon::ctoon)
   message(FATAL_ERROR "CToon did not provide the ctoon::ctoon target")
-endif()
-
-if(WIN32 AND BUILD_SHARED_LIBS AND TARGET ctoon)
-  # CToon’s Windows shared target does not annotate its C API with
-  # __declspec(dllexport), so CMake otherwise emits a DLL without an import
-  # library. Export the public C API from the upstream target automatically.
-  set_target_properties(ctoon PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
-endif()
-if(TARGET ctoon_cli)
-  set_target_properties(ctoon_cli PROPERTIES EXCLUDE_FROM_ALL TRUE)
 endif()
 
 # CToon is a normal C library. Its target follows BUILD_SHARED_LIBS, including

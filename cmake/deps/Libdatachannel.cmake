@@ -69,16 +69,16 @@ function(asciichat_build_libdatachannel)
   set(WARNINGS_AS_ERRORS OFF)
   set(sctp_werror OFF)
   set(_asciichat_libdatachannel_source
-      "${ASCIICHAT_DEPS_CACHE_DIR}/asciichat_libdatachannel-src")
+      "${DEPENDENCY_CACHE_SRC_DIR}/libdatachannel")
   if(EXISTS "${_asciichat_libdatachannel_source}/CMakeLists.txt")
-    asciichat_fetchcontent_declare(
-      asciichat_libdatachannel SOURCE_DIR "${_asciichat_libdatachannel_source}"
-      BINARY_DIR "${ASCIICHAT_DEPS_CACHE_DIR}/libdatachannel-build")
+    dependency_cache_declare(
+      libdatachannel SOURCE_DIR "${_asciichat_libdatachannel_source}" BINARY_DIR
+      "${DEPENDENCY_CACHE_BUILD_DIR}/libdatachannel")
   else()
-    asciichat_fetchcontent_declare(
-      asciichat_libdatachannel
+    dependency_cache_declare(
+      libdatachannel
       BINARY_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/libdatachannel-build"
+      "${DEPENDENCY_CACHE_BUILD_DIR}/libdatachannel"
       GIT_REPOSITORY
       https://github.com/paullouisageneau/libdatachannel.git
       GIT_TAG
@@ -94,22 +94,21 @@ function(asciichat_build_libdatachannel)
       SOURCE_DIR
       "${_asciichat_libdatachannel_source}")
   endif()
-  fetchcontent_getproperties(asciichat_libdatachannel)
-  if(NOT asciichat_libdatachannel_POPULATED)
+  fetchcontent_getproperties(libdatachannel)
+  if(NOT libdatachannel_POPULATED)
     cmake_policy(PUSH)
     if(POLICY CMP0169)
       cmake_policy(SET CMP0169 OLD)
     endif()
-    fetchcontent_populate(asciichat_libdatachannel)
+    dependency_cache_populate(libdatachannel)
     cmake_policy(POP)
   endif()
-  set(LIBDATACHANNEL_SOURCE_DIR "${asciichat_libdatachannel_SOURCE_DIR}")
+  set(LIBDATACHANNEL_SOURCE_DIR "${libdatachannel_SOURCE_DIR}")
   include(
     "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/patch-libdatachannel-cmake.cmake"
   )
   add_subdirectory(
-    "${asciichat_libdatachannel_SOURCE_DIR}"
-    "${asciichat_libdatachannel_BINARY_DIR}"
+    "${libdatachannel_SOURCE_DIR}" "${libdatachannel_BINARY_DIR}"
     EXCLUDE_FROM_ALL)
   if(WIN32)
     target_compile_definitions(datachannel PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
@@ -121,6 +120,6 @@ if(NOT TARGET asciichat-libdatachannel)
   target_link_libraries(asciichat-libdatachannel INTERFACE datachannel)
   target_include_directories(
     asciichat-libdatachannel
-    INTERFACE "${asciichat_libdatachannel_SOURCE_DIR}/include")
+    INTERFACE "${libdatachannel_SOURCE_DIR}/include")
 endif()
 set(_libdatachannel_available TRUE)

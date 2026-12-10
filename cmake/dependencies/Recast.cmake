@@ -19,7 +19,7 @@ if(MSVC)
   # discovery and tool paths in this dependency module, not the compiler
   # module; compiler setup should only configure MSVC itself.
   if(NOT ASCIICHAT_LLVM_DEV_ROOT)
-    set(ASCIICHAT_LLVM_DEV_ROOT "${ASCIICHAT_DEPS_CACHE_ROOT}/llvm-dev-23.1.3")
+    set(ASCIICHAT_LLVM_DEV_ROOT "${DEPENDENCY_CACHE_ROOT}/llvm-dev-23.1.3")
   endif()
   set(RECAST_LLVM_DEV_ROOT "${ASCIICHAT_LLVM_DEV_ROOT}"
       CACHE PATH "LLVM development root for the native Recast host" FORCE)
@@ -135,7 +135,7 @@ if(NOT RECAST_NATIVE_BINARY OR NOT EXISTS "${RECAST_NATIVE_BINARY}")
       "-DCMAKE_C_COMPILER=${_recast_host_cc}"
       "-DCMAKE_CXX_COMPILER=${_recast_host_cxx}"
       "-DCMAKE_EXE_LINKER_FLAGS=${_recast_host_link_flags}"
-      "-DRECAST_DEPS_CACHE_DIR:PATH=${ASCIICHAT_DEPS_CACHE_ROOT}"
+      "-DRECAST_DEPS_CACHE_DIR:PATH=${DEPENDENCY_CACHE_ROOT}"
       "-DRECAST_LLVM_DEV_ROOT:PATH=${ASCIICHAT_LLVM_DEV_ROOT}"
       ${_recast_llvm_args}
       -DASCIICHAT_RECAST_HOST_LINK_REV=4

@@ -61,13 +61,10 @@ if(PLATFORM_IOS)
     set(_OPENSSL_IOS_VARIANT "device")
     set(_OPENSSL_IOS_MIN_VERSION_FLAG "-miphoneos-version-min=16.0")
   endif()
-  set(OPENSSL_PREFIX
-      "${IOS_DEPS_CACHE_DIR}/openssl-${OPENSSL_VERSION}-${_OPENSSL_IOS_VARIANT}"
-  )
-  set(OPENSSL_BUILD_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/openssl-ios-${OPENSSL_VERSION}-${_OPENSSL_IOS_VARIANT}-build"
-  )
-  set(OPENSSL_SOURCE_DIR "${OPENSSL_BUILD_DIR}/src/openssl")
+  set(OPENSSL_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/openssl")
+  set(OPENSSL_PREFIX "${OPENSSL_BUILD_DIR}/install/${OPENSSL_VERSION}")
+  set(OPENSSL_SOURCE_DIR
+      "${DEPENDENCY_CACHE_SRC_DIR}/openssl/${OPENSSL_VERSION}")
   set(OPENSSL_LIBDIR "lib")
 
   # Get actual iOS SDK path using xcrun
@@ -90,7 +87,7 @@ if(PLATFORM_IOS)
       STATUS "  OpenSSL library not found in cache, will build from source...")
 
     file(MAKE_DIRECTORY "${OPENSSL_BUILD_DIR}")
-    file(MAKE_DIRECTORY "${OPENSSL_SOURCE_DIR}")
+    file(MAKE_DIRECTORY "${DEPENDENCY_CACHE_SRC_DIR}/openssl")
 
     set(OPENSSL_TARBALL "${OPENSSL_BUILD_DIR}/openssl-${OPENSSL_VERSION}.tar.gz"
     )
@@ -367,10 +364,10 @@ if(USE_MUSL)
   message(STATUS "Configuring ${BoldBlue}OpenSSL${ColorReset} from source...")
 
   set(OPENSSL_VERSION "${ASCIICHAT_OPENSSL_SOURCE_VERSION}")
-  set(OPENSSL_PREFIX "${MUSL_DEPS_DIR_STATIC}/openssl-${OPENSSL_VERSION}")
-  set(OPENSSL_BUILD_DIR
-      "${MUSL_DEPS_DIR_STATIC}/openssl-${OPENSSL_VERSION}-build")
-  set(OPENSSL_SOURCE_DIR "${OPENSSL_BUILD_DIR}/src/openssl")
+  set(OPENSSL_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/openssl")
+  set(OPENSSL_PREFIX "${OPENSSL_BUILD_DIR}/install/${OPENSSL_VERSION}")
+  set(OPENSSL_SOURCE_DIR
+      "${DEPENDENCY_CACHE_SRC_DIR}/openssl/${OPENSSL_VERSION}")
 
   # Detect target architecture for OpenSSL Configure
   if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
@@ -424,7 +421,7 @@ if(USE_MUSL)
     message(STATUS "  This may take a few minutes on first build...")
 
     file(MAKE_DIRECTORY "${OPENSSL_BUILD_DIR}")
-    file(MAKE_DIRECTORY "${OPENSSL_BUILD_DIR}/src")
+    file(MAKE_DIRECTORY "${DEPENDENCY_CACHE_SRC_DIR}/openssl")
 
     set(OPENSSL_TARBALL "${OPENSSL_BUILD_DIR}/openssl-${OPENSSL_VERSION}.tar.gz"
     )
@@ -567,10 +564,10 @@ if(
       "Configuring ${BoldBlue}OpenSSL ${OPENSSL_VERSION}${ColorReset} from source..."
   )
 
-  set(OPENSSL_PREFIX "${ASCIICHAT_DEPS_CACHE_DIR}/openssl-${OPENSSL_VERSION}")
-  set(OPENSSL_BUILD_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/openssl-${OPENSSL_VERSION}-build")
-  set(OPENSSL_SOURCE_DIR "${OPENSSL_BUILD_DIR}/src/openssl")
+  set(OPENSSL_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/openssl")
+  set(OPENSSL_PREFIX "${OPENSSL_BUILD_DIR}/install/${OPENSSL_VERSION}")
+  set(OPENSSL_SOURCE_DIR
+      "${DEPENDENCY_CACHE_SRC_DIR}/openssl/${OPENSSL_VERSION}")
   set(OPENSSL_TARGET_STAMP "${OPENSSL_BUILD_DIR}/.target")
   set(OPENSSL_NO_ASM OFF)
   # Emscripten cannot load host shared objects and cannot use OpenSSL's
@@ -701,7 +698,7 @@ if(
     )
 
     file(MAKE_DIRECTORY "${OPENSSL_BUILD_DIR}")
-    file(MAKE_DIRECTORY "${OPENSSL_SOURCE_DIR}")
+    file(MAKE_DIRECTORY "${DEPENDENCY_CACHE_SRC_DIR}/openssl")
 
     # Download OpenSSL source
     set(OPENSSL_TARBALL "${OPENSSL_BUILD_DIR}/openssl-${OPENSSL_VERSION}.tar.gz"
@@ -882,7 +879,7 @@ set(_OPENSSL_STATIC_FOUND FALSE)
 if(APPLE AND CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT BUILD_SHARED_LIBS)
   set(_OPENSSL_HOMEBREW_PATH "")
   set(OPENSSL_PREFIX
-      "${ASCIICHAT_DEPS_CACHE_DIR}/openssl-${ASCIICHAT_OPENSSL_SOURCE_VERSION}/usr/local"
+      "${DEPENDENCY_CACHE_BUILD_DIR}/openssl/install/${ASCIICHAT_OPENSSL_SOURCE_VERSION}/usr/local"
   )
   set(OPENSSL_LIBDIR "lib")
 

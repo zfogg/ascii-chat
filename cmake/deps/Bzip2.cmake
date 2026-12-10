@@ -22,14 +22,14 @@ if(PLATFORM_IOS)
   )
   include(ExternalProject)
 
-  set(BZIP2_PREFIX "${IOS_DEPS_CACHE_DIR}/bzip2")
+  set(BZIP2_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/bzip2/install")
   set(BZIP2_LIBRARY "${BZIP2_PREFIX}/lib/libbz2.a")
   set(BZIP2_INCLUDE_DIR "${BZIP2_PREFIX}/include")
 
   if(NOT EXISTS "${BZIP2_LIBRARY}")
     message(STATUS "  bzip2 library not found in cache, will build from source")
 
-    set(BZIP2_BUILD_DIR "${IOS_DEPS_CACHE_DIR}/bzip2-build")
+    set(BZIP2_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/bzip2/build")
     file(MAKE_DIRECTORY "${BZIP2_BUILD_DIR}")
 
     # Get iOS SDK path
@@ -55,17 +55,23 @@ if(PLATFORM_IOS)
       SHOW_PROGRESS)
 
     message(STATUS "  Extracting bzip2...")
-    execute_process(
-      COMMAND ${CMAKE_COMMAND} -E tar xzf bzip2-1.0.8.tar.gz
-      WORKING_DIRECTORY "${BZIP2_BUILD_DIR}"
-      RESULT_VARIABLE EXTRACT_RESULT)
-    if(NOT EXTRACT_RESULT EQUAL 0)
-      message(FATAL_ERROR "Failed to extract bzip2")
+    if(NOT EXISTS "${DEPENDENCY_CACHE_SRC_DIR}/bzip2/Makefile")
+      file(MAKE_DIRECTORY "${DEPENDENCY_CACHE_SRC_DIR}")
+      execute_process(
+        COMMAND
+          ${CMAKE_COMMAND} -E tar xzf "${BZIP2_BUILD_DIR}/bzip2-1.0.8.tar.gz"
+        WORKING_DIRECTORY "${DEPENDENCY_CACHE_SRC_DIR}"
+        RESULT_VARIABLE EXTRACT_RESULT)
+      if(NOT EXTRACT_RESULT EQUAL 0)
+        message(FATAL_ERROR "Failed to extract bzip2")
+      endif()
+      file(RENAME "${DEPENDENCY_CACHE_SRC_DIR}/bzip2-1.0.8"
+           "${DEPENDENCY_CACHE_SRC_DIR}/bzip2")
     endif()
 
     externalproject_add(
       asciichat-bzip2-ios
-      SOURCE_DIR "${BZIP2_BUILD_DIR}/bzip2-1.0.8"
+      SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/bzip2"
       CONFIGURE_COMMAND ""
       BUILD_COMMAND
         ${CMAKE_COMMAND}
@@ -79,10 +85,10 @@ if(PLATFORM_IOS)
         ${CMAKE_COMMAND} -E make_directory "${BZIP2_PREFIX}/lib"
         "${BZIP2_PREFIX}/include"
       COMMAND
-        ${CMAKE_COMMAND} -E copy "${BZIP2_BUILD_DIR}/bzip2-1.0.8/libbz2.a"
+        ${CMAKE_COMMAND} -E copy "${DEPENDENCY_CACHE_SRC_DIR}/bzip2/libbz2.a"
         "${BZIP2_LIBRARY}"
       COMMAND
-        ${CMAKE_COMMAND} -E copy "${BZIP2_BUILD_DIR}/bzip2-1.0.8/bzlib.h"
+        ${CMAKE_COMMAND} -E copy "${DEPENDENCY_CACHE_SRC_DIR}/bzip2/bzlib.h"
         "${BZIP2_INCLUDE_DIR}/bzlib.h"
       BUILD_BYPRODUCTS "${BZIP2_LIBRARY}"
       LOG_BUILD TRUE
@@ -126,8 +132,7 @@ if(USE_MUSL)
   message(
     STATUS "Configuring ${BoldBlue}bzip2${ColorReset} from source (musl)...")
 
-  # Keep archives built by the host compiler out of the musl cache.
-  set(BZIP2_PREFIX "${MUSL_DEPS_DIR_STATIC}/bzip2-musl-v2")
+  set(BZIP2_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/bzip2/install")
   set(BZIP2_LIBRARY "${BZIP2_PREFIX}/lib/libbz2.a")
   set(BZIP2_INCLUDE_DIR "${BZIP2_PREFIX}/include")
 
@@ -138,8 +143,9 @@ if(USE_MUSL)
       URL_HASH
         SHA256=ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269
       DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-      PREFIX ${MUSL_DEPS_DIR_STATIC}/bzip2-musl-v2-build
-      STAMP_DIR ${MUSL_DEPS_DIR_STATIC}/bzip2-musl-v2-build/stamps
+      SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/bzip2"
+      PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/bzip2/build"
+      STAMP_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/bzip2/build/stamps"
       UPDATE_DISCONNECTED 1
       BUILD_ALWAYS 0
       CONFIGURE_COMMAND ""

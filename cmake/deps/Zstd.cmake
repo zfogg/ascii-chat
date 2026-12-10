@@ -28,10 +28,10 @@ if(EMSCRIPTEN OR PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
     if(EMSCRIPTEN)
       set(ZSTD_MULTITHREAD_SUPPORT OFF)
     endif()
-    asciichat_fetchcontent_declare(
-      asciichat_zstd
+    dependency_cache_declare(
+      zstd
       BINARY_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/build/zstd"
+      "${DEPENDENCY_CACHE_BUILD_DIR}/zstd"
       EXCLUDE_FROM_ALL
       URL
       https://github.com/meta/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz
@@ -41,7 +41,30 @@ if(EMSCRIPTEN OR PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
       build/cmake
       DOWNLOAD_EXTRACT_TIMESTAMP
       TRUE)
-    fetchcontent_makeavailable(asciichat_zstd)
+    if(EMSCRIPTEN)
+      fetchcontent_getproperties(zstd)
+      if(NOT zstd_POPULATED)
+        cmake_policy(PUSH)
+        if(POLICY CMP0169)
+          cmake_policy(SET CMP0169 OLD)
+        endif()
+        dependency_cache_populate(zstd)
+        cmake_policy(POP)
+      endif()
+      include(
+        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+      asciichat_cached_child_library(
+        zstd
+        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/zstd"
+        "${zstd_SOURCE_DIR}"
+        ZSTD_SOURCE_DIR
+        libzstd_static
+        libzstd_static
+        zstd
+        _zstd_child_binary)
+    else()
+      dependency_cache_makeavailable(zstd)
+    endif()
     if(BUILD_SHARED_LIBS)
       set(_target libzstd_shared)
     else()
@@ -54,19 +77,23 @@ if(EMSCRIPTEN OR PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
       target_compile_options(${_target} PRIVATE -U_GNU_SOURCE)
       target_compile_definitions(${_target} PRIVATE __ANDROID__)
       set_source_files_properties(
-        "${asciichat_zstd_SOURCE_DIR}/lib/dictBuilder/cover.c"
+        "${zstd_SOURCE_DIR}/lib/dictBuilder/cover.c"
         PROPERTIES COMPILE_DEFINITIONS __ANDROID__)
     endif()
-    target_include_directories(
-      ${_target}
-      PUBLIC "$<BUILD_INTERFACE:${asciichat_zstd_SOURCE_DIR}/lib>")
+    if(EMSCRIPTEN)
+      target_include_directories(${_target} INTERFACE "${zstd_SOURCE_DIR}/lib")
+    else()
+      target_include_directories(
+        ${_target}
+        PUBLIC "$<BUILD_INTERFACE:${zstd_SOURCE_DIR}/lib>")
+    endif()
     add_library(zstd::libzstd ALIAS ${_target})
     if(NOT TARGET asciichat-zstd)
       add_library(asciichat-zstd INTERFACE)
       target_link_libraries(asciichat-zstd INTERFACE "${_target}")
       target_include_directories(
         asciichat-zstd
-        INTERFACE "$<BUILD_INTERFACE:${asciichat_zstd_SOURCE_DIR}/lib>")
+        INTERFACE "$<BUILD_INTERFACE:${zstd_SOURCE_DIR}/lib>")
     endif()
   endfunction()
   asciichat_build_zstd()

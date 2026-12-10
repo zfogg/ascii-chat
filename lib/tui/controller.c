@@ -137,6 +137,7 @@ static uint64_t g_render_started;
 static uint64_t g_render_completed;
 static platform_thread_t g_thread;
 static atomic_t g_presentation_stop_requested = {0};
+static atomic_t g_shutdown_output_blocked = {0};
 static _Atomic bool g_sync_finishing;
 static _Atomic bool g_sync_rendering;
 static _Thread_local bool g_owner;
@@ -2098,6 +2099,8 @@ static void remove_screen(ui_screen_t screen, int previous,
     return;
   }
   screen_snapshot_t *retired = g_screens[screen].owned;
+  // Text snapshots include their payload and retain the terminal handle.
+  bool owned_text = g_screens[screen].render == render_text;
   // Restore focus before retiring the modal so underlying workers never see an
   // intermediate empty selection. A departed parent must not regain input.
   if (previous < 0 || previous >= UI_SCREEN_COUNT || previous == (int)screen ||
@@ -2123,7 +2126,8 @@ static void remove_screen(ui_screen_t screen, int previous,
   atomic_store_bool(&g_live, live);
   // Borrowed pointers inside snapshots may be freed as soon as remove returns.
   // A callback removing itself retains its owned bytes until the frame ends.
-  while (!g_render_snapshot && g_render_completed < pending)
+  while (!g_render_snapshot && g_render_completed < pending &&
+         !(owned_text && shutdown_is_requested()))
     cond_wait(&g_render_done, &g_mutex);
   live = g_rendering_screen >= 0;
   for (int i = 0; i < UI_SCREEN_COUNT; ++i)
@@ -2359,7 +2363,15 @@ void ui_controller_shutdown(void) {
   atomic_store_bool(&g_presentation_stop_requested, true);
   cond_signal(&g_render_requested);
   mutex_unlock(&g_mutex);
-  thread_join(&g_thread, NULL);
+  int joined = shutdown_is_requested()
+                   ? thread_join_timeout(&g_thread, NULL, 3 * NS_PER_SEC_INT)
+                   : thread_join(&g_thread, NULL);
+  if (joined != 0) {
+    // A blocked terminal can keep the presentation thread in write(). It
+    // still owns its snapshots and descriptor, so leave them alive at exit.
+    atomic_store_bool(&g_shutdown_output_blocked, true);
+    return;
+  }
   // Shutdown may precede the next presentation tick. Keep pending errors
   // readable after exit without delaying transport teardown or waiting for
   // terminal input.
@@ -2409,6 +2421,8 @@ void ui_controller_restore_terminal(void) {
 
 void ui_controller_restore_terminal_output(void) {
   if (!platform_isatty(STDOUT_FILENO))
+    return;
+  if (atomic_load_bool(&g_shutdown_output_blocked))
     return;
   // This path runs immediately before a bounded process exit. Avoid the
   // controller locks that may be held by the render thread.

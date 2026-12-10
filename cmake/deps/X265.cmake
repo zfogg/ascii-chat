@@ -50,17 +50,17 @@ if(USE_MUSL)
   include(${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake)
   function(asciichat_build_x265)
     asciichat_dependency_defaults()
-    set(_prefix "${ASCIICHAT_DEPS_CACHE_DIR}/build/installed/x265")
+    set(_prefix "${DEPENDENCY_CACHE_BUILD_DIR}/installed/x265")
     set(CMAKE_INSTALL_PREFIX "${_prefix}")
     set(CMAKE_CXX_STANDARD 14)
     set(ENABLE_SHARED OFF)
     set(ENABLE_CLI OFF)
     set(ENABLE_ASSEMBLY OFF)
     set(ENABLE_LIBNUMA OFF)
-    asciichat_fetchcontent_declare(
-      asciichat_x265
+    dependency_cache_declare(
+      x265
       BINARY_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/build/x265"
+      "${DEPENDENCY_CACHE_BUILD_DIR}/x265"
       URL
       "https://bitbucket.org/multicoreware/x265_git/get/${X265_VERSION}.tar.gz"
       URL_HASH
@@ -68,30 +68,29 @@ if(USE_MUSL)
       DOWNLOAD_EXTRACT_TIMESTAMP
       TRUE
       EXCLUDE_FROM_ALL)
-    fetchcontent_getproperties(asciichat_x265)
-    if(NOT asciichat_x265_POPULATED)
+    fetchcontent_getproperties(x265)
+    if(NOT x265_POPULATED)
       cmake_policy(PUSH)
       if(POLICY CMP0169)
         cmake_policy(SET CMP0169 OLD)
       endif()
-      fetchcontent_populate(asciichat_x265)
+      dependency_cache_populate(x265)
       cmake_policy(POP)
     endif()
-    set(X265_SOURCE_DIR "${asciichat_x265_SOURCE_DIR}")
+    set(X265_SOURCE_DIR "${x265_SOURCE_DIR}")
     include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/patch-x265-cmake.cmake")
     add_subdirectory(
-      "${asciichat_x265_SOURCE_DIR}/source" "${asciichat_x265_BINARY_DIR}"
+      "${x265_SOURCE_DIR}/source" "${x265_BINARY_DIR}"
       EXCLUDE_FROM_ALL)
     target_include_directories(
       x265-static
       PUBLIC
-        "$<BUILD_INTERFACE:${asciichat_x265_SOURCE_DIR}/source>"
-        "$<BUILD_INTERFACE:${asciichat_x265_BINARY_DIR}>")
+        "$<BUILD_INTERFACE:${x265_SOURCE_DIR}/source>"
+        "$<BUILD_INTERFACE:${x265_BINARY_DIR}>")
     add_custom_target(
       asciichat-x265-stage
       COMMAND
-        "${CMAKE_COMMAND}" --install "${asciichat_x265_BINARY_DIR}" --prefix
-        "${_prefix}"
+        "${CMAKE_COMMAND}" --install "${x265_BINARY_DIR}" --prefix "${_prefix}"
       COMMAND
         "${CMAKE_COMMAND}" "-DPREFIX=${_prefix}" -P
         "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../scripts/FixX265PkgConfig.cmake"

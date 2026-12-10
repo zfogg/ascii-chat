@@ -16,6 +16,48 @@
 # =============================================================================
 
 include(${CMAKE_SOURCE_DIR}/cmake/utils/Patching.cmake)
+include(${CMAKE_SOURCE_DIR}/cmake/utils/CachedSource.cmake)
+asciichat_cached_source_copy(
+  LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR
+  "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf"
+  libsodium-bcrypt-pbkdf PATCHES
+  "${CMAKE_SOURCE_DIR}/cmake/deps/patches/libsodium-bcrypt-pbkdf-upgrade-checked-add.patch"
+  "${CMAKE_SOURCE_DIR}/cmake/deps/patches/libsodium-bcrypt-pbkdf-0-fix-ubsan.patch"
+)
+
+function(configure_libsodium_bcrypt_pbkdf)
+  set(DEP_DIR "${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}")
+  set(PATCHES_DIR "${CMAKE_SOURCE_DIR}/cmake/deps/patches")
+
+  # The zfogg fork now carries this fix in its source. Keep the patch for
+  # older checkout states, but do not try to reapply it when the fork has
+  # already integrated the BLOWFISH_FUNC marker.
+  file(READ "${DEP_DIR}/src/openbsd-compat/blowfish.c" _blowfish_source)
+  string(FIND "${_blowfish_source}" "BLOWFISH_FUNC" _blowfish_fix_offset)
+  if(_blowfish_fix_offset EQUAL -1)
+    apply_patch(
+      TARGET_DIR
+      "${DEP_DIR}"
+      PATCH_FILE
+      "${PATCHES_DIR}/libsodium-bcrypt-pbkdf-0-fix-ubsan.patch"
+      UPGRADE_FILE
+      "${PATCHES_DIR}/libsodium-bcrypt-pbkdf-upgrade-checked-add.patch"
+      PATCH_NUM
+      0
+      DESCRIPTION
+      "Use checked arithmetic for Blowfish modular addition"
+      ASSUME_UNCHANGED
+      src/openbsd-compat/blowfish.c
+      src/openbsd-compat/bcrypt_pbkdf.c)
+  else()
+    message(STATUS "libsodium-bcrypt-pbkdf UBSAN fix already present in source")
+  endif()
+
+  # Verify the source files exist
+  if(NOT EXISTS "${DEP_DIR}/src/openbsd-compat/blowfish.c")
+    message(FATAL_ERROR "libsodium-bcrypt-pbkdf source file not found")
+  endif()
+endfunction()
 
 # iOS: Build libsodium-bcrypt-pbkdf as static library
 if(PLATFORM_IOS)
@@ -49,8 +91,7 @@ if(PLATFORM_IOS)
         OUTPUT_VARIABLE IOS_SDK_PATH OUTPUT_STRIP_TRAILING_WHITESPACE)
     endif()
 
-    set(DEP_DIR
-        "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf")
+    set(DEP_DIR "${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}")
 
     externalproject_add(
       asciichat-libsodium-bcrypt-pbkdf-ios
@@ -112,37 +153,3 @@ if(PLATFORM_IOS)
   )
   return()
 endif()
-
-function(configure_libsodium_bcrypt_pbkdf)
-  set(DEP_DIR "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf")
-  set(PATCHES_DIR "${CMAKE_SOURCE_DIR}/cmake/deps/patches")
-
-  # The zfogg fork now carries this fix in its source. Keep the patch for
-  # older checkout states, but do not try to reapply it when the fork has
-  # already integrated the BLOWFISH_FUNC marker.
-  file(READ "${DEP_DIR}/src/openbsd-compat/blowfish.c" _blowfish_source)
-  string(FIND "${_blowfish_source}" "BLOWFISH_FUNC" _blowfish_fix_offset)
-  if(_blowfish_fix_offset EQUAL -1)
-    apply_patch(
-      TARGET_DIR
-      "${DEP_DIR}"
-      PATCH_FILE
-      "${PATCHES_DIR}/libsodium-bcrypt-pbkdf-0-fix-ubsan.patch"
-      UPGRADE_FILE
-      "${PATCHES_DIR}/libsodium-bcrypt-pbkdf-upgrade-checked-add.patch"
-      PATCH_NUM
-      0
-      DESCRIPTION
-      "Use checked arithmetic for Blowfish modular addition"
-      ASSUME_UNCHANGED
-      src/openbsd-compat/blowfish.c
-      src/openbsd-compat/bcrypt_pbkdf.c)
-  else()
-    message(STATUS "libsodium-bcrypt-pbkdf UBSAN fix already present in source")
-  endif()
-
-  # Verify the source files exist
-  if(NOT EXISTS "${DEP_DIR}/src/openbsd-compat/blowfish.c")
-    message(FATAL_ERROR "libsodium-bcrypt-pbkdf source file not found")
-  endif()
-endfunction()

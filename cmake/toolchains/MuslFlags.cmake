@@ -8,14 +8,14 @@ set(ASCIICHAT_MUSL_TARGET_FLAG "--target=${MUSL_TARGET}"
 # Used by the toolchain and source dependencies after runtime/header staging.
 function(asciichat_musl_compile_flags c_flags cxx_flags)
   set(_asciichat_alpine_libcxx_include "${ALPINE_LIBCXX_INCLUDE_DIR}")
-  if(NOT _asciichat_alpine_libcxx_include AND ASCIICHAT_DEPS_CACHE_DIR)
+  if(NOT _asciichat_alpine_libcxx_include AND DEPENDENCY_CACHE_DIR)
     set(_asciichat_alpine_libcxx_include
-        "${ASCIICHAT_DEPS_CACHE_DIR}/alpine-libcxx/usr/include/c++/v1")
+        "${DEPENDENCY_CACHE_DIR}/alpine-libcxx/usr/include/c++/v1")
   endif()
   set(_asciichat_kernel_headers_dir "${KERNEL_HEADERS_DIR}")
-  if(NOT _asciichat_kernel_headers_dir AND ASCIICHAT_DEPS_CACHE_DIR)
+  if(NOT _asciichat_kernel_headers_dir AND DEPENDENCY_CACHE_DIR)
     set(_asciichat_kernel_headers_dir
-        "${ASCIICHAT_DEPS_CACHE_DIR}/musl/kernel-headers")
+        "${DEPENDENCY_CACHE_DIR}/musl/kernel-headers")
   endif()
   set(_c "-fno-lto -ftls-model=global-dynamic -fPIC")
   set(_asciichat_gcc_toolchain FALSE)
