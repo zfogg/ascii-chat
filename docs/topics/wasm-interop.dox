@@ -16,6 +16,8 @@
  *
  * # Browser WASM bindings
  *
+ * For reusable React settings and crypto dialogs, see @ref md_docs_2browser-modals.
+ *
  * The mirror and client modules expose the C implementation through the C++
  * adapters in `src/web/bindings/`. Embind generates the declarations in
  * `web/packages/ascii-chat/src/wasm/generated/` from those adapters. The adapters

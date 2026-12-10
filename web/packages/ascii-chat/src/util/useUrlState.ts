@@ -8,10 +8,11 @@ export function useUrlState<T>(
   migrateInitial?: (value: T) => T,
   enabled = true,
   migrateLegacy = false,
+  flat = false,
 ) {
   const [fallback] = useState(() => (initial instanceof Function ? initial() : initial));
   const [value, setValue] = useState(() => {
-    const restored = enabled ? readUrlValue(key, fallback, fragment) : fallback;
+    const restored = enabled ? readUrlValue(key, fallback, fragment, flat) : fallback;
     return migrateInitial ? migrateInitial(restored) : restored;
   });
   const current = useRef(value);
@@ -20,10 +21,10 @@ export function useUrlState<T>(
     (action: SetStateAction<T>) => {
       const next = action instanceof Function ? action(current.current) : action;
       current.current = next;
-      if (enabled) writeUrlValue(key, next, fragment, fallback);
+      if (enabled) writeUrlValue(key, next, fragment, fallback, flat);
       setValue(next);
     },
-    [key, fragment, fallback, enabled],
+    [key, fragment, fallback, enabled, flat],
   );
   useEffect(() => {
     if (!enabled) {
@@ -32,14 +33,14 @@ export function useUrlState<T>(
     }
     if (migrateLegacy) migrateLegacyUrlState();
     if (!wasEnabled.current) {
-      const restored = readUrlValue(key, fallback, fragment);
+      const restored = readUrlValue(key, fallback, fragment, flat);
       current.current = migrateInitial ? migrateInitial(restored) : restored;
       setValue(current.current);
     }
     wasEnabled.current = true;
-    writeUrlValue(key, current.current, fragment, fallback);
+    writeUrlValue(key, current.current, fragment, fallback, flat);
     const restore = () => {
-      const next = readUrlValue(key, fallback, fragment);
+      const next = readUrlValue(key, fallback, fragment, flat);
       current.current = next;
       setValue(next);
     };
@@ -49,6 +50,6 @@ export function useUrlState<T>(
       window.removeEventListener("popstate", restore);
       window.removeEventListener("hashchange", restore);
     };
-  }, [key, fragment, fallback, enabled, migrateInitial, migrateLegacy]);
+  }, [key, fragment, fallback, enabled, migrateInitial, migrateLegacy, flat]);
   return [value, update] as const;
 }

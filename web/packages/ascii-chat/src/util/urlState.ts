@@ -93,14 +93,14 @@ function writeFields(
 }
 
 /** Objects are represented by separate query fields, never JSON blobs. */
-export function readUrlValue<T>(key: string, fallback: T, fragment = false): T {
+export function readUrlValue<T>(key: string, fallback: T, fragment = false, flat = false): T {
   if (typeof window === "undefined") return fallback;
   const params = new URLSearchParams(
     fragment ? window.location.hash.slice(1) : window.location.search,
   );
   if (isRecord(fallback)) {
     // Read older links until the mount effect upgrades them in place.
-    const legacy = params.get(key);
+    const legacy = flat ? params.get(key) : null;
     if (legacy !== null) {
       try {
         const fields: unknown = JSON.parse(legacy);
@@ -114,7 +114,7 @@ export function readUrlValue<T>(key: string, fallback: T, fragment = false): T {
         // Malformed legacy links fall back to the individual fields/defaults.
       }
     }
-    return readFields(params, fallback) as T;
+    return readFields(params, fallback, flat ? "" : `${key}.`) as T;
   }
   return readScalar(params.get(key), fallback) as T;
 }
@@ -124,12 +124,13 @@ export function writeUrlValue(
   value: unknown,
   fragment = false,
   defaults?: unknown,
+  flat = false,
 ): void {
   const url = new URL(window.location.href);
   const params = fragment ? new URLSearchParams(url.hash.slice(1)) : url.searchParams;
   if (isRecord(value)) {
-    params.delete(key);
-    writeFields(params, value, "", isRecord(defaults) ? defaults : {});
+    if (flat) params.delete(key);
+    writeFields(params, value, flat ? "" : `${key}.`, isRecord(defaults) ? defaults : {});
   } else {
     if (Object.is(value, defaults)) params.delete(key);
     else params.set(key, String(value));

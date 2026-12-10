@@ -41,6 +41,7 @@ function App() {
     color_filter: ColorFilter.None,
     palette_type: paletteTypes.standard,
     palette_explicit: false,
+    stabilize: true,
     renderer: TextRenderer.Glyph,
     render_mode: RenderMode.Foreground,
   });
@@ -49,7 +50,11 @@ function App() {
   const [snapshot, setSnapshot] = useState("");
   const output = useRef(null);
   const capabilities = useVideoCodecs(source?.video.videoWidth, source?.video.videoHeight, 30);
-  const settings = uiSettings;
+  const settings = {
+    ...uiSettings,
+    width: uiSettings.width === 0 ? 64 : Math.max(20, uiSettings.width),
+    height: uiSettings.height === 0 ? 24 : Math.max(10, uiSettings.height),
+  };
 
   useEffect(() => {
     if (!source) return;
@@ -131,6 +136,7 @@ function App() {
         config={uiSettings}
         mode={2}
         showFaceFollow={false}
+        showAudioAnimations={false}
         onChange={setUiSettings}
       />
       <button onClick={() => start({ kind: "camera" })}>Webcam</button>

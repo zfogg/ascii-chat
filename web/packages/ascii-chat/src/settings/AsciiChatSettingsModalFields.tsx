@@ -64,6 +64,7 @@ export interface AsciiChatSettingsModalFieldsProps {
   };
   separateCameraFps?: boolean;
   showFaceFollow?: boolean;
+  showAudioAnimations?: boolean;
 }
 
 function SettingRow({
@@ -105,6 +106,7 @@ export function AsciiChatSettingsModalFields({
   cameraFps,
   separateCameraFps = false,
   showFaceFollow = true,
+  showAudioAnimations = true,
   getOptionHelp = () => undefined,
 }: AsciiChatSettingsModalFieldsProps) {
   const paletteInputId = useId();
@@ -568,8 +570,8 @@ export function AsciiChatSettingsModalFields({
                 }
               >
                 <option value="matrix">Matrix Digital Rain</option>
-                <option value="waveform">Audio Waveform</option>
-                <option value="fft">Audio Fast Fourier Transform</option>
+                {showAudioAnimations && <option value="waveform">Audio Waveform</option>}
+                {showAudioAnimations && <option value="fft">Audio Fast Fourier Transform</option>}
               </select>
             </SettingRow>
           )}

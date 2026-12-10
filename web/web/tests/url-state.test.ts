@@ -1,7 +1,11 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, expect, test } from "vite-plus/test";
 import { useUrlState } from "../src/hooks/useUrlState";
-import { useUrlState as usePackageUrlState } from "ascii-chat/util";
+import {
+  readUrlValue as readPackageUrlValue,
+  useUrlState as usePackageUrlState,
+  writeUrlValue as writePackageUrlValue,
+} from "ascii-chat/util";
 import {
   DEFAULT_CRYPTO_SETTINGS,
   readCryptoUrl,
@@ -82,6 +86,13 @@ test("package URL state leaves unrelated host parameters alone", () => {
   const hook = renderHook(() => usePackageUrlState("panel", false));
   expect(new URLSearchParams(location.search).get("render")).toBe("compact");
   hook.unmount();
+});
+
+test("package URL objects are isolated by key", () => {
+  writePackageUrlValue("preview", { width: 800 });
+  writePackageUrlValue("export", { width: 1024 });
+  expect(readPackageUrlValue("preview", { width: 0 }).width).toBe(800);
+  expect(readPackageUrlValue("export", { width: 0 }).width).toBe(1024);
 });
 
 test("enabling URL persistence restores an existing value", () => {

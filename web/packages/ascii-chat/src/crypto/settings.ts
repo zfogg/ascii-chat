@@ -108,19 +108,34 @@ export function getActiveVerificationKey(
 
 // Key material stays in browser storage; URLs carry selections and controls.
 export function readCryptoUrl(settings: CryptoSettings): CryptoSettings {
-  const controls = readUrlValue("cryptoOptions", {
-    customEncryption: settings.customEncryption,
-    authenticationEnabled: settings.authenticationEnabled,
-    skipServerVerification: settings.skipServerVerification,
-    activePrivateKeyId: settings.activePrivateKeyId,
-    activeVerificationKeyIds: settings.activeVerificationKeyIds,
-  });
-  const encryption = readUrlValue("cryptoOptions", {
-    customEncryption: null as boolean | null,
-  });
-  const identity = readUrlValue("cryptoOptions", {
-    activePrivateKeyId: null as string | null,
-  });
+  const controls = readUrlValue(
+    "cryptoOptions",
+    {
+      customEncryption: settings.customEncryption,
+      authenticationEnabled: settings.authenticationEnabled,
+      skipServerVerification: settings.skipServerVerification,
+      activePrivateKeyId: settings.activePrivateKeyId,
+      activeVerificationKeyIds: settings.activeVerificationKeyIds,
+    },
+    false,
+    true,
+  );
+  const encryption = readUrlValue(
+    "cryptoOptions",
+    {
+      customEncryption: null as boolean | null,
+    },
+    false,
+    true,
+  );
+  const identity = readUrlValue(
+    "cryptoOptions",
+    {
+      activePrivateKeyId: null as string | null,
+    },
+    false,
+    true,
+  );
   const params = new URLSearchParams(window.location.search);
   let legacy: Record<string, unknown> = {};
   try {
@@ -153,6 +168,7 @@ export function writeCryptoUrl(settings: CryptoSettings): void {
     },
     false,
     defaults,
+    true,
   );
   writeUrlValue("password", settings.password, true, defaults.password);
 }

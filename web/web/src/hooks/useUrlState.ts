@@ -8,5 +8,5 @@ export function useUrlState<T>(
   migrateInitial?: (value: T) => T,
   enabled = true,
 ) {
-  return usePackageUrlState(key, initial, fragment, migrateInitial, enabled, true);
+  return usePackageUrlState(key, initial, fragment, migrateInitial, enabled, true, true);
 }

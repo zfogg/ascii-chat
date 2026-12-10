@@ -1,0 +1,22 @@
+/**
+ * @page md_docs_2browser-modals Browser settings and crypto modals
+ * @ingroup module_development
+ *
+ * # Browser settings and crypto modals
+ *
+ * The `ascii-chat` npm package provides controlled React dialogs for renderer
+ * settings and cryptographic connection settings. Import
+ * `AsciiChatSettingsModal` and `AsciiChatCryptoModal` from `ascii-chat/react`,
+ * and include `ascii-chat/modals.css` in the host application. The settings
+ * dialog supports the default green theme and `light` and `dark` yellow-accent
+ * themes. The host owns the open state and closes each dialog with `onClose`.
+ *
+ * Settings use the native option names and numeric enums in `AsciiChatOptions`.
+ * The settings callback receives the proposed full options and an edited patch.
+ * Apply the patch to the renderer and store its accepted options snapshot to
+ * reflect native validation and normalization. Crypto settings are passed in
+ * and returned through the save callback; URL and draft persistence are opt-in.
+ *
+ * See @ref md_docs_2wasm-interop for the WASM bindings and the package README
+ * for complete React examples.
+ */
