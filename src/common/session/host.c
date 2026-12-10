@@ -102,6 +102,7 @@ typedef struct {
   char ip_address[IP_ADDRESS_BUFFER_SIZE];
   int port;
   bool active;
+  bool first_ascii_frame_sent;
   bool video_active;
   bool audio_active;
   uint64_t connected_at;
@@ -988,9 +989,15 @@ static void host_render_video(session_host_t *host, bool waiting_for_peer) {
                                : 0;
         if (count > 1)
           effects |= FRAME_RENDER_CONTRACT_GRID;
-        acip_send_ascii_frame_contract(
+        asciichat_error_t result = acip_send_ascii_frame_contract(
             recipient->transport, &host->frame_workspace, output, output_size,
             width, height, &rendering, effects, "session-host");
+        if (result == ASCIICHAT_OK && !recipient->first_ascii_frame_sent) {
+          recipient->first_ascii_frame_sent = true;
+          log_info("Call's first frame of ASCII art sent to participant %u "
+                   "(%zu bytes)",
+                   recipient->client_id, output_size);
+        }
       }
       SAFE_FREE(rain_frame);
     }
@@ -1406,6 +1413,7 @@ uint32_t session_host_add_client(session_host_t *host,
       }
       host->clients[i].port = port;
       host->clients[i].active = true;
+      host->clients[i].first_ascii_frame_sent = false;
       host->clients[i].video_active = false;
       host->clients[i].audio_active = false;
       host->clients[i].connected_at = (uint64_t)time(NULL);

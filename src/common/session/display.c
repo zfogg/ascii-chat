@@ -1434,6 +1434,9 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
       }
       if (was_first_frame && presented == ASCIICHAT_OK)
         ui_controller_remove(UI_SCREEN_SPLASH);
+      if (was_first_frame && ctx->snapshot_mode && presented == ASCIICHAT_OK)
+        log_info("Call's first frame of ASCII art printed (%zu bytes)",
+                 total_size);
       ssize_t written = presented == ASCIICHAT_OK ? (ssize_t)total_size : -1;
       log_debug_every(US_PER_SEC_INT,
                       "FRAME_WRITE_TTY: Wrote %zd bytes (requested %zu)",
@@ -1473,6 +1476,9 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
         goto cleanup_frame;
       }
       SAFE_FREE(write_buf);
+      if (was_first_frame)
+        log_info("Call's first frame of ASCII art printed (%zu bytes)",
+                 frame_len);
     }
 
     if (ctx->snapshot_mode) {
@@ -1495,6 +1501,9 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
       }
 
       // Start snapshot timer on first ASCII frame rendered
+      if (was_first_frame)
+        log_info("Call's first frame of ASCII art printed (%zu bytes)",
+                 frame_len);
       if (GET_OPTION(snapshot_mode) && !g_snapshot_first_frame_rendered) {
         g_snapshot_first_frame_rendered = true;
         g_snapshot_first_frame_rendered_ns = time_get_ns();
