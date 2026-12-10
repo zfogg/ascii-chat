@@ -1,5 +1,9 @@
 #include "../../catch2_c_test.hpp"
 
+ASCIICHAT_C_TEST(backpressure_test_control_bypasses_audio_waiting_for_backend,
+                 "transport_backpressure/control_bypasses_waiting_audio",
+                 "[transport_backpressure] [contract]")
+
 ASCIICHAT_C_TEST(
     backpressure_test_plaintext_class_reaches_backend_and_unsupported_delivery_is_rejected,
     "transport_backpressure/"
