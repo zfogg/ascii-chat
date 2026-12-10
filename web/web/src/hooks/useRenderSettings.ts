@@ -1,5 +1,5 @@
 import { type SetStateAction, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { BinarySettingsConfig } from "../components";
+import type { AsciiChatSettingsState } from "../components";
 import { DEFAULT_SETTINGS } from "../utils/defaultSettings";
 import { useUrlState } from "./useUrlState";
 
@@ -49,7 +49,7 @@ export function useRenderSettings() {
     current.current = { settings, preference };
   }, [settings, preference]);
   const commitSettings = useCallback(
-    (next: BinarySettingsConfig, selected: string) => {
+    (next: AsciiChatSettingsState, selected: string) => {
       const flipX = next.flipX ?? true;
       current.current = {
         settings: { ...next, flipX, flipXExplicit: selected !== "auto" },
@@ -64,7 +64,7 @@ export function useRenderSettings() {
   );
   // Only user edits select an orientation. C readbacks use a separate receiver.
   const setSettings = useCallback(
-    (action: SetStateAction<BinarySettingsConfig>) => {
+    (action: SetStateAction<AsciiChatSettingsState>) => {
       const { settings, preference } = current.current;
       const next = typeof action === "function" ? action(settings) : action;
       if (next === settings) return;
@@ -78,7 +78,7 @@ export function useRenderSettings() {
     [commitSettings],
   );
   const receiveSettings = useCallback(
-    (next: BinarySettingsConfig) => {
+    (next: AsciiChatSettingsState) => {
       commitSettings(
         next,
         next.flipXExplicit ? (next.flipX ? "on" : "off") : "auto",

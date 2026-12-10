@@ -1,8 +1,9 @@
 // TypeScript wrapper for Client WASM module
 // Provides type-safe interface to libasciichat client mode
 
+import type { AsciiChatOptions } from "../options.js";
 import { type BrowserErrorFrame, publishBrowserError } from "../util/errorBus.js";
-import type { BrowserSessionBinding, ClientWasmBindings, RuntimeValues } from "../wasm/index.js";
+import type { BrowserSessionBinding, ClientWasmBindings } from "../wasm/index.js";
 import { installPacketTypes, PacketType } from "../wasm/index.js";
 
 import { validateSshPrivateKey, validateSshPublicKey } from "../crypto/keys.js";
@@ -46,22 +47,22 @@ export interface ClientCryptoOptions {
 }
 
 /** Commit the peer's effective settings in C before notifying browser observers. */
-export function acceptRemoteRenderSettings(payload: Uint8Array): RuntimeValues {
+export function acceptRemoteRenderSettings(payload: Uint8Array): AsciiChatOptions {
   if (!wasmModule || !clientSession) {
     throw new Error("Client engine is unavailable");
   }
   const result = clientSession.process({ type: "settings-receive", payload });
   if (result.code) throwWasmError(result.code, "Invalid remote settings");
   if (!result.json) throw new Error("Cannot read effective remote settings");
-  return JSON.parse(result.json) as RuntimeValues;
+  return JSON.parse(result.json) as AsciiChatOptions;
 }
 
 /** Read the effective remote settings owned by the active client session. */
-export function currentRemoteRenderSettings(): RuntimeValues {
+export function currentRemoteRenderSettings(): AsciiChatOptions {
   if (!clientSession) throw new Error("Client engine is unavailable");
   const json = clientSession.process({ type: "settings-values" }).json;
   if (!json) throw new Error("Cannot read effective remote settings");
-  return JSON.parse(json) as RuntimeValues;
+  return JSON.parse(json) as AsciiChatOptions;
 }
 
 // Enums matching libasciichat definitions
@@ -119,6 +120,8 @@ let clientSession: InstanceType<ClientModule["ClientSessionBinding"]> | null = n
 let clientInitialization: Promise<void> | null = null;
 
 export interface ClientInitOptions {
+  /** Native options applied at session creation; explicit width, height and ICE settings take precedence. */
+  initialOptions?: AsciiChatOptions;
   width?: number;
   height?: number;
   stunServers?: string[];
@@ -273,7 +276,7 @@ async function initializeClientWasm(
   }
   console.log("[Client WASM] Module loaded successfully");
 
-  const initialOptions: Record<string, number | string | boolean> = {};
+  const initialOptions: Record<string, number | string | boolean> = { ...options.initialOptions };
   if (options.width !== undefined) initialOptions["width"] = options.width;
   if (options.height !== undefined) initialOptions["height"] = options.height;
   if (options.stunServers?.length) {

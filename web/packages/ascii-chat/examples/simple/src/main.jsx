@@ -1,9 +1,8 @@
 import Convert from "ansi-to-html";
 import {
   CanvasRenderer,
-  colorFilterValues,
-  colorModeValues,
-  defaultBrowserSettings,
+  ColorFilter,
+  ColorMode,
   paletteTypes,
   renderAscii,
   RenderMode,
@@ -32,38 +31,19 @@ function App() {
   const [uiSettings, setUiSettings] = useState({
     width: 64,
     height: 24,
-    targetFps: 30,
-    colorMode: "none",
-    colorFilter: "none",
-    palette: "standard",
-    renderer: "glyph",
+    fps: 30,
+    color_mode: ColorMode.None,
+    color_filter: ColorFilter.None,
+    palette_type: paletteTypes.standard,
+    renderer: TextRenderer.Glyph,
+    render_mode: RenderMode.Foreground,
   });
   const [codec, setCodec] = useState("raw");
-  const [rendererType, setRendererType] = useState(TextRenderer.Glyph);
-  const [mode, setMode] = useState(RenderMode.Foreground);
   const [error, setError] = useState(null);
   const [snapshot, setSnapshot] = useState("");
   const output = useRef(null);
   const capabilities = useVideoCodecs(source?.video.videoWidth, source?.video.videoHeight, 30);
-  const settings = {
-    width: uiSettings.width,
-    height: uiSettings.height,
-    fps: uiSettings.targetFps,
-    renderer: rendererType,
-    render_mode: mode,
-    color_mode: colorModeValues[uiSettings.colorMode],
-    color_filter: colorFilterValues[uiSettings.colorFilter],
-    palette_type: paletteTypes[uiSettings.palette],
-    palette_custom: uiSettings.paletteChars ?? defaultBrowserSettings.paletteChars,
-    palette_explicit: uiSettings.paletteExplicit ?? false,
-    stabilize: uiSettings.stabilize ?? defaultBrowserSettings.stabilize,
-    flip_x: uiSettings.flipX ?? false,
-    flip_y: uiSettings.flipY ?? false,
-    matrix_rain: Boolean(uiSettings.animationEnabled && uiSettings.animation === "matrix"),
-    waveform: Boolean(uiSettings.animationEnabled && uiSettings.animation === "waveform"),
-    fft: Boolean(uiSettings.animationEnabled && uiSettings.animation === "fft"),
-    zalgo: uiSettings.zalgo ?? 0,
-  };
+  const settings = uiSettings;
 
   useEffect(() => {
     if (!source) return;
@@ -89,14 +69,14 @@ function App() {
       if (codec !== "raw") {
         decoder = new AnnexBVideoDecoder(draw, fail);
         encoder = new VideoUploadEncoder((chunk) => decoder.decode(codec, chunk), codec);
-        await encoder.initialize(source.video.videoWidth, source.video.videoHeight, uiSettings.targetFps);
+        await encoder.initialize(source.video.videoWidth, source.video.videoHeight, uiSettings.fps);
       }
       let lastFrame = 0;
       function tick(time = performance.now()) {
         if (!active || source.video.ended) return;
         handle = requestAnimationFrame(tick);
         if (
-          source.video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || time - lastFrame < 1000 / uiSettings.targetFps
+          source.video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || time - lastFrame < 1000 / uiSettings.fps
         ) return;
         lastFrame = time;
         try {
@@ -121,7 +101,7 @@ function App() {
       decoder?.destroy();
       renderer?.dispose();
     };
-  }, [source, codec, rendererType, mode, uiSettings]);
+  }, [source, codec, uiSettings]);
 
   async function takeSnapshot() {
     if (!source) return;
@@ -143,11 +123,7 @@ function App() {
         config={uiSettings}
         mode={2}
         showFaceFollow={false}
-        onChange={(next) => {
-          setUiSettings(next);
-          setMode(next.renderMode ?? RenderMode.Foreground);
-          setRendererType(next.renderer === "glyph" ? TextRenderer.Glyph : TextRenderer.Luminance);
-        }}
+        onChange={setUiSettings}
       />
       <button onClick={() => start({ kind: "camera" })}>Webcam</button>
       <button onClick={() => start({ kind: "screen" })}>Screen</button>
@@ -187,13 +163,12 @@ function App() {
       <label>
         Renderer{" "}
         <select
-          value={rendererType}
+          value={uiSettings.renderer}
           onChange={(e) => {
             const value = Number(e.target.value);
-            setRendererType(value);
             setUiSettings((current) => ({
               ...current,
-              renderer: value === TextRenderer.Glyph ? "glyph" : "luminance",
+              renderer: value,
             }));
           }}
         >
@@ -204,11 +179,10 @@ function App() {
       <label>
         Render mode{" "}
         <select
-          value={mode}
+          value={uiSettings.render_mode}
           onChange={(e) => {
             const value = Number(e.target.value);
-            setMode(value);
-            setUiSettings((current) => ({ ...current, renderMode: value }));
+            setUiSettings((current) => ({ ...current, render_mode: value }));
           }}
         >
           <option value={RenderMode.Foreground}>Foreground</option>

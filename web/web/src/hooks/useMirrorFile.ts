@@ -1,7 +1,7 @@
 import { drawFaceFollow } from "ascii-chat/capture/faceFollow";
 import { useCanvasCapture } from "ascii-chat/video";
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
-import type { BinarySettingsConfig } from "../components";
+import type { AsciiChatSettingsState } from "../components";
 import { createGifPlayer } from "../utils/gifPlayer";
 import type { MediaSubtitle } from "../utils/mediaSubtitles";
 import { MAX_MEDIA_FILE_SIZE } from "../utils/mediaUpload";
@@ -15,7 +15,7 @@ type AttachFileCaptions = (video: HTMLVideoElement) => { ready: Promise<void>; d
 interface Options {
   attachFileCaptions?: AttachFileCaptions | undefined;
   subtitleLocale?: string;
-  settings?: BinarySettingsConfig;
+  settings?: AsciiChatSettingsState;
   videoRef: RefObject<HTMLVideoElement | null>;
   captureWidth?: number;
   canvasRef: RefObject<HTMLCanvasElement | null>;

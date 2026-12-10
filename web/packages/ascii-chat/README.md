@@ -260,9 +260,10 @@ caching, and `Cross-Origin-Resource-Policy: cross-origin`.
 
 ## Settings and crypto dialogs
 
-In a Vite application, React consumers can import the ready-made dialogs from `ascii-chat/react` and their styles from `ascii-chat/modals.css`. The settings dialog is controlled: apply each `onChange` value to your renderer or session. Its default theme is green; use `theme="light"` or `theme="dark"` for yellow accents, or override the `--ascii-chat-*` CSS variables on the dialog.
+In a Vite application, React consumers can import the ready-made dialogs from `ascii-chat/react` and their styles from `ascii-chat/modals.css`. The settings dialog is controlled: `onChange` receives the updated native options and a patch of only the edited fields. Apply the patch to any libasciichat WASM module with `Options.patch`, `RuntimeOptionsStore.applyPatch`, or `CanvasRenderer.configure`. `AsciiChatOptions` is exported from `ascii-chat`, `ascii-chat/options`, `ascii-chat/wasm`, `ascii-chat/network`, and `ascii-chat/react`; option names and numeric enum values match the native registry. Its default theme is green; use `theme="light"` or `theme="dark"` for yellow accents, or override the `--ascii-chat-*` CSS variables on the dialog.
 
 ```tsx
+import type { CanvasRenderer } from "ascii-chat";
 import {
   configureCryptoWasm,
   DEFAULT_CRYPTO_SETTINGS,
@@ -271,8 +272,8 @@ import cryptoModuleUrl from "ascii-chat/crypto.js?url";
 import cryptoWasmUrl from "ascii-chat/crypto.wasm?url";
 import {
   AsciiChatCryptoModal,
+  type AsciiChatOptions,
   AsciiChatSettingsModal,
-  type BinarySettingsConfig,
 } from "ascii-chat/react";
 import { useState } from "react";
 import "ascii-chat/modals.css";
@@ -282,17 +283,12 @@ configureCryptoWasm({
   wasmUrl: new URL(cryptoWasmUrl, location.href).href,
 });
 
-function Controls() {
+function Controls({ renderer }: { renderer: CanvasRenderer }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [cryptoOpen, setCryptoOpen] = useState(false);
-  const [settings, setSettings] = useState<BinarySettingsConfig>({
-    width: 80,
-    height: 24,
-    targetFps: 30,
-    colorMode: "none" as const,
-    colorFilter: "none" as const,
-    palette: "standard" as const,
-  });
+  const [settings, setSettings] = useState<AsciiChatOptions>(
+    () => renderer.options.read().values,
+  );
   const [crypto, setCrypto] = useState(DEFAULT_CRYPTO_SETTINGS);
   return (
     <>
@@ -302,7 +298,10 @@ function Controls() {
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         config={settings}
-        onChange={setSettings}
+        onChange={(next, patch) => {
+          renderer.configure(patch);
+          setSettings(next);
+        }}
         mode={2}
         theme="light"
       />

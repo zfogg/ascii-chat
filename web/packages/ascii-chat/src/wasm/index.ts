@@ -9,6 +9,7 @@ export {
   paletteTypes,
   TextRenderer,
 } from "../options.js";
+export type { AsciiChatOptions } from "../options.js";
 export type { SessionUiEvent } from "../react-renderer/types.js";
 export {
   configureWasmSeed,

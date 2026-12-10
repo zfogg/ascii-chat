@@ -121,6 +121,15 @@ for (const theme of ["light", "dark"] as const) {
     const checked = await toggle.getAttribute("aria-checked");
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-checked", checked === "true" ? "false" : "true");
+    const nativeOptions = page.getByTestId("native-options");
+    await expect.poll(async () => JSON.parse((await nativeOptions.textContent())!)).toMatchObject({
+      fps: 60,
+      color_mode: 3,
+      stabilize: checked !== "true",
+    });
+    expect(JSON.parse((await nativeOptions.textContent())!)).not.toHaveProperty("colorMode");
+    await expect.poll(async () => JSON.parse((await page.getByTestId("native-patch").textContent())!))
+      .toEqual({ stabilize: checked !== "true" });
   });
 }
 
@@ -134,4 +143,18 @@ test("package crypto modal leaves URL and storage to its consumer by default", a
   await toggle.click();
   expect(page.url()).toBe(initialUrl);
   expect(await page.evaluate(() => sessionStorage.getItem("ascii-chat.crypto-draft"))).toBeNull();
+});
+
+test("package settings preserve native animation selection when toggled", async ({ page }) => {
+  await page.goto("/tests/e2e/modal-harness.html?modal=settings-dark");
+  await page.getByRole("button", { name: "Open modal" }).click();
+  const dialog = page.getByRole("dialog", { name: "Settings" });
+  const animation = dialog.getByRole("switch", { name: "Animation" });
+  await animation.click();
+  await dialog.getByLabel("Animation style", { exact: true }).selectOption("waveform");
+  await animation.click();
+  await animation.click();
+  await expect(dialog.getByLabel("Animation style", { exact: true })).toHaveValue("waveform");
+  await expect.poll(async () => JSON.parse((await page.getByTestId("native-patch").textContent())!))
+    .toEqual({ matrix_rain: false, waveform: true, fft: false });
 });

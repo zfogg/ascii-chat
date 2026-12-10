@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useCallback, useRef, useState } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
-import type { BinarySettingsConfig } from "../../src/components/shared/BinarySettings";
+import type { AsciiChatSettingsState } from "../../src/components/shared/BinarySettings";
 import { MediaSourceType } from "../../src/hooks/useClientLike";
 import { MirrorPage } from "../../src/pages/Mirror";
 import { DEFAULT_SETTINGS } from "../../src/utils/defaultSettings";
@@ -34,8 +34,8 @@ vi.mock("../../src/components/shared/BinarySettings", () => ({
     config,
     onChange,
   }: {
-    config: BinarySettingsConfig;
-    onChange: (config: BinarySettingsConfig) => void;
+    config: AsciiChatSettingsState;
+    onChange: (config: AsciiChatSettingsState) => void;
   }) => (
     <>
       <button

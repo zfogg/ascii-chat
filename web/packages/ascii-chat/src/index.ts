@@ -1,4 +1,4 @@
-import { Options, type OptionsBindings, type OptionValues } from "./options.js";
+import { type AsciiChatOptions, Options, type OptionsBindings } from "./options.js";
 import type {
   AsciiRendererBinding as RasterBinding,
   MainModule as GeneratedModule,
@@ -19,27 +19,10 @@ export {
   RenderMode,
   TextRenderer,
 } from "./options.js";
-export type { OptionsSnapshot, OptionValue, OptionValues, Palette } from "./options.js";
+export type { AsciiChatOptions, OptionsSnapshot, OptionValue, OptionValues, Palette } from "./options.js";
 
-/** Rendering keys supported by the shared native options registry. */
-export type RendererOptions =
-  & OptionValues
-  & Partial<{
-    width: number;
-    height: number;
-    fps: number;
-    color_mode: number;
-    color_filter: number;
-    render_mode: number;
-    renderer: number;
-    stabilize: boolean;
-    flip_x: boolean;
-    flip_y: boolean;
-    matrix_rain: boolean;
-    zalgo: number;
-    waveform: boolean;
-    fft: boolean;
-  }>;
+/** @deprecated Use AsciiChatOptions for every libasciichat WASM module. */
+export type RendererOptions = AsciiChatOptions;
 export type AudioSource = "media" | "microphone";
 type SessionBinding = {
   valid(): boolean;
@@ -127,7 +110,7 @@ export class CanvasRenderer {
   static fromModule(module: RendererModule): CanvasRenderer {
     return new CanvasRenderer(module);
   }
-  configure(values: RendererOptions): void {
+  configure(values: AsciiChatOptions): void {
     this.options.patch(values);
   }
   render(
@@ -292,7 +275,7 @@ export class CanvasRenderer {
 export const createRenderer = (init?: RendererInit) => CanvasRenderer.create(init);
 
 export interface RenderAsciiOptions {
-  options?: RendererOptions;
+  options?: AsciiChatOptions;
   init?: RendererInit;
   contain?: boolean;
 }

@@ -57,7 +57,7 @@ import {
   resetAdoptedMirrorWasmModule,
   submitAudioVisualizationSamples,
 } from "ascii-chat/wasm";
-import type { AsciiRendererHandle, BinarySettingsConfig } from "../components";
+import type { AsciiChatSettingsState, AsciiRendererHandle } from "../components";
 import { AsciiCanvas, AsciiChatWebHead, BinarySettings, ModeHeader, PageLayout } from "../components";
 import { AsciiChatCryptoModal } from "../components/AsciiChatCryptoModal";
 import { CaptionControls } from "../components/CaptionControls";
@@ -230,7 +230,7 @@ export function ClientPage({
     };
   }, [rendererRequested]);
   const [connecting, setConnecting] = useState(requestedConnection);
-  const settingsRef = useRef<BinarySettingsConfig>(DEFAULT_SETTINGS);
+  const settingsRef = useRef<AsciiChatSettingsState>(DEFAULT_SETTINGS);
   const audioStreamStartedRef = useRef(false);
   const captions = useCaptions("client");
   const mediaAudio = useMediaAudio(() => ({
@@ -432,7 +432,7 @@ export function ClientPage({
     [settings, captureFps],
   );
   const setCameraSettings = useCallback(
-    (next: BinarySettingsConfig) => setCaptureFps(next.targetFps),
+    (next: AsciiChatSettingsState) => setCaptureFps(next.targetFps),
     [setCaptureFps],
   );
   const cameraFrameInterval = useRef(1000 / 60);
@@ -772,7 +772,7 @@ export function ClientPage({
   }, [connectionState, releaseScreen]);
 
   const applyWasmSettings = useCallback(
-    (next: BinarySettingsConfig) => applyMirrorWasmSettings(next, fileSelected || displayInput),
+    (next: AsciiChatSettingsState) => applyMirrorWasmSettings(next, fileSelected || displayInput),
     [fileSelected, displayInput],
   );
 

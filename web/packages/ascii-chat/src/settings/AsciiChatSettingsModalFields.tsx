@@ -22,7 +22,7 @@ export type ColorFilter = (typeof colorFilterChoices)[number][0];
 export type Palette = (typeof paletteChoices)[number][0];
 export type Animation = "matrix" | "waveform" | "fft";
 
-export interface BinarySettingsConfig {
+export interface AsciiChatSettingsState {
   width: number;
   height: number;
   targetFps: number;
@@ -47,8 +47,8 @@ export interface BinarySettingsConfig {
 }
 
 export interface AsciiChatSettingsModalFieldsProps {
-  config: BinarySettingsConfig;
-  onChange: (config: BinarySettingsConfig) => void;
+  config: AsciiChatSettingsState;
+  onChange: (config: AsciiChatSettingsState) => void;
   disabled?: boolean;
   mode: number;
   getOptionHelp?: (mode: number, option: string) => string | null | undefined;
@@ -154,7 +154,7 @@ export function AsciiChatSettingsModalFields({
     : "";
   const audioVisualizationSelected = config.animationEnabled
     && (config.animation === "waveform" || config.animation === "fft");
-  const updateConfig = (updates: Partial<BinarySettingsConfig>) => {
+  const updateConfig = (updates: Partial<AsciiChatSettingsState>) => {
     if (!disabled) onChange({ ...config, ...updates });
   };
   const updatePaletteDraft = (value: string) => {

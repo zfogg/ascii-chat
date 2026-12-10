@@ -33,3 +33,5 @@ export { configureNetworkWasm, createNetworkWasmModule } from "./wasm.js";
 export { WebRTCBridge } from "./WebRTCBridge.js";
 export { WebRTCSession } from "./WebRTCSession.js";
 export { WebTransportBridge } from "./WebTransportBridge.js";
+
+export type { AsciiChatOptions } from "../options.js";

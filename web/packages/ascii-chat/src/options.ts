@@ -28,17 +28,116 @@ export const defaultBrowserSettings = {
 
 /** Values accepted by the native options registry. */
 export type OptionValue = number | string | boolean;
-export type OptionValues = Readonly<Record<string, OptionValue>>;
+/**
+ * Native option names and numeric enums shared by libasciichat WASM modules.
+ * Known fields follow runtime_fields in lib/options/rcu.c; the index signature
+ * also permits registry aliases and options added by newer compatible modules.
+ */
+export type AsciiChatOptions =
+  & Readonly<Record<string, OptionValue>>
+  & Partial<{
+    width: number;
+    height: number;
+    max_clients: number;
+    compression_level: number;
+    reconnect_attempts: number;
+    microphone_index: number;
+    speakers_index: number;
+    discovery_port: number;
+    port: number;
+    fps: number;
+    color_mode: ColorMode;
+    color_filter: ColorFilter;
+    render_mode: RenderMode;
+    zalgo: number;
+    log_level: number;
+    palette_type: (typeof paletteTypes)[Palette] | 0;
+    no_compress: boolean;
+    encode_audio: boolean;
+    flip_x: boolean;
+    media_input: boolean;
+    flip_y: boolean;
+    face_follow: boolean;
+    test_pattern: boolean;
+    no_audio_mixer: boolean;
+    show_capabilities: boolean;
+    force_utf8: boolean;
+    audio_enabled: boolean;
+    audio_analysis_enabled: boolean;
+    audio_no_playback: boolean;
+    stabilize: boolean;
+    renderer: TextRenderer;
+    palette_explicit: boolean;
+    stretch: boolean;
+    snapshot_mode: boolean;
+    strip_ansi: boolean;
+    quiet: boolean;
+    encrypt_enabled: boolean;
+    no_encrypt: boolean;
+    discovery: boolean;
+    discovery_expose_ip: boolean;
+    discovery_insecure: boolean;
+    lan_discovery: boolean;
+    no_mdns_advertise: boolean;
+    prefer_webrtc: boolean;
+    no_webrtc: boolean;
+    webrtc_skip_stun: boolean;
+    webrtc_bind_address: string;
+    webrtc_relay_only: boolean;
+    webrtc_disable_turn: boolean;
+    enable_upnp: boolean;
+    require_server_identity: boolean;
+    require_client_identity: boolean;
+    require_server_verify: boolean;
+    require_client_verify: boolean;
+    palette_custom_set: boolean;
+    media_loop: boolean;
+    media_from_stdin: boolean;
+    auto_width: boolean;
+    auto_height: boolean;
+    splash_screen: boolean;
+    status_screen: boolean;
+    matrix_rain: boolean;
+    audio_source: AudioSource;
+    waveform: boolean;
+    fft: boolean;
+    fps_counter: boolean;
+    address: string;
+    address6: string;
+    encrypt_key: string;
+    password: string;
+    encrypt_keyfile: string;
+    server_key: string;
+    client_keys: string;
+    discovery_server: string;
+    discovery_service_key: string;
+    discovery_database_path: string;
+    log_file: string;
+    media_file: string;
+    media_url: string;
+    palette_custom: string;
+    stun_servers: string;
+    turn_servers: string;
+    turn_username: string;
+    turn_credential: string;
+    turn_secret: string;
+    session_string: string;
+    snapshot_delay: number;
+    microphone_sensitivity: number;
+    speakers_volume: number;
+  }>;
+/** @deprecated Use AsciiChatOptions. */
+export type OptionValues = AsciiChatOptions;
 export interface OptionsSnapshot {
   revision: number;
-  values: OptionValues;
+  values: AsciiChatOptions;
 }
 /** Shared Embind options interface, implemented by each browser WASM module. */
 export interface OptionsBindings {
   OptionsBinding: {
     revision(): number;
     read(): OptionsSnapshot | null;
-    patch(values: OptionValues, expectedRevision: number): number;
+    patch(values: AsciiChatOptions, expectedRevision: number): number;
   };
 }
 const paletteNames = new Map<number, Palette>([
@@ -55,7 +154,7 @@ export function paletteName(type: number): Palette {
 }
 
 /** Validate a patch before it is submitted to the atomic native options API. */
-export function validateOptions(values: OptionValues): void {
+export function validateOptions(values: AsciiChatOptions): void {
   const enums: Record<string, readonly number[]> = {
     color_mode: Object.values(ColorMode),
     render_mode: Object.values(RenderMode),
@@ -96,7 +195,7 @@ export class Options {
     validateOptions(snapshot.values);
     return snapshot;
   }
-  patch(values: OptionValues, expectedRevision = -1): OptionsSnapshot {
+  patch(values: AsciiChatOptions, expectedRevision = -1): OptionsSnapshot {
     validateOptions(values);
     // Keep the explicit palette decision last in the serialized record. Native
     // palette and custom-character edits imply explicit selection while they

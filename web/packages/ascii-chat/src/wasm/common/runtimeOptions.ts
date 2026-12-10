@@ -1,14 +1,15 @@
-import { Options } from "../../options.js";
+import { type AsciiChatOptions, Options } from "../../options.js";
 import type { MainModule } from "../generated/mirror-bindings.js";
 
 /** Each C/WASM instance owns its state. Observers run on the browser thread. */
 export interface RuntimeOptionsModule extends Pick<MainModule, never> {
   OptionsBinding: MainModule["OptionsBinding"];
 }
-export type RuntimeValues = Readonly<Record<string, number | string | boolean>>;
+/** @deprecated Use AsciiChatOptions. */
+export type RuntimeValues = AsciiChatOptions;
 export interface RuntimeSnapshot {
   readonly revision: number;
-  readonly values: RuntimeValues;
+  readonly values: AsciiChatOptions;
 }
 
 export class RuntimeOptionsStore {
@@ -52,7 +53,7 @@ export class RuntimeOptionsStore {
     };
   };
 
-  applyPatch(values: RuntimeValues, expectedRevision = -1): RuntimeSnapshot {
+  applyPatch(values: AsciiChatOptions, expectedRevision = -1): RuntimeSnapshot {
     const committed = new Options(this.module).patch(values, expectedRevision);
     const snapshot = this.snapshot?.revision === committed.revision
       ? this.snapshot

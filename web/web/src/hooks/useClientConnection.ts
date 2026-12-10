@@ -8,10 +8,10 @@ import { parseVideoUploadTarget } from "ascii-chat/network/VideoUploadTarget";
 import { type DiscoveryOptions, WebRTCSession } from "ascii-chat/network/WebRTCSession";
 import { WebTransportClientSession } from "ascii-chat/network/WebTransportClientSession";
 import { WebTransportFallbackSession } from "ascii-chat/network/WebTransportFallbackSession";
-import type { RuntimeValues } from "ascii-chat/wasm";
+import type { AsciiChatOptions } from "ascii-chat/wasm";
 import { useLayoutEffect } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { AsciiRendererHandle, BinarySettingsConfig } from "../components";
+import type { AsciiChatSettingsState, AsciiRendererHandle } from "../components";
 import type { ClientCryptoOptions } from "../wasm/client";
 import {
   ConnectionState,
@@ -48,7 +48,7 @@ interface UseClientConnectionOptions {
   serverUrl: string;
   fallbackWebSocketUrl?: string;
   terminalDimensions: { cols: number; rows: number };
-  settings: BinarySettingsConfig;
+  settings: AsciiChatSettingsState;
   rendererRef: React.RefObject<AsciiRendererHandle | null>;
   frameQueueRef: React.MutableRefObject<AsciiFrame[]>;
   uniqueReceivedFramesRef: React.MutableRefObject<Record<string, number>>;
@@ -102,7 +102,7 @@ export function useClientConnection(options: UseClientConnectionOptions) {
   const [renderSettingsStatus, setRenderSettingsStatus] = useState("");
   const renderControl = useRef<RenderSettingsControl | null>(null);
   const renderTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const sendRenderSettings = useCallback((values: RuntimeValues) => {
+  const sendRenderSettings = useCallback((values: AsciiChatOptions) => {
     if (!renderControl.current) return false;
     renderControl.current.send(values);
     setRenderSettingsStatus("Applying rendering settings…");

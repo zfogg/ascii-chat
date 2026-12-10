@@ -20,8 +20,7 @@ export type { AsciiChatSettingsModalProps } from "./settings/AsciiChatSettingsMo
 export { AsciiChatSettingsModalFields } from "./settings/AsciiChatSettingsModalFields.js";
 export type {
   AsciiChatSettingsModalFieldsProps,
-  BinarySettingsConfig,
-  ColorFilter,
-  ColorMode,
-  Palette,
+  AsciiChatSettingsState,
 } from "./settings/AsciiChatSettingsModalFields.js";
+
+export type { AsciiChatOptions } from "./options.js";
