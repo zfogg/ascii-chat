@@ -122,11 +122,13 @@ for hook in "${hooks[@]}"; do
 	if [[ "$hook" == pre-commit ]]; then
 		git submodule update --init -- deps/dprint-pre-commit deps/raplace
 		options=()
-		# Migrate the symlink from earlier versions of this installer.
-		if $force || [[ -L "$hooks_dir/pre-commit" && "$source_dir/pre-commit" -ef "$hooks_dir/pre-commit" ]]; then
-			options+=(--force)
+		# The repository hook already dispatches both variants. Keep existing links to it.
+		if [[ -L "$hooks_dir/pre-commit" && "$source_dir/pre-commit" -ef "$hooks_dir/pre-commit" ]]; then
+			printf 'Using the existing pre-commit link at %s\n' "$hooks_dir/pre-commit"
+		else
+			if $force; then options+=(--force); fi
+			sh deps/dprint-pre-commit/scripts/install.sh --variant dprint,raplace "${options[@]}"
 		fi
-		sh deps/dprint-pre-commit/scripts/install.sh --variant dprint,raplace "${options[@]}"
 		break
 	fi
 done

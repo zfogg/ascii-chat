@@ -6,7 +6,8 @@ submodules and installs the dprint and Raplace variants from
 directory. Run `bash scripts/install-git-hooks.sh --help` for the standalone
 installer. Use `--force` if you intend to replace a conflicting hook from another
 installer. Running setup again with the same files leaves the installation
-untouched.
+untouched. An existing link to this repository's pre-commit script also stays
+in place and runs both variants.
 
 dprint formats the staged versions of files, then updates the index with the
 formatted versions. It copies formatting back to the working tree when the
