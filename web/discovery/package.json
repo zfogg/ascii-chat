@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "template": "git -C ../.. submodule update --init -- deps/raplace && cmake -DSOURCE_DIR=\"../..\" -DPACKAGE_DIR=deps/raplace -DSCOPE=web -P ../../deps/raplace/cmake/Raplace.cmake",
     "dev": "vp dev --port 5174",
     "start:caddy": "caddy run --config /etc/caddy/Caddyfile",
     "format": "dprint fmt .",

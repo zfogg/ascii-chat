@@ -32,18 +32,7 @@
  * @brief Mode metadata for all modes
  */
 static const mode_descriptor_t g_mode_descriptors[] = {
-    {MODE_SERVER, "server", "Multi-client video broadcast server",
-     "server-like"},
-    {MODE_DISCOVERY_SERVICE, "discovery-service",
-     "Session discovery and registration service", "server-like"},
-    {MODE_CLIENT, "client", "Connect to a server and send/receive streams",
-     "client-like"},
-    {MODE_MIRROR, "mirror", "Local webcam preview without networking",
-     "client-like"},
-    {MODE_DISCOVERY, "discovery", "Participant with dynamic session discovery",
-     "client-like"},
-    {MODE_MCP_SERVER, "mcp-server", "MCP media rendering tools", "server-like"},
-    {MODE_API_SERVER, "api-server", "HTTP image-to-ASCII API", "server-like"},
+#include <ascii-chat/options/mode-descriptors.inc>
     {MODE_INVALID, NULL, NULL, NULL}};
 
 /**

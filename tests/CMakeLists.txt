@@ -246,7 +246,10 @@ if(BUILD_TESTS)
       )
     endif()
   endif()
-  set(standalone_includes --native-include=${CMAKE_BINARY_DIR}/generated)
+  set(standalone_includes
+      --native-include=${CMAKE_BINARY_DIR}/generated
+      --native-include=${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libplatform/include
+  )
   get_target_property(_asciichat_portaudio_includes asciichat-portaudio
                       INTERFACE_INCLUDE_DIRECTORIES)
   foreach(
@@ -657,6 +660,12 @@ if(BUILD_TESTS)
   # All ordinary unit cases share one Catch2 executable. Catch's CMake
   # discovery registers each TEST_CASE as an independent CTest process, so
   # CTest remains the only parallel scheduler.
+  set_source_files_properties(
+    unit/discovery/database_encryption_test.cpp
+    PROPERTIES
+      COMPILE_DEFINITIONS
+      "ASCIICHAT_DISCOVERY_FIXTURES=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/discovery\""
+  )
   file(GLOB_RECURSE UNIT_TEST_SRCS CONFIGURE_DEPENDS
        ${CMAKE_CURRENT_SOURCE_DIR}/unit/*.cpp)
   if(NOT TARGET ascii-query-runtime)
@@ -982,6 +991,20 @@ if(BUILD_TESTS)
         PRIVATE CATCH_CONFIG_DISABLE_EXCEPTIONS=1)
     endif()
 
+    if(test_exe_name STREQUAL "test_integration_crypto_gpg_keyring")
+      target_compile_definitions(
+        ${test_exe_name}
+        PRIVATE
+          "ASCIICHAT_OPENPGP_FIXTURES=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/openpgp\""
+      )
+      if(WIN32)
+        target_compile_options(
+          ${test_exe_name}
+          PRIVATE
+            "$<$<COMPILE_LANG_AND_ID:CXX,Clang>:-fsanitize-ignorelist=${CMAKE_CURRENT_SOURCE_DIR}/msvc-stl-integer.ignore>"
+        )
+      endif()
+    endif()
     target_link_libraries(
       ${test_exe_name}
       PRIVATE
@@ -1517,7 +1540,8 @@ if(BUILD_TESTS)
     NAME cmake-version
     COMMAND
       "${CMAKE_COMMAND}"
-      "-DVERSION_TEST_BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}/version" -P
+      "-DVERSION_TEST_BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}/version"
+      "-DVERSION_TEST_RAPLACE=${ASCIICHAT_RAPLACE_HOST}" -P
       "${CMAKE_CURRENT_SOURCE_DIR}/cmake/version.cmake")
   set_tests_properties(cmake-version PROPERTIES LABELS "unit" TIMEOUT 180)
 endif()
@@ -1935,7 +1959,7 @@ if(BUILD_TESTS)
     PROPERTIES
       LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   # Cover both the documented tests target and the Catch2 run targets.
-  foreach(test_build_target tests-lib-build)
+  foreach(test_build_target tests tests-lib-build)
     if(TARGET ${test_build_target})
       add_dependencies(${test_build_target} test-client-like-lifecycle
                        test-splash-init)
@@ -3469,6 +3493,28 @@ if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
   endif()
 endif()
 
+# Recorded caption layout on actual decoded video timestamps.
+if(BUILD_TESTS AND NOT EMSCRIPTEN)
+  add_executable(test-caption-rollup contracts/media/caption_rollup_test.cpp)
+  asciichat_configure_contract(test-caption-rollup)
+  target_link_libraries(
+    test-caption-rollup
+    PRIVATE ascii-chat-static asciichat-mimalloc)
+  target_include_directories(
+    test-caption-rollup
+    PRIVATE "${CMAKE_BINARY_DIR}/generated")
+  target_compile_definitions(
+    test-caption-rollup
+    PRIVATE
+      ASCIICHAT_LIGHTHOUSE_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/video/lighthouse.mp4"
+  )
+  apply_sanitizers_to_target(test-caption-rollup)
+  asciichat_add_contract_test(caption-rollup test-caption-rollup)
+  set_tests_properties(
+    caption-rollup
+    PROPERTIES LABELS "unit;integration;media" TIMEOUT 30)
+endif()
+
 # Catch2 parser and UI paste collector tests; no camera or clipboard mutation.
 if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
   add_executable(test-media-input contracts/media/input_test.cpp)
@@ -3984,6 +4030,23 @@ if(BUILD_TESTS AND TARGET gotel)
     set(_ascii_gotel_contract_testing_sources)
     set(_ascii_gotel_contract_testing_target gotel::testing)
   endif()
+  add_executable(test-discovery-database-query
+                 standalone/discovery_database_query.c)
+  target_link_libraries(test-discovery-database-query PRIVATE asciichat-sqlite3)
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_NM)
+    add_test(
+      NAME sqlite3mc-provider-symbols
+      COMMAND
+        ${CMAKE_COMMAND} "-DNM=${CMAKE_NM}"
+        "-DPROVIDER=$<TARGET_FILE:asciichat-sqlite3>" -P
+        ${CMAKE_CURRENT_SOURCE_DIR}/sqlite3mc_provider_symbols.cmake)
+    set_tests_properties(
+      sqlite3mc-provider-symbols
+      PROPERTIES LABELS "unit;discovery")
+  endif()
+  if(TARGET tests)
+    add_dependencies(tests test-discovery-database-query)
+  endif()
   add_executable(test-otel-contract standalone/media/otel_contract_test.c)
   target_sources(
     test-otel-contract
@@ -3993,9 +4056,8 @@ if(BUILD_TESTS AND TARGET gotel)
   target_link_libraries(
     test-otel-contract
     PRIVATE
-      ascii-chat-static-lib ascii-chat-static ascii-chat-runtime
-      ${ASCIICHAT_LIBFLAGS_TARGET} ${_ascii_gotel_contract_testing_target}
-      asciichat-mimalloc)
+      ascii-chat-static-lib ${ASCIICHAT_LIBFLAGS_TARGET}
+      ${_ascii_gotel_contract_testing_target} asciichat-mimalloc)
   if(WIN32)
     target_link_libraries(test-otel-contract PRIVATE nghttp2 winmm)
   endif()

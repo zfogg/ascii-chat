@@ -1,0 +1,146 @@
+# C defaults used by runtime policy and existing public consumers.
+# Literal strings and numbers are typed TOML values. Use c for C symbols or expressions.
+
+[value.option.default_constant]
+# Consolidated options structure
+# All options from the scattered extern globals are now in a single struct.
+# This struct is immutable once published via RCU - modifications create a new
+# copy.
+# /
+ASCII_RENDERER_DEFAULT = { c = "ASCII_RENDERER_GLYPH" }
+HTTP_RENDERER_MAX_FRAMES_DEFAULT = { c = "(60u * 60u * 10u)" }
+HTTP_RENDERER_MAX_INLINE_OUTPUT_DEFAULT = { c = "500000u" }
+HTTP_RENDERER_MAX_OUTPUT_DEFAULT = { c = "1000000000u" }
+HTTP_RENDERER_MAX_TEXT_OUTPUT_DEFAULT = { c = "(8u * 1024u * 1024u)" }
+HTTP_RENDERER_TIMEOUT_MS_DEFAULT = { c = "(15u * 60u * 1000u)" }
+HTTP_UPLOAD_LIMIT_DEFAULT = { c = "(512u * 1024u * 1024u)" }
+OPT_ACDS_DEFAULT = { value = false }
+OPT_ACDS_EXPOSE_IP_DEFAULT = { value = false }
+OPT_ACDS_INSECURE_DEFAULT = { value = false }
+OPT_ADDRESS6_DEFAULT = { string = "::1" }
+OPT_ADDRESS_DEFAULT = { string = "localhost" }
+OPT_AUDIO_ANALYSIS_ENABLED_DEFAULT = { value = false }
+OPT_AUDIO_CAPTURE_SOURCE_DEFAULT = { c = "AUDIO_CAPTURE_SOURCE_AUTO" }
+OPT_AUDIO_ENABLED_DEFAULT = { value = true }
+OPT_AUDIO_NO_PLAYBACK_DEFAULT = { value = false }
+OPT_AUDIO_SOURCE_DEFAULT = { c = "AUDIO_SOURCE_ALL" }
+OPT_AUTO_HEIGHT_DEFAULT = { value = true }
+OPT_AUTO_WIDTH_DEFAULT = { value = true }
+OPT_COLOR_DEFAULT = { c = "COLOR_SETTING_AUTO" }
+OPT_COLOR_FILTER_DEFAULT = { c = "COLOR_FILTER_NONE" }
+OPT_COLOR_MODE_DEFAULT = { c = "COLOR_MODE_AUTO" }
+OPT_COLOR_SCHEME_NAME_DEFAULT = { string = "pastel" }
+OPT_COMPRESSION_LEVEL_DEFAULT = { value = 3 }
+OPT_DISABLE_KEEPAWAKE_DEFAULT = { value = false }
+OPT_ENABLE_KEEPAWAKE_DEFAULT = { value = false }
+OPT_ENABLE_UPNP_DEFAULT = { value = false }
+OPT_ENCODE_AUDIO_DEFAULT = { value = true }
+OPT_ENCRYPT_ENABLED_DEFAULT = { value = false }
+OPT_ENDPOINT_STUN_SERVERS_DEFAULT = { c = "OPT_ENDPOINT_STUN_PRIMARY \",\" OPT_ENDPOINT_STUN_FALLBACK" }
+OPT_ENDPOINT_TURN_SERVERS_DEFAULT = { c = "OPT_ENDPOINT_TURN_PRIMARY" }
+OPT_FLIP_X_DEFAULT = { value = true }
+OPT_FLIP_Y_DEFAULT = { value = false }
+OPT_FORCE_UTF8_DEFAULT = { c = "UTF8_SETTING_AUTO" }
+OPT_FPS_COUNTER_DEFAULT = { value = false }
+OPT_FPS_DEFAULT = { value = 0 }
+OPT_GREP_PATTERN_DEFAULT = { string = "" }
+# Default terminal height in characters
+# Default height used when terminal size cannot be detected or when
+# auto-detection is disabled. This default provides a reasonable size for ASCII
+# art display.
+# This is used as a fallback if `--height` is not specified and
+# auto-detection fails.
+# /
+OPT_HEIGHT_DEFAULT = { value = 70 }
+OPT_HELP_DEFAULT = { value = false }
+OPT_JSON_DEFAULT = { value = false }
+OPT_LAN_DISCOVERY_DEFAULT = { value = false }
+OPT_LIST_MICROPHONES_DEFAULT = { value = false }
+OPT_LIST_SPEAKERS_DEFAULT = { value = false }
+OPT_LIST_WEBCAMS_DEFAULT = { value = false }
+OPT_LOG_FORMAT_CONSOLE_DEFAULT = { value = false }
+OPT_LOG_FORMAT_OUTPUT_DEFAULT = { c = "LOG_OUTPUT_TEXT" }
+OPT_LOG_LEVEL_DEFAULT = { c = "LOG_INFO" }
+OPT_LOG_TEMPLATE_DEFAULT_DEBUG = { string = "[%color(*, %H):%color(*, %M):%color(*, %S).%color(*, %ms)] [%color(*, %level_aligned)] [thread/%color(GREY, %tname)] %color(DEBUG, %file_relative):%color(GREY, %line)@%color(DEV, %func)(): %colored_message" }
+OPT_LOG_TEMPLATE_DEFAULT_RELEASE = { string = "[%color(*, %H):%color(*, %M):%color(*, %S).%color(*, %ms)] [%color(*, %level_aligned)] %colored_message" }
+OPT_MATRIX_RAIN_DEFAULT = { value = false }
+OPT_MAX_CLIENTS_DEFAULT = { value = 9 }
+OPT_MCP_TRANSPORT_DEFAULT = { string = "stdio" }
+OPT_MEDIA_FROM_STDIN_DEFAULT = { value = false }
+OPT_MEDIA_LOOP_DEFAULT = { value = false }
+OPT_MEDIA_SEEK_TIMESTAMP_DEFAULT = { value = 0.0 }
+OPT_MICROPHONE_INDEX_DEFAULT = { c = "(-1)" }
+OPT_MICROPHONE_SENSITIVITY_DEFAULT = { value = 1.0 }
+OPT_NO_AUDIO_MIXER_DEFAULT = { value = false }
+OPT_NO_AUTH_DEFAULT = { value = false }
+OPT_NO_CHECK_UPDATE_DEFAULT = { value = false }
+OPT_NO_COMPRESS_DEFAULT = { value = false }
+OPT_NO_ENCRYPT_DEFAULT = { value = false }
+OPT_NO_MDNS_ADVERTISE_DEFAULT = { value = false }
+OPT_NO_WEBRTC_DEFAULT = { value = false }
+OPT_PALETTE_CUSTOM_SET_DEFAULT = { value = false }
+OPT_PALETTE_TYPE_DEFAULT = { c = "PALETTE_STANDARD" }
+OPT_PAUSE_DEFAULT = { value = false }
+OPT_PREFER_WEBRTC_DEFAULT = { value = false }
+OPT_QUIET_DEFAULT = { value = false }
+OPT_RECONNECT_ATTEMPTS_DEFAULT = { c = "(-1)" }
+OPT_RENDER_FILE_DEFAULT = { string = "" }
+OPT_RENDER_FONT_DEFAULT = { string = "" }
+OPT_RENDER_FONT_SIZE_DEFAULT = { value = 0.0 }
+OPT_RENDER_MODE_DEFAULT = { c = "RENDER_MODE_FOREGROUND" }
+OPT_RENDER_THEME_DEFAULT = { c = "0 // 0=dark, 1=light, 2=auto" }
+OPT_REQUIRE_CLIENT_IDENTITY_DEFAULT = { value = false }
+OPT_REQUIRE_CLIENT_VERIFY_DEFAULT = { value = false }
+OPT_REQUIRE_SERVER_IDENTITY_DEFAULT = { value = false }
+OPT_REQUIRE_SERVER_VERIFY_DEFAULT = { value = false }
+OPT_SHOW_CAPABILITIES_DEFAULT = { value = false }
+OPT_SNAPSHOT_MODE_DEFAULT = { value = false }
+OPT_SPEAKERS_INDEX_DEFAULT = { c = "(-1)" }
+OPT_SPEAKERS_VOLUME_DEFAULT = { value = 1.0 }
+OPT_SPLASH_DEFAULT = { value = true }
+OPT_SPLASH_SCREEN_EXPLICITLY_SET_DEFAULT = { value = false }
+OPT_STATUS_SCREEN_DEFAULT = { value = true }
+OPT_STATUS_SCREEN_EXPLICITLY_SET_DEFAULT = { value = false }
+OPT_STRETCH_DEFAULT = { value = false }
+OPT_STRING_EMPTY_DEFAULT = { string = "" }
+OPT_STRIP_ANSI_DEFAULT = { value = false }
+OPT_STUN_SERVERS_DEFAULT = { c = "OPT_ENDPOINT_STUN_SERVERS_DEFAULT" }
+OPT_TEST_PATTERN_DEFAULT = { value = false }
+OPT_TURN_CREDENTIAL_DEFAULT = { string = "" }
+OPT_TURN_SERVERS_DEFAULT = { c = "OPT_ENDPOINT_TURN_SERVERS_DEFAULT" }
+OPT_TURN_USERNAME_DEFAULT = { string = "" }
+OPT_VERBOSE_LEVEL_DEFAULT = { value = 0 }
+OPT_VERSION_DEFAULT = { value = false }
+OPT_WEB_TERMINAL_HEIGHT_DEFAULT = { value = 24 }
+OPT_WEB_TERMINAL_WIDTH_DEFAULT = { value = 80 }
+OPT_ZALGO_ENABLED_DEFAULT = { value = 7 }
+OPT_WEBCAM_INDEX_DEFAULT = { value = 0 }
+OPT_WEBRTC_DEFAULT = { value = true }
+OPT_WEBRTC_DISABLE_TURN_DEFAULT = { value = false }
+OPT_WEBRTC_ICE_TIMEOUT_MS_DEFAULT = { value = 10000 }
+OPT_WEBRTC_RECONNECT_ATTEMPTS_DEFAULT = { value = 3 }
+OPT_WEBRTC_SKIP_HOST_DEFAULT = { value = false }
+OPT_WEBRTC_SKIP_STUN_DEFAULT = { value = false }
+# Default terminal width in characters
+# Default width used when terminal size cannot be detected or when
+# auto-detection is disabled. This default provides a reasonable size for ASCII
+# art display.
+# This is used as a fallback if `--width` is not specified and
+# auto-detection fails.
+# /
+OPT_WIDTH_DEFAULT = { value = 110 }
+
+[value.option.conditional_default]
+# Default log template string (selected based on build mode)
+# Release builds use simple format. Debug builds use verbose format with thread
+# ID, file path, line, and function. The get_default_log_template() function
+# returns this value via the options system.
+# /
+OPT_LOG_TEMPLATE_DEFAULT = { when = "defined(NDEBUG)", yes = { c = "OPT_LOG_TEMPLATE_DEFAULT_RELEASE" }, no = { c = "OPT_LOG_TEMPLATE_DEFAULT_DEBUG" } }
+OPT_OTEL_ENDPOINT_DEFAULT = { when = "defined(CMAKE_BUILD_TYPE_DEBUG)", yes = { string = "http://127.0.0.1:24318" }, no = { string = "" } }
+# Default snapshot delay in seconds
+# Default delay for snapshot mode before exiting. macOS webcams show pure black
+# first then fade up into a real color image over a few seconds, so we use a
+# longer delay on macOS.
+# /
+OPT_SNAPSHOT_DELAY_DEFAULT = { when = "defined(__APPLE__)", yes = { c = "4.0f" }, no = { c = "3.0f" } }

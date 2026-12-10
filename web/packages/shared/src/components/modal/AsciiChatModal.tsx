@@ -79,11 +79,13 @@ export function AsciiChatModalSwitch({
   onChange,
   disabled,
   label,
+  keyShortcuts,
 }: {
   checked: boolean;
   onChange: () => void;
   disabled?: boolean;
   label: string;
+  keyShortcuts?: string;
 }) {
   return (
     <button
@@ -91,6 +93,7 @@ export function AsciiChatModalSwitch({
       className="green-switch"
       role="switch"
       aria-label={label}
+      aria-keyshortcuts={keyShortcuts}
       aria-checked={checked}
       disabled={disabled}
       onClick={onChange}

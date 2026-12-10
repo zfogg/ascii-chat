@@ -12,4 +12,4 @@ void adapter_test_bounded_sampling(void) { bounded_sampling(); }
 void adapter_test_dropped_errors(void) { dropped_errors(); }
 void adapter_test_retained_budget(void) { retained_budget(); }
 void adapter_test_sqlite_prepare(void) { sqlite_prepare_contract(); }
-void adapter_test_query_catalog(void) { catalog_contract(); }
+void adapter_test_query_catalog(void) { catalog_contract(false); }

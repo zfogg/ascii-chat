@@ -1,3 +1,5 @@
+import { service } from "../service";
+
 export type ClientEndpoint = {
   mode: "auto" | "quic" | "websocket";
   url: string;
@@ -20,7 +22,7 @@ export function clientEndpoint(input: string): ClientEndpoint {
   }
   // Changing URL.protocol cannot convert a custom scheme to a special scheme.
   const endpoint = new URL(`https://${url.host}${url.pathname}${url.search}`);
-  if (!url.port) endpoint.port = "27224";
-  if (!url.pathname || url.pathname === "/") endpoint.pathname = "/acip";
+  if (!url.port) endpoint.port = String(service.acipPort);
+  if (!url.pathname || url.pathname === "/") endpoint.pathname = service.webTransportPath;
   return { mode: "quic", url: endpoint.href };
 }

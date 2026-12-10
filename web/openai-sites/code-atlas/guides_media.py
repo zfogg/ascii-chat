@@ -116,7 +116,7 @@ def make_media_guides(P, C, G, S, W, B, N, L):
                         "The worker obtains and processes source frames while honoring connection and stop state. Its output goes to network send helpers.",
                     ),
                     P(
-                        B + "hooks/useCanvasCapture.ts",
+                        B + "video/useCanvasCapture.ts",
                         "useCanvasCapture",
                         "Read browser pixels",
                         "Canvas capture obtains media-element pixels. Camera permission and device selection stay in browser media hooks.",
@@ -135,7 +135,7 @@ def make_media_guides(P, C, G, S, W, B, N, L):
                         L + "video/h265/encoder.c",
                     ),
                     P(
-                        N + "videoEncoding.ts",
+                        W + "network/videoEncoding.ts",
                         "selectVideoEncoder",
                         "Probe browser encoders",
                         "Selection probes supported encodings and can try alternatives. Negotiated receiver capability and local API support both matter.",

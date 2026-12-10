@@ -5,7 +5,7 @@
 set(ASCIICHAT_TEST_FRAMEWORKS "catch2"
     CACHE STRING "Semicolon-separated native test frameworks to enable")
 
-if(NOT BUILD_TESTS)
+if(NOT BUILD_TESTS AND NOT ASCIICHAT_TEST_FFMPEG_HTTPS)
   return()
 endif()
 
@@ -17,7 +17,7 @@ if(NOT "catch2" IN_LIST ASCIICHAT_TEST_FRAMEWORKS)
   return()
 endif()
 
-if(BUILD_TESTS)
+if(BUILD_TESTS OR ASCIICHAT_TEST_FFMPEG_HTTPS)
   # Windows obtains the pinned package from the vcpkg manifest. Linux and
   # macOS use the same pinned Catch2 release through FetchContent when a
   # system package is not available, so the test contract is identical on
@@ -26,7 +26,7 @@ if(BUILD_TESTS)
   # sanitizer/STL ABI flags. Build the pinned Catch2 sources in that case so
   # the test driver can link the same Catch2 release everywhere.
   set(_catch2_use_package TRUE)
-  if(WIN32)
+  if(WIN32 OR USE_MUSL)
     set(_catch2_use_package FALSE)
   endif()
   if(_catch2_use_package)
@@ -48,7 +48,8 @@ if(BUILD_TESTS)
       GIT_TAG
       v3.12.0
       GIT_SHALLOW
-      TRUE)
+      TRUE
+      EXCLUDE_FROM_ALL)
     fetchcontent_makeavailable(catch2)
     set(ASCIICHAT_CATCH2_FROM_SOURCE TRUE)
     # Dependency include directories can put vcpkg's Catch2 headers ahead

@@ -22,9 +22,11 @@
 #include <ascii-chat/network/http/client/client.h>
 #include <ascii-chat/network/platform.h>
 #include <ascii-chat/network/update_checker.h>
+#include <ascii-chat/options/service.h>
 #include <ascii-chat/util/path.h>
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/version.h>
+#include <libplatform/atomic.h>
 #include <libplatform/filesystem.h>
 #include <libplatform/socket.h>
 #include <libplatform/system.h>
@@ -33,7 +35,6 @@
 #include <yyjson.h>
 
 #include <errno.h>
-#include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -524,16 +525,20 @@ install_method_t update_check_detect_install_method(void) {
 }
 
 const char *update_check_get_aur_helper(void) {
-  static _Atomic int cached_helper = -1;
-  int helper = atomic_load(&cached_helper);
-  if (helper == -1) {
+  static atomic_t cached_helper;
+  int helper = atomic_load_int(&cached_helper);
+  if (helper == 0) {
     const char *paru[] = {"paru", "--version", NULL};
     const char *yay[] = {"yay", "--version", NULL};
-    helper =
-        platform_execute_subprocess("paru", paru, NULL, 0, NULL, NULL) == 0 ? 1
-        : platform_execute_subprocess("yay", yay, NULL, 0, NULL, NULL) == 0 ? 2
-                                                                            : 0;
-    atomic_store(&cached_helper, helper);
+    char output[NETWORK_UPDATE_CHECKER_LINE_SHORT_BUFFER_SIZE];
+    helper = platform_execute_subprocess("paru", paru, output, sizeof(output),
+                                         NULL, NULL) == 0
+                 ? 1
+             : platform_execute_subprocess("yay", yay, output, sizeof(output),
+                                           NULL, NULL) == 0
+                 ? 2
+                 : -1;
+    atomic_store_int(&cached_helper, helper);
   }
   return helper == 1 ? "paru" : helper == 2 ? "yay" : NULL;
 }
@@ -557,10 +562,10 @@ void update_check_get_upgrade_suggestion(install_method_t method,
   case INSTALL_METHOD_INSTALLER:
 #ifdef _WIN32
     snprintf(buffer, buffer_size,
-             "irm https://ascii-chat.com/install.ps1 | iex");
+             "irm " ASCIICHAT_PROJECT_HOMEPAGE "/install.ps1 | iex");
 #else
     snprintf(buffer, buffer_size,
-             "curl -fsSL https://ascii-chat.com/install.sh | bash");
+             "curl -fsSL " ASCIICHAT_PROJECT_HOMEPAGE "/install.sh | bash");
 #endif
     break;
 

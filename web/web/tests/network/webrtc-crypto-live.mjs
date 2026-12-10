@@ -97,6 +97,8 @@ const acds = launch("acds", [
   String(acdsPort),
   "--websocket-port",
   String(acdsWs),
+  "--database-password",
+  "FixtureOnly!7ChaCha",
   "--database",
   join(directory, "acds.db"),
   "--status-screen=false",

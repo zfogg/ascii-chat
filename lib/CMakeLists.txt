@@ -144,6 +144,7 @@ set(CORE_SRCS
     # discovery/ (library)
     ${LIB_DIR}/discovery/session.c
     ${LIB_DIR}/discovery/database.c
+    ${LIB_DIR}/discovery/database_crypto.c
     ${LIB_DIR}/discovery/key_set.c
     ${LIB_DIR}/discovery/identity.c
     ${LIB_DIR}/discovery/strings.c
@@ -337,7 +338,7 @@ macro(create_ascii_chat_module MODULE_NAME MODULE_SRCS)
   endif()
 
   # Version dependency
-  add_dependencies(${MODULE_NAME} generate_version)
+  add_dependencies(${MODULE_NAME} generate_version ascii-chat-template)
 
   # Include paths
   target_include_directories(
@@ -346,6 +347,7 @@ macro(create_ascii_chat_module MODULE_NAME MODULE_SRCS)
       $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/include>
       # Public headers during build
       $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/generated>
+      $<BUILD_INTERFACE:${ASCIICHAT_OPTION_OUTPUT}>
       # Generated headers during build
       $<INSTALL_INTERFACE:include> # Installed headers (relative to prefix)
   )
@@ -1567,6 +1569,17 @@ if(WIN32)
   target_link_libraries(
     ascii-chat-static-lib
     INTERFACE mf mfplat mfreadwrite mfuuid)
+elseif(APPLE)
+  # Direct consumers of the combined archive also need its native capture and
+  # port-mapping dependencies, without selecting the Debug shared facade.
+  target_link_libraries(
+    ascii-chat-static-lib
+    INTERFACE
+      "-framework Foundation" "-framework AVFoundation" "-framework CoreMedia"
+      "-framework CoreVideo")
+  if(NATPMP_LIBRARY)
+    target_link_libraries(ascii-chat-static-lib INTERFACE ${NATPMP_LIBRARY})
+  endif()
 endif()
 
 # Create a custom target to actually build the archive

@@ -47,6 +47,45 @@ int mcp_server_main(void) { return ASCIICHAT_OK; }
 int api_server_main(void) { return ASCIICHAT_OK; }
 asciichat_error_t mcp_stdio_reserve(void) { return ASCIICHAT_OK; }
 void mcp_stdio_release(void) {}
+// Signal contracts never launch the application or its caption worker.
+bool native_captions_init(const char *model, const char *language, bool enabled,
+                          bool prepare_before_audio) {
+  (void)model;
+  (void)language;
+  (void)enabled;
+  (void)prepare_before_audio;
+  return true;
+}
+void native_captions_destroy(void) {}
+bool native_captions_toggle(void) { return false; }
+void native_captions_reset(void) {}
+void native_captions_media_text(const char *cue) { (void)cue; }
+void native_captions_submit(const float *samples, size_t count) {
+  (void)samples;
+  (void)count;
+}
+void native_captions_finish(void) {}
+bool native_captions_snapshot(char *buffer, size_t capacity) {
+  (void)buffer;
+  (void)capacity;
+  return false;
+}
+asciichat_error_t caption_export_start(const char *video_path,
+                                       const char *sidecar, bool burn,
+                                       const char *model,
+                                       const char *language) {
+  (void)video_path;
+  (void)sidecar;
+  (void)burn;
+  (void)model;
+  (void)language;
+  return ASCIICHAT_OK;
+}
+asciichat_error_t caption_export_close(const char *video_path, bool burn) {
+  (void)video_path;
+  (void)burn;
+  return ASCIICHAT_OK;
+}
 static void interrupted(void) { ++interrupts; }
 void entry_signals_test_setup(void) {
   atomic_store_bool(&g_should_exit, false);

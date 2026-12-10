@@ -4,7 +4,8 @@ set -euo pipefail
 readonly repo=zfogg/ascii-chat tag=build-tools release_id=267457303
 readonly release_url="https://github.com/$repo/releases/tag/$tag"
 readonly -a names=(ascii-chat-web-mirror.js ascii-chat-web-mirror.wasm
-	ascii-chat-web-client.js ascii-chat-web-client.wasm ascii-chat-web-manifest.json)
+	ascii-chat-web-client.js ascii-chat-web-client.wasm
+	ascii-chat-web-manifest.json)
 
 usage() {
 	cat <<EOF
@@ -14,7 +15,7 @@ Usage:
   $0 --update [--cmake-args 'DEFINITIONS'] [--build-dir DIR]
 
 Install once into $release_url (the full GitHub URL is accepted).
-Update replaces only existing website WASM assets and skips identical assets.
+Update skips identical assets.
 The Release build directory defaults to build_release, relative to the repo root.
 Pass quoted CMake -D definitions via --cmake-args.
 EOF
@@ -130,7 +131,9 @@ for name in "${uploads[@]}"; do
 		latest=$(release_inventory)
 		[[ $(awk -F '\t' -v name="$name" '$1 == name' <<<"$latest") == "$(awk -F '\t' -v name="$name" '$1 == name' <<<"$initial")" ]] ||
 			die "$name changed during the upload"
-		flags+=(--clobber)
+		if awk -F '\t' -v name="$name" '$1 == name {found=1} END {exit !found}' <<<"$initial"; then
+			flags+=(--clobber)
+		fi
 	fi
 	gh release upload "$tag" --repo "github.com/$repo" "${flags[@]}" "$stage/$name"
 done

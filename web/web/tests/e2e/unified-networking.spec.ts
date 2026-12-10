@@ -203,6 +203,8 @@ test("/discovery joins native ACDS over WebSocket and renders an authenticated W
     String(acdsTcp),
     "--websocket-port",
     String(acdsWs),
+    "--database-password",
+    "FixtureOnly!7ChaCha",
     "--database",
     info.outputPath("acds.db"),
     "--status-screen=false",

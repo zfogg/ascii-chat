@@ -7,7 +7,7 @@ use std::{
 
 use ascii_chat::{
     RgbFrame,
-    discovery::{Endpoint, MediaRoute, Snapshot, SnapshotOptions, snapshot},
+    discovery::{DEFAULT_ACDS_PORT, Endpoint, MediaRoute, Snapshot, SnapshotOptions, snapshot},
     options::Pattern,
     video::TestPattern,
 };
@@ -62,7 +62,7 @@ impl Args {
             Some(url) => Endpoint::WebSocket { url },
             None => Endpoint::Tcp {
                 host: self.acds_host.as_deref().unwrap_or("127.0.0.1"),
-                port: self.acds_port.unwrap_or(27225),
+                port: self.acds_port.unwrap_or(DEFAULT_ACDS_PORT),
             },
         };
         Ok(SnapshotOptions {

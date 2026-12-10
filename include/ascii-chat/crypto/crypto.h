@@ -18,7 +18,8 @@
  * The interface provides:
  * - Cryptographic context management
  * - X25519 key exchange (Diffie-Hellman)
- * - XSalsa20-Poly1305 encryption/decryption
+ * - ACIP v3 XChaCha20-Poly1305 authenticated records
+ * - Raw XSalsa20-Poly1305 encryption/decryption helpers
  * - Argon2id password-based key derivation
  * - HMAC-SHA256 authentication
  * - Session rekeying protocol
@@ -26,7 +27,7 @@
  * @note Key Exchange: Uses ephemeral X25519 keys for perfect forward secrecy.
  *       Each connection generates new keys automatically.
  *
- * @note Encryption: XSalsa20-Poly1305 provides authenticated encryption with
+ * @note Raw helpers: XSalsa20-Poly1305 provides authenticated encryption with
  *       automatic MAC verification. Nonces are generated as session_id ||
  * counter to avoid nonce reuse; this alone does not detect replayed ciphertext.
  *

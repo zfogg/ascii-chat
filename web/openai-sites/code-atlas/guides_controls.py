@@ -62,13 +62,13 @@ def make_control_guides(P, C, G, S, W, B, N, L):
                     "Reuse rendering and upload",
                     "Changing a source should not create another ASCII converter or packet format.",
                     P(
-                        B + "hooks/useCanvasCapture.ts",
+                        B + "video/useCanvasCapture.ts",
                         "useCanvasCapture",
                         "Capture decoded pixels",
                         "The canvas bridge reads active media into the pixel representation consumed by rendering/upload paths.",
                     ),
                     P(
-                        B + "hooks/useMirrorRenderLoop.ts",
+                        B + "video/useMirrorRenderLoop.ts",
                         "useMirrorRenderLoop",
                         "Preview through C/WASM",
                         "Uploaded frames enter the normal C converter. Browser playback can preserve audible file audio independently of visual conversion.",

@@ -44,6 +44,32 @@ int validate_opt_password(const char *value, char *error, size_t error_size);
 asciichat_error_t secret_resolve_value(const char *input, char *output,
                                        size_t capacity, bool password_policy);
 
+/** Maximum encoded size for a 256-code-point password. */
+#define PASSWORD_POLICY_MAX_BYTES 1024
+
+typedef enum {
+  PASSWORD_POLICY_OK,
+  PASSWORD_POLICY_UTF8,
+  PASSWORD_POLICY_FORBIDDEN,
+  PASSWORD_POLICY_LENGTH,
+  PASSWORD_POLICY_COMPOSITION,
+} password_policy_result_t;
+
+/** Evaluate the four-class rule and the digit/symbol-only exception. */
+ASCIICHAT_API bool password_has_valid_composition(bool upper, bool lower,
+                                                  bool digit, bool special,
+                                                  bool only_digits_and_special,
+                                                  size_t distinct_digits,
+                                                  size_t distinct_special);
+
+/** Validate exactly length bytes of UTF-8 without modifying the input. */
+ASCIICHAT_API password_policy_result_t password_validate(const char *password,
+                                                         size_t length);
+
+/** Return a fixed, secret-free diagnostic for a validation result. */
+ASCIICHAT_API const char *
+password_policy_message(password_policy_result_t result);
+
 /**
  * @brief Prompt the user for a password with secure input
  * @param prompt The prompt message to display

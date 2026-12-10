@@ -1,0 +1,22 @@
+# Public copy used by the CLI, websites, and release packaging.
+[value.brand]
+name = "ascii-chat"
+repository = "https://github.com/zfogg/ascii-chat"
+maintainer_name = "Zachary Fogg"
+maintainer_email = "me@zfo.gg"
+site_description = "Real-time terminal-based video conferencing with ASCII art rendering, end-to-end encryption, and audio support."
+site_summary = "Video chat directly in your terminal with zero-config networking."
+site_platforms = "Real-time terminal-based video chat with ASCII art rendering, end-to-end encryption, and audio support. Works on Linux, macOS, and Windows."
+installer_description = "ascii-chat is a video chat application that converts between pixels and ASCII art. It supports 3+ clients like Zoom, has audio, can render to 16.7m colors, has end-to-end encryption, and has many other neat little features."
+release_description = "ascii-chat turns your terminal into a tiny enchanted video-chat room: webcams, microphones, multi-person rooms, local and online media, colorful ASCII/glyph/braille rendering, encrypted communication, snapshots, discovery, and modern network transports."
+
+[value.brand.motto]
+title = "Video chat in your terminal"
+lower = "video chat in your terminal"
+sentence = "Video chat in your terminal."
+emoji = "💻📸 Video chat in your terminal 🔡💬"
+emoji_lower = "💻📸 video chat in your terminal 🔡💬"
+
+[value.brand.mark]
+left = ["💻", "📸"]
+right = ["🔡", "💬"]

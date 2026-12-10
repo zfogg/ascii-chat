@@ -39,12 +39,13 @@ declare namespace RuntimeExports {
     export function isFIFO(mode: unknown): boolean;
     export function isSocket(mode: unknown): boolean;
     export function flagsToPermissionString(flag: unknown): string;
-    export function nodePermissions(node: unknown, perms: unknown): unknown;
+    export function nodePermissions(node: unknown, perms: unknown): 0 | 2;
     export function mayLookup(dir: unknown): unknown;
     export function mayCreate(dir: unknown, name: unknown): unknown;
     export function mayDelete(dir: unknown, name: unknown, isdir: unknown): unknown;
     export function mayOpen(node: unknown, flags: unknown): unknown;
     export function checkOpExists(op: unknown, err: unknown): unknown;
+    export let MAX_OPEN_FDS: number;
     export function nextfd(): number;
     export function getStreamChecked(fd: unknown): unknown;
     export function getStream(fd: unknown): unknown;
@@ -79,11 +80,11 @@ declare namespace RuntimeExports {
       ffree: number;
       fsid: number;
       flags: number;
-      namelen: unknown;
+      namelen: number;
     };
     export function create(path: unknown, mode?: number): unknown;
-    export function mkdir(path: unknown, mode?: unknown): unknown;
-    export function mkdirTree(path: unknown, mode?: unknown): void;
+    export function mkdir(path: unknown, mode?: number): unknown;
+    export function mkdirTree(path: unknown, mode?: number): void;
     export function mkdev(path: unknown, mode: unknown, dev?: unknown): unknown;
     export function symlink(oldpath: unknown, newpath: unknown): unknown;
     export function link(oldpath: unknown, newpath: unknown, flags: unknown): unknown;
@@ -183,6 +184,22 @@ declare namespace RuntimeExports {
       canWrite?: unknown,
     ): unknown;
   }
+  let HEAPF32: Float32Array;
+  /**
+   * Given a pointer 'ptr' to a null-terminated UTF8-encoded string in the
+   * emscripten HEAP, returns a copy of that string as a Javascript String object.
+   *
+   * @param {number} ptr
+   * @param {number=} maxBytesToRead - An optional length that specifies the
+   *   maximum number of bytes to read. You can omit this parameter to scan the
+   *   string until the first 0 byte. If maxBytesToRead is passed, and the string
+   *   at [ptr, ptr+maxBytesToReadr[ contains a null byte in the middle, then the
+   *   string will cut short at that byte index.
+   * @param {boolean=} ignoreNul - If true, the function will not stop on a NUL character.
+   * @return {string}
+   */
+  function UTF8ToString(ptr: number, maxBytesToRead?: number | undefined, ignoreNul?: boolean | undefined): string;
+  function stringToUTF8(str: unknown, outPtr: unknown, maxBytesToWrite: unknown): unknown;
 }
 declare class ErrnoError extends Error {
   constructor(errno: unknown);
@@ -207,7 +224,7 @@ declare class FSNode {
   node_ops: {};
   stream_ops: {};
   readMode: number;
-  writeMode: unknown;
+  writeMode: number;
   mounted: unknown;
   parent: unknown;
   mount: unknown;
@@ -235,6 +252,14 @@ declare class FSNode {
   exclTurn: unknown;
 }
 interface WasmModule {
+  _malloc(_0: number): number;
+  _free(_0: number): void;
+  _caption_reset(): void;
+  _caption_close(): void;
+  _caption_begin(_0: number, _1: number, _2: number, _3: number): number;
+  _caption_feed(_0: number, _1: number, _2: number): number;
+  _caption_finish(): number;
+  _caption_text(): number;
 }
 
 type EmbindString = ArrayBuffer | Uint8Array | Uint8ClampedArray | Int8Array | string;

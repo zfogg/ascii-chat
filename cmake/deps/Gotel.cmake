@@ -40,6 +40,9 @@ else()
       CACHE STRING "C++ standard for the gotel facade" FORCE)
 endif()
 
+# Gotel links to Sequel's C target. Leave its optional C++2d facade opt-in.
+option(SEQUEL_BUILD_CXX "Build the optional Sequel C++ facade" OFF)
+
 # Gotel declares Sequel in its nested CMake project. Predeclare the persistent
 # cache checkout here so reconfiguring another parent build directory does not
 # clone Sequel again.

@@ -2,6 +2,13 @@ import { AsciiChatModalSwitch } from "@ascii-chat/shared/components/modal/AsciiC
 import type { ReactNode } from "react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { CameraRate } from "../capture/cameraRate.js";
+import {
+  colorFilterChoices,
+  colorModeChoices,
+  paletteChoices,
+  rendererChoices,
+  renderModeChoices,
+} from "../catalog.js";
 import { brailleGlyphPalette, defaultGlyphPalette, defaultPalettes } from "../wasm/index.js";
 
 import { defaultBrowserSettings } from "../wasm/index.js";
@@ -10,29 +17,9 @@ const PALETTE_INPUT_DEBOUNCE_MS = 750;
 import { AsciiChatModalHelp as DimensionHelp } from "@ascii-chat/shared/components/modal/AsciiChatModalHelp";
 const LOCKED_SETTINGS_HELP = "Connection settings cannot be changed live. Disconnect first to change them.";
 
-export type ColorMode = "auto" | "none" | "16" | "256" | "truecolor";
-export type ColorFilter =
-  | "none"
-  | "black"
-  | "white"
-  | "green"
-  | "magenta"
-  | "fuchsia"
-  | "orange"
-  | "teal"
-  | "cyan"
-  | "pink"
-  | "red"
-  | "yellow"
-  | "rainbow";
-export type Palette =
-  | "standard"
-  | "blocks"
-  | "digital"
-  | "minimal"
-  | "cool"
-  | "braille"
-  | "custom";
+export type ColorMode = (typeof colorModeChoices)[number][0];
+export type ColorFilter = (typeof colorFilterChoices)[number][0];
+export type Palette = (typeof paletteChoices)[number][0];
 export type Animation = "matrix" | "waveform" | "fft";
 
 export interface BinarySettingsConfig {
@@ -358,8 +345,7 @@ export function AsciiChatSettingsModalFields({
               disabled={disabled}
               onChange={(event) => updateConfig({ renderer: event.target.value as "luminance" | "glyph" })}
             >
-              <option value="luminance">Luminance</option>
-              <option value="glyph">Glyph matching</option>
+              {rendererChoices.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </SettingRow>
           <SettingRow
@@ -372,11 +358,7 @@ export function AsciiChatSettingsModalFields({
               disabled={disabled}
               onChange={(event) => updateConfig({ colorMode: event.target.value as ColorMode })}
             >
-              <option value="auto">Auto</option>
-              <option value="none">Monochrome</option>
-              <option value="16">16-color</option>
-              <option value="256">256-color</option>
-              <option value="truecolor">Truecolor (24-bit)</option>
+              {colorModeChoices.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </SettingRow>
           <SettingRow label="Color placement" help={help("Color the foreground, background, or half-blocks.")}>
@@ -386,9 +368,7 @@ export function AsciiChatSettingsModalFields({
               disabled={disabled}
               onChange={(event) => updateConfig({ renderMode: Number(event.target.value) })}
             >
-              <option value={0}>Foreground</option>
-              <option value={1}>Background</option>
-              <option value={2}>Half-block</option>
+              {renderModeChoices.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </SettingRow>
           <SettingRow
@@ -401,25 +381,7 @@ export function AsciiChatSettingsModalFields({
               disabled={disabled || audioVisualizationSelected}
               onChange={(event) => updateConfig({ colorFilter: event.target.value as ColorFilter })}
             >
-              {[
-                "none",
-                "black",
-                "white",
-                "green",
-                "magenta",
-                "fuchsia",
-                "orange",
-                "teal",
-                "cyan",
-                "pink",
-                "red",
-                "yellow",
-                "rainbow",
-              ].map((value) => (
-                <option value={value} key={value}>
-                  {value === "rainbow" ? "Rainbow (3.5s cycle)" : value.charAt(0).toUpperCase() + value.slice(1)}
-                </option>
-              ))}
+              {colorFilterChoices.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </SettingRow>
           <SettingRow label="Palette" help={help("Choose a palette or select Custom to edit characters.")}>
@@ -443,9 +405,7 @@ export function AsciiChatSettingsModalFields({
               }}
             >
               {config.renderer === "glyph" && <option value="glyph-default">Glyph default (95 ASCII)</option>}
-              {["standard", "blocks", "digital", "minimal", "cool", "braille", "custom"].map((value) => (
-                <option value={value} key={value}>{value.charAt(0).toUpperCase() + value.slice(1)}</option>
-              ))}
+              {paletteChoices.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </SettingRow>
           <SettingRow

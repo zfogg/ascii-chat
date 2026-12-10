@@ -136,8 +136,10 @@ char *mirror_convert_frame(mirror_render_context_t *context, uint8_t *rgba_data,
   float time_seconds = (float)context->frame_count / (float)target_fps;
 
   // Get current settings from options or terminal detection
-  int dst_width = (int)terminal_get_effective_width(GET_OPTION(width), 80);
-  int dst_height = (int)terminal_get_effective_height(GET_OPTION(height), 24);
+  int dst_width = (int)terminal_get_effective_width(
+      GET_OPTION(width), OPT_WEB_TERMINAL_WIDTH_DEFAULT);
+  int dst_height = (int)terminal_get_effective_height(
+      GET_OPTION(height), OPT_WEB_TERMINAL_HEIGHT_DEFAULT);
   color_filter_t filter = (color_filter_t)GET_OPTION(color_filter);
   terminal_color_mode_t color_mode =
       (terminal_color_mode_t)GET_OPTION(color_mode);

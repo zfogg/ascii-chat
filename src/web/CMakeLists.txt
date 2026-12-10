@@ -115,6 +115,31 @@ get_filename_component(
   _source_root "${CMAKE_CURRENT_SOURCE_DIR}/../.."
   ABSOLUTE)
 asciichat_configure_source_root("${_source_root}" "${CMAKE_BINARY_DIR}")
+include("${_source_root}/deps/raplace/cmake/Raplace.cmake")
+if(ASCIICHAT_RAPLACE_EXECUTABLE)
+  set(RAPLACE_EXECUTABLE "${ASCIICHAT_RAPLACE_EXECUTABLE}")
+endif()
+if(ASCIICHAT_CARGO_EXECUTABLE AND NOT RAPLACE_CARGO_EXECUTABLE)
+  set(RAPLACE_CARGO_EXECUTABLE "${ASCIICHAT_CARGO_EXECUTABLE}")
+endif()
+set(_raplace_verify)
+if(ASCIICHAT_RAPLACE_VERIFY_CONTENT OR DEFINED ENV{CI})
+  set(_raplace_verify VERIFY_CONTENT)
+endif()
+raplace_configure_templates(
+  ascii-chat-template
+  SOURCE_DIR
+  "${_source_root}"
+  PACKAGE_DIR
+  "${_source_root}/deps/raplace"
+  OUTPUT_VARIABLE
+  ASCIICHAT_OPTION_OUTPUT
+  EXECUTABLE_VARIABLE
+  ASCIICHAT_RAPLACE_HOST
+  INCLUDE_OUTPUT_DIR
+  CONFIG_TYPES
+  project
+  ${_raplace_verify})
 
 # Include directories for library headers
 # IMPORTANT: WASM stubs must come FIRST to override native headers
@@ -455,6 +480,8 @@ add_library(
     ${WASM_RENDERER_SRC}
     ${GENERATED_FONT_SRC})
 
+add_dependencies(wasm-common ascii-chat-template)
+
 # Ensure font generation happens before compiling wasm-common
 if(TARGET generate_fonts)
   add_dependencies(wasm-common generate_fonts)
@@ -517,6 +544,7 @@ add_executable(
   ${LIB_SRC_MIRROR_ONLY}
   ${WEB_SRC_FACE_FOLLOW})
 ascii_chat_add_face_detector(mirror-web)
+target_compile_features(mirror-web PRIVATE cxx_std_17)
 
 # Apply EMSCRIPTEN_BUILD and mode-specific define
 target_compile_definitions(mirror-web PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)
@@ -589,6 +617,7 @@ add_executable(
   ${LIB_SRC_CLIENT_NETWORK}
   ${WEB_SRC_FACE_FOLLOW})
 ascii_chat_add_face_detector(client-web)
+target_compile_features(client-web PRIVATE cxx_std_17)
 
 # Apply EMSCRIPTEN_BUILD and mode-specific define
 target_compile_definitions(client-web PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)
@@ -621,9 +650,24 @@ target_link_libraries(
 # Apply sanitizers
 apply_sanitizers_to_target(client-web)
 
-# Embind is the JavaScript API. FS and the current heap view are retained for
-# key-file loading and detecting input arrays that alias growable WASM memory.
-set(EXPORTED_RUNTIME_METHODS_CSV "HEAPU8,FS")
+# Both site modules expose the same caption API. The caption worker can create
+# its own instance of either module without initializing video or networking.
+include(${_cmake_dir}/deps/Whisper.cmake)
+asciichat_add_bundled_whisper()
+foreach(_caption_target IN ITEMS mirror-web client-web)
+  target_sources(
+    ${_caption_target}
+    PRIVATE
+      ${CMAKE_CURRENT_SOURCE_DIR}/bindings/captions.c
+      ${LIB_ROOT}/audio/captions/agreement.c ${LIB_ROOT}/audio/captions/stream.c
+      ${LIB_ROOT}/audio/captions/whisper.c)
+  target_link_libraries(${_caption_target} PRIVATE whisper)
+endforeach()
+
+# Embind is the JavaScript API. The caption worker also uses the current heap
+# views and UTF-8 helpers to move model weights, PCM, and text across the
+# boundary.
+set(EXPORTED_RUNTIME_METHODS_CSV "HEAPU8,FS,HEAPF32,UTF8ToString,stringToUTF8")
 
 # Emscripten's threaded modules contain passive TLS initialization segments.
 # Pack their zero ranges into memory.fill operations rather than embedding
@@ -653,12 +697,12 @@ target_link_options(
     -sMODULARIZE=1
     -sEXPORT_ES6=1
     "-sEXPORT_NAME=MirrorModule"
-    "-sEXPORTED_FUNCTIONS=[]"
+    "-sEXPORTED_FUNCTIONS=['_malloc','_free']"
     "-sEXPORTED_RUNTIME_METHODS=${EXPORTED_RUNTIME_METHODS_CSV}"
     -sENVIRONMENT=web,worker
     -sALLOW_MEMORY_GROWTH=1
     -sINITIAL_MEMORY=32MB
-    -sMAXIMUM_MEMORY=128MB
+    -sMAXIMUM_MEMORY=1GB
     -sSTACK_SIZE=2097152
     -sUSE_WEBGL2=1
     -sFULL_ES2=1
@@ -680,12 +724,12 @@ target_link_options(
     -sMODULARIZE=1
     -sEXPORT_ES6=1
     "-sEXPORT_NAME=ClientModule"
-    "-sEXPORTED_FUNCTIONS=[]"
+    "-sEXPORTED_FUNCTIONS=['_malloc','_free']"
     "-sEXPORTED_RUNTIME_METHODS=${EXPORTED_RUNTIME_METHODS_CSV}"
     -sENVIRONMENT=web,worker
     -sALLOW_MEMORY_GROWTH=1
     -sINITIAL_MEMORY=32MB
-    -sMAXIMUM_MEMORY=256MB
+    -sMAXIMUM_MEMORY=1GB
     -sSTACK_SIZE=2097152
     -sUSE_WEBGL2=1
     -sFULL_ES2=1
@@ -702,6 +746,7 @@ target_link_options(
 # client.
 add_executable(crypto-web ${CMAKE_CURRENT_SOURCE_DIR}/bindings/key_parser.cpp
                ${LIB_ROOT}/network/browser/client.c ${LIB_SRC_CLIENT_CRYPTO})
+target_compile_features(crypto-web PRIVATE cxx_std_17)
 target_compile_definitions(crypto-web PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)
 target_compile_options(crypto-web PRIVATE -pthread -msimd128 -sUSE_FREETYPE=1)
 target_link_libraries(
@@ -804,6 +849,7 @@ add_executable(
   ${CMAKE_CURRENT_SOURCE_DIR}/bindings/terminal_renderer.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/bindings/test_pattern.cpp
   ${LIB_SRC_MIRROR_ONLY})
+target_compile_features(renderer-web PRIVATE cxx_std_17)
 target_compile_definitions(
   renderer-web
   PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)
@@ -875,6 +921,19 @@ target_sources(
   PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/common/opts.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/bindings/frame.cpp)
+
+# Embind requires C++17 even when a dependency defaults to an older standard.
+foreach(
+  _wasm_binding_target
+  IN
+  ITEMS
+  wasm-common
+  mirror-web
+  client-web
+  renderer-web
+  crypto-web)
+  target_compile_features(${_wasm_binding_target} PRIVATE cxx_std_17)
+endforeach()
 
 # The platform implementation is a static library; link it explicitly into
 # each Emscripten entry point so its object files are retained by wasm-ld.

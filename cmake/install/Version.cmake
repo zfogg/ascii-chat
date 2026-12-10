@@ -24,6 +24,7 @@ get_filename_component(
   ABSOLUTE)
 
 include("${CMAKE_CURRENT_LIST_DIR}/ProtocolVersion.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/VersionState.cmake")
 
 # Use CMake's process timeout and the platform-native Git executable. In
 # particular, invoking `bash` on Windows may start WSL, where accessing a
@@ -36,45 +37,6 @@ find_program(GIT_EXECUTABLE NAMES git)
 include(
   "${ASCIICHAT_SOURCE_DIR}/cmake/install/SourceArchiveVersion.cmake"
   OPTIONAL)
-
-# =============================================================================
-# _get_version_date() - Helper to extract version date from git history
-# Sets: PROJECT_VERSION_DATE
-# Tries: tag date → first commit date → hardcoded fallback
-# =============================================================================
-macro(_get_version_date _tag_name)
-  # Try to get tag date from git history (date tag was created)
-  if(NOT PROJECT_VERSION_DATE AND NOT "${_tag_name}" STREQUAL "")
-    execute_process(
-      COMMAND "${GIT_EXECUTABLE}" log -1 --format=%cs "${_tag_name}"
-      WORKING_DIRECTORY "${ASCIICHAT_SOURCE_DIR}"
-      OUTPUT_VARIABLE
-        PROJECT_VERSION_DATE
-        OUTPUT_STRIP_TRAILING_WHITESPACE
-        ERROR_QUIET
-        # WSL mounted Windows worktrees can take several seconds when Git
-        # traverses submodules and the index; do not misreport Git as
-        # unavailable merely because the short native-filesystem timeout
-        # expired.
-      TIMEOUT 30)
-  endif()
-
-  # If tag date not available, try first commit date
-  if(NOT PROJECT_VERSION_DATE OR PROJECT_VERSION_DATE STREQUAL "")
-    execute_process(
-      COMMAND "${GIT_EXECUTABLE}" log -1 --format=%cs --max-parents=0 HEAD
-      WORKING_DIRECTORY "${ASCIICHAT_SOURCE_DIR}"
-      OUTPUT_VARIABLE
-        PROJECT_VERSION_DATE OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET
-      TIMEOUT 3)
-  endif()
-
-  # If still no date (no .git directory), use first commit date from repo
-  # history (hardcoded)
-  if(NOT PROJECT_VERSION_DATE OR PROJECT_VERSION_DATE STREQUAL "")
-    set(PROJECT_VERSION_DATE "2013-11-20")
-  endif()
-endmacro()
 
 # =============================================================================
 # version_detect() - Call BEFORE project()
@@ -98,6 +60,16 @@ macro(version_detect)
     set(PROJECT_VERSION_FROM_GIT "$ENV{VERSION}")
   endif()
 
+  set(ASCIICHAT_VERSION_DATE_TAG "")
+  if(PROJECT_VERSION_FROM_GIT MATCHES "^[0-9]+[.][0-9]+[.][0-9]+$")
+    set(ASCIICHAT_VERSION_DATE_TAG "v${PROJECT_VERSION_FROM_GIT}")
+  endif()
+  version_prepare()
+  include("${ASCIICHAT_VERSION_DATA}")
+  if(NOT PROJECT_VERSION_DATE)
+    set(PROJECT_VERSION_DATE "${ASCIICHAT_GIT_RELEASE_DATE}")
+  endif()
+
   # If PROJECT_VERSION_FROM_GIT was already provided via command-line or VERSION
   # env var,
   # skip git detection and use the provided version
@@ -111,26 +83,9 @@ macro(version_detect)
     set(GIT_VERSION_MINOR "${CMAKE_MATCH_2}")
     set(GIT_VERSION_PATCH "${CMAKE_MATCH_3}")
     set(_VERSION_TYPE "command-line")
-    _get_version_date("v${PROJECT_VERSION_FROM_GIT}")
     message(STATUS "Version from command-line/env: ${PROJECT_VERSION_FROM_GIT}")
     message(STATUS "Release date: ${PROJECT_VERSION_DATE}")
   else()
-    # Get git describe output at configure time
-    execute_process(
-      COMMAND
-        "${GIT_EXECUTABLE}"
-        describe
-        --tags
-        --long
-        --dirty
-        --always
-        --match
-        "v[0-9]*"
-      WORKING_DIRECTORY "${ASCIICHAT_SOURCE_DIR}"
-      OUTPUT_VARIABLE
-        GIT_DESCRIBE_CONFIGURE OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET
-      TIMEOUT 3)
-
     # Parse git describe output
     # Format: v0.3.2-6-g0b715d6-dirty
     if(GIT_DESCRIBE_CONFIGURE MATCHES
@@ -142,7 +97,6 @@ macro(version_detect)
       set(PROJECT_VERSION_FROM_GIT
           "${GIT_VERSION_MAJOR}.${GIT_VERSION_MINOR}.${GIT_VERSION_PATCH}")
       set(_VERSION_TYPE "development")
-      set(_TAG_NAME "v${PROJECT_VERSION_FROM_GIT}")
     elseif(GIT_DESCRIBE_CONFIGURE MATCHES
            "^v?([0-9]+)\\.([0-9]+)\\.([0-9]+)(-dirty)?$")
       # Exactly on a tag (no -N-g suffix) - release version
@@ -152,7 +106,6 @@ macro(version_detect)
       set(PROJECT_VERSION_FROM_GIT
           "${GIT_VERSION_MAJOR}.${GIT_VERSION_MINOR}.${GIT_VERSION_PATCH}")
       set(_VERSION_TYPE "release")
-      set(_TAG_NAME "v${PROJECT_VERSION_FROM_GIT}")
     else()
       # No tags or git not available - use fallback
       set(GIT_VERSION_MAJOR "0")
@@ -160,11 +113,7 @@ macro(version_detect)
       set(GIT_VERSION_PATCH "0")
       set(PROJECT_VERSION_FROM_GIT "0.0.0")
       set(_VERSION_TYPE "fallback")
-      set(_TAG_NAME "")
     endif()
-
-    # Extract version date from git history
-    _get_version_date("${_TAG_NAME}")
 
     # Print version info (colors defined in Init.cmake)
     if(_VERSION_TYPE STREQUAL "development")
@@ -195,31 +144,13 @@ endmacro()
 macro(library_version_detect)
   if(ASCIICHAT_LIB_VERSION)
     set(_LIB_VERSION_TYPE "command-line")
-  elseif(GIT_EXECUTABLE AND EXISTS "${ASCIICHAT_SOURCE_DIR}/.git")
-    execute_process(
-      COMMAND
-        "${GIT_EXECUTABLE}"
-        tag
-        --merged
-        HEAD
-        --sort=-version:refname
-        --list
-        "lib/v[0-9]*.[0-9]*.[0-9]*"
-      WORKING_DIRECTORY "${ASCIICHAT_SOURCE_DIR}"
-      OUTPUT_VARIABLE _LIB_TAGS OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET
-      TIMEOUT 10)
-    string(REPLACE "\n" ";" _LIB_TAGS "${_LIB_TAGS}")
-    foreach(_LIB_TAG IN LISTS _LIB_TAGS)
-      if(_LIB_TAG MATCHES "^lib/v([0-9]+\\.[0-9]+\\.[0-9]+)$")
-        set(ASCIICHAT_LIB_VERSION "${CMAKE_MATCH_1}")
-        set(_LIB_VERSION_TYPE "tagged")
-        break()
-      endif()
-    endforeach()
+  elseif(ASCIICHAT_GIT_LIB_TAG MATCHES "^lib/v([0-9]+[.][0-9]+[.][0-9]+)$")
+    set(ASCIICHAT_LIB_VERSION "${CMAKE_MATCH_1}")
+    set(_LIB_VERSION_TYPE "tagged")
   endif()
 
   if(NOT ASCIICHAT_LIB_VERSION)
-    set(ASCIICHAT_LIB_VERSION "0.4.0")
+    set(ASCIICHAT_LIB_VERSION "${ASCIICHAT_LIB_VERSION_FALLBACK}")
     set(_LIB_VERSION_TYPE "fallback")
   endif()
 
@@ -255,365 +186,40 @@ endmacro()
 # version_setup_targets() - Call AFTER project()
 # Creates: generate_version target, version.h generation
 # =============================================================================
+function(version_prepare)
+  include("${ASCIICHAT_SOURCE_DIR}/deps/raplace/cmake/Raplace.cmake")
+  if(NOT ASCIICHAT_RAPLACE_HOST)
+    if(ASCIICHAT_RAPLACE_EXECUTABLE)
+      set(ASCIICHAT_RAPLACE_HOST "${ASCIICHAT_RAPLACE_EXECUTABLE}")
+    else()
+      raplace_prepare_host(ASCIICHAT_RAPLACE_HOST PACKAGE_DIR
+                           "${ASCIICHAT_SOURCE_DIR}/deps/raplace")
+    endif()
+  endif()
+  asciichat_version_render(
+    "${ASCIICHAT_SOURCE_DIR}" "${CMAKE_BINARY_DIR}/raplace/version"
+    "${ASCIICHAT_RAPLACE_HOST}")
+  set(ASCIICHAT_RAPLACE_HOST "${ASCIICHAT_RAPLACE_HOST}" PARENT_SCOPE)
+  set(ASCIICHAT_VERSION_DATA "${ASCIICHAT_VERSION_DATA}" PARENT_SCOPE)
+endfunction()
+
 function(version_setup_targets)
   if(NOT DEFINED ASCIICHAT_LIB_VERSION_MAJOR)
     library_version_detect()
   endif()
   protocol_version_detect()
 
-  # Create a script that generates version.h on every build
-  set(VERSION_SCRIPT_PATH "${CMAKE_BINARY_DIR}/generate_version.cmake")
-  file(
-    WRITE "${VERSION_SCRIPT_PATH}"
-    "
-# Check VERSION env var first (e.g., from Coolify), then PROJECT_VERSION_OVERRIDE
-# If set, skip git detection and use this version directly (format: X.Y.Z)
-if(DEFINED ENV{VERSION} AND NOT \"\$ENV{VERSION}\" STREQUAL \"0.0.0\")
-    set(OVERRIDE_VERSION \"\$ENV{VERSION}\")
-elseif(DEFINED ENV{PROJECT_VERSION_OVERRIDE})
-    set(OVERRIDE_VERSION \"\$ENV{PROJECT_VERSION_OVERRIDE}\")
-elseif(NOT \"${ASCIICHAT_EXPLICIT_VERSION}\" STREQUAL \"\")
-    set(OVERRIDE_VERSION \"${ASCIICHAT_EXPLICIT_VERSION}\")
-elseif(NOT \"${ASCIICHAT_SOURCE_COMMIT}\" STREQUAL \"\")
-    set(OVERRIDE_VERSION \"${PROJECT_VERSION}\")
-endif()
-
-if(DEFINED OVERRIDE_VERSION AND NOT OVERRIDE_VERSION STREQUAL \"\")
-    if(OVERRIDE_VERSION MATCHES \"^([0-9]+)\\\\.([0-9]+)\\\\.([0-9]+)\$\")
-        set(PROJECT_VERSION_MAJOR \"\${CMAKE_MATCH_1}\")
-        set(PROJECT_VERSION_MINOR \"\${CMAKE_MATCH_2}\")
-        set(PROJECT_VERSION_PATCH \"\${CMAKE_MATCH_3}\")
-        set(PROJECT_VERSION \"\${OVERRIDE_VERSION}\")
-        set(GIT_IS_DIRTY \"false\")
-        set(VERSION_FROM_OVERRIDE TRUE)
-
-        # Even with PROJECT_VERSION_OVERRIDE, check if SOURCE_COMMIT is available (Coolify/Docker)
-        if(DEFINED ENV{SOURCE_COMMIT})
-            set(GIT_COMMIT_HASH \"\$ENV{SOURCE_COMMIT}\")
-            set(GIT_VERSION_STRING \"dev-g\${GIT_COMMIT_HASH}\")
-            set(GIT_VERSION_SUFFIX \"-\")
-        elseif(NOT \"${ASCIICHAT_SOURCE_COMMIT}\" STREQUAL \"\")
-            set(GIT_COMMIT_HASH \"${ASCIICHAT_SOURCE_COMMIT}\")
-            set(GIT_VERSION_STRING \"\")
-            set(GIT_VERSION_SUFFIX \"\")
-        else()
-            set(GIT_VERSION_STRING \"\")
-            set(GIT_VERSION_SUFFIX \"\")
-        endif()
-    else()
-        message(FATAL_ERROR \"Invalid VERSION/PROJECT_VERSION_OVERRIDE format: \${OVERRIDE_VERSION} (expected X.Y.Z)\")
-    endif()
-endif()
-
-# Check if SOURCE_COMMIT is provided (e.g., from Coolify/Docker build)
-# If SOURCE_COMMIT is set, use it instead of git commands (for Docker builds without .git)
-if(DEFINED ENV{SOURCE_COMMIT})
-    set(GIT_COMMIT_HASH \"\$ENV{SOURCE_COMMIT}\")
-    set(GIT_DESCRIBE \"\${GIT_COMMIT_HASH}\")
-    set(GIT_IS_DIRTY \"false\")
-elseif(NOT \"${ASCIICHAT_SOURCE_COMMIT}\" STREQUAL \"\")
-    set(GIT_COMMIT_HASH \"${ASCIICHAT_SOURCE_COMMIT}\")
-    set(GIT_DESCRIBE \"v${PROJECT_VERSION}\")
-    set(GIT_IS_DIRTY \"false\")
-else()
-    # Get git describe output (includes commits since last tag)
-    execute_process(
-        COMMAND \"${GIT_EXECUTABLE}\" describe --tags --long --dirty --always --match \"v[0-9]*\"
-        WORKING_DIRECTORY \"${ASCIICHAT_SOURCE_DIR}\"
-        OUTPUT_VARIABLE GIT_DESCRIBE
-        OUTPUT_STRIP_TRAILING_WHITESPACE
-        ERROR_QUIET
-        TIMEOUT 3
-    )
-
-    set(GIT_DESCRIBE_AVAILABLE TRUE)
-endif()
-
-# Parse git describe output (skip if version was overridden)
-# Format: v0.2.0-42-gf811525-dirty
-# where 0.2.0 is the tag, 42 is commits since tag, g prefix indicates git hash
-if(NOT VERSION_FROM_OVERRIDE AND GIT_DESCRIBE MATCHES \"^v?([0-9]+)\\\\.([0-9]+)\\\\.([0-9]+)-([0-9]+)-g([0-9a-f]+)(-dirty)?\\\$\")
-    # Has a tag with commits since - extract tag version
-    set(TAG_VERSION_MAJOR \"\${CMAKE_MATCH_1}\")
-    set(TAG_VERSION_MINOR \"\${CMAKE_MATCH_2}\")
-    set(TAG_VERSION_PATCH \"\${CMAKE_MATCH_3}\")
-    set(GIT_COMMITS_SINCE_TAG \"\${CMAKE_MATCH_4}\")
-    set(GIT_COMMIT_HASH \"\${CMAKE_MATCH_5}\")
-    set(GIT_DIRTY_SUFFIX \"\${CMAKE_MATCH_6}\")
-    # Add -dev- prefix if commits > 0 (development version, like neovim)
-    if(NOT \"\${GIT_COMMITS_SINCE_TAG}\" STREQUAL \"0\")
-        set(GIT_VERSION_STRING \"dev-\${GIT_COMMITS_SINCE_TAG}+g\${GIT_COMMIT_HASH}\${GIT_DIRTY_SUFFIX}\")
-        set(GIT_VERSION_SUFFIX \"-\")  # Separator for non-release versions
-    else()
-        # Exactly on tag (0 commits) - release version
-        if(\"\${GIT_DIRTY_SUFFIX}\" STREQUAL \"-dirty\")
-            set(GIT_VERSION_STRING \"dirty\")
-            set(GIT_VERSION_SUFFIX \"-\")  # Separator for dirty releases
-        else()
-            set(GIT_VERSION_STRING \"\")
-            set(GIT_VERSION_SUFFIX \"\")  # No separator for clean releases
-        endif()
-    endif()
-    # Override PROJECT_VERSION with tag version
-    set(PROJECT_VERSION_MAJOR \"\${TAG_VERSION_MAJOR}\")
-    set(PROJECT_VERSION_MINOR \"\${TAG_VERSION_MINOR}\")
-    set(PROJECT_VERSION_PATCH \"\${TAG_VERSION_PATCH}\")
-    set(PROJECT_VERSION \"\${TAG_VERSION_MAJOR}.\${TAG_VERSION_MINOR}.\${TAG_VERSION_PATCH}\")
-elseif(NOT VERSION_FROM_OVERRIDE AND GIT_DESCRIBE MATCHES \"^v?([0-9]+)\\\\.([0-9]+)\\\\.([0-9]+)(-dirty)?\\\$\")
-    # Exactly on a tag (no -N-g suffix) - release version
-    set(TAG_VERSION_MAJOR \"\${CMAKE_MATCH_1}\")
-    set(TAG_VERSION_MINOR \"\${CMAKE_MATCH_2}\")
-    set(TAG_VERSION_PATCH \"\${CMAKE_MATCH_3}\")
-    set(GIT_DIRTY_SUFFIX \"\${CMAKE_MATCH_4}\")
-    if(\"\${GIT_DIRTY_SUFFIX}\" STREQUAL \"-dirty\")
-        set(GIT_VERSION_STRING \"dirty\")
-        set(GIT_VERSION_SUFFIX \"-\")  # Separator for dirty releases
-    else()
-        set(GIT_VERSION_STRING \"\")
-        set(GIT_VERSION_SUFFIX \"\")  # No separator for clean releases
-    endif()
-    # Override PROJECT_VERSION with tag version
-    set(PROJECT_VERSION_MAJOR \"\${TAG_VERSION_MAJOR}\")
-    set(PROJECT_VERSION_MINOR \"\${TAG_VERSION_MINOR}\")
-    set(PROJECT_VERSION_PATCH \"\${TAG_VERSION_PATCH}\")
-    set(PROJECT_VERSION \"\${TAG_VERSION_MAJOR}.\${TAG_VERSION_MINOR}.\${TAG_VERSION_PATCH}\")
-elseif(NOT VERSION_FROM_OVERRIDE AND GIT_DESCRIBE MATCHES \"^([0-9a-f]+)(-dirty)?\\\$\")
-    # No tags, just commit hash - development version with fallback version from project()
-    set(GIT_COMMIT_HASH \"\${CMAKE_MATCH_1}\")
-    set(GIT_DIRTY_SUFFIX \"\${CMAKE_MATCH_2}\")
-    set(GIT_VERSION_STRING \"dev-g\${GIT_COMMIT_HASH}\${GIT_DIRTY_SUFFIX}\")
-    set(GIT_VERSION_SUFFIX \"-\")  # Separator for development versions
-    set(PROJECT_VERSION_MAJOR ${PROJECT_VERSION_MAJOR})
-    set(PROJECT_VERSION_MINOR ${PROJECT_VERSION_MINOR})
-    set(PROJECT_VERSION_PATCH ${PROJECT_VERSION_PATCH})
-    set(PROJECT_VERSION \"${PROJECT_VERSION}\")
-elseif(NOT VERSION_FROM_OVERRIDE)
-    # Fallback - use version from project() (only when no override)
-    set(GIT_VERSION_STRING \"unknown\")
-    set(GIT_VERSION_SUFFIX \"-\")  # Separator for unknown versions
-    set(PROJECT_VERSION_MAJOR ${PROJECT_VERSION_MAJOR})
-    set(PROJECT_VERSION_MINOR ${PROJECT_VERSION_MINOR})
-    set(PROJECT_VERSION_PATCH ${PROJECT_VERSION_PATCH})
-    set(PROJECT_VERSION \"${PROJECT_VERSION}\")
-endif()
-
-# Set build type and OS - these get substituted at file write time
-set(VERSION_BUILD_TYPE \"${CMAKE_BUILD_TYPE}\")
-set(VERSION_OS \"${CMAKE_SYSTEM_NAME}\")
-
-# Get git commit hash and dirty state (skip if SOURCE_COMMIT already set above)
-if(NOT DEFINED GIT_COMMIT_HASH OR GIT_COMMIT_HASH STREQUAL \"\")
-    execute_process(
-        COMMAND \"${GIT_EXECUTABLE}\" rev-parse HEAD
-        WORKING_DIRECTORY \"${ASCIICHAT_SOURCE_DIR}\"
-        OUTPUT_VARIABLE GIT_COMMIT_HASH
-        OUTPUT_STRIP_TRAILING_WHITESPACE
-        ERROR_QUIET
-        TIMEOUT 3
-    )
-    if(NOT GIT_COMMIT_HASH)
-        set(GIT_COMMIT_HASH \"unknown\")
-    endif()
-endif()
-
-# Check if working tree is dirty (skip if SOURCE_COMMIT already set)
-if(NOT DEFINED GIT_IS_DIRTY)
-    execute_process(
-        COMMAND \"${GIT_EXECUTABLE}\" diff-index --quiet HEAD --
-        WORKING_DIRECTORY \"${ASCIICHAT_SOURCE_DIR}\"
-        RESULT_VARIABLE GIT_DIRTY_RESULT
-        ERROR_QUIET
-        TIMEOUT 3
-    )
-    if(GIT_DIRTY_RESULT EQUAL 0)
-        set(GIT_IS_DIRTY \"false\")
-    else()
-        set(GIT_IS_DIRTY \"true\")
-    endif()
-endif()
-
-# Get current date in yyyy-mm-dd format
-string(TIMESTAMP BUILD_DATE \"%Y-%m-%d\" UTC)
-
-# For Release builds, compute hash of all tracked repository files
-if(\"${CMAKE_BUILD_TYPE}\" STREQUAL \"Release\")
-    # Get list of all tracked files from git
-    execute_process(
-        COMMAND \"${GIT_EXECUTABLE}\" ls-files
-        WORKING_DIRECTORY \"${ASCIICHAT_SOURCE_DIR}\"
-        OUTPUT_VARIABLE GIT_TRACKED_FILES
-        OUTPUT_STRIP_TRAILING_WHITESPACE
-        ERROR_QUIET
-        TIMEOUT 3
-    )
-
-    if(GIT_TRACKED_FILES)
-        # Convert newline-separated list to CMake list
-        string(REPLACE \"\\n\" \";\" FILE_LIST \"\${GIT_TRACKED_FILES}\")
-
-        # Compute SHA256 hash of each file and concatenate
-        set(ALL_HASHES \"\")
-        foreach(FILE_PATH \${FILE_LIST})
-            set(FULL_PATH \"${ASCIICHAT_SOURCE_DIR}/\${FILE_PATH}\")
-            if(EXISTS \"\${FULL_PATH}\" AND NOT IS_DIRECTORY \"\${FULL_PATH}\")
-                file(SHA256 \"\${FULL_PATH}\" FILE_HASH)
-                string(APPEND ALL_HASHES \"\${FILE_HASH}\")
-            endif()
-        endforeach()
-
-        # Compute final hash of all concatenated hashes
-        string(SHA256 REPO_HASH \"\${ALL_HASHES}\")
-    else()
-        set(REPO_HASH \"unknown\")
-    endif()
-else()
-    # Non-Release builds: no repository hash (empty string)
-    set(REPO_HASH \"\")
-endif()
-
-set(ASCIICHAT_LIB_VERSION \"${ASCIICHAT_LIB_VERSION}\")
-set(ASCIICHAT_LIB_VERSION_MAJOR \"${ASCIICHAT_LIB_VERSION_MAJOR}\")
-set(ASCIICHAT_LIB_VERSION_MINOR \"${ASCIICHAT_LIB_VERSION_MINOR}\")
-set(ASCIICHAT_LIB_VERSION_PATCH \"${ASCIICHAT_LIB_VERSION_PATCH}\")
-# The application build can suppress implicit CMake regeneration. Refresh the
-# tag-derived versions when Git refs trigger this command.
-include(\"${CMAKE_CURRENT_FUNCTION_LIST_FILE}\")
-set(ASCIICHAT_SOURCE_DIR \"${ASCIICHAT_SOURCE_DIR}\")
-set(GIT_EXECUTABLE \"${GIT_EXECUTABLE}\")
-protocol_version_detect()
-if(NOT \"${_LIB_VERSION_TYPE}\" STREQUAL \"command-line\")
-    unset(ASCIICHAT_LIB_VERSION)
-    library_version_detect()
-endif()
-
-# Generate version header to temp file first
-# This will be copied to final location only if content changed
-configure_file(
-    \"${ASCIICHAT_SOURCE_DIR}/include/ascii-chat/version.h.in\"
-    \"${CMAKE_BINARY_DIR}/generated/ascii-chat/version.h.tmp\"
-    @ONLY
-)
-")
-
-  # Add custom command that regenerates version.h smartly based on build type
-  # - Debug/Dev: Only regenerate when .git/HEAD changes (commits/branch changes)
-  # - Release: Regenerate when any tracked files change (for reproducible
-  # builds)
-  #
-  # Strategy: Always generate to temp file, then copy_if_different to preserve
-  # timestamps
-  #
-  # Handle git worktrees: .git may be a file containing "gitdir: <path>" instead
-  # of a directory
-  # In worktrees, HEAD and index are in the gitdir, not .git/
-  if(IS_DIRECTORY "${ASCIICHAT_SOURCE_DIR}/.git")
-    # Normal git repository
-    set(_GIT_DIR "${ASCIICHAT_SOURCE_DIR}/.git")
-  elseif(EXISTS "${ASCIICHAT_SOURCE_DIR}/.git")
-    # Git worktree: .git is a file containing "gitdir: <path>"
-    file(READ "${ASCIICHAT_SOURCE_DIR}/.git" _GITDIR_CONTENT)
-    string(REGEX REPLACE "gitdir: ([^\n]+)\n?" "\\1" _GIT_DIR
-           "${_GITDIR_CONTENT}")
-    string(STRIP "${_GIT_DIR}" _GIT_DIR)
-    # Handle relative paths
-    if(NOT IS_ABSOLUTE "${_GIT_DIR}")
-      set(_GIT_DIR "${ASCIICHAT_SOURCE_DIR}/${_GIT_DIR}")
-    endif()
-  else()
-    # No git directory found - use fallback that won't cause build errors
-    set(_GIT_DIR "${ASCIICHAT_SOURCE_DIR}/.git")
-  endif()
-
-  # Check if SOURCE_COMMIT is available (Docker builds without .git)
-  if(DEFINED ENV{SOURCE_COMMIT} OR NOT EXISTS "${_GIT_DIR}/HEAD")
-    # Source archives have no Git metadata. Their version is supplied at
-    # configure time, so only the template can invalidate the header.
-    set(VERSION_DEPENDENCIES
-        "${ASCIICHAT_SOURCE_DIR}/include/ascii-chat/version.h.in")
-  elseif(CMAKE_BUILD_TYPE MATCHES "^(Debug|Dev)$")
-    # Debug/Dev: Only depend on .git/HEAD (commits/branches), NOT .git/index
-    # This prevents rebuilds from uncommitted changes or staging
-    set(VERSION_DEPENDENCIES "${_GIT_DIR}/HEAD"
-        "${ASCIICHAT_SOURCE_DIR}/include/ascii-chat/version.h.in")
-  else()
-    # Release: Also depend on .git/index for dirty state tracking
-    set(VERSION_DEPENDENCIES "${_GIT_DIR}/HEAD" "${_GIT_DIR}/index"
-        "${ASCIICHAT_SOURCE_DIR}/include/ascii-chat/version.h.in")
-  endif()
-
-  # HEAD contains a symbolic ref on a branch; commits update that ref, not HEAD.
-  # Track Git's ref storage rather than resolving only the current branch:
-  # refs may move between loose files and packed-refs during maintenance.
-  if(EXISTS "${_GIT_DIR}/HEAD")
-    file(GLOB _git_loose_refs CONFIGURE_DEPENDS "${_GIT_DIR}/refs/heads/*"
-         "${_GIT_DIR}/refs/tags/*")
-    list(APPEND VERSION_DEPENDENCIES ${_git_loose_refs})
-    if(EXISTS "${_GIT_DIR}/packed-refs")
-      list(APPEND VERSION_DEPENDENCIES "${_GIT_DIR}/packed-refs")
-    endif()
-    set_property(
-      DIRECTORY
-      APPEND
-      PROPERTY CMAKE_CONFIGURE_DEPENDS "${_GIT_DIR}/HEAD")
-  endif()
-
-  if(GIT_EXECUTABLE AND EXISTS "${ASCIICHAT_SOURCE_DIR}/.git")
-    execute_process(
-      COMMAND
-        "${GIT_EXECUTABLE}" rev-parse --path-format=absolute --git-common-dir
-      WORKING_DIRECTORY "${ASCIICHAT_SOURCE_DIR}"
-      OUTPUT_VARIABLE
-        _git_common_dir OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET
-      TIMEOUT 10)
-    if(IS_DIRECTORY "${_git_common_dir}")
-      file(GLOB_RECURSE _version_branch_refs CONFIGURE_DEPENDS
-           "${_git_common_dir}/refs/heads/*")
-      file(
-        GLOB _version_tag_refs CONFIGURE_DEPENDS
-        "${_git_common_dir}/refs/tags/lib/v*"
-        "${_git_common_dir}/refs/tags/proto/v*" "${_git_common_dir}/packed-refs"
-      )
-      set_property(
-        DIRECTORY
-        APPEND
-        PROPERTY
-          CMAKE_CONFIGURE_DEPENDS ${_version_branch_refs} ${_version_tag_refs})
-      list(APPEND VERSION_DEPENDENCIES ${_version_branch_refs}
-           ${_version_tag_refs})
-    endif()
-  endif()
-  set_property(
-    DIRECTORY
-    APPEND
-    PROPERTY
-      CMAKE_CONFIGURE_DEPENDS
-      "${ASCIICHAT_SOURCE_DIR}/cmake/install/ProtocolVersion.txt")
-  file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/generated/ascii-chat")
-  add_custom_command(
-    OUTPUT
-      "${CMAKE_BINARY_DIR}/generated/ascii-chat/version.h"
-      # Generate to temp file first
-    COMMAND
-      ${CMAKE_COMMAND} -P "${VERSION_SCRIPT_PATH}"
-      # Copy temp to final location only if different (preserves timestamp if
-      # unchanged)
-    COMMAND
-      ${CMAKE_COMMAND} -E copy_if_different
-      "${CMAKE_BINARY_DIR}/generated/ascii-chat/version.h.tmp"
-      "${CMAKE_BINARY_DIR}/generated/ascii-chat/version.h"
-      # Clean up temp file
-    COMMAND
-      ${CMAKE_COMMAND} -E remove -f
-      "${CMAKE_BINARY_DIR}/generated/ascii-chat/version.h.tmp"
-    DEPENDS
-      "${VERSION_SCRIPT_PATH}" ${VERSION_DEPENDENCIES}
-      "${ASCIICHAT_SOURCE_DIR}/cmake/install/ProtocolVersion.txt"
-    COMMENT "Generating version header with current git state..."
-    VERBATIM)
-
-  # Add custom target that depends on the generated header
-  # Note: NOT using ALL here - only regenerates when dependencies change
+  set(version_header "${CMAKE_BINARY_DIR}/generated/ascii-chat/version.h")
+  set(version_driver "${CMAKE_BINARY_DIR}/raplace/version/build.cmake")
+  configure_file(
+    "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/BuildVersion.cmake.in"
+    "${version_driver}"
+    @ONLY)
   add_custom_target(
     generate_version
-    DEPENDS "${CMAKE_BINARY_DIR}/generated/ascii-chat/version.h")
+    COMMAND
+      "${CMAKE_COMMAND}" "-DVERSION_BUILD_TYPE=$<CONFIG>" -P "${version_driver}"
+    BYPRODUCTS "${version_header}"
+    COMMENT "Updating version.h from cached Git versions"
+    VERBATIM)
 endfunction()

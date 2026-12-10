@@ -13,7 +13,7 @@
 #define CRYPTO_GPG_AGENT_SIGKEY_CMD_BUFFER_SIZE 128
 #define CRYPTO_GPG_AGENT_SETHASH_CMD_BUFFER_SIZE 256
 
-#include "rnp_backend.h"
+#include "rnp.h"
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/gpg/agent.h>
 #include <ascii-chat/crypto/keys.h>

@@ -140,13 +140,13 @@ jobs:
       - name: Run all three npm examples in Playwright
         working-directory: web/packages/ascii-chat
         run: |
-          vp exec playwright install --with-deps chromium
           tarball=$(npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP" --json | node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8"))[0].filename')
           for example in simple network crypto; do
             cp -r "examples/$example" "$RUNNER_TEMP/$example"
             (
               cd "$RUNNER_TEMP/$example"
               npm install --no-save --package-lock=false "$RUNNER_TEMP/$tarball"
+              npx --no-install playwright install --with-deps chromium
               npm test
             )
           done
@@ -208,7 +208,7 @@ jobs:
           retention-days: 14
 
   web-playwright:
-    needs: web-unit
+    needs: [web-unit, web-build]
     name: Web playwright
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -219,7 +219,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          # The checked-in WASM manifest describes the PR head, as in preflight.
+          # Match the source revision used by web-build.
           ref: ${{ github.event.pull_request.head.sha || github.ref }}
 
       - uses: astral-sh/setup-uv@v6
@@ -236,7 +236,16 @@ jobs:
         working-directory: .
         run: vp install --frozen-lockfile
 
-      - name: Verify and publish the checked-in WASM bundle
+      - name: Download the freshly built WASM bundle
+        uses: actions/download-artifact@v5
+        with:
+          name: website-wasm
+          path: web/web/src/wasm/dist
+
+      - name: Install the matching generated declarations
+        run: cp src/wasm/dist/{client,mirror}-bindings.d.ts ../packages/ascii-chat/src/wasm/generated/
+
+      - name: Verify and publish the freshly built WASM bundle
         run: vp exec node scripts/wasm-build.mjs --publish-only
 
       - name: Install Chromium and system dependencies

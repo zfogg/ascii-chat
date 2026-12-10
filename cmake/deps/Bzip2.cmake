@@ -126,29 +126,37 @@ if(USE_MUSL)
   message(
     STATUS "Configuring ${BoldBlue}bzip2${ColorReset} from source (musl)...")
 
-  set(BZIP2_PREFIX "${MUSL_DEPS_DIR_STATIC}/bzip2")
+  # Keep archives built by the host compiler out of the musl cache.
+  set(BZIP2_PREFIX "${MUSL_DEPS_DIR_STATIC}/bzip2-musl-v2")
   set(BZIP2_LIBRARY "${BZIP2_PREFIX}/lib/libbz2.a")
   set(BZIP2_INCLUDE_DIR "${BZIP2_PREFIX}/include")
 
-  if(NOT EXISTS "${BZIP2_LIBRARY}")
+  if(NOT EXISTS "${BZIP2_LIBRARY}" OR NOT EXISTS "${BZIP2_INCLUDE_DIR}/bzlib.h")
     externalproject_add(
       asciichat-bzip2-musl
       URL https://www.sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz
       URL_HASH
         SHA256=ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269
       DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-      PREFIX ${MUSL_DEPS_DIR_STATIC}/bzip2-build
-      STAMP_DIR ${MUSL_DEPS_DIR_STATIC}/bzip2-build/stamps
+      PREFIX ${MUSL_DEPS_DIR_STATIC}/bzip2-musl-v2-build
+      STAMP_DIR ${MUSL_DEPS_DIR_STATIC}/bzip2-musl-v2-build/stamps
       UPDATE_DISCONNECTED 1
       BUILD_ALWAYS 0
       CONFIGURE_COMMAND ""
       BUILD_COMMAND
-        bash -c
-        "cd <SOURCE_DIR> && env CC=${ASCIICHAT_CLANG_EXECUTABLE} CFLAGS='${ASCIICHAT_MUSL_TARGET_FLAG} -fPIC' make -j"
+        make
+        -C
+        <SOURCE_DIR>
+        -j
+        "CC=${ASCIICHAT_CLANG_EXECUTABLE}"
+        "AR=${CMAKE_AR}"
+        "RANLIB=${CMAKE_RANLIB}"
+        "CFLAGS=-nostdlibinc -isystem ${MUSL_INCLUDE_DIR} ${MUSL_KERNEL_CFLAGS} ${ASCIICHAT_MUSL_TARGET_FLAG} -D_FILE_OFFSET_BITS=64 -fPIC"
+        libbz2.a
       INSTALL_COMMAND
         bash -c
         "mkdir -p ${BZIP2_PREFIX}/lib ${BZIP2_PREFIX}/include && cp <SOURCE_DIR>/bzlib.h ${BZIP2_PREFIX}/include/ && cp <SOURCE_DIR>/libbz2.a ${BZIP2_PREFIX}/lib/"
-      BUILD_BYPRODUCTS ${BZIP2_LIBRARY}
+      INSTALL_BYPRODUCTS "${BZIP2_LIBRARY}" "${BZIP2_INCLUDE_DIR}/bzlib.h"
       LOG_BUILD TRUE
       LOG_INSTALL TRUE
       LOG_OUTPUT_ON_FAILURE TRUE)
@@ -168,6 +176,7 @@ if(USE_MUSL)
       PROPERTIES
         IMPORTED_LOCATION "${BZIP2_LIBRARY}" INTERFACE_INCLUDE_DIRECTORIES
         "${BZIP2_INCLUDE_DIR}")
+    add_dependencies(BZip2::BZip2 asciichat-bzip2-musl)
   endif()
   if(NOT TARGET asciichat-bzip2)
     add_library(asciichat-bzip2 INTERFACE)
@@ -176,6 +185,8 @@ if(USE_MUSL)
   if(NOT TARGET asciichat::bzip2)
     add_library(asciichat::bzip2 ALIAS asciichat-bzip2)
   endif()
+
+  add_dependencies(BZip2::BZip2 asciichat-bzip2-musl)
 
   # Create placeholder directories so CMake validation doesn't fail at configure
   # time

@@ -13,6 +13,9 @@ use std::{
 
 use crate::{Error, RgbFrame, check};
 
+/// Default native TCP port for the discovery service.
+pub use crate::catalog::DEFAULT_ACDS_PORT;
+
 static DISCOVERY: Mutex<()> = Mutex::new(());
 static INIT: OnceLock<i32> = OnceLock::new();
 

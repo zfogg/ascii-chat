@@ -1,4 +1,4 @@
-import { type AsciiRendererHandle, Heading } from "@ascii-chat/shared/components";
+import { Heading } from "@ascii-chat/shared/components";
 import { AsciiChatDeviceSetupModal } from "@ascii-chat/shared/components/AsciiChatDeviceSetupModal";
 import { acquireMediaStream } from "@ascii-chat/shared/devices/acquireMediaStream";
 import {
@@ -14,6 +14,7 @@ import { useCameraExposure } from "@ascii-chat/shared/hooks/useCameraExposure";
 import { type MediaSource, MediaSourceType } from "@ascii-chat/shared/utils";
 import { reportCameraTrack } from "ascii-chat/capture/cameraRate";
 import { AudioSource } from "ascii-chat/options";
+import type { AsciiRendererHandle } from "ascii-chat/react";
 import { AsciiRenderer as AsciiCanvas } from "ascii-chat/react";
 import { captureVisualizationAudio, useCanvasCapture } from "ascii-chat/video";
 import {

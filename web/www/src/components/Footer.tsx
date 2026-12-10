@@ -1,3 +1,4 @@
+import { brand } from "@ascii-chat/shared/brand";
 import { Footer as SharedFooter } from "@ascii-chat/shared/components";
 import { SITES } from "@ascii-chat/shared/utils";
 
@@ -42,7 +43,7 @@ export default function Footer() {
         },
       ]}
       commitSha={__COMMIT_SHA__}
-      extraLine="ascii-chat · Video chat in your terminal"
+      extraLine={`ascii-chat · ${brand.motto.title}`}
       className="mt-auto pb-4"
     />
   );

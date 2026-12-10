@@ -531,7 +531,7 @@ session_settings_set_color_mode(COLOR_MODE_256);
 All connections are **encrypted by default** using:
 
 - **X25519** - Key exchange
-- **XSalsa20-Poly1305** - AEAD symmetric cipher
+- **XChaCha20-Poly1305** - ACIP v3 authenticated packet records
 - **Ed25519** - Signature verification
 
 ### Authentication Methods

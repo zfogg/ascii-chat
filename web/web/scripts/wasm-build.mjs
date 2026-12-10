@@ -23,6 +23,13 @@ const typeOutput = resolve(repo, "web/packages/ascii-chat/src/wasm/generated");
 const types = ["mirror-bindings.d.ts", "client-bindings.d.ts"];
 const removedFiles = ["face-follow.js", "face-follow.wasm"];
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const requiredCaptionExports = [
+  "_caption_begin",
+  "_caption_feed",
+  "_caption_finish",
+  "_caption_reset",
+  "_caption_text",
+];
 const requiredExports = {
   mirror: ["AsciiRendererBinding", "MirrorFrameBinding"],
   client: [
@@ -33,7 +40,15 @@ const requiredExports = {
     "AudioSessionBinding",
   ],
 };
+function validateCaptionExports(kind, source) {
+  for (const name of requiredCaptionExports) {
+    if (!source.includes(name)) {
+      throw new Error(`WASM ${kind} artifact does not export ${name}`);
+    }
+  }
+}
 function validateArtifactExports(kind, artifact, declaration) {
+  validateCaptionExports(kind, readFileSync(artifact, "utf8"));
   const source = readFileSync(declaration ?? artifact, "utf8");
   for (const name of requiredExports[kind]) {
     if (!source.includes(name)) {
@@ -161,7 +176,30 @@ export interface HostPacket { id: number; bytes: Uint8Array; }
   source = source.replaceAll(/\bany\b/g, "unknown");
   writeFileSync(path, source);
 }
-function sourceHash() {
+function gitInputs() {
+  if (!existsSync(resolve(repo, ".git"))) return undefined;
+  const git = (args) => execFileSync("git", args, { cwd: repo, encoding: "utf8" });
+  const pins = git(["ls-files", "--stage", "-z", "--", "deps"]).split("\0").flatMap((entry) => {
+    const match = entry.match(/^160000 ([0-9a-f]{40}|[0-9a-f]{64}) 0\t(.+)$/s);
+    return match ? [[match[2], match[1]]] : [];
+  });
+  if (!pins.some(([name]) => name === "deps/raplace")) {
+    throw new Error("Expected a pinned Git submodule at deps/raplace.");
+  }
+  const tags = git(["tag", "--merged", "HEAD", "--sort=-version:refname", "--list", "proto/v*"]);
+  const protocolTag = /^proto\/v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+  const recorded = readFileSync(resolve(repo, "cmake/install/ProtocolVersion.txt"), "utf8").split(/\r?\n/)[0];
+  if (!protocolTag.test(recorded)) throw new Error(`Invalid recorded ACIP tag ${recorded}`);
+  const reachable = tags.split(/\r?\n/).find((tag) => protocolTag.test(tag));
+  const [floor, candidate] = [recorded, reachable ?? recorded].map(
+    (tag) => tag.slice("proto/v".length).split(".").map(BigInt),
+  );
+  const difference = candidate.findIndex((part, i) => part !== floor[i]);
+  const protocol = difference >= 0 && candidate[difference] > floor[difference] ? candidate : floor;
+  return { pins, protocol: protocol.join(".") };
+}
+
+function sourceHash(pins) {
   const digest = createHash("sha256");
   const walk = (directory) => {
     for (
@@ -181,7 +219,7 @@ function sourceHash() {
         continue;
       }
       if (entry.isDirectory()) walk(path);
-      else if (/\.(c|cpp|h|cmake|txt|in)$/.test(entry.name)) {
+      else if (/\.(c|cpp|h|cmake|txt|in|inc|j2|jinja|toml)$/.test(entry.name)) {
         digest.update(relative(repo, path).replaceAll("\\", "/"));
         digest.update(readFileSync(path, "utf8").replaceAll("\r\n", "\n"));
       }
@@ -193,15 +231,25 @@ function sourceHash() {
     "lib",
     "include",
     "cmake",
+    "template/ascii-chat",
+    ".raplace",
   ]) {
     walk(resolve(repo, directory));
   }
-  digest.update(
-    readFileSync(resolve(repo, "CMakeLists.txt"), "utf8").replaceAll(
-      "\r\n",
-      "\n",
-    ),
-  );
+  for (const file of [
+    ".gitmodules",
+    "CMakeLists.txt",
+    ".raplace/cmake.json",
+    "template/brand.cmake.j2",
+    "template/service.cmake.j2",
+    "deploy/crypto/discovery-ssh-ed25519.pub",
+  ]) {
+    digest.update(file);
+    digest.update(
+      readFileSync(resolve(repo, file), "utf8").replaceAll("\r\n", "\n"),
+    );
+  }
+  digest.update(JSON.stringify(pins));
   return digest.digest("hex");
 }
 
@@ -213,19 +261,28 @@ if (mode === "--prepare" && process.env.VERCEL !== "1") {
 }
 
 function verifyPrebuilt(manifest, readArtifact) {
+  const inputs = gitInputs();
+  const pins = inputs?.pins ?? manifest.buildInputs?.pins;
+  const expectedProtocol = inputs?.protocol ?? process.env.ASCII_CHAT_WASM_PROTOCOL_VERSION;
+  const expectedBuildType = process.env.ASCII_CHAT_WASM_BUILD_TYPE;
   if (
-    process.env.VERCEL !== "1"
-    && existsSync(resolve(repo, "src/web"))
-    && manifest.sourceHash !== sourceHash()
+    !pins || manifest.buildInputs?.protocol !== manifest.capabilities?.client?.protocolVersion
+    || manifest.buildInputs?.protocol !== manifest.capabilities?.mirror?.protocolVersion
+    || (expectedProtocol && manifest.buildInputs.protocol !== expectedProtocol)
+    || (expectedBuildType && manifest.buildInputs.settings?.CMAKE_BUILD_TYPE !== expectedBuildType)
+    || (existsSync(resolve(repo, "src/web")) && manifest.sourceHash !== sourceHash(pins))
   ) {
     throw new Error(
-      `Prebuilt WASM is stale. Rebuild mirror-web and client-web (manifest ${manifest.sourceHash}, sources ${sourceHash()}).`,
+      "Prebuilt WASM is stale. Rebuild mirror-web and client-web for the current sources, dependency pins, and protocol version.",
     );
   }
   for (const file of files) {
     if (manifest.files[file] !== hash(readArtifact(file))) {
       throw new Error(`WASM artifact mismatch: ${file}`);
     }
+  }
+  for (const kind of ["mirror", "client"]) {
+    validateCaptionExports(kind, readArtifact(`${kind}.js`).toString("utf8"));
   }
   for (const file of types) {
     if (
@@ -236,10 +293,12 @@ function verifyPrebuilt(manifest, readArtifact) {
   }
 }
 
-if (
-  mode === "--download-release"
-  || (mode === "--prepare" && process.env.VERCEL === "1" && !process.env.ASCII_CHAT_WASM_ARTIFACT_DIR)
-) {
+// A preview must use the artifacts from the branch it is building. The
+// published release remains a fallback for checkouts without a bundle.
+const preparingOnVercel = mode === "--prepare" && process.env.VERCEL === "1"
+  && !process.env.ASCII_CHAT_WASM_ARTIFACT_DIR;
+const useCheckedInBundle = preparingOnVercel && existsSync(manifestPath);
+if (mode === "--download-release" || (preparingOnVercel && !useCheckedInBundle)) {
   async function download(file) {
     const response = await globalThis.fetch(`${releaseBase}/ascii-chat-web-${file}`, {
       signal: globalThis.AbortSignal.timeout(60_000),
@@ -248,19 +307,21 @@ if (
     return Buffer.from(await response.arrayBuffer());
   }
   const manifest = await download("manifest.json");
+  const metadata = JSON.parse(manifest.toString("utf8"));
   const artifacts = new Map(await Promise.all(files.map(async (file) => [file, await download(file)])));
-  verifyPrebuilt(JSON.parse(manifest.toString("utf8")), (file) => artifacts.get(file));
+  verifyPrebuilt(metadata, (file) => artifacts.get(file));
   mkdirSync(output, { recursive: true });
   for (const [file, bytes] of artifacts) writeFileSync(resolve(output, file), bytes);
   writeFileSync(manifestPath, manifest);
 } else if (
   !stagingRelease
-  && (process.env.ASCII_CHAT_WASM_USE_PREBUILT === "1" || mode === "--publish-only")
+  && (process.env.ASCII_CHAT_WASM_USE_PREBUILT === "1" || mode === "--publish-only" || useCheckedInBundle)
 ) {
   if (!existsSync(manifestPath)) {
     throw new Error("Prebuilt WASM requires a manifest from a successful WASM build.");
   }
-  verifyPrebuilt(JSON.parse(readFileSync(manifestPath, "utf8")), (file) => readFileSync(resolve(output, file)));
+  const metadata = JSON.parse(readFileSync(manifestPath, "utf8"));
+  verifyPrebuilt(metadata, (file) => readFileSync(resolve(output, file)));
 } else {
   const artifactDirectory = stagingRelease ? releaseBuild : process.env.ASCII_CHAT_WASM_ARTIFACT_DIR;
   const build = resolve(repo, process.env.ASCII_CHAT_WASM_BUILD_DIR || "build");
@@ -279,6 +340,30 @@ if (
     ? build
     : resolve(build, "web");
   const protocolVersion = readWasmProtocolVersion(source);
+  const inputs = gitInputs();
+  if (!inputs || protocolVersion !== inputs.protocol) {
+    throw new Error(
+      `WASM was built for protocol ${protocolVersion}; expected ${
+        inputs?.protocol ?? "a Git checkout with pinned dependencies"
+      }.`,
+    );
+  }
+  const config = resolve(source, "CMakeCache.txt");
+  const settings = existsSync(config)
+    ? Object.fromEntries(
+      [
+        ...readFileSync(config, "utf8").matchAll(
+          /^(CMAKE_BUILD_TYPE|CMAKE_C_FLAGS(?:_RELEASE)?|CMAKE_CXX_FLAGS(?:_RELEASE)?|CMAKE_EXE_LINKER_FLAGS(?:_RELEASE)?|CMAKE_TOOLCHAIN_FILE):[^=]+=([^\r\n]*)/gm,
+        ),
+      ]
+        .filter(([, key]) => key !== "CMAKE_TOOLCHAIN_FILE")
+        .map(([, key, value]) => [key, value]),
+    )
+    : {};
+  if (process.env.ASCII_CHAT_WASM_BUILD_TYPE && settings.CMAKE_BUILD_TYPE !== process.env.ASCII_CHAT_WASM_BUILD_TYPE) {
+    throw new Error("The WASM artifacts do not match the requested CMake build type.");
+  }
+  const buildInputs = { ...inputs, settings };
   mkdirSync(output, { recursive: true });
   for (const file of files) {
     copyArtifact(resolve(source, file), resolve(output, file));
@@ -322,7 +407,8 @@ if (
     manifestPath,
     JSON.stringify(
       {
-        sourceHash: sourceHash(),
+        sourceHash: sourceHash(inputs.pins),
+        buildInputs,
         capabilities: {
           mirror: {
             module: "mirror",
@@ -330,7 +416,7 @@ if (
             codecs: ["raw", "h264", "hevc", "opus"],
             transports: ["webrtc", "webtransport", "websocket"],
             rendererModes: ["luminance", "glyph"],
-            features: { stabilization: true, renderer: true, opus: true },
+            features: { stabilization: true, renderer: true, opus: true, captions: true },
           },
           client: {
             module: "client",
@@ -338,7 +424,7 @@ if (
             codecs: ["raw", "h264", "hevc", "opus"],
             transports: ["webrtc", "webtransport", "websocket"],
             rendererModes: [],
-            features: { stabilization: false, renderer: false, opus: true },
+            features: { stabilization: false, renderer: false, opus: true, captions: true },
           },
         },
         files: Object.fromEntries(

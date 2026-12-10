@@ -26,6 +26,18 @@ The `export-keys.sh` script extracts the public key and converts it to distribut
 2. **SSH format**: Python script builds SSH wire format and base64 encodes it → `public/key.pub`
 3. **GPG format**: Copies pre-generated GPG key → `public/key.gpg`
 
+### Running Your Own Discovery Service
+
+Persistent session storage uses authenticated XChaCha20-Poly1305. Keep a
+protected password for service restarts and backup recovery.
+
+```sh
+ascii-chat discovery-service --database /var/lib/acds/sessions.db \
+	--database-password-file /run/credentials/acds-db
+```
+
+See the [Discovery Service operator documentation](https://zfogg.github.io/ascii-chat/group__module__acds.html#acds_database_encryption) for password requirements, offline migration and recovery.
+
 ### Website Build
 
 The site is a React/Vite SPA that:

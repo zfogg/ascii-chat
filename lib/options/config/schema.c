@@ -30,6 +30,7 @@
 #include <ascii-chat/video/ascii/palette.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
+#include <options/registry/database.h>
 
 #include <ctype.h>
 #include <limits.h>
@@ -314,7 +315,8 @@ config_schema_build_from_configs(const options_config_t **configs,
         log_warn("Descriptor at index %zu in config %zu is NULL", i, cfg_idx);
         continue;
       }
-      if (should_add_descriptor(desc, all_descriptors, descriptor_count)) {
+      if (!options_database_cli_only(desc->long_name) &&
+          should_add_descriptor(desc, all_descriptors, descriptor_count)) {
         all_descriptors[descriptor_count++] = desc;
       }
     }

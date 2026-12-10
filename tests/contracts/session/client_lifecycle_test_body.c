@@ -287,6 +287,38 @@ void client_lifecycle_test_capture_factory_failure_propagates_for_network_captur
   REQUIRE((state.capture) != NULL);
   REQUIRE((session_capture_get_media_source(state.capture)) == NULL);
 }
+static bool lifecycle_caption_demand;
+static bool lifecycle_captions_enabled(void) {
+  return lifecycle_caption_demand;
+}
+
+void client_lifecycle_test_mirror_audio_follows_live_captions(void) {
+  options_t *v = lifecycle_options();
+  v->audio_enabled = true;
+  v->captions_enabled = false;
+  v->audio_no_playback = true;
+  lifecycle_publish(v);
+  media_source_t *source = media_source_create(MEDIA_SOURCE_TEST, NULL);
+  REQUIRE(source != NULL);
+  state.probe_source = source;
+  state.captions_enabled = lifecycle_captions_enabled;
+
+  lifecycle_caption_demand = false;
+  REQUIRE(client_like_update_mirror_audio(source, &state) == NULL);
+  REQUIRE(audio_starts == 0);
+
+  lifecycle_caption_demand = true;
+  audio_context_t *audio = client_like_update_mirror_audio(source, &state);
+  REQUIRE(audio != NULL);
+  REQUIRE(audio->running);
+  REQUIRE(audio_starts == 1);
+
+  lifecycle_caption_demand = false;
+  REQUIRE(client_like_update_mirror_audio(source, &state) == audio);
+  REQUIRE(!audio->running);
+  REQUIRE(audio_stops == 1);
+}
+
 void client_lifecycle_test_mirror_audio_start_failure_retains_context_and_retries_only_after_options_change(
     void) {
   options_t *v = lifecycle_options();

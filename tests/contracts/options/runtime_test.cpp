@@ -10,6 +10,20 @@
 #include <options/runtime.h>
 #include <string.h>
 
+TEST_CASE("Option state and CLI presentation keep distinct defaults",
+          "[options][defaults]") {
+  const options_t initial = options_t_new();
+  CHECK(initial.width == OPT_STATE_WIDTH_DEFAULT);
+  CHECK(initial.auto_width);
+  CHECK(initial.audio_fft_size == OPT_STATE_AUDIO_FFT_SIZE_DEFAULT);
+  CHECK(initial.mode_arg_index == -1);
+  CHECK(strcmp(initial.address, OPT_STATE_ADDRESS_DEFAULT) == 0);
+  CHECK(strcmp(OPT_FLAG_NETWORK_ADDRESS_DEFAULT, "127.0.0.1") == 0);
+  const char *width_help = options_get_help_text(MODE_MIRROR, "width");
+  REQUIRE(width_help);
+  CHECK(strstr(width_help, "(default: auto)"));
+}
+
 static atomic_t ready, start;
 static void *writer(void *argument) {
   const char *field = static_cast<const char *>(argument);

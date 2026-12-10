@@ -6,6 +6,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import sitemap from "vite-plugin-sitemap";
 import { defaultClientConditions, defineConfig } from "vite-plus";
+import { service } from "../packages/shared/src/service.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 if (process.env.ASCII_CHAT_WASM_PREPARED !== "1") {
@@ -123,7 +124,7 @@ export default defineConfig({
       },
     },
     sitemap({
-      hostname: "https://ascii-chat.com",
+      hostname: service.projectHomepage,
       lastmod: process.env.ASCII_CHAT_BUILD_DATE ? new Date(process.env.ASCII_CHAT_BUILD_DATE) : undefined,
       dynamicRoutes: [
         "/crypto",

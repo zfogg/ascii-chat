@@ -17,10 +17,12 @@
  */
 
 #include <errno.h>
+#include <optional>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <string>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -1452,16 +1454,16 @@ TEST_CASE("config_create/fails_if_file_exists", "[config_create] [unit]") {
   REQUIRE((existing_file) != nullptr);
 
   // Set environment variable to answer "no" to overwrite prompt
-  const char *old_response = getenv("ASCII_CHAT_QUESTION_PROMPT_RESPONSE");
+  std::optional<std::string> old_response;
+  if (const char *response = getenv("ASCII_CHAT_QUESTION_PROMPT_RESPONSE"))
+    old_response = response;
   setenv("ASCII_CHAT_QUESTION_PROMPT_RESPONSE", "no", 1);
 
   // Try to create default config at same path
   asciichat_error_t result = config_create_default(existing_file);
-  REQUIRE((result) != (ASCIICHAT_OK));
-
   // Restore old environment variable
   if (old_response) {
-    setenv("ASCII_CHAT_QUESTION_PROMPT_RESPONSE", old_response, 1);
+    setenv("ASCII_CHAT_QUESTION_PROMPT_RESPONSE", old_response->c_str(), 1);
   } else {
     unsetenv("ASCII_CHAT_QUESTION_PROMPT_RESPONSE");
   }
@@ -1469,6 +1471,7 @@ TEST_CASE("config_create/fails_if_file_exists", "[config_create] [unit]") {
   unlink(existing_file);
   SAFE_FREE(existing_file);
   restore_config_options(&backup);
+  REQUIRE((result) != (ASCIICHAT_OK));
 }
 
 TEST_CASE("config_create/creates_directory_if_needed",

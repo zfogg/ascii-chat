@@ -102,6 +102,38 @@ message(
 # =============================================================================
 # Initialization
 # =============================================================================
+if(NOT ASCIICHAT_FORMAT_ONLY)
+  include("${CMAKE_SOURCE_DIR}/cmake/init/SubmoduleCheck.cmake")
+  include("${CMAKE_SOURCE_DIR}/deps/raplace/cmake/Raplace.cmake")
+  set(ASCIICHAT_RAPLACE_EXECUTABLE ""
+      CACHE FILEPATH "Path to a prebuilt host Raplace executable")
+  if(ASCIICHAT_RAPLACE_EXECUTABLE)
+    set(RAPLACE_EXECUTABLE "${ASCIICHAT_RAPLACE_EXECUTABLE}")
+  endif()
+  if(ASCIICHAT_CARGO_EXECUTABLE AND NOT RAPLACE_CARGO_EXECUTABLE)
+    set(RAPLACE_CARGO_EXECUTABLE "${ASCIICHAT_CARGO_EXECUTABLE}")
+  endif()
+  set(_raplace_verify)
+  if(ASCIICHAT_RAPLACE_VERIFY_CONTENT OR DEFINED ENV{CI})
+    set(_raplace_verify VERIFY_CONTENT)
+  endif()
+  raplace_configure_templates(
+    ascii-chat-template
+    SOURCE_DIR
+    "${CMAKE_SOURCE_DIR}"
+    PACKAGE_DIR
+    "${CMAKE_SOURCE_DIR}/deps/raplace"
+    OUTPUT_VARIABLE
+    ASCIICHAT_OPTION_OUTPUT
+    EXECUTABLE_VARIABLE
+    ASCIICHAT_RAPLACE_HOST
+    INCLUDE_OUTPUT_DIR
+    CONFIG_TYPES
+    project
+    ${_raplace_verify})
+  include("${ASCIICHAT_OPTION_OUTPUT}/service.cmake")
+  include("${ASCIICHAT_OPTION_OUTPUT}/brand.cmake")
+endif()
 include(${CMAKE_SOURCE_DIR}/cmake/ProjectConstants.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/init/Init.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/init/Options.cmake)
@@ -112,8 +144,6 @@ if(ASCIICHAT_FORMAT_ONLY)
   include(${CMAKE_SOURCE_DIR}/cmake/tools/CustomTargets.cmake)
   return()
 endif()
-
-include(${CMAKE_SOURCE_DIR}/cmake/init/SubmoduleCheck.cmake)
 
 include(${CMAKE_SOURCE_DIR}/cmake/install/Version.cmake)
 version_detect() # Sets PROJECT_VERSION_FROM_GIT and PROJECT_VERSION_DATE
@@ -704,6 +734,7 @@ if(BUILD_WEB)
         "${WASM_SOURCE_DIR}"
         -DCMAKE_TOOLCHAIN_FILE=${EMSCRIPTEN_TOOLCHAIN_FILE}
         -DFETCHCONTENT_BASE_DIR=${WEB_FETCHCONTENT_BASE_DIR}
+        "-DASCIICHAT_RAPLACE_EXECUTABLE=${ASCIICHAT_RAPLACE_HOST}"
         -DASCIICHAT_DEPS_CACHE_ROOT=${ASCIICHAT_DEPS_CACHE_ROOT}
         -DASCIICHAT_DEPS_CACHE_DIR=${WEB_DEPS_CACHE_DIR}
         -DPARENT_CMAKE_BINARY_DIR=${CMAKE_BINARY_DIR}

@@ -1,7 +1,14 @@
 # Dockerfile for building RPM packages
 # Uses Fedora for yum/rpmbuild compatibility
 
+FROM rust:1.89.0-slim-bookworm AS raplace-toolchain
 FROM fedora:rawhide
+
+# Host toolchain for the pinned Raplace submodule.
+COPY --from=raplace-toolchain /usr/local/rustup /opt/raplace-rustup
+COPY --from=raplace-toolchain /usr/local/cargo/bin /opt/raplace-rust/bin
+ENV RUSTUP_HOME=/opt/raplace-rustup
+ENV PATH="/opt/raplace-rust/bin:${PATH}"
 
 # Set environment
 ENV CC=clang \

@@ -63,20 +63,20 @@
   X(PACKET_TYPE_CRYPTO_REKEY_NEEDED, 1113, NULL, CLIENT_UNHANDLED, NULL, NULL) \
   X(PACKET_TYPE_CRYPTO_EPOCH_ACK, 1114, NULL, CLIENT_UNHANDLED, NULL, NULL)    \
   /* Cryptographic Rekeying (Types 1200-1299) */                               \
-  /* ALWAYS UNENCRYPTED during rekey phase */                                  \
+  /* Rekey messages are carried inside authenticated records. */               \
                                                                                \
-  /** @brief Encrypted packet (after handshake completion) */                  \
+  /** @brief ACIP v3 authenticated ACR3 record envelope */                     \
   X(PACKET_TYPE_ENCRYPTED, 1200, NULL, CLIENT_UNHANDLED, NULL, NULL)           \
-  /** @brief Initiator -> Responder: {new_ephemeral_pk[32]} (UNENCRYPTED       \
-     during rekey) */                                                          \
+  /** @brief Initiator -> Responder: new ephemeral key (32 bytes),             \
+     sealed under the current epoch */                                         \
   X(PACKET_TYPE_CRYPTO_REKEY_REQUEST, 1201, NULL, CLIENT_UNHANDLED, NULL,      \
     NULL)                                                                      \
-  /** @brief Responder -> Initiator: {new_ephemeral_pk[32]} (UNENCRYPTED       \
-     during rekey) */                                                          \
+  /** @brief Responder -> Initiator: new ephemeral key (32 bytes),             \
+     sealed under the current epoch */                                         \
   X(PACKET_TYPE_CRYPTO_REKEY_RESPONSE, 1202, NULL, CLIENT_UNHANDLED, NULL,     \
     NULL)                                                                      \
-  /** @brief Initiator -> Responder: Empty (encrypted with NEW key, but still  \
-     handshake) */                                                             \
+  /** @brief Initiator -> Responder: a zero byte sealed under the new          \
+     epoch */                                                                  \
   X(PACKET_TYPE_CRYPTO_REKEY_COMPLETE, 1203, NULL, CLIENT_UNHANDLED, NULL,     \
     NULL)                                                                      \
   /* Message Packets (Types 2000-2999) */                                      \

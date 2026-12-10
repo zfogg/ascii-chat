@@ -252,6 +252,7 @@
  * - [Transport backpressure and media admission](md_docs_2transport-backpressure.html)
  * - [Runtime settings](md_docs_2runtime-settings.html)
  * - [Recording session audio and ASCII video](md_docs_2recording.html)
+ * - @ref md_docs_2live-captions "Live captions"
  * - [Open media during a session](md_docs_2live-media-input.html)
  * - [Connection security policy](md_docs_2crypto-policy.html)
  * - [Discovery session authentication keys](md_docs_2discovery-key-sets.html)

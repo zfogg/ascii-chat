@@ -42,6 +42,14 @@ test("published WASM manifest declares module capabilities", async ({ page }) =>
     "websocket",
   ]);
   expect(manifest.capabilities.mirror.features.renderer).toBe(true);
+  expect(manifest.capabilities.mirror.features.captions).toBe(true);
+  expect(manifest.capabilities.client.features.captions).toBe(true);
+  expect(Object.keys(manifest.files).sort()).toEqual([
+    "client.js",
+    "client.wasm",
+    "mirror.js",
+    "mirror.wasm",
+  ]);
   expect(manifest.capabilities.client.codecs).toContain("hevc");
 });
 

@@ -1,4 +1,5 @@
 import { CodeBlock, Heading } from "@ascii-chat/shared/components";
+import { service } from "@ascii-chat/shared/service";
 import { SITES } from "@ascii-chat/shared/utils";
 import { useEffect } from "react";
 import { AsciiChatHead, Footer, TrackedLink } from "../../components";
@@ -59,12 +60,12 @@ export default function HttpServer() {
               From another terminal, check that it’s running and render a photo as plain text.
             </p>
             <CodeBlock language="bash">
-              {"curl http://127.0.0.1:27229/health\n\n"
+              {`curl http://127.0.0.1:${service.apiPort}/health\n\n`
                 + "curl -H 'Content-Type: image/png' --data-binary @photo.png \\\n"
-                + "  'http://127.0.0.1:27229/convert?output=text&format=text&width=80'\n"}
+                + `  'http://127.0.0.1:${service.apiPort}/convert?output=text&format=text&width=80'\n`}
             </CodeBlock>
             <p className="docs-paragraph">
-              The HTTP API defaults to port <code>27229</code>. Use <code>--port</code>{" "}
+              The HTTP API defaults to port <code>{service.apiPort}</code>. Use <code>--port</code>{" "}
               to choose another port and update the URLs in your requests.
             </p>
           </section>
@@ -80,7 +81,7 @@ export default function HttpServer() {
             </p>
             <CodeBlock language="bash">
               {"curl -F 'image=@photo.png' \\\n"
-                + "  'http://127.0.0.1:27229/convert?output=text&format=json&width=100&height=40' \\\n"
+                + `  'http://127.0.0.1:${service.apiPort}/convert?output=text&format=json&width=100&height=40' \\\n`
                 + "  -o frames.json"}
             </CodeBlock>
           </section>
