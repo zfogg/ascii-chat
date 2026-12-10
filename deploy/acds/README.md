@@ -2,7 +2,8 @@
 
 `./install.sh` deploys the production Compose stack to `3pee` over SSH. Use
 `--host SSH_HOST` for another target. The installer expects Docker Compose,
-passwordless sudo for the SSH account, and public IPv4 and IPv6 on the host.
+Python 3, passwordless sudo for the SSH account, and public IPv4 and IPv6 on
+the host.
 The stack pulls `ghcr.io/zfogg/ascii-chat:latest` by default. If you built that
 tag on `3pee`, pass `--local-image` to use it for this deployment.
 
