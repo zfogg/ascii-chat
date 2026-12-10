@@ -622,9 +622,9 @@ static asciichat_error_t webrtc_recv(acip_transport_t *transport, void **buffer,
     if (elapsed >= timeout) {
       bool partial = wrtc->partial_len != 0;
       mutex_unlock(&wrtc->queue_mutex);
-      return SET_ERRNO(partial ? ERROR_NETWORK_INCOMPLETE
-                               : ERROR_NETWORK_TIMEOUT,
-                       "WebRTC receive deadline expired");
+      // A receive deadline is a normal polling result. Publishing it as an
+      // error races the caller's dismissal and can repeatedly cover the UI.
+      return partial ? ERROR_NETWORK_INCOMPLETE : ERROR_NETWORK_TIMEOUT;
     }
     if (!webrtc_transport_is_connected_impl(wrtc)) {
       mutex_unlock(&wrtc->queue_mutex);

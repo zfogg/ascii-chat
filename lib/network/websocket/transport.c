@@ -1093,12 +1093,8 @@ static asciichat_error_t websocket_recv(acip_transport_t *transport,
         mutex_unlock(&ws_data->recv_mutex);
         // Poll deadlines preserve partial packets and are handled by the
         // receive loop.
-        bool previous = errno_notifications_suppress(true);
-        asciichat_error_t deadline_result = SET_ERRNO(
-            assembled_size ? ERROR_NETWORK_INCOMPLETE : ERROR_NETWORK_TIMEOUT,
-            "WebSocket receive deadline expired");
-        errno_notifications_suppress(previous);
-        return deadline_result;
+        return assembled_size ? ERROR_NETWORK_INCOMPLETE
+                              : ERROR_NETWORK_TIMEOUT;
       }
       // Check connection state - but don't fail immediately if connection
       // closes while reassembling. Instead, return what we have so the handler
@@ -1556,7 +1552,7 @@ websocket_parse_endpoint(const char *url, websocket_endpoint_t *endpoint) {
  * @brief Create a client context with persistent protocols, buffering, and
  * keep-alive policy.
  */
-static struct lws_context *websocket_create_client_context(void) {
+static struct lws_context *websocket_create_client_context(bool lifetime_only) {
   // Create libwebsockets context
   // Protocol array must persist for lifetime of context - use static
   // Register "http" protocol for WebSocket connections - matches server-side
@@ -1597,6 +1593,10 @@ static struct lws_context *websocket_create_client_context(void) {
   // OpenSSL) The LWS_SERVER_OPTION_DO_SSL_GLOBAL_INIT flag works for both
   // servers and clients
   info.options = LWS_SERVER_OPTION_DO_SSL_GLOBAL_INIT;
+  // The lifetime-only context keeps global TLS initialized but never opens a
+  // connection. Avoid creating its unused default vhost (and SSL_CTX).
+  if (lifetime_only)
+    info.options |= LWS_SERVER_OPTION_EXPLICIT_VHOSTS;
   info.extensions = NULL; // Disable client compression due to
                           // lws_set_extension_option() assertion
 
@@ -1639,7 +1639,7 @@ acip_websocket_runtime_create(acip_websocket_runtime_t **out) {
   // libwebsockets 4.5 calls OPENSSL_cleanup when its last TLS context goes
   // away. An application reference prevents connection teardown from ending TLS
   // lifetime.
-  runtime->context = websocket_create_client_context();
+  runtime->context = websocket_create_client_context(true);
   if (!runtime->context) {
     SAFE_FREE(runtime);
     return SET_ERRNO(ERROR_NETWORK, "Could not initialize WebSocket runtime");
@@ -1787,7 +1787,7 @@ acip_websocket_client_transport_create(const char *name, const char *url,
   websocket_transport_data_t *ws_data =
       (websocket_transport_data_t *)transport->impl_data;
 
-  ws_data->context = websocket_create_client_context();
+  ws_data->context = websocket_create_client_context(false);
 
   if (!ws_data->context) {
     cond_destroy(&ws_data->state_cond);
