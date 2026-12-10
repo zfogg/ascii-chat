@@ -1,9 +1,119 @@
 {
-  "sourceHash": "4c5e7d26283e1fc6e01d2a81104898fd275be3cb27cbcb0833990588ccde269f",
+  "sourceHash": "fc2f55cab5ff3bf82a32243a87af892eef62778b031ecace34ffc4f6ee6e846c",
+  "buildInputs": {
+    "pins": [
+      [
+        "deps/ascii-chat-deps/bearssl",
+        "3d9be2f60b7764e46836514bcd6e453abdfa864a"
+      ],
+      [
+        "deps/ascii-chat-deps/cyaml",
+        "1d7ec05ddb563fcd39299c6f2baa4389843ce08a"
+      ],
+      [
+        "deps/ascii-chat-deps/gotel",
+        "e7c0f948f55df6174d18dcfeb3f867a124eeebd6"
+      ],
+      [
+        "deps/ascii-chat-deps/libde265",
+        "89fbdb27534ac9727dc64c98c99c7e9464045d8f"
+      ],
+      [
+        "deps/ascii-chat-deps/libfacedetection",
+        "acf7b254121927e7dced30e233a2e03119f28ea2"
+      ],
+      [
+        "deps/ascii-chat-deps/libflags",
+        "9c01b9af489d3ad5e19232bddce74df524ba7fdb"
+      ],
+      [
+        "deps/ascii-chat-deps/libplatform",
+        "72b42df7e96f1e8bf9362eefce95c1847c8a7136"
+      ],
+      [
+        "deps/ascii-chat-deps/libsodium-bcrypt-pbkdf",
+        "47ca0cc6dee63108804a94997ee0835e6000d976"
+      ],
+      [
+        "deps/ascii-chat-deps/mdns",
+        "a569c4759bd47e0f2a7bfc4d4c19620445782806"
+      ],
+      [
+        "deps/ascii-chat-deps/mmmbed",
+        "d533e989f2c882f6e19f31b57a318a9dde757c5a"
+      ],
+      [
+        "deps/ascii-chat-deps/nghttp3",
+        "dc83309ca5fd2beb91cc5c030a2d30525e9f2a00"
+      ],
+      [
+        "deps/ascii-chat-deps/ngtcp2",
+        "6a22a4d7a111f6b52391910e40ad3681a09cfb9c"
+      ],
+      [
+        "deps/ascii-chat-deps/rnnoise",
+        "6cbfd53eb348a8d394e0757b4025c6ded34eb2b6"
+      ],
+      [
+        "deps/ascii-chat-deps/sokol",
+        "d76e1f1d25d5dfb800b5f30dd76076ef50310af3"
+      ],
+      [
+        "deps/ascii-chat-deps/tomlc17",
+        "b256fbf714c9edc8645010e3e44c1b6980da67b9"
+      ],
+      [
+        "deps/ascii-chat-deps/utf8proc",
+        "e5e799221b45bbb90f5fdc5c69b6b8dfbf017e78"
+      ],
+      [
+        "deps/ascii-chat-deps/uthash",
+        "af6e637f19c102167fb914b9ebcc171389270b48"
+      ],
+      [
+        "deps/ascii-chat-deps/x265",
+        "419182243fb2e2dfbe91dfc45a51778cf704f849"
+      ],
+      [
+        "deps/ascii-chat-deps/yyjson",
+        "c5aef1ee417f28d99e9ed7d8c3c7c1dfe59531ff"
+      ],
+      [
+        "deps/cmake-utils",
+        "3908b43c559af4fda5bdc6359ae327f3f87ca23b"
+      ],
+      [
+        "deps/doxygen-awesome-css",
+        "1f3620084ff75734ed192101acf40e9dff01d848"
+      ],
+      [
+        "deps/dprint-pre-commit",
+        "e1bf6eab93fd8dbf4fdd70d2950861de96da67ea"
+      ],
+      [
+        "deps/raplace",
+        "b5c224f5e66ff5177b0bbb1e1145690136a62b2c"
+      ],
+      [
+        "deps/recast",
+        "521ee0ab9cadbf18a822a4570414e692490e3da8"
+      ]
+    ],
+    "protocol": "3.0.0",
+    "settings": {
+      "CMAKE_BUILD_TYPE": "Release",
+      "CMAKE_CXX_FLAGS": "",
+      "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG",
+      "CMAKE_C_FLAGS": "",
+      "CMAKE_C_FLAGS_RELEASE": "-O3 -DNDEBUG",
+      "CMAKE_EXE_LINKER_FLAGS": "",
+      "CMAKE_EXE_LINKER_FLAGS_RELEASE": ""
+    }
+  },
   "capabilities": {
     "mirror": {
       "module": "mirror",
-      "protocolVersion": "2.4.0",
+      "protocolVersion": "3.0.0",
       "codecs": [
         "raw",
         "h264",
@@ -28,7 +138,7 @@
     },
     "client": {
       "module": "client",
-      "protocolVersion": "2.4.0",
+      "protocolVersion": "3.0.0",
       "codecs": [
         "raw",
         "h264",
@@ -51,9 +161,9 @@
   },
   "files": {
     "mirror.js": "d5fa3b101e3f6853b739077e47a306754df1cc7e3baee0768f14c15dbd29faa2",
-    "mirror.wasm": "e9a7eb331551d5fed2478f9d4516344a33b32ef07fe4ac2ed1db814c8cb70b27",
-    "client.js": "2d9a5622e72281f154aaa581dc6f8187cf48f9e9f65aebdc5d125579754b20c1",
-    "client.wasm": "fbfdb73fa5e6d3dfe9721746003a85f50e75cf5ac5d6dae1cfe6f0a5037bfd33"
+    "mirror.wasm": "d804181786654d65e5d0f23125f0bee0583ec82052b8a68234c2cbe689f034a9",
+    "client.js": "d98570a90b937d4e0059fa4335274fe232082ec9d9b7c0f5578f0b1bfb0eaf05",
+    "client.wasm": "10be1707217779d398181c498370a6dbcfbfdf3f191f58b8b2375d0d57539f3c"
   },
   "types": {
     "mirror-bindings.d.ts": "2c8d374af260ae815a17fed0c124d30c649d52dd7e17b6204050912e3c7036d0",
