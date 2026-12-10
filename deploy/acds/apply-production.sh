@@ -104,6 +104,25 @@ fi
 chgrp 65534 credentials/turnserver.conf
 chmod 0640 credentials/turnserver.conf
 
+# Keep the existing static users on 3478 and serve dynamic REST credentials on
+# 3479. Derivation avoids placing another secret in the vault and separates the
+# relay key from the public-facing TURN user passwords.
+if [[ -s credentials/turn-secret ]]; then
+  rest_secret=$(secret_line credentials/turn-secret)
+else
+  rest_secret=$(python3 -c 'import hashlib,hmac; from pathlib import Path; print(hmac.new(Path("credentials/identity/ssh-key").read_bytes(), b"ascii-chat:acds:coturn-rest:v1", hashlib.sha256).hexdigest())')
+fi
+sed -e 's/^listening-port=.*/listening-port=3479/' \
+    -e 's/^min-port=.*/min-port=49300/' -e 's/^max-port=.*/max-port=49399/' \
+    "$bundle/coturn.conf" > credentials/turnserver-rest.conf
+printf 'listening-ip=%s\nrelay-ip=%s\nlistening-ip=%s\nrelay-ip=%s\n' "$ipv4" "$ipv4" "$ipv6" "$ipv6" >> credentials/turnserver-rest.conf
+printf 'use-auth-secret\nstatic-auth-secret=%s\n' "$rest_secret" >> credentials/turnserver-rest.conf
+chgrp 65534 credentials/turnserver-rest.conf
+chmod 0640 credentials/turnserver-rest.conf
+sed -i '/^ASCII_CHAT_TURN_USERNAME=/d; /^ASCII_CHAT_TURN_CREDENTIAL=/d; /^ASCII_CHAT_TURN_SECRET=/d' credentials/turn.env
+printf 'ASCII_CHAT_TURN_SECRET=%s\n' "$rest_secret" >> credentials/turn.env
+unset rest_secret
+
 if [[ ! -s tls/cert.pem || ! -s tls/key.pem ]]; then
   openssl req -new -x509 -newkey rsa:2048 -nodes -days 3650 \
     -subj /CN=127.0.0.1 -addext subjectAltName=IP:127.0.0.1 \
@@ -121,7 +140,7 @@ next=(docker compose -f compose.next.yml)
 "${next[@]}" config --quiet
 if "$local_image"; then
   docker image inspect "${ACDS_IMAGE:-ghcr.io/zfogg/ascii-chat:latest}" >/dev/null
-  "${next[@]}" pull --policy missing coturn public-https ring
+  "${next[@]}" pull --policy missing coturn coturn-rest public-https ring
 else
   "${next[@]}" pull
 fi

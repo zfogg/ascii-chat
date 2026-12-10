@@ -28,7 +28,7 @@ services:
         --stun-servers,
         stun:discovery.ascii-chat.com:3478,
         --turn-servers,
-        turn:discovery.ascii-chat.com:3478,
+        turn:discovery.ascii-chat.com:3479,
       ]
     env_file:
       - path: ./credentials/turn.env
@@ -53,6 +53,13 @@ services:
     command: [turnserver, -c, /etc/coturn/turnserver.conf]
     volumes:
       - ./credentials/turnserver.conf:/etc/coturn/turnserver.conf:ro
+    restart: unless-stopped
+  coturn-rest:
+    image: coturn/coturn:4.8.0@sha256:10514b502709263f3e7216873f42b48b7f8a2679090eedb5be0954fd1bba9f94
+    network_mode: host
+    command: [turnserver, -c, /etc/coturn/turnserver.conf]
+    volumes:
+      - ./credentials/turnserver-rest.conf:/etc/coturn/turnserver.conf:ro
     restart: unless-stopped
   public-https:
     image: caddy:2.10-alpine
