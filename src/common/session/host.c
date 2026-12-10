@@ -1533,6 +1533,9 @@ uint32_t session_host_add_memory_participant(session_host_t *host) {
         return 0;
       }
 
+      // The local participant is visible before its first captured frame.
+      image_clear(host->clients[i].incoming_video);
+
       uint32_t participant_id = host->clients[i].client_id;
       host->client_count++;
 

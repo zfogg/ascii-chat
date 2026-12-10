@@ -17,27 +17,20 @@
 # =============================================================================
 
 include(${CMAKE_SOURCE_DIR}/cmake/utils/Patching.cmake)
+include(${CMAKE_SOURCE_DIR}/cmake/utils/CachedSource.cmake)
 
 function(configure_mdns)
-  set(DEP_DIR "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/mdns")
   set(PATCHES_DIR "${CMAKE_SOURCE_DIR}/cmake/deps/patches")
+  asciichat_cached_source_copy(
+    DEP_DIR "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/mdns" mdns PATCHES
+    "${PATCHES_DIR}/mdns-0-exclude-main.patch"
+    "${PATCHES_DIR}/mdns-1-windows-ioctl-command.patch")
 
   include(${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/SourceDependency.cmake)
   asciichat_dependency_defaults()
   set(MDNS_BUILD_EXAMPLE OFF)
   # Upstream's minimum CMake version predates the current deprecation policy.
   set(CMAKE_POLICY_VERSION_MINIMUM 3.10)
-  add_subdirectory(
-    "${DEP_DIR}" "${ASCIICHAT_DEPS_CACHE_DIR}/build/mdns"
-    EXCLUDE_FROM_ALL)
-  if(NOT TARGET asciichat-mdns)
-    add_library(asciichat-mdns INTERFACE)
-    target_link_libraries(asciichat-mdns INTERFACE mdns::mdns)
-  endif()
-  if(NOT TARGET asciichat::mdns)
-    add_library(asciichat::mdns ALIAS asciichat-mdns)
-  endif()
-
   # Apply patch #0: Exclude main() function
   apply_patch(
     TARGET_DIR
@@ -69,5 +62,15 @@ function(configure_mdns)
   # Verify the source file exists
   if(NOT EXISTS "${DEP_DIR}/mdns.c")
     message(FATAL_ERROR "mdns source file not found")
+  endif()
+  add_subdirectory(
+    "${DEP_DIR}" "${DEPENDENCY_CACHE_BUILD_DIR}/mdns"
+    EXCLUDE_FROM_ALL)
+  if(NOT TARGET asciichat-mdns)
+    add_library(asciichat-mdns INTERFACE)
+    target_link_libraries(asciichat-mdns INTERFACE mdns::mdns)
+  endif()
+  if(NOT TARGET asciichat::mdns)
+    add_library(asciichat::mdns ALIAS asciichat-mdns)
   endif()
 endfunction()

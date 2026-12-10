@@ -1,8 +1,15 @@
 # Keep vcpkg's installed packages in ascii-chat's persistent dependency cache.
-if(NOT ASCIICHAT_DEPS_CACHE_ROOT)
-  set(ASCIICHAT_DEPS_CACHE_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.deps-cache"
-      CACHE PATH "Root directory for dependency cache" FORCE)
+if(NOT DEPENDENCY_CACHE_ROOT)
+  get_filename_component(
+    DEPENDENCY_CACHE_SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/../.."
+    ABSOLUTE)
+  set(DEPENDENCY_CACHE_DIR_NAME ".deps-cache")
+  set(DEPENDENCY_CACHE_DEFER_TARGET_CONFIGURATION ON)
+  include(
+    "${DEPENDENCY_CACHE_SOURCE_DIR}/deps/cmake-utils/DependencyCache.cmake")
 endif()
+list(APPEND CMAKE_TRY_COMPILE_PLATFORM_VARIABLES DEPENDENCY_CACHE_ROOT)
+list(REMOVE_DUPLICATES CMAKE_TRY_COMPILE_PLATFORM_VARIABLES)
 if(NOT DEFINED ENV{VCPKG_ROOT})
   message(
     FATAL_ERROR "VCPKG_ROOT must be set to use the ascii-chat vcpkg toolchain")
@@ -56,18 +63,18 @@ if(
   set(VCPKG_TARGET_TRIPLET "${_asciichat_vcpkg_triplet}"
       CACHE STRING "vcpkg target triplet" FORCE)
 endif()
-set(_asciichat_vcpkg_installed_dir "${ASCIICHAT_DEPS_CACHE_ROOT}/vcpkg")
+set(_asciichat_vcpkg_installed_dir "${DEPENDENCY_CACHE_ROOT}/vcpkg")
 if(_asciichat_vcpkg_triplet MATCHES "-windows-release$")
   # A manifest install can remove packages from the previous triplet.
   # Keep the ASan-compatible dependencies separate from the regular Windows
   # cache.
   set(_asciichat_vcpkg_installed_dir
-      "${ASCIICHAT_DEPS_CACHE_ROOT}/vcpkg-windows-asan")
+      "${DEPENDENCY_CACHE_ROOT}/vcpkg-windows-asan")
   # Reuse previously populated caches until they are moved to the new path.
   if(NOT IS_DIRECTORY "${_asciichat_vcpkg_installed_dir}"
-     AND IS_DIRECTORY "${ASCIICHAT_DEPS_CACHE_ROOT}/vcpkg-windows-release")
+     AND IS_DIRECTORY "${DEPENDENCY_CACHE_ROOT}/vcpkg-windows-release")
     set(_asciichat_vcpkg_installed_dir
-        "${ASCIICHAT_DEPS_CACHE_ROOT}/vcpkg-windows-release")
+        "${DEPENDENCY_CACHE_ROOT}/vcpkg-windows-release")
   endif()
   if(
     NOT

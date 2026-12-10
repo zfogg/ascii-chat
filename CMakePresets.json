@@ -78,6 +78,8 @@
       "description": "Debug build using the Clang toolchain",
       "inherits": "default",
       "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++",
         "CMAKE_UTILS_COMPILER": "LLVM",
         "CMAKE_UTILS_LINKER": "AUTO"
       },
@@ -89,6 +91,8 @@
       "description": "Debug build using GCC and GNU binutils",
       "inherits": "default",
       "cacheVariables": {
+        "CMAKE_C_COMPILER": "gcc",
+        "CMAKE_CXX_COMPILER": "g++",
         "CMAKE_UTILS_COMPILER": "GNU",
         "CMAKE_UTILS_LINKER": "AUTO"
       },
@@ -101,6 +105,8 @@
       "inherits": ["default", "base-vcpkg"],
       "generator": "Ninja Multi-Config",
       "cacheVariables": {
+        "CMAKE_C_COMPILER": "cl",
+        "CMAKE_CXX_COMPILER": "cl",
         "CMAKE_UTILS_COMPILER": "MSVC",
         "CMAKE_UTILS_LINKER": "AUTO"
       },
@@ -113,6 +119,8 @@
       "description": "Fast developer build using Clang",
       "inherits": "dev",
       "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++",
         "CMAKE_UTILS_COMPILER": "LLVM",
         "CMAKE_UTILS_LINKER": "AUTO"
       },
@@ -124,6 +132,8 @@
       "description": "Fast developer build using GCC",
       "inherits": "dev",
       "cacheVariables": {
+        "CMAKE_C_COMPILER": "gcc",
+        "CMAKE_CXX_COMPILER": "g++",
         "CMAKE_UTILS_COMPILER": "GNU",
         "CMAKE_UTILS_LINKER": "AUTO"
       },
@@ -137,6 +147,8 @@
       "generator": "Visual Studio 17 2022",
       "architecture": "x64",
       "cacheVariables": {
+        "CMAKE_C_COMPILER": "cl",
+        "CMAKE_CXX_COMPILER": "cl",
         "CMAKE_UTILS_COMPILER": "MSVC",
         "CMAKE_UTILS_LINKER": "AUTO"
       },
@@ -149,6 +161,8 @@
       "description": "Release build using Clang",
       "inherits": "release",
       "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++",
         "CMAKE_UTILS_COMPILER": "LLVM",
         "CMAKE_UTILS_LINKER": "AUTO",
         "USE_MUSL": "ON"
@@ -161,6 +175,8 @@
       "description": "Release build using GCC",
       "inherits": "release",
       "cacheVariables": {
+        "CMAKE_C_COMPILER": "gcc",
+        "CMAKE_CXX_COMPILER": "g++",
         "CMAKE_UTILS_COMPILER": "GNU",
         "CMAKE_UTILS_LINKER": "AUTO",
         "USE_MUSL": "ON"
@@ -176,6 +192,8 @@
       "generator": "Visual Studio 17 2022",
       "architecture": "x64",
       "cacheVariables": {
+        "CMAKE_C_COMPILER": "cl",
+        "CMAKE_CXX_COMPILER": "cl",
         "CMAKE_UTILS_COMPILER": "MSVC",
         "CMAKE_UTILS_LINKER": "AUTO",
         "ASCIICHAT_ENFORCE_STATIC_RELEASE": "ON",

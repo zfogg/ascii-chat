@@ -34,8 +34,8 @@ if(NOT TARGET mimalloc AND NOT TARGET mimalloc-static)
       set(MI_LOCAL_DYNAMIC_TLS ON)
       set(CMAKE_INTERPROCEDURAL_OPTIMIZATION OFF)
     endif()
-    asciichat_fetchcontent_declare(
-      asciichat_mimalloc
+    dependency_cache_declare(
+      mimalloc
       GIT_REPOSITORY
       https://github.com/microsoft/mimalloc.git
       GIT_TAG
@@ -43,9 +43,9 @@ if(NOT TARGET mimalloc AND NOT TARGET mimalloc-static)
       GIT_SHALLOW
       TRUE
       BINARY_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/build/mimalloc"
+      "${DEPENDENCY_CACHE_BUILD_DIR}/mimalloc"
       EXCLUDE_FROM_ALL)
-    fetchcontent_makeavailable(asciichat_mimalloc)
+    dependency_cache_makeavailable(mimalloc)
     foreach(_target mimalloc-static mimalloc)
       if(TARGET ${_target})
         target_compile_options(${_target} PRIVATE -include errno.h)

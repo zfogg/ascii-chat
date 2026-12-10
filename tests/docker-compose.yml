@@ -32,7 +32,7 @@ services:
       - ccache-data:/ccache
 
       # Dependency cache volume for FetchContent and musl builds
-      # CMakeLists.txt stores Docker dependencies under .deps-cache/docker/<arch>/
+      # Each distribution and target architecture gets its own cache tree.
       - ../.deps-cache/docker:/app/.deps-cache/docker
 
     # Some host security policies require ptrace for LeakSanitizer.
@@ -57,8 +57,6 @@ services:
 
     environment:
       - DOCKER_DEFAULT_PLATFORM=linux/amd64
-      # Architecture-specific deps cache (prevents cross-arch binary conflicts)
-      - DOCKER_OS=amd64
       # ccache configuration
       - CCACHE_DIR=/ccache
       - CCACHE_UMASK=002
@@ -114,8 +112,6 @@ services:
         ctest --test-dir build_docker --output-on-failure --parallel 0
 
     environment:
-      # Architecture-specific deps cache (prevents cross-arch binary conflicts)
-      - DOCKER_OS=${DOCKER_OS:-arm64}
       - CCACHE_DIR=/ccache
       - CCACHE_UMASK=002
       - CCACHE_HARDLINK=true

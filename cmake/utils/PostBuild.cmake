@@ -181,6 +181,39 @@ function(copy_windows_dlls TARGET_NAME)
 
     include(${CMAKE_SOURCE_DIR}/cmake/utils/CopyDLL.cmake)
 
+    # Cached source-built DLLs live in their child build directories instead of
+    # the application's bin directory. Stage imported shared targets after
+    # their build dependencies have produced them.
+    foreach(
+      _cached_runtime_target
+      IN
+      ITEMS
+      ctoon
+      asciichat-yyjson-cached
+      asciichat-libplatform-cached
+      asciichat-vterm
+      asciichat-rnp-cached
+      asciichat-rnp-json-c
+      asciichat-rnp-sexpp)
+      if(TARGET ${_cached_runtime_target})
+        get_target_property(_cached_runtime_imported ${_cached_runtime_target}
+                            IMPORTED)
+        get_target_property(_cached_runtime_type ${_cached_runtime_target} TYPE)
+        if(_cached_runtime_imported
+           AND _cached_runtime_type STREQUAL "SHARED_LIBRARY")
+          add_custom_command(
+            TARGET ${TARGET_NAME}
+            POST_BUILD
+            COMMAND
+              "${CMAKE_COMMAND}" -E copy_if_different
+              "$<TARGET_FILE:${_cached_runtime_target}>"
+              "$<TARGET_FILE_DIR:${TARGET_NAME}>"
+            COMMENT "Staging cached ${_cached_runtime_target} runtime"
+            VERBATIM)
+        endif()
+      endif()
+    endforeach()
+
     # Telemetry libraries are built outside the application's bin directory.
     foreach(_telemetry_target IN ITEMS gotel gotel_cxx otlp_c sequel)
       if(TARGET ${_telemetry_target})
@@ -224,8 +257,12 @@ function(copy_windows_dlls TARGET_NAME)
         if(TARGET ${_source_runtime_target})
           get_target_property(_source_runtime_type ${_source_runtime_target}
                               TYPE)
-          if(_source_runtime_type STREQUAL "SHARED_LIBRARY"
-             OR _source_runtime_type STREQUAL "EXECUTABLE")
+          get_target_property(_source_runtime_imported ${_source_runtime_target}
+                              IMPORTED)
+          if(
+            NOT _source_runtime_imported AND
+            (_source_runtime_type STREQUAL "SHARED_LIBRARY"
+              OR _source_runtime_type STREQUAL "EXECUTABLE"))
             add_custom_command(
               TARGET ${TARGET_NAME}
               POST_BUILD
@@ -307,7 +344,7 @@ function(copy_windows_dlls TARGET_NAME)
     # Stage FFmpeg separately only when it came from outside vcpkg. When
     # vcpkg supplied it, the active configuration's DLLs were included in
     # the complete runtime batch above.
-    if(DEFINED ASCIICHAT_DEPS_CACHE_DIR)
+    if(DEFINED DEPENDENCY_CACHE_DIR)
       # Copy the runtime matching the libraries selected at configure time.
       get_target_property(_ffmpeg_link_dirs asciichat-ffmpeg
                           INTERFACE_LINK_DIRECTORIES)

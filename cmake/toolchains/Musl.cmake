@@ -27,10 +27,10 @@ if(CMAKE_C_COMPILER MATCHES "(^|/)(gcc|g(cc)?-[0-9]+)$")
       CACHE FILEPATH "GCC musl C compiler" FORCE)
   set(CMAKE_CXX_COMPILER "${_asciichat_gxx}"
       CACHE FILEPATH "GCC C++ compiler" FORCE)
-  set(MUSL_GCC_RUNTIME_DIR "${ASCIICHAT_DEPS_CACHE_DIR}/alpine-gcc/usr/lib"
+  set(MUSL_GCC_RUNTIME_DIR "${DEPENDENCY_CACHE_DIR}/alpine-gcc/usr/lib"
       CACHE PATH "Cached Alpine GCC runtime libraries" FORCE)
   file(GLOB _asciichat_libstdcpp_roots LIST_DIRECTORIES true
-       "${ASCIICHAT_DEPS_CACHE_DIR}/alpine-libstdcxx/usr/include/c++/*")
+       "${DEPENDENCY_CACHE_DIR}/alpine-libstdcxx/usr/include/c++/*")
   list(SORT _asciichat_libstdcpp_roots)
   if(_asciichat_libstdcpp_roots)
     list(GET _asciichat_libstdcpp_roots 0 MUSL_LIBSTDCPP_INCLUDE_DIR)
@@ -134,10 +134,10 @@ list(
   CMAKE_FIND_ROOT_PATH
   "${MUSL_LIBDIR}"
   "${MUSL_INCLUDE_DIR}"
-  "${ASCIICHAT_DEPS_CACHE_DIR}"
-  "${ASCIICHAT_DEPS_CACHE_DIR}/installed"
-  "${ASCIICHAT_DEPS_CACHE_DIR}/build"
-  "${ASCIICHAT_DEPS_CACHE_DIR}/build/installed")
+  "${DEPENDENCY_CACHE_DIR}"
+  "${DEPENDENCY_CACHE_DIR}/installed"
+  "${DEPENDENCY_CACHE_DIR}/build"
+  "${DEPENDENCY_CACHE_DIR}/build/installed")
 set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
 set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
 set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
@@ -149,5 +149,5 @@ list(
   MUSL_INCLUDE_DIR
   MUSL_LIBDIR
   ASCIICHAT_MUSL_SYSROOT
-  ASCIICHAT_DEPS_CACHE_DIR
+  DEPENDENCY_CACHE_DIR
   KERNEL_HEADERS_DIR)

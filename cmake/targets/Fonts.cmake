@@ -23,15 +23,35 @@ file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/generated/data/fonts")
 set(MATRIX_FONT_URL
     "https://github.com/Rezmason/matrix/raw/master/assets/Matrix-Resurrected.ttf"
 )
-set(MATRIX_FONT_SRC "${CMAKE_BINARY_DIR}/fonts/Matrix-Resurrected.ttf")
+set(MATRIX_FONT_SRC
+    "${DEPENDENCY_CACHE_SRC_DIR}/matrix-resurrected/Matrix-Resurrected.ttf")
 set(MATRIX_FONT_GEN
     "${CMAKE_BINARY_DIR}/generated/data/fonts/matrix_resurrected.c")
 
-# Download font at configure time
-if(NOT EXISTS "${MATRIX_FONT_SRC}")
-  file(DOWNLOAD "${MATRIX_FONT_URL}" "${MATRIX_FONT_SRC}" SHOW_PROGRESS
-       TLS_VERIFY ON)
-endif()
+# Share the downloaded font between build directories and serialize population.
+function(asciichat_prepare_matrix_font)
+  get_filename_component(_font_dir "${MATRIX_FONT_SRC}" DIRECTORY)
+  file(MAKE_DIRECTORY "${_font_dir}")
+  file(LOCK "${_font_dir}/populate.lock" GUARD FUNCTION TIMEOUT 120)
+  if(NOT EXISTS "${MATRIX_FONT_SRC}")
+    file(
+      DOWNLOAD
+      "${MATRIX_FONT_URL}"
+      "${MATRIX_FONT_SRC}.tmp"
+      SHOW_PROGRESS
+      TLS_VERIFY
+      ON
+      STATUS
+      _font_download_status)
+    list(GET _font_download_status 0 _font_download_code)
+    if(NOT _font_download_code EQUAL 0)
+      message(
+        FATAL_ERROR "Matrix font download failed: ${_font_download_status}")
+    endif()
+    file(RENAME "${MATRIX_FONT_SRC}.tmp" "${MATRIX_FONT_SRC}")
+  endif()
+endfunction()
+asciichat_prepare_matrix_font()
 
 # Convert to C array at configure time (critical: must exist before WASM
 # configure)

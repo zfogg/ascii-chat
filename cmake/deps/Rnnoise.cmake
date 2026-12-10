@@ -5,10 +5,13 @@ include(ExternalProject)
 get_filename_component(
   _rnnoise_repo_root "${CMAKE_CURRENT_LIST_DIR}/../.."
   ABSOLUTE)
-set(ASCIICHAT_RNNOISE_SOURCE_DIR
-    "${_rnnoise_repo_root}/deps/ascii-chat-deps/rnnoise")
-set(ASCIICHAT_RNNOISE_BUILD_DIR "${CMAKE_BINARY_DIR}/rnnoise-build")
-set(ASCIICHAT_RNNOISE_INSTALL_DIR "${CMAKE_BINARY_DIR}/rnnoise-install")
+include("${_rnnoise_repo_root}/cmake/utils/CachedSource.cmake")
+asciichat_cached_source_copy(
+  ASCIICHAT_RNNOISE_SOURCE_DIR
+  "${_rnnoise_repo_root}/deps/ascii-chat-deps/rnnoise" rnnoise)
+set(ASCIICHAT_RNNOISE_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/rnnoise/build")
+set(ASCIICHAT_RNNOISE_INSTALL_DIR
+    "${DEPENDENCY_CACHE_BUILD_DIR}/rnnoise/install")
 
 # Reuse the centrally discovered shell.  Passing an undefined RNNOISE_SHELL
 # through ExternalProject otherwise produces an empty command on Windows.
@@ -26,76 +29,90 @@ file(MAKE_DIRECTORY "${ASCIICHAT_RNNOISE_INSTALL_DIR}/include")
 # directly there and for WASM; Unix/musl keeps the upstream autotools path
 # below.
 if(WIN32 OR EMSCRIPTEN)
-  if(CMAKE_C_COMPILER_ID STREQUAL "MSVC")
-    # RNNoise's upstream C sources use five C99 variable-length arrays.
-    # MSVC intentionally does not implement VLAs, so compile generated
-    # private copies with _alloca while leaving the vendored checkout
-    # untouched.  The allocation sizes and storage duration are identical
-    # to the original automatic arrays.
-    set(_asciichat_rnnoise_msvc_source_dir
-        "${CMAKE_CURRENT_BINARY_DIR}/rnnoise-msvc-src")
-    file(MAKE_DIRECTORY "${_asciichat_rnnoise_msvc_source_dir}")
-
-    foreach(_rnnoise_source_name IN ITEMS celt_lpc.c pitch.c)
-      file(READ "${ASCIICHAT_RNNOISE_SOURCE_DIR}/src/${_rnnoise_source_name}"
-           _rnnoise_source_contents)
-      string(PREPEND _rnnoise_source_contents "#include <malloc.h>\n")
+  # Keep RNNoise's independent Ninja graph in the shared cache. Parent build
+  # trees invoke it under a lock; an unchanged child graph performs no work.
+  set(_rnnoise_project "${CMAKE_CURRENT_LIST_DIR}/rnnoise")
+  file(SHA256 "${_rnnoise_project}/CMakeLists.txt" _rnnoise_project_hash)
+  set(_rnnoise_identity
+      "${_rnnoise_project_hash}|${ASCIICHAT_RNNOISE_SOURCE_DIR}|${CMAKE_GENERATOR}|${CMAKE_GENERATOR_PLATFORM}|${CMAKE_GENERATOR_TOOLSET}|${CMAKE_SYSTEM_NAME}|${CMAKE_SYSTEM_PROCESSOR}|${CMAKE_C_COMPILER}|${CMAKE_C_COMPILER_VERSION}|${CMAKE_C_COMPILER_TARGET}|${CMAKE_TOOLCHAIN_FILE}|${CMAKE_SYSROOT}|${CMAKE_BUILD_TYPE}|${CMAKE_C_STANDARD}|${CMAKE_C_FLAGS}|${CMAKE_C_FLAGS_DEBUG}|${CMAKE_C_FLAGS_RELEASE}|${CMAKE_MSVC_RUNTIME_LIBRARY}|${CMAKE_POSITION_INDEPENDENT_CODE}|${CMAKE_C_FLAGS_RELWITHDEBINFO}|${CMAKE_C_FLAGS_MINSIZEREL}|${VCPKG_TARGET_TRIPLET}|${VCPKG_HOST_TRIPLET}|${ASCIICHAT_ENABLE_SANITIZERS}"
+  )
+  string(SHA256 _rnnoise_identity "${_rnnoise_identity}")
+  string(SUBSTRING "${_rnnoise_identity}" 0 16 _rnnoise_identity)
+  set(_rnnoise_cache
+      "${DEPENDENCY_CACHE_BUILD_DIR}/rnnoise/${_rnnoise_identity}")
+  set(_rnnoise_binary "${_rnnoise_cache}/build")
+  set(_rnnoise_archive
+      "${_rnnoise_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}rnnoise${CMAKE_STATIC_LIBRARY_SUFFIX}"
+  )
+  file(MAKE_DIRECTORY "${_rnnoise_cache}")
+  set(_rnnoise_initial_cache "${_rnnoise_cache}/initial.cmake")
+  set(_rnnoise_cache_text "")
+  foreach(
+    _variable
+    IN
+    ITEMS
+    CMAKE_C_COMPILER
+    CMAKE_C_COMPILER_TARGET
+    CMAKE_TOOLCHAIN_FILE
+    CMAKE_SYSROOT
+    CMAKE_BUILD_TYPE
+    CMAKE_C_STANDARD
+    CMAKE_C_FLAGS
+    CMAKE_C_FLAGS_DEBUG
+    CMAKE_C_FLAGS_RELEASE
+    CMAKE_C_FLAGS_RELWITHDEBINFO
+    CMAKE_C_FLAGS_MINSIZEREL
+    CMAKE_MSVC_RUNTIME_LIBRARY
+    CMAKE_POSITION_INDEPENDENT_CODE
+    CMAKE_MAKE_PROGRAM
+    DEPENDENCY_CACHE_ROOT
+    VCPKG_TARGET_TRIPLET
+    VCPKG_HOST_TRIPLET
+    ASCIICHAT_ENABLE_SANITIZERS)
+    if(DEFINED ${_variable} AND NOT "${${_variable}}" STREQUAL "")
       string(
-        REPLACE "opus_val16 xx[n];"
-        "opus_val16 *xx = (opus_val16 *)_alloca((size_t)n * sizeof(*xx));"
-        _rnnoise_source_contents "${_rnnoise_source_contents}")
-      string(
-        REPLACE "opus_val16 x_lp4[len>>2];"
-        "opus_val16 *x_lp4 = (opus_val16 *)_alloca((size_t)(len >> 2) * sizeof(*x_lp4));"
-        _rnnoise_source_contents "${_rnnoise_source_contents}")
-      string(
-        REPLACE "opus_val16 y_lp4[lag>>2];"
-        "opus_val16 *y_lp4 = (opus_val16 *)_alloca((size_t)(lag >> 2) * sizeof(*y_lp4));"
-        _rnnoise_source_contents "${_rnnoise_source_contents}")
-      string(
-        REPLACE "opus_val32 xcorr[max_pitch>>1];"
-        "opus_val32 *xcorr = (opus_val32 *)_alloca((size_t)(max_pitch >> 1) * sizeof(*xcorr));"
-        _rnnoise_source_contents "${_rnnoise_source_contents}")
-      string(
-        REPLACE "opus_val32 yy_lookup[maxperiod+1];"
-        "opus_val32 *yy_lookup = (opus_val32 *)_alloca((size_t)(maxperiod + 1) * sizeof(*yy_lookup));"
-        _rnnoise_source_contents "${_rnnoise_source_contents}")
-      file(WRITE "${_asciichat_rnnoise_msvc_source_dir}/${_rnnoise_source_name}"
-           "${_rnnoise_source_contents}")
-      list(APPEND _asciichat_rnnoise_msvc_sources
-           "${_asciichat_rnnoise_msvc_source_dir}/${_rnnoise_source_name}")
-    endforeach()
+        APPEND _rnnoise_cache_text
+        "set(${_variable} [==[${${_variable}}]==] CACHE STRING \"\" FORCE)\n")
+    endif()
+  endforeach()
+  string(
+    APPEND _rnnoise_cache_text
+    "set(RNNOISE_SOURCE_DIR [==[${ASCIICHAT_RNNOISE_SOURCE_DIR}]==] CACHE PATH \"\" FORCE)\n"
+    "set(RNNOISE_PATCHED_SOURCE_DIR [==[${DEPENDENCY_CACHE_SRC_DIR}/rnnoise/${_rnnoise_identity}]==] CACHE PATH \"\" FORCE)\n"
+  )
+  if(EXISTS "${_rnnoise_initial_cache}")
+    file(READ "${_rnnoise_initial_cache}" _rnnoise_cached_text)
+  else()
+    set(_rnnoise_cached_text "")
   endif()
-
-  set(_asciichat_rnnoise_sources
-      "${ASCIICHAT_RNNOISE_SOURCE_DIR}/src/celt_lpc.c"
-      "${ASCIICHAT_RNNOISE_SOURCE_DIR}/src/denoise.c"
-      "${ASCIICHAT_RNNOISE_SOURCE_DIR}/src/kiss_fft.c"
-      "${ASCIICHAT_RNNOISE_SOURCE_DIR}/src/pitch.c"
-      "${ASCIICHAT_RNNOISE_SOURCE_DIR}/src/rnn.c"
-      "${ASCIICHAT_RNNOISE_SOURCE_DIR}/src/rnn_data.c"
-      "${ASCIICHAT_RNNOISE_SOURCE_DIR}/src/rnn_reader.c")
-  if(_asciichat_rnnoise_msvc_sources)
-    list(
-      REMOVE_ITEM _asciichat_rnnoise_sources
-      "${ASCIICHAT_RNNOISE_SOURCE_DIR}/src/celt_lpc.c"
-      "${ASCIICHAT_RNNOISE_SOURCE_DIR}/src/pitch.c")
-    list(APPEND _asciichat_rnnoise_sources ${_asciichat_rnnoise_msvc_sources})
+  if(NOT _rnnoise_cache_text STREQUAL _rnnoise_cached_text)
+    file(WRITE "${_rnnoise_initial_cache}" "${_rnnoise_cache_text}")
   endif()
-  add_library(asciichat-rnnoise STATIC ${_asciichat_rnnoise_sources})
-  target_include_directories(
+  add_custom_target(
+    asciichat-rnnoise-build
+    COMMAND
+      "${CMAKE_COMMAND}"
+      "-DCACHED_DEPENDENCY_SOURCE=${_rnnoise_project}"
+      "-DCACHED_DEPENDENCY_BUILD=${_rnnoise_binary}"
+      "-DCACHED_DEPENDENCY_GENERATOR=${CMAKE_GENERATOR}"
+      "-DCACHED_DEPENDENCY_GENERATOR_PLATFORM=${CMAKE_GENERATOR_PLATFORM}"
+      "-DCACHED_DEPENDENCY_GENERATOR_TOOLSET=${CMAKE_GENERATOR_TOOLSET}"
+      "-DCACHED_DEPENDENCY_INIT=${_rnnoise_initial_cache}"
+      "-DCACHED_DEPENDENCY_TARGET=rnnoise"
+      "-DCACHED_DEPENDENCY_CONFIG=${CMAKE_BUILD_TYPE}"
+      -P
+      "${_rnnoise_repo_root}/cmake/utils/BuildCachedDependency.cmake"
+    BYPRODUCTS "${_rnnoise_archive}"
+    COMMENT "Checking cached RNNoise build"
+    VERBATIM)
+  add_library(asciichat-rnnoise STATIC IMPORTED GLOBAL)
+  set_target_properties(
     asciichat-rnnoise
-    PUBLIC
-      "${ASCIICHAT_RNNOISE_SOURCE_DIR}/include"
-      "${ASCIICHAT_RNNOISE_SOURCE_DIR}/src")
-  target_compile_definitions(
-    asciichat-rnnoise
-    PRIVATE RNNOISE_BUILD M_PI=3.14159265358979323846)
-  add_custom_target(asciichat-rnnoise-build)
-  add_dependencies(asciichat-rnnoise-build asciichat-rnnoise)
-  unset(_asciichat_rnnoise_sources)
-  unset(_asciichat_rnnoise_msvc_sources)
-  unset(_asciichat_rnnoise_msvc_source_dir)
+    PROPERTIES
+      IMPORTED_LOCATION "${_rnnoise_archive}" INTERFACE_INCLUDE_DIRECTORIES
+      "${ASCIICHAT_RNNOISE_SOURCE_DIR}/include;${ASCIICHAT_RNNOISE_SOURCE_DIR}/src"
+  )
+  add_dependencies(asciichat-rnnoise asciichat-rnnoise-build)
   return()
 endif()
 
@@ -162,6 +179,8 @@ externalproject_add(
   asciichat-rnnoise-build
   SOURCE_DIR "${ASCIICHAT_RNNOISE_SOURCE_DIR}"
   BINARY_DIR "${ASCIICHAT_RNNOISE_BUILD_DIR}"
+  PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/rnnoise/project"
+  STAMP_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/rnnoise/stamps"
   CONFIGURE_COMMAND
     "${CMAKE_COMMAND}"
     -DRNNOISE_SOURCE_DIR=${ASCIICHAT_RNNOISE_SOURCE_DIR}

@@ -15,17 +15,48 @@ if(EMSCRIPTEN)
     COMMAND "${CMAKE_C_COMPILER}" -sUSE_ICU=1 --cflags OUTPUT_QUIET
     COMMAND_ERROR_IS_FATAL ANY)
   get_filename_component(_icu_emscripten_dir "${CMAKE_C_COMPILER}" DIRECTORY)
-  set(_icu_data_c "${CMAKE_BINARY_DIR}/generated/icu_idna_data.c")
+  execute_process(
+    COMMAND
+      "${Python3_EXECUTABLE}" -c
+      "import sys; sys.path.insert(0, sys.argv[1]); from tools import config; print(config.PORTS)"
+      "${_icu_emscripten_dir}"
+    OUTPUT_VARIABLE _icu_ports OUTPUT_STRIP_TRAILING_WHITESPACE
+    COMMAND_ERROR_IS_FATAL ANY)
+  file(GLOB _icu_packages "${_icu_ports}/icu/icu/source/data/in/icudt*l.dat")
+  list(LENGTH _icu_packages _icu_package_count)
+  if(NOT _icu_package_count EQUAL 1)
+    message(
+      FATAL_ERROR "Expected one Emscripten ICU data package in ${_icu_ports}")
+  endif()
+  list(GET _icu_packages 0 _icu_package)
+  file(SHA256 "${_icu_package}" _icu_package_hash)
+  file(SHA256 "${CMAKE_CURRENT_LIST_DIR}/../scripts/icu_idna_data.py"
+       _icu_generator_hash)
+  string(
+    SHA256 _icu_data_identity "${_icu_package_hash}|${_icu_generator_hash}")
+  string(SUBSTRING "${_icu_data_identity}" 0 20 _icu_data_identity)
+  set(_icu_data_source "${DEPENDENCY_CACHE_SRC_DIR}/icu/${_icu_data_identity}")
+  file(MAKE_DIRECTORY "${_icu_data_source}")
+  set(_icu_data_c "${_icu_data_source}/icu_idna_data.c")
+  file(LOCK "${_icu_data_source}/.idna.lock" GUARD PROCESS TIMEOUT 300)
   execute_process(
     COMMAND
       "${Python3_EXECUTABLE}"
       "${CMAKE_CURRENT_LIST_DIR}/../scripts/icu_idna_data.py" --emscripten
       "${_icu_emscripten_dir}" --output "${_icu_data_c}"
     COMMAND_ERROR_IS_FATAL ANY)
-  add_library(asciichat-icu-data OBJECT "${_icu_data_c}")
-  target_link_libraries(
-    asciichat-icu
-    INTERFACE $<TARGET_OBJECTS:asciichat-icu-data>)
+  file(LOCK "${_icu_data_source}/.idna.lock" RELEASE)
+  include("${CMAKE_CURRENT_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+  asciichat_cached_child_library(
+    icu
+    "${CMAKE_CURRENT_LIST_DIR}/icu-data"
+    "${_icu_data_source}"
+    ICU_DATA_SOURCE_DIR
+    icu-data
+    asciichat-icu-data
+    icu-idna-data
+    _icu_data_child_binary)
+  target_link_libraries(asciichat-icu INTERFACE asciichat-icu-data)
   target_compile_options(asciichat-icu INTERFACE -sUSE_ICU=1)
   target_link_options(asciichat-icu INTERFACE -sUSE_ICU=1)
 elseif(USE_MUSL OR PLATFORM_IOS)
@@ -34,15 +65,8 @@ elseif(USE_MUSL OR PLATFORM_IOS)
   include(${CMAKE_CURRENT_LIST_DIR}/../utils/HostTools.cmake)
   find_program(_icu_make NAMES gmake make REQUIRED)
   asciichat_host_toolchain(_icu_host_cc _icu_host_cxx _icu_host_cache)
-  if(USE_MUSL)
-    # The musl C++ include contract changed from -idirafter to strict
-    # libc++/musl isolation; keep that configure state separate from the
-    # older host-contaminated cache.
-    set(_icu_cache "${ASCIICHAT_DEPS_CACHE_DIR}/build/icu-musl-v4")
-  else()
-    set(_icu_cache "${ASCIICHAT_DEPS_CACHE_DIR}/build/icu")
-  endif()
-  set(_icu_source "${_icu_cache}/source")
+  set(_icu_cache "${DEPENDENCY_CACHE_BUILD_DIR}/icu")
+  set(_icu_source "${DEPENDENCY_CACHE_SRC_DIR}/icu")
   set(_icu_host_build "${_icu_cache}/host-build")
   set(_icu_prefix "${_icu_cache}/installed")
   set(_icu_options

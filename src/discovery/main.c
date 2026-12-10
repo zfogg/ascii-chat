@@ -65,6 +65,7 @@
 #include <ascii-chat/network/acip/client.h>
 #include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/packet/parsing.h>
+#include <ascii-chat/network/webrtc/webrtc.h>
 #include <ascii-chat/otel.h>
 #include <ascii-chat/tui/splash.h>
 #include <ascii-chat/video/h265/encoder.h>
@@ -168,6 +169,7 @@ typedef struct {
 
 static void *discovery_host_audio_capture(void *user_data) {
   discovery_host_audio_capture_t *capture = user_data;
+  bool reported_audio = false;
   float samples[(OPUS_FRAME_SAMPLES * AUDIO_CHANNELS)];
   while (atomic_load_bool(&capture->running) && !should_exit()) {
     size_t count = session_audio_read_captured(
@@ -180,6 +182,10 @@ static void *discovery_host_audio_capture(void *user_data) {
         capture->host, capture->participant_id, samples, count);
     if (capture->result != ASCIICHAT_OK)
       break;
+    if (!reported_audio) {
+      log_info("Discovery captured host audio");
+      reported_audio = true;
+    }
   }
   atomic_store_bool(&capture->running, false);
   return NULL;
@@ -201,6 +207,7 @@ static void discovery_host_audio_join(discovery_host_audio_capture_t *capture) {
 
 static void *discovery_audio_send_thread(void *user_data) {
   discovery_video_receiver_t *ctx = user_data;
+  bool reported_audio = false;
   float samples[(OPUS_FRAME_SAMPLES * AUDIO_CHANNELS)];
   uint8_t encoded[CLIENT_AUDIO_PIPELINE_MAX_OPUS_PACKET];
   while (atomic_load_bool(&ctx->running) && !should_exit()) {
@@ -228,6 +235,10 @@ static void *discovery_audio_send_thread(void *user_data) {
                asciichat_error_format(NULL, result));
       atomic_store_bool(&ctx->running, false);
       break;
+    }
+    if (!reported_audio) {
+      log_info("Discovery sent Opus audio");
+      reported_audio = true;
     }
   }
   return NULL;
@@ -1236,6 +1247,9 @@ int discovery_main(void) {
   }
 
   acip_websocket_runtime_destroy(&websocket_runtime);
+  // Peer connections and their workers are gone; release libdatachannel's
+  // process-wide worker pool before reporting leaks.
+  webrtc_destroy();
   splash_clear_discovery_session();
   char discovery_error[sizeof(ui.error)];
   mutex_lock(&ui.mutex);
