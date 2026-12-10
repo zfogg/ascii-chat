@@ -361,14 +361,16 @@ run(
   proto/v3.0.0
   -m
   "ACIP 3.0.0")
-run("${CMAKE_COMMAND}" -S "${fixture}" -B "${ref_build}")
-run("${CMAKE_COMMAND}" --build "${ref_build}" --target generate_version)
+check_recache(protocol)
 file(READ "${ref_build}/generated/ascii-chat/version.h" ref_header)
 if(NOT ref_header MATCHES "#define PROTOCOL_VERSION_MAJOR 3\n"
    OR NOT ref_header MATCHES "#define PROTOCOL_VERSION_MINOR 0\n"
 )
   message(FATAL_ERROR "The new protocol tag did not take effect")
 endif()
+run("${GIT_EXECUTABLE}" tag -d proto/v3.0.0)
+check_build("protocol\n")
+
 # Tag families expire independently even when HEAD stays fixed.
 run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag lib/v0.12.0)
 check_recache(library)

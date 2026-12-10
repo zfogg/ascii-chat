@@ -56,6 +56,7 @@ def test_upnp_gateway_variants(c_compiler, variant, defines):
             "-Wall",
             "-Wextra",
             "-Werror",
+            "-DBUILDING_STATIC_LIB",
             *coverage_flags(),
             "-I",
             str(out),
