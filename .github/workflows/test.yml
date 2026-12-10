@@ -845,6 +845,12 @@ jobs:
       - name: Verify detector and run ASan checks
         if: matrix.detector == 'asan'
         run: |
+          library_dirs=$(find "$PWD/.cmake-cache" -type f \( \
+            -name 'libwebsockets.so.*' -o -name 'libyyjson.so.*' -o \
+            -name 'libctoon.so' -o -name 'libctoon.so.*' \
+          \) -printf '%h\n' | sort -u | paste -sd: -)
+          test -n "$library_dirs"
+          export LD_LIBRARY_PATH="$library_dirs:${LD_LIBRARY_PATH:-}"
           bash .github/scripts/check-memory.sh "${{ matrix.detector }}" \
             "$PWD/build-memory-${{ matrix.detector }}/bin/ascii-chat" "$PWD/memory-logs"
 

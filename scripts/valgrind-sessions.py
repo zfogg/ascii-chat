@@ -172,8 +172,10 @@ class Session:
         try:
             if self.terminal.process.isalive():
                 self.terminal.write("q")
-            deadline = time.monotonic() + 90
-            fallback = time.monotonic() + 10
+            # Slow CI runners can spend over a minute draining rendering and
+            # capture threads under Memcheck before the final leak check.
+            deadline = time.monotonic() + 240
+            fallback = time.monotonic() + 30
             signaled = False
             while self.terminal.process.isalive() and time.monotonic() < deadline:
                 self.terminal.pump(0.1)
