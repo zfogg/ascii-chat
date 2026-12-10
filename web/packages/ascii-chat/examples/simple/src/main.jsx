@@ -9,6 +9,11 @@ import {
   TextRenderer,
 } from "ascii-chat";
 import { AsciiChatSettingsModal } from "ascii-chat/react";
+import {
+  configureFaceFollow,
+  disposeFaceFollow,
+  drawFaceFollow,
+} from "ascii-chat/capture/faceFollow";
 import "ascii-chat/modals.css";
 import rendererUrl from "ascii-chat/renderer.js?url";
 import rendererWasm from "ascii-chat/renderer.wasm?url";
@@ -51,6 +56,7 @@ function App() {
   const [snapshot, setSnapshot] = useState("");
   const output = useRef(null);
   const rendererRef = useRef(null);
+  const captureRef = useRef(null);
   const capabilities = useVideoCodecs(source?.video.videoWidth, source?.video.videoHeight, 30);
   const settings = {
     ...uiSettings,
@@ -96,6 +102,21 @@ function App() {
     if (!source) return;
     let active = true;
     let renderer, encoder, decoder, handle;
+    const canvas = document.createElement("canvas");
+    canvas.width = source.video.videoWidth;
+    canvas.height = source.video.videoHeight;
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    if (!context) {
+      setError("Video capture requires a 2D canvas");
+      return;
+    }
+    configureFaceFollow(canvas, { faceFollow: !!settings.face_follow });
+    const capture = () => {
+      drawFaceFollow(context, source.video, canvas);
+      const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+      return { pixels: data, width: canvas.width, height: canvas.height };
+    };
+    captureRef.current = capture;
     const fail = (error) => {
       if (active) setError(String(error));
     };
@@ -137,13 +158,16 @@ function App() {
             );
             output.current.dataset.visualization = uiSettings.waveform ? "waveform" : "fft";
           } else if (encoder) {
-            const frame = source.frame();
+            capture();
+            const frame = new VideoFrame(canvas, {
+              timestamp: Math.round(performance.now() * 1000),
+            });
             try {
               encoder.encode(frame);
             } finally {
               frame.close();
             }
-          } else draw(source.pixels());
+          } else draw(capture());
         } catch (error) {
           fail(error);
         }
@@ -155,6 +179,8 @@ function App() {
       cancelAnimationFrame(handle);
       encoder?.destroy();
       decoder?.destroy();
+      if (captureRef.current === capture) captureRef.current = null;
+      disposeFaceFollow(canvas);
       if (rendererRef.current === renderer) rendererRef.current = null;
       renderer?.dispose();
     };
@@ -168,7 +194,8 @@ function App() {
         setSnapshot(rendererRef.current.renderAudio(settings.width, settings.height, "microphone"));
         return;
       }
-      const { pixels, width, height } = source.pixels();
+      if (!captureRef.current) throw new Error("Capture is not ready");
+      const { pixels, width, height } = captureRef.current();
       setSnapshot(await renderAscii(pixels, width, height, { init, options: settings }));
     } catch (error) {
       setError(String(error));
@@ -184,7 +211,6 @@ function App() {
         onClose={() => setSettingsOpen(false)}
         config={uiSettings}
         mode={2}
-        showFaceFollow={false}
         onChange={setUiSettings}
       />
       <button onClick={() => start({ kind: "camera" })}>Webcam</button>

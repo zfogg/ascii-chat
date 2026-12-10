@@ -63,7 +63,6 @@ export interface AsciiChatSettingsModalFieldsProps {
     followsMaximum: boolean;
   };
   separateCameraFps?: boolean;
-  showFaceFollow?: boolean;
 }
 
 function SettingRow({
@@ -104,7 +103,6 @@ export function AsciiChatSettingsModalFields({
   onContentFitChange,
   cameraFps,
   separateCameraFps = false,
-  showFaceFollow = true,
   getOptionHelp = () => undefined,
 }: AsciiChatSettingsModalFieldsProps) {
   const paletteInputId = useId();
@@ -361,13 +359,12 @@ export function AsciiChatSettingsModalFields({
             )}
         </SettingSection>
         <SettingSection title="Framing & stability">
-          {showFaceFollow &&
-            toggle(
-              "Face follow",
-              "Automatically zoom and pan to keep your face in view.",
-              !!config.faceFollow,
-              () => updateConfig({ faceFollow: !config.faceFollow }),
-            )}
+          {toggle(
+            "Face follow",
+            "Automatically zoom and pan to keep your face in view.",
+            !!config.faceFollow,
+            () => updateConfig({ faceFollow: !config.faceFollow }),
+          )}
           {toggle(
             "Reduce flicker",
             audioVisualizationSelected
