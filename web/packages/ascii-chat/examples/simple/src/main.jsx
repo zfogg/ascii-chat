@@ -86,10 +86,16 @@ function App() {
       if (codec !== "raw") {
         decoder = new AnnexBVideoDecoder(draw, fail);
         encoder = new VideoUploadEncoder((chunk) => decoder.decode(codec, chunk), codec);
-        await encoder.initialize(source.video.videoWidth, source.video.videoHeight, 30);
+        await encoder.initialize(source.video.videoWidth, source.video.videoHeight, uiSettings.targetFps);
       }
-      function tick() {
-        if (!active || source.video.ended || source.video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
+      let lastFrame = 0;
+      function tick(time = performance.now()) {
+        if (!active || source.video.ended) return;
+        handle = requestAnimationFrame(tick);
+        if (
+          source.video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || time - lastFrame < 1000 / uiSettings.targetFps
+        ) return;
+        lastFrame = time;
         try {
           if (encoder) {
             const frame = source.frame();
@@ -99,7 +105,6 @@ function App() {
               frame.close();
             }
           } else draw(source.pixels());
-          handle = requestAnimationFrame(tick);
         } catch (error) {
           fail(error);
         }
