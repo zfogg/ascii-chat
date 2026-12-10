@@ -49,7 +49,8 @@ static void cleanup_test_db(const char *path) {
  */
 // Use verbose logging with debug level enabled and stdout/stderr not disabled
 
-TEST_CASE("acds_ip_privacy/password_protected_reveals_ip", "[acds_ip_privacy] [integration]") {
+TEST_CASE("acds_ip_privacy/password_protected_reveals_ip",
+          "[acds_ip_privacy] [integration]") {
   char db_path[256];
   get_temp_db_path(db_path, sizeof(db_path), "passwd_reveal");
 
@@ -68,12 +69,15 @@ TEST_CASE("acds_ip_privacy/password_protected_reveals_ip", "[acds_ip_privacy] [i
   create_req.max_participants = 4;
   create_req.has_password = 1;
   create_req.expose_ip_publicly = 0; // No explicit opt-in
-  SAFE_STRNCPY(create_req.server_address, "192.168.1.100", sizeof(create_req.server_address));
+  SAFE_STRNCPY(create_req.server_address, "192.168.1.100",
+               sizeof(create_req.server_address));
   create_req.server_port = 27224;
 
   // Hash password "test-password-123" using Argon2id
   const char *password = "test-password-123";
-  int hash_result = crypto_pwhash_str((char *)create_req.password_hash, password, strlen(password), crypto_pwhash_OPSLIMIT_INTERACTIVE, crypto_pwhash_MEMLIMIT_INTERACTIVE);
+  int hash_result = crypto_pwhash_str(
+      (char *)create_req.password_hash, password, strlen(password),
+      crypto_pwhash_OPSLIMIT_INTERACTIVE, crypto_pwhash_MEMLIMIT_INTERACTIVE);
   REQUIRE((hash_result) == (0));
 
   acip_session_created_t create_resp;
@@ -84,9 +88,11 @@ TEST_CASE("acds_ip_privacy/password_protected_reveals_ip", "[acds_ip_privacy] [i
   acip_session_join_t join_req;
   memset(&join_req, 0, sizeof(join_req));
   join_req.session_string_len = (uint8_t)strlen(create_resp.session_string);
-  SAFE_STRNCPY(join_req.session_string, create_resp.session_string, sizeof(join_req.session_string));
+  SAFE_STRNCPY(join_req.session_string, create_resp.session_string,
+               sizeof(join_req.session_string));
   join_req.has_password = 1;
-  SAFE_STRNCPY(join_req.password, "test-password-123", sizeof(join_req.password));
+  SAFE_STRNCPY(join_req.password, "test-password-123",
+               sizeof(join_req.password));
 
   acip_session_joined_t join_resp;
   result = database_session_join(db, &join_req, &config, &join_resp);
@@ -105,7 +111,8 @@ TEST_CASE("acds_ip_privacy/password_protected_reveals_ip", "[acds_ip_privacy] [i
 /**
  * @brief Test that IP is withheld for session without password or opt-in
  */
-TEST_CASE("acds_ip_privacy/no_password_no_optin_withholds_ip", "[acds_ip_privacy] [integration]") {
+TEST_CASE("acds_ip_privacy/no_password_no_optin_withholds_ip",
+          "[acds_ip_privacy] [integration]") {
   char db_path[256];
   get_temp_db_path(db_path, sizeof(db_path), "no_passwd");
 
@@ -124,7 +131,8 @@ TEST_CASE("acds_ip_privacy/no_password_no_optin_withholds_ip", "[acds_ip_privacy
   create_req.max_participants = 4;
   create_req.has_password = 0;       // No password
   create_req.expose_ip_publicly = 0; // No explicit opt-in
-  SAFE_STRNCPY(create_req.server_address, "192.168.1.100", sizeof(create_req.server_address));
+  SAFE_STRNCPY(create_req.server_address, "192.168.1.100",
+               sizeof(create_req.server_address));
   create_req.server_port = 27224;
 
   acip_session_created_t create_resp;
@@ -135,7 +143,8 @@ TEST_CASE("acds_ip_privacy/no_password_no_optin_withholds_ip", "[acds_ip_privacy
   acip_session_join_t join_req;
   memset(&join_req, 0, sizeof(join_req));
   join_req.session_string_len = (uint8_t)strlen(create_resp.session_string);
-  SAFE_STRNCPY(join_req.session_string, create_resp.session_string, sizeof(join_req.session_string));
+  SAFE_STRNCPY(join_req.session_string, create_resp.session_string,
+               sizeof(join_req.session_string));
   join_req.has_password = 0;
 
   acip_session_joined_t join_resp;
@@ -156,7 +165,8 @@ TEST_CASE("acds_ip_privacy/no_password_no_optin_withholds_ip", "[acds_ip_privacy
  * @brief Test that IP is revealed for session with explicit expose_ip_publicly
  * opt-in
  */
-TEST_CASE("acds_ip_privacy/explicit_optin_reveals_ip", "[acds_ip_privacy] [integration]") {
+TEST_CASE("acds_ip_privacy/explicit_optin_reveals_ip",
+          "[acds_ip_privacy] [integration]") {
   char db_path[256];
   get_temp_db_path(db_path, sizeof(db_path), "optin");
 
@@ -175,7 +185,8 @@ TEST_CASE("acds_ip_privacy/explicit_optin_reveals_ip", "[acds_ip_privacy] [integ
   create_req.max_participants = 4;
   create_req.has_password = 0;       // No password
   create_req.expose_ip_publicly = 1; // Explicit opt-in
-  SAFE_STRNCPY(create_req.server_address, "203.0.113.42", sizeof(create_req.server_address));
+  SAFE_STRNCPY(create_req.server_address, "203.0.113.42",
+               sizeof(create_req.server_address));
   create_req.server_port = 8080;
 
   acip_session_created_t create_resp;
@@ -186,7 +197,8 @@ TEST_CASE("acds_ip_privacy/explicit_optin_reveals_ip", "[acds_ip_privacy] [integ
   acip_session_join_t join_req;
   memset(&join_req, 0, sizeof(join_req));
   join_req.session_string_len = (uint8_t)strlen(create_resp.session_string);
-  SAFE_STRNCPY(join_req.session_string, create_resp.session_string, sizeof(join_req.session_string));
+  SAFE_STRNCPY(join_req.session_string, create_resp.session_string,
+               sizeof(join_req.session_string));
   join_req.has_password = 0;
 
   acip_session_joined_t join_resp;
@@ -207,7 +219,8 @@ TEST_CASE("acds_ip_privacy/explicit_optin_reveals_ip", "[acds_ip_privacy] [integ
  * @brief Test that IP is withheld for password-protected session with WRONG
  * password
  */
-TEST_CASE("acds_ip_privacy/wrong_password_withholds_ip", "[acds_ip_privacy] [integration]") {
+TEST_CASE("acds_ip_privacy/wrong_password_withholds_ip",
+          "[acds_ip_privacy] [integration]") {
   char db_path[256];
   get_temp_db_path(db_path, sizeof(db_path), "wrong_passwd");
 
@@ -226,12 +239,15 @@ TEST_CASE("acds_ip_privacy/wrong_password_withholds_ip", "[acds_ip_privacy] [int
   create_req.max_participants = 4;
   create_req.has_password = 1;
   create_req.expose_ip_publicly = 0;
-  SAFE_STRNCPY(create_req.server_address, "192.168.1.100", sizeof(create_req.server_address));
+  SAFE_STRNCPY(create_req.server_address, "192.168.1.100",
+               sizeof(create_req.server_address));
   create_req.server_port = 27224;
 
   // Hash the correct password
   const char *password = "test-password-123";
-  int hash_result = crypto_pwhash_str((char *)create_req.password_hash, password, strlen(password), crypto_pwhash_OPSLIMIT_INTERACTIVE, crypto_pwhash_MEMLIMIT_INTERACTIVE);
+  int hash_result = crypto_pwhash_str(
+      (char *)create_req.password_hash, password, strlen(password),
+      crypto_pwhash_OPSLIMIT_INTERACTIVE, crypto_pwhash_MEMLIMIT_INTERACTIVE);
   REQUIRE((hash_result) == (0));
 
   acip_session_created_t create_resp;
@@ -242,9 +258,11 @@ TEST_CASE("acds_ip_privacy/wrong_password_withholds_ip", "[acds_ip_privacy] [int
   acip_session_join_t join_req;
   memset(&join_req, 0, sizeof(join_req));
   join_req.session_string_len = (uint8_t)strlen(create_resp.session_string);
-  SAFE_STRNCPY(join_req.session_string, create_resp.session_string, sizeof(join_req.session_string));
+  SAFE_STRNCPY(join_req.session_string, create_resp.session_string,
+               sizeof(join_req.session_string));
   join_req.has_password = 1;
-  SAFE_STRNCPY(join_req.password, "wrong-password-456", sizeof(join_req.password));
+  SAFE_STRNCPY(join_req.password, "wrong-password-456",
+               sizeof(join_req.password));
 
   acip_session_joined_t join_resp;
   result = database_session_join(db, &join_req, &config, &join_resp);
@@ -262,7 +280,8 @@ TEST_CASE("acds_ip_privacy/wrong_password_withholds_ip", "[acds_ip_privacy] [int
 /**
  * @brief Test that WebRTC sessions follow the same IP privacy rules
  */
-TEST_CASE("acds_ip_privacy/webrtc_session_ip_privacy", "[acds_ip_privacy] [integration]") {
+TEST_CASE("acds_ip_privacy/webrtc_session_ip_privacy",
+          "[acds_ip_privacy] [integration]") {
   char db_path[256];
   get_temp_db_path(db_path, sizeof(db_path), "webrtc");
 
@@ -272,7 +291,8 @@ TEST_CASE("acds_ip_privacy/webrtc_session_ip_privacy", "[acds_ip_privacy] [integ
 
   acds_config_t config;
   memset(&config, 0, sizeof(config));
-  SAFE_STRNCPY(config.turn_secret, "privacy-test-turn-secret", sizeof(config.turn_secret));
+  SAFE_STRNCPY(config.turn_secret, "privacy-test-turn-secret",
+               sizeof(config.turn_secret));
 
   // Create WebRTC session WITHOUT password and WITHOUT expose_ip_publicly
   acip_session_create_t create_req;
@@ -282,7 +302,8 @@ TEST_CASE("acds_ip_privacy/webrtc_session_ip_privacy", "[acds_ip_privacy] [integ
   create_req.max_participants = 4;
   create_req.has_password = 0;
   create_req.expose_ip_publicly = 0;
-  SAFE_STRNCPY(create_req.server_address, "192.168.1.100", sizeof(create_req.server_address));
+  SAFE_STRNCPY(create_req.server_address, "192.168.1.100",
+               sizeof(create_req.server_address));
   create_req.server_port = 27224;
 
   acip_session_created_t create_resp;
@@ -293,7 +314,8 @@ TEST_CASE("acds_ip_privacy/webrtc_session_ip_privacy", "[acds_ip_privacy] [integ
   acip_session_join_t join_req;
   memset(&join_req, 0, sizeof(join_req));
   join_req.session_string_len = (uint8_t)strlen(create_resp.session_string);
-  SAFE_STRNCPY(join_req.session_string, create_resp.session_string, sizeof(join_req.session_string));
+  SAFE_STRNCPY(join_req.session_string, create_resp.session_string,
+               sizeof(join_req.session_string));
   join_req.has_password = 0;
 
   acip_session_joined_t join_resp;

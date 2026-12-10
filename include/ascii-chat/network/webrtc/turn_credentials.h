@@ -44,7 +44,8 @@ typedef struct {
   char username
       [NETWORK_WEBRTC_TURN_CREDENTIALS_USERNAME_BUFFER_SIZE]; /**<
                                                                  Format:
-                                                                 "timestamp:session digest"
+                                                                 "timestamp:session
+                                                                 digest"
                                                                */
   char password
       [NETWORK_WEBRTC_TURN_CREDENTIALS_PASSWORD_BUFFER_SIZE]; /**<
