@@ -50,6 +50,8 @@ void ui_status_render_header(frame_buffer_t *buf, terminal_size_t term_size,
   // Calculate uptime
   time_t now = time(NULL);
   time_t uptime_secs = now - status->start_time;
+  if (uptime_secs < 0)
+    uptime_secs = 0;
   int uptime_hours = (int)(uptime_secs / SEC_PER_HOUR);
   int uptime_mins = (int)((uptime_secs % SEC_PER_HOUR) / SEC_PER_MIN);
   int uptime_secs_rem = (int)(uptime_secs % 60);
@@ -75,7 +77,7 @@ void ui_status_render_header(frame_buffer_t *buf, terminal_size_t term_size,
   char status_line_truncated
       [TUI_SESSION_STATUS_STATUS_LINE_TRUNCATED_BUFFER_SIZE];
   char status_line_colored[TUI_SESSION_STATUS_STATUS_LINE_COLORED_BUFFER_SIZE];
-  char uptime_str[TUI_SESSION_STATUS_UPTIME_BUFFER_SIZE];
+  char uptime_str[TUI_SESSION_STATUS_UPTIME_BUFFER_SIZE] = "00:00:00";
   format_uptime_hms(uptime_hours, uptime_mins, uptime_secs_rem, uptime_str,
                     sizeof(uptime_str));
   bool generic_log_header =
