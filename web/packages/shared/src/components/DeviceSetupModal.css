@@ -30,7 +30,7 @@
 .device-section > * + * {
   margin-top: 12px;
 }
-.device-section label {
+.device-control {
   display: grid;
   grid-template-columns: minmax(max-content, 1fr) minmax(0, 153px);
   align-items: center;
@@ -38,26 +38,31 @@
   min-height: 42px;
   border-top: 1px solid #2a3732;
 }
-.device-section label span {
-  margin: 0;
+.device-caption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
 }
-.device-section label :is(select, input) {
+.device-control :is(select, input) {
   min-width: 0;
   padding: 6px 9px;
   font-size: 12px;
 }
-.device-section label input[type="number"] {
+.device-control input[type="number"] {
   max-width: 75px;
   justify-self: end;
 }
 .device-meter > div {
   margin: 0;
 }
-.device-meter [role="meter"] { background: #26362e; }
-.device-meter [role="meter"] > div { background: #b6f36b; }
-.device-section label span {
-  white-space: nowrap;
+.device-meter [role="meter"] {
+  background: #26362e;
+}
+.device-meter [role="meter"] > div {
+  background: #b6f36b;
 }
 .device-setup-modal .device-preview-section > button + button {
   margin-left: 12px;

@@ -16,6 +16,20 @@ test("device previews start only when requested", async ({ page }) => {
   await page.getByRole("button", { name: "Device setup", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Device setup" });
   await expect(dialog).toBeVisible();
+  for (const name of [
+    "Camera",
+    "Fast camera exposure",
+    "Video encoding",
+    "Speakers",
+    "Microphone layout",
+    "First microphone input",
+    "Microphone",
+  ]) {
+    const help = dialog.getByRole("button", { name: `${name} help`, exact: true });
+    await help.focus();
+    const id = await help.getAttribute("aria-describedby");
+    await expect(page.locator(`[id="${id}"]`)).toBeVisible();
+  }
   const requests = () =>
     page.evaluate(() => (window as unknown as { previewRequests: MediaStreamConstraints[] }).previewRequests);
   await expect.poll(async () => (await requests()).length).toBe(0);
@@ -41,6 +55,18 @@ test("settings modal exposes wrapping palette and accessible switches", async ({
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Settings" });
   await expect(dialog).toBeVisible();
+  const help = dialog.getByRole("button", { name: "Width help" });
+  await help.focus();
+  const helpId = await help.getAttribute("aria-describedby");
+  const tooltip = page.locator(`[id="${helpId}"]`);
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip).toContainText("Width in character columns");
+  expect(
+    await tooltip.evaluate((element) => {
+      const bounds = element.getBoundingClientRect();
+      return document.elementFromPoint(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2) === element;
+    }),
+  ).toBe(true);
   await dialog.getByLabel("Palette", { exact: true }).selectOption("custom");
   const palette = dialog.getByLabel("Palette characters", { exact: true });
   await palette.fill(" .:-=+*#%@ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789");
@@ -67,4 +93,16 @@ test("settings labels fit on a narrow screen", async ({ page }) => {
     }).map((label) => label.textContent)
   );
   expect(badLabels).toEqual([]);
+  await dialog.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "Device setup", exact: true }).click();
+  const deviceDialog = page.getByRole("dialog", { name: "Device setup" });
+  const badDeviceLabels = await deviceDialog.locator(".device-caption").evaluateAll((captions) =>
+    captions.filter((caption) => {
+      const row = caption.parentElement!.getBoundingClientRect();
+      const box = caption.getBoundingClientRect();
+      const text = caption.querySelector("label, :scope > span")!.getBoundingClientRect();
+      return box.right > row.right || text.height > 20;
+    }).map((caption) => caption.textContent)
+  );
+  expect(badDeviceLabels).toEqual([]);
 });

@@ -1,5 +1,15 @@
 import { cameraRateStore } from "ascii-chat/capture/cameraRate";
-import { type Dispatch, type SetStateAction, useCallback, useEffect, useRef, useState } from "react";
+import {
+  cloneElement,
+  type Dispatch,
+  type ReactElement,
+  type SetStateAction,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { acquireCameraPreview } from "../devices/acquireCameraPreview";
 import { acquireMediaStream } from "../devices/acquireMediaStream";
 import { supportsFastExposure } from "../devices/cameraExposure";
@@ -12,6 +22,7 @@ import {
 import { getMicrophoneLayout, saveMicrophoneLayout } from "../devices/microphoneLayout";
 import { playMedia } from "../devices/playMedia";
 import { type CameraExposurePreference, useCameraExposure } from "../hooks/useCameraExposure";
+import { GreenHelp } from "./GreenHelp";
 import { GreenModal, GreenModalHeader, GreenSwitch } from "./Modal";
 import "./DeviceSetupModal.css";
 
@@ -126,6 +137,21 @@ const resolveStoredCamera = async ({
 }: {
   selectedCameraId?: string | undefined;
 }) => selectedCameraId ?? getMediaDevicePreferences().cameraId;
+function DeviceField(
+  { label, help, children }: { label: string; help: string; children: ReactElement<{ id?: string }> },
+) {
+  const id = useId();
+  return (
+    <div className="device-control">
+      <div className="device-caption">
+        <label htmlFor={id}>{label}</label>
+        <GreenHelp label={label} text={help} />
+      </div>
+      {cloneElement(children, { id })}
+    </div>
+  );
+}
+
 export function DeviceSetupModal({
   open,
   onClose,
@@ -781,9 +807,9 @@ export function DeviceSetupModal({
           <section className="device-section">
             <h3>Video</h3>
             <div>
-              <label className="block text-sm">
-                <span className="mb-2 block font-medium">Camera</span>
+              <DeviceField label="Camera" help="Choose the camera used for outgoing video.">
                 <select
+                  aria-label="Camera"
                   className="w-full rounded border border-gray-500 bg-gray-950 px-3 py-2 text-gray-100 focus:border-cyan-400 focus:outline-none"
                   aria-describedby={deviceErrors.cameraId ? "camera-device-error" : undefined}
                   disabled={choices.cameras.length === 0}
@@ -808,9 +834,15 @@ export function DeviceSetupModal({
                     </option>
                   ))}
                 </select>
-              </label>
+              </DeviceField>
               <div className="mt-3 flex items-center justify-between gap-2 text-sm">
-                <span>Fast exposure</span>
+                <div className="device-caption">
+                  <span>Fast camera exposure</span>
+                  <GreenHelp
+                    label="Fast camera exposure"
+                    text="Shorten camera exposure for timing tests. This can darken the image."
+                  />
+                </div>
                 <GreenSwitch
                   label="Fast camera exposure"
                   checked={exposure.enabled}
@@ -845,8 +877,7 @@ export function DeviceSetupModal({
 
             {videoEncodings && (
               <div>
-                <label className="block text-sm">
-                  <span className="mb-2 block font-medium">Video encoding</span>
+                <DeviceField label="Video encoding" help="Choose the format used to encode outgoing video.">
                   <select
                     className="w-full rounded border border-gray-500 bg-gray-950 px-3 py-2 text-gray-100 focus:border-cyan-400 focus:outline-none"
                     aria-label="Video encoding"
@@ -871,7 +902,7 @@ export function DeviceSetupModal({
                       </option>
                     )}
                   </select>
-                </label>
+                </DeviceField>
                 <p className="mt-2 text-xs text-gray-500">
                   Used for Client and Discovery uploads. Automatic prefers HEVC, then H.264, then raw pixels.
                 </p>
@@ -890,9 +921,9 @@ export function DeviceSetupModal({
           </section>
           <section className="device-section">
             <h3>Audio</h3>
-            <label className="block text-sm">
-              <span className="mb-2 block font-medium">Speakers</span>
+            <DeviceField label="Speakers" help="Choose the device used to play session audio.">
               <select
+                aria-label="Speakers"
                 className="w-full rounded border border-gray-500 bg-gray-950 px-3 py-2 text-gray-100 focus:border-cyan-400 focus:outline-none"
                 disabled={choices.speakers.length === 0}
                 onChange={(event) => changeDevice("speakerId", event.currentTarget.value)}
@@ -915,7 +946,7 @@ export function DeviceSetupModal({
                   </option>
                 ))}
               </select>
-            </label>
+            </DeviceField>
             <button
               className="rounded border border-gray-500 px-3 py-1.5 text-xs hover:bg-gray-500 disabled:opacity-50"
               disabled={choices.speakers.length === 0 || testingSpeakers || !audioReady}
@@ -934,9 +965,9 @@ export function DeviceSetupModal({
             </button>
 
             <div>
-              <label className="block text-sm">
-                <span className="mb-2 block font-medium">Microphone layout</span>
+              <DeviceField label="Microphone layout" help="Choose mono speech or a stereo pair of adjacent inputs.">
                 <select
+                  aria-label="Microphone layout"
                   className="w-full rounded border border-gray-500 bg-gray-950 px-3 py-2 text-gray-100"
                   value={microphoneLayout.channels}
                   onChange={(event) => {
@@ -954,12 +985,13 @@ export function DeviceSetupModal({
                   <option value={1}>Mono speech</option>
                   <option value={2}>Stereo pair</option>
                 </select>
-              </label>
-              <label className="block text-sm">
-                <span className="mb-2 block font-medium">
-                  First microphone input
-                </span>
+              </DeviceField>
+              <DeviceField
+                label="First microphone input"
+                help="Choose the first hardware input channel used by the microphone layout."
+              >
                 <input
+                  aria-label="First microphone input"
                   className="w-full rounded border border-gray-500 bg-gray-950 px-3 py-2 text-gray-100"
                   type="number"
                   min={1}
@@ -980,10 +1012,10 @@ export function DeviceSetupModal({
                     if (previewRequestedRef.current.microphoneId) void startPreview(preferences, "microphoneId", next);
                   }}
                 />
-              </label>
-              <label className="block text-sm">
-                <span className="mb-2 block font-medium">Microphone</span>
+              </DeviceField>
+              <DeviceField label="Microphone" help="Choose the microphone used for outgoing audio.">
                 <select
+                  aria-label="Microphone"
                   className="w-full rounded border border-gray-500 bg-gray-950 px-3 py-2 text-gray-100 focus:border-cyan-400 focus:outline-none"
                   aria-describedby={deviceErrors.microphoneId
                     ? "microphone-device-error"
@@ -1012,7 +1044,7 @@ export function DeviceSetupModal({
                     </option>
                   ))}
                 </select>
-              </label>
+              </DeviceField>
               {deviceErrors.microphoneId && (
                 <div
                   className="mt-2 text-xs text-yellow-400"

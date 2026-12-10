@@ -368,7 +368,6 @@ export function SecuritySetupModal({ open, settings, requestedUnlockId = null, o
     <Modal
       open={open}
       onClose={close}
-      backdropClassName="crypto-scrim"
       className="crypto-modal"
     >
       <GreenModalHeader

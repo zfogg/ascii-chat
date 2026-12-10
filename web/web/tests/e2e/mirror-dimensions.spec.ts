@@ -75,7 +75,7 @@ test("automatic grid fills the canvas when toggling Matrix animation", async ({
     waitUntil: "domcontentloaded",
   });
   await expect(
-    page.getByRole("button", { name: "Stop", exact: true }),
+    page.getByRole("button", { name: "Stop", exact: true, includeHidden: true }),
   ).toBeVisible();
 
   let matrix = false;
@@ -134,7 +134,7 @@ test("automatic grid fills the canvas when toggling Matrix animation", async ({
     await expectFullRaster();
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(
-      page.getByRole("button", { name: "Stop", exact: true }),
+      page.getByRole("button", { name: "Stop", exact: true, includeHidden: true }),
     ).toBeVisible();
     await expectFullRaster();
     if (attempt === 1) {

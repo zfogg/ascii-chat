@@ -59,6 +59,23 @@
   cursor: default;
   opacity: 0.55;
 }
+.green-help {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #52635d;
+  border-radius: 50%;
+  background: transparent;
+  color: #a5b7ad;
+  font-size: 10px !important;
+  line-height: 1;
+}
+.green-help:hover {
+  color: #b6f36b;
+  border-color: #b6f36b;
+}
 .green-secondary {
   min-height: 37px;
   border: 1px solid #4a5a54;
@@ -144,5 +161,12 @@
   .green-switch,
   .green-switch::after {
     transition: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .green-modal-head {
+    padding-right: 17px;
+    padding-left: 17px;
   }
 }

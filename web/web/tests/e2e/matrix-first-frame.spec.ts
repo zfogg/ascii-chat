@@ -94,8 +94,8 @@ test("Matrix starts green after enabling, restarting, and resizing", async ({
       "click",
       (event) => {
         if (
-          (event.target as Element).closest("button")?.getAttribute("aria-label")
-          === "Animation"
+          (event.target as Element).closest("button")?.getAttribute("aria-label") === "Animation"
+          && (event.target as Element).closest("button")?.getAttribute("aria-checked") === "false"
         ) {
           Object.assign(probe, {
             active: true,
