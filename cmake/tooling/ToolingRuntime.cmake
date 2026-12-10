@@ -59,7 +59,7 @@ function(ascii_build_tooling_runtime)
   # The report utility is currently built on Unix, where the shared library
   # is available for the analysis tool. Windows packaging does not include it.
   if(TARGET ascii-chat-shared AND NOT WIN32)
-    add_executable(ascii-panic-report ${TOOLING_PANIC_REPORT_SRCS})
+    add_executable(ascii-panic-report EXCLUDE_FROM_ALL ${TOOLING_PANIC_REPORT_SRCS})
     target_include_directories(
       ascii-panic-report
       PRIVATE ${CMAKE_SOURCE_DIR}/lib ${CMAKE_BINARY_DIR}/generated)
