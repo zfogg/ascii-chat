@@ -94,8 +94,9 @@ the generated CMake files that supply values to the checked-in build logic.
 
 The CLI uses reachable `vX.Y.Z` tags, the library uses `lib/vX.Y.Z`, and
 ACIP uses `proto/vX.Y.Z`. Run `cmake --build <build-dir>` after creating
-or fetching a tag. The build refreshes the generated `version.h` and
-Raplace reruns the Git query whose inputs changed. Native, WASM, release and
+or fetching a tag or making a commit. The build refreshes the generated
+`version.h` without reconfiguring, and Raplace reruns the Git queries whose
+inputs changed. Raplace also caches the release date used by CMake and docs. Native, WASM, release and
 snapshot builds use project-only rendering. CI and snapshot checks verify
 cached source bytes. Use `-DASCIICHAT_RAPLACE_VERIFY_CONTENT=ON` locally
 when restoring a build cache or working on a filesystem with coarse timestamps.

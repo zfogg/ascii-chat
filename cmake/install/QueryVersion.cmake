@@ -46,29 +46,55 @@ function(asciichat_version_git out)
   set(${out} "" PARENT_SCOPE)
 endfunction()
 
+function(asciichat_version_describe out)
+  asciichat_version_git(
+    value
+    describe
+    --tags
+    --long
+    --dirty
+    --always
+    --match
+    "v[0-9]*.[0-9]*.[0-9]*"
+    --exclude
+    "v*-*"
+    --exclude
+    "v*+*")
+  if(NOT value MATCHES
+     "^([a-f0-9]+|v[0-9]+[.][0-9]+[.][0-9]+(-[0-9]+-g[a-f0-9]+)?)(-dirty)?$")
+    set(value "")
+  endif()
+  set(${out} "${value}" PARENT_SCOPE)
+endfunction()
+
+function(asciichat_version_date out tag)
+  if(NOT tag)
+    asciichat_version_describe(description)
+    if(description MATCHES "^(v[0-9]+[.][0-9]+[.][0-9]+)(-|$)")
+      set(tag "${CMAKE_MATCH_1}")
+    endif()
+  endif()
+  if(tag)
+    asciichat_version_git(date log -1 --format=%cs "refs/tags/${tag}" --)
+  endif()
+  if(NOT date)
+    asciichat_version_git(date log -1 --format=%cs --max-parents=0 HEAD --)
+  endif()
+  if(NOT date)
+    set(date "2013-11-20")
+  endif()
+  set(${out} "${date}" PARENT_SCOPE)
+endfunction()
+
 if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
   set(ASCIICHAT_SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/../..")
   if(NOT DEFINED GIT_EXECUTABLE)
     find_program(GIT_EXECUTABLE NAMES git REQUIRED)
   endif()
   if(KIND STREQUAL "application")
-    asciichat_version_git(
-      value
-      describe
-      --tags
-      --long
-      --dirty
-      --always
-      --match
-      "v[0-9]*.[0-9]*.[0-9]*"
-      --exclude
-      "v*-*"
-      --exclude
-      "v*+*")
-    if(NOT value MATCHES
-       "^([a-f0-9]+|v[0-9]+[.][0-9]+[.][0-9]+(-[0-9]+-g[a-f0-9]+)?)(-dirty)?$")
-      set(value "")
-    endif()
+    asciichat_version_describe(value)
+  elseif(KIND STREQUAL "date")
+    asciichat_version_date(value "${VERSION_DATE_TAG}")
   else()
     asciichat_version_tag("${KIND}" value)
     if(KIND STREQUAL "protocol")

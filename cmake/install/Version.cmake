@@ -39,52 +39,11 @@ include(
   OPTIONAL)
 
 # =============================================================================
-# _get_version_date() - Helper to extract version date from git history
-# Sets: PROJECT_VERSION_DATE
-# Tries: tag date → first commit date → hardcoded fallback
-# =============================================================================
-macro(_get_version_date _tag_name)
-  # Try to get tag date from git history (date tag was created)
-  if(NOT PROJECT_VERSION_DATE AND NOT "${_tag_name}" STREQUAL "")
-    execute_process(
-      COMMAND "${GIT_EXECUTABLE}" log -1 --format=%cs "${_tag_name}"
-      WORKING_DIRECTORY "${ASCIICHAT_SOURCE_DIR}"
-      OUTPUT_VARIABLE
-        PROJECT_VERSION_DATE
-        OUTPUT_STRIP_TRAILING_WHITESPACE
-        ERROR_QUIET
-        # WSL mounted Windows worktrees can take several seconds when Git
-        # traverses submodules and the index; do not misreport Git as
-        # unavailable merely because the short native-filesystem timeout
-        # expired.
-      TIMEOUT 30)
-  endif()
-
-  # If tag date not available, try first commit date
-  if(NOT PROJECT_VERSION_DATE OR PROJECT_VERSION_DATE STREQUAL "")
-    execute_process(
-      COMMAND "${GIT_EXECUTABLE}" log -1 --format=%cs --max-parents=0 HEAD
-      WORKING_DIRECTORY "${ASCIICHAT_SOURCE_DIR}"
-      OUTPUT_VARIABLE
-        PROJECT_VERSION_DATE OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET
-      TIMEOUT 3)
-  endif()
-
-  # If still no date (no .git directory), use first commit date from repo
-  # history (hardcoded)
-  if(NOT PROJECT_VERSION_DATE OR PROJECT_VERSION_DATE STREQUAL "")
-    set(PROJECT_VERSION_DATE "2013-11-20")
-  endif()
-endmacro()
-
-# =============================================================================
 # version_detect() - Call BEFORE project()
 # Sets: PROJECT_VERSION_FROM_GIT, GIT_VERSION_MAJOR/MINOR/PATCH,
 # PROJECT_VERSION_DATE
 # =============================================================================
 macro(version_detect)
-  version_prepare()
-  include("${ASCIICHAT_VERSION_DATA}")
   # If VERSION env var is set (e.g., from Coolify), use it as
   # PROJECT_VERSION_FROM_GIT
   if(
@@ -101,6 +60,16 @@ macro(version_detect)
     set(PROJECT_VERSION_FROM_GIT "$ENV{VERSION}")
   endif()
 
+  set(ASCIICHAT_VERSION_DATE_TAG "")
+  if(PROJECT_VERSION_FROM_GIT MATCHES "^[0-9]+[.][0-9]+[.][0-9]+$")
+    set(ASCIICHAT_VERSION_DATE_TAG "v${PROJECT_VERSION_FROM_GIT}")
+  endif()
+  version_prepare()
+  include("${ASCIICHAT_VERSION_DATA}")
+  if(NOT PROJECT_VERSION_DATE)
+    set(PROJECT_VERSION_DATE "${ASCIICHAT_GIT_RELEASE_DATE}")
+  endif()
+
   # If PROJECT_VERSION_FROM_GIT was already provided via command-line or VERSION
   # env var,
   # skip git detection and use the provided version
@@ -114,7 +83,6 @@ macro(version_detect)
     set(GIT_VERSION_MINOR "${CMAKE_MATCH_2}")
     set(GIT_VERSION_PATCH "${CMAKE_MATCH_3}")
     set(_VERSION_TYPE "command-line")
-    _get_version_date("v${PROJECT_VERSION_FROM_GIT}")
     message(STATUS "Version from command-line/env: ${PROJECT_VERSION_FROM_GIT}")
     message(STATUS "Release date: ${PROJECT_VERSION_DATE}")
   else()
@@ -129,7 +97,6 @@ macro(version_detect)
       set(PROJECT_VERSION_FROM_GIT
           "${GIT_VERSION_MAJOR}.${GIT_VERSION_MINOR}.${GIT_VERSION_PATCH}")
       set(_VERSION_TYPE "development")
-      set(_TAG_NAME "v${PROJECT_VERSION_FROM_GIT}")
     elseif(GIT_DESCRIBE_CONFIGURE MATCHES
            "^v?([0-9]+)\\.([0-9]+)\\.([0-9]+)(-dirty)?$")
       # Exactly on a tag (no -N-g suffix) - release version
@@ -139,7 +106,6 @@ macro(version_detect)
       set(PROJECT_VERSION_FROM_GIT
           "${GIT_VERSION_MAJOR}.${GIT_VERSION_MINOR}.${GIT_VERSION_PATCH}")
       set(_VERSION_TYPE "release")
-      set(_TAG_NAME "v${PROJECT_VERSION_FROM_GIT}")
     else()
       # No tags or git not available - use fallback
       set(GIT_VERSION_MAJOR "0")
@@ -147,11 +113,7 @@ macro(version_detect)
       set(GIT_VERSION_PATCH "0")
       set(PROJECT_VERSION_FROM_GIT "0.0.0")
       set(_VERSION_TYPE "fallback")
-      set(_TAG_NAME "")
     endif()
-
-    # Extract version date from git history
-    _get_version_date("${_TAG_NAME}")
 
     # Print version info (colors defined in Init.cmake)
     if(_VERSION_TYPE STREQUAL "development")
@@ -188,7 +150,7 @@ macro(library_version_detect)
   endif()
 
   if(NOT ASCIICHAT_LIB_VERSION)
-    set(ASCIICHAT_LIB_VERSION "0.5.0")
+    set(ASCIICHAT_LIB_VERSION "${ASCIICHAT_LIB_VERSION_FALLBACK}")
     set(_LIB_VERSION_TYPE "fallback")
   endif()
 

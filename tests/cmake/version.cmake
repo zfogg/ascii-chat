@@ -98,6 +98,7 @@ run("${GIT_EXECUTABLE}" init)
 run("${GIT_EXECUTABLE}" add --force .raplace/config.toml
     deps/raplace/cmake/Raplace.cmake)
 run("${GIT_EXECUTABLE}" add CMakeLists.txt probe.c cmake/install)
+set(ENV{GIT_COMMITTER_DATE} "2025-03-04T08:00:00Z")
 run(
   "${GIT_EXECUTABLE}"
   -c
@@ -109,6 +110,7 @@ run(
   commit
   -m
   initial)
+unset(ENV{GIT_COMMITTER_DATE})
 run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag v1.2.3)
 run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag lib/v0.10.2)
 run(
@@ -195,6 +197,9 @@ if(NOT archive_header MATCHES
 )
   message(FATAL_ERROR "Build without Git did not use the recorded protocol tag")
 endif()
+if(NOT archive_header MATCHES [=[#define ASCIICHAT_LIB_VERSION "0[.]5[.]0"]=])
+  message(FATAL_ERROR "Build without Git did not use the templated library fallback")
+endif()
 
 # Git can replace a loose branch ref with packed-refs between builds, then
 # recreate the loose ref on the next commit. Neither transition needs a manual
@@ -230,7 +235,11 @@ endfunction()
 
 function(check_recache family)
   file(SHA256 "${command_cache}" before)
-  check_build("${family}\n")
+  set(expected "${family}\n")
+  if(family STREQUAL "application")
+    string(APPEND expected "date\n")
+  endif()
+  check_build("${expected}")
   file(SHA256 "${command_cache}" refreshed)
   if(refreshed STREQUAL before)
     message(FATAL_ERROR "${family} did not update Raplace's command cache")
@@ -288,7 +297,7 @@ if(NOT tagged_header MATCHES "VERSION_STRING \"1[.]2[.]4\"")
   message(FATAL_ERROR "A new application tag did not reach the header")
 endif()
 run("${GIT_EXECUTABLE}" tag -d v1.2.4)
-check_build("application\n")
+check_build("application\ndate\n")
 file(APPEND "${fixture}/probe.c" "\n/* commit after packing */\n")
 run("${GIT_EXECUTABLE}" add probe.c)
 run(
@@ -302,7 +311,12 @@ run(
   commit
   -m
   after-packing)
-run("${CMAKE_COMMAND}" --build "${ref_build}" --target generate_version)
+check_build("library\nprotocol\napplication\ndate\n")
+check_build("")
+file(READ "${ref_build}/raplace/version/generated/versions.cmake" version_data)
+if(NOT version_data MATCHES "ASCIICHAT_GIT_RELEASE_DATE .+2025-03-04")
+  message(FATAL_ERROR "Release date was not rendered with the cached Git versions")
+endif()
 file(READ "${ref_build}/generated/ascii-chat/version.h" ref_header)
 if(NOT ref_header MATCHES "dev-2[+]g[0-9a-f]+")
   message(
@@ -509,7 +523,7 @@ endfunction()
 
 check_docs_versions("" "v1[.]2[.]3" "0[.]11[.]0" "2[.]7[.]0")
 run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag v1.4.0)
-check_docs_versions("application\n" "v1[.]4[.]0" "0[.]11[.]0" "2[.]7[.]0")
+check_docs_versions("application\ndate\n" "v1[.]4[.]0" "0[.]11[.]0" "2[.]7[.]0")
 run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag lib/v0.13.0)
 check_docs_versions("library\n" "v1[.]4[.]0" "0[.]13[.]0" "2[.]7[.]0")
 run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag proto/v2.9.0)
