@@ -126,24 +126,55 @@ else
   "${next[@]}" pull
 fi
 
-if [[ -f state/acds.db && $(head -c 15 state/acds.db) == 'SQLite format 3' ]]; then
-  docker compose -f compose.yml stop discovery
-  backup=$(mktemp -d /opt/acds/acds-pre-encryption.XXXXXXXX)
-  for database_file in state/acds.db state/acds.db-wal state/acds.db-shm; do
-    [[ ! -f $database_file ]] || cp -p "$database_file" "$backup/"
-  done
-  if ! "${next[@]}" run --pull never --rm --no-deps discovery discovery-service \
-      --database /home/ascii/acds-state/acds.db \
-      --database-password-file /home/ascii/acds-identity/database-password --database-migrate; then
-    echo "Database migration failed. Plaintext backup: $backup" >&2
-    docker compose -f compose.yml up --detach --no-deps discovery
-    exit 1
-  fi
-  printf 'Saved the pre-migration database in %s\n' "$backup"
-fi
-
+backup=
 if [[ -f compose.yml ]]; then
   cp -p compose.yml compose.previous.yml
 fi
-mv -f compose.next.yml compose.yml
-docker compose -f compose.yml up --pull never --detach --wait
+
+rollback() {
+  local status=$1
+  trap - ERR
+  if [[ -n $backup ]]; then
+    docker compose -f compose.next.yml stop discovery || true
+    rm -f -- state/acds.db state/acds.db-wal state/acds.db-shm
+    cp -p "$backup"/acds.db* state/
+    printf 'Restored the plaintext database from %s\n' "$backup" >&2
+  fi
+  if [[ -f compose.previous.yml ]]; then
+    cp -p compose.previous.yml compose.yml
+    docker compose -f compose.yml up --pull never --detach --no-deps discovery || true
+  fi
+  exit "$status"
+}
+trap 'rollback "$?"' ERR
+
+if [[ -f state/acds.db && $(head -c 15 state/acds.db) == 'SQLite format 3' ]]; then
+  docker compose -f compose.yml stop discovery
+  backup_dir=$(mktemp -d /opt/acds/acds-pre-encryption.XXXXXXXX)
+  for database_file in state/acds.db state/acds.db-wal state/acds.db-shm; do
+    [[ ! -f $database_file ]] || cp -p "$database_file" "$backup_dir/"
+  done
+  backup=$backup_dir
+  "${next[@]}" run --pull never --rm --no-deps discovery discovery-service \
+      --database /home/ascii/acds-state/acds.db \
+      --database-password-file /home/ascii/acds-identity/database-password --database-migrate
+  printf 'Saved the pre-migration database in %s\n' "$backup"
+fi
+
+"${next[@]}" up --pull never --detach --wait --wait-timeout 90
+ready=false
+for attempt in {1..45}; do
+  if "${next[@]}" logs --no-color --tail 25 discovery | grep -F 'Server accepting connections on port 27225' >/dev/null; then
+    ready=true
+    break
+  fi
+  sleep 1
+done
+if ! "$ready"; then
+  echo 'ACDS did not start accepting TCP connections' >&2
+  rollback 1
+fi
+install -m 0644 compose.next.yml compose.production.yml
+install -m 0644 compose.next.yml compose.yml
+rm -f -- compose.next.yml
+trap - ERR
