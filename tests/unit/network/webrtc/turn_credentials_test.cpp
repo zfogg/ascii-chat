@@ -32,7 +32,7 @@ TEST_CASE("turn_credentials/long_username_is_bounded", "[turn_credentials] [unit
   memset(servers, 0xff, sizeof(servers));
   size_t count = 0;
   const char *username = "1797004089:radical-senator-precipice";
-  REQUIRE(webrtc_turn_servers_parse("turn:discovery.ascii-chat.com:3478", username, "credential", servers, 1, &count) == ASCIICHAT_OK);
+  REQUIRE(webrtc_turn_servers_parse("turn:discovery.ascii-chat.com:3479", username, "credential", servers, 1, &count) == ASCIICHAT_OK);
   REQUIRE(count == 1);
   REQUIRE(servers[0].username[sizeof(servers[0].username) - 1] == '\0');
   REQUIRE(servers[0].username_len == sizeof(servers[0].username) - 1);
