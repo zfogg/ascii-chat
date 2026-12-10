@@ -1,6 +1,6 @@
-#include <ascii-chat/platform/cond.h>
+#include <libplatform/cond.h>
 #include <ascii-chat/platform/ios/stdin_bridge.h>
-#include <ascii-chat/platform/mutex.h>
+#include <libplatform/mutex.h>
 #include <string.h>
 
 #define IOS_STDIN_BRIDGE_CAPACITY 16384

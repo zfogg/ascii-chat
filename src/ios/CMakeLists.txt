@@ -31,12 +31,16 @@ add_executable(
   IOSKeyboardHandler.swift
   IOSKeyboardInput.swift
   IOSSessionModel.swift
+  ${CMAKE_SOURCE_DIR}/lib/ios/stdin_bridge.c
   test_frame.c
   ${APP_SRCS}
   main.c
   "${IOS_CA_CERTIFICATE_RESOURCE}"
   AppIcon.png
   LaunchScreen.storyboard)
+set_source_files_properties(
+  "${CMAKE_SOURCE_DIR}/src/main.c"
+  PROPERTIES COMPILE_DEFINITIONS "main=asciichat_main")
 set_source_files_properties(
   "${IOS_CA_CERTIFICATE_RESOURCE}"
   PROPERTIES MACOSX_PACKAGE_LOCATION Resources)

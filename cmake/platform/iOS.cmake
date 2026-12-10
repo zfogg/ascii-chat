@@ -64,6 +64,12 @@ if(BUILD_IOS OR BUILD_IOS_SIM)
       OUTPUT_VARIABLE CMAKE_Swift_COMPILER OUTPUT_STRIP_TRAILING_WHITESPACE
       COMMAND_ERROR_IS_FATAL ANY)
   endif()
+  # CMake propagates the native C optimization/warning interface to mixed
+  # Swift targets. Use the iOS wrapper so those C-only flags are filtered
+  # consistently for both Swift compilation and final linking.
+  set(CMAKE_Swift_COMPILER
+      "${CMAKE_SOURCE_DIR}/cmake/scripts/ios-swiftc-wrapper.sh"
+      CACHE FILEPATH "iOS Swift compiler wrapper" FORCE)
   set(CMAKE_Swift_COMPILER_TARGET "${_ios_compiler_target}"
       CACHE STRING "iOS Swift compiler target")
   message(STATUS "iOS deps cache: ${IOS_DEPS_CACHE_DIR}")
