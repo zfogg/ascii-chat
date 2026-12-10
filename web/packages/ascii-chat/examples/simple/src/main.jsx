@@ -1,3 +1,4 @@
+import Convert from "ansi-to-html";
 import {
   CanvasRenderer,
   colorFilterValues,
@@ -16,6 +17,8 @@ import { AnnexBVideoDecoder, useVideoCodecs, useVideoSource, VideoUploadEncoder 
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
+
+const ansi = new Convert({ escapeXML: true });
 
 const init = {
   moduleUrl: rendererUrl,
@@ -71,7 +74,7 @@ function App() {
     };
     const draw = ({ pixels, width, height }) => {
       if (!active) return;
-      output.current.textContent = renderer.render(pixels, width, height);
+      output.current.innerHTML = ansi.toHtml(renderer.render(pixels, width, height));
       output.current.dataset.codec = codec;
     };
     setError(null);
@@ -216,7 +219,7 @@ function App() {
       <button disabled={!source} onClick={takeSnapshot}>Render one frame</button>
       {(error || captureError) && <p role="alert">{String(error || captureError)}</p>}
       <pre aria-label="Live ASCII" ref={output} />
-      <pre aria-label="Snapshot">{snapshot}</pre>
+      <pre aria-label="Snapshot" dangerouslySetInnerHTML={{ __html: ansi.toHtml(snapshot) }} />
     </main>
   );
 }

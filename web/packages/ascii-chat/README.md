@@ -277,7 +277,10 @@ import {
 import { useState } from "react";
 import "ascii-chat/modals.css";
 
-configureCryptoWasm({ moduleUrl: cryptoModuleUrl, wasmUrl: cryptoWasmUrl });
+configureCryptoWasm({
+  moduleUrl: new URL(cryptoModuleUrl, location.href).href,
+  wasmUrl: new URL(cryptoWasmUrl, location.href).href,
+});
 
 function Controls() {
   const [settingsOpen, setSettingsOpen] = useState(false);
