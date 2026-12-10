@@ -18,7 +18,7 @@
 #include <stdckdint.h>
 #include <string.h>
 
-#define BROWSER_TRANSPORT_MAX_QUEUED_BYTES (4u * 1024u * 1024u)
+#define BROWSER_TRANSPORT_MAX_QUEUED_BYTES (20u * 1024u * 1024u)
 
 typedef struct browser_output {
   struct browser_output *next;

@@ -30,7 +30,7 @@
 #include <ascii-chat/discovery/strings.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/log/search.h>
-#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/session/log_buffer.h>
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/errno_stacks.h>
 #include <ascii-chat/tui/input.h>

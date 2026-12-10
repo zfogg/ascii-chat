@@ -1,4 +1,6 @@
 import { validateReceivedFrame } from "./client.js";
+import { ASCII_FRAME_MAX_BYTES } from "./frameLimits.js";
+export { ASCII_FRAME_MAX_BYTES } from "./frameLimits.js";
 
 /**
  * Parse ascii_frame_packet_t from decrypted payload.
@@ -15,7 +17,6 @@ import { validateReceivedFrame } from "./client.js";
  */
 
 export const ASCII_FRAME_HEADER_SIZE = 24;
-export const ASCII_FRAME_MAX_BYTES = 16 * 1024 * 1024;
 
 export const FrameFlags = {
   HAS_COLOR: 0x01,

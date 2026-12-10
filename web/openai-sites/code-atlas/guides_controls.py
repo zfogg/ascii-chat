@@ -330,7 +330,7 @@ def make_control_guides(P, C, G, S, W, B, N, L):
                         L + "log/log.c",
                     ),
                     P(
-                        S + "session_log_buffer.c",
+                        S + "log_buffer.c",
                         "session_log_buffer_append",
                         "Collect screen logs",
                         "Session screens consume a recent-log buffer rather than letting raw debug printing interrupt terminal rendering.",

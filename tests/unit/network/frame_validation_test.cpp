@@ -1,6 +1,18 @@
 #include <ascii-chat/network/frame_validator.h>
+#include <ascii-chat/network/packet/packet.h>
 #include <catch2/catch_test_macros.hpp>
 #include <string.h>
+
+TEST_CASE("frame_validation/raw_2k_dimensions", "[frame_validation] [unit]") {
+  uint8_t dimensions[] = {0, 0, 8, 0, 0, 0, 4, 56};
+  REQUIRE(packet_raw_video_dimensions_valid(dimensions, sizeof(dimensions)));
+  dimensions[3] = 1;
+  REQUIRE_FALSE(packet_raw_video_dimensions_valid(dimensions, sizeof(dimensions)));
+  dimensions[3] = 0;
+  dimensions[7] = 57;
+  REQUIRE_FALSE(packet_raw_video_dimensions_valid(dimensions, sizeof(dimensions)));
+  REQUIRE_FALSE(packet_raw_video_dimensions_valid(dimensions, 7));
+}
 
 TEST_CASE("frame_validation/legacy_lengths_and_overflow_boundaries",
           "[frame_validation] [unit]") {

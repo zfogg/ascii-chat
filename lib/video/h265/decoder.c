@@ -271,7 +271,7 @@ asciichat_error_t video_rgb_decode(video_rgb_decoder_t **decoder,
                                    video_rgb_frame_fn output, void *context) {
   ASCII_OTEL_SCOPE(FFMPEG_VIDEO_DECODE);
   if (!decoder || !output || !data || !size || size > INT_MAX || !width ||
-      !height || width > 8192 || height > 8192 ||
+      !height || width > IMAGE_MAX_WIDTH || height > IMAGE_MAX_HEIGHT ||
       (codec != VIDEO_CODEC_H264 && codec != VIDEO_CODEC_H265))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid compressed video frame");
   enum AVCodecID id =

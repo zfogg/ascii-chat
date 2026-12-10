@@ -75,7 +75,7 @@ test("automatic grid fills the canvas when toggling Matrix animation", async ({
     waitUntil: "domcontentloaded",
   });
   await expect(
-    page.getByRole("button", { name: "Stop", exact: true }),
+    page.getByRole("button", { name: "Stop", exact: true, includeHidden: true }),
   ).toBeVisible();
 
   let matrix = false;
@@ -120,7 +120,7 @@ test("automatic grid fills the canvas when toggling Matrix animation", async ({
   await expectFullRaster();
   for (let attempt = 0; attempt < 2; attempt++) {
     matrix = true;
-    await page.getByRole("button", { name: "Animation", exact: true }).click();
+    await page.getByRole("switch", { name: "Animation", exact: true }).click();
     await expect(page).toHaveURL(/matrixRain=true/);
     await expectFullRaster();
     await page.setViewportSize({
@@ -128,13 +128,13 @@ test("automatic grid fills the canvas when toggling Matrix animation", async ({
       height: 800 + attempt * 100,
     });
     await expectFullRaster();
-    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.getByRole("button", { name: "Done", exact: true }).click();
     await expectFullRaster();
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await expectFullRaster();
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(
-      page.getByRole("button", { name: "Stop", exact: true }),
+      page.getByRole("button", { name: "Stop", exact: true, includeHidden: true }),
     ).toBeVisible();
     await expectFullRaster();
     if (attempt === 1) {
@@ -143,7 +143,7 @@ test("automatic grid fills the canvas when toggling Matrix animation", async ({
       });
     }
     await page
-      .getByRole("button", { name: "🟢 Animation", exact: true })
+      .getByRole("switch", { name: "Animation", exact: true })
       .click();
     matrix = false;
     await expectFullRaster();
@@ -230,7 +230,7 @@ for (const matrix of [false, true]) {
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     if (matrix) {
       await page
-        .getByRole("button", { name: "Animation", exact: true })
+        .getByRole("switch", { name: "Animation", exact: true })
         .click();
     }
     const fit = page.getByLabel("Content fit", { exact: true });
@@ -334,9 +334,9 @@ for (const matrix of [false, true]) {
     await height.fill("12");
     await expect(page.getByText("40x12", { exact: true })).toBeVisible();
     await page.reload({ waitUntil: "domcontentloaded" });
-    if (!(await width.isVisible())) {
-      await page.getByRole("button", { name: "Settings", exact: true }).click();
-    }
+    const settingsButton = page.getByRole("button", { name: "Settings", exact: true, includeHidden: true });
+    await expect(settingsButton).toHaveAttribute("aria-expanded", /true|false/);
+    if (await settingsButton.getAttribute("aria-expanded") === "false") await settingsButton.click();
     await expect(width).toHaveValue("0");
     await expect(height).toHaveValue("0");
     await expect

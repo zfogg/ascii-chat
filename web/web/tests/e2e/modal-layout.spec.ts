@@ -23,15 +23,9 @@ for (let i = 0; i < sampleCount; i++) {
   const t = i / rate;
   const active = Math.floor(t) % 4 >= 2;
   const amplitude = active ? 300 * (0.8 + 0.2 * Math.sin(t * 6 * Math.PI)) : 0;
-  wave.writeInt16LE(
-    Math.round(amplitude * Math.sin(t * 880 * Math.PI)),
-    44 + i * 2,
-  );
+  wave.writeInt16LE(Math.round(amplitude * Math.sin(t * 880 * Math.PI)), 44 + i * 2);
 }
-const microphoneFile = path.join(
-  tmpdir(),
-  `ascii-chat-modal-meter-${process.pid}.wav`,
-);
+const microphoneFile = path.join(tmpdir(), `ascii-chat-modal-meter-${process.pid}.wav`);
 writeFileSync(microphoneFile, wave);
 
 test.use({
@@ -58,7 +52,9 @@ for (const viewport of [
   { width: 1280, height: 900 },
 ]) {
   for (const { modal, title, last } of modals) {
-    test(`${modal}: reachable content and focus at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    test(`${modal}: reachable content and focus at ${viewport.width}x${viewport.height}`, async ({
+      page,
+    }) => {
       await page.setViewportSize(viewport);
       await page.goto(`/tests/e2e/modal-harness.html?modal=${modal}`);
       const trigger = page.getByRole("button", {
@@ -71,12 +67,8 @@ for (const viewport of [
       const scroller = dialog.locator(".modal-viewport");
       await expect(panel).toBeVisible();
       if (modal === "crypto") {
-        await dialog
-          .getByRole("button", { name: "Add private key", exact: false })
-          .click();
-        await dialog
-          .getByRole("button", { name: "Add verification key", exact: false })
-          .click();
+        await dialog.getByRole("button", { name: "Add private key", exact: false }).click();
+        await dialog.getByRole("button", { name: "Add verification key", exact: false }).click();
       }
 
       await scroller.evaluate((el) => {
@@ -86,21 +78,18 @@ for (const viewport of [
       expect(box.y).toBeGreaterThanOrEqual(0);
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
-      expect(
-        await scroller.evaluate((el) => el.scrollWidth <= el.clientWidth),
-      ).toBe(true);
+      if (modal === "connection" && viewport.width === 1280) {
+        expect(box.width).toBeLessThanOrEqual(512);
+      }
+      expect(await scroller.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 
       const footer = dialog.getByRole("button", { name: last, exact: true });
       await footer.scrollIntoViewIfNeeded();
       const footerBox = (await footer.boundingBox())!;
       expect(footerBox.y).toBeGreaterThanOrEqual(0);
-      expect(footerBox.y + footerBox.height).toBeLessThanOrEqual(
-        viewport.height,
-      );
+      expect(footerBox.y + footerBox.height).toBeLessThanOrEqual(viewport.height);
       if (box.height + 32 > viewport.height) {
-        expect(await scroller.evaluate((el) => el.scrollTop)).toBeGreaterThan(
-          0,
-        );
+        expect(await scroller.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
       }
 
       await scroller.hover({ position: { x: 4, y: 4 } });
@@ -109,16 +98,12 @@ for (const viewport of [
       const heading = dialog.getByRole("heading", { name: title, exact: true });
       const headingBox = (await heading.boundingBox())!;
       expect(headingBox.y).toBeGreaterThanOrEqual(0);
-      expect(headingBox.y + headingBox.height).toBeLessThanOrEqual(
-        viewport.height,
-      );
+      expect(headingBox.y + headingBox.height).toBeLessThanOrEqual(viewport.height);
       expect(await page.evaluate(() => window.scrollY)).toBe(0);
 
       await footer.focus();
       await page.keyboard.press("Tab");
-      expect(
-        await dialog.evaluate((el) => el.contains(document.activeElement)),
-      ).toBe(true);
+      expect(await dialog.evaluate((el) => el.contains(document.activeElement))).toBe(true);
       await page.keyboard.press("Escape");
       await expect(panel).toBeHidden();
       await expect(trigger).toBeFocused();
@@ -126,17 +111,16 @@ for (const viewport of [
   }
 }
 
-test("device meter responds to microphone input without a separate start toggle", async ({ page }) => {
+test("device meter responds after starting the microphone test", async ({ page }) => {
   test.setTimeout(30_000);
   await page.goto("/mirror");
   await page.getByRole("button", { name: "Device setup", exact: true }).click();
+  await page.getByRole("button", { name: "Test microphone", exact: true }).click();
   const meter = page.getByRole("meter", {
     name: "Microphone input level",
     exact: true,
   });
-  await expect(
-    page.getByRole("button", { name: "Stop test", exact: true }),
-  ).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Stop test", exact: true })).toBeEnabled();
   const levels: number[] = [];
   for (let i = 0; i < 60; i++) {
     levels.push(Number(await meter.getAttribute("aria-valuenow")));
@@ -147,9 +131,7 @@ test("device meter responds to microphone input without a separate start toggle"
   await page.getByRole("button", { name: "Stop test", exact: true }).click();
   await expect(meter).toHaveAttribute("aria-valuenow", "0");
   await expect(meter.locator("div")).toHaveCSS("width", "0px");
-  await page
-    .getByRole("button", { name: "Test microphone", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Test microphone", exact: true }).click();
   await expect
     .poll(async () => Number(await meter.getAttribute("aria-valuenow")), {
       timeout: 8_000,

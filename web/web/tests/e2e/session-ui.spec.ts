@@ -146,6 +146,7 @@ test("C splash animates and keyboard settings update both C and the web controls
   expect(
     await page.evaluate(() => window.__sessionSettingsPatches!.length),
   ).toBeLessThan(100);
+  await page.getByRole("button", { name: "Done", exact: true }).click();
   await canvas.focus();
   await page.keyboard.press("Escape");
   await expect
@@ -434,8 +435,13 @@ test("connected web client shows its C network logs", async ({ page }) => {
 test("C owns automatic horizontal orientation and the browser echoes it without selecting it", async ({ page }) => {
   await observe(page);
   await page.getByRole("button", { name: "Settings", exact: true }).click();
-  const horizontal = page.getByRole("button", { name: /Flip Horizontal/ });
+  const horizontal = page.getByRole("switch", { name: "Flip horizontally" });
   const canvas = page.locator("canvas.ascii-canvas");
+  const outside = async (action: () => Promise<void>) => {
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    await action();
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+  };
   const state = () =>
     page.evaluate(async (url) => {
       const { getMirrorModule } = await import(url);
@@ -443,7 +449,7 @@ test("C owns automatic horizontal orientation and the browser echoes it without 
       return m.OptionsBinding.read().values;
     }, moduleUrl);
   const orientation = async (flip: boolean, explicit = false) => {
-    await expect(horizontal).toHaveAttribute("aria-pressed", String(flip));
+    await expect(horizontal).toHaveAttribute("aria-checked", String(flip));
     await expect
       .poll(async () => {
         const values = await state();
@@ -452,8 +458,10 @@ test("C owns automatic horizontal orientation and the browser echoes it without 
       .toEqual([flip, explicit]);
   };
   const key = async (value: string) => {
-    await canvas.focus();
-    await page.keyboard.press(value);
+    await outside(async () => {
+      await canvas.focus();
+      await page.keyboard.press(value);
+    });
   };
   await orientation(true);
   await key("2");
@@ -463,24 +471,24 @@ test("C owns automatic horizontal orientation and the browser echoes it without 
   await key("3");
   await orientation(true);
   expect(new URL(page.url()).searchParams.has("horizontalFlip")).toBe(false);
-  await page.getByRole("button", { name: "Start Webcam", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: "Stop", exact: true }),
-  ).toBeVisible();
+  await outside(async () => {
+    await page.getByRole("button", { name: "Start Webcam", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Stop", exact: true })).toBeVisible();
+  });
   await orientation(true);
-  await page.getByRole("button", { name: "Upload file", exact: true }).click();
-  await page
-    .getByLabel("Choose media file")
-    .setInputFiles("tests/fixtures/media/still.png");
+  await outside(async () => {
+    await page.getByRole("button", { name: "Upload file", exact: true }).click();
+    await page.getByLabel("Choose media file").setInputFiles("tests/fixtures/media/still.png");
+  });
   await orientation(false);
-  await page.getByRole("button", { name: "Toggle Media", exact: true }).click();
+  await outside(() => page.getByRole("button", { name: "Toggle Media", exact: true }).click());
   await orientation(true);
-  await page.getByRole("button", { name: "Toggle Media", exact: true }).click();
+  await outside(() => page.getByRole("button", { name: "Toggle Media", exact: true }).click());
   await orientation(false);
   // Choose on while viewing media; the choice applies to every subsequent source.
   await horizontal.click();
   await orientation(true, true);
-  await page.getByRole("button", { name: "Toggle Media", exact: true }).click();
+  await outside(() => page.getByRole("button", { name: "Toggle Media", exact: true }).click());
   await key("2");
   await orientation(true, true);
   await key("3");
@@ -489,7 +497,7 @@ test("C owns automatic horizontal orientation and the browser echoes it without 
   await orientation(false, true);
   await key("3");
   await orientation(false, true);
-  await page.getByRole("button", { name: "Toggle Media", exact: true }).click();
+  await outside(() => page.getByRole("button", { name: "Toggle Media", exact: true }).click());
   await orientation(false, true);
   await key("x");
   await orientation(true, true);
@@ -508,7 +516,12 @@ for (const mode of ["client", "discovery"]) {
   test(`${mode}: horizontal orientation follows uploaded media and shares an explicit choice`, async ({ page }) => {
     await page.goto(`/${mode}`);
     await page.getByRole("button", { name: "Settings", exact: true }).click();
-    const horizontal = page.getByRole("button", { name: /Flip Horizontal/ });
+    const horizontal = page.getByRole("switch", { name: "Flip horizontally" });
+    const outside = async (action: () => Promise<void>) => {
+      await page.getByRole("button", { name: "Done", exact: true }).click();
+      await action();
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+    };
     const state = () =>
       page.evaluate(async (url) => {
         const { getMirrorModule } = await import(url);
@@ -517,18 +530,16 @@ for (const mode of ["client", "discovery"]) {
         const values = m.OptionsBinding.read().values;
         return [values.flip_x, values.flip_x_explicit];
       }, moduleUrl);
-    await expect(horizontal).toHaveAttribute("aria-pressed", "true");
-    await page
-      .getByRole("button", { name: "Upload file", exact: true })
-      .click();
-    await page
-      .getByLabel("Choose media file")
-      .setInputFiles("tests/fixtures/media/still.png");
+    await expect(horizontal).toHaveAttribute("aria-checked", "true");
+    await outside(async () => {
+      await page.getByRole("button", { name: "Upload file", exact: true }).click();
+      await page.getByLabel("Choose media file").setInputFiles("tests/fixtures/media/still.png");
+    });
     await expect.poll(state).toEqual([false, false]);
-    await expect(horizontal).toHaveAttribute("aria-pressed", "false");
+    await expect(horizontal).toHaveAttribute("aria-checked", "false");
     await horizontal.click();
     await expect.poll(state).toEqual([true, true]);
-    await page.getByRole("button", { name: "Stop", exact: true }).click();
+    await outside(() => page.getByRole("button", { name: "Stop", exact: true }).click());
     await expect.poll(state).toEqual([true, true]);
     await horizontal.click();
     await expect.poll(state).toEqual([false, true]);
@@ -555,8 +566,9 @@ test("horizontal orientation startup commits saved choices before reading C", as
       }, moduleUrl);
     await expect.poll(state).toEqual([flip, true]);
     await expect(
-      page.getByRole("button", { name: /Flip Horizontal/ }),
-    ).toHaveAttribute("aria-pressed", String(flip));
+      page.getByRole("switch", { name: "Flip horizontally" }),
+    ).toHaveAttribute("aria-checked", String(flip));
+    await page.getByRole("button", { name: "Done", exact: true }).click();
     await page.locator("canvas.ascii-canvas").focus();
     await page.keyboard.press("2");
     await expect.poll(state).toEqual([flip, true]);

@@ -1,5 +1,6 @@
-import { DeviceSetupModal as SharedDeviceSetupModal } from "@ascii-chat/shared/components/DeviceSetupModal";
-import { useCallback, useRef } from "react";
+import { AsciiChatDeviceSetupModal as SharedAsciiChatDeviceSetupModal } from "@ascii-chat/shared/components/AsciiChatDeviceSetupModal";
+import { type SetStateAction, useCallback, useContext, useRef } from "react";
+import { AsciiChatContext } from "ascii-chat/react";
 import { cameraExposurePreference } from "../hooks/useCameraExposure";
 import { useUrlState } from "../hooks/useUrlState";
 import { useVideoEncodings } from "../hooks/useVideoEncodings";
@@ -14,16 +15,29 @@ function clearCameraIndex() {
   url.searchParams.delete("videoDeviceIndex");
   window.history.replaceState(window.history.state, "", url);
 }
-export function DeviceSetupModal({
+export function AsciiChatDeviceSetupModal({
   open,
   onClose,
 }: {
   open: boolean;
   onClose: () => void;
 }) {
-  const [preferences, setPreferences] = useUrlState(
+  const context = useContext(AsciiChatContext);
+  const [urlPreferences, setUrlPreferences] = useUrlState(
     "mediaDevices",
     getStoredMediaDevicePreferences,
+  );
+  const preferences = context?.devicePreferences ?? urlPreferences;
+  const preferencesRef = useRef(preferences);
+  preferencesRef.current = preferences;
+  const setPreferences = useCallback(
+    (action: SetStateAction<typeof preferences>) => {
+      const next = typeof action === "function" ? action(preferencesRef.current) : action;
+      preferencesRef.current = next;
+      setUrlPreferences(next);
+      context?.setDevicePreferences(next);
+    },
+    [context?.setDevicePreferences, setUrlPreferences],
   );
   const committed = useRef(getMediaDevicePreferences());
   const cameraSearch = useRef(window.location.search);
@@ -43,7 +57,7 @@ export function DeviceSetupModal({
   );
   const videoEncodings = useVideoEncodings();
   return (
-    <SharedDeviceSetupModal
+    <SharedAsciiChatDeviceSetupModal
       open={open}
       onClose={onClose}
       preferences={preferences}

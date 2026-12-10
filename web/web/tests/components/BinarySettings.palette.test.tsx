@@ -28,17 +28,17 @@ test.each([
   );
   for (const name of [
     "Content fit",
-    "Frame Rate",
-    "Color Mode",
-    "Render Mode",
-    "Color Filter",
-    "Text Art Render Algorithm",
+    "Frame rate",
+    "Color mode",
+    "Color placement",
+    "Color filter",
+    "Renderer",
     "Palette",
     "Animation",
-    "Camera Framing",
-    "Stabilization",
-    "Content Horizontal Flip",
-    "Content Vertical Flip",
+    "Face follow",
+    "Reduce flicker",
+    "Flip horizontally",
+    "Flip vertically",
   ]) {
     expect(screen.getByRole("button", { name: `${name} help` })).toBeTruthy();
   }
@@ -64,7 +64,7 @@ test("applies custom palette characters after 750 ms", () => {
   const tooltipId = help.getAttribute("aria-describedby");
   expect(tooltipId).toBeTruthy();
   expect(document.getElementById(tooltipId!)?.textContent).toBe(
-    "Select Custom in Palette to edit these characters. Enter custom characters from darkest to brightest.",
+    "Select Custom in Palette to edit characters from darkest to brightest.",
   );
 
   fireEvent.change(input, { target: { value: " .+#" } });
@@ -109,6 +109,27 @@ test("resets the debounce while the user continues typing", () => {
   });
 });
 
+test("commits a pending palette edit when the settings modal closes", () => {
+  vi.useFakeTimers();
+  const onChange = vi.fn();
+  const view = render(
+    <BinarySettings
+      config={{ ...DEFAULT_SETTINGS, palette: "custom" }}
+      mode={AsciiChatMode.MIRROR}
+      onChange={onChange}
+    />,
+    { wrapper: HeadingProvider },
+  );
+  fireEvent.change(screen.getByLabelText("Palette characters"), { target: { value: " .+#" } });
+  view.unmount();
+  expect(onChange).toHaveBeenCalledWith({
+    ...DEFAULT_SETTINGS,
+    palette: "custom",
+    paletteExplicit: true,
+    paletteChars: " .+#",
+  });
+});
+
 test.each([
   AsciiChatMode.MIRROR,
   AsciiChatMode.CLIENT,
@@ -126,7 +147,7 @@ test.each([
     },
   );
   const select = screen.getByLabelText(
-    "Text Art Render Algorithm",
+    "Renderer",
   ) as HTMLSelectElement;
   expect(select.value).toBe("luminance");
   fireEvent.change(select, { target: { value: "glyph" } });
@@ -180,8 +201,8 @@ test.each([
       wrapper: HeadingProvider,
     },
   );
-  const toggle = screen.getByRole("button", { name: "Reduce flicker" });
-  expect(toggle.getAttribute("aria-pressed")).toBe("true");
+  const toggle = screen.getByRole("switch", { name: "Reduce flicker" });
+  expect(toggle.getAttribute("aria-checked")).toBe("true");
   fireEvent.click(toggle);
   expect(onChange).toHaveBeenCalledWith({
     ...DEFAULT_SETTINGS,

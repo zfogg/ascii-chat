@@ -673,7 +673,7 @@ The session layer handles:
 - **help_screen.c** - Interactive help UI
 - **server_status.c** - Server status screen with live log feed
 - **discovery_status.c** - Discovery UI
-- **session_log_buffer.c** - Shared log buffer for session screens
+- **log_buffer.c** - Shared log buffer for session screens
 
 ### Session Screens (Status + Splash)
 

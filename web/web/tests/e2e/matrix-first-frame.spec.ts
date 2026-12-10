@@ -27,11 +27,11 @@ test("Mirror loads and remains interactive across reloads", async ({ page }) => 
     ).toBeEnabled();
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await expect(
-      page.getByRole("button", { name: "Animation", exact: true }),
+      page.getByRole("switch", { name: "Animation", exact: true }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.getByRole("button", { name: "Done", exact: true }).click();
     await expect(
-      page.getByRole("button", { name: "Animation", exact: true }),
+      page.getByRole("switch", { name: "Animation", exact: true }),
     ).toBeHidden();
   }
 });
@@ -94,8 +94,8 @@ test("Matrix starts green after enabling, restarting, and resizing", async ({
       "click",
       (event) => {
         if (
-          (event.target as Element).closest("button")?.textContent
-          === "Animation"
+          (event.target as Element).closest("button")?.getAttribute("aria-label") === "Animation"
+          && (event.target as Element).closest("button")?.getAttribute("aria-checked") === "false"
         ) {
           Object.assign(probe, {
             active: true,
@@ -126,7 +126,7 @@ test("Matrix starts green after enabling, restarting, and resizing", async ({
     await expectMeaningful60Fps(page, "mirror", 1_000);
   };
   for (let attempt = 0; attempt < 2; attempt++) {
-    await page.getByRole("button", { name: "Animation", exact: true }).click();
+    await page.getByRole("switch", { name: "Animation", exact: true }).click();
     await assertMatrixFrames();
     for (const width of [1100, 1280]) {
       const previousWidth = await page
@@ -153,7 +153,7 @@ test("Matrix starts green after enabling, restarting, and resizing", async ({
       window.matrixFrameProbe.active = false;
     });
     await page
-      .getByRole("button", { name: "🟢 Animation", exact: true })
+      .getByRole("switch", { name: "Animation", exact: true })
       .click();
     // Ensure the non-Matrix converter has run before enabling again.
     await expect

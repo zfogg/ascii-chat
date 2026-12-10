@@ -54,6 +54,20 @@ function buildFramePayload(
 }
 
 describe("AsciiFrameParser", () => {
+  it("passes large compressed text frames to the validator and bounds expanded size", () => {
+    const payload = new Uint8Array(25);
+    const view = new DataView(payload.buffer);
+    view.setUint32(0, 1);
+    view.setUint32(4, 1);
+    view.setUint32(8, 16 * 1024 * 1024 + 1);
+    view.setUint32(12, 1);
+    view.setUint32(20, FrameFlags.IS_COMPRESSED);
+    vi.mocked(validateReceivedFrame).mockReturnValueOnce(new Uint8Array([65]));
+    expect(parseAsciiFrame(payload).ansiString).toBe("A");
+    expect(vi.mocked(validateReceivedFrame).mock.lastCall?.[6]).toBe(16 * 1024 * 1024 + 1);
+    view.setUint32(8, 256 * 1024 * 1024 + 1);
+    expect(() => parseAsciiFrame(payload)).toThrow("decoded byte budget");
+  });
   it("fails closed when the shared C content validator rejects", () => {
     vi.mocked(validateReceivedFrame).mockImplementationOnce(() => {
       throw new Error("Invalid received rendered frame");

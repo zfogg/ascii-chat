@@ -1,8 +1,9 @@
 import { cameraConstraints, microphoneConstraints } from "@ascii-chat/shared/devices/mediaDevicePreferences";
 import { cameraAcquisitionFps, preferCameraMaximum } from "ascii-chat/capture/cameraRate";
 import { useTestPattern } from "ascii-chat/video";
-import { type MutableRefObject, type RefObject, useCallback, useEffect, useRef, useState } from "react";
-import type { BinarySettingsConfig } from "../components";
+import { AsciiChatContext } from "ascii-chat/react";
+import { type MutableRefObject, type RefObject, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { AsciiChatSettingsState } from "../components";
 import { acquireMediaStream } from "../utils/acquireMediaStream";
 import {
   getMediaDevicePreferences,
@@ -14,7 +15,7 @@ import { type MediaSource, MediaSourceType } from "./useClientLike";
 import { applyMirrorWasmSettings } from "./useWasmOptions";
 
 interface UseMirrorWebcamParams {
-  settings: BinarySettingsConfig;
+  settings: AsciiChatSettingsState;
   videoRef: RefObject<HTMLVideoElement | null>;
   canvasRef: RefObject<HTMLCanvasElement | null>;
   streamRef: MutableRefObject<MediaStream | null>;
@@ -58,6 +59,9 @@ export function useMirrorWebcam({
   captureAudio = true,
   terminalDimensions,
 }: UseMirrorWebcamParams) {
+  const context = useContext(AsciiChatContext);
+  const devicePreferencesRef = useRef(context?.devicePreferences);
+  useLayoutEffect(() => { devicePreferencesRef.current = context?.devicePreferences; }, [context?.devicePreferences]);
   const testPattern = useTestPattern();
   const devAutoStartRef = useRef(false);
   const startGenerationRef = useRef(0);
@@ -123,13 +127,17 @@ export function useMirrorWebcam({
       );
       console.time("[Mirror] getUserMedia (incl browser permission)");
       console.log("[Mirror] Calling getUserMedia...");
-      const devicePreferences = getMediaDevicePreferences();
+      const devicePreferences = devicePreferencesRef.current ?? getMediaDevicePreferences();
       retainedAudio = captureAudio
         ? (streamRef.current
           ?.getAudioTracks()
           .filter((track) => track.readyState === "live") ?? [])
         : [];
-      const cameraId = audioOnly || providedStream ? "" : await resolveCameraDeviceId();
+      const cameraId = audioOnly || providedStream ? "" : await resolveCameraDeviceId(
+        devicePreferencesRef.current && !new URLSearchParams(window.location.search).has("videoDeviceIndex")
+          ? { selectedCameraId: devicePreferences.cameraId }
+          : {},
+      );
       if (generation !== startGenerationRef.current) return false;
       const mediaConstraints: MediaStreamConstraints = {
         video: audioOnly

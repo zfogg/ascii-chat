@@ -825,6 +825,8 @@ static acip_server_callbacks_t g_acip_server_callbacks;
 asciichat_error_t server_dispatch_packet(client_info_t *client,
                                          packet_type_t type, const void *data,
                                          size_t length) {
+  if (type == PACKET_TYPE_IMAGE_FRAME && !packet_raw_video_dimensions_valid(data, length))
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Raw video exceeds 2048x1080 or is truncated");
   if (type == PACKET_TYPE_ACIP_SETTINGS_SYNC)
     return handle_runtime_settings(client, data, length);
   bool encoded = type == PACKET_TYPE_IMAGE_FRAME_H264 ||
@@ -1132,6 +1134,17 @@ static void acip_server_on_image_frame(const image_frame_packet_t *header,
     disconnect_client_for_bad_data(client, "IMAGE_FRAME dimensions too large");
     return;
   }
+  const bool four_bytes = header->pixel_format == PIXEL_FORMAT_RGBA ||
+                          header->pixel_format == PIXEL_FORMAT_BGRA;
+  const bool reverse = header->pixel_format == PIXEL_FORMAT_BGR ||
+                       header->pixel_format == PIXEL_FORMAT_BGRA;
+  const size_t pixels = (size_t)header->width * header->height;
+  const size_t source_stride = four_bytes ? 4 : 3;
+  if (header->pixel_format < PIXEL_FORMAT_RGB || header->pixel_format > PIXEL_FORMAT_BGRA ||
+      pixels > SIZE_MAX / source_stride || data_len != pixels * source_stride) {
+    disconnect_client_for_bad_data(client, "Invalid raw video format or size");
+    return;
+  }
 
   // Auto-enable video stream if not already enabled
   // Use atomic_exchange to atomically set flag and check old value
@@ -1223,7 +1236,7 @@ static void acip_server_on_image_frame(const image_frame_packet_t *header,
   // returning.
   if (client->incoming_video_buffer) {
     video_frame_buffer_t *vfb = client->incoming_video_buffer;
-    size_t total_size = sizeof(uint32_t) * 2 + data_len;
+    size_t total_size = sizeof(uint32_t) * 2 + pixels * 3;
     if (total_size > VIDEO_FRAME_BUFFER_MAX_SIZE) {
       disconnect_client_for_bad_data(client, "FRAME_STORAGE_BUFFER_TOO_SMALL");
       return;
@@ -1237,7 +1250,17 @@ static void acip_server_on_image_frame(const image_frame_packet_t *header,
       memcpy(frame->data, &width_net, sizeof(uint32_t));
       memcpy((char *)frame->data + sizeof(uint32_t), &height_net,
              sizeof(uint32_t));
-      memcpy((char *)frame->data + sizeof(uint32_t) * 2, pixel_data, data_len);
+      uint8_t *dst = (uint8_t *)frame->data + sizeof(uint32_t) * 2;
+      if (!four_bytes && !reverse) {
+        memcpy(dst, pixel_data, pixels * 3);
+      } else {
+        const uint8_t *src = (const uint8_t *)pixel_data;
+        for (size_t i = 0; i < pixels; ++i) {
+          dst[i * 3] = src[i * source_stride + (reverse ? 2 : 0)];
+          dst[i * 3 + 1] = src[i * source_stride + 1];
+          dst[i * 3 + 2] = src[i * source_stride + (reverse ? 0 : 2)];
+        }
+      }
 
       frame->size = total_size;
       frame->width = header->width;

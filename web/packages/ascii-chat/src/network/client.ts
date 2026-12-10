@@ -1,11 +1,13 @@
 // TypeScript wrapper for Client WASM module
 // Provides type-safe interface to libasciichat client mode
 
+import type { AsciiChatOptions } from "../options.js";
 import { type BrowserErrorFrame, publishBrowserError } from "../util/errorBus.js";
-import type { BrowserSessionBinding, ClientWasmBindings, RuntimeValues } from "../wasm/index.js";
+import type { BrowserSessionBinding, ClientWasmBindings } from "../wasm/index.js";
 import { installPacketTypes, PacketType } from "../wasm/index.js";
 
 import { validateSshPrivateKey, validateSshPublicKey } from "../crypto/keys.js";
+import { ASCII_FRAME_MAX_BYTES } from "./frameLimits.js";
 import { createNetworkWasmModule } from "./wasm.js";
 
 type ClientModule = ClientWasmBindings & {};
@@ -33,9 +35,7 @@ export function throwWasmError(result: number, fallback: string): never {
 }
 
 export function isReportedWasmError(error: unknown): boolean {
-  return Boolean(
-    error && typeof error === "object" && "asciichatWasmReported" in error,
-  );
+  return Boolean(error && typeof error === "object" && "asciichatWasmReported" in error);
 }
 
 export interface ClientCryptoOptions {
@@ -46,22 +46,22 @@ export interface ClientCryptoOptions {
 }
 
 /** Commit the peer's effective settings in C before notifying browser observers. */
-export function acceptRemoteRenderSettings(payload: Uint8Array): RuntimeValues {
+export function acceptRemoteRenderSettings(payload: Uint8Array): AsciiChatOptions {
   if (!wasmModule || !clientSession) {
     throw new Error("Client engine is unavailable");
   }
   const result = clientSession.process({ type: "settings-receive", payload });
   if (result.code) throwWasmError(result.code, "Invalid remote settings");
   if (!result.json) throw new Error("Cannot read effective remote settings");
-  return JSON.parse(result.json) as RuntimeValues;
+  return JSON.parse(result.json) as AsciiChatOptions;
 }
 
 /** Read the effective remote settings owned by the active client session. */
-export function currentRemoteRenderSettings(): RuntimeValues {
+export function currentRemoteRenderSettings(): AsciiChatOptions {
   if (!clientSession) throw new Error("Client engine is unavailable");
   const json = clientSession.process({ type: "settings-values" }).json;
   if (!json) throw new Error("Cannot read effective remote settings");
-  return JSON.parse(json) as RuntimeValues;
+  return JSON.parse(json) as AsciiChatOptions;
 }
 
 // Enums matching libasciichat definitions
@@ -82,9 +82,7 @@ export { PacketType } from "../wasm/index.js";
  * Works for both known and unknown packet types.
  */
 export function packetTypeName(type: number): string {
-  const name = Object.entries(PacketType).find(
-    ([, value]) => value === type,
-  )?.[0];
+  const name = Object.entries(PacketType).find(([, value]) => value === type)?.[0];
   return name ? String(name) : `UNKNOWN(${type})`;
 }
 
@@ -102,14 +100,12 @@ export function getPacketTypes(): Record<string, number> {
 
 export function supportsVideoUploadTarget(): boolean {
   return (
-    !!clientSession
-    && getPacketTypes()["VIDEO_UPLOAD_TARGET"] === PacketType.VIDEO_UPLOAD_TARGET
+    !!clientSession && getPacketTypes()["VIDEO_UPLOAD_TARGET"] === PacketType.VIDEO_UPLOAD_TARGET
   );
 }
 
 export function supportsOrderedRenderDimensions(): boolean {
-  return !!clientSession
-    && getPacketTypes()["RENDER_DIMENSIONS"] === PacketType.RENDER_DIMENSIONS;
+  return !!clientSession && getPacketTypes()["RENDER_DIMENSIONS"] === PacketType.RENDER_DIMENSIONS;
 }
 
 let wasmModule: ClientModule | null = null;
@@ -119,6 +115,8 @@ let clientSession: InstanceType<ClientModule["ClientSessionBinding"]> | null = n
 let clientInitialization: Promise<void> | null = null;
 
 export interface ClientInitOptions {
+  /** Native options applied at session creation; explicit width, height and ICE settings take precedence. */
+  initialOptions?: AsciiChatOptions;
   width?: number;
   height?: number;
   stunServers?: string[];
@@ -139,9 +137,7 @@ export interface ParsedPacket {
  * Called early to make help text available for Settings tooltips.
  * Safe to call multiple times - returns early if already loaded.
  */
-export async function ensureWasmModuleLoaded(
-  seed?: string | null,
-): Promise<void> {
+export async function ensureWasmModuleLoaded(seed?: string | null): Promise<void> {
   if (wasmModule) return;
   if (moduleLoading) return moduleLoading;
   moduleLoading = loadWasmModule(seed);
@@ -179,12 +175,7 @@ async function withClientCredentials<T>(
     if (wasmModule !== module || !clientInitialized) {
       throw new Error("WASM client was closed while configuring crypto");
     }
-    return apply(
-      module,
-      password,
-      identity ?? new Uint8Array(),
-      expected ?? new Uint8Array(),
-    );
+    return apply(module, password, identity ?? new Uint8Array(), expected ?? new Uint8Array());
   } finally {
     password.fill(0);
     identity?.fill(0);
@@ -193,26 +184,18 @@ async function withClientCredentials<T>(
 }
 
 /** Set browser authentication and identity-verification inputs for the next handshake. */
-export async function configureClientCrypto(
-  options: ClientCryptoOptions,
-): Promise<void> {
-  await withClientCredentials(
-    options,
-    (_module, password, identity, expected) => {
-      const result = processClientEvent({
-        type: "configure-crypto",
-        password,
-        identity,
-        expected,
-      });
-      if (result.code) {
-        throwWasmError(
-          result.code,
-          "WASM rejected the configured crypto settings",
-        );
-      }
-    },
-  );
+export async function configureClientCrypto(options: ClientCryptoOptions): Promise<void> {
+  await withClientCredentials(options, (_module, password, identity, expected) => {
+    const result = processClientEvent({
+      type: "configure-crypto",
+      password,
+      identity,
+      expected,
+    });
+    if (result.code) {
+      throwWasmError(result.code, "WASM rejected the configured crypto settings");
+    }
+  });
 }
 async function loadWasmModule(seed?: string | null): Promise<void> {
   if (!globalThis.crossOriginIsolated) {
@@ -273,19 +256,19 @@ async function initializeClientWasm(
   }
   console.log("[Client WASM] Module loaded successfully");
 
-  const initialOptions: Record<string, number | string | boolean> = {};
+  const initialOptions: Record<string, number | string | boolean> = { ...options.initialOptions };
   if (options.width !== undefined) initialOptions["width"] = options.width;
   if (options.height !== undefined) initialOptions["height"] = options.height;
-  if (options.stunServers?.length) {
+  if (options.stunServers !== undefined) {
     initialOptions["stun_servers"] = options.stunServers.join(",");
   }
-  if (options.turnServers?.length) {
+  if (options.turnServers !== undefined) {
     initialOptions["turn_servers"] = options.turnServers.join(",");
   }
-  if (options.turnUsername) {
+  if (options.turnUsername !== undefined) {
     initialOptions["turn_username"] = options.turnUsername;
   }
-  if (options.turnCredential) {
+  if (options.turnCredential !== undefined) {
     initialOptions["turn_credential"] = options.turnCredential;
   }
 
@@ -330,9 +313,7 @@ export function cleanupClientWasm(): void {
  */
 export async function generateKeypair(): Promise<string> {
   if (!wasmModule) {
-    throw new Error(
-      "WASM module not initialized. Call initClientWasm() first.",
-    );
+    throw new Error("WASM module not initialized. Call initClientWasm() first.");
   }
 
   console.log("[Client WASM] Generating keypair...");
@@ -343,9 +324,7 @@ export async function generateKeypair(): Promise<string> {
   const publicKeyHex = result.publicKey;
   if (!publicKeyHex) throw new Error("Failed to retrieve public key");
 
-  console.log(
-    `[Client WASM] Keypair generated, pubkey=${publicKeyHex.substring(0, 16)}...`,
-  );
+  console.log(`[Client WASM] Keypair generated, pubkey=${publicKeyHex.substring(0, 16)}...`);
   return publicKeyHex;
 }
 
@@ -388,9 +367,7 @@ export type ClientEventResult = {
 };
 
 /** The single coarse client/session ABI for browser events and native effects. */
-export function processClientEvent(
-  event: Record<string, unknown>,
-): ClientEventResult {
+export function processClientEvent(event: Record<string, unknown>): ClientEventResult {
   if (!clientSession || !clientInitialized) {
     throw new Error("WASM client session is not initialized");
   }
@@ -434,10 +411,7 @@ export function snapshotClientSession(): ClientEventResult {
   return clientSession.process({ type: "snapshot" }) as ClientEventResult;
 }
 
-function checkClientEvent(
-  result: ClientEventResult,
-  fallback: string,
-): ClientEventResult {
+function checkClientEvent(result: ClientEventResult, fallback: string): ClientEventResult {
   if (result.code) throwWasmError(result.code, fallback);
   return result;
 }
@@ -472,9 +446,7 @@ export class BrowserSession {
   }
 
   /** Submit a bounded burst of transport events through one native call. */
-  processBatch(
-    events: readonly Record<string, unknown>[],
-  ): Record<string, unknown>[] {
+  processBatch(events: readonly Record<string, unknown>[]): Record<string, unknown>[] {
     return this.getBinding().processBatch(events) as Record<string, unknown>[];
   }
 
@@ -491,44 +463,39 @@ export class BrowserSession {
         credentials.expectedServerPublicKeyText = options.allowedClientPublicKeyText;
       }
     }
-    return withClientCredentials(
-      credentials,
-      (module, password, identity, expected) => {
-        const binding = new module.BrowserSessionBinding(
-          server,
-          encryption === undefined ? -1 : encryption ? 1 : 0,
-          password,
-          identity,
-          expected,
-        );
-        if (!binding.valid()) {
-          const message = binding.error();
-          binding.delete();
-          throwWasmError(-1, message);
-        }
-        const startedResult = binding.process({ type: "start" }) as {
-          code: number;
-          outputs?: Uint8Array[];
-        };
-        const initialOutputs = startedResult.outputs ?? [];
-        const started = startedResult.code;
-        if (started) {
-          const message = binding.error();
-          binding.delete();
-          throwWasmError(started, message);
-        }
-        // Keep startup packets inside the session until its owner has wired
-        // the browser transport and explicitly flushes it.
-        return new BrowserSession(binding, send, initialOutputs);
-      },
-    );
+    return withClientCredentials(credentials, (module, password, identity, expected) => {
+      const binding = new module.BrowserSessionBinding(
+        server,
+        encryption === undefined ? -1 : encryption ? 1 : 0,
+        password,
+        identity,
+        expected,
+      );
+      if (!binding.valid()) {
+        const message = binding.error();
+        binding.delete();
+        throwWasmError(-1, message);
+      }
+      const startedResult = binding.process({ type: "start" }) as {
+        code: number;
+        outputs?: Uint8Array[];
+      };
+      const initialOutputs = startedResult.outputs ?? [];
+      const started = startedResult.code;
+      if (started) {
+        const message = binding.error();
+        binding.delete();
+        throwWasmError(started, message);
+      }
+      // Keep startup packets inside the session until its owner has wired
+      // the browser transport and explicitly flushes it.
+      return new BrowserSession(binding, send, initialOutputs);
+    });
   }
 
   beginQuic(): void {
     this.independentChannels = true;
-    const result = this.getBinding().process({ type: "quic-begin" })[
-      "code"
-    ] as number;
+    const result = this.getBinding().process({ type: "quic-begin" })["code"] as number;
     if (result) throwWasmError(result, "Cannot start peer QUIC handshake");
   }
 
@@ -542,9 +509,9 @@ export class BrowserSession {
 
   get quicEpoch() {
     return (
-      (this.binding?.process({ type: "quic-event", operation: "state" })[
-        "epoch"
-      ] as number | undefined) ?? -1
+      (this.binding?.process({ type: "quic-event", operation: "state" })["epoch"] as
+        | number
+        | undefined) ?? -1
     );
   }
 
@@ -570,12 +537,7 @@ export class BrowserSession {
     return packets;
   }
 
-  quicPacket(
-    operation: "seal" | "open",
-    flow: 0 | 1 | 2,
-    delivery: 0 | 1,
-    packet: Uint8Array,
-  ) {
+  quicPacket(operation: "seal" | "open", flow: 0 | 1 | 2, delivery: 0 | 1, packet: Uint8Array) {
     const result = this.getBinding().process({
       type: "quic-event",
       operation,
@@ -664,12 +626,12 @@ export function validateReceivedFrame(
   originalSize: number,
 ): Uint8Array {
   if (
-    !bytes.length
-    || bytes.length > 16 * 1024 * 1024
-    || !Number.isSafeInteger(originalSize)
-    || originalSize <= 0
-    || originalSize > 16 * 1024 * 1024
-    || metadata.length > 275
+    !bytes.length ||
+    bytes.length > ASCII_FRAME_MAX_BYTES ||
+    !Number.isSafeInteger(originalSize) ||
+    originalSize <= 0 ||
+    originalSize > ASCII_FRAME_MAX_BYTES ||
+    metadata.length > 275
   ) {
     throw new Error("Received frame allocation exceeds byte budget");
   }

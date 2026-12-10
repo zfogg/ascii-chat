@@ -82,6 +82,12 @@
  * erase earlier messages. Native-only debug/statistics and blocking
  * prompt workflows are not exposed as browser controls.
  *
+ * The status screen borrows a reusable snapshot from the session log buffer.
+ * Snapshot borrowers serialize with one another, while appenders continue using
+ * the independent history lock. Search filters the borrowed copy in place, so
+ * repeated redraws do not allocate and discard a full history on every frame.
+ * The borrower releases the snapshot before the log buffer is destroyed.
+ *
  * The WASM build includes the real session log buffer rather than its former
  * no-op implementation. Its provenance hash includes `src/common/session` as well
  * as the shared library, headers, and web adapter. Rebuild and publish both WASM

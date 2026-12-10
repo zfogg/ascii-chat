@@ -1,25 +1,25 @@
 import {
+  type AsciiChatOptions,
   getMirrorModule,
   isWasmReady,
   paletteTypes,
   RenderMode,
   runtimeOptions,
   type RuntimeOptionsStore,
-  type RuntimeValues,
   TextRenderer,
 } from "ascii-chat/wasm";
-import type { BinarySettingsConfig } from "../components";
+import type { AsciiChatSettingsState } from "../components";
 import { mapColorFilterToWasm, mapColorModeToWasm } from "../utils";
 import { DEFAULT_PALETTE_CHARS } from "../utils/defaultSettings";
 
 // Compare UI submissions with prior submissions, so an unrelated UI edit cannot
 // overwrite an engine change that React has not observed yet.
-const submitted = new WeakMap<RuntimeOptionsStore, RuntimeValues>();
+const submitted = new WeakMap<RuntimeOptionsStore, AsciiChatOptions>();
 
 /** A C change observed by React is already committed, even before its UI echo. */
 export function acknowledgeEngineSettings(
   store: RuntimeOptionsStore,
-  values: RuntimeValues,
+  values: AsciiChatOptions,
   changed: (name: string) => boolean,
 ) {
   const previous = submitted.get(store);
@@ -37,7 +37,7 @@ export function acknowledgeEngineSettings(
 }
 
 export function applyMirrorWasmSettings(
-  settings: BinarySettingsConfig,
+  settings: AsciiChatSettingsState,
   mediaInput?: boolean,
 ): boolean {
   if (!isWasmReady()) return false;
@@ -47,12 +47,12 @@ export function applyMirrorWasmSettings(
   const animation = settings.animation ?? "matrix";
   const enabled = settings.animationEnabled ?? settings.matrixRain ?? false;
   const visualization = enabled && (animation === "waveform" || animation === "fft");
-  const values: RuntimeValues = {
+  const values: AsciiChatOptions = {
     color_mode: mapColorModeToWasm(settings.colorMode),
     color_filter: mapColorFilterToWasm(
       visualization ? "none" : settings.colorFilter,
     ),
-    render_mode: settings.renderMode ?? RenderMode.Foreground,
+    render_mode: (settings.renderMode ?? RenderMode.Foreground) as (typeof RenderMode)[keyof typeof RenderMode],
     renderer: settings.renderer === "glyph"
       ? TextRenderer.Glyph
       : TextRenderer.Luminance,

@@ -60,7 +60,7 @@ int terminal_choose_log_fd(int level);
 #include <ascii-chat/log/mmap.h>
 #include <ascii-chat/log/search.h>
 #include <ascii-chat/network/packet/packet.h>
-#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/session/log_buffer.h>
 #include <ascii-chat/video/terminal/ansi.h>
 #include <libplatform/mutex.h>
 #include <libplatform/systemd.h>

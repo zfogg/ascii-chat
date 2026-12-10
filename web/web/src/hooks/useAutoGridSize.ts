@@ -1,9 +1,9 @@
 import { type Dispatch, type SetStateAction, useEffect } from "react";
-import type { BinarySettingsConfig } from "../components";
+import type { AsciiChatSettingsState } from "../components";
 
 /** Start each page load with automatic sizing; preserve overrides on resize. */
 export function useAutoGridSize(
-  setSettings: Dispatch<SetStateAction<BinarySettingsConfig>>,
+  setSettings: Dispatch<SetStateAction<AsciiChatSettingsState>>,
 ) {
   useEffect(() => {
     setSettings((settings) =>

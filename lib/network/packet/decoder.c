@@ -44,9 +44,10 @@ asciichat_error_t packet_decoder_feed(packet_decoder_t *decoder,
       packet_header_t header;
       memcpy(&header, decoder->header, sizeof(header));
       size_t payload = NET_TO_HOST_U32(header.length);
+      size_t type_limit = packet_type_max_payload((packet_type_t)NET_TO_HOST_U16(header.type));
       size_t limit = decoder->max_payload
-                         ? MIN(decoder->max_payload, MAX_PACKET_SIZE)
-                         : MAX_PACKET_SIZE;
+                         ? MIN(decoder->max_payload, type_limit)
+                         : type_limit;
       if (NET_TO_HOST_U64(header.magic) != PACKET_MAGIC || payload > limit) {
         decoder->failed = true;
         return SET_ERRNO(ERROR_NETWORK_PROTOCOL,

@@ -19,7 +19,9 @@
     "directory": "web/packages/ascii-chat"
   },
   "license": "MIT",
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "type": "module",
   "exports": {
     ".": {
@@ -111,7 +113,11 @@
     "./network.js": "./dist/client.js",
     "./network.wasm": "./dist/client.wasm",
     "./crypto.js": "./dist/crypto-engine.js",
-    "./crypto.wasm": "./dist/crypto.wasm"
+    "./crypto.wasm": "./dist/crypto.wasm",
+    "./modals.css": {
+      "ascii-chat-source": "./src/modals.css",
+      "default": "./dist/modals.css"
+    }
   },
   "files": [
     "dist",
@@ -150,6 +156,7 @@
     "openpgp": "^6.3.3"
   },
   "devDependencies": {
+    "@ascii-chat/shared": "workspace:*",
     "@playwright/test": "^1.58.2",
     "@types/express": "^5.0.3",
     "@types/koa": "^2.15.0",

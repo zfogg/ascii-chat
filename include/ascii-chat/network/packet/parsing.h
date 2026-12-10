@@ -83,6 +83,9 @@
 #include <ascii-chat/buffer.h>
 #include <stdbool.h>
 #include <stddef.h>
+
+/** Maximum expanded ASCII frame. This is separate from video codec limits. */
+#define PACKET_MAX_ASCII_FRAME_SIZE ((size_t)256 * 1024 * 1024)
 #include <stdint.h>
 
 #ifdef __cplusplus

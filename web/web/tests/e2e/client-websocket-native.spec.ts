@@ -114,7 +114,7 @@ test("browser sizes every raw upload from the first server render target", async
         + encodeURIComponent(server.getUrl()),
     );
     await page
-      .getByLabel("Text Art Render Algorithm", { exact: true })
+      .getByLabel("Renderer", { exact: true })
       .selectOption("luminance");
     const width = page.getByLabel("Width", { exact: true });
     const height = page.getByLabel("Height", { exact: true });
@@ -155,6 +155,7 @@ test("browser sizes every raw upload from the first server render target", async
       };
       return packets;
     });
+    await page.getByRole("button", { name: "Done", exact: true }).click();
     await page.getByRole("button", { name: "Connect", exact: true }).click();
     await expect(page.locator(".status")).toHaveText("Connected", {
       timeout: 15_000,
@@ -194,6 +195,7 @@ test("browser sizes every raw upload from the first server render target", async
       )
       .toEqual([]);
 
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
     await width.fill("48");
     await height.fill("12");
     await expect

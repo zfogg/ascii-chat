@@ -292,6 +292,7 @@
  * - [Audio reliability and validation](md_docs_2audio-reliability.html)
  * - [FFTW spectral audio processing](md_docs_2audio-spectral.html)
  * - [Browser WASM bindings and standalone renderer](md_docs_2wasm-interop.html)
+ * - @ref md_docs_2browser-modals "Browser settings and crypto modals"
  * - [Face Follow](md_docs_2face-follow.html)
  *
  * @subsection authored_tooling Tooling

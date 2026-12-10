@@ -30,7 +30,7 @@
  * The system supports:
  * - Standard RGB24 format (packed, 3 bytes per pixel)
  * - SIMD-aligned RGB format (4-byte aligned for NEON/AVX optimization)
- * - Maximum 4K resolution (3840x2160)
+ * - Maximum 8K UHD resolution (7680x4320)
  * - Memory-efficient buffer domain allocation
  *
  * COLOR MODES:
@@ -157,30 +157,28 @@ typedef struct image {
 
 /**
  * @brief An owned RGB image with dimensions and row-major pixel storage
- * @brief Maximum image width (4K resolution)
+ * @brief Maximum image width (8K UHD resolution)
  *
- * Maximum supported image width in pixels. Set to 3840 pixels
- * (4K UHD width) to support high-resolution video capture.
+ * Maximum supported image width in pixels (8K UHD width).
  *
  * @note Larger images may exceed memory limits.
  * @note Video pipeline may enforce lower limits for performance.
  *
  * @ingroup video
  */
-#define IMAGE_MAX_WIDTH 3840
+#define IMAGE_MAX_WIDTH 7680
 
 /**
- * @brief Maximum image height (4K resolution)
+ * @brief Maximum image height (8K UHD resolution)
  *
- * Maximum supported image height in pixels. Set to 2160 pixels
- * (4K UHD height) to support high-resolution video capture.
+ * Maximum supported image height in pixels (8K UHD height).
  *
  * @note Larger images may exceed memory limits.
  * @note Video pipeline may enforce lower limits for performance.
  *
  * @ingroup video
  */
-#define IMAGE_MAX_HEIGHT 2160
+#define IMAGE_MAX_HEIGHT 4320
 
 /**
  * @brief Maximum pixel data size in bytes
@@ -189,7 +187,7 @@ typedef struct image {
  * IMAGE_MAX_WIDTH * IMAGE_MAX_HEIGHT * sizeof(rgb_pixel_t)
  * Used for buffer allocation and validation.
  *
- * @note This is approximately 24.88 MB for 4K RGB images.
+ * @note This is approximately 94.92 MiB for 8K UHD RGB images.
  * @note Actual memory usage may be higher due to alignment.
  *
  * @ingroup video

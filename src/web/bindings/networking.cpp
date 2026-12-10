@@ -22,6 +22,7 @@ extern "C" {
 #include <ascii-chat/common/protocol_constants.h>
 #include <ascii-chat/network/acip/messages.h>
 #include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/network/packet/parsing.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/version.h>
 #include <cstddef>
@@ -131,8 +132,8 @@ public:
       const size_t metadata_size = contract["length"].as<size_t>();
       const bool compressed = (flags & 2) != 0;
       emscripten::val response = result(0);
-      if (!input_size || input_size > 16 * 1024 * 1024 || !original_size ||
-          original_size > 16 * 1024 * 1024 || metadata_size > 275 ||
+      if (!input_size || input_size > PACKET_MAX_ASCII_FRAME_SIZE || !original_size ||
+          original_size > PACKET_MAX_ASCII_FRAME_SIZE || metadata_size > 275 ||
           (!compressed && input_size != original_size)) {
         response.set("code", static_cast<int>(SET_ERRNO(
                                  ERROR_INVALID_PARAM,

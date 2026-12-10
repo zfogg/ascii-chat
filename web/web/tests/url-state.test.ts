@@ -1,16 +1,23 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, expect, test } from "vite-plus/test";
 import { useUrlState } from "../src/hooks/useUrlState";
-import { DEFAULT_CRYPTO_SETTINGS, readCryptoUrl, writeCryptoUrl } from "../src/utils/cryptoSettings";
+import {
+  readUrlValue as readPackageUrlValue,
+  useUrlState as usePackageUrlState,
+  writeUrlValue as writePackageUrlValue,
+} from "ascii-chat/util";
+import {
+  DEFAULT_CRYPTO_SETTINGS,
+  readCryptoUrl,
+  saveCryptoSettings,
+  writeCryptoUrl,
+} from "../src/utils/cryptoSettings";
+import { vi } from "vite-plus/test";
 import { migrateLegacyUrlState, readUrlValue, writeUrlValue } from "../src/utils/urlState";
 
 beforeEach(() => {
   localStorage.clear();
-  window.history.replaceState(
-    { router: "preserved" },
-    "",
-    "/client?unrelated=keep",
-  );
+  window.history.replaceState({ router: "preserved" }, "", "/client?unrelated=keep");
 });
 
 test("restores settings and dialog state after remount without losing adjacent updates", () => {
@@ -38,7 +45,9 @@ test("restores settings and dialog state after remount without losing adjacent u
   expect(params.get("flipX")).toBe("false");
   expect(params.get("paletteChars")).toBe("░ # & +");
   first.unmount();
-  const restored = renderHook(() => useUrlState("render", { width: 640, flipX: true, paletteChars: "" }));
+  const restored = renderHook(() =>
+    useUrlState("render", { width: 640, flipX: true, paletteChars: "" }),
+  );
   expect(restored.result.current[0]).toEqual({
     width: 800,
     flipX: false,
@@ -59,12 +68,77 @@ test("crypto controls round trip while passwords stay in the fragment", () => {
   };
   writeCryptoUrl(settings);
   expect(location.search).not.toContain("password");
-  expect(new URLSearchParams(location.hash.slice(1)).get("password")).toBe(
-    settings.password,
-  );
+  expect(new URLSearchParams(location.hash.slice(1)).get("password")).toBe(settings.password);
   expect(readCryptoUrl(DEFAULT_CRYPTO_SETTINGS)).toEqual(settings);
   writeCryptoUrl({ ...settings, password: "" });
   expect(readCryptoUrl(DEFAULT_CRYPTO_SETTINGS).password).toBe("");
+});
+
+test("nested URL fields retain the types of their defaults", () => {
+  writeUrlValue("preview", { camera: { fps: 60, enabled: false } });
+  expect(readUrlValue("preview", { camera: { fps: 30, enabled: true } })).toEqual({
+    camera: { fps: 60, enabled: false },
+  });
+});
+
+test("package URL state leaves unrelated host parameters alone", () => {
+  history.replaceState(null, "", "/client?render=compact");
+  const hook = renderHook(() => usePackageUrlState("panel", false));
+  expect(new URLSearchParams(location.search).get("render")).toBe("compact");
+  hook.unmount();
+});
+
+test("package URL objects are isolated by key", () => {
+  writePackageUrlValue("preview", { width: 800 });
+  writePackageUrlValue("export", { width: 1024 });
+  expect(readPackageUrlValue("preview", { width: 0 }).width).toBe(800);
+  expect(readPackageUrlValue("export", { width: 0 }).width).toBe(1024);
+});
+
+test("enabling URL persistence restores an existing value", () => {
+  history.replaceState(null, "", "/client?panel=true");
+  const hook = renderHook(
+    ({ enabled }) => usePackageUrlState("panel", false, false, undefined, enabled),
+    {
+      initialProps: { enabled: false },
+    },
+  );
+  expect(hook.result.current[0]).toBe(false);
+  hook.rerender({ enabled: true });
+  expect(hook.result.current[0]).toBe(true);
+  expect(new URLSearchParams(location.search).get("panel")).toBe("true");
+  hook.unmount();
+});
+
+test("crypto URL retains absent legacy encryption and can clear a stored identity", () => {
+  const settings = {
+    ...DEFAULT_CRYPTO_SETTINGS,
+    customEncryption: true,
+    activePrivateKeyId: "saved",
+  };
+  history.replaceState(
+    null,
+    "",
+    `/client?cryptoOptions=${encodeURIComponent(JSON.stringify({ authenticationEnabled: false }))}`,
+  );
+  expect(readCryptoUrl(settings).customEncryption).toBe(true);
+  history.replaceState(null, "", "/client?activePrivateKeyId=null");
+  expect(readCryptoUrl(settings).activePrivateKeyId).toBeNull();
+});
+
+test("failed crypto storage leaves the URL unchanged", () => {
+  const before = location.href;
+  const spy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new Error("storage full");
+  });
+  try {
+    expect(() =>
+      saveCryptoSettings({ ...DEFAULT_CRYPTO_SETTINGS, customEncryption: false }),
+    ).toThrow("storage full");
+    expect(location.href).toBe(before);
+  } finally {
+    spy.mockRestore();
+  }
 });
 
 test("malformed values fall back and explicit false survives", () => {
@@ -207,12 +281,9 @@ test("Zalgo levels round trip and reject invalid intensities", () => {
   expect(new URLSearchParams(location.search).has("zalgo")).toBe(false);
 });
 
-test.each([0, 1, 2, -1, 3, 1.5])(
-  "validates render mode %s from links",
-  (mode) => {
-    window.history.replaceState(null, "", `/mirror?renderMode=${mode}`);
-    expect(readUrlValue("render", { renderMode: 0 }).renderMode).toBe(
-      [0, 1, 2].includes(mode) ? mode : 0,
-    );
-  },
-);
+test.each([0, 1, 2, -1, 3, 1.5])("validates render mode %s from links", (mode) => {
+  window.history.replaceState(null, "", `/mirror?renderMode=${mode}`);
+  expect(readUrlValue("render", { renderMode: 0 }).renderMode).toBe(
+    [0, 1, 2].includes(mode) ? mode : 0,
+  );
+});

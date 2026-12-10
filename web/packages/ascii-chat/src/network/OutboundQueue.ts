@@ -5,7 +5,7 @@ export type Admission =
   | "congested"
   | "dropped-stale"
   | "needs-keyframe";
-export const OUTBOUND_BUDGET = 8 * 1024 * 1024;
+export const OUTBOUND_BUDGET = 64 * 1024 * 1024;
 const CONTROL_RESERVE = 512 * 1024;
 const AUDIO_RESERVE = 512 * 1024;
 const VIDEO_AGE_MS = 100;
@@ -86,6 +86,10 @@ export class OutboundQueue {
       packet.byteLength,
     );
     const type = view.getUint16(8, false);
+    if (type === 3001 && packet.length >= 30
+      && (view.getUint32(22) > 2048 || view.getUint32(26) > 1080)) {
+      throw new Error("Raw video exceeds 2048x1080");
+    }
     const stream = view.getUint32(18, false);
     const encoded = type === 3002 || type === 3003;
     const video = encoded || type === 3001 || type === 3000;

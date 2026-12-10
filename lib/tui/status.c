@@ -13,7 +13,7 @@
 #include <ascii-chat/log/grep.h>
 #include <ascii-chat/log/search.h>
 #include <ascii-chat/network/connection.h>
-#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/session/log_buffer.h>
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/errno_stacks.h>
 #include <ascii-chat/tui/input.h>

@@ -8,28 +8,28 @@ const COLOR_FILTER_OPTIONS: DemoOption[] = [
   {
     id: "rainbow",
     label: "Rainbow",
-    settings: { colorFilter: ColorFilter.Rainbow },
+    settings: { color_filter: ColorFilter.Rainbow },
   },
-  { id: "green", label: "Green", settings: { colorFilter: ColorFilter.Green } },
-  { id: "cyan", label: "Cyan", settings: { colorFilter: ColorFilter.Cyan } },
+  { id: "green", label: "Green", settings: { color_filter: ColorFilter.Green } },
+  { id: "cyan", label: "Cyan", settings: { color_filter: ColorFilter.Cyan } },
   {
     id: "magenta",
     label: "Magenta",
-    settings: { colorFilter: ColorFilter.Magenta },
+    settings: { color_filter: ColorFilter.Magenta },
   },
   {
     id: "orange",
     label: "Orange",
-    settings: { colorFilter: ColorFilter.Orange },
+    settings: { color_filter: ColorFilter.Orange },
   },
   {
     id: "yellow",
     label: "Yellow",
-    settings: { colorFilter: ColorFilter.Yellow },
+    settings: { color_filter: ColorFilter.Yellow },
   },
-  { id: "pink", label: "Pink", settings: { colorFilter: ColorFilter.Pink } },
-  { id: "red", label: "Red", settings: { colorFilter: ColorFilter.Red } },
-  { id: "teal", label: "Teal", settings: { colorFilter: ColorFilter.Teal } },
+  { id: "pink", label: "Pink", settings: { color_filter: ColorFilter.Pink } },
+  { id: "red", label: "Red", settings: { color_filter: ColorFilter.Red } },
+  { id: "teal", label: "Teal", settings: { color_filter: ColorFilter.Teal } },
 ];
 
 export default function ColorFiltersSection() {
@@ -41,18 +41,20 @@ export default function ColorFiltersSection() {
 
       <div className="docs-subsection-spacing">
         <p className="docs-paragraph">
-          Apply a monochromatic color tint to the video output. The filter converts the image to grayscale and applies
-          the chosen color. Using a color filter automatically sets the color mode to mono.
+          Apply a monochromatic color tint to the video output. The filter converts the image to
+          grayscale and applies the chosen color. Using a color filter automatically sets the color
+          mode to mono.
         </p>
         <CodeBlock language="bash">
-          {"# No filter (DEFAULT)\nascii-chat mirror --color-filter none\n\n# Single color tints\nascii-chat mirror --color-filter green     # Classic terminal green\nascii-chat mirror --color-filter cyan      # Cool blue-green\nascii-chat mirror --color-filter fuchsia   # Vibrant pink\nascii-chat mirror --color-filter orange    # Warm amber\nascii-chat mirror --color-filter red       # Intense red\n\n# Rainbow mode - cycles through colors\nascii-chat mirror --color-filter rainbow\n\n# Via environment\nexport ASCII_CHAT_COLOR_FILTER=green"}
+          {
+            "# No filter (DEFAULT)\nascii-chat mirror --color-filter none\n\n# Single color tints\nascii-chat mirror --color-filter green     # Classic terminal green\nascii-chat mirror --color-filter cyan      # Cool blue-green\nascii-chat mirror --color-filter fuchsia   # Vibrant pink\nascii-chat mirror --color-filter orange    # Warm amber\nascii-chat mirror --color-filter red       # Intense red\n\n# Rainbow mode - cycles through colors\nascii-chat mirror --color-filter rainbow\n\n# Via environment\nexport ASCII_CHAT_COLOR_FILTER=green"
+          }
         </CodeBlock>
         <div className="info-box-info mt-3 border-l-4 border-pink-400">
           <p className="text-gray-300 text-sm">
             <strong className="text-pink-300">⌨ Runtime shortcut:</strong> press{" "}
-            <code className="text-pink-300">f</code>{" "}
-            to cycle through the available color filters. The active filter also switches the output to monochrome color
-            mode.
+            <code className="text-pink-300">f</code> to cycle through the available color filters.
+            The active filter also switches the output to monochrome color mode.
           </p>
         </div>
         <div className="space-y-2 mt-3">
@@ -126,7 +128,8 @@ export default function ColorFiltersSection() {
                 {" — "}
                 <span
                   style={{
-                    backgroundImage: "linear-gradient(to right, #FF3333, #FF8800, #FFEB99, #00FF41, #00FFFF, #FF00FF)",
+                    backgroundImage:
+                      "linear-gradient(to right, #FF3333, #FF8800, #FFEB99, #00FF41, #00FFFF, #FF00FF)",
                     WebkitBackgroundClip: "text",
                     WebkitTextFillColor: "transparent",
                   }}

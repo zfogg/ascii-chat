@@ -22,9 +22,10 @@ import type { CompressedVideoEncoding } from "ascii-chat/video";
 import { createTestPatternVideoSource, type TestPatternVideoSource, useTestPattern } from "ascii-chat/video";
 import { VideoFrameClock } from "ascii-chat/video";
 import { videoUploadDimensions } from "ascii-chat/video";
+import { AsciiChatContext } from "ascii-chat/react";
 import { useLayoutEffect } from "react";
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { BinarySettingsConfig } from "../components";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import type { AsciiChatSettingsState } from "../components";
 import { publishBrowserError } from "../errors/errorBus";
 import { resolveCameraDeviceId } from "../utils/mediaDevicePreferences";
 import { MEDIA_DEVICE_PREFERENCES_CHANGED, type MediaDevicePreferencesChange } from "../utils/mediaDevicePreferences";
@@ -48,7 +49,7 @@ interface UseWebcamStreamOptions {
   terminalDimensions: { cols: number; rows: number };
   clientRef: React.RefObject<ClientSession | null>;
   connectionState: ConnectionState;
-  settings: BinarySettingsConfig;
+  settings: AsciiChatSettingsState;
   receiveFps?: number;
   captureFrame: (
     drawVideo?: boolean,
@@ -69,6 +70,9 @@ interface UseWebcamStreamOptions {
 }
 
 export function useWebcamStream(options: UseWebcamStreamOptions) {
+  const context = useContext(AsciiChatContext);
+  const devicePreferencesRef = useRef(context?.devicePreferences);
+  useLayoutEffect(() => { devicePreferencesRef.current = context?.devicePreferences; }, [context?.devicePreferences]);
   const testPattern = useTestPattern();
   const {
     clientRef,
@@ -803,7 +807,11 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
 
       const preferredCameraId = providedStream || testPattern.enabled
         ? ""
-        : await resolveCameraDeviceId();
+        : await resolveCameraDeviceId(
+          devicePreferencesRef.current && !new URLSearchParams(window.location.search).has("videoDeviceIndex")
+            ? { selectedCameraId: devicePreferencesRef.current.cameraId }
+            : {},
+        );
       const videoConstraints: MediaTrackConstraints = {
         width: { ideal: w },
         height: { ideal: h },

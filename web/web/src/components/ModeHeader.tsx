@@ -1,7 +1,8 @@
+import { AsciiChatSettingsModal } from "ascii-chat/react";
 import { type ReactNode, useEffect, useId } from "react";
 import { useUrlState } from "../hooks/useUrlState";
 import { AnimatedPanel, PanelChevron } from "./AnimatedPanel";
-import { DeviceSetupModal } from "./DeviceSetupModal";
+import { AsciiChatDeviceSetupModal } from "./AsciiChatDeviceSetupModal";
 import { PageControlBar, type PageControlBarProps } from "./PageControlBar";
 
 interface ModeHeaderProps {
@@ -38,11 +39,13 @@ export function ModeHeader({
 
   return (
     <>
-      <DeviceSetupModal
+      <AsciiChatDeviceSetupModal
         open={deviceSetupOpen}
         onClose={() => changeDeviceSetupOpen(false)}
       />
-      <AnimatedPanel open={showSettings}>{settingsPanel}</AnimatedPanel>
+      <AsciiChatSettingsModal open={showSettings} onClose={() => controlBar.onSettingsClick?.()}>
+        {settingsPanel}
+      </AsciiChatSettingsModal>
       {connectionPanel && (
         <section className="shrink-0 border-b border-terminal-8">
           <button

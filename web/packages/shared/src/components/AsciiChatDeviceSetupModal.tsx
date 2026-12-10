@@ -1,5 +1,15 @@
 import { cameraRateStore } from "ascii-chat/capture/cameraRate";
-import { type Dispatch, type SetStateAction, useCallback, useEffect, useRef, useState } from "react";
+import {
+  cloneElement,
+  type Dispatch,
+  type ReactElement,
+  type SetStateAction,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { acquireCameraPreview } from "../devices/acquireCameraPreview";
 import { acquireMediaStream } from "../devices/acquireMediaStream";
 import { supportsFastExposure } from "../devices/cameraExposure";
@@ -12,7 +22,9 @@ import {
 import { getMicrophoneLayout, saveMicrophoneLayout } from "../devices/microphoneLayout";
 import { playMedia } from "../devices/playMedia";
 import { type CameraExposurePreference, useCameraExposure } from "../hooks/useCameraExposure";
-import { Modal, ModalTitle } from "./Modal";
+import { AsciiChatModal, AsciiChatModalHeader, AsciiChatModalSwitch } from "./modal/AsciiChatModal";
+import { AsciiChatModalHelp } from "./modal/AsciiChatModalHelp";
+import "./AsciiChatDeviceSetupModal.css";
 
 export type VideoEncoding = "auto" | "hevc" | "h264" | "raw";
 const VIDEO_ENCODING_LABELS = {
@@ -20,7 +32,7 @@ const VIDEO_ENCODING_LABELS = {
   h264: "H.264",
   raw: "Raw pixels",
 };
-export interface DeviceSetupModalProps {
+export interface AsciiChatDeviceSetupModalProps {
   preferences?: MediaDevicePreferences;
   onPreferencesChange?: Dispatch<SetStateAction<MediaDevicePreferences>>;
   readPreferences?: () => MediaDevicePreferences;
@@ -125,7 +137,22 @@ const resolveStoredCamera = async ({
 }: {
   selectedCameraId?: string | undefined;
 }) => selectedCameraId ?? getMediaDevicePreferences().cameraId;
-export function DeviceSetupModal({
+function DeviceField(
+  { label, help, children }: { label: string; help: string; children: ReactElement<{ id?: string }> },
+) {
+  const id = useId();
+  return (
+    <div className="device-control">
+      <div className="device-caption">
+        <label htmlFor={id}>{label}</label>
+        <AsciiChatModalHelp label={label} text={help} />
+      </div>
+      {cloneElement(children, { id })}
+    </div>
+  );
+}
+
+export function AsciiChatDeviceSetupModal({
   open,
   onClose,
   preferences: controlledPreferences,
@@ -136,7 +163,7 @@ export function DeviceSetupModal({
   onCameraChange,
   exposurePreference,
   videoEncodings,
-}: DeviceSetupModalProps) {
+}: AsciiChatDeviceSetupModalProps) {
   const [encodingDraft, setEncodingDraft] = useState<VideoEncoding | null>(
     null,
   );
@@ -146,6 +173,8 @@ export function DeviceSetupModal({
   const microphoneSourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
   const animationFrameRef = useRef<number | null>(null);
   const previewGenerationRef = useRef({ cameraId: 0, microphoneId: 0 });
+  const previewRequestedRef = useRef({ cameraId: false, microphoneId: false });
+  const cameraChosenRef = useRef(false);
   const previewOwnersRef = useRef<
     Record<InputDeviceKey, AbortController | null>
   >({
@@ -216,6 +245,7 @@ export function DeviceSetupModal({
   }, []);
 
   const stopPreview = useCallback(() => {
+    previewRequestedRef.current = { cameraId: false, microphoneId: false };
     for (const key of INPUT_DEVICE_KEYS) {
       previewGenerationRef.current[key]++;
       previewOwnersRef.current[key]?.abort();
@@ -327,7 +357,7 @@ export function DeviceSetupModal({
           try {
             if (isCamera) {
               deviceId = await resolveCamera({
-                selectedCameraId: changedInput === "cameraId"
+                selectedCameraId: changedInput === "cameraId" && cameraChosenRef.current
                   ? nextPreferences.cameraId
                   : undefined,
                 cameras: devices.cameras,
@@ -504,6 +534,7 @@ export function DeviceSetupModal({
         setError(describeDeviceError(cause));
       }
       setEncodingDraft(null);
+      cameraChosenRef.current = false;
       const savedLayout = getMicrophoneLayout();
       microphoneLayoutRef.current = savedLayout;
       setMicrophoneLayout(savedLayout);
@@ -519,7 +550,7 @@ export function DeviceSetupModal({
           preferences.speakerId,
         ).catch(() => setError("This browser cannot select a speaker output."));
       }
-      void startPreview(preferences);
+      void refreshDevices().catch((cause: unknown) => setError(describeDeviceError(cause)));
       const onDeviceChange = () => {
         void refreshDevices().catch(() => undefined);
       };
@@ -552,7 +583,10 @@ export function DeviceSetupModal({
   const changeDevice = (key: keyof typeof preferences, value: string) => {
     const nextPreferences = { ...preferences, [key]: value };
     setPreferences(nextPreferences);
-    if (key === "cameraId") onCameraChange?.();
+    if (key === "cameraId") {
+      cameraChosenRef.current = true;
+      onCameraChange?.();
+    }
     if (key === "speakerId") {
       const audioContext = audioContextRef.current;
       if (audioContext) {
@@ -565,7 +599,7 @@ export function DeviceSetupModal({
             ),
         );
       }
-    } else {
+    } else if (previewRequestedRef.current[key]) {
       void startPreview(nextPreferences, key);
     }
   };
@@ -629,385 +663,409 @@ export function DeviceSetupModal({
   };
 
   return (
-    <Modal
+    <AsciiChatModal
       open={open}
       onClose={onClose}
-      className="max-w-3xl rounded-lg border border-gray-500 bg-gray-950 text-gray-100 shadow-2xl"
+      className="device-setup-modal"
     >
-      <header className="flex items-start justify-between border-b border-gray-500 px-6 py-5">
-        <div>
-          <ModalTitle
-            as="h2"
-            className="text-xl font-semibold"
-            id="device-setup-title"
-          >
-            Device setup
-          </ModalTitle>
-          <p className="mt-1 text-sm text-gray-500">
-            Choose your camera and microphone, then check your levels.
-          </p>
-        </div>
-        <button
-          aria-label="Close device setup"
-          className="rounded px-2 text-2xl leading-none text-gray-500 hover:bg-gray-500 hover:text-gray-100"
-          onClick={onClose}
-          type="button"
-        >
-          ×
-        </button>
-      </header>
+      <AsciiChatModalHeader
+        title="Device setup"
+        description="Choose your camera and microphone, then check your levels."
+        onClose={onClose}
+      />
 
       <div className="grid gap-6 p-6 md:grid-cols-2">
-        <div>
-          <div className="relative aspect-video overflow-hidden rounded border border-gray-500 bg-black">
-            <video
-              aria-label="Camera preview"
-              autoPlay
-              className="h-full w-full object-cover"
-              muted
-              playsInline
-              ref={attachPreview}
-            />
-            {loading.cameraId && (
-              <div className="absolute inset-0 grid place-items-center text-sm text-gray-500">
-                Starting camera preview…
-              </div>
-            )}
-            {!loading.cameraId && !hasCamera && (
-              <div className="absolute inset-0 grid place-items-center text-sm text-gray-500">
-                Camera preview unavailable
-              </div>
-            )}
-            <span className="absolute left-3 top-3 rounded bg-black/70 px-2 py-1 text-xs text-gray-100">
-              Camera preview
-            </span>
-          </div>
-          <p className="mt-2 text-xs text-gray-500">
-            Preview stays local to this browser.
-          </p>
-          <button
-            className={`mt-3 text-xs underline ${refreshedAt !== null ? "text-green-400" : ""}`}
-            onClick={() => {
-              setUnavailableDevices({});
-              setRefreshedAt(null);
-              void refreshDevices().then(
-                () => setRefreshedAt(Date.now()),
-                (cause: unknown) => setError(describeDeviceError(cause)),
-              );
-            }}
-            type="button"
-          >
-            {refreshedAt !== null ? "Refreshed!" : "Refresh device list"}
-          </button>
-        </div>
-
-        <div className="space-y-5">
-          <div>
-            <label className="block text-sm">
-              <span className="mb-2 block font-medium">Camera</span>
-              <select
-                className="w-full rounded border border-gray-500 bg-gray-950 px-3 py-2 text-gray-100 focus:border-cyan-400 focus:outline-none"
-                aria-describedby={deviceErrors.cameraId ? "camera-device-error" : undefined}
-                disabled={choices.cameras.length === 0}
-                onChange={(event) => changeDevice("cameraId", event.currentTarget.value)}
-                value={preferences.cameraId}
-              >
-                {choices.cameras.length > 0 && <option value="">System default</option>}
-                {choices.cameras.length === 0 && <option value="">No cameras found</option>}
-                {preferences.cameraId
-                  && !choices.cameras.some(
-                    (camera) => camera.deviceId === preferences.cameraId,
-                  ) && (
-                  <option value={preferences.cameraId}>
-                    Selected camera (not currently listed)
-                  </option>
-                )}
-                {choices.cameras.map((camera, index) => (
-                  <option key={camera.deviceId} value={camera.deviceId}>
-                    {camera.label || `Camera ${index + 1}`}
-                    {unavailableDevices[`cameraId:${camera.deviceId}`]
-                      && ` — ${unavailableDevices[`cameraId:${camera.deviceId}`]}`}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="mt-3 flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                aria-label="Fast camera exposure"
-                checked={exposure.enabled}
-                disabled={!exposureSupported}
-                onChange={(event) => exposure.select(event.target.checked)}
+        <div className="device-preview-column">
+          <section className="device-preview-section">
+            <h3>Camera preview</h3>
+            <div className="relative aspect-video overflow-hidden rounded border border-gray-500 bg-black">
+              <video
+                aria-label="Camera preview"
+                autoPlay
+                className="h-full w-full object-cover"
+                muted
+                playsInline
+                ref={attachPreview}
               />
-              Fast camera exposure (debug)
-            </label>
-            <p className="text-xs text-gray-500">
-              Shortens exposure for camera timing tests and may darken the image. Off by default.
-            </p>
-            {exposure.error && <p role="alert">{exposure.error}</p>}
-            {deviceErrors.cameraId && (
-              <div
-                className="mt-2 text-xs text-yellow-400"
-                id="camera-device-error"
-                role="status"
-              >
-                <p>
-                  {deviceErrors.cameraId} Choose another camera or retry when it is available.
-                </p>
-                <button
-                  className="mt-1 cursor-pointer underline disabled:cursor-not-allowed disabled:opacity-50"
-                  type="button"
-                  disabled={loading.cameraId}
-                  onClick={() => void startPreview(preferences, "cameraId")}
-                >
-                  Retry camera
-                </button>
-              </div>
-            )}
-          </div>
-
-          {videoEncodings && (
-            <div>
-              <label className="block text-sm">
-                <span className="mb-2 block font-medium">Video encoding</span>
-                <select
-                  className="w-full rounded border border-gray-500 bg-gray-950 px-3 py-2 text-gray-100 focus:border-cyan-400 focus:outline-none"
-                  aria-label="Video encoding"
-                  disabled={videoEncodings.loading}
-                  value={encodingDraft ?? videoEncodings.preference}
-                  onChange={(event) => setEncodingDraft(event.currentTarget.value as VideoEncoding)}
-                >
-                  <option value="auto">
-                    Automatic (
-                    {VIDEO_ENCODING_LABELS[videoEncodings.bestEncoding]})
-                  </option>
-                  {videoEncodings.supportedEncodings.map((encoding) => (
-                    <option key={encoding} value={encoding}>
-                      {VIDEO_ENCODING_LABELS[encoding]}
-                    </option>
-                  ))}
-                  {!videoEncodings.supportedEncodings.includes(
-                    videoEncodings.selectedEncoding,
-                  ) && (
-                    <option value={videoEncodings.selectedEncoding} disabled>
-                      {VIDEO_ENCODING_LABELS[videoEncodings.selectedEncoding]} (unavailable)
-                    </option>
-                  )}
-                </select>
-              </label>
-              <p className="mt-2 text-xs text-gray-500">
-                Used for Client and Discovery uploads. Automatic prefers HEVC, then H.264, then raw pixels.
-              </p>
-              {videoEncodings.source === "url" && (
-                <p className="mt-1 text-xs text-gray-500">
-                  The URL overrides your saved encoding. Choose an encoding and press Done to save a new preference.
-                </p>
+              {loading.cameraId && (
+                <div className="absolute inset-0 grid place-items-center text-sm text-gray-500">
+                  Starting camera preview…
+                </div>
               )}
-              {videoEncodings.error && (
-                <p className="mt-1 text-sm text-red-400">
-                  {videoEncodings.error}
-                </p>
+              {!loading.cameraId && !hasCamera && (
+                <div className="absolute inset-0 grid place-items-center text-sm text-gray-500">
+                  {deviceErrors.cameraId ? "Camera preview unavailable" : "Start the camera test to see your preview."}
+                </div>
               )}
-            </div>
-          )}
-          <label className="block text-sm">
-            <span className="mb-2 block font-medium">Speakers</span>
-            <select
-              className="w-full rounded border border-gray-500 bg-gray-950 px-3 py-2 text-gray-100 focus:border-cyan-400 focus:outline-none"
-              disabled={choices.speakers.length === 0}
-              onChange={(event) => changeDevice("speakerId", event.currentTarget.value)}
-              value={preferences.speakerId}
-            >
-              {choices.speakers.length === 0 && <option value="">No speakers found</option>}
-              {preferences.speakerId
-                && !choices.speakers.some(
-                  (device) => device.deviceId === preferences.speakerId,
-                ) && (
-                <option value={preferences.speakerId}>
-                  Selected speaker (not currently listed)
-                </option>
-              )}
-              {choices.speakers.map((speaker, index) => (
-                <option key={speaker.deviceId} value={speaker.deviceId}>
-                  {speaker.deviceId === "default"
-                    ? "System default"
-                    : speaker.label || `Speaker ${index + 1}`}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            className="rounded border border-gray-500 px-3 py-1.5 text-xs hover:bg-gray-500 disabled:opacity-50"
-            disabled={choices.speakers.length === 0 || testingSpeakers || !audioReady}
-            onClick={() =>
-              void playSpeakerTest().catch((cause: unknown) => {
-                setTestingSpeakers(false);
-                setError(
-                  cause instanceof Error
-                    ? cause.message
-                    : "Speaker test failed.",
-                );
-              })}
-            type="button"
-          >
-            {testingSpeakers ? "Playing test tone…" : "Test speakers"}
-          </button>
-
-          <div>
-            <label className="block text-sm">
-              <span className="mb-2 block font-medium">Microphone layout</span>
-              <select
-                className="w-full rounded border border-gray-500 bg-gray-950 px-3 py-2 text-gray-100"
-                value={microphoneLayout.channels}
-                onChange={(event) => {
-                  const next = {
-                    ...microphoneLayout,
-                    channels: Number(event.target.value) === 2
-                      ? (2 as const)
-                      : (1 as const),
-                  };
-                  microphoneLayoutRef.current = next;
-                  setMicrophoneLayout(next);
-                  void startPreview(preferences, "microphoneId", next);
-                }}
-              >
-                <option value={1}>Mono speech</option>
-                <option value={2}>Stereo pair</option>
-              </select>
-            </label>
-            <label className="block text-sm">
-              <span className="mb-2 block font-medium">
-                First microphone input
+              <span className="absolute left-3 top-3 rounded bg-black/70 px-2 py-1 text-xs text-gray-100">
+                Camera preview
               </span>
-              <input
-                className="w-full rounded border border-gray-500 bg-gray-950 px-3 py-2 text-gray-100"
-                type="number"
-                min={1}
-                max={31}
-                value={microphoneLayout.firstChannel + 1}
-                onChange={(event) => {
-                  const firstChannel = Number(event.target.value) - 1;
-                  if (
-                    !Number.isInteger(firstChannel)
-                    || firstChannel < 0
-                    || firstChannel > 30
-                  ) {
-                    return;
-                  }
-                  const next = { ...microphoneLayout, firstChannel };
-                  microphoneLayoutRef.current = next;
-                  setMicrophoneLayout(next);
-                  void startPreview(preferences, "microphoneId", next);
-                }}
-              />
-            </label>
-            <label className="block text-sm">
-              <span className="mb-2 block font-medium">Microphone</span>
-              <select
-                className="w-full rounded border border-gray-500 bg-gray-950 px-3 py-2 text-gray-100 focus:border-cyan-400 focus:outline-none"
-                aria-describedby={deviceErrors.microphoneId
-                  ? "microphone-device-error"
-                  : undefined}
-                disabled={choices.microphones.length === 0}
-                onChange={(event) => changeDevice("microphoneId", event.currentTarget.value)}
-                value={preferences.microphoneId}
-              >
-                {choices.microphones.length > 0 && <option value="">System default</option>}
-                {choices.microphones.length === 0 && <option value="">No microphones found</option>}
-                {preferences.microphoneId
-                  && !choices.microphones.some(
-                    (device) => device.deviceId === preferences.microphoneId,
-                  ) && (
-                  <option value={preferences.microphoneId}>
-                    Selected microphone (not currently listed)
-                  </option>
-                )}
-                {choices.microphones.map((microphone, index) => (
-                  <option key={microphone.deviceId} value={microphone.deviceId}>
-                    {microphone.label || `Microphone ${index + 1}`}
-                    {unavailableDevices[
-                      `microphoneId:${microphone.deviceId}`
-                    ]
-                      && ` — ${unavailableDevices[`microphoneId:${microphone.deviceId}`]}`}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {deviceErrors.microphoneId && (
-              <div
-                className="mt-2 text-xs text-yellow-400"
-                id="microphone-device-error"
-                role="status"
-              >
-                <p>
-                  {deviceErrors.microphoneId} Choose another microphone or retry when it is available.
-                </p>
-                <button
-                  className="mt-1 cursor-pointer underline disabled:cursor-not-allowed disabled:opacity-50"
-                  type="button"
-                  disabled={loading.microphoneId}
-                  onClick={() => void startPreview(preferences, "microphoneId")}
-                >
-                  Retry microphone
-                </button>
-              </div>
-            )}
-          </div>
-
-          <div>
-            <div className="mb-2 flex items-center justify-between">
-              <span className="text-sm font-medium">Microphone level</span>
-              <button
-                className="rounded border border-gray-500 px-3 py-1.5 text-xs hover:bg-gray-500 disabled:opacity-50"
-                disabled={!hasMicrophone || loading.microphoneId}
-                onClick={() => {
-                  if (microphoneTestRunning) {
-                    setTestingMicrophone(false);
-                    setLevel(0);
-                    return;
-                  }
-                  const context = audioContextRef.current;
-                  if (!context) return;
-                  setTestingMicrophone(true);
-                  void context.resume().then(
-                    () => {
-                      if (audioContextRef.current === context) {
-                        setAudioRunning(context.state === "running");
-                      }
-                    },
-                    (cause: unknown) => {
-                      if (audioContextRef.current === context) {
-                        setError(describeDeviceError(cause));
-                      }
-                    },
-                  );
-                }}
-                type="button"
-              >
-                {microphoneTestRunning ? "Stop test" : "Test microphone"}
-              </button>
-            </div>
-            <div
-              aria-label="Microphone input level"
-              className="h-3 overflow-hidden rounded bg-gray-500"
-              role="meter"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(displayedLevel * 100)}
-            >
-              <div
-                className="h-full bg-green-400 transition-[width] duration-100"
-                style={{ width: `${displayedLevel * 100}%` }}
-              />
             </div>
             <p className="mt-2 text-xs text-gray-500">
-              {microphoneTestRunning
-                ? "Speak to see your input level."
-                : !audioRunning
-                ? "Click Test microphone to enable microphone levels."
-                : "Start the test and speak to check your mic."}
+              Preview stays local to this browser.
             </p>
-          </div>
+            <button
+              type="button"
+              className="device-action"
+              disabled={loading.cameraId}
+              onClick={() => {
+                previewRequestedRef.current.cameraId = true;
+                void startPreview(preferences, "cameraId");
+              }}
+            >
+              {hasCamera ? "Restart camera test" : "Test camera"}
+            </button>
+            <button
+              className={`mt-3 text-xs underline ${refreshedAt !== null ? "text-green-400" : ""}`}
+              onClick={() => {
+                setUnavailableDevices({});
+                setRefreshedAt(null);
+                void refreshDevices().then(
+                  () => setRefreshedAt(Date.now()),
+                  (cause: unknown) => setError(describeDeviceError(cause)),
+                );
+              }}
+              type="button"
+            >
+              {refreshedAt !== null ? "Refreshed!" : "Refresh device list"}
+            </button>
+          </section>
+          <section className="device-section device-meter">
+            <div>
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-sm font-medium">Microphone level</span>
+                <button
+                  className="rounded border border-gray-500 px-3 py-1.5 text-xs hover:bg-gray-500 disabled:opacity-50"
+                  disabled={loading.microphoneId}
+                  onClick={() => {
+                    if (microphoneTestRunning) {
+                      setTestingMicrophone(false);
+                      setLevel(0);
+                      previewRequestedRef.current.microphoneId = false;
+                      previewGenerationRef.current.microphoneId++;
+                      previewOwnersRef.current.microphoneId?.abort();
+                      previewOwnersRef.current.microphoneId = null;
+                      microphoneSourceRef.current?.disconnect();
+                      microphoneSourceRef.current = null;
+                      if (animationFrameRef.current !== null) cancelAnimationFrame(animationFrameRef.current);
+                      animationFrameRef.current = null;
+                      streamRef.current?.getAudioTracks().forEach((track) => {
+                        track.stop();
+                        streamRef.current?.removeTrack(track);
+                      });
+                      setHasMicrophone(false);
+                      return;
+                    }
+                    const context = audioContextRef.current;
+                    if (!context) return;
+                    previewRequestedRef.current.microphoneId = true;
+                    setTestingMicrophone(true);
+                    void startPreview(preferences, "microphoneId");
+                    void context.resume().then(
+                      () => {
+                        if (audioContextRef.current === context) {
+                          setAudioRunning(context.state === "running");
+                        }
+                      },
+                      (cause: unknown) => {
+                        if (audioContextRef.current === context) {
+                          setError(describeDeviceError(cause));
+                        }
+                      },
+                    );
+                  }}
+                  type="button"
+                >
+                  {microphoneTestRunning ? "Stop test" : "Test microphone"}
+                </button>
+              </div>
+              <div
+                aria-label="Microphone input level"
+                className="h-3 overflow-hidden rounded bg-gray-500"
+                role="meter"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(displayedLevel * 100)}
+              >
+                <div
+                  className="h-full bg-green-400 transition-[width] duration-100"
+                  style={{ width: `${displayedLevel * 100}%` }}
+                />
+              </div>
+              <p className="mt-2 text-xs text-gray-500">
+                {microphoneTestRunning
+                  ? "Speak to see your input level."
+                  : !audioRunning
+                  ? "Click Test microphone to enable microphone levels."
+                  : "Start the test and speak to check your mic."}
+              </p>
+            </div>
+          </section>
+        </div>
+
+        <div className="device-groups">
+          <section className="device-section">
+            <h3>Video</h3>
+            <div>
+              <DeviceField label="Camera" help="Choose the camera used for outgoing video.">
+                <select
+                  aria-label="Camera"
+                  className="w-full rounded border border-gray-500 bg-gray-950 px-3 py-2 text-gray-100 focus:border-cyan-400 focus:outline-none"
+                  aria-describedby={deviceErrors.cameraId ? "camera-device-error" : undefined}
+                  disabled={choices.cameras.length === 0}
+                  onChange={(event) => changeDevice("cameraId", event.currentTarget.value)}
+                  value={preferences.cameraId}
+                >
+                  {choices.cameras.length > 0 && <option value="">System default</option>}
+                  {choices.cameras.length === 0 && <option value="">No cameras found</option>}
+                  {preferences.cameraId
+                    && !choices.cameras.some(
+                      (camera) => camera.deviceId === preferences.cameraId,
+                    ) && (
+                    <option value={preferences.cameraId}>
+                      Selected camera (not currently listed)
+                    </option>
+                  )}
+                  {choices.cameras.map((camera, index) => (
+                    <option key={camera.deviceId} value={camera.deviceId}>
+                      {camera.label || `Camera ${index + 1}`}
+                      {unavailableDevices[`cameraId:${camera.deviceId}`]
+                        && ` — ${unavailableDevices[`cameraId:${camera.deviceId}`]}`}
+                    </option>
+                  ))}
+                </select>
+              </DeviceField>
+              <div className="mt-3 flex items-center justify-between gap-2 text-sm">
+                <div className="device-caption">
+                  <span>Fast camera exposure</span>
+                  <AsciiChatModalHelp
+                    label="Fast camera exposure"
+                    text="Shorten camera exposure for timing tests. This can darken the image."
+                  />
+                </div>
+                <AsciiChatModalSwitch
+                  label="Fast camera exposure"
+                  checked={exposure.enabled}
+                  disabled={!exposureSupported}
+                  onChange={() => exposure.select(!exposure.enabled)}
+                />
+              </div>
+              <p className="text-xs text-gray-500">
+                Shortens exposure for camera timing tests and may darken the image. Off by default.
+              </p>
+              {exposure.error && <p role="alert">{exposure.error}</p>}
+              {deviceErrors.cameraId && (
+                <div
+                  className="mt-2 text-xs text-yellow-400"
+                  id="camera-device-error"
+                  role="status"
+                >
+                  <p>
+                    {deviceErrors.cameraId} Choose another camera or retry when it is available.
+                  </p>
+                  <button
+                    className="mt-1 cursor-pointer underline disabled:cursor-not-allowed disabled:opacity-50"
+                    type="button"
+                    disabled={loading.cameraId}
+                    onClick={() => void startPreview(preferences, "cameraId")}
+                  >
+                    Retry camera
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {videoEncodings && (
+              <div>
+                <DeviceField label="Video encoding" help="Choose the format used to encode outgoing video.">
+                  <select
+                    className="w-full rounded border border-gray-500 bg-gray-950 px-3 py-2 text-gray-100 focus:border-cyan-400 focus:outline-none"
+                    aria-label="Video encoding"
+                    disabled={videoEncodings.loading}
+                    value={encodingDraft ?? videoEncodings.preference}
+                    onChange={(event) => setEncodingDraft(event.currentTarget.value as VideoEncoding)}
+                  >
+                    <option value="auto">
+                      Automatic (
+                      {VIDEO_ENCODING_LABELS[videoEncodings.bestEncoding]})
+                    </option>
+                    {videoEncodings.supportedEncodings.map((encoding) => (
+                      <option key={encoding} value={encoding}>
+                        {VIDEO_ENCODING_LABELS[encoding]}
+                      </option>
+                    ))}
+                    {!videoEncodings.supportedEncodings.includes(
+                      videoEncodings.selectedEncoding,
+                    ) && (
+                      <option value={videoEncodings.selectedEncoding} disabled>
+                        {VIDEO_ENCODING_LABELS[videoEncodings.selectedEncoding]} (unavailable)
+                      </option>
+                    )}
+                  </select>
+                </DeviceField>
+                <p className="mt-2 text-xs text-gray-500">
+                  Used for Client and Discovery uploads. Automatic prefers HEVC, then H.264, then raw pixels.
+                </p>
+                {videoEncodings.source === "url" && (
+                  <p className="mt-1 text-xs text-gray-500">
+                    The URL overrides your saved encoding. Choose an encoding and press Done to save a new preference.
+                  </p>
+                )}
+                {videoEncodings.error && (
+                  <p className="mt-1 text-sm text-red-400">
+                    {videoEncodings.error}
+                  </p>
+                )}
+              </div>
+            )}
+          </section>
+          <section className="device-section">
+            <h3>Audio</h3>
+            <DeviceField label="Speakers" help="Choose the device used to play session audio.">
+              <select
+                aria-label="Speakers"
+                className="w-full rounded border border-gray-500 bg-gray-950 px-3 py-2 text-gray-100 focus:border-cyan-400 focus:outline-none"
+                disabled={choices.speakers.length === 0}
+                onChange={(event) => changeDevice("speakerId", event.currentTarget.value)}
+                value={preferences.speakerId}
+              >
+                {choices.speakers.length === 0 && <option value="">No speakers found</option>}
+                {preferences.speakerId
+                  && !choices.speakers.some(
+                    (device) => device.deviceId === preferences.speakerId,
+                  ) && (
+                  <option value={preferences.speakerId}>
+                    Selected speaker (not currently listed)
+                  </option>
+                )}
+                {choices.speakers.map((speaker, index) => (
+                  <option key={speaker.deviceId} value={speaker.deviceId}>
+                    {speaker.deviceId === "default"
+                      ? "System default"
+                      : speaker.label || `Speaker ${index + 1}`}
+                  </option>
+                ))}
+              </select>
+            </DeviceField>
+            <button
+              className="rounded border border-gray-500 px-3 py-1.5 text-xs hover:bg-gray-500 disabled:opacity-50"
+              disabled={choices.speakers.length === 0 || testingSpeakers || !audioReady}
+              onClick={() =>
+                void playSpeakerTest().catch((cause: unknown) => {
+                  setTestingSpeakers(false);
+                  setError(
+                    cause instanceof Error
+                      ? cause.message
+                      : "Speaker test failed.",
+                  );
+                })}
+              type="button"
+            >
+              {testingSpeakers ? "Playing test tone…" : "Test speakers"}
+            </button>
+
+            <div>
+              <DeviceField label="Microphone layout" help="Choose mono speech or a stereo pair of adjacent inputs.">
+                <select
+                  aria-label="Microphone layout"
+                  className="w-full rounded border border-gray-500 bg-gray-950 px-3 py-2 text-gray-100"
+                  value={microphoneLayout.channels}
+                  onChange={(event) => {
+                    const next = {
+                      ...microphoneLayout,
+                      channels: Number(event.target.value) === 2
+                        ? (2 as const)
+                        : (1 as const),
+                    };
+                    microphoneLayoutRef.current = next;
+                    setMicrophoneLayout(next);
+                    if (previewRequestedRef.current.microphoneId) void startPreview(preferences, "microphoneId", next);
+                  }}
+                >
+                  <option value={1}>Mono speech</option>
+                  <option value={2}>Stereo pair</option>
+                </select>
+              </DeviceField>
+              <DeviceField
+                label="First microphone input"
+                help="Choose the first hardware input channel used by the microphone layout."
+              >
+                <input
+                  aria-label="First microphone input"
+                  className="w-full rounded border border-gray-500 bg-gray-950 px-3 py-2 text-gray-100"
+                  type="number"
+                  min={1}
+                  max={31}
+                  value={microphoneLayout.firstChannel + 1}
+                  onChange={(event) => {
+                    const firstChannel = Number(event.target.value) - 1;
+                    if (
+                      !Number.isInteger(firstChannel)
+                      || firstChannel < 0
+                      || firstChannel > 30
+                    ) {
+                      return;
+                    }
+                    const next = { ...microphoneLayout, firstChannel };
+                    microphoneLayoutRef.current = next;
+                    setMicrophoneLayout(next);
+                    if (previewRequestedRef.current.microphoneId) void startPreview(preferences, "microphoneId", next);
+                  }}
+                />
+              </DeviceField>
+              <DeviceField label="Microphone" help="Choose the microphone used for outgoing audio.">
+                <select
+                  aria-label="Microphone"
+                  className="w-full rounded border border-gray-500 bg-gray-950 px-3 py-2 text-gray-100 focus:border-cyan-400 focus:outline-none"
+                  aria-describedby={deviceErrors.microphoneId
+                    ? "microphone-device-error"
+                    : undefined}
+                  disabled={choices.microphones.length === 0}
+                  onChange={(event) => changeDevice("microphoneId", event.currentTarget.value)}
+                  value={preferences.microphoneId}
+                >
+                  {choices.microphones.length > 0 && <option value="">System default</option>}
+                  {choices.microphones.length === 0 && <option value="">No microphones found</option>}
+                  {preferences.microphoneId
+                    && !choices.microphones.some(
+                      (device) => device.deviceId === preferences.microphoneId,
+                    ) && (
+                    <option value={preferences.microphoneId}>
+                      Selected microphone (not currently listed)
+                    </option>
+                  )}
+                  {choices.microphones.map((microphone, index) => (
+                    <option key={microphone.deviceId} value={microphone.deviceId}>
+                      {microphone.label || `Microphone ${index + 1}`}
+                      {unavailableDevices[
+                        `microphoneId:${microphone.deviceId}`
+                      ]
+                        && ` — ${unavailableDevices[`microphoneId:${microphone.deviceId}`]}`}
+                    </option>
+                  ))}
+                </select>
+              </DeviceField>
+              {deviceErrors.microphoneId && (
+                <div
+                  className="mt-2 text-xs text-yellow-400"
+                  id="microphone-device-error"
+                  role="status"
+                >
+                  <p>
+                    {deviceErrors.microphoneId} Choose another microphone or retry when it is available.
+                  </p>
+                  <button
+                    className="mt-1 cursor-pointer underline disabled:cursor-not-allowed disabled:opacity-50"
+                    type="button"
+                    disabled={loading.microphoneId}
+                    onClick={() => void startPreview(preferences, "microphoneId")}
+                  >
+                    Retry microphone
+                  </button>
+                </div>
+              )}
+            </div>
+          </section>
         </div>
       </div>
 
@@ -1033,6 +1091,6 @@ export function DeviceSetupModal({
           Done
         </button>
       </footer>
-    </Modal>
+    </AsciiChatModal>
   );
 }

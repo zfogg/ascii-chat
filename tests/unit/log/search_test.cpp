@@ -1,6 +1,6 @@
 #include <ascii-chat/log/grep.h>
 #include <ascii-chat/log/search.h>
-#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/session/log_buffer.h>
 #include <ascii-chat/tests/logging.h>
 #include <ascii-chat/util/string.h>
 #include <catch2/catch_test_macros.hpp>
@@ -18,7 +18,9 @@ struct LogSearchFixture {
     }
   }
 
-  ~LogSearchFixture() { release(); }
+  ~LogSearchFixture() {
+    release();
+  }
 
   void release() {
     log_search_destroy();
@@ -37,9 +39,7 @@ struct LogSearchFixture {
 };
 } // namespace
 
-TEST_CASE_METHOD(LogSearchFixture,
-                 "log_search_behavior/editing_cancel_and_signal_state",
-                 "[log_search_behavior] [unit]") {
+TEST_CASE_METHOD(LogSearchFixture, "log_search_behavior/editing_cancel_and_signal_state", "[log_search_behavior] [unit]") {
   REQUIRE(!(log_search_is_entering()));
   REQUIRE(!(log_search_is_active()));
   REQUIRE(log_search_should_handle('/'));
@@ -60,10 +60,7 @@ TEST_CASE_METHOD(LogSearchFixture,
   REQUIRE(!(log_search_is_active()));
 }
 
-TEST_CASE_METHOD(
-    LogSearchFixture,
-    "log_search_behavior/regex_filters_ansi_messages_and_reports_match_offsets",
-    "[log_search_behavior] [unit]") {
+TEST_CASE_METHOD(LogSearchFixture, "log_search_behavior/regex_filters_ansi_messages_and_reports_match_offsets", "[log_search_behavior] [unit]") {
   session_log_buffer_t *buffer = session_log_buffer_create();
   REQUIRE((buffer) != nullptr);
   session_log_buffer_append(buffer, "ready");
@@ -72,9 +69,16 @@ TEST_CASE_METHOD(
   type_pattern("error [0-9]+");
   session_log_entry_t *entries = NULL;
   size_t count = 0, start = 0, length = 0;
-  REQUIRE((log_search_filter_buffer(buffer, &entries, &count)) ==
-          (ASCIICHAT_OK));
+  REQUIRE((log_search_filter_buffer(buffer, &entries, &count)) == (ASCIICHAT_OK));
   REQUIRE((count) == (2));
+  session_log_entry_t *snapshot = nullptr;
+  size_t snapshot_count = 0;
+  REQUIRE(session_log_buffer_snapshot_acquire(buffer, &snapshot, &snapshot_count));
+  log_search_filter_entries(snapshot, &snapshot_count);
+  REQUIRE(snapshot_count == 2);
+  REQUIRE(std::strcmp(snapshot[0].message, entries[0].message) == 0);
+  REQUIRE(std::strcmp(snapshot[1].message, entries[1].message) == 0);
+  session_log_buffer_snapshot_release(buffer);
   REQUIRE(log_search_get_match_info("prefix error 42 suffix", &start, &length));
   REQUIRE((start) == (7));
   REQUIRE((length) == (8));
@@ -82,17 +86,13 @@ TEST_CASE_METHOD(
   REQUIRE(!(log_search_get_match_info(NULL, &start, &length)));
   SAFE_FREE(entries);
   log_search_exit_mode(false);
-  REQUIRE((log_search_filter_buffer(buffer, &entries, &count)) ==
-          (ASCIICHAT_OK));
+  REQUIRE((log_search_filter_buffer(buffer, &entries, &count)) == (ASCIICHAT_OK));
   REQUIRE((count) == (3));
   SAFE_FREE(entries);
   session_log_buffer_destroy(buffer);
 }
 
-TEST_CASE_METHOD(
-    LogSearchFixture,
-    "log_search_behavior/fixed_case_insensitive_unicode_and_inversion",
-    "[log_search_behavior] [unit]") {
+TEST_CASE_METHOD(LogSearchFixture, "log_search_behavior/fixed_case_insensitive_unicode_and_inversion", "[log_search_behavior] [unit]") {
   session_log_buffer_t *buffer = session_log_buffer_create();
   REQUIRE((buffer) != nullptr);
   session_log_buffer_append(buffer, "prefix NEEDLE suffix");
@@ -101,8 +101,7 @@ TEST_CASE_METHOD(
   REQUIRE(log_search_get_case_insensitive());
   session_log_entry_t *entries = NULL;
   size_t count = 0, start = 0, length = 0;
-  REQUIRE((log_search_filter_buffer(buffer, &entries, &count)) ==
-          (ASCIICHAT_OK));
+  REQUIRE((log_search_filter_buffer(buffer, &entries, &count)) == (ASCIICHAT_OK));
   REQUIRE((count) == (1));
   SAFE_FREE(entries);
   REQUIRE(log_search_get_match_info("é NEEDLE", &start, &length));
@@ -110,8 +109,7 @@ TEST_CASE_METHOD(
   REQUIRE((length) == (6));
   log_search_exit_mode(false);
   type_pattern("/needle/FiI");
-  REQUIRE((log_search_filter_buffer(buffer, &entries, &count)) ==
-          (ASCIICHAT_OK));
+  REQUIRE((log_search_filter_buffer(buffer, &entries, &count)) == (ASCIICHAT_OK));
   REQUIRE((count) == (1));
   REQUIRE(std::strcmp((entries[0].message), ("other")) == 0);
   SAFE_FREE(entries);
@@ -124,15 +122,13 @@ static unsigned background_count(const char *text) {
     ++count;
   return count;
 }
-TEST_CASE_METHOD(
-    LogSearchFixture,
-    "log_search_behavior/"
-    "interactive_global_highlighting_preserves_colored_unicode_text",
-    "[log_search_behavior] [unit]") {
+TEST_CASE_METHOD(LogSearchFixture,
+                 "log_search_behavior/"
+                 "interactive_global_highlighting_preserves_colored_unicode_text",
+                 "[log_search_behavior] [unit]") {
   const char *patterns[] = {"/needle/ig", "/needle/igF"};
   const char *plain = "é NEEDLE middle needle end";
-  const char *colored =
-      "\033[31mé NEEDLE\033[0m middle \033[34mneedle end\033[0m";
+  const char *colored = "\033[31mé NEEDLE\033[0m middle \033[34mneedle end\033[0m";
   for (size_t i = 0; i < 2; ++i) {
     type_pattern(patterns[i]);
     REQUIRE(log_search_get_global_highlight());
@@ -150,11 +146,10 @@ TEST_CASE_METHOD(
     log_search_exit_mode(false);
   }
 }
-TEST_CASE_METHOD(
-    LogSearchFixture,
-    "log_search_behavior/"
-    "single_highlight_survives_embedded_reset_and_zero_width_matches_terminate",
-    "[log_search_behavior] [unit]") {
+TEST_CASE_METHOD(LogSearchFixture,
+                 "log_search_behavior/"
+                 "single_highlight_survives_embedded_reset_and_zero_width_matches_terminate",
+                 "[log_search_behavior] [unit]") {
   const char *plain = "before needle after";
   const char *colored = "before ne\033[0med\033[00mle after";
   char *result = grep_highlight_colored_copy(colored, plain, 7, 6);
@@ -172,9 +167,7 @@ TEST_CASE_METHOD(
   SAFE_FREE(result);
 }
 
-TEST_CASE_METHOD(LogSearchFixture,
-                 "log_search_behavior/unicode_typing_paste_and_word_deletion",
-                 "[log_search_behavior] [unit]") {
+TEST_CASE_METHOD(LogSearchFixture, "log_search_behavior/unicode_typing_paste_and_word_deletion", "[log_search_behavior] [unit]") {
   REQUIRE((log_search_insert_text("x")) == (ERROR_INVALID_STATE));
   REQUIRE((log_search_insert_text(NULL)) == (ERROR_INVALID_PARAM));
   log_search_enter_mode();

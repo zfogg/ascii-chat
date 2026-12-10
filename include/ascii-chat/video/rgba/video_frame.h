@@ -79,6 +79,7 @@
  */
 
 #include <ascii-chat/common/buffer_sizes.h>
+#include <ascii-chat/video/rgba/image.h>
 #include <libplatform/atomic.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -95,8 +96,9 @@ extern "C" {
 
 /** @brief Initial allocation for each video frame buffer. */
 #define VIDEO_FRAME_BUFFER_SIZE MAX_FRAME_BUFFER_SIZE
-/** @brief Maximum standalone server frame storage, including its dimensions. */
-#define VIDEO_FRAME_BUFFER_MAX_SIZE (32 * 1024 * 1024)
+/** @brief Maximum 8K UHD RGBA frame storage plus its dimensions. */
+#define VIDEO_FRAME_BUFFER_MAX_SIZE                                            \
+  ((size_t)IMAGE_MAX_WIDTH * IMAGE_MAX_HEIGHT * 4 + 8)
 /** @brief Maximum number of frame buffers (double buffering) */
 #define MAX_FRAME_BUFFERS 2
 

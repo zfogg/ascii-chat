@@ -1,40 +1,47 @@
-import { type SetStateAction, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { BinarySettingsConfig } from "../components";
+import {
+  type SetStateAction,
+  useCallback,
+  useContext,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import {
+  AsciiChatContext,
+  optionsPatchFromSettings,
+  settingsStateFromOptions,
+} from "ascii-chat/react";
+import type { AsciiChatOptions } from "ascii-chat/options";
+import type { AsciiChatSettingsState } from "../components";
 import { DEFAULT_SETTINGS } from "../utils/defaultSettings";
 import { useUrlState } from "./useUrlState";
 
 /** Source defaults apply until the user explicitly chooses an orientation. */
 export function useRenderSettings() {
-  const [preference, setPreference] = useUrlState(
-    "horizontalFlip",
-    "auto",
-    false,
-    (value) => {
-      if (value !== "auto") return value;
-      const params = new URLSearchParams(window.location.search);
-      const animation = params.get("animation");
-      const key = params.get("animationEnabled") === "true"
+  const context = useContext(AsciiChatContext);
+  const published = useRef<AsciiChatOptions | null>(null);
+  const [preference, setPreference] = useUrlState("horizontalFlip", "auto", false, (value) => {
+    if (value !== "auto") return value;
+    const params = new URLSearchParams(window.location.search);
+    const animation = params.get("animation");
+    const key =
+      params.get("animationEnabled") === "true"
         ? animation === "waveform"
           ? "waveformFlipX"
           : animation === "fft"
-          ? "fftFlipX"
-          : "matrixFlipX"
+            ? "fftFlipX"
+            : "matrixFlipX"
         : "webcamFlipX";
-      const legacy = params.get(key) ?? params.get("flipX");
-      return legacy === null ? "auto" : legacy === "true" ? "on" : "off";
-    },
-  );
+    const legacy = params.get(key) ?? params.get("flipX");
+    return legacy === null ? "auto" : legacy === "true" ? "on" : "off";
+  });
   // The applied value is derived below; do not serialize automatic defaults as
   // an explicit flipX choice when reloading a link.
-  const [stored, setStored] = useUrlState(
-    "render",
-    DEFAULT_SETTINGS,
-    false,
-    (restored) => ({
-      ...restored,
-      flipX: DEFAULT_SETTINGS.flipX ?? true,
-    }),
-  );
+  const [stored, setStored] = useUrlState("render", DEFAULT_SETTINGS, false, (restored) => ({
+    ...restored,
+    flipX: DEFAULT_SETTINGS.flipX ?? true,
+  }));
   const [appliedFlip, setAppliedFlip] = useState(stored.flipX ?? true);
   const settings = useMemo(
     () => ({
@@ -49,7 +56,7 @@ export function useRenderSettings() {
     current.current = { settings, preference };
   }, [settings, preference]);
   const commitSettings = useCallback(
-    (next: BinarySettingsConfig, selected: string) => {
+    (next: AsciiChatSettingsState, selected: string) => {
       const flipX = next.flipX ?? true;
       current.current = {
         settings: { ...next, flipX, flipXExplicit: selected !== "auto" },
@@ -59,30 +66,53 @@ export function useRenderSettings() {
       setAppliedFlip(flipX);
       const { flipXExplicit: _explicit, ...storedNext } = next;
       setStored({ ...storedNext, flipX: DEFAULT_SETTINGS.flipX ?? true });
+      context?.setOptions((previous) => {
+        const options = {
+          ...previous,
+          ...optionsPatchFromSettings({} as AsciiChatSettingsState, next),
+        };
+        published.current = options;
+        return options;
+      });
     },
-    [setPreference, setStored],
+    [setPreference, setStored, context?.setOptions],
   );
+  useLayoutEffect(() => {
+    if (!context || context.options === published.current) return;
+    if (!Object.keys(context.options).length) {
+      context.setOptions((previous) => {
+        const options = {
+          ...previous,
+          ...optionsPatchFromSettings({} as AsciiChatSettingsState, current.current.settings),
+        };
+        published.current = options;
+        return options;
+      });
+      return;
+    }
+    const previous = current.current.settings;
+    const native = {
+      ...optionsPatchFromSettings({} as AsciiChatSettingsState, previous),
+      ...context.options,
+    };
+    const next = { ...previous, ...settingsStateFromOptions(native, previous) };
+    published.current = context.options;
+    commitSettings(next, previous.flipXExplicit ? (next.flipX ? "on" : "off") : "auto");
+  }, [context?.options, context?.setOptions, commitSettings]);
   // Only user edits select an orientation. C readbacks use a separate receiver.
   const setSettings = useCallback(
-    (action: SetStateAction<BinarySettingsConfig>) => {
+    (action: SetStateAction<AsciiChatSettingsState>) => {
       const { settings, preference } = current.current;
       const next = typeof action === "function" ? action(settings) : action;
       if (next === settings) return;
-      const selected = next.flipX !== settings.flipX
-        ? next.flipX
-          ? "on"
-          : "off"
-        : preference;
+      const selected = next.flipX !== settings.flipX ? (next.flipX ? "on" : "off") : preference;
       commitSettings(next, selected);
     },
     [commitSettings],
   );
   const receiveSettings = useCallback(
-    (next: BinarySettingsConfig) => {
-      commitSettings(
-        next,
-        next.flipXExplicit ? (next.flipX ? "on" : "off") : "auto",
-      );
+    (next: AsciiChatSettingsState) => {
+      commitSettings(next, next.flipXExplicit ? (next.flipX ? "on" : "off") : "auto");
     },
     [commitSettings],
   );

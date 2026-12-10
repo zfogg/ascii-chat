@@ -1,4 +1,5 @@
 import type { VideoUploadTarget } from "../video/index.js";
+import { VIDEO_MAX_HEIGHT, VIDEO_MAX_WIDTH } from "../video/limits.js";
 
 /** VIDEO_UPLOAD_TARGET is four big-endian words, matching video_upload_target_packet_t. */
 export function parseVideoUploadTarget(
@@ -15,8 +16,8 @@ export function parseVideoUploadTarget(
   const fit = view.getUint32(8);
   const generation = view.getUint32(12);
   if (
-    width > 3840
-    || height > 2160
+    width > VIDEO_MAX_WIDTH
+    || height > VIDEO_MAX_HEIGHT
     || fit > 1
     || !generation
     || !width !== !height

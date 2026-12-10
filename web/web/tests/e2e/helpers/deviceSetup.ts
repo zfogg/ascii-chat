@@ -8,9 +8,7 @@ type DeviceProbe = {
   tracks: MediaStreamTrack[];
   failures: unknown[];
 };
-const fixtureDirectory = mkdtempSync(
-  path.join(tmpdir(), "ascii-device-audio-"),
-);
+const fixtureDirectory = mkdtempSync(path.join(tmpdir(), "ascii-device-audio-"));
 const audioFixture = path.join(fixtureDirectory, "tone.wav");
 const samples = 48000 * 3,
   wav = Buffer.alloc(44 + samples * 2);
@@ -27,10 +25,7 @@ wav.writeUInt16LE(16, 34);
 wav.write("data", 36);
 wav.writeUInt32LE(samples * 2, 40);
 for (let i = 0; i < samples; i++) {
-  wav.writeInt16LE(
-    Math.round(8000 * Math.sin((2 * Math.PI * 440 * i) / 48000)),
-    44 + i * 2,
-  );
+  wav.writeInt16LE(Math.round(8000 * Math.sin((2 * Math.PI * 440 * i) / 48000)), 44 + i * 2);
 }
 writeFileSync(audioFixture, wav);
 
@@ -53,12 +48,10 @@ export function deviceSetupTests(site: "www" | "web") {
             ...(window as unknown as { deviceProbe: DeviceProbe }).deviceProbe,
             tracks: undefined,
           },
-          devices: (await navigator.mediaDevices.enumerateDevices()).map(
-            (d) => ({
-              id: d.deviceId,
-              kind: d.kind,
-            }),
-          ),
+          devices: (await navigator.mediaDevices.enumerateDevices()).map((d) => ({
+            id: d.deviceId,
+            kind: d.kind,
+          })),
           saved: localStorage.getItem("ascii-chat.media-devices"),
         })),
       ),
@@ -82,9 +75,7 @@ export function deviceSetupTests(site: "www" | "web") {
         failures: [] as unknown[],
       };
       Object.assign(window, { deviceProbe: probe });
-      const acquire = navigator.mediaDevices.getUserMedia.bind(
-        navigator.mediaDevices,
-      );
+      const acquire = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
       navigator.mediaDevices.getUserMedia = async (constraints) => {
         probe.requests.push(constraints!);
         let stream: MediaStream;
@@ -112,16 +103,13 @@ export function deviceSetupTests(site: "www" | "web") {
       };
     });
     await page.goto(site === "www" ? "/docs/display#face-follow" : "/mirror");
-    const widget = site === "www"
-      ? page.getByTestId("face-follow-demo")
-      : page.locator("body");
+    const widget = site === "www" ? page.getByTestId("face-follow-demo") : page.locator("body");
     const setup = () => widget.getByRole("button", { name: /^Device setup$/i });
     await setup().click();
     const dialog = page.getByRole("dialog");
-    await expect(
-      dialog.getByRole("heading", { name: "Device setup", exact: true }),
-    ).toBeVisible();
+    await expect(dialog.getByRole("heading", { name: "Device setup", exact: true })).toBeVisible();
     const preview = dialog.getByLabel("Camera preview", { exact: true });
+    await dialog.getByRole("button", { name: "Test camera", exact: true }).click();
     await expect
       .poll(() => preview.evaluate((el: HTMLVideoElement) => el.videoWidth))
       .toBeGreaterThan(0);
@@ -138,9 +126,7 @@ export function deviceSetupTests(site: "www" | "web") {
       return {
         cameraId: devices.find((d) => d.kind === "videoinput")!.deviceId,
         micId: devices.find(
-          (d) =>
-            d.kind === "audioinput"
-            && !["default", "communications"].includes(d.deviceId),
+          (d) => d.kind === "audioinput" && !["default", "communications"].includes(d.deviceId),
         )!.deviceId,
       };
     });
@@ -148,34 +134,29 @@ export function deviceSetupTests(site: "www" | "web") {
     expect(micId).toBeTruthy();
     await camera.selectOption(cameraId);
     await microphone.selectOption(micId);
-    await expect(
-      dialog.getByRole("button", { name: "Stop test", exact: true }),
-    ).toBeEnabled();
+    await dialog.getByRole("button", { name: "Test microphone", exact: true }).click();
+    await expect(dialog.getByRole("button", { name: "Stop test", exact: true })).toBeEnabled();
     await expect
       .poll(async () => Number(await dialog.getByRole("meter").getAttribute("aria-valuenow")))
       .toBeGreaterThan(0);
-    await dialog
-      .getByRole("button", { name: "Stop test", exact: true })
-      .click();
-    await dialog
-      .getByRole("button", { name: "Test speakers", exact: true })
-      .click();
+    await dialog.getByRole("button", { name: "Stop test", exact: true }).click();
+    await dialog.getByRole("button", { name: "Test speakers", exact: true }).click();
     await expect(
       dialog.getByRole("button", { name: "Playing test tone…", exact: true }),
     ).toBeVisible();
-    await expect(
-      dialog.getByRole("button", { name: "Test speakers", exact: true }),
-    ).toBeEnabled();
+    await expect(dialog.getByRole("button", { name: "Test speakers", exact: true })).toBeEnabled();
     await dialog
       .locator(".modal-panel")
       .screenshot({ path: info.outputPath(`${site}-device-setup.png`) });
     if (site === "www") {
-      await expect(dialog.getByLabel("Video encoding")).toHaveCount(0);
-    } else await expect(dialog.getByLabel("Video encoding")).toBeVisible();
+      await expect(dialog.getByLabel("Video encoding", { exact: true })).toHaveCount(0);
+    } else await expect(dialog.getByLabel("Video encoding", { exact: true })).toBeVisible();
     const query = await page.evaluate(() => location.search);
     await dialog.getByRole("button", { name: "Done", exact: true }).click();
     await expect(dialog).toHaveCount(0);
-    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("ascii-chat.media-devices")!));
+    const saved = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("ascii-chat.media-devices")!),
+    );
     expect(saved).toMatchObject({ cameraId, microphoneId: micId });
     if (site === "www") {
       expect(await page.evaluate(() => location.search)).toBe(query);
@@ -184,20 +165,15 @@ export function deviceSetupTests(site: "www" | "web") {
     }
     const probe = () =>
       page.evaluate(async () => {
-        const p = (window as unknown as { deviceProbe: DeviceProbe })
-          .deviceProbe;
+        const p = (window as unknown as { deviceProbe: DeviceProbe }).deviceProbe;
         return {
           requests: p.requests,
           failures: p.failures,
-          devices: (await navigator.mediaDevices.enumerateDevices()).map(
-            (d) => ({
-              id: d.deviceId,
-              kind: d.kind,
-            }),
-          ),
-          live: p.tracks.filter(
-            (t: MediaStreamTrack) => t.readyState === "live",
-          ).length,
+          devices: (await navigator.mediaDevices.enumerateDevices()).map((d) => ({
+            id: d.deviceId,
+            kind: d.kind,
+          })),
+          live: p.tracks.filter((t: MediaStreamTrack) => t.readyState === "live").length,
         };
       });
     await expect.poll(async () => (await probe()).live).toBe(0);
@@ -217,49 +193,42 @@ export function deviceSetupTests(site: "www" | "web") {
         { timeout: 30000 },
       )
       .toBeGreaterThan(0);
-    await expect(
-      widget.getByRole("button", { name: "Stop", exact: true }),
-    ).toBeVisible();
+    await expect(widget.getByRole("button", { name: "Stop", exact: true })).toBeVisible();
     await expect
       .poll(async () =>
         (await probe()).requests.some((r: MediaStreamConstraints) => {
           if (!r.video || typeof r.video !== "object") return false;
           const video = r.video as MediaTrackConstraints;
           return (
-            typeof video.deviceId === "object"
-            && (video.deviceId as ConstrainDOMStringParameters).exact === cameraId
+            typeof video.deviceId === "object" &&
+            (video.deviceId as ConstrainDOMStringParameters).exact === cameraId
           );
-        })
+        }),
       )
       .toBe(true);
     // Previewing an active camera clones it; closing the modal must leave capture alive.
     const before = (await probe()).live;
     await setup().click();
+    await dialog.getByRole("button", { name: "Test camera", exact: true }).click();
     await expect
       .poll(() => preview.evaluate((el: HTMLVideoElement) => el.videoWidth))
       .toBeGreaterThan(0);
     await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect.poll(async () => (await probe()).live).toBe(before);
     await setup().click();
-    await dialog
-      .getByRole("combobox", { name: "Camera", exact: true })
-      .selectOption("");
+    await dialog.getByRole("combobox", { name: "Camera", exact: true }).selectOption("");
     const requestCount = (await probe()).requests.length;
     await dialog.getByRole("button", { name: "Done", exact: true }).click();
-    await expect
-      .poll(async () => (await probe()).requests.length)
-      .toBeGreaterThan(requestCount);
+    await expect.poll(async () => (await probe()).requests.length).toBeGreaterThan(requestCount);
     await expect
       .poll(async () => {
         const requests = (await probe()).requests.filter((r) => r.video);
         const video = requests.at(-1)?.video;
         return video && typeof video === "object"
-          ? (video as MediaTrackConstraints).deviceId
-              && typeof (video as MediaTrackConstraints).deviceId === "object"
-            ? ((
-              (video as MediaTrackConstraints)
-                .deviceId as ConstrainDOMStringParameters
-            ).exact ?? "")
+          ? (video as MediaTrackConstraints).deviceId &&
+            typeof (video as MediaTrackConstraints).deviceId === "object"
+            ? (((video as MediaTrackConstraints).deviceId as ConstrainDOMStringParameters).exact ??
+              "")
             : ""
           : "";
       })
@@ -272,12 +241,10 @@ export function deviceSetupTests(site: "www" | "web") {
     // controls independently after exercising real capture with the selected IDs.
     await page.reload();
     await setup().click();
-    await expect(
-      dialog.getByRole("combobox", { name: "Camera", exact: true }),
-    ).toHaveValue("");
-    await expect(
-      dialog.getByRole("combobox", { name: "Microphone", exact: true }),
-    ).toHaveValue(micId);
+    await expect(dialog.getByRole("combobox", { name: "Camera", exact: true })).toHaveValue("");
+    await expect(dialog.getByRole("combobox", { name: "Microphone", exact: true })).toHaveValue(
+      micId,
+    );
     await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect.poll(async () => (await probe()).live).toBe(0);
     expect(errors).toEqual([]);
