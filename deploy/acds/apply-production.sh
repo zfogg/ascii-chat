@@ -121,7 +121,7 @@ next=(docker compose -f compose.next.yml)
 "${next[@]}" config --quiet
 if "$local_image"; then
   docker image inspect "${ACDS_IMAGE:-ghcr.io/zfogg/ascii-chat:latest}" >/dev/null
-  "${next[@]}" pull coturn public-https ring
+  "${next[@]}" pull --policy missing coturn public-https ring
 else
   "${next[@]}" pull
 fi

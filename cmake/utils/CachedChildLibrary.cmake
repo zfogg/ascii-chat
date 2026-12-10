@@ -148,10 +148,12 @@ function(
   foreach(_variable IN LISTS _variables)
     if(DEFINED ${_variable} AND NOT "${${_variable}}" STREQUAL "")
       set(_value "${${_variable}}")
+      # Preserve executable names such as llvm-ranlib and clang++ when they
+      # are symlinks to a binary whose behavior depends on its invocation name.
       if(
         _variable
         MATCHES
-        "^(CMAKE_C_COMPILER|CMAKE_CXX_COMPILER|CMAKE_TOOLCHAIN_FILE|CMAKE_AR|CMAKE_RANLIB|CMAKE_MAKE_PROGRAM)$"
+        "^(CMAKE_TOOLCHAIN_FILE|CMAKE_MAKE_PROGRAM)$"
         AND
         IS_ABSOLUTE
         "${_value}"

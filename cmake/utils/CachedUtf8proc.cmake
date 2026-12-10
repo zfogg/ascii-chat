@@ -35,10 +35,11 @@ if(NOT TARGET asciichat-utf8proc)
   foreach(_variable IN LISTS _utf8proc_variables)
     if(DEFINED ${_variable} AND NOT "${${_variable}}" STREQUAL "")
       set(_utf8proc_value "${${_variable}}")
+      # llvm-ranlib can be a symlink to llvm-ar and needs its original name.
       if(
         _variable
         MATCHES
-        "^(CMAKE_C_COMPILER|CMAKE_TOOLCHAIN_FILE|CMAKE_AR|CMAKE_RANLIB|CMAKE_MAKE_PROGRAM)$"
+        "^(CMAKE_TOOLCHAIN_FILE|CMAKE_MAKE_PROGRAM)$"
         AND
         IS_ABSOLUTE
         "${_utf8proc_value}"
