@@ -1012,3 +1012,21 @@ name = "http-renderer-max-frames"
 symbol = "OPTION_HELP_NETWORK_HTTP_RENDERER_MAX_FRAMES"
 text = "Maximum rendered frames per job."
 modes = ["mcp-server", "api-server"]
+
+[[value.option.help]]
+name = "database-password"
+symbol = "OPTION_HELP_DATABASE_PASSWORD"
+text = "Unlock the discovery database. Prefer a protected password file because command-line passwords can appear in process listings and shell history."
+modes = ["discovery-service"]
+
+[[value.option.help]]
+name = "database-password-file"
+symbol = "OPTION_HELP_DATABASE_PASSWORD_FILE"
+text = "Read the discovery database password from a protected UTF-8 file."
+modes = ["discovery-service"]
+
+[[value.option.help]]
+name = "database-migrate"
+symbol = "OPTION_HELP_DATABASE_MIGRATE"
+text = "Convert an offline plaintext or legacy ChaCha20 database to XChaCha20-Poly1305 and exit."
+modes = ["discovery-service"]

@@ -76,6 +76,9 @@ function(asciichat_version_render root directory executable)
 
   include("${root}/deps/raplace/cmake/Raplace.cmake")
   raplace_render(
+    PROJECT_ONLY
+    VERIFY_CONTENT
+    ALLOW_OVERWRITE
     EXECUTABLE
     "${executable}"
     SOURCE_DIR

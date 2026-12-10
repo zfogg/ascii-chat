@@ -7,6 +7,12 @@ if(NOT DEFINED VERSION_TEST_BINARY_DIR)
   set(VERSION_TEST_BINARY_DIR "${CMAKE_CURRENT_BINARY_DIR}/version-test")
 endif()
 cmake_path(ABSOLUTE_PATH VERSION_TEST_BINARY_DIR NORMALIZE)
+if(VERSION_TEST_RAPLACE)
+  cmake_path(
+    CONVERT "${VERSION_TEST_RAPLACE}"
+    TO_CMAKE_PATH_LIST VERSION_TEST_RAPLACE
+    NORMALIZE)
+endif()
 find_program(GIT_EXECUTABLE git REQUIRED)
 foreach(variable VERSION PROJECT_VERSION_OVERRIDE SOURCE_COMMIT)
   unset(ENV{${variable}})
@@ -370,8 +376,33 @@ file(READ "${header}" ref_header)
 if(NOT ref_header MATCHES "ASCIICHAT_LIB_VERSION \"0[.]12[.]0\"")
   message(FATAL_ERROR "A new library tag did not update the compiled header")
 endif()
+set(package_check "${ref_build}/package-version.cmake")
+function(check_package_versions expected)
+  set(CMAKE_BINARY_DIR "${ref_build}")
+  set(PROJECT_VERSION "1.2.3")
+  set(ASCIICHAT_LIB_VERSION "0.11.0")
+  configure_file(
+    "${REPO_ROOT}/cmake/install/CheckPackageVersion.cmake.in" "${package_check}"
+    @ONLY)
+  execute_process(
+    COMMAND "${CMAKE_COMMAND}" -P "${package_check}"
+    RESULT_VARIABLE status
+    ERROR_VARIABLE error)
+  if(expected AND NOT status STREQUAL "0")
+    message(FATAL_ERROR "Matching package metadata rejected: ${error}")
+  elseif(
+    NOT expected AND
+    (status STREQUAL "0" OR NOT error MATCHES "differs from the configured package version")
+  )
+    message(
+      FATAL_ERROR
+        "Expected an explicit stale package error, got ${status}: ${error}")
+  endif()
+endfunction()
+check_package_versions(FALSE)
 run("${GIT_EXECUTABLE}" tag -d lib/v0.12.0)
 check_build("library\n")
+check_package_versions(TRUE)
 run("${GIT_EXECUTABLE}" -c tag.gpgsign=false tag proto/v2.8.0)
 check_recache(protocol)
 file(READ "${header}" ref_header)

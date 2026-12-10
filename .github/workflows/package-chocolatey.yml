@@ -67,7 +67,7 @@ jobs:
         shell: bash
         run: |
           git submodule update --init -- deps/raplace
-          cmake -DSCOPE=packaging -DPACKAGE_DIR=deps/raplace -P deps/raplace/cmake/Raplace.cmake
+          cmake -DSCOPE=packaging -DPROJECT_ONLY=ON -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -P deps/raplace/cmake/Raplace.cmake
 
       - name: Install gomplate
         shell: bash

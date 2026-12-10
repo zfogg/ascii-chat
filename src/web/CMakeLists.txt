@@ -132,7 +132,9 @@ raplace_configure_templates(
   ASCIICHAT_OPTION_OUTPUT
   EXECUTABLE_VARIABLE
   ASCIICHAT_RAPLACE_HOST
-  INCLUDE_OUTPUT_DIR)
+  INCLUDE_OUTPUT_DIR
+  PROJECT_ONLY
+  VERIFY_CONTENT)
 
 # Include directories for library headers
 # IMPORTANT: WASM stubs must come FIRST to override native headers

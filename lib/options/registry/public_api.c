@@ -174,6 +174,17 @@ static size_t registry_flag_storage_size(const registry_entry_t *entry) {
   }
 }
 
+static bool registry_flag_is_secret(const char *name) {
+  static const char *const secrets[] = {
+      "key",           "password",        "tls-key",     "tls-key-password",
+      "turn-username", "turn-credential", "turn-secret", "database-password",
+  };
+  for (size_t i = 0; i < sizeof(secrets) / sizeof(secrets[0]); ++i)
+    if (strcmp(name, secrets[i]) == 0)
+      return true;
+  return false;
+}
+
 static asciichat_error_t registry_add_flag(flags_schema_builder_t *builder,
                                            const registry_entry_t *entry,
                                            bool for_help, bool is_seed) {
@@ -187,13 +198,7 @@ static asciichat_error_t registry_add_flag(flags_schema_builder_t *builder,
                    ? "NETWORKING"
                    : entry->group,
       .required = entry->required,
-      .secret = !strcmp(entry->long_name, "key") ||
-                !strcmp(entry->long_name, "password") ||
-                !strcmp(entry->long_name, "tls-key") ||
-                !strcmp(entry->long_name, "tls-key-password") ||
-                !strcmp(entry->long_name, "turn-username") ||
-                !strcmp(entry->long_name, "turn-credential") ||
-                !strcmp(entry->long_name, "turn-secret"),
+      .secret = registry_flag_is_secret(entry->long_name),
       .metavar = entry->arg_placeholder,
       .environment_name = entry->env_var_name,
       .behavior = FLAGS_BEHAVIOR_VALUE,
@@ -258,7 +263,8 @@ static asciichat_error_t registry_add_flag(flags_schema_builder_t *builder,
   if (entry->group && strcmp(entry->group, "OTEL") == 0 &&
       strncmp(config_field, "otel-", 5) == 0)
     config_field += 5;
-  if (!is_seed && !options_database_cli_only(entry->long_name) && entry->group &&
+  if (!is_seed && !options_database_cli_only(entry->long_name) &&
+      entry->group &&
       flags_config_make_toml_key(entry->group, config_field, config_key,
                                  sizeof(config_key)))
     option.config_key = config_key;

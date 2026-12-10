@@ -13,6 +13,14 @@
 
 include("${CMAKE_SOURCE_DIR}/cmake/ThirdPartyNotices.cmake")
 
+configure_file(
+  "${CMAKE_CURRENT_LIST_DIR}/CheckPackageVersion.cmake.in"
+  "${CMAKE_BINARY_DIR}/raplace/version/package.cmake"
+  @ONLY)
+install(
+  SCRIPT "${CMAKE_BINARY_DIR}/raplace/version/package.cmake"
+  ALL_COMPONENTS)
+
 # =============================================================================
 # Install Required System Libraries
 # =============================================================================

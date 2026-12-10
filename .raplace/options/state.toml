@@ -33,6 +33,9 @@ debug_sync_state_time = { initial = { value = 0 } }
 detected_mode = { initial = { value = 0 }, startup = { c = "MODE_INVALID" } }
 disable_keepawake = { initial = { c = "OPT_DISABLE_KEEPAWAKE_DEFAULT" } }
 discovery = { initial = { c = "OPT_ACDS_DEFAULT" } }
+discovery_database_migrate = { initial = { value = false } }
+discovery_database_password_cli = { initial = { value = false } }
+discovery_database_password_file = { initial = { string = "" }, buffer = true }
 discovery_database_path = { initial = { string = "" }, startup = { c = "OPT_STRING_EMPTY_DEFAULT" }, buffer = true }
 discovery_expose_ip = { initial = { c = "OPT_ACDS_EXPOSE_IP_DEFAULT" } }
 discovery_insecure = { initial = { c = "OPT_ACDS_INSECURE_DEFAULT" } }

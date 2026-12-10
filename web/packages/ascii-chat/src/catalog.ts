@@ -841,4 +841,16 @@ export const optionHelp: Readonly<Record<string, readonly [number, string]>> = {
     96,
     "Maximum rendered frames per job.",
   ],
+  "database-password": [
+    8,
+    "Unlock the discovery database. Prefer a protected password file because command-line passwords can appear in process listings and shell history.",
+  ],
+  "database-password-file": [
+    8,
+    "Read the discovery database password from a protected UTF-8 file.",
+  ],
+  "database-migrate": [
+    8,
+    "Convert an offline plaintext or legacy ChaCha20 database to XChaCha20-Poly1305 and exit.",
+  ],
 };

@@ -41,7 +41,11 @@ def test_upnp_gateway_variants(c_compiler, variant, defines):
             target = out / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(HERE / source, target)
-        for name in ("ascii-chat/network/nat/upnp.h", "ascii-chat/common/limits.h"):
+        for name in (
+            "ascii-chat/network/nat/upnp.h",
+            "ascii-chat/common/limits.h",
+            "ascii-chat/api.h",
+        ):
             target = out / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / "include" / name, target)
