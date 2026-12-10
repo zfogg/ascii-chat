@@ -30,7 +30,7 @@ def find_recent_creation(session_name, now):
             try:
                 record = json.loads(line)
                 header = record["header"]
-                if header.get("func") != "acds_on_session_create":
+                if header.get("level") != "INFO":
                     continue
                 timestamp = datetime.strptime(header["timestamp"], "%H:%M:%S.%f")
             except (ValueError, KeyError, TypeError, AttributeError):
