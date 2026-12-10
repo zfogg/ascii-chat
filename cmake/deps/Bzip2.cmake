@@ -240,6 +240,10 @@ else()
   find_package(BZip2 QUIET CONFIG)
 
   if(NOT TARGET BZip2::BZip2)
+    find_package(BZip2 QUIET MODULE)
+  endif()
+
+  if(NOT TARGET BZip2::BZip2)
     include(FindPkgConfig)
     pkg_check_modules(_asciichat_bzip2 REQUIRED IMPORTED_TARGET bzip2)
     add_library(BZip2::BZip2 INTERFACE IMPORTED)
