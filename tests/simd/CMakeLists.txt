@@ -13,8 +13,6 @@ endif()
 add_library(asciichat-project-options INTERFACE)
 include("${REPO_ROOT}/cmake/compilers/SIMD.cmake")
 link_libraries(asciichat-project-options)
-set(LIBPLATFORM_BUILD_TESTS OFF
-    CACHE BOOL "Disable standalone libplatform tests" FORCE)
 set(LIBPLATFORM_BUILD_SHARED OFF
     CACHE BOOL "Build libplatform statically for SIMD tests" FORCE)
 set(LIBPLATFORM_UTF8PROC_SOURCE_DIR

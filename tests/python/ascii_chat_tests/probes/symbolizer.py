@@ -19,7 +19,7 @@ def worker(library, fixture, name):
     api = c.CDLL(str(library))
     api.log_init.argtypes = [c.c_char_p, c.c_int, c.c_bool, c.c_bool]
     api.log_init(None, 4, True, False)
-    api.symbol_cache_init.restype = c.c_int
+    api.symbol_cache_init_default.restype = c.c_int
     api.symbol_cache_resolve_batch.argtypes = [c.POINTER(c.c_void_p), c.c_int]
     api.symbol_cache_resolve_batch.restype = c.POINTER(c.c_char_p)
     api.symbol_cache_free_symbols.argtypes = [c.POINTER(c.c_char_p)]
@@ -29,7 +29,7 @@ def worker(library, fixture, name):
     api.symbol_cache_destroy.restype = None
     probe = c.CDLL(str(fixture))
     address = c.cast(getattr(probe, name), c.c_void_p).value
-    assert api.symbol_cache_init() == 0
+    assert api.symbol_cache_init_default() == 0
     symbols = api.symbol_cache_resolve_batch((c.c_void_p * 1)(address), 1)
     assert symbols and name.encode() in symbols[0], "Local function symbol was lost"
     api.symbol_cache_free_symbols(symbols)

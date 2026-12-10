@@ -62,7 +62,7 @@ static void fallback_setup(void) {
 TEST_CASE("symbol_cache_fallback/"
           "addr2line_handles_mixed_resolution_and_caches_owned_results",
           "[symbol_cache_fallback] [unit]") {
-  REQUIRE((symbol_cache_init()) == (ASCIICHAT_OK));
+  REQUIRE((symbol_cache_init_default()) == (ASCIICHAT_OK));
   void *addresses[] = {(void *)0x1111, (void *)0x2222, (void *)0x3333,
                        (void *)0x4444};
   char **symbols = symbol_cache_resolve_batch(addresses, 4, NULL);
@@ -92,7 +92,7 @@ TEST_CASE("symbol_cache_lifecycle/"
           "rather than the POSIX symbolizer names tested here");
   return;
 #endif
-  REQUIRE((symbol_cache_init()) == (ASCIICHAT_OK));
+  REQUIRE((symbol_cache_init_default()) == (ASCIICHAT_OK));
   void *addresses[] = {(void *)symbol_cache_init, (void *)symbol_cache_destroy,
                        (void *)symbol_cache_insert};
   char **first = symbol_cache_resolve_batch(addresses, 3, NULL);
@@ -113,7 +113,7 @@ TEST_CASE(
     "symbol_cache_lifecycle/"
     "cached_names_are_copied_and_updates_do_not_invalidate_previous_results",
     "[symbol_cache_lifecycle] [unit]") {
-  REQUIRE((symbol_cache_init()) == (ASCIICHAT_OK));
+  REQUIRE((symbol_cache_init_default()) == (ASCIICHAT_OK));
   int key, absent;
   REQUIRE((symbol_cache_lookup(&absent)) == nullptr);
   char name[] = "original_symbol";
@@ -154,25 +154,25 @@ TEST_CASE("symbol_cache_lifecycle/"
   const char *project_paths[] = {"ascii-chat", "C:\\tools\\ASCII-CHAT.EXE",
                                  "/opt/libasciichat.so.0.1.0"};
   const char *const owned_dirs[] = {"/tmp/ascii-chat", NULL};
-  REQUIRE((symbol_cache_init()) == (ASCIICHAT_OK));
+  REQUIRE((symbol_cache_init_default()) == (ASCIICHAT_OK));
   for (size_t i = 0; i < 3; ++i)
     REQUIRE(symbol_module_matches(project_paths[i], project_basenames, 3));
   REQUIRE(!(symbol_module_matches("libc.so.6", libraries, library_count)));
   REQUIRE(!(symbol_module_matches(NULL, libraries, library_count)));
   char output[256];
   bool external;
-  REQUIRE(symbol_format_source_path("libasciichat.so", "ascii-chat", libraries,
+  REQUIRE(symbol_format_source_path_with_modules("libasciichat.so", "ascii-chat", libraries,
                                     "lib/audio/audio.c", output, sizeof(output),
                                     &external, owned_dirs) == 0);
   REQUIRE(!(external));
   REQUIRE(std::strcmp((output), ("lib/audio/audio.c")) == 0);
-  REQUIRE(symbol_format_source_path(
+  REQUIRE(symbol_format_source_path_with_modules(
               "libc.so", "ascii-chat", libraries, "/a/b/c/d/e/f/source.c",
               output, sizeof(output), &external, owned_dirs) == 0);
   REQUIRE(external);
   REQUIRE((strstr(output, "c/d/e/f/source.c")) != nullptr);
   strcpy(output, "unchanged");
-  REQUIRE(symbol_format_source_path("libc.so", "ascii-chat", libraries,
+  REQUIRE(symbol_format_source_path_with_modules("libc.so", "ascii-chat", libraries,
                                     "/a/b/source.c", output, 2, &external,
                                     owned_dirs) != 0);
   REQUIRE(std::strcmp((output), ("unchanged")) == 0);

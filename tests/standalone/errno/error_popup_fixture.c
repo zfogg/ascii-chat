@@ -105,7 +105,7 @@ static int journal_contract(void) {
   char source[512];
   bool external;
   if (ASCIICHAT_SOURCE_ROOT[0]) {
-    CHECK(symbol_format_source_path(
+    CHECK(symbol_format_source_path_with_modules(
               "test-error-popup-fixture.exe", "test-error-popup-fixture", NULL,
               ASCIICHAT_SOURCE_ROOT
               "\\tests\\standalone\\errno\\error_popup_fixture.c",
@@ -114,7 +114,7 @@ static int journal_contract(void) {
     CHECK(!external);
     CHECK(!strcmp(source, "tests\\standalone\\errno\\error_popup_fixture.c"));
   }
-  CHECK(symbol_format_source_path("vendor.dll", "test-error-popup-fixture",
+  CHECK(symbol_format_source_path_with_modules("vendor.dll", "test-error-popup-fixture",
                                   NULL, "D:\\external\\vendor.c", source,
                                   sizeof(source), &external,
                                   NULL) == ASCIICHAT_OK);
