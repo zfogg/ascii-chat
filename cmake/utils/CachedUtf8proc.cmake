@@ -38,7 +38,7 @@ if(NOT TARGET asciichat-utf8proc)
       if(
         _variable
         MATCHES
-        "^(CMAKE_C_COMPILER|CMAKE_TOOLCHAIN_FILE|CMAKE_AR|CMAKE_RANLIB|CMAKE_MAKE_PROGRAM)$"
+        "^(CMAKE_C_COMPILER|CMAKE_TOOLCHAIN_FILE|CMAKE_AR|CMAKE_MAKE_PROGRAM)$"
         AND
         IS_ABSOLUTE
         "${_utf8proc_value}"
