@@ -53,7 +53,7 @@ function App() {
     palette_type: paletteTypes[uiSettings.palette],
     palette_custom: uiSettings.paletteChars ?? defaultBrowserSettings.paletteChars,
     palette_explicit: uiSettings.paletteExplicit ?? false,
-    stabilize: uiSettings.stabilize ?? false,
+    stabilize: uiSettings.stabilize ?? defaultBrowserSettings.stabilize,
     flip_x: uiSettings.flipX ?? false,
     flip_y: uiSettings.flipY ?? false,
     matrix_rain: Boolean(uiSettings.animationEnabled && uiSettings.animation === "matrix"),
@@ -141,6 +141,7 @@ function App() {
         mode={2}
         onChange={(next) => {
           setUiSettings(next);
+          setMode(next.renderMode ?? RenderMode.Foreground);
           setRendererType(next.renderer === "glyph" ? TextRenderer.Glyph : TextRenderer.Luminance);
         }}
       />
@@ -198,7 +199,14 @@ function App() {
       </label>
       <label>
         Render mode{" "}
-        <select value={mode} onChange={(e) => setMode(Number(e.target.value))}>
+        <select
+          value={mode}
+          onChange={(e) => {
+            const value = Number(e.target.value);
+            setMode(value);
+            setUiSettings((current) => ({ ...current, renderMode: value }));
+          }}
+        >
           <option value={RenderMode.Foreground}>Foreground</option>
           <option value={RenderMode.Background}>Background</option>
           <option value={RenderMode.HalfBlock}>Half block</option>
