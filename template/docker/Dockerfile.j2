@@ -60,6 +60,17 @@ RUN mkdir -p /tmp/ascii-chat-sanitizers && \
     test -n "$compiler" && \
     cp "$("$compiler" --print-resource-dir)"/lib/linux/libclang_rt.*.so /tmp/ascii-chat-sanitizers/
 
+# Collect dynamically linked build-cache libraries that are not installed system-wide.
+RUN set -eu; \
+    mkdir -p /tmp/ascii-chat-extra-libs; \
+    libdirs="$(find /build -type f -name '*.so*' -printf '%h\\n' | sort -u | paste -sd:)"; \
+    compiler="$(sed -n 's/^CMAKE_C_COMPILER:[^=]*=//p' /build/build/CMakeCache.txt)"; \
+    export LD_LIBRARY_PATH="$libdirs:$("$compiler" --print-resource-dir)/lib/linux:/usr/local/lib:/home/linuxbrew/.linuxbrew/lib"; \
+    ldd /usr/local/bin/ascii-chat > /tmp/ascii-chat-ldd.txt; \
+    if grep -q 'not found' /tmp/ascii-chat-ldd.txt; then cat /tmp/ascii-chat-ldd.txt; exit 1; fi; \
+    awk '$3 ~ /^\\/build\\// { print $1, $3 }' /tmp/ascii-chat-ldd.txt | \
+      while read -r name path; do cp -L "$path" "/tmp/ascii-chat-extra-libs/$name"; done
+
 # ============================================================================
 # Stage 2: Runtime
 # ============================================================================
@@ -89,6 +100,7 @@ COPY --from=builder /home/linuxbrew/.linuxbrew /home/linuxbrew/.linuxbrew
 COPY --from=builder /usr/lib/x86_64-linux-gnu /usr/lib/x86_64-linux-gnu
 # Debug builds need the sanitizer runtime selected by the builder's compiler.
 COPY --from=builder /tmp/ascii-chat-sanitizers/ /usr/local/lib/
+COPY --from=builder /tmp/ascii-chat-extra-libs/ /usr/local/lib/
 
 # Copy entrypoint script
 COPY docker/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
