@@ -2,6 +2,7 @@
 #include <catch2/generators/catch_generators_all.hpp>
 #include <iterator>
 #include <string.h>
+#include <vector>
 
 #include <ascii-chat/crypto/crypto.h>
 #include <ascii-chat/tests/logging.h>
@@ -140,6 +141,29 @@ TEST_CASE("crypto/password_verification", "[crypto] [unit]") {
 // =============================================================================
 // Encryption/Decryption Tests
 // =============================================================================
+
+TEST_CASE("crypto/32_mib_plaintext_boundary", "[crypto] [unit]") {
+  crypto_context_t ctx = {};
+  REQUIRE(crypto_init_with_password(&ctx, "large-frame-test") == CRYPTO_OK);
+  const size_t limit = 32u * 1024u * 1024u;
+  REQUIRE(CRYPTO_MAX_PLAINTEXT_SIZE == limit);
+  std::vector<uint8_t> plaintext(limit, 0x5a);
+  std::vector<uint8_t> ciphertext(limit + CRYPTO_NONCE_SIZE + CRYPTO_MAC_SIZE);
+  std::vector<uint8_t> decoded(limit);
+  size_t encrypted_size = 0, decoded_size = 0;
+  REQUIRE(crypto_encrypt(&ctx, plaintext.data(), plaintext.size(),
+                         ciphertext.data(), ciphertext.size(),
+                         &encrypted_size) == CRYPTO_OK);
+  REQUIRE(crypto_decrypt(&ctx, ciphertext.data(), encrypted_size,
+                         decoded.data(), decoded.size(), &decoded_size) ==
+          CRYPTO_OK);
+  REQUIRE(decoded_size == limit);
+  REQUIRE(decoded == plaintext);
+  REQUIRE(crypto_encrypt(&ctx, plaintext.data(), limit + 1, ciphertext.data(),
+                         ciphertext.size(), &encrypted_size) ==
+          CRYPTO_ERROR_INVALID_PARAMS);
+  crypto_destroy(&ctx);
+}
 
 // Theory: Encryption roundtrip property - decrypt(encrypt(data)) == data
 // Replaces: encrypt_decrypt_password_based and encrypt_decrypt_key_exchange

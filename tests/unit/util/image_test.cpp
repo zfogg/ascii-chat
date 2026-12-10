@@ -12,6 +12,7 @@
 #include <ascii-chat/tests/logging.h>
 #include <ascii-chat/video/ascii/ascii.h>
 #include <ascii-chat/video/rgba/image.h>
+#include <ascii-chat/util/image.h>
 
 // Custom init function
 void image_test_init(void) {}
@@ -44,6 +45,14 @@ static image_new_test_case_t image_new_cases[] = {
     {SIZE_MAX, SIZE_MAX, false, "Overflow protection (SIZE_MAX)"},
     {IMAGE_MAX_WIDTH, IMAGE_MAX_HEIGHT, true, "Maximum allowed dimensions"},
 };
+
+TEST_CASE("image/8k_webcam_frame_dimensions", "[image] [unit]") {
+  size_t bytes = 0;
+  REQUIRE(webcam_wasm_rgba_size(7680, 4320, &bytes) == ASCIICHAT_OK);
+  REQUIRE(bytes == 132710400u);
+  REQUIRE(webcam_wasm_rgba_size(7681, 4320, &bytes) == ERROR_INVALID_PARAM);
+  REQUIRE(webcam_wasm_rgba_size(7680, 4321, &bytes) == ERROR_INVALID_PARAM);
+}
 
 TEST_CASE("image/image_new_dimensions", "[image] [unit]") {
   auto &&generated_case = GENERATE(Catch::Generators::from_range(

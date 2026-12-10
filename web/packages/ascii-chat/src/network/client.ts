@@ -7,6 +7,7 @@ import type { BrowserSessionBinding, ClientWasmBindings } from "../wasm/index.js
 import { installPacketTypes, PacketType } from "../wasm/index.js";
 
 import { validateSshPrivateKey, validateSshPublicKey } from "../crypto/keys.js";
+import { ASCII_FRAME_MAX_BYTES } from "./frameLimits.js";
 import { createNetworkWasmModule } from "./wasm.js";
 
 type ClientModule = ClientWasmBindings & {};
@@ -626,10 +627,10 @@ export function validateReceivedFrame(
 ): Uint8Array {
   if (
     !bytes.length ||
-    bytes.length > 16 * 1024 * 1024 ||
+    bytes.length > ASCII_FRAME_MAX_BYTES ||
     !Number.isSafeInteger(originalSize) ||
     originalSize <= 0 ||
-    originalSize > 16 * 1024 * 1024 ||
+    originalSize > ASCII_FRAME_MAX_BYTES ||
     metadata.length > 275
   ) {
     throw new Error("Received frame allocation exceeds byte budget");

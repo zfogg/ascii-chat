@@ -1,4 +1,5 @@
 import type { CompressedVideoEncoding, VideoChunk } from "./VideoUploadEncoder.js";
+import { VIDEO_MAX_HEIGHT, VIDEO_MAX_WIDTH, videoCodecString } from "./limits.js";
 
 export interface VideoPixels {
   pixels: Uint8Array;
@@ -12,7 +13,7 @@ function configuration(
   height: number,
 ): VideoDecoderConfig {
   return {
-    codec: codec === "hevc" ? "hev1.1.6.L120.B0" : "avc1.42E01F",
+    codec: videoCodecString(codec, width, height),
     codedWidth: width,
     codedHeight: height,
     optimizeForLatency: true,
@@ -111,7 +112,8 @@ export class AnnexBVideoDecoder {
       throw new Error(`${label} decoding requires WebCodecs.`);
     }
     if (
-      !Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || width * height > 4096 * 2160
+      !Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1
+      || width > VIDEO_MAX_WIDTH || height > VIDEO_MAX_HEIGHT
     ) {
       throw new Error("Invalid video dimensions.");
     }
@@ -156,9 +158,15 @@ export class AnnexBVideoDecoder {
     );
   }
   private copyFrame(frame: VideoFrame, generation: number, label: string) {
-    this.copying = true;
     const w = frame.displayWidth,
       h = frame.displayHeight;
+    if (!Number.isInteger(w) || !Number.isInteger(h) || w < 1 || h < 1
+      || w > VIDEO_MAX_WIDTH || h > VIDEO_MAX_HEIGHT) {
+      frame.close();
+      if (generation === this.generation) this.failure(new Error(`${label} decoded invalid dimensions.`));
+      return;
+    }
+    this.copying = true;
     const rgba = new Uint8Array(w * h * 4);
     void frame
       .copyTo(rgba, { format: "RGBA", layout: [{ offset: 0, stride: w * 4 }] })

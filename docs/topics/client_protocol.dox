@@ -190,6 +190,8 @@
  *
  * The standalone server checks decoded dimensions and reserves storage before
  * converting a picture to RGB. Each incoming frame buffer starts at 2 MiB and
- * grows on demand up to 32 MiB. This accommodates 3840 × 2160 RGB24 frames
- * under the shared media memory budget.
+ * grows on demand up to an 8K UHD RGBA frame plus its dimensions. Image
+ * validation accepts up to 7680 × 4320 pixels. This is an allocation bound,
+ * not a guarantee that a frame of that size fits every transport: ACIP packet
+ * and outbound queue limits can require a smaller upload.
  */

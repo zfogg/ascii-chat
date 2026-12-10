@@ -69,6 +69,21 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("server upload targets", () => {
+  it("accepts 8K targets and rejects dimensions above the limit", () => {
+    const bytes = new Uint8Array(16);
+    const view = new DataView(bytes.buffer);
+    view.setUint32(0, 7680);
+    view.setUint32(4, 4320);
+    view.setUint32(12, 1);
+    expect(parseVideoUploadTarget(bytes)).toMatchObject({ width: 7680, height: 4320 });
+    view.setUint32(0, 7681);
+    expect(parseVideoUploadTarget(bytes)).toBeUndefined();
+    view.setUint32(0, 7680);
+    view.setUint32(4, 4321);
+    expect(parseVideoUploadTarget(bytes)).toBeUndefined();
+    expect(H265Encoder.configuration("h264", 7680, 4320, 30).codec).toBe("avc1.42E03E");
+    expect(H265Encoder.configuration("hevc", 7680, 4320, 30).codec).toBe("hev1.1.6.L186.B0");
+  });
   it("validates the wire target and tags raw and encoded frames with its generation", () => {
     const bytes = new Uint8Array(16);
     const view = new DataView(bytes.buffer);

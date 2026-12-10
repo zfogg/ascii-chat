@@ -9,6 +9,7 @@
  */
 
 #include "client_bytes.h"
+#include <ascii-chat/network/packet/parsing.h>
 #include <emscripten/bind.h>
 extern "C" {
 #include "../client.h"
@@ -23,8 +24,8 @@ static ClientFrameResult validate_frame(ClientBytes encoded, unsigned width,
   const size_t input_size = encoded["length"].as<size_t>();
   const size_t metadata_size = contract["length"].as<size_t>();
   const bool compressed = (flags & 2) != 0;
-  if (!input_size || input_size > 16 * 1024 * 1024 || !original_size ||
-      original_size > 16 * 1024 * 1024 || metadata_size > 275 ||
+  if (!input_size || input_size > PACKET_MAX_ASCII_FRAME_SIZE || !original_size ||
+      original_size > PACKET_MAX_ASCII_FRAME_SIZE || metadata_size > 275 ||
       (!compressed && input_size != original_size)) {
     emscripten::val result = emscripten::val::object();
     result.set("code", static_cast<int>(SET_ERRNO(
