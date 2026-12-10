@@ -3,6 +3,7 @@ set -euo pipefail
 umask 077
 
 bundle=$1
+local_image=${2:-false}
 cd /opt
 install -d -m 0755 acds
 cd acds
@@ -22,13 +23,16 @@ if [[ -d $bundle/inputs ]]; then
         printf '\n' >>"credentials/identity/$input"
     fi
   done
-  for input in turn-secret turn-username turn-password key-password; do
+  for input in turn-secret turn-username turn-password turn-note key-password; do
     if [[ -f $bundle/inputs/$input ]]; then
       install -m 0600 "$bundle/inputs/$input" "credentials/$input"
     fi
   done
-  if [[ -f $bundle/inputs/turn-username ]]; then
+  if [[ -f $bundle/inputs/turn-username || -f $bundle/inputs/turn-note ]]; then
     rm -f -- credentials/turn-secret
+  fi
+  if [[ -f $bundle/inputs/turn-username ]]; then
+    rm -f -- credentials/turn-note
   fi
 fi
 
@@ -53,6 +57,34 @@ if [[ -s credentials/turn-secret ]]; then
   [[ $turn_secret != *[[:space:]]* ]] || { echo 'TURN shared secret cannot contain whitespace' >&2; exit 1; }
   printf '%s\n' 'use-auth-secret' "static-auth-secret=$turn_secret" > credentials/turn-auth.conf
   printf 'ASCII_CHAT_TURN_SECRET=%s\n' "$turn_secret" > credentials/turn.env
+elif [[ -s credentials/turn-note ]]; then
+  # The production note lists Username and Password pairs in order.
+  # coturn accepts every pair. ACDS advertises the first pair in ICE config.
+  awk '
+    { sub(/\r$/, "") }
+    /^[[:space:]]*Username[[:space:]]*[:=]/ {
+      if (user != "") exit 1
+      sub(/^[^:=]*[:=][[:space:]]*/, "")
+      if ($0 == "" || $0 ~ /[[:space:]:]/ || seen[$0]++) exit 1
+      user = $0
+    }
+    /^[[:space:]]*Password[[:space:]]*[:=]/ {
+      sub(/^[^:=]*[:=][[:space:]]*/, "")
+      if (user == "" || $0 == "" || $0 ~ /[[:space:]]/) exit 1
+      print "user=" user ":" $0
+      user = ""
+      ++pairs
+    }
+    END { if (!pairs || user != "") exit 1 }
+  ' credentials/turn-note > credentials/turn-users.conf || {
+    echo 'Invalid username/password pairs in the TURN note' >&2
+    exit 1
+  }
+  { printf '%s\n' 'lt-cred-mech'; cat credentials/turn-users.conf; } > credentials/turn-auth.conf
+  IFS= read -r pair < credentials/turn-users.conf
+  pair=${pair#user=}
+  printf 'ASCII_CHAT_TURN_USERNAME=%s\nASCII_CHAT_TURN_CREDENTIAL=%s\n' \
+    "${pair%%:*}" "${pair#*:}" > credentials/turn.env
 else
   turn_user=$(secret_line credentials/turn-username)
   turn_pass=$(secret_line credentials/turn-password)
@@ -87,7 +119,12 @@ RING_SOURCE_SHA=$(sha256sum ring.py | cut -d ' ' -f 1)
 install -m 0644 "$bundle/compose.production.yml" compose.next.yml
 next=(docker compose -f compose.next.yml)
 "${next[@]}" config --quiet
-"${next[@]}" pull
+if "$local_image"; then
+  docker image inspect "${ACDS_IMAGE:-ghcr.io/zfogg/ascii-chat:latest}" >/dev/null
+  "${next[@]}" pull coturn public-https ring
+else
+  "${next[@]}" pull
+fi
 
 if [[ -f state/acds.db && $(head -c 15 state/acds.db) == 'SQLite format 3' ]]; then
   docker compose -f compose.yml stop discovery
@@ -95,7 +132,7 @@ if [[ -f state/acds.db && $(head -c 15 state/acds.db) == 'SQLite format 3' ]]; t
   for database_file in state/acds.db state/acds.db-wal state/acds.db-shm; do
     [[ ! -f $database_file ]] || cp -p "$database_file" "$backup/"
   done
-  if ! "${next[@]}" run --rm --no-deps discovery discovery-service \
+  if ! "${next[@]}" run --pull never --rm --no-deps discovery discovery-service \
       --database /home/ascii/acds-state/acds.db \
       --database-password-file /home/ascii/acds-identity/database-password --database-migrate; then
     echo "Database migration failed. Plaintext backup: $backup" >&2
@@ -109,4 +146,4 @@ if [[ -f compose.yml ]]; then
   cp -p compose.yml compose.previous.yml
 fi
 mv -f compose.next.yml compose.yml
-docker compose -f compose.yml up --detach --wait
+docker compose -f compose.yml up --pull never --detach --wait

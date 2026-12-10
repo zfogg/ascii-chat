@@ -1,7 +1,7 @@
 name: acds
 services:
   discovery:
-    image: ${ACDS_IMAGE:-ghcr.io/zfogg/ascii-chat@sha256:0ef5249574c63b7c2b75daf8f8e4e84191375a1ed3ed460dd9720ca6e8e8f230}
+    image: ${ACDS_IMAGE:-ghcr.io/zfogg/ascii-chat:latest}
     entrypoint: [/usr/local/bin/ascii-chat]
     command:
       [

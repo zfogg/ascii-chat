@@ -3,26 +3,34 @@
 `./install.sh` deploys the production Compose stack to `3pee` over SSH. Use
 `--host SSH_HOST` for another target. The installer expects Docker Compose,
 passwordless sudo for the SSH account, and public IPv4 and IPv6 on the host.
+The stack pulls `ghcr.io/zfogg/ascii-chat:latest` by default. If you built that
+tag on `3pee`, pass `--local-image` to use it for this deployment.
 
 ## Credentials
 
-Use `./install.sh --1password` with a signed-in `op` CLI. Point the following
-environment variables at the fields or attachments in the `ascii-chat` vault:
+Use `./install.sh --1password` with a signed-in `op` CLI. It reads the following
+entries from the `ascii-chat` vault by default.
 
-- `ACDS_OP_SSH_REF` for the production Ed25519 OpenSSH private key
-- `ACDS_OP_GPG_REF` for the production GPG private key
-- `ACDS_OP_SQLITE_REF` for the encrypted SQLite password
-- `ACDS_OP_KEY_PASSWORD_REF` if the selected private key has a passphrase
-- `ACDS_OP_TURN_SECRET_REF` for TURN REST authentication, or the pair
-  `ACDS_OP_TURN_USERNAME_REF` and `ACDS_OP_TURN_PASSWORD_REF`
+- `discovery.ascii-chat.com Master Key SSH and GPG Keys` attachments
+  `add more/acds_identity` and `add more/acds_identity.sec.gpg`
+- `ACDS Master SQLite Database Password` field `password`
+- `ascii-chat production TURN credentials` field `notesPlain`
 
-Each value is an `op://ascii-chat/ITEM/FIELD` reference. The installer sends
+Override individual references with `ACDS_OP_SSH_REF`, `ACDS_OP_GPG_REF`,
+`ACDS_OP_SQLITE_REF`, or `ACDS_OP_TURN_NOTE_REF`. Set `ACDS_OP_KEY_PASSWORD_REF`
+if the selected identity has a passphrase. For other TURN credential layouts,
+use `ACDS_OP_TURN_SECRET_REF` for REST authentication or set both
+`ACDS_OP_TURN_USERNAME_REF` and `ACDS_OP_TURN_PASSWORD_REF`.
+
+Each override takes an `op://ascii-chat/ITEM/FIELD` reference. The installer sends
 the resolved values to the host over SSH and keeps them outside the checkout
 and Docker image. To deploy without `op`, provision
 `/opt/acds/credentials/identity/{ssh-key,gpg-key,database-password}` with
-owner and group 1001 and mode 0600, plus either `credentials/turn-secret`
-or `credentials/{turn-username,turn-password}` with root ownership and
-mode 0600. The identity mount holds both key formats. ACDS uses one Ed25519
+owner and group 1001 and mode 0600. Provision `credentials/turn-note` with
+the ordered `Username:` and `Password:` pairs, `credentials/turn-secret`, or
+`credentials/{turn-username,turn-password}` with root ownership and mode 0600.
+Coturn accepts every pair from the note and ACDS advertises the first pair.
+The identity mount holds both key formats. ACDS uses one Ed25519
 identity per process and selects the SSH key by default. The Compose setting
 `ACDS_IDENTITY_FILE=gpg-key` selects the GPG identity for deployments that use it.
 
