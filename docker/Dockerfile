@@ -17,8 +17,10 @@ ENV RUSTUP_HOME=/opt/raplace-rustup
 ENV PATH="/opt/raplace-rust/bin:${PATH}"
 
 # Existing dependency images may predate the required ICU hostname support.
-RUN apt-get update && apt-get install -y --no-install-recommends libicu-dev libfftw3-dev && \
+RUN apt-get update && apt-get install -y --no-install-recommends libicu-dev libfftw3-dev libbz2-dev && \
     rm -rf /var/lib/apt/lists/*
+
+RUN printf 'Name: bzip2\nDescription: bzip2 compression\nVersion: 1.0.8\nLibs: -lbz2\n' > /usr/lib/x86_64-linux-gnu/pkgconfig/bzip2.pc
 
 # Ensure we have the environment set (inherited from deps image)
 ENV SOURCE_COMMIT="docker-build"
