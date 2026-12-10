@@ -117,7 +117,7 @@ for ($index = 0; $index -lt $args.Count; $index++) {
 $Ports = @(
     'abseil', 'ffmpeg', 'fftw3', 'fontconfig', 'freetype', 'icu', 'libdatachannel',
     'libsodium', 'libuv', 'libwebsockets', 'mimalloc', 'miniupnpc', 'openssl', 'opus',
-    'pcre2', 'portaudio', 'sqlite3', 'yyjson', 'zstd'
+    'pcre2', 'portaudio', 'yyjson', 'zstd'
 )
 $Tools = @('cmake', 'dprint', 'go', 'llvm', 'llvm-dev', 'meson', 'mingw', 'ninja', 'python', 'sccache', 'uv', 'vite-plus', 'yt-dlp')
 $SupportedPackages = $Tools + $Ports

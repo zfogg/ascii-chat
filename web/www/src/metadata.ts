@@ -60,7 +60,7 @@ export const pageMetadata = {
   crypto: {
     title: "Cryptography & Security - Docs - ascii-chat",
     description:
-      "End-to-end encryption in ascii-chat: X25519, XSalsa20-Poly1305, SSH key authentication, TOFU, and security best practices.",
+      "End-to-end encryption in ascii-chat: X25519, XChaCha20-Poly1305, SSH key authentication, TOFU, and security best practices.",
   },
   man1: {
     title: "ascii-chat(1) - ascii-chat Manual",

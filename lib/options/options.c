@@ -74,6 +74,7 @@
 #include <options/parsers.h>
 #include <options/rcu.h> // RCU-based thread-safe options
 #include <options/registry/core.h>
+#include <options/registry/database.h>
 #include <options/registry/mode_defaults.h> // Mode-aware defaults
 #include <options/registry/registry.h>
 #include <options/validation.h>
@@ -177,7 +178,8 @@ yyjson_mut_val *options_json_schema_for_option(yyjson_mut_doc *document,
     return NULL;
   }
   const registry_entry_t *entry = registry_find_entry_by_name(name);
-  if (!entry || entry->type == OPTION_TYPE_ACTION) {
+  if (!entry || entry->type == OPTION_TYPE_ACTION ||
+      options_database_cli_only(name)) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Unknown value option: %s", name);
     return NULL;
   }
@@ -219,7 +221,8 @@ asciichat_error_t options_json_parse_value(const char *name, yyjson_val *value,
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing JSON option argument");
   *omitted = false;
   const registry_entry_t *entry = registry_find_entry_by_name(name);
-  if (!entry || entry->type == OPTION_TYPE_ACTION || entry->owns_memory)
+  if (!entry || entry->type == OPTION_TYPE_ACTION || entry->owns_memory ||
+      options_database_cli_only(name))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Unsupported value option: %s", name);
   asciichat_error_t error = options_json_validate_value(entry, value);
   if (error != ASCIICHAT_OK)
@@ -1507,8 +1510,13 @@ static asciichat_error_t load_options_config(options_t *opts,
   return ASCIICHAT_OK;
 }
 
+static const char database_password_conflict[] =
+    "--database-password conflicts with --database-password-file";
+
 static bool add_ascii_chat_dependencies(flags_schema_builder_t *builder) {
   static const flags_dependency_t dependencies[] = {
+      {"database-password", "database-password-file",
+       FLAGS_DEPENDENCY_CONFLICTS, database_password_conflict},
       {"url", "file", FLAGS_DEPENDENCY_CONFLICTS,
        "Option --url cannot be used with --file"},
       {"url", "loop", FLAGS_DEPENDENCY_CONFLICTS,
@@ -1763,10 +1771,18 @@ static asciichat_error_t parse_mode_options(options_t *opts,
     SAFE_FREE(error_message);
     parsed.positional_argc = 0;
   }
-  asciichat_error_t result =
-      flags_validate(flags_context)
-          ? validate_explicit_options(flags_context, opts)
-          : SET_ERRNO(ERROR_USAGE, "Options violate a libflags dependency");
+  asciichat_error_t result;
+  if (flags_validate(flags_context)) {
+    result = validate_explicit_options(flags_context, opts);
+  } else {
+    const bool password_conflict =
+        flags_was_explicitly_set(flags_context, "database-password") &&
+        flags_was_explicitly_set(flags_context, "database-password-file");
+    result =
+        SET_ERRNO(ERROR_USAGE, "%s",
+                  password_conflict ? database_password_conflict
+                                    : "Options violate a libflags dependency");
+  }
   if (result == ASCIICHAT_OK && !flags_explicit_state_merge(flags_context))
     result = SET_ERRNO(ERROR_MEMORY, "Failed to record explicit option state");
   if (result == ASCIICHAT_OK)

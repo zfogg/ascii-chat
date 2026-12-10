@@ -15,7 +15,7 @@
 #define CRYPTO_HTTPS_KEYS_KEY_IDS_COUNT 16
 #define CRYPTO_HTTPS_KEYS_LIST_OUTPUT_BUFFER_SIZE 4096
 
-#include "gpg/rnp_backend.h"
+#include "gpg/rnp.h"
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/https_keys.h>

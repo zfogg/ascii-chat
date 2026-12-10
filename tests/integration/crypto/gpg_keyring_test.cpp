@@ -1,3 +1,8 @@
+#ifndef _WIN32
+#include <sys/un.h>
+#include <unistd.h>
+#endif
+
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/crypto/ed25519.h>
 #include <ascii-chat/crypto/gpg/agent.h>
@@ -35,9 +40,7 @@
 #endif
 
 namespace {
-const auto fixture_root =
-    std::filesystem::path(__FILE__).parent_path().parent_path().parent_path() /
-    "fixtures" / "openpgp";
+const std::filesystem::path fixture_root = ASCIICHAT_OPENPGP_FIXTURES;
 constexpr char fingerprint[] = "55D56ACA2AD602CE9F8E7BBD4C8EB0BC2A0E8DC4";
 constexpr char other[] = "435C0BC369DE19C45CCAC4CCFE53509156A84F8B";
 constexpr char password[] = "ascii-chat-fixture";
@@ -387,6 +390,8 @@ TEST_CASE_METHOD(NoGpg, "OpenPGP binary exports and keyboxd work without gpg",
                  "[gpg_keyring][integration]") {
   const auto keybox = (fixture_root / "keyboxd").string();
   home.set(keybox.c_str());
+  const char *database_fixture = "keyboxd/public-keys.d/pubring.db";
+  const auto database_before = read_fixture(database_fixture);
   const auto public_packet = read_fixture("public.pgp");
   const auto secret_packet = read_fixture("secret.pgp");
   const auto signature = read_fixture("message.sig");
@@ -406,6 +411,7 @@ TEST_CASE_METHOD(NoGpg, "OpenPGP binary exports and keyboxd work without gpg",
               secret_packet.size(), secret_public.data(),
               seed.data()) == ASCIICHAT_OK);
   CHECK(secret_public == public_key);
+  CHECK(read_fixture(database_fixture) == database_before);
   sodium_memzero(seed.data(), seed.size());
   CHECK(gpg_verify_signature_with_binary(
             reinterpret_cast<const uint8_t *>(signature.data()),

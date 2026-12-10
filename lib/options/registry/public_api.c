@@ -16,6 +16,7 @@
  * @{
  */
 
+#include "database.h"
 #include <ascii-chat/options/help.inc>
 #include <ascii-chat/options/registry/common.h>
 #include <errno.h>
@@ -257,7 +258,7 @@ static asciichat_error_t registry_add_flag(flags_schema_builder_t *builder,
   if (entry->group && strcmp(entry->group, "OTEL") == 0 &&
       strncmp(config_field, "otel-", 5) == 0)
     config_field += 5;
-  if (!is_seed && entry->group &&
+  if (!is_seed && !options_database_cli_only(entry->long_name) && entry->group &&
       flags_config_make_toml_key(entry->group, config_field, config_key,
                                  sizeof(config_key)))
     option.config_key = config_key;

@@ -295,8 +295,8 @@ summary = {
     "lib/tui/session.c": "Nonblocking C UI state and rendering driven by host ticks and input.",
     "src/web/bindings/session_ui.cpp": "Binds owned C UI sessions, string inputs, and rendered frame output to JavaScript.",
     "web/web/src/pages/Mirror.tsx": "Composes browser media sources, WASM initialization, settings, the frame loop, and AsciiRenderer.",
-    "web/packages/ascii-chat/src/hooks/useMirrorRenderLoop.ts": "Schedules browser frame conversion and forwards output to the renderer.",
-    "web/web/src/network/ClientConnection.ts": "Browser connection state and transport integration with the C/WASM client.",
+    "web/packages/ascii-chat/src/video/useMirrorRenderLoop.ts": "Schedules browser frame conversion and forwards output to the renderer.",
+    "web/packages/ascii-chat/src/network/ClientConnection.ts": "Browser connection state and transport integration with the C/WASM client.",
     "web/packages/ascii-chat/src/wasm/mirror.ts": "TypeScript interface and memory marshalling for the mirror WASM module.",
 }
 for n in nodes:

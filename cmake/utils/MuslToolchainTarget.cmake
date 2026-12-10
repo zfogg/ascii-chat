@@ -24,10 +24,10 @@ if(NOT TARGET asciichat-musl-toolchain)
   target_link_options(
     asciichat-musl-toolchain
     INTERFACE
-      "-fuse-ld=lld"
       "-static-pie"
       "-nostdlib"
-      "-nostdlib++"
+      "$<$<NOT:$<CXX_COMPILER_ID:GNU>>:-nostdlib++>"
+      "$<$<CXX_COMPILER_ID:GNU>:-L${MUSL_GCC_RUNTIME_DIR}>"
       "-L${MUSL_LIBDIR}"
       "${MUSL_LIBDIR}/rcrt1.o"
       "${MUSL_LIBDIR}/crti.o")

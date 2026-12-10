@@ -188,6 +188,8 @@ for (
         String(base),
         "--websocket-port",
         String(base + 1),
+        "--database-password",
+        "FixtureOnly!7ChaCha",
         "--database",
         path.join(directory, `${label}-${Date.now()}.db`),
         "--status-screen=false",

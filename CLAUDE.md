@@ -24,7 +24,7 @@ The major changes visible in the last six months are:
   authenticated application-key epochs while media is live. Discovery and
   direct transport code must use the shared authenticated-record and rekey
   abstractions.
-- The wire compatibility marker is currently protocol `2.3.0`. Change the
+- The wire compatibility marker is currently protocol `3.0.0`. Change the
   protocol constants deliberately and update the compatibility tests and
   release annotation when changing packet layouts, negotiation, or encoded
   media contracts.
@@ -778,7 +778,7 @@ Stream URLs extracted by yt-dlp are cached for 30 seconds to avoid repeated subp
 ascii-chat uses libsodium for E2E encryption by default:
 
 - **X25519** - Key exchange
-- **XSalsa20-Poly1305** - AEAD cipher
+- **XChaCha20-Poly1305** - ACIP v3 authenticated packet records
 - **Ed25519** - SSH key signatures
 
 ### Authentication Modes
@@ -821,7 +821,7 @@ The Discovery Service enables automatic session discovery and connection:
 
 ```bash
 # Start discovery server
-./build/bin/ascii-chat discovery-service --port 27225 --database ./acds.db
+./build/bin/ascii-chat discovery-service --port 27225 --database ./acds.db --database-password-file /run/credentials/acds-db
 
 # Register with ACDS (server mode)
 ./build/bin/ascii-chat server --discovery-service --discovery-service-port 27225

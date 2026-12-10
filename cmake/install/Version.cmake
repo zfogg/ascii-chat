@@ -188,7 +188,7 @@ macro(library_version_detect)
   endif()
 
   if(NOT ASCIICHAT_LIB_VERSION)
-    set(ASCIICHAT_LIB_VERSION "0.4.0")
+    set(ASCIICHAT_LIB_VERSION "0.5.0")
     set(_LIB_VERSION_TYPE "fallback")
   endif()
 

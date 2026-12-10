@@ -28,7 +28,7 @@ def G(id, title, group, scope, question, goal, outcome, diagnostic, chapters, re
 S = "src/common/session/"
 W = "web/web/src/"
 B = "web/packages/ascii-chat/src/"
-N = W + "network/"
+N = B + "network/"
 L = "lib/"
 GUIDES = [
     G(
@@ -158,11 +158,11 @@ GUIDES = [
                 "Cross into C",
                 "Browser scheduling calls exported C functions instead of entering a native blocking loop.",
                 P(
-                    B + "hooks/useMirrorRenderLoop.ts",
+                    B + "video/useMirrorRenderLoop.ts",
                     "useMirrorRenderLoop",
                     "Schedule conversion",
                     "The loop checks dimensions/readiness and obtains frames at browser media cadence.",
-                    B + "hooks/videoFrameClock.ts",
+                    B + "video/videoFrameClock.ts",
                 ),
                 P(
                     B + "wasm/mirror.ts",

@@ -537,6 +537,7 @@ add_executable(
   ${LIB_SRC_MIRROR_ONLY}
   ${WEB_SRC_FACE_FOLLOW})
 ascii_chat_add_face_detector(mirror-web)
+target_compile_features(mirror-web PRIVATE cxx_std_17)
 
 # Apply EMSCRIPTEN_BUILD and mode-specific define
 target_compile_definitions(mirror-web PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)
@@ -609,6 +610,7 @@ add_executable(
   ${LIB_SRC_CLIENT_NETWORK}
   ${WEB_SRC_FACE_FOLLOW})
 ascii_chat_add_face_detector(client-web)
+target_compile_features(client-web PRIVATE cxx_std_17)
 
 # Apply EMSCRIPTEN_BUILD and mode-specific define
 target_compile_definitions(client-web PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)
@@ -737,6 +739,7 @@ target_link_options(
 # client.
 add_executable(crypto-web ${CMAKE_CURRENT_SOURCE_DIR}/bindings/key_parser.cpp
                ${LIB_ROOT}/network/browser/client.c ${LIB_SRC_CLIENT_CRYPTO})
+target_compile_features(crypto-web PRIVATE cxx_std_17)
 target_compile_definitions(crypto-web PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)
 target_compile_options(crypto-web PRIVATE -pthread -msimd128 -sUSE_FREETYPE=1)
 target_link_libraries(
@@ -839,6 +842,7 @@ add_executable(
   ${CMAKE_CURRENT_SOURCE_DIR}/bindings/terminal_renderer.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/bindings/test_pattern.cpp
   ${LIB_SRC_MIRROR_ONLY})
+target_compile_features(renderer-web PRIVATE cxx_std_17)
 target_compile_definitions(
   renderer-web
   PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)

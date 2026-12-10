@@ -167,10 +167,10 @@ dependencies:
     target: asciichat-portaudio
     host: false
     musl: true
-  - name: sqlite3
-    source: https://www.sqlite.org
-    version: project-pinned
-    cache: build/sqlite3
+  - name: sqlite3mc
+    source: https://github.com/utelle/SQLite3MultipleCiphers
+    version: 2.7.1
+    cache: sqlite3mc/sqlite3mc-2.7.1-sqlite-3.54.1-amalgamation
     target: asciichat-sqlite3
     host: false
     musl: true

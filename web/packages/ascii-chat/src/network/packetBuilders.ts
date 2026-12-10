@@ -1,4 +1,4 @@
-import { AUDIO_CODEC_CAP_ALL, colorFilterValues, paletteTypes, VIDEO_CODEC_CAP_RGBA } from "../options";
+import { AUDIO_CODEC_CAP_ALL, colorFilterValues, paletteTypes, VIDEO_CODEC_CAP_RGBA } from "../options.js";
 export {
   AUDIO_CAP_STEREO,
   AUDIO_CODEC_CAP_ALL,
@@ -7,7 +7,7 @@ export {
   VIDEO_CODEC_CAP_H264,
   VIDEO_CODEC_CAP_H265,
   VIDEO_CODEC_CAP_RGBA,
-} from "../options";
+} from "../options.js";
 
 export const CAPABILITIES_PACKET_SIZE = 168; // Includes codec capabilities (added 8 bytes)
 export const STREAM_TYPE_VIDEO = 0x01;

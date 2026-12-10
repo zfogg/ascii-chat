@@ -4,43 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>ascii-chat(1)</title>
   </head>
@@ -92,9 +64,9 @@
           >bind-address</i>] [<i>mode-options</i>]
         </p>
         <p class="Pp">
-          <b>ascii-chat mcp-server</b> [<b>--transport</b> <i>http|stdio</i>]
-          [<b>--server</b>] [<i>bind-address</i>] [<i>bind-address</i>] [<i
-          >mode-options</i>]
+          <b>ascii-chat mcp-server</b> [<b>--transport</b>
+          <i>http|stdio</i>] [<b>--server</b>] [<i>bind-address</i>] [<i
+          >bind-address</i>] [<i>mode-options</i>]
         </p>
         <p class="Pp"></p>
       </section>
@@ -158,9 +130,8 @@
           </dt>
           <dd>
             Exposes ASCII rendering as Model Context Protocol (MCP) tools over
-            stdio. Use
-            <b>--transport http</b> for Streamable HTTP at /mcp (default
-            127.0.0.1:27228). See MCP SERVER below.
+            stdio. Use <b>--transport http</b> for Streamable HTTP at /mcp
+            (default 127.0.0.1:27228). See MCP SERVER below.
             <p class="Pp"></p>
           </dd>
         </dl>
@@ -174,8 +145,7 @@
             <a class="permalink" href="#Local_stdio_(default)"
             >Local stdio (default)</a>
           </h2>
-          <pre>
-ascii-chat mcp-server --transport stdio
+          <pre>ascii-chat mcp-server --transport stdio
 </pre>
           <p class="Pp">
             Without <b>--transport http</b>, the MCP client launches this
@@ -187,10 +157,9 @@ ascii-chat mcp-server --transport stdio
             Start <b>ascii-chat mcp-server</b> from an MCP client for
             newline-delimited JSON-RPC over stdio. Protocol output uses stdout;
             diagnostics use stderr. The local tools are <b>render_file</b> (path
-            or base64 bytes), <b>render_url</b> (media URL),
-            <b>render_webcam</b> (camera device), and
-            <b>render_visualization</b> (waveform or fft with test, file, URL,
-            or microphone audio).
+            or base64 bytes), <b>render_url</b> (media URL), <b
+            >render_webcam</b> (camera device), and <b>render_visualization</b>
+            (waveform or fft with test, file, URL, or microphone audio).
           </p>
           <p class="Pp">
             <b>device_list</b> takes no arguments and lists video_devices and
@@ -198,7 +167,8 @@ ascii-chat mcp-server --transport stdio
             The result also contains default_video_device and
             default_audio_device (null when absent). The default webcam is index
             0; the default microphone is selected by the OS. Device enumeration
-            and webcam capture are hidden with <b>--server</b>.
+            and webcam capture are hidden with
+            <b>--server</b>.
           </p>
           <p class="Pp">
             <b>render_webcam</b> accepts video_device, audio_device, and volume.
@@ -211,8 +181,8 @@ ascii-chat mcp-server --transport stdio
           <p class="Pp">
             Tools accept an <b>options</b> object using CLI long names without
             leading dashes. Use <b>color-mode</b> for rendered color. Defaults
-            are 100 by 40 characters, monochrome, and one snapshot. Use
-            <b>seek</b> for a media timestamp; <b>snapshot-delay</b> is capture
+            are 100 by 40 characters, monochrome, and one snapshot. Use <b
+            >seek</b> for a media timestamp; <b>snapshot-delay</b> is capture
             duration after the first rendered frame. <b>timeout_ms</b> bounds
             each request (1000 to 60000; default 45000).
           </p>
@@ -220,10 +190,9 @@ ascii-chat mcp-server --transport stdio
             Local <b>output_path</b> saves an image or video selected by
             filename extension. Its parent directory must exist. Existing files
             and symlinks are never replaced. Set <b>render-font-size</b> (for
-            example 28) to enlarge images and videos; set
-            <b>snapshot-delay</b> above zero to record a clip. Results include
-            text and <b>structuredContent</b> with ascii, elapsed_ms, and
-            saved_files.
+            example 28) to enlarge images and videos; set <b>snapshot-delay</b>
+            above zero to record a clip. Results include text and <b
+            >structuredContent</b> with ascii, elapsed_ms, and saved_files.
           </p>
         </section>
         <section class="Ss">
@@ -265,13 +234,12 @@ ascii-chat mcp-server --transport stdio
             <a class="permalink" href="#Networked_Streamable_HTTP"
             >Networked Streamable HTTP</a>
           </h2>
-          <pre>
-ascii-chat mcp-server --transport http --address 127.0.0.1 --port 27228
+          <pre>ascii-chat mcp-server --transport http --address 127.0.0.1 --port 27228
 </pre>
           <p class="Pp">
             With <b>--transport http</b>, run the process independently and
-            configure the MCP client with the URL
-            <b>http://127.0.0.1:27228/mcp</b>
+            configure the MCP client with the URL <b
+            >http://127.0.0.1:27228/mcp</b>
             instead of a launch command. The default bind address is loopback;
             use
             <b>--address 0.0.0.0</b> to accept remote connections and configure
@@ -289,8 +257,7 @@ ascii-chat mcp-server --transport http --address 127.0.0.1 --port 27228
             authentication and rate limits as appropriate.
           </p>
           <p class="Pp"></p>
-          <pre>
-ascii-chat --log-level debug mcp-server --transport http --status-screen
+          <pre>ascii-chat --log-level debug mcp-server --transport http --status-screen
 </pre>
           <p class="Pp">
             HTTP status supports the usual log viewer, error stacks, error
@@ -300,10 +267,10 @@ ascii-chat --log-level debug mcp-server --transport http --status-screen
             request context across worker threads. Test processes never export
             telemetry. MCP counters and durations use the shared stats scope and
             canonical telemetry metrics. Press = in HTTP mode for live
-            statistics, or use <b>--stats-interval 1</b> with either transport
-            for stderr summaries. Stdio reserves stdin for MCP and does not read
-            terminal shortcuts. Full setup and tool examples:
-            https://ascii-chat.com/docs/mcp
+            statistics, or use <b>--stats-interval 1</b>
+            with either transport for stderr summaries. Stdio reserves stdin for
+            MCP and does not read terminal shortcuts. Full setup and tool
+            examples: https://ascii-chat.com/docs/mcp
           </p>
           <p class="Pp"></p>
         </section>
@@ -328,8 +295,7 @@ ascii-chat --log-level debug mcp-server --transport http --status-screen
             filter:
           </p>
           <p class="Pp"></p>
-          <pre>
-ascii-chat mirror --matrix
+          <pre>ascii-chat mirror --matrix
 ascii-chat mirror --matrix --color-filter green
 </pre>
         </section>
@@ -351,16 +317,14 @@ ascii-chat mirror --matrix --color-filter green
             visualization:
           </p>
           <p class="Pp"></p>
-          <pre>
-ascii-chat mirror --file music.mp4 --audio-source media --waveform
+          <pre>ascii-chat mirror --file music.mp4 --audio-source media --waveform
 ascii-chat mirror --file music.mp4 --audio-source media --fft
 </pre>
           <p class="Pp">
             To inspect received audio during a call, use either visualization:
           </p>
           <p class="Pp"></p>
-          <pre>
-ascii-chat client --audio-source call --waveform
+          <pre>ascii-chat client --audio-source call --waveform
 ascii-chat client --audio-source call --fft
 </pre>
           <p class="Pp">
@@ -372,8 +336,7 @@ ascii-chat client --audio-source call --fft
             <b>all</b>:
           </p>
           <p class="Pp"></p>
-          <pre>
-ascii-chat client --file music.mp4 --audio-capture-source both --waveform
+          <pre>ascii-chat client --file music.mp4 --audio-capture-source both --waveform
 </pre>
           <p class="Pp"></p>
         </section>
@@ -396,12 +359,11 @@ ascii-chat client --file music.mp4 --audio-capture-source both --waveform
         <div class="Bd-indent">
           <b>Examples:</b>
           <div class="Bd-indent">
-            <pre>
-(empty/unset) start new session. generates a session string to give someone to connect to you.
-lawful-fame-constantine
-healthy-whistle-chef
-auld-far-journey
-earlier-crime-operator</pre>
+            <pre>(empty/unset) start new session. generates a session string to give someone to connect to you.
+crucial-least-boulevard
+collateral-kitten-fancy
+caucasian-excuse-competitor
+choice-portico-psychologist</pre>
           </div>
         </div>
         <dl class="Bl-tag">
@@ -416,8 +378,7 @@ earlier-crime-operator</pre>
         <div class="Bd-indent">
           <b>Examples:</b>
           <div class="Bd-indent">
-            <pre>
-localhost
+            <pre>localhost
 ascii-chat.com
 0.0.0.0
 ::
@@ -436,8 +397,7 @@ ascii-chat.com
         <div class="Bd-indent">
           <b>Examples:</b>
           <div class="Bd-indent">
-            <pre>
-localhost
+            <pre>localhost
 ascii-chat.com
 0.0.0.0
 ::
@@ -461,8 +421,7 @@ wss://secure.example.com:443</pre>
         <div class="Bd-indent">
           <b>Examples:</b>
           <div class="Bd-indent">
-            <pre>
-/path/to/video.mp4
+            <pre>/path/to/video.mp4
 https://www.youtube.com/watch?v=dQw4w9WgXcQ
 https://example.com/stream.m3u8</pre>
           </div>
@@ -480,14 +439,8 @@ https://example.com/stream.m3u8</pre>
           <dd>Join an existing session</dd>
           <dt><b>ascii-chat &lt;mode&gt; [options...]</b></dt>
           <dd>Run in a specific mode</dd>
-          <dt>
-            <b>ascii-chat mcp-server [--transport http|stdio] [--server]
-              [bind-address] [bind-address] [mode-options...]</b>
-          </dt>
-          <dd>
-            MCP rendering tools (stdio locally, HTTP with --transport http,
-            default port 27228)
-          </dd>
+          <dt><b>ascii-chat client [address] [mode-options...]</b></dt>
+          <dd>Connect to server (defaults to localhost:27224)</dd>
           <dt>
             <b>ascii-chat server [bind-address] [bind-address]
               [mode-options...]</b>
@@ -496,8 +449,6 @@ https://example.com/stream.m3u8</pre>
             Start server (can specify 0-2 bind addresses, one IPv4 and the other
             IPv6)
           </dd>
-          <dt><b>ascii-chat client [address] [mode-options...]</b></dt>
-          <dd>Connect to server (defaults to localhost:27224)</dd>
           <dt><b>ascii-chat mirror [file|url] [mode-options...]</b></dt>
           <dd>View local webcam or media file or URL as ASCII art</dd>
           <dt>
@@ -507,6 +458,16 @@ https://example.com/stream.m3u8</pre>
           <dd>
             Start discovery service (can specify 0-2 bind addresses, one IPv4
             and the other IPv6)
+          </dd>
+          <dt><b>ascii-chat api-server [mode-options...]</b></dt>
+          <dd>Start the HTTP image-to-ASCII API</dd>
+          <dt>
+            <b>ascii-chat mcp-server [--transport http|stdio] [--server]
+              [bind-address] [bind-address] [mode-options...]</b>
+          </dt>
+          <dd>
+            MCP rendering tools (stdio locally, HTTP with --transport http,
+            default port 27228)
           </dd>
           <dt><b>ascii-chat [mode] --help</b></dt>
           <dd>
@@ -531,37 +492,37 @@ https://example.com/stream.m3u8</pre>
             <a class="permalink" href="#ascii-chat"><b>ascii-chat</b></a>
           </dt>
           <dd>Start new session (share the session string)</dd>
-          <dt><b>ascii-chat craggy-sheridan-seed</b></dt>
+          <dt><b>ascii-chat cheeky-serve-shot</b></dt>
           <dd>Join a session using the session string</dd>
-          <dt><b>ascii-chat flash-bathe-babe --file video.mp4</b></dt>
+          <dt><b>ascii-chat atomic-fuel-tractor --file video.mp4</b></dt>
           <dd>Join session and stream from local video file</dd>
           <dt>
-            <b>ascii-chat risky-cramp-munch --url
+            <b>ascii-chat difficult-weekly-hour --url
               'https://www.youtube.com/watch?v=dQw4w9WgXcQ'</b>
           </dt>
           <dd>Join session and stream from YouTube video</dd>
-          <dt><b>ascii-chat jolly-fella-artist -f -</b></dt>
+          <dt><b>ascii-chat soggy-impossible-letter -f -</b></dt>
           <dd>Join session and stream media from stdin</dd>
           <dt>
-            <b>ascii-chat kinematic-honk-bypass --palette-chars '@%#*+=-:. '</b>
+            <b>ascii-chat straw-rooster-graphic --palette-chars '@%#*+=-:. '</b>
           </dt>
           <dd>Join session with custom ASCII palette characters</dd>
           <dt>
-            <b>ascii-chat perky-individual-amateur --discovery-service
-              --discovery-service-port 27225</b>
+            <b>ascii-chat reborn-citizen-faint --discovery-service
+              wss://discovery.ascii.chat</b>
           </dt>
           <dd>Join session via custom discovery server</dd>
           <dt><b>ascii-chat discovery-service</b></dt>
           <dd>Start on localhost (127.0.0.1 and ::1)</dd>
-          <dt><b>ascii-chat discovery-service 0.0.0.0</b></dt>
+          <dt><b>ascii-chat server 0.0.0.0</b></dt>
           <dd>Start on all IPv4 interfaces</dd>
-          <dt><b>ascii-chat discovery-service 0.0.0.0 ::</b></dt>
+          <dt><b>ascii-chat server 0.0.0.0 ::</b></dt>
           <dd>Start on all IPv4 and IPv6 interfaces (dual-stack)</dd>
           <dt><b>ascii-chat server --port 8080</b></dt>
           <dd>Start on custom port</dd>
           <dt><b>ascii-chat server --key ~/.ssh/id_ed25519 --discovery</b></dt>
           <dd>Start with identity key and discovery registration</dd>
-          <dt><b>ascii-chat mirror --url 'https://youtu.be/7ynHVGCehoM'</b></dt>
+          <dt><b>ascii-chat client --url 'https://youtu.be/7ynHVGCehoM'</b></dt>
           <dd>
             Stream from YouTube URL (also supports RTSP, HTTP, and HTTPS URLs)
           </dd>
@@ -569,9 +530,9 @@ https://example.com/stream.m3u8</pre>
           <dd>Stream Ludwig from videogames on Twitch</dd>
           <dt><b>ascii-chat mirror -f video.mp4</b></dt>
           <dd>Stream from local video file</dd>
-          <dt><b>ascii-chat client --palette-chars '@%#*+=-:. '</b></dt>
+          <dt><b>ascii-chat mirror --palette-chars '@%#*+=-:. '</b></dt>
           <dd>Custom palette characters to use. UTF-8 is allowed.</dd>
-          <dt><b>ascii-chat client --snapshot</b></dt>
+          <dt><b>ascii-chat mirror --snapshot</b></dt>
           <dd>
             Print ascii art for --snapshot-delay's value of seconds then print
             the last frame and exit. In snapshot mode, --width, --height, and
@@ -636,1437 +597,25 @@ https://example.com/stream.m3u8</pre>
         <h1 class="Sh" id="OPTIONS">
           <a class="permalink" href="#OPTIONS">OPTIONS</a>
         </h1>
-        <p class="Pp">
-          Each option shows which modes it applies to with
-          <b>(modes: ...)</b> notation. Default values are shown with
-          <b>(default: ...).</b> See the <b>ENVIRONMENT</b> section for
-          environment variable equivalents.
-        </p>
-        <p class="Pp">
-          Configuration precedence (lowest to highest): <b>config.toml</b> (see
-          <b>ascii-chat</b>(5)) &lt; environment variables &lt;
-          <b>command-line flags.</b> Later values override earlier ones.
-        </p>
-        <p class="Pp">
-          Options marked <b>global</b> must be passed before any mode and apply
-          to all modes. Mode-specific options are passed after the mode name.
-        </p>
-        <p class="Pp">
-          The default mode (running <b>ascii-chat</b> with no mode) accepts both
-          global and default mode options with no mode specified.
-        </p>
-        <section class="Ss">
-          <h2 class="Ss" id="MCP"><a class="permalink" href="#MCP">MCP</a></h2>
-          <dl class="Bl-tag">
-            <dt>
-              <b>--server <i>BOOLEAN</i></b>
-            </dt>
-            <dd>
-              Restrict MCP capabilities for cloud deployment (no webcam or
-              caller-selected filesystem paths). (default: false) (modes:
-              mcp-server)
-            </dd>
-            <dt id="transport">
-              <a class="permalink" href="#transport"><b>--transport <i
-                  >STRING</i></b></a>
-            </dt>
-            <dd>
-              MCP transport: http or stdio (default). --server independently
-              restricts cloud capabilities. (default: stdio) (modes: mcp-server)
-            </dd>
-            <dt id="http-origin">
-              <a class="permalink" href="#http-origin"><b>--http-origin <i
-                  >STRING</i></b></a>
-            </dt>
-            <dd>
-              Allowed browser Origin for MCP HTTP requests. (default:
-              https://mcp.ascii-chat.com) (modes: mcp-server)
-            </dd>
-          </dl>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="GENERAL">
-            <a class="permalink" href="#GENERAL">GENERAL</a>
-          </h2>
-          <dl class="Bl-tag">
-            <dt id="h,">
-              <a class="permalink" href="#h,"><b>-h, --help</b></a>
-            </dt>
-            <dd>
-              Show this help message and exit. (modes: global, default, client,
-              server, mirror, discovery-service)
-            </dd>
-            <dt id="v,">
-              <a class="permalink" href="#v,"><b>-v, --version</b></a>
-            </dt>
-            <dd>Show version information and exit. (mode: global)</dd>
-            <dt id="splash-screen">
-              <a class="permalink" href="#splash-screen"><b>--splash-screen <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Enable or disable splash screen with ASCII art. Overrides
-              CLAUDECODE environment variable. (default: true) (modes: default,
-              client, mirror)
-            </dd>
-            <dt id="status-screen">
-              <a class="permalink" href="#status-screen"><b>--status-screen <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Enable or disable live status screen display. Overrides
-              non-interactive terminal checks. (default: true) (modes: server,
-              discovery-service, mcp-server)
-            </dd>
-            <dt id="keepawake">
-              <a class="permalink" href="#keepawake"><b>--keepawake <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Explicitly enable system sleep prevention (keepawake mode).
-              (default: false) (mode: global)
-            </dd>
-            <dt id="no-keepawake">
-              <a class="permalink" href="#no-keepawake"><b>--no-keepawake <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Disable system sleep prevention (allow OS to sleep). (default:
-              false) (mode: global)
-            </dd>
-            <dt id="check-update">
-              <a class="permalink" href="#check-update"><b
-                >--check-update</b></a>
-            </dt>
-            <dd>
-              Check for updates from GitHub releases and exit. (mode: global)
-            </dd>
-            <dt id="no-check-update">
-              <a class="permalink" href="#no-check-update"><b>--no-check-update
-                  <i>BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Disable automatic update checks at startup. (default: false)
-              (modes: global, client, server, mirror, discovery-service,
-              mcp-server)
-            </dd>
-          </dl>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="OTEL">
-            <a class="permalink" href="#OTEL">OTEL</a>
-          </h2>
-          <dl class="Bl-tag">
-            <dt id="otel-log-level">
-              <a class="permalink" href="#otel-log-level"><b>--otel-log-level <i
-                  >LEVEL</i></b></a>
-            </dt>
-            <dd>
-              Minimum exported log level: dev,debug,info,warn,error,fatal.
-              (default: info) (mode: global)
-            </dd>
-            <dt id="otel-endpoint">
-              <a class="permalink" href="#otel-endpoint"><b>--otel-endpoint <i
-                  >VALUE</i></b></a>
-            </dt>
-            <dd>
-              Collector base URL; enables telemetry. OTEL_EXPORTER_OTLP_PROTOCOL
-              selects http/protobuf or grpc. (default: http://127.0.0.1:24318)
-              (mode: global)
-            </dd>
-            <dt id="otel-ca-file">
-              <a class="permalink" href="#otel-ca-file"><b>--otel-ca-file <i
-                  >VALUE</i></b></a>
-            </dt>
-            <dd>
-              PEM CA bundle for HTTPS telemetry; replaces system roots. (mode:
-              global)
-            </dd>
-            <dt id="otel-enabled-telemetry">
-              <a class="permalink" href="#otel-enabled-telemetry"><b
-                >--otel-enabled-telemetry <i>VALUE</i></b></a>
-            </dt>
-            <dd>
-              Comma-separated traces,logs,metrics, or none. (default:
-              traces,logs,metrics) (mode: global)
-            </dd>
-            <dt id="otel-realtime-sample-rate">
-              <a class="permalink" href="#otel-realtime-sample-rate"><b
-                >--otel-realtime-sample-rate <i>VALUE</i></b></a>
-            </dt>
-            <dd>
-              Sampling probability for frame/audio/packet operations (0..1).
-              (default: 0.01) (mode: global)
-            </dd>
-            <dt id="otel-realtime-max-per-second">
-              <a class="permalink" href="#otel-realtime-max-per-second"><b
-                >--otel-realtime-max-per-second <i>VALUE</i></b></a>
-            </dt>
-            <dd>
-              Maximum sampled realtime root operations per process per second.
-              (default: 10) (mode: global)
-            </dd>
-            <dt id="otel-metrics-interval">
-              <a class="permalink" href="#otel-metrics-interval"><b
-                >--otel-metrics-interval <i>VALUE</i></b></a>
-            </dt>
-            <dd>
-              Metrics export interval in milliseconds. (default: 10000) (mode:
-              global)
-            </dd>
-            <dt id="otel-timeout">
-              <a class="permalink" href="#otel-timeout"><b>--otel-timeout <i
-                  >VALUE</i></b></a>
-            </dt>
-            <dd>
-              Export timeout in milliseconds; shutdown flush is capped at 400
-              ms. (default: 5000) (mode: global)
-            </dd>
-            <dt id="otel-queue-capacity">
-              <a class="permalink" href="#otel-queue-capacity"><b
-                >--otel-queue-capacity <i>VALUE</i></b></a>
-            </dt>
-            <dd>
-              Bounded exporter queue capacity (power of two). (default: 4096)
-              (mode: global)
-            </dd>
-          </dl>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="LOGGING">
-            <a class="permalink" href="#LOGGING">LOGGING</a>
-          </h2>
-          <dl class="Bl-tag">
-            <dt id="stats-interval">
-              <a class="permalink" href="#stats-interval"><b>--stats-interval <i
-                  >SECONDS</i></b></a>
-            </dt>
-            <dd>
-              Write plain statistics to stdout (stderr for MCP) every N seconds
-              (0 disables). Press = for live statistics. (default: 0) (modes:
-              server, discovery-service, mcp-server)
-            </dd>
-            <dt id="L,">
-              <a class="permalink" href="#L,"><b>-L, --log-file <i
-                  >FILE</i></b></a>
-            </dt>
-            <dd>
-              Set FILE as path for log file (default: current directory;
-              filenames: server.log, client.log, mirror.log, acds.log,
-              discovery.log). (modes: default, client, server, mirror,
-              discovery-service)
-            </dd>
-            <dt id="log-level">
-              <a class="permalink" href="#log-level"><b>--log-level <i
-                  >VALUE</i></b></a>
-            </dt>
-            <dd>
-              Set log level: dev, debug, info, warn, error, fatal. Logs at or
-              above this level are written. (mode: global)
-            </dd>
-            <dt id="V,">
-              <a class="permalink" href="#V,"><b>-V, --verbose <i
-                  >VALUE</i></b></a>
-            </dt>
-            <dd>
-              Increase log verbosity (stackable: -VV, -VVV). (mode: global)
-            </dd>
-            <dt id="q,">
-              <a class="permalink" href="#q,"><b>-q, --quiet <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Disable console logging (log to file only). (default: false)
-              (mode: global)
-            </dd>
-            <dt id="grep">
-              <a class="permalink" href="#grep"><b>--grep <i>PATTERN</i></b></a>
-            </dt>
-            <dd>
-              Filter console logs with perl compatible regular expressions or
-              fixed strings. Format 1: /pattern/flags (with flags). Format 2:
-              pattern (plain regex, no flags). Flags (format 1 only):
-              i(case-insensitive), m(multiline), s(dotall), x(extended),
-              g(global highlight), I(invert match), F(fixed string),
-              A&lt;n&gt;(n lines after), B&lt;n&gt;(n lines before),
-              C&lt;n&gt;(n lines of context). Multiple --grep allowed (OR).
-              (mode: global)
-            </dd>
-            <dt id="color-scheme">
-              <a class="permalink" href="#color-scheme"><b>--color-scheme <i
-                  >NAME</i></b></a>
-            </dt>
-            <dd>
-              Color scheme for logging output. Built-in schemes: pastel, nord,
-              solarized, dracula, gruvbox, monokai, base16-default. All schemes
-              with light variants auto-adapt to terminal background. (default:
-              pastel) (mode: global)
-            </dd>
-            <dt id="json">
-              <a class="permalink" href="#json"><b>--json <i>BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Enable JSON logging (machine-readable NDJSON format). Disabled by
-              default (text format). (default: false) (mode: global)
-            </dd>
-            <dt id="log-template">
-              <a class="permalink" href="#log-template"><b>--log-template <i
-                  >TEMPLATE</i></b></a>
-            </dt>
-            <dd>
-              Custom log format string. Format specifiers: %time(fmt) - time
-              with strftime format (see man 3 strftime); %level - log level
-              (DEV/DEBUG/INFO/WARN/ERROR/FATAL); %level_aligned - level padded
-              to 5 chars; %file - full file path; %file_relative - file path
-              relative to project root; %line - line number; %func - function
-              name; %tid - thread ID; %message - log message; %color(LEVEL,
-              text) - colorize text using LEVEL's color from current scheme.
-              Escape %% for literal %, \ for literal backslash. (mode: global)
-            </dd>
-            <dt id="log-format-console">
-              <a class="permalink" href="#log-format-console"><b
-                >--log-format-console <i>BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Apply custom log template (--log-template) only to console output
-              (file logs use default format). See --log-template for supported
-              format specifiers. (default: false) (mode: global)
-            </dd>
-          </dl>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="TERMINAL">
-            <a class="permalink" href="#TERMINAL">TERMINAL</a>
-          </h2>
-          <dl class="Bl-tag">
-            <dt id="x,">
-              <a class="permalink" href="#x,"><b>-x, --width <i
-                  >INTEGER</i></b></a>
-            </dt>
-            <dd>
-              Terminal width in characters. Can be controlled using $COLUMNS. By
-              default your terminal width is detected at runtime and this value
-              is updated automatically. (default: 110) (modes: default, client,
-              mirror)
-            </dd>
-            <dt id="y,">
-              <a class="permalink" href="#y,"><b>-y, --height <i
-                  >INTEGER</i></b></a>
-            </dt>
-            <dd>
-              Terminal height in characters. Can be controlled using $ROWS. By
-              default your terminal height is detected at runtime and this value
-              is updated automatically. (default: 70) (modes: default, client,
-              mirror)
-            </dd>
-            <dt id="color-mode">
-              <a class="permalink" href="#color-mode"><b>--color-mode <i
-                  >VALUE</i></b></a>
-            </dt>
-            <dd>
-              Terminal color level (auto, none, 16, 256, truecolor). This
-              controls what ANSI escape codes ascii-chat will use for console
-              logging and display output if color is enabled. Press 'c' during
-              rendering to cycle. See also --color. (modes: global, client,
-              server, mirror, discovery-service, mcp-server)
-            </dd>
-            <dt id="show-capabilities">
-              <a class="permalink" href="#show-capabilities"><b
-                >--show-capabilities</b></a>
-            </dt>
-            <dd>
-              Show detected terminal capabilities and exit (useful for debugging
-              and scripting). (mode: global)
-            </dd>
-            <dt id="utf8">
-              <a class="permalink" href="#utf8"><b>--utf8 <i>VALUE</i></b></a>
-            </dt>
-            <dd>
-              UTF-8 support setting: 'auto' (default, auto-detect), 'true'
-              (force UTF-8 on), or 'false' (force UTF-8 off). (modes: global,
-              client, server, mirror, discovery-service, mcp-server)
-            </dd>
-            <dt id="strip-ansi">
-              <a class="permalink" href="#strip-ansi"><b>--strip-ansi <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Strip ANSI escape sequences from output before printing. Useful
-              for scripting and debugging. (default: false) (modes: default,
-              client, mirror)
-            </dd>
-            <dt id="color">
-              <a class="permalink" href="#color"><b>--color <i>VALUE</i></b></a>
-            </dt>
-            <dd>
-              Color output setting: 'auto' (default, smart detection), 'true'
-              (force colors on), or 'false' (force colors off). (mode: global)
-            </dd>
-          </dl>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="CONFIGURATION">
-            <a class="permalink" href="#CONFIGURATION">CONFIGURATION</a>
-          </h2>
-          <dl class="Bl-tag">
-            <dt id="config">
-              <a class="permalink" href="#config"><b>--config <i
-                  >FILE</i></b></a>
-            </dt>
-            <dd>Load configuration from toml FILE. (mode: global)</dd>
-            <dt id="config-create">
-              <a class="permalink" href="#config-create"><b>--config-create <i
-                  >[FILE]</i></b></a>
-            </dt>
-            <dd>
-              Create default config file and write to FILE or stdout if not
-              specified. (mode: global)
-            </dd>
-            <dt id="completions">
-              <a class="permalink" href="#completions"><b>--completions <i>SHELL
-                    [FILE]</i></b></a>
-            </dt>
-            <dd>
-              Generate shell completions (bash, fish, zsh, powershell) and
-              output to stdout (or optional file path). (mode: global)
-            </dd>
-            <dt id="man-page-create">
-              <a class="permalink" href="#man-page-create"><b>--man-page-create
-                  <i>[FILE]</i></b></a>
-            </dt>
-            <dd>
-              Generate man page and write to FILE or stdout if not specified.
-              (mode: global)
-            </dd>
-          </dl>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="DISPLAY">
-            <a class="permalink" href="#DISPLAY">DISPLAY</a>
-          </h2>
-          <dl class="Bl-tag">
-            <dt id="zalgo">
-              <a class="permalink" href="#zalgo"><b>--zalgo <i>LEVEL</i></b></a>
-            </dt>
-            <dd>
-              Add combining marks at intensity 1-10 (default when enabled: 7).
-              Omit to disable. Terminal/text output only. (modes: default,
-              client, mirror)
-            </dd>
-            <dt id="waveform">
-              <a class="permalink" href="#waveform"><b>--waveform <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Replace the video image with a live waveform of the source
-              selected by --audio-source. (default: false) (modes: default,
-              client, mirror)
-            </dd>
-            <dt id="fft">
-              <a class="permalink" href="#fft"><b>--fft <i>BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Replace the video image with a live scrolling frequency display
-              for the source selected by --audio-source. (default: false)
-              (modes: default, client, mirror)
-            </dd>
-            <dt id="color-filter">
-              <a class="permalink" href="#color-filter"><b>--color-filter <i
-                  >VALUE</i></b></a>
-            </dt>
-            <dd>
-              Apply a monochromatic color tint to grayscale video. Values: none,
-              black, white, green, magenta, fuchsia, orange, teal, cyan, pink,
-              red, yellow, rainbow. Using --color-filter automatically sets
-              --color-mode to mono. (modes: default, client, mirror)
-            </dd>
-            <dt id="M,">
-              <a class="permalink" href="#M,"><b>-M, --render-mode <i
-                  >VALUE</i></b></a>
-            </dt>
-            <dd>
-              Render mode of text for your client to display. Values:
-              foreground, background, half-block. Press 'r' during rendering to
-              cycle. (modes: default, client, mirror)
-            </dd>
-            <dt id="P,">
-              <a class="permalink" href="#P,"><b>-P, --palette <i
-                  >VALUE</i></b></a>
-            </dt>
-            <dd>
-              Palette type with which to render images to text art. Values:
-              standard, blocks, digital, minimal, cool, custom. All but 'custom'
-              are built-in presets that all look different and nice. Try them
-              out. (modes: default, client, mirror)
-            </dd>
-            <dt id="C,">
-              <a class="permalink" href="#C,"><b>-C, --palette-chars <i
-                  >STRING</i></b></a>
-            </dt>
-            <dd>
-              Ordered sequence of characters from darkest to brightest to use
-              with custom palette (--palette=custom) for rendering images to
-              text art for your client. These characters only will be used to
-              create the rendered output. Can be UTF-8 content (see --utf8).
-              (modes: default, client, mirror)
-            </dd>
-            <dt id="renderer">
-              <a class="permalink" href="#renderer"><b>--renderer <i
-                  >luminance|glyph</i></b></a>
-            </dt>
-            <dd>
-              Character selection: luminance (default) or experimental glyph
-              matching. Glyph supports printable ASCII palettes; Unicode
-              palettes use luminance. (modes: default, client, mirror)
-            </dd>
-            <dt id="stabilize">
-              <a class="permalink" href="#stabilize"><b>--stabilize <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Reduce character and color flicker between video frames in all
-              render modes. (default: false) (modes: default, client, mirror)
-            </dd>
-            <dt id="stretch">
-              <a class="permalink" href="#stretch"><b>--stretch <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Allow aspect ratio distortion of image for rendering ascii output.
-              This can allow the rendered ascii to fill your terminal. (default:
-              false) (modes: default, client, mirror)
-            </dd>
-            <dt id="fps">
-              <a class="permalink" href="#fps"><b>--fps <i>INTEGER</i></b></a>
-            </dt>
-            <dd>
-              Target framerate for rendering (0 = auto, 1-144). (default: 0)
-              (modes: default, client, mirror)
-            </dd>
-            <dt id="fps-counter">
-              <a class="permalink" href="#fps-counter"><b>--fps-counter <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Show FPS counter overlay in top-right corner. Press '-' to toggle.
-              (default: false) (modes: default, client, mirror)
-            </dd>
-            <dt id="S,">
-              <a class="permalink" href="#S,"><b>-S, --snapshot <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Snapshot mode (one frame and exit). (default: false) (modes:
-              default, client, mirror)
-            </dd>
-            <dt id="D,">
-              <a class="permalink" href="#D,"><b>-D, --snapshot-delay <i
-                  >SECONDS</i></b></a>
-            </dt>
-            <dd>
-              Snapshot delay in seconds. The timer starts right before the
-              client-side program prints the first frame. --snapshot
-              --snapshot-delay=0 will print the first frame and exit. (default:
-              3.00) (modes: default, client, mirror)
-            </dd>
-            <dt id="matrix">
-              <a class="permalink" href="#matrix"><b>--matrix <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Enable Matrix-style digital rain effect. Works with --render-mode
-              truecolor|256 and --color-filter [color]. (default: false) (modes:
-              default, client, mirror)
-            </dd>
-            <dt id="face-follow">
-              <a class="permalink" href="#face-follow"><b>--face-follow <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Automatically zoom and pan to follow your face, with smooth
-              full-frame fallback. (default: false) (modes: default, client,
-              mirror)
-            </dd>
-            <dt id="flip-x">
-              <a class="permalink" href="#flip-x"><b>--flip-x <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Flip video horizontally (X-axis). Webcam defaults to mirrored;
-              media and audio animations do not. Explicit choices apply to all
-              sources until exit. (default: true) (modes: default, client,
-              mirror)
-            </dd>
-            <dt id="flip-y">
-              <a class="permalink" href="#flip-y"><b>--flip-y <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Flip video vertically (Y-axis). Works with webcam, files, and
-              streams. (default: false) (modes: default, client, mirror)
-            </dd>
-          </dl>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="WEBCAM">
-            <a class="permalink" href="#WEBCAM">WEBCAM</a>
-          </h2>
-          <dl class="Bl-tag">
-            <dt id="c,">
-              <a class="permalink" href="#c,"><b>-c, --webcam-index <i
-                  >INTEGER</i></b></a>
-            </dt>
-            <dd>
-              Webcam device index to use for video input. (default: 0) (modes:
-              default, client, mirror)
-            </dd>
-            <dt id="test-pattern">
-              <a class="permalink" href="#test-pattern"><b>--test-pattern <i
-                  >[0|1]</i></b></a>
-            </dt>
-            <dd>
-              Use synthetic video: 0 = gradient and square (default), 1 =
-              rainbow and circle. (modes: default, client, mirror)
-            </dd>
-            <dt id="list-webcams">
-              <a class="permalink" href="#list-webcams"><b
-                >--list-webcams</b></a>
-            </dt>
-            <dd>
-              List available webcam devices by index and exit. (mode: global)
-            </dd>
-          </dl>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="AUDIO">
-            <a class="permalink" href="#AUDIO">AUDIO</a>
-          </h2>
-          <dl class="Bl-tag">
-            <dt id="test-audio">
-              <a class="permalink" href="#test-audio"><b>--test-audio <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Send a gentle repeating test signal instead of microphone audio
-              and monitor it on speakers; enables audio. (default: false)
-              (modes: default, client, mirror)
-            </dd>
-            <dt id="audio-spectral-agc">
-              <a class="permalink" href="#audio-spectral-agc"><b
-                >--audio-spectral-agc <i>BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Enable spectral RMS gain control with --spectral-audio. (default:
-              false) (modes: default, client, server)
-            </dd>
-            <dt id="audio-pitch-correct">
-              <a class="permalink" href="#audio-pitch-correct"><b
-                >--audio-pitch-correct <i>BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Experimental monophonic semitone correction with --spectral-audio.
-              (default: false) (modes: default, client)
-            </dd>
-            <dt id="spectral-audio">
-              <a class="permalink" href="#spectral-audio"><b>--spectral-audio <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Process microphone audio with FFTW (default on; media/test audio
-              bypass it). Disable with --spectral-audio=false. (default: true)
-              (modes: default, client, server)
-            </dd>
-            <dt id="audio-spectral-mixer">
-              <a class="permalink" href="#audio-spectral-mixer"><b
-                >--audio-spectral-mixer <i>BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Opt in to FFTW processing of the entire server mix, including
-              media and test signals (default off). (default: false) (modes:
-              server)
-            </dd>
-            <dt id="audio-spectral-gate">
-              <a class="permalink" href="#audio-spectral-gate"><b
-                >--audio-spectral-gate <i>BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Enable adaptive spectral noise reduction with --spectral-audio.
-              (default: true) (modes: default, client, server)
-            </dd>
-            <dt id="audio-multiband">
-              <a class="permalink" href="#audio-multiband"><b>--audio-multiband
-                  <i>BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Enable four-band compression with --spectral-audio. (default:
-              false) (modes: default, client, server)
-            </dd>
-            <dt id="audio-adaptive-eq">
-              <a class="permalink" href="#audio-adaptive-eq"><b
-                >--audio-adaptive-eq <i>BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Enable bounded spectral EQ balancing with --spectral-audio.
-              (default: false) (modes: default, client, server)
-            </dd>
-            <dt id="audio-fft-size">
-              <a class="permalink" href="#audio-fft-size"><b>--audio-fft-size <i
-                  >INTEGER</i></b></a>
-            </dt>
-            <dd>
-              Spectral FFT size: 512, 1024, or 2048 (latency versus frequency
-              resolution). (default: 1024) (modes: default, client, server)
-            </dd>
-            <dt id="A,">
-              <a class="permalink" href="#A,"><b>-A, --audio <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Enable audio streaming (press 'm' during rendering to toggle).
-              (default: true) (modes: default, client, mirror)
-            </dd>
-            <dt id="microphone-channels">
-              <a class="permalink" href="#microphone-channels"><b
-                >--microphone-channels <i>INTEGER</i></b></a>
-            </dt>
-            <dd>
-              Microphone layout: 1 for centered speech, 2 for a stereo pair.
-              (default: 1) (modes: default, client, mirror)
-            </dd>
-            <dt id="microphone-channel">
-              <a class="permalink" href="#microphone-channel"><b
-                >--microphone-channel <i>INTEGER</i></b></a>
-            </dt>
-            <dd>
-              First zero-based microphone channel; -1 averages all inputs to
-              mono. (default: 0) (modes: default, client, mirror)
-            </dd>
-            <dt id="microphone-index">
-              <a class="permalink" href="#microphone-index"><b
-                >--microphone-index <i>INTEGER</i></b></a>
-            </dt>
-            <dd>
-              Microphone device index for audio input. (default: -1) (modes:
-              default, client, mirror)
-            </dd>
-            <dt id="speakers-index">
-              <a class="permalink" href="#speakers-index"><b>--speakers-index <i
-                  >INTEGER</i></b></a>
-            </dt>
-            <dd>
-              Speakers device index to use for audio output. (default: -1)
-              (modes: default, client)
-            </dd>
-            <dt id="microphone-volume">
-              <a class="permalink" href="#microphone-volume"><b
-                >--microphone-volume <i>VALUE</i></b></a>
-            </dt>
-            <dd>
-              Microphone volume multiplier (0.0-1.0). (modes: default, client,
-              mirror)
-            </dd>
-            <dt id="ivolume">
-              <a class="permalink" href="#ivolume"><b>--ivolume <i
-                  >VALUE</i></b></a>
-            </dt>
-            <dd>
-              Alias for --microphone-volume. (modes: default, client, mirror)
-            </dd>
-            <dt id="speakers-volume">
-              <a class="permalink" href="#speakers-volume"><b>--speakers-volume
-                  <i>VALUE</i></b></a>
-            </dt>
-            <dd>
-              Speakers volume multiplier (0.0-1.0; press =/- during rendering to
-              adjust). (modes: default, client, mirror)
-            </dd>
-            <dt id="volume">
-              <a class="permalink" href="#volume"><b>--volume <i
-                  >VALUE</i></b></a>
-            </dt>
-            <dd>
-              Alias for --speakers-volume. (modes: default, client, mirror)
-            </dd>
-            <dt id="audio-source">
-              <a class="permalink" href="#audio-source"><b>--audio-source <i
-                  >VALUE</i></b></a>
-            </dt>
-            <dd>
-              Select audio shown by --waveform/--fft: all (default), call, mic,
-              or media. (modes: default, client, mirror)
-            </dd>
-            <dt id="audio-capture-source">
-              <a class="permalink" href="#audio-capture-source"><b
-                >--audio-capture-source <i>VALUE</i></b></a>
-            </dt>
-            <dd>
-              Select local audio capture and media playback: auto, mic, media,
-              both, or remote. (modes: default, client, mirror)
-            </dd>
-            <dt id="audio-analysis">
-              <a class="permalink" href="#audio-analysis"><b>--audio-analysis <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Enable audio analysis (debug). (default: false) (modes: default,
-              client)
-            </dd>
-            <dt id="no-audio-playback">
-              <a class="permalink" href="#no-audio-playback"><b
-                >--no-audio-playback <i>BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Disable speakers output. (default: false) (modes: default, client,
-              mirror)
-            </dd>
-            <dt id="encode-audio">
-              <a class="permalink" href="#encode-audio"><b>--encode-audio <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Enable Opus audio encoding. (default: true) (modes: default,
-              client)
-            </dd>
-            <dt id="no-encode-audio">
-              <a class="permalink" href="#no-encode-audio"><b>--no-encode-audio
-                  <i>BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Disable Opus audio encoding. (default: false) (modes: default,
-              client)
-            </dd>
-            <dt id="no-audio-mixer">
-              <a class="permalink" href="#no-audio-mixer"><b>--no-audio-mixer <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Use simple audio mixing without ducking or compression (debug mode
-              only). (default: false) (modes: server)
-            </dd>
-            <dt id="list-microphones">
-              <a class="permalink" href="#list-microphones"><b
-                >--list-microphones</b></a>
-            </dt>
-            <dd>
-              List available audio input devices by index and exit. (mode:
-              global)
-            </dd>
-            <dt id="list-speakers">
-              <a class="permalink" href="#list-speakers"><b
-                >--list-speakers</b></a>
-            </dt>
-            <dd>
-              List available audio output devices by index and exit. (mode:
-              global)
-            </dd>
-          </dl>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="MEDIA">
-            <a class="permalink" href="#MEDIA">MEDIA</a>
-          </h2>
-          <dl class="Bl-tag">
-            <dt id="f,">
-              <a class="permalink" href="#f,"><b>-f, --file <i
-                  >STRING</i></b></a>
-            </dt>
-            <dd>
-              Append a media file to the playback playlist (repeat --file/--url
-              in order). Stream from media file or stdin (use '-' for stdin).
-              Supported formats: see man ffmpeg-formats; codecs: see man
-              ffmpeg-codecs. (modes: default, client, mirror)
-            </dd>
-            <dt id="u,">
-              <a class="permalink" href="#u,"><b>-u, --url <i>STRING</i></b></a>
-            </dt>
-            <dd>
-              Append a network URL to the playback playlist (repeat --file/--url
-              in order). Direct HTTP/HTTPS/RTSP streams use FFmpeg; complex
-              sites (YouTube, TikTok, etc.) use yt-dlp. Supported formats: see
-              man ffmpeg-formats; codecs: see man ffmpeg-codecs; sites: yt-dlp
-              https://github.com/yt-dlp/yt-dlp/blob/master/README.md#supported-sites.
-              (modes: default, client, mirror)
-            </dd>
-            <dt id="l,">
-              <a class="permalink" href="#l,"><b>-l, --loop <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Loop single media or repeat the complete playlist. (default:
-              false) (modes: default, client, mirror)
-            </dd>
-            <dt id="pause">
-              <a class="permalink" href="#pause"><b>--pause <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Start playback paused (toggle with spacebar, requires --file or
-              --url). (default: false) (modes: default, client, mirror)
-            </dd>
-            <dt id="s,">
-              <a class="permalink" href="#s,"><b>-s, --seek <i>VALUE</i></b></a>
-            </dt>
-            <dd>
-              Seek to timestamp before playback (format: seconds, MM:SS, or
-              HH:MM:SS.ms). (modes: default, client, mirror)
-            </dd>
-            <dt id="yt-dlp-options">
-              <a class="permalink" href="#yt-dlp-options"><b>--yt-dlp-options <i
-                  >STRING</i></b></a>
-            </dt>
-            <dd>
-              Arbitrary yt-dlp options passed to the extraction subprocess for
-              URL resolution. Examples: --no-warnings or --proxy
-              socks5://127.0.0.1:1080 or --cookies-from-browser=firefox. (modes:
-              default, client, mirror)
-            </dd>
-            <dt id="video-codec">
-              <a class="permalink" href="#video-codec"><b>--video-codec <i
-                  >CODEC</i></b></a>
-            </dt>
-            <dd>
-              Video codec: auto (default) tries HEVC, H.264, then raw RGB.
-              Explicit hevc, h264, or raw never falls back. (default: auto)
-              (modes: client, mirror)
-            </dd>
-            <dt id="render-kitty">
-              <a class="permalink" href="#render-kitty"><b>--render-kitty <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Display a snapshot using Kitty graphics (requires --snapshot).
-              Combine with --render-file to save it. (default: false) (modes:
-              default, client, mirror)
-            </dd>
-            <dt id="render-file">
-              <a class="permalink" href="#render-file"><b>--render-file <i
-                  >PATH</i></b></a>
-            </dt>
-            <dd>
-              Render ASCII frames to stdout or video/image file. Use '-' for
-              stdout; extension determines format: .mp4, .mov, .webm, .avi,
-              .gif, .png, .jpg. Named files retain ASCII on stdout and show
-              terminal progress while finishing; redirect stdout to hide it.
-              (modes: default, client, mirror)
-            </dd>
-            <dt id="render-theme">
-              <a class="permalink" href="#render-theme"><b>--render-theme <i
-                  >THEME</i></b></a>
-            </dt>
-            <dd>
-              Terminal color scheme for rendered output: dark, light, auto.
-              (modes: default, client, mirror)
-            </dd>
-            <dt id="render-font">
-              <a class="permalink" href="#render-font"><b>--render-font <i
-                  >FONT</i></b></a>
-            </dt>
-            <dd>
-              Font for render-file output: bundled names (matrix or default),
-              system font names, or absolute .ttf/.otf path. Default: default
-              (bundled DejaVu Sans Mono). Examples: matrix, default, JetBrains
-              Mono, Nerd Font Mono, /path/to/font.ttf. (modes: default, client,
-              mirror)
-            </dd>
-            <dt id="render-font-size">
-              <a class="permalink" href="#render-font-size"><b
-                >--render-font-size <i>SIZE</i></b></a>
-            </dt>
-            <dd>
-              Font size in points for render-file output (default: 0,
-              auto-scales video; positive fractional sizes supported). (default:
-              0.00) (modes: default, client, mirror)
-            </dd>
-          </dl>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="NETWORK">
-            <a class="permalink" href="#NETWORK">NETWORK</a>
-          </h2>
-          <dl class="Bl-tag">
-            <dt>
-              <b>--address <i>STRING</i></b>
-            </dt>
-            <dd>
-              MCP bind address (IPv4 or IPv6); also accepts positional bind
-              addresses. (default: 127.0.0.1) (modes: mcp-server)
-            </dd>
-            <dt id="address6">
-              <a class="permalink" href="#address6"><b>--address6 <i
-                  >STRING</i></b></a>
-            </dt>
-            <dd>Additional MCP IPv6 bind address. (modes: mcp-server)</dd>
-            <dt id="p,">
-              <a class="permalink" href="#p,"><b>-p, --port <i>VALUE</i></b></a>
-            </dt>
-            <dd>
-              Port to host a server or discovery-service on, or port to connect
-              to a server as a client (default: 27224 for server/client, 27225
-              for discovery-service, 27228 for mcp-server). (modes: default,
-              client, server, discovery-service, mcp-server)
-            </dd>
-            <dt id="websocket-port">
-              <a class="permalink" href="#websocket-port"><b>--websocket-port <i
-                  >INTEGER</i></b></a>
-            </dt>
-            <dd>
-              WebSocket server port (default: 27226 for server, 27227 for
-              discovery-service, 443 when TLS cert+key provided). (default: 0)
-              (modes: server, discovery-service)
-            </dd>
-            <dt id="http-tls-cert">
-              <a class="permalink" href="#http-tls-cert"><b>--http-tls-cert <i
-                  >STRING</i></b></a>
-            </dt>
-            <dd>
-              HTTP TLS certificate file path for MCP HTTPS. (modes: mcp-server)
-            </dd>
-            <dt id="http-tls-key">
-              <a class="permalink" href="#http-tls-key"><b>--http-tls-key <i
-                  >STRING</i></b></a>
-            </dt>
-            <dd>
-              HTTP TLS private key file path for MCP HTTPS. (modes: mcp-server)
-            </dd>
-            <dt id="http-tls-key-password">
-              <a class="permalink" href="#http-tls-key-password"><b
-                >--http-tls-key-password <i>STRING</i></b></a>
-            </dt>
-            <dd>
-              HTTP TLS private key password (use
-              ASCII_CHAT_HTTP_TLS_KEY_PASSWORD). (modes: mcp-server)
-            </dd>
-            <dt id="websocket-tls-cert">
-              <a class="permalink" href="#websocket-tls-cert"><b
-                >--websocket-tls-cert <i>STRING</i></b></a>
-            </dt>
-            <dd>
-              WebSocket TLS certificate file path for WSS (secure WebSocket)
-              support (server/discovery-service only). (modes: server,
-              discovery-service)
-            </dd>
-            <dt id="websocket-tls-key">
-              <a class="permalink" href="#websocket-tls-key"><b
-                >--websocket-tls-key <i>STRING</i></b></a>
-            </dt>
-            <dd>
-              WebSocket TLS private key file path for WSS (secure WebSocket)
-              support (server/discovery-service only). (modes: server,
-              discovery-service)
-            </dd>
-            <dt id="websocket-tls-key-password">
-              <a class="permalink" href="#websocket-tls-key-password"><b
-                >--websocket-tls-key-password <i>STRING</i></b></a>
-            </dt>
-            <dd>
-              Password for password-protected WebSocket TLS private key (use
-              ASCII_CHAT_WEBSOCKET_TLS_KEY_PASSWORD env var for security).
-              (modes: server, discovery-service)
-            </dd>
-            <dt id="max-clients">
-              <a class="permalink" href="#max-clients"><b>--max-clients <i
-                  >INTEGER</i></b></a>
-            </dt>
-            <dd>
-              Maximum concurrent clients. (default: 9) (modes: server,
-              discovery-service, mcp-server)
-            </dd>
-            <dt id="reconnect-attempts">
-              <a class="permalink" href="#reconnect-attempts"><b
-                >--reconnect-attempts <i>INTEGER</i></b></a>
-            </dt>
-            <dd>
-              Number of reconnection attempts before giving up (-1=infinite,
-              0=none). (default: -1) (modes: default, client)
-            </dd>
-            <dt id="port-forwarding">
-              <a class="permalink" href="#port-forwarding"><b>--port-forwarding
-                  <i>BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Map active TCP/WebSocket listeners and native WebRTC UDP ports
-              with UPnP/NAT-PMP (router support required). (default: false)
-              (modes: default, client, server, discovery-service, mcp-server)
-            </dd>
-            <dt id="scan">
-              <a class="permalink" href="#scan"><b>--scan <i>BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Scan for servers on local network via mDNS. (default: false)
-              (modes: default, client)
-            </dd>
-            <dt id="compression-level">
-              <a class="permalink" href="#compression-level"><b
-                >--compression-level <i>INTEGER</i></b></a>
-            </dt>
-            <dd>
-              zstd compression level (1-9). (default: 3) (modes: default,
-              client, server)
-            </dd>
-            <dt id="no-compress">
-              <a class="permalink" href="#no-compress"><b>--no-compress <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Disable compression. (default: false) (modes: default, client,
-              server)
-            </dd>
-            <dt>
-              <b>--discovery-service <i>STRING</i></b>
-            </dt>
-            <dd>
-              Discovery service endpoint (IP address or hostname). (default:
-              localhost) (modes: default, client, server)
-            </dd>
-            <dt id="discovery-service-port">
-              <a class="permalink" href="#discovery-service-port"><b
-                >--discovery-service-port <i>INTEGER</i></b></a>
-            </dt>
-            <dd>
-              Discovery service port (1-65535). (default: 27225) (modes:
-              default, client, server)
-            </dd>
-            <dt id="discovery-service-url">
-              <a class="permalink" href="#discovery-service-url"><b
-                >--discovery-service-url <i>STRING</i></b></a>
-            </dt>
-            <dd>
-              Discovery service WebSocket URL (ws:// or wss://). Mutually
-              exclusive with --discovery-service-port. (modes: default, client,
-              server)
-            </dd>
-            <dt id="discovery-expose-ip">
-              <a class="permalink" href="#discovery-expose-ip"><b
-                >--discovery-expose-ip <i>BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Allow public IP disclosure in discovery sessions (requires
-              confirmation). (default: false) (modes: default, client, server)
-            </dd>
-            <dt id="discovery">
-              <a class="permalink" href="#discovery"><b>--discovery <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Enable discovery session registration. (default: false) (modes:
-              server)
-            </dd>
-            <dt id="webrtc-bind-address">
-              <a class="permalink" href="#webrtc-bind-address"><b
-                >--webrtc-bind-address <i>STRING</i></b></a>
-            </dt>
-            <dd>
-              Bind WebRTC ICE sockets to a local IPv4 or IPv6 address (default:
-              all interfaces). (modes: default, client, server)
-            </dd>
-            <dt id="webrtc">
-              <a class="permalink" href="#webrtc"><b>--webrtc <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Make calls using WebRTC p2p connections. (default: true) (modes:
-              default, client, server)
-            </dd>
-            <dt id="no-webrtc">
-              <a class="permalink" href="#no-webrtc"><b>--no-webrtc <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Disable WebRTC, use direct TCP only. (default: false) (modes:
-              default, client)
-            </dd>
-            <dt id="prefer-webrtc">
-              <a class="permalink" href="#prefer-webrtc"><b>--prefer-webrtc <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Try WebRTC before direct TCP. (default: false) (modes: default,
-              client)
-            </dd>
-            <dt id="webrtc-relay-only">
-              <a class="permalink" href="#webrtc-relay-only"><b
-                >--webrtc-relay-only <i>BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Require TURN relay for WebRTC connections (no direct connection or
-              TCP fallback). (default: false) (modes: default, client, server)
-            </dd>
-            <dt id="webrtc-skip-stun">
-              <a class="permalink" href="#webrtc-skip-stun"><b
-                >--webrtc-skip-stun <i>BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Skip WebRTC+STUN stage, go straight to TURN relay. (default:
-              false) (modes: default, client)
-            </dd>
-            <dt id="webrtc-disable-turn">
-              <a class="permalink" href="#webrtc-disable-turn"><b
-                >--webrtc-disable-turn <i>BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Disable WebRTC+TURN relay, use STUN only. (default: false) (modes:
-              default, client)
-            </dd>
-            <dt id="webrtc-skip-host">
-              <a class="permalink" href="#webrtc-skip-host"><b
-                >--webrtc-skip-host <i>BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Skip host candidates, force STUN/TURN (for testing). (default:
-              false) (modes: default, client, server)
-            </dd>
-            <dt id="webrtc-ice-timeout">
-              <a class="permalink" href="#webrtc-ice-timeout"><b
-                >--webrtc-ice-timeout <i>INTEGER</i></b></a>
-            </dt>
-            <dd>
-              ICE gathering timeout in milliseconds. (default: 10000) (modes:
-              default, client, server)
-            </dd>
-            <dt id="webrtc-reconnect-attempts">
-              <a class="permalink" href="#webrtc-reconnect-attempts"><b
-                >--webrtc-reconnect-attempts <i>INTEGER</i></b></a>
-            </dt>
-            <dd>
-              Number of WebRTC connection retry attempts. (default: 3) (modes:
-              default, client, server)
-            </dd>
-            <dt id="stun-servers">
-              <a class="permalink" href="#stun-servers"><b>--stun-servers <i
-                  >STRING</i></b></a>
-            </dt>
-            <dd>
-              Comma-separated list of WebRTC+STUN server URLs. (default:
-              stun:stun.ascii-chat.com:3478,stun:stun.l.google.com:19302)
-              (modes: default, client, server, discovery-service)
-            </dd>
-            <dt id="turn-servers">
-              <a class="permalink" href="#turn-servers"><b>--turn-servers <i
-                  >STRING</i></b></a>
-            </dt>
-            <dd>
-              Comma-separated list of WebRTC+TURN server URLs. (default:
-              turn:turn.ascii-chat.com:3478) (modes: default, client, server,
-              discovery-service)
-            </dd>
-            <dt id="turn-username">
-              <a class="permalink" href="#turn-username"><b>--turn-username <i
-                  >STRING</i></b></a>
-            </dt>
-            <dd>
-              Username for WebRTC+TURN authentication. (modes: default, client,
-              server, discovery-service)
-            </dd>
-            <dt id="turn-credential">
-              <a class="permalink" href="#turn-credential"><b>--turn-credential
-                  <i>STRING</i></b></a>
-            </dt>
-            <dd>
-              Credential/password for WebRTC+TURN authentication. (modes:
-              default, client, server, discovery-service)
-            </dd>
-            <dt id="turn-secret">
-              <a class="permalink" href="#turn-secret"><b>--turn-secret <i
-                  >STRING</i></b></a>
-            </dt>
-            <dd>
-              Shared secret for dynamic WebRTC+TURN credential generation
-              (HMAC-SHA1). (modes: default, client, server, discovery-service)
-            </dd>
-          </dl>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="SECURITY">
-            <a class="permalink" href="#SECURITY">SECURITY</a>
-          </h2>
-          <dl class="Bl-tag">
-            <dt id="E,">
-              <a class="permalink" href="#E,"><b>-E, --encrypt <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Explicitly enable ACIP payload encryption, including over WSS.
-              (default: false) (modes: default, client, server,
-              discovery-service)
-            </dd>
-            <dt id="K,">
-              <a class="permalink" href="#K,"><b>-K, --key <i>STRING</i></b></a>
-            </dt>
-            <dd>
-              Server identity key (SSH Ed25519 or GPG key file, gpg:FINGERPRINT,
-              github:USER[.gpg], gitlab:USER[.gpg], or HTTPS URL like
-              https://example.com/key.pub or .gpg). (modes: default, client,
-              server, discovery-service)
-            </dd>
-            <dt id="password">
-              <a class="permalink" href="#password"><b>--password <i
-                  >STRING</i></b></a>
-            </dt>
-            <dd>
-              Shared password for authentication (8-256 characters). (modes:
-              default, client, server, discovery-service)
-            </dd>
-            <dt id="no-encrypt">
-              <a class="permalink" href="#no-encrypt"><b>--no-encrypt <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Disable ACIP payload encryption; configured keys/password still
-              authenticate. (default: false) (modes: default, client, server,
-              discovery-service)
-            </dd>
-            <dt id="no-auth">
-              <a class="permalink" href="#no-auth"><b>--no-auth <i
-                  >BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Disable authentication layer (--no-auth). Use with --no-encrypt to
-              bypass ACIP entirely. (default: false) (modes: default, client,
-              server, discovery-service)
-            </dd>
-            <dt id="server-key">
-              <a class="permalink" href="#server-key"><b>--server-key <i
-                  >STRING</i></b></a>
-            </dt>
-            <dd>
-              Expected server public key for verification. Supports: raw base64
-              public key (AAAAC3Nz...), SSH/GPG key files, gpg:FINGERPRINT,
-              github:USER[.gpg], gitlab:USER[.gpg], or HTTP(S) URLs like
-              https://github.com/zfogg.[keys|gpg]. (modes: default, client)
-            </dd>
-            <dt id="client-keys">
-              <a class="permalink" href="#client-keys"><b>--client-keys <i
-                  >STRING</i></b></a>
-            </dt>
-            <dd>
-              Allowed client keys (comma-separated). Supports: raw base64 public
-              keys (AAAAC3Nz...), file paths with one key per line,
-              github:USER[.gpg], gitlab:USER[.gpg], gpg:KEYID, or HTTP(S) URLs
-              like https://github.com/zfogg.[keys|gpg]. (modes: default, server,
-              discovery-service)
-            </dd>
-            <dt id="discovery-insecure">
-              <a class="permalink" href="#discovery-insecure"><b
-                >--discovery-insecure <i>BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Skip server key verification (MITM-vulnerable, requires explicit
-              opt-in). (default: false) (modes: default, client)
-            </dd>
-            <dt id="discovery-service-key">
-              <a class="permalink" href="#discovery-service-key"><b
-                >--discovery-service-key <i>STRING</i></b></a>
-            </dt>
-            <dd>
-              Discovery server public key for verification. Supports: raw base64
-              public key (AAAAC3Nz...), SSH/GPG key files, gpg:FINGERPRINT,
-              github:USER[.gpg], gitlab:USER[.gpg], or HTTP(S) URLs like
-              https://github.com/zfogg.[keys|gpg]. (modes: default, client,
-              server)
-            </dd>
-            <dt id="require-server-identity">
-              <a class="permalink" href="#require-server-identity"><b
-                >--require-server-identity <i>BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Require servers to provide signed Ed25519 identity. (default:
-              false) (modes: discovery-service)
-            </dd>
-            <dt id="require-client-identity">
-              <a class="permalink" href="#require-client-identity"><b
-                >--require-client-identity <i>BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Require clients to provide signed Ed25519 identity. (default:
-              false) (modes: discovery-service)
-            </dd>
-          </dl>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="DATABASE">
-            <a class="permalink" href="#DATABASE">DATABASE</a>
-          </h2>
-          <dl class="Bl-tag">
-            <dt id="database">
-              <a class="permalink" href="#database"><b>--database <i
-                  >STRING</i></b></a>
-            </dt>
-            <dd>
-              Path to SQLite database for discovery session storage. (modes:
-              discovery-service)
-            </dd>
-          </dl>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="DEBUG">
-            <a class="permalink" href="#DEBUG">DEBUG</a>
-          </h2>
-          <dl class="Bl-tag">
-            <dt id="face-follow-debug">
-              <a class="permalink" href="#face-follow-debug"><b
-                >--face-follow-debug <i>BOOLEAN</i></b></a>
-            </dt>
-            <dd>
-              Outline the selected detected face with a red square (debug builds
-              only). (default: false) (modes: default, client, mirror)
-            </dd>
-            <dt id="sync-state">
-              <a class="permalink" href="#sync-state"><b>--sync-state <i
-                  >TIME</i></b></a>
-            </dt>
-            <dd>
-              Print synchronization state and named registry statistics after
-              TIME seconds. (default: 0.00) (modes: global, client, server,
-              mirror, discovery-service, mcp-server)
-            </dd>
-            <dt id="errno-stacks">
-              <a class="permalink" href="#errno-stacks"><b>--errno-stacks <i
-                  >TIME</i></b></a>
-            </dt>
-            <dd>
-              Print pending errors, handled history, and registry statistics
-              after TIME seconds. (default: 0.00) (modes: global, client,
-              server, mirror, discovery-service, mcp-server)
-            </dd>
-            <dt id="backtrace">
-              <a class="permalink" href="#backtrace"><b>--backtrace <i
-                  >TIME</i></b></a>
-            </dt>
-            <dd>
-              Print backtrace with optional time offset (debug builds only).
-              (default: 0.00) (modes: global, client, server, mirror,
-              discovery-service, mcp-server)
-            </dd>
-            <dt id="memory-report">
-              <a class="permalink" href="#memory-report"><b>--memory-report <i
-                  >TIME</i></b></a>
-            </dt>
-            <dd>
-              Print memory report periodically at specified interval in seconds
-              (debug builds only). (default: 0.00) (modes: global, client,
-              server, mirror, discovery-service, mcp-server)
-              <p class="Pp"></p>
-              <p class="Pp"></p>
-            </dd>
-          </dl>
-        </section>
+        <p class="Pp">No command-line options are available for this mode.</p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="CONFIGURATION~2">
-          <a class="permalink" href="#CONFIGURATION~2">CONFIGURATION</a>
+        <h1 class="Sh" id="CONFIGURATION">
+          <a class="permalink" href="#CONFIGURATION">CONFIGURATION</a>
         </h1>
         <p class="Pp">
-          Configuration is stored in TOML format and can be specified via
-          <b>--config</b> or placed in the default configuration directory. Use
-          <b>--config-create</b> to generate a default configuration file.
+          Configuration is stored in TOML, JSON, or YAML and can be specified
+          via <b>--config</b> or placed in the default configuration directory.
+          Use <b>--config-create</b> to generate a default configuration file.
           Values are applied in order of precedence: command-line arguments
           override environment variables (ASCII_CHAT_*), which override config
           file values, which override defaults.
         </p>
         <p class="Pp">
-          For complete configuration documentation including file format,
-          locations, and option mappings, see the <b>config.toml</b> section in
-          <b>ascii-chat</b>(5).
+          Mode-specific sections such as <b>[server.network]</b> can override
+          shared settings such as those in <b>[network]</b> for the selected
+          mode. See <b>ascii-chat</b>(5).
         </p>
         <p class="Pp"></p>
       </section>
@@ -2122,9 +671,7 @@ https://example.com/stream.m3u8</pre>
               <br />
               Characters: .-+*#
             </dd>
-            <dt id="cool">
-              <a class="permalink" href="#cool"><b>cool</b></a>
-            </dt>
+            <dt id="cool"><a class="permalink" href="#cool"><b>cool</b></a></dt>
             <dd>
               Vertical bar progression for unique visual effect (requires
               UTF-8).
@@ -2173,8 +720,8 @@ https://example.com/stream.m3u8</pre>
             Uses Unicode half-block characters (&#x2580;, &#x2584;) to render at
             2x vertical resolution. Each character cell displays two pixels (top
             and bottom halves). Requires UTF-8 support (<b
-            >--show-capabilities</b>
-            and <b>--utf8</b>).
+            >--show-capabilities</b> and
+            <b>--utf8</b>).
             <p class="Pp"></p>
           </dd>
         </dl>
@@ -2188,6 +735,45 @@ https://example.com/stream.m3u8</pre>
           (<b>--file</b> or <b>--url</b>). Keyboard controls work in
           <b>mirror</b>, <b>client</b>, and <b>default</b> modes.
         </p>
+        <p class="Pp"><b>Global Controls</b></p>
+        <dl class="Bl-tag">
+          <dt><b>?</b></dt>
+          <dd>Toggle the current keyboard-help screen.</dd>
+          <dt id="Q"><a class="permalink" href="#Q"><b>Q / ESC</b></a></dt>
+          <dd>
+            Quit normally. Shift-Q or Shift-Esc requests a panic exit without
+            cleanup.
+          </dd>
+          <dt id="V"><a class="permalink" href="#V"><b>V</b></a></dt>
+          <dd>Open media from the clipboard.</dd>
+          <dt id="O">
+            <a class="permalink" href="#O"><b>O / o / CTRL-O</b></a>
+          </dt>
+          <dd>Open the media-input prompt for a path or URL.</dd>
+          <dt id="PASTE">
+            <a class="permalink" href="#PASTE"><b>PASTE</b></a>
+          </dt>
+          <dd>Queue dropped or pasted media.</dd>
+          <dt><b>&lt; / &gt;</b></dt>
+          <dd>Select the previous or next media item and restart it.</dd>
+          <dt><b>[</b></dt>
+          <dd>Toggle media playback for file sources.</dd>
+          <dt><b>]</b></dt>
+          <dd>Open the live log viewer/searcher TUI.</dd>
+          <dt><b>=</b></dt>
+          <dd>Open the runtime statistics TUI.</dd>
+          <dt><b>0</b></dt>
+          <dd>
+            Open or close the sync-primitives diagnostics TUI in debug builds.
+          </dd>
+          <dt><b>`</b></dt>
+          <dd>
+            Open the errno-stacks diagnostic TUI when diagnostic UI support is
+            enabled.
+          </dd>
+          <dt id="F12"><a class="permalink" href="#F12"><b>F12</b></a></dt>
+          <dd>Open or close the version-update checker TUI.</dd>
+        </dl>
         <p class="Pp"><b>Media Playback Controls</b></p>
         <dl class="Bl-tag">
           <dt id="LEFT">
@@ -2205,44 +791,45 @@ https://example.com/stream.m3u8</pre>
         </dl>
         <p class="Pp"><b>Audio Controls</b></p>
         <dl class="Bl-tag">
-          <dt id="UP">
-            <a class="permalink" href="#UP"><b>UP ARROW</b></a>
-          </dt>
+          <dt id="UP"><a class="permalink" href="#UP"><b>UP ARROW</b></a></dt>
           <dd>Increase volume by 10%.</dd>
           <dt id="DOWN">
             <a class="permalink" href="#DOWN"><b>DOWN ARROW</b></a>
           </dt>
           <dd>Decrease volume by 10%.</dd>
-          <dt id="M">
-            <a class="permalink" href="#M"><b>M</b></a>
-          </dt>
+          <dt id="M"><a class="permalink" href="#M"><b>M</b></a></dt>
           <dd>Toggle audio mute/unmute.</dd>
         </dl>
         <p class="Pp"><b>Display Controls</b></p>
         <dl class="Bl-tag">
-          <dt id="C">
-            <a class="permalink" href="#C"><b>C</b></a>
-          </dt>
+          <dt id="C"><a class="permalink" href="#C"><b>C</b></a></dt>
           <dd>
             Cycle through color modes: Mono &#x2192; 16-color &#x2192; 256-color
             &#x2192; truecolor &#x2192; mono.
           </dd>
-          <dt id="R">
-            <a class="permalink" href="#R"><b>R</b></a>
+          <dt id="F"><a class="permalink" href="#F"><b>F</b></a></dt>
+          <dd>Cycle through color filters.</dd>
+          <dt id="X"><a class="permalink" href="#X"><b>X</b></a></dt>
+          <dd>Flip the webcam horizontally.</dd>
+          <dt id="Y"><a class="permalink" href="#Y"><b>Y</b></a></dt>
+          <dd>Flip the webcam vertically.</dd>
+          <dt id="W"><a class="permalink" href="#W"><b>W</b></a></dt>
+          <dd>Toggle face follow.</dd>
+          <dt id="SHIFT-R">
+            <a class="permalink" href="#SHIFT-R"><b>SHIFT-R</b></a>
           </dt>
+          <dd>Cycle between luminance and glyph text renderers.</dd>
+          <dt id="SHIFT-S">
+            <a class="permalink" href="#SHIFT-S"><b>SHIFT-S</b></a>
+          </dt>
+          <dd>Toggle frame stabilization.</dd>
+          <dt id="R"><a class="permalink" href="#R"><b>R</b></a></dt>
           <dd>
             Cycle through render modes: Foreground &#x2192; background &#x2192;
-            half-Block &#x2192; foreground.
+            half-block &#x2192; foreground.
           </dd>
           <dt><b>-</b></dt>
           <dd>Toggle FPS counter overlay in the top-right corner.</dd>
-          <dt id="F">
-            <a class="permalink" href="#F"><b>F</b></a>
-          </dt>
-          <dd>
-            Toggle webcam flip (horizontal mirror). Only works when using a
-            webcam source.
-          </dd>
         </dl>
         <p class="Pp"><b>Animation Controls</b></p>
         <dl class="Bl-tag">
@@ -2264,6 +851,175 @@ https://example.com/stream.m3u8</pre>
             to video.
           </dd>
         </dl>
+        <p class="Pp"><b>Modal and Diagnostic TUI Controls</b></p>
+        <dl class="Bl-tag">
+          <dt id="LOG">
+            <a class="permalink" href="#LOG"><b>LOG VIEWER: UP / DOWN, J /
+                K</b></a>
+          </dt>
+          <dd>Scroll older or newer log entries.</dd>
+          <dt id="LOG~2">
+            <a class="permalink" href="#LOG~2"><b>LOG VIEWER: PAGEUP / PAGEDOWN,
+                HOME / END</b></a>
+          </dt>
+          <dd>
+            Scroll by a page, jump to the oldest entry, or jump to the newest
+            entry.
+          </dd>
+          <dt id="LOG~3">
+            <a class="permalink" href="#LOG~3"><b>LOG VIEWER: LEFT / RIGHT,
+                CTRL-U / CTRL-D</b></a>
+          </dt>
+          <dd>Scroll by a larger page-sized step.</dd>
+          <dt id="LOG~4">
+            <a class="permalink" href="#LOG~4"><b>LOG VIEWER: ? / ESC</b></a>
+          </dt>
+          <dd>Open or close the log viewer's local help.</dd>
+          <dt id="SYNC">
+            <a class="permalink" href="#SYNC"><b>SYNC TUI: ARROWS, PAGEUP /
+                PAGEDOWN, HOME / END</b></a>
+          </dt>
+          <dd>Navigate the selected synchronization primitive.</dd>
+          <dt id="SYNC~2">
+            <a class="permalink" href="#SYNC~2"><b>SYNC TUI: ESC</b></a>
+          </dt>
+          <dd>Close the synchronization diagnostics screen.</dd>
+          <dt id="ERROR">
+            <a class="permalink" href="#ERROR"><b>ERROR POPUP: Q / ESC /
+                ENTER</b></a>
+          </dt>
+          <dd>Dismiss the displayed error notifications.</dd>
+          <dt id="ERROR~2">
+            <a class="permalink" href="#ERROR~2"><b>ERROR POPUP: ARROWS, PAGEUP
+                / PAGEDOWN, HOME / END</b></a>
+          </dt>
+          <dd>Select errors and scroll their details.</dd>
+          <dt id="PROMPTS:">
+            <a class="permalink" href="#PROMPTS:"><b>PROMPTS: ENTER / ESC /
+                CTRL-C</b></a>
+          </dt>
+          <dd>
+            Accept or cancel a prompt. Text prompts also support Backspace,
+            Delete, Left/Right, Home/End, and Shift-Enter in multiline input.
+          </dd>
+          <dt id="UPDATE">
+            <a class="permalink" href="#UPDATE"><b>UPDATE CHECKER: ARROWS /
+                ENTER / ESC</b></a>
+          </dt>
+          <dd>
+            Navigate actions, activate the selected action, or close the update
+            checker.
+          </dd>
+          <dt id="UPDATE~2">
+            <a class="permalink" href="#UPDATE~2"><b>UPDATE CHECKER: O /
+                R</b></a>
+          </dt>
+          <dd>Open the release page, or retry the update check.</dd>
+          <dt id="UPDATE~3">
+            <a class="permalink" href="#UPDATE~3"><b>UPDATE CONFIRMATION: Y / N
+                / ESC</b></a>
+          </dt>
+          <dd>Confirm or cancel an update installation.</dd>
+          <dt id="RUNTIME">
+            <a class="permalink" href="#RUNTIME"><b>RUNTIME STATS: = /
+                ESC</b></a>
+          </dt>
+          <dd>Close the runtime statistics TUI.</dd>
+          <dt id="RUNTIME~2">
+            <a class="permalink" href="#RUNTIME~2"><b>RUNTIME STATS: TAB / LEFT
+                / RIGHT</b></a>
+          </dt>
+          <dd>Switch between statistics pages.</dd>
+          <dt id="MDNS/DISCOVERY:">
+            <a class="permalink" href="#MDNS/DISCOVERY:"><b>MDNS/DISCOVERY: UP /
+                DOWN, K / J</b></a>
+          </dt>
+          <dd>Select the previous or next discovered service or session.</dd>
+          <dt id="MDNS/DISCOVERY:~2">
+            <a class="permalink" href="#MDNS/DISCOVERY:~2"><b>MDNS/DISCOVERY:
+                HOME / END</b></a>
+          </dt>
+          <dd>Jump to the first or last discovered item.</dd>
+          <dt id="MDNS/DISCOVERY:~3">
+            <a class="permalink" href="#MDNS/DISCOVERY:~3"><b>MDNS/DISCOVERY:
+                ENTER</b></a>
+          </dt>
+          <dd>Select the highlighted item.</dd>
+          <dt id="MDNS/DISCOVERY:~4">
+            <a class="permalink" href="#MDNS/DISCOVERY:~4"><b>MDNS/DISCOVERY:
+                BACKSPACE / DELETE</b></a>
+          </dt>
+          <dd>Edit the discovery or filter text.</dd>
+          <dt id="MDNS/DISCOVERY:~5">
+            <a class="permalink" href="#MDNS/DISCOVERY:~5"><b>MDNS/DISCOVERY: Q
+                / ESC</b></a>
+          </dt>
+          <dd>Cancel or close the discovery screen.</dd>
+          <dt id="ERRNO">
+            <a class="permalink" href="#ERRNO"><b>ERRNO STACKS: TAB</b></a>
+          </dt>
+          <dd>Switch the selected diagnostic category or view.</dd>
+          <dt id="ERRNO~2">
+            <a class="permalink" href="#ERRNO~2"><b>ERRNO STACKS: S / X</b></a>
+          </dt>
+          <dd>
+            Toggle current/history view or clear the selected current error.
+          </dd>
+          <dt id="ERRNO~3">
+            <a class="permalink" href="#ERRNO~3"><b>ERRNO STACKS: UP / DOWN, K /
+                J</b></a>
+          </dt>
+          <dd>Navigate diagnostic entries.</dd>
+          <dt id="ERRNO~4">
+            <a class="permalink" href="#ERRNO~4"><b>ERRNO STACKS: ` /
+                ESC</b></a>
+          </dt>
+          <dd>Close the errno-stacks diagnostic TUI.</dd>
+          <dt id="NOTICES:">
+            <a class="permalink" href="#NOTICES:"><b>NOTICES: ?</b></a>
+          </dt>
+          <dd>Open the notice's contextual help.</dd>
+          <dt id="NOTICES:~2">
+            <a class="permalink" href="#NOTICES:~2"><b>NOTICES: LEFT / RIGHT /
+                ENTER</b></a>
+          </dt>
+          <dd>Navigate notice pages or acknowledge the current notice.</dd>
+          <dt id="NOTICES:~3">
+            <a class="permalink" href="#NOTICES:~3"><b>NOTICES: Q / ESC /
+                CTRL-C</b></a>
+          </dt>
+          <dd>Dismiss the notice.</dd>
+          <dt id="LOG~5">
+            <a class="permalink" href="#LOG~5"><b>LOG SEARCH: /</b></a>
+          </dt>
+          <dd>Enter log-search mode.</dd>
+          <dt id="LOG~6">
+            <a class="permalink" href="#LOG~6"><b>LOG SEARCH: ENTER / ESC /
+                CTRL-C</b></a>
+          </dt>
+          <dd>Accept or cancel the search.</dd>
+          <dt id="LOG~7">
+            <a class="permalink" href="#LOG~7"><b>LOG SEARCH: BACKSPACE / DELETE
+                / LEFT / RIGHT / HOME / END</b></a>
+          </dt>
+          <dd>Edit and navigate the search query.</dd>
+          <dt id="LOG~8">
+            <a class="permalink" href="#LOG~8"><b>LOG SEARCH: CTRL-W /
+                CTRL-DELETE</b></a>
+          </dt>
+          <dd>Delete the previous or next word.</dd>
+          <dt id="LOG~9">
+            <a class="permalink" href="#LOG~9"><b>LOG SEARCH: CTRL-V /
+                PASTE</b></a>
+          </dt>
+          <dd>Insert clipboard or bracketed-paste text.</dd>
+        </dl>
+        <p class="Pp">
+          The keyboard-help overlay shown by <b>?</b> is the authoritative list
+          for the current mode. Server, discovery-service, browser, release, and
+          diagnostic builds may omit controls that are unavailable in that build
+          or screen.
+        </p>
         <p class="Pp"><b>Keyboard Configuration</b></p>
         <div class="Bd-indent">
           <p class="Pp">
@@ -2273,8 +1029,8 @@ https://example.com/stream.m3u8</pre>
           </p>
           <p class="Pp">
             <b>Developer TODO:</b> Implement remappable keyboard controls via a
-            configuration file (e.g.,
-            <i>~/.config/ascii-chat/keybindings.toml</i>). This will allow users
+            configuration file (e.g., <i
+            >~/.config/ascii-chat/keybindings.toml</i>). This will allow users
             to customize keyboard shortcuts without rebuilding the application.
           </p>
         </div>
@@ -2318,18 +1074,22 @@ https://example.com/stream.m3u8</pre>
         </dl>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="SECURITY~2">
-          <a class="permalink" href="#SECURITY~2">SECURITY</a>
+        <h1 class="Sh" id="SECURITY">
+          <a class="permalink" href="#SECURITY">SECURITY</a>
         </h1>
         <p class="Pp">
           <b>ascii-chat</b> implements end-to-end encryption by default using
           libsodium (the same cryptographic library used by Signal, WireGuard,
           and Zcash). All video and audio data is encrypted after the handshake
-          using <b>XSalsa20-Poly1305</b> AEAD encryption. Session establishment
-          uses <b>X25519</b> elliptic curve Diffie-Hellman for key exchange and
-          <b>Ed25519</b> for optional identity verification. Encryption cannot
-          be disabled in production builds (use <b>--no-encrypt</b> only for
-          trusted local testing).
+          using
+          <b>XChaCha20-Poly1305</b> AEAD encryption. ACIP version 3
+          authenticates the visible ACIP and record headers as associated data.
+          It rejects ACIP version 2 peers and peers without the current record
+          cipher before key exchange. Session establishment uses <b>X25519</b>
+          elliptic curve Diffie-Hellman for key exchange and <b>Ed25519</b> for
+          optional identity verification. Encryption cannot be disabled in
+          production builds (use <b>--no-encrypt</b>
+          only for trusted local testing).
         </p>
         <p class="Pp">
           Unlike HTTPS, ascii-chat has no global certificate authority to
@@ -2359,8 +1119,8 @@ https://example.com/stream.m3u8</pre>
             <br />
             <b>Password Authentication:</b> Both sides prove password knowledge
             (8-256 characters), bound cryptographically to the DH shared secret.
-            Prevents MITM attacks even without pre-arranged keys. Enable with
-            <b>--password SECRET</b>
+            Prevents MITM attacks even without pre-arranged keys. Enable with <b
+            >--password SECRET</b>
             on both server and client.
             <br />
             <b>Key-Based Authentication:</b> Server and client can authenticate
@@ -2373,15 +1133,15 @@ https://example.com/stream.m3u8</pre>
                 <a class="permalink" href="#Local"><b>Local file paths:</b></a>
               </dt>
               <dd>
-                <b>--key ~/.ssh/id_ed25519</b> or
-                <b>--server-key ~/.ssh/server.pub</b>
+                <b>--key ~/.ssh/id_ed25519</b> or <b>--server-key
+                  ~/.ssh/server.pub</b>
               </dd>
               <dt id="HTTPS">
                 <a class="permalink" href="#HTTPS"><b>HTTPS URLs:</b></a>
               </dt>
               <dd>
-                <b>--server-key https://example.com/key.pub</b> or
-                <b>--client-keys https://example.com/keys.gpg</b> (verified by
+                <b>--server-key https://example.com/key.pub</b> or <b
+                >--client-keys https://example.com/keys.gpg</b> (verified by
                 system CA certificates)
               </dd>
               <dt id="GitHub/GitLab">
@@ -2389,25 +1149,26 @@ https://example.com/stream.m3u8</pre>
                     keys:</b></a>
               </dt>
               <dd>
-                <b>--server-key github:zfogg</b> or
-                <b>--server-key gitlab:zfogg</b> (fetches all Ed25519 SSH keys
-                from the user's public profile)
+                <b>--server-key github:zfogg</b> or <b>--server-key
+                  gitlab:zfogg</b>
+                (fetches all Ed25519 SSH keys from the user's public profile)
               </dd>
               <dt id="GitHub/GitLab~2">
                 <a class="permalink" href="#GitHub/GitLab~2"><b>GitHub/GitLab
                     GPG keys:</b></a>
               </dt>
               <dd>
-                <b>--server-key github:zfogg.gpg</b> or
-                <b>--client-keys gitlab:zfogg.gpg</b>
+                <b>--server-key github:zfogg.gpg</b> or <b>--client-keys
+                  gitlab:zfogg.gpg</b>
               </dd>
               <dt id="GPG">
                 <a class="permalink" href="#GPG"><b>GPG key
                     fingerprints:</b></a>
               </dt>
               <dd>
-                <b>--server-key gpg:897607FA43DC66F6</b> or
-                <b>--key gpg:MYKEYID</b> (reads the local OpenPGP keyring)
+                <b>--server-key gpg:897607FA43DC66F6</b> or <b>--key
+                  gpg:MYKEYID</b>
+                (reads the local OpenPGP keyring)
               </dd>
             </dl>
           </div>
@@ -2431,16 +1192,16 @@ https://example.com/stream.m3u8</pre>
           </h2>
           <p class="Pp">
             When first connecting to a server without <b>--server-key</b>,
-            ascii-chat stores the server's public key fingerprint in
-            <i>known_hosts</i> using SSH-style TOFU verification. Subsequent
-            connections verify the server's key matches the stored fingerprint.
-            This protects against MITM attacks on later connections, similar to
-            SSH. If a server's key changes, the connection is rejected with a
-            MITM warning showing both old and new fingerprints for comparison.
-            Verify the change is legitimate (server reinstalled, key rotated)
-            through a separate channel before removing the old entry from
-            <i>known_hosts</i>. See <b>ascii-chat</b>(5) for known_hosts file
-            format.
+            ascii-chat stores the server's public key fingerprint in <i
+            >known_hosts</i>
+            using SSH-style TOFU verification. Subsequent connections verify the
+            server's key matches the stored fingerprint. This protects against
+            MITM attacks on later connections, similar to SSH. If a server's key
+            changes, the connection is rejected with a MITM warning showing both
+            old and new fingerprints for comparison. Verify the change is
+            legitimate (server reinstalled, key rotated) through a separate
+            channel before removing the old entry from <i>known_hosts</i>. See
+            <b>ascii-chat</b>(5) for known_hosts file format.
           </p>
         </section>
         <section class="Ss">
@@ -2453,18 +1214,18 @@ https://example.com/stream.m3u8</pre>
             HTTPS PKI. By default, the public discovery service runs at
             <b>discover-server.ascii-chat.com:27225</b>. ascii-chat
             automatically downloads and verifies the discovery server's public
-            keys over HTTPS from <i>discovery.ascii-chat.com/key.pub</i> (SSH
-            Ed25519) and <i>discovery.ascii-chat.com/key.gpg</i> (GPG), verified
-            by system CA certificates. Servers register with ACDS using a
-            discoverable session string (e.g.,
-            &quot;purple-mountain-lake&quot;). Clients connect to the discovery
-            service to look up the server's public key by session string, then
-            pin that key for the subsequent TCP connection to the server. This
-            avoids the chicken-and-egg problem of distributing server keys
-            before the connection exists. The discovery service only stores
-            connection metadata (session strings, public keys, NAT traversal ICE
-            candidates); your video and audio flow peer-to-peer with end-to-end
-            encryption. ACDS never sees your media.
+            keys over HTTPS from
+            <i>discovery.ascii-chat.com/key.pub</i> (SSH Ed25519) and
+            <i>discovery.ascii-chat.com/key.gpg</i> (GPG), verified by system CA
+            certificates. Servers register with ACDS using a discoverable
+            session string (e.g., &quot;purple-mountain-lake&quot;). Clients
+            connect to the discovery service to look up the server's public key
+            by session string, then pin that key for the subsequent TCP
+            connection to the server. This avoids the chicken-and-egg problem of
+            distributing server keys before the connection exists. The discovery
+            service only stores connection metadata (session strings, public
+            keys, NAT traversal ICE candidates); your video and audio flow
+            peer-to-peer with end-to-end encryption. ACDS never sees your media.
           </p>
         </section>
         <section class="Ss">
@@ -2530,11 +1291,11 @@ https://example.com/stream.m3u8</pre>
             compromise. The rekey protocol is transparent: both sides generate
             new ephemeral keys, perform a new DH exchange, and atomically switch
             to new session keys without interruption. Old keys are securely
-            wiped using sodium_memzero(). Nonces are constructed as session_id
-            || counter (16-byte random session ID + 8-byte monotonic packet
-            counter), preventing both within-session and cross-session replay
-            attacks. Nonce counter exhaustion (astronomically unlikely at 60 FPS
-            for 9+ years) triggers automatic rekeying.
+            wiped using sodium_memzero(). A nonce starts with a 16-byte random
+            prefix, refreshed at rekey, followed by an 8-byte counter. This
+            avoids nonce reuse. Receivers reject replayed records using
+            authenticated sequence numbers and a replay window for media
+            datagrams.
           </p>
         </section>
         <section class="Ss">
@@ -2549,11 +1310,43 @@ https://example.com/stream.m3u8</pre>
             keys, ascii-chat uses <b>gpg-agent</b>(1) for passphrase management.
             Both agents must be running and properly configured for seamless
             authentication. If not running, ascii-chat will prompt for
-            passphrases interactively. See <b>ssh-agent</b>(1),
-            <b>ssh-add</b>(1), and <b>gpg-agent</b>(1) for configuration
-            details.
+            passphrases interactively. See
+            <b>ssh-agent</b>(1), <b>ssh-add</b>(1), and <b>gpg-agent</b>(1) for
+            configuration details.
           </p>
         </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="DISCOVERY_DATABASE">
+          <a class="permalink" href="#DISCOVERY_DATABASE">DISCOVERY DATABASE</a>
+        </h1>
+        <p class="Pp">
+          Persistent discovery-service databases use authenticated
+          XChaCha20-Poly1305. Use a protected UTF-8 password file with
+          <b>--database-password-file</b> or set
+          <b>ASCII_CHAT_DATABASE_PASSWORD_FILE</b> to its path. A trailing LF or
+          CRLF is allowed. Literal passwords supplied with <b
+          >--database-password</b> may appear in process listings or shell
+          history.
+        </p>
+        <p class="Pp">
+          Use 12 to 256 Unicode code points from at least three classes:
+          uppercase letters, lowercase letters, decimal digits, and punctuation
+          or symbols. Passwords made only of digits and symbols require four
+          distinct digits and four distinct punctuation characters or symbols.
+          Whitespace, controls, NUL and malformed UTF-8 are rejected. The
+          service does not normalize passwords.
+        </p>
+        <p class="Pp">
+          Stop all database readers and writers before migrating a plaintext or
+          legacy ChaCha20 database. Run discovery-service with its database
+          path, the protected password file and <b>--database-migrate</b>. For a
+          legacy encrypted database, use its existing password. The command
+          retains a recovery copy in the sibling .migration directory. Keep the
+          password separately from database backups. At-rest encryption does not
+          protect unlocked process memory or earlier plaintext copies.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="ENVIRONMENT">
@@ -2568,241 +1361,6 @@ https://example.com/stream.m3u8</pre>
             (%APPDATA%\ascii-chat). Primary location for config files on
             Windows.
           </dd>
-          <dt id="ASCII_CHAT_ADDRESS">
-            <a class="permalink" href="#ASCII_CHAT_ADDRESS"><b
-              >ASCII_CHAT_ADDRESS</b></a>
-          </dt>
-          <dd>See: <b>--address</b></dd>
-          <dt id="ASCII_CHAT_ADDRESS6">
-            <a class="permalink" href="#ASCII_CHAT_ADDRESS6"><b
-              >ASCII_CHAT_ADDRESS6</b></a>
-          </dt>
-          <dd>See: <b>--address6</b></dd>
-          <dt id="ASCII_CHAT_AUDIO">
-            <a class="permalink" href="#ASCII_CHAT_AUDIO"><b
-              >ASCII_CHAT_AUDIO</b></a>
-          </dt>
-          <dd>See: <b>--audio</b></dd>
-          <dt id="ASCII_CHAT_AUDIO_ADAPTIVE_EQ">
-            <a class="permalink" href="#ASCII_CHAT_AUDIO_ADAPTIVE_EQ"><b
-              >ASCII_CHAT_AUDIO_ADAPTIVE_EQ</b></a>
-          </dt>
-          <dd>See: <b>--audio-adaptive-eq</b></dd>
-          <dt id="ASCII_CHAT_AUDIO_ANALYSIS">
-            <a class="permalink" href="#ASCII_CHAT_AUDIO_ANALYSIS"><b
-              >ASCII_CHAT_AUDIO_ANALYSIS</b></a>
-          </dt>
-          <dd>See: <b>--audio-analysis</b></dd>
-          <dt id="ASCII_CHAT_AUDIO_CAPTURE_SOURCE">
-            <a class="permalink" href="#ASCII_CHAT_AUDIO_CAPTURE_SOURCE"><b
-              >ASCII_CHAT_AUDIO_CAPTURE_SOURCE</b></a>
-          </dt>
-          <dd>See: <b>--audio-capture-source</b></dd>
-          <dt id="ASCII_CHAT_AUDIO_FFT_SIZE">
-            <a class="permalink" href="#ASCII_CHAT_AUDIO_FFT_SIZE"><b
-              >ASCII_CHAT_AUDIO_FFT_SIZE</b></a>
-          </dt>
-          <dd>See: <b>--audio-fft-size</b></dd>
-          <dt id="ASCII_CHAT_AUDIO_MULTIBAND">
-            <a class="permalink" href="#ASCII_CHAT_AUDIO_MULTIBAND"><b
-              >ASCII_CHAT_AUDIO_MULTIBAND</b></a>
-          </dt>
-          <dd>See: <b>--audio-multiband</b></dd>
-          <dt id="ASCII_CHAT_AUDIO_PITCH_CORRECT">
-            <a class="permalink" href="#ASCII_CHAT_AUDIO_PITCH_CORRECT"><b
-              >ASCII_CHAT_AUDIO_PITCH_CORRECT</b></a>
-          </dt>
-          <dd>See: <b>--audio-pitch-correct</b></dd>
-          <dt id="ASCII_CHAT_AUDIO_SOURCE">
-            <a class="permalink" href="#ASCII_CHAT_AUDIO_SOURCE"><b
-              >ASCII_CHAT_AUDIO_SOURCE</b></a>
-          </dt>
-          <dd>See: <b>--audio-source</b></dd>
-          <dt id="ASCII_CHAT_AUDIO_SPECTRAL_AGC">
-            <a class="permalink" href="#ASCII_CHAT_AUDIO_SPECTRAL_AGC"><b
-              >ASCII_CHAT_AUDIO_SPECTRAL_AGC</b></a>
-          </dt>
-          <dd>See: <b>--audio-spectral-agc</b></dd>
-          <dt id="ASCII_CHAT_AUDIO_SPECTRAL_GATE">
-            <a class="permalink" href="#ASCII_CHAT_AUDIO_SPECTRAL_GATE"><b
-              >ASCII_CHAT_AUDIO_SPECTRAL_GATE</b></a>
-          </dt>
-          <dd>See: <b>--audio-spectral-gate</b></dd>
-          <dt id="ASCII_CHAT_AUDIO_SPECTRAL_MIXER">
-            <a class="permalink" href="#ASCII_CHAT_AUDIO_SPECTRAL_MIXER"><b
-              >ASCII_CHAT_AUDIO_SPECTRAL_MIXER</b></a>
-          </dt>
-          <dd>See: <b>--audio-spectral-mixer</b></dd>
-          <dt id="ASCII_CHAT_CLIENT_KEYS">
-            <a class="permalink" href="#ASCII_CHAT_CLIENT_KEYS"><b
-              >ASCII_CHAT_CLIENT_KEYS</b></a>
-          </dt>
-          <dd>See: <b>--client-keys</b></dd>
-          <dt id="ASCII_CHAT_COLOR">
-            <a class="permalink" href="#ASCII_CHAT_COLOR"><b
-              >ASCII_CHAT_COLOR</b></a>
-          </dt>
-          <dd>See: <b>--color</b></dd>
-          <dt id="ASCII_CHAT_COLOR_FILTER">
-            <a class="permalink" href="#ASCII_CHAT_COLOR_FILTER"><b
-              >ASCII_CHAT_COLOR_FILTER</b></a>
-          </dt>
-          <dd>See: <b>--color-filter</b></dd>
-          <dt id="ASCII_CHAT_COLOR_MODE">
-            <a class="permalink" href="#ASCII_CHAT_COLOR_MODE"><b
-              >ASCII_CHAT_COLOR_MODE</b></a>
-          </dt>
-          <dd>See: <b>--color-mode</b></dd>
-          <dt id="ASCII_CHAT_COLOR_SCHEME">
-            <a class="permalink" href="#ASCII_CHAT_COLOR_SCHEME"><b
-              >ASCII_CHAT_COLOR_SCHEME</b></a>
-          </dt>
-          <dd>See: <b>--color-scheme</b></dd>
-          <dt id="ASCII_CHAT_COMPRESSION_LEVEL">
-            <a class="permalink" href="#ASCII_CHAT_COMPRESSION_LEVEL"><b
-              >ASCII_CHAT_COMPRESSION_LEVEL</b></a>
-          </dt>
-          <dd>See: <b>--compression-level</b></dd>
-          <dt id="ASCII_CHAT_DATABASE">
-            <a class="permalink" href="#ASCII_CHAT_DATABASE"><b
-              >ASCII_CHAT_DATABASE</b></a>
-          </dt>
-          <dd>See: <b>--database</b></dd>
-          <dt id="ASCII_CHAT_DISCOVERY">
-            <a class="permalink" href="#ASCII_CHAT_DISCOVERY"><b
-              >ASCII_CHAT_DISCOVERY</b></a>
-          </dt>
-          <dd>See: <b>--discovery</b></dd>
-          <dt id="ASCII_CHAT_DISCOVERY_EXPOSE_IP">
-            <a class="permalink" href="#ASCII_CHAT_DISCOVERY_EXPOSE_IP"><b
-              >ASCII_CHAT_DISCOVERY_EXPOSE_IP</b></a>
-          </dt>
-          <dd>See: <b>--discovery-expose-ip</b></dd>
-          <dt id="ASCII_CHAT_DISCOVERY_INSECURE">
-            <a class="permalink" href="#ASCII_CHAT_DISCOVERY_INSECURE"><b
-              >ASCII_CHAT_DISCOVERY_INSECURE</b></a>
-          </dt>
-          <dd>See: <b>--discovery-insecure</b></dd>
-          <dt id="ASCII_CHAT_DISCOVERY_SERVER">
-            <a class="permalink" href="#ASCII_CHAT_DISCOVERY_SERVER"><b
-              >ASCII_CHAT_DISCOVERY_SERVER</b></a>
-          </dt>
-          <dd>See: <b>--discovery-service</b></dd>
-          <dt id="ASCII_CHAT_DISCOVERY_SERVER_KEY">
-            <a class="permalink" href="#ASCII_CHAT_DISCOVERY_SERVER_KEY"><b
-              >ASCII_CHAT_DISCOVERY_SERVER_KEY</b></a>
-          </dt>
-          <dd>See: <b>--discovery-service-key</b></dd>
-          <dt id="ASCII_CHAT_DISCOVERY_SERVICE_PORT">
-            <a class="permalink" href="#ASCII_CHAT_DISCOVERY_SERVICE_PORT"><b
-              >ASCII_CHAT_DISCOVERY_SERVICE_PORT</b></a>
-          </dt>
-          <dd>See: <b>--discovery-service-port</b></dd>
-          <dt id="ASCII_CHAT_DISCOVERY_SERVICE_URL">
-            <a class="permalink" href="#ASCII_CHAT_DISCOVERY_SERVICE_URL"><b
-              >ASCII_CHAT_DISCOVERY_SERVICE_URL</b></a>
-          </dt>
-          <dd>See: <b>--discovery-service-url</b></dd>
-          <dt id="ASCII_CHAT_ENCODE_AUDIO">
-            <a class="permalink" href="#ASCII_CHAT_ENCODE_AUDIO"><b
-              >ASCII_CHAT_ENCODE_AUDIO</b></a>
-          </dt>
-          <dd>See: <b>--encode-audio</b></dd>
-          <dt id="ASCII_CHAT_ENCRYPT">
-            <a class="permalink" href="#ASCII_CHAT_ENCRYPT"><b
-              >ASCII_CHAT_ENCRYPT</b></a>
-          </dt>
-          <dd>See: <b>--encrypt</b></dd>
-          <dt id="ASCII_CHAT_FACE_FOLLOW">
-            <a class="permalink" href="#ASCII_CHAT_FACE_FOLLOW"><b
-              >ASCII_CHAT_FACE_FOLLOW</b></a>
-          </dt>
-          <dd>See: <b>--face-follow</b></dd>
-          <dt id="ASCII_CHAT_FACE_FOLLOW_DEBUG">
-            <a class="permalink" href="#ASCII_CHAT_FACE_FOLLOW_DEBUG"><b
-              >ASCII_CHAT_FACE_FOLLOW_DEBUG</b></a>
-          </dt>
-          <dd>See: <b>--face-follow-debug</b></dd>
-          <dt id="ASCII_CHAT_FFT">
-            <a class="permalink" href="#ASCII_CHAT_FFT"><b
-              >ASCII_CHAT_FFT</b></a>
-          </dt>
-          <dd>See: <b>--fft</b></dd>
-          <dt id="ASCII_CHAT_FILE">
-            <a class="permalink" href="#ASCII_CHAT_FILE"><b
-              >ASCII_CHAT_FILE</b></a>
-          </dt>
-          <dd>See: <b>--file</b></dd>
-          <dt id="ASCII_CHAT_FLIP_X">
-            <a class="permalink" href="#ASCII_CHAT_FLIP_X"><b
-              >ASCII_CHAT_FLIP_X</b></a>
-          </dt>
-          <dd>See: <b>--flip-x</b></dd>
-          <dt id="ASCII_CHAT_FLIP_Y">
-            <a class="permalink" href="#ASCII_CHAT_FLIP_Y"><b
-              >ASCII_CHAT_FLIP_Y</b></a>
-          </dt>
-          <dd>See: <b>--flip-y</b></dd>
-          <dt id="ASCII_CHAT_FPS">
-            <a class="permalink" href="#ASCII_CHAT_FPS"><b
-              >ASCII_CHAT_FPS</b></a>
-          </dt>
-          <dd>See: <b>--fps</b></dd>
-          <dt id="ASCII_CHAT_FPS_COUNTER">
-            <a class="permalink" href="#ASCII_CHAT_FPS_COUNTER"><b
-              >ASCII_CHAT_FPS_COUNTER</b></a>
-          </dt>
-          <dd>See: <b>--fps-counter</b></dd>
-          <dt id="ASCII_CHAT_GREP">
-            <a class="permalink" href="#ASCII_CHAT_GREP"><b
-              >ASCII_CHAT_GREP</b></a>
-          </dt>
-          <dd>See: <b>--grep</b></dd>
-          <dt id="ASCII_CHAT_HEIGHT">
-            <a class="permalink" href="#ASCII_CHAT_HEIGHT"><b
-              >ASCII_CHAT_HEIGHT</b></a>
-          </dt>
-          <dd>See: <b>--height</b></dd>
-          <dt id="ASCII_CHAT_HTTP_ORIGIN">
-            <a class="permalink" href="#ASCII_CHAT_HTTP_ORIGIN"><b
-              >ASCII_CHAT_HTTP_ORIGIN</b></a>
-          </dt>
-          <dd>See: <b>--http-origin</b></dd>
-          <dt id="ASCII_CHAT_HTTP_TLS_CERT">
-            <a class="permalink" href="#ASCII_CHAT_HTTP_TLS_CERT"><b
-              >ASCII_CHAT_HTTP_TLS_CERT</b></a>
-          </dt>
-          <dd>See: <b>--http-tls-cert</b></dd>
-          <dt id="ASCII_CHAT_HTTP_TLS_KEY">
-            <a class="permalink" href="#ASCII_CHAT_HTTP_TLS_KEY"><b
-              >ASCII_CHAT_HTTP_TLS_KEY</b></a>
-          </dt>
-          <dd>See: <b>--http-tls-key</b></dd>
-          <dt id="ASCII_CHAT_HTTP_TLS_KEY_PASSWORD">
-            <a class="permalink" href="#ASCII_CHAT_HTTP_TLS_KEY_PASSWORD"><b
-              >ASCII_CHAT_HTTP_TLS_KEY_PASSWORD</b></a>
-          </dt>
-          <dd>See: <b>--http-tls-key-password</b></dd>
-          <dt id="ASCII_CHAT_IVOLUME">
-            <a class="permalink" href="#ASCII_CHAT_IVOLUME"><b
-              >ASCII_CHAT_IVOLUME</b></a>
-          </dt>
-          <dd>See: <b>--ivolume</b></dd>
-          <dt id="ASCII_CHAT_JSON">
-            <a class="permalink" href="#ASCII_CHAT_JSON"><b
-              >ASCII_CHAT_JSON</b></a>
-          </dt>
-          <dd>See: <b>--json</b></dd>
-          <dt id="ASCII_CHAT_KEEPAWAKE">
-            <a class="permalink" href="#ASCII_CHAT_KEEPAWAKE"><b
-              >ASCII_CHAT_KEEPAWAKE</b></a>
-          </dt>
-          <dd>See: <b>--keepawake</b></dd>
-          <dt id="ASCII_CHAT_KEY">
-            <a class="permalink" href="#ASCII_CHAT_KEY"><b
-              >ASCII_CHAT_KEY</b></a>
-          </dt>
-          <dd>See: <b>--key</b></dd>
           <dt id="ASCII_CHAT_KEY_PASSWORD">
             <a class="permalink" href="#ASCII_CHAT_KEY_PASSWORD"><b
               >ASCII_CHAT_KEY_PASSWORD</b></a>
@@ -2811,188 +1369,6 @@ https://example.com/stream.m3u8</pre>
             Passphrase for encrypted SSH or GPG private keys. Prefer to use
             ssh-agent or gpg-agent.
           </dd>
-          <dt id="ASCII_CHAT_LOG_FILE">
-            <a class="permalink" href="#ASCII_CHAT_LOG_FILE"><b
-              >ASCII_CHAT_LOG_FILE</b></a>
-          </dt>
-          <dd>See: <b>--log-file</b></dd>
-          <dt id="ASCII_CHAT_LOG_FORMAT_CONSOLE">
-            <a class="permalink" href="#ASCII_CHAT_LOG_FORMAT_CONSOLE"><b
-              >ASCII_CHAT_LOG_FORMAT_CONSOLE</b></a>
-          </dt>
-          <dd>See: <b>--log-format-console</b></dd>
-          <dt id="ASCII_CHAT_LOG_LEVEL">
-            <a class="permalink" href="#ASCII_CHAT_LOG_LEVEL"><b
-              >ASCII_CHAT_LOG_LEVEL</b></a>
-          </dt>
-          <dd>See: <b>--log-level</b></dd>
-          <dt id="ASCII_CHAT_LOG_TEMPLATE">
-            <a class="permalink" href="#ASCII_CHAT_LOG_TEMPLATE"><b
-              >ASCII_CHAT_LOG_TEMPLATE</b></a>
-          </dt>
-          <dd>See: <b>--log-template</b></dd>
-          <dt id="ASCII_CHAT_LOOP">
-            <a class="permalink" href="#ASCII_CHAT_LOOP"><b
-              >ASCII_CHAT_LOOP</b></a>
-          </dt>
-          <dd>See: <b>--loop</b></dd>
-          <dt id="ASCII_CHAT_MATRIX">
-            <a class="permalink" href="#ASCII_CHAT_MATRIX"><b
-              >ASCII_CHAT_MATRIX</b></a>
-          </dt>
-          <dd>See: <b>--matrix</b></dd>
-          <dt id="ASCII_CHAT_MAX_CLIENTS">
-            <a class="permalink" href="#ASCII_CHAT_MAX_CLIENTS"><b
-              >ASCII_CHAT_MAX_CLIENTS</b></a>
-          </dt>
-          <dd>See: <b>--max-clients</b></dd>
-          <dt id="ASCII_CHAT_MICROPHONE_CHANNEL">
-            <a class="permalink" href="#ASCII_CHAT_MICROPHONE_CHANNEL"><b
-              >ASCII_CHAT_MICROPHONE_CHANNEL</b></a>
-          </dt>
-          <dd>See: <b>--microphone-channel</b></dd>
-          <dt id="ASCII_CHAT_MICROPHONE_CHANNELS">
-            <a class="permalink" href="#ASCII_CHAT_MICROPHONE_CHANNELS"><b
-              >ASCII_CHAT_MICROPHONE_CHANNELS</b></a>
-          </dt>
-          <dd>See: <b>--microphone-channels</b></dd>
-          <dt id="ASCII_CHAT_MICROPHONE_INDEX">
-            <a class="permalink" href="#ASCII_CHAT_MICROPHONE_INDEX"><b
-              >ASCII_CHAT_MICROPHONE_INDEX</b></a>
-          </dt>
-          <dd>See: <b>--microphone-index</b></dd>
-          <dt id="ASCII_CHAT_MICROPHONE_VOLUME">
-            <a class="permalink" href="#ASCII_CHAT_MICROPHONE_VOLUME"><b
-              >ASCII_CHAT_MICROPHONE_VOLUME</b></a>
-          </dt>
-          <dd>See: <b>--microphone-volume</b></dd>
-          <dt id="ASCII_CHAT_NO_AUDIO_MIXER">
-            <a class="permalink" href="#ASCII_CHAT_NO_AUDIO_MIXER"><b
-              >ASCII_CHAT_NO_AUDIO_MIXER</b></a>
-          </dt>
-          <dd>See: <b>--no-audio-mixer</b></dd>
-          <dt id="ASCII_CHAT_NO_AUDIO_PLAYBACK">
-            <a class="permalink" href="#ASCII_CHAT_NO_AUDIO_PLAYBACK"><b
-              >ASCII_CHAT_NO_AUDIO_PLAYBACK</b></a>
-          </dt>
-          <dd>See: <b>--no-audio-playback</b></dd>
-          <dt id="ASCII_CHAT_NO_AUTH">
-            <a class="permalink" href="#ASCII_CHAT_NO_AUTH"><b
-              >ASCII_CHAT_NO_AUTH</b></a>
-          </dt>
-          <dd>See: <b>--no-auth</b></dd>
-          <dt id="ASCII_CHAT_NO_CHECK_UPDATE">
-            <a class="permalink" href="#ASCII_CHAT_NO_CHECK_UPDATE"><b
-              >ASCII_CHAT_NO_CHECK_UPDATE</b></a>
-          </dt>
-          <dd>See: <b>--no-check-update</b></dd>
-          <dt id="ASCII_CHAT_NO_COMPRESS">
-            <a class="permalink" href="#ASCII_CHAT_NO_COMPRESS"><b
-              >ASCII_CHAT_NO_COMPRESS</b></a>
-          </dt>
-          <dd>See: <b>--no-compress</b></dd>
-          <dt id="ASCII_CHAT_NO_ENCODE_AUDIO">
-            <a class="permalink" href="#ASCII_CHAT_NO_ENCODE_AUDIO"><b
-              >ASCII_CHAT_NO_ENCODE_AUDIO</b></a>
-          </dt>
-          <dd>See: <b>--no-encode-audio</b></dd>
-          <dt id="ASCII_CHAT_NO_ENCRYPT">
-            <a class="permalink" href="#ASCII_CHAT_NO_ENCRYPT"><b
-              >ASCII_CHAT_NO_ENCRYPT</b></a>
-          </dt>
-          <dd>See: <b>--no-encrypt</b></dd>
-          <dt id="ASCII_CHAT_NO_KEEPAWAKE">
-            <a class="permalink" href="#ASCII_CHAT_NO_KEEPAWAKE"><b
-              >ASCII_CHAT_NO_KEEPAWAKE</b></a>
-          </dt>
-          <dd>See: <b>--no-keepawake</b></dd>
-          <dt id="ASCII_CHAT_NO_WEBRTC">
-            <a class="permalink" href="#ASCII_CHAT_NO_WEBRTC"><b
-              >ASCII_CHAT_NO_WEBRTC</b></a>
-          </dt>
-          <dd>See: <b>--no-webrtc</b></dd>
-          <dt id="ASCII_CHAT_OTEL_CA_FILE">
-            <a class="permalink" href="#ASCII_CHAT_OTEL_CA_FILE"><b
-              >ASCII_CHAT_OTEL_CA_FILE</b></a>
-          </dt>
-          <dd>See: <b>--otel-ca-file</b></dd>
-          <dt id="ASCII_CHAT_OTEL_ENABLED_TELEMETRY">
-            <a class="permalink" href="#ASCII_CHAT_OTEL_ENABLED_TELEMETRY"><b
-              >ASCII_CHAT_OTEL_ENABLED_TELEMETRY</b></a>
-          </dt>
-          <dd>See: <b>--otel-enabled-telemetry</b></dd>
-          <dt id="ASCII_CHAT_OTEL_ENDPOINT">
-            <a class="permalink" href="#ASCII_CHAT_OTEL_ENDPOINT"><b
-              >ASCII_CHAT_OTEL_ENDPOINT</b></a>
-          </dt>
-          <dd>See: <b>--otel-endpoint</b></dd>
-          <dt id="ASCII_CHAT_OTEL_LOG_LEVEL">
-            <a class="permalink" href="#ASCII_CHAT_OTEL_LOG_LEVEL"><b
-              >ASCII_CHAT_OTEL_LOG_LEVEL</b></a>
-          </dt>
-          <dd>See: <b>--otel-log-level</b></dd>
-          <dt id="ASCII_CHAT_OTEL_METRICS_INTERVAL">
-            <a class="permalink" href="#ASCII_CHAT_OTEL_METRICS_INTERVAL"><b
-              >ASCII_CHAT_OTEL_METRICS_INTERVAL</b></a>
-          </dt>
-          <dd>See: <b>--otel-metrics-interval</b></dd>
-          <dt id="ASCII_CHAT_OTEL_QUEUE_CAPACITY">
-            <a class="permalink" href="#ASCII_CHAT_OTEL_QUEUE_CAPACITY"><b
-              >ASCII_CHAT_OTEL_QUEUE_CAPACITY</b></a>
-          </dt>
-          <dd>See: <b>--otel-queue-capacity</b></dd>
-          <dt id="ASCII_CHAT_OTEL_REALTIME_MAX_PER_SECOND">
-            <a
-              class="permalink"
-              href="#ASCII_CHAT_OTEL_REALTIME_MAX_PER_SECOND"
-            ><b>ASCII_CHAT_OTEL_REALTIME_MAX_PER_SECOND</b></a>
-          </dt>
-          <dd>See: <b>--otel-realtime-max-per-second</b></dd>
-          <dt id="ASCII_CHAT_OTEL_REALTIME_SAMPLE_RATE">
-            <a class="permalink" href="#ASCII_CHAT_OTEL_REALTIME_SAMPLE_RATE"><b
-              >ASCII_CHAT_OTEL_REALTIME_SAMPLE_RATE</b></a>
-          </dt>
-          <dd>See: <b>--otel-realtime-sample-rate</b></dd>
-          <dt id="ASCII_CHAT_OTEL_TIMEOUT">
-            <a class="permalink" href="#ASCII_CHAT_OTEL_TIMEOUT"><b
-              >ASCII_CHAT_OTEL_TIMEOUT</b></a>
-          </dt>
-          <dd>See: <b>--otel-timeout</b></dd>
-          <dt id="ASCII_CHAT_PALETTE">
-            <a class="permalink" href="#ASCII_CHAT_PALETTE"><b
-              >ASCII_CHAT_PALETTE</b></a>
-          </dt>
-          <dd>See: <b>--palette</b></dd>
-          <dt id="ASCII_CHAT_PALETTE_CHARS">
-            <a class="permalink" href="#ASCII_CHAT_PALETTE_CHARS"><b
-              >ASCII_CHAT_PALETTE_CHARS</b></a>
-          </dt>
-          <dd>See: <b>--palette-chars</b></dd>
-          <dt id="ASCII_CHAT_PASSWORD">
-            <a class="permalink" href="#ASCII_CHAT_PASSWORD"><b
-              >ASCII_CHAT_PASSWORD</b></a>
-          </dt>
-          <dd>See: <b>--password</b></dd>
-          <dt id="ASCII_CHAT_PAUSE">
-            <a class="permalink" href="#ASCII_CHAT_PAUSE"><b
-              >ASCII_CHAT_PAUSE</b></a>
-          </dt>
-          <dd>See: <b>--pause</b></dd>
-          <dt id="ASCII_CHAT_PORT">
-            <a class="permalink" href="#ASCII_CHAT_PORT"><b
-              >ASCII_CHAT_PORT</b></a>
-          </dt>
-          <dd>See: <b>--port</b></dd>
-          <dt id="ASCII_CHAT_PORT_FORWARDING">
-            <a class="permalink" href="#ASCII_CHAT_PORT_FORWARDING"><b
-              >ASCII_CHAT_PORT_FORWARDING</b></a>
-          </dt>
-          <dd>See: <b>--port-forwarding</b></dd>
-          <dt id="ASCII_CHAT_PREFER_WEBRTC">
-            <a class="permalink" href="#ASCII_CHAT_PREFER_WEBRTC"><b
-              >ASCII_CHAT_PREFER_WEBRTC</b></a>
-          </dt>
-          <dd>See: <b>--prefer-webrtc</b></dd>
           <dt id="ASCII_CHAT_QUESTION_PROMPT_RESPONSE">
             <a class="permalink" href="#ASCII_CHAT_QUESTION_PROMPT_RESPONSE"><b
               >ASCII_CHAT_QUESTION_PROMPT_RESPONSE</b></a>
@@ -3005,283 +1381,6 @@ https://example.com/stream.m3u8</pre>
             &quot;y&quot;. Invalid formats (';', ';;', ';y') are rejected and
             fall back to interactive prompting with warning logs.
           </dd>
-          <dt id="ASCII_CHAT_QUIET">
-            <a class="permalink" href="#ASCII_CHAT_QUIET"><b
-              >ASCII_CHAT_QUIET</b></a>
-          </dt>
-          <dd>See: <b>--quiet</b></dd>
-          <dt id="ASCII_CHAT_RECONNECT_ATTEMPTS">
-            <a class="permalink" href="#ASCII_CHAT_RECONNECT_ATTEMPTS"><b
-              >ASCII_CHAT_RECONNECT_ATTEMPTS</b></a>
-          </dt>
-          <dd>See: <b>--reconnect-attempts</b></dd>
-          <dt id="ASCII_CHAT_RENDERER">
-            <a class="permalink" href="#ASCII_CHAT_RENDERER"><b
-              >ASCII_CHAT_RENDERER</b></a>
-          </dt>
-          <dd>See: <b>--renderer</b></dd>
-          <dt id="ASCII_CHAT_RENDER_FILE">
-            <a class="permalink" href="#ASCII_CHAT_RENDER_FILE"><b
-              >ASCII_CHAT_RENDER_FILE</b></a>
-          </dt>
-          <dd>See: <b>--render-file</b></dd>
-          <dt id="ASCII_CHAT_RENDER_FONT">
-            <a class="permalink" href="#ASCII_CHAT_RENDER_FONT"><b
-              >ASCII_CHAT_RENDER_FONT</b></a>
-          </dt>
-          <dd>See: <b>--render-font</b></dd>
-          <dt id="ASCII_CHAT_RENDER_FONT_SIZE">
-            <a class="permalink" href="#ASCII_CHAT_RENDER_FONT_SIZE"><b
-              >ASCII_CHAT_RENDER_FONT_SIZE</b></a>
-          </dt>
-          <dd>See: <b>--render-font-size</b></dd>
-          <dt id="ASCII_CHAT_RENDER_KITTY">
-            <a class="permalink" href="#ASCII_CHAT_RENDER_KITTY"><b
-              >ASCII_CHAT_RENDER_KITTY</b></a>
-          </dt>
-          <dd>See: <b>--render-kitty</b></dd>
-          <dt id="ASCII_CHAT_RENDER_MODE">
-            <a class="permalink" href="#ASCII_CHAT_RENDER_MODE"><b
-              >ASCII_CHAT_RENDER_MODE</b></a>
-          </dt>
-          <dd>See: <b>--render-mode</b></dd>
-          <dt id="ASCII_CHAT_RENDER_THEME">
-            <a class="permalink" href="#ASCII_CHAT_RENDER_THEME"><b
-              >ASCII_CHAT_RENDER_THEME</b></a>
-          </dt>
-          <dd>See: <b>--render-theme</b></dd>
-          <dt id="ASCII_CHAT_REQUIRE_CLIENT_IDENTITY">
-            <a class="permalink" href="#ASCII_CHAT_REQUIRE_CLIENT_IDENTITY"><b
-              >ASCII_CHAT_REQUIRE_CLIENT_IDENTITY</b></a>
-          </dt>
-          <dd>See: <b>--require-client-identity</b></dd>
-          <dt id="ASCII_CHAT_REQUIRE_SERVER_IDENTITY">
-            <a class="permalink" href="#ASCII_CHAT_REQUIRE_SERVER_IDENTITY"><b
-              >ASCII_CHAT_REQUIRE_SERVER_IDENTITY</b></a>
-          </dt>
-          <dd>See: <b>--require-server-identity</b></dd>
-          <dt id="ASCII_CHAT_SCAN">
-            <a class="permalink" href="#ASCII_CHAT_SCAN"><b
-              >ASCII_CHAT_SCAN</b></a>
-          </dt>
-          <dd>See: <b>--scan</b></dd>
-          <dt id="ASCII_CHAT_SEEK">
-            <a class="permalink" href="#ASCII_CHAT_SEEK"><b
-              >ASCII_CHAT_SEEK</b></a>
-          </dt>
-          <dd>See: <b>--seek</b></dd>
-          <dt id="ASCII_CHAT_SERVER">
-            <a class="permalink" href="#ASCII_CHAT_SERVER"><b
-              >ASCII_CHAT_SERVER</b></a>
-          </dt>
-          <dd>See: <b>--server</b></dd>
-          <dt id="ASCII_CHAT_SERVER_KEY">
-            <a class="permalink" href="#ASCII_CHAT_SERVER_KEY"><b
-              >ASCII_CHAT_SERVER_KEY</b></a>
-          </dt>
-          <dd>See: <b>--server-key</b></dd>
-          <dt id="ASCII_CHAT_SNAPSHOT">
-            <a class="permalink" href="#ASCII_CHAT_SNAPSHOT"><b
-              >ASCII_CHAT_SNAPSHOT</b></a>
-          </dt>
-          <dd>See: <b>--snapshot</b></dd>
-          <dt id="ASCII_CHAT_SNAPSHOT_DELAY">
-            <a class="permalink" href="#ASCII_CHAT_SNAPSHOT_DELAY"><b
-              >ASCII_CHAT_SNAPSHOT_DELAY</b></a>
-          </dt>
-          <dd>See: <b>--snapshot-delay</b></dd>
-          <dt id="ASCII_CHAT_SPEAKERS_INDEX">
-            <a class="permalink" href="#ASCII_CHAT_SPEAKERS_INDEX"><b
-              >ASCII_CHAT_SPEAKERS_INDEX</b></a>
-          </dt>
-          <dd>See: <b>--speakers-index</b></dd>
-          <dt id="ASCII_CHAT_SPEAKERS_VOLUME">
-            <a class="permalink" href="#ASCII_CHAT_SPEAKERS_VOLUME"><b
-              >ASCII_CHAT_SPEAKERS_VOLUME</b></a>
-          </dt>
-          <dd>See: <b>--speakers-volume</b></dd>
-          <dt id="ASCII_CHAT_SPECTRAL_AUDIO">
-            <a class="permalink" href="#ASCII_CHAT_SPECTRAL_AUDIO"><b
-              >ASCII_CHAT_SPECTRAL_AUDIO</b></a>
-          </dt>
-          <dd>See: <b>--spectral-audio</b></dd>
-          <dt id="ASCII_CHAT_SPLASH_SCREEN">
-            <a class="permalink" href="#ASCII_CHAT_SPLASH_SCREEN"><b
-              >ASCII_CHAT_SPLASH_SCREEN</b></a>
-          </dt>
-          <dd>See: <b>--splash-screen</b></dd>
-          <dt id="ASCII_CHAT_STABILIZE">
-            <a class="permalink" href="#ASCII_CHAT_STABILIZE"><b
-              >ASCII_CHAT_STABILIZE</b></a>
-          </dt>
-          <dd>See: <b>--stabilize</b></dd>
-          <dt id="ASCII_CHAT_STATS_INTERVAL">
-            <a class="permalink" href="#ASCII_CHAT_STATS_INTERVAL"><b
-              >ASCII_CHAT_STATS_INTERVAL</b></a>
-          </dt>
-          <dd>See: <b>--stats-interval</b></dd>
-          <dt id="ASCII_CHAT_STATUS_SCREEN">
-            <a class="permalink" href="#ASCII_CHAT_STATUS_SCREEN"><b
-              >ASCII_CHAT_STATUS_SCREEN</b></a>
-          </dt>
-          <dd>See: <b>--status-screen</b></dd>
-          <dt id="ASCII_CHAT_STRETCH">
-            <a class="permalink" href="#ASCII_CHAT_STRETCH"><b
-              >ASCII_CHAT_STRETCH</b></a>
-          </dt>
-          <dd>See: <b>--stretch</b></dd>
-          <dt id="ASCII_CHAT_STRIP_ANSI">
-            <a class="permalink" href="#ASCII_CHAT_STRIP_ANSI"><b
-              >ASCII_CHAT_STRIP_ANSI</b></a>
-          </dt>
-          <dd>See: <b>--strip-ansi</b></dd>
-          <dt id="ASCII_CHAT_STUN_SERVERS">
-            <a class="permalink" href="#ASCII_CHAT_STUN_SERVERS"><b
-              >ASCII_CHAT_STUN_SERVERS</b></a>
-          </dt>
-          <dd>See: <b>--stun-servers</b></dd>
-          <dt id="ASCII_CHAT_TEST_AUDIO">
-            <a class="permalink" href="#ASCII_CHAT_TEST_AUDIO"><b
-              >ASCII_CHAT_TEST_AUDIO</b></a>
-          </dt>
-          <dd>See: <b>--test-audio</b></dd>
-          <dt id="ASCII_CHAT_TRANSPORT">
-            <a class="permalink" href="#ASCII_CHAT_TRANSPORT"><b
-              >ASCII_CHAT_TRANSPORT</b></a>
-          </dt>
-          <dd>See: <b>--transport</b></dd>
-          <dt id="ASCII_CHAT_TURN_CREDENTIAL">
-            <a class="permalink" href="#ASCII_CHAT_TURN_CREDENTIAL"><b
-              >ASCII_CHAT_TURN_CREDENTIAL</b></a>
-          </dt>
-          <dd>See: <b>--turn-credential</b></dd>
-          <dt id="ASCII_CHAT_TURN_SECRET">
-            <a class="permalink" href="#ASCII_CHAT_TURN_SECRET"><b
-              >ASCII_CHAT_TURN_SECRET</b></a>
-          </dt>
-          <dd>See: <b>--turn-secret</b></dd>
-          <dt id="ASCII_CHAT_TURN_SERVERS">
-            <a class="permalink" href="#ASCII_CHAT_TURN_SERVERS"><b
-              >ASCII_CHAT_TURN_SERVERS</b></a>
-          </dt>
-          <dd>See: <b>--turn-servers</b></dd>
-          <dt id="ASCII_CHAT_TURN_USERNAME">
-            <a class="permalink" href="#ASCII_CHAT_TURN_USERNAME"><b
-              >ASCII_CHAT_TURN_USERNAME</b></a>
-          </dt>
-          <dd>See: <b>--turn-username</b></dd>
-          <dt id="ASCII_CHAT_URL">
-            <a class="permalink" href="#ASCII_CHAT_URL"><b
-              >ASCII_CHAT_URL</b></a>
-          </dt>
-          <dd>See: <b>--url</b></dd>
-          <dt id="ASCII_CHAT_UTF8">
-            <a class="permalink" href="#ASCII_CHAT_UTF8"><b
-              >ASCII_CHAT_UTF8</b></a>
-          </dt>
-          <dd>See: <b>--utf8</b></dd>
-          <dt id="ASCII_CHAT_VERBOSE">
-            <a class="permalink" href="#ASCII_CHAT_VERBOSE"><b
-              >ASCII_CHAT_VERBOSE</b></a>
-          </dt>
-          <dd>See: <b>--verbose</b></dd>
-          <dt id="ASCII_CHAT_VIDEO_CODEC">
-            <a class="permalink" href="#ASCII_CHAT_VIDEO_CODEC"><b
-              >ASCII_CHAT_VIDEO_CODEC</b></a>
-          </dt>
-          <dd>See: <b>--video-codec</b></dd>
-          <dt id="ASCII_CHAT_VOLUME">
-            <a class="permalink" href="#ASCII_CHAT_VOLUME"><b
-              >ASCII_CHAT_VOLUME</b></a>
-          </dt>
-          <dd>See: <b>--volume</b></dd>
-          <dt id="ASCII_CHAT_WAVEFORM">
-            <a class="permalink" href="#ASCII_CHAT_WAVEFORM"><b
-              >ASCII_CHAT_WAVEFORM</b></a>
-          </dt>
-          <dd>See: <b>--waveform</b></dd>
-          <dt id="ASCII_CHAT_WEBCAM_INDEX">
-            <a class="permalink" href="#ASCII_CHAT_WEBCAM_INDEX"><b
-              >ASCII_CHAT_WEBCAM_INDEX</b></a>
-          </dt>
-          <dd>See: <b>--webcam-index</b></dd>
-          <dt id="ASCII_CHAT_WEBRTC">
-            <a class="permalink" href="#ASCII_CHAT_WEBRTC"><b
-              >ASCII_CHAT_WEBRTC</b></a>
-          </dt>
-          <dd>See: <b>--webrtc</b></dd>
-          <dt id="ASCII_CHAT_WEBRTC_BIND_ADDRESS">
-            <a class="permalink" href="#ASCII_CHAT_WEBRTC_BIND_ADDRESS"><b
-              >ASCII_CHAT_WEBRTC_BIND_ADDRESS</b></a>
-          </dt>
-          <dd>See: <b>--webrtc-bind-address</b></dd>
-          <dt id="ASCII_CHAT_WEBRTC_DISABLE_TURN">
-            <a class="permalink" href="#ASCII_CHAT_WEBRTC_DISABLE_TURN"><b
-              >ASCII_CHAT_WEBRTC_DISABLE_TURN</b></a>
-          </dt>
-          <dd>See: <b>--webrtc-disable-turn</b></dd>
-          <dt id="ASCII_CHAT_WEBRTC_ICE_TIMEOUT">
-            <a class="permalink" href="#ASCII_CHAT_WEBRTC_ICE_TIMEOUT"><b
-              >ASCII_CHAT_WEBRTC_ICE_TIMEOUT</b></a>
-          </dt>
-          <dd>See: <b>--webrtc-ice-timeout</b></dd>
-          <dt id="ASCII_CHAT_WEBRTC_RECONNECT_ATTEMPTS">
-            <a class="permalink" href="#ASCII_CHAT_WEBRTC_RECONNECT_ATTEMPTS"><b
-              >ASCII_CHAT_WEBRTC_RECONNECT_ATTEMPTS</b></a>
-          </dt>
-          <dd>See: <b>--webrtc-reconnect-attempts</b></dd>
-          <dt id="ASCII_CHAT_WEBRTC_RELAY_ONLY">
-            <a class="permalink" href="#ASCII_CHAT_WEBRTC_RELAY_ONLY"><b
-              >ASCII_CHAT_WEBRTC_RELAY_ONLY</b></a>
-          </dt>
-          <dd>See: <b>--webrtc-relay-only</b></dd>
-          <dt id="ASCII_CHAT_WEBRTC_SKIP_HOST">
-            <a class="permalink" href="#ASCII_CHAT_WEBRTC_SKIP_HOST"><b
-              >ASCII_CHAT_WEBRTC_SKIP_HOST</b></a>
-          </dt>
-          <dd>See: <b>--webrtc-skip-host</b></dd>
-          <dt id="ASCII_CHAT_WEBRTC_SKIP_STUN">
-            <a class="permalink" href="#ASCII_CHAT_WEBRTC_SKIP_STUN"><b
-              >ASCII_CHAT_WEBRTC_SKIP_STUN</b></a>
-          </dt>
-          <dd>See: <b>--webrtc-skip-stun</b></dd>
-          <dt id="ASCII_CHAT_WEBSOCKET_PORT">
-            <a class="permalink" href="#ASCII_CHAT_WEBSOCKET_PORT"><b
-              >ASCII_CHAT_WEBSOCKET_PORT</b></a>
-          </dt>
-          <dd>See: <b>--websocket-port</b></dd>
-          <dt id="ASCII_CHAT_WEBSOCKET_TLS_CERT">
-            <a class="permalink" href="#ASCII_CHAT_WEBSOCKET_TLS_CERT"><b
-              >ASCII_CHAT_WEBSOCKET_TLS_CERT</b></a>
-          </dt>
-          <dd>See: <b>--websocket-tls-cert</b></dd>
-          <dt id="ASCII_CHAT_WEBSOCKET_TLS_KEY">
-            <a class="permalink" href="#ASCII_CHAT_WEBSOCKET_TLS_KEY"><b
-              >ASCII_CHAT_WEBSOCKET_TLS_KEY</b></a>
-          </dt>
-          <dd>See: <b>--websocket-tls-key</b></dd>
-          <dt id="ASCII_CHAT_WEBSOCKET_TLS_KEY_PASSWORD">
-            <a
-              class="permalink"
-              href="#ASCII_CHAT_WEBSOCKET_TLS_KEY_PASSWORD"
-            ><b>ASCII_CHAT_WEBSOCKET_TLS_KEY_PASSWORD</b></a>
-          </dt>
-          <dd>See: <b>--websocket-tls-key-password</b></dd>
-          <dt id="ASCII_CHAT_WIDTH">
-            <a class="permalink" href="#ASCII_CHAT_WIDTH"><b
-              >ASCII_CHAT_WIDTH</b></a>
-          </dt>
-          <dd>See: <b>--width</b></dd>
-          <dt id="ASCII_CHAT_YT_DLP_OPTIONS">
-            <a class="permalink" href="#ASCII_CHAT_YT_DLP_OPTIONS"><b
-              >ASCII_CHAT_YT_DLP_OPTIONS</b></a>
-          </dt>
-          <dd>See: <b>--yt-dlp-options</b></dd>
-          <dt id="ASCII_CHAT_ZALGO">
-            <a class="permalink" href="#ASCII_CHAT_ZALGO"><b
-              >ASCII_CHAT_ZALGO</b></a>
-          </dt>
-          <dd>See: <b>--zalgo</b></dd>
           <dt id="COLORTERM">
             <a class="permalink" href="#COLORTERM"><b>COLORTERM</b></a>
           </dt>
@@ -3296,9 +1395,7 @@ https://example.com/stream.m3u8</pre>
             GPG home directory for gpg-agent and key management. Defaults to
             ~/.gnupg if not set. Used when authenticating with GPG keys.
           </dd>
-          <dt id="HOME">
-            <a class="permalink" href="#HOME"><b>HOME</b></a>
-          </dt>
+          <dt id="HOME"><a class="permalink" href="#HOME"><b>HOME</b></a></dt>
           <dd>
             User home directory on Unix/macOS and Windows. Used to locate config
             files (.ascii-chat/ on Unix, third fallback on Windows), SSH keys
@@ -3320,9 +1417,7 @@ https://example.com/stream.m3u8</pre>
             Override log level via environment variable. Values: dev, debug,
             info, warn,
           </dd>
-          <dt id="PORT">
-            <a class="permalink" href="#PORT"><b>PORT</b></a>
-          </dt>
+          <dt id="PORT"><a class="permalink" href="#PORT"><b>PORT</b></a></dt>
           <dd>
             Alternative name for <b>ASCII_CHAT_PORT</b>. Sets the server or
             client port. Takes lower priority than <b>ASCII_CHAT_PORT</b>. See
@@ -3342,16 +1437,12 @@ https://example.com/stream.m3u8</pre>
             Path to the SSH agent socket. Set automatically by ssh-agent. Use
             this for
           </dd>
-          <dt id="TERM">
-            <a class="permalink" href="#TERM"><b>TERM</b></a>
-          </dt>
+          <dt id="TERM"><a class="permalink" href="#TERM"><b>TERM</b></a></dt>
           <dd>
             Terminal type identifier. Used for terminal capability detection and
             color mode
           </dd>
-          <dt id="USER">
-            <a class="permalink" href="#USER"><b>USER</b></a>
-          </dt>
+          <dt id="USER"><a class="permalink" href="#USER"><b>USER</b></a></dt>
           <dd>
             Current user identifier on Unix/macOS. Used for TOFU host
             verification to associate server keys with specific users.
@@ -3372,18 +1463,13 @@ https://example.com/stream.m3u8</pre>
             is not set, %USERPROFILE%\AppData\Roaming\ascii-chat\ is used for
             config files (first fallback in the chain).
           </dd>
-          <dt id="WEBCAM_DISABLED">
-            <a class="permalink" href="#WEBCAM_DISABLED"><b
-              >WEBCAM_DISABLED</b></a>
-          </dt>
-          <dd>See: <b>--test-pattern</b></dd>
           <dt id="WS_PORT">
             <a class="permalink" href="#WS_PORT"><b>WS_PORT</b></a>
           </dt>
           <dd>
             Alternative name for <b>ASCII_CHAT_WEBSOCKET_PORT</b>. Sets the
-            WebSocket server port. Takes lower priority than
-            <b>ASCII_CHAT_WEBSOCKET_PORT</b>. See <b>--websocket-port</b>.
+            WebSocket server port. Takes lower priority than <b
+            >ASCII_CHAT_WEBSOCKET_PORT</b>. See <b>--websocket-port</b>.
           </dd>
           <dt id="XDG_CONFIG_DIRS">
             <a class="permalink" href="#XDG_CONFIG_DIRS"><b
@@ -3434,8 +1520,8 @@ https://example.com/stream.m3u8</pre>
             <b>Frame Rate</b>: The default <b>--fps 0</b> selects the negotiated
             webcam capture rate or the media source frame rate when available.
             If the rate cannot be determined, capture falls back to 60 FPS. Set
-            <b>--fps</b> to a value from 1 to 144 to request a specific frame
-            rate.
+            <b>--fps</b>
+            to a value from 1 to 144 to request a specific frame rate.
           </li>
           <li>
             <b>Ed25519 Keys Only</b>: Only Ed25519 SSH keys are supported. RSA
@@ -3444,8 +1530,8 @@ https://example.com/stream.m3u8</pre>
           </li>
           <li>
             <b>Terminal Detection</b>: Color capabilities are auto-detected from
-            $COLORTERM, $TERM, and terminal queries. Use
-            <b>--show-capabilities</b> to see what was detected. If detection
+            $COLORTERM, $TERM, and terminal queries. Use <b
+            >--show-capabilities</b> to see what was detected. If detection
             fails, terminal size falls back to 110x70 characters.
           </li>
           <li>
@@ -3457,10 +1543,10 @@ https://example.com/stream.m3u8</pre>
             <b>SSH/GPG Agent</b>: For password-free authentication with
             encrypted SSH or GPG keys, use ssh-agent or gpg-agent. Make sure
             $SSH_AUTH_SOCK is set to the agent socket path. Keys stay in the
-            agent and never touch disk in plaintext. Tip: put
-            <b>eval $(ssh-agent) &gt; /dev/null</b> in your shell profile and
-            use ssh-add -s to add keys to the agent. Check
-            <b>gpg-agent --help</b> for help.
+            agent and never touch disk in plaintext. Tip: put <b>eval
+              $(ssh-agent) &gt; /dev/null</b> in your shell profile and use
+            ssh-add -s to add keys to the agent. Check <b>gpg-agent --help</b>
+            for help.
           </li>
           <li>
             <b>GitHub/GitLab Keys</b>: Use <b>github:username</b> or
@@ -3483,7 +1569,8 @@ https://example.com/stream.m3u8</pre>
           <li>
             <b>Half-Block Mode</b>: The <b>--render-mode half-block</b> option
             doubles vertical resolution but requires UTF-8 support. Always use
-            <b>--utf8</b> with half-block mode.
+            <b>--utf8</b>
+            with half-block mode.
           </li>
           <li>
             <b>Performance</b>: For best performance, use truecolor mode with a
@@ -3501,9 +1588,9 @@ https://example.com/stream.m3u8</pre>
             mode (<b>mirror --snapshot &gt; file</b>), ascii-chat automatically
             detects that stdout is not a terminal and outputs the ASCII art to
             stdout and all logs to stderr, even INFO. If you want only a single
-            frame use <b>--snapshot-delay 0</b>. Use
-            <b>--color-mode mono</b> for completely plain ASCII with no escape
-            codes at all.
+            frame use
+            <b>--snapshot-delay 0</b>. Use <b>--color-mode mono</b> for
+            completely plain ASCII with no escape codes at all.
           </li>
           <li>
             <b>Encrypted Keys</b>: Encrypted private keys (SSH/GPG) work well
@@ -3532,10 +1619,9 @@ https://example.com/stream.m3u8</pre>
         </h1>
         <p class="Pp">
           <b>ascii-chat</b>(5), <b>ssh</b>(1), <b>ssh-keygen</b>(1),
-          <b>ssh-agent</b>(1), <b>ssh-keyscan</b>(1),
-          <b>gpg-agent</b>(1), <b>stty</b>(1),
-          <b>ffmpeg-formats</b>(1), <b>ffmpeg-codecs</b>(1), <b>yt-dlp</b>(1),
-          <b>v4l2-ctl</b>(1)
+          <b>ssh-agent</b>(1), <b>ssh-keyscan</b>(1), <b>gpg-agent</b>(1),
+          <b>stty</b>(1), <b>ffmpeg-formats</b>(1), <b>ffmpeg-codecs</b>(1),
+          <b>yt-dlp</b>(1), <b>v4l2-ctl</b>(1)
         </p>
         <p class="Pp">
           <b>ascii-chat</b> API documentation (section 3):
@@ -3585,8 +1671,8 @@ https://example.com/stream.m3u8</pre>
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">2026-11-03</td>
-        <td class="foot-os">ascii-chat 0.14.7</td>
+        <td class="foot-date">2026-12-06</td>
+        <td class="foot-os">ascii-chat 0.16.125</td>
       </tr>
     </table>
   </body>

@@ -91,8 +91,15 @@
  * Clang, GCC, and MSVC (on Windows) are supported native toolchains, with Ninja
  * as the normal generator. `default` uses AUTO selection in the order Clang,
  * then GCC, then MSVC; use `default-clang`, `default-gcc`, or `default-msvc` to pin a
- * family. Keep separate build directories when switching compiler installations
- * or sanitizer runtimes.
+ * family. `CMAKE_UTILS_COMPILER` and `CMAKE_UTILS_BUILD_SYSTEM_ORDER` select
+ * a compiler or its fallback order. `CMAKE_UTILS_LINKER` selects `MOLD`,
+ * `GOLD`, `LLVM`, `GNU`, `MSVC`, `SYSTEM`, or `LD`; `CMAKE_LINKER_TYPE` can
+ * also select a supported CMake linker. The default `CMAKE_UTILS_LINKER_ORDER`
+ * tries mold, gold, the compiler's matching linker, the platform linker, then
+ * `ld`. mold and gold are used only for compatible native Linux ELF targets.
+ * An explicit compiler, linker type, or toolchain takes precedence. Keep
+ * separate build directories when switching compiler installations or
+ * sanitizer runtimes.
  * The native @ref topic_recast "Recast transformer" requires LLVM 19 or newer,
  * its C++ development headers and libraries, and libclang. The dependency
  * installers provision these;
@@ -102,7 +109,7 @@
  * when it cannot discover libclang.
  *
  * Linux release builds can use `USE_MUSL=ON`; CMake exposes that option only on
- * Linux. The path needs musl-gcc, GCC as its underlying compiler, and LLD. macOS uses Clang, Apple
+ * Linux. The path needs musl-gcc and GCC as its underlying compiler. macOS uses Clang, Apple
  * frameworks, and the configured Homebrew/system dependencies. Windows release
  * builds use the vcpkg configuration and static triplet selected by the preset.
  *

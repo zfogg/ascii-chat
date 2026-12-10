@@ -173,7 +173,6 @@ opus|opus|libopus-dev|opus-devel|opus
 fftw|fftw|libfftw3-dev|fftw-devel|fftw
 doxygen|doxygen|doxygen|doxygen|doxygen
 mandoc|mandoc|mandoc|mandoc|mandoc
-sqlite3|sqlite3|libsqlite3-dev|sqlite-devel|sqlite
 miniupnpc|miniupnpc|libminiupnpc-dev|miniupnpc-devel|miniupnpc
 libnatpmp|libnatpmp|-|-|libnatpmp
 ffmpeg|ffmpeg|libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev|ffmpeg-devel|ffmpeg

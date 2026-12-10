@@ -805,7 +805,7 @@ const FLOWS: Record<string, Flow> = {
     summary: {
       title: "Client ↔ Server over TCP / WebSocket / WebRTC",
       text:
-        "Packet: magic+type+length+CRC32+client_id. After crypto handshake, all session data is XSalsa20-Poly1305 encrypted.",
+        "After the handshake, ACIP v3 authenticates visible packet headers and encrypts session data with XChaCha20-Poly1305.",
     },
     nodes: [
       {
@@ -890,7 +890,7 @@ const FLOWS: Record<string, Flow> = {
         label: "Key Exchange",
         sublabel: "X25519 ephemeral DH",
         description:
-          "Server sends KEY_EXCHANGE_INIT: [ephemeral X25519 pubkey][identity Ed25519 pubkey][Ed25519 signature]. Both derive shared secret via crypto_box_beforenm().",
+          "Server sends KEY_EXCHANGE_INIT: [ephemeral X25519 pubkey][identity Ed25519 pubkey][Ed25519 signature]. Both derive the shared secret using X25519.",
         files: [
           {
             path: "lib/crypto/handshake/server.c",
@@ -948,7 +948,7 @@ const FLOWS: Record<string, Flow> = {
         label: "Handshake Done",
         sublabel: "encrypted session",
         description:
-          "Server sends PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE. Both sides now have the shared XSalsa20-Poly1305 key. All subsequent packets use type PACKET_TYPE_ENCRYPTED (1200).",
+          "Server sends PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE. Encrypted traffic uses PACKET_TYPE_ENCRYPTED (1200). The visible ACIP and ACR3 headers are authenticated, and the inner ACIP packet is encrypted.",
         files: [
           {
             path: "include/ascii-chat/network/packet/packet.h",

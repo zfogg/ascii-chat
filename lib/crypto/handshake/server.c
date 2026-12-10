@@ -48,7 +48,7 @@ crypto_handshake_server_send_parameters(crypto_handshake_context_t *ctx,
   params.selected_kex = KEX_ALGO_X25519;
   params.selected_auth = has_identity_key ? AUTH_ALGO_ED25519 : AUTH_ALGO_NONE;
   params.selected_cipher = ctx->crypto_ctx.encrypt_data
-                               ? CIPHER_ALGO_XSALSA20_POLY1305
+                               ? CIPHER_ALGO_XCHACHA20_POLY1305
                                : CIPHER_ALGO_NONE;
   params.verification_enabled = ctx->require_client_auth ? 1 : 0;
   params.kex_public_key_size = ctx->crypto_ctx.public_key_size;
@@ -78,9 +78,9 @@ crypto_handshake_server_send_parameters(crypto_handshake_context_t *ctx,
     return SET_ERRNO(ERROR_NETWORK, "Failed to send CRYPTO_PARAMETERS packet");
   }
 
-  log_debug(
-      "[HANDSHAKE] CRYPTO_PARAMETERS sent: auth=%s, cipher=XSALSA20_POLY1305",
-      has_identity_key ? "ED25519" : "NONE");
+  log_debug("[HANDSHAKE] CRYPTO_PARAMETERS sent: auth=%s, cipher=%s",
+            has_identity_key ? "ED25519" : "NONE",
+            ctx->crypto_ctx.encrypt_data ? "XCHACHA20_POLY1305" : "NONE");
   return ASCIICHAT_OK;
 }
 

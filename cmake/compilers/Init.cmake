@@ -8,6 +8,62 @@ if(WIN32 AND DEFINED ENV{VCPKG_ROOT} AND NOT DEFINED USE_VCPKG)
   set(USE_VCPKG ON CACHE BOOL "Use vcpkg for Windows compiler dependencies")
 endif()
 
+# CMake normally consumes CC/CXX inside project(); select them before our
+# project-specific compiler initialization too, including driver arguments.
+foreach(_language C CXX)
+  if(_language STREQUAL "C")
+    set(_env_name CC)
+  else()
+    set(_env_name CXX)
+  endif()
+  if(NOT CMAKE_${_language}_COMPILER AND NOT "$ENV{${_env_name}}" STREQUAL "")
+    separate_arguments(_env_compiler NATIVE_COMMAND "$ENV{${_env_name}}")
+    list(POP_FRONT _env_compiler _env_program)
+    set(CMAKE_${_language}_COMPILER "${_env_program}"
+        CACHE FILEPATH "Compiler from environment")
+    if(_env_compiler)
+      list(JOIN _env_compiler " " _env_arguments)
+      set(CMAKE_${_language}_COMPILER_ARG1 "${_env_arguments}"
+          CACHE STRING "Compiler arguments")
+    endif()
+  endif()
+endforeach()
+# The native MSVC setup can discover Visual Studio even when the caller is
+# not already in a developer prompt. Seed its family without overriding CC.
+if(CMAKE_UTILS_COMPILER STREQUAL "MSVC"
+   AND NOT CMAKE_C_COMPILER AND "$ENV{CC}" STREQUAL "")
+  set(CMAKE_C_COMPILER cl CACHE FILEPATH "MSVC C compiler")
+  if(NOT CMAKE_CXX_COMPILER AND "$ENV{CXX}" STREQUAL "")
+    set(CMAKE_CXX_COMPILER cl CACHE FILEPATH "MSVC C++ compiler")
+  endif()
+  if(NOT CMAKE_UTILS_LINKER OR CMAKE_UTILS_LINKER STREQUAL "AUTO")
+    set(CMAKE_UTILS_LINKER MSVC)
+  endif()
+endif()
+include("${CMAKE_SOURCE_DIR}/deps/cmake-utils/build_system/Multiple.cmake")
+# ascii-chat's vcpkg wrapper selects dependency packages rather than a
+# compiler. Allow the shared native selection before vcpkg loads, unless the
+# caller supplied a chainloaded target toolchain.
+set(_asciichat_native_vcpkg FALSE)
+if(CMAKE_TOOLCHAIN_FILE AND NOT VCPKG_CHAINLOAD_TOOLCHAIN_FILE)
+  get_filename_component(
+    _asciichat_toolchain_path "${CMAKE_TOOLCHAIN_FILE}"
+    ABSOLUTE
+    BASE_DIR "${CMAKE_SOURCE_DIR}")
+  if(_asciichat_toolchain_path STREQUAL
+     "${CMAKE_SOURCE_DIR}/cmake/toolchains/Vcpkg.cmake")
+    set(_asciichat_native_vcpkg TRUE)
+  endif()
+endif()
+if(_asciichat_native_vcpkg)
+  set(_asciichat_saved_toolchain "${CMAKE_TOOLCHAIN_FILE}")
+  set(CMAKE_TOOLCHAIN_FILE "")
+  cmake_utils_select_build_system()
+  set(CMAKE_TOOLCHAIN_FILE "${_asciichat_saved_toolchain}")
+else()
+  cmake_utils_select_build_system()
+endif()
+
 if(NOT _ASCIICHAT_PRE_PROJECT_COMPILER)
   # Configure presets may provide CMAKE_C_COMPILER before project().  Use
   # that native CMake variable as the explicit compiler selection when it is
@@ -17,43 +73,25 @@ if(NOT _ASCIICHAT_PRE_PROJECT_COMPILER)
     NAME)
   string(TOLOWER "${_asciichat_requested_compiler}"
          _asciichat_requested_compiler)
-  if(_asciichat_requested_compiler MATCHES "^(cl|cl.exe)$")
+  if(_asciichat_requested_compiler MATCHES "^cl([.]exe)?$")
     set(_ASCIICHAT_PRE_PROJECT_COMPILER MSVC)
-  elseif(_asciichat_requested_compiler MATCHES "^(gcc|gcc.exe)$")
+  elseif(_asciichat_requested_compiler MATCHES "(^|[-])gcc(-[0-9]+)?([.]exe)?$")
     set(_ASCIICHAT_PRE_PROJECT_COMPILER GCC)
   elseif(_asciichat_requested_compiler MATCHES
-         "^(clang(-[0-9]+)?|clang.exe|clang-cl|clang-cl.exe)$")
+         "^(clang(-[0-9]+)?|clang-cl)([.]exe)?$")
     set(_ASCIICHAT_PRE_PROJECT_COMPILER CLANG)
-    # Presets intentionally keep the portable names clang/clang++.  When
-    # LLVM 23 is installed, resolve those names to the matching toolchain
-    # before project() initializes CMake's compiler ABI checks.
-    if(UNIX AND CMAKE_C_COMPILER MATCHES "^clang(\.exe)?$")
-      find_program(
-        _asciichat_preferred_clang
-        NAMES clang-23 clang-22 clang-21 clang
-        HINTS "$ENV{LLVM_ROOT}/bin" /usr/lib/llvm-23/bin /usr/local/llvm-23/bin)
-      if(_asciichat_preferred_clang)
-        get_filename_component(
-          _asciichat_clang_dir "${_asciichat_preferred_clang}"
-          DIRECTORY)
-        get_filename_component(
-          _asciichat_clang_name "${_asciichat_preferred_clang}"
-          NAME)
-        string(REPLACE "clang" "clang++" _asciichat_cxx_name
-               "${_asciichat_clang_name}")
-        find_program(
-          _asciichat_preferred_clangxx
-          NAMES "${_asciichat_cxx_name}" clang++
-          PATHS "${_asciichat_clang_dir}" NO_DEFAULT_PATH)
-      endif()
-      if(_asciichat_preferred_clang AND _asciichat_preferred_clangxx)
-        set(CMAKE_C_COMPILER "${_asciichat_preferred_clang}"
-            CACHE FILEPATH "C compiler" FORCE)
-        set(CMAKE_CXX_COMPILER "${_asciichat_preferred_clangxx}"
-            CACHE FILEPATH "C++ compiler" FORCE)
-      endif()
+    if(_asciichat_requested_compiler MATCHES "^clang-cl(\\.exe)?$"
+       AND NOT CMAKE_CXX_COMPILER)
+      set(CMAKE_CXX_COMPILER "${CMAKE_C_COMPILER}"
+          CACHE FILEPATH "C++ compiler")
     endif()
   else()
+    if(CMAKE_C_COMPILER)
+      message(
+        FATAL_ERROR
+          "Unsupported explicit C compiler '${CMAKE_C_COMPILER}'; select Clang, GCC, or MSVC"
+      )
+    endif()
     # Prefer the selected LLVM installation before PATH.  On Linux the
     # distro's unversioned clang is often several major versions behind
     # the project's required toolchain (and can be incompatible with the
