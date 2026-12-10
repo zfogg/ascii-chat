@@ -365,6 +365,8 @@ ASCIICHAT_API void media_source_toggle_pause(media_source_t *source);
  * @ingroup media
  */
 ASCIICHAT_API bool media_source_at_end(media_source_t *source);
+/** Whether the audio decoder has reached EOF without looping. */
+ASCIICHAT_API bool media_source_audio_at_end(media_source_t *source);
 
 /**
  * @brief Rewind media source to beginning
@@ -460,6 +462,10 @@ ASCIICHAT_API double media_source_get_duration(media_source_t *source);
  * @ingroup media
  */
 ASCIICHAT_API double media_source_get_position(media_source_t *source);
+
+/** Return true for a selected text track, including between its cues. */
+bool media_source_video_subtitle(media_source_t *source, char *text,
+                                 size_t capacity);
 
 /**
  * @brief Get video frame rate in frames per second

@@ -91,8 +91,15 @@
  * Clang, GCC, and MSVC (on Windows) are supported native toolchains, with Ninja
  * as the normal generator. `default` uses AUTO selection in the order Clang,
  * then GCC, then MSVC; use `default-clang`, `default-gcc`, or `default-msvc` to pin a
- * family. Keep separate build directories when switching compiler installations
- * or sanitizer runtimes.
+ * family. `CMAKE_UTILS_COMPILER` and `CMAKE_UTILS_BUILD_SYSTEM_ORDER` select
+ * a compiler or its fallback order. `CMAKE_UTILS_LINKER` selects `MOLD`,
+ * `GOLD`, `LLVM`, `GNU`, `MSVC`, `SYSTEM`, or `LD`; `CMAKE_LINKER_TYPE` can
+ * also select a supported CMake linker. The default `CMAKE_UTILS_LINKER_ORDER`
+ * tries mold, gold, the compiler's matching linker, the platform linker, then
+ * `ld`. mold and gold are used only for compatible native Linux ELF targets.
+ * An explicit compiler, linker type, or toolchain takes precedence. Keep
+ * separate build directories when switching compiler installations or
+ * sanitizer runtimes.
  * The native @ref topic_recast "Recast transformer" requires LLVM 19 or newer,
  * its C++ development headers and libraries, and libclang. The dependency
  * installers provision these;
@@ -102,7 +109,7 @@
  * when it cannot discover libclang.
  *
  * Linux release builds can use `USE_MUSL=ON`; CMake exposes that option only on
- * Linux. The path needs musl-gcc, GCC as its underlying compiler, and LLD. macOS uses Clang, Apple
+ * Linux. The path needs musl-gcc and GCC as its underlying compiler. macOS uses Clang, Apple
  * frameworks, and the configured Homebrew/system dependencies. Windows release
  * builds use the vcpkg configuration and static triplet selected by the preset.
  *
@@ -110,7 +117,7 @@
  *
  * The root configure step may find system packages, use vcpkg on Windows, or
  * build dependencies through the repository's CMake modules. The main cache
- * controls are `ASCIICHAT_DEPS_CACHE_ROOT`, `ASCIICHAT_DEPS_CACHE_DIR`, and the
+ * controls are `DEPENDENCY_CACHE_ROOT`, `DEPENDENCY_CACHE_DIR`, and the
  * derived `FETCHCONTENT_BASE_DIR`. Keep caches outside disposable build trees.
  * Do not reuse dependency artifacts across incompatible SDKs, architectures,
  * compilers, or musl/glibc configurations.
@@ -230,6 +237,20 @@
  * The packager refuses to overwrite an existing output, stages public headers plus
  * the required Sokol headers, and invokes `xcodebuild -create-xcframework`.
  *
+ * @section build_web_cache Cached web builds
+ *
+ * Install with `vp install --frozen-lockfile` and run `vp run build:web` from
+ * the repository root for the three websites. Append package targets such as
+ * `discovery`, `atlas`, or `asciiChatPackage` to select builds. Use `all`
+ * to build every web workspace package. Within a single package,
+ * `vp run build` uses the same cache.
+ *
+ * Turborepo restores the build outputs and prints the cached task count.
+ * It writes task-level stats to `.turbo/runs/`. Linked Git worktrees reuse the
+ * main checkout's `.turbo/cache/` when their build inputs match.
+ * The build launcher verifies website WASM and fingerprints the WASM inputs
+ * used by the npm package. CMake and Ninja build those native inputs.
+ *
  * @section build_targets Useful targets
  *
  * | Target | Purpose |
@@ -315,6 +336,40 @@
  * The WASM manifest reads the generated header from the WASM build. Keep the
  * `generated/ascii-chat/version.h` file alongside any externally supplied
  * WASM build artifacts.
+ *
+ * Raplace writes its cache and generated files beneath the CMake build tree
+ * selected with `-B` or a preset's `binaryDir`. For example, a build configured
+ * with `-B build-debug` includes `build-debug/raplace/generated/brand.cmake`
+ * and `build-debug/raplace/generated/service.cmake`. Each build tree has its
+ * own copies and cache, even when they share a source checkout.
+ *
+ * The files under `.raplace/options/` store the defaults used by C and WASM.
+ * `state.toml` supplies the constructor and the early startup snapshot.
+ * `mode.toml` fixes the native and browser mode IDs. Use command names
+ * in `help.toml` to select where an option appears, and `binary` for
+ * options available before mode selection.
+ *
+ * Run `make templates-docker` before building the native Docker images after
+ * changing listener ports or the image description. The release workflow runs
+ * that target automatically. The web image renders its frontend snapshots in
+ * a builder stage using the initialized `deps/raplace` submodule.
+ *
+ * The HTML documentation refreshes its CLI, library and protocol version
+ * badges from the cached Git queries before running Doxygen. Run the
+ * `docs` target again after fetching or creating a tag.
+ * The category flag files store registry defaults and optional `help_default`
+ * text. For example, the width field starts with a numeric fallback while
+ * help describes automatic terminal sizing. Runtime policy still resolves
+ * device, terminal, and mode-specific defaults.
+ *
+ * Three cached Raplace commands in `cmake/install/version.toml.in` supply
+ * the application description, library tag, and protocol tag. Build target
+ * `generate_version` checks HEAD, relevant tag refs, and tracked dirty state.
+ * A commit or tag change updates the compiled version during a normal build.
+ * A no-op build preserves the cache and the timestamp of the header.
+ * CMake still binds package metadata and library soname settings at configure
+ * time. Reconfigure before packaging a different release in an existing
+ * build directory.
  *
  * When changing the wire contract, create an annotated `proto/vX.Y.Z` tag
  * on the compatibility-changing commit. Run

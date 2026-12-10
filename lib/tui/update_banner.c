@@ -13,6 +13,7 @@
 #define TUI_UPDATE_BANNER_OUTPUT_BUFFER_SIZE 2048
 #define TUI_UPDATE_BANNER_NOTIFICATION_BUFFER_SIZE 1024
 
+#include <ascii-chat/brand.h>
 #include <ascii-chat/otel.h>
 #include <ascii-chat/ui/buttons.h>
 #include <ascii-chat/ui/popup.h>
@@ -225,8 +226,8 @@ static void render_update_dialog(terminal_size_t size,
     ui_spinner_render(out, top + 3, left + (width - 7) / 2, time_get_ns());
     update_center_line(out, top + 7, left + 2, width - 4,
                        "Contacting GitHub Releases...", LOG_COLOR_RESET);
-    update_center_line(out, top + 9, left + 2, width - 4,
-                       "Video chat in your terminal", muted);
+    update_center_line(out, top + 9, left + 2, width - 4, ASCIICHAT_MOTTO_TITLE,
+                       muted);
   } else if (result->check_succeeded) {
     char installed[TUI_UPDATE_BANNER_INSTALLED_BUFFER_SIZE],
         latest[TUI_UPDATE_BANNER_LATEST_BUFFER_SIZE],
@@ -263,17 +264,18 @@ static void render_update_dialog(terminal_size_t size,
       update_border(out, top + 9, command_left, command_width,
                     unicode ? "└" : "+", horizontal, unicode ? "┘" : "+", cyan);
       char instructions[TUI_UPDATE_BANNER_INSTRUCTIONS_BUFFER_SIZE];
-      truncate_with_ellipsis("Full instructions on ascii-chat.com",
-                             instructions, sizeof(instructions), width - 4);
+      truncate_with_ellipsis(
+          "Full instructions on " ASCIICHAT_PROJECT_HOMEPAGE_LABEL,
+          instructions, sizeof(instructions), width - 4);
       int instructions_left =
           left + 2 + (width - 4 - display_width(instructions)) / 2;
       char domain_link[TUI_UPDATE_BANNER_DOMAIN_LINK_BUFFER_SIZE],
           styled_instructions
               [TUI_UPDATE_BANNER_STYLED_INSTRUCTIONS_BUFFER_SIZE];
       (void)terminal_format_hyperlink(
-          domain_link, sizeof(domain_link), "https://ascii-chat.com",
-          "ascii-chat.com", !GET_OPTION(strip_ansi));
-      char *domain = strstr(instructions, "ascii-chat.com");
+          domain_link, sizeof(domain_link), ASCIICHAT_PROJECT_HOMEPAGE,
+          ASCIICHAT_PROJECT_HOMEPAGE_LABEL, !GET_OPTION(strip_ansi));
+      char *domain = strstr(instructions, ASCIICHAT_PROJECT_HOMEPAGE_LABEL);
       if (domain) {
         *domain = '\0';
         snprintf(styled_instructions, sizeof(styled_instructions), "%s%s",
@@ -396,9 +398,9 @@ void update_banner_print_instructions(void) {
 
   char domain_link[TUI_UPDATE_BANNER_DOMAIN_LINK_BUFFER_SIZE],
       instructions[TUI_UPDATE_BANNER_INSTRUCTIONS_EXTENDED_BUFFER_SIZE];
-  (void)terminal_format_hyperlink(domain_link, sizeof(domain_link),
-                                  "https://ascii-chat.com", "ascii-chat.com",
-                                  !GET_OPTION(strip_ansi));
+  (void)terminal_format_hyperlink(
+      domain_link, sizeof(domain_link), ASCIICHAT_PROJECT_HOMEPAGE,
+      ASCIICHAT_PROJECT_HOMEPAGE_LABEL, !GET_OPTION(strip_ansi));
   snprintf(instructions, sizeof(instructions), "Full instructions on %s",
            domain_link);
   char output[TUI_UPDATE_BANNER_OUTPUT_BUFFER_SIZE];
@@ -460,14 +462,15 @@ bool update_banner_install_update(void) {
     exit_code = platform_execute_subprocess(helper, argv, NULL, 0, NULL, NULL);
   } else {
 #ifdef _WIN32
-    const char *argv[] = {"powershell",
-                          "-NoProfile",
-                          "-ExecutionPolicy",
-                          "Bypass",
-                          "-Command",
-                          "$ErrorActionPreference = 'Stop'; irm "
-                          "https://ascii-chat.com/install.ps1 | iex",
-                          NULL};
+    const char *argv[] = {
+        "powershell",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "$ErrorActionPreference = 'Stop'; irm " ASCIICHAT_PROJECT_HOMEPAGE
+        "/install.ps1 | iex",
+        NULL};
     exit_code =
         platform_execute_subprocess("powershell", argv, NULL, 0, NULL, NULL);
 #else
@@ -475,7 +478,8 @@ bool update_banner_install_update(void) {
                           "-o",
                           "pipefail",
                           "-c",
-                          "curl -fsSL https://ascii-chat.com/install.sh | bash",
+                          "curl -fsSL " ASCIICHAT_PROJECT_HOMEPAGE
+                          "/install.sh | bash",
                           NULL};
     exit_code = platform_execute_subprocess("bash", argv, NULL, 0, NULL, NULL);
 #endif

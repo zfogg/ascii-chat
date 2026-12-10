@@ -313,7 +313,10 @@ vcpkg install zstd:x64-windows portaudio:x64-windows libsodium:x64-windows \
           </p>
           <ul class="Bl-bullet">
             <li>X25519 key exchange</li>
-            <li>XSalsa20-Poly1305 authenticated encryption</li>
+            <li>
+              XChaCha20-Poly1305 authenticated packet records and raw
+              XSalsa20-Poly1305 helpers
+            </li>
             <li>Ed25519 signatures for SSH key authentication</li>
           </ul>
         </section>

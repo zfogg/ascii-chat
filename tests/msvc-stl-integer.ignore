@@ -1,0 +1,3 @@
+# The MSVC STL intentionally wraps unsigned values when testing a path's drive prefix.
+[unsigned-integer-overflow]
+fun:*_Is_drive_prefix@filesystem@std@@*

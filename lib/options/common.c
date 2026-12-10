@@ -16,6 +16,7 @@
 #define OPTIONS_COMMON_BUFFER_BUFFER_SIZE 256
 #define OPTIONS_COMMON_SUGGESTION_BUFFER_SIZE 256
 
+#include <ascii-chat/brand.h>
 #include <errno.h>
 #include <libflags/builder.h>
 #include <libflags/format.h>
@@ -633,7 +634,6 @@ void update_dimensions_to_terminal_size(options_t *opts) {
 
 /**
  * @brief Mode metadata for usage display
- * @brief Mode metadata for usage display
  */
 typedef struct {
   asciichat_mode_t mode;   ///< Application mode
@@ -642,16 +642,7 @@ typedef struct {
 } mode_metadata_t;
 
 static const mode_metadata_t mode_info[] = {
-    {MODE_API_SERVER, "api-server", "HTTP image-to-ASCII API"},
-    {MODE_MCP_SERVER, "mcp-server", "MCP rendering tools over stdio or HTTP"},
-    {MODE_SERVER, "server",
-     "host a server mixing video and audio for ascii-chat clients"},
-    {MODE_CLIENT, "client", "connect to an ascii-chat server"},
-    {MODE_MIRROR, "mirror",
-     "use the webcam or files or urls without network connections"},
-    {MODE_DISCOVERY_SERVICE, "discovery-service",
-     "secure p2p session signalling"},
-    {MODE_DISCOVERY, NULL, "Video chat in your terminal"},
+#include <ascii-chat/options/mode-usage.inc>
 };
 
 void usage(FILE *desc, asciichat_mode_t mode) {
@@ -671,11 +662,11 @@ void usage(FILE *desc, asciichat_mode_t mode) {
   }
 
   char program[BUFFER_SIZE_SMALL];
-  safe_snprintf(program, sizeof(program), "ascii-chat%s%s",
+  safe_snprintf(program, sizeof(program), ASCIICHAT_BRAND_NAME "%s%s",
                 metadata->command ? " " : "",
                 metadata->command ? metadata->command : "");
   const char *title = !metadata->command && utf8_output_enabled()
-                          ? "💻📸 ascii-chat 🔡💬"
+                          ? ASCIICHAT_BRAND_NAME_EMOJI
                           : program;
 
 #ifndef __EMSCRIPTEN__
@@ -708,7 +699,8 @@ void usage(FILE *desc, asciichat_mode_t mode) {
   const option_mode_bitmask_t mode_mask =
       (option_mode_bitmask_t)(OPTION_MODE_BINARY | (1U << mode));
   if (!builder ||
-      registry_add_all_to_flags_builder(builder, mode_mask) != ASCIICHAT_OK ||
+      registry_add_all_to_flags_help_builder(builder, mode_mask) !=
+          ASCIICHAT_OK ||
       !flags_help_write_grouped_options(flags_schema_builder_schema(builder),
                                         title, metadata->description, desc))
     fprintf(desc, "Error: Failed to render options\n");
@@ -770,10 +762,9 @@ void print_project_links(FILE *desc) {
 
   const char *prefix = utf8_output_enabled() ? "🔗" : "-";
   (void)fprintf(desc, "%s %s\n", prefix,
-                colored_string(LOG_COLOR_GREY, "https://ascii-chat.com"));
-  (void)fprintf(
-      desc, "%s %s\n", prefix,
-      colored_string(LOG_COLOR_GREY, "https://github.com/zfogg/ascii-chat"));
+                colored_string(LOG_COLOR_GREY, ASCIICHAT_PROJECT_HOMEPAGE));
+  (void)fprintf(desc, "%s %s\n", prefix,
+                colored_string(LOG_COLOR_GREY, ASCIICHAT_BRAND_REPOSITORY));
 }
 
 /** @} */

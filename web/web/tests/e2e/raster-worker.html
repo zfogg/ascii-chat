@@ -6,7 +6,7 @@
   <body>
     <canvas></canvas>
     <script type="module">
-    import { RasterWorker } from "../../../packages/shared/src/components/AsciiRenderer/RasterWorker";
+    import { RasterWorker } from "../../../packages/ascii-chat/src/react-renderer/RasterWorker";
     let pending;
     const worker = new RasterWorker(
       new URLSearchParams(location.search).get("mode") === "mirror"

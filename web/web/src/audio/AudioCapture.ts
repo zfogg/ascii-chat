@@ -1,4 +1,4 @@
-import { getWasmSeed } from "@ascii-chat/shared/wasm";
+import { getWasmSeed } from "ascii-chat/wasm";
 import { AUDIO_CHANNELS, AUDIO_SAMPLE_RATE, OPUS_FRAME_SAMPLES } from "./limits";
 export interface AudioCaptureOptions {
   bypass: boolean;

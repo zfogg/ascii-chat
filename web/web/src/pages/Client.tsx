@@ -1,5 +1,6 @@
 const VISUALIZATION_READ_SAMPLES = 1024;
 import { fetchSessionStrings } from "@ascii-chat/shared/utils";
+import { FramePresentationScheduler } from "ascii-chat/network/FramePresentationScheduler";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatedPanel, PanelChevron } from "../components/AnimatedPanel";
 import { MediaAudioControls } from "../components/MediaAudioControls";
@@ -16,7 +17,6 @@ import { useMirrorFile } from "../hooks/useMirrorFile";
 import { useRenderSettings } from "../hooks/useRenderSettings";
 import { useSessionRecording } from "../hooks/useSessionRecording";
 import { useUrlState } from "../hooks/useUrlState";
-import { FramePresentationScheduler } from "../network/FramePresentationScheduler";
 import { sessionUiMedia } from "../utils/sessionUi";
 import { readUrlValue } from "../utils/urlState";
 
@@ -41,10 +41,13 @@ declare global {
     };
   }
 }
-import { isTestMode } from "@ascii-chat/shared";
-import type { SessionReconnectView } from "@ascii-chat/shared/components";
-import { DISCOVERY_SERVICE_URL, SITES } from "@ascii-chat/shared/utils";
-import type { MirrorModule } from "@ascii-chat/shared/wasm";
+import { DISCOVERY_SERVICE_URL, service, SITES } from "@ascii-chat/shared/utils";
+import { buildStreamStartPacket } from "ascii-chat/network";
+import type { AsciiFrame } from "ascii-chat/network/AsciiFrameParser";
+import type { DiscoveryOptions } from "ascii-chat/network/WebRTCSession";
+import type { SessionReconnectView } from "ascii-chat/react";
+import { isTestMode } from "ascii-chat/video";
+import type { MirrorModule } from "ascii-chat/wasm";
 import {
   adoptMirrorWasmModule,
   cleanupRenderSession,
@@ -53,9 +56,10 @@ import {
   renderAudioVisualization,
   resetAdoptedMirrorWasmModule,
   submitAudioVisualizationSamples,
-} from "@ascii-chat/shared/wasm";
+} from "ascii-chat/wasm";
 import type { AsciiRendererHandle, BinarySettingsConfig } from "../components";
 import { AsciiCanvas, AsciiChatWebHead, BinarySettings, ModeHeader, PageLayout } from "../components";
+import { CaptionControls } from "../components/CaptionControls";
 import { HelpLabel } from "../components/HelpLabel";
 import { LOCKED_SETTINGS_HELP } from "../components/lockedSettings";
 import { SecuritySetupModal } from "../components/SecuritySetupModal";
@@ -67,9 +71,7 @@ import {
   useRenderLoop,
   useWebcamStream,
 } from "../hooks";
-import { buildStreamStartPacket } from "../network";
-import type { AsciiFrame } from "../network/AsciiFrameParser";
-import type { DiscoveryOptions } from "../network/WebRTCSession";
+import { useCaptions } from "../hooks/useCaptions";
 import { AsciiChatMode, DEFAULT_SETTINGS } from "../utils";
 import type { CryptoSettings, VerificationKeyTarget } from "../utils/cryptoSettings";
 import {
@@ -230,6 +232,7 @@ export function ClientPage({
   const [connecting, setConnecting] = useState(requestedConnection);
   const settingsRef = useRef<BinarySettingsConfig>(DEFAULT_SETTINGS);
   const audioStreamStartedRef = useRef(false);
+  const captions = useCaptions("client");
   const mediaAudio = useMediaAudio(() => ({
     onError: (error) => {
       setError(error.message);
@@ -1310,6 +1313,26 @@ export function ClientPage({
   const disabledSettingsHelp = settingsDisabled
     ? LOCKED_SETTINGS_HELP
     : undefined;
+  const { enabled: captionsEnabled, push: pushCaptionAudio, restart: restartCaptions, fail: failCaptions } = captions;
+  useEffect(() => {
+    if (!captionsEnabled || connectionState !== ConnectionState.CONNECTED) return;
+    const pipeline = ensureAudio();
+    let active = true;
+    void pipeline.setRemoteCaptionTap(pushCaptionAudio).then(() => {
+      if (!active || audioStreamStartedRef.current) return;
+      const client = clientRef.current;
+      if (!client) throw new Error("Connect before enabling live captions");
+      client.sendPacket(PacketType.STREAM_START, buildStreamStartPacket(true));
+      audioStreamStartedRef.current = true;
+    }).catch((error: unknown) => {
+      if (active) failCaptions(error instanceof Error ? error.message : String(error));
+    });
+    return () => {
+      active = false;
+      void pipeline.setRemoteCaptionTap(null);
+      restartCaptions();
+    };
+  }, [captionsEnabled, connectionState, ensureAudio, pushCaptionAudio, restartCaptions, failCaptions, clientRef]);
   const audioControls = connectionState === ConnectionState.CONNECTED
     ? (
       <>
@@ -1351,6 +1374,7 @@ export function ClientPage({
       <video ref={fileVideoRef} playsInline style={{ display: "none" }} />
       <canvas ref={fileCanvasRef} style={{ display: "none" }} />
       <PageLayout
+        captions={<CaptionControls {...captions} available={connectionState === ConnectionState.CONNECTED} />}
         loading={rendererRequested && !rendererReady}
         loadingError={rendererError}
         videoRef={videoRef}
@@ -1368,6 +1392,7 @@ export function ClientPage({
                 )}
                 <BinarySettings
                   cameraFps={cameraFps}
+                  captions={captions}
                   separateCameraFps
                   config={settings}
                   onChange={setSettings}
@@ -1634,7 +1659,7 @@ export function ClientPage({
                     <label className="flex flex-col gap-1 w-80 max-w-full min-w-0">
                       <HelpLabel
                         label="Server URL"
-                        text="The URL chooses the transport: quic://chat.example:27224 uses QUIC (WebTransport); wss://chat.example:27226 uses secure WebSocket; ws://localhost:27226 uses WebSocket on an HTTP development page. quic:// defaults to port 27224 and /acip. HTTPS selects Auto: prefer QUIC, with the configured WSS endpoint as fallback when WebTransport is unavailable. Certificate and authentication failures stop the connection. Discovery uses advertised endpoints automatically."
+                        text={`The URL chooses the transport: quic://chat.example:${service.acipPort} uses QUIC (WebTransport); wss://chat.example:${service.serverWebSocketPort} uses secure WebSocket; ws://localhost:${service.serverWebSocketPort} uses WebSocket on an HTTP development page. quic:// defaults to port ${service.acipPort} and ${service.webTransportPath}. HTTPS selects Auto: prefer QUIC, with the configured WSS endpoint as fallback when WebTransport is unavailable. Certificate and authentication failures stop the connection. Discovery uses advertised endpoints automatically.`}
                       />
                       <Tooltip text={disabledSettingsHelp} className="block">
                         <input
@@ -1656,7 +1681,7 @@ export function ClientPage({
                             disabled={settingsDisabled}
                             value={fallbackWebSocketUrl}
                             onChange={(event) => setFallbackWebSocketUrl(event.target.value)}
-                            placeholder="wss://example.com:27226"
+                            placeholder={`wss://example.com:${service.serverWebSocketPort}`}
                             className="bg-terminal-bg border border-terminal-8 rounded px-3 py-2 w-full font-mono"
                           />
                         </Tooltip>

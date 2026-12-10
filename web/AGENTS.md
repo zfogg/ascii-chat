@@ -14,23 +14,28 @@
 All three are React/TypeScript apps and share components and utilities through
 `packages/shared/` (`@ascii-chat/shared`).
 
+The `ascii-chat` npm package lives in `packages/ascii-chat/`. Import the
+renderer and options from `ascii-chat` and `ascii-chat/options`, capture hooks
+and codecs from `ascii-chat/video`, transports from `ascii-chat/network`,
+key handling from `ascii-chat/crypto`, and WASM and worker helpers from
+`ascii-chat/util`. Workspace builds enable the `ascii-chat-source`
+export condition so apps can consume source without building the npm package first.
+
 ## ChatGPT Sites
 
-- **`chatgpt-sites/ascii-chat-code-atlas/` — code-guide.ascii-chat.com:**
+- **`openai-sites/code-atlas/` — code-guide.ascii-chat.com:**
   Interactive source map and guided walkthroughs of native C, TypeScript, and
   shared C/WASM implementations. This static Python/JavaScript project is hosted
   with the Sites plugin, separately from the three Vercel apps. Its dependencies
   use the shared pnpm workspace. Keep future ChatGPT Sites projects under
-  `chatgpt-sites/`.
+  `openai-sites/`.
 - Keep generators, guide definitions, dependency manifests/lockfiles, authored
   `dist/index.html`, `dist/app.js`, `dist/guides.js`, `dist/style.css`, and
   `.openai/hosting.json` in Git. Ignore generated source data, standalone HTML,
   QA screenshots, dependency caches, `cloudflare-dist/`, and `.sites-checkout/`.
   Do not ignore the entire `dist/` directory: it contains authored frontend code.
-- From the atlas directory run `vp install --ignore-scripts`,
-  `uv run --project tests/ascii_chat_tests --frozen python generate.py`,
-  `uv run --project tests/ascii_chat_tests --frozen python package.py`, and
-  `uv run --project tests/ascii_chat_tests --frozen python prepare_cloudflare.py`.
+- Install workspace dependencies with `vp install --frozen-lockfile` and run
+  `vp run build:web atlas` from the repository root.
   Packaging parses complete references, validates every guide checkpoint against
   current source, highlights code, and creates the standalone bundle. Compression
   verifies a lossless round trip for the hosting payload. These are the atlas's
@@ -58,6 +63,25 @@ Use Vite+ (`vp`) for web development, builds, lint, type checks, and tests. Use 
 ## Vite+ Workflow
 
 `vp` is a global binary that handles the full development lifecycle. Run `vp help` to print a list of commands and `vp <command> --help` for information about a specific command.
+
+### Cached production builds
+
+- From the repository root, run `vp run build:web` for the three websites.
+  Run `vp run build:web www discovery web shared asciiChatPackage atlas` or
+  select the packages you need. `vp run build:web all` builds all six.
+- From a package directory, run `vp run build`. From `web/`, run
+  `vp run build:websites` for the three websites or `vp run build` for all six.
+  Use these entry points for production builds in agents, CI, and hooks.
+  The launcher prepares inputs and invokes the internal Turbo tasks.
+- Discovery needs its public SSH and GPG keys. The browser client uses the
+  existing WASM build settings, including `ASCII_CHAT_WASM_USE_PREBUILT=1` for
+  an up-to-date checked-in bundle. The `asciiChatPackage` build reads the files
+  produced by `renderer-web`, `client-web`, and `crypto-web` in `build/web` or
+  `ASCII_CHAT_WASM_ARTIFACT_DIR`.
+- Read the `Cached` line and the JSON summaries under `.turbo/runs/` after
+  building. Linked worktrees share the main checkout's `.turbo/cache/`.
+  Matching commits, inputs, runtime, and artifacts can reuse entries.
+- Use `vp dev` for development and run tests and standalone checks with Vite+.
 
 ### Start
 

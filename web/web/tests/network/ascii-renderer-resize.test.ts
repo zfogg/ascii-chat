@@ -1,10 +1,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vite-plus/test";
-import type {
-  AsciiRendererHandle,
-  SessionReconnectView,
-} from "../../../packages/shared/src/components/AsciiRenderer/types";
-import { useAsciiRendererHandle } from "../../../packages/shared/src/components/AsciiRenderer/useAsciiRendererHandle";
+import type { AsciiRendererHandle, SessionReconnectView } from "../../../packages/ascii-chat/src/react-renderer/types";
+import { useAsciiRendererHandle } from "../../../packages/ascii-chat/src/react-renderer/useAsciiRendererHandle";
 
 // C presentation behavior is exercised against real WASM in session-ui.spec.ts.
 // This test isolates canvas sizing and resize debounce.
@@ -31,7 +28,7 @@ class TestSessionUi {
 }
 
 vi.mock(
-  "../../../packages/shared/src/components/AsciiRenderer/RasterWorker",
+  "../../../packages/ascii-chat/src/react-renderer/RasterWorker",
   () => ({
     RasterWorker: class {
       previous = "";

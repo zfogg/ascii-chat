@@ -1,5 +1,4 @@
-import { reportCameraTrack } from "@ascii-chat/shared/capture/cameraRate";
-import { type AsciiRendererHandle, Heading } from "@ascii-chat/shared/components";
+import { Heading } from "@ascii-chat/shared/components";
 import { DeviceSetupModal } from "@ascii-chat/shared/components/DeviceSetupModal";
 import { acquireMediaStream } from "@ascii-chat/shared/devices/acquireMediaStream";
 import {
@@ -11,9 +10,13 @@ import {
   microphoneConstraints,
 } from "@ascii-chat/shared/devices/mediaDevicePreferences";
 import { playMedia } from "@ascii-chat/shared/devices/playMedia";
-import { captureVisualizationAudio, useCanvasCapture } from "@ascii-chat/shared/hooks";
 import { useCameraExposure } from "@ascii-chat/shared/hooks/useCameraExposure";
 import { type MediaSource, MediaSourceType } from "@ascii-chat/shared/utils";
+import { reportCameraTrack } from "ascii-chat/capture/cameraRate";
+import { AudioSource } from "ascii-chat/options";
+import type { AsciiRendererHandle } from "ascii-chat/react";
+import { AsciiRenderer as AsciiCanvas } from "ascii-chat/react";
+import { captureVisualizationAudio, useCanvasCapture } from "ascii-chat/video";
 import {
   cleanupMirrorWasm,
   colorFilterValues,
@@ -30,9 +33,7 @@ import {
   runtimeOptions,
   submitAudioVisualizationSamples,
   TextRenderer,
-} from "@ascii-chat/shared/wasm";
-import { AudioSource } from "@ascii-chat/shared/wasm/options";
-import { AsciiRenderer as AsciiCanvas } from "ascii-chat/react";
+} from "ascii-chat/wasm";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { registerActiveDemo, unregisterActiveDemo } from "./activeDemo";
 import type { DemoOption } from "./types";

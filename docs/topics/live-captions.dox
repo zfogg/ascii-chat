@@ -1,0 +1,196 @@
+/**
+ * @page md_docs_2live-captions Live captions
+ * @ingroup module_audio
+ *
+ * ascii-chat can display on-device speech captions for calls, mirror
+ * sessions, and media playback. Native recordings can export timed subtitles.
+ *
+ * @section live_captions_preview Native captions
+ *
+ * The CLI builds a pinned whisper.cpp engine by default. Packagers can
+ * pass `-Dwhisper_DIR=...` to use an installed whisper.cpp 1.9.6 or later
+ * CMake package.
+ * Use `--captions` to start with the overlay visible,
+ * or press `t` in the session. On first use, the worker downloads and
+ * verifies the quantized multilingual tiny model, then caches it for reuse.
+ * Supply a local ggml model with `--caption-model` for offline use or a
+ * different model. Set `ASCII_CHAT_CAPTION_CACHE_DIR` to select a model cache.
+ * Use `--caption-language` to override automatic language recognition.
+ * Whisper diagnostics use the ordinary log level and destinations, including
+ * `--log-file`. The logger applies the same terminal output rules as for other
+ * diagnostics during rendering and interactive screens.
+ *
+ * ```sh
+ * ascii-chat mirror --file speech.mp4 --caption-model model.bin --captions --no-audio-playback
+ * ascii-chat client localhost --caption-model model.bin --captions --no-audio-playback
+ * ```
+ *
+ * Muting the speakers leaves decoded PCM available for recognition.
+ * Captions receive remote audio in calls and the selected local audio in
+ * mirror. The terminal draws white captions on a black box two rows
+ * high and up to 64 columns wide, centered one row above the bottom
+ * with at least one column of space on each side. A single caption
+ * line starts on the upper row. The box covers the ASCII art.
+ * The FPS counter and interactive screens draw above it.
+ * With captions enabled, terminals smaller than 24 columns by 10 rows
+ * show the resize prompt.
+ *
+ * @section live_captions_input Audio input and display
+ *
+ * Run inference on the listener's device. Direct client and discovery
+ * participant adapters already receive decoded remote audio. A discovery host
+ * can feed its local viewer the remote audio before forwarding per-recipient
+ * mixes. Tap PCM before speaker output, so captions can run with muted
+ * speakers. Receiving audio for captions must not turn on the microphone.
+ * A dedicated server requires no model or protocol change for this path.
+ *
+ * One-on-one calls already provide a remote-only mix. Group mixes lose speaker
+ * identity and overlapping speech can reduce recognition accuracy. Named
+ * captions would require access to individual streams before mixing and, if
+ * shared across the network, an opt-in ACIP capability.
+ *
+ * Copy PCM to a bounded queue and resample it to 16 kHz mono float on the
+ * inference worker. The worker never waits on terminal, capture, or playback
+ * threads. Use `t` to toggle captions and list it in the `?` help screen.
+ * Keep the binding inactive while typing into prompts. Reserve caption rows
+ * in the terminal presenter and repaint on caption changes even when video is
+ * idle. Sanitize control characters and wrap by display width.
+ *
+ * @section live_captions_policy Partial results
+ *
+ * The worker schedules its first decode 800 ms after speech starts and
+ * subsequent passes every 450 ms of audio while speech continues. Each pass
+ * can use up to six seconds of rolling context. The time until words appear
+ * also depends on inference speed and when successive passes agree.
+ *
+ * Use greedy decoding at zero temperature and disable temperature fallback
+ * during live passes. New samples can still change an earlier interpretation.
+ * Align each hypothesis using the text and timing of up to three previously
+ * committed words. Require more matching words when their timing shifts farther.
+ * Append the longest complete prefix confirmed by two successive passes with
+ * fresh audio. In automatic language mode, reuse the language once two
+ * decoding passes agree. Detect again after a speech pause.
+ * Use script-appropriate text boundaries where
+ * spaces do not delimit words. Keep published words stable. A short pause or
+ * EOF triggers a final pass to settle the pending tail. Voice activity
+ * detection avoids decoding silence and provides pause boundaries.
+ *
+ * Keep one inference in flight and coalesce redundant work. Reset pending
+ * state across audio gaps or when a source changes. Bound how far behind live
+ * captions may fall. Start by targeting a readable first phrase in
+ * 1–1.5 seconds on reference hardware.
+ *
+ * See [LocalAgreement-2](https://aclanthology.org/2023.ijcnlp-demo.3/) and
+ * the [whisper.cpp streaming example](https://github.com/ggml-org/whisper.cpp/tree/master/examples/stream).
+ *
+ * @section live_captions_models Models and packaging
+ *
+ * Build the required whisper.cpp engine into the CLI. Load pretrained ggml
+ * weights as a separate file. Offer an on-demand verified download,
+ * reuse a per-user cache, and accept a local file for offline installations.
+ * Live captions default to the multilingual tiny-q5_1 model to keep
+ * inference fast. Sidecar export defaults to multilingual base-q5_1.
+ * Both accept a local model through `--caption-model`. Whisper can
+ * detect the language from speech, and `--caption-language` supplies
+ * an explicit choice. Captions show the original spoken language.
+ *
+ * @section live_captions_media Media and mirror
+ *
+ * yt-dlp resolves playable streams and FFmpeg decodes them. Tap the media
+ * worker's existing PCM before it is mixed with the microphone, played,
+ * or sent over Opus. This covers separate audio URLs, local files, and
+ * direct streams without reopening the input. Native mirror prefers an
+ * embedded text subtitle track when a video supplies one, or an authored
+ * WebVTT or SubRip track reported by yt-dlp. With automatic language
+ * selection, mirror prefers the default full embedded subtitle track and
+ * lets yt-dlp choose its default authored language for external tracks.
+ * An explicit language uses only a matching track and falls back to speech
+ * recognition when that language is missing. The overlay follows the
+ * presented frame and stays blank between cues.
+ *
+ * Mirror uses local audio. Follow the existing auto, mic, media, and both
+ * capture policies. Start the audio path on demand for captions, including
+ * webcam-only mirror. When both inputs are selected, keep mic and media
+ * identifiable before mixing. Track playback generations so a seek, loop,
+ * or committed source change cannot publish outdated results. Carry media
+ * PTS with decoded blocks and suspend media caption advancement on pause.
+ *
+ * @section live_captions_recording Recording and FFmpeg
+ *
+ * With `--render-file`, `--captions` paints captions into the video frames.
+ * To export only subtitle text, use `--captions-file`. It writes the SRT
+ * next to the video by default. Pass `--captions-file PATH` to choose a
+ * destination, which is required with `--render-file=-` or `pipe:`.
+ * Use both flags to paint captions and save the same recognized words as
+ * timed SRT cues.
+ * Named MP4, MOV, WebM, and AVI recordings are supported.
+ *
+ * The recorder transcribes the selected mic, media, and remote audio from
+ * the same PCM mix it sends to the encoder. Cue times follow the recording
+ * clock. The SRT is opened exclusively before recording. The recorder syncs
+ * each completed cue and flushes the remaining speech on normal shutdown.
+ * A sudden crash preserves completed cues. Untranscribed audio in the
+ * current inference window may be lost.
+ *
+ * The final pass uses the word timestamps and the bundled terminal font
+ * to paint captions as the speech unfolds. The first sentence starts
+ * on the upper row. New sentences and wrapped words take the next row.
+ * Once both rows are occupied, the lower row moves up to make room.
+ * Captioned stdout output uses a temporary recording and begins when the
+ * session has ended. SRT-only export leaves the video path streaming.
+ *
+ * FFmpeg's optional [whisper filter](https://ffmpeg.org/ffmpeg-filters.html#whisper)
+ * can produce SRT from a completed recording and is a baseline for batch
+ * quality. It requires an FFmpeg build with whisper.cpp enabled and a
+ * separate model file. It processes queued chunks or speech segments and
+ * runs inference inline in its graph. Reducing its queue trades away
+ * context, and the filter does not publish stabilized overlapping
+ * hypotheses. Use direct whisper.cpp calls for the live path and share
+ * model management between live and exported captions. Keep FFmpeg for
+ * media decoding, resampling, and encoding or muxing.
+ *
+ * @section live_captions_browser Browser and WebAssembly
+ *
+ * The mirror and client WASM modules both include whisper.cpp. When speech
+ * captions are enabled, a Web Worker creates an instance of the current
+ * mode's module to keep inference off the UI thread. On first use it fetches
+ * the multilingual tiny-q5_1 weights from a pinned Hugging Face revision,
+ * verifies their size and SHA-256
+ * digest, and caches the verified bytes in browser storage. Choose
+ * Browser language to use the browser locale or Detect language to
+ * transcribe the language heard in the audio.
+ *
+ * The worker copies the bytes to temporary WASM linear memory and initializes
+ * Whisper with [its buffer API](https://github.com/ggml-org/whisper.cpp/blob/master/include/whisper.h).
+ * Release staging memory once initialization finishes. Keep the model
+ * context and reusable PCM workspace in the worker. Measure peak init
+ * memory as well as per-update inference time.
+ *
+ * Feed calls after browser Opus decoding and before speaker gain. Feed
+ * mirror from the browser media audio tap. Browser mirror uses matching
+ * text tracks exposed by the browser or extracted as WebVTT by its existing
+ * FFmpeg worker. When a matching track is ready, the page follows its
+ * timed cues without starting the inference worker or loading the model. The caption
+ * worker requires a cross-origin-isolated browser context to use shared
+ * memory. It uses up to three inference threads, based on the number of
+ * logical CPU cores reported by the browser.
+ *
+ * The browser puts captions in an on-screen overlay. Enable Captions in
+ * Settings. Client and Discovery caption incoming call audio even with
+ * local speakers muted. Mirror can caption the selected microphone, an
+ * uploaded video, or a screen share that includes audio. Timed sidecar export
+ * is available through the native CLI. Native yt-dlp extraction uses a
+ * separate input adapter from the browser's media pipeline.
+ *
+
+ * @section live_captions_validation Validation
+ *
+ * Measure speech-to-first-caption and word-end-to-display latency while a
+ * real call runs. Track p50 and p95, word or character error rate, duplicate
+ * or dropped words, time spent decoding, memory, and audio underruns.
+ * Exercise continuous speech, pauses, accents, overlapping speakers,
+ * packet loss, rapid reconnects, and audio-only sessions. Verify that the
+ * committed prefix survives later hypotheses, including changes in casing
+ * and punctuation. Compare tiny and base models on Windows, macOS, Linux,
+ * and mobile and desktop browsers before setting platform defaults.
+ */

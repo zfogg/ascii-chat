@@ -4,7 +4,7 @@
  * @brief Resolve Ed25519 public keys and agent keygrips through RNP.
  */
 
-#include "rnp_backend.h"
+#include "rnp.h"
 
 #include <ascii-chat/crypto/gpg/export.h>
 #include <recast/defer.h>

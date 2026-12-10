@@ -15,9 +15,17 @@ def test_websocket_dependency_probes(tmp_path, c_compiler):
     root = Path(__file__).resolve().parents[4]
     fixture = tmp_path
     vendor = fixture / "vendor"
-    (vendor / "lib/tls").mkdir(parents=True)
-    for relative in ["lib/CMakeLists.txt", "lib/tls/CMakeLists.txt"]:
-        (vendor / relative).write_text("", encoding="utf-8")
+    # The dependency module applies its normal source patches to the fixture.
+    for relative in (
+        "lib/CMakeLists.txt",
+        "lib/tls/CMakeLists.txt",
+        "lib/tls/openssl/lws-genec.c",
+        "lib/tls/openssl/lws-genrsa.c",
+        "include/libwebsockets/lws-genhash.h",
+    ):
+        path = vendor / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("", encoding="utf-8")
     (vendor / "empty.c").write_text(
         "void websocket_probe_fixture(void) {}\n", encoding="utf-8"
     )
@@ -40,13 +48,9 @@ project(websocket_probes C)
 set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
 set(BUILD_SHARED_LIBS OFF)
 set(ASCIICHAT_BUILD_DEPS_FROM_SOURCE ON)
-include("{root.as_posix()}/cmake/utils/SourceDependency.cmake")
-macro(FetchContent_Declare)
-endmacro()
-macro(FetchContent_MakeAvailable)
-    set(asciichat_libwebsockets_SOURCE_DIR "${{CMAKE_CURRENT_SOURCE_DIR}}/vendor")
-    set(asciichat_libwebsockets_BINARY_DIR "${{CMAKE_CURRENT_BINARY_DIR}}/vendor")
-endmacro()
+set(DEPENDENCY_CACHE_ROOT "${{CMAKE_CURRENT_BINARY_DIR}}/deps")
+include("{root.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
+set(FETCHCONTENT_SOURCE_DIR_LIBWEBSOCKETS "${{CMAKE_CURRENT_SOURCE_DIR}}/vendor")
 include("{root.as_posix()}/cmake/deps/Libwebsockets.cmake")
 """,
         encoding="utf-8",

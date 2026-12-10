@@ -103,7 +103,7 @@ for (const encryption of [false, true]) {
 
 declare global {
   interface Window {
-    __nativeErrorConnection?: import("../../src/network/ClientConnection").ClientConnection;
+    __nativeErrorConnection?: import("ascii-chat/network/ClientConnection").ClientConnection;
     __nativePongs: number;
   }
 }

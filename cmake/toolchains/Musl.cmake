@@ -27,10 +27,10 @@ if(CMAKE_C_COMPILER MATCHES "(^|/)(gcc|g(cc)?-[0-9]+)$")
       CACHE FILEPATH "GCC musl C compiler" FORCE)
   set(CMAKE_CXX_COMPILER "${_asciichat_gxx}"
       CACHE FILEPATH "GCC C++ compiler" FORCE)
-  set(MUSL_GCC_RUNTIME_DIR "${ASCIICHAT_DEPS_CACHE_DIR}/alpine-gcc/usr/lib"
+  set(MUSL_GCC_RUNTIME_DIR "${DEPENDENCY_CACHE_DIR}/alpine-gcc/usr/lib"
       CACHE PATH "Cached Alpine GCC runtime libraries" FORCE)
   file(GLOB _asciichat_libstdcpp_roots LIST_DIRECTORIES true
-       "${ASCIICHAT_DEPS_CACHE_DIR}/alpine-libstdcxx/usr/include/c++/*")
+       "${DEPENDENCY_CACHE_DIR}/alpine-libstdcxx/usr/include/c++/*")
   list(SORT _asciichat_libstdcpp_roots)
   if(_asciichat_libstdcpp_roots)
     list(GET _asciichat_libstdcpp_roots 0 MUSL_LIBSTDCPP_INCLUDE_DIR)
@@ -87,6 +87,14 @@ asciichat_musl_compile_flags(_musl_c_flags _musl_cxx_flags)
 string(APPEND CMAKE_C_FLAGS_INIT " ${_musl_c_flags}")
 string(APPEND CMAKE_CXX_FLAGS_INIT " ${_musl_cxx_flags}")
 
+if(NOT CMAKE_LINKER_TYPE)
+  if(CMAKE_C_COMPILER MATCHES "musl-gcc|(^|/)(gcc|g(cc)?-[0-9]+)$")
+    set(CMAKE_LINKER_TYPE BFD CACHE STRING "musl linker type")
+  else()
+    set(CMAKE_LINKER_TYPE LLD CACHE STRING "musl linker type")
+  endif()
+endif()
+
 if(CMAKE_C_COMPILER MATCHES "musl-gcc|(^|/)(gcc|g(cc)?-[0-9]+)$")
   set(_musl_exe_link
       "-static-pie -nostdlib -L${MUSL_GCC_RUNTIME_DIR} -L${MUSL_LIBDIR} ${MUSL_LIBDIR}/rcrt1.o ${MUSL_LIBDIR}/crti.o"
@@ -98,11 +106,10 @@ if(CMAKE_C_COMPILER MATCHES "musl-gcc|(^|/)(gcc|g(cc)?-[0-9]+)$")
     COMMAND_ERROR_IS_FATAL ANY)
 else()
   set(_musl_exe_link
-      "-fuse-ld=lld -static-pie -nostdlib -nostdlib++ -L${MUSL_LIBDIR} ${MUSL_LIBDIR}/rcrt1.o ${MUSL_LIBDIR}/crti.o"
+      "-static-pie -nostdlib -nostdlib++ -L${MUSL_LIBDIR} ${MUSL_LIBDIR}/rcrt1.o ${MUSL_LIBDIR}/crti.o"
   )
   set(_musl_shared_link
-      "-fuse-ld=lld -nostdlib -nostdlib++ -L${MUSL_LIBDIR} ${MUSL_LIBDIR}/crti.o"
-  )
+      "-nostdlib -nostdlib++ -L${MUSL_LIBDIR} ${MUSL_LIBDIR}/crti.o")
 endif()
 string(APPEND CMAKE_EXE_LINKER_FLAGS_INIT " ${_musl_exe_link}")
 string(APPEND CMAKE_SHARED_LINKER_FLAGS_INIT " ${_musl_shared_link}")
@@ -127,10 +134,10 @@ list(
   CMAKE_FIND_ROOT_PATH
   "${MUSL_LIBDIR}"
   "${MUSL_INCLUDE_DIR}"
-  "${ASCIICHAT_DEPS_CACHE_DIR}"
-  "${ASCIICHAT_DEPS_CACHE_DIR}/installed"
-  "${ASCIICHAT_DEPS_CACHE_DIR}/build"
-  "${ASCIICHAT_DEPS_CACHE_DIR}/build/installed")
+  "${DEPENDENCY_CACHE_DIR}"
+  "${DEPENDENCY_CACHE_DIR}/installed"
+  "${DEPENDENCY_CACHE_DIR}/build"
+  "${DEPENDENCY_CACHE_DIR}/build/installed")
 set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
 set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
 set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
@@ -142,5 +149,5 @@ list(
   MUSL_INCLUDE_DIR
   MUSL_LIBDIR
   ASCIICHAT_MUSL_SYSROOT
-  ASCIICHAT_DEPS_CACHE_DIR
+  DEPENDENCY_CACHE_DIR
   KERNEL_HEADERS_DIR)

@@ -61,11 +61,7 @@ const void *get_default_port(asciichat_mode_t mode);
 const void *get_default_websocket_port(asciichat_mode_t mode);
 
 /**
- * @brief Apply mode-specific defaults to an options struct after mode detection
- *
- * Updates options that have mode-dependent defaults (like log_file, port, and
- * websocket_port) based on the detected mode. Should be called after mode
- * detection but before option parsing.
+ * @brief Resolve the WebSocket port default after applying user settings
  *
  * @param opts Options struct to update (must have detected_mode already set)
  */

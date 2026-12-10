@@ -1,14 +1,16 @@
 # =============================================================================
 # InjectAuthorInfo.cmake
 # Injects author information into generated man(3) pages
-# Usage: cmake -DMAN_DIR=<dir> -P InjectAuthorInfo.cmake
+# Usage: cmake -DMAN_DIR=<dir> -DBRAND_FILE=<generated brand.cmake> -P
+# InjectAuthorInfo.cmake
 # =============================================================================
 
 file(TO_CMAKE_PATH "${MAN_DIR}" MAN_DIR)
 
 # Author information to inject
-set(AUTHOR_NAME "Zachary Fogg")
-set(AUTHOR_EMAIL "me@zfo.gg")
+include("${BRAND_FILE}")
+set(AUTHOR_NAME "${ASCIICHAT_MAINTAINER_NAME}")
+set(AUTHOR_EMAIL "${ASCIICHAT_MAINTAINER_EMAIL}")
 
 # Find all .3 manpages in the directory
 file(GLOB MANPAGES "${MAN_DIR}/*.3")

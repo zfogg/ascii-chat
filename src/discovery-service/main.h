@@ -96,6 +96,8 @@ typedef struct {
                                                               ///< address
                                                               ///< (empty = all
                                                               ///< interfaces)
+  const char *database_password; ///< Borrowed only during initialization.
+  size_t database_password_size;
   char database_path
       [DISCOVERY_SERVICE_MAIN_DATABASE_PATH_BUFFER_SIZE];     ///< SQLite
                                                               ///< database

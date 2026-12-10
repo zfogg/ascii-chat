@@ -151,30 +151,29 @@ function(asciichat_build_libwebsockets)
   set(LWS_WITH_SOCKS5 OFF)
   set(LWS_WITHOUT_DAEMONIZE ON)
   set(LWS_IPV6 ON)
-  asciichat_fetchcontent_declare(
-    asciichat_libwebsockets
+  dependency_cache_declare(
+    libwebsockets
     BINARY_DIR
-    "${ASCIICHAT_DEPS_CACHE_DIR}/build/libwebsockets"
+    "${DEPENDENCY_CACHE_BUILD_DIR}/libwebsockets"
     URL
     https://github.com/warmcat/libwebsockets/archive/4cb71af648294663ebd38550ccf47b29adec7974.tar.gz
     DOWNLOAD_EXTRACT_TIMESTAMP
     TRUE)
-  fetchcontent_getproperties(asciichat_libwebsockets)
-  if(NOT asciichat_libwebsockets_POPULATED)
+  fetchcontent_getproperties(libwebsockets)
+  if(NOT libwebsockets_POPULATED)
     cmake_policy(PUSH)
     if(POLICY CMP0169)
       cmake_policy(SET CMP0169 OLD)
     endif()
-    fetchcontent_populate(asciichat_libwebsockets)
+    dependency_cache_populate(libwebsockets)
     cmake_policy(POP)
   endif()
-  set(LWS_SOURCE_DIR "${asciichat_libwebsockets_SOURCE_DIR}")
+  set(LWS_SOURCE_DIR "${libwebsockets_SOURCE_DIR}")
   include(
     "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/patch-libwebsockets-cmake.cmake"
   )
   add_subdirectory(
-    "${asciichat_libwebsockets_SOURCE_DIR}"
-    "${asciichat_libwebsockets_BINARY_DIR}"
+    "${libwebsockets_SOURCE_DIR}" "${libwebsockets_BINARY_DIR}"
     EXCLUDE_FROM_ALL)
   # An OpenSSL package prefix can also contain installed copies of libraries
   # being built here. Keep those external headers after the selected sources.
@@ -209,13 +208,12 @@ function(asciichat_build_libwebsockets)
     target_include_directories(
       asciichat-libwebsockets
       INTERFACE
-        "${asciichat_libwebsockets_SOURCE_DIR}/include"
-        "${asciichat_libwebsockets_BINARY_DIR}")
+        "${libwebsockets_SOURCE_DIR}/include" "${libwebsockets_BINARY_DIR}")
   endif()
   if(TARGET asciichat-project-options)
     target_include_directories(
       asciichat-project-options
-      INTERFACE "${asciichat_libwebsockets_BINARY_DIR}")
+      INTERFACE "${libwebsockets_BINARY_DIR}")
   endif()
 endfunction()
 asciichat_build_libwebsockets()

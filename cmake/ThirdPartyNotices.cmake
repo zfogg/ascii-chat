@@ -105,14 +105,14 @@ ascii_chat_add_third_party(
 if(TARGET asciichat-rnp)
   # RNP is the direct dependency. Keep its bundled providers' copyright
   # and license terms together with RNP's license when redistributing them.
-  set(_rnp_source "${ASCIICHAT_DEPS_CACHE_DIR}/src/asciichat_rnp")
+  set(_rnp_source "${DEPENDENCY_CACHE_SRC_DIR}/rnp")
   set(_rnp_license_sources
       "${_rnp_source}/LICENSE.md" "${_rnp_source}/LICENSE-OCB.md"
       "${_rnp_source}/src/libsexpp/LICENSE.md"
-      "${ASCIICHAT_DEPS_CACHE_DIR}/src/asciichat_json_c/COPYING")
+      "${DEPENDENCY_CACHE_SRC_DIR}/json-c/COPYING")
   if(MSVC OR CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
     list(APPEND _rnp_license_sources
-         "${ASCIICHAT_DEPS_CACHE_DIR}/src/asciichat_rnp_dirent/LICENSE")
+         "${DEPENDENCY_CACHE_SRC_DIR}/dirent/LICENSE")
   endif()
   set_property(
     DIRECTORY
@@ -140,6 +140,22 @@ if(TARGET asciichat-rnp)
     "${_rnp_license_bundle}"
     SOURCE_URL
     "https://github.com/rnpgp/rnp")
+endif()
+
+if(TARGET whisper AND NOT whisper_DIR)
+  include(FetchContent)
+  fetchcontent_getproperties(whisper.cpp SOURCE_DIR _whisper_source_dir)
+  ascii_chat_add_third_party(
+    NAME
+    whisper.cpp
+    VERSION
+    "1.9.6"
+    LICENSE
+    "MIT"
+    LICENSE_FILE
+    "${_whisper_source_dir}/LICENSE"
+    SOURCE_URL
+    "https://github.com/ggml-org/whisper.cpp")
 endif()
 
 ascii_chat_add_third_party(
@@ -186,6 +202,17 @@ ascii_chat_add_third_party(
   "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/uthash/LICENSE"
   SOURCE_URL
   "https://troydhanson.github.io/uthash/")
+ascii_chat_add_third_party(
+  NAME
+  unicode-script-data
+  VERSION
+  "17.0.0"
+  LICENSE
+  "Unicode-3.0"
+  LICENSE_FILE
+  "${ASCIICHAT_SOURCE_DIR}/share/third-party/unicode-LICENSE.txt"
+  SOURCE_URL
+  "https://www.unicode.org/Public/17.0.0/ucd/Scripts.txt")
 ascii_chat_add_third_party(
   NAME
   utf8proc
@@ -308,12 +335,22 @@ set(_ASCIICHAT_VENDORED_LICENSES
     "opus|1.5.2|BSD-3-Clause|opus-COPYING|https://opus-codec.org"
     "pcre2|10.47|BSD-3-Clause|pcre2-LICENCE.md|https://github.com/PCRE2Project/pcre2"
     "portaudio|19.7.0|MIT|portaudio-LICENSE.txt|https://github.com/PortAudio/portaudio"
-    "sqlite3|project-pinned|Public domain|sqlite3-public-domain.txt|https://www.sqlite.org"
+    "sqlite3|3.54.1|Public domain|sqlite3-public-domain.txt|https://www.sqlite.org"
+    "sqlite3mc|2.7.1|MIT|sqlite3mc-LICENSE|https://github.com/utelle/SQLite3MultipleCiphers"
     "systemd|project-pinned|LGPL-2.1-or-later|systemd-LICENSE.LGPL2.1|https://github.com/systemd/systemd"
     "x264|stable snapshot|GPL-2.0-or-later|x264-COPYING|https://code.videolan.org/videolan/x264"
     "zlib|project-pinned|Zlib|zlib-LICENSE|https://zlib.net"
     "zstd|project-pinned|BSD-3-Clause|zstd-LICENSE|https://github.com/facebook/zstd"
 )
+if(USE_MUSL)
+  list(
+    APPEND _ASCIICHAT_VENDORED_LICENSES
+    "gmp|6.3.0|GPL-2.0-or-later OR LGPL-3.0-or-later|GPL-2.0.txt|https://gmplib.org"
+    "gnutls|3.8.14|LGPL-2.1-or-later|LGPL-2.1.txt|https://www.gnutls.org"
+    "libtasn1|4.21.0|LGPL-2.1-or-later|LGPL-2.1.txt|https://www.gnu.org/software/libtasn1"
+    "nettle|3.10.2|GPL-2.0-or-later OR LGPL-3.0-or-later|GPL-2.0.txt|https://www.lysator.liu.se/~nisse/nettle"
+  )
+endif()
 foreach(_license_spec IN LISTS _ASCIICHAT_VENDORED_LICENSES)
   string(REPLACE "|" ";" _license_parts "${_license_spec}")
   list(GET _license_parts 0 _license_component)
@@ -365,6 +402,7 @@ set(_ASCIICHAT_REQUIRED_THIRD_PARTY_COMPONENTS
     rnnoise
     sokol
     sqlite3
+    sqlite3mc
     systemd
     tomlc17
     uthash
@@ -374,6 +412,10 @@ set(_ASCIICHAT_REQUIRED_THIRD_PARTY_COMPONENTS
     yyjson
     zlib
     zstd)
+if(USE_MUSL)
+  list(APPEND _ASCIICHAT_REQUIRED_THIRD_PARTY_COMPONENTS gmp gnutls libtasn1
+       nettle)
+endif()
 foreach(_required_component IN LISTS _ASCIICHAT_REQUIRED_THIRD_PARTY_COMPONENTS)
   list(FIND _ASCIICHAT_THIRD_PARTY_COMPONENTS "${_required_component}"
        _component_index)

@@ -1013,6 +1013,9 @@ asciichat_error_t session_host_render_audio(session_host_t *host) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "invalid host");
   uint64_t mix_start = time_get_ns();
   double total[(OPUS_FRAME_SAMPLES * AUDIO_CHANNELS)] = {0};
+#ifndef __EMSCRIPTEN__
+  double local[(OPUS_FRAME_SAMPLES * AUDIO_CHANNELS)] = {0};
+#endif
   asciichat_error_t result = ASCIICHAT_OK;
   mutex_lock(&host->clients_mutex);
   // Drain each source once. Keep unclipped samples so mix-minus can subtract
@@ -1023,8 +1026,13 @@ asciichat_error_t session_host_render_audio(session_host_t *host) {
     if (!client->active || !client->audio_active || !client->incoming_audio)
       continue;
     for (int j = 0; j < (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS); j++) {
-      if (ringbuffer_read(client->incoming_audio, &client->audio_frame[j]))
+      if (ringbuffer_read(client->incoming_audio, &client->audio_frame[j])) {
         total[j] += client->audio_frame[j];
+#ifndef __EMSCRIPTEN__
+        if (!client->transport)
+          local[j] += client->audio_frame[j];
+#endif
+      }
     }
   }
   for (int i = 0; i < host->max_clients; i++) {
@@ -1069,6 +1077,13 @@ asciichat_error_t session_host_render_audio(session_host_t *host) {
                                     : (float)total[j];
   audio_recording_submit(AUDIO_RECORDING_REMOTE, recorded,
                          (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS), time_get_ns());
+  if (host->display_context) {
+    for (int j = 0; j < OPUS_FRAME_SAMPLES * AUDIO_CHANNELS; ++j) {
+      const double remote = total[j] - local[j];
+      recorded[j] = remote > 1.0 ? 1.0f : remote < -1.0 ? -1.0f : (float)remote;
+    }
+    app_caption_audio(recorded, OPUS_FRAME_SAMPLES * AUDIO_CHANNELS);
+  }
 #endif
   return result;
 }
@@ -1509,6 +1524,9 @@ uint32_t session_host_add_memory_participant(session_host_t *host) {
                   "Failed to allocate media buffers for memory participant");
         return 0;
       }
+
+      // The local participant is visible before its first captured frame.
+      image_clear(host->clients[i].incoming_video);
 
       uint32_t participant_id = host->clients[i].client_id;
       host->client_count++;

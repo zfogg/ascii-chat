@@ -28,6 +28,7 @@
 
 #include "../common.h"
 #include "../options/options.h" // For strtoint_safe()
+#include "../util/password.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -259,20 +260,6 @@ int validate_opt_reconnect(const char *value_str, char *error_msg,
  */
 int validate_opt_device_index(const char *value_str, char *error_msg,
                               size_t error_msg_size);
-
-/**
- * @brief Validate password (8-256 characters)
- * @param value_str Password string
- * @param error_msg Buffer for error message (can be NULL)
- * @param error_msg_size Size of error message buffer
- * @return 0 on success, -1 on error
- *
- * Validates password length is 8-256 characters and contains no null bytes.
- *
- * @ingroup options
- */
-int validate_opt_password(const char *value_str, char *error_msg,
-                          size_t error_msg_size);
 
 /**
  * @brief Collect multiple --key flags into identity_keys array

@@ -144,6 +144,7 @@ set(CORE_SRCS
     # discovery/ (library)
     ${LIB_DIR}/discovery/session.c
     ${LIB_DIR}/discovery/database.c
+    ${LIB_DIR}/discovery/database_crypto.c
     ${LIB_DIR}/discovery/key_set.c
     ${LIB_DIR}/discovery/identity.c
     ${LIB_DIR}/discovery/strings.c
@@ -180,13 +181,13 @@ set(CORE_SRCS
     ${CMAKE_SOURCE_DIR}/lib/terminal/fd/reader.c
     ${CMAKE_SOURCE_DIR}/lib/terminal/fd/writer.c
     # Third-party: tomlc17
-    ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/tomlc17/src/tomlc17.c)
+    ${TOMLC17_SOURCE_DIR}/src/tomlc17.c)
 
 if(WIN32)
   # The upstream TOML parser uses portable C stdio rather than MSVC's secure CRT
   # extensions.
   set_source_files_properties(
-    "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/tomlc17/src/tomlc17.c"
+    "${TOMLC17_SOURCE_DIR}/src/tomlc17.c"
     PROPERTIES COMPILE_DEFINITIONS _CRT_SECURE_NO_WARNINGS)
 endif()
 
@@ -337,7 +338,7 @@ macro(create_ascii_chat_module MODULE_NAME MODULE_SRCS)
   endif()
 
   # Version dependency
-  add_dependencies(${MODULE_NAME} generate_version)
+  add_dependencies(${MODULE_NAME} generate_version ascii-chat-template)
 
   # Include paths
   target_include_directories(
@@ -346,6 +347,7 @@ macro(create_ascii_chat_module MODULE_NAME MODULE_SRCS)
       $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/include>
       # Public headers during build
       $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/generated>
+      $<BUILD_INTERFACE:${ASCIICHAT_OPTION_OUTPUT}>
       # Generated headers during build
       $<INSTALL_INTERFACE:include> # Installed headers (relative to prefix)
   )
@@ -481,9 +483,15 @@ endif()
 # -----------------------------------------------------------------------------
 # Module 3: Cryptography (depends on: util, platform)
 # -----------------------------------------------------------------------------
+if(NOT EMSCRIPTEN)
+  list(APPEND CRYPTO_SRCS "${CMAKE_CURRENT_SOURCE_DIR}/lib/crypto/tls.c")
+endif()
 create_ascii_chat_module(ascii-chat-crypto "${CRYPTO_SRCS}")
 # For OBJECT libs, link external deps only (no module deps)
 target_link_libraries(ascii-chat-crypto PRIVATE asciichat-libsodium)
+if(NOT EMSCRIPTEN)
+  target_link_libraries(ascii-chat-crypto PRIVATE OpenSSL::SSL)
+endif()
 
 # PCRE2: Configure for crypto module (for SSH parser regex)
 # Define PCRE2_CODE_UNIT_WIDTH=8 for 8-bit API (UTF-8 support)
@@ -507,19 +515,19 @@ if(CMAKE_C_COMPILER_ID MATCHES "Clang")
     list(APPEND BCRYPT_PBKDF_WARNINGS "-Wno-unterminated-string-initialization")
   endif()
   set_source_files_properties(
-    ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/src/openbsd-compat/bcrypt_pbkdf.c
+    ${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}/src/openbsd-compat/bcrypt_pbkdf.c
     PROPERTIES COMPILE_OPTIONS "${BCRYPT_PBKDF_WARNINGS}")
 endif()
 
 # Add src/ directory for all libsodium-bcrypt-pbkdf source files to find
 # internal headers
 set_source_files_properties(
-  ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/src/sodium_bcrypt_pbkdf.c
-  ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/src/openbsd-compat/bcrypt_pbkdf.c
-  ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/src/openbsd-compat/blowfish.c
+  ${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}/src/sodium_bcrypt_pbkdf.c
+  ${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}/src/openbsd-compat/bcrypt_pbkdf.c
+  ${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}/src/openbsd-compat/blowfish.c
   PROPERTIES
     COMPILE_FLAGS
-    "-I${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/src -I${CMAKE_SOURCE_DIR}/include/compat"
+    "-I${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}/src -I${CMAKE_SOURCE_DIR}/include/compat"
 )
 
 # -----------------------------------------------------------------------------
@@ -581,7 +589,7 @@ create_ascii_chat_module(ascii-chat-video "${VIDEO_SRCS}")
 target_link_libraries(ascii-chat-video PRIVATE asciichat-ffmpeg)
 if(USE_MUSL)
   set(_musl_ffmpeg_include_dir
-      "${ASCIICHAT_DEPS_CACHE_DIR}/build/installed/ffmpeg/include")
+      "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/install/include")
   target_include_directories(
     ascii-chat-video
     BEFORE
@@ -653,7 +661,12 @@ endif()
 # system-library requirement attached to the external WebRTC base target so
 # every consumer, including its DLL, receives the import library.
 if(WIN32 AND TARGET base)
-  target_link_libraries(base PUBLIC winmm)
+  get_target_property(_webrtc_base_imported base IMPORTED)
+  if(_webrtc_base_imported)
+    target_link_libraries(base INTERFACE winmm)
+  else()
+    target_link_libraries(base PUBLIC winmm)
+  endif()
 endif()
 
 # Now create the module with WebRTC includes in scope
@@ -977,6 +990,9 @@ if(BUILD_SHARED_LIBS AND NOT USE_MUSL)
     PRIVATE
       asciichat-utf8proc asciichat-libflags asciichat-rnnoise asciichat-rnp
       asciichat-sqlite3)
+  if(TARGET asciichat-libfacedetection)
+    target_link_libraries(ascii-chat-shared PRIVATE asciichat-libfacedetection)
+  endif()
   if(ASCIICHAT_ENABLE_UNITY_BUILDS)
     set_target_properties(ascii-chat-shared PROPERTIES UNITY_BUILD ON)
   endif()
@@ -1054,7 +1070,7 @@ if(BUILD_SHARED_LIBS AND NOT USE_MUSL)
       # paths
       # Copy FFmpeg libraries to lib/ directory alongside shared library
       file(GLOB _ffmpeg_libs_for_shared
-           "${ASCIICHAT_DEPS_CACHE_DIR}/ffmpeg/lib/*.so*")
+           "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/ffmpeg-opus/install/lib/*.so*")
       foreach(_lib ${_ffmpeg_libs_for_shared})
         add_custom_command(
           TARGET ascii-chat-shared
@@ -1561,6 +1577,17 @@ if(WIN32)
   target_link_libraries(
     ascii-chat-static-lib
     INTERFACE mf mfplat mfreadwrite mfuuid)
+elseif(APPLE)
+  # Direct consumers of the combined archive also need its native capture and
+  # port-mapping dependencies, without selecting the Debug shared facade.
+  target_link_libraries(
+    ascii-chat-static-lib
+    INTERFACE
+      "-framework Foundation" "-framework AVFoundation" "-framework CoreMedia"
+      "-framework CoreVideo")
+  if(NATPMP_LIBRARY)
+    target_link_libraries(ascii-chat-static-lib INTERFACE ${NATPMP_LIBRARY})
+  endif()
 endif()
 
 # Create a custom target to actually build the archive
@@ -1593,6 +1620,10 @@ if(NOT EMSCRIPTEN)
   target_link_libraries(
     ascii-chat-static
     INTERFACE asciichat-quic asciichat-rnp)
+endif()
+
+if(TARGET asciichat-libfacedetection)
+  target_link_libraries(ascii-chat-static INTERFACE asciichat-libfacedetection)
 endif()
 
 # Link bundled dependencies (not available via package managers)

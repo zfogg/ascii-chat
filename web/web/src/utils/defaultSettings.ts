@@ -1,4 +1,4 @@
-import { defaultBrowserSettings } from "@ascii-chat/shared/wasm";
+import { defaultBrowserSettings } from "ascii-chat/wasm";
 import type { BinarySettingsConfig } from "../components";
 
 export const DEFAULT_PALETTE_CHARS = defaultBrowserSettings.paletteChars;

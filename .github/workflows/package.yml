@@ -9,6 +9,10 @@ on:
       - "lib/**"
       - "include/**"
       - "cmake/**"
+      - ".raplace/**"
+      - "template/**"
+      - "deploy/crypto/discovery-ssh-ed25519.pub"
+      - "Makefile"
       - "deps/**"
       - "vcpkg-overlay/**"
       - "Dockerfile*"
@@ -55,8 +59,23 @@ jobs:
       - name: Determine image version
         id: version
         run: |
-          tag=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*')
-          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+          application=$(cmake -DKIND=application -P cmake/install/QueryVersion.cmake)
+          library=$(cmake -DKIND=library -P cmake/install/QueryVersion.cmake)
+          protocol=$(cmake -DKIND=protocol -P cmake/install/QueryVersion.cmake)
+          if [[ ! "$application" =~ ^v([0-9]+[.][0-9]+[.][0-9]+)- ]]; then
+            echo "::error::No stable CLI release tag is reachable from HEAD"
+            exit 1
+          fi
+          echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+          echo "library=${library#lib/v}" >> "$GITHUB_OUTPUT"
+          echo "protocol=$protocol" >> "$GITHUB_OUTPUT"
+
+      - name: Render release Dockerfile
+        id: templates
+        run: |
+          make templates-docker
+          description=$(sed -n 's/^LABEL org.opencontainers.image.description=//p' docker/release.dockerfile | jq -er .)
+          printf 'description=%s\n' "$description" >> "$GITHUB_OUTPUT"
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
@@ -83,7 +102,7 @@ jobs:
             type=ref,event=pr
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
-            org.opencontainers.image.description=Video chat in your terminal
+            org.opencontainers.image.description=${{ steps.templates.outputs.description }}
             org.opencontainers.image.licenses=MIT
 
       - name: Build and push Docker image
@@ -96,6 +115,8 @@ jobs:
           build-args: |
             VERSION=${{ steps.version.outputs.version }}
             SOURCE_COMMIT=${{ github.sha }}
+            ASCIICHAT_LIBRARY_VERSION=${{ steps.version.outputs.library }}
+            ASCIICHAT_PROTOCOL_TAG=${{ steps.version.outputs.protocol }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=docker-release

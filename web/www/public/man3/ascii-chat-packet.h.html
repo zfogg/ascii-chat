@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>packet.h(3)</title>
   </head>
@@ -72,7 +44,8 @@
           <p class="Pp">
             struct <b>packet_header_t</b>
             <br />
-            Network packet header structure. struct <b>size_packet_t</b>
+            Fixed prefix shared by every ACIP packet on the wire. struct
+            <b>size_packet_t</b>
             <br />
             Terminal size update packet. struct <b>client_info_packet_t</b>
             <br />
@@ -80,7 +53,8 @@
             <br />
             Stream header packet structure. struct <b>client_list_packet_t</b>
             <br />
-            Client list packet structure. struct <b>server_state_packet_t</b>
+            Snapshot of the clients currently known to the server. struct
+            <b>server_state_packet_t</b>
             <br />
             Server state packet structure. struct <b>error_packet_t</b>
             <br />
@@ -99,14 +73,43 @@
             struct
             <b>ascii_frame_packet_t</b>
             <br />
-            ASCII frame packet structure (Packet Type 2). struct
+            The wire metadata for one rendered ASCII frame. <b>width</b><b>
+              and
+            </b><b>height</b><b> describe the terminal grid, </b><b
+            >original_size</b><b>
+              and
+            </b><b>compressed_size</b><b>
+              bound the encoded text, and
+            </b><b>checksum</b><b>
+              detects corruption; flags carry frame-specific options. The
+              variable text follows this fixed prefix and is owned by the packet
+              storage until decoding completes.
+            </b> struct
             <b>image_frame_packet_t</b>
             <br />
-            Image frame packet structure (Packet Type 3). struct
+            Describes one compressed image sent through ACIP. <b>width</b><b>,
+            </b><b>height</b><b>, and </b><b>pixel_format</b><b>
+              tell the decoder how to interpret the payload;
+            </b><b>compressed_size</b><b>
+              bounds the following bytes, and
+            </b><b>checksum</b><b> plus </b><b>timestamp</b><b>
+              support validation and frame ordering. The packet header is
+              fixed-size, but the image bytes are variable-length and owned by
+              the packet buffer.
+            </b> struct
             <b>audio_batch_packet_t</b>
             <br />
-            Audio batch packet structure (Packet Type 28). struct
-            <b>crypto_capabilities_packet_t</b>
+            The metadata prefix for a batch of encoded audio samples.
+            <b>batch_count</b><b>, </b><b>total_samples</b><b>,
+            </b><b>sample_rate</b><b>, and </b><b>channels</b><b>
+              let the receiver allocate or route the batch correctly before it
+              touches the encoded payload. The header is serialized with the
+              packet; the audio bytes remain in the enclosing packet buffer.
+            </b> struct <b>render_dimensions_packet_t</b>
+            <br />
+            struct <b>video_upload_target_packet_t</b>
+            <br />
+            struct <b>crypto_capabilities_packet_t</b>
             <br />
             Crypto capabilities packet structure (Packet Type 14). struct
             <b>crypto_parameters_packet_t</b>
@@ -140,17 +143,60 @@
             Remote log packet flag definitions.
             <br />
           </p>
-          <p class="Pp"><b>Network Protocol Constants</b></p>
+          <p class="Pp">
+            <b>Network Protocol Constants</b>
+            <br />
+            Announces the key-exchange, authentication, and cipher algorithms an
+            endpoint is willing to use. The supported-algorithm fields are
+            capability bitmasks or lists, while the preferred values guide
+            selection; the receiver uses this packet to build the later
+            crypto-parameters message rather than keeping it as session state.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">Fixed prefix shared by every ACIP packet on the wire</p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The first ACIP negotiation packet exchanged by two peers. Its
+            protocol version and revision fields establish wire compatibility,
+            while the encryption, compression, and feature flags tell the
+            receiver which later packet paths are safe to use. It is assembled
+            for transmission and parsed into host-sized values on receipt.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">Terminal size update packet</p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            When code needs to work with server state packet, it keeps
+            connected_client_count, active_client_count here instead of
+            scattering it across globals. Initialization establishes the handles
+            and sizes; teardown must release any allocation, lock, thread, or
+            callback context recorded in those fields.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            For stream header, this is the live record that ties client_id,
+            stream_type, timestamp together. The owning code creates it, updates
+            it while work is active, and releases its handles and pointed-to
+            storage before freeing the record.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The ACIP packet sent when a terminal announces what it can render.
+            capabilities and color_level describe feature support, while width,
+            height, and render_mode let the peer choose a compatible output
+            format. The packed fields are serialized directly; do not treat this
+            as a long-lived heap object.
+          </p>
           <p class="Pp">
             <br />
             <br />
             #define <b>LARGE_PACKET_THRESHOLD</b> (100 * 1024)
             <br />
-            Large packet size threshold (100KB). #define
-            <b>MAX_PACKET_SIZE</b> ((size_t)5 * 1024 * 1024)
+            Large packet size threshold (100KB). #define <b>MAX_PACKET_SIZE</b>
+            ((size_t)5 * 1024 * 1024)
             <br />
-            Maximum packet size (5MB). #define
-            <b>MAX_ERROR_MESSAGE_LENGTH</b> 4096
+            Maximum packet size (5MB). #define <b>MAX_ERROR_MESSAGE_LENGTH</b>
+            4096
             <br />
             Maximum error message length (512 bytes). #define
             <b>MAX_REMOTE_LOG_MESSAGE_LENGTH</b> 512
@@ -171,8 +217,8 @@
             #define <b>BASE_SEND_TIMEOUT</b> (5LL * <b>NS_PER_SEC_INT</b>)
             <br />
             Base send timeout in nanoseconds (5 seconds). #define
-            <b>LARGE_PACKET_EXTRA_TIMEOUT_PER_MB</b> (800LL *
-            <b>NS_PER_MS_INT</b>)
+            <b>LARGE_PACKET_EXTRA_TIMEOUT_PER_MB</b> (800LL * <b
+            >NS_PER_MS_INT</b>)
             <br />
             Extra timeout per MB for large packets (0.8 seconds per MB). #define
             <b>MIN_CLIENT_TIMEOUT</b> (10LL * <b>NS_PER_SEC_INT</b>)
@@ -199,8 +245,8 @@
             <b>AUDIO_BATCH_SAMPLES</b> (<b>AUDIO_SAMPLES_PER_PACKET</b> *
             <b>AUDIO_BATCH_COUNT</b>)
             <br />
-            Total samples in audio batch (8192 samples). #define
-            <b>AUDIO_BATCH_MS</b> 186
+            Total samples in audio batch (8192 samples). #define <b
+            >AUDIO_BATCH_MS</b> 186
             <br />
             Audio batch duration in milliseconds (~186ms). #define
             <b>AUDIO_SAMPLES_PER_PACKET</b> 256
@@ -241,6 +287,8 @@
             Delta frame encoding (future). #define
             <b>PROTOCOL_FEATURE_RECOVERABLE_ERRORS</b> 0x04
             <br />
+            #define <b>PROTOCOL_FEATURE_IDENTITY_SET</b> 0x08
+            <br />
             <br />
             <br />
           </p>
@@ -252,14 +300,21 @@
           <p class="Pp">
             <br />
             <br />
+            #define <b>ACIP_CAP_VIDEO_UPLOAD_TARGET</b> UINT32_C(0x80000000)
+            <br />
+            #define <b>ACIP_CAP_ORDERED_RENDER_DIMENSIONS</b>
+            UINT32_C(0x40000000)
+            <br />
+            #define <b>VIDEO_UPLOAD_GENERATION_FLAG</b> 0x04
+            <br />
             #define <b>CLIENT_CAP_VIDEO</b> 0x01
             <br />
             Client can send/receive video. #define <b>CLIENT_CAP_AUDIO</b> 0x02
             <br />
             Client can send/receive audio. #define <b>CLIENT_CAP_COLOR</b> 0x04
             <br />
-            Client supports color rendering. #define
-            <b>CLIENT_CAP_STRETCH</b> 0x08
+            Client supports color rendering. #define <b>CLIENT_CAP_STRETCH</b>
+            0x08
             <br />
             Client can stretch frames to fill terminal.
             <br />
@@ -292,8 +347,8 @@
             <br />
             #define <b>KEX_ALGO_X25519</b> 0x01
             <br />
-            X25519 key exchange (Curve25519). #define
-            <b>AUTH_ALGO_ED25519</b> 0x01
+            X25519 key exchange (Curve25519). #define <b>AUTH_ALGO_ED25519</b>
+            0x01
             <br />
             Ed25519 authentication (Edwards-curve signatures). #define
             <b>AUTH_ALGO_NONE</b> 0x00
@@ -301,9 +356,11 @@
             No authentication (plaintext mode). #define
             <b>CIPHER_ALGO_XSALSA20_POLY1305</b> 0x01
             <br />
-            XSalsa20-Poly1305 authenticated encryption. #define
-            <b>CIPHER_ALGO_NONE</b>
-            0x00
+            ACIP 2 cipher identifier, unsupported for ACIP 3 records. #define
+            <b>CIPHER_ALGO_XCHACHA20_POLY1305</b> 0x02
+            <br />
+            XChaCha20-Poly1305 authenticated ACIP v3 records. #define
+            <b>CIPHER_ALGO_NONE</b> 0x00
             <br />
             No encryption (plaintext mode).
             <br />
@@ -318,7 +375,8 @@
           <p class="Pp">
             These constants define all valid combinations of encryption and
             authentication in the crypto protocol. The supports_encryption field
-            in <b>protocol_version_packet_t</b> uses these values to negotiate
+            in
+            <b>protocol_version_packet_t</b> uses these values to negotiate
             capabilities:
           </p>
           <p class="Pp"></p>
@@ -338,12 +396,12 @@
             No encryption, no authentication (plaintext only). #define
             <b>ACIP_CRYPTO_ENCRYPT</b> 0x01
             <br />
-            Encryption only (no identity verification). #define
-            <b>ACIP_CRYPTO_AUTH</b>
+            Encryption only (no identity verification). #define <b
+            >ACIP_CRYPTO_AUTH</b>
             0x02
             <br />
-            Authentication only (no payload encryption). #define
-            <b>ACIP_CRYPTO_FULL</b>
+            Authentication only (no payload encryption). #define <b
+            >ACIP_CRYPTO_FULL</b>
             0x03
             <br />
             Full crypto: encryption + authentication. #define
@@ -363,91 +421,23 @@
           </h2>
           <br />
           <p class="Pp">
-            enum <b>packet_type_t</b> { <b>PACKET_TYPE_PROTOCOL_VERSION</b> = 1,
-            <b>PACKET_TYPE_CRYPTO_CLIENT_HELLO</b> = 1000,
-            <b>PACKET_TYPE_CRYPTO_CAPABILITIES</b> = 1100,
-            <b>PACKET_TYPE_CRYPTO_PARAMETERS</b> = 1101,
-            <b>PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT</b> = 1102,
-            <b>PACKET_TYPE_CRYPTO_KEY_EXCHANGE_RESP</b> = 1103,
-            <b>PACKET_TYPE_CRYPTO_AUTH_CHALLENGE</b> = 1104,
-            <b>PACKET_TYPE_CRYPTO_AUTH_RESPONSE</b> = 1105,
-            <b>PACKET_TYPE_CRYPTO_AUTH_FAILED</b> = 1106,
-            <b>PACKET_TYPE_CRYPTO_SERVER_AUTH_RESP</b> = 1107,
-            <b>PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE</b> = 1108,
-            <b>PACKET_TYPE_CRYPTO_NO_ENCRYPTION</b> = 1109,
-            <b>PACKET_TYPE_ENCRYPTED</b> = 1200,
-            <b>PACKET_TYPE_CRYPTO_REKEY_REQUEST</b> = 1201,
-            <b>PACKET_TYPE_CRYPTO_REKEY_RESPONSE</b> = 1202,
-            <b>PACKET_TYPE_CRYPTO_REKEY_COMPLETE</b> = 1203,
-            <b>PACKET_TYPE_SIZE_MESSAGE</b> = 2000,
-            <b>PACKET_TYPE_AUDIO_MESSAGE</b> = 2001,
-            <b>PACKET_TYPE_TEXT_MESSAGE</b> = 2002,
-            <b>PACKET_TYPE_ERROR_MESSAGE</b> = 2003,
-            <b>PACKET_TYPE_REMOTE_LOG</b> = 2004,
-            <b>PACKET_TYPE_ASCII_FRAME</b> = 3000,
-            <b>PACKET_TYPE_IMAGE_FRAME</b> = 3001,
-            <b>PACKET_TYPE_IMAGE_FRAME_H265</b> = 3002,
-            <b>PACKET_TYPE_IMAGE_FRAME_H264</b> = 3003,
-            <b>PACKET_TYPE_AUDIO_BATCH</b> = 4000,
-            <b>PACKET_TYPE_AUDIO_OPUS_BATCH</b> = 4001,
-            <b>PACKET_TYPE_CLIENT_CAPABILITIES</b> = 5000,
-            <b>PACKET_TYPE_PING</b> = 5001, <b>PACKET_TYPE_PONG</b> = 5002,
-            <b>PACKET_TYPE_CLIENT_JOIN</b> = 5003,
-            <b>PACKET_TYPE_CLIENT_LEAVE</b> = 5004,
-            <b>PACKET_TYPE_STREAM_START</b> = 5005,
-            <b>PACKET_TYPE_STREAM_STOP</b> = 5006,
-            <b>PACKET_TYPE_CLEAR_CONSOLE</b> = 5007,
-            <b>PACKET_TYPE_SERVER_STATE</b> = 5008,
-            <b>PACKET_TYPE_ACIP_SESSION_CREATE</b> = 6000,
-            <b>PACKET_TYPE_ACIP_SESSION_CREATED</b> = 6001,
-            <b>PACKET_TYPE_ACIP_SESSION_LOOKUP</b> = 6002,
-            <b>PACKET_TYPE_ACIP_SESSION_INFO</b> = 6003,
-            <b>PACKET_TYPE_ACIP_SESSION_JOIN</b> = 6004,
-            <b>PACKET_TYPE_ACIP_SESSION_JOINED</b> = 6005,
-            <b>PACKET_TYPE_ACIP_SESSION_LEAVE</b> = 6006,
-            <b>PACKET_TYPE_ACIP_SESSION_END</b> = 6007,
-            <b>PACKET_TYPE_ACIP_SESSION_RECONNECT</b> = 6008,
-            <b>PACKET_TYPE_ACIP_WEBRTC_SDP</b> = 6009,
-            <b>PACKET_TYPE_ACIP_WEBRTC_ICE</b> = 6010,
-            <b>PACKET_TYPE_ACIP_STRING_RESERVE</b> = 6020,
-            <b>PACKET_TYPE_ACIP_STRING_RESERVED</b> = 6021,
-            <b>PACKET_TYPE_ACIP_STRING_RENEW</b> = 6022,
-            <b>PACKET_TYPE_ACIP_STRING_RELEASE</b> = 6023,
-            <b>PACKET_TYPE_ACIP_PARTICIPANT_LIST</b> = 6050,
-            <b>PACKET_TYPE_ACIP_RING_COLLECT</b> = 6051,
-            <b>PACKET_TYPE_ACIP_NETWORK_QUALITY</b> = 6060,
-            <b>PACKET_TYPE_ACIP_HOST_ANNOUNCEMENT</b> = 6061,
-            <b>PACKET_TYPE_ACIP_HOST_DESIGNATED</b> = 6062,
-            <b>PACKET_TYPE_ACIP_SETTINGS_SYNC</b> = 6063,
-            <b>PACKET_TYPE_ACIP_SETTINGS_ACK</b> = 6064,
-            <b>PACKET_TYPE_ACIP_HOST_LOST</b> = 6065,
-            <b>PACKET_TYPE_ACIP_FUTURE_HOST_ELECTED</b> = 6066,
-            <b>PACKET_TYPE_ACIP_PARTICIPANT_JOINED</b> = 6067,
-            <b>PACKET_TYPE_ACIP_PARTICIPANT_LEFT</b> = 6068,
-            <b>PACKET_TYPE_ACIP_BANDWIDTH_TEST</b> = 6070,
-            <b>PACKET_TYPE_ACIP_BANDWIDTH_RESULT</b> = 6071,
-            <b>PACKET_TYPE_ACIP_BROADCAST_ACK</b> = 6075,
-            <b>PACKET_TYPE_RING_MEMBERS</b> = 6100,
-            <b>PACKET_TYPE_STATS_COLLECTION_START</b> = 6101,
-            <b>PACKET_TYPE_STATS_UPDATE</b> = 6102,
-            <b>PACKET_TYPE_RING_ELECTION_RESULT</b> = 6103,
-            <b>PACKET_TYPE_STATS_ACK</b> = 6104,
-            <b>PACKET_TYPE_ACIP_DISCOVERY_PING</b> = 6190,
-            <b>PACKET_TYPE_ACIP_ERROR</b> = 6199 }
-            <br />
-            Network protocol packet type enumeration. enum
-            <b>auth_failure_reason_t</b> { <b>AUTH_FAIL_PASSWORD_REQUIRED</b> =
-            0x01, <b>AUTH_FAIL_PASSWORD_INCORRECT</b> = 0x02,
+            enum <b>auth_failure_reason_t</b> {
+            <b>AUTH_FAIL_PASSWORD_REQUIRED</b> = 0x01,
+            <b>AUTH_FAIL_PASSWORD_INCORRECT</b> = 0x02,
             <b>AUTH_FAIL_CLIENT_KEY_REQUIRED</b> = 0x04,
             <b>AUTH_FAIL_CLIENT_KEY_REJECTED</b> = 0x08,
             <b>AUTH_FAIL_SIGNATURE_INVALID</b> = 0x10 }
             <br />
-            Authentication failure reason flags. enum
-            <b>packet_recv_result_t</b> { <b>PACKET_RECV_SUCCESS</b> = 0,
-            <b>PACKET_RECV_EOF</b> = -1, <b>PACKET_RECV_ERROR</b> = -2,
-            <b>PACKET_RECV_SECURITY_VIOLATION</b> = -3 }
+            Authentication failure reason flags. enum <b
+            >packet_recv_result_t</b> {
+            <b>PACKET_RECV_SUCCESS</b> = 0, <b>PACKET_RECV_EOF</b> = -1,
+            <b>PACKET_RECV_ERROR</b> = -2, <b>PACKET_RECV_SECURITY_VIOLATION</b>
+            = -3 }
             <br />
-            Packet reception result codes.
+            packet envelope is intentionally a small, concrete record. Fields
+            such as type, data, len, was_encrypted give callers the identity and
+            current value they need. It is normally borrowed from, or owned by,
+            the surrounding subsystem&#x2014;not independently managed.
             <br />
           </p>
         </section>
@@ -457,6 +447,26 @@
           </h2>
           <br />
           <p class="Pp">
+            <b>packet_header_t</b> <b>packet_encrypted_header</b> (size_t
+            length)
+            <br />
+            <b>asciichat_error_t</b> <b>packet_header_build</b> (<b
+            >packet_header_t</b>
+            *header, <b>packet_type_t</b> type, const socket_buffer_t *payload,
+            size_t count, <b>uint32_t</b> client_id)
+            <br />
+            <b>asciichat_error_t</b> <b>packet_encode</b> (<b>packet_type_t</b>
+            type, const void *payload, size_t length, <b>uint32_t</b> client_id,
+            void *output, size_t capacity, size_t *written)
+            <br />
+            <b>asciichat_error_t</b> <b>packet_validate</b> (const void *packet,
+            size_t length, size_t limit, <b>packet_header_t</b> *header)
+            <br />
+            void <b>protocol_version_packet_init</b> (<b
+            >protocol_version_packet_t</b>
+            *version, <b>uint8_t</b> supports_encryption)
+            <br />
+            Initialize a protocol version packet with the current wire version.
             <b>uint64_t</b> <b>packet_send_timeout_ns</b> (size_t packet_size)
             <br />
             <br />
@@ -468,9 +478,10 @@
             <b>asciichat_error_t</b> <b>packet_send</b> (<b>socket_t</b> sockfd,
             <b>packet_type_t</b> type, const void *data, size_t len)
             <br />
-            Send a packet with header and CRC32 checksum.
-            <b>asciichat_error_t</b> <b>packet_receive</b> (<b>socket_t</b>
-            sockfd, <b>packet_type_t</b> *type, void **data, size_t *len)
+            Send a packet with header and CRC32 checksum. <b
+            >asciichat_error_t</b>
+            <b>packet_receive</b> (<b>socket_t</b> sockfd, <b>packet_type_t</b>
+            *type, void **data, size_t *len)
             <br />
             Receive a packet with header validation and CRC32 checking.
             <br />
@@ -481,26 +492,35 @@
             <br />
             <br />
             <b>asciichat_error_t</b> <b>send_packet_secure</b> (<b>socket_t</b>
-            sockfd, <b>packet_type_t</b> type, const void *data, size_t len,
+            sockfd,
+            <b>packet_type_t</b> type, const void *data, size_t len,
             <b>crypto_context_t</b> *crypto_ctx)
             <br />
             Send a packet with encryption and compression support.
             <b>packet_recv_result_t</b> <b>receive_packet_secure</b> (<b
             >socket_t</b>
-            sockfd, void *crypto_ctx, <b>bool</b> enforce_encryption,
-            <b>packet_envelope_t</b> *envelope)
+            sockfd, void *crypto_ctx, bool enforce_encryption, <b
+            >packet_envelope_t</b>
+            *envelope)
             <br />
             Receive a packet with decryption and decompression support.
-            <b>packet_recv_result_t</b>
-            <b>receive_packet_secure_with_timeout</b> (<b>socket_t</b> sockfd,
-            void *crypto_ctx, <b>bool</b> enforce_encryption,
+            <b>packet_recv_result_t</b> <b
+            >receive_packet_secure_with_timeout</b>
+            (<b>socket_t</b> sockfd, void *crypto_ctx, bool enforce_encryption,
             <b>packet_envelope_t</b> *envelope, <b>uint64_t</b> timeout_ns)
             <br />
-            <b>asciichat_error_t</b> <b>packet_decrypt_envelope</b> (<b
-            >packet_envelope_t</b>
-            *envelope, void *crypto_ctx)
+            <b>asciichat_error_t</b> <b>packet_decrypt_envelope</b>
+            (<b>packet_envelope_t</b> *envelope, void *crypto_ctx)
             <br />
             Decrypt a PACKET_TYPE_ENCRYPTED envelope and extract inner packet.
+            <b>asciichat_error_t</b> <b>packet_parse_envelope</b> (const void
+            *wire, size_t length, void *crypto_ctx, <b>packet_envelope_t</b>
+            *out)
+            <br />
+            Parse one complete wire packet using the shared client receive path.
+            void
+            <b>packet_envelope_release</b> (<b>packet_envelope_t</b> *envelope)
+            <br />
             <br />
             <br />
           </p>
@@ -515,12 +535,12 @@
           <p class="Pp">
             <br />
             <br />
-            int <b>send_packet</b> (<b>socket_t</b> sockfd,
-            <b>packet_type_t</b> type, const void *data, size_t len)
+            int <b>send_packet</b> (<b>socket_t</b> sockfd, <b>packet_type_t</b>
+            type, const void *data, size_t len)
             <br />
-            Send a basic packet without encryption. int
-            <b>receive_packet</b> (<b>socket_t</b> sockfd,
-            <b>packet_type_t</b> *type, void **data, size_t *len)
+            Send a basic packet without encryption. int <b>receive_packet</b>
+            (<b>socket_t</b> sockfd, <b>packet_type_t</b> *type, void **data,
+            size_t *len)
             <br />
             Receive a basic packet without encryption.
             <br />
@@ -544,8 +564,8 @@
             <br />
             Send a pong packet (keepalive response). <b>asciichat_error_t</b>
             <b>packet_send_error</b> (<b>socket_t</b> sockfd, const
-            <b>crypto_context_t</b> *crypto_ctx,
-            <b>asciichat_error_t</b> error_code, const char *message)
+            <b>crypto_context_t</b> *crypto_ctx, <b>asciichat_error_t</b>
+            error_code, const char *message)
             <br />
             Send an error packet with optional encryption context. size_t
             <b>packet_format_error_stack</b> (char *buffer, size_t size)
@@ -556,19 +576,19 @@
             char *message_buffer, size_t message_buffer_size, size_t
             *out_message_length)
             <br />
-            Parse an error packet payload into components.
-            <b>asciichat_error_t</b> <b>packet_send_remote_log</b> (<b
-            >socket_t</b>
-            sockfd, const <b>crypto_context_t</b> *crypto_ctx,
-            <b>log_level_t</b> level, <b>remote_log_direction_t</b> direction,
-            <b>uint16_t</b> flags, const char *message)
+            Parse an error packet payload into components. <b
+            >asciichat_error_t</b>
+            <b>packet_send_remote_log</b> (<b>socket_t</b> sockfd, const
+            <b>crypto_context_t</b> *crypto_ctx, <b>log_level_t</b> level,
+            <b>remote_log_direction_t</b> direction, <b>uint16_t</b> flags,
+            const char *message)
             <br />
             Send a remote log packet with optional encryption context.
             <b>asciichat_error_t</b> <b>packet_parse_remote_log</b> (const void
-            *data, size_t len, <b>log_level_t</b> *out_level,
-            <b>remote_log_direction_t</b> *out_direction,
-            <b>uint16_t</b> *out_flags, char *message_buffer, size_t
-            message_buffer_size, size_t *out_message_length)
+            *data, size_t len, <b>log_level_t</b> *out_level, <b
+            >remote_log_direction_t</b>
+            *out_direction, <b>uint16_t</b> *out_flags, char *message_buffer,
+            size_t message_buffer_size, size_t *out_message_length)
             <br />
             Parse a remote log packet payload into components. int
             <b>send_protocol_version_packet</b> (<b>socket_t</b> sockfd, const
@@ -576,11 +596,13 @@
             <br />
             Send protocol version negotiation packet. int
             <b>send_crypto_capabilities_packet</b> (<b>socket_t</b> sockfd,
-            const <b>crypto_capabilities_packet_t</b> *caps)
+            const
+            <b>crypto_capabilities_packet_t</b> *caps)
             <br />
-            Send crypto capabilities packet. int
-            <b>send_crypto_parameters_packet</b> (<b>socket_t</b> sockfd, const
-            <b>crypto_parameters_packet_t</b> *params)
+            Send crypto capabilities packet. int <b
+            >send_crypto_parameters_packet</b>
+            (<b>socket_t</b> sockfd, const <b>crypto_parameters_packet_t</b>
+            *params)
             <br />
             Send crypto parameters packet. <b>asciichat_error_t</b>
             <b>av_send_audio_opus_batch</b> (<b>socket_t</b> sockfd, const
@@ -591,77 +613,13 @@
             Send Opus-encoded audio batch packet with encryption support.
             <b>asciichat_error_t</b> <b>send_image_frame_packet</b> (<b
             >socket_t</b>
-            sockfd, const void *image_data, <b>uint16_t</b> width,
-            <b>uint16_t</b> height, <b>uint8_t</b> format)
+            sockfd, const void *image_data, <b>uint16_t</b> width, <b
+            >uint16_t</b>
+            height, <b>uint8_t</b> format)
             <br />
             Send image frame packet.
             <br />
             <br />
-          </p>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Function_Documentation">
-          <a class="permalink" href="#Function_Documentation"
-          >Function Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>uint64_t</b> packet_send_timeout_ns (size_t packet_size)
-          </h2>
-          <p class="Pp">
-            Shared size-adjusted packet I/O budget, in nanoseconds.
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp">
-            Calculate timeout based on packet size Large packets need more time
-            to transmit reliably
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Note</b></p>
-          <div class="Bd-indent">
-            Returns timeout in nanoseconds for use with send/recv APIs
-          </div>
-          <p class="Pp">
-            Definition at line <b>48</b> of file <b>packet.c</b>.
-          </p>
-          <pre>
-48                                                     {
-49   uint64_t base_timeout = SEND_TIMEOUT * NS_PER_SEC_INT;
-50
-51   // For large packets, increase timeout proportionally
-52   if (packet_size &gt; LARGE_PACKET_THRESHOLD) {
-53     // Add extra timeout per MB above the threshold
-54     uint64_t extra_timeout =
-55         (uint64_t)(((double)packet_size - LARGE_PACKET_THRESHOLD) / 1000000.0 * LARGE_PACKET_EXTRA_TIMEOUT_PER_MB) +
-56         NS_PER_MS_INT;
-57     uint64_t total_timeout = base_timeout + extra_timeout;
-58
-59     // Ensure client timeout is longer than server's RECV_TIMEOUT (30s) to prevent deadlock
-60     // Add 10 seconds buffer to account for server processing delays
-61     if (total_timeout &lt; MIN_CLIENT_TIMEOUT) {
-62       total_timeout = MIN_CLIENT_TIMEOUT;
-63     }
-64
-65     // Cap at maximum timeout
-66     return (total_timeout &gt; MAX_CLIENT_TIMEOUT) ? MAX_CLIENT_TIMEOUT : total_timeout;
-67   }
-68
-69   return base_timeout;
-70 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>LARGE_PACKET_EXTRA_TIMEOUT_PER_MB</b>,
-            <b>LARGE_PACKET_THRESHOLD</b>, <b>MAX_CLIENT_TIMEOUT</b>,
-            <b>MIN_CLIENT_TIMEOUT</b>, <b>NS_PER_MS_INT</b>,
-            <b>NS_PER_SEC_INT</b>, <b>packet_send_timeout_ns()</b>, and
-            <b>SEND_TIMEOUT</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>packet_receive()</b>, <b>packet_send()</b>,
-            <b>packet_send_timeout_ns()</b>, and
-            <b>receive_packet_secure_with_timeout()</b>.
           </p>
         </section>
       </section>
@@ -674,7 +632,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.16.125</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

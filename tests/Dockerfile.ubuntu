@@ -1,7 +1,14 @@
 # Dockerfile for running ascii-chat tests on ARM64 (Apple Silicon, etc.)
 # Uses Ubuntu for ARM64 compatibility with the full Catch2 test suite
 
+FROM rust:1.89.0-slim-bookworm AS raplace-toolchain
 FROM ubuntu:24.04
+
+# Host toolchain for the pinned Raplace submodule.
+COPY --from=raplace-toolchain /usr/local/rustup /opt/raplace-rustup
+COPY --from=raplace-toolchain /usr/local/cargo/bin /opt/raplace-rust/bin
+ENV RUSTUP_HOME=/opt/raplace-rustup
+ENV PATH="/opt/raplace-rust/bin:${PATH}"
 
 # Prevent interactive prompts during package installation
 ENV DEBIAN_FRONTEND=noninteractive

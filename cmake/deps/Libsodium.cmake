@@ -30,8 +30,8 @@ if(PLATFORM_IOS)
 
   include(ExternalProject)
 
-  set(LIBSODIUM_PREFIX "${IOS_DEPS_CACHE_DIR}/libsodium")
-  set(LIBSODIUM_BUILD_DIR "${IOS_DEPS_CACHE_DIR}/libsodium-build")
+  set(LIBSODIUM_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/libsodium/install")
+  set(LIBSODIUM_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/libsodium/build")
 
   # Determine iOS SDK path
   if(BUILD_IOS_SIM)
@@ -53,6 +53,7 @@ if(PLATFORM_IOS)
       URL_HASH
         SHA256=ebb65ef6ca439333c2bb41a0c1990587288da07f6c7fd07cb3a18cc18d30ce19
       DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+      SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/libsodium"
       PREFIX ${LIBSODIUM_BUILD_DIR}
       STAMP_DIR ${LIBSODIUM_BUILD_DIR}/stamps
       UPDATE_DISCONNECTED 1
@@ -101,7 +102,7 @@ endif()
 
 # Handle WASM/Emscripten builds - libsodium is built from source
 if(DEFINED EMSCRIPTEN)
-  set(LIBSODIUM_PREFIX "${ASCIICHAT_DEPS_CACHE_DIR}/build/libsodium")
+  set(LIBSODIUM_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/libsodium/install")
   file(MAKE_DIRECTORY "${LIBSODIUM_PREFIX}/include")
   add_library(asciichat-libsodium STATIC IMPORTED GLOBAL)
   set_target_properties(
@@ -172,15 +173,15 @@ if(DEFINED EMSCRIPTEN)
   # empty source directory.  CMake then treats that directory as an
   # explicit SOURCE_DIR and refuses to use the URL declared below.  Remove
   # only that known-empty cache entry so the next configure can repopulate it.
-  set(_libsodium_source_dir "${FETCHCONTENT_BASE_DIR}/libsodium-wasm-src")
+  set(_libsodium_source_dir "${DEPENDENCY_CACHE_SRC_DIR}/libsodium")
   if(IS_DIRECTORY "${_libsodium_source_dir}")
     file(GLOB _libsodium_source_entries "${_libsodium_source_dir}/*")
     if(NOT _libsodium_source_entries)
       file(REMOVE_RECURSE "${_libsodium_source_dir}")
     endif()
   endif()
-  asciichat_fetchcontent_declare(
-    libsodium-wasm-src
+  dependency_cache_declare(
+    libsodium
     URL
     https://github.com/jedisct1/libsodium/releases/download/1.0.20-RELEASE/libsodium-1.0.20.tar.gz
     URL_HASH
@@ -193,7 +194,7 @@ if(DEFINED EMSCRIPTEN)
     asciichat-autotools
     UPDATE_DISCONNECTED
     ON)
-  fetchcontent_makeavailable(libsodium-wasm-src)
+  dependency_cache_makeavailable(libsodium)
 
   if(CMAKE_HOST_WIN32)
     # Autoconf treats the colon in a Windows source path as a path-list
@@ -201,18 +202,18 @@ if(DEFINED EMSCRIPTEN)
     execute_process(
       COMMAND
         "${ASCIICHAT_MSYS2_ROOT}/usr/bin/cygpath.exe" -u
-        "${libsodium-wasm-src_SOURCE_DIR}/configure"
+        "${libsodium_SOURCE_DIR}/configure"
       OUTPUT_VARIABLE _libsodium_configure OUTPUT_STRIP_TRAILING_WHITESPACE
       COMMAND_ERROR_IS_FATAL ANY)
     set(LIBSODIUM_CONFIGURE_COMMAND ${_libsodium_environment}
         "${MSYS2_BASH_EXECUTABLE}" --noprofile --norc "${_libsodium_configure}")
   endif()
 
-  set(LIBSODIUM_BUILD_DIR "${ASCIICHAT_DEPS_CACHE_DIR}/build/libsodium-build")
+  set(LIBSODIUM_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/libsodium/build")
 
   externalproject_add(
     asciichat-libsodium-wasm
-    SOURCE_DIR ${libsodium-wasm-src_SOURCE_DIR}
+    SOURCE_DIR ${libsodium_SOURCE_DIR}
     BINARY_DIR ${LIBSODIUM_BUILD_DIR}
     PREFIX ${LIBSODIUM_BUILD_DIR}
     STAMP_DIR ${LIBSODIUM_BUILD_DIR}/stamps
@@ -253,8 +254,8 @@ endif()
 if(USE_MUSL)
   message(STATUS "Configuring ${BoldBlue}libsodium${ColorReset} from source...")
 
-  set(LIBSODIUM_PREFIX "${MUSL_DEPS_DIR_STATIC}/libsodium")
-  set(LIBSODIUM_BUILD_DIR "${MUSL_DEPS_DIR_STATIC}/libsodium-build-v2")
+  set(LIBSODIUM_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/libsodium/install")
+  set(LIBSODIUM_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/libsodium/build")
   string(REPLACE ";" " " _libsodium_standard_libraries
          "${CMAKE_C_STANDARD_LIBRARIES}")
   string(REPLACE "\"" "" _libsodium_standard_libraries
@@ -273,6 +274,7 @@ if(USE_MUSL)
     URL_HASH
       SHA256=ebb65ef6ca439333c2bb41a0c1990587288da07f6c7fd07cb3a18cc18d30ce19
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+    SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/libsodium"
     PREFIX ${LIBSODIUM_BUILD_DIR}
     STAMP_DIR ${LIBSODIUM_BUILD_DIR}/stamps
     UPDATE_DISCONNECTED 1
@@ -337,8 +339,8 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release"
 
   include(ExternalProject)
 
-  set(LIBSODIUM_PREFIX "${ASCIICHAT_DEPS_CACHE_DIR}/libsodium")
-  set(LIBSODIUM_BUILD_DIR "${ASCIICHAT_DEPS_CACHE_DIR}/libsodium-build")
+  set(LIBSODIUM_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/libsodium/install")
+  set(LIBSODIUM_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/libsodium/build")
 
   if(NOT EXISTS "${LIBSODIUM_PREFIX}/lib/libsodium.a")
     message(
@@ -351,6 +353,7 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release"
       URL_HASH
         SHA256=ebb65ef6ca439333c2bb41a0c1990587288da07f6c7fd07cb3a18cc18d30ce19
       DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+      SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/libsodium"
       PREFIX ${LIBSODIUM_BUILD_DIR}
       STAMP_DIR ${LIBSODIUM_BUILD_DIR}/stamps
       UPDATE_DISCONNECTED 1

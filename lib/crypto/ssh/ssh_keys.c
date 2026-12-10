@@ -283,7 +283,12 @@ static void ssh_private_key_cleanup(ssh_private_key_parse_t *state) {
     sodium_memzero(state->decrypted_blob, state->decrypted_blob_len);
     SAFE_FREE(state->decrypted_blob);
   }
-  SAFE_FREE(state->key_blob);
+  if (state->key_blob) {
+    sodium_memzero(state->key_blob, state->key_blob_len);
+    SAFE_FREE(state->key_blob);
+  }
+  if (state->file_content)
+    sodium_memzero(state->file_content, strlen(state->file_content));
   SAFE_FREE(state->file_content);
 }
 
@@ -387,7 +392,14 @@ ssh_private_key_decode_pem(ssh_private_key_parse_t *state,
   }
 
   // Remove any whitespace/newlines from the base64 data
-  char *clean_base64 = SAFE_MALLOC(strlen(pem_base64_data) + 1, char *);
+  const size_t pem_length = strlen(pem_base64_data);
+  char *clean_base64 = SAFE_MALLOC(pem_length + 1, char *);
+  if (!clean_base64) {
+    sodium_memzero(pem_base64_data, pem_length);
+    SAFE_FREE(pem_base64_data);
+    ssh_private_key_cleanup(state);
+    return ERROR_MEMORY;
+  }
   char *clean_ptr = clean_base64;
   for (const char *p = pem_base64_data; *p; p++) {
     if (*p != '\n' && *p != '\r' && *p != ' ' && *p != '\t') {
@@ -395,6 +407,7 @@ ssh_private_key_decode_pem(ssh_private_key_parse_t *state,
     }
   }
   *clean_ptr = '\0';
+  sodium_memzero(pem_base64_data, pem_length);
   SAFE_FREE(pem_base64_data);
 
   // Decode the base64 data
@@ -402,6 +415,7 @@ ssh_private_key_decode_pem(ssh_private_key_parse_t *state,
   asciichat_error_t decode_result =
       base64_decode_ssh_key(clean_base64, strlen(clean_base64),
                             &state->key_blob, &state->key_blob_len);
+  sodium_memzero(clean_base64, (size_t)(clean_ptr - clean_base64));
   SAFE_FREE(clean_base64);
 
   if (decode_result != ASCIICHAT_OK) {
@@ -596,10 +610,16 @@ ssh_private_key_read_password(ssh_private_key_parse_t *state,
   state->password = NULL;
   if (env_password && strlen(env_password) > 0) {
     // Use password from environment variable
-    state->password = platform_strdup(env_password);
+    state->password = SAFE_CALLOC(PASSWORD_MAX_LEN, 1, char *);
     if (!state->password) {
       ssh_private_key_cleanup(state);
       return SET_ERRNO(ERROR_MEMORY, "Failed to allocate memory for password");
+    }
+    asciichat_error_t result = secret_resolve_value(
+        env_password, state->password, PASSWORD_MAX_LEN, true);
+    if (result != ASCIICHAT_OK) {
+      ssh_private_key_cleanup(state);
+      return result;
     }
   } else {
     // Prompt for password interactively - allocate buffer for input
@@ -1155,24 +1175,36 @@ ssh_private_key_read_private(ssh_private_key_parse_t *state,
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t parse_ssh_private_key(const char *key_path,
-                                        private_key_t *key_out) {
-  if (!key_path || !key_out) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Invalid parameters: key_path=%p, key_out=%p", key_path,
-                     key_out);
-  }
+static asciichat_error_t parse_ssh_private_key_impl(const char *source,
+                                                    private_key_t *key_out,
+                                                    bool validate_only) {
+  if (!source || !key_out)
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Missing OpenSSH private key input");
+  const char *text = source + strspn(source, " \t\r\n");
+  const bool inline_key =
+      strncmp(text, "-----BEGIN OPENSSH PRIVATE KEY-----",
+              sizeof("-----BEGIN OPENSSH PRIVATE KEY-----") - 1) == 0;
+  const char *key_path = inline_key ? "inline OpenSSH private key" : source;
 #ifndef EMSCRIPTEN_BUILD
-  if (ssh_private_key_from_agent(key_path, key_out))
+  if (!inline_key && ssh_private_key_from_agent(key_path, key_out))
     return ASCIICHAT_OK;
 #endif
 
   // Each stage retains the existing failure cleanup; later stages run only on
   // success.
   ssh_private_key_parse_t state = {0};
-  asciichat_error_t result = ssh_private_key_read_file(&state, key_path);
-  if (result != ASCIICHAT_OK)
-    return result;
+  asciichat_error_t result;
+  if (inline_key) {
+    const size_t size = strlen(text) + 1;
+    state.file_content = SAFE_MALLOC(size, char *);
+    if (!state.file_content)
+      return SET_ERRNO(ERROR_MEMORY, "Cannot copy inline OpenSSH private key");
+    memcpy(state.file_content, text, size);
+  } else {
+    result = ssh_private_key_read_file(&state, key_path);
+    if (result != ASCIICHAT_OK)
+      return result;
+  }
   result = ssh_private_key_decode_pem(&state, key_path);
   if (result != ASCIICHAT_OK)
     return result;
@@ -1182,12 +1214,18 @@ asciichat_error_t parse_ssh_private_key(const char *key_path,
 
   if (state.is_encrypted) {
 #ifdef EMSCRIPTEN_BUILD
-    SAFE_FREE(state.key_blob);
-    SAFE_FREE(state.file_content);
+    ssh_private_key_cleanup(&state);
     return SET_ERRNO(
         ERROR_NOT_SUPPORTED,
         "Passphrase-protected SSH keys are not supported in the browser");
 #else
+    const char *password = platform_getenv("ASCII_CHAT_KEY_PASSWORD");
+    if (validate_only && (!password || !password[0])) {
+      result = ssh_private_key_read_encryption(&state, key_path);
+      if (result == ASCIICHAT_OK)
+        ssh_private_key_cleanup(&state);
+      return result;
+    }
     return ssh_private_key_parse_encrypted(&state, key_path, key_out);
 #endif
   }
@@ -1199,6 +1237,18 @@ asciichat_error_t parse_ssh_private_key(const char *key_path,
   if (result != ASCIICHAT_OK)
     return result;
   return ssh_private_key_read_private(&state, key_path, key_out);
+}
+
+asciichat_error_t parse_ssh_private_key(const char *source,
+                                        private_key_t *key_out) {
+  return parse_ssh_private_key_impl(source, key_out, false);
+}
+
+asciichat_error_t validate_ssh_private_key(const char *source) {
+  private_key_t key = {0};
+  asciichat_error_t result = parse_ssh_private_key_impl(source, &key, true);
+  sodium_memzero(&key, sizeof(key));
+  return result;
 }
 
 asciichat_error_t validate_ssh_key_file(const char *key_path) {
@@ -1218,10 +1268,6 @@ asciichat_error_t validate_ssh_key_file(const char *key_path) {
   }
   const char *validated_path = key_path;
 #else
-  if (!path_looks_like_path(key_path)) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid SSH key path: %s", key_path);
-  }
-
   asciichat_error_t path_result = path_validate_user_path(
       key_path, PATH_ROLE_KEY_PRIVATE, &normalized_path);
   if (path_result != ASCIICHAT_OK) {

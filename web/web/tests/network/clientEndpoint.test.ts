@@ -1,5 +1,5 @@
+import { clientEndpoint } from "ascii-chat/network/clientEndpoint";
 import { describe, expect, it } from "vite-plus/test";
-import { clientEndpoint } from "../../src/network/clientEndpoint";
 
 describe("client endpoint selection", () => {
   it.each([

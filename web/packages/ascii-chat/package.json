@@ -1,0 +1,171 @@
+{
+  "name": "ascii-chat",
+  "version": "0.2.2",
+  "description": "Browser ASCII art, media, networking, and cryptography with libasciichat and WebAssembly",
+  "keywords": [
+    "ascii",
+    "terminal",
+    "renderer",
+    "wasm",
+    "webassembly"
+  ],
+  "homepage": "https://ascii-chat.com",
+  "bugs": {
+    "url": "https://github.com/zfogg/ascii-chat/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zfogg/ascii-chat.git",
+    "directory": "web/packages/ascii-chat"
+  },
+  "license": "MIT",
+  "sideEffects": false,
+  "type": "module",
+  "exports": {
+    ".": {
+      "ascii-chat-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./renderer.wasm": "./dist/renderer.wasm",
+    "./renderer.js": "./dist/renderer.js",
+    "./renderer-manifest.json": "./dist/renderer-manifest.json",
+    "./options": {
+      "ascii-chat-source": "./src/options.ts",
+      "types": "./dist/options.d.ts",
+      "import": "./dist/options.js"
+    },
+    "./react": {
+      "ascii-chat-source": "./src/react.ts",
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./http/node": {
+      "types": "./dist/http/node.d.ts",
+      "node": "./dist/http/node.js",
+      "import": "./dist/http/node.js"
+    },
+    "./http/express": {
+      "types": "./dist/http/express.d.ts",
+      "node": "./dist/http/express.js",
+      "import": "./dist/http/express.js"
+    },
+    "./http/fastify": {
+      "types": "./dist/http/fastify.d.ts",
+      "node": "./dist/http/fastify.js",
+      "import": "./dist/http/fastify.js"
+    },
+    "./http/koa": {
+      "types": "./dist/http/koa.d.ts",
+      "node": "./dist/http/koa.js",
+      "import": "./dist/http/koa.js"
+    },
+    "./bindings": {
+      "types": "./dist/renderer-bindings.d.ts"
+    },
+    "./wasm": {
+      "ascii-chat-source": "./src/wasm/index.ts",
+      "types": "./dist/wasm/index.d.ts",
+      "import": "./dist/wasm.js"
+    },
+    "./hooks": {
+      "ascii-chat-source": "./src/hooks/index.ts",
+      "types": "./dist/hooks/index.d.ts",
+      "import": "./dist/hooks.js"
+    },
+    "./capture/cameraRate": {
+      "ascii-chat-source": "./src/capture/cameraRate.ts",
+      "types": "./dist/capture/cameraRate.d.ts",
+      "import": "./dist/capture/cameraRate.js"
+    },
+    "./capture/faceFollow": {
+      "ascii-chat-source": "./src/capture/faceFollow.ts",
+      "types": "./dist/capture/faceFollow.d.ts",
+      "import": "./dist/capture/faceFollow.js"
+    },
+    "./video": {
+      "ascii-chat-source": "./src/video/index.ts",
+      "types": "./dist/video/index.d.ts",
+      "import": "./dist/video.js"
+    },
+    "./network": {
+      "ascii-chat-source": "./src/network/index.ts",
+      "types": "./dist/network/index.d.ts",
+      "import": "./dist/network.js"
+    },
+    "./crypto": {
+      "ascii-chat-source": "./src/crypto/index.ts",
+      "types": "./dist/crypto/index.d.ts",
+      "import": "./dist/crypto.js"
+    },
+    "./util": {
+      "ascii-chat-source": "./src/util/index.ts",
+      "types": "./dist/util/index.d.ts",
+      "import": "./dist/util.js"
+    },
+    "./network/*": {
+      "ascii-chat-source": "./src/network/*.ts",
+      "types": "./dist/network/*.d.ts",
+      "import": "./dist/network/*.js"
+    },
+    "./network.js": "./dist/client.js",
+    "./network.wasm": "./dist/client.wasm",
+    "./crypto.js": "./dist/crypto-engine.js",
+    "./crypto.wasm": "./dist/crypto.wasm"
+  },
+  "files": [
+    "dist",
+    "examples/simple/README.md",
+    "examples/simple/index.html",
+    "examples/simple/package.json",
+    "examples/simple/playwright.config.ts",
+    "examples/simple/src/*",
+    "examples/simple/tests/*.spec.ts",
+    "examples/simple/vite.config.js",
+    "README.md",
+    "examples/network/README.md",
+    "examples/network/index.html",
+    "examples/network/package.json",
+    "examples/network/playwright.config.ts",
+    "examples/network/src/*",
+    "examples/network/tests/*.spec.ts",
+    "examples/network/vite.config.js",
+    "examples/crypto/README.md",
+    "examples/crypto/index.html",
+    "examples/crypto/package.json",
+    "examples/crypto/playwright.config.ts",
+    "examples/crypto/src/*",
+    "examples/crypto/tests/*.spec.ts",
+    "examples/crypto/vite.config.js"
+  ],
+  "scripts": {
+    "build": "node ../../../scripts/build-web.mjs asciiChatPackage",
+    "build:artifact": "vp build && tsc --emitDeclarationOnly && node build.mjs",
+    "prepack": "npm run build",
+    "test": "playwright test",
+    "pretest": "npm run build",
+    "test:package": "node tests/package-consumer.mjs"
+  },
+  "dependencies": {
+    "openpgp": "^6.3.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@types/express": "^5.0.3",
+    "@types/koa": "^2.15.0",
+    "@types/node": "^25.9.9",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "fastify": "^5.6.1",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "typescript": "^5.9.3"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

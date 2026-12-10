@@ -62,7 +62,9 @@
 #define OPTIONS_LONG_FORM_EQ_BUFFER_SIZE 256
 #define OPTIONS_NORMALIZED_URL_BUFFER_SIZE 2048
 
+#include <ascii-chat/crypto/keys.h>
 #include <ascii-chat/crypto/policy.h>
+#include <ascii-chat/discovery/identity.h>
 #include <ascii-chat/options/json.h>
 #include <ascii-chat/source_root.h>
 #include <ctype.h>
@@ -72,6 +74,7 @@
 #include <options/parsers.h>
 #include <options/rcu.h> // RCU-based thread-safe options
 #include <options/registry/core.h>
+#include <options/registry/database.h>
 #include <options/registry/mode_defaults.h> // Mode-aware defaults
 #include <options/registry/registry.h>
 #include <options/validation.h>
@@ -83,6 +86,7 @@
 #include <ascii-chat/debug/memory.h>
 #include <ascii-chat/log/grep.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/util/password.h>
 #include <ascii-chat/util/path.h>
 #include <ascii-chat/util/random.h>
 #include <ascii-chat/util/time.h>
@@ -101,6 +105,10 @@
 #include <options/config.h>
 #include <options/strings.h> // Enum/mode string conversions
 #include <yyjson.h>
+
+#ifndef __EMSCRIPTEN__
+#include <crypto/tls.h>
+#endif
 
 #ifdef _WIN32
 #include <io.h>
@@ -170,7 +178,8 @@ yyjson_mut_val *options_json_schema_for_option(yyjson_mut_doc *document,
     return NULL;
   }
   const registry_entry_t *entry = registry_find_entry_by_name(name);
-  if (!entry || entry->type == OPTION_TYPE_ACTION) {
+  if (!entry || entry->type == OPTION_TYPE_ACTION ||
+      options_database_cli_only(name)) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Unknown value option: %s", name);
     return NULL;
   }
@@ -212,7 +221,8 @@ asciichat_error_t options_json_parse_value(const char *name, yyjson_val *value,
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing JSON option argument");
   *omitted = false;
   const registry_entry_t *entry = registry_find_entry_by_name(name);
-  if (!entry || entry->type == OPTION_TYPE_ACTION || entry->owns_memory)
+  if (!entry || entry->type == OPTION_TYPE_ACTION || entry->owns_memory ||
+      options_database_cli_only(name))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Unsupported value option: %s", name);
   asciichat_error_t error = options_json_validate_value(entry, value);
   if (error != ASCIICHAT_OK)
@@ -693,216 +703,23 @@ static inline void restore_binary_level(options_t *opts,
   opts->otel_queue_capacity = binary->otel_queue_capacity;
 }
 
+#define ASCIICHAT_OPTIONS_CHECK_DEFAULTS
+#include <ascii-chat/options/state.inc>
+#undef ASCIICHAT_OPTIONS_CHECK_DEFAULTS
+
 options_t options_t_new(void) {
-  options_t opts;
+  options_t opts = {
+#include <ascii-chat/options/state.inc>
+  };
 
-  // Zero-initialize all fields first
-  memset(&opts, 0, sizeof(opts));
-  opts.mode_arg_index = -1;
-
-  // ============================================================================
-  // GENERAL CATEGORY - General-purpose options
-  // ============================================================================
-  opts.help = OPT_HELP_DEFAULT;
-  opts.version = OPT_VERSION_DEFAULT;
-  opts.splash_screen = OPT_SPLASH_DEFAULT;
-  opts.status_screen = OPT_STATUS_SCREEN_DEFAULT;
-  opts.enable_keepawake = OPT_ENABLE_KEEPAWAKE_DEFAULT;
-  opts.disable_keepawake = OPT_DISABLE_KEEPAWAKE_DEFAULT;
-  opts.no_check_update = OPT_NO_CHECK_UPDATE_DEFAULT;
-  SAFE_STRNCPY(opts.mcp_transport, OPT_MCP_TRANSPORT_DEFAULT,
-               sizeof(opts.mcp_transport));
-  SAFE_STRNCPY(opts.http_origin, OPT_MCP_HTTP_ORIGIN_DEFAULT,
-               sizeof(opts.http_origin));
-  opts.http_renderer_max_frames = HTTP_RENDERER_MAX_FRAMES_DEFAULT;
-  opts.http_renderer_max_output = HTTP_RENDERER_MAX_OUTPUT_DEFAULT;
-
-  // ============================================================================
-  // LOGGING CATEGORY - Binary-level logging and output control options
-  // ============================================================================
-  // log_file is mode-dependent at startup and intentionally left empty here
-  opts.quiet = OPT_QUIET_DEFAULT;
-  opts.verbose_level = OPT_VERBOSE_LEVEL_DEFAULT;
-  opts.log_level = OPT_LOG_LEVEL_DEFAULT;
-  SAFE_STRNCPY(opts.otel_endpoint, OPT_OTEL_ENDPOINT_DEFAULT,
-               sizeof(opts.otel_endpoint));
-  SAFE_STRNCPY(opts.otel_enabled_telemetry, "traces,logs,metrics",
-               sizeof(opts.otel_enabled_telemetry));
-  opts.otel_realtime_sample_rate = 0.01;
-  opts.otel_realtime_max_per_second = 10;
-  opts.otel_metrics_interval = 10000;
-  SAFE_STRNCPY(opts.otel_log_level, "info", sizeof(opts.otel_log_level));
-  opts.otel_timeout = 5000;
-  opts.otel_queue_capacity = 4096;
   if (platform_systemd_is_managed()) {
     opts.splash_screen = false;
     opts.status_screen = false;
     opts.no_check_update = true;
     SAFE_STRNCPY(opts.log_file, "/dev/null", sizeof(opts.log_file));
     opts.otel_endpoint[0] = '\0';
-  }
-  opts.grep_pattern[0] = '\0'; // Explicitly ensure grep_pattern is empty
-  opts.json = OPT_JSON_DEFAULT;
-  SAFE_STRNCPY(opts.color_scheme_name, OPT_COLOR_SCHEME_NAME_DEFAULT,
-               sizeof(opts.color_scheme_name));
-  // log_template and log_format are set by get_default_log_template()
-
-  // ============================================================================
-  // TERMINAL CATEGORY - Terminal display options
-  // ============================================================================
-  opts.width = OPT_WIDTH_DEFAULT;
-  opts.height = OPT_HEIGHT_DEFAULT;
-  opts.auto_width = OPT_AUTO_WIDTH_DEFAULT;
-  opts.auto_height = OPT_AUTO_HEIGHT_DEFAULT;
-  opts.color_mode = OPT_COLOR_MODE_DEFAULT;
-  opts.show_capabilities = OPT_SHOW_CAPABILITIES_DEFAULT;
-  opts.force_utf8 = OPT_FORCE_UTF8_DEFAULT;
-  opts.strip_ansi = OPT_STRIP_ANSI_DEFAULT;
-  opts.color = OPT_COLOR_DEFAULT;
-  if (platform_systemd_is_managed())
     opts.color = COLOR_SETTING_FALSE;
-
-  // ============================================================================
-  // DISPLAY CATEGORY - Display and rendering options
-  // ============================================================================
-  opts.color_filter = OPT_COLOR_FILTER_DEFAULT;
-  opts.render_mode = OPT_RENDER_MODE_DEFAULT;
-  opts.renderer = ASCII_RENDERER_DEFAULT;
-  opts.stabilize = true;
-  opts.palette_type = OPT_PALETTE_TYPE_DEFAULT;
-  // palette_custom is already zeroed by memset
-  opts.palette_custom_set = OPT_PALETTE_CUSTOM_SET_DEFAULT;
-  opts.stretch = OPT_STRETCH_DEFAULT;
-  opts.fps = OPT_FPS_DEFAULT;
-  opts.snapshot_mode = OPT_SNAPSHOT_MODE_DEFAULT;
-  opts.snapshot_delay = OPT_SNAPSHOT_DELAY_DEFAULT;
-  opts.matrix_rain = OPT_MATRIX_RAIN_DEFAULT;
-  opts.waveform = false;
-  opts.fft = false;
-  SAFE_STRNCPY(opts.fft_scale, "-62:-6", sizeof(opts.fft_scale));
-  opts.flip_x = OPT_FLIP_X_DEFAULT;
-  opts.flip_y = OPT_FLIP_Y_DEFAULT;
-
-  // ============================================================================
-  // WEBCAM CATEGORY - Webcam and capture device options
-  // ============================================================================
-  opts.webcam_index = OPT_WEBCAM_INDEX_DEFAULT;
-  opts.test_pattern = OPT_TEST_PATTERN_DEFAULT;
-  opts.no_audio_mixer = OPT_NO_AUDIO_MIXER_DEFAULT;
-
-  // ============================================================================
-  // MEDIA CATEGORY - Media file streaming and playback options
-  // ============================================================================
-  // media_file is already zeroed by memset
-  // media_url is already zeroed by memset
-  opts.media_loop = OPT_MEDIA_LOOP_DEFAULT;
-  opts.pause = OPT_PAUSE_DEFAULT;
-  opts.media_from_stdin = OPT_MEDIA_FROM_STDIN_DEFAULT;
-  opts.media_seek_timestamp = OPT_MEDIA_SEEK_TIMESTAMP_DEFAULT;
-  // yt_dlp_options is already zeroed by memset
-
-  // Render-to-file options
-  // render_file is already zeroed by memset
-  opts.render_theme = OPT_RENDER_THEME_DEFAULT;
-  // render_font is already zeroed by memset
-  opts.render_font_size = OPT_RENDER_FONT_SIZE_DEFAULT;
-
-  // ============================================================================
-  // NETWORK CATEGORY - Network connectivity and protocol options
-  // ============================================================================
-  SAFE_STRNCPY(opts.address, OPT_ADDRESS_DEFAULT, sizeof(opts.address));
-  SAFE_STRNCPY(opts.address6, OPT_ADDRESS6_DEFAULT, sizeof(opts.address6));
-  opts.port = OPT_PORT_INT_DEFAULT;
-  opts.websocket_port = OPT_WEBSOCKET_PORT_SERVER_DEFAULT;
-  opts.max_clients = OPT_MAX_CLIENTS_DEFAULT;
-  opts.reconnect_attempts = OPT_RECONNECT_ATTEMPTS_DEFAULT;
-  opts.compression_level = OPT_COMPRESSION_LEVEL_DEFAULT;
-  opts.no_compress = OPT_NO_COMPRESS_DEFAULT;
-  // Discovery Service (ACDS) Options
-  opts.discovery = OPT_ACDS_DEFAULT;
-  opts.discovery_port = OPT_ACDS_PORT_INT_DEFAULT;
-  SAFE_STRNCPY(opts.discovery_server, OPT_ENDPOINT_DISCOVERY_SERVICE,
-               sizeof(opts.discovery_server));
-  opts.discovery_expose_ip = OPT_ACDS_EXPOSE_IP_DEFAULT;
-  opts.discovery_insecure = OPT_ACDS_INSECURE_DEFAULT;
-  opts.require_server_identity = OPT_REQUIRE_SERVER_IDENTITY_DEFAULT;
-  opts.require_client_identity = OPT_REQUIRE_CLIENT_IDENTITY_DEFAULT;
-  // discovery_service_key is already zeroed by memset
-  opts.discovery_database_path[0] =
-      '\0'; // Explicitly ensure discovery_database_path is empty
-  // LAN Discovery & WebRTC Options
-  opts.lan_discovery = OPT_LAN_DISCOVERY_DEFAULT;
-  opts.no_mdns_advertise = OPT_NO_MDNS_ADVERTISE_DEFAULT;
-  opts.enable_upnp = OPT_ENABLE_UPNP_DEFAULT;
-  // WebRTC Mode & Strategy Options
-  opts.prefer_webrtc = OPT_PREFER_WEBRTC_DEFAULT;
-  opts.no_webrtc = OPT_NO_WEBRTC_DEFAULT;
-  opts.webrtc_skip_stun = OPT_WEBRTC_SKIP_STUN_DEFAULT;
-  opts.webrtc_relay_only = false;
-  opts.webrtc_disable_turn = OPT_WEBRTC_DISABLE_TURN_DEFAULT;
-  opts.webrtc_skip_host = OPT_WEBRTC_SKIP_HOST_DEFAULT;
-  opts.webrtc_ice_timeout_ms = OPT_WEBRTC_ICE_TIMEOUT_MS_DEFAULT;
-  SAFE_STRNCPY(opts.stun_servers, OPT_STUN_SERVERS_DEFAULT,
-               sizeof(opts.stun_servers));
-  SAFE_STRNCPY(opts.turn_servers, OPT_TURN_SERVERS_DEFAULT,
-               sizeof(opts.turn_servers));
-  SAFE_STRNCPY(opts.turn_username, OPT_TURN_USERNAME_DEFAULT,
-               sizeof(opts.turn_username));
-  SAFE_STRNCPY(opts.turn_credential, OPT_TURN_CREDENTIAL_DEFAULT,
-               sizeof(opts.turn_credential));
-  // turn_secret is already zeroed by memset
-
-  // ============================================================================
-  // AUDIO CATEGORY - Audio capture, playback and processing options
-  // ============================================================================
-  opts.audio_fft_size = 1024;
-  opts.test_audio = false;
-  opts.audio_spectral = true;
-  opts.audio_spectral_mixer = false;
-  opts.audio_spectral_gate = true;
-  opts.reduce_noise = true;
-  opts.audio_enabled = OPT_AUDIO_ENABLED_DEFAULT;
-  opts.audio_source = OPT_AUDIO_SOURCE_DEFAULT;
-  opts.audio_capture_source = OPT_AUDIO_CAPTURE_SOURCE_DEFAULT;
-  opts.microphone_channels = 1;
-  opts.microphone_channel = 0;
-  opts.microphone_index = OPT_MICROPHONE_INDEX_DEFAULT;
-  opts.speakers_index = OPT_SPEAKERS_INDEX_DEFAULT;
-  opts.microphone_sensitivity = OPT_MICROPHONE_SENSITIVITY_DEFAULT;
-  opts.speakers_volume = OPT_SPEAKERS_VOLUME_DEFAULT;
-  opts.audio_no_playback = OPT_AUDIO_NO_PLAYBACK_DEFAULT;
-  opts.audio_analysis_enabled = OPT_AUDIO_ANALYSIS_ENABLED_DEFAULT;
-  opts.encode_audio = OPT_ENCODE_AUDIO_DEFAULT;
-
-  // ============================================================================
-  // SECURITY CATEGORY - Encryption and authentication options
-  // ============================================================================
-  opts.encrypt_enabled = OPT_ENCRYPT_ENABLED_DEFAULT;
-  // encrypt_key is already zeroed by memset
-  // password is already zeroed by memset
-  // encrypt_keyfile is already zeroed by memset
-  opts.no_encrypt = OPT_NO_ENCRYPT_DEFAULT;
-  opts.no_auth = OPT_NO_AUTH_DEFAULT;
-  // server_key is already zeroed by memset
-  // client_keys is already zeroed by memset
-  opts.require_server_verify = OPT_REQUIRE_SERVER_VERIFY_DEFAULT;
-  opts.require_client_verify = OPT_REQUIRE_CLIENT_VERIFY_DEFAULT;
-
-  // ============================================================================
-  // CONFIGURATION CATEGORY - Application configuration options
-  // ============================================================================
-  // config_file is already zeroed by memset
-
-  // ============================================================================
-  // DATABASE CATEGORY - Database and persistent storage options
-  // ============================================================================
-  // discovery_database_path is already zeroed by memset (set above in NETWORK)
-
-  // ============================================================================
-  // Internal/System Fields
-  // ============================================================================
-  // session_string is already zeroed by memset
-  // detected_mode is already zeroed by memset
+  }
 
   return opts;
 }
@@ -1589,8 +1406,8 @@ static void initialize_mode_defaults(options_t *opts,
   // binary-level options (--quiet, --verbose, --log-level, etc.) from being
   // reset
   (*opts) = options_t_new_preserve_binary(opts);
+  opts->port = *(const int *)get_default_port(detected_mode);
   if (detected_mode == MODE_MCP_SERVER || detected_mode == MODE_API_SERVER) {
-    opts->port = OPT_MCP_PORT_DEFAULT;
     // Zero means use the available CPU count unless max-clients is configured.
     opts->max_clients = 0;
   }
@@ -1693,8 +1510,13 @@ static asciichat_error_t load_options_config(options_t *opts,
   return ASCIICHAT_OK;
 }
 
+static const char database_password_conflict[] =
+    "--database-password conflicts with --database-password-file";
+
 static bool add_ascii_chat_dependencies(flags_schema_builder_t *builder) {
   static const flags_dependency_t dependencies[] = {
+      {"database-password", "database-password-file",
+       FLAGS_DEPENDENCY_CONFLICTS, database_password_conflict},
       {"url", "file", FLAGS_DEPENDENCY_CONFLICTS,
        "Option --url cannot be used with --file"},
       {"url", "loop", FLAGS_DEPENDENCY_CONFLICTS,
@@ -1949,10 +1771,18 @@ static asciichat_error_t parse_mode_options(options_t *opts,
     SAFE_FREE(error_message);
     parsed.positional_argc = 0;
   }
-  asciichat_error_t result =
-      flags_validate(flags_context)
-          ? validate_explicit_options(flags_context, opts)
-          : SET_ERRNO(ERROR_USAGE, "Options violate a libflags dependency");
+  asciichat_error_t result;
+  if (flags_validate(flags_context)) {
+    result = validate_explicit_options(flags_context, opts);
+  } else {
+    const bool password_conflict =
+        flags_was_explicitly_set(flags_context, "database-password") &&
+        flags_was_explicitly_set(flags_context, "database-password-file");
+    result =
+        SET_ERRNO(ERROR_USAGE, "%s",
+                  password_conflict ? database_password_conflict
+                                    : "Options violate a libflags dependency");
+  }
   if (result == ASCIICHAT_OK && !flags_explicit_state_merge(flags_context))
     result = SET_ERRNO(ERROR_MEMORY, "Failed to record explicit option state");
   if (result == ASCIICHAT_OK)
@@ -2045,6 +1875,37 @@ static asciichat_error_t validate_custom_palette(options_t *opts) {
   return ASCIICHAT_OK;
 }
 
+#ifndef __EMSCRIPTEN__
+// Browser sessions receive credentials through the session bindings.
+static asciichat_error_t resolve_sensitive_options(options_t *opts) {
+  struct {
+    char *value;
+    size_t capacity;
+    bool password_policy;
+  } inputs[] = {
+      {opts->password, PASSWORD_MAX_BYTES + 1, true},
+      {opts->tls_key_password, PASSWORD_MAX_BYTES + 1, true},
+      {opts->turn_username, OPTIONS_BUFF_SIZE, false},
+      {opts->turn_credential, OPTIONS_BUFF_SIZE, false},
+      {opts->turn_secret, OPTIONS_BUFF_SIZE, false},
+  };
+  for (size_t i = 0; i < sizeof(inputs) / sizeof(inputs[0]); ++i) {
+    if (!inputs[i].value[0])
+      continue;
+    asciichat_error_t result =
+        secret_resolve_value(inputs[i].value, inputs[i].value,
+                             inputs[i].capacity, inputs[i].password_policy);
+    if (result != ASCIICHAT_OK)
+      return result;
+  }
+  return tls_validate_credentials(
+      opts->tls_cert[0] ? opts->tls_cert : NULL,
+      opts->tls_key[0] ? opts->tls_key : NULL,
+      opts->tls_key_password[0] ? opts->tls_key_password : NULL,
+      opts->tls_ca_file[0] ? opts->tls_ca_file : NULL);
+}
+#endif
+
 static asciichat_error_t validate_encryption_key(options_t *opts) {
   crypto_policy_t policy = {
       .encrypt = opts->encrypt_enabled,
@@ -2061,29 +1922,22 @@ static asciichat_error_t validate_encryption_key(options_t *opts) {
   if (result != ASCIICHAT_OK)
     return result;
 
-  // Validate identity paths without changing the encryption policy.
-  if (opts->encrypt_key[0] != '\0') {
-    // A key may be a local file, a remote reference, or inline key material.
-    // Only validate filesystem paths when the value is actually path-like;
-    // inline SSH/base64/password keys must not be rejected by stat().
-    bool key_is_inline = !path_looks_like_path(opts->encrypt_key);
-    if (!is_remote_key_path(opts->encrypt_key) && !key_is_inline) {
-      struct stat st;
-      if (stat(opts->encrypt_key, &st) != 0) {
-        log_error("Key file not found: %s", opts->encrypt_key);
-
-        return SET_ERRNO(ERROR_CRYPTO_KEY, "Key file not found: %s",
-                         opts->encrypt_key);
-      }
-      if ((st.st_mode & S_IFMT) != S_IFREG) {
-        log_error("Key path is not a regular file: %s", opts->encrypt_key);
-
-        return SET_ERRNO(ERROR_CRYPTO_KEY, "Key path is not a regular file: %s",
-                         opts->encrypt_key);
-      }
-    }
-    // Identity keys select authentication independently of payload encryption.
+#ifndef __EMSCRIPTEN__
+  const size_t count = opts->num_identity_keys ? opts->num_identity_keys
+                                               : (opts->encrypt_key[0] != '\0');
+  for (size_t i = 0; i < count; ++i) {
+    const char *key =
+        opts->num_identity_keys ? opts->identity_keys[i] : opts->encrypt_key;
+    if (is_remote_key_path(key) && strncmp(key, "gpg:", 4) != 0)
+      continue;
+    result = (opts->detected_mode == MODE_DISCOVERY_SERVICE ||
+              opts->detected_mode == MODE_DISCOVERY)
+                 ? acds_identity_validate(key)
+                 : validate_private_key_input(key);
+    if (result != ASCIICHAT_OK)
+      return result;
   }
+#endif
   return ASCIICHAT_OK;
 }
 
@@ -2185,7 +2039,6 @@ static asciichat_error_t validate_option_strings(const options_t *opts) {
     // Validate UTF-8
     if (!utf8_is_valid(field_value)) {
       log_error("Option --%s contains invalid UTF-8 sequences", field_name);
-      log_error("       Value: %s", field_value);
 
       return option_error_invalid();
     }
@@ -2222,7 +2075,7 @@ static asciichat_error_t validate_parsed_options(options_t *opts,
 static asciichat_error_t
 finalize_mode_defaults(options_t *opts, asciichat_mode_t detected_mode) {
   // Mode-specific post-processing
-  // Apply mode-specific defaults (port, websocket-port)
+  // Finish resolving the WebSocket port after parsing TLS settings.
   log_dev("★ APPLY_MODE_SPECIFIC: About to call");
   apply_mode_specific_defaults(opts);
   log_dev("★ APPLY_MODE_SPECIFIC: Done");
@@ -2287,10 +2140,10 @@ static void finalize_dimensions(options_t *opts) {
   // auto-detected values from overwriting user-specified dimensions Note:
   // width=0 and height=0 are special values meaning "auto-detect", so don't
   // clear auto flags for those
-  if (opts->width != OPT_WIDTH_DEFAULT && opts->width != 0) {
+  if (opts->width != OPT_STATE_WIDTH_DEFAULT && opts->width != 0) {
     opts->auto_width = false;
   }
-  if (opts->height != OPT_HEIGHT_DEFAULT && opts->height != 0) {
+  if (opts->height != OPT_STATE_HEIGHT_DEFAULT && opts->height != 0) {
     opts->auto_height = false;
   }
   update_dimensions_to_terminal_size(opts);
@@ -2655,6 +2508,14 @@ asciichat_error_t options_init(int argc, char **argv) {
   if (result != ASCIICHAT_OK) {
     goto cleanup;
   }
+#ifndef __EMSCRIPTEN__
+  result = resolve_sensitive_options(&opts);
+  if (result != ASCIICHAT_OK)
+    goto cleanup;
+#endif
+  result = collect_server_identity_keys(&opts, detected_mode, argc, argv);
+  if (result != ASCIICHAT_OK)
+    goto cleanup;
   result = validate_custom_palette(&opts);
   if (result != ASCIICHAT_OK) {
     goto cleanup;
@@ -2689,12 +2550,7 @@ asciichat_error_t options_init(int argc, char **argv) {
     goto cleanup;
   }
   log_dev("★ STAGE 7: Starting post-processing");
-  // Resolve identity, dimensions, and media before exposing the final options
-  // to actions.
-  result = collect_server_identity_keys(&opts, detected_mode, argc, argv);
-  if (result != ASCIICHAT_OK) {
-    goto cleanup;
-  }
+  // Resolve dimensions and media before exposing the final options to actions.
   finalize_dimensions(&opts);
   result = finalize_media_options(&opts);
   if (result != ASCIICHAT_OK) {

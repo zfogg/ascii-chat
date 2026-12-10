@@ -1,3 +1,4 @@
+#include "stubs.h"
 #include <ascii-chat/log/io.h>
 #include <stdarg.h>
 #include <stdlib.h>
@@ -13,6 +14,12 @@
 static size_t captured_x;
 static int fail_redirect;
 static int redirects;
+static bool fail_seek;
+
+#undef fseek
+int capture_test_fseek(FILE *stream, long offset, int whence) {
+  return fail_seek ? -1 : fseek(stream, offset, whence);
+}
 
 int capture_test_dup2(int from, int to) {
   if (++redirects == fail_redirect)
@@ -65,6 +72,18 @@ int main(void) {
       failed.saved_stderr_fd != -1)
     return 4;
   log_io_stop(failed, "unused");
+
+  log_io_t interrupted = log_io_start();
+  if (!interrupted.output)
+    return 7;
+  fail_seek = true;
+  log_io_stop(interrupted, "unused");
+  fail_seek = false;
+  log_io_t recovered = log_io_start();
+  if (!recovered.output)
+    return 8;
+  log_io_stop(recovered, "unused");
+
   fputs("stdout restored\n", stdout);
   fputs("stderr restored\n", stderr);
   return 0;

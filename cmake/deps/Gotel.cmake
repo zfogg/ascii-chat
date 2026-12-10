@@ -40,6 +40,9 @@ else()
       CACHE STRING "C++ standard for the gotel facade" FORCE)
 endif()
 
+# Gotel links to Sequel's C target. Leave its optional C++2d facade opt-in.
+option(SEQUEL_BUILD_CXX "Build the optional Sequel C++ facade" OFF)
+
 # Gotel declares Sequel in its nested CMake project. Predeclare the persistent
 # cache checkout here so reconfiguring another parent build directory does not
 # clone Sequel again.
@@ -52,21 +55,20 @@ if(NOT _asciichat_gotel_compiler_cache)
   set(_asciichat_gotel_compiler_cache default)
 endif()
 set(_asciichat_gotel_cache_dir
-    "${ASCIICHAT_DEPS_CACHE_DIR}/gotel-${_asciichat_gotel_compiler_cache}-${_asciichat_gotel_generator_cache}"
-)
+    "${DEPENDENCY_CACHE_BUILD_DIR}/gotel/${_asciichat_gotel_generator_cache}")
 file(MAKE_DIRECTORY "${_asciichat_gotel_cache_dir}")
 set(_asciichat_sequel_revision b1928bab2fc364ca5999bdb90ae2df25618c1621)
 # Key the cache by revision so a populated checkout cannot mask a pin update.
 string(SUBSTRING "${_asciichat_sequel_revision}" 0 12 _asciichat_sequel_key)
 set(_asciichat_sequel_source
-    "${ASCIICHAT_DEPS_CACHE_DIR}/sequel-${_asciichat_sequel_key}-src")
+    "${DEPENDENCY_CACHE_SRC_DIR}/sequel/${_asciichat_sequel_key}")
 set(_asciichat_sequel_build
-    "${_asciichat_gotel_cache_dir}/fetch/sequel-${_asciichat_sequel_key}-build")
+    "${DEPENDENCY_CACHE_BUILD_DIR}/sequel/${_asciichat_sequel_key}")
 if(EXISTS "${_asciichat_sequel_source}/CMakeLists.txt")
-  asciichat_fetchcontent_declare(sequel SOURCE_DIR "${_asciichat_sequel_source}"
-                                 BINARY_DIR "${_asciichat_sequel_build}")
+  dependency_cache_declare(sequel SOURCE_DIR "${_asciichat_sequel_source}"
+                           BINARY_DIR "${_asciichat_sequel_build}")
 else()
-  asciichat_fetchcontent_declare(
+  dependency_cache_declare(
     sequel
     GIT_REPOSITORY
     https://github.com/zfogg/sequel.git
@@ -77,13 +79,12 @@ else()
     BINARY_DIR
     "${_asciichat_sequel_build}")
 endif()
-set(_asciichat_otlp_c_source "${ASCIICHAT_DEPS_CACHE_DIR}/otlp_c-src")
+set(_asciichat_otlp_c_source "${DEPENDENCY_CACHE_SRC_DIR}/otlp-c")
 if(EXISTS "${_asciichat_otlp_c_source}/CMakeLists.txt")
-  asciichat_fetchcontent_declare(
-    otlp_c SOURCE_DIR "${_asciichat_otlp_c_source}" BINARY_DIR
-    "${_asciichat_gotel_cache_dir}/otlp_c-build")
+  dependency_cache_declare(otlp_c SOURCE_DIR "${_asciichat_otlp_c_source}"
+                           BINARY_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/otlp-c")
 else()
-  asciichat_fetchcontent_declare(
+  dependency_cache_declare(
     otlp_c
     GIT_REPOSITORY
     https://github.com/riboseinc/otlp-c.git
@@ -92,16 +93,16 @@ else()
     SOURCE_DIR
     "${_asciichat_otlp_c_source}"
     BINARY_DIR
-    "${_asciichat_gotel_cache_dir}/otlp_c-build")
+    "${DEPENDENCY_CACHE_BUILD_DIR}/otlp-c")
 endif()
 set(_asciichat_gotel_nghttp2_source
-    "${ASCIICHAT_DEPS_CACHE_DIR}/gotel_nghttp2-src")
+    "${DEPENDENCY_CACHE_SRC_DIR}/nghttp2/43b29f991403")
 if(EXISTS "${_asciichat_gotel_nghttp2_source}/CMakeLists.txt")
-  asciichat_fetchcontent_declare(
+  dependency_cache_declare(
     gotel_nghttp2 SOURCE_DIR "${_asciichat_gotel_nghttp2_source}" BINARY_DIR
-    "${_asciichat_gotel_cache_dir}/gotel_nghttp2-build")
+    "${DEPENDENCY_CACHE_BUILD_DIR}/nghttp2/gotel")
 else()
-  asciichat_fetchcontent_declare(
+  dependency_cache_declare(
     gotel_nghttp2
     GIT_REPOSITORY
     https://github.com/nghttp2/nghttp2.git
@@ -110,7 +111,7 @@ else()
     SOURCE_DIR
     "${_asciichat_gotel_nghttp2_source}"
     BINARY_DIR
-    "${_asciichat_gotel_cache_dir}/gotel_nghttp2-build")
+    "${DEPENDENCY_CACHE_BUILD_DIR}/nghttp2/gotel")
 endif()
 
 # Keep Gotel and its fetched otlp-c/Sequel build trees in the persistent
@@ -143,9 +144,10 @@ endif()
 # and Visual Studio overwrite one another's generated build metadata. The
 # source checkouts remain explicitly pinned above and are still shared by all
 # configurations; only generated child build files are isolated here.
-set(_asciichat_parent_fetchcontent_base_dir
-    "${_asciichat_gotel_cache_dir}/fetch")
-set(FETCHCONTENT_BASE_DIR "${_asciichat_parent_fetchcontent_base_dir}"
+set(_asciichat_gotel_fetchcontent_base_dir "${_asciichat_gotel_cache_dir}/fetch"
+)
+set(FETCHCONTENT_BASE_DIR "${_asciichat_gotel_fetchcontent_base_dir}")
+set(FETCHCONTENT_BASE_DIR "${_asciichat_gotel_fetchcontent_base_dir}"
     CACHE PATH "Persistent dependency source/build cache" FORCE)
 # A prior parent configure may have cached child binary directories under the
 # old unqualified base.  Keep the source checkouts, but let FetchContent
@@ -156,10 +158,9 @@ foreach(_asciichat_fetchcontent_name IN ITEMS sequel otlp_c gotel_nghttp2)
 endforeach()
 set(sequel_BINARY_DIR "${_asciichat_sequel_build}"
     CACHE PATH "Sequel FetchContent build directory" FORCE)
-set(otlp_c_BINARY_DIR "${_asciichat_parent_fetchcontent_base_dir}/otlp_c-build"
+set(otlp_c_BINARY_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/otlp-c"
     CACHE PATH "otlp-c FetchContent build directory" FORCE)
-set(gotel_nghttp2_BINARY_DIR
-    "${_asciichat_parent_fetchcontent_base_dir}/gotel_nghttp2-build"
+set(gotel_nghttp2_BINARY_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/nghttp2/gotel"
     CACHE PATH "Gotel nghttp2 FetchContent build directory" FORCE)
 if(EXISTS "${_asciichat_sequel_source}/CMakeLists.txt")
   set(FETCHCONTENT_SOURCE_DIR_SEQUEL "${_asciichat_sequel_source}"
@@ -205,10 +206,10 @@ if(USE_MUSL AND NOT TARGET nghttp2_static)
         "${CMAKE_DISABLE_FIND_PACKAGE_${_package}}")
     set(CMAKE_DISABLE_FIND_PACKAGE_${_package} TRUE)
   endforeach()
-  asciichat_fetchcontent_declare(
-    asciichat_nghttp2 GIT_REPOSITORY https://github.com/nghttp2/nghttp2.git
-    GIT_TAG 43b29f991403b5419dd0bea2840581078ead9bf8)
-  fetchcontent_makeavailable(asciichat_nghttp2)
+  dependency_cache_declare(
+    nghttp2 GIT_REPOSITORY https://github.com/nghttp2/nghttp2.git GIT_TAG
+    43b29f991403b5419dd0bea2840581078ead9bf8)
+  dependency_cache_makeavailable(nghttp2)
   foreach(
     _package
     Libngtcp2
@@ -483,6 +484,7 @@ set(FETCHCONTENT_UPDATES_DISCONNECTED
 set(FETCHCONTENT_FULLY_DISCONNECTED
     ${_asciichat_parent_fetchcontent_fully_disconnected})
 unset(_asciichat_parent_fetchcontent_base_dir)
+unset(_asciichat_gotel_fetchcontent_base_dir)
 unset(_asciichat_fetchcontent_base_dir_was_defined)
 unset(_asciichat_parent_fetchcontent_updates_disconnected)
 unset(_asciichat_parent_fetchcontent_fully_disconnected)

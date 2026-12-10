@@ -3,6 +3,64 @@ include("${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake")
 
 function(asciichat_configure_rnp)
   asciichat_dependency_defaults()
+  if(
+    WIN32
+    AND
+    BUILD_SHARED_LIBS
+    AND
+    NOT
+    BUILD_STATIC_LIBS
+    AND
+    NOT
+    ASCIICHAT_RNP_CACHE_CHILD)
+    get_filename_component(
+      _rnp_repo "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../.."
+      ABSOLUTE)
+    include("${_rnp_repo}/cmake/utils/CachedChildLibrary.cmake")
+    set(ASCIICHAT_CACHED_LIBRARY_SHARED ON)
+    asciichat_cached_child_library(
+      rnp
+      "${_rnp_repo}/cmake/deps/rnp"
+      "${_rnp_repo}"
+      ASCIICHAT_RNP_REPO_ROOT
+      rnp-cached-ready
+      asciichat-rnp-cached
+      rnp
+      _rnp_child_binary
+      json-c
+      sexpp)
+    add_library(asciichat-rnp-json-c SHARED IMPORTED GLOBAL)
+    set_target_properties(
+      asciichat-rnp-json-c
+      PROPERTIES
+        IMPORTED_LOCATION
+        "${_rnp_child_binary}/bin/json-c${CMAKE_SHARED_LIBRARY_SUFFIX}"
+        IMPORTED_IMPLIB
+        "${_rnp_child_binary}/lib/${CMAKE_IMPORT_LIBRARY_PREFIX}json-c${CMAKE_IMPORT_LIBRARY_SUFFIX}"
+    )
+    add_dependencies(asciichat-rnp-json-c asciichat-rnp-build)
+    add_library(asciichat-rnp-sexpp SHARED IMPORTED GLOBAL)
+    set_target_properties(
+      asciichat-rnp-sexpp
+      PROPERTIES
+        IMPORTED_LOCATION
+        "${_rnp_child_binary}/bin/sexpp${CMAKE_SHARED_LIBRARY_SUFFIX}"
+        IMPORTED_IMPLIB
+        "${_rnp_child_binary}/lib/${CMAKE_IMPORT_LIBRARY_PREFIX}sexpp${CMAKE_IMPORT_LIBRARY_SUFFIX}"
+    )
+    add_dependencies(asciichat-rnp-sexpp asciichat-rnp-build)
+    target_include_directories(
+      asciichat-rnp-cached
+      INTERFACE "${_rnp_child_binary}/interface")
+    add_library(asciichat-rnp INTERFACE)
+    target_link_libraries(asciichat-rnp INTERFACE asciichat-rnp-cached)
+    install(
+      FILES "$<TARGET_FILE:asciichat-rnp-cached>"
+      "$<TARGET_FILE:asciichat-rnp-json-c>" "$<TARGET_FILE:asciichat-rnp-sexpp>"
+      DESTINATION bin
+      COMPONENT Runtime)
+    return()
+  endif()
   if(NOT DEFINED BUILD_STATIC_LIBS)
     if(BUILD_SHARED_LIBS)
       set(BUILD_STATIC_LIBS OFF)
@@ -21,8 +79,8 @@ function(asciichat_configure_rnp)
       "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../patches/EmbeddedDependencyExport.cmake"
   )
   file(SHA256 "${_export_patch}" _export_patch_hash)
-  asciichat_fetchcontent_declare(
-    asciichat_json_c
+  dependency_cache_declare(
+    json-c
     URL
     https://s3.amazonaws.com/json-c_releases/releases/json-c-0.18.tar.gz
     URL_HASH
@@ -49,8 +107,12 @@ function(asciichat_configure_rnp)
     if(NOT CMAKE_EXECUTABLE_FORMAT STREQUAL "ELF")
       set(BSYMBOLIC_WORKS FALSE)
       set(VERSION_SCRIPT_WORKS FALSE)
+    elseif(APPLE)
+      # The static try-compile probe accepts flags the Mach-O linker rejects.
+      set(BSYMBOLIC_WORKS FALSE)
+      set(VERSION_SCRIPT_WORKS FALSE)
     endif()
-    fetchcontent_makeavailable(asciichat_json_c)
+    dependency_cache_makeavailable(json-c)
   endblock()
   add_library(JSON-C::JSON-C ALIAS json-c)
   if(WIN32 AND TARGET json-c-static)
@@ -85,8 +147,8 @@ function(asciichat_configure_rnp)
   endif()
   set(_patch "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../patches/RNPProviders.cmake")
   file(SHA256 "${_patch}" _patch_hash)
-  asciichat_fetchcontent_declare(
-    asciichat_rnp
+  dependency_cache_declare(
+    rnp
     URL
     https://github.com/rnpgp/rnp/releases/download/v0.18.1/rnp-v0.18.1.tar.gz
     URL_HASH
@@ -104,23 +166,28 @@ function(asciichat_configure_rnp)
     -P
     "${_export_patch}"
     EXCLUDE_FROM_ALL)
-  fetchcontent_makeavailable(asciichat_rnp)
+  dependency_cache_makeavailable(rnp)
+  if(USE_MUSL AND TARGET BZip2::BZip2)
+    # RNP compiles its compression support in an object target. That target
+    # needs the headers and build order from the staged musl BZip2 provider.
+    target_link_libraries(librnp-obj PRIVATE BZip2::BZip2)
+  endif()
   if(MSVC OR CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
     # RNP uses the wide-character dirent interfaces for G10 on Windows.
-    asciichat_fetchcontent_declare(
-      asciichat_rnp_dirent
+    dependency_cache_declare(
+      dirent
       URL
       https://codeload.github.com/tronkko/dirent/tar.gz/refs/tags/1.26
       URL_HASH
       SHA256=a91662ee5243d2dae5aee7ed8527f95097afda517cc5cc7ca2699648a74a419c
       SOURCE_SUBDIR
       header-only)
-    fetchcontent_makeavailable(asciichat_rnp_dirent)
+    dependency_cache_makeavailable(dirent)
     foreach(_target IN ITEMS rnp-common librnp-obj)
       target_include_directories(
         ${_target}
         SYSTEM
-        PRIVATE "${asciichat_rnp_dirent_SOURCE_DIR}/include")
+        PRIVATE "${dirent_SOURCE_DIR}/include")
     endforeach()
   endif()
   add_library(asciichat-rnp INTERFACE)

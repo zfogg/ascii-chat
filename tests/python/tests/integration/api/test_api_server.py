@@ -9,6 +9,10 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+import pytest
+
+from ascii_chat_tests.cli import cli_command
+
 
 def _wait_for_health(url: str) -> dict:
     deadline = time.monotonic() + 10
@@ -16,9 +20,50 @@ def _wait_for_health(url: str) -> dict:
         try:
             with urllib.request.urlopen(url, timeout=1) as response:
                 return json.loads(response.read())
-        except (OSError, urllib.error.URLError):
+        except OSError, urllib.error.URLError:
             time.sleep(0.1)
     raise AssertionError("api-server did not become healthy")
+
+
+@pytest.mark.network
+@pytest.mark.parametrize(
+    "source", ["config file", "PORT", "ASCII_CHAT_PORT", "command line"]
+)
+def test_api_server_port_precedence(
+    binary, test_environment, tmp_path, test_ports, source
+):
+    port, config_port, env_port = test_ports
+    config_path = tmp_path / "port.toml"
+    configured = port if source == "config file" else config_port
+    config_path.write_text(f"[network]\nport = {configured}\n", encoding="utf-8")
+    options = ["--config", str(config_path), "api-server", "--address", "127.0.0.1"]
+    if source != "config file":
+        test_environment["PORT"] = str(port if source == "PORT" else env_port)
+    if source == "ASCII_CHAT_PORT":
+        test_environment["ASCII_CHAT_PORT"] = str(port)
+    elif source == "command line":
+        test_environment["ASCII_CHAT_PORT"] = str(config_port)
+        options.extend(["--port", str(port)])
+
+    output = tmp_path / "api-port.log"
+    with output.open("wb") as log:
+        process = subprocess.Popen(
+            cli_command(binary, *options),
+            env=test_environment,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+        )
+        try:
+            health = _wait_for_health(f"http://127.0.0.1:{port}/health")
+            assert health["service"] == "ascii-chat-api"
+            assert health["status"] == "ok"
+        except AssertionError as error:
+            pytest.fail(
+                f"{error}\n{output.read_text(encoding='utf-8', errors='replace')}"
+            )
+        finally:
+            process.terminate()
+            process.wait(timeout=10)
 
 
 def test_api_server_health(binary: Path):

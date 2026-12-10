@@ -30,6 +30,8 @@ def append_lsan_suppression(environment):
     if "suppressions=" in environment.get("LSAN_OPTIONS", ""):
         return
     suppression = Path(__file__).with_name("python_interpreter.lsan.supp")
+    if not suppression.is_file():
+        return
     options = environment.get("LSAN_OPTIONS", "")
     environment["LSAN_OPTIONS"] = ":".join(
         filter(None, (options, f"suppressions={suppression}"))

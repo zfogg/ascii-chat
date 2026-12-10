@@ -3,10 +3,21 @@ include(FetchContent)
 
 set(LIBFLAGS_BUILD_TESTS OFF
     CACHE BOOL "Disable standalone libflags tests in ascii-chat" FORCE)
-set(LIBFLAGS_DEPS_CACHE_ROOT "${ASCIICHAT_DEPS_CACHE_ROOT}"
+set(LIBFLAGS_DEPS_CACHE_ROOT "${DEPENDENCY_CACHE_ROOT}"
     CACHE PATH "Shared dependency cache supplied by ascii-chat" FORCE)
-set(LIBFLAGS_LIBPLATFORM_SOURCE_DIR
-    "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libplatform"
+set(_asciichat_libflags_platform_source
+    "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libplatform")
+if(WIN32 AND TARGET libplatform::libplatform)
+  get_target_property(_asciichat_platform_includes libplatform::libplatform
+                      INTERFACE_INCLUDE_DIRECTORIES)
+  if(_asciichat_platform_includes)
+    list(GET _asciichat_platform_includes 0 _asciichat_platform_include)
+    get_filename_component(
+      _asciichat_libflags_platform_source "${_asciichat_platform_include}"
+      DIRECTORY)
+  endif()
+endif()
+set(LIBFLAGS_LIBPLATFORM_SOURCE_DIR "${_asciichat_libflags_platform_source}"
     CACHE PATH "libplatform source shared with ascii-chat" FORCE)
 # Do not pass the host libc include root into a musl target.  libflags adds
 # these paths as private compile includes, so an explicit /usr/include would
@@ -27,22 +38,30 @@ if(USE_MUSL)
   set(LIBFLAGS_PCRE2_TARGET pcre2-8-static
       CACHE STRING "PCRE2 target shared with ascii-chat" FORCE)
   set(LIBFLAGS_PCRE2_INCLUDE_DIRS
-      "${ASCIICHAT_DEPS_CACHE_DIR}/asciichat_pcre2/interface"
+      "${DEPENDENCY_CACHE_BUILD_DIR}/pcre2/interface"
       CACHE STRING "PCRE2 headers shared with ascii-chat" FORCE)
   set(LIBFLAGS_PCRE2_LIBRARIES pcre2-8-static
       CACHE STRING "PCRE2 target shared with ascii-chat" FORCE)
 endif()
 set(LIBFLAGS_PCRE2_LIBRARIES asciichat-pcre2
     CACHE STRING "PCRE2 target shared with ascii-chat" FORCE)
-set(LIBFLAGS_YYJSON_INCLUDE_DIRS
-    "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/yyjson/src"
+get_target_property(_asciichat_libflags_yyjson_include_dirs asciichat-yyjson
+                    INTERFACE_INCLUDE_DIRECTORIES)
+if(NOT _asciichat_libflags_yyjson_include_dirs)
+  set(_asciichat_libflags_yyjson_include_dirs
+      "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/yyjson/src")
+endif()
+set(LIBFLAGS_YYJSON_INCLUDE_DIRS "${_asciichat_libflags_yyjson_include_dirs}"
     CACHE STRING "yyjson headers shared with ascii-chat" FORCE)
 set(LIBFLAGS_YYJSON_LIBRARIES asciichat-yyjson
     CACHE STRING "yyjson target shared with ascii-chat" FORCE)
-set(LIBFLAGS_TOMLC17_SOURCE_DIR
-    "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/tomlc17"
+set(LIBFLAGS_TOMLC17_SOURCE_DIR "${TOMLC17_SOURCE_DIR}"
     CACHE PATH "tomlc17 source shared with ascii-chat" FORCE)
-set(LIBFLAGS_CYAML_SOURCE_DIR "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/cyaml"
+include("${CMAKE_CURRENT_LIST_DIR}/../utils/CachedSource.cmake")
+asciichat_cached_source_copy(
+  _asciichat_cyaml_source "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/cyaml" cyaml
+)
+set(LIBFLAGS_CYAML_SOURCE_DIR "${_asciichat_cyaml_source}"
     CACHE PATH "cyaml source shared with ascii-chat" FORCE)
 # Reuse ascii-chat's already-configured utf8proc target. The libflags main
 # branch supports this embedding point; do not create a second copy.
@@ -57,11 +76,11 @@ set(LIBPLATFORM_UTF8PROC_TARGET utf8proc
     CACHE STRING "utf8proc target supplied by ascii-chat" FORCE)
 set(_asciichat_libflags_revision fe46f43b391e4c6bf77b16ea7c881bbefc542765
     CACHE INTERNAL "Pinned libflags revision" FORCE)
-set(_ascii_chat_libflags_source
-    "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libflags")
-asciichat_fetchcontent_declare(libflags SOURCE_DIR
-                               "${_ascii_chat_libflags_source}")
-fetchcontent_makeavailable(libflags)
+asciichat_cached_source_copy(
+  _ascii_chat_libflags_source
+  "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libflags" libflags)
+dependency_cache_declare(libflags SOURCE_DIR "${_ascii_chat_libflags_source}")
+dependency_cache_makeavailable(libflags)
 if(TARGET libflags::libflags)
   set(ASCIICHAT_LIBFLAGS_TARGET libflags::libflags
       CACHE INTERNAL "libflags target selected by ascii-chat" FORCE)
@@ -108,3 +127,8 @@ unset(_asciichat_cached_libflags_revision)
 unset(_asciichat_cached_libflags_result)
 unset(_asciichat_libflags_revision)
 unset(_asciichat_libflags_pcre2_include_dirs)
+unset(_asciichat_libflags_yyjson_include_dirs)
+unset(_asciichat_cyaml_source)
+unset(_asciichat_libflags_platform_source)
+unset(_asciichat_platform_includes)
+unset(_asciichat_platform_include)

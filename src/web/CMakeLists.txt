@@ -10,12 +10,28 @@ if(NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
 else()
   # Being used as a standalone project - initialize CMake
   cmake_minimum_required(VERSION 3.30)
-  include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/install/Version.cmake")
-  version_detect()
-  project(ascii-chat-wasm VERSION ${PROJECT_VERSION_FROM_GIT})
   if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "WASM build type" FORCE)
   endif()
+  get_filename_component(
+    DEPENDENCY_CACHE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../.."
+    ABSOLUTE)
+  set(DEPENDENCY_CACHE_DIR_NAME ".deps-cache"
+      CACHE STRING "Dependency cache directory name")
+  set(DEPENDENCY_CACHE_DEFER_TARGET_CONFIGURATION ON)
+  include(
+    "${CMAKE_CURRENT_LIST_DIR}/../../deps/cmake-utils/DependencyCache.cmake")
+  if(ASCIICHAT_CARGO_EXECUTABLE AND NOT RAPLACE_CARGO_EXECUTABLE)
+    set(RAPLACE_CARGO_EXECUTABLE "${ASCIICHAT_CARGO_EXECUTABLE}")
+  endif()
+  include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/utils/CachedRaplace.cmake")
+  asciichat_prepare_cached_raplace(ASCIICHAT_RAPLACE_HOST
+                                   "${DEPENDENCY_CACHE_SOURCE_DIR}")
+  set(RAPLACE_EXECUTABLE "${ASCIICHAT_RAPLACE_HOST}")
+  include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/install/Version.cmake")
+  version_detect()
+  project(ascii-chat-wasm VERSION ${PROJECT_VERSION_FROM_GIT})
+  cmake_utils_dependency_cache_configure()
   version_setup_targets()
 
   # Include sanitizer configuration so apply_sanitizers_to_target() is available
@@ -57,31 +73,14 @@ endif()
 # builds (Opus, etc)
 # Apply only to WASM executables and common library below
 
-# Inherit FETCHCONTENT_BASE_DIR and ASCIICHAT_DEPS_CACHE_ROOT from parent cmake
-# These are passed via -D flags in the WASM execute_process call
-# (CMakeLists.txt)
-# Fallback: compute repo root from CMAKE_CURRENT_SOURCE_DIR (src/web) by going
-# up two levels
-if(NOT FETCHCONTENT_BASE_DIR)
+if(EMSCRIPTEN)
   get_filename_component(
-    _repo_root "${CMAKE_CURRENT_SOURCE_DIR}/../.."
+    DEPENDENCY_CACHE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../.."
     ABSOLUTE)
-  set(FETCHCONTENT_BASE_DIR "${_repo_root}/.deps-cache/src"
-      CACHE PATH "FetchContent source cache" FORCE)
-endif()
-if(NOT ASCIICHAT_DEPS_CACHE_ROOT)
-  get_filename_component(
-    _repo_root "${CMAKE_CURRENT_SOURCE_DIR}/../.."
-    ABSOLUTE)
-  set(ASCIICHAT_DEPS_CACHE_ROOT "${_repo_root}/.deps-cache"
-      CACHE PATH "Dependency cache root" FORCE)
-endif()
-
-# Standalone and parent-driven builds use the repository dependency cache.
-if(NOT WEB_DEPS_CACHE_DIR
-   OR WEB_DEPS_CACHE_DIR MATCHES "[/\\\\]_deps[/\\\\]legacy[/\\\\]")
-  set(WEB_DEPS_CACHE_DIR "${ASCIICHAT_DEPS_CACHE_ROOT}/web/${CMAKE_BUILD_TYPE}"
-      CACHE PATH "WASM dependency build/install cache" FORCE)
+  set(DEPENDENCY_CACHE_DIR_NAME ".deps-cache"
+      CACHE STRING "Dependency cache directory name")
+  include(
+    "${CMAKE_CURRENT_LIST_DIR}/../../deps/cmake-utils/DependencyCache.cmake")
 endif()
 
 # Include all WASM dependency configuration files
@@ -107,21 +106,58 @@ include(${_cmake_dir}/deps/Rnnoise.cmake)
 set(LIB_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../lib)
 set(INCLUDE_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../include)
 set(DEPS_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../deps)
+include("${_cmake_dir}/deps/Tomlc17.cmake")
+configure_tomlc17()
 # Match the libflags API used by the native build at this revision.
-set(LIBFLAGS_ROOT "${DEPS_ROOT}/ascii-chat-deps/libflags")
+include("${_cmake_dir}/utils/CachedSource.cmake")
+asciichat_cached_source_copy(LIBFLAGS_ROOT
+                             "${DEPS_ROOT}/ascii-chat-deps/libflags" libflags)
 
 include(${_cmake_dir}/utils/SourceRoot.cmake)
 get_filename_component(
   _source_root "${CMAKE_CURRENT_SOURCE_DIR}/../.."
   ABSOLUTE)
 asciichat_configure_source_root("${_source_root}" "${CMAKE_BINARY_DIR}")
+include("${_source_root}/deps/raplace/cmake/Raplace.cmake")
+if(ASCIICHAT_RAPLACE_EXECUTABLE)
+  set(RAPLACE_EXECUTABLE "${ASCIICHAT_RAPLACE_EXECUTABLE}")
+endif()
+if(ASCIICHAT_CARGO_EXECUTABLE AND NOT RAPLACE_CARGO_EXECUTABLE)
+  set(RAPLACE_CARGO_EXECUTABLE "${ASCIICHAT_CARGO_EXECUTABLE}")
+endif()
+set(_raplace_verify)
+if(ASCIICHAT_RAPLACE_VERIFY_CONTENT OR DEFINED ENV{CI})
+  set(_raplace_verify VERIFY_CONTENT)
+endif()
+raplace_configure_templates(
+  ascii-chat-template
+  SOURCE_DIR
+  "${_source_root}"
+  PACKAGE_DIR
+  "${_source_root}/deps/raplace"
+  OUTPUT_VARIABLE
+  ASCIICHAT_OPTION_OUTPUT
+  EXECUTABLE_VARIABLE
+  ASCIICHAT_RAPLACE_HOST
+  INCLUDE_OUTPUT_DIR
+  CONFIG_TYPES
+  project
+  ${_raplace_verify})
 
 # Include directories for library headers
 # IMPORTANT: WASM stubs must come FIRST to override native headers
+include("${_cmake_dir}/utils/CachedSource.cmake")
+asciichat_cached_source_copy(
+  LIBPLATFORM_CACHED_SOURCE_DIR "${DEPS_ROOT}/ascii-chat-deps/libplatform"
+  libplatform)
+asciichat_cached_source_copy(_yyjson_cached_source
+                             "${DEPS_ROOT}/ascii-chat-deps/yyjson" yyjson)
+get_target_property(_utf8proc_cached_source asciichat-utf8proc
+                    INTERFACE_INCLUDE_DIRECTORIES)
 include_directories(
   ${CMAKE_BINARY_DIR}/generated
-  ${DEPS_ROOT}/ascii-chat-deps/libplatform/include
-  ${DEPS_ROOT}/ascii-chat-deps/libplatform/lib
+  ${LIBPLATFORM_CACHED_SOURCE_DIR}/include
+  ${LIBPLATFORM_CACHED_SOURCE_DIR}/lib
   ${INCLUDE_ROOT}
   ${INCLUDE_ROOT}/ascii-chat
   ${DEPS_ROOT}/defer/cpp/include
@@ -131,19 +167,31 @@ include_directories(
   ${CMAKE_CURRENT_SOURCE_DIR}/../../lib # For ascii-chat option headers
   ${CMAKE_CURRENT_SOURCE_DIR}/../../deps/recast/include # Recast defer headers
   ${DEPS_ROOT}
-  ${DEPS_ROOT}/ascii-chat-deps/tomlc17/src
-  ${DEPS_ROOT}/ascii-chat-deps/utf8proc
-  ${DEPS_ROOT}/ascii-chat-deps/yyjson/src)
+  ${TOMLC17_SOURCE_DIR}/src
+  ${_utf8proc_cached_source}
+  ${_yyjson_cached_source}/src)
 if(EMSCRIPTEN)
-  include_directories(SYSTEM /home/zfogg/.cache/emscripten/sysroot/include)
+  set(_emscripten_sysroot_hints)
+  if(DEFINED ENV{EM_CACHE} AND NOT "$ENV{EM_CACHE}" STREQUAL "")
+    list(APPEND _emscripten_sysroot_hints "$ENV{EM_CACHE}/sysroot/include")
+    if(EXISTS "$ENV{EM_CACHE}/sysroot/include/string.h")
+      set(ASCIICHAT_EMSCRIPTEN_SYSROOT_INCLUDE "$ENV{EM_CACHE}/sysroot/include"
+          CACHE PATH "Emscripten sysroot headers" FORCE)
+    endif()
+  endif()
+  if(DEFINED ENV{EMSDK} AND NOT "$ENV{EMSDK}" STREQUAL "")
+    list(APPEND _emscripten_sysroot_hints
+         "$ENV{EMSDK}/upstream/emscripten/cache/sysroot/include")
+  endif()
   find_path(
     ASCIICHAT_EMSCRIPTEN_SYSROOT_INCLUDE string.h
-    HINTS
-      "$ENV{EMSDK}/upstream/emscripten/cache/sysroot/include"
-      "/home/zfogg/.cache/emscripten/sysroot/include")
+    HINTS ${_emscripten_sysroot_hints})
   if(ASCIICHAT_EMSCRIPTEN_SYSROOT_INCLUDE)
-    include_directories(SYSTEM ${ASCIICHAT_EMSCRIPTEN_SYSROOT_INCLUDE})
+    # The Emscripten C++ driver must search libc++ before the C headers.
+    include_directories(
+      SYSTEM "$<$<COMPILE_LANGUAGE:C>:${ASCIICHAT_EMSCRIPTEN_SYSROOT_INCLUDE}>")
   endif()
+  unset(_emscripten_sysroot_hints)
 endif()
 
 set(LIBPLATFORM_WASM_APPLICATION_ADAPTERS ON)
@@ -160,7 +208,6 @@ set(WEB_SRC_MIRROR ${CMAKE_CURRENT_SOURCE_DIR}/main_wasm.c
 # Application-specific browser adapters complement the shared libplatform
 # target.
 set(PLATFORM_SRC
-    ${DEPS_ROOT}/ascii-chat-deps/libplatform/lib/keyboard.c
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/filesystem.c
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/init.c
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/string.c
@@ -195,27 +242,82 @@ set(WASM_RENDERER_SRC
 # Build libflags from its own source list using the dependencies already
 # configured for this WASM build.
 set(LIBFLAGS_SOURCE_DIR "${LIBFLAGS_ROOT}")
-set(LIBFLAGS_LIBPLATFORM_SOURCE_DIR "${DEPS_ROOT}/ascii-chat-deps/libplatform")
-set(LIBFLAGS_TOMLC17_SOURCE_DIR "${DEPS_ROOT}/ascii-chat-deps/tomlc17")
-set(LIBFLAGS_CYAML_SOURCE_DIR "${DEPS_ROOT}/ascii-chat-deps/cyaml")
+set(LIBFLAGS_LIBPLATFORM_SOURCE_DIR "${LIBPLATFORM_CACHED_SOURCE_DIR}")
+set(LIBFLAGS_TOMLC17_SOURCE_DIR "${TOMLC17_SOURCE_DIR}")
+asciichat_cached_source_copy(LIBFLAGS_CYAML_SOURCE_DIR
+                             "${DEPS_ROOT}/ascii-chat-deps/cyaml" cyaml)
 set(LIBFLAGS_PCRE2_TARGET asciichat-pcre2)
 get_target_property(LIBFLAGS_PCRE2_INCLUDE_DIRS asciichat-pcre2
                     INTERFACE_INCLUDE_DIRECTORIES)
 set(LIBFLAGS_UTF8PROC_TARGET asciichat-utf8proc)
-set(LIBFLAGS_YYJSON_INCLUDE_DIRS "${DEPS_ROOT}/ascii-chat-deps/yyjson/src")
+set(LIBFLAGS_YYJSON_INCLUDE_DIRS "${_yyjson_cached_source}/src")
 set(LIBFLAGS_YYJSON_TARGET asciichat-yyjson)
-add_library(asciichat-yyjson STATIC "${LIBFLAGS_YYJSON_INCLUDE_DIRS}/yyjson.c")
-add_library(
+include("${_cmake_dir}/utils/CachedChildLibrary.cmake")
+asciichat_cached_child_library(
+  yyjson
+  "${_cmake_dir}/deps/yyjson"
+  "${_yyjson_cached_source}"
+  YYJSON_SOURCE_DIR
+  yyjson
+  asciichat-yyjson
+  yyjson
+  _yyjson_child_binary)
+target_include_directories(
+  asciichat-yyjson
+  INTERFACE "${LIBFLAGS_YYJSON_INCLUDE_DIRS}")
+asciichat_cached_child_library(
+  tomlc17
+  "${_cmake_dir}/deps/tomlc17"
+  "${LIBFLAGS_TOMLC17_SOURCE_DIR}"
+  TOMLC17_SOURCE_DIR
+  tomlc17
   libflags-tomlc17
-  STATIC "${LIBFLAGS_TOMLC17_SOURCE_DIR}/src/tomlc17.c")
+  tomlc17
+  _tomlc17_child_binary)
+target_include_directories(
+  libflags-tomlc17
+  INTERFACE "${LIBFLAGS_TOMLC17_SOURCE_DIR}/src")
 
 include("${LIBFLAGS_ROOT}/cmake/LibflagsDependencies.cmake")
-libflags_configure_cyaml()
-include("${LIBFLAGS_ROOT}/cmake/LibflagsTarget.cmake")
-add_subdirectory(
-  "${LIBFLAGS_ROOT}/lib" "${CMAKE_CURRENT_BINARY_DIR}/libflags"
-  EXCLUDE_FROM_ALL)
-target_compile_options(libflags PRIVATE -pthread)
+asciichat_cached_child_library(
+  cyaml
+  "${_cmake_dir}/deps/cyaml"
+  "${LIBFLAGS_CYAML_SOURCE_DIR}"
+  CYAML_SOURCE_DIR
+  cyaml_static
+  cyaml_static
+  cyaml
+  _cyaml_child_binary)
+target_include_directories(
+  cyaml_static
+  INTERFACE "${LIBFLAGS_CYAML_SOURCE_DIR}/src")
+get_target_property(LIBPLATFORM_UTF8PROC_SOURCE_DIR asciichat-utf8proc
+                    INTERFACE_INCLUDE_DIRECTORIES)
+asciichat_cached_child_library(
+  libflags
+  "${_cmake_dir}/deps/libflags"
+  "${LIBFLAGS_ROOT}"
+  LIBFLAGS_SOURCE_DIR
+  libflags
+  libflags
+  flags
+  _libflags_child_binary)
+add_dependencies(asciichat-libflags-build asciichat-pcre2-build)
+add_library(libflags::libflags ALIAS libflags)
+target_include_directories(
+  libflags
+  INTERFACE
+    "${LIBFLAGS_ROOT}/include" "${LIBFLAGS_LIBPLATFORM_SOURCE_DIR}/include"
+    "${LIBFLAGS_TOMLC17_SOURCE_DIR}/src")
+target_compile_definitions(
+  libflags
+  INTERFACE
+    FLAGS_STATIC LIBFLAGS_HAS_PCRE2=1 PCRE2_STATIC=1 LIBFLAGS_HAS_YYJSON=1)
+target_link_libraries(
+  libflags
+  INTERFACE
+    libplatform::libplatform libflags-tomlc17 cyaml_static asciichat-utf8proc
+    asciichat-pcre2 asciichat-yyjson)
 
 # Generated font data (created by cmake/targets/Fonts.cmake at configure time)
 # Fonts are generated in the parent build directory before WASM configure runs
@@ -455,6 +557,8 @@ add_library(
     ${WASM_RENDERER_SRC}
     ${GENERATED_FONT_SRC})
 
+add_dependencies(wasm-common ascii-chat-template)
+
 # Ensure font generation happens before compiling wasm-common
 if(TARGET generate_fonts)
   add_dependencies(wasm-common generate_fonts)
@@ -517,6 +621,7 @@ add_executable(
   ${LIB_SRC_MIRROR_ONLY}
   ${WEB_SRC_FACE_FOLLOW})
 ascii_chat_add_face_detector(mirror-web)
+target_compile_features(mirror-web PRIVATE cxx_std_17)
 
 # Apply EMSCRIPTEN_BUILD and mode-specific define
 target_compile_definitions(mirror-web PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)
@@ -589,6 +694,7 @@ add_executable(
   ${LIB_SRC_CLIENT_NETWORK}
   ${WEB_SRC_FACE_FOLLOW})
 ascii_chat_add_face_detector(client-web)
+target_compile_features(client-web PRIVATE cxx_std_17)
 
 # Apply EMSCRIPTEN_BUILD and mode-specific define
 target_compile_definitions(client-web PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)
@@ -600,17 +706,6 @@ target_link_options(
   PRIVATE
     -pthread "-sPTHREAD_POOL_SIZE=Module['pthreadPoolSize']??4"
     -Wno-error=pthreads-mem-growth -sUSE_FREETYPE=1)
-
-if(EMSCRIPTEN AND EXISTS "${WEB_NODE_MODULES_DIR}/.bin/tsc")
-  foreach(_web_wasm_target IN ITEMS mirror-web client-web)
-    set_property(
-      TARGET ${_web_wasm_target}
-      PROPERTY
-        RULE_LAUNCH_LINK
-        "\"${CMAKE_COMMAND}\" -E env --modify \"PATH=path_list_prepend:${WEB_NODE_MODULES_DIR}/.bin\" --"
-    )
-  endforeach()
-endif()
 
 # Add library search paths if needed
 
@@ -632,9 +727,24 @@ target_link_libraries(
 # Apply sanitizers
 apply_sanitizers_to_target(client-web)
 
-# Embind is the JavaScript API. FS and the current heap view are retained for
-# key-file loading and detecting input arrays that alias growable WASM memory.
-set(EXPORTED_RUNTIME_METHODS_CSV "HEAPU8,FS")
+# Both site modules expose the same caption API. The caption worker can create
+# its own instance of either module without initializing video or networking.
+include(${_cmake_dir}/deps/Whisper.cmake)
+asciichat_add_bundled_whisper()
+foreach(_caption_target IN ITEMS mirror-web client-web)
+  target_sources(
+    ${_caption_target}
+    PRIVATE
+      ${CMAKE_CURRENT_SOURCE_DIR}/bindings/captions.c
+      ${LIB_ROOT}/audio/captions/agreement.c ${LIB_ROOT}/audio/captions/stream.c
+      ${LIB_ROOT}/audio/captions/whisper.c)
+  target_link_libraries(${_caption_target} PRIVATE whisper)
+endforeach()
+
+# Embind is the JavaScript API. The caption worker also uses the current heap
+# views and UTF-8 helpers to move model weights, PCM, and text across the
+# boundary.
+set(EXPORTED_RUNTIME_METHODS_CSV "HEAPU8,FS,HEAPF32,UTF8ToString,stringToUTF8")
 
 # Emscripten's threaded modules contain passive TLS initialization segments.
 # Pack their zero ranges into memory.fill operations rather than embedding
@@ -664,12 +774,12 @@ target_link_options(
     -sMODULARIZE=1
     -sEXPORT_ES6=1
     "-sEXPORT_NAME=MirrorModule"
-    "-sEXPORTED_FUNCTIONS=[]"
+    "-sEXPORTED_FUNCTIONS=['_malloc','_free']"
     "-sEXPORTED_RUNTIME_METHODS=${EXPORTED_RUNTIME_METHODS_CSV}"
     -sENVIRONMENT=web,worker
     -sALLOW_MEMORY_GROWTH=1
     -sINITIAL_MEMORY=32MB
-    -sMAXIMUM_MEMORY=128MB
+    -sMAXIMUM_MEMORY=1GB
     -sSTACK_SIZE=2097152
     -sUSE_WEBGL2=1
     -sFULL_ES2=1
@@ -691,12 +801,12 @@ target_link_options(
     -sMODULARIZE=1
     -sEXPORT_ES6=1
     "-sEXPORT_NAME=ClientModule"
-    "-sEXPORTED_FUNCTIONS=[]"
+    "-sEXPORTED_FUNCTIONS=['_malloc','_free']"
     "-sEXPORTED_RUNTIME_METHODS=${EXPORTED_RUNTIME_METHODS_CSV}"
     -sENVIRONMENT=web,worker
     -sALLOW_MEMORY_GROWTH=1
     -sINITIAL_MEMORY=32MB
-    -sMAXIMUM_MEMORY=256MB
+    -sMAXIMUM_MEMORY=1GB
     -sSTACK_SIZE=2097152
     -sUSE_WEBGL2=1
     -sFULL_ES2=1
@@ -708,6 +818,53 @@ target_link_options(
     --no-entry
     -Wno-js-compiler
     -Wno-pthreads-mem-growth)
+
+# Standalone browser key parser. Share the same C parser and error stack as the
+# client.
+add_executable(crypto-web ${CMAKE_CURRENT_SOURCE_DIR}/bindings/key_parser.cpp
+               ${LIB_ROOT}/network/browser/client.c ${LIB_SRC_CLIENT_CRYPTO})
+target_compile_features(crypto-web PRIVATE cxx_std_17)
+target_compile_definitions(crypto-web PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)
+target_compile_options(crypto-web PRIVATE -pthread -msimd128 -sUSE_FREETYPE=1)
+target_link_libraries(
+  crypto-web
+  PRIVATE
+    wasm-common
+    asciichat-icu
+    asciichat-utf8proc
+    asciichat-fftw-float
+    asciichat-libsodium
+    asciichat-pcre2
+    asciichat-opus
+    asciichat-rnnoise
+    asciichat-zstd
+    asciichat-vterm
+    ${ASCIICHAT_LIBPLATFORM_TARGET})
+target_link_options(
+  crypto-web
+  PRIVATE
+    -pthread
+    "-sPTHREAD_POOL_SIZE=0"
+    -sUSE_FREETYPE=1
+    -lembind
+    -sMODULARIZE=1
+    -sEXPORT_ES6=1
+    "-sEXPORT_NAME=CryptoModule"
+    "-sEXPORTED_FUNCTIONS=[]"
+    "-sEXPORTED_RUNTIME_METHODS=FS"
+    -sENVIRONMENT=web,worker
+    -sALLOW_MEMORY_GROWTH=1
+    -sINITIAL_MEMORY=32MB
+    -sMAXIMUM_MEMORY=128MB
+    -sSTACK_SIZE=2097152
+    -msimd128
+    -O3
+    ${ASCII_WEB_MEMORY_PACKING}
+    --no-entry
+    -Wno-js-compiler
+    -Wno-pthreads-mem-growth)
+set_target_properties(crypto-web PROPERTIES OUTPUT_NAME "crypto")
+apply_sanitizers_to_target(crypto-web)
 
 # Set output names to match target names
 set_target_properties(mirror-web PROPERTIES OUTPUT_NAME "mirror")
@@ -765,10 +922,11 @@ add_executable(
   ${CMAKE_CURRENT_SOURCE_DIR}/common/opts.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/bindings/frame.cpp
   ${WEB_SRC_MIRROR}
-  ${CMAKE_CURRENT_SOURCE_DIR}/renderer/renderer.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/../../web/packages/ascii-chat/native/renderer.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/bindings/terminal_renderer.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/bindings/test_pattern.cpp
   ${LIB_SRC_MIRROR_ONLY})
+target_compile_features(renderer-web PRIVATE cxx_std_17)
 target_compile_definitions(
   renderer-web
   PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)
@@ -818,6 +976,18 @@ target_link_options(
 set_target_properties(renderer-web PROPERTIES OUTPUT_NAME "renderer")
 apply_sanitizers_to_target(renderer-web)
 
+# All three --emit-tsd links use the same workspace TypeScript executable.
+if(EMSCRIPTEN)
+  foreach(_web_wasm_target IN ITEMS mirror-web client-web renderer-web)
+    set_property(
+      TARGET ${_web_wasm_target}
+      PROPERTY
+        RULE_LAUNCH_LINK
+        "\"${CMAKE_COMMAND}\" -E env --modify \"PATH=path_list_prepend:${WEB_NODE_MODULES_DIR}/.bin\" --"
+    )
+  endforeach()
+endif()
+
 target_sources(
   mirror-web
   PRIVATE
@@ -828,6 +998,19 @@ target_sources(
   PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/common/opts.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/bindings/frame.cpp)
+
+# Embind requires C++17 even when a dependency defaults to an older standard.
+foreach(
+  _wasm_binding_target
+  IN
+  ITEMS
+  wasm-common
+  mirror-web
+  client-web
+  renderer-web
+  crypto-web)
+  target_compile_features(${_wasm_binding_target} PRIVATE cxx_std_17)
+endforeach()
 
 # The platform implementation is a static library; link it explicitly into
 # each Emscripten entry point so its object files are retained by wasm-ld.
@@ -867,7 +1050,8 @@ if(EMSCRIPTEN AND CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     set(_recast_find "")
   endif()
 
-  set(_ascii_wasm_defer_targets wasm-common mirror-web client-web renderer-web)
+  set(_ascii_wasm_defer_targets wasm-common mirror-web client-web renderer-web
+      crypto-web)
   # Recast reads the compile database through host libclang. Expose the
   # Emscripten driver's builtin headers as well as its target sysroot.
   execute_process(

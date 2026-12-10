@@ -27,8 +27,8 @@ def G(id, title, group, scope, question, goal, outcome, diagnostic, chapters, re
 
 S = "src/common/session/"
 W = "web/web/src/"
-B = "web/packages/shared/src/"
-N = W + "network/"
+B = "web/packages/ascii-chat/src/"
+N = B + "network/"
 L = "lib/"
 GUIDES = [
     G(
@@ -52,7 +52,7 @@ GUIDES = [
                     "The binary registers server, client, mirror, discovery-service, and implicit discovery entry points. The selected entry point determines the rest of the lifecycle.",
                 ),
                 P(
-                    L + "options/core.c",
+                    L + "options/options.c",
                     "options_detect_mode",
                     "Resolve the invocation",
                     "Mode detection determines how positional arguments are interpreted. Configuration, environment values, explicit flags, and validation are resolved before the mode consumes settings.",
@@ -88,7 +88,7 @@ GUIDES = [
                     "session_display_create",
                     "Select an output target",
                     "Display owns terminal capabilities, dimensions, output policy, and optional render-file state.",
-                    L + "ui/controller.c",
+                    L + "tui/controller.c",
                 ),
             ),
             C(
@@ -158,11 +158,11 @@ GUIDES = [
                 "Cross into C",
                 "Browser scheduling calls exported C functions instead of entering a native blocking loop.",
                 P(
-                    B + "hooks/useMirrorRenderLoop.ts",
+                    B + "video/useMirrorRenderLoop.ts",
                     "useMirrorRenderLoop",
                     "Schedule conversion",
                     "The loop checks dimensions/readiness and obtains frames at browser media cadence.",
-                    B + "hooks/videoFrameClock.ts",
+                    B + "video/videoFrameClock.ts",
                 ),
                 P(
                     B + "wasm/mirror.ts",
@@ -184,14 +184,14 @@ GUIDES = [
                 "Present the result",
                 "ANSI is an intermediate representation, not the final browser image.",
                 P(
-                    B + "components/AsciiRenderer/useAsciiRendererHandle.ts",
+                    B + "react-renderer/useAsciiRendererHandle.ts",
                     "useAsciiRendererHandle",
                     "Feed shared UI state",
                     "The handle sends media, keys, and resize events through the C UI session before presenting tick output.",
                     "src/web/bindings/session_ui.cpp",
                 ),
                 P(
-                    B + "components/AsciiRenderer/useInitAsciiRenderer.ts",
+                    B + "react-renderer/useInitAsciiRenderer.ts",
                     "useInitAsciiRenderer",
                     "Create the terminal renderer",
                     "Font loading, renderer lifetime, resize handling, and canvas initialization belong to this hook.",
@@ -316,7 +316,7 @@ GUIDES = [
                     L + "ui/input.c",
                 ),
                 P(
-                    B + "components/AsciiRenderer/useAsciiRendererHandle.ts",
+                    B + "react-renderer/useAsciiRendererHandle.ts",
                     "useAsciiRendererHandle",
                     "Handle browser keys",
                     "The handle forwards keyboard, dimensions, logs, and media to the Embind UI session and applies returned host actions.",
@@ -334,24 +334,24 @@ GUIDES = [
                 "Shared nonblocking C state avoids independent React replicas of native screens.",
                 P(
                     "src/web/bindings/session_ui.cpp",
-                    "tick",
+                    None,
                     "Expose host-driven ticks",
                     "WASM exports forward time, input, loading, media, and resize into the shared session.",
                 ),
                 P(
-                    L + "ui/session.c",
+                    L + "tui/session.c",
                     "ui_session_tick",
                     "Advance screen state",
                     "Animation, dirty flags, help, loading, logs, and media determine the composed output.",
-                    L + "ui/session_help.c",
-                    L + "ui/session_splash.c",
+                    L + "tui/session_help.c",
+                    L + "tui/session_splash.c",
                 ),
                 P(
                     L + "ui/frame_buffer.c",
                     None,
                     "Compose screen cells",
                     "Shared frame buffers hold terminal output. Native controller composition also uses these rendering facilities.",
-                    L + "ui/controller.c",
+                    L + "tui/controller.c",
                 ),
             ),
             C(
@@ -363,10 +363,10 @@ GUIDES = [
                     None,
                     "Present natively",
                     "Display combines terminal capabilities, controller updates, and media output. Resizing changes upstream rendering dimensions.",
-                    L + "ui/terminal_screen.c",
+                    L + "tui/terminal_screen.c",
                 ),
                 P(
-                    B + "components/AsciiRenderer/useAsciiRendererHandle.ts",
+                    B + "react-renderer/useAsciiRendererHandle.ts",
                     "useAsciiRendererHandle",
                     "Present in a browser",
                     "C UI output feeds the terminal rasterizer, whose pixels are copied into the canvas.",
@@ -500,7 +500,7 @@ def make_guides():
         ("webrtc", "signal", 0): [L + "network/acip/send.c"],
         ("webrtc", "signal", 2): [N + "DiscoveryProtocol.ts"],
         ("security", "trust", 0): [L + "crypto/keys.c"],
-        ("security", "trust", 1): [L + "network/http_client.c"],
+        ("security", "trust", 1): [L + "network/http/client/client.c"],
         ("security", "trust", 2): [L + "crypto/handshake/common.c"],
         ("shared-grid", "compose", 0): [L + "video/rgba/image.c"],
         ("shared-grid", "compose", 2): [S + "host.c"],

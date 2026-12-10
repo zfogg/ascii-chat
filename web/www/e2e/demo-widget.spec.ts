@@ -4,8 +4,8 @@ import type {
   AsciiRendererBinding,
   MirrorFrameBinding,
   SessionUiBinding,
-} from "../../packages/shared/src/wasm/generated/mirror-bindings";
-import type { MirrorModule } from "../../packages/shared/src/wasm/mirror";
+} from "../../packages/ascii-chat/src/wasm/generated/mirror-bindings";
+import type { MirrorModule } from "../../packages/ascii-chat/src/wasm/mirror";
 declare global {
   interface Window {
     __demoProbe: {
@@ -64,7 +64,7 @@ test("demo playback ignores terminal shortcuts and never requests the splash", a
     .toBeGreaterThan(0);
   const moduleUrl = "/@fs/"
     + fileURLToPath(
-      new URL("../../packages/shared/src/wasm/mirror.ts", import.meta.url),
+      new URL("../../packages/ascii-chat/src/wasm/mirror.ts", import.meta.url),
     ).replaceAll("\\", "/");
   await page.evaluate(async (url) => {
     const m: MirrorModule = (await import(url)).getMirrorModule();

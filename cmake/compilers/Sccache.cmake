@@ -28,7 +28,7 @@ function(configure_worktree_sccache)
       "${CMAKE_COMMAND}" -E env --unset=SCCACHE_BASEDIRS
       --unset=CARGO_INCREMENTAL SCCACHE_DIRECT=false)
   set(_roots "${CMAKE_SOURCE_DIR}" "${CMAKE_BINARY_DIR}"
-      "${ASCIICHAT_DEPS_CACHE_ROOT}" "${ASCIICHAT_DEPS_CACHE_DIR}")
+      "${DEPENDENCY_CACHE_ROOT}" "${DEPENDENCY_CACHE_DIR}")
   list(FILTER _roots EXCLUDE REGEX "^$")
   foreach(_root IN LISTS _roots)
     file(REAL_PATH "${_root}" _real_root)

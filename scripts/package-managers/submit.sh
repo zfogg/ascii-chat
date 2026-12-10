@@ -88,8 +88,7 @@ RUNTIME_MAC_ARM64_SHA256="$(sha256sum "$WORK_DIR/ascii-chat-macos-arm64.tar.gz" 
 LIB_MAC_X64_SHA256="$(sha256sum "$WORK_DIR/libasciichat-macos-x64.tar.gz" | awk '{print tolower($1)}')"
 LIB_MAC_ARM64_SHA256="$(sha256sum "$WORK_DIR/libasciichat-macos-arm64.tar.gz" | awk '{print tolower($1)}')"
 
-description='ascii-chat turns your terminal into a tiny enchanted video-chat room: webcams, microphones, multi-person rooms, local and online media, colorful ASCII/glyph/braille rendering, encrypted communication, snapshots, discovery, and modern network transports.'
-display_title='ascii-chat - Video chat in your terminal'
+source "$(dirname "${BASH_SOURCE[0]}")/../../deploy/package-managers/brand.sh"
 TEMPLATE_ROOT="${TEMPLATE_ROOT:-deploy/package-managers}"
 
 command -v gomplate >/dev/null || {
@@ -100,7 +99,7 @@ export VERSION REPOSITORY MSI_URL RUNTIME_X64_URL RUNTIME_ARM64_URL LIB_X64_URL 
 export RUNTIME_MAC_X64_URL RUNTIME_MAC_ARM64_URL LIB_MAC_X64_URL LIB_MAC_ARM64_URL
 export MSI_SHA256 RUNTIME_X64_SHA256 RUNTIME_ARM64_SHA256 LIB_X64_SHA256 LIB_ARM64_SHA256
 export RUNTIME_MAC_X64_SHA256 RUNTIME_MAC_ARM64_SHA256 LIB_MAC_X64_SHA256 LIB_MAC_ARM64_SHA256
-export DESCRIPTION="$description" DISPLAY_TITLE="$display_title"
+export DISPLAY_TITLE="$display_title"
 
 render_template() {
 	local template="$1" output="$2"

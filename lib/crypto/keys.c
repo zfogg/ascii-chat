@@ -248,15 +248,89 @@ asciichat_error_t parse_public_key(const char *input, public_key_t *key_out) {
   return SET_ERRNO(ERROR_CRYPTO_KEY, "Unsupported key format: %s", input);
 }
 
-asciichat_error_t parse_private_key(const char *key_path,
-                                    private_key_t *key_out) {
-  if (!key_path || !key_out) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Invalid parameters for private key parsing");
-  }
+static const char *private_key_text(const char *source) {
+  return source + strspn(source, " \t\r\n");
+}
 
-  // Clear output structure
-  memset(key_out, 0, sizeof(private_key_t));
+bool private_key_is_inline(const char *source) {
+  return source && strncmp(private_key_text(source), "-----BEGIN ",
+                           sizeof("-----BEGIN ") - 1) == 0;
+}
+
+static bool openpgp_private_key_is_armored(const char *text) {
+  return strncmp(text, "-----BEGIN PGP PRIVATE KEY",
+                 sizeof("-----BEGIN PGP PRIVATE KEY") - 1) == 0 ||
+         strncmp(text, "-----BEGIN PGP SECRET KEY",
+                 sizeof("-----BEGIN PGP SECRET KEY") - 1) == 0;
+}
+
+static asciichat_error_t parse_openpgp_private_key(const void *data,
+                                                   size_t size, bool armored,
+                                                   bool validate_only,
+                                                   private_key_t *key) {
+  if (validate_only)
+    return openpgp_validate_seckey(data, size, armored);
+  uint8_t seed[ED25519_SEED_SIZE] = {0};
+  defer(sodium_memzero(seed, sizeof(seed)));
+  asciichat_error_t result =
+      armored ? openpgp_parse_armored_seckey(data, key->public_key, seed)
+              : openpgp_parse_binary_seckey(data, size, key->public_key, seed);
+  if (result != ASCIICHAT_OK)
+    return result;
+  key->type = KEY_TYPE_ED25519;
+  memcpy(key->key.ed25519, seed, sizeof(seed));
+  memcpy(key->key.ed25519 + ED25519_SEED_SIZE, key->public_key,
+         ED25519_PUBLIC_KEY_SIZE);
+  safe_snprintf(key->key_comment, sizeof(key->key_comment),
+                "OpenPGP Ed25519 key");
+  return ASCIICHAT_OK;
+}
+
+static asciichat_error_t load_openpgp_private_key(const char *path,
+                                                  bool armored,
+                                                  bool validate_only,
+                                                  private_key_t *key) {
+  asciichat_error_t result = validate_ssh_key_file(path);
+  if (result != ASCIICHAT_OK)
+    return result;
+  FILE *file = platform_fopen("file_stream", path, "rb");
+  if (!file)
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot open OpenPGP private key file");
+  defer(SAFE_FCLOSE(file));
+  if (fseek(file, 0, SEEK_END) != 0)
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot seek OpenPGP private key file");
+  const long file_size = ftell(file);
+  if (file_size <= 0 || file_size > 1024 * 1024 ||
+      fseek(file, 0, SEEK_SET) != 0)
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid OpenPGP private key file size");
+  const size_t size = (size_t)file_size;
+  SAFE_MALLOC_DEFER_FREE(data, size + 1, char *);
+  defer(sodium_memzero(data, size + 1));
+  if (fread(data, 1, size, file) != size)
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot read OpenPGP private key file");
+  data[size] = '\0';
+  return parse_openpgp_private_key(data, size, armored, validate_only, key);
+}
+
+static asciichat_error_t parse_private_key_impl(const char *key_path,
+                                                private_key_t *key_out,
+                                                bool validate_only) {
+  if (!key_path || !*key_path || !key_out)
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Missing private key input or output");
+  memset(key_out, 0, sizeof(*key_out));
+
+  if (private_key_is_inline(key_path)) {
+    const char *text = private_key_text(key_path);
+    if (openpgp_private_key_is_armored(text))
+      return parse_openpgp_private_key(text, strlen(text), true, validate_only,
+                                       key_out);
+    if (strncmp(text, "-----BEGIN OPENSSH PRIVATE KEY-----",
+                sizeof("-----BEGIN OPENSSH PRIVATE KEY-----") - 1) == 0)
+      return validate_only ? validate_ssh_private_key(text)
+                           : parse_ssh_private_key(text, key_out);
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Unsupported inline private key format");
+  }
 
   // Check for GPG key format: "gpg:KEYID" where KEYID is 8, 16, or 40 hex chars
   // - 8 chars: short key ID (last 8 chars of fingerprint)
@@ -325,159 +399,43 @@ asciichat_error_t parse_private_key(const char *key_path,
     return ASCIICHAT_OK;
   }
 
-  // Try to load file and detect format
   char *normalized_path = NULL;
   defer(SAFE_FREE(normalized_path));
-  asciichat_error_t path_result = path_validate_user_path(
+  asciichat_error_t result = path_validate_user_path(
       key_path, PATH_ROLE_KEY_PRIVATE, &normalized_path);
-  if (path_result != ASCIICHAT_OK) {
-    return path_result;
-  }
-
-  // Read file content to detect format
-  FILE *f = platform_fopen("file_stream", normalized_path, "rb");
-  if (!f) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to open private key file: %s",
-                     key_path);
-  }
-
-  // Read first 50 bytes to detect format
+  if (result != ASCIICHAT_OK)
+    return result;
+  FILE *file = platform_fopen("file_stream", normalized_path, "rb");
+  if (!file)
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Cannot open identity key file for reading");
   char header[CRYPTO_KEYS_HEADER_BUFFER_SIZE];
-  size_t bytes_read = fread(header, 1, sizeof(header) - 1, f);
-  header[bytes_read] = '\0';
-  fclose(f);
+  const size_t size = fread(header, 1, sizeof(header) - 1, file);
+  SAFE_FCLOSE(file);
+  header[size] = '\0';
 
-  log_debug("Read %zu bytes from %s", bytes_read, key_path);
-
-  // Check for PGP armored secret key format
-  if (strstr(header, "-----BEGIN PGP PRIVATE KEY") != NULL ||
-      strstr(header, "-----BEGIN PGP SECRET KEY") != NULL) {
-    log_debug("Detected PGP armored secret key format in %s", key_path);
-    // Load entire file for OpenPGP parsing
-    f = platform_fopen("file_stream", normalized_path, "rb");
-    if (!f) {
-      return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to open GPG key file: %s",
-                       key_path);
-    }
-
-    // Get file size
-    fseek(f, 0, SEEK_END);
-    long file_size = ftell(f);
-    fseek(f, 0, SEEK_SET);
-
-    if (file_size <= 0 || file_size > 1024 * 1024) { // Sanity check: max 1MB
-      fclose(f);
-
-      return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid GPG key file size: %ld bytes",
-                       file_size);
-    }
-
-    SAFE_MALLOC_DEFER_FREE(file_content, (size_t)file_size + 1, char *);
-    size_t content_read = fread(file_content, 1, (size_t)file_size, f);
-    file_content[content_read] = '\0';
-    fclose(f);
-    if (content_read != (size_t)file_size) {
-      sodium_memzero(file_content, content_read);
-      return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "Failed to read armored OpenPGP key file: %s", key_path);
-    }
-
-    // Parse OpenPGP armored secret key
-    uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE];
-    uint8_t ed25519_sk[ED25519_SEED_SIZE];
-    asciichat_error_t openpgp_result =
-        openpgp_parse_armored_seckey(file_content, ed25519_pk, ed25519_sk);
-    sodium_memzero(file_content, content_read);
-
-    if (openpgp_result != ASCIICHAT_OK) {
-      sodium_memzero(ed25519_sk, sizeof(ed25519_sk));
-      return openpgp_result;
-    }
-
-    // Populate private_key_t structure
-    key_out->type = KEY_TYPE_ED25519;
-    key_out->use_gpg_agent = false;
-    key_out->use_ssh_agent = false;
-
-    // Store keypair in Ed25519 format (64 bytes: 32-byte seed + 32-byte public
-    // key) libsodium expects the seed in first 32 bytes and public key in
-    // second 32 bytes
-    memcpy(key_out->key.ed25519, ed25519_sk,
-           ED25519_SEED_SIZE); // Secret key (seed)
-    memcpy(key_out->key.ed25519 + ED25519_SEED_SIZE, ed25519_pk,
-           ED25519_PUBLIC_KEY_SIZE); // Public key
-    memcpy(key_out->public_key, ed25519_pk,
-           ED25519_PUBLIC_KEY_SIZE); // Also store in public_key field
-
-    // Store comment
-    safe_snprintf(key_out->key_comment, sizeof(key_out->key_comment),
-                  "GPG Ed25519 key from %s", key_path);
-
-    sodium_memzero(ed25519_sk, sizeof(ed25519_sk));
-    log_debug("Loaded armored OpenPGP Ed25519 key from %s", key_path);
-    return ASCIICHAT_OK;
-  }
-
-  uint8_t first_packet = bytes_read > 0 ? (uint8_t)header[0] : 0;
-  unsigned int first_packet_tag =
+  const bool armored = openpgp_private_key_is_armored(private_key_text(header));
+  const uint8_t first_packet = (uint8_t)header[0];
+  const unsigned int tag =
       (first_packet & 0x80u)
           ? ((first_packet & 0x40u) ? (first_packet & 0x3fu)
                                     : ((first_packet >> 2) & 0x0fu))
           : 0u;
-  if (bytes_read > 0 && first_packet_tag == 5u) {
-    f = platform_fopen("file_stream", normalized_path, "rb");
-    if (!f) {
-      return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "Failed to open binary OpenPGP key file: %s", key_path);
-    }
-    if (fseek(f, 0, SEEK_END) != 0) {
-      (void)fclose(f);
+  if (armored || tag == 5u)
+    return load_openpgp_private_key(normalized_path, armored, validate_only,
+                                    key_out);
+  return validate_only ? validate_ssh_private_key(normalized_path)
+                       : parse_ssh_private_key(normalized_path, key_out);
+}
 
-      return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "Failed to seek binary OpenPGP key file: %s", key_path);
-    }
-    long file_size = ftell(f);
-    if (file_size <= 0 || file_size > 1024 * 1024 ||
-        fseek(f, 0, SEEK_SET) != 0) {
-      (void)fclose(f);
+asciichat_error_t parse_private_key(const char *source, private_key_t *key) {
+  return parse_private_key_impl(source, key, false);
+}
 
-      return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "Invalid binary OpenPGP key file size: %ld bytes",
-                       file_size);
-    }
-    SAFE_MALLOC_DEFER_FREE(file_content, (size_t)file_size, uint8_t *);
-    size_t content_read = fread(file_content, 1, (size_t)file_size, f);
-    (void)fclose(f);
-    if (content_read != (size_t)file_size) {
-      return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "Failed to read binary OpenPGP key file: %s", key_path);
-    }
-
-    uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE];
-    uint8_t ed25519_sk[ED25519_SEED_SIZE];
-    asciichat_error_t openpgp_result = openpgp_parse_binary_seckey(
-        file_content, content_read, ed25519_pk, ed25519_sk);
-    sodium_memzero(file_content, content_read);
-
-    if (openpgp_result != ASCIICHAT_OK)
-      return openpgp_result;
-
-    key_out->type = KEY_TYPE_ED25519;
-    key_out->use_gpg_agent = false;
-    key_out->use_ssh_agent = false;
-    memcpy(key_out->key.ed25519, ed25519_sk, ED25519_SEED_SIZE);
-    memcpy(key_out->key.ed25519 + ED25519_SEED_SIZE, ed25519_pk,
-           ED25519_PUBLIC_KEY_SIZE);
-    memcpy(key_out->public_key, ed25519_pk, ED25519_PUBLIC_KEY_SIZE);
-    safe_snprintf(key_out->key_comment, sizeof(key_out->key_comment),
-                  "GPG Ed25519 key from %s", key_path);
-    sodium_memzero(ed25519_sk, sizeof(ed25519_sk));
-    return ASCIICHAT_OK;
-  }
-
-  // Fall back to SSH private key parsing
-  asciichat_error_t result = parse_ssh_private_key(normalized_path, key_out);
-
+asciichat_error_t validate_private_key_input(const char *source) {
+  private_key_t key = {0};
+  asciichat_error_t result = parse_private_key_impl(source, &key, true);
+  sodium_memzero(&key, sizeof(key));
   return result;
 }
 

@@ -589,7 +589,7 @@ Signal and compression errors.
 .\" MANUAL-START: SECURITY
 .SH SECURITY
 .B ascii-chat
-implements end-to-end encryption by default using libsodium (the same cryptographic library used by Signal, WireGuard, and Zcash). All video and audio data is encrypted after the handshake using \fBXSalsa20-Poly1305\fR AEAD encryption. Session establishment uses \fBX25519\fR elliptic curve Diffie-Hellman for key exchange and \fBEd25519\fR for optional identity verification. Encryption cannot be disabled in production builds (use \fB\-\-no\-encrypt\fR only for trusted local testing).
+implements end-to-end encryption by default using libsodium (the same cryptographic library used by Signal, WireGuard, and Zcash). All video and audio data is encrypted after the handshake using \fBXChaCha20-Poly1305\fR AEAD encryption. ACIP version 3 authenticates the visible ACIP and record headers as associated data. It rejects ACIP version 2 peers and peers without the current record cipher before key exchange. Session establishment uses \fBX25519\fR elliptic curve Diffie-Hellman for key exchange and \fBEd25519\fR for optional identity verification. Encryption cannot be disabled in production builds (use \fB\-\-no\-encrypt\fR only for trusted local testing).
 .PP
 Unlike HTTPS, ascii-chat has no global certificate authority to bootstrap trust.
 This creates a fundamental design choice: you get \fIprivacy\fR (encryption
@@ -670,7 +670,7 @@ Skip authentication even if keys are provided
 In short: \\fBwss://\\fR is TLS-encrypted by default, and ascii-chat's application encryption is optional. Authentication still works if you want it, regardless of the transport layer.
 .PP
 .SS "Session Rekeying and Forward Secrecy"
-All session keys are rotated automatically after 1 hour or 1 million packets (whichever comes first) to limit exposure from key compromise. The rekey protocol is transparent: both sides generate new ephemeral keys, perform a new DH exchange, and atomically switch to new session keys without interruption. Old keys are securely wiped using \fCsodium_memzero()\fR. Nonces are constructed as \fCsession_id || counter\fR (16-byte random session ID + 8-byte monotonic packet counter), preventing both within-session and cross-session replay attacks. Nonce counter exhaustion (astronomically unlikely at 60 FPS for 9+ years) triggers automatic rekeying.
+All session keys are rotated automatically after 1 hour or 1 million packets (whichever comes first) to limit exposure from key compromise. The rekey protocol is transparent: both sides generate new ephemeral keys, perform a new DH exchange, and atomically switch to new session keys without interruption. Old keys are securely wiped using \fCsodium_memzero()\fR. A nonce starts with a 16-byte random prefix, refreshed at rekey, followed by an 8-byte counter. This avoids nonce reuse. Receivers reject replayed records using authenticated sequence numbers and a replay window for media datagrams.
 .PP
 .SS "SSH Agent and GPG Agent Integration"
 For Ed25519 SSH keys with passphrases, ascii-chat uses
@@ -687,6 +687,33 @@ and
 for configuration details.
 .PP
 .\" MANUAL-END: SECURITY
+
+.\" MANUAL-START: DISCOVERY DATABASE
+.SH DISCOVERY DATABASE
+Persistent discovery-service databases use authenticated XChaCha20-Poly1305.
+Use a protected UTF-8 password file with
+.B --database-password-file
+or set
+.B ASCII_CHAT_DATABASE_PASSWORD_FILE
+to its path. A trailing LF or CRLF is allowed. Literal passwords supplied with
+.B --database-password
+may appear in process listings or shell history.
+.PP
+Use 12 to 256 Unicode code points from at least three classes: uppercase
+letters, lowercase letters, decimal digits, and punctuation or symbols.
+Passwords made only of digits and symbols require four distinct digits and four
+distinct punctuation characters or symbols. Whitespace, controls, NUL and
+malformed UTF-8 are rejected. The service does not normalize passwords.
+.PP
+Stop all database readers and writers before migrating a plaintext or legacy
+ChaCha20 database. Run discovery-service with its database path, the protected
+password file and
+.BR --database-migrate .
+For a legacy encrypted database, use its existing password. The command
+retains a recovery copy in the sibling .migration directory.
+Keep the password separately from database backups. At-rest encryption does
+not protect unlocked process memory or earlier plaintext copies.
+.\" MANUAL-END: DISCOVERY DATABASE
 
 .\" MERGE-START: ENVIRONMENT
 .\" MANUAL-START: ENVIRONMENT
@@ -829,7 +856,7 @@ Report bugs at: https://github.com/zfogg/ascii-chat/issues
 .
 .\" MANUAL-START: AUTHOR
 .SH AUTHOR
-Zachary Fogg <me@zfo.gg>
+@PROJECT_MAINTAINER@
 .\" MANUAL-END: AUTHOR
 
 .\" MANUAL-START: SEE ALSO

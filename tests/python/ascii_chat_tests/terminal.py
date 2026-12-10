@@ -281,29 +281,22 @@ class TitleTerminal(Terminal):
         raise AssertionError(f"Expected {expected!r}; observed {self.titles!r}")
 
 
-def capture(term, directory, name):
+def capture(term, directory, name, *, trim_blank_rows=False):
     directory.mkdir(parents=True, exist_ok=True)
-    (directory / f"{name}.txt").write_text(
-        "\n".join(term.screen.display), encoding="utf-8"
-    )
+    lines = term.screen.display
+    if trim_blank_rows:
+        while lines and not lines[-1].strip():
+            lines.pop()
+    (directory / f"{name}.txt").write_text("\n".join(lines), encoding="utf-8")
     (directory / f"{name}.ansi").write_text("".join(term.raw), encoding="utf-8")
-    from PIL import Image, ImageDraw, ImageFont
+    from PIL import Image, ImageDraw
 
-    fonts = [
-        Path("C:/Windows/Fonts/consola.ttf"),
-        Path("/System/Library/Fonts/Menlo.ttc"),
-        Path("/usr/share/fonts/TTF/DejaVuSansMono.ttf"),
-        Path("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"),
-    ]
-    font_path = next((p for p in fonts if p.exists()), None)
-    if font_path is None:
-        raise RuntimeError("Install a monospace font to capture terminal screenshots")
-    font = ImageFont.truetype(str(font_path), 16)
+    font = load_terminal_font(16)
     cell_width = max(1, round(font.getlength("M")))
     line_height = 21
     image = Image.new(
         "RGB",
-        (term.screen.columns * cell_width + 24, term.screen.lines * line_height + 24),
+        (term.screen.columns * cell_width + 24, len(lines) * line_height + 24),
         "#10151c",
     )
     draw = ImageDraw.Draw(image)
@@ -324,15 +317,24 @@ def capture(term, directory, name):
             f"#{value}" if isinstance(value, str) and len(value) == 6 else fallback,
         )
 
-    for row, text in enumerate(term.screen.display):
-        for col, character in enumerate(text):
+    for row in range(len(lines)):
+        y = 12 + row * line_height
+        for col in range(term.screen.columns):
             cell = term.screen.buffer[row][col]
-            fg, bg = color(cell.fg, "#e1e8ed"), color(cell.bg, "#10151c")
-            if cell.reverse:
-                fg, bg = bg, fg
-            x, y = 12 + col * cell_width, 12 + row * line_height
+            bg = (
+                color(cell.fg, "#e1e8ed") if cell.reverse else color(cell.bg, "#10151c")
+            )
+            x = 12 + col * cell_width
             draw.rectangle((x, y, x + cell_width - 1, y + line_height - 1), fill=bg)
-            draw.text((x, y), character, font=font, fill=fg)
+        for col in range(term.screen.columns):
+            cell = term.screen.buffer[row][col]
+            if cell.data.strip():
+                fg = (
+                    color(cell.bg, "#10151c")
+                    if cell.reverse
+                    else color(cell.fg, "#e1e8ed")
+                )
+                draw.text((12 + col * cell_width, y), cell.data, font=font, fill=fg)
     image.save(directory / f"{name}.png")
 
 

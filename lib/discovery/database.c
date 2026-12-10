@@ -32,6 +32,7 @@
 // SQL Query Constants (Defined Once - Compile-time string concatenation)
 // ============================================================================
 
+#include "database_crypto.h"
 #include "queries.h"
 
 /** Generate a random RFC 4122 version 4 UUID. */
@@ -193,7 +194,18 @@ static void load_session_participants(sqlite3 *db, session_entry_t *session) {
 // Database Lifecycle
 // ============================================================================
 
-asciichat_error_t database_init(const char *db_path, sqlite3 **db) {
+static int read_wal_mode(void *context, int columns, char **values,
+                         char **names) {
+  (void)names;
+  if (columns == 1 && values[0] && strcmp(values[0], "wal") == 0)
+    *(bool *)context = true;
+  return 0;
+}
+
+asciichat_error_t
+discovery_database_init(const char *db_path, const char *password,
+                        size_t password_size, sqlite3 **db,
+                        discovery_database_open_fn open_database) {
   ASCII_OTEL_SCOPE(DATABASE_INIT);
   if (!db_path || !db) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "db_path or db is NULL");
@@ -201,18 +213,17 @@ asciichat_error_t database_init(const char *db_path, sqlite3 **db) {
 
   log_info("Opening database: %s", db_path);
 
-  // Signaling workers share this connection; macOS SQLite defaults to
-  // multi-thread mode.
-  int rc = sqlite3_open_v2(
-      db_path, db,
-      SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX, NULL);
+  int rc = open_database(db_path, password, password_size, db);
   if (rc != SQLITE_OK) {
     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
-    const char *err = sqlite3_errmsg(*db);
     sqlite3_close(*db);
     *db = NULL;
-    return SET_ERRNO(ERROR_CONFIG, "Failed to open database: %s", err);
+    return SET_ERRNO(
+        ERROR_CONFIG,
+        "Failed to open discovery database (SQLite status %d). Check the "
+        "password, file integrity and whether plaintext migration is needed",
+        rc);
   }
 
   const gotel_query_catalog_t query_catalog = {
@@ -220,8 +231,20 @@ asciichat_error_t database_init(const char *db_path, sqlite3 **db) {
   ascii_otel_sqlite_catalog(*db, &query_catalog);
   // Enable Write-Ahead Logging for concurrent reads
   char *err_msg = NULL;
-  rc = sqlite3_exec(*db, database_queries[DATABASE_QUERY_EnableWAL].sql, NULL,
-                    NULL, &err_msg);
+  bool wal_enabled = false;
+  rc = sqlite3_exec(*db, database_queries[DATABASE_QUERY_EnableWAL].sql,
+                    read_wal_mode, &wal_enabled, &err_msg);
+  if (password && (rc != SQLITE_OK || !wal_enabled)) {
+    if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
+      ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
+    sqlite3_free(err_msg);
+    sqlite3_close(*db);
+    *db = NULL;
+    return SET_ERRNO(
+        ERROR_CONFIG,
+        "Cannot enable WAL for encrypted discovery database (SQLite status %d)",
+        rc);
+  }
   if (rc != SQLITE_OK) {
     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
@@ -341,6 +364,20 @@ asciichat_error_t database_init(const char *db_path, sqlite3 **db) {
   log_info(
       "Database initialized successfully (SQLite as single source of truth)");
   return ASCIICHAT_OK;
+}
+
+static int open_plaintext(const char *path, const char *password, size_t size,
+                          sqlite3 **db) {
+  (void)password;
+  (void)size;
+  // Signaling workers share this connection.
+  return sqlite3_open_v2(
+      path, db,
+      SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX, NULL);
+}
+
+asciichat_error_t database_init(const char *db_path, sqlite3 **db) {
+  return discovery_database_init(db_path, NULL, 0, db, open_plaintext);
 }
 
 void database_close(sqlite3 *db) {

@@ -545,6 +545,9 @@ asciichat_error_t acds_handshake_receive(crypto_handshake_context_t *ctx,
   if (!ctx || !transport || (!payload && length))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid handshake packet");
   switch (type) {
+  case PACKET_TYPE_ERROR_MESSAGE:
+  case PACKET_TYPE_ACIP_ERROR:
+    return network_error_decode(type, payload, length);
   case PACKET_TYPE_CRYPTO_PARAMETERS:
     if (ctx->state != CRYPTO_HANDSHAKE_INIT ||
         length != sizeof(crypto_parameters_packet_t))

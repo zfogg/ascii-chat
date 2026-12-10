@@ -1,7 +1,7 @@
 import { cameraConstraints, microphoneConstraints } from "@ascii-chat/shared/devices/mediaDevicePreferences";
-import { useTestPattern } from "@ascii-chat/shared/hooks";
+import { cameraAcquisitionFps, preferCameraMaximum } from "ascii-chat/capture/cameraRate";
+import { useTestPattern } from "ascii-chat/video";
 import { type MutableRefObject, type RefObject, useCallback, useEffect, useRef, useState } from "react";
-import { cameraAcquisitionFps, preferCameraMaximum } from "../../../packages/shared/src/capture/cameraRate";
 import type { BinarySettingsConfig } from "../components";
 import { acquireMediaStream } from "../utils/acquireMediaStream";
 import {

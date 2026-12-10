@@ -132,14 +132,12 @@ discovery_session_create(const discovery_config_t *config) {
   const options_t *opts = options_get();
   bool explicit_identity = opts && opts->encrypt_key[0];
   char identity_path[DISCOVERY_SESSION_IDENTITY_PATH_BUFFER_SIZE];
-  asciichat_error_t id_result;
-  if (explicit_identity) {
-    SAFE_STRNCPY(identity_path, opts->encrypt_key, sizeof(identity_path));
-    id_result = ASCIICHAT_OK;
-  } else {
-    id_result =
-        acds_identity_default_path(identity_path, sizeof(identity_path));
-  }
+  const char *identity_source =
+      explicit_identity ? opts->encrypt_key : identity_path;
+  asciichat_error_t id_result =
+      explicit_identity
+          ? ASCIICHAT_OK
+          : acds_identity_default_path(identity_path, sizeof(identity_path));
   if (id_result == ASCIICHAT_OK) {
     asciichat_errno_scope_t load_scope = {0};
     bool suppressed = false;
@@ -151,7 +149,7 @@ discovery_session_create(const discovery_config_t *config) {
         platform_access(identity_path, PLATFORM_ACCESS_EXISTS) != 0)
       id_result = ERROR_CONFIG;
     else
-      id_result = acds_identity_load(identity_path, session->identity_pubkey,
+      id_result = acds_identity_load(identity_source, session->identity_pubkey,
                                      session->identity_seckey);
     if (!explicit_identity) {
       errno_notifications_suppress(suppressed);
@@ -205,8 +203,7 @@ discovery_session_create(const discovery_config_t *config) {
         log_info("Loaded identity key #%zu with fingerprint: %.16s...", i + 1,
                  fingerprint);
       } else {
-        log_warn("Failed to load identity key #%zu from %s", i + 1,
-                 opts->identity_keys[i]);
+        log_warn("Failed to load identity key #%zu", i + 1);
       }
     }
     if (session->num_identity_keys != opts->num_identity_keys) {
@@ -960,7 +957,8 @@ discovery_on_transport_ready(acip_transport_t *transport,
  * These arrays must persist for the lifetime of the peer manager.
  */
 static asciichat_error_t
-initialize_webrtc_peer_manager(discovery_session_t *session) {
+initialize_webrtc_peer_manager(discovery_session_t *session,
+                               bool initial_role) {
   if (!session) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "session is NULL");
   }
@@ -1097,9 +1095,10 @@ initialize_webrtc_peer_manager(discovery_session_t *session) {
   // session has not set is_host yet when this runs, but its initiator will
   // become the host during NAT negotiation. Treat that initiator as the
   // responder now so it does not generate a competing offer for a browser.
-  webrtc_peer_role_t role = (session->is_host || session->is_initiator)
-                                ? WEBRTC_ROLE_CREATOR
-                                : WEBRTC_ROLE_JOINER;
+  webrtc_peer_role_t role =
+      (session->is_host || (initial_role && session->is_initiator))
+          ? WEBRTC_ROLE_CREATOR
+          : WEBRTC_ROLE_JOINER;
 
   log_info("Initializing WebRTC peer manager (role=%s, stun_count=%zu, "
            "turn_count=%zu)",
@@ -1366,15 +1365,19 @@ discovery_session_apply_handoff(discovery_session_t *session) {
     session_participant_destroy(session->participant_ctx);
     session->participant_ctx = NULL;
   }
-  if (session->peer_manager) {
-    webrtc_peer_manager_destroy(session->peer_manager);
-    session->peer_manager = NULL;
-  }
   session->is_host =
       !memcmp(session->host_id, session->participant_id, SESSION_ID_SIZE);
   if (!session->is_host && session->host_ctx) {
-    session_host_destroy(session->host_ctx);
+    // Host network workers borrow peer-manager transports. Stop and join
+    // them before releasing the connections that back those transports.
+    asciichat_error_t result = session_host_destroy(session->host_ctx);
+    if (result != ASCIICHAT_OK)
+      return result;
     session->host_ctx = NULL;
+  }
+  if (session->peer_manager) {
+    webrtc_peer_manager_destroy(session->peer_manager);
+    session->peer_manager = NULL;
   }
   session->webrtc_transport_ready = false;
   session->webrtc_connection_initiated = false;
@@ -1385,7 +1388,7 @@ discovery_session_apply_handoff(discovery_session_t *session) {
   session->liveness.last_ping_sent_ms = session_get_current_time_ms();
   atomic_store_u64(&session->liveness.last_pong_received_ms, 0);
   if (session->session_type == SESSION_TYPE_WEBRTC) {
-    asciichat_error_t result = initialize_webrtc_peer_manager(session);
+    asciichat_error_t result = initialize_webrtc_peer_manager(session, false);
     if (result != ASCIICHAT_OK)
       return result;
   }
@@ -1667,7 +1670,8 @@ static asciichat_error_t join_session(discovery_session_t *session) {
              session->turn_username);
 
     // Initialize WebRTC peer manager for WebRTC sessions (NEW)
-    asciichat_error_t webrtc_result = initialize_webrtc_peer_manager(session);
+    asciichat_error_t webrtc_result =
+        initialize_webrtc_peer_manager(session, true);
     if (webrtc_result != ASCIICHAT_OK) {
       log_error("Failed to initialize WebRTC peer manager: %d", webrtc_result);
       buffer_release(alloc_buffer);
@@ -2157,7 +2161,7 @@ discovery_session_retry_webrtc(discovery_session_t *session, int timeout_ms) {
 
   webrtc_peer_manager_destroy(session->peer_manager);
   session->peer_manager = NULL;
-  asciichat_error_t result = initialize_webrtc_peer_manager(session);
+  asciichat_error_t result = initialize_webrtc_peer_manager(session, false);
   if (result != ASCIICHAT_OK) {
     log_error("Failed to re-initialize WebRTC for retry: %d", result);
     set_error(session, result, "Failed to re-initialize WebRTC for retry");

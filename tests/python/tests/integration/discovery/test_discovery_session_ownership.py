@@ -70,6 +70,8 @@ def discovery_host(binary, tmp_path):
                 str(acds_port),
                 "--websocket-port",
                 str(websocket_port),
+                "--database-password",
+                "FixtureOnly!7ChaCha",
                 "--database",
                 str(tmp_path / "acds.db"),
                 "--status-screen=false",

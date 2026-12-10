@@ -17,6 +17,8 @@
 #define TUI_MEDIA_SNAPSHOT_CAPACITY 8
 #define TUI_LAYER_CAPACITY 3
 
+#include <ascii-chat/app_callbacks.h>
+#include <ascii-chat/brand.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/shutdown.h>
 #include <ascii-chat/debug/named.h>
@@ -135,6 +137,7 @@ static uint64_t g_render_started;
 static uint64_t g_render_completed;
 static platform_thread_t g_thread;
 static atomic_t g_presentation_stop_requested = {0};
+static atomic_t g_shutdown_output_blocked = {0};
 static _Atomic bool g_sync_finishing;
 static _Atomic bool g_sync_rendering;
 static _Thread_local bool g_owner;
@@ -183,7 +186,6 @@ static atomic_t g_volume_until = {0};
  * live. */
 static bool g_terminal_screen_active;
 static int g_terminal_screen_fd = -1;
-static _Thread_local bool g_render_volume;
 static _Thread_local bool g_volume_caps_valid;
 static _Thread_local terminal_capabilities_t g_volume_caps;
 static _Thread_local terminal_color_mode_t g_volume_color_mode;
@@ -407,15 +409,13 @@ void ui_controller_set_effective_fps(unsigned int fps) {
 static atomic_t g_blocked = {0};
 static atomic_t g_live = {0};
 static _Thread_local bool g_help_sync_open;
-static _Thread_local bool g_stats_media, g_stats_failed,
-    g_media_overlay_written;
+static _Thread_local bool g_stats_media, g_stats_failed;
 static _Thread_local uint64_t g_stats_write_ns, g_stats_writes,
     g_stats_max_chunk_ns, g_stats_chunks;
 static void stats_media_begin(bool media) {
   g_stats_media = media;
   g_stats_failed = false;
   g_stats_write_ns = g_stats_writes = g_stats_max_chunk_ns = g_stats_chunks = 0;
-  g_media_overlay_written = false;
   g_probe_frame = false;
   g_probe_requested_ns = 0;
 }
@@ -674,21 +674,6 @@ asciichat_error_t ui_controller_write(int fd, const char *data, size_t len) {
       sync_started_ns = time_get_ns();
     }
   }
-  // When help covers media, keep the FPS overlay inside the same synchronized
-  // update as the menu and backdrop. Writing it afterward causes a visible
-  // one-frame gap while the terminal presents the help screen.
-  bool include_media_overlay = g_stats_media || help_media_overlay;
-  if (started && include_media_overlay && GET_OPTION(fps_counter)) {
-    char overlay[128];
-    size_t overlay_length = fps_counter_format(g_fps, overlay, sizeof(overlay),
-                                               g_render_size.cols, true);
-    if (overlay_length) {
-      if (write_output_chunk(fd, overlay, overlay_length) == overlay_length)
-        g_media_overlay_written = true;
-      else
-        started = false;
-    }
-  }
   // End the update even when input superseded the frame halfway through.
   static const char end_with_query[] =
       "\033[1G\033[?7h\033[?2026l\033]11;?\033\\";
@@ -886,6 +871,8 @@ typedef struct {
   size_t layer_count;
   int active;
   bool volume, drew, fresh, errors, sync_backdrop;
+  bool show_fps, fps_drawn, help_over_media;
+  const char *captions;
   /**
    * @brief screen keeps the values that move through the subsystem: `next`,
    * `owned`, `snapshot`, `render`. Some members are pointers into caller- or
@@ -903,40 +890,95 @@ typedef struct {
    */
 } native_view_t;
 
+static const terminal_size_t caption_minimum = {.cols = 24,
+                                                .rows = UI_MEDIA_MIN_ROWS};
+#define CAPTION_MAX_COLS 64
+
+static bool is_media_layer(const screen_t *layer) {
+  const text_snapshot_t *text = layer->snapshot;
+  return layer->render == render_text && text && text->media;
+}
+
+static void draw_caption_overlay(frame_buffer_t *output, terminal_size_t size,
+                                 const char *text) {
+  if (!text || !text[0])
+    return;
+
+  const char *starts[2] = {0};
+  size_t lengths[2] = {0};
+  const int box_width =
+      size.cols - 2 < CAPTION_MAX_COLS ? size.cols - 2 : CAPTION_MAX_COLS;
+  const int text_width = box_width - 2;
+  const int column = (size.cols - box_width) / 2 + 1;
+  for (const char *line = text; *line;) {
+    while (*line == ' ')
+      ++line;
+    if (!*line)
+      break;
+    size_t available = strlen(line);
+    size_t bytes = utf8_prefix_bytes_for_width(line, available, text_width);
+    if (!bytes)
+      break;
+    if (bytes < available && line[bytes] != ' ') {
+      size_t end = bytes;
+      while (end > 0 && line[end] != ' ')
+        --end;
+      if (utf8_display_width_n(line, end) >= text_width / 2)
+        bytes = end;
+    }
+    if (lengths[1]) {
+      starts[0] = starts[1];
+      lengths[0] = lengths[1];
+    }
+    int row = lengths[0] ? 1 : 0;
+    starts[row] = line;
+    lengths[row] = bytes;
+    line += bytes;
+  }
+  frame_buffer_append(output, "\033[0;97;40m", sizeof("\033[0;97;40m") - 1);
+  for (int row = 0; row < 2; ++row) {
+    frame_buffer_printf(output, "\033[%d;%dH ", size.rows - 2 + row, column);
+    int cells = 0;
+    if (lengths[row]) {
+      frame_buffer_append(output, starts[row], lengths[row]);
+      cells = utf8_display_width_n(starts[row], lengths[row]);
+    }
+    frame_buffer_printf(output, "%*s", box_width - 1 - cells, "");
+  }
+  frame_buffer_append(output, "\033[0m", 4);
+}
+
 static void draw_native_view(frame_buffer_t *output, terminal_size_t size,
                              const animation_sample_t *animation,
                              void *context) {
   native_view_t *view = context;
   g_capture = output;
   g_animation = animation;
-  g_render_volume = view->volume;
   bool previous = errno_notifications_suppress(true);
   /* Media frames already cover the terminal. Clearing before composing the
    * help overlay forces an expensive full-screen erase on every frame. */
-  bool help_over_media = view->active == UI_SCREEN_HELP &&
-                         keyboard_help_parent_screen() == UI_SCREEN_MEDIA;
-  if (view->errors || (view->layer_count > 1 && !help_over_media))
+  if (view->errors || (view->layer_count > 1 && !view->help_over_media))
     frame_buffer_clear_screen(output);
   if (view->sync_backdrop)
     ui_sync_render(size);
-  size_t first_layer = 0;
-  if (help_over_media && view->layer_count >= 2 &&
-      view->layers[0].render == render_text && view->layers[0].snapshot) {
-    const text_snapshot_t *media = view->layers[0].snapshot;
-    frame_buffer_append(output, media->text, media->len);
-    first_layer = 1;
-  }
-  for (size_t i = first_layer; i < view->layer_count; ++i) {
+  uint64_t media_frame_id = 0;
+  for (size_t i = 0; i < view->layer_count; ++i) {
     screen_t *layer = &view->layers[i];
     bool help = i + 1 == view->layer_count && view->active == UI_SCREEN_HELP;
+    const bool media = is_media_layer(layer);
     if (help && view->errors)
       ui_error_popup_render(output, size);
-    if (ui_too_small(size, layer->minimum)) {
-      ui_too_small_render(output, size, layer->minimum);
+    const terminal_size_t minimum =
+        media && view->captions ? caption_minimum : layer->minimum;
+    if (ui_too_small(size, minimum)) {
+      ui_too_small_render(output, size, minimum);
       continue;
     }
     screen_snapshot_t *previous_snapshot = g_render_snapshot;
     g_render_snapshot = layer->owned;
+    if (help && view->help_over_media)
+      ui_session_draw_help_logo(output, size, layer->minimum.rows,
+                                animation->seconds);
     if (help && layer->render == render_text && layer->snapshot) {
       const text_snapshot_t *help_text = layer->snapshot;
       frame_buffer_append(output, help_text->text, help_text->len);
@@ -944,14 +986,21 @@ static void draw_native_view(frame_buffer_t *output, terminal_size_t size,
       layer->render(size, layer->snapshot);
     }
     g_render_snapshot = previous_snapshot;
-  }
-  uint64_t media_frame_id = 0;
-  if (!view->errors) {
-    for (size_t i = 0; i < view->layer_count; ++i) {
-      if (view->layers[i].render == render_text && view->layers[i].owned) {
-        media_frame_id = view->layers[i].owned->frame_id;
-        break;
+    if (media) {
+      draw_caption_overlay(output, size, view->captions);
+      if (view->show_fps) {
+        char fps[128];
+        size_t length =
+            fps_counter_format(g_fps, fps, sizeof(fps), size.cols, true);
+        if (length) {
+          frame_buffer_append(output, fps, length);
+          view->fps_drawn = true;
+        }
       }
+      if (view->volume)
+        append_volume(output, size);
+      if (!view->errors && layer->owned)
+        media_frame_id = layer->owned->frame_id;
     }
   }
   // Measure the media layer wherever it is rendered, including beneath an
@@ -966,7 +1015,6 @@ static void draw_native_view(frame_buffer_t *output, terminal_size_t size,
        view->active == UI_SCREEN_SPLASH))
     terminal_screen_logs_render_help(output, size);
   errno_notifications_suppress(previous);
-  g_render_volume = false;
   g_animation = NULL;
   g_capture = NULL;
   view->drew = true;
@@ -1084,7 +1132,7 @@ static void title_update(int screen, const void *snapshot, bool covered) {
                  : "🔠";
     snprintf(title, sizeof(title), "%s%s ascii-chat • %s%s%s", icon,
              spinning ? " " : "",
-             startup ? "video chat in your terminal" : g_title_mode,
+             startup ? ASCIICHAT_MOTTO_LOWER : g_title_mode,
              status ? " • " : "", status ? status : "");
     int parent =
         screen == UI_SCREEN_HELP ? keyboard_help_parent_screen() : screen;
@@ -1386,8 +1434,6 @@ static void *presentation_main(void *unused) {
       if (active == UI_SCREEN_PROMPT)
         screen->minimum.rows =
             ui_prompt_required_rows(screen->snapshot, size.cols);
-      title_update(active, screen->snapshot,
-                   ui_too_small(size, screen->minimum));
       uint64_t now = time_get_ns();
       uint64_t volume_until = atomic_load_u64(&g_volume_until);
       bool volume_visible = active == UI_SCREEN_MEDIA &&
@@ -1484,13 +1530,30 @@ static void *presentation_main(void *unused) {
         release_snapshot(retired);
       }
       layers[layer_count - 1] = frame;
+      bool has_media = false;
+      for (size_t i = 0; i < layer_count; ++i)
+        has_media |= is_media_layer(&layers[i]);
+      const app_callbacks_t *callbacks = app_callbacks_get();
+      char caption_text[512];
+      const bool captions =
+          has_media && !GET_OPTION(snapshot_mode) && callbacks &&
+          callbacks->captions_snapshot &&
+          callbacks->captions_snapshot(caption_text, sizeof(caption_text));
+      terminal_size_t minimum = active == UI_SCREEN_MEDIA && captions
+                                    ? caption_minimum
+                                    : screen->minimum;
+      title_update(active, screen->snapshot, ui_too_small(size, minimum));
       native_view_t context = {.screen = screen,
                                .layers = layers,
                                .layer_count = layer_count,
                                .active = active,
                                .volume = volume_visible,
                                .errors = errors,
-                               .sync_backdrop = sync_backdrop};
+                               .sync_backdrop = sync_backdrop,
+                               .show_fps = show_fps,
+                               .help_over_media =
+                                   active == UI_SCREEN_HELP && has_media,
+                               .captions = captions ? caption_text : NULL};
       bool help_changed = false;
       if (active == UI_SCREEN_HELP) {
         uint64_t revision = options_revision();
@@ -1501,7 +1564,8 @@ static void *presentation_main(void *unused) {
           .screen = active,
           .minimum = errors && active != UI_SCREEN_HELP
                          ? (terminal_size_t){1, 1}
-                         : screen->minimum,
+                         : minimum,
+          .host_draws_help_logo = context.help_over_media,
           .dirty = redraw || screen->dirty || errors_changed ||
                    volume_changed || help_changed,
           .refresh_ns =
@@ -1526,7 +1590,6 @@ static void *presentation_main(void *unused) {
       uint64_t composed_ns = time_get_ns();
       bool covered = ui_session_is_covered(g_session);
       atomic_store_bool(&g_blocked, covered);
-      g_media_overlay_written = false;
       if (covered && !was_covered)
         fps_counter_reset(g_fps);
       if (output) {
@@ -1607,7 +1670,8 @@ static void *presentation_main(void *unused) {
         if (fresh_media && !awaiting_reply)
           fps_counter_frame_end(g_fps, time_get_ns());
       }
-      if (!covered && show_fps && !g_media_overlay_written)
+      if (!covered && !errors && active == UI_SCREEN_MEDIA && show_fps &&
+          !context.fps_drawn)
         // The frame may have repainted the overlay's row without owning the
         // synchronized media write. Always repaint the complete label here;
         // suppressing unchanged values leaves a stale/blank FPS label that
@@ -2035,6 +2099,8 @@ static void remove_screen(ui_screen_t screen, int previous,
     return;
   }
   screen_snapshot_t *retired = g_screens[screen].owned;
+  // Text snapshots include their payload and retain the terminal handle.
+  bool owned_text = g_screens[screen].render == render_text;
   // Restore focus before retiring the modal so underlying workers never see an
   // intermediate empty selection. A departed parent must not regain input.
   if (previous < 0 || previous >= UI_SCREEN_COUNT || previous == (int)screen ||
@@ -2060,7 +2126,8 @@ static void remove_screen(ui_screen_t screen, int previous,
   atomic_store_bool(&g_live, live);
   // Borrowed pointers inside snapshots may be freed as soon as remove returns.
   // A callback removing itself retains its owned bytes until the frame ends.
-  while (!g_render_snapshot && g_render_completed < pending)
+  while (!g_render_snapshot && g_render_completed < pending &&
+         !(owned_text && shutdown_is_requested()))
     cond_wait(&g_render_done, &g_mutex);
   live = g_rendering_screen >= 0;
   for (int i = 0; i < UI_SCREEN_COUNT; ++i)
@@ -2181,28 +2248,13 @@ static void render_text(terminal_size_t size, const void *data) {
       ui_controller_write(text->fd, "\033[0m\033[2;1H", 10);
       ui_controller_write(text->fd, newline + 1, text->len - first_bytes - 1);
     }
-    if (g_render_volume)
-      append_volume(g_capture, size);
     return;
   }
   if (!text->media || GET_OPTION(snapshot_mode) ||
       (text->dimensions.cols <= size.cols &&
        text->dimensions.rows <= size.rows) ||
       !platform_isatty(g_render_fd >= 0 ? g_render_fd : text->fd)) {
-    if (text->media && g_render_volume) {
-      frame_buffer_t *buffer = frame_buffer_create(size.rows, size.cols);
-      if (buffer) {
-        frame_buffer_append(buffer, text->text, text->len);
-        append_volume(buffer, size);
-        ui_controller_write(text->fd, frame_buffer_get_content(buffer),
-                            frame_buffer_get_length(buffer));
-        frame_buffer_destroy(buffer);
-      } else {
-        ui_controller_write(text->fd, text->text, text->len);
-      }
-    } else {
-      ui_controller_write(text->fd, text->text, text->len);
-    }
+    ui_controller_write(text->fd, text->text, text->len);
     return;
   }
   // If only the height exceeds the terminal, every visible row already fits.
@@ -2223,8 +2275,6 @@ static void render_text(terminal_size_t size, const void *data) {
         ui_controller_write(text->fd, "\033[K", 3);
       cursor += length + (newline ? 1 : 0);
     }
-    if (g_render_volume)
-      append_volume(g_capture, size);
     return;
   }
   // A paused frame can outlive its original dimensions. Clip its rows instead
@@ -2253,8 +2303,6 @@ static void render_text(terminal_size_t size, const void *data) {
         frame_buffer_append(buffer, "\033[K", 3);
       cursor += length + (newline ? 1 : 0);
     }
-    if (g_render_volume)
-      append_volume(buffer, size);
     ui_controller_write(text->fd, frame_buffer_get_content(buffer),
                         frame_buffer_get_length(buffer));
   }
@@ -2315,7 +2363,15 @@ void ui_controller_shutdown(void) {
   atomic_store_bool(&g_presentation_stop_requested, true);
   cond_signal(&g_render_requested);
   mutex_unlock(&g_mutex);
-  thread_join(&g_thread, NULL);
+  int joined = shutdown_is_requested()
+                   ? thread_join_timeout(&g_thread, NULL, 3 * NS_PER_SEC_INT)
+                   : thread_join(&g_thread, NULL);
+  if (joined != 0) {
+    // A blocked terminal can keep the presentation thread in write(). It
+    // still owns its snapshots and descriptor, so leave them alive at exit.
+    atomic_store_bool(&g_shutdown_output_blocked, true);
+    return;
+  }
   // Shutdown may precede the next presentation tick. Keep pending errors
   // readable after exit without delaying transport teardown or waiting for
   // terminal input.
@@ -2365,6 +2421,8 @@ void ui_controller_restore_terminal(void) {
 
 void ui_controller_restore_terminal_output(void) {
   if (!platform_isatty(STDOUT_FILENO))
+    return;
+  if (atomic_load_bool(&g_shutdown_output_blocked))
     return;
   // This path runs immediately before a bounded process exit. Avoid the
   // controller locks that may be held by the render thread.

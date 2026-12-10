@@ -24,7 +24,7 @@ The major changes visible in the last six months are:
   authenticated application-key epochs while media is live. Discovery and
   direct transport code must use the shared authenticated-record and rekey
   abstractions.
-- The wire compatibility marker is currently protocol `2.3.0`. Change the
+- The wire compatibility marker is currently protocol `3.0.0`. Change the
   protocol constants deliberately and update the compatibility tests and
   release annotation when changing packet layouts, negotiation, or encoded
   media contracts.
@@ -79,6 +79,35 @@ change.
 When the task is a release, use the CLI release skill. CLI tags (`vX.Y.Z`) and
 library tags (`lib/vX.Y.Z`) are independent. Release tags are annotated and
 immutable: never move, delete, force-push, or reuse a tag after publishing it.
+
+### Update Raplace templates at the source
+
+Edit shared values in `.raplace/` and the corresponding `.j2` files in
+`template/`. Run `make templates` from the repository root and commit any
+updated snapshots alongside their inputs. For a narrower refresh, use
+`make templates-docker` or `make templates-deployment`. Cargo and the web
+tools can consume the checked-in snapshots directly. A normal CMake
+configure renders native inputs into the selected build directory, including
+the generated CMake files that supply values to the checked-in build logic.
+
+### Rebuild after creating version tags
+
+The CLI uses reachable `vX.Y.Z` tags, the library uses `lib/vX.Y.Z`, and
+ACIP uses `proto/vX.Y.Z`. Run `cmake --build <build-dir>` after creating
+or fetching a tag or making a commit. The build refreshes the generated
+`version.h` without reconfiguring, and Raplace reruns the Git queries whose
+inputs changed. Raplace also caches the release date used by CMake and docs. Native, WASM, release and
+snapshot builds use project-only rendering. CI and snapshot checks verify
+cached source bytes. Use `-DASCIICHAT_RAPLACE_VERIFY_CONTENT=ON` locally
+when restoring a build cache or working on a filesystem with coarse timestamps.
+A library or CLI tag can refresh the compiled version header during a build.
+Reconfigure and rebuild before installing or packaging so CMake's precomputed
+filenames, the library SONAME and package versions agree with that header.
+When cutting a protocol release, run
+`cmake -P cmake/install/ProtocolVersion.cmake` to record the minimum wire
+version. Builds with incomplete tag history use at least that version.
+In CI, configure after restoring caches so Raplace checks the current checkout
+and its tags.
 
 ### Prefer abstractions over new parallel paths
 
@@ -755,7 +784,7 @@ Stream URLs extracted by yt-dlp are cached for 30 seconds to avoid repeated subp
 ascii-chat uses libsodium for E2E encryption by default:
 
 - **X25519** - Key exchange
-- **XSalsa20-Poly1305** - AEAD cipher
+- **XChaCha20-Poly1305** - ACIP v3 authenticated packet records
 - **Ed25519** - SSH key signatures
 
 ### Authentication Modes
@@ -798,7 +827,7 @@ The Discovery Service enables automatic session discovery and connection:
 
 ```bash
 # Start discovery server
-./build/bin/ascii-chat discovery-service --port 27225 --database ./acds.db
+./build/bin/ascii-chat discovery-service --port 27225 --database ./acds.db --database-password-file /run/credentials/acds-db
 
 # Register with ACDS (server mode)
 ./build/bin/ascii-chat server --discovery-service --discovery-service-port 27225
