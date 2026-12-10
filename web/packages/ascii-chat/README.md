@@ -298,9 +298,8 @@ function Controls({ renderer }: { renderer: CanvasRenderer }) {
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         config={settings}
-        onChange={(next, patch) => {
-          renderer.configure(patch);
-          setSettings(next);
+        onChange={(_next, patch) => {
+          setSettings(renderer.options.patch(patch).values);
         }}
         mode={2}
         theme="light"

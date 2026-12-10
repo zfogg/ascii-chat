@@ -12,7 +12,12 @@ import { AsciiChatSettingsModal } from "ascii-chat/react";
 import "ascii-chat/modals.css";
 import rendererUrl from "ascii-chat/renderer.js?url";
 import rendererWasm from "ascii-chat/renderer.wasm?url";
-import { AnnexBVideoDecoder, useVideoCodecs, useVideoSource, VideoUploadEncoder } from "ascii-chat/video";
+import {
+  AnnexBVideoDecoder,
+  useVideoCodecs,
+  useVideoSource,
+  VideoUploadEncoder,
+} from "ascii-chat/video";
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
@@ -21,7 +26,7 @@ const ansi = new Convert({ escapeXML: true });
 
 const init = {
   moduleUrl: rendererUrl,
-  locateFile: (name, prefix) => name.endsWith(".wasm") ? rendererWasm : prefix + name,
+  locateFile: (name, prefix) => (name.endsWith(".wasm") ? rendererWasm : prefix + name),
   pthreadPoolSize: 0,
 };
 
@@ -35,6 +40,7 @@ function App() {
     color_mode: ColorMode.None,
     color_filter: ColorFilter.None,
     palette_type: paletteTypes.standard,
+    palette_explicit: false,
     renderer: TextRenderer.Glyph,
     render_mode: RenderMode.Foreground,
   });
@@ -76,9 +82,11 @@ function App() {
         if (!active || source.video.ended) return;
         handle = requestAnimationFrame(tick);
         if (
-          source.video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || time - lastFrame < 1000 / uiSettings.fps
-        ) return;
-        lastFrame = time;
+          source.video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA ||
+          time - lastFrame < 1000 / uiSettings.fps
+        )
+          return;
+        lastFrame = time - ((time - lastFrame) % (1000 / uiSettings.fps));
         try {
           if (encoder) {
             const frame = source.frame();
@@ -148,7 +156,10 @@ function App() {
             <option
               key={candidate}
               value={candidate}
-              disabled={!capabilities?.encode.includes(candidate) || !capabilities?.decode.includes(candidate)}
+              disabled={
+                !capabilities?.encode.includes(candidate) ||
+                !capabilities?.decode.includes(candidate)
+              }
             >
               {candidate === "h264" ? "H.264" : "HEVC"}
             </option>
@@ -190,7 +201,9 @@ function App() {
           <option value={RenderMode.HalfBlock}>Half block</option>
         </select>
       </label>
-      <button disabled={!source} onClick={takeSnapshot}>Render one frame</button>
+      <button disabled={!source} onClick={takeSnapshot}>
+        Render one frame
+      </button>
       {(error || captureError) && <p role="alert">{String(error || captureError)}</p>}
       <pre aria-label="Live ASCII" ref={output} />
       <pre aria-label="Snapshot" dangerouslySetInnerHTML={{ __html: ansi.toHtml(snapshot) }} />

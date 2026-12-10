@@ -25,6 +25,8 @@ export function AsciiChatModalTooltip({
   const generatedId = useId();
   const tooltipId = id ?? (helpLabel ? generatedId : undefined);
   const [visible, setVisible] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const [position, setPosition] = useState({ left: 8, top: 8 });
   const triggerRef = useRef<HTMLElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
@@ -50,21 +52,17 @@ export function AsciiChatModalTooltip({
     const bounds = tooltip.getBoundingClientRect();
     const margin = 8;
     const offset = 12;
-    const left = point.x + offset + bounds.width <= window.innerWidth - margin
-      ? point.x + offset
-      : point.x - offset - bounds.width;
-    const top = point.y + offset + bounds.height <= window.innerHeight - margin
-      ? point.y + offset
-      : point.y - offset - bounds.height;
+    const left =
+      point.x + offset + bounds.width <= window.innerWidth - margin
+        ? point.x + offset
+        : point.x - offset - bounds.width;
+    const top =
+      point.y + offset + bounds.height <= window.innerHeight - margin
+        ? point.y + offset
+        : point.y - offset - bounds.height;
     setPosition({
-      left: Math.max(
-        margin,
-        Math.min(left, window.innerWidth - margin - bounds.width),
-      ),
-      top: Math.max(
-        margin,
-        Math.min(top, window.innerHeight - margin - bounds.height),
-      ),
+      left: Math.max(margin, Math.min(left, window.innerWidth - margin - bounds.width)),
+      top: Math.max(margin, Math.min(top, window.innerHeight - margin - bounds.height)),
     });
   }, []);
 
@@ -81,6 +79,14 @@ export function AsciiChatModalTooltip({
 
   if (!text) return <>{children}</>;
   const handlers = {
+    onKeyDown: (event: React.KeyboardEvent) => {
+      if (event.key === "Escape" && visible) {
+        event.preventDefault();
+        event.stopPropagation();
+        cancelTimer();
+        setVisible(false);
+      }
+    },
     onMouseEnter: (event: React.MouseEvent) => {
       pointRef.current = { x: event.clientX, y: event.clientY };
       cancelTimer();
@@ -119,32 +125,31 @@ export function AsciiChatModalTooltip({
       <span aria-hidden="true">i</span>
     </button>
   );
-  const trigger = inline
-    ? (
-      <span
-        ref={triggerRef as React.RefObject<HTMLSpanElement>}
-        className={helpLabel ? `${className} relative` : className}
-        {...handlers}
-      >
-        {children}
-        {help}
-      </span>
-    )
-    : (
-      <div
-        ref={triggerRef as React.RefObject<HTMLDivElement>}
-        className={helpLabel ? `${className} relative` : className}
-        {...handlers}
-      >
-        {children}
-        {help}
-      </div>
-    );
+  const trigger = inline ? (
+    <span
+      ref={triggerRef as React.RefObject<HTMLSpanElement>}
+      className={helpLabel ? `${className} relative` : className}
+      {...handlers}
+    >
+      {children}
+      {help}
+    </span>
+  ) : (
+    <div
+      ref={triggerRef as React.RefObject<HTMLDivElement>}
+      className={helpLabel ? `${className} relative` : className}
+      {...handlers}
+    >
+      {children}
+      {help}
+    </div>
+  );
   return (
     <>
       {trigger}
-      {(visible || tooltipId)
-        && createPortal(
+      {mounted &&
+        (visible || tooltipId) &&
+        createPortal(
           <div
             id={tooltipId}
             ref={tooltipRef}

@@ -56,13 +56,28 @@ describe("settings modal native options", () => {
   it("retains the selected animation when disabled and emits a native patch", () => {
     const initial = settingsStateFromOptions({ waveform: true });
     const disabled = { ...initial, animationEnabled: false };
-    expect(optionsPatchFromSettings(initial, disabled)).toEqual({ matrix_rain: false, waveform: false, fft: false });
-    const restored = settingsStateFromOptions({ waveform: false, fft: false, matrix_rain: false }, disabled);
+    expect(optionsPatchFromSettings(initial, disabled)).toEqual({
+      matrix_rain: false,
+      waveform: false,
+      fft: false,
+    });
+    const restored = settingsStateFromOptions(
+      { waveform: false, fft: false, matrix_rain: false },
+      disabled,
+    );
     expect(restored.animation).toBe("waveform");
     expect(optionsPatchFromSettings(restored, { ...restored, animationEnabled: true })).toEqual({
       matrix_rain: false,
       waveform: true,
       fft: false,
     });
+  });
+
+  it("supplies a valid palette when selecting custom from an empty native palette", () => {
+    const initial = settingsStateFromOptions({ palette_custom: "" });
+    const patch = optionsPatchFromSettings(initial, { ...initial, palette: "custom" });
+    expect(patch.palette_type).toBe(paletteTypes.custom);
+    expect(typeof patch.palette_custom).toBe("string");
+    expect((patch.palette_custom as string).length).toBeGreaterThan(0);
   });
 });

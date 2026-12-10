@@ -37,8 +37,12 @@
   background: #060a09c9;
   backdrop-filter: blur(7px);
 }
+@layer base {
+  :where(.green-modal) {
+    max-width: 820px;
+  }
+}
 .green-modal {
-  max-width: 820px;
   color: var(--ascii-chat-text, #edf4ee);
   font-family: "Segoe UI", Inter, system-ui, sans-serif;
   border: 1px solid var(--ascii-chat-border, #52635d);

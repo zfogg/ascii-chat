@@ -3,7 +3,12 @@ const STORAGE_KEY = "ascii-chat.crypto-settings.v1";
 export const MAX_CRYPTO_KEYS = 32;
 
 import type { CryptoSettings, VerificationKeyTarget } from "./types.js";
-export type { CryptoSettings, StoredIdentityKey, StoredVerificationKey, VerificationKeyTarget } from "./types.js";
+export type {
+  CryptoSettings,
+  StoredIdentityKey,
+  StoredVerificationKey,
+  VerificationKeyTarget,
+} from "./types.js";
 
 export const DEFAULT_CRYPTO_SETTINGS: CryptoSettings = {
   customEncryption: null,
@@ -29,9 +34,7 @@ function loadStoredCryptoSettings(): CryptoSettings {
     const verificationKeys = Array.isArray(parsed.verificationKeys)
       ? parsed.verificationKeys.slice(0, MAX_CRYPTO_KEYS)
       : [];
-    const activePrivateKeyId = privateKeys.some(
-        (key) => key.id === parsed.activePrivateKeyId,
-      )
+    const activePrivateKeyId = privateKeys.some((key) => key.id === parsed.activePrivateKeyId)
       ? parsed.activePrivateKeyId || null
       : null;
     const activeVerificationKeyIds = {
@@ -40,9 +43,7 @@ function loadStoredCryptoSettings(): CryptoSettings {
     for (const target of ["client-server", "discovery-service"] as const) {
       if (
         !verificationKeys.some(
-          (key) =>
-            key.id === activeVerificationKeyIds[target]
-            && key.target === target,
+          (key) => key.id === activeVerificationKeyIds[target] && key.target === target,
         )
       ) {
         delete activeVerificationKeyIds[target];
@@ -62,20 +63,24 @@ function loadStoredCryptoSettings(): CryptoSettings {
 }
 
 export function saveCryptoSettings(settings: CryptoSettings): void {
-  writeCryptoUrl(settings);
-  localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify({
-      ...settings,
-      privateKeys: settings.privateKeys.slice(0, MAX_CRYPTO_KEYS),
-      verificationKeys: settings.verificationKeys.slice(0, MAX_CRYPTO_KEYS),
-    }),
-  );
+  const previousUrl = window.location.href;
+  try {
+    writeCryptoUrl(settings);
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        ...settings,
+        privateKeys: settings.privateKeys.slice(0, MAX_CRYPTO_KEYS),
+        verificationKeys: settings.verificationKeys.slice(0, MAX_CRYPTO_KEYS),
+      }),
+    );
+  } catch (error) {
+    window.history.replaceState(window.history.state, "", previousUrl);
+    throw error;
+  }
 }
 
-export function getActivePrivateKey(
-  settings: CryptoSettings,
-): string | undefined {
+export function getActivePrivateKey(settings: CryptoSettings): string | undefined {
   if (!settings.authenticationEnabled || !settings.activePrivateKeyId) return;
   const key = settings.privateKeys.find(
     (candidate) => candidate.id === settings.activePrivateKeyId,
@@ -84,12 +89,8 @@ export function getActivePrivateKey(
   return key.contents;
 }
 
-export function getActivePassword(
-  settings: CryptoSettings,
-): string | undefined {
-  return settings.authenticationEnabled && settings.password
-    ? settings.password
-    : undefined;
+export function getActivePassword(settings: CryptoSettings): string | undefined {
+  return settings.authenticationEnabled && settings.password ? settings.password : undefined;
 }
 
 export function getActiveVerificationKey(
@@ -117,11 +118,21 @@ export function readCryptoUrl(settings: CryptoSettings): CryptoSettings {
   const encryption = readUrlValue("cryptoOptions", {
     customEncryption: null as boolean | null,
   });
-  if (
-    new URLSearchParams(window.location.search).has("cryptoOptions")
-    || new URLSearchParams(window.location.search).has("customEncryption")
-  ) {
+  const identity = readUrlValue("cryptoOptions", {
+    activePrivateKeyId: null as string | null,
+  });
+  const params = new URLSearchParams(window.location.search);
+  let legacy: Record<string, unknown> = {};
+  try {
+    legacy = JSON.parse(params.get("cryptoOptions") || "{}");
+  } catch {
+    // Ignore malformed legacy values.
+  }
+  if (params.has("customEncryption") || Object.hasOwn(legacy ?? {}, "customEncryption")) {
     controls.customEncryption = encryption.customEncryption;
+  }
+  if (params.has("activePrivateKeyId") || Object.hasOwn(legacy ?? {}, "activePrivateKeyId")) {
+    controls.activePrivateKeyId = identity.activePrivateKeyId;
   }
   return {
     ...settings,

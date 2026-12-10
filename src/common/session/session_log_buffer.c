@@ -44,8 +44,15 @@ session_log_buffer_t *session_log_buffer_create(void) {
 
   atomic_store_u64(&buf->write_pos, 0);
   atomic_store_u64(&buf->sequence, 0);
-  mutex_init(&buf->mutex, "log_buffer");
-  mutex_init(&buf->snapshot_mutex, "log_buffer_snapshot");
+  if (mutex_init(&buf->mutex, "log_buffer") != 0) {
+    SAFE_FREE(buf);
+    return NULL;
+  }
+  if (mutex_init(&buf->snapshot_mutex, "log_buffer_snapshot") != 0) {
+    mutex_destroy(&buf->mutex);
+    SAFE_FREE(buf);
+    return NULL;
+  }
 
   return buf;
 }
