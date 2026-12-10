@@ -71,15 +71,24 @@ if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
     endif()
   else()
     asciichat_version_tag("${KIND}" value)
-    if(KIND STREQUAL "protocol" AND NOT value)
+    if(KIND STREQUAL "protocol")
       file(
-        STRINGS "${CMAKE_CURRENT_LIST_DIR}/ProtocolVersion.txt" value
+        STRINGS "${CMAKE_CURRENT_LIST_DIR}/ProtocolVersion.txt" recorded
         LIMIT_COUNT 1)
-      if(NOT value MATCHES
+      if(NOT recorded MATCHES
          "^proto/v(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$")
         message(
           FATAL_ERROR
-            "Invalid recorded ACIP tag '${value}', expected proto/vX.Y.Z")
+            "Invalid recorded ACIP tag '${recorded}', expected proto/vX.Y.Z")
+      endif()
+      string(SUBSTRING "${recorded}" 7 -1 floor)
+      if(value)
+        string(SUBSTRING "${value}" 7 -1 reachable)
+      endif()
+      # A shallow checkout can expose an older tag even though its source
+      # already implements the newer, recorded wire protocol.
+      if(NOT value OR reachable VERSION_LESS floor)
+        set(value "${recorded}")
       endif()
     endif()
   endif()

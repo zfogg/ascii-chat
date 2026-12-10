@@ -517,3 +517,11 @@ check_docs_versions("protocol\n" "v1[.]4[.]0" "0[.]13[.]0" "2[.]9[.]0")
 check_docs_versions("" "v1[.]4[.]0" "0[.]13[.]0" "2[.]9[.]0")
 message(
   STATUS "Doxygen badges and project number follow the cached Git versions")
+
+# Even if a checkout has older reachable tags, the source record is the floor.
+file(WRITE "${fixture}/cmake/install/ProtocolVersion.txt" "proto/v3.1.0\n")
+run("${CMAKE_COMMAND}" --build "${ref_build}" --target generate_version)
+file(READ "${header}" ref_header)
+if(NOT ref_header MATCHES [=[#define PROTOCOL_VERSION_STRING "3[.]1[.]0"]=])
+  message(FATAL_ERROR "An older reachable tag downgraded the recorded protocol")
+endif()

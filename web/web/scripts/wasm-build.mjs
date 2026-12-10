@@ -187,9 +187,16 @@ function gitInputs() {
     throw new Error("Expected a pinned Git submodule at deps/raplace.");
   }
   const tags = git(["tag", "--merged", "HEAD", "--sort=-version:refname", "--list", "proto/v*"]);
-  const protocol = tags.split(/\r?\n/).find((tag) => /^proto\/v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(tag))
-    ?? readFileSync(resolve(repo, "cmake/install/ProtocolVersion.txt"), "utf8").split(/\r?\n/)[0];
-  return { pins, protocol: protocol.slice("proto/v".length) };
+  const protocolTag = /^proto\/v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+  const recorded = readFileSync(resolve(repo, "cmake/install/ProtocolVersion.txt"), "utf8").split(/\r?\n/)[0];
+  if (!protocolTag.test(recorded)) throw new Error(`Invalid recorded ACIP tag ${recorded}`);
+  const reachable = tags.split(/\r?\n/).find((tag) => protocolTag.test(tag));
+  const [floor, candidate] = [recorded, reachable ?? recorded].map(
+    (tag) => tag.slice("proto/v".length).split(".").map(BigInt),
+  );
+  const difference = candidate.findIndex((part, i) => part !== floor[i]);
+  const protocol = difference >= 0 && candidate[difference] > floor[difference] ? candidate : floor;
+  return { pins, protocol: protocol.join(".") };
 }
 
 function sourceHash(pins) {
