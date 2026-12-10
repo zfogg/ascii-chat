@@ -11,8 +11,7 @@ configureCryptoWasm({
   wasmUrl: new URL(wasmUrl, location.href).href,
 });
 
-const sample =
-  "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMZfWgP4Ej4hd1BWKsopS/M0ubqx8NQO8uoiZ9mPrkad ascii-chat-e2e-server";
+const sample = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMZfWgP4Ej4hd1BWKsopS/M0ubqx8NQO8uoiZ9mPrkad ascii-chat-e2e-server";
 
 function Inspector() {
   const [modalOpen, setModalOpen] = useState(false);
@@ -25,13 +24,13 @@ function Inspector() {
       privateKeys: [],
       verificationKeys: submission
         ? [
-            {
-              id: submission.id,
-              name: "Public key",
-              contents: submission.contents,
-              target: "client-server",
-            },
-          ]
+          {
+            id: submission.id,
+            name: "Public key",
+            contents: submission.contents,
+            target: "client-server",
+          },
+        ]
         : [],
       activePrivateKeyId: null,
       authenticationEnabled: false,
@@ -40,14 +39,13 @@ function Inspector() {
   );
   const { publicKeys } = useKeyDetails(settings, submission !== null, false);
   const details = submission ? publicKeys[submission.id] : undefined;
-  const result =
-    details === null
-      ? "Invalid Ed25519 public key"
-      : details
-        ? `${details.fingerprint} ${details.comment ?? ""}`.trim()
-        : submission
-          ? "Inspecting…"
-          : "";
+  const result = details === null
+    ? "Invalid Ed25519 public key"
+    : details
+    ? `${details.fingerprint} ${details.comment ?? ""}`.trim()
+    : submission
+    ? "Inspecting…"
+    : "";
 
   return (
     <>

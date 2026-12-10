@@ -158,29 +158,42 @@ extern "C" {
 #define MAX_PACKET_SIZE ((size_t)16 * 1024 * 1024 + 1024)
 #define MAX_RAW_VIDEO_WIDTH 2048u
 #define MAX_RAW_VIDEO_HEIGHT 1080u
-#define MAX_RAW_VIDEO_PAYLOAD ((size_t)MAX_RAW_VIDEO_WIDTH * MAX_RAW_VIDEO_HEIGHT * 4 + 24)
+#define MAX_RAW_VIDEO_PAYLOAD                                                  \
+  ((size_t)MAX_RAW_VIDEO_WIDTH * MAX_RAW_VIDEO_HEIGHT * 4 + 24)
 #define MAX_H264_VIDEO_PAYLOAD ((size_t)16 * 1024 * 1024)
 #define MAX_H265_VIDEO_PAYLOAD ((size_t)12 * 1024 * 1024)
 
 /** Bounds apply to complete ACIP payloads, including video headers. */
 static inline size_t packet_type_max_payload(packet_type_t type) {
   switch (type) {
-  case PACKET_TYPE_IMAGE_FRAME: return MAX_RAW_VIDEO_PAYLOAD;
-  case PACKET_TYPE_IMAGE_FRAME_H264: return MAX_H264_VIDEO_PAYLOAD;
-  case PACKET_TYPE_IMAGE_FRAME_H265: return MAX_H265_VIDEO_PAYLOAD;
-  case PACKET_TYPE_ASCII_FRAME: return MAX_H264_VIDEO_PAYLOAD;
-  case PACKET_TYPE_ENCRYPTED: return MAX_PACKET_SIZE;
-  default: return (size_t)5 * 1024 * 1024;
+  case PACKET_TYPE_IMAGE_FRAME:
+    return MAX_RAW_VIDEO_PAYLOAD;
+  case PACKET_TYPE_IMAGE_FRAME_H264:
+    return MAX_H264_VIDEO_PAYLOAD;
+  case PACKET_TYPE_IMAGE_FRAME_H265:
+    return MAX_H265_VIDEO_PAYLOAD;
+  case PACKET_TYPE_ASCII_FRAME:
+    return MAX_H264_VIDEO_PAYLOAD;
+  case PACKET_TYPE_ENCRYPTED:
+    return MAX_PACKET_SIZE;
+  default:
+    return (size_t)5 * 1024 * 1024;
   }
 }
 
-/** Validate the network-order dimensions at the start of a raw video payload. */
-static inline bool packet_raw_video_dimensions_valid(const void *data, size_t length) {
-  if (!data || length < 8) return false;
+/** Validate the network-order dimensions at the start of a raw video payload.
+ */
+static inline bool packet_raw_video_dimensions_valid(const void *data,
+                                                     size_t length) {
+  if (!data || length < 8)
+    return false;
   const uint8_t *p = (const uint8_t *)data;
-  uint32_t width = ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3];
-  uint32_t height = ((uint32_t)p[4] << 24) | ((uint32_t)p[5] << 16) | ((uint32_t)p[6] << 8) | p[7];
-  return width && height && width <= MAX_RAW_VIDEO_WIDTH && height <= MAX_RAW_VIDEO_HEIGHT;
+  uint32_t width = ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) |
+                   ((uint32_t)p[2] << 8) | p[3];
+  uint32_t height = ((uint32_t)p[4] << 24) | ((uint32_t)p[5] << 16) |
+                    ((uint32_t)p[6] << 8) | p[7];
+  return width && height && width <= MAX_RAW_VIDEO_WIDTH &&
+         height <= MAX_RAW_VIDEO_HEIGHT;
 }
 
 /**

@@ -52,14 +52,12 @@ export function AsciiChatModalTooltip({
     const bounds = tooltip.getBoundingClientRect();
     const margin = 8;
     const offset = 12;
-    const left =
-      point.x + offset + bounds.width <= window.innerWidth - margin
-        ? point.x + offset
-        : point.x - offset - bounds.width;
-    const top =
-      point.y + offset + bounds.height <= window.innerHeight - margin
-        ? point.y + offset
-        : point.y - offset - bounds.height;
+    const left = point.x + offset + bounds.width <= window.innerWidth - margin
+      ? point.x + offset
+      : point.x - offset - bounds.width;
+    const top = point.y + offset + bounds.height <= window.innerHeight - margin
+      ? point.y + offset
+      : point.y - offset - bounds.height;
     setPosition({
       left: Math.max(margin, Math.min(left, window.innerWidth - margin - bounds.width)),
       top: Math.max(margin, Math.min(top, window.innerHeight - margin - bounds.height)),
@@ -125,31 +123,33 @@ export function AsciiChatModalTooltip({
       <span aria-hidden="true">i</span>
     </button>
   );
-  const trigger = inline ? (
-    <span
-      ref={triggerRef as React.RefObject<HTMLSpanElement>}
-      className={helpLabel ? `${className} relative` : className}
-      {...handlers}
-    >
-      {children}
-      {help}
-    </span>
-  ) : (
-    <div
-      ref={triggerRef as React.RefObject<HTMLDivElement>}
-      className={helpLabel ? `${className} relative` : className}
-      {...handlers}
-    >
-      {children}
-      {help}
-    </div>
-  );
+  const trigger = inline
+    ? (
+      <span
+        ref={triggerRef as React.RefObject<HTMLSpanElement>}
+        className={helpLabel ? `${className} relative` : className}
+        {...handlers}
+      >
+        {children}
+        {help}
+      </span>
+    )
+    : (
+      <div
+        ref={triggerRef as React.RefObject<HTMLDivElement>}
+        className={helpLabel ? `${className} relative` : className}
+        {...handlers}
+      >
+        {children}
+        {help}
+      </div>
+    );
   return (
     <>
       {trigger}
-      {mounted &&
-        (visible || tooltipId) &&
-        createPortal(
+      {mounted
+        && (visible || tooltipId)
+        && createPortal(
           <div
             id={tooltipId}
             ref={tooltipRef}

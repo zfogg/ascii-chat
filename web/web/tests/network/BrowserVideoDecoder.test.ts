@@ -13,18 +13,23 @@ describe("browser host video decoding", () => {
     [PacketType.IMAGE_FRAME_H265, "hev1.1.6.L186.B0"],
   ])("accepts 8K codec %s with an appropriate level", (type, codec) => {
     const configure = vi.fn();
-    vi.stubGlobal("VideoDecoder", class {
-      state = "configured";
-      configure = configure;
-      decode() {}
-      close() {}
-    });
+    vi.stubGlobal(
+      "VideoDecoder",
+      class {
+        state = "configured";
+        configure = configure;
+        decode() {}
+        close() {}
+      },
+    );
     vi.stubGlobal("EncodedVideoChunk", class {});
     const bytes = new Uint8Array([1, 0x1e, 0, 0x10, 0xe0, 0, 0, 1]);
     const decoder = new BrowserVideoDecoder(vi.fn(), vi.fn());
     decoder.receive(type as number, bytes);
     expect(configure).toHaveBeenCalledWith(expect.objectContaining({
-      codec, codedWidth: 7680, codedHeight: 4320,
+      codec,
+      codedWidth: 7680,
+      codedHeight: 4320,
     }));
     bytes[1] = 0x1f;
     expect(() => decoder.receive(type as number, bytes)).toThrow("Invalid video dimensions");
@@ -110,13 +115,18 @@ describe("browser host video decoding", () => {
   });
   it("rejects decoded pictures that exceed the image bounds before allocating pixels", () => {
     let output!: (frame: VideoFrame) => void;
-    vi.stubGlobal("VideoDecoder", class {
-      state = "configured";
-      constructor(init: VideoDecoderInit) { output = init.output; }
-      configure() {}
-      decode() {}
-      close() {}
-    });
+    vi.stubGlobal(
+      "VideoDecoder",
+      class {
+        state = "configured";
+        constructor(init: VideoDecoderInit) {
+          output = init.output;
+        }
+        configure() {}
+        decode() {}
+        close() {}
+      },
+    );
     vi.stubGlobal("EncodedVideoChunk", class {});
     const failure = vi.fn();
     const close = vi.fn();

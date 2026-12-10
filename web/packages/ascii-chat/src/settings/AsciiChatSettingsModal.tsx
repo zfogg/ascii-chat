@@ -1,7 +1,4 @@
-import {
-  AsciiChatModal,
-  AsciiChatModalHeader,
-} from "@ascii-chat/shared/components/modal/AsciiChatModal";
+import { AsciiChatModal, AsciiChatModalHeader } from "@ascii-chat/shared/components/modal/AsciiChatModal";
 import { type ReactNode, useContext } from "react";
 import { AsciiChatContext } from "../context/AsciiChatContext.js";
 import {
@@ -10,18 +7,20 @@ import {
 } from "./AsciiChatSettingsModalOptions.js";
 import "./AsciiChatSettingsModal.css";
 
-export type AsciiChatSettingsModalProps = {
-  open: boolean;
-  onClose: () => void;
-  theme?: "green" | "light" | "dark";
-} & (
-  | { children: ReactNode }
-  | (Omit<AsciiChatSettingsModalOptionsProps, "config" | "onChange"> & {
+export type AsciiChatSettingsModalProps =
+  & {
+    open: boolean;
+    onClose: () => void;
+    theme?: "green" | "light" | "dark";
+  }
+  & (
+    | { children: ReactNode }
+    | (Omit<AsciiChatSettingsModalOptionsProps, "config" | "onChange"> & {
       children?: never;
       config?: AsciiChatSettingsModalOptionsProps["config"];
       onChange?: AsciiChatSettingsModalOptionsProps["onChange"];
     })
-);
+  );
 
 export function AsciiChatSettingsModal({
   open,

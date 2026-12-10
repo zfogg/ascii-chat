@@ -16,7 +16,8 @@
 extern "C" {
 #endif
 
-/** Expanded rendered text limit; keep in sync with PACKET_MAX_ASCII_FRAME_SIZE. */
+/** Expanded rendered text limit; keep in sync with PACKET_MAX_ASCII_FRAME_SIZE.
+ */
 #define FRAME_RENDER_MAX_BYTES (256u * 1024u * 1024u)
 #define FRAME_RENDER_CONTRACT_SCHEMA 1u
 #define FRAME_RENDER_CONTRACT_HEADER 20u

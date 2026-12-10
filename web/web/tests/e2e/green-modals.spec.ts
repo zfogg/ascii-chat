@@ -109,7 +109,7 @@ test("settings labels fit on a narrow screen", async ({ page }) => {
         const box = label.getBoundingClientRect();
         return box.right > row.right || box.left < row.left;
       })
-      .map((label) => label.textContent),
+      .map((label) => label.textContent)
   );
   expect(badLabels).toEqual([]);
   await dialog.getByRole("button", { name: "Done" }).click();
@@ -123,15 +123,13 @@ test("settings labels fit on a narrow screen", async ({ page }) => {
         const text = caption.querySelector("label, :scope > span")!.getBoundingClientRect();
         return box.right > row.right || text.height > 20;
       })
-      .map((caption) => caption.textContent),
+      .map((caption) => caption.textContent)
   );
   expect(badDeviceLabels).toEqual([]);
 });
 
 for (const theme of ["light", "dark"] as const) {
-  test(`package settings ${theme} theme applies yellow accents and remains interactive`, async ({
-    page,
-  }) => {
+  test(`package settings ${theme} theme applies yellow accents and remains interactive`, async ({ page }) => {
     await page.goto(`/tests/e2e/modal-harness.html?modal=settings-${theme}`);
     await page.getByRole("button", { name: "Open modal" }).click();
     const dialog = page.getByRole("dialog", { name: "Settings" });
@@ -142,9 +140,7 @@ for (const theme of ["light", "dark"] as const) {
       theme === "light" ? "rgb(255, 255, 255)" : "rgb(9, 9, 9)",
     );
     expect(
-      await panel.evaluate((node) =>
-        getComputedStyle(node).getPropertyValue("--ascii-chat-accent").trim(),
-      ),
+      await panel.evaluate((node) => getComputedStyle(node).getPropertyValue("--ascii-chat-accent").trim()),
     ).toBe(theme === "light" ? "#a57800" : "#f5cb36");
     const toggle = dialog.getByRole("switch", { name: "Reduce flicker" });
     const checked = await toggle.getAttribute("aria-checked");

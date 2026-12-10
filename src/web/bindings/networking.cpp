@@ -132,9 +132,9 @@ public:
       const size_t metadata_size = contract["length"].as<size_t>();
       const bool compressed = (flags & 2) != 0;
       emscripten::val response = result(0);
-      if (!input_size || input_size > PACKET_MAX_ASCII_FRAME_SIZE || !original_size ||
-          original_size > PACKET_MAX_ASCII_FRAME_SIZE || metadata_size > 275 ||
-          (!compressed && input_size != original_size)) {
+      if (!input_size || input_size > PACKET_MAX_ASCII_FRAME_SIZE ||
+          !original_size || original_size > PACKET_MAX_ASCII_FRAME_SIZE ||
+          metadata_size > 275 || (!compressed && input_size != original_size)) {
         response.set("code", static_cast<int>(SET_ERRNO(
                                  ERROR_INVALID_PARAM,
                                  "Invalid encoded frame or metadata size")));

@@ -1,5 +1,5 @@
-import type { CompressedVideoEncoding, VideoChunk } from "./VideoUploadEncoder.js";
 import { VIDEO_MAX_HEIGHT, VIDEO_MAX_WIDTH, videoCodecString } from "./limits.js";
+import type { CompressedVideoEncoding, VideoChunk } from "./VideoUploadEncoder.js";
 
 export interface VideoPixels {
   pixels: Uint8Array;
@@ -160,8 +160,10 @@ export class AnnexBVideoDecoder {
   private copyFrame(frame: VideoFrame, generation: number, label: string) {
     const w = frame.displayWidth,
       h = frame.displayHeight;
-    if (!Number.isInteger(w) || !Number.isInteger(h) || w < 1 || h < 1
-      || w > VIDEO_MAX_WIDTH || h > VIDEO_MAX_HEIGHT) {
+    if (
+      !Number.isInteger(w) || !Number.isInteger(h) || w < 1 || h < 1
+      || w > VIDEO_MAX_WIDTH || h > VIDEO_MAX_HEIGHT
+    ) {
       frame.close();
       if (generation === this.generation) this.failure(new Error(`${label} decoded invalid dimensions.`));
       return;

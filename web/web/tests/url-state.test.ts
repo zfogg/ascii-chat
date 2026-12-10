@@ -1,18 +1,18 @@
 import { act, renderHook } from "@testing-library/react";
-import { beforeEach, expect, test } from "vite-plus/test";
-import { useUrlState } from "../src/hooks/useUrlState";
 import {
   readUrlValue as readPackageUrlValue,
   useUrlState as usePackageUrlState,
   writeUrlValue as writePackageUrlValue,
 } from "ascii-chat/util";
+import { beforeEach, expect, test } from "vite-plus/test";
+import { vi } from "vite-plus/test";
+import { useUrlState } from "../src/hooks/useUrlState";
 import {
   DEFAULT_CRYPTO_SETTINGS,
   readCryptoUrl,
   saveCryptoSettings,
   writeCryptoUrl,
 } from "../src/utils/cryptoSettings";
-import { vi } from "vite-plus/test";
 import { migrateLegacyUrlState, readUrlValue, writeUrlValue } from "../src/utils/urlState";
 
 beforeEach(() => {
@@ -45,9 +45,7 @@ test("restores settings and dialog state after remount without losing adjacent u
   expect(params.get("flipX")).toBe("false");
   expect(params.get("paletteChars")).toBe("░ # & +");
   first.unmount();
-  const restored = renderHook(() =>
-    useUrlState("render", { width: 640, flipX: true, paletteChars: "" }),
-  );
+  const restored = renderHook(() => useUrlState("render", { width: 640, flipX: true, paletteChars: "" }));
   expect(restored.result.current[0]).toEqual({
     width: 800,
     flipX: false,
@@ -132,9 +130,7 @@ test("failed crypto storage leaves the URL unchanged", () => {
     throw new Error("storage full");
   });
   try {
-    expect(() =>
-      saveCryptoSettings({ ...DEFAULT_CRYPTO_SETTINGS, customEncryption: false }),
-    ).toThrow("storage full");
+    expect(() => saveCryptoSettings({ ...DEFAULT_CRYPTO_SETTINGS, customEncryption: false })).toThrow("storage full");
     expect(location.href).toBe(before);
   } finally {
     spy.mockRestore();

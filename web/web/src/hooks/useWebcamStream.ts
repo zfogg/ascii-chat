@@ -18,11 +18,11 @@ import {
 } from "ascii-chat/network";
 import type { AsciiFrame } from "ascii-chat/network/AsciiFrameParser";
 import type { ClientSession } from "ascii-chat/network/Transport";
+import { AsciiChatContext } from "ascii-chat/react";
 import type { CompressedVideoEncoding } from "ascii-chat/video";
 import { createTestPatternVideoSource, type TestPatternVideoSource, useTestPattern } from "ascii-chat/video";
 import { VideoFrameClock } from "ascii-chat/video";
 import { videoUploadDimensions } from "ascii-chat/video";
-import { AsciiChatContext } from "ascii-chat/react";
 import { useLayoutEffect } from "react";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { AsciiChatSettingsState } from "../components";
@@ -72,7 +72,9 @@ interface UseWebcamStreamOptions {
 export function useWebcamStream(options: UseWebcamStreamOptions) {
   const context = useContext(AsciiChatContext);
   const devicePreferencesRef = useRef(context?.devicePreferences);
-  useLayoutEffect(() => { devicePreferencesRef.current = context?.devicePreferences; }, [context?.devicePreferences]);
+  useLayoutEffect(() => {
+    devicePreferencesRef.current = context?.devicePreferences;
+  }, [context?.devicePreferences]);
   const testPattern = useTestPattern();
   const {
     clientRef,

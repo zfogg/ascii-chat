@@ -4,9 +4,9 @@ import { AsciiChatProvider } from "ascii-chat/react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { App } from "./App";
-import { installWasmUrlSeed } from "./wasm/urlSeed";
 import { loadCryptoSettings } from "./utils/cryptoSettings";
 import { getMediaDevicePreferences } from "./utils/mediaDevicePreferences";
+import { installWasmUrlSeed } from "./wasm/urlSeed";
 import "./style.css";
 
 installWasmUrlSeed();

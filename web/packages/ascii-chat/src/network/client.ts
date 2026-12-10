@@ -626,12 +626,12 @@ export function validateReceivedFrame(
   originalSize: number,
 ): Uint8Array {
   if (
-    !bytes.length ||
-    bytes.length > ASCII_FRAME_MAX_BYTES ||
-    !Number.isSafeInteger(originalSize) ||
-    originalSize <= 0 ||
-    originalSize > ASCII_FRAME_MAX_BYTES ||
-    metadata.length > 275
+    !bytes.length
+    || bytes.length > ASCII_FRAME_MAX_BYTES
+    || !Number.isSafeInteger(originalSize)
+    || originalSize <= 0
+    || originalSize > ASCII_FRAME_MAX_BYTES
+    || metadata.length > 275
   ) {
     throw new Error("Received frame allocation exceeds byte budget");
   }

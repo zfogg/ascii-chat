@@ -122,8 +122,11 @@ asciichat_error_t packet_validate(const void *packet, size_t length,
   size_t payload = length - sizeof(header);
   if (NET_TO_HOST_U64(header.magic) != PACKET_MAGIC ||
       NET_TO_HOST_U32(header.length) != payload ||
-      payload > (limit ? MIN(limit, packet_type_max_payload((packet_type_t)NET_TO_HOST_U16(header.type)))
-                       : packet_type_max_payload((packet_type_t)NET_TO_HOST_U16(header.type))))
+      payload >
+          (limit ? MIN(limit, packet_type_max_payload(
+                                  (packet_type_t)NET_TO_HOST_U16(header.type)))
+                 : packet_type_max_payload(
+                       (packet_type_t)NET_TO_HOST_U16(header.type))))
     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid packet framing or size");
   if (NET_TO_HOST_U16(header.type) == PACKET_TYPE_ENCRYPTED) {
     const packet_header_t canonical = packet_encrypted_header(payload);

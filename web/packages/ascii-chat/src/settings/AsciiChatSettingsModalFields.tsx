@@ -15,8 +15,7 @@ import { defaultBrowserSettings } from "../wasm/index.js";
 const DEFAULT_PALETTE_CHARS = defaultBrowserSettings.paletteChars;
 const PALETTE_INPUT_DEBOUNCE_MS = 750;
 import { AsciiChatModalHelp as DimensionHelp } from "@ascii-chat/shared/components/modal/AsciiChatModalHelp";
-const LOCKED_SETTINGS_HELP =
-  "Connection settings cannot be changed live. Disconnect first to change them.";
+const LOCKED_SETTINGS_HELP = "Connection settings cannot be changed live. Disconnect first to change them.";
 
 export type ColorMode = (typeof colorModeChoices)[number][0];
 export type ColorFilter = (typeof colorFilterChoices)[number][0];
@@ -136,8 +135,8 @@ export function AsciiChatSettingsModalFields({
       if (paletteTimerRef.current !== null) {
         clearTimeout(paletteTimerRef.current);
         if (
-          pendingPaletteRef.current &&
-          (paletteRouteRef.current === null || window.location.pathname === paletteRouteRef.current)
+          pendingPaletteRef.current
+          && (paletteRouteRef.current === null || window.location.pathname === paletteRouteRef.current)
         ) {
           onChangeRef.current({
             ...configRef.current,
@@ -156,13 +155,13 @@ export function AsciiChatSettingsModalFields({
   const minimumFps = adaptiveRate ? 1 : 15;
   const cameraHelp = cameraRate
     ? `Webcam maximum: ${cameraRate.advertisedMaximum ?? "unknown"} FPS. Configured capture: ${
-        cameraRate.configured ?? "unknown"
-      } FPS. Current capture: ${
-        cameraRate.observed ?? "measuring"
-      } FPS. The selectable maximum and C FPS setting follow stable measured capture, rounded near standard rates. Each new camera frame is converted once; idle ticks do not repeat camera frames. Max follows capture changes automatically; a lower selection is preserved. FPS in the control bar counts C frames rendered on the canvas, including identical frames.`
+      cameraRate.configured ?? "unknown"
+    } FPS. Current capture: ${
+      cameraRate.observed ?? "measuring"
+    } FPS. The selectable maximum and C FPS setting follow stable measured capture, rounded near standard rates. Each new camera frame is converted once; idle ticks do not repeat camera frames. Max follows capture changes automatically; a lower selection is preserved. FPS in the control bar counts C frames rendered on the canvas, including identical frames.`
     : "";
-  const audioVisualizationSelected =
-    config.animationEnabled && (config.animation === "waveform" || config.animation === "fft");
+  const audioVisualizationSelected = config.animationEnabled
+    && (config.animation === "waveform" || config.animation === "fft");
   const updateConfig = (updates: Partial<AsciiChatSettingsState>) => {
     if (!disabled) onChange({ ...config, ...updates });
   };
@@ -189,17 +188,15 @@ export function AsciiChatSettingsModalFields({
     }, PALETTE_INPUT_DEBOUNCE_MS);
   };
 
-  const help = (text: string | undefined) =>
-    disabled ? LOCKED_SETTINGS_HELP : (text ?? "Adjust this setting.");
+  const help = (text: string | undefined) => disabled ? LOCKED_SETTINGS_HELP : (text ?? "Adjust this setting.");
   const renderer = config.renderer ?? "glyph";
-  const paletteValue =
-    config.palette === "custom"
-      ? paletteDraft
-      : renderer === "glyph" && !config.paletteExplicit && config.palette === "standard"
-        ? defaultGlyphPalette
-        : config.palette === "braille" && renderer === "glyph"
-          ? brailleGlyphPalette
-          : defaultPalettes[config.palette];
+  const paletteValue = config.palette === "custom"
+    ? paletteDraft
+    : renderer === "glyph" && !config.paletteExplicit && config.palette === "standard"
+    ? defaultGlyphPalette
+    : config.palette === "braille" && renderer === "glyph"
+    ? brailleGlyphPalette
+    : defaultPalettes[config.palette];
   const toggle = (
     label: string,
     text: string | undefined,
@@ -285,8 +282,7 @@ export function AsciiChatSettingsModalFields({
               onChange={(event) =>
                 updateConfig({
                   width: Math.min(400, Math.max(0, Math.trunc(Number(event.target.value) || 0))),
-                })
-              }
+                })}
             />
           </SettingRow>
           <SettingRow
@@ -303,8 +299,7 @@ export function AsciiChatSettingsModalFields({
               onChange={(event) =>
                 updateConfig({
                   height: Math.min(150, Math.max(0, Math.trunc(Number(event.target.value) || 0))),
-                })
-              }
+                })}
             />
           </SettingRow>
           {contentFit && onContentFitChange && (
@@ -318,9 +313,7 @@ export function AsciiChatSettingsModalFields({
                 aria-label="Content fit"
                 value={contentFit}
                 disabled={disabled}
-                onChange={(event) =>
-                  onContentFitChange(event.target.value === "cover" ? "cover" : "contain")
-                }
+                onChange={(event) => onContentFitChange(event.target.value === "cover" ? "cover" : "contain")}
               >
                 <option value="contain">Contain</option>
                 <option value="cover">Cover</option>
@@ -343,10 +336,10 @@ export function AsciiChatSettingsModalFields({
             adaptiveRate && cameraFps ? () => cameraFps.select(maximumFps) : undefined,
             cameraFps?.followsMaximum,
           )}
-          {separateCameraFps &&
-            cameraRate &&
-            cameraFps &&
-            range(
+          {separateCameraFps
+            && cameraRate
+            && cameraFps
+            && range(
               "Camera upload rate",
               cameraHelp,
               cameraFps.target,
@@ -398,9 +391,7 @@ export function AsciiChatSettingsModalFields({
               id={rendererSelectId}
               value={config.renderer ?? "glyph"}
               disabled={disabled}
-              onChange={(event) =>
-                updateConfig({ renderer: event.target.value as "luminance" | "glyph" })
-              }
+              onChange={(event) => updateConfig({ renderer: event.target.value as "luminance" | "glyph" })}
             >
               {rendererChoices.map(([value, label]) => (
                 <option key={value} value={value}>
@@ -448,8 +439,8 @@ export function AsciiChatSettingsModalFields({
           <SettingRow
             label="Color filter"
             help={help(
-              getOptionHelp(mode, "color-filter") ??
-                "Tint the output with a color or a cycling rainbow.",
+              getOptionHelp(mode, "color-filter")
+                ?? "Tint the output with a color or a cycling rainbow.",
             )}
           >
             <select
@@ -472,11 +463,9 @@ export function AsciiChatSettingsModalFields({
             <select
               aria-label="Palette"
               id={paletteSelectId}
-              value={
-                renderer === "glyph" && !config.paletteExplicit && config.palette === "standard"
-                  ? "glyph-default"
-                  : config.palette
-              }
+              value={renderer === "glyph" && !config.paletteExplicit && config.palette === "standard"
+                ? "glyph-default"
+                : config.palette}
               disabled={disabled}
               onChange={(event) => {
                 if (paletteTimerRef.current !== null) {
@@ -487,13 +476,12 @@ export function AsciiChatSettingsModalFields({
                 }
                 if (event.target.value === "glyph-default") {
                   updateConfig({ palette: "standard", paletteExplicit: false });
-                } else
+                } else {
                   updateConfig({ palette: event.target.value as Palette, paletteExplicit: true });
+                }
               }}
             >
-              {renderer === "glyph" && (
-                <option value="glyph-default">Glyph default (95 ASCII)</option>
-              )}
+              {renderer === "glyph" && <option value="glyph-default">Glyph default (95 ASCII)</option>}
               {paletteChoices.map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
@@ -537,11 +525,10 @@ export function AsciiChatSettingsModalFields({
               updateConfig({
                 animationEnabled: !config.animationEnabled,
                 matrixRain: !config.animationEnabled && (config.animation ?? "matrix") === "matrix",
-                colorFilter:
-                  !config.animationEnabled &&
-                  (config.animation === "waveform" || config.animation === "fft")
-                    ? "none"
-                    : config.colorFilter,
+                colorFilter: !config.animationEnabled
+                    && (config.animation === "waveform" || config.animation === "fft")
+                  ? "none"
+                  : config.colorFilter,
               }),
           )}
           {config.animationEnabled && (
@@ -557,12 +544,10 @@ export function AsciiChatSettingsModalFields({
                   updateConfig({
                     animation: event.target.value as Animation,
                     matrixRain: event.target.value === "matrix",
-                    colorFilter:
-                      event.target.value === "waveform" || event.target.value === "fft"
-                        ? "none"
-                        : config.colorFilter,
-                  })
-                }
+                    colorFilter: event.target.value === "waveform" || event.target.value === "fft"
+                      ? "none"
+                      : config.colorFilter,
+                  })}
               >
                 <option value="matrix">Matrix Digital Rain</option>
                 <option value="waveform">Audio Waveform</option>

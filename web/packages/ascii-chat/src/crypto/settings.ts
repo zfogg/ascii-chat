@@ -3,12 +3,7 @@ const STORAGE_KEY = "ascii-chat.crypto-settings.v1";
 export const MAX_CRYPTO_KEYS = 32;
 
 import type { CryptoSettings, VerificationKeyTarget } from "./types.js";
-export type {
-  CryptoSettings,
-  StoredIdentityKey,
-  StoredVerificationKey,
-  VerificationKeyTarget,
-} from "./types.js";
+export type { CryptoSettings, StoredIdentityKey, StoredVerificationKey, VerificationKeyTarget } from "./types.js";
 
 export const DEFAULT_CRYPTO_SETTINGS: CryptoSettings = {
   customEncryption: null,

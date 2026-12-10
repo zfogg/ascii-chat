@@ -7,14 +7,16 @@ import {
 } from "./AsciiChatSettingsModalFields.js";
 import { optionsPatchFromSettings, settingsStateFromOptions } from "./settingsOptions.js";
 
-export type AsciiChatSettingsModalOptionsProps = Omit<
-  AsciiChatSettingsModalFieldsProps,
-  "config" | "onChange"
-> & {
-  config: AsciiChatOptions;
-  onChange: (config: AsciiChatOptions, patch: AsciiChatOptions) => void;
-  wrap?: (fields: ReactNode) => ReactNode;
-};
+export type AsciiChatSettingsModalOptionsProps =
+  & Omit<
+    AsciiChatSettingsModalFieldsProps,
+    "config" | "onChange"
+  >
+  & {
+    config: AsciiChatOptions;
+    onChange: (config: AsciiChatOptions, patch: AsciiChatOptions) => void;
+    wrap?: (fields: ReactNode) => ReactNode;
+  };
 
 export function AsciiChatSettingsModalOptions({
   config,
@@ -31,10 +33,10 @@ export function AsciiChatSettingsModalOptions({
   const animation = config.waveform
     ? "waveform"
     : config.fft
-      ? "fft"
-      : config.matrix_rain
-        ? "matrix"
-        : selection.animation;
+    ? "fft"
+    : config.matrix_rain
+    ? "matrix"
+    : selection.animation;
   if (selection.config !== config) setSelection({ config, animation });
   const state = settingsStateFromOptions(config, { animation });
   const fields = (

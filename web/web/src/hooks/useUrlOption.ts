@@ -17,18 +17,15 @@ export function useUrlOption(
   useLayoutEffect(() => {
     if (!context) return;
     if (urlValue !== previous.current.urlValue || nativeValue === undefined) {
-      if (browserOnly)
-        context.setConnection((current) =>
-          current[option] === urlValue ? current : { ...current, [option]: urlValue },
-        );
-      else
-        context.setOptions((current) =>
-          current[option] === urlValue ? current : { ...current, [option]: urlValue },
-        );
+      if (browserOnly) {
+        context.setConnection((current) => current[option] === urlValue ? current : { ...current, [option]: urlValue });
+      } else {
+        context.setOptions((current) => current[option] === urlValue ? current : { ...current, [option]: urlValue });
+      }
     } else if (
-      nativeValue !== previous.current.nativeValue &&
-      typeof nativeValue === "string" &&
-      nativeValue !== urlValue
+      nativeValue !== previous.current.nativeValue
+      && typeof nativeValue === "string"
+      && nativeValue !== urlValue
     ) {
       setUrlValue(nativeValue);
     }
@@ -45,14 +42,11 @@ export function useUrlOption(
   const setValue = useCallback(
     (value: string) => {
       setUrlValue(value);
-      if (browserOnly)
-        context?.setConnection((current) =>
-          current[option] === value ? current : { ...current, [option]: value },
-        );
-      else
-        context?.setOptions((current) =>
-          current[option] === value ? current : { ...current, [option]: value },
-        );
+      if (browserOnly) {
+        context?.setConnection((current) => current[option] === value ? current : { ...current, [option]: value });
+      } else {
+        context?.setOptions((current) => current[option] === value ? current : { ...current, [option]: value });
+      }
     },
     [setUrlValue, context?.setOptions, context?.setConnection, browserOnly, option],
   );

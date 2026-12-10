@@ -185,20 +185,23 @@ static asciichat_error_t acip_send_raw_upload(acip_transport_t *transport,
     return ASCIICHAT_OK;
   if (!width || !height || width > MAX_RAW_VIDEO_WIDTH ||
       height > MAX_RAW_VIDEO_HEIGHT)
-    return SET_ERRNO(ERROR_NETWORK_SIZE,
-                     "Raw video exceeds 2048x1080: %ux%u", width, height);
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Raw video exceeds 2048x1080: %ux%u",
+                     width, height);
   if (pixel_format < PIXEL_FORMAT_RGB || pixel_format > PIXEL_FORMAT_BGRA)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid raw video pixel format");
   const size_t bytes_per_pixel =
-      pixel_format == PIXEL_FORMAT_RGBA || pixel_format == PIXEL_FORMAT_BGRA ? 4 : 3;
+      pixel_format == PIXEL_FORMAT_RGBA || pixel_format == PIXEL_FORMAT_BGRA
+          ? 4
+          : 3;
   const image_frame_packet_t header = {
       .width = HOST_TO_NET_U32(width),
       .height = HOST_TO_NET_U32(height),
       .pixel_format = HOST_TO_NET_U32(pixel_format),
       .timestamp = HOST_TO_NET_U32((uint32_t)(target >> 32)),
   };
-  socket_buffer_t slices[] = {{&header, sizeof(header)},
-                              {pixels, (size_t)width * height * bytes_per_pixel}};
+  socket_buffer_t slices[] = {
+      {&header, sizeof(header)},
+      {pixels, (size_t)width * height * bytes_per_pixel}};
   return packet_send_via_transportv(transport, PACKET_TYPE_IMAGE_FRAME, slices,
                                     2, 0);
 }

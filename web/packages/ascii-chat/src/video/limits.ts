@@ -6,5 +6,7 @@ export function videoCodecString(codec: "h264" | "hevc", width: number, height: 
   const above4k = width > 3840 || height > 2160;
   return codec === "hevc"
     ? above4k ? "hev1.1.6.L186.B0" : "hev1.1.6.L120.B0"
-    : above4k ? "avc1.42E03E" : "avc1.42E01F";
+    : above4k
+    ? "avc1.42E03E"
+    : "avc1.42E01F";
 }

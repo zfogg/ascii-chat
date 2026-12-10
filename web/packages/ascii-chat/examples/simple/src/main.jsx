@@ -8,12 +8,8 @@ import {
   RenderMode,
   TextRenderer,
 } from "ascii-chat";
+import { configureFaceFollow, disposeFaceFollow, drawFaceFollow } from "ascii-chat/capture/faceFollow";
 import { AsciiChatProvider, AsciiChatSettingsModal, useAsciiChatContext } from "ascii-chat/react";
-import {
-  configureFaceFollow,
-  disposeFaceFollow,
-  drawFaceFollow,
-} from "ascii-chat/capture/faceFollow";
 import "ascii-chat/modals.css";
 import rendererUrl from "ascii-chat/renderer.js?url";
 import rendererWasm from "ascii-chat/renderer.wasm?url";
@@ -147,10 +143,11 @@ function App() {
         if (!active || source.video.ended) return;
         handle = requestAnimationFrame(tick);
         if (
-          source.video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA ||
-          time - lastFrame < 1000 / uiSettings.fps
-        )
+          source.video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA
+          || time - lastFrame < 1000 / uiSettings.fps
+        ) {
           return;
+        }
         lastFrame = time - ((time - lastFrame) % (1000 / uiSettings.fps));
         try {
           if (visualizingAudio) {
@@ -232,10 +229,8 @@ function App() {
             <option
               key={candidate}
               value={candidate}
-              disabled={
-                !capabilities?.encode.includes(candidate) ||
-                !capabilities?.decode.includes(candidate)
-              }
+              disabled={!capabilities?.encode.includes(candidate)
+                || !capabilities?.decode.includes(candidate)}
             >
               {candidate === "h264" ? "H.264" : "HEVC"}
             </option>

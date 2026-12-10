@@ -930,9 +930,11 @@ static asciichat_error_t websocket_append_fragment(websocket_recv_msg_t frag,
   size_t assembled_size = *assembly_size;
   size_t assembled_capacity = *assembly_capacity;
   const size_t MAX_REASSEMBLY_SIZE = MAX_PACKET_SIZE + sizeof(packet_header_t);
-  if (assembled_size > MAX_REASSEMBLY_SIZE || frag.len > MAX_REASSEMBLY_SIZE - assembled_size) {
+  if (assembled_size > MAX_REASSEMBLY_SIZE ||
+      frag.len > MAX_REASSEMBLY_SIZE - assembled_size) {
     buffer_release(frag.data);
-    return SET_ERRNO(ERROR_NETWORK_SIZE, "WebSocket frame exceeds maximum packet size");
+    return SET_ERRNO(ERROR_NETWORK_SIZE,
+                     "WebSocket frame exceeds maximum packet size");
   }
   // Grow assembled buffer if needed
   size_t required_size = assembled_size + frag.len;

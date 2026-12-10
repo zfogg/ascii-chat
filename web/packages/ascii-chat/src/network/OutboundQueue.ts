@@ -86,8 +86,10 @@ export class OutboundQueue {
       packet.byteLength,
     );
     const type = view.getUint16(8, false);
-    if (type === 3001 && packet.length >= 30
-      && (view.getUint32(22) > 2048 || view.getUint32(26) > 1080)) {
+    if (
+      type === 3001 && packet.length >= 30
+      && (view.getUint32(22) > 2048 || view.getUint32(26) > 1080)
+    ) {
       throw new Error("Raw video exceeds 2048x1080");
     }
     const stream = view.getUint32(18, false);

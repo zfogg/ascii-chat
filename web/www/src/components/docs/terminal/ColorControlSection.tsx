@@ -44,18 +44,16 @@ export default function ColorControlSection() {
           Enable/Disable Color
         </Heading>
         <p className="docs-paragraph">
-          The <code>--color</code> flag controls whether colors are displayed at all (independent of
-          color mode):
+          The <code>--color</code> flag controls whether colors are displayed at all (independent of color mode):
         </p>
         <CodeBlock language="bash">
-          {
-            "# Auto-detect (DEFAULT)\nascii-chat client example.com --color auto\n\n# Force colors on (even when piped)\nascii-chat mirror --color true | tee output.txt\n\n# Force colors off (monochrome)\nascii-chat client --color false\n\n# Via environment variable\nASCII_CHAT_COLOR=false ascii-chat client"
-          }
+          {"# Auto-detect (DEFAULT)\nascii-chat client example.com --color auto\n\n# Force colors on (even when piped)\nascii-chat mirror --color true | tee output.txt\n\n# Force colors off (monochrome)\nascii-chat client --color false\n\n# Via environment variable\nASCII_CHAT_COLOR=false ascii-chat client"}
         </CodeBlock>
         <div className="info-box-info mt-3">
           <p className="text-gray-300 text-sm">
-            <strong>When colors are disabled:</strong> Display switches to monochrome (black and
-            white). Piping automatically disables colors unless <code>--color true</code> is used.
+            <strong>When colors are disabled:</strong>{" "}
+            Display switches to monochrome (black and white). Piping automatically disables colors unless{" "}
+            <code>--color true</code> is used.
           </p>
         </div>
       </div>
@@ -77,9 +75,7 @@ export default function ColorControlSection() {
           )
         </p>
         <CodeBlock language="bash">
-          {
-            "# Auto-detect (RECOMMENDED)\nascii-chat client --color-mode auto\n\n# Force specific color mode\nascii-chat client --color-mode truecolor  # 16M colors (best quality)\nascii-chat client --color-mode 256        # 256-color xterm\nascii-chat client --color-mode 16         # Basic ANSI colors\nascii-chat client --color-mode none       # Monochrome\n\n# Via environment\nexport ASCII_CHAT_COLOR_MODE=256"
-          }
+          {"# Auto-detect (RECOMMENDED)\nascii-chat client --color-mode auto\n\n# Force specific color mode\nascii-chat client --color-mode truecolor  # 16M colors (best quality)\nascii-chat client --color-mode 256        # 256-color xterm\nascii-chat client --color-mode 16         # Basic ANSI colors\nascii-chat client --color-mode none       # Monochrome\n\n# Via environment\nexport ASCII_CHAT_COLOR_MODE=256"}
         </CodeBlock>
         <div className="space-y-2 mt-3">
           <div className="card-standard accent-purple">
@@ -115,9 +111,7 @@ export default function ColorControlSection() {
           Control the color scheme for ascii-chat's debug/log output (not video display):
         </p>
         <CodeBlock language="bash">
-          {
-            "# Available schemes: pastel, nord, solarized-dark, dracula, gruvbox-dark, monokai, etc.\nascii-chat client --color-scheme dracula\n\n# Via environment\nexport ASCII_CHAT_COLOR_SCHEME=nord"
-          }
+          {"# Available schemes: pastel, nord, solarized-dark, dracula, gruvbox-dark, monokai, etc.\nascii-chat client --color-scheme dracula\n\n# Via environment\nexport ASCII_CHAT_COLOR_SCHEME=nord"}
         </CodeBlock>
       </div>
       <div className="mt-8">

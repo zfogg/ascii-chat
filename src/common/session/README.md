@@ -734,7 +734,7 @@ Host and participant both provide callback-based interfaces for integration with
 | **render.h**                | Unified render loop                |
 | **audio.h**                 | Audio capture/playback             |
 | **keyboard_handler.h**      | Interactive controls               |
-| **log_buffer.h**    | Log capture for screens            |
+| **log_buffer.h**            | Log capture for screens            |
 | **settings.h**              | Thread-safe session settings       |
 | **consensus.h**             | State coordination protocol        |
 | **consensus_integration.h** | Consensus integration helpers      |

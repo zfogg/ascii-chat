@@ -10,9 +10,9 @@
 
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/tests/logging.h>
+#include <ascii-chat/util/image.h>
 #include <ascii-chat/video/ascii/ascii.h>
 #include <ascii-chat/video/rgba/image.h>
-#include <ascii-chat/util/image.h>
 
 // Custom init function
 void image_test_init(void) {}

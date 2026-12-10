@@ -30,13 +30,12 @@ test.describe("live webcam", () => {
       }
       await page.addInitScript(() => {
         const draw = CanvasRenderingContext2D.prototype.drawImage;
-        CanvasRenderingContext2D.prototype.drawImage = function (
+        CanvasRenderingContext2D.prototype.drawImage = function(
           this: CanvasRenderingContext2D,
           ...args: [CanvasImageSource, ...number[]]
         ) {
           if (this.canvas.dataset["faceFollow"] && args.length === 9) {
-            (window as unknown as Record<string, unknown>)["__faceDraw"] =
-              Array.from(args).slice(1);
+            (window as unknown as Record<string, unknown>)["__faceDraw"] = Array.from(args).slice(1);
           }
           return Reflect.apply(draw, this, args);
         };
@@ -105,8 +104,7 @@ async function state(page: Page): Promise<number[]> {
     .locator("canvas[data-face-follow]")
     .first()
     .evaluate(
-      (canvas) =>
-        JSON.parse((canvas as HTMLCanvasElement).dataset["faceFollow"] ?? "[]") as number[],
+      (canvas) => JSON.parse((canvas as HTMLCanvasElement).dataset["faceFollow"] ?? "[]") as number[],
     );
 }
 
@@ -115,9 +113,7 @@ test("screen capture honors user-enabled Face Follow and its debug view", async 
 }, testInfo) => {
   const clip = path.resolve("../../artifacts/face-follow/seated.mp4");
   test.skip(!existsSync(clip), "Generate the moving-face fixture first");
-  await page.route("**/display-face-fixture.mp4", (route) =>
-    route.fulfill({ path: clip, contentType: "video/mp4" }),
-  );
+  await page.route("**/display-face-fixture.mp4", (route) => route.fulfill({ path: clip, contentType: "video/mp4" }));
   await page.addInitScript(() => {
     navigator.mediaDevices.getDisplayMedia = async () => {
       const video = document.createElement("video");
@@ -158,9 +154,7 @@ test("screen capture honors user-enabled Face Follow and its debug view", async 
 async function mediaTime(page: Page): Promise<number> {
   return page
     .locator("video")
-    .evaluateAll((videos) =>
-      Math.max(...videos.map((video) => (video as HTMLVideoElement).currentTime)),
-    );
+    .evaluateAll((videos) => Math.max(...videos.map((video) => (video as HTMLVideoElement).currentTime)));
 }
 
 declare global {
@@ -211,7 +205,7 @@ test("real detector follows a moving face, retains its subject, widens on loss a
       ticks.push({
         time: Number(canvas.dataset["faceFollowTick"]),
         values: JSON.parse(canvas.dataset["faceFollow"] ?? "[]") as number[],
-      }),
+      })
     ).observe(canvas, {
       attributes: true,
       attributeFilter: ["data-face-follow-tick"],
@@ -263,8 +257,7 @@ test("real detector follows a moving face, retains its subject, widens on loss a
     true,
   );
   const ticks = await page.evaluate(
-    () =>
-      (window as unknown as Record<string, { time: number; values: number[] }[]>)["__faceTicks"]!,
+    () => (window as unknown as Record<string, { time: number; values: number[] }[]>)["__faceTicks"]!,
   );
   await testInfo.attach("controller-ticks", {
     body: JSON.stringify(ticks),

@@ -68,7 +68,8 @@ acip_server_receive_and_dispatch(acip_transport_t *transport, void *client_ctx,
   if (envelope.type == PACKET_TYPE_IMAGE_FRAME &&
       !packet_raw_video_dimensions_valid(envelope.data, envelope.len)) {
     packet_envelope_release(&envelope);
-    return SET_ERRNO(ERROR_NETWORK_SIZE, "Raw video exceeds 2048x1080 or is truncated");
+    return SET_ERRNO(ERROR_NETWORK_SIZE,
+                     "Raw video exceeds 2048x1080 or is truncated");
   }
 
   // Dispatch packet to appropriate ACIP handler

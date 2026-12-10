@@ -496,18 +496,24 @@ static asciichat_error_t capture_upload(acip_transport_t *transport,
 
 static const acip_transport_methods_t upload_methods = {.send = capture_upload};
 
-TEST_CASE("acip_upload/raw RGBA carries four bytes per pixel and enforces 2K", "[acip_upload] [unit]") {
+TEST_CASE("acip_upload/raw RGBA carries four bytes per pixel and enforces 2K",
+          "[acip_upload] [unit]") {
   upload_observation records{};
   acip_transport_t transport{};
   transport.methods = &upload_methods;
   transport.user_data = &records;
   const uint8_t rgba[] = {1, 2, 3, 4, 5, 6, 7, 8};
-  REQUIRE(acip_send_image_frame(&transport, rgba, 2, 1, PIXEL_FORMAT_RGBA) == ASCIICHAT_OK);
+  REQUIRE(acip_send_image_frame(&transport, rgba, 2, 1, PIXEL_FORMAT_RGBA) ==
+          ASCIICHAT_OK);
   REQUIRE(records.packets.size() == 1);
-  REQUIRE(records.packets[0].data.size() == sizeof(image_frame_packet_t) + sizeof(rgba));
-  CHECK(memcmp(records.packets[0].data.data() + sizeof(image_frame_packet_t), rgba, sizeof(rgba)) == 0);
-  REQUIRE(acip_send_image_frame(&transport, rgba, 2049, 1, PIXEL_FORMAT_RGBA) == ERROR_NETWORK_SIZE);
-  REQUIRE(acip_send_image_frame(&transport, rgba, 1, 1081, PIXEL_FORMAT_RGBA) == ERROR_NETWORK_SIZE);
+  REQUIRE(records.packets[0].data.size() ==
+          sizeof(image_frame_packet_t) + sizeof(rgba));
+  CHECK(memcmp(records.packets[0].data.data() + sizeof(image_frame_packet_t),
+               rgba, sizeof(rgba)) == 0);
+  REQUIRE(acip_send_image_frame(&transport, rgba, 2049, 1, PIXEL_FORMAT_RGBA) ==
+          ERROR_NETWORK_SIZE);
+  REQUIRE(acip_send_image_frame(&transport, rgba, 1, 1081, PIXEL_FORMAT_RGBA) ==
+          ERROR_NETWORK_SIZE);
 }
 
 TEST_CASE(

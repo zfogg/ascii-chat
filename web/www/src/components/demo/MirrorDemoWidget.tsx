@@ -13,10 +13,10 @@ import { playMedia } from "@ascii-chat/shared/devices/playMedia";
 import { useCameraExposure } from "@ascii-chat/shared/hooks/useCameraExposure";
 import { type MediaSource, MediaSourceType } from "@ascii-chat/shared/utils";
 import { reportCameraTrack } from "ascii-chat/capture/cameraRate";
-import { AudioSource } from "ascii-chat/options";
 import type { AsciiChatOptions } from "ascii-chat/options";
-import { AsciiChatProvider, useAsciiChatContext } from "ascii-chat/react";
+import { AudioSource } from "ascii-chat/options";
 import type { AsciiRendererHandle } from "ascii-chat/react";
+import { AsciiChatProvider, useAsciiChatContext } from "ascii-chat/react";
 import { AsciiRenderer as AsciiCanvas } from "ascii-chat/react";
 import { captureVisualizationAudio, useCanvasCapture } from "ascii-chat/video";
 import {
@@ -82,14 +82,12 @@ function applyDemoOption(
     color_mode: settings.color_mode ?? colorModeValues[defaultBrowserSettings.colorMode],
     color_filter: settings.color_filter ?? colorFilterValues[defaultBrowserSettings.colorFilter],
     render_mode: settings.render_mode ?? defaultBrowserSettings.renderMode,
-    renderer:
-      settings.renderer ??
-      (defaultBrowserSettings.renderer === "glyph" ? TextRenderer.Glyph : TextRenderer.Luminance),
+    renderer: settings.renderer
+      ?? (defaultBrowserSettings.renderer === "glyph" ? TextRenderer.Glyph : TextRenderer.Luminance),
     stabilize: settings.stabilize ?? defaultBrowserSettings.stabilize,
-    palette_type:
-      settings.palette_custom !== undefined
-        ? paletteTypes.custom
-        : (settings.palette_type ?? paletteTypes[defaultBrowserSettings.palette]),
+    palette_type: settings.palette_custom !== undefined
+      ? paletteTypes.custom
+      : (settings.palette_type ?? paletteTypes[defaultBrowserSettings.palette]),
     ...(settings.palette_custom !== undefined ? { palette_custom: settings.palette_custom } : {}),
     matrix_rain: matrixRainNow && !fft && !waveform,
     waveform,
@@ -148,9 +146,9 @@ function MirrorDemoWidgetContent({
     const stored = getMediaDevicePreferences();
     const previous = lastStoredPreferencesRef.current;
     if (
-      stored.cameraId !== previous.cameraId ||
-      stored.microphoneId !== previous.microphoneId ||
-      stored.speakerId !== previous.speakerId
+      stored.cameraId !== previous.cameraId
+      || stored.microphoneId !== previous.microphoneId
+      || stored.speakerId !== previous.speakerId
     ) {
       lastStoredPreferencesRef.current = stored;
       devicePreferencesRef.current = stored;
@@ -364,9 +362,9 @@ function MirrorDemoWidgetContent({
         (samples) => {
           const source = sourceRef.current;
           if (
-            !isWasmReady() ||
-            !source ||
-            (source === MediaSourceType.FILE && videoRef.current?.paused)
+            !isWasmReady()
+            || !source
+            || (source === MediaSourceType.FILE && videoRef.current?.paused)
           ) {
             return;
           }
@@ -662,8 +660,8 @@ function MirrorDemoWidgetContent({
     if (!source || !wasmReady) return;
     if (termDims.cols <= 0 || termDims.rows <= 0) return;
     if (
-      (selectedOption?.settings.waveform || selectedOption?.settings.fft) &&
-      frameIntervalRef.current
+      (selectedOption?.settings.waveform || selectedOption?.settings.fft)
+      && frameIntervalRef.current
     ) {
       return;
     }
@@ -742,8 +740,8 @@ function MirrorDemoWidgetContent({
       if (sourceRef.current === MediaSourceType.WEBCAM && (!keys || keys.includes("cameraId"))) {
         void startWebcam();
       } else if (
-        sourceRef.current === MediaSourceType.MICROPHONE &&
-        (!keys || keys.includes("microphoneId"))
+        sourceRef.current === MediaSourceType.MICROPHONE
+        && (!keys || keys.includes("microphoneId"))
       ) {
         void startMicrophone();
       }
@@ -751,7 +749,7 @@ function MirrorDemoWidgetContent({
         const target = audioContextRef.current ?? videoRef.current;
         if (target) {
           void applyAudioOutputDevice(target, currentDevicePreferences().speakerId).catch((cause) =>
-            setError(String(cause)),
+            setError(String(cause))
           );
         }
       }
@@ -826,12 +824,10 @@ function MirrorDemoWidgetContent({
 
       <div
         className="relative bg-[#0c0c0c] overflow-hidden demo-widget-container"
-        style={
-          {
-            "--demo-widget-height": height,
-            "--demo-widget-min-height": `${minHeight}px`,
-          } as unknown as React.CSSProperties
-        }
+        style={{
+          "--demo-widget-height": height,
+          "--demo-widget-min-height": `${minHeight}px`,
+        } as unknown as React.CSSProperties}
       >
         <div className="demo-widget-inner">
           <AsciiCanvas
@@ -900,23 +896,25 @@ function MirrorDemoWidgetContent({
                 </p>
               )}
               <div className="flex gap-3">
-                {isAudioVisualization ? (
-                  <button
-                    onClick={startMicrophone}
-                    disabled={loading}
-                    className="px-4 py-2 rounded bg-cyan-600 hover:bg-cyan-500 hover:scale-110 transform transition-transform cursor-pointer text-white text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {loading ? "Loading..." : "Microphone"}
-                  </button>
-                ) : (
-                  <button
-                    onClick={startWebcam}
-                    disabled={loading}
-                    className="px-4 py-2 rounded bg-cyan-600 hover:bg-cyan-500 hover:scale-110 transform transition-transform cursor-pointer text-white text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {loading ? "Loading..." : "Webcam"}
-                  </button>
-                )}
+                {isAudioVisualization
+                  ? (
+                    <button
+                      onClick={startMicrophone}
+                      disabled={loading}
+                      className="px-4 py-2 rounded bg-cyan-600 hover:bg-cyan-500 hover:scale-110 transform transition-transform cursor-pointer text-white text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {loading ? "Loading..." : "Microphone"}
+                    </button>
+                  )
+                  : (
+                    <button
+                      onClick={startWebcam}
+                      disabled={loading}
+                      className="px-4 py-2 rounded bg-cyan-600 hover:bg-cyan-500 hover:scale-110 transform transition-transform cursor-pointer text-white text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {loading ? "Loading..." : "Webcam"}
+                    </button>
+                  )}
                 {!webcamOnly && (
                   <button
                     onClick={startDemo}

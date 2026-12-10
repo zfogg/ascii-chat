@@ -8,8 +8,8 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { DEFAULT_CRYPTO_SETTINGS, type CryptoSettings } from "../crypto/settings.js";
 import { getUnlockedBrowserKeys, subscribeBrowserKeyLocks } from "../crypto/keys.js";
+import { type CryptoSettings, DEFAULT_CRYPTO_SETTINGS } from "../crypto/settings.js";
 import type { AsciiChatOptions } from "../options.js";
 
 export interface AsciiChatDevicePreferences {

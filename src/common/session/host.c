@@ -1248,8 +1248,10 @@ host_connection_packet(network_connection_t *connection, packet_type_t type,
     }
     return result;
   }
-  if (type == PACKET_TYPE_IMAGE_FRAME && !packet_raw_video_dimensions_valid(payload, length))
-    return SET_ERRNO(ERROR_NETWORK_SIZE, "Raw video exceeds 2048x1080 or is truncated");
+  if (type == PACKET_TYPE_IMAGE_FRAME &&
+      !packet_raw_video_dimensions_valid(payload, length))
+    return SET_ERRNO(ERROR_NETWORK_SIZE,
+                     "Raw video exceeds 2048x1080 or is truncated");
   return session_host_receive_packet(arg, client->client_id, type, payload,
                                      length);
 }

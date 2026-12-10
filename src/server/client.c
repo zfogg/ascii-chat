@@ -825,8 +825,10 @@ static acip_server_callbacks_t g_acip_server_callbacks;
 asciichat_error_t server_dispatch_packet(client_info_t *client,
                                          packet_type_t type, const void *data,
                                          size_t length) {
-  if (type == PACKET_TYPE_IMAGE_FRAME && !packet_raw_video_dimensions_valid(data, length))
-    return SET_ERRNO(ERROR_NETWORK_SIZE, "Raw video exceeds 2048x1080 or is truncated");
+  if (type == PACKET_TYPE_IMAGE_FRAME &&
+      !packet_raw_video_dimensions_valid(data, length))
+    return SET_ERRNO(ERROR_NETWORK_SIZE,
+                     "Raw video exceeds 2048x1080 or is truncated");
   if (type == PACKET_TYPE_ACIP_SETTINGS_SYNC)
     return handle_runtime_settings(client, data, length);
   bool encoded = type == PACKET_TYPE_IMAGE_FRAME_H264 ||
@@ -1140,7 +1142,8 @@ static void acip_server_on_image_frame(const image_frame_packet_t *header,
                        header->pixel_format == PIXEL_FORMAT_BGRA;
   const size_t pixels = (size_t)header->width * header->height;
   const size_t source_stride = four_bytes ? 4 : 3;
-  if (header->pixel_format < PIXEL_FORMAT_RGB || header->pixel_format > PIXEL_FORMAT_BGRA ||
+  if (header->pixel_format < PIXEL_FORMAT_RGB ||
+      header->pixel_format > PIXEL_FORMAT_BGRA ||
       pixels > SIZE_MAX / source_stride || data_len != pixels * source_stride) {
     disconnect_client_for_bad_data(client, "Invalid raw video format or size");
     return;

@@ -155,13 +155,13 @@ TEST_CASE("crypto/20_mib_plaintext_boundary", "[crypto] [unit]") {
                          ciphertext.data(), ciphertext.size(),
                          &encrypted_size) == CRYPTO_OK);
   REQUIRE(crypto_decrypt(&ctx, ciphertext.data(), encrypted_size,
-                         decoded.data(), decoded.size(), &decoded_size) ==
-          CRYPTO_OK);
+                         decoded.data(), decoded.size(),
+                         &decoded_size) == CRYPTO_OK);
   REQUIRE(decoded_size == limit);
   REQUIRE(decoded == plaintext);
   REQUIRE(crypto_encrypt(&ctx, plaintext.data(), limit + 1, ciphertext.data(),
-                         ciphertext.size(), &encrypted_size) ==
-          CRYPTO_ERROR_INVALID_PARAMS);
+                         ciphertext.size(),
+                         &encrypted_size) == CRYPTO_ERROR_INVALID_PARAMS);
   crypto_destroy(&ctx);
 }
 

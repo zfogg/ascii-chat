@@ -1,17 +1,11 @@
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
-import {
-  AsciiChatCryptoModal,
-  AsciiChatProvider,
-  AsciiChatSettingsModal,
-  useAsciiChatContext,
-} from "ascii-chat/react";
+import { AsciiChatCryptoModal, AsciiChatProvider, AsciiChatSettingsModal, useAsciiChatContext } from "ascii-chat/react";
 import { expect, test } from "vite-plus/test";
 import { useRenderSettings } from "../../src/hooks/useRenderSettings";
 import { useUrlOption } from "../../src/hooks/useUrlOption";
 
 function ContextConsumer() {
-  const { options, cryptoSettings, setCryptoSettings, devicePreferences, setDevicePreferences } =
-    useAsciiChatContext();
+  const { options, cryptoSettings, setCryptoSettings, devicePreferences, setDevicePreferences } = useAsciiChatContext();
   return (
     <>
       <output data-testid="options">{JSON.stringify(options)}</output>
@@ -71,9 +65,7 @@ test("keeps web renderer settings and context options in sync in both directions
   );
   act(() => hook.result.current.settings[1]((current) => ({ ...current, faceFollow: true })));
   expect(hook.result.current.context.options.face_follow).toBe(true);
-  act(() =>
-    hook.result.current.context.setOptions((current) => ({ ...current, face_follow: false })),
-  );
+  act(() => hook.result.current.context.setOptions((current) => ({ ...current, face_follow: false })));
   expect(hook.result.current.settings[0].faceFollow).toBe(false);
 });
 
@@ -93,9 +85,7 @@ test("keeps connection inputs, URL navigation, and native options in sync", () =
   act(() => hook.result.current.input[1]("second"));
   expect(hook.result.current.context.options.turn_username).toBe("second");
   expect(new URLSearchParams(location.search).get("turnUsername")).toBe("second");
-  act(() =>
-    hook.result.current.context.setOptions((current) => ({ ...current, turn_username: "third" })),
-  );
+  act(() => hook.result.current.context.setOptions((current) => ({ ...current, turn_username: "third" })));
   expect(hook.result.current.input[0]).toBe("third");
   expect(new URLSearchParams(location.search).get("turnUsername")).toBe("third");
   act(() => {

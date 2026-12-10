@@ -29,17 +29,16 @@ function readFields(
   for (const [name, initial] of Object.entries(defaults)) {
     const key = prefix + name;
     if (isRecord(initial)) {
-      result[name] =
-        params.get(key) === ""
-          ? {}
-          : readFields(
-              params,
-              name === "activeVerificationKeyIds" &&
-                [...params.keys()].some((field) => field.startsWith(`${key}.`))
-                ? {}
-                : initial,
-              `${key}.`,
-            );
+      result[name] = params.get(key) === ""
+        ? {}
+        : readFields(
+          params,
+          name === "activeVerificationKeyIds"
+            && [...params.keys()].some((field) => field.startsWith(`${key}.`))
+            ? {}
+            : initial,
+          `${key}.`,
+        );
     } else {
       result[name] = readScalar(params.get(key), initial);
       if (name === "renderer" && result[name] !== "luminance" && result[name] !== "glyph") {
@@ -48,10 +47,10 @@ function readFields(
       if (name === "zalgo" || name === "renderMode") {
         const level = result[name];
         if (
-          typeof level !== "number" ||
-          !Number.isInteger(level) ||
-          level < 0 ||
-          level > (name === "renderMode" ? 2 : 10)
+          typeof level !== "number"
+          || !Number.isInteger(level)
+          || level < 0
+          || level > (name === "renderMode" ? 2 : 10)
         ) {
           result[name] = initial;
         }
@@ -76,9 +75,7 @@ function writeFields(
   for (const [name, value] of Object.entries(values)) {
     const key = prefix + name;
     if (isRecord(value)) {
-      const previousKeys = Array.from(params.keys()).filter((existing) =>
-        existing.startsWith(`${key}.`),
-      );
+      const previousKeys = Array.from(params.keys()).filter((existing) => existing.startsWith(`${key}.`));
       for (const existing of previousKeys) params.delete(existing);
       params.delete(key);
       const initial = defaults[name];

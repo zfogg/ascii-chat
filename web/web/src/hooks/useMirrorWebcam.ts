@@ -1,8 +1,17 @@
 import { cameraConstraints, microphoneConstraints } from "@ascii-chat/shared/devices/mediaDevicePreferences";
 import { cameraAcquisitionFps, preferCameraMaximum } from "ascii-chat/capture/cameraRate";
-import { useTestPattern } from "ascii-chat/video";
 import { AsciiChatContext } from "ascii-chat/react";
-import { type MutableRefObject, type RefObject, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useTestPattern } from "ascii-chat/video";
+import {
+  type MutableRefObject,
+  type RefObject,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import type { AsciiChatSettingsState } from "../components";
 import { acquireMediaStream } from "../utils/acquireMediaStream";
 import {
@@ -61,7 +70,9 @@ export function useMirrorWebcam({
 }: UseMirrorWebcamParams) {
   const context = useContext(AsciiChatContext);
   const devicePreferencesRef = useRef(context?.devicePreferences);
-  useLayoutEffect(() => { devicePreferencesRef.current = context?.devicePreferences; }, [context?.devicePreferences]);
+  useLayoutEffect(() => {
+    devicePreferencesRef.current = context?.devicePreferences;
+  }, [context?.devicePreferences]);
   const testPattern = useTestPattern();
   const devAutoStartRef = useRef(false);
   const startGenerationRef = useRef(0);

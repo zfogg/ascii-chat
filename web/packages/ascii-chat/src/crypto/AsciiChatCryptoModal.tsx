@@ -15,12 +15,7 @@ import {
   validateSshPrivateKey,
   validateSshPublicKey,
 } from "./index.js";
-import type {
-  CryptoSettings,
-  StoredIdentityKey,
-  StoredVerificationKey,
-  VerificationKeyTarget,
-} from "./settings.js";
+import type { CryptoSettings, StoredIdentityKey, StoredVerificationKey, VerificationKeyTarget } from "./settings.js";
 import { MAX_CRYPTO_KEYS, readCryptoUrl, writeCryptoUrl } from "./settings.js";
 
 export interface AsciiChatCryptoModalProps {
@@ -93,7 +88,7 @@ function AsciiChatCryptoModalContent({
     persistUrlState,
   );
   const [privateContents, setPrivateContents] = useState(() =>
-    persistUrlState ? sessionStorage.getItem("ascii-chat.crypto-private-entry") || "" : "",
+    persistUrlState ? sessionStorage.getItem("ascii-chat.crypto-private-entry") || "" : ""
   );
   useEffect(() => {
     if (persistUrlState) sessionStorage.setItem("ascii-chat.crypto-private-entry", privateContents);
@@ -166,8 +161,7 @@ function AsciiChatCryptoModalContent({
 
   if (!open) return null;
 
-  const update = (changes: Partial<CryptoSettings>) =>
-    setDraft((current) => ({ ...current, ...changes }));
+  const update = (changes: Partial<CryptoSettings>) => setDraft((current) => ({ ...current, ...changes }));
 
   const addPrivateKey = async () => {
     if (draft.privateKeys.length >= MAX_CRYPTO_KEYS || addingPrivateKey) return;
@@ -193,10 +187,10 @@ function AsciiChatCryptoModalContent({
         current.privateKeys.length >= MAX_CRYPTO_KEYS
           ? current
           : {
-              ...current,
-              privateKeys: [...current.privateKeys, key],
-              activePrivateKeyId: key.id,
-            },
+            ...current,
+            privateKeys: [...current.privateKeys, key],
+            activePrivateKeyId: key.id,
+          }
       );
       setPrivateName("");
       setPrivateContents("");
@@ -216,8 +210,8 @@ function AsciiChatCryptoModalContent({
   const close = () => {
     for (const key of draft.privateKeys) {
       if (
-        key.protectedOpenPgp &&
-        !settings.privateKeys.some((saved) => saved.contents === key.contents)
+        key.protectedOpenPgp
+        && !settings.privateKeys.some((saved) => saved.contents === key.contents)
       ) {
         forgetUnlockedBrowserKey(key.contents);
       }
@@ -255,13 +249,13 @@ function AsciiChatCryptoModalContent({
         current.verificationKeys.length >= MAX_CRYPTO_KEYS
           ? current
           : {
-              ...current,
-              verificationKeys: [...current.verificationKeys, key],
-              activeVerificationKeyIds: {
-                ...current.activeVerificationKeyIds,
-                [verificationTarget]: key.id,
-              },
+            ...current,
+            verificationKeys: [...current.verificationKeys, key],
+            activeVerificationKeyIds: {
+              ...current.activeVerificationKeyIds,
+              [verificationTarget]: key.id,
             },
+          }
       );
       setVerificationName("");
       setVerificationContents("");
@@ -302,9 +296,7 @@ function AsciiChatCryptoModalContent({
                 : "ED25519 · LOCKED"
               : "PRIVATE IDENTITY · ED25519"}
           </small>
-          {details?.fingerprint && (
-            <code className="crypto-key-fingerprint">{details.fingerprint}</code>
-          )}
+          {details?.fingerprint && <code className="crypto-key-fingerprint">{details.fingerprint}</code>}
         </th>
         <td className="crypto-key-comment" dir="auto">
           {details?.comment ?? (details === null && !key.protectedOpenPgp ? "Unavailable" : "—")}
@@ -345,8 +337,7 @@ function AsciiChatCryptoModalContent({
                 update({
                   privateKeys: draft.privateKeys.filter((item) => item.id !== key.id),
                   activePrivateKeyId: active ? null : draft.activePrivateKeyId,
-                })
-              }
+                })}
             >
               Delete key
             </button>
@@ -365,9 +356,7 @@ function AsciiChatCryptoModalContent({
         <th scope="row" className="crypto-key-name">
           <strong>{key.name}</strong>
           <small>{targetLabel}</small>
-          {details?.fingerprint && (
-            <code className="crypto-key-fingerprint">{details.fingerprint}</code>
-          )}
+          {details?.fingerprint && <code className="crypto-key-fingerprint">{details.fingerprint}</code>}
         </th>
         <td className="crypto-key-comment" dir="auto">
           {details?.comment ?? (details === null ? "Unavailable" : "—")}
@@ -384,8 +373,7 @@ function AsciiChatCryptoModalContent({
                     ...draft.activeVerificationKeyIds,
                     [key.target]: key.id,
                   },
-                })
-              }
+                })}
             >
               {active ? "Active" : "Set active"}
             </button>
@@ -413,10 +401,9 @@ function AsciiChatCryptoModalContent({
     );
   });
 
-  const passwordError =
-    draft.authenticationEnabled &&
-    draft.password.length > 0 &&
-    (draft.password.length < 8 || draft.password.length > 255);
+  const passwordError = draft.authenticationEnabled
+    && draft.password.length > 0
+    && (draft.password.length < 8 || draft.password.length > 255);
 
   return (
     <Modal open={open} onClose={close} className="crypto-modal">
@@ -447,22 +434,17 @@ function AsciiChatCryptoModalContent({
                 <strong>ascii-chat&apos;s custom end-to-end encryption</strong>
                 <small>Encrypt ascii-chat call traffic between this browser and the peer.</small>
                 <small>
-                  Automatic enables ACIP encryption for WS and for password authentication. WSS uses
-                  TLS by default. Disabled keeps authentication available without ACIP payload
-                  encryption.
+                  Automatic enables ACIP encryption for WS and for password authentication. WSS uses TLS by default.
+                  Disabled keeps authentication available without ACIP payload encryption.
                 </small>
               </div>
               <select
                 aria-label="ascii-chat's custom end-to-end encryption"
-                value={
-                  draft.customEncryption === null ? "auto" : draft.customEncryption ? "on" : "off"
-                }
+                value={draft.customEncryption === null ? "auto" : draft.customEncryption ? "on" : "off"}
                 onChange={(event) =>
                   update({
-                    customEncryption:
-                      event.target.value === "auto" ? null : event.target.value === "on",
-                  })
-                }
+                    customEncryption: event.target.value === "auto" ? null : event.target.value === "on",
+                  })}
               >
                 <option value="auto">Automatic</option>
                 <option value="on">Enabled</option>
@@ -483,8 +465,7 @@ function AsciiChatCryptoModalContent({
                 onChange={() =>
                   update({
                     authenticationEnabled: !draft.authenticationEnabled,
-                  })
-                }
+                  })}
               />
             </div>
 
@@ -505,8 +486,7 @@ function AsciiChatCryptoModalContent({
                 }}
               />
               <p className="crypto-help">
-                Optional. Use the same password as the server. Password plus identity key enables
-                both checks.
+                Optional. Use the same password as the server. Password plus identity key enables both checks.
               </p>
               {(authError || passwordError) && (
                 <p role="alert" className="crypto-error">
@@ -518,8 +498,7 @@ function AsciiChatCryptoModalContent({
             <div className="crypto-field">
               <span className="crypto-field-label">Private keys</span>
               <p className="crypto-help">
-                Choose which identity this browser presents. Keep multiple keys here and switch
-                without importing again.
+                Choose which identity this browser presents. Keep multiple keys here and switch without importing again.
               </p>
               <div className="crypto-key-actions">
                 <span className="crypto-help">Active key is shared by Client and Discovery.</span>
@@ -551,11 +530,9 @@ function AsciiChatCryptoModalContent({
                   Delete all private keys
                 </button>
               </div>
-              {privateRows.length ? (
-                <KeyTable label="Private keys">{privateRows}</KeyTable>
-              ) : (
-                <p className="crypto-help">No private keys added yet.</p>
-              )}
+              {privateRows.length
+                ? <KeyTable label="Private keys">{privateRows}</KeyTable>
+                : <p className="crypto-help">No private keys added yet.</p>}
               {unlockKey && (
                 <form
                   className="crypto-key-entry"
@@ -598,9 +575,8 @@ function AsciiChatCryptoModalContent({
                 <div className="crypto-key-entry">
                   <div className="crypto-field-label">OpenSSH or OpenPGP Ed25519 private key</div>
                   <p className="crypto-help">
-                    OpenPGP keys may be passphrase-protected. OpenSSH keys must be unencrypted. Use
-                    Choose file for binary OpenPGP exports (.gpg/.pgp), or paste the armored text
-                    (.asc).
+                    OpenPGP keys may be passphrase-protected. OpenSSH keys must be unencrypted. Use Choose file for
+                    binary OpenPGP exports (.gpg/.pgp), or paste the armored text (.asc).
                   </p>
                   <div className="crypto-input-action">
                     <input
@@ -643,13 +619,12 @@ function AsciiChatCryptoModalContent({
                                 error instanceof BrowserKeyLockedError
                                   ? ""
                                   : error instanceof Error
-                                    ? error.message
-                                    : String(error),
+                                  ? error.message
+                                  : String(error),
                               );
                             }
                           },
-                        )
-                      }
+                        )}
                     />
                   </div>
                   <div className="crypto-field">
@@ -686,17 +661,15 @@ function AsciiChatCryptoModalContent({
                   )}
                   <div className="crypto-key-actions">
                     <span className="crypto-help">
-                      Key contents stay in this browser profile. OpenPGP public keys may be armored
-                      (.asc) or binary (.gpg/.pgp); select binary keys with Choose file…
+                      Key contents stay in this browser profile. OpenPGP public keys may be armored (.asc) or binary
+                      (.gpg/.pgp); select binary keys with Choose file…
                     </span>
                     <button
                       type="button"
                       className="crypto-add"
-                      disabled={
-                        addingPrivateKey ||
-                        (privateProtected && !privatePassphrase) ||
-                        draft.privateKeys.length >= MAX_CRYPTO_KEYS
-                      }
+                      disabled={addingPrivateKey
+                        || (privateProtected && !privatePassphrase)
+                        || draft.privateKeys.length >= MAX_CRYPTO_KEYS}
                       onClick={() => void addPrivateKey()}
                     >
                       {addingPrivateKey ? "Validating…" : "Add to list"}
@@ -709,10 +682,10 @@ function AsciiChatCryptoModalContent({
             <div className="crypto-warning">
               <span>◆</span>
               <span>
-                <b>Private key storage:</b> saving remembers the key contents in this browser&apos;s
-                local storage so both modes can use them. Protected OpenPGP keys stay encrypted in
-                browser storage. You’ll need to unlock them again after reloading. Unencrypted keys
-                are readable by anyone with access to this browser profile.
+                <b>Private key storage:</b>{" "}
+                saving remembers the key contents in this browser&apos;s local storage so both modes can use them.
+                Protected OpenPGP keys stay encrypted in browser storage. You’ll need to unlock them again after
+                reloading. Unencrypted keys are readable by anyone with access to this browser profile.
               </span>
             </div>
           </div>
@@ -758,11 +731,9 @@ function AsciiChatCryptoModalContent({
                   Delete all public keys
                 </button>
               </div>
-              {verificationRows.length ? (
-                <KeyTable label="Public verification keys">{verificationRows}</KeyTable>
-              ) : (
-                <p className="crypto-help">No server verification keys added yet.</p>
-              )}
+              {verificationRows.length
+                ? <KeyTable label="Public verification keys">{verificationRows}</KeyTable>
+                : <p className="crypto-help">No server verification keys added yet.</p>}
               {verificationEntryOpen && (
                 <div className="crypto-key-entry">
                   <label className="crypto-field-label" htmlFor="verification-target">
@@ -772,9 +743,7 @@ function AsciiChatCryptoModalContent({
                     id="verification-target"
                     aria-label="Verification key target"
                     value={verificationTarget}
-                    onChange={(event) =>
-                      setVerificationTarget(event.target.value as VerificationKeyTarget)
-                    }
+                    onChange={(event) => setVerificationTarget(event.target.value as VerificationKeyTarget)}
                   >
                     <option value="client-server">Chat server</option>
                     <option value="discovery-service">Discovery service</option>
@@ -823,8 +792,7 @@ function AsciiChatCryptoModalContent({
                                 );
                               }
                             },
-                          )
-                        }
+                          )}
                       />
                     </div>
                     <textarea
@@ -845,9 +813,7 @@ function AsciiChatCryptoModalContent({
                     <button
                       type="button"
                       className="crypto-add"
-                      disabled={
-                        addingVerificationKey || draft.verificationKeys.length >= MAX_CRYPTO_KEYS
-                      }
+                      disabled={addingVerificationKey || draft.verificationKeys.length >= MAX_CRYPTO_KEYS}
                       onClick={() => void addVerificationKey()}
                     >
                       {addingVerificationKey ? "Validating…" : "Add to list"}
@@ -861,8 +827,7 @@ function AsciiChatCryptoModalContent({
               <div className="crypto-toggle-copy">
                 <strong>Skip server identity verification</strong>
                 <small>
-                  Allow connecting without a matching trusted server key. This can expose you to
-                  impersonation.
+                  Allow connecting without a matching trusted server key. This can expose you to impersonation.
                 </small>
               </div>
               <AsciiChatModalSwitch
@@ -871,8 +836,7 @@ function AsciiChatCryptoModalContent({
                 onChange={() =>
                   update({
                     skipServerVerification: !draft.skipServerVerification,
-                  })
-                }
+                  })}
               />
             </div>
           </div>
@@ -881,15 +845,17 @@ function AsciiChatCryptoModalContent({
 
       <footer className="crypto-modal-foot">
         <div className="crypto-storage">
-          {persistUrlState ? (
-            <>
-              Saved on this browser · shared by Client and Discovery
-              <br />
-              Protected OpenPGP keys stay encrypted in browser storage.
-            </>
-          ) : (
-            "Settings are managed by this application."
-          )}
+          {persistUrlState
+            ? (
+              <>
+                Saved on this browser · shared by Client and Discovery
+                <br />
+                Protected OpenPGP keys stay encrypted in browser storage.
+              </>
+            )
+            : (
+              "Settings are managed by this application."
+            )}
         </div>
         <div className="crypto-actions">
           <button type="button" className="crypto-secondary" onClick={close}>
@@ -905,8 +871,8 @@ function AsciiChatCryptoModalContent({
               }
               for (const key of settings.privateKeys) {
                 if (
-                  key.protectedOpenPgp &&
-                  !draft.privateKeys.some((saved) => saved.contents === key.contents)
+                  key.protectedOpenPgp
+                  && !draft.privateKeys.some((saved) => saved.contents === key.contents)
                 ) {
                   forgetUnlockedBrowserKey(key.contents);
                 }

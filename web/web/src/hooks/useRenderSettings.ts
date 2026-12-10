@@ -1,18 +1,6 @@
-import {
-  type SetStateAction,
-  useCallback,
-  useContext,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import {
-  AsciiChatContext,
-  optionsPatchFromSettings,
-  settingsStateFromOptions,
-} from "ascii-chat/react";
 import type { AsciiChatOptions } from "ascii-chat/options";
+import { AsciiChatContext, optionsPatchFromSettings, settingsStateFromOptions } from "ascii-chat/react";
+import { type SetStateAction, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { AsciiChatSettingsState } from "../components";
 import { DEFAULT_SETTINGS } from "../utils/defaultSettings";
 import { useUrlState } from "./useUrlState";
@@ -25,14 +13,13 @@ export function useRenderSettings() {
     if (value !== "auto") return value;
     const params = new URLSearchParams(window.location.search);
     const animation = params.get("animation");
-    const key =
-      params.get("animationEnabled") === "true"
-        ? animation === "waveform"
-          ? "waveformFlipX"
-          : animation === "fft"
-            ? "fftFlipX"
-            : "matrixFlipX"
-        : "webcamFlipX";
+    const key = params.get("animationEnabled") === "true"
+      ? animation === "waveform"
+        ? "waveformFlipX"
+        : animation === "fft"
+        ? "fftFlipX"
+        : "matrixFlipX"
+      : "webcamFlipX";
     const legacy = params.get(key) ?? params.get("flipX");
     return legacy === null ? "auto" : legacy === "true" ? "on" : "off";
   });

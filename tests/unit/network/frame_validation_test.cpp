@@ -7,10 +7,12 @@ TEST_CASE("frame_validation/raw_2k_dimensions", "[frame_validation] [unit]") {
   uint8_t dimensions[] = {0, 0, 8, 0, 0, 0, 4, 56};
   REQUIRE(packet_raw_video_dimensions_valid(dimensions, sizeof(dimensions)));
   dimensions[3] = 1;
-  REQUIRE_FALSE(packet_raw_video_dimensions_valid(dimensions, sizeof(dimensions)));
+  REQUIRE_FALSE(
+      packet_raw_video_dimensions_valid(dimensions, sizeof(dimensions)));
   dimensions[3] = 0;
   dimensions[7] = 57;
-  REQUIRE_FALSE(packet_raw_video_dimensions_valid(dimensions, sizeof(dimensions)));
+  REQUIRE_FALSE(
+      packet_raw_video_dimensions_valid(dimensions, sizeof(dimensions)));
   REQUIRE_FALSE(packet_raw_video_dimensions_valid(dimensions, 7));
 }
 

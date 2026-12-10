@@ -55,9 +55,8 @@ test("demo playback ignores terminal shortcuts and never requests the splash", a
       { timeout: 20000 },
     )
     .toBeGreaterThan(0);
-  const moduleUrl =
-    "/@fs/" +
-    fileURLToPath(
+  const moduleUrl = "/@fs/"
+    + fileURLToPath(
       new URL("../../packages/ascii-chat/src/wasm/mirror.ts", import.meta.url),
     ).replaceAll("\\", "/");
   await page.evaluate(async (url) => {
@@ -72,18 +71,18 @@ test("demo playback ignores terminal shortcuts and never requests the splash", a
     window.__demoProbe = probe;
     const frame = (m.MirrorFrameBinding as unknown as { prototype: MirrorFrameBinding }).prototype;
     const convert = frame.processFrame;
-    frame.processFrame = function (...args) {
+    frame.processFrame = function(...args) {
       probe.fits.push(Number(args[3]));
       return convert.call(this, ...args);
     };
     const ui = (m.SessionUiBinding as unknown as { prototype: SessionUiBinding }).prototype;
     const key = ui.key,
       loading = ui.loading;
-    ui.key = function (...args) {
+    ui.key = function(...args) {
       probe.keys++;
       return key.call(this, ...args);
     };
-    ui.loading = function (...args) {
+    ui.loading = function(...args) {
       probe.splashes += Number(args[0]);
       return loading.call(this, ...args);
     };
@@ -93,7 +92,7 @@ test("demo playback ignores terminal shortcuts and never requests the splash", a
       }
     ).prototype;
     const render = terminal.render;
-    terminal.render = function (text, zalgo) {
+    terminal.render = function(text, zalgo) {
       probe.paints++;
       probe.frames.push(typeof text === "string" ? text : new TextDecoder().decode(text));
       if (probe.frames.length > 20) probe.frames.shift();
@@ -138,8 +137,8 @@ test("demo playback ignores terminal shortcuts and never requests the splash", a
     const m = await import(url);
     const module = m.getMirrorModule();
     if (
-      !module ||
-      module.OptionsBinding.patch(
+      !module
+      || module.OptionsBinding.patch(
         {
           width: 80,
           height: 40,

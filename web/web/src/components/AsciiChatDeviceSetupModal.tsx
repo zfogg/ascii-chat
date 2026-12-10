@@ -1,6 +1,6 @@
 import { AsciiChatDeviceSetupModal as SharedAsciiChatDeviceSetupModal } from "@ascii-chat/shared/components/AsciiChatDeviceSetupModal";
-import { type SetStateAction, useCallback, useContext, useRef } from "react";
 import { AsciiChatContext } from "ascii-chat/react";
+import { type SetStateAction, useCallback, useContext, useRef } from "react";
 import { cameraExposurePreference } from "../hooks/useCameraExposure";
 import { useUrlState } from "../hooks/useUrlState";
 import { useVideoEncodings } from "../hooks/useVideoEncodings";
