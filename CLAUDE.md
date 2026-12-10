@@ -101,13 +101,12 @@ cached source bytes. Use `-DASCIICHAT_RAPLACE_VERIFY_CONTENT=ON` locally
 when restoring a build cache or working on a filesystem with coarse timestamps.
 A library or CLI tag can refresh the compiled version header during a build.
 Reconfigure and rebuild before installing or packaging so CMake's precomputed
-filenames and package versions agree with that header. For packaging or SDK
-installation after a CLI or library tag changes, rerun the original CMake
-configure command first so CPack metadata and the library SONAME use the
-new versions. When cutting a protocol release, run
-`cmake -P cmake/install/ProtocolVersion.cmake` to record the Git-free
-fallback. In CI, configure after restoring caches so Raplace checks the
-current checkout and its tags.
+filenames, the library SONAME and package versions agree with that header.
+When cutting a protocol release, run
+`cmake -P cmake/install/ProtocolVersion.cmake` to record the minimum wire
+version. Builds with incomplete tag history use at least that version.
+In CI, configure after restoring caches so Raplace checks the current checkout
+and its tags.
 
 ### Prefer abstractions over new parallel paths
 
