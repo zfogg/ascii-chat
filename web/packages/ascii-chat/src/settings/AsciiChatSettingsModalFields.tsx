@@ -62,6 +62,7 @@ export interface AsciiChatSettingsModalFieldsProps {
     followsMaximum: boolean;
   };
   separateCameraFps?: boolean;
+  showFaceFollow?: boolean;
 }
 
 function SettingRow({ label, help, children }: { label: string; help: string; children: ReactNode }) {
@@ -94,6 +95,7 @@ export function AsciiChatSettingsModalFields({
   onContentFitChange,
   cameraFps,
   separateCameraFps = false,
+  showFaceFollow = true,
   getOptionHelp = () => undefined,
 }: AsciiChatSettingsModalFieldsProps) {
   const paletteInputId = useId();
@@ -307,7 +309,7 @@ export function AsciiChatSettingsModalFields({
             )}
         </SettingSection>
         <SettingSection title="Framing & stability">
-          {toggle(
+          {showFaceFollow && toggle(
             "Face follow",
             "Automatically zoom and pan to keep your face in view.",
             !!config.faceFollow,

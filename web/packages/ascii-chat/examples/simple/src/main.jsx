@@ -139,6 +139,7 @@ function App() {
         onClose={() => setSettingsOpen(false)}
         config={uiSettings}
         mode={2}
+        showFaceFollow={false}
         onChange={(next) => {
           setUiSettings(next);
           setMode(next.renderMode ?? RenderMode.Foreground);
