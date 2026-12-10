@@ -10,6 +10,8 @@ services:
         --json,
         --log-level,
         info,
+        --otel-enabled-telemetry,
+        none,
         discovery-service,
         --port,
         "27225",
