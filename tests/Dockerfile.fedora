@@ -15,8 +15,7 @@ ENV CC=clang \
   CXX=clang++ \
   LANG=C.UTF-8 \
   LC_ALL=C.UTF-8 \
-  TESTING=1 \
-  DOCKER_OS=fedora
+  TESTING=1
 
 # Configure ccache for Docker volume caching
 ENV CCACHE_DIR=/ccache \

@@ -1,0 +1,264 @@
+include_guard(GLOBAL)
+# Build a standalone C dependency under a shared, locked child build graph.
+function(
+  asciichat_cached_child_library
+  name
+  project
+  source
+  source_variable
+  build_target
+  output_target
+  library_name
+  out_binary)
+  file(SHA256 "${project}/CMakeLists.txt" _project_hash)
+  # Windows Clang sanitizer builds use the release DLL CRT in ascii-chat.
+  # Child projects must make the same choice when the parent did not set an
+  # explicit CMake runtime policy value.
+  if(
+    name
+    STREQUAL
+    "rnp"
+    AND
+    WIN32
+    AND
+    CMAKE_C_COMPILER_ID
+    MATCHES
+    "Clang"
+    AND
+    ASCIICHAT_ENABLE_SANITIZERS
+    AND
+    NOT
+    CMAKE_MSVC_RUNTIME_LIBRARY)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
+  endif()
+  set(_variables
+      CMAKE_C_COMPILER
+      CMAKE_C_COMPILER_TARGET
+      CMAKE_TOOLCHAIN_FILE
+      CMAKE_SYSROOT
+      CMAKE_OSX_ARCHITECTURES
+      CMAKE_OSX_SYSROOT
+      CMAKE_OSX_DEPLOYMENT_TARGET
+      CMAKE_AR
+      CMAKE_RANLIB
+      CMAKE_BUILD_TYPE
+      CMAKE_C_STANDARD
+      CMAKE_C_FLAGS
+      CMAKE_C_FLAGS_DEBUG
+      CMAKE_C_FLAGS_RELEASE
+      CMAKE_C_FLAGS_RELWITHDEBINFO
+      CMAKE_C_FLAGS_MINSIZEREL
+      CMAKE_MSVC_RUNTIME_LIBRARY
+      CMAKE_MAKE_PROGRAM
+      DEPENDENCY_CACHE_ROOT
+      VCPKG_TARGET_TRIPLET
+      VCPKG_HOST_TRIPLET)
+  if(
+    name
+    STREQUAL
+    "whisper.cpp"
+    OR
+    name
+    STREQUAL
+    "libfacedetection"
+    OR
+    name
+    STREQUAL
+    "ctoon"
+    OR
+    name
+    STREQUAL
+    "rnp")
+    list(
+      APPEND
+      _variables
+      CMAKE_CXX_COMPILER
+      CMAKE_CXX_COMPILER_TARGET
+      CMAKE_CXX_STANDARD
+      CMAKE_CXX_FLAGS
+      CMAKE_CXX_FLAGS_DEBUG
+      CMAKE_CXX_FLAGS_RELEASE
+      CMAKE_CXX_FLAGS_RELWITHDEBINFO
+      CMAKE_CXX_FLAGS_MINSIZEREL)
+  endif()
+  if(name STREQUAL "libfacedetection")
+    list(APPEND _variables ASCIICHAT_SANITIZER_COMPILE_FLAGS)
+  endif()
+  if(
+    name
+    STREQUAL
+    "ctoon"
+    OR
+    name
+    STREQUAL
+    "yyjson"
+    OR
+    name
+    STREQUAL
+    "libplatform"
+    OR
+    name
+    STREQUAL
+    "libvterm"
+    OR
+    name
+    STREQUAL
+    "rnp")
+    list(APPEND _variables ASCIICHAT_CACHED_LIBRARY_SHARED)
+  endif()
+  if(name STREQUAL "yyjson")
+    list(APPEND _variables ASCIICHAT_YYJSON_DISABLE_UTILS)
+  endif()
+  if(name STREQUAL "libplatform")
+    list(APPEND _variables LIBPLATFORM_UTF8PROC_ARCHIVE
+         LIBPLATFORM_UTF8PROC_SOURCE_DIR ASCIICHAT_LIBPLATFORM_DEBUG_MEMORY)
+  endif()
+  if(name STREQUAL "rnp")
+    list(
+      APPEND
+      _variables
+      DEPENDENCY_CACHE_SRC_DIR
+      DEPENDENCY_CACHE_PLATFORM
+      VCPKG_INSTALLED_DIR
+      VCPKG_MANIFEST_DIR
+      VCPKG_BUILD_TYPE
+      ASCIICHAT_OPENSSL_SOURCE_VERSION
+      BUILD_SHARED_LIBS
+      BUILD_STATIC_LIBS
+      CMAKE_PREFIX_PATH
+      CMAKE_SHARED_LINKER_FLAGS
+      CMAKE_EXE_LINKER_FLAGS
+      FETCHCONTENT_SOURCE_DIR_RNP
+      FETCHCONTENT_SOURCE_DIR_JSON-C
+      FETCHCONTENT_SOURCE_DIR_DIRENT)
+  endif()
+  if(name STREQUAL "libflags")
+    list(
+      APPEND
+      _variables
+      LIBFLAGS_SOURCE_DIR
+      LIBFLAGS_LIBPLATFORM_SOURCE_DIR
+      LIBFLAGS_TOMLC17_SOURCE_DIR
+      LIBFLAGS_CYAML_SOURCE_DIR
+      LIBFLAGS_PCRE2_INCLUDE_DIRS
+      LIBFLAGS_YYJSON_INCLUDE_DIRS
+      LIBPLATFORM_UTF8PROC_SOURCE_DIR)
+  endif()
+  set(_cache_text "")
+  foreach(_variable IN LISTS _variables)
+    if(DEFINED ${_variable} AND NOT "${${_variable}}" STREQUAL "")
+      set(_value "${${_variable}}")
+      if(
+        _variable
+        MATCHES
+        "^(CMAKE_C_COMPILER|CMAKE_CXX_COMPILER|CMAKE_TOOLCHAIN_FILE|CMAKE_AR|CMAKE_RANLIB|CMAKE_MAKE_PROGRAM)$"
+        AND
+        IS_ABSOLUTE
+        "${_value}"
+        AND
+        EXISTS
+        "${_value}")
+        file(REAL_PATH "${_value}" _value)
+      endif()
+      string(APPEND _cache_text
+             "set(${_variable} [==[${_value}]==] CACHE STRING \"\" FORCE)\n")
+    endif()
+  endforeach()
+  if(CMAKE_CROSSCOMPILING AND NOT CMAKE_TOOLCHAIN_FILE)
+    string(
+      APPEND _cache_text
+      "set(CMAKE_SYSTEM_NAME [==[${CMAKE_SYSTEM_NAME}]==] CACHE STRING \"\" FORCE)\n"
+      "set(CMAKE_SYSTEM_PROCESSOR [==[${CMAKE_SYSTEM_PROCESSOR}]==] CACHE STRING \"\" FORCE)\n"
+    )
+  endif()
+  string(APPEND _cache_text
+         "set(${source_variable} [==[${source}]==] CACHE PATH \"\" FORCE)\n")
+  string(
+    SHA256 _identity
+    "${_project_hash}|${_cache_text}|${CMAKE_GENERATOR}|${CMAKE_GENERATOR_PLATFORM}|${CMAKE_GENERATOR_TOOLSET}|${CMAKE_C_COMPILER_VERSION}"
+  )
+  string(SUBSTRING "${_identity}" 0 16 _identity)
+  set(_cache "${DEPENDENCY_CACHE_BUILD_DIR}/${name}/${_identity}")
+  set(_binary "${_cache}/build")
+  set(_runtime "")
+  set(_archive
+      "${_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${library_name}${CMAKE_STATIC_LIBRARY_SUFFIX}"
+  )
+  if(
+    (name STREQUAL "ctoon" OR name STREQUAL "yyjson" OR name STREQUAL "libplatform" OR name STREQUAL "libvterm" OR name STREQUAL "rnp")
+    AND ASCIICHAT_CACHED_LIBRARY_SHARED)
+    if(WIN32)
+      set(_runtime
+          "${_binary}/bin/${CMAKE_SHARED_LIBRARY_PREFIX}${library_name}${CMAKE_SHARED_LIBRARY_SUFFIX}"
+      )
+      set(_archive
+          "${_binary}/lib/${CMAKE_IMPORT_LIBRARY_PREFIX}${library_name}${CMAKE_IMPORT_LIBRARY_SUFFIX}"
+      )
+    else()
+      set(_runtime
+          "${_binary}/lib/${CMAKE_SHARED_LIBRARY_PREFIX}${library_name}${CMAKE_SHARED_LIBRARY_SUFFIX}"
+      )
+      set(_archive "${_runtime}")
+    endif()
+  endif()
+  set(_byproducts "${_archive}")
+  if(_runtime AND NOT _runtime STREQUAL _archive)
+    list(APPEND _byproducts "${_runtime}")
+  endif()
+  foreach(_extra_library IN LISTS ARGN)
+    list(
+      APPEND _byproducts
+      "${_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${_extra_library}${CMAKE_STATIC_LIBRARY_SUFFIX}"
+    )
+  endforeach()
+  if(name STREQUAL "rnp" AND WIN32 AND ASCIICHAT_CACHED_LIBRARY_SHARED)
+    list(
+      APPEND _byproducts "${_binary}/bin/json-c${CMAKE_SHARED_LIBRARY_SUFFIX}"
+      "${_binary}/bin/sexpp${CMAKE_SHARED_LIBRARY_SUFFIX}"
+      "${_binary}/interface/rnp/rnp.h" "${_binary}/interface/rnp/rnp_export.h")
+    file(MAKE_DIRECTORY "${_binary}/interface")
+  endif()
+  set(_init "${_cache}/initial.cmake")
+  file(MAKE_DIRECTORY "${_cache}")
+  if(EXISTS "${_init}")
+    file(READ "${_init}" _old_cache_text)
+  endif()
+  if(NOT _cache_text STREQUAL _old_cache_text)
+    file(WRITE "${_init}" "${_cache_text}")
+  endif()
+  add_custom_target(
+    asciichat-${name}-build
+    COMMAND
+      "${CMAKE_COMMAND}"
+      "-DCACHED_DEPENDENCY_SOURCE=${project}"
+      "-DCACHED_DEPENDENCY_BUILD=${_binary}"
+      "-DCACHED_DEPENDENCY_GENERATOR=${CMAKE_GENERATOR}"
+      "-DCACHED_DEPENDENCY_GENERATOR_PLATFORM=${CMAKE_GENERATOR_PLATFORM}"
+      "-DCACHED_DEPENDENCY_GENERATOR_TOOLSET=${CMAKE_GENERATOR_TOOLSET}"
+      "-DCACHED_DEPENDENCY_INIT=${_init}"
+      "-DCACHED_DEPENDENCY_TARGET=${build_target}"
+      "-DCACHED_DEPENDENCY_CONFIG=${CMAKE_BUILD_TYPE}"
+      -P
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/BuildCachedDependency.cmake"
+    BYPRODUCTS ${_byproducts}
+    COMMENT "Checking cached ${name} build"
+    VERBATIM)
+  if(_runtime)
+    add_library(${output_target} SHARED IMPORTED GLOBAL)
+    set_target_properties(
+      ${output_target}
+      PROPERTIES IMPORTED_LOCATION "${_runtime}")
+    if(WIN32)
+      set_target_properties(
+        ${output_target}
+        PROPERTIES IMPORTED_IMPLIB "${_archive}")
+    endif()
+  else()
+    add_library(${output_target} STATIC IMPORTED GLOBAL)
+    set_target_properties(
+      ${output_target}
+      PROPERTIES IMPORTED_LOCATION "${_archive}")
+  endif()
+  add_dependencies(${output_target} asciichat-${name}-build)
+  set(${out_binary} "${_binary}" PARENT_SCOPE)
+endfunction()

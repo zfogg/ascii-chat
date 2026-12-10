@@ -62,10 +62,10 @@ function(configure_libuv)
     # BUILD_SHARED_LIBS.  Force the musl provider to expose uv_a even when
     # a prior native configure left LIBUV_BUILD_SHARED cached as ON.
     set(LIBUV_BUILD_SHARED OFF CACHE BOOL "" FORCE)
-    asciichat_fetchcontent_declare(
-      asciichat_libuv
+    dependency_cache_declare(
+      libuv
       BINARY_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/build/libuv"
+      "${DEPENDENCY_CACHE_BUILD_DIR}/libuv"
       EXCLUDE_FROM_ALL
       GIT_REPOSITORY
       https://github.com/libuv/libuv.git
@@ -77,12 +77,12 @@ function(configure_libuv)
     # selector before its subdirectory is configured.  CMake 4.4 makes
     # the legacy populate call fatal unless this policy is scoped here.
     cmake_policy(SET CMP0169 OLD)
-    fetchcontent_populate(asciichat_libuv)
+    dependency_cache_populate(libuv)
     # libuv's exported-target selector incorrectly keys off the parent
     # BUILD_SHARED_LIBS value, although its build options use
     # LIBUV_BUILD_SHARED.  Keep that provider-local choice consistent so
     # musl never attempts to alias a shared target it did not create.
-    set(_asciichat_libuv_cmake "${asciichat_libuv_SOURCE_DIR}/CMakeLists.txt")
+    set(_asciichat_libuv_cmake "${libuv_SOURCE_DIR}/CMakeLists.txt")
     file(READ "${_asciichat_libuv_cmake}" _asciichat_libuv_cmake_text)
     string(
       REPLACE "if(BUILD_SHARED_LIBS)\n  set(LIB_SELECTED uv)"
@@ -90,13 +90,12 @@ function(configure_libuv)
       _asciichat_libuv_cmake_text "${_asciichat_libuv_cmake_text}")
     file(WRITE "${_asciichat_libuv_cmake}" "${_asciichat_libuv_cmake_text}")
     add_subdirectory(
-      "${asciichat_libuv_SOURCE_DIR}" "${asciichat_libuv_BINARY_DIR}"
+      "${libuv_SOURCE_DIR}" "${libuv_BINARY_DIR}"
       EXCLUDE_FROM_ALL)
     # musl does not provide the glibc three-argument pthread name APIs.
     # Keep libuv's optional thread-name helpers buildable and let callers
     # receive UV_ENOSYS for the unsupported operation.
-    set(_asciichat_libuv_thread_source
-        "${asciichat_libuv_SOURCE_DIR}/src/unix/thread.c")
+    set(_asciichat_libuv_thread_source "${libuv_SOURCE_DIR}/src/unix/thread.c")
     file(READ "${_asciichat_libuv_thread_source}" _asciichat_libuv_thread_text)
     string(
       REPLACE

@@ -1018,8 +1018,8 @@ client_like_cleanup_session(const session_client_like_config_t *config,
   splash_intro_done();
   splash_wait_for_animation();
   ui_controller_remove(UI_SCREEN_SPLASH);
-  // Re-enable terminal output for shutdown logs
-  log_set_terminal_output(true);
+  // An unread terminal can block writes indefinitely during signal shutdown.
+  log_set_terminal_output(!shutdown_is_requested());
 
   g_current_config = (session_client_like_config_t){0};
   g_render_should_exit = NULL;
@@ -1089,7 +1089,8 @@ client_like_cleanup_session(const session_client_like_config_t *config,
 
   // Write newline to separate final frame from prompt (if configured)
   log_debug("About to check print_newline_on_tty_exit");
-  if (config->print_newline_on_tty_exit && terminal_is_stdout_tty()) {
+  if (!shutdown_is_requested() && config->print_newline_on_tty_exit &&
+      terminal_is_stdout_tty()) {
     log_debug("Writing newline");
     const char newline = '\n';
     (void)ui_controller_write(STDOUT_FILENO, &newline, 1);

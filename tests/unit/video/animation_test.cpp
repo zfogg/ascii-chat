@@ -138,3 +138,16 @@ TEST_CASE("animation/rain_clock_reset_and_rainbow_composition",
   SAFE_FREE(combined);
   digital_rain_destroy(rain);
 }
+
+TEST_CASE("animation/rainbow_without_truecolor_is_a_noop",
+          "[animation] [unit]") {
+  animation_sample_t sample;
+  REQUIRE(animation_sample_at(config(ANIMATION_RAINBOW_FILTER), 1, &sample) ==
+          ASCIICHAT_OK);
+  char *output = nullptr;
+  animation_target_t target = {
+      .type = ANIMATION_TARGET_ANSI,
+      .ansi = {.input = "plain ASCII", .out = &output}};
+  REQUIRE(animation_apply(&sample, &target) == ASCIICHAT_OK);
+  REQUIRE(output == nullptr);
+}

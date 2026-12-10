@@ -10,12 +10,28 @@ if(NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
 else()
   # Being used as a standalone project - initialize CMake
   cmake_minimum_required(VERSION 3.30)
-  include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/install/Version.cmake")
-  version_detect()
-  project(ascii-chat-wasm VERSION ${PROJECT_VERSION_FROM_GIT})
   if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "WASM build type" FORCE)
   endif()
+  get_filename_component(
+    DEPENDENCY_CACHE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../.."
+    ABSOLUTE)
+  set(DEPENDENCY_CACHE_DIR_NAME ".deps-cache"
+      CACHE STRING "Dependency cache directory name")
+  set(DEPENDENCY_CACHE_DEFER_TARGET_CONFIGURATION ON)
+  include(
+    "${CMAKE_CURRENT_LIST_DIR}/../../deps/cmake-utils/DependencyCache.cmake")
+  if(ASCIICHAT_CARGO_EXECUTABLE AND NOT RAPLACE_CARGO_EXECUTABLE)
+    set(RAPLACE_CARGO_EXECUTABLE "${ASCIICHAT_CARGO_EXECUTABLE}")
+  endif()
+  include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/utils/CachedRaplace.cmake")
+  asciichat_prepare_cached_raplace(ASCIICHAT_RAPLACE_HOST
+                                   "${DEPENDENCY_CACHE_SOURCE_DIR}")
+  set(RAPLACE_EXECUTABLE "${ASCIICHAT_RAPLACE_HOST}")
+  include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/install/Version.cmake")
+  version_detect()
+  project(ascii-chat-wasm VERSION ${PROJECT_VERSION_FROM_GIT})
+  cmake_utils_dependency_cache_configure()
   version_setup_targets()
 
   # Include sanitizer configuration so apply_sanitizers_to_target() is available
@@ -57,31 +73,14 @@ endif()
 # builds (Opus, etc)
 # Apply only to WASM executables and common library below
 
-# Inherit FETCHCONTENT_BASE_DIR and ASCIICHAT_DEPS_CACHE_ROOT from parent cmake
-# These are passed via -D flags in the WASM execute_process call
-# (CMakeLists.txt)
-# Fallback: compute repo root from CMAKE_CURRENT_SOURCE_DIR (src/web) by going
-# up two levels
-if(NOT FETCHCONTENT_BASE_DIR)
+if(EMSCRIPTEN)
   get_filename_component(
-    _repo_root "${CMAKE_CURRENT_SOURCE_DIR}/../.."
+    DEPENDENCY_CACHE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../.."
     ABSOLUTE)
-  set(FETCHCONTENT_BASE_DIR "${_repo_root}/.deps-cache/src"
-      CACHE PATH "FetchContent source cache" FORCE)
-endif()
-if(NOT ASCIICHAT_DEPS_CACHE_ROOT)
-  get_filename_component(
-    _repo_root "${CMAKE_CURRENT_SOURCE_DIR}/../.."
-    ABSOLUTE)
-  set(ASCIICHAT_DEPS_CACHE_ROOT "${_repo_root}/.deps-cache"
-      CACHE PATH "Dependency cache root" FORCE)
-endif()
-
-# Standalone and parent-driven builds use the repository dependency cache.
-if(NOT WEB_DEPS_CACHE_DIR
-   OR WEB_DEPS_CACHE_DIR MATCHES "[/\\\\]_deps[/\\\\]legacy[/\\\\]")
-  set(WEB_DEPS_CACHE_DIR "${ASCIICHAT_DEPS_CACHE_ROOT}/web/${CMAKE_BUILD_TYPE}"
-      CACHE PATH "WASM dependency build/install cache" FORCE)
+  set(DEPENDENCY_CACHE_DIR_NAME ".deps-cache"
+      CACHE STRING "Dependency cache directory name")
+  include(
+    "${CMAKE_CURRENT_LIST_DIR}/../../deps/cmake-utils/DependencyCache.cmake")
 endif()
 
 # Include all WASM dependency configuration files
@@ -107,8 +106,12 @@ include(${_cmake_dir}/deps/Rnnoise.cmake)
 set(LIB_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../lib)
 set(INCLUDE_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../include)
 set(DEPS_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../deps)
+include("${_cmake_dir}/deps/Tomlc17.cmake")
+configure_tomlc17()
 # Match the libflags API used by the native build at this revision.
-set(LIBFLAGS_ROOT "${DEPS_ROOT}/ascii-chat-deps/libflags")
+include("${_cmake_dir}/utils/CachedSource.cmake")
+asciichat_cached_source_copy(LIBFLAGS_ROOT
+                             "${DEPS_ROOT}/ascii-chat-deps/libflags" libflags)
 
 include(${_cmake_dir}/utils/SourceRoot.cmake)
 get_filename_component(
@@ -143,10 +146,18 @@ raplace_configure_templates(
 
 # Include directories for library headers
 # IMPORTANT: WASM stubs must come FIRST to override native headers
+include("${_cmake_dir}/utils/CachedSource.cmake")
+asciichat_cached_source_copy(
+  LIBPLATFORM_CACHED_SOURCE_DIR "${DEPS_ROOT}/ascii-chat-deps/libplatform"
+  libplatform)
+asciichat_cached_source_copy(_yyjson_cached_source
+                             "${DEPS_ROOT}/ascii-chat-deps/yyjson" yyjson)
+get_target_property(_utf8proc_cached_source asciichat-utf8proc
+                    INTERFACE_INCLUDE_DIRECTORIES)
 include_directories(
   ${CMAKE_BINARY_DIR}/generated
-  ${DEPS_ROOT}/ascii-chat-deps/libplatform/include
-  ${DEPS_ROOT}/ascii-chat-deps/libplatform/lib
+  ${LIBPLATFORM_CACHED_SOURCE_DIR}/include
+  ${LIBPLATFORM_CACHED_SOURCE_DIR}/lib
   ${INCLUDE_ROOT}
   ${INCLUDE_ROOT}/ascii-chat
   ${DEPS_ROOT}/defer/cpp/include
@@ -156,19 +167,31 @@ include_directories(
   ${CMAKE_CURRENT_SOURCE_DIR}/../../lib # For ascii-chat option headers
   ${CMAKE_CURRENT_SOURCE_DIR}/../../deps/recast/include # Recast defer headers
   ${DEPS_ROOT}
-  ${DEPS_ROOT}/ascii-chat-deps/tomlc17/src
-  ${DEPS_ROOT}/ascii-chat-deps/utf8proc
-  ${DEPS_ROOT}/ascii-chat-deps/yyjson/src)
+  ${TOMLC17_SOURCE_DIR}/src
+  ${_utf8proc_cached_source}
+  ${_yyjson_cached_source}/src)
 if(EMSCRIPTEN)
-  include_directories(SYSTEM /home/zfogg/.cache/emscripten/sysroot/include)
+  set(_emscripten_sysroot_hints)
+  if(DEFINED ENV{EM_CACHE} AND NOT "$ENV{EM_CACHE}" STREQUAL "")
+    list(APPEND _emscripten_sysroot_hints "$ENV{EM_CACHE}/sysroot/include")
+    if(EXISTS "$ENV{EM_CACHE}/sysroot/include/string.h")
+      set(ASCIICHAT_EMSCRIPTEN_SYSROOT_INCLUDE "$ENV{EM_CACHE}/sysroot/include"
+          CACHE PATH "Emscripten sysroot headers" FORCE)
+    endif()
+  endif()
+  if(DEFINED ENV{EMSDK} AND NOT "$ENV{EMSDK}" STREQUAL "")
+    list(APPEND _emscripten_sysroot_hints
+         "$ENV{EMSDK}/upstream/emscripten/cache/sysroot/include")
+  endif()
   find_path(
     ASCIICHAT_EMSCRIPTEN_SYSROOT_INCLUDE string.h
-    HINTS
-      "$ENV{EMSDK}/upstream/emscripten/cache/sysroot/include"
-      "/home/zfogg/.cache/emscripten/sysroot/include")
+    HINTS ${_emscripten_sysroot_hints})
   if(ASCIICHAT_EMSCRIPTEN_SYSROOT_INCLUDE)
-    include_directories(SYSTEM ${ASCIICHAT_EMSCRIPTEN_SYSROOT_INCLUDE})
+    # The Emscripten C++ driver must search libc++ before the C headers.
+    include_directories(
+      SYSTEM "$<$<COMPILE_LANGUAGE:C>:${ASCIICHAT_EMSCRIPTEN_SYSROOT_INCLUDE}>")
   endif()
+  unset(_emscripten_sysroot_hints)
 endif()
 
 set(LIBPLATFORM_WASM_APPLICATION_ADAPTERS ON)
@@ -185,7 +208,6 @@ set(WEB_SRC_MIRROR ${CMAKE_CURRENT_SOURCE_DIR}/main_wasm.c
 # Application-specific browser adapters complement the shared libplatform
 # target.
 set(PLATFORM_SRC
-    ${DEPS_ROOT}/ascii-chat-deps/libplatform/lib/keyboard.c
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/filesystem.c
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/init.c
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/string.c
@@ -220,27 +242,82 @@ set(WASM_RENDERER_SRC
 # Build libflags from its own source list using the dependencies already
 # configured for this WASM build.
 set(LIBFLAGS_SOURCE_DIR "${LIBFLAGS_ROOT}")
-set(LIBFLAGS_LIBPLATFORM_SOURCE_DIR "${DEPS_ROOT}/ascii-chat-deps/libplatform")
-set(LIBFLAGS_TOMLC17_SOURCE_DIR "${DEPS_ROOT}/ascii-chat-deps/tomlc17")
-set(LIBFLAGS_CYAML_SOURCE_DIR "${DEPS_ROOT}/ascii-chat-deps/cyaml")
+set(LIBFLAGS_LIBPLATFORM_SOURCE_DIR "${LIBPLATFORM_CACHED_SOURCE_DIR}")
+set(LIBFLAGS_TOMLC17_SOURCE_DIR "${TOMLC17_SOURCE_DIR}")
+asciichat_cached_source_copy(LIBFLAGS_CYAML_SOURCE_DIR
+                             "${DEPS_ROOT}/ascii-chat-deps/cyaml" cyaml)
 set(LIBFLAGS_PCRE2_TARGET asciichat-pcre2)
 get_target_property(LIBFLAGS_PCRE2_INCLUDE_DIRS asciichat-pcre2
                     INTERFACE_INCLUDE_DIRECTORIES)
 set(LIBFLAGS_UTF8PROC_TARGET asciichat-utf8proc)
-set(LIBFLAGS_YYJSON_INCLUDE_DIRS "${DEPS_ROOT}/ascii-chat-deps/yyjson/src")
+set(LIBFLAGS_YYJSON_INCLUDE_DIRS "${_yyjson_cached_source}/src")
 set(LIBFLAGS_YYJSON_TARGET asciichat-yyjson)
-add_library(asciichat-yyjson STATIC "${LIBFLAGS_YYJSON_INCLUDE_DIRS}/yyjson.c")
-add_library(
+include("${_cmake_dir}/utils/CachedChildLibrary.cmake")
+asciichat_cached_child_library(
+  yyjson
+  "${_cmake_dir}/deps/yyjson"
+  "${_yyjson_cached_source}"
+  YYJSON_SOURCE_DIR
+  yyjson
+  asciichat-yyjson
+  yyjson
+  _yyjson_child_binary)
+target_include_directories(
+  asciichat-yyjson
+  INTERFACE "${LIBFLAGS_YYJSON_INCLUDE_DIRS}")
+asciichat_cached_child_library(
+  tomlc17
+  "${_cmake_dir}/deps/tomlc17"
+  "${LIBFLAGS_TOMLC17_SOURCE_DIR}"
+  TOMLC17_SOURCE_DIR
+  tomlc17
   libflags-tomlc17
-  STATIC "${LIBFLAGS_TOMLC17_SOURCE_DIR}/src/tomlc17.c")
+  tomlc17
+  _tomlc17_child_binary)
+target_include_directories(
+  libflags-tomlc17
+  INTERFACE "${LIBFLAGS_TOMLC17_SOURCE_DIR}/src")
 
 include("${LIBFLAGS_ROOT}/cmake/LibflagsDependencies.cmake")
-libflags_configure_cyaml()
-include("${LIBFLAGS_ROOT}/cmake/LibflagsTarget.cmake")
-add_subdirectory(
-  "${LIBFLAGS_ROOT}/lib" "${CMAKE_CURRENT_BINARY_DIR}/libflags"
-  EXCLUDE_FROM_ALL)
-target_compile_options(libflags PRIVATE -pthread)
+asciichat_cached_child_library(
+  cyaml
+  "${_cmake_dir}/deps/cyaml"
+  "${LIBFLAGS_CYAML_SOURCE_DIR}"
+  CYAML_SOURCE_DIR
+  cyaml_static
+  cyaml_static
+  cyaml
+  _cyaml_child_binary)
+target_include_directories(
+  cyaml_static
+  INTERFACE "${LIBFLAGS_CYAML_SOURCE_DIR}/src")
+get_target_property(LIBPLATFORM_UTF8PROC_SOURCE_DIR asciichat-utf8proc
+                    INTERFACE_INCLUDE_DIRECTORIES)
+asciichat_cached_child_library(
+  libflags
+  "${_cmake_dir}/deps/libflags"
+  "${LIBFLAGS_ROOT}"
+  LIBFLAGS_SOURCE_DIR
+  libflags
+  libflags
+  flags
+  _libflags_child_binary)
+add_dependencies(asciichat-libflags-build asciichat-pcre2-build)
+add_library(libflags::libflags ALIAS libflags)
+target_include_directories(
+  libflags
+  INTERFACE
+    "${LIBFLAGS_ROOT}/include" "${LIBFLAGS_LIBPLATFORM_SOURCE_DIR}/include"
+    "${LIBFLAGS_TOMLC17_SOURCE_DIR}/src")
+target_compile_definitions(
+  libflags
+  INTERFACE
+    FLAGS_STATIC LIBFLAGS_HAS_PCRE2=1 PCRE2_STATIC=1 LIBFLAGS_HAS_YYJSON=1)
+target_link_libraries(
+  libflags
+  INTERFACE
+    libplatform::libplatform libflags-tomlc17 cyaml_static asciichat-utf8proc
+    asciichat-pcre2 asciichat-yyjson)
 
 # Generated font data (created by cmake/targets/Fonts.cmake at configure time)
 # Fonts are generated in the parent build directory before WASM configure runs

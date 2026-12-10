@@ -117,7 +117,7 @@
  *
  * The root configure step may find system packages, use vcpkg on Windows, or
  * build dependencies through the repository's CMake modules. The main cache
- * controls are `ASCIICHAT_DEPS_CACHE_ROOT`, `ASCIICHAT_DEPS_CACHE_DIR`, and the
+ * controls are `DEPENDENCY_CACHE_ROOT`, `DEPENDENCY_CACHE_DIR`, and the
  * derived `FETCHCONTENT_BASE_DIR`. Keep caches outside disposable build trees.
  * Do not reuse dependency artifacts across incompatible SDKs, architectures,
  * compilers, or musl/glibc configurations.

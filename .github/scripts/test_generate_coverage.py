@@ -227,7 +227,7 @@ class CoverageReportTests(unittest.TestCase):
             "add_library(asciichat-ffmpeg INTERFACE)\n"
             f'target_link_directories(asciichat-ffmpeg INTERFACE "{(dll_dir.parent / "lib").as_posix()}")\n'
             "set(WIN32 TRUE)\nunset(ENV{VCPKG_ROOT})\n"
-            f'set(ASCIICHAT_DEPS_CACHE_DIR "{(self.root / "deps").as_posix()}")\n'
+            f'set(DEPENDENCY_CACHE_DIR "{(self.root / "deps").as_posix()}")\n'
             'include("${CMAKE_SOURCE_DIR}/cmake/utils/CopyDLL.cmake")\n'
             'include("${CMAKE_SOURCE_DIR}/cmake/utils/PostBuild.cmake")\n'
             "function(stage_dlls_for_target)\n"

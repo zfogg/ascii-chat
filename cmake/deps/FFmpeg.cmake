@@ -73,8 +73,8 @@ function(asciichat_configure_ffmpeg)
 
     include(ExternalProject)
 
-    set(FFMPEG_PREFIX "${IOS_DEPS_CACHE_DIR}/ffmpeg")
-    set(FFMPEG_BUILD_DIR "${IOS_DEPS_CACHE_DIR}/ffmpeg-build")
+    set(FFMPEG_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/install")
+    set(FFMPEG_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/build")
 
     # Get actual iOS SDK path using xcrun
     if(BUILD_IOS_SIM)
@@ -118,6 +118,7 @@ function(asciichat_configure_ffmpeg)
         URL https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.xz
         URL_HASH SHA256=${FFMPEG_HASH}
         DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+        SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/ffmpeg"
         PREFIX ${FFMPEG_BUILD_DIR}
         STAMP_DIR ${FFMPEG_BUILD_DIR}/stamps
         UPDATE_DISCONNECTED 1
@@ -205,14 +206,13 @@ function(asciichat_configure_ffmpeg)
     include(ExternalProject)
     include("${CMAKE_SOURCE_DIR}/cmake/deps/FFmpegGnuTLS.cmake")
     asciichat_ffmpeg_opus_pkgconfig(_ffmpeg_opus_pkgconfig)
-    set(FFMPEG_PREFIX
-        "${ASCIICHAT_DEPS_CACHE_DIR}/build/installed/ffmpeg-gnutls")
+    set(FFMPEG_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/install")
     set(FFMPEG_INCLUDE_DIRS "${FFMPEG_PREFIX}/include")
     file(MAKE_DIRECTORY "${FFMPEG_INCLUDE_DIRS}")
     # The defer parser consumes the compilation database before target-level
     # include propagation is available; make FFmpeg headers visible there too.
     add_compile_options("-I${FFMPEG_INCLUDE_DIRS}")
-    set(_ffmpeg_runtime "${ASCIICHAT_DEPS_CACHE_DIR}/alpine-libcxx/usr/lib")
+    set(_ffmpeg_runtime "${DEPENDENCY_CACHE_DIR}/alpine-libcxx/usr/lib")
     set(_ffmpeg_libs
         "-lm ${_ffmpeg_runtime}/libc++.a ${_ffmpeg_runtime}/libc++abi.a ${_ffmpeg_runtime}/libunwind.a"
     )
@@ -255,7 +255,8 @@ function(asciichat_configure_ffmpeg)
       URL "https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.xz"
       URL_HASH "SHA256=${FFMPEG_HASH}"
       DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-      PREFIX "${ASCIICHAT_DEPS_CACHE_DIR}/build/ffmpeg-gnutls"
+      SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/ffmpeg"
+      PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/build"
       CONFIGURE_COMMAND
         ${_ffmpeg_env}
         <SOURCE_DIR>/configure
@@ -402,10 +403,12 @@ function(asciichat_configure_ffmpeg)
     if(APPLE)
       set(_ffmpeg_cache_name ffmpeg-securetransport-opus)
     endif()
-    set(FFMPEG_PREFIX "${ASCIICHAT_DEPS_CACHE_DIR}/${_ffmpeg_cache_name}")
+    set(FFMPEG_PREFIX
+        "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/${_ffmpeg_cache_name}/install")
     set(FFMPEG_BUILD_DIR
-        "${ASCIICHAT_DEPS_CACHE_DIR}/${_ffmpeg_cache_name}-build")
-    set(FFMPEG_SOURCE_DIR "${FFMPEG_BUILD_DIR}/ffmpeg-${FFMPEG_VERSION}")
+        "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/${_ffmpeg_cache_name}/build")
+    set(FFMPEG_SOURCE_DIR
+        "${DEPENDENCY_CACHE_SRC_DIR}/ffmpeg/ffmpeg-${FFMPEG_VERSION}")
 
     # Build FFmpeg if not cached
     if(
@@ -436,6 +439,7 @@ function(asciichat_configure_ffmpeg)
       message(STATUS "  This takes about 1 minute on first build...")
 
       file(MAKE_DIRECTORY "${FFMPEG_BUILD_DIR}")
+      file(MAKE_DIRECTORY "${DEPENDENCY_CACHE_SRC_DIR}/ffmpeg")
 
       # Download FFmpeg source
       set(FFMPEG_TARBALL "${FFMPEG_BUILD_DIR}/ffmpeg-${FFMPEG_VERSION}.tar.xz")
@@ -492,7 +496,7 @@ function(asciichat_configure_ffmpeg)
         message(STATUS "  Extracting FFmpeg...")
         execute_process(
           COMMAND ${CMAKE_COMMAND} -E tar xJf "${FFMPEG_TARBALL}"
-          WORKING_DIRECTORY "${FFMPEG_BUILD_DIR}"
+          WORKING_DIRECTORY "${DEPENDENCY_CACHE_SRC_DIR}/ffmpeg"
           RESULT_VARIABLE EXTRACT_RESULT)
         if(NOT EXTRACT_RESULT EQUAL 0)
           message(FATAL_ERROR "Failed to extract FFmpeg tarball")

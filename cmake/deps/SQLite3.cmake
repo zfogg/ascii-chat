@@ -7,7 +7,7 @@ set(_sqlite3mc_release
 set(_sqlite3mc_sha256
     d6bc59678e015c5ac6d3ec5d7b657c351230b36c8052b185e446c9d52ba01af0)
 set(_sqlite3mc_cache
-    "${ASCIICHAT_DEPS_CACHE_ROOT}/sqlite3mc/${_sqlite3mc_release}")
+    "${DEPENDENCY_CACHE_SRC_DIR}/sqlite3mc/${_sqlite3mc_release}")
 set(_sqlite3mc_archive "${_sqlite3mc_cache}/source.zip")
 set(_sqlite3mc_source "${_sqlite3mc_cache}/source")
 file(MAKE_DIRECTORY "${_sqlite3mc_cache}")

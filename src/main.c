@@ -568,12 +568,7 @@ static const mode_descriptor_t *find_mode(asciichat_mode_t mode) {
  * ============================================================================
  */
 
-static void on_exit_show_cursor(void) {
-  if (shutdown_is_requested())
-    ui_controller_restore_terminal_output();
-  else
-    ui_controller_restore_terminal();
-}
+static void on_exit_show_cursor(void) { ui_controller_restore_terminal(); }
 
 /* ============================================================================
  * Main Entry Point

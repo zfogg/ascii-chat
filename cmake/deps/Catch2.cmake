@@ -34,14 +34,10 @@ if(BUILD_TESTS OR ASCIICHAT_TEST_FFMPEG_HTTPS)
   endif()
   if(NOT Catch2_FOUND)
     include(FetchContent)
-    if(ASCIICHAT_DEPS_CACHE_DIR)
-      set(FETCHCONTENT_BASE_DIR "${ASCIICHAT_DEPS_CACHE_DIR}/catch2"
-          CACHE PATH "Shared source/build cache for Catch2" FORCE)
-    endif()
     set(CATCH_BUILD_TESTING OFF CACHE BOOL "" FORCE)
     set(CATCH_INSTALL_DOCS OFF CACHE BOOL "" FORCE)
     set(CATCH_INSTALL_HELPERS OFF CACHE BOOL "" FORCE)
-    asciichat_fetchcontent_declare(
+    dependency_cache_declare(
       catch2
       GIT_REPOSITORY
       https://github.com/catchorg/Catch2.git
@@ -50,7 +46,7 @@ if(BUILD_TESTS OR ASCIICHAT_TEST_FFMPEG_HTTPS)
       GIT_SHALLOW
       TRUE
       EXCLUDE_FROM_ALL)
-    fetchcontent_makeavailable(catch2)
+    dependency_cache_makeavailable(catch2)
     set(ASCIICHAT_CATCH2_FROM_SOURCE TRUE)
     # Dependency include directories can put vcpkg's Catch2 headers ahead
     # of the pinned source tree. Keep the source and headers from this

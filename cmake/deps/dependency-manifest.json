@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "cache": "ASCIICHAT_DEPS_CACHE_DIR",
+  "cache": "DEPENDENCY_CACHE_DIR",
   "dependencies": {
     "systemd": {
       "source": "systemd-256.9",
