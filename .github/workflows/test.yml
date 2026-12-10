@@ -756,10 +756,10 @@ jobs:
         include:
           - detector: asan
             sanitizers: "ON"
-            extra-packages: ""
+            extra-packages: libbz2-dev
           - detector: valgrind
             sanitizers: "OFF"
-            extra-packages: valgrind libc6-dbg ffmpeg pulseaudio libasound2-plugins libasound2-dev portaudio19-dev
+            extra-packages: libbz2-dev valgrind libc6-dbg ffmpeg pulseaudio libasound2-plugins libasound2-dev portaudio19-dev
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -811,6 +811,9 @@ jobs:
           fi
           cmake --preset github -B "build-memory-${{ matrix.detector }}" \
             -DDEPENDENCY_CACHE_ROOT="$PWD/.cmake-cache" \
+            -DBZIP2_INCLUDE_DIR=/usr/include \
+            -DBZIP2_LIBRARIES=/usr/lib/x86_64-linux-gnu/libbz2.so \
+            -DBZIP2_LIBRARY_RELEASE=/usr/lib/x86_64-linux-gnu/libbz2.so \
             -DCMAKE_BUILD_TYPE=Debug \
             -DASCIICHAT_ENABLE_SANITIZERS=${{ matrix.sanitizers }} \
             -DASCIICHAT_ENABLE_COVERAGE=OFF \
