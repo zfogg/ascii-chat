@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "template": "git -C .. submodule update --init -- deps/raplace && cmake -DSOURCE_DIR=\"..\" -DPROJECT_ONLY=ON -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -DSCOPE=web -P ../deps/raplace/cmake/Raplace.cmake",
+    "template": "git -C .. submodule update --init -- deps/raplace && cmake -DSOURCE_DIR=\"..\" -DCONFIG_TYPES=project -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -DSCOPE=web -P ../deps/raplace/cmake/Raplace.cmake",
     "dev": "pnpm -r --filter './www' --filter './discovery' --filter './web' run dev",
     "build": "node ../scripts/build-web.mjs all",
     "build:shared": "node ../scripts/build-web.mjs shared",

@@ -72,6 +72,11 @@ endif
 
 .DEFAULT_GOAL := build
 
+.PHONY: setup
+setup:
+	@bash scripts/install-git-hooks.sh --copy
+
+
 .PHONY: all build configure reconfigure clean distclean install ninja checkprefix
 
 all: build
@@ -83,16 +88,16 @@ $(RAPLACE_MODULE):
 
 .PHONY: templates templates-native templates-deployment templates-docker
 templates: $(RAPLACE_MODULE)
-	@env MAKEFLAGS= $(CMAKE) -DBUILD_DIR="$(BUILD_DIR)" -DPROJECT_ONLY=ON -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -P "$(RAPLACE_MODULE)"
+	@env MAKEFLAGS= $(CMAKE) -DBUILD_DIR="$(BUILD_DIR)" -DCONFIG_TYPES=project -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -P "$(RAPLACE_MODULE)"
 
 templates-docker: $(RAPLACE_MODULE)
-	@env MAKEFLAGS= $(CMAKE) -DBUILD_DIR="$(BUILD_DIR)" -DPROJECT_ONLY=ON -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -DSCOPE=docker -P "$(RAPLACE_MODULE)"
+	@env MAKEFLAGS= $(CMAKE) -DBUILD_DIR="$(BUILD_DIR)" -DCONFIG_TYPES=project -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -DSCOPE=docker -P "$(RAPLACE_MODULE)"
 
 templates-deployment: $(RAPLACE_MODULE)
-	@env MAKEFLAGS= $(CMAKE) -DBUILD_DIR="$(BUILD_DIR)" -DPROJECT_ONLY=ON -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -DSCOPE=deployment -P "$(RAPLACE_MODULE)"
+	@env MAKEFLAGS= $(CMAKE) -DBUILD_DIR="$(BUILD_DIR)" -DCONFIG_TYPES=project -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -DSCOPE=deployment -P "$(RAPLACE_MODULE)"
 
 templates-native: $(RAPLACE_MODULE)
-	@env MAKEFLAGS= $(CMAKE) -DBUILD_DIR="$(BUILD_DIR)" -DPROJECT_ONLY=ON -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -DSCOPE=native -P "$(RAPLACE_MODULE)"
+	@env MAKEFLAGS= $(CMAKE) -DBUILD_DIR="$(BUILD_DIR)" -DCONFIG_TYPES=project -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -DSCOPE=native -P "$(RAPLACE_MODULE)"
 
 configure: templates-native
 	@echo "Configuring CMake (build type: $(CMAKE_BUILD_TYPE))..."

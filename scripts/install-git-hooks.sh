@@ -6,12 +6,13 @@ usage() {
 Usage: scripts/install-git-hooks.sh [--symlink | --copy] [--force] [--all | HOOK ...]
 
 Install hooks from git-hooks/ into Git's configured hooks directory.
+The pre-commit hook uses the shared dprint and Raplace variants.
 With no hook names, install all hooks. The shared extra/ directory is always installed.
 Names are hook filenames in git-hooks/.
 
   --all       Install every hook in git-hooks/
-  --symlink   Create symbolic links (default)
-  --copy      Copy hook files instead
+  --symlink   Link repository hooks and extra/ (default)
+  --copy      Copy repository hooks and extra/ instead
   -f, --force Replace existing files or symbolic links
   -h, --help  Show this help
 EOF
@@ -69,40 +70,72 @@ if ((${#hooks[@]} == 0)); then
 	exit 1
 fi
 
-# Validate all destinations before changing any of them.
+# Validate all repository-managed destinations before installing.
+same_hook() {
+	if [[ "$mode" == symlink ]]; then
+		[[ -L "$2" && "$1" -ef "$2" ]]
+	else
+		[[ ! -L "$2" && -f "$2" && -x "$2" ]] && cmp -s "$1" "$2"
+	fi
+}
+
+conflict() {
+	printf 'Error: %s already exists; pass --force to overwrite it.
+' "$1" >&2
+	exit 1
+}
+
 for hook in "${hooks[@]}"; do
 	if [[ "$hook" == */* || "$hook" == . || "$hook" == .. || "$hook" == README.md || ! -f "$source_dir/$hook" ]]; then
-		printf 'Error: hook not found: %s\n' "$hook" >&2
+		printf 'Error: hook not found: %s
+' "$hook" >&2
 		exit 1
+	fi
+	if [[ "$hook" == pre-commit ]]; then
+		continue # The shared installer validates its own files.
 	fi
 	destination="$hooks_dir/$hook"
 	if [[ -d "$destination" && ! -L "$destination" ]]; then
-		printf 'Error: destination is a directory: %s\n' "$destination" >&2
+		printf 'Error: destination is a directory: %s
+' "$destination" >&2
 		exit 1
 	fi
-	if [[ -e "$destination" || -L "$destination" ]]; then
-		if ! $force; then
-			printf 'Error: %s already exists; pass --force to overwrite it.\n' "$destination" >&2
-			exit 1
-		fi
+	if [[ -e "$destination" || -L "$destination" ]] && ! same_hook "$source_dir/$hook" "$destination" && ! $force; then
+		conflict "$destination"
 	fi
 done
+
 extra_destination="$hooks_dir/extra"
-if [[ -e "$extra_destination" || -L "$extra_destination" ]]; then
-	if ! $force; then
-		printf 'Error: %s already exists; pass --force to overwrite it.\n' "$extra_destination" >&2
-		exit 1
-	fi
+extra_current=false
+if [[ "$mode" == symlink ]]; then
+	if [[ -L "$extra_destination" && "$source_dir/extra" -ef "$extra_destination" ]]; then extra_current=true; fi
+elif [[ ! -L "$extra_destination" && -d "$extra_destination" ]] &&
+	diff -qr "$source_dir/extra" "$extra_destination" >/dev/null; then
+	extra_current=true
 fi
+if [[ -e "$extra_destination" || -L "$extra_destination" ]] && ! $extra_current && ! $force; then
+	conflict "$extra_destination"
+fi
+
+cd "$root"
 for hook in "${hooks[@]}"; do
 	if [[ "$hook" == pre-commit ]]; then
-		git -C "$root" submodule update --init -- deps/dprint-pre-commit
+		git submodule update --init -- deps/dprint-pre-commit deps/raplace
+		options=()
+		# Migrate the symlink from earlier versions of this installer.
+		if $force || [[ -L "$hooks_dir/pre-commit" && "$source_dir/pre-commit" -ef "$hooks_dir/pre-commit" ]]; then
+			options+=(--force)
+		fi
+		sh deps/dprint-pre-commit/scripts/install.sh --variant dprint,raplace "${options[@]}"
 		break
 	fi
 done
+
 mkdir -p "$hooks_dir"
 for hook in "${hooks[@]}"; do
+	[[ "$hook" != pre-commit ]] || continue
 	destination="$hooks_dir/$hook"
+	if same_hook "$source_dir/$hook" "$destination"; then continue; fi
 	if $force; then rm -f "$destination"; fi
 	if [[ "$mode" == symlink ]]; then
 		MSYS="${MSYS:+$MSYS }winsymlinks:nativestrict" ln -s "$source_dir/$hook" "$destination"
@@ -110,14 +143,19 @@ for hook in "${hooks[@]}"; do
 		cp "$source_dir/$hook" "$destination"
 		chmod +x "$destination"
 	fi
-	printf 'Installed %s (%s)\n' "$hook" "$mode"
+	printf 'Installed %s (%s)
+' "$hook" "$mode"
 done
-if $force && [[ -L "$extra_destination" || -e "$extra_destination" ]]; then
-	rm -rf "$extra_destination"
+
+if ! $extra_current; then
+	if [[ -L "$extra_destination" || -e "$extra_destination" ]]; then
+		rm -rf "$extra_destination"
+	fi
+	if [[ "$mode" == symlink ]]; then
+		MSYS="${MSYS:+$MSYS }winsymlinks:nativestrict" ln -s "$source_dir/extra" "$extra_destination"
+	else
+		cp -R "$source_dir/extra" "$extra_destination"
+	fi
+	printf 'Installed extra/ (%s)
+' "$mode"
 fi
-if [[ "$mode" == symlink ]]; then
-	MSYS="${MSYS:+$MSYS }winsymlinks:nativestrict" ln -s "$source_dir/extra" "$extra_destination"
-else
-	cp -R "$source_dir/extra" "$extra_destination"
-fi
-printf 'Installed extra/ (%s)\n' "$mode"

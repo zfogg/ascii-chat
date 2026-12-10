@@ -50,7 +50,7 @@ jobs:
       - name: Check generated template snapshots
         run: |
           git submodule update --init -- deps/raplace
-          cmake -DCHECK=ON -DPROJECT_ONLY=ON -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -P deps/raplace/cmake/Raplace.cmake
+          cmake -DCHECK=ON -DCONFIG_TYPES=project -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -P deps/raplace/cmake/Raplace.cmake
       - name: Install dprint
         env:
           DPRINT_INSTALL: ${{ runner.temp }}/dprint
