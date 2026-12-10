@@ -165,7 +165,12 @@ static bool outbound_insert_packet(acip_outbound_t *out,
           (*scan)->type != PACKET_TYPE_PONG)
         link = &(*scan)->next;
   }
-  while (*link && (!priority || !(*link)->video))
+  // Control traffic must bypass queued audio as well as video. Otherwise an
+  // audio packet waiting for backend capacity can indefinitely block a
+  // synchronous control sender behind it. Keep existing control barriers and
+  // FIFO ordering within each traffic class.
+  while (*link &&
+         (!priority || (!(*link)->video && (packet->audio || !(*link)->audio))))
     link = &(*link)->next;
   bool was_empty = out->head == NULL;
   packet->next = *link;

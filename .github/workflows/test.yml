@@ -29,6 +29,9 @@ on:
       - ".github/scripts/*coverage*.py"
       - ".github/scripts/*junit*.py"
       - ".github/scripts/check-memory.sh"
+      - "scripts/valgrind-*"
+      - "pyproject.toml"
+      - "uv.lock"
       - ".github/actions/generate-coverage/**"
       - ".github/actions/publish-test-results/**"
   pull_request:
@@ -53,6 +56,9 @@ on:
       - ".github/scripts/*coverage*.py"
       - ".github/scripts/*junit*.py"
       - ".github/scripts/check-memory.sh"
+      - "scripts/valgrind-*"
+      - "pyproject.toml"
+      - "uv.lock"
       - ".github/actions/generate-coverage/**"
       - ".github/actions/publish-test-results/**"
 
@@ -742,18 +748,18 @@ jobs:
   memory-tests:
     needs: preflight
     name: Memory tests (${{ matrix.detector }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
         include:
           - detector: asan
             sanitizers: "ON"
-            extra-packages: ""
+            extra-packages: libbz2-dev
           - detector: valgrind
             sanitizers: "OFF"
-            extra-packages: valgrind
+            extra-packages: libbz2-dev valgrind libc6-dbg ffmpeg pulseaudio libasound2-plugins libasound2-dev portaudio19-dev
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -770,23 +776,49 @@ jobs:
           extra-packages: ${{ matrix.extra-packages }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Set up Python for Valgrind sessions
+        if: matrix.detector == 'valgrind'
+        uses: astral-sh/setup-uv@v6
+        with:
+          cache-dependency-glob: "{pyproject.toml,uv.lock}"
+
+      - name: Install Valgrind session dependencies
+        if: matrix.detector == 'valgrind'
+        run: |
+          uv python install 3.15
+          uv sync --frozen
+          bash scripts/valgrind-build-portaudio.sh "$PWD/.valgrind-portaudio"
+
       - name: Cache build, dependencies, and ccache
         id: cache-build
         uses: ./.github/actions/cache-build
         with:
-          cache-version: memory-${{ matrix.detector }}-v1
+          cache-version: memory-${{ matrix.detector }}-v2
+          deps-cache-directory: .cmake-cache
           build-directory: build-memory-${{ matrix.detector }}
           build-cache-key: ${{ matrix.detector }}
           ccache-cache-key: ${{ matrix.detector }}
 
       - name: Configure ascii-chat for ${{ matrix.detector }}
         run: |
+          extra_args=()
+          if [ "${{ matrix.detector }}" = valgrind ]; then
+            extra_args+=(
+              -DASCIICHAT_USE_SYSTEM_LIBWEBSOCKETS=OFF
+              -DCMAKE_C_FLAGS_DEBUG="-g -gdwarf-4"
+              -DCMAKE_CXX_FLAGS_DEBUG="-g -gdwarf-4"
+            )
+          fi
           cmake --preset github -B "build-memory-${{ matrix.detector }}" \
+            -DDEPENDENCY_CACHE_ROOT="$PWD/.cmake-cache" \
+            -DBZIP2_INCLUDE_DIR=/usr/include \
+            -DBZIP2_LIBRARIES=/usr/lib/x86_64-linux-gnu/libbz2.so \
+            -DBZIP2_LIBRARY_RELEASE=/usr/lib/x86_64-linux-gnu/libbz2.so \
             -DCMAKE_BUILD_TYPE=Debug \
             -DASCIICHAT_ENABLE_SANITIZERS=${{ matrix.sanitizers }} \
             -DASCIICHAT_ENABLE_COVERAGE=OFF \
             -DUSE_MIMALLOC=OFF \
-            -DBUILD_TESTS=OFF
+            -DBUILD_TESTS=OFF "${extra_args[@]}"
 
       - name: Save configure cache (memory-tests)
         if: always()
@@ -810,10 +842,40 @@ jobs:
         run: |
           cmake --build "build-memory-${{ matrix.detector }}" --target ascii-chat
 
-      - name: Verify detector and run memory checks
+      - name: Verify detector and run ASan checks
+        if: matrix.detector == 'asan'
         run: |
+          library_dirs=$(find "$PWD/.cmake-cache" -type f \( \
+            -name 'libwebsockets.so.*' -o -name 'libyyjson.so.*' -o \
+            -name 'libctoon.so' -o -name 'libctoon.so.*' \
+          \) -printf '%h\n' | sort -u | paste -sd: -)
+          test -n "$library_dirs"
+          export LD_LIBRARY_PATH="$library_dirs:${LD_LIBRARY_PATH:-}"
           bash .github/scripts/check-memory.sh "${{ matrix.detector }}" \
             "$PWD/build-memory-${{ matrix.detector }}/bin/ascii-chat" "$PWD/memory-logs"
+
+      - name: Run live Valgrind sessions
+        if: matrix.detector == 'valgrind'
+        run: |
+          set -euo pipefail
+          cache="$PWD/.cmake-cache"
+          library_dirs=$(find "$cache" -type f \( \
+            -name 'libwebsockets.so.*' -o -name 'libyyjson.so.*' -o \
+            -name 'libctoon.so' -o -name 'libctoon.so.*' \
+          \) -printf '%h\n' | sort -u | paste -sd: -)
+          test -n "$library_dirs"
+          export LD_LIBRARY_PATH="$PWD/.valgrind-portaudio/lib:$library_dirs:${LD_LIBRARY_PATH:-}"
+          mkdir -p memory-logs
+          ldd "$PWD/build-memory-valgrind/bin/ascii-chat" > memory-logs/libraries.txt
+          cat memory-logs/libraries.txt
+          if grep -q 'not found' memory-logs/libraries.txt; then
+            echo 'A required runtime library could not be resolved' >&2
+            exit 1
+          fi
+          bash .github/scripts/check-memory.sh valgrind --self-test "$PWD/memory-logs/detector"
+          uv run --frozen python scripts/valgrind-sessions.py \
+            --binary "$PWD/build-memory-valgrind/bin/ascii-chat" \
+            --logs "$PWD/memory-logs/sessions" --scenario all
 
       - name: Save build cache (memory-tests)
         if: always()

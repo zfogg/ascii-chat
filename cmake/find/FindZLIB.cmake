@@ -10,10 +10,18 @@ if(TARGET asciichat-zlib)
     "_asciichat_zlib_provider-NOTFOUND")
     list(GET _asciichat_zlib_provider 0 _asciichat_zlib_provider)
     if(TARGET "${_asciichat_zlib_provider}")
-      # A generator expression avoids making the vendored target's
-      # install export depend on the parent interface target.
-      set(ZLIB_LIBRARY "$<TARGET_FILE:${_asciichat_zlib_provider}>")
-      set(ZLIB_LIBRARIES "$<TARGET_FILE:${_asciichat_zlib_provider}>")
+      get_target_property(_asciichat_zlib_type "${_asciichat_zlib_provider}"
+                          TYPE)
+      if(_asciichat_zlib_type STREQUAL "INTERFACE_LIBRARY")
+        get_target_property(_asciichat_zlib_links "${_asciichat_zlib_provider}"
+                            INTERFACE_LINK_LIBRARIES)
+        set(ZLIB_LIBRARY "${_asciichat_zlib_links}")
+        set(ZLIB_LIBRARIES "${_asciichat_zlib_links}")
+      else()
+        # Avoid exporting a dependency on the parent project's target.
+        set(ZLIB_LIBRARY "$<TARGET_FILE:${_asciichat_zlib_provider}>")
+        set(ZLIB_LIBRARIES "$<TARGET_FILE:${_asciichat_zlib_provider}>")
+      endif()
     else()
       set(ZLIB_LIBRARY "${_asciichat_zlib_provider}")
       set(ZLIB_LIBRARIES "${_asciichat_zlib_provider}")
