@@ -12,7 +12,7 @@ interface TooltipProps {
   helpLabel?: string;
 }
 
-export function Tooltip({
+export function AsciiChatModalTooltip({
   text,
   children,
   className = "flex-1",
