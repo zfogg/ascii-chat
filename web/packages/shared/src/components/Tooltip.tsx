@@ -153,7 +153,7 @@ export function Tooltip({
             onMouseLeave={() => {
               if (!focusedRef.current) setVisible(false);
             }}
-            className={`fixed z-[110] whitespace-normal break-words rounded bg-gray-800 p-2 text-xs font-normal text-white shadow-lg${
+            className={`fixed z-[110] whitespace-normal break-words rounded border border-[#52635d] bg-[#25312b] p-2 text-xs font-normal text-[#edf4ee] shadow-lg${
               monospace ? " font-mono" : ""
             }`}
             style={{

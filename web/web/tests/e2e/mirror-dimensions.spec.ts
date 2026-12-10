@@ -334,9 +334,9 @@ for (const matrix of [false, true]) {
     await height.fill("12");
     await expect(page.getByText("40x12", { exact: true })).toBeVisible();
     await page.reload({ waitUntil: "domcontentloaded" });
-    if (!(await width.isVisible())) {
-      await page.getByRole("button", { name: "Settings", exact: true }).click();
-    }
+    const settingsButton = page.getByRole("button", { name: "Settings", exact: true, includeHidden: true });
+    await expect(settingsButton).toHaveAttribute("aria-expanded", /true|false/);
+    if (await settingsButton.getAttribute("aria-expanded") === "false") await settingsButton.click();
     await expect(width).toHaveValue("0");
     await expect(height).toHaveValue("0");
     await expect
