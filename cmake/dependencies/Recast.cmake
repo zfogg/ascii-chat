@@ -61,8 +61,21 @@ if(NOT RECAST_NATIVE_BINARY
   # reuse a build directory configured by a different generator, and
   # developers commonly keep both Visual Studio and Ninja MSVC builds.
   string(MAKE_C_IDENTIFIER "${CMAKE_GENERATOR}" _recast_host_generator)
+  string(TOLOWER "${_recast_host_generator}" _recast_host_generator)
+  include("${_asciichat_recast_repo_root}/cmake/utils/CachedSource.cmake")
+  asciichat_cached_source_copy(
+    _recast_host_source "${_asciichat_recast_repo_root}/deps/recast" recast)
+  string(SHA256 _recast_host_source_key "${_recast_host_source}")
+  string(SUBSTRING "${_recast_host_source_key}" 0 12 _recast_host_source_key)
   set(_recast_host_build
-      "${_recast_host_cache}/recast-llvm23-v3-${_recast_host_generator}")
+      "${_recast_host_cache}/recast/${_recast_host_generator}/llvm23-v3/${_recast_host_source_key}/build")
+  set(_recast_cmake_utils_source "${DEPENDENCY_CACHE_SRC_DIR}/cmake-utils/8b395af3979a")
+  dependency_cache_declare(
+    recast_cmake_utils SOURCE_DIR "${_recast_cmake_utils_source}"
+    BINARY_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/cmake-utils/recast"
+    GIT_REPOSITORY https://github.com/zfogg/cmake-utils.git
+    GIT_TAG 8b395af3979a49fa1ae86c68cf507d17515c115f)
+  dependency_cache_populate(recast_cmake_utils)
   set(_recast_host_link_flags)
   if(UNIX AND NOT APPLE)
     set(_recast_host_link_flags)
@@ -132,9 +145,9 @@ if(NOT RECAST_NATIVE_BINARY
   endif()
   externalproject_add(
     asciichat-recast-host
-    SOURCE_DIR "${CMAKE_SOURCE_DIR}/deps/recast"
+    SOURCE_DIR "${_recast_host_source}"
     BINARY_DIR "${_recast_host_build}"
-    PREFIX "${_recast_host_cache}/recast-host"
+    PREFIX "${_recast_host_cache}/recast/${_recast_host_generator}/llvm23-v3/${_recast_host_source_key}/metadata"
     CMAKE_ARGS
       -G
       Ninja
@@ -143,6 +156,7 @@ if(NOT RECAST_NATIVE_BINARY
       "-DCMAKE_CXX_COMPILER=${_recast_host_cxx}"
       "-DCMAKE_EXE_LINKER_FLAGS=${_recast_host_link_flags}"
       "-DRECAST_DEPS_CACHE_DIR:PATH=${DEPENDENCY_CACHE_ROOT}"
+      "-DFETCHCONTENT_SOURCE_DIR_RECAST_CMAKE_UTILS:PATH=${_recast_cmake_utils_source}"
       "-DRECAST_LLVM_DEV_ROOT:PATH=${ASCIICHAT_LLVM_DEV_ROOT}"
       ${_recast_llvm_args}
       -DASCIICHAT_RECAST_HOST_LINK_REV=4
