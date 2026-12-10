@@ -260,10 +260,15 @@ caching, and `Cross-Origin-Resource-Policy: cross-origin`.
 
 ## Settings and crypto dialogs
 
-React consumers can import the ready-made dialogs from `ascii-chat/react` and their styles from `ascii-chat/modals.css`. The settings dialog is controlled: apply each `onChange` value to your renderer or session. Its default theme is green; use `theme="light"` or `theme="dark"` for yellow accents, or override the `--ascii-chat-*` CSS variables on the dialog.
+In a Vite application, React consumers can import the ready-made dialogs from `ascii-chat/react` and their styles from `ascii-chat/modals.css`. The settings dialog is controlled: apply each `onChange` value to your renderer or session. Its default theme is green; use `theme="light"` or `theme="dark"` for yellow accents, or override the `--ascii-chat-*` CSS variables on the dialog.
 
 ```tsx
-import { DEFAULT_CRYPTO_SETTINGS } from "ascii-chat/crypto";
+import {
+  configureCryptoWasm,
+  DEFAULT_CRYPTO_SETTINGS,
+} from "ascii-chat/crypto";
+import cryptoModuleUrl from "ascii-chat/crypto.js?url";
+import cryptoWasmUrl from "ascii-chat/crypto.wasm?url";
 import {
   AsciiChatCryptoModal,
   AsciiChatSettingsModal,
@@ -271,6 +276,8 @@ import {
 } from "ascii-chat/react";
 import { useState } from "react";
 import "ascii-chat/modals.css";
+
+configureCryptoWasm({ moduleUrl: cryptoModuleUrl, wasmUrl: cryptoWasmUrl });
 
 function Controls() {
   const [settingsOpen, setSettingsOpen] = useState(false);
