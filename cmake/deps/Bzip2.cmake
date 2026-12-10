@@ -240,7 +240,8 @@ else()
   find_package(BZip2 QUIET CONFIG)
 
   if(NOT TARGET BZip2::BZip2)
-    find_package(BZip2 QUIET MODULE)
+    # Bypass package redirects installed by dependency subprojects.
+    include("${CMAKE_ROOT}/Modules/FindBZip2.cmake")
   endif()
 
   if(NOT TARGET BZip2::BZip2)
