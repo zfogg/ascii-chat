@@ -623,7 +623,7 @@ private struct IOSSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Display") {
+                AnyView(Section("Display") {
                     Picker("Palette", selection: $palette) { ForEach(palettes, id: \.self, content: Text.init) }
                         .onChange(of: palette) { _, value in applyJSON(["palette_type": enumIndex(value, in: palettes)]) }
                     Picker("Color filter", selection: $colorFilter) { ForEach(filters, id: \.self, content: Text.init) }
@@ -687,8 +687,8 @@ private struct IOSSettingsView: View {
                         .onChange(of: snapshotMode) { _, value in applyJSON(["snapshot_mode": value]) }
                     Toggle("Loop media", isOn: $mediaLoop)
                         .onChange(of: mediaLoop) { _, value in applyJSON(["media_loop": value]) }
-                }
-                Section("Audio") {
+                })
+                AnyView(Section("Audio") {
                     if !audioDevices.isEmpty {
                         VStack(alignment: .leading, spacing: 6) {
                             Text("Audio route")
@@ -763,8 +763,8 @@ private struct IOSSettingsView: View {
                                 applyJSON(["speakers_volume": value])
                             }
                     }
-                }
-                Section("Camera") {
+                })
+                AnyView(Section("Camera") {
                     LabeledContent("Webcam index") {
                         TextField("Index", text: $webcamIndex).keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
@@ -772,8 +772,8 @@ private struct IOSSettingsView: View {
                                 if let index = Int(value) { applyJSON(["webcam_index": index]) }
                             }
                     }
-                }
-                Section("Connection") {
+                })
+                AnyView(Section("Connection") {
                     TextField("Server address", text: $address)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
                         .onChange(of: address) { _, value in applyJSON(["address": value]) }
@@ -818,8 +818,8 @@ private struct IOSSettingsView: View {
                                 applyJSON(["webrtc_ice_timeout": Int((value * 1000.0).rounded())])
                             }
                     }
-                }
-                Section("Performance") {
+                })
+                AnyView(Section("Performance") {
                     VStack(alignment: .leading) {
                         Text("Compression level: \(Int(compressionLevel))")
                         Slider(value: $compressionLevel, in: 0...9, step: 1)
@@ -832,12 +832,12 @@ private struct IOSSettingsView: View {
                         Slider(value: $snapshotDelay, in: 0...60, step: 0.5)
                             .onChange(of: snapshotDelay) { _, value in applyJSON(["snapshot_delay": value]) }
                     }
-                }
-                Section("Advanced") {
+                })
+                AnyView(Section("Advanced") {
                     NavigationLink("All ascii-chat options") {
                         IOSAllOptionsView(applyJSON: applyJSON, renderFontSizeChanged: renderFontSizeChanged)
                     }
-                }
+                })
                 Section {
                     Button("Apply settings") {
                         applyJSON(["palette_type": enumIndex(palette, in: palettes),
@@ -901,9 +901,12 @@ private struct IOSAllOptionsView: View {
         }
     }
 
+    #if ASCIICHAT_SKIP_ALL_OPTIONS
+    var body: some View { Text("All options") }
+    #else
     var body: some View {
         List {
-            ForEach(values.keys.sorted(), id: \.self) { key in
+            AnyView(ForEach(values.keys.sorted(), id: \.self) { key in
                 if let value = values[key] as? Bool {
                     Toggle(key.replacingOccurrences(of: "_", with: " ").capitalized,
                            isOn: Binding(get: { (values[key] as? Bool) ?? value }, set: {
@@ -987,7 +990,7 @@ private struct IOSAllOptionsView: View {
                         .textFieldStyle(.roundedBorder)
                     }
                 }
-            }
+            })
             Section {
                 Button("Apply all changes") { applyJSON(values); changed = false }
                     .disabled(!changed)
@@ -1002,6 +1005,8 @@ private struct IOSAllOptionsView: View {
             loadSnapshot()
         }
     }
+
+    #endif
 
     private static func coerce(_ text: String, key: String, like value: Any) -> Any {
         if value is Int { return Int(text) ?? 0 }

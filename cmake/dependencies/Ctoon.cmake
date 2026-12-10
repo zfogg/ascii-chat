@@ -24,6 +24,9 @@ if(NOT TARGET ctoon::ctoon)
       # Only the library is used on iOS. The upstream CLI installs as a
       # command-line executable and does not supply an app bundle destination.
       set(CMAKE_MACOSX_BUNDLE OFF)
+      # Apple simulator ld cannot consume the LLVM 23 ThinLTO bitcode emitted
+      # by the Homebrew toolchain when it reads archives with Apple's LLVM.
+      set(CMAKE_INTERPROCEDURAL_OPTIMIZATION OFF)
     endif()
     fetchcontent_makeavailable(ctoon)
   endblock()

@@ -210,8 +210,10 @@ include(CheckIPOSupported)
 set(ASCIICHAT_ENABLE_IPO FALSE
     CACHE
       INTERNAL "IPO is enabled only for supported project configurations" FORCE)
-if(CMAKE_BUILD_TYPE STREQUAL "Release"
+if(NOT PLATFORM_IOS
+   AND (CMAKE_BUILD_TYPE STREQUAL "Release"
    OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
+)
   # Musl builds disable LTO to prevent TPOFF32 relocations. macOS also
   # needs a working LLD linker for ThinLTO.
   if(NOT USE_MUSL AND NOT (APPLE AND NOT EXISTS "${ASCIICHAT_LLD_EXECUTABLE}"))

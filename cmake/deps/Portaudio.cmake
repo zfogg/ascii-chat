@@ -192,7 +192,7 @@ elseif(DEFINED CMAKE_TOOLCHAIN_FILE AND CMAKE_TOOLCHAIN_FILE MATCHES "vcpkg")
 else()
   # Use system PortAudio
   # On macOS Release builds: prefer static library when BUILD_SHARED_LIBS is OFF
-  if(APPLE AND CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT BUILD_SHARED_LIBS)
+  if(APPLE AND NOT PLATFORM_IOS AND CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT BUILD_SHARED_LIBS)
     find_library(
       PORTAUDIO_STATIC_LIB
       NAMES libportaudio.a
