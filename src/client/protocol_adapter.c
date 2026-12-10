@@ -72,6 +72,7 @@ static void handle_ascii_frame_packet(client_connection_t *connection,
   ascii_frame_packet_t header = *frame_header;
   if (should_exit())
     return;
+  const bool first_frame = !connection->frame_first_frame_rendered;
 
   // FPS tracking for received ASCII frames using reusable tracker utility
 
@@ -158,7 +159,7 @@ static void handle_ascii_frame_packet(client_connection_t *connection,
   // IMPORTANT: We track if this is the first frame to ensure proper
   // initialization
 
-  if (!connection->frame_first_frame_rendered) {
+  if (first_frame) {
     // Always clear display and disable logging before rendering the first frame
     // This ensures clean ASCII display regardless of packet arrival order
     log_debug("First frame - clearing display and disabling terminal logging");
@@ -198,6 +199,10 @@ static void handle_ascii_frame_packet(client_connection_t *connection,
                   "CALLING_DISPLAY_RENDER: frame_data=%p len=%zu, calling "
                   "display_render_frame()",
                   frame_data, strlen(frame_data));
+  if (first_frame)
+    log_info(
+        "Call's first frame of ASCII art received from the network (%u bytes)",
+        header.original_size);
   display_render_frame(connection, frame_data);
   log_debug_every(US_PER_SEC_INT,
                   "DISPLAY_RENDER_RETURNED: frame was rendered");
