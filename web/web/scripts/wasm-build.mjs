@@ -212,7 +212,7 @@ function sourceHash(pins) {
         continue;
       }
       if (entry.isDirectory()) walk(path);
-      else if (/\.(c|cpp|h|cmake|txt|in|inc|j2|toml)$/.test(entry.name)) {
+      else if (/\.(c|cpp|h|cmake|txt|in|inc|j2|jinja|toml)$/.test(entry.name)) {
         digest.update(relative(repo, path).replaceAll("\\", "/"));
         digest.update(readFileSync(path, "utf8").replaceAll("\r\n", "\n"));
       }
@@ -257,10 +257,12 @@ function verifyPrebuilt(manifest, readArtifact) {
   const inputs = gitInputs();
   const pins = inputs?.pins ?? manifest.buildInputs?.pins;
   const expectedProtocol = inputs?.protocol ?? process.env.ASCII_CHAT_WASM_PROTOCOL_VERSION;
+  const expectedBuildType = process.env.ASCII_CHAT_WASM_BUILD_TYPE;
   if (
     !pins || manifest.buildInputs?.protocol !== manifest.capabilities?.client?.protocolVersion
     || manifest.buildInputs?.protocol !== manifest.capabilities?.mirror?.protocolVersion
     || (expectedProtocol && manifest.buildInputs.protocol !== expectedProtocol)
+    || (expectedBuildType && manifest.buildInputs.settings?.CMAKE_BUILD_TYPE !== expectedBuildType)
     || (existsSync(resolve(repo, "src/web")) && manifest.sourceHash !== sourceHash(pins))
   ) {
     throw new Error(
@@ -351,6 +353,9 @@ if (mode === "--download-release" || (preparingOnVercel && !useCheckedInBundle))
         .map(([, key, value]) => [key, value]),
     )
     : {};
+  if (process.env.ASCII_CHAT_WASM_BUILD_TYPE && settings.CMAKE_BUILD_TYPE !== process.env.ASCII_CHAT_WASM_BUILD_TYPE) {
+    throw new Error("The WASM artifacts do not match the requested CMake build type.");
+  }
   const buildInputs = { ...inputs, settings };
   mkdirSync(output, { recursive: true });
   for (const file of files) {
