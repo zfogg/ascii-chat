@@ -25,17 +25,15 @@ configure_file(
   "${IOS_CA_CERTIFICATE_BUNDLE}" "${IOS_CA_CERTIFICATE_RESOURCE}"
   COPYONLY)
 
-set(_ios_app_native_sources test_frame.c)
-if(NOT BUILD_IOS_SIM)
-  list(APPEND _ios_app_native_sources ${APP_SRCS} main.c)
-endif()
 add_executable(
   ascii-chat-ios-app
   AsciiChatAppPrototype.swift
   IOSKeyboardHandler.swift
   IOSKeyboardInput.swift
   IOSSessionModel.swift
-  ${_ios_app_native_sources}
+  test_frame.c
+  ${APP_SRCS}
+  main.c
   "${IOS_CA_CERTIFICATE_RESOURCE}"
   AppIcon.png
   LaunchScreen.storyboard)
@@ -66,13 +64,11 @@ target_compile_options(
   PRIVATE
     "$<$<COMPILE_LANGUAGE:Swift>:-parse-as-library>")
 
-if(NOT BUILD_IOS_SIM)
-  target_link_libraries(
-    ascii-chat-ios-app
-    PRIVATE
-      ascii-chat-static ${FFMPEG_LIBRARIES} ${UTF8PROC_LIBRARIES}
-      ${FFTW_LIBRARIES} OpenSSL::SSL OpenSSL::Crypto)
-endif()
+target_link_libraries(
+  ascii-chat-ios-app
+  PRIVATE
+    ascii-chat-static ${FFMPEG_LIBRARIES} ${UTF8PROC_LIBRARIES}
+    ${FFTW_LIBRARIES} OpenSSL::SSL OpenSSL::Crypto)
 target_link_options(
   ascii-chat-ios-app
   PRIVATE
