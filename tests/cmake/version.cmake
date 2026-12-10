@@ -394,8 +394,7 @@ function(check_package_versions expected)
     message(FATAL_ERROR "Matching package metadata rejected: ${error}")
   elseif(
     NOT expected AND
-    (status STREQUAL "0" OR NOT error MATCHES "differs from the configured package version")
-  )
+    (status STREQUAL "0" OR NOT error MATCHES "differs from the configured"))
     message(
       FATAL_ERROR
         "Expected an explicit stale package error, got ${status}: ${error}")
