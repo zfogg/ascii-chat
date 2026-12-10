@@ -6,9 +6,8 @@ services:
     command:
       [
         --log-file,
-        /home/ascii/acds-state/acds.log,
-        --log-template,
-        "%time(%s) %func %message",
+        /home/ascii/acds-state/acds-events.json,
+        --json,
         --log-level,
         info,
         discovery-service,
@@ -36,6 +35,7 @@ services:
         required: false
         format: raw
     environment:
+      TZ: UTC
       XDG_CONFIG_HOME: /home/ascii/acds-state/config
     ports:
       - "127.0.0.1:27225:27225"

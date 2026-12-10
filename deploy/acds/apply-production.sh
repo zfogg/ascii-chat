@@ -22,7 +22,7 @@ if [[ -d $bundle/inputs ]]; then
         printf '\n' >>"credentials/identity/$input"
     fi
   done
-  for input in turn-secret turn-username turn-password; do
+  for input in turn-secret turn-username turn-password key-password; do
     if [[ -f $bundle/inputs/$input ]]; then
       install -m 0600 "$bundle/inputs/$input" "credentials/$input"
     fi
@@ -60,6 +60,9 @@ else
     { echo 'Invalid TURN username or password format' >&2; exit 1; }
   printf '%s\n' 'lt-cred-mech' "user=$turn_user:$turn_pass" > credentials/turn-auth.conf
   printf 'ASCII_CHAT_TURN_USERNAME=%s\nASCII_CHAT_TURN_CREDENTIAL=%s\n' "$turn_user" "$turn_pass" > credentials/turn.env
+fi
+if [[ -s credentials/key-password ]]; then
+  printf 'ASCII_CHAT_KEY_PASSWORD=%s\n' "$(secret_line credentials/key-password)" >> credentials/turn.env
 fi
 {
   cat "$bundle/coturn.conf"

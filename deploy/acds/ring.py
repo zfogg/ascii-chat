@@ -1,7 +1,9 @@
 """Forward a newly created ACDS call to Pushover once per discovery session."""
 
 from contextlib import closing
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
+import json
 import os
 from pathlib import Path
 import re
@@ -14,24 +16,36 @@ from urllib.request import Request, urlopen
 CALL_ORIGIN = "https://web.ascii-chat.com"
 TAILNET_ACDS = "wss://3pee.egret-sunfish.ts.net/acds"
 NATIVE_ACDS = "3pee.egret-sunfish.ts.net:27225"
-CREATION_LOG = Path("/acds/acds.log")
+CREATION_LOG = Path("/acds/acds-events.json")
 
 
 def find_recent_creation(session_name, now):
     # Use ACDS's successful SESSION_CREATED event without opening its encrypted DB.
     with CREATION_LOG.open("rb") as log:
-        log.seek(max(0, os.fstat(log.fileno()).st_size - 2 * 1024 * 1024))
+        stat = os.fstat(log.fileno())
+        if stat.st_mtime < now - 120:
+            return None
+        log.seek(max(0, stat.st_size - 2 * 1024 * 1024))
         for line in reversed(log.read().splitlines()):
-            match = re.fullmatch(
-                rb"(\d+) acds_on_session_create Session created: "
-                rb"([a-z0-9-]+) \(UUID: ([a-f0-9]+)\.\.\., .*\)",
-                line,
-            )
-            if not match or match[2] != session_name.encode("ascii"):
+            try:
+                record = json.loads(line)
+                header = record["header"]
+                if header.get("func") != "acds_on_session_create":
+                    continue
+                timestamp = datetime.strptime(header["timestamp"], "%H:%M:%S.%f")
+            except (ValueError, KeyError, TypeError, AttributeError):
                 continue
-            created = int(match[1])
-            if now - 120 <= created <= now:
-                return b" ".join(match.groups())
+            match = re.fullmatch(
+                r"Session created: ([a-z0-9-]+) \(UUID: ([a-f0-9]+)\.\.\., .*\)",
+                record.get("body", {}).get("message", ""),
+            )
+            if not match or match[1] != session_name:
+                continue
+            # Docker runs in UTC. Compare seconds since midnight across a rollover.
+            seconds = timestamp.hour * 3600 + timestamp.minute * 60 + timestamp.second
+            age = (now - seconds) % 86400
+            if age <= 120:
+                return f"{now - age} {match[1]} {match[2]}".encode("ascii")
     return None
 
 

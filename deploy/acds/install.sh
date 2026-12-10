@@ -34,6 +34,9 @@ if "$with_1password"; then
   read_secret "${ACDS_OP_SSH_REF:?Set ACDS_OP_SSH_REF}" "$bundle/inputs/ssh-key"
   read_secret "${ACDS_OP_GPG_REF:?Set ACDS_OP_GPG_REF}" "$bundle/inputs/gpg-key"
   read_secret "${ACDS_OP_SQLITE_REF:?Set ACDS_OP_SQLITE_REF}" "$bundle/inputs/database-password"
+  if [[ -n ${ACDS_OP_KEY_PASSWORD_REF:-} ]]; then
+    read_secret "$ACDS_OP_KEY_PASSWORD_REF" "$bundle/inputs/key-password"
+  fi
   if [[ -n ${ACDS_OP_TURN_SECRET_REF:-} ]]; then
     read_secret "$ACDS_OP_TURN_SECRET_REF" "$bundle/inputs/turn-secret"
   else

@@ -12,6 +12,7 @@ environment variables at the fields or attachments in the `ascii-chat` vault:
 - `ACDS_OP_SSH_REF` for the production Ed25519 OpenSSH private key
 - `ACDS_OP_GPG_REF` for the production GPG private key
 - `ACDS_OP_SQLITE_REF` for the encrypted SQLite password
+- `ACDS_OP_KEY_PASSWORD_REF` if the selected private key has a passphrase
 - `ACDS_OP_TURN_SECRET_REF` for TURN REST authentication, or the pair
   `ACDS_OP_TURN_USERNAME_REF` and `ACDS_OP_TURN_PASSWORD_REF`
 
