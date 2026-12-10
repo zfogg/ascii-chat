@@ -1852,12 +1852,15 @@ void audio_destroy(audio_context_t *ctx) {
     SAFE_FREE(ctx->worker_playback_batch);
 
     // Destroy worker synchronization primitives
+    NAMED_UNREGISTER(&ctx->audio_processing_wakeup);
+    NAMED_UNREGISTER(&ctx->audio_processing_wait_guard);
     cond_destroy(&ctx->audio_processing_wakeup);
     mutex_destroy(&ctx->audio_processing_wait_guard);
 
     ctx->initialized = false;
 
     mutex_unlock(&ctx->state_mutex);
+    NAMED_UNREGISTER(&ctx->state_mutex);
     mutex_destroy(&ctx->state_mutex);
 
     NAMED_UNREGISTER(&ctx->worker_should_stop);
