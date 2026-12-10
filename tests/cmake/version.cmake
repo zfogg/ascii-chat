@@ -198,7 +198,8 @@ if(NOT archive_header MATCHES
   message(FATAL_ERROR "Build without Git did not use the recorded protocol tag")
 endif()
 if(NOT archive_header MATCHES [=[#define ASCIICHAT_LIB_VERSION "0[.]5[.]0"]=])
-  message(FATAL_ERROR "Build without Git did not use the templated library fallback")
+  message(
+    FATAL_ERROR "Build without Git did not use the templated library fallback")
 endif()
 
 # Git can replace a loose branch ref with packed-refs between builds, then
@@ -315,7 +316,8 @@ check_build("library\nprotocol\napplication\ndate\n")
 check_build("")
 file(READ "${ref_build}/raplace/version/generated/versions.cmake" version_data)
 if(NOT version_data MATCHES "ASCIICHAT_GIT_RELEASE_DATE .+2025-03-04")
-  message(FATAL_ERROR "Release date was not rendered with the cached Git versions")
+  message(
+    FATAL_ERROR "Release date was not rendered with the cached Git versions")
 endif()
 file(READ "${ref_build}/generated/ascii-chat/version.h" ref_header)
 if(NOT ref_header MATCHES "dev-2[+]g[0-9a-f]+")

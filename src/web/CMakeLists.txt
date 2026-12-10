@@ -137,7 +137,8 @@ raplace_configure_templates(
   EXECUTABLE_VARIABLE
   ASCIICHAT_RAPLACE_HOST
   INCLUDE_OUTPUT_DIR
-  CONFIG_TYPES project
+  CONFIG_TYPES
+  project
   ${_raplace_verify})
 
 # Include directories for library headers

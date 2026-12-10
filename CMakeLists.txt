@@ -128,7 +128,8 @@ if(NOT ASCIICHAT_FORMAT_ONLY)
     EXECUTABLE_VARIABLE
     ASCIICHAT_RAPLACE_HOST
     INCLUDE_OUTPUT_DIR
-    CONFIG_TYPES project
+    CONFIG_TYPES
+    project
     ${_raplace_verify})
   include("${ASCIICHAT_OPTION_OUTPUT}/service.cmake")
   include("${ASCIICHAT_OPTION_OUTPUT}/brand.cmake")
