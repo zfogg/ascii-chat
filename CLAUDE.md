@@ -96,7 +96,9 @@ The CLI uses reachable `vX.Y.Z` tags, the library uses `lib/vX.Y.Z`, and
 ACIP uses `proto/vX.Y.Z`. Run `cmake --build <build-dir>` after creating
 or fetching a tag. The build refreshes the generated `version.h` and
 Raplace reruns the Git query whose inputs changed. Native, WASM, release and
-snapshot builds use project-only rendering and verify cached source bytes.
+snapshot builds use project-only rendering. CI and snapshot checks verify
+cached source bytes. Use `-DASCIICHAT_RAPLACE_VERIFY_CONTENT=ON` locally
+when restoring a build cache or working on a filesystem with coarse timestamps.
 A library or CLI tag can refresh the compiled version header during a build.
 Reconfigure and rebuild before installing or packaging so CMake's precomputed
 filenames and package versions agree with that header. For packaging or SDK

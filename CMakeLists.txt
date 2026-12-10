@@ -113,6 +113,10 @@ if(NOT ASCIICHAT_FORMAT_ONLY)
   if(ASCIICHAT_CARGO_EXECUTABLE AND NOT RAPLACE_CARGO_EXECUTABLE)
     set(RAPLACE_CARGO_EXECUTABLE "${ASCIICHAT_CARGO_EXECUTABLE}")
   endif()
+  set(_raplace_verify)
+  if(ASCIICHAT_RAPLACE_VERIFY_CONTENT OR DEFINED ENV{CI})
+    set(_raplace_verify VERIFY_CONTENT)
+  endif()
   raplace_configure_templates(
     ascii-chat-template
     SOURCE_DIR
@@ -125,7 +129,7 @@ if(NOT ASCIICHAT_FORMAT_ONLY)
     ASCIICHAT_RAPLACE_HOST
     INCLUDE_OUTPUT_DIR
     PROJECT_ONLY
-    VERIFY_CONTENT)
+    ${_raplace_verify})
   include("${ASCIICHAT_OPTION_OUTPUT}/service.cmake")
   include("${ASCIICHAT_OPTION_OUTPUT}/brand.cmake")
 endif()
