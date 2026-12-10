@@ -10,6 +10,9 @@
  * and include `ascii-chat/modals.css` in the host application. The settings
  * dialog supports the default green theme and `light` and `dark` yellow-accent
  * themes. The host owns the open state and closes each dialog with `onClose`.
+ * `AsciiChatProvider` and `useAsciiChatContext` share native options, crypto
+ * settings, connection fields, and device preferences between React consumers.
+ * The provider keeps these values in memory; hosts control persistence.
  *
  * Settings use the native option names and numeric enums in `AsciiChatOptions`.
  * The settings callback receives the proposed full options and an edited patch.

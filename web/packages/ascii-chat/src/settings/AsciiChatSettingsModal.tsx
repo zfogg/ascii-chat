@@ -2,7 +2,8 @@ import {
   AsciiChatModal,
   AsciiChatModalHeader,
 } from "@ascii-chat/shared/components/modal/AsciiChatModal";
-import type { ReactNode } from "react";
+import { type ReactNode, useContext } from "react";
+import { AsciiChatContext } from "../context/AsciiChatContext.js";
 import {
   AsciiChatSettingsModalOptions,
   type AsciiChatSettingsModalOptionsProps,
@@ -13,7 +14,14 @@ export type AsciiChatSettingsModalProps = {
   open: boolean;
   onClose: () => void;
   theme?: "green" | "light" | "dark";
-} & ({ children: ReactNode } | (AsciiChatSettingsModalOptionsProps & { children?: never }));
+} & (
+  | { children: ReactNode }
+  | (Omit<AsciiChatSettingsModalOptionsProps, "config" | "onChange"> & {
+      children?: never;
+      config?: AsciiChatSettingsModalOptionsProps["config"];
+      onChange?: AsciiChatSettingsModalOptionsProps["onChange"];
+    })
+);
 
 export function AsciiChatSettingsModal({
   open,
@@ -21,6 +29,7 @@ export function AsciiChatSettingsModal({
   theme = "green",
   ...props
 }: AsciiChatSettingsModalProps) {
+  const context = useContext(AsciiChatContext);
   const wrap = (content: ReactNode) => (
     <AsciiChatModal
       open={open}
@@ -41,9 +50,18 @@ export function AsciiChatSettingsModal({
       </footer>
     </AsciiChatModal>
   );
-  return "children" in props ? (
-    wrap(props.children)
-  ) : (
-    <AsciiChatSettingsModalOptions {...props} wrap={wrap} />
+  if ("children" in props) return wrap(props.children);
+  const config = props.config ?? context?.options;
+  if (!config) throw new Error("AsciiChatSettingsModal requires options or AsciiChatProvider");
+  return (
+    <AsciiChatSettingsModalOptions
+      {...props}
+      config={config}
+      wrap={wrap}
+      onChange={(next, patch) => {
+        context?.setOptions(next);
+        props.onChange?.(next, patch);
+      }}
+    />
   );
 }

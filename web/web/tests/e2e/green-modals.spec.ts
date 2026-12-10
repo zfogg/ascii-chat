@@ -199,10 +199,24 @@ test("package settings preserve native animation selection when toggled", async 
 test("package settings update face follow through native options", async ({ page }) => {
   await page.goto("/tests/e2e/modal-harness.html?modal=settings-dark");
   await page.getByRole("button", { name: "Open modal" }).click();
-  const follow = page.getByRole("dialog", { name: "Settings" }).getByRole("switch", { name: "Face follow" });
+  const follow = page
+    .getByRole("dialog", { name: "Settings" })
+    .getByRole("switch", { name: "Face follow" });
   await expect(follow).toHaveAttribute("aria-checked", "false");
   await follow.click();
   await expect(follow).toHaveAttribute("aria-checked", "true");
-  await expect.poll(async () => JSON.parse((await page.getByTestId("native-patch").textContent())!))
+  await expect
+    .poll(async () => JSON.parse((await page.getByTestId("native-patch").textContent())!))
     .toEqual({ face_follow: true });
+});
+
+test("client settings use shared context and persist their option changes", async ({ page }) => {
+  await page.goto("/client");
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  const follow = page
+    .getByRole("dialog", { name: "Settings" })
+    .getByRole("switch", { name: "Face follow" });
+  await follow.click();
+  await expect(follow).toHaveAttribute("aria-checked", "true");
+  await expect(page).toHaveURL(/faceFollow=true/);
 });

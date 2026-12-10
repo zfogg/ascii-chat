@@ -8,7 +8,7 @@ import {
   RenderMode,
   TextRenderer,
 } from "ascii-chat";
-import { AsciiChatSettingsModal } from "ascii-chat/react";
+import { AsciiChatProvider, AsciiChatSettingsModal, useAsciiChatContext } from "ascii-chat/react";
 import {
   configureFaceFollow,
   disposeFaceFollow,
@@ -35,22 +35,23 @@ const init = {
   locateFile: (name, prefix) => (name.endsWith(".wasm") ? rendererWasm : prefix + name),
   pthreadPoolSize: 0,
 };
+const initialOptions = {
+  width: 64,
+  height: 24,
+  fps: 30,
+  color_mode: ColorMode.None,
+  color_filter: ColorFilter.None,
+  palette_type: paletteTypes.standard,
+  palette_explicit: false,
+  stabilize: true,
+  renderer: TextRenderer.Glyph,
+  render_mode: RenderMode.Foreground,
+};
 
 function App() {
   const { source, start, stop, error: captureError } = useVideoSource();
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [uiSettings, setUiSettings] = useState({
-    width: 64,
-    height: 24,
-    fps: 30,
-    color_mode: ColorMode.None,
-    color_filter: ColorFilter.None,
-    palette_type: paletteTypes.standard,
-    palette_explicit: false,
-    stabilize: true,
-    renderer: TextRenderer.Glyph,
-    render_mode: RenderMode.Foreground,
-  });
+  const { options: uiSettings, setOptions: setUiSettings } = useAsciiChatContext();
   const [codec, setCodec] = useState("raw");
   const [error, setError] = useState(null);
   const [snapshot, setSnapshot] = useState("");
@@ -206,13 +207,7 @@ function App() {
     <main>
       <h1>ascii-chat media example</h1>
       <button onClick={() => setSettingsOpen(true)}>Settings</button>
-      <AsciiChatSettingsModal
-        open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-        config={uiSettings}
-        mode={2}
-        onChange={setUiSettings}
-      />
+      <AsciiChatSettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} mode={2} />
       <button onClick={() => start({ kind: "camera" })}>Webcam</button>
       <button onClick={() => start({ kind: "screen" })}>Screen</button>
       <label>
@@ -292,4 +287,8 @@ function App() {
   );
 }
 
-createRoot(document.getElementById("root")).render(<App />);
+createRoot(document.getElementById("root")).render(
+  <AsciiChatProvider initialOptions={initialOptions}>
+    <App />
+  </AsciiChatProvider>,
+);
