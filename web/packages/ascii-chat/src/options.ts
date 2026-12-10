@@ -126,8 +126,6 @@ export type AsciiChatOptions =
     microphone_sensitivity: number;
     speakers_volume: number;
   }>;
-/** @deprecated Use AsciiChatOptions. */
-export type OptionValues = AsciiChatOptions;
 export interface OptionsSnapshot {
   revision: number;
   values: AsciiChatOptions;

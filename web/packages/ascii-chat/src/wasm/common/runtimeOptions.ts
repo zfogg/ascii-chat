@@ -5,8 +5,6 @@ import type { MainModule } from "../generated/mirror-bindings.js";
 export interface RuntimeOptionsModule extends Pick<MainModule, never> {
   OptionsBinding: MainModule["OptionsBinding"];
 }
-/** @deprecated Use AsciiChatOptions. */
-export type RuntimeValues = AsciiChatOptions;
 export interface RuntimeSnapshot {
   readonly revision: number;
   readonly values: AsciiChatOptions;

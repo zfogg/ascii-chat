@@ -63,4 +63,4 @@ export { installPacketTypes, PacketType } from "./protocol.js";
 export type { PacketType as PacketTypeValue, PacketTypes } from "./protocol.js";
 
 export { runtimeOptions, RuntimeOptionsStore } from "./common/runtimeOptions.js";
-export type { RuntimeOptionsModule, RuntimeSnapshot, RuntimeValues } from "./common/runtimeOptions.js";
+export type { RuntimeOptionsModule, RuntimeSnapshot } from "./common/runtimeOptions.js";

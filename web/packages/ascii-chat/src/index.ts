@@ -19,10 +19,8 @@ export {
   RenderMode,
   TextRenderer,
 } from "./options.js";
-export type { AsciiChatOptions, OptionsSnapshot, OptionValue, OptionValues, Palette } from "./options.js";
+export type { AsciiChatOptions, OptionsSnapshot, OptionValue, Palette } from "./options.js";
 
-/** @deprecated Use AsciiChatOptions for every libasciichat WASM module. */
-export type RendererOptions = AsciiChatOptions;
 export type AudioSource = "media" | "microphone";
 type SessionBinding = {
   valid(): boolean;
