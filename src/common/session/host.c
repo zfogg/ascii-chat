@@ -433,9 +433,9 @@ asciichat_error_t session_host_receive_packet(session_host_t *host,
 #ifndef __EMSCRIPTEN__
   case PACKET_TYPE_IMAGE_FRAME_H264:
   case PACKET_TYPE_IMAGE_FRAME_H265: {
-    if (!data || len <= 5)
+    if (!data || len <= 5 || len > packet_type_max_payload(ptype))
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Missing discovery video access unit");
+                       "Invalid discovery video access unit size");
     const uint8_t *bytes = data;
     const uint32_t width = ((uint32_t)bytes[1] << 8) | bytes[2],
                    height = ((uint32_t)bytes[3] << 8) | bytes[4];
@@ -1241,6 +1241,8 @@ host_connection_packet(network_connection_t *connection, packet_type_t type,
     }
     return result;
   }
+  if (type == PACKET_TYPE_IMAGE_FRAME && !packet_raw_video_dimensions_valid(payload, length))
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Raw video exceeds 2048x1080 or is truncated");
   return session_host_receive_packet(arg, client->client_id, type, payload,
                                      length);
 }

@@ -864,7 +864,8 @@ static asciichat_error_t handle_server_encoded_frame(
     payload_len -= sizeof(uint32_t);
     flags &= (uint8_t)~VIDEO_UPLOAD_GENERATION_FLAG;
   }
-  if (!width || !height || width > 8192 || height > 8192 || (flags & ~3))
+  if (!width || !height || width > IMAGE_MAX_WIDTH || height > IMAGE_MAX_HEIGHT ||
+      payload_len > (h264 ? MAX_H264_VIDEO_PAYLOAD : MAX_H265_VIDEO_PAYLOAD) || (flags & ~3))
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Invalid encoded video dimensions or flags");
   if (h264) {

@@ -13,7 +13,7 @@ function packet(type: number): Uint8Array {
   view.setBigUint64(0, 0xa5c11c4a1n);
   view.setUint16(8, type);
   view.setUint32(10, 1);
-  view.setUint32(14, 0xb048173d);
+  view.setUint32(14, type === 1200 ? 0 : 0xb048173d);
   bytes[22] = 17;
   return bytes;
 }
@@ -139,6 +139,16 @@ describe("WebTransport ACIP bridge", () => {
     bridge.close();
     expect(fixture.close).toHaveBeenCalledOnce();
   });
+  it("sends a reliable video packet above the old one-mebibyte limit", async () => {
+    const fixture = sessionFixture();
+    const bridge = new WebTransportBridge(fixture.session, () => {}, () => {});
+    await bridge.connect();
+    const wire = new Uint8Array(2 * 1024 * 1024);
+    new DataView(wire.buffer).setUint16(8, 1200);
+    await bridge.send(2, "reliable", wire);
+    expect(fixture.streams[2]![1]).toEqual(wire);
+    bridge.close();
+  });
   it("interleaves audio with a fragmented visual datagram", async () => {
     let release!: () => void;
     const gate = new Promise<void>((resolve) => {
@@ -174,7 +184,7 @@ describe("WebTransport ACIP bridge", () => {
     );
     await bridge.connect();
     const visual = new Uint8Array(1024 * 1024);
-    const pending = Array.from({ length: 6 }, () => bridge.send(2, "reliable", visual));
+    const pending = Array.from({ length: 18 }, () => bridge.send(2, "reliable", visual));
     expect(() => bridge.send(2, "reliable", visual)).toThrow(/budget/);
     await bridge.send(0, "reliable", packet(1200));
     expect(fixture.streams[0]).toHaveLength(2);

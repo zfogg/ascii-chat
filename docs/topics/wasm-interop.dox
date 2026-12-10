@@ -70,7 +70,11 @@
  * pixels. Explicit codec requests still fail when that codec is unavailable.
  * Browser image validation accepts up to 7680 × 4320 pixels; the RGBA buffer
  * for such a frame contains 132,710,400 bytes. Network packet and queue limits
- * are separate from this image allocation bound.
+ * are separate from this image allocation bound. Raw video uploads are limited
+ * to 2048 × 1080; 8K uploads require H.264 or HEVC. Their respective maximum
+ * ACIP payload sizes are 16 MiB and 12 MiB. A 20 MiB crypto plaintext bound
+ * includes the packet and record headers. See @ref discovery_video for the
+ * RGB24 wire representation and the associated resource bounds.
  *
  * Embind is the browser-facing API, including options and host control. The browser renderer owns its `SessionUiBinding` directly and deletes it when the renderer is released; browser key conversion stays with the renderer. `AsciiRendererBinding` exposes `dimensions()` and `render(text, zalgo)`, returning a fresh JavaScript-owned pixel snapshot for each successful render. Render failures remain available through `error()` even when construction succeeded. The npm package exposes `CanvasRenderer` for frame conversion and canvas rendering. Callers can pass a stable source identity to `CanvasRenderer.render()`; changing that identity resets temporal history. Frame dimension, renderer, render-mode, and palette changes also invalidate history. Call `reset()` when a seek or other discontinuity occurs within the same source. Options use `OptionsBinding.patch({ width: 80, height: 40 }, revision)` for one validated atomic update and `OptionsBinding.read()` for an owned snapshot object. Pass `-1` to accept any revision; stale revisions and invalid fields reject the entire patch. The TypeScript options facade supplies the default revision and returns the committed snapshot. The
  * client and mirror initialization bindings accept an options object using the same field names and atomic validation; they initialize native mode defaults before applying that object. No shell-style argument parsing is involved.

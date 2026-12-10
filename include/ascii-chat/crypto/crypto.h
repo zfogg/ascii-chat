@@ -91,8 +91,8 @@ extern "C" {
  * @{
  */
 
-/** @brief Maximum plaintext size (32 MiB) */
-#define CRYPTO_MAX_PLAINTEXT_SIZE ((size_t)32 * 1024 * 1024)
+/** @brief Maximum plaintext size (20 MiB), including the ACIP record. */
+#define CRYPTO_MAX_PLAINTEXT_SIZE ((size_t)20 * 1024 * 1024)
 /** @brief Maximum ciphertext size (plaintext + MAC). */
 #define CRYPTO_MAX_CIPHERTEXT_SIZE (CRYPTO_MAX_PLAINTEXT_SIZE + CRYPTO_MAC_SIZE)
 
@@ -608,7 +608,7 @@ ASCIICHAT_API crypto_result_t crypto_derive_password_encryption_key(
  * CRYPTO_ERROR_NONCE_EXHAUSTED if counter reaches 0 or UINT64_MAX (extremely
  * unlikely, but triggers rekeying).
  *
- * @note Maximum plaintext size: CRYPTO_MAX_PLAINTEXT_SIZE (32 MiB)
+ * @note Maximum plaintext size: CRYPTO_MAX_PLAINTEXT_SIZE (20 MiB)
  *
  * @note Rekeying: Automatically increments rekey_packet_count. Check
  * crypto_should_rekey() after encryption to determine if rekeying should be

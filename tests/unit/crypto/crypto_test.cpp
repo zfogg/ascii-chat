@@ -142,10 +142,10 @@ TEST_CASE("crypto/password_verification", "[crypto] [unit]") {
 // Encryption/Decryption Tests
 // =============================================================================
 
-TEST_CASE("crypto/32_mib_plaintext_boundary", "[crypto] [unit]") {
+TEST_CASE("crypto/20_mib_plaintext_boundary", "[crypto] [unit]") {
   crypto_context_t ctx = {};
   REQUIRE(crypto_init_with_password(&ctx, "large-frame-test") == CRYPTO_OK);
-  const size_t limit = 32u * 1024u * 1024u;
+  const size_t limit = 20u * 1024u * 1024u;
   REQUIRE(CRYPTO_MAX_PLAINTEXT_SIZE == limit);
   std::vector<uint8_t> plaintext(limit, 0x5a);
   std::vector<uint8_t> ciphertext(limit + CRYPTO_NONCE_SIZE + CRYPTO_MAC_SIZE);

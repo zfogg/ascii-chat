@@ -14,6 +14,20 @@ function packet(type = 4000): Uint8Array {
 }
 
 describe("incremental ACIP streams", () => {
+  it.each([
+    [3001, 2048 * 1080 * 4 + 24],
+    [3002, 12 * 1024 * 1024],
+    [3003, 16 * 1024 * 1024],
+    [1200, 16 * 1024 * 1024 + 1024],
+    [4000, 5 * 1024 * 1024],
+  ])("enforces the type-specific payload ceiling for packet %s", (type, limit) => {
+    const header = packet(type).subarray(0, 22);
+    const view = new DataView(header.buffer, header.byteOffset, header.byteLength);
+    view.setUint32(10, limit);
+    expect(() => new AcipStreamDecoder().feed(header, () => {})).not.toThrow();
+    view.setUint32(10, limit + 1);
+    expect(() => new AcipStreamDecoder().feed(header, () => {})).toThrow("header");
+  });
   it("assembles arbitrary splits and multiple packets", () => {
     const source = packet();
     for (let split = 0; split <= source.length; ++split) {

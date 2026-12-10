@@ -40,6 +40,19 @@ function fixture() {
   };
 }
 describe("plaintext outbound admission", () => {
+  it("rejects raw video above 2K while accepting the boundary", () => {
+    const f = fixture();
+    const raw = packet(3001);
+    const view = new DataView(raw.buffer);
+    view.setUint32(22, 2048);
+    view.setUint32(26, 1080);
+    expect(f.queue.submit(raw)).toBe("accepted");
+    view.setUint32(22, 2049);
+    expect(() => f.queue.submit(raw)).toThrow("2048x1080");
+    view.setUint32(22, 2048);
+    view.setUint32(26, 1081);
+    expect(() => f.queue.submit(raw)).toThrow("2048x1080");
+  });
   it("replaces independent frames per stream before encryption and prioritizes audio/control", () => {
     const f = fixture();
     const old = packet(3001),
@@ -104,7 +117,7 @@ describe("plaintext outbound admission", () => {
   });
   it("bounds byte admission and preserves capacity for control and audio", () => {
     const f = fixture();
-    for (let stream = 0; stream < 100; stream++) {
+    for (let stream = 0; stream < 250; stream++) {
       f.queue.submit(packet(3001, 100000, stream));
     }
     expect(

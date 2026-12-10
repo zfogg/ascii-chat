@@ -929,28 +929,23 @@ static asciichat_error_t websocket_append_fragment(websocket_recv_msg_t frag,
   uint8_t *assembled_buffer = *assembly_buffer;
   size_t assembled_size = *assembly_size;
   size_t assembled_capacity = *assembly_capacity;
+  const size_t MAX_REASSEMBLY_SIZE = MAX_PACKET_SIZE + sizeof(packet_header_t);
+  if (assembled_size > MAX_REASSEMBLY_SIZE || frag.len > MAX_REASSEMBLY_SIZE - assembled_size) {
+    buffer_release(frag.data);
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "WebSocket frame exceeds maximum packet size");
+  }
   // Grow assembled buffer if needed
   size_t required_size = assembled_size + frag.len;
   if (required_size > assembled_capacity) {
-    // Start with 8KB, grow by 1.5x, but cap at 4MB to prevent unbounded
-    // allocation
-    const size_t MAX_REASSEMBLY_SIZE = (4 * 1024 * 1024); // 4MB limit
-
+    // Bound reassembly by one complete maximum ACIP wire packet.
     size_t new_capacity =
         (assembled_capacity == 0) ? 8192 : (assembled_capacity * 3 / 2);
     if (new_capacity < required_size) {
       new_capacity = required_size;
     }
 
-    // Enforce maximum reassembly buffer size
-    if (new_capacity > MAX_REASSEMBLY_SIZE) {
-      log_error(
-          "[WS_REASSEMBLE] Frame too large: need %zu bytes, max allowed is %zu",
-          new_capacity, MAX_REASSEMBLY_SIZE);
-      buffer_release(frag.data);
-      return SET_ERRNO(ERROR_NETWORK,
-                       "WebSocket frame exceeds maximum size (4MB)");
-    }
+    if (new_capacity > MAX_REASSEMBLY_SIZE)
+      new_capacity = MAX_REASSEMBLY_SIZE;
 
     uint8_t *new_buffer = buffer_alloc(NULL, new_capacity);
     if (!new_buffer) {
@@ -1194,7 +1189,7 @@ static asciichat_error_t websocket_recv(acip_transport_t *transport,
           (data[10] << 24) | (data[11] << 16) | (data[12] << 8) | data[13];
 
       // Sanity check: payload length should be reasonable (< 5MB)
-      if (msg_payload_len > 0 && msg_payload_len <= 5 * 1024 * 1024) {
+      if (msg_payload_len > 0 && msg_payload_len <= MAX_PACKET_SIZE) {
         // Total packet size = header(14 bytes up to and including length field)
         // + payload Actually full header is 22 bytes but we can work with just
         // the length field

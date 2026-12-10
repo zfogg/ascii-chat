@@ -26,7 +26,7 @@ typedef struct acip_outbound acip_outbound_t;
 
 /** All limits include ACIP/encryption overhead. Backend bytes exclude OS
  * buffers. */
-#define ACIP_OUTBOUND_BUDGET (8U * 1024U * 1024U)
+#define ACIP_OUTBOUND_BUDGET (64U * 1024U * 1024U)
 #define ACIP_OUTBOUND_CONTROL_RESERVE (512U * 1024U)
 #define ACIP_OUTBOUND_AUDIO_RESERVE (512U * 1024U)
 #define ACIP_OUTBOUND_SCTP_RESERVE (64U * 1024U)

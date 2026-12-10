@@ -70,7 +70,7 @@ asciichat_error_t packet_header_build(packet_header_t *header,
   uint32_t crc = 0;
   for (size_t i = 0; i < count; ++i) {
     if ((!payload[i].data && payload[i].len) ||
-        payload[i].len > MAX_PACKET_SIZE - length)
+        payload[i].len > packet_type_max_payload(type) - length)
       return SET_ERRNO(ERROR_NETWORK_SIZE, "Invalid packet payload size");
     length += payload[i].len;
     if (type != PACKET_TYPE_ENCRYPTED)
@@ -122,7 +122,8 @@ asciichat_error_t packet_validate(const void *packet, size_t length,
   size_t payload = length - sizeof(header);
   if (NET_TO_HOST_U64(header.magic) != PACKET_MAGIC ||
       NET_TO_HOST_U32(header.length) != payload ||
-      payload > (limit ? limit : MAX_PACKET_SIZE))
+      payload > (limit ? MIN(limit, packet_type_max_payload((packet_type_t)NET_TO_HOST_U16(header.type)))
+                       : packet_type_max_payload((packet_type_t)NET_TO_HOST_U16(header.type))))
     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid packet framing or size");
   if (NET_TO_HOST_U16(header.type) == PACKET_TYPE_ENCRYPTED) {
     const packet_header_t canonical = packet_encrypted_header(payload);
@@ -221,9 +222,9 @@ static asciichat_error_t packet_validate_header(const packet_header_t *header,
   }
 
   // Validate packet size with bounds checking
-  if (len > MAX_PACKET_SIZE) {
-    return SET_ERRNO(ERROR_NETWORK_SIZE, "Packet too large: %u > %d", len,
-                     MAX_PACKET_SIZE);
+  if (len > packet_type_max_payload((packet_type_t)type)) {
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Packet too large: %u > %zu", len,
+                     packet_type_max_payload((packet_type_t)type));
   }
 
   // Validate packet type and size constraints
@@ -458,7 +459,7 @@ asciichat_error_t packet_send(socket_t sockfd, packet_type_t type,
   }
 
   if (len > MAX_PACKET_SIZE) {
-    return SET_ERRNO(ERROR_NETWORK_SIZE, "Packet too large: %zu > %d", len,
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Packet too large: %zu > %zu", len,
                      MAX_PACKET_SIZE);
   }
 
@@ -598,7 +599,7 @@ asciichat_error_t send_packet_secure(socket_t sockfd, packet_type_t type,
   if (sockfd == INVALID_SOCKET_VALUE)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid packet socket");
   if (len > MAX_PACKET_SIZE) {
-    return SET_ERRNO(ERROR_NETWORK_SIZE, "Packet too large: %zu > %d", len,
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Packet too large: %zu > %zu", len,
                      MAX_PACKET_SIZE);
   }
 
@@ -1305,11 +1306,10 @@ asciichat_error_t send_image_frame_packet(socket_t sockfd,
                      image_data, width, height);
   }
 
-  // Validate dimensions to prevent integer overflow
-  // Max reasonable dimensions: 4K (3840x2160) = ~25MB per frame
-  if (width > 4096 || height > 4096) {
+  // Raw uploads use the 2K video bound; encoded uploads have separate limits.
+  if (width > MAX_RAW_VIDEO_WIDTH || height > MAX_RAW_VIDEO_HEIGHT) {
     return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Image dimensions too large: %ux%u (max 4096x4096)", width,
+                     "Image dimensions too large: %ux%u (max 2048x1080)", width,
                      height);
   }
 

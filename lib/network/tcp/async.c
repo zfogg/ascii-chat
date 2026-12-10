@@ -500,7 +500,8 @@ static asciichat_error_t client_packet(const void *data, size_t length,
   async_tcp_t *tcp = arg;
   uint64_t queued_bytes = atomic_load_u64(&tcp->received_bytes);
   if (atomic_load_u64(&tcp->received_count) >= 4096 ||
-      length > 16 * 1024 * 1024 - queued_bytes) {
+      queued_bytes > 20 * 1024 * 1024 ||
+      length > 20 * 1024 * 1024 - queued_bytes) {
     return SET_ERRNO(ERROR_NETWORK_SIZE, "Async client receive queue full");
   }
   mutex_lock(&tcp->mutex);

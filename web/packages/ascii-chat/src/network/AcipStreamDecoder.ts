@@ -1,7 +1,14 @@
 /** Incremental ACIP packet framing used by byte-stream transports. */
 const HEADER_SIZE = 22;
 const ENCRYPTED_PACKET_TYPE = 1200;
-const MAX_PAYLOAD = 5 * 1024 * 1024;
+const MAX_PAYLOAD = 16 * 1024 * 1024 + 1024;
+function maxPayload(type: number): number {
+  if (type === 1200) return MAX_PAYLOAD;
+  if (type === 3000 || type === 3003) return 16 * 1024 * 1024;
+  if (type === 3002) return 12 * 1024 * 1024;
+  if (type === 3001) return 2048 * 1080 * 4 + 24;
+  return 5 * 1024 * 1024;
+}
 const MAGIC = [0, 0, 0, 0x0a, 0x5c, 0x11, 0xc4, 0xa1];
 const CRC_TABLE = Uint32Array.from({ length: 256 }, (_, index) => {
   let value = index;
@@ -46,7 +53,7 @@ export class AcipStreamDecoder {
         const length = view.getUint32(10);
         if (
           MAGIC.some((byte, index) => this.header[index] !== byte)
-          || length > MAX_PAYLOAD
+          || length > maxPayload(view.getUint16(8))
         ) {
           this.failed = true;
           throw new Error("Invalid ACIP packet header");

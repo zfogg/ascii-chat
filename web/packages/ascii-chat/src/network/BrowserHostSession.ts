@@ -379,6 +379,14 @@ export class BrowserHostSession implements ClientSession {
     else channel.onopen = open;
   }
   private receive(id: number, type: number, payload: Uint8Array) {
+    if (type === PacketType.IMAGE_FRAME) {
+      if (payload.byteLength < 8) throw new Error("Truncated raw video frame");
+      const dimensions = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
+      const width = dimensions.getUint32(0), height = dimensions.getUint32(4);
+      if (!width || !height || width > 2048 || height > 1080) {
+        throw new Error("Raw video exceeds 2048x1080");
+      }
+    }
     // A reporting participant does not terminate the host or other participants.
     if (!this.closed && type === PacketType.ERROR_MESSAGE) {
       if (id !== this.localId) {
