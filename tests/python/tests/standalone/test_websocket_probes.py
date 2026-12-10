@@ -48,8 +48,9 @@ project(websocket_probes C)
 set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
 set(BUILD_SHARED_LIBS OFF)
 set(ASCIICHAT_BUILD_DEPS_FROM_SOURCE ON)
-set(ASCIICHAT_DEPS_CACHE_DIR "${{CMAKE_CURRENT_BINARY_DIR}}/deps")
-set(FETCHCONTENT_SOURCE_DIR_ASCIICHAT_LIBWEBSOCKETS "${{CMAKE_CURRENT_SOURCE_DIR}}/vendor")
+set(DEPENDENCY_CACHE_ROOT "${{CMAKE_CURRENT_BINARY_DIR}}/deps")
+include("{root.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
+set(FETCHCONTENT_SOURCE_DIR_LIBWEBSOCKETS "${{CMAKE_CURRENT_SOURCE_DIR}}/vendor")
 include("{root.as_posix()}/cmake/deps/Libwebsockets.cmake")
 """,
         encoding="utf-8",

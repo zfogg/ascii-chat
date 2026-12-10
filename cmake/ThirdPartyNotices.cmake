@@ -105,14 +105,14 @@ ascii_chat_add_third_party(
 if(TARGET asciichat-rnp)
   # RNP is the direct dependency. Keep its bundled providers' copyright
   # and license terms together with RNP's license when redistributing them.
-  set(_rnp_source "${ASCIICHAT_DEPS_CACHE_DIR}/src/asciichat_rnp")
+  set(_rnp_source "${DEPENDENCY_CACHE_SRC_DIR}/rnp")
   set(_rnp_license_sources
       "${_rnp_source}/LICENSE.md" "${_rnp_source}/LICENSE-OCB.md"
       "${_rnp_source}/src/libsexpp/LICENSE.md"
-      "${ASCIICHAT_DEPS_CACHE_DIR}/src/asciichat_json_c/COPYING")
+      "${DEPENDENCY_CACHE_SRC_DIR}/json-c/COPYING")
   if(MSVC OR CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
     list(APPEND _rnp_license_sources
-         "${ASCIICHAT_DEPS_CACHE_DIR}/src/asciichat_rnp_dirent/LICENSE")
+         "${DEPENDENCY_CACHE_SRC_DIR}/dirent/LICENSE")
   endif()
   set_property(
     DIRECTORY
@@ -144,7 +144,7 @@ endif()
 
 if(TARGET whisper AND NOT whisper_DIR)
   include(FetchContent)
-  fetchcontent_getproperties(ascii_chat_whisper SOURCE_DIR _whisper_source_dir)
+  fetchcontent_getproperties(whisper.cpp SOURCE_DIR _whisper_source_dir)
   ascii_chat_add_third_party(
     NAME
     whisper.cpp

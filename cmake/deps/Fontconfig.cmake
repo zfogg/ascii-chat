@@ -23,13 +23,11 @@ if(PLATFORM_IOS OR USE_MUSL)
   find_program(GPERF_EXECUTABLE NAMES gperf REQUIRED)
   include(${CMAKE_CURRENT_LIST_DIR}/Expat.cmake)
   include(ExternalProject)
-  set(FONTCONFIG_PREFIX "${ASCIICHAT_DEPS_CACHE_DIR}/build/installed/fontconfig"
-  )
-  set(_fontconfig_build_prefix
-      "${ASCIICHAT_DEPS_CACHE_DIR}/build/fontconfig-musl-v2")
+  set(FONTCONFIG_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/installed/fontconfig")
+  set(_fontconfig_build_prefix "${DEPENDENCY_CACHE_BUILD_DIR}/fontconfig")
   set(_asciichat_fontconfig_include_dirs "${FONTCONFIG_PREFIX}/include")
   file(MAKE_DIRECTORY "${_asciichat_fontconfig_include_dirs}")
-  set(_expat_prefix "${ASCIICHAT_DEPS_CACHE_DIR}/build/installed/expat")
+  set(_expat_prefix "${DEPENDENCY_CACHE_BUILD_DIR}/installed/expat")
   set(_fontconfig_cflags
       "-fPIC -I${_expat_prefix}/include -I${ASCIICHAT_FREETYPE_PREFIX}/include/freetype2"
   )
@@ -68,8 +66,7 @@ if(PLATFORM_IOS OR USE_MUSL)
       "export CC='${_fontconfig_cc}'\n"
       "export CFLAGS='${_fontconfig_cflags}'\n"
       "export LDFLAGS='${_fontconfig_ldflags}'\n"
-      "exec '${_fontconfig_build_prefix}/src/asciichat-fontconfig-musl/configure' \"$@\"\n"
-    )
+      "exec '${DEPENDENCY_CACHE_SRC_DIR}/fontconfig/configure' \"$@\"\n")
     file(
       CHMOD
       "${_fontconfig_configure_wrapper}"
@@ -105,6 +102,7 @@ if(PLATFORM_IOS OR USE_MUSL)
     URL
       https://www.freedesktop.org/software/fontconfig/release/fontconfig-2.14.2.tar.gz
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+    SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/fontconfig"
     PREFIX "${_fontconfig_build_prefix}"
     CONFIGURE_COMMAND
       ${_fontconfig_env}

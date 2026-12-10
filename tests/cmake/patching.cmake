@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.30)
 get_filename_component(_repo_root "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 
 if(PATCH_TEST_CHILD)
-  set(ASCIICHAT_DEPS_CACHE_ROOT "${PATCH_TEST_CACHE}")
+  set(DEPENDENCY_CACHE_BUILD_DIR "${PATCH_TEST_CACHE}")
   include("${_repo_root}/cmake/utils/Patching.cmake")
   apply_patch(
     TARGET_DIR

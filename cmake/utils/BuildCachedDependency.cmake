@@ -1,0 +1,43 @@
+cmake_minimum_required(VERSION 3.30)
+
+foreach(
+  _required CACHED_DEPENDENCY_SOURCE CACHED_DEPENDENCY_BUILD
+  CACHED_DEPENDENCY_GENERATOR CACHED_DEPENDENCY_INIT CACHED_DEPENDENCY_TARGET)
+  if(NOT DEFINED ${_required} OR "${${_required}}" STREQUAL "")
+    message(FATAL_ERROR "${_required} is required")
+  endif()
+endforeach()
+
+file(MAKE_DIRECTORY "${CACHED_DEPENDENCY_BUILD}")
+file(LOCK "${CACHED_DEPENDENCY_BUILD}/.build.lock" GUARD PROCESS TIMEOUT 1200)
+if(NOT EXISTS "${CACHED_DEPENDENCY_BUILD}/CMakeCache.txt")
+  set(_configure_command
+      "${CMAKE_COMMAND}"
+      -S
+      "${CACHED_DEPENDENCY_SOURCE}"
+      -B
+      "${CACHED_DEPENDENCY_BUILD}"
+      -G
+      "${CACHED_DEPENDENCY_GENERATOR}"
+      -C
+      "${CACHED_DEPENDENCY_INIT}")
+  if(CACHED_DEPENDENCY_GENERATOR_PLATFORM)
+    list(APPEND _configure_command -A "${CACHED_DEPENDENCY_GENERATOR_PLATFORM}")
+  endif()
+  if(CACHED_DEPENDENCY_GENERATOR_TOOLSET)
+    list(APPEND _configure_command -T "${CACHED_DEPENDENCY_GENERATOR_TOOLSET}")
+  endif()
+  execute_process(COMMAND ${_configure_command} RESULT_VARIABLE _result)
+  if(NOT _result STREQUAL "0")
+    message(FATAL_ERROR "Cached dependency configure failed: ${_result}")
+  endif()
+endif()
+set(_build_command "${CMAKE_COMMAND}" --build "${CACHED_DEPENDENCY_BUILD}"
+    --target "${CACHED_DEPENDENCY_TARGET}")
+if(CACHED_DEPENDENCY_CONFIG)
+  list(APPEND _build_command --config "${CACHED_DEPENDENCY_CONFIG}")
+endif()
+execute_process(COMMAND ${_build_command} RESULT_VARIABLE _result)
+if(NOT _result STREQUAL "0")
+  message(FATAL_ERROR "Cached dependency build failed: ${_result}")
+endif()

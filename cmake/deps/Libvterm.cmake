@@ -18,7 +18,7 @@ if(
   (APPLE AND CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT BUILD_SHARED_LIBS))
   function(asciichat_build_vterm)
     asciichat_dependency_defaults()
-    asciichat_fetchcontent_declare(
+    dependency_cache_declare(
       libvterm
       GIT_REPOSITORY
       https://github.com/neovim/libvterm.git
@@ -30,12 +30,40 @@ if(
     set(_asciichat_parent_fetchcontent_updates_disconnected
         ${FETCHCONTENT_UPDATES_DISCONNECTED})
     set(FETCHCONTENT_UPDATES_DISCONNECTED ON)
-    fetchcontent_makeavailable(libvterm)
+    dependency_cache_makeavailable(libvterm)
     set(FETCHCONTENT_UPDATES_DISCONNECTED
         ${_asciichat_parent_fetchcontent_updates_disconnected})
     unset(_asciichat_parent_fetchcontent_updates_disconnected)
     set(_vterm_source "${libvterm_SOURCE_DIR}")
-    set(_vterm_binary "${ASCIICHAT_DEPS_CACHE_DIR}/build/libvterm")
+    if(EMSCRIPTEN OR WIN32)
+      include(
+        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+      if(EMSCRIPTEN)
+        set(ASCIICHAT_CACHED_LIBRARY_SHARED OFF)
+      else()
+        set(ASCIICHAT_CACHED_LIBRARY_SHARED "${BUILD_SHARED_LIBS}")
+      endif()
+      asciichat_cached_child_library(
+        libvterm
+        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/libvterm"
+        "${_vterm_source}"
+        LIBVTERM_SOURCE_DIR
+        vterm
+        asciichat-vterm
+        vterm
+        _vterm_child_binary)
+      target_include_directories(
+        asciichat-vterm
+        INTERFACE "${_vterm_source}/include")
+      if(WIN32 AND NOT EMSCRIPTEN AND ASCIICHAT_CACHED_LIBRARY_SHARED)
+        install(
+          FILES "$<TARGET_FILE:asciichat-vterm>"
+          DESTINATION bin
+          COMPONENT Runtime)
+      endif()
+      return()
+    endif()
+    set(_vterm_binary "${DEPENDENCY_CACHE_BUILD_DIR}/libvterm")
     file(MAKE_DIRECTORY "${_vterm_binary}/encoding")
     file(GLOB _tables CONFIGURE_DEPENDS "${_vterm_source}/src/encoding/*.tbl")
     set(_generated)

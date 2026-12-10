@@ -12,31 +12,135 @@ if(USE_MUSL OR IOS OR EMSCRIPTEN)
     set(ENABLE_LONG_DOUBLE OFF)
     set(DISABLE_FORTRAN ON)
     set(CMAKE_POSITION_INDEPENDENT_CODE ON)
-    asciichat_fetchcontent_declare(
-      asciichat_fftw
+    dependency_cache_declare(
+      fftw
       SOURCE_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/build/fftw-src"
+      "${DEPENDENCY_CACHE_SRC_DIR}/fftw"
       BINARY_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/build/fftw-build"
+      "${DEPENDENCY_CACHE_BUILD_DIR}/fftw"
       EXCLUDE_FROM_ALL
       URL
       https://www.fftw.org/fftw-3.3.10.tar.gz
       URL_HASH
       SHA256=56c932549852cddcfafdab3820b0200c7742675be92179e59e6215b340e26467)
-    fetchcontent_makeavailable(asciichat_fftw)
+    # FFTW has hundreds of translation units. Build it in a persistent child
+    # graph so a new parent Ninja graph does not recompile the cached objects.
+    fetchcontent_getproperties(fftw)
+    if(NOT fftw_POPULATED)
+      cmake_policy(PUSH)
+      if(POLICY CMP0169)
+        cmake_policy(SET CMP0169 OLD)
+      endif()
+      dependency_cache_populate(fftw)
+      cmake_policy(POP)
+    endif()
+    set(_fftw_project "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/fftw")
+    file(SHA256 "${_fftw_project}/CMakeLists.txt" _fftw_project_hash)
+    set(_fftw_variables
+        CMAKE_C_COMPILER
+        CMAKE_C_COMPILER_TARGET
+        CMAKE_TOOLCHAIN_FILE
+        CMAKE_SYSROOT
+        CMAKE_OSX_ARCHITECTURES
+        CMAKE_OSX_SYSROOT
+        CMAKE_OSX_DEPLOYMENT_TARGET
+        CMAKE_AR
+        CMAKE_RANLIB
+        CMAKE_BUILD_TYPE
+        CMAKE_C_STANDARD
+        CMAKE_C_FLAGS
+        CMAKE_C_FLAGS_DEBUG
+        CMAKE_C_FLAGS_RELEASE
+        CMAKE_C_FLAGS_RELWITHDEBINFO
+        CMAKE_C_FLAGS_MINSIZEREL
+        CMAKE_MSVC_RUNTIME_LIBRARY
+        CMAKE_MAKE_PROGRAM
+        DEPENDENCY_CACHE_ROOT
+        VCPKG_TARGET_TRIPLET
+        VCPKG_HOST_TRIPLET)
+    set(_fftw_cache_text "")
+    foreach(_variable IN LISTS _fftw_variables)
+      if(DEFINED ${_variable} AND NOT "${${_variable}}" STREQUAL "")
+        set(_value "${${_variable}}")
+        if(
+          _variable
+          MATCHES
+          "^(CMAKE_C_COMPILER|CMAKE_TOOLCHAIN_FILE|CMAKE_AR|CMAKE_RANLIB|CMAKE_MAKE_PROGRAM)$"
+          AND
+          IS_ABSOLUTE
+          "${_value}"
+          AND
+          EXISTS
+          "${_value}")
+          file(REAL_PATH "${_value}" _value)
+        endif()
+        string(APPEND _fftw_cache_text
+               "set(${_variable} [==[${_value}]==] CACHE STRING \"\" FORCE)\n")
+      endif()
+    endforeach()
+    if(CMAKE_CROSSCOMPILING AND NOT CMAKE_TOOLCHAIN_FILE)
+      string(
+        APPEND _fftw_cache_text
+        "set(CMAKE_SYSTEM_NAME [==[${CMAKE_SYSTEM_NAME}]==] CACHE STRING \"\" FORCE)\n"
+        "set(CMAKE_SYSTEM_PROCESSOR [==[${CMAKE_SYSTEM_PROCESSOR}]==] CACHE STRING \"\" FORCE)\n"
+      )
+    endif()
+    string(
+      APPEND _fftw_cache_text
+      "set(FFTW_SOURCE_DIR [==[${fftw_SOURCE_DIR}]==] CACHE PATH \"\" FORCE)\n")
+    string(
+      SHA256 _fftw_identity
+      "${_fftw_project_hash}|${_fftw_cache_text}|${CMAKE_GENERATOR}|${CMAKE_GENERATOR_PLATFORM}|${CMAKE_GENERATOR_TOOLSET}|${CMAKE_C_COMPILER_VERSION}"
+    )
+    string(SUBSTRING "${_fftw_identity}" 0 16 _fftw_identity)
+    set(_fftw_cache "${DEPENDENCY_CACHE_BUILD_DIR}/fftw/${_fftw_identity}")
+    set(_fftw_binary "${_fftw_cache}/build")
+    set(_fftw_archive
+        "${_fftw_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}fftw3f${CMAKE_STATIC_LIBRARY_SUFFIX}"
+    )
+    set(_fftw_init "${_fftw_cache}/initial.cmake")
+    file(MAKE_DIRECTORY "${_fftw_cache}")
+    if(EXISTS "${_fftw_init}")
+      file(READ "${_fftw_init}" _fftw_old_cache_text)
+    endif()
+    if(NOT _fftw_cache_text STREQUAL _fftw_old_cache_text)
+      file(WRITE "${_fftw_init}" "${_fftw_cache_text}")
+    endif()
+    add_custom_target(
+      asciichat-fftw-build
+      COMMAND
+        "${CMAKE_COMMAND}"
+        "-DCACHED_DEPENDENCY_SOURCE=${_fftw_project}"
+        "-DCACHED_DEPENDENCY_BUILD=${_fftw_binary}"
+        "-DCACHED_DEPENDENCY_GENERATOR=${CMAKE_GENERATOR}"
+        "-DCACHED_DEPENDENCY_GENERATOR_PLATFORM=${CMAKE_GENERATOR_PLATFORM}"
+        "-DCACHED_DEPENDENCY_GENERATOR_TOOLSET=${CMAKE_GENERATOR_TOOLSET}"
+        "-DCACHED_DEPENDENCY_INIT=${_fftw_init}"
+        "-DCACHED_DEPENDENCY_TARGET=fftw3f"
+        "-DCACHED_DEPENDENCY_CONFIG=${CMAKE_BUILD_TYPE}"
+        -P
+        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/BuildCachedDependency.cmake"
+      BYPRODUCTS "${_fftw_archive}"
+      COMMENT "Checking cached FFTW build"
+      VERBATIM)
+    add_library(fftw3f STATIC IMPORTED GLOBAL)
+    set_target_properties(
+      fftw3f
+      PROPERTIES IMPORTED_LOCATION "${_fftw_archive}")
+    add_dependencies(fftw3f asciichat-fftw-build)
     if(NOT TARGET asciichat-fftw)
       add_library(asciichat-fftw INTERFACE)
       target_link_libraries(asciichat-fftw INTERFACE fftw3f)
       target_include_directories(
         asciichat-fftw
-        INTERFACE "${asciichat_fftw_SOURCE_DIR}/api")
+        INTERFACE "${fftw_SOURCE_DIR}/api")
     endif()
     if(NOT TARGET asciichat-fftw-float)
       add_library(asciichat-fftw-float INTERFACE)
       target_link_libraries(asciichat-fftw-float INTERFACE fftw3f)
       target_include_directories(
         asciichat-fftw-float
-        INTERFACE "${asciichat_fftw_SOURCE_DIR}/api")
+        INTERFACE "${fftw_SOURCE_DIR}/api")
     endif()
   endfunction()
   asciichat_build_fftw()
@@ -119,21 +223,20 @@ if(NOT _asciichat_fftw_float_library)
     set(ENABLE_LONG_DOUBLE OFF)
     set(DISABLE_FORTRAN ON)
     set(CMAKE_POSITION_INDEPENDENT_CODE ON)
-    asciichat_fetchcontent_declare(
-      asciichat_fftw_float
+    dependency_cache_declare(
+      fftw_float
       SOURCE_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/build/fftw-float-src"
+      "${DEPENDENCY_CACHE_SRC_DIR}/fftw-float"
       BINARY_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/build/fftw-float-build"
+      "${DEPENDENCY_CACHE_BUILD_DIR}/fftw-float"
       EXCLUDE_FROM_ALL
       URL
       https://www.fftw.org/fftw-3.3.10.tar.gz
       URL_HASH
       SHA256=56c932549852cddcfafdab3820b0200c7742675be92179e59e6215b340e26467)
-    fetchcontent_makeavailable(asciichat_fftw_float)
+    dependency_cache_makeavailable(fftw_float)
     set(_asciichat_fftw_float_library fftw3f PARENT_SCOPE)
-    set(_asciichat_fftw_include "${asciichat_fftw_float_SOURCE_DIR}/api"
-        PARENT_SCOPE)
+    set(_asciichat_fftw_include "${fftw_float_SOURCE_DIR}/api" PARENT_SCOPE)
   endfunction()
   asciichat_build_fftw_float()
 endif()
