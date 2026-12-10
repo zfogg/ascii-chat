@@ -26,9 +26,11 @@
 // Terminal Bridge Functions
 // ============================================================================
 
-static int js_get_terminal_cols(void) { return 80; }
+static int js_get_terminal_cols(void) { return OPT_WEB_TERMINAL_WIDTH_DEFAULT; }
 
-static int js_get_terminal_rows(void) { return 24; }
+static int js_get_terminal_rows(void) {
+  return OPT_WEB_TERMINAL_HEIGHT_DEFAULT;
+}
 
 static void js_terminal_write(const char *data, int len) {
   (void)data;

@@ -61,10 +61,10 @@ impl ClientId {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u8)]
 pub enum VideoCodec {
-    Raw = 0,
-    H265 = 1,
-    Jpeg = 2,
-    H264 = 3,
+    Raw = crate::catalog::VIDEO_CODEC_RGBA,
+    H265 = crate::catalog::VIDEO_CODEC_H265,
+    Jpeg = crate::catalog::VIDEO_CODEC_JPEG,
+    H264 = crate::catalog::VIDEO_CODEC_H264,
 }
 
 /// A manually driven host. The caller handles authenticated transport I/O

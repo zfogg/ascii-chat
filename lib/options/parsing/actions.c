@@ -24,6 +24,7 @@
 #define OPTIONS_PARSING_ACTIONS_NOTIFICATION_BUFFER_SIZE 1024
 #define OPTIONS_PARSING_ACTIONS_QUESTION_BUFFER_SIZE 4096
 
+#include <ascii-chat/brand.h>
 #include <ascii-chat/tui/notice.h>
 
 #include <options/actions.h>
@@ -535,7 +536,7 @@ void action_help_discovery(void) {
 
 void action_create_manpage(const char *output_path) {
   const char *program = "ascii-chat";
-  const char *description = "Video chat in your terminal";
+  const char *description = ASCIICHAT_MOTTO_TITLE;
   options_config_t *config = options_preset_unified(program, description);
   if (!config)
     action_exit(ERROR_CONFIG);

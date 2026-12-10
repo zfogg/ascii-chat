@@ -115,6 +115,30 @@ get_filename_component(
   _source_root "${CMAKE_CURRENT_SOURCE_DIR}/../.."
   ABSOLUTE)
 asciichat_configure_source_root("${_source_root}" "${CMAKE_BINARY_DIR}")
+include("${_source_root}/deps/raplace/cmake/Raplace.cmake")
+if(ASCIICHAT_RAPLACE_EXECUTABLE)
+  set(RAPLACE_EXECUTABLE "${ASCIICHAT_RAPLACE_EXECUTABLE}")
+endif()
+if(ASCIICHAT_CARGO_EXECUTABLE AND NOT RAPLACE_CARGO_EXECUTABLE)
+  set(RAPLACE_CARGO_EXECUTABLE "${ASCIICHAT_CARGO_EXECUTABLE}")
+endif()
+set(_raplace_verify)
+if(ASCIICHAT_RAPLACE_VERIFY_CONTENT OR DEFINED ENV{CI})
+  set(_raplace_verify VERIFY_CONTENT)
+endif()
+raplace_configure_templates(
+  ascii-chat-template
+  SOURCE_DIR
+  "${_source_root}"
+  PACKAGE_DIR
+  "${_source_root}/deps/raplace"
+  OUTPUT_VARIABLE
+  ASCIICHAT_OPTION_OUTPUT
+  EXECUTABLE_VARIABLE
+  ASCIICHAT_RAPLACE_HOST
+  INCLUDE_OUTPUT_DIR
+  CONFIG_TYPES project
+  ${_raplace_verify})
 
 # Include directories for library headers
 # IMPORTANT: WASM stubs must come FIRST to override native headers
@@ -454,6 +478,8 @@ add_library(
     ${LIB_SRC_COMMON}
     ${WASM_RENDERER_SRC}
     ${GENERATED_FONT_SRC})
+
+add_dependencies(wasm-common ascii-chat-template)
 
 # Ensure font generation happens before compiling wasm-common
 if(TARGET generate_fonts)
@@ -894,6 +920,19 @@ target_sources(
   PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/common/opts.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/bindings/frame.cpp)
+
+# Embind requires C++17 even when a dependency defaults to an older standard.
+foreach(
+  _wasm_binding_target
+  IN
+  ITEMS
+  wasm-common
+  mirror-web
+  client-web
+  renderer-web
+  crypto-web)
+  target_compile_features(${_wasm_binding_target} PRIVATE cxx_std_17)
+endforeach()
 
 # The platform implementation is a static library; link it explicitly into
 # each Emscripten entry point so its object files are retained by wasm-ld.

@@ -82,7 +82,7 @@
  *
  * What makes ACDS powerful?
  * -------------------------
- * - **Human-friendly**: Share "happy-sunset-ocean" instead of "73.251.42.118:27224"
+ * - **Human-friendly**: Share "happy-sunset-ocean" instead of "73.251.42.118:{{ service.acip_port }}"
  * - **NAT traversal support**: Supplies signaling and ICE configuration; peers
  *   determine whether direct, STUN, or TURN connectivity succeeds
  * - **Transport-aware setup**: Stores and relays the endpoint metadata needed to
@@ -102,7 +102,7 @@
  * **Files**: `src/discovery-service/main.c`, `src/discovery-service/server.c`
  *
  * The main ACDS server that:
- * - Listens for TCP connections on port 27225 (default)
+ * - Listens for TCP connections on port {{ service.acds_port }} (default)
  * - Handles session creation, lookup, and join requests
  * - Relays WebRTC signaling (SDP offers/answers, ICE candidates)
  * - Manages rate limiting to prevent abuse
@@ -453,7 +453,7 @@
  * for the complete option list:
  *
  * **Network Options**:
- * - `-p --port PORT`: TCP listen port (default: 27225)
+ * - `-p --port PORT`: TCP listen port (default: {{ service.acds_port }})
  * - `[address] [address]`: IPv4 and/or IPv6 bind addresses (default: 127.0.0.1 ::1)
  *
  * **Database & Identity**:
@@ -483,7 +483,7 @@
  * export ASCII_CHAT_DATABASE_PASSWORD_FILE=/run/credentials/acds-db
  *
  * # Run the discovery service on all interfaces
- * ascii-chat discovery-service 0.0.0.0 :: --port 27225
+ * ascii-chat discovery-service 0.0.0.0 :: --port {{ service.acds_port }}
  *
  * # Run with custom database and identity key
  * ascii-chat discovery-service --database /var/lib/acds/sessions.db --key /etc/acds/identity.key
@@ -492,7 +492,7 @@
  * ascii-chat discovery-service --require-server-identity --require-client-identity
  *
  * # Run with debug logging
- * ascii-chat -V --log-level debug discovery-service --port 27225
+ * ascii-chat -V --log-level debug discovery-service --port {{ service.acds_port }}
  *
  * # Run with custom STUN/TURN servers
  * ascii-chat discovery-service \
@@ -578,7 +578,7 @@
  *
  * @code{.bash}
  * # Server registers with ACDS and gets a session string
- * ascii-chat server --acds --acds-server acds.example.com --acds-port 27225
+ * ascii-chat server --acds --acds-server acds.example.com --acds-port {{ service.acds_port }}
  *
  * # Server displays session string for users to share
  * # "Session: happy-sunset-ocean"
@@ -631,51 +631,51 @@
  *
  * The official ACDS infrastructure consists of two components:
  *
- * 1. **discovery.ascii-chat.com** - Public key distribution website (HTTPS)
- * 2. **discovery-service.ascii-chat.com:27225** - ACDS server (TCP)
+ * 1. **{{ service.discovery_site|replace("https://", "") }}** - Public key distribution website (HTTPS)
+ * 2. **{{ service.acds_host }}:{{ service.acds_port }}** - ACDS server (TCP)
  *
- * **Public Key Distribution via HTTPS** (discovery.ascii-chat.com):
- * - SSH Ed25519 public key: `https://discovery.ascii-chat.com/key.pub` (OpenSSH format)
- * - GPG public key: `https://discovery.ascii-chat.com/key.gpg` (GPG export format)
+ * **Public Key Distribution via HTTPS** ({{ service.discovery_site|replace("https://", "") }}):
+ * - SSH Ed25519 public key: `{{ service.discovery_site }}{{ service.ssh_key_path }}` (OpenSSH format)
+ * - GPG public key: `{{ service.discovery_site }}{{ service.gpg_key_path }}` (GPG export format)
  * - Both key types are provided as a convenience - clients can use either
  * - Keys served over **HTTPS** for integrity and authenticity
  * - HTML landing page displays key fingerprints and usage instructions
  * - Plaintext rendering allows users to verify keys manually before downloading
  *
- * **ACDS Server** (discovery-service.ascii-chat.com:27225):
+ * **ACDS Server** ({{ service.acds_host }}:{{ service.acds_port }}):
  * - Default ACDS server address built into ascii-chat client
  * - Handles session creation, lookup, join, and WebRTC signaling
  * - Operates transparently - no manual configuration needed
- * - Uses the Ed25519 keys published at discovery.ascii-chat.com
+ * - Uses the Ed25519 keys published at {{ service.discovery_site|replace("https://", "") }}
  *
  * **Client Trust Model**:
- * - ascii-chat client automatically trusts keys downloaded from `discovery.ascii-chat.com` over HTTPS
- * - Connects to `discovery-service.ascii-chat.com:27225` by default for ACDS operations
+ * - ascii-chat client automatically trusts keys downloaded from `{{ service.discovery_site|replace("https://", "") }}` over HTTPS
+ * - Connects to `{{ service.acds_host }}:{{ service.acds_port }}` by default for ACDS operations
  * - Keys are cached locally and trusted for subsequent connections
  * - **User verification required** if ACDS keys ever change (prevents MITM attacks)
  * - Alternative: Users can manually specify ACDS server and keys via command-line flags
  *
  * **Default Behavior** (no flags needed):
  * @code{.bash}
- * # Client automatically uses discovery-service.ascii-chat.com:27225
- * # and trusts keys from discovery.ascii-chat.com
+ * # Client automatically uses {{ service.acds_host }}:{{ service.acds_port }}
+ * # and trusts keys from {{ service.discovery_site|replace("https://", "") }}
  * ascii-chat client happy-sunset-ocean
  *
  * # Or explicitly specify ACDS server and key
  * ascii-chat client happy-sunset-ocean \
- *   --acds-server discovery-service.ascii-chat.com \
- *   --acds-key https://discovery.ascii-chat.com/key.pub
+ *   --acds-server {{ service.acds_host }} \
+ *   --acds-key {{ service.discovery_site }}{{ service.ssh_key_path }}
  * @endcode
  *
  * **Manual Key Specification** (optional):
  * @code{.bash}
  * # Download and verify SSH key
- * curl -O https://discovery.ascii-chat.com/key.pub
+ * curl -O {{ service.discovery_site }}{{ service.ssh_key_path }}
  * ssh-keygen -lf key.pub  # Verify fingerprint
  *
  * # Use local key file
  * ascii-chat client happy-sunset-ocean \
- *   --acds-key ~/.config/ascii-chat/acds_known_keys/discovery.ascii-chat.com.pub
+ *   --acds-key ~/.config/ascii-chat/acds_known_keys/{{ service.discovery_site|replace("https://", "") }}.pub
  * @endcode
  *
  * @subsection acds_operator_guidance Running Your Own ACDS Server
@@ -701,7 +701,7 @@
  * 1. Download your public key from your HTTPS URL, OR
  * 2. Be manually configured with your public key file via `--acds-key` flag
  *
- * Note: The official `discovery.ascii-chat.com` server is special-cased in the client - it
+ * Note: The official `{{ service.discovery_site|replace("https://", "") }}` server is special-cased in the client - it
  * automatically trusts keys downloaded from that domain over HTTPS. Your ACDS server
  * will require explicit client configuration.
  *
@@ -727,18 +727,18 @@
  * @endcode
  *
  * **IMPORTANT**: Without the `--acds-key` flag, ascii-chat will **not connect**
- * to third-party ACDS servers. Only the official `discovery.ascii-chat.com` server
+ * to third-party ACDS servers. Only the official `{{ service.discovery_site|replace("https://", "") }}` server
  * has automatic HTTPS key trust built into the client.
  *
  * @section acds_best_practices Best Practices
  *
  * **For Public ACDS Operators**:
  * - **Host at least one public key (SSH or GPG) over HTTPS** - this is mandatory for clients to use your server
- * - You can provide both SSH and GPG keys (like discovery.ascii-chat.com) or just one type
+ * - You can provide both SSH and GPG keys (like {{ service.discovery_site|replace("https://", "") }}) or just one type
  * - Serve keys as plaintext for easy browser verification
  * - Display key fingerprints on your HTML landing page
  * - Document the `--acds-key https://your-domain.com/path/to/key` flag usage for your server
- * - Clients must explicitly configure your key - only discovery.ascii-chat.com has automatic trust
+ * - Clients must explicitly configure your key - only {{ service.discovery_site|replace("https://", "") }} has automatic trust
  * - Enable identity requirements for production (`--require-server-identity`, `--require-client-identity`)
  * - Monitor rate limit events for abuse detection
  * - Configure appropriate STUN/TURN servers for your region

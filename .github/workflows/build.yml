@@ -136,7 +136,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          fetch-depth: 1
+          fetch-depth: 0
 
       - name: Initialize shallow submodules
         run: git submodule update --init --recursive --depth 1
@@ -159,6 +159,7 @@ jobs:
         uses: ./.github/actions/cache-build
         with:
           cache-version: v8
+          build-directory: build_release
 
       - name: Debug macOS environment
         if: matrix.os == 'macOS'

@@ -55,6 +55,7 @@
 #include <ascii-chat/network/acip/transport.h>
 #include <ascii-chat/network/crc32.h>
 #include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/options/service.h>
 #include <ascii-chat/ringbuffer.h>
 #include <ascii-chat/util/endian.h>
 #include <errno.h>
@@ -1542,7 +1543,9 @@ websocket_parse_endpoint(const char *url, websocket_endpoint_t *endpoint) {
         "Invalid WebSocket endpoint or insufficient storage capacity");
   }
   endpoint->use_ssl = strlen(parts.scheme) == 3;
-  endpoint->port = parts.port ? parts.port : endpoint->use_ssl ? 443 : 27226;
+  const int default_port =
+      endpoint->use_ssl ? 443 : OPT_WEBSOCKET_PORT_SERVER_DEFAULT;
+  endpoint->port = parts.port ? parts.port : default_port;
   SAFE_STRNCPY(endpoint->host, host, sizeof(endpoint->host));
   SAFE_STRNCPY(endpoint->path, path, sizeof(endpoint->path));
   url_parts_destroy(&parts);

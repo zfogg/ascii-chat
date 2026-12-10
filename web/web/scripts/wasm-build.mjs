@@ -176,7 +176,30 @@ export interface HostPacket { id: number; bytes: Uint8Array; }
   source = source.replaceAll(/\bany\b/g, "unknown");
   writeFileSync(path, source);
 }
-function sourceHash() {
+function gitInputs() {
+  if (!existsSync(resolve(repo, ".git"))) return undefined;
+  const git = (args) => execFileSync("git", args, { cwd: repo, encoding: "utf8" });
+  const pins = git(["ls-files", "--stage", "-z", "--", "deps"]).split("\0").flatMap((entry) => {
+    const match = entry.match(/^160000 ([0-9a-f]{40}|[0-9a-f]{64}) 0\t(.+)$/s);
+    return match ? [[match[2], match[1]]] : [];
+  });
+  if (!pins.some(([name]) => name === "deps/raplace")) {
+    throw new Error("Expected a pinned Git submodule at deps/raplace.");
+  }
+  const tags = git(["tag", "--merged", "HEAD", "--sort=-version:refname", "--list", "proto/v*"]);
+  const protocolTag = /^proto\/v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+  const recorded = readFileSync(resolve(repo, "cmake/install/ProtocolVersion.txt"), "utf8").split(/\r?\n/)[0];
+  if (!protocolTag.test(recorded)) throw new Error(`Invalid recorded ACIP tag ${recorded}`);
+  const reachable = tags.split(/\r?\n/).find((tag) => protocolTag.test(tag));
+  const [floor, candidate] = [recorded, reachable ?? recorded].map(
+    (tag) => tag.slice("proto/v".length).split(".").map(BigInt),
+  );
+  const difference = candidate.findIndex((part, i) => part !== floor[i]);
+  const protocol = difference >= 0 && candidate[difference] > floor[difference] ? candidate : floor;
+  return { pins, protocol: protocol.join(".") };
+}
+
+function sourceHash(pins) {
   const digest = createHash("sha256");
   const walk = (directory) => {
     for (
@@ -196,7 +219,7 @@ function sourceHash() {
         continue;
       }
       if (entry.isDirectory()) walk(path);
-      else if (/\.(c|cpp|h|cmake|txt|in|inc)$/.test(entry.name)) {
+      else if (/\.(c|cpp|h|cmake|txt|in|inc|j2|jinja|toml)$/.test(entry.name)) {
         digest.update(relative(repo, path).replaceAll("\\", "/"));
         digest.update(readFileSync(path, "utf8").replaceAll("\r\n", "\n"));
       }
@@ -208,15 +231,25 @@ function sourceHash() {
     "lib",
     "include",
     "cmake",
+    "template/ascii-chat",
+    ".raplace",
   ]) {
     walk(resolve(repo, directory));
   }
-  digest.update(
-    readFileSync(resolve(repo, "CMakeLists.txt"), "utf8").replaceAll(
-      "\r\n",
-      "\n",
-    ),
-  );
+  for (const file of [
+    ".gitmodules",
+    "CMakeLists.txt",
+    ".raplace/cmake.json",
+    "template/brand.cmake.j2",
+    "template/service.cmake.j2",
+    "deploy/crypto/discovery-ssh-ed25519.pub",
+  ]) {
+    digest.update(file);
+    digest.update(
+      readFileSync(resolve(repo, file), "utf8").replaceAll("\r\n", "\n"),
+    );
+  }
+  digest.update(JSON.stringify(pins));
   return digest.digest("hex");
 }
 
@@ -228,13 +261,19 @@ if (mode === "--prepare" && process.env.VERCEL !== "1") {
 }
 
 function verifyPrebuilt(manifest, readArtifact) {
+  const inputs = gitInputs();
+  const pins = inputs?.pins ?? manifest.buildInputs?.pins;
+  const expectedProtocol = inputs?.protocol ?? process.env.ASCII_CHAT_WASM_PROTOCOL_VERSION;
+  const expectedBuildType = process.env.ASCII_CHAT_WASM_BUILD_TYPE;
   if (
-    process.env.VERCEL !== "1"
-    && existsSync(resolve(repo, "src/web"))
-    && manifest.sourceHash !== sourceHash()
+    !pins || manifest.buildInputs?.protocol !== manifest.capabilities?.client?.protocolVersion
+    || manifest.buildInputs?.protocol !== manifest.capabilities?.mirror?.protocolVersion
+    || (expectedProtocol && manifest.buildInputs.protocol !== expectedProtocol)
+    || (expectedBuildType && manifest.buildInputs.settings?.CMAKE_BUILD_TYPE !== expectedBuildType)
+    || (existsSync(resolve(repo, "src/web")) && manifest.sourceHash !== sourceHash(pins))
   ) {
     throw new Error(
-      `Prebuilt WASM is stale. Rebuild mirror-web and client-web (manifest ${manifest.sourceHash}, sources ${sourceHash()}).`,
+      "Prebuilt WASM is stale. Rebuild mirror-web and client-web for the current sources, dependency pins, and protocol version.",
     );
   }
   for (const file of files) {
@@ -301,6 +340,30 @@ if (mode === "--download-release" || (preparingOnVercel && !useCheckedInBundle))
     ? build
     : resolve(build, "web");
   const protocolVersion = readWasmProtocolVersion(source);
+  const inputs = gitInputs();
+  if (!inputs || protocolVersion !== inputs.protocol) {
+    throw new Error(
+      `WASM was built for protocol ${protocolVersion}; expected ${
+        inputs?.protocol ?? "a Git checkout with pinned dependencies"
+      }.`,
+    );
+  }
+  const config = resolve(source, "CMakeCache.txt");
+  const settings = existsSync(config)
+    ? Object.fromEntries(
+      [
+        ...readFileSync(config, "utf8").matchAll(
+          /^(CMAKE_BUILD_TYPE|CMAKE_C_FLAGS(?:_RELEASE)?|CMAKE_CXX_FLAGS(?:_RELEASE)?|CMAKE_EXE_LINKER_FLAGS(?:_RELEASE)?|CMAKE_TOOLCHAIN_FILE):[^=]+=([^\r\n]*)/gm,
+        ),
+      ]
+        .filter(([, key]) => key !== "CMAKE_TOOLCHAIN_FILE")
+        .map(([, key, value]) => [key, value]),
+    )
+    : {};
+  if (process.env.ASCII_CHAT_WASM_BUILD_TYPE && settings.CMAKE_BUILD_TYPE !== process.env.ASCII_CHAT_WASM_BUILD_TYPE) {
+    throw new Error("The WASM artifacts do not match the requested CMake build type.");
+  }
+  const buildInputs = { ...inputs, settings };
   mkdirSync(output, { recursive: true });
   for (const file of files) {
     copyArtifact(resolve(source, file), resolve(output, file));
@@ -344,7 +407,8 @@ if (mode === "--download-release" || (preparingOnVercel && !useCheckedInBundle))
     manifestPath,
     JSON.stringify(
       {
-        sourceHash: sourceHash(),
+        sourceHash: sourceHash(inputs.pins),
+        buildInputs,
         capabilities: {
           mirror: {
             module: "mirror",

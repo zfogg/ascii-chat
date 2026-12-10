@@ -80,6 +80,35 @@ When the task is a release, use the CLI release skill. CLI tags (`vX.Y.Z`) and
 library tags (`lib/vX.Y.Z`) are independent. Release tags are annotated and
 immutable: never move, delete, force-push, or reuse a tag after publishing it.
 
+### Update Raplace templates at the source
+
+Edit shared values in `.raplace/` and the corresponding `.j2` files in
+`template/`. Run `make templates` from the repository root and commit any
+updated snapshots alongside their inputs. For a narrower refresh, use
+`make templates-docker` or `make templates-deployment`. Cargo and the web
+tools can consume the checked-in snapshots directly. A normal CMake
+configure renders native inputs into the selected build directory, including
+the generated CMake files that supply values to the checked-in build logic.
+
+### Rebuild after creating version tags
+
+The CLI uses reachable `vX.Y.Z` tags, the library uses `lib/vX.Y.Z`, and
+ACIP uses `proto/vX.Y.Z`. Run `cmake --build <build-dir>` after creating
+or fetching a tag or making a commit. The build refreshes the generated
+`version.h` without reconfiguring, and Raplace reruns the Git queries whose
+inputs changed. Raplace also caches the release date used by CMake and docs. Native, WASM, release and
+snapshot builds use project-only rendering. CI and snapshot checks verify
+cached source bytes. Use `-DASCIICHAT_RAPLACE_VERIFY_CONTENT=ON` locally
+when restoring a build cache or working on a filesystem with coarse timestamps.
+A library or CLI tag can refresh the compiled version header during a build.
+Reconfigure and rebuild before installing or packaging so CMake's precomputed
+filenames, the library SONAME and package versions agree with that header.
+When cutting a protocol release, run
+`cmake -P cmake/install/ProtocolVersion.cmake` to record the minimum wire
+version. Builds with incomplete tag history use at least that version.
+In CI, configure after restoring caches so Raplace checks the current checkout
+and its tags.
+
 ### Prefer abstractions over new parallel paths
 
 Network features belong in the shared transport, ACIP, negotiation, packet,

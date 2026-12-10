@@ -1540,7 +1540,8 @@ if(BUILD_TESTS)
     NAME cmake-version
     COMMAND
       "${CMAKE_COMMAND}"
-      "-DVERSION_TEST_BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}/version" -P
+      "-DVERSION_TEST_BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}/version"
+      "-DVERSION_TEST_RAPLACE=${ASCIICHAT_RAPLACE_HOST}" -P
       "${CMAKE_CURRENT_SOURCE_DIR}/cmake/version.cmake")
   set_tests_properties(cmake-version PROPERTIES LABELS "unit" TIMEOUT 180)
 endif()

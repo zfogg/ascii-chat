@@ -337,6 +337,40 @@
  * `generated/ascii-chat/version.h` file alongside any externally supplied
  * WASM build artifacts.
  *
+ * Raplace writes its cache and generated files beneath the CMake build tree
+ * selected with `-B` or a preset's `binaryDir`. For example, a build configured
+ * with `-B build-debug` includes `build-debug/raplace/generated/brand.cmake`
+ * and `build-debug/raplace/generated/service.cmake`. Each build tree has its
+ * own copies and cache, even when they share a source checkout.
+ *
+ * The files under `.raplace/options/` store the defaults used by C and WASM.
+ * `state.toml` supplies the constructor and the early startup snapshot.
+ * `mode.toml` fixes the native and browser mode IDs. Use command names
+ * in `help.toml` to select where an option appears, and `binary` for
+ * options available before mode selection.
+ *
+ * Run `make templates-docker` before building the native Docker images after
+ * changing listener ports or the image description. The release workflow runs
+ * that target automatically. The web image renders its frontend snapshots in
+ * a builder stage using the initialized `deps/raplace` submodule.
+ *
+ * The HTML documentation refreshes its CLI, library and protocol version
+ * badges from the cached Git queries before running Doxygen. Run the
+ * `docs` target again after fetching or creating a tag.
+ * The category flag files store registry defaults and optional `help_default`
+ * text. For example, the width field starts with a numeric fallback while
+ * help describes automatic terminal sizing. Runtime policy still resolves
+ * device, terminal, and mode-specific defaults.
+ *
+ * Three cached Raplace commands in `cmake/install/version.toml.in` supply
+ * the application description, library tag, and protocol tag. Build target
+ * `generate_version` checks HEAD, relevant tag refs, and tracked dirty state.
+ * A commit or tag change updates the compiled version during a normal build.
+ * A no-op build preserves the cache and the timestamp of the header.
+ * CMake still binds package metadata and library soname settings at configure
+ * time. Reconfigure before packaging a different release in an existing
+ * build directory.
+ *
  * When changing the wire contract, create an annotated `proto/vX.Y.Z` tag
  * on the compatibility-changing commit. Run
  * `cmake -P cmake/install/ProtocolVersion.cmake` from the checkout and commit

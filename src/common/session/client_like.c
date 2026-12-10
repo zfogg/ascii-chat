@@ -575,7 +575,7 @@ client_like_create_network_capture(const session_client_like_config_t *config,
   // mirror mode
   const char *render_file_opt = GET_OPTION(render_file);
   int frame_height = GET_OPTION(height);
-  bool height_explicitly_set = (frame_height != OPT_HEIGHT_DEFAULT);
+  bool height_explicitly_set = (frame_height != OPT_STATE_HEIGHT_DEFAULT);
   bool has_media_source =
       (state->media_url_val && strlen(state->media_url_val) > 0) ||
       (state->media_file_val && strlen(state->media_file_val) > 0) ||
@@ -602,7 +602,7 @@ client_like_create_network_capture(const session_client_like_config_t *config,
 
     // Validate stdin render mode constraints (--height is already validated
     // above since height_explicitly_set is true)
-    bool width_was_explicitly_set = (frame_width != OPT_WIDTH_DEFAULT);
+    bool width_was_explicitly_set = (frame_width != OPT_STATE_WIDTH_DEFAULT);
 
     if (width_was_explicitly_set) {
       return SET_ERRNO(ERROR_USAGE, "Stdin render mode does not accept --width "

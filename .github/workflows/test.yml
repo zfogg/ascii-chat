@@ -133,8 +133,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          fetch-depth: 1
-          fetch-tags: true
+          fetch-depth: 0
 
       - name: Initialize shallow submodules
         run: git submodule update --init --recursive --depth 1
@@ -369,8 +368,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          fetch-depth: 1
-          fetch-tags: true
+          fetch-depth: 0
 
       - name: Initialize shallow submodules
         run: git submodule update --init --recursive --depth 1
@@ -570,8 +568,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          fetch-depth: 1
-          fetch-tags: true
+          fetch-depth: 0
 
       - name: Initialize shallow submodules
         run: git submodule update --init --recursive --depth 1
@@ -761,8 +758,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          fetch-depth: 1
-          fetch-tags: true
+          fetch-depth: 0
 
       - name: Initialize shallow submodules
         run: git submodule update --init --recursive --depth 1
@@ -857,8 +853,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          fetch-depth: 1
-          fetch-tags: true
+          fetch-depth: 0
 
       - name: Initialize shallow submodules
         run: git submodule update --init --recursive --depth 1

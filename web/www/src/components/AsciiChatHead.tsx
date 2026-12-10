@@ -1,3 +1,4 @@
+import { brand } from "@ascii-chat/shared/brand";
 import { Head, HeadProps } from "@ascii-chat/shared/components";
 import { SITES } from "@ascii-chat/shared/utils";
 
@@ -8,9 +9,8 @@ type AsciiChatHeadProps = Partial<HeadProps> & {
 };
 
 export function AsciiChatHead({
-  title = "ascii-chat - Video chat in your terminal",
-  description =
-    "Real-time terminal-based video conferencing with ASCII art rendering, end-to-end encryption, and audio support. Video chat directly in your terminal with zero-config networking.",
+  title = brand.title,
+  description = `${brand.siteDescription} ${brand.siteSummary}`,
   keywords =
     "ascii-chat, terminal video chat, ascii art, video conferencing, terminal, command line, encryption, webrtc, end-to-end encryption, real-time communication",
   url = `${SITES.MAIN}/`,

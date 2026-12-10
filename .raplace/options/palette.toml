@@ -1,0 +1,78 @@
+[value.option]
+palette_buffer_bytes = 256 # Includes a trailing NUL for native C strings.
+braille_glyph = "⠀⠁⠂⠄⠈⠐⠠⡀⢀⠃⠅⠆⠉⠊⠌⠘⠰⡐⡠⢁⢠⣀⠇⠋⠎⠖⠲⠴⡘⡡⡨⢑⢨⣁⣄⠏⠳⠼⡖⡙⡥⡪⢕⢦⢩⣃⣌⣰⠟⠯⡧⡺⡼⢏⢝⢫⣓⣖⣬⣱⣲⠿⡟⡯⡻⢟⢯⢾⣝⣧⣳⣵⣺⣼⡿⢿⣟⣯⣷⣻⣽⣾⣿"
+
+[value.option.enum.palette]
+stem = "g_palette"
+integer = true
+description = true
+browser = "Palette"
+
+[[value.option.enum.palette.entries]]
+macro = "OPT_PALETTE_STANDARD"
+native = "PALETTE_STANDARD"
+description = "Standard ASCII palette"
+browser = "standard"
+id = 1
+chars = "   ...',;:clodxkO0KXNWM"
+label = "Standard"
+aliases = ["std", "0"]
+
+[[value.option.enum.palette.entries]]
+macro = "OPT_PALETTE_BLOCKS"
+native = "PALETTE_BLOCKS"
+description = "Block characters (full/half/quarter blocks)"
+browser = "blocks"
+id = 2
+chars = "   ░░▒▒▓▓██"
+label = "Blocks"
+aliases = ["block", "1"]
+
+[[value.option.enum.palette.entries]]
+macro = "OPT_PALETTE_DIGITAL"
+native = "PALETTE_DIGITAL"
+description = "Digital/computer style"
+browser = "digital"
+id = 3
+chars = "   -=≡≣▰▱◼"
+label = "Digital"
+aliases = ["dig", "2"]
+
+[[value.option.enum.palette.entries]]
+macro = "OPT_PALETTE_MINIMAL"
+native = "PALETTE_MINIMAL"
+description = "Minimal palette (light aesthetic)"
+browser = "minimal"
+id = 4
+chars = "   .-+*#"
+label = "Minimal"
+aliases = ["min", "3"]
+
+[[value.option.enum.palette.entries]]
+macro = "OPT_PALETTE_COOL"
+native = "PALETTE_COOL"
+description = "Cool/modern style"
+browser = "cool"
+id = 5
+chars = "   ▁▂▃▄▅▆▇█"
+label = "Cool"
+aliases = ["4"]
+
+[[value.option.enum.palette.entries]]
+macro = "OPT_PALETTE_BRAILLE"
+native = "PALETTE_BRAILLE"
+description = "Braille dots (UTF-8)"
+browser = "braille"
+id = 7
+chars = "⠀⠁⢁⢑⢕⢝⣝⣟⣿"
+label = "Braille"
+aliases = ["5"]
+
+[[value.option.enum.palette.entries]]
+macro = "OPT_PALETTE_CUSTOM"
+native = "PALETTE_CUSTOM"
+description = "Custom user-defined characters"
+browser = "custom"
+id = 6
+label = "Custom"
+aliases = ["6"]

@@ -1,0 +1,73 @@
+# Mode IDs are part of the native and browser interface. Keep existing IDs stable.
+[value.mode]
+invalid_id = 7
+binary_bit = 8
+
+[value.mode.entries.server]
+id = 0
+symbol = "SERVER"
+mask = "SERVER"
+group = "server-like"
+description = "Multi-client video broadcast server"
+descriptor_order = 0
+implicit = false
+usage = "host a server mixing video and audio for ascii-chat clients"
+
+[value.mode.entries.client]
+id = 1
+symbol = "CLIENT"
+mask = "CLIENT"
+group = "client-like"
+description = "Connect to a server and send/receive streams"
+descriptor_order = 2
+implicit = false
+usage = "connect to an ascii-chat server"
+
+[value.mode.entries.mirror]
+id = 2
+symbol = "MIRROR"
+mask = "MIRROR"
+group = "client-like"
+description = "Local webcam preview without networking"
+descriptor_order = 3
+implicit = false
+usage = "use the webcam or files or urls without network connections"
+
+[value.mode.entries.discovery-service]
+id = 3
+symbol = "DISCOVERY_SERVICE"
+mask = "DISCOVERY_SVC"
+group = "server-like"
+description = "Session discovery and registration service"
+descriptor_order = 1
+implicit = false
+usage = "secure p2p session signalling"
+
+[value.mode.entries.discovery]
+id = 4
+symbol = "DISCOVERY"
+mask = "DISCOVERY"
+group = "client-like"
+description = "Participant with dynamic session discovery"
+descriptor_order = 4
+implicit = true
+
+[value.mode.entries.mcp-server]
+id = 5
+symbol = "MCP_SERVER"
+mask = "MCP_SERVER"
+group = "server-like"
+description = "MCP media rendering tools"
+descriptor_order = 5
+implicit = false
+usage = "MCP rendering tools over stdio or HTTP"
+
+[value.mode.entries.api-server]
+id = 6
+symbol = "API_SERVER"
+mask = "API_SERVER"
+group = "server-like"
+description = "HTTP image-to-ASCII API"
+descriptor_order = 6
+implicit = false
+usage = "HTTP image-to-ASCII API"

@@ -1,4 +1,5 @@
 import { CodeBlock, Heading } from "@ascii-chat/shared/components";
+import { service } from "@ascii-chat/shared/service";
 import { SITES } from "@ascii-chat/shared/utils";
 import { useEffect } from "react";
 import { AsciiChatHead, Footer, TrackedLink } from "../../components";
@@ -36,7 +37,7 @@ export default function Mcp() {
               The official hosted MCP server
             </p>
             <Heading level={2} className="mb-4 text-2xl font-bold text-white sm:text-3xl">
-              mcp.ascii-chat.com
+              {new URL(service.mcpOrigin).host}
             </Heading>
             <p className="mb-4 text-lg font-semibold text-fuchsia-200">
               ASCII art for images and videos, wherever your agent works.
@@ -264,16 +265,17 @@ tool_timeout_sec = 70`}
               your MCP client with its endpoint URL instead of a process launch command.
             </p>
             <CodeBlock language="bash">
-              {`ascii-chat mcp-server --transport http --address 127.0.0.1 --port 27228
+              {`ascii-chat mcp-server --transport http --address 127.0.0.1 --port ${service.mcpPort}
 # IPv4 and IPv6 bind addresses
 ascii-chat mcp-server --transport http 0.0.0.0 ::1 --port 28028`}
             </CodeBlock>
             <p className="docs-paragraph">
-              Connect your HTTP MCP client to http://127.0.0.1:27228/mcp. The default listener is loopback on port
-              27228; --port or ASCII_CHAT_PORT overrides the port. For remote clients, bind to 0.0.0.0 and use the
-              server hostname or IP in the client URL. Bind addresses use --address, --address6, or up to two positional
-              addresses. The --http-tls-cert, --http-tls-key, and --http-tls-key-password options configure HTTPS.
-              --port-forwarding enables UPnP; --max-clients limits render concurrency, up to four jobs.
+              Connect your HTTP MCP client to{" "}
+              <code>{`http://127.0.0.1:${service.mcpPort}/mcp`}</code>. The default listener is loopback on port
+              {service.mcpPort}; --port or ASCII_CHAT_PORT overrides the port. For remote clients, bind to 0.0.0.0 and
+              use the server hostname or IP in the client URL. Bind addresses use --address, --address6, or up to two
+              positional addresses. The --http-tls-cert, --http-tls-key, and --http-tls-key-password options configure
+              HTTPS. --port-forwarding enables UPnP; --max-clients limits render concurrency, up to four jobs.
             </p>
             <p className="docs-paragraph">
               Local HTTP retains all five tools. Add --server for cloud deployment; it omits render_webcam and rejects

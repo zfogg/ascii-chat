@@ -4,12 +4,7 @@ import { brailleGlyphPalette, defaultGlyphPalette, defaultPalettes } from "ascii
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { BinarySettings } from "../../src/components/shared/BinarySettings";
 import { DEFAULT_PALETTE_CHARS, DEFAULT_SETTINGS, PALETTE_INPUT_DEBOUNCE_MS } from "../../src/utils/defaultSettings";
-import { AsciiChatMode } from "../../src/utils/optionsHelp";
-
-vi.mock("../../src/utils", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../src/utils")>()),
-  getOptionHelp: () => "Setting help",
-}));
+import { AsciiChatMode, getOptionHelp } from "../../src/utils/optionsHelp";
 
 afterEach(() => {
   cleanup();
@@ -314,4 +309,13 @@ test("shows preset characters and preserves custom characters when switching pal
   );
   expect(input.disabled).toBe(false);
   expect(input.value).toBe(" .+#");
+});
+
+test("uses catalog help before the WASM engine loads", () => {
+  expect(getOptionHelp(AsciiChatMode.MIRROR, "palette")).toContain("darkest to brightest");
+  expect(getOptionHelp(AsciiChatMode.CLIENT, "renderer")).toContain(
+    "luminance",
+  );
+  expect(getOptionHelp(AsciiChatMode.SERVER, "palette")).toBeUndefined();
+  expect(getOptionHelp(AsciiChatMode.MIRROR, "constructor")).toBeUndefined();
 });

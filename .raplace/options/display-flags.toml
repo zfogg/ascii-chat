@@ -1,0 +1,22 @@
+# Display flag defaults. Values can differ from options_t.
+
+[value.option.flag_default]
+DISPLAY_ZALGO = { c = "NULL" }
+DISPLAY_WAVEFORM = { c = "OPT_STATE_WAVEFORM_DEFAULT", type = "bool" }
+DISPLAY_FFT = { c = "OPT_STATE_FFT_DEFAULT", type = "bool" }
+DISPLAY_FFT_SCALE = { c = "OPT_STATE_FFT_SCALE_DEFAULT" }
+DISPLAY_COLOR_FILTER = { c = "OPT_STATE_COLOR_FILTER_DEFAULT", type = "int" }
+DISPLAY_RENDER_MODE = { c = "OPT_STATE_RENDER_MODE_DEFAULT", type = "int" }
+DISPLAY_PALETTE = { c = "OPT_STATE_PALETTE_TYPE_DEFAULT", type = "int" }
+DISPLAY_PALETTE_CHARS = { c = "OPT_STATE_PALETTE_CUSTOM_DEFAULT" }
+DISPLAY_RENDERER = { c = "OPT_STATE_RENDERER_DEFAULT", type = "ascii_renderer_t" }
+DISPLAY_STABILIZE = { c = "OPT_STATE_STABILIZE_DEFAULT", type = "bool" }
+DISPLAY_STRETCH = { c = "OPT_STATE_STRETCH_DEFAULT", type = "bool" }
+DISPLAY_FPS = { c = "OPT_STATE_FPS_DEFAULT", type = "int", help_int = true, symbol = "OPTION_HELP_DISPLAY_FPS" }
+DISPLAY_FPS_COUNTER = { c = "OPT_FPS_COUNTER_DEFAULT", type = "bool" }
+DISPLAY_SNAPSHOT = { c = "OPT_STATE_SNAPSHOT_MODE_DEFAULT", type = "bool" }
+DISPLAY_SNAPSHOT_DELAY = { c = "OPT_STATE_SNAPSHOT_DELAY_DEFAULT", type = "double" }
+DISPLAY_MATRIX = { c = "OPT_STATE_MATRIX_RAIN_DEFAULT", type = "bool" }
+DISPLAY_FACE_FOLLOW = { c = "OPT_STATE_FACE_FOLLOW_DEFAULT", type = "bool" }
+DISPLAY_FLIP_X = { c = "OPT_STATE_FLIP_X_DEFAULT", type = "bool" }
+DISPLAY_FLIP_Y = { c = "OPT_STATE_FLIP_Y_DEFAULT", type = "bool" }

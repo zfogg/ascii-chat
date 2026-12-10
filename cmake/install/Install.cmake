@@ -13,6 +13,14 @@
 
 include("${CMAKE_SOURCE_DIR}/cmake/ThirdPartyNotices.cmake")
 
+configure_file(
+  "${CMAKE_CURRENT_LIST_DIR}/CheckPackageVersion.cmake.in"
+  "${CMAKE_BINARY_DIR}/raplace/version/package.cmake"
+  @ONLY)
+install(
+  SCRIPT "${CMAKE_BINARY_DIR}/raplace/version/package.cmake"
+  ALL_COMPONENTS)
+
 # =============================================================================
 # Install Required System Libraries
 # =============================================================================
@@ -901,8 +909,12 @@ endif()
 # Install .desktop file for application launchers and menus
 # Note: ascii-chat is a terminal application, so Terminal=true is set
 if(UNIX AND NOT APPLE)
+  configure_file(
+    "${CMAKE_SOURCE_DIR}/share/applications/ascii-chat.desktop.in"
+    "${CMAKE_BINARY_DIR}/share/applications/ascii-chat.desktop"
+    @ONLY)
   install(
-    FILES "${CMAKE_SOURCE_DIR}/share/applications/ascii-chat.desktop"
+    FILES "${CMAKE_BINARY_DIR}/share/applications/ascii-chat.desktop"
     DESTINATION share/applications
     COMPONENT Runtime)
   message(
@@ -1163,8 +1175,8 @@ ascii-chat converts webcam video into ASCII art in real-time, enabling video cha
 
       file(
         WRITE "${CMAKE_BINARY_DIR}/ProductbuildReadMe.txt"
-        "ascii-chat - 💻📸 video chat in your terminal 🔡💬
-https://github.com/zfogg/ascii-chat
+        "ascii-chat - ${ASCIICHAT_MOTTO_EMOJI_LOWER}
+${ASCIICHAT_BRAND_REPOSITORY}
 
 Probably the first command line video chat program. ascii-chat converts webcam video into ASCII art in real-time, enabling video chat right in your terminal - whether you're using rxvt-unicode in OpenBox, iTerm on macOS, or even a remote SSH session via PuTTY.
 
@@ -1815,3 +1827,19 @@ else()
       "${Red}CPack:${ColorReset} Package generation disabled (set USE_CPACK=ON to enable)"
   )
 endif()
+
+install(
+  FILES "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/options/value.h"
+  "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/options/service.h"
+  "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/options/default.h"
+  "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/options/mode.h"
+  DESTINATION include/ascii-chat/options
+  COMPONENT Development)
+install(
+  FILES "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/media/codec-values.h"
+  DESTINATION include/ascii-chat/media
+  COMPONENT Development)
+install(
+  FILES "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/brand.h"
+  DESTINATION include/ascii-chat
+  COMPONENT Development)

@@ -703,216 +703,23 @@ static inline void restore_binary_level(options_t *opts,
   opts->otel_queue_capacity = binary->otel_queue_capacity;
 }
 
+#define ASCIICHAT_OPTIONS_CHECK_DEFAULTS
+#include <ascii-chat/options/state.inc>
+#undef ASCIICHAT_OPTIONS_CHECK_DEFAULTS
+
 options_t options_t_new(void) {
-  options_t opts;
+  options_t opts = {
+#include <ascii-chat/options/state.inc>
+  };
 
-  // Zero-initialize all fields first
-  memset(&opts, 0, sizeof(opts));
-  opts.mode_arg_index = -1;
-
-  // ============================================================================
-  // GENERAL CATEGORY - General-purpose options
-  // ============================================================================
-  opts.help = OPT_HELP_DEFAULT;
-  opts.version = OPT_VERSION_DEFAULT;
-  opts.splash_screen = OPT_SPLASH_DEFAULT;
-  opts.status_screen = OPT_STATUS_SCREEN_DEFAULT;
-  opts.enable_keepawake = OPT_ENABLE_KEEPAWAKE_DEFAULT;
-  opts.disable_keepawake = OPT_DISABLE_KEEPAWAKE_DEFAULT;
-  opts.no_check_update = OPT_NO_CHECK_UPDATE_DEFAULT;
-  SAFE_STRNCPY(opts.mcp_transport, OPT_MCP_TRANSPORT_DEFAULT,
-               sizeof(opts.mcp_transport));
-  SAFE_STRNCPY(opts.http_origin, OPT_MCP_HTTP_ORIGIN_DEFAULT,
-               sizeof(opts.http_origin));
-  opts.http_renderer_max_frames = HTTP_RENDERER_MAX_FRAMES_DEFAULT;
-  opts.http_renderer_max_output = HTTP_RENDERER_MAX_OUTPUT_DEFAULT;
-
-  // ============================================================================
-  // LOGGING CATEGORY - Binary-level logging and output control options
-  // ============================================================================
-  // log_file is mode-dependent at startup and intentionally left empty here
-  opts.quiet = OPT_QUIET_DEFAULT;
-  opts.verbose_level = OPT_VERBOSE_LEVEL_DEFAULT;
-  opts.log_level = OPT_LOG_LEVEL_DEFAULT;
-  SAFE_STRNCPY(opts.otel_endpoint, OPT_OTEL_ENDPOINT_DEFAULT,
-               sizeof(opts.otel_endpoint));
-  SAFE_STRNCPY(opts.otel_enabled_telemetry, "traces,logs,metrics",
-               sizeof(opts.otel_enabled_telemetry));
-  opts.otel_realtime_sample_rate = 0.01;
-  opts.otel_realtime_max_per_second = 10;
-  opts.otel_metrics_interval = 10000;
-  SAFE_STRNCPY(opts.otel_log_level, "info", sizeof(opts.otel_log_level));
-  opts.otel_timeout = 5000;
-  opts.otel_queue_capacity = 4096;
   if (platform_systemd_is_managed()) {
     opts.splash_screen = false;
     opts.status_screen = false;
     opts.no_check_update = true;
     SAFE_STRNCPY(opts.log_file, "/dev/null", sizeof(opts.log_file));
     opts.otel_endpoint[0] = '\0';
-  }
-  opts.grep_pattern[0] = '\0'; // Explicitly ensure grep_pattern is empty
-  opts.json = OPT_JSON_DEFAULT;
-  SAFE_STRNCPY(opts.color_scheme_name, OPT_COLOR_SCHEME_NAME_DEFAULT,
-               sizeof(opts.color_scheme_name));
-  // log_template and log_format are set by get_default_log_template()
-
-  // ============================================================================
-  // TERMINAL CATEGORY - Terminal display options
-  // ============================================================================
-  opts.width = OPT_WIDTH_DEFAULT;
-  opts.height = OPT_HEIGHT_DEFAULT;
-  opts.auto_width = OPT_AUTO_WIDTH_DEFAULT;
-  opts.auto_height = OPT_AUTO_HEIGHT_DEFAULT;
-  opts.color_mode = OPT_COLOR_MODE_DEFAULT;
-  opts.show_capabilities = OPT_SHOW_CAPABILITIES_DEFAULT;
-  opts.force_utf8 = OPT_FORCE_UTF8_DEFAULT;
-  opts.strip_ansi = OPT_STRIP_ANSI_DEFAULT;
-  opts.color = OPT_COLOR_DEFAULT;
-  if (platform_systemd_is_managed())
     opts.color = COLOR_SETTING_FALSE;
-
-  // ============================================================================
-  // DISPLAY CATEGORY - Display and rendering options
-  // ============================================================================
-  opts.color_filter = OPT_COLOR_FILTER_DEFAULT;
-  opts.render_mode = OPT_RENDER_MODE_DEFAULT;
-  opts.renderer = ASCII_RENDERER_DEFAULT;
-  opts.stabilize = true;
-  opts.palette_type = OPT_PALETTE_TYPE_DEFAULT;
-  // palette_custom is already zeroed by memset
-  opts.palette_custom_set = OPT_PALETTE_CUSTOM_SET_DEFAULT;
-  opts.stretch = OPT_STRETCH_DEFAULT;
-  opts.fps = OPT_FPS_DEFAULT;
-  opts.snapshot_mode = OPT_SNAPSHOT_MODE_DEFAULT;
-  opts.snapshot_delay = OPT_SNAPSHOT_DELAY_DEFAULT;
-  opts.matrix_rain = OPT_MATRIX_RAIN_DEFAULT;
-  opts.waveform = false;
-  opts.fft = false;
-  SAFE_STRNCPY(opts.fft_scale, "-62:-6", sizeof(opts.fft_scale));
-  opts.flip_x = OPT_FLIP_X_DEFAULT;
-  opts.flip_y = OPT_FLIP_Y_DEFAULT;
-
-  // ============================================================================
-  // WEBCAM CATEGORY - Webcam and capture device options
-  // ============================================================================
-  opts.webcam_index = OPT_WEBCAM_INDEX_DEFAULT;
-  opts.test_pattern = OPT_TEST_PATTERN_DEFAULT;
-  opts.no_audio_mixer = OPT_NO_AUDIO_MIXER_DEFAULT;
-
-  // ============================================================================
-  // MEDIA CATEGORY - Media file streaming and playback options
-  // ============================================================================
-  // media_file is already zeroed by memset
-  // media_url is already zeroed by memset
-  opts.media_loop = OPT_MEDIA_LOOP_DEFAULT;
-  opts.pause = OPT_PAUSE_DEFAULT;
-  opts.media_from_stdin = OPT_MEDIA_FROM_STDIN_DEFAULT;
-  opts.media_seek_timestamp = OPT_MEDIA_SEEK_TIMESTAMP_DEFAULT;
-  // yt_dlp_options is already zeroed by memset
-
-  // Render-to-file options
-  // render_file is already zeroed by memset
-  opts.render_theme = OPT_RENDER_THEME_DEFAULT;
-  // render_font is already zeroed by memset
-  opts.render_font_size = OPT_RENDER_FONT_SIZE_DEFAULT;
-
-  // ============================================================================
-  // NETWORK CATEGORY - Network connectivity and protocol options
-  // ============================================================================
-  SAFE_STRNCPY(opts.address, OPT_ADDRESS_DEFAULT, sizeof(opts.address));
-  SAFE_STRNCPY(opts.address6, OPT_ADDRESS6_DEFAULT, sizeof(opts.address6));
-  opts.port = OPT_PORT_INT_DEFAULT;
-  opts.websocket_port = OPT_WEBSOCKET_PORT_SERVER_DEFAULT;
-  opts.max_clients = OPT_MAX_CLIENTS_DEFAULT;
-  opts.reconnect_attempts = OPT_RECONNECT_ATTEMPTS_DEFAULT;
-  opts.compression_level = OPT_COMPRESSION_LEVEL_DEFAULT;
-  opts.no_compress = OPT_NO_COMPRESS_DEFAULT;
-  // Discovery Service (ACDS) Options
-  opts.discovery = OPT_ACDS_DEFAULT;
-  opts.discovery_port = OPT_ACDS_PORT_INT_DEFAULT;
-  SAFE_STRNCPY(opts.discovery_server, OPT_ENDPOINT_DISCOVERY_SERVICE,
-               sizeof(opts.discovery_server));
-  opts.discovery_expose_ip = OPT_ACDS_EXPOSE_IP_DEFAULT;
-  opts.discovery_insecure = OPT_ACDS_INSECURE_DEFAULT;
-  opts.require_server_identity = OPT_REQUIRE_SERVER_IDENTITY_DEFAULT;
-  opts.require_client_identity = OPT_REQUIRE_CLIENT_IDENTITY_DEFAULT;
-  // discovery_service_key is already zeroed by memset
-  opts.discovery_database_path[0] =
-      '\0'; // Explicitly ensure discovery_database_path is empty
-  // LAN Discovery & WebRTC Options
-  opts.lan_discovery = OPT_LAN_DISCOVERY_DEFAULT;
-  opts.no_mdns_advertise = OPT_NO_MDNS_ADVERTISE_DEFAULT;
-  opts.enable_upnp = OPT_ENABLE_UPNP_DEFAULT;
-  // WebRTC Mode & Strategy Options
-  opts.prefer_webrtc = OPT_PREFER_WEBRTC_DEFAULT;
-  opts.no_webrtc = OPT_NO_WEBRTC_DEFAULT;
-  opts.webrtc_skip_stun = OPT_WEBRTC_SKIP_STUN_DEFAULT;
-  opts.webrtc_relay_only = false;
-  opts.webrtc_disable_turn = OPT_WEBRTC_DISABLE_TURN_DEFAULT;
-  opts.webrtc_skip_host = OPT_WEBRTC_SKIP_HOST_DEFAULT;
-  opts.webrtc_ice_timeout_ms = OPT_WEBRTC_ICE_TIMEOUT_MS_DEFAULT;
-  SAFE_STRNCPY(opts.stun_servers, OPT_STUN_SERVERS_DEFAULT,
-               sizeof(opts.stun_servers));
-  SAFE_STRNCPY(opts.turn_servers, OPT_TURN_SERVERS_DEFAULT,
-               sizeof(opts.turn_servers));
-  SAFE_STRNCPY(opts.turn_username, OPT_TURN_USERNAME_DEFAULT,
-               sizeof(opts.turn_username));
-  SAFE_STRNCPY(opts.turn_credential, OPT_TURN_CREDENTIAL_DEFAULT,
-               sizeof(opts.turn_credential));
-  // turn_secret is already zeroed by memset
-
-  // ============================================================================
-  // AUDIO CATEGORY - Audio capture, playback and processing options
-  // ============================================================================
-  opts.audio_fft_size = 1024;
-  opts.test_audio = false;
-  opts.audio_spectral = true;
-  opts.audio_spectral_mixer = false;
-  opts.audio_spectral_gate = true;
-  opts.reduce_noise = true;
-  opts.audio_enabled = OPT_AUDIO_ENABLED_DEFAULT;
-  opts.audio_source = OPT_AUDIO_SOURCE_DEFAULT;
-  opts.audio_capture_source = OPT_AUDIO_CAPTURE_SOURCE_DEFAULT;
-  opts.microphone_channels = 1;
-  opts.microphone_channel = 0;
-  opts.microphone_index = OPT_MICROPHONE_INDEX_DEFAULT;
-  opts.speakers_index = OPT_SPEAKERS_INDEX_DEFAULT;
-  opts.microphone_sensitivity = OPT_MICROPHONE_SENSITIVITY_DEFAULT;
-  opts.speakers_volume = OPT_SPEAKERS_VOLUME_DEFAULT;
-  opts.audio_no_playback = OPT_AUDIO_NO_PLAYBACK_DEFAULT;
-  opts.audio_analysis_enabled = OPT_AUDIO_ANALYSIS_ENABLED_DEFAULT;
-  opts.encode_audio = OPT_ENCODE_AUDIO_DEFAULT;
-
-  // ============================================================================
-  // SECURITY CATEGORY - Encryption and authentication options
-  // ============================================================================
-  opts.encrypt_enabled = OPT_ENCRYPT_ENABLED_DEFAULT;
-  // encrypt_key is already zeroed by memset
-  // password is already zeroed by memset
-  // encrypt_keyfile is already zeroed by memset
-  opts.no_encrypt = OPT_NO_ENCRYPT_DEFAULT;
-  opts.no_auth = OPT_NO_AUTH_DEFAULT;
-  // server_key is already zeroed by memset
-  // client_keys is already zeroed by memset
-  opts.require_server_verify = OPT_REQUIRE_SERVER_VERIFY_DEFAULT;
-  opts.require_client_verify = OPT_REQUIRE_CLIENT_VERIFY_DEFAULT;
-
-  // ============================================================================
-  // CONFIGURATION CATEGORY - Application configuration options
-  // ============================================================================
-  // config_file is already zeroed by memset
-
-  // ============================================================================
-  // DATABASE CATEGORY - Database and persistent storage options
-  // ============================================================================
-  // discovery_database_path is already zeroed by memset (set above in NETWORK)
-
-  // ============================================================================
-  // Internal/System Fields
-  // ============================================================================
-  // session_string is already zeroed by memset
-  // detected_mode is already zeroed by memset
+  }
 
   return opts;
 }
@@ -2333,10 +2140,10 @@ static void finalize_dimensions(options_t *opts) {
   // auto-detected values from overwriting user-specified dimensions Note:
   // width=0 and height=0 are special values meaning "auto-detect", so don't
   // clear auto flags for those
-  if (opts->width != OPT_WIDTH_DEFAULT && opts->width != 0) {
+  if (opts->width != OPT_STATE_WIDTH_DEFAULT && opts->width != 0) {
     opts->auto_width = false;
   }
-  if (opts->height != OPT_HEIGHT_DEFAULT && opts->height != 0) {
+  if (opts->height != OPT_STATE_HEIGHT_DEFAULT && opts->height != 0) {
     opts->auto_height = false;
   }
   update_dimensions_to_terminal_size(opts);

@@ -39,12 +39,13 @@ declare namespace RuntimeExports {
     export function isFIFO(mode: unknown): boolean;
     export function isSocket(mode: unknown): boolean;
     export function flagsToPermissionString(flag: unknown): string;
-    export function nodePermissions(node: unknown, perms: unknown): unknown;
+    export function nodePermissions(node: unknown, perms: unknown): 0 | 2;
     export function mayLookup(dir: unknown): unknown;
     export function mayCreate(dir: unknown, name: unknown): unknown;
     export function mayDelete(dir: unknown, name: unknown, isdir: unknown): unknown;
     export function mayOpen(node: unknown, flags: unknown): unknown;
     export function checkOpExists(op: unknown, err: unknown): unknown;
+    export let MAX_OPEN_FDS: number;
     export function nextfd(): number;
     export function getStreamChecked(fd: unknown): unknown;
     export function getStream(fd: unknown): unknown;
@@ -79,11 +80,11 @@ declare namespace RuntimeExports {
       ffree: number;
       fsid: number;
       flags: number;
-      namelen: unknown;
+      namelen: number;
     };
     export function create(path: unknown, mode?: number): unknown;
-    export function mkdir(path: unknown, mode?: unknown): unknown;
-    export function mkdirTree(path: unknown, mode?: unknown): void;
+    export function mkdir(path: unknown, mode?: number): unknown;
+    export function mkdirTree(path: unknown, mode?: number): void;
     export function mkdev(path: unknown, mode: unknown, dev?: unknown): unknown;
     export function symlink(oldpath: unknown, newpath: unknown): unknown;
     export function link(oldpath: unknown, newpath: unknown, flags: unknown): unknown;
@@ -223,7 +224,7 @@ declare class FSNode {
   node_ops: {};
   stream_ops: {};
   readMode: number;
-  writeMode: unknown;
+  writeMode: number;
   mounted: unknown;
   parent: unknown;
   mount: unknown;

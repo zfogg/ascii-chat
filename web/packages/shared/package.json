@@ -2,10 +2,13 @@
   "name": "@ascii-chat/shared",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "exports": {
     ".": "./src/index.ts",
     "./components": "./src/components/index.ts",
     "./utils": "./src/utils/index.ts",
+    "./brand": "./src/brand.ts",
+    "./service": "./src/service.ts",
     "./tailwind.config.js": "./tailwind.config.js",
     "./styles/base.css": "./src/styles/base.css",
     "./components/*": "./src/components/*",

@@ -9,16 +9,16 @@ ARG GPG_PUBLIC_KEY
 # ============================================
 # Base stage - install dependencies
 # ============================================
-FROM node:22-slim AS base
+FROM rust:1.89.0-slim-bookworm AS raplace-toolchain
+FROM node:24-bookworm-slim AS base
 
 ARG SOURCE_COMMIT
 
 # Install bash, curl, git, wget, and pnpm
-RUN apt-get update && apt-get install -y --no-install-recommends bash curl git wget unzip ca-certificates && npm install -g pnpm@10.33.0 && rm -rf /var/lib/apt/lists/*
-
-RUN curl -fsSL "https://vite.plus" | bash && cp ~/.vite-plus/bin/vp /usr/local/bin/vp
+RUN apt-get update && apt-get install -y --no-install-recommends bash curl git wget unzip ca-certificates && npm install -g pnpm@12.18.0 && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
+ENV PATH="/app/node_modules/.bin:${PATH}"
 
 # Copy dependency files first for layer caching
 COPY pnpm-lock.yaml pnpm-lock.yaml
@@ -26,8 +26,8 @@ COPY pnpm-workspace.yaml pnpm-workspace.yaml
 COPY package.json ./
 COPY web/ web/
 
-# Clean install dependencies
-RUN pnpm install --frozen-lockfile
+# Use the workspace-pinned Vite+ CLI. The image context has no Git hooks to configure.
+RUN pnpm install --frozen-lockfile --ignore-scripts
 
 # Copy everything (node_modules excluded via .dockerignore)
 COPY . .
@@ -38,10 +38,20 @@ ENV PATH=/opt/dprint/bin:$PATH
 # Pass SOURCE_COMMIT as environment variable for build-time use
 ENV SOURCE_COMMIT=${SOURCE_COMMIT}
 
+# Render the shared web assets inside the build context before checks or builds.
+FROM base AS templates
+COPY --from=raplace-toolchain /usr/local/rustup /opt/raplace-rustup
+COPY --from=raplace-toolchain /usr/local/cargo/bin /opt/raplace-rust/bin
+ENV RUSTUP_HOME=/opt/raplace-rustup
+ENV PATH="/opt/raplace-rust/bin:${PATH}"
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential cmake && rm -rf /var/lib/apt/lists/*
+RUN --mount=type=cache,target=/root/.cargo/registry \
+    cmake -DSOURCE_DIR=/app -DPACKAGE_DIR=deps/raplace -DSCOPE=web -P deps/raplace/cmake/Raplace.cmake
+
 # ============================================
 # Builder stage - build ALL three apps
 # ============================================
-FROM base AS builder
+FROM templates AS builder
 
 ARG SSH_PUBLIC_KEY
 ARG GPG_PUBLIC_KEY
@@ -62,13 +72,13 @@ RUN --mount=type=cache,target=/app/.turbo/cache vp run build:web
 # ============================================
 FROM caddy:alpine AS caddy
 
-FROM node:22-slim
+FROM node:24-bookworm-slim
 
 ARG NODE_ENV=development
 
 ENV NODE_ENV=${NODE_ENV}
 
-RUN apt-get update && apt-get install -y --no-install-recommends curl && npm install -g pnpm@10.33.0 && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends curl && npm install -g pnpm@12.18.0 && rm -rf /var/lib/apt/lists/*
 
 COPY --from=caddy /usr/bin/caddy /usr/local/bin/caddy
 

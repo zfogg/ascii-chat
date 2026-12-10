@@ -135,6 +135,16 @@ runs:
           ${{ format('{0}-build-{1}-{2}-{3}-', inputs.cache-version, runner.os, runner.arch, github.workflow) }}
           ${{ format('{0}-build-{1}-{2}-', inputs.cache-version, runner.os, runner.arch) }}
 
+    - name: Reindex Raplace inputs on configure
+      shell: bash
+      env:
+        BUILD_DIRECTORY: ${{ inputs.build-directory }}
+      run: |
+        # A restored index describes a different checkout and may contain
+        # matching timestamps. Keep generated files, Cargo objects, and the
+        # separately validated command cache, and rescan this checkout.
+        rm -f -- "$BUILD_DIRECTORY/raplace/index.json" "$BUILD_DIRECTORY/raplace/version/cache/index.json"
+
     - name: Restore dependency cache directory
       if: inputs.cache-deps == 'true'
       id: cache-deps-dir

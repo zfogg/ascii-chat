@@ -1,3 +1,4 @@
+import { service } from "@ascii-chat/shared/service";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 // ── Data ──────────────────────────────────────────────────────────────────────
@@ -841,7 +842,7 @@ const FLOWS: Record<string, Flow> = {
         label: "Server",
         sublabel: "acip_server_accept()",
         description:
-          "Server listens on port 27224. Accepts connections, creates per-client acip_transport_t and crypto_handshake_context_t.",
+          `Server listens on port ${service.acipPort}. Accepts connections, creates per-client acip_transport_t and crypto_handshake_context_t.`,
         files: [
           {
             path: "lib/network/acip/server.c",
@@ -1055,7 +1056,7 @@ const FLOWS: Record<string, Flow> = {
         label: "ascii-chat server",
         sublabel: "--discovery",
         description:
-          "Server starts with --discovery flag. Connects to the ACDS instance (default port 27225). Registers its session.",
+          `Server starts with --discovery flag. Connects to the ACDS instance (default port ${service.acdsPort}). Registers its session.`,
         files: [
           {
             path: "src/server/main.c",
@@ -1098,7 +1099,7 @@ const FLOWS: Record<string, Flow> = {
           {
             path: "src/discovery-service/main.c",
             fn: "acds_main()",
-            note: "Listens on port 27225; accepts ACIP connections",
+            note: `Listens on port ${service.acdsPort} and accepts ACIP connections`,
           },
           {
             path: "lib/discovery/session.c",

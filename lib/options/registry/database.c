@@ -15,6 +15,7 @@
  */
 
 #include "database.h"
+#include <ascii-chat/options/help.inc>
 #include <options/registry/common.h>
 
 #include <ascii-chat/util/password.h>
@@ -100,9 +101,9 @@ const registry_entry_t g_database_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, discovery_database_path),
-     "",
+     OPT_FLAG_DATABASE_DATABASE_DEFAULT,
      0,
-     "Path to SQLite database for discovery session storage.",
+     OPTION_HELP_DATABASE_DATABASE,
      "DATABASE",
      NULL,
      false,
@@ -119,30 +120,27 @@ const registry_entry_t g_database_entries[] = {
      .type = OPTION_TYPE_CALLBACK,
      .offset = offsetof(options_t, discovery_database_password_cli),
      .arg_placeholder = "PASSWORD",
-     .help_text = "Unlock the discovery database. Prefer a protected password "
-                  "file because command-line passwords can appear in process "
-                  "listings and shell history.",
+     .help_text = OPTION_HELP_DATABASE_PASSWORD,
      .group = "DATABASE",
      .parse_fn = parse_password_marker,
      .mode_bitmask = OPTION_MODE_DISCOVERY_SVC},
     {.long_name = "database-password-file",
      .type = OPTION_TYPE_STRING,
      .offset = offsetof(options_t, discovery_database_password_file),
-     .default_value = "",
+     .default_value = OPT_FLAG_DATABASE_PASSWORD_FILE_DEFAULT,
      .default_value_size =
          sizeof(((options_t *)0)->discovery_database_password_file),
      .arg_placeholder = "FILE",
      .env_var_name = "ASCII_CHAT_DATABASE_PASSWORD_FILE",
-     .help_text =
-         "Read the discovery database password from a protected UTF-8 file.",
+     .help_text = OPTION_HELP_DATABASE_PASSWORD_FILE,
      .group = "DATABASE",
      .mode_bitmask = OPTION_MODE_DISCOVERY_SVC,
      .metadata = {.input_type = OPTION_INPUT_FILEPATH}},
     {.long_name = MIGRATE_OPTION,
      .type = OPTION_TYPE_BOOL,
      .offset = offsetof(options_t, discovery_database_migrate),
-     .help_text = "Convert an offline plaintext or legacy ChaCha20 database to "
-                  "XChaCha20-Poly1305 and exit.",
+     .default_value = OPT_FLAG_DATABASE_MIGRATE_DEFAULT,
+     .help_text = OPTION_HELP_DATABASE_MIGRATE,
      .group = "DATABASE",
      .mode_bitmask = OPTION_MODE_DISCOVERY_SVC},
     REGISTRY_TERMINATOR()};

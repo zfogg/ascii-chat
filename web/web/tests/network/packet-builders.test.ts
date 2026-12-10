@@ -1,4 +1,10 @@
-import { buildCapabilitiesPacket, buildImageFramePayload } from "ascii-chat/network/packetBuilders";
+import {
+  buildCapabilitiesPacket,
+  buildImageFramePayload,
+  VIDEO_CODEC_CAP_H264,
+  VIDEO_CODEC_CAP_H265,
+  VIDEO_CODEC_CAP_RGBA,
+} from "ascii-chat/network/packetBuilders";
 import { describe, expect, it } from "vite-plus/test";
 
 describe("buildImageFramePayload", () => {
@@ -24,6 +30,34 @@ describe("buildImageFramePayload", () => {
 });
 
 describe("buildCapabilitiesPacket", () => {
+  it("preserves the native capabilities packet bytes and codec bit assignments", () => {
+    const expected = new Uint8Array(168);
+    expected.set([0, 0, 0, 15, 0, 0, 0, 3, 1, 0, 0, 0], 0);
+    expected.set([0, 80, 0, 24], 16);
+    expected.set(new TextEncoder().encode("xterm-256color"), 20);
+    expected.set(new TextEncoder().encode("truecolor"), 52);
+    expected[84] = 1;
+    expected[88] = 1;
+    expected[92] = 1; // Standard palette
+    expected.set([60, 0, 1, 0, 0, 0, 1, 0, 0, 1, 3], 157);
+
+    expect(buildCapabilitiesPacket(80, 24)).toEqual(expected);
+
+    expected[163] = 0x0b;
+    const negotiated = buildCapabilitiesPacket(
+      80,
+      24,
+      60,
+      "truecolor",
+      "none",
+      "standard",
+      undefined,
+      false,
+      VIDEO_CODEC_CAP_RGBA | VIDEO_CODEC_CAP_H265 | VIDEO_CODEC_CAP_H264,
+    );
+    expect(negotiated).toEqual(expected);
+  });
+
   it("advertises browser truecolor by default", () => {
     const packet = buildCapabilitiesPacket(80, 24);
     const view = new DataView(

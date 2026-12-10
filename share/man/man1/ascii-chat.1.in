@@ -856,7 +856,7 @@ Report bugs at: https://github.com/zfogg/ascii-chat/issues
 .
 .\" MANUAL-START: AUTHOR
 .SH AUTHOR
-Zachary Fogg <me@zfo.gg>
+@PROJECT_MAINTAINER@
 .\" MANUAL-END: AUTHOR
 
 .\" MANUAL-START: SEE ALSO
