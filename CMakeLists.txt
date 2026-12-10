@@ -580,6 +580,16 @@ get_target_property(_asciichat_libflags_includes asciichat-libflags
                     INTERFACE_INCLUDE_DIRECTORIES)
 set(RECAST_EXTRA_INCLUDE_DIRS ${_asciichat_sqlite_includes}
     ${_asciichat_libflags_includes})
+if(PLATFORM_IOS AND IOS_DEPS_CACHE_DIR)
+  # Recast parses the same project headers as the compiler, but it does not
+  # inherit transitive include directories from imported dependency targets.
+  # The simulator libsodium header is generated in the platform cache and is
+  # required while parsing crypto.h.
+  list(APPEND RECAST_EXTRA_INCLUDE_DIRS
+       "${IOS_DEPS_CACHE_DIR}/libsodium-build/src/asciichat-libsodium-ios/src/libsodium/include")
+  list(APPEND RECAST_EXTRA_INCLUDE_DIRS
+       "${IOS_DEPS_CACHE_DIR}/ffmpeg-build/src/asciichat-ffmpeg-ios")
+endif()
 recast_targets(${_defer_targets})
 unset(RECAST_SOURCE_HOOK)
 enable_testing()

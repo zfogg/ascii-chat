@@ -5,9 +5,9 @@
 #include <ascii-chat/font.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/media/render/renderer.h>
-#include <ascii-chat/platform/font.h>
-#include <ascii-chat/platform/mutex.h>
 #include <libplatform/frame_flush.h>
+#include <libplatform/font.h>
+#include <libplatform/mutex.h>
 
 #include <stdatomic.h>
 #include <string.h>
@@ -19,13 +19,20 @@ static bool g_renderer_mutex_initialized;
 static bool g_renderer_initialized;
 static atomic_uint_fast64_t g_render_sequence;
 #define IOS_RENDER_PENDING_CAPACITY (256U * 1024U)
+typedef struct ios_render_flush_tracker {
+  atomic_uint_fast64_t requested;
+} ios_render_flush_tracker_t;
+
+/* The counter storage is heap-owned so it can be torn down with the bridge
+ * rather than becoming another process-lifetime atomic. */
+static ios_render_flush_tracker_t *g_flush_tracker;
 static char *g_pending_frame;
 static size_t g_pending_frame_capacity;
 static size_t g_pending_frame_length;
 void ios_render_bridge_flush(void);
 
 static void ios_render_bridge_flush_callback(void) {
-  ios_render_bridge_flush();
+  ios_render_bridge_request_flush();
 }
 // The native app must configure the bridge from the actual drawable before
 // starting a C mode. There is no valid fallback grid for a device display.
@@ -47,6 +54,9 @@ static bool ios_render_bridge_init(void) {
     g_pending_frame = SAFE_MALLOC(IOS_RENDER_PENDING_CAPACITY, char *);
     g_pending_frame_capacity = IOS_RENDER_PENDING_CAPACITY;
   }
+  if (!g_flush_tracker)
+    g_flush_tracker = SAFE_CALLOC(1, sizeof(*g_flush_tracker),
+                                  ios_render_flush_tracker_t *);
 
   char resolved_font[sizeof(g_requested_font_spec)] = {0};
   bool font_is_path = false;
@@ -174,11 +184,23 @@ ssize_t ios_render_bridge_write(int fd, const void *data, size_t length) {
   return (ssize_t)length;
 }
 
+void ios_render_bridge_request_flush(void) {
+  if (!g_flush_tracker)
+    return;
+  atomic_fetch_add_explicit(&g_flush_tracker->requested, 1,
+                            memory_order_relaxed);
+}
+
 void ios_render_bridge_flush(void) {
   if (!ios_render_bridge_init())
     return;
   mutex_lock(&g_renderer_mutex);
   size_t flushed_length = g_pending_frame_length;
+  uint64_t flush_requests =
+      g_flush_tracker
+          ? atomic_exchange_explicit(&g_flush_tracker->requested, 0,
+                                     memory_order_acquire)
+          : 0;
   if (g_pending_frame_length > 0) {
     asciichat_error_t result =
         term_renderer_feed(g_renderer, g_pending_frame, g_pending_frame_length);
@@ -192,12 +214,14 @@ void ios_render_bridge_flush(void) {
   // shared UI controller and may arrive between display-link ticks. The
   // sequence is a data-availability signal, not a heartbeat.
   if (flushed_length > 0) {
+    if (flush_requests != 1) {
+      log_error_every(
+          10 * US_PER_SEC_INT,
+          "iOS frame flush boundary count=%llu for %zu-byte frame; "
+          "coalescing all native flushes into one display update",
+          (unsigned long long)flush_requests, flushed_length);
+    }
     atomic_fetch_add_explicit(&g_render_sequence, 1, memory_order_release);
-    static uint64_t flush_count;
-    flush_count++;
-    if ((flush_count % 60) == 0)
-      log_debug("iOS bridge flush count=%llu bytes=%zu",
-                (unsigned long long)flush_count, flushed_length);
   }
   mutex_unlock(&g_renderer_mutex);
 }

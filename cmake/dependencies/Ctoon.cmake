@@ -36,6 +36,18 @@ if(NOT TARGET ctoon::ctoon)
   message(FATAL_ERROR "CToon did not provide the ctoon::ctoon target")
 endif()
 
+if(PLATFORM_IOS AND TARGET ctoon)
+  # The upstream target can retain its cached IPO setting when the parent
+  # build is reconfigured. Apple ld cannot consume the Homebrew LLVM ThinLTO
+  # bitcode emitted by that setting, so enforce the simulator-safe property
+  # on the target actually linked into the iOS application.
+  set_target_properties(
+    ctoon PROPERTIES
+      INTERPROCEDURAL_OPTIMIZATION OFF
+      INTERPROCEDURAL_OPTIMIZATION_RELEASE OFF
+      INTERPROCEDURAL_OPTIMIZATION_RELWITHDEBINFO OFF)
+endif()
+
 if(WIN32 AND BUILD_SHARED_LIBS AND TARGET ctoon)
   # CToon’s Windows shared target does not annotate its C API with
   # __declspec(dllexport), so CMake otherwise emits a DLL without an import

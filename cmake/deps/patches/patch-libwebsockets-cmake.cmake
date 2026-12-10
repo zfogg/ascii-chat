@@ -76,14 +76,34 @@ endif()
 if(CMAKE_SYSTEM_NAME MATCHES "iOS")
   set(_file "${LWS_SOURCE_DIR}/lib/plat/unix/CMakeLists.txt")
   file(READ "${_file}" _contents)
-  if(NOT _contents MATCHES "asciichat iOS spawn")
+  if(_contents MATCHES "unix-spawn\\.c")
     string(
       REPLACE
-      "if (LWS_WITH_SPAWN)\n\tlist(APPEND SOURCES plat/unix/unix-spawn.c)\n\tlist(APPEND SOURCES plat/unix/unix-spawn-tree.c)\nendif()"
-      "# asciichat iOS spawn\nif (LWS_WITH_SPAWN)\n\tlist(APPEND SOURCES plat/unix/unix-spawn.c)\nendif()"
+      "# asciichat iOS spawn\nif (LWS_WITH_SPAWN)\n\tlist(APPEND SOURCES plat/unix/unix-spawn.c)\nendif()\n"
+      "# asciichat iOS spawn\n# Subprocess support is not used by ascii-chat on iOS.\n"
+      _contents "${_contents}")
+    string(
+      REPLACE
+      "if (LWS_WITH_SPAWN)\n\tlist(APPEND SOURCES plat/unix/unix-spawn.c)\nendif()\n"
+      "# asciichat iOS spawn\n# Subprocess support is not used by ascii-chat on iOS.\n"
       _contents "${_contents}")
     file(WRITE "${_file}" "${_contents}")
   endif()
+endif()
+
+# The stub implementation is only useful when libwebsockets can spawn helper
+# processes.  On iOS spawn is disabled and the stub otherwise leaves unresolved
+# spawn symbols in the static archive.
+if(CMAKE_SYSTEM_NAME MATCHES "iOS")
+  set(LWS_WITH_STUB OFF CACHE BOOL "Disable libwebsockets spawn stubs on iOS" FORCE)
+  set(_file "${LWS_SOURCE_DIR}/lib/core-net/CMakeLists.txt")
+  file(READ "${_file}" _contents)
+  string(
+    REPLACE
+    "if (LWS_WITH_STUB AND NOT LWS_WITHOUT_CLIENT)\n\tlist(APPEND SOURCES\n\t\tcore-net/stub.c\n\t)\nendif()\n"
+    "# asciichat iOS stub\n# Spawn stubs are not used by ascii-chat on iOS.\n"
+    _contents "${_contents}")
+  file(WRITE "${_file}" "${_contents}")
 endif()
 
 set(_file "${LWS_SOURCE_DIR}/lib/CMakeLists.txt")

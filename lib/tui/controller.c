@@ -38,6 +38,9 @@
 #include <ascii-chat/ui/output.h>
 #include <ascii-chat/ui/progress.h>
 #include <ascii-chat/ui/text.h>
+#if PLATFORM_IOS
+#include <ascii-chat/os/ios/render_bridge.h>
+#endif
 #include <ascii-chat/util/string.h>
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/util/utf8.h>
@@ -512,7 +515,12 @@ static size_t write_output_chunk(int fd, const void *data, size_t length) {
                  (unsigned long long)time_get_ns());
   }
   uint64_t write_started_ns = trace ? time_get_ns() : 0;
-  size_t written = platform_write_all(fd, data, length);
+  size_t written =
+#if PLATFORM_IOS
+      ios_render_bridge_write(fd, data, length);
+#else
+      platform_write_all(fd, data, length);
+#endif
   uint64_t returned_ns = trace ? time_get_ns() : 0;
   if (trace) {
     log_file_msg(

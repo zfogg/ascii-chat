@@ -371,6 +371,8 @@ private final class CRenderView: MTKView {
     }
 
     @objc private func displayFrame() {
+        // The native side only records flush boundaries. Drain the complete
+        // accumulated ASCII/TUI/FPS composition once per display tick.
         ios_render_bridge_flush()
         displayTicks += 1
         let sequence = ios_render_bridge_sequence()
@@ -621,7 +623,7 @@ private struct IOSSettingsView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        AnyView(NavigationStack {
             Form {
                 AnyView(Section("Display") {
                     Picker("Palette", selection: $palette) { ForEach(palettes, id: \.self, content: Text.init) }
@@ -880,7 +882,7 @@ private struct IOSSettingsView: View {
                 ToolbarItem(placement: .topBarTrailing) { Button("Done", action: onClose).tint(IOSTheme.websiteTeal) }
             }
             .onAppear { loadPersistedValues() }
-        }
+        })
         .preferredColorScheme(.dark)
     }
 }

@@ -16,6 +16,8 @@
 
 option(BUILD_IOS "Build for iOS device (arm64)" OFF)
 option(BUILD_IOS_SIM "Build for iOS Simulator (arm64)" OFF)
+set(ASCIICHAT_IOS_DEPLOYMENT_TARGET "17.0" CACHE STRING
+    "Minimum iOS deployment target for native app and dependencies")
 
 # Configure cross-compilation settings if building for iOS
 if(BUILD_IOS OR BUILD_IOS_SIM)
@@ -24,7 +26,7 @@ if(BUILD_IOS OR BUILD_IOS_SIM)
   set(PLATFORM_DARWIN TRUE CACHE BOOL "iOS is Darwin-based" FORCE)
   set(CMAKE_CROSSCOMPILING TRUE CACHE BOOL "iOS is cross-compile" FORCE)
   set(CMAKE_SYSTEM_NAME iOS CACHE STRING "iOS system name" FORCE)
-  set(CMAKE_OSX_DEPLOYMENT_TARGET "16.0"
+  set(CMAKE_OSX_DEPLOYMENT_TARGET "${ASCIICHAT_IOS_DEPLOYMENT_TARGET}"
       CACHE STRING "iOS deployment target" FORCE)
   if(NOT CMAKE_OSX_ARCHITECTURES)
     set(CMAKE_OSX_ARCHITECTURES "arm64" CACHE STRING "iOS architecture")

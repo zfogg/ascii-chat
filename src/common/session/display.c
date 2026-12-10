@@ -56,6 +56,7 @@
 #include <ascii-chat/video/terminal/ansi.h>
 #include <libplatform/compiler.h>
 #include <libplatform/cpu.h>
+#include <libplatform/frame_flush.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
 #include <libplatform/thread.h>
@@ -1434,6 +1435,15 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
       }
       if (was_first_frame && presented == ASCIICHAT_OK)
         ui_controller_remove(UI_SCREEN_SPLASH);
+      /*
+       * A presentation is the session frame boundary.  All media and TUI
+       * layers have already been composed into this single submission, so
+       * request one platform flush here rather than flushing from individual
+       * overlays.  iOS coalesces this request until its display-link tick;
+       * native and WASM platforms retain their normal flush semantics.
+       */
+      if (presented == ASCIICHAT_OK)
+        (void)platform_frame_flush(output_fd);
       ssize_t written = presented == ASCIICHAT_OK ? (ssize_t)total_size : -1;
       log_debug_every(US_PER_SEC_INT,
                       "FRAME_WRITE_TTY: Wrote %zd bytes (requested %zu)",
@@ -1456,7 +1466,7 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
     if (ctx->snapshot_mode) {
       (void)fflush(stdout);
       int flush_fd = (ctx->tty_info.fd >= 0) ? ctx->tty_info.fd : STDOUT_FILENO;
-      (void)terminal_flush(flush_fd);
+      (void)platform_frame_flush(flush_fd);
     }
 
   } else if (terminal_is_interactive()) {
@@ -1478,7 +1488,7 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
     if (ctx->snapshot_mode) {
       (void)fflush(stdout);
       int flush_fd = (ctx->tty_info.fd >= 0) ? ctx->tty_info.fd : STDOUT_FILENO;
-      (void)terminal_flush(flush_fd);
+      (void)platform_frame_flush(flush_fd);
     }
   } else {
     // Named render files leave stdout available for ASCII output
@@ -1510,7 +1520,7 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
     (void)fflush(stdout);
     if (ctx->snapshot_mode && ctx->has_tty) {
       int flush_fd = (ctx->tty_info.fd >= 0) ? ctx->tty_info.fd : STDOUT_FILENO;
-      (void)terminal_flush(flush_fd);
+      (void)platform_frame_flush(flush_fd);
     }
   }
 
@@ -1623,7 +1633,7 @@ void session_display_write_raw(session_display_ctx_t *ctx, const char *data,
   (void)ui_controller_write(fd, data, len);
 
   // Flush immediately after write to TTY to ensure data is sent
-  (void)terminal_flush(fd);
+      (void)platform_frame_flush(fd);
 }
 
 void session_display_reset(session_display_ctx_t *ctx) {

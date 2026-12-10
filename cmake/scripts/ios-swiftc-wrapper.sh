@@ -13,7 +13,7 @@ for arg in "$@"; do
     continue
   fi
   case "$arg" in
-    -O0|-O1|-O2|-O3|-g0|-g3|-Wall|-Wextra|-Wformat=2|-Wwrite-strings|-Wnull-dereference|-Wformat-security|-Wconditional-uninitialized|-Widiomatic-parentheses|-Wno-comma|-Wno-format-nonliteral|-Wno-incompatible-pointer-types-discards-qualifiers|-funroll-loops|-fstrict-aliasing|-ftree-vectorize|-pipe|-fno-omit-frame-pointer|-fomit-frame-pointer|-foptimize-sibling-calls|-fstack-protector-strong|-falign-loops=32|-falign-functions=32|-fmerge-all-constants|-fdata-sections|-ffunction-sections|-fPIC|-fPIE|-ftls-model=global-dynamic|-ffile-prefix-map=*|-rtlib=*|-Wl,*|-mllvm|-polly|-f*)
+    -O[0-9]*|-g0|-g3|-Wall|-Wextra|-Wformat=2|-Wwrite-strings|-Wnull-dereference|-Wformat-security|-Wconditional-uninitialized|-Widiomatic-parentheses|-Wno-comma|-Wno-format-nonliteral|-Wno-incompatible-pointer-types-discards-qualifiers|-funroll-loops|-fstrict-aliasing|-ftree-vectorize|-pipe|-fno-omit-frame-pointer|-fomit-frame-pointer|-foptimize-sibling-calls|-fstack-protector-strong|-falign-loops=32|-falign-functions=32|-fmerge-all-constants|-fdata-sections|-ffunction-sections|-fPIC|-fPIE|-ftls-model=global-dynamic|-ffile-prefix-map=*|-rtlib=*|-Wl,*|-mllvm|-polly|-f*)
       [ "$arg" = "-mllvm" ] && skip_next=1
       continue
       ;;

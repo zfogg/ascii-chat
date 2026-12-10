@@ -36,18 +36,18 @@ void asciichat_ios_toggle_help(void) {
 void asciichat_ios_clear_tui_surface(void) {
   static const char clear[] = "\033[2J\033[H";
   (void)ios_render_bridge_write(STDOUT_FILENO, clear, sizeof(clear) - 1);
-  ios_render_bridge_flush();
+  ios_render_bridge_request_flush();
 }
 
 void asciichat_ios_redraw_tui(void) {
   ui_controller_redraw();
-  ios_render_bridge_flush();
+  ios_render_bridge_request_flush();
 }
 
 void asciichat_ios_deactivate_tui(void) {
   ui_controller_select_interactive(-1);
   ui_controller_redraw();
-  ios_render_bridge_flush();
+  ios_render_bridge_request_flush();
 }
 
 void asciichat_ios_activate_tui(int item) {

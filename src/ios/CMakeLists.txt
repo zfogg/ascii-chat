@@ -4,6 +4,25 @@ endif()
 
 enable_language(Swift)
 
+# Keep app metadata in the shared CMake variable/template pipeline so Ninja
+# and Xcode consume the same generated plist and Swift build constants.
+set(ASCIICHAT_IOS_BUNDLE_IDENTIFIER "com.ascii-chat.ios" CACHE STRING
+    "iOS application bundle identifier")
+set(ASCIICHAT_IOS_DISPLAY_NAME "ascii-chat" CACHE STRING
+    "iOS application display name")
+set(ASCIICHAT_IOS_DEPLOYMENT_TARGET "17.0" CACHE STRING
+    "Minimum iOS version supported by the native app")
+set(ASCIICHAT_IOS_BUILD_NUMBER
+    "${PROJECT_VERSION_MAJOR}${PROJECT_VERSION_MINOR}${PROJECT_VERSION_PATCH}"
+    CACHE STRING "iOS application build number")
+set(ASCIICHAT_IOS_INFO_PLIST "${CMAKE_CURRENT_BINARY_DIR}/AsciiChat-Info.plist")
+set(ASCIICHAT_IOS_BUILD_CONFIGURATION
+    "${CMAKE_CURRENT_BINARY_DIR}/IOSBuildConfiguration.swift")
+configure_file("${CMAKE_CURRENT_SOURCE_DIR}/Info.plist.in"
+               "${ASCIICHAT_IOS_INFO_PLIST}" @ONLY)
+configure_file("${CMAKE_CURRENT_SOURCE_DIR}/IOSBuildConfiguration.swift.in"
+               "${ASCIICHAT_IOS_BUILD_CONFIGURATION}" @ONLY)
+
 unset(IOS_CA_CERTIFICATE_BUNDLE CACHE)
 foreach(
   _ios_ca_candidate
@@ -27,10 +46,12 @@ configure_file(
 
 add_executable(
   ascii-chat-ios-app
-  AsciiChatAppPrototype.swift
+  AsciiChatApp.swift
+  "${ASCIICHAT_IOS_BUILD_CONFIGURATION}"
   IOSKeyboardHandler.swift
   IOSKeyboardInput.swift
   IOSSessionModel.swift
+  ${CMAKE_SOURCE_DIR}/lib/ios/render_bridge.c
   ${CMAKE_SOURCE_DIR}/lib/ios/stdin_bridge.c
   test_frame.c
   ${APP_SRCS}
@@ -66,7 +87,9 @@ endif()
 target_compile_options(
   ascii-chat-ios-app
   PRIVATE
-    "$<$<COMPILE_LANGUAGE:Swift>:-parse-as-library>")
+    "$<$<COMPILE_LANGUAGE:Swift>:-parse-as-library>"
+    "$<$<COMPILE_LANGUAGE:Swift>:-Xfrontend>"
+    "$<$<COMPILE_LANGUAGE:Swift>:-solver-expression-time-threshold=500>")
 
 target_link_libraries(
   ascii-chat-ios-app
@@ -88,11 +111,13 @@ set_target_properties(
     MACOSX_BUNDLE
     TRUE
     MACOSX_BUNDLE_INFO_PLIST
-    "${CMAKE_CURRENT_SOURCE_DIR}/Info.plist"
+    "${ASCIICHAT_IOS_INFO_PLIST}"
     XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER
-    "com.ascii-chat.ios"
+    "${ASCIICHAT_IOS_BUNDLE_IDENTIFIER}"
     XCODE_ATTRIBUTE_IPHONEOS_DEPLOYMENT_TARGET
-    "17.0")
+    "17.0"
+    CMAKE_OSX_DEPLOYMENT_TARGET
+    "${ASCIICHAT_IOS_DEPLOYMENT_TARGET}")
 
 # Keep the simulator runtime check attached to the app target graph without
 # making it part of normal builds. The script discovers the booted simulator

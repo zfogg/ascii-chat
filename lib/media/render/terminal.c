@@ -334,6 +334,36 @@ static void blit_glyph(terminal_renderer_t *r, FT_Bitmap *bm, int px, int py,
   }
 }
 
+asciichat_error_t term_renderer_calculate_surface_grid(
+    int pixel_width, int pixel_height, double font_size_pt, int configured_cols,
+    int configured_rows, int *out_cols, int *out_rows) {
+  if (pixel_width <= 0 || pixel_height <= 0 || font_size_pt <= 0.0 ||
+      !out_cols || !out_rows)
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid surface dimensions or font size");
+  if (configured_cols < 0 || configured_rows < 0)
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Configured renderer dimensions cannot be negative");
+
+  /* DejaVu Mono's advance is approximately .60em and its line height is
+   * approximately 1.20em. Use the same conservative metrics before the
+   * renderer has a face, then preserve explicitly configured axes. */
+  const double cell_width = font_size_pt * 0.60;
+  const double cell_height = font_size_pt * 1.20;
+  int cols = configured_cols;
+  int rows = configured_rows;
+  if (cols == 0)
+    cols = (int)((double)pixel_width / cell_width);
+  if (rows == 0)
+    rows = (int)((double)pixel_height / cell_height);
+  if (cols <= 0 || rows <= 0)
+    return SET_ERRNO(ERROR_INVALID_STATE,
+                     "Surface is too small for the requested font size");
+  *out_cols = cols;
+  *out_rows = rows;
+  return ASCIICHAT_OK;
+}
+
 asciichat_error_t term_renderer_create(const term_renderer_config_t *cfg,
                                        terminal_renderer_t **out) {
   if (!cfg || !out || cfg->cols <= 0 || cfg->rows <= 0)
