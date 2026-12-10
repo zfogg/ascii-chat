@@ -14,6 +14,7 @@ import rendererUrl from "ascii-chat/renderer.js?url";
 import rendererWasm from "ascii-chat/renderer.wasm?url";
 import {
   AnnexBVideoDecoder,
+  prepareVisualizationAudio,
   useVideoCodecs,
   useVideoSource,
   VideoUploadEncoder,
@@ -49,12 +50,47 @@ function App() {
   const [error, setError] = useState(null);
   const [snapshot, setSnapshot] = useState("");
   const output = useRef(null);
+  const rendererRef = useRef(null);
   const capabilities = useVideoCodecs(source?.video.videoWidth, source?.video.videoHeight, 30);
   const settings = {
     ...uiSettings,
     width: uiSettings.width === 0 ? 64 : Math.max(20, uiSettings.width),
     height: uiSettings.height === 0 ? 24 : Math.max(10, uiSettings.height),
   };
+  const visualizingAudio = !!(uiSettings.waveform || uiSettings.fft);
+
+  useEffect(() => {
+    if (!source || !visualizingAudio) return;
+    let active = true;
+    let stream, context, tap;
+    void (async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (!active) {
+          stream.getTracks().forEach((track) => track.stop());
+          return;
+        }
+        context = new AudioContext({ sampleRate: 48000 });
+        const input = context.createMediaStreamSource(stream);
+        tap = prepareVisualizationAudio(context, input, (samples) => {
+          rendererRef.current?.submitAudio(samples, "microphone");
+        });
+        await tap.ready;
+        await context.resume();
+      } catch (error) {
+        tap?.dispose();
+        stream?.getTracks().forEach((track) => track.stop());
+        if (context && context.state !== "closed") void context.close();
+        if (active) setError(`Microphone visualization: ${String(error)}`);
+      }
+    })();
+    return () => {
+      active = false;
+      tap?.dispose();
+      stream?.getTracks().forEach((track) => track.stop());
+      if (context && context.state !== "closed") void context.close();
+    };
+  }, [source, visualizingAudio]);
 
   useEffect(() => {
     if (!source) return;
@@ -65,6 +101,7 @@ function App() {
     };
     const draw = ({ pixels, width, height }) => {
       if (!active) return;
+      delete output.current.dataset.visualization;
       output.current.innerHTML = ansi.toHtml(renderer.render(pixels, width, height));
       output.current.dataset.codec = codec;
     };
@@ -76,6 +113,7 @@ function App() {
         return;
       }
       renderer = created;
+      rendererRef.current = renderer;
       renderer.configure(settings);
       if (codec !== "raw") {
         decoder = new AnnexBVideoDecoder(draw, fail);
@@ -93,7 +131,12 @@ function App() {
           return;
         lastFrame = time - ((time - lastFrame) % (1000 / uiSettings.fps));
         try {
-          if (encoder) {
+          if (visualizingAudio) {
+            output.current.innerHTML = ansi.toHtml(
+              renderer.renderAudio(settings.width, settings.height, "microphone"),
+            );
+            output.current.dataset.visualization = uiSettings.waveform ? "waveform" : "fft";
+          } else if (encoder) {
             const frame = source.frame();
             try {
               encoder.encode(frame);
@@ -112,6 +155,7 @@ function App() {
       cancelAnimationFrame(handle);
       encoder?.destroy();
       decoder?.destroy();
+      if (rendererRef.current === renderer) rendererRef.current = null;
       renderer?.dispose();
     };
   }, [source, codec, uiSettings]);
@@ -119,6 +163,11 @@ function App() {
   async function takeSnapshot() {
     if (!source) return;
     try {
+      if (visualizingAudio) {
+        if (!rendererRef.current) throw new Error("Renderer is not ready");
+        setSnapshot(rendererRef.current.renderAudio(settings.width, settings.height, "microphone"));
+        return;
+      }
       const { pixels, width, height } = source.pixels();
       setSnapshot(await renderAscii(pixels, width, height, { init, options: settings }));
     } catch (error) {
@@ -136,7 +185,6 @@ function App() {
         config={uiSettings}
         mode={2}
         showFaceFollow={false}
-        showAudioAnimations={false}
         onChange={setUiSettings}
       />
       <button onClick={() => start({ kind: "camera" })}>Webcam</button>
@@ -154,6 +202,7 @@ function App() {
         />
       </label>
       <button onClick={stop}>Stop</button>
+      {visualizingAudio && <p>Audio visualizations use the microphone.</p>}
       <label>
         Codec
         <select value={codec} onChange={(event) => setCodec(event.target.value)}>
