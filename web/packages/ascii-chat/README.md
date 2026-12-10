@@ -257,3 +257,57 @@ the corresponding response helper and can be passed directly to route APIs.
 
 All helpers set `Content-Type: application/wasm`, `Content-Length`, immutable
 caching, and `Cross-Origin-Resource-Policy: cross-origin`.
+
+## Settings and crypto dialogs
+
+React consumers can import the ready-made dialogs from `ascii-chat/react` and their styles from `ascii-chat/modals.css`. The settings dialog is controlled: apply each `onChange` value to your renderer or session. Its default theme is green; use `theme="light"` or `theme="dark"` for yellow accents, or override the `--ascii-chat-*` CSS variables on the dialog.
+
+```tsx
+import { DEFAULT_CRYPTO_SETTINGS } from "ascii-chat/crypto";
+import {
+  AsciiChatCryptoModal,
+  AsciiChatSettingsModal,
+  type BinarySettingsConfig,
+} from "ascii-chat/react";
+import { useState } from "react";
+import "ascii-chat/modals.css";
+
+function Controls() {
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [cryptoOpen, setCryptoOpen] = useState(false);
+  const [settings, setSettings] = useState<BinarySettingsConfig>({
+    width: 80,
+    height: 24,
+    targetFps: 30,
+    colorMode: "none" as const,
+    colorFilter: "none" as const,
+    palette: "standard" as const,
+  });
+  const [crypto, setCrypto] = useState(DEFAULT_CRYPTO_SETTINGS);
+  return (
+    <>
+      <button onClick={() => setSettingsOpen(true)}>Settings</button>
+      <button onClick={() => setCryptoOpen(true)}>Crypto</button>
+      <AsciiChatSettingsModal
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        config={settings}
+        onChange={setSettings}
+        mode={2}
+        theme="light"
+      />
+      <AsciiChatCryptoModal
+        open={cryptoOpen}
+        onClose={() => setCryptoOpen(false)}
+        settings={crypto}
+        onSave={(next) => {
+          setCrypto(next);
+          setCryptoOpen(false);
+        }}
+      />
+    </>
+  );
+}
+```
+
+The [simple example](examples/simple/) applies settings to its renderer; the [crypto example](examples/crypto/) inspects a verification key selected in the crypto dialog.

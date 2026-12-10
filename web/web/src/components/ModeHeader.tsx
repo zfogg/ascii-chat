@@ -1,10 +1,9 @@
-import { GreenModal, GreenModalHeader } from "@ascii-chat/shared/components/Modal";
+import { AsciiChatSettingsModal } from "ascii-chat/react";
 import { type ReactNode, useEffect, useId } from "react";
 import { useUrlState } from "../hooks/useUrlState";
 import { AnimatedPanel, PanelChevron } from "./AnimatedPanel";
-import { DeviceSetupModal } from "./DeviceSetupModal";
+import { AsciiChatDeviceSetupModal } from "./AsciiChatDeviceSetupModal";
 import { PageControlBar, type PageControlBarProps } from "./PageControlBar";
-import "./SettingsModal.css";
 
 interface ModeHeaderProps {
   showSettings: boolean;
@@ -40,22 +39,13 @@ export function ModeHeader({
 
   return (
     <>
-      <DeviceSetupModal
+      <AsciiChatDeviceSetupModal
         open={deviceSetupOpen}
         onClose={() => changeDeviceSetupOpen(false)}
       />
-      <GreenModal open={showSettings} onClose={() => controlBar.onSettingsClick?.()} className="settings-modal">
-        <GreenModalHeader
-          title="Settings"
-          description="Adjust how ascii-chat renders and sends video."
-          onClose={() => controlBar.onSettingsClick?.()}
-        />
+      <AsciiChatSettingsModal open={showSettings} onClose={() => controlBar.onSettingsClick?.()}>
         {settingsPanel}
-        <footer className="settings-footer">
-          <span>Changes apply as you adjust them.</span>
-          <button type="button" onClick={() => controlBar.onSettingsClick?.()}>Done</button>
-        </footer>
-      </GreenModal>
+      </AsciiChatSettingsModal>
       {connectionPanel && (
         <section className="shrink-0 border-b border-terminal-8">
           <button

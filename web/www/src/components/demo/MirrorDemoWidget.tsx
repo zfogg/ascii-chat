@@ -1,5 +1,5 @@
 import { type AsciiRendererHandle, Heading } from "@ascii-chat/shared/components";
-import { DeviceSetupModal } from "@ascii-chat/shared/components/DeviceSetupModal";
+import { AsciiChatDeviceSetupModal } from "@ascii-chat/shared/components/AsciiChatDeviceSetupModal";
 import { acquireMediaStream } from "@ascii-chat/shared/devices/acquireMediaStream";
 import {
   applyAudioOutputDevice,
@@ -1049,7 +1049,7 @@ export default function MirrorDemoWidget({
           Device setup
         </button>
       </p>
-      <DeviceSetupModal
+      <AsciiChatDeviceSetupModal
         open={deviceSetupOpen}
         onClose={() => setDeviceSetupOpen(false)}
       />

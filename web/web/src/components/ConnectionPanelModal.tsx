@@ -1,7 +1,7 @@
 import { getConnectionSecurityLines } from "ascii-chat/network/connectionSecurity";
 import { ConnectionState } from "../wasm/client";
 import { LOCKED_SETTINGS_HELP } from "./lockedSettings";
-import { GreenModalHeader, Modal } from "./Modal";
+import { AsciiChatModalHeader, Modal } from "./Modal";
 import { Tooltip } from "./Tooltip";
 
 export interface ConnectionPanelModalProps {
@@ -61,7 +61,7 @@ export function ConnectionPanelModal({
       onClose={onClose}
       className="max-w-lg"
     >
-      <GreenModalHeader title="Connection" onClose={onClose} />
+      <AsciiChatModalHeader title="Connection" onClose={onClose} />
       <div className="p-6">
         {/* Status */}
         <div className="mb-4 p-3 bg-terminal-bg rounded border border-terminal-8">

@@ -59,9 +59,9 @@ import {
 } from "ascii-chat/wasm";
 import type { AsciiRendererHandle, BinarySettingsConfig } from "../components";
 import { AsciiCanvas, AsciiChatWebHead, BinarySettings, ModeHeader, PageLayout } from "../components";
+import { AsciiChatCryptoModal } from "../components/AsciiChatCryptoModal";
 import { HelpLabel } from "../components/HelpLabel";
 import { LOCKED_SETTINGS_HELP } from "../components/lockedSettings";
-import { SecuritySetupModal } from "../components/SecuritySetupModal";
 import { Tooltip } from "../components/Tooltip";
 import {
   applyMirrorWasmSettings,
@@ -1830,7 +1830,8 @@ export function ClientPage({
           )
           : undefined}
       />
-      <SecuritySetupModal
+      <AsciiChatCryptoModal
+        persistUrlState
         open={securityModalOpen}
         settings={cryptoSettings}
         requestedUnlockId={requestedUnlockId}

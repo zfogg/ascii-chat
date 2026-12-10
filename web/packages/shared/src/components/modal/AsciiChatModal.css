@@ -39,11 +39,11 @@
 }
 .green-modal {
   max-width: 820px;
-  color: #edf4ee;
+  color: var(--ascii-chat-text, #edf4ee);
   font-family: "Segoe UI", Inter, system-ui, sans-serif;
-  border: 1px solid #52635d;
+  border: 1px solid var(--ascii-chat-border, #52635d);
   border-radius: 8px;
-  background: #17201e;
+  background: var(--ascii-chat-bg, #17201e);
   box-shadow: 0 28px 100px #000a;
 }
 .green-modal button,
@@ -65,16 +65,16 @@
   height: 16px;
   align-items: center;
   justify-content: center;
-  border: 1px solid #52635d;
+  border: 1px solid var(--ascii-chat-border, #52635d);
   border-radius: 50%;
   background: transparent;
-  color: #a5b7ad;
+  color: var(--ascii-chat-muted, #a5b7ad);
   font-size: 10px !important;
   line-height: 1;
 }
 .green-help:hover {
-  color: #b6f36b;
-  border-color: #b6f36b;
+  color: var(--ascii-chat-accent, #b6f36b);
+  border-color: var(--ascii-chat-accent, #b6f36b);
 }
 .green-secondary {
   min-height: 37px;
@@ -94,7 +94,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 23px 26px 18px;
-  border-bottom: 1px solid #344340;
+  border-bottom: 1px solid var(--ascii-chat-border, #344340);
 }
 .green-modal-head h2 {
   margin: 0;
@@ -104,7 +104,7 @@
 }
 .green-modal-head p {
   margin: 7px 0 0;
-  color: #a5b7ad;
+  color: var(--ascii-chat-muted, #a5b7ad);
   font-size: 13px;
 }
 .green-modal-close {
@@ -112,13 +112,13 @@
   border-radius: 4px;
   padding: 4px 8px;
   background: transparent;
-  color: #a8b7b0;
+  color: var(--ascii-chat-muted, #a8b7b0);
   font-size: 22px !important;
   line-height: 1;
 }
 .green-modal-close:hover {
   background: #ffffff12;
-  color: white;
+  color: var(--ascii-chat-text, white);
 }
 .green-switch {
   position: relative;
@@ -146,8 +146,8 @@
     background 0.15s;
 }
 .green-switch[aria-checked="true"] {
-  border-color: #a9db70;
-  background: #5d813c;
+  border-color: var(--ascii-chat-accent, #a9db70);
+  background: var(--ascii-chat-accent, #5d813c);
 }
 .green-switch[aria-checked="true"]::after {
   transform: translateX(18px);
@@ -169,4 +169,20 @@
     padding-right: 17px;
     padding-left: 17px;
   }
+}
+
+.ascii-chat-modal-tooltip {
+  position: fixed;
+  z-index: 110;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border: 1px solid #52635d;
+  border-radius: 4px;
+  background: #25312b;
+  padding: 8px;
+  color: #edf4ee;
+  font:
+    400 12px/1.4 system-ui,
+    sans-serif;
+  box-shadow: 0 8px 24px #0006;
 }

@@ -1,9 +1,9 @@
 export { AsciiRenderer as AsciiCanvas } from "ascii-chat/react";
 export type { AsciiRendererHandle, AsciiRendererProps } from "ascii-chat/react";
+export { AsciiChatDeviceSetupModal } from "./AsciiChatDeviceSetupModal";
 export { AsciiChatWebHead } from "./AsciiChatWebHead";
 export { ConnectionPanelModal } from "./ConnectionPanelModal";
 export type { ConnectionPanelModalProps } from "./ConnectionPanelModal";
-export { DeviceSetupModal } from "./DeviceSetupModal";
 export { DisconnectedOverlay } from "./DisconnectedOverlay";
 export { Footer } from "./Footer";
 export { Header } from "./Header";

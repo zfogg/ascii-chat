@@ -1,7 +1,7 @@
 import { useId } from "react";
-import { Tooltip } from "./Tooltip";
+import { Tooltip } from "./AsciiChatModalTooltip";
 
-export function GreenHelp({ label, text }: { label: string; text: string }) {
+export function AsciiChatModalHelp({ label, text }: { label: string; text: string }) {
   const id = useId();
   return (
     <Tooltip text={text} id={id} inline showOnFocus className="inline-flex shrink-0">

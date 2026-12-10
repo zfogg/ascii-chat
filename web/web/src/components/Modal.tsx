@@ -1,1 +1,6 @@
-export { GreenModal as Modal, GreenModalHeader, GreenSwitch, ModalTitle } from "@ascii-chat/shared/components/Modal";
+export {
+  AsciiChatModal as Modal,
+  AsciiChatModalHeader,
+  AsciiChatModalSwitch,
+  AsciiChatModalTitle,
+} from "@ascii-chat/shared/components/modal/AsciiChatModal";

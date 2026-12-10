@@ -1,4 +1,15 @@
-import { CanvasRenderer, ColorMode, renderAscii, RenderMode, TextRenderer } from "ascii-chat";
+import {
+  CanvasRenderer,
+  colorFilterValues,
+  colorModeValues,
+  defaultBrowserSettings,
+  paletteTypes,
+  renderAscii,
+  RenderMode,
+  TextRenderer,
+} from "ascii-chat";
+import { AsciiChatSettingsModal } from "ascii-chat/react";
+import "ascii-chat/modals.css";
 import rendererUrl from "ascii-chat/renderer.js?url";
 import rendererWasm from "ascii-chat/renderer.wasm?url";
 import { AnnexBVideoDecoder, useVideoCodecs, useVideoSource, VideoUploadEncoder } from "ascii-chat/video";
@@ -14,6 +25,16 @@ const init = {
 
 function App() {
   const { source, start, stop, error: captureError } = useVideoSource();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [uiSettings, setUiSettings] = useState({
+    width: 64,
+    height: 24,
+    targetFps: 30,
+    colorMode: "none",
+    colorFilter: "none",
+    palette: "standard",
+    renderer: "glyph",
+  });
   const [codec, setCodec] = useState("raw");
   const [rendererType, setRendererType] = useState(TextRenderer.Glyph);
   const [mode, setMode] = useState(RenderMode.Foreground);
@@ -21,7 +42,25 @@ function App() {
   const [snapshot, setSnapshot] = useState("");
   const output = useRef(null);
   const capabilities = useVideoCodecs(source?.video.videoWidth, source?.video.videoHeight, 30);
-  const settings = { width: 64, height: 24, renderer: rendererType, render_mode: mode, color_mode: ColorMode.None };
+  const settings = {
+    width: uiSettings.width,
+    height: uiSettings.height,
+    fps: uiSettings.targetFps,
+    renderer: rendererType,
+    render_mode: mode,
+    color_mode: colorModeValues[uiSettings.colorMode],
+    color_filter: colorFilterValues[uiSettings.colorFilter],
+    palette_type: paletteTypes[uiSettings.palette],
+    palette_custom: uiSettings.paletteChars ?? defaultBrowserSettings.paletteChars,
+    palette_explicit: uiSettings.paletteExplicit ?? false,
+    stabilize: uiSettings.stabilize ?? false,
+    flip_x: uiSettings.flipX ?? false,
+    flip_y: uiSettings.flipY ?? false,
+    matrix_rain: Boolean(uiSettings.animationEnabled && uiSettings.animation === "matrix"),
+    waveform: Boolean(uiSettings.animationEnabled && uiSettings.animation === "waveform"),
+    fft: Boolean(uiSettings.animationEnabled && uiSettings.animation === "fft"),
+    zalgo: uiSettings.zalgo ?? 0,
+  };
 
   useEffect(() => {
     if (!source) return;
@@ -43,13 +82,7 @@ function App() {
         return;
       }
       renderer = created;
-      renderer.configure({
-        width: 64,
-        height: 24,
-        renderer: rendererType,
-        render_mode: mode,
-        color_mode: ColorMode.None,
-      });
+      renderer.configure(settings);
       if (codec !== "raw") {
         decoder = new AnnexBVideoDecoder(draw, fail);
         encoder = new VideoUploadEncoder((chunk) => decoder.decode(codec, chunk), codec);
@@ -80,7 +113,7 @@ function App() {
       decoder?.destroy();
       renderer?.dispose();
     };
-  }, [source, codec, rendererType, mode]);
+  }, [source, codec, rendererType, mode, uiSettings]);
 
   async function takeSnapshot() {
     if (!source) return;
@@ -95,6 +128,17 @@ function App() {
   return (
     <main>
       <h1>ascii-chat media example</h1>
+      <button onClick={() => setSettingsOpen(true)}>Settings</button>
+      <AsciiChatSettingsModal
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        config={uiSettings}
+        mode={2}
+        onChange={(next) => {
+          setUiSettings(next);
+          setRendererType(next.renderer === "glyph" ? TextRenderer.Glyph : TextRenderer.Luminance);
+        }}
+      />
       <button onClick={() => start({ kind: "camera" })}>Webcam</button>
       <button onClick={() => start({ kind: "screen" })}>Screen</button>
       <label>
@@ -132,7 +176,17 @@ function App() {
       </p>
       <label>
         Renderer{" "}
-        <select value={rendererType} onChange={(e) => setRendererType(Number(e.target.value))}>
+        <select
+          value={rendererType}
+          onChange={(e) => {
+            const value = Number(e.target.value);
+            setRendererType(value);
+            setUiSettings((current) => ({
+              ...current,
+              renderer: value === TextRenderer.Glyph ? "glyph" : "luminance",
+            }));
+          }}
+        >
           <option value={TextRenderer.Glyph}>Glyph</option>
           <option value={TextRenderer.Luminance}>Luminance</option>
         </select>

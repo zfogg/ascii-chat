@@ -22,9 +22,9 @@ import {
 import { getMicrophoneLayout, saveMicrophoneLayout } from "../devices/microphoneLayout";
 import { playMedia } from "../devices/playMedia";
 import { type CameraExposurePreference, useCameraExposure } from "../hooks/useCameraExposure";
-import { GreenHelp } from "./GreenHelp";
-import { GreenModal, GreenModalHeader, GreenSwitch } from "./Modal";
-import "./DeviceSetupModal.css";
+import { AsciiChatModal, AsciiChatModalHeader, AsciiChatModalSwitch } from "./modal/AsciiChatModal";
+import { AsciiChatModalHelp } from "./modal/AsciiChatModalHelp";
+import "./AsciiChatDeviceSetupModal.css";
 
 export type VideoEncoding = "auto" | "hevc" | "h264" | "raw";
 const VIDEO_ENCODING_LABELS = {
@@ -32,7 +32,7 @@ const VIDEO_ENCODING_LABELS = {
   h264: "H.264",
   raw: "Raw pixels",
 };
-export interface DeviceSetupModalProps {
+export interface AsciiChatDeviceSetupModalProps {
   preferences?: MediaDevicePreferences;
   onPreferencesChange?: Dispatch<SetStateAction<MediaDevicePreferences>>;
   readPreferences?: () => MediaDevicePreferences;
@@ -145,14 +145,14 @@ function DeviceField(
     <div className="device-control">
       <div className="device-caption">
         <label htmlFor={id}>{label}</label>
-        <GreenHelp label={label} text={help} />
+        <AsciiChatModalHelp label={label} text={help} />
       </div>
       {cloneElement(children, { id })}
     </div>
   );
 }
 
-export function DeviceSetupModal({
+export function AsciiChatDeviceSetupModal({
   open,
   onClose,
   preferences: controlledPreferences,
@@ -163,7 +163,7 @@ export function DeviceSetupModal({
   onCameraChange,
   exposurePreference,
   videoEncodings,
-}: DeviceSetupModalProps) {
+}: AsciiChatDeviceSetupModalProps) {
   const [encodingDraft, setEncodingDraft] = useState<VideoEncoding | null>(
     null,
   );
@@ -663,12 +663,12 @@ export function DeviceSetupModal({
   };
 
   return (
-    <GreenModal
+    <AsciiChatModal
       open={open}
       onClose={onClose}
       className="device-setup-modal"
     >
-      <GreenModalHeader
+      <AsciiChatModalHeader
         title="Device setup"
         description="Choose your camera and microphone, then check your levels."
         onClose={onClose}
@@ -838,12 +838,12 @@ export function DeviceSetupModal({
               <div className="mt-3 flex items-center justify-between gap-2 text-sm">
                 <div className="device-caption">
                   <span>Fast camera exposure</span>
-                  <GreenHelp
+                  <AsciiChatModalHelp
                     label="Fast camera exposure"
                     text="Shorten camera exposure for timing tests. This can darken the image."
                   />
                 </div>
-                <GreenSwitch
+                <AsciiChatModalSwitch
                   label="Fast camera exposure"
                   checked={exposure.enabled}
                   disabled={!exposureSupported}
@@ -1091,6 +1091,6 @@ export function DeviceSetupModal({
           Done
         </button>
       </footer>
-    </GreenModal>
+    </AsciiChatModal>
   );
 }

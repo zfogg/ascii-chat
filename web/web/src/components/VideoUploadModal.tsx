@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { MAX_MEDIA_FILE_SIZE } from "../utils/mediaUpload";
-import { GreenModalHeader, Modal } from "./Modal";
+import { AsciiChatModalHeader, Modal } from "./Modal";
 
 interface VideoUploadModalProps {
   isOpen: boolean;
@@ -78,7 +78,7 @@ export function VideoUploadModal({
       onClose={onClose}
       className="max-w-md"
     >
-      <GreenModalHeader title="Upload file" onClose={onClose} />
+      <AsciiChatModalHeader title="Upload file" onClose={onClose} />
       <div className="p-6">
         <div
           {...getRootProps()}

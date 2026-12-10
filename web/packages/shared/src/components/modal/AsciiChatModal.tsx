@@ -1,8 +1,8 @@
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from "@headlessui/react";
 import type { ReactNode } from "react";
-import "./Modal.css";
+import "./AsciiChatModal.css";
 
-export { DialogTitle as ModalTitle } from "@headlessui/react";
+export { DialogTitle as AsciiChatModalTitle } from "@headlessui/react";
 
 interface ModalProps {
   open: boolean;
@@ -13,7 +13,7 @@ interface ModalProps {
   rootClassName?: string;
 }
 
-export function Modal({
+export function AsciiChatModalBase({
   open,
   onClose,
   children,
@@ -35,9 +35,9 @@ export function Modal({
   );
 }
 
-export function GreenModal({ className = "", backdropClassName = "", ...props }: ModalProps) {
+export function AsciiChatModal({ className = "", backdropClassName = "", ...props }: ModalProps) {
   return (
-    <Modal
+    <AsciiChatModalBase
       {...props}
       className={`green-modal ${className}`}
       backdropClassName={`green-modal-backdrop ${backdropClassName}`}
@@ -45,7 +45,7 @@ export function GreenModal({ className = "", backdropClassName = "", ...props }:
   );
 }
 
-export function GreenModalHeader({
+export function AsciiChatModalHeader({
   title,
   description,
   onClose,
@@ -74,7 +74,7 @@ export function GreenModalHeader({
   );
 }
 
-export function GreenSwitch({
+export function AsciiChatModalSwitch({
   checked,
   onChange,
   disabled,

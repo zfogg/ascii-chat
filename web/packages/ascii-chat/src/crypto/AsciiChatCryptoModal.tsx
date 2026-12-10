@@ -1,27 +1,27 @@
+import {
+  AsciiChatModal as Modal,
+  AsciiChatModalHeader,
+  AsciiChatModalSwitch,
+} from "@ascii-chat/shared/components/modal/AsciiChatModal";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { useUrlState } from "../hooks/useUrlState";
-import { useKeyDetails } from "../utils/useKeyDetails";
-import { GreenModalHeader, GreenSwitch, Modal } from "./Modal";
-import "./SecuritySetupModal.css";
-import type {
-  CryptoSettings,
-  StoredIdentityKey,
-  StoredVerificationKey,
-  VerificationKeyTarget,
-} from "../utils/cryptoSettings";
-import { MAX_CRYPTO_KEYS, readCryptoUrl, writeCryptoUrl } from "../utils/cryptoSettings";
+import { useUrlState } from "../util/useUrlState.js";
+import { useKeyDetails } from "./useKeyDetails.js";
+import "./AsciiChatCryptoModal.css";
 import {
   BrowserKeyLockedError,
   forgetUnlockedBrowserKey,
   readCryptoKeyFile,
   validateSshPrivateKey,
   validateSshPublicKey,
-} from "../wasm/client";
+} from "./index.js";
+import type { CryptoSettings, StoredIdentityKey, StoredVerificationKey, VerificationKeyTarget } from "./settings.js";
+import { MAX_CRYPTO_KEYS, readCryptoUrl, writeCryptoUrl } from "./settings.js";
 
-interface Props {
+export interface AsciiChatCryptoModalProps {
   open: boolean;
   settings: CryptoSettings;
   requestedUnlockId?: string | null;
+  persistUrlState?: boolean;
   onClose: () => void;
   onSave: (settings: CryptoSettings) => void;
 }
@@ -50,15 +50,17 @@ function newId(): string {
   return globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`;
 }
 
-export function SecuritySetupModal({ open, settings, requestedUnlockId = null, onClose, onSave }: Props) {
-  const [draft, setDraft] = useState(() => readCryptoUrl(settings));
-  const [privateName, setPrivateName] = useUrlState("privateName", "");
+export function AsciiChatCryptoModal(
+  { open, settings, requestedUnlockId = null, persistUrlState = false, onClose, onSave }: AsciiChatCryptoModalProps,
+) {
+  const [draft, setDraft] = useState(() => persistUrlState ? readCryptoUrl(settings) : settings);
+  const [privateName, setPrivateName] = useUrlState("privateName", "", false, undefined, persistUrlState);
   const [privateContents, setPrivateContents] = useState(
-    () => sessionStorage.getItem("ascii-chat.crypto-private-entry") || "",
+    () => persistUrlState ? sessionStorage.getItem("ascii-chat.crypto-private-entry") || "" : "",
   );
   useEffect(() => {
-    sessionStorage.setItem("ascii-chat.crypto-private-entry", privateContents);
-  }, [privateContents]);
+    if (persistUrlState) sessionStorage.setItem("ascii-chat.crypto-private-entry", privateContents);
+  }, [privateContents, persistUrlState]);
   const [privateError, setPrivateError] = useState("");
   const [privateProtected, setPrivateProtected] = useState(false);
   const [privatePassphrase, setPrivatePassphrase] = useState("");
@@ -69,24 +71,39 @@ export function SecuritySetupModal({ open, settings, requestedUnlockId = null, o
   const [verificationName, setVerificationName] = useUrlState(
     "verificationName",
     "",
+    false,
+    undefined,
+    persistUrlState,
   );
   const [verificationContents, setVerificationContents] = useUrlState(
     "verificationContents",
     "",
+    false,
+    undefined,
+    persistUrlState,
   );
   const [verificationTarget, setVerificationTarget] = useUrlState<VerificationKeyTarget>(
     "verificationTarget",
     "client-server",
+    false,
+    undefined,
+    persistUrlState,
   );
   const [verificationError, setVerificationError] = useState("");
   const keyDetails = useKeyDetails(draft, open, true);
   const [privateEntryOpen, setPrivateEntryOpen] = useUrlState(
     "privateEntryOpen",
     false,
+    false,
+    undefined,
+    persistUrlState,
   );
   const [verificationEntryOpen, setVerificationEntryOpen] = useUrlState(
     "verificationEntryOpen",
     false,
+    false,
+    undefined,
+    persistUrlState,
   );
   const [addingPrivateKey, setAddingPrivateKey] = useState(false);
   const [addingVerificationKey, setAddingVerificationKey] = useState(false);
@@ -94,18 +111,18 @@ export function SecuritySetupModal({ open, settings, requestedUnlockId = null, o
   const [previousInputs, setPreviousInputs] = useState({ open, settings });
   if (previousInputs.open !== open || previousInputs.settings !== settings) {
     setPreviousInputs({ open, settings });
-    if (open) setDraft(readCryptoUrl(settings));
+    if (open) setDraft(persistUrlState ? readCryptoUrl(settings) : settings);
     setPrivatePassphrase("");
     setUnlockId(open ? requestedUnlockId : null);
     setUnlockError("");
   }
 
   useEffect(() => {
-    if (open) {
+    if (open && persistUrlState) {
       writeCryptoUrl(draft);
       sessionStorage.setItem("ascii-chat.crypto-draft", JSON.stringify(draft));
     }
-  }, [open, draft]);
+  }, [open, draft, persistUrlState]);
   useEffect(() => {
     if (open && unlockId) unlockInput.current?.focus();
   }, [open, unlockId]);
@@ -370,7 +387,7 @@ export function SecuritySetupModal({ open, settings, requestedUnlockId = null, o
       onClose={close}
       className="crypto-modal"
     >
-      <GreenModalHeader
+      <AsciiChatModalHeader
         title="Crypto"
         description="Set up ascii-chat encryption, authentication, and server verification."
         onClose={close}
@@ -430,7 +447,7 @@ export function SecuritySetupModal({ open, settings, requestedUnlockId = null, o
                   Prove identity with a password, an identity key, or both when requested.
                 </small>
               </div>
-              <GreenSwitch
+              <AsciiChatModalSwitch
                 checked={draft.authenticationEnabled}
                 label="Require authentication"
                 onChange={() =>
@@ -819,7 +836,7 @@ export function SecuritySetupModal({ open, settings, requestedUnlockId = null, o
                   Allow connecting without a matching trusted server key. This can expose you to impersonation.
                 </small>
               </div>
-              <GreenSwitch
+              <AsciiChatModalSwitch
                 checked={draft.skipServerVerification}
                 label="Skip server identity verification"
                 onChange={() =>

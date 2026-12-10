@@ -1,4 +1,4 @@
-import { GreenModal as Modal, GreenModalHeader } from "@ascii-chat/shared/components/Modal";
+import { AsciiChatModal as Modal, AsciiChatModalHeader } from "@ascii-chat/shared/components/modal/AsciiChatModal";
 import { useUrlState } from "../hooks/useUrlState";
 import "./ModeInstructions.css";
 
@@ -50,7 +50,7 @@ export function ModeInstructions({ mode }: { mode: InstructionMode }) {
         onClose={() => setOpen(false)}
         className="max-w-lg"
       >
-        <GreenModalHeader title={title} onClose={() => setOpen(false)} />
+        <AsciiChatModalHeader title={title} onClose={() => setOpen(false)} />
         <ol className="m-6 list-decimal space-y-3 pl-5">
           {steps.map((step) => <li key={step}>{step}</li>)}
         </ol>

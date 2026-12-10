@@ -106,3 +106,32 @@ test("settings labels fit on a narrow screen", async ({ page }) => {
   );
   expect(badDeviceLabels).toEqual([]);
 });
+
+for (const theme of ["light", "dark"] as const) {
+  test(`package settings ${theme} theme applies yellow accents and remains interactive`, async ({ page }) => {
+    await page.goto(`/tests/e2e/modal-harness.html?modal=settings-${theme}`);
+    await page.getByRole("button", { name: "Open modal" }).click();
+    const dialog = page.getByRole("dialog", { name: "Settings" });
+    await expect(dialog).toBeVisible();
+    const panel = dialog.locator(".settings-modal");
+    await expect(panel).toHaveCSS("background-color", theme === "light" ? "rgb(255, 255, 255)" : "rgb(9, 9, 9)");
+    expect(await panel.evaluate((node) => getComputedStyle(node).getPropertyValue("--ascii-chat-accent").trim()))
+      .toBe(theme === "light" ? "#a57800" : "#f5cb36");
+    const toggle = dialog.getByRole("switch", { name: "Reduce flicker" });
+    const checked = await toggle.getAttribute("aria-checked");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-checked", checked === "true" ? "false" : "true");
+  });
+}
+
+test("package crypto modal leaves URL and storage to its consumer by default", async ({ page }) => {
+  await page.goto("/tests/e2e/modal-harness.html?modal=crypto");
+  const initialUrl = page.url();
+  await page.getByRole("button", { name: "Open modal" }).click();
+  const dialog = page.getByRole("dialog", { name: "Crypto" });
+  await expect(dialog).toBeVisible();
+  const toggle = dialog.getByRole("switch").first();
+  await toggle.click();
+  expect(page.url()).toBe(initialUrl);
+  expect(await page.evaluate(() => sessionStorage.getItem("ascii-chat.crypto-draft"))).toBeNull();
+});

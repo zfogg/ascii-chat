@@ -1,4 +1,4 @@
-import { DeviceSetupModal as SharedDeviceSetupModal } from "@ascii-chat/shared/components/DeviceSetupModal";
+import { AsciiChatDeviceSetupModal as SharedAsciiChatDeviceSetupModal } from "@ascii-chat/shared/components/AsciiChatDeviceSetupModal";
 import { useCallback, useRef } from "react";
 import { cameraExposurePreference } from "../hooks/useCameraExposure";
 import { useUrlState } from "../hooks/useUrlState";
@@ -14,7 +14,7 @@ function clearCameraIndex() {
   url.searchParams.delete("videoDeviceIndex");
   window.history.replaceState(window.history.state, "", url);
 }
-export function DeviceSetupModal({
+export function AsciiChatDeviceSetupModal({
   open,
   onClose,
 }: {
@@ -43,7 +43,7 @@ export function DeviceSetupModal({
   );
   const videoEncodings = useVideoEncodings();
   return (
-    <SharedDeviceSetupModal
+    <SharedAsciiChatDeviceSetupModal
       open={open}
       onClose={onClose}
       preferences={preferences}

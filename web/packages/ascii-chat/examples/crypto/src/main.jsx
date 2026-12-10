@@ -1,4 +1,6 @@
 import { configureCryptoWasm, readCryptoKeyFile, useKeyDetails } from "ascii-chat/crypto";
+import { AsciiChatCryptoModal } from "ascii-chat/react";
+import "ascii-chat/modals.css";
 import moduleUrl from "ascii-chat/crypto.js?url";
 import wasmUrl from "ascii-chat/crypto.wasm?url";
 import React, { useMemo, useState } from "react";
@@ -12,6 +14,17 @@ configureCryptoWasm({
 const sample = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMZfWgP4Ej4hd1BWKsopS/M0ubqx8NQO8uoiZ9mPrkad ascii-chat-e2e-server";
 
 function Inspector() {
+  const [modalOpen, setModalOpen] = useState(false);
+  const [cryptoSettings, setCryptoSettings] = useState({
+    customEncryption: null,
+    authenticationEnabled: true,
+    skipServerVerification: false,
+    password: "",
+    privateKeys: [],
+    activePrivateKeyId: null,
+    verificationKeys: [],
+    activeVerificationKeyIds: {},
+  });
   const [text, setText] = useState(sample);
   const [submission, setSubmission] = useState(null);
   const [fileError, setFileError] = useState("");
@@ -36,6 +49,21 @@ function Inspector() {
   return (
     <>
       <h1>Inspect public keys</h1>
+      <button onClick={() => setModalOpen(true)}>Crypto settings</button>
+      <AsciiChatCryptoModal
+        open={modalOpen}
+        settings={cryptoSettings}
+        onClose={() => setModalOpen(false)}
+        onSave={(next) => {
+          setCryptoSettings(next);
+          const id = next.activeVerificationKeyIds["client-server"];
+          const selected = next.verificationKeys.find((key) => key.id === id);
+          if (selected) {
+            setSubmission({ id: selected.id, contents: selected.contents });
+          }
+          setModalOpen(false);
+        }}
+      />
       <p>Read the fingerprint of an OpenSSH or OpenPGP Ed25519 public key in your browser.</p>
       <label htmlFor="key">Public key</label>
       <textarea id="key" rows={5} value={text} onChange={(event) => setText(event.target.value)} />

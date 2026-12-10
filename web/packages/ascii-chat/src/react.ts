@@ -12,3 +12,16 @@ export type {
 } from "./react-renderer/types.js";
 export { useAsciiRendererHandle } from "./react-renderer/useAsciiRendererHandle.js";
 export { useInitAsciiRenderer } from "./react-renderer/useInitAsciiRenderer.js";
+
+export { AsciiChatCryptoModal } from "./crypto/AsciiChatCryptoModal.js";
+export type { AsciiChatCryptoModalProps } from "./crypto/AsciiChatCryptoModal.js";
+export { AsciiChatSettingsModal } from "./settings/AsciiChatSettingsModal.js";
+export type { AsciiChatSettingsModalProps } from "./settings/AsciiChatSettingsModal.js";
+export { AsciiChatSettingsModalFields } from "./settings/AsciiChatSettingsModalFields.js";
+export type {
+  AsciiChatSettingsModalFieldsProps,
+  BinarySettingsConfig,
+  ColorFilter,
+  ColorMode,
+  Palette,
+} from "./settings/AsciiChatSettingsModalFields.js";
