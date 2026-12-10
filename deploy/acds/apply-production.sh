@@ -43,7 +43,15 @@ done
 ipv4=$(ip -4 route get 1.1.1.1 | awk 'NR == 1 {for (i=1; i<NF; ++i) if ($i == "src") print $(i+1)}')
 ipv6=$(ip -6 -o addr show scope global | awk '$4 ~ /^[23]/ {sub(/\/.*/, "", $4); print $4; exit}')
 test -n "$ipv4" && test -n "$ipv6" || { echo 'Could not identify the public addresses' >&2; exit 1; }
+image=${ACDS_IMAGE:-}
+if [[ -z $image && -f .env ]]; then
+  image=$(sed -n 's/^ACDS_IMAGE=//p' .env | tail -n 1)
+fi
 printf 'ACDS_PUBLIC_IPV4=%s\nACDS_PUBLIC_IPV6=%s\n' "$ipv4" "$ipv6" > .env
+if [[ -n $image ]]; then
+  printf 'ACDS_IMAGE=%s\n' "$image" >> .env
+  export ACDS_IMAGE=$image
+fi
 
 secret_line() {
   local value
