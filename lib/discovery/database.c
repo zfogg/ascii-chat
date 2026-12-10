@@ -993,25 +993,25 @@ static void database_session_join_response(session_entry_t *session,
   bool reveal_ip = session->has_password || session->expose_ip_publicly;
   log_debug("reveal_ip=%d", reveal_ip);
 
+  // Relay credentials are independent of whether the host reveals its IP.
+  if (session->session_type == SESSION_TYPE_WEBRTC &&
+      config->turn_secret[0] != '\0') {
+    turn_credentials_t turn_creds;
+    asciichat_error_t turn_result = turn_generate_credentials(
+        session_string, config->turn_secret, 86400, &turn_creds);
+    if (turn_result == ASCIICHAT_OK) {
+      SAFE_STRNCPY(resp->turn_username, turn_creds.username,
+                   sizeof(resp->turn_username));
+      SAFE_STRNCPY(resp->turn_password, turn_creds.password,
+                   sizeof(resp->turn_password));
+      log_debug("Generated TURN credentials for session %s", session_string);
+    }
+  }
+
   if (reveal_ip) {
     SAFE_STRNCPY(resp->server_address, session->server_address,
                  sizeof(resp->server_address));
     resp->server_port = session->server_port;
-    // Generate TURN credentials for WebRTC sessions
-    if (session->session_type == SESSION_TYPE_WEBRTC &&
-        config->turn_secret[0] != '\0') {
-      turn_credentials_t turn_creds;
-      asciichat_error_t turn_result = turn_generate_credentials(
-          session_string, config->turn_secret, 86400, &turn_creds);
-      if (turn_result == ASCIICHAT_OK) {
-        SAFE_STRNCPY(resp->turn_username, turn_creds.username,
-                     sizeof(resp->turn_username));
-        SAFE_STRNCPY(resp->turn_password, turn_creds.password,
-                     sizeof(resp->turn_password));
-        log_debug("Generated TURN credentials for session %s", session_string);
-      }
-    }
-
     log_info("Participant joined session %s (participants=%d/%d, server=%s:%d, "
              "type=%s)",
              session_string, session->current_participants + 1,

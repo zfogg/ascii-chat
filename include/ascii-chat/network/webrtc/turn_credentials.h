@@ -12,7 +12,7 @@
  * RFC 5389 (STUN) and RFC 5766 (TURN).
  *
  * Credential format:
- * - Username: "{timestamp}:{session_id}"
+ * - Username: "{timestamp}:{keyed session digest}"
  * - Password: base64(HMAC-SHA1(secret, username))
  *
  * The timestamp provides time-limited credentials that expire after a
@@ -44,7 +44,7 @@ typedef struct {
   char username
       [NETWORK_WEBRTC_TURN_CREDENTIALS_USERNAME_BUFFER_SIZE]; /**<
                                                                  Format:
-                                                                 "timestamp:session_id"
+                                                                 "timestamp:session digest"
                                                                */
   char password
       [NETWORK_WEBRTC_TURN_CREDENTIALS_PASSWORD_BUFFER_SIZE]; /**<

@@ -412,7 +412,7 @@ extern "C" {
 #define OPT_STUN_SERVER_PORT_FALLBACK 19302
 
 /** @brief TURN server hostname only */
-#define OPT_TURN_SERVER_HOST "turn.ascii-chat.com"
+#define OPT_TURN_SERVER_HOST "discovery.ascii-chat.com"
 
 /** @brief TURN server port */
 #define OPT_TURN_SERVER_PORT TURN_DEFAULT_PORT

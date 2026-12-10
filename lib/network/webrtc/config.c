@@ -16,12 +16,8 @@
 #include <options/options.h>
 #include <string.h>
 
-asciichat_error_t
-webrtc_turn_servers_parse(const char *csv_urls, const char *username,
-                          const char *credential, turn_server_t *servers,
-                          size_t capacity, size_t *count_out) {
-  if (!csv_urls || !username || !credential || !servers || !count_out ||
-      capacity == 0)
+asciichat_error_t webrtc_turn_servers_parse(const char *csv_urls, const char *username, const char *credential, turn_server_t *servers, size_t capacity, size_t *count_out) {
+  if (!csv_urls || !username || !credential || !servers || !count_out || capacity == 0)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid TURN server configuration");
 
   *count_out = 0;
@@ -44,9 +40,20 @@ webrtc_turn_servers_parse(const char *csv_urls, const char *username,
       turn_server_t *server = &servers[*count_out];
       server->url_len = (uint8_t)len;
       SAFE_STRNCPY(server->url, token, sizeof(server->url));
-      SAFE_STRNCPY(server->username, username, sizeof(server->username));
+      /* The full credentials are supplied separately to the peer manager.
+       * Keep these fixed-width wire fields terminated even when they cannot
+       * hold that full username (for example, a TURN REST username). */
+      size_t username_len = strlen(username);
+      if (username_len >= sizeof(server->username))
+        username_len = sizeof(server->username) - 1;
+      memcpy(server->username, username, username_len);
+      server->username[username_len] = '\0';
       server->username_len = (uint8_t)strlen(server->username);
-      SAFE_STRNCPY(server->credential, credential, sizeof(server->credential));
+      size_t credential_len = strlen(credential);
+      if (credential_len >= sizeof(server->credential))
+        credential_len = sizeof(server->credential) - 1;
+      memcpy(server->credential, credential, credential_len);
+      server->credential[credential_len] = '\0';
       server->credential_len = (uint8_t)strlen(server->credential);
       (*count_out)++;
     }
