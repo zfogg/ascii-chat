@@ -40,7 +40,7 @@ crypto_discovery_lookup(acds_client_t *client, const char *name,
 static asciichat_error_t
 crypto_discovery_verify(const char *host, const char *path, uint8_t key[32]) {
   REQUIRE(strcmp((host), ("127.0.0.2")) == 0);
-  REQUIRE(strcmp((path), ("fixture-discovery-key")) == 0);
+  REQUIRE(path == NULL || strcmp(path, "fixture-discovery-key") == 0);
   ++startup_verifications;
   memset(key, 0x42, 32);
   return startup_key_fails ? ERROR_CRYPTO_AUTH : ASCIICHAT_OK;
@@ -105,6 +105,7 @@ static void startup_security(bool verify_key) {
                sizeof(v->session_string));
   SAFE_STRNCPY(v->discovery_server, "127.0.0.2", sizeof(v->discovery_server));
   v->discovery_port = 27002;
+  v->discovery_insecure = !verify_key;
   if (verify_key)
     SAFE_STRNCPY(v->discovery_service_key, "fixture-discovery-key",
                  sizeof(v->discovery_service_key));
@@ -140,12 +141,29 @@ void client_crypto_test_discovery_identity_is_verified_and_bound_to_the_expected
   REQUIRE(strcmp((startup_observed.server_address), ("127.0.0.2")) == 0);
   REQUIRE((startup_observed.server_port) == (27002));
   REQUIRE((startup_observed.timeout_ms) == (5000));
+  REQUIRE(startup_observed.expected_server_key_set);
+  REQUIRE(startup_observed.expected_server_key[0] == 0x42);
+  REQUIRE(strcmp(startup_observed.server_key_reference,
+                 "fixture-discovery-key") == 0);
   REQUIRE((connection.crypto_ctx) ==
           (network_connection_handshake(startup_owner)));
   REQUIRE(connection.crypto_ctx->verify_server_key);
   REQUIRE(strcmp((connection.crypto_ctx->expected_server_key),
                  ("000102030405060708090a0b0c0d0e0f101112131415161718191a1"
                   "b1c1d1e1f")) == 0);
+}
+void client_crypto_test_automatic_discovery_key_is_pinned_for_lookup(void) {
+  startup_security(false);
+  options_t *v = SAFE_MALLOC(sizeof(*v), options_t *);
+  *v = *options_get();
+  v->discovery_insecure = false;
+  REQUIRE(options_state_set(v) == ASCIICHAT_OK);
+  SAFE_FREE(v);
+  REQUIRE(client_crypto_init(&connection, NULL) == ASCIICHAT_OK);
+  REQUIRE(startup_verifications == 1);
+  REQUIRE(startup_observed.expected_server_key_set);
+  REQUIRE(startup_observed.expected_server_key[0] == 0x42);
+  REQUIRE(startup_observed.server_key_reference == NULL);
 }
 void client_crypto_test_failed_discovery_key_verification_does_not_attempt_an_untrusted_lookup(
     void) {
