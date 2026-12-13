@@ -42,15 +42,15 @@ if(USE_MUSL)
     STATUS "Configuring ${BoldBlue}x264${ColorReset} from source (musl)...")
   include(ExternalProject)
 
-  set(X264_PREFIX "${MUSL_DEPS_DIR_STATIC}/x264")
-  set(X264_BUILD_DIR "${MUSL_DEPS_DIR_STATIC}/x264-build")
-  set(X264_SOURCE_DIR "${X264_BUILD_DIR}/src")
+  set(X264_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/x264/install")
+  set(X264_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/x264/build")
+  set(X264_SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/x264")
 
   if(NOT EXISTS "${X264_PREFIX}/lib/libx264.a")
     message(STATUS "  x264 library not found in cache, will build from source")
 
     file(MAKE_DIRECTORY "${X264_BUILD_DIR}")
-    file(MAKE_DIRECTORY "${X264_SOURCE_DIR}")
+    file(MAKE_DIRECTORY "${DEPENDENCY_CACHE_SRC_DIR}")
 
     # Download x264 source
     set(X264_TARBALL "${X264_BUILD_DIR}/x264.tar.gz")

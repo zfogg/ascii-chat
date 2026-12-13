@@ -147,19 +147,21 @@ static asciichat_error_t acip_downsize_upload(uint64_t target,
   if (!width || !height || width > IMAGE_MAX_WIDTH || height > IMAGE_MAX_HEIGHT)
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Invalid source dimensions for video upload");
-  bool width_limits = target_width * height <= target_height * width;
+  const uint64_t height_at_target_width = (uint64_t)height * target_width;
+  const uint64_t width_at_target_height = (uint64_t)width * target_height;
+  bool width_limits = height_at_target_width <= width_at_target_height;
   uint32_t scaled_width = width;
   uint32_t scaled_height = height;
   if (width_limits != cover) {
     if (target_width >= width)
       return ASCIICHAT_OK;
     scaled_width = target_width;
-    scaled_height = (height * target_width + width - 1) / width;
+    scaled_height = (uint32_t)((height_at_target_width + width - 1) / width);
   } else {
     if (target_height >= height)
       return ASCIICHAT_OK;
     scaled_height = target_height;
-    scaled_width = (width * target_height + height - 1) / height;
+    scaled_width = (uint32_t)((width_at_target_height + height - 1) / height);
   }
   const image_t source = {
       .w = (int)width, .h = (int)height, .pixels = (rgb_pixel_t *)pixels};
@@ -181,14 +183,25 @@ static asciichat_error_t acip_send_raw_upload(acip_transport_t *transport,
                                               uint64_t target) {
   if (target != atomic_load_u64(&transport->video_upload_target))
     return ASCIICHAT_OK;
+  if (!width || !height || width > MAX_RAW_VIDEO_WIDTH ||
+      height > MAX_RAW_VIDEO_HEIGHT)
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Raw video exceeds 2048x1080: %ux%u",
+                     width, height);
+  if (pixel_format < PIXEL_FORMAT_RGB || pixel_format > PIXEL_FORMAT_BGRA)
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid raw video pixel format");
+  const size_t bytes_per_pixel =
+      pixel_format == PIXEL_FORMAT_RGBA || pixel_format == PIXEL_FORMAT_BGRA
+          ? 4
+          : 3;
   const image_frame_packet_t header = {
       .width = HOST_TO_NET_U32(width),
       .height = HOST_TO_NET_U32(height),
       .pixel_format = HOST_TO_NET_U32(pixel_format),
       .timestamp = HOST_TO_NET_U32((uint32_t)(target >> 32)),
   };
-  socket_buffer_t slices[] = {{&header, sizeof(header)},
-                              {pixels, (size_t)width * height * 3}};
+  socket_buffer_t slices[] = {
+      {&header, sizeof(header)},
+      {pixels, (size_t)width * height * bytes_per_pixel}};
   return packet_send_via_transportv(transport, PACKET_TYPE_IMAGE_FRAME, slices,
                                     2, 0);
 }
@@ -377,7 +390,7 @@ asciichat_error_t acip_send_image_frame_encoded(
     pixels = resized->pixels;
   }
   size_t capacity;
-  if (checked_size_mul((size_t)width * height, 3, &capacity) != ASCIICHAT_OK ||
+  if (checked_size_mul3(width, height, 3, &capacity) != ASCIICHAT_OK ||
       checked_size_add(capacity, 5 + 65536, &capacity) != ASCIICHAT_OK)
     return SET_ERRNO(ERROR_NETWORK_SIZE,
                      "Compressed video workspace exceeds limits");

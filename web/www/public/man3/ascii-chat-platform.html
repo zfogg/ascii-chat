@@ -5115,17 +5115,6 @@ printf(&quot;Usage: %s [options]\n&quot;, binary_name);
             redirect stderr.
           </p>
           <p class="Pp"></p>
-          <p class="Pp"><b>Example:</b></p>
-          <div class="Bd-indent">
-            <p class="Pp"></p>
-            <p class="Pp"></p>
-            <pre>char cmd[256];
-snprintf(cmd, sizeof(cmd), &quot;gpg --export 0x%s &quot; PLATFORM_SHELL_NULL_REDIRECT, key_id);
-system(cmd);  // On Windows: gpg --export 0x... 2&gt;nul
-<br/>
-              // On Unix: gpg --export 0x... 2&gt;/dev/null
-</pre>
-          </div>
           <p class="Pp">
             Definition at line <b>709</b> of file <b>abstraction.h</b>.
           </p>

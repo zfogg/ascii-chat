@@ -1,0 +1,23 @@
+{% raw %}# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.10.0.schema.json
+
+PackageIdentifier: zfogg.ascii-chat
+PackageVersion: {{ .Env.VERSION }}
+PackageLocale: en-US
+{% endraw %}{{ "Publisher: " ~ (brand.maintainer_name|tojson) }}{% raw %}
+PublisherUrl: https://github.com/zfogg
+PublisherSupportUrl: {% endraw %}{{ (brand.repository ~ "/issues")|tojson }}{% raw %}
+PackageName: ascii-chat
+PackageUrl: {% endraw %}{{ service.project_homepage|tojson }}{% raw %}
+License: MIT
+LicenseUrl: {% endraw %}{{ (brand.repository ~ "/blob/master/LICENSE.txt")|tojson }}{% raw %}
+{% endraw %}ShortDescription: {{ brand.motto.title|tojson }}{% raw %}
+Description: {{ printf "%q" .Env.DESCRIPTION }}
+Moniker: ascii-chat
+Tags:
+- video
+- chat
+- terminal
+- ascii
+ManifestType: defaultLocale
+ManifestVersion: 1.10.0
+{% endraw %}

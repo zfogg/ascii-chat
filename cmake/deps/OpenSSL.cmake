@@ -14,7 +14,7 @@ if(NOT ASCIICHAT_OPENSSL_BUILD_JOBS MATCHES "^[1-9][0-9]*$")
   message(FATAL_ERROR "ASCIICHAT_OPENSSL_BUILD_JOBS must be a positive integer")
 endif()
 option(ASCIICHAT_USE_SYSTEM_OPENSSL
-       "Use the host OpenSSL when it provides the required QUIC-capable API" ON)
+       "Prefer a compatible system OpenSSL over building it from source" ON)
 
 include(CheckSymbolExists)
 include(CMakePushCheckState)
@@ -54,19 +54,6 @@ if(PLATFORM_IOS)
   )
 
   set(OPENSSL_VERSION "${ASCIICHAT_OPENSSL_SOURCE_VERSION}")
-  set(_openssl_ios_arch "${CMAKE_OSX_ARCHITECTURES}")
-  if(NOT _openssl_ios_arch MATCHES "^(arm64|x86_64)$")
-    message(
-      FATAL_ERROR
-        "OpenSSL iOS builds require one architecture (arm64 or x86_64)")
-  endif()
-  if(NOT BUILD_IOS_SIM AND NOT _openssl_ios_arch STREQUAL "arm64")
-    message(FATAL_ERROR "iOS device OpenSSL builds require arm64")
-  endif()
-  set(_openssl_ios_build_suffix "")
-  if(NOT _openssl_ios_arch STREQUAL "arm64")
-    set(_openssl_ios_build_suffix "-${_openssl_ios_arch}")
-  endif()
   if(BUILD_IOS_SIM)
     set(_OPENSSL_IOS_VARIANT "sim")
     set(_OPENSSL_IOS_MIN_VERSION_FLAG "-mios-simulator-version-min=16.0")
@@ -74,13 +61,10 @@ if(PLATFORM_IOS)
     set(_OPENSSL_IOS_VARIANT "device")
     set(_OPENSSL_IOS_MIN_VERSION_FLAG "-miphoneos-version-min=16.0")
   endif()
-  set(OPENSSL_PREFIX
-      "${IOS_DEPS_CACHE_DIR}/openssl-${OPENSSL_VERSION}-${_OPENSSL_IOS_VARIANT}"
-  )
-  set(OPENSSL_BUILD_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/openssl-ios-${OPENSSL_VERSION}-${_OPENSSL_IOS_VARIANT}${_openssl_ios_build_suffix}-build"
-  )
-  set(OPENSSL_SOURCE_DIR "${OPENSSL_BUILD_DIR}/src/openssl")
+  set(OPENSSL_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/openssl")
+  set(OPENSSL_PREFIX "${OPENSSL_BUILD_DIR}/install/${OPENSSL_VERSION}")
+  set(OPENSSL_SOURCE_DIR
+      "${DEPENDENCY_CACHE_SRC_DIR}/openssl/${OPENSSL_VERSION}")
   set(OPENSSL_LIBDIR "lib")
 
   # Get actual iOS SDK path using xcrun
@@ -103,7 +87,7 @@ if(PLATFORM_IOS)
       STATUS "  OpenSSL library not found in cache, will build from source...")
 
     file(MAKE_DIRECTORY "${OPENSSL_BUILD_DIR}")
-    file(MAKE_DIRECTORY "${OPENSSL_SOURCE_DIR}")
+    file(MAKE_DIRECTORY "${DEPENDENCY_CACHE_SRC_DIR}/openssl")
 
     set(OPENSSL_TARBALL "${OPENSSL_BUILD_DIR}/openssl-${OPENSSL_VERSION}.tar.gz"
     )
@@ -141,19 +125,19 @@ if(PLATFORM_IOS)
 
     # Configure OpenSSL for iOS using clang directly (more reliable than
     # ios64-cross)
-    message(STATUS "  Configuring OpenSSL for iOS (${_openssl_ios_arch})...")
+    message(STATUS "  Configuring OpenSSL for iOS (arm64)...")
 
     execute_process(
       COMMAND
         bash -c
         "
                 export CC='${CMAKE_C_COMPILER}'
-                export CFLAGS='-arch ${_openssl_ios_arch} -isysroot ${IOS_SDK_PATH} ${_OPENSSL_IOS_MIN_VERSION_FLAG} -fPIC'
-                export LDFLAGS='-arch ${_openssl_ios_arch} -isysroot ${IOS_SDK_PATH} ${_OPENSSL_IOS_MIN_VERSION_FLAG} -fPIC'
-                '${OPENSSL_SOURCE_DIR}/Configure' darwin64-${_openssl_ios_arch}-cc --prefix=${OPENSSL_PREFIX} --libdir=lib no-shared no-tests < /dev/null
+                export CFLAGS='-arch arm64 -isysroot ${IOS_SDK_PATH} ${_OPENSSL_IOS_MIN_VERSION_FLAG} -fPIC'
+                export LDFLAGS='-arch arm64 -isysroot ${IOS_SDK_PATH} -fPIC'
+                '${OPENSSL_SOURCE_DIR}/Configure' darwin64-arm64-cc --prefix=${OPENSSL_PREFIX} --libdir=lib no-shared no-tests < /dev/null
             "
       WORKING_DIRECTORY "${OPENSSL_SOURCE_DIR}"
-      TIMEOUT 180
+      TIMEOUT 60
       RESULT_VARIABLE CONFIG_RESULT
       OUTPUT_VARIABLE CONFIG_OUTPUT
       ERROR_VARIABLE CONFIG_ERROR)
@@ -234,9 +218,9 @@ if(PLATFORM_IOS)
   return()
 endif()
 
-# Native non-musl builds use the system OpenSSL. The system must provide the
-# QUIC TLS API required by ngtcp2; do not silently substitute a source build.
-if(ASCIICHAT_USE_SYSTEM_OPENSSL AND NOT USE_MUSL AND NOT WIN32)
+# Prefer system OpenSSL when its version and linked API support ngtcp2.
+if(ASCIICHAT_USE_SYSTEM_OPENSSL
+   AND NOT USE_MUSL AND NOT WIN32 AND NOT EMSCRIPTEN)
   # Prefer the newest locally installed native OpenSSL before consulting the
   # distribution's pkg-config directory. This keeps WSL/Linux builds on the
   # developer's /usr/local/openssl-* installation without requiring callers
@@ -266,7 +250,7 @@ if(ASCIICHAT_USE_SYSTEM_OPENSSL AND NOT USE_MUSL AND NOT WIN32)
   # fall back to CMake's finder in that case.
   find_package(PkgConfig QUIET)
   if(PkgConfig_FOUND)
-    pkg_check_modules(ASCIICHAT_SYSTEM_OPENSSL QUIET openssl>=3.0)
+    pkg_check_modules(ASCIICHAT_SYSTEM_OPENSSL QUIET openssl>=3.6)
   endif()
 
   # System mode must not inherit paths to a previous source-built OpenSSL
@@ -350,39 +334,21 @@ if(ASCIICHAT_USE_SYSTEM_OPENSSL AND NOT USE_MUSL AND NOT WIN32)
   if(ASCIICHAT_MACOS_STATIC_SDK)
     set(OPENSSL_USE_STATIC_LIBS TRUE)
   endif()
-  if(ASCIICHAT_SYSTEM_OPENSSL_FOUND AND ASCIICHAT_SYSTEM_OPENSSL_PREFIX)
-    find_package(
-      OpenSSL 3.0
-      QUIET
-      COMPONENTS SSL Crypto
-      HINTS "${ASCIICHAT_SYSTEM_OPENSSL_PREFIX}" /usr)
-  else()
-    find_package(OpenSSL 3.0 QUIET COMPONENTS SSL Crypto)
-  endif()
+  # Systems without an openssl.pc can still provide a compatible library.
+  find_package(OpenSSL 3.6 QUIET COMPONENTS SSL Crypto)
   if(OpenSSL_FOUND)
     asciichat_openssl_has_quic_tls_api(_ASCIICHAT_SYSTEM_OPENSSL_QUIC_OK)
-    if(_ASCIICHAT_SYSTEM_OPENSSL_QUIC_OK)
-      if(ASCIICHAT_SYSTEM_OPENSSL_FOUND)
-        message(
-          STATUS
-            "Using system OpenSSL ${ASCIICHAT_SYSTEM_OPENSSL_VERSION} (pkg-config)"
-        )
-      else()
-        message(
-          STATUS "Using system OpenSSL ${OPENSSL_VERSION} (CMake discovery)")
-      endif()
-      return()
+    if(NOT _ASCIICHAT_SYSTEM_OPENSSL_QUIC_OK)
+      message(
+        FATAL_ERROR
+          "System OpenSSL ${OPENSSL_VERSION} lacks SSL_set_quic_tls_cbs.")
     endif()
-    message(
-      FATAL_ERROR
-        "System OpenSSL ${OPENSSL_VERSION} lacks SSL_set_quic_tls_cbs. "
-        "Upgrade the system OpenSSL to 3.6.0 or newer before configuring ascii-chat."
-    )
+    message(STATUS "Using system OpenSSL ${OPENSSL_VERSION} (CMake discovery)")
+    return()
   endif()
   message(
-    FATAL_ERROR
-      "A system OpenSSL with SSL_set_quic_tls_cbs is required. "
-      "Install or upgrade to OpenSSL 3.6.0 or newer before configuring ascii-chat."
+    STATUS
+      "System OpenSSL 3.6 or newer was not found. Using the pinned source build."
   )
 endif()
 
@@ -398,10 +364,10 @@ if(USE_MUSL)
   message(STATUS "Configuring ${BoldBlue}OpenSSL${ColorReset} from source...")
 
   set(OPENSSL_VERSION "${ASCIICHAT_OPENSSL_SOURCE_VERSION}")
-  set(OPENSSL_PREFIX "${MUSL_DEPS_DIR_STATIC}/openssl-${OPENSSL_VERSION}")
-  set(OPENSSL_BUILD_DIR
-      "${MUSL_DEPS_DIR_STATIC}/openssl-${OPENSSL_VERSION}-build")
-  set(OPENSSL_SOURCE_DIR "${OPENSSL_BUILD_DIR}/src/openssl")
+  set(OPENSSL_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/openssl")
+  set(OPENSSL_PREFIX "${OPENSSL_BUILD_DIR}/install/${OPENSSL_VERSION}")
+  set(OPENSSL_SOURCE_DIR
+      "${DEPENDENCY_CACHE_SRC_DIR}/openssl/${OPENSSL_VERSION}")
 
   # Detect target architecture for OpenSSL Configure
   if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
@@ -455,7 +421,7 @@ if(USE_MUSL)
     message(STATUS "  This may take a few minutes on first build...")
 
     file(MAKE_DIRECTORY "${OPENSSL_BUILD_DIR}")
-    file(MAKE_DIRECTORY "${OPENSSL_BUILD_DIR}/src")
+    file(MAKE_DIRECTORY "${DEPENDENCY_CACHE_SRC_DIR}/openssl")
 
     set(OPENSSL_TARBALL "${OPENSSL_BUILD_DIR}/openssl-${OPENSSL_VERSION}.tar.gz"
     )
@@ -576,47 +542,8 @@ if(TARGET OpenSSL::Crypto)
   return()
 endif()
 
-# Native Linux uses the distribution OpenSSL installation.  HTTP/TLS must use
-# the host's OpenSSL ABI; do not silently replace it with a source-built copy
-# from the dependency cache.  The musl and iOS branches above remain separate
-# because those targets do not have a usable host OpenSSL installation.
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT USE_MUSL)
-  # Restored CMake caches can refer to dependency files absent on this
-  # runner. Clear those stale entries before asking CMake to rediscover the
-  # host OpenSSL installation.
-  foreach(_openssl_path OPENSSL_ROOT_DIR OPENSSL_INCLUDE_DIR OPENSSL_SSL_LIBRARY
-          OPENSSL_CRYPTO_LIBRARY)
-    set(_openssl_probe_path "${${_openssl_path}}")
-    if(_openssl_path STREQUAL "OPENSSL_INCLUDE_DIR")
-      string(APPEND _openssl_probe_path "/openssl/ssl.h")
-    endif()
-    if(
-      DEFINED
-      ${_openssl_path}
-      AND
-      NOT
-      "${${_openssl_path}}"
-      STREQUAL
-      ""
-      AND
-      NOT
-      EXISTS
-      "${_openssl_probe_path}")
-      unset(${_openssl_path} CACHE)
-      unset(${_openssl_path})
-    endif()
-  endforeach()
-  find_package(OpenSSL REQUIRED)
-  message(
-    STATUS
-      "  ${BoldBlue}OpenSSL${ColorReset} found (system): ${OPENSSL_SSL_LIBRARY}"
-  )
-  return()
-endif()
-
 # =============================================================================
-# Native macOS: Build the required QUIC-capable OpenSSL, including
-# shared-dependency builds
+# Native source fallback for the required QUIC-capable OpenSSL
 # Source builds use a versioned cache so upgrading does not replace existing
 # caches.
 # =============================================================================
@@ -637,10 +564,10 @@ if(
       "Configuring ${BoldBlue}OpenSSL ${OPENSSL_VERSION}${ColorReset} from source..."
   )
 
-  set(OPENSSL_PREFIX "${ASCIICHAT_DEPS_CACHE_DIR}/openssl-${OPENSSL_VERSION}")
-  set(OPENSSL_BUILD_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/openssl-${OPENSSL_VERSION}-build")
-  set(OPENSSL_SOURCE_DIR "${OPENSSL_BUILD_DIR}/src/openssl")
+  set(OPENSSL_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/openssl")
+  set(OPENSSL_PREFIX "${OPENSSL_BUILD_DIR}/install/${OPENSSL_VERSION}")
+  set(OPENSSL_SOURCE_DIR
+      "${DEPENDENCY_CACHE_SRC_DIR}/openssl/${OPENSSL_VERSION}")
   set(OPENSSL_TARGET_STAMP "${OPENSSL_BUILD_DIR}/.target")
   set(OPENSSL_NO_ASM OFF)
   # Emscripten cannot load host shared objects and cannot use OpenSSL's
@@ -661,7 +588,9 @@ if(
   else()
     set(OPENSSL_BUILD_SHARED ON)
   endif()
-  if(EMSCRIPTEN)
+  # Linking the Linux source fallback statically keeps binaries runnable when
+  # the distribution does not provide the selected OpenSSL shared-library ABI.
+  if(EMSCRIPTEN OR CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(OPENSSL_BUILD_SHARED OFF)
   endif()
 
@@ -769,7 +698,7 @@ if(
     )
 
     file(MAKE_DIRECTORY "${OPENSSL_BUILD_DIR}")
-    file(MAKE_DIRECTORY "${OPENSSL_SOURCE_DIR}")
+    file(MAKE_DIRECTORY "${DEPENDENCY_CACHE_SRC_DIR}/openssl")
 
     # Download OpenSSL source
     set(OPENSSL_TARBALL "${OPENSSL_BUILD_DIR}/openssl-${OPENSSL_VERSION}.tar.gz"
@@ -950,7 +879,7 @@ set(_OPENSSL_STATIC_FOUND FALSE)
 if(APPLE AND CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT BUILD_SHARED_LIBS)
   set(_OPENSSL_HOMEBREW_PATH "")
   set(OPENSSL_PREFIX
-      "${ASCIICHAT_DEPS_CACHE_DIR}/openssl-${ASCIICHAT_OPENSSL_SOURCE_VERSION}/usr/local"
+      "${DEPENDENCY_CACHE_BUILD_DIR}/openssl/install/${ASCIICHAT_OPENSSL_SOURCE_VERSION}/usr/local"
   )
   set(OPENSSL_LIBDIR "lib")
 

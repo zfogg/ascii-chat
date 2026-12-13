@@ -1,6 +1,7 @@
 use std::{
     error::Error,
-    io::{self, Cursor, Read, Write},
+    fs::File,
+    io::{self, BufRead, Cursor, IsTerminal, Read, Write},
     path::{Path, PathBuf},
     time::Duration,
 };
@@ -22,6 +23,7 @@ enum Encoding {
     #[value(alias = "jpg")]
     Jpeg,
     Gif,
+    Text,
 }
 
 impl Encoding {
@@ -36,6 +38,7 @@ impl Encoding {
                 Ok(Self::Jpeg)
             }
             Some(ext) if ext.eq_ignore_ascii_case("gif") => Ok(Self::Gif),
+            Some(ext) if ext.eq_ignore_ascii_case("txt") => Ok(Self::Text),
             Some(ext) => Err(format!(
                 "unsupported output extension {ext:?}. Select a format with --encoding"
             )
@@ -43,11 +46,12 @@ impl Encoding {
         }
     }
 
-    fn format(self) -> ImageFormat {
+    fn image_format(self) -> Option<ImageFormat> {
         match self {
-            Self::Png => ImageFormat::Png,
-            Self::Jpeg => ImageFormat::Jpeg,
-            Self::Gif => ImageFormat::Gif,
+            Self::Png => Some(ImageFormat::Png),
+            Self::Jpeg => Some(ImageFormat::Jpeg),
+            Self::Gif => Some(ImageFormat::Gif),
+            Self::Text => None,
         }
     }
 }
@@ -61,11 +65,11 @@ enum TextRenderer {
 #[derive(Debug, Parser)]
 #[command(name = "ascii-cat", about = "Render a random Cataas cat as ASCII art")]
 struct AsciiCatArgs {
-    /// Write an image of the ASCII art instead of printing text.
+    /// Write the ASCII art to a file. Use .txt for text.
     #[arg(long, value_name = "PATH")]
     output_file: Option<PathBuf>,
 
-    /// Override the output file extension. JPG and JPEG are equivalent.
+    /// Override the file format inferred from the extension. With no extension, defaults to PNG.
     #[arg(long, value_enum, ignore_case = true, requires = "output_file")]
     encoding: Option<Encoding>,
 
@@ -78,7 +82,7 @@ struct AsciiCatArgs {
     #[arg(long, default_value_t = 24)]
     rows: u32,
 
-    /// Use truecolor ANSI sequences (also used in the raster image).
+    /// Use truecolor, with ANSI sequences in terminal and text file output.
     #[arg(long)]
     color: bool,
 
@@ -88,11 +92,77 @@ struct AsciiCatArgs {
 }
 
 fn main() -> Result<()> {
-    run_ascii_cat(
-        AsciiCatArgs::parse(),
-        ASCII_CAT_SOURCE_URL,
-        &mut io::stdout().lock(),
-    )
+    let args = AsciiCatArgs::parse();
+    let stdin = io::stdin();
+    let stdout = io::stdout();
+    let stderr = io::stderr();
+    let prompt = should_prompt_for_encoding(&stdin, &stdout);
+    let confirmed = if prompt && !stderr.is_terminal() {
+        confirm_encoding(&args, prompt, &mut stdin.lock(), &mut stdout.lock())?
+    } else {
+        confirm_encoding(&args, prompt, &mut stdin.lock(), &mut stderr.lock())?
+    };
+    if confirmed {
+        run_ascii_cat(args, ASCII_CAT_SOURCE_URL, &mut stdout.lock())?;
+    }
+    Ok(())
+}
+
+fn should_prompt_for_encoding(stdin: &impl IsTerminal, stdout: &impl IsTerminal) -> bool {
+    stdin.is_terminal() && stdout.is_terminal() && !automated_shell()
+}
+
+fn automated_shell() -> bool {
+    [
+        "CODEX_CI",
+        "CODEX_THREAD_ID",
+        "CLAUDECODE",
+        "CURSOR_AGENT",
+        "CI",
+    ]
+    .iter()
+    .any(|name| {
+        std::env::var_os(name)
+            .is_some_and(|value| !value.is_empty() && value != "0" && value != "false")
+    })
+}
+
+fn confirm_encoding(
+    args: &AsciiCatArgs,
+    prompt: bool,
+    input: &mut impl BufRead,
+    output: &mut impl Write,
+) -> io::Result<bool> {
+    let (Some(path), Some(encoding)) = (args.output_file.as_deref(), args.encoding) else {
+        return Ok(true);
+    };
+    let Some(extension) = path.extension().filter(|extension| !extension.is_empty()) else {
+        return Ok(true);
+    };
+    if Encoding::for_path(path, None).is_ok_and(|inferred| inferred == encoding) {
+        return Ok(true);
+    }
+    let value = encoding
+        .to_possible_value()
+        .expect("all encodings have CLI values");
+    writeln!(
+        output,
+        "Warning: --encoding {} overrides the file extension {extension:?}.",
+        value.get_name(),
+    )?;
+    if !prompt {
+        return Ok(true);
+    }
+    write!(output, "Continue? [y/N] ")?;
+    output.flush()?;
+    let mut response = String::new();
+    input.read_line(&mut response)?;
+    let response = response.trim();
+    if response.eq_ignore_ascii_case("y") || response.eq_ignore_ascii_case("yes") {
+        return Ok(true);
+    }
+    writeln!(output, "Cancelled.")?;
+    Ok(false)
 }
 
 fn run_ascii_cat(args: AsciiCatArgs, url: &str, stdout: &mut impl Write) -> Result<()> {
@@ -125,11 +195,15 @@ fn run_ascii_cat(args: AsciiCatArgs, url: &str, stdout: &mut impl Write) -> Resu
         source_image.height(),
     )?;
     if let Some((path, encoding)) = destination {
-        let raster = renderer.render_rgba(frame, &RasterOptions::default())?;
-        write_image(path, encoding, raster)?;
+        if let Some(format) = encoding.image_format() {
+            let raster = renderer.render_rgba(frame, &RasterOptions::default())?;
+            write_file(path, |file| write_image(file, format, raster))?;
+        } else {
+            let text = renderer.render(frame)?;
+            write_file(path, |file| Ok(write_text(file, text)?))?;
+        }
     } else {
-        stdout.write_all(renderer.render(frame)?.as_bytes())?;
-        stdout.write_all(b"\n")?;
+        write_text(stdout, renderer.render(frame)?)?;
         stdout.flush()?;
     }
     Ok(())
@@ -182,7 +256,12 @@ fn decode_source_image(bytes: &[u8]) -> Result<RgbImage> {
     ))
 }
 
-fn write_image(path: &Path, encoding: Encoding, raster: RgbaFrame<'_>) -> Result<()> {
+fn write_text(output: &mut impl Write, text: &str) -> io::Result<()> {
+    output.write_all(text.as_bytes())?;
+    output.write_all(b"\n")
+}
+
+fn write_image(file: &mut File, format: ImageFormat, raster: RgbaFrame<'_>) -> Result<()> {
     let row_bytes = raster.width as usize * 4;
     let mut pixels = Vec::with_capacity(row_bytes * raster.height as usize);
     for row in raster.pixels.chunks_exact(raster.stride) {
@@ -192,13 +271,18 @@ fn write_image(path: &Path, encoding: Encoding, raster: RgbaFrame<'_>) -> Result
         .ok_or("native raster dimensions do not match its pixels")?;
     let image = DynamicImage::ImageRgba8(rgba);
 
+    if format == ImageFormat::Jpeg {
+        DynamicImage::ImageRgb8(image.into_rgb8()).write_to(file, format)?;
+    } else {
+        image.write_to(file, format)?;
+    }
+    Ok(())
+}
+
+fn write_file(path: &Path, write: impl FnOnce(&mut File) -> Result<()>) -> Result<()> {
     let parent = path.parent().filter(|path| !path.as_os_str().is_empty());
     let mut file = tempfile::NamedTempFile::new_in(parent.unwrap_or_else(|| Path::new(".")))?;
-    if encoding == Encoding::Jpeg {
-        DynamicImage::ImageRgb8(image.into_rgb8()).write_to(&mut file, encoding.format())?;
-    } else {
-        image.write_to(&mut file, encoding.format())?;
-    }
+    write(file.as_file_mut())?;
     file.flush()?;
     file.persist(path)?;
     Ok(())

@@ -8,25 +8,25 @@ const FLIP_OPTIONS: DemoOption[] = [
     id: "flipx",
     label: "--flip-x",
     description: "Mirror horizontally",
-    settings: { flipX: true, flipY: false },
+    settings: { flip_x: true, flip_y: false },
   },
   {
     id: "flipy",
     label: "--flip-y",
     description: "Flip vertically",
-    settings: { flipX: false, flipY: true },
+    settings: { flip_x: false, flip_y: true },
   },
   {
     id: "both",
     label: "Both",
     description: "--flip-x --flip-y (180\u00b0 rotation)",
-    settings: { flipX: true, flipY: true },
+    settings: { flip_x: true, flip_y: true },
   },
   {
     id: "none",
     label: "Normal",
     description: "No flip",
-    settings: { flipX: false, flipY: false },
+    settings: { flip_x: false, flip_y: false },
   },
 ];
 
@@ -35,19 +35,20 @@ const FACE_FOLLOW_OPTIONS: DemoOption[] = [
     id: "face-follow",
     label: "Face Follow",
     description: "Smoothly frame your face as you move",
-    settings: { faceFollow: true },
+    settings: { face_follow: true },
   },
   {
     id: "face-follow-outlined",
     label: "Face Follow (outlined face)",
     description: "Follow your face and outline the detected face in red",
-    settings: { faceFollow: true, faceFollowDebug: true },
+    settings: { face_follow: true },
+    faceFollowDebug: true,
   },
   {
     id: "full-frame",
     label: "Full Frame",
     description: "Show the entire camera view",
-    settings: { faceFollow: false },
+    settings: { face_follow: false },
   },
 ];
 

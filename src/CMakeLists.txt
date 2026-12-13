@@ -64,26 +64,86 @@ if(NOT DEFINED BUILD_EXECUTABLES)
   set(BUILD_EXECUTABLES ON) # Default: build executables
 endif()
 
+include("${CMAKE_SOURCE_DIR}/cmake/tools/PacketDispatch.cmake")
+asciichat_prepare_packet_dispatch()
+
 if(BUILD_EXECUTABLES)
   add_executable(ascii-chat ${APP_SRCS})
+  asciichat_use_packet_dispatch(ascii-chat)
+
+  if(whisper_DIR)
+    find_package(whisper 1.9.6 CONFIG REQUIRED)
+  else()
+    include("${PROJECT_SOURCE_DIR}/cmake/deps/Whisper.cmake")
+    asciichat_add_bundled_whisper()
+  endif()
+  target_sources(
+    ascii-chat
+    PRIVATE
+      "${CMAKE_CURRENT_SOURCE_DIR}/captions.c"
+      "${CMAKE_CURRENT_SOURCE_DIR}/caption_model.c"
+      "${CMAKE_CURRENT_SOURCE_DIR}/caption_export.c"
+      "${PROJECT_SOURCE_DIR}/lib/audio/captions/whisper.c")
+  target_link_libraries(
+    ascii-chat
+    PRIVATE whisper asciichat-utf8proc asciichat-libuv)
+
+  # Prefer the distribution ABI for system shared libraries at build/run time.
+  # Homebrew may appear in the global prefix path, but its libuv can require a
+  # newer glibc than the Ubuntu runner.
+  if(UNIX AND NOT APPLE)
+    # Do not let CMake derive a runpath from the host prefix path. In
+    # particular, Homebrew's libuv must never outrank Ubuntu's libuv.
+    set(_dependency_rpaths)
+    if(_asciichat_gotel_cache_dir)
+      list(APPEND _dependency_rpaths "${_asciichat_gotel_cache_dir}/lib")
+    endif()
+    if(ASCIICHAT_NGTCP2_BUILD_DIR AND ASCIICHAT_NGHTTP3_BUILD_DIR)
+      list(
+        APPEND _dependency_rpaths "${ASCIICHAT_NGTCP2_BUILD_DIR}/lib"
+        "${ASCIICHAT_NGTCP2_BUILD_DIR}/crypto/ossl"
+        "${ASCIICHAT_NGHTTP3_BUILD_DIR}/lib")
+    endif()
+    set_target_properties(
+      ascii-chat
+      PROPERTIES
+        SKIP_BUILD_RPATH TRUE BUILD_WITH_INSTALL_RPATH TRUE INSTALL_RPATH
+        "$ORIGIN/../lib;/usr/local/ffmpeg-9.0.2/lib;/usr/lib/x86_64-linux-gnu;/usr/local/openssl-4.1.0/lib64;${_dependency_rpaths}"
+    )
+    target_link_options(
+      ascii-chat
+      PRIVATE
+        "-Wl,-rpath,/usr/local/ffmpeg-9.0.2/lib"
+        "-Wl,-rpath,/usr/local/openssl-4.1.0/lib64"
+        "-Wl,-rpath,/usr/lib/x86_64-linux-gnu")
+    foreach(_dependency_rpath IN LISTS _dependency_rpaths)
+      target_link_options(ascii-chat PRIVATE "-Wl,-rpath,${_dependency_rpath}")
+    endforeach()
+  endif()
 
   # PortAudio's static WDM-KS backend and the Windows SDK strmiids library both
   # provide the same COM GUID constants. Keep strmiids because FFmpeg requires
   # IID_ICodecAPI, and let lld resolve the equivalent duplicate definitions.
-  if(WIN32 AND NOT BUILD_SHARED_LIBS)
+  if(
+    WIN32
+    AND
+    NOT
+    BUILD_SHARED_LIBS
+    AND
+    CMAKE_C_COMPILER_FRONTEND_VARIANT
+    STREQUAL
+    "MSVC")
     target_link_options(ascii-chat PRIVATE "LINKER:/force:multiple")
   endif()
   if(WIN32)
-    target_link_libraries(ascii-chat PRIVATE shell32)
+    target_sources(
+      ascii-chat
+      PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/windows_service.c)
+    target_link_libraries(ascii-chat PRIVATE shell32 advapi32)
   endif()
-  target_link_libraries(
-    ascii-chat
-    PRIVATE
-      ${ASCIICHAT_LIBUV_TARGET} ${YYJSON_LIBRARIES} ${LIBWEBSOCKETS_LIBRARIES}
-      ${LIBSODIUM_LIBRARIES})
-  target_link_libraries(ascii-chat PRIVATE libflags::flags)
+  target_link_libraries(ascii-chat PRIVATE asciichat-core-dependencies)
+  target_link_libraries(ascii-chat PRIVATE ${ASCIICHAT_LIBFLAGS_TARGET})
   target_link_libraries(ascii-chat PRIVATE asciichat-rnnoise)
-  target_include_directories(ascii-chat PRIVATE ${YYJSON_INCLUDE_DIRS})
 
   # Clang with compiler-rt does not always add the system unwinder when linking
   # static C++ dependencies such as WebRTC audio processing.
@@ -98,12 +158,6 @@ if(BUILD_EXECUTABLES)
     endif()
   endif()
 
-  # The executable's mode sources call FFmpeg directly. pkg-config can return
-  # bare library names, so carry its search directories to every link branch.
-  if(FFMPEG_LIBRARY_DIRS)
-    target_link_directories(ascii-chat PRIVATE ${FFMPEG_LIBRARY_DIRS})
-  endif()
-
   if(ASCIICHAT_ENABLE_UNITY_BUILDS)
     set_target_properties(ascii-chat PROPERTIES UNITY_BUILD ON)
   endif()
@@ -114,20 +168,14 @@ if(BUILD_EXECUTABLES)
 
   # Link against the combined library instead of individual libraries
   # Ensure the combined library is built before linking
-  # Determine whether the executable should link the shared library target.
+  # For Debug/Dev: shared library (DLL on Windows) - except musl which needs
+  # static
+  # For Release: static library (unless BUILD_SHARED_LIBS is ON)
+  # Determine if we should use shared library linking
   # - USE_MUSL: always static (musl requires static linking)
   # - Linux Release (non-musl): static FFmpeg .a can't link into shared lib (PIC
   # issues on arm64)
-  set(_use_shared_lib FALSE)
-  if(NOT USE_MUSL)
-    if(BUILD_SHARED_LIBS)
-      set(_use_shared_lib TRUE)
-    else()
-      set(_use_shared_lib FALSE)
-    endif()
-  endif()
-
-  if(NOT _use_shared_lib)
+  if(NOT BUILD_SHARED_LIBS OR USE_MUSL)
     target_compile_definitions(ascii-chat PRIVATE BUILDING_STATIC_LIB)
   endif()
 
@@ -143,55 +191,45 @@ if(BUILD_EXECUTABLES)
     # musl, and Windows release configurations.
     add_dependencies(ascii-chat generate_version)
     target_link_libraries(ascii-chat PRIVATE ascii-chat-runtime-objects)
-    set(CORE_LIBS asciichat-core-dependencies)
-    target_link_libraries(ascii-chat PRIVATE ${CORE_LIBS} ${BEARSSL_LIBRARIES})
-    if(FFMPEG_LIBRARIES)
-      target_link_libraries(ascii-chat PRIVATE ${FFMPEG_LIBRARIES})
-    endif()
+    target_link_libraries(
+      ascii-chat
+      PRIVATE asciichat-core-dependencies asciichat-bearssl)
 
     if(WIN32)
       # Windows static release: link all dependencies directly
       target_link_libraries(
         ascii-chat
         PRIVATE
-          ${LIBSODIUM_LIBRARIES} ${OPUS_LIBRARIES} ${SQLITE3_LIBRARIES}
-          ${PCRE2_LIBRARIES} ${YYJSON_LIBRARIES} ${PORTAUDIO_LIBRARIES})
+          asciichat-libsodium asciichat-opus asciichat-sqlite3 asciichat-pcre2
+          asciichat-yyjson asciichat-portaudio)
       # zstd
       target_link_libraries(ascii-chat PRIVATE zstd::libzstd)
       # WebRTC audio processing (safe to link directly in Release - no ASan
       # conflict)
-      target_link_libraries(ascii-chat PRIVATE webrtc_audio_processing)
+      target_link_libraries(ascii-chat PRIVATE asciichat-webrtc-aec3)
       # libdatachannel and its dependencies (static linking)
-      target_link_libraries(ascii-chat PRIVATE libdatachannel)
+      target_link_libraries(ascii-chat PRIVATE asciichat-libdatachannel)
       target_link_libraries(ascii-chat PRIVATE OpenSSL::SSL OpenSSL::Crypto)
       # libwebsockets
-      if(LIBWEBSOCKETS_LIBRARIES)
-        target_link_libraries(ascii-chat PRIVATE ${LIBWEBSOCKETS_LIBRARIES})
-      endif()
+      target_link_libraries(ascii-chat PRIVATE asciichat-libwebsockets)
       # FreeType and Fontconfig
-      if(FREETYPE_LIBRARY_DIRS)
-        target_link_directories(ascii-chat PRIVATE ${FREETYPE_LIBRARY_DIRS})
-      endif()
-      target_link_libraries(ascii-chat PRIVATE ${FREETYPE_LIBRARIES})
-      if(FONTCONFIG_LINK_LIBRARIES)
-        target_link_libraries(ascii-chat PRIVATE ${FONTCONFIG_LINK_LIBRARIES})
+      target_link_libraries(ascii-chat PRIVATE asciichat-freetype)
+      if(TARGET asciichat-fontconfig)
+        target_link_libraries(ascii-chat PRIVATE asciichat-fontconfig)
       endif()
       # vterm
-      if(VTERM_LDFLAGS)
-        target_link_libraries(ascii-chat PRIVATE ${VTERM_LDFLAGS})
-      endif()
+      target_link_libraries(ascii-chat PRIVATE asciichat-vterm)
       # miniupnpc
-      if(MINIUPNPC_FOUND)
-        target_include_directories(ascii-chat PRIVATE ${MINIUPNPC_INCLUDE_DIRS})
-        target_link_libraries(ascii-chat PRIVATE ${MINIUPNPC_LIBRARIES})
+      if(TARGET asciichat-miniupnpc)
+        target_link_libraries(ascii-chat PRIVATE asciichat-miniupnpc)
         if(NATPMP_LIBRARY)
           target_include_directories(ascii-chat PRIVATE ${NATPMP_INCLUDE_DIR})
           target_link_libraries(ascii-chat PRIVATE ${NATPMP_LIBRARY})
         endif()
       endif()
       # mimalloc
-      if(USE_MIMALLOC AND MIMALLOC_LIBRARIES)
-        target_link_libraries(ascii-chat PRIVATE ${MIMALLOC_LIBRARIES})
+      if(TARGET asciichat-mimalloc)
+        target_link_libraries(ascii-chat PRIVATE asciichat-mimalloc)
       endif()
       # Windows system libraries
       target_link_libraries(
@@ -207,15 +245,19 @@ if(BUILD_EXECUTABLES)
           ${MFUUID_LIB}
           ${OLE32_LIB}
           crypt32
-          Winmm)
+          Winmm
+          iphlpapi)
     endif()
 
     set_property(TARGET ascii-chat PROPERTY LINKER_LANGUAGE CXX)
   elseif(BUILD_SHARED_LIBS AND NOT USE_MUSL)
-    add_dependencies(ascii-chat ascii-chat-shared generate_version)
+    add_dependencies(ascii-chat ascii-chat-exports ascii-chat-shared
+                     generate_version)
     target_link_libraries(
       ascii-chat
-      PRIVATE ascii-chat-shared ${ASCIICHAT_LIBPLATFORM_TARGET} libflags::flags)
+      PRIVATE
+        ascii-chat-shared ${ASCIICHAT_LIBPLATFORM_TARGET}
+        ${ASCIICHAT_LIBFLAGS_TARGET})
 
     # Explicitly add system libraries when using shared library
     # The executable needs to link against the same dependencies as the shared
@@ -240,13 +282,12 @@ if(BUILD_EXECUTABLES)
           ${OLE32_LIB}
           crypt32
           Winmm # For timeBeginPeriod/timeEndPeriod
+          iphlpapi
           ${CORE_LIBS})
       # Link BearSSL (required)
-      target_link_libraries(ascii-chat PRIVATE ${BEARSSL_LIBRARIES})
+      target_link_libraries(ascii-chat PRIVATE asciichat-bearssl)
       # Link FFmpeg libraries
-      if(FFMPEG_LIBRARIES)
-        target_link_libraries(ascii-chat PRIVATE ${FFMPEG_LIBRARIES})
-      endif()
+      target_link_libraries(ascii-chat PRIVATE asciichat-ffmpeg)
       # Note: On Windows, we do NOT link webrtc_audio_processing directly to the
       # executable.
       # The shared library (asciichat.dll) already links it, and direct C++
@@ -258,18 +299,20 @@ if(BUILD_EXECUTABLES)
 
       # Link mimalloc explicitly - the shared library links it PRIVATE so
       # symbols don't propagate
-      if(USE_MIMALLOC AND MIMALLOC_LIBRARIES)
-        target_link_libraries(ascii-chat PRIVATE ${MIMALLOC_LIBRARIES})
+      if(TARGET asciichat-mimalloc)
+        target_link_libraries(ascii-chat PRIVATE asciichat-mimalloc)
       endif()
 
       # Delay-load datachannel.dll to defer loading when it's not needed.
       # Note: We cannot delay-load asciichat.dll because the executable accesses
       # global variables (g_argc, g_argv) defined in the DLL, and delay-loading
       # only works for function calls, not variable access.
-      target_link_options(
-        ascii-chat
-        PRIVATE "LINKER:/DELAYLOAD:datachannel.dll")
-      target_link_libraries(ascii-chat PRIVATE delayimp)
+      if(CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+        target_link_options(
+          ascii-chat
+          PRIVATE "LINKER:/DELAYLOAD:datachannel.dll")
+        target_link_libraries(ascii-chat PRIVATE delayimp)
+      endif()
     else()
       # Unix: Also need explicit dependencies when linking against shared
       # library
@@ -281,20 +324,19 @@ if(BUILD_EXECUTABLES)
           PRIVATE "-framework SystemConfiguration")
       endif()
       # Link BearSSL (required)
-      target_link_libraries(ascii-chat PRIVATE ${BEARSSL_LIBRARIES})
+      target_link_libraries(ascii-chat PRIVATE asciichat-bearssl)
       # Link against FFmpeg libraries (set by FFmpeg.cmake for all build types)
-      if(FFMPEG_LIBRARIES)
-        target_link_libraries(ascii-chat PRIVATE ${FFMPEG_LIBRARIES})
-        target_link_directories(ascii-chat PRIVATE ${FFMPEG_LIBRARY_DIRS})
+      if(TARGET asciichat-ffmpeg)
+        target_link_libraries(ascii-chat PRIVATE asciichat-ffmpeg)
       endif()
       # Link WebRTC audio processing for echo cancellation
-      if(TARGET webrtc_audio_processing)
-        target_link_libraries(ascii-chat PRIVATE webrtc_audio_processing)
+      if(TARGET asciichat-webrtc-aec3)
+        target_link_libraries(ascii-chat PRIVATE asciichat-webrtc-aec3)
       endif()
       # Link mimalloc explicitly - the shared library links it PRIVATE so
       # symbols don't propagate
-      if(USE_MIMALLOC AND MIMALLOC_LIBRARIES)
-        target_link_libraries(ascii-chat PRIVATE ${MIMALLOC_LIBRARIES})
+      if(TARGET asciichat-mimalloc)
+        target_link_libraries(ascii-chat PRIVATE asciichat-mimalloc)
       endif()
 
       # Suppress linker warnings about duplicate debug symbols in libdatachannel
@@ -415,7 +457,8 @@ if(BUILD_EXECUTABLES)
       # This allows relative RPATH ($ORIGIN/../lib) to find our custom FFmpeg
       # while passing security validation (no absolute developer paths in
       # binary)
-      file(GLOB _ffmpeg_libs "${ASCIICHAT_DEPS_CACHE_DIR}/ffmpeg/lib/*.so*")
+      file(GLOB _ffmpeg_libs
+           "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/ffmpeg-opus/install/lib/*.so*")
       foreach(_lib ${_ffmpeg_libs})
         add_custom_command(
           TARGET ascii-chat
@@ -447,9 +490,6 @@ if(BUILD_EXECUTABLES)
   target_include_directories(
     ascii-chat
     PRIVATE $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/generated>)
-  target_include_directories(
-    ascii-chat
-    PRIVATE ${PCRE2_INCLUDE_DIRS} ${LIBWEBSOCKETS_INCLUDE_DIRS})
   # Add src/common for session headers (allows #include "session/display.h"
   # style)
   target_include_directories(
@@ -458,9 +498,6 @@ if(BUILD_EXECUTABLES)
 
   # Add mimalloc include directory for executable (needed for SAFE_MALLOC macros
   # in src/)
-  if(USE_MIMALLOC AND MIMALLOC_INCLUDE_DIRS)
-    target_include_directories(ascii-chat PRIVATE ${MIMALLOC_INCLUDE_DIRS})
-  endif()
 
   # Apply sanitizers to executable
   apply_sanitizers_to_target(ascii-chat)
@@ -485,7 +522,8 @@ if(BUILD_EXECUTABLES)
     # Add dependencies on all musl libraries (they'll build automatically)
     # Note: Do NOT add ascii-chat-shared as a dependency - we'll link OBJECT
     # libraries directly
-    add_dependencies(ascii-chat alsa-lib-musl libsodium-musl libexecinfo-musl)
+    add_dependencies(ascii-chat asciichat-alsa-musl asciichat-libsodium-musl
+                     asciichat-libexecinfo-musl)
 
     # Link against musl-built static libraries from individual dependency
     # directories
@@ -509,13 +547,15 @@ if(BUILD_EXECUTABLES)
     target_link_libraries(
       ascii-chat
       PRIVATE
-        ${PORTAUDIO_LIBRARIES}
+        asciichat-portaudio
         ${ALSA_PREFIX}/lib/libasound.a
         ${LIBSODIUM_PREFIX}/lib/libsodium.a
         ${LIBEXECINFO_PREFIX}/lib/libexecinfo.a
-        ${PCRE2_LIBRARIES}
-        ${ZLIB_LIBRARY}
-        ${UTF8PROC_LIBRARIES}
+        asciichat-pcre2
+        asciichat-zlib
+        asciichat-utf8proc
+        asciichat-mimalloc
+        asciichat-miniupnpc
         -lm
         -lpthread)
 
@@ -523,21 +563,21 @@ if(BUILD_EXECUTABLES)
     target_link_libraries(ascii-chat PRIVATE ${VTERM_LDFLAGS})
 
     # Link FreeType for font rendering in render-file
-    target_link_libraries(ascii-chat PRIVATE ${FREETYPE_LIBRARIES})
+    target_link_libraries(ascii-chat PRIVATE asciichat-freetype)
 
     # Link FFmpeg for media file streaming (musl-built static libraries -
     # required)
-    target_link_libraries(ascii-chat PRIVATE ${FFMPEG_LIBRARIES})
+    target_link_libraries(ascii-chat PRIVATE asciichat-ffmpeg)
 
     # Link libwebsockets for WebSocket transport (musl-built static library -
     # required)
-    target_link_libraries(ascii-chat PRIVATE ${LIBWEBSOCKETS_LIBRARIES})
+    target_link_libraries(ascii-chat PRIVATE asciichat-libwebsockets)
     # libdatachannel and its dependencies (must be linked explicitly for static
     # builds)
     # The libdatachannel INTERFACE target's dependencies don't propagate through
     # the combined static library, so we link them directly here
-    if(TARGET libdatachannel)
-      target_link_libraries(ascii-chat PRIVATE libdatachannel)
+    if(TARGET asciichat-libdatachannel)
+      target_link_libraries(ascii-chat PRIVATE asciichat-libdatachannel)
       # OpenSSL for libdatachannel TURN credentials (musl-built)
       if(OPENSSL_SSL_LIBRARY AND OPENSSL_CRYPTO_LIBRARY)
         target_link_libraries(
@@ -611,14 +651,16 @@ if(BUILD_EXECUTABLES)
   endif()
 
   if(USE_MIMALLOC)
-    message(
-      STATUS "ascii-chat linking mimalloc: ${ASCIICHAT_MIMALLOC_LINK_LIB}")
-    message(STATUS "ascii-chat MIMALLOC_LIBRARIES raw: ${MIMALLOC_LIBRARIES}")
-    if(TARGET mimalloc-static)
-      add_dependencies(ascii-chat mimalloc-static)
+    message(STATUS "ascii-chat linking mimalloc through asciichat-mimalloc")
+    if(TARGET asciichat-mimalloc)
+      add_dependencies(ascii-chat asciichat-mimalloc)
     endif()
-    if(TARGET mimalloc-shared)
-      add_dependencies(ascii-chat mimalloc-shared)
+
+    # Static mimalloc must appear after the object/static libraries that use
+    # it. The dependency graph can otherwise place the archive first and lld
+    # will discard it before seeing the mi_* references.
+    if(NOT MIMALLOC_IS_SHARED_LIB AND TARGET asciichat-mimalloc)
+      target_link_libraries(ascii-chat PRIVATE asciichat-mimalloc)
     endif()
   endif()
 
@@ -773,6 +815,16 @@ if(BUILD_EXECUTABLES)
     check_static_linking(ascii-chat-shared)
   endif()
 
+  if(UNIX AND NOT APPLE)
+    get_target_property(_ascii_chat_build_rpath ascii-chat BUILD_RPATH)
+    if(_ascii_chat_build_rpath)
+      list(FILTER _ascii_chat_build_rpath EXCLUDE REGEX "/home/linuxbrew/")
+      set_property(
+        TARGET ascii-chat
+        PROPERTY BUILD_RPATH "${_ascii_chat_build_rpath}")
+    endif()
+  endif()
+
 endif() # BUILD_EXECUTABLES - close ascii-chat executable block
 
 # =============================================================================
@@ -804,36 +856,28 @@ if(BUILD_WEB AND BUILD_EXECUTABLES)
     PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
 
   # Add mimalloc include directory (needed for SAFE_MALLOC macros)
-  if(MIMALLOC_INCLUDE_DIRS)
-    target_include_directories(
-      ascii-chat-strings
-      PRIVATE ${MIMALLOC_INCLUDE_DIRS})
-  endif()
 
   # Compile with optimization
   target_compile_options(ascii-chat-strings PRIVATE -std=c23 -O3)
 
   # Link libsodium - use static when available (musl builds, iOS, etc.)
-  # For musl/static builds, LIBSODIUM_LIBRARIES points to .a file
+  # The canonical libsodium target carries the selected archive.
   # For dynamic builds, it points to .so/.dylib
-  target_link_libraries(ascii-chat-strings PRIVATE ${LIBSODIUM_LIBRARIES})
+  target_link_libraries(ascii-chat-strings PRIVATE asciichat-libsodium)
   if(WIN32)
     target_link_libraries(
       ascii-chat-strings
       PRIVATE ${ASCIICHAT_LIBPLATFORM_TARGET})
   endif()
 
-  # Static linking for release builds (musl on Linux only)
-  # Note: macOS doesn't support fully static binaries - it uses dynamic linking
-  # for libc
-  # Windows uses static linking by default for Release builds
+  # Follow the selected Linux static-link policy for the strings utility.
   if(USE_MUSL)
     # Enforce static linking for musl builds (Linux only)
     set_target_properties(ascii-chat-strings PROPERTIES LINK_FLAGS "-static")
     # Link musl libc explicitly
     target_link_options(ascii-chat-strings PRIVATE -static-libgcc)
-  elseif(CMAKE_BUILD_TYPE STREQUAL "Release" AND UNIX AND NOT APPLE)
-    # Static linking for release builds on Linux (non-musl)
+  elseif(CMAKE_BUILD_TYPE STREQUAL "Release"
+         AND ASCIICHAT_ENFORCE_STATIC_RELEASE AND UNIX AND NOT APPLE)
     set_target_properties(ascii-chat-strings PROPERTIES LINK_FLAGS "-static")
   endif()
 
@@ -843,106 +887,3 @@ if(BUILD_WEB AND BUILD_EXECUTABLES)
   # Install to bin directory
   install(TARGETS ascii-chat-strings DESTINATION bin)
 endif()
-
-# =============================================================================
-# WebAssembly Build Targets
-# =============================================================================
-# WASM is built as a standalone project via src/web/CMakeLists.txt
-# We pass the Emscripten toolchain file directly instead of wrapping through
-# emcmake.
-# Only configure WASM targets if BUILD_WEB is enabled.
-
-if(BUILD_WEB)
-
-  set(WASM_SOURCE_DIR "${CMAKE_SOURCE_DIR}/src/web")
-  set(WASM_BUILD_DIR "${CMAKE_BINARY_DIR}/web")
-  # WASM artifacts are build-type independent, use shared cache location
-  set(WASM_DEPS_DIR "${ASCIICHAT_DEPS_CACHE_ROOT}/web")
-
-  # Find Emscripten toolchain file
-  if(DEFINED ENV{EMSDK})
-    set(EMSCRIPTEN_SEARCH_PATHS "$ENV{EMSDK}/upstream/emscripten")
-  else()
-    set(EMSCRIPTEN_SEARCH_PATHS "/usr/lib/emscripten"
-        "/usr/local/lib/emscripten" "$ENV{HOME}/emsdk/upstream/emscripten")
-    if(HOMEBREW_PREFIX)
-      list(APPEND EMSCRIPTEN_SEARCH_PATHS "${HOMEBREW_PREFIX}/share/emscripten")
-      # Homebrew Cellar for emscripten package (e.g.,
-      # /opt/homebrew/Cellar/emscripten/X.Y.Z)
-      file(GLOB HOMEBREW_EMSCRIPTEN_CELLAR
-           "${HOMEBREW_PREFIX}/Cellar/emscripten/*")
-      list(APPEND EMSCRIPTEN_SEARCH_PATHS ${HOMEBREW_EMSCRIPTEN_CELLAR})
-    endif()
-  endif()
-
-  # Use shared SDK discovery, then load Emscripten's compiler and platform
-  # settings.
-  if(EXISTS "${CMAKE_SOURCE_DIR}/cmake/toolchains/Emscripten.cmake")
-    set(EMSCRIPTEN_TOOLCHAIN_FILE
-        "${CMAKE_SOURCE_DIR}/cmake/toolchains/Emscripten.cmake"
-        CACHE FILEPATH "Emscripten toolchain file" FORCE)
-  else()
-    find_file(
-      EMSCRIPTEN_TOOLCHAIN_FILE
-      NAMES Emscripten.cmake
-      PATHS
-        ${EMSCRIPTEN_SEARCH_PATHS} PATH_SUFFIXES cmake/Modules/Platform
-        libexec/cmake/Modules/Platform)
-  endif()
-
-  if(NOT EMSCRIPTEN_TOOLCHAIN_FILE)
-    message(
-      STATUS "Emscripten toolchain not found - WASM targets will not work")
-  endif()
-
-  set(WASM_CMAKE_ARGS
-      -G
-      "${CMAKE_GENERATOR}"
-      -B
-      "${WASM_BUILD_DIR}"
-      "${WASM_SOURCE_DIR}"
-      -DCMAKE_TOOLCHAIN_FILE=${EMSCRIPTEN_TOOLCHAIN_FILE}
-      -DBUILD_WEB=ON)
-  if(ASCIICHAT_MSYS2_ROOT)
-    list(
-      APPEND WASM_CMAKE_ARGS "-DASCIICHAT_MSYS2_ROOT=${ASCIICHAT_MSYS2_ROOT}")
-  endif()
-
-  # Configure WASM build directory during CMake configuration (not during build)
-  if(EMSCRIPTEN_TOOLCHAIN_FILE)
-    file(MAKE_DIRECTORY "${WASM_BUILD_DIR}")
-
-    # Check if build.ninja exists (indicates successful WASM configuration)
-    if(ASCIICHAT_MSYS2_ROOT AND EXISTS "${WASM_BUILD_DIR}/CMakeCache.txt")
-      load_cache(
-        "${WASM_BUILD_DIR}"
-        READ_WITH_PREFIX _WASM_ ASCIICHAT_MSYS2_ROOT)
-    endif()
-    if(
-      NOT EXISTS "${WASM_BUILD_DIR}/build.ninja" OR
-      (ASCIICHAT_MSYS2_ROOT AND NOT "${ASCIICHAT_MSYS2_ROOT}" STREQUAL "${_WASM_ASCIICHAT_MSYS2_ROOT}")
-    )
-      message(STATUS "Configuring WASM build directory: ${WASM_BUILD_DIR}")
-      execute_process(
-        COMMAND ${CMAKE_COMMAND} ${WASM_CMAKE_ARGS}
-        WORKING_DIRECTORY "${WASM_SOURCE_DIR}"
-        RESULT_VARIABLE WASM_CONFIG_RESULT)
-      if(NOT WASM_CONFIG_RESULT EQUAL 0)
-        message(
-          WARNING "WASM configuration failed with code: ${WASM_CONFIG_RESULT}")
-      endif()
-    endif()
-  endif()
-
-  include("${CMAKE_SOURCE_DIR}/cmake/targets/Wasm.cmake")
-  asciichat_add_wasm_targets("${WASM_BUILD_DIR}")
-
-  message(STATUS "WASM targets configured:")
-  message(STATUS "  mirror-web - Build mirror mode WASM only")
-  message(STATUS "  client-web - Build client mode WASM only")
-  message(STATUS "  web        - Build all WASM modules")
-  if(EMSCRIPTEN_TOOLCHAIN_FILE)
-    message(STATUS "  Emscripten toolchain: ${EMSCRIPTEN_TOOLCHAIN_FILE}")
-  endif()
-
-endif() # BUILD_WEB

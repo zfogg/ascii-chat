@@ -31,7 +31,7 @@ if(NOT MUSL_DEPS_DIR_STATIC
   message(
     FATAL_ERROR
       "MUSL_DEPS_DIR_STATIC is not properly set (value: '${MUSL_DEPS_DIR_STATIC}'). "
-      "This usually means CMAKE_BUILD_TYPE was empty when ASCIICHAT_DEPS_CACHE_* was configured. "
+      "This usually means CMAKE_BUILD_TYPE was empty when the dependency cache was configured. "
       "Please specify -DCMAKE_BUILD_TYPE=Release (or Debug) on the command line."
   )
 endif()

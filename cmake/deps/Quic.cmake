@@ -180,7 +180,7 @@ function(asciichat_configure_quic)
       "-DCMAKE_THREAD_LIBS_INIT:STRING=-pthread")
     foreach(
       _variable
-      ASCIICHAT_DEPS_CACHE_DIR
+      DEPENDENCY_CACHE_DIR
       ASCIICHAT_MUSL_SYSROOT
       MUSL_TARGET
       MUSL_INCLUDE_DIR
@@ -213,7 +213,7 @@ function(asciichat_configure_quic)
     # which cannot be represented by a child FILEPATH cache entry.
     set(_quic_vcpkg_root "${VCPKG_INSTALLED_DIR}")
     if(NOT _quic_vcpkg_root)
-      set(_quic_vcpkg_root "${ASCIICHAT_DEPS_CACHE_ROOT}/vcpkg")
+      set(_quic_vcpkg_root "${DEPENDENCY_CACHE_ROOT}/vcpkg")
     endif()
     set(_quic_vcpkg_debug_libdir
         "${_quic_vcpkg_root}/${VCPKG_TARGET_TRIPLET}/debug/lib")
@@ -286,7 +286,7 @@ function(asciichat_configure_quic)
     string(APPEND _quic_generator_cache "-" "${_quic_toolset_cache}")
   endif()
   set(_ngtcp2_build
-      "${ASCIICHAT_DEPS_CACHE_DIR}/asciichat-ngtcp2-${_quic_generator_cache}")
+      "${DEPENDENCY_CACHE_BUILD_DIR}/ngtcp2/${_quic_generator_cache}")
   if(WIN32)
     # Import library names stay the same across OpenSSL versions. Separate the
     # child build trees so another configure cannot replace the linked DLL.
@@ -295,10 +295,12 @@ function(asciichat_configure_quic)
       "${OPENSSL_VERSION}|${OPENSSL_INCLUDE_DIR}|${_quic_ssl_file}|${_quic_crypto_file}"
     )
     string(SUBSTRING "${_quic_openssl_key}" 0 12 _quic_openssl_key)
-    string(APPEND _ngtcp2_build "-${_quic_openssl_key}")
+    string(APPEND _ngtcp2_build "/${_quic_openssl_key}")
   endif()
   set(_nghttp3_build
-      "${ASCIICHAT_DEPS_CACHE_DIR}/asciichat-nghttp3-${_quic_generator_cache}")
+      "${DEPENDENCY_CACHE_BUILD_DIR}/nghttp3/${_quic_generator_cache}")
+  set(ASCIICHAT_NGTCP2_BUILD_DIR "${_ngtcp2_build}" PARENT_SCOPE)
+  set(ASCIICHAT_NGHTTP3_BUILD_DIR "${_nghttp3_build}" PARENT_SCOPE)
   # Multi-config generators place each library and import library beneath
   # its configuration directory.  This includes Ninja Multi-Config, which
   # is the native MSVC preset; treating only Visual Studio as multi-config
@@ -383,7 +385,7 @@ function(asciichat_configure_quic)
     # OpenSSL is an ExternalProject on a cold musl cache.  Run the real
     # header-and-link probe in a child configure after that target installs,
     # but before ngtcp2 configures against the staged prefix.
-    set(_quic_probe_source "${ASCIICHAT_DEPS_CACHE_DIR}/quic-tls-probe")
+    set(_quic_probe_source "${DEPENDENCY_CACHE_DIR}/quic-tls-probe")
     set(_quic_probe_build "${_quic_probe_source}-build")
     file(MAKE_DIRECTORY "${_quic_probe_source}")
     file(
@@ -422,6 +424,13 @@ endif()
     asciichat_check_quic_tls()
   endif()
 
+  # The executable's RUNPATH is not inherited by a shared ngtcp2 backend.
+  # Give the isolated backend its own search path for staged OpenSSL.
+  set(_quic_openssl_runtime_args)
+  if(UNIX AND _quic_shared AND ASCIICHAT_OPENSSL_RUNTIME_DIR)
+    list(APPEND _quic_openssl_runtime_args
+         "-DCMAKE_BUILD_RPATH:STRING=${ASCIICHAT_OPENSSL_RUNTIME_DIR}")
+  endif()
   externalproject_add(
     asciichat-ngtcp2-build
     SOURCE_DIR "${_ngtcp2_source}"
@@ -441,6 +450,7 @@ endif()
       "-DOPENSSL_CRYPTO_LIBRARY:FILEPATH=${_quic_crypto_file}"
       "-DOPENSSL_USE_STATIC_LIBS:BOOL=${OPENSSL_USE_STATIC_LIBS}"
       ${_quic_openssl_cache_args}
+      ${_quic_openssl_runtime_args}
       "-DVCPKG_MANIFEST_INSTALL:BOOL=OFF"
     BUILD_COMMAND
       ${CMAKE_COMMAND}

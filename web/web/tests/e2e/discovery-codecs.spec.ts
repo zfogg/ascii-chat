@@ -1,8 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
+import { VIDEO_CODEC_CAP_H264, VIDEO_CODEC_CAP_H265 } from "ascii-chat/network/packetBuilders";
 import { type ChildProcess, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { VIDEO_CODEC_CAP_H264, VIDEO_CODEC_CAP_H265 } from "../../src/network/packetBuilders";
 import { getRandomPort, waitForPort } from "./server-fixture";
 
 type CodecProbe = {
@@ -270,6 +270,8 @@ test("both browser codecs render through a browser-to-CLI discovery handoff", as
       String(signalPort),
       "--websocket-port",
       String(wsPort),
+      "--database-password",
+      "FixtureOnly!7ChaCha",
       "--database",
       path.join(root, "acds.db"),
       "--status-screen=false",

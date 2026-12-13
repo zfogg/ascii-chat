@@ -1,0 +1,989 @@
+/**
+ * @defgroup module_acds Discovery Service (ACDS)
+ * @brief 🔍 ascii-chat Discovery Service for session management and NAT traversal
+ *
+ * ACDS enables clients to discover servers using memorable session strings,
+ * provides WebRTC signaling for P2P connections, and handles NAT traversal.
+ */
+
+/**
+ * @defgroup acds_client ACDS Client
+ * @ingroup module_acds
+ * @brief Client-side session discovery, authentication, and signaling API.
+ *
+ * This is the client half of ACDS: it connects to the discovery service,
+ * resolves a session string, joins the session, and carries the metadata needed
+ * to move on to the media connection.
+ */
+
+/**
+ * @defgroup acds_server ACDS Server
+ * @ingroup module_acds
+ * @brief 🌐 Discovery server TCP connection manager
+ */
+
+/**
+ * @defgroup acds_protocol ACDS Wire Protocol
+ * @ingroup module_acds
+ * @brief Discovery packet formats, limits, and protocol dispatch interfaces.
+ */
+
+/**
+ * @defgroup acds_database ACDS Database
+ * @ingroup module_acds
+ * @brief 💾 SQLite-based session management
+ */
+
+/**
+ * @defgroup acds_signaling ACDS Signaling
+ * @ingroup module_acds
+ * @brief 🎬 WebRTC SDP/ICE signaling relay
+ */
+
+/**
+ * @defgroup acds_identity ACDS Identity
+ * @ingroup module_acds
+ * @brief 🔑 Ed25519 identity key management
+ */
+
+/**
+ * @defgroup acds_strings ACDS Session Strings
+ * @ingroup module_acds
+ * @brief 🏷️ Human-friendly session string generation
+ */
+
+/**
+ * @page topic_acds ascii-chat Discovery Service (ACDS)
+ * @ingroup module_acds
+ *
+ * @tableofcontents
+ *
+ * @section acds_overview Overview
+ *
+ * Welcome to ACDS—the magic that makes ascii-chat "just work" without dealing with networking headaches!
+ *
+ * **The Problem:** Running a video chat server should be as easy as starting a Zoom call. But networking
+ * is complicated:
+ * - **Port forwarding**: Most home routers block incoming connections, requiring manual router configuration
+ * - **IP addresses**: You need to know your public IP and communicate it to friends—tedious and error-prone
+ * - **NAT traversal**: Symmetric NAT makes peer-to-peer connections nearly impossible without help
+ * - **Firewalls**: Corporate and university networks often block non-standard ports
+ *
+ * **The ACDS Solution:** Instead of dealing with IP addresses and ports, you get:
+ *
+ * **Three-word session strings** like `purple-mountain-lake` that uniquely identify your session.
+ * Share those three words and people can join—no IP addresses, no port forwarding, no network configuration.
+ *
+ * ACDS transforms ascii-chat from a **LAN-only toy** into a **production-ready video conferencing system**
+ * that works anywhere, for anyone.
+ *
+ * **Implementation**: `src/discovery-service/`, `src/discovery/`, and
+ * `lib/discovery/`.
+ *
+ * What makes ACDS powerful?
+ * -------------------------
+ * - **Human-friendly**: Share "happy-sunset-ocean" instead of "73.251.42.118:{{ service.acip_port }}"
+ * - **NAT traversal support**: Supplies signaling and ICE configuration; peers
+ *   determine whether direct, STUN, or TURN connectivity succeeds
+ * - **Transport-aware setup**: Stores and relays the endpoint metadata needed to
+ *   establish TCP, WebSocket, WebTransport, or WebRTC connections
+ * - **mDNS for local**: Zero-config on LANs—no internet/server required
+ * - **Privacy-first**: ACDS never sees your media—only exchanges connection metadata
+ * - **Open protocol**: Run your own ACDS server for complete privacy
+ *
+ * @section acds_architecture Architecture
+ *
+ * @subsection acds_components Core Components
+ *
+ * ACDS consists of several tightly integrated components:
+ *
+ * @subsubsection acds_server_component Discovery Server
+ * @ingroup acds_server
+ * **Files**: `src/discovery-service/main.c`, `src/discovery-service/server.c`
+ *
+ * The main ACDS server that:
+ * - Listens for TCP connections on port {{ service.acds_port }} (default)
+ * - Handles session creation, lookup, and join requests
+ * - Relays WebRTC signaling (SDP offers/answers, ICE candidates)
+ * - Manages rate limiting to prevent abuse
+ * - Runs cleanup threads for expired sessions
+ *
+ * **Execution Model**:
+ * - The shared `network_server_t` drives listeners and connection callbacks.
+ * - Packet callbacks run serially per connection outside backend event loops.
+ * - Cleanup and rate-limit maintenance retain their own background work where
+ *   the implementation requires it; ACDS does not create one receive thread per
+ *   client.
+ *
+ * **Key Functions**:
+ * @code{.c}
+ * // Initialize ACDS server
+ * asciichat_error_t acds_server_init(acds_server_t *server, const acds_config_t *config);
+ *
+ * // Run server (blocking until shutdown)
+ * asciichat_error_t acds_server_run(acds_server_t *server);
+ *
+ * // Graceful shutdown
+ * void acds_server_shutdown(acds_server_t *server);
+ * @endcode
+ *
+ * @subsubsection acds_database_component Session Database
+ * @ingroup acds_database
+ * **File**: lib/acds/database.c, lib/acds/database.h
+ *
+ * SQLite-based session storage:
+ * - **Sessions table**: session_id, session_string, host_pubkey, password_hash, participants, capabilities
+ * - **Participants table**: participant_id, session_id, identity_pubkey, joined_at
+ * - **Rate events table**: IP address, event type, timestamp for rate limiting
+ * - **WAL mode**: Write-Ahead Logging for concurrent read performance
+ *
+ * **Database Schema**:
+ * @code{.sql}
+ * CREATE TABLE sessions (
+ *   session_id BLOB PRIMARY KEY,
+ *   session_string TEXT UNIQUE NOT NULL,
+ *   host_pubkey BLOB NOT NULL,
+ *   password_hash TEXT,
+ *   max_participants INTEGER DEFAULT 4,
+ *   current_participants INTEGER DEFAULT 0,
+ *   capabilities INTEGER DEFAULT 3,  -- video + audio
+ *   has_password INTEGER DEFAULT 0,
+ *   expose_ip_publicly INTEGER DEFAULT 0,
+ *   session_type INTEGER DEFAULT 0,  -- DirectTCP or WebRTC
+ *   server_address TEXT,
+ *   server_port INTEGER DEFAULT 0,
+ *   created_at INTEGER NOT NULL,
+ *   expires_at INTEGER NOT NULL
+ * );
+ *
+ * CREATE TABLE participants (
+ *   participant_id BLOB PRIMARY KEY,
+ *   session_id BLOB NOT NULL,
+ *   identity_pubkey BLOB NOT NULL,
+ *   joined_at INTEGER NOT NULL,
+ *   FOREIGN KEY (session_id) REFERENCES sessions(session_id) ON DELETE CASCADE
+ * );
+ * @endcode
+ *
+ * **Key Functions**:
+ * @code{.c}
+ * // Database lifecycle
+ * asciichat_error_t database_init(const char *db_path, sqlite3 **db);
+ * void database_close(sqlite3 *db);
+ *
+ * // Session operations
+ * asciichat_error_t database_session_create(sqlite3 *db, const acip_session_create_t *req,
+ *                                           const acds_config_t *config, acip_session_created_t *resp);
+ * asciichat_error_t database_session_lookup(sqlite3 *db, const char *session_string,
+ *                                           const acds_config_t *config, acip_session_info_t *resp);
+ * asciichat_error_t database_session_join(sqlite3 *db, const acip_session_join_t *req,
+ *                                         const acds_config_t *config, acip_session_joined_t *resp);
+ * asciichat_error_t database_session_leave(sqlite3 *db, const uint8_t session_id[16],
+ *                                          const uint8_t participant_id[16]);
+ *
+ * // Maintenance
+ * void database_session_cleanup_expired(sqlite3 *db);
+ * @endcode
+ *
+ * @subsubsection acds_signaling_component WebRTC Signaling
+ * @ingroup acds_signaling
+ * **File**: src/acds/signaling.c, src/acds/signaling.h
+ *
+ * Pure relay server for WebRTC signaling—no media processing:
+ * - Relays SDP offers/answers between participants
+ * - Relays ICE candidates for P2P connection establishment
+ * - Supports unicast (to specific participant) and broadcast (to all in session)
+ * - Uses participant_id → socket mapping from TCP server registry
+ *
+ * **Key Functions**:
+ * @code{.c}
+ * // Relay SDP offer/answer
+ * asciichat_error_t signaling_relay_sdp(sqlite3 *db, tcp_server_t *tcp_server,
+ *                                       const acip_webrtc_sdp_t *sdp, size_t total_packet_len);
+ *
+ * // Relay ICE candidate
+ * asciichat_error_t signaling_relay_ice(sqlite3 *db, tcp_server_t *tcp_server,
+ *                                       const acip_webrtc_ice_t *ice, size_t total_packet_len);
+ *
+ * // Broadcast to all participants in session
+ * asciichat_error_t signaling_broadcast(sqlite3 *db, tcp_server_t *tcp_server,
+ *                                       const uint8_t session_id[16], packet_type_t packet_type,
+ *                                       const void *packet, size_t packet_len);
+ * @endcode
+ *
+ * @subsubsection acds_identity_component Identity Management
+ * @ingroup acds_identity
+ * **File**: lib/acds/identity.c, lib/acds/identity.h
+ *
+ * Ed25519 identity key management for ACDS server:
+ * - Auto-generates identity key on first run
+ * - Loads existing key from the configured discovery identity path
+ * - Computes SHA256 fingerprint for display
+ * - Cross-platform key storage (Unix and Windows paths)
+ *
+ * **Key Functions**:
+ * @code{.c}
+ * // Key lifecycle
+ * asciichat_error_t acds_identity_generate(uint8_t public_key[32], uint8_t secret_key[64]);
+ * asciichat_error_t acds_identity_load(const char *path, uint8_t public_key[32], uint8_t secret_key[64]);
+ * asciichat_error_t acds_identity_save(const char *path, const uint8_t public_key[32],
+ *                                      const uint8_t secret_key[64]);
+ *
+ * // Display
+ * void acds_identity_fingerprint(const uint8_t public_key[32], char fingerprint[65]);
+ * asciichat_error_t acds_identity_default_path(char *path_out, size_t path_size);
+ * @endcode
+ *
+ * @subsubsection acds_strings_component Session Strings
+ * @ingroup acds_strings
+ * **File**: lib/acds/strings.c, lib/acds/strings.h
+ *
+ * Human-friendly session identifier generation:
+ * - Format: `adjective-noun-noun` (e.g., `bright-forest-river`)
+ * - ~100 adjectives, ~100 nouns = 1,000,000+ unique combinations
+ * - Cryptographically random selection via libsodium
+ * - Easy to speak, remember, and type without errors
+ *
+ * **Key Functions**:
+ * @code{.c}
+ * // Initialize generator (requires sodium_init())
+ * asciichat_error_t acds_string_init(void);
+ *
+ * // Generate random session string
+ * asciichat_error_t acds_string_generate(char *output, size_t output_size);
+ *
+ * // Validate session string (format + dictionary)
+ * bool is_session_string(const char *str);
+ * @endcode
+ *
+ * **Validation Rules** (enforced by is_session_string()):
+ * - Only lowercase ASCII letters and hyphens allowed
+ * - Exactly 2 hyphens separating 3 words (adjective-noun-noun format)
+ * - First word must be a valid adjective from wordlist (2500 adjectives)
+ * - Second and third words must be valid nouns from wordlist (5000 nouns)
+ * - Each word is 2-12 characters
+ * - No consecutive hyphens
+ * - Cannot start or end with hyphen
+ * - Length 5-47 characters
+ *
+ * @section acds_protocol Protocol
+ *
+ * @subsection acds_packet_flow Packet Flow
+ *
+ * ACDS uses the ACIP (ascii-chat Internet Protocol) packet format over TCP.
+ *
+ * **Session Creation Flow**:
+ * @code{.text}
+ * Server                                    ACDS
+ *   |                                        |
+ *   |--- ACIP_SESSION_CREATE --------------->|  (identity, capabilities, max_participants)
+ *   |                                        |  [Rate limit check]
+ *   |                                        |  [Signature verification (optional)]
+ *   |                                        |  [IP reachability check (Direct TCP)]
+ *   |                                        |  [Generate session_string]
+ *   |<-- ACIP_SESSION_CREATED ---------------|  (session_string, STUN/TURN servers)
+ *   |                                        |
+ * @endcode
+ *
+ * **Session Join Flow**:
+ * @code{.text}
+ * Client                                   ACDS
+ *   |                                        |
+ *   |--- ACIP_SESSION_LOOKUP --------------->|  (session_string)
+ *   |                                        |  [Rate limit check]
+ *   |<-- ACIP_SESSION_INFO ------------------|  (found, capabilities, has_password)
+ *   |                                        |
+ *   |--- ACIP_SESSION_JOIN ----------------->|  (session_string, identity, password)
+ *   |                                        |  [Rate limit check]
+ *   |                                        |  [Signature verification (optional)]
+ *   |                                        |  [Password verification (if required)]
+ *   |<-- ACIP_SESSION_JOINED ----------------|  (participant_id, server_address, TURN creds)
+ *   |                                        |
+ * @endcode
+ *
+ * **WebRTC Signaling Flow**:
+ * @code{.text}
+ * Client A                ACDS               Client B
+ *   |                      |                    |
+ *   |--- WEBRTC_SDP ------>|                    |  (SDP offer)
+ *   |                      |--- WEBRTC_SDP ---->|  (relay to recipient)
+ *   |                      |                    |
+ *   |                      |<-- WEBRTC_SDP ----|  (SDP answer)
+ *   |<-- WEBRTC_SDP -------|                    |  (relay to sender)
+ *   |                      |                    |
+ *   |--- WEBRTC_ICE ------>|                    |  (ICE candidates)
+ *   |                      |--- WEBRTC_ICE --->|  (relay)
+ *   |                      |                    |
+ * @endcode
+ *
+ * @subsection acds_packet_types Packet Types
+ *
+ * ACDS handles these ACIP packet types:
+ *
+ * | Packet Type | Direction | Description |
+ * |-------------|-----------|-------------|
+ * | ACIP_SESSION_CREATE | Client→ACDS | Create new session |
+ * | ACIP_SESSION_CREATED | ACDS→Client | Session created response |
+ * | ACIP_SESSION_LOOKUP | Client→ACDS | Query session info |
+ * | ACIP_SESSION_INFO | ACDS→Client | Session info response |
+ * | ACIP_SESSION_JOIN | Client→ACDS | Join existing session |
+ * | ACIP_SESSION_JOINED | ACDS→Client | Join response with connection info |
+ * | ACIP_SESSION_LEAVE | Client→ACDS | Leave session |
+ * | ACIP_WEBRTC_SDP | Client↔ACDS | SDP offer/answer relay |
+ * | ACIP_WEBRTC_ICE | Client↔ACDS | ICE candidate relay |
+ * | ACIP_ERROR | ACDS→Client | Error response |
+ *
+ * @section acds_nat_traversal NAT Traversal Technologies
+ *
+ * ACDS leverages multiple NAT traversal techniques to maximize connectivity:
+ *
+ * @subsection acds_upnp UPnP (Universal Plug and Play)
+ *
+ * - Automatic port forwarding via miniupnpc library
+ * - Enables direct TCP connections (lowest latency)
+ * - Opt in with `--port-forwarding` in server, discovery-service, client, or discovery modes
+ * - Maps active TCP and WebSocket listeners to the gateway-selected LAN address
+ * - Maps a reserved UDP port for each native WebRTC peer before ICE gathering
+ * - Requests a one-hour lease, renews halfway through the granted lease, and removes mappings on clean shutdown
+ * - Reports disabled, discovering, mapped, or unavailable status in the logs
+ * - Loopback-only and IPv6-only listeners do not request IPv4 mappings
+ *
+ * A mapping is not an external reachability test. Double NAT, CGNAT, or a host
+ * firewall may still prevent incoming connections. Conversely, mapping failure
+ * does not prevent direct connections through an existing manual forwarding rule.
+ * The discovery service itself still needs a reachable TCP/WebSocket endpoint;
+ * it does not gain a WebRTC fallback merely because router mapping failed.
+ * Private-WAN mappings remain locally usable but do not select Direct TCP for
+ * discovery; those sessions retain WebRTC setup.
+ * Quality probes made before discovery host selection do not modify the router.
+ * Listener mappings share the server lifecycle; UDP mappings belong to their WebRTC
+ * peer connection and are removed when it closes. Native WebRTC binds its ICE socket
+ * to the mapped IPv4 interface and port. STUN discovers and advertises that endpoint;
+ * normal ICE checks still select the connection path. Mapping failure leaves normal
+ * ICE/STUN/TURN available. Relay-only peers skip mapping. Browser peers do not create
+ * router mappings themselves. Recreate the peer connection after changing networks.
+ *
+ * @subsection acds_nat_pmp NAT-PMP (NAT Port Mapping Protocol)
+ *
+ * - Apple's alternative to UPnP
+ * - Common on Apple routers and some enterprise equipment
+ * - Also enables direct TCP connections
+ * - Supported via libnatpmp integration
+ *
+ * @subsection acds_webrtc WebRTC (ICE/STUN/TURN)
+ *
+ * - **STUN**: Discovers public IP/port mapping through NAT
+ * - **ICE**: Negotiates P2P connection through NAT using candidate gathering
+ * - **TURN**: Provides relay fallback when P2P fails (when configured and reachable)
+ * - WebRTC DataChannels provide reliable data transfer
+ *
+ * **Connection Priority**:
+ * Transport negotiation chooses a compatible endpoint. ACDS does not promise a
+ * fixed priority or that TURN is reachable; direct connectivity, ICE/STUN, and
+ * TURN are inputs to the negotiated result.
+ *
+ * @section acds_mdns mDNS Support (Local Network Discovery)
+ *
+ * ACDS also supports **mDNS (multicast DNS)** for local network discovery:
+ *
+ * @code{.bash}
+ * # Server announces on local network
+ * ascii-chat server --mdns
+ *
+ * # Client discovers servers automatically
+ * ascii-chat client --mdns
+ * @endcode
+ *
+ * **How it works**:
+ * - ACDS server advertises as `_ascii-chat-discovery-service._tcp.local`
+ * - Clients can discover ACDS servers on the LAN without knowing their IP
+ * - Zero-configuration for local sessions
+ * - No internet connectivity required
+ *
+ * @section acds_security Security
+ *
+ * @subsection acds_security_identity Identity Verification
+ *
+ * ACDS supports optional Ed25519 identity verification:
+ *
+ * **Server Identity** (`--require-server-identity`):
+ * - Servers must sign their SESSION_CREATE request with Ed25519
+ * - Prevents impersonation attacks
+ * - Signature covers: timestamp, capabilities, max_participants
+ *
+ * **Client Identity** (`--require-client-identity`):
+ * - Clients must sign their SESSION_JOIN request with Ed25519
+ * - Enables client whitelisting
+ * - Signature covers: timestamp, session_string
+ *
+ * **Timestamp Validation**:
+ * - All signed requests include Unix timestamp
+ * - 5-minute window for replay attack protection
+ * - Prevents captured requests from being replayed later
+ *
+ * @subsection acds_security_privacy Privacy Protection
+ *
+ * **IP Address Protection**:
+ * - By default, server IP is NOT revealed to clients
+ * - IP revealed only when:
+ *   - Password authentication succeeds, OR
+ *   - Server explicitly opts in with `expose_ip_publicly` flag
+ * - Prevents IP harvesting attacks
+ *
+ * **ACDS Never Sees Media**:
+ * - Only exchanges connection metadata (IPs, ports, session strings)
+ * - All media flows **directly between peers** using ACIP encryption
+ * - ACDS doesn't decrypt, proxy, or store media content
+ *
+ * @subsection acds_security_rate_limiting Rate Limiting
+ *
+ * ACDS implements rate limiting to prevent abuse:
+ *
+ * - **SESSION_CREATE**: Max 10 per hour per IP
+ * - **SESSION_LOOKUP**: Max 60 per minute per IP
+ * - **SESSION_JOIN**: Max 30 per minute per IP
+ * - Events stored in SQLite with automatic cleanup (1 hour retention)
+ * - Rate limit exceeded returns `ACIP_ERROR` packet
+ *
+ * @section acds_configuration Configuration
+ *
+ * @subsection acds_command_line Command-Line Options
+ *
+ * Run `ascii-chat discovery-service --help` (or `ascii-chat acds --help`)
+ * for the complete option list:
+ *
+ * **Network Options**:
+ * - `-p --port PORT`: TCP listen port (default: {{ service.acds_port }})
+ * - `[address] [address]`: IPv4 and/or IPv6 bind addresses (default: 127.0.0.1 ::1)
+ *
+ * **Database & Identity**:
+ * - `--database PATH`: Encrypted SQLite database file path (default:
+ *   ~/.ascii-chat/discovery.db)
+ * - `-k --key PATH`: Ed25519 identity key file path (default:
+ *   ~/.ascii-chat/discovery_identity)
+ *
+ * **Security Policies**:
+ * - `-S --require-server-identity`: Require servers to provide signed identity
+ * - `-C --require-client-identity`: Require clients to provide signed identity
+ * - `-V --require-server-verify`: Require servers to verify client identity during handshake
+ * - `-c --require-client-verify`: Require clients to verify server identity during handshake
+ *
+ * **WebRTC Configuration**:
+ * - `--stun-servers LIST`: Comma-separated STUN server URLs
+ * - `--turn-servers LIST`: Comma-separated TURN server URLs
+ * - `--turn-username USER`: Username for TURN server authentication
+ * - `--turn-credential PASS`: Credential/password for TURN server authentication
+ * - `--turn-secret SECRET`: Shared secret for dynamic TURN credential generation (HMAC-SHA1)
+ * - `--port-forwarding`: Enable UPnP/NAT-PMP for automatic router port mapping
+ *
+ * @subsection acds_examples Usage Examples
+ *
+ * @code{.bash}
+ * # Use the protected password file for each example below
+ * export ASCII_CHAT_DATABASE_PASSWORD_FILE=/run/credentials/acds-db
+ *
+ * # Run the discovery service on all interfaces
+ * ascii-chat discovery-service 0.0.0.0 :: --port {{ service.acds_port }}
+ *
+ * # Run with custom database and identity key
+ * ascii-chat discovery-service --database /var/lib/acds/sessions.db --key /etc/acds/identity.key
+ *
+ * # Run with strict identity requirements
+ * ascii-chat discovery-service --require-server-identity --require-client-identity
+ *
+ * # Run with debug logging
+ * ascii-chat -V --log-level debug discovery-service --port {{ service.acds_port }}
+ *
+ * # Run with custom STUN/TURN servers
+ * ascii-chat discovery-service \
+ *   --stun-servers "stun:stun.example.com:3478,stun:stun.l.google.com:19302" \
+ *   --turn-servers "turn:turn.example.com:3478" \
+ *   --turn-username myuser --turn-credential mypassword
+ * @endcode
+ *
+ * @section acds_database_encryption Discovery database encryption
+ *
+ * Persistent discovery databases use SQLite3 Multiple Ciphers 2.7.1 (SQLite
+ * 3.54.1) with a registered libsodium XChaCha20-Poly1305 page codec.
+ * Argon2id derives the key from the password and a random 16-byte salt using
+ * two passes and 64 MiB of memory. Each page write gets a random 24-byte
+ * nonce. Authentication binds the page number and the visible first-page
+ * header. The database and WAL/journal page payloads are encrypted. File
+ * size, page layout metadata, the separate identity key, unlocked process
+ * memory and older plaintext copies are outside this protection. An attacker
+ * with write access can restore an older intact database or replay an
+ * authenticated page at its original position. Keep the password separately from database
+ * backups in a secret manager. Use the same password on every restart.
+ *
+ * Use `--database-password-file FILE` or set
+ * `ASCII_CHAT_DATABASE_PASSWORD_FILE` to the path of a mounted service secret.
+ * On Unix use mode 0400 or 0600. On Windows restrict access through file ACLs.
+ * The file holds one UTF-8 password, optionally followed by LF or CRLF. The
+ * shipped systemd unit loads `/etc/ascii-chat/acds-db-password` with
+ * `LoadCredential=`. Literal `--database-password PASSWORD` values may appear
+ * in process listings or shell history. `--database :memory:` selects
+ * ephemeral storage. The password and password-file options are mutually exclusive.
+ *
+ * Use 12–256 Unicode code points and at least three of uppercase letters,
+ * lowercase letters, decimal digits, and punctuation or symbols. A password
+ * made only of decimal digits and punctuation or symbols can instead use four
+ * distinct digits and four distinct punctuation characters or symbols.
+ * Whitespace, controls, NUL and malformed UTF-8 are rejected. Accepted bytes
+ * are used without normalization and always treated as a passphrase. Generate
+ * passwords randomly. Use the ascii-chat SQLite3MC provider to read this format.
+ *
+ * @subsection acds_database_migration Offline migration and recovery
+ *
+ * Stop the service and all other readers and writers. Take a protected
+ * offline backup of the database and any WAL. As the service account, use
+ * the existing database path and a protected password file. For a plaintext
+ * source, choose a new password. For the legacy SQLite3MC ChaCha20 format,
+ * supply the existing password.
+ *
+ * @code{.sh}
+ * ascii-chat discovery-service --database /var/lib/acds/sessions.db \
+ *   --database-password-file /run/credentials/acds-db --database-migrate
+ * @endcode
+ *
+ * Migration checkpoints the original, copies its schema and data, and
+ * reopens the encrypted copy to verify integrity and foreign keys before
+ * replacing the original atomically. It retains
+ * `DATABASE.migration/plaintext.db` for a plaintext source or an encrypted
+ * `DATABASE.migration/chacha20.db` for a legacy ChaCha20 source. Start the updated service with the
+ * same password file and verify the expected records.
+ *
+ * If interrupted, keep the service offline and inspect both copies and
+ * their sidecars. Move the migration directory into protected storage
+ * before retrying from a verified source. If the swap succeeded,
+ * open the encrypted database with its password. Never mix sidecars from
+ * different copies. To roll back to an older binary, restore the protected
+ * backup offline using the appropriate password and binary. Retain the encrypted copy and its sidecars.
+ * Restrict access to plaintext backups and snapshots. Unlinking a file
+ * does not guarantee erasure on SSDs or copy-on-write filesystems.
+ *
+ * Recover a lost password from the secret manager or restore a backup
+ * whose password you still have. For rotation, take a protected offline
+ * encrypted backup, export a verified plaintext copy with tooling linked against the
+ * ascii-chat SQLite3MC provider in a private maintenance environment, then run migration
+ * on the copy with a newly validated password. Verify the replacement before
+ * installing it. Protect the plaintext export and its backup. Replacing the
+ * secret file alone does not rotate the key. Keep access to the prior
+ * binary in case a later version changes the password policy.
+ *
+ * @section acds_integration Integration with Client and Server
+ *
+ * @subsection acds_server_integration Server Integration
+ *
+ * When starting an ascii-chat server with ACDS registration:
+ *
+ * @code{.bash}
+ * # Server registers with ACDS and gets a session string
+ * ascii-chat server --acds --acds-server acds.example.com --acds-port {{ service.acds_port }}
+ *
+ * # Server displays session string for users to share
+ * # "Session: happy-sunset-ocean"
+ * @endcode
+ *
+ * **Server Registration Process**:
+ * 1. Server sends ACIP_SESSION_CREATE to ACDS
+ * 2. ACDS generates unique session_string and stores session info
+ * 3. ACDS returns session_string and STUN/TURN servers
+ * 4. Server displays session_string to user
+ * 5. Server maintains keepalive with ACDS
+ *
+ * @subsection acds_client_integration Client Integration
+ *
+ * When connecting to an ascii-chat server via ACDS:
+ *
+ * @code{.bash}
+ * # Client looks up session and connects
+ * ascii-chat client happy-sunset-ocean
+ *
+ * # Or with explicit ACDS server
+ * ascii-chat client happy-sunset-ocean --acds-server acds.example.com
+ * @endcode
+ *
+ * **Client Connection Process**:
+ * 1. Client sends ACIP_SESSION_LOOKUP to ACDS
+ * 2. If session found, client sends ACIP_SESSION_JOIN
+ * 3. ACDS returns server address/port (if allowed) or TURN credentials
+ * 4. Client attempts connection:
+ *    - Direct TCP to server_address:server_port (if available)
+ *    - WebRTC P2P via ICE/STUN (if direct fails)
+ *    - TURN relay (fallback)
+ *
+ * @section acds_error_handling Error Handling
+ *
+ * ACDS returns standardized error codes via ACIP_ERROR packets:
+ *
+ * | Error Code | Meaning |
+ * |------------|---------|
+ * | ERROR_SESSION_NOT_FOUND | Invalid session string |
+ * | ERROR_SESSION_FULL | Session at max capacity |
+ * | ERROR_INVALID_PASSWORD | Password verification failed |
+ * | ERROR_CRYPTO_VERIFICATION | Signature verification failed |
+ * | ERROR_RATE_LIMITED | Too many requests from IP |
+ * | ERROR_INVALID_PARAM | Malformed request |
+ *
+ * @section acds_deployment ACDS Deployment & Operation
+ *
+ * @subsection acds_official_operation Official ACDS Infrastructure
+ *
+ * The official ACDS infrastructure consists of two components:
+ *
+ * 1. **{{ service.discovery_site|replace("https://", "") }}** - Public key distribution website (HTTPS)
+ * 2. **{{ service.acds_host }}:{{ service.acds_port }}** - ACDS server (TCP)
+ *
+ * **Public Key Distribution via HTTPS** ({{ service.discovery_site|replace("https://", "") }}):
+ * - SSH Ed25519 public key: `{{ service.discovery_site }}{{ service.ssh_key_path }}` (OpenSSH format)
+ * - GPG public key: `{{ service.discovery_site }}{{ service.gpg_key_path }}` (GPG export format)
+ * - Both key types are provided as a convenience - clients can use either
+ * - Keys served over **HTTPS** for integrity and authenticity
+ * - HTML landing page displays key fingerprints and usage instructions
+ * - Plaintext rendering allows users to verify keys manually before downloading
+ *
+ * **ACDS Server** ({{ service.acds_host }}:{{ service.acds_port }}):
+ * - Default ACDS server address built into ascii-chat client
+ * - Handles session creation, lookup, join, and WebRTC signaling
+ * - Operates transparently - no manual configuration needed
+ * - Uses the Ed25519 keys published at {{ service.discovery_site|replace("https://", "") }}
+ *
+ * **Client Trust Model**:
+ * - ascii-chat client automatically trusts keys downloaded from `{{ service.discovery_site|replace("https://", "") }}` over HTTPS
+ * - Connects to `{{ service.acds_host }}:{{ service.acds_port }}` by default for ACDS operations
+ * - Keys are cached locally and trusted for subsequent connections
+ * - **User verification required** if ACDS keys ever change (prevents MITM attacks)
+ * - Alternative: Users can manually specify ACDS server and keys via command-line flags
+ *
+ * **Default Behavior** (no flags needed):
+ * @code{.bash}
+ * # Client automatically uses {{ service.acds_host }}:{{ service.acds_port }}
+ * # and trusts keys from {{ service.discovery_site|replace("https://", "") }}
+ * ascii-chat client happy-sunset-ocean
+ *
+ * # Or explicitly specify ACDS server and key
+ * ascii-chat client happy-sunset-ocean \
+ *   --acds-server {{ service.acds_host }} \
+ *   --acds-key {{ service.discovery_site }}{{ service.ssh_key_path }}
+ * @endcode
+ *
+ * **Manual Key Specification** (optional):
+ * @code{.bash}
+ * # Download and verify SSH key
+ * curl -O {{ service.discovery_site }}{{ service.ssh_key_path }}
+ * ssh-keygen -lf key.pub  # Verify fingerprint
+ *
+ * # Use local key file
+ * ascii-chat client happy-sunset-ocean \
+ *   --acds-key ~/.config/ascii-chat/acds_known_keys/{{ service.discovery_site|replace("https://", "") }}.pub
+ * @endcode
+ *
+ * @subsection acds_operator_guidance Running Your Own ACDS Server
+ *
+ * If you want to run your own ACDS instance for privacy or custom deployments,
+ * you should follow the same pattern as the official server:
+ *
+ * **Public Key Hosting via HTTPS** (Required for public ACDS servers):
+ *
+ * To make your ACDS server usable by clients, you **must** host at least one public key
+ * over HTTPS at a URL of your choice:
+ *
+ * - Host your ACDS key (SSH Ed25519 or GPG) at any HTTPS URL
+ * - Examples: `https://your-domain.com/acds-key.pub` (SSH) or `https://your-domain.com/acds.gpg` (GPG)
+ * - You can provide both SSH and GPG keys (like the official server) or just one type
+ * - **HTTPS is required** - HTTP is not acceptable for key distribution
+ * - Serve keys as plaintext so users can verify them in their browser
+ * - Provide an HTML landing page with key fingerprints and usage instructions
+ *
+ * **Why HTTPS Key Hosting is Critical**:
+ *
+ * For third-party ACDS servers, ascii-chat clients will **not work** unless they can:
+ * 1. Download your public key from your HTTPS URL, OR
+ * 2. Be manually configured with your public key file via `--acds-key` flag
+ *
+ * Note: The official `{{ service.discovery_site|replace("https://", "") }}` server is special-cased in the client - it
+ * automatically trusts keys downloaded from that domain over HTTPS. Your ACDS server
+ * will require explicit client configuration.
+ *
+ * **Client Configuration for Custom ACDS**:
+ *
+ * Clients connecting to your ACDS server must explicitly trust your key:
+ *
+ * @code{.bash}
+ * # Method 1: Download SSH key from your HTTPS endpoint (recommended)
+ * ascii-chat client session-name \
+ *   --acds-server acds.example.com \
+ *   --acds-key https://acds.example.com/acds-key.pub
+ *
+ * # Or download GPG key from your HTTPS endpoint
+ * ascii-chat client session-name \
+ *   --acds-server acds.example.com \
+ *   --acds-key https://acds.example.com/acds.gpg
+ *
+ * # Method 2: Distribute key file to users manually
+ * ascii-chat client session-name \
+ *   --acds-server acds.example.com \
+ *   --acds-key /path/to/acds-example-com.pub
+ * @endcode
+ *
+ * **IMPORTANT**: Without the `--acds-key` flag, ascii-chat will **not connect**
+ * to third-party ACDS servers. Only the official `{{ service.discovery_site|replace("https://", "") }}` server
+ * has automatic HTTPS key trust built into the client.
+ *
+ * @section acds_best_practices Best Practices
+ *
+ * **For Public ACDS Operators**:
+ * - **Host at least one public key (SSH or GPG) over HTTPS** - this is mandatory for clients to use your server
+ * - You can provide both SSH and GPG keys (like {{ service.discovery_site|replace("https://", "") }}) or just one type
+ * - Serve keys as plaintext for easy browser verification
+ * - Display key fingerprints on your HTML landing page
+ * - Document the `--acds-key https://your-domain.com/path/to/key` flag usage for your server
+ * - Clients must explicitly configure your key - only {{ service.discovery_site|replace("https://", "") }} has automatic trust
+ * - Enable identity requirements for production (`--require-server-identity`, `--require-client-identity`)
+ * - Monitor rate limit events for abuse detection
+ * - Configure appropriate STUN/TURN servers for your region
+ * - Regular database backups (SQLite file)
+ * - Consider key rotation policies (with advance user notification)
+ *
+ * **For Private ACDS Operators** (Corporate/Organizational):
+ * - Distribute ACDS public key via internal documentation or HTTPS
+ * - Require client/server identity verification (`--require-*-identity` flags)
+ * - Run ACDS on internal network (no public internet exposure)
+ * - Use mDNS for local network discovery where appropriate
+ * - Implement monitoring and alerting for session activity
+ *
+ * **For Server Hosts**:
+ * - Enable `--port-forwarding` for automatic port forwarding
+ * - Use identity keys for server authentication
+ * - Consider password-protecting sensitive sessions
+ * - Don't expose IP publicly unless necessary
+ *
+ * **For Clients**:
+ * - Verify server identity when possible (`--server-key`)
+ * - Use identity keys for authenticated sessions
+ * - Prefer local mDNS discovery on trusted networks
+ *
+ * @section acds_service_lifecycle Service Lifecycle
+ *
+ * The ACDS server follows a well-defined lifecycle with distinct phases:
+ *
+ * @subsection acds_lifecycle_initialization Initialization Phase
+ *
+ * **Entry Point**: `acds_main()` in `src/discovery-service/main.c`
+ *
+ * Initialization sequence:
+ * 1. **Signal Handling**: Register SIGINT/SIGTERM handlers for graceful shutdown
+ * 2. **Global Context**: Initialize the server, transport, and optional UPnP/mDNS contexts
+ * 3. **Server Initialization**: Call `acds_server_init()`
+ *    - Load or generate Ed25519 identity keys (stored in `~/.ascii-chat/discovery_identity`)
+ *    - Open SQLite database (`~/.ascii-chat/discovery.db` by default)
+ *    - Create database schema if missing
+ *    - Initialize rate limiter
+ *    - Create the shared `network_server_t` and its configured listeners
+ *    - Enable UPnP/NAT-PMP port mapping if requested
+ *    - Register mDNS service if enabled
+ * 4. **Thread Pool**: Create worker thread pool for background tasks
+ * 5. **Cleanup Thread**: Spawn background cleanup thread
+ * 6. **Status Screen**: Initialize optional discovery status UI
+ *
+ * @subsection acds_lifecycle_running Running Phase
+ *
+ * **Main Loop**: `acds_server_run()` in `src/discovery-service/server.c`
+ *
+ * Server runs through the shared event-driven connection layer:
+ * 1. **Accept Loop**: Let `network_server_t` accept and drive listeners
+ * 2. **Connection Callbacks**: Deliver lifecycle and packet callbacks serially
+ *    outside the backend event loop
+ * 3. **Client Processing**:
+ *    - Perform the shared crypto handshake
+ *    - Adopt the connection's `acip_transport_t`
+ *    - Process incoming ACIP packets:
+ *      - SESSION_CREATE/LOOKUP/JOIN - routed to `lib/discovery/database.c`
+ *      - WEBRTC_SDP/ICE - routed to signaling relay
+ *      - Invalid packets rejected with error response
+ * 4. **Connection Cleanup**: Stop producers, drain transport callbacks, and release client context
+ * 5. **Background Tasks**:
+ *    - Cleanup thread runs every 5 minutes
+ *    - Removes old rate limit events from database
+ *    - Cleans up expired sessions
+ *    - Monitors host migrations with timeout detection
+ *
+ * @subsection acds_lifecycle_shutdown Shutdown Phase
+ *
+ * **Graceful Shutdown**: Triggered by SIGINT/SIGTERM or application request
+ *
+ * Shutdown sequence in `acds_server_shutdown()`:
+ * 1. **Signal Main Loop**: Request the shared network server to stop
+ * 2. **Stop Accepting**: Stop listeners and interrupt pending backend I/O
+ * 3. **Drain Connections**: Stop producers and wait for transport callbacks
+ * 4. **Stop Workers**: Join the network server's backend workers
+ * 5. **Database Cleanup**: Checkpoint and close SQLite database
+ * 6. **Resource Cleanup**:
+ *    - Release UPnP/NAT-PMP port mappings
+ *    - Deregister mDNS service
+ *    - Free thread pool and memory
+ * 7. **Status Display**: Shutdown status screen UI
+ *
+ * @section acds_persistence Persistence and Data Management
+ *
+ * @subsection acds_sqlite_storage SQLite as Single Source of Truth
+ *
+ * ACDS uses SQLite as the authoritative storage for all persistent data:
+ *
+ * **Sessions Table** (`sessions`):
+ * - Indexed by 16-byte `session_id` (UUID)
+ * - Stores session metadata: string, host pubkey, capabilities, participant count, max participants
+ * - Tracks expiration time for automatic cleanup
+ * - Records whether IP is publicly exposed
+ * - Stores server address/port for Direct TCP connections
+ *
+ * **Participants Table** (`participants`):
+ * - Indexed by 16-byte `participant_id` (UUID)
+ * - Foreign key reference to `session_id`
+ * - Cascade delete when session expires
+ * - Stores participant's Ed25519 identity pubkey
+ * - Records join timestamp
+ *
+ * **Rate Limit Events Table** (`rate_events`):
+ * - Tracks request events for rate limiting (IP address, event type, timestamp)
+ * - Automatic cleanup removes events older than 1 hour
+ * - Prevents abuse through per-IP rate limiting:
+ *   - SESSION_CREATE: 10 per hour
+ *   - SESSION_LOOKUP: 60 per minute
+ *   - SESSION_JOIN: 30 per minute
+ *
+ * **Database Features**:
+ * - WAL (Write-Ahead Logging) mode for concurrent read performance
+ * - Synchronous writes for data integrity
+ * - Automatic schema migration on first run
+ * - Efficient queries with proper indexing
+ *
+ * @subsection acds_multikey_session Multi-Key Session Creation
+ *
+ * ACDS supports **multi-key session creation** - servers can register with multiple identity keys
+ * (e.g., SSH + GPG) in a single session.
+ *
+ * **Protocol** (defined in `server.h`):
+ * 1. Client sends `SESSION_CREATE` with first key
+ *    - ACDS generates session_id and stores in `pending_session`
+ *    - Client enters multi-key creation state: `in_multikey_session_create = true`
+ * 2. Client sends `SESSION_CREATE` with second key
+ *    - Key added to `pending_session_keys[]` array
+ *    - Duplicate detection prevents adding same key twice
+ * 3. Client sends `SESSION_CREATE` with zero key (empty key field)
+ *    - Finalizes session creation
+ *    - All keys in `pending_session_keys[]` written to database
+ *    - Session exits multi-key state
+ *
+ * **Implementation** (`acds_client_data_t` in `server.h`):
+ * - `in_multikey_session_create`: State flag
+ * - `pending_session`: Session data from first CREATE request
+ * - `pending_session_keys[]`: Array of Ed25519 public keys (up to MAX_IDENTITY_KEYS)
+ * - `num_pending_keys`: Count of keys received so far
+ *
+ * **Restrictions During Multi-Key Creation**:
+ * - Only PING/PONG packets allowed (other commands rejected)
+ * - Prevents interleaving with other session operations
+ * - Timeout after 5 minutes automatically clears pending state
+ *
+ * @subsection acds_host_migration Host Migration Management
+ *
+ * ACDS tracks **host migration** events when a session changes its host server.
+ *
+ * **Migration Tracking** (`migration_context_t` in `server.h`):
+ * - `session_id`: Session undergoing migration
+ * - `migration_start_ns`: When migration started (nanoseconds)
+ * - Array of up to 32 concurrent migrations
+ *
+ * **Migration Process**:
+ * 1. Host picks a future host (every 5 minutes proactively)
+ * 2. Host notifies ACDS of pending migration
+ * 3. New host connects to ACDS and takes over session
+ * 4. ACDS updates database with new host
+ * 5. Migration context tracked until completion
+ * 6. Timeout (configurable, typically 30 seconds) marks migration as failed
+ * 7. `database_session_clear_host()` clears host on timeout
+ *
+ * **Cleanup Thread Monitoring** (`monitor_host_migrations()`):
+ * - Wakes every 5 minutes
+ * - Checks each active migration for timeout
+ * - Calls `database_session_clear_host()` when timeout reached
+ *
+ * @section acds_peer_discovery Peer Discovery Integration
+ *
+ * ACDS provides both **server-side discovery service** and integrates with **client-side peer discovery**:
+ *
+ * @subsection acds_discovery_service Server-Side Discovery Service
+ *
+ * The ACDS server (`src/discovery-service/`) enables:
+ * 1. **Session Registration**: Servers register via SESSION_CREATE
+ * 2. **Session Lookup**: Clients find servers via SESSION_LOOKUP/SESSION_INFO
+ * 3. **Session Join**: Clients join via SESSION_JOIN
+ * 4. **Fallback Coordination**: ACDS provides STUN/TURN servers for WebRTC fallback
+ * 5. **Metadata Relay**: Participants can relay SDP/ICE through ACDS
+ *
+ * @subsection acds_client_discovery Client-Side Discovery Integration
+ *
+ * ascii-chat clients use ACDS for:
+ * 1. **Session String Resolution**: Convert "happy-sunset-ocean" → session metadata
+ * 2. **NAT Traversal**: Obtain STUN/TURN servers from ACDS
+ * 3. **Signaling Relay**: Optional relay of WebRTC signaling through ACDS
+ * 4. **Address Resolution**: Get server address (if allowed) for Direct TCP
+ *
+ * **Client Connection Sequence**:
+ * @code{.text}
+ * Client                ACDS               Server
+ *   |                    |                    |
+ *   |--- SESSION_LOOKUP->|                    |
+ *   |<-- SESSION_INFO ---|                    |
+ *   |--- SESSION_JOIN --->|                    |
+ *   |                    |-- [identity check]-|
+ *   |<-- SESSION_JOINED -|                    |
+ *   |<-- STUN/TURN list -|                    |
+ *   |                    |                    |
+ *   |-- Try Direct TCP ------->| (if addr provided)
+ *   |-- Try WebRTC P2P ------->| (via ICE/STUN)
+ *   |-- Try TURN relay ------->| (fallback)
+ * @endcode
+ *
+ * @subsection acds_mdns_discovery mDNS Local Discovery
+ *
+ * ACDS also integrates with **mDNS** for local network discovery:
+ * - Server registers as `_ascii-chat-discovery-service._tcp.local`
+ * - Clients can discover servers without knowing their IP
+ * - Useful for LANs where no internet connectivity is available
+ * - Zero-configuration for local sessions
+ *
+ * @section acds_files Implementation Files
+ *
+ * **Source Files (src/discovery-service/)**:
+ * - `main.c` - ACDS entry point, signal handling, initialization, main loop
+ * - `main.h` - Configuration structures and entry point declaration
+ * - `server.c` - TCP server implementation, client handlers, migration tracking, cleanup
+ * - `server.h` - Server structures, per-client state, migration context
+ * - `signaling.c` - WebRTC SDP/ICE relay implementation
+ * - `signaling.h` - Signaling relay function declarations
+ *
+ * **Library Files (lib/discovery/)**:
+ * - `database.c/h` - SQLite operations, session lifecycle, rate limiting
+ * - `session.c` - Session data structure helpers
+ * - `identity.c/h` - Ed25519 key generation, loading, saving, fingerprinting
+ * - `strings.c/h` - Session string generation (adjective-noun-noun)
+ * - `adjectives.c/nouns.c` - Word lists for session string generation
+ *
+ * **Network Protocol (lib/network/acip/)**:
+ * - `acds.c` - ACDS packet parsing and type definitions
+ * - `acds_handlers.c` - Packet type handlers (SESSION_*, WEBRTC_*)
+ * - `acds_client.c` - Client-side ACDS protocol helpers
+ * - `send.c` - ACDS packet sending helpers
+ * - Transport abstraction uses `lib/network/tcp/` for connection handling
+ *
+ * **Rate Limiting (lib/network/rate_limit/)**:
+ * - `rate_limit.c/h` - Rate limiter abstraction
+ * - `sqlite.c` - SQLite-backed rate limit event storage
+ *
+ * @see @ref topic_network "Network Protocol"
+ * @see @ref topic_handshake "Cryptographic Handshake"
+ * @see @ref topic_server "Server Architecture"
+ * @see @ref topic_client "Client Architecture"
+ */

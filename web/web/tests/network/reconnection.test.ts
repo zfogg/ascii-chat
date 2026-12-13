@@ -1,6 +1,6 @@
+import { SocketBridge } from "ascii-chat/network/SocketBridge";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import { WebSocket, WebSocketServer } from "ws";
-import { SocketBridge } from "../../src/network/SocketBridge";
 
 // WASM runs in isolated browsers; reconnection belongs to the socket adapter.
 Object.assign(globalThis, { WebSocket });

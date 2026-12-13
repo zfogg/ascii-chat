@@ -27,6 +27,7 @@
 #include <libplatform/rwlock.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
+#include <stdckdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -129,14 +130,10 @@ void time_sleep_ns(uint64_t ns) {
 }
 
 uint64_t time_elapsed_ns(uint64_t start_ns, uint64_t end_ns) {
-  // Handle wraparound (defensive - uint64_t won't wrap in practice at
-  // nanosecond resolution) but this is safe and handles any theoretical edge
-  // cases
-  if (end_ns >= start_ns) {
-    return end_ns - start_ns;
-  }
-  // Wraparound case (extremely unlikely)
-  return (UINT64_MAX - start_ns) + end_ns + 1;
+  // Elapsed time is a modular difference across the counter boundary.
+  uint64_t elapsed_ns;
+  (void)ckd_sub(&elapsed_ns, end_ns, start_ns);
+  return elapsed_ns;
 }
 
 // ============================================================================
@@ -148,18 +145,14 @@ uint64_t time_timespec_to_ns(const struct timespec *ts) {
     SET_ERRNO(ERROR_INVALID_PARAM, "null ts");
     return 0;
   }
-  // Check before multiplying so this also works with MSVC, which has no
-  // GNU __uint128_t extension.
-  if (ts->tv_sec < 0 || (uintmax_t)ts->tv_sec > UINT64_MAX / NS_PER_SEC_INT) {
+  uint64_t result;
+  if (ts->tv_sec < 0 ||
+      ckd_mul(&result, (uintmax_t)ts->tv_sec, NS_PER_SEC_INT) ||
+      ckd_add(&result, result, (uint64_t)ts->tv_nsec)) {
     SET_ERRNO(ERROR_INVALID_PARAM, "timespec value would overflow");
     return UINT64_MAX;
   }
-  uint64_t result = (uint64_t)ts->tv_sec * NS_PER_SEC_INT;
-  if ((uint64_t)ts->tv_nsec > UINT64_MAX - result) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "timespec value would overflow");
-    return UINT64_MAX;
-  }
-  return result + (uint64_t)ts->tv_nsec;
+  return result;
 }
 
 // ============================================================================

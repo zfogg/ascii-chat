@@ -337,6 +337,59 @@ static void test_transport_metadata_codec(void) {
                                          10, &length) == ERROR_INVALID_PARAM);
 }
 
+TEST_CASE("HTTP/3 output vector sizes are checked before publication",
+          "[quic][http3]") {
+  const nghttp3_vec vectors[] = {
+      {.base = nullptr, .len = SIZE_MAX - 1},
+      {.base = nullptr, .len = 1},
+      {.base = nullptr, .len = 1},
+  };
+  size_t bytes = 42;
+  REQUIRE(http3_output_size(vectors, 0, &bytes));
+  CHECK(bytes == 0);
+  REQUIRE(http3_output_size(vectors, 2, &bytes));
+  CHECK(bytes == SIZE_MAX);
+  bytes = 42;
+  CHECK_FALSE(http3_output_size(vectors, 3, &bytes));
+  CHECK(bytes == 42);
+}
+
+TEST_CASE(
+    "HTTP/3 control output accounts for partial writes and acknowledgements",
+    "[quic][http3]") {
+  http_server_http3_t *server = nullptr;
+  REQUIRE(http_server_http3_create("https://client.example", "/acip", 3, 7, 11,
+                                   nullptr, nullptr, &server) == ASCIICHAT_OK);
+  int64_t stream;
+  bool fin;
+  nghttp3_vec vectors[2];
+  size_t count;
+  REQUIRE(http_server_http3_write(server, &stream, &fin, vectors, 2, &count) ==
+          ASCIICHAT_OK);
+  REQUIRE(stream == 3);
+  REQUIRE(count == 1);
+  REQUIRE(vectors[0].len > 1);
+  const size_t total = vectors[0].len;
+  const uint8_t *settings = vectors[0].base;
+
+  CHECK(http_server_http3_wrote(server, stream, total + 1) ==
+        ERROR_INVALID_PARAM);
+  CHECK(http_server_http3_ack(server, stream, 1) == ERROR_INVALID_PARAM);
+  REQUIRE(http_server_http3_wrote(server, stream, 1) == ASCIICHAT_OK);
+  CHECK(http_server_http3_ack(server, stream, 2) == ERROR_INVALID_PARAM);
+  REQUIRE(http_server_http3_ack(server, stream, 1) == ASCIICHAT_OK);
+  REQUIRE(http_server_http3_write(server, &stream, &fin, vectors, 2, &count) ==
+          ASCIICHAT_OK);
+  CHECK(stream == 3);
+  CHECK(count == 1);
+  CHECK(vectors[0].base == settings + 1);
+  CHECK(vectors[0].len == total - 1);
+  REQUIRE(http_server_http3_wrote(server, stream, total - 1) == ASCIICHAT_OK);
+  REQUIRE(http_server_http3_ack(server, stream, total - 1) == ASCIICHAT_OK);
+  http_server_http3_destroy(&server);
+  CLEAR_ERRNO_ALL();
+}
+
 TEST_CASE("HTTP/3 WebTransport and endpoint metadata",
           "[unit][network][quic][standalone]") {
   log_init(NULL, LOG_ERROR, false, false);

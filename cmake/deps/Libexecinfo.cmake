@@ -19,8 +19,8 @@ if(USE_MUSL)
 
   include(ExternalProject)
 
-  set(LIBEXECINFO_PREFIX "${MUSL_DEPS_DIR_STATIC}/libexecinfo")
-  set(LIBEXECINFO_BUILD_DIR "${MUSL_DEPS_DIR_STATIC}/libexecinfo-build")
+  set(LIBEXECINFO_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/libexecinfo/install")
+  set(LIBEXECINFO_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/libexecinfo/build")
 
   # Only add external project if library doesn't exist
   if(NOT EXISTS "${LIBEXECINFO_PREFIX}/lib/libexecinfo.a")
@@ -30,6 +30,7 @@ if(USE_MUSL)
       asciichat-libexecinfo-musl
       GIT_REPOSITORY https://github.com/mikroskeem/libexecinfo.git
       GIT_TAG master
+      SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/libexecinfo"
       PREFIX ${LIBEXECINFO_BUILD_DIR}
       STAMP_DIR ${LIBEXECINFO_BUILD_DIR}/stamps
       UPDATE_DISCONNECTED 1

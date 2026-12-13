@@ -9,17 +9,19 @@
  * @{
  */
 
-/* Existing buffer budgets in bytes, including NUL for text storage. */
-#define H265_ASCII_SCRATCH_COLUMNS 256
-#define H265_ASCII_SCRATCH_ROWS 64
-
 #include "server.h"
+#include <ascii-chat/buffer.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/limits.h>
 #include <ascii-chat/debug/named.h>
+#include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/video/h265/decoder.h>
+#include <ascii-chat/video/rgba/video_frame.h>
 #include <stdlib.h>
 #include <string.h>
+
+#define H265_SERVER_MAX_DIMENSION 16384u
+#define H265_RGBA_BYTES_PER_PIXEL 4u
 
 typedef struct {
   uint32_t client_id;
@@ -117,11 +119,27 @@ h265_server_client_t *h265_server_get_client_decoder(h265_server_context_t *ctx,
 asciichat_error_t
 h265_server_decode_and_convert(h265_server_client_t *client,
                                const uint8_t *h265_packet, size_t packet_size,
-                               uint8_t *output_rgba, uint16_t *output_width,
+                               uint8_t **output_rgba, uint16_t *output_width,
                                uint16_t *output_height, size_t *output_size) {
   if (!client || !h265_packet || !output_rgba || !output_width ||
       !output_height || !output_size) {
     return SET_ERRNO(ERROR_INTERNAL, "Invalid arguments to decode_and_convert");
+  }
+
+  *output_rgba = NULL;
+  if (packet_size <= 5 || packet_size > MAX_PACKET_SIZE) {
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Invalid H.265 packet size: %zu",
+                     packet_size);
+  }
+
+  const uint16_t width = ((uint16_t)h265_packet[1] << 8) | h265_packet[2];
+  const uint16_t height = ((uint16_t)h265_packet[3] << 8) | h265_packet[4];
+  if (!width || !height || width > H265_SERVER_MAX_DIMENSION ||
+      height > H265_SERVER_MAX_DIMENSION ||
+      width >
+          VIDEO_FRAME_BUFFER_MAX_SIZE / H265_RGBA_BYTES_PER_PIXEL / height) {
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Unsupported H.265 frame size: %ux%u",
+                     width, height);
   }
 
   h265_client_decoder_t *client_dec = (h265_client_decoder_t *)client;
@@ -129,35 +147,39 @@ h265_server_decode_and_convert(h265_server_client_t *client,
     return SET_ERRNO(ERROR_INTERNAL, "Invalid client decoder state");
   }
 
-  uint8_t ascii_buf[H265_ASCII_SCRATCH_COLUMNS * H265_ASCII_SCRATCH_ROWS];
-  size_t ascii_size = sizeof(ascii_buf);
+  const size_t pixels = (size_t)width * height;
+  size_t luma_size = pixels;
+  uint8_t *luma = buffer_alloc(NULL, luma_size);
+  if (!luma)
+    return ERROR_MEMORY;
 
   asciichat_error_t result =
       h265_decode(client_dec->decoder, h265_packet, packet_size, output_width,
-                  output_height, ascii_buf, &ascii_size);
+                  output_height, luma, &luma_size);
 
   if (result != ASCIICHAT_OK) {
+    buffer_release(luma);
     return result;
   }
 
-  size_t required_rgba_size = (size_t)(*output_width) * (*output_height) * 4;
-  if (*output_size < required_rgba_size) {
-    *output_size = required_rgba_size;
-    return SET_ERRNO(ERROR_NETWORK_SIZE,
-                     "Output buffer too small: need %zu, have %zu",
-                     required_rgba_size, *output_size);
+  const size_t rgba_size = pixels * H265_RGBA_BYTES_PER_PIXEL;
+  uint8_t *rgba = buffer_alloc(NULL, rgba_size);
+  if (!rgba) {
+    buffer_release(luma);
+    return ERROR_MEMORY;
   }
 
-  for (size_t i = 0;
-       i < ascii_size && i < (size_t)(*output_width) * (*output_height); i++) {
-    uint8_t val = ascii_buf[i];
-    output_rgba[i * 4 + 0] = val;
-    output_rgba[i * 4 + 1] = val;
-    output_rgba[i * 4 + 2] = val;
-    output_rgba[i * 4 + 3] = 255;
+  for (size_t i = 0; i < luma_size; ++i) {
+    uint8_t *pixel = rgba + i * H265_RGBA_BYTES_PER_PIXEL;
+    pixel[0] = luma[i];
+    pixel[1] = luma[i];
+    pixel[2] = luma[i];
+    pixel[3] = 255;
   }
+  buffer_release(luma);
 
-  *output_size = required_rgba_size;
+  *output_rgba = rgba;
+  *output_size = rgba_size;
   client_dec->last_width = *output_width;
   client_dec->last_height = *output_height;
 

@@ -29,7 +29,7 @@ TEST_CASE("gpg_authentication/sign_message_with_gpg_key",
   }
 
   const char *message = "Authentication challenge nonce 123456";
-  uint8_t signature[512];
+  uint8_t signature[GPG_SIGNATURE_PACKET_CAPACITY];
   size_t signature_len = 0;
 
   int result = gpg_sign_with_key(test_key_id, (const uint8_t *)message,
@@ -37,10 +37,10 @@ TEST_CASE("gpg_authentication/sign_message_with_gpg_key",
 
   REQUIRE((result) == (0));
   REQUIRE((signature_len) > (0));
-  REQUIRE((signature_len) < (512));
+  REQUIRE(signature_len <= sizeof(signature));
 
   // Ed25519 OpenPGP signatures are typically ~119 bytes
-  INFO("Signature created: %zu bytes");
+  INFO("Signature created: " << signature_len << " bytes");
 }
 
 TEST_CASE("gpg_authentication/verify_valid_signature",
@@ -51,7 +51,7 @@ TEST_CASE("gpg_authentication/verify_valid_signature",
   }
 
   const char *message = "Authentication challenge nonce 123456";
-  uint8_t signature[512];
+  uint8_t signature[GPG_SIGNATURE_PACKET_CAPACITY];
   size_t signature_len = 0;
 
   // First create a signature
@@ -77,7 +77,7 @@ TEST_CASE("gpg_authentication/reject_tampered_message",
 
   const char *message = "Authentication challenge nonce 123456";
   const char *tampered = "TAMPERED challenge nonce 123456";
-  uint8_t signature[512];
+  uint8_t signature[GPG_SIGNATURE_PACKET_CAPACITY];
   size_t signature_len = 0;
 
   // Create signature for original message

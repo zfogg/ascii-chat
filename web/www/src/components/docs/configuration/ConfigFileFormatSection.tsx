@@ -1,5 +1,6 @@
 import { Heading } from "@ascii-chat/shared/components";
 import { CodeBlock } from "@ascii-chat/shared/components";
+import { service } from "@ascii-chat/shared/service";
 import TrackedLink from "../../TrackedLink";
 
 export default function ConfigFileFormatSection() {
@@ -113,7 +114,7 @@ export default function ConfigFileFormatSection() {
         <CodeBlock language="bash">
           {`# ===== NETWORK =====
 [network]
-port = 27224
+port = ${service.acipPort}
 
 # ===== SERVER =====
 [server]
@@ -123,7 +124,7 @@ max_clients = 32
 
 # ===== CLIENT =====
 [client]
-address = "localhost:27224"
+address = "localhost:${service.acipPort}"
 width = 110
 height = 70
 color_mode = "auto"              # see /docs/terminal

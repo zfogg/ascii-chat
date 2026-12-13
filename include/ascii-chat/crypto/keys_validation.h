@@ -79,7 +79,7 @@ asciichat_error_t validate_public_key(const public_key_t *key);
  *
  * @note Key type validation: Checks that key type is one of:
  *       KEY_TYPE_ED25519 or KEY_TYPE_X25519
- *       GPG keys are NOT supported for private keys (only public).
+ *       Private OpenPGP identities use the Ed25519 representation.
  *
  * @note Key size: Ed25519 private keys are 64 bytes (seed + public).
  *       X25519 private keys are 32 bytes.

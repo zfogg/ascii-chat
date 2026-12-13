@@ -42,9 +42,7 @@
 // Include fnv1a for hash function (it doesn't depend on common.h)
 #include "util/fnv1a.h"
 
-// UBSan-safe hash wrapper for uthash (fnv1a uses 64-bit arithmetic, no
-// overflow) Note: uthash expects HASH_FUNCTION(keyptr, keylen, hashv) where
-// hashv is an output parameter
+// Use the shared FNV-1a implementation for uthash's HASH_FUNCTION hook.
 #undef HASH_FUNCTION
 static inline unsigned uthash_ascii_chat_hash(const void *keyptr,
                                               size_t keylen) {

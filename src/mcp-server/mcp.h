@@ -22,19 +22,14 @@
 #include <libplatform/filesystem.h>
 #include <libplatform/mutex.h>
 #include <libplatform/system.h>
+#include <stdckdint.h>
 #include <string.h>
 #include <yyjson.h>
 
-// Avoid yyjson's intentional unsigned wraparound in object lookup under integer
-// sanitizers.
 static inline yyjson_val *mcp_get(yyjson_val *obj, const char *name) {
-  if (!yyjson_is_obj(obj) || !yyjson_obj_size(obj))
-    return NULL;
-  size_t i, count;
-  yyjson_val *key, *value;
-  yyjson_obj_foreach(obj, i, count, key,
-                     value) if (yyjson_equals_str(key, name)) return value;
-  return NULL;
+  yyjson_obj_iter iter;
+  return yyjson_obj_iter_init(obj, &iter) ? yyjson_obj_iter_get(&iter, name)
+                                          : NULL;
 }
 
 #define MCP_MAX_INPUT_DEFAULT (24u * 1024u * 1024u)
@@ -66,9 +61,10 @@ static inline size_t mcp_request_body_limit(const mcp_policy_t *policy) {
   size_t upload =
       policy->upload_limit ? policy->upload_limit : MCP_UPLOAD_LIMIT_DEFAULT;
   size_t groups = upload / 3 + (upload % 3 != 0);
-  if (groups > (SIZE_MAX - overhead - 1) / 4)
+  size_t body_limit;
+  if (ckd_mul(&body_limit, groups, 4) ||
+      ckd_add(&body_limit, body_limit, overhead) || body_limit == SIZE_MAX)
     return SIZE_MAX - 1;
-  size_t body_limit = groups * 4 + overhead;
   return body_limit > MCP_MAX_INPUT_DEFAULT ? body_limit
                                             : MCP_MAX_INPUT_DEFAULT;
 }

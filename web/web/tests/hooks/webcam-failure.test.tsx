@@ -19,7 +19,7 @@ const media = vi.hoisted(() => ({
   pattern: vi.fn(),
   encoder: vi.fn(),
 }));
-vi.mock("@ascii-chat/shared", async (importOriginal) => ({
+vi.mock("ascii-chat/video", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   createTestPatternVideoSource: media.pattern,
 }));

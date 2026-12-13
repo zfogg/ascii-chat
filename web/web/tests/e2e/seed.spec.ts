@@ -11,10 +11,10 @@ function moduleUrl(path: string): string {
 }
 
 const mirrorModuleUrl = moduleUrl(
-  "../../../packages/shared/src/wasm/mirror.ts",
+  "../../../packages/ascii-chat/src/wasm/mirror.ts",
 );
 const rasterWorkerUrl = moduleUrl(
-  "../../../packages/shared/src/components/AsciiRenderer/RasterWorker.ts",
+  "../../../packages/ascii-chat/src/react-renderer/RasterWorker.ts",
 );
 
 async function openMirror(page: Page, seed?: string) {

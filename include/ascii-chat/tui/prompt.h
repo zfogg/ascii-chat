@@ -9,6 +9,7 @@
  */
 
 #pragma once
+#include <ascii-chat/api.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <libplatform/question.h>
 #include <stddef.h>
@@ -24,7 +25,7 @@ asciichat_error_t ui_prompt_present(const char *prompt, const char *visible,
 asciichat_error_t ui_prompt_present_kind(const char *prompt,
                                          const char *visible, size_t cursor,
                                          bool secret, ui_prompt_kind_t kind);
-const char *ui_prompt_kind_name(ui_prompt_kind_t kind);
+ASCIICHAT_API const char *ui_prompt_kind_name(ui_prompt_kind_t kind);
 const char *ui_prompt_usage_name(const void *snapshot);
 /** Dismiss a prompt and restore its previous interactive owner, if still live.
  */

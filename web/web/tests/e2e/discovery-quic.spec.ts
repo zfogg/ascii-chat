@@ -307,6 +307,8 @@ for (const { browserQuic, hostWebRtc } of [
               "127.0.0.1",
             ]
             : []),
+          "--database-password",
+          "FixtureOnly!7ChaCha",
           "--database",
           resolve(root, "acds.db"),
           "--status-screen=false",

@@ -66,6 +66,7 @@
 
 #include "../../asciichat_errno.h"
 #include "../../common.h"
+#include <ascii-chat/api.h>
 #include <ascii-chat/common/limits.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -325,7 +326,7 @@ bool ice_is_connected(struct webrtc_peer_connection *pc);
  * @param pc Peer connection to query
  * @return libdatachannel peer connection ID, or -1 if pc is NULL
  */
-int webrtc_get_rtc_id(struct webrtc_peer_connection *pc);
+ASCIICHAT_API int webrtc_get_rtc_id(struct webrtc_peer_connection *pc);
 
 /**
  * @brief Get selected candidate pair

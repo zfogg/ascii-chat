@@ -12,6 +12,7 @@
 #include <ascii-chat/common.h>
 #include <emscripten.h>
 #include <options/options.h>
+#include <stdckdint.h>
 #include <stdint.h>
 
 /* Uploads carry pixels, not remote flip preferences. Resolve orientation from
@@ -21,8 +22,9 @@ int browser_capture_transform_required(void) {
 }
 
 int browser_capture_transform_rgba(uint8_t *pixels, int width, int height) {
-  if (!pixels || width <= 0 || height <= 0 ||
-      (size_t)width > SIZE_MAX / (size_t)height / 4) {
+  size_t count, bytes;
+  if (!pixels || width <= 0 || height <= 0 || ckd_mul(&count, width, height) ||
+      ckd_mul(&bytes, count, 4)) {
     SET_ERRNO(ERROR_INVALID_PARAM,
               "Invalid browser capture pixels or dimensions");
     return -1;
@@ -30,7 +32,6 @@ int browser_capture_transform_rgba(uint8_t *pixels, int width, int height) {
   bool flip_x = GET_OPTION(flip_x), flip_y = GET_OPTION(flip_y);
   if (!flip_x && !flip_y)
     return 0;
-  size_t count = (size_t)width * (size_t)height;
   for (size_t i = 0; i < count; ++i) {
     size_t x = i % (size_t)width, y = i / (size_t)width;
     size_t target = (flip_y ? (size_t)height - 1 - y : y) * (size_t)width +

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>verification.h(3)</title>
   </head>
@@ -73,23 +45,27 @@
           <p class="Pp">
             <br />
             <br />
-            int <b>gpg_verify_detached_ed25519</b> (const char *key_id, const
-            <b>uint8_t</b> *message, size_t message_len, const <b>uint8_t</b>
-            signature[<b>ED25519_SIGNATURE_SIZE</b>])
+            <b>asciichat_error_t</b> <b>gpg_verify_detached_ed25519</b> (const
+            char *key_id, const <b>uint8_t</b> *message, size_t message_len,
+            const
+            <b>uint8_t</b> signature[<b>ED25519_SIGNATURE_SIZE</b>])
             <br />
-            Verify Ed25519 signature using GPG binary. int
-            <b>gpg_verify_signature</b> (const <b>uint8_t</b> *public_key, const
-            <b>uint8_t</b> *message, size_t message_len, const
+            Verify a raw Ed25519 challenge signature using the selected local
+            key.
+            <b>asciichat_error_t</b> <b>gpg_verify_signature</b> (const <b
+            >uint8_t</b>
+            *public_key, const <b>uint8_t</b> *message, size_t message_len,
+            const
             <b>uint8_t</b> *signature)
             <br />
-            Verify Ed25519 signature using libgcrypt (no GPG binary required).
-            int
-            <b>gpg_verify_signature_with_binary</b> (const
-            <b>uint8_t</b> *signature, size_t signature_len, const
-            <b>uint8_t</b> *message, size_t message_len, const char
-            *expected_key_id)
+            Verify raw Ed25519 over the exact bytes supplied using libsodium.
+            <b>asciichat_error_t</b> <b>gpg_verify_signature_with_binary</b>
+            (const
+            <b>uint8_t</b> *signature, size_t signature_len, const <b
+            >uint8_t</b>
+            *message, size_t message_len, const char *expected_key_id)
             <br />
-            Verify OpenPGP signature using GPG binary.
+            Verify a binary detached OpenPGP packet with RNP.
             <br />
             <br />
           </p>
@@ -100,9 +76,29 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">GPG signature verification interface.</p>
+        <p class="Pp">
+          The verification operation depends on the signature representation and
+          where the public key comes from.
+        </p>
         <p class="Pp"></p>
-        <p class="Pp"></p>
+        <ul class="Bl-bullet">
+          <li>
+            <b>gpg_verify_detached_ed25519()</b> resolves a local signing key
+            and verifies the signature over a SHA-512 challenge digest.
+          </li>
+          <li>
+            <b>gpg_verify_signature()</b> uses an existing raw Ed25519 public
+            key and verifies the exact bytes supplied by the caller.
+          </li>
+          <li>
+            <b>gpg_verify_signature_with_binary()</b> verifies a detached binary
+            OpenPGP packet and can check the identity of the signer.
+          </li>
+        </ul>
+        <p class="Pp"><b>Author</b></p>
+        <div class="Bd-indent">Zachary Fogg me@zfo.gg</div>
+        <p class="Pp"><b>Date</b></p>
+        <div class="Bd-indent">October 2025</div>
         <p class="Pp">Definition in file <b>verification.h</b>.</p>
       </section>
       <section class="Sh">
@@ -114,7 +110,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.16.125</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

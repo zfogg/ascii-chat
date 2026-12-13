@@ -147,7 +147,7 @@ The `bun run build` command executes `scripts/build.sh` which:
 The core ascii-chat C code (mirror and client modes) is compiled to WebAssembly using Emscripten. This allows:
 
 - Video processing in the browser
-- Crypto operations (X25519, XSalsa20-Poly1305)
+- Crypto operations (X25519, XChaCha20-Poly1305)
 - Packet protocol handling
 - All with minimal JavaScript overhead
 

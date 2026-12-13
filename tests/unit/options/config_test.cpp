@@ -1,5 +1,6 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 /**
  * @file config_test.c
  * @brief Unit tests for lib/config.c - TOML configuration file parsing
@@ -16,10 +17,12 @@
  */
 
 #include <errno.h>
+#include <optional>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <string>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -33,6 +36,13 @@
 #include <libplatform/filesystem.h>
 #include <libplatform/system.h>
 #include <options/options.h>
+#include <options/registry/mode_defaults.h>
+
+#include <string>
+
+extern "C" {
+#include <libflags/explicit.h>
+}
 
 #define unlink platform_unlink
 #define rmdir platform_rmdir_recursive
@@ -126,6 +136,86 @@ static char *create_temp_dir(void) {
 // =============================================================================
 // Basic Loading Tests
 // =============================================================================
+
+TEST_CASE("config/mode_settings_override_and_extend_shared_settings",
+          "[config] [unit]") {
+  struct config_example {
+    const char *extension;
+    const char *shared;
+    const char *scoped;
+  };
+  const auto example = GENERATE(
+      config_example{"toml", "[network]\nport=28000\nwebsocket_port=28001\n",
+                     "[server.network]\nport=27225\n"
+                     "[client.network]\nport=28002\n"
+                     "[discovery.network]\nport=28003\n"
+                     "[discovery-service.network]\nport=27224\n"
+                     "[mcp-server.network]\nport=28004\n"
+                     "[api-server.network]\nport=28005\n"},
+      config_example{"yaml", "network: {port: 28000, websocket_port: 28001}\n",
+                     "server: {network: {port: 27225}}\n"
+                     "client: {network: {port: 28002}}\n"
+                     "discovery: {network: {port: 28003}}\n"
+                     "discovery-service: {network: {port: 27224}}\n"
+                     "mcp-server: {network: {port: 28004}}\n"
+                     "api-server: {network: {port: 28005}}\n"},
+      config_example{"json",
+                     R"("network": {"port": 28000, "websocket_port": 28001},)",
+                     R"("server": {"network": {"port": 27225}},
+             "client": {"network": {"port": 28002}},
+             "discovery": {"network": {"port": 28003}},
+             "discovery-service": {"network": {"port": 27224}},
+             "mcp-server": {"network": {"port": 28004}},
+             "api-server": {"network": {"port": 28005}})"});
+  const bool has_shared = GENERATE(false, true);
+  CAPTURE(example.extension, has_shared);
+  struct config_directory {
+    char *path = create_temp_dir();
+    ~config_directory() {
+      if (path) {
+        rmdir(path);
+        free(path);
+      }
+    }
+  } directory;
+  REQUIRE(directory.path != nullptr);
+  const std::string path =
+      std::string(directory.path) + "/settings." + example.extension;
+  std::string content =
+      std::string(has_shared ? example.shared : "") + example.scoped;
+  if (strcmp(example.extension, "json") == 0)
+    content = '{' + content + '}';
+  FILE *output = fopen(path.c_str(), "wb");
+  REQUIRE(output != nullptr);
+  const size_t written = fwrite(content.data(), 1, content.size(), output);
+  REQUIRE(fclose(output) == 0);
+  REQUIRE(written == content.size());
+
+  const struct {
+    asciichat_mode_t mode;
+    int port;
+  } expected_ports[] = {{MODE_SERVER, 27225},
+                        {MODE_CLIENT, 28002},
+                        {MODE_DISCOVERY, 28003},
+                        {MODE_DISCOVERY_SERVICE, 27224},
+                        {MODE_MCP_SERVER, 28004},
+                        {MODE_API_SERVER, 28005},
+                        {MODE_MIRROR, OPT_PORT_INT_DEFAULT}};
+  for (const auto &expected : expected_ports) {
+    CAPTURE(expected.mode);
+    flags_explicit_state_destroy();
+    options_t options = options_t_new();
+    options.detected_mode = expected.mode;
+    REQUIRE(config_load_and_apply(expected.mode, path.c_str(), true,
+                                  &options) == ASCIICHAT_OK);
+    apply_mode_specific_defaults(&options);
+    CHECK(options.port == expected.port);
+    if (expected.mode == MODE_SERVER)
+      CHECK(options.websocket_port ==
+            (has_shared ? 28001 : OPT_WEBSOCKET_PORT_SERVER_DEFAULT));
+  }
+  flags_explicit_state_destroy();
+}
 
 TEST_CASE("config/load_missing_file_non_strict_returns_ok", "[config] [unit]") {
   config_options_backup_t backup;
@@ -699,7 +789,7 @@ TEST_CASE("config_sections/client_fps_as_integer", "[config_sections] [unit]") {
   asciichat_error_t result =
       config_load_and_apply(true, config_path, false, &backup);
   REQUIRE((result) == (ASCIICHAT_OK));
-  REQUIRE((GET_OPTION(fps)) == (30));
+  REQUIRE(backup.fps == 30);
   unlink(config_path);
   SAFE_FREE(config_path);
   restore_config_options(&backup);
@@ -1110,7 +1200,7 @@ TEST_CASE("config_sections/crypto_client_keys_server_only",
   REQUIRE((temp_dir) != nullptr);
 
   char content[512];
-  safe_snprintf(content, sizeof(content), "[security]\nclient_keys = \"%s\"\n",
+  safe_snprintf(content, sizeof(content), "[security]\nclient_keys = '%s'\n",
                 temp_dir);
 
   char *config_path = create_temp_config(content);
@@ -1141,7 +1231,7 @@ TEST_CASE("config_sections/log_file_in_logging_section",
   save_config_options(&backup);
 
   const char *content = "[logging]\n"
-                        "log_file = \"/tmp/test.log\"\n";
+                        "log_file = \"/dev/null\"\n";
 
   char *config_path = create_temp_config(content);
   REQUIRE((config_path) != nullptr);
@@ -1151,7 +1241,7 @@ TEST_CASE("config_sections/log_file_in_logging_section",
   REQUIRE((result) == (ASCIICHAT_OK));
   options_state_set(&backup);
   const options_t *opts = options_get();
-  REQUIRE(std::strcmp((opts->log_file), ("/tmp/test.log")) == 0);
+  REQUIRE(std::strcmp(opts->log_file, "/dev/null") == 0);
 
   unlink(config_path);
   SAFE_FREE(config_path);
@@ -1162,8 +1252,8 @@ TEST_CASE("config_sections/log_file_at_root", "[config_sections] [unit]") {
   config_options_backup_t backup;
   save_config_options(&backup);
 
-  // Root-level options are not supported - use proper [logging] section
-  const char *content = "[logging]\nlog_file = \"/var/log/ascii-chat.log\"\n";
+  const std::string original_log_file = backup.log_file;
+  const char *content = "log_file = \"/dev/null\"\n";
 
   char *config_path = create_temp_config(content);
   REQUIRE((config_path) != nullptr);
@@ -1173,7 +1263,7 @@ TEST_CASE("config_sections/log_file_at_root", "[config_sections] [unit]") {
   REQUIRE((result) == (ASCIICHAT_OK));
   options_state_set(&backup);
   const options_t *opts = options_get();
-  REQUIRE(std::strcmp((opts->log_file), ("/var/log/ascii-chat.log")) == 0);
+  REQUIRE(opts->log_file == original_log_file);
 
   unlink(config_path);
   SAFE_FREE(config_path);
@@ -1210,7 +1300,7 @@ TEST_CASE("config_sections/full_client_config", "[config_sections] [unit]") {
                         "\n"
                         "[logging]\n"
                         "quiet = false\n"
-                        "log_file = \"/tmp/ascii-chat-test.log\"\n"
+                        "log_file = \"/dev/null\"\n"
                         "\n"
                         "[audio]\n"
                         "audio = true\n"
@@ -1235,7 +1325,7 @@ TEST_CASE("config_sections/full_client_config", "[config_sections] [unit]") {
   REQUIRE((result) == (ASCIICHAT_OK));
 
   // Verify all values
-  const options_t *opts = options_get();
+  const options_t *opts = &backup;
   REQUIRE((opts->port) == (9000));
   REQUIRE((opts->width) == (160));
   REQUIRE((opts->height) == (48));
@@ -1251,7 +1341,7 @@ TEST_CASE("config_sections/full_client_config", "[config_sections] [unit]") {
   REQUIRE((opts->microphone_index) == (0));
   REQUIRE((opts->palette_type) == (PALETTE_DIGITAL));
   REQUIRE((opts->encrypt_enabled) == (1));
-  REQUIRE(std::strcmp((opts->log_file), ("/tmp/ascii-chat-test.log")) == 0);
+  REQUIRE(std::strcmp(opts->log_file, "/dev/null") == 0);
 
   unlink(config_path);
   SAFE_FREE(config_path);
@@ -1276,10 +1366,10 @@ TEST_CASE("config_sections/full_server_config", "[config_sections] [unit]") {
                 "\n"
                 "[security]\n"
                 "encrypt = true\n"
-                "client_keys = \"%s\"\n"
+                "client_keys = '%s'\n"
                 "\n"
                 "[logging]\n"
-                "log_file = \"/tmp/ascii-chat-server-test.log\"\n",
+                "log_file = \"/dev/null\"\n",
                 temp_keys_dir);
 
   char *config_path = create_temp_config(content);
@@ -1296,8 +1386,7 @@ TEST_CASE("config_sections/full_server_config", "[config_sections] [unit]") {
   // Note: palette is CLIENT-only, so it's correctly skipped in server mode
   REQUIRE((opts->encrypt_enabled) == (1));
   REQUIRE(std::strcmp((opts->client_keys), (temp_keys_dir)) == 0);
-  REQUIRE(std::strcmp((opts->log_file), ("/tmp/ascii-chat-server-test.log")) ==
-          0);
+  REQUIRE(std::strcmp(opts->log_file, "/dev/null") == 0);
 
   unlink(config_path);
   rmdir(temp_keys_dir);
@@ -1365,16 +1454,16 @@ TEST_CASE("config_create/fails_if_file_exists", "[config_create] [unit]") {
   REQUIRE((existing_file) != nullptr);
 
   // Set environment variable to answer "no" to overwrite prompt
-  const char *old_response = getenv("ASCII_CHAT_QUESTION_PROMPT_RESPONSE");
+  std::optional<std::string> old_response;
+  if (const char *response = getenv("ASCII_CHAT_QUESTION_PROMPT_RESPONSE"))
+    old_response = response;
   setenv("ASCII_CHAT_QUESTION_PROMPT_RESPONSE", "no", 1);
 
   // Try to create default config at same path
   asciichat_error_t result = config_create_default(existing_file);
-  REQUIRE((result) != (ASCIICHAT_OK));
-
   // Restore old environment variable
   if (old_response) {
-    setenv("ASCII_CHAT_QUESTION_PROMPT_RESPONSE", old_response, 1);
+    setenv("ASCII_CHAT_QUESTION_PROMPT_RESPONSE", old_response->c_str(), 1);
   } else {
     unsetenv("ASCII_CHAT_QUESTION_PROMPT_RESPONSE");
   }
@@ -1382,6 +1471,7 @@ TEST_CASE("config_create/fails_if_file_exists", "[config_create] [unit]") {
   unlink(existing_file);
   SAFE_FREE(existing_file);
   restore_config_options(&backup);
+  REQUIRE((result) != (ASCIICHAT_OK));
 }
 
 TEST_CASE("config_create/creates_directory_if_needed",
@@ -1480,11 +1570,9 @@ TEST_CASE("config/multiple_loads_accumulate_correctly", "[config] [unit]") {
   asciichat_error_t result1 =
       config_load_and_apply(true, config_path1, false, &backup);
   REQUIRE((result1) == (ASCIICHAT_OK));
-  const options_t *opts = options_get();
-  REQUIRE((opts->port) == (7777));
+  REQUIRE(backup.port == 7777);
 
   // Second config sets different values
-  // Note: port won't be overwritten because config_port_set flag is set
   const char *content2 = "[webcam]\n"
                          "webcam_index = 3\n";
 
@@ -1494,10 +1582,8 @@ TEST_CASE("config/multiple_loads_accumulate_correctly", "[config] [unit]") {
   asciichat_error_t result2 =
       config_load_and_apply(true, config_path2, false, &backup);
   REQUIRE((result2) == (ASCIICHAT_OK));
-  opts = options_get();
-  // Port flag was reset in config_load_and_apply, so this is tricky to test
-  // Let's just verify both loads succeeded
-  REQUIRE((opts->webcam_index) == (3));
+  REQUIRE(backup.port == 7777);
+  REQUIRE(backup.webcam_index == 3);
 
   unlink(config_path1);
   unlink(config_path2);
@@ -1586,8 +1672,7 @@ TEST_CASE("config/integer_vs_string_port", "[config] [unit]") {
   asciichat_error_t result1 =
       config_load_and_apply(true, config_path1, false, &backup);
   REQUIRE((result1) == (ASCIICHAT_OK));
-  const options_t *opts = options_get();
-  REQUIRE((opts->port) == (1234));
+  REQUIRE(backup.port == 1234);
 
   unlink(config_path1);
   SAFE_FREE(config_path1);
@@ -1604,8 +1689,7 @@ TEST_CASE("config/integer_vs_string_port", "[config] [unit]") {
   asciichat_error_t result2 =
       config_load_and_apply(true, config_path2, false, &backup);
   REQUIRE((result2) == (ASCIICHAT_OK));
-  opts = options_get();
-  REQUIRE((opts->port) == (5678));
+  REQUIRE(backup.port == 5678);
 
   unlink(config_path2);
   SAFE_FREE(config_path2);

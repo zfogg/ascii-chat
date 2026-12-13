@@ -9,6 +9,7 @@ interface PageLayoutProps {
   header: React.ReactNode;
   renderer: React.ReactNode;
   modal?: React.ReactNode;
+  captions?: React.ReactNode;
   loading?: boolean;
   loadingError?: string;
 }
@@ -20,6 +21,7 @@ export function PageLayout({
   header,
   renderer,
   modal,
+  captions,
   loading = false,
   loadingError,
 }: PageLayoutProps) {
@@ -75,6 +77,8 @@ export function PageLayout({
       <SessionContent loading={loading} error={loadingError}>
         {renderer}
       </SessionContent>
+
+      {captions}
 
       {/* Modals */}
       {modal}

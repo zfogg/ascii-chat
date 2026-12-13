@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <!-- Google Tag Manager -->
+    <script>
+    (function(w, d, s, l, i) {
+      w[l] = w[l] || [];
+      w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+      var f = d.getElementsByTagName(s)[0],
+        j = d.createElement(s),
+        dl = l != "dataLayer" ? "&l=" + l : "";
+      j.async = true;
+      j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
+      f.parentNode.insertBefore(j, f);
+    })(window, document, "script", "dataLayer", "GTM-KXDLVLR7");
+    </script>
+    <!-- End Google Tag Manager -->
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Aleo:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <!-- DNS Prefetch & Preload -->
+    <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+
+    <!-- Schema.org Structured Data (WebSite with Search) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "ascii-chat",
+      "url": "https://ascii-chat.com",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://ascii-chat.com/docs?q={search_term_string}"
+        },
+        "query-input": "required name=search_term_string"
+      }
+    }
+    </script>
+
+    <!-- Schema.org Structured Data (SoftwareApplication) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "ascii-chat",
+      "description": "Real-time terminal-based video chat with ASCII art rendering, end-to-end encryption, and audio support",
+      "url": "https://ascii-chat.com",
+      "applicationCategory": "CommunicationApplication",
+      "operatingSystem": "Linux, macOS, Windows",
+      "author": {
+        "@type": "Person",
+        "name": "Zach Fogg",
+        "url": "https://github.com/zfogg"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock"
+      },
+      "downloadUrl": "https://github.com/zfogg/ascii-chat/releases",
+      "featureList": [
+        "Terminal-based video conferencing",
+        "ASCII art rendering",
+        "End-to-end encryption",
+        "Audio streaming",
+        "Multi-client support"
+      ],
+      "softwareVersion": "1.0"
+    }
+    </script>
+
+    <!-- Default title (overridden by React) -->
+    <title>{{ (brand.name ~ " - " ~ brand.motto.title)|replace("&", "&amp;")|replace("<", "&lt;")|replace(">", "&gt;")|replace('"', "&quot;") }}</title>
+
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:locale" content="en" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ascii-chat.com/" />
+    <meta
+      property="og:title"
+      content="{{ (brand.name ~ " - " ~ brand.motto.title)|replace("&", "&amp;")|replace("<", "&lt;")|replace(">", "&gt;")|replace('"', "&quot;") }}"
+    />
+    <meta
+      property="og:description"
+      content="{{ (brand.site_description ~ " " ~ brand.site_summary)|replace("&", "&amp;")|replace("<", "&lt;")|replace(">", "&gt;")|replace('"', "&quot;") }}"
+    />
+    <meta property="og:image" content="https://ascii-chat.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:logo"
+      content="https://ascii-chat.com/apple-touch-icon.png"
+    />
+
+    <!-- Twitter Meta Tags -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:creator" content="@zfogg_" />
+    <meta property="twitter:url" content="https://ascii-chat.com/" />
+    <meta
+      property="twitter:title"
+      content="{{ (brand.name ~ " - " ~ brand.motto.title)|replace("&", "&amp;")|replace("<", "&lt;")|replace(">", "&gt;")|replace('"', "&quot;") }}"
+    />
+    <meta
+      property="twitter:description"
+      content="{{ (brand.site_description ~ " " ~ brand.site_summary)|replace("&", "&amp;")|replace("<", "&lt;")|replace(">", "&gt;")|replace('"', "&quot;") }}"
+    />
+    <meta
+      property="twitter:image"
+      content="https://ascii-chat.com/og-image.png"
+    />
+
+    <!-- Description Meta Tag -->
+    <meta
+      name="description"
+      content="{{ (brand.site_description ~ " " ~ brand.site_summary)|replace("&", "&amp;")|replace("<", "&lt;")|replace(">", "&gt;")|replace('"', "&quot;") }}"
+    />
+  </head>
+  <body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe
+        src="https://www.googletagmanager.com/ns.html?id=GTM-KXDLVLR7"
+        height="0"
+        width="0"
+        style="display: none; visibility: hidden"
+      ></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

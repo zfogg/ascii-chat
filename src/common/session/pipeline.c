@@ -30,6 +30,7 @@
 #include <libplatform/terminal.h>
 #include <libplatform/wakeup.h>
 #include <options/options.h>
+#include <stdckdint.h>
 #include <string.h>
 
 /* ============================================================================
@@ -219,12 +220,12 @@ static void frame_queue_flush(frame_queue_t *q, void (*free_fn)(void *)) {
 
 static pipeline_frame_t *make_frame_copy(const image_t *src,
                                          frame_slot_t *slots) {
-  if (src->w <= 0 || src->h <= 0 ||
-      (size_t)src->w > SIZE_MAX / sizeof(rgb_pixel_t) / (size_t)src->h) {
+  size_t bytes;
+  if (src->w <= 0 || src->h <= 0 || ckd_mul(&bytes, src->w, src->h) ||
+      ckd_mul(&bytes, bytes, sizeof(rgb_pixel_t))) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid pipeline frame dimensions");
     return NULL;
   }
-  size_t bytes = (size_t)src->w * (size_t)src->h * sizeof(rgb_pixel_t);
   pipeline_frame_t *f = NULL;
   if (slots) {
     for (size_t i = 0; i < PIPELINE_FRAME_SLOTS; ++i) {
@@ -375,7 +376,6 @@ static void *pipeline_capture_thread(void *arg) {
   if (snapshot_mode) {
     // Initialize duration estimate BEFORE encoding frames so PTS scaling works
     // from frame 1
-    extern uint64_t g_snapshot_actual_duration_ms;
     double snapshot_delay = GET_OPTION(snapshot_delay);
     g_snapshot_actual_duration_ms = (uint64_t)(snapshot_delay * 1000.0);
     if (snapshot_delay > 0.0 && snapshot_uses_frame_target) {
@@ -526,8 +526,6 @@ static void *pipeline_capture_thread(void *arg) {
 
         // Update with actual measured duration so encoder can scale frames
         // accurately
-        extern uint64_t g_snapshot_actual_duration_ms;
-        extern uint64_t g_snapshot_last_capture_elapsed_ns;
         uint64_t actual_ms = snapshot_uses_frame_target
                                  ? (uint64_t)(snapshot_delay * 1000.0)
                                  : (uint64_t)(elapsed * 1000.0);

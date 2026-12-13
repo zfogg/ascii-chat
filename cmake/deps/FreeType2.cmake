@@ -56,7 +56,7 @@ function(asciichat_configure_freetype)
      OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE OR ASCIICHAT_REQUIRE_HVF)
     function(asciichat_build_freetype)
       asciichat_dependency_defaults()
-      set(_prefix "${ASCIICHAT_DEPS_CACHE_DIR}/build/installed/freetype")
+      set(_prefix "${DEPENDENCY_CACHE_BUILD_DIR}/installed/freetype")
       if(USE_MUSL OR PLATFORM_IOS)
         set(CMAKE_INSTALL_PREFIX "${_prefix}")
       endif()
@@ -84,10 +84,10 @@ function(asciichat_configure_freetype)
       set(PNG_FOUND FALSE)
       set(HARFBUZZ_FOUND FALSE)
       set(BROTLIDEC_FOUND FALSE)
-      asciichat_fetchcontent_declare(
-        asciichat_freetype
+      dependency_cache_declare(
+        freetype
         BINARY_DIR
-        "${ASCIICHAT_DEPS_CACHE_DIR}/build/freetype"
+        "${DEPENDENCY_CACHE_BUILD_DIR}/freetype"
         EXCLUDE_FROM_ALL
         URL
         ${_freetype_url}
@@ -95,18 +95,18 @@ function(asciichat_configure_freetype)
         SHA256=${_freetype_hash}
         DOWNLOAD_EXTRACT_TIMESTAMP
         TRUE)
-      fetchcontent_makeavailable(asciichat_freetype)
+      dependency_cache_makeavailable(freetype)
       if(APPLE)
-        asciichat_check_freetype_hvf("${asciichat_freetype_BINARY_DIR}/include"
-                                     "${asciichat_freetype_SOURCE_DIR}/include")
+        asciichat_check_freetype_hvf("${freetype_BINARY_DIR}/include"
+                                     "${freetype_SOURCE_DIR}/include")
       endif()
       # Fontconfig's Autotools build consumes an installation, not CMake
       # targets.
       add_custom_target(
         asciichat-freetype-stage
         COMMAND
-          "${CMAKE_COMMAND}" --install "${asciichat_freetype_BINARY_DIR}"
-          --prefix "${_prefix}"
+          "${CMAKE_COMMAND}" --install "${freetype_BINARY_DIR}" --prefix
+          "${_prefix}"
         DEPENDS freetype
         VERBATIM)
       set(ASCIICHAT_FREETYPE_PREFIX "${_prefix}"
@@ -119,8 +119,7 @@ function(asciichat_configure_freetype)
       target_include_directories(
         asciichat-freetype
         INTERFACE
-          "${asciichat_freetype_BINARY_DIR}/include"
-          "${asciichat_freetype_SOURCE_DIR}/include")
+          "${freetype_BINARY_DIR}/include" "${freetype_SOURCE_DIR}/include")
     endif()
     return()
   endif()

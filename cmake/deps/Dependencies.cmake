@@ -19,7 +19,7 @@
 #   - USE_MUSL: Whether using musl libc
 #   - CMAKE_BUILD_TYPE: Build type
 #   - VCPKG_ROOT: (Windows only) vcpkg installation path
-#   - ASCIICHAT_DEPS_CACHE_DIR: Dependency cache directory
+#   - DEPENDENCY_CACHE_DIR: Dependency cache directory
 #
 # Dependency modules included:
 #   1. Vcpkg.cmake - vcpkg configuration (Windows only)
@@ -156,6 +156,9 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/Gotel.cmake)
 # x264 - H.264/AVC encoder (needed by FFmpeg for libx264 support)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/X264.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Bzip2.cmake)
+if(NOT EMSCRIPTEN)
+  include(${CMAKE_SOURCE_DIR}/cmake/deps/RNP.cmake)
+endif()
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Expat.cmake)
 
 # x265 - HEVC encoder (needed by FFmpeg for libx265 support)

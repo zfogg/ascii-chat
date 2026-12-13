@@ -26,8 +26,9 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/asciichat_errno.h>
-#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/session/log_buffer.h>
 #include <libplatform/keyboard.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -56,14 +57,14 @@ typedef enum {
  * Must be called before using any other log_search functions.
  * Initializes state, mutex, and loads CLI --grep patterns if any.
  */
-asciichat_error_t log_search_init(void);
+ASCIICHAT_API asciichat_error_t log_search_init(void);
 
 /**
  * @brief Clean up interactive grep subsystem
  *
  * Frees all allocated resources. Safe to call multiple times.
  */
-void log_search_destroy(void);
+ASCIICHAT_API void log_search_destroy(void);
 
 /* ============================================================================
  * Mode Management
@@ -75,7 +76,7 @@ void log_search_destroy(void);
  * Saves current CLI --grep patterns, activates input mode,
  * and prepares for interactive pattern entry.
  */
-void log_search_enter_mode(void);
+ASCIICHAT_API void log_search_enter_mode(void);
 
 /**
  * @brief Exit search mode
@@ -85,7 +86,7 @@ void log_search_enter_mode(void);
  * If accepting: Parses pattern with /pattern/flags syntax, compiles with PCRE2,
  * and activates filtering. If canceling: Restores CLI --grep patterns.
  */
-void log_search_exit_mode(bool accept);
+ASCIICHAT_API void log_search_exit_mode(bool accept);
 
 /**
  * @brief Check if currently in input mode (typing pattern)
@@ -126,7 +127,7 @@ bool log_search_should_handle(int key);
  * Enter compiles and activates pattern.
  * Escape cancels and restores previous patterns.
  */
-asciichat_error_t log_search_handle_key(keyboard_key_t key);
+ASCIICHAT_API asciichat_error_t log_search_handle_key(keyboard_key_t key);
 /** Atomically insert UTF-8 paste into an active search; controls become spaces.
  */
 asciichat_error_t log_search_insert_text(const char *text);
@@ -160,6 +161,10 @@ log_search_gather_and_filter_logs(session_log_entry_t **out_entries,
 asciichat_error_t log_search_filter_buffer(session_log_buffer_t *logs,
                                            session_log_entry_t **out_entries,
                                            size_t *out_count);
+
+/** Filter a writable snapshot in place, preserving the order of matching
+ * entries. */
+void log_search_filter_entries(session_log_entry_t *entries, size_t *count);
 
 /**
  * @brief Render grep input line at bottom of screen
@@ -217,7 +222,7 @@ void *log_search_copy_pattern(void);
  *
  * Uses atomic load only (no mutex). Safe to call from signal handlers.
  */
-bool log_search_is_entering_atomic(void);
+ASCIICHAT_API bool log_search_is_entering_atomic(void);
 
 /**
  * @brief Cancel grep mode from a signal handler (async-signal-safe)
@@ -225,7 +230,7 @@ bool log_search_is_entering_atomic(void);
  * Sets an atomic flag that the status screen loop checks on its next
  * iteration. Does not use mutexes or allocate memory.
  */
-void log_search_signal_cancel(void);
+ASCIICHAT_API void log_search_signal_cancel(void);
 
 /**
  * @brief Check and clear the signal-cancel flag

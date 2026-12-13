@@ -256,7 +256,17 @@ endfunction()
 # Use LLD linker for all builds — required for -Wl,-mllvm flags (ThinLTO, PIC)
 # and 2-3x faster than GNU ld / ld64.
 function(configure_lld_linker)
-  if(NOT WIN32 AND CMAKE_C_COMPILER_ID MATCHES "Clang")
+  if(
+    NOT
+    WIN32
+    AND
+    CMAKE_C_COMPILER_ID
+    MATCHES
+    "Clang"
+    AND
+    (NOT CMAKE_LINKER_TYPE OR CMAKE_LINKER_TYPE STREQUAL "LLD")
+    AND
+    (NOT CMAKE_UTILS_LINKER OR CMAKE_UTILS_LINKER MATCHES "^(AUTO|LLVM)$"))
     if(ASCIICHAT_LLD_EXECUTABLE AND EXISTS "${ASCIICHAT_LLD_EXECUTABLE}")
       execute_process(
         COMMAND "${ASCIICHAT_LLD_EXECUTABLE}" --version

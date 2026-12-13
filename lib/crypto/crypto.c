@@ -14,6 +14,7 @@
 #define CRYPTO_ENCRYPTED_BUFFER_SIZE 32
 #define CRYPTO_DECRYPTED_BUFFER_SIZE 32
 
+#include "aead.h"
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/crypto.h>
@@ -29,6 +30,7 @@
 #include <inttypes.h>
 #include <libplatform/atomic.h>
 #include <libplatform/lifecycle.h>
+#include <stdckdint.h>
 #include <string.h>
 #include <time.h>
 
@@ -484,9 +486,19 @@ crypto_result_t crypto_encrypt(crypto_context_t *ctx, const uint8_t *plaintext,
                                size_t plaintext_len, uint8_t *ciphertext_out,
                                size_t ciphertext_out_size,
                                size_t *ciphertext_len_out) {
+  return crypto_encrypt_aad(ctx, plaintext, plaintext_len, ciphertext_out,
+                            ciphertext_out_size, ciphertext_len_out, NULL, 0);
+}
+
+crypto_result_t
+crypto_encrypt_aad(crypto_context_t *ctx, const uint8_t *plaintext,
+                   size_t plaintext_len, uint8_t *ciphertext_out,
+                   size_t ciphertext_out_size, size_t *ciphertext_len_out,
+                   const uint8_t *aad, size_t aad_len) {
   ASCII_OTEL_SCOPE(CRYPTO_ENCRYPT);
   ASCII_OTEL_ATTR_STRING("crypto.operation", "encrypt");
-  ASCII_OTEL_ATTR_STRING("crypto.algorithm", "xsalsa20-poly1305");
+  ASCII_OTEL_ATTR_STRING("crypto.algorithm",
+                         aad ? "xchacha20-poly1305" : "xsalsa20-poly1305");
   ASCII_OTEL_ATTR_INT("crypto.input.size", (int64_t)plaintext_len);
   ASCII_OTEL_ATTR_INT("crypto.output.capacity", (int64_t)ciphertext_out_size);
   if (!ctx || !ctx->initialized || !plaintext || !ciphertext_out ||
@@ -500,7 +512,7 @@ crypto_result_t crypto_encrypt(crypto_context_t *ctx, const uint8_t *plaintext,
   }
 
   if (plaintext_len == 0 || plaintext_len > CRYPTO_MAX_PLAINTEXT_SIZE) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid plaintext length: %zu (max: %d)",
+    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid plaintext length: %zu (max: %zu)",
               plaintext_len, CRYPTO_MAX_PLAINTEXT_SIZE);
     return CRYPTO_ERROR_INVALID_PARAMS;
   }
@@ -554,9 +566,13 @@ crypto_result_t crypto_encrypt(crypto_context_t *ctx, const uint8_t *plaintext,
                   "Encrypting packet: counter=%llu plaintext_len=%zu",
                   (unsigned long long)(ctx->nonce_counter - 1), plaintext_len);
 
-  // Encrypt using NaCl secretbox (XSalsa20 + Poly1305)
-  if (crypto_secretbox_easy(ciphertext_out + ctx->nonce_size, plaintext,
-                            plaintext_len, nonce, encryption_key) != 0) {
+  uint8_t *encrypted = ciphertext_out + ctx->nonce_size;
+  int status = aad ? crypto_aead_xchacha20poly1305_ietf_encrypt(
+                         encrypted, NULL, plaintext, plaintext_len, aad,
+                         aad_len, NULL, nonce, encryption_key)
+                   : crypto_secretbox_easy(encrypted, plaintext, plaintext_len,
+                                           nonce, encryption_key);
+  if (status != 0) {
     SET_ERRNO(ERROR_CRYPTO, "Encryption failed");
     return CRYPTO_ERROR_ENCRYPTION;
   }
@@ -577,9 +593,19 @@ crypto_result_t crypto_decrypt(crypto_context_t *ctx, const uint8_t *ciphertext,
                                size_t ciphertext_len, uint8_t *plaintext_out,
                                size_t plaintext_out_size,
                                size_t *plaintext_len_out) {
+  return crypto_decrypt_aad(ctx, ciphertext, ciphertext_len, plaintext_out,
+                            plaintext_out_size, plaintext_len_out, NULL, 0);
+}
+
+crypto_result_t
+crypto_decrypt_aad(crypto_context_t *ctx, const uint8_t *ciphertext,
+                   size_t ciphertext_len, uint8_t *plaintext_out,
+                   size_t plaintext_out_size, size_t *plaintext_len_out,
+                   const uint8_t *aad, size_t aad_len) {
   ASCII_OTEL_SCOPE(CRYPTO_DECRYPT);
   ASCII_OTEL_ATTR_STRING("crypto.operation", "decrypt");
-  ASCII_OTEL_ATTR_STRING("crypto.algorithm", "xsalsa20-poly1305");
+  ASCII_OTEL_ATTR_STRING("crypto.algorithm",
+                         aad ? "xchacha20-poly1305" : "xsalsa20-poly1305");
   ASCII_OTEL_ATTR_INT("crypto.input.size", (int64_t)ciphertext_len);
   ASCII_OTEL_ATTR_INT("crypto.output.capacity", (int64_t)plaintext_out_size);
   if (!ctx || !ctx->initialized || !ciphertext || !plaintext_out ||
@@ -632,10 +658,14 @@ crypto_result_t crypto_decrypt(crypto_context_t *ctx, const uint8_t *ciphertext,
     return CRYPTO_ERROR_KEY_EXCHANGE_INCOMPLETE;
   }
 
-  // Decrypt using NaCl secretbox (XSalsa20 + Poly1305)
-  if (crypto_secretbox_open_easy(plaintext_out, encrypted_data,
-                                 ciphertext_len - ctx->nonce_size, nonce,
-                                 decryption_key) != 0) {
+  const size_t encrypted_len = ciphertext_len - ctx->nonce_size;
+  int status =
+      aad ? crypto_aead_xchacha20poly1305_ietf_decrypt(
+                plaintext_out, NULL, NULL, encrypted_data, encrypted_len, aad,
+                aad_len, nonce, decryption_key)
+          : crypto_secretbox_open_easy(plaintext_out, encrypted_data,
+                                       encrypted_len, nonce, decryption_key);
+  if (status != 0) {
     log_error_every(US_PER_SEC_INT,
                     "Decryption failed: cipherlen=%zu key_exchange_complete=%d "
                     "has_password=%d (invalid MAC)",
@@ -824,26 +854,24 @@ crypto_create_encrypted_packet(crypto_context_t *ctx, const uint8_t *data,
 
   // Validate data_len to prevent integer overflow in size calculations.
   if (data_len > CRYPTO_MAX_PLAINTEXT_SIZE) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "data_len %zu exceeds max %d", data_len,
+    SET_ERRNO(ERROR_INVALID_PARAM, "data_len %zu exceeds max %zu", data_len,
               CRYPTO_MAX_PLAINTEXT_SIZE);
     return CRYPTO_ERROR_INVALID_PARAMS;
   }
 
-  // Check for integer overflow: data_len + nonce_size + mac_size
-  if (data_len > SIZE_MAX - ctx->nonce_size - ctx->mac_size) {
+  size_t encrypted_size;
+  if (ckd_add(&encrypted_size, data_len, ctx->nonce_size) ||
+      ckd_add(&encrypted_size, encrypted_size, ctx->mac_size)) {
     SET_ERRNO(ERROR_BUFFER, "encrypted_size overflow");
     return CRYPTO_ERROR_BUFFER_TOO_SMALL;
   }
-  size_t encrypted_size = data_len + ctx->nonce_size + ctx->mac_size;
 
-  // Check for integer overflow: header + encrypted_size
+  size_t required_size;
   size_t header_size = sizeof(uint32_t) + sizeof(uint32_t);
-  if (encrypted_size > SIZE_MAX - header_size) {
+  if (ckd_add(&required_size, header_size, encrypted_size)) {
     SET_ERRNO(ERROR_BUFFER, "required_size overflow");
     return CRYPTO_ERROR_BUFFER_TOO_SMALL;
   }
-  size_t required_size =
-      header_size + encrypted_size; // type + len + encrypted_data
 
   if (packet_size < required_size) {
     SET_ERRNO(ERROR_BUFFER, "Buffer too small (size=%zu, required=%zu)",

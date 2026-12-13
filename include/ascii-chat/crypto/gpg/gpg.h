@@ -1,9 +1,5 @@
 #pragma once
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /**
  * @file
  * @ingroup crypto
@@ -20,7 +16,7 @@ extern "C" {
  *
  * Submodules:
  * - agent.h: GPG agent connection and communication
- * - export.h: Public key export from GPG keyring
+ * - export.h: Local OpenPGP public key and agent keygrip lookup
  * - signing.h: Message signing operations
  * - verification.h: Signature verification operations
  */
@@ -31,7 +27,3 @@ extern "C" {
 #include "verification.h"
 
 /** @} */
-
-#ifdef __cplusplus
-}
-#endif

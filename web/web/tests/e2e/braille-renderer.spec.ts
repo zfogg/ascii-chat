@@ -4,7 +4,7 @@ test("the mirror keeps Braille available with either text renderer", async ({ pa
   await page.goto("/mirror?test");
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   const palette = page.getByLabel("Palette", { exact: true });
-  const renderer = page.getByLabel("Text Art Render Algorithm", {
+  const renderer = page.getByLabel("Renderer", {
     exact: true,
   });
   await renderer.selectOption("luminance");

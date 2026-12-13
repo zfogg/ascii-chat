@@ -14,6 +14,7 @@
 #include <ascii-chat/video/ascii/zalgo.h>
 #include <math.h>
 #include <recast/defer.h>
+#include <stdckdint.h>
 #include <stdint.h>
 #include <string.h>
 
@@ -238,11 +239,11 @@ static asciichat_error_t apply_zalgo(const char *input, size_t length,
         parameter = 0;
       } else {
         unsigned digit = (unsigned)(input[j] - '0');
-        if (parameter > (UINT32_MAX - digit) / 10)
+        if (ckd_mul(&parameter, parameter, 10) ||
+            ckd_add(&parameter, parameter, digit))
           return SET_ERRNO(
               ERROR_INVALID_PARAM,
               "Zalgo frame contains an overflowing ANSI parameter");
-        parameter = parameter * 10 + digit;
       }
       j++;
     }
@@ -274,12 +275,12 @@ static asciichat_error_t apply_zalgo(const char *input, size_t length,
   size_t mark_budget = max_output_bytes - n;
   size_t factor = 1 + 2 * zalgo_maximum[level - 1];
   // Every source byte introduces at most the selected level's mark limit.
-  if (n > (SIZE_MAX - 1) / factor) {
+  size_t capacity;
+  if (ckd_mul(&capacity, n, factor) || ckd_add(&capacity, capacity, 1))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Zalgo frame is too large");
-  }
-  size_t capacity =
-      n * factor < max_output_bytes ? n * factor : max_output_bytes;
-  SAFE_MALLOC_DEFER_FREE(result, capacity + 1, char *);
+  if (capacity - 1 > max_output_bytes)
+    capacity = max_output_bytes + 1;
+  SAFE_MALLOC_DEFER_FREE(result, capacity, char *);
   uint64_t stream = ascii_random_stream(zalgo_domain);
   zalgo_field_t field;
   if (time_ns)

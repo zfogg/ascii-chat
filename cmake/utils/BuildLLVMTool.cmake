@@ -82,8 +82,8 @@ function(build_llvm_tool)
   # ==========================================================================
   # Cache Directory Setup
   # ==========================================================================
-  if(ASCIICHAT_DEPS_CACHE_ROOT)
-    set(_cache_dir "${ASCIICHAT_DEPS_CACHE_ROOT}/${_TOOL_CACHE_DIR_NAME}")
+  if(DEPENDENCY_CACHE_ROOT)
+    set(_cache_dir "${DEPENDENCY_CACHE_ROOT}/${_TOOL_CACHE_DIR_NAME}")
   else()
     set(_cache_dir "${CMAKE_SOURCE_DIR}/.deps-cache/${_TOOL_CACHE_DIR_NAME}")
   endif()

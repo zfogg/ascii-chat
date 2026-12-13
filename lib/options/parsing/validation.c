@@ -25,6 +25,7 @@
 #include <ascii-chat/util/parsing.h>
 #include <ascii-chat/video/ascii/palette.h>
 #include <ascii-chat/video/ascii/render/render.h>
+#include <libplatform/system.h>
 #include <libplatform/terminal.h>
 
 asciichat_error_t validate_glyph_palette(const options_t *opts) {
@@ -573,46 +574,6 @@ int validate_opt_device_index(const char *value_str, char *error_msg,
 }
 
 /**
- * Validate password (8-256 characters, no null bytes)
- * Returns 0 on success, -1 on error
- */
-int validate_opt_password(const char *value_str, char *error_msg,
-                          size_t error_msg_size) {
-  if (!value_str) {
-    if (error_msg) {
-      SAFE_SNPRINTF(error_msg, error_msg_size, "Password value is required");
-    }
-    return -1;
-  }
-
-  size_t len = strlen(value_str);
-  if (len < 8) {
-    if (error_msg) {
-      SAFE_SNPRINTF(
-          error_msg, error_msg_size,
-          "Password too short (%zu chars). Must be at least 8 characters.",
-          len);
-    }
-    return -1;
-  }
-  if (len > 256) {
-    if (error_msg) {
-      SAFE_SNPRINTF(
-          error_msg, error_msg_size,
-          "Password too long (%zu chars). Must be at most 256 characters.",
-          len);
-    }
-    return -1;
-  }
-
-  // Note: No need to check for embedded null bytes - strlen() already stopped
-  // at the first null, so by definition there are no null bytes within [0,
-  // len).
-
-  return 0;
-}
-
-/**
  * Collect multiple --key flags into identity_keys array
  *
  * Scans argv for all --key or -K flags and populates:
@@ -626,7 +587,11 @@ int validate_opt_password(const char *value_str, char *error_msg,
 void options_clear_identity_keys(options_t *opts) {
   if (!opts)
     return;
-  SAFE_FREE(opts->identity_keys);
+  if (opts->identity_keys) {
+    const size_t size = opts->num_identity_keys * sizeof(*opts->identity_keys);
+    platform_memset(opts->identity_keys, size, 0, size);
+    SAFE_FREE(opts->identity_keys);
+  }
   opts->identity_keys = NULL;
   opts->num_identity_keys = 0;
 }
@@ -669,26 +634,7 @@ int options_collect_identity_keys(options_t *opts, int argc, char *argv[]) {
             "Too many identity keys or key path exceeds storage capacity");
         return -1;
       }
-      // Validate that local key files exist (skip for remote/virtual keys)
-      if (!is_remote_key_path(key_value)) {
-        struct stat st;
-        if (stat(key_value, &st) != 0) {
-          log_error("Key file not found: %s", key_value);
-          SET_ERRNO(ERROR_CRYPTO_KEY, "Key file not found: %s", key_value);
-          return -1;
-        }
-        // Check if it's a regular file (S_IFREG) - works on both Windows and
-        // Unix
-        if ((st.st_mode & S_IFMT) != S_IFREG) {
-          log_error("Key path is not a regular file: %s", key_value);
-          SET_ERRNO(ERROR_CRYPTO_KEY, "Key path is not a regular file: %s",
-                    key_value);
-          return -1;
-        }
-      }
-
       keys[key_count++] = key_value;
-      log_debug("Collected identity key #%zu: %s", key_count, key_value);
     }
   }
 

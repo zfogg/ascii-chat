@@ -1,4 +1,4 @@
-import type { ClientWasmBindings, OpusCodecBinding } from "@ascii-chat/shared/wasm";
+import type { ClientWasmBindings, OpusCodecBinding } from "ascii-chat/wasm";
 import { OPUS_ENCODE_BUFFER_SIZE, OPUS_FRAME_SAMPLES } from "./limits";
 
 export interface OpusEncoderOptions {

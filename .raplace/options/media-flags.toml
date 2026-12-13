@@ -1,0 +1,15 @@
+# Media flag defaults. Values can differ from options_t.
+
+[value.option.flag_default]
+MEDIA_FILE = { c = "OPT_STATE_MEDIA_FILE_DEFAULT" }
+MEDIA_URL = { c = "OPT_STATE_MEDIA_URL_DEFAULT" }
+MEDIA_LOOP = { c = "OPT_STATE_MEDIA_LOOP_DEFAULT", type = "bool" }
+MEDIA_PAUSE = { c = "OPT_STATE_PAUSE_DEFAULT", type = "bool" }
+MEDIA_SEEK = { c = "OPT_STATE_MEDIA_SEEK_TIMESTAMP_DEFAULT", type = "double" }
+MEDIA_YT_DLP_OPTIONS = { c = "NULL" }
+MEDIA_VIDEO_CODEC = { string = "auto" }
+MEDIA_RENDER_KITTY = { c = "OPT_STATE_RENDER_KITTY_DEFAULT", type = "bool" }
+MEDIA_RENDER_FILE = { c = "OPT_STATE_RENDER_FILE_DEFAULT" }
+MEDIA_RENDER_THEME = { c = "OPT_STATE_RENDER_THEME_DEFAULT", type = "int" }
+MEDIA_RENDER_FONT = { c = "OPT_STATE_RENDER_FONT_DEFAULT", symbol = "OPTION_HELP_MEDIA_RENDER_FONT", help_default = "default (bundled DejaVu Sans Mono)" }
+MEDIA_RENDER_FONT_SIZE = { c = "OPT_STATE_RENDER_FONT_SIZE_DEFAULT", type = "double" }

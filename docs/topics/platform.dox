@@ -38,7 +38,12 @@
  *
  * **The Big Achievement**: Zero platform-specific code (`#ifdef` blocks) in application code!
  *
- * **Supported Platforms**: Windows 10+, Linux (POSIX), macOS (POSIX)
+ * **Supported Platforms**: Windows, Linux (POSIX), macOS (POSIX)
+ *
+ * The `ascii-chat` and `libasciichat` releases target
+ * **Windows 10 → Windows 11, Windows Server 2016 → Windows Server 2025**.
+ * Choose a package that matches your OS architecture (x64 or ARM64).
+ * The executable requires Windows Media Foundation.
  *
  * @section platform_philosophy Design Philosophy
  *

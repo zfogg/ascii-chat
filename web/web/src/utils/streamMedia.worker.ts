@@ -1,4 +1,5 @@
 import type { MediaProbe } from "./mediaBuffer";
+import { extractMediaSubtitles, subtitleCommand } from "./mediaSubtitles";
 
 // The pinned FFmpeg core exposes Emscripten's filesystem. A non-seekable device
 // forwards muxer writes while exec() is still running on this worker.
@@ -11,6 +12,7 @@ interface Core {
   setLogger: (callback: (entry: { message: string }) => void) => void;
   FS: {
     writeFile: (path: string, data: Uint8Array) => void;
+    unlink: (path: string) => void;
     readFile: (path: string, options: { encoding: "utf8" }) => string;
     makedev: (major: number, minor: number) => number;
     registerDevice: (
@@ -37,11 +39,12 @@ self.onmessage = async (
     file: File;
     coreURL: string;
     wasmURL: string;
+    subtitleLocale?: string;
   }>,
 ) => {
   try {
     if (event.data.type === "load") {
-      const { file, coreURL, wasmURL } = event.data;
+      const { file, coreURL, wasmURL, subtitleLocale } = event.data;
       const factory = (await import(/* @vite-ignore */ coreURL))
         .default as (options: { mainScriptUrlOrBlob: string }) => Promise<Core>;
       core = await factory({
@@ -56,7 +59,7 @@ self.onmessage = async (
         "-v",
         "error",
         "-show_entries",
-        "format=duration:stream=codec_type,codec_name,profile",
+        "format=duration:stream=index,codec_type,codec_name,profile:stream_tags=language:stream_disposition=default,forced",
         "-of",
         "json",
         "input",
@@ -74,7 +77,25 @@ self.onmessage = async (
         core.FS.readFile("probe.json", { encoding: "utf8" }),
       ) as MediaProbe;
       core.reset();
-      self.postMessage({ type: "probe", probe });
+      const subtitles = subtitleLocale === undefined
+        ? []
+        : await extractMediaSubtitles(probe, subtitleLocale, (stream) => {
+          try {
+            core.exec(...subtitleCommand(stream));
+            if (core.ret > 0) return;
+            return core.FS.readFile("subtitles.vtt", { encoding: "utf8" });
+          } catch {
+            return undefined;
+          } finally {
+            try {
+              core.FS.unlink("subtitles.vtt");
+            } catch {
+              // Conversion may have failed before writing an output file.
+            }
+            core.reset();
+          }
+        });
+      self.postMessage({ type: "probe", probe, subtitles });
       return;
     }
     let bytes = 0;

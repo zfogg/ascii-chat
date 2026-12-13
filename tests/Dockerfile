@@ -1,7 +1,14 @@
 # Dockerfile for running ascii-chat tests on Windows via Docker
 # Uses Arch Linux for a lightweight container with the full Catch2 test suite.
 
+FROM rust:1.89.0-slim-bookworm AS raplace-toolchain
 FROM archlinux:latest
+
+# Host toolchain for the pinned Raplace submodule.
+COPY --from=raplace-toolchain /usr/local/rustup /opt/raplace-rustup
+COPY --from=raplace-toolchain /usr/local/cargo/bin /opt/raplace-rust/bin
+ENV RUSTUP_HOME=/opt/raplace-rustup
+ENV PATH="/opt/raplace-rust/bin:${PATH}"
 
 # Initialize pacman keyring (required for package verification)
 RUN pacman-key --init && pacman-key --populate archlinux

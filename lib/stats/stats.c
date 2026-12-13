@@ -15,6 +15,7 @@
 #include <libplatform/mutex.h>
 #include <libplatform/thread.h>
 #include <stdatomic.h>
+#include <stdckdint.h>
 #include <string.h>
 
 // Each duration recorder owns a shard. Readers use sequence checks to copy a
@@ -148,8 +149,11 @@ void stats_gauge_set(stats_scope_t *scope, stats_gauge_id_t id,
   }
 }
 
+// Duration counters wrap. Samplers rebaseline when a counter decreases.
 static uint64_t duration_add(uint64_t a, uint64_t b) {
-  return a > UINT64_MAX - b ? b - (UINT64_MAX - a) - 1 : a + b;
+  uint64_t total;
+  (void)ckd_add(&total, a, b);
+  return total;
 }
 
 static stats_duration_shard_t *duration_shard(stats_scope_t *scope) {
@@ -208,13 +212,8 @@ void stats_duration_record(stats_scope_t *scope, stats_duration_id_t id,
     duration->min_ns = elapsed_ns;
   if (elapsed_ns > duration->max_ns)
     duration->max_ns = elapsed_ns;
-  duration->observations =
-      duration->observations == UINT64_MAX ? 0 : duration->observations + 1;
-  // Unsigned wrap is intentional; an observed decrease causes samplers to
-  // rebaseline.
-  duration->total_ns = duration->total_ns > UINT64_MAX - elapsed_ns
-                           ? elapsed_ns - (UINT64_MAX - duration->total_ns) - 1
-                           : duration->total_ns + elapsed_ns;
+  duration->observations = duration_add(duration->observations, 1);
+  duration->total_ns = duration_add(duration->total_ns, elapsed_ns);
   mutex_unlock(&scope->duration_mutex);
   if (scope->observer)
     scope->observer(STATS_RECORD_DURATION, id, elapsed_ns,

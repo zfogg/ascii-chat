@@ -1,3 +1,4 @@
+import { service } from "../../packages/shared/src/service.js";
 import { generateSessionStrings } from "../../packages/shared/src/utils/sessionStrings.js";
 
 const MAX_COUNT = 20;
@@ -28,7 +29,7 @@ export function GET(request: Request): Response {
     { count: strings.length, strings },
     {
       headers: {
-        "Access-Control-Allow-Origin": "https://discovery.ascii-chat.com",
+        "Access-Control-Allow-Origin": service.discoverySite,
         "Cache-Control": "no-store",
       },
     },

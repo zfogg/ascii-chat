@@ -1,0 +1,8 @@
+# Debug flag defaults. Values can differ from options_t.
+
+[value.option.flag_default]
+DEBUG_FACE_FOLLOW_DEBUG = { c = "OPT_STATE_FACE_FOLLOW_DEBUG_DEFAULT", type = "bool" }
+DEBUG_SYNC_STATE = { value = 0.0, type = "double" }
+DEBUG_ERRNO_STACKS = { value = 0.0, type = "double" }
+DEBUG_BACKTRACE = { value = 0.0, type = "double" }
+DEBUG_MEMORY_REPORT = { value = 0.0, type = "double" }

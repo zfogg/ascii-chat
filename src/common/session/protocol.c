@@ -70,8 +70,8 @@ static void receive_frame(const ascii_frame_packet_t *header, const void *data,
         ERROR_INVALID_FRAME, "Invalid participant ASCII frame length");
     return;
   }
-  // Bound decoded work before allocation/decompression, matching the UI frame
-  // budget.
+  // Bound decoded work before allocation/decompression. Individual output
+  // surfaces may impose a smaller presentation budget.
   if (header->original_size > FRAME_RENDER_MAX_BYTES) {
     protocol->callback_result = SET_ERRNO(
         ERROR_INVALID_FRAME, "Participant ASCII frame exceeds byte budget");

@@ -56,6 +56,7 @@
 #include <ascii-chat/discovery/session.h>
 #include <ascii-chat/util/random.h>
 #include <options/registry/core.h>
+#include <options/registry/database.h>
 
 // Global exit API (exported in main.h)
 #include "main.h"
@@ -64,8 +65,10 @@
 #include <uv.h>
 #endif
 
-// Application callbacks for library integration
+#include "caption_export.h"
+#include "captions.h"
 #include <ascii-chat/app_callbacks.h>
+#include <libplatform/filesystem.h>
 
 // Keyboard help UI
 #include <ascii-chat/tui/keyboard_help.h>
@@ -565,12 +568,7 @@ static const mode_descriptor_t *find_mode(asciichat_mode_t mode) {
  * ============================================================================
  */
 
-static void on_exit_show_cursor(void) {
-  if (shutdown_is_requested())
-    ui_controller_restore_terminal_output();
-  else
-    ui_controller_restore_terminal();
-}
+static void on_exit_show_cursor(void) { ui_controller_restore_terminal(); }
 
 /* ============================================================================
  * Main Entry Point
@@ -628,11 +626,18 @@ static int run_application(int argc, char *argv[]) {
   // Preserve arguments before environment consumers or option parsing retain
   // pointers.
   asciichat_errno_scope_t title_init_scope = errno_scope_begin();
-  static const platform_application_config_t platform_config = {
+  platform_application_config_t platform_config = {
       .name = "ascii-chat",
       .config_directory = "ascii-chat",
       .data_directory = "ascii-chat",
   };
+#ifdef _WIN32
+  // Windows known folders resolve independently of the test's APPDATA.
+  const char *testing = platform_getenv("TESTING");
+  if (testing && strcmp(testing, "1") == 0 &&
+      platform_getenv("ASCII_CHAT_TEST_HOME"))
+    platform_config.config_directory = "application";
+#endif
   // Register the application identity before options_init() so libplatform's
   // automatic config search uses %APPDATA%\\ascii-chat, not its generic
   // default.
@@ -704,7 +709,7 @@ static int run_application(int argc, char *argv[]) {
     }
   }
   bool help_requested = false;
-  for (int i = 1; i < argc; ++i)
+  for (int i = 1; i < argc && strcmp(argv[i], "--") != 0; ++i)
     if (!strcmp(argv[i], "--help") || !strcmp(argv[i], "-h"))
       help_requested = true;
   mcp_mode_early =
@@ -716,7 +721,7 @@ static int run_application(int argc, char *argv[]) {
   bool mcp_stdio = mcp_mode_early;
 
   // Show cursor early in case a previous session crashed with it hidden.
-  if (!mcp_stdio && platform_isatty(STDOUT_FILENO))
+  if (!help_requested && !mcp_stdio && platform_isatty(STDOUT_FILENO))
     (void)ui_controller_write(STDOUT_FILENO, "\033[?25h", 6);
 
   options_init_terminal_defaults(argc, argv);
@@ -1018,13 +1023,26 @@ static int run_application(int argc, char *argv[]) {
   platform_question_set_callbacks(&question_callbacks);
 
   // NOW parse all options - can use logging with colors!
+  // The notice below owns the diagnostic for startup option errors.
+  asciichat_errno_scope_t options_scope = errno_scope_begin();
+  errno_suppress(true);
   asciichat_error_t options_result = options_init(argc, argv);
+  errno_suppress(false);
+  asciichat_error_context_t options_error;
+  const bool has_options_error =
+      options_result != ASCIICHAT_OK &&
+      errno_peek_since(options_scope, &options_error);
+  errno_scope_end(options_scope, ASCIICHAT_ERRNO_HANDLED);
   if (options_result != ASCIICHAT_OK) {
-    asciichat_error_context_t error_ctx;
-    if (HAS_ERRNO(&error_ctx)) {
-      NOTICE(WARNING, "INVALID OPTIONS", "%s", error_ctx.context_message);
+    if (help_requested)
+      log_set_terminal_output(true);
+    if (has_options_error) {
+      const char *title = options_result == ERROR_CONFIG
+                              ? "INVALID CONFIGURATION"
+                              : "INVALID OPTIONS";
+      NOTICE(DANGER, title, "%s", options_error.context_message);
     } else {
-      NOTICE(WARNING, "OPTIONS INITIALIZATION FAILED",
+      NOTICE(DANGER, "OPTIONS INITIALIZATION FAILED",
              "Failed to initialize options %s",
              asciichat_error_format(NULL, options_result));
     }
@@ -1196,6 +1214,12 @@ static int run_application(int argc, char *argv[]) {
 
   log_dev("Logging initialized to %s", final_log_file);
 
+  // Offline migration uses the parsed options and logging without starting any
+  // of the normal service runtime, including telemetry and update checking.
+  if (opts->detected_mode == MODE_DISCOVERY_SERVICE &&
+      opts->discovery_database_migrate)
+    return acds_main();
+
   // Note: We do NOT auto-disable colors when stdout appears to be piped,
   // because:
   // 1. Tools like ripgrep can display ANSI colors when piped
@@ -1261,6 +1285,12 @@ static int run_application(int argc, char *argv[]) {
       .signal_exit = signal_exit,
       .platform_get_monotonic_time_us = platform_get_monotonic_time_us,
       .platform_sleep_ms = platform_sleep_ms,
+      .captions_submit = native_captions_submit,
+      .captions_finish = native_captions_finish,
+      .captions_reset = native_captions_reset,
+      .captions_media_text = native_captions_media_text,
+      .captions_toggle = native_captions_toggle,
+      .captions_snapshot = native_captions_snapshot,
   };
   app_callbacks_register(&app_callbacks);
 
@@ -1335,7 +1365,42 @@ static int run_application(int argc, char *argv[]) {
               asciichat_error_format(detail, otel_result));
     return otel_result;
   }
+  const bool burn_captions = opts->captions_enabled && opts->render_file[0];
+  const bool record_captions = burn_captions || opts->captions_file_enabled;
+  char caption_recording[OPTIONS_BUFF_SIZE];
+  SAFE_STRNCPY(caption_recording, opts->render_file, sizeof(caption_recording));
+  if (opts->detected_mode == MODE_CLIENT ||
+      opts->detected_mode == MODE_DISCOVERY ||
+      opts->detected_mode == MODE_MIRROR) {
+    // Mirror chooses authored subtitles before requesting a speech model.
+    const bool prepare_captions = opts->detected_mode != MODE_MIRROR;
+    if (!native_captions_init(opts->caption_model, opts->caption_language,
+                              opts->captions_enabled && !burn_captions,
+                              prepare_captions))
+      return SET_ERRNO(ERROR_INIT, "Could not prepare live captions");
+  }
+  if (record_captions) {
+    asciichat_error_t error = caption_export_start(
+        caption_recording,
+        opts->captions_file_enabled ? opts->captions_file : NULL, burn_captions,
+        opts->caption_model, opts->caption_language);
+    if (error != ASCIICHAT_OK) {
+      native_captions_destroy();
+      LOG_ERRNO_IF_SET("Cannot prepare subtitle recording");
+      return error;
+    }
+  }
   int exit_code = mode->entry_point();
+  native_captions_destroy();
+  if (record_captions) {
+    asciichat_error_t error = caption_export_close(
+        caption_recording, burn_captions && exit_code == ASCIICHAT_OK);
+    if (error != ASCIICHAT_OK) {
+      LOG_ERRNO_IF_SET("Cannot finish recording captions");
+      if (exit_code == ASCIICHAT_OK)
+        exit_code = error;
+    }
+  }
   asciichat_error_t requested_exit = errno_exit_code();
   if (requested_exit != ASCIICHAT_OK)
     exit_code = requested_exit;
@@ -1358,6 +1423,11 @@ int main(int argc, char *argv[]) {
     fprintf(stderr, "Failed to convert command-line arguments to UTF-8\n");
     return 1;
   }
+  if (!options_database_password_scrub(argc, argv)) {
+    fprintf(stderr, "Provide one database password of 1 to 1024 UTF-8 bytes\n");
+    return ERROR_USAGE;
+  }
+  atexit(options_database_password_forget);
   ascii_random_seed(NULL);
 #ifdef _WIN32
   if (!apply_seed_argument(&argc, argv))

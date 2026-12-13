@@ -18,20 +18,23 @@
 #include <ascii-chat/media/kitty/image.h>
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/util/stdout_writer.h>
-#include <limits.h>
+#include <stdckdint.h>
 #include <stddef.h>
 
 asciichat_error_t kitty_image_write(FILE *stream, const uint8_t *rgba,
                                     int width, int height, int pitch) {
-  if (!stream || !rgba || width <= 0 || height <= 0 || width > INT_MAX / 4 ||
-      pitch < width * 4 || (size_t)height > SIZE_MAX / (size_t)pitch)
+  int pixel_row_bytes;
+  size_t source_size;
+  if (!stream || !rgba || width <= 0 || height <= 0 ||
+      ckd_mul(&pixel_row_bytes, width, 4) || pitch < pixel_row_bytes ||
+      ckd_mul(&source_size, (size_t)pitch, (size_t)height))
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Invalid Kitty image dimensions or pixels");
 
   // 3072 raw bytes produce the protocol maximum of 4096 base64 bytes.
   static const char alphabet[] =
       "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-  const size_t row_bytes = (size_t)width * 4;
+  const size_t row_bytes = (size_t)pixel_row_bytes;
   const size_t total = row_bytes * (size_t)height;
   size_t offset = 0;
   bool first = true;

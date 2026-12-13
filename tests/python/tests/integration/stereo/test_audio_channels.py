@@ -147,6 +147,16 @@ def test_stereo_call(binary, tmp_path):
             for start in range(48000, len(samples) - 48000 * 2 + 1, 48000)
         )
         window = max(windows, key=lambda values: sum(value * value for value in values))
+        # A constant tone must survive between packets too. A large sender
+        # batch can overflow the listener queue while leaving enough isolated
+        # tone fragments to pass the frequency checks below.
+        packet_samples = 960 * 2
+        audible_packets = sum(
+            sum(value * value for value in window[start : start + packet_samples])
+            > packet_samples * 0.02**2
+            for start in range(0, len(window), packet_samples)
+        )
+        assert audible_packets >= 45, (audible_packets, 50)
         measured = {
             (channel, frequency): tone_amplitude(window, channel, frequency)
             for channel in (0, 1)

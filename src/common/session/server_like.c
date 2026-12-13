@@ -31,6 +31,7 @@
 #include <ascii-chat/network/quic/quic.h>
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/input.h>
+#include <ascii-chat/tui/update_banner.h>
 #include <ascii-chat/util/ip.h>
 #include <ascii-chat/util/time.h>
 #include <libflags/explicit.h>
@@ -328,6 +329,7 @@ session_server_like_run(const session_server_like_config_t *config) {
       .websocket_port = GET_OPTION(websocket_port),
       .tls_cert_path = GET_OPTION(tls_cert),
       .tls_key_path = GET_OPTION(tls_key),
+      .tls_key_password = GET_OPTION(tls_key_password),
       .tick = config->tick_fn,
       .tick_context = config->tick_user_data,
       .user_data = config->connection_user_data,
@@ -510,15 +512,18 @@ cleanup:
   /* 11. Stop status screen */
   if (g_status_screen_thread_started) {
     atomic_store_bool(&g_status_should_exit, true);
-    int join_result = thread_join_timeout(&g_status_screen_thread, NULL,
-                                          2000 * NS_PER_MS_INT);
+    int join_result =
+        thread_join_timeout(&g_status_screen_thread, NULL, 10 * NS_PER_SEC_INT);
     if (join_result != 0) {
-      log_warn("Status screen thread did not exit within 2s");
+      return SET_ERRNO(ERROR_THREAD,
+                       "Status screen thread did not exit within 10s");
     }
     g_status_screen_thread_started = false;
     g_status_fn = NULL;
     g_status_user_data = NULL;
   }
+  update_banner_cancel_check();
+  update_banner_wait_for_check();
   ui_status_log_destroy();
 
   asciichat_error_t stopped = network_server_stop(g_network_server);

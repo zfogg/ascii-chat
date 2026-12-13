@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>signing.h(3)</title>
   </head>
@@ -73,16 +45,19 @@
           <p class="Pp">
             <br />
             <br />
-            int <b>gpg_sign_with_key</b> (const char *key_id, const
-            <b>uint8_t</b> *message, size_t message_len,
-            <b>uint8_t</b> *signature_out, size_t *signature_len_out)
-            <br />
-            Sign a message using GPG key and return OpenPGP signature. int
-            <b>gpg_sign_detached_ed25519</b> (const char *key_id, const
+            <b>asciichat_error_t</b> <b>gpg_sign_with_key</b> (const char
+            *key_id, const
             <b>uint8_t</b> *message, size_t message_len, <b>uint8_t</b>
+            *signature_out, size_t *signature_len_out)
+            <br />
+            Produce a detached binary OpenPGP signature with a software key.
+            <b>asciichat_error_t</b> <b>gpg_sign_detached_ed25519</b> (const
+            char *key_id, const <b>uint8_t</b> *message, size_t message_len, <b
+            >uint8_t</b>
             signature_out[<b>ED25519_SIGNATURE_SIZE</b>])
             <br />
-            Sign message with GPG and extract raw Ed25519 signature.
+            Produce a raw Ed25519 signature over the SHA-512 digest of a
+            challenge.
             <br />
             <br />
           </p>
@@ -93,9 +68,19 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">GPG message signing interface.</p>
+        <p class="Pp">
+          Use <b>gpg_sign_with_key()</b> to produce a variable-length detached
+          OpenPGP signature packet for interoperability. Use
+          <b>gpg_sign_detached_ed25519()</b> to produce the fixed-size Ed25519
+          signature used by ascii-chat authentication. Both operations select a
+          usable Ed25519 signing key from the local GnuPG store. The raw
+          challenge path also supports keys held by gpg-agent.
+        </p>
         <p class="Pp"></p>
-        <p class="Pp"></p>
+        <p class="Pp"><b>Author</b></p>
+        <div class="Bd-indent">Zachary Fogg me@zfo.gg</div>
+        <p class="Pp"><b>Date</b></p>
+        <div class="Bd-indent">October 2025</div>
         <p class="Pp">Definition in file <b>signing.h</b>.</p>
       </section>
       <section class="Sh">
@@ -107,7 +92,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.16.125</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

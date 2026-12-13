@@ -77,7 +77,12 @@
       "displayName": "Default (Clang)",
       "description": "Debug build using the Clang toolchain",
       "inherits": "default",
-      "cacheVariables": { "CMAKE_C_COMPILER": "clang", "CMAKE_CXX_COMPILER": "clang++" },
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++",
+        "CMAKE_UTILS_COMPILER": "LLVM",
+        "CMAKE_UTILS_LINKER": "AUTO"
+      },
       "binaryDir": "${sourceDir}/build/${presetName}"
     },
     {
@@ -85,7 +90,12 @@
       "displayName": "Default (GCC)",
       "description": "Debug build using GCC and GNU binutils",
       "inherits": "default",
-      "cacheVariables": { "CMAKE_C_COMPILER": "gcc", "CMAKE_CXX_COMPILER": "g++" },
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "gcc",
+        "CMAKE_CXX_COMPILER": "g++",
+        "CMAKE_UTILS_COMPILER": "GNU",
+        "CMAKE_UTILS_LINKER": "AUTO"
+      },
       "binaryDir": "${sourceDir}/build/${presetName}"
     },
     {
@@ -94,7 +104,12 @@
       "description": "Debug build using MSVC and the Visual C++ tools",
       "inherits": ["default", "base-vcpkg"],
       "generator": "Ninja Multi-Config",
-      "cacheVariables": { "CMAKE_C_COMPILER": "cl", "CMAKE_CXX_COMPILER": "cl" },
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "cl",
+        "CMAKE_CXX_COMPILER": "cl",
+        "CMAKE_UTILS_COMPILER": "MSVC",
+        "CMAKE_UTILS_LINKER": "AUTO"
+      },
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
       "binaryDir": "${sourceDir}/build/${presetName}-ninja"
     },
@@ -103,7 +118,12 @@
       "displayName": "Dev (Clang)",
       "description": "Fast developer build using Clang",
       "inherits": "dev",
-      "cacheVariables": { "CMAKE_C_COMPILER": "clang", "CMAKE_CXX_COMPILER": "clang++" },
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++",
+        "CMAKE_UTILS_COMPILER": "LLVM",
+        "CMAKE_UTILS_LINKER": "AUTO"
+      },
       "binaryDir": "${sourceDir}/build/${presetName}"
     },
     {
@@ -111,7 +131,12 @@
       "displayName": "Dev (GCC)",
       "description": "Fast developer build using GCC",
       "inherits": "dev",
-      "cacheVariables": { "CMAKE_C_COMPILER": "gcc", "CMAKE_CXX_COMPILER": "g++" },
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "gcc",
+        "CMAKE_CXX_COMPILER": "g++",
+        "CMAKE_UTILS_COMPILER": "GNU",
+        "CMAKE_UTILS_LINKER": "AUTO"
+      },
       "binaryDir": "${sourceDir}/build/${presetName}"
     },
     {
@@ -121,7 +146,12 @@
       "inherits": ["dev", "base-vcpkg"],
       "generator": "Visual Studio 17 2022",
       "architecture": "x64",
-      "cacheVariables": { "CMAKE_C_COMPILER": "cl", "CMAKE_CXX_COMPILER": "cl" },
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "cl",
+        "CMAKE_CXX_COMPILER": "cl",
+        "CMAKE_UTILS_COMPILER": "MSVC",
+        "CMAKE_UTILS_LINKER": "AUTO"
+      },
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
       "binaryDir": "${sourceDir}/build/${presetName}"
     },
@@ -133,6 +163,8 @@
       "cacheVariables": {
         "CMAKE_C_COMPILER": "clang",
         "CMAKE_CXX_COMPILER": "clang++",
+        "CMAKE_UTILS_COMPILER": "LLVM",
+        "CMAKE_UTILS_LINKER": "AUTO",
         "USE_MUSL": "ON"
       },
       "binaryDir": "${sourceDir}/build/${presetName}"
@@ -145,6 +177,8 @@
       "cacheVariables": {
         "CMAKE_C_COMPILER": "gcc",
         "CMAKE_CXX_COMPILER": "g++",
+        "CMAKE_UTILS_COMPILER": "GNU",
+        "CMAKE_UTILS_LINKER": "AUTO",
         "USE_MUSL": "ON"
       },
       "binaryDir": "${sourceDir}/build/${presetName}",
@@ -160,6 +194,8 @@
       "cacheVariables": {
         "CMAKE_C_COMPILER": "cl",
         "CMAKE_CXX_COMPILER": "cl",
+        "CMAKE_UTILS_COMPILER": "MSVC",
+        "CMAKE_UTILS_LINKER": "AUTO",
         "ASCIICHAT_ENFORCE_STATIC_RELEASE": "ON",
         "USE_MUSL": "OFF"
       },

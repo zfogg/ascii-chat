@@ -26,6 +26,9 @@
 .PARAMETER ListPackages
     List supported package names and exit
 
+.PARAMETER Help
+    Show usage and exit before installing anything
+
 .EXAMPLE
     ./install-deps.ps1
     ./install-deps.ps1 -Package dprint -Package opus
@@ -42,8 +45,20 @@ param(
     [ValidateSet("x64", "x86", "arm64", "arm", "")]
     [string]$Architecture = "",
     [switch]$Release,
-    [switch]$ListPackages
+    [switch]$ListPackages,
+    [switch]$Help
 )
+
+if ($Help) {
+    Write-Output @'
+Usage: install-deps.ps1 [-Triplet TRIPLET] [-Config Debug|Release|Dev]
+    [-Architecture ARCH] [-Release] [-Package NAME ...] [-ListPackages] [-Help]
+
+Install the ascii-chat build dependencies. Repeat -Package to select packages,
+or use -ListPackages to list names. With no selection, install all dependencies.
+'@
+    return
+}
 
 $ErrorActionPreference = "Stop"
 
@@ -102,7 +117,7 @@ for ($index = 0; $index -lt $args.Count; $index++) {
 $Ports = @(
     'abseil', 'ffmpeg', 'fftw3', 'fontconfig', 'freetype', 'icu', 'libdatachannel',
     'libsodium', 'libuv', 'libwebsockets', 'mimalloc', 'miniupnpc', 'openssl', 'opus',
-    'pcre2', 'portaudio', 'sqlite3', 'yyjson', 'zstd'
+    'pcre2', 'portaudio', 'yyjson', 'zstd'
 )
 $Tools = @('cmake', 'dprint', 'go', 'llvm', 'llvm-dev', 'meson', 'mingw', 'ninja', 'python', 'sccache', 'uv', 'vite-plus', 'yt-dlp')
 $SupportedPackages = $Tools + $Ports
@@ -417,7 +432,7 @@ function Install-VcpkgPorts {
 if ($InstallAll) {
     $RepoRoot = Split-Path $PSScriptRoot -Parent
     if (Test-Path -LiteralPath (Join-Path $RepoRoot '.git')) {
-        & git -C $RepoRoot submodule update --init --recursive
+        & git -C $RepoRoot submodule update --init --recursive --depth 1
         if ($LASTEXITCODE -ne 0) { throw 'Submodule initialization failed.' }
     }
 }

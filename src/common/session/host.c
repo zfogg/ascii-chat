@@ -102,6 +102,7 @@ typedef struct {
   char ip_address[IP_ADDRESS_BUFFER_SIZE];
   int port;
   bool active;
+  bool first_ascii_frame_sent;
   bool video_active;
   bool audio_active;
   uint64_t connected_at;
@@ -433,9 +434,9 @@ asciichat_error_t session_host_receive_packet(session_host_t *host,
 #ifndef __EMSCRIPTEN__
   case PACKET_TYPE_IMAGE_FRAME_H264:
   case PACKET_TYPE_IMAGE_FRAME_H265: {
-    if (!data || len <= 5)
+    if (!data || len <= 5 || len > packet_type_max_payload(ptype))
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Missing discovery video access unit");
+                       "Invalid discovery video access unit size");
     const uint8_t *bytes = data;
     const uint32_t width = ((uint32_t)bytes[1] << 8) | bytes[2],
                    height = ((uint32_t)bytes[3] << 8) | bytes[4];
@@ -988,9 +989,15 @@ static void host_render_video(session_host_t *host, bool waiting_for_peer) {
                                : 0;
         if (count > 1)
           effects |= FRAME_RENDER_CONTRACT_GRID;
-        acip_send_ascii_frame_contract(
+        asciichat_error_t result = acip_send_ascii_frame_contract(
             recipient->transport, &host->frame_workspace, output, output_size,
             width, height, &rendering, effects, "session-host");
+        if (result == ASCIICHAT_OK && !recipient->first_ascii_frame_sent) {
+          recipient->first_ascii_frame_sent = true;
+          log_info("Call's first frame of ASCII art sent to participant %u "
+                   "(%zu bytes)",
+                   recipient->client_id, output_size);
+        }
       }
       SAFE_FREE(rain_frame);
     }
@@ -1013,6 +1020,9 @@ asciichat_error_t session_host_render_audio(session_host_t *host) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "invalid host");
   uint64_t mix_start = time_get_ns();
   double total[(OPUS_FRAME_SAMPLES * AUDIO_CHANNELS)] = {0};
+#ifndef __EMSCRIPTEN__
+  double local[(OPUS_FRAME_SAMPLES * AUDIO_CHANNELS)] = {0};
+#endif
   asciichat_error_t result = ASCIICHAT_OK;
   mutex_lock(&host->clients_mutex);
   // Drain each source once. Keep unclipped samples so mix-minus can subtract
@@ -1023,8 +1033,13 @@ asciichat_error_t session_host_render_audio(session_host_t *host) {
     if (!client->active || !client->audio_active || !client->incoming_audio)
       continue;
     for (int j = 0; j < (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS); j++) {
-      if (ringbuffer_read(client->incoming_audio, &client->audio_frame[j]))
+      if (ringbuffer_read(client->incoming_audio, &client->audio_frame[j])) {
         total[j] += client->audio_frame[j];
+#ifndef __EMSCRIPTEN__
+        if (!client->transport)
+          local[j] += client->audio_frame[j];
+#endif
+      }
     }
   }
   for (int i = 0; i < host->max_clients; i++) {
@@ -1069,6 +1084,13 @@ asciichat_error_t session_host_render_audio(session_host_t *host) {
                                     : (float)total[j];
   audio_recording_submit(AUDIO_RECORDING_REMOTE, recorded,
                          (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS), time_get_ns());
+  if (host->display_context) {
+    for (int j = 0; j < OPUS_FRAME_SAMPLES * AUDIO_CHANNELS; ++j) {
+      const double remote = total[j] - local[j];
+      recorded[j] = remote > 1.0 ? 1.0f : remote < -1.0 ? -1.0f : (float)remote;
+    }
+    app_caption_audio(recorded, OPUS_FRAME_SAMPLES * AUDIO_CHANNELS);
+  }
 #endif
   return result;
 }
@@ -1172,9 +1194,10 @@ static asciichat_error_t host_connection_open(network_connection_t *connection,
   if (!client)
     return SET_ERRNO(ERROR_MEMORY, "Cannot allocate host connection");
   network_connection_set_context(connection, client);
-  client->client_id = session_host_add_client(
-      host, network_connection_transport(connection), ACIP_TRANSPORT_BORROWED,
-      network_connection_peer(connection), 0);
+  // Reserve a slot without exposing the transport to the media render thread.
+  client->client_id =
+      session_host_add_client(host, NULL, ACIP_TRANSPORT_BORROWED,
+                              network_connection_peer(connection), 0);
   if (!client->client_id)
     return SET_ERRNO(ERROR_SESSION_FULL, "Host has no participant capacity");
   mutex_lock(&host->clients_mutex);
@@ -1218,14 +1241,17 @@ host_connection_packet(network_connection_t *connection, packet_type_t type,
         payload, length);
     if (result == ASCIICHAT_OK && client->negotiation.ready) {
       network_connection_ready(connection);
-      // Admission attaches the transport before security negotiation. Publish
-      // protocol readiness only now, so browser peers can begin STREAM_START.
+      // Publish the transport only after the final handshake response is sent.
       return session_host_set_client_transport(
           arg, client->client_id, network_connection_transport(connection),
           ACIP_TRANSPORT_BORROWED);
     }
     return result;
   }
+  if (type == PACKET_TYPE_IMAGE_FRAME &&
+      !packet_raw_video_dimensions_valid(payload, length))
+    return SET_ERRNO(ERROR_NETWORK_SIZE,
+                     "Raw video exceeds 2048x1080 or is truncated");
   return session_host_receive_packet(arg, client->client_id, type, payload,
                                      length);
 }
@@ -1391,6 +1417,7 @@ uint32_t session_host_add_client(session_host_t *host,
       }
       host->clients[i].port = port;
       host->clients[i].active = true;
+      host->clients[i].first_ascii_frame_sent = false;
       host->clients[i].video_active = false;
       host->clients[i].audio_active = false;
       host->clients[i].connected_at = (uint64_t)time(NULL);
@@ -1509,6 +1536,9 @@ uint32_t session_host_add_memory_participant(session_host_t *host) {
                   "Failed to allocate media buffers for memory participant");
         return 0;
       }
+
+      // The local participant is visible before its first captured frame.
+      image_clear(host->clients[i].incoming_video);
 
       uint32_t participant_id = host->clients[i].client_id;
       host->client_count++;

@@ -19,7 +19,7 @@ export default function HowItWorksSection() {
           Every connection performs a Diffie-Hellman key exchange to establish a secure tunnel. Your video and audio are
           encrypted with{" "}
           <code className="text-cyan-400 bg-gray-950 px-2 py-1 rounded">
-            XSalsa20-Poly1305
+            XChaCha20-Poly1305
           </code>{" "}
           before leaving your machine.{" "}
           <code className="text-purple-400 bg-gray-950 px-2 py-1 rounded">
@@ -34,7 +34,7 @@ export default function HowItWorksSection() {
           </code>{" "}
           provides perfect forward secrecy, and the{" "}
           <code className="text-cyan-400 bg-gray-950 px-2 py-1 rounded">
-            XSalsa20-Poly1305
+            XChaCha20-Poly1305
           </code>{" "}
           <code className="text-purple-400 bg-gray-950 px-2 py-1 rounded">
             AEAD

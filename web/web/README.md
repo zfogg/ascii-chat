@@ -196,13 +196,14 @@ The test runs libsodium hashing against a known BLAKE2b digest, a Unicode
 PCRE2 capture, and an Opus audio encode/decode round trip under Node via
 CMake's Emscripten emulator.
 
-The build compiles both modules and copies their JavaScript and WASM into
-`src/wasm/dist` and `public/wasm`. Only `src/wasm/dist` is committed;
-`public/wasm` is ignored and regenerated from that canonical bundle when Vite
-starts for development, a build, or a preview. This includes the public JS
-loaders used by the website demo. A SHA-256 manifest records artifacts and C
-sources. `ASCII_CHAT_WASM_USE_PREBUILT=1` explicitly uses verified prebuilt
-artifacts; a stale source hash fails the build.
+Local builds copy both modules into `src/wasm/dist` and `public/wasm`.
+Publish updated site modules from the repository root with
+`bash scripts/web-release-assets.sh --update`. Vercel downloads the verified
+bundle from the GitHub [build-tools release](https://github.com/zfogg/ascii-chat/releases/tag/build-tools).
+For local use, run `node web/web/scripts/wasm-build.mjs --download-release`
+from the repository root. A SHA-256 manifest checks artifact bytes, binding
+declarations, and the local C sources. Commit binding declaration changes when
+the bindings change and keep regenerated site modules out of Git commits.
 
 The web client and its workers load a versioned artifact directory derived
 from the manifest. Previous artifact sets remain in `public/wasm` across local

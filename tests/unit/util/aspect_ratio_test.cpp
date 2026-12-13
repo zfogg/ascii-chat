@@ -3,6 +3,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators_all.hpp>
 #include <iterator>
+#include <limits>
 #include <math.h>
 #include <time.h>
 
@@ -600,12 +601,10 @@ TEST_CASE("aspect_ratio/aspect_ratio_preservation_property",
 TEST_CASE("aspect_ratio/char_aspect_correction", "[aspect_ratio] [unit]") {
   ssize_t out_width, out_height;
 
-  // Test that CHAR_ASPECT correction is applied
-  // 16:9 aspect ratio should have width/height ≈ (16/9) * 2.0 = 3.556
+  // At 80 columns, the 2:1 cell correction gives 22.5 rows, rounded to 23.
   aspect_ratio(1920, 1080, 80, 24, false, &out_width, &out_height);
-  float aspect_ratio_result = (float)out_width / (float)out_height;
-  float expected_aspect = 1920.0f / 1080.0f * 2.0f; // CHAR_ASPECT = 2.0
-  REQUIRE((aspect_ratio_result) == Catch::Approx(expected_aspect));
+  CHECK(out_width == 80);
+  CHECK(out_height == 23);
 }
 
 /* ============================================================================
@@ -668,4 +667,25 @@ TEST_CASE("calculate_fit_dimensions_pixel/stress_test_large_values",
   REQUIRE((out_height) > (0));
   REQUIRE((out_width) <= (100000));
   REQUIRE((out_height) <= (100000));
+}
+
+TEST_CASE("aspect_ratio/oversized rejected dimensions stay within bounds",
+          "[aspect_ratio] [unit]") {
+  constexpr auto limit = std::numeric_limits<ssize_t>::max();
+  ssize_t width, height;
+
+  aspect_ratio(limit, 1, limit, limit, false, &width, &height);
+  CHECK(width == limit);
+  CHECK(height == 1);
+
+  aspect_ratio2(1, limit, limit, limit, &width, &height);
+  CHECK(width == 1);
+  CHECK(height == limit);
+
+  constexpr int pixel_limit = std::numeric_limits<int>::max();
+  int pixel_width, pixel_height;
+  calculate_fit_dimensions_pixel(1, pixel_limit, pixel_limit, pixel_limit,
+                                 &pixel_width, &pixel_height);
+  CHECK(pixel_width == 1);
+  CHECK(pixel_height == pixel_limit);
 }

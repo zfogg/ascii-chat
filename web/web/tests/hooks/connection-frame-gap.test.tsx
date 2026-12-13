@@ -14,7 +14,7 @@ const transport = vi.hoisted(() => ({
 vi.mock("../../src/hooks/useVideoEncodings", () => ({
   useVideoEncodings: () => ({ validate: () => {} }),
 }));
-vi.mock("../../src/network", () => ({
+vi.mock("ascii-chat/network", () => ({
   buildCapabilitiesPacket: () => new Uint8Array(),
   buildStreamStartPacket: () => new Uint8Array(),
   parseAsciiFrame: () => ({
@@ -22,7 +22,7 @@ vi.mock("../../src/network", () => ({
     ansiString: "frame",
   }),
 }));
-vi.mock("../../src/network/BrowserHostSession", () => ({
+vi.mock("ascii-chat/network/BrowserHostSession", () => ({
   BrowserHostSession: class {
     sendPacket() {}
     onStateChange(callback: typeof transport.state) {

@@ -20,10 +20,10 @@ if(USE_MUSL)
   # Keep the corrected musl build isolated from archives produced before
   # header isolation was added; the old installed libasound.a must not
   # satisfy the cache check below.
-  set(ALSA_PREFIX "${MUSL_DEPS_DIR_STATIC}/alsa-lib-musl-v2")
+  set(ALSA_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/alsa-lib/install")
   # Bump the build directory when configure flags change so stale glibc
   # configure results cannot be reused by a musl release build.
-  set(ALSA_BUILD_DIR "${MUSL_DEPS_DIR_STATIC}/alsa-lib-build-musl-v2")
+  set(ALSA_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/alsa-lib/build")
 
   # Only add external project if library doesn't exist
   if(NOT EXISTS "${ALSA_PREFIX}/lib/libasound.a")
@@ -39,6 +39,7 @@ if(USE_MUSL)
       URL_HASH
         SHA256=4868cd908627279da5a634f468701625be8cc251d84262c7e5b6a218391ad0d2
       DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+      SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/alsa-lib"
       PREFIX ${ALSA_BUILD_DIR}
       STAMP_DIR ${ALSA_BUILD_DIR}/stamps
       UPDATE_DISCONNECTED 1

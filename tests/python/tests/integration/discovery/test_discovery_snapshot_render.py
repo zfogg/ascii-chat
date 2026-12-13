@@ -32,6 +32,8 @@ def test_discovery_snapshot_renders_in_terminal(ensure_can_render, binary, tmp_p
             str(identity),
             "--port",
             str(acds_port),
+            "--database-password",
+            "FixtureOnly!7ChaCha",
             "--database",
             str(tmp_path / "acds.db"),
             "--status-screen=false",

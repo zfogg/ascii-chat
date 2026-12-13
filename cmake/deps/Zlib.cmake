@@ -8,10 +8,10 @@ function(asciichat_configure_zlib)
 
   if(PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
     set(ZLIB_BUILD_EXAMPLES OFF)
-    asciichat_fetchcontent_declare(
-      asciichat_zlib
+    dependency_cache_declare(
+      zlib
       BINARY_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/build/zlib"
+      "${DEPENDENCY_CACHE_BUILD_DIR}/zlib"
       EXCLUDE_FROM_ALL
       URL
       https://zlib.net/fossils/zlib-1.3.1.tar.gz
@@ -19,7 +19,7 @@ function(asciichat_configure_zlib)
       SHA256=9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23
       DOWNLOAD_EXTRACT_TIMESTAMP
       TRUE)
-    fetchcontent_makeavailable(asciichat_zlib)
+    dependency_cache_makeavailable(zlib)
     if(BUILD_SHARED_LIBS)
       set(_provider zlib)
     else()
@@ -29,11 +29,11 @@ function(asciichat_configure_zlib)
     target_link_libraries(asciichat-zlib INTERFACE "${_provider}")
     target_include_directories(
       asciichat-zlib
-      INTERFACE "${asciichat_zlib_BINARY_DIR}" "${asciichat_zlib_SOURCE_DIR}")
+      INTERFACE "${zlib_BINARY_DIR}" "${zlib_SOURCE_DIR}")
     if(BUILD_SHARED_LIBS)
-      set(_provider_library "${asciichat_zlib_BINARY_DIR}/libz.so")
+      set(_provider_library "${zlib_BINARY_DIR}/libz.so")
     else()
-      set(_provider_library "${asciichat_zlib_BINARY_DIR}/libz.a")
+      set(_provider_library "${zlib_BINARY_DIR}/libz.a")
     endif()
     set_property(
       TARGET asciichat-zlib

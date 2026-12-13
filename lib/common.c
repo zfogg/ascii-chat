@@ -166,7 +166,7 @@ static asciichat_error_t shared_init(const char *log_file, bool is_client,
       return SET_ERRNO(ERROR_PLATFORM_INIT, "Failed to initialize named.");
     }
     debug_memory_ensure_init();
-    if (symbol_cache_init() != 0) {
+    if (symbol_cache_init_default() != 0) {
       return SET_ERRNO(ERROR_PLATFORM_INIT,
                        "Failed to initialize symbol cache.");
     }
@@ -246,6 +246,8 @@ asciichat_error_t asciichat_shared_init_embedded(void) {
  * @note This function is safe to call even if init failed or wasn't called.
  * @note All subsystem cleanup functions must remain idempotent.
  */
+void asciichat_free(void *buffer) { SAFE_FREE(buffer); }
+
 void asciichat_shared_destroy(void) {
   // Guard against double cleanup (can be called explicitly + via atexit)
   static bool shutdown_done = false;
@@ -254,11 +256,14 @@ void asciichat_shared_destroy(void) {
   }
   shutdown_done = true;
 
-  // Ctrl-C has already stopped the application pipeline. Diagnostic workers
-  // may be inside logging/registry code and joining them from the atexit
-  // thread can deadlock. Restore the terminal output state and let the OS
-  // reclaim those process-owned workers after the remaining atexit handlers.
+  // Ctrl-C has already stopped the application pipeline. Join readers before
+  // restoring the terminal; the UI itself bounds its wait for a blocked writer.
   if (shutdown_is_requested()) {
+    debug_sync_cleanup_thread();
+    debug_errno_cleanup_thread();
+    debug_stats_cleanup_thread();
+    stats_runtime_stop();
+    ui_controller_shutdown();
     ui_controller_restore_terminal_output();
     return;
   }

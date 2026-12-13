@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <stdbool.h>
 
 #ifdef __cplusplus
@@ -105,7 +106,7 @@ void splash_log_append(const char *message);
  *
  * @ingroup tui
  */
-int splash_intro_start(session_display_ctx_t *ctx);
+ASCIICHAT_API int splash_intro_start(session_display_ctx_t *ctx);
 
 /**
  * @brief Signal that intro splash should end (first frame ready to render)
@@ -125,7 +126,7 @@ int splash_intro_start(session_display_ctx_t *ctx);
  *
  * @ingroup tui
  */
-int splash_intro_done(void);
+ASCIICHAT_API int splash_intro_done(void);
 
 /**
  * @brief Wait for splash animation thread to fully exit
@@ -141,7 +142,7 @@ int splash_intro_done(void);
  *
  * @ingroup tui
  */
-void splash_wait_for_animation(void);
+ASCIICHAT_API void splash_wait_for_animation(void);
 
 /**
  * @brief Check if splash screen should display
@@ -231,14 +232,15 @@ void splash_notify_first_frame(void);
  *
  * @ingroup tui
  */
-bool splash_is_running(void);
+ASCIICHAT_API bool splash_is_running(void);
 
 /** Store discovery presentation before or during splash startup. The string is
  * copied. */
-void splash_set_discovery_session(const char *session_string, bool joining);
+ASCIICHAT_API void splash_set_discovery_session(const char *session_string,
+                                                bool joining);
 
 /** Reset discovery presentation after the animation has been joined. */
-void splash_clear_discovery_session(void);
+ASCIICHAT_API void splash_clear_discovery_session(void);
 
 #ifdef __cplusplus
 }

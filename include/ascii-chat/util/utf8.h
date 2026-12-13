@@ -46,6 +46,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -94,7 +95,27 @@ extern "C" {
  *
  * @ingroup util
  */
-int utf8_decode(const uint8_t *s, uint32_t *codepoint);
+ASCIICHAT_API int utf8_decode(const uint8_t *s, uint32_t *codepoint);
+
+/**
+ * @brief Look up the Unicode Script property of a decoded code point
+ * @param codepoint Unicode code point
+ * @return Static Unicode 17 script name such as "Latin", "Han", "Common", or
+ * "Inherited". Unassigned code points, surrogates, and out-of-range values
+ * return "Unknown".
+ */
+ASCIICHAT_API const char *utf8_script(uint32_t codepoint);
+
+/** Whether this character belongs to a script commonly written without word
+ * spaces. */
+ASCIICHAT_API bool utf8_is_unspaced_script(uint32_t codepoint);
+
+/** Whether a code point has the Unicode White_Space property. */
+ASCIICHAT_API bool utf8_is_whitespace(uint32_t codepoint);
+
+/** Check for sentence punctuation before trailing whitespace or closing quotes.
+ */
+ASCIICHAT_API bool utf8_ends_sentence(const char *text);
 
 /* ============================================================================
  * UTF-8 Display Width Calculation
@@ -133,7 +154,7 @@ int utf8_decode(const uint8_t *s, uint32_t *codepoint);
  *
  * @ingroup util
  */
-int utf8_display_width(const char *str);
+ASCIICHAT_API int utf8_display_width(const char *str);
 
 /**
  * @brief Calculate terminal display width of a UTF-8 string up to byte limit
@@ -158,7 +179,7 @@ int utf8_display_width(const char *str);
  *
  * @ingroup util
  */
-int utf8_display_width_n(const char *str, size_t max_bytes);
+ASCIICHAT_API int utf8_display_width_n(const char *str, size_t max_bytes);
 
 /**
  * @brief Return the byte length of a prefix fitting a terminal column limit
@@ -174,8 +195,9 @@ int utf8_display_width_n(const char *str, size_t max_bytes);
  * terminal-specific emoji shaping. A zero-column limit may include leading
  * zero-width tokens.
  */
-size_t utf8_prefix_bytes_for_width(const char *str, size_t max_bytes,
-                                   int max_width);
+ASCIICHAT_API size_t utf8_prefix_bytes_for_width(const char *str,
+                                                 size_t max_bytes,
+                                                 int max_width);
 
 /**
  * @brief Return whether terminal output should use UTF-8 according to --utf8.
@@ -186,7 +208,7 @@ size_t utf8_prefix_bytes_for_width(const char *str, size_t max_bytes,
  *
  * @ingroup util
  */
-bool utf8_output_enabled(void);
+ASCIICHAT_API bool utf8_output_enabled(void);
 
 /* ============================================================================
  * UTF-8 Validation Functions
@@ -215,7 +237,7 @@ bool utf8_output_enabled(void);
  *
  * @ingroup util
  */
-bool utf8_is_valid(const char *str);
+ASCIICHAT_API bool utf8_is_valid(const char *str);
 
 /**
  * @brief Check if a string contains only ASCII characters
@@ -244,7 +266,7 @@ bool utf8_is_valid(const char *str);
  *
  * @ingroup util
  */
-bool utf8_is_ascii_only(const char *str);
+ASCIICHAT_API bool utf8_is_ascii_only(const char *str);
 
 /**
  * @brief Count UTF-8 characters (not bytes)
@@ -277,7 +299,7 @@ bool utf8_is_ascii_only(const char *str);
  *
  * @ingroup util
  */
-size_t utf8_char_count(const char *str);
+ASCIICHAT_API size_t utf8_char_count(const char *str);
 
 /**
  * @brief Convert UTF-8 string to array of Unicode codepoints
@@ -321,8 +343,9 @@ size_t utf8_char_count(const char *str);
  *
  * @ingroup util
  */
-size_t utf8_to_codepoints(const char *str, uint32_t *out_codepoints,
-                          size_t max_codepoints);
+ASCIICHAT_API size_t utf8_to_codepoints(const char *str,
+                                        uint32_t *out_codepoints,
+                                        size_t max_codepoints);
 
 /**
  * @brief Get byte length of next UTF-8 character
@@ -349,7 +372,7 @@ size_t utf8_to_codepoints(const char *str, uint32_t *out_codepoints,
  *
  * @ingroup util
  */
-int utf8_next_char_bytes(const char *str, size_t max_bytes);
+ASCIICHAT_API int utf8_next_char_bytes(const char *str, size_t max_bytes);
 
 /* ============================================================================
  * UTF-8 String Search Functions
@@ -390,7 +413,8 @@ int utf8_next_char_bytes(const char *str, size_t max_bytes);
  *
  * @ingroup util
  */
-const char *utf8_strcasestr(const char *haystack, const char *needle);
+ASCIICHAT_API const char *utf8_strcasestr(const char *haystack,
+                                          const char *needle);
 
 /**
  * @brief Write UTF-8 string to file with ASCII lowercase conversion
@@ -431,7 +455,7 @@ const char *utf8_strcasestr(const char *haystack, const char *needle);
  *
  * @ingroup util
  */
-void utf8_write_lowercase(FILE *output, const char *text);
+ASCIICHAT_API void utf8_write_lowercase(FILE *output, const char *text);
 
 #ifdef __cplusplus
 }

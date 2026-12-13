@@ -31,12 +31,13 @@ project(opus_paths NONE)
 include("{root.as_posix()}/cmake/utils/FindDependency.cmake")
 # A restored configure cache can contain pkg-config hints from an old prefix.
 macro(find_dependency_library)
+    add_library(asciichat-opus INTERFACE)
     set(OPUS_FOUND TRUE)
     set(OPUS_INCLUDE_DIRS "${{CMAKE_CURRENT_SOURCE_DIR}}/removed prefix/include")
 endmacro()
 set(CMAKE_PREFIX_PATH "${{CMAKE_CURRENT_SOURCE_DIR}}/current prefix")
 include("{root.as_posix()}/cmake/deps/Opus.cmake")
-if(NOT EXISTS "${{OPUS_INCLUDE_DIRS}}/opus.h")
+if(NOT EXISTS "${{_opus_header_include_dir}}/opus.h")
     message(FATAL_ERROR "Required Opus header was not resolved")
 endif()
 ''',
@@ -64,6 +65,7 @@ def bearssl(root, fixture, args):
     )
     for relative in [
         "cmake/utils/Patching.cmake",
+        "cmake/utils/CachedSource.cmake",
         "cmake/deps/patches/bearssl-0-windows-clang.patch",
     ]:
         target = source / relative
@@ -89,9 +91,12 @@ build/obj/stub.obj: stub.c
     (source / "CMakeLists.txt").write_text(
         f'''cmake_minimum_required(VERSION 3.20)
 project(bearssl_paths NONE)
-set(ASCIICHAT_DEPS_CACHE_ROOT "${{CMAKE_BINARY_DIR}}/cache")
-set(ASCIICHAT_DEPS_CACHE_DIR "${{CMAKE_BINARY_DIR}}/cache/Release")
-file(MAKE_DIRECTORY "${{ASCIICHAT_DEPS_CACHE_ROOT}}")
+set(CMAKE_C_COMPILER_ID Clang)
+set(DEPENDENCY_CACHE_ROOT "${{CMAKE_BINARY_DIR}}/cache")
+set(DEPENDENCY_CACHE_DIR "${{CMAKE_BINARY_DIR}}/cache/Release")
+set(DEPENDENCY_CACHE_SRC_DIR "${{DEPENDENCY_CACHE_DIR}}/src/Windows-amd64-clang")
+set(DEPENDENCY_CACHE_BUILD_DIR "${{DEPENDENCY_CACHE_DIR}}/build/Windows-amd64-clang")
+file(MAKE_DIRECTORY "${{DEPENDENCY_CACHE_ROOT}}")
 set(ASCIICHAT_NMAKE_EXECUTABLE "{Path(args.nmake).resolve().as_posix()}")
 set(ASCIICHAT_CLANG_CL_EXECUTABLE "{tools.as_posix()}/clang-cl.cmd")
 set(ASCIICHAT_LLVM_LIB_EXECUTABLE "{tools.as_posix()}/llvm-lib.cmd")

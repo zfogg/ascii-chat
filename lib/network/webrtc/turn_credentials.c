@@ -168,10 +168,24 @@ turn_generate_credentials(const char *session_id, const char *secret,
   time_t now = time(NULL);
   time_t expires_at = now + (time_t)validity_seconds;
 
-  // Format username: "{timestamp}:{session_id}"
-  int username_len = safe_snprintf(out_credentials->username,
-                                   sizeof(out_credentials->username), "%ld:%s",
-                                   (long)expires_at, session_id);
+  // Keep REST usernames within the 32-byte TURN wire field. A keyed digest
+  // preserves session separation without exposing or truncating session names.
+  uint8_t session_digest[SHA1_DIGEST_LENGTH];
+  unsigned int session_digest_len = 0;
+  asciichat_error_t session_result = hmac_sha1(
+      (const uint8_t *)session_id, strlen(session_id), (const uint8_t *)secret,
+      strlen(secret), session_digest, &session_digest_len);
+  if (session_result != ASCIICHAT_OK)
+    return session_result;
+  if (session_digest_len != SHA1_DIGEST_LENGTH)
+    return SET_ERRNO(ERROR_CRYPTO, "TURN session digest has unexpected length");
+
+  int username_len = safe_snprintf(
+      out_credentials->username, sizeof(out_credentials->username),
+      "%ld:%02x%02x%02x%02x%02x%02x%02x%02x", (long)expires_at,
+      session_digest[0], session_digest[1], session_digest[2],
+      session_digest[3], session_digest[4], session_digest[5],
+      session_digest[6], session_digest[7]);
   if (username_len < 0 ||
       (size_t)username_len >= sizeof(out_credentials->username)) {
     return SET_ERRNO(ERROR_BUFFER_OVERFLOW,

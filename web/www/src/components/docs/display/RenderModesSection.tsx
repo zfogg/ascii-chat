@@ -1,6 +1,6 @@
 import { Heading } from "@ascii-chat/shared/components";
 import { CodeBlock } from "@ascii-chat/shared/components";
-import { RenderMode, TextRenderer } from "@ascii-chat/shared/wasm";
+import { RenderMode, TextRenderer } from "ascii-chat/wasm";
 import type { DemoOption } from "../../demo";
 import { MirrorDemoWidget } from "../../demo";
 
@@ -9,19 +9,19 @@ const RENDER_MODE_OPTIONS: DemoOption[] = [
     id: "foreground",
     label: "Foreground",
     description: "--render-mode foreground",
-    settings: { renderMode: RenderMode.Foreground },
+    settings: { render_mode: RenderMode.Foreground },
   },
   {
     id: "background",
     label: "Background",
     description: "--render-mode background",
-    settings: { renderMode: RenderMode.Background },
+    settings: { render_mode: RenderMode.Background },
   },
   {
     id: "halfblock",
     label: "Half-block",
     description: "--render-mode half-block",
-    settings: { renderMode: RenderMode.HalfBlock },
+    settings: { render_mode: RenderMode.HalfBlock },
   },
 ];
 

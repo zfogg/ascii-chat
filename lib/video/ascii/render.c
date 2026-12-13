@@ -25,6 +25,7 @@
 #include <ascii-chat/video/terminal/ansi.h>
 #include <libplatform/util/string.h>
 #include <limits.h>
+#include <stdckdint.h>
 #include <string.h>
 
 /* Keep the compatibility matcher self-contained while the production
@@ -122,14 +123,15 @@ void ascii_stabilizer_reset(ascii_stabilizer_t *state) {
 asciichat_error_t ascii_stabilizer_prepare(ascii_stabilizer_t *state,
                                            size_t width, size_t height,
                                            uint64_t configuration) {
-  if (!state || !width || !height || width > SIZE_MAX / height ||
-      width * height > SIZE_MAX / sizeof(ascii_temporal_cell_t))
+  size_t cell_count, cell_bytes;
+  if (!state || !width || !height || ckd_mul(&cell_count, width, height) ||
+      ckd_mul(&cell_bytes, cell_count, sizeof(ascii_temporal_cell_t)))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid stabilization viewport");
   if (state->cells && state->width == width && state->height == height &&
       state->configuration == configuration)
     return ASCIICHAT_OK;
   ascii_temporal_cell_t *cells =
-      SAFE_CALLOC(width * height, sizeof(*cells), ascii_temporal_cell_t *);
+      SAFE_CALLOC(cell_count, sizeof(*cells), ascii_temporal_cell_t *);
   if (!cells)
     return SET_ERRNO(ERROR_MEMORY, "Cannot allocate stabilization history");
   SAFE_FREE(state->cells);
@@ -673,7 +675,7 @@ static uint32_t glyph_key(int index) {
   return key;
 }
 
-bool ascii_glyph_palette_supported(const char *palette) {
+ASCIICHAT_API bool ascii_glyph_palette_supported(const char *palette) {
   if (!palette || !*palette)
     return false;
   for (const uint8_t *p = (const uint8_t *)palette; *p;) {

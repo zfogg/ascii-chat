@@ -16,13 +16,20 @@
 #   - WIN32, UNIX, APPLE: Platform detection variables
 #   - USE_MUSL: Whether using musl libc
 #   - CMAKE_BUILD_TYPE: Build type
-#   - ASCIICHAT_DEPS_CACHE_DIR: Dependency cache directory
+#   - DEPENDENCY_CACHE_DIR: Dependency cache directory
 #
 # Contract:
 #   - asciichat-bearssl: canonical target carrying the archive and includes
 # =============================================================================
 
 include(${CMAKE_SOURCE_DIR}/cmake/utils/Patching.cmake)
+include(${CMAKE_SOURCE_DIR}/cmake/utils/CachedSource.cmake)
+if(EXISTS "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/bearssl")
+  asciichat_cached_source_copy(
+    BEARSSL_CACHED_SOURCE_DIR "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/bearssl"
+    bearssl PATCHES
+    "${CMAKE_SOURCE_DIR}/cmake/deps/patches/bearssl-0-windows-clang.patch")
+endif()
 include(ProcessorCount)
 processorcount(NPROC)
 if(NPROC EQUAL 0)
@@ -36,8 +43,8 @@ if(PLATFORM_IOS)
       "Configuring ${BoldBlue}BearSSL${ColorReset} from source (iOS cross-compile)..."
   )
 
-  set(BEARSSL_SOURCE_DIR "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/bearssl")
-  set(BEARSSL_BUILD_DIR "${IOS_DEPS_CACHE_DIR}/bearssl-build")
+  set(BEARSSL_SOURCE_DIR "${BEARSSL_CACHED_SOURCE_DIR}")
+  set(BEARSSL_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/bearssl")
   set(BEARSSL_LIB "${BEARSSL_BUILD_DIR}/libbearssl.a")
 
   # Determine iOS SDK path
@@ -122,8 +129,8 @@ if(USE_MUSL)
   message(STATUS "Configuring ${BoldBlue}BearSSL${ColorReset} from source...")
   include(ExternalProject)
 
-  set(BEARSSL_SOURCE_DIR "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/bearssl")
-  set(BEARSSL_BUILD_DIR "${MUSL_DEPS_DIR_STATIC}/bearssl-build")
+  set(BEARSSL_SOURCE_DIR "${BEARSSL_CACHED_SOURCE_DIR}")
+  set(BEARSSL_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/bearssl")
   set(BEARSSL_LIB "${BEARSSL_BUILD_DIR}/libbearssl.a")
 
   if(EXISTS "${BEARSSL_SOURCE_DIR}")
@@ -230,15 +237,14 @@ if(BEARSSL_SYSTEM_LIB AND BEARSSL_SYSTEM_INC)
 
   # Fall back to building from submodule
 elseif(EXISTS "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/bearssl")
-  set(BEARSSL_SOURCE_DIR "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/bearssl")
+  set(BEARSSL_SOURCE_DIR "${BEARSSL_CACHED_SOURCE_DIR}")
 
   if(WIN32 AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
     # MinGW must link a GNU archive. The Windows cache may also contain
     # bearssls.lib from the MSVC/clang-cl build, which GNU ld cannot use.
     # Keep the compiler-specific artifact in its own cache directory.
     find_program(BEARSSL_MAKE_EXECUTABLE NAMES mingw32-make make REQUIRED)
-    set(BEARSSL_BUILD_DIR
-        "${ASCIICHAT_DEPS_CACHE_DIR}/bearssl-GNU-${CMAKE_C_COMPILER_VERSION}")
+    set(BEARSSL_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/bearssl")
     set(BEARSSL_LIB "${BEARSSL_BUILD_DIR}/libbearssl.a")
     file(MAKE_DIRECTORY "${BEARSSL_BUILD_DIR}")
 
@@ -285,9 +291,9 @@ elseif(EXISTS "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/bearssl")
     )
     return()
   elseif(WIN32)
-    # Windows: Build to cache directory (ASCIICHAT_DEPS_CACHE_DIR already
+    # Windows: Build to cache directory (DEPENDENCY_CACHE_DIR already
     # includes build type)
-    set(BEARSSL_BUILD_DIR "${ASCIICHAT_DEPS_CACHE_DIR}/bearssl")
+    set(BEARSSL_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/bearssl")
     set(BEARSSL_LIB "${BEARSSL_BUILD_DIR}/bearssls.lib")
 
     file(MAKE_DIRECTORY "${BEARSSL_BUILD_DIR}")
@@ -419,9 +425,9 @@ elseif(EXISTS "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/bearssl")
 
   else()
     # Unix/Linux/macOS
-    # Build to cache directory (ASCIICHAT_DEPS_CACHE_DIR already includes build
+    # Build to cache directory (DEPENDENCY_CACHE_DIR already includes build
     # type)
-    set(BEARSSL_BUILD_DIR "${ASCIICHAT_DEPS_CACHE_DIR}/bearssl")
+    set(BEARSSL_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/bearssl")
     set(BEARSSL_LIB "${BEARSSL_BUILD_DIR}/libbearssl.a")
 
     file(MAKE_DIRECTORY "${BEARSSL_BUILD_DIR}")

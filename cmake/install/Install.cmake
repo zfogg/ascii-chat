@@ -13,6 +13,14 @@
 
 include("${CMAKE_SOURCE_DIR}/cmake/ThirdPartyNotices.cmake")
 
+configure_file(
+  "${CMAKE_CURRENT_LIST_DIR}/CheckPackageVersion.cmake.in"
+  "${CMAKE_BINARY_DIR}/raplace/version/package.cmake"
+  @ONLY)
+install(
+  SCRIPT "${CMAKE_BINARY_DIR}/raplace/version/package.cmake"
+  ALL_COMPONENTS)
+
 # =============================================================================
 # Install Required System Libraries
 # =============================================================================
@@ -251,6 +259,7 @@ foreach(_sdk_header_root IN ITEMS "${CMAKE_SOURCE_DIR}"
     FILES_MATCHING
     PATTERN "*.h"
     PATTERN "version.h" EXCLUDE
+    PATTERN "network/packet/server_dispatch.h" EXCLUDE
     PATTERN "*/internal/*" EXCLUDE
     PATTERN "*/private/*" EXCLUDE
     PATTERN "discovery/database.h" EXCLUDE
@@ -263,6 +272,19 @@ install(
   DESTINATION include/ascii-chat
   COMPONENT Development)
 
+install(
+  FILES ${CMAKE_SOURCE_DIR}/src/common/session/capture.h
+  ${CMAKE_SOURCE_DIR}/src/common/session/display.h
+  ${CMAKE_SOURCE_DIR}/src/common/session/render.h
+  DESTINATION include/ascii-chat/session
+  COMPONENT Development)
+
+install(
+  FILES
+  "${CMAKE_BINARY_DIR}/generated/ascii-chat/network/packet/server_dispatch.h"
+  DESTINATION include/ascii-chat/network/packet
+  COMPONENT Development)
+
 # ascii-chat public headers include <libplatform/...>. libplatform is embedded
 # through FetchContent, so its own PROJECT_IS_TOP_LEVEL install block is not
 # active; install its public headers explicitly with the SDK.
@@ -273,6 +295,28 @@ install(
   COMPONENT Development
   FILES_MATCHING
   PATTERN "*.h")
+
+# The public crypto headers include sodium.h. Windows ships the development
+# headers with the matched library because vcpkg is a build-time provider.
+if(WIN32)
+  get_target_property(_sdk_sodium_includes asciichat-libsodium
+                      INTERFACE_INCLUDE_DIRECTORIES)
+  foreach(_sdk_sodium_include IN LISTS _sdk_sodium_includes)
+    if(EXISTS "${_sdk_sodium_include}/sodium.h")
+      install(
+        FILES "${_sdk_sodium_include}/sodium.h"
+        DESTINATION include
+        COMPONENT Development)
+      install(
+        DIRECTORY "${_sdk_sodium_include}/sodium"
+        DESTINATION include
+        COMPONENT Development
+        FILES_MATCHING
+        PATTERN "*.h")
+      break()
+    endif()
+  endforeach()
+endif()
 
 # Install all ascii-chat-deps headers to include/ascii-chat-deps/
 # This allows includes like: #include <ascii-chat-deps/uthash/src/uthash.h>
@@ -345,7 +389,6 @@ if(ASCIICHAT_MACOS_STATIC_SDK)
       portaudio-2.0
       opus
       libpcre2-8
-      sqlite3
       libuv
       miniupnpc
       libwebsockets
@@ -397,7 +440,10 @@ if(ASCIICHAT_MACOS_STATIC_SDK)
        OUTPUT_VARIABLE _sdk_pc_system_libraries)
   string(JOIN " " ASCIICHAT_MACOS_SDK_PC_LIBS ${_sdk_pc_system_libraries})
   if(ASCIICHAT_SDK_ENABLE_IPO)
-    string(APPEND ASCIICHAT_MACOS_SDK_PC_LIBS " -flto=thin -fuse-ld=lld")
+    string(APPEND ASCIICHAT_MACOS_SDK_PC_LIBS " -flto=thin")
+    if(CMAKE_LINKER_TYPE STREQUAL "LLD")
+      string(APPEND ASCIICHAT_MACOS_SDK_PC_LIBS " -fuse-ld=lld")
+    endif()
   endif()
   foreach(_framework IN LISTS ASCIICHAT_MACOS_SDK_FRAMEWORKS)
     string(APPEND ASCIICHAT_MACOS_SDK_PC_LIBS " -framework ${_framework}")
@@ -515,6 +561,28 @@ if(_sdk_dependency_targets)
     LIBRARY DESTINATION lib COMPONENT Development
     RUNTIME DESTINATION bin COMPONENT Development
     PUBLIC_HEADER DESTINATION include COMPONENT Development)
+endif()
+if(TARGET asciichat-sqlite3)
+  if(TARGET asciichat-sqlite3-cached)
+    install(
+      FILES "$<TARGET_FILE:asciichat-sqlite3-cached>"
+      DESTINATION bin
+      COMPONENT Runtime)
+    install(
+      FILES "$<TARGET_LINKER_FILE:asciichat-sqlite3-cached>"
+      DESTINATION lib
+      COMPONENT Development)
+  else()
+    install(
+      TARGETS asciichat-sqlite3
+      ARCHIVE DESTINATION lib COMPONENT Development
+      LIBRARY DESTINATION lib COMPONENT Runtime NAMELINK_COMPONENT Development
+      RUNTIME DESTINATION bin COMPONENT Runtime)
+  endif()
+  install(
+    FILES "${_asciichat_sqlite3_include}/sqlite3.h"
+    DESTINATION include/ascii-chat
+    COMPONENT Development)
 endif()
 if(WIN32 AND TARGET ascii-chat-shared)
   install(
@@ -852,8 +920,12 @@ endif()
 # Install .desktop file for application launchers and menus
 # Note: ascii-chat is a terminal application, so Terminal=true is set
 if(UNIX AND NOT APPLE)
+  configure_file(
+    "${CMAKE_SOURCE_DIR}/share/applications/ascii-chat.desktop.in"
+    "${CMAKE_BINARY_DIR}/share/applications/ascii-chat.desktop"
+    @ONLY)
   install(
-    FILES "${CMAKE_SOURCE_DIR}/share/applications/ascii-chat.desktop"
+    FILES "${CMAKE_BINARY_DIR}/share/applications/ascii-chat.desktop"
     DESTINATION share/applications
     COMPONENT Runtime)
   message(
@@ -1114,8 +1186,8 @@ ascii-chat converts webcam video into ASCII art in real-time, enabling video cha
 
       file(
         WRITE "${CMAKE_BINARY_DIR}/ProductbuildReadMe.txt"
-        "ascii-chat - 💻📸 video chat in your terminal 🔡💬
-https://github.com/zfogg/ascii-chat
+        "ascii-chat - ${ASCIICHAT_MOTTO_EMOJI_LOWER}
+${ASCIICHAT_BRAND_REPOSITORY}
 
 Probably the first command line video chat program. ascii-chat converts webcam video into ASCII art in real-time, enabling video chat right in your terminal - whether you're using rxvt-unicode in OpenBox, iTerm on macOS, or even a remote SSH session via PuTTY.
 
@@ -1256,10 +1328,10 @@ ascii-chat [mode] --help  # Show all options (or for [mode])"
     # libdatachannel is statically linked (not packaged in distros).
     if(UNIX AND NOT APPLE)
       set(CPACK_DEBIAN_PACKAGE_DEPENDS
-          "libsodium23, libzstd1, libportaudio2, libopus0, libpcre2-8-0, libsqlite3-0, libfreetype6 | libfreetype-dev, libfontconfig1, libssl3 | libssl3t64, libminiupnpc17, libwebsockets19 | libwebsockets19t64, libuv1 | libuv1t64"
+          "libsodium23, libzstd1, libportaudio2, libopus0, libpcre2-8-0, libfreetype6 | libfreetype-dev, libfontconfig1, libssl3 | libssl3t64, libminiupnpc17, libwebsockets19 | libwebsockets19t64, libuv1 | libuv1t64"
       )
       set(CPACK_RPM_PACKAGE_REQUIRES
-          "libsodium, libzstd, portaudio, opus, pcre2, sqlite-libs, freetype, fontconfig, openssl-libs, miniupnpc-libs, libwebsockets, libuv"
+          "libsodium, libzstd, portaudio, opus, pcre2, freetype, fontconfig, openssl-libs, miniupnpc-libs, libwebsockets, libuv"
       )
       if(NOT USE_MUSL)
         string(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS ", libfftw3-double3")
@@ -1766,3 +1838,19 @@ else()
       "${Red}CPack:${ColorReset} Package generation disabled (set USE_CPACK=ON to enable)"
   )
 endif()
+
+install(
+  FILES "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/options/value.h"
+  "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/options/service.h"
+  "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/options/default.h"
+  "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/options/mode.h"
+  DESTINATION include/ascii-chat/options
+  COMPONENT Development)
+install(
+  FILES "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/media/codec-values.h"
+  DESTINATION include/ascii-chat/media
+  COMPONENT Development)
+install(
+  FILES "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/brand.h"
+  DESTINATION include/ascii-chat
+  COMPONENT Development)

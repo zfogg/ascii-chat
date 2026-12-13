@@ -49,10 +49,10 @@ if(PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
     endif()
     set(UPNPC_BUILD_TESTS OFF)
     set(UPNPC_BUILD_SAMPLE OFF)
-    asciichat_fetchcontent_declare(
-      asciichat_miniupnpc
+    dependency_cache_declare(
+      miniupnpc
       BINARY_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/build/miniupnpc"
+      "${DEPENDENCY_CACHE_BUILD_DIR}/miniupnpc"
       EXCLUDE_FROM_ALL
       URL
       https://github.com/miniupnp/miniupnp/archive/refs/tags/miniupnpc_2_2_7.tar.gz
@@ -60,7 +60,7 @@ if(PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
       miniupnpc
       DOWNLOAD_EXTRACT_TIMESTAMP
       TRUE)
-    fetchcontent_makeavailable(asciichat_miniupnpc)
+    dependency_cache_makeavailable(miniupnpc)
   endfunction()
   asciichat_build_miniupnpc()
   set(_asciichat_miniupnpc_found TRUE)
@@ -70,7 +70,7 @@ if(PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
     target_link_libraries(asciichat-miniupnpc INTERFACE miniupnpc::miniupnpc)
     target_include_directories(
       asciichat-miniupnpc
-      INTERFACE "${asciichat_miniupnpc_SOURCE_DIR}/miniupnpc/include")
+      INTERFACE "${miniupnpc_SOURCE_DIR}/miniupnpc/include")
   endif()
   if(TARGET asciichat-project-options)
     target_compile_definitions(

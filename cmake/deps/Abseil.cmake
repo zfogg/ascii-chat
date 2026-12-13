@@ -27,10 +27,10 @@ if(
       # Upstream's DLL exports also apply to GNU-style Clang with the MSVC ABI.
       set(ABSL_BUILD_MONOLITHIC_SHARED_LIBS ${BUILD_SHARED_LIBS})
     endif()
-    asciichat_fetchcontent_declare(
-      asciichat_abseil
+    dependency_cache_declare(
+      abseil
       BINARY_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/build/abseil"
+      "${DEPENDENCY_CACHE_BUILD_DIR}/abseil"
       EXCLUDE_FROM_ALL
       URL
       https://github.com/abseil/abseil-cpp/archive/refs/tags/20250814.1.tar.gz
@@ -38,7 +38,7 @@ if(
       SHA256=1692f77d1739bacf3f94337188b78583cf09bab7e420d2dc6c5605a4f86785a1
       DOWNLOAD_EXTRACT_TIMESTAMP
       TRUE)
-    fetchcontent_makeavailable(asciichat_abseil)
+    dependency_cache_makeavailable(abseil)
   endfunction()
   asciichat_build_abseil()
   if(NOT TARGET asciichat-abseil)
@@ -46,7 +46,7 @@ if(
     target_link_libraries(asciichat-abseil INTERFACE absl::base absl::strings)
     target_include_directories(
       asciichat-abseil
-      INTERFACE "$<BUILD_INTERFACE:${asciichat_abseil_SOURCE_DIR}>")
+      INTERFACE "$<BUILD_INTERFACE:${abseil_SOURCE_DIR}>")
   endif()
   return()
 endif()

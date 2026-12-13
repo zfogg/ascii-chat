@@ -7,9 +7,9 @@
 # Build Strategy:
 #   1. Try to find system package via CMake config and pkg-config
 #   2. If not found, build from submodule source (deps/ascii-chat-deps/yyjson)
-#   3. Build as static library
+#   3. Reuse a cached shared or static build matching the application
 
-# Helper: set yyjson build options, add_subdirectory, and validate the target.
+# Helper: build yyjson in its persistent child graph.
 # The helper publishes only the canonical ascii-chat interface target.
 include(${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake)
 macro(_yyjson_build_from_submodule source_dir label)
@@ -21,6 +21,9 @@ macro(_yyjson_build_from_submodule source_dir label)
         "Did you run 'git submodule update --init --recursive'?")
   endif()
 
+  include("${CMAKE_CURRENT_LIST_DIR}/../utils/CachedSource.cmake")
+  asciichat_cached_source_copy(_yyjson_cached_source "${${source_dir}}" yyjson)
+
   # Build options — disable unused features to reduce binary size
   set(YYJSON_DISABLE_READER OFF)
   set(YYJSON_DISABLE_UTILS ON)
@@ -29,29 +32,47 @@ macro(_yyjson_build_from_submodule source_dir label)
   set(YYJSON_BUILD_FUZZER OFF)
   set(YYJSON_BUILD_MISC OFF)
   set(YYJSON_BUILD_DOC OFF)
-  set(YYJSON_BUILD_DIR "${ASCIICHAT_DEPS_CACHE_DIR}/build/yyjson")
-
-  add_subdirectory("${${source_dir}}" "${YYJSON_BUILD_DIR}")
-
-  if(NOT TARGET yyjson)
-    message(FATAL_ERROR "yyjson target not created by subdirectory")
-  endif()
-
-  # yyjson is linked into ascii-chat's shared library on sanitizer and test
-  # builds.  Keep the static archive position-independent so those links
-  # work on ELF platforms as well as macOS.
-  set_target_properties(
+  include("${CMAKE_CURRENT_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+  set(ASCIICHAT_CACHED_LIBRARY_SHARED "${BUILD_SHARED_LIBS}")
+  set(ASCIICHAT_YYJSON_DISABLE_UTILS ON)
+  asciichat_cached_child_library(
     yyjson
-    PROPERTIES
-      POSITION_INDEPENDENT_CODE ON ARCHIVE_OUTPUT_DIRECTORY
-      "${YYJSON_BUILD_DIR}/lib")
+    "${CMAKE_CURRENT_LIST_DIR}/yyjson"
+    "${_yyjson_cached_source}"
+    YYJSON_SOURCE_DIR
+    yyjson
+    asciichat-yyjson-cached
+    yyjson
+    _yyjson_child_binary)
+  unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
+  unset(ASCIICHAT_YYJSON_DISABLE_UTILS)
+  target_include_directories(
+    asciichat-yyjson-cached
+    INTERFACE "${_yyjson_cached_source}/src")
+  if(WIN32 AND BUILD_SHARED_LIBS)
+    target_compile_definitions(
+      asciichat-yyjson-cached
+      INTERFACE YYJSON_IMPORTS=1)
+    install(
+      FILES "$<TARGET_FILE:asciichat-yyjson-cached>"
+      DESTINATION bin
+      COMPONENT Runtime)
+  elseif(BUILD_SHARED_LIBS)
+    # Preserve the versioned library and its soname symlinks from upstream.
+    install(
+      DIRECTORY "${_yyjson_child_binary}/lib/"
+      DESTINATION lib
+      COMPONENT Runtime
+      FILES_MATCHING
+      PATTERN "*yyjson*")
+  endif()
 
   if(NOT TARGET asciichat-yyjson)
     add_library(asciichat-yyjson INTERFACE)
-    target_link_libraries(asciichat-yyjson INTERFACE yyjson)
+    target_link_libraries(asciichat-yyjson INTERFACE asciichat-yyjson-cached)
     target_include_directories(
       asciichat-yyjson
-      INTERFACE "${${source_dir}}/src")
+      INTERFACE "${_yyjson_cached_source}/src")
   endif()
 
   message(

@@ -19,7 +19,7 @@ if(MSVC)
   # discovery and tool paths in this dependency module, not the compiler
   # module; compiler setup should only configure MSVC itself.
   if(NOT ASCIICHAT_LLVM_DEV_ROOT)
-    set(ASCIICHAT_LLVM_DEV_ROOT "${ASCIICHAT_DEPS_CACHE_ROOT}/llvm-dev-23.1.3")
+    set(ASCIICHAT_LLVM_DEV_ROOT "${DEPENDENCY_CACHE_ROOT}/llvm-dev-23.1.3")
   endif()
   set(RECAST_LLVM_DEV_ROOT "${ASCIICHAT_LLVM_DEV_ROOT}"
       CACHE PATH "LLVM development root for the native Recast host" FORCE)
@@ -46,7 +46,14 @@ endif()
 
 # Musl is a target toolchain. Recast itself is a host-side source transformer
 # and must be built with the runner's native compiler and shared libclang.
-if(NOT RECAST_NATIVE_BINARY OR NOT EXISTS "${RECAST_NATIVE_BINARY}")
+set(_asciichat_managed_recast FALSE)
+if(RECAST_NATIVE_BINARY AND DEPENDENCY_CACHE_ROOT)
+  cmake_path(
+    IS_PREFIX DEPENDENCY_CACHE_ROOT "${RECAST_NATIVE_BINARY}"
+    NORMALIZE _asciichat_managed_recast)
+endif()
+if(NOT RECAST_NATIVE_BINARY
+   OR NOT EXISTS "${RECAST_NATIVE_BINARY}" OR _asciichat_managed_recast)
   # Use the same LLVM installation as the main build for the host tool.
   # Do not let PATH select an older clang++ or GCC.
   asciichat_host_toolchain(_recast_host_cc _recast_host_cxx _recast_host_cache)
@@ -135,7 +142,7 @@ if(NOT RECAST_NATIVE_BINARY OR NOT EXISTS "${RECAST_NATIVE_BINARY}")
       "-DCMAKE_C_COMPILER=${_recast_host_cc}"
       "-DCMAKE_CXX_COMPILER=${_recast_host_cxx}"
       "-DCMAKE_EXE_LINKER_FLAGS=${_recast_host_link_flags}"
-      "-DRECAST_DEPS_CACHE_DIR:PATH=${ASCIICHAT_DEPS_CACHE_ROOT}"
+      "-DRECAST_DEPS_CACHE_DIR:PATH=${DEPENDENCY_CACHE_ROOT}"
       "-DRECAST_LLVM_DEV_ROOT:PATH=${ASCIICHAT_LLVM_DEV_ROOT}"
       ${_recast_llvm_args}
       -DASCIICHAT_RECAST_HOST_LINK_REV=4
@@ -143,6 +150,7 @@ if(NOT RECAST_NATIVE_BINARY OR NOT EXISTS "${RECAST_NATIVE_BINARY}")
       -DBUILD_TESTING=OFF
       -DRECAST_STATIC_LIBCLANG=OFF
     BUILD_COMMAND ${_recast_host_build_command}
+    BUILD_ALWAYS TRUE
     INSTALL_COMMAND ""
     BUILD_BYPRODUCTS "${_recast_host_binary}"
     USES_TERMINAL_CONFIGURE USES_TERMINAL_BUILD)

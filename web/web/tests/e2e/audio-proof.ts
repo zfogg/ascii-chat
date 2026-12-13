@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 
 export const moduleUrl = `/@fs/${
   fileURLToPath(
-    new URL("../../../packages/shared/src/wasm/mirror.ts", import.meta.url),
+    new URL("../../../packages/ascii-chat/src/wasm/mirror.ts", import.meta.url),
   )
     .replaceAll("\\", "/")
     .replace(/^\/+/, "")

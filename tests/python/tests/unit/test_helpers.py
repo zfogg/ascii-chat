@@ -3,6 +3,7 @@
 import os
 import psutil
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import time
@@ -19,6 +20,26 @@ from ascii_chat_tests.terminal import TerminalProcess
 
 
 class HelperTests(unittest.TestCase):
+    def test_python_runner_preserves_lsan_without_a_suppression_file(self):
+        runner = Path(__file__).resolve().parents[2] / "tools" / "run_python_test.py"
+        environment = dict(os.environ, LSAN_OPTIONS="exitcode=23")
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(runner),
+                "--",
+                sys.executable,
+                "-c",
+                "import os; print(os.environ['LSAN_OPTIONS'])",
+            ],
+            env=environment,
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        self.assertEqual(result.stdout.strip(), "exitcode=23")
+
     def test_command_preserves_flag_order_and_arguments(self):
         self.assertEqual(
             cli_command(Path("ascii-chat"), "mirror", "--file", "a b.mp4"),

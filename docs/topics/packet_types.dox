@@ -9,7 +9,10 @@
  * @ingroup module_network
  * @brief The current packet families and their dispatch rules.
  *
- * Packet types live in `include/ascii-chat/network/packet/packet.h`. The packet
+ * The registry in `include/ascii-chat/network/packet/types.h` defines each wire
+ * ID alongside its legacy server, ACIP client, ACIP server, and discovery routes.
+ * Add or change a route on that packet's row. The dispatchers call their
+ * role-specific payload handlers from this registry. The packet
  * header carries type, length, client identity, and CRC. Transport adapters
  * frame bytes; ACIP handlers validate and dispatch the packet above them.
  *
@@ -46,5 +49,6 @@
  *
  * @see topic_network
  * @see topic_av
+ * @see include/ascii-chat/network/packet/types.h
  * @see include/ascii-chat/network/packet/packet.h
  */

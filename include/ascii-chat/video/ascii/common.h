@@ -33,6 +33,7 @@
 #define ASCII_PALETTE_BUFFER_SIZE 256
 
 #include "../../common.h"
+#include <ascii-chat/api.h>
 #include <ascii-chat/uthash.h>
 #include <ascii-chat/video/rgba/image.h>
 #include <libplatform/atomic.h>
@@ -162,7 +163,7 @@ void init_dec3(void);
  *
  * @ingroup video
  */
-void ascii_simd_init(void);
+ASCIICHAT_API void ascii_simd_init(void);
 
 /** @brief Default luminance palette (256 characters) */
 extern char g_default_luminance_palette[ASCII_LUMINANCE_LEVELS];

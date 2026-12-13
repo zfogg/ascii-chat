@@ -2,8 +2,14 @@
 set -euo pipefail
 export LC_ALL=C
 
+usage() { printf 'Usage: %s PUBLIC_CERTIFICATE INSTALLER.pkg [...]\n\nSign macOS installer packages using the configured signing identity.\n' "$0"; }
+if [[ ${1:-} == -h || ${1:-} == --help ]]; then
+	usage
+	exit 0
+fi
+
 if (($# < 2)); then
-	echo "Usage: $0 PUBLIC_CERTIFICATE INSTALLER.pkg [...]" >&2
+	usage >&2
 	exit 2
 fi
 : "${MACOS_INSTALLER_SIGNING_P12_BASE64:?Missing installer signing identity}"

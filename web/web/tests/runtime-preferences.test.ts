@@ -1,6 +1,6 @@
-import type { RuntimeOptionsModule } from "@ascii-chat/shared/wasm";
-import { runtimeOptions } from "@ascii-chat/shared/wasm";
 import { act, renderHook } from "@testing-library/react";
+import type { RuntimeOptionsModule } from "ascii-chat/wasm";
+import { runtimeOptions } from "ascii-chat/wasm";
 import { useLayoutEffect } from "react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { renderPreferences, useEngineSettings } from "../src/hooks/useEngineSettings";
@@ -9,8 +9,8 @@ import { DEFAULT_SETTINGS } from "../src/utils/defaultSettings";
 const engine = vi.hoisted(() => ({
   module: null as RuntimeOptionsModule | null,
 }));
-vi.mock("@ascii-chat/shared/wasm", async (original) => ({
-  ...(await original<typeof import("@ascii-chat/shared/wasm")>()),
+vi.mock("ascii-chat/wasm", async (original) => ({
+  ...(await original<typeof import("ascii-chat/wasm")>()),
   getMirrorModule: () => engine.module,
   isWasmReady: () => true,
 }));

@@ -246,7 +246,10 @@ if(BUILD_TESTS)
       )
     endif()
   endif()
-  set(standalone_includes --native-include=${CMAKE_BINARY_DIR}/generated)
+  set(standalone_includes
+      --native-include=${CMAKE_BINARY_DIR}/generated
+      --native-include=${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libplatform/include
+  )
   get_target_property(_asciichat_portaudio_includes asciichat-portaudio
                       INTERFACE_INCLUDE_DIRECTORIES)
   foreach(
@@ -657,6 +660,12 @@ if(BUILD_TESTS)
   # All ordinary unit cases share one Catch2 executable. Catch's CMake
   # discovery registers each TEST_CASE as an independent CTest process, so
   # CTest remains the only parallel scheduler.
+  set_source_files_properties(
+    unit/discovery/database_encryption_test.cpp
+    PROPERTIES
+      COMPILE_DEFINITIONS
+      "ASCIICHAT_DISCOVERY_FIXTURES=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/discovery\""
+  )
   file(GLOB_RECURSE UNIT_TEST_SRCS CONFIGURE_DEPENDS
        ${CMAKE_CURRENT_SOURCE_DIR}/unit/*.cpp)
   if(NOT TARGET ascii-query-runtime)
@@ -705,7 +714,7 @@ if(BUILD_TESTS)
   # the corresponding production entry points at link time.
   if(WIN32)
     target_link_options(unit_tests PRIVATE "LINKER:/FORCE:MULTIPLE")
-  elseif(UNIX)
+  elseif(UNIX AND NOT APPLE)
     target_link_options(unit_tests PRIVATE "-Wl,--allow-multiple-definition")
   endif()
   # Unit tests need internal symbols, so use the same production OBJECT
@@ -737,11 +746,16 @@ if(BUILD_TESTS)
       asciichat-ffmpeg
       asciichat-portaudio
       ${ASCIICHAT_LIBFLAGS_TARGET})
-  add_dependencies(unit_tests ${ASCII_CHAT_UNIFIED_BUILD_TARGET})
+  # The aggregate already links the application objects. Load only the
+  # dependency libraries from the compatibility target, so shared Debug
+  # builds do not register the same globals twice under AddressSanitizer.
+  get_target_property(_unit_dependencies ascii-chat-static
+                      INTERFACE_LINK_LIBRARIES)
+  list(REMOVE_ITEM _unit_dependencies ascii-chat-shared ascii-chat-static-lib)
   target_link_libraries(
     unit_tests
     PRIVATE
-      ascii-chat-static
+      ${_unit_dependencies}
       $<TARGET_OBJECTS:ascii-chat-util>
       $<TARGET_OBJECTS:ascii-chat-data-structures>
       $<TARGET_OBJECTS:ascii-chat-crypto>
@@ -774,12 +788,13 @@ if(BUILD_TESTS)
     target_link_options(unit_tests PRIVATE --coverage)
   endif()
   set(_catch2_test_dll_paths "${CMAKE_BINARY_DIR}/bin")
-  if(DEFINED ASCIICHAT_DEPS_CACHE_DIR)
-    list(
-      APPEND _catch2_test_dll_paths
-      "${ASCIICHAT_DEPS_CACHE_DIR}/quic-ngtcp2/lib"
-      "${ASCIICHAT_DEPS_CACHE_DIR}/quic-ngtcp2/crypto/ossl"
-      "${ASCIICHAT_DEPS_CACHE_DIR}/quic-nghttp3/lib")
+  if(WIN32)
+    foreach(_runtime IN ITEMS asciichat-ngtcp2 asciichat-ngtcp2-crypto
+            asciichat-nghttp3)
+      if(TARGET ${_runtime})
+        list(APPEND _catch2_test_dll_paths "$<TARGET_FILE_DIR:${_runtime}>")
+      endif()
+    endforeach()
   endif()
   if(DEFINED VCPKG_INSTALLED_DIR AND DEFINED VCPKG_TARGET_TRIPLET)
     list(APPEND _catch2_test_dll_paths
@@ -976,21 +991,24 @@ if(BUILD_TESTS)
         PRIVATE CATCH_CONFIG_DISABLE_EXCEPTIONS=1)
     endif()
 
-    # Link test dependencies via shared library + external dependencies
-    # Ensure shared library is built first (not available on all platforms)
-    if(TARGET ascii-chat-shared)
-      set(_ascii_tests_library ascii-chat-shared)
-      add_dependencies(${test_exe_name} ascii-chat-shared)
-    else()
-      set(_ascii_tests_library ascii-chat-static)
-      add_dependencies(${test_exe_name} build-ascii-chat-static-lib)
+    if(test_exe_name STREQUAL "test_integration_crypto_gpg_keyring")
+      target_compile_definitions(
+        ${test_exe_name}
+        PRIVATE
+          "ASCIICHAT_OPENPGP_FIXTURES=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/openpgp\""
+      )
+      if(WIN32)
+        target_compile_options(
+          ${test_exe_name}
+          PRIVATE
+            "$<$<COMPILE_LANG_AND_ID:CXX,Clang>:-fsanitize-ignorelist=${CMAKE_CURRENT_SOURCE_DIR}/msvc-stl-integer.ignore>"
+        )
+      endif()
     endif()
-
-    # Link against shared library which contains all code
     target_link_libraries(
       ${test_exe_name}
       PRIVATE
-        ${_ascii_tests_library} asciichat-project-includes ascii-chat-runtime
+        ascii-chat-static asciichat-project-includes ascii-chat-runtime
         ${ASCIICHAT_LIBFLAGS_TARGET} ${TEST_LDFLAGS})
 
     if(test_exe_name STREQUAL "test_unit_log_json")
@@ -1522,7 +1540,8 @@ if(BUILD_TESTS)
     NAME cmake-version
     COMMAND
       "${CMAKE_COMMAND}"
-      "-DVERSION_TEST_BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}/version" -P
+      "-DVERSION_TEST_BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}/version"
+      "-DVERSION_TEST_RAPLACE=${ASCIICHAT_RAPLACE_HOST}" -P
       "${CMAKE_CURRENT_SOURCE_DIR}/cmake/version.cmake")
   set_tests_properties(cmake-version PROPERTIES LABELS "unit" TIMEOUT 180)
 endif()
@@ -1535,7 +1554,7 @@ if(TARGET ascii-chat-shared)
       test-source-paths
       EXCLUDE_FROM_ALL integration/source_paths.cpp)
     asciichat_configure_contract(test-source-paths)
-    target_link_libraries(test-source-paths PRIVATE ascii-chat-shared)
+    target_link_libraries(test-source-paths PRIVATE ascii-chat-static)
     apply_sanitizers_to_target(test-source-paths)
     target_include_directories(
       test-source-paths
@@ -1561,7 +1580,7 @@ if(TARGET ascii-chat-shared)
   add_executable(
     test-sync-regressions
     EXCLUDE_FROM_ALL integration/sync_regressions.c)
-  target_link_libraries(test-sync-regressions PRIVATE ascii-chat-shared)
+  target_link_libraries(test-sync-regressions PRIVATE ascii-chat-static)
   apply_sanitizers_to_target(test-sync-regressions)
   target_include_directories(
     test-sync-regressions
@@ -1608,7 +1627,7 @@ if(TARGET ascii-chat-shared)
     PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
   # Make sure shared library is built first
-  add_dependencies(test-shared-lib ascii-chat-shared)
+  add_dependencies(test-shared-lib ascii-chat-exports)
 
   message(
     STATUS
@@ -1891,7 +1910,7 @@ if(BUILD_TESTS)
   if(TARGET ascii-chat-shared)
     target_link_libraries(
       test-splash-init
-      PRIVATE ascii-chat-shared asciichat-mimalloc)
+      PRIVATE ascii-chat-static asciichat-mimalloc)
   else()
     target_link_libraries(
       test-splash-init
@@ -1923,7 +1942,7 @@ if(BUILD_TESTS)
   if(TARGET ascii-chat-shared)
     target_link_libraries(
       test-client-like-lifecycle
-      PRIVATE ascii-chat-shared asciichat-mimalloc)
+      PRIVATE ascii-chat-static asciichat-mimalloc)
   else()
     target_link_libraries(
       test-client-like-lifecycle
@@ -1940,7 +1959,7 @@ if(BUILD_TESTS)
     PROPERTIES
       LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   # Cover both the documented tests target and the Catch2 run targets.
-  foreach(test_build_target tests-lib-build)
+  foreach(test_build_target tests tests-lib-build)
     if(TARGET ${test_build_target})
       add_dependencies(${test_build_target} test-client-like-lifecycle
                        test-splash-init)
@@ -2005,7 +2024,7 @@ if(BUILD_TESTS)
   if(TARGET ascii-chat-shared)
     target_link_libraries(
       test-discovery-session-process
-      PRIVATE ascii-chat-shared asciichat-mimalloc)
+      PRIVATE ascii-chat-static asciichat-mimalloc)
   else()
     target_link_libraries(
       test-discovery-session-process
@@ -3096,6 +3115,8 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
     ${CMAKE_SOURCE_DIR}/src/server/render.c
     ${CMAKE_SOURCE_DIR}/src/server/stats.c
     ${CMAKE_SOURCE_DIR}/src/session/h265/server.c)
+  include("${CMAKE_SOURCE_DIR}/cmake/tools/PacketDispatch.cmake")
+  asciichat_use_packet_dispatch(test-server-main)
   asciichat_configure_contract(test-server-main)
   target_link_libraries(
     test-server-main
@@ -3157,9 +3178,7 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
     ${CMAKE_SOURCE_DIR}/src/server/protocol.c
     ${CMAKE_SOURCE_DIR}/src/session/h265/server.c)
   asciichat_configure_contract(test-server-protocol)
-  target_link_libraries(
-    test-server-protocol
-    PRIVATE ascii-chat-static asciichat-mimalloc)
+  target_link_libraries(test-server-protocol PRIVATE ascii-chat-static)
   target_include_directories(
     test-server-protocol
     PRIVATE
@@ -3472,6 +3491,28 @@ if(TARGET ascii-chat-static AND NOT EMSCRIPTEN)
       )
     endif()
   endif()
+endif()
+
+# Recorded caption layout on actual decoded video timestamps.
+if(BUILD_TESTS AND NOT EMSCRIPTEN)
+  add_executable(test-caption-rollup contracts/media/caption_rollup_test.cpp)
+  asciichat_configure_contract(test-caption-rollup)
+  target_link_libraries(
+    test-caption-rollup
+    PRIVATE ascii-chat-static asciichat-mimalloc)
+  target_include_directories(
+    test-caption-rollup
+    PRIVATE "${CMAKE_BINARY_DIR}/generated")
+  target_compile_definitions(
+    test-caption-rollup
+    PRIVATE
+      ASCIICHAT_LIGHTHOUSE_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/video/lighthouse.mp4"
+  )
+  apply_sanitizers_to_target(test-caption-rollup)
+  asciichat_add_contract_test(caption-rollup test-caption-rollup)
+  set_tests_properties(
+    caption-rollup
+    PROPERTIES LABELS "unit;integration;media" TIMEOUT 30)
 endif()
 
 # Catch2 parser and UI paste collector tests; no camera or clipboard mutation.
@@ -3989,6 +4030,23 @@ if(BUILD_TESTS AND TARGET gotel)
     set(_ascii_gotel_contract_testing_sources)
     set(_ascii_gotel_contract_testing_target gotel::testing)
   endif()
+  add_executable(test-discovery-database-query
+                 standalone/discovery_database_query.c)
+  target_link_libraries(test-discovery-database-query PRIVATE asciichat-sqlite3)
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_NM)
+    add_test(
+      NAME sqlite3mc-provider-symbols
+      COMMAND
+        ${CMAKE_COMMAND} "-DNM=${CMAKE_NM}"
+        "-DPROVIDER=$<TARGET_FILE:asciichat-sqlite3>" -P
+        ${CMAKE_CURRENT_SOURCE_DIR}/sqlite3mc_provider_symbols.cmake)
+    set_tests_properties(
+      sqlite3mc-provider-symbols
+      PROPERTIES LABELS "unit;discovery")
+  endif()
+  if(TARGET tests)
+    add_dependencies(tests test-discovery-database-query)
+  endif()
   add_executable(test-otel-contract standalone/media/otel_contract_test.c)
   target_sources(
     test-otel-contract
@@ -3998,9 +4056,8 @@ if(BUILD_TESTS AND TARGET gotel)
   target_link_libraries(
     test-otel-contract
     PRIVATE
-      ascii-chat-static-lib ascii-chat-static ascii-chat-runtime
-      ${ASCIICHAT_LIBFLAGS_TARGET} ${_ascii_gotel_contract_testing_target}
-      asciichat-mimalloc)
+      ascii-chat-static-lib ${ASCIICHAT_LIBFLAGS_TARGET}
+      ${_ascii_gotel_contract_testing_target} asciichat-mimalloc)
   if(WIN32)
     target_link_libraries(test-otel-contract PRIVATE nghttp2 winmm)
   endif()

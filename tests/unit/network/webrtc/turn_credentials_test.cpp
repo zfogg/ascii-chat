@@ -5,6 +5,7 @@
  */
 
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/network/webrtc/config.h>
 #include <ascii-chat/network/webrtc/turn_credentials.h>
 #include <ascii-chat/tests/logging.h>
 #include <string.h>
@@ -27,8 +28,22 @@ TEST_CASE("turn_credentials/basic_generation", "[turn_credentials] [unit]") {
   REQUIRE((creds.expires_at) > (time(NULL)));
 }
 
+TEST_CASE("turn_credentials/long_username_is_bounded",
+          "[turn_credentials] [unit]") {
+  turn_server_t servers[1];
+  memset(servers, 0xff, sizeof(servers));
+  size_t count = 0;
+  const char *username = "1797004089:radical-senator-precipice";
+  REQUIRE(webrtc_turn_servers_parse("turn:discovery.ascii-chat.com:3479",
+                                    username, "credential", servers, 1,
+                                    &count) == ASCIICHAT_OK);
+  REQUIRE(count == 1);
+  REQUIRE(servers[0].username[sizeof(servers[0].username) - 1] == '\0');
+  REQUIRE(servers[0].username_len == sizeof(servers[0].username) - 1);
+}
+
 /**
- * @brief Test username format: "{timestamp}:{session_id}"
+ * @brief Test compact username format: "{timestamp}:{session digest}"
  */
 TEST_CASE("turn_credentials/username_format", "[turn_credentials] [unit]") {
   turn_credentials_t creds;
@@ -42,8 +57,9 @@ TEST_CASE("turn_credentials/username_format", "[turn_credentials] [unit]") {
   char *colon = strchr(creds.username, ':');
   REQUIRE((colon) != nullptr);
 
-  // After the colon should be the session_id
-  REQUIRE(std::strcmp((colon + 1), (session_id)) == 0);
+  // The compact digest fits in the fixed-width TURN server username field.
+  REQUIRE(strlen(colon + 1) == 16);
+  REQUIRE(strlen(creds.username) < 32);
 
   // Before the colon should be a timestamp
   char timestamp_str[32] = {0};

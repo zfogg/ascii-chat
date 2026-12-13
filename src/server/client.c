@@ -93,71 +93,58 @@
 typedef void (*client_packet_handler_t)(client_info_t *client, const void *data,
                                         size_t len);
 
-#define CLIENT_DISPATCH_HASH_SIZE 32
-#define CLIENT_DISPATCH_HANDLER_COUNT 14
+#include <ascii-chat/network/packet/server_dispatch.h>
 
-/**
- * @brief Hash table entry for client packet dispatch
- */
+#ifdef CLIENT_DISPATCH_EDITOR_FALLBACK
+static client_packet_handler_t legacy_packet_handler(packet_type_t type) {
+#define LEGACY_ROUTE(packet, value, legacy, client, server, discovery)         \
+  case packet:                                                                 \
+    return legacy;
+  switch (type) {
+    ASCIICHAT_PACKET_ROUTES(LEGACY_ROUTE)
+  default:
+    return NULL;
+  }
+#undef LEGACY_ROUTE
+}
+#else
 typedef struct {
-  packet_type_t key;   ///< Packet type (0 = empty slot)
-  uint8_t handler_idx; ///< Handler index (0-based)
+  packet_type_t key;
+  uint8_t handler_idx;
 } client_dispatch_entry_t;
 
-#define CLIENT_DISPATCH_HASH(type) ((type) % CLIENT_DISPATCH_HASH_SIZE)
+#define CHECK_PACKET_VALUE(packet, number, handler, index, slot)               \
+  _Static_assert((packet) == (number), "dispatch packet number changed");
+CLIENT_DISPATCH_ENTRIES(CHECK_PACKET_VALUE)
+#undef CHECK_PACKET_VALUE
 
-static inline int
-client_dispatch_hash_lookup(const client_dispatch_entry_t *table,
-                            packet_type_t type) {
-  uint32_t h = CLIENT_DISPATCH_HASH(type);
-  for (int i = 0; i < CLIENT_DISPATCH_HASH_SIZE; i++) {
-    uint32_t slot = (h + i) % CLIENT_DISPATCH_HASH_SIZE;
-    if (table[slot].key == 0)
-      return -1;
-    if (table[slot].key == type)
-      return table[slot].handler_idx;
-  }
-  return -1;
-}
-
-// Handler array (indexed by hash lookup result)
+#define CLIENT_DISPATCH_HANDLER(packet, number, handler, index, slot)          \
+  [index] = handler,
 static const client_packet_handler_t
     g_client_dispatch_handlers[CLIENT_DISPATCH_HANDLER_COUNT] = {
-        (client_packet_handler_t)handle_protocol_version_packet,       // 0
-        (client_packet_handler_t)handle_image_frame_packet,            // 1
-        (client_packet_handler_t)handle_audio_batch_packet,            // 2
-        (client_packet_handler_t)handle_audio_opus_batch_packet,       // 3
-        (client_packet_handler_t)handle_client_join_packet,            // 4
-        (client_packet_handler_t)handle_client_leave_packet,           // 5
-        (client_packet_handler_t)handle_stream_start_packet,           // 6
-        (client_packet_handler_t)handle_stream_stop_packet,            // 7
-        (client_packet_handler_t)handle_client_capabilities_packet,    // 8
-        (client_packet_handler_t)handle_ping_packet,                   // 9
-        (client_packet_handler_t)handle_pong_packet,                   // 10
-        (client_packet_handler_t)handle_remote_log_packet_from_client, // 11
-        (client_packet_handler_t)handle_image_frame_h265_packet,       // 12
-        (client_packet_handler_t)handle_image_frame_h264_packet,       // 13
-};
+        CLIENT_DISPATCH_ENTRIES(CLIENT_DISPATCH_HANDLER)};
+#undef CLIENT_DISPATCH_HANDLER
 
-// Hash table mapping packet type -> handler index
-// clang-format off
-static const client_dispatch_entry_t g_client_dispatch_hash[CLIENT_DISPATCH_HASH_SIZE] = {
-    [0]  = {PACKET_TYPE_AUDIO_BATCH,           2},   // hash(4000)=0
-    [1]  = {PACKET_TYPE_PROTOCOL_VERSION,      0},   // hash(1)=1
-    [2]  = {PACKET_TYPE_AUDIO_OPUS_BATCH,      3},   // hash(4001)=1, probed->2
-    [8]  = {PACKET_TYPE_CLIENT_CAPABILITIES,   8},   // hash(5000)=8
-    [9]  = {PACKET_TYPE_PING,                  9},   // hash(5001)=9
-    [10] = {PACKET_TYPE_PONG,                  10},  // hash(5002)=10
-    [11] = {PACKET_TYPE_CLIENT_JOIN,           4},   // hash(5003)=11
-    [12] = {PACKET_TYPE_CLIENT_LEAVE,          5},   // hash(5004)=12
-    [13] = {PACKET_TYPE_STREAM_START,          6},   // hash(5005)=13
-    [14] = {PACKET_TYPE_STREAM_STOP,           7},   // hash(5006)=14
-    [20] = {PACKET_TYPE_REMOTE_LOG,            11},  // hash(2004)=20
-    [25] = {PACKET_TYPE_IMAGE_FRAME,           1},   // hash(3001)=25
-    [27] = {PACKET_TYPE_IMAGE_FRAME_H264,      13},
-    [26] = {PACKET_TYPE_IMAGE_FRAME_H265,      12},  // hash(3002)=26
-};
-// clang-format on
+#define CLIENT_DISPATCH_SLOT(packet, number, handler, index, slot)             \
+  [slot] = {packet, index},
+static const client_dispatch_entry_t
+    g_client_dispatch_hash[CLIENT_DISPATCH_HASH_SIZE] = {
+        CLIENT_DISPATCH_ENTRIES(CLIENT_DISPATCH_SLOT)};
+#undef CLIENT_DISPATCH_SLOT
+
+static client_packet_handler_t legacy_packet_handler(packet_type_t type) {
+  const client_dispatch_entry_t *table = g_client_dispatch_hash;
+  uint32_t slot = (uint32_t)type % CLIENT_DISPATCH_HASH_SIZE;
+  for (uint32_t i = 0; i < CLIENT_DISPATCH_HASH_SIZE; ++i) {
+    if (table[slot].key == 0)
+      return NULL;
+    if (table[slot].key == type)
+      return g_client_dispatch_handlers[table[slot].handler_idx];
+    slot = (slot + 1) % CLIENT_DISPATCH_HASH_SIZE;
+  }
+  return NULL;
+}
+#endif
 
 // Forward declarations for static helper functions
 static inline void cleanup_client_all_buffers(client_info_t *client);
@@ -448,10 +435,13 @@ server_client_initialize_transport_sync(client_info_t *client,
     return SET_ERRNO(ERROR_THREAD, "Failed to initialize client send mutex");
   }
   initialize_default_render_capabilities(client);
-  if (g_audio_mixer && client->incoming_audio_buffer &&
-      mixer_add_source(g_audio_mixer, new_client_id,
-                       client->incoming_audio_buffer) < 0)
-    log_warn("Failed to add client %s to audio mixer", new_client_id);
+  if (g_audio_mixer && client->incoming_audio_buffer) {
+    if (mixer_add_source(g_audio_mixer, new_client_id,
+                         client->incoming_audio_buffer) < 0)
+      log_warn("Failed to add client %s to audio mixer", new_client_id);
+    else
+      mixer_set_source_active(g_audio_mixer, new_client_id, false);
+  }
   return ASCIICHAT_OK;
 }
 
@@ -838,6 +828,10 @@ static acip_server_callbacks_t g_acip_server_callbacks;
 asciichat_error_t server_dispatch_packet(client_info_t *client,
                                          packet_type_t type, const void *data,
                                          size_t length) {
+  if (type == PACKET_TYPE_IMAGE_FRAME &&
+      !packet_raw_video_dimensions_valid(data, length))
+    return SET_ERRNO(ERROR_NETWORK_SIZE,
+                     "Raw video exceeds 2048x1080 or is truncated");
   if (type == PACKET_TYPE_ACIP_SETTINGS_SYNC)
     return handle_runtime_settings(client, data, length);
   bool encoded = type == PACKET_TYPE_IMAGE_FRAME_H264 ||
@@ -1145,6 +1139,18 @@ static void acip_server_on_image_frame(const image_frame_packet_t *header,
     disconnect_client_for_bad_data(client, "IMAGE_FRAME dimensions too large");
     return;
   }
+  const bool four_bytes = header->pixel_format == PIXEL_FORMAT_RGBA ||
+                          header->pixel_format == PIXEL_FORMAT_BGRA;
+  const bool reverse = header->pixel_format == PIXEL_FORMAT_BGR ||
+                       header->pixel_format == PIXEL_FORMAT_BGRA;
+  const size_t pixels = (size_t)header->width * header->height;
+  const size_t source_stride = four_bytes ? 4 : 3;
+  if (header->pixel_format < PIXEL_FORMAT_RGB ||
+      header->pixel_format > PIXEL_FORMAT_BGRA ||
+      pixels > SIZE_MAX / source_stride || data_len != pixels * source_stride) {
+    disconnect_client_for_bad_data(client, "Invalid raw video format or size");
+    return;
+  }
 
   // Auto-enable video stream if not already enabled
   // Use atomic_exchange to atomically set flag and check old value
@@ -1236,7 +1242,7 @@ static void acip_server_on_image_frame(const image_frame_packet_t *header,
   // returning.
   if (client->incoming_video_buffer) {
     video_frame_buffer_t *vfb = client->incoming_video_buffer;
-    size_t total_size = sizeof(uint32_t) * 2 + data_len;
+    size_t total_size = sizeof(uint32_t) * 2 + pixels * 3;
     if (total_size > VIDEO_FRAME_BUFFER_MAX_SIZE) {
       disconnect_client_for_bad_data(client, "FRAME_STORAGE_BUFFER_TOO_SMALL");
       return;
@@ -1250,7 +1256,17 @@ static void acip_server_on_image_frame(const image_frame_packet_t *header,
       memcpy(frame->data, &width_net, sizeof(uint32_t));
       memcpy((char *)frame->data + sizeof(uint32_t), &height_net,
              sizeof(uint32_t));
-      memcpy((char *)frame->data + sizeof(uint32_t) * 2, pixel_data, data_len);
+      uint8_t *dst = (uint8_t *)frame->data + sizeof(uint32_t) * 2;
+      if (!four_bytes && !reverse) {
+        memcpy(dst, pixel_data, pixels * 3);
+      } else {
+        const uint8_t *src = (const uint8_t *)pixel_data;
+        for (size_t i = 0; i < pixels; ++i) {
+          dst[i * 3] = src[i * source_stride + (reverse ? 2 : 0)];
+          dst[i * 3 + 1] = src[i * source_stride + 1];
+          dst[i * 3 + 2] = src[i * source_stride + (reverse ? 0 : 2)];
+        }
+      }
 
       frame->size = total_size;
       frame->width = header->width;
@@ -1610,7 +1626,7 @@ static void acip_server_on_remote_log(const remote_log_packet_t *header,
  */
 void process_decrypted_packet(client_info_t *client, packet_type_t type,
                               void *data, size_t len) {
-  if (type == 5000) { // CLIENT_CAPABILITIES
+  if (type == PACKET_TYPE_CLIENT_CAPABILITIES) {
     log_debug("CLIENT: client_id=%s, data=%p, len=%zu", client->client_id, data,
               len);
   }
@@ -1643,24 +1659,13 @@ void process_decrypted_packet(client_info_t *client, packet_type_t type,
     errno_scope_end(limit_scope, ASCIICHAT_ERRNO_HANDLED);
   }
 
-  // O(1) dispatch via hash table lookup
-  int idx = client_dispatch_hash_lookup(g_client_dispatch_hash, type);
-  if (type == 5000 || type == 3001) {
-    log_error("DISPATCH_LOOKUP: type=%d, idx=%d (len=%zu)", type, idx, len);
-  }
-  if (idx < 0) {
+  client_packet_handler_t handler = legacy_packet_handler(type);
+  if (!handler) {
     disconnect_client_for_bad_data(client, "Unknown packet type: %d (len=%zu)",
                                    type, len);
     return;
   }
-
-  if (type == 5000 || type == 3001) {
-    log_error("DISPATCH_HANDLER: type=%d, calling handler[%d]...", type, idx);
-  }
-  g_client_dispatch_handlers[idx](client, data, len);
-  if (type == 5000 || type == 3001) {
-    log_error("DISPATCH_HANDLER: type=%d, handler returned", type);
-  }
+  handler(client, data, len);
 }
 
 /** @} */

@@ -165,6 +165,6 @@
  * @endcode
  *
  * See the @ref topic_build "Build System" guide and the
- * [pinned Recast source and tests](https://github.com/zfogg/recast/tree/3b5afd677a70c39deec3549e1771f71ada4275f7)
+ * [pinned Recast source and tests](https://github.com/zfogg/recast/tree/521ee0ab9cadbf18a822a4570414e692490e3da8)
  * for examples and implementation details.
  */

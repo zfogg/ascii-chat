@@ -9,6 +9,7 @@
  */
 
 #pragma once
+#include <ascii-chat/api.h>
 #include <ascii-chat/common/limits.h>
 #include <ascii-chat/network/acip/acds.h>
 
@@ -33,10 +34,9 @@ typedef struct {
 /** Validate order, bounds, deduplication and individual possession proofs.
  * Errors clear the sequence. complete is true only when every key is present.
  */
-asciichat_error_t acds_create_key_set_collect(acds_create_key_set_t *set,
-                                              const acip_session_create_t *req,
-                                              bool require_identity,
-                                              bool *complete);
+ASCIICHAT_API asciichat_error_t acds_create_key_set_collect(
+    acds_create_key_set_t *set, const acip_session_create_t *req,
+    bool require_identity, bool *complete);
 
 #ifdef __cplusplus
 }

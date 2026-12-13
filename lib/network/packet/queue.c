@@ -73,7 +73,7 @@ packet_queue_create_config(const packet_queue_config_t *config) {
 }
 
 packet_queue_t *packet_queue_create(size_t max_packets) {
-  packet_queue_config_t config = {max_packets, 16 * 1024 * 1024,
+  packet_queue_config_t config = {max_packets, 20 * 1024 * 1024,
                                   PACKET_QUEUE_REJECT};
   return packet_queue_create_config(&config);
 }

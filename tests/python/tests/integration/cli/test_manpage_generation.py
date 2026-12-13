@@ -69,9 +69,12 @@ def test_manpage_generation(binary, tmp_path, test_environment):
         "render_visualization",
         "output_path",
         "render-font-size",
+        ".SH DISCOVERY DATABASE",
+        "Persistent discovery-service databases use authenticated XChaCha20-Poly1305.",
+        "For a legacy encrypted database, use its existing password.",
     ):
         if text not in stdout:
-            raise AssertionError(f"Missing MCP documentation: {text}")
+            raise AssertionError(f"Missing manual documentation: {text}")
     output = directory / "ascii-chat.1"
     run(output)
     if normalize_examples(output.read_bytes()) != stdout:

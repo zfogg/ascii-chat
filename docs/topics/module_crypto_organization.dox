@@ -9,7 +9,7 @@
  *
  * The `lib/crypto/` module is the heart of ascii-chat's cryptographic implementation.
  * It provides:
- * - **Core cryptography:** X25519 key exchange, XSalsa20-Poly1305 encryption, Ed25519 signatures
+ * - **Core cryptography:** X25519 key exchange, XChaCha20-Poly1305 packet records, Ed25519 signatures
  * - **Authentication:** HMAC-based challenge-response, password derivation, signature verification
  * - **Key management:** Loading, validating, and storing cryptographic keys from multiple sources
  * - **Integration:** SSH agent, GPG agent, HTTPS key fetching, GitHub/GitLab key lookup
@@ -556,7 +556,7 @@
  * ```
  *
  * **Dependencies:**
- * - `libsodium` - Modern cryptography (X25519, XSalsa20-Poly1305, Argon2id, Ed25519)
+ * - `libsodium` - Modern cryptography (X25519, XChaCha20-Poly1305, XSalsa20-Poly1305, Argon2id, Ed25519)
  * - `BearSSL` - TLS for HTTPS key fetching
  * - `OpenSSL` - System integration (gpg-agent communication)
  * - `libgpgme` (optional) - GPG operations
@@ -604,7 +604,7 @@
  * @section module_crypto_security Security Properties
  *
  * **Encryption:**
- * - ✅ XSalsa20-Poly1305 (authenticated encryption)
+ * - ✅ XChaCha20-Poly1305 authenticated packet records
  * - ✅ Constant-time MAC verification
  * - ✅ Unique nonces (session_id || counter)
  * - ✅ Automatic rekeying (1 hour or 1M packets)

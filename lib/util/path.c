@@ -292,7 +292,9 @@ char *expand_path(const char *path) {
 
     return expanded;
   }
-  return platform_strdup(path);
+  char *expanded = NULL;
+  SAFE_STRDUP(expanded, path);
+  return expanded;
 }
 
 char *get_config_dir(void) {

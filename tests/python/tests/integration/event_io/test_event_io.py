@@ -92,11 +92,35 @@ def receive_packet(peer):
     return kind, payload
 
 
+@pytest.mark.parametrize("legacy_version", [True, False], ids=["v2", "old-cipher"])
+def test_incompatible_acip_peer_gets_protocol_error(binary, tmp_path, legacy_version):
+    port, ws_port = free_port(), free_port()
+    with running(
+        binary, tmp_path, "protocol-mismatch", "server", server_options(port, ws_port)
+    ) as server:
+        server.wait_for("TCP event backend:")
+        with socket.create_connection(("127.0.0.1", port), timeout=5) as peer:
+            version = version_packet(binary, encryption=3)
+            if legacy_version:
+                version = struct.pack("!HHH", 2, 4, 0) + version[6:]
+            send_packet(peer, 1, version)
+            if not legacy_version:
+                assert receive_packet(peer)[0] == 1
+                # A peer claiming v3 but supporting only the v2 cipher.
+                send_packet(peer, 1100, struct.pack("!HHHBBBB", 1, 1, 1, 1, 1, 1, 0))
+            kind, payload = receive_packet(peer)
+            assert kind == 2003
+            code, length = struct.unpack("!II", payload[:8])
+            assert code == 44  # ERROR_NETWORK_PROTOCOL
+            assert length == len(payload) - 8
+            assert b"protocol" in payload[8:].lower()
+
+
 def legacy_identity_handshake(binary, port):
     with socket.create_connection(("127.0.0.1", port), timeout=5) as peer:
         send_packet(peer, 1, version_packet(binary, encryption=3))
         assert receive_packet(peer)[0] == 1
-        send_packet(peer, 1100, struct.pack("!HHHBBBB", 1, 1, 1, 1, 1, 1, 1))
+        send_packet(peer, 1100, struct.pack("!HHHBBBB", 1, 1, 2, 1, 1, 2, 1))
         assert receive_packet(peer)[0] == 1101
         # RFC 7748 X25519 public key: the legacy client sends this without HELLO.
         key = bytes.fromhex(
@@ -181,6 +205,7 @@ def test_video_upload_generation_discards_late_frames(binary, tmp_path):
             assert width and height and generation
             upload(peer, 0, 20)
             upload(peer, generation, 24)
+            server.wait_for("width=24 height=12")
             upload(peer, 0, 28)
             send_packet(peer, 5006, video)
             width, height, fit, reset = struct.unpack("!IIII", receive(peer, 5009))
@@ -199,7 +224,6 @@ def test_video_upload_generation_discards_late_frames(binary, tmp_path):
                 if "CALLBACK_IMAGE_FRAME:" in line
             ]
             assert [line.split("width=", 1)[1].split()[0] for line in callbacks] == [
-                "20",
                 "24",
                 "40",
             ]

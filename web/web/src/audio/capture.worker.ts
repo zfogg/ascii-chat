@@ -1,4 +1,4 @@
-import { type AudioSessionBinding, type ClientWasmBindings, createWasmModule } from "@ascii-chat/shared/wasm";
+import { type AudioSessionBinding, type ClientWasmBindings, createWasmModule } from "ascii-chat/wasm";
 import { AUDIO_CHANNELS, OPUS_FRAME_SAMPLES } from "./limits";
 
 const send = (message: unknown, transfer: Transferable[] = []) =>

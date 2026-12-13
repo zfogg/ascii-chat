@@ -14,6 +14,7 @@
 #include "../../common.h"
 #include "../../crypto/handshake/common.h"
 #include "../../network/acip/transport.h"
+#include <ascii-chat/api.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -43,8 +44,8 @@ extern "C" {
  * @note State transition: CRYPTO_HANDSHAKE_INIT ->
  * CRYPTO_HANDSHAKE_KEY_EXCHANGE
  */
-asciichat_error_t crypto_handshake_server_start(crypto_handshake_context_t *ctx,
-                                                acip_transport_t *transport);
+ASCIICHAT_API asciichat_error_t crypto_handshake_server_start(
+    crypto_handshake_context_t *ctx, acip_transport_t *transport);
 
 /**
  * @brief Server: Send CRYPTO_PARAMETERS and set handshake context sizes
@@ -60,9 +61,8 @@ asciichat_error_t crypto_handshake_server_start(crypto_handshake_context_t *ctx,
  * src/server/crypto.c (which customizes parameters based on client
  * capabilities). WebSocket and discovery-service paths call this directly.
  */
-asciichat_error_t
-crypto_handshake_server_send_parameters(crypto_handshake_context_t *ctx,
-                                        acip_transport_t *transport);
+ASCIICHAT_API asciichat_error_t crypto_handshake_server_send_parameters(
+    crypto_handshake_context_t *ctx, acip_transport_t *transport);
 
 /**
  * @brief Server: Process client's public key and send auth challenge
@@ -81,7 +81,7 @@ crypto_handshake_server_send_parameters(crypto_handshake_context_t *ctx,
  * @note State transition: CRYPTO_HANDSHAKE_KEY_EXCHANGE ->
  * CRYPTO_HANDSHAKE_AUTHENTICATING
  */
-asciichat_error_t crypto_handshake_server_auth_challenge(
+ASCIICHAT_API asciichat_error_t crypto_handshake_server_auth_challenge(
     crypto_handshake_context_t *ctx, acip_transport_t *transport,
     packet_type_t packet_type, const uint8_t *payload, size_t payload_len);
 
@@ -103,7 +103,7 @@ asciichat_error_t crypto_handshake_server_auth_challenge(
  * @note State transition: CRYPTO_HANDSHAKE_AUTHENTICATING ->
  * CRYPTO_HANDSHAKE_READY
  */
-asciichat_error_t crypto_handshake_server_complete(
+ASCIICHAT_API asciichat_error_t crypto_handshake_server_complete(
     crypto_handshake_context_t *ctx, acip_transport_t *transport,
     packet_type_t packet_type, const uint8_t *payload, size_t payload_len);
 

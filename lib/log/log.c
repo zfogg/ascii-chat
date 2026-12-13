@@ -60,7 +60,7 @@ int terminal_choose_log_fd(int level);
 #include <ascii-chat/log/mmap.h>
 #include <ascii-chat/log/search.h>
 #include <ascii-chat/network/packet/packet.h>
-#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/session/log_buffer.h>
 #include <ascii-chat/video/terminal/ansi.h>
 #include <libplatform/mutex.h>
 #include <libplatform/systemd.h>
@@ -1446,17 +1446,18 @@ static void notice_logv(ui_notice_severity_t severity, bool unfiltered,
   SAFE_FREE(body);
 }
 
-void ui_notice_log(ui_notice_severity_t severity, const char *file, int line,
-                   const char *func, const char *title, const char *format,
-                   ...) {
+ASCIICHAT_API void ui_notice_log(ui_notice_severity_t severity,
+                                 const char *file, int line, const char *func,
+                                 const char *title, const char *format, ...) {
   va_list args;
   va_start(args, format);
   notice_logv(severity, false, file, line, func, title, format, args);
   va_end(args);
 }
 
-void ui_notice_announce(const char *file, int line, const char *func,
-                        const char *title, const char *format, ...) {
+ASCIICHAT_API void ui_notice_announce(const char *file, int line,
+                                      const char *func, const char *title,
+                                      const char *format, ...) {
   va_list args;
   va_start(args, format);
   notice_logv(UI_NOTICE_INFO, true, file, line, func, title, format, args);

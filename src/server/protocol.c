@@ -120,16 +120,12 @@
 #define SERVER_PROTOCOL_PRETTY_BUFFER_SIZE 64
 #define SERVER_PROTOCOL_SIZE_BUFFER_SIZE 32
 
-/* Existing buffer budgets in bytes, including NUL for text storage. */
-#define SERVER_H265_RGBA_WIDTH 512
-#define SERVER_H265_RGBA_HEIGHT 512
-#define SERVER_H265_RGBA_BUFFER_SIZE                                           \
-  (SERVER_H265_RGBA_WIDTH * SERVER_H265_RGBA_HEIGHT * 4)
-
 #include <ascii-chat/audio/limits.h>
+#include <ascii-chat/buffer.h>
 #include <libplatform/atomic.h>
 #include <math.h>
 #include <stdarg.h>
+#include <stdckdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
@@ -141,6 +137,7 @@
 #include "session/h265/server.h"
 #include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/audio/audio.h>
+#include <ascii-chat/audio/mixer.h>
 #include <ascii-chat/audio/opus.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/buffer_sizes.h>
@@ -565,6 +562,8 @@ void handle_stream_start_packet(client_info_t *client, const void *data,
   }
   if (stream_type & STREAM_TYPE_AUDIO) {
     atomic_store_bool(&client->is_sending_audio, true);
+    if (g_audio_mixer)
+      mixer_set_source_active(g_audio_mixer, client->client_id, true);
 
     // Create Opus decoder for this client if not already created
     if (!client->opus_decoder) {
@@ -778,7 +777,8 @@ void handle_pong_packet(client_info_t *client, const void *data, size_t len) {
  * @see framebuffer_write_multi_frame() For buffer storage implementation
  * @see create_mixed_ascii_frame_for_client() For frame consumption
  */
-void handle_image_frame_packet(client_info_t *client, void *data, size_t len) {
+void handle_image_frame_packet(client_info_t *client, const void *data,
+                               size_t len) {
   // Handle incoming image data from client
   // New format:
   // [width:4][height:4][compressed_flag:4][data_size:4][rgb_data:data_size] Old
@@ -837,7 +837,8 @@ void handle_image_frame_packet(client_info_t *client, void *data, size_t len) {
   // Parse image dimensions (use memcpy to avoid unaligned access)
   uint32_t img_width_net, img_height_net;
   memcpy(&img_width_net, data, sizeof(uint32_t));
-  memcpy(&img_height_net, (char *)data + sizeof(uint32_t), sizeof(uint32_t));
+  memcpy(&img_height_net, (const char *)data + sizeof(uint32_t),
+         sizeof(uint32_t));
   uint32_t img_width = NET_TO_HOST_U32(img_width_net);
   uint32_t img_height = NET_TO_HOST_U32(img_height_net);
 
@@ -871,14 +872,14 @@ void handle_image_frame_packet(client_info_t *client, void *data, size_t len) {
   }
 
   // Only support legacy format: [width:4][height:4][rgb_data:w*h*3]
-  if (rgb_size > SIZE_MAX - FRAME_HEADER_SIZE_LEGACY) {
+  size_t expected_size;
+  if (ckd_add(&expected_size, FRAME_HEADER_SIZE_LEGACY, rgb_size)) {
     char size_str[SERVER_PROTOCOL_SIZE_BUFFER_SIZE];
     format_bytes_pretty(rgb_size, size_str, sizeof(size_str));
     disconnect_client_for_bad_data(
         client, "IMAGE_FRAME legacy packet size overflow: %s", size_str);
     return;
   }
-  size_t expected_size = FRAME_HEADER_SIZE_LEGACY + rgb_size;
 
   if (len != expected_size) {
     disconnect_client_for_bad_data(
@@ -895,9 +896,9 @@ void handle_image_frame_packet(client_info_t *client, void *data, size_t len) {
     return;
   }
 
-  void *rgb_data = (char *)data + FRAME_HEADER_SIZE_LEGACY;
+  const unsigned char *rgb_data =
+      (const unsigned char *)data + FRAME_HEADER_SIZE_LEGACY;
   size_t rgb_data_size = rgb_size;
-  bool needs_free = false;
 
   if (client->incoming_video_buffer) {
     size_t old_packet_size = FRAME_HEADER_SIZE_LEGACY + rgb_data_size;
@@ -917,9 +918,6 @@ void handle_image_frame_packet(client_info_t *client, void *data, size_t len) {
       asciichat_error_t overflow_check =
           frame_check_size_overflow(FRAME_HEADER_SIZE_LEGACY, rgb_data_size);
       if (overflow_check != ASCIICHAT_OK) {
-        if (needs_free && rgb_data) {
-          SAFE_FREE(rgb_data);
-        }
         disconnect_client_for_bad_data(
             client, "IMAGE_FRAME size overflow while repacking");
         return;
@@ -943,8 +941,8 @@ void handle_image_frame_packet(client_info_t *client, void *data, size_t len) {
       // DEBUG: Compute hash of incoming RGB data to detect duplicates
       uint32_t incoming_rgb_hash = 0;
       for (size_t i = 0; i < rgb_data_size && i < 1000; i++) {
-        incoming_rgb_hash = (uint32_t)((uint64_t)incoming_rgb_hash * 31 +
-                                       ((unsigned char *)rgb_data)[i]);
+        incoming_rgb_hash =
+            (uint32_t)((uint64_t)incoming_rgb_hash * 31 + rgb_data[i]);
       }
 
       // Per-client hash tracking (not static!) to avoid cross-client
@@ -985,11 +983,6 @@ void handle_image_frame_packet(client_info_t *client, void *data, size_t len) {
       log_debug("Client %s: ignoring video packet during shutdown",
                 client->client_id);
     }
-  }
-
-  // Clean up decompressed data if allocated
-  if (needs_free && rgb_data) {
-    SAFE_FREE(rgb_data);
   }
 }
 
@@ -1098,31 +1091,18 @@ void handle_image_frame_h265_packet(client_info_t *client, const void *data,
     return;
   }
 
-  // Allocate temporary RGBA buffer for decoding
-  // H.265 frames from client are sent as
-  // [flags:u8][width:u16][height:u16][h265_data...] Existing scratch budget for
-  // a 512-by-512 RGBA image.
-  uint8_t *rgba_buf = SAFE_MALLOC(SERVER_H265_RGBA_BUFFER_SIZE, uint8_t *);
-  if (!rgba_buf) {
-    log_error("Failed to allocate RGBA buffer for H.265 decoding");
-    disconnect_client_for_bad_data(client,
-                                   "Out of memory for H.265 frame decoding");
-    return;
-  }
-
+  uint8_t *rgba_buf = NULL;
   uint16_t frame_width = 0;
   uint16_t frame_height = 0;
-  size_t rgba_size = SERVER_H265_RGBA_BUFFER_SIZE;
+  size_t rgba_size = 0;
 
-  // Decode H.265 packet to RGBA
   asciichat_error_t decode_result = h265_server_decode_and_convert(
-      client_decoder, (const uint8_t *)data, len, rgba_buf, &frame_width,
+      client_decoder, (const uint8_t *)data, len, &rgba_buf, &frame_width,
       &frame_height, &rgba_size);
 
   if (decode_result != ASCIICHAT_OK) {
     log_error("H.265 decoding failed for client %s: %s", client->client_id,
               asciichat_error_format(NULL, decode_result));
-    SAFE_FREE(rgba_buf);
     disconnect_client_for_bad_data(client, "H.265 frame decode error");
     return;
   }
@@ -1154,7 +1134,7 @@ void handle_image_frame_h265_packet(client_info_t *client, const void *data,
         client->client_id, (void *)frame, frame ? frame->data : NULL);
   }
 
-  SAFE_FREE(rgba_buf);
+  buffer_release(rgba_buf);
 }
 
 /**

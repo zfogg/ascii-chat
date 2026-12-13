@@ -67,29 +67,29 @@ if(USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
       set(ALSA_INCLUDE_DIR "${ALSA_PREFIX}/include")
       set(ALSA_LIBRARY "${ALSA_PREFIX}/lib/libasound.a")
     endif()
-    asciichat_fetchcontent_declare(
-      asciichat_portaudio
+    dependency_cache_declare(
+      portaudio
       BINARY_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/build/portaudio"
+      "${DEPENDENCY_CACHE_BUILD_DIR}/portaudio"
       EXCLUDE_FROM_ALL
       URL
       https://github.com/PortAudio/portaudio/archive/refs/tags/v19.7.0.tar.gz
       DOWNLOAD_EXTRACT_TIMESTAMP
       TRUE)
-    fetchcontent_getproperties(asciichat_portaudio)
-    if(NOT asciichat_portaudio_POPULATED)
+    fetchcontent_getproperties(portaudio)
+    if(NOT portaudio_POPULATED)
       cmake_policy(PUSH)
       if(POLICY CMP0169)
         cmake_policy(SET CMP0169 OLD)
       endif()
-      fetchcontent_populate(asciichat_portaudio)
+      dependency_cache_populate(portaudio)
       cmake_policy(POP)
     endif()
-    set(PORTAUDIO_SOURCE_DIR "${asciichat_portaudio_SOURCE_DIR}")
+    set(PORTAUDIO_SOURCE_DIR "${portaudio_SOURCE_DIR}")
     include(
       "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/patch-portaudio-cmake.cmake")
     add_subdirectory(
-      "${asciichat_portaudio_SOURCE_DIR}" "${asciichat_portaudio_BINARY_DIR}"
+      "${portaudio_SOURCE_DIR}" "${portaudio_BINARY_DIR}"
       EXCLUDE_FROM_ALL)
     if(BUILD_SHARED_LIBS)
       set(_target portaudio)
@@ -113,7 +113,7 @@ if(USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
       INTERFACE "${_asciichat_portaudio_target}")
     target_include_directories(
       asciichat-portaudio
-      INTERFACE "${asciichat_portaudio_SOURCE_DIR}/include")
+      INTERFACE "${portaudio_SOURCE_DIR}/include")
   endif()
   return()
 endif()

@@ -3,33 +3,37 @@
 /**
  * @file
  * @ingroup crypto
- */
-
-/**
- * @brief GPG public key export interface
- * @addtogroup crypto
- * @{
+ * @ingroup keys
+ * @brief GPG public key export interface.
  *
- * This header provides functions for exporting public keys from GPG keyring.
- * Supports retrieving Ed25519 public keys and keygrips for use in
- * authentication and signing operations.
+ * Retrieves raw Ed25519 public keys and agent keygrips from local OpenPGP
+ * certificates for authentication and signing. RNP reads the GnuPG public
+ * store in place and can select a signing subkey from a certificate.
  *
- * @note Key export: Uses `gpg --export` to extract public key from local
- * keyring. Parses OpenPGP packet format to extract Ed25519 public key material.
+ * @par Calling gpg_get_public_key()
+ * Pass an 8- or 16-digit hexadecimal key ID or a full version 4
+ * fingerprint for the local certificate. Use the fingerprint for identity
+ * pinning, where short IDs may be ambiguous. Supply 32 bytes for the raw
+ * Ed25519 public key and, if requesting an agent keygrip, at least 41 bytes for
+ * its hexadecimal characters and NUL terminator.
  *
- * @note Keygrip extraction: Optionally extracts keygrip for use with GPG agent.
- *       Keygrip is a stable 40-char hex identifier computed from public key.
+ * @code
+ * uint8_t public_key[ED25519_PUBLIC_KEY_SIZE];
+ * char keygrip[MAX_GPG_KEYGRIP_LEN];
+ * asciichat_error_t result = gpg_get_public_key(
+ *     "55D56ACA2AD602CE9F8E7BBD4C8EB0BC2A0E8DC4", public_key, keygrip);
+ * @endcode
  *
- * @note Key ID formats: Supports short (8-char), long (16-char), and full
- * (40-char) key IDs. Accepts key IDs with or without "0x" prefix.
- *
- * @note Ed25519 only: Only Ed25519 GPG keys are supported.
- *       RSA/ECDSA keys will cause export to fail.
+ * On success the same signing key supplies both outputs. Pass its keygrip
+ * to gpg_agent_sign() when using an agent, or its raw public bytes to
+ * gpg_verify_signature() when verifying a raw signature.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date October 2025
  */
 
+#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/crypto/sizes.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -37,73 +41,60 @@
 extern "C" {
 #endif
 
-/**
- * @name GPG Key Export
+/** @addtogroup crypto
+ * @{
+ */
+
+/** @name GPG Key Export
  * @{
  */
 
 /**
- * @brief Get public key from GPG keyring by key ID
- * @param key_id GPG key ID (8/16/40-char hex string, must not be NULL)
- * @param public_key_out Output buffer for 32-byte Ed25519 public key (must not
- * be NULL)
- * @param keygrip_out Output buffer for 40-char keygrip + null terminator (can
- * be NULL if not needed)
- * @return 0 on success, -1 on error
+ * @brief Resolve a local OpenPGP signing key and optionally get its agent
+ * keygrip.
+ * @ingroup keys
  *
- * Retrieves Ed25519 public key from GPG keyring using `gpg --export` command.
- * Parses OpenPGP packet format to extract raw 32-byte Ed25519 public key.
+ * Reads the local GPG, KBX, or keyboxd public store without modifying it.
+ * RNP checks that the selected key is valid and has signing usage. A lookup
+ * by primary key prefers that key if usable, then tries its subkeys in
+ * certificate order. A lookup by subkey ID selects that exact subkey.
  *
- * @note Key ID format: Accepts short (8-char), long (16-char), or full
- * (40-char) hex key IDs. Prefix "0x" is optional and will be added
- * automatically if missing. Examples: "7FE90A79F2E80ED3", "0x7FE90A79F2E80ED3",
- * "EDDAE1DA7360D7F4"
+ * @param[in] key_id Short ID (8 hex digits), long ID (16), or a full
+ * fingerprint (40 hex digits for a supported version 4 key). The lookup
+ * accepts an optional `0x` or `0X` prefix for any identifier. The ID must be
+ * non-NULL and hexadecimal. For example, `2A0E8DC4`,
+ * `0x4C8EB0BC2A0E8DC4`, and `55D56ACA2AD602CE9F8E7BBD4C8EB0BC2A0E8DC4`
+ * are three ways to refer to the same key.
+ * @param[out] public_key_out Non-NULL buffer of at least
+ * ED25519_PUBLIC_KEY_SIZE bytes (32). Receives the raw Ed25519 public point,
+ * with the OpenPGP MPI point prefix removed.
+ * @param[out] keygrip_out Optional buffer of at least 41 bytes. Receives the
+ * selected key's 40 hexadecimal characters and a terminating NUL. Use
+ * MAX_GPG_KEYGRIP_LEN for standard keygrip storage, or pass NULL if the caller
+ * only needs the public key.
  *
- * @note Export method: Uses `gpg --export 0x<KEY_ID>` to export public key.
- *       Output is in binary OpenPGP packet format, which is then parsed.
+ * @retval ASCIICHAT_OK The requested outputs were written.
+ * @retval ERROR_INVALID_PARAM A required argument is NULL or the identifier
+ * is malformed.
+ * @retval ERROR_CRYPTO_KEY The ID is absent or ambiguous, the matching
+ * certificate has no usable Ed25519 signing key, or the version 4 EdDSA
+ * public key packet or grip cannot be read.
+ * @return Other store or packet errors may propagate. Output buffers are
+ * meaningful on success.
  *
- * @note OpenPGP parsing: Parses OpenPGP packet structure to locate Ed25519
- * public key packet. Extracts 32-byte Ed25519 public key material from packet
- * (algorithm ID 22). Skips 0x40 prefix byte if present (standard OpenPGP MPI
- * format).
- *
- * @note Keygrip extraction: If keygrip_out is not NULL, extracts keygrip using
- * `gpg --with-keygrip --list-keys`. Keygrip is 40-char hex string that
- * identifies key in GPG agent. Useful for subsequent gpg_agent_sign()
- * operations.
- *
- * @note Key validation: Validates that key is Ed25519 (algorithm 22 in
- * OpenPGP). Returns error if key is RSA, ECDSA, or other unsupported algorithm.
- *
- * @note Buffer requirements:
- *       - public_key_out: Must be at least 32 bytes
- *       - keygrip_out: Must be at least 41 bytes (40 hex chars + null
- * terminator) if provided
- *
- * @note Error conditions: Returns -1 if:
- *       - Key ID not found in keyring
- *       - Key is not Ed25519 (RSA/ECDSA not supported)
- *       - `gpg` binary not found in PATH
- *       - OpenPGP packet parsing fails
- *       - Key export produces empty output
- *
- * @warning GPG binary required: Requires `gpg` binary in PATH.
- *          Returns -1 if GPG is not installed or not accessible.
- *
- * @warning Ed25519 only: Only Ed25519 keys are supported (OpenPGP algorithm
- * 22). RSA/ECDSA keys will return error.
- *
- * @warning Key ID must exist: Key must exist in local GPG keyring.
- *          Returns -1 if key is not found (check with `gpg --list-keys
- * <KEY_ID>`).
- *
- * @ingroup crypto
+ * @note The keygrip is derived from the public key and identifies it in
+ * gpg-agent. Use this value for gpg_agent_sign(); use the OpenPGP ID or
+ * fingerprint for other key lookups. An agent connection is unnecessary
+ * for extracting either output.
+ * @warning Prefer the full fingerprint when selecting an identity for pinning
+ * or authentication. Multiple keys can share a short or long ID.
+ * @see gpg_agent_sign(), parse_gpg_key(), extract_ed25519_from_gpg()
  */
-int gpg_get_public_key(const char *key_id, uint8_t *public_key_out,
-                       char *keygrip_out);
+asciichat_error_t gpg_get_public_key(const char *key_id,
+                                     uint8_t *public_key_out,
+                                     char *keygrip_out);
 
 /** @} */
-
 /** @} */ /* crypto */
 
 #ifdef __cplusplus

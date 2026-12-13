@@ -14,6 +14,7 @@
 #include "../../common.h"
 #include "../../crypto/handshake/common.h"
 #include "../../network/acip/transport.h"
+#include <ascii-chat/api.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -42,7 +43,7 @@ extern "C" {
  * @note State transition: CRYPTO_HANDSHAKE_INIT ->
  * CRYPTO_HANDSHAKE_KEY_EXCHANGE
  */
-asciichat_error_t crypto_handshake_client_key_exchange(
+ASCIICHAT_API asciichat_error_t crypto_handshake_client_key_exchange(
     crypto_handshake_context_t *ctx, acip_transport_t *transport,
     packet_type_t packet_type, const uint8_t *payload, size_t payload_len);
 
@@ -63,7 +64,7 @@ asciichat_error_t crypto_handshake_client_key_exchange(
  * @note State transition: CRYPTO_HANDSHAKE_KEY_EXCHANGE ->
  * CRYPTO_HANDSHAKE_AUTHENTICATING
  */
-asciichat_error_t crypto_handshake_client_auth_response(
+ASCIICHAT_API asciichat_error_t crypto_handshake_client_auth_response(
     crypto_handshake_context_t *ctx, acip_transport_t *transport,
     packet_type_t packet_type, const uint8_t *payload, size_t payload_len);
 
@@ -85,7 +86,7 @@ asciichat_error_t crypto_handshake_client_auth_response(
  * @note State transition: CRYPTO_HANDSHAKE_AUTHENTICATING ->
  * CRYPTO_HANDSHAKE_READY
  */
-asciichat_error_t crypto_handshake_client_complete(
+ASCIICHAT_API asciichat_error_t crypto_handshake_client_complete(
     crypto_handshake_context_t *ctx, acip_transport_t *transport,
     packet_type_t packet_type, const uint8_t *payload, size_t payload_len);
 
