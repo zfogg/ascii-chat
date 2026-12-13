@@ -1,7 +1,7 @@
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readWasmProtocolVersion } from "../../../scripts/lib/wasm-version.mjs";
+import { readWasmProtocolVersion } from "../../web/scripts/wasm-version.mjs";
 
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
 const build = resolve(

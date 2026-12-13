@@ -1,6 +1,6 @@
 import { AsciiChatDeviceSetupModal as SharedAsciiChatDeviceSetupModal } from "@ascii-chat/shared/components/AsciiChatDeviceSetupModal";
 import { AsciiChatContext } from "ascii-chat/react";
-import { type SetStateAction, useCallback, useContext, useRef } from "react";
+import { type SetStateAction, useCallback, useContext, useLayoutEffect, useRef } from "react";
 import { cameraExposurePreference } from "../hooks/useCameraExposure";
 import { useUrlState } from "../hooks/useUrlState";
 import { useVideoEncodings } from "../hooks/useVideoEncodings";
@@ -28,16 +28,19 @@ export function AsciiChatDeviceSetupModal({
     getStoredMediaDevicePreferences,
   );
   const preferences = context?.devicePreferences ?? urlPreferences;
+  const setDevicePreferences = context?.setDevicePreferences;
   const preferencesRef = useRef(preferences);
-  preferencesRef.current = preferences;
+  useLayoutEffect(() => {
+    preferencesRef.current = preferences;
+  }, [preferences]);
   const setPreferences = useCallback(
     (action: SetStateAction<typeof preferences>) => {
       const next = typeof action === "function" ? action(preferencesRef.current) : action;
       preferencesRef.current = next;
       setUrlPreferences(next);
-      context?.setDevicePreferences(next);
+      setDevicePreferences?.(next);
     },
-    [context?.setDevicePreferences, setUrlPreferences],
+    [setDevicePreferences, setUrlPreferences],
   );
   const committed = useRef(getMediaDevicePreferences());
   const cameraSearch = useRef(window.location.search);

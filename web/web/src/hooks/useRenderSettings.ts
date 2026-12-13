@@ -8,6 +8,8 @@ import { useUrlState } from "./useUrlState";
 /** Source defaults apply until the user explicitly chooses an orientation. */
 export function useRenderSettings() {
   const context = useContext(AsciiChatContext);
+  const contextOptions = context?.options;
+  const setContextOptions = context?.setOptions;
   const published = useRef<AsciiChatOptions | null>(null);
   const [preference, setPreference] = useUrlState("horizontalFlip", "auto", false, (value) => {
     if (value !== "auto") return value;
@@ -53,7 +55,7 @@ export function useRenderSettings() {
       setAppliedFlip(flipX);
       const { flipXExplicit: _explicit, ...storedNext } = next;
       setStored({ ...storedNext, flipX: DEFAULT_SETTINGS.flipX ?? true });
-      context?.setOptions((previous) => {
+      setContextOptions?.((previous) => {
         const options = {
           ...previous,
           ...optionsPatchFromSettings({} as AsciiChatSettingsState, next),
@@ -62,12 +64,12 @@ export function useRenderSettings() {
         return options;
       });
     },
-    [setPreference, setStored, context?.setOptions],
+    [setPreference, setStored, setContextOptions],
   );
   useLayoutEffect(() => {
-    if (!context || context.options === published.current) return;
-    if (!Object.keys(context.options).length) {
-      context.setOptions((previous) => {
+    if (!contextOptions || !setContextOptions || contextOptions === published.current) return;
+    if (!Object.keys(contextOptions).length) {
+      setContextOptions((previous) => {
         const options = {
           ...previous,
           ...optionsPatchFromSettings({} as AsciiChatSettingsState, current.current.settings),
@@ -80,12 +82,12 @@ export function useRenderSettings() {
     const previous = current.current.settings;
     const native = {
       ...optionsPatchFromSettings({} as AsciiChatSettingsState, previous),
-      ...context.options,
+      ...contextOptions,
     };
     const next = { ...previous, ...settingsStateFromOptions(native, previous) };
-    published.current = context.options;
+    published.current = contextOptions;
     commitSettings(next, previous.flipXExplicit ? (next.flipX ? "on" : "off") : "auto");
-  }, [context?.options, context?.setOptions, commitSettings]);
+  }, [contextOptions, setContextOptions, commitSettings]);
   // Only user edits select an orientation. C readbacks use a separate receiver.
   const setSettings = useCallback(
     (action: SetStateAction<AsciiChatSettingsState>) => {

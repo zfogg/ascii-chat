@@ -11,16 +11,18 @@ export function useUrlOption(
   browserOnly = false,
 ) {
   const context = useContext(AsciiChatContext);
+  const setOptions = context?.setOptions;
+  const setConnection = context?.setConnection;
   const [urlValue, setUrlValue] = useUrlState(key, initial, fragment);
   const nativeValue = browserOnly ? context?.connection[option] : context?.options[option];
   const previous = useRef({ urlValue, nativeValue });
   useLayoutEffect(() => {
-    if (!context) return;
+    if (!setOptions || !setConnection) return;
     if (urlValue !== previous.current.urlValue || nativeValue === undefined) {
       if (browserOnly) {
-        context.setConnection((current) => current[option] === urlValue ? current : { ...current, [option]: urlValue });
+        setConnection((current) => current[option] === urlValue ? current : { ...current, [option]: urlValue });
       } else {
-        context.setOptions((current) => current[option] === urlValue ? current : { ...current, [option]: urlValue });
+        setOptions((current) => current[option] === urlValue ? current : { ...current, [option]: urlValue });
       }
     } else if (
       nativeValue !== previous.current.nativeValue
@@ -35,20 +37,20 @@ export function useUrlOption(
     nativeValue,
     option,
     browserOnly,
-    context?.setOptions,
-    context?.setConnection,
+    setOptions,
+    setConnection,
     setUrlValue,
   ]);
   const setValue = useCallback(
     (value: string) => {
       setUrlValue(value);
       if (browserOnly) {
-        context?.setConnection((current) => current[option] === value ? current : { ...current, [option]: value });
+        setConnection?.((current) => current[option] === value ? current : { ...current, [option]: value });
       } else {
-        context?.setOptions((current) => current[option] === value ? current : { ...current, [option]: value });
+        setOptions?.((current) => current[option] === value ? current : { ...current, [option]: value });
       }
     },
-    [setUrlValue, context?.setOptions, context?.setConnection, browserOnly, option],
+    [setUrlValue, setOptions, setConnection, browserOnly, option],
   );
   return [typeof nativeValue === "string" ? nativeValue : urlValue, setValue] as const;
 }

@@ -24,6 +24,13 @@
 // Public-key list parsing and TOFU prompts are unavailable in browser builds;
 // browser-configured key material uses the shared SSH parser and raw-key
 // pinning.
+asciichat_error_t parse_public_key(const char *input, public_key_t *key_out) {
+  (void)input;
+  (void)key_out;
+  return SET_ERRNO(ERROR_NOT_SUPPORTED,
+                   "Public key reference parsing not supported in WASM");
+}
+
 asciichat_error_t parse_public_keys(const char *input, public_key_t *keys_out,
                                     size_t *num_keys, size_t max_keys) {
   // Key file parsing not supported in WASM
