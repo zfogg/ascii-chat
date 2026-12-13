@@ -193,6 +193,8 @@ function(copy_windows_dlls TARGET_NAME)
       asciichat-libplatform-cached
       asciichat-vterm
       asciichat-rnp-cached
+      asciichat-libflags-cached
+      asciichat-sqlite3-cached
       asciichat-rnp-json-c
       asciichat-rnp-sexpp)
       if(TARGET ${_cached_runtime_target})

@@ -3,6 +3,11 @@
 #include "../../catch2_c_test.hpp"
 
 ASCIICHAT_C_TEST(
+    client_crypto_test_automatic_discovery_key_is_pinned_for_lookup,
+    "client_crypto/automatic_discovery_key_is_pinned_for_lookup",
+    "[client_crypto] [contract]")
+
+ASCIICHAT_C_TEST(
     client_crypto_test_discovery_identity_is_verified_and_bound_to_the_expected_server_key,
     "client_crypto/"
     "discovery_identity_is_verified_and_bound_to_the_expected_server_key",

@@ -2,7 +2,8 @@
 
 `./install.sh` deploys the production Compose stack to `3pee` over SSH. Use
 `--host SSH_HOST` for another target. The installer expects Docker Compose,
-passwordless sudo for the SSH account, and public IPv4 and IPv6 on the host.
+Python 3, passwordless sudo for the SSH account, and public IPv4 and IPv6 on
+the host.
 The stack pulls `ghcr.io/zfogg/ascii-chat:latest` by default. If you built that
 tag on `3pee`, pass `--local-image` to use it for this deployment.
 
@@ -29,7 +30,10 @@ and Docker image. To deploy without `op`, provision
 owner and group 1001 and mode 0600. Provision `credentials/turn-note` with
 the ordered `Username:` and `Password:` pairs, `credentials/turn-secret`, or
 `credentials/{turn-username,turn-password}` with root ownership and mode 0600.
-Coturn accepts every pair from the note and ACDS advertises the first pair.
+Coturn accepts every pair from the note on the existing static TURN listener.
+The separate REST listener issues time-limited credentials to discovery clients.
+When no explicit TURN secret is supplied, its secret is derived from the private
+SSH identity; preserve that identity to restore the same relay configuration.
 The identity mount holds both key formats. ACDS uses one Ed25519
 identity per process and selects the SSH key by default. The Compose setting
 `ACDS_IDENTITY_FILE=gpg-key` selects the GPG identity for deployments that use it.
@@ -41,10 +45,12 @@ database. Preserve the database password together with encrypted database backup
 
 - Native discovery uses `discovery.ascii-chat.com:27225`.
 - WebSocket discovery uses `wss://discovery.ascii-chat.com/acds`.
-- STUN and TURN use `discovery.ascii-chat.com:3478` with UDP relay
-  ports 49160–49259.
+- STUN and static TURN use `discovery.ascii-chat.com:3478` with UDP relay
+  ports 49160–49259. Discovery's REST TURN listener uses port 3479 and UDP
+  relay ports 49300–49399.
 
 Set DNS-only A and AAAA records for `discovery.ascii-chat.com` and allow
-TCP 80, 443, 27225 and 3478, along with UDP 3478 and 49160–49259, at the
+TCP 80, 443, 27225, 3478 and 3479, along with UDP 3478, 3479, 49160–49259
+and 49300–49399, at the
 host's network firewall. Caddy obtains the public TLS certificate and preserves
 the discovery documentation site via the Vercel origin.

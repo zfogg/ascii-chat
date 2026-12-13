@@ -32,11 +32,15 @@ set(CRYPTO_SRCS
     ${CMAKE_CURRENT_SOURCE_DIR}/gpg/rnp.c
     # ssh/
     ${CMAKE_CURRENT_SOURCE_DIR}/ssh/ssh_agent.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/ssh/ssh_keys.c
-    # Third-party: libsodium-bcrypt-pbkdf
+    ${CMAKE_CURRENT_SOURCE_DIR}/ssh/ssh_keys.c)
+
+if(NOT TARGET asciichat-bcrypt-cached)
+  list(
+    APPEND CRYPTO_SRCS
     ${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}/src/openbsd-compat/bcrypt_pbkdf.c
     ${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}/src/openbsd-compat/blowfish.c
     ${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}/src/sodium_bcrypt_pbkdf.c)
+endif()
 
 # Third-party code properties
 set_source_files_properties(

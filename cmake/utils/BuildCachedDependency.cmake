@@ -10,7 +10,18 @@ endforeach()
 
 file(MAKE_DIRECTORY "${CACHED_DEPENDENCY_BUILD}")
 file(LOCK "${CACHED_DEPENDENCY_BUILD}/.build.lock" GUARD PROCESS TIMEOUT 1200)
+set(_needs_configure FALSE)
 if(NOT EXISTS "${CACHED_DEPENDENCY_BUILD}/CMakeCache.txt")
+  set(_needs_configure TRUE)
+elseif(CACHED_DEPENDENCY_GENERATOR MATCHES "^Ninja"
+       AND NOT EXISTS "${CACHED_DEPENDENCY_BUILD}/build.ninja")
+  # A failed configure can leave CMakeCache.txt without a usable build graph.
+  set(_needs_configure TRUE)
+elseif(CACHED_DEPENDENCY_GENERATOR MATCHES "Makefiles"
+       AND NOT EXISTS "${CACHED_DEPENDENCY_BUILD}/Makefile")
+  set(_needs_configure TRUE)
+endif()
+if(_needs_configure)
   set(_configure_command
       "${CMAKE_COMMAND}"
       -S

@@ -77,7 +77,8 @@ static bool is_official_server(const char *acds_server) {
   }
 
   // Check official production server
-  if (strcmp(server_lower, ACDS_OFFICIAL_SERVER) == 0) {
+  if (strcmp(server_lower, ACDS_OFFICIAL_SERVER) == 0 ||
+      strcmp(server_lower, "discovery.ascii-chat.com") == 0) {
     return true;
   }
 

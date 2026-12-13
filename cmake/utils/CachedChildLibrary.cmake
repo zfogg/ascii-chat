@@ -81,6 +81,39 @@ function(
       CMAKE_CXX_FLAGS_RELWITHDEBINFO
       CMAKE_CXX_FLAGS_MINSIZEREL)
   endif()
+  if(name STREQUAL "gotel")
+    # The child consumes the parent's installed packages; it has no manifest
+    # of its own and must not run a second vcpkg manifest installation.
+    set(VCPKG_MANIFEST_MODE OFF)
+    list(
+      APPEND
+      _variables
+      CMAKE_CXX_COMPILER
+      CMAKE_CXX_COMPILER_TARGET
+      CMAKE_CXX_STANDARD
+      CMAKE_CXX_FLAGS
+      CMAKE_CXX_FLAGS_DEBUG
+      CMAKE_CXX_FLAGS_RELEASE
+      CMAKE_CXX_FLAGS_RELWITHDEBINFO
+      CMAKE_CXX_FLAGS_MINSIZEREL
+      ASCIICHAT_CACHED_LIBRARY_SHARED
+      DEPENDENCY_CACHE_SRC_DIR
+      DEPENDENCY_CACHE_BUILD_DIR
+      DEPENDENCY_CACHE_PLATFORM
+      VCPKG_INSTALLED_DIR
+      VCPKG_BUILD_TYPE
+      VCPKG_MANIFEST_MODE
+      CMAKE_PREFIX_PATH
+      GOTEL_SOURCE_IDENTITY
+      GOTEL_INTEGRATION_HASH
+      GOTEL_PCRE2_INCLUDES
+      GOTEL_PCRE2_LIBRARY
+      GOTEL_SQLITE_INCLUDES
+      GOTEL_SQLITE_RUNTIME
+      GOTEL_SQLITE_LIBRARY
+      GOTEL_UTF8PROC_INCLUDES
+      GOTEL_UTF8PROC_LIBRARY)
+  endif()
   if(name STREQUAL "libfacedetection")
     list(APPEND _variables ASCIICHAT_SANITIZER_COMPILE_FLAGS)
   endif()
@@ -105,6 +138,29 @@ function(
     STREQUAL
     "rnp")
     list(APPEND _variables ASCIICHAT_CACHED_LIBRARY_SHARED)
+  endif()
+  if(name STREQUAL "libflags")
+    list(
+      APPEND
+      _variables
+      ASCIICHAT_CACHED_LIBRARY_SHARED
+      LIBFLAGS_PLATFORM_LIBRARY
+      LIBFLAGS_TOMLC17_LIBRARY
+      LIBFLAGS_CYAML_LIBRARY
+      LIBFLAGS_UTF8PROC_LIBRARY
+      LIBFLAGS_PCRE2_LIBRARY
+      LIBFLAGS_YYJSON_LIBRARY)
+  endif()
+  if(name STREQUAL "sqlite3mc")
+    list(
+      APPEND
+      _variables
+      ASCIICHAT_CACHED_LIBRARY_SHARED
+      SQLITE_PATCHED_SOURCE
+      SQLITE_CODEC_SOURCE
+      SQLITE_CODEC_HASH
+      SQLITE_SODIUM_INCLUDE_DIRS
+      SQLITE_SODIUM_LIBRARIES)
   endif()
   if(name STREQUAL "yyjson")
     list(APPEND _variables ASCIICHAT_YYJSON_DISABLE_UTILS)
@@ -144,6 +200,13 @@ function(
       LIBFLAGS_YYJSON_INCLUDE_DIRS
       LIBPLATFORM_UTF8PROC_SOURCE_DIR)
   endif()
+  if(name STREQUAL "libsodium-bcrypt-pbkdf")
+    list(APPEND _variables BCRYPT_COMPAT_INCLUDE_DIR BCRYPT_SODIUM_INCLUDE_DIRS
+         BCRYPT_SANITIZER_COMPILE_FLAGS)
+  endif()
+  if(name STREQUAL "tomlc17")
+    list(APPEND _variables TOMLC17_SANITIZER_COMPILE_FLAGS)
+  endif()
   set(_cache_text "")
   foreach(_variable IN LISTS _variables)
     if(DEFINED ${_variable} AND NOT "${${_variable}}" STREQUAL "")
@@ -179,7 +242,7 @@ function(
       "${_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${library_name}${CMAKE_STATIC_LIBRARY_SUFFIX}"
   )
   if(
-    (name STREQUAL "ctoon" OR name STREQUAL "yyjson" OR name STREQUAL "libplatform" OR name STREQUAL "libvterm" OR name STREQUAL "rnp")
+    (name STREQUAL "ctoon" OR name STREQUAL "yyjson" OR name STREQUAL "libplatform" OR name STREQUAL "libvterm" OR name STREQUAL "rnp" OR name STREQUAL "libflags" OR name STREQUAL "sqlite3mc" OR name STREQUAL "gotel")
     AND ASCIICHAT_CACHED_LIBRARY_SHARED)
     if(WIN32)
       set(_runtime
@@ -211,6 +274,15 @@ function(
       "${_binary}/bin/sexpp${CMAKE_SHARED_LIBRARY_SUFFIX}"
       "${_binary}/interface/rnp/rnp.h" "${_binary}/interface/rnp/rnp_export.h")
     file(MAKE_DIRECTORY "${_binary}/interface")
+  endif()
+  if(name STREQUAL "gotel" AND WIN32 AND ASCIICHAT_CACHED_LIBRARY_SHARED)
+    foreach(_gotel_extra otlp_c sequel gotel_cxx)
+      list(
+        APPEND _byproducts
+        "${_binary}/bin/${_gotel_extra}${CMAKE_SHARED_LIBRARY_SUFFIX}"
+        "${_binary}/lib/${CMAKE_IMPORT_LIBRARY_PREFIX}${_gotel_extra}${CMAKE_IMPORT_LIBRARY_SUFFIX}"
+      )
+    endforeach()
   endif()
   set(_init "${_cache}/initial.cmake")
   file(MAKE_DIRECTORY "${_cache}")

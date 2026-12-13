@@ -59,7 +59,7 @@ if(NOT TARGET asciichat-utf8proc)
   )
   string(
     SHA256 _utf8proc_identity
-    "${_utf8proc_project_hash}|${_utf8proc_init_text}|${CMAKE_GENERATOR}|${CMAKE_GENERATOR_PLATFORM}|${CMAKE_GENERATOR_TOOLSET}|${CMAKE_C_COMPILER_VERSION}"
+    "ranlib-path-v2|${_utf8proc_project_hash}|${_utf8proc_init_text}|${CMAKE_GENERATOR}|${CMAKE_GENERATOR_PLATFORM}|${CMAKE_GENERATOR_TOOLSET}|${CMAKE_C_COMPILER_VERSION}"
   )
   string(SUBSTRING "${_utf8proc_identity}" 0 16 _utf8proc_identity)
   set(_utf8proc_cache

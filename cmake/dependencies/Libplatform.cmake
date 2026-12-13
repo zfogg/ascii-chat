@@ -12,9 +12,6 @@ get_filename_component(
   _ascii_chat_repo_root "${CMAKE_CURRENT_LIST_DIR}/../.."
   ABSOLUTE)
 
-set(LIBPLATFORM_BUILD_TESTS OFF
-    CACHE BOOL "Disable standalone libplatform tests in ascii-chat" FORCE)
-
 include("${_ascii_chat_repo_root}/cmake/utils/CachedUtf8proc.cmake")
 set(LIBPLATFORM_UTF8PROC_TARGET asciichat-utf8proc
     CACHE STRING "utf8proc target shared with ascii-chat" FORCE)

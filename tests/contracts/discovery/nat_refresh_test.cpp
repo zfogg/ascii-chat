@@ -2,6 +2,10 @@
 #define ASCIICHAT_C_TEARDOWN discovery_nat_refresh_test_teardown
 #include "../../catch2_c_test.hpp"
 
+ASCIICHAT_C_TEST(nat_refresh_test_discovery_server_verification_fails_closed,
+                 "nat_refresh/discovery_server_verification_fails_closed",
+                 "[nat_refresh] [contract]")
+
 ASCIICHAT_C_TEST(
     nat_refresh_test_stale_result_refreshes_without_overlap_or_cache_loss,
     "nat_refresh/stale_result_refreshes_without_overlap_or_cache_loss",

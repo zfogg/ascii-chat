@@ -3,13 +3,27 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
   project(asciichat-dispatch-table LANGUAGES C CXX)
 endif()
 
-# Build with the bundled yyjson source even in a host-only cross-build.
-set(_yyjson "${CMAKE_CURRENT_LIST_DIR}/../../deps/ascii-chat-deps/yyjson/src")
-add_executable(asciichat-dispatch-table main.cpp "${_yyjson}/yyjson.c")
-target_include_directories(asciichat-dispatch-table PRIVATE "${_yyjson}")
-target_compile_definitions(
-  asciichat-dispatch-table
-  PRIVATE YYJSON_DISABLE_WRITER=1)
+if(TARGET asciichat-yyjson)
+  add_executable(asciichat-dispatch-table main.cpp)
+  target_link_libraries(asciichat-dispatch-table PRIVATE asciichat-yyjson)
+  if(WIN32 AND BUILD_SHARED_LIBS AND TARGET asciichat-yyjson-cached)
+    add_custom_command(
+      TARGET asciichat-dispatch-table
+      POST_BUILD
+      COMMAND
+        "${CMAKE_COMMAND}" -E copy_if_different
+        "$<TARGET_FILE:asciichat-yyjson-cached>"
+        "$<TARGET_FILE_DIR:asciichat-dispatch-table>")
+  endif()
+else()
+  # Standalone host builds cannot link a cross-compiled target library.
+  set(_yyjson "${CMAKE_CURRENT_LIST_DIR}/../../deps/ascii-chat-deps/yyjson/src")
+  add_executable(asciichat-dispatch-table main.cpp "${_yyjson}/yyjson.c")
+  target_include_directories(asciichat-dispatch-table PRIVATE "${_yyjson}")
+  target_compile_definitions(
+    asciichat-dispatch-table
+    PRIVATE YYJSON_DISABLE_WRITER=1)
+endif()
 target_compile_features(asciichat-dispatch-table PRIVATE cxx_std_20)
 
 # Global sanitizer flags can still reach this host tool even though it opts out
