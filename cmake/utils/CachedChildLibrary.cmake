@@ -112,7 +112,8 @@ function(
       GOTEL_SQLITE_RUNTIME
       GOTEL_SQLITE_LIBRARY
       GOTEL_UTF8PROC_INCLUDES
-      GOTEL_UTF8PROC_LIBRARY)
+      GOTEL_UTF8PROC_LIBRARY USE_CACHE_LAUNCHER
+      OPENSSL_ROOT_DIR OPENSSL_INCLUDE_DIR OPENSSL_SSL_LIBRARY OPENSSL_CRYPTO_LIBRARY)
   endif()
   if(name STREQUAL "libfacedetection")
     list(APPEND _variables ASCIICHAT_SANITIZER_COMPILE_FLAGS)
@@ -283,6 +284,12 @@ function(
         "${_binary}/bin/${_gotel_extra}${CMAKE_SHARED_LIBRARY_SUFFIX}"
         "${_binary}/lib/${CMAKE_IMPORT_LIBRARY_PREFIX}${_gotel_extra}${CMAKE_IMPORT_LIBRARY_SUFFIX}"
       )
+    endforeach()
+  endif()
+  if(name STREQUAL "gotel" AND UNIX AND ASCIICHAT_CACHED_LIBRARY_SHARED)
+    foreach(_gotel_extra otlp_c sequel gotel_cxx nghttp2)
+      list(APPEND _byproducts
+        "${_binary}/lib/${CMAKE_SHARED_LIBRARY_PREFIX}${_gotel_extra}${CMAKE_SHARED_LIBRARY_SUFFIX}")
     endforeach()
   endif()
   set(_init "${_cache}/initial.cmake")
