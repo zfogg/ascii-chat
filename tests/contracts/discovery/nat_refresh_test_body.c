@@ -15,6 +15,19 @@ int refresh_join(platform_thread_t *thread, void **result, uint64_t timeout);
  * boundaries. No camera, public STUN server, or scheduler timing is required.
  */
 static bool fail_peer_manager;
+static asciichat_error_t discovery_key_result;
+static unsigned discovery_key_calls;
+static asciichat_error_t refresh_discovery_key(const char *server,
+                                               const char *key_spec,
+                                               uint8_t out[32]) {
+  REQUIRE(strcmp(server, "discovery.example") == 0);
+  (void)key_spec;
+  ++discovery_key_calls;
+  if (discovery_key_result != ASCIICHAT_OK)
+    return discovery_key_result;
+  memset(out, 0x42, 32);
+  return ASCIICHAT_OK;
+}
 static unsigned forwarded_sdp, forwarded_ice;
 static const void *forwarded_message;
 static webrtc_peer_manager_t *forwarded_manager;
@@ -47,7 +60,9 @@ static asciichat_error_t refresh_ice(webrtc_peer_manager_t *manager,
 #define nat_detect_quality refresh_probe
 #define platform_thread_create refresh_create
 #define thread_join_timeout refresh_join
+#define discovery_keys_verify refresh_discovery_key
 #include "../../../src/discovery/session.c"
+#undef discovery_keys_verify
 #undef thread_join_timeout
 #undef platform_thread_create
 #undef nat_detect_quality
@@ -56,6 +71,47 @@ static asciichat_error_t refresh_ice(webrtc_peer_manager_t *manager,
 #undef webrtc_peer_manager_handle_ice
 
 static discovery_session_t session;
+
+void nat_refresh_test_discovery_server_verification_fails_closed(void) {
+  discovery_session_t target = {0};
+  crypto_handshake_context_t handshake = {0};
+  options_t *opts = SAFE_CALLOC(1, sizeof(options_t), options_t *);
+  REQUIRE(opts != NULL);
+  SAFE_STRNCPY(target.acds_address, "discovery.example",
+               sizeof(target.acds_address));
+  discovery_key_calls = 0;
+  discovery_key_result = ERROR_CRYPTO_VERIFICATION;
+  REQUIRE(configure_acds_server_verification(&target, &handshake, opts) ==
+          ERROR_CRYPTO_VERIFICATION);
+  REQUIRE(discovery_key_calls == 1);
+  REQUIRE(!handshake.verify_server_key);
+
+  discovery_key_result = ASCIICHAT_OK;
+  REQUIRE(configure_acds_server_verification(&target, &handshake, opts) ==
+          ASCIICHAT_OK);
+  REQUIRE(handshake.verify_server_key);
+  REQUIRE(handshake.expected_server_key_bytes_set);
+  REQUIRE(handshake.expected_server_key_bytes[0] == 0x42);
+
+  memset(&handshake, 0, sizeof(handshake));
+  opts->discovery_insecure = true;
+  discovery_key_calls = 0;
+  REQUIRE(configure_acds_server_verification(&target, &handshake, opts) ==
+          ASCIICHAT_OK);
+  REQUIRE(!handshake.verify_server_key);
+  REQUIRE(discovery_key_calls == 0);
+
+  SAFE_STRNCPY(opts->discovery_service_key, "fixture.pub",
+               sizeof(opts->discovery_service_key));
+  REQUIRE(configure_acds_server_verification(&target, &handshake, opts) ==
+          ASCIICHAT_OK);
+  REQUIRE(handshake.verify_server_key);
+  REQUIRE(handshake.expected_server_key_bytes_set);
+  REQUIRE(handshake.expected_server_key_bytes[0] == 0x42);
+  REQUIRE(strcmp(handshake.expected_server_key, "fixture.pub") == 0);
+  REQUIRE(discovery_key_calls == 1);
+  SAFE_FREE(opts);
+}
 static uint64_t clock_ms;
 static unsigned slept_ms;
 static void refresh_sleep(unsigned ms) { slept_ms += ms; }

@@ -33,6 +33,7 @@
 #include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/crypto/discovery_keys.h>
 #include <ascii-chat/crypto/handshake/client.h>
 #include <ascii-chat/crypto/handshake/common.h>
 #include <ascii-chat/crypto/keys.h>
@@ -537,6 +538,35 @@ static void start_nat_detection(discovery_session_t *session) {
     log_warn(
         "Could not start NAT detection; handoff will use unknown NAT tier");
   }
+}
+
+static asciichat_error_t
+configure_acds_server_verification(const discovery_session_t *session,
+                                   crypto_handshake_context_t *handshake_ctx,
+                                   const options_t *opts) {
+  if (!session || !handshake_ctx || !opts)
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Missing discovery verification configuration");
+  const char *key_spec =
+      opts->discovery_service_key[0] ? opts->discovery_service_key : NULL;
+  if (opts->discovery_insecure && !key_spec)
+    return ASCIICHAT_OK;
+
+  uint8_t expected_key[ED25519_PUBLIC_KEY_SIZE];
+  asciichat_error_t result =
+      discovery_keys_verify(session->acds_address, key_spec, expected_key);
+  if (result != ASCIICHAT_OK)
+    return result;
+
+  handshake_ctx->verify_server_key = true;
+  memcpy(handshake_ctx->expected_server_key_bytes, expected_key,
+         sizeof(expected_key));
+  handshake_ctx->expected_server_key_bytes_set = true;
+  if (key_spec) {
+    SAFE_STRNCPY(handshake_ctx->expected_server_key, key_spec,
+                 sizeof(handshake_ctx->expected_server_key));
+  }
+  return ASCIICHAT_OK;
 }
 
 static asciichat_error_t connect_to_acds(discovery_session_t *session) {
@@ -1791,6 +1821,14 @@ asciichat_error_t discovery_session_start(discovery_session_t *session) {
     return result;
   }
 
+  /* Authenticate signaling before sending session data or TURN credentials. */
+  result =
+      configure_acds_server_verification(session, handshake_ctx, options_get());
+  if (result != ASCIICHAT_OK) {
+    set_error(session, result, "Discovery server key verification failed");
+    return result;
+  }
+
   bool has_identity = memcmp(session->identity_pubkey, (uint8_t[32]){0},
                              ED25519_PUBLIC_KEY_SIZE) != 0;
   // Store identity key in handshake context
@@ -1808,6 +1846,7 @@ asciichat_error_t discovery_session_start(discovery_session_t *session) {
   crypto_policy_t signaling_policy = {
       .transport_secure = strncmp(session->acds_url, "wss://", 6) == 0,
       .has_identity = has_identity,
+      .has_verification_key = handshake_ctx->verify_server_key,
   };
   uint8_t mode;
   result = crypto_policy_resolve(&signaling_policy, &mode);
