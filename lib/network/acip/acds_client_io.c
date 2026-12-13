@@ -50,6 +50,17 @@ static asciichat_error_t acds_client_handshake(acds_client_t *client) {
     return result;
   crypto_policy_t policy = client->config.security_policy;
   policy.transport_secure = network_connection_secure(client->connection);
+  if (client->config.expected_server_key_set) {
+    memcpy(client->handshake_ctx->expected_server_key_bytes,
+           client->config.expected_server_key, ED25519_PUBLIC_KEY_SIZE);
+    client->handshake_ctx->expected_server_key_bytes_set = true;
+    client->handshake_ctx->verify_server_key = true;
+    if (client->config.server_key_reference)
+      SAFE_STRNCPY(client->handshake_ctx->expected_server_key,
+                   client->config.server_key_reference,
+                   sizeof(client->handshake_ctx->expected_server_key));
+    policy.has_verification_key = true;
+  }
   if (client->config.identity_key && client->config.identity_key[0]) {
     result = parse_private_key(client->config.identity_key,
                                &client->handshake_ctx->client_private_key);
