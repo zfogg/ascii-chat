@@ -20,6 +20,7 @@ import socket
 import subprocess
 import struct
 import sys
+import tempfile
 import threading
 import time
 import urllib.error
@@ -57,6 +58,9 @@ class Session:
             "ASCII_CHAT_DISABLE_FIRST_USE": "1",
             "ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK": "1",
             "ASCII_CHAT_QUESTION_PROMPT_RESPONSE": "y;y;y;y;y",
+            "ASCII_CHAT_TEST_UPDATE_LATEST_VERSION": "v99.0.0",
+            "ASCII_CHAT_TEST_UPDATE_SLOW": "1",
+            "ASCII_CHAT_UPDATE_CACHE_DIR": str(logs / "update-cache"),
         }
         child_environment.update(environment or {})
         command = [
@@ -276,6 +280,11 @@ def exercise_screen(
     session.wait_screen(
         lambda text: "Open media:" not in text, "media picker did not close"
     )
+    session.show("\x1b[24~", "Check for updates")
+    session.terminal.write("\x1b")
+    session.wait_screen(
+        lambda text: "Check for updates" not in text, "update screen did not close"
+    )
 
 
 def free_port() -> int:
@@ -305,6 +314,11 @@ def exercise_server_tui(session: Session):
     session.show("=", "LIVE STATS")
     session.terminal.write("=")
     session.wait_screen(lambda text: "LIVE STATS" not in text, "stats did not close")
+    session.show("\x1b[24~", "Check for updates")
+    session.terminal.write("\x1b")
+    session.wait_screen(
+        lambda text: "Check for updates" not in text, "update screen did not close"
+    )
     session.show("`", "errno stacks")
     session.show("?", "Error Stacks Keyboard Shortcuts")
     session.show("=", "LIVE STATS")
@@ -312,22 +326,7 @@ def exercise_server_tui(session: Session):
     session.wait_screen(lambda text: "LIVE STATS" not in text, "stats did not close")
 
 
-def media_sessions(binary: Path, logs: Path):
-    # Generate a deterministic asymmetric still and a short moving clip with
-    # audio; keep them with the logs for reproducing failures.
-    image = logs / "gradient.ppm"
-    width, height = 96, 64
-    pixels = bytes(
-        component
-        for y in range(height)
-        for x in range(width)
-        for component in (
-            x * 255 // (width - 1),
-            y * 255 // (height - 1),
-            255 if x < 24 else 0,
-        )
-    )
-    image.write_bytes(f"P6\n{width} {height}\n255\n".encode() + pixels)
+def make_video_fixture(logs: Path) -> Path:
     video = logs / "moving.mp4"
     subprocess.run(
         [
@@ -355,6 +354,26 @@ def media_sessions(binary: Path, logs: Path):
         check=True,
         timeout=60,
     )
+    return video
+
+
+def media_sessions(binary: Path, logs: Path):
+    # Generate a deterministic asymmetric still and a short moving clip with
+    # audio; keep them with the logs for reproducing failures.
+    image = logs / "gradient.ppm"
+    width, height = 96, 64
+    pixels = bytes(
+        component
+        for y in range(height)
+        for x in range(width)
+        for component in (
+            x * 255 // (width - 1),
+            y * 255 // (height - 1),
+            255 if x < 24 else 0,
+        )
+    )
+    image.write_bytes(f"P6\n{width} {height}\n255\n".encode() + pixels)
+    video = make_video_fixture(logs)
     served = threading.Event()
 
     class Handler(SimpleHTTPRequestHandler):
@@ -482,6 +501,110 @@ def media_sessions(binary: Path, logs: Path):
         raise AssertionError("ASCII recording did not produce a video stream")
 
 
+def playback_session(binary: Path, logs: Path):
+    video = logs / "moving.mp4"
+    if not video.exists():
+        video = make_video_fixture(logs)
+    cleanup = logs / "alsa-cleanup.so"
+    subprocess.run(
+        [
+            "cc",
+            "-shared",
+            "-fPIC",
+            str(ROOT / "scripts/valgrind-alsa-cleanup.c"),
+            "-lasound",
+            "-o",
+            str(cleanup),
+        ],
+        check=True,
+        timeout=60,
+    )
+    with tempfile.TemporaryDirectory(prefix="ascii-vg-pulse-") as directory:
+        pulse = Path(directory)
+        runtime = pulse / "runtime"
+        runtime.mkdir()
+        socket_path = pulse / "native"
+        config = pulse / "server.pa"
+        config.write_text(
+            f"load-module module-native-protocol-unix socket={socket_path} auth-anonymous=1\n"
+            "load-module module-null-sink sink_name=valgrind_null\n"
+            "set-default-sink valgrind_null\n",
+            encoding="utf-8",
+        )
+        alsa = logs / "alsa-pulse.conf"
+        alsa.write_text("pcm.!default { type pulse }\nctl.!default { type pulse }\n")
+        pulse_env = os.environ.copy()
+        pulse_env.update(HOME=str(pulse), PULSE_RUNTIME_PATH=str(runtime))
+        pulse_library_path = os.environ.get("ASCIICHAT_VALGRIND_PULSE_LD_LIBRARY_PATH")
+        if pulse_library_path:
+            pulse_env["LD_LIBRARY_PATH"] = pulse_library_path
+        command = [
+            os.environ.get("ASCIICHAT_VALGRIND_PULSEAUDIO", "pulseaudio"),
+            "-n",
+            "--daemonize=no",
+            "--use-pid-file=no",
+            "--exit-idle-time=-1",
+            "--log-target=stderr",
+            f"--file={config}",
+        ]
+        modules = os.environ.get("ASCIICHAT_VALGRIND_PULSE_MODULE_DIR")
+        if modules:
+            command.append(f"--dl-search-path={modules}")
+        with (logs / "pulseaudio.log").open("w") as output:
+            server = subprocess.Popen(
+                command, env=pulse_env, stdout=output, stderr=output
+            )
+            try:
+                deadline = time.monotonic() + 30
+                while not socket_path.exists() and time.monotonic() < deadline:
+                    if server.poll() is not None:
+                        break
+                    time.sleep(0.1)
+                if not socket_path.exists():
+                    raise AssertionError(
+                        "private PulseAudio server did not open its socket"
+                    )
+                preload = str(cleanup)
+                if os.environ.get("LD_PRELOAD"):
+                    preload += ":" + os.environ["LD_PRELOAD"]
+                session = Session(
+                    binary,
+                    logs,
+                    "mirror-playback",
+                    [
+                        "mirror",
+                        "--file",
+                        str(video),
+                        "--loop",
+                        "--audio=true",
+                        "--audio-capture-source",
+                        "media",
+                        "--fps",
+                        "2",
+                        "--splash-screen=false",
+                    ],
+                    environment={
+                        "PULSE_SERVER": f"unix:{socket_path}",
+                        "ALSA_CONFIG_PATH": str(alsa),
+                        "LD_PRELOAD": preload,
+                    },
+                )
+                try:
+                    session.wait_log("Output stream opened")
+                    session.wait_log("Audio: read")
+                    session.wait_log("LIVE_FRAME:")
+                    session.terminal.pump(3)
+                finally:
+                    session.stop()
+            finally:
+                server.terminate()
+                try:
+                    server.wait(timeout=15)
+                except subprocess.TimeoutExpired:
+                    server.kill()
+                    server.wait()
+
+
 def server_session(
     binary: Path,
     logs: Path,
@@ -601,13 +724,23 @@ def server_session(
             stats_available=True,
             frame_marker="DISPLAY_RENDER_RETURNED: frame was rendered",
         )
+        audio_offset = len(first.read_log())
         audio_client = start_client(audio_test=True)
         audio_client.wait_log("CLIENT_CONNECTION_RUNNING")
         audio_client.wait_log("Queued Opus batch")
+        first.wait_log("CLIENT AUDIO RECV", offset=audio_offset)
         # Exercise audio with the two baseline peers, then stop its 50 Hz
         # stream before stressing connection churn under Memcheck.
         clients.remove(audio_client)
         audio_client.stop()
+        # The interactive client receives a 50 Hz audio stream as well. Stop
+        # it after exercising audio and controls, then use video-only baseline
+        # peers for churn so Memcheck can keep up with their reliable traffic.
+        clients.remove(first)
+        first.stop()
+        first = start_client()
+        first.wait_log("CLIENT_CONNECTION_RUNNING")
+        first.wait_log("DISPLAY_RENDER_RETURNED: frame was rendered")
         second = start_client()
         second.wait_log("CLIENT_CONNECTION_RUNNING")
         departing = start_client()
@@ -918,11 +1051,25 @@ def discovery_session(binary: Path, logs: Path):
             raise AssertionError("no discovery participant joined during churn")
         joining.wait_log("WebRTC Media Channel ACTIVE", timeout=180)
     finally:
-        for service in reversed(services):
+
+        def stop_service(service):
             try:
                 service.stop()
             except BaseException as exc:
                 errors.append(exc)
+
+        # Stop all participants together, then stop signaling after they have
+        # left. This avoids repeatedly migrating the host during final teardown.
+        participants = [
+            threading.Thread(target=stop_service, args=(service,))
+            for service in services[1:]
+        ]
+        for worker in participants:
+            worker.start()
+        for worker in participants:
+            worker.join()
+        if services:
+            stop_service(services[0])
         if errors:
             raise ExceptionGroup("discovery shutdown failures", errors)
 
@@ -1190,6 +1337,7 @@ def main():
             "palette",
             "server-ui",
             "media",
+            "playback",
             "network",
             "discovery",
             "services",
@@ -1213,6 +1361,7 @@ def main():
     alsa_config.write_text("pcm.!default { type null }\n", encoding="utf-8")
     os.environ["ALSA_CONFIG_PATH"] = str(alsa_config)
     if args.scenario in ("smoke", "mirror", "all"):
+        print("Valgrind scenario: mirror", flush=True)
         session = Session(
             binary,
             logs,
@@ -1243,8 +1392,10 @@ def main():
         finally:
             session.stop()
     if args.scenario in ("palette", "all"):
+        print("Valgrind scenario: palettes", flush=True)
         palette_sessions(binary, logs)
     if args.scenario in ("server-ui", "all"):
+        print("Valgrind scenario: server UI", flush=True)
         server_session(binary, logs, "tcp", False, tui_only=True)
     if args.scenario in ("network", "all"):
         cert, key = logs / "localhost-cert.pem", logs / "localhost-key.pem"
@@ -1283,6 +1434,10 @@ def main():
                         flush=True,
                     )
                     continue
+                print(
+                    f"Valgrind scenario: {transport} crypto={'on' if encrypted else 'off'}",
+                    flush=True,
+                )
                 server_session(
                     binary,
                     logs,
@@ -1291,10 +1446,16 @@ def main():
                     (cert, key) if transport == "quic" else None,
                 )
     if args.scenario in ("media", "all"):
+        print("Valgrind scenario: file and HTTP media", flush=True)
         media_sessions(binary, logs)
+    if args.scenario in ("playback", "all"):
+        print("Valgrind scenario: audio playback", flush=True)
+        playback_session(binary, logs)
     if args.scenario in ("discovery", "all"):
+        print("Valgrind scenario: discovery and WebRTC", flush=True)
         discovery_session(binary, logs)
     if args.scenario in ("services", "all"):
+        print("Valgrind scenario: MCP and HTTP API", flush=True)
         service_sessions(binary, logs)
 
 
