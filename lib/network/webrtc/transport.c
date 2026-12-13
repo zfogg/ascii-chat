@@ -224,7 +224,7 @@ static void webrtc_on_message(webrtc_data_channel_t *channel,
   }
 
   // Ordered DataChannels may split a large ACIP packet across messages.
-  const size_t limit = 8 * 1024 * 1024;
+  const size_t limit = 20 * 1024 * 1024;
   mutex_lock(&wrtc->queue_mutex);
   if (len > limit || wrtc->partial_len > limit - len) {
     mutex_unlock(&wrtc->queue_mutex);

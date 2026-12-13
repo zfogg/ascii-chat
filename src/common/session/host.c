@@ -102,6 +102,7 @@ typedef struct {
   char ip_address[IP_ADDRESS_BUFFER_SIZE];
   int port;
   bool active;
+  bool first_ascii_frame_sent;
   bool video_active;
   bool audio_active;
   uint64_t connected_at;
@@ -433,9 +434,9 @@ asciichat_error_t session_host_receive_packet(session_host_t *host,
 #ifndef __EMSCRIPTEN__
   case PACKET_TYPE_IMAGE_FRAME_H264:
   case PACKET_TYPE_IMAGE_FRAME_H265: {
-    if (!data || len <= 5)
+    if (!data || len <= 5 || len > packet_type_max_payload(ptype))
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Missing discovery video access unit");
+                       "Invalid discovery video access unit size");
     const uint8_t *bytes = data;
     const uint32_t width = ((uint32_t)bytes[1] << 8) | bytes[2],
                    height = ((uint32_t)bytes[3] << 8) | bytes[4];
@@ -988,9 +989,15 @@ static void host_render_video(session_host_t *host, bool waiting_for_peer) {
                                : 0;
         if (count > 1)
           effects |= FRAME_RENDER_CONTRACT_GRID;
-        acip_send_ascii_frame_contract(
+        asciichat_error_t result = acip_send_ascii_frame_contract(
             recipient->transport, &host->frame_workspace, output, output_size,
             width, height, &rendering, effects, "session-host");
+        if (result == ASCIICHAT_OK && !recipient->first_ascii_frame_sent) {
+          recipient->first_ascii_frame_sent = true;
+          log_info("Call's first frame of ASCII art sent to participant %u "
+                   "(%zu bytes)",
+                   recipient->client_id, output_size);
+        }
       }
       SAFE_FREE(rain_frame);
     }
@@ -1241,6 +1248,10 @@ host_connection_packet(network_connection_t *connection, packet_type_t type,
     }
     return result;
   }
+  if (type == PACKET_TYPE_IMAGE_FRAME &&
+      !packet_raw_video_dimensions_valid(payload, length))
+    return SET_ERRNO(ERROR_NETWORK_SIZE,
+                     "Raw video exceeds 2048x1080 or is truncated");
   return session_host_receive_packet(arg, client->client_id, type, payload,
                                      length);
 }
@@ -1406,6 +1417,7 @@ uint32_t session_host_add_client(session_host_t *host,
       }
       host->clients[i].port = port;
       host->clients[i].active = true;
+      host->clients[i].first_ascii_frame_sent = false;
       host->clients[i].video_active = false;
       host->clients[i].audio_active = false;
       host->clients[i].connected_at = (uint64_t)time(NULL);

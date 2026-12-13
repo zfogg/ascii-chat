@@ -5,7 +5,7 @@ import type { MainModule } from "./generated/mirror-bindings.js";
 // Provides type-safe interface to libasciichat mirror mode
 // Decoupled from Emscripten factory location — callers provide the factory.
 
-import { ColorFilter, ColorMode, type OptionValues, type Palette, RenderMode } from "../options.js";
+import { type AsciiChatOptions, ColorFilter, ColorMode, type Palette, RenderMode } from "../options.js";
 export type MirrorModule = MainModule & {
   canvas?: HTMLCanvasElement;
 };
@@ -59,7 +59,7 @@ export async function initMirrorWasm(
   options?: {
     locateFile?: (path: string) => string;
     mainScriptUrlOrBlob?: string;
-    initialOptions?: OptionValues;
+    initialOptions?: AsciiChatOptions;
     pthreadPoolSize?: number;
   },
 ): Promise<void> {

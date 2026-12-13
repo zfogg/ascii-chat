@@ -7,7 +7,7 @@ import { createWasmModule, getMirrorModule, initMirrorWasm, isWasmReady, type Mi
 import { useLayoutEffect } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { attachMediaCaptions } from "../captions/mediaAudio";
-import type { BinarySettingsConfig } from "../components";
+import type { AsciiChatSettingsState } from "../components";
 import { AsciiChatWebHead } from "../components/AsciiChatWebHead";
 import { CaptionControls } from "../components/CaptionControls";
 import { MediaAudioControls } from "../components/MediaAudioControls";
@@ -143,7 +143,7 @@ export function MirrorPage() {
   };
 
   const applyWasmSettings = useCallback(
-    (next: BinarySettingsConfig) => {
+    (next: AsciiChatSettingsState) => {
       const file = mediaSource === MediaSourceType.FILE;
       applyMirrorWasmSettings(
         file
@@ -160,7 +160,7 @@ export function MirrorPage() {
     [mediaSource, mediaFlipY],
   );
   const handleSettingsChange = useCallback(
-    (next: BinarySettingsConfig) => {
+    (next: AsciiChatSettingsState) => {
       if (mediaSource === MediaSourceType.FILE) {
         setMediaFlipY(!!next.flipY);
         setSettings({ ...next, flipY: settings.flipY ?? false });
@@ -169,7 +169,7 @@ export function MirrorPage() {
     [mediaSource, setSettings, setMediaFlipY, settings.flipY],
   );
   const receiveEngineSettings = useCallback(
-    (next: BinarySettingsConfig) => {
+    (next: AsciiChatSettingsState) => {
       if (mediaSource === MediaSourceType.FILE) {
         setMediaFlipY(!!next.flipY);
         receiveSettings({ ...next, flipY: settings.flipY ?? false });

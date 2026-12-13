@@ -1,14 +1,14 @@
 import {
+  type AsciiChatOptions,
   ColorMode,
   getMirrorModule,
   paletteName,
   runtimeOptions,
   type RuntimeSnapshot,
-  type RuntimeValues,
   TextRenderer,
 } from "ascii-chat/wasm";
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
-import type { BinarySettingsConfig } from "../components";
+import type { AsciiChatSettingsState } from "../components";
 import { acknowledgeEngineSettings, applyMirrorWasmSettings } from "./useWasmOptions";
 
 const emptySubscribe = () => () => {};
@@ -17,10 +17,10 @@ const emptySnapshot = () => null;
 /** Observe changes from every C writer, including keyboard and network adapters. */
 export function useEngineSettings(
   ready: boolean,
-  settings: BinarySettingsConfig,
-  onChange: (settings: BinarySettingsConfig) => void,
+  settings: AsciiChatSettingsState,
+  onChange: (settings: AsciiChatSettingsState) => void,
   applySettings: (
-    settings: BinarySettingsConfig,
+    settings: AsciiChatSettingsState,
   ) => void = applyMirrorWasmSettings,
 ) {
   const module = ready ? getMirrorModule() : null;
@@ -60,14 +60,14 @@ export function useEngineSettings(
     const changed = (name: string) => values[name] !== undefined && (!old || old.values[name] !== values[name]);
     if (store) acknowledgeEngineSettings(store, values, changed);
     const numeric = (name: string) => Number(values[name]);
-    const colors: Record<number, BinarySettingsConfig["colorMode"]> = {
+    const colors: Record<number, AsciiChatSettingsState["colorMode"]> = {
       [ColorMode.Auto]: "auto",
       [ColorMode.None]: "none",
       [ColorMode.Ansi16]: "16",
       [ColorMode.Ansi256]: "256",
       [ColorMode.Truecolor]: "truecolor",
     };
-    const filters: BinarySettingsConfig["colorFilter"][] = [
+    const filters: AsciiChatSettingsState["colorFilter"][] = [
       "none",
       "black",
       "white",
@@ -130,8 +130,8 @@ export function useEngineSettings(
     if (
       Object.keys(next).some(
         (key) =>
-          next[key as keyof BinarySettingsConfig]
-          !== settings[key as keyof BinarySettingsConfig],
+          next[key as keyof AsciiChatSettingsState]
+          !== settings[key as keyof AsciiChatSettingsState],
       )
     ) {
       onChange(next);
@@ -140,7 +140,7 @@ export function useEngineSettings(
 }
 
 /** The network adapter transmits C's committed preferences, with viewport dimensions. */
-export function renderPreferences(cols: number, rows: number): RuntimeValues {
+export function renderPreferences(cols: number, rows: number): AsciiChatOptions {
   const module = getMirrorModule();
   if (!module) throw new Error("Renderer is not ready");
   const values = runtimeOptions(module).getSnapshot().values;

@@ -1,6 +1,6 @@
 const SETTINGS_HEADER_SIZE = 20;
 const SETTINGS_JSON_MAX_BYTES = 4096;
-import type { RuntimeValues } from "../wasm/index.js";
+import type { AsciiChatOptions } from "../options.js";
 import { acceptRemoteRenderSettings } from "./client.js";
 import type { ClientSession } from "./Transport.js";
 
@@ -10,7 +10,7 @@ export interface RenderSettingsResult {
   request: number;
   revision: number;
   status: number;
-  values: RuntimeValues;
+  values: AsciiChatOptions;
 }
 
 /** Requests are scoped to a connection, so reconnects cannot consume stale replies. */
@@ -22,9 +22,9 @@ export class RenderSettingsControl {
     private connection: ClientSession,
     private commitEffective: (
       payload: Uint8Array,
-    ) => RuntimeValues = acceptRemoteRenderSettings,
+    ) => AsciiChatOptions = acceptRemoteRenderSettings,
   ) {}
-  send(values: RuntimeValues, expectedRevision = 0xffff_ffff): number {
+  send(values: AsciiChatOptions, expectedRevision = 0xffff_ffff): number {
     const json = new TextEncoder().encode(JSON.stringify(values));
     if (json.length > SETTINGS_JSON_MAX_BYTES) {
       throw new Error("Settings are too large");
@@ -69,7 +69,7 @@ export class RenderSettingsControl {
       request,
       revision: view.getUint32(12),
       status: view.getUint32(16),
-      values: values as RuntimeValues,
+      values: values as AsciiChatOptions,
     };
   }
 }

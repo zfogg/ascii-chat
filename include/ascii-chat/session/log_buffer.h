@@ -113,6 +113,29 @@ ASCIICHAT_API size_t session_log_buffer_get_recent(
     session_log_buffer_t *buf, session_log_entry_t *out_entries,
     size_t max_count);
 
+/**
+ * @brief Borrow a reusable snapshot of the complete history.
+ *
+ * The returned entries are writable and remain valid until
+ * session_log_buffer_snapshot_release() is called. Only one snapshot can be
+ * borrowed from a buffer at a time. Appending logs remains safe while a
+ * snapshot is borrowed. The caller must release the snapshot before destroying
+ * the buffer.
+ *
+ * @param buf Buffer to snapshot.
+ * @param out_entries Receives the buffer-owned entries, or NULL on failure.
+ * @param out_count Receives the number of copied entries.
+ * @return true when the snapshot was acquired.
+ */
+ASCIICHAT_API bool
+session_log_buffer_snapshot_acquire(session_log_buffer_t *buf,
+                                    session_log_entry_t **out_entries,
+                                    size_t *out_count);
+
+/** Release a snapshot acquired from this buffer. */
+ASCIICHAT_API void
+session_log_buffer_snapshot_release(session_log_buffer_t *buf);
+
 #ifdef __cplusplus
 }
 #endif

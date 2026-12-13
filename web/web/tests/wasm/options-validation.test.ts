@@ -1,4 +1,4 @@
-import { ColorMode, Options, paletteName, paletteTypes, RenderMode } from "ascii-chat/options";
+import { type AsciiChatOptions, ColorMode, Options, paletteName, paletteTypes, RenderMode } from "ascii-chat/options";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 describe("shared options validation", () => {
@@ -26,7 +26,7 @@ describe("shared options validation", () => {
     { palette_custom: "🌈".repeat(64) },
   ])("rejects invalid patches before committing: %o", (patch) => {
     const { options, patchOptions } = setup();
-    expect(() => options.patch({ width: 80, ...patch })).toThrow();
+    expect(() => options.patch({ width: 80, ...patch } as unknown as AsciiChatOptions)).toThrow();
     expect(patchOptions).not.toHaveBeenCalled();
   });
   it("accepts valid modes and a palette of 255 UTF-8 bytes", () => {

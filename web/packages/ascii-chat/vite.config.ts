@@ -1,6 +1,6 @@
 import { readdirSync } from "node:fs";
 import { isBuiltin } from "node:module";
-import { defineConfig } from "vite-plus";
+import { defaultClientConditions, defineConfig } from "vite-plus";
 
 const networkEntries = Object.fromEntries(
   readdirSync(new URL("./src/network", import.meta.url))
@@ -10,6 +10,7 @@ const networkEntries = Object.fromEntries(
 
 export default defineConfig({
   base: "./",
+  resolve: { conditions: ["ascii-chat-source", ...defaultClientConditions] },
   worker: { format: "es" },
   build: {
     target: "es2022",
@@ -33,6 +34,7 @@ export default defineConfig({
         "http/koa": "src/http/koa.ts",
       },
       formats: ["es"],
+      cssFileName: "modals",
       fileName: (_format, entry) => `${entry}.js`,
     },
     rolldownOptions: {

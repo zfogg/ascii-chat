@@ -11,7 +11,7 @@
 
 #include <ascii-chat/common.h>
 #include <ascii-chat/debug/memory.h>
-#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/session/log_buffer.h>
 #include <libplatform/atomic.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
@@ -32,6 +32,8 @@ typedef struct session_log_buffer {
   atomic_t write_pos;
   atomic_t sequence;
   mutex_t mutex;
+  mutex_t snapshot_mutex;
+  session_log_entry_t *snapshot;
 } session_log_buffer_t;
 
 session_log_buffer_t *session_log_buffer_create(void) {
@@ -43,7 +45,15 @@ session_log_buffer_t *session_log_buffer_create(void) {
 
   atomic_store_u64(&buf->write_pos, 0);
   atomic_store_u64(&buf->sequence, 0);
-  mutex_init(&buf->mutex, "log_buffer");
+  if (mutex_init(&buf->mutex, "log_buffer") != 0) {
+    SAFE_FREE(buf);
+    return NULL;
+  }
+  if (mutex_init(&buf->snapshot_mutex, "log_buffer_snapshot") != 0) {
+    mutex_destroy(&buf->mutex);
+    SAFE_FREE(buf);
+    return NULL;
+  }
 
   return buf;
 }
@@ -53,6 +63,8 @@ void session_log_buffer_destroy(session_log_buffer_t *buf) {
     return;
   }
 
+  SAFE_FREE(buf->snapshot);
+  mutex_destroy(&buf->snapshot_mutex);
   mutex_destroy(&buf->mutex);
   SAFE_FREE(buf);
 }
@@ -147,6 +159,36 @@ size_t session_log_buffer_get_recent(session_log_buffer_t *buf,
 
   mutex_unlock(&buf->mutex);
   return count;
+}
+
+bool session_log_buffer_snapshot_acquire(session_log_buffer_t *buf,
+                                         session_log_entry_t **out_entries,
+                                         size_t *out_count) {
+  if (!out_entries || !out_count)
+    return false;
+  *out_entries = NULL;
+  *out_count = 0;
+  if (!buf)
+    return false;
+  mutex_lock(&buf->snapshot_mutex);
+  if (!buf->snapshot) {
+    buf->snapshot =
+        SAFE_MALLOC(SESSION_LOG_BUFFER_SIZE * sizeof(*buf->snapshot),
+                    session_log_entry_t *);
+    if (!buf->snapshot) {
+      mutex_unlock(&buf->snapshot_mutex);
+      return false;
+    }
+  }
+  *out_entries = buf->snapshot;
+  *out_count = session_log_buffer_get_recent(buf, buf->snapshot,
+                                             SESSION_LOG_BUFFER_SIZE);
+  return true;
+}
+
+void session_log_buffer_snapshot_release(session_log_buffer_t *buf) {
+  if (buf)
+    mutex_unlock(&buf->snapshot_mutex);
 }
 
 /** @} */

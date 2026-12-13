@@ -30,7 +30,7 @@
  * - session_render_loop() (@ref render.h) - Unified frame processing loop
  * - session_audio_* (@ref audio.h) - Audio capture and playback
  * - session_handle_keyboard_input() (@ref keyboard_handler.h) - Interactive controls
- * - session_log_buffer_t (@ref session_log_buffer.h) - Log capture for UI screens
+ * - session_log_buffer_t (@ref log_buffer.h) - Log capture for UI screens
  * - session_client_like_run() (@ref client_like.h) - Unified initialization/cleanup framework
  *
  * ### State Management
@@ -737,7 +737,7 @@
  * @ref render.h - Unified render loop
  * @ref audio.h - Audio capture and playback
  * @ref keyboard_handler.h - Interactive keyboard controls
- * @ref session_log_buffer.h - Log capture for UI
+ * @ref log_buffer.h - Log capture for UI
  * @ref settings.h - Thread-safe session settings
  * @ref consensus.h - Distributed consensus protocol
  * @ref consensus_integration.h - Consensus integration helpers

@@ -8,12 +8,26 @@ function packet(type = 4000): Uint8Array {
   header.setBigUint64(0, 0xa5c11c4a1n);
   header.setUint16(8, type);
   header.setUint32(10, 1);
-  header.setUint32(14, 0xb048173d);
+  header.setUint32(14, type === 1200 ? 0 : 0xb048173d);
   bytes[22] = 17;
   return bytes;
 }
 
 describe("incremental ACIP streams", () => {
+  it.each([
+    [3001, 2048 * 1080 * 4 + 24],
+    [3002, 12 * 1024 * 1024],
+    [3003, 16 * 1024 * 1024],
+    [1200, 16 * 1024 * 1024 + 1024],
+    [4000, 5 * 1024 * 1024],
+  ])("enforces the type-specific payload ceiling for packet %s", (type, limit) => {
+    const header = packet(type).subarray(0, 22);
+    const view = new DataView(header.buffer, header.byteOffset, header.byteLength);
+    view.setUint32(10, limit);
+    expect(() => new AcipStreamDecoder().feed(header, () => {})).not.toThrow();
+    view.setUint32(10, limit + 1);
+    expect(() => new AcipStreamDecoder().feed(header, () => {})).toThrow("header");
+  });
   it("assembles arbitrary splits and multiple packets", () => {
     const source = packet();
     for (let split = 0; split <= source.length; ++split) {
@@ -47,6 +61,21 @@ describe("incremental ACIP streams", () => {
     decoder.reset();
     decoder.feed(packet().subarray(0, 22), () => {});
     expect(() => decoder.finish()).toThrow("Truncated");
+  });
+
+  it("accepts authenticated encrypted envelopes and rejects noncanonical headers", () => {
+    const decoder = new AcipStreamDecoder();
+    const encrypted = packet(1200);
+    const output: Uint8Array[] = [];
+    decoder.feed(encrypted, (value) => output.push(value));
+    expect(output).toEqual([encrypted]);
+    const badChecksum = packet(1200);
+    new DataView(badChecksum.buffer).setUint32(14, 1);
+    expect(() => decoder.feed(badChecksum, () => {})).toThrow("encrypted ACIP packet header");
+    decoder.reset();
+    const badClient = packet(1200);
+    new DataView(badClient.buffer).setUint32(18, 1);
+    expect(() => decoder.feed(badClient, () => {})).toThrow("encrypted ACIP packet header");
   });
 
   it("validates QUIC stream preambles and plaintext traffic classes", () => {

@@ -6,7 +6,7 @@ export class WebRTCBridge implements PacketTransport {
   private pending = new Uint8Array(0);
   private queue: Array<{ packet: Uint8Array; offset: number }> = [];
   private queuedBytes = 0;
-  private readonly limit = 8 * 1024 * 1024;
+  private readonly limit = 20 * 1024 * 1024;
   // Keep at most one current ASCII snapshot ahead of the receiver. A deeper
   // ordered backlog delays both rendered video and audio packets behind it.
   private readonly sendWindow = 256 * 1024;

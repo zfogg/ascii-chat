@@ -417,15 +417,15 @@ test("Device setup toggles actual exposure and off resets inherited manual expos
     );
   await expect.poll(mode).toBe("continuous");
   await page.getByRole("button", { name: "Device setup", exact: true }).click();
-  const toggle = page.getByRole("checkbox", {
+  const toggle = page.getByRole("switch", {
     name: "Fast camera exposure",
     exact: true,
   });
   await expect(toggle).not.toBeChecked();
-  await toggle.check();
+  await toggle.click();
   await expect.poll(mode).toBe("manual");
   await expect(page).toHaveURL(/fastCameraExposure=true/);
-  await toggle.uncheck();
+  await toggle.click();
   await expect.poll(mode).toBe("continuous");
 });
 

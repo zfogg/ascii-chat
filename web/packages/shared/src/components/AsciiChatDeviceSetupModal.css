@@ -1,0 +1,102 @@
+.device-setup-modal {
+  max-width: 820px;
+}
+.device-setup-modal > .grid {
+  gap: 16px;
+}
+.device-setup-modal > .grid > div {
+  min-width: 0;
+}
+.device-preview-section,
+.device-section {
+  padding: 14px;
+  border: 1px solid #34433e;
+  border-radius: 5px;
+  background: #141c1a;
+}
+.device-preview-column,
+.device-groups {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+.device-preview-section h3,
+.device-section h3 {
+  margin: 0 0 10px;
+  color: #d9e8d9;
+  font-size: 14px;
+  font-weight: 650;
+}
+.device-section > * + * {
+  margin-top: 12px;
+}
+.device-control {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, 153px);
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  border-top: 1px solid #2a3732;
+}
+.device-caption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.device-control :is(select, input) {
+  min-width: 0;
+  padding: 6px 9px;
+  font-size: 12px;
+}
+.device-control input[type="number"] {
+  max-width: 75px;
+  justify-self: end;
+}
+.device-meter > div {
+  margin: 0;
+}
+.device-meter [role="meter"] {
+  background: #26362e;
+}
+.device-meter [role="meter"] > div {
+  background: #b6f36b;
+}
+.device-setup-modal .device-preview-section > button + button {
+  margin-left: 12px;
+}
+.device-setup-modal .bg-black {
+  background: #101715;
+  border-color: #40514b;
+}
+.device-setup-modal .text-gray-500 {
+  color: #a5b7ad;
+}
+.device-setup-modal select,
+.device-setup-modal input[type="number"] {
+  background: #101715;
+  color: #edf4ee;
+  border-color: #40514b;
+}
+.device-setup-modal footer {
+  border-color: #344340;
+}
+.device-setup-modal footer button,
+.device-action {
+  border: 1px solid #4a5a54;
+  border-radius: 4px;
+  padding: 7px 12px;
+  background: transparent;
+  color: #d4e0d8;
+}
+.device-action {
+  margin-top: 10px;
+  font-size: 12px;
+}
+.device-setup-modal footer button:last-child {
+  border-color: #bddf8d;
+  background: #b6f36b;
+  color: #182315;
+}

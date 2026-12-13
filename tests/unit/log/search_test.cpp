@@ -1,6 +1,6 @@
 #include <ascii-chat/log/grep.h>
 #include <ascii-chat/log/search.h>
-#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/session/log_buffer.h>
 #include <ascii-chat/tests/logging.h>
 #include <ascii-chat/util/string.h>
 #include <catch2/catch_test_macros.hpp>
@@ -75,6 +75,15 @@ TEST_CASE_METHOD(
   REQUIRE((log_search_filter_buffer(buffer, &entries, &count)) ==
           (ASCIICHAT_OK));
   REQUIRE((count) == (2));
+  session_log_entry_t *snapshot = nullptr;
+  size_t snapshot_count = 0;
+  REQUIRE(
+      session_log_buffer_snapshot_acquire(buffer, &snapshot, &snapshot_count));
+  log_search_filter_entries(snapshot, &snapshot_count);
+  REQUIRE(snapshot_count == 2);
+  REQUIRE(std::strcmp(snapshot[0].message, entries[0].message) == 0);
+  REQUIRE(std::strcmp(snapshot[1].message, entries[1].message) == 0);
+  session_log_buffer_snapshot_release(buffer);
   REQUIRE(log_search_get_match_info("prefix error 42 suffix", &start, &length));
   REQUIRE((start) == (7));
   REQUIRE((length) == (8));

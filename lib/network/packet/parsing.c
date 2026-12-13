@@ -35,7 +35,7 @@
  * @brief Maximum frame size (256MB) - prevents memory exhaustion attacks
  * @ingroup packet_parsing
  */
-#define PACKET_MAX_FRAME_SIZE (256 * 1024 * 1024)
+#define PACKET_MAX_FRAME_SIZE PACKET_MAX_ASCII_FRAME_SIZE
 
 /**
  * @brief Maximum frame dimension (32768x32768) - prevents overflow
@@ -51,7 +51,7 @@ static char *decode_frame_data_malloc(const char *frame_data_ptr,
   if (original_size > PACKET_MAX_FRAME_SIZE) {
     char size_str[NETWORK_PACKET_PARSING_SIZE_BUFFER_SIZE];
     format_bytes_pretty(original_size, size_str, sizeof(size_str));
-    SET_ERRNO(ERROR_NETWORK_SIZE, "Frame size exceeds maximum: %s (max %d MB)",
+    SET_ERRNO(ERROR_NETWORK_SIZE, "Frame size exceeds maximum: %s (max %zu MB)",
               size_str, PACKET_MAX_FRAME_SIZE / (1024 * 1024));
     return NULL;
   }
@@ -236,7 +236,7 @@ asciichat_error_t packet_validate_frame_dimensions(uint32_t width,
     char size_str[NETWORK_PACKET_PARSING_SIZE_BUFFER_SIZE];
     format_bytes_pretty(rgb_size, size_str, sizeof(size_str));
     return SET_ERRNO(ERROR_MEMORY,
-                     "Frame buffer size exceeds maximum: %s (max %d MB)",
+                     "Frame buffer size exceeds maximum: %s (max %zu MB)",
                      size_str, PACKET_MAX_FRAME_SIZE / (1024 * 1024));
   }
 

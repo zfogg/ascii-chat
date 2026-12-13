@@ -1,5 +1,6 @@
-import { useEffect, useId } from "react";
-import { Tooltip } from "./Tooltip";
+import { AsciiChatModalSwitch } from "@ascii-chat/shared/components/modal/AsciiChatModal";
+import { AsciiChatModalHelp } from "@ascii-chat/shared/components/modal/AsciiChatModalHelp";
+import { useEffect } from "react";
 
 export interface CaptionSettingsProps {
   enabled: boolean;
@@ -10,38 +11,37 @@ export interface CaptionSettingsProps {
 }
 
 export function CaptionSettings({ enabled, toggle, locale, language, setLanguage }: CaptionSettingsProps) {
-  const tooltipId = useId();
   return (
-    <div className="flex-1 min-w-[200px] flex items-center gap-2">
-      <Tooltip text="Use AI to automatically generate captions from the audio" id={tooltipId} showOnFocus>
-        <button
-          type="button"
-          aria-describedby={tooltipId}
-          aria-keyshortcuts="T"
-          aria-pressed={enabled}
-          onClick={toggle}
-          className={`w-full px-4 py-2 border rounded text-sm font-medium transition-colors ${
-            enabled
-              ? "border-transparent bg-terminal-2 text-terminal-bg hover:bg-terminal-10"
-              : "bg-terminal-bg text-terminal-fg border-terminal-8 hover:border-terminal-fg"
-          }`}
-        >
-          Captions
-        </button>
-      </Tooltip>
+    <section className="setting-section">
+      <h3>Captions</h3>
+      <div className="setting-row">
+        <div className="setting-caption">
+          <span>Captions</span>
+          <AsciiChatModalHelp label="Captions" text="Use AI to automatically generate captions from the audio." />
+        </div>
+        <AsciiChatModalSwitch label="Captions" checked={enabled} onChange={toggle} keyShortcuts="T" />
+      </div>
       {locale !== "auto" && (
-        <select
-          aria-label="Caption language"
-          className="rounded border border-terminal-8 bg-terminal-0 px-2 py-1 text-sm"
-          value={language}
-          disabled={enabled}
-          onChange={(event) => setLanguage(event.target.value)}
-        >
-          <option value={locale}>Browser language ({locale})</option>
-          <option value="auto">Detect language</option>
-        </select>
+        <div className="setting-row">
+          <div className="setting-caption">
+            <span>Caption language</span>
+            <AsciiChatModalHelp
+              label="Caption language"
+              text="Choose the spoken language or detect it automatically."
+            />
+          </div>
+          <select
+            aria-label="Caption language"
+            value={language}
+            disabled={enabled}
+            onChange={(event) => setLanguage(event.target.value)}
+          >
+            <option value={locale}>Browser language ({locale})</option>
+            <option value="auto">Detect language</option>
+          </select>
+        </div>
       )}
-    </div>
+    </section>
   );
 }
 

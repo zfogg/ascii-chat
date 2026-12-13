@@ -210,10 +210,8 @@ describe("Discovery page", () => {
       const slider = screen.getByRole("slider");
       fireEvent.change(slider, { target: { value: "30" } });
       expect(slider).toHaveValue("30");
-      await userEvent.click(screen.getByRole("button", { name: "Animation" }));
-      expect(
-        screen.getByRole("button", { name: "🟢 Animation" }),
-      ).toBeInTheDocument();
+      await userEvent.click(screen.getByRole("switch", { name: "Animation" }));
+      expect(screen.getByRole("switch", { name: "Animation" })).toHaveAttribute("aria-checked", "true");
       expect(screen.getByText("Matrix Digital Rain")).toBeInTheDocument();
 
       view.unmount();

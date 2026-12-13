@@ -174,7 +174,7 @@ set(CORE_SRCS
     ${CMAKE_SOURCE_DIR}/src/common/session/participant.c
     ${CMAKE_SOURCE_DIR}/src/common/session/host.c
     ${CMAKE_SOURCE_DIR}/src/common/session/keyboard_handler.c
-    ${CMAKE_SOURCE_DIR}/src/common/session/session_log_buffer.c
+    ${CMAKE_SOURCE_DIR}/src/common/session/log_buffer.c
     ${CMAKE_SOURCE_DIR}/src/common/session/server_like.c
     ${CMAKE_SOURCE_DIR}/src/common/session/quic_listeners.c
     # Terminal FD reader/writer
