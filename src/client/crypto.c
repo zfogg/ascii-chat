@@ -64,6 +64,8 @@ asciichat_error_t client_crypto_init(client_connection_t *connection,
 
     // Authenticate discovery before trusting the identity returned by lookup.
     const char *key_spec = GET_OPTION(discovery_service_key);
+    uint8_t acds_server_key[ED25519_PUBLIC_KEY_SIZE];
+    bool acds_server_key_set = false;
     if (!GET_OPTION(discovery_insecure) || key_spec[0]) {
       connection_endpoint_t endpoint = {0};
       asciichat_error_t endpoint_result = connection_endpoint_resolve(
@@ -71,23 +73,25 @@ asciichat_error_t client_crypto_init(client_connection_t *connection,
       if (endpoint_result != ASCIICHAT_OK)
         return SET_ERRNO(ERROR_USAGE, "Invalid --discovery-service URL");
       log_debug("Verifying ACDS server key for %s...", endpoint.host);
-      asciichat_error_t verify_result =
-          discovery_keys_verify(endpoint.host, key_spec[0] ? key_spec : NULL,
-                                acds_config.expected_server_key);
+      asciichat_error_t verify_result = discovery_keys_verify(
+          endpoint.host, key_spec[0] ? key_spec : NULL, acds_server_key);
       if (verify_result != ASCIICHAT_OK) {
         NOTICE(DANGER, "ACDS VERIFICATION FAILED",
                "ACDS key verification failed for %s", endpoint.host);
         return SET_ERRNO(ERROR_CRYPTO_AUTH,
                          "Cannot verify discovery host identity");
       }
-      acds_config.expected_server_key_set = true;
-      acds_config.server_key_reference = key_spec[0] ? key_spec : NULL;
+      acds_server_key_set = true;
       log_debug("ACDS server key verified successfully");
     }
 
     acds_client_t acds_client;
     asciichat_error_t acds_result =
-        acds_client_connect(&acds_client, &acds_config);
+        acds_server_key_set
+            ? acds_client_connect_verified(&acds_client, &acds_config,
+                                           acds_server_key,
+                                           key_spec[0] ? key_spec : NULL)
+            : acds_client_connect(&acds_client, &acds_config);
     if (acds_result != ASCIICHAT_OK) {
       log_error("Failed to connect to ACDS server at %s",
                 acds_config.server_address);
