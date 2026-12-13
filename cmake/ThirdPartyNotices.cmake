@@ -110,8 +110,7 @@ if(TARGET asciichat-rnp)
   fetchcontent_getproperties(json-c SOURCE_DIR _json_c_source)
   set(_rnp_license_sources
       "${_rnp_source}/LICENSE.md" "${_rnp_source}/LICENSE-OCB.md"
-      "${_rnp_source}/src/libsexpp/LICENSE.md"
-      "${_json_c_source}/COPYING")
+      "${_rnp_source}/src/libsexpp/LICENSE.md" "${_json_c_source}/COPYING")
   if(MSVC OR CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
     fetchcontent_getproperties(dirent SOURCE_DIR _dirent_source)
     list(APPEND _rnp_license_sources "${_dirent_source}/LICENSE")
