@@ -61,8 +61,8 @@ function(configure_libsodium_bcrypt_pbkdf)
     include("${CMAKE_SOURCE_DIR}/cmake/utils/CachedChildLibrary.cmake")
     get_target_property(BCRYPT_SODIUM_INCLUDE_DIRS asciichat-libsodium
                         INTERFACE_INCLUDE_DIRECTORIES)
-    if(NOT BCRYPT_SODIUM_INCLUDE_DIRS OR
-       BCRYPT_SODIUM_INCLUDE_DIRS MATCHES "-NOTFOUND$")
+    if(NOT BCRYPT_SODIUM_INCLUDE_DIRS
+       OR BCRYPT_SODIUM_INCLUDE_DIRS MATCHES "-NOTFOUND$")
       message(FATAL_ERROR "The cached bcrypt build needs libsodium headers")
     endif()
     set(BCRYPT_COMPAT_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/include/compat")
@@ -70,8 +70,12 @@ function(configure_libsodium_bcrypt_pbkdf)
     asciichat_cached_child_library(
       libsodium-bcrypt-pbkdf
       "${CMAKE_SOURCE_DIR}/cmake/deps/libsodium-bcrypt-pbkdf"
-      "${DEP_DIR}" BCRYPT_SOURCE_DIR libsodium-bcrypt-pbkdf
-      asciichat-bcrypt-cached libsodium-bcrypt-pbkdf _bcrypt_binary)
+      "${DEP_DIR}"
+      BCRYPT_SOURCE_DIR
+      libsodium-bcrypt-pbkdf
+      asciichat-bcrypt-cached
+      libsodium-bcrypt-pbkdf
+      _bcrypt_binary)
     if(LIBSODIUM_BUILD_TARGET AND TARGET "${LIBSODIUM_BUILD_TARGET}")
       add_dependencies(asciichat-libsodium-bcrypt-pbkdf-build
                        "${LIBSODIUM_BUILD_TARGET}")

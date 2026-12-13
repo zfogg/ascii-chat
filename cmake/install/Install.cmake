@@ -564,10 +564,14 @@ if(_sdk_dependency_targets)
 endif()
 if(TARGET asciichat-sqlite3)
   if(TARGET asciichat-sqlite3-cached)
-    install(FILES "$<TARGET_FILE:asciichat-sqlite3-cached>"
-            DESTINATION bin COMPONENT Runtime)
-    install(FILES "$<TARGET_LINKER_FILE:asciichat-sqlite3-cached>"
-            DESTINATION lib COMPONENT Development)
+    install(
+      FILES "$<TARGET_FILE:asciichat-sqlite3-cached>"
+      DESTINATION bin
+      COMPONENT Runtime)
+    install(
+      FILES "$<TARGET_LINKER_FILE:asciichat-sqlite3-cached>"
+      DESTINATION lib
+      COMPONENT Development)
   else()
     install(
       TARGETS asciichat-sqlite3

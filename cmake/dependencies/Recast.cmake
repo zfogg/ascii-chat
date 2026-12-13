@@ -48,11 +48,12 @@ endif()
 # and must be built with the runner's native compiler and shared libclang.
 set(_asciichat_managed_recast FALSE)
 if(RECAST_NATIVE_BINARY AND DEPENDENCY_CACHE_ROOT)
-  cmake_path(IS_PREFIX DEPENDENCY_CACHE_ROOT "${RECAST_NATIVE_BINARY}" NORMALIZE
-             _asciichat_managed_recast)
+  cmake_path(
+    IS_PREFIX DEPENDENCY_CACHE_ROOT "${RECAST_NATIVE_BINARY}"
+    NORMALIZE _asciichat_managed_recast)
 endif()
-if(NOT RECAST_NATIVE_BINARY OR NOT EXISTS "${RECAST_NATIVE_BINARY}" OR
-   _asciichat_managed_recast)
+if(NOT RECAST_NATIVE_BINARY
+   OR NOT EXISTS "${RECAST_NATIVE_BINARY}" OR _asciichat_managed_recast)
   # Use the same LLVM installation as the main build for the host tool.
   # Do not let PATH select an older clang++ or GCC.
   asciichat_host_toolchain(_recast_host_cc _recast_host_cxx _recast_host_cache)

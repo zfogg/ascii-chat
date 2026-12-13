@@ -83,8 +83,13 @@ function(configure_tomlc17)
     include("${_tomlc17_repo}/cmake/utils/CachedChildLibrary.cmake")
     set(TOMLC17_SANITIZER_COMPILE_FLAGS "${ASCIICHAT_SANITIZER_COMPILE_FLAGS}")
     asciichat_cached_child_library(
-      tomlc17 "${_tomlc17_repo}/cmake/deps/tomlc17" "${DEP_DIR}"
-      TOMLC17_SOURCE_DIR tomlc17 asciichat-tomlc17-cached tomlc17
+      tomlc17
+      "${_tomlc17_repo}/cmake/deps/tomlc17"
+      "${DEP_DIR}"
+      TOMLC17_SOURCE_DIR
+      tomlc17
+      asciichat-tomlc17-cached
+      tomlc17
       _tomlc17_binary)
     target_link_libraries(asciichat-tomlc17 INTERFACE asciichat-tomlc17-cached)
   endif()

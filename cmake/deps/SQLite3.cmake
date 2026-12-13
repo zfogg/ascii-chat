@@ -93,17 +93,37 @@ string(
     /* Initialization failed, clean up cipher tables */]=]
   _sqlite3mc_code "${_sqlite3mc_code}")
 set(_sqlite3mc_use_cached FALSE)
-if(WIN32 AND BUILD_SHARED_LIBS AND NOT BUILD_STATIC_LIBS AND TARGET asciichat-libsodium)
-  get_target_property(SQLITE_SODIUM_INCLUDE_DIRS asciichat-libsodium INTERFACE_INCLUDE_DIRECTORIES)
-  get_target_property(SQLITE_SODIUM_LIBRARIES asciichat-libsodium INTERFACE_LINK_LIBRARIES)
-  if(SQLITE_SODIUM_INCLUDE_DIRS AND SQLITE_SODIUM_LIBRARIES AND
-     IS_ABSOLUTE "${SQLITE_SODIUM_INCLUDE_DIRS}" AND IS_ABSOLUTE "${SQLITE_SODIUM_LIBRARIES}")
+if(
+  WIN32
+  AND
+  BUILD_SHARED_LIBS
+  AND
+  NOT
+  BUILD_STATIC_LIBS
+  AND
+  TARGET
+  asciichat-libsodium)
+  get_target_property(SQLITE_SODIUM_INCLUDE_DIRS asciichat-libsodium
+                      INTERFACE_INCLUDE_DIRECTORIES)
+  get_target_property(SQLITE_SODIUM_LIBRARIES asciichat-libsodium
+                      INTERFACE_LINK_LIBRARIES)
+  if(
+    SQLITE_SODIUM_INCLUDE_DIRS
+    AND
+    SQLITE_SODIUM_LIBRARIES
+    AND
+    IS_ABSOLUTE
+    "${SQLITE_SODIUM_INCLUDE_DIRS}"
+    AND
+    IS_ABSOLUTE
+    "${SQLITE_SODIUM_LIBRARIES}")
     set(_sqlite3mc_use_cached TRUE)
   endif()
 endif()
 string(SHA256 _sqlite3mc_patch_identity "${_sqlite3mc_code}")
 string(SUBSTRING "${_sqlite3mc_patch_identity}" 0 20 _sqlite3mc_patch_identity)
-set(_sqlite3mc_patched_dir "${_sqlite3mc_cache}/patched/${_sqlite3mc_patch_identity}")
+set(_sqlite3mc_patched_dir
+    "${_sqlite3mc_cache}/patched/${_sqlite3mc_patch_identity}")
 file(MAKE_DIRECTORY "${_sqlite3mc_patched_dir}")
 set(_sqlite3mc_c "${_sqlite3mc_patched_dir}/sqlite3mc_amalgamation.c")
 file(CONFIGURE OUTPUT "${_sqlite3mc_c}" CONTENT "@_sqlite3mc_code@" @ONLY)
@@ -117,16 +137,24 @@ if(_sqlite3mc_use_cached)
   file(SHA256 "${SQLITE_CODEC_SOURCE}" SQLITE_CODEC_HASH)
   set(ASCIICHAT_CACHED_LIBRARY_SHARED ON)
   asciichat_cached_child_library(
-    sqlite3mc "${CMAKE_SOURCE_DIR}/cmake/deps/sqlite3mc" "${_sqlite3mc_source}"
-    SQLITE_SOURCE_DIR asciichat-sqlite3mc asciichat-sqlite3-cached
-    asciichat-sqlite3mc _sqlite3mc_child_binary)
+    sqlite3mc
+    "${CMAKE_SOURCE_DIR}/cmake/deps/sqlite3mc"
+    "${_sqlite3mc_source}"
+    SQLITE_SOURCE_DIR
+    asciichat-sqlite3mc
+    asciichat-sqlite3-cached
+    asciichat-sqlite3mc
+    _sqlite3mc_child_binary)
   unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
   if(LIBSODIUM_BUILD_TARGET AND TARGET "${LIBSODIUM_BUILD_TARGET}")
     add_dependencies(asciichat-sqlite3mc-build "${LIBSODIUM_BUILD_TARGET}")
   endif()
   add_library(asciichat-sqlite3 INTERFACE)
   target_link_libraries(asciichat-sqlite3 INTERFACE asciichat-sqlite3-cached)
-  target_include_directories(asciichat-sqlite3 SYSTEM INTERFACE "${_sqlite3mc_source}")
+  target_include_directories(
+    asciichat-sqlite3
+    SYSTEM
+    INTERFACE "${_sqlite3mc_source}")
   set(_asciichat_sqlite3_found TRUE)
   set(_asciichat_sqlite3_link asciichat-sqlite3)
   set(_asciichat_sqlite3_include "${_sqlite3mc_source}")

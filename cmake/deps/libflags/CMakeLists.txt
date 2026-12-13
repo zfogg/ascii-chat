@@ -8,8 +8,12 @@ if(ASCIICHAT_CACHED_LIBRARY_SHARED)
   # libflags is not sanitizer-instrumented in the parent build. Keep its TOML
   # implementation in this child graph rather than linking the application's
   # instrumented archive into an otherwise uninstrumented DLL.
-  add_library(libflags-tomlc17 STATIC "${LIBFLAGS_TOMLC17_SOURCE_DIR}/src/tomlc17.c")
-  set_target_properties(libflags-tomlc17 PROPERTIES POSITION_INDEPENDENT_CODE ON)
+  add_library(
+    libflags-tomlc17
+    STATIC "${LIBFLAGS_TOMLC17_SOURCE_DIR}/src/tomlc17.c")
+  set_target_properties(
+    libflags-tomlc17
+    PROPERTIES POSITION_INDEPENDENT_CODE ON)
   if(WIN32)
     target_compile_definitions(libflags-tomlc17 PRIVATE _CRT_SECURE_NO_WARNINGS)
   endif()
@@ -29,7 +33,9 @@ add_library(asciichat-yyjson INTERFACE)
 if(ASCIICHAT_CACHED_LIBRARY_SHARED)
   target_link_libraries(libplatform INTERFACE "${LIBFLAGS_PLATFORM_LIBRARY}")
   target_link_libraries(cyaml_static INTERFACE "${LIBFLAGS_CYAML_LIBRARY}")
-  target_link_libraries(asciichat-utf8proc INTERFACE "${LIBFLAGS_UTF8PROC_LIBRARY}")
+  target_link_libraries(
+    asciichat-utf8proc
+    INTERFACE "${LIBFLAGS_UTF8PROC_LIBRARY}")
   target_link_libraries(asciichat-pcre2 INTERFACE "${LIBFLAGS_PCRE2_LIBRARY}")
   target_link_libraries(asciichat-yyjson INTERFACE "${LIBFLAGS_YYJSON_LIBRARY}")
 endif()
@@ -48,13 +54,15 @@ if(EMSCRIPTEN)
 endif()
 set_target_properties(
   libflags
-  PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib"
-             RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
-             LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
+  PROPERTIES
+    ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib" RUNTIME_OUTPUT_DIRECTORY
+    "${CMAKE_BINARY_DIR}/bin" LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib"
+)
 foreach(_config DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
   set_target_properties(
     libflags
-    PROPERTIES "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
-               "RUNTIME_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/bin"
-               "LIBRARY_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib")
+    PROPERTIES
+      "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
+      "RUNTIME_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/bin"
+      "LIBRARY_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib")
 endforeach()
