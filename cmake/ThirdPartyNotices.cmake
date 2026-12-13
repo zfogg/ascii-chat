@@ -105,14 +105,16 @@ ascii_chat_add_third_party(
 if(TARGET asciichat-rnp)
   # RNP is the direct dependency. Keep its bundled providers' copyright
   # and license terms together with RNP's license when redistributing them.
-  set(_rnp_source "${DEPENDENCY_CACHE_SRC_DIR}/rnp")
+  include(FetchContent)
+  fetchcontent_getproperties(rnp SOURCE_DIR _rnp_source)
+  fetchcontent_getproperties(json-c SOURCE_DIR _json_c_source)
   set(_rnp_license_sources
       "${_rnp_source}/LICENSE.md" "${_rnp_source}/LICENSE-OCB.md"
       "${_rnp_source}/src/libsexpp/LICENSE.md"
-      "${DEPENDENCY_CACHE_SRC_DIR}/json-c/COPYING")
+      "${_json_c_source}/COPYING")
   if(MSVC OR CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
-    list(APPEND _rnp_license_sources
-         "${DEPENDENCY_CACHE_SRC_DIR}/dirent/LICENSE")
+    fetchcontent_getproperties(dirent SOURCE_DIR _dirent_source)
+    list(APPEND _rnp_license_sources "${_dirent_source}/LICENSE")
   endif()
   set_property(
     DIRECTORY
