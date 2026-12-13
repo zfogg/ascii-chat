@@ -850,7 +850,7 @@ jobs:
             -name 'libctoon.so' -o -name 'libctoon.so.*' \
           \) -printf '%h\n' | sort -u | paste -sd: -)
           test -n "$library_dirs"
-          export LD_LIBRARY_PATH="$library_dirs:${LD_LIBRARY_PATH:-}"
+          export LD_LIBRARY_PATH="$PWD/build-memory-asan/lib:$library_dirs:${LD_LIBRARY_PATH:-}"
           bash .github/scripts/check-memory.sh "${{ matrix.detector }}" \
             "$PWD/build-memory-${{ matrix.detector }}/bin/ascii-chat" "$PWD/memory-logs"
 
@@ -864,12 +864,12 @@ jobs:
             -name 'libctoon.so' -o -name 'libctoon.so.*' \
           \) -printf '%h\n' | sort -u | paste -sd: -)
           test -n "$library_dirs"
-          export LD_LIBRARY_PATH="$PWD/.valgrind-portaudio/lib:$library_dirs:${LD_LIBRARY_PATH:-}"
+          export LD_LIBRARY_PATH="$PWD/.valgrind-portaudio/lib:$PWD/build-memory-valgrind/lib:$library_dirs:${LD_LIBRARY_PATH:-}"
           mkdir -p memory-logs
-          ldd "$PWD/build-memory-valgrind/bin/ascii-chat" > memory-logs/libraries.txt
+          ldd -r "$PWD/build-memory-valgrind/bin/ascii-chat" > memory-logs/libraries.txt 2>&1
           cat memory-logs/libraries.txt
-          if grep -q 'not found' memory-logs/libraries.txt; then
-            echo 'A required runtime library could not be resolved' >&2
+          if grep -Eq 'not found|undefined symbol:' memory-logs/libraries.txt; then
+            echo 'A required runtime library or symbol could not be resolved' >&2
             exit 1
           fi
           bash .github/scripts/check-memory.sh valgrind --self-test "$PWD/memory-logs/detector"

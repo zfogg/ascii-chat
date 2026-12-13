@@ -270,9 +270,18 @@ endfunction()
 asciichat_build_aec3()
 if(NOT TARGET asciichat-webrtc-aec3)
   add_library(asciichat-webrtc-aec3 INTERFACE)
-  target_link_libraries(
-    asciichat-webrtc-aec3
-    INTERFACE AudioProcess aec3 api base asciichat-abseil)
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    # These archives reference one another. Rescan the group until all
+    # symbols resolve, including when the consumer is a shared library.
+    target_link_libraries(
+      asciichat-webrtc-aec3
+      INTERFACE
+        "$<LINK_GROUP:RESCAN,AudioProcess,aec3,api,base>" asciichat-abseil)
+  else()
+    target_link_libraries(
+      asciichat-webrtc-aec3
+      INTERFACE AudioProcess aec3 api base asciichat-abseil)
+  endif()
   target_include_directories(
     asciichat-webrtc-aec3
     INTERFACE
