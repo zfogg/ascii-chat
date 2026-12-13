@@ -59,7 +59,7 @@ function(configure_libuv)
     set(LIBUV_BUILD_TESTS OFF CACHE BOOL "" FORCE)
     set(LIBUV_BUILD_BENCH OFF CACHE BOOL "" FORCE)
     set(LIBUV_BUILD_SHARED OFF CACHE BOOL "" FORCE)
-    asciichat_fetchcontent_declare(
+    dependency_cache_declare(
       asciichat_libuv
       BINARY_DIR
       "${ASCIICHAT_DEPS_CACHE_DIR}/build/libuv-ios"
