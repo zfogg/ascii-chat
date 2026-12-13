@@ -1261,6 +1261,7 @@ struct ContentView: View {
     @State private var sessionModel = IOSSessionModel()
     @Environment(\.scenePhase) private var scenePhase
     @State private var selectedMode: IOSMode = .mirror
+    @State private var discoveryCode = UserDefaults.standard.string(forKey: "ascii-chat.ios.discovery-code") ?? ""
     @State private var launchMessage = ""
     @State private var didStart = false
     @State private var sessionStarted = false
@@ -1328,6 +1329,13 @@ struct ContentView: View {
     }
 
     private func startSelectedSession() {
+        if selectedMode == .discovery {
+            guard sessionModel.beginDiscoveryJoin(code: discoveryCode) else {
+                launchMessage = sessionModel.message
+                return
+            }
+            UserDefaults.standard.set(discoveryCode.trimmingCharacters(in: .whitespacesAndNewlines), forKey: "ascii-chat.ios.discovery-code")
+        }
         if ProcessInfo.processInfo.arguments.contains("--auto-start-mirror") {
             // Automated simulator runs use the synthetic mirror and must not
             // inherit a previously persisted device audio setting. Preserve
@@ -1397,7 +1405,8 @@ struct ContentView: View {
             .map { String($0.dropFirst("--ios-session=".count)) }
         let sessionString = launchSession ?? (UserDefaults.standard.data(forKey: "ascii-chat.ios.options.patch")
             .flatMap { try? JSONSerialization.jsonObject(with: $0) } as? [String: Any])?["session_string"] as? String ?? ""
-        sessionString.withCString { asciichat_ios_set_session_string($0) }
+        let nativeSessionString = selectedMode == .discovery && !discoveryCode.isEmpty ? discoveryCode : sessionString
+        nativeSessionString.withCString { asciichat_ios_set_session_string($0) }
         NotificationCenter.default.post(name: .iosSessionStarted, object: nil)
         launchMessage = "Starting \(selectedMode.title.lowercased())…"
         didStart = true
@@ -1414,6 +1423,14 @@ struct ContentView: View {
                 // visible or when the next mode is launched.
                 ios_render_bridge_reset()
                 sessionModel.finish(result: Int32(result))
+                if selectedMode == .discovery {
+                    if result == 0 {
+                        sessionModel.discoveryJoinSucceeded()
+                    } else {
+                        let error = asciichat_ios_last_error().map(String.init(cString:)) ?? "Discovery join failed."
+                        sessionModel.discoveryJoinFailed(error)
+                    }
+                }
                 if !sessionEndPublished {
                     sessionEndPublished = true
                     NotificationCenter.default.post(name: .iosSessionEnded, object: nil)
@@ -1540,6 +1557,25 @@ struct ContentView: View {
             }
             .accessibilityLabel("Session mode")
             .accessibilityHint("Choose mirror, client, or discovery mode")
+            if selectedMode == .discovery {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("ACDS discovery code")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(IOSTheme.muted)
+                    TextField("Enter code", text: $discoveryCode)
+                        .textInputAutocapitalization(.characters)
+                        .autocorrectionDisabled()
+                        .textFieldStyle(.roundedBorder)
+                        .onChange(of: discoveryCode) { _, value in
+                            UserDefaults.standard.set(value, forKey: "ascii-chat.ios.discovery-code")
+                        }
+                    if case .failed = sessionModel.discoveryJoin {
+                        Button("Retry joining") { startSelectedSession() }
+                            .buttonStyle(.borderedProminent)
+                    }
+                }
+                .padding(.top, 12)
+            }
             if !audioDevices.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Microphone")
