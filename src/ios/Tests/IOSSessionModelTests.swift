@@ -135,4 +135,34 @@ final class IOSSessionModelTests: XCTestCase {
         }
         XCTAssertEqual(received, [.idle, .starting, .running, .stopping, .finished(0)])
     }
+
+    func testDiscoveryJoinSuccess() {
+        let model = IOSSessionModel()
+        XCTAssertTrue(model.beginDiscoveryJoin(code: "ABCD-1234"))
+        model.discoveryJoinSucceeded()
+        XCTAssertEqual(model.discoveryJoin, .joined)
+        XCTAssertEqual(model.status, .running)
+    }
+
+    func testDiscoveryJoinRejectsEmptyCode() {
+        let model = IOSSessionModel()
+        XCTAssertFalse(model.beginDiscoveryJoin(code: "  "))
+        XCTAssertEqual(model.discoveryJoin, .failed("Enter a discovery code."))
+    }
+
+    func testDiscoveryJoinCancellationIsSafe() {
+        let model = IOSSessionModel()
+        XCTAssertTrue(model.beginDiscoveryJoin(code: "ABCD-1234"))
+        model.cancelDiscoveryJoin()
+        model.cancelDiscoveryJoin()
+        XCTAssertEqual(model.discoveryJoin, .cancelled)
+    }
+
+    func testDiscoveryJoinRetryReusesCode() {
+        let model = IOSSessionModel()
+        XCTAssertTrue(model.beginDiscoveryJoin(code: "ABCD-1234"))
+        model.discoveryJoinFailed("The code expired.")
+        model.retryDiscoveryJoin()
+        XCTAssertEqual(model.discoveryJoin, .joining("ABCD-1234"))
+    }
 }
