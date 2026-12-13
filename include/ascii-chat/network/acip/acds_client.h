@@ -167,6 +167,10 @@ typedef struct {
   // shutdown signal)
   parallel_connect_should_exit_fn should_exit_callback;
   void *callback_data;
+  uint8_t expected_server_key[ED25519_PUBLIC_KEY_SIZE]; ///< Trusted ACDS key
+  bool expected_server_key_set; ///< Require the ACDS identity to match
+  const char *
+      server_key_reference; ///< Optional key reference, borrowed during connect
 } acds_client_config_t;
 
 /**
