@@ -292,6 +292,12 @@ function(
         "${_binary}/lib/${CMAKE_SHARED_LIBRARY_PREFIX}${_gotel_extra}${CMAKE_SHARED_LIBRARY_SUFFIX}")
     endforeach()
   endif()
+  if(name STREQUAL "gotel" AND UNIX AND NOT ASCIICHAT_CACHED_LIBRARY_SHARED)
+    foreach(_gotel_extra otlp_c sequel gotel_cxx nghttp2)
+      list(APPEND _byproducts
+        "${_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${_gotel_extra}${CMAKE_STATIC_LIBRARY_SUFFIX}")
+    endforeach()
+  endif()
   set(_init "${_cache}/initial.cmake")
   file(MAKE_DIRECTORY "${_cache}")
   if(EXISTS "${_init}")
