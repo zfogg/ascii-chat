@@ -97,7 +97,7 @@ test("native host applies live browser settings and isolates two viewers", async
     });
     await expect(
       page
-        .getByRole("status")
+        .getByRole("status", { includeHidden: true })
         .filter({ hasText: "Rendering settings applied" }),
     ).toBeVisible({ timeout: 15000 });
     await expect.poll(() => frame(page)).toContain("\x1b[38;2;");
@@ -172,7 +172,7 @@ test("native host applies live browser settings and isolates two viewers", async
     }
     for (const mode of [1, 2, 0]) {
       await page
-        .getByLabel("Render Mode", { exact: true })
+        .getByLabel("Color placement", { exact: true })
         .selectOption(String(mode));
       await expect
         .poll(async () => (await effective(page)).render_mode)
@@ -213,8 +213,10 @@ test("native host applies live browser settings and isolates two viewers", async
     await expect
       .poll(async () => (await frame(second)).split("\n").length)
       .toBe(12);
+    await page.getByRole("button", { name: "Done", exact: true }).click();
     await page.locator("canvas.ascii-canvas").focus();
     await page.keyboard.press("c");
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
     await expect(colors(page)).toHaveValue("none");
     await expect.poll(() => frame(page)).not.toContain("\x1b[38;2;");
     const canvas = page.locator("canvas.ascii-canvas");
@@ -229,6 +231,7 @@ test("native host applies live browser settings and isolates two viewers", async
     await page.screenshot({
       path: "artifacts/runtime-settings-native-browser.png",
     });
+    await page.getByRole("button", { name: "Done", exact: true }).click();
     await page.getByRole("button", { name: "Disconnect", exact: true }).click();
     await page.getByRole("button", { name: "Connect", exact: true }).click();
     await expect(page.locator(".status")).toContainText("Connected", {
@@ -240,6 +243,7 @@ test("native host applies live browser settings and isolates two viewers", async
     await expect(page.locator(".status")).toContainText("Connected", {
       timeout: 30000,
     });
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
     await expect(colors(page)).toHaveValue("auto");
     await expect(page.getByLabel("Width", { exact: true })).toHaveValue("0");
     await expect(page.getByLabel("Height", { exact: true })).toHaveValue("0");

@@ -730,7 +730,7 @@
               "note": "Starts splash thread, hooks into log buffer"
             },
             {
-              "path": "lib/session/session_log_buffer.c",
+              "path": "src/common/session/log_buffer.c",
               "fn": "session_log_buffer_append()",
               "line": 1,
               "note": "Called from logging.c for every log line"

@@ -1,6 +1,6 @@
 import { useCanvasCapture } from "ascii-chat/video";
 import { RefObject, useCallback, useEffect, useRef, useState } from "react";
-import type { AsciiRendererHandle, BinarySettingsConfig } from "../components";
+import type { AsciiChatSettingsState, AsciiRendererHandle } from "../components";
 import { useAutoGridSize } from "./useAutoGridSize";
 import { useRenderSettings } from "./useRenderSettings";
 import { useUrlState } from "./useUrlState";
@@ -49,9 +49,9 @@ export interface UseClientLikeReturn {
   wasmError: string;
   showSettings: boolean;
   setShowSettings: (show: boolean) => void;
-  settings: BinarySettingsConfig;
-  setSettings: (settings: BinarySettingsConfig) => void;
-  receiveSettings: (settings: BinarySettingsConfig) => void;
+  settings: AsciiChatSettingsState;
+  setSettings: (settings: AsciiChatSettingsState) => void;
+  receiveSettings: (settings: AsciiChatSettingsState) => void;
 
   // Hooks
   captureFrame: (drawVideo?: boolean) => {

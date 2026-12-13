@@ -266,7 +266,7 @@ lib/platform/stubs/
 ├── audio.h            # Type definitions for audio_batch_info_t, audio_frame_t
 ├── actions.c          # action_list_webcams, action_create_manpage, etc. — no-ops
 ├── manpage.c          # get_manpage_template/content return empty (no man pages)
-└── session_log_buffer.h  # Empty header (session log buffering handled by UI layer)
+└── log_buffer.h  # Empty header (session log buffering handled by UI layer)
 ```
 
 **What stays in `wasm/stubs/` (WASM-only)**:

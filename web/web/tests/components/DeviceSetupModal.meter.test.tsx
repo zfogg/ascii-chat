@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { DeviceSetupModal } from "../../src/components/DeviceSetupModal";
+import { AsciiChatDeviceSetupModal } from "../../src/components/AsciiChatDeviceSetupModal";
 
 vi.mock("../../src/hooks/useVideoEncodings", () => ({
   useVideoEncodings: () => ({
@@ -141,7 +141,8 @@ afterEach(() => {
 
 describe("Device setup microphone levels", () => {
   it("meters quiet input automatically and keeps the displayed and accessible levels in sync", async () => {
-    render(<DeviceSetupModal open onClose={vi.fn()} />);
+    render(<AsciiChatDeviceSetupModal open onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Test microphone" }));
     await screen.findByRole("button", { name: "Stop test" });
     const meter = screen.getByRole("meter", { name: "Microphone input level" });
     const readNextLevel = () => {
@@ -175,6 +176,7 @@ describe("Device setup microphone levels", () => {
     expect(meter).toHaveAttribute("aria-valuenow", "0");
     expect(meter.firstChild).toHaveStyle({ width: "0%" });
     fireEvent.click(screen.getByRole("button", { name: "Test microphone" }));
+    await screen.findByRole("button", { name: "Stop test" });
     readNextLevel();
     expect(Number(meter.getAttribute("aria-valuenow"))).toBeGreaterThan(
       quietLevel,
@@ -184,7 +186,7 @@ describe("Device setup microphone levels", () => {
   it("allows a click to resume metering when browser autoplay initially suspends the context", async () => {
     initialAudioState = "suspended";
     resume.mockImplementationOnce(() => new Promise(() => {}));
-    render(<DeviceSetupModal open onClose={vi.fn()} />);
+    render(<AsciiChatDeviceSetupModal open onClose={vi.fn()} />);
     const start = await screen.findByRole("button", {
       name: "Test microphone",
     });

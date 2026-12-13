@@ -257,3 +257,99 @@ the corresponding response helper and can be passed directly to route APIs.
 
 All helpers set `Content-Type: application/wasm`, `Content-Length`, immutable
 caching, and `Cross-Origin-Resource-Policy: cross-origin`.
+
+## Settings and crypto dialogs
+
+`AsciiChatProvider` shares native `AsciiChatOptions`, crypto settings, and device preferences between React consumers. The dialogs read and update that context when their controlled props are omitted. The provider holds state in memory; applications choose how and when to persist keys and device preferences.
+
+```tsx
+import type { CanvasRenderer } from "ascii-chat";
+import {
+  AsciiChatProvider,
+  AsciiChatSettingsModal,
+  useAsciiChatContext,
+} from "ascii-chat/react";
+import "ascii-chat/modals.css";
+
+function Settings(
+  { renderer, open, close }: {
+    renderer: CanvasRenderer;
+    open: boolean;
+    close: () => void;
+  },
+) {
+  const { setOptions } = useAsciiChatContext();
+  return (
+    <AsciiChatSettingsModal
+      open={open}
+      onClose={close}
+      mode={2}
+      onChange={(_next, patch) =>
+        setOptions(renderer.options.patch(patch).values)}
+    />
+  );
+}
+
+// Wrap the application that owns the renderer:
+// <AsciiChatProvider initialOptions={renderer.options.read().values}><Settings ... /></AsciiChatProvider>
+```
+
+In a Vite application, React consumers can import the ready-made dialogs from `ascii-chat/react` and their styles from `ascii-chat/modals.css`. The settings dialog can also be controlled directly: `onChange` receives the updated native options and a patch of only the edited fields. Apply the patch to any libasciichat WASM module with `Options.patch`, `RuntimeOptionsStore.applyPatch`, or `CanvasRenderer.configure`. `AsciiChatOptions` is exported from `ascii-chat`, `ascii-chat/options`, `ascii-chat/wasm`, `ascii-chat/network`, and `ascii-chat/react`; option names and numeric enum values match the native registry. Its default theme is green; use `theme="light"` or `theme="dark"` for yellow accents, or override the `--ascii-chat-*` CSS variables on the dialog.
+
+```tsx
+import type { CanvasRenderer } from "ascii-chat";
+import {
+  configureCryptoWasm,
+  DEFAULT_CRYPTO_SETTINGS,
+} from "ascii-chat/crypto";
+import cryptoModuleUrl from "ascii-chat/crypto.js?url";
+import cryptoWasmUrl from "ascii-chat/crypto.wasm?url";
+import {
+  AsciiChatCryptoModal,
+  type AsciiChatOptions,
+  AsciiChatSettingsModal,
+} from "ascii-chat/react";
+import { useState } from "react";
+import "ascii-chat/modals.css";
+
+configureCryptoWasm({
+  moduleUrl: new URL(cryptoModuleUrl, location.href).href,
+  wasmUrl: new URL(cryptoWasmUrl, location.href).href,
+});
+
+function Controls({ renderer }: { renderer: CanvasRenderer }) {
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [cryptoOpen, setCryptoOpen] = useState(false);
+  const [settings, setSettings] = useState<AsciiChatOptions>(
+    () => renderer.options.read().values,
+  );
+  const [crypto, setCrypto] = useState(DEFAULT_CRYPTO_SETTINGS);
+  return (
+    <>
+      <button onClick={() => setSettingsOpen(true)}>Settings</button>
+      <button onClick={() => setCryptoOpen(true)}>Crypto</button>
+      <AsciiChatSettingsModal
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        config={settings}
+        onChange={(_next, patch) => {
+          setSettings(renderer.options.patch(patch).values);
+        }}
+        mode={2}
+        theme="light"
+      />
+      <AsciiChatCryptoModal
+        open={cryptoOpen}
+        onClose={() => setCryptoOpen(false)}
+        settings={crypto}
+        onSave={(next) => {
+          setCrypto(next);
+          setCryptoOpen(false);
+        }}
+      />
+    </>
+  );
+}
+```
+
+The [simple example](examples/simple/) applies settings to its renderer; the [crypto example](examples/crypto/) inspects a verification key selected in the crypto dialog.

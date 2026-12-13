@@ -214,7 +214,7 @@ asciichat_error_t packet_send_via_transportv(acip_transport_t *transport,
                           options.traffic_class == ACIP_TRAFFIC_AUDIO) ||
                          (transport->prefer_visual_datagrams &&
                           options.traffic_class == ACIP_TRAFFIC_VISUAL &&
-                          (!encoded || client_id == 0));
+                          len <= 64 * 1024 && (!encoded || client_id == 0));
   if (prefer_datagram) {
     acip_transport_capabilities_t caps;
     asciichat_error_t result =

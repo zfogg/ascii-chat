@@ -1025,9 +1025,9 @@ for (const mode of ["client", "discovery"]) {
         .poll(() => leftColorBalance(observer), { timeout: 20000 })
         .toBeGreaterThan(500);
       await page.getByRole("button", { name: "Settings", exact: true }).click();
-      const horizontal = page.getByRole("button", { name: /Flip Horizontal/ });
+      const horizontal = page.getByRole("switch", { name: "Flip horizontally" });
       await horizontal.click();
-      await expect(horizontal).toHaveAttribute("aria-pressed", "true");
+      await expect(horizontal).toHaveAttribute("aria-checked", "true");
       await expect
         .poll(() => leftColorBalance(observer), { timeout: 20000 })
         .toBeLessThan(-500);
@@ -1035,8 +1035,8 @@ for (const mode of ["client", "discovery"]) {
         .poll(() => leftColorBalance(page), { timeout: 20000 })
         .toBeLessThan(-500);
       await horizontal.click();
-      await expect(horizontal).toHaveAttribute("aria-pressed", "false");
-      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await expect(horizontal).toHaveAttribute("aria-checked", "false");
+      await page.getByRole("button", { name: "Done", exact: true }).click();
       await expect
         .poll(() => leftColorBalance(observer), { timeout: 20000 })
         .toBeGreaterThan(500);

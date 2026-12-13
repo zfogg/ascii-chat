@@ -1,5 +1,6 @@
 import { Heading } from "@ascii-chat/shared/components";
 import { CodeBlock } from "@ascii-chat/shared/components";
+import { paletteTypes } from "ascii-chat/options";
 import { ColorFilter } from "ascii-chat/wasm";
 import type { DemoOption } from "../../demo";
 import { MirrorDemoWidget } from "../../demo";
@@ -9,16 +10,16 @@ const MATRIX_OPTIONS: DemoOption[] = [
     id: "on",
     label: "Matrix Rain",
     description: "--matrix",
-    settings: { matrixRain: true, palette: "standard" },
+    settings: { matrix_rain: true, palette_type: paletteTypes.standard },
   },
   {
     id: "rainbow",
     label: "Matrix Rainbow",
     description: "--matrix --color-filter rainbow",
     settings: {
-      matrixRain: true,
-      palette: "standard",
-      colorFilter: ColorFilter.Rainbow,
+      matrix_rain: true,
+      palette_type: paletteTypes.standard,
+      color_filter: ColorFilter.Rainbow,
     },
   },
 ];
@@ -94,10 +95,7 @@ export default function AnimationsEffectsSection() {
           {"# Default intensity: 7\nascii-chat mirror --zalgo\n\n# Light scratches or maximum chaos\nascii-chat mirror --test-pattern --zalgo 1\nascii-chat mirror --zalgo 10\n\n# Via environment\nexport ASCII_CHAT_ZALGO=7"}
         </CodeBlock>
         <div className="mt-6">
-          <MirrorDemoWidget
-            demoOptions={ZALGO_OPTIONS}
-            defaultOptionIndex={6}
-          />
+          <MirrorDemoWidget demoOptions={ZALGO_OPTIONS} defaultOptionIndex={6} />
         </div>
       </div>
       <div className="docs-subsection-spacing mt-10">

@@ -1,0 +1,3 @@
+@import "@ascii-chat/shared/components/modal/AsciiChatModal.css";
+@import "./settings/AsciiChatSettingsModal.css";
+@import "./crypto/AsciiChatCryptoModal.css";

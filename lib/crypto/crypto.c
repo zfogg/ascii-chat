@@ -512,7 +512,7 @@ crypto_encrypt_aad(crypto_context_t *ctx, const uint8_t *plaintext,
   }
 
   if (plaintext_len == 0 || plaintext_len > CRYPTO_MAX_PLAINTEXT_SIZE) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid plaintext length: %zu (max: %d)",
+    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid plaintext length: %zu (max: %zu)",
               plaintext_len, CRYPTO_MAX_PLAINTEXT_SIZE);
     return CRYPTO_ERROR_INVALID_PARAMS;
   }
@@ -854,7 +854,7 @@ crypto_create_encrypted_packet(crypto_context_t *ctx, const uint8_t *data,
 
   // Validate data_len to prevent integer overflow in size calculations.
   if (data_len > CRYPTO_MAX_PLAINTEXT_SIZE) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "data_len %zu exceeds max %d", data_len,
+    SET_ERRNO(ERROR_INVALID_PARAM, "data_len %zu exceeds max %zu", data_len,
               CRYPTO_MAX_PLAINTEXT_SIZE);
     return CRYPTO_ERROR_INVALID_PARAMS;
   }

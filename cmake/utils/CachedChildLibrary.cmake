@@ -150,16 +150,8 @@ function(
       set(_value "${${_variable}}")
       # Preserve executable names such as llvm-ranlib and clang++ when they
       # are symlinks to a binary whose behavior depends on its invocation name.
-      if(
-        _variable
-        MATCHES
-        "^(CMAKE_TOOLCHAIN_FILE|CMAKE_MAKE_PROGRAM)$"
-        AND
-        IS_ABSOLUTE
-        "${_value}"
-        AND
-        EXISTS
-        "${_value}")
+      if(_variable MATCHES "^(CMAKE_TOOLCHAIN_FILE|CMAKE_MAKE_PROGRAM)$"
+         AND IS_ABSOLUTE "${_value}" AND EXISTS "${_value}")
         file(REAL_PATH "${_value}" _value)
       endif()
       string(APPEND _cache_text

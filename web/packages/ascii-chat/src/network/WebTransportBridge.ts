@@ -25,7 +25,7 @@ export type WebTransportPacket = {
   packet: Uint8Array;
 };
 
-const BUDGET = 8 * 1024 * 1024;
+const BUDGET = 20 * 1024 * 1024;
 const CONTROL_RESERVE = 512 * 1024;
 const AUDIO_RESERVE = 512 * 1024;
 const HEADER = 28;
@@ -134,7 +134,7 @@ export class WebTransportBridge {
     }
     if (
       packet.length < 22
-      || packet.length > 1024 * 1024 + 62
+      || packet.length > 16 * 1024 * 1024 + 1024 + 22
       || !Number.isFinite(deadlineMs)
       || deadlineMs < 0
     ) {

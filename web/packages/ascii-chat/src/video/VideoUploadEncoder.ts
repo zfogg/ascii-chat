@@ -1,4 +1,5 @@
 import { VideoFrameClock } from "../video/videoFrameClock.js";
+import { videoCodecString } from "./limits.js";
 import { type UploadFeedback, UploadQuality } from "./UploadQuality.js";
 import { videoUploadDimensions, type VideoUploadTarget } from "./VideoUploadTarget.js";
 /** Browser HEVC/AVC upload encoder. Produces self-contained Annex B access units. */
@@ -86,7 +87,7 @@ export class VideoUploadEncoder {
   ): AnnexBConfig {
     // HEVC Main / AVC constrained baseline, 8-bit 4:2:0. Probe the exact configuration used to encode.
     return {
-      codec: codec === "hevc" ? "hev1.1.6.L120.B0" : "avc1.42E01F",
+      codec: videoCodecString(codec, width, height),
       width,
       height,
       framerate: fps,

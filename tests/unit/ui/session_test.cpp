@@ -1,6 +1,6 @@
 #include <ascii-chat/common.h>
 #include <ascii-chat/options/rcu.h>
-#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/session/log_buffer.h>
 #include <ascii-chat/tui/session.h>
 #include <ascii-chat/tui/terminal_screen.h>
 #include <catch2/catch_approx.hpp>
@@ -178,6 +178,33 @@ TEST_CASE("session_ui/log_history_returns_latest_entries_after_wrap",
   REQUIRE((entries[0].sequence + 1) == (entries[1].sequence));
   session_log_buffer_clear(logs);
   REQUIRE((session_log_buffer_get_recent(logs, entries, 2)) == (0));
+  session_log_buffer_destroy(logs);
+}
+
+TEST_CASE("session_ui/log_snapshot_reuses_storage_and_is_stable_during_append",
+          "[session_ui] [unit]") {
+  session_log_buffer_t *logs = session_log_buffer_create();
+  REQUIRE(logs != nullptr);
+  session_log_buffer_append(logs, "first");
+  session_log_entry_t *entries = nullptr;
+  size_t count = 0;
+  REQUIRE(session_log_buffer_snapshot_acquire(logs, &entries, &count));
+  REQUIRE(count == 1);
+  session_log_entry_t *first_snapshot = entries;
+  session_log_buffer_append(logs, "second");
+  REQUIRE(std::strcmp(entries[0].message, "first") == 0);
+  session_log_buffer_snapshot_release(logs);
+
+  REQUIRE(session_log_buffer_snapshot_acquire(logs, &entries, &count));
+  REQUIRE(entries == first_snapshot);
+  REQUIRE(count == 2);
+  REQUIRE(std::strcmp(entries[1].message, "second") == 0);
+  session_log_buffer_snapshot_release(logs);
+  session_log_buffer_clear(logs);
+  REQUIRE(session_log_buffer_snapshot_acquire(logs, &entries, &count));
+  REQUIRE(entries == first_snapshot);
+  REQUIRE(count == 0);
+  session_log_buffer_snapshot_release(logs);
   session_log_buffer_destroy(logs);
 }
 

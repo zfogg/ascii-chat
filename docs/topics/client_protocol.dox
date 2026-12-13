@@ -188,8 +188,27 @@
  * hardware decoders. It uses black padding when the scale limit would
  * otherwise change the picture's proportions.
  *
+ * Wire video limits are representation-specific. Raw video is bounded to
+ * 2048 × 1080: an RGBA image occupies at most 8,847,360 bytes. The standard
+ * upload path sends RGB24 (6,635,520 pixel bytes plus its header); raw RGBA
+ * payloads use four bytes per pixel. H.264 and HEVC accept up to 7680 × 4320 dimensions; individual
+ * ACIP payloads are bounded to 16 MiB and 12 MiB respectively, including
+ * their video headers. These are safety ceilings, not compression guarantees:
+ * content, encoder settings, and keyframes change access-unit sizes.
+ * For scale, four 7680 × 4320 FFmpeg `testsrc2` frames at 30 fps, CRF 23,
+ * and the ultrafast preset averaged 1,041,604 bytes with H.264 and 510,305
+ * bytes with HEVC. This synthetic sample is not a worst-case size bound.
+ * Encrypted ACIP plaintext is capped at 20 MiB including the record header,
+ * providing room above the largest supported encoded frame. Visual frames
+ * larger than 64 KiB use reliable transport instead of QUIC datagrams.
+ * Rendered ASCII payloads are limited to 16 MiB on the wire and 256 MiB after
+ * decompression; individual output surfaces may have smaller presentation
+ * limits. Non-media packet payloads retain their 5 MiB ceiling.
+ *
  * The standalone server checks decoded dimensions and reserves storage before
  * converting a picture to RGB. Each incoming frame buffer starts at 2 MiB and
- * grows on demand up to 32 MiB. This accommodates 3840 × 2160 RGB24 frames
- * under the shared media memory budget.
+ * grows on demand up to an 8K UHD RGBA frame plus its dimensions. Image
+ * validation accepts up to 7680 × 4320 pixels. This is an allocation bound,
+ * not a guarantee that a frame of that size fits every transport: ACIP packet
+ * and outbound queue limits can require a smaller upload.
  */

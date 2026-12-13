@@ -7,14 +7,17 @@ This React example captures a webcam, a local video file, or the screen with
 codec sends frames through an Annex B encoder and decoder before rendering
 the decoded pixels.
 
+Build and pack the current ascii-chat package, then install that tarball before
+starting this example. The published 0.2.2 release does not include the modal
+exports used here.
+
 ```sh
 npm install
+npm install --no-save /path/to/ascii-chat-package.tgz
 npm run dev
 ```
 
-Use Chromium and grant the requested capture permission. To test a local
-package, use `npm install --no-save /path/to/ascii-chat-0.2.2.tgz` before
-starting the development server.
+Use Chromium and grant the requested capture permission.
 
 ```sh
 npx playwright install chromium
