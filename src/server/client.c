@@ -435,10 +435,13 @@ server_client_initialize_transport_sync(client_info_t *client,
     return SET_ERRNO(ERROR_THREAD, "Failed to initialize client send mutex");
   }
   initialize_default_render_capabilities(client);
-  if (g_audio_mixer && client->incoming_audio_buffer &&
-      mixer_add_source(g_audio_mixer, new_client_id,
-                       client->incoming_audio_buffer) < 0)
-    log_warn("Failed to add client %s to audio mixer", new_client_id);
+  if (g_audio_mixer && client->incoming_audio_buffer) {
+    if (mixer_add_source(g_audio_mixer, new_client_id,
+                         client->incoming_audio_buffer) < 0)
+      log_warn("Failed to add client %s to audio mixer", new_client_id);
+    else
+      mixer_set_source_active(g_audio_mixer, new_client_id, false);
+  }
   return ASCIICHAT_OK;
 }
 

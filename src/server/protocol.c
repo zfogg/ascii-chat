@@ -137,6 +137,7 @@
 #include "session/h265/server.h"
 #include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/audio/audio.h>
+#include <ascii-chat/audio/mixer.h>
 #include <ascii-chat/audio/opus.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/buffer_sizes.h>
@@ -561,6 +562,8 @@ void handle_stream_start_packet(client_info_t *client, const void *data,
   }
   if (stream_type & STREAM_TYPE_AUDIO) {
     atomic_store_bool(&client->is_sending_audio, true);
+    if (g_audio_mixer)
+      mixer_set_source_active(g_audio_mixer, client->client_id, true);
 
     // Create Opus decoder for this client if not already created
     if (!client->opus_decoder) {
