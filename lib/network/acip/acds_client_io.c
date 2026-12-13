@@ -42,7 +42,9 @@
 #include <string.h>
 #include <time.h>
 
-static asciichat_error_t acds_client_handshake(acds_client_t *client) {
+static asciichat_error_t acds_client_handshake(acds_client_t *client,
+                                               const uint8_t *expected_key,
+                                               const char *key_reference) {
   client->handshake_ctx = network_connection_handshake(client->connection);
   asciichat_error_t result =
       crypto_handshake_init("acds_client", client->handshake_ctx, false);
@@ -50,14 +52,13 @@ static asciichat_error_t acds_client_handshake(acds_client_t *client) {
     return result;
   crypto_policy_t policy = client->config.security_policy;
   policy.transport_secure = network_connection_secure(client->connection);
-  if (client->config.expected_server_key_set) {
-    memcpy(client->handshake_ctx->expected_server_key_bytes,
-           client->config.expected_server_key, ED25519_PUBLIC_KEY_SIZE);
+  if (expected_key) {
+    memcpy(client->handshake_ctx->expected_server_key_bytes, expected_key,
+           ED25519_PUBLIC_KEY_SIZE);
     client->handshake_ctx->expected_server_key_bytes_set = true;
     client->handshake_ctx->verify_server_key = true;
-    if (client->config.server_key_reference)
-      SAFE_STRNCPY(client->handshake_ctx->expected_server_key,
-                   client->config.server_key_reference,
+    if (key_reference)
+      SAFE_STRNCPY(client->handshake_ctx->expected_server_key, key_reference,
                    sizeof(client->handshake_ctx->expected_server_key));
     policy.has_verification_key = true;
   }
@@ -111,8 +112,9 @@ void acds_client_config_init_defaults(acds_client_config_t *config) {
 // Connection Management
 // ============================================================================
 
-asciichat_error_t acds_client_connect(acds_client_t *client,
-                                      const acds_client_config_t *config) {
+static asciichat_error_t acds_client_connect_impl(
+    acds_client_t *client, const acds_client_config_t *config,
+    const uint8_t *expected_key, const char *key_reference) {
   if (!client || !config) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "client or config is NULL");
   }
@@ -132,7 +134,8 @@ asciichat_error_t acds_client_connect(acds_client_t *client,
     client->connected = true;
     client->transport = network_connection_transport(client->connection);
 
-    asciichat_error_t handshake_result = acds_client_handshake(client);
+    asciichat_error_t handshake_result =
+        acds_client_handshake(client, expected_key, key_reference);
     if (handshake_result != ASCIICHAT_OK) {
       network_connection_destroy(&client->connection);
       client->transport = NULL;
@@ -156,6 +159,20 @@ asciichat_error_t acds_client_connect(acds_client_t *client,
   }
 
   return pconn_result;
+}
+
+asciichat_error_t acds_client_connect(acds_client_t *client,
+                                      const acds_client_config_t *config) {
+  return acds_client_connect_impl(client, config, NULL, NULL);
+}
+
+asciichat_error_t acds_client_connect_verified(
+    acds_client_t *client, const acds_client_config_t *config,
+    const uint8_t expected_key[ED25519_PUBLIC_KEY_SIZE],
+    const char *key_reference) {
+  if (!expected_key)
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Missing trusted discovery key");
+  return acds_client_connect_impl(client, config, expected_key, key_reference);
 }
 
 void acds_client_disconnect(acds_client_t *client) {
