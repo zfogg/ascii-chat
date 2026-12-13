@@ -31,6 +31,7 @@
 #include <ascii-chat/network/quic/quic.h>
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/input.h>
+#include <ascii-chat/tui/update_banner.h>
 #include <ascii-chat/util/ip.h>
 #include <ascii-chat/util/time.h>
 #include <libflags/explicit.h>
@@ -521,6 +522,8 @@ cleanup:
     g_status_fn = NULL;
     g_status_user_data = NULL;
   }
+  update_banner_cancel_check();
+  update_banner_wait_for_check();
   ui_status_log_destroy();
 
   asciichat_error_t stopped = network_server_stop(g_network_server);
