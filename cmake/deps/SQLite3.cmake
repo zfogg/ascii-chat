@@ -93,8 +93,8 @@ string(
     /* Initialization failed, clean up cipher tables */]=]
   _sqlite3mc_code "${_sqlite3mc_code}")
 set(_sqlite3mc_use_cached FALSE)
-if((WIN32 OR (CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT USE_MUSL)) AND
-   BUILD_SHARED_LIBS AND NOT BUILD_STATIC_LIBS AND TARGET asciichat-libsodium)
+if((WIN32 OR CMAKE_SYSTEM_NAME STREQUAL "Linux") AND
+   NOT PLATFORM_IOS AND TARGET asciichat-libsodium)
   get_target_property(SQLITE_SODIUM_INCLUDE_DIRS asciichat-libsodium INTERFACE_INCLUDE_DIRECTORIES)
   get_target_property(SQLITE_SODIUM_LIBRARIES asciichat-libsodium INTERFACE_LINK_LIBRARIES)
   # Package discovery may wrap the selected absolute library in an imported
@@ -122,12 +122,13 @@ file(CONFIGURE OUTPUT "${_sqlite3mc_c}" CONTENT "@_sqlite3mc_code@" @ONLY)
 unset(_sqlite3mc_code)
 
 if(_sqlite3mc_use_cached)
-  message(STATUS "Using cached shared SQLite3MC build")
+  message(STATUS "Using cached SQLite3MC build")
   include("${CMAKE_SOURCE_DIR}/cmake/utils/CachedChildLibrary.cmake")
   set(SQLITE_PATCHED_SOURCE "${_sqlite3mc_c}")
   set(SQLITE_CODEC_SOURCE "${CMAKE_SOURCE_DIR}/lib/discovery/database_crypto.c")
   file(SHA256 "${SQLITE_CODEC_SOURCE}" SQLITE_CODEC_HASH)
-  set(ASCIICHAT_CACHED_LIBRARY_SHARED ON)
+  set(ASCIICHAT_CACHED_LIBRARY_SHARED "${BUILD_SHARED_LIBS}")
+  set(SQLITE_CACHE_MUSL "${USE_MUSL}")
   asciichat_cached_child_library(
     sqlite3mc "${CMAKE_SOURCE_DIR}/cmake/deps/sqlite3mc" "${_sqlite3mc_source}"
     SQLITE_SOURCE_DIR asciichat-sqlite3mc asciichat-sqlite3-cached
@@ -137,11 +138,10 @@ if(_sqlite3mc_use_cached)
     add_dependencies(asciichat-sqlite3mc-build "${LIBSODIUM_BUILD_TARGET}")
   endif()
   add_library(asciichat-sqlite3 INTERFACE)
-  target_link_libraries(asciichat-sqlite3 INTERFACE asciichat-sqlite3-cached)
+  target_link_libraries(asciichat-sqlite3 INTERFACE asciichat-sqlite3-cached asciichat-libsodium)
   if(UNIX)
-    # Preserve the selected sodium provider for consumers and their linkers;
-    # some linkers do not search transitive shared-library paths by default.
-    target_link_libraries(asciichat-sqlite3 INTERFACE asciichat-libsodium)
+    find_package(Threads REQUIRED)
+    target_link_libraries(asciichat-sqlite3 INTERFACE Threads::Threads m ${CMAKE_DL_LIBS})
   endif()
   target_include_directories(asciichat-sqlite3 SYSTEM INTERFACE "${_sqlite3mc_source}")
   set(_asciichat_sqlite3_found TRUE)
