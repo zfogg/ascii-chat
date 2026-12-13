@@ -46,7 +46,13 @@ endif()
 
 # Musl is a target toolchain. Recast itself is a host-side source transformer
 # and must be built with the runner's native compiler and shared libclang.
-if(NOT RECAST_NATIVE_BINARY OR NOT EXISTS "${RECAST_NATIVE_BINARY}")
+set(_asciichat_managed_recast FALSE)
+if(RECAST_NATIVE_BINARY AND DEPENDENCY_CACHE_ROOT)
+  cmake_path(IS_PREFIX DEPENDENCY_CACHE_ROOT "${RECAST_NATIVE_BINARY}" NORMALIZE
+             _asciichat_managed_recast)
+endif()
+if(NOT RECAST_NATIVE_BINARY OR NOT EXISTS "${RECAST_NATIVE_BINARY}" OR
+   _asciichat_managed_recast)
   # Use the same LLVM installation as the main build for the host tool.
   # Do not let PATH select an older clang++ or GCC.
   asciichat_host_toolchain(_recast_host_cc _recast_host_cxx _recast_host_cache)
@@ -143,6 +149,7 @@ if(NOT RECAST_NATIVE_BINARY OR NOT EXISTS "${RECAST_NATIVE_BINARY}")
       -DBUILD_TESTING=OFF
       -DRECAST_STATIC_LIBCLANG=OFF
     BUILD_COMMAND ${_recast_host_build_command}
+    BUILD_ALWAYS TRUE
     INSTALL_COMMAND ""
     BUILD_BYPRODUCTS "${_recast_host_binary}"
     USES_TERMINAL_CONFIGURE USES_TERMINAL_BUILD)

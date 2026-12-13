@@ -179,9 +179,11 @@ set(CORE_SRCS
     ${CMAKE_SOURCE_DIR}/src/common/session/quic_listeners.c
     # Terminal FD reader/writer
     ${CMAKE_SOURCE_DIR}/lib/terminal/fd/reader.c
-    ${CMAKE_SOURCE_DIR}/lib/terminal/fd/writer.c
-    # Third-party: tomlc17
-    ${TOMLC17_SOURCE_DIR}/src/tomlc17.c)
+    ${CMAKE_SOURCE_DIR}/lib/terminal/fd/writer.c)
+
+if(NOT TARGET asciichat-tomlc17-cached)
+  list(APPEND CORE_SRCS ${TOMLC17_SOURCE_DIR}/src/tomlc17.c)
+endif()
 
 if(WIN32)
   # The upstream TOML parser uses portable C stdio rather than MSVC's secure CRT
@@ -489,6 +491,9 @@ endif()
 create_ascii_chat_module(ascii-chat-crypto "${CRYPTO_SRCS}")
 # For OBJECT libs, link external deps only (no module deps)
 target_link_libraries(ascii-chat-crypto PRIVATE asciichat-libsodium)
+if(TARGET asciichat-bcrypt-cached)
+  target_link_libraries(ascii-chat-crypto PRIVATE asciichat-bcrypt-cached)
+endif()
 if(NOT EMSCRIPTEN)
   target_link_libraries(ascii-chat-crypto PRIVATE OpenSSL::SSL)
 endif()
@@ -990,6 +995,12 @@ if(BUILD_SHARED_LIBS AND NOT USE_MUSL)
     PRIVATE
       asciichat-utf8proc asciichat-libflags asciichat-rnnoise asciichat-rnp
       asciichat-sqlite3)
+  if(TARGET asciichat-bcrypt-cached)
+    target_link_libraries(ascii-chat-shared PRIVATE asciichat-bcrypt-cached)
+  endif()
+  if(TARGET asciichat-tomlc17-cached)
+    target_link_libraries(ascii-chat-shared PRIVATE asciichat-tomlc17)
+  endif()
   if(TARGET asciichat-libfacedetection)
     target_link_libraries(ascii-chat-shared PRIVATE asciichat-libfacedetection)
   endif()
@@ -1612,6 +1623,12 @@ add_dependencies(ascii-chat-static-lib build-ascii-chat-static-lib)
 # Create an INTERFACE library for dependency propagation
 # (IMPORTED libraries can't have INTERFACE_LINK_LIBRARIES in older CMake)
 add_library(ascii-chat-static INTERFACE)
+if(TARGET asciichat-bcrypt-cached)
+  target_link_libraries(ascii-chat-static INTERFACE asciichat-bcrypt-cached)
+endif()
+if(TARGET asciichat-tomlc17-cached)
+  target_link_libraries(ascii-chat-static INTERFACE asciichat-tomlc17)
+endif()
 target_link_libraries(
   ascii-chat-static
   INTERFACE

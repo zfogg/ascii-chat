@@ -4,8 +4,89 @@
 
 include_guard(GLOBAL)
 include(${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/../utils/CachedSource.cmake)
 
 if(EMSCRIPTEN)
+  return()
+endif()
+
+if(ASCIICHAT_GOTEL_REPO_ROOT)
+  set(_asciichat_gotel_repo "${ASCIICHAT_GOTEL_REPO_ROOT}")
+else()
+  set(_asciichat_gotel_repo "${CMAKE_SOURCE_DIR}")
+endif()
+asciichat_cached_source_copy(
+  _asciichat_gotel_source "${_asciichat_gotel_repo}/deps/ascii-chat-deps/gotel" gotel)
+set(_asciichat_sequel_revision b1928bab2fc364ca5999bdb90ae2df25618c1621)
+string(SUBSTRING "${_asciichat_sequel_revision}" 0 12 _asciichat_sequel_revision_short)
+
+# On Windows shared builds, keep telemetry and its generated OTLP/Sequel build
+# graph in one persistent child project. Other configurations retain the
+# existing provider until their equivalent child graph is available.
+set(_asciichat_cached_gotel FALSE)
+if(WIN32 AND BUILD_SHARED_LIBS AND NOT BUILD_STATIC_LIBS AND NOT BUILD_TESTS
+   AND NOT ASCIICHAT_GOTEL_CACHE_CHILD AND TARGET asciichat-sqlite3-cached
+   AND TARGET asciichat-utf8proc AND TARGET asciichat-pcre2 AND USE_VCPKG)
+  get_target_property(GOTEL_PCRE2_INCLUDES asciichat-pcre2 INTERFACE_INCLUDE_DIRECTORIES)
+  get_target_property(GOTEL_PCRE2_LIBRARY asciichat-pcre2 INTERFACE_LINK_LIBRARIES)
+  get_target_property(GOTEL_SQLITE_INCLUDES asciichat-sqlite3 INTERFACE_INCLUDE_DIRECTORIES)
+  get_target_property(GOTEL_SQLITE_RUNTIME asciichat-sqlite3-cached IMPORTED_LOCATION)
+  get_target_property(GOTEL_SQLITE_LIBRARY asciichat-sqlite3-cached IMPORTED_IMPLIB)
+  get_target_property(GOTEL_UTF8PROC_INCLUDES asciichat-utf8proc INTERFACE_INCLUDE_DIRECTORIES)
+  get_target_property(GOTEL_UTF8PROC_LIBRARY asciichat-utf8proc IMPORTED_LOCATION)
+  find_library(_asciichat_gotel_nghttp2_library NAMES nghttp2
+    PATHS "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib" NO_DEFAULT_PATH)
+  set(_asciichat_cached_gotel TRUE)
+  foreach(_input IN ITEMS GOTEL_PCRE2_INCLUDES GOTEL_PCRE2_LIBRARY GOTEL_SQLITE_INCLUDES
+          GOTEL_SQLITE_RUNTIME GOTEL_SQLITE_LIBRARY GOTEL_UTF8PROC_INCLUDES
+          GOTEL_UTF8PROC_LIBRARY _asciichat_gotel_nghttp2_library)
+    if(NOT ${_input} OR NOT IS_ABSOLUTE "${${_input}}")
+      set(_asciichat_cached_gotel FALSE)
+    endif()
+  endforeach()
+endif()
+if(_asciichat_cached_gotel)
+  message(STATUS "Using cached shared Gotel build")
+  include("${CMAKE_CURRENT_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+  file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" GOTEL_INTEGRATION_HASH)
+  set(GOTEL_SOURCE_IDENTITY "${_asciichat_gotel_source}")
+  set(ASCIICHAT_CACHED_LIBRARY_SHARED ON)
+  asciichat_cached_child_library(
+    gotel "${CMAKE_CURRENT_LIST_DIR}/gotel" "${_asciichat_gotel_repo}"
+    ASCIICHAT_GOTEL_REPO_ROOT gotel-cached-ready gotel gotel _gotel_child_binary)
+  unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
+  add_dependencies(asciichat-gotel-build asciichat-sqlite3mc-build asciichat-utf8proc-build)
+  add_library(gotel::gotel ALIAS gotel)
+  foreach(_library IN ITEMS otlp_c sequel gotel_cxx)
+    add_library(${_library} SHARED IMPORTED GLOBAL)
+    set_target_properties(${_library} PROPERTIES
+      IMPORTED_LOCATION "${_gotel_child_binary}/bin/${_library}${CMAKE_SHARED_LIBRARY_SUFFIX}"
+      IMPORTED_IMPLIB "${_gotel_child_binary}/lib/${CMAKE_IMPORT_LIBRARY_PREFIX}${_library}${CMAKE_IMPORT_LIBRARY_SUFFIX}")
+    add_dependencies(${_library} asciichat-gotel-build)
+  endforeach()
+  add_library(otlp-c::otlp_c ALIAS otlp_c)
+  add_library(sequel::sequel ALIAS sequel)
+  add_library(gotel::cxx ALIAS gotel_cxx)
+  set(_gotel_sequel_include "${DEPENDENCY_CACHE_SRC_DIR}/sequel/${_asciichat_sequel_revision_short}/include")
+  set(_gotel_otlp_include "${DEPENDENCY_CACHE_SRC_DIR}/otlp-c/include")
+  file(MAKE_DIRECTORY "${_gotel_sequel_include}" "${_gotel_otlp_include}")
+  target_include_directories(sequel INTERFACE "${_gotel_sequel_include}")
+  target_include_directories(otlp_c INTERFACE "${_gotel_otlp_include}")
+  target_compile_definitions(otlp_c INTERFACE OTLP_C_SHARED_LIB=1)
+  target_include_directories(gotel INTERFACE "${_asciichat_gotel_source}/c/include")
+  target_compile_definitions(gotel INTERFACE GOTEL_WITH_SQLITE=1)
+  target_link_libraries(gotel INTERFACE otlp_c sequel asciichat-sqlite3)
+  target_include_directories(gotel_cxx INTERFACE "${_asciichat_gotel_source}/c/src/cxx/include")
+  target_link_libraries(gotel_cxx INTERFACE gotel)
+  add_library(asciichat-nghttp2 INTERFACE)
+  target_link_libraries(asciichat-nghttp2 INTERFACE "${_asciichat_gotel_nghttp2_library}")
+  include_directories("${_asciichat_gotel_source}/c/include" "${_gotel_otlp_include}"
+                      "${_gotel_sequel_include}")
+  add_compile_definitions(GOTEL_WITH_SQLITE=1)
+  foreach(_library IN ITEMS gotel gotel_cxx otlp_c sequel)
+    install(FILES "$<TARGET_FILE:${_library}>" DESTINATION bin COMPONENT Runtime)
+    install(FILES "$<TARGET_LINKER_FILE:${_library}>" DESTINATION lib COMPONENT Development)
+  endforeach()
   return()
 endif()
 
@@ -16,8 +97,18 @@ set(GOTEL_WITH_SQLITE ON CACHE BOOL "Build SQLite telemetry adapter" FORCE)
 # every native configuration.
 set(GOTEL_WITH_GRPC ON
     CACHE BOOL "Build native OTLP/gRPC telemetry transport" FORCE)
-set(GOTEL_UTF8PROC_TARGET utf8proc
-    CACHE STRING "Use ascii-chat's utf8proc target" FORCE)
+if(TARGET asciichat-utf8proc)
+  if(NOT TARGET utf8proc::utf8proc AND NOT TARGET utf8proc)
+    add_library(utf8proc::utf8proc ALIAS asciichat-utf8proc)
+  endif()
+  set(GOTEL_UTF8PROC_TARGET asciichat-utf8proc
+      CACHE STRING "Use ascii-chat's utf8proc target" FORCE)
+  set(SEQUEL_UTF8PROC_TARGET asciichat-utf8proc
+      CACHE STRING "Use ascii-chat's utf8proc target" FORCE)
+else()
+  set(GOTEL_UTF8PROC_TARGET utf8proc
+      CACHE STRING "Use ascii-chat's utf8proc target" FORCE)
+endif()
 # Gotel links Sequel's C target. Skip the optional facade's C++2d probe.
 set(SEQUEL_BUILD_CXX OFF CACHE BOOL "Build Sequel's C++ facade" FORCE)
 
@@ -56,8 +147,10 @@ if(NOT _asciichat_gotel_compiler_cache)
 endif()
 set(_asciichat_gotel_cache_dir
     "${DEPENDENCY_CACHE_BUILD_DIR}/gotel/${_asciichat_gotel_generator_cache}")
+if(ASCIICHAT_GOTEL_CACHE_CHILD)
+  set(_asciichat_gotel_cache_dir "${CMAKE_BINARY_DIR}")
+endif()
 file(MAKE_DIRECTORY "${_asciichat_gotel_cache_dir}")
-set(_asciichat_sequel_revision b1928bab2fc364ca5999bdb90ae2df25618c1621)
 # Key the cache by revision so a populated checkout cannot mask a pin update.
 string(SUBSTRING "${_asciichat_sequel_revision}" 0 12 _asciichat_sequel_key)
 set(_asciichat_sequel_source
@@ -304,7 +397,7 @@ if(UNIX)
   string(APPEND CMAKE_C_FLAGS " -D_POSIX_C_SOURCE=200809L")
 endif()
 add_subdirectory(
-  ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/gotel/c
+  ${_asciichat_gotel_source}/c
   "${_asciichat_gotel_cache_dir}/build"
   EXCLUDE_FROM_ALL)
 set(CMAKE_C_FLAGS "${_asciichat_gotel_parent_c_flags}")
@@ -335,7 +428,7 @@ endif()
 # the parent application's build tree. This makes the cache self-contained
 # and lets Ninja reuse valid archives across parent reconfigures.
 file(MAKE_DIRECTORY "${_asciichat_gotel_cache_dir}/lib")
-foreach(_asciichat_gotel_target gotel otlp_c sequel)
+foreach(_asciichat_gotel_target gotel gotel_cxx otlp_c sequel)
   if(TARGET ${_asciichat_gotel_target})
     set_target_properties(
       ${_asciichat_gotel_target}
@@ -353,7 +446,7 @@ endforeach()
 if(APPLE AND TARGET gotel)
   target_sources(
     gotel
-    PRIVATE "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/gotel/c/src/tls.c")
+    PRIVATE "${_asciichat_gotel_source}/c/src/tls.c")
   target_link_libraries(
     gotel
     PRIVATE
@@ -395,7 +488,7 @@ endif()
 if(TARGET gotel)
   target_include_directories(
     gotel
-    PRIVATE "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/gotel/c/src")
+    PRIVATE "${_asciichat_gotel_source}/c/src")
 endif()
 
 # gotel's public SQL header includes sequel.h directly.  The sequel target's
@@ -467,17 +560,18 @@ string(
   REPLACE "${_otel_inflight_step}"
   "\t\t\tif (otlp_atomic_load_int(&e->shutdown_requested, OTLP_MEMORY_ORDER_ACQUIRE)) {\n\t\t\t\totlp_http_request_free(e->in_flight);\n\t\t\t\te->in_flight = NULL;\n\t\t\t\te->in_flight_count = 0;\n\t\t\t\twork_done = true;\n\t\t\t\tcontinue;\n\t\t\t}\n${_otel_inflight_step}"
   _otel_exporter "${_otel_exporter}")
-file(
-  CONFIGURE
-  OUTPUT "${_asciichat_gotel_cache_dir}/generated/otlp_exporter.c"
-  CONTENT "${_otel_exporter}"
-  @ONLY)
+string(SHA256 _otel_patched_hash "${_otel_exporter}")
+string(SUBSTRING "${_otel_patched_hash}" 0 20 _otel_patched_hash)
+set(_otel_patched_dir "${DEPENDENCY_CACHE_SRC_DIR}/otlp-c/patched/${_otel_patched_hash}")
+file(MAKE_DIRECTORY "${_otel_patched_dir}")
+file(CONFIGURE OUTPUT "${_otel_patched_dir}/otlp_exporter.c"
+     CONTENT "${_otel_exporter}" @ONLY)
 get_target_property(_otel_sources otlp_c SOURCES)
 list(FILTER _otel_sources EXCLUDE REGEX "(^|/)exporter\\.c$")
 set_property(TARGET otlp_c PROPERTY SOURCES "${_otel_sources}")
 target_sources(
   otlp_c
-  PRIVATE "${_asciichat_gotel_cache_dir}/generated/otlp_exporter.c")
+  PRIVATE "${_otel_patched_dir}/otlp_exporter.c")
 
 set(FETCHCONTENT_UPDATES_DISCONNECTED
     ${_asciichat_parent_fetchcontent_updates_disconnected})
