@@ -169,13 +169,27 @@ asciichat_error_t crypto_handshake_client_key_exchange(
       if (sodium_memcmp(server_identity_key, ctx->expected_server_key_bytes,
                         ED25519_PUBLIC_KEY_SIZE) != 0) {
         NOTICE(DANGER, "SERVER IDENTITY KEY MISMATCH",
-               "The server key does not match the browser verification "
+               "The server key does not match the pinned verification "
                "key.\nConnection rejected.");
         return SET_ERRNO(ERROR_CRYPTO_VERIFICATION,
                          "Server identity key does not match the active "
-                         "browser verification key");
+                         "pinned verification key");
       }
-      log_info("Server identity key verified against active browser key");
+      log_info("Server identity key verified against the pinned key");
+      /* Preserve OpenPGP signature handling for a resolved discovery pin.
+       * The reference can change between lookups, so it must still resolve
+       * to the exact key already pinned above. */
+      if (ctx->expected_server_key[0]) {
+        public_key_t referenced_key;
+        if (parse_public_key(ctx->expected_server_key, &referenced_key) !=
+                ASCIICHAT_OK ||
+            sodium_memcmp(referenced_key.key, ctx->expected_server_key_bytes,
+                          ED25519_PUBLIC_KEY_SIZE) != 0)
+          return SET_ERRNO(ERROR_CRYPTO_VERIFICATION,
+                           "Server key reference changed during verification");
+        if (referenced_key.type == KEY_TYPE_GPG)
+          openpgp_key_reference = ctx->expected_server_key;
+      }
     } else if (ctx->verify_server_key && strlen(ctx->expected_server_key) > 0) {
       // Parse ALL expected server keys (github:/gitlab: may have multiple keys)
       public_key_t expected_keys[MAX_CLIENTS];
