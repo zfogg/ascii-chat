@@ -13,6 +13,7 @@ publicHoistPattern:
   - "oxlint-tsgolint"
 allowBuilds:
   core-js: true
+  dprint: true
   esbuild: true
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@1.3.0
