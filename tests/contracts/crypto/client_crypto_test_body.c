@@ -13,6 +13,9 @@ static bool startup_connect_fails, startup_lookup_fails,
 static unsigned startup_connects, startup_disconnects, startup_lookups,
     startup_verifications;
 static acds_client_config_t startup_observed;
+static bool startup_key_pinned;
+static uint8_t startup_pinned_key[ED25519_PUBLIC_KEY_SIZE];
+static const char *startup_key_reference;
 static asciichat_error_t
 crypto_discovery_connect(acds_client_t *client,
                          const acds_client_config_t *config) {
@@ -20,6 +23,15 @@ crypto_discovery_connect(acds_client_t *client,
   ++startup_connects;
   startup_observed = *config;
   return startup_connect_fails ? ERROR_NETWORK : ASCIICHAT_OK;
+}
+static asciichat_error_t
+crypto_discovery_connect_verified(acds_client_t *client,
+                                  const acds_client_config_t *config,
+                                  const uint8_t *key, const char *reference) {
+  startup_key_pinned = true;
+  memcpy(startup_pinned_key, key, sizeof(startup_pinned_key));
+  startup_key_reference = reference;
+  return crypto_discovery_connect(client, config);
 }
 static void crypto_discovery_disconnect(acds_client_t *client) {
   (void)client;
@@ -46,11 +58,13 @@ crypto_discovery_verify(const char *host, const char *path, uint8_t key[32]) {
   return startup_key_fails ? ERROR_CRYPTO_AUTH : ASCIICHAT_OK;
 }
 #define acds_client_connect crypto_discovery_connect
+#define acds_client_connect_verified crypto_discovery_connect_verified
 #define acds_client_disconnect crypto_discovery_disconnect
 #define acds_session_lookup crypto_discovery_lookup
 #define discovery_keys_verify crypto_discovery_verify
 #include "../../../src/client/crypto.c"
 #undef acds_client_connect
+#undef acds_client_connect_verified
 #undef acds_client_disconnect
 #undef acds_session_lookup
 #undef discovery_keys_verify
@@ -70,6 +84,9 @@ static const acip_transport_methods_t methods = {0};
 static acip_transport_t transport = {.methods = &methods};
 
 void crypto_client_crypto_test_setup(void) {
+  startup_key_pinned = false;
+  startup_key_reference = NULL;
+  memset(startup_pinned_key, 0, sizeof(startup_pinned_key));
   log_init(NULL, LOG_DEV, false, false);
   log_set_terminal_output(false);
   REQUIRE((options_state_init()) == (ASCIICHAT_OK));
@@ -141,10 +158,9 @@ void client_crypto_test_discovery_identity_is_verified_and_bound_to_the_expected
   REQUIRE(strcmp((startup_observed.server_address), ("127.0.0.2")) == 0);
   REQUIRE((startup_observed.server_port) == (27002));
   REQUIRE((startup_observed.timeout_ms) == (5000));
-  REQUIRE(startup_observed.expected_server_key_set);
-  REQUIRE(startup_observed.expected_server_key[0] == 0x42);
-  REQUIRE(strcmp(startup_observed.server_key_reference,
-                 "fixture-discovery-key") == 0);
+  REQUIRE(startup_key_pinned);
+  REQUIRE(startup_pinned_key[0] == 0x42);
+  REQUIRE(strcmp(startup_key_reference, "fixture-discovery-key") == 0);
   REQUIRE((connection.crypto_ctx) ==
           (network_connection_handshake(startup_owner)));
   REQUIRE(connection.crypto_ctx->verify_server_key);
@@ -161,9 +177,9 @@ void client_crypto_test_automatic_discovery_key_is_pinned_for_lookup(void) {
   SAFE_FREE(v);
   REQUIRE(client_crypto_init(&connection, NULL) == ASCIICHAT_OK);
   REQUIRE(startup_verifications == 1);
-  REQUIRE(startup_observed.expected_server_key_set);
-  REQUIRE(startup_observed.expected_server_key[0] == 0x42);
-  REQUIRE(startup_observed.server_key_reference == NULL);
+  REQUIRE(startup_key_pinned);
+  REQUIRE(startup_pinned_key[0] == 0x42);
+  REQUIRE(startup_key_reference == NULL);
 }
 void client_crypto_test_failed_discovery_key_verification_does_not_attempt_an_untrusted_lookup(
     void) {

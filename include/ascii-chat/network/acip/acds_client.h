@@ -167,10 +167,6 @@ typedef struct {
   // shutdown signal)
   parallel_connect_should_exit_fn should_exit_callback;
   void *callback_data;
-  uint8_t expected_server_key[ED25519_PUBLIC_KEY_SIZE]; ///< Trusted ACDS key
-  bool expected_server_key_set; ///< Require the ACDS identity to match
-  const char *
-      server_key_reference; ///< Optional key reference, borrowed during connect
 } acds_client_config_t;
 
 /**
@@ -202,6 +198,13 @@ typedef struct {
  */
 ASCIICHAT_API asciichat_error_t
 acds_client_connect(acds_client_t *client, const acds_client_config_t *config);
+
+/** Connect and require the ACDS server to prove possession of the pinned key.
+ */
+ASCIICHAT_API asciichat_error_t acds_client_connect_verified(
+    acds_client_t *client, const acds_client_config_t *config,
+    const uint8_t expected_key[ED25519_PUBLIC_KEY_SIZE],
+    const char *key_reference);
 
 /**
  * @brief Disconnect from ACDS server
