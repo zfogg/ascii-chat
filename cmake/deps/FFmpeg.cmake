@@ -120,7 +120,6 @@ function(asciichat_configure_ffmpeg)
 
       externalproject_add(
         asciichat-ffmpeg-ios
-        DEPENDS asciichat-x265-stage
         URL https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.xz
         URL_HASH SHA256=${FFMPEG_HASH}
         DOWNLOAD_EXTRACT_TIMESTAMP TRUE
@@ -160,8 +159,7 @@ function(asciichat_configure_ffmpeg)
                 --enable-protocol=file,http,rtsp,rtmp,hls \
                 --enable-demuxer=mov,matroska,avi,gif,image2,mp3,wav,flac,ogg,hls \
                 --enable-decoder=h264,hevc,vp8,vp9,av1,mpeg4,png,gif,mjpeg,mp3,aac,flac,vorbis,opus,pcm_s16le \
-                --enable-encoder=hevc_videotoolbox,libx265 \
-                --enable-libx265 \
+                --enable-encoder=hevc_videotoolbox \
                 --enable-parser=h264,hevc,vp8,vp9,av1,mpeg4video,aac,mpegaudio \
                 --enable-swscale \
                 --enable-swresample"

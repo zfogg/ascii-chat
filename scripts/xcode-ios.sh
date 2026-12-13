@@ -30,6 +30,8 @@ fi
 build=${ASCIICHAT_NATIVE_BUILD_DIR:-$repo/build-ios-$variant-$arch-$config}
 env -u LDFLAGS -u CPPFLAGS cmake -S "$repo" -B "$build" -G Ninja \
 	"-D$platform=ON" "-DCMAKE_BUILD_TYPE=$config" "-DCMAKE_OSX_ARCHITECTURES=$arch" \
+	"-DCMAKE_OSX_SYSROOT=iphonesimulator" \
+	"-DCMAKE_Swift_COMPILER_TARGET=${arch}-apple-ios17.0-simulator" \
 	"-DASCIICHAT_DEPS_CACHE_DIR=$cache" \
 	-DASCIICHAT_DISABLE_CCACHE=ON
 exec cmake --build "$build" --target ascii-chat-ios-app
