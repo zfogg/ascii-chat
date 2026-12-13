@@ -3,6 +3,54 @@ include("${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake")
 
 function(asciichat_configure_rnp)
   asciichat_dependency_defaults()
+  set(_export_patch
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../patches/EmbeddedDependencyExport.cmake"
+  )
+  file(SHA256 "${_export_patch}" _export_patch_hash)
+  dependency_cache_declare(
+    json-c
+    URL
+    https://s3.amazonaws.com/json-c_releases/releases/json-c-0.18.tar.gz
+    URL_HASH
+    SHA256=876ab046479166b869afc6896d288183bbc0e5843f141200c677b3e8dfb11724
+    PATCH_COMMAND
+    ${CMAKE_COMMAND}
+    "-DEMBEDDED_CMAKE_FILE=<SOURCE_DIR>/CMakeLists.txt"
+    "-DEXPORT_PATCH_HASH=${_export_patch_hash}"
+    -P
+    "${_export_patch}"
+    EXCLUDE_FROM_ALL)
+  set(_patch "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../patches/RNPProviders.cmake")
+  file(SHA256 "${_patch}" _patch_hash)
+  dependency_cache_declare(
+    rnp
+    URL
+    https://github.com/rnpgp/rnp/releases/download/v0.18.1/rnp-v0.18.1.tar.gz
+    URL_HASH
+    SHA256=423c8e32e1e591462f759adf8441b1c44bca96d9f5daff13b82e81a79f18ecfd
+    PATCH_COMMAND
+    ${CMAKE_COMMAND}
+    "-DRNP_SOURCE_DIR=<SOURCE_DIR>"
+    "-DRNP_PATCH_HASH=${_patch_hash}"
+    -P
+    "${_patch}"
+    COMMAND
+    ${CMAKE_COMMAND}
+    "-DEMBEDDED_CMAKE_FILE=<SOURCE_DIR>/src/lib/CMakeLists.txt"
+    "-DEXPORT_PATCH_HASH=${_export_patch_hash}"
+    -P
+    "${_export_patch}"
+    EXCLUDE_FROM_ALL)
+  if(MSVC OR CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
+    dependency_cache_declare(
+      dirent
+      URL
+      https://codeload.github.com/tronkko/dirent/tar.gz/refs/tags/1.26
+      URL_HASH
+      SHA256=a91662ee5243d2dae5aee7ed8527f95097afda517cc5cc7ca2699648a74a419c
+      SOURCE_SUBDIR
+      header-only)
+  endif()
   if(
     WIN32
     AND
@@ -13,6 +61,13 @@ function(asciichat_configure_rnp)
     AND
     NOT
     ASCIICHAT_RNP_CACHE_CHILD)
+    # The child builds these dependencies later, but packaging needs their
+    # license texts during the parent configure.
+    dependency_cache_populate(json-c)
+    dependency_cache_populate(rnp)
+    if(MSVC OR CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
+      dependency_cache_populate(dirent)
+    endif()
     get_filename_component(
       _rnp_repo "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../.."
       ABSOLUTE)
@@ -75,23 +130,6 @@ function(asciichat_configure_rnp)
   set(BUILD_APPS OFF)
   set(SYSTEM_LIBSEXPP OFF)
 
-  set(_export_patch
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../patches/EmbeddedDependencyExport.cmake"
-  )
-  file(SHA256 "${_export_patch}" _export_patch_hash)
-  dependency_cache_declare(
-    json-c
-    URL
-    https://s3.amazonaws.com/json-c_releases/releases/json-c-0.18.tar.gz
-    URL_HASH
-    SHA256=876ab046479166b869afc6896d288183bbc0e5843f141200c677b3e8dfb11724
-    PATCH_COMMAND
-    ${CMAKE_COMMAND}
-    "-DEMBEDDED_CMAKE_FILE=<SOURCE_DIR>/CMakeLists.txt"
-    "-DEXPORT_PATCH_HASH=${_export_patch_hash}"
-    -P
-    "${_export_patch}"
-    EXCLUDE_FROM_ALL)
   # Retain json-c diagnostics without letting newer compiler warnings fail
   # the build of the pinned dependency.
   block()
@@ -145,27 +183,6 @@ function(asciichat_configure_rnp)
   if(NOT OPENSSL_VERSION VERSION_GREATER_EQUAL "3.0.0")
     set(OPENSSL_VERSION "${ASCIICHAT_OPENSSL_SOURCE_VERSION}")
   endif()
-  set(_patch "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../patches/RNPProviders.cmake")
-  file(SHA256 "${_patch}" _patch_hash)
-  dependency_cache_declare(
-    rnp
-    URL
-    https://github.com/rnpgp/rnp/releases/download/v0.18.1/rnp-v0.18.1.tar.gz
-    URL_HASH
-    SHA256=423c8e32e1e591462f759adf8441b1c44bca96d9f5daff13b82e81a79f18ecfd
-    PATCH_COMMAND
-    ${CMAKE_COMMAND}
-    "-DRNP_SOURCE_DIR=<SOURCE_DIR>"
-    "-DRNP_PATCH_HASH=${_patch_hash}"
-    -P
-    "${_patch}"
-    COMMAND
-    ${CMAKE_COMMAND}
-    "-DEMBEDDED_CMAKE_FILE=<SOURCE_DIR>/src/lib/CMakeLists.txt"
-    "-DEXPORT_PATCH_HASH=${_export_patch_hash}"
-    -P
-    "${_export_patch}"
-    EXCLUDE_FROM_ALL)
   dependency_cache_makeavailable(rnp)
   if(USE_MUSL AND TARGET BZip2::BZip2)
     # RNP compiles its compression support in an object target. That target
@@ -174,14 +191,6 @@ function(asciichat_configure_rnp)
   endif()
   if(MSVC OR CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
     # RNP uses the wide-character dirent interfaces for G10 on Windows.
-    dependency_cache_declare(
-      dirent
-      URL
-      https://codeload.github.com/tronkko/dirent/tar.gz/refs/tags/1.26
-      URL_HASH
-      SHA256=a91662ee5243d2dae5aee7ed8527f95097afda517cc5cc7ca2699648a74a419c
-      SOURCE_SUBDIR
-      header-only)
     dependency_cache_makeavailable(dirent)
     foreach(_target IN ITEMS rnp-common librnp-obj)
       target_include_directories(
