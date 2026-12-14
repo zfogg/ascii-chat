@@ -15,6 +15,81 @@ pytestmark = pytest.mark.unit
 
 
 @pytest.mark.skipif(
+    platform.system() != "Linux" or not shutil.which("clang"),
+    reason="requires Linux and Clang",
+)
+def test_freetype_cached_child_preserves_link_requirements(tmp_path):
+    source = tmp_path / "source"
+    upstream = tmp_path / "freetype source"
+    (upstream / "include").mkdir(parents=True)
+    source.mkdir()
+    (upstream / "CMakeLists.txt").write_text(
+        "cmake_minimum_required(VERSION 3.30)\nproject(freetype C)\n"
+        'file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/include")\n'
+        "add_library(freetype STATIC freetype.c)\n"
+        "target_link_libraries(freetype PRIVATE m)\n",
+        encoding="utf-8",
+    )
+    (upstream / "freetype.c").write_text(
+        "#include <math.h>\ndouble ft_fixture(double x) { return sqrt(x); }\n",
+        encoding="utf-8",
+    )
+    (source / "main.c").write_text(
+        "double ft_fixture(double); int main(void) { volatile double v = 4; return ft_fixture(v) != 2; }\n",
+        encoding="utf-8",
+    )
+    (source / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+project(freetype_cache_fixture C)
+set(ASCIICHAT_BUILD_DEPS_FROM_SOURCE ON)
+set(BUILD_SHARED_LIBS OFF)
+set(DEPENDENCY_CACHE_ROOT "{(tmp_path / "cache").as_posix()}")
+set(FETCHCONTENT_SOURCE_DIR_FREETYPE "{upstream.as_posix()}")
+include("{ROOT.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
+include("{ROOT.as_posix()}/cmake/deps/FreeType2.cmake")
+add_executable(smoke main.c)
+target_link_libraries(smoke PRIVATE asciichat-freetype)
+''',
+        encoding="utf-8",
+    )
+    environment = os.environ.copy()
+    environment["CMAKE_BUILD_PARALLEL_LEVEL"] = "1"
+    for name in ("first", "second"):
+        build = tmp_path / name
+        subprocess.run(
+            [
+                "cmake",
+                "-G",
+                "Ninja",
+                "-S",
+                str(source),
+                "-B",
+                str(build),
+                "-DCMAKE_BUILD_TYPE=Debug",
+                f"-DCMAKE_C_COMPILER={shutil.which('clang')}",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        result = subprocess.run(
+            ["cmake", "--build", str(build), "--target", "smoke"],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        subprocess.run([str(build / "smoke")], check=True)
+        if name == "second":
+            assert "ninja: no work to do" in result.stdout
+            assert (
+                "Building C object upstream/CMakeFiles/freetype.dir"
+                not in result.stdout
+            )
+
+
+@pytest.mark.skipif(
     platform.system() != "Linux"
     or platform.machine() not in ("x86_64", "amd64")
     or not Path("/usr/lib/musl/include/stdlib.h").exists()
