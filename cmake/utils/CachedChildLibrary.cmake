@@ -419,6 +419,7 @@ function(
       _variables
       LIBFLAGS_SOURCE_DIR
       LIBFLAGS_LIBPLATFORM_SOURCE_DIR
+      LIBFLAGS_PLATFORM_STATIC
       LIBFLAGS_TOMLC17_SOURCE_DIR
       LIBFLAGS_CYAML_SOURCE_DIR
       LIBFLAGS_PCRE2_INCLUDE_DIRS
@@ -585,6 +586,14 @@ function(
   endif()
   if(name STREQUAL "gotel" AND UNIX AND NOT ASCIICHAT_CACHED_LIBRARY_SHARED)
     foreach(_gotel_extra otlp_c sequel gotel_cxx nghttp2)
+      list(
+        APPEND _byproducts
+        "${_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${_gotel_extra}${CMAKE_STATIC_LIBRARY_SUFFIX}"
+      )
+    endforeach()
+  endif()
+  if(name STREQUAL "gotel" AND WIN32 AND NOT ASCIICHAT_CACHED_LIBRARY_SHARED)
+    foreach(_gotel_extra otlp_c sequel gotel_cxx)
       list(
         APPEND _byproducts
         "${_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${_gotel_extra}${CMAKE_STATIC_LIBRARY_SUFFIX}"

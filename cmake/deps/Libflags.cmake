@@ -137,6 +137,11 @@ if(
   TARGET
   cyaml_static)
   get_target_property(_libflags_platform_type asciichat-libplatform-cached TYPE)
+  if(_libflags_platform_type STREQUAL "STATIC_LIBRARY")
+    set(LIBFLAGS_PLATFORM_STATIC ON)
+  else()
+    set(LIBFLAGS_PLATFORM_STATIC OFF)
+  endif()
   if(WIN32 AND _libflags_platform_type STREQUAL "SHARED_LIBRARY")
     get_target_property(LIBFLAGS_PLATFORM_LIBRARY asciichat-libplatform-cached
                         IMPORTED_IMPLIB)

@@ -26,7 +26,7 @@ string(SUBSTRING "${_asciichat_sequel_revision}" 0 12
 # child project when its providers can be passed to a standalone build.
 set(_asciichat_cached_gotel FALSE)
 if(
-  (WIN32 AND USE_VCPKG AND BUILD_SHARED_LIBS AND NOT BUILD_STATIC_LIBS OR
+  (WIN32 AND USE_VCPKG OR
    CMAKE_SYSTEM_NAME STREQUAL "Linux" OR PLATFORM_IOS)
   AND
   NOT
@@ -73,7 +73,7 @@ if(
                       IMPORTED_LOCATION)
   get_target_property(GOTEL_SQLITE_LIBRARY asciichat-sqlite3-cached
                       IMPORTED_IMPLIB)
-  if(NOT WIN32)
+  if(NOT WIN32 OR NOT BUILD_SHARED_LIBS)
     set(GOTEL_SQLITE_LIBRARY "${GOTEL_SQLITE_RUNTIME}")
   endif()
   get_target_property(GOTEL_UTF8PROC_INCLUDES asciichat-utf8proc
@@ -135,7 +135,7 @@ if(_asciichat_cached_gotel)
     else()
       add_library(${_library} STATIC IMPORTED GLOBAL)
     endif()
-    if(WIN32)
+    if(WIN32 AND BUILD_SHARED_LIBS)
       set_target_properties(
         ${_library}
         PROPERTIES
@@ -220,6 +220,11 @@ if(_asciichat_cached_gotel)
     gotel
     INTERFACE "${_asciichat_gotel_source}/c/include")
   target_compile_definitions(gotel INTERFACE GOTEL_WITH_SQLITE=1)
+  if(NOT BUILD_SHARED_LIBS)
+    target_compile_definitions(gotel INTERFACE GOTEL_STATIC)
+    target_compile_definitions(gotel_cxx INTERFACE GOTEL_CXX_STATIC)
+    target_compile_definitions(sequel INTERFACE SEQUEL_STATIC)
+  endif()
   target_link_libraries(gotel INTERFACE otlp_c sequel asciichat-sqlite3)
   if(NOT WIN32)
     if(NOT TARGET OpenSSL::SSL)
@@ -284,11 +289,20 @@ if(_asciichat_cached_gotel)
   target_link_libraries(
     asciichat-nghttp2
     INTERFACE "${_asciichat_gotel_nghttp2_library}")
+  if(WIN32 AND NOT BUILD_SHARED_LIBS)
+    target_link_libraries(
+      gotel
+      INTERFACE asciichat-utf8proc asciichat-pcre2 shell32 advapi32)
+    target_link_libraries(
+      otlp_c
+      INTERFACE
+        asciichat-nghttp2 OpenSSL::SSL OpenSSL::Crypto ws2_32 crypt32 bcrypt)
+  endif()
   include_directories("${_asciichat_gotel_source}/c/include"
                       "${_gotel_otlp_include}" "${_gotel_sequel_include}")
   add_compile_definitions(GOTEL_WITH_SQLITE=1)
   foreach(_library IN ITEMS gotel gotel_cxx otlp_c sequel)
-    if(WIN32)
+    if(WIN32 AND BUILD_SHARED_LIBS)
       install(
         FILES "$<TARGET_FILE:${_library}>"
         DESTINATION bin
