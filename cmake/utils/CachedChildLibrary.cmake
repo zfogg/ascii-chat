@@ -289,10 +289,30 @@ function(
   endif()
   string(APPEND _cache_text
          "set(${source_variable} [==[${source}]==] CACHE PATH \"\" FORCE)\n")
-  string(
-    SHA256 _identity
-    "${_project_hash}|${_cache_text}|${CMAKE_GENERATOR}|${CMAKE_GENERATOR_PLATFORM}|${CMAKE_GENERATOR_TOOLSET}|${CMAKE_C_COMPILER_VERSION}"
-  )
+  # Downloaded checkouts keep the same directory when their revision or patch
+  # changes. Their extracted timestamps can be older than existing objects,
+  # so the source marker must also select the child build graph.
+  string(TOLOWER "${name}" _source_name)
+  string(REPLACE "_" "-" _source_name "${_source_name}")
+  set(_expected_source "${DEPENDENCY_CACHE_SRC_DIR}/${_source_name}")
+  set(_actual_source "${source}")
+  cmake_path(NORMAL_PATH _expected_source)
+  cmake_path(NORMAL_PATH _actual_source)
+  string(TOUPPER "${name}" _source_upper_name)
+  set(_source_override "FETCHCONTENT_SOURCE_DIR_${_source_upper_name}")
+  set(_source_marker "${DEPENDENCY_CACHE_SRC_DIR}/.metadata/${_source_name}.sha256")
+  set(_source_identity "")
+  if(_actual_source STREQUAL _expected_source AND EXISTS "${_source_marker}"
+     AND NOT (DEFINED ${_source_override} AND NOT "${${_source_override}}" STREQUAL ""))
+    file(READ "${_source_marker}" _source_identity)
+    string(STRIP "${_source_identity}" _source_identity)
+  endif()
+  set(_identity_input
+      "${_project_hash}|${_cache_text}|${CMAKE_GENERATOR}|${CMAKE_GENERATOR_PLATFORM}|${CMAKE_GENERATOR_TOOLSET}|${CMAKE_C_COMPILER_VERSION}")
+  if(_source_identity)
+    string(APPEND _identity_input "|source:${_source_identity}")
+  endif()
+  string(SHA256 _identity "${_identity_input}")
   string(SUBSTRING "${_identity}" 0 16 _identity)
   set(_cache "${DEPENDENCY_CACHE_BUILD_DIR}/${name}/${_identity}")
   set(_binary "${_cache}/build")
