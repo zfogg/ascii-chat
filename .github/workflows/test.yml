@@ -847,7 +847,9 @@ jobs:
         run: |
           library_dirs=$(find "$PWD/.cmake-cache" -type f \( \
             -name 'libwebsockets.so.*' -o -name 'libyyjson.so.*' -o \
-            -name 'libctoon.so' -o -name 'libctoon.so.*' \
+            -name 'libctoon.so' -o -name 'libctoon.so.*' -o \
+            -name 'libasciichat-sqlite3mc.so*' -o -name 'libotlp_c.so*' -o \
+            -name 'libsequel.so*' -o -name 'libnghttp2.so*' \
           \) -printf '%h\n' | sort -u | paste -sd: -)
           test -n "$library_dirs"
           export LD_LIBRARY_PATH="$PWD/build-memory-asan/lib:$library_dirs:${LD_LIBRARY_PATH:-}"
@@ -861,7 +863,9 @@ jobs:
           cache="$PWD/.cmake-cache"
           library_dirs=$(find "$cache" -type f \( \
             -name 'libwebsockets.so.*' -o -name 'libyyjson.so.*' -o \
-            -name 'libctoon.so' -o -name 'libctoon.so.*' \
+            -name 'libctoon.so' -o -name 'libctoon.so.*' -o \
+            -name 'libasciichat-sqlite3mc.so*' -o -name 'libotlp_c.so*' -o \
+            -name 'libsequel.so*' -o -name 'libnghttp2.so*' \
           \) -printf '%h\n' | sort -u | paste -sd: -)
           test -n "$library_dirs"
           export LD_LIBRARY_PATH="$PWD/.valgrind-portaudio/lib:$PWD/build-memory-valgrind/lib:$library_dirs:${LD_LIBRARY_PATH:-}"
