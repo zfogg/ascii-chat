@@ -138,6 +138,10 @@ function(
     list(APPEND _variables EXPAT_DTD EXPAT_NS EXPAT_CHAR_TYPE
          EXPAT_CONTEXT_BYTES EXPAT_ATTR_INFO EXPAT_LARGE_SIZE)
   endif()
+  if(name STREQUAL "expat" OR name STREQUAL "freetype")
+    # Their staged pkg-config and CMake packages embed the configure prefix.
+    list(APPEND _variables CMAKE_INSTALL_PREFIX)
+  endif()
   if(name STREQUAL "libuv")
     list(APPEND _variables LIBUV_MUSL_INCLUDE_DIR LIBUV_KERNEL_HEADERS_DIR
          LIBUV_CLANG_ISOLATE)
@@ -328,11 +332,31 @@ function(
   endif()
   set(_init "${_cache}/initial.cmake")
   file(MAKE_DIRECTORY "${_cache}")
+  # Multiple parent configurations can select the same child simultaneously.
+  # Do not let one read a partially written initial cache from another.
+  file(LOCK "${_cache}/.initial.lock" GUARD FUNCTION TIMEOUT 1200)
   if(EXISTS "${_init}")
     file(READ "${_init}" _old_cache_text)
   endif()
   if(NOT _cache_text STREQUAL _old_cache_text)
     file(WRITE "${_init}" "${_cache_text}")
+  endif()
+  if(ASCIICHAT_CACHED_CHILD_CONFIGURE_EARLY)
+    execute_process(
+      COMMAND "${CMAKE_COMMAND}"
+        "-DCACHED_DEPENDENCY_SOURCE=${project}"
+        "-DCACHED_DEPENDENCY_BUILD=${_binary}"
+        "-DCACHED_DEPENDENCY_GENERATOR=${CMAKE_GENERATOR}"
+        "-DCACHED_DEPENDENCY_GENERATOR_PLATFORM=${CMAKE_GENERATOR_PLATFORM}"
+        "-DCACHED_DEPENDENCY_GENERATOR_TOOLSET=${CMAKE_GENERATOR_TOOLSET}"
+        "-DCACHED_DEPENDENCY_INIT=${_init}"
+        "-DCACHED_DEPENDENCY_TARGET=${build_target}"
+        -DCACHED_DEPENDENCY_CONFIGURE_ONLY=ON
+        -P "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/BuildCachedDependency.cmake"
+      RESULT_VARIABLE _configure_result)
+    if(NOT _configure_result STREQUAL "0")
+      message(FATAL_ERROR "Cached ${name} configure failed: ${_configure_result}")
+    endif()
   endif()
   add_custom_target(
     asciichat-${name}-build

@@ -95,7 +95,24 @@ function(asciichat_configure_freetype)
         SHA256=${_freetype_hash}
         DOWNLOAD_EXTRACT_TIMESTAMP
         TRUE)
-      dependency_cache_makeavailable(freetype)
+      if(USE_MUSL AND NOT BUILD_SHARED_LIBS)
+        fetchcontent_getproperties(freetype)
+        if(NOT freetype_POPULATED)
+          dependency_cache_populate(freetype)
+        endif()
+        include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+        # FreeType generates public configuration headers during configure.
+        set(ASCIICHAT_CACHED_CHILD_CONFIGURE_EARLY ON)
+        asciichat_cached_child_library(
+          freetype "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/freetype" "${freetype_SOURCE_DIR}"
+          FREETYPE_SOURCE_DIR freetype freetype freetype _freetype_child_binary)
+        unset(ASCIICHAT_CACHED_CHILD_CONFIGURE_EARLY)
+        set(freetype_BINARY_DIR "${_freetype_child_binary}/upstream")
+      else()
+        dependency_cache_makeavailable(freetype)
+      endif()
+      set(_asciichat_freetype_source "${freetype_SOURCE_DIR}" PARENT_SCOPE)
+      set(_asciichat_freetype_binary "${freetype_BINARY_DIR}" PARENT_SCOPE)
       if(APPLE)
         asciichat_check_freetype_hvf("${freetype_BINARY_DIR}/include"
                                      "${freetype_SOURCE_DIR}/include")
@@ -119,7 +136,7 @@ function(asciichat_configure_freetype)
       target_include_directories(
         asciichat-freetype
         INTERFACE
-          "${freetype_BINARY_DIR}/include" "${freetype_SOURCE_DIR}/include")
+          "${_asciichat_freetype_binary}/include" "${_asciichat_freetype_source}/include")
     endif()
     return()
   endif()

@@ -20,6 +20,7 @@ function(asciichat_build_expat)
     TRUE
     EXCLUDE_FROM_ALL)
   if(NOT BUILD_SHARED_LIBS)
+    set(CMAKE_INSTALL_PREFIX "${_prefix}")
     fetchcontent_getproperties(expat)
     if(NOT expat_POPULATED)
       dependency_cache_populate(expat)
