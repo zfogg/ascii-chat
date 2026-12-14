@@ -37,10 +37,14 @@ if(PLATFORM_IOS)
       execute_process(
         COMMAND xcrun --sdk iphonesimulator --show-sdk-path
         OUTPUT_VARIABLE IOS_SDK_PATH OUTPUT_STRIP_TRAILING_WHITESPACE)
+      set(_ios_compiler_target
+          "${CMAKE_OSX_ARCHITECTURES}-apple-ios${CMAKE_OSX_DEPLOYMENT_TARGET}-simulator")
     else()
       execute_process(
         COMMAND xcrun --sdk iphoneos --show-sdk-path
         OUTPUT_VARIABLE IOS_SDK_PATH OUTPUT_STRIP_TRAILING_WHITESPACE)
+      set(_ios_compiler_target
+          "${CMAKE_OSX_ARCHITECTURES}-apple-ios${CMAKE_OSX_DEPLOYMENT_TARGET}")
     endif()
 
     message(STATUS "  Downloading bzip2 1.0.8...")
@@ -76,12 +80,14 @@ if(PLATFORM_IOS)
       CONFIGURE_COMMAND ""
       BUILD_COMMAND
         ${CMAKE_COMMAND}
-        -E
-        env
-        "CC=clang"
-        "CFLAGS=-fPIC -isysroot ${IOS_SDK_PATH} -target ${_ios_compiler_target}"
+        -E env
         make
+        CC=${CMAKE_C_COMPILER}
+        AR=${CMAKE_AR}
+        RANLIB=${CMAKE_RANLIB}
+        CFLAGS=-fPIC\ -isysroot\ ${IOS_SDK_PATH}\ -target\ ${_ios_compiler_target}
         -j
+        libbz2.a
       INSTALL_COMMAND
         ${CMAKE_COMMAND} -E make_directory "${BZIP2_PREFIX}/lib"
         "${BZIP2_PREFIX}/include"

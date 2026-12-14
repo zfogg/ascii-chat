@@ -42,10 +42,16 @@ if(BUILD_IOS OR BUILD_IOS_SIM)
   if(BUILD_IOS_SIM)
     set(CMAKE_OSX_SYSROOT "iphonesimulator")
     set(IOS_BUILD_VARIANT "sim")
+    set(CMAKE_C_COMPILER_TARGET
+        "${CMAKE_OSX_ARCHITECTURES}-apple-ios${CMAKE_OSX_DEPLOYMENT_TARGET}-simulator"
+        CACHE STRING "iOS simulator compiler target" FORCE)
     message(STATUS "Platform: iOS Simulator (${CMAKE_OSX_ARCHITECTURES})")
   else()
     set(CMAKE_OSX_SYSROOT "iphoneos")
     set(IOS_BUILD_VARIANT "device")
+    set(CMAKE_C_COMPILER_TARGET
+        "${CMAKE_OSX_ARCHITECTURES}-apple-ios${CMAKE_OSX_DEPLOYMENT_TARGET}"
+        CACHE STRING "iOS device compiler target" FORCE)
     message(STATUS "Platform: iOS Device (arm64)")
   endif()
 

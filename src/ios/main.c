@@ -166,7 +166,7 @@ int asciichat_ios_main(asciichat_ios_mode_t mode) {
   static char simulator_discovery_service[256] =
       "--discovery-service=127.0.0.1";
   static char simulator_discovery_port[] = "--discovery-service-port=27225";
-  static char simulator_discovery_insecure[] = "--discovery-insecure=true";
+  static char simulator_discovery_insecure[] = "--discovery-insecure";
 #endif
   int render_cols = 0;
   int render_rows = 0;
@@ -212,8 +212,7 @@ int asciichat_ios_main(asciichat_ios_mode_t mode) {
 #ifdef ASCIICHAT_IOS_SIMULATOR
   if (mode == ASCIICHAT_IOS_MODE_CLIENT || mode == ASCIICHAT_IOS_MODE_DISCOVERY)
     argv[argc++] = simulator_audio;
-  if (mode == ASCIICHAT_IOS_MODE_MIRROR || mode == ASCIICHAT_IOS_MODE_CLIENT ||
-      mode == ASCIICHAT_IOS_MODE_DISCOVERY)
+  if (mode == ASCIICHAT_IOS_MODE_MIRROR || mode == ASCIICHAT_IOS_MODE_CLIENT)
     argv[argc++] = simulator_test_audio;
   if (mode == ASCIICHAT_IOS_MODE_MIRROR)
     argv[argc++] = simulator_waveform;
@@ -251,6 +250,9 @@ int asciichat_ios_main(asciichat_ios_mode_t mode) {
   int result = asciichat_main(argc, argv);
   snprintf(g_ios_last_error, sizeof(g_ios_last_error), "%s",
            result == 0 ? "" : asciichat_error_format(NULL, result));
+  if (result != 0)
+    os_log_error(OS_LOG_DEFAULT, "iOS native session error: %{public}s",
+                 g_ios_last_error);
   os_log(OS_LOG_DEFAULT, "iOS native session finished result=%d", result);
   atomic_store_explicit(&g_ios_last_result, result, memory_order_release);
   atomic_store_explicit(&g_ios_running, 0, memory_order_release);

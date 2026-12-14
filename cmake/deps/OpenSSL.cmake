@@ -125,16 +125,27 @@ if(PLATFORM_IOS)
 
     # Configure OpenSSL for iOS using clang directly (more reliable than
     # ios64-cross)
-    message(STATUS "  Configuring OpenSSL for iOS (arm64)...")
+    if(BUILD_IOS_SIM)
+      set(_openssl_ios_arch "${CMAKE_OSX_ARCHITECTURES}")
+      set(_openssl_ios_target "darwin64-${_openssl_ios_arch}-cc")
+      set(_openssl_ios_arch_flags "-arch ${_openssl_ios_arch}")
+      set(_openssl_ios_min_flag "-mios-simulator-version-min=${CMAKE_OSX_DEPLOYMENT_TARGET}")
+    else()
+      set(_openssl_ios_arch "arm64")
+      set(_openssl_ios_target "darwin64-arm64-cc")
+      set(_openssl_ios_arch_flags "-arch arm64")
+      set(_openssl_ios_min_flag "-miphoneos-version-min=${CMAKE_OSX_DEPLOYMENT_TARGET}")
+    endif()
+    message(STATUS "  Configuring OpenSSL for iOS (${_openssl_ios_arch})...")
 
     execute_process(
       COMMAND
         bash -c
         "
                 export CC='${CMAKE_C_COMPILER}'
-                export CFLAGS='-arch arm64 -isysroot ${IOS_SDK_PATH} ${_OPENSSL_IOS_MIN_VERSION_FLAG} -fPIC'
-                export LDFLAGS='-arch arm64 -isysroot ${IOS_SDK_PATH} -fPIC'
-                '${OPENSSL_SOURCE_DIR}/Configure' darwin64-arm64-cc --prefix=${OPENSSL_PREFIX} --libdir=lib no-shared no-tests < /dev/null
+                export CFLAGS='${_openssl_ios_arch_flags} -isysroot ${IOS_SDK_PATH} ${_openssl_ios_min_flag} -fPIC'
+                export LDFLAGS='${_openssl_ios_arch_flags} -isysroot ${IOS_SDK_PATH} -fPIC'
+                '${OPENSSL_SOURCE_DIR}/Configure' ${_openssl_ios_target} --prefix=${OPENSSL_PREFIX} --libdir=lib no-shared no-tests no-apps < /dev/null
             "
       WORKING_DIRECTORY "${OPENSSL_SOURCE_DIR}"
       TIMEOUT 60

@@ -28,7 +28,7 @@ file(MAKE_DIRECTORY "${ASCIICHAT_RNNOISE_INSTALL_DIR}/include")
 # bootstrap tools (notably autoreconf). Build the vendored RNNoise sources
 # directly there and for WASM; Unix/musl keeps the upstream autotools path
 # below.
-if(WIN32 OR EMSCRIPTEN)
+if(WIN32 OR EMSCRIPTEN OR PLATFORM_IOS)
   # Keep RNNoise's independent Ninja graph in the shared cache. Parent build
   # trees invoke it under a lock; an unchanged child graph performs no work.
   set(_rnnoise_project "${CMAKE_CURRENT_LIST_DIR}/rnnoise")
@@ -53,6 +53,11 @@ if(WIN32 OR EMSCRIPTEN)
     ITEMS
     CMAKE_C_COMPILER
     CMAKE_C_COMPILER_TARGET
+    CMAKE_SYSTEM_NAME
+    CMAKE_SYSTEM_PROCESSOR
+    CMAKE_OSX_ARCHITECTURES
+    CMAKE_OSX_SYSROOT
+    CMAKE_OSX_DEPLOYMENT_TARGET
     CMAKE_TOOLCHAIN_FILE
     CMAKE_SYSROOT
     CMAKE_BUILD_TYPE

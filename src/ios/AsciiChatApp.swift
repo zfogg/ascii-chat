@@ -1688,6 +1688,9 @@ struct ContentView: View {
             }
         }
         .onAppear {
+            if let launchSession = ProcessInfo.processInfo.arguments.first(where: { $0.hasPrefix("--ios-session=") }) {
+                discoveryCode = String(launchSession.dropFirst("--ios-session=".count))
+            }
             if ProcessInfo.processInfo.arguments.contains("--auto-open-settings") {
                 // Present after the root view has entered a window. Setting a
                 // sheet binding synchronously from onAppear can be dropped by
@@ -1724,8 +1727,7 @@ struct ContentView: View {
                     startSelectedSession()
                 }
             }
-            if ProcessInfo.processInfo.arguments.contains("--auto-start-discovery") && !didStart,
-               IOSMode.discovery.isImplemented {
+            if ProcessInfo.processInfo.arguments.contains("--auto-start-discovery") && !didStart {
                 selectedMode = .discovery
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
                     guard !didStart else { return }
