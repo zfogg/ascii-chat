@@ -76,6 +76,10 @@ function(
     OR
     name
     STREQUAL
+    "x265"
+    OR
+    name
+    STREQUAL
     "rnp")
     list(
       APPEND
@@ -202,6 +206,19 @@ function(
       OPENSSL_CRYPTO_LIBRARY
       OPENSSL_USE_STATIC_LIBS
       CMAKE_PREFIX_PATH)
+  endif()
+  if(name STREQUAL "x265")
+    list(
+      APPEND
+      _variables
+      DEPENDENCY_CACHE_SRC_DIR
+      DEPENDENCY_CACHE_BUILD_DIR
+      MUSL_TARGET
+      MUSL_INCLUDE_DIR
+      MUSL_LIBDIR
+      KERNEL_HEADERS_DIR
+      CMAKE_INSTALL_PREFIX
+      X265_PATCH_ID)
   endif()
   if(name STREQUAL "libwebsockets")
     list(

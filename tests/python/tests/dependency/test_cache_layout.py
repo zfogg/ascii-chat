@@ -191,7 +191,7 @@ def test_musl_libcxx_reuses_staged_packages_offline(tmp_path):
         destination = source / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / relative, destination)
-    cache = tmp_path / "cache"
+    cache = tmp_path / "cache with ' quote"
     staged = cache / "Debug/src/Linux-amd64-musl-clang/libcxx/usr"
     (staged / "lib").mkdir(parents=True)
     (staged / "include/c++/v1").mkdir(parents=True)
@@ -228,7 +228,8 @@ endif()
     ):
         environment[name] = "http://127.0.0.1:9"
     environment["NO_PROXY"] = environment["no_proxy"] = ""
-    for name in ("first", "second"):
+    previous_flags = None
+    for name in ("first", "first", "second"):
         result = subprocess.run(
             [
                 "cmake",
@@ -250,6 +251,13 @@ endif()
             env=environment,
         )
         assert "Downloading musl-compatible libc++" not in result.stdout
+        cache_lines = (tmp_path / name / "CMakeCache.txt").read_text().splitlines()
+        flags = next(
+            line for line in cache_lines if line.startswith("CMAKE_CXX_FLAGS:STRING=")
+        )
+        if previous_flags is not None:
+            assert flags == previous_flags
+        previous_flags = flags
 
 
 def test_downloaded_source_revision_selects_child_build(tmp_path):

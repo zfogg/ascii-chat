@@ -262,6 +262,19 @@ function(configure_musl_post_project)
       set(ALPINE_LIBCXX_INCLUDE_DIR "${ALPINE_LIBCXX_DIR}/usr/include/c++/v1"
           CACHE PATH "Alpine libc++ headers" FORCE)
       message(STATUS "  Alpine libc++ headers: ${ALPINE_LIBCXX_INCLUDE_DIR}")
+      execute_process(
+        COMMAND "${CMAKE_CXX_COMPILER}" -print-resource-dir
+        OUTPUT_VARIABLE
+          _asciichat_clang_resource_dir OUTPUT_STRIP_TRAILING_WHITESPACE)
+      set(_asciichat_musl_cxx_runtime_flags
+          "-nostdinc -isystem \"${ALPINE_LIBCXX_INCLUDE_DIR}\" -isystem \"${_asciichat_clang_resource_dir}/include\" -isystem \"${MUSL_INCLUDE_DIR}\""
+      )
+      if(ASCIICHAT_MUSL_CXX_RUNTIME_FLAGS)
+        string(REPLACE "${ASCIICHAT_MUSL_CXX_RUNTIME_FLAGS}" "" CMAKE_CXX_FLAGS
+               "${CMAKE_CXX_FLAGS}")
+      endif()
+      string(REPLACE "${_asciichat_musl_cxx_runtime_flags}" "" CMAKE_CXX_FLAGS
+             "${CMAKE_CXX_FLAGS}")
       # The toolchain is initialized before the Alpine runtime cache is
       # staged, so its bootstrap flags may contain the host libc++ path.
       # Remove it once the target headers are available; mixing the host
@@ -283,16 +296,15 @@ function(configure_musl_post_project)
              CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
       string(REGEX REPLACE "-nostdinc\\+\\+" "" CMAKE_CXX_FLAGS
              "${CMAKE_CXX_FLAGS}")
-      execute_process(
-        COMMAND "${CMAKE_CXX_COMPILER}" -print-resource-dir
-        OUTPUT_VARIABLE
-          _asciichat_clang_resource_dir OUTPUT_STRIP_TRAILING_WHITESPACE)
-      string(REGEX REPLACE "[ ]*-isystem[ ]+[^ ]*/lib/clang/[0-9.]+/include" ""
+      string(REPLACE "-isystem \"${_asciichat_clang_resource_dir}/include\"" ""
              CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
-      string(
-        APPEND CMAKE_CXX_FLAGS
-        " -nostdinc -isystem \"${ALPINE_LIBCXX_INCLUDE_DIR}\" -isystem \"${_asciichat_clang_resource_dir}/include\" -isystem \"${MUSL_INCLUDE_DIR}\""
-      )
+      string(REPLACE "-isystem ${_asciichat_clang_resource_dir}/include" ""
+             CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
+      string(APPEND CMAKE_CXX_FLAGS " ${_asciichat_musl_cxx_runtime_flags}")
+      string(STRIP "${CMAKE_CXX_FLAGS}" CMAKE_CXX_FLAGS)
+      set(ASCIICHAT_MUSL_CXX_RUNTIME_FLAGS
+          "${_asciichat_musl_cxx_runtime_flags}"
+          CACHE INTERNAL "musl libc++ include flags" FORCE)
       set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}"
           CACHE STRING "C++ compiler flags" FORCE)
     endif()

@@ -67,6 +67,11 @@ if(USE_MUSL)
       "SHA256=${X265_HASH}"
       DOWNLOAD_EXTRACT_TIMESTAMP
       TRUE
+      PATCH_COMMAND
+      "${CMAKE_COMMAND}"
+      "-DX265_SOURCE_DIR=<SOURCE_DIR>"
+      -P
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/patch-x265-cmake.cmake"
       EXCLUDE_FROM_ALL)
     fetchcontent_getproperties(x265)
     if(NOT x265_POPULATED)
@@ -77,20 +82,36 @@ if(USE_MUSL)
       dependency_cache_populate(x265)
       cmake_policy(POP)
     endif()
-    set(X265_SOURCE_DIR "${x265_SOURCE_DIR}")
-    include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/patch-x265-cmake.cmake")
-    add_subdirectory(
-      "${x265_SOURCE_DIR}/source" "${x265_BINARY_DIR}"
-      EXCLUDE_FROM_ALL)
+    if(FETCHCONTENT_SOURCE_DIR_X265)
+      set(X265_SOURCE_DIR "${x265_SOURCE_DIR}")
+      include(
+        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/patch-x265-cmake.cmake")
+    endif()
+    file(
+      SHA256 "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/patch-x265-cmake.cmake"
+      X265_PATCH_ID)
+    include(
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+    asciichat_cached_child_library(
+      x265
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/x265"
+      "${x265_SOURCE_DIR}"
+      X265_SOURCE_DIR
+      x265-static
+      x265-static
+      x265
+      _x265_child_binary)
+    file(MAKE_DIRECTORY "${_x265_child_binary}/upstream")
     target_include_directories(
       x265-static
-      PUBLIC
+      INTERFACE
         "$<BUILD_INTERFACE:${x265_SOURCE_DIR}/source>"
-        "$<BUILD_INTERFACE:${x265_BINARY_DIR}>")
+        "$<BUILD_INTERFACE:${_x265_child_binary}/upstream>")
     add_custom_target(
       asciichat-x265-stage
       COMMAND
-        "${CMAKE_COMMAND}" --install "${x265_BINARY_DIR}" --prefix "${_prefix}"
+        "${CMAKE_COMMAND}" --install "${_x265_child_binary}/upstream" --prefix
+        "${_prefix}"
       COMMAND
         "${CMAKE_COMMAND}" "-DPREFIX=${_prefix}" -P
         "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../scripts/FixX265PkgConfig.cmake"
