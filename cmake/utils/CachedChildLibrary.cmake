@@ -122,6 +122,12 @@ function(
   if(name STREQUAL "libfacedetection")
     list(APPEND _variables ASCIICHAT_SANITIZER_COMPILE_FLAGS)
   endif()
+  if(name STREQUAL "whisper.cpp")
+    list(APPEND _variables WHISPER_DISPATCH_ID)
+    if(WHISPER_DISPATCH_ID)
+      list(APPEND _variables CMAKE_POSITION_INDEPENDENT_CODE)
+    endif()
+  endif()
   if(
     name
     STREQUAL
