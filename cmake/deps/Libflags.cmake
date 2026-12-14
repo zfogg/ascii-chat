@@ -113,7 +113,7 @@ asciichat_cached_source_copy(
   "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libflags" libflags)
 set(_asciichat_use_cached_libflags FALSE)
 set(_asciichat_libflags_cache_platform FALSE)
-if(WIN32 AND BUILD_SHARED_LIBS AND NOT BUILD_STATIC_LIBS)
+if(WIN32 AND NOT (BUILD_SHARED_LIBS AND BUILD_STATIC_LIBS))
   set(_asciichat_libflags_cache_platform TRUE)
 elseif((APPLE OR CMAKE_SYSTEM_NAME STREQUAL "Linux")
        AND NOT (BUILD_SHARED_LIBS AND BUILD_STATIC_LIBS))
@@ -136,7 +136,8 @@ if(
   AND
   TARGET
   cyaml_static)
-  if(WIN32)
+  get_target_property(_libflags_platform_type asciichat-libplatform-cached TYPE)
+  if(WIN32 AND _libflags_platform_type STREQUAL "SHARED_LIBRARY")
     get_target_property(LIBFLAGS_PLATFORM_LIBRARY asciichat-libplatform-cached
                         IMPORTED_IMPLIB)
   else()
@@ -146,7 +147,8 @@ if(
   get_target_property(LIBFLAGS_UTF8PROC_LIBRARY asciichat-utf8proc
                       IMPORTED_LOCATION)
   if(TARGET asciichat-yyjson-cached)
-    if(WIN32)
+    get_target_property(_libflags_yyjson_type asciichat-yyjson-cached TYPE)
+    if(WIN32 AND _libflags_yyjson_type STREQUAL "SHARED_LIBRARY")
       get_target_property(LIBFLAGS_YYJSON_LIBRARY asciichat-yyjson-cached
                           IMPORTED_IMPLIB)
     else()
@@ -277,7 +279,7 @@ if(_asciichat_use_cached_libflags)
   endif()
   set(ASCIICHAT_LIBFLAGS_TARGET asciichat-libflags-cached
       CACHE INTERNAL "libflags target selected by ascii-chat" FORCE)
-  if(WIN32)
+  if(WIN32 AND BUILD_SHARED_LIBS)
     install(
       FILES "$<TARGET_FILE:asciichat-libflags-cached>"
       DESTINATION bin

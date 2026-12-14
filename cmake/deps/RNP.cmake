@@ -54,6 +54,9 @@ function(asciichat_configure_rnp)
   if(NOT ASCIICHAT_RNP_CACHE_CHILD AND (NOT BUILD_SHARED_LIBS OR UNIX))
     dependency_cache_populate(json-c)
     dependency_cache_populate(rnp)
+    if(MSVC OR CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
+      dependency_cache_populate(dirent)
+    endif()
     get_filename_component(
       _rnp_repo "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../.."
       ABSOLUTE)
