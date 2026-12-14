@@ -14,6 +14,171 @@ ROOT = Path(__file__).resolve().parents[4]
 pytestmark = pytest.mark.unit
 
 
+@pytest.mark.parametrize("shared", [False, True])
+@pytest.mark.skipif(
+    platform.system() != "Linux" or not shutil.which("clang++"),
+    reason="requires Linux and Clang C++",
+)
+def test_catch2_cached_child_preserves_exported_targets(tmp_path, shared):
+    source = tmp_path / "source"
+    upstream = tmp_path / "catch2 source"
+    (upstream / "src").mkdir(parents=True)
+    (upstream / "extras").mkdir()
+    source.mkdir()
+    (upstream / "CMakeLists.txt").write_text(
+        "cmake_minimum_required(VERSION 3.30)\nproject(Catch2 CXX)\n"
+        "add_library(Catch2 src/catch.cpp)\n"
+        "add_library(Catch2WithMain src/main.cpp)\n"
+        "target_link_libraries(Catch2WithMain PUBLIC Catch2)\n",
+        encoding="utf-8",
+    )
+    (upstream / "src/catch.cpp").write_text(
+        "int cached_catch() { return 42; }\n", encoding="utf-8"
+    )
+    (upstream / "src/main.cpp").write_text(
+        "int cached_catch(); int main() { return cached_catch() != 42; }\n",
+        encoding="utf-8",
+    )
+    (upstream / "extras/Catch.cmake").write_text(
+        "function(catch_discover_tests target)\n"
+        "  add_test(NAME cached COMMAND ${target})\nendfunction()\n",
+        encoding="utf-8",
+    )
+    (source / "dummy.cpp").write_text("int dummy() { return 0; }\n", encoding="utf-8")
+    (source / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+project(catch2_cache_fixture C CXX)
+set(BUILD_TESTS ON)
+set(ASCIICHAT_TEST_FRAMEWORKS catch2)
+set(CMAKE_DISABLE_FIND_PACKAGE_Catch2 TRUE)
+set(BUILD_SHARED_LIBS {"ON" if shared else "OFF"})
+set(DEPENDENCY_CACHE_ROOT "{(tmp_path / "cache").as_posix()}")
+set(FETCHCONTENT_SOURCE_DIR_CATCH2 "{upstream.as_posix()}")
+include("{ROOT.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
+include("{ROOT.as_posix()}/cmake/deps/Catch2.cmake")
+enable_testing()
+add_executable(smoke dummy.cpp)
+target_link_libraries(smoke PRIVATE Catch2::Catch2WithMain)
+catch_discover_tests(smoke)
+''',
+        encoding="utf-8",
+    )
+    environment = os.environ.copy()
+    environment["CMAKE_BUILD_PARALLEL_LEVEL"] = "1"
+    for name in ("first", "second"):
+        build = tmp_path / name
+        subprocess.run(
+            [
+                "cmake",
+                "-G",
+                "Ninja",
+                "-S",
+                str(source),
+                "-B",
+                str(build),
+                "-DCMAKE_BUILD_TYPE=Debug",
+                f"-DCMAKE_CXX_COMPILER={shutil.which('clang++')}",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        result = subprocess.run(
+            ["cmake", "--build", str(build), "--target", "smoke"],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        subprocess.run(
+            ["ctest", "--test-dir", str(build), "--output-on-failure"],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        if name == "second":
+            assert "ninja: no work to do" in result.stdout
+            assert "Building CXX object a/CMakeFiles/Catch2" not in result.stdout
+
+
+@pytest.mark.parametrize("shared", [False, True])
+@pytest.mark.skipif(
+    platform.system() != "Linux" or not shutil.which("clang++"),
+    reason="requires Linux and Clang C++",
+)
+def test_abseil_cached_child_exports_full_target_graph(tmp_path, shared):
+    source = tmp_path / "source"
+    upstream = tmp_path / "abseil source"
+    source.mkdir()
+    upstream.mkdir()
+    (upstream / "CMakeLists.txt").write_text(
+        "cmake_minimum_required(VERSION 3.30)\nproject(absl CXX)\n"
+        "foreach(name base strings extra)\n"
+        '  add_library(${name} "${name}.cpp")\n'
+        "  add_library(absl::${name} ALIAS ${name})\n"
+        "  install(TARGETS ${name} EXPORT abslTargets)\n"
+        "endforeach()\n",
+        encoding="utf-8",
+    )
+    for name in ("base", "strings", "extra"):
+        (upstream / f"{name}.cpp").write_text(
+            f"int {name}() {{ return 1; }}\n", encoding="utf-8"
+        )
+    (source / "main.cpp").write_text(
+        "int base(); int strings(); int extra(); "
+        "int main() { return base() + strings() + extra() != 3; }\n",
+        encoding="utf-8",
+    )
+    (source / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+project(abseil_cache_fixture C CXX)
+set(ASCIICHAT_BUILD_DEPS_FROM_SOURCE ON)
+set(BUILD_SHARED_LIBS {"ON" if shared else "OFF"})
+set(DEPENDENCY_CACHE_ROOT "{(tmp_path / "cache").as_posix()}")
+set(FETCHCONTENT_SOURCE_DIR_ABSEIL "{upstream.as_posix()}")
+include("{ROOT.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
+include("{ROOT.as_posix()}/cmake/deps/Abseil.cmake")
+add_executable(smoke main.cpp)
+target_link_libraries(smoke PRIVATE asciichat-abseil absl::extra)
+''',
+        encoding="utf-8",
+    )
+    environment = os.environ.copy()
+    environment["CMAKE_BUILD_PARALLEL_LEVEL"] = "1"
+    for name in ("first", "second"):
+        build = tmp_path / name
+        subprocess.run(
+            [
+                "cmake",
+                "-G",
+                "Ninja",
+                "-S",
+                str(source),
+                "-B",
+                str(build),
+                "-DCMAKE_BUILD_TYPE=Release",
+                f"-DCMAKE_CXX_COMPILER={shutil.which('clang++')}",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        result = subprocess.run(
+            ["cmake", "--build", str(build), "--target", "smoke"],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        subprocess.run([str(build / "smoke")], check=True)
+        if name == "second":
+            assert "ninja: no work to do" in result.stdout
+            assert "Building CXX object a/CMakeFiles/" not in result.stdout
+
+
 @pytest.mark.skipif(
     platform.system() != "Linux"
     or not Path("/usr/include/linux/types.h").exists()

@@ -96,6 +96,14 @@ function(
     OR
     name
     STREQUAL
+    "abseil"
+    OR
+    name
+    STREQUAL
+    "catch2"
+    OR
+    name
+    STREQUAL
     "rnp")
     list(
       APPEND
@@ -229,6 +237,12 @@ function(
   if(name STREQUAL "mimalloc")
     list(APPEND _variables MIMALLOC_CACHE_MUSL MIMALLOC_CACHE_TRACK_ASAN
          ASCIICHAT_CACHED_LIBRARY_SHARED)
+  endif()
+  if(name STREQUAL "abseil")
+    list(APPEND _variables ABSEIL_INTEGRATION_ID ABSEIL_CACHE_SHARED)
+  endif()
+  if(name STREQUAL "catch2")
+    list(APPEND _variables CATCH2_INTEGRATION_ID CATCH2_CACHE_SHARED)
   endif()
   if(name STREQUAL "x265")
     list(
@@ -426,6 +440,11 @@ function(
   string(SUBSTRING "${_identity}" 0 16 _identity)
   set(_cache "${DEPENDENCY_CACHE_BUILD_DIR}/${name}/${_identity}")
   set(_binary "${_cache}/build")
+  if((name STREQUAL "abseil" OR name STREQUAL "catch2") AND WIN32)
+    # MSVC cannot always write very long nested object paths, even on hosts
+    # with long-path support enabled. These projects have long source names.
+    set(_binary "${_cache}/b")
+  endif()
   set(_runtime "")
   set(_archive
       "${_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${library_name}${CMAKE_STATIC_LIBRARY_SUFFIX}"
@@ -434,6 +453,10 @@ function(
     set(_archive "${FONTCACHE_PREFIX}/lib/libfontconfig.a")
   elseif(name STREQUAL "alsa-lib")
     set(_archive "${ALSACACHE_PREFIX}/lib/libasound.a")
+  elseif(name STREQUAL "abseil")
+    set(_archive "${_binary}/abseil-ready.stamp")
+  elseif(name STREQUAL "catch2")
+    set(_archive "${_binary}/catch2-ready.stamp")
   endif()
   if(
     (name STREQUAL "ctoon" OR name STREQUAL "yyjson" OR name STREQUAL "libplatform" OR name STREQUAL "libvterm" OR name STREQUAL "rnp" OR name STREQUAL "libflags" OR name STREQUAL "sqlite3mc" OR name STREQUAL "gotel" OR name STREQUAL "mimalloc")
@@ -525,6 +548,13 @@ function(
         FATAL_ERROR "Cached ${name} configure failed: ${_configure_result}")
     endif()
   endif()
+  if(name STREQUAL "abseil")
+    include("${_binary}/abseil-archives.cmake")
+    list(APPEND _byproducts ${ASCIICHAT_ABSEIL_ARCHIVES})
+  elseif(name STREQUAL "catch2")
+    include("${_binary}/catch2-artifacts.cmake")
+    list(APPEND _byproducts ${ASCIICHAT_CATCH2_ARTIFACTS})
+  endif()
   add_custom_target(
     asciichat-${name}-build
     COMMAND
@@ -542,7 +572,10 @@ function(
     BYPRODUCTS ${_byproducts}
     COMMENT "Checking cached ${name} build"
     VERBATIM)
-  if(_runtime)
+  if(name STREQUAL "abseil" OR name STREQUAL "catch2")
+    # These children export their actual imported targets separately.
+    add_library(${output_target} INTERFACE IMPORTED GLOBAL)
+  elseif(_runtime)
     add_library(${output_target} SHARED IMPORTED GLOBAL)
     set_target_properties(
       ${output_target}
