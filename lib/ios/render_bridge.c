@@ -62,9 +62,11 @@ static bool ios_render_bridge_init(void) {
   bool font_is_path = false;
   const uint8_t *font_data = NULL;
   size_t font_data_size = 0;
-  if (platform_font_resolve(g_requested_font_spec, resolved_font,
+  if (!g_requested_font_spec[0] ||
+      platform_font_resolve(g_requested_font_spec, resolved_font,
                             sizeof(resolved_font), &font_is_path, &font_data,
-                            &font_data_size) != ASCIICHAT_OK) {
+                            &font_data_size) != ASCIICHAT_OK ||
+      !font_data || font_data_size == 0) {
     strlcpy(resolved_font, "default", sizeof(resolved_font));
     font_data = g_font_default;
     font_data_size = g_font_default_size;

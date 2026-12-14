@@ -166,6 +166,7 @@ int asciichat_ios_main(asciichat_ios_mode_t mode) {
   static char simulator_waveform[] = "--waveform";
   static char simulator_no_auth[] = "--no-auth";
   static char simulator_no_encrypt[] = "--no-encrypt";
+  static char simulator_no_webrtc[] = "--no-webrtc";
   static char simulator_discovery_service[256] =
       "--discovery-service=ws://127.0.0.1:27227";
   static char simulator_discovery_insecure[] = "--discovery-insecure";
@@ -236,6 +237,8 @@ int asciichat_ios_main(asciichat_ios_mode_t mode) {
      * and the shared client authentication path intact. */
     argv[argc++] = simulator_no_auth;
     argv[argc++] = simulator_no_encrypt;
+    if (mode == ASCIICHAT_IOS_MODE_DISCOVERY)
+      argv[argc++] = simulator_no_webrtc;
   }
   if (mode == ASCIICHAT_IOS_MODE_DISCOVERY) {
     const char *discovery_host = getenv("ASCII_CHAT_IOS_DISCOVERY_SERVICE");

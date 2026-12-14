@@ -652,12 +652,24 @@ static asciichat_error_t create_session(discovery_session_t *session) {
            sizeof(params.identity_seckey));
     params.capabilities = 3;
     params.max_participants = MAX_SESSION_PARTICIPANTS;
-    params.session_type = SESSION_TYPE_WEBRTC;
+    params.session_type = GET_OPTION(no_webrtc) ? SESSION_TYPE_DIRECT_TCP
+                                                : SESSION_TYPE_WEBRTC;
     params.has_password = session->password[0] != 0;
     SAFE_STRNCPY(params.password, session->password, sizeof(params.password));
     // An empty address lets ACDS use the creator's observed source address.
     params.acds_expose_ip = GET_OPTION(discovery_expose_ip);
     params.server_port = (uint16_t)GET_OPTION(port);
+    if (params.session_type == SESSION_TYPE_DIRECT_TCP) {
+      const char *advertised_address =
+          getenv("ASCII_CHAT_DISCOVERY_HOST_ADDRESS");
+      const char *bind_address = GET_OPTION(webrtc_bind_address);
+      SAFE_STRNCPY(params.server_address,
+                   advertised_address && advertised_address[0]
+                       ? advertised_address
+                       : (bind_address && bind_address[0] ? bind_address
+                                                          : "127.0.0.1"),
+                   sizeof(params.server_address));
+    }
     if (GET_OPTION(quic_bind_address)[0] ||
         (GET_OPTION(webtransport_bind_address)[0] ||
          GET_OPTION(webtransport_origin)[0]))
@@ -2133,9 +2145,17 @@ discovery_session_start_host(discovery_session_t *session) {
   int host_port = GET_OPTION(port);
   // A local host may not have a public NAT result yet.  Advertise the local
   // endpoint rather than sending an empty address to ACDS.
-  if (!session->host_address[0])
-    SAFE_STRNCPY(session->host_address, "127.0.0.1",
+  if (!session->host_address[0]) {
+    const char *advertised_address =
+        getenv("ASCII_CHAT_DISCOVERY_HOST_ADDRESS");
+    const char *bind_address = GET_OPTION(webrtc_bind_address);
+    SAFE_STRNCPY(session->host_address,
+                 advertised_address && advertised_address[0]
+                     ? advertised_address
+                     : (bind_address && bind_address[0] ? bind_address
+                                                        : "127.0.0.1"),
                  sizeof(session->host_address));
+  }
   acip_host_announcement_t announcement = {0};
   memcpy(announcement.session_id, session->session_id,
          sizeof(announcement.session_id));
