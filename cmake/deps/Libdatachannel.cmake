@@ -111,70 +111,70 @@ function(asciichat_build_libdatachannel)
     set(LIBDATACHANNEL_SOURCE_DIR "${libdatachannel_SOURCE_DIR}")
     include("${_libdatachannel_patch}")
   endif()
-  if((CMAKE_SYSTEM_NAME STREQUAL "Linux" OR PLATFORM_IOS)
-     AND NOT BUILD_SHARED_LIBS)
-    if(NOT TARGET OpenSSL::SSL)
-      find_package(OpenSSL REQUIRED)
-    endif()
-    find_package(Threads REQUIRED)
-    file(SHA256 "${CMAKE_CURRENT_FUNCTION_LIST_FILE}"
-         LIBDATACHANNEL_INTEGRATION_ID)
-    file(SHA256 "${_libdatachannel_patch}" LIBDATACHANNEL_PATCH_ID)
-    set(LIBDATACHANNEL_CACHE_CROSS "${USE_MUSL}")
-    if(PLATFORM_IOS)
-      set(LIBDATACHANNEL_CACHE_CROSS TRUE)
-      set(OPENSSL_USE_STATIC_LIBS TRUE)
-    endif()
-    include(
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
-    asciichat_cached_child_library(
-      libdatachannel
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/libdatachannel"
-      "${libdatachannel_SOURCE_DIR}"
-      LIBDATACHANNEL_SOURCE_DIR
-      datachannel
-      datachannel
-      datachannel
-      _libdatachannel_child_binary
-      juice
-      usrsctp)
-    if(TARGET asciichat-openssl-musl)
-      add_dependencies(asciichat-libdatachannel-build asciichat-openssl-musl)
-    endif()
-    foreach(_library IN ITEMS juice usrsctp)
-      add_library(asciichat-libdatachannel-${_library} STATIC IMPORTED GLOBAL)
-      set_target_properties(
-        asciichat-libdatachannel-${_library}
-        PROPERTIES
-          IMPORTED_LOCATION
-          "${_libdatachannel_child_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${_library}${CMAKE_STATIC_LIBRARY_SUFFIX}"
-      )
-      add_dependencies(asciichat-libdatachannel-${_library}
-                       asciichat-libdatachannel-build)
-    endforeach()
+  if(NOT TARGET OpenSSL::SSL)
+    find_package(OpenSSL REQUIRED)
+  endif()
+  find_package(Threads REQUIRED)
+  file(SHA256 "${CMAKE_CURRENT_FUNCTION_LIST_FILE}"
+       LIBDATACHANNEL_INTEGRATION_ID)
+  file(SHA256 "${_libdatachannel_patch}" LIBDATACHANNEL_PATCH_ID)
+  set(LIBDATACHANNEL_CACHE_CROSS "${USE_MUSL}")
+  if(PLATFORM_IOS)
+    set(LIBDATACHANNEL_CACHE_CROSS TRUE)
+    set(OPENSSL_USE_STATIC_LIBS TRUE)
+  endif()
+  include(
+    "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+  set(LIBDATACHANNEL_CACHE_SHARED "${BUILD_SHARED_LIBS}")
+  set(ASCIICHAT_CACHED_LIBRARY_SHARED "${BUILD_SHARED_LIBS}")
+  asciichat_cached_child_library(
+    libdatachannel
+    "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/libdatachannel"
+    "${libdatachannel_SOURCE_DIR}"
+    LIBDATACHANNEL_SOURCE_DIR
+    datachannel
+    datachannel
+    datachannel
+    _libdatachannel_child_binary
+    juice
+    usrsctp)
+  unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
+  if(TARGET asciichat-openssl-musl)
+    add_dependencies(asciichat-libdatachannel-build asciichat-openssl-musl)
+  endif()
+  foreach(_library IN ITEMS juice usrsctp)
+    add_library(asciichat-libdatachannel-${_library} STATIC IMPORTED GLOBAL)
     set_target_properties(
-      datachannel
-      PROPERTIES IMPORTED_LINK_INTERFACE_LANGUAGES CXX)
-    target_compile_definitions(
-      datachannel
-      INTERFACE RTC_STATIC RTC_ENABLE_WEBSOCKET=0 RTC_ENABLE_MEDIA=0)
-    target_include_directories(
-      datachannel
-      INTERFACE "${libdatachannel_SOURCE_DIR}/include")
+      asciichat-libdatachannel-${_library}
+      PROPERTIES
+        IMPORTED_LOCATION
+        "${_libdatachannel_child_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${_library}${CMAKE_STATIC_LIBRARY_SUFFIX}"
+    )
+    add_dependencies(asciichat-libdatachannel-${_library}
+                     asciichat-libdatachannel-build)
+  endforeach()
+  set_target_properties(
+    datachannel
+    PROPERTIES IMPORTED_LINK_INTERFACE_LANGUAGES CXX)
+  target_compile_definitions(
+    datachannel
+    INTERFACE RTC_ENABLE_WEBSOCKET=0 RTC_ENABLE_MEDIA=0)
+  if(NOT BUILD_SHARED_LIBS)
+    target_compile_definitions(datachannel INTERFACE RTC_STATIC)
+  endif()
+  target_include_directories(
+    datachannel
+    INTERFACE "${libdatachannel_SOURCE_DIR}/include")
+  if(NOT BUILD_SHARED_LIBS)
     target_link_libraries(
       datachannel
-      INTERFACE
-        asciichat-libdatachannel-usrsctp asciichat-libdatachannel-juice
-        OpenSSL::SSL Threads::Threads ${CMAKE_DL_LIBS})
-  else()
-    add_subdirectory(
-      "${libdatachannel_SOURCE_DIR}" "${libdatachannel_BINARY_DIR}"
-      EXCLUDE_FROM_ALL)
-    if(WIN32)
-      target_compile_definitions(
-        datachannel
-        PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
-    endif()
+      INTERFACE asciichat-libdatachannel-usrsctp asciichat-libdatachannel-juice)
+  endif()
+  target_link_libraries(
+    datachannel
+    INTERFACE OpenSSL::SSL Threads::Threads ${CMAKE_DL_LIBS})
+  if(WIN32)
+    target_link_libraries(datachannel INTERFACE ws2_32 crypt32 iphlpapi bcrypt)
   endif()
   set(_asciichat_libdatachannel_source "${libdatachannel_SOURCE_DIR}"
       PARENT_SCOPE)

@@ -244,6 +244,8 @@ function(
       LIBDATACHANNEL_INTEGRATION_ID
       LIBDATACHANNEL_PATCH_ID
       LIBDATACHANNEL_CACHE_CROSS
+      LIBDATACHANNEL_CACHE_SHARED
+      ASCIICHAT_CACHED_LIBRARY_SHARED
       OPENSSL_ROOT_DIR
       OPENSSL_INCLUDE_DIR
       OPENSSL_SSL_LIBRARY
@@ -481,7 +483,7 @@ function(
     set(_archive "${_binary}/catch2-ready.stamp")
   endif()
   if(
-    (name STREQUAL "ctoon" OR name STREQUAL "yyjson" OR name STREQUAL "libplatform" OR name STREQUAL "libvterm" OR name STREQUAL "rnp" OR name STREQUAL "libflags" OR name STREQUAL "sqlite3mc" OR name STREQUAL "gotel" OR name STREQUAL "mimalloc" OR name STREQUAL "freetype" OR name STREQUAL "zlib" OR name STREQUAL "expat" OR name STREQUAL "opus" OR name STREQUAL "zstd" OR name STREQUAL "miniupnpc" OR name STREQUAL "pcre2" OR name STREQUAL "portaudio" OR name STREQUAL "libwebsockets")
+    (name STREQUAL "ctoon" OR name STREQUAL "yyjson" OR name STREQUAL "libplatform" OR name STREQUAL "libvterm" OR name STREQUAL "rnp" OR name STREQUAL "libflags" OR name STREQUAL "sqlite3mc" OR name STREQUAL "gotel" OR name STREQUAL "mimalloc" OR name STREQUAL "freetype" OR name STREQUAL "zlib" OR name STREQUAL "expat" OR name STREQUAL "opus" OR name STREQUAL "zstd" OR name STREQUAL "miniupnpc" OR name STREQUAL "pcre2" OR name STREQUAL "portaudio" OR name STREQUAL "libwebsockets" OR name STREQUAL "libdatachannel")
     AND ASCIICHAT_CACHED_LIBRARY_SHARED)
     if(WIN32)
       set(_runtime

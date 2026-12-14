@@ -7,7 +7,7 @@ endif()
 set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
-set(BUILD_SHARED_LIBS OFF)
+set(BUILD_SHARED_LIBS "${LIBDATACHANNEL_CACHE_SHARED}")
 set(BUILD_SHARED_DEPS_LIBS OFF)
 set(NO_TESTS ON)
 set(NO_EXAMPLES ON)
@@ -19,6 +19,9 @@ set(PREFER_SYSTEM_LIB OFF)
 set(WARNINGS_AS_ERRORS OFF)
 set(sctp_werror OFF)
 add_subdirectory("${LIBDATACHANNEL_SOURCE_DIR}" upstream EXCLUDE_FROM_ALL)
+if(WIN32)
+  target_compile_definitions(datachannel PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+endif()
 foreach(_target IN ITEMS datachannel juice usrsctp)
   set_target_properties(
     ${_target}
@@ -29,4 +32,22 @@ foreach(_target IN ITEMS datachannel juice usrsctp)
       PROPERTIES "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
     )
   endforeach()
+endforeach()
+set_target_properties(
+  datachannel
+  PROPERTIES
+    OUTPUT_NAME
+    datachannel
+    DEBUG_POSTFIX
+    ""
+    LIBRARY_OUTPUT_DIRECTORY
+    "${CMAKE_BINARY_DIR}/lib"
+    RUNTIME_OUTPUT_DIRECTORY
+    "${CMAKE_BINARY_DIR}/bin")
+foreach(_config DEBUG DEV RELEASE RELWITHDEBINFO MINSIZEREL)
+  set_target_properties(
+    datachannel
+    PROPERTIES
+      "LIBRARY_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
+      "RUNTIME_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/bin")
 endforeach()
