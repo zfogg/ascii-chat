@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.30)
 project(cached_gotel LANGUAGES C CXX)
-if(USE_MUSL)
-  # The host pkg-config database can describe glibc OpenSSL dependencies.
+if(USE_MUSL OR CMAKE_SYSTEM_NAME STREQUAL "iOS")
+  # The host pkg-config database can describe incompatible OpenSSL dependencies.
   # This child is supplied with explicit target-library locations instead.
   set(CMAKE_DISABLE_FIND_PACKAGE_PkgConfig TRUE)
 endif()
