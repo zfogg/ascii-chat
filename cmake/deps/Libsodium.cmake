@@ -34,12 +34,31 @@ if(PLATFORM_IOS)
   set(LIBSODIUM_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/libsodium/build")
 
   # Determine iOS SDK path
-  if(BUILD_IOS_SIM)
-    set(IOS_SDK_PATH "$(xcrun --sdk iphonesimulator --show-sdk-path)")
+  string(TOLOWER "${CMAKE_OSX_SYSROOT}" _ios_sysroot_lower)
+  if(BUILD_IOS_SIM OR _ios_sysroot_lower MATCHES "iphonesimulator")
     set(IOS_SDK_NAME "iphonesimulator")
+    set(IOS_DEPLOYMENT_FLAG "-mios-simulator-version-min=16.0")
   else()
-    set(IOS_SDK_PATH "$(xcrun --sdk iphoneos --show-sdk-path)")
     set(IOS_SDK_NAME "iphoneos")
+    set(IOS_DEPLOYMENT_FLAG "-miphoneos-version-min=16.0")
+  endif()
+  execute_process(
+    COMMAND xcrun --sdk "${IOS_SDK_NAME}" --show-sdk-path
+    OUTPUT_VARIABLE IOS_SDK_PATH OUTPUT_STRIP_TRAILING_WHITESPACE
+    COMMAND_ERROR_IS_FATAL ANY)
+  set(_ios_architectures "${CMAKE_OSX_ARCHITECTURES}")
+  if(NOT _ios_architectures)
+    set(_ios_architectures arm64)
+  endif()
+  set(_ios_arch_flags "")
+  foreach(_ios_arch IN LISTS _ios_architectures)
+    string(APPEND _ios_arch_flags " -arch ${_ios_arch}")
+  endforeach()
+  list(GET _ios_architectures 0 _ios_host_arch)
+  if(_ios_host_arch STREQUAL "x86_64")
+    set(_ios_autoconf_host x86_64-apple-darwin)
+  else()
+    set(_ios_autoconf_host arm-apple-darwin)
   endif()
 
   if(NOT EXISTS "${LIBSODIUM_PREFIX}/lib/libsodium.a")
@@ -64,12 +83,12 @@ if(PLATFORM_IOS)
         --enable-static
         --disable-shared
         --with-pic
-        --host=arm-apple-darwin
-        CC=clang
-        CFLAGS=-isysroot\ ${IOS_SDK_PATH}\ -arch\ arm64\ -miphoneos-version-min=16.0
+        "--host=${_ios_autoconf_host}"
+        "CC=${CMAKE_C_COMPILER}"
+        "CFLAGS=-isysroot ${IOS_SDK_PATH}${_ios_arch_flags} ${IOS_DEPLOYMENT_FLAG}"
         LD=ld
-        LDFLAGS=-isysroot\ ${IOS_SDK_PATH}\ -arch\ arm64
-      BUILD_COMMAND make -j
+        "LDFLAGS=-isysroot ${IOS_SDK_PATH}${_ios_arch_flags} ${IOS_DEPLOYMENT_FLAG}"
+      BUILD_COMMAND make
       INSTALL_COMMAND make install
       BUILD_BYPRODUCTS ${LIBSODIUM_PREFIX}/lib/libsodium.a
       LOG_DOWNLOAD TRUE
