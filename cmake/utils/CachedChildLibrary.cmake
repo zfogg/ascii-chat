@@ -234,7 +234,8 @@ function(
       ALSACACHE_INTEGRATION_ID)
   endif()
   if(name STREQUAL "portaudio")
-    list(APPEND _variables PA_CACHE_ALSA_INCLUDE PA_CACHE_ALSA_LIBRARY)
+    list(APPEND _variables PA_CACHE_ALSA_INCLUDE PA_CACHE_ALSA_LIBRARY
+         PA_CACHE_SHARED ASCIICHAT_CACHED_LIBRARY_SHARED)
   endif()
   if(name STREQUAL "libdatachannel")
     list(
@@ -477,7 +478,7 @@ function(
     set(_archive "${_binary}/catch2-ready.stamp")
   endif()
   if(
-    (name STREQUAL "ctoon" OR name STREQUAL "yyjson" OR name STREQUAL "libplatform" OR name STREQUAL "libvterm" OR name STREQUAL "rnp" OR name STREQUAL "libflags" OR name STREQUAL "sqlite3mc" OR name STREQUAL "gotel" OR name STREQUAL "mimalloc" OR name STREQUAL "freetype" OR name STREQUAL "zlib" OR name STREQUAL "expat" OR name STREQUAL "opus" OR name STREQUAL "zstd" OR name STREQUAL "miniupnpc" OR name STREQUAL "pcre2")
+    (name STREQUAL "ctoon" OR name STREQUAL "yyjson" OR name STREQUAL "libplatform" OR name STREQUAL "libvterm" OR name STREQUAL "rnp" OR name STREQUAL "libflags" OR name STREQUAL "sqlite3mc" OR name STREQUAL "gotel" OR name STREQUAL "mimalloc" OR name STREQUAL "freetype" OR name STREQUAL "zlib" OR name STREQUAL "expat" OR name STREQUAL "opus" OR name STREQUAL "zstd" OR name STREQUAL "miniupnpc" OR name STREQUAL "pcre2" OR name STREQUAL "portaudio")
     AND ASCIICHAT_CACHED_LIBRARY_SHARED)
     if(WIN32)
       set(_runtime
@@ -602,6 +603,13 @@ function(
       set_target_properties(
         ${output_target}
         PROPERTIES IMPORTED_IMPLIB "${_archive}")
+    elseif(APPLE)
+      # Imported dylibs use @rpath install names. Tell CMake so consumers get
+      # a build-tree runtime search path for the cached library directory.
+      get_filename_component(_runtime_name "${_runtime}" NAME)
+      set_target_properties(
+        ${output_target}
+        PROPERTIES IMPORTED_SONAME "@rpath/${_runtime_name}")
     endif()
   else()
     add_library(${output_target} STATIC IMPORTED GLOBAL)
