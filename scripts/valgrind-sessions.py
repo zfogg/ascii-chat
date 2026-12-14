@@ -95,9 +95,12 @@ class Session:
             or ("Error (" in text and "Details:" in text)
         )
 
-    def wait_screen(self, predicate, description: str, timeout: float = 120):
+    def wait_screen(
+        self, predicate, description: str, timeout: float = 120, retry_key: str = ""
+    ):
         deadline = time.monotonic() + timeout
         dismiss_after = 0.0
+        retry_after = time.monotonic() + 15
         text = ""
         while time.monotonic() < deadline:
             text = self.terminal.pump(0.2)
@@ -107,6 +110,9 @@ class Session:
                     dismiss_after = time.monotonic() + 2
             elif predicate(text):
                 return text
+            elif retry_key and time.monotonic() >= retry_after:
+                self.terminal.write(retry_key)
+                retry_after = time.monotonic() + 15
             if not self.terminal.process.isalive():
                 break
         self.output.with_suffix(".screen.txt").write_text(text, encoding="utf-8")
@@ -174,7 +180,11 @@ class Session:
 
     def show(self, key: str, label: str):
         self.terminal.write(key)
-        self.wait_screen(lambda text: label in text, f"missing {label} after {key!r}")
+        self.wait_screen(
+            lambda text: label in text,
+            f"missing {label} after {key!r}",
+            retry_key=key,
+        )
         print(f"{self.name}: opened {label}", flush=True)
 
     def stop(self):
