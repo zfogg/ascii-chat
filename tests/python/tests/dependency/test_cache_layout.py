@@ -164,6 +164,82 @@ add_executable(smoke main.c)
     or platform.system() != "Linux"
     or platform.machine() not in ("x86_64", "amd64")
     or not Path("/usr/lib/musl/include/stdlib.h").exists()
+    or not shutil.which("clang"),
+    reason="requires the Linux x86-64 Clang musl toolchain",
+)
+def test_musl_cached_child_reused_by_new_parent(tmp_path):
+    source = tmp_path / "source"
+    child = tmp_path / "child"
+    source.mkdir()
+    child.mkdir()
+    cache = tmp_path / "cache with ' quote"
+    (child / "CMakeLists.txt").write_text(
+        "cmake_minimum_required(VERSION 3.30)\nproject(cached_demo C)\n"
+        'add_library(demo STATIC "${DEMO_SOURCE_DIR}/value.c")\n'
+        'set_target_properties(demo PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")\n',
+        encoding="utf-8",
+    )
+    (source / "value.c").write_text("int demo(void) { return 42; }\n", encoding="utf-8")
+    (source / "main.c").write_text(
+        "int demo(void); int main(void) { return demo() != 42; }\n", encoding="utf-8"
+    )
+    (source / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+set(DEPENDENCY_CACHE_ROOT "{cache.as_posix()}" CACHE PATH "" FORCE)
+set(DEPENDENCY_CACHE_DEFER_TARGET_CONFIGURATION ON)
+include("{ROOT.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
+set(USE_MUSL ON)
+set(DEPENDENCY_CACHE_MUSL ON)
+set(DEPENDENCY_CACHE_COMPILER_HINT Clang)
+cmake_utils_dependency_cache_configure()
+set(CMAKE_TOOLCHAIN_FILE "{ROOT.as_posix()}/cmake/toolchains/Musl.cmake")
+project(musl_child_fixture C)
+include("{ROOT.as_posix()}/cmake/utils/CachedChildLibrary.cmake")
+asciichat_cached_child_library(demo "{child.as_posix()}" "${{CMAKE_SOURCE_DIR}}" DEMO_SOURCE_DIR demo demo demo child_binary)
+add_executable(smoke main.c)
+target_link_libraries(smoke PRIVATE demo)
+''',
+        encoding="utf-8",
+    )
+    environment = os.environ.copy()
+    environment["CMAKE_BUILD_PARALLEL_LEVEL"] = "1"
+    for name in ("first", "second"):
+        build = tmp_path / name
+        subprocess.run(
+            [
+                "cmake",
+                "-G",
+                "Ninja",
+                "-S",
+                str(source),
+                "-B",
+                str(build),
+                "-DCMAKE_BUILD_TYPE=Debug",
+                f"-DCMAKE_C_COMPILER={shutil.which('clang')}",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        result = subprocess.run(
+            ["cmake", "--build", str(build), "--target", "smoke"],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        subprocess.run([str(build / "smoke")], check=True)
+        if name == "second":
+            assert "ninja: no work to do" in result.stdout
+            assert "Building C object CMakeFiles/demo.dir" not in result.stdout
+
+
+@pytest.mark.skipif(
+    os.name == "nt"
+    or platform.system() != "Linux"
+    or platform.machine() not in ("x86_64", "amd64")
+    or not Path("/usr/lib/musl/include/stdlib.h").exists()
     or not shutil.which("clang")
     or not shutil.which("clang++"),
     reason="requires the Linux x86-64 musl and Clang toolchains",

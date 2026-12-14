@@ -53,6 +53,22 @@ function(
       DEPENDENCY_CACHE_ROOT
       VCPKG_TARGET_TRIPLET
       VCPKG_HOST_TRIPLET)
+  if(USE_MUSL)
+    # The musl toolchain resolves its target SDK before compiler detection,
+    # including when a dependency is configured as a separate child project.
+    list(
+      APPEND
+      _variables
+      DEPENDENCY_CACHE_SRC_DIR
+      DEPENDENCY_CACHE_BUILD_DIR
+      ASCIICHAT_MUSL_SYSROOT
+      CMAKE_SYSTEM_PROCESSOR
+      MUSL_TARGET
+      MUSL_INCLUDE_DIR
+      MUSL_LIBDIR
+      KERNEL_HEADERS_DIR
+      ALPINE_LIBCXX_INCLUDE_DIR)
+  endif()
   if(
     name
     STREQUAL
@@ -200,12 +216,14 @@ function(
       _variables
       LIBDATACHANNEL_INTEGRATION_ID
       LIBDATACHANNEL_PATCH_ID
+      LIBDATACHANNEL_CACHE_MUSL
       OPENSSL_ROOT_DIR
       OPENSSL_INCLUDE_DIR
       OPENSSL_SSL_LIBRARY
       OPENSSL_CRYPTO_LIBRARY
       OPENSSL_USE_STATIC_LIBS
-      CMAKE_PREFIX_PATH)
+      CMAKE_PREFIX_PATH
+      CMAKE_TRY_COMPILE_TARGET_TYPE)
   endif()
   if(name STREQUAL "x265")
     list(
@@ -342,6 +360,7 @@ function(
   if(name STREQUAL "tomlc17")
     list(APPEND _variables TOMLC17_SANITIZER_COMPILE_FLAGS)
   endif()
+  list(REMOVE_DUPLICATES _variables)
   set(_cache_text "")
   foreach(_variable IN LISTS _variables)
     if(DEFINED ${_variable} AND NOT "${${_variable}}" STREQUAL "")
