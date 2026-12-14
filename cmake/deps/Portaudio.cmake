@@ -67,6 +67,7 @@ if(USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
       set(ALSA_INCLUDE_DIR "${ALSA_PREFIX}/include")
       set(ALSA_LIBRARY "${ALSA_PREFIX}/lib/libasound.a")
     endif()
+    set(_portaudio_patch "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/patch-portaudio-cmake.cmake")
     dependency_cache_declare(
       portaudio
       BINARY_DIR
@@ -74,8 +75,11 @@ if(USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
       EXCLUDE_FROM_ALL
       URL
       https://github.com/PortAudio/portaudio/archive/refs/tags/v19.7.0.tar.gz
+      URL_HASH SHA256=5af29ba58bbdbb7bbcefaaecc77ec8fc413f0db6f4c4e286c40c3e1b83174fa0
       DOWNLOAD_EXTRACT_TIMESTAMP
-      TRUE)
+      TRUE
+      PATCH_COMMAND "${CMAKE_COMMAND}" "-DPORTAUDIO_SOURCE_DIR=<SOURCE_DIR>"
+      -P "${_portaudio_patch}")
     fetchcontent_getproperties(portaudio)
     if(NOT portaudio_POPULATED)
       cmake_policy(PUSH)
@@ -85,19 +89,35 @@ if(USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
       dependency_cache_populate(portaudio)
       cmake_policy(POP)
     endif()
-    set(PORTAUDIO_SOURCE_DIR "${portaudio_SOURCE_DIR}")
-    include(
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/patch-portaudio-cmake.cmake")
-    add_subdirectory(
-      "${portaudio_SOURCE_DIR}" "${portaudio_BINARY_DIR}"
-      EXCLUDE_FROM_ALL)
+    if(FETCHCONTENT_SOURCE_DIR_PORTAUDIO)
+      set(PORTAUDIO_SOURCE_DIR "${portaudio_SOURCE_DIR}")
+      include("${_portaudio_patch}")
+    endif()
+    if(USE_MUSL AND NOT BUILD_SHARED_LIBS)
+      include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+      set(PA_CACHE_ALSA_INCLUDE "${ALSA_INCLUDE_DIR}")
+      set(PA_CACHE_ALSA_LIBRARY "${ALSA_LIBRARY}")
+      asciichat_cached_child_library(
+        portaudio "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/portaudio" "${portaudio_SOURCE_DIR}"
+        PORTAUDIO_SOURCE_DIR portaudio_static portaudio_static portaudio _portaudio_child_binary)
+      target_include_directories(portaudio_static INTERFACE "${portaudio_SOURCE_DIR}/include")
+      find_package(Threads REQUIRED)
+      target_link_libraries(portaudio_static INTERFACE asciichat-alsa Threads::Threads ${CMAKE_DL_LIBS} m)
+    else()
+      add_subdirectory("${portaudio_SOURCE_DIR}" "${portaudio_BINARY_DIR}" EXCLUDE_FROM_ALL)
+    endif()
+    set(_asciichat_portaudio_source "${portaudio_SOURCE_DIR}" PARENT_SCOPE)
     if(BUILD_SHARED_LIBS)
       set(_target portaudio)
     else()
       set(_target portaudio_static)
     endif()
     if(TARGET asciichat-alsa-musl)
-      add_dependencies(${_target} asciichat-alsa-musl)
+      if(TARGET asciichat-portaudio-build)
+        add_dependencies(asciichat-portaudio-build asciichat-alsa-musl)
+      else()
+        add_dependencies(${_target} asciichat-alsa-musl)
+      endif()
     endif()
   endfunction()
   asciichat_build_portaudio()
@@ -113,7 +133,7 @@ if(USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
       INTERFACE "${_asciichat_portaudio_target}")
     target_include_directories(
       asciichat-portaudio
-      INTERFACE "${portaudio_SOURCE_DIR}/include")
+      INTERFACE "${_asciichat_portaudio_source}/include")
   endif()
   return()
 endif()

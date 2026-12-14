@@ -156,6 +156,9 @@ function(
     list(APPEND _variables ALSACACHE_PREFIX ALSACACHE_CC ALSACACHE_CFLAGS
          ALSACACHE_LDFLAGS ALSACACHE_HOST ALSACACHE_INTEGRATION_ID)
   endif()
+  if(name STREQUAL "portaudio")
+    list(APPEND _variables PA_CACHE_ALSA_INCLUDE PA_CACHE_ALSA_LIBRARY)
+  endif()
   if(
     name
     STREQUAL
