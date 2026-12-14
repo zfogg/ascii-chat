@@ -28,8 +28,8 @@ endif()
 
 # Emscripten's web builds do not link the native FFmpeg encoder path.  Do not
 # require a host x264 pkg-config module when generating the browser targets.
-if(EMSCRIPTEN)
-  message(STATUS "⚠ x264 not needed for Emscripten web targets")
+if(EMSCRIPTEN OR PLATFORM_IOS)
+  message(STATUS "⚠ x264 not needed for this platform's FFmpeg configuration")
   add_library(asciichat-x264 INTERFACE)
   return()
 endif()
@@ -98,26 +98,51 @@ if(USE_MUSL)
       endif()
     endif()
 
-    include(ProcessorCount)
-    processorcount(NPROC)
-    if(NPROC EQUAL 0)
-      set(NPROC 4)
-    endif()
+    # x264 expands CC/CFLAGS/LDFLAGS using shell word splitting. Preserve
+    # quoted toolchain paths by passing each compiler argument through a
+    # wrapper instead of embedding quotes in those environment variables.
     string(REPLACE ";" " " _x264_standard_libraries
            "${CMAKE_C_STANDARD_LIBRARIES}")
-    string(REPLACE "\"" "" _x264_standard_libraries
-           "${_x264_standard_libraries}")
-    set(_x264_ldflags "${CMAKE_EXE_LINKER_FLAGS} ${_x264_standard_libraries}")
+    separate_arguments(_x264_compile_args UNIX_COMMAND "${MUSL_KERNEL_CFLAGS}")
+    separate_arguments(
+      _x264_link_args
+      UNIX_COMMAND "${CMAKE_EXE_LINKER_FLAGS} ${_x264_standard_libraries}")
+    foreach(_x264_kind IN ITEMS compile link)
+      set(_x264_${_x264_kind}_shell "")
+      foreach(_x264_arg IN LISTS _x264_${_x264_kind}_args)
+        string(REPLACE "'" "'\"'\"'" _x264_escaped "${_x264_arg}")
+        string(APPEND _x264_${_x264_kind}_shell " '${_x264_escaped}'")
+      endforeach()
+    endforeach()
+    string(REPLACE "'" "'\"'\"'" _x264_cc "${ASCIICHAT_CLANG_EXECUTABLE}")
+    set(_x264_cc_wrapper "${X264_BUILD_DIR}/compiler-wrapper.sh")
+    string(REPLACE "'" "'\"'\"'" _x264_cc_wrapper_shell "${_x264_cc_wrapper}")
+    string(REPLACE "'" "'\"'\"'" _x264_source_shell "${X264_SOURCE_DIR}")
+    file(
+      WRITE "${_x264_cc_wrapper}" "#!/bin/sh\nset -eu\n"
+      "for arg in \"$@\"; do case \"$arg\" in -c|-E|-S) exec '${_x264_cc}'${_x264_compile_shell} \"$@\" ;; esac; done\n"
+      "exec '${_x264_cc}'${_x264_compile_shell} \"$@\"${_x264_link_shell}\n")
+    file(
+      CHMOD
+      "${_x264_cc_wrapper}"
+      PERMISSIONS
+      OWNER_READ
+      OWNER_WRITE
+      OWNER_EXECUTE
+      GROUP_READ
+      GROUP_EXECUTE
+      WORLD_READ
+      WORLD_EXECUTE)
     set(_x264_configure_wrapper "${X264_BUILD_DIR}/configure-wrapper.sh")
     file(
       WRITE
       "${_x264_configure_wrapper}"
       "#!/bin/sh\n"
       "set -eu\n"
-      "export CC='${ASCIICHAT_CLANG_EXECUTABLE}'\n"
-      "export CFLAGS='${MUSL_KERNEL_CFLAGS} -fPIC'\n"
-      "export LDFLAGS='${_x264_ldflags}'\n"
-      "exec '${X264_SOURCE_DIR}/configure' \"$@\"\n")
+      "export CC='${_x264_cc_wrapper_shell}'\n"
+      "export CFLAGS='-fPIC'\n"
+      "export LDFLAGS=''\n"
+      "exec '${_x264_source_shell}/configure' \"$@\"\n")
     file(
       CHMOD
       "${_x264_configure_wrapper}"
@@ -133,6 +158,8 @@ if(USE_MUSL)
     externalproject_add(
       asciichat-x264-musl
       SOURCE_DIR "${X264_SOURCE_DIR}"
+      PREFIX "${X264_BUILD_DIR}/external"
+      BINARY_DIR "${X264_BUILD_DIR}/work"
       CONFIGURE_COMMAND
         "${_x264_configure_wrapper}"
         --prefix=${X264_PREFIX}
@@ -148,16 +175,13 @@ if(USE_MUSL)
         --disable-ffms
         --disable-gpac
         --disable-lsmash
-      BUILD_COMMAND
-        ${CMAKE_COMMAND} -E env "CC=${ASCIICHAT_CLANG_EXECUTABLE}" make
-        -j${NPROC}
+      BUILD_COMMAND ${CMAKE_COMMAND} -E env "CC=${_x264_cc_wrapper}" make
       INSTALL_COMMAND make install
       BUILD_BYPRODUCTS "${X264_PREFIX}/lib/libx264.a"
       LOG_CONFIGURE TRUE
       LOG_BUILD TRUE
       LOG_INSTALL TRUE
       LOG_OUTPUT_ON_FAILURE TRUE)
-    unset(_x264_ldflags)
     unset(_x264_standard_libraries)
     unset(_x264_configure_wrapper)
     message(

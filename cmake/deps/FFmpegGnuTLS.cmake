@@ -1,19 +1,39 @@
 # GnuTLS supplies HTTPS to the portable Linux FFmpeg build. Keep the
 # dependency chain in the musl cache so it cannot pick up host glibc libs.
 set(_ffmpeg_gnutls_version 3.8.14)
-set(_ffmpeg_gnutls_prefix "${DEPENDENCY_CACHE_BUILD_DIR}/gnutls/install")
+file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _ffmpeg_gnutls_script_id)
+string(
+  SHA256 _ffmpeg_gnutls_identity
+  "${_ffmpeg_gnutls_script_id}|${ASCIICHAT_CLANG_EXECUTABLE}|${CMAKE_C_COMPILER_VERSION}|${MUSL_TARGET}|${MUSL_KERNEL_CFLAGS}|${MUSL_LIBDIR}|${CMAKE_BUILD_TYPE}"
+)
+string(SUBSTRING "${_ffmpeg_gnutls_identity}" 0 16 _ffmpeg_gnutls_identity)
+set(_ffmpeg_gnutls_prefix
+    "${DEPENDENCY_CACHE_BUILD_DIR}/gnutls/${_ffmpeg_gnutls_identity}/install")
 set(_ffmpeg_gnutls_pkgconfig "${_ffmpeg_gnutls_prefix}/lib/pkgconfig")
 set(_ffmpeg_gnutls_archives)
 foreach(_library IN ITEMS gnutls hogweed nettle tasn1 gmp)
   list(APPEND _ffmpeg_gnutls_archives
        "${_ffmpeg_gnutls_prefix}/lib/lib${_library}.a")
 endforeach()
-
-include(ProcessorCount)
-processorcount(_ffmpeg_gnutls_jobs)
-if(NOT _ffmpeg_gnutls_jobs)
-  set(_ffmpeg_gnutls_jobs 4)
+set(_ffmpeg_gnutls_ready "${_ffmpeg_gnutls_prefix}/.ready")
+set(_ffmpeg_gnutls_cached TRUE)
+foreach(
+  _ffmpeg_gnutls_output
+  IN
+  ITEMS
+  ${_ffmpeg_gnutls_archives}
+  "${_ffmpeg_gnutls_ready}"
+  "${_ffmpeg_gnutls_pkgconfig}/gnutls.pc"
+  "${_ffmpeg_gnutls_prefix}/include/gnutls/gnutls.h")
+  if(NOT EXISTS "${_ffmpeg_gnutls_output}")
+    set(_ffmpeg_gnutls_cached FALSE)
+  endif()
+endforeach()
+if(_ffmpeg_gnutls_cached)
+  add_custom_target(asciichat-ffmpeg-gnutls-ready)
+  return()
 endif()
+
 # Let Clang supply compiler-rt itself so Libtool only archives object files.
 set(_ffmpeg_gnutls_ldflags
     "-fuse-ld=lld -static-pie -nostartfiles -rtlib=compiler-rt -unwindlib=none -L${MUSL_LIBDIR} ${MUSL_LIBDIR}/rcrt1.o ${MUSL_LIBDIR}/crti.o ${MUSL_LIBDIR}/crtn.o -L${_ffmpeg_gnutls_prefix}/lib"
@@ -29,7 +49,8 @@ function(_asciichat_ffmpeg_tls_project name url sha256)
   list(TRANSFORM _tls_ARCHIVES PREPEND "${_ffmpeg_gnutls_prefix}/lib/")
   externalproject_add(
     asciichat-ffmpeg-${name}
-    PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/${name}/build"
+    PREFIX
+      "${DEPENDENCY_CACHE_BUILD_DIR}/${name}/${_ffmpeg_gnutls_identity}/build"
     SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/${name}"
     URL "${url}"
     URL_HASH "SHA256=${sha256}"
@@ -51,7 +72,7 @@ function(_asciichat_ffmpeg_tls_project name url sha256)
       --enable-static
       --disable-shared
       ${_tls_OPTIONS}
-    BUILD_COMMAND make -j${_ffmpeg_gnutls_jobs} ${_tls_BUILD_TARGETS}
+    BUILD_COMMAND make ${_tls_BUILD_TARGETS}
     INSTALL_COMMAND make ${_tls_INSTALL_TARGETS}
     INSTALL_BYPRODUCTS ${_tls_ARCHIVES}
     DEPENDS ${_tls_DEPENDS}
@@ -117,3 +138,8 @@ _asciichat_ffmpeg_tls_project(
   --without-zstd
   --with-included-unistring
   --with-default-trust-store-file=/etc/ssl/certs/ca-certificates.crt)
+add_custom_target(
+  asciichat-ffmpeg-gnutls-ready
+  COMMAND "${CMAKE_COMMAND}" -E touch "${_ffmpeg_gnutls_ready}"
+  DEPENDS asciichat-ffmpeg-gnutls
+  VERBATIM)

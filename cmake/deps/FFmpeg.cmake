@@ -20,11 +20,11 @@ option(
 # prefix even when ascii-chat builds Opus in its own build tree.
 function(asciichat_ffmpeg_opus_pkgconfig output)
   if(TARGET Opus::opus)
-    get_target_property(_opus_source Opus::opus SOURCE_DIR)
-    get_target_property(_opus_build Opus::opus BINARY_DIR)
-    set(_opus_include "${_opus_source}/include")
+    # A cache-backed imported target's SOURCE_DIR is the parent project, not
+    # the Opus checkout. Use its public include interface instead.
+    get_target_property(_opus_include Opus::opus INTERFACE_INCLUDE_DIRECTORIES)
     set(_opus_archive "$<TARGET_FILE:Opus::opus>")
-    set(_opus_original_pc "${_opus_build}/opus.pc")
+    set(_opus_original_pc "")
     set(_opus_dependency Opus::opus)
   else()
     set(_opus_include "${_opus_header_include_dir}")
@@ -42,7 +42,7 @@ function(asciichat_ffmpeg_opus_pkgconfig output)
   if(EXISTS "${_opus_original_pc}")
     file(STRINGS "${_opus_original_pc}" _opus_version REGEX "^Version:")
   endif()
-  set(_opus_pc "${CMAKE_CURRENT_BINARY_DIR}/ffmpeg-opus/$<CONFIG>")
+  set(_opus_pc "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/opus-pkgconfig/$<CONFIG>")
   file(
     GENERATE
     OUTPUT "${_opus_pc}/opus.pc"
@@ -73,21 +73,51 @@ function(asciichat_configure_ffmpeg)
 
     include(ExternalProject)
 
-    set(FFMPEG_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/install")
-    set(FFMPEG_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/build")
-
-    # Get actual iOS SDK path using xcrun
-    if(BUILD_IOS_SIM)
-      execute_process(
-        COMMAND xcrun --sdk iphonesimulator --show-sdk-path
-        OUTPUT_VARIABLE IOS_SDK_PATH OUTPUT_STRIP_TRAILING_WHITESPACE)
-      set(IOS_SDK_NAME "iphonesimulator")
-    else()
-      execute_process(
-        COMMAND xcrun --sdk iphoneos --show-sdk-path
-        OUTPUT_VARIABLE IOS_SDK_PATH OUTPUT_STRIP_TRAILING_WHITESPACE)
-      set(IOS_SDK_NAME "iphoneos")
+    if(NOT TARGET asciichat-x265-stage OR NOT TARGET x265::x265)
+      message(FATAL_ERROR "iOS FFmpeg requires the cache-backed x265 provider")
     endif()
+    string(TOLOWER "${CMAKE_OSX_SYSROOT}" _ffmpeg_sysroot)
+    if(BUILD_IOS_SIM OR _ffmpeg_sysroot MATCHES "iphonesimulator")
+      set(IOS_SDK_NAME iphonesimulator)
+      set(_ffmpeg_min_flag -mios-simulator-version-min)
+    else()
+      set(IOS_SDK_NAME iphoneos)
+      set(_ffmpeg_min_flag -miphoneos-version-min)
+    endif()
+    execute_process(
+      COMMAND xcrun --sdk "${IOS_SDK_NAME}" --show-sdk-path
+      OUTPUT_VARIABLE IOS_SDK_PATH OUTPUT_STRIP_TRAILING_WHITESPACE
+      COMMAND_ERROR_IS_FATAL ANY)
+    set(_ffmpeg_arches "${CMAKE_OSX_ARCHITECTURES}")
+    if(NOT _ffmpeg_arches)
+      set(_ffmpeg_arches arm64)
+    endif()
+    list(LENGTH _ffmpeg_arches _ffmpeg_arch_count)
+    if(NOT _ffmpeg_arch_count EQUAL 1)
+      message(
+        FATAL_ERROR "iOS FFmpeg requires one target architecture per cache")
+    endif()
+    list(GET _ffmpeg_arches 0 _ffmpeg_arch)
+    if(CMAKE_OSX_DEPLOYMENT_TARGET)
+      set(_ffmpeg_min_version "${CMAKE_OSX_DEPLOYMENT_TARGET}")
+    else()
+      set(_ffmpeg_min_version 16.0)
+    endif()
+    get_target_property(_ffmpeg_x265_archive x265-static IMPORTED_LOCATION)
+    file(SHA256 "${CMAKE_CURRENT_FUNCTION_LIST_FILE}" _ffmpeg_integration_hash)
+    string(
+      SHA256 _ffmpeg_identity
+      "${FFMPEG_VERSION}|${FFMPEG_HASH}|${IOS_SDK_PATH}|${_ffmpeg_arch}|${_ffmpeg_min_version}|${CMAKE_C_COMPILER}|${CMAKE_C_COMPILER_VERSION}|${CMAKE_C_FLAGS}|${_ffmpeg_x265_archive}|${_ffmpeg_integration_hash}"
+    )
+    string(SUBSTRING "${_ffmpeg_identity}" 0 16 _ffmpeg_identity)
+    set(FFMPEG_PREFIX
+        "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/${_ffmpeg_identity}/install")
+    set(FFMPEG_BUILD_DIR
+        "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/${_ffmpeg_identity}/build")
+    set(_ffmpeg_env
+        "${CMAKE_COMMAND}" -E env "PKG_CONFIG_PATH="
+        "PKG_CONFIG_LIBDIR=${X265_PREFIX}/lib/pkgconfig" --)
+    file(MAKE_DIRECTORY "${FFMPEG_PREFIX}/include")
 
     if(
       NOT
@@ -118,43 +148,50 @@ function(asciichat_configure_ffmpeg)
         URL https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.xz
         URL_HASH SHA256=${FFMPEG_HASH}
         DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-        SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/ffmpeg"
+        SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/ffmpeg/${FFMPEG_VERSION}"
+        BINARY_DIR "${FFMPEG_BUILD_DIR}/work"
         PREFIX ${FFMPEG_BUILD_DIR}
         STAMP_DIR ${FFMPEG_BUILD_DIR}/stamps
         UPDATE_DISCONNECTED 1
         BUILD_ALWAYS 0
         CONFIGURE_COMMAND
-          bash -c
-          "cd <SOURCE_DIR> && ./configure \
-                --prefix=${FFMPEG_PREFIX} \
-                --enable-cross-compile \
-                --arch=arm64 \
-                --cc=clang \
-                --sysroot=${IOS_SDK_PATH} \
-                --enable-static \
-                --disable-shared \
-                --enable-pic \
-                --disable-programs \
-                --disable-doc \
-                --disable-htmlpages \
-                --disable-manpages \
-                --disable-podpages \
-                --disable-txtpages \
-                --disable-debug \
-                --disable-autodetect \
-                --disable-asm \
-                --disable-inline-asm \
-                --enable-gpl \
-                --enable-protocol=file,http,https,rtsp,rtmp,hls \
-                --enable-demuxer=mov,matroska,avi,gif,image2,mp3,wav,flac,ogg,hls \
-                --enable-decoder=h264,hevc,vp8,vp9,av1,mpeg4,png,gif,mjpeg,mp3,aac,flac,vorbis,opus,pcm_s16le \
-                --enable-encoder=hevc_videotoolbox,libx265 \
-                --enable-libx265 \
-                --enable-parser=h264,hevc,vp8,vp9,av1,mpeg4video,aac,mpegaudio \
-                --enable-swscale \
-                --enable-swresample"
-        BUILD_COMMAND bash -c "cd <SOURCE_DIR> && make -j"
-        INSTALL_COMMAND bash -c "cd <SOURCE_DIR> && make install"
+          ${_ffmpeg_env}
+          <SOURCE_DIR>/configure
+          "--prefix=${FFMPEG_PREFIX}"
+          --enable-cross-compile
+          --target-os=darwin
+          "--arch=${_ffmpeg_arch}"
+          "--cc=${CMAKE_C_COMPILER}"
+          "--sysroot=${IOS_SDK_PATH}"
+          "--extra-cflags=-arch ${_ffmpeg_arch} ${_ffmpeg_min_flag}=${_ffmpeg_min_version}"
+          "--extra-ldflags=-arch ${_ffmpeg_arch} ${_ffmpeg_min_flag}=${_ffmpeg_min_version}"
+          "--extra-libs=-lc++"
+          --pkg-config-flags=--static
+          --enable-static
+          --disable-shared
+          --enable-pic
+          --disable-programs
+          --disable-doc
+          --disable-htmlpages
+          --disable-manpages
+          --disable-podpages
+          --disable-txtpages
+          --disable-debug
+          --disable-autodetect
+          --disable-asm
+          --disable-inline-asm
+          --enable-gpl
+          --enable-protocol=file,http,https,rtsp,rtmp,hls
+          --enable-demuxer=mov,matroska,avi,gif,image2,mp3,wav,flac,ogg,hls
+          --enable-decoder=h264,hevc,vp8,vp9,av1,mpeg4,png,gif,mjpeg,mp3,aac,flac,vorbis,opus,pcm_s16le
+          --enable-encoder=hevc_videotoolbox,libx265
+          --enable-libx265
+          --enable-parser=h264,hevc,vp8,vp9,av1,mpeg4video,aac,mpegaudio
+          --enable-swscale
+          --enable-swresample
+        BUILD_COMMAND ${_ffmpeg_env} make
+        INSTALL_COMMAND ${_ffmpeg_env} make install
+        DEPENDS asciichat-x265-stage
         BUILD_BYPRODUCTS
           ${FFMPEG_PREFIX}/lib/libavformat.a ${FFMPEG_PREFIX}/lib/libavcodec.a
           ${FFMPEG_PREFIX}/lib/libavutil.a ${FFMPEG_PREFIX}/lib/libswscale.a
@@ -187,7 +224,16 @@ function(asciichat_configure_ffmpeg)
         "-framework VideoToolbox"
         "-framework AudioToolbox"
         "-framework Security"
-        "-liconv")
+        "-liconv"
+        "-lc++"
+        x265::x265)
+    add_library(asciichat-ffmpeg INTERFACE IMPORTED GLOBAL)
+    set_target_properties(
+      asciichat-ffmpeg
+      PROPERTIES
+        INTERFACE_INCLUDE_DIRECTORIES "${FFMPEG_INCLUDE_DIRS}"
+        INTERFACE_LINK_LIBRARIES "${FFMPEG_LIBRARIES}")
+    add_dependencies(asciichat-ffmpeg asciichat-ffmpeg-ios)
 
     message(
       STATUS "${BoldGreen}✓${ColorReset} FFmpeg configured (iOS cross-compile):"
@@ -206,16 +252,39 @@ function(asciichat_configure_ffmpeg)
     include(ExternalProject)
     include("${CMAKE_SOURCE_DIR}/cmake/deps/FFmpegGnuTLS.cmake")
     asciichat_ffmpeg_opus_pkgconfig(_ffmpeg_opus_pkgconfig)
-    set(FFMPEG_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/install")
+    file(SHA256 "${CMAKE_CURRENT_FUNCTION_LIST_FILE}" _ffmpeg_musl_script_id)
+    file(SHA256 "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/X264.cmake"
+         _ffmpeg_x264_script_id)
+    if(TARGET Opus::opus)
+      get_target_property(_ffmpeg_opus_library Opus::opus IMPORTED_LOCATION)
+    endif()
+    if(TARGET x265::x265)
+      get_target_property(_ffmpeg_x265_library x265::x265 IMPORTED_LOCATION)
+    endif()
+    string(
+      SHA256 _ffmpeg_musl_identity
+      "${_ffmpeg_musl_script_id}|${_ffmpeg_x264_script_id}|${FFMPEG_VERSION}|${FFMPEG_HASH}|${_ffmpeg_gnutls_identity}|${ASCIICHAT_CLANG_EXECUTABLE}|${CMAKE_C_COMPILER_VERSION}|${MUSL_TARGET}|${MUSL_KERNEL_CFLAGS}|${CMAKE_EXE_LINKER_FLAGS}|${_ffmpeg_opus_library}|${_ffmpeg_x265_library}"
+    )
+    string(SUBSTRING "${_ffmpeg_musl_identity}" 0 16 _ffmpeg_musl_identity)
+    set(FFMPEG_PREFIX
+        "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/${_ffmpeg_musl_identity}/install")
+    set(_ffmpeg_musl_build
+        "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/${_ffmpeg_musl_identity}/build")
     set(FFMPEG_INCLUDE_DIRS "${FFMPEG_PREFIX}/include")
     file(MAKE_DIRECTORY "${FFMPEG_INCLUDE_DIRS}")
     # The defer parser consumes the compilation database before target-level
     # include propagation is available; make FFmpeg headers visible there too.
     add_compile_options("-I${FFMPEG_INCLUDE_DIRS}")
-    set(_ffmpeg_runtime "${DEPENDENCY_CACHE_DIR}/alpine-libcxx/usr/lib")
-    set(_ffmpeg_libs
-        "-lm ${_ffmpeg_runtime}/libc++.a ${_ffmpeg_runtime}/libc++abi.a ${_ffmpeg_runtime}/libunwind.a"
-    )
+    set(_ffmpeg_libs "-lm")
+    if(TARGET x265::x265)
+      foreach(_ffmpeg_runtime IN ITEMS ALPINE_LIBCXX_STATIC
+              ALPINE_LIBCXXABI_STATIC ALPINE_LIBUNWIND_STATIC)
+        if(NOT ${_ffmpeg_runtime})
+          message(FATAL_ERROR "musl FFmpeg requires ${_ffmpeg_runtime}")
+        endif()
+        string(APPEND _ffmpeg_libs " ${${_ffmpeg_runtime}}")
+      endforeach()
+    endif()
     set(_ffmpeg_ldflags "-L${X264_PREFIX}/lib")
     # Use only the archives built for musl. The private pkg-config flags from
     # the Autotools builds also contain flags for linking their probe programs.
@@ -226,7 +295,8 @@ function(asciichat_configure_ffmpeg)
         "${_ffmpeg_gnutls_pkgconfig}" "${X264_PREFIX}/lib/pkgconfig")
     set(_ffmpeg_codec_flags --enable-encoder=libx264 --enable-libx264)
     set(_ffmpeg_codec_link_targets x264::x264 asciichat-opus)
-    set(_ffmpeg_dependencies asciichat-ffmpeg-gnutls asciichat-ffmpeg-opus)
+    set(_ffmpeg_dependencies asciichat-ffmpeg-gnutls-ready asciichat-ffmpeg-opus
+    )
     if(TARGET asciichat-x264-musl)
       list(APPEND _ffmpeg_dependencies asciichat-x264-musl)
     endif()
@@ -246,54 +316,67 @@ function(asciichat_configure_ffmpeg)
     foreach(_lib avformat avcodec avutil swscale swresample)
       list(APPEND _ffmpeg_archives "${FFMPEG_PREFIX}/lib/lib${_lib}.a")
     endforeach()
+    set(_ffmpeg_musl_cached TRUE)
+    foreach(
+      _ffmpeg_output IN ITEMS ${_ffmpeg_archives} "${FFMPEG_PREFIX}/.ready"
+      "${FFMPEG_PREFIX}/include/libavcodec/avcodec.h")
+      if(NOT EXISTS "${_ffmpeg_output}")
+        set(_ffmpeg_musl_cached FALSE)
+      endif()
+    endforeach()
     list(JOIN _ffmpeg_pkgconfig_dirs ":" _ffmpeg_pkgconfig)
     set(_ffmpeg_env
         "${CMAKE_COMMAND}" -E env "PKG_CONFIG_PATH="
         "PKG_CONFIG_LIBDIR=${_ffmpeg_pkgconfig}" --)
-    externalproject_add(
-      asciichat-ffmpeg-musl
-      URL "https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.xz"
-      URL_HASH "SHA256=${FFMPEG_HASH}"
-      DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-      SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/ffmpeg"
-      PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/build"
-      CONFIGURE_COMMAND
-        ${_ffmpeg_env}
-        <SOURCE_DIR>/configure
-        --prefix=${FFMPEG_PREFIX}
-        --cc=${ASCIICHAT_CLANG_EXECUTABLE}
-        "--extra-cflags=${MUSL_KERNEL_CFLAGS} ${ASCIICHAT_MUSL_TARGET_FLAG} -Dfcntl64=fcntl ${_ffmpeg_codec_includes}"
-        "--extra-ldflags=${_ffmpeg_ldflags}"
-        "--extra-libs=${_ffmpeg_libs}"
-        --enable-static
-        --disable-shared
-        --enable-pic
-        --disable-programs
-        --disable-doc
-        --disable-debug
-        --disable-runtime-cpudetect
-        --disable-autodetect
-        --disable-x86asm
-        --disable-inline-asm
-        --enable-gpl
-        --enable-gnutls
-        --enable-libopus
-        --enable-encoder=libopus
-        --enable-protocol=file,https
-        --enable-demuxer=mov,matroska,avi,gif,image2
-        --enable-decoder=h264,hevc,vp8,vp9,av1,mpeg4,png,gif,mjpeg
-        ${_ffmpeg_codec_flags}
-        --enable-parser=h264,hevc,vp8,vp9,av1,mpeg4video
-        --enable-swscale
-        --enable-swresample
-      BUILD_COMMAND ${_ffmpeg_env} make -j1
-      INSTALL_COMMAND ${_ffmpeg_env} make install
-      INSTALL_BYPRODUCTS ${_ffmpeg_archives}
-      DEPENDS ${_ffmpeg_dependencies}
-      LOG_CONFIGURE TRUE
-      LOG_BUILD TRUE
-      LOG_INSTALL TRUE
-      LOG_OUTPUT_ON_FAILURE TRUE)
+    if(_ffmpeg_musl_cached)
+      add_custom_target(asciichat-ffmpeg-musl)
+    else()
+      externalproject_add(
+        asciichat-ffmpeg-musl
+        URL "https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.xz"
+        URL_HASH "SHA256=${FFMPEG_HASH}"
+        DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+        SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/ffmpeg"
+        PREFIX "${_ffmpeg_musl_build}"
+        CONFIGURE_COMMAND
+          ${_ffmpeg_env}
+          <SOURCE_DIR>/configure
+          --prefix=${FFMPEG_PREFIX}
+          --cc=${ASCIICHAT_CLANG_EXECUTABLE}
+          "--extra-cflags=${MUSL_KERNEL_CFLAGS} ${ASCIICHAT_MUSL_TARGET_FLAG} -Dfcntl64=fcntl ${_ffmpeg_codec_includes}"
+          "--extra-ldflags=${_ffmpeg_ldflags}"
+          "--extra-libs=${_ffmpeg_libs}"
+          --enable-static
+          --disable-shared
+          --enable-pic
+          --disable-programs
+          --disable-doc
+          --disable-debug
+          --disable-runtime-cpudetect
+          --disable-autodetect
+          --disable-x86asm
+          --disable-inline-asm
+          --enable-gpl
+          --enable-gnutls
+          --enable-libopus
+          --enable-encoder=libopus
+          --enable-protocol=file,https
+          --enable-demuxer=mov,matroska,avi,gif,image2
+          --enable-decoder=h264,hevc,vp8,vp9,av1,mpeg4,png,gif,mjpeg
+          ${_ffmpeg_codec_flags}
+          --enable-parser=h264,hevc,vp8,vp9,av1,mpeg4video
+          --enable-swscale
+          --enable-swresample
+        BUILD_COMMAND ${_ffmpeg_env} make -j1
+        INSTALL_COMMAND ${_ffmpeg_env} make install
+        COMMAND "${CMAKE_COMMAND}" -E touch "${FFMPEG_PREFIX}/.ready"
+        INSTALL_BYPRODUCTS ${_ffmpeg_archives}
+        DEPENDS ${_ffmpeg_dependencies}
+        LOG_CONFIGURE TRUE
+        LOG_BUILD TRUE
+        LOG_INSTALL TRUE
+        LOG_OUTPUT_ON_FAILURE TRUE)
+    endif()
     add_library(asciichat-ffmpeg INTERFACE IMPORTED GLOBAL)
     set_target_properties(
       asciichat-ffmpeg
