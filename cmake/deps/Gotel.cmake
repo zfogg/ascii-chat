@@ -33,9 +33,6 @@ if(
   (BUILD_SHARED_LIBS AND BUILD_STATIC_LIBS)
   AND
   NOT
-  BUILD_TESTS
-  AND
-  NOT
   ASCIICHAT_GOTEL_CACHE_CHILD
   AND
   TARGET
@@ -112,6 +109,7 @@ if(_asciichat_cached_gotel)
   include("${CMAKE_CURRENT_LIST_DIR}/../utils/CachedChildLibrary.cmake")
   file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" GOTEL_INTEGRATION_HASH)
   set(GOTEL_SOURCE_IDENTITY "${_asciichat_gotel_source}")
+  set(GOTEL_CACHE_TEST_SUPPORT "${BUILD_TESTS}")
   set(ASCIICHAT_CACHED_LIBRARY_SHARED "${BUILD_SHARED_LIBS}")
   asciichat_cached_child_library(
     gotel
@@ -129,6 +127,21 @@ if(_asciichat_cached_gotel)
     add_dependencies(asciichat-gotel-build asciichat-openssl-musl)
   endif()
   add_library(gotel::gotel ALIAS gotel)
+  if(BUILD_TESTS)
+    add_library(asciichat-gotel-testing STATIC IMPORTED GLOBAL)
+    set_target_properties(
+      asciichat-gotel-testing
+      PROPERTIES
+        IMPORTED_LOCATION
+        "${_gotel_child_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}gotel-testing${CMAKE_STATIC_LIBRARY_SUFFIX}"
+    )
+    target_include_directories(
+      asciichat-gotel-testing
+      INTERFACE "${_asciichat_gotel_source}/c/include")
+    target_link_libraries(asciichat-gotel-testing INTERFACE gotel)
+    add_dependencies(asciichat-gotel-testing asciichat-gotel-build)
+    add_library(gotel::testing ALIAS asciichat-gotel-testing)
+  endif()
   foreach(_library IN ITEMS otlp_c sequel gotel_cxx)
     if(BUILD_SHARED_LIBS)
       add_library(${_library} SHARED IMPORTED GLOBAL)

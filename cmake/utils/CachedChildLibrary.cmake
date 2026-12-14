@@ -143,6 +143,7 @@ function(
       CMAKE_PREFIX_PATH
       GOTEL_SOURCE_IDENTITY
       GOTEL_INTEGRATION_HASH
+      GOTEL_CACHE_TEST_SUPPORT
       GOTEL_PCRE2_INCLUDES
       GOTEL_PCRE2_LIBRARY
       GOTEL_SQLITE_INCLUDES
@@ -566,6 +567,12 @@ function(
     list(
       APPEND _byproducts "${_binary}/bin/json-c${CMAKE_SHARED_LIBRARY_SUFFIX}"
       "${_binary}/bin/sexpp${CMAKE_SHARED_LIBRARY_SUFFIX}")
+  endif()
+  if(name STREQUAL "gotel" AND GOTEL_CACHE_TEST_SUPPORT)
+    list(
+      APPEND _byproducts
+      "${_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}gotel-testing${CMAKE_STATIC_LIBRARY_SUFFIX}"
+    )
   endif()
   if(name STREQUAL "gotel" AND WIN32 AND ASCIICHAT_CACHED_LIBRARY_SHARED)
     foreach(_gotel_extra otlp_c sequel gotel_cxx)
