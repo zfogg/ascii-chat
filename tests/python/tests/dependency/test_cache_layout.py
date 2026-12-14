@@ -1,13 +1,103 @@
 """Keep dependency build artifacts and patch bookkeeping out of the cache root."""
 
 from pathlib import Path
+import hashlib
 import os
 import subprocess
+import tarfile
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[4]
 pytestmark = pytest.mark.unit
+
+
+def test_downloaded_source_revision_selects_child_build(tmp_path):
+    """Old archive timestamps must not make a new revision reuse stale objects."""
+    source = tmp_path / "source"
+    child = tmp_path / "child"
+    source.mkdir()
+    child.mkdir()
+    (child / "CMakeLists.txt").write_text(
+        'cmake_minimum_required(VERSION 3.30)\nproject(child C)\n'
+        'add_library(demo STATIC "${DEMO_SOURCE_DIR}/value.c")\n'
+        'set_target_properties(demo PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")\n',
+        encoding="utf-8",
+    )
+    (source / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+project(source_identity C)
+set(DEPENDENCY_CACHE_ROOT "{(tmp_path / "cache").as_posix()}")
+include("{ROOT.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
+dependency_cache_declare(demo URL "file://${{ARCHIVE}}" URL_HASH "SHA256=${{ARCHIVE_HASH}}" DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+dependency_cache_populate(demo)
+include("{ROOT.as_posix()}/cmake/utils/CachedChildLibrary.cmake")
+asciichat_cached_child_library(demo "{child.as_posix()}" "${{demo_SOURCE_DIR}}" DEMO_SOURCE_DIR demo cached-demo demo child_binary)
+add_executable(smoke main.c)
+target_compile_definitions(smoke PRIVATE EXPECTED=${{EXPECTED}})
+target_link_libraries(smoke PRIVATE cached-demo)
+''',
+        encoding="utf-8",
+    )
+    (source / "main.c").write_text(
+        "int demo_value(void);\nint main(void) { return demo_value() != EXPECTED; }\n",
+        encoding="utf-8",
+    )
+    archives = []
+    for version in (1, 2):
+        value = tmp_path / f"value-{version}.c"
+        value.write_text(
+            f"int demo_value(void) {{ return {version}; }}\n", encoding="utf-8"
+        )
+        archive = tmp_path / f"v{version}.tar.gz"
+        with tarfile.open(archive, "w:gz") as tar:
+            info = tar.gettarinfo(str(value), arcname="src/value.c")
+            info.mtime = 946684800
+            with value.open("rb") as contents:
+                tar.addfile(info, contents)
+        archives.append((archive, hashlib.sha256(archive.read_bytes()).hexdigest()))
+
+    def configure_and_build(name, version):
+        archive, digest = archives[version - 1]
+        build = tmp_path / name
+        subprocess.run(
+            [
+                "cmake",
+                "-G",
+                "Ninja",
+                "-S",
+                str(source),
+                "-B",
+                str(build),
+                "-DCMAKE_BUILD_TYPE=Debug",
+                "-DCMAKE_C_COMPILER=clang",
+                f"-DARCHIVE={archive.as_posix()}",
+                f"-DARCHIVE_HASH={digest}",
+                f"-DEXPECTED={version}",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        result = subprocess.run(
+            ["cmake", "--build", str(build)],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        subprocess.run(
+            [str(build / ("smoke.exe" if os.name == "nt" else "smoke"))], check=True
+        )
+        return result.stdout
+
+    configure_and_build("first", 1)
+    configure_and_build("second", 2)
+    archives[1][0].rename(tmp_path / "v2.offline")
+    assert "ninja: no work to do." in configure_and_build("third", 2)
+    configure_and_build("first", 1)
+    cached_sources = list((tmp_path / "cache" / "Debug" / "src").glob("*/demo/value.c"))
+    assert len(cached_sources) == 1
+    assert "return 1;" in cached_sources[0].read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize(
