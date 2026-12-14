@@ -132,7 +132,8 @@ class Session:
             if not self.terminal.process.isalive():
                 break
             if time.monotonic() >= dismiss_after and (
-                "Unverified Server Public Identity" in screen
+                "Server Public Identity" in screen
+                or "Session Host Changed" in screen
                 or ("Error (" in screen and "Details:" in screen)
             ):
                 self.terminal.write("\r")
