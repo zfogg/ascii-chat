@@ -113,10 +113,9 @@ asciichat_cached_source_copy(
   "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libflags" libflags)
 set(_asciichat_use_cached_libflags FALSE)
 set(_asciichat_libflags_cache_platform FALSE)
-if(WIN32 AND NOT (BUILD_SHARED_LIBS AND BUILD_STATIC_LIBS))
+if(WIN32)
   set(_asciichat_libflags_cache_platform TRUE)
-elseif((APPLE OR CMAKE_SYSTEM_NAME STREQUAL "Linux")
-       AND NOT (BUILD_SHARED_LIBS AND BUILD_STATIC_LIBS))
+elseif(APPLE OR CMAKE_SYSTEM_NAME STREQUAL "Linux")
   set(_asciichat_libflags_cache_platform TRUE)
 endif()
 if(
