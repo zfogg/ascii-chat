@@ -179,9 +179,12 @@ class Session:
         )
 
     def show(self, key: str, label: str):
+        raw_offset = len(self.terminal.raw)
         self.terminal.write(key)
         self.wait_screen(
-            lambda text: label in text,
+            lambda text: (
+                label in text or label in "".join(self.terminal.raw[raw_offset:])
+            ),
             f"missing {label} after {key!r}",
             retry_key=key,
         )
