@@ -72,6 +72,10 @@ function(
     OR
     name
     STREQUAL
+    "libdatachannel"
+    OR
+    name
+    STREQUAL
     "rnp")
     list(
       APPEND
@@ -158,6 +162,11 @@ function(
   endif()
   if(name STREQUAL "portaudio")
     list(APPEND _variables PA_CACHE_ALSA_INCLUDE PA_CACHE_ALSA_LIBRARY)
+  endif()
+  if(name STREQUAL "libdatachannel")
+    list(APPEND _variables LIBDATACHANNEL_INTEGRATION_ID LIBDATACHANNEL_PATCH_ID
+         OPENSSL_ROOT_DIR OPENSSL_INCLUDE_DIR OPENSSL_SSL_LIBRARY
+         OPENSSL_CRYPTO_LIBRARY OPENSSL_USE_STATIC_LIBS CMAKE_PREFIX_PATH)
   endif()
   if(
     name

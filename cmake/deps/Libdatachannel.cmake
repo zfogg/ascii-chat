@@ -110,12 +110,36 @@ function(asciichat_build_libdatachannel)
     set(LIBDATACHANNEL_SOURCE_DIR "${libdatachannel_SOURCE_DIR}")
     include("${_libdatachannel_patch}")
   endif()
-  add_subdirectory(
-    "${libdatachannel_SOURCE_DIR}" "${libdatachannel_BINARY_DIR}"
-    EXCLUDE_FROM_ALL)
-  if(WIN32)
-    target_compile_definitions(datachannel PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT USE_MUSL AND NOT BUILD_SHARED_LIBS)
+    find_package(OpenSSL REQUIRED)
+    find_package(Threads REQUIRED)
+    file(SHA256 "${CMAKE_CURRENT_FUNCTION_LIST_FILE}" LIBDATACHANNEL_INTEGRATION_ID)
+    file(SHA256 "${_libdatachannel_patch}" LIBDATACHANNEL_PATCH_ID)
+    include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+    asciichat_cached_child_library(
+      libdatachannel "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/libdatachannel"
+      "${libdatachannel_SOURCE_DIR}" LIBDATACHANNEL_SOURCE_DIR
+      datachannel datachannel datachannel _libdatachannel_child_binary juice usrsctp)
+    foreach(_library IN ITEMS juice usrsctp)
+      add_library(asciichat-libdatachannel-${_library} STATIC IMPORTED GLOBAL)
+      set_target_properties(asciichat-libdatachannel-${_library} PROPERTIES
+        IMPORTED_LOCATION "${_libdatachannel_child_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${_library}${CMAKE_STATIC_LIBRARY_SUFFIX}")
+      add_dependencies(asciichat-libdatachannel-${_library} asciichat-libdatachannel-build)
+    endforeach()
+    set_target_properties(datachannel PROPERTIES IMPORTED_LINK_INTERFACE_LANGUAGES CXX)
+    target_compile_definitions(datachannel INTERFACE RTC_STATIC RTC_ENABLE_WEBSOCKET=0 RTC_ENABLE_MEDIA=0)
+    target_include_directories(datachannel INTERFACE "${libdatachannel_SOURCE_DIR}/include")
+    target_link_libraries(datachannel INTERFACE asciichat-libdatachannel-usrsctp
+      asciichat-libdatachannel-juice OpenSSL::SSL Threads::Threads ${CMAKE_DL_LIBS})
+  else()
+    add_subdirectory(
+      "${libdatachannel_SOURCE_DIR}" "${libdatachannel_BINARY_DIR}"
+      EXCLUDE_FROM_ALL)
+    if(WIN32)
+      target_compile_definitions(datachannel PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    endif()
   endif()
+  set(_asciichat_libdatachannel_source "${libdatachannel_SOURCE_DIR}" PARENT_SCOPE)
 endfunction()
 asciichat_build_libdatachannel()
 if(NOT TARGET asciichat-libdatachannel)
@@ -123,6 +147,6 @@ if(NOT TARGET asciichat-libdatachannel)
   target_link_libraries(asciichat-libdatachannel INTERFACE datachannel)
   target_include_directories(
     asciichat-libdatachannel
-    INTERFACE "${libdatachannel_SOURCE_DIR}/include")
+    INTERFACE "${_asciichat_libdatachannel_source}/include")
 endif()
 set(_libdatachannel_available TRUE)
