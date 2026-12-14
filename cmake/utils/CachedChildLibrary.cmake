@@ -128,6 +128,9 @@ function(
       list(APPEND _variables CMAKE_POSITION_INDEPENDENT_CODE)
     endif()
   endif()
+  if(name STREQUAL "libvterm")
+    list(APPEND _variables LIBVTERM_GENERATOR_ID)
+  endif()
   if(
     name
     STREQUAL

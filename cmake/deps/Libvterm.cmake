@@ -35,13 +35,17 @@ if(
         ${_asciichat_parent_fetchcontent_updates_disconnected})
     unset(_asciichat_parent_fetchcontent_updates_disconnected)
     set(_vterm_source "${libvterm_SOURCE_DIR}")
-    if(EMSCRIPTEN OR WIN32)
+    if(EMSCRIPTEN OR WIN32 OR USE_MUSL)
       include(
         "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
       if(EMSCRIPTEN)
         set(ASCIICHAT_CACHED_LIBRARY_SHARED OFF)
       else()
         set(ASCIICHAT_CACHED_LIBRARY_SHARED "${BUILD_SHARED_LIBS}")
+      endif()
+      if(USE_MUSL)
+        file(SHA256 "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../scripts/GenerateVtermEncoding.cmake"
+             LIBVTERM_GENERATOR_ID)
       endif()
       asciichat_cached_child_library(
         libvterm
@@ -60,6 +64,16 @@ if(
           FILES "$<TARGET_FILE:asciichat-vterm>"
           DESTINATION bin
           COMPONENT Runtime)
+      elseif(USE_MUSL)
+        if(ASCIICHAT_CACHED_LIBRARY_SHARED)
+          install(FILES "$<TARGET_FILE:asciichat-vterm>"
+                  DESTINATION lib COMPONENT Runtime)
+          install(FILES "$<TARGET_FILE:asciichat-vterm>"
+                  DESTINATION lib COMPONENT Development)
+        else()
+          install(FILES "$<TARGET_FILE:asciichat-vterm>"
+                  DESTINATION lib COMPONENT Development)
+        endif()
       endif()
       return()
     endif()
