@@ -937,13 +937,21 @@ def discovery_session(binary: Path, logs: Path):
             binary,
             logs,
             "discovery-host",
-            [*common, "--audio=false", "--port", str(host_port)],
+            [
+                *common,
+                "--audio=true",
+                "--audio-capture-source",
+                "remote",
+                "--port",
+                str(host_port),
+            ],
         )
         services.append(host)
         host.wait_log("Session created:")
         match = re.search(r"Session created: ([a-z]+-[a-z]+-[a-z]+)", host.read_log())
         if not match:
             raise AssertionError("discovery host did not publish its session name")
+        exercise_screen(host, stats_available=True, frame_marker="MEDIA_PRESENT_CALL:")
         client = Session(
             binary,
             logs,
@@ -976,9 +984,6 @@ def discovery_session(binary: Path, logs: Path):
                 )
         else:
             raise AssertionError("discovery participants did not exchange video")
-        exercise_screen(
-            client, stats_available=True, frame_marker="MEDIA_PRESENT_CALL:"
-        )
 
         def join(name: str, *options: str) -> Session:
             peer = Session(binary, logs, name, [match.group(1), *common, *options])
