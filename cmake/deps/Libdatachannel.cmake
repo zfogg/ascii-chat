@@ -70,30 +70,31 @@ function(asciichat_build_libdatachannel)
   set(sctp_werror OFF)
   set(_asciichat_libdatachannel_source
       "${DEPENDENCY_CACHE_SRC_DIR}/libdatachannel")
-  if(EXISTS "${_asciichat_libdatachannel_source}/CMakeLists.txt")
-    dependency_cache_declare(
-      libdatachannel SOURCE_DIR "${_asciichat_libdatachannel_source}" BINARY_DIR
-      "${DEPENDENCY_CACHE_BUILD_DIR}/libdatachannel")
-  else()
-    dependency_cache_declare(
-      libdatachannel
-      BINARY_DIR
-      "${DEPENDENCY_CACHE_BUILD_DIR}/libdatachannel"
-      GIT_REPOSITORY
-      https://github.com/paullouisageneau/libdatachannel.git
-      GIT_TAG
-      v0.22.5
-      GIT_SHALLOW
-      TRUE
-      GIT_SUBMODULES
-      deps/plog
-      deps/libjuice
-      deps/usrsctp
-      GIT_SUBMODULES_RECURSE
-      TRUE
-      SOURCE_DIR
-      "${_asciichat_libdatachannel_source}")
-  endif()
+  set(_libdatachannel_patch
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/patch-libdatachannel-cmake.cmake")
+  dependency_cache_declare(
+    libdatachannel
+    BINARY_DIR
+    "${DEPENDENCY_CACHE_BUILD_DIR}/libdatachannel"
+    GIT_REPOSITORY
+    https://github.com/paullouisageneau/libdatachannel.git
+    GIT_TAG
+    v0.22.5
+    GIT_SHALLOW
+    TRUE
+    GIT_SUBMODULES
+    deps/plog
+    deps/libjuice
+    deps/usrsctp
+    GIT_SUBMODULES_RECURSE
+    TRUE
+    SOURCE_DIR
+    "${_asciichat_libdatachannel_source}"
+    PATCH_COMMAND
+    "${CMAKE_COMMAND}"
+    "-DLIBDATACHANNEL_SOURCE_DIR=<SOURCE_DIR>"
+    -P
+    "${_libdatachannel_patch}")
   fetchcontent_getproperties(libdatachannel)
   if(NOT libdatachannel_POPULATED)
     cmake_policy(PUSH)
@@ -103,10 +104,12 @@ function(asciichat_build_libdatachannel)
     dependency_cache_populate(libdatachannel)
     cmake_policy(POP)
   endif()
-  set(LIBDATACHANNEL_SOURCE_DIR "${libdatachannel_SOURCE_DIR}")
-  include(
-    "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/patch-libdatachannel-cmake.cmake"
-  )
+  # FetchContent skips PATCH_COMMAND for an explicit source override. Preserve
+  # support for development checkouts by applying the idempotent patch there.
+  if(FETCHCONTENT_SOURCE_DIR_LIBDATACHANNEL)
+    set(LIBDATACHANNEL_SOURCE_DIR "${libdatachannel_SOURCE_DIR}")
+    include("${_libdatachannel_patch}")
+  endif()
   add_subdirectory(
     "${libdatachannel_SOURCE_DIR}" "${libdatachannel_BINARY_DIR}"
     EXCLUDE_FROM_ALL)
