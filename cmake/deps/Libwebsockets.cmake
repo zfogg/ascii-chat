@@ -184,33 +184,69 @@ function(asciichat_build_libwebsockets)
     include("${_lws_patch}")
   endif()
   set(_lws_cached FALSE)
-  if(NOT BUILD_SHARED_LIBS AND TARGET asciichat-zlib)
+  if(TARGET asciichat-zlib)
     get_target_property(LWS_CACHE_ZLIB_LIBRARY asciichat-zlib
                         ASCIICHAT_PROVIDER_LIBRARY)
     get_target_property(LWS_CACHE_ZLIB_INCLUDE asciichat-zlib
                         INTERFACE_INCLUDE_DIRECTORIES)
+    if(NOT LWS_CACHE_ZLIB_LIBRARY OR NOT LWS_CACHE_ZLIB_INCLUDE)
+      # System providers do not publish the source-built provider metadata.
+      # Resolve their concrete library and headers for the independent child.
+      find_package(ZLIB QUIET)
+      if(ZLIB_FOUND)
+        set(LWS_CACHE_ZLIB_INCLUDE "${ZLIB_INCLUDE_DIRS}")
+        if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND ZLIB_LIBRARY_DEBUG)
+          set(LWS_CACHE_ZLIB_LIBRARY "${ZLIB_LIBRARY_DEBUG}")
+        elseif(ZLIB_LIBRARY_RELEASE)
+          set(LWS_CACHE_ZLIB_LIBRARY "${ZLIB_LIBRARY_RELEASE}")
+        else()
+          set(LWS_CACHE_ZLIB_LIBRARY "${ZLIB_LIBRARIES}")
+        endif()
+      endif()
+    endif()
     if(LWS_CACHE_ZLIB_LIBRARY AND LWS_CACHE_ZLIB_INCLUDE)
       include(
         "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+      set(LWS_CACHE_SHARED "${BUILD_SHARED_LIBS}")
+      set(LWS_CACHE_CROSS "${USE_MUSL}")
+      if(PLATFORM_IOS)
+        set(LWS_CACHE_CROSS TRUE)
+      endif()
+      set(ASCIICHAT_CACHED_LIBRARY_SHARED "${BUILD_SHARED_LIBS}")
+      if(BUILD_SHARED_LIBS)
+        set(_lws_target websockets_shared)
+      else()
+        set(_lws_target websockets)
+      endif()
       asciichat_cached_child_library(
         libwebsockets
         "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/libwebsockets"
         "${libwebsockets_SOURCE_DIR}"
         LIBWEBSOCKETS_SOURCE_DIR
-        websockets
-        websockets
+        ${_lws_target}
+        ${_lws_target}
         websockets
         _lws_child_binary)
+      unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
       set(libwebsockets_BINARY_DIR "${_lws_child_binary}/upstream")
       file(MAKE_DIRECTORY "${libwebsockets_BINARY_DIR}")
       find_package(Threads REQUIRED)
       target_link_libraries(
-        websockets
+        ${_lws_target}
         INTERFACE
           asciichat-zlib OpenSSL::SSL OpenSSL::Crypto Threads::Threads
           ${CMAKE_DL_LIBS})
       if(UNIX AND NOT APPLE)
-        target_link_libraries(websockets INTERFACE m)
+        target_link_libraries(${_lws_target} INTERFACE m)
+      elseif(APPLE)
+        target_link_libraries(
+          ${_lws_target}
+          INTERFACE "-framework CoreFoundation" "-framework SystemConfiguration"
+        )
+      elseif(WIN32)
+        target_link_libraries(
+          ${_lws_target}
+          INTERFACE ws2_32 userenv psapi iphlpapi crypt32)
       endif()
       add_dependencies(asciichat-libwebsockets-build asciichat-zlib)
       if(TARGET asciichat-openssl-musl)
