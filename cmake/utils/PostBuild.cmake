@@ -202,6 +202,7 @@ function(copy_windows_dlls TARGET_NAME)
       expat
       opus
       libzstd_shared
+      libminiupnpc-shared
       mimalloc)
       if(TARGET ${_cached_runtime_target})
         get_target_property(_cached_runtime_imported ${_cached_runtime_target}
