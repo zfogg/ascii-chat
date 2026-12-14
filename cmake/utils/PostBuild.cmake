@@ -198,6 +198,7 @@ function(copy_windows_dlls TARGET_NAME)
       asciichat-rnp-json-c
       asciichat-rnp-sexpp
       freetype
+      zlib
       mimalloc)
       if(TARGET ${_cached_runtime_target})
         get_target_property(_cached_runtime_imported ${_cached_runtime_target}
