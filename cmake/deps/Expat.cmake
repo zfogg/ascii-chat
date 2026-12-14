@@ -1,3 +1,6 @@
+if(TARGET asciichat-expat)
+  return()
+endif()
 include(${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake)
 function(asciichat_build_expat)
   asciichat_dependency_defaults()

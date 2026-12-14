@@ -142,6 +142,9 @@ include(${CMAKE_SOURCE_DIR}/cmake/dependencies/Ctoon.cmake)
 # its FetchContent build tree.
 include(${CMAKE_SOURCE_DIR}/cmake/deps/FreeType2.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Fontconfig.cmake)
+if(USE_MUSL)
+  include(${CMAKE_SOURCE_DIR}/cmake/deps/Libexecinfo.cmake)
+endif()
 include(${CMAKE_SOURCE_DIR}/cmake/dependencies/Libplatform.cmake)
 
 # libflags consumes the application's selected PCRE2, yyjson, tomlc17, and
@@ -168,7 +171,9 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/X265.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/FFmpeg.cmake)
 
 # libexecinfo - Backtrace support (musl only)
-include(${CMAKE_SOURCE_DIR}/cmake/deps/Libexecinfo.cmake)
+if(NOT USE_MUSL)
+  include(${CMAKE_SOURCE_DIR}/cmake/deps/Libexecinfo.cmake)
+endif()
 
 # Libvterm - Terminal emulation for render-file (depends on
 # FreeType2/Fontconfig)
