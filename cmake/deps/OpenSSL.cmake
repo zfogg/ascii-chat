@@ -391,7 +391,8 @@ if(USE_MUSL)
   set(OPENSSL_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/openssl")
   set(OPENSSL_PREFIX "${OPENSSL_BUILD_DIR}/install/${OPENSSL_VERSION}")
   set(OPENSSL_SOURCE_DIR
-      "${DEPENDENCY_CACHE_SRC_DIR}/openssl/${OPENSSL_VERSION}")
+      "${DEPENDENCY_CACHE_SRC_DIR}/openssl/${OPENSSL_VERSION}/pristine")
+  set(OPENSSL_WORK_DIR "${OPENSSL_BUILD_DIR}/build/${OPENSSL_VERSION}")
 
   # Detect target architecture for OpenSSL Configure
   if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
@@ -408,10 +409,15 @@ if(USE_MUSL)
   # static.  They require the host compiler's glibc/GCC startup files and
   # cannot be linked by the musl-only toolchain.  Include this setting in
   # the signature so existing caches are invalidated and rebuilt.
-  set(OPENSSL_CONFIG_SIGNATURE
-      "target=${OPENSSL_TARGET};version=${OPENSSL_VERSION};shared=OFF;modules=OFF;apps=OFF;quic=ON;zlib=OFF;async=OFF;cflags=${MUSL_KERNEL_CFLAGS}"
+  # Pass a single token to ExternalProject: a semicolon-delimited signature
+  # is otherwise split into multiple command arguments and truncated.
+  string(
+    SHA256 OPENSSL_CONFIG_SIGNATURE
+    "target=${OPENSSL_TARGET};version=${OPENSSL_VERSION};shared=OFF;modules=OFF;apps=OFF;quic=ON;zlib=OFF;async=OFF;cc=${ASCIICHAT_CLANG_EXECUTABLE};cflags=${MUSL_KERNEL_CFLAGS};layout=out-of-source-v1"
   )
   set(OPENSSL_CONFIG_STAMP "${OPENSSL_BUILD_DIR}/.config-signature")
+  file(MAKE_DIRECTORY "${OPENSSL_BUILD_DIR}")
+  file(LOCK "${OPENSSL_BUILD_DIR}/.build.lock" GUARD FILE TIMEOUT 1200)
 
   # The musl release build does not provide zlib. Keep OpenSSL's optional
   # compression support disabled so libdatachannel's static OpenSSL target
@@ -430,7 +436,7 @@ if(USE_MUSL)
         INTERNAL "Whether musl OpenSSL must be built before dependent probes"
         FORCE)
   if(_OPENSSL_RECONFIGURE_REQUIRED)
-    file(REMOVE_RECURSE "${OPENSSL_SOURCE_DIR}" "${OPENSSL_PREFIX}")
+    file(REMOVE_RECURSE "${OPENSSL_WORK_DIR}" "${OPENSSL_PREFIX}")
   endif()
 
   # Build OpenSSL synchronously at configure time if not cached
@@ -445,7 +451,8 @@ if(USE_MUSL)
     message(STATUS "  This may take a few minutes on first build...")
 
     file(MAKE_DIRECTORY "${OPENSSL_BUILD_DIR}")
-    file(MAKE_DIRECTORY "${DEPENDENCY_CACHE_SRC_DIR}/openssl")
+    file(
+      MAKE_DIRECTORY "${DEPENDENCY_CACHE_SRC_DIR}/openssl/${OPENSSL_VERSION}")
 
     set(OPENSSL_TARBALL "${OPENSSL_BUILD_DIR}/openssl-${OPENSSL_VERSION}.tar.gz"
     )
@@ -490,6 +497,8 @@ if(USE_MUSL)
       BUILD_COMMAND
         ${CMAKE_COMMAND}
         -DOPENSSL_SOURCE_DIR:PATH=${OPENSSL_SOURCE_DIR}
+        -DOPENSSL_WORK_DIR:PATH=${OPENSSL_WORK_DIR}
+        -DOPENSSL_LOCK_FILE:FILEPATH=${OPENSSL_BUILD_DIR}/.build.lock
         -DOPENSSL_TARGET:STRING=${OPENSSL_TARGET}
         -DOPENSSL_PREFIX:PATH=${OPENSSL_PREFIX}
         -DOPENSSL_CC:FILEPATH=${ASCIICHAT_CLANG_EXECUTABLE}
@@ -591,7 +600,8 @@ if(
   set(OPENSSL_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/openssl")
   set(OPENSSL_PREFIX "${OPENSSL_BUILD_DIR}/install/${OPENSSL_VERSION}")
   set(OPENSSL_SOURCE_DIR
-      "${DEPENDENCY_CACHE_SRC_DIR}/openssl/${OPENSSL_VERSION}")
+      "${DEPENDENCY_CACHE_SRC_DIR}/openssl/${OPENSSL_VERSION}/pristine")
+  set(OPENSSL_WORK_DIR "${OPENSSL_BUILD_DIR}/build/${OPENSSL_VERSION}")
   set(OPENSSL_TARGET_STAMP "${OPENSSL_BUILD_DIR}/.target")
   set(OPENSSL_NO_ASM OFF)
   # Emscripten cannot load host shared objects and cannot use OpenSSL's
@@ -651,7 +661,7 @@ if(
   set(OPENSSL_LIBDIR "lib")
 
   set(OPENSSL_CONFIG_SIGNATURE
-      "target=${OPENSSL_TARGET};no_asm=${OPENSSL_NO_ASM};afalg=disabled-wasm;shared=${OPENSSL_BUILD_SHARED};version=${OPENSSL_VERSION};prefix=${OPENSSL_CONFIGURE_PREFIX};cc=${CMAKE_C_COMPILER};cc_version=${CMAKE_C_COMPILER_VERSION}"
+      "target=${OPENSSL_TARGET};no_asm=${OPENSSL_NO_ASM};afalg=disabled-wasm;shared=${OPENSSL_BUILD_SHARED};version=${OPENSSL_VERSION};prefix=${OPENSSL_CONFIGURE_PREFIX};cc=${CMAKE_C_COMPILER};cc_version=${CMAKE_C_COMPILER_VERSION};layout=out-of-source-v1"
   )
 
   if(OPENSSL_BUILD_SHARED)
@@ -709,7 +719,7 @@ if(
   endif()
 
   if(_OPENSSL_RECONFIGURE_REQUIRED)
-    file(REMOVE_RECURSE "${OPENSSL_SOURCE_DIR}")
+    file(REMOVE_RECURSE "${OPENSSL_WORK_DIR}")
     file(REMOVE_RECURSE "${OPENSSL_PREFIX}")
   endif()
 
@@ -722,7 +732,8 @@ if(
     )
 
     file(MAKE_DIRECTORY "${OPENSSL_BUILD_DIR}")
-    file(MAKE_DIRECTORY "${DEPENDENCY_CACHE_SRC_DIR}/openssl")
+    file(MAKE_DIRECTORY "${DEPENDENCY_CACHE_SRC_DIR}/openssl/${OPENSSL_VERSION}"
+         "${OPENSSL_WORK_DIR}")
 
     # Download OpenSSL source
     set(OPENSSL_TARBALL "${OPENSSL_BUILD_DIR}/openssl-${OPENSSL_VERSION}.tar.gz"
@@ -777,7 +788,7 @@ if(
       COMMAND
         ${_OPENSSL_ENV_CMD} "${OPENSSL_SOURCE_DIR}/Configure"
         ${OPENSSL_CONFIGURE_ARGS}
-      WORKING_DIRECTORY "${OPENSSL_SOURCE_DIR}"
+      WORKING_DIRECTORY "${OPENSSL_WORK_DIR}"
       RESULT_VARIABLE CONFIG_RESULT
       OUTPUT_VARIABLE CONFIG_OUTPUT
       ERROR_VARIABLE CONFIG_ERROR)
@@ -788,7 +799,7 @@ if(
     message(STATUS "  Building OpenSSL (this takes a few minutes)...")
     execute_process(
       COMMAND ${_OPENSSL_ENV_CMD} make -j${ASCIICHAT_OPENSSL_BUILD_JOBS}
-      WORKING_DIRECTORY "${OPENSSL_SOURCE_DIR}"
+      WORKING_DIRECTORY "${OPENSSL_WORK_DIR}"
       RESULT_VARIABLE BUILD_RESULT)
     if(NOT BUILD_RESULT EQUAL 0)
       message(FATAL_ERROR "Failed to build OpenSSL")
@@ -798,7 +809,7 @@ if(
     message(STATUS "  Installing OpenSSL...")
     execute_process(
       COMMAND ${_OPENSSL_ENV_CMD} make install_sw ${OPENSSL_INSTALL_ARGS}
-      WORKING_DIRECTORY "${OPENSSL_SOURCE_DIR}"
+      WORKING_DIRECTORY "${OPENSSL_WORK_DIR}"
       RESULT_VARIABLE INSTALL_RESULT)
     if(NOT INSTALL_RESULT EQUAL 0)
       message(FATAL_ERROR "Failed to install OpenSSL")
