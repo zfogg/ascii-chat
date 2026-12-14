@@ -120,8 +120,12 @@ function(
       GOTEL_SQLITE_RUNTIME
       GOTEL_SQLITE_LIBRARY
       GOTEL_UTF8PROC_INCLUDES
-      GOTEL_UTF8PROC_LIBRARY USE_CACHE_LAUNCHER
-      OPENSSL_ROOT_DIR OPENSSL_INCLUDE_DIR OPENSSL_SSL_LIBRARY OPENSSL_CRYPTO_LIBRARY)
+      GOTEL_UTF8PROC_LIBRARY
+      USE_CACHE_LAUNCHER
+      OPENSSL_ROOT_DIR
+      OPENSSL_INCLUDE_DIR
+      OPENSSL_SSL_LIBRARY
+      OPENSSL_CRYPTO_LIBRARY)
   endif()
   if(name STREQUAL "libfacedetection")
     list(APPEND _variables ASCIICHAT_SANITIZER_COMPILE_FLAGS)
@@ -139,8 +143,15 @@ function(
     list(APPEND _variables Z_PREFIX)
   endif()
   if(name STREQUAL "expat")
-    list(APPEND _variables EXPAT_DTD EXPAT_NS EXPAT_CHAR_TYPE
-         EXPAT_CONTEXT_BYTES EXPAT_ATTR_INFO EXPAT_LARGE_SIZE)
+    list(
+      APPEND
+      _variables
+      EXPAT_DTD
+      EXPAT_NS
+      EXPAT_CHAR_TYPE
+      EXPAT_CONTEXT_BYTES
+      EXPAT_ATTR_INFO
+      EXPAT_LARGE_SIZE)
   endif()
   if(name STREQUAL "expat" OR name STREQUAL "freetype")
     # Their staged pkg-config and CMake packages embed the configure prefix.
@@ -151,22 +162,62 @@ function(
          LIBUV_CLANG_ISOLATE)
   endif()
   if(name STREQUAL "fontconfig")
-    list(APPEND _variables FONTCACHE_PREFIX FONTCACHE_EXPAT_PREFIX
-         FONTCACHE_FREETYPE_PREFIX FONTCACHE_CC FONTCACHE_CFLAGS
-         FONTCACHE_LDFLAGS FONTCACHE_GPERF FONTCACHE_HOST FONTCACHE_MUSL
-         FONTCACHE_INTEGRATION_ID)
+    list(
+      APPEND
+      _variables
+      FONTCACHE_PREFIX
+      FONTCACHE_EXPAT_PREFIX
+      FONTCACHE_FREETYPE_PREFIX
+      FONTCACHE_CC
+      FONTCACHE_CFLAGS
+      FONTCACHE_LDFLAGS
+      FONTCACHE_GPERF
+      FONTCACHE_HOST
+      FONTCACHE_MUSL
+      FONTCACHE_INTEGRATION_ID)
   endif()
   if(name STREQUAL "alsa-lib")
-    list(APPEND _variables ALSACACHE_PREFIX ALSACACHE_CC ALSACACHE_CFLAGS
-         ALSACACHE_LDFLAGS ALSACACHE_HOST ALSACACHE_INTEGRATION_ID)
+    list(
+      APPEND
+      _variables
+      ALSACACHE_PREFIX
+      ALSACACHE_CC
+      ALSACACHE_CFLAGS
+      ALSACACHE_LDFLAGS
+      ALSACACHE_HOST
+      ALSACACHE_INTEGRATION_ID)
   endif()
   if(name STREQUAL "portaudio")
     list(APPEND _variables PA_CACHE_ALSA_INCLUDE PA_CACHE_ALSA_LIBRARY)
   endif()
   if(name STREQUAL "libdatachannel")
-    list(APPEND _variables LIBDATACHANNEL_INTEGRATION_ID LIBDATACHANNEL_PATCH_ID
-         OPENSSL_ROOT_DIR OPENSSL_INCLUDE_DIR OPENSSL_SSL_LIBRARY
-         OPENSSL_CRYPTO_LIBRARY OPENSSL_USE_STATIC_LIBS CMAKE_PREFIX_PATH)
+    list(
+      APPEND
+      _variables
+      LIBDATACHANNEL_INTEGRATION_ID
+      LIBDATACHANNEL_PATCH_ID
+      OPENSSL_ROOT_DIR
+      OPENSSL_INCLUDE_DIR
+      OPENSSL_SSL_LIBRARY
+      OPENSSL_CRYPTO_LIBRARY
+      OPENSSL_USE_STATIC_LIBS
+      CMAKE_PREFIX_PATH)
+  endif()
+  if(name STREQUAL "libwebsockets")
+    list(
+      APPEND
+      _variables
+      LWS_CACHE_PATCH_ID
+      LWS_CACHE_ZLIB_LIBRARY
+      LWS_CACHE_ZLIB_INCLUDE
+      OPENSSL_ROOT_DIR
+      OPENSSL_INCLUDE_DIR
+      OPENSSL_SSL_LIBRARY
+      OPENSSL_CRYPTO_LIBRARY
+      OPENSSL_USE_STATIC_LIBS
+      CMAKE_PREFIX_PATH
+      CMAKE_C_STANDARD_LIBRARIES
+      CMAKE_TRY_COMPILE_PLATFORM_VARIABLES)
   endif()
   if(
     name
@@ -201,7 +252,9 @@ function(
       LIBFLAGS_UTF8PROC_LIBRARY
       LIBFLAGS_PCRE2_LIBRARY
       LIBFLAGS_YYJSON_LIBRARY
-      CMAKE_SHARED_LINKER_FLAGS CMAKE_EXE_LINKER_FLAGS USE_CACHE_LAUNCHER)
+      CMAKE_SHARED_LINKER_FLAGS
+      CMAKE_EXE_LINKER_FLAGS
+      USE_CACHE_LAUNCHER)
   endif()
   if(name STREQUAL "sqlite3mc")
     list(
@@ -222,11 +275,17 @@ function(
     list(APPEND _variables ASCIICHAT_YYJSON_DISABLE_UTILS)
   endif()
   if(name STREQUAL "libplatform")
-    list(APPEND _variables LIBPLATFORM_UTF8PROC_ARCHIVE
-         LIBPLATFORM_UTF8PROC_SOURCE_DIR ASCIICHAT_LIBPLATFORM_DEBUG_MEMORY
-         LIBPLATFORM_CACHE_MUSL LIBPLATFORM_MUSL_FONTCONFIG_INCLUDE
-         LIBPLATFORM_MUSL_EXECINFO_INCLUDE LIBPLATFORM_INTEGRATION_ID
-         KERNEL_HEADERS_DIR)
+    list(
+      APPEND
+      _variables
+      LIBPLATFORM_UTF8PROC_ARCHIVE
+      LIBPLATFORM_UTF8PROC_SOURCE_DIR
+      ASCIICHAT_LIBPLATFORM_DEBUG_MEMORY
+      LIBPLATFORM_CACHE_MUSL
+      LIBPLATFORM_MUSL_FONTCONFIG_INCLUDE
+      LIBPLATFORM_MUSL_EXECINFO_INCLUDE
+      LIBPLATFORM_INTEGRATION_ID
+      KERNEL_HEADERS_DIR)
   endif()
   if(name STREQUAL "rnp")
     list(
@@ -300,15 +359,25 @@ function(
   cmake_path(NORMAL_PATH _actual_source)
   string(TOUPPER "${name}" _source_upper_name)
   set(_source_override "FETCHCONTENT_SOURCE_DIR_${_source_upper_name}")
-  set(_source_marker "${DEPENDENCY_CACHE_SRC_DIR}/.metadata/${_source_name}.sha256")
+  set(_source_marker
+      "${DEPENDENCY_CACHE_SRC_DIR}/.metadata/${_source_name}.sha256")
   set(_source_identity "")
-  if(_actual_source STREQUAL _expected_source AND EXISTS "${_source_marker}"
-     AND NOT (DEFINED ${_source_override} AND NOT "${${_source_override}}" STREQUAL ""))
+  if(
+    _actual_source
+    STREQUAL
+    _expected_source
+    AND
+    EXISTS
+    "${_source_marker}"
+    AND
+    NOT
+    (DEFINED ${_source_override} AND NOT "${${_source_override}}" STREQUAL ""))
     file(READ "${_source_marker}" _source_identity)
     string(STRIP "${_source_identity}" _source_identity)
   endif()
   set(_identity_input
-      "${_project_hash}|${_cache_text}|${CMAKE_GENERATOR}|${CMAKE_GENERATOR_PLATFORM}|${CMAKE_GENERATOR_TOOLSET}|${CMAKE_C_COMPILER_VERSION}")
+      "${_project_hash}|${_cache_text}|${CMAKE_GENERATOR}|${CMAKE_GENERATOR_PLATFORM}|${CMAKE_GENERATOR_TOOLSET}|${CMAKE_C_COMPILER_VERSION}"
+  )
   if(_source_identity)
     string(APPEND _identity_input "|source:${_source_identity}")
   endif()
@@ -370,14 +439,18 @@ function(
   endif()
   if(name STREQUAL "gotel" AND UNIX AND ASCIICHAT_CACHED_LIBRARY_SHARED)
     foreach(_gotel_extra otlp_c sequel gotel_cxx nghttp2)
-      list(APPEND _byproducts
-        "${_binary}/lib/${CMAKE_SHARED_LIBRARY_PREFIX}${_gotel_extra}${CMAKE_SHARED_LIBRARY_SUFFIX}")
+      list(
+        APPEND _byproducts
+        "${_binary}/lib/${CMAKE_SHARED_LIBRARY_PREFIX}${_gotel_extra}${CMAKE_SHARED_LIBRARY_SUFFIX}"
+      )
     endforeach()
   endif()
   if(name STREQUAL "gotel" AND UNIX AND NOT ASCIICHAT_CACHED_LIBRARY_SHARED)
     foreach(_gotel_extra otlp_c sequel gotel_cxx nghttp2)
-      list(APPEND _byproducts
-        "${_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${_gotel_extra}${CMAKE_STATIC_LIBRARY_SUFFIX}")
+      list(
+        APPEND _byproducts
+        "${_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${_gotel_extra}${CMAKE_STATIC_LIBRARY_SUFFIX}"
+      )
     endforeach()
   endif()
   set(_init "${_cache}/initial.cmake")
@@ -393,7 +466,8 @@ function(
   endif()
   if(ASCIICHAT_CACHED_CHILD_CONFIGURE_EARLY)
     execute_process(
-      COMMAND "${CMAKE_COMMAND}"
+      COMMAND
+        "${CMAKE_COMMAND}"
         "-DCACHED_DEPENDENCY_SOURCE=${project}"
         "-DCACHED_DEPENDENCY_BUILD=${_binary}"
         "-DCACHED_DEPENDENCY_GENERATOR=${CMAKE_GENERATOR}"
@@ -402,10 +476,12 @@ function(
         "-DCACHED_DEPENDENCY_INIT=${_init}"
         "-DCACHED_DEPENDENCY_TARGET=${build_target}"
         -DCACHED_DEPENDENCY_CONFIGURE_ONLY=ON
-        -P "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/BuildCachedDependency.cmake"
+        -P
+        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/BuildCachedDependency.cmake"
       RESULT_VARIABLE _configure_result)
     if(NOT _configure_result STREQUAL "0")
-      message(FATAL_ERROR "Cached ${name} configure failed: ${_configure_result}")
+      message(
+        FATAL_ERROR "Cached ${name} configure failed: ${_configure_result}")
     endif()
   endif()
   add_custom_target(
