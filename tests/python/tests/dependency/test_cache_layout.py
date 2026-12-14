@@ -14,6 +14,86 @@ ROOT = Path(__file__).resolve().parents[4]
 pytestmark = pytest.mark.unit
 
 
+@pytest.mark.skipif(
+    platform.system() != "Linux"
+    or platform.machine() not in ("x86_64", "amd64")
+    or not Path("/usr/lib/musl/include/stdlib.h").exists()
+    or not shutil.which("clang"),
+    reason="requires the Linux x86-64 Clang musl toolchain",
+)
+def test_fftw_musl_child_reused_by_new_parent(tmp_path):
+    source = tmp_path / "source"
+    upstream = tmp_path / "fftw source"
+    (upstream / "api").mkdir(parents=True)
+    source.mkdir()
+    (upstream / "CMakeLists.txt").write_text(
+        "cmake_minimum_required(VERSION 3.30)\nproject(fftw C)\n"
+        "add_library(fftw3f STATIC fftw.c)\n",
+        encoding="utf-8",
+    )
+    (upstream / "fftw.c").write_text(
+        "int fftw_fixture(void) { return 42; }\n", encoding="utf-8"
+    )
+    (upstream / "api/fftw3.h").write_text("int fftw_fixture(void);\n", encoding="utf-8")
+    (source / "main.c").write_text(
+        "#include <fftw3.h>\nint main(void) { return fftw_fixture() != 42; }\n",
+        encoding="utf-8",
+    )
+    cache = tmp_path / "cache with ' quote"
+    (source / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+set(DEPENDENCY_CACHE_ROOT "{cache.as_posix()}" CACHE PATH "" FORCE)
+set(DEPENDENCY_CACHE_DEFER_TARGET_CONFIGURATION ON)
+include("{ROOT.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
+set(USE_MUSL ON)
+set(DEPENDENCY_CACHE_MUSL ON)
+set(DEPENDENCY_CACHE_COMPILER_HINT Clang)
+cmake_utils_dependency_cache_configure()
+set(CMAKE_TOOLCHAIN_FILE "{ROOT.as_posix()}/cmake/toolchains/Musl.cmake")
+project(fftw_cache_fixture C)
+set(FETCHCONTENT_SOURCE_DIR_FFTW "{upstream.as_posix()}")
+include("{ROOT.as_posix()}/cmake/deps/FFTW.cmake")
+add_executable(smoke main.c)
+target_link_libraries(smoke PRIVATE asciichat-fftw-float)
+''',
+        encoding="utf-8",
+    )
+    environment = os.environ.copy()
+    environment["CMAKE_BUILD_PARALLEL_LEVEL"] = "1"
+    for name in ("first", "second"):
+        build = tmp_path / name
+        subprocess.run(
+            [
+                "cmake",
+                "-G",
+                "Ninja",
+                "-S",
+                str(source),
+                "-B",
+                str(build),
+                "-DCMAKE_BUILD_TYPE=Debug",
+                f"-DCMAKE_C_COMPILER={shutil.which('clang')}",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        result = subprocess.run(
+            ["cmake", "--build", str(build), "--target", "smoke"],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        subprocess.run([str(build / "smoke")], check=True)
+        if name == "second":
+            assert "ninja: no work to do" in result.stdout
+            assert (
+                "Building C object upstream/CMakeFiles/fftw3f.dir" not in result.stdout
+            )
+
+
 @pytest.mark.parametrize("shared", [False, True])
 @pytest.mark.skipif(
     platform.system() != "Linux" or not shutil.which("clang++"),
