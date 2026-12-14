@@ -68,6 +68,10 @@ function(
     OR
     name
     STREQUAL
+    "zstd"
+    OR
+    name
+    STREQUAL
     "rnp")
     list(
       APPEND
@@ -164,6 +168,9 @@ function(
       SQLITE_SODIUM_INCLUDE_DIRS
       SQLITE_SODIUM_LIBRARIES
       SQLITE_CACHE_MUSL)
+  endif()
+  if(name STREQUAL "zstd")
+    list(APPEND _variables ZSTD_CACHE_MUSL)
   endif()
   if(name STREQUAL "yyjson")
     list(APPEND _variables ASCIICHAT_YYJSON_DISABLE_UTILS)

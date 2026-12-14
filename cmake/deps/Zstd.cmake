@@ -41,7 +41,7 @@ if(EMSCRIPTEN OR PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
       build/cmake
       DOWNLOAD_EXTRACT_TIMESTAMP
       TRUE)
-    if(EMSCRIPTEN)
+    if(EMSCRIPTEN OR NOT BUILD_SHARED_LIBS)
       fetchcontent_getproperties(zstd)
       if(NOT zstd_POPULATED)
         cmake_policy(PUSH)
@@ -53,6 +53,7 @@ if(EMSCRIPTEN OR PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
       endif()
       include(
         "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+      set(ZSTD_CACHE_MUSL "${USE_MUSL}")
       asciichat_cached_child_library(
         zstd
         "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/zstd"
@@ -70,7 +71,7 @@ if(EMSCRIPTEN OR PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
     else()
       set(_target libzstd_static)
     endif()
-    if(USE_MUSL)
+    if(USE_MUSL AND BUILD_SHARED_LIBS)
       # zstd's dictionary builder uses _GNU_SOURCE as the feature test
       # for glibc's qsort_r signature. musl has no qsort_r; undefine
       # the inherited glibc feature macro so zstd uses its qsort path.
@@ -80,8 +81,12 @@ if(EMSCRIPTEN OR PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
         "${zstd_SOURCE_DIR}/lib/dictBuilder/cover.c"
         PROPERTIES COMPILE_DEFINITIONS __ANDROID__)
     endif()
-    if(EMSCRIPTEN)
+    if(EMSCRIPTEN OR NOT BUILD_SHARED_LIBS)
       target_include_directories(${_target} INTERFACE "${zstd_SOURCE_DIR}/lib")
+      if(UNIX AND NOT EMSCRIPTEN)
+        find_package(Threads REQUIRED)
+        target_link_libraries(${_target} INTERFACE Threads::Threads)
+      endif()
     else()
       target_include_directories(
         ${_target}
