@@ -1,5 +1,10 @@
 cmake_minimum_required(VERSION 3.30)
 project(cached_gotel LANGUAGES C CXX)
+if(USE_MUSL)
+  # The host pkg-config database can describe glibc OpenSSL dependencies.
+  # This child is supplied with explicit target-library locations instead.
+  set(CMAKE_DISABLE_FIND_PACKAGE_PkgConfig TRUE)
+endif()
 include("${ASCIICHAT_GOTEL_REPO_ROOT}/deps/cmake-utils/DependencyCache.cmake")
 # Nested FetchContent build trees belong to this keyed child graph.
 set(DEPENDENCY_CACHE_BUILD_DIR "${CMAKE_BINARY_DIR}/dependencies")
