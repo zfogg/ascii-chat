@@ -236,6 +236,84 @@ target_link_libraries(smoke PRIVATE demo)
 
 
 @pytest.mark.skipif(
+    platform.system() != "Linux" or not shutil.which("clang"),
+    reason="requires Linux and Clang",
+)
+def test_mimalloc_cached_child_preserves_link_requirements(tmp_path):
+    source = tmp_path / "source"
+    upstream = tmp_path / "mimalloc source"
+    (upstream / "include").mkdir(parents=True)
+    source.mkdir()
+    (upstream / "CMakeLists.txt").write_text(
+        "cmake_minimum_required(VERSION 3.30)\nproject(mimalloc C)\n"
+        "add_library(mimalloc-static STATIC mimalloc.c)\n"
+        "target_link_libraries(mimalloc-static PRIVATE m)\n",
+        encoding="utf-8",
+    )
+    (upstream / "include/mimalloc.h").write_text(
+        "double mi_fixture(double);\n", encoding="utf-8"
+    )
+    (upstream / "mimalloc.c").write_text(
+        "#include <math.h>\ndouble mi_fixture(double x) { return sqrt(x); }\n",
+        encoding="utf-8",
+    )
+    (source / "main.c").write_text(
+        "#include <mimalloc.h>\nint main(void) { volatile double v = 4; return mi_fixture(v) != 2; }\n",
+        encoding="utf-8",
+    )
+    (source / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+project(mimalloc_cache_fixture C)
+set(USE_MIMALLOC ON)
+set(BUILD_SHARED_LIBS OFF)
+set(ASCIICHAT_BUILD_DEPS_FROM_SOURCE ON)
+set(DEPENDENCY_CACHE_ROOT "{(tmp_path / "cache").as_posix()}")
+set(FETCHCONTENT_SOURCE_DIR_MIMALLOC "{upstream.as_posix()}")
+include("{ROOT.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
+include("{ROOT.as_posix()}/cmake/deps/Mimalloc.cmake")
+add_executable(smoke main.c)
+target_link_libraries(smoke PRIVATE asciichat-mimalloc)
+''',
+        encoding="utf-8",
+    )
+    environment = os.environ.copy()
+    environment["CMAKE_BUILD_PARALLEL_LEVEL"] = "1"
+    for name in ("first", "second"):
+        build = tmp_path / name
+        subprocess.run(
+            [
+                "cmake",
+                "-G",
+                "Ninja",
+                "-S",
+                str(source),
+                "-B",
+                str(build),
+                "-DCMAKE_BUILD_TYPE=Release",
+                f"-DCMAKE_C_COMPILER={shutil.which('clang')}",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        result = subprocess.run(
+            ["cmake", "--build", str(build), "--target", "smoke"],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        subprocess.run([str(build / "smoke")], check=True)
+        if name == "second":
+            assert "ninja: no work to do" in result.stdout
+            assert (
+                "Building C object upstream/CMakeFiles/mimalloc-static.dir"
+                not in result.stdout
+            )
+
+
+@pytest.mark.skipif(
     os.name == "nt"
     or platform.system() != "Linux"
     or platform.machine() not in ("x86_64", "amd64")

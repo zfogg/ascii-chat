@@ -226,6 +226,10 @@ function(
       CMAKE_PREFIX_PATH
       CMAKE_TRY_COMPILE_TARGET_TYPE)
   endif()
+  if(name STREQUAL "mimalloc")
+    list(APPEND _variables MIMALLOC_CACHE_MUSL MIMALLOC_CACHE_TRACK_ASAN
+         ASCIICHAT_CACHED_LIBRARY_SHARED)
+  endif()
   if(name STREQUAL "x265")
     list(
       APPEND
@@ -432,7 +436,7 @@ function(
     set(_archive "${ALSACACHE_PREFIX}/lib/libasound.a")
   endif()
   if(
-    (name STREQUAL "ctoon" OR name STREQUAL "yyjson" OR name STREQUAL "libplatform" OR name STREQUAL "libvterm" OR name STREQUAL "rnp" OR name STREQUAL "libflags" OR name STREQUAL "sqlite3mc" OR name STREQUAL "gotel")
+    (name STREQUAL "ctoon" OR name STREQUAL "yyjson" OR name STREQUAL "libplatform" OR name STREQUAL "libvterm" OR name STREQUAL "rnp" OR name STREQUAL "libflags" OR name STREQUAL "sqlite3mc" OR name STREQUAL "gotel" OR name STREQUAL "mimalloc")
     AND ASCIICHAT_CACHED_LIBRARY_SHARED)
     if(WIN32)
       set(_runtime
