@@ -51,16 +51,101 @@ function(asciichat_configure_rnp)
       SOURCE_SUBDIR
       header-only)
   endif()
-  if(
-    WIN32
-    AND
-    BUILD_SHARED_LIBS
-    AND
-    NOT
-    BUILD_STATIC_LIBS
-    AND
-    NOT
-    ASCIICHAT_RNP_CACHE_CHILD)
+  if(NOT ASCIICHAT_RNP_CACHE_CHILD AND (NOT BUILD_SHARED_LIBS OR UNIX))
+    dependency_cache_populate(json-c)
+    dependency_cache_populate(rnp)
+    get_filename_component(
+      _rnp_repo "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../.."
+      ABSOLUTE)
+    include("${_rnp_repo}/cmake/utils/CachedChildLibrary.cmake")
+    # The child must use the same target zlib as its parent, including for
+    # cross builds where finding a host installation would be incorrect.
+    if(TARGET asciichat-zlib)
+      get_target_property(_rnp_zlib_library asciichat-zlib
+                          ASCIICHAT_PROVIDER_LIBRARY)
+      get_target_property(_rnp_zlib_include asciichat-zlib
+                          INTERFACE_INCLUDE_DIRECTORIES)
+      if(_rnp_zlib_library AND _rnp_zlib_include)
+        set(ZLIB_LIBRARY "${_rnp_zlib_library}")
+        set(ZLIB_INCLUDE_DIR "${_rnp_zlib_include}")
+      endif()
+    endif()
+    set(ASCIICHAT_CACHED_LIBRARY_SHARED "${BUILD_SHARED_LIBS}")
+    if(BUILD_SHARED_LIBS)
+      # The cached libraries are also installed together. Their runtime
+      # search path must work after they leave the cache directory.
+      set(CMAKE_BUILD_WITH_INSTALL_RPATH ON)
+      if(APPLE)
+        set(CMAKE_INSTALL_RPATH "@loader_path")
+      else()
+        set(CMAKE_INSTALL_RPATH "$ORIGIN")
+      endif()
+    endif()
+    asciichat_cached_child_library(
+      rnp
+      "${_rnp_repo}/cmake/deps/rnp"
+      "${_rnp_repo}"
+      ASCIICHAT_RNP_REPO_ROOT
+      rnp-cached-ready
+      asciichat-rnp-cached
+      rnp
+      _rnp_child_binary
+      json-c
+      sexpp)
+    foreach(_dependency IN ITEMS asciichat-zlib-build asciichat-bzip2-build
+            asciichat-openssl-musl)
+      if(TARGET ${_dependency})
+        add_dependencies(asciichat-rnp-build ${_dependency})
+      endif()
+    endforeach()
+    foreach(_library IN ITEMS json-c sexpp)
+      if(BUILD_SHARED_LIBS)
+        add_library(asciichat-rnp-${_library} SHARED IMPORTED GLOBAL)
+        set(_rnp_dependency_path
+            "${_rnp_child_binary}/lib/${CMAKE_SHARED_LIBRARY_PREFIX}${_library}${CMAKE_SHARED_LIBRARY_SUFFIX}"
+        )
+      else()
+        add_library(asciichat-rnp-${_library} STATIC IMPORTED GLOBAL)
+        set(_rnp_dependency_path
+            "${_rnp_child_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${_library}${CMAKE_STATIC_LIBRARY_SUFFIX}"
+        )
+      endif()
+      set_target_properties(
+        asciichat-rnp-${_library}
+        PROPERTIES IMPORTED_LOCATION "${_rnp_dependency_path}")
+      add_dependencies(asciichat-rnp-${_library} asciichat-rnp-build)
+    endforeach()
+    set_target_properties(
+      asciichat-rnp-cached
+      PROPERTIES IMPORTED_LINK_INTERFACE_LANGUAGES CXX)
+    target_include_directories(
+      asciichat-rnp-cached
+      INTERFACE "${_rnp_child_binary}/interface")
+    if(NOT BUILD_SHARED_LIBS)
+      target_compile_definitions(asciichat-rnp-cached INTERFACE RNP_STATIC)
+    endif()
+    target_link_libraries(
+      asciichat-rnp-cached
+      INTERFACE
+        asciichat-rnp-json-c asciichat-rnp-sexpp OpenSSL::Crypto ZLIB::ZLIB
+        ${CMAKE_DL_LIBS})
+    if(TARGET BZip2::BZip2)
+      target_link_libraries(asciichat-rnp-cached INTERFACE BZip2::BZip2)
+    endif()
+    add_library(asciichat-rnp INTERFACE)
+    target_link_libraries(asciichat-rnp INTERFACE asciichat-rnp-cached)
+    if(BUILD_SHARED_LIBS)
+      install(
+        DIRECTORY "${_rnp_child_binary}/lib/"
+        DESTINATION lib
+        COMPONENT Runtime
+        FILES_MATCHING
+        PATTERN "*.so*"
+        PATTERN "*.dylib")
+    endif()
+    return()
+  endif()
+  if(WIN32 AND BUILD_SHARED_LIBS AND NOT ASCIICHAT_RNP_CACHE_CHILD)
     # The child builds these dependencies later, but packaging needs their
     # license texts during the parent configure.
     dependency_cache_populate(json-c)

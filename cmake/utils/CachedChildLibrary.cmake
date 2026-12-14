@@ -391,6 +391,24 @@ function(
       FETCHCONTENT_SOURCE_DIR_RNP
       FETCHCONTENT_SOURCE_DIR_JSON-C
       FETCHCONTENT_SOURCE_DIR_DIRENT)
+    if(UNIX OR NOT ASCIICHAT_CACHED_LIBRARY_SHARED)
+      list(
+        APPEND
+        _variables
+        OPENSSL_ROOT_DIR
+        OPENSSL_INCLUDE_DIR
+        OPENSSL_SSL_LIBRARY
+        OPENSSL_CRYPTO_LIBRARY
+        OPENSSL_USE_STATIC_LIBS
+        ZLIB_LIBRARY
+        ZLIB_INCLUDE_DIR
+        BZIP2_LIBRARY
+        BZIP2_INCLUDE_DIR
+        PLATFORM_IOS
+        USE_MUSL
+        CMAKE_BUILD_WITH_INSTALL_RPATH
+        CMAKE_INSTALL_RPATH)
+    endif()
   endif()
   if(name STREQUAL "libflags")
     list(
@@ -512,17 +530,38 @@ function(
     list(APPEND _byproducts "${_runtime}")
   endif()
   foreach(_extra_library IN LISTS ARGN)
-    list(
-      APPEND _byproducts
-      "${_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${_extra_library}${CMAKE_STATIC_LIBRARY_SUFFIX}"
-    )
+    if(name STREQUAL "rnp" AND UNIX AND ASCIICHAT_CACHED_LIBRARY_SHARED)
+      list(
+        APPEND _byproducts
+        "${_binary}/lib/${CMAKE_SHARED_LIBRARY_PREFIX}${_extra_library}${CMAKE_SHARED_LIBRARY_SUFFIX}"
+      )
+    else()
+      list(
+        APPEND _byproducts
+        "${_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${_extra_library}${CMAKE_STATIC_LIBRARY_SUFFIX}"
+      )
+    endif()
   endforeach()
+  if(name STREQUAL "rnp" AND BUILD_SHARED_LIBS AND BUILD_STATIC_LIBS)
+    foreach(_rnp_static_library IN ITEMS rnp json-c sexpp)
+      if(WIN32)
+        set(_rnp_static_library "${_rnp_static_library}-static")
+      endif()
+      list(
+        APPEND _byproducts
+        "${_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${_rnp_static_library}${CMAKE_STATIC_LIBRARY_SUFFIX}"
+      )
+    endforeach()
+  endif()
+  if(name STREQUAL "rnp")
+    list(APPEND _byproducts "${_binary}/interface/rnp/rnp.h"
+         "${_binary}/interface/rnp/rnp_export.h")
+    file(MAKE_DIRECTORY "${_binary}/interface")
+  endif()
   if(name STREQUAL "rnp" AND WIN32 AND ASCIICHAT_CACHED_LIBRARY_SHARED)
     list(
       APPEND _byproducts "${_binary}/bin/json-c${CMAKE_SHARED_LIBRARY_SUFFIX}"
-      "${_binary}/bin/sexpp${CMAKE_SHARED_LIBRARY_SUFFIX}"
-      "${_binary}/interface/rnp/rnp.h" "${_binary}/interface/rnp/rnp_export.h")
-    file(MAKE_DIRECTORY "${_binary}/interface")
+      "${_binary}/bin/sexpp${CMAKE_SHARED_LIBRARY_SUFFIX}")
   endif()
   if(name STREQUAL "gotel" AND WIN32 AND ASCIICHAT_CACHED_LIBRARY_SHARED)
     foreach(_gotel_extra otlp_c sequel gotel_cxx)

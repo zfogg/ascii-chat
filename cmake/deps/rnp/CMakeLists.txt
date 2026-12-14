@@ -11,7 +11,11 @@ find_package(BZip2 QUIET)
 set(ASCIICHAT_RNP_CACHE_CHILD ON)
 include("${ASCIICHAT_RNP_REPO_ROOT}/cmake/deps/RNP.cmake")
 
-foreach(_target librnp json-c sexpp)
+set(_rnp_output_targets librnp json-c sexpp)
+if(BUILD_SHARED_LIBS AND BUILD_STATIC_LIBS)
+  list(APPEND _rnp_output_targets librnp-static json-c-static sexpp-static)
+endif()
+foreach(_target IN LISTS _rnp_output_targets)
   set_target_properties(
     ${_target}
     PROPERTIES
@@ -55,3 +59,6 @@ add_custom_command(
     librnp ${_rnp_public_headers} "${_rnp_binary}/src/lib/rnp/rnp_export.h"
   VERBATIM)
 add_custom_target(rnp-cached-ready DEPENDS "${_rnp_header_stamp}")
+if(BUILD_SHARED_LIBS AND BUILD_STATIC_LIBS)
+  add_dependencies(rnp-cached-ready librnp-static json-c-static sexpp-static)
+endif()
