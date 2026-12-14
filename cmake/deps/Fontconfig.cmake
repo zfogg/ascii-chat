@@ -22,7 +22,7 @@ endif()
 if(PLATFORM_IOS OR USE_MUSL)
   find_program(GPERF_EXECUTABLE NAMES gperf REQUIRED)
   include(${CMAKE_CURRENT_LIST_DIR}/Expat.cmake)
-  set(FONTCONFIG_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/installed/fontconfig")
+  set(FONTCONFIG_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/fontconfig/install")
   set(_asciichat_fontconfig_include_dirs "${FONTCONFIG_PREFIX}/include")
   file(MAKE_DIRECTORY "${_asciichat_fontconfig_include_dirs}")
   set(_expat_prefix "${ASCIICHAT_EXPAT_PREFIX}")
@@ -32,11 +32,41 @@ if(PLATFORM_IOS OR USE_MUSL)
   set(_fontconfig_host)
   if(PLATFORM_IOS)
     set(_fontconfig_cc "${CMAKE_C_COMPILER}")
+    string(TOLOWER "${CMAKE_OSX_SYSROOT}" _fontconfig_sysroot)
+    if(BUILD_IOS_SIM OR _fontconfig_sysroot MATCHES "iphonesimulator")
+      set(_fontconfig_sdk iphonesimulator)
+      set(_fontconfig_min_flag -mios-simulator-version-min)
+    else()
+      set(_fontconfig_sdk iphoneos)
+      set(_fontconfig_min_flag -miphoneos-version-min)
+    endif()
+    execute_process(
+      COMMAND xcrun --sdk "${_fontconfig_sdk}" --show-sdk-path
+      OUTPUT_VARIABLE _fontconfig_sdk_path OUTPUT_STRIP_TRAILING_WHITESPACE
+      COMMAND_ERROR_IS_FATAL ANY)
+    set(_fontconfig_arch "${CMAKE_OSX_ARCHITECTURES}")
+    if(NOT _fontconfig_arch)
+      set(_fontconfig_arch arm64)
+    endif()
+    list(LENGTH _fontconfig_arch _fontconfig_arch_count)
+    if(NOT _fontconfig_arch_count EQUAL 1)
+      message(
+        FATAL_ERROR "iOS fontconfig requires one target architecture per cache")
+    endif()
+    if(CMAKE_OSX_DEPLOYMENT_TARGET)
+      set(_fontconfig_min_version "${CMAKE_OSX_DEPLOYMENT_TARGET}")
+    else()
+      set(_fontconfig_min_version 16.0)
+    endif()
     string(
       APPEND _fontconfig_cflags
-      " -isysroot ${CMAKE_OSX_SYSROOT} -arch ${CMAKE_OSX_ARCHITECTURES} -miphoneos-version-min=${CMAKE_OSX_DEPLOYMENT_TARGET}"
+      " -isysroot ${_fontconfig_sdk_path} -arch ${_fontconfig_arch} ${_fontconfig_min_flag}=${_fontconfig_min_version}"
     )
-    set(_fontconfig_host --host=aarch64-apple-darwin)
+    if(_fontconfig_arch STREQUAL "arm64")
+      set(_fontconfig_host --host=aarch64-apple-darwin)
+    else()
+      set(_fontconfig_host "--host=${_fontconfig_arch}-apple-darwin")
+    endif()
   else()
     set(_fontconfig_cc "${ASCIICHAT_CLANG_EXECUTABLE}")
     string(APPEND _fontconfig_cflags
@@ -44,6 +74,17 @@ if(PLATFORM_IOS OR USE_MUSL)
   endif()
   set(_fontconfig_ldflags
       "-L${_expat_prefix}/lib -L${ASCIICHAT_FREETYPE_PREFIX}/lib")
+  if(APPLE AND TARGET freetype)
+    # FreeType can use Apple's HVF library, but its installed pkg-config
+    # file does not expose that private link requirement to Autotools.
+    get_target_property(_fontconfig_freetype_link freetype
+                        INTERFACE_LINK_LIBRARIES)
+    foreach(_fontconfig_library IN LISTS _fontconfig_freetype_link)
+      if(IS_ABSOLUTE "${_fontconfig_library}")
+        string(APPEND _fontconfig_ldflags " ${_fontconfig_library}")
+      endif()
+    endforeach()
+  endif()
   if(USE_MUSL)
     string(REPLACE ";" " " _fontconfig_standard_libraries
            "${CMAKE_C_STANDARD_LIBRARIES}")

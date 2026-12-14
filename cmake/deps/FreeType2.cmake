@@ -135,13 +135,29 @@ function(asciichat_configure_freetype)
       endif()
       # Fontconfig's Autotools build consumes an installation, not CMake
       # targets.
-      add_custom_target(
-        asciichat-freetype-stage
-        COMMAND
-          "${CMAKE_COMMAND}" --install "${freetype_BINARY_DIR}" --prefix
-          "${_prefix}"
-        DEPENDS freetype
-        VERBATIM)
+      if(BUILD_SHARED_LIBS)
+        add_custom_target(
+          asciichat-freetype-stage
+          COMMAND
+            "${CMAKE_COMMAND}" --install "${freetype_BINARY_DIR}" --prefix
+            "${_prefix}"
+          DEPENDS freetype
+          VERBATIM)
+      else()
+        add_custom_target(
+          asciichat-freetype-stage
+          COMMAND
+            "${CMAKE_COMMAND}"
+            "-DINSTALL_BUILD=${freetype_BINARY_DIR}"
+            "-DINSTALL_PREFIX=${_prefix}"
+            "-DINPUT_ARCHIVE=$<TARGET_FILE:freetype>"
+            "-DSTAGED_ARCHIVE=${_prefix}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}freetype${CMAKE_STATIC_LIBRARY_SUFFIX}"
+            "-DSTAGED_HEADER=${_prefix}/include/freetype2/ft2build.h"
+            -P
+            "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/StageCachedInstall.cmake"
+          DEPENDS freetype
+          VERBATIM)
+      endif()
       set(ASCIICHAT_FREETYPE_PREFIX "${_prefix}"
           CACHE PATH "Private staged FreeType prefix" FORCE)
     endfunction()

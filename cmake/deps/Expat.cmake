@@ -17,6 +17,24 @@ function(asciichat_build_expat)
   set(EXPAT_BUILD_EXAMPLES OFF)
   set(EXPAT_BUILD_TESTS OFF)
   set(EXPAT_BUILD_TOOLS OFF)
+  # Pass the upstream defaults explicitly so an existing parent CMake cache
+  # and a fresh parent select the same child cache identity.
+  foreach(_setting IN ITEMS DTD NS)
+    if(NOT DEFINED EXPAT_${_setting})
+      set(EXPAT_${_setting} ON)
+    endif()
+  endforeach()
+  foreach(_setting IN ITEMS ATTR_INFO LARGE_SIZE)
+    if(NOT DEFINED EXPAT_${_setting})
+      set(EXPAT_${_setting} OFF)
+    endif()
+  endforeach()
+  if(NOT DEFINED EXPAT_CHAR_TYPE)
+    set(EXPAT_CHAR_TYPE char)
+  endif()
+  if(NOT DEFINED EXPAT_CONTEXT_BYTES)
+    set(EXPAT_CONTEXT_BYTES 1024)
+  endif()
   dependency_cache_declare(
     expat
     BINARY_DIR
@@ -53,13 +71,29 @@ function(asciichat_build_expat)
   set(_asciichat_expat_source "${expat_SOURCE_DIR}" PARENT_SCOPE)
   set(_asciichat_expat_binary "${expat_BINARY_DIR}" PARENT_SCOPE)
   if(NOT TARGET asciichat-expat-stage)
-    add_custom_target(
-      asciichat-expat-stage
-      COMMAND
-        "${CMAKE_COMMAND}" --install "${_expat_install_binary}" --prefix
-        "${_prefix}"
-      DEPENDS expat
-      VERBATIM)
+    if(BUILD_SHARED_LIBS)
+      add_custom_target(
+        asciichat-expat-stage
+        COMMAND
+          "${CMAKE_COMMAND}" --install "${_expat_install_binary}" --prefix
+          "${_prefix}"
+        DEPENDS expat
+        VERBATIM)
+    else()
+      add_custom_target(
+        asciichat-expat-stage
+        COMMAND
+          "${CMAKE_COMMAND}"
+          "-DINSTALL_BUILD=${_expat_install_binary}"
+          "-DINSTALL_PREFIX=${_prefix}"
+          "-DINPUT_ARCHIVE=$<TARGET_FILE:expat>"
+          "-DSTAGED_ARCHIVE=${_prefix}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}expat${CMAKE_STATIC_LIBRARY_SUFFIX}"
+          "-DSTAGED_HEADER=${_prefix}/include/expat.h"
+          -P
+          "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/StageCachedInstall.cmake"
+        DEPENDS expat
+        VERBATIM)
+    endif()
   endif()
 endfunction()
 asciichat_build_expat()
