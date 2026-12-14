@@ -1,8 +1,7 @@
 cmake_minimum_required(VERSION 3.30)
 project(cached_libdatachannel LANGUAGES C CXX)
-if(LIBDATACHANNEL_CACHE_MUSL)
-  # The host's pkg-config metadata describes glibc libraries, not the
-  # explicitly supplied musl OpenSSL installation.
+if(LIBDATACHANNEL_CACHE_CROSS)
+  # Host pkg-config metadata does not describe the target's OpenSSL.
   set(CMAKE_DISABLE_FIND_PACKAGE_PkgConfig TRUE)
 endif()
 set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)

@@ -61,8 +61,6 @@ if(PLATFORM_IOS)
     set(_OPENSSL_IOS_VARIANT "device")
     set(_OPENSSL_IOS_MIN_VERSION_FLAG "-miphoneos-version-min=16.0")
   endif()
-  set(OPENSSL_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/openssl")
-  set(OPENSSL_PREFIX "${OPENSSL_BUILD_DIR}/install/${OPENSSL_VERSION}")
   set(OPENSSL_SOURCE_DIR
       "${DEPENDENCY_CACHE_SRC_DIR}/openssl/${OPENSSL_VERSION}")
   set(OPENSSL_LIBDIR "lib")
@@ -80,16 +78,35 @@ if(PLATFORM_IOS)
 
   message(STATUS "  iOS SDK path: ${IOS_SDK_PATH}")
 
+  # Device and simulator archives use different ABIs even on the same CPU.
+  # Keep their generated files and install trees separate while sharing the
+  # unmodified versioned source checkout and downloaded archive.
+  file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _openssl_ios_integration_id)
+  string(
+    SHA256 _openssl_ios_identity
+    "${_OPENSSL_IOS_VARIANT}|${OPENSSL_VERSION}|${ASCIICHAT_OPENSSL_SOURCE_SHA256}|${_openssl_ios_integration_id}|${CMAKE_C_COMPILER}|${CMAKE_C_COMPILER_VERSION}|${CMAKE_OSX_ARCHITECTURES}|${IOS_SDK_PATH}|${CMAKE_OSX_DEPLOYMENT_TARGET}"
+  )
+  string(SUBSTRING "${_openssl_ios_identity}" 0 16 _openssl_ios_identity)
+  set(OPENSSL_BUILD_DIR
+      "${DEPENDENCY_CACHE_BUILD_DIR}/openssl/${_OPENSSL_IOS_VARIANT}/${OPENSSL_VERSION}/${_openssl_ios_identity}"
+  )
+  set(OPENSSL_PREFIX "${OPENSSL_BUILD_DIR}/install")
+  set(_openssl_ios_work_dir "${OPENSSL_BUILD_DIR}/build")
+  set(_openssl_ios_source_root "${DEPENDENCY_CACHE_SRC_DIR}/openssl")
+  file(MAKE_DIRECTORY "${_openssl_ios_source_root}/.downloads")
+  file(
+    LOCK "${_openssl_ios_source_root}/.populate.lock" GUARD FILE TIMEOUT 1200)
+
   # Build OpenSSL synchronously at configure time if not cached
   if(NOT EXISTS "${OPENSSL_PREFIX}/${OPENSSL_LIBDIR}/libssl.a"
      OR NOT EXISTS "${OPENSSL_PREFIX}/${OPENSSL_LIBDIR}/libcrypto.a")
     message(
       STATUS "  OpenSSL library not found in cache, will build from source...")
 
-    file(MAKE_DIRECTORY "${OPENSSL_BUILD_DIR}")
-    file(MAKE_DIRECTORY "${DEPENDENCY_CACHE_SRC_DIR}/openssl")
+    file(MAKE_DIRECTORY "${_openssl_ios_work_dir}")
 
-    set(OPENSSL_TARBALL "${OPENSSL_BUILD_DIR}/openssl-${OPENSSL_VERSION}.tar.gz"
+    set(OPENSSL_TARBALL
+        "${_openssl_ios_source_root}/.downloads/openssl-${OPENSSL_VERSION}.tar.gz"
     )
     if(NOT EXISTS "${OPENSSL_TARBALL}")
       message(STATUS "  Downloading OpenSSL ${OPENSSL_VERSION}...")
@@ -114,12 +131,12 @@ if(PLATFORM_IOS)
       message(STATUS "  Extracting OpenSSL...")
       execute_process(
         COMMAND ${CMAKE_COMMAND} -E tar xzf "${OPENSSL_TARBALL}"
-        WORKING_DIRECTORY "${OPENSSL_BUILD_DIR}"
+        WORKING_DIRECTORY "${_openssl_ios_source_root}"
         RESULT_VARIABLE EXTRACT_RESULT)
       if(NOT EXTRACT_RESULT EQUAL 0)
         message(FATAL_ERROR "Failed to extract OpenSSL tarball")
       endif()
-      file(RENAME "${OPENSSL_BUILD_DIR}/openssl-${OPENSSL_VERSION}"
+      file(RENAME "${_openssl_ios_source_root}/openssl-${OPENSSL_VERSION}"
            "${OPENSSL_SOURCE_DIR}")
     endif()
 
@@ -129,14 +146,20 @@ if(PLATFORM_IOS)
 
     execute_process(
       COMMAND
-        bash -c
-        "
-                export CC='${CMAKE_C_COMPILER}'
-                export CFLAGS='-arch arm64 -isysroot ${IOS_SDK_PATH} ${_OPENSSL_IOS_MIN_VERSION_FLAG} -fPIC'
-                export LDFLAGS='-arch arm64 -isysroot ${IOS_SDK_PATH} -fPIC'
-                '${OPENSSL_SOURCE_DIR}/Configure' darwin64-arm64-cc --prefix=${OPENSSL_PREFIX} --libdir=lib no-shared no-tests < /dev/null
-            "
-      WORKING_DIRECTORY "${OPENSSL_SOURCE_DIR}"
+        "${CMAKE_COMMAND}"
+        -E
+        env
+        "CC=${CMAKE_C_COMPILER}"
+        "CFLAGS=-arch arm64 -isysroot ${IOS_SDK_PATH} ${_OPENSSL_IOS_MIN_VERSION_FLAG} -fPIC"
+        "LDFLAGS=-arch arm64 -isysroot ${IOS_SDK_PATH} -fPIC"
+        "${OPENSSL_SOURCE_DIR}/Configure"
+        darwin64-arm64-cc
+        "--prefix=${OPENSSL_PREFIX}"
+        --libdir=lib
+        no-shared
+        no-tests
+      INPUT_FILE /dev/null
+      WORKING_DIRECTORY "${_openssl_ios_work_dir}"
       TIMEOUT 60
       RESULT_VARIABLE CONFIG_RESULT
       OUTPUT_VARIABLE CONFIG_OUTPUT
@@ -159,7 +182,7 @@ if(PLATFORM_IOS)
     message(STATUS "  Building OpenSSL (this takes a few minutes)...")
     execute_process(
       COMMAND make -j${ASCIICHAT_OPENSSL_BUILD_JOBS}
-      WORKING_DIRECTORY "${OPENSSL_SOURCE_DIR}"
+      WORKING_DIRECTORY "${_openssl_ios_work_dir}"
       RESULT_VARIABLE BUILD_RESULT
       OUTPUT_VARIABLE BUILD_OUTPUT
       ERROR_VARIABLE BUILD_ERROR)
@@ -171,7 +194,7 @@ if(PLATFORM_IOS)
     message(STATUS "  Installing OpenSSL...")
     execute_process(
       COMMAND make install_sw
-      WORKING_DIRECTORY "${OPENSSL_SOURCE_DIR}"
+      WORKING_DIRECTORY "${_openssl_ios_work_dir}"
       RESULT_VARIABLE INSTALL_RESULT
       OUTPUT_VARIABLE INSTALL_OUTPUT
       ERROR_VARIABLE INSTALL_ERROR)
@@ -207,6 +230,7 @@ if(PLATFORM_IOS)
       INTERFACE_LINK_LIBRARIES OpenSSL::Crypto)
 
   set(OPENSSL_FOUND TRUE)
+  set(OPENSSL_USE_STATIC_LIBS TRUE)
   set(OPENSSL_ROOT_DIR "${OPENSSL_PREFIX}"
       CACHE PATH "OpenSSL root directory" FORCE)
   set(OPENSSL_CRYPTO_LIBRARY "${OPENSSL_PREFIX}/${OPENSSL_LIBDIR}/libcrypto.a"
