@@ -112,8 +112,10 @@ function(asciichat_build_libwebsockets)
   set(CMAKE_TRY_COMPILE_TARGET_TYPE EXECUTABLE)
   if(USE_MUSL)
     # Use the target CRT rather than the host's implicit runtime.
-    set(CMAKE_C_STANDARD_LIBRARIES
-        "${MUSL_COMPILER_RT_PATH} -lc -lm ${MUSL_LIBDIR}/crtn.o")
+    set(CMAKE_C_STANDARD_LIBRARIES "-lc -lm \"${MUSL_LIBDIR}/crtn.o\"")
+    if(MUSL_COMPILER_RT_PATH)
+      string(PREPEND CMAKE_C_STANDARD_LIBRARIES "\"${MUSL_COMPILER_RT_PATH}\" ")
+    endif()
     list(APPEND CMAKE_TRY_COMPILE_PLATFORM_VARIABLES CMAKE_C_STANDARD_LIBRARIES)
   endif()
   set(LWS_WITH_SHARED ${BUILD_SHARED_LIBS})

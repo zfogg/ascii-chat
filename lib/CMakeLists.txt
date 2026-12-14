@@ -429,17 +429,10 @@ target_link_libraries(
   INTERFACE asciichat-platform asciichat-utf8proc)
 
 # Add kernel headers for musl builds (needed for V4L2)
-if(
-  USE_MUSL
-  AND
-  DEFINED
-  MUSL_DEPS_DIR
-  AND
-  EXISTS
-  "${MUSL_DEPS_DIR}/musl-deps/kernel-headers")
+if(USE_MUSL AND KERNEL_HEADERS_DIR AND EXISTS "${KERNEL_HEADERS_DIR}")
   target_include_directories(
     ascii-chat-runtime
-    INTERFACE "${MUSL_DEPS_DIR}/musl-deps/kernel-headers")
+    INTERFACE "${KERNEL_HEADERS_DIR}")
 endif()
 
 # Platform-specific system libraries

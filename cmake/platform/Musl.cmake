@@ -125,7 +125,7 @@ function(configure_musl_post_project)
   # issues.
   #
   # Solution: Download pre-built libc++ from Alpine Linux (uses musl natively)
-  set(ALPINE_LIBCXX_DIR "${DEPENDENCY_CACHE_DIR}/alpine-libcxx")
+  set(ALPINE_LIBCXX_DIR "${DEPENDENCY_CACHE_SRC_DIR}/libcxx")
   set(ALPINE_VERSION "3.21") # Alpine Linux version
   set(ALPINE_MIRROR "https://dl-cdn.alpinelinux.org/alpine")
 
@@ -142,10 +142,25 @@ function(configure_musl_post_project)
         "Unsupported architecture for Alpine libc++: ${CMAKE_SYSTEM_PROCESSOR}")
   endif()
 
-  if(NOT EXISTS "${ALPINE_LIBCXX_DIR}/libc++.a")
+  file(MAKE_DIRECTORY "${ALPINE_LIBCXX_DIR}")
+  file(LOCK "${ALPINE_LIBCXX_DIR}/.populate.lock" GUARD FUNCTION TIMEOUT 1200)
+  if(
+    NOT
+    EXISTS
+    "${ALPINE_LIBCXX_DIR}/usr/lib/libc++.a"
+    OR
+    NOT
+    EXISTS
+    "${ALPINE_LIBCXX_DIR}/usr/lib/libc++abi.a"
+    OR
+    NOT
+    EXISTS
+    "${ALPINE_LIBCXX_DIR}/usr/lib/libunwind.a"
+    OR
+    NOT
+    EXISTS
+    "${ALPINE_LIBCXX_DIR}/usr/include/c++/v1")
     message(STATUS "Downloading musl-compatible libc++ from Alpine Linux...")
-    file(MAKE_DIRECTORY "${ALPINE_LIBCXX_DIR}")
-
     # Download libc++ static package from Alpine
     set(LIBCXX_STATIC_PKG "libc++-static-19.1.4-r1.apk")
     set(LIBCXX_STATIC_URL
@@ -245,7 +260,7 @@ function(configure_musl_post_project)
     # Set include path for libc++ headers (from libc++-dev package)
     if(EXISTS "${ALPINE_LIBCXX_DIR}/usr/include/c++/v1")
       set(ALPINE_LIBCXX_INCLUDE_DIR "${ALPINE_LIBCXX_DIR}/usr/include/c++/v1"
-          CACHE PATH "Alpine libc++ headers")
+          CACHE PATH "Alpine libc++ headers" FORCE)
       message(STATUS "  Alpine libc++ headers: ${ALPINE_LIBCXX_INCLUDE_DIR}")
       # The toolchain is initialized before the Alpine runtime cache is
       # staged, so its bootstrap flags may contain the host libc++ path.
@@ -276,7 +291,7 @@ function(configure_musl_post_project)
              CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
       string(
         APPEND CMAKE_CXX_FLAGS
-        " -nostdinc -isystem ${ALPINE_LIBCXX_INCLUDE_DIR} -isystem ${_asciichat_clang_resource_dir}/include -isystem ${MUSL_INCLUDE_DIR}"
+        " -nostdinc -isystem \"${ALPINE_LIBCXX_INCLUDE_DIR}\" -isystem \"${_asciichat_clang_resource_dir}/include\" -isystem \"${MUSL_INCLUDE_DIR}\""
       )
       set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}"
           CACHE STRING "C++ compiler flags" FORCE)
@@ -399,10 +414,10 @@ function(configure_musl_post_project)
   endif()
 
   if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    set(_alpine_libstdcxx_dir "${DEPENDENCY_CACHE_DIR}/alpine-libstdcxx")
+    set(_alpine_libstdcxx_dir "${DEPENDENCY_CACHE_SRC_DIR}/libstdcxx")
     set(_alpine_libstdcxx_version "14.2.0-r4")
     set(_alpine_libstdcxx_base
-        "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/x86_64")
+        "https://dl-cdn.alpinelinux.org/alpine/v3.21/main/${ALPINE_ARCH}")
     set(_alpine_libstdcxx_apk
         "${_alpine_libstdcxx_dir}/libstdc++-dev-${_alpine_libstdcxx_version}.apk"
     )
