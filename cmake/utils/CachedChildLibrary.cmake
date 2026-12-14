@@ -138,6 +138,10 @@ function(
     list(APPEND _variables EXPAT_DTD EXPAT_NS EXPAT_CHAR_TYPE
          EXPAT_CONTEXT_BYTES EXPAT_ATTR_INFO EXPAT_LARGE_SIZE)
   endif()
+  if(name STREQUAL "libuv")
+    list(APPEND _variables LIBUV_MUSL_INCLUDE_DIR LIBUV_KERNEL_HEADERS_DIR
+         LIBUV_CLANG_ISOLATE)
+  endif()
   if(
     name
     STREQUAL

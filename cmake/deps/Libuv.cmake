@@ -62,6 +62,7 @@ function(configure_libuv)
     # BUILD_SHARED_LIBS.  Force the musl provider to expose uv_a even when
     # a prior native configure left LIBUV_BUILD_SHARED cached as ON.
     set(LIBUV_BUILD_SHARED OFF CACHE BOOL "" FORCE)
+    set(_libuv_patch "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/patch-libuv-musl.cmake")
     dependency_cache_declare(
       libuv
       BINARY_DIR
@@ -72,65 +73,33 @@ function(configure_libuv)
       GIT_TAG
       v1.51.0
       GIT_SHALLOW
-      TRUE)
-    # We need the populated source directory to patch libuv's provider
-    # selector before its subdirectory is configured.  CMake 4.4 makes
-    # the legacy populate call fatal unless this policy is scoped here.
-    cmake_policy(SET CMP0169 OLD)
+      TRUE
+      PATCH_COMMAND "${CMAKE_COMMAND}" "-DLIBUV_SOURCE_DIR=<SOURCE_DIR>"
+      -P "${_libuv_patch}")
     dependency_cache_populate(libuv)
-    # libuv's exported-target selector incorrectly keys off the parent
-    # BUILD_SHARED_LIBS value, although its build options use
-    # LIBUV_BUILD_SHARED.  Keep that provider-local choice consistent so
-    # musl never attempts to alias a shared target it did not create.
-    set(_asciichat_libuv_cmake "${libuv_SOURCE_DIR}/CMakeLists.txt")
-    file(READ "${_asciichat_libuv_cmake}" _asciichat_libuv_cmake_text)
-    string(
-      REPLACE "if(BUILD_SHARED_LIBS)\n  set(LIB_SELECTED uv)"
-      "if(LIBUV_BUILD_SHARED)\n  set(LIB_SELECTED uv)"
-      _asciichat_libuv_cmake_text "${_asciichat_libuv_cmake_text}")
-    file(WRITE "${_asciichat_libuv_cmake}" "${_asciichat_libuv_cmake_text}")
-    add_subdirectory(
-      "${libuv_SOURCE_DIR}" "${libuv_BINARY_DIR}"
-      EXCLUDE_FROM_ALL)
-    # musl does not provide the glibc three-argument pthread name APIs.
-    # Keep libuv's optional thread-name helpers buildable and let callers
-    # receive UV_ENOSYS for the unsupported operation.
-    set(_asciichat_libuv_thread_source "${libuv_SOURCE_DIR}/src/unix/thread.c")
-    file(READ "${_asciichat_libuv_thread_source}" _asciichat_libuv_thread_text)
-    string(
-      REPLACE
-      "#else\nint uv__thread_setname(const char* name) {\n  char namebuf[UV_PTHREAD_MAX_NAMELEN_NP];"
-      "#elif defined(__linux__) && !defined(__GLIBC__)\nint uv__thread_setname(const char* name) {\n  return UV_ENOSYS;\n}\n#else\nint uv__thread_setname(const char* name) {\n  char namebuf[UV_PTHREAD_MAX_NAMELEN_NP];"
-      _asciichat_libuv_thread_text "${_asciichat_libuv_thread_text}")
-    string(
-      REPLACE
-      "#if (defined(__ANDROID_API__) && __ANDROID_API__ < 26) || \\\n    defined(_AIX) || \\\n    defined(__MVS__) || \\\n    defined(__PASE__)"
-      "#if defined(__linux__) && !defined(__GLIBC__) || \\\n    (defined(__ANDROID_API__) && __ANDROID_API__ < 26) || \\\n    defined(_AIX) || \\\n    defined(__MVS__) || \\\n    defined(__PASE__)"
-      _asciichat_libuv_thread_text "${_asciichat_libuv_thread_text}")
-    string(
-      REPLACE
-      "#else\nint uv__thread_getname(uv_thread_t* tid, char* name, size_t size) {\n  int r;"
-      "#else\nint uv__thread_getname(uv_thread_t* tid, char* name, size_t size) {\n  int r;"
-      _asciichat_libuv_thread_text "${_asciichat_libuv_thread_text}")
-    file(WRITE "${_asciichat_libuv_thread_source}"
-         "${_asciichat_libuv_thread_text}")
-    # A musl target triple alone still finds the host's glibc headers.
-    # Keep Clang's builtin headers, but select musl and the isolated Linux
-    # headers explicitly so libuv does not reference glibc-only symbols.
-    # GCC uses -nostdinc from the shared musl toolchain flags; it does not
-    # accept Clang's -nostdlibinc spelling.
+    if(FETCHCONTENT_SOURCE_DIR_LIBUV)
+      set(LIBUV_SOURCE_DIR "${libuv_SOURCE_DIR}")
+      include("${_libuv_patch}")
+    endif()
+    include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+    set(LIBUV_MUSL_INCLUDE_DIR "${MUSL_INCLUDE_DIR}")
+    set(LIBUV_KERNEL_HEADERS_DIR "${KERNEL_HEADERS_DIR}")
+    set(LIBUV_CLANG_ISOLATE OFF)
     if(CMAKE_C_COMPILER_ID MATCHES "Clang"
        OR CMAKE_C_COMPILER MATCHES "(^|[/\\\\])clang(\\.exe)?$")
-      target_compile_options(uv_a PRIVATE -nostdlibinc)
+      set(LIBUV_CLANG_ISOLATE ON)
     endif()
-    # Consumers compile sources that include <uv.h>; propagate the musl
-    # and kernel header roots through the static target.
-    target_include_directories(
-      uv_a
-      SYSTEM
-      PUBLIC
-        "$<BUILD_INTERFACE:${MUSL_INCLUDE_DIR}>"
-        "$<BUILD_INTERFACE:${KERNEL_HEADERS_DIR}>")
+    asciichat_cached_child_library(
+      libuv "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/libuv" "${libuv_SOURCE_DIR}"
+      LIBUV_SOURCE_DIR uv_a uv_a uv _libuv_child_binary)
+    target_include_directories(uv_a INTERFACE "${libuv_SOURCE_DIR}/include")
+    foreach(_libuv_include IN ITEMS "${MUSL_INCLUDE_DIR}" "${KERNEL_HEADERS_DIR}")
+      if(_libuv_include)
+        target_include_directories(uv_a SYSTEM INTERFACE "${_libuv_include}")
+      endif()
+    endforeach()
+    find_package(Threads REQUIRED)
+    target_link_libraries(uv_a INTERFACE Threads::Threads ${CMAKE_DL_LIBS} rt m)
     set(ASCIICHAT_LIBUV_TARGET uv_a)
   else()
     # Prefer the distro libuv on Linux.  Homebrew can be earlier in
