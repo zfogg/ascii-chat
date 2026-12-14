@@ -51,8 +51,14 @@ if(
   get_target_property(GOTEL_PCRE2_LIBRARY asciichat-pcre2
                       INTERFACE_LINK_LIBRARIES)
   if(TARGET "${GOTEL_PCRE2_LIBRARY}")
-    get_target_property(_gotel_pcre2_location "${GOTEL_PCRE2_LIBRARY}"
-                        IMPORTED_LOCATION)
+    if(WIN32)
+      get_target_property(_gotel_pcre2_location "${GOTEL_PCRE2_LIBRARY}"
+                          IMPORTED_IMPLIB)
+    endif()
+    if(NOT _gotel_pcre2_location OR _gotel_pcre2_location MATCHES "-NOTFOUND$")
+      get_target_property(_gotel_pcre2_location "${GOTEL_PCRE2_LIBRARY}"
+                          IMPORTED_LOCATION)
+    endif()
     if(NOT _gotel_pcre2_location OR _gotel_pcre2_location MATCHES "-NOTFOUND$")
       get_target_property(_gotel_pcre2_location "${GOTEL_PCRE2_LIBRARY}"
                           INTERFACE_LINK_LIBRARIES)
