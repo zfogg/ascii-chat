@@ -152,6 +152,10 @@ function(
          FONTCACHE_LDFLAGS FONTCACHE_GPERF FONTCACHE_HOST FONTCACHE_MUSL
          FONTCACHE_INTEGRATION_ID)
   endif()
+  if(name STREQUAL "alsa-lib")
+    list(APPEND _variables ALSACACHE_PREFIX ALSACACHE_CC ALSACACHE_CFLAGS
+         ALSACACHE_LDFLAGS ALSACACHE_HOST ALSACACHE_INTEGRATION_ID)
+  endif()
   if(
     name
     STREQUAL
@@ -286,6 +290,8 @@ function(
   )
   if(name STREQUAL "fontconfig")
     set(_archive "${FONTCACHE_PREFIX}/lib/libfontconfig.a")
+  elseif(name STREQUAL "alsa-lib")
+    set(_archive "${ALSACACHE_PREFIX}/lib/libasound.a")
   endif()
   if(
     (name STREQUAL "ctoon" OR name STREQUAL "yyjson" OR name STREQUAL "libplatform" OR name STREQUAL "libvterm" OR name STREQUAL "rnp" OR name STREQUAL "libflags" OR name STREQUAL "sqlite3mc" OR name STREQUAL "gotel")
