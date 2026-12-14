@@ -22,9 +22,7 @@ endif()
 if(PLATFORM_IOS OR USE_MUSL)
   find_program(GPERF_EXECUTABLE NAMES gperf REQUIRED)
   include(${CMAKE_CURRENT_LIST_DIR}/Expat.cmake)
-  include(ExternalProject)
   set(FONTCONFIG_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/installed/fontconfig")
-  set(_fontconfig_build_prefix "${DEPENDENCY_CACHE_BUILD_DIR}/fontconfig")
   set(_asciichat_fontconfig_include_dirs "${FONTCONFIG_PREFIX}/include")
   file(MAKE_DIRECTORY "${_asciichat_fontconfig_include_dirs}")
   set(_expat_prefix "${DEPENDENCY_CACHE_BUILD_DIR}/installed/expat")
@@ -54,82 +52,37 @@ if(PLATFORM_IOS OR USE_MUSL)
     string(APPEND _fontconfig_ldflags
            " ${CMAKE_EXE_LINKER_FLAGS} ${_fontconfig_standard_libraries}")
   endif()
-  if(USE_MUSL)
-    set(_fontconfig_configure_wrapper
-        "${_fontconfig_build_prefix}/configure-wrapper.sh")
-    file(MAKE_DIRECTORY "${_fontconfig_build_prefix}")
-    file(
-      WRITE
-      "${_fontconfig_configure_wrapper}"
-      "#!/bin/sh\n"
-      "set -eu\n"
-      "export CC='${_fontconfig_cc}'\n"
-      "export CFLAGS='${_fontconfig_cflags}'\n"
-      "export LDFLAGS='${_fontconfig_ldflags}'\n"
-      "exec '${DEPENDENCY_CACHE_SRC_DIR}/fontconfig/configure' \"$@\"\n")
-    file(
-      CHMOD
-      "${_fontconfig_configure_wrapper}"
-      PERMISSIONS
-      OWNER_READ
-      OWNER_WRITE
-      OWNER_EXECUTE
-      GROUP_READ
-      GROUP_EXECUTE
-      WORLD_READ
-      WORLD_EXECUTE)
-    set(_fontconfig_configure_command "${_fontconfig_configure_wrapper}")
-  else()
-    set(_fontconfig_configure_command
-        "${CMAKE_COMMAND}"
-        -E
-        env
-        "CC=${_fontconfig_cc}"
-        "GPERF=${GPERF_EXECUTABLE}"
-        "CFLAGS=${_fontconfig_cflags}"
-        "LDFLAGS=${_fontconfig_ldflags}")
+  dependency_cache_declare(
+    fontconfig
+    URL https://www.freedesktop.org/software/fontconfig/release/fontconfig-2.14.2.tar.gz
+    URL_HASH SHA256=3ba2dd92158718acec5caaf1a716043b5aa055c27b081d914af3ccb40dce8a55
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+  fetchcontent_getproperties(fontconfig)
+  if(NOT fontconfig_POPULATED)
+    dependency_cache_populate(fontconfig)
   endif()
-  set(_fontconfig_env
-      "${CMAKE_COMMAND}"
-      -E
-      env
-      "GPERF=${GPERF_EXECUTABLE}"
-      "PKG_CONFIG_PATH=${_expat_prefix}/lib/pkgconfig:${ASCIICHAT_FREETYPE_PREFIX}/lib/pkgconfig"
-      "PKG_CONFIG_LIBDIR=${_expat_prefix}/lib/pkgconfig:${ASCIICHAT_FREETYPE_PREFIX}/lib/pkgconfig"
-      --)
-  externalproject_add(
-    asciichat-fontconfig-musl
-    URL
-      https://www.freedesktop.org/software/fontconfig/release/fontconfig-2.14.2.tar.gz
-    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-    SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/fontconfig"
-    PREFIX "${_fontconfig_build_prefix}"
-    CONFIGURE_COMMAND
-      ${_fontconfig_env}
-      "${_fontconfig_configure_command}"
-      --prefix=${FONTCONFIG_PREFIX}
-      --disable-docs
-      --disable-cache-build
-      --enable-static
-      --disable-shared
-      --with-baseconfigdir=${FONTCONFIG_PREFIX}/etc/fonts
-      ${_fontconfig_host}
-    BUILD_COMMAND ${_fontconfig_env} make -j8
-    INSTALL_COMMAND ${_fontconfig_env} make install
-    INSTALL_BYPRODUCTS "${FONTCONFIG_PREFIX}/lib/libfontconfig.a"
-    DEPENDS asciichat-expat-stage asciichat-freetype-stage
-    LOG_CONFIGURE TRUE
-    LOG_BUILD TRUE
-    LOG_INSTALL TRUE
-    LOG_OUTPUT_ON_FAILURE TRUE)
-  add_library(asciichat-fontconfig-static STATIC IMPORTED GLOBAL)
+  set(FONTCACHE_PREFIX "${FONTCONFIG_PREFIX}")
+  set(FONTCACHE_EXPAT_PREFIX "${_expat_prefix}")
+  set(FONTCACHE_FREETYPE_PREFIX "${ASCIICHAT_FREETYPE_PREFIX}")
+  set(FONTCACHE_CC "${_fontconfig_cc}")
+  set(FONTCACHE_CFLAGS "${_fontconfig_cflags}")
+  set(FONTCACHE_LDFLAGS "${_fontconfig_ldflags}")
+  set(FONTCACHE_GPERF "${GPERF_EXECUTABLE}")
+  set(FONTCACHE_HOST "${_fontconfig_host}")
+  set(FONTCACHE_MUSL "${USE_MUSL}")
+  file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" FONTCACHE_INTEGRATION_ID)
+  include("${CMAKE_CURRENT_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+  asciichat_cached_child_library(
+    fontconfig "${CMAKE_CURRENT_LIST_DIR}/fontconfig" "${fontconfig_SOURCE_DIR}"
+    FONTCONFIG_SOURCE_DIR fontconfig-cache asciichat-fontconfig-static fontconfig
+    _fontconfig_child_binary)
+  add_dependencies(asciichat-fontconfig-build asciichat-expat-stage
+                   asciichat-freetype-stage)
   set_target_properties(
     asciichat-fontconfig-static
     PROPERTIES
-      IMPORTED_LOCATION "${FONTCONFIG_PREFIX}/lib/libfontconfig.a"
       INTERFACE_INCLUDE_DIRECTORIES "${_asciichat_fontconfig_include_dirs}"
       INTERFACE_LINK_LIBRARIES "asciichat-expat;asciichat-freetype")
-  add_dependencies(asciichat-fontconfig-static asciichat-fontconfig-musl)
   add_library(asciichat-fontconfig INTERFACE)
   target_link_libraries(
     asciichat-fontconfig

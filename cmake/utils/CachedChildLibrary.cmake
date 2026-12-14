@@ -146,6 +146,12 @@ function(
     list(APPEND _variables LIBUV_MUSL_INCLUDE_DIR LIBUV_KERNEL_HEADERS_DIR
          LIBUV_CLANG_ISOLATE)
   endif()
+  if(name STREQUAL "fontconfig")
+    list(APPEND _variables FONTCACHE_PREFIX FONTCACHE_EXPAT_PREFIX
+         FONTCACHE_FREETYPE_PREFIX FONTCACHE_CC FONTCACHE_CFLAGS
+         FONTCACHE_LDFLAGS FONTCACHE_GPERF FONTCACHE_HOST FONTCACHE_MUSL
+         FONTCACHE_INTEGRATION_ID)
+  endif()
   if(
     name
     STREQUAL
@@ -275,6 +281,9 @@ function(
   set(_archive
       "${_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${library_name}${CMAKE_STATIC_LIBRARY_SUFFIX}"
   )
+  if(name STREQUAL "fontconfig")
+    set(_archive "${FONTCACHE_PREFIX}/lib/libfontconfig.a")
+  endif()
   if(
     (name STREQUAL "ctoon" OR name STREQUAL "yyjson" OR name STREQUAL "libplatform" OR name STREQUAL "libvterm" OR name STREQUAL "rnp" OR name STREQUAL "libflags" OR name STREQUAL "sqlite3mc" OR name STREQUAL "gotel")
     AND ASCIICHAT_CACHED_LIBRARY_SHARED)
