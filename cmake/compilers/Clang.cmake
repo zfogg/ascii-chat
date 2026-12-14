@@ -59,11 +59,12 @@ function(configure_clang_pre_project)
 
   # Check for ccache and use it if available (from centralized
   # FindPrograms.cmake)
-  if(NOT CMAKE_C_COMPILER_LAUNCHER AND ASCIICHAT_CCACHE_EXECUTABLE)
+  if(NOT ASCIICHAT_DISABLE_CCACHE AND NOT DEFINED CMAKE_C_COMPILER_LAUNCHER
+     AND ASCIICHAT_CCACHE_EXECUTABLE)
     set(CMAKE_C_COMPILER_LAUNCHER "${ASCIICHAT_CCACHE_EXECUTABLE}"
         CACHE STRING "C compiler launcher" FORCE)
   else()
-    if(DEFINED CMAKE_C_COMPILER_LAUNCHER
+    if(NOT ASCIICHAT_DISABLE_CCACHE AND DEFINED CMAKE_C_COMPILER_LAUNCHER
        AND CMAKE_C_COMPILER_LAUNCHER MATCHES "(^|[;/])ccache(\\.exe)?($|[; ])")
       message(
         STATUS
@@ -292,6 +293,13 @@ function(configure_clang_pre_project)
   endif()
 
   if(NOT WIN32 AND ASCIICHAT_LLVM_RANLIB_EXECUTABLE)
+    # Homebrew ships llvm-ranlib as a symlink to llvm-ar.  Preserve the
+    # ranlib basename so llvm-ar selects ranlib behavior instead of parsing
+    # the archive path as an operation.
+    if(ASCIICHAT_LLVM_BINDIR AND EXISTS "${ASCIICHAT_LLVM_BINDIR}/llvm-ranlib")
+      set(ASCIICHAT_LLVM_RANLIB_EXECUTABLE
+          "${ASCIICHAT_LLVM_BINDIR}/llvm-ranlib")
+    endif()
     set(CMAKE_RANLIB "${ASCIICHAT_LLVM_RANLIB_EXECUTABLE}"
         CACHE FILEPATH "Ranlib" FORCE)
     message(
@@ -510,8 +518,10 @@ function(configure_clang_post_project)
   # For self-contained LLVM (Homebrew, git-built), clear CMAKE_OSX_SYSROOT.
   # CMake's project() auto-sets it via xcrun, but these compilers find system
   # headers on their own. The extra -isysroot breaks include ordering.
-  if(LLVM_SOURCE_NAME MATCHES "Homebrew"
-     OR LLVM_SOURCE_NAME MATCHES "git-built")
+  if(
+    NOT PLATFORM_IOS AND
+    (LLVM_SOURCE_NAME MATCHES "Homebrew"
+     OR LLVM_SOURCE_NAME MATCHES "git-built"))
     if(CMAKE_OSX_SYSROOT)
       message(
         STATUS
@@ -527,7 +537,11 @@ function(configure_clang_post_project)
   # Release executables must not retain a dependency on Homebrew's LLVM runtime.
   # On Linux with musl, this is handled separately in Musl.cmake.
   set(_need_llvm_libs FALSE)
-  if(NOT CMAKE_BUILD_TYPE STREQUAL "Release")
+  if(PLATFORM_IOS)
+    # iOS must link against the SDK's libc++/unwind; never inject the host
+    # Homebrew runtime or inherit host LDFLAGS into an iOS link.
+    set(_need_llvm_libs FALSE)
+  elseif(NOT CMAKE_BUILD_TYPE STREQUAL "Release")
     set(_need_llvm_libs TRUE)
   elseif(APPLE AND BUILD_SHARED_LIBS)
     # macOS Release with shared libraries: need LLVM library paths for dynamic
@@ -740,6 +754,10 @@ function(find_llvm_tools)
 
   if(NOT WIN32 AND ASCIICHAT_LLVM_RANLIB_EXECUTABLE)
     # Set CMAKE_RANLIB both as regular variable AND update cache
+    if(ASCIICHAT_LLVM_BINDIR AND EXISTS "${ASCIICHAT_LLVM_BINDIR}/llvm-ranlib")
+      set(ASCIICHAT_LLVM_RANLIB_EXECUTABLE
+          "${ASCIICHAT_LLVM_BINDIR}/llvm-ranlib")
+    endif()
     set(CMAKE_RANLIB "${ASCIICHAT_LLVM_RANLIB_EXECUTABLE}")
     set(CMAKE_RANLIB "${ASCIICHAT_LLVM_RANLIB_EXECUTABLE}"
         CACHE FILEPATH "Ranlib" FORCE)

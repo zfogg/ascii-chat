@@ -66,6 +66,11 @@ function(asciichat_configure_ffmpeg)
 
   # iOS build: Build from source for iOS cross-compilation
   if(PLATFORM_IOS)
+    include(ProcessorCount)
+    processorcount(_ios_ffmpeg_jobs)
+    if(NOT _ios_ffmpeg_jobs)
+      set(_ios_ffmpeg_jobs 1)
+    endif()
     message(
       STATUS
         "Configuring ${BoldBlue}FFmpeg${ColorReset} from source (iOS cross-compile)..."
@@ -125,12 +130,18 @@ function(asciichat_configure_ffmpeg)
         BUILD_ALWAYS 0
         CONFIGURE_COMMAND
           bash -c
-          "cd <SOURCE_DIR> && ./configure \
+          "cd '<SOURCE_DIR>' && env -u LDFLAGS -u CPPFLAGS -u CFLAGS -u CXXFLAGS -u CPATH -u LIBRARY_PATH SDKROOT='${IOS_SDK_PATH}' PKG_CONFIG_PATH= PKG_CONFIG_LIBDIR='${X265_PREFIX}/lib/pkgconfig' ./configure \
                 --prefix=${FFMPEG_PREFIX} \
                 --enable-cross-compile \
-                --arch=arm64 \
-                --cc=clang \
-                --sysroot=${IOS_SDK_PATH} \
+                --target-os=darwin \
+                --pkg-config-flags=--static \
+                --extra-libs=-lc++ \
+                --arch=${CMAKE_OSX_ARCHITECTURES} \
+                --cc='${CMAKE_C_COMPILER}' \
+                --host-cc='${CMAKE_C_COMPILER}' \
+                --sysroot='${IOS_SDK_PATH}' \
+                --extra-cflags='-isysroot ${IOS_SDK_PATH} -target ${_ios_compiler_target}' \
+                --extra-ldflags='-isysroot ${IOS_SDK_PATH} -target ${_ios_compiler_target}' \
                 --enable-static \
                 --disable-shared \
                 --enable-pic \
@@ -145,15 +156,14 @@ function(asciichat_configure_ffmpeg)
                 --disable-asm \
                 --disable-inline-asm \
                 --enable-gpl \
-                --enable-protocol=file,http,https,rtsp,rtmp,hls \
+                --enable-protocol=file,http,rtsp,rtmp,hls \
                 --enable-demuxer=mov,matroska,avi,gif,image2,mp3,wav,flac,ogg,hls \
                 --enable-decoder=h264,hevc,vp8,vp9,av1,mpeg4,png,gif,mjpeg,mp3,aac,flac,vorbis,opus,pcm_s16le \
-                --enable-encoder=hevc_videotoolbox,libx265 \
-                --enable-libx265 \
+                --enable-encoder=hevc_videotoolbox \
                 --enable-parser=h264,hevc,vp8,vp9,av1,mpeg4video,aac,mpegaudio \
                 --enable-swscale \
                 --enable-swresample"
-        BUILD_COMMAND bash -c "cd <SOURCE_DIR> && make -j"
+        BUILD_COMMAND bash -c "cd <SOURCE_DIR> && make -j${_ios_ffmpeg_jobs}"
         INSTALL_COMMAND bash -c "cd <SOURCE_DIR> && make install"
         BUILD_BYPRODUCTS
           ${FFMPEG_PREFIX}/lib/libavformat.a ${FFMPEG_PREFIX}/lib/libavcodec.a
@@ -187,7 +197,15 @@ function(asciichat_configure_ffmpeg)
         "-framework VideoToolbox"
         "-framework AudioToolbox"
         "-framework Security"
-        "-liconv")
+        "-liconv"
+        asciichat-x265)
+
+    add_library(asciichat-ffmpeg INTERFACE)
+    target_include_directories(
+      asciichat-ffmpeg
+      INTERFACE ${FFMPEG_INCLUDE_DIRS})
+    target_link_libraries(asciichat-ffmpeg INTERFACE ${FFMPEG_LIBRARIES})
+    add_dependencies(asciichat-ffmpeg asciichat-ffmpeg-ios)
 
     message(
       STATUS "${BoldGreen}✓${ColorReset} FFmpeg configured (iOS cross-compile):"

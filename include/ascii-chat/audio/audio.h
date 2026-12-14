@@ -66,7 +66,9 @@
 #include <ascii-chat/audio/format.h>
 #include <libplatform/atomic.h>
 #include <stdbool.h>
-#ifdef __EMSCRIPTEN__
+#if defined(PLATFORM_IOS)
+#include <ascii-chat/audio/ios_portaudio.h>
+#elif defined(__EMSCRIPTEN__)
 #include <ascii-chat/wasm/stubs/portaudio.h>
 #else
 #include <portaudio.h>

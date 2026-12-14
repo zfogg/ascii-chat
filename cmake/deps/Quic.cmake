@@ -17,7 +17,14 @@ function(asciichat_check_quic_tls)
   if(TARGET Threads::Threads)
     list(APPEND CMAKE_REQUIRED_LIBRARIES Threads::Threads)
   endif()
-  set(CMAKE_REQUIRED_INCLUDES "${OPENSSL_INCLUDE_DIR}")
+  if(PLATFORM_IOS)
+    # OpenSSL.cmake publishes the simulator/device prefix after CMake's host
+    # package discovery has populated OPENSSL_INCLUDE_DIR. Do not probe QUIC
+    # against Homebrew headers with iOS static libraries.
+    set(CMAKE_REQUIRED_INCLUDES "${OPENSSL_PREFIX}/include")
+  else()
+    set(CMAKE_REQUIRED_INCLUDES "${OPENSSL_INCLUDE_DIR}")
+  endif()
   unset(ASCIICHAT_OPENSSL_QUIC_TLS_LINKS CACHE)
   check_c_source_compiles(
     [=[
@@ -147,6 +154,14 @@ function(asciichat_configure_quic)
       list(APPEND _quic_common_args "-D${_variable}:STRING=${${_variable}}")
     endif()
   endforeach()
+  if(PLATFORM_IOS)
+    # Never let a host macOS environment or a reused child cache inject
+    # Homebrew libc++/libunwind into an iOS simulator/device link.
+    list(APPEND _quic_common_args
+         "-DCMAKE_EXE_LINKER_FLAGS:STRING="
+         "-DCMAKE_SHARED_LINKER_FLAGS:STRING="
+         "-DCMAKE_MODULE_LINKER_FLAGS:STRING=")
+  endif()
   # Explicitly clear a previously cached parent toolchain in a reused
   # generator-specific directory; ngtcp2/nghttp3 receive their dependency
   # locations through the arguments below and do not need vcpkg's toolchain.

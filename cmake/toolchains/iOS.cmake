@@ -16,7 +16,9 @@
 # =============================================================================
 
 set(CMAKE_SYSTEM_NAME iOS)
-set(CMAKE_OSX_DEPLOYMENT_TARGET "16.0")
+set(ASCIICHAT_IOS_DEPLOYMENT_TARGET "17.0" CACHE STRING
+    "Minimum iOS deployment target for native app and dependencies")
+set(CMAKE_OSX_DEPLOYMENT_TARGET "${ASCIICHAT_IOS_DEPLOYMENT_TARGET}")
 set(CMAKE_OSX_ARCHITECTURES "arm64")
 set(CMAKE_CROSSCOMPILING TRUE)
 

@@ -34,7 +34,7 @@ endif()
 # =============================================================================
 # musl: Build from source
 # =============================================================================
-if(USE_MUSL)
+if(USE_MUSL OR CMAKE_SYSTEM_NAME STREQUAL "iOS")
   # GCC's host libstdc++/glibc toolchain cannot produce a musl-compatible
   # x265 archive on this platform: GCC 16 emits glibc __isoc23_* and libmvec
   # references from x265's C++ sources. Clang's musl libc++ path remains

@@ -42,6 +42,70 @@ foreach(_relative CMakeLists.txt lib/CMakeLists.txt lib/tls/CMakeLists.txt)
   endif()
 endforeach()
 
+# The iOS SDK provides getifaddrs through libSystem, but libwebsockets'
+# link-based probe cannot resolve it during cross compilation.  Using its
+# bundled fallback alongside the SDK's <ifaddrs.h> causes a duplicate struct
+# definition, so tell the dependency to use the platform implementation.
+set(_file "${LWS_SOURCE_DIR}/CMakeLists.txt")
+file(READ "${_file}" _contents)
+if(CMAKE_SYSTEM_NAME MATCHES "iOS"
+   AND NOT _contents MATCHES "asciichat iOS getifaddrs")
+  string(
+    REPLACE "CHECK_FUNCTION_EXISTS(getifaddrs LWS_HAVE_GETIFADDRS)"
+    "# asciichat iOS getifaddrs\nif(CMAKE_SYSTEM_NAME MATCHES \"iOS\")\n\tset(LWS_HAVE_GETIFADDRS 1)\nelse()\n\tCHECK_FUNCTION_EXISTS(getifaddrs LWS_HAVE_GETIFADDRS)\nendif()"
+    _contents "${_contents}")
+  file(WRITE "${_file}" "${_contents}")
+endif()
+
+# Wake-on-LAN uses ETHER_ADDR_LEN from desktop networking headers that are not
+# available in the iOS SDK.  It is optional and unrelated to websocket or QUIC
+# transport, so leave it out of the iOS static library.
+if(CMAKE_SYSTEM_NAME MATCHES "iOS"
+   AND NOT _contents MATCHES "asciichat iOS WOL")
+  string(
+    REPLACE "project(libwebsockets C)"
+    "project(libwebsockets C)\n# asciichat iOS WOL\nset(LWS_WITH_WOL OFF CACHE BOOL \"Disable Wake-on-LAN on iOS\" FORCE)"
+    _contents "${_contents}")
+  file(WRITE "${_file}" "${_contents}")
+endif()
+
+# The Unix spawn tree implementation uses macOS libproc APIs that are not
+# available in the iOS SDK.  Spawn support is not used by ascii-chat, so omit
+# the source at its CMake source-list boundary even when a reused dependency
+# build directory contains stale LWS_WITH_SPAWN state.
+if(CMAKE_SYSTEM_NAME MATCHES "iOS")
+  set(_file "${LWS_SOURCE_DIR}/lib/plat/unix/CMakeLists.txt")
+  file(READ "${_file}" _contents)
+  if(_contents MATCHES "unix-spawn\\.c")
+    string(
+      REPLACE
+      "# asciichat iOS spawn\nif (LWS_WITH_SPAWN)\n\tlist(APPEND SOURCES plat/unix/unix-spawn.c)\nendif()\n"
+      "# asciichat iOS spawn\n# Subprocess support is not used by ascii-chat on iOS.\n"
+      _contents "${_contents}")
+    string(
+      REPLACE
+      "if (LWS_WITH_SPAWN)\n\tlist(APPEND SOURCES plat/unix/unix-spawn.c)\nendif()\n"
+      "# asciichat iOS spawn\n# Subprocess support is not used by ascii-chat on iOS.\n"
+      _contents "${_contents}")
+    file(WRITE "${_file}" "${_contents}")
+  endif()
+endif()
+
+# The stub implementation is only useful when libwebsockets can spawn helper
+# processes.  On iOS spawn is disabled and the stub otherwise leaves unresolved
+# spawn symbols in the static archive.
+if(CMAKE_SYSTEM_NAME MATCHES "iOS")
+  set(LWS_WITH_STUB OFF CACHE BOOL "Disable libwebsockets spawn stubs on iOS" FORCE)
+  set(_file "${LWS_SOURCE_DIR}/lib/core-net/CMakeLists.txt")
+  file(READ "${_file}" _contents)
+  string(
+    REPLACE
+    "if (LWS_WITH_STUB AND NOT LWS_WITHOUT_CLIENT)\n\tlist(APPEND SOURCES\n\t\tcore-net/stub.c\n\t)\nendif()\n"
+    "# asciichat iOS stub\n# Spawn stubs are not used by ascii-chat on iOS.\n"
+    _contents "${_contents}")
+  file(WRITE "${_file}" "${_contents}")
+endif()
+
 set(_file "${LWS_SOURCE_DIR}/lib/CMakeLists.txt")
 file(READ "${_file}" _contents)
 set(_original "${_contents}")

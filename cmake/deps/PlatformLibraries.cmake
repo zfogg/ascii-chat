@@ -59,7 +59,9 @@ else()
 
     # Audio frameworks (required for static portaudio)
     find_library(COREAUDIO_FRAMEWORK CoreAudio REQUIRED)
-    find_library(AUDIOUNIT_FRAMEWORK AudioUnit REQUIRED)
+    if(NOT PLATFORM_IOS)
+      find_library(AUDIOUNIT_FRAMEWORK AudioUnit REQUIRED)
+    endif()
     find_library(AUDIOTOOLBOX_FRAMEWORK AudioToolbox REQUIRED)
     find_library(CORESERVICES_FRAMEWORK CoreServices REQUIRED)
 
@@ -99,6 +101,11 @@ else()
       target_link_directories(asciichat-project-options INTERFACE /usr/lib /lib)
     endif()
   endif()
+
+  if(PLATFORM_IOS)
+    unset(AUDIOUNIT_FRAMEWORK CACHE)
+    set(AUDIOUNIT_FRAMEWORK "")
+  endif()
 endif()
 
 # Stable dependency-module contract for platform libraries.  Consumers link
@@ -129,9 +136,11 @@ elseif(PLATFORM_DARWIN)
       ${COREVIDEO_FRAMEWORK}
       ${IOKIT_FRAMEWORK}
       ${COREAUDIO_FRAMEWORK}
-      ${AUDIOUNIT_FRAMEWORK}
       ${AUDIOTOOLBOX_FRAMEWORK}
       ${CORESERVICES_FRAMEWORK})
+  if(NOT PLATFORM_IOS)
+    target_link_libraries(asciichat-platform INTERFACE ${AUDIOUNIT_FRAMEWORK})
+  endif()
 elseif(PLATFORM_LINUX)
   target_link_libraries(asciichat-platform INTERFACE Threads::Threads)
   if(JACK_LIB AND NOT USE_MUSL)

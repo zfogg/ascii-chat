@@ -188,8 +188,10 @@ include(CheckIPOSupported)
 set(ASCIICHAT_ENABLE_IPO FALSE
     CACHE
       INTERNAL "IPO is enabled only for supported project configurations" FORCE)
-if(CMAKE_BUILD_TYPE STREQUAL "Release"
+if(NOT PLATFORM_IOS
+   AND (CMAKE_BUILD_TYPE STREQUAL "Release"
    OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
+)
   # Musl builds disable LTO to prevent TPOFF32 relocations. macOS also
   # needs a working LLD linker for ThinLTO.
   if(NOT USE_MUSL AND NOT (APPLE AND NOT EXISTS "${ASCIICHAT_LLD_EXECUTABLE}"))
@@ -279,6 +281,15 @@ elseif(CMAKE_C_COMPILER_ID STREQUAL "MSVC")
   configure_msvc_post_project()
 endif()
 configure_compiler_post_project()
+
+# Allow isolated or managed builds to opt out of a host ccache installation
+# whose cache directory may be unavailable.  Do this after compiler setup so
+# no later launcher discovery can repopulate the generated Ninja rules.
+if(ASCIICHAT_DISABLE_CCACHE)
+  set(CMAKE_C_COMPILER_LAUNCHER "" CACHE STRING "C compiler launcher" FORCE)
+  set(CMAKE_CXX_COMPILER_LAUNCHER "" CACHE STRING "C++ compiler launcher" FORCE)
+endif()
+
 configure_musl_post_project()
 
 include(${CMAKE_SOURCE_DIR}/cmake/platform/WindowsWorkarounds.cmake)
@@ -371,7 +382,9 @@ asciichat_sanitize_gnu_imported_link_options()
 include(${CMAKE_SOURCE_DIR}/cmake/utils/MuslValidation.cmake)
 
 include(${CMAKE_SOURCE_DIR}/cmake/deps/LibsodiumBcryptPbkdf.cmake)
-configure_libsodium_bcrypt_pbkdf()
+if(NOT PLATFORM_IOS)
+  configure_libsodium_bcrypt_pbkdf()
+endif()
 
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Uthash.cmake)
 configure_uthash()
@@ -510,6 +523,9 @@ ascii_build_tooling_runtime()
 include(${CMAKE_SOURCE_DIR}/cmake/compilers/PCH.cmake)
 
 add_subdirectory(${CMAKE_SOURCE_DIR}/src ${CMAKE_BINARY_DIR}/src)
+if(PLATFORM_IOS)
+  add_subdirectory(${CMAKE_SOURCE_DIR}/src/ios ${CMAKE_BINARY_DIR}/src/ios)
+endif()
 # Defer transformation consumes the compile database during the build. Apply
 # project include/link settings before it captures commands for native sources;
 # the deferred pass below still covers targets declared later (notably tests).
@@ -551,11 +567,23 @@ get_target_property(_asciichat_libflags_includes asciichat-libflags
                     INTERFACE_INCLUDE_DIRECTORIES)
 set(RECAST_EXTRA_INCLUDE_DIRS ${_asciichat_sqlite_includes}
     ${_asciichat_libflags_includes})
+if(PLATFORM_IOS AND IOS_DEPS_CACHE_DIR)
+  # Recast parses the same project headers as the compiler, but it does not
+  # inherit transitive include directories from imported dependency targets.
+  # The simulator libsodium header is generated in the platform cache and is
+  # required while parsing crypto.h.
+  list(APPEND RECAST_EXTRA_INCLUDE_DIRS
+       "${IOS_DEPS_CACHE_DIR}/libsodium-build/src/asciichat-libsodium-ios/src/libsodium/include")
+  list(APPEND RECAST_EXTRA_INCLUDE_DIRS
+       "${IOS_DEPS_CACHE_DIR}/ffmpeg-build/src/asciichat-ffmpeg-ios")
+endif()
 recast_targets(${_defer_targets})
 unset(RECAST_SOURCE_HOOK)
 enable_testing()
-add_test(NAME ascii-chat-version COMMAND $<TARGET_FILE:ascii-chat> --version)
-set_tests_properties(ascii-chat-version PROPERTIES LABELS smoke TIMEOUT 15)
+if(TARGET ascii-chat)
+  add_test(NAME ascii-chat-version COMMAND $<TARGET_FILE:ascii-chat> --version)
+  set_tests_properties(ascii-chat-version PROPERTIES LABELS smoke TIMEOUT 15)
+endif()
 ascii_panic_finalize()
 ascii_query_finalize()
 

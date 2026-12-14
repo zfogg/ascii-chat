@@ -72,13 +72,14 @@ if(PLATFORM_IOS)
     externalproject_add(
       asciichat-bzip2-ios
       SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/bzip2"
+      BUILD_IN_SOURCE 1
       CONFIGURE_COMMAND ""
       BUILD_COMMAND
         ${CMAKE_COMMAND}
         -E
         env
         "CC=clang"
-        "CFLAGS=-fPIC -isysroot ${IOS_SDK_PATH} -arch arm64 -miphoneos-version-min=16.0"
+        "CFLAGS=-fPIC -isysroot ${IOS_SDK_PATH} -target ${_ios_compiler_target}"
         make
         -j
       INSTALL_COMMAND

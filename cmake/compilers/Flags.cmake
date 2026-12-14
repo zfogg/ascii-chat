@@ -367,30 +367,27 @@ function(configure_debug_build_flags BUILD_TYPE)
     return()
   endif()
   # Enhanced debug info with macro definitions
-  target_compile_options(asciichat-project-options INTERFACE -g3 -O0 -DDEBUG)
+  target_compile_options(
+    asciichat-project-options
+    INTERFACE "$<$<COMPILE_LANGUAGE:C,CXX>:-g3;-O0;-DDEBUG>")
 
   # Better debugging experience
   target_compile_options(
     asciichat-project-options
     INTERFACE
-      -fno-inline # Disable inlining for easier stepping
-      -fno-eliminate-unused-debug-types # Keep all debug types
-  )
-
+      "$<$<COMPILE_LANGUAGE:C,CXX>:-fno-inline;-fno-eliminate-unused-debug-types>")
   # Clang-specific debug enhancements
   if(CMAKE_C_COMPILER_ID MATCHES "Clang")
     target_compile_options(
       asciichat-project-options
       INTERFACE
-        -fstandalone-debug # Full debug info even for headers
-        -gcolumn-info # Include column information
-    )
+        "$<$<COMPILE_LANGUAGE:C,CXX>:-fstandalone-debug;-gcolumn-info>")
   endif()
 
   # Stack protection in debug builds (helps catch buffer overflows early)
   target_compile_options(
     asciichat-project-options
-    INTERFACE -fstack-protector-strong)
+    INTERFACE "$<$<COMPILE_LANGUAGE:C,CXX>:-fstack-protector-strong>")
 
   # LLD linker setup moved to configure_lld_linker() — called for all build
   # types
@@ -439,12 +436,7 @@ include(${CMAKE_SOURCE_DIR}/cmake/compilers/CPUDetection.cmake)
 # WITH_DEBUG_INFO - Optional: If true, keep debug symbols (for RelWithDebInfo),
 # default false
 function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA
-         IS_APPLE_SILICON ASCIICHAT_ENABLE_CRC32_HW)
-  # Handle optional WITH_DEBUG_INFO parameter
-  set(WITH_DEBUG_INFO FALSE)
-  if(ARGC GREATER 5)
-    set(WITH_DEBUG_INFO ${ARGV5})
-  endif()
+           IS_APPLE_SILICON ASCIICHAT_ENABLE_CRC32_HW WITH_DEBUG_INFO)
 
   if(CMAKE_C_COMPILER_ID STREQUAL "MSVC")
     target_compile_definitions(asciichat-project-options INTERFACE NDEBUG)
@@ -470,7 +462,7 @@ function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA
       # RelWithDebInfo: Keep debug symbols but still optimize
       target_compile_options(asciichat-project-options INTERFACE -g)
       message(STATUS "Release build with debug info: keeping debug symbols")
-    else()
+    elseif(NOT PLATFORM_IOS)
       # Release: No debug info
       target_compile_options(asciichat-project-options INTERFACE -g0)
     endif()
@@ -586,7 +578,7 @@ function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA
       include(CheckCCompilerFlag)
       check_c_compiler_flag("-mllvm -polly" COMPILER_SUPPORTS_POLLY)
 
-      if(COMPILER_SUPPORTS_POLLY)
+      if(COMPILER_SUPPORTS_POLLY AND NOT PLATFORM_IOS)
         target_compile_options(
           asciichat-project-options
           INTERFACE -mllvm -polly) # Enable Polly loop optimizer

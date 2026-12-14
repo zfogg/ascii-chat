@@ -2131,18 +2131,24 @@ discovery_session_start_host(discovery_session_t *session) {
 
   // Send HOST_ANNOUNCEMENT to ACDS so participants can discover us
   int host_port = GET_OPTION(port);
+  // A local host may not have a public NAT result yet.  Advertise the local
+  // endpoint rather than sending an empty address to ACDS.
+  if (!session->host_address[0])
+    SAFE_STRNCPY(session->host_address, "127.0.0.1",
+                 sizeof(session->host_address));
   acip_host_announcement_t announcement = {0};
   memcpy(announcement.session_id, session->session_id,
          sizeof(announcement.session_id));
   memcpy(announcement.host_id, session->host_id, sizeof(announcement.host_id));
-  SAFE_STRNCPY(announcement.host_address, session->host_address,
-               sizeof(announcement.host_address));
   announcement.host_port = (uint16_t)host_port;
   announcement.connection_type = ACIP_CONNECTION_TYPE_DIRECT_PUBLIC;
   announcement.generation = HOST_TO_NET_U32(session->handoff_generation);
   announcement.sequence = HOST_TO_NET_U32(session->host_authority_sequence);
 
   if (session->acds_transport) {
+    if (session->host_address[0])
+      SAFE_STRNCPY(announcement.host_address, session->host_address,
+                   sizeof(announcement.host_address));
     uint8_t payload[sizeof(announcement) + ACDS_TRANSPORT_METADATA_MAX];
     size_t metadata_length = 0;
     uint16_t quic_port =

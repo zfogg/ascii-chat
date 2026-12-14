@@ -201,7 +201,8 @@ endif()
 include(FindPkgConfig)
 pkg_check_modules(_asciichat_x264 REQUIRED x264)
 
-if(APPLE AND CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT BUILD_SHARED_LIBS)
+if(APPLE AND NOT PLATFORM_IOS AND CMAKE_BUILD_TYPE STREQUAL "Release"
+   AND NOT BUILD_SHARED_LIBS)
   find_library(
     _asciichat_x264_static_library
     NAMES libx264.a
