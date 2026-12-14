@@ -52,7 +52,9 @@ if(EMSCRIPTEN OR PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
       SHA256=409c443549b13b216da40049850a32f3e6c57d4224ab11553ab5a786878a158e
       DOWNLOAD_EXTRACT_TIMESTAMP
       TRUE)
-    if(EMSCRIPTEN)
+    # Keep static source builds in a persistent child graph so new parent
+    # build directories reuse both the archive and its generated headers.
+    if(EMSCRIPTEN OR NOT BUILD_SHARED_LIBS)
       fetchcontent_getproperties(pcre2)
       if(NOT pcre2_POPULATED)
         cmake_policy(PUSH)
@@ -78,6 +80,27 @@ if(EMSCRIPTEN OR PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
         PROPERTIES INTERFACE_COMPILE_DEFINITIONS PCRE2_STATIC)
       set(pcre2_BINARY_DIR "${_pcre2_child_binary}/upstream")
       file(MAKE_DIRECTORY "${pcre2_BINARY_DIR}/interface")
+      # Recast parses application sources before dependency build targets run.
+      # Generate the public header at configure time using the same version
+      # metadata as upstream, under the child build lock shared by all parents.
+      file(LOCK "${_pcre2_child_binary}/.build.lock" GUARD FUNCTION TIMEOUT 1200)
+      file(STRINGS "${pcre2_SOURCE_DIR}/configure.ac" _pcre2_version_lines
+           LIMIT_COUNT 50)
+      foreach(_pcre2_field major minor prerelease date)
+        string(TOUPPER "${_pcre2_field}" _pcre2_field_upper)
+        unset(PCRE2_${_pcre2_field_upper})
+        foreach(_pcre2_line IN LISTS _pcre2_version_lines)
+          if(_pcre2_line MATCHES "m4_define\\(pcre2_${_pcre2_field}, *\\[(.*)\\]")
+            set(PCRE2_${_pcre2_field_upper} "${CMAKE_MATCH_1}")
+            break()
+          endif()
+        endforeach()
+        if(NOT DEFINED PCRE2_${_pcre2_field_upper})
+          message(FATAL_ERROR "Unable to read PCRE2 ${_pcre2_field} from configure.ac")
+        endif()
+      endforeach()
+      configure_file("${pcre2_SOURCE_DIR}/src/pcre2.h.in"
+                     "${pcre2_BINARY_DIR}/interface/pcre2.h" @ONLY)
     else()
       dependency_cache_makeavailable(pcre2)
     endif()

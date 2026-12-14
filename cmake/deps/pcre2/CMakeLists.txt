@@ -8,6 +8,13 @@ set(PCRE2_BUILD_PCRE2_16 OFF)
 set(PCRE2_BUILD_PCRE2_32 OFF)
 set(PCRE2_BUILD_PCRE2GREP OFF)
 set(PCRE2_BUILD_TESTS OFF)
+# These libraries are only used by the disabled command-line tools.  In a
+# cross build, discovering them on the host also leaks host include paths into
+# the PCRE2 library compilation.
+set(PCRE2_SUPPORT_LIBBZ2 OFF)
+set(PCRE2_SUPPORT_LIBZ OFF)
+set(PCRE2_SUPPORT_LIBEDIT OFF)
+set(PCRE2_SUPPORT_LIBREADLINE OFF)
 set(PCRE2_STATIC_PIC ON)
 if(EMSCRIPTEN)
   set(PCRE2_SUPPORT_JIT OFF)
