@@ -186,6 +186,10 @@ function(
     # Their staged pkg-config and CMake packages embed the configure prefix.
     list(APPEND _variables CMAKE_INSTALL_PREFIX)
   endif()
+  if(name STREQUAL "freetype")
+    list(
+      APPEND _variables FREETYPE_CACHE_SHARED ASCIICHAT_CACHED_LIBRARY_SHARED)
+  endif()
   if(name STREQUAL "libuv")
     list(APPEND _variables LIBUV_MUSL_INCLUDE_DIR LIBUV_KERNEL_HEADERS_DIR
          LIBUV_CLANG_ISOLATE)
@@ -459,7 +463,7 @@ function(
     set(_archive "${_binary}/catch2-ready.stamp")
   endif()
   if(
-    (name STREQUAL "ctoon" OR name STREQUAL "yyjson" OR name STREQUAL "libplatform" OR name STREQUAL "libvterm" OR name STREQUAL "rnp" OR name STREQUAL "libflags" OR name STREQUAL "sqlite3mc" OR name STREQUAL "gotel" OR name STREQUAL "mimalloc")
+    (name STREQUAL "ctoon" OR name STREQUAL "yyjson" OR name STREQUAL "libplatform" OR name STREQUAL "libvterm" OR name STREQUAL "rnp" OR name STREQUAL "libflags" OR name STREQUAL "sqlite3mc" OR name STREQUAL "gotel" OR name STREQUAL "mimalloc" OR name STREQUAL "freetype")
     AND ASCIICHAT_CACHED_LIBRARY_SHARED)
     if(WIN32)
       set(_runtime

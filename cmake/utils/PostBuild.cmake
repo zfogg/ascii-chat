@@ -197,6 +197,7 @@ function(copy_windows_dlls TARGET_NAME)
       asciichat-sqlite3-cached
       asciichat-rnp-json-c
       asciichat-rnp-sexpp
+      freetype
       mimalloc)
       if(TARGET ${_cached_runtime_target})
         get_target_property(_cached_runtime_imported ${_cached_runtime_target}

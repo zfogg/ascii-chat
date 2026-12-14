@@ -14,11 +14,12 @@ ROOT = Path(__file__).resolve().parents[4]
 pytestmark = pytest.mark.unit
 
 
+@pytest.mark.parametrize("shared", [False, True])
 @pytest.mark.skipif(
     platform.system() != "Linux" or not shutil.which("clang"),
     reason="requires Linux and Clang",
 )
-def test_freetype_cached_child_preserves_link_requirements(tmp_path):
+def test_freetype_cached_child_preserves_link_requirements(tmp_path, shared):
     source = tmp_path / "source"
     upstream = tmp_path / "freetype source"
     (upstream / "include").mkdir(parents=True)
@@ -26,7 +27,7 @@ def test_freetype_cached_child_preserves_link_requirements(tmp_path):
     (upstream / "CMakeLists.txt").write_text(
         "cmake_minimum_required(VERSION 3.30)\nproject(freetype C)\n"
         'file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/include")\n'
-        "add_library(freetype STATIC freetype.c)\n"
+        "add_library(freetype freetype.c)\n"
         "target_link_libraries(freetype PRIVATE m)\n",
         encoding="utf-8",
     )
@@ -42,7 +43,7 @@ def test_freetype_cached_child_preserves_link_requirements(tmp_path):
         f'''cmake_minimum_required(VERSION 3.30)
 project(freetype_cache_fixture C)
 set(ASCIICHAT_BUILD_DEPS_FROM_SOURCE ON)
-set(BUILD_SHARED_LIBS OFF)
+set(BUILD_SHARED_LIBS {"ON" if shared else "OFF"})
 set(DEPENDENCY_CACHE_ROOT "{(tmp_path / "cache").as_posix()}")
 set(FETCHCONTENT_SOURCE_DIR_FREETYPE "{upstream.as_posix()}")
 include("{ROOT.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
