@@ -79,7 +79,7 @@ function(configure_tomlc17)
     ${DEP_DIR}/src/tomlc17.c
     PROPERTIES ${_tomlc17_source_properties}
     DIRECTORY ${CMAKE_SOURCE_DIR})
-  if((WIN32 OR CMAKE_SYSTEM_NAME STREQUAL "Linux") AND NOT EMSCRIPTEN)
+  if((WIN32 OR APPLE OR CMAKE_SYSTEM_NAME STREQUAL "Linux") AND NOT EMSCRIPTEN)
     include("${_tomlc17_repo}/cmake/utils/CachedChildLibrary.cmake")
     set(TOMLC17_SANITIZER_COMPILE_FLAGS "${ASCIICHAT_SANITIZER_COMPILE_FLAGS}")
     asciichat_cached_child_library(

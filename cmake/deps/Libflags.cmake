@@ -79,7 +79,7 @@ asciichat_cached_source_copy(
 )
 set(LIBFLAGS_CYAML_SOURCE_DIR "${_asciichat_cyaml_source}"
     CACHE PATH "cyaml source shared with ascii-chat" FORCE)
-if((WIN32 OR CMAKE_SYSTEM_NAME STREQUAL "Linux")
+if((WIN32 OR APPLE OR CMAKE_SYSTEM_NAME STREQUAL "Linux")
    AND NOT EMSCRIPTEN AND NOT TARGET cyaml_static)
   include("${CMAKE_CURRENT_LIST_DIR}/../utils/CachedChildLibrary.cmake")
   asciichat_cached_child_library(
@@ -115,7 +115,7 @@ set(_asciichat_use_cached_libflags FALSE)
 set(_asciichat_libflags_cache_platform FALSE)
 if(WIN32 AND BUILD_SHARED_LIBS AND NOT BUILD_STATIC_LIBS)
   set(_asciichat_libflags_cache_platform TRUE)
-elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux"
+elseif((APPLE OR CMAKE_SYSTEM_NAME STREQUAL "Linux")
        AND NOT (BUILD_SHARED_LIBS AND BUILD_STATIC_LIBS))
   set(_asciichat_libflags_cache_platform TRUE)
 endif()
