@@ -4,8 +4,8 @@
 #include "server/protocol.h"
 #include "server/render.h"
 #include <ascii-chat/audio/opus.h>
-#include <ascii-chat/media/codecs.h>
 #include <ascii-chat/discovery/nouns.h>
+#include <ascii-chat/media/codecs.h>
 #include <ascii-chat/network/acip/server.h>
 #include <ascii-chat/options/rcu.h>
 #include <ascii-chat/util/endian.h>
@@ -73,8 +73,8 @@ static int contract_generate_client_id(char *buffer, size_t size) {
   if (!test_client_ids)
     return generate_client_id(buffer, size);
   const char *id = test_client_ids[test_client_id_index < test_client_id_count
-                                      ? test_client_id_index++
-                                      : test_client_id_count - 1];
+                                       ? test_client_id_index++
+                                       : test_client_id_count - 1];
   int written = snprintf(buffer, size, "%s", id);
   return written < 0 || (size_t)written >= size ? -1 : 0;
 }
@@ -172,7 +172,8 @@ void server_client_test_admission_limit_lookup_and_removal_reuse_the_slot_withou
   REQUIRE((find_client_by_id(NULL)) == NULL);
   REQUIRE((find_client_by_id("")) == NULL);
 }
-void server_client_test_id_collisions_are_retried_before_registry_insertion(void) {
+void server_client_test_id_collisions_are_retried_before_registry_insertion(
+    void) {
   static const char *const ids[] = {"cruiser", "cruiser", "arc"};
   test_client_ids = ids;
   test_client_id_count = 3;
