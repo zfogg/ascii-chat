@@ -87,12 +87,25 @@ class Session:
             command, rows=55, cols=180, environment=child_environment
         )
 
+    @staticmethod
+    def transient_notice(text: str) -> bool:
+        return (
+            "Server Public Identity" in text
+            or "Session Host Changed" in text
+            or ("Error (" in text and "Details:" in text)
+        )
+
     def wait_screen(self, predicate, description: str, timeout: float = 120):
         deadline = time.monotonic() + timeout
+        dismiss_after = 0.0
         text = ""
         while time.monotonic() < deadline:
             text = self.terminal.pump(0.2)
-            if predicate(text):
+            if self.transient_notice(text):
+                if time.monotonic() >= dismiss_after:
+                    self.terminal.write("\r")
+                    dismiss_after = time.monotonic() + 2
+            elif predicate(text):
                 return text
             if not self.terminal.process.isalive():
                 break
@@ -131,11 +144,7 @@ class Session:
                 break
             if not self.terminal.process.isalive():
                 break
-            if time.monotonic() >= dismiss_after and (
-                "Server Public Identity" in screen
-                or "Session Host Changed" in screen
-                or ("Error (" in screen and "Details:" in screen)
-            ):
+            if time.monotonic() >= dismiss_after and self.transient_notice(screen):
                 self.terminal.write("\r")
                 dismiss_after = time.monotonic() + 2
                 retry_at = time.monotonic() + 2
