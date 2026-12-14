@@ -25,7 +25,7 @@ if(PLATFORM_IOS OR USE_MUSL)
   set(FONTCONFIG_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/installed/fontconfig")
   set(_asciichat_fontconfig_include_dirs "${FONTCONFIG_PREFIX}/include")
   file(MAKE_DIRECTORY "${_asciichat_fontconfig_include_dirs}")
-  set(_expat_prefix "${DEPENDENCY_CACHE_BUILD_DIR}/installed/expat")
+  set(_expat_prefix "${ASCIICHAT_EXPAT_PREFIX}")
   set(_fontconfig_cflags
       "-fPIC -I${_expat_prefix}/include -I${ASCIICHAT_FREETYPE_PREFIX}/include/freetype2"
   )
@@ -54,9 +54,12 @@ if(PLATFORM_IOS OR USE_MUSL)
   endif()
   dependency_cache_declare(
     fontconfig
-    URL https://www.freedesktop.org/software/fontconfig/release/fontconfig-2.14.2.tar.gz
-    URL_HASH SHA256=3ba2dd92158718acec5caaf1a716043b5aa055c27b081d914af3ccb40dce8a55
-    DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+    URL
+    https://www.freedesktop.org/software/fontconfig/release/fontconfig-2.14.2.tar.gz
+    URL_HASH
+    SHA256=3ba2dd92158718acec5caaf1a716043b5aa055c27b081d914af3ccb40dce8a55
+    DOWNLOAD_EXTRACT_TIMESTAMP
+    TRUE)
   fetchcontent_getproperties(fontconfig)
   if(NOT fontconfig_POPULATED)
     dependency_cache_populate(fontconfig)
@@ -73,8 +76,13 @@ if(PLATFORM_IOS OR USE_MUSL)
   file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" FONTCACHE_INTEGRATION_ID)
   include("${CMAKE_CURRENT_LIST_DIR}/../utils/CachedChildLibrary.cmake")
   asciichat_cached_child_library(
-    fontconfig "${CMAKE_CURRENT_LIST_DIR}/fontconfig" "${fontconfig_SOURCE_DIR}"
-    FONTCONFIG_SOURCE_DIR fontconfig-cache asciichat-fontconfig-static fontconfig
+    fontconfig
+    "${CMAKE_CURRENT_LIST_DIR}/fontconfig"
+    "${fontconfig_SOURCE_DIR}"
+    FONTCONFIG_SOURCE_DIR
+    fontconfig-cache
+    asciichat-fontconfig-static
+    fontconfig
     _fontconfig_child_binary)
   add_dependencies(asciichat-fontconfig-build asciichat-expat-stage
                    asciichat-freetype-stage)

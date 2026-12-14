@@ -176,6 +176,8 @@ function(
     list(
       APPEND
       _variables
+      EXPAT_CACHE_SHARED
+      ASCIICHAT_CACHED_LIBRARY_SHARED
       EXPAT_DTD
       EXPAT_NS
       EXPAT_CHAR_TYPE
@@ -464,7 +466,7 @@ function(
     set(_archive "${_binary}/catch2-ready.stamp")
   endif()
   if(
-    (name STREQUAL "ctoon" OR name STREQUAL "yyjson" OR name STREQUAL "libplatform" OR name STREQUAL "libvterm" OR name STREQUAL "rnp" OR name STREQUAL "libflags" OR name STREQUAL "sqlite3mc" OR name STREQUAL "gotel" OR name STREQUAL "mimalloc" OR name STREQUAL "freetype" OR name STREQUAL "zlib")
+    (name STREQUAL "ctoon" OR name STREQUAL "yyjson" OR name STREQUAL "libplatform" OR name STREQUAL "libvterm" OR name STREQUAL "rnp" OR name STREQUAL "libflags" OR name STREQUAL "sqlite3mc" OR name STREQUAL "gotel" OR name STREQUAL "mimalloc" OR name STREQUAL "freetype" OR name STREQUAL "zlib" OR name STREQUAL "expat")
     AND ASCIICHAT_CACHED_LIBRARY_SHARED)
     if(WIN32)
       set(_runtime
