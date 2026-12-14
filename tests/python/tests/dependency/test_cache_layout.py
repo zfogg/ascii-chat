@@ -19,6 +19,80 @@ pytestmark = pytest.mark.unit
     platform.system() != "Linux" or not shutil.which("clang"),
     reason="requires Linux and Clang",
 )
+def test_opus_cached_child_preserves_link_requirements(tmp_path, shared):
+    source = tmp_path / "source"
+    upstream = tmp_path / "opus source"
+    (upstream / "include").mkdir(parents=True)
+    source.mkdir()
+    (upstream / "CMakeLists.txt").write_text(
+        "cmake_minimum_required(VERSION 3.30)\nproject(opus C)\n"
+        'file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/include")\n'
+        "if(OPUS_BUILD_SHARED_LIBRARY)\n  set(BUILD_SHARED_LIBS ON)\nendif()\n"
+        "add_library(opus opus.c)\n"
+        "if(OPUS_BUILD_SHARED_LIBRARY)\n  target_link_libraries(opus PRIVATE m)\nendif()\n",
+        encoding="utf-8",
+    )
+    (upstream / "opus.c").write_text(
+        "#include <math.h>\ndouble opus_fixture(double x) { return sqrt(x); }\n",
+        encoding="utf-8",
+    )
+    (source / "main.c").write_text(
+        "double opus_fixture(double); int main(void) { volatile double v = 4; return opus_fixture(v) != 2; }\n",
+        encoding="utf-8",
+    )
+    (source / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+project(opus_cache_fixture C)
+set(ASCIICHAT_BUILD_DEPS_FROM_SOURCE ON)
+set(BUILD_SHARED_LIBS {"ON" if shared else "OFF"})
+set(DEPENDENCY_CACHE_ROOT "{(tmp_path / "cache").as_posix()}")
+set(FETCHCONTENT_SOURCE_DIR_OPUS "{upstream.as_posix()}")
+include("{ROOT.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
+include("{ROOT.as_posix()}/cmake/deps/Opus.cmake")
+add_executable(smoke main.c)
+target_link_libraries(smoke PRIVATE asciichat-opus)
+''',
+        encoding="utf-8",
+    )
+    environment = os.environ.copy()
+    environment["CMAKE_BUILD_PARALLEL_LEVEL"] = "1"
+    for name in ("first", "second"):
+        build = tmp_path / name
+        subprocess.run(
+            [
+                "cmake",
+                "-G",
+                "Ninja",
+                "-S",
+                str(source),
+                "-B",
+                str(build),
+                "-DCMAKE_BUILD_TYPE=Debug",
+                f"-DCMAKE_C_COMPILER={shutil.which('clang')}",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        result = subprocess.run(
+            ["cmake", "--build", str(build), "--target", "smoke"],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        subprocess.run([str(build / "smoke")], check=True)
+        if name == "second":
+            assert "ninja: no work to do" in result.stdout
+            assert "Building C object upstream/CMakeFiles/opus.dir" not in result.stdout
+
+
+@pytest.mark.parametrize("shared", [False, True])
+@pytest.mark.skipif(
+    platform.system() != "Linux" or not shutil.which("clang"),
+    reason="requires Linux and Clang",
+)
 def test_freetype_cached_child_preserves_link_requirements(tmp_path, shared):
     source = tmp_path / "source"
     upstream = tmp_path / "freetype source"

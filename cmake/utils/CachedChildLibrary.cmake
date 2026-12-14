@@ -172,6 +172,9 @@ function(
     list(APPEND _variables Z_PREFIX ZLIB_CACHE_SHARED
          ASCIICHAT_CACHED_LIBRARY_SHARED)
   endif()
+  if(name STREQUAL "opus")
+    list(APPEND _variables OPUS_CACHE_SHARED ASCIICHAT_CACHED_LIBRARY_SHARED)
+  endif()
   if(name STREQUAL "expat")
     list(
       APPEND
@@ -466,7 +469,7 @@ function(
     set(_archive "${_binary}/catch2-ready.stamp")
   endif()
   if(
-    (name STREQUAL "ctoon" OR name STREQUAL "yyjson" OR name STREQUAL "libplatform" OR name STREQUAL "libvterm" OR name STREQUAL "rnp" OR name STREQUAL "libflags" OR name STREQUAL "sqlite3mc" OR name STREQUAL "gotel" OR name STREQUAL "mimalloc" OR name STREQUAL "freetype" OR name STREQUAL "zlib" OR name STREQUAL "expat")
+    (name STREQUAL "ctoon" OR name STREQUAL "yyjson" OR name STREQUAL "libplatform" OR name STREQUAL "libvterm" OR name STREQUAL "rnp" OR name STREQUAL "libflags" OR name STREQUAL "sqlite3mc" OR name STREQUAL "gotel" OR name STREQUAL "mimalloc" OR name STREQUAL "freetype" OR name STREQUAL "zlib" OR name STREQUAL "expat" OR name STREQUAL "opus")
     AND ASCIICHAT_CACHED_LIBRARY_SHARED)
     if(WIN32)
       set(_runtime
