@@ -7,7 +7,7 @@ set(LIBFLAGS_DEPS_CACHE_ROOT "${DEPENDENCY_CACHE_ROOT}"
     CACHE PATH "Shared dependency cache supplied by ascii-chat" FORCE)
 set(_asciichat_libflags_platform_source
     "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libplatform")
-if((WIN32 OR (CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT USE_MUSL)) AND TARGET libplatform::libplatform)
+if(TARGET asciichat-libplatform-cached AND TARGET libplatform::libplatform)
   get_target_property(_asciichat_platform_includes libplatform::libplatform
                       INTERFACE_INCLUDE_DIRECTORIES)
   if(_asciichat_platform_includes)
@@ -70,7 +70,7 @@ asciichat_cached_source_copy(
 )
 set(LIBFLAGS_CYAML_SOURCE_DIR "${_asciichat_cyaml_source}"
     CACHE PATH "cyaml source shared with ascii-chat" FORCE)
-if((WIN32 OR (CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT USE_MUSL)) AND NOT EMSCRIPTEN AND NOT TARGET cyaml_static)
+if((WIN32 OR CMAKE_SYSTEM_NAME STREQUAL "Linux") AND NOT EMSCRIPTEN AND NOT TARGET cyaml_static)
   include("${CMAKE_CURRENT_LIST_DIR}/../utils/CachedChildLibrary.cmake")
   asciichat_cached_child_library(
     cyaml
@@ -105,7 +105,7 @@ set(_asciichat_use_cached_libflags FALSE)
 set(_asciichat_libflags_cache_platform FALSE)
 if(WIN32 AND BUILD_SHARED_LIBS AND NOT BUILD_STATIC_LIBS)
   set(_asciichat_libflags_cache_platform TRUE)
-elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT USE_MUSL AND
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND
        NOT (BUILD_SHARED_LIBS AND BUILD_STATIC_LIBS))
   set(_asciichat_libflags_cache_platform TRUE)
 endif()
@@ -216,6 +216,9 @@ if(_asciichat_use_cached_libflags)
     asciichat-utf8proc-build asciichat-cyaml-build)
   if(TARGET asciichat-yyjson-build)
     add_dependencies(asciichat-libflags-build asciichat-yyjson-build)
+  endif()
+  if(TARGET asciichat-pcre2-build)
+    add_dependencies(asciichat-libflags-build asciichat-pcre2-build)
   endif()
   if(NOT BUILD_SHARED_LIBS)
     add_dependencies(asciichat-libflags-build asciichat-tomlc17-build)
