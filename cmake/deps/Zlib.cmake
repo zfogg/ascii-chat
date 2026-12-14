@@ -19,7 +19,33 @@ function(asciichat_configure_zlib)
       SHA256=9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23
       DOWNLOAD_EXTRACT_TIMESTAMP
       TRUE)
-    dependency_cache_makeavailable(zlib)
+    if(NOT BUILD_SHARED_LIBS)
+      fetchcontent_getproperties(zlib)
+      if(NOT zlib_POPULATED)
+        dependency_cache_populate(zlib)
+      endif()
+      include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+      asciichat_cached_child_library(
+        zlib "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/zlib" "${zlib_SOURCE_DIR}"
+        ZLIB_SOURCE_DIR zlibstatic zlibstatic z _zlib_child_binary)
+      # zlib.h includes zconf.h relative to itself. Stage both public headers
+      # together so consumers never accidentally pick the bundled host header.
+      set(_zlib_public "${_zlib_child_binary}/public-headers")
+      file(MAKE_DIRECTORY "${_zlib_public}")
+      file(LOCK "${_zlib_child_binary}/.build.lock" GUARD FUNCTION TIMEOUT 1200)
+      include(CheckIncludeFile)
+      check_include_file(unistd.h ASCIICHAT_ZLIB_HAVE_UNISTD_H)
+      set(Z_HAVE_UNISTD_H "${ASCIICHAT_ZLIB_HAVE_UNISTD_H}")
+      configure_file("${zlib_SOURCE_DIR}/zconf.h.cmakein"
+                     "${_zlib_public}/zconf.h" @ONLY)
+      configure_file("${zlib_SOURCE_DIR}/zlib.h"
+                     "${_zlib_public}/zlib.h" COPYONLY)
+      install(FILES "$<TARGET_FILE:zlibstatic>" DESTINATION lib COMPONENT Development)
+      install(FILES "${_zlib_public}/zlib.h" "${_zlib_public}/zconf.h"
+              DESTINATION include COMPONENT Development)
+    else()
+      dependency_cache_makeavailable(zlib)
+    endif()
     if(BUILD_SHARED_LIBS)
       set(_provider zlib)
     else()
@@ -27,13 +53,16 @@ function(asciichat_configure_zlib)
     endif()
     add_library(asciichat-zlib INTERFACE)
     target_link_libraries(asciichat-zlib INTERFACE "${_provider}")
-    target_include_directories(
-      asciichat-zlib
-      INTERFACE "${zlib_BINARY_DIR}" "${zlib_SOURCE_DIR}")
+    if(BUILD_SHARED_LIBS)
+      target_include_directories(asciichat-zlib INTERFACE
+        "${zlib_BINARY_DIR}" "${zlib_SOURCE_DIR}")
+    else()
+      target_include_directories(asciichat-zlib INTERFACE "${_zlib_public}")
+    endif()
     if(BUILD_SHARED_LIBS)
       set(_provider_library "${zlib_BINARY_DIR}/libz.so")
     else()
-      set(_provider_library "${zlib_BINARY_DIR}/libz.a")
+      get_target_property(_provider_library zlibstatic IMPORTED_LOCATION)
     endif()
     set_property(
       TARGET asciichat-zlib

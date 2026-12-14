@@ -131,6 +131,9 @@ function(
   if(name STREQUAL "libvterm")
     list(APPEND _variables LIBVTERM_GENERATOR_ID)
   endif()
+  if(name STREQUAL "zlib")
+    list(APPEND _variables Z_PREFIX)
+  endif()
   if(
     name
     STREQUAL
