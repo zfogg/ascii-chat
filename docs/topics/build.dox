@@ -275,6 +275,23 @@
  * CPack output depends on host tools available during configuration. Inspect the
  * configure summary instead of assuming every host produces DEB, RPM, PKG, or NSIS.
  *
+ * @subsection build_package_provenance Release package provenance
+ *
+ * The Linux, macOS, and Windows release jobs attest files named `ascii-chat*`
+ * and `libasciichat*` in the package staging directory and in the portable
+ * archives' `bin/` and `lib/` directories. Users can verify a package or the
+ * bytes of an extracted executable or library. The website deployment job attests
+ * the exact `install.ps1` file before deploying it. These attestations bind the
+ * download's digest to the GitHub Actions workflow that produced or deployed it.
+ * Tagged releases run the workflow from the default branch and check out the
+ * verified release tag for packaging. Use the release run to identify the tag
+ * and commit that were packaged.
+ *
+ * @code{.sh}
+ * gh attestation verify ./downloaded-package.zip --repo zfogg/ascii-chat --signer-workflow zfogg/ascii-chat/.github/workflows/release.yml
+ * gh attestation verify ./install.ps1 --repo zfogg/ascii-chat --signer-workflow zfogg/ascii-chat/.github/workflows/deploy-web-www.yml
+ * @endcode
+ *
  * @subsection build_windows_services Windows services
  *
  * The CPack MSI and NSIS installers register four Windows services. Each runs as
