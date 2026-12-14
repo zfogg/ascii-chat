@@ -19,12 +19,30 @@ function(asciichat_build_expat)
     DOWNLOAD_EXTRACT_TIMESTAMP
     TRUE
     EXCLUDE_FROM_ALL)
-  dependency_cache_makeavailable(expat)
+  if(NOT BUILD_SHARED_LIBS)
+    fetchcontent_getproperties(expat)
+    if(NOT expat_POPULATED)
+      dependency_cache_populate(expat)
+    endif()
+    include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+    asciichat_cached_child_library(
+      expat "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/expat" "${expat_SOURCE_DIR}"
+      EXPAT_SOURCE_DIR expat expat expat _expat_child_binary)
+    set(expat_BINARY_DIR "${_expat_child_binary}/upstream")
+    file(MAKE_DIRECTORY "${expat_BINARY_DIR}")
+    target_compile_definitions(expat INTERFACE XML_STATIC)
+    set(_expat_install_binary "${expat_BINARY_DIR}")
+  else()
+    dependency_cache_makeavailable(expat)
+    set(_expat_install_binary "${expat_BINARY_DIR}")
+  endif()
+  set(_asciichat_expat_source "${expat_SOURCE_DIR}" PARENT_SCOPE)
+  set(_asciichat_expat_binary "${expat_BINARY_DIR}" PARENT_SCOPE)
   if(NOT TARGET asciichat-expat-stage)
     add_custom_target(
       asciichat-expat-stage
       COMMAND
-        "${CMAKE_COMMAND}" --install "${expat_BINARY_DIR}" --prefix "${_prefix}"
+        "${CMAKE_COMMAND}" --install "${_expat_install_binary}" --prefix "${_prefix}"
       DEPENDS expat
       VERBATIM)
   endif()
@@ -41,5 +59,5 @@ if(NOT TARGET asciichat-expat)
   endif()
   target_include_directories(
     asciichat-expat
-    INTERFACE "${expat_SOURCE_DIR}/lib" "${expat_BINARY_DIR}")
+    INTERFACE "${_asciichat_expat_source}/lib" "${_asciichat_expat_binary}")
 endif()

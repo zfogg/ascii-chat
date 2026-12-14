@@ -134,6 +134,10 @@ function(
   if(name STREQUAL "zlib")
     list(APPEND _variables Z_PREFIX)
   endif()
+  if(name STREQUAL "expat")
+    list(APPEND _variables EXPAT_DTD EXPAT_NS EXPAT_CHAR_TYPE
+         EXPAT_CONTEXT_BYTES EXPAT_ATTR_INFO EXPAT_LARGE_SIZE)
+  endif()
   if(
     name
     STREQUAL
