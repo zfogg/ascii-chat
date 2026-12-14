@@ -12,6 +12,7 @@
 # Helper: build yyjson in its persistent child graph.
 # The helper publishes only the canonical ascii-chat interface target.
 include(${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake)
+set(_yyjson_module_dir "${CMAKE_CURRENT_LIST_DIR}")
 macro(_yyjson_build_from_submodule source_dir label)
   asciichat_dependency_defaults()
   if(NOT EXISTS "${${source_dir}}/CMakeLists.txt")
@@ -21,7 +22,7 @@ macro(_yyjson_build_from_submodule source_dir label)
         "Did you run 'git submodule update --init --recursive'?")
   endif()
 
-  include("${CMAKE_CURRENT_LIST_DIR}/../utils/CachedSource.cmake")
+  include("${_yyjson_module_dir}/../utils/CachedSource.cmake")
   asciichat_cached_source_copy(_yyjson_cached_source "${${source_dir}}" yyjson)
 
   # Build options — disable unused features to reduce binary size
@@ -32,12 +33,12 @@ macro(_yyjson_build_from_submodule source_dir label)
   set(YYJSON_BUILD_FUZZER OFF)
   set(YYJSON_BUILD_MISC OFF)
   set(YYJSON_BUILD_DOC OFF)
-  include("${CMAKE_CURRENT_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+  include("${_yyjson_module_dir}/../utils/CachedChildLibrary.cmake")
   set(ASCIICHAT_CACHED_LIBRARY_SHARED "${BUILD_SHARED_LIBS}")
   set(ASCIICHAT_YYJSON_DISABLE_UTILS ON)
   asciichat_cached_child_library(
     yyjson
-    "${CMAKE_CURRENT_LIST_DIR}/yyjson"
+    "${_yyjson_module_dir}/yyjson"
     "${_yyjson_cached_source}"
     YYJSON_SOURCE_DIR
     yyjson
