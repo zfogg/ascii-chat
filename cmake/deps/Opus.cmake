@@ -47,7 +47,10 @@ if(EMSCRIPTEN OR PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
       SHA256=65c1d2f78b9f2fb20082c38cbe47c951ad5839345876e46941612ee87f9a7ce1
       DOWNLOAD_EXTRACT_TIMESTAMP
       TRUE)
-    if(EMSCRIPTEN)
+    # A standalone child graph keeps static Opus reusable across parent builds.
+    # Shared builds retain the upstream target until they have an equivalent
+    # cached shared-library integration.
+    if(EMSCRIPTEN OR NOT BUILD_SHARED_LIBS)
       fetchcontent_getproperties(opus)
       if(NOT opus_POPULATED)
         cmake_policy(PUSH)
@@ -81,7 +84,7 @@ if(EMSCRIPTEN OR PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
   if(NOT TARGET asciichat-opus)
     add_library(asciichat-opus INTERFACE)
     target_link_libraries(asciichat-opus INTERFACE Opus::opus)
-    if(EMSCRIPTEN)
+    if(EMSCRIPTEN OR NOT BUILD_SHARED_LIBS)
       set(_opus_source "${_opus_cached_source}")
     else()
       get_target_property(_opus_source Opus::opus SOURCE_DIR)
