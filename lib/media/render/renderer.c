@@ -134,9 +134,17 @@ asciichat_error_t render_file_create(const char *output_path, int cols,
   platform_font_register("default", g_font_default, g_font_default_size);
   platform_font_register("DejaVu Sans Mono", g_font_default,
                          g_font_default_size);
-  asciichat_error_t fe =
-      platform_font_resolve(raw_font, font_spec, sizeof(font_spec),
-                            &font_is_path, &font_data, &font_data_size);
+  asciichat_error_t fe = ASCIICHAT_OK;
+#ifdef PLATFORM_IOS
+  // iOS has no usable filesystem font path. The shared renderer already
+  // embeds DejaVu Sans Mono, so hand the same in-memory font to FreeType.
+  font_data = g_font_default;
+  font_data_size = g_font_default_size;
+  strlcpy(font_spec, "default", sizeof(font_spec));
+#else
+  fe = platform_font_resolve(raw_font, font_spec, sizeof(font_spec),
+                             &font_is_path, &font_data, &font_data_size);
+#endif
   if (fe != ASCIICHAT_OK) {
     if (raw_font && raw_font[0]) {
       SAFE_FREE(ctx);

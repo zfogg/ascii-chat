@@ -2,6 +2,7 @@
 
 #include "../main.h"
 #include <ascii-chat/options/runtime.h>
+#include <ascii-chat/debug/errno.h>
 #include <ascii-chat/os/ios/render_bridge.h>
 #include <ascii-chat/platform/ios/stdin_bridge.h>
 #include <ascii-chat/stats/runtime.h>
@@ -154,9 +155,11 @@ int asciichat_ios_main(asciichat_ios_mode_t mode) {
    * POSIX TTY. Keep the shared client capability negotiation from treating
    * the native surface as monochrome. */
   static char color_enabled[] = "--color=true";
+  static char ios_otel_telemetry[] = "--otel-enabled-telemetry=none";
+  static char ios_render_font[] = "--render-font=DejaVu Sans Mono";
   // Zero lets a real camera keep its negotiated delivery rate. Synthetic
   // sources select the 60 FPS default in the shared capture pipeline.
-  static char fps[] = "--fps=0";
+  static char fps[] = "--fps=30";
 #ifdef ASCIICHAT_IOS_SIMULATOR
   static char simulator_audio[] = "--audio=false";
   static char simulator_test_audio[] = "--test-audio";
@@ -164,8 +167,7 @@ int asciichat_ios_main(asciichat_ios_mode_t mode) {
   static char simulator_no_auth[] = "--no-auth";
   static char simulator_no_encrypt[] = "--no-encrypt";
   static char simulator_discovery_service[256] =
-      "--discovery-service=127.0.0.1";
-  static char simulator_discovery_port[] = "--discovery-service-port=27225";
+      "--discovery-service=ws://127.0.0.1:27227";
   static char simulator_discovery_insecure[] = "--discovery-insecure";
 #endif
   int render_cols = 0;
@@ -190,8 +192,13 @@ int asciichat_ios_main(asciichat_ios_mode_t mode) {
   char *argv[] = {program, NULL, NULL, NULL, NULL, NULL, NULL,
                   NULL,    NULL, NULL, NULL, NULL, NULL};
   int argc = 1;
+  if (mode == ASCIICHAT_IOS_MODE_DISCOVERY) {
+    argv[argc++] = ios_otel_telemetry;
+    argv[argc++] = ios_render_font;
+  }
   /* --color is a binary-level option and must precede the mode token. */
-  argv[argc++] = color_enabled;
+  if (mode != ASCIICHAT_IOS_MODE_DISCOVERY)
+    argv[argc++] = color_enabled;
   /* Discovery is the binary's default session-string mode. Its positional
    * session must precede options, while client and mirror retain their mode
    * token and accept positional values after the shared options. */
@@ -205,19 +212,25 @@ int asciichat_ios_main(asciichat_ios_mode_t mode) {
   }
   if (mode == ASCIICHAT_IOS_MODE_MIRROR || mode == ASCIICHAT_IOS_MODE_CLIENT)
     argv[argc++] = splash;
-  argv[argc++] = color;
-  argv[argc++] = fps;
-  argv[argc++] = width;
-  argv[argc++] = height;
+  if (mode != ASCIICHAT_IOS_MODE_DISCOVERY) {
+    argv[argc++] = color;
+    argv[argc++] = fps;
+    argv[argc++] = width;
+    argv[argc++] = height;
+  } else {
+    static char discovery_width[] = "--width=40";
+    static char discovery_height[] = "--height=20";
+    argv[argc++] = discovery_width;
+    argv[argc++] = discovery_height;
+  }
 #ifdef ASCIICHAT_IOS_SIMULATOR
-  if (mode == ASCIICHAT_IOS_MODE_CLIENT || mode == ASCIICHAT_IOS_MODE_DISCOVERY)
+  if (mode == ASCIICHAT_IOS_MODE_CLIENT)
     argv[argc++] = simulator_audio;
   if (mode == ASCIICHAT_IOS_MODE_MIRROR || mode == ASCIICHAT_IOS_MODE_CLIENT)
     argv[argc++] = simulator_test_audio;
   if (mode == ASCIICHAT_IOS_MODE_MIRROR)
     argv[argc++] = simulator_waveform;
-  if (mode == ASCIICHAT_IOS_MODE_CLIENT ||
-      mode == ASCIICHAT_IOS_MODE_DISCOVERY) {
+  if (mode == ASCIICHAT_IOS_MODE_CLIENT || mode == ASCIICHAT_IOS_MODE_DISCOVERY) {
     /* Simulator smoke fixtures have no keychain identity or interactive TOFU
      * prompt. Keep this deterministic while leaving device security defaults
      * and the shared client authentication path intact. */
@@ -231,12 +244,11 @@ int asciichat_ios_main(asciichat_ios_mode_t mode) {
                sizeof(simulator_discovery_service),
                "--discovery-service=%s", discovery_host);
     argv[argc++] = simulator_discovery_service;
-    argv[argc++] = simulator_discovery_port;
     argv[argc++] = simulator_discovery_insecure;
   }
   // The simulator has no camera device. Use the shared synthetic source for
   // client transport tests; device builds always use the native camera path.
-  if (mode == ASCIICHAT_IOS_MODE_CLIENT) {
+  if (mode == ASCIICHAT_IOS_MODE_CLIENT || mode == ASCIICHAT_IOS_MODE_DISCOVERY) {
     argv[argc++] = test_pattern;
   }
 #endif
@@ -253,6 +265,12 @@ int asciichat_ios_main(asciichat_ios_mode_t mode) {
   if (result != 0)
     os_log_error(OS_LOG_DEFAULT, "iOS native session error: %{public}s",
                  g_ios_last_error);
+  if (result != 0) {
+    asciichat_error_context_t context;
+    if (HAS_ERRNO(&context))
+      os_log_error(OS_LOG_DEFAULT, "iOS native error detail: %{public}s",
+                   context.context_message);
+  }
   os_log(OS_LOG_DEFAULT, "iOS native session finished result=%d", result);
   atomic_store_explicit(&g_ios_last_result, result, memory_order_release);
   atomic_store_explicit(&g_ios_running, 0, memory_order_release);
