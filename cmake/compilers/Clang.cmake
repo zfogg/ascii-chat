@@ -293,6 +293,13 @@ function(configure_clang_pre_project)
   endif()
 
   if(NOT WIN32 AND ASCIICHAT_LLVM_RANLIB_EXECUTABLE)
+    # Homebrew ships llvm-ranlib as a symlink to llvm-ar.  Preserve the
+    # ranlib basename so llvm-ar selects ranlib behavior instead of parsing
+    # the archive path as an operation.
+    if(ASCIICHAT_LLVM_BINDIR AND EXISTS "${ASCIICHAT_LLVM_BINDIR}/llvm-ranlib")
+      set(ASCIICHAT_LLVM_RANLIB_EXECUTABLE
+          "${ASCIICHAT_LLVM_BINDIR}/llvm-ranlib")
+    endif()
     set(CMAKE_RANLIB "${ASCIICHAT_LLVM_RANLIB_EXECUTABLE}"
         CACHE FILEPATH "Ranlib" FORCE)
     message(
@@ -747,6 +754,10 @@ function(find_llvm_tools)
 
   if(NOT WIN32 AND ASCIICHAT_LLVM_RANLIB_EXECUTABLE)
     # Set CMAKE_RANLIB both as regular variable AND update cache
+    if(ASCIICHAT_LLVM_BINDIR AND EXISTS "${ASCIICHAT_LLVM_BINDIR}/llvm-ranlib")
+      set(ASCIICHAT_LLVM_RANLIB_EXECUTABLE
+          "${ASCIICHAT_LLVM_BINDIR}/llvm-ranlib")
+    endif()
     set(CMAKE_RANLIB "${ASCIICHAT_LLVM_RANLIB_EXECUTABLE}")
     set(CMAKE_RANLIB "${ASCIICHAT_LLVM_RANLIB_EXECUTABLE}"
         CACHE FILEPATH "Ranlib" FORCE)

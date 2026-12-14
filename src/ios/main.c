@@ -13,6 +13,7 @@
 #include <os/log.h>
 #include <stdatomic.h>
 #include <stddef.h>
+#include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -162,7 +163,8 @@ int asciichat_ios_main(asciichat_ios_mode_t mode) {
   static char simulator_waveform[] = "--waveform";
   static char simulator_no_auth[] = "--no-auth";
   static char simulator_no_encrypt[] = "--no-encrypt";
-  static char simulator_discovery_service[] = "--discovery-service=127.0.0.1";
+  static char simulator_discovery_service[256] =
+      "--discovery-service=127.0.0.1";
   static char simulator_discovery_port[] = "--discovery-service-port=27225";
   static char simulator_discovery_insecure[] = "--discovery-insecure=true";
 #endif
@@ -224,6 +226,11 @@ int asciichat_ios_main(asciichat_ios_mode_t mode) {
     argv[argc++] = simulator_no_encrypt;
   }
   if (mode == ASCIICHAT_IOS_MODE_DISCOVERY) {
+    const char *discovery_host = getenv("ASCII_CHAT_IOS_DISCOVERY_SERVICE");
+    if (discovery_host && discovery_host[0])
+      snprintf(simulator_discovery_service,
+               sizeof(simulator_discovery_service),
+               "--discovery-service=%s", discovery_host);
     argv[argc++] = simulator_discovery_service;
     argv[argc++] = simulator_discovery_port;
     argv[argc++] = simulator_discovery_insecure;

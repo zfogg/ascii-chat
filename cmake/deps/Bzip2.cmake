@@ -72,6 +72,7 @@ if(PLATFORM_IOS)
     externalproject_add(
       asciichat-bzip2-ios
       SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/bzip2"
+      BUILD_IN_SOURCE 1
       CONFIGURE_COMMAND ""
       BUILD_COMMAND
         ${CMAKE_COMMAND}

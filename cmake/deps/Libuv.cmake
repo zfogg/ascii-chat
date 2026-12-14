@@ -62,7 +62,7 @@ function(configure_libuv)
     dependency_cache_declare(
       asciichat_libuv
       BINARY_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/build/libuv-ios"
+      "${DEPENDENCY_CACHE_BUILD_DIR}/libuv-ios"
       EXCLUDE_FROM_ALL
       GIT_REPOSITORY
       https://github.com/libuv/libuv.git

@@ -627,34 +627,34 @@ private struct IOSSettingsView: View {
             Form {
                 AnyView(Section("Display") {
                     Picker("Palette", selection: $palette) { ForEach(palettes, id: \.self, content: Text.init) }
-                        .onChange(of: palette) { _, value in applyJSON(["palette_type": enumIndex(value, in: palettes)]) }
+                        .onChange(of: palette) { value in applyJSON(["palette_type": enumIndex(value, in: palettes)]) }
                     Picker("Color filter", selection: $colorFilter) { ForEach(filters, id: \.self, content: Text.init) }
-                        .onChange(of: colorFilter) { _, value in applyJSON(["color_filter": enumIndex(value, in: filters)]) }
+                        .onChange(of: colorFilter) { value in applyJSON(["color_filter": enumIndex(value, in: filters)]) }
                     Picker("Render mode", selection: $renderMode) { ForEach(renderModes, id: \.self, content: Text.init) }
-                        .onChange(of: renderMode) { _, value in applyJSON(["render_mode": enumIndex(value, in: renderModes)]) }
+                        .onChange(of: renderMode) { value in applyJSON(["render_mode": enumIndex(value, in: renderModes)]) }
                     Picker("Color mode", selection: $colorMode) { ForEach(colorModes, id: \.self, content: Text.init) }
-                        .onChange(of: colorMode) { _, value in applyJSON(["color_mode": colorModeValue(value)]) }
+                        .onChange(of: colorMode) { value in applyJSON(["color_mode": colorModeValue(value)]) }
                     Toggle("Stretch to fill", isOn: $stretch)
-                        .onChange(of: stretch) { _, value in applyJSON(["stretch": value]) }
+                        .onChange(of: stretch) { value in applyJSON(["stretch": value]) }
                     Toggle("Stabilize frames", isOn: $stabilize)
-                        .onChange(of: stabilize) { _, value in applyJSON(["stabilize": value]) }
+                        .onChange(of: stabilize) { value in applyJSON(["stabilize": value]) }
                     Toggle("FPS counter", isOn: $fpsCounter)
-                        .onChange(of: fpsCounter) { _, value in applyJSON(["fps_counter": value]) }
+                        .onChange(of: fpsCounter) { value in applyJSON(["fps_counter": value]) }
                     Toggle("Matrix effect", isOn: $matrix)
-                        .onChange(of: matrix) { _, value in applyJSON(["matrix": value]) }
+                        .onChange(of: matrix) { value in applyJSON(["matrix": value]) }
                     Toggle("Follow face", isOn: $faceFollow)
-                        .onChange(of: faceFollow) { _, value in applyJSON(["face_follow": value]) }
+                        .onChange(of: faceFollow) { value in applyJSON(["face_follow": value]) }
                     VStack(alignment: .leading) {
                         Text(fps == 0 ? "Frame rate: Auto (camera)" : "Frame rate: \(Int(fps)) FPS")
                         Slider(value: $fps, in: 0...144, step: 1)
-                            .onChange(of: fps) { _, value in
+                            .onChange(of: fps) { value in
                                 applyJSON(["fps": Int(value)])
                             }
                     }
                     VStack(alignment: .leading) {
                         Text(renderFontSize <= 0 ? "Font size: Auto (112 pt on iOS)" : String(format: "Font size: %.1f pt", renderFontSize))
                         Slider(value: $renderFontSize, in: 0...iosMaximumRenderFontSize, step: 0.5)
-                            .onChange(of: renderFontSize) { _, value in
+                            .onChange(of: renderFontSize) { value in
                                 applyJSON(["render_font_size": value])
                                 renderFontSizeChanged(value)
                                 NotificationCenter.default.post(name: .iosRenderFontSizeChanged, object: nil)
@@ -663,32 +663,32 @@ private struct IOSSettingsView: View {
                     VStack(alignment: .leading) {
                         Text(renderWidth == 0 ? "Render width: Auto" : "Render width: \(Int(renderWidth)) cells")
                         Slider(value: $renderWidth, in: 0...400, step: 1)
-                            .onChange(of: renderWidth) { _, value in applyJSON(["width": Int(value)]) }
+                            .onChange(of: renderWidth) { value in applyJSON(["width": Int(value)]) }
                     }
                     VStack(alignment: .leading) {
                         Text(renderHeight == 0 ? "Render height: Auto" : "Render height: \(Int(renderHeight)) rows")
                         Slider(value: $renderHeight, in: 0...240, step: 1)
-                            .onChange(of: renderHeight) { _, value in applyJSON(["height": Int(value)]) }
+                            .onChange(of: renderHeight) { value in applyJSON(["height": Int(value)]) }
                     }
                     VStack(alignment: .leading) {
                         Text("Zalgo intensity: \(Int(zalgo))")
                         Slider(value: $zalgo, in: 0...10, step: 1)
-                            .onChange(of: zalgo) { _, value in applyJSON(["zalgo": Int(value)]) }
+                            .onChange(of: zalgo) { value in applyJSON(["zalgo": Int(value)]) }
                     }
                     Toggle("Flip horizontally", isOn: $flipX)
-                        .onChange(of: flipX) { _, value in applyJSON(["flip_x": value]) }
+                        .onChange(of: flipX) { value in applyJSON(["flip_x": value]) }
                     Toggle("Flip vertically", isOn: $flipY)
-                        .onChange(of: flipY) { _, value in applyJSON(["flip_y": value]) }
+                        .onChange(of: flipY) { value in applyJSON(["flip_y": value]) }
                     Toggle("Waveform", isOn: $waveform)
-                        .onChange(of: waveform) { _, value in applyJSON(["waveform": value]) }
+                        .onChange(of: waveform) { value in applyJSON(["waveform": value]) }
                     Toggle("FFT", isOn: $fft)
-                        .onChange(of: fft) { _, value in applyJSON(["fft": value]) }
+                        .onChange(of: fft) { value in applyJSON(["fft": value]) }
                     Toggle("Test pattern", isOn: $testPattern)
-                        .onChange(of: testPattern) { _, value in applyJSON(["test_pattern": value]) }
+                        .onChange(of: testPattern) { value in applyJSON(["test_pattern": value]) }
                     Toggle("Snapshot mode", isOn: $snapshotMode)
-                        .onChange(of: snapshotMode) { _, value in applyJSON(["snapshot_mode": value]) }
+                        .onChange(of: snapshotMode) { value in applyJSON(["snapshot_mode": value]) }
                     Toggle("Loop media", isOn: $mediaLoop)
-                        .onChange(of: mediaLoop) { _, value in applyJSON(["media_loop": value]) }
+                        .onChange(of: mediaLoop) { value in applyJSON(["media_loop": value]) }
                 })
                 AnyView(Section("Audio") {
                     if !audioDevices.isEmpty {
@@ -705,7 +705,7 @@ private struct IOSSettingsView: View {
                             .pickerStyle(.menu)
                             .tint(IOSTheme.cyan)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .onChange(of: selectedAudioDevice) { _, device in
+                            .onChange(of: selectedAudioDevice) { device in
                                 guard asciichat_ios_audio_select_device(device) == 0 else { return }
                                 UserDefaults.standard.set(Int(device), forKey: "ascii-chat.ios.audio-device-index")
                             }
@@ -717,51 +717,51 @@ private struct IOSSettingsView: View {
                         }
                     }
                     Toggle("Audio", isOn: $audioEnabled)
-                        .onChange(of: audioEnabled) { _, value in applyJSON(["audio_enabled": value]) }
+                        .onChange(of: audioEnabled) { value in applyJSON(["audio_enabled": value]) }
                     Toggle("Audio analysis", isOn: $audioAnalysis)
-                        .onChange(of: audioAnalysis) { _, value in applyJSON(["audio_analysis_enabled": value]) }
+                        .onChange(of: audioAnalysis) { value in applyJSON(["audio_analysis_enabled": value]) }
                     Toggle("Disable playback", isOn: $noAudioPlayback)
-                        .onChange(of: noAudioPlayback) { _, value in applyJSON(["audio_no_playback": value]) }
+                        .onChange(of: noAudioPlayback) { value in applyJSON(["audio_no_playback": value]) }
                     Toggle("Encode audio", isOn: $encodeAudio)
-                        .onChange(of: encodeAudio) { _, value in applyJSON(["encode_audio": value]) }
+                        .onChange(of: encodeAudio) { value in applyJSON(["encode_audio": value]) }
                     Toggle("Disable audio mixer", isOn: $noAudioMixer)
-                        .onChange(of: noAudioMixer) { _, value in applyJSON(["no_audio_mixer": value]) }
+                        .onChange(of: noAudioMixer) { value in applyJSON(["no_audio_mixer": value]) }
                     Picker("FFT size", selection: $audioFFTSize) {
                         ForEach(["512", "1024", "2048"], id: \.self, content: Text.init)
                     }
-                    .onChange(of: audioFFTSize) { _, value in applyJSON(["audio_fft_size": Int(value) ?? 1024]) }
+                    .onChange(of: audioFFTSize) { value in applyJSON(["audio_fft_size": Int(value) ?? 1024]) }
                     LabeledContent("Microphone index") {
                         TextField("Index", text: $microphoneIndex).keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
-                            .onChange(of: microphoneIndex) { _, value in
+                            .onChange(of: microphoneIndex) { value in
                                 if let index = Int(value) { applyJSON(["microphone_index": index]) }
                             }
                     }
                     LabeledContent("Speakers index") {
                         TextField("Index", text: $speakersIndex).keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
-                            .onChange(of: speakersIndex) { _, value in
+                            .onChange(of: speakersIndex) { value in
                                 if let index = Int(value) { applyJSON(["speakers_index": index]) }
                             }
                     }
                     VStack(alignment: .leading) {
                         Text("Microphone volume: \(microphoneVolume, specifier: "%.2f")")
                         Slider(value: $microphoneVolume, in: 0...1, step: 0.05)
-                        .onChange(of: microphoneVolume) { _, value in
+                        .onChange(of: microphoneVolume) { value in
                                 applyJSON(["microphone_volume": value])
                             }
                     }
                     VStack(alignment: .leading) {
                         Text("Microphone sensitivity: \(microphoneSensitivity, specifier: "%.2f")")
                         Slider(value: $microphoneSensitivity, in: 0...2, step: 0.05)
-                            .onChange(of: microphoneSensitivity) { _, value in
+                            .onChange(of: microphoneSensitivity) { value in
                                 applyJSON(["microphone_sensitivity": value])
                             }
                     }
                     VStack(alignment: .leading) {
                         Text("Speaker volume: \(speakersVolume, specifier: "%.2f")")
                         Slider(value: $speakersVolume, in: 0...1, step: 0.05)
-                            .onChange(of: speakersVolume) { _, value in
+                            .onChange(of: speakersVolume) { value in
                                 applyJSON(["speakers_volume": value])
                             }
                     }
@@ -770,7 +770,7 @@ private struct IOSSettingsView: View {
                     LabeledContent("Webcam index") {
                         TextField("Index", text: $webcamIndex).keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
-                            .onChange(of: webcamIndex) { _, value in
+                            .onChange(of: webcamIndex) { value in
                                 if let index = Int(value) { applyJSON(["webcam_index": index]) }
                             }
                     }
@@ -778,21 +778,21 @@ private struct IOSSettingsView: View {
                 AnyView(Section("Connection") {
                     TextField("Server address", text: $address)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
-                        .onChange(of: address) { _, value in applyJSON(["address": value]) }
+                        .onChange(of: address) { value in applyJSON(["address": value]) }
                     TextField("Port", text: $port).keyboardType(.numberPad)
-                        .onChange(of: port) { _, value in
+                        .onChange(of: port) { value in
                             if let port = Int(value), (1...65535).contains(port) {
                                 applyJSON(["port": port])
                             }
                         }
                     TextField("Discovery service URL", text: $discoveryServiceURL)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
-                        .onChange(of: discoveryServiceURL) { _, value in
+                        .onChange(of: discoveryServiceURL) { value in
                             applyJSON(["discovery_service_url": value])
                         }
                     TextField("Discovery session string (optional)", text: $sessionString)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
-                        .onChange(of: sessionString) { _, value in applyJSON(["session_string": value]) }
+                        .onChange(of: sessionString) { value in applyJSON(["session_string": value]) }
                     if !sessionString.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         ShareLink(item: sessionString) {
                             Label("Share session string", systemImage: "square.and.arrow.up")
@@ -802,21 +802,21 @@ private struct IOSSettingsView: View {
                     VStack(alignment: .leading) {
                         Text("Reconnect attempts: \(Int(reconnectAttempts))")
                         Slider(value: $reconnectAttempts, in: 0...20, step: 1)
-                            .onChange(of: reconnectAttempts) { _, value in
+                            .onChange(of: reconnectAttempts) { value in
                                 applyJSON(["reconnect_attempts": Int(value)])
                             }
                     }
                     VStack(alignment: .leading) {
                         Text("WebRTC reconnect attempts: \(Int(webrtcReconnectAttempts))")
                         Slider(value: $webrtcReconnectAttempts, in: 0...20, step: 1)
-                            .onChange(of: webrtcReconnectAttempts) { _, value in
+                            .onChange(of: webrtcReconnectAttempts) { value in
                                 applyJSON(["webrtc_reconnect_attempts": Int(value)])
                             }
                     }
                     VStack(alignment: .leading) {
                         Text("WebRTC ICE timeout: \(Int(webrtcIceTimeout)) seconds")
                         Slider(value: $webrtcIceTimeout, in: 0...60, step: 1)
-                            .onChange(of: webrtcIceTimeout) { _, value in
+                            .onChange(of: webrtcIceTimeout) { value in
                                 applyJSON(["webrtc_ice_timeout": Int((value * 1000.0).rounded())])
                             }
                     }
@@ -825,14 +825,14 @@ private struct IOSSettingsView: View {
                     VStack(alignment: .leading) {
                         Text("Compression level: \(Int(compressionLevel))")
                         Slider(value: $compressionLevel, in: 0...9, step: 1)
-                            .onChange(of: compressionLevel) { _, value in
+                            .onChange(of: compressionLevel) { value in
                                 applyJSON(["compression_level": Int(value)])
                             }
                     }
                     VStack(alignment: .leading) {
                         Text("Snapshot delay: \(snapshotDelay, specifier: "%.1f") seconds")
                         Slider(value: $snapshotDelay, in: 0...60, step: 0.5)
-                            .onChange(of: snapshotDelay) { _, value in applyJSON(["snapshot_delay": value]) }
+                            .onChange(of: snapshotDelay) { value in applyJSON(["snapshot_delay": value]) }
                     }
                 })
                 AnyView(Section("Advanced") {
@@ -1573,7 +1573,7 @@ struct ContentView: View {
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
                         .textFieldStyle(.roundedBorder)
-                        .onChange(of: discoveryCode) { _, value in
+                        .onChange(of: discoveryCode) { value in
                             UserDefaults.standard.set(value, forKey: "ascii-chat.ios.discovery-code")
                         }
                     if case .failed = sessionModel.discoveryJoin {
@@ -1597,7 +1597,7 @@ struct ContentView: View {
                     .labelsHidden()
                     .pickerStyle(.menu)
                     .tint(IOSTheme.cyan)
-                    .onChange(of: selectedAudioDevice) { _, device in
+                    .onChange(of: selectedAudioDevice) { device in
                         guard asciichat_ios_audio_select_device(device) == 0 else { return }
                         UserDefaults.standard.set(Int(device), forKey: "ascii-chat.ios.audio-device-index")
                     }
@@ -1764,7 +1764,7 @@ struct ContentView: View {
                 }
             }
         }
-        .onChange(of: scenePhase) { _, phase in
+        .onChange(of: scenePhase) { phase in
             switch phase {
             case .active:
                 if sessionStarted { _ = platform_enable_keepawake() }

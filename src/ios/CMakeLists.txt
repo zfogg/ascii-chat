@@ -4,6 +4,16 @@ endif()
 
 enable_language(Swift)
 
+# The iOS entry point reuses the same caption API as the native client.  Make
+# the existing Whisper target available here rather than leaving the shared
+# caption bridge unresolved at the final link.
+if(whisper_DIR)
+  find_package(whisper 1.9.6 CONFIG REQUIRED)
+else()
+  include("${PROJECT_SOURCE_DIR}/cmake/deps/Whisper.cmake")
+  asciichat_add_bundled_whisper()
+endif()
+
 # Keep app metadata in the shared CMake variable/template pipeline so Ninja
 # and Xcode consume the same generated plist and Swift build constants.
 set(ASCIICHAT_IOS_BUNDLE_IDENTIFIER "com.ascii-chat.ios" CACHE STRING
@@ -53,6 +63,13 @@ add_executable(
   IOSSessionModel.swift
   ${CMAKE_SOURCE_DIR}/lib/ios/render_bridge.c
   ${CMAKE_SOURCE_DIR}/lib/ios/stdin_bridge.c
+  ${CMAKE_SOURCE_DIR}/lib/audio/ios_portaudio.m
+  ${CMAKE_SOURCE_DIR}/lib/video/webcam/ios/camera.c
+  ${CMAKE_SOURCE_DIR}/lib/video/webcam/ios/permissions.m
+  ${CMAKE_SOURCE_DIR}/src/captions.c
+  ${CMAKE_SOURCE_DIR}/src/caption_model.c
+  ${CMAKE_SOURCE_DIR}/src/caption_export.c
+  ${CMAKE_SOURCE_DIR}/lib/audio/captions/whisper.c
   test_frame.c
   ${APP_SRCS}
   main.c
@@ -74,7 +91,8 @@ set_source_files_properties(
 
 target_include_directories(
   ascii-chat-ios-app
-  PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common)
+  PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_SOURCE_DIR}/src
+          ${CMAKE_SOURCE_DIR}/src/common)
 target_compile_definitions(
   ascii-chat-ios-app
   PRIVATE PLATFORM_IOS=1 LWS_HAVE_HMAC_CTX_new=1)
@@ -96,6 +114,15 @@ target_link_libraries(
   PRIVATE
     ascii-chat-static ${FFMPEG_LIBRARIES} ${UTF8PROC_LIBRARIES}
     ${FFTW_LIBRARIES} OpenSSL::SSL OpenSSL::Crypto)
+if(TARGET whisper)
+  target_link_libraries(ascii-chat-ios-app PRIVATE whisper)
+endif()
+if(TARGET asciichat-rnnoise)
+  target_link_libraries(ascii-chat-ios-app PRIVATE asciichat-rnnoise)
+endif()
+if(TARGET BZip2::BZip2)
+  target_link_libraries(ascii-chat-ios-app PRIVATE BZip2::BZip2)
+endif()
 target_link_options(
   ascii-chat-ios-app
   PRIVATE

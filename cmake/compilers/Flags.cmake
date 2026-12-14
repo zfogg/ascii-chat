@@ -367,30 +367,27 @@ function(configure_debug_build_flags BUILD_TYPE)
     return()
   endif()
   # Enhanced debug info with macro definitions
-  target_compile_options(asciichat-project-options INTERFACE -g3 -O0 -DDEBUG)
+  target_compile_options(
+    asciichat-project-options
+    INTERFACE "$<$<COMPILE_LANGUAGE:C,CXX>:-g3;-O0;-DDEBUG>")
 
   # Better debugging experience
   target_compile_options(
     asciichat-project-options
     INTERFACE
-      -fno-inline # Disable inlining for easier stepping
-      -fno-eliminate-unused-debug-types # Keep all debug types
-  )
-
+      "$<$<COMPILE_LANGUAGE:C,CXX>:-fno-inline;-fno-eliminate-unused-debug-types>")
   # Clang-specific debug enhancements
   if(CMAKE_C_COMPILER_ID MATCHES "Clang")
     target_compile_options(
       asciichat-project-options
       INTERFACE
-        -fstandalone-debug # Full debug info even for headers
-        -gcolumn-info # Include column information
-    )
+        "$<$<COMPILE_LANGUAGE:C,CXX>:-fstandalone-debug;-gcolumn-info>")
   endif()
 
   # Stack protection in debug builds (helps catch buffer overflows early)
   target_compile_options(
     asciichat-project-options
-    INTERFACE -fstack-protector-strong)
+    INTERFACE "$<$<COMPILE_LANGUAGE:C,CXX>:-fstack-protector-strong>")
 
   # LLD linker setup moved to configure_lld_linker() — called for all build
   # types
