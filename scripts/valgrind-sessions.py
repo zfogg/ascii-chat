@@ -178,12 +178,14 @@ class Session:
             expected for expected in messages if expected in self.read_log()[offset:]
         )
 
-    def show(self, key: str, label: str):
+    def show(self, key: str, label: str | tuple[str, ...]):
+        labels = (label,) if isinstance(label, str) else label
         raw_offset = len(self.terminal.raw)
         self.terminal.write(key)
         self.wait_screen(
-            lambda text: (
-                label in text or label in "".join(self.terminal.raw[raw_offset:])
+            lambda text: any(
+                title in text or title in "".join(self.terminal.raw[raw_offset:])
+                for title in labels
             ),
             f"missing {label} after {key!r}",
             retry_key=key,
@@ -222,6 +224,23 @@ class Session:
             self.terminal.close()
         if error:
             raise error
+
+
+UPDATE_PANEL_TITLES = (
+    "Check for updates",
+    "Update available",
+    "You're up to date",
+    "Update check unavailable",
+)
+
+
+def exercise_update_panel(session: Session):
+    session.show("\x1b[24~", UPDATE_PANEL_TITLES)
+    session.terminal.write("\x1b")
+    session.wait_screen(
+        lambda text: all(title not in text for title in UPDATE_PANEL_TITLES),
+        "update screen did not close",
+    )
 
 
 def exercise_screen(
@@ -305,11 +324,7 @@ def exercise_screen(
     session.wait_screen(
         lambda text: "Open media:" not in text, "media picker did not close"
     )
-    session.show("\x1b[24~", "Check for updates")
-    session.terminal.write("\x1b")
-    session.wait_screen(
-        lambda text: "Check for updates" not in text, "update screen did not close"
-    )
+    exercise_update_panel(session)
 
 
 def free_port() -> int:
@@ -339,11 +354,7 @@ def exercise_server_tui(session: Session):
     session.show("=", "LIVE STATS")
     session.terminal.write("=")
     session.wait_screen(lambda text: "LIVE STATS" not in text, "stats did not close")
-    session.show("\x1b[24~", "Check for updates")
-    session.terminal.write("\x1b")
-    session.wait_screen(
-        lambda text: "Check for updates" not in text, "update screen did not close"
-    )
+    exercise_update_panel(session)
     session.show("`", "errno stacks")
     session.show("?", "Error Stacks Keyboard Shortcuts")
     session.show("=", "LIVE STATS")
