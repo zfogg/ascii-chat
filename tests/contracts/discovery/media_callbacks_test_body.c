@@ -12,6 +12,7 @@ static unsigned joins, join_failures, writes, sleeps, exits, loops, stops;
 static asciichat_error_t write_result, process_result, handoff_result,
     render_result, run_result;
 static bool cancelled, fail_create, report_error, activate, exit_on_process;
+static bool fail_on_process;
 static int chunks[8];
 static unsigned audio_failure;
 static bool fail_read;
@@ -62,6 +63,12 @@ static asciichat_error_t media_process(discovery_session_t *s,
                                        uint64_t timeout) {
   (void)timeout;
   ++loops;
+  if (fail_on_process) {
+    s->state = DISCOVERY_STATE_FAILED;
+    s->error = ERROR_NETWORK_TIMEOUT;
+    cancelled = true;
+    return ASCIICHAT_OK;
+  }
   if (activate)
     s->state = DISCOVERY_STATE_ACTIVE;
   if (end_after_frame && loops > 1) {
@@ -289,6 +296,13 @@ void media_callbacks_test_role_negotiation_propagates_handoff_and_process_failur
   process_result = ERROR_NETWORK;
   REQUIRE((discovery_run(NULL, NULL, NULL)) == (ERROR_NETWORK));
   REQUIRE((loops) == (1));
+  process_result = ASCIICHAT_OK;
+  fail_on_process = true;
+  REQUIRE((discovery_run(NULL, NULL, NULL)) == (ERROR_NETWORK_TIMEOUT));
+  fail_on_process = false;
+  cancelled = false;
+  g_discovery->state = DISCOVERY_STATE_INIT;
+  g_discovery->error = ASCIICHAT_OK;
   process_result = ASCIICHAT_OK;
   activate = true;
   exit_on_process = true;

@@ -9,6 +9,10 @@ ASCIICHAT_C_TEST(
     "identity",
     "[server_client] [contract]")
 ASCIICHAT_C_TEST(
+    server_client_test_id_collisions_are_retried_before_registry_insertion,
+    "server_client/id_collisions_are_retried_before_registry_insertion",
+    "[server_client] [contract]")
+ASCIICHAT_C_TEST(
     server_client_test_worker_readiness_sends_state_before_start_and_counts_active_publishers,
     "server_client/"
     "worker_readiness_sends_state_before_start_and_counts_active_publishers",

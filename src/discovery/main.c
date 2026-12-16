@@ -463,8 +463,8 @@ static void on_discovery_error(asciichat_error_t error, const char *message,
                                void *user_data) {
   discovery_ui_state_t *ui = user_data;
   mutex_lock(&ui->mutex);
-  SAFE_STRNCPY(ui->error, message ? message : "Unknown discovery error",
-               sizeof(ui->error));
+  snprintf(ui->error, sizeof(ui->error), "%s",
+           message ? message : "Unknown discovery error");
   ui->error_code = error;
   mutex_unlock(&ui->mutex);
   log_error("%s", asciichat_error_format(
@@ -559,6 +559,12 @@ role_dispatch:
       return ASCIICHAT_OK;
     }
     result = discovery_session_process(g_discovery, 50 * NS_PER_MS_INT);
+    // Error callbacks request shutdown as well as recording the terminal
+    // state. Preserve that failure before the next iteration observes exit;
+    // otherwise the attempt appears successful with an outstanding error.
+    if (g_discovery->state == DISCOVERY_STATE_FAILED)
+      return g_discovery->error != ASCIICHAT_OK ? g_discovery->error
+                                                : ERROR_NETWORK;
     if (result != ASCIICHAT_OK && result != ERROR_NETWORK_TIMEOUT) {
       log_error("Discovery session process failed %s",
                 asciichat_error_format(NULL, result));
