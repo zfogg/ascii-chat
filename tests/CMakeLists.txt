@@ -4034,11 +4034,16 @@ if(BUILD_TESTS AND TARGET gotel)
                  standalone/discovery_database_query.c)
   target_link_libraries(test-discovery-database-query PRIVATE asciichat-sqlite3)
   if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_NM)
+    if(TARGET asciichat-sqlite3-cached)
+      set(_sqlite3mc_provider asciichat-sqlite3-cached)
+    else()
+      set(_sqlite3mc_provider asciichat-sqlite3)
+    endif()
     add_test(
       NAME sqlite3mc-provider-symbols
       COMMAND
         ${CMAKE_COMMAND} "-DNM=${CMAKE_NM}"
-        "-DPROVIDER=$<TARGET_FILE:asciichat-sqlite3>" -P
+        "-DPROVIDER=$<TARGET_FILE:${_sqlite3mc_provider}>" -P
         ${CMAKE_CURRENT_SOURCE_DIR}/sqlite3mc_provider_symbols.cmake)
     set_tests_properties(
       sqlite3mc-provider-symbols
