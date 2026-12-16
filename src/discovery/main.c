@@ -463,8 +463,8 @@ static void on_discovery_error(asciichat_error_t error, const char *message,
                                void *user_data) {
   discovery_ui_state_t *ui = user_data;
   mutex_lock(&ui->mutex);
-  SAFE_STRNCPY(ui->error, message ? message : "Unknown discovery error",
-               sizeof(ui->error));
+  snprintf(ui->error, sizeof(ui->error), "%s",
+           message ? message : "Unknown discovery error");
   ui->error_code = error;
   mutex_unlock(&ui->mutex);
   log_error("%s", asciichat_error_format(
