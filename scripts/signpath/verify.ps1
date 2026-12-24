@@ -57,6 +57,7 @@ if (!$Unsigned) {
 Test-OwnedFile $exe
 Test-OwnedFile $dll
 if ($Arch -eq 'amd64') {
+    $msi = (Resolve-Path $msi).Path
     Test-OwnedFile "$runtime/doc/completions/ascii-chat.ps1"
     Test-OwnedFile $msi
     $installer = New-Object -ComObject WindowsInstaller.Installer
@@ -65,16 +66,20 @@ if ($Arch -eq 'amd64') {
     $query.Execute()
     if ($query.Fetch().StringData(1) -ne $version) { throw 'Wrong MSI version' }
     $query.Close()
+    $query = $db.OpenView("SELECT Value FROM Property WHERE Property='ProductName'")
+    $query.Execute()
+    if ($query.Fetch().StringData(1) -cne 'ascii-chat') { throw 'Wrong MSI product' }
+    $query.Close()
     $db = $null
     $installer = $null
     [GC]::Collect()
     [GC]::WaitForPendingFinalizers()
-    $image = "$work/image"
+    $image = [IO.Path]::GetFullPath((Join-Path $work 'image'))
     function Invoke-Installer([string]$Arguments) {
         $process = Start-Process msiexec.exe -ArgumentList "$Arguments /qn /norestart" -Wait -PassThru
         if ($process.ExitCode -ne 0) { throw "MSI operation failed ($($process.ExitCode))" }
     }
-    Invoke-Installer "/a $msi TARGETDIR=$image"
+    Invoke-Installer ('/a "{0}" TARGETDIR="{1}"' -f $msi, $image)
     $inner = @(Get-ChildItem $image -File -Recurse | Where-Object Extension -In '.exe','.dll','.ps1')
     if ($inner.Count -ne 2) { throw 'Unexpected MSI inventory' }
     foreach ($relative in 'bin/ascii-chat.exe','doc/completions/ascii-chat.ps1') {
@@ -86,12 +91,12 @@ if ($Arch -eq 'amd64') {
         }
     }
     if (!$Unsigned) {
-        Invoke-Installer "/i $msi"
+        Invoke-Installer ('/i "{0}"' -f $msi)
         try {
             $installed = "$env:ProgramFiles/ascii-chat/bin/ascii-chat.exe"
             Test-OwnedFile $installed
             & $installed --version
-        } finally { Invoke-Installer "/x $msi" }
+        } finally { Invoke-Installer ('/x "{0}"' -f $msi) }
         if (Test-Path $installed) { throw 'Uninstall left the executable behind' }
     }
 }
