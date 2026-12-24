@@ -341,7 +341,15 @@ def retrieve():
                 require(remaining.pop(path) == [name, sha256(payload).hexdigest()], f"Changed {path}")
                 (root / path).write_bytes(payload)
     require(not remaining, "Missing original release assets")
+    checksums = root / "SHA256SUMS"
+    entries = sorted(root.iterdir())
+    with checksums.open("w", encoding="ascii", newline="\n") as sums:
+        for asset in entries:
+            require(re.fullmatch(r"[a-zA-Z0-9_.+-]+", asset.name), "Unexpected asset name")
+            print(sha256(asset.read_bytes()).hexdigest(), asset.name, sep="  ", file=sums)
+    output("checksums", sha256(checksums.read_bytes()).hexdigest())
     output("sha", state["sha"])
+    output("object", state["object"])
     output("ready", "true")
 
 

@@ -1,6 +1,9 @@
 import io
 import json
 import tempfile
+import contextlib
+import hashlib
+import subprocess
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -151,3 +154,99 @@ class Signing(unittest.TestCase):
                 z.writestr("extra.DLL", b"untrusted")
             with self.assertRaises(ValueError):
                 bundle.manifest(root, TAG)
+
+
+def archive(files):
+    buf = io.BytesIO()
+    with ZipFile(buf, "w") as z:
+        for path, payload in files.items():
+            z.writestr(path, payload)
+    return buf.getvalue()
+
+
+class Retrieve(unittest.TestCase):
+    """Exercise the real checkpoint reader with in-memory API and Actions responses."""
+
+    def setUp(self):
+        stack = contextlib.ExitStack()
+        self.addCleanup(stack.close)
+        stack.enter_context(contextlib.chdir(stack.enter_context(tempfile.TemporaryDirectory())))
+        self.config = dict(TAG=TAG, POLICY="test-signing", ORG="oss", CONFIG="windows-release",
+                           PROJECT="ascii-chat", PIN=hashlib.sha1(b"certificate").hexdigest().upper())
+        stack.enter_context(patch.dict(r.env, self.config, GITHUB_REPOSITORY=r.REPO, GITHUB_RUN_ID="234",
+                                       GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_RUN_ATTEMPT="1",
+                                       GITHUB_REF="refs/heads/master", GITHUB_OUTPUT="out"))
+        stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+        unsigned, signed = {}, {}
+        root = Path("bundle")
+        root.mkdir()
+        for name, paths in bundle.inventory(TAG).items():
+            if name.endswith(".zip"):
+                static = {"lib/libasciichat.a": b"a", "lib/asciichat.lib": b"b"} if name.startswith("lib") else {}
+                unsigned[name] = archive({**static, **dict.fromkeys(paths, b"original")})
+                signed[name] = archive({**static, **dict.fromkeys(paths, b"signed")})
+            else:
+                unsigned[name] = b"source"
+                signed[name] = b"source\n# SIG # Begin signature block\n# SIG # End signature block"
+            (root / name).write_bytes(unsigned[name])
+        self.data = {"": response("Completed"), "/UnsignedArtifact": archive(unsigned),
+                     "/SignedArtifact": archive(signed), "/X509Certificate": b"certificate"}
+        items = {k: [k, "digest"] for k in r.INPUTS}
+        assets = {name + ".sh": [name, hashlib.sha256(b"original").hexdigest()] for name in items
+                  if not name.startswith("release-windows-") and name != "release-man1"}
+        self.record = dict(STATE, **{k: v for k, v in self.config.items() if k != "TAG"},
+                           object="annotated", result="deferred", last=WAIT, checked=1900, inputs=items,
+                           unsigned=bundle.manifest(root, TAG), assets=assets, request="original",
+                           artifact=[42, "sha256:" + hashlib.sha256(self.data["/UnsignedArtifact"]).hexdigest()])
+        def fetch(item):
+            files = ({"record.json": json.dumps(self.record)} if item[0] == "record"
+                     else {item[0] + ".sh": b"original"})
+            return ZipFile(io.BytesIO(archive(files)))
+
+        self.items = {**items, "unsigned-windows": self.record["artifact"], "signing-record": ["record"]}
+        for name, value in dict(
+            source=Mock(return_value=("annotated", STATE["sha"])),
+            original=Mock(return_value=dict(id=123, conclusion="success", head_sha=STATE["sha"])),
+            artifacts=lambda _: self.items.copy(), fetch=fetch,
+            api=Mock(side_effect=lambda state, suffix="": self.data[suffix]),
+            no_previous_completion=Mock(), gh=Mock(side_effect=subprocess.CalledProcessError(1, "gh", b"404")),
+        ).items():
+            stack.enter_context(patch.object(r, name, value))
+
+    def test_resume(self):
+        r.retrieve()
+        self.assertIn("ready=true", Path("out").read_text())
+        self.assertTrue(all(call.args[0]["request"] == "original" for call in r.api.call_args_list))
+        for name in self.record["assets"]:
+            self.assertEqual((Path("release-assets") / name).read_bytes(), b"original")
+
+    def test_automatic(self):
+        self.record.update(last="Completed", result="ready")
+        with patch.dict(r.env, GITHUB_EVENT_NAME="push", GITHUB_REF="refs/tags/" + TAG, GITHUB_RUN_ID="123"):
+            self.test_resume()
+
+    def test_moved_tag(self):
+        self.record["object"] = "moved"
+        with self.assertRaises(ValueError):
+            r.retrieve()
+        r.api.assert_not_called()
+
+    def test_changed_certificate(self):
+        self.data["/X509Certificate"] = b"different"
+        with self.assertRaises(ValueError):
+            r.retrieve()
+
+    def test_missing_original(self):
+        del self.items["release-source"]
+        with self.assertRaises(ValueError):
+            r.retrieve()
+
+    def test_tampered_bundle(self):
+        self.data["/UnsignedArtifact"] = b"different"
+        with self.assertRaises(ValueError):
+            r.retrieve()
+
+    def test_repeated_publication(self):
+        r.gh.side_effect = None
+        with self.assertRaisesRegex(ValueError, "already exists"):
+            r.retrieve()
