@@ -161,13 +161,7 @@ endif()
 
 # Import the shared cache-launcher implementation after project() and before
 # any project or dependency targets are created.
-include(${CMAKE_SOURCE_DIR}/deps/cmake-utils/CacheLauncher.cmake)
-
-# Configure the shared compiler cache launcher after project() has enabled the
-# languages, before any project or dependency targets are created.
-cmake_utils_configure_cache_launcher()
-include(${CMAKE_SOURCE_DIR}/cmake/compilers/Sccache.cmake)
-configure_worktree_sccache()
+include(${CMAKE_SOURCE_DIR}/cmake/compilers/CacheLauncher.cmake)
 
 # This codebase has no C++ module units. Avoid scheduling module dependency
 # scans for ordinary C++ sources, which fail on the Windows Clang toolchain.

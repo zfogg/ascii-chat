@@ -394,7 +394,9 @@ if(BUILD_EXECUTABLES)
 
     set_target_properties(
       ascii-chat
-      PROPERTIES BUILD_RPATH "${_rpath_list}" SKIP_BUILD_RPATH FALSE)
+      PROPERTIES
+        BUILD_RPATH "${_rpath_list}" SKIP_BUILD_RPATH FALSE
+        BUILD_WITH_INSTALL_RPATH FALSE)
   elseif(CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$"
          AND BUILD_SHARED_LIBS)
     # Release builds with shared libraries (Homebrew) need rpath for dynamic
@@ -538,7 +540,7 @@ if(BUILD_EXECUTABLES)
     # Note: Do NOT add ascii-chat-shared as a dependency - we'll link OBJECT
     # libraries directly
     add_dependencies(ascii-chat asciichat-alsa-musl asciichat-libsodium-musl
-                     asciichat-libexecinfo-musl)
+                     asciichat-libexecinfo-build)
 
     # Link against musl-built static libraries from individual dependency
     # directories

@@ -118,7 +118,9 @@ static char *create_temp_config(const char *content) {
   }
   fclose(file);
 
-  return platform_strdup(template_path);
+  char *copy = NULL;
+  SAFE_STRDUP(copy, template_path);
+  return copy;
 }
 
 /**
@@ -127,10 +129,12 @@ static char *create_temp_config(const char *content) {
  */
 static char *create_temp_dir(void) {
   char path[256];
-  return platform_mkdtemp(path, sizeof(path), "ascii-chat-config-dir") ==
-                 ASCIICHAT_OK
-             ? platform_strdup(path)
-             : NULL;
+  if (platform_mkdtemp(path, sizeof(path), "ascii-chat-config-dir") !=
+      ASCIICHAT_OK)
+    return NULL;
+  char *copy = NULL;
+  SAFE_STRDUP(copy, path);
+  return copy;
 }
 
 // =============================================================================
@@ -174,7 +178,7 @@ TEST_CASE("config/mode_settings_override_and_extend_shared_settings",
     ~config_directory() {
       if (path) {
         rmdir(path);
-        free(path);
+        SAFE_FREE(path);
       }
     }
   } directory;

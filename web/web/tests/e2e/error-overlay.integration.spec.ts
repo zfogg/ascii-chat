@@ -95,7 +95,7 @@ test("renders a five-frame errno stack as paired source and message rows", async
 
   try {
     await page.goto(
-      `/client?serverUrl=${encodeURIComponent(`ws://127.0.0.1:${port}`)}&settings=true&connect=true`,
+      `/client?serverUrl=${encodeURIComponent(`ws://127.0.0.1:${port}`)}&connect=true`,
     );
 
     const dialog = page.getByRole("alertdialog", { name: "ascii-chat error" });

@@ -573,6 +573,9 @@ jobs:
     needs: preflight
     name: Benchmark Tests
     runs-on: ${{ matrix.os }}
+    env:
+      # Keep the compiler cache alive through the long benchmark suite.
+      SCCACHE_IDLE_TIMEOUT: "7200"
     strategy:
       fail-fast: false
       matrix:

@@ -23,15 +23,16 @@ static void teardown(void) {
   crypto_destroy(&receiver);
   log_destroy();
 }
+
 namespace {
-struct RestoredFixture_crypto_auth_binding_test_cpp {
-  RestoredFixture_crypto_auth_binding_test_cpp() { setup(); }
-  ~RestoredFixture_crypto_auth_binding_test_cpp() { teardown(); }
+struct auth_binding_fixture {
+  auth_binding_fixture() { setup(); }
+  ~auth_binding_fixture() { teardown(); }
 };
 } // namespace
 
 TEST_CASE_METHOD(
-    RestoredFixture_crypto_auth_binding_test_cpp,
+    auth_binding_fixture,
     "auth_binding/authentication_mac_binds_nonce_password_and_dh_secret",
     "[auth_binding] [unit]") {
   uint8_t nonce[32], actual[32], expected[32], input[64];
@@ -92,7 +93,7 @@ TEST_CASE_METHOD(
           (ERROR_INVALID_PARAM));
 }
 TEST_CASE_METHOD(
-    RestoredFixture_crypto_auth_binding_test_cpp,
+    auth_binding_fixture,
     "auth_binding/"
     "ephemeral_signatures_match_independent_ed25519_and_detect_tampering",
     "[auth_binding] [unit]") {
@@ -134,7 +135,7 @@ TEST_CASE_METHOD(
   sodium_memzero(&key, sizeof(key));
 }
 TEST_CASE_METHOD(
-    RestoredFixture_crypto_auth_binding_test_cpp,
+    auth_binding_fixture,
     "auth_binding/"
     "auth_fields_are_packed_in_wire_order_and_invalid_destinations_are_"
     "untouched",

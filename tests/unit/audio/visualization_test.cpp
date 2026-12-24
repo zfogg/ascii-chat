@@ -13,6 +13,7 @@
 #include <string.h>
 
 static void enable_visualization(void) {
+  REQUIRE(options_state_init() == ASCIICHAT_OK);
   options_t options = *options_get();
   options.waveform = true;
   options.fft = true;

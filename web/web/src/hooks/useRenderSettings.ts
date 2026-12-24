@@ -86,7 +86,9 @@ export function useRenderSettings() {
     };
     const next = { ...previous, ...settingsStateFromOptions(native, previous) };
     published.current = contextOptions;
-    commitSettings(next, previous.flipXExplicit ? (next.flipX ? "on" : "off") : "auto");
+    // The client and discovery settings switches edit the shared options directly.
+    const explicit = previous.flipXExplicit || next.flipX !== previous.flipX;
+    commitSettings(next, explicit ? (next.flipX ? "on" : "off") : "auto");
   }, [contextOptions, setContextOptions, commitSettings]);
   // Only user edits select an orientation. C readbacks use a separate receiver.
   const setSettings = useCallback(

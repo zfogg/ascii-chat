@@ -110,15 +110,16 @@ static void teardown(void) {
   errno_clear();
   options_state_destroy();
 }
+
 namespace {
-struct RestoredFixture_audio_recording_test_cpp {
-  RestoredFixture_audio_recording_test_cpp() { setup(); }
-  ~RestoredFixture_audio_recording_test_cpp() { teardown(); }
+struct recording_fixture {
+  recording_fixture() { setup(); }
+  ~recording_fixture() { teardown(); }
 };
 } // namespace
 
 TEST_CASE_METHOD(
-    RestoredFixture_audio_recording_test_cpp,
+    recording_fixture,
     "recording/"
     "mixes_local_media_microphone_and_remote_without_modifying_inputs",
     "[recording] [unit]") {
@@ -135,7 +136,7 @@ TEST_CASE_METHOD(
   REQUIRE((mic[0]) == Catch::Approx(0.2f));
 }
 
-TEST_CASE_METHOD(RestoredFixture_audio_recording_test_cpp,
+TEST_CASE_METHOD(recording_fixture,
                  "recording/clips_final_mix_and_rejects_nonfinite_samples",
                  "[recording] [unit]") {
   const float a[] = {0.8f, -0.8f, NAN, INFINITY};
@@ -150,7 +151,7 @@ TEST_CASE_METHOD(RestoredFixture_audio_recording_test_cpp,
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_audio_recording_test_cpp,
+    recording_fixture,
     "recording/session_capture_does_not_encode_uninitialized_audio_when_empty",
     "[recording] [unit]") {
   session_audio_ctx_t *ctx = session_audio_create(false);
@@ -161,7 +162,7 @@ TEST_CASE_METHOD(
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_audio_recording_test_cpp,
+    recording_fixture,
     "recording/empty_input_is_temporary_and_partial_intervals_are_padded",
     "[recording] [unit]") {
   float output[960];
@@ -175,7 +176,7 @@ TEST_CASE_METHOD(
     REQUIRE((output[i]) == (0.0f));
 }
 
-TEST_CASE_METHOD(RestoredFixture_audio_recording_test_cpp,
+TEST_CASE_METHOD(recording_fixture,
                  "recording/callback_jitter_does_not_duplicate_or_skip_samples",
                  "[recording] [unit]") {
   const float audio[] = {0.5f, 0.25f};
@@ -190,7 +191,7 @@ TEST_CASE_METHOD(RestoredFixture_audio_recording_test_cpp,
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_audio_recording_test_cpp,
+    recording_fixture,
     "recording/subsequent_recording_has_no_old_timing_or_eof_state",
     "[recording] [unit]") {
   float output[1];
@@ -205,7 +206,7 @@ TEST_CASE_METHOD(
   REQUIRE((output[0]) == (0.5f));
 }
 
-TEST_CASE_METHOD(RestoredFixture_audio_recording_test_cpp,
+TEST_CASE_METHOD(recording_fixture,
                  "recording/playback_and_recording_are_independent_consumers",
                  "[recording] [unit]") {
   audio_context_t ctx = {0};
@@ -241,7 +242,7 @@ static void create_audio_fixture(char *path, size_t size) {
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_audio_recording_test_cpp,
+    recording_fixture,
     "recording/file_source_can_be_read_destroyed_and_reopened_repeatedly",
     "[recording] [unit]") {
   char path[1024];
@@ -257,7 +258,7 @@ TEST_CASE_METHOD(
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_audio_recording_test_cpp,
+    recording_fixture,
     "recording/small_audio_blocks_preserve_every_decoded_sample_until_end",
     "[recording] [unit]") {
   char path[1024];
@@ -279,7 +280,7 @@ TEST_CASE_METHOD(
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_audio_recording_test_cpp,
+    recording_fixture,
     "recording/small_audio_blocks_preserve_resampled_duration_and_tone",
     "[recording] [unit]") {
   char path[1024];
@@ -318,7 +319,7 @@ TEST_CASE_METHOD(
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_audio_recording_test_cpp,
+    recording_fixture,
     "recording/audio_only_file_selects_webcam_without_opening_it_during_probe",
     "[recording] [unit]") {
   webcam_starts = 0;
@@ -348,7 +349,7 @@ TEST_CASE_METHOD(
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_audio_recording_test_cpp,
+    recording_fixture,
     "recording/audio_only_file_uses_test_pattern_without_opening_webcam",
     "[recording] [unit]") {
   webcam_starts = 0;
@@ -396,7 +397,7 @@ static float recorded_energy_since(uint64_t started) {
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_audio_recording_test_cpp,
+    recording_fixture,
     "recording/microphone_worker_copies_audio_without_draining_transmission",
     "[recording] [unit]") {
   audio_context_t ctx = {0};
@@ -429,7 +430,7 @@ TEST_CASE_METHOD(
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_audio_recording_test_cpp,
+    recording_fixture,
     "recording/file_audio_worker_feeds_transmission_playback_and_recording",
     "[recording] [unit]") {
   char path[1024];
@@ -460,7 +461,7 @@ TEST_CASE_METHOD(
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_audio_recording_test_cpp,
+    recording_fixture,
     "recording/remote_audio_selection_retains_network_jitter_buffer",
     "[recording] [unit]") {
   char path[1024];
@@ -485,7 +486,7 @@ TEST_CASE_METHOD(
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_audio_recording_test_cpp,
+    recording_fixture,
     "recording/media_audio_recording_runs_without_input_or_output_devices",
     "[recording] [unit]") {
   options_t options = *options_get();
@@ -520,7 +521,7 @@ TEST_CASE_METHOD(
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_audio_recording_test_cpp,
+    recording_fixture,
     "recording/session_audio_stops_worker_before_releasing_borrowed_media",
     "[recording] [unit]") {
   char path[1024];
@@ -546,7 +547,7 @@ TEST_CASE_METHOD(
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_audio_recording_test_cpp,
+    recording_fixture,
     "recording/rendered_video_contains_mixed_audio_and_flushes_the_tail",
     "[recording] [unit]") {
   char path[1024];
@@ -598,7 +599,7 @@ TEST_CASE_METHOD(
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_audio_recording_test_cpp,
+    recording_fixture,
     "recording/"
     "both_source_mixes_microphone_and_file_in_the_same_outgoing_block",
     "[recording] [unit]") {
@@ -639,7 +640,7 @@ TEST_CASE_METHOD(
   platform_delete_temp_file(path);
 }
 
-TEST_CASE_METHOD(RestoredFixture_audio_recording_test_cpp,
+TEST_CASE_METHOD(recording_fixture,
                  "recording/file_snapshot_ignores_capture_startup_delay",
                  "[recording] [unit]") {
   options_t options = *options_get();
@@ -673,7 +674,7 @@ TEST_CASE_METHOD(RestoredFixture_audio_recording_test_cpp,
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_audio_recording_test_cpp,
+    recording_fixture,
     "recording/"
     "live_recording_uses_elapsed_time_instead_of_received_frame_count",
     "[recording] [unit]") {
@@ -710,7 +711,7 @@ TEST_CASE_METHOD(
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_audio_recording_test_cpp,
+    recording_fixture,
     "recording/file_pause_gap_keeps_audio_and_video_timelines_aligned",
     "[recording] [unit]") {
   char path[1024];

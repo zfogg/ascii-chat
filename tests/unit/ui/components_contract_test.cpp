@@ -25,14 +25,15 @@
 
 static void setup(void) { options_state_init(); }
 static void teardown(void) { options_state_destroy(); }
+
 namespace {
-struct RestoredFixture_ui_components_contract_test_cpp {
-  RestoredFixture_ui_components_contract_test_cpp() { setup(); }
-  ~RestoredFixture_ui_components_contract_test_cpp() { teardown(); }
+struct ui_components_fixture {
+  ui_components_fixture() { setup(); }
+  ~ui_components_fixture() { teardown(); }
 };
 } // namespace
 
-TEST_CASE_METHOD(RestoredFixture_ui_components_contract_test_cpp,
+TEST_CASE_METHOD(ui_components_fixture,
                  "ui_components/"
                  "explicit_utf8_overrides_detection_and_auto_uses_capabilities",
                  "[ui_components] [unit]") {
@@ -49,7 +50,7 @@ TEST_CASE_METHOD(RestoredFixture_ui_components_contract_test_cpp,
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_ui_components_contract_test_cpp,
+    ui_components_fixture,
     "ui_components/popup_borders_follow_utf8_policy_and_no_color_is_plain",
     "[ui_components] [unit]") {
   options_t options = *options_get();
@@ -75,7 +76,7 @@ TEST_CASE_METHOD(
   frame_buffer_destroy(buffer);
 }
 
-TEST_CASE_METHOD(RestoredFixture_ui_components_contract_test_cpp,
+TEST_CASE_METHOD(ui_components_fixture,
                  "ui_components/pages_and_vertical_scroll_are_independent",
                  "[ui_components] [unit]") {
   ui_viewport_t v = {.page_size = 100, .selected = 50};
@@ -99,7 +100,7 @@ TEST_CASE_METHOD(RestoredFixture_ui_components_contract_test_cpp,
   REQUIRE((r.first) == (1));
   REQUIRE((r.count) == (2));
 }
-TEST_CASE_METHOD(RestoredFixture_ui_components_contract_test_cpp,
+TEST_CASE_METHOD(ui_components_fixture,
                  "ui_components/viewport_empty_resize_and_unknown_keys",
                  "[ui_components] [unit]") {
   ui_viewport_t v = {.selected = 400, .first_visible = 99};
@@ -116,7 +117,7 @@ TEST_CASE_METHOD(RestoredFixture_ui_components_contract_test_cpp,
   REQUIRE((v.first_visible) == (0));
 }
 TEST_CASE_METHOD(
-    RestoredFixture_ui_components_contract_test_cpp,
+    ui_components_fixture,
     "ui_components/scrollbar_thumb_is_proportional_and_reaches_both_ends",
     "[ui_components] [unit]") {
   ui_scrollbar_geometry_t g = ui_scrollbar_measure(100, 20, 0, 10);
@@ -133,7 +134,7 @@ TEST_CASE_METHOD(
   REQUIRE((g.length) == (1));
   REQUIRE((g.start) == (9));
 }
-TEST_CASE_METHOD(RestoredFixture_ui_components_contract_test_cpp,
+TEST_CASE_METHOD(ui_components_fixture,
                  "ui_components/unicode_and_ansi_cells_keep_column_boundaries",
                  "[ui_components] [unit]") {
   char text[256];
@@ -148,7 +149,7 @@ TEST_CASE_METHOD(RestoredFixture_ui_components_contract_test_cpp,
   REQUIRE(std::strcmp((text), ("   ")) == 0);
 }
 TEST_CASE_METHOD(
-    RestoredFixture_ui_components_contract_test_cpp,
+    ui_components_fixture,
     "ui_components/table_columns_align_and_flexible_width_absorbs_remainder",
     "[ui_components] [unit]") {
   const ui_table_column_t columns[] = {{"Name", 0, UI_ALIGN_LEFT},
@@ -160,7 +161,7 @@ TEST_CASE_METHOD(
   REQUIRE((line[0]) == ('>'));
   REQUIRE((strstr(line, "   42")) != nullptr);
 }
-TEST_CASE_METHOD(RestoredFixture_ui_components_contract_test_cpp,
+TEST_CASE_METHOD(ui_components_fixture,
                  "ui_components/unicode_line_editor_deletes_whole_codepoints",
                  "[ui_components] [unit]") {
   char text[64] = "a界b";
@@ -174,7 +175,7 @@ TEST_CASE_METHOD(RestoredFixture_ui_components_contract_test_cpp,
   REQUIRE(std::strcmp((text), ("aXb")) == 0);
 }
 TEST_CASE_METHOD(
-    RestoredFixture_ui_components_contract_test_cpp,
+    ui_components_fixture,
     "ui_components/buttons_navigate_wrap_and_disabled_actions_do_not_activate",
     "[ui_components] [unit]") {
   const ui_button_t b[] = {
@@ -190,7 +191,7 @@ TEST_CASE_METHOD(
   REQUIRE((ui_buttons_key(&s, b, 3, 'x')) == (-1));
   REQUIRE((ui_buttons_key(&s, b, 3, 'c')) == (2));
 }
-TEST_CASE_METHOD(RestoredFixture_ui_components_contract_test_cpp,
+TEST_CASE_METHOD(ui_components_fixture,
                  "ui_components/layout_never_returns_a_negative_body",
                  "[ui_components] [unit]") {
   ui_layout_t layout;
@@ -209,7 +210,7 @@ TEST_CASE_METHOD(RestoredFixture_ui_components_contract_test_cpp,
   REQUIRE(ui_layout_measure((terminal_size_t){.rows = INT_MAX, .cols = 80}, 0,
                             0, 0, &layout) == ERROR_INVALID_PARAM);
 }
-TEST_CASE_METHOD(RestoredFixture_ui_components_contract_test_cpp,
+TEST_CASE_METHOD(ui_components_fixture,
                  "ui_components/invalid_widget_arguments_set_context",
                  "[ui_components] [unit]") {
   char out[16];
@@ -230,7 +231,7 @@ TEST_CASE_METHOD(RestoredFixture_ui_components_contract_test_cpp,
   REQUIRE(HAS_ERRNO_CODE(ERROR_BUFFER_OVERFLOW));
 }
 TEST_CASE_METHOD(
-    RestoredFixture_ui_components_contract_test_cpp,
+    ui_components_fixture,
     "ui_components/help_measure_includes_settings_and_popup_chrome",
     "[ui_components] [unit]") {
   const ui_help_entry_t entries[] = {{"Ctrl-U / Left", "Older logs"},
@@ -249,7 +250,7 @@ TEST_CASE_METHOD(
   REQUIRE((size.rows) == (16));
 }
 
-TEST_CASE_METHOD(RestoredFixture_ui_components_contract_test_cpp,
+TEST_CASE_METHOD(ui_components_fixture,
                  "ui_components/help_keys_fit_small_plain_buffers",
                  "[ui_components] [unit]") {
   options_t options = *options_get();
@@ -265,7 +266,7 @@ TEST_CASE_METHOD(RestoredFixture_ui_components_contract_test_cpp,
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_ui_components_contract_test_cpp,
+    ui_components_fixture,
     "ui_components/"
     "input_insertion_preserves_utf8_and_rejects_overflow_without_mutation",
     "[ui_components] [unit]") {
@@ -288,7 +289,7 @@ TEST_CASE_METHOD(
   frame_buffer_destroy(frame);
 }
 
-TEST_CASE_METHOD(RestoredFixture_ui_components_contract_test_cpp,
+TEST_CASE_METHOD(ui_components_fixture,
                  "ui_components/table_ellipsis_follows_effective_utf8_setting",
                  "[ui_components] [unit]") {
   options_t options = *options_get();

@@ -65,15 +65,16 @@ static void teardown(void) {
   options_state_destroy();
   log_destroy();
 }
+
 namespace {
-struct RestoredFixture_media_source_audio_contract_test_cpp {
-  RestoredFixture_media_source_audio_contract_test_cpp() { setup(); }
-  ~RestoredFixture_media_source_audio_contract_test_cpp() { teardown(); }
+struct source_audio_contract_fixture {
+  source_audio_contract_fixture() { setup(); }
+  ~source_audio_contract_fixture() { teardown(); }
 };
 } // namespace
 
 TEST_CASE_METHOD(
-    RestoredFixture_media_source_audio_contract_test_cpp,
+    source_audio_contract_fixture,
     "source_audio_contract/"
     "local_path_url_probe_preserves_preexisting_errors_without_adding_one",
     "[source_audio_contract] [unit]") {
@@ -100,7 +101,7 @@ static void read_samples(float expected) {
   for (size_t i = 0; i < 128; ++i)
     REQUIRE((samples[i]) == Catch::Approx(expected));
 }
-TEST_CASE_METHOD(RestoredFixture_media_source_audio_contract_test_cpp,
+TEST_CASE_METHOD(source_audio_contract_fixture,
                  "source_audio_contract/"
                  "paused_audio_is_silent_and_does_not_advance_the_source",
                  "[source_audio_contract] [unit]") {
@@ -123,7 +124,7 @@ TEST_CASE_METHOD(RestoredFixture_media_source_audio_contract_test_cpp,
   REQUIRE(!(media_source_is_paused(source)));
 }
 TEST_CASE_METHOD(
-    RestoredFixture_media_source_audio_contract_test_cpp,
+    source_audio_contract_fixture,
     "source_audio_contract/"
     "seeking_clears_stale_playback_audio_and_rewind_recovers_first_samples",
     "[source_audio_contract] [unit]") {
@@ -143,7 +144,7 @@ TEST_CASE_METHOD(
   REQUIRE((media_source_seek(source, -1)) == (ERROR_INVALID_PARAM));
 }
 TEST_CASE_METHOD(
-    RestoredFixture_media_source_audio_contract_test_cpp,
+    source_audio_contract_fixture,
     "source_audio_contract/eof_and_looping_deliver_the_original_audio_again",
     "[source_audio_contract] [unit]") {
   size_t total = 0;
@@ -169,7 +170,7 @@ static bool cancel_open(void *context) {
   return true;
 }
 TEST_CASE_METHOD(
-    RestoredFixture_media_source_audio_contract_test_cpp,
+    source_audio_contract_fixture,
     "source_audio_contract/"
     "cancelled_and_invalid_source_creation_fail_without_disturbing_playback",
     "[source_audio_contract] [unit]") {
@@ -194,7 +195,7 @@ TEST_CASE_METHOD(
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_media_source_audio_contract_test_cpp,
+    source_audio_contract_fixture,
     "source_audio_contract/audio_visualizations_do_not_require_a_webcam",
     "[source_audio_contract] [unit]") {
   REQUIRE((options_set_bool("test_pattern", false)) == (ASCIICHAT_OK));
@@ -210,7 +211,7 @@ TEST_CASE_METHOD(
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_media_source_audio_contract_test_cpp,
+    source_audio_contract_fixture,
     "source_audio_contract/"
     "live_audio_visualizations_create_frames_without_opening_a_camera",
     "[source_audio_contract] [unit]") {

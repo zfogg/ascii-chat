@@ -81,15 +81,16 @@ static void operation(size_t id) {
   gotel_begin(host, &scope, id, NULL);
   gotel_end(&scope);
 }
+
 namespace {
-struct RestoredFixture_otel_otel_test_cpp {
-  RestoredFixture_otel_otel_test_cpp() { setup(); }
-  ~RestoredFixture_otel_otel_test_cpp() { cleanup(); }
+struct otel_fixture {
+  otel_fixture() { setup(); }
+  ~otel_fixture() { cleanup(); }
 };
 } // namespace
 
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
-                 "otel/all_signal_combinations", "[otel] [unit]") {
+TEST_CASE_METHOD(otel_fixture, "otel/all_signal_combinations",
+                 "[otel] [unit]") {
   for (unsigned mask = 0; mask <= GOTEL_ALL; ++mask) {
     gotel_options_t o = config();
     o.signals = mask;
@@ -106,8 +107,8 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
     host = NULL;
   }
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
-                 "otel/scope_end_is_idempotent", "[otel] [unit]") {
+TEST_CASE_METHOD(otel_fixture, "otel/scope_end_is_idempotent",
+                 "[otel] [unit]") {
   create(config());
   gotel_scope_t scope;
   gotel_begin(host, &scope, 0, NULL);
@@ -116,8 +117,8 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
   REQUIRE((stats().emitted) == (1));
   REQUIRE(!(gotel_current_context().valid));
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
-                 "otel/invalid_operation_preserves_context", "[otel] [unit]") {
+TEST_CASE_METHOD(otel_fixture, "otel/invalid_operation_preserves_context",
+                 "[otel] [unit]") {
   create(config());
   gotel_scope_t root, invalid;
   gotel_begin(host, &root, 0, NULL);
@@ -129,8 +130,7 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
                       (8)) == 0);
   gotel_end(&root);
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
-                 "otel/nested_context_restored_and_nearest_error",
+TEST_CASE_METHOD(otel_fixture, "otel/nested_context_restored_and_nearest_error",
                  "[otel] [unit]") {
   create(config());
   gotel_scope_t root, child;
@@ -148,8 +148,7 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
   gotel_end(&root);
   REQUIRE(!(gotel_current_context().valid));
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
-                 "otel/explicit_context_can_be_attached_by_value",
+TEST_CASE_METHOD(otel_fixture, "otel/explicit_context_can_be_attached_by_value",
                  "[otel] [unit]") {
   create(config());
   gotel_context_t parent = {.valid = true, .sampled = true, .realtime = true};
@@ -162,8 +161,8 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
   REQUIRE((memcmp(child.context.span_id, parent.span_id, 8)) != (0));
   gotel_end(&child);
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
-                 "otel/unsampled_parent_cannot_be_resampled", "[otel] [unit]") {
+TEST_CASE_METHOD(otel_fixture, "otel/unsampled_parent_cannot_be_resampled",
+                 "[otel] [unit]") {
   create(config());
   gotel_context_t parent = {.valid = true, .sampled = false, .realtime = true};
   gotel_scope_t child;
@@ -175,8 +174,7 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
   REQUIRE((stats().sent) == (0));
   REQUIRE((stats().sent_metrics) == (4));
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
-                 "otel/realtime_sampling_zero_retains_metrics",
+TEST_CASE_METHOD(otel_fixture, "otel/realtime_sampling_zero_retains_metrics",
                  "[otel] [unit]") {
   gotel_options_t o = config();
   o.realtime_sample_rate = 0;
@@ -187,8 +185,7 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
   REQUIRE((gotel_drain(host)) == (OTLP_OK));
   REQUIRE((stats().sent_metrics) == (4));
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
-                 "otel/root_rate_limit_resets_at_second_boundary",
+TEST_CASE_METHOD(otel_fixture, "otel/root_rate_limit_resets_at_second_boundary",
                  "[otel] [unit]") {
   create(config());
   operation(1);
@@ -199,7 +196,7 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
   operation(1);
   REQUIRE((stats().emitted) == (3));
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
+TEST_CASE_METHOD(otel_fixture,
                  "otel/sampled_descendants_do_not_consume_root_budget",
                  "[otel] [unit]") {
   create(config());
@@ -215,8 +212,7 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
   operation(1);
   REQUIRE((stats().emitted) == (12));
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
-                 "otel/metric_validation_and_unused_instruments",
+TEST_CASE_METHOD(otel_fixture, "otel/metric_validation_and_unused_instruments",
                  "[otel] [unit]") {
   create(config());
   REQUIRE((gotel_metric_record(host, 0, -1)) == (OTLP_ERR_INVALID_ARGUMENT));
@@ -228,8 +224,8 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
   REQUIRE((gotel_drain(host)) == (OTLP_OK));
   REQUIRE((stats().sent_metrics) == (1));
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
-                 "otel/zero_observations_are_exported", "[otel] [unit]") {
+TEST_CASE_METHOD(otel_fixture, "otel/zero_observations_are_exported",
+                 "[otel] [unit]") {
   create(config());
   REQUIRE((gotel_metric_record(host, 0, 0)) == (OTLP_OK));
   REQUIRE((gotel_metric_record(host, 1, 0)) == (OTLP_OK));
@@ -237,8 +233,8 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
   REQUIRE((gotel_drain(host)) == (OTLP_OK));
   REQUIRE((stats().sent_metrics) == (3));
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
-                 "otel/metric_interval_and_final_flush", "[otel] [unit]") {
+TEST_CASE_METHOD(otel_fixture, "otel/metric_interval_and_final_flush",
+                 "[otel] [unit]") {
   create(config());
   REQUIRE((gotel_metric_record(host, 0, 1)) == (OTLP_OK));
   REQUIRE((gotel_tick(host)) == (OTLP_OK));
@@ -250,8 +246,7 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
   REQUIRE((gotel_drain(host)) == (OTLP_OK));
   REQUIRE((stats().sent_metrics) == (3));
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
-                 "otel/retries_recover_without_losing_records",
+TEST_CASE_METHOD(otel_fixture, "otel/retries_recover_without_losing_records",
                  "[otel] [unit]") {
   create(config());
   const int responses[] = {503, 429, 200};
@@ -263,7 +258,7 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
   REQUIRE((gotel_test_events_snapshot(events).retries) == (2));
   REQUIRE((stats().dropped_err) == (0));
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
+TEST_CASE_METHOD(otel_fixture,
                  "otel/permanent_http_failure_drops_without_retry",
                  "[otel] [unit]") {
   gotel_options_t o = config();
@@ -278,8 +273,8 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
   REQUIRE((gotel_test_events_snapshot(events).retries) == (0));
   REQUIRE((gotel_test_events_snapshot(events).dropped) == (1));
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
-                 "otel/bounded_queue_reports_loss", "[otel] [unit]") {
+TEST_CASE_METHOD(otel_fixture, "otel/bounded_queue_reports_loss",
+                 "[otel] [unit]") {
   gotel_options_t o = config();
   o.signals = GOTEL_TRACES;
   o.exporter.queue_capacity = 2;
@@ -293,8 +288,8 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
   REQUIRE((gotel_drain(host)) == (OTLP_OK));
   REQUIRE((stats().sent) == (s.emitted));
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
-                 "otel/invalid_catalogs_are_rejected", "[otel] [unit]") {
+TEST_CASE_METHOD(otel_fixture, "otel/invalid_catalogs_are_rejected",
+                 "[otel] [unit]") {
   gotel_options_t o = config();
   gotel_metric_t duplicate[] = {metrics[0], metrics[0]};
   o.metrics = duplicate;
@@ -310,8 +305,7 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
   o.realtime_sample_rate = NAN;
   REQUIRE((gotel_test_create(&o, &host)) == (OTLP_ERR_INVALID_ARGUMENT));
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
-                 "otel/signal_parser_rejects_ambiguous_lists",
+TEST_CASE_METHOD(otel_fixture, "otel/signal_parser_rejects_ambiguous_lists",
                  "[otel] [unit]") {
   unsigned mask = 0;
   REQUIRE((gotel_parse_signals("traces,logs,metrics", &mask)) == (OTLP_OK));
@@ -321,7 +315,7 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
   for (size_t i = 0; i < sizeof(bad) / sizeof(*bad); ++i)
     REQUIRE((gotel_parse_signals(bad[i], &mask)) != (OTLP_OK));
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
+TEST_CASE_METHOD(otel_fixture,
                  "otel/http_names_redact_secrets_and_bound_output",
                  "[otel] [unit]") {
   char name[256];
@@ -334,8 +328,8 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
                            "https://host/a")) == (OTLP_ERR_OVERFLOW));
   REQUIRE((name[0]) == (0));
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
-                 "otel/sqlite_lifecycle_unknown_and_detach", "[otel] [unit]") {
+TEST_CASE_METHOD(otel_fixture, "otel/sqlite_lifecycle_unknown_and_detach",
+                 "[otel] [unit]") {
   create(config());
   sqlite3 *db = NULL;
   REQUIRE((sqlite3_open(":memory:", &db)) == (SQLITE_OK));
@@ -362,8 +356,7 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
   REQUIRE((gotel_drain(host)) == (OTLP_OK));
   REQUIRE((stats().sent_metrics) == (3));
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
-                 "otel/sqlite_prepare_wrapper_preserves_success",
+TEST_CASE_METHOD(otel_fixture, "otel/sqlite_prepare_wrapper_preserves_success",
                  "[otel] [unit]") {
   sqlite3 *db = NULL;
   REQUIRE((sqlite3_open(":memory:", &db)) == (SQLITE_OK));
@@ -376,7 +369,7 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
   REQUIRE((sqlite3_finalize(statement)) == (SQLITE_OK));
   REQUIRE((sqlite3_close(db)) == (SQLITE_OK));
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
+TEST_CASE_METHOD(otel_fixture,
                  "otel/sqlite_prepare_wrapper_preserves_rejection",
                  "[otel] [unit]") {
   sqlite3 *db = NULL;
@@ -389,7 +382,7 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
   REQUIRE((sqlite3_close(db)) == (SQLITE_OK));
 }
 TEST_CASE_METHOD(
-    RestoredFixture_otel_otel_test_cpp,
+    otel_fixture,
     "otel/sqlite_close_frees_attachment_and_duplicate_sql_rejected",
     "[otel] [unit]") {
   create(config());
@@ -404,7 +397,7 @@ TEST_CASE_METHOD(
           (OTLP_OK));
   REQUIRE((sqlite3_close(db)) == (SQLITE_OK));
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
+TEST_CASE_METHOD(otel_fixture,
                  "otel/sqlite_unsampled_parent_keeps_duration_metrics",
                  "[otel] [unit]") {
   create(config());
@@ -423,8 +416,8 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
   REQUIRE((stats().sent) == (0));
   REQUIRE((stats().sent_metrics) == (5));
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
-                 "otel/disabled_ascii_adapter_is_safe", "[otel] [unit]") {
+TEST_CASE_METHOD(otel_fixture, "otel/disabled_ascii_adapter_is_safe",
+                 "[otel] [unit]") {
   ascii_otel_scope_t scope = {0};
   ascii_otel_scope_begin(&scope, ASCII_OTEL_PIPELINE_CAPTURE);
   REQUIRE(!(scope.retained));
@@ -447,12 +440,12 @@ static void adapter_start(const char *signals) {
   char *args[] = {"fixture"};
   REQUIRE((ascii_otel_init("mirror", 1, args)) == (ASCIICHAT_OK));
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
-                 "otel/ascii_none_does_not_start_worker", "[otel] [unit]") {
+TEST_CASE_METHOD(otel_fixture, "otel/ascii_none_does_not_start_worker",
+                 "[otel] [unit]") {
   adapter_start("none");
   REQUIRE(!(ascii_otel_enabled()));
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
+TEST_CASE_METHOD(otel_fixture,
                  "otel/test_mode_cannot_start_adapter_with_explicit_collector",
                  "[otel] [unit]") {
   adapter_start("traces,logs,metrics");
@@ -464,7 +457,7 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
   ascii_otel_scope_end(&scope);
 }
 
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
+TEST_CASE_METHOD(otel_fixture,
                  "otel/bounded_children_keep_unsampled_parent_decision",
                  "[otel] [unit]") {
   adapter_start("traces");
@@ -479,8 +472,7 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
   ascii_otel_scope_end(&child);
   ascii_otel_scope_end(&operation_scope);
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
-                 "otel/ascii_http_in_test_mode_is_a_safe_noop",
+TEST_CASE_METHOD(otel_fixture, "otel/ascii_http_in_test_mode_is_a_safe_noop",
                  "[otel] [unit]") {
   adapter_start("traces,metrics");
   ascii_otel_scope_t scope = {0};
@@ -496,7 +488,7 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
   REQUIRE(!(ascii_otel_enabled()));
 }
 
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
+TEST_CASE_METHOD(otel_fixture,
                  "otel/stats_share_canonical_metrics_without_mirror_series",
                  "[otel] [unit]") {
   static const char *names[] = {
@@ -543,7 +535,7 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
           (ASCII_OTEL_METRIC_COUNT));
 }
 
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
+TEST_CASE_METHOD(otel_fixture,
                  "otel/complete_application_catalog_exports_without_loss",
                  "[otel] [unit]") {
   gotel_options_t o = config();
@@ -566,7 +558,7 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
            s.dropped_metrics_err) == (0));
 }
 
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
+TEST_CASE_METHOD(otel_fixture,
                  "otel/exhausted_retry_budget_reports_permanent_loss",
                  "[otel] [unit]") {
   gotel_options_t o = config();
@@ -583,8 +575,8 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
   REQUIRE((s.http_5xx) == (2));
   REQUIRE((gotel_test_events_snapshot(events).retries) == (1));
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
-                 "otel/null_inputs_are_rejected_or_noops", "[otel] [unit]") {
+TEST_CASE_METHOD(otel_fixture, "otel/null_inputs_are_rejected_or_noops",
+                 "[otel] [unit]") {
   REQUIRE((gotel_tick(NULL)) == (OTLP_ERR_NULL));
   REQUIRE((gotel_drain(NULL)) == (OTLP_ERR_NULL));
   REQUIRE((gotel_stats(NULL, NULL)) == (OTLP_ERR_NULL));
@@ -597,8 +589,8 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
   REQUIRE((host) == nullptr);
   REQUIRE((gotel_test_create(NULL, NULL)) == (OTLP_ERR_NULL));
 }
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
-                 "otel/http_error_status_marks_scope_failed", "[otel] [unit]") {
+TEST_CASE_METHOD(otel_fixture, "otel/http_error_status_marks_scope_failed",
+                 "[otel] [unit]") {
   create(config());
   gotel_scope_t scope;
   gotel_begin(host, &scope, 0, NULL);
@@ -610,7 +602,7 @@ TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_otel_otel_test_cpp,
+    otel_fixture,
     "otel/"
     "classifies_actionable_failures_without_cancellation_or_incomplete_reads",
     "[otel] [unit]") {
@@ -638,7 +630,7 @@ TEST_CASE_METHOD(
           (ASCII_OTEL_OPERATION_COUNT));
 }
 TEST_CASE_METHOD(
-    RestoredFixture_otel_otel_test_cpp,
+    otel_fixture,
     "otel/pipeline_stall_requires_recent_capture_and_an_expected_stage",
     "[otel] [unit]") {
   const uint64_t now = UINT64_C(20000000000), capture = UINT64_C(19500000000),
@@ -652,7 +644,7 @@ TEST_CASE_METHOD(
   REQUIRE((ascii_otel_pipeline_age(now, capture, now, true)) == (0));
 }
 
-TEST_CASE_METHOD(RestoredFixture_otel_otel_test_cpp,
+TEST_CASE_METHOD(otel_fixture,
                  "otel/mcp_render_context_survives_request_completion",
                  "[otel] [unit]") {
   gotel_options_t o = config();

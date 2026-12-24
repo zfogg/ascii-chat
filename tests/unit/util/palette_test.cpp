@@ -59,9 +59,9 @@ typedef struct {
   char palette_chars[64]; // Use fixed-size array
   char description[64];   // Use fixed-size array
   bool expected_utf8;
-} utf8_test_case_t;
+} palette_utf8_test_case_t;
 
-static utf8_test_case_t utf8_test_cases[] = {
+static palette_utf8_test_case_t utf8_test_cases[] = {
     {PALETTE_CHARS_STANDARD, "Standard ASCII palette", false},
     {PALETTE_CHARS_MINIMAL, "Minimal ASCII palette", false},
     {PALETTE_CHARS_BLOCKS, "Blocks UTF-8 palette", true},

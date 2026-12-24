@@ -4,11 +4,15 @@
 #include <catch2/catch_test_macros.hpp>
 
 static void setup(void) { REQUIRE((webrtc_init()) == (ASCIICHAT_OK)); }
-struct WebrtcConfigFixture {
-  WebrtcConfigFixture() { setup(); }
-  ~WebrtcConfigFixture() { webrtc_destroy(); }
+
+namespace {
+struct webrtc_config_fixture {
+  webrtc_config_fixture() { setup(); }
+  ~webrtc_config_fixture() { webrtc_destroy(); }
 };
-TEST_CASE_METHOD(WebrtcConfigFixture, "webrtc_config/relay_requires_turn",
+} // namespace
+
+TEST_CASE_METHOD(webrtc_config_fixture, "webrtc_config/relay_requires_turn",
                  "[webrtc_config] [unit]") {
   webrtc_config_t config = {.relay_only = true};
   webrtc_peer_connection_t *pc = NULL;
@@ -17,7 +21,7 @@ TEST_CASE_METHOD(WebrtcConfigFixture, "webrtc_config/relay_requires_turn",
   REQUIRE((pc) == nullptr);
 }
 
-TEST_CASE_METHOD(WebrtcConfigFixture,
+TEST_CASE_METHOD(webrtc_config_fixture,
                  "webrtc_config/turn_requires_complete_credentials",
                  "[webrtc_config] [unit]") {
   turn_server_t turn = {.url = "turn:127.0.0.1:3478", .username = "test"};
@@ -28,7 +32,7 @@ TEST_CASE_METHOD(WebrtcConfigFixture,
   REQUIRE((pc) == nullptr);
 }
 
-TEST_CASE_METHOD(WebrtcConfigFixture,
+TEST_CASE_METHOD(webrtc_config_fixture,
                  "webrtc_config/rejects_invalid_turn_scheme",
                  "[webrtc_config] [unit]") {
   turn_server_t turn = {.url = "https://127.0.0.1:3478",
@@ -42,7 +46,7 @@ TEST_CASE_METHOD(WebrtcConfigFixture,
 }
 
 TEST_CASE_METHOD(
-    WebrtcConfigFixture,
+    webrtc_config_fixture,
     "webrtc_config/accepts_full_discovery_credentials_with_reserved_characters",
     "[webrtc_config] [unit]") {
   turn_server_t turn = {.url = "turn:127.0.0.1:3478?transport=tcp"};

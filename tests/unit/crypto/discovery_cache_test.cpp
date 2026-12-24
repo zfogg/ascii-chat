@@ -44,13 +44,13 @@ static void prepare_parent(const char *server, char *path) {
 }
 
 namespace {
-struct RestoredFixture_crypto_discovery_cache_test_cpp {
-  RestoredFixture_crypto_discovery_cache_test_cpp() { setup(); }
-  ~RestoredFixture_crypto_discovery_cache_test_cpp() { teardown(); }
+struct discovery_cache_fixture {
+  discovery_cache_fixture() { setup(); }
+  ~discovery_cache_fixture() { teardown(); }
 };
 } // namespace
 
-TEST_CASE_METHOD(RestoredFixture_crypto_discovery_cache_test_cpp,
+TEST_CASE_METHOD(discovery_cache_fixture,
                  "discovery_cache/saved_key_is_standard_openssh_and_roundtrips",
                  "[discovery_cache] [unit]") {
   uint8_t key[32], loaded[32];
@@ -88,7 +88,7 @@ TEST_CASE_METHOD(RestoredFixture_crypto_discovery_cache_test_cpp,
   REQUIRE((discovery_keys_clear_cache("cache.example")) == (ASCIICHAT_OK));
 }
 
-TEST_CASE_METHOD(RestoredFixture_crypto_discovery_cache_test_cpp,
+TEST_CASE_METHOD(discovery_cache_fixture,
                  "discovery_cache/first_use_creates_all_cache_directories",
                  "[discovery_cache] [unit]") {
   uint8_t key[32] = {1}, loaded[32];
@@ -99,7 +99,7 @@ TEST_CASE_METHOD(RestoredFixture_crypto_discovery_cache_test_cpp,
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_crypto_discovery_cache_test_cpp,
+    discovery_cache_fixture,
     "discovery_cache/"
     "explicit_key_rotation_requires_acceptance_and_preserves_rejected_key",
     "[discovery_cache] [unit]") {
@@ -143,7 +143,7 @@ TEST_CASE_METHOD(
   platform_unsetenv("ASCII_CHAT_QUESTION_PROMPT_RESPONSE");
 }
 
-TEST_CASE_METHOD(RestoredFixture_crypto_discovery_cache_test_cpp,
+TEST_CASE_METHOD(discovery_cache_fixture,
                  "discovery_cache/"
                  "rejects_missing_and_malformed_keys_without_publishing_output",
                  "[discovery_cache] [unit]") {
@@ -168,8 +168,7 @@ TEST_CASE_METHOD(RestoredFixture_crypto_discovery_cache_test_cpp,
     REQUIRE((loaded[i]) == (0xa5));
 }
 
-TEST_CASE_METHOD(RestoredFixture_crypto_discovery_cache_test_cpp,
-                 "discovery_cache/invalid_parameters",
+TEST_CASE_METHOD(discovery_cache_fixture, "discovery_cache/invalid_parameters",
                  "[discovery_cache] [unit]") {
   uint8_t key[32] = {0};
   char path[128];

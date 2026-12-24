@@ -95,6 +95,8 @@ function(check_version name expected)
 endfunction()
 
 run("${GIT_EXECUTABLE}" init)
+run("${GIT_EXECUTABLE}" config user.name "Version Test")
+run("${GIT_EXECUTABLE}" config user.email "version@example.invalid")
 run("${GIT_EXECUTABLE}" add --force .raplace/config.toml
     deps/raplace/cmake/Raplace.cmake)
 run("${GIT_EXECUTABLE}" add CMakeLists.txt probe.c cmake/install)

@@ -742,7 +742,7 @@ if(LIBWEBSOCKETS_BUILD_TARGET)
   add_dependencies(ascii-chat-discovery ${LIBWEBSOCKETS_BUILD_TARGET})
 endif()
 if(USE_MUSL)
-  add_dependencies(ascii-chat-runtime asciichat-libexecinfo-musl)
+  add_dependencies(ascii-chat-runtime asciichat-libexecinfo-build)
 endif()
 
 # yyjson - Fast JSON library for structured logging and JSON parsing
@@ -1622,10 +1622,17 @@ add_custom_target(
 
 # Make the imported library depend on the build target
 add_dependencies(ascii-chat-static-lib build-ascii-chat-static-lib)
+if(TARGET asciichat-bcrypt-cached)
+  target_link_libraries(ascii-chat-static-lib INTERFACE asciichat-bcrypt-cached)
+endif()
+if(TARGET asciichat-tomlc17-cached)
+  target_link_libraries(ascii-chat-static-lib INTERFACE asciichat-tomlc17)
+endif()
 
 # Create an INTERFACE library for dependency propagation
 # (IMPORTED libraries can't have INTERFACE_LINK_LIBRARIES in older CMake)
 add_library(ascii-chat-static INTERFACE)
+# Object-based test runners consume this list without the combined archive.
 if(TARGET asciichat-bcrypt-cached)
   target_link_libraries(ascii-chat-static INTERFACE asciichat-bcrypt-cached)
 endif()

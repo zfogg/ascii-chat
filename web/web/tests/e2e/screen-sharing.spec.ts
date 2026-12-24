@@ -39,7 +39,12 @@ test("rebuilt client executes full C initialization with matching versioned asse
     );
     if (match) {
       assets.push(
-        response.body().then((body) => ({
+        response.body().catch(async (error) => {
+          if (!String(error).includes("evicted from inspector cache")) throw error;
+          const asset = await page.request.get(response.url());
+          expect(asset.ok()).toBe(true);
+          return asset.body();
+        }).then((body) => ({
           url: response.url(),
           version: match[1]!,
           file: match[2]!,

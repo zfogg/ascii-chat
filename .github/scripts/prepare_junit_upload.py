@@ -52,6 +52,11 @@ def consolidate_junit_reports(directory: Path, destination: Path) -> int:
     return count
 
 
+def merge_reports(directory: Path) -> Path | None:
+    output = directory.parent / "codecov-junit.xml"
+    return output if consolidate_junit_reports(directory, output) else None
+
+
 if __name__ == "__main__":
     source, output = Path(sys.argv[1]), Path(sys.argv[2])
     if consolidate_junit_reports(source, output):

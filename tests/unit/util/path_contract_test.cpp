@@ -43,16 +43,17 @@ static void teardown(void) {
   CLEAR_ERRNO_ALL();
   log_destroy();
 }
-#ifndef NDEBUG
+
 namespace {
-struct RestoredFixture_util_path_contract_test_cpp {
-  RestoredFixture_util_path_contract_test_cpp() { setup(); }
-  ~RestoredFixture_util_path_contract_test_cpp() { teardown(); }
+struct path_contract_fixture {
+  path_contract_fixture() { setup(); }
+  ~path_contract_fixture() { teardown(); }
 };
 } // namespace
 
+#ifndef NDEBUG
 TEST_CASE_METHOD(
-    RestoredFixture_util_path_contract_test_cpp,
+    path_contract_fixture,
     "path_contract/"
     "debug_default_log_directory_is_allowed_from_another_working_directory",
     "[path_contract] [unit]") {
@@ -73,7 +74,7 @@ TEST_CASE_METHOD(
 #endif
 
 TEST_CASE_METHOD(
-    RestoredFixture_util_path_contract_test_cpp,
+    path_contract_fixture,
     "path_contract/"
     "xdg_paths_override_home_and_empty_environment_falls_back_without_"
     "allocating_garbage",
@@ -113,7 +114,7 @@ TEST_CASE_METHOD(
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_util_path_contract_test_cpp,
+    path_contract_fixture,
     "path_contract/"
     "role_specific_rejections_clear_output_for_invalid_protected_and_"
     "outside_paths",
@@ -145,7 +146,7 @@ TEST_CASE_METHOD(
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_util_path_contract_test_cpp,
+    path_contract_fixture,
     "path_contract/"
     "existing_colored_application_log_is_accepted_without_changing_its_bytes",
     "[path_contract] [unit]") {
@@ -173,7 +174,7 @@ TEST_CASE_METHOD(
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_util_path_contract_test_cpp,
+    path_contract_fixture,
     "path_contract/"
     "log_directory_uses_the_platform_temp_directory_in_release_and_"
     "source_root_in_debug",
@@ -192,7 +193,7 @@ TEST_CASE_METHOD(
   SAFE_FREE(logs);
 }
 TEST_CASE_METHOD(
-    RestoredFixture_util_path_contract_test_cpp,
+    path_contract_fixture,
     "path_contract/"
     "root_containment_and_component_boundaries_do_not_confuse_sibling_paths",
     "[path_contract] [unit]") {

@@ -82,15 +82,16 @@ static void await_color(uint64_t previous_epoch, rgb_pixel_t color) {
   }
   FAIL("Media replacement never committed a frame");
 }
+
 namespace {
-struct RestoredFixture_session_test_capture_playlists_cpp {
-  RestoredFixture_session_test_capture_playlists_cpp() { setup(); }
-  ~RestoredFixture_session_test_capture_playlists_cpp() { teardown(); }
+struct session_capture_playlists_fixture {
+  session_capture_playlists_fixture() { setup(); }
+  ~session_capture_playlists_fixture() { teardown(); }
 };
 } // namespace
 
 TEST_CASE_METHOD(
-    RestoredFixture_session_test_capture_playlists_cpp,
+    session_capture_playlists_fixture,
     "session_capture_playlists/"
     "replacement_commits_a_new_source_once_and_rejects_concurrent_loads",
     "[session_capture_playlists] [unit]") {
@@ -105,7 +106,7 @@ TEST_CASE_METHOD(
   REQUIRE(session_capture_media_active(capture));
 }
 TEST_CASE_METHOD(
-    RestoredFixture_session_test_capture_playlists_cpp,
+    session_capture_playlists_fixture,
     "session_capture_playlists/"
     "cancellation_retains_the_old_source_even_if_the_worker_has_already_"
     "opened_the_file",
@@ -130,7 +131,7 @@ TEST_CASE_METHOD(
   await_color(epoch, (rgb_pixel_t){0, 0, 255});
 }
 TEST_CASE_METHOD(
-    RestoredFixture_session_test_capture_playlists_cpp,
+    session_capture_playlists_fixture,
     "session_capture_playlists/"
     "quoted_playlist_supports_forward_and_backward_manual_selection",
     "[session_capture_playlists] [unit]") {
@@ -148,7 +149,7 @@ TEST_CASE_METHOD(
   REQUIRE(!(session_capture_at_end(capture)));
 }
 TEST_CASE_METHOD(
-    RestoredFixture_session_test_capture_playlists_cpp,
+    session_capture_playlists_fixture,
     "session_capture_playlists/"
     "invalid_playlist_and_missing_media_leave_the_current_source_usable",
     "[session_capture_playlists] [unit]") {

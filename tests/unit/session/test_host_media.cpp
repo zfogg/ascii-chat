@@ -88,15 +88,16 @@ static void tick(void) {
   time_sleep_ns(20 * NS_PER_MS_INT);
   REQUIRE((session_host_render_video(host)) == (ASCIICHAT_OK));
 }
+
 namespace {
-struct RestoredFixture_session_test_host_media_cpp {
-  RestoredFixture_session_test_host_media_cpp() { setup(); }
-  ~RestoredFixture_session_test_host_media_cpp() { teardown(); }
+struct session_host_media_fixture {
+  session_host_media_fixture() { setup(); }
+  ~session_host_media_fixture() { teardown(); }
 };
 } // namespace
 
 TEST_CASE_METHOD(
-    RestoredFixture_session_test_host_media_cpp,
+    session_host_media_fixture,
     "session_host_media/"
     "memory_admission_reuses_capacity_and_callbacks_can_query_the_host",
     "[session_host_media] [unit]") {
@@ -128,7 +129,7 @@ TEST_CASE_METHOD(
   REQUIRE((joins) == (4));
 }
 TEST_CASE_METHOD(
-    RestoredFixture_session_test_host_media_cpp,
+    session_host_media_fixture,
     "session_host_media/"
     "injected_image_is_owned_and_backend_rejection_preserves_the_last_frame",
     "[session_host_media] [unit]") {
@@ -153,7 +154,7 @@ TEST_CASE_METHOD(
   REQUIRE((strstr(rendered, ";2;20;90;180m")) != nullptr);
 }
 TEST_CASE_METHOD(
-    RestoredFixture_session_test_host_media_cpp,
+    session_host_media_fixture,
     "session_host_media/"
     "rgb_bgr_rgba_and_bgra_packets_render_the_same_colors_and_bad_frames_"
     "do_not_replace_them",
@@ -202,7 +203,7 @@ TEST_CASE_METHOD(
   REQUIRE((!(info.video_active || info.audio_active)));
 }
 TEST_CASE_METHOD(
-    RestoredFixture_session_test_host_media_cpp,
+    session_host_media_fixture,
     "session_host_media/"
     "mixed_memory_audio_is_encoded_and_delivered_to_a_network_participant",
     "[session_host_media] [unit]") {

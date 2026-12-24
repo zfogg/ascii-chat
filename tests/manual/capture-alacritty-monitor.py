@@ -79,13 +79,13 @@ def parse_args() -> argparse.Namespace:
 if __name__ == "__main__":
     ARGS = parse_args()
 
-import pymonctl as pm
-import mss
-import win32con
+import pymonctl as pm  # ty: ignore[import-not-found]  # Optional Windows capture dependency.
+import mss  # ty: ignore[import-not-found]  # Optional Windows capture dependency.
+import win32con  # ty: ignore[import-not-found]  # Optional Windows capture dependency.
 import win32api  # ty: ignore[import-not-found]  # Windows extension from pywin32.
 import win32gui  # ty: ignore[import-not-found]  # Windows extension from pywin32.
 import win32process  # ty: ignore[import-not-found]  # Windows extension from pywin32.
-import pywintypes
+import pywintypes  # ty: ignore[import-not-found]  # Optional Windows capture dependency.
 from PIL import Image, ImageChops, ImageStat
 from ascii_chat_tests.terminal_cadence import (
     cadence_metrics,

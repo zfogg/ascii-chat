@@ -695,9 +695,13 @@ Use a protected UTF-8 password file with
 .B --database-password-file
 or set
 .B ASCII_CHAT_DATABASE_PASSWORD_FILE
-to its path. A trailing LF or CRLF is allowed. Literal passwords supplied with
+to its path. A trailing LF or CRLF is allowed. Alternatively set
+.B ASCII_CHAT_DATABASE_PASSWORD
+to the password; environment variables can be exposed to other processes or
+diagnostics, so a protected file is preferred. Literal passwords supplied with
 .B --database-password
-may appear in process listings or shell history.
+may appear in process listings or shell history. Interactive use warns you to
+delete the command from your shell history file. Supply only one password source.
 .PP
 Use 12 to 256 Unicode code points from at least three classes: uppercase
 letters, lowercase letters, decimal digits, and punctuation or symbols.

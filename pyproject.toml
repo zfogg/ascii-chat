@@ -83,6 +83,7 @@ ignore = ["E402", "E701", "E702"]
 [tool.ty.environment]
 python-platform = "all"
 extra-paths = [
+  "tests/python",
   "deps/ascii-chat-deps/gotel/c/testing/python",
   "deps/ascii-chat-deps/gotel/python/src",
 ]

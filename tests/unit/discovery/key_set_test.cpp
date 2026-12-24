@@ -70,14 +70,14 @@ static void expect_join(acip_session_join_t *req, bool success) {
 }
 
 namespace {
-struct RestoredFixture_discovery_key_set_test_cpp {
-  RestoredFixture_discovery_key_set_test_cpp() { setup(); }
-  ~RestoredFixture_discovery_key_set_test_cpp() { teardown(); }
+struct discovery_key_set_fixture {
+  discovery_key_set_fixture() { setup(); }
+  ~discovery_key_set_fixture() { teardown(); }
 };
 } // namespace
 
 TEST_CASE_METHOD(
-    RestoredFixture_discovery_key_set_test_cpp,
+    discovery_key_set_fixture,
     "discovery_key_set/ordered_proofs_and_any_active_member_can_join",
     "[discovery_key_set] [unit]") {
   acds_create_key_set_t set = {0};
@@ -122,7 +122,7 @@ TEST_CASE_METHOD(
   session_entry_destroy(entry);
 }
 
-TEST_CASE_METHOD(RestoredFixture_discovery_key_set_test_cpp,
+TEST_CASE_METHOD(discovery_key_set_fixture,
                  "discovery_key_set/malformed_sequences_clear_partial_state",
                  "[discovery_key_set] [unit]") {
   for (int scenario = 0; scenario < 9; ++scenario) {
@@ -177,7 +177,7 @@ TEST_CASE_METHOD(RestoredFixture_discovery_key_set_test_cpp,
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_discovery_key_set_test_cpp,
+    discovery_key_set_fixture,
     "discovery_key_set/single_key_policy_and_required_identity_are_preserved",
     "[discovery_key_set] [unit]") {
   for (uint8_t total = 0; total <= 1; ++total) {
@@ -205,7 +205,7 @@ TEST_CASE_METHOD(
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_discovery_key_set_test_cpp,
+    discovery_key_set_fixture,
     "discovery_key_set/"
     "invalid_key_sets_and_storage_failures_leave_no_partial_session",
     "[discovery_key_set] [unit]") {
@@ -238,7 +238,7 @@ TEST_CASE_METHOD(
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_discovery_key_set_test_cpp,
+    discovery_key_set_fixture,
     "discovery_key_set/"
     "migration_retains_old_sessions_keys_revocations_and_admission_on_reopen",
     "[discovery_key_set] [unit]") {
@@ -314,7 +314,7 @@ TEST_CASE_METHOD(
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_discovery_key_set_test_cpp,
+    discovery_key_set_fixture,
     "discovery_key_set/malformed_join_names_are_rejected_before_authentication",
     "[discovery_key_set] [unit]") {
   acip_session_join_t req = {0};
@@ -328,7 +328,7 @@ TEST_CASE_METHOD(
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_discovery_key_set_test_cpp,
+    discovery_key_set_fixture,
     "discovery_key_set/"
     "restricted_sessions_still_require_passwords_and_typed_storage",
     "[discovery_key_set] [unit]") {
@@ -385,7 +385,7 @@ static void count_create_callback(const acip_session_create_t *req,
   ++*(size_t *)ctx;
 }
 TEST_CASE_METHOD(
-    RestoredFixture_discovery_key_set_test_cpp,
+    discovery_key_set_fixture,
     "discovery_key_set/malformed_wire_fields_never_reach_create_callback",
     "[discovery_key_set] [unit]") {
   size_t callbacks_called = 0;
@@ -414,7 +414,7 @@ TEST_CASE_METHOD(
   REQUIRE((callbacks_called) == (1));
 }
 
-TEST_CASE_METHOD(RestoredFixture_discovery_key_set_test_cpp,
+TEST_CASE_METHOD(discovery_key_set_fixture,
                  "discovery_key_set/"
                  "host_only_legacy_database_is_backfilled_and_new_restrictions_"
                  "survive_reopen",
@@ -453,7 +453,7 @@ TEST_CASE_METHOD(RestoredFixture_discovery_key_set_test_cpp,
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_discovery_key_set_test_cpp,
+    discovery_key_set_fixture,
     "discovery_key_set/"
     "fresh_databases_do_not_create_superseded_key_tables_or_indexes",
     "[discovery_key_set] [unit]") {
@@ -470,7 +470,7 @@ TEST_CASE_METHOD(
 }
 
 TEST_CASE_METHOD(
-    RestoredFixture_discovery_key_set_test_cpp,
+    discovery_key_set_fixture,
     "discovery_key_set/maximum_create_sequence_round_trips_storage",
     "[discovery_key_set] [unit]") {
   acds_create_key_set_t set = {0};
