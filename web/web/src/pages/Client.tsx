@@ -543,7 +543,7 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
       ? "CUSTOM"
       : "TRANSPORT ONLY";
     return [
-      serverUrl,
+      discoveryMode ? signalingUrl : serverUrl,
       failed ? `LOST / ${transport}` : transport,
       encryption,
       connectionState === ConnectionState.CONNECTED
@@ -567,6 +567,7 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
     error,
     recoveringConnection,
     serverUrl,
+    signalingUrl,
     status,
   ]);
 
