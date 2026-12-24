@@ -1130,6 +1130,51 @@ target_link_libraries(app PRIVATE asciichat-rnnoise)
             assert "CMakeFiles/rnnoise.dir" not in result.stdout
 
 
+@pytest.mark.skipif(
+    platform.system() != "Linux"
+    or not shutil.which("clang")
+    or not any(
+        Path(root, "libc.a").exists()
+        for root in ("/usr/lib/musl/lib", f"/usr/lib/{platform.machine()}-linux-musl")
+    ),
+    reason="requires Linux, Clang and a musl SDK",
+)
+def test_utf8proc_musl_child_receives_cache_directories(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+    cache = tmp_path / "cache"
+    (source / "CMakeLists.txt").write_text(
+        f"""cmake_minimum_required(VERSION 3.30)
+project(musl_utf8proc C)
+include("{ROOT.as_posix()}/cmake/utils/CachedUtf8proc.cmake")
+"""
+    )
+    build = tmp_path / "parent"
+    subprocess.run(
+        [
+            "cmake",
+            "-S",
+            str(source),
+            "-B",
+            str(build),
+            "-G",
+            "Ninja",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_C_COMPILER=clang",
+            f"-DCMAKE_TOOLCHAIN_FILE={ROOT.as_posix()}/cmake/toolchains/Musl.cmake",
+            f"-DDEPENDENCY_CACHE_ROOT={cache}",
+            f"-DDEPENDENCY_CACHE_SRC_DIR={cache}/sources",
+            f"-DDEPENDENCY_CACHE_BUILD_DIR={cache}/builds",
+        ],
+        check=True,
+    )
+    subprocess.run(
+        ["cmake", "--build", str(build), "--target", "asciichat-utf8proc-build"],
+        check=True,
+    )
+    assert list((cache / "builds/utf8proc").glob("*/build/lib/libutf8proc.a"))
+
+
 @pytest.mark.skipif(os.name != "nt", reason="Native Windows utf8proc provider")
 def test_utf8proc_reuses_build_across_parent_directories(tmp_path):
     source = tmp_path / "source"
@@ -1298,7 +1343,10 @@ endif()
             assert "ninja: no work to do." in result.stdout
             assert "CMakeFiles/ctoon.dir" not in result.stdout
         app = build / ("app.exe" if os.name == "nt" else "app")
-        subprocess.run([str(app)], check=True)
+        # Use the fixture's RUNPATH, not the parent CLI's cached libctoon.
+        env = os.environ.copy()
+        env.pop("LD_LIBRARY_PATH", None)
+        subprocess.run([str(app)], check=True, env=env)
 
 
 def test_icu_data_reuses_build_and_tracks_source_changes(tmp_path):

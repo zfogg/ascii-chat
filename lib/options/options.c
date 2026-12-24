@@ -1190,10 +1190,10 @@ static asciichat_error_t validate_early_color_mode(int argc, char **argv) {
       if (!parse_color_mode(value, &parsed, &error_msg)) {
         asciichat_error_t result = SET_ERRNO(
             ERROR_USAGE, "%s", error_msg ? error_msg : "Invalid color mode");
-        SAFE_FREE(error_msg);
+        free(error_msg);
         return result;
       }
-      SAFE_FREE(error_msg);
+      free(error_msg);
     }
   }
   return ASCIICHAT_OK;
@@ -1323,7 +1323,7 @@ static asciichat_error_t parse_binary_options(options_t *opts, int argc,
         } else {
           if (error_msg) {
             log_error("%s", error_msg);
-            SAFE_FREE(error_msg);
+            free(error_msg);
           } else {
             log_error("invalid log level value: %s", argv[i + 1]);
           }
@@ -1763,12 +1763,12 @@ static asciichat_error_t parse_mode_options(options_t *opts,
       const char *detail =
           error_message ? error_message : "invalid positional argument";
       asciichat_error_t positional_error = SET_ERRNO(ERROR_USAGE, "%s", detail);
-      SAFE_FREE(error_message);
+      free(error_message);
       flags_destroy_preserving_storage(flags_context);
       flags_schema_builder_destroy(flags_builder);
       return positional_error;
     }
-    SAFE_FREE(error_message);
+    free(error_message);
     parsed.positional_argc = 0;
   }
   asciichat_error_t result;

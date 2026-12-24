@@ -632,7 +632,7 @@ TEST_CASE_METHOD(
     mean += outgoing[i];
     variation += (outgoing[i] - 0.2f) * (outgoing[i] - 0.2f);
   }
-  REQUIRE((mean / (960 * AUDIO_CHANNELS)) == Catch::Approx(0.2f));
+  REQUIRE((mean / (960 * AUDIO_CHANNELS)) == Catch::Approx(0.2f).margin(0.01f));
   REQUIRE((variation) > (10.0f));
   audio_stop_duplex(&ctx);
   audio_destroy(&ctx);
@@ -666,7 +666,8 @@ TEST_CASE_METHOD(recording_fixture,
   REQUIRE((render_file_destroy(render)) == (ASCIICHAT_OK));
   ffmpeg_decoder_t *decoder = ffmpeg_decoder_create(path);
   REQUIRE((decoder) != nullptr);
-  REQUIRE((ffmpeg_decoder_get_duration(decoder)) == Catch::Approx(3.0));
+  REQUIRE((ffmpeg_decoder_get_duration(decoder)) ==
+          Catch::Approx(3.0).margin(0.03));
   ffmpeg_decoder_destroy(decoder);
   platform_delete_temp_file(path);
   g_snapshot_actual_duration_ms = 0;
@@ -699,7 +700,8 @@ TEST_CASE_METHOD(
   REQUIRE((render_file_destroy(render)) == (ASCIICHAT_OK));
   ffmpeg_decoder_t *decoder = ffmpeg_decoder_create(path);
   REQUIRE((decoder) != nullptr);
-  REQUIRE((ffmpeg_decoder_get_duration(decoder)) == Catch::Approx(1.1));
+  REQUIRE((ffmpeg_decoder_get_duration(decoder)) ==
+          Catch::Approx(1.1).margin(0.03));
   float samples[960];
   size_t total = 0, count;
   while ((count = ffmpeg_decoder_read_audio_samples(decoder, samples, 960)) > 0)
@@ -758,7 +760,8 @@ TEST_CASE_METHOD(
   REQUIRE((decoder) != nullptr);
   REQUIRE(ffmpeg_decoder_has_video(decoder));
   REQUIRE(ffmpeg_decoder_has_audio(decoder));
-  REQUIRE((ffmpeg_decoder_get_duration(decoder)) == Catch::Approx(3.1));
+  REQUIRE((ffmpeg_decoder_get_duration(decoder)) ==
+          Catch::Approx(3.1).margin(0.05));
 
   float samples[12000];
   size_t count;

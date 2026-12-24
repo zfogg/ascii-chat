@@ -128,10 +128,12 @@ TEST_CASE_METHOD(
       {&state, input, output, 0, 48000, 48000},
       {&state, input, output, 2, NAN, 48000},
       {&state, input, output, 2, INFINITY, 48000},
+      {&state, input, output, 2, -INFINITY, 48000},
       {&state, input, output, 2, 7999, 48000},
       {&state, input, output, 2, 192001, 48000},
       {&state, input, output, 2, 48000, NAN},
       {&state, input, output, 2, 48000, INFINITY},
+      {&state, input, output, 2, 48000, -INFINITY},
       {&state, input, output, 2, 48000, 7999},
       {&state, input, output, 2, 48000, 192001},
   };

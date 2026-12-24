@@ -406,7 +406,7 @@ typedef struct {
  * - config: Pointer to full options struct (can modify multiple fields)
  * - remaining: Remaining unparsed positional args (for multi-arg parsing)
  * - num_remaining: Count of remaining args
- * - error_msg: Set on failure (caller will free)
+ * - error_msg: Set on failure (caller releases with free())
  *
  * Returns true on success, false on error. The strings and examples are
  * borrowed from the configuration that owns them.
@@ -429,7 +429,7 @@ typedef struct {
    * @param config Pointer to options struct (can modify any field)
    * @param remaining Remaining positional args (or NULL if last)
    * @param num_remaining Count of remaining args
-   * @param error_msg Set error message on failure (will be freed by caller)
+   * @param error_msg Set error message on failure (caller releases with free())
    * @return Number of args consumed (usually 1), or -1 on error
    */
   int (*parse_fn)(const char *arg, void *config, char **remaining,

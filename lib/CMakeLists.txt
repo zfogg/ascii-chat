@@ -669,6 +669,11 @@ endif()
 
 # Now create the module with WebRTC includes in scope
 create_ascii_chat_module(ascii-chat-audio "${AUDIO_SRCS}")
+# Keep non-finite input checks valid for every audio source, including unity
+# batches.
+if(CMAKE_C_COMPILER_ID MATCHES "Clang|GNU")
+  target_compile_options(ascii-chat-audio PRIVATE -fno-fast-math)
+endif()
 target_link_libraries(ascii-chat-audio PRIVATE asciichat-rnnoise)
 add_dependencies(ascii-chat-audio asciichat-rnnoise-build)
 

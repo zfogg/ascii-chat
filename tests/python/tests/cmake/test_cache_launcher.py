@@ -1,5 +1,6 @@
 """Check the native launcher policy with both cache programs installed."""
 
+import os
 import shutil
 import subprocess
 import tempfile
@@ -61,7 +62,11 @@ add_library(probe OBJECT probe.c probe.cpp)
                 ]
                 if option:
                     args.append(option)
-                subprocess.run(args, check=True)
+                # Exercise module selection, even when CI exports its own launcher.
+                env = os.environ.copy()
+                for lang in ("C", "CXX"):
+                    env.pop(f"CMAKE_{lang}_COMPILER_LAUNCHER", None)
+                subprocess.run(args, check=True, env=env)
                 for lang in ("C", "CXX"):
                     launcher = (build / f"{lang}.txt").read_text()
                     if name == "off":

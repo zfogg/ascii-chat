@@ -547,9 +547,7 @@ function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA
     )
 
     if(ASCIICHAT_RELEASE_ENABLE_FAST_MATH)
-      target_compile_options(
-        asciichat-project-options
-        INTERFACE
+      set(_fast_math_options
           -fno-math-errno # Don't set errno for math functions (faster)
           -fno-signed-zeros # Allow optimizations that ignore sign of zero
           -freciprocal-math # Allow reciprocal approximations
@@ -559,6 +557,12 @@ function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA
           # Allow unsafe math optimizations (enables several flags at once)
           -ffp-contract=fast
           -ffinite-math-only)
+      # Interface flags follow PRIVATE options on the command line.
+      target_compile_options(
+        asciichat-project-options
+        INTERFACE
+          "$<$<NOT:$<STREQUAL:$<TARGET_PROPERTY:NAME>,ascii-chat-audio>>:${_fast_math_options}>"
+      )
     endif()
 
     # GCC-specific optimizations (GCC has more aggressive tree/loop opts than

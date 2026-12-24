@@ -152,9 +152,10 @@ TEST_CASE("option_validation_boundaries/"
     REQUIRE(!(parsers[i]("definitely-invalid", &value, &error)));
     REQUIRE((error) != nullptr);
     REQUIRE((value) == (12345));
-    SAFE_FREE(error);
+    free(error);
+    error = nullptr;
     REQUIRE(!(parsers[i]("value", NULL, &error)));
-    SAFE_FREE(error);
+    free(error);
   }
   int value = 0;
   char *error = NULL;
@@ -171,7 +172,7 @@ TEST_CASE("option_validation_boundaries/"
   REQUIRE(std::strcmp((options->palette_custom), (" .:#")) == 0);
   REQUIRE((options->palette_type) == (PALETTE_CUSTOM));
   REQUIRE(!(parse_palette_chars("", options->palette_custom, &error)));
-  SAFE_FREE(error);
+  free(error);
   SAFE_FREE(options);
 }
 

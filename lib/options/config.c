@@ -176,8 +176,16 @@ static asciichat_error_t config_confirm_write(const char *path,
   const char *filename = strrchr(path, PATH_DELIM);
   filename = filename ? filename + 1 : path;
   const char *extension = strrchr(filename, '.');
-  if (!extension || !extension[1])
+  if (!extension || !extension[1]) {
+    // Extensionless files are loaded as TOML. Stdout bypasses this check.
+    if (format == FLAGS_CONFIG_JSON || format == FLAGS_CONFIG_YAML)
+      return SET_ERRNO(ERROR_CONFIG, "Use %s for this configuration file: %s",
+                       format == FLAGS_CONFIG_JSON
+                           ? "a .json extension"
+                           : "a .yaml or .yml extension",
+                       path);
     return ASCIICHAT_OK;
+  }
 
   char question[OPTIONS_CONFIG_QUESTION_BUFFER_SIZE];
   if (format != FLAGS_CONFIG_AUTO &&
@@ -238,7 +246,7 @@ config_create_default_with_format(const char *config_path,
   if (config_path && config_path[0] != '\0' && strcmp(config_path, "-") != 0) {
     expanded_path = expand_path(config_path);
     if (!expanded_path)
-      expanded_path = platform_strdup(config_path);
+      SAFE_STRDUP(expanded_path, config_path);
     if (!expanded_path)
       return SET_ERRNO(ERROR_MEMORY, "Failed to resolve config file path");
 
