@@ -546,7 +546,16 @@ git submodule init
 git submodule update --init --recursive --depth 1
 ```
 
-Now let's list out and talk about the dependencies before we install them.
+If Git reports `multiple configurations found` during a fetch, check the commit named in the warning with
+`git config --blob <commit>:.gitmodules --name-only --list | sort | uniq -d`.
+If the command succeeds and prints nothing, each key appears only once. You can update a clean master checkout
+without scanning other branches for submodule changes, then sync the dependencies to the checked-out commit.
+
+```bash
+git fetch --no-recurse-submodules origin master
+git merge --ff-only FETCH_HEAD
+git submodule update --init --recursive --depth 1
+```
 
 ### Dependencies
 
