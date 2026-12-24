@@ -1,0 +1,34 @@
+name: Complete deferred release
+run-name: Complete ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        type: string
+        required: true
+        description: Annotated release tag (vMajor.Minor.Patch)
+concurrency:
+  group: release-${{ inputs.tag }}
+  cancel-in-progress: false
+permissions:
+  actions: read
+  contents: write
+  attestations: write
+  id-token: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - run: |
+          test "$GITHUB_REPOSITORY" = zfogg/ascii-chat
+          test "$GITHUB_REF" = refs/heads/master
+          test "${{ github.ref_protected }}" = true
+          [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+  finish:
+    needs: validate
+    uses: ./.github/workflows/finish-release.yml
+    with:
+      tag: ${{ inputs.tag }}
+    secrets: inherit

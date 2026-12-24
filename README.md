@@ -169,6 +169,25 @@ SHA-256 fingerprint. macOS reports the self-signed certificate as untrusted by d
 
 The [README signing keys workflow](.github/workflows/readme-signing-keys.yml) refreshes the short identifiers when the public key files change.
 
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+Foundation onboarding is in progress. Historical Windows releases can be unsigned.
+Self-signed test builds are for verification on disposable runners only. Do not install a test root.
+[Zachary Fogg](https://github.com/zfogg) maintains and reviews releases and is the designated
+production approver. GitHub Actions submits the release bundle. Production requires one human
+approval in SignPath. [Contributors](https://github.com/zfogg/ascii-chat/graphs/contributors)
+submit changes through GitHub.
+
+### Privacy policy
+
+Installation contacts package registries and GitHub to download requested software.
+Network modes exchange connection information with the selected discovery service, relay
+and peers. Calls transmit the media you enable. A direct connection exposes your IP address
+to the peer. You can use local mirror mode without a call or run your own discovery server.
+See [discovery and direct connections](#ascii-chat-internet-protocol-acip) before hosting a session.
+
 ## Build From Source
 
 > 📚 **Complete build guide: [Build System Documentation](https://zfogg.github.io/ascii-chat/group__build.html)** — CMake presets, configuration options, troubleshooting, and platform-specific details.

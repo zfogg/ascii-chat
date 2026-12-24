@@ -4,6 +4,10 @@ if(APPLE AND NOT PLATFORM_IOS)
 endif()
 
 # lib/ - Core application infrastructure
+if(WIN32)
+  # A separate build tree keeps dllexport objects out of the standalone CLI.
+  option(ASCIICHAT_WINDOWS_SDK_DLL "Build asciichat.dll with static dependencies" OFF)
+endif()
 # Sources from: log/, logging/, options/, discovery/, debug/, ui/
 
 # Store lib directory since this file may be included() from parent scope
@@ -310,7 +314,7 @@ macro(create_ascii_chat_module MODULE_NAME MODULE_SRCS)
     target_compile_options(${MODULE_NAME} PRIVATE -ftls-model=global-dynamic)
   endif()
   target_compile_definitions(${MODULE_NAME} PRIVATE _WIN32_WINNT=0x0A00)
-  if(BUILD_SHARED_LIBS AND NOT USE_MUSL)
+  if((BUILD_SHARED_LIBS OR ASCIICHAT_WINDOWS_SDK_DLL) AND NOT USE_MUSL)
     target_compile_definitions(${MODULE_NAME} PRIVATE BUILDING_ASCIICHAT_DLL=1)
   else()
     target_compile_definitions(${MODULE_NAME} PRIVATE BUILDING_STATIC_LIB)
@@ -956,7 +960,7 @@ endif()
 # (PIC/TLS issues on arm64)
 # Also skip on Windows Release: link object libraries directly into executable
 # for fully static binary
-if(BUILD_SHARED_LIBS AND NOT USE_MUSL)
+if((BUILD_SHARED_LIBS OR ASCIICHAT_WINDOWS_SDK_DLL) AND NOT USE_MUSL)
   add_library(
     ascii-chat-shared
     SHARED

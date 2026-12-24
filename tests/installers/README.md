@@ -15,8 +15,8 @@ bash tests/installers/amazon-linux-legacy.sh web/www/public/install.sh
 ```
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/installers/smoke.ps1 -Installer web/www/public/install.ps1
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/installers/cleanup.ps1 -Installer web/www/public/install.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/installers/smoke.ps1 -Installer web/www/install.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/installers/cleanup.ps1 -Installer web/www/install.ps1
 ```
 
 Run the Bash suite as both root and a regular user in a Linux container, and on

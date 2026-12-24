@@ -1,5 +1,7 @@
 $architecture = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
-$arm64 = $architecture -eq 'ARM64'
-$url = if ($arm64) { '{{ .Env.LIB_ARM64_URL }}' } else { '{{ .Env.LIB_X64_URL }}' }
-$hash = if ($arm64) { '{{ .Env.LIB_ARM64_SHA256 }}' } else { '{{ .Env.LIB_X64_SHA256 }}' }
-Install-ChocolateyZipPackage -PackageName 'libasciichat' -Url $url -UnzipLocation $PSScriptRoot -Checksum $hash -ChecksumType 'sha256'
+$manifest = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'packages.json') | ConvertFrom-Json
+$asset = if ($architecture -eq 'ARM64') { $manifest.arm64 } else { $manifest.amd64 }
+if ($asset.sha256 -notmatch '^[a-fA-F0-9]{64}$' -or $asset.url -notmatch '^https://github\.com/zfogg/ascii-chat/releases/download/v[0-9.]+/libasciichat-[0-9.]+-Windows-(amd64|arm64)\.zip$') {
+    throw 'Unexpected release metadata'
+}
+Install-ChocolateyZipPackage -PackageName 'libasciichat' -Url $asset.url -UnzipLocation $PSScriptRoot -Checksum $asset.sha256 -ChecksumType 'sha256'
