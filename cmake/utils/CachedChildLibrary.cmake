@@ -11,6 +11,16 @@ function(
   library_name
   out_binary)
   file(SHA256 "${project}/CMakeLists.txt" _project_hash)
+  if(EMSCRIPTEN)
+    # Directory compile options do not cross the child configure boundary.
+    # Match the browser modules' shared-memory ABI for feature checks and
+    # compiled dependency objects, and include it in the child cache key.
+    foreach(_language C CXX)
+      if(NOT "${CMAKE_${_language}_FLAGS}" MATCHES "(^|[ \t])-pthread([ \t]|$)")
+        string(APPEND CMAKE_${_language}_FLAGS " -pthread")
+      endif()
+    endforeach()
+  endif()
   # Windows Clang sanitizer builds use the release DLL CRT in ascii-chat.
   # Child projects must make the same choice when the parent did not set an
   # explicit CMake runtime policy value.
