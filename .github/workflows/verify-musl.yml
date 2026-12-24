@@ -1,0 +1,55 @@
+name: Native musl Fontconfig validation
+on:
+  push:
+    branches: [verify/fontconfig-musl]
+permissions:
+  contents: read
+jobs:
+  docker:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-latest, cpu: x86_64}
+          - {runner: ubuntu-24.04-arm, cpu: aarch64}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: 5b830a0537c5d33f44c9fbe6298a098fd092b9a7
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          test "$(uname -m)" = "${{ matrix.cpu }}"
+          git rev-parse HEAD
+          git submodule update --init --recursive --depth 1
+          make templates-docker
+          cat docker/ci-deps.dockerfile > docker/ci-release.dockerfile
+          sed 's|^FROM zfogg/ascii-chat-deps:latest AS builder$|FROM ascii-chat-ci-deps AS builder|' docker/release.dockerfile >> docker/ci-release.dockerfile
+          grep -q '^FROM ascii-chat-ci-deps AS builder$' docker/ci-release.dockerfile
+          sed -i '/^    cmake --build build\/release-musl --target ascii-chat man1/i\    bash scripts/check-musl-fontconfig.sh \&\& \\' docker/ci-release.dockerfile
+          grep check-musl docker/ci-release.dockerfile
+          echo "VERSION=$(cmake -DKIND=application -P cmake/install/QueryVersion.cmake | sed -E 's/^v//;s/-.*//')" >> "$GITHUB_ENV"
+          echo "LIB=$(cmake -DKIND=library -P cmake/install/QueryVersion.cmake | sed 's|^lib/v||')" >> "$GITHUB_ENV"
+          echo "PROTO=$(cmake -DKIND=protocol -P cmake/install/QueryVersion.cmake)" >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@v3
+      - name: Clean and warm release builds
+        run: |
+          status=0
+          for pass in cold warm; do
+            echo "::group::$pass build"
+            if docker buildx build --progress plain --load --no-cache-filter builder -t "check:$pass" \
+              --build-arg VERSION="$VERSION" --build-arg ASCIICHAT_LIBRARY_VERSION="$LIB" \
+              --build-arg ASCIICHAT_PROTOCOL_TAG="$PROTO" --build-arg SOURCE_COMMIT="$(git rev-parse HEAD)" \
+              -f docker/ci-release.dockerfile .; then
+              docker run --rm --entrypoint sh "check:$pass" -ec '
+                ascii-chat --version
+                ascii-chat mirror --test-pattern --snapshot --snapshot-delay 0 --width 40 --height 20 --render-font default --render-file /tmp/font.png
+                test "$(od -An -tx1 -N8 /tmp/font.png | tr -d " ")" = 89504e470d0a1a0a
+              ' || status=1
+            else
+              status=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$status"
