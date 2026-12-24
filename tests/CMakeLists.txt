@@ -735,7 +735,7 @@ if(BUILD_TESTS)
     PRIVATE
       ${TEST_LDFLAGS}
       ${_ascii_gotel_testing_target}
-      libplatform
+      libplatform::libplatform
       asciichat-libsodium
       asciichat-zstd
       asciichat-opus
