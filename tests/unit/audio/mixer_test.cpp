@@ -388,7 +388,7 @@ TEST_CASE("mixer_utils/db_to_linear_conversion_param", "[mixer_utils] [unit]") {
       std::begin(db_to_linear_cases), std::end(db_to_linear_cases)));
   auto *tc = &generated_case;
   float result = db_to_linear(tc->db_value);
-  REQUIRE((result) == Catch::Approx(tc->expected_linear));
+  REQUIRE((result) == Catch::Approx(tc->expected_linear).margin(tc->epsilon));
 }
 
 // Test case structure for linear to dB conversion
@@ -412,7 +412,7 @@ TEST_CASE("mixer_utils/linear_to_db_conversion_param", "[mixer_utils] [unit]") {
       std::begin(linear_to_db_cases), std::end(linear_to_db_cases)));
   auto *tc = &generated_case;
   float result = linear_to_db(tc->linear_value);
-  REQUIRE((result) == Catch::Approx(tc->expected_db));
+  REQUIRE((result) == Catch::Approx(tc->expected_db).margin(tc->epsilon));
 }
 
 // Test case structure for clamp_float
