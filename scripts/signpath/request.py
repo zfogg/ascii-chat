@@ -14,6 +14,10 @@ from pathlib import Path
 from uuid import UUID
 from zipfile import ZipFile
 
+from datetime import datetime
+import ssl
+import hashlib
+import script
 import notify
 from bundle import manifest, members, require, version
 
@@ -104,9 +108,22 @@ def prepare():
             and obj == env["OBJECT"], "Source changed or duplicate submission")
     inputs = artifacts(run["id"])
     require(inputs.keys() == INPUTS, "Missing packages or previous signing attempt")
+    assets = {}
+    for name in sorted(INPUTS):
+        if name.startswith("release-windows-") or name == "release-man1":
+            continue
+        directory = Path("inputs") / name
+        files = list(directory.iterdir())
+        require(files, f"Empty build artifact {name}")
+        for path in files:
+            require(path.is_file() and path.name not in assets, f"Duplicate asset {path}")
+            assets[path.name] = [name, sha256(path.read_bytes()).hexdigest()]
+    state["assets"] = assets
     root = Path("bundle")
     root.mkdir()
-    shutil.copyfile("web/www/public/install.ps1", root / "install.ps1")
+    shutil.copyfile("web/www/install.ps1", root / "install.ps1")
+    for script in ("ascii-chat-install.ps1", "libasciichat-install.ps1"):
+        shutil.copyfile(f"deploy/package-managers/chocolatey/{script}.tmpl", root / script)
     for arch in ["amd64", "arm64"]:
         for p in Path("inputs/release-windows-" + arch).iterdir():
             require(not (root / p.name).exists(), "Duplicate package")
@@ -114,6 +131,15 @@ def prepare():
     state.update(run=run["id"], sha=sha, object=obj, inputs=inputs, unsigned=manifest(root, tag))
     Path("prepared.json").write_text(json.dumps(state))
     output("version", version(tag))
+
+
+def submitted_at(state):
+    url = f"https://app.signpath.io/Api/v1/{state['ORG']}/SigningRequests"
+    req = urllib.request.Request(url, headers={"Authorization": "Bearer " + env["API_TOKEN"]})
+    with urllib.request.build_opener(NoRedirect).open(req, timeout=10) as response:
+        entries = json.load(response)["signingRequests"]
+    row = unique(r for r in entries if r["signingRequestId"] == state["request"])
+    return datetime.fromisoformat(row["submittedAt"].replace("Z", "+00:00")).timestamp()
 
 
 def api(state, suffix=""):
@@ -126,6 +152,8 @@ def api(state, suffix=""):
         if suffix:
             return resp.read()
         data = json.load(resp)
+    require(data["signingRequestId"] == rid and data["webLink"] == state["portal"]
+            and not data.get("originalSigningRequestLink"), "Unexpected request ID, portal or resubmission")
     require(data["projectSlug"] == state["PROJECT"] and data["signingPolicySlug"] == state["POLICY"]
             and data["artifactConfigurationSlug"] == state["CONFIG"]
             and data["unsignedArtifactLink"].lower() == (url + "/UnsignedArtifact").lower()
@@ -149,6 +177,12 @@ def check_origin(state, data):
 
 def status(data):
     value = data["status"]
+    require(data["malwareScanningStatus"] in {"Completed", "Pending"}
+            and data["workflowStatus"] in {"Submitted", "RetrievingArtifact", "WaitingForApproval",
+                                           "QueuedForMalwareScanning", "ScanningForMalware",
+                                           "QueuedForProcessing", "Processing", "Completed"}
+            and (value != "Completed" or data["malwareScanningStatus"] == "Completed"),
+            "Unknown or failed signing stage or malware scan")
     require(value in PENDING | {"Completed"} and data["isFinalStatus"] == (value == "Completed"),
             f"Signing blocked: {value}, {data.get('workflowStatus')}")
     return value
@@ -157,7 +191,8 @@ def status(data):
 def poll(state, read, alert, deadline, clock=time.monotonic, sleep=time.sleep):
     while True:
         try:
-            current = status(read(state))
+            data = read(state)
+            current = status(data)
         except urllib.error.HTTPError as exc:
             if exc.code != 429:
                 raise
@@ -176,6 +211,7 @@ def poll(state, read, alert, deadline, clock=time.monotonic, sleep=time.sleep):
                 summary("::error::Pushover delivery failed or unknown. Check SignPath email. No retry.")
         remaining = deadline - clock()
         if remaining <= 0:
+            check_origin(state, data)
             return "deferred"
         sleep(min(15, remaining))
 
@@ -188,20 +224,24 @@ def alert(state):
 
 
 def watch():
-    start, submitted = time.monotonic(), time.time()
     state = json.loads(Path("prepared.json").read_text())
     rid = str(UUID(env["REQUEST"]))
     portal = env["PORTAL"]
-    require(portal.lower() == f"https://app.signpath.io/web/{state['ORG']}/signingrequests/{rid}".lower(),
+    require(portal.lower().startswith(f"https://app.signpath.io/web/{state['ORG']}/")
+            and rid in portal.lower() and "?" not in portal and "#" not in portal,
             "Unexpected SignPath portal")
+    state.update(request=rid, portal=portal)
+    submitted = submitted_at(state)
+    elapsed = time.time() - submitted
+    require(0 <= elapsed < WINDOW, "Unexpected request submission time")
+    deadline = time.monotonic() + WINDOW - elapsed
     jobs = gh(f"actions/runs/{state['run']}/jobs?per_page=100")["jobs"]
     job = unique(j for j in jobs if j["name"] == env["GITHUB_JOB"])
     state.update(job=job["id"], request=rid, portal=portal, submitted=submitted,
                  deadline=submitted + WINDOW, artifact=[int(env["ARTIFACT"]), "sha256:" + env["DIGEST"]])
     summary(f"Signing request [{rid}]({portal})")
-    state["result"] = poll(state, api, alert, start + WINDOW)
+    state["result"] = poll(state, api, alert, deadline)
     if state["result"] == "deferred":
-        check_origin(state, api(state))
         summary(f"Deferred ({state['last']}). Unpublished. Run complete-release.yml after completion.")
     state["checked"] = time.time()
     Path("record.json").write_text(json.dumps(state, sort_keys=True, indent=2))
@@ -215,6 +255,18 @@ def eligible(state, resume, now):
                 "Only a verified timeout can be resumed")
     else:
         require(state["result"] == "ready" and state["last"] == "Completed", "No automatic completion")
+
+
+def no_previous_completion(tag):
+    # The shared concurrency group serializes this check with the original release.
+    result = gh("actions/workflows/complete-release.yml/runs?event=workflow_dispatch&per_page=100")
+    for run in result["workflow_runs"]:
+        if run["display_title"] != "Complete " + tag or str(run["id"]) == env["GITHUB_RUN_ID"]:
+            continue
+        if run["conclusion"] == "success":
+            jobs = gh(f"actions/runs/{run['id']}/jobs?per_page=100")["jobs"]
+            require(not any(j["conclusion"] == "success" and "verify (" in j["name"] for j in jobs),
+                    "This tag has already been verified on resume")
 
 
 def retrieve():
@@ -235,6 +287,9 @@ def retrieve():
             and state["artifact"] == items.pop("unsigned-windows") and state["inputs"] == items,
             "Tag, configuration, origin or input changed")
     eligible(state, resume, time.time())
+    if resume:
+        require(env["GITHUB_RUN_ATTEMPT"] == "1", "Dispatch a fresh resume instead of rerunning")
+        no_previous_completion(tag)
     try:
         gh("releases/tags/" + tag)
     except subprocess.CalledProcessError as e:
@@ -247,6 +302,10 @@ def retrieve():
         require(resume, "Unexpected request regression")
         summary(f"Still {data['status']}. Check {state['portal']} and retry after completion.")
         return
+    cert = api(state, "/X509Certificate")
+    if cert.startswith(b"-----BEGIN"):
+        cert = ssl.PEM_cert_to_DER_cert(cert.decode())
+    require(hashlib.sha1(cert).hexdigest().upper() == state["PIN"], "Unexpected certificate")
     unsigned = api(state, "/UnsignedArtifact")
     require("sha256:" + sha256(unsigned).hexdigest() == state["artifact"][1], "SignPath input mismatch")
     root = Path("release-assets")
@@ -255,6 +314,10 @@ def retrieve():
         for name in members(signed):
             require("/" not in name, "Unexpected signed path")
             (root / name).write_bytes(signed.read(name))
+    with ZipFile(BytesIO(unsigned)) as original_zip:
+        for name in members(original_zip):
+            if name.endswith(".ps1"):
+                script.check(original_zip.read(name), (root / name).read_bytes())
     final = manifest(root, tag)
     require(final.keys() == state["unsigned"].keys(), "Package paths changed")
     for name, digest in final.items():
@@ -263,6 +326,7 @@ def retrieve():
             print(digest, name)
         else:
             require(digest == state["unsigned"][name], f"Changed unsigned member {name}")
+    remaining = state["assets"].copy()
     for name in sorted(INPUTS):
         if name.startswith("release-windows-") or name == "release-man1":
             continue
@@ -273,7 +337,10 @@ def retrieve():
                 require("/" not in path and not (root / path).exists() and "-Windows-" not in path
                         and path.endswith((".sh", ".asc", ".rpm", ".deb", ".tar.gz", ".pkg")),
                         f"Invalid asset {path}")
-                (root / path).write_bytes(archive.read(path))
+                payload = archive.read(path)
+                require(remaining.pop(path) == [name, sha256(payload).hexdigest()], f"Changed {path}")
+                (root / path).write_bytes(payload)
+    require(not remaining, "Missing original release assets")
     output("sha", state["sha"])
     output("ready", "true")
 

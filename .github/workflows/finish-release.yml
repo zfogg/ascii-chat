@@ -83,7 +83,7 @@ jobs:
         with:
           subject-path: |
             release-assets/*-Windows-*
-            release-assets/install.ps1
+            release-assets/*.ps1
 
       - name: Read the OpenPGP signing key
         id: openpgp
@@ -106,7 +106,7 @@ jobs:
           FINGERPRINT: ${{ steps.openpgp.outputs.fingerprint }}
         run: |
           printf '%s' "$KEY" | gpg --batch --import
-          for file in release-assets/*-Windows-* release-assets/install.ps1; do
+          for file in release-assets/*-Windows-* release-assets/*.ps1; do
             gpg --detach-sign --armor --batch --pinentry-mode loopback --passphrase-fd 0 --local-user "$FINGERPRINT" "$file" <<< "$PASSWORD"
           done
           test "$(git ls-remote origin "refs/tags/$TAG^{}" | cut -f1)" = "$(git rev-parse HEAD)"
@@ -149,6 +149,7 @@ jobs:
           fi
           {
             printf 'Video chat in your terminal.\n\n'
+            printf '[Code signing policy](https://github.com/zfogg/ascii-chat#code-signing-policy)\n\n'
             printf '## Downloads\n\n'
             printf 'Choose `amd64` for x86-64 computers or `arm64` for ARM64 computers. Runtime packages contain the executable, shell completions, and the `ascii-chat(1)` and `ascii-chat(5)` manuals; `libasciichat` packages contain development files.\n\n'
             printf '%s\n\n' '- **Linux:** choose the `.deb`, `.rpm`, `.tar.gz`, or self-extracting `.sh` runtime package for your architecture. Linux executables are statically linked with musl and do not require third-party shared libraries.'
@@ -184,3 +185,16 @@ jobs:
             --title "ascii-chat $RELEASE_TAG" \
             --notes-file release-notes.md
 
+  package-chocolatey:
+    needs: publish
+    uses: ./.github/workflows/package-chocolatey.yml
+    with:
+      tag: ${{ inputs.tag }}
+    secrets: inherit
+
+  package-managers:
+    needs: publish
+    uses: ./.github/workflows/package-managers.yml
+    with:
+      tag: ${{ inputs.tag }}
+    secrets: inherit

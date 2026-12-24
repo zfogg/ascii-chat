@@ -1,4 +1,5 @@
 name: Complete deferred release
+run-name: Complete ${{ inputs.tag }}
 on:
   workflow_dispatch:
     inputs:

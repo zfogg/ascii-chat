@@ -1,9 +1,14 @@
 name: Submit package-manager updates
 
 on:
-  workflow_run:
-    workflows: [Release]
-    types: [completed]
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+      target:
+        default: all
+        type: string
   workflow_dispatch:
     inputs:
       tag:
@@ -22,9 +27,6 @@ permissions:
 
 jobs:
   submit:
-    if: >-
-      (github.event_name == 'workflow_dispatch') ||
-      (github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -34,41 +36,14 @@ jobs:
       - name: Select target and release
         id: selection
         env:
+          GH_TOKEN: ${{ github.token }}
           MANUAL_TAG: ${{ inputs.tag }}
           MANUAL_TARGET: ${{ inputs.target }}
-          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
-          RUN_EVENT: ${{ github.event.workflow_run.event }}
-          RUN_TITLE: ${{ github.event.workflow_run.display_title }}
           REPOSITORY: ${{ github.repository }}
         run: |
-          git init source
-          git -C source remote add origin "https://github.com/$REPOSITORY.git"
-          if [[ -n "$MANUAL_TAG" ]]; then
-            tag="$MANUAL_TAG"
-          elif [[ "$RUN_EVENT" == repository_dispatch ]]; then
-            if [[ ! "$RUN_TITLE" =~ ^Release\ (v[0-9]+\.[0-9]+\.[0-9]+)\ ([0-9a-f]{40})$ ]]; then
-              echo "::error::Release run is missing its tag and source commit"
-              exit 1
-            fi
-            tag="${BASH_REMATCH[1]}"
-            RUN_SHA="${BASH_REMATCH[2]}"
-          else
-            [[ -n "$RUN_SHA" ]] || { echo "Release workflow SHA is missing" >&2; exit 1; }
-            tag="$(git -C source ls-remote --tags origin 'refs/tags/v*' |
-              awk -v sha="$RUN_SHA" '$1 == sha && $2 ~ /\^\{\}$/ {
-                sub(/^refs\/tags\//, "", $2)
-                sub(/\^\{\}$/, "", $2)
-                print $2
-                exit
-              }')"
-          fi
-          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid release tag: $tag" >&2; exit 1; }
-          git -C source fetch --quiet --depth=1 origin "refs/tags/$tag:refs/tags/$tag"
-          tag_sha="$(git -C source rev-list -n 1 "$tag")"
-          if [[ -n "$RUN_SHA" && "$tag_sha" != "$RUN_SHA" ]]; then
-            echo "Release tag $tag points to $tag_sha, not triggering commit $RUN_SHA" >&2
-            exit 1
-          fi
+          tag="$MANUAL_TAG"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          gh release view "$tag" -R "$REPOSITORY" --json isDraft --jq .isDraft | grep -x false
           if [[ "$MANUAL_TARGET" == "all" || -z "$MANUAL_TARGET" || "$MANUAL_TARGET" == "${{ matrix.target }}" ]]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
