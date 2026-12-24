@@ -1,6 +1,7 @@
 import importlib.util
 from pathlib import Path
 import shutil
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -52,6 +53,25 @@ class CoverageReportTests(unittest.TestCase):
     def test_missing_counters_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "No matching"):
             coverage_report.generate(self.root, self.root, self.report)
+
+    def test_gcov_command_preserves_executable_path_with_spaces(self):
+        build = self.root / "build"
+        build.mkdir()
+        (build / "fixture.gcda").touch()
+        (build / "fixture.gcno").touch()
+        executable = self.root / "LLVM tools" / "llvm-cov"
+        self.write_report()
+        with (
+            patch.object(
+                coverage_report, "find_llvm_cov", return_value=str(executable)
+            ),
+            patch.object(coverage_report.shutil, "which", return_value=sys.executable),
+            patch.object(coverage_report.subprocess, "run") as run,
+        ):
+            coverage_report.generate(self.root, build, self.report)
+        args = run.call_args.args[0]
+        command = args[args.index("--gcov-executable") + 1]
+        self.assertEqual(shlex.split(command), [executable.as_posix(), "gcov"])
 
     @unittest.skipUnless(
         sys.platform == "linux"
