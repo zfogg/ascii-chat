@@ -19,6 +19,8 @@ TEST_CASE("client_stream/opus_round_trip_preserves_audible_and_quiet_media",
   client_audio_pipeline_config_t config =
       client_audio_pipeline_default_config();
   config.flags = CLIENT_AUDIO_PIPELINE_FLAGS_MINIMAL;
+  config.processor.rnnoise_enabled = false;
+  config.processor.spectral_enabled = false;
   config.opus_application = 2049;
   config.opus_bitrate = 128000;
   client_audio_pipeline_t *pipeline = client_audio_pipeline_create(&config);
@@ -73,6 +75,7 @@ TEST_CASE(
     config.flags = echo ? CLIENT_AUDIO_PIPELINE_FLAGS_ALL
                         : CLIENT_AUDIO_PIPELINE_FLAGS_MINIMAL;
     config.processor.spectral_enabled = echo;
+    config.processor.rnnoise_enabled = echo;
     client_audio_pipeline_t *pipeline = client_audio_pipeline_create(&config);
     REQUIRE((pipeline) != nullptr);
     float input[960], render[960], output[960];
