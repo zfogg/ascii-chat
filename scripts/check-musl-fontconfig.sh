@@ -25,6 +25,10 @@ test -n "$host"
 grep -F -- "--build=$build" "$log"
 grep -F -- "--host=$host" "$log"
 test -s "$prefix/lib/libfontconfig.a"
+if ar t "$prefix/lib/libfontconfig.a" | grep -E '\.a$|^r?crt[1in]\.o$'; then
+	echo "Unexpected runtime input in libfontconfig.a" >&2
+	exit 1
+fi
 test -s "$prefix/include/fontconfig/fontconfig.h"
 test -s "$prefix/etc/fonts/fonts.conf"
 
