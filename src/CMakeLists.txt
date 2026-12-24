@@ -546,8 +546,7 @@ if(BUILD_EXECUTABLES)
     # directories
     target_link_directories(
       ascii-chat
-      PRIVATE
-        ${ALSA_PREFIX}/lib ${LIBSODIUM_PREFIX}/lib ${LIBEXECINFO_PREFIX}/lib)
+      PRIVATE ${ALSA_PREFIX}/lib ${LIBSODIUM_PREFIX}/lib)
     # Note: -rdynamic is incompatible with -static and not needed for musl +
     # libexecinfo
     # Use lld linker for musl+LTO builds (handles LTO without gold plugin)
@@ -567,7 +566,7 @@ if(BUILD_EXECUTABLES)
         asciichat-portaudio
         ${ALSA_PREFIX}/lib/libasound.a
         ${LIBSODIUM_PREFIX}/lib/libsodium.a
-        ${LIBEXECINFO_PREFIX}/lib/libexecinfo.a
+        asciichat-libexecinfo
         asciichat-pcre2
         asciichat-zlib
         asciichat-utf8proc
