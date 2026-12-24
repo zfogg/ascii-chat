@@ -68,6 +68,7 @@ import { LOCKED_SETTINGS_HELP } from "../components/lockedSettings";
 import { Tooltip } from "../components/Tooltip";
 import {
   applyMirrorWasmSettings,
+  setMirrorWasmDimensions,
   useCanvasCapture,
   useClientConnection,
   useRenderLoop,
@@ -425,6 +426,20 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
   const [requestedFit, setContentFit] = useUrlState("fit", "contain");
   const contentFit = requestedFit === "cover" ? "cover" : "contain";
   const connectionSettingsId = useId();
+  const hostInfoId = useId();
+  const [hostInfoOpen, setHostInfoOpen] = useState(false);
+  const hostTimer = useRef<number | undefined>(undefined);
+  const resetHostTimer = useCallback(() => {
+    window.clearTimeout(hostTimer.current);
+    hostTimer.current = window.setTimeout(() => setHostInfoOpen(false), 30_000);
+  }, []);
+  useEffect(() => {
+    setHostInfoOpen(Boolean(createdSession));
+  }, [createdSession]);
+  useEffect(() => {
+    if (createdSession && hostInfoOpen) resetHostTimer();
+    return () => window.clearTimeout(hostTimer.current);
+  }, [createdSession, hostInfoOpen, resetHostTimer]);
   const [connectionSettingsOpen, setConnectionSettingsOpen] = useUrlState(
     "connectionSettings",
     false,
@@ -672,29 +687,27 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
   ]);
 
   // Update frame interval when target FPS changes
-  useEffect(() => {
-    frameIntervalRef.current = 1000 / settings.targetFps;
-  }, [settings.targetFps]);
 
   // Use shared canvas capture hook
   const { captureFrame } = useCanvasCapture(videoRef, canvasRef, cameraSettings);
 
   // Use webcam stream hook
-  const { startWebcam, startVideoStream, stopWebcam, isWebcamRunning, sendFileFrame } = useWebcamStream({
-    includeAudio: audioEnabled,
-    terminalDimensions,
-    clientRef,
-    connectionState,
-    settings: cameraSettings,
-    receiveFps: settings.targetFps,
-    captureFrame,
-    canvasRef,
-    videoRef,
-    frameIntervalRef: cameraFrameInterval,
-    lastFrameTimeRef: cameraLastFrameTime,
-    frameQueueRef,
-    setError,
-  });
+  const { startWebcam, startVideoStream, stopWebcam, isWebcamRunning, captureLoopFrameCountRef, sendFileFrame } =
+    useWebcamStream({
+      includeAudio: audioEnabled,
+      terminalDimensions,
+      clientRef,
+      connectionState,
+      settings: cameraSettings,
+      receiveFps: settings.targetFps,
+      captureFrame,
+      canvasRef,
+      videoRef,
+      frameIntervalRef: cameraFrameInterval,
+      lastFrameTimeRef: cameraLastFrameTime,
+      frameQueueRef,
+      setError,
+    });
   const fileVideoRef = useRef<HTMLVideoElement>(null);
   const fileCanvasRef = useRef<HTMLCanvasElement>(null);
   const [fileRunning, setFileRunning] = useState(false);
@@ -820,6 +833,10 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
     setCameraSettings,
     isWebcamRunning && !screenCapture.active,
   );
+  const displayFps = settings.targetFps > 0 ? settings.targetFps : cameraFps.maximum;
+  useEffect(() => {
+    frameIntervalRef.current = 1000 / displayFps;
+  }, [displayFps]);
   const disconnectMedia = useCallback(
     (event?: { preventDefault(): void }) => {
       // React can reuse this button as Connect before the click's default action.
@@ -838,8 +855,17 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
       stopWebcam();
       closeAudio();
       handleDisconnect();
+      setFps(0);
+      frameQueueRef.current.length = 0;
+      latestFrameRef.current = null;
+      presentedFrameRef.current = null;
+      rendererRef.current?.clear();
+      // Retire the raster worker too, so an in-flight frame cannot repaint the canvas.
+      if (fileRunning) stopFile();
+      setRendererRequested(false);
+      setRendererReady(false);
     },
-    [stopWebcam, closeAudio, handleDisconnect, setConnectionRequested],
+    [stopWebcam, closeAudio, handleDisconnect, setConnectionRequested, fileRunning, stopFile],
   );
   useEffect(() => {
     if (
@@ -935,6 +961,17 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
     window.__clientFrameMetrics = metrics;
   });
 
+  // While alone, preview the original capture with Mirror's aspect handling.
+  // Once a peer joins, the host compositor owns the shared layout.
+  const lastPreviewCapture = useRef(-1);
+  const previewHost = !!createdSession && status === "Hosting — waiting for a participant"
+    && isWebcamRunning && !fileRunning;
+  useEffect(() => {
+    if (rendererReady && previewHost) {
+      setMirrorWasmDimensions(terminalDimensions.cols, terminalDimensions.rows);
+    }
+  }, [rendererReady, previewHost, terminalDimensions]);
+
   const renderFrame = useCallback(
     (_deltaMs: number, networkFrame = false) => {
       // Drain new network frames when they arrive, but keep presenting the most
@@ -966,6 +1003,16 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
           }
 
           let frameContent = frame?.ansiString ?? "";
+          if (previewHost && !visualAnimation) {
+            // Server ticks can outpace capture, particularly on unlimited links.
+            if (lastPreviewCapture.current === captureLoopFrameCountRef.current) return;
+            lastPreviewCapture.current = captureLoopFrameCountRef.current;
+            const image = captureFrame(false);
+            if (image) {
+              frameContent = convertFrameToAscii(image.data, image.width, image.height, contentFit, videoRef.current)
+                ?? "";
+            }
+          }
           if (visualAnimation) {
             const visualizationSource = micEnabledRef.current ? "microphone" : "media";
             if (syntheticAudio) {
@@ -1026,7 +1073,7 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
         }
       }
     },
-    [syntheticAudio, micEnabledRef],
+    [syntheticAudio, micEnabledRef, previewHost, captureFrame, contentFit, captureLoopFrameCountRef],
   );
 
   useEffect(() => {
@@ -1449,7 +1496,7 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
                       onClick={createSession}
                       className="border border-blue-600 bg-blue-600 text-white enabled:cursor-pointer enabled:hover:bg-blue-700 enabled:hover:border-blue-700 rounded px-3 py-2 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      {creatingSession ? "Creating sessionÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦" : "Create session"}
+                      {creatingSession ? "Creating session..." : "Create session"}
                     </button>
                     {(creatingSession
                       || connecting
@@ -1463,16 +1510,30 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
                       </button>
                     )}
                     <div className="w-full min-w-0">
-                      <button
-                        type="button"
-                        aria-expanded={connectionSettingsOpen}
-                        aria-controls={connectionSettingsId}
-                        onClick={() => setConnectionSettingsOpen((open) => !open)}
-                        className="flex items-center gap-2 cursor-pointer"
-                      >
-                        <PanelChevron open={connectionSettingsOpen} />
-                        Connection settings
-                      </button>
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                        <button
+                          type="button"
+                          aria-expanded={connectionSettingsOpen}
+                          aria-controls={connectionSettingsId}
+                          onClick={() => setConnectionSettingsOpen((open) => !open)}
+                          className="flex items-center gap-2 cursor-pointer"
+                        >
+                          <PanelChevron open={connectionSettingsOpen} />
+                          Connection settings
+                        </button>
+                        {createdSession && (
+                          <button
+                            type="button"
+                            aria-expanded={hostInfoOpen}
+                            aria-controls={hostInfoId}
+                            onClick={() => setHostInfoOpen((open) => !open)}
+                            className="flex cursor-pointer items-center gap-1 rounded bg-amber-300 px-2 py-1 font-semibold text-amber-950 hover:bg-amber-200"
+                          >
+                            <PanelChevron open={hostInfoOpen} />
+                            Session host info
+                          </button>
+                        )}
+                      </div>
                       <AnimatedPanel open={connectionSettingsOpen} id={connectionSettingsId}>
                         <div className="flex flex-col gap-2 mt-2">
                           <label className="flex flex-col gap-1 w-56 max-w-full">
@@ -1579,11 +1640,21 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
                   </form>
                   {cryptoKeySummary}
                   {createdSession && (
-                    <SessionInvite
-                      sessionName={createdSession}
-                      signalingUrl={signalingUrl}
-                      sessionPassword={sessionPassword}
-                    />
+                    <AnimatedPanel open={hostInfoOpen} id={hostInfoId}>
+                      <div
+                        onPointerMove={resetHostTimer}
+                        onPointerDown={resetHostTimer}
+                        onKeyDown={resetHostTimer}
+                        onFocus={resetHostTimer}
+                        onClick={resetHostTimer}
+                      >
+                        <SessionInvite
+                          sessionName={createdSession}
+                          signalingUrl={signalingUrl}
+                          sessionPassword={sessionPassword}
+                        />
+                      </div>
+                    </AnimatedPanel>
                   )}
                 </div>
               )
@@ -1717,7 +1788,7 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
               statusDotColor: getStatusDotColor(),
               dimensions: terminalDimensions,
               fps,
-              targetFps: settings.targetFps,
+              targetFps: previewHost ? Math.min(displayFps, cameraFps.target || cameraFps.maximum) : displayFps,
               isWebcamRunning: fileRunning || fileMedia.loading || isWebcamRunning,
               showConnectionButton: false,
               onSettingsClick: () => setShowSettings((open) => !open),
@@ -1776,7 +1847,7 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
               wasmModuleReady={rendererReady}
             />
           )
-          : undefined}
+          : <canvas className="h-full w-full bg-black" aria-hidden="true" />}
       />
       <AsciiChatCryptoModal
         persistUrlState

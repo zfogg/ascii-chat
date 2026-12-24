@@ -1272,6 +1272,7 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
     startWebcam,
     stopWebcam,
     isWebcamRunning,
+    captureLoopFrameCountRef,
     sendFileFrame: (
       frame: { data: Uint8Array; width: number; height: number },
       canvas: HTMLCanvasElement,
