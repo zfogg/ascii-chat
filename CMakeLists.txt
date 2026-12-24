@@ -817,3 +817,8 @@ include(${CMAKE_SOURCE_DIR}/cmake/utils/StatusMessages.cmake)
 
 cmake_language(DEFER CALL asciichat_finalize_project_settings)
 cmake_language(DEFER CALL asciichat_validate_project_musl)
+
+if(WIN32 AND (TARGET ascii-chat OR TARGET ascii-chat-shared))
+  enable_language(RC)
+  include(cmake/install/WindowsVersion.cmake)
+endif()
