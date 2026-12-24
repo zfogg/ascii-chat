@@ -275,12 +275,6 @@ if(USE_MUSL)
 
   set(LIBSODIUM_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/libsodium/install")
   set(LIBSODIUM_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/libsodium/build")
-  string(REPLACE ";" " " _libsodium_standard_libraries
-         "${CMAKE_C_STANDARD_LIBRARIES}")
-  string(REPLACE "\"" "" _libsodium_standard_libraries
-         "${_libsodium_standard_libraries}")
-  set(_libsodium_ldflags
-      "${CMAKE_EXE_LINKER_FLAGS} ${_libsodium_standard_libraries}")
 
   # Always rebuild libsodium to ensure -fPIC compilation for shared library
   # linking
@@ -308,7 +302,7 @@ if(USE_MUSL)
       env
       "CC=${ASCIICHAT_CLANG_EXECUTABLE}"
       "CFLAGS=${MUSL_KERNEL_CFLAGS} ${ASCIICHAT_MUSL_TARGET_FLAG} -fPIC"
-      "LDFLAGS=${_libsodium_ldflags}"
+      "LDFLAGS=${MUSL_DEP_LDFLAGS}"
       <SOURCE_DIR>/configure
       --host=${MUSL_TARGET}
       --prefix=${LIBSODIUM_PREFIX}
@@ -321,7 +315,7 @@ if(USE_MUSL)
       env
       "CC=${ASCIICHAT_CLANG_EXECUTABLE}"
       "CFLAGS=${MUSL_KERNEL_CFLAGS} ${ASCIICHAT_MUSL_TARGET_FLAG} -fPIC"
-      "LDFLAGS=${_libsodium_ldflags}"
+      "LDFLAGS=${MUSL_DEP_LDFLAGS}"
       make
       -j
     INSTALL_COMMAND make install

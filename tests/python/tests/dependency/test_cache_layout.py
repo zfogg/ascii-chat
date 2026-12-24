@@ -443,6 +443,62 @@ include("{ROOT.as_posix()}/cmake/utils/MuslDep.cmake")
 
 
 @pytest.mark.skipif(
+    platform.system() != "Linux"
+    or not Path("/usr/include/linux/types.h").exists()
+    or not shutil.which("clang"),
+    reason="requires Linux kernel headers and Clang",
+)
+@pytest.mark.parametrize(
+    ("processor", "last_option"),
+    [("aarch64", "--disable-maintainer-mode"), ("x86_64", "--with-pic")],
+)
+def test_musl_logged_configure_flags(tmp_path, processor, last_option):
+    build = tmp_path / "build"
+    (tmp_path / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+project(logged_flags NONE)
+include(ExternalProject)
+set(USE_MUSL ON)
+set(DEPENDENCY_CACHE_SRC_DIR "${{CMAKE_BINARY_DIR}}/src")
+set(MUSL_DEPS_DIR_STATIC "${{CMAKE_BINARY_DIR}}/deps")
+set(CMAKE_SYSTEM_PROCESSOR {processor})
+set(CMAKE_C_COMPILER "{shutil.which("clang")}")
+set(MUSL_INCLUDE_DIR /usr/include/{processor}-linux-musl)
+set(MUSL_TARGET {processor}-linux-musl)
+set(CMAKE_EXE_LINKER_FLAGS [=[-static-pie -L"/musl/lib" "/musl/lib/rcrt1.o"]=])
+set(CMAKE_C_STANDARD_LIBRARIES [=[-lc;-lm;"/musl/lib/crtn.o"]=])
+include("{ROOT.as_posix()}/cmake/utils/MuslDep.cmake")
+ExternalProject_Add(probe
+  SOURCE_DIR "${{CMAKE_SOURCE_DIR}}"
+  DOWNLOAD_COMMAND ""
+  CONFIGURE_COMMAND "${{CMAKE_COMMAND}}" -E env
+    "CFLAGS=${{MUSL_KERNEL_CFLAGS}}" "LDFLAGS=${{MUSL_DEP_LDFLAGS}}"
+    -- sh <SOURCE_DIR>/configure --enable-static {last_option}
+  BUILD_COMMAND ""
+  INSTALL_COMMAND ""
+  LOG_CONFIGURE TRUE LOG_OUTPUT_ON_FAILURE TRUE)
+'''
+    )
+    (tmp_path / "configure").write_text(
+        f'''set -eu
+test "$#" = 2
+test "$1" = --enable-static
+test "$2" = {last_option}
+test "$LDFLAGS" = "-static-pie -L/musl/lib /musl/lib/rcrt1.o -lc -lm /musl/lib/crtn.o"
+printf '%s' "$CFLAGS" > "{build}/flags"
+clang $CFLAGS -Werror -x c -c /dev/null -o probe.o
+'''
+    )
+    subprocess.run(["cmake", "-S", tmp_path, "-B", build, "-G", "Ninja"], check=True)
+    subprocess.run(["cmake", "--build", build], check=True)
+    flags = (build / "flags").read_text().split()
+    assert flags.count("-isystem") == 3
+    assert f"/usr/include/{processor}-linux-musl" in flags
+    assert str(build / "src/linux-headers") in flags
+    assert ("-mno-outline-atomics" in flags) == (processor == "aarch64")
+
+
+@pytest.mark.skipif(
     os.name == "nt", reason="musl compiler wrappers are POSIX shell scripts"
 )
 def test_musl_wrappers_use_dependency_cache_root(tmp_path):
