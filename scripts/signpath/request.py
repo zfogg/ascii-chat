@@ -193,6 +193,7 @@ def poll(state, read, alert, deadline, clock=time.monotonic, sleep=time.sleep):
     while True:
         try:
             data = read(state)
+            received = clock()
             current = status(data)
         except urllib.error.HTTPError as exc:
             if exc.code != 429:
@@ -203,6 +204,10 @@ def poll(state, read, alert, deadline, clock=time.monotonic, sleep=time.sleep):
             continue
         state["last"] = current
         if current == "Completed":
+            # The response gives no trusted completion time. A late observation
+            # proves neither timely completion nor pending status at cutoff.
+            require(received < deadline,
+                    "Cannot prove completion before the deadline. Reconcile the request in SignPath.")
             return "ready"
         if current == "WaitingForApproval" and "notification" not in state:
             state["notification"] = "failed or unknown"
@@ -210,11 +215,11 @@ def poll(state, read, alert, deadline, clock=time.monotonic, sleep=time.sleep):
                 state["notification"] = alert(state)
             except Exception:
                 summary("::error::Pushover delivery failed or unknown. Check SignPath email. No retry.")
-        remaining = deadline - clock()
-        if remaining <= 0:
+        if received >= deadline:
             check_origin(state, data)
             return "deferred"
-        sleep(min(15, remaining))
+        # Notification delivery may have crossed the cutoff. Recheck status then.
+        sleep(max(0, min(15, deadline - clock())))
 
 
 def alert(state):
@@ -233,9 +238,10 @@ def watch():
             "Unexpected SignPath portal")
     state.update(request=rid, portal=portal)
     submitted = submitted_at(state)
+    anchor = time.monotonic()
     elapsed = time.time() - submitted
     require(0 <= elapsed < WINDOW, "Unexpected request submission time")
-    deadline = time.monotonic() + WINDOW - elapsed
+    deadline = anchor + WINDOW - elapsed
     jobs = gh(f"actions/runs/{state['run']}/jobs?per_page=100")["jobs"]
     job = unique(j for j in jobs if j["name"] == env["GITHUB_JOB"])
     state.update(job=job["id"], request=rid, portal=portal, submitted=submitted,
