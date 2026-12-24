@@ -3,23 +3,20 @@
 # =============================================================================
 # Finds and configures all external dependencies for ascii-chat
 #
-# This file acts as a central orchestrator that includes modular dependency
-# files.
-# Each dependency is configured in its own separate file for better
-# organization.
+# This file acts as a central orchestrator that includes modular dependency files.
+# Each dependency is configured in its own separate file for better organization.
 #
 # Platform-specific dependency management:
 #   - Windows: Uses vcpkg for package management
 #   - Linux/macOS (non-musl): Uses pkg-config for system packages
-# - Linux (musl): Dependencies built from source (see MuslDep.cmake in
-# cmake/utils/)
+#   - Linux (musl): Dependencies built from source (see MuslDep.cmake in cmake/utils/)
 #
 # Prerequisites (must be set before including this file):
 #   - WIN32, UNIX, APPLE: Platform detection variables
 #   - USE_MUSL: Whether using musl libc
 #   - CMAKE_BUILD_TYPE: Build type
 #   - VCPKG_ROOT: (Windows only) vcpkg installation path
-#   - DEPENDENCY_CACHE_DIR: Dependency cache directory
+#   - ASCIICHAT_DEPS_CACHE_DIR: Dependency cache directory
 #
 # Dependency modules included:
 #   1. Vcpkg.cmake - vcpkg configuration (Windows only)
@@ -27,7 +24,7 @@
 #   3. Libsodium.cmake - libsodium cryptography library
 #   4. Portaudio.cmake - portaudio audio I/O library
 #   5. BearSSL.cmake - BearSSL SSL/TLS library
-#   6. Catch2.cmake - Catch2 v3 test framework
+#   6. Criterion.cmake - Criterion test framework (Unix only)
 #   7. WindowsSDK.cmake - Windows SDK detection (Windows + Clang only)
 #   8. PlatformLibraries.cmake - Platform-specific system libraries
 # =============================================================================
@@ -36,23 +33,6 @@
 # Windows: vcpkg Package Manager Configuration
 # =============================================================================
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Vcpkg.cmake)
-include(${CMAKE_SOURCE_DIR}/cmake/utils/SourceDependency.cmake)
-include(${CMAKE_SOURCE_DIR}/cmake/utils/MuslToolchainTarget.cmake)
-set(ASCIICHAT_MACOS_STATIC_SDK OFF)
-if(
-  APPLE
-  AND
-  NOT
-  PLATFORM_IOS
-  AND
-  NOT
-  BUILD_SHARED_LIBS
-  AND
-  CMAKE_BUILD_TYPE
-  STREQUAL
-  "Release")
-  set(ASCIICHAT_MACOS_STATIC_SDK ON)
-endif()
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Libuv.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Utf8proc.cmake)
 
@@ -61,8 +41,7 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/Utf8proc.cmake)
 # =============================================================================
 
 # Windows SDK detection and configuration (Windows + Clang only)
-# Must be included early so WINDOWS_SDK_VERSION and WINDOWS_KITS_DIR are
-# available
+# Must be included early so WINDOWS_SDK_VERSION and WINDOWS_KITS_DIR are available
 # for dependencies like WebRTC that need to pass library paths to subprojects
 include(${CMAKE_SOURCE_DIR}/cmake/deps/WindowsSDK.cmake)
 
@@ -77,8 +56,7 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/Zstd.cmake)
 # libsodium - Cryptography library for encryption
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Libsodium.cmake)
 
-# ALSA - Advanced Linux Sound Architecture (Linux only, needed by PortAudio
-# especially for musl)
+# ALSA - Advanced Linux Sound Architecture (Linux only, needed by PortAudio especially for musl)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/ALSA.cmake)
 
 # PortAudio - Audio I/O library for capture/playback
@@ -86,24 +64,19 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/Portaudio.cmake)
 
 # Opus - Audio codec for real-time compression
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Opus.cmake)
-include(${CMAKE_SOURCE_DIR}/cmake/deps/Rnnoise.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/FFTW.cmake)
 
 # WebRTC Audio Processing - Production-grade echo cancellation with AEC3
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Abseil.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/WebRTC.cmake)
 
-# OpenSSL - SSL/TLS library (required by libdatachannel, libwebsockets, and TURN
-# credentials)
+# OpenSSL - SSL/TLS library (required by libdatachannel, libwebsockets, and TURN credentials)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/OpenSSL.cmake)
-include(${CMAKE_SOURCE_DIR}/cmake/deps/Systemd.cmake)
-# Zlib - Compression library (required by ngtcp2 and libwebsockets)
-# Configure it before QUIC so the isolated ngtcp2 project receives the same
-# include and library selections as the parent build.
-include(${CMAKE_SOURCE_DIR}/cmake/deps/Zlib.cmake)
-if(NOT EMSCRIPTEN)
-  include(${CMAKE_SOURCE_DIR}/cmake/deps/Quic.cmake)
-  asciichat_configure_quic()
+if(NOT EMSCRIPTEN AND NOT PLATFORM_IOS)
+    include(${CMAKE_SOURCE_DIR}/cmake/deps/Quic.cmake)
+    asciichat_configure_quic()
+elseif(PLATFORM_IOS)
+    message(STATUS "QUIC disabled for iOS; TCP/WebSocket and WebRTC remain available")
 endif()
 
 # BearSSL - SSL/TLS library for HTTPS key fetching
@@ -112,11 +85,13 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/BearSSL.cmake)
 # libdatachannel - WebRTC DataChannels for P2P ACIP transport
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Libdatachannel.cmake)
 
-# libwebsockets - WebSocket transport for browser clients (uses zlib for
-# compression and mbedTLS for WSS)
+# Zlib - Compression library (required by libwebsockets, especially for musl builds)
+include(${CMAKE_SOURCE_DIR}/cmake/deps/Zlib.cmake)
+
+# libwebsockets - WebSocket transport for browser clients (uses zlib for compression and mbedTLS for WSS)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Libwebsockets.cmake)
 
-# miniupnpc - UPnP/NAT-PMP for direct TCP without WebRTC (required)
+# miniupnpc - UPnP/NAT-PMP for direct TCP without WebRTC (optional, graceful fallback)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Miniupnpc.cmake)
 
 # SQLite3 - Database for ACDS sessions and rate limiting
@@ -134,35 +109,8 @@ configure_mdns()
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Yyjson.cmake)
 configure_yyjson()
 
-# CToon - TOON response serialization for the MCP transports
-include(${CMAKE_SOURCE_DIR}/cmake/dependencies/Ctoon.cmake)
-
-# Configure the shared libplatform target before libflags.  libflags must
-# reuse this target rather than creating a second copy of libplatform inside
-# its FetchContent build tree.
-include(${CMAKE_SOURCE_DIR}/cmake/deps/FreeType2.cmake)
-include(${CMAKE_SOURCE_DIR}/cmake/deps/Fontconfig.cmake)
-if(USE_MUSL)
-  include(${CMAKE_SOURCE_DIR}/cmake/deps/Libexecinfo.cmake)
-endif()
-include(${CMAKE_SOURCE_DIR}/cmake/dependencies/Libplatform.cmake)
-
-# libflags consumes the application's selected PCRE2, yyjson, tomlc17, and
-# libplatform targets. Configure it only after those providers exist so an
-# ascii-chat build never creates duplicate private copies of those libraries.
-include(${CMAKE_SOURCE_DIR}/cmake/deps/Libflags.cmake)
-
-# gotel consumes the already-selected SQLite, PCRE2, OpenSSL, and platform
-# targets; configure it after those providers and before project libraries.
-include(${CMAKE_SOURCE_DIR}/cmake/deps/Gotel.cmake)
-
 # x264 - H.264/AVC encoder (needed by FFmpeg for libx264 support)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/X264.cmake)
-include(${CMAKE_SOURCE_DIR}/cmake/deps/Bzip2.cmake)
-if(NOT EMSCRIPTEN)
-  include(${CMAKE_SOURCE_DIR}/cmake/deps/RNP.cmake)
-endif()
-include(${CMAKE_SOURCE_DIR}/cmake/deps/Expat.cmake)
 
 # x265 - HEVC encoder (needed by FFmpeg for libx265 support)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/X265.cmake)
@@ -171,19 +119,22 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/X265.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/FFmpeg.cmake)
 
 # libexecinfo - Backtrace support (musl only)
-if(NOT USE_MUSL)
-  include(${CMAKE_SOURCE_DIR}/cmake/deps/Libexecinfo.cmake)
-endif()
+include(${CMAKE_SOURCE_DIR}/cmake/deps/Libexecinfo.cmake)
 
-# Libvterm - Terminal emulation for render-file (depends on
-# FreeType2/Fontconfig)
+# FreeType2 - Font rasterization for render-file
+include(${CMAKE_SOURCE_DIR}/cmake/deps/FreeType2.cmake)
+
+# Fontconfig - Font configuration for render-file
+include(${CMAKE_SOURCE_DIR}/cmake/deps/Fontconfig.cmake)
+
+# Libvterm - Terminal emulation for render-file (depends on FreeType2/Fontconfig)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Libvterm.cmake)
 
 # =============================================================================
 # Test Dependencies
 # =============================================================================
-# Catch2 v3 test framework
-include(${CMAKE_SOURCE_DIR}/cmake/deps/Catch2.cmake)
+# Criterion test framework and related dependencies (Unix only)
+include(${CMAKE_SOURCE_DIR}/cmake/deps/Criterion.cmake)
 
 # =============================================================================
 # Platform-Specific Configuration (LATE)
@@ -191,33 +142,49 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/Catch2.cmake)
 
 # Platform-specific system libraries (Windows, macOS frameworks, Linux libs)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/PlatformLibraries.cmake)
-include(${CMAKE_SOURCE_DIR}/cmake/deps/CoreTargets.cmake)
 
+# Native telemetry is an explicit dependency; browser builds keep no-op hooks.
 if(NOT EMSCRIPTEN)
-  foreach(
-    _required_target
-    asciichat-abseil
-    asciichat-bearssl
-    asciichat-ffmpeg
-    asciichat-fftw
-    asciichat-libdatachannel
-    asciichat-libsodium
-    asciichat-libwebsockets
-    asciichat-miniupnpc
-    asciichat-openssl
-    asciichat-opus
-    asciichat-pcre2
-    asciichat-portaudio
-    asciichat-sqlite3
-    asciichat-zlib
-    asciichat-zstd
-    OpenSSL::SSL
-    OpenSSL::Crypto
-    asciichat-webrtc-aec3)
-    if(NOT TARGET ${_required_target})
-      message(
-        FATAL_ERROR "Required dependency target is missing: ${_required_target}"
-      )
+    set(GOTEL_BUILD_TEST_SUPPORT ${BUILD_TESTS} CACHE BOOL "Build reusable telemetry test helpers" FORCE)
+    set(GOTEL_WITH_SQLITE ON CACHE BOOL "Build SQLite telemetry adapter" FORCE)
+    set(GOTEL_WITH_GRPC ON CACHE BOOL "Build native OTLP/gRPC telemetry transport" FORCE)
+    set(GOTEL_UTF8PROC_TARGET utf8proc CACHE STRING "Use ascii-chat's utf8proc target" FORCE)
+    add_library(asciichat-gotel-pcre2 INTERFACE)
+    target_include_directories(asciichat-gotel-pcre2 INTERFACE ${PCRE2_INCLUDE_DIRS})
+    target_link_libraries(asciichat-gotel-pcre2 INTERFACE ${PCRE2_LIBRARIES})
+    set(GOTEL_PCRE2_TARGET asciichat-gotel-pcre2 CACHE STRING "Use ascii-chat's PCRE2 dependency" FORCE)
+    add_library(asciichat-gotel-sqlite INTERFACE)
+    if(SQLITE3_INCLUDE_DIRS)
+        target_include_directories(asciichat-gotel-sqlite INTERFACE ${SQLITE3_INCLUDE_DIRS})
     endif()
-  endforeach()
+    target_link_libraries(asciichat-gotel-sqlite INTERFACE ${SQLITE3_LIBRARIES})
+    set(GOTEL_SQLITE_TARGET asciichat-gotel-sqlite CACHE STRING "Use ascii-chat's SQLite3 dependency" FORCE)
+    set(_asciichat_parent_shared_libs ${BUILD_SHARED_LIBS})
+    if(CMAKE_BUILD_TYPE STREQUAL "Release")
+        set(BUILD_SHARED_LIBS OFF)
+    else()
+        set(BUILD_SHARED_LIBS ${ASCIICHAT_SHARED_DEPS})
+    endif()
+    add_subdirectory(${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/gotel/c
+                     ${CMAKE_BINARY_DIR}/gotel)
+    if(WIN32 AND CMAKE_C_COMPILER_ID MATCHES "Clang")
+        # These dependencies use the standard C runtime APIs and compile with
+        # upstream warning settings; keep their diagnostics scoped to them.
+        foreach(_target gotel otlp_c sequel)
+            if(TARGET ${_target})
+                target_compile_definitions(${_target} PRIVATE _CRT_SECURE_NO_WARNINGS)
+            endif()
+        endforeach()
+        if(TARGET otlp_c)
+            target_compile_options(otlp_c PRIVATE -Wno-sign-conversion)
+        endif()
+        if(TARGET nghttp2_static)
+            target_compile_options(nghttp2_static PRIVATE -Wno-shorten-64-to-32)
+        endif()
+    endif()
+    include(${CMAKE_SOURCE_DIR}/cmake/deps/OtelExporter.cmake)
+    set(BUILD_SHARED_LIBS ${_asciichat_parent_shared_libs})
+    add_compile_definitions(GOTEL_WITH_SQLITE=1)
+    include_directories($<TARGET_PROPERTY:gotel,INTERFACE_INCLUDE_DIRECTORIES>
+                        $<TARGET_PROPERTY:otlp_c,INTERFACE_INCLUDE_DIRECTORIES>)
 endif()
