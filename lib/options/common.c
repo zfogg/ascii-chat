@@ -59,7 +59,7 @@ bool validate_port_opt(const char *value_str, uint16_t *out_port) {
 
 bool validate_fps_opt(const char *value_str, int *out_fps) {
   int32_t fps = 0;
-  if (!out_fps || !flags_parse_int32(value_str, &fps) || fps <= 0)
+  if (!out_fps || !flags_parse_int32(value_str, &fps) || fps < 0 || fps > 144)
     return false;
   *out_fps = fps;
   return true;
