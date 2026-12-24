@@ -1711,14 +1711,23 @@ static void *presentation_main(void *unused) {
     // part of the interval rather than an additional delay after each frame.
     mutex_lock(&g_mutex);
     int pending_screen = selected_screen_locked();
+    // Shutdown suppresses normal frames above, leaving their dirty flags set.
+    // Do not spin on work that cannot be rendered while cleanup needs the
+    // same mutex; progress rendering remains available during shutdown.
+    bool can_render =
+        !shutdown_is_requested() || pending_screen == UI_SCREEN_RENDER_PROGRESS;
     bool pending =
-        g_redraw || pending_screen != g_active ||
-        (pending_screen >= 0 && g_screens[pending_screen].dirty) ||
-        (ui_error_popup_visible() && g_screens[UI_SCREEN_MEDIA].dirty);
+        can_render &&
+        (g_redraw || pending_screen != g_active ||
+         (pending_screen >= 0 && g_screens[pending_screen].dirty) ||
+         (ui_error_popup_visible() && g_screens[UI_SCREEN_MEDIA].dirty));
     uint64_t now = time_get_ns();
-    if (!pending && !atomic_load_bool(&g_presentation_stop_requested) &&
-        now < refresh_deadline)
-      cond_timedwait(&g_render_requested, &g_mutex, refresh_deadline - now);
+    if (!pending && !atomic_load_bool(&g_presentation_stop_requested)) {
+      if (shutdown_is_requested())
+        cond_timedwait(&g_render_requested, &g_mutex, 100 * NS_PER_MS_INT);
+      else if (now < refresh_deadline)
+        cond_timedwait(&g_render_requested, &g_mutex, refresh_deadline - now);
+    }
     mutex_unlock(&g_mutex);
   }
   usage_transition(NULL, &stats_page, &stats_since);

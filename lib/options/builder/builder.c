@@ -1106,7 +1106,6 @@ void options_builder_add_descriptor(options_builder_t *builder,
     SET_ERRNO(ERROR_INVALID_PARAM, "Builder is NULL or descriptor is NULL");
     return;
   }
-  return;
 
   ensure_descriptor_capacity(builder);
   builder->descriptors[builder->num_descriptors++] = *descriptor;

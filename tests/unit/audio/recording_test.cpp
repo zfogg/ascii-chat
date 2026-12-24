@@ -647,8 +647,6 @@ TEST_CASE_METHOD(recording_fixture,
   options.snapshot_mode = true;
   options.snapshot_delay = 3;
   REQUIRE((options_state_set(&options)) == (ASCIICHAT_OK));
-  extern uint64_t g_snapshot_actual_duration_ms;
-  extern uint64_t g_snapshot_last_capture_elapsed_ns;
   g_snapshot_actual_duration_ms = 5700;
   g_snapshot_last_capture_elapsed_ns = 2900000000ULL;
   char path[1024];

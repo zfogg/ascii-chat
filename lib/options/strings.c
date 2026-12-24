@@ -74,6 +74,9 @@ asciichat_mode_t asciichat_string_to_mode(const char *str) {
     return MODE_INVALID;
   }
 
+  if (strcmp(str, "acds") == 0)
+    return MODE_DISCOVERY_SERVICE;
+
   for (size_t i = 0; mode_registry[i].name != NULL; i++) {
     if (strcmp(mode_registry[i].name, str) == 0) {
       return mode_registry[i].mode;

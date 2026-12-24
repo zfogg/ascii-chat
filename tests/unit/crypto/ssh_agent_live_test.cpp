@@ -408,8 +408,10 @@ TEST_CASE_METHOD(
   sodium_memzero(text, sizeof(text));
 }
 
-TEST_CASE("ssh_key_bounds/fields_must_fit_within_their_declared_sections",
-          "[ssh_key_bounds] [unit]") {
+TEST_CASE_METHOD(
+    ssh_agent_live_fixture,
+    "ssh_key_bounds/fields_must_fit_within_their_declared_sections",
+    "[ssh_key_bounds] [unit]") {
   REQUIRE(sodium_init() >= 0);
   char path[PLATFORM_MAX_PATH_LENGTH];
   int fd;

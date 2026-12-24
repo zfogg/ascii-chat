@@ -1604,11 +1604,11 @@ static struct lws_context *websocket_create_client_context(bool lifetime_only) {
   info.pt_serv_buf_size = 512 * 1024; // 512KB per-thread service buffer
 
   // Configure keep-alive to prevent idle disconnects during handshake
-  // PING every 30 seconds if idle, close after 35 seconds total with no
+  // PING every 30 seconds if idle, close after 60 seconds total with no
   // response
   static const lws_retry_bo_t client_keep_alive_policy = {
       .secs_since_valid_ping = 30,   // Send PING after 30s idle
-      .secs_since_valid_hangup = 35, // Hangup if still idle after 35s
+      .secs_since_valid_hangup = 60, // Allow 30s for the peer to respond
   };
   info.retry_and_idle_policy = &client_keep_alive_policy;
 

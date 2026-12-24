@@ -86,6 +86,7 @@ fi
 # SIGTERM, since the client exits after its snapshot.
 : >"$logs/server-app.log"
 export ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK=1
+export ASCII_CHAT_OTEL_ENABLED_TELEMETRY=none
 run_checked server 40s "$binary" --no-check-update --log-file "$logs/server-app.log" \
 	server 127.0.0.1 --port 27224 --websocket-port 27225 --status-screen=false \
 	--password memory-ci-loopback &

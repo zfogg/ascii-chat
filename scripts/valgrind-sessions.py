@@ -87,13 +87,32 @@ class Session:
             command, rows=55, cols=180, environment=child_environment
         )
 
-    def wait_screen(self, predicate, description: str, timeout: float = 120):
+    @staticmethod
+    def transient_notice(text: str) -> bool:
+        return (
+            "Server Public Identity" in text
+            or "Session Host Changed" in text
+            or ("Error (" in text and "Details:" in text)
+        )
+
+    def wait_screen(
+        self, predicate, description: str, timeout: float = 120, retry_key: str = ""
+    ):
         deadline = time.monotonic() + timeout
+        dismiss_after = 0.0
+        retry_after = time.monotonic() + 15
         text = ""
         while time.monotonic() < deadline:
             text = self.terminal.pump(0.2)
-            if predicate(text):
+            if self.transient_notice(text):
+                if time.monotonic() >= dismiss_after:
+                    self.terminal.write("\r")
+                    dismiss_after = time.monotonic() + 2
+            elif predicate(text):
                 return text
+            elif retry_key and time.monotonic() >= retry_after:
+                self.terminal.write(retry_key)
+                retry_after = time.monotonic() + 15
             if not self.terminal.process.isalive():
                 break
         self.output.with_suffix(".screen.txt").write_text(text, encoding="utf-8")
@@ -131,10 +150,7 @@ class Session:
                 break
             if not self.terminal.process.isalive():
                 break
-            if time.monotonic() >= dismiss_after and (
-                "Unverified Server Public Identity" in screen
-                or ("Error (" in screen and "Details:" in screen)
-            ):
+            if time.monotonic() >= dismiss_after and self.transient_notice(screen):
                 self.terminal.write("\r")
                 dismiss_after = time.monotonic() + 2
                 retry_at = time.monotonic() + 2
@@ -162,9 +178,18 @@ class Session:
             expected for expected in messages if expected in self.read_log()[offset:]
         )
 
-    def show(self, key: str, label: str):
+    def show(self, key: str, label: str | tuple[str, ...]):
+        labels = (label,) if isinstance(label, str) else label
+        raw_offset = len(self.terminal.raw)
         self.terminal.write(key)
-        self.wait_screen(lambda text: label in text, f"missing {label} after {key!r}")
+        self.wait_screen(
+            lambda text: any(
+                title in text or title in "".join(self.terminal.raw[raw_offset:])
+                for title in labels
+            ),
+            f"missing {label} after {key!r}",
+            retry_key=key,
+        )
         print(f"{self.name}: opened {label}", flush=True)
 
     def stop(self):
@@ -172,8 +197,10 @@ class Session:
         try:
             if self.terminal.process.isalive():
                 self.terminal.write("q")
-            deadline = time.monotonic() + 90
-            fallback = time.monotonic() + 10
+            # Slow CI runners can spend over a minute draining rendering and
+            # capture threads under Memcheck before the final leak check.
+            deadline = time.monotonic() + 240
+            fallback = time.monotonic() + 30
             signaled = False
             while self.terminal.process.isalive() and time.monotonic() < deadline:
                 self.terminal.pump(0.1)
@@ -197,6 +224,23 @@ class Session:
             self.terminal.close()
         if error:
             raise error
+
+
+UPDATE_PANEL_TITLES = (
+    "Check for updates",
+    "Update available",
+    "You're up to date",
+    "Update check unavailable",
+)
+
+
+def exercise_update_panel(session: Session):
+    session.show("\x1b[24~", UPDATE_PANEL_TITLES)
+    session.terminal.write("\x1b")
+    session.wait_screen(
+        lambda text: all(title not in text for title in UPDATE_PANEL_TITLES),
+        "update screen did not close",
+    )
 
 
 def exercise_screen(
@@ -280,11 +324,7 @@ def exercise_screen(
     session.wait_screen(
         lambda text: "Open media:" not in text, "media picker did not close"
     )
-    session.show("\x1b[24~", "Check for updates")
-    session.terminal.write("\x1b")
-    session.wait_screen(
-        lambda text: "Check for updates" not in text, "update screen did not close"
-    )
+    exercise_update_panel(session)
 
 
 def free_port() -> int:
@@ -314,11 +354,7 @@ def exercise_server_tui(session: Session):
     session.show("=", "LIVE STATS")
     session.terminal.write("=")
     session.wait_screen(lambda text: "LIVE STATS" not in text, "stats did not close")
-    session.show("\x1b[24~", "Check for updates")
-    session.terminal.write("\x1b")
-    session.wait_screen(
-        lambda text: "Check for updates" not in text, "update screen did not close"
-    )
+    exercise_update_panel(session)
     session.show("`", "errno stacks")
     session.show("?", "Error Stacks Keyboard Shortcuts")
     session.show("=", "LIVE STATS")
@@ -925,13 +961,21 @@ def discovery_session(binary: Path, logs: Path):
             binary,
             logs,
             "discovery-host",
-            [*common, "--audio=false", "--port", str(host_port)],
+            [
+                *common,
+                "--audio=true",
+                "--audio-capture-source",
+                "remote",
+                "--port",
+                str(host_port),
+            ],
         )
         services.append(host)
         host.wait_log("Session created:")
         match = re.search(r"Session created: ([a-z]+-[a-z]+-[a-z]+)", host.read_log())
         if not match:
             raise AssertionError("discovery host did not publish its session name")
+        exercise_screen(host, stats_available=True, frame_marker="MEDIA_PRESENT_CALL:")
         client = Session(
             binary,
             logs,
@@ -964,9 +1008,6 @@ def discovery_session(binary: Path, logs: Path):
                 )
         else:
             raise AssertionError("discovery participants did not exchange video")
-        exercise_screen(
-            client, stats_available=True, frame_marker="MEDIA_PRESENT_CALL:"
-        )
 
         def join(name: str, *options: str) -> Session:
             peer = Session(binary, logs, name, [match.group(1), *common, *options])

@@ -48,7 +48,7 @@ static asciichat_error_t recv_wire(acip_transport_t *transport, void **data,
   wire_t *wire = (wire_t *)transport->user_data;
   if (wire->failure)
     return wire->failure;
-  if (!wire->connected)
+  if (!wire->connected && !wire->length)
     return ERROR_NETWORK;
   *allocated = buffer_alloc(NULL, wire->length ? wire->length : 1);
   REQUIRE((*allocated) != nullptr);

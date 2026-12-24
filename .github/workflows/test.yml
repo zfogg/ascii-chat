@@ -250,10 +250,9 @@ jobs:
 
       - name: Build test suite
         run: |
-          # Unit jobs only need the shared production objects and the unit
-          # executable. The aggregate `tests` target also builds integration,
-          # benchmark, and platform fixture binaries.
-          cmake --build build --target unit_tests
+          # The unit label also includes standalone and contract executables,
+          # and CLI-action tests launch the real application.
+          cmake --build build --target tests ascii-chat
 
           echo "Test executables built:"
           ls -la build/bin/test_* 2>/dev/null || echo "No test executables found in build/bin/"
@@ -261,8 +260,17 @@ jobs:
           ls -la build/bin/ 2>/dev/null || echo "build/bin/ directory not found"
 
       - name: Run unit tests
+        env:
+          BUILD_DIR: ${{ github.workspace }}/build
         run: |
           echo "Running tests with build type: ${{ matrix.build_type }}"
+
+          # CLI-action tests launch ascii-chat as a child. Its cached shared
+          # dependencies need the same runtime search path as memory tests.
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            library_dirs=$(find "$PWD/.cmake-cache" -type f \( -name '*.so' -o -name '*.so.*' \) -printf '%h\n' | sort -u | paste -sd: -)
+            export LD_LIBRARY_PATH="$PWD/build/lib:$library_dirs:${LD_LIBRARY_PATH:-}"
+          fi
 
           # Debug: check CTestTestfile
           echo "=== CTestTestfile.cmake ==="
@@ -759,10 +767,10 @@ jobs:
         include:
           - detector: asan
             sanitizers: "ON"
-            extra-packages: ""
+            extra-packages: libbz2-dev
           - detector: valgrind
             sanitizers: "OFF"
-            extra-packages: valgrind libc6-dbg ffmpeg pulseaudio libasound2-plugins libasound2-dev portaudio19-dev
+            extra-packages: libbz2-dev valgrind libc6-dbg ffmpeg pulseaudio libasound2-plugins libasound2-dev portaudio19-dev
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -814,6 +822,9 @@ jobs:
           fi
           cmake --preset github -B "build-memory-${{ matrix.detector }}" \
             -DDEPENDENCY_CACHE_ROOT="$PWD/.cmake-cache" \
+            -DBZIP2_INCLUDE_DIR=/usr/include \
+            -DBZIP2_LIBRARIES=/usr/lib/x86_64-linux-gnu/libbz2.so \
+            -DBZIP2_LIBRARY_RELEASE=/usr/lib/x86_64-linux-gnu/libbz2.so \
             -DCMAKE_BUILD_TYPE=Debug \
             -DASCIICHAT_ENABLE_SANITIZERS=${{ matrix.sanitizers }} \
             -DASCIICHAT_ENABLE_COVERAGE=OFF \
@@ -845,6 +856,9 @@ jobs:
       - name: Verify detector and run ASan checks
         if: matrix.detector == 'asan'
         run: |
+          library_dirs=$(find "$PWD/.cmake-cache" -type f \( -name '*.so' -o -name '*.so.*' \) -printf '%h\n' | sort -u | paste -sd: -)
+          test -n "$library_dirs"
+          export LD_LIBRARY_PATH="$PWD/build-memory-asan/lib:$library_dirs:${LD_LIBRARY_PATH:-}"
           bash .github/scripts/check-memory.sh "${{ matrix.detector }}" \
             "$PWD/build-memory-${{ matrix.detector }}/bin/ascii-chat" "$PWD/memory-logs"
 
@@ -853,17 +867,14 @@ jobs:
         run: |
           set -euo pipefail
           cache="$PWD/.cmake-cache"
-          library_dirs=$(find "$cache" -type f \( \
-            -name 'libwebsockets.so.*' -o -name 'libyyjson.so.*' -o \
-            -name 'libctoon.so' -o -name 'libctoon.so.*' \
-          \) -printf '%h\n' | sort -u | paste -sd: -)
+          library_dirs=$(find "$cache" -type f \( -name '*.so' -o -name '*.so.*' \) -printf '%h\n' | sort -u | paste -sd: -)
           test -n "$library_dirs"
-          export LD_LIBRARY_PATH="$PWD/.valgrind-portaudio/lib:$library_dirs:${LD_LIBRARY_PATH:-}"
+          export LD_LIBRARY_PATH="$PWD/.valgrind-portaudio/lib:$PWD/build-memory-valgrind/lib:$library_dirs:${LD_LIBRARY_PATH:-}"
           mkdir -p memory-logs
-          ldd "$PWD/build-memory-valgrind/bin/ascii-chat" > memory-logs/libraries.txt
+          ldd -r "$PWD/build-memory-valgrind/bin/ascii-chat" > memory-logs/libraries.txt 2>&1
           cat memory-logs/libraries.txt
-          if grep -q 'not found' memory-logs/libraries.txt; then
-            echo 'A required runtime library could not be resolved' >&2
+          if grep -Eq 'not found|undefined symbol:' memory-logs/libraries.txt; then
+            echo 'A required runtime library or symbol could not be resolved' >&2
             exit 1
           fi
           bash .github/scripts/check-memory.sh valgrind --self-test "$PWD/memory-logs/detector"

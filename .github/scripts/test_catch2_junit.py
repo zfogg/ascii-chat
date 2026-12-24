@@ -5,7 +5,7 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 
-from prepare_junit_upload import merge_reports, valid_junit_reports
+from prepare_junit_upload import consolidate_junit_reports, merge_reports, valid_junit_reports
 
 
 class Catch2JUnitTests(unittest.TestCase):
@@ -66,6 +66,40 @@ class Catch2JUnitTests(unittest.TestCase):
             (root / "coverage.xml").write_text("<coverage />", encoding="utf-8")
             self.assertEqual(valid_junit_reports(root), [valid])
             self.assertTrue(truncated.is_file())
+
+    def test_consolidation_keeps_failures_and_reports_truncated_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "reports"
+            root.mkdir()
+            (root / "pass.xml").write_text(
+                '<testsuite name="good"><testcase name="ok"/></testsuite>'
+            )
+            (root / "failure.xml").write_text(
+                '<testsuites><testsuite name="bad"><testcase name="failed"><failure>detail</failure></testcase></testsuite></testsuites>'
+            )
+            (root / "truncated.xml").write_text("<testsuites")
+            destination = Path(directory) / "combined.xml"
+            self.assertEqual(consolidate_junit_reports(root, destination), 3)
+            tree = ET.parse(destination)
+            self.assertEqual(len(tree.findall("testsuite/testcase")), 3)
+            self.assertEqual(tree.findtext(".//failure"), "detail")
+            self.assertEqual(
+                tree.find(".//error").get("message"), "Invalid JUnit report"
+            )
+
+    def test_consolidation_handles_many_reports_with_one_upload_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "reports"
+            root.mkdir()
+            for index in range(2100):
+                (root / f"case-{index:04d}.xml").write_text(
+                    '<testsuite><testcase name="ok"/></testsuite>'
+                )
+            destination = Path(directory) / "combined.xml"
+            self.assertEqual(consolidate_junit_reports(root, destination), 2100)
+            self.assertEqual(
+                len(ET.parse(destination).findall("testsuite/testcase")), 2100
+            )
 
 
 if __name__ == "__main__":

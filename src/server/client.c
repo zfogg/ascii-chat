@@ -495,11 +495,24 @@ client_info_t *add_transport_client(server_context_t *server_ctx,
   // Update client_count to match actual count before adding new client
   g_client_manager.client_count = existing_count;
 
-  // Generate unique client ID for transport client (noun only, without counter
-  // or port)
+  // Reserve a distinct ID while the registry is write-locked. Noun generation
+  // is random and may return an ID belonging to another connected client.
   char new_client_id[MAX_CLIENT_ID_LEN];
-  if (generate_client_id(new_client_id, sizeof(new_client_id)) != 0) {
+  bool id_available = false;
+  for (int attempt = 0; attempt < 64; ++attempt) {
+    if (generate_client_id(new_client_id, sizeof(new_client_id)) != 0)
+      break;
+    client_info_t *existing = NULL;
+    HASH_FIND_STR(g_client_manager.clients_by_id, new_client_id, existing);
+    if (!existing) {
+      id_available = true;
+      break;
+    }
+  }
+  if (!id_available) {
     rwlock_wrunlock(&g_client_manager_rwlock);
+    SET_ERRNO(ERROR_RESOURCE_EXHAUSTED,
+              "Failed to generate a unique client ID");
     log_error("Failed to generate unique client ID for transport client");
     return NULL;
   }

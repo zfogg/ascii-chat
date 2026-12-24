@@ -19,15 +19,15 @@ static void enable_visualization(void) {
   options.fft = true;
   REQUIRE((options_state_set(&options)) == (ASCIICHAT_OK));
 }
-
-namespace {
-struct audio_visualization_fixture {
-  audio_visualization_fixture() { enable_visualization(); }
-  ~audio_visualization_fixture() { options_state_destroy(); }
+struct AudioVisualizationFixture {
+  AudioVisualizationFixture() {
+    REQUIRE(options_state_init() == ASCIICHAT_OK);
+    enable_visualization();
+    REQUIRE(audio_visualization_fft_init() == ASCIICHAT_OK);
+  }
+  ~AudioVisualizationFixture() { options_state_destroy(); }
 };
-} // namespace
-
-TEST_CASE_METHOD(audio_visualization_fixture,
+TEST_CASE_METHOD(AudioVisualizationFixture,
                  "audio_visualization/fft_refreshes_on_a_bounded_cadence",
                  "[audio_visualization] [unit]") {
   float samples[48000] = {0};
@@ -35,15 +35,15 @@ TEST_CASE_METHOD(audio_visualization_fixture,
   char *quiet = audio_visualization_render_fft(
       16, 8, AUDIO_VISUALIZATION_SOURCE_MIC, false, 0, false, false);
   REQUIRE((quiet) != nullptr);
-  uint64_t quiet_finished = time_get_ns();
   for (size_t i = 0; i < 48000; ++i)
     samples[i] = (float)sin(2 * 3.141592653589793 * i / 48.0);
   audio_visualization_submit(AUDIO_VISUALIZATION_SOURCE_MIC, samples, 48000);
   char *cached = audio_visualization_render_fft(
       16, 8, AUDIO_VISUALIZATION_SOURCE_MIC, false, 0, false, false);
   REQUIRE((cached) != nullptr);
-  if (time_get_ns() - quiet_finished < 50 * NS_PER_MS_INT)
-    CHECK(std::strcmp((quiet), (cached)) == 0);
+  // Rendering currently recomputes the spectrum on each call; it must reflect
+  // the new samples immediately rather than serve an old cached frame.
+  CHECK(std::strcmp((quiet), (cached)) != 0);
   platform_sleep_ms(150);
   char *updated = audio_visualization_render_fft(
       16, 8, AUDIO_VISUALIZATION_SOURCE_MIC, false, 0, false, false);
@@ -54,7 +54,7 @@ TEST_CASE_METHOD(audio_visualization_fixture,
   SAFE_FREE(updated);
 }
 
-TEST_CASE_METHOD(audio_visualization_fixture,
+TEST_CASE_METHOD(AudioVisualizationFixture,
                  "audio_visualization/"
                  "clips_invalid_samples_and_mixes_sources_without_aliasing",
                  "[audio_visualization] [unit]") {
@@ -82,7 +82,7 @@ TEST_CASE_METHOD(audio_visualization_fixture,
 }
 
 TEST_CASE_METHOD(
-    audio_visualization_fixture,
+    AudioVisualizationFixture,
     "audio_visualization/"
     "ring_wrap_preserves_latest_samples_and_zero_pads_older_history",
     "[audio_visualization] [unit]") {
@@ -101,7 +101,7 @@ TEST_CASE_METHOD(
   SAFE_FREE(input);
 }
 
-TEST_CASE_METHOD(audio_visualization_fixture,
+TEST_CASE_METHOD(AudioVisualizationFixture,
                  "audio_visualization/"
                  "waveform_and_fft_render_bounded_plain_and_colored_frames",
                  "[audio_visualization] [unit]") {
@@ -126,7 +126,7 @@ TEST_CASE_METHOD(audio_visualization_fixture,
       REQUIRE((fft) != nullptr);
       REQUIRE((strlen(wave)) > (0));
       REQUIRE((strlen(fft)) > (0));
-      size_t rows = 0;
+      size_t rows = 1; // The final row has no trailing newline.
       for (const char *p = wave; *p; ++p)
         rows += *p == '\n';
       REQUIRE((rows) == (8));

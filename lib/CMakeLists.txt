@@ -1578,6 +1578,12 @@ add_library(ascii-chat-static-lib STATIC IMPORTED GLOBAL)
 set_target_properties(
   ascii-chat-static-lib
   PROPERTIES IMPORTED_LOCATION ${STATIC_LIB_OUTPUT})
+if(TARGET asciichat-bcrypt-cached)
+  target_link_libraries(ascii-chat-static-lib INTERFACE asciichat-bcrypt-cached)
+endif()
+if(TARGET asciichat-tomlc17-cached)
+  target_link_libraries(ascii-chat-static-lib INTERFACE asciichat-tomlc17)
+endif()
 if(WIN32)
   target_compile_definitions(
     ascii-chat-static-lib

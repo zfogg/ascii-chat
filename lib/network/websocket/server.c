@@ -813,7 +813,7 @@ static struct lws_protocols websocket_protocols[3] = {
  * connections during long handshakes or quiet periods with no application data.
  *
  * - secs_since_valid_ping: Send a PING after 30 seconds of idle
- * - secs_since_valid_hangup: Close connection if no PONG after 35 seconds total
+ * - secs_since_valid_hangup: Close connection if no PONG after 60 seconds total
  * idle
  *
  * This prevents lws from closing the connection during the crypto handshake.
@@ -822,7 +822,7 @@ static struct lws_protocols websocket_protocols[3] = {
  */
 static const lws_retry_bo_t keep_alive_policy = {
     .secs_since_valid_ping = 30,   // Send PING after 30s idle
-    .secs_since_valid_hangup = 35, // Hangup if still idle after 35s
+    .secs_since_valid_hangup = 60, // Allow 30s for the peer to respond
 };
 
 asciichat_error_t
