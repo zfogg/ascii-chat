@@ -93,24 +93,11 @@ if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.16")
                  AND CMAKE_${_language}_COMPILER_ID MATCHES "Clang")
             # ccache cannot inspect macro definitions or time macros in a PCH.
             # Keep this relaxation local to targets that actually use PCH.
-            if(_pch_launcher MATCHES "ccache")
-              list(GET _pch_launcher 0 _pch_launcher_program)
-              if(ASCIICHAT_CCACHE_KEY_VALUE_SUPPORTED
-                 AND _pch_launcher_program STREQUAL ASCIICHAT_CCACHE_EXECUTABLE)
-                set_property(
-                  TARGET ${_pch_target}
-                  PROPERTY
-                    ${_language}_COMPILER_LAUNCHER ${_pch_launcher}
-                    "sloppiness=pch_defines,time_macros")
-              else()
-                set_property(
-                  TARGET ${_pch_target}
-                  PROPERTY
-                    ${_language}_COMPILER_LAUNCHER "${CMAKE_COMMAND}" -E env
-                    "CCACHE_SLOPPINESS=pch_defines,time_macros" ${_pch_launcher}
-                )
-              endif()
-            endif()
+            set_property(
+              TARGET ${_pch_target}
+              PROPERTY
+                ${_language}_COMPILER_LAUNCHER "${CMAKE_COMMAND}" -E env
+                "CCACHE_SLOPPINESS=pch_defines,time_macros" ${_pch_launcher})
             set(_pch_cache_launcher_enabled TRUE)
           endif()
         endforeach()
