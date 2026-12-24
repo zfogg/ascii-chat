@@ -1,11 +1,8 @@
 /**
- * @file
- * @ingroup util
- */
-
-/**
+ * @file fps.h
  * @brief ⏱️ FPS tracking utility for monitoring frame throughput across all
  * threads
+ * @ingroup common
  * @addtogroup common
  * @{
  *
@@ -43,7 +40,6 @@
 
 #pragma once
 
-#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <time.h>
@@ -83,7 +79,7 @@ typedef struct {
  * @param name Display name for logging (e.g., "CLIENT", "WEBCAM", "AUDIO",
  * "KEEPALIVE")
  */
-ASCIICHAT_API void fps_init(fps_t *tracker, int expected_fps, const char *name);
+void fps_init(fps_t *tracker, int expected_fps, const char *name);
 
 /**
  * @brief Initialize FPS tracker with custom report interval
@@ -98,9 +94,8 @@ ASCIICHAT_API void fps_init(fps_t *tracker, int expected_fps, const char *name);
  * @param report_interval_ns Custom report interval in nanoseconds (e.g.,
  * 10000000000 = 10 seconds)
  */
-ASCIICHAT_API void fps_init_with_interval(fps_t *tracker, int expected_fps,
-                                          const char *name,
-                                          uint64_t report_interval_ns);
+void fps_init_with_interval(fps_t *tracker, int expected_fps, const char *name,
+                            uint64_t report_interval_ns);
 
 /**
  * @brief Track a frame and detect lag conditions (nanosecond version - PRIMARY)
@@ -126,8 +121,8 @@ ASCIICHAT_API void fps_init_with_interval(fps_t *tracker, int expected_fps,
  * fps_frame_ns(&tracker, now, "frame rendered");
  * ```
  */
-ASCIICHAT_API void fps_frame_ns(fps_t *tracker, uint64_t current_time_ns,
-                                const char *context);
+void fps_frame_ns(fps_t *tracker, uint64_t current_time_ns,
+                  const char *context);
 
 /** @} */
 

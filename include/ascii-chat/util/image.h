@@ -1,10 +1,5 @@
 /**
- * @weakgroup util
- * @{
- */
-
-/**
- * @file
+ * @file util/image.h
  * @ingroup util
  * @brief 🖼️ Safe overflow-checked buffer size calculations for images and video
  * frames
@@ -16,7 +11,6 @@
 #pragma once
 
 #include "../asciichat_errno.h"
-#include <ascii-chat/api.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -61,8 +55,8 @@ asciichat_error_t image_calc_pixel_buffer_size(size_t pixel_count,
  * Convenience function for RGB images (3 bytes per pixel).
  * Safe wrapper for: size = width * height * 3
  */
-ASCIICHAT_API asciichat_error_t image_calc_rgb_size(size_t width, size_t height,
-                                                    size_t *out_size);
+asciichat_error_t image_calc_rgb_size(size_t width, size_t height,
+                                      size_t *out_size);
 
 /**
  * @brief Calculate combined size of image struct + pixel buffer
@@ -92,8 +86,7 @@ asciichat_error_t image_calc_total_allocation(size_t width, size_t height,
  * - Dimensions don't exceed IMAGE_MAX_WIDTH and IMAGE_MAX_HEIGHT
  * Sets errno with detailed context if validation fails
  */
-ASCIICHAT_API asciichat_error_t image_validate_dimensions(size_t width,
-                                                          size_t height);
+asciichat_error_t image_validate_dimensions(size_t width, size_t height);
 
 /**
  * @brief Validate buffer size against maximum allocation limit
@@ -103,11 +96,8 @@ ASCIICHAT_API asciichat_error_t image_validate_dimensions(size_t width,
  * Checks that requested_size <= IMAGE_MAX_PIXELS_SIZE
  * Sets errno with detailed context if validation fails
  */
-ASCIICHAT_API asciichat_error_t
-image_validate_buffer_size(size_t requested_size);
+asciichat_error_t image_validate_buffer_size(size_t requested_size);
 
 #ifdef __cplusplus
 }
 #endif
-
-/** @} */

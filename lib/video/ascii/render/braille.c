@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup video
- */
-
-/**
- * @weakgroup video
- * @{
- */
-
 /* Archived experiment: the standalone spatial Braille renderer is not built
  * into ascii-chat. The Braille palette uses luminance and glyph matching. */
 #include <ascii-chat/common.h>
@@ -320,5 +310,3 @@ char *ascii_braille_render(const image_t *image, ascii_color_t color,
   }
   return ascii_frame_finish(&frame);
 }
-
-/** @} */

@@ -1,8 +1,8 @@
 /**
- * @file
- * @ingroup logging
+ * @file lib/log/named.c
  * @brief Format named objects in log messages (replaces hex addresses with
  * type/name descriptions)
+ * @ingroup logging
  *
  * This module scans log message text for hex addresses (0x[0-9a-fA-F]+) and
  * replaces them with friendly descriptions from the named object registry when
@@ -13,11 +13,6 @@
  * - Type name: yellow (LOG_COLOR_WARN)
  * - Name: orange (LOG_COLOR_DEV)
  * - ID value: grey (LOG_COLOR_GREY)
- */
-
-/**
- * @weakgroup logging
- * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -983,5 +978,3 @@ const char *colorize_named_string(const char *name_str) {
 #undef COLORIZE_BUFFERS
 #undef COLORIZE_BUFFER_SIZE
 }
-
-/** @} */

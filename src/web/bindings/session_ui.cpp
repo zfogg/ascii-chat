@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup wasm_bindings
- */
-
-/**
- * @weakgroup wasm_bindings
- * @{
- */
-
 #include <algorithm>
 #include <emscripten/bind.h>
 extern "C" {
@@ -160,5 +150,3 @@ EMSCRIPTEN_BINDINGS(ascii_chat_session_ui) {
       .class_function("fps", &SessionUiBinding::fps)
       .class_function("volume", &SessionUiBinding::volume);
 }
-
-/** @} */

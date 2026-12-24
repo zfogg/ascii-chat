@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { MAX_MEDIA_FILE_SIZE } from "../utils/mediaUpload";
-import { AsciiChatModalHeader, Modal } from "./Modal";
+import { Modal, ModalTitle } from "./Modal";
 
 interface VideoUploadModalProps {
   isOpen: boolean;
@@ -34,16 +34,16 @@ export function VideoUploadModal({
     accept: {
       ...(allowImages
         ? {
-          "image/*": [
-            ".gif",
-            ".png",
-            ".jpg",
-            ".jpeg",
-            ".webp",
-            ".avif",
-            ".bmp",
-          ],
-        }
+            "image/*": [
+              ".gif",
+              ".png",
+              ".jpg",
+              ".jpeg",
+              ".webp",
+              ".avif",
+              ".bmp",
+            ],
+          }
         : {}),
       "video/*": [
         ".mp4",
@@ -65,7 +65,9 @@ export function VideoUploadModal({
     maxSize: MAX_MEDIA_FILE_SIZE,
     onDropRejected: (rejections) =>
       setError(
-        rejections.some(({ errors }) => errors.some(({ code }) => code === "file-too-large"))
+        rejections.some(({ errors }) =>
+          errors.some(({ code }) => code === "file-too-large"),
+        )
           ? "Files must be 8 GB or smaller."
           : "Choose one video or image file at a time.",
       ),
@@ -76,10 +78,14 @@ export function VideoUploadModal({
     <Modal
       open={isOpen}
       onClose={onClose}
-      className="max-w-md"
+      backdropClassName="bg-black/60"
+      className="max-w-md bg-terminal-0 border border-terminal-8 rounded-lg shadow-xl"
     >
-      <AsciiChatModalHeader title="Upload file" onClose={onClose} />
       <div className="p-6">
+        <ModalTitle className="text-lg font-semibold text-terminal-fg mb-4">
+          Upload file
+        </ModalTitle>
+
         <div
           {...getRootProps()}
           className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
@@ -105,8 +111,9 @@ export function VideoUploadModal({
 
         {allowImages && (
           <p className="text-xs text-terminal-8 mt-3">
-            Files open locally; connected sessions share their video frames. Less common video formats are converted in
-            your browser before playback. Maximum file size: 8 GB.
+            Files open locally; connected sessions share their video frames.
+            Less common video formats are converted in your browser before
+            playback. Maximum file size: 8 GB.
           </p>
         )}
         {error && (
@@ -116,7 +123,7 @@ export function VideoUploadModal({
         )}
         <button
           onClick={onClose}
-          className="green-secondary w-full mt-4"
+          className="w-full mt-4 px-4 py-2 bg-terminal-8 text-terminal-fg rounded hover:bg-terminal-7 text-sm"
         >
           Cancel
         </button>

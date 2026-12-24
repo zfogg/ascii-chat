@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup crypto
- */
-
-/**
- * @weakgroup crypto
- * @{
- */
-
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/session.h>
 #include <sodium.h>
@@ -107,5 +97,3 @@ asciichat_error_t crypto_session_receive(crypto_session_t *session,
                                      type, payload, length, now, consumed);
   return session->failure;
 }
-
-/** @} */

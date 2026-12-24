@@ -1,9 +1,9 @@
-import { CanvasRenderer, Options } from "../index.js";
-import { type ClientLikeKind, createWasmModule } from "../util/wasm.js";
-import type { AsciiRendererBinding } from "../wasm/generated/mirror-bindings.js";
-import type { TerminalRendererModule } from "../wasm/terminalRenderer.js";
-import { browserRasterFontSize } from "./rasterConfig.js";
-import type { RasterWorkerRequest } from "./RasterWorker.js";
+import { CanvasRenderer, Options } from "ascii-chat";
+import { type ClientLikeKind, createWasmModule } from "../../wasm/assetUrl";
+import type { AsciiRendererBinding } from "../../wasm/generated/mirror-bindings";
+import type { TerminalRendererModule } from "../../wasm/terminalRenderer";
+import { browserRasterFontSize } from "./rasterConfig";
+import type { RasterWorkerRequest } from "./RasterWorker";
 
 let workerSession: { delete(): void } | undefined;
 async function initialize(

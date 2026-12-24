@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup client_connection
- */
-
-/**
- * @weakgroup client_connection
- * @{
- */
-
 #include "../main.h"
 #include "audio.h"
 #include "connection_internal.h"
@@ -303,5 +293,3 @@ asciichat_error_t client_connection_destroy(client_connection_t **owner) {
   *owner = NULL;
   return ASCIICHAT_OK;
 }
-
-/** @} */

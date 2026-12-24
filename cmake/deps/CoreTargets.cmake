@@ -54,12 +54,6 @@ foreach(
   target_link_libraries(asciichat-core-dependencies INTERFACE "${_target}")
 endforeach()
 
-if(TARGET asciichat-rnp)
-  target_link_libraries(
-    asciichat-core-dependencies
-    INTERFACE asciichat-rnp asciichat-sqlite3)
-endif()
-
 if(TARGET asciichat-alsa)
   target_link_libraries(asciichat-core-dependencies INTERFACE asciichat-alsa)
 endif()
@@ -82,11 +76,13 @@ _asciichat_wrap_target(asciichat-libdatachannel libdatachannel)
 _asciichat_wrap_target(asciichat-miniupnpc)
 _asciichat_wrap_target(asciichat-freetype Freetype::Freetype PkgConfig::FREETYPE
                        freetype)
-if(NOT WIN32)
+if(NOT WIN32 AND NOT (PLATFORM_IOS AND NOT BUILD_EXECUTABLES))
   _asciichat_wrap_target(asciichat-fontconfig PkgConfig::FONTCONFIG
                          ${FONTCONFIG_LINK_LIBRARIES})
 endif()
-_asciichat_wrap_target(asciichat-vterm asciichat-vterm PkgConfig::VTERM vterm)
+if(NOT (PLATFORM_IOS AND NOT BUILD_EXECUTABLES))
+  _asciichat_wrap_target(asciichat-vterm asciichat-vterm PkgConfig::VTERM vterm)
+endif()
 _asciichat_wrap_target(asciichat-openssl OpenSSL::SSL OpenSSL::Crypto)
 _asciichat_wrap_target(asciichat-bearssl)
 if(PLATFORM_LINUX)

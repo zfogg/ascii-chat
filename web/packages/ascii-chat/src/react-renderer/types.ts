@@ -1,6 +1,6 @@
-import type { ClientLikeKind } from "../util/wasm.js";
-import type { SessionUiBinding } from "../wasm/generated/mirror-bindings.js";
-import type { MirrorModule } from "../wasm/mirror.js";
+import type { ClientLikeKind } from "../../wasm/assetUrl";
+import type { SessionUiBinding } from "../../wasm/generated/mirror-bindings";
+import type { MirrorModule } from "../../wasm/mirror";
 
 export type SessionReconnectView = Parameters<SessionUiBinding["reconnecting"]> extends [
   boolean,

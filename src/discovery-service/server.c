@@ -1,12 +1,3 @@
-/**
- * @file
- * @ingroup acds_server
- */
-
-/**
- * @weakgroup acds_server
- * @{
- */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define DISCOVERY_SERVICE_SERVER_SESSION_STRING_BUFFER_SIZE 49
@@ -126,8 +117,6 @@ asciichat_error_t acds_server_init(acds_server_t *server,
     return lock_result;
   server->handoff_mutex_initialized = true;
   memcpy(&server->config, config, sizeof(acds_config_t));
-  server->config.database_password = NULL;
-  server->config.database_password_size = 0;
 
   // Initialize stats
   atomic_store_u64(&server->stats.bytes_sent, 0);
@@ -137,12 +126,7 @@ asciichat_error_t acds_server_init(acds_server_t *server,
   server->stats.start_time = time(NULL);
 
   // Open database (SQLite as single source of truth)
-  asciichat_error_t result =
-      strcmp(config->database_path, ":memory:") == 0
-          ? database_init(config->database_path, &server->db)
-          : database_init_encrypted(
-                config->database_path, config->database_password,
-                config->database_password_size, &server->db);
+  asciichat_error_t result = database_init(config->database_path, &server->db);
   if (result != ASCIICHAT_OK) {
     goto init_failed;
   }
@@ -1170,5 +1154,3 @@ static void acds_connection_closed(network_connection_t *connection,
 const network_connection_callbacks_t acds_network_callbacks = {
     acds_connection_open, acds_connection_packet, acds_connection_closing,
     acds_connection_closed};
-
-/** @} */

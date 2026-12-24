@@ -1,5 +1,4 @@
 import { writeFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
 import { expect, test } from "./browser-fixture";
 
 test("real browser upload reduces load on collapse and recovers with fresh decoded video and continuous audio", async ({
@@ -21,8 +20,8 @@ test("real browser upload reduces load on collapse and recovers with fresh decod
         avc: { format: "annexb" },
       });
       return (
-        result.supported === true
-        && (result.config as VideoEncoderConfig & { avc?: { format?: string } })
+        result.supported === true &&
+        (result.config as VideoEncoderConfig & { avc?: { format?: string } })
           .avc?.format === "annexb"
       );
     } catch {
@@ -30,19 +29,17 @@ test("real browser upload reduces load on collapse and recovers with fresh decod
     }
   });
   test.skip(!h264Supported, "H.264 WebCodecs is unsupported in this browser");
-  const encoderUrl = "/@fs/"
-    + fileURLToPath(new URL("../../../packages/ascii-chat/src/video/index.ts", import.meta.url))
-      .replaceAll("\\", "/").replace(/^\/+/, "");
-  const result = await page.evaluate(async (encoderUrl) => {
+  const result = await page.evaluate(async () => {
+    const encoderUrl = "/src/network/VideoUploadEncoder.ts";
     const queueUrl = "/src/network/OutboundQueue.ts";
     const { VideoUploadEncoder } = (await import(
       /* @vite-ignore */ encoderUrl
-    )) as typeof import("ascii-chat/video");
+    )) as typeof import("../../src/network/VideoUploadEncoder");
     const { OutboundQueue } = (await import(
       /* @vite-ignore */ queueUrl
-    )) as typeof import("ascii-chat/network/OutboundQueue");
+    )) as typeof import("../../src/network/OutboundQueue");
     document.body.innerHTML =
-      "<h1>Adaptive browser upload</h1><canvas id=\"received\" width=\"640\" height=\"360\"></canvas><pre id=\"metrics\"></pre>";
+      '<h1>Adaptive browser upload</h1><canvas id="received" width="640" height="360"></canvas><pre id="metrics"></pre>';
     const canvas = new OffscreenCanvas(640, 360);
     const context = canvas.getContext("2d")!;
     const display = document.querySelector("canvas")!.getContext("2d")!;
@@ -100,28 +97,24 @@ test("real browser upload reduces load on collapse and recovers with fresh decod
           createDecoder();
         }
         if (flags & 2) {
-          decoder.configure(
-            {
-              codec: "avc1.42E01F",
-              codedWidth: view.getUint32(31),
-              codedHeight: view.getUint32(35),
-              optimizeForLatency: true,
-              avc: { format: "annexb" },
-            } as VideoDecoderConfig & { avc: { format: "annexb" } },
-          );
+          decoder.configure({
+            codec: "avc1.42E01F",
+            codedWidth: view.getUint32(31),
+            codedHeight: view.getUint32(35),
+            optimizeForLatency: true,
+            avc: { format: "annexb" },
+          } as VideoDecoderConfig & { avc: { format: "annexb" } });
           decoderConfigured = true;
         }
         if (!decoderConfigured && !keyframe) return;
         if (!decoderConfigured) {
-          decoder.configure(
-            {
-              codec: "avc1.42E01F",
-              codedWidth: view.getUint32(31),
-              codedHeight: view.getUint32(35),
-              optimizeForLatency: true,
-              avc: { format: "annexb" },
-            } as VideoDecoderConfig & { avc: { format: "annexb" } },
-          );
+          decoder.configure({
+            codec: "avc1.42E01F",
+            codedWidth: view.getUint32(31),
+            codedHeight: view.getUint32(35),
+            optimizeForLatency: true,
+            avc: { format: "annexb" },
+          } as VideoDecoderConfig & { avc: { format: "annexb" } });
           decoderConfigured = true;
         }
         try {
@@ -245,7 +238,7 @@ test("real browser upload reduces load on collapse and recovers with fresh decod
       audioReceived,
       decoded,
     };
-  }, encoderUrl);
+  });
   const evidencePath = testInfo.outputPath("collapse-recovery.json");
   await writeFile(evidencePath, JSON.stringify(result, null, 2));
   await testInfo.attach("collapse-recovery.json", {

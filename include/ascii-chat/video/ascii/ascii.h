@@ -1,14 +1,10 @@
 #pragma once
-#include <ascii-chat/api.h>
 #include <ascii-chat/video/ascii/output_buffer.h>
 
 /**
- * @file
- * @ingroup video
- */
-
-/**
+ * @file video/ascii.h
  * @brief 🖼️ ASCII Art Conversion and Output Interface
+ * @ingroup video
  * @addtogroup video
  * @{
  *
@@ -254,7 +250,7 @@ char *ascii_convert_with_buffers(const image_t *original, const ssize_t width,
 
 /** Convert with a history owned by this stream; reset it when the source
  * changes. */
-ASCIICHAT_API char *ascii_convert_with_buffers_stabilized(
+char *ascii_convert_with_buffers_stabilized(
     const image_t *original, const ssize_t width, const ssize_t height,
     const terminal_capabilities_t *caps, const bool use_aspect_ratio,
     const bool stretch, const char *palette_chars, const bool contain,
@@ -274,10 +270,9 @@ ASCIICHAT_API char *ascii_convert_with_buffers_stabilized(
  * @note Returns dynamically allocated string that must be freed by caller.
  * @ingroup video
  */
-ASCIICHAT_API char *
-image_print_with_capabilities(const image_t *image,
-                              const terminal_capabilities_t *caps,
-                              const char *palette);
+char *image_print_with_capabilities(const image_t *image,
+                                    const terminal_capabilities_t *caps,
+                                    const char *palette);
 
 /** @} */
 
@@ -442,9 +437,8 @@ asciichat_error_t ascii_grid_layout(int source_count, int width, int height,
  *
  * @ingroup video
  */
-ASCIICHAT_API char *ascii_create_grid(ascii_frame_source_t *sources,
-                                      int source_count, int width, int height,
-                                      size_t *out_size);
+char *ascii_create_grid(ascii_frame_source_t *sources, int source_count,
+                        int width, int height, size_t *out_size);
 
 /** @} */
 
@@ -552,7 +546,6 @@ char *get_lum_palette(void);
  * ============================================================================
  */
 
-#ifndef __cplusplus
 /**
  * @brief Print string to stdout
  * @param s String literal to print
@@ -567,7 +560,6 @@ char *get_lum_palette(void);
  * @ingroup video
  */
 #define print(s) fwrite(s, 1, sizeof(s) / sizeof((s)[0]), stdout)
-#endif
 
 /* ============================================================================
  * Terminal Operation Macros

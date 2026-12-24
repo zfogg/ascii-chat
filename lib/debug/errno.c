@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup debug_util
- */
-
-/**
- * @weakgroup debug_util
- * @{
- */
-
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/debug/debug_helpers.h>
 #include <ascii-chat/debug/errno.h>
@@ -144,5 +134,3 @@ void debug_errno_destroy(void) {
     g_debug_errno_errno_deadline = 0;
   }
 }
-
-/** @} */

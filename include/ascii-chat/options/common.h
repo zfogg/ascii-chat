@@ -1,12 +1,7 @@
 /**
- * @weakgroup options
- * @{
- */
-
-/**
- * @file
- * @ingroup options
+ * @file common.h
  * @brief Common utilities and helpers for option parsing across all modes
+ * @ingroup options
  *
  * This module provides shared utilities used by the entire options system:
  * - Validators for numeric ranges, file existence, formats (IP, port, etc.)
@@ -106,7 +101,6 @@
 #define OPTIONS_COMMON_H
 
 #include "../options/options.h"
-#include <ascii-chat/api.h>
 #ifdef _WIN32
 #include <libplatform/windows/getopt.h>
 #else
@@ -650,12 +644,10 @@ void print_project_links(FILE *desc);
  * Consume the root-only --seed option in place before early argument scans.
  * The input argv array must have room for its terminating NULL.
  */
-ASCIICHAT_API asciichat_error_t options_extract_seed(int *argc, char **argv);
+asciichat_error_t options_extract_seed(int *argc, char **argv);
 
 #ifdef __cplusplus
 }
 #endif
 
 #endif // OPTIONS_COMMON_H
-
-/** @} */

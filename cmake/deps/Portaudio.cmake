@@ -67,92 +67,37 @@ if(USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
       set(ALSA_INCLUDE_DIR "${ALSA_PREFIX}/include")
       set(ALSA_LIBRARY "${ALSA_PREFIX}/lib/libasound.a")
     endif()
-    set(_portaudio_patch
-        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/patch-portaudio-cmake.cmake"
-    )
-    dependency_cache_declare(
-      portaudio
+    asciichat_fetchcontent_declare(
+      asciichat_portaudio
       BINARY_DIR
-      "${DEPENDENCY_CACHE_BUILD_DIR}/portaudio"
+      "${ASCIICHAT_DEPS_CACHE_DIR}/build/portaudio"
       EXCLUDE_FROM_ALL
       URL
       https://github.com/PortAudio/portaudio/archive/refs/tags/v19.7.0.tar.gz
-      URL_HASH
-      SHA256=5af29ba58bbdbb7bbcefaaecc77ec8fc413f0db6f4c4e286c40c3e1b83174fa0
       DOWNLOAD_EXTRACT_TIMESTAMP
-      TRUE
-      PATCH_COMMAND
-      "${CMAKE_COMMAND}"
-      "-DPORTAUDIO_SOURCE_DIR=<SOURCE_DIR>"
-      -P
-      "${_portaudio_patch}")
-    fetchcontent_getproperties(portaudio)
-    if(NOT portaudio_POPULATED)
+      TRUE)
+    fetchcontent_getproperties(asciichat_portaudio)
+    if(NOT asciichat_portaudio_POPULATED)
       cmake_policy(PUSH)
       if(POLICY CMP0169)
         cmake_policy(SET CMP0169 OLD)
       endif()
-      dependency_cache_populate(portaudio)
+      fetchcontent_populate(asciichat_portaudio)
       cmake_policy(POP)
     endif()
-    if(FETCHCONTENT_SOURCE_DIR_PORTAUDIO)
-      set(PORTAUDIO_SOURCE_DIR "${portaudio_SOURCE_DIR}")
-      include("${_portaudio_patch}")
-    endif()
+    set(PORTAUDIO_SOURCE_DIR "${asciichat_portaudio_SOURCE_DIR}")
     include(
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
-    set(PA_CACHE_ALSA_INCLUDE "${ALSA_INCLUDE_DIR}")
-    set(PA_CACHE_ALSA_LIBRARY "${ALSA_LIBRARY}")
-    set(PA_CACHE_SHARED "${BUILD_SHARED_LIBS}")
-    set(ASCIICHAT_CACHED_LIBRARY_SHARED "${BUILD_SHARED_LIBS}")
-    if(BUILD_SHARED_LIBS)
-      set(_target portaudio)
-    else()
-      set(_target portaudio_static)
-    endif()
-    if(NOT USE_MUSL)
-      # Discover the platform libraries selected by the actual child project.
-      set(ASCIICHAT_CACHED_CHILD_CONFIGURE_EARLY ON)
-    endif()
-    asciichat_cached_child_library(
-      portaudio
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/portaudio"
-      "${portaudio_SOURCE_DIR}"
-      PORTAUDIO_SOURCE_DIR
-      ${_target}
-      ${_target}
-      portaudio
-      _portaudio_child_binary)
-    unset(ASCIICHAT_CACHED_CHILD_CONFIGURE_EARLY)
-    unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
-    target_include_directories(
-      ${_target}
-      INTERFACE "${portaudio_SOURCE_DIR}/include")
-    if(USE_MUSL)
-      find_package(Threads REQUIRED)
-      target_link_libraries(
-        ${_target}
-        INTERFACE asciichat-alsa Threads::Threads ${CMAKE_DL_LIBS} m)
-    else()
-      include("${_portaudio_child_binary}/portaudio-link-libraries.cmake")
-      if(ASCIICHAT_PORTAUDIO_LINK_LIBRARIES)
-        target_link_libraries(
-          ${_target}
-          INTERFACE ${ASCIICHAT_PORTAUDIO_LINK_LIBRARIES})
-      endif()
-    endif()
-    set(_asciichat_portaudio_source "${portaudio_SOURCE_DIR}" PARENT_SCOPE)
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/patch-portaudio-cmake.cmake")
+    add_subdirectory(
+      "${asciichat_portaudio_SOURCE_DIR}" "${asciichat_portaudio_BINARY_DIR}"
+      EXCLUDE_FROM_ALL)
     if(BUILD_SHARED_LIBS)
       set(_target portaudio)
     else()
       set(_target portaudio_static)
     endif()
     if(TARGET asciichat-alsa-musl)
-      if(TARGET asciichat-portaudio-build)
-        add_dependencies(asciichat-portaudio-build asciichat-alsa-musl)
-      else()
-        add_dependencies(${_target} asciichat-alsa-musl)
-      endif()
+      add_dependencies(${_target} asciichat-alsa-musl)
     endif()
   endfunction()
   asciichat_build_portaudio()
@@ -168,7 +113,7 @@ if(USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
       INTERFACE "${_asciichat_portaudio_target}")
     target_include_directories(
       asciichat-portaudio
-      INTERFACE "${_asciichat_portaudio_source}/include")
+      INTERFACE "${asciichat_portaudio_SOURCE_DIR}/include")
   endif()
   return()
 endif()

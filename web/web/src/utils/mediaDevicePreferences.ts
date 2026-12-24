@@ -38,11 +38,11 @@ export async function resolveCameraDeviceId({
     try {
       const legacy: unknown = JSON.parse(params.get("mediaDevices")!);
       if (
-        legacy
-        && typeof legacy === "object"
-        && "cameraId" in legacy
-        && typeof legacy.cameraId === "string"
-        && legacy.cameraId
+        legacy &&
+        typeof legacy === "object" &&
+        "cameraId" in legacy &&
+        typeof legacy.cameraId === "string" &&
+        legacy.cameraId
       ) {
         return legacy.cameraId;
       }
@@ -54,8 +54,8 @@ export async function resolveCameraDeviceId({
   const indexValue = params.get("videoDeviceIndex");
   const cameraIndex = indexValue === null ? null : Number(indexValue);
   if (
-    cameraIndex !== null
-    && (!Number.isInteger(cameraIndex) || cameraIndex < 0 || !indexValue?.trim())
+    cameraIndex !== null &&
+    (!Number.isInteger(cameraIndex) || cameraIndex < 0 || !indexValue?.trim())
   ) {
     throw new Error("videoDeviceIndex must be a non-negative integer");
   }
@@ -65,8 +65,9 @@ export async function resolveCameraDeviceId({
     return storedCameraId;
   }
 
-  const choices = cameras
-    ?? (await navigator.mediaDevices.enumerateDevices()).filter(
+  const choices =
+    cameras ??
+    (await navigator.mediaDevices.enumerateDevices()).filter(
       (device) => device.kind === "videoinput",
     );
   if (cameraIndex !== null && !choices[cameraIndex]) {

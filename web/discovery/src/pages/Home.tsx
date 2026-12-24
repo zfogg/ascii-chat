@@ -12,13 +12,12 @@ import {
   ServerStatusSection,
   UsageExamplesWrapper,
 } from "../components/home";
-import { discoverySshKey } from "../config/key";
 import { getGpgFingerprint, getSshFingerprint } from "../utils/keyFingerprints";
 
 function Home() {
   useScrollToHash(100);
   const [sshKey, _setSshKey] = useState(
-    import.meta.env.VITE_SSH_PUBLIC_KEY || discoverySshKey,
+    import.meta.env.VITE_SSH_PUBLIC_KEY || "",
   );
   const [gpgKey, _setGpgKey] = useState(
     import.meta.env.VITE_GPG_PUBLIC_KEY || "",

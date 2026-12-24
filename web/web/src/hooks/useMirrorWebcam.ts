@@ -1,18 +1,21 @@
-import { cameraConstraints, microphoneConstraints } from "@ascii-chat/shared/devices/mediaDevicePreferences";
-import { cameraAcquisitionFps, preferCameraMaximum } from "ascii-chat/capture/cameraRate";
-import { AsciiChatContext } from "ascii-chat/react";
-import { useTestPattern } from "ascii-chat/video";
+import {
+  cameraConstraints,
+  microphoneConstraints,
+} from "@ascii-chat/shared/devices/mediaDevicePreferences";
+import { useTestPattern } from "@ascii-chat/shared/hooks";
 import {
   type MutableRefObject,
   type RefObject,
   useCallback,
-  useContext,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
 } from "react";
-import type { AsciiChatSettingsState } from "../components";
+import {
+  cameraAcquisitionFps,
+  preferCameraMaximum,
+} from "../../../packages/shared/src/capture/cameraRate";
+import type { BinarySettingsConfig } from "../components";
 import { acquireMediaStream } from "../utils/acquireMediaStream";
 import {
   getMediaDevicePreferences,
@@ -24,7 +27,7 @@ import { type MediaSource, MediaSourceType } from "./useClientLike";
 import { applyMirrorWasmSettings } from "./useWasmOptions";
 
 interface UseMirrorWebcamParams {
-  settings: AsciiChatSettingsState;
+  settings: BinarySettingsConfig;
   videoRef: RefObject<HTMLVideoElement | null>;
   canvasRef: RefObject<HTMLCanvasElement | null>;
   streamRef: MutableRefObject<MediaStream | null>;
@@ -68,11 +71,6 @@ export function useMirrorWebcam({
   captureAudio = true,
   terminalDimensions,
 }: UseMirrorWebcamParams) {
-  const context = useContext(AsciiChatContext);
-  const devicePreferencesRef = useRef(context?.devicePreferences);
-  useLayoutEffect(() => {
-    devicePreferencesRef.current = context?.devicePreferences;
-  }, [context?.devicePreferences]);
   const testPattern = useTestPattern();
   const devAutoStartRef = useRef(false);
   const startGenerationRef = useRef(0);
@@ -81,8 +79,9 @@ export function useMirrorWebcam({
   const pendingDisplayRef = useRef<MediaStream | undefined>(undefined);
   const [isStarting, setIsStarting] = useState(false);
   const permissionGranted = true;
-  const audioOnly = !!settings.animationEnabled
-    && (settings.animation === "waveform" || settings.animation === "fft");
+  const audioOnly =
+    !!settings.animationEnabled &&
+    (settings.animation === "waveform" || settings.animation === "fft");
 
   const startCapture = useCallback(async () => {
     const providedStream = pendingDisplayRef.current;
@@ -138,35 +137,33 @@ export function useMirrorWebcam({
       );
       console.time("[Mirror] getUserMedia (incl browser permission)");
       console.log("[Mirror] Calling getUserMedia...");
-      const devicePreferences = devicePreferencesRef.current ?? getMediaDevicePreferences();
+      const devicePreferences = getMediaDevicePreferences();
       retainedAudio = captureAudio
         ? (streamRef.current
-          ?.getAudioTracks()
-          .filter((track) => track.readyState === "live") ?? [])
+            ?.getAudioTracks()
+            .filter((track) => track.readyState === "live") ?? [])
         : [];
-      const cameraId = audioOnly || providedStream ? "" : await resolveCameraDeviceId(
-        devicePreferencesRef.current && !new URLSearchParams(window.location.search).has("videoDeviceIndex")
-          ? { selectedCameraId: devicePreferences.cameraId }
-          : {},
-      );
+      const cameraId =
+        audioOnly || providedStream ? "" : await resolveCameraDeviceId();
       if (generation !== startGenerationRef.current) return false;
       const mediaConstraints: MediaStreamConstraints = {
         video: audioOnly
           ? false
           : cameraConstraints(cameraId, {
-            width: { ideal: 1280 },
-            height: { ideal: 720 },
-            frameRate: { ideal: cameraAcquisitionFps() },
-            facingMode: "user",
-          }),
+              width: { ideal: 1280 },
+              height: { ideal: 720 },
+              frameRate: { ideal: cameraAcquisitionFps() },
+              facingMode: "user",
+            }),
         // Keep the microphone track available so waveform/FFT can be enabled
         // after the camera has started, without requiring a reconnect.
-        audio: !captureAudio || retainedAudio.length
-          ? false
-          : microphoneConstraints(devicePreferences.microphoneId),
+        audio:
+          !captureAudio || retainedAudio.length
+            ? false
+            : microphoneConstraints(devicePreferences.microphoneId),
       };
       let stream: MediaStream | undefined;
-      for (let attempt = 0;; attempt++) {
+      for (let attempt = 0; ; attempt++) {
         owner.signal.throwIfAborted();
         try {
           if (providedStream) {
@@ -204,9 +201,10 @@ export function useMirrorWebcam({
           acquiredStream = stream;
           break;
         } catch (cause) {
-          const busy = cause instanceof DOMException
-            && (cause.name === "NotReadableError"
-              || cause.name === "TrackStartError");
+          const busy =
+            cause instanceof DOMException &&
+            (cause.name === "NotReadableError" ||
+              cause.name === "TrackStartError");
           if (!busy || attempt >= 5 || owner.signal.aborted) throw cause;
           // Closing the previous tab/stream can release a Windows camera
           // asynchronously. Keep one cancellable startup while it settles.
@@ -264,15 +262,17 @@ export function useMirrorWebcam({
       }
       const video = videoRef.current;
       console.time("[Mirror] loadedmetadata");
-      const directCapture = typeof (window as Window & { MediaStreamTrackProcessor?: unknown })
-        .MediaStreamTrackProcessor === "function";
-      const metadataReady = directCapture || video.readyState >= HTMLMediaElement.HAVE_METADATA
-        ? Promise.resolve()
-        : new Promise<void>((resolve) => {
-          video.addEventListener("loadedmetadata", () => resolve(), {
-            once: true,
-          });
-        });
+      const directCapture =
+        typeof (window as Window & { MediaStreamTrackProcessor?: unknown })
+          .MediaStreamTrackProcessor === "function";
+      const metadataReady =
+        directCapture || video.readyState >= HTMLMediaElement.HAVE_METADATA
+          ? Promise.resolve()
+          : new Promise<void>((resolve) => {
+              video.addEventListener("loadedmetadata", () => resolve(), {
+                once: true,
+              });
+            });
       video.muted = true;
       video.srcObject = stream;
       const playback = video.play();
@@ -281,8 +281,8 @@ export function useMirrorWebcam({
         // video's compositor. Its play promise must not block C rendering.
         void playback.catch((cause: unknown) => {
           if (
-            !owner.signal.aborted
-            && generation === startGenerationRef.current
+            !owner.signal.aborted &&
+            generation === startGenerationRef.current
           ) {
             console.warn(
               "[Mirror] Hidden video playback unavailable; using direct camera capture",
@@ -376,10 +376,10 @@ export function useMirrorWebcam({
   useEffect(() => {
     const stream = streamRef.current;
     if (
-      !isWebcamRunning
-      || mediaSource !== MediaSourceType.WEBCAM
-      || !stream
-      || testPattern.enabled
+      !isWebcamRunning ||
+      mediaSource !== MediaSourceType.WEBCAM ||
+      !stream ||
+      testPattern.enabled
     ) {
       return;
     }
@@ -470,20 +470,22 @@ export function useMirrorWebcam({
       const change = (event as CustomEvent<MediaDevicePreferencesChange>)
         .detail;
       if (
-        !change
-        || (!change.changedKeys.includes("cameraId")
-          && !change.changedKeys.includes("microphoneId"))
+        !change ||
+        (!change.changedKeys.includes("cameraId") &&
+          !change.changedKeys.includes("microphoneId"))
       ) {
         return;
       }
 
       const stream = streamRef.current;
       if (!stream || mediaSource === MediaSourceType.SCREEN) return;
-      const activeCameraId = stream.getVideoTracks()[0]?.getSettings().deviceId ?? "";
-      const activeMicrophoneId = stream.getAudioTracks()[0]?.getSettings().deviceId ?? "";
+      const activeCameraId =
+        stream.getVideoTracks()[0]?.getSettings().deviceId ?? "";
+      const activeMicrophoneId =
+        stream.getAudioTracks()[0]?.getSettings().deviceId ?? "";
       if (
-        activeCameraId === change.preferences.cameraId
-        && activeMicrophoneId === change.preferences.microphoneId
+        activeCameraId === change.preferences.cameraId &&
+        activeMicrophoneId === change.preferences.microphoneId
       ) {
         return;
       }
@@ -560,14 +562,15 @@ export function useMirrorWebcam({
   useEffect(() => {
     const testMode = testPattern.enabled;
     const video = videoRef.current;
-    const hasMediaSource = streamRef.current !== null
-      || video?.srcObject !== null
-      || (video?.src !== undefined && video.src !== "");
+    const hasMediaSource =
+      streamRef.current !== null ||
+      video?.srcObject !== null ||
+      (video?.src !== undefined && video.src !== "");
     if (
-      isWebcamRunning
-      && mediaSource !== MediaSourceType.FILE
-      && !testMode
-      && !hasMediaSource
+      isWebcamRunning &&
+      mediaSource !== MediaSourceType.FILE &&
+      !testMode &&
+      !hasMediaSource
     ) {
       setIsWebcamRunning(false);
       setMediaSource(null);
@@ -590,45 +593,42 @@ export function useMirrorWebcam({
   // a normal mirror page must only request camera or microphone access after a click.
   useEffect(() => {
     const effectTime = performance.now();
-    const hasDimensions = terminalDimensions
-      && terminalDimensions.cols > 0
-      && terminalDimensions.rows > 0;
+    const hasDimensions =
+      terminalDimensions &&
+      terminalDimensions.cols > 0 &&
+      terminalDimensions.rows > 0;
 
     const nodeEnv = import.meta.env["NODE_ENV"];
     const testMode = testPattern.enabled;
     console.log(
-      `[Mirror] TEST AUTO-START EFFECT at ${
-        effectTime.toFixed(
-          0,
-        )
-      }ms: NODE_ENV=${nodeEnv}, testMode=${testMode}, wasmInit=${wasmInitialized}, permGranted=${permissionGranted}, webcamRunning=${isWebcamRunning}, alreadyStarted=${devAutoStartRef.current}, hasDims=${hasDimensions}`,
+      `[Mirror] TEST AUTO-START EFFECT at ${effectTime.toFixed(
+        0,
+      )}ms: NODE_ENV=${nodeEnv}, testMode=${testMode}, wasmInit=${wasmInitialized}, permGranted=${permissionGranted}, webcamRunning=${isWebcamRunning}, alreadyStarted=${devAutoStartRef.current}, hasDims=${hasDimensions}`,
     );
 
-    const shouldStart = nodeEnv !== "production"
-      && testMode
-      && wasmInitialized
-      && permissionGranted
-      && !isWebcamRunning
-      && !devAutoStartRef.current
-      && hasDimensions;
+    const shouldStart =
+      nodeEnv !== "production" &&
+      testMode &&
+      wasmInitialized &&
+      permissionGranted &&
+      !isWebcamRunning &&
+      !devAutoStartRef.current &&
+      hasDimensions;
 
     console.log(
       `[Mirror] TEST AUTO-START check: shouldStart=${shouldStart} (nodeEnv OK=${
         nodeEnv !== "production"
-      }, testMode=${testMode}, wasmInit=${wasmInitialized}, permGranted=${permissionGranted}, !webcamRunning=${!isWebcamRunning}, !alreadyStarted=${!devAutoStartRef
-        .current}, hasDims=${hasDimensions})`,
+      }, testMode=${testMode}, wasmInit=${wasmInitialized}, permGranted=${permissionGranted}, !webcamRunning=${!isWebcamRunning}, !alreadyStarted=${!devAutoStartRef.current}, hasDims=${hasDimensions})`,
     );
 
     if (shouldStart) {
       devAutoStartRef.current = true;
       console.log(
-        `[Mirror] starting synthetic test input at ${
-          performance
-            .now()
-            .toFixed(
-              0,
-            )
-        }ms with dimensions ${terminalDimensions.cols}x${terminalDimensions.rows}`,
+        `[Mirror] starting synthetic test input at ${performance
+          .now()
+          .toFixed(
+            0,
+          )}ms with dimensions ${terminalDimensions.cols}x${terminalDimensions.rows}`,
       );
       console.time("[Mirror] startWebcam()");
       void Promise.resolve()

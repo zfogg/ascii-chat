@@ -1,12 +1,7 @@
 /**
- * @file
+ * @file media/ffmpeg_encoder.c
  * @ingroup media
  * @brief FFmpeg video/image file encoder for render-file output
- */
-
-/**
- * @weakgroup media
- * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -21,7 +16,6 @@
 #include <ascii-chat/media/ffmpeg_encoder.h>
 #include <ascii-chat/util/stdout_writer.h>
 #include <ascii-chat/util/time.h>
-#include <libplatform/atomic.h>
 #include <libplatform/compiler.h>
 #include <libplatform/filesystem.h>
 #include <libplatform/memory.h>
@@ -78,7 +72,6 @@ struct ffmpeg_encoder_s {
   int has_audio_stream;              // Whether audio stream was created
   int is_stdout_pipe;                // Whether writing to stdout (non-seekable)
   FILE *stdout_stream; // Retained before LOG_IO temporarily redirects stdio
-  FILE *stdout_copy;   // Borrowed from the CLI for the render session
   uint64_t previous_captured_ns;   // Previous frame's capture timestamp (for
                                    // snapshot mode)
   double snapshot_actual_duration; // Actual wall-clock duration in snapshot
@@ -108,7 +101,8 @@ static void get_audio_codec_from_extension(const char *path,
   *sample_fmt = AV_SAMPLE_FMT_NONE;
 
   if (!dot) {
-    // Prefer Opus for streamed output when that encoder is available.
+    // Use Opus for stdout (pipe/non-seekable output, part of WebM), otherwise
+    // default to AAC
     if (path && strcmp(path, "-") == 0) {
       *has_audio = 1;
       *audio_codec = "libopus";
@@ -266,12 +260,6 @@ static asciichat_error_t encoder_init_audio_stream(ffmpeg_encoder_t *enc,
 
   // Find audio encoder
   const AVCodec *audio_codec = avcodec_find_encoder_by_name(audio_codec_name);
-  if (!audio_codec && enc->is_stdout_pipe) {
-    // Stdout uses fragmented MP4, which also supports the bundled AAC encoder.
-    audio_codec_name = "aac";
-    target_sample_fmt = AV_SAMPLE_FMT_FLTP;
-    audio_codec = avcodec_find_encoder_by_name(audio_codec_name);
-  }
   if (!audio_codec) {
     log_warn("audio encoder '%s' not found, skipping audio", audio_codec_name);
     enc->has_audio_stream = 0;
@@ -681,12 +669,6 @@ static asciichat_error_t encoder_init_video_frames(ffmpeg_encoder_t *enc) {
   return ASCIICHAT_OK;
 }
 
-static atomic_ptr_t stdout_copy;
-
-void ffmpeg_encoder_set_stdout_copy(FILE *stream) {
-  atomic_ptr_store(&stdout_copy, stream);
-}
-
 #if LIBAVFORMAT_VERSION_MAJOR >= 61
 static int encoder_stdout_write(void *opaque, const uint8_t *data, int size) {
 #else
@@ -694,14 +676,9 @@ static int encoder_stdout_write(void *opaque, uint8_t *data, int size) {
 #endif
   if (size < 0)
     return AVERROR(EINVAL);
-  ffmpeg_encoder_t *enc = opaque;
-  if (stdout_writer_write(enc->stdout_stream, data, (size_t)size) !=
-      ASCIICHAT_OK)
-    return AVERROR(EIO);
-  if (enc->stdout_copy &&
-      stdout_writer_write(enc->stdout_copy, data, (size_t)size) != ASCIICHAT_OK)
-    return AVERROR(EIO);
-  return size;
+  return stdout_writer_write(opaque, data, (size_t)size) == ASCIICHAT_OK
+             ? size
+             : AVERROR(EIO);
 }
 
 static void encoder_log_callback(void *context, int level, const char *format,
@@ -742,7 +719,6 @@ static asciichat_error_t encoder_open_output(ffmpeg_encoder_t *enc,
   if (!(enc->fmt_ctx->oformat->flags & AVFMT_NOFILE)) {
     const char *open_path = output_path;
     if (enc->is_stdout_pipe) {
-      enc->stdout_copy = atomic_ptr_load(&stdout_copy);
       int fd = platform_dup(STDOUT_FILENO);
       if (fd >= 0) {
         enc->stdout_stream = platform_fdopen("render stdout", fd, "wb");
@@ -751,9 +727,9 @@ static asciichat_error_t encoder_open_output(ffmpeg_encoder_t *enc,
       }
       uint8_t *buffer = av_malloc(FFMPEG_STDOUT_AVIO_BUFFER_SIZE);
       if (buffer && enc->stdout_stream)
-        enc->fmt_ctx->pb =
-            avio_alloc_context(buffer, FFMPEG_STDOUT_AVIO_BUFFER_SIZE, 1, enc,
-                               NULL, encoder_stdout_write, NULL);
+        enc->fmt_ctx->pb = avio_alloc_context(
+            buffer, FFMPEG_STDOUT_AVIO_BUFFER_SIZE, 1, enc->stdout_stream, NULL,
+            encoder_stdout_write, NULL);
       if (!enc->fmt_ctx->pb) {
         av_free(buffer);
         if (enc->stdout_stream) {
@@ -1583,5 +1559,3 @@ void ffmpeg_encoder_set_live_timing(ffmpeg_encoder_t *enc) {
   if (enc)
     enc->live_timing = true;
 }
-
-/** @} */

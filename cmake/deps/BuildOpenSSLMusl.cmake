@@ -5,8 +5,6 @@ foreach(
   IN
   ITEMS
   OPENSSL_SOURCE_DIR
-  OPENSSL_WORK_DIR
-  OPENSSL_LOCK_FILE
   OPENSSL_TARGET
   OPENSSL_PREFIX
   OPENSSL_CC
@@ -18,24 +16,6 @@ foreach(
     message(FATAL_ERROR "${_required} is required to build OpenSSL for musl")
   endif()
 endforeach()
-
-file(LOCK "${OPENSSL_LOCK_FILE}" GUARD PROCESS TIMEOUT 1200)
-file(MAKE_DIRECTORY "${OPENSSL_WORK_DIR}")
-if(
-  EXISTS
-  "${OPENSSL_CONFIG_STAMP}"
-  AND
-  EXISTS
-  "${OPENSSL_PREFIX}/lib/libssl.a"
-  AND
-  EXISTS
-  "${OPENSSL_PREFIX}/lib/libcrypto.a")
-  file(READ "${OPENSSL_CONFIG_STAMP}" _cached_signature)
-  string(STRIP "${_cached_signature}" _cached_signature)
-  if(_cached_signature STREQUAL OPENSSL_SIGNATURE)
-    return()
-  endif()
-endif()
 
 execute_process(
   COMMAND
@@ -57,7 +37,7 @@ execute_process(
     no-tests
     no-ui-console
     -fPIC
-  WORKING_DIRECTORY "${OPENSSL_WORK_DIR}"
+  WORKING_DIRECTORY "${OPENSSL_SOURCE_DIR}"
   RESULT_VARIABLE _configure_result
   OUTPUT_VARIABLE _configure_output
   ERROR_VARIABLE _configure_error)
@@ -69,7 +49,7 @@ endif()
 
 execute_process(
   COMMAND ${CMAKE_COMMAND} -E env make -j${OPENSSL_JOBS}
-  WORKING_DIRECTORY "${OPENSSL_WORK_DIR}"
+  WORKING_DIRECTORY "${OPENSSL_SOURCE_DIR}"
   RESULT_VARIABLE _build_result
   OUTPUT_VARIABLE _build_output
   ERROR_VARIABLE _build_error)
@@ -80,7 +60,7 @@ endif()
 
 execute_process(
   COMMAND make install_sw
-  WORKING_DIRECTORY "${OPENSSL_WORK_DIR}"
+  WORKING_DIRECTORY "${OPENSSL_SOURCE_DIR}"
   RESULT_VARIABLE _install_result
   OUTPUT_VARIABLE _install_output
   ERROR_VARIABLE _install_error)

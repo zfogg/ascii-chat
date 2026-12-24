@@ -1,13 +1,7 @@
-/**
- * @weakgroup video
- * @{
- */
-
 #pragma once
 
 /**
- * @file
- * @ingroup video
+ * @file video/h265/decoder.h
  * @brief HEVC/H.265 decoder for ASCII art frames using libde265
  *
  * Decodes x265-encoded ASCII art frames back into terminal grid data.
@@ -21,7 +15,6 @@
  *   [flags: u8][width: u16][height: u16][encoded_data: x265]
  */
 
-#include <ascii-chat/api.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/media/codecs.h>
 #include <stdbool.h>
@@ -45,14 +38,14 @@ typedef struct h265_decoder h265_decoder_t;
  *
  * @return Decoder handle, or NULL on error
  */
-ASCIICHAT_API h265_decoder_t *h265_decoder_create(void);
+h265_decoder_t *h265_decoder_create(void);
 
 /**
  * Destroy an x265 decoder
  *
  * @param decoder Decoder to destroy (may be NULL)
  */
-ASCIICHAT_API void h265_decoder_destroy(h265_decoder_t *decoder);
+void h265_decoder_destroy(h265_decoder_t *decoder);
 
 /**
  * Decode an x265-encoded ASCII frame
@@ -80,10 +73,10 @@ ASCIICHAT_API void h265_decoder_destroy(h265_decoder_t *decoder);
  *   h265_decode(decoder, packet, packet_size, &width, &height,
  *               ascii_grid, &decoded_size);
  */
-ASCIICHAT_API asciichat_error_t
-h265_decode(h265_decoder_t *decoder, const uint8_t *encoded_packet,
-            size_t packet_size, uint16_t *output_width, uint16_t *output_height,
-            uint8_t *output_buf, size_t *output_size);
+asciichat_error_t h265_decode(h265_decoder_t *decoder,
+                              const uint8_t *encoded_packet, size_t packet_size,
+                              uint16_t *output_width, uint16_t *output_height,
+                              uint8_t *output_buf, size_t *output_size);
 
 /**
  * Get decoder statistics
@@ -94,11 +87,9 @@ h265_decode(h265_decoder_t *decoder, const uint8_t *encoded_packet,
  * @param last_width Output: width of last decoded frame
  * @param last_height Output: height of last decoded frame
  */
-ASCIICHAT_API void h265_decoder_get_stats(h265_decoder_t *decoder,
-                                          uint64_t *total_frames,
-                                          uint64_t *keyframes,
-                                          uint16_t *last_width,
-                                          uint16_t *last_height);
+void h265_decoder_get_stats(h265_decoder_t *decoder, uint64_t *total_frames,
+                            uint64_t *keyframes, uint16_t *last_width,
+                            uint16_t *last_height);
 
 /** Persistent Annex B decoder for call video. */
 struct video_rgb_decoder;
@@ -113,18 +104,18 @@ typedef void (*video_rgb_frame_fn)(const uint8_t *pixels, size_t stride,
 
 /** Codec bits for the call decoders available in this build, including raw
  * video. */
-ASCIICHAT_API uint32_t video_rgb_decoder_capabilities(void);
-ASCIICHAT_API void video_rgb_decoder_destroy(struct video_rgb_decoder *decoder);
+uint32_t video_rgb_decoder_capabilities(void);
+void video_rgb_decoder_destroy(struct video_rgb_decoder *decoder);
 
 /** Decode an access unit and convert pictures accepted by the optional
  * admission callback. */
-ASCIICHAT_API asciichat_error_t video_rgb_decode(
-    struct video_rgb_decoder **decoder, video_codec_t codec, uint32_t width,
-    uint32_t height, uint8_t flags, const void *data, size_t size,
-    video_rgb_admit_fn admit, video_rgb_frame_fn output, void *context);
+asciichat_error_t video_rgb_decode(struct video_rgb_decoder **decoder,
+                                   video_codec_t codec, uint32_t width,
+                                   uint32_t height, uint8_t flags,
+                                   const void *data, size_t size,
+                                   video_rgb_admit_fn admit,
+                                   video_rgb_frame_fn output, void *context);
 
 #ifdef __cplusplus
 }
 #endif
-
-/** @} */

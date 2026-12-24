@@ -10,15 +10,12 @@
  */
 
 /**
- * @file
- * @ingroup webcam
- */
-
-/**
  * @brief This is the handoff point for webcam device info. Callers fill `index`
  * before passing it on; consumers read the values during the operation and
  * return ownership only where the member contract explicitly says they do.
+ * @file os/webcam.h
  * @brief Operating system specific functionality (webcam capture, etc.)
+ * @ingroup webcam
  * @addtogroup webcam
  * @{
  *
@@ -67,7 +64,6 @@
  * @date August 2025
  */
 
-#include <ascii-chat/api.h>
 #include <ascii-chat/video/rgba/image.h>
 #include <stdint.h>
 
@@ -131,8 +127,8 @@ typedef struct {
  *
  * @ingroup webcam
  */
-ASCIICHAT_API asciichat_error_t
-webcam_list_devices(webcam_device_info_t **devices, unsigned int *count);
+asciichat_error_t webcam_list_devices(webcam_device_info_t **devices,
+                                      unsigned int *count);
 
 /**
  * @brief Free device list returned by webcam_list_devices()
@@ -143,7 +139,7 @@ webcam_list_devices(webcam_device_info_t **devices, unsigned int *count);
  *
  * @ingroup webcam
  */
-ASCIICHAT_API void webcam_free_device_list(webcam_device_info_t *devices);
+void webcam_free_device_list(webcam_device_info_t *devices);
 
 /** @} */
 
@@ -183,7 +179,7 @@ typedef struct webcam_context_t webcam_context_t;
  *
  * @ingroup webcam
  */
-ASCIICHAT_API void webcam_print_init_error_help(asciichat_error_t error_code);
+void webcam_print_init_error_help(asciichat_error_t error_code);
 
 /** @} */
 
@@ -212,8 +208,8 @@ ASCIICHAT_API void webcam_print_init_error_help(asciichat_error_t error_code);
  *
  * @ingroup webcam
  */
-ASCIICHAT_API asciichat_error_t
-webcam_init_context(webcam_context_t **ctx, unsigned short int device_index);
+asciichat_error_t webcam_init_context(webcam_context_t **ctx,
+                                      unsigned short int device_index);
 
 /**
  * @brief Clean up webcam context and release resources
@@ -227,7 +223,7 @@ webcam_init_context(webcam_context_t **ctx, unsigned short int device_index);
  *
  * @ingroup webcam
  */
-ASCIICHAT_API void webcam_cleanup_context(webcam_context_t *ctx);
+void webcam_cleanup_context(webcam_context_t *ctx);
 
 /**
  * @brief Flush/interrupt pending read operations on webcam context
@@ -237,7 +233,7 @@ ASCIICHAT_API void webcam_cleanup_context(webcam_context_t *ctx);
  *
  * @ingroup webcam
  */
-ASCIICHAT_API void webcam_flush_context(webcam_context_t *ctx);
+void webcam_flush_context(webcam_context_t *ctx);
 
 /**
  * @brief Capture a frame from webcam context
@@ -257,9 +253,8 @@ ASCIICHAT_API void webcam_flush_context(webcam_context_t *ctx);
  *
  * @ingroup webcam
  */
-ASCIICHAT_API image_t *webcam_read_context(webcam_context_t *ctx);
+image_t *webcam_read_context(webcam_context_t *ctx);
 
-#if defined(__linux__) || defined(__EMSCRIPTEN__)
 /**
  * @brief Get the most recent frame from async camera thread (non-blocking)
  * @param ctx Webcam context (must not be NULL)
@@ -283,8 +278,7 @@ ASCIICHAT_API image_t *webcam_read_context(webcam_context_t *ctx);
  *
  * @ingroup webcam
  */
-ASCIICHAT_API image_t *webcam_read_async(webcam_context_t *ctx);
-#endif
+image_t *webcam_read_async(webcam_context_t *ctx);
 
 /**
  * @brief Get webcam frame dimensions
@@ -302,11 +296,11 @@ ASCIICHAT_API image_t *webcam_read_async(webcam_context_t *ctx);
  *
  * @ingroup webcam
  */
-ASCIICHAT_API asciichat_error_t webcam_get_dimensions(webcam_context_t *ctx,
-                                                      int *width, int *height);
+asciichat_error_t webcam_get_dimensions(webcam_context_t *ctx, int *width,
+                                        int *height);
 
 /** Return the negotiated capture rate, or 0 when unavailable. */
-ASCIICHAT_API double webcam_get_fps(webcam_context_t *ctx);
+double webcam_get_fps(webcam_context_t *ctx);
 
 /** @} */
 

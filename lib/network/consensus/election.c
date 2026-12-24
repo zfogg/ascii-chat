@@ -1,12 +1,6 @@
 /**
- * @file
- * @ingroup consensus
+ * @file network/consensus/election.c
  * @brief Deterministic election algorithm
- */
-
-/**
- * @weakgroup consensus
- * @{
  */
 
 #include <ascii-chat/asciichat_errno.h>
@@ -166,5 +160,3 @@ consensus_election_verify(const participant_metrics_t *metrics, int num_metrics,
                                     : backup_idx == computed_backup);
   return ASCIICHAT_OK;
 }
-
-/** @} */

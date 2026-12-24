@@ -1,5 +1,5 @@
 /**
- * @file
+ * @file server/stream.c
  * @ingroup server_stream
  * @brief 🎬 Multi-client video mixer: frame generation, ASCII conversion, and
  * per-client personalized rendering
@@ -130,11 +130,6 @@
  * @see palette.c For client palette management
  */
 
-/**
- * @weakgroup server_stream
- * @{
- */
-
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define SERVER_STREAM_HEX_BUFFER_SIZE 300
 #define SERVER_STREAM_ASCII_BUFFER_SIZE 100
@@ -143,7 +138,6 @@
 #include <float.h>
 #include <libplatform/atomic.h>
 #include <math.h>
-#include <stdckdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
@@ -153,7 +147,6 @@
 #include "stream.h"
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/common.h>
-#include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/packet/queue.h>
 #include <ascii-chat/ringbuffer.h>
 #include <ascii-chat/util/aspect_ratio.h>
@@ -598,8 +591,7 @@ static void calculate_optimal_grid_layout(
   float avg_aspect = 0.0f;
   int aspect_count = 0;
   for (int i = 0; i < source_count; i++) {
-    if (sources[i].has_video && sources[i].image && sources[i].image->w > 0 &&
-        sources[i].image->h > 0) {
+    if (sources[i].has_video && sources[i].image) {
       float aspect = (float)sources[i].image->w / (float)sources[i].image->h;
       avg_aspect += aspect;
       aspect_count++;
@@ -616,10 +608,16 @@ static void calculate_optimal_grid_layout(
   int best_rows = sources_with_video;
   float best_utilization = 0.0f;
 
-  // A cell needs at least 20 terminal columns.
-  for (int cols = 1; cols <= sources_with_video && cols <= terminal_width / 20;
-       cols++) {
-    int rows = sources_with_video / cols + (sources_with_video % cols != 0);
+  // Try grid configurations from 1x1 up to reasonable limits
+  for (int cols = 1; cols <= sources_with_video; cols++) {
+    int rows = (sources_with_video + cols - 1) / cols; // Ceiling division
+
+    // Skip configurations with too many empty cells (more than one row worth)
+    int total_cells = cols * rows;
+    int empty_cells = total_cells - sources_with_video;
+    if (empty_cells > cols) {
+      continue;
+    }
 
     // Calculate cell dimensions for this configuration
     int cell_width = terminal_width / cols;
@@ -635,7 +633,7 @@ static void calculate_optimal_grid_layout(
     // IMPORTANT: Account for character aspect ratio (chars are 2x taller than
     // wide)
     float total_area_used = 0.0f;
-    int64_t cell_area = (int64_t)cell_width * cell_height;
+    int cell_area = cell_width * cell_height;
 
     for (int i = 0; i < sources_with_video; i++) {
       // Use average aspect ratio for calculation
@@ -672,11 +670,11 @@ static void calculate_optimal_grid_layout(
       }
 
       // Add area used by this video
-      total_area_used += (float)((int64_t)fitted_width * fitted_height);
+      total_area_used += fitted_width * fitted_height;
     }
 
     // Calculate utilization percentage
-    float total_available_area = (float)cell_area * (float)sources_with_video;
+    float total_available_area = (float)(cell_area * sources_with_video);
     float utilization = total_area_used / total_available_area;
 
     float test_cell_visual_aspect =
@@ -742,14 +740,7 @@ static image_t *create_multi_source_composite(
 
   // Create composite with final dimensions - no recreation needed
   image_t *composite = image_new(composite_width_px, composite_height_px);
-  if (!composite)
-    return NULL;
   image_clear(composite);
-
-  int cell_width_px = composite->w / grid_cols;
-  int cell_height_px = composite->h / grid_rows;
-  if (cell_width_px == 0 || cell_height_px == 0)
-    return composite;
 
   // Place each source in the grid
   int video_source_index = 0; // Track only sources with video
@@ -762,18 +753,38 @@ static image_t *create_multi_source_composite(
     int col = video_source_index % grid_cols;
     video_source_index++;
 
+    // Use actual composite dimensions for cell calculations
+    // Composite is now in PIXELS (already converted from terminal characters)
+    int cell_width_px = composite->w / grid_cols;
+    int cell_height_px = composite->h / grid_rows;
+
+    // Calculate aspect ratios
+    float src_aspect = (float)sources[i].image->w / (float)sources[i].image->h;
+    float cell_visual_aspect = (float)cell_width_px / (float)cell_height_px;
+
     int target_width_px, target_height_px;
-    calculate_fit_dimensions_pixel(sources[i].image->w, sources[i].image->h,
-                                   cell_width_px, cell_height_px,
-                                   &target_width_px, &target_height_px);
 
-    log_dev_every(LOG_RATE_NORMAL, "Cell %d: %dx%d px -> target %dx%d px",
-                  video_source_index - 1, cell_width_px, cell_height_px,
-                  target_width_px, target_height_px);
+    // CONTAIN strategy: Fill one dimension completely, let other scale down
+    // (never overflow) Compare aspects to decide which dimension to fill
+    if (src_aspect > cell_visual_aspect) {
+      // Video is WIDER than cell → fill WIDTH (height will be smaller)
+      target_width_px = cell_width_px;
+      target_height_px = (int)((cell_width_px / src_aspect) + 0.5f);
+    } else {
+      // Video is TALLER than cell → fill HEIGHT (width will be smaller)
+      target_height_px = cell_height_px;
+      target_width_px = (int)((cell_height_px * src_aspect) + 0.5f);
+    }
 
+    log_dev_every(
+        LOG_RATE_NORMAL,
+        "Cell %d: %dx%d px, video %.1f, cell %.2f → target %dx%d px (fill %s)",
+        video_source_index - 1, cell_width_px, cell_height_px, src_aspect,
+        cell_visual_aspect, target_width_px, target_height_px,
+        (src_aspect > cell_visual_aspect) ? "WIDTH" : "HEIGHT");
+
+    // Create resized image with standard allocation
     image_t *resized = image_new(target_width_px, target_height_px);
-    if (!resized)
-      continue;
     image_resize(sources[i].image, resized);
 
     // Calculate cell position in pixels (after any composite recreation)
@@ -835,125 +846,16 @@ static image_t *create_multi_source_composite(
   return composite;
 }
 
-static void send_video_upload_target(client_info_t *client, uint32_t width,
-                                     uint32_t height, bool cover) {
-  uint64_t key = ((uint64_t)cover << 32) | ((uint64_t)width << 16) | height;
-  mutex_lock(&client->send_mutex);
-  if (client->transport && !atomic_load_bool(&client->shutting_down) &&
-      atomic_load_bool(&client->event_ready) &&
-      key != client->last_video_upload_target) {
-    uint32_t generation = (uint32_t)atomic_fetch_add_u64(
-                              &client->video_upload_generation_sent, 1) +
-                          1;
-    const video_upload_target_packet_t target = {
-        .width = HOST_TO_NET_U32(width),
-        .height = HOST_TO_NET_U32(height),
-        .fit = HOST_TO_NET_U32(cover ? 1 : 0),
-        .generation = HOST_TO_NET_U32(generation)};
-    if (packet_send_via_transport(client->transport,
-                                  PACKET_TYPE_VIDEO_UPLOAD_TARGET, &target,
-                                  sizeof(target), 0) == ASCIICHAT_OK) {
-      client->last_video_upload_target = key;
-      log_debug("Client %s video upload target %ux%u (cover=%d)",
-                client->client_id, width, height, cover);
-    }
-  }
-  mutex_unlock(&client->send_mutex);
-}
-
-/* Every visible sender gets the same tile geometry in a viewer. Use the
- * largest sampling envelope across viewers and let the sender preserve its
- * source aspect ratio. One render worker refreshes the shared state at a time.
- */
-static void update_video_upload_targets(image_source_t *sources,
-                                        int source_count, int video_count,
-                                        uint64_t now) {
-  static _Atomic uint64_t next_update;
-  static atomic_flag updating = ATOMIC_FLAG_INIT;
-  if (now < atomic_load_explicit(&next_update, memory_order_relaxed) ||
-      atomic_flag_test_and_set_explicit(&updating, memory_order_acquire))
-    return;
-  if (now < atomic_load_explicit(&next_update, memory_order_relaxed)) {
-    atomic_flag_clear_explicit(&updating, memory_order_release);
-    return;
-  }
-  atomic_store_explicit(&next_update, now + 200 * NS_PER_MS_INT,
-                        memory_order_relaxed);
-
-  uint32_t width = 0, height = 0;
-  rwlock_rdlock(&g_client_manager_rwlock);
-  if (video_count == 0) {
-    // Give new publishers a usable target before their first capture can fill
-    // the outbound queue. Refine the layout once frames provide their aspects.
-    for (int i = 0; i < MAX_CLIENTS; i++) {
-      client_info_t *client = &g_client_manager.clients[i];
-      if (atomic_load_bool(&client->active) &&
-          atomic_load_bool(&client->is_sending_video)) {
-        video_count = 1;
-        break;
-      }
-    }
-  }
-  bool cover = video_count == 1;
-  for (int i = 0; video_count > 0 && i < MAX_CLIENTS; i++) {
-    client_info_t *viewer = &g_client_manager.clients[i];
-    if (!atomic_load_bool(&viewer->active) ||
-        atomic_load_bool(&viewer->shutting_down))
-      continue;
-    mutex_lock(&viewer->client_state_mutex);
-    bool configured = viewer->has_terminal_caps;
-    acip_render_settings_t settings = viewer->render_settings;
-    mutex_unlock(&viewer->client_state_mutex);
-    if (!configured)
-      continue;
-    // Settings are uint16_t, so even 16 samples per cell fit in uint32_t.
-    uint32_t w = settings.width, h = settings.height;
-    if (cover) {
-      // Single-source cover crops to the physical cell aspect (1:2).
-      // Budget enough samples for the cropped area, including glyph masks.
-      bool glyph = settings.caps.text_renderer == ASCII_RENDERER_GLYPH &&
-                   settings.caps.render_mode != RENDER_MODE_HALF_BLOCK &&
-                   w <= IMAGE_MAX_WIDTH / 8 && h <= IMAGE_MAX_HEIGHT / 8;
-      w *= glyph ? 8 : 1;
-      h *= glyph ? 16 : 2;
-    } else {
-      int cols, rows;
-      calculate_optimal_grid_layout(sources, source_count, video_count, (int)w,
-                                    (int)h, &cols, &rows);
-      w /= (uint32_t)cols;
-      h = h * 2 / (uint32_t)rows;
-    }
-    if (w > width)
-      width = w;
-    if (h > height)
-      height = h;
-  }
-  if (width > IMAGE_MAX_WIDTH)
-    width = IMAGE_MAX_WIDTH;
-  if (height > IMAGE_MAX_HEIGHT)
-    height = IMAGE_MAX_HEIGHT;
-  if (!width || !height) {
-    width = height = 0;
-    cover = false;
-  }
-  for (int i = 0; i < MAX_CLIENTS; i++) {
-    client_info_t *sender = &g_client_manager.clients[i];
-    if (atomic_load_bool(&sender->active) &&
-        atomic_load_bool(&sender->supports_video_upload_target)) {
-      bool sending = atomic_load_bool(&sender->is_sending_video);
-      send_video_upload_target(sender, sending ? width : 0,
-                               sending ? height : 0, sending && cover);
-    }
-  }
-  rwlock_rdunlock(&g_client_manager_rwlock);
-  atomic_flag_clear_explicit(&updating, memory_order_release);
-}
-
-// The client ID hash intentionally keeps the low 64 bits of each product.
+/* FNV-1a intentionally wraps at 64 bits; keep that defined hash operation
+ * out of integer-overflow sanitizer diagnostics. */
+#if defined(__clang__)
+__attribute__((no_sanitize("unsigned-integer-overflow")))
+#endif
 static uint64_t hash_client_id(const char *client_id) {
   uint64_t hash = 1469598103934665603ULL;
   for (const unsigned char *p = (const unsigned char *)client_id; *p; ++p) {
-    (void)ckd_mul(&hash, hash ^ *p, UINT64_C(1099511628211));
+    hash ^= *p;
+    hash *= 1099511628211ULL;
   }
   return hash ? hash : 1;
 }
@@ -1274,10 +1176,6 @@ char *create_mixed_ascii_frame_for_client(
                 target_client_id, sources_with_video,
                 (collect_end_ns - collect_start_ns) / NS_PER_MS);
 
-  if (g_client_manager_rwlock_initialized)
-    update_video_upload_targets(sources, source_count, sources_with_video,
-                                frame_gen_start_ns);
-
   // Return the source count for debugging/tracking
   if (out_sources_count) {
     *out_sources_count = sources_with_video;
@@ -1534,5 +1432,3 @@ bool any_clients_sending_video(void) {
 
   return false;
 }
-
-/** @} */

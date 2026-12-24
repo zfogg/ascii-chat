@@ -3,7 +3,6 @@
 import subprocess
 
 import pytest
-from ascii_chat_tests.performance import assert_frame_rate, count_ascii_frames
 
 pytestmark = [pytest.mark.integration, pytest.mark.media, pytest.mark.performance]
 
@@ -30,7 +29,7 @@ def test_luminance_test_pattern_sustains_60_fps(binary, test_environment):
         "--snapshot-delay",
         str(duration),
     ]
-    for _ in range(5):
+    for run in range(1, 6):
         result = subprocess.run(
             command,
             env=test_environment,
@@ -39,6 +38,11 @@ def test_luminance_test_pattern_sustains_60_fps(binary, test_environment):
             timeout=30,
             check=True,
         )
+        lines = result.stdout.splitlines()
+        assert len(lines) % height == 0, f"run {run}: incomplete ASCII frame"
+        frames = len(lines) // height
         # Repeat the long window so an intermittent 12-25 FPS collapse cannot
         # hide behind a healthy average from another run.
-        assert_frame_rate(count_ascii_frames(result.stdout, height), duration, 50)
+        assert frames >= 1000, (
+            f"run {run}: only {frames} frames in {duration} seconds; expected approximately 60 FPS"
+        )

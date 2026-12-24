@@ -1,17 +1,11 @@
 /**
- * @weakgroup options
- * @{
- */
-
-/**
- * @file
- * @ingroup options
+ * @file actions.h
  * @brief Action option callbacks for ascii-chat
+ * @ingroup options
  */
 
 #pragma once
 
-#include <ascii-chat/api.h>
 #include <libflags/config.h>
 
 #include <stdbool.h>
@@ -137,7 +131,7 @@ void action_show_capabilities_immediate(void);
  * compiler information.
  * Exits with code 0.
  */
-ASCIICHAT_API void action_show_version(void);
+void action_show_version(void);
 
 /**
  * @brief Show server mode help and exit
@@ -204,8 +198,7 @@ void action_create_manpage(const char *output_path);
  * string = stdout.
  */
 void action_create_config(const char *output_path);
-void action_create_config_with_format(const char *output_path,
-                                      flags_config_format_t format);
+void action_create_config_with_format(const char *output_path, flags_config_format_t format);
 
 /**
  * @brief Generate shell completions and output to stdout or file
@@ -247,5 +240,3 @@ option_action_fn options_action_callback(const char *name, bool immediate);
 #ifdef __cplusplus
 }
 #endif
-
-/** @} */

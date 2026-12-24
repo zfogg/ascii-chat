@@ -1,8 +1,8 @@
 /**
- * @file
- * @ingroup tui
+ * @file tui/splash.c
  * @brief Intro and status screen display implementation with animated rainbow
  * effects
+ * @ingroup session
  *
  * Implements splash screen functionality including:
  * - TTY detection with stdin/stdout checks
@@ -15,11 +15,6 @@
  * @date February 2026
  */
 
-/**
- * @weakgroup tui
- * @{
- */
-
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define TUI_SPLASH_UPDATE_NOTIFICATION_BUFFER_SIZE 1024
 
@@ -30,7 +25,7 @@
 #include <ascii-chat/discovery/strings.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/log/search.h>
-#include <ascii-chat/session/log_buffer.h>
+#include <ascii-chat/session/session_log_buffer.h>
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/errno_stacks.h>
 #include <ascii-chat/tui/input.h>
@@ -541,5 +536,3 @@ void splash_set_update_notification(const char *notification) {
 
   mutex_unlock(&g_update_notification_mutex);
 }
-
-/** @} */

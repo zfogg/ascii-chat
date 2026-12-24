@@ -1,15 +1,9 @@
 /**
- * @file
- * @ingroup options
+ * @file layout.c
  * @brief Two-column layout implementation
  *
  * Implements reusable layout functions for two-column formatting with text
  * wrapping. Uses utf8proc library for accurate UTF-8 display width calculation.
- */
-
-/**
- * @weakgroup options
- * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -349,5 +343,3 @@ void layout_print_two_column_row(FILE *stream, const char *first_column,
     }
   }
 }
-
-/** @} */

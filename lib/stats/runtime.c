@@ -1,12 +1,3 @@
-/**
- * @file
- * @ingroup stats
- */
-
-/**
- * @weakgroup stats
- * @{
- */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define STATS_RUNTIME_TRANSPORT_BUFFER_SIZE 16
@@ -106,11 +97,7 @@ bool stats_runtime_active(void) {
 }
 
 void stats_runtime_toggle(void) {
-#ifdef PLATFORM_IOS
-  if (g_started) {
-#else
   if (g_started && g_keyboard) {
-#endif
     bool active = !stats_runtime_active();
     atomic_store_bool_impl(&g_active, active);
     ui_controller_select_interactive(active ? UI_SCREEN_STATS : -1);
@@ -502,7 +489,7 @@ static bool show_first_use_instructions(void) {
       !platform_is_regular_file(marker_path) &&
       platform_mkdir_recursive(dir, 0700) == ASCIICHAT_OK &&
       ui_notice_present_first_use(title, message, marker_path) == ASCIICHAT_OK;
-  free(dir);
+  SAFE_FREE(dir);
   errno_scope_end(scope, ASCIICHAT_ERRNO_DISMISSED);
   return shown;
 }
@@ -771,5 +758,3 @@ void stats_runtime_stop(void) {
   mutex_destroy(&g_peers_mutex);
   g_started = false;
 }
-
-/** @} */

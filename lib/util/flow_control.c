@@ -1,22 +1,11 @@
-/**
- * @file
- * @ingroup util
- */
-
-/**
- * @weakgroup util
- * @{
- */
-
 #include <ascii-chat/util/flow_control.h>
-#include <stdckdint.h>
 
 void flow_control_debounce_trigger(flow_control_debounce_t *debounce,
                                    uint64_t now_ns, uint64_t delay_ns) {
   if (!debounce)
     return;
-  if (ckd_add(&debounce->due_ns, now_ns, delay_ns))
-    debounce->due_ns = UINT64_MAX;
+  debounce->due_ns =
+      UINT64_MAX - now_ns < delay_ns ? UINT64_MAX : now_ns + delay_ns;
   debounce->pending = true;
 }
 
@@ -34,5 +23,3 @@ void flow_control_debounce_cancel(flow_control_debounce_t *debounce) {
   debounce->pending = false;
   debounce->due_ns = 0;
 }
-
-/** @} */

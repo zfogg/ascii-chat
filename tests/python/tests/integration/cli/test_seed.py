@@ -50,6 +50,7 @@ def test_seed_controls_snapshot(binary, tmp_path, test_environment, effect):
         "server",
         "client",
         "mirror",
+        "discovery",
         "discovery-service",
         "mcp-server",
         "api-server",

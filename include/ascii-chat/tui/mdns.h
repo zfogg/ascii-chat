@@ -1,11 +1,5 @@
 /**
- * @weakgroup tui
- * @{
- */
-
-/**
- * @file
- * @ingroup tui
+ * @file tui/mdns.h
  * @brief mDNS service discovery UI with terminal_screen rendering
  *
  * Implements interactive mDNS-based discovery of ascii-chat servers on the
@@ -22,7 +16,6 @@
 #define TUI_MDNS_IPV4_BUFFER_SIZE 16
 #define TUI_MDNS_IPV6_BUFFER_SIZE 46
 
-#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -149,8 +142,7 @@ typedef struct {
  * }
  * @endcode
  */
-ASCIICHAT_API ui_mdns_server_t *ui_mdns_query(const ui_mdns_config_t *config,
-                                              int *out_count);
+ui_mdns_server_t *ui_mdns_query(const ui_mdns_config_t *config, int *out_count);
 
 /**
  * @brief Free results from TUI discovery query
@@ -161,7 +153,7 @@ ASCIICHAT_API ui_mdns_server_t *ui_mdns_query(const ui_mdns_config_t *config,
  *
  * @note Safe to call multiple times or with NULL pointer
  */
-ASCIICHAT_API void ui_mdns_free_results(ui_mdns_server_t *servers);
+void ui_mdns_free_results(ui_mdns_server_t *servers);
 
 /**
  * Interactive controller picker; Enter selects the highlighted row, Esc/q
@@ -175,7 +167,7 @@ int ui_mdns_prompt_selection(const ui_mdns_server_t *servers, int count);
  * number, Esc/q cancels. Resizes retain the selection and scroll it into view.
  * Returns -1 without waiting when no interactive terminal is available.
  */
-ASCIICHAT_API int ui_mdns_select(const ui_mdns_server_t *servers, int count);
+int ui_mdns_select(const ui_mdns_server_t *servers, int count);
 
 /** Select with a caller-owned absolute monotonic deadline, retained across
  * refreshes. */
@@ -187,9 +179,8 @@ int ui_mdns_select_until(const ui_mdns_server_t *servers, int count,
  * endpoint identity as the list changes; the worker is stopped and joined
  * before returning.
  */
-ASCIICHAT_API int ui_mdns_select_live(const ui_mdns_server_t *servers,
-                                      int count, uint64_t deadline,
-                                      ui_mdns_server_t *chosen);
+int ui_mdns_select_live(const ui_mdns_server_t *servers, int count,
+                        uint64_t deadline, ui_mdns_server_t *chosen);
 
 /**
  * @brief Get best address representation for a discovered server
@@ -205,11 +196,8 @@ ASCIICHAT_API int ui_mdns_select_live(const ui_mdns_server_t *servers,
  * @param server Discovered server
  * @return Pointer to best address string (points to field in server struct)
  */
-ASCIICHAT_API const char *
-ui_mdns_get_best_address(const ui_mdns_server_t *server);
+const char *ui_mdns_get_best_address(const ui_mdns_server_t *server);
 
 #ifdef __cplusplus
 }
 #endif
-
-/** @} */

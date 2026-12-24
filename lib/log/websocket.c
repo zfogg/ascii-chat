@@ -1,14 +1,8 @@
 /**
- * @file
- * @ingroup logging
+ * @file log/websocket.c
  * @brief Libwebsockets logging integration
  *
  * Routes libwebsockets log output through our logging system.
- */
-
-/**
- * @weakgroup logging
- * @{
  */
 
 #include <ascii-chat/log/log.h>
@@ -113,5 +107,3 @@ void lws_log_init_client(void) {
 #endif
   lws_set_log_level(log_level, websocket_client_lws_log_callback);
 }
-
-/** @} */

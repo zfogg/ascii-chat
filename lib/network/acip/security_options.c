@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup acip
- */
-
-/**
- * @weakgroup acip
- * @{
- */
-
 #include <ascii-chat/crypto/policy.h>
 #include <ascii-chat/network/acip/security.h>
 #include <options/options.h>
@@ -92,5 +82,3 @@ failed:
   acip_security_cleanup(security);
   return result;
 }
-
-/** @} */

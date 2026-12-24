@@ -1,6 +1,5 @@
 #include <ascii-chat/tests/common.h>
 #include <catch2/catch_test_macros.hpp>
-#include <libplatform/socket.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>

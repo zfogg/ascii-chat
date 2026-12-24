@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup video
- */
-
-/**
- * @weakgroup video
- * @{
- */
-
 #include "glyph.h"
 #include "luminance.h"
 #include <ascii-chat/common.h>
@@ -19,14 +9,16 @@ char *ascii_render_image(const image_t *image,
     SET_ERRNO(ERROR_INVALID_PARAM, "Missing ASCII rendering options");
     return NULL;
   }
+  const simd_cells_t *backend =
+      options->backend ? options->backend : simd_cells_backend();
   switch (options->kind) {
   case ASCII_RENDERER_LUMINANCE:
     return ascii_luminance_render(image, options->palette, options->color,
                                   options->background, options->dither,
-                                  options->backend);
+                                  backend);
   case ASCII_RENDERER_GLYPH:
-    return ascii_glyph_render(image, options->color, options->backend,
-                              options->palette, options->background);
+    return ascii_glyph_render(image, options->color, backend, options->palette,
+                              options->background);
   }
   SET_ERRNO(ERROR_INVALID_PARAM, "Unknown ASCII renderer");
   return NULL;
@@ -60,5 +52,3 @@ char *ascii_render_halfblocks(const uint8_t *rgb, int width, int height,
                               const simd_cells_t *ops) {
   return ascii_luminance_halfblocks(rgb, width, height, stride, color, ops);
 }
-
-/** @} */

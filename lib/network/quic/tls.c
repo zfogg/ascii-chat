@@ -1,18 +1,7 @@
-/**
- * @file
- * @ingroup quic_transport
- */
-
-/**
- * @weakgroup quic_transport
- * @{
- */
-
 #include "tls.h"
 
 #include <ascii-chat/common.h>
 #include <ascii-chat/util/ip.h>
-#include <crypto/tls.h>
 #include <ngtcp2/ngtcp2_crypto_ossl.h>
 #include <openssl/err.h>
 #include <openssl/x509v3.h>
@@ -86,7 +75,6 @@ static asciichat_error_t create_context(bool server, const char *alpn,
 asciichat_error_t quic_tls_server_create(const char *alpn,
                                          const char *certificate_file,
                                          const char *private_key_file,
-                                         const char *private_key_password,
                                          quic_tls_t **out) {
   if (!out)
     return SET_ERRNO(ERROR_INVALID_PARAM,
@@ -100,9 +88,12 @@ asciichat_error_t quic_tls_server_create(const char *alpn,
   asciichat_error_t result = create_context(true, alpn, &tls);
   if (result != ASCIICHAT_OK)
     return result;
-  result = tls_load_server_credentials(tls->ssl_ctx, certificate_file,
-                                       private_key_file, private_key_password);
-  if (result != ASCIICHAT_OK) {
+  ERR_clear_error();
+  if (SSL_CTX_use_certificate_chain_file(tls->ssl_ctx, certificate_file) != 1 ||
+      SSL_CTX_use_PrivateKey_file(tls->ssl_ctx, private_key_file,
+                                  SSL_FILETYPE_PEM) != 1 ||
+      SSL_CTX_check_private_key(tls->ssl_ctx) != 1) {
+    result = tls_error("Cannot load QUIC server certificate or private key");
     quic_tls_destroy(&tls);
     return result;
   }
@@ -123,8 +114,12 @@ asciichat_error_t quic_tls_client_create(const char *alpn, const char *ca_file,
   asciichat_error_t result = create_context(false, alpn, &tls);
   if (result != ASCIICHAT_OK)
     return result;
-  result = tls_load_ca_certificates(tls->ssl_ctx, ca_file);
-  if (result != ASCIICHAT_OK) {
+  ERR_clear_error();
+  int loaded = ca_file
+                   ? SSL_CTX_load_verify_locations(tls->ssl_ctx, ca_file, NULL)
+                   : SSL_CTX_set_default_verify_paths(tls->ssl_ctx);
+  if (loaded != 1) {
+    result = tls_error("Cannot load QUIC client trust roots");
     quic_tls_destroy(&tls);
     return result;
   }
@@ -245,5 +240,3 @@ void quic_tls_destroy(quic_tls_t **tls) {
     SAFE_FREE(*tls);
   }
 }
-
-/** @} */

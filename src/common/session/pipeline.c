@@ -2,14 +2,9 @@
 #include <ascii-chat/otel.h>
 #include <ascii-chat/stats/runtime.h>
 /**
- * @file
- * @ingroup session
+ * @file session/pipeline.c
  * @brief Three-thread render pipeline implementation
- */
-
-/**
- * @weakgroup session
- * @{
+ * @ingroup session
  */
 
 #include "capture.h"
@@ -30,7 +25,6 @@
 #include <libplatform/terminal.h>
 #include <libplatform/wakeup.h>
 #include <options/options.h>
-#include <stdckdint.h>
 #include <string.h>
 
 /* ============================================================================
@@ -220,12 +214,12 @@ static void frame_queue_flush(frame_queue_t *q, void (*free_fn)(void *)) {
 
 static pipeline_frame_t *make_frame_copy(const image_t *src,
                                          frame_slot_t *slots) {
-  size_t bytes;
-  if (src->w <= 0 || src->h <= 0 || ckd_mul(&bytes, src->w, src->h) ||
-      ckd_mul(&bytes, bytes, sizeof(rgb_pixel_t))) {
+  if (src->w <= 0 || src->h <= 0 ||
+      (size_t)src->w > SIZE_MAX / sizeof(rgb_pixel_t) / (size_t)src->h) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid pipeline frame dimensions");
     return NULL;
   }
+  size_t bytes = (size_t)src->w * (size_t)src->h * sizeof(rgb_pixel_t);
   pipeline_frame_t *f = NULL;
   if (slots) {
     for (size_t i = 0; i < PIPELINE_FRAME_SLOTS; ++i) {
@@ -356,11 +350,6 @@ struct session_pipeline_s {
 static void *pipeline_capture_thread(void *arg) {
   session_pipeline_t *pipeline = (session_pipeline_t *)arg;
   log_debug("[PIPELINE_CAPTURE] Starting capture thread");
-  const char *worker_limit = SAFE_GETENV("ASCII_CHAT_MCP_WORKER")
-                                 ? SAFE_GETENV("ASCII_CHAT_RENDER_FRAME_LIMIT")
-                                 : NULL;
-  uint64_t max_frames = worker_limit ? strtoull(worker_limit, NULL, 10) : 0;
-  uint64_t rendered_frames = 0;
 
   bool snapshot_mode = GET_OPTION(snapshot_mode);
   uint64_t snapshot_frames_captured = 0;
@@ -376,6 +365,7 @@ static void *pipeline_capture_thread(void *arg) {
   if (snapshot_mode) {
     // Initialize duration estimate BEFORE encoding frames so PTS scaling works
     // from frame 1
+    extern uint64_t g_snapshot_actual_duration_ms;
     double snapshot_delay = GET_OPTION(snapshot_delay);
     g_snapshot_actual_duration_ms = (uint64_t)(snapshot_delay * 1000.0);
     if (snapshot_delay > 0.0 && snapshot_uses_frame_target) {
@@ -488,12 +478,6 @@ static void *pipeline_capture_thread(void *arg) {
 
     // Publish the acquired image before pacing the next acquisition. Sleeping
     // with an already captured frame adds a full interval to live latency.
-    if (max_frames) {
-      rendered_frames = pipeline->has_render_file ? pipeline->frames_accepted
-                                                  : rendered_frames + 1;
-      if (rendered_frames >= max_frames)
-        break;
-    }
     session_capture_sleep_for_fps(pipeline->capture);
 
     // Check snapshot mode elapsed time AFTER queueing frame (ensure at least 1
@@ -526,6 +510,8 @@ static void *pipeline_capture_thread(void *arg) {
 
         // Update with actual measured duration so encoder can scale frames
         // accurately
+        extern uint64_t g_snapshot_actual_duration_ms;
+        extern uint64_t g_snapshot_last_capture_elapsed_ns;
         uint64_t actual_ms = snapshot_uses_frame_target
                                  ? (uint64_t)(snapshot_delay * 1000.0)
                                  : (uint64_t)(elapsed * 1000.0);
@@ -972,5 +958,3 @@ asciichat_error_t session_pipeline_destroy(session_pipeline_t *pipeline) {
   log_debug("[PIPELINE] Pipeline destroyed");
   return err;
 }
-
-/** @} */

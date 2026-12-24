@@ -1,4 +1,3 @@
-#include "../../cli_action_test.hpp"
 #include <catch2/catch_test_macros.hpp>
 #include <cmath>
 #include <cstring>
@@ -29,39 +28,6 @@ static std::vector<char *> make_argv(std::initializer_list<const char *> args) {
     result.push_back(const_cast<char *>(arg));
   result.push_back(nullptr);
   return result;
-}
-
-TEST_CASE("options/http_render_limits_are_available_in_both_server_modes",
-          "[unit][options][http_renderer]") {
-  for (const char *mode : {"api-server", "mcp-server"}) {
-    CAPTURE(mode);
-    auto argv = make_argv({mode, "--http-upload-limit=1.2 GiB",
-                           "--http-renderer-max-output=0.5Mb",
-                           "--http-renderer-max-frames", "17"});
-    REQUIRE(options_init(static_cast<int>(argv.size() - 1), argv.data()) ==
-            ASCIICHAT_OK);
-    const options_t *options = options_get();
-    REQUIRE(options != nullptr);
-    CHECK(options->http_upload_limit == 1288490188);
-    CHECK(options->http_renderer_max_output == 500000);
-    CHECK(options->http_renderer_max_frames == 17);
-  }
-}
-
-TEST_CASE("options/http_render_limits_are_rejected_outside_http_modes",
-          "[unit][options][http_renderer]") {
-  for (const char *mode :
-       {"mirror", "server", "client", "discovery", "discovery-service"}) {
-    for (const char *flag :
-         {"--http-upload-limit", "--http-renderer-max-output",
-          "--http-renderer-max-frames"}) {
-      CAPTURE(mode, flag);
-      auto argv = make_argv({mode, flag, "1024"});
-      CHECK(options_init(static_cast<int>(argv.size() - 1), argv.data()) !=
-            ASCIICHAT_OK);
-      CLEAR_ERRNO_ALL();
-    }
-  }
 }
 
 // Helper function to save and restore RCU options state for test isolation
@@ -144,7 +110,7 @@ TEST_CASE("options::default_values", "[options] [unit]") {
   REQUIRE((opts->auto_width) == (1));
   REQUIRE((opts->auto_height) == (1));
   REQUIRE(std::strcmp((opts->address), ("localhost")) == 0);
-  REQUIRE(opts->port == OPT_PORT_INT_DEFAULT);
+  REQUIRE((opts->port) == (27224));
   REQUIRE((opts->webcam_index) == (0));
   REQUIRE((opts->flip_x) == (true));
   REQUIRE((opts->color_mode) == (COLOR_MODE_AUTO));
@@ -922,9 +888,10 @@ TEST_CASE("options::flag_options", "[options] [unit]") {
   save_options(&backup);
 
   // NOTE: --quiet is now a global option, removed from this tes
-  char *argv[] = {"program",   "client",     "--utf8",    "--audio",
-                  "--stretch", "--snapshot", "--encrypt", NULL};
-  int result = test_options_init_with_fork(argv, 7, true);
+  char *argv[] = {"program",    "client",    "--show-capabilities",
+                  "--utf8",     "--audio",   "--stretch",
+                  "--snapshot", "--encrypt", NULL};
+  int result = test_options_init_with_fork(argv, 8, true);
   REQUIRE(result == 0);
 
   restore_options(&backup);
@@ -936,19 +903,54 @@ TEST_CASE("options::flag_options", "[options] [unit]") {
  */
 
 TEST_CASE("options::help_client", "[options] [unit]") {
-  require_cli_action({"client", "--help"}, "USAGE");
+  auto argv_storage = make_argv({"client", "--help"});
+  char **argv = argv_storage.data();
+  int argc = static_cast<int>(argv_storage.size()) - 1;
+  options_backup_t backup;
+  save_options(&backup);
+  int exit_code = test_options_init_with_fork(argv, argc, true);
+  if (exit_code == 0) {
+    const options_t *opts = options_get();
+
+    // Help should display and exit cleanly
+  }
+  REQUIRE(exit_code == 0);
+  options_state_destroy();
+  restore_options(&backup);
 }
 
 TEST_CASE("options::help_server", "[options] [unit]") {
-  require_cli_action({"server", "--help"}, "USAGE");
+  auto argv_storage = make_argv({"server", "--help"});
+  char **argv = argv_storage.data();
+  int argc = static_cast<int>(argv_storage.size()) - 1;
+  options_backup_t backup;
+  save_options(&backup);
+  int exit_code = test_options_init_with_fork(argv, argc, false);
+  if (exit_code == 0) {
+    const options_t *opts = options_get();
+
+    // Help should display and exit cleanly
+  }
+  REQUIRE(exit_code == 0);
+  options_state_destroy();
+  restore_options(&backup);
 }
 
 TEST_CASE("options::help_short", "[options] [unit]") {
-  require_cli_action({"client", "-h"}, "USAGE");
-}
+  auto argv_storage = make_argv({"client", "-h"});
+  char **argv = argv_storage.data();
+  int argc = static_cast<int>(argv_storage.size()) - 1;
+  options_backup_t backup;
+  save_options(&backup);
+  int exit_code = test_options_init_with_fork(argv, argc, true);
+  if (exit_code == 0) {
+    const options_t *opts = options_get();
 
-TEST_CASE("options::show_capabilities", "[options] [unit]") {
-  require_cli_action({"client", "--show-capabilities"}, "Terminal");
+    // Help should display and exit cleanly
+  }
+  REQUIRE(exit_code == 0);
+  options_state_destroy();
+  restore_options(&backup);
 }
 
 /* ============================================================================
@@ -1405,8 +1407,8 @@ TEST_CASE("options::palette_custom_chars", "[options] [unit]") {
 
 TEST_CASE("options::test_flag_values", "[options] [unit]") {
   auto argv_storage =
-      make_argv({"client", "--audio=true", "--stretch", "--snapshot",
-                 "--encrypt", "--utf8", "--flip-x"});
+      make_argv({"client", "--audio", "--stretch", "--snapshot", "--encrypt",
+                 "--utf8", "--show-capabilities", "--flip-x"});
   char **argv = argv_storage.data();
   int argc = static_cast<int>(argv_storage.size()) - 1;
   options_backup_t backup;
@@ -1422,6 +1424,7 @@ TEST_CASE("options::test_flag_values", "[options] [unit]") {
     REQUIRE(opts->snapshot_mode == 1);
     REQUIRE(opts->encrypt_enabled == 1);
     REQUIRE(opts->force_utf8 == 1);
+    REQUIRE(opts->show_capabilities == 1);
     REQUIRE(opts->flip_x == true);
   }
   REQUIRE(exit_code == 0);

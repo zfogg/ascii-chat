@@ -1,49 +1,41 @@
 """Regression coverage for discovery-owned session creation and rendering."""
 
-import base64
+import re
 import time
 
 import pytest
 from ascii_chat_tests.patterns import require_match
-from ascii_chat_tests.performance import assert_frame_rate
 from ascii_chat_tests.process import Service, free_port
 
 
 pytestmark = [pytest.mark.integration, pytest.mark.network]
-WIDTH = 40
-HEIGHT = 12
 
 
-def _rendered_rows(service):
-    return [
-        row for row in service.output.read_bytes().splitlines() if len(row) == WIDTH
-    ]
+def _rendered_rows(service, width=40):
+    text = re.sub(
+        r"\x1b\[[0-?]*[ -/]*[@-~]", "", service.output.read_text(errors="replace")
+    )
+    return [row for row in text.splitlines() if len(row) == width and row.strip()]
 
 
-def _wait_for_mixed_rows(service, minimum=HEIGHT, timeout=20):
+def _wait_for_rendered_rows(service, minimum=12, timeout=20):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        rows = (row.partition(b"|") for row in _rendered_rows(service))
-        if (
-            sum(
-                bool(sep and left.strip() and right.strip())
-                for left, sep, right in rows
-            )
-            >= minimum
-        ):
+        if len(_rendered_rows(service)) >= minimum:
             return
         if service.process.poll() is not None:
             raise AssertionError(
                 f"{service.log.name} exited before rendering ASCII art"
             )
         time.sleep(0.05)
-    raise AssertionError(
-        f"{service.log.name} did not render {minimum} mixed ASCII rows"
-    )
+    raise AssertionError(f"{service.log.name} did not render {minimum} ASCII rows")
 
 
-@pytest.fixture
-def discovery_host(binary, tmp_path):
+def _native_render_count(service):
+    return service.text().count("[FRAMES_RENDERED_TOTAL]")
+
+
+def test_discovery_session_is_owned_by_discovery_mode(binary, tmp_path):
     identity = tmp_path / "identity"
     identity.write_bytes(
         bytes.fromhex(
@@ -51,9 +43,6 @@ def discovery_host(binary, tmp_path):
             "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
         )
     )
-    public_key = tmp_path / "identity.pub"
-    blob = b"\x00\x00\x00\x0bssh-ed25519\x00\x00\x00\x20" + identity.read_bytes()[-32:]
-    public_key.write_bytes(b"ssh-ed25519 " + base64.b64encode(blob) + b"\n")
     services = []
     try:
         acds_port, websocket_port, host_port = (free_port(), free_port(), free_port())
@@ -74,8 +63,6 @@ def discovery_host(binary, tmp_path):
                 str(acds_port),
                 "--websocket-port",
                 str(websocket_port),
-                "--database-password",
-                "FixtureOnly!7ChaCha",
                 "--database",
                 str(tmp_path / "acds.db"),
                 "--status-screen=false",
@@ -86,22 +73,17 @@ def discovery_host(binary, tmp_path):
         acds.wait_for("Server accepting connections")
 
         common = [
-            "--discovery-service-key",
-            str(public_key),
             "--discovery-service",
             "127.0.0.1",
             "--discovery-service-port",
             str(acds_port),
             "--audio=false",
             "--width",
-            str(WIDTH),
+            "40",
             "--height",
-            str(HEIGHT),
-            "--renderer",
-            "luminance",
+            "12",
             "--color-mode",
             "none",
-            "--strip-ansi",
             "--splash-screen=false",
             "--webrtc-skip-stun",
             "--webrtc-disable-turn",
@@ -116,7 +98,7 @@ def discovery_host(binary, tmp_path):
             "--test-pattern",
             common + ["--port", str(host_port)],
             env,
-            log_level="info",
+            log_level="dev",
         )
         services.append(host)
         host.wait_for("Session created:", timeout=25)
@@ -126,18 +108,25 @@ def discovery_host(binary, tmp_path):
         )[1]
 
         client = Service(
-            binary,
-            tmp_path,
-            "client",
-            session,
-            common + ["--test-pattern"],
-            env,
-            log_level="info",
+            binary, tmp_path, "client", session, common + ["--test-pattern"], env
         )
         services.append(client)
         client.wait_for("WebRTC Media Channel ACTIVE", timeout=35)
         client.wait_for("Using user-specified FPS: 60")
-        yield host, client
+        host.wait_for("Frame received from client", timeout=20)
+
+        # Both discovery peers must render, not merely complete the handshake.
+        _wait_for_rendered_rows(host)
+        _wait_for_rendered_rows(client)
+
+        # The synthetic source is explicitly requested at 60 FPS. Count the
+        # host's native renderer submissions over a five-second window. This
+        # catches fixed delays in the discovery host loop that would cap the
+        # renderer near 34 FPS while still allowing normal scheduling jitter.
+        host_before = _native_render_count(host)
+        time.sleep(5)
+        host_fps = (_native_render_count(host) - host_before) / 5
+        assert host_fps >= 50, f"discovery host rendered only {host_fps:.1f} FPS"
     finally:
         failures = []
         for service in reversed(services):
@@ -149,23 +138,6 @@ def discovery_host(binary, tmp_path):
             raise AssertionError(
                 "Discovery cleanup failed: " + "; ".join(map(str, failures))
             )
-
-
-def test_discovery_session_is_owned_by_discovery_mode(discovery_host):
-    host, client = discovery_host
-    _wait_for_mixed_rows(host)
-    _wait_for_mixed_rows(client)
-
-
-@pytest.mark.performance
-def test_discovery_host_frame_rate(discovery_host):
-    host, _ = discovery_host
-    _wait_for_mixed_rows(host)
-    before = len(_rendered_rows(host))
-    started = time.monotonic()
-    time.sleep(5)
-    after = len(_rendered_rows(host))
-    assert_frame_rate((after - before) // HEIGHT, time.monotonic() - started, 50)
 
 
 def test_server_mode_does_not_create_or_announce_session(binary, tmp_path):

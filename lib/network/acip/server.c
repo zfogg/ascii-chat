@@ -1,7 +1,7 @@
 /**
- * @file
- * @ingroup acip
+ * @file network/acip/server.c
  * @brief ACIP server-side protocol implementation
+ * @ingroup acip
  *
  * Server-side packet sending and receiving for ascii-chat protocol.
  * Handles server→client communication (ASCII frames, state updates, console
@@ -9,11 +9,6 @@
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
- */
-
-/**
- * @weakgroup acip
- * @{
  */
 
 #include <ascii-chat/buffer.h>
@@ -65,12 +60,6 @@ acip_server_receive_and_dispatch(acip_transport_t *transport, void *client_ctx,
                                    &envelope.len, &envelope.allocated_buffer);
   if (received != ASCIICHAT_OK)
     return received;
-  if (envelope.type == PACKET_TYPE_IMAGE_FRAME &&
-      !packet_raw_video_dimensions_valid(envelope.data, envelope.len)) {
-    packet_envelope_release(&envelope);
-    return SET_ERRNO(ERROR_NETWORK_SIZE,
-                     "Raw video exceeds 2048x1080 or is truncated");
-  }
 
   // Dispatch packet to appropriate ACIP handler
   // Server receives packets FROM clients, so use server packet handler
@@ -172,15 +161,9 @@ asciichat_error_t acip_send_ascii_frame_contract(
     if (encoded != ASCIICHAT_OK)
       return encoded;
   }
-  // QUIC can deliver control and media on independent streams.
-  bool ordered_dimensions =
-      transport->outbound &&
-      acip_transport_get_type(transport) != ACIP_TRANSPORT_QUIC &&
-      atomic_load_bool(&transport->send_render_dimensions);
   header.flags =
       HOST_TO_NET_U32((is_compressed ? FRAME_FLAG_IS_COMPRESSED : 0) |
-                      (settings ? FRAME_FLAG_RENDER_CONTRACT : 0) |
-                      (ordered_dimensions ? FRAME_FLAG_ORDERED_DIMENSIONS : 0));
+                      (settings ? FRAME_FLAG_RENDER_CONTRACT : 0));
 
   socket_buffer_t slices[3] = {{&header, sizeof(header)}};
   size_t count = 1;
@@ -226,5 +209,3 @@ asciichat_error_t acip_send_server_state(acip_transport_t *transport,
   return packet_send_via_transport(transport, PACKET_TYPE_SERVER_STATE, state,
                                    sizeof(*state), 0);
 }
-
-/** @} */

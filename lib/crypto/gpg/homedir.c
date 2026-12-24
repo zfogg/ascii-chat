@@ -1,12 +1,7 @@
 /**
- * @file
+ * @file crypto/gpg/homedir.c
  * @ingroup crypto
  * @brief Temporary GPG homedir management implementation
- */
-
-/**
- * @weakgroup crypto
- * @{
  */
 
 #include <ascii-chat/common.h>
@@ -79,5 +74,3 @@ void gpg_homedir_destroy(gpg_homedir_t *homedir) {
 
   SAFE_FREE(homedir);
 }
-
-/** @} */

@@ -41,7 +41,7 @@ TEST_CASE("positional_callbacks/"
     REQUIRE((parse_client_address(invalid[i], options, NULL, 0, &error)) ==
             (-1));
     REQUIRE((error) != nullptr);
-    free(error);
+    SAFE_FREE(error);
   }
   REQUIRE((parse_client_address(NULL, options, NULL, 0, NULL)) == (-1));
   REQUIRE((parse_client_address("localhost", NULL, NULL, 0, NULL)) == (-1));
@@ -61,12 +61,10 @@ TEST_CASE("positional_callbacks/"
   REQUIRE((parse_server_bind_address("192.168.1.3", options, NULL, 0,
                                      &error)) == (-1));
   REQUIRE((error) != nullptr);
-  free(error);
-  error = nullptr;
+  SAFE_FREE(error);
   REQUIRE((parse_server_bind_address("2001:db8::2", options, NULL, 0,
                                      &error)) == (-1));
-  free(error);
-  error = nullptr;
+  SAFE_FREE(error);
   memset(options, 0, sizeof(*options));
   char *ipv4[] = {"192.168.1.2"};
   REQUIRE((parse_server_bind_address("[2001:db8::1]", options, ipv4, 1,
@@ -80,7 +78,7 @@ TEST_CASE("positional_callbacks/"
   REQUIRE((parse_server_bind_address("example.test", options, NULL, 0,
                                      &error)) == (-1));
   REQUIRE((error) != nullptr);
-  free(error);
+  SAFE_FREE(error);
   REQUIRE((parse_server_bind_address(NULL, options, NULL, 0, NULL)) == (-1));
   SAFE_FREE(options);
 }
@@ -102,15 +100,14 @@ TEST_CASE("positional_callbacks/"
   REQUIRE((parse_mirror_media("https://example.test/video", options, NULL, 0,
                               &error)) == (-1));
   REQUIRE((error) != nullptr);
-  free(error);
-  error = nullptr;
+  SAFE_FREE(error);
   memset(options, 0, sizeof(*options));
   REQUIRE((parse_mirror_media("https://example.test/video", options, NULL, 0,
                               NULL)) == (1));
   REQUIRE(std::strcmp((options->media_url), ("https://example.test/video")) ==
           0);
   REQUIRE((parse_mirror_media(path, options, NULL, 0, &error)) == (-1));
-  free(error);
+  SAFE_FREE(error);
   REQUIRE((parse_mirror_media(NULL, options, NULL, 0, NULL)) == (-1));
   SAFE_FREE(options);
   REQUIRE((platform_delete_temp_file(path)) == (0));
@@ -135,7 +132,7 @@ TEST_CASE("positional_callbacks/timestamp_formats_and_volume_boundaries",
     char *error = NULL;
     REQUIRE(!(parse_timestamp(invalid[i], &seconds, &error)));
     REQUIRE((error) != nullptr);
-    free(error);
+    SAFE_FREE(error);
   }
   float volume = 0;
   REQUIRE(parse_volume("0.25", &volume, NULL));
@@ -146,6 +143,6 @@ TEST_CASE("positional_callbacks/timestamp_formats_and_volume_boundaries",
     char *error = NULL;
     REQUIRE(!(parse_volume(invalid_volume[i], &volume, &error)));
     REQUIRE((error) != nullptr);
-    free(error);
+    SAFE_FREE(error);
   }
 }

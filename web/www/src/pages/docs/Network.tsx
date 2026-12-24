@@ -7,7 +7,6 @@ import {
   ACIPProtocolSection,
   ConnectionFlowSection,
   DiscoveryModeSection,
-  HttpRenderLimitsSection,
   NATTraversalSection,
   TraditionalModeSection,
   TroubleshootingSection,
@@ -48,7 +47,6 @@ export default function Network() {
           <TraditionalModeSection />
           <ACDSDiscoverySection />
           <NATTraversalSection />
-          <HttpRenderLimitsSection />
           <TroubleshootingSection />
 
           <Footer />

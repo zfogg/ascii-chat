@@ -1,10 +1,7 @@
 /**
- * @file
- * @ingroup options
- */
-
-/**
+ * @file options/levenshtein.h
  * @brief Levenshtein distance algorithm for fuzzy string matching
+ * @ingroup options
  * @addtogroup options
  * @{
  *
@@ -47,7 +44,7 @@ extern "C" {
  *
  * @see https://en.wikipedia.org/wiki/Levenshtein_distance
  */
-size_t asciichat_levenshtein(const char *a, const char *b);
+ASCIICHAT_API size_t levenshtein(const char *a, const char *b);
 
 /**
  * @brief Calculate Levenshtein distance with explicit string lengths
@@ -58,8 +55,8 @@ size_t asciichat_levenshtein(const char *a, const char *b);
  * @param bLength Length of second string
  * @return Edit distance, or SIZE_MAX on error
  */
-size_t asciichat_levenshtein_n(const char *a, const size_t length,
-                               const char *b, const size_t bLength);
+ASCIICHAT_API size_t levenshtein_n(const char *a, const size_t length,
+                                   const char *b, const size_t bLength);
 
 /**
  * @brief Find the most similar string from a NULL-terminated array
@@ -71,8 +68,8 @@ size_t asciichat_levenshtein_n(const char *a, const size_t length,
  * @param candidates NULL-terminated array of candidate strings
  * @return Best matching string, or NULL if no match within threshold
  */
-const char *asciichat_levenshtein_find_similar(const char *unknown,
-                                               const char *const *candidates);
+ASCIICHAT_API const char *
+levenshtein_find_similar(const char *unknown, const char *const *candidates);
 
 /** @} */
 

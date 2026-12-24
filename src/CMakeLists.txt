@@ -64,29 +64,8 @@ if(NOT DEFINED BUILD_EXECUTABLES)
   set(BUILD_EXECUTABLES ON) # Default: build executables
 endif()
 
-include("${CMAKE_SOURCE_DIR}/cmake/tools/PacketDispatch.cmake")
-asciichat_prepare_packet_dispatch()
-
 if(BUILD_EXECUTABLES)
   add_executable(ascii-chat ${APP_SRCS})
-  asciichat_use_packet_dispatch(ascii-chat)
-
-  if(whisper_DIR)
-    find_package(whisper 1.9.6 CONFIG REQUIRED)
-  else()
-    include("${PROJECT_SOURCE_DIR}/cmake/deps/Whisper.cmake")
-    asciichat_add_bundled_whisper()
-  endif()
-  target_sources(
-    ascii-chat
-    PRIVATE
-      "${CMAKE_CURRENT_SOURCE_DIR}/captions.c"
-      "${CMAKE_CURRENT_SOURCE_DIR}/caption_model.c"
-      "${CMAKE_CURRENT_SOURCE_DIR}/caption_export.c"
-      "${PROJECT_SOURCE_DIR}/lib/audio/captions/whisper.c")
-  target_link_libraries(
-    ascii-chat
-    PRIVATE whisper asciichat-utf8proc asciichat-libuv)
 
   # Prefer the distribution ABI for system shared libraries at build/run time.
   # Homebrew may appear in the global prefix path, but its libuv can require a
@@ -94,43 +73,22 @@ if(BUILD_EXECUTABLES)
   if(UNIX AND NOT APPLE)
     # Do not let CMake derive a runpath from the host prefix path. In
     # particular, Homebrew's libuv must never outrank Ubuntu's libuv.
-    set(_dependency_rpaths)
-    if(_asciichat_gotel_cache_dir)
-      list(APPEND _dependency_rpaths "${_asciichat_gotel_cache_dir}/lib")
-    endif()
-    if(
-      BUILD_SHARED_LIBS
-      AND
-      NOT
-      CMAKE_BUILD_TYPE
-      MATCHES
-      "^(Release|RelWithDebInfo)$"
-      AND
-      TARGET
-      asciichat-rnp-cached)
-      list(APPEND _dependency_rpaths "$<TARGET_FILE_DIR:asciichat-rnp-cached>")
-    endif()
-    if(ASCIICHAT_NGTCP2_BUILD_DIR AND ASCIICHAT_NGHTTP3_BUILD_DIR)
-      list(
-        APPEND _dependency_rpaths "${ASCIICHAT_NGTCP2_BUILD_DIR}/lib"
-        "${ASCIICHAT_NGTCP2_BUILD_DIR}/crypto/ossl"
-        "${ASCIICHAT_NGHTTP3_BUILD_DIR}/lib")
-    endif()
     set_target_properties(
       ascii-chat
       PROPERTIES
         SKIP_BUILD_RPATH TRUE BUILD_WITH_INSTALL_RPATH TRUE INSTALL_RPATH
-        "$ORIGIN/../lib;/usr/local/ffmpeg-9.0.2/lib;/usr/lib/x86_64-linux-gnu;/usr/local/openssl-4.1.0/lib64;${_dependency_rpaths}"
+        "$ORIGIN/../lib;/usr/local/ffmpeg-9.0.2/lib;/usr/lib/x86_64-linux-gnu;/usr/local/openssl-4.1.0/lib64;${ASCIICHAT_DEPS_CACHE_DIR}/gotel-Clang-Ninja/lib;${ASCIICHAT_DEPS_CACHE_DIR}/asciichat-ngtcp2-Ninja/lib;${ASCIICHAT_DEPS_CACHE_DIR}/asciichat-ngtcp2-Ninja/crypto/ossl;${ASCIICHAT_DEPS_CACHE_DIR}/asciichat-nghttp3-Ninja/lib"
     )
     target_link_options(
       ascii-chat
       PRIVATE
         "-Wl,-rpath,/usr/local/ffmpeg-9.0.2/lib"
         "-Wl,-rpath,/usr/local/openssl-4.1.0/lib64"
-        "-Wl,-rpath,/usr/lib/x86_64-linux-gnu")
-    foreach(_dependency_rpath IN LISTS _dependency_rpaths)
-      target_link_options(ascii-chat PRIVATE "-Wl,-rpath,${_dependency_rpath}")
-    endforeach()
+        "-Wl,-rpath,/usr/lib/x86_64-linux-gnu"
+        "-Wl,-rpath,${ASCIICHAT_DEPS_CACHE_DIR}/gotel-Clang-Ninja/lib"
+        "-Wl,-rpath,${ASCIICHAT_DEPS_CACHE_DIR}/asciichat-ngtcp2-Ninja/lib"
+        "-Wl,-rpath,${ASCIICHAT_DEPS_CACHE_DIR}/asciichat-ngtcp2-Ninja/crypto/ossl"
+        "-Wl,-rpath,${ASCIICHAT_DEPS_CACHE_DIR}/asciichat-nghttp3-Ninja/lib")
   endif()
 
   # PortAudio's static WDM-KS backend and the Windows SDK strmiids library both
@@ -203,9 +161,6 @@ if(BUILD_EXECUTABLES)
     # musl, and Windows release configurations.
     add_dependencies(ascii-chat generate_version)
     target_link_libraries(ascii-chat PRIVATE ascii-chat-runtime-objects)
-    if(TARGET asciichat-bcrypt-cached)
-      target_link_libraries(ascii-chat PRIVATE asciichat-bcrypt-cached)
-    endif()
     target_link_libraries(
       ascii-chat
       PRIVATE asciichat-core-dependencies asciichat-bearssl)
@@ -266,8 +221,7 @@ if(BUILD_EXECUTABLES)
 
     set_property(TARGET ascii-chat PROPERTY LINKER_LANGUAGE CXX)
   elseif(BUILD_SHARED_LIBS AND NOT USE_MUSL)
-    add_dependencies(ascii-chat ascii-chat-exports ascii-chat-shared
-                     generate_version)
+    add_dependencies(ascii-chat ascii-chat-shared generate_version)
     target_link_libraries(
       ascii-chat
       PRIVATE
@@ -394,9 +348,7 @@ if(BUILD_EXECUTABLES)
 
     set_target_properties(
       ascii-chat
-      PROPERTIES
-        BUILD_RPATH "${_rpath_list}" SKIP_BUILD_RPATH FALSE
-        BUILD_WITH_INSTALL_RPATH FALSE)
+      PROPERTIES BUILD_RPATH "${_rpath_list}" SKIP_BUILD_RPATH FALSE)
   elseif(CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$"
          AND BUILD_SHARED_LIBS)
     # Release builds with shared libraries (Homebrew) need rpath for dynamic
@@ -474,8 +426,7 @@ if(BUILD_EXECUTABLES)
       # This allows relative RPATH ($ORIGIN/../lib) to find our custom FFmpeg
       # while passing security validation (no absolute developer paths in
       # binary)
-      file(GLOB _ffmpeg_libs
-           "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/ffmpeg-opus/install/lib/*.so*")
+      file(GLOB _ffmpeg_libs "${ASCIICHAT_DEPS_CACHE_DIR}/ffmpeg/lib/*.so*")
       foreach(_lib ${_ffmpeg_libs})
         add_custom_command(
           TARGET ascii-chat
@@ -540,13 +491,14 @@ if(BUILD_EXECUTABLES)
     # Note: Do NOT add ascii-chat-shared as a dependency - we'll link OBJECT
     # libraries directly
     add_dependencies(ascii-chat asciichat-alsa-musl asciichat-libsodium-musl
-                     asciichat-libexecinfo-build)
+                     asciichat-libexecinfo-musl)
 
     # Link against musl-built static libraries from individual dependency
     # directories
     target_link_directories(
       ascii-chat
-      PRIVATE ${ALSA_PREFIX}/lib ${LIBSODIUM_PREFIX}/lib)
+      PRIVATE
+        ${ALSA_PREFIX}/lib ${LIBSODIUM_PREFIX}/lib ${LIBEXECINFO_PREFIX}/lib)
     # Note: -rdynamic is incompatible with -static and not needed for musl +
     # libexecinfo
     # Use lld linker for musl+LTO builds (handles LTO without gold plugin)
@@ -566,7 +518,7 @@ if(BUILD_EXECUTABLES)
         asciichat-portaudio
         ${ALSA_PREFIX}/lib/libasound.a
         ${LIBSODIUM_PREFIX}/lib/libsodium.a
-        asciichat-libexecinfo
+        ${LIBEXECINFO_PREFIX}/lib/libexecinfo.a
         asciichat-pcre2
         asciichat-zlib
         asciichat-utf8proc
@@ -886,14 +838,17 @@ if(BUILD_WEB AND BUILD_EXECUTABLES)
       PRIVATE ${ASCIICHAT_LIBPLATFORM_TARGET})
   endif()
 
-  # Follow the selected Linux static-link policy for the strings utility.
+  # Static linking for release builds (musl on Linux only)
+  # Note: macOS doesn't support fully static binaries - it uses dynamic linking
+  # for libc
+  # Windows uses static linking by default for Release builds
   if(USE_MUSL)
     # Enforce static linking for musl builds (Linux only)
     set_target_properties(ascii-chat-strings PROPERTIES LINK_FLAGS "-static")
     # Link musl libc explicitly
     target_link_options(ascii-chat-strings PRIVATE -static-libgcc)
-  elseif(CMAKE_BUILD_TYPE STREQUAL "Release"
-         AND ASCIICHAT_ENFORCE_STATIC_RELEASE AND UNIX AND NOT APPLE)
+  elseif(CMAKE_BUILD_TYPE STREQUAL "Release" AND UNIX AND NOT APPLE)
+    # Static linking for release builds on Linux (non-musl)
     set_target_properties(ascii-chat-strings PROPERTIES LINK_FLAGS "-static")
   endif()
 

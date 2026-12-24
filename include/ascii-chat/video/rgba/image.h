@@ -1,12 +1,9 @@
 #pragma once
 
 /**
- * @file
- * @ingroup video_frame
- */
-
-/**
+ * @file video/image.h
  * @brief Image Data Structures and Operations
+ * @ingroup video
  * @addtogroup video
  * @{
  *
@@ -30,7 +27,7 @@
  * The system supports:
  * - Standard RGB24 format (packed, 3 bytes per pixel)
  * - SIMD-aligned RGB format (4-byte aligned for NEON/AVX optimization)
- * - Maximum 8K UHD resolution (7680x4320)
+ * - Maximum 4K resolution (3840x2160)
  * - Memory-efficient buffer domain allocation
  *
  * COLOR MODES:
@@ -52,7 +49,6 @@
  * @date September 2025
  */
 
-#include <ascii-chat/api.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -157,28 +153,30 @@ typedef struct image {
 
 /**
  * @brief An owned RGB image with dimensions and row-major pixel storage
- * @brief Maximum image width (8K UHD resolution)
+ * @brief Maximum image width (4K resolution)
  *
- * Maximum supported image width in pixels (8K UHD width).
+ * Maximum supported image width in pixels. Set to 3840 pixels
+ * (4K UHD width) to support high-resolution video capture.
  *
  * @note Larger images may exceed memory limits.
  * @note Video pipeline may enforce lower limits for performance.
  *
  * @ingroup video
  */
-#define IMAGE_MAX_WIDTH 7680
+#define IMAGE_MAX_WIDTH 3840
 
 /**
- * @brief Maximum image height (8K UHD resolution)
+ * @brief Maximum image height (4K resolution)
  *
- * Maximum supported image height in pixels (8K UHD height).
+ * Maximum supported image height in pixels. Set to 2160 pixels
+ * (4K UHD height) to support high-resolution video capture.
  *
  * @note Larger images may exceed memory limits.
  * @note Video pipeline may enforce lower limits for performance.
  *
  * @ingroup video
  */
-#define IMAGE_MAX_HEIGHT 4320
+#define IMAGE_MAX_HEIGHT 2160
 
 /**
  * @brief Maximum pixel data size in bytes
@@ -187,7 +185,7 @@ typedef struct image {
  * IMAGE_MAX_WIDTH * IMAGE_MAX_HEIGHT * sizeof(rgb_pixel_t)
  * Used for buffer allocation and validation.
  *
- * @note This is approximately 94.92 MiB for 8K UHD RGB images.
+ * @note This is approximately 24.88 MB for 4K RGB images.
  * @note Actual memory usage may be higher due to alignment.
  *
  * @ingroup video
@@ -225,7 +223,7 @@ typedef struct image {
  *
  * @ingroup video
  */
-ASCIICHAT_API image_t *image_new(size_t width, size_t height);
+image_t *image_new(size_t width, size_t height);
 
 /**
  * @brief Destroy an image allocated with image_new()
@@ -241,7 +239,7 @@ ASCIICHAT_API image_t *image_new(size_t width, size_t height);
  *
  * @ingroup video
  */
-ASCIICHAT_API void image_destroy(image_t *p);
+void image_destroy(image_t *p);
 
 /**
  * @brief Clear image (set all pixels to black)
@@ -255,7 +253,7 @@ ASCIICHAT_API void image_destroy(image_t *p);
  *
  * @ingroup video
  */
-ASCIICHAT_API void image_clear(image_t *p);
+void image_clear(image_t *p);
 
 /**
  * @brief Create a copy of an existing image
@@ -274,7 +272,7 @@ ASCIICHAT_API void image_clear(image_t *p);
  *
  * @ingroup video
  */
-ASCIICHAT_API image_t *image_new_copy(const image_t *source);
+image_t *image_new_copy(const image_t *source);
 
 /** @} */
 
@@ -300,7 +298,7 @@ ASCIICHAT_API image_t *image_new_copy(const image_t *source);
  *
  * @ingroup video
  */
-ASCIICHAT_API char *image_print(const image_t *p, const char *palette);
+char *image_print(const image_t *p, const char *palette);
 
 /**
  * @brief Print image as ASCII art with color
@@ -321,7 +319,7 @@ ASCIICHAT_API char *image_print(const image_t *p, const char *palette);
  *
  * @ingroup video
  */
-ASCIICHAT_API char *image_print_color(const image_t *p, const char *palette);
+char *image_print_color(const image_t *p, const char *palette);
 
 /* ============================================================================
  * Capability-Aware ASCII Conversion Functions
@@ -354,10 +352,9 @@ ASCIICHAT_API char *image_print_color(const image_t *p, const char *palette);
  *
  * @ingroup video
  */
-ASCIICHAT_API char *
-image_print_with_capabilities(const image_t *image,
-                              const terminal_capabilities_t *caps,
-                              const char *palette);
+char *image_print_with_capabilities(const image_t *image,
+                                    const terminal_capabilities_t *caps,
+                                    const char *palette);
 
 /**
  * @brief Print image using 256-color ANSI mode
@@ -377,8 +374,7 @@ image_print_with_capabilities(const image_t *image,
  *
  * @ingroup video
  */
-ASCIICHAT_API char *image_print_256color(const image_t *image,
-                                         const char *palette);
+char *image_print_256color(const image_t *image, const char *palette);
 
 /**
  * @brief Print image using 16-color ANSI mode
@@ -398,8 +394,7 @@ ASCIICHAT_API char *image_print_256color(const image_t *image,
  *
  * @ingroup video
  */
-ASCIICHAT_API char *image_print_16color(const image_t *image,
-                                        const char *palette);
+char *image_print_16color(const image_t *image, const char *palette);
 
 /**
  * @brief Print image using 16-color ANSI mode with dithering
@@ -425,8 +420,7 @@ ASCIICHAT_API char *image_print_16color(const image_t *image,
  *
  * @ingroup video
  */
-ASCIICHAT_API char *image_print_16color_dithered(const image_t *image,
-                                                 const char *palette);
+char *image_print_16color_dithered(const image_t *image, const char *palette);
 
 /**
  * @brief Print image using 16-color ANSI mode with dithering and background
@@ -455,8 +449,9 @@ ASCIICHAT_API char *image_print_16color_dithered(const image_t *image,
  *
  * @ingroup video
  */
-ASCIICHAT_API char *image_print_16color_dithered_with_background(
-    const image_t *image, bool use_background, const char *palette);
+char *image_print_16color_dithered_with_background(const image_t *image,
+                                                   bool use_background,
+                                                   const char *palette);
 
 /** @} */
 
@@ -488,7 +483,7 @@ ASCIICHAT_API char *image_print_16color_dithered_with_background(
  *
  * @ingroup video
  */
-ASCIICHAT_API void quantize_color(int *r, int *g, int *b, int levels);
+void quantize_color(int *r, int *g, int *b, int levels);
 
 /**
  * @brief Precalculate RGB palettes with color adjustment
@@ -515,8 +510,7 @@ ASCIICHAT_API void quantize_color(int *r, int *g, int *b, int levels);
  *
  * @ingroup video
  */
-ASCIICHAT_API void precalc_rgb_palettes(const float red, const float green,
-                                        const float blue);
+void precalc_rgb_palettes(const float red, const float green, const float blue);
 
 /** @} */
 
@@ -546,7 +540,7 @@ ASCIICHAT_API void precalc_rgb_palettes(const float red, const float green,
  *
  * @ingroup video
  */
-ASCIICHAT_API void image_resize(const image_t *source, image_t *dest);
+void image_resize(const image_t *source, image_t *dest);
 
 /**
  * @brief Resize image using bilinear interpolation
@@ -569,8 +563,7 @@ ASCIICHAT_API void image_resize(const image_t *source, image_t *dest);
  *
  * @ingroup video
  */
-ASCIICHAT_API void image_resize_interpolation(const image_t *source,
-                                              image_t *dest);
+void image_resize_interpolation(const image_t *source, image_t *dest);
 
 /** @} */
 
@@ -597,7 +590,7 @@ ASCIICHAT_API void image_resize_interpolation(const image_t *source,
  *
  * @ingroup video
  */
-ASCIICHAT_API char *rgb_to_ansi_fg(int r, int g, int b);
+char *rgb_to_ansi_fg(int r, int g, int b);
 
 /**
  * @brief Convert RGB to ANSI background color code
@@ -617,7 +610,7 @@ ASCIICHAT_API char *rgb_to_ansi_fg(int r, int g, int b);
  *
  * @ingroup video
  */
-ASCIICHAT_API char *rgb_to_ansi_bg(int r, int g, int b);
+char *rgb_to_ansi_bg(int r, int g, int b);
 
 /**
  * @brief Convert RGB to 8-bit ANSI color codes
@@ -643,8 +636,7 @@ ASCIICHAT_API char *rgb_to_ansi_bg(int r, int g, int b);
  *
  * @ingroup video
  */
-ASCIICHAT_API void rgb_to_ansi_8bit(int r, int g, int b, int *fg_code,
-                                    int *bg_code);
+void rgb_to_ansi_8bit(int r, int g, int b, int *fg_code, int *bg_code);
 
 /** @} */
 

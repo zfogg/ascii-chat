@@ -1,12 +1,7 @@
 /**
- * @weakgroup options
- * @{
- */
-
-/**
- * @file
- * @ingroup options
+ * @file registry.h
  * @brief Central registry of all command-line options with mode applicability
+ * @ingroup options
  *
  * This module defines the single source of truth for all command-line options
  * that can be used across all modes (server, client, mirror, discovery service,
@@ -255,11 +250,6 @@ asciichat_error_t
 options_registry_add_all_to_builder(options_builder_t *builder);
 
 /** Populate a libflags schema builder from the application option registry. */
-/** Populate a schema for rendering help with presentation-specific defaults. */
-asciichat_error_t
-registry_add_all_to_flags_help_builder(flags_schema_builder_t *builder,
-                                       option_mode_bitmask_t mode_mask);
-
 asciichat_error_t
 registry_add_all_to_flags_builder(flags_schema_builder_t *builder,
                                   option_mode_bitmask_t mode_mask);
@@ -432,5 +422,3 @@ option_input_type_t options_registry_get_input_type(const char *option_name);
 #ifdef __cplusplus
 }
 #endif
-
-/** @} */

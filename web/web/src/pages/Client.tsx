@@ -1,8 +1,14 @@
 const VISUALIZATION_READ_SAMPLES = 1024;
 import { fetchSessionStrings } from "@ascii-chat/shared/utils";
-import { FramePresentationScheduler } from "ascii-chat/network/FramePresentationScheduler";
-import { AsciiChatContext, AsciiChatProvider, useAsciiChatContext } from "ascii-chat/react";
-import { useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { AnimatedPanel, PanelChevron } from "../components/AnimatedPanel";
 import { MediaAudioControls } from "../components/MediaAudioControls";
 import { RecordingControls } from "../components/RecordingControls";
@@ -12,13 +18,16 @@ import { useAutoGridSize } from "../hooks/useAutoGridSize";
 import { useCameraFrameRate } from "../hooks/useCameraFrameRate";
 import { MediaSourceType } from "../hooks/useClientLike";
 import { useDisplayCapture } from "../hooks/useDisplayCapture";
-import { renderPreferences, useEngineSettings } from "../hooks/useEngineSettings";
+import {
+  renderPreferences,
+  useEngineSettings,
+} from "../hooks/useEngineSettings";
 import { useMediaAudio } from "../hooks/useMediaAudio";
 import { useMirrorFile } from "../hooks/useMirrorFile";
 import { useRenderSettings } from "../hooks/useRenderSettings";
 import { useSessionRecording } from "../hooks/useSessionRecording";
-import { useUrlOption } from "../hooks/useUrlOption";
 import { useUrlState } from "../hooks/useUrlState";
+import { FramePresentationScheduler } from "../network/FramePresentationScheduler";
 import { sessionUiMedia } from "../utils/sessionUi";
 import { readUrlValue } from "../utils/urlState";
 
@@ -43,13 +52,10 @@ declare global {
     };
   }
 }
-import { DISCOVERY_SERVICE_URL, service, SITES } from "@ascii-chat/shared/utils";
-import { buildStreamStartPacket } from "ascii-chat/network";
-import type { AsciiFrame } from "ascii-chat/network/AsciiFrameParser";
-import type { DiscoveryOptions } from "ascii-chat/network/WebRTCSession";
-import type { SessionReconnectView } from "ascii-chat/react";
-import { isTestMode } from "ascii-chat/video";
-import type { MirrorModule } from "ascii-chat/wasm";
+import { isTestMode } from "@ascii-chat/shared";
+import type { SessionReconnectView } from "@ascii-chat/shared/components";
+import { DISCOVERY_SERVICE_URL, SITES } from "@ascii-chat/shared/utils";
+import type { MirrorModule } from "@ascii-chat/shared/wasm";
 import {
   adoptMirrorWasmModule,
   cleanupRenderSession,
@@ -58,25 +64,34 @@ import {
   renderAudioVisualization,
   resetAdoptedMirrorWasmModule,
   submitAudioVisualizationSamples,
-} from "ascii-chat/wasm";
-import type { AsciiChatSettingsState, AsciiRendererHandle } from "../components";
-import { AsciiCanvas, AsciiChatWebHead, BinarySettings, ModeHeader, PageLayout } from "../components";
-import { AsciiChatCryptoModal } from "../components/AsciiChatCryptoModal";
-import { CaptionControls } from "../components/CaptionControls";
+} from "@ascii-chat/shared/wasm";
+import type { AsciiRendererHandle, BinarySettingsConfig } from "../components";
+import {
+  AsciiCanvas,
+  AsciiChatWebHead,
+  BinarySettings,
+  ModeHeader,
+  PageLayout,
+} from "../components";
 import { HelpLabel } from "../components/HelpLabel";
 import { LOCKED_SETTINGS_HELP } from "../components/lockedSettings";
+import { SecuritySetupModal } from "../components/SecuritySetupModal";
 import { Tooltip } from "../components/Tooltip";
 import {
   applyMirrorWasmSettings,
-  setMirrorWasmDimensions,
   useCanvasCapture,
   useClientConnection,
   useRenderLoop,
   useWebcamStream,
 } from "../hooks";
-import { useCaptions } from "../hooks/useCaptions";
+import { buildStreamStartPacket } from "../network";
+import type { AsciiFrame } from "../network/AsciiFrameParser";
+import type { DiscoveryOptions } from "../network/WebRTCSession";
 import { AsciiChatMode, DEFAULT_SETTINGS } from "../utils";
-import type { VerificationKeyTarget } from "../utils/cryptoSettings";
+import type {
+  CryptoSettings,
+  VerificationKeyTarget,
+} from "../utils/cryptoSettings";
 import {
   getActivePassword,
   getActivePrivateKey,
@@ -86,40 +101,33 @@ import {
   writeCryptoUrl,
 } from "../utils/cryptoSettings";
 import {
-  getMediaDevicePreferences,
   MEDIA_DEVICE_PREFERENCES_CHANGED,
   type MediaDevicePreferencesChange,
 } from "../utils/mediaDevicePreferences";
-import { shortFingerprint, useKeyDetails } from "../utils/useKeyDetails";
 import type { ClientCryptoOptions } from "../wasm/client";
 import {
   cleanupClientWasm,
   ConnectionState,
-  forgetUnlockedBrowserKey,
   getClientWasmModule,
   initClientWasm,
   PacketType,
 } from "../wasm/client";
 
-export function ClientPage(props: { discoveryMode?: boolean }) {
-  const context = useContext(AsciiChatContext);
-  return context ? <ClientPageContent {...props} /> : (
-    <AsciiChatProvider
-      initialCryptoSettings={loadCryptoSettings}
-      initialDevicePreferences={getMediaDevicePreferences}
-    >
-      <ClientPageContent {...props} />
-    </AsciiChatProvider>
-  );
-}
-
-function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean }) {
+export function ClientPage({
+  discoveryMode = false,
+}: {
+  discoveryMode?: boolean;
+}) {
   const params = new URLSearchParams(window.location.search);
   const syntheticAudio = params.has("test");
-  const [connectionRequested, setConnectionRequested] = useUrlState("connect", false);
-  const requestedConnection = (connectionRequested || (!discoveryMode && isTestMode()))
-    && (!discoveryMode || !!params.get("session")?.trim());
-  const [sessionName, setSessionName] = useUrlOption("session", "session_string", "");
+  const [connectionRequested, setConnectionRequested] = useUrlState(
+    "connect",
+    false,
+  );
+  const requestedConnection =
+    (connectionRequested || (!discoveryMode && isTestMode())) &&
+    (!discoveryMode || !!params.get("session")?.trim());
+  const [sessionName, setSessionName] = useUrlState("session", "");
   const [creatingSession, setCreatingSession] = useState(false);
   const [createdSession, setCreatedSession] = useState("");
   const [sessionNamePlaceholder, setSessionNamePlaceholder] = useState("");
@@ -139,35 +147,34 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
       cancelled = true;
     };
   }, [discoveryMode]);
-  const [sessionPassword, setSessionPassword] = useUrlOption(
-    "sessionPassword",
+  const [sessionPassword, setSessionPassword] = useUrlState(
     "sessionPassword",
     "",
-    true,
     true,
   );
   const [connectionRoute, setConnectionRoute] = useUrlState<"all" | "relay">(
     "connectionRoute",
     "all",
   );
-  const [turnUsername, setTurnUsername] = useUrlOption("turnUsername", "turn_username", "");
-  const [turnCredential, setTurnCredential] = useUrlOption(
+  const [turnUsername, setTurnUsername] = useUrlState("turnUsername", "");
+  const [turnCredential, setTurnCredential] = useUrlState(
     "turnCredential",
-    "turn_credential",
     "",
     true,
   );
-  const [signalingUrl, setSignalingUrl] = useUrlOption(
+  const [signalingUrl, setSignalingUrl] = useUrlState(
     "signalingUrl",
-    "discovery_server",
     DISCOVERY_SERVICE_URL,
   );
-  const { cryptoSettings, setCryptoSettings, unlockedKeys } = useAsciiChatContext();
+  const [cryptoSettings, setCryptoSettings] =
+    useState<CryptoSettings>(loadCryptoSettings);
   useEffect(() => {
     writeCryptoUrl(cryptoSettings);
   }, [cryptoSettings]);
-  const [securityModalOpen, setSecurityModalOpen] = useUrlState("crypto", false);
-  const [requestedUnlockId, setRequestedUnlockId] = useState<string | null>(null);
+  const [securityModalOpen, setSecurityModalOpen] = useUrlState(
+    "crypto",
+    false,
+  );
   const discoveryCryptoOptions = useMemo<ClientCryptoOptions>(() => {
     const options: ClientCryptoOptions = {};
     if (cryptoSettings.authenticationEnabled) {
@@ -188,7 +195,8 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
       options.password = discoveryCryptoOptions.password;
     }
     if (discoveryCryptoOptions.identityPrivateKeyText) {
-      options.identityPrivateKeyText = discoveryCryptoOptions.identityPrivateKeyText;
+      options.identityPrivateKeyText =
+        discoveryCryptoOptions.identityPrivateKeyText;
     }
     const expected = cryptoSettings.skipServerVerification
       ? undefined
@@ -196,15 +204,14 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
     if (expected) options.expectedServerPublicKeyText = expected;
     return options;
   }, [cryptoSettings, discoveryCryptoOptions]);
-  const discoveryApplicationEncryption = cryptoSettings.customEncryption ?? undefined;
-  const [stunUrls, setStunUrls] = useUrlOption(
+  const discoveryApplicationEncryption =
+    cryptoSettings.customEncryption ?? undefined;
+  const [stunUrls, setStunUrls] = useUrlState(
     "stunUrls",
-    "stun_servers",
     "stun:stun.ascii-chat.com:3478,stun:stun.l.google.com:19302",
   );
-  const [turnUrls, setTurnUrls] = useUrlOption(
+  const [turnUrls, setTurnUrls] = useUrlState(
     "turnUrls",
-    "turn_servers",
     "turn:turn.ascii-chat.com:3478",
   );
   const [webcamDisabledByUser, setWebcamDisabledByUser] = useState(false);
@@ -213,10 +220,13 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
   useEffect(() => {
     displayInputRef.current = displayInput;
   }, [displayInput]);
-  const [deviceSetupOpen, setDeviceSetupOpen] = useState(() => readUrlValue("devices", false));
+  const [deviceSetupOpen, setDeviceSetupOpen] = useState(() =>
+    readUrlValue("devices", false),
+  );
   const [rendererReady, setRendererReady] = useState(false);
   const [rendererError, setRendererError] = useState("");
-  const [rendererRequested, setRendererRequested] = useState(requestedConnection);
+  const [rendererRequested, setRendererRequested] =
+    useState(requestedConnection);
   const pendingConnectRef = useRef(requestedConnection);
   const discoveryJoinGenerationRef = useRef(0);
   useEffect(() => {
@@ -245,9 +255,8 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
     };
   }, [rendererRequested]);
   const [connecting, setConnecting] = useState(requestedConnection);
-  const settingsRef = useRef<AsciiChatSettingsState>(DEFAULT_SETTINGS);
+  const settingsRef = useRef<BinarySettingsConfig>(DEFAULT_SETTINGS);
   const audioStreamStartedRef = useRef(false);
-  const captions = useCaptions("client");
   const mediaAudio = useMediaAudio(() => ({
     onError: (error) => {
       setError(error.message);
@@ -255,8 +264,8 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
     onMicrophoneSamples: (samples) => {
       const current = settingsRef.current;
       if (
-        current.animationEnabled
-        && (current.animation === "waveform" || current.animation === "fft")
+        current.animationEnabled &&
+        (current.animation === "waveform" || current.animation === "fft")
       ) {
         submitAudioVisualizationSamples(samples, "microphone");
         submitAudioVisualizationSamples(samples, "media");
@@ -265,17 +274,17 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
     onPlaybackSamples: (samples) => {
       const current = settingsRef.current;
       if (
-        !displayInputRef.current
-        && current.animationEnabled
-        && (current.animation === "waveform" || current.animation === "fft")
+        !displayInputRef.current &&
+        current.animationEnabled &&
+        (current.animation === "waveform" || current.animation === "fft")
       ) {
         submitAudioVisualizationSamples(samples);
       }
     },
     onAudioData: (payload) => {
       if (
-        !audioStreamStartedRef.current
-        || clientRef.current?.getState() !== ConnectionState.CONNECTED
+        !audioStreamStartedRef.current ||
+        clientRef.current?.getState() !== ConnectionState.CONNECTED
       ) {
         return;
       }
@@ -306,8 +315,9 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
       const previous = previousConnectionState.current;
       previousConnectionState.current = state;
       if (
-        state === ConnectionState.ERROR
-        || (previous === ConnectionState.CONNECTED && state === ConnectionState.CONNECTING)
+        state === ConnectionState.ERROR ||
+        (previous === ConnectionState.CONNECTED &&
+          state === ConnectionState.CONNECTING)
       ) {
         setRecoveringConnection(true);
         frameQueueRef.current.length = 0;
@@ -327,32 +337,32 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
     () =>
       discoveryMode
         ? {
-          createSession: creatingSession,
-          onCreated: (name: string) => {
-            setSessionName(name);
-            setCreatedSession(name);
-            setCreatingSession(false);
-          },
-          sessionName: sessionName.trim(),
-          password: sessionPassword,
-          signalingUrl,
-          ...(discoveryApplicationEncryption === undefined
-            ? {}
-            : { applicationEncryption: discoveryApplicationEncryption }),
-          cryptoOptions: browserSecurityOptions,
-          signalingCryptoOptions: discoveryCryptoOptions,
-          iceTransportPolicy: connectionRoute,
-          turnUsername,
-          turnCredential,
-          stunServers: stunUrls
-            .split(",")
-            .map((url) => url.trim())
-            .filter(Boolean),
-          turnServers: turnUrls
-            .split(",")
-            .map((url) => url.trim())
-            .filter(Boolean),
-        }
+            createSession: creatingSession,
+            onCreated: (name: string) => {
+              setSessionName(name);
+              setCreatedSession(name);
+              setCreatingSession(false);
+            },
+            sessionName: sessionName.trim(),
+            password: sessionPassword,
+            signalingUrl,
+            ...(discoveryApplicationEncryption === undefined
+              ? {}
+              : { applicationEncryption: discoveryApplicationEncryption }),
+            cryptoOptions: browserSecurityOptions,
+            signalingCryptoOptions: discoveryCryptoOptions,
+            iceTransportPolicy: connectionRoute,
+            turnUsername,
+            turnCredential,
+            stunServers: stunUrls
+              .split(",")
+              .map((url) => url.trim())
+              .filter(Boolean),
+            turnServers: turnUrls
+              .split(",")
+              .map((url) => url.trim())
+              .filter(Boolean),
+          }
         : undefined,
     [
       discoveryMode,
@@ -390,19 +400,13 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
   const receivedFrameCountRef = useRef<number>(0);
   const frameReceiptTimesRef = useRef<number[]>([]);
 
-  const [serverUrl, setServerUrl] = useUrlOption(
-    "serverUrl",
+  const [serverUrl, setServerUrl] = useUrlState<string>(
     "serverUrl",
     params.get("testServerUrl") || "https://localhost:27224/acip",
-    false,
-    true,
   );
-  const [fallbackWebSocketUrl, setFallbackWebSocketUrl] = useUrlOption(
-    "fallbackWebSocketUrl",
+  const [fallbackWebSocketUrl, setFallbackWebSocketUrl] = useUrlState<string>(
     "fallbackWebSocketUrl",
     "",
-    false,
-    true,
   );
   const connectionCryptoTarget: VerificationKeyTarget = discoveryMode
     ? "discovery-service"
@@ -426,20 +430,6 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
   const [requestedFit, setContentFit] = useUrlState("fit", "contain");
   const contentFit = requestedFit === "cover" ? "cover" : "contain";
   const connectionSettingsId = useId();
-  const hostInfoId = useId();
-  const [hostInfoOpen, setHostInfoOpen] = useState(false);
-  const hostTimer = useRef<number | undefined>(undefined);
-  const resetHostTimer = useCallback(() => {
-    window.clearTimeout(hostTimer.current);
-    hostTimer.current = window.setTimeout(() => setHostInfoOpen(false), 30_000);
-  }, []);
-  useEffect(() => {
-    setHostInfoOpen(Boolean(createdSession));
-  }, [createdSession]);
-  useEffect(() => {
-    if (createdSession && hostInfoOpen) resetHostTimer();
-    return () => window.clearTimeout(hostTimer.current);
-  }, [createdSession, hostInfoOpen, resetHostTimer]);
   const [connectionSettingsOpen, setConnectionSettingsOpen] = useUrlState(
     "connectionSettings",
     false,
@@ -466,7 +456,7 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
     [settings, captureFps],
   );
   const setCameraSettings = useCallback(
-    (next: AsciiChatSettingsState) => setCaptureFps(next.targetFps),
+    (next: BinarySettingsConfig) => setCaptureFps(next.targetFps),
     [setCaptureFps],
   );
   const cameraFrameInterval = useRef(1000 / 60);
@@ -539,33 +529,35 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
 
   const uiReconnect = useMemo<SessionReconnectView | undefined>(() => {
     const failed = connectionState === ConnectionState.ERROR;
-    const retrying = recoveringConnection
-      && (connectionState === ConnectionState.CONNECTING
-        || connectionState === ConnectionState.HANDSHAKE
-        || connectionState === ConnectionState.CONNECTED);
+    const retrying =
+      recoveringConnection &&
+      (connectionState === ConnectionState.CONNECTING ||
+        connectionState === ConnectionState.HANDSHAKE ||
+        connectionState === ConnectionState.CONNECTED);
     if (!failed && !retrying) return undefined;
     const normalizedUrl = serverUrl.toLowerCase();
     const transport = discoveryMode
       ? "WebRTC / DTLS"
       : normalizedUrl.startsWith("wss://")
-      ? "WSS / TLS"
-      : normalizedUrl.startsWith("ws://")
-      ? "WebSocket"
-      : "WebTransport / TLS";
-    const encryption = applicationEncryption === false
-      ? "DISABLED"
-      : applicationEncryption === true
-      ? "CUSTOM"
-      : "TRANSPORT ONLY";
+        ? "WSS / TLS"
+        : normalizedUrl.startsWith("ws://")
+          ? "WebSocket"
+          : "WebTransport / TLS";
+    const encryption =
+      applicationEncryption === false
+        ? "DISABLED"
+        : applicationEncryption === true
+          ? "CUSTOM"
+          : "TRANSPORT ONLY";
     return [
-      discoveryMode ? signalingUrl : serverUrl,
+      serverUrl,
       failed ? `LOST / ${transport}` : transport,
       encryption,
       connectionState === ConnectionState.CONNECTED
         ? "COMPLETE"
         : connectionState === ConnectionState.HANDSHAKE
-        ? "ACTIVE"
-        : "WAITING",
+          ? "ACTIVE"
+          : "WAITING",
       connectionState === ConnectionState.CONNECTED ? "READY" : "WAITING",
       failed ? error || status : "",
       0,
@@ -582,16 +574,19 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
     error,
     recoveringConnection,
     serverUrl,
-    signalingUrl,
     status,
   ]);
 
   useEffect(() => {
     const handleMediaDeviceChange = (event: Event) => {
-      const change = (event as CustomEvent<MediaDevicePreferencesChange>).detail;
+      const change = (event as CustomEvent<MediaDevicePreferencesChange>)
+        .detail;
       if (!change) return;
 
-      if (change.changedKeys.includes("microphoneId") && micEnabledRef.current) {
+      if (
+        change.changedKeys.includes("microphoneId") &&
+        micEnabledRef.current
+      ) {
         void audioRef.current
           ?.replaceMicrophone(change.preferences.microphoneId)
           .catch((error: unknown) => setError(String(error)));
@@ -603,8 +598,15 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
       }
     };
 
-    window.addEventListener(MEDIA_DEVICE_PREFERENCES_CHANGED, handleMediaDeviceChange);
-    return () => window.removeEventListener(MEDIA_DEVICE_PREFERENCES_CHANGED, handleMediaDeviceChange);
+    window.addEventListener(
+      MEDIA_DEVICE_PREFERENCES_CHANGED,
+      handleMediaDeviceChange,
+    );
+    return () =>
+      window.removeEventListener(
+        MEDIA_DEVICE_PREFERENCES_CHANGED,
+        handleMediaDeviceChange,
+      );
   }, [setError, audioRef, micEnabledRef]);
 
   useEffect(() => {
@@ -618,9 +620,9 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
     // A query change on an existing page must arm the same renderer-ready
     // startup path as loading a saved connect=true URL.
     if (
-      requestedConnection
-      && !previousStartupRequest.current
-      && connectionState !== ConnectionState.CONNECTED
+      requestedConnection &&
+      !previousStartupRequest.current &&
+      connectionState !== ConnectionState.CONNECTED
     ) {
       pendingConnectRef.current = true;
       setRendererRequested(true);
@@ -645,7 +647,11 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
       setConnecting(false);
       return;
     }
-    if (!rendererReady || terminalDimensions.cols <= 0 || terminalDimensions.rows <= 0) {
+    if (
+      !rendererReady ||
+      terminalDimensions.cols <= 0 ||
+      terminalDimensions.rows <= 0
+    ) {
       return;
     }
 
@@ -653,7 +659,10 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
     const settledDimensions = { ...terminalDimensions };
     const joinGeneration = discoveryJoinGenerationRef;
     const timer = window.setTimeout(() => {
-      if (!pendingConnectRef.current || generation !== discoveryJoinGenerationRef.current) {
+      if (
+        !pendingConnectRef.current ||
+        generation !== discoveryJoinGenerationRef.current
+      ) {
         return;
       }
 
@@ -669,8 +678,8 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
     return () => {
       window.clearTimeout(timer);
       if (
-        terminalDimensions.cols !== settledDimensions.cols
-        || terminalDimensions.rows !== settledDimensions.rows
+        terminalDimensions.cols !== settledDimensions.cols ||
+        terminalDimensions.rows !== settledDimensions.rows
       ) {
         joinGeneration.current++;
       }
@@ -687,27 +696,39 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
   ]);
 
   // Update frame interval when target FPS changes
+  useEffect(() => {
+    frameIntervalRef.current = 1000 / settings.targetFps;
+  }, [settings.targetFps]);
 
   // Use shared canvas capture hook
-  const { captureFrame } = useCanvasCapture(videoRef, canvasRef, cameraSettings);
+  const { captureFrame } = useCanvasCapture(
+    videoRef,
+    canvasRef,
+    cameraSettings,
+  );
 
   // Use webcam stream hook
-  const { startWebcam, startVideoStream, stopWebcam, isWebcamRunning, captureLoopFrameCountRef, sendFileFrame } =
-    useWebcamStream({
-      includeAudio: audioEnabled,
-      terminalDimensions,
-      clientRef,
-      connectionState,
-      settings: cameraSettings,
-      receiveFps: settings.targetFps,
-      captureFrame,
-      canvasRef,
-      videoRef,
-      frameIntervalRef: cameraFrameInterval,
-      lastFrameTimeRef: cameraLastFrameTime,
-      frameQueueRef,
-      setError,
-    });
+  const {
+    startWebcam,
+    startVideoStream,
+    stopWebcam,
+    isWebcamRunning,
+    sendFileFrame,
+  } = useWebcamStream({
+    includeAudio: audioEnabled,
+    terminalDimensions,
+    clientRef,
+    connectionState,
+    settings: cameraSettings,
+    receiveFps: settings.targetFps,
+    captureFrame,
+    canvasRef,
+    videoRef,
+    frameIntervalRef: cameraFrameInterval,
+    lastFrameTimeRef: cameraLastFrameTime,
+    frameQueueRef,
+    setError,
+  });
   const fileVideoRef = useRef<HTMLVideoElement>(null);
   const fileCanvasRef = useRef<HTMLCanvasElement>(null);
   const [fileRunning, setFileRunning] = useState(false);
@@ -730,7 +751,13 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
   const fileSelected = !!fileMedia.fileName;
   useLayoutEffect(() => {
     cleanupRenderSession();
-  }, [rendererReady, fileSelected, fileMedia.fileName, displayInput, isWebcamRunning]);
+  }, [
+    rendererReady,
+    fileSelected,
+    fileMedia.fileName,
+    displayInput,
+    isWebcamRunning,
+  ]);
   const screenRestore = useRef<{ file: boolean; webcam: boolean } | null>(null);
   const screenCapture = useDisplayCapture({
     setError,
@@ -771,7 +798,8 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
   }, [connectionState, releaseScreen]);
 
   const applyWasmSettings = useCallback(
-    (next: AsciiChatSettingsState) => applyMirrorWasmSettings(next, fileSelected || displayInput),
+    (next: BinarySettingsConfig) =>
+      applyMirrorWasmSettings(next, fileSelected || displayInput),
     [fileSelected, displayInput],
   );
 
@@ -790,7 +818,10 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
   useEffect(() => {
     if (!fileRunning || screenCapture.active) return;
     if (connectionState === ConnectionState.CONNECTED) {
-      clientRef.current?.sendPacket(PacketType.STREAM_START, buildStreamStartPacket(false));
+      clientRef.current?.sendPacket(
+        PacketType.STREAM_START,
+        buildStreamStartPacket(false),
+      );
     }
     const timer = window.setInterval(() => {
       const current = fileCaptureRef.current;
@@ -798,7 +829,10 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
       const canvas = fileCanvasRef.current;
       if (!frame || !canvas) return;
       current.sendFileFrame(frame, canvas);
-      if (connectionState !== ConnectionState.CONNECTED && current.rendererReady) {
+      if (
+        connectionState !== ConnectionState.CONNECTED &&
+        current.rendererReady
+      ) {
         const ascii = convertFrameToAscii(
           frame.data,
           frame.width,
@@ -809,7 +843,13 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
       }
     }, 1000 / settings.targetFps);
     return () => window.clearInterval(timer);
-  }, [fileRunning, connectionState, clientRef, settings.targetFps, screenCapture.active]);
+  }, [
+    fileRunning,
+    connectionState,
+    clientRef,
+    settings.targetFps,
+    screenCapture.active,
+  ]);
   const handleDeviceSetupOpenChange = useCallback(
     (open: boolean) => {
       if (open) {
@@ -833,10 +873,6 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
     setCameraSettings,
     isWebcamRunning && !screenCapture.active,
   );
-  const displayFps = settings.targetFps > 0 ? settings.targetFps : cameraFps.maximum;
-  useEffect(() => {
-    frameIntervalRef.current = 1000 / displayFps;
-  }, [displayFps]);
   const disconnectMedia = useCallback(
     (event?: { preventDefault(): void }) => {
       // React can reuse this button as Connect before the click's default action.
@@ -855,22 +891,13 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
       stopWebcam();
       closeAudio();
       handleDisconnect();
-      setFps(0);
-      frameQueueRef.current.length = 0;
-      latestFrameRef.current = null;
-      presentedFrameRef.current = null;
-      rendererRef.current?.clear();
-      // Retire the raster worker too, so an in-flight frame cannot repaint the canvas.
-      if (fileRunning) stopFile();
-      setRendererRequested(false);
-      setRendererReady(false);
     },
-    [stopWebcam, closeAudio, handleDisconnect, setConnectionRequested, fileRunning, stopFile],
+    [stopWebcam, closeAudio, handleDisconnect, setConnectionRequested],
   );
   useEffect(() => {
     if (
-      connectionState === ConnectionState.DISCONNECTED
-      || connectionState === ConnectionState.ERROR
+      connectionState === ConnectionState.DISCONNECTED ||
+      connectionState === ConnectionState.ERROR
     ) {
       // AudioWorklet callbacks may already be queued when a discovery peer is
       // replaced. Gate them before stopping capture so they cannot send stale
@@ -910,42 +937,60 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
       return false;
     }
   };
-  const toggleMicrophone = () => mediaAudio.toggleMicrophone(() => enableAudio(false));
+  const toggleMicrophone = () =>
+    mediaAudio.toggleMicrophone(() => enableAudio(false));
   const recording = useSessionRecording({
     enabled: connectionState === ConnectionState.CONNECTED,
     rendererRef,
     ensureAudio,
     prepare: () => enableAudio(false),
-    fileElement: () => (fileSelected && !displayInput ? fileVideoRef.current : null),
+    fileElement: () =>
+      fileSelected && !displayInput ? fileVideoRef.current : null,
     sourceRevision: `${fileSelected}:${fileMedia.fileName}:${displayInput}`,
   });
 
-  const handleDimensionsChange = useCallback((dims: { cols: number; rows: number }) => {
-    frameQueueRef.current = [];
-    setTerminalDimensions(dims);
-  }, []);
+  const handleDimensionsChange = useCallback(
+    (dims: { cols: number; rows: number }) => {
+      frameQueueRef.current = [];
+      setTerminalDimensions(dims);
+    },
+    [],
+  );
 
-  useEngineSettings(rendererReady, settings, receiveSettings, applyWasmSettings);
+  useEngineSettings(
+    rendererReady,
+    settings,
+    receiveSettings,
+    applyWasmSettings,
+  );
 
   // Send each live rendering update through the shared settings transaction.
   useEffect(() => {
     if (
-      connectionState !== ConnectionState.CONNECTED
-      || terminalDimensions.cols <= 0
-      || terminalDimensions.rows <= 0
-      || !clientRef.current
+      connectionState !== ConnectionState.CONNECTED ||
+      terminalDimensions.cols <= 0 ||
+      terminalDimensions.rows <= 0 ||
+      !clientRef.current
     ) {
       return;
     }
     const timer = setTimeout(() => {
       try {
-        sendRenderSettings(renderPreferences(terminalDimensions.cols, terminalDimensions.rows));
+        sendRenderSettings(
+          renderPreferences(terminalDimensions.cols, terminalDimensions.rows),
+        );
       } catch (err) {
         console.error("[Client] Failed to apply rendering settings:", err);
       }
     }, 60);
     return () => clearTimeout(timer);
-  }, [clientRef, connectionState, settings, terminalDimensions, sendRenderSettings]);
+  }, [
+    clientRef,
+    connectionState,
+    settings,
+    terminalDimensions,
+    sendRenderSettings,
+  ]);
 
   // Expose frame count for testing
   useEffect(() => {
@@ -960,17 +1005,6 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
     };
     window.__clientFrameMetrics = metrics;
   });
-
-  // While alone, preview the original capture with Mirror's aspect handling.
-  // Once a peer joins, the host compositor owns the shared layout.
-  const lastPreviewCapture = useRef(-1);
-  const previewHost = !!createdSession && status === "Hosting — waiting for a participant"
-    && isWebcamRunning && !fileRunning;
-  useEffect(() => {
-    if (rendererReady && previewHost) {
-      setMirrorWasmDimensions(terminalDimensions.cols, terminalDimensions.rows);
-    }
-  }, [rendererReady, previewHost, terminalDimensions]);
 
   const renderFrame = useCallback(
     (_deltaMs: number, networkFrame = false) => {
@@ -990,37 +1024,34 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
 
         {
           const activeSettings = settingsRef.current;
-          const visualAnimation = activeSettings.animationEnabled
-            && (activeSettings.animation === "waveform" || activeSettings.animation === "fft");
+          const visualAnimation =
+            activeSettings.animationEnabled &&
+            (activeSettings.animation === "waveform" ||
+              activeSettings.animation === "fft");
           if (visualAnimation === networkFrame) return;
           const dimensions = visualAnimation
             ? terminalDimensionsRef.current
             : frame
-            ? { cols: frame.header.width, rows: frame.header.height }
-            : null;
+              ? { cols: frame.header.width, rows: frame.header.height }
+              : null;
           if (!dimensions || dimensions.cols <= 0 || dimensions.rows <= 0) {
             return;
           }
 
           let frameContent = frame?.ansiString ?? "";
-          if (previewHost && !visualAnimation) {
-            // Server ticks can outpace capture, particularly on unlimited links.
-            if (lastPreviewCapture.current === captureLoopFrameCountRef.current) return;
-            lastPreviewCapture.current = captureLoopFrameCountRef.current;
-            const image = captureFrame(false);
-            if (image) {
-              frameContent = convertFrameToAscii(image.data, image.width, image.height, contentFit, videoRef.current)
-                ?? "";
-            }
-          }
           if (visualAnimation) {
-            const visualizationSource = micEnabledRef.current ? "microphone" : "media";
+            const visualizationSource = micEnabledRef.current
+              ? "microphone"
+              : "media";
             if (syntheticAudio) {
               const samples = new Float32Array(VISUALIZATION_READ_SAMPLES);
               const now = performance.now();
               for (let index = 0; index < samples.length; index++) {
-                samples[index] = Math.sin((index / samples.length) * Math.PI * 16 + now / 70) * 0.68
-                  + Math.sin((index / samples.length) * Math.PI * 53 + now / 31) * 0.22;
+                samples[index] =
+                  Math.sin((index / samples.length) * Math.PI * 16 + now / 70) *
+                    0.68 +
+                  Math.sin((index / samples.length) * Math.PI * 53 + now / 31) *
+                    0.22;
               }
               submitAudioVisualizationSamples(samples, visualizationSource);
             }
@@ -1050,7 +1081,8 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
           if (!frameHashesRef.current[frameHash]) {
             cumulativeUniqueFramesRef.current++;
           }
-          frameHashesRef.current[frameHash] = (frameHashesRef.current[frameHash] || 0) + 1;
+          frameHashesRef.current[frameHash] =
+            (frameHashesRef.current[frameHash] || 0) + 1;
 
           frameCountRef.current++;
           diagnosticFrameCountRef.current++;
@@ -1073,7 +1105,7 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
         }
       }
     },
-    [syntheticAudio, micEnabledRef, previewHost, captureFrame, contentFit, captureLoopFrameCountRef],
+    [syntheticAudio, micEnabledRef],
   );
 
   useEffect(() => {
@@ -1089,7 +1121,11 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
     };
   }, [renderFrame]);
 
-  const { startRenderLoop } = useRenderLoop(renderFrame, frameIntervalRef, lastFrameTimeRef);
+  const { startRenderLoop } = useRenderLoop(
+    renderFrame,
+    frameIntervalRef,
+    lastFrameTimeRef,
+  );
 
   // Cleanup on unmount
   useEffect(() => {
@@ -1111,7 +1147,9 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
   // Start render loop when connected (independent of webcam)
   useEffect(() => {
     if (connectionState === ConnectionState.CONNECTED) {
-      console.log("[Client] Connected, starting render loop for server frames...");
+      console.log(
+        "[Client] Connected, starting render loop for server frames...",
+      );
       startRenderLoop();
     }
     // Note: startRenderLoop is NOT in deps array to avoid circular dependency issues
@@ -1120,9 +1158,9 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
 
   useEffect(() => {
     if (
-      !discovery
-      || (!audioEnabled && !micEnabled)
-      || connectionState !== ConnectionState.CONNECTED
+      !discovery ||
+      (!audioEnabled && !micEnabled) ||
+      connectionState !== ConnectionState.CONNECTED
     ) {
       return;
     }
@@ -1133,16 +1171,30 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
       audioStreamStartedRef.current = true;
       if (micEnabled) {
         void audioRef.current?.startCapture().catch((error) => {
-          console.error("[Client] Could not resume microphone after reconnect:", error);
+          console.error(
+            "[Client] Could not resume microphone after reconnect:",
+            error,
+          );
         });
       }
     } catch (error) {
-      console.warn("[Client] Could not resume audio stream after reconnect:", error);
+      console.warn(
+        "[Client] Could not resume audio stream after reconnect:",
+        error,
+      );
     }
-  }, [audioEnabled, connectionState, discovery, clientRef, micEnabled, audioRef]);
+  }, [
+    audioEnabled,
+    connectionState,
+    discovery,
+    clientRef,
+    micEnabled,
+    audioRef,
+  ]);
 
-  const audioVisualization = !!settings.animationEnabled
-    && (settings.animation === "waveform" || settings.animation === "fft");
+  const audioVisualization =
+    !!settings.animationEnabled &&
+    (settings.animation === "waveform" || settings.animation === "fft");
   const webcamAutoStartedRef = useRef(false);
   useEffect(() => {
     if (connectionState !== ConnectionState.CONNECTED) {
@@ -1215,142 +1267,20 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
     setConnecting(true);
   };
 
-  const settingsDisabled = creatingSession
-    || connecting
-    || connectionState === ConnectionState.CONNECTING
-    || connectionState === ConnectionState.HANDSHAKE
-    || connectionState === ConnectionState.CONNECTED;
-  const savedKeyDetails = useKeyDetails(
-    cryptoSettings,
-    cryptoSettings.customEncryption !== false,
-    false,
-  );
-  const activeKey = cryptoSettings.authenticationEnabled
-    ? cryptoSettings.privateKeys.find((key) => key.id === cryptoSettings.activePrivateKeyId)
+  const settingsDisabled =
+    creatingSession ||
+    connecting ||
+    connectionState === ConnectionState.CONNECTING ||
+    connectionState === ConnectionState.HANDSHAKE ||
+    connectionState === ConnectionState.CONNECTED;
+  const connectionInProgress =
+    connectionState === ConnectionState.CONNECTING ||
+    connectionState === ConnectionState.HANDSHAKE;
+  const disabledSettingsHelp = settingsDisabled
+    ? LOCKED_SETTINGS_HELP
     : undefined;
-  const activeKeyUnlocked = activeKey && unlockedKeys.has(activeKey.contents.trim());
-  const activeIdentity = activeKey
-    && (!activeKey.protectedOpenPgp || activeKeyUnlocked)
-    && savedKeyDetails.privateKeys[activeKey.id];
-  const verificationId = cryptoSettings.activeVerificationKeyIds[connectionCryptoTarget];
-  const activeVerification = verificationId
-    && !cryptoSettings.skipServerVerification
-    && savedKeyDetails.publicKeys[verificationId];
-  const headerKeys = cryptoSettings.customEncryption === false
-    ? []
-    : [
-      { label: "Identity", details: activeIdentity },
-      { label: discoveryMode ? "Discovery" : "Server", details: activeVerification },
-    ];
-  const cryptoButton = (
-    <button
-      type="button"
-      disabled={settingsDisabled}
-      onClick={() => setSecurityModalOpen(true)}
-      className="border-0 bg-terminal-8 text-terminal-fg enabled:cursor-pointer enabled:hover:bg-terminal-7 rounded px-3 py-2 disabled:cursor-not-allowed disabled:opacity-50"
-    >
-      Crypto
-    </button>
-  );
-  const cryptoKeySummary = (activeKey?.protectedOpenPgp
-    || headerKeys.some(({ details }) => details)) && (
-    <div className="crypto-header-control" role="group" aria-label="Configured crypto keys">
-      {headerKeys.map(
-        ({ label, details }) =>
-          details && (
-            <Tooltip
-              key={label}
-              text={details.fingerprint}
-              inline
-              showOnFocus
-              monospace
-              className="crypto-header-key"
-            >
-              <button
-                type="button"
-                aria-disabled={settingsDisabled}
-                aria-label={`${label} key ${details.fingerprint}${details.comment ? `, ${details.comment}` : ""}`}
-                onClick={() => {
-                  if (!settingsDisabled) {
-                    setSecurityModalOpen(true);
-                  }
-                }}
-              >
-                <span>{label}</span>
-                <code>{shortFingerprint(details.fingerprint)}</code>
-                {details.comment && (
-                  <span className="crypto-header-comment" dir="auto">
-                    {details.comment}
-                  </span>
-                )}
-              </button>
-            </Tooltip>
-          ),
-      )}
-      {activeKey?.protectedOpenPgp && (
-        <div className="crypto-header-lock">
-          {!activeIdentity && <span>{activeKey.name}</span>}
-          <button
-            type="button"
-            className="crypto-row-button"
-            aria-label={`${activeKeyUnlocked ? "Lock" : "Unlock"} active key: ${activeKey.name}`}
-            disabled={settingsDisabled}
-            onClick={() => {
-              if (activeKeyUnlocked) {
-                forgetUnlockedBrowserKey(activeKey.contents);
-              } else {
-                setRequestedUnlockId(activeKey.id);
-                setSecurityModalOpen(true);
-              }
-            }}
-          >
-            {activeKeyUnlocked ? "Lock key" : "Unlock key"}
-          </button>
-        </div>
-      )}
-    </div>
-  );
-  const connectionInProgress = connectionState === ConnectionState.CONNECTING
-    || connectionState === ConnectionState.HANDSHAKE;
-  const disabledSettingsHelp = settingsDisabled ? LOCKED_SETTINGS_HELP : undefined;
-  const {
-    enabled: captionsEnabled,
-    push: pushCaptionAudio,
-    restart: restartCaptions,
-    fail: failCaptions,
-  } = captions;
-  useEffect(() => {
-    if (!captionsEnabled || connectionState !== ConnectionState.CONNECTED) return;
-    const pipeline = ensureAudio();
-    let active = true;
-    void pipeline
-      .setRemoteCaptionTap(pushCaptionAudio)
-      .then(() => {
-        if (!active || audioStreamStartedRef.current) return;
-        const client = clientRef.current;
-        if (!client) throw new Error("Connect before enabling live captions");
-        client.sendPacket(PacketType.STREAM_START, buildStreamStartPacket(true));
-        audioStreamStartedRef.current = true;
-      })
-      .catch((error: unknown) => {
-        if (active) failCaptions(error instanceof Error ? error.message : String(error));
-      });
-    return () => {
-      active = false;
-      void pipeline.setRemoteCaptionTap(null);
-      restartCaptions();
-    };
-  }, [
-    captionsEnabled,
-    connectionState,
-    ensureAudio,
-    pushCaptionAudio,
-    restartCaptions,
-    failCaptions,
-    clientRef,
-  ]);
-  const audioControls = connectionState === ConnectionState.CONNECTED
-    ? (
+  const audioControls =
+    connectionState === ConnectionState.CONNECTED ? (
       <>
         {!screenCapture.active && (
           <button
@@ -1377,8 +1307,7 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
           levels={audioLevels}
         />
       </>
-    )
-    : undefined;
+    ) : undefined;
 
   return (
     <>
@@ -1390,12 +1319,6 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
       <video ref={fileVideoRef} playsInline style={{ display: "none" }} />
       <canvas ref={fileCanvasRef} style={{ display: "none" }} />
       <PageLayout
-        captions={
-          <CaptionControls
-            {...captions}
-            available={connectionState === ConnectionState.CONNECTED}
-          />
-        }
         loading={rendererRequested && !rendererReady}
         loadingError={rendererError}
         videoRef={videoRef}
@@ -1413,16 +1336,17 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
                 )}
                 <BinarySettings
                   cameraFps={cameraFps}
-                  captions={captions}
                   separateCameraFps
+                  config={settings}
+                  onChange={setSettings}
                   mode={AsciiChatMode.CLIENT}
                   contentFit={contentFit}
                   onContentFitChange={setContentFit}
                 />
               </>
             }
-            connectionPanel={discoveryMode
-              ? (
+            connectionPanel={
+              discoveryMode ? (
                 <div className="flex flex-col">
                   <form
                     className={`flex flex-wrap gap-3 items-end ${settingsDisabled ? "settings-locked" : ""}`}
@@ -1445,7 +1369,9 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
                           aria-label="Discovery service URL"
                           disabled={settingsDisabled}
                           value={signalingUrl}
-                          onChange={(event) => setSignalingUrl(event.target.value)}
+                          onChange={(event) =>
+                            setSignalingUrl(event.target.value)
+                          }
                           className="bg-terminal-bg border border-terminal-8 rounded px-3 py-2 w-full"
                         />
                       </Tooltip>
@@ -1462,27 +1388,41 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
                           required
                           maxLength={47}
                           value={sessionName}
-                          onChange={(event) => setSessionName(event.target.value)}
+                          onChange={(event) =>
+                            setSessionName(event.target.value)
+                          }
                           className="bg-terminal-bg border border-terminal-8 rounded px-3 py-2 w-full"
                           placeholder={sessionNamePlaceholder}
                         />
                       </Tooltip>
                     </label>
                     <label className="flex flex-col gap-1 w-56 max-w-full min-w-0">
-                      <HelpLabel label="Session password" text="Leave blank for no password." />
+                      <HelpLabel
+                        label="Session password"
+                        text="Leave blank for no password."
+                      />
                       <Tooltip text={disabledSettingsHelp} className="block">
                         <input
                           aria-label="Session password"
                           disabled={settingsDisabled}
                           type="password"
                           value={sessionPassword}
-                          onChange={(event) => setSessionPassword(event.target.value)}
+                          onChange={(event) =>
+                            setSessionPassword(event.target.value)
+                          }
                           className="bg-terminal-bg border border-terminal-8 rounded px-3 py-2 w-full"
                           autoComplete="off"
                         />
                       </Tooltip>
                     </label>
-                    {cryptoButton}
+                    <button
+                      type="button"
+                      disabled={settingsDisabled}
+                      onClick={() => setSecurityModalOpen(true)}
+                      className="border-0 bg-terminal-8 text-terminal-fg enabled:cursor-pointer enabled:hover:bg-terminal-7 rounded px-3 py-2 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Crypto
+                    </button>
                     <button
                       type="submit"
                       disabled={settingsDisabled}
@@ -1496,57 +1436,59 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
                       onClick={createSession}
                       className="border border-blue-600 bg-blue-600 text-white enabled:cursor-pointer enabled:hover:bg-blue-700 enabled:hover:border-blue-700 rounded px-3 py-2 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      {creatingSession ? "Creating session..." : "Create session"}
+                      {creatingSession
+                        ? "Creating sessionÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦"
+                        : "Create session"}
                     </button>
-                    {(creatingSession
-                      || connecting
-                      || connectionState === ConnectionState.CONNECTED) && (
+                    {(creatingSession ||
+                      connecting ||
+                      connectionState === ConnectionState.CONNECTED) && (
                       <button
                         type="button"
                         onClick={disconnectMedia}
                         className="border border-red-700 bg-red-700 text-white cursor-pointer hover:bg-red-800 hover:border-red-800 rounded px-3 py-2"
                       >
-                        {creatingSession || connecting ? "Cancel" : "Disconnect"}
+                        {creatingSession || connecting
+                          ? "Cancel"
+                          : "Disconnect"}
                       </button>
                     )}
                     <div className="w-full min-w-0">
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                        <button
-                          type="button"
-                          aria-expanded={connectionSettingsOpen}
-                          aria-controls={connectionSettingsId}
-                          onClick={() => setConnectionSettingsOpen((open) => !open)}
-                          className="flex items-center gap-2 cursor-pointer"
-                        >
-                          <PanelChevron open={connectionSettingsOpen} />
-                          Connection settings
-                        </button>
-                        {createdSession && (
-                          <button
-                            type="button"
-                            aria-expanded={hostInfoOpen}
-                            aria-controls={hostInfoId}
-                            onClick={() => setHostInfoOpen((open) => !open)}
-                            className="flex cursor-pointer items-center gap-1 rounded bg-amber-300 px-2 py-1 font-semibold text-amber-950 hover:bg-amber-200"
-                          >
-                            <PanelChevron open={hostInfoOpen} />
-                            Session host info
-                          </button>
-                        )}
-                      </div>
-                      <AnimatedPanel open={connectionSettingsOpen} id={connectionSettingsId}>
+                      <button
+                        type="button"
+                        aria-expanded={connectionSettingsOpen}
+                        aria-controls={connectionSettingsId}
+                        onClick={() =>
+                          setConnectionSettingsOpen((open) => !open)
+                        }
+                        className="flex items-center gap-2 cursor-pointer"
+                      >
+                        <PanelChevron open={connectionSettingsOpen} />
+                        Connection settings
+                      </button>
+                      <AnimatedPanel
+                        open={connectionSettingsOpen}
+                        id={connectionSettingsId}
+                      >
                         <div className="flex flex-col gap-2 mt-2">
                           <label className="flex flex-col gap-1 w-56 max-w-full">
                             <HelpLabel
                               label="Connection route"
                               text="Automatic allows direct connections or a TURN relay. Relay only requires a TURN relay and skips direct connections."
                             />
-                            <Tooltip text={disabledSettingsHelp} className="block">
+                            <Tooltip
+                              text={disabledSettingsHelp}
+                              className="block"
+                            >
                               <select
                                 aria-label="Connection route"
                                 value={connectionRoute}
                                 disabled={settingsDisabled}
-                                onChange={(event) => setConnectionRoute(event.target.value as "all" | "relay")}
+                                onChange={(event) =>
+                                  setConnectionRoute(
+                                    event.target.value as "all" | "relay",
+                                  )
+                                }
                                 className="bg-terminal-bg border border-terminal-8 rounded px-3 py-2"
                               >
                                 <option value="all">Automatic</option>
@@ -1559,12 +1501,17 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
                               label="STUN URLs"
                               text="Enter one or more comma-separated STUN URLs, each starting with stun: or stuns:. Example: stun:stun.example.com:3478."
                             />
-                            <Tooltip text={disabledSettingsHelp} className="block">
+                            <Tooltip
+                              text={disabledSettingsHelp}
+                              className="block"
+                            >
                               <input
                                 aria-label="STUN URLs"
                                 disabled={settingsDisabled}
                                 value={stunUrls}
-                                onChange={(event) => setStunUrls(event.target.value)}
+                                onChange={(event) =>
+                                  setStunUrls(event.target.value)
+                                }
                                 className="bg-terminal-bg border border-terminal-8 rounded px-2 py-1 w-full"
                               />
                             </Tooltip>
@@ -1574,12 +1521,17 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
                               label="TURN URLs"
                               text="Enter one or more comma-separated TURN URLs, each starting with turn: or turns:. TURN uses the manual credentials below, or credentials from the discovery service."
                             />
-                            <Tooltip text={disabledSettingsHelp} className="block">
+                            <Tooltip
+                              text={disabledSettingsHelp}
+                              className="block"
+                            >
                               <input
                                 aria-label="TURN URLs"
                                 disabled={settingsDisabled}
                                 value={turnUrls}
-                                onChange={(event) => setTurnUrls(event.target.value)}
+                                onChange={(event) =>
+                                  setTurnUrls(event.target.value)
+                                }
                                 className="bg-terminal-bg border border-terminal-8 rounded px-2 py-1 w-full"
                               />
                             </Tooltip>
@@ -1591,14 +1543,19 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
                                   label="TURN username"
                                   text="Leave both TURN fields blank to use the credentials provided by the discovery service."
                                 />
-                                <Tooltip text={disabledSettingsHelp} className="block">
+                                <Tooltip
+                                  text={disabledSettingsHelp}
+                                  className="block"
+                                >
                                   <input
                                     aria-label="TURN username"
                                     disabled={settingsDisabled}
                                     value={turnUsername}
                                     maxLength={127}
                                     required={!!turnCredential}
-                                    onChange={(event) => setTurnUsername(event.target.value)}
+                                    onChange={(event) =>
+                                      setTurnUsername(event.target.value)
+                                    }
                                     autoComplete="off"
                                     className="bg-terminal-bg border border-terminal-8 rounded px-3 py-2 w-full"
                                   />
@@ -1609,7 +1566,10 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
                                   label="TURN password"
                                   text="Leave both TURN fields blank to use the credentials provided by the discovery service."
                                 />
-                                <Tooltip text={disabledSettingsHelp} className="block">
+                                <Tooltip
+                                  text={disabledSettingsHelp}
+                                  className="block"
+                                >
                                   <input
                                     aria-label="TURN password"
                                     disabled={settingsDisabled}
@@ -1617,7 +1577,9 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
                                     value={turnCredential}
                                     maxLength={127}
                                     required={!!turnUsername}
-                                    onChange={(event) => setTurnCredential(event.target.value)}
+                                    onChange={(event) =>
+                                      setTurnCredential(event.target.value)
+                                    }
                                     autoComplete="off"
                                     className="bg-terminal-bg border border-terminal-8 rounded px-3 py-2 w-full"
                                   />
@@ -1638,27 +1600,15 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
                       </p>
                     )}
                   </form>
-                  {cryptoKeySummary}
                   {createdSession && (
-                    <AnimatedPanel open={hostInfoOpen} id={hostInfoId}>
-                      <div
-                        onPointerMove={resetHostTimer}
-                        onPointerDown={resetHostTimer}
-                        onKeyDown={resetHostTimer}
-                        onFocus={resetHostTimer}
-                        onClick={resetHostTimer}
-                      >
-                        <SessionInvite
-                          sessionName={createdSession}
-                          signalingUrl={signalingUrl}
-                          sessionPassword={sessionPassword}
-                        />
-                      </div>
-                    </AnimatedPanel>
+                    <SessionInvite
+                      sessionName={createdSession}
+                      signalingUrl={signalingUrl}
+                      sessionPassword={sessionPassword}
+                    />
                   )}
                 </div>
-              )
-              : (
+              ) : (
                 <div className="flex flex-col">
                   <form
                     className={`flex flex-wrap gap-3 items-end ${settingsDisabled ? "settings-locked" : ""}`}
@@ -1674,7 +1624,7 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
                     <label className="flex flex-col gap-1 w-80 max-w-full min-w-0">
                       <HelpLabel
                         label="Server URL"
-                        text={`The URL chooses the transport: quic://chat.example:${service.acipPort} uses QUIC (WebTransport); wss://chat.example:${service.serverWebSocketPort} uses secure WebSocket; ws://localhost:${service.serverWebSocketPort} uses WebSocket on an HTTP development page. quic:// defaults to port ${service.acipPort} and ${service.webTransportPath}. HTTPS selects Auto: prefer QUIC, with the configured WSS endpoint as fallback when WebTransport is unavailable. Certificate and authentication failures stop the connection. Discovery uses advertised endpoints automatically.`}
+                        text="The URL chooses the transport: quic://chat.example:27224 uses QUIC (WebTransport); wss://chat.example:27226 uses secure WebSocket; ws://localhost:27226 uses WebSocket on an HTTP development page. quic:// defaults to port 27224 and /acip. HTTPS selects Auto: prefer QUIC, with the configured WSS endpoint as fallback when WebTransport is unavailable. Certificate and authentication failures stop the connection. Discovery uses advertised endpoints automatically."
                       />
                       <Tooltip text={disabledSettingsHelp} className="block">
                         <input
@@ -1689,14 +1639,17 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
                     </label>
                     {serverUrl.startsWith("https://") && (
                       <label className="flex flex-col gap-1 w-80 max-w-full min-w-0">
-                        WSS fallback URL (optional; requires a pinned server key)
+                        WSS fallback URL (optional; requires a pinned server
+                        key)
                         <Tooltip text={disabledSettingsHelp} className="block">
                           <input
                             aria-label="WSS fallback URL"
                             disabled={settingsDisabled}
                             value={fallbackWebSocketUrl}
-                            onChange={(event) => setFallbackWebSocketUrl(event.target.value)}
-                            placeholder={`wss://example.com:${service.serverWebSocketPort}`}
+                            onChange={(event) =>
+                              setFallbackWebSocketUrl(event.target.value)
+                            }
+                            placeholder="wss://example.com:27226"
                             className="bg-terminal-bg border border-terminal-8 rounded px-3 py-2 w-full font-mono"
                           />
                         </Tooltip>
@@ -1730,36 +1683,39 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
                         />
                       </Tooltip>
                     </label>
-                    {cryptoButton}
-                    {connectionState === ConnectionState.CONNECTED
-                      ? (
-                        <button
-                          type="button"
-                          onClick={disconnectMedia}
-                          className="border border-red-700 bg-red-700 text-white cursor-pointer hover:bg-red-800 hover:border-red-800 rounded px-3 py-2"
-                        >
-                          Disconnect
-                        </button>
-                      )
-                      : connectionInProgress
-                      ? (
-                        <button
-                          type="button"
-                          onClick={disconnectMedia}
-                          className="border border-red-700 bg-red-700 text-white cursor-pointer hover:bg-red-800 hover:border-red-800 rounded px-3 py-2"
-                        >
-                          Cancel
-                        </button>
-                      )
-                      : (
-                        <button
-                          type="submit"
-                          disabled={settingsDisabled}
-                          className="border border-green-700 bg-green-700 text-white enabled:cursor-pointer enabled:hover:bg-green-800 enabled:hover:border-green-800 rounded px-3 py-2 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          Connect
-                        </button>
-                      )}
+                    <button
+                      type="button"
+                      disabled={settingsDisabled}
+                      onClick={() => setSecurityModalOpen(true)}
+                      className="border-0 bg-terminal-8 text-terminal-fg enabled:cursor-pointer enabled:hover:bg-terminal-7 rounded px-3 py-2 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Crypto
+                    </button>
+                    {connectionState === ConnectionState.CONNECTED ? (
+                      <button
+                        type="button"
+                        onClick={disconnectMedia}
+                        className="border border-red-700 bg-red-700 text-white cursor-pointer hover:bg-red-800 hover:border-red-800 rounded px-3 py-2"
+                      >
+                        Disconnect
+                      </button>
+                    ) : connectionInProgress ? (
+                      <button
+                        type="button"
+                        onClick={disconnectMedia}
+                        className="border border-red-700 bg-red-700 text-white cursor-pointer hover:bg-red-800 hover:border-red-800 rounded px-3 py-2"
+                      >
+                        Cancel
+                      </button>
+                    ) : (
+                      <button
+                        type="submit"
+                        disabled={settingsDisabled}
+                        className="border border-green-700 bg-green-700 text-white enabled:cursor-pointer enabled:hover:bg-green-800 enabled:hover:border-green-800 rounded px-3 py-2 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        Connect
+                      </button>
+                    )}
                     {error && (
                       <p
                         role="alert"
@@ -1770,26 +1726,33 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
                       </p>
                     )}
                   </form>
-                  {cryptoKeySummary}
                 </div>
-              )}
+              )
+            }
             controlBar={{
               title: discoveryMode ? "Discovery mode" : "Client mode",
-              status: fileSelected ? `${fileMedia.status} ${fileMedia.fileName}` : status,
+              status: fileSelected
+                ? `${fileMedia.status} ${fileMedia.fileName}`
+                : status,
               onFileSelect: (file) => {
                 releaseScreen();
                 setRendererRequested(true);
                 void fileMedia.start(file);
               },
               onStopWebcam: fileSelected ? fileMedia.stop : undefined,
-              mediaSource: fileSelected ? MediaSourceType.FILE : MediaSourceType.WEBCAM,
+              mediaSource: fileSelected
+                ? MediaSourceType.FILE
+                : MediaSourceType.WEBCAM,
               videoRef: fileSelected ? fileVideoRef : undefined,
-              isHost: !!createdSession && connectionState === ConnectionState.CONNECTED,
+              isHost:
+                !!createdSession &&
+                connectionState === ConnectionState.CONNECTED,
               statusDotColor: getStatusDotColor(),
               dimensions: terminalDimensions,
               fps,
-              targetFps: previewHost ? Math.min(displayFps, cameraFps.target || cameraFps.maximum) : displayFps,
-              isWebcamRunning: fileRunning || fileMedia.loading || isWebcamRunning,
+              targetFps: settings.targetFps,
+              isWebcamRunning:
+                fileRunning || fileMedia.loading || isWebcamRunning,
               showConnectionButton: false,
               onSettingsClick: () => setShowSettings((open) => !open),
               showSettingsButton: true,
@@ -1806,14 +1769,17 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
               uploadControls: (
                 <ScreenShareControls
                   capture={screenCapture}
-                  disabled={connectionState !== ConnectionState.CONNECTED || fileMedia.loading}
+                  disabled={
+                    connectionState !== ConnectionState.CONNECTED ||
+                    fileMedia.loading
+                  }
                 />
               ),
             }}
           />
         }
-        renderer={rendererRequested
-          ? (
+        renderer={
+          rendererRequested ? (
             <AsciiCanvas
               clientLikeKind="client"
               ref={rendererRef}
@@ -1821,18 +1787,35 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
               contentFit={contentFit}
               uiMessage={status}
               uiReconnect={uiReconnect}
-              connectionError={connectionState === ConnectionState.ERROR
-                ? (status.replace(/^(?:connection )?error:?\s*/i, "").trim() || error)
-                  .replace(/^(?:connection )?error:?\s*/i, "")
-                  .trim()
-                : undefined}
+              connectionError={
+                connectionState === ConnectionState.ERROR
+                  ? (
+                      status
+                        .replace(/^(?:connection )?error:?\s*/i, "")
+                        .trim() || error
+                    )
+                      .replace(/^(?:connection )?error:?\s*/i, "")
+                      .trim()
+                  : undefined
+              }
               onUiAction={(event) => {
-                sessionUiMedia(event, fileSelected ? fileVideoRef.current : videoRef.current);
-                audioRef.current?.setVolume(event.module.SessionUiBinding.volume());
-                if (event.action === 3 || (uiReconnect && event.action === 11)) {
+                sessionUiMedia(
+                  event,
+                  fileSelected ? fileVideoRef.current : videoRef.current,
+                );
+                audioRef.current?.setVolume(
+                  event.module.SessionUiBinding.volume(),
+                );
+                if (
+                  event.action === 3 ||
+                  (uiReconnect && event.action === 11)
+                ) {
                   disconnectMedia();
                 }
-                if (event.action === 13 && connectionState === ConnectionState.ERROR) {
+                if (
+                  event.action === 13 &&
+                  connectionState === ConnectionState.ERROR
+                ) {
                   void connectToServer({ showErrors: false }).catch(() => {});
                 }
               }}
@@ -1841,26 +1824,26 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
               rows={settings.height}
               onDimensionsChange={handleDimensionsChange}
               onFpsChange={setFps}
-              error={rendererError || (!discoveryMode && !uiReconnect ? error : "")}
+              error={
+                rendererError || (!discoveryMode && !uiReconnect ? error : "")
+              }
               showFps
               connectionState={connectionState}
               wasmModuleReady={rendererReady}
             />
-          )
-          : <canvas className="h-full w-full bg-black" aria-hidden="true" />}
+          ) : undefined
+        }
       />
-      <AsciiChatCryptoModal
-        persistUrlState
+      <SecuritySetupModal
         open={securityModalOpen}
-        requestedUnlockId={requestedUnlockId}
+        settings={cryptoSettings}
         onClose={() => {
           writeCryptoUrl(cryptoSettings);
-          setRequestedUnlockId(null);
           setSecurityModalOpen(false);
         }}
         onSave={(next) => {
           saveCryptoSettings(next);
-          setRequestedUnlockId(null);
+          setCryptoSettings(next);
           setSecurityModalOpen(false);
         }}
       />

@@ -1,12 +1,9 @@
 #pragma once
 
 /**
- * @file
- * @ingroup media
- */
-
-/**
+ * @file media/ffmpeg_decoder.h
  * @brief 🎞️ FFmpeg-based media decoder for video and audio streams
+ * @ingroup media
  * @addtogroup media
  * @{
  *
@@ -91,7 +88,7 @@ typedef struct ffmpeg_decoder_t ffmpeg_decoder_t;
  *
  * @ingroup media
  */
-ASCIICHAT_API ffmpeg_decoder_t *ffmpeg_decoder_create(const char *path);
+ffmpeg_decoder_t *ffmpeg_decoder_create(const char *path);
 
 /**
  * @brief Create FFmpeg decoder from stdin
@@ -136,7 +133,7 @@ ffmpeg_decoder_t *ffmpeg_decoder_create_stdin(void);
  *
  * @ingroup media
  */
-ASCIICHAT_API void ffmpeg_decoder_destroy(ffmpeg_decoder_t *decoder);
+void ffmpeg_decoder_destroy(ffmpeg_decoder_t *decoder);
 
 /**
  * @brief Start background frame prefetching thread
@@ -283,10 +280,6 @@ asciichat_error_t ffmpeg_decoder_get_video_dimensions(ffmpeg_decoder_t *decoder,
  */
 double ffmpeg_decoder_get_video_fps(ffmpeg_decoder_t *decoder);
 
-/** Nominal video rate, including slots for frames dropped by a live recording.
- */
-double ffmpeg_decoder_get_video_nominal_fps(ffmpeg_decoder_t *decoder);
-
 /* ============================================================================
  * Audio Operations
  * ============================================================================
@@ -321,8 +314,8 @@ double ffmpeg_decoder_get_video_nominal_fps(ffmpeg_decoder_t *decoder);
  *
  * @ingroup media
  */
-ASCIICHAT_API size_t ffmpeg_decoder_read_audio_samples(
-    ffmpeg_decoder_t *decoder, float *buffer, size_t num_samples);
+size_t ffmpeg_decoder_read_audio_samples(ffmpeg_decoder_t *decoder,
+                                         float *buffer, size_t num_samples);
 
 /**
  * @brief Check if decoder has audio stream
@@ -331,7 +324,7 @@ ASCIICHAT_API size_t ffmpeg_decoder_read_audio_samples(
  *
  * @ingroup media
  */
-ASCIICHAT_API bool ffmpeg_decoder_has_audio(ffmpeg_decoder_t *decoder);
+bool ffmpeg_decoder_has_audio(ffmpeg_decoder_t *decoder);
 
 /* ============================================================================
  * Playback Control
@@ -387,7 +380,7 @@ asciichat_error_t ffmpeg_decoder_seek_to_timestamp(ffmpeg_decoder_t *decoder,
  *
  * @ingroup media
  */
-ASCIICHAT_API bool ffmpeg_decoder_at_end(ffmpeg_decoder_t *decoder);
+bool ffmpeg_decoder_at_end(ffmpeg_decoder_t *decoder);
 
 /**
  * @brief Get media duration in seconds
@@ -410,25 +403,6 @@ double ffmpeg_decoder_get_duration(ffmpeg_decoder_t *decoder);
  * @ingroup media
  */
 double ffmpeg_decoder_get_position(ffmpeg_decoder_t *decoder);
-
-/** Presentation timestamp of the last decoded video frame in seconds. */
-double ffmpeg_decoder_get_video_position(const ffmpeg_decoder_t *decoder);
-
-/** Select embedded text subtitles before launching video prefetch. */
-bool ffmpeg_decoder_select_subtitles(ffmpeg_decoder_t *decoder,
-                                     const char *language);
-
-/** Read a standalone HTTP text subtitle track before starting video prefetch.
- */
-bool ffmpeg_decoder_select_remote_subtitles(ffmpeg_decoder_t *decoder,
-                                            const char *url, const char *format,
-                                            const char *headers,
-                                            const char *cookies,
-                                            const char *proxy);
-
-/** Copy the cue for the video frame most recently handed to the consumer. */
-bool ffmpeg_decoder_video_subtitle(ffmpeg_decoder_t *decoder, char *text,
-                                   size_t capacity);
 
 /** @} */
 

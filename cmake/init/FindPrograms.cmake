@@ -7,10 +7,12 @@
 # Naming convention: ASCIICHAT_<NAME>_EXECUTABLE
 #
 # Programs found:
+#   - ASCIICHAT_CCACHE_EXECUTABLE: ccache compiler cache
 #   - ASCIICHAT_LLVM_CONFIG_EXECUTABLE: llvm-config for LLVM toolchain info
 #   - ASCIICHAT_CLANG_EXECUTABLE: clang C compiler
 #   - ASCIICHAT_CLANG_PLUS_PLUS_EXECUTABLE: clang++ C++ compiler
 #   - ASCIICHAT_CLANG_TIDY_EXECUTABLE: clang-tidy static analyzer
+#   - ASCIICHAT_CLANG_FORMAT_EXECUTABLE: clang-format code formatter
 #   - ASCIICHAT_CPPCHECK_EXECUTABLE: cppcheck static analyzer
 #   - ASCIICHAT_BASH_EXECUTABLE: bash shell (Git Bash on Windows)
 #   - ASCIICHAT_MAKE_EXECUTABLE: GNU Make (MSYS2/Unix)
@@ -45,6 +47,10 @@
 #   - Can run before or after project() - uses CMAKE_HOST_SYSTEM_NAME
 #
 # Usage in other modules:
+#   if(ASCIICHAT_CCACHE_EXECUTABLE)
+#       set(CMAKE_C_COMPILER_LAUNCHER "${ASCIICHAT_CCACHE_EXECUTABLE}")
+#   endif()
+#
 #   # Finding additional LLVM tools:
 #   find_program(MY_TOOL my-tool HINTS ${ASCIICHAT_LLVM_TOOL_SEARCH_PATHS})
 # =============================================================================
@@ -165,6 +171,23 @@ set(ASCIICHAT_LLVM_SEARCH_PATHS "${_LLVM_SEARCH_PATHS}"
 unset(_LLVM_SEARCH_PATHS)
 
 # =============================================================================
+# ccache - Compiler cache for faster rebuilds
+# =============================================================================
+if(WIN32)
+  set(_CCACHE_HINTS "$ENV{USERPROFILE}/scoop/shims"
+      "$ENV{LOCALAPPDATA}/Programs/ccache")
+elseif(APPLE)
+  set(_CCACHE_HINTS ${HOMEBREW_PREFIX}/bin /usr/local/bin)
+else()
+  set(_CCACHE_HINTS /usr/lib/ccache /usr/local/bin)
+endif()
+find_program(
+  ASCIICHAT_CCACHE_EXECUTABLE ccache
+  HINTS ${_CCACHE_HINTS}
+  DOC "ccache compiler cache")
+unset(_CCACHE_HINTS)
+
+# =============================================================================
 # LLVM Version Configuration
 # =============================================================================
 # Supported LLVM versions (newest first for priority)
@@ -204,7 +227,7 @@ unset(_llvm_config_names)
 
 # Get the LLVM bindir from llvm-config - ALL LLVM tools MUST come from this
 # directory
-# This ensures clang, clang++, clang-tidy, llvm-ar, llvm-ranlib,
+# This ensures clang, clang++, clang-tidy, clang-format, llvm-ar, llvm-ranlib,
 # LLD
 # all come from the same LLVM installation for ABI compatibility.
 set(_llvm_bindir_result "")
@@ -337,9 +360,10 @@ _find_llvm_tool(ASCIICHAT_CLANG_EXECUTABLE clang)
 _find_llvm_tool(ASCIICHAT_CLANG_PLUS_PLUS_EXECUTABLE clang++)
 
 # =============================================================================
-# Clang tools - clang-tidy and scan-build
+# Clang tools - clang-tidy, clang-format, scan-build
 # =============================================================================
 _find_llvm_tool(ASCIICHAT_CLANG_TIDY_EXECUTABLE clang-tidy)
+_find_llvm_tool(ASCIICHAT_CLANG_FORMAT_EXECUTABLE clang-format)
 _find_llvm_tool(ASCIICHAT_SCAN_BUILD_EXECUTABLE scan-build)
 
 # clang-tidy must be from the same LLVM installation as the compiler. A
@@ -775,6 +799,10 @@ if(ASCIICHAT_VERBOSE_FIND_PROGRAMS)
     STATUS "FindPrograms: ASCIICHAT_LLVM_BINDIR = ${ASCIICHAT_LLVM_BINDIR}")
   message(
     STATUS
+      "FindPrograms: ASCIICHAT_CCACHE_EXECUTABLE = ${ASCIICHAT_CCACHE_EXECUTABLE}"
+  )
+  message(
+    STATUS
       "FindPrograms: ASCIICHAT_LLVM_CONFIG_EXECUTABLE = ${ASCIICHAT_LLVM_CONFIG_EXECUTABLE}"
   )
   message(
@@ -788,6 +816,10 @@ if(ASCIICHAT_VERBOSE_FIND_PROGRAMS)
   message(
     STATUS
       "FindPrograms: ASCIICHAT_CLANG_TIDY_EXECUTABLE = ${ASCIICHAT_CLANG_TIDY_EXECUTABLE}"
+  )
+  message(
+    STATUS
+      "FindPrograms: ASCIICHAT_CLANG_FORMAT_EXECUTABLE = ${ASCIICHAT_CLANG_FORMAT_EXECUTABLE}"
   )
   message(
     STATUS

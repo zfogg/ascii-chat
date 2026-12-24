@@ -1,0 +1,12 @@
+{
+  "": {
+    "swift-dependencies": "/Users/loomen/src/github.com/zfogg/ascii-chat/src/ios/.build/x86_64-apple-macosx/debug/AsciiChatIOSModelTests.build/primary.swiftdeps"
+  },
+  "/Users/loomen/src/github.com/zfogg/ascii-chat/src/ios/Tests/IOSSessionModelTests.swift": {
+    "dependencies": "/Users/loomen/src/github.com/zfogg/ascii-chat/src/ios/.build/x86_64-apple-macosx/debug/AsciiChatIOSModelTests.build/IOSSessionModelTests.d",
+    "object": "/Users/loomen/src/github.com/zfogg/ascii-chat/src/ios/.build/x86_64-apple-macosx/debug/AsciiChatIOSModelTests.build/IOSSessionModelTests.swift.o",
+    "swiftmodule": "/Users/loomen/src/github.com/zfogg/ascii-chat/src/ios/.build/x86_64-apple-macosx/debug/AsciiChatIOSModelTests.build/IOSSessionModelTests~partial.swiftmodule",
+    "swift-dependencies": "/Users/loomen/src/github.com/zfogg/ascii-chat/src/ios/.build/x86_64-apple-macosx/debug/AsciiChatIOSModelTests.build/IOSSessionModelTests.swiftdeps",
+    "diagnostics": "/Users/loomen/src/github.com/zfogg/ascii-chat/src/ios/.build/x86_64-apple-macosx/debug/AsciiChatIOSModelTests.build/IOSSessionModelTests.dia"
+  }
+}

@@ -1,16 +1,11 @@
 #pragma once
 
-#include <ascii-chat/options/value.h>
-
 #include <ascii-chat/api.h>
 
 /**
- * @file
- * @ingroup palette
- */
-
-/**
+ * @file palette.h
  * @brief ASCII Palette Management for Video-to-ASCII Conversion
+ * @ingroup palette
  * @addtogroup palette
  * @{
  *
@@ -103,19 +98,19 @@ typedef enum {
   /** @brief Unset palette type (will be resolved to default or custom) */
   PALETTE_UNSET = 0,
   /** @brief Standard ASCII palette: "   ...',;:clodxkO0KXNWM" */
-  PALETTE_STANDARD = ASCIICHAT_OPTION_PALETTE_STANDARD,
+  PALETTE_STANDARD,
   /** @brief Unicode block characters: "   ░░▒▒▓▓██" */
-  PALETTE_BLOCKS = ASCIICHAT_OPTION_PALETTE_BLOCKS,
+  PALETTE_BLOCKS,
   /** @brief Digital/glitch aesthetic: "   -=≡≣▰▱◼" */
-  PALETTE_DIGITAL = ASCIICHAT_OPTION_PALETTE_DIGITAL,
+  PALETTE_DIGITAL,
   /** @brief Simple ASCII: "   .-+*#" */
-  PALETTE_MINIMAL = ASCIICHAT_OPTION_PALETTE_MINIMAL,
+  PALETTE_MINIMAL,
   /** @brief Ascending blocks: "   ▁▂▃▄▅▆▇█" */
-  PALETTE_COOL = ASCIICHAT_OPTION_PALETTE_COOL,
+  PALETTE_COOL,
   /** @brief User-defined via --palette-chars */
-  PALETTE_CUSTOM = ASCIICHAT_OPTION_PALETTE_CUSTOM,
+  PALETTE_CUSTOM,
   /** @brief Braille dots, requiring UTF-8 output. */
-  PALETTE_BRAILLE = ASCIICHAT_OPTION_PALETTE_BRAILLE,
+  PALETTE_BRAILLE,
   /** @brief Number of palette types (not a valid palette) */
   PALETTE_COUNT
 } palette_type_t;
@@ -185,7 +180,7 @@ typedef struct {
  *
  * @ingroup palette
  */
-#define PALETTE_CHARS_STANDARD ASCIICHAT_PALETTE_CHARS_STANDARD
+#define PALETTE_CHARS_STANDARD "   ...',;:clodxkO0KXNWM"
 
 /**
  * @brief Unicode block palette character string
@@ -194,7 +189,7 @@ typedef struct {
  *
  * @ingroup palette
  */
-#define PALETTE_CHARS_BLOCKS ASCIICHAT_PALETTE_CHARS_BLOCKS
+#define PALETTE_CHARS_BLOCKS "   ░░▒▒▓▓██"
 
 /**
  * @brief Digital/glitch palette character string
@@ -203,7 +198,7 @@ typedef struct {
  *
  * @ingroup palette
  */
-#define PALETTE_CHARS_DIGITAL ASCIICHAT_PALETTE_CHARS_DIGITAL
+#define PALETTE_CHARS_DIGITAL "   -=≡≣▰▱◼"
 
 /**
  * @brief Minimal ASCII palette character string
@@ -212,7 +207,7 @@ typedef struct {
  *
  * @ingroup palette
  */
-#define PALETTE_CHARS_MINIMAL ASCIICHAT_PALETTE_CHARS_MINIMAL
+#define PALETTE_CHARS_MINIMAL "   .-+*#"
 
 /**
  * @brief Cool ascending blocks palette character string
@@ -221,15 +216,24 @@ typedef struct {
  *
  * @ingroup palette
  */
-#define PALETTE_CHARS_COOL ASCIICHAT_PALETTE_CHARS_COOL
+#define PALETTE_CHARS_COOL "   ▁▂▃▄▅▆▇█"
 
 /** One evenly spaced tone per dot count, in increasing luminance order. */
-#define PALETTE_CHARS_BRAILLE ASCIICHAT_PALETTE_CHARS_BRAILLE
+#define PALETTE_CHARS_BRAILLE "⠀⠁⢁⢑⢕⢝⣝⣟⣿"
 
 /** Glyph candidates grouped by dot count. Intermediate groups retain diverse
  * shapes and the luminance ramp's representative. At 249 UTF-8 bytes, the
  * complete candidate set fits in a rendered frame's palette field. */
-#define PALETTE_CHARS_BRAILLE_GLYPH ASCIICHAT_BRAILLE_GLYPH
+#define PALETTE_CHARS_BRAILLE_GLYPH                                            \
+  "⠀"                                                                          \
+  "⠁⠂⠄⠈⠐⠠⡀⢀"                                                                   \
+  "⠃⠅⠆⠉⠊⠌⠘⠰⡐⡠⢁⢠⣀"                                                              \
+  "⠇⠋⠎⠖⠲⠴⡘⡡⡨⢑⢨⣁⣄"                                                              \
+  "⠏⠳⠼⡖⡙⡥⡪⢕⢦⢩⣃⣌⣰"                                                              \
+  "⠟⠯⡧⡺⡼⢏⢝⢫⣓⣖⣬⣱⣲"                                                              \
+  "⠿⡟⡯⡻⢟⢯⢾⣝⣧⣳⣵⣺⣼"                                                              \
+  "⡿⢿⣟⣯⣷⣻⣽⣾"                                                                   \
+  "⣿"
 
 /** Use the shape candidates when glyph matching a named Braille palette. */
 static inline const char *ascii_palette_for_glyphs(palette_type_t type,
@@ -341,7 +345,7 @@ extern ASCIICHAT_API const size_t DEFAULT_ASCII_PALETTE_LEN;
  *
  * @ingroup palette
  */
-ASCIICHAT_API const palette_def_t *get_builtin_palette(palette_type_t type);
+const palette_def_t *get_builtin_palette(palette_type_t type);
 
 /**
  * @brief Validate palette character sequence
@@ -360,7 +364,7 @@ ASCIICHAT_API const palette_def_t *get_builtin_palette(palette_type_t type);
  *
  * @ingroup palette
  */
-ASCIICHAT_API bool validate_palette_chars(const char *chars, size_t len);
+bool validate_palette_chars(const char *chars, size_t len);
 
 /**
  * @brief Check if palette requires UTF-8 encoding
@@ -376,8 +380,7 @@ ASCIICHAT_API bool validate_palette_chars(const char *chars, size_t len);
  *
  * @ingroup palette
  */
-ASCIICHAT_API bool palette_requires_utf8_encoding(const char *chars,
-                                                  size_t len);
+bool palette_requires_utf8_encoding(const char *chars, size_t len);
 
 /**
  * @brief Detect client UTF-8 support capabilities
@@ -393,7 +396,7 @@ ASCIICHAT_API bool palette_requires_utf8_encoding(const char *chars,
  *
  * @ingroup palette
  */
-ASCIICHAT_API bool detect_client_utf8_support(utf8_capabilities_t *caps);
+bool detect_client_utf8_support(utf8_capabilities_t *caps);
 
 /**
  * @brief Select compatible palette based on client capabilities
@@ -411,8 +414,8 @@ ASCIICHAT_API bool detect_client_utf8_support(utf8_capabilities_t *caps);
  *
  * @ingroup palette
  */
-ASCIICHAT_API palette_type_t select_compatible_palette(palette_type_t requested,
-                                                       bool client_utf8);
+palette_type_t select_compatible_palette(palette_type_t requested,
+                                         bool client_utf8);
 
 /**
  * @brief Apply palette configuration (set global palette)
@@ -433,8 +436,7 @@ ASCIICHAT_API palette_type_t select_compatible_palette(palette_type_t requested,
  *
  * @ingroup palette
  */
-ASCIICHAT_API int apply_palette_config(palette_type_t type,
-                                       const char *custom_chars);
+int apply_palette_config(palette_type_t type, const char *custom_chars);
 
 /**
  * @brief Build luminance mapping table from palette characters
@@ -456,9 +458,9 @@ ASCIICHAT_API int apply_palette_config(palette_type_t type,
  *
  * @ingroup palette
  */
-ASCIICHAT_API int
-build_client_luminance_palette(const char *palette_chars, size_t palette_len,
-                               char luminance_mapping[ASCII_LUMINANCE_LEVELS]);
+int build_client_luminance_palette(
+    const char *palette_chars, size_t palette_len,
+    char luminance_mapping[ASCII_LUMINANCE_LEVELS]);
 
 /**
  * @brief Initialize client palette with full configuration
@@ -485,7 +487,7 @@ build_client_luminance_palette(const char *palette_chars, size_t palette_len,
  *
  * @ingroup palette
  */
-ASCIICHAT_API int initialize_client_palette(
+int initialize_client_palette(
     palette_type_t palette_type, const char *custom_chars,
     char client_palette_chars[ASCII_PALETTE_BUFFER_SIZE],
     size_t *client_palette_len,
@@ -514,7 +516,7 @@ ASCIICHAT_API int initialize_client_palette(
  *
  * @ingroup palette
  */
-ASCIICHAT_API utf8_palette_t *utf8_palette_create(const char *palette_string);
+utf8_palette_t *utf8_palette_create(const char *palette_string);
 
 /**
  * @brief Destroy a UTF-8 palette and free resources
@@ -528,7 +530,7 @@ ASCIICHAT_API utf8_palette_t *utf8_palette_create(const char *palette_string);
  *
  * @ingroup palette
  */
-ASCIICHAT_API void utf8_palette_destroy(utf8_palette_t *palette);
+void utf8_palette_destroy(utf8_palette_t *palette);
 
 /**
  * @brief Get UTF-8 character information at index
@@ -547,8 +549,8 @@ ASCIICHAT_API void utf8_palette_destroy(utf8_palette_t *palette);
  *
  * @ingroup palette
  */
-ASCIICHAT_API const utf8_char_info_t *
-utf8_palette_get_char(const utf8_palette_t *palette, size_t index);
+const utf8_char_info_t *utf8_palette_get_char(const utf8_palette_t *palette,
+                                              size_t index);
 
 /**
  * @brief Get number of characters in UTF-8 palette
@@ -563,7 +565,7 @@ utf8_palette_get_char(const utf8_palette_t *palette, size_t index);
  *
  * @ingroup palette
  */
-ASCIICHAT_API size_t utf8_palette_get_char_count(const utf8_palette_t *palette);
+size_t utf8_palette_get_char_count(const utf8_palette_t *palette);
 
 /**
  * @brief Check if UTF-8 palette contains a specific character
@@ -580,9 +582,8 @@ ASCIICHAT_API size_t utf8_palette_get_char_count(const utf8_palette_t *palette);
  *
  * @ingroup palette
  */
-ASCIICHAT_API bool utf8_palette_contains_char(const utf8_palette_t *palette,
-                                              const char *utf8_char,
-                                              size_t char_bytes);
+bool utf8_palette_contains_char(const utf8_palette_t *palette,
+                                const char *utf8_char, size_t char_bytes);
 
 /**
  * @brief Find index of UTF-8 character in palette
@@ -600,9 +601,8 @@ ASCIICHAT_API bool utf8_palette_contains_char(const utf8_palette_t *palette,
  *
  * @ingroup palette
  */
-ASCIICHAT_API size_t utf8_palette_find_char_index(const utf8_palette_t *palette,
-                                                  const char *utf8_char,
-                                                  size_t char_bytes);
+size_t utf8_palette_find_char_index(const utf8_palette_t *palette,
+                                    const char *utf8_char, size_t char_bytes);
 
 /**
  * @brief Find all indices of UTF-8 character in palette
@@ -627,9 +627,10 @@ ASCIICHAT_API size_t utf8_palette_find_char_index(const utf8_palette_t *palette,
  *
  * @ingroup palette
  */
-ASCIICHAT_API size_t utf8_palette_find_all_char_indices(
-    const utf8_palette_t *palette, const char *utf8_char, size_t char_bytes,
-    size_t *indices, size_t max_indices);
+size_t utf8_palette_find_all_char_indices(const utf8_palette_t *palette,
+                                          const char *utf8_char,
+                                          size_t char_bytes, size_t *indices,
+                                          size_t max_indices);
 
 /** @} */
 

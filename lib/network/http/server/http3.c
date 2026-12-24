@@ -1,18 +1,7 @@
-/**
- * @file
- * @ingroup http_transport
- */
-
-/**
- * @weakgroup http_transport
- * @{
- */
-
 #include "http3.h"
 #include "server_internal.h"
 
 #include <ascii-chat/common.h>
-#include <stdckdint.h>
 #include <string.h>
 
 #define H3_MAX_HEADER_BYTES 16384U
@@ -553,17 +542,6 @@ asciichat_error_t http_server_http3_read(http_server_http3_t *server,
   return ASCIICHAT_OK;
 }
 
-bool http3_output_size(const nghttp3_vec *vectors, size_t count,
-                       size_t *out_size) {
-  size_t total = 0;
-  for (size_t i = 0; i < count; ++i) {
-    if (ckd_add(&total, total, vectors[i].len))
-      return false;
-  }
-  *out_size = total;
-  return true;
-}
-
 asciichat_error_t http_server_http3_write(http_server_http3_t *server,
                                           int64_t *stream_id, bool *fin,
                                           nghttp3_vec *vectors, size_t capacity,
@@ -587,35 +565,33 @@ asciichat_error_t http_server_http3_write(http_server_http3_t *server,
     return ASCIICHAT_OK;
   }
   for (;;) {
-    int64_t next_stream = -1;
     int is_fin = 0;
     nghttp3_ssize result = nghttp3_conn_writev_stream(
-        server->http, &next_stream, &is_fin, vectors, capacity);
+        server->http, stream_id, &is_fin, vectors, capacity);
     if (result < 0)
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "HTTP/3 output failed: %s",
                        nghttp3_strerror((int)result));
-    if ((size_t)result > capacity)
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid HTTP/3 vector count");
-
-    size_t output_bytes;
-    if (!http3_output_size(vectors, (size_t)result, &output_bytes))
-      return SET_ERRNO(ERROR_NETWORK_SIZE, "HTTP/3 output size overflow");
-
-    if (next_stream != server->control) {
-      *stream_id = next_stream;
+    if (*stream_id != server->control) {
       *fin = is_fin != 0;
       *count = (size_t)result;
-      if (next_stream >= 0) {
-        server->pending_stream = next_stream;
-        server->pending_bytes = output_bytes;
+      if (*stream_id >= 0) {
         server->pending = true;
+        server->pending_stream = *stream_id;
+        server->pending_bytes = 0;
+        for (nghttp3_ssize i = 0; i < result; ++i) {
+          if (vectors[i].len > SIZE_MAX - server->pending_bytes)
+            return SET_ERRNO(ERROR_NETWORK_SIZE, "HTTP/3 output size overflow");
+          server->pending_bytes += vectors[i].len;
+        }
       }
       return ASCIICHAT_OK;
     }
-    if (is_fin || !output_bytes ||
-        nghttp3_conn_add_write_offset(server->http, next_stream,
-                                      output_bytes) ||
-        nghttp3_conn_add_ack_offset(server->http, next_stream, output_bytes))
+    size_t skipped = 0;
+    for (nghttp3_ssize i = 0; i < result; ++i)
+      skipped += vectors[i].len;
+    if (is_fin || !skipped ||
+        nghttp3_conn_add_write_offset(server->http, *stream_id, skipped) ||
+        nghttp3_conn_add_ack_offset(server->http, *stream_id, skipped))
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
                        "Cannot replace HTTP/3 control settings");
   }
@@ -682,5 +658,3 @@ void http_server_http3_destroy(http_server_http3_t **server) {
   SAFE_FREE((*server)->response_body);
   SAFE_FREE(*server);
 }
-
-/** @} */

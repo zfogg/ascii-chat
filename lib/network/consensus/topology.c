@@ -3,14 +3,8 @@
 #include <ascii-chat/crypto/sizes.h>
 #include <recast/defer.h>
 /**
- * @file
- * @ingroup consensus
+ * @file network/consensus/topology.c
  * @brief Ring topology implementation
- */
-
-/**
- * @weakgroup consensus
- * @{
  */
 
 #include <ascii-chat/asciichat_errno.h>
@@ -151,5 +145,3 @@ asciichat_error_t consensus_topology_get_all(
   *out_count = topology->num_participants;
   return ASCIICHAT_OK;
 }
-
-/** @} */

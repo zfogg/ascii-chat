@@ -1,10 +1,29 @@
 import { HeadingProvider } from "@ascii-chat/shared/components";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { brailleGlyphPalette, defaultGlyphPalette, defaultPalettes } from "ascii-chat/wasm";
+import {
+  brailleGlyphPalette,
+  defaultGlyphPalette,
+  defaultPalettes,
+} from "@ascii-chat/shared/wasm";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { BinarySettings } from "../../src/components/shared/BinarySettings";
-import { DEFAULT_PALETTE_CHARS, DEFAULT_SETTINGS, PALETTE_INPUT_DEBOUNCE_MS } from "../../src/utils/defaultSettings";
-import { AsciiChatMode, getOptionHelp } from "../../src/utils/optionsHelp";
+import {
+  DEFAULT_PALETTE_CHARS,
+  DEFAULT_SETTINGS,
+  PALETTE_INPUT_DEBOUNCE_MS,
+} from "../../src/utils/defaultSettings";
+import { AsciiChatMode } from "../../src/utils/optionsHelp";
+
+vi.mock("../../src/utils", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../src/utils")>()),
+  getOptionHelp: () => "Setting help",
+}));
 
 afterEach(() => {
   cleanup();
@@ -28,17 +47,17 @@ test.each([
   );
   for (const name of [
     "Content fit",
-    "Frame rate",
-    "Color mode",
-    "Color placement",
-    "Color filter",
-    "Renderer",
+    "Frame Rate",
+    "Color Mode",
+    "Render Mode",
+    "Color Filter",
+    "Text Art Render Algorithm",
     "Palette",
     "Animation",
-    "Face follow",
-    "Reduce flicker",
-    "Flip horizontally",
-    "Flip vertically",
+    "Camera Framing",
+    "Stabilization",
+    "Content Horizontal Flip",
+    "Content Vertical Flip",
   ]) {
     expect(screen.getByRole("button", { name: `${name} help` })).toBeTruthy();
   }
@@ -64,7 +83,7 @@ test("applies custom palette characters after 750 ms", () => {
   const tooltipId = help.getAttribute("aria-describedby");
   expect(tooltipId).toBeTruthy();
   expect(document.getElementById(tooltipId!)?.textContent).toBe(
-    "Select Custom in Palette to edit characters from darkest to brightest.",
+    "Select Custom in Palette to edit these characters. Enter custom characters from darkest to brightest.",
   );
 
   fireEvent.change(input, { target: { value: " .+#" } });
@@ -109,27 +128,6 @@ test("resets the debounce while the user continues typing", () => {
   });
 });
 
-test("commits a pending palette edit when the settings modal closes", () => {
-  vi.useFakeTimers();
-  const onChange = vi.fn();
-  const view = render(
-    <BinarySettings
-      config={{ ...DEFAULT_SETTINGS, palette: "custom" }}
-      mode={AsciiChatMode.MIRROR}
-      onChange={onChange}
-    />,
-    { wrapper: HeadingProvider },
-  );
-  fireEvent.change(screen.getByLabelText("Palette characters"), { target: { value: " .+#" } });
-  view.unmount();
-  expect(onChange).toHaveBeenCalledWith({
-    ...DEFAULT_SETTINGS,
-    palette: "custom",
-    paletteExplicit: true,
-    paletteChars: " .+#",
-  });
-});
-
 test.each([
   AsciiChatMode.MIRROR,
   AsciiChatMode.CLIENT,
@@ -147,7 +145,7 @@ test.each([
     },
   );
   const select = screen.getByLabelText(
-    "Renderer",
+    "Text Art Render Algorithm",
   ) as HTMLSelectElement;
   expect(select.value).toBe("luminance");
   fireEvent.change(select, { target: { value: "glyph" } });
@@ -156,8 +154,8 @@ test.each([
     renderer: "glyph",
   });
   expect(
-    select.compareDocumentPosition(screen.getByText("Palette"))
-      & Node.DOCUMENT_POSITION_FOLLOWING,
+    select.compareDocumentPosition(screen.getByText("Palette")) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy();
 });
 
@@ -201,8 +199,8 @@ test.each([
       wrapper: HeadingProvider,
     },
   );
-  const toggle = screen.getByRole("switch", { name: "Reduce flicker" });
-  expect(toggle.getAttribute("aria-checked")).toBe("true");
+  const toggle = screen.getByRole("button", { name: "Reduce flicker" });
+  expect(toggle.getAttribute("aria-pressed")).toBe("true");
   fireEvent.click(toggle);
   expect(onChange).toHaveBeenCalledWith({
     ...DEFAULT_SETTINGS,
@@ -330,13 +328,4 @@ test("shows preset characters and preserves custom characters when switching pal
   );
   expect(input.disabled).toBe(false);
   expect(input.value).toBe(" .+#");
-});
-
-test("uses catalog help before the WASM engine loads", () => {
-  expect(getOptionHelp(AsciiChatMode.MIRROR, "palette")).toContain("darkest to brightest");
-  expect(getOptionHelp(AsciiChatMode.CLIENT, "renderer")).toContain(
-    "luminance",
-  );
-  expect(getOptionHelp(AsciiChatMode.SERVER, "palette")).toBeUndefined();
-  expect(getOptionHelp(AsciiChatMode.MIRROR, "constructor")).toBeUndefined();
 });

@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup wasm_bindings
- */
-
-/**
- * @weakgroup wasm_bindings
- * @{
- */
-
 #include "client_bytes.h"
 #include <emscripten/bind.h>
 extern "C" {
@@ -131,5 +121,3 @@ EMSCRIPTEN_BINDINGS(ascii_chat_client_protocol) {
   emscripten::function("parsePacketJson", &parse_packet);
   emscripten::function("serializePacket", &serialize_packet);
 }
-
-/** @} */

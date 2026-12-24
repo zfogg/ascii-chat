@@ -1,16 +1,5 @@
-/**
- * @file
- * @ingroup acip
- */
-
-/**
- * @weakgroup acip
- * @{
- */
-
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/common.h>
-#include <ascii-chat/common/protocol_constants.h>
 #include <ascii-chat/network/acip/backpressure.h>
 #include <ascii-chat/network/acip/security.h>
 #include <ascii-chat/network/acip/transport.h>
@@ -75,7 +64,6 @@ struct acip_outbound {
   outbound_packet_t *recycled;
   size_t recycled_count;
   size_t count, bytes, active_bytes;
-  render_dimensions_packet_t sent_dimensions; // Owned by the outbound worker.
   outbound_stream_t streams[OUTBOUND_MAX_STREAMS];
   atomic_t stream_count;
   atomic_t accepted, submitted, dropped, congestion, recovery_frames;
@@ -165,12 +153,7 @@ static bool outbound_insert_packet(acip_outbound_t *out,
           (*scan)->type != PACKET_TYPE_PONG)
         link = &(*scan)->next;
   }
-  // Control traffic must bypass queued audio as well as video. Otherwise an
-  // audio packet waiting for backend capacity can indefinitely block a
-  // synchronous control sender behind it. Keep existing control barriers and
-  // FIFO ordering within each traffic class.
-  while (*link &&
-         (!priority || (!(*link)->video && (packet->audio || !(*link)->audio))))
+  while (*link && (!priority || !(*link)->video))
     link = &(*link)->next;
   bool was_empty = out->head == NULL;
   packet->next = *link;
@@ -313,32 +296,6 @@ static void outbound_record_failure_and_fail_pending(
   cond_broadcast(&out->changed);
 }
 
-static asciichat_error_t
-outbound_send_wire(acip_transport_t *transport, const void *data, size_t size,
-                   const acip_send_options_t *options) {
-  if (transport->methods->sendv_ex) {
-    socket_buffer_t buffer = {data, size};
-    return transport->methods->sendv_ex(transport, &buffer, 1, options);
-  }
-  return transport->methods->send(transport, data, size);
-}
-
-static asciichat_error_t
-outbound_send_dimensions(acip_outbound_t *out,
-                         const render_dimensions_packet_t *dimensions,
-                         const acip_send_options_t *options) {
-  uint8_t wire[sizeof(packet_header_t) + sizeof(*dimensions)];
-  packet_header_t header;
-  socket_buffer_t payload = {dimensions, sizeof(*dimensions)};
-  asciichat_error_t result = packet_header_build(
-      &header, PACKET_TYPE_RENDER_DIMENSIONS, &payload, 1, 0);
-  if (result != ASCIICHAT_OK)
-    return result;
-  memcpy(wire, &header, sizeof(header));
-  memcpy(wire + sizeof(header), dimensions, sizeof(*dimensions));
-  return outbound_send_wire(out->transport, wire, sizeof(wire), options);
-}
-
 static asciichat_error_t outbound_send(acip_outbound_t *out,
                                        const outbound_packet_t *packet) {
   ASCII_OTEL_SCOPE_PARENT(ACIP_OUTBOUND_SEND, &packet->telemetry_context);
@@ -354,32 +311,13 @@ static asciichat_error_t outbound_send(acip_outbound_t *out,
                                                         ? "audio"
                                                         : "control");
   ascii_otel_metric(ASCII_OTEL_METRIC_OUTBOUND_WAIT, (double)wait_ns / 1e9);
-  render_dimensions_packet_t dimensions = {0};
-  bool changed = false;
-  if (packet->type == PACKET_TYPE_ASCII_FRAME &&
-      packet->size >= sizeof(packet_header_t) + sizeof(ascii_frame_packet_t)) {
-    ascii_frame_packet_t frame;
-    memcpy(&frame, packet->data + sizeof(packet_header_t), sizeof(frame));
-    if (NET_TO_HOST_U32(frame.flags) & FRAME_FLAG_ORDERED_DIMENSIONS) {
-      dimensions = (render_dimensions_packet_t){frame.width, frame.height};
-      changed = dimensions.width != out->sent_dimensions.width ||
-                dimensions.height != out->sent_dimensions.height;
-    }
+  if (out->transport->methods->sendv_ex) {
+    socket_buffer_t buffer = {packet->data, packet->size};
+    return out->transport->methods->sendv_ex(out->transport, &buffer, 1,
+                                             &packet->options);
   }
-
-  // A dropped or coalesced frame never gets here. Keep the geometry update
-  // and its frame together on the same ordered lane of this single writer.
-  if (changed) {
-    asciichat_error_t result =
-        outbound_send_dimensions(out, &dimensions, &packet->options);
-    if (result != ASCIICHAT_OK)
-      return result;
-  }
-  asciichat_error_t result = outbound_send_wire(out->transport, packet->data,
-                                                packet->size, &packet->options);
-  if (changed && result == ASCIICHAT_OK)
-    out->sent_dimensions = dimensions;
-  return result;
+  return out->transport->methods->send(out->transport, packet->data,
+                                       packet->size);
 }
 
 static void *outbound_worker(void *arg) {
@@ -887,5 +825,3 @@ bool acip_outbound_needs_keyframe(acip_transport_t *transport, uint16_t type,
   mutex_unlock(&out->mutex);
   return true;
 }
-
-/** @} */

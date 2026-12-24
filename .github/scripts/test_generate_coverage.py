@@ -1,7 +1,6 @@
 import importlib.util
 from pathlib import Path
 import shutil
-import shlex
 import subprocess
 import sys
 import tempfile
@@ -53,25 +52,6 @@ class CoverageReportTests(unittest.TestCase):
     def test_missing_counters_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "No matching"):
             coverage_report.generate(self.root, self.root, self.report)
-
-    def test_gcov_command_preserves_executable_path_with_spaces(self):
-        build = self.root / "build"
-        build.mkdir()
-        (build / "fixture.gcda").touch()
-        (build / "fixture.gcno").touch()
-        executable = self.root / "LLVM tools" / "llvm-cov"
-        self.write_report()
-        with (
-            patch.object(
-                coverage_report, "find_llvm_cov", return_value=str(executable)
-            ),
-            patch.object(coverage_report.shutil, "which", return_value=sys.executable),
-            patch.object(coverage_report.subprocess, "run") as run,
-        ):
-            coverage_report.generate(self.root, build, self.report)
-        args = run.call_args.args[0]
-        command = args[args.index("--gcov-executable") + 1]
-        self.assertEqual(shlex.split(command), [executable.as_posix(), "gcov"])
 
     @unittest.skipUnless(
         sys.platform == "linux"
@@ -247,7 +227,7 @@ class CoverageReportTests(unittest.TestCase):
             "add_library(asciichat-ffmpeg INTERFACE)\n"
             f'target_link_directories(asciichat-ffmpeg INTERFACE "{(dll_dir.parent / "lib").as_posix()}")\n'
             "set(WIN32 TRUE)\nunset(ENV{VCPKG_ROOT})\n"
-            f'set(DEPENDENCY_CACHE_DIR "{(self.root / "deps").as_posix()}")\n'
+            f'set(ASCIICHAT_DEPS_CACHE_DIR "{(self.root / "deps").as_posix()}")\n'
             'include("${CMAKE_SOURCE_DIR}/cmake/utils/CopyDLL.cmake")\n'
             'include("${CMAKE_SOURCE_DIR}/cmake/utils/PostBuild.cmake")\n'
             "function(stage_dlls_for_target)\n"

@@ -1,7 +1,7 @@
 /**
- * @file
- * @ingroup options
+ * @file handlers.c
  * @brief Type handler implementations for builder operations
+ * @ingroup options
  *
  * Implements handler functions for each option type (bool, int, string, etc.)
  * that handle checking if set, applying environment variables, parsing CLI
@@ -264,7 +264,7 @@ static asciichat_error_t apply_env_callback(void *field, const char *env_value,
              error_msg ? error_msg : "parse failed");
   }
   if (error_msg) {
-    free(error_msg);
+    SAFE_FREE(error_msg);
   }
   return ASCIICHAT_OK;
 }
@@ -425,7 +425,7 @@ static asciichat_error_t apply_cli_callback(void *field, const char *opt_value,
     if (!desc->parse_fn(opt_value, field, &error_msg)) {
       asciichat_error_t err = SET_ERRNO(ERROR_USAGE, "Parse error: %s",
                                         error_msg ? error_msg : "unknown");
-      free(error_msg);
+      SAFE_FREE(error_msg);
       return err;
     }
   }

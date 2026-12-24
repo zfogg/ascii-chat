@@ -1,10 +1,5 @@
 /**
- * @weakgroup server_main
- * @{
- */
-
-/**
- * @file
+ * @file server/main.h
  * @ingroup server_main
  * @brief ascii-chat Server Mode Entry Point Header
  *
@@ -60,10 +55,6 @@
 #include <ascii-chat/network/rate_limit/rate_limit.h>
 #include <libplatform/atomic.h>
 #include <options/options.h>
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 /* ============================================================================
  * Global Server State
@@ -248,9 +239,3 @@ typedef struct server_context_t {
  * @endcode
  */
 int server_main(void);
-
-#ifdef __cplusplus
-}
-#endif
-
-/** @} */

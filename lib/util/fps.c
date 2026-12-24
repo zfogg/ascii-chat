@@ -1,12 +1,7 @@
 /**
- * @file
- * @ingroup util
+ * @file fps.c
  * @brief ⏱️ FPS tracking utility implementation (nanosecond-precision)
- */
-
-/**
- * @weakgroup util
- * @{
+ * @ingroup common
  */
 
 #include <ascii-chat/common.h>
@@ -117,5 +112,3 @@ void fps_frame_ns(fps_t *tracker, uint64_t current_time_ns,
     tracker->last_fps_report_ns = current_time_ns;
   }
 }
-
-/** @} */

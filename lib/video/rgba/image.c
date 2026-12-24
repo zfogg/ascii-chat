@@ -1,19 +1,13 @@
 /**
- * @file
- * @ingroup video_frame
+ * @file video/image.c
+ * @ingroup video
  * @brief 🖨️ Image processing: format detection, decoding, scaling, and pixel
  * format conversion
- */
-
-/**
- * @weakgroup video_frame
- * @{
  */
 
 #include <limits.h>
 #include <math.h>
 #include <stdbool.h>
-#include <stdckdint.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -72,16 +66,19 @@ void image_clear(image_t *p) {
     SET_ERRNO(ERROR_INVALID_PARAM, "p or p->pixels is NULL");
     return;
   }
-  unsigned long pixel_count;
-  if (ckd_mul(&pixel_count, (unsigned long)p->w, (unsigned long)p->h)) {
+  // Check for integer overflow before multiplication.
+  unsigned long w_ul = (unsigned long)p->w;
+  unsigned long h_ul = (unsigned long)p->h;
+  if (w_ul > 0 && h_ul > ULONG_MAX / w_ul) {
     SET_ERRNO(ERROR_INVALID_PARAM, "dimensions overflow: %d x %d", p->w, p->h);
     return;
   }
-  unsigned long clear_size;
-  if (ckd_mul(&clear_size, pixel_count, sizeof(rgb_pixel_t))) {
+  unsigned long pixel_count = w_ul * h_ul;
+  if (pixel_count > ULONG_MAX / sizeof(rgb_pixel_t)) {
     SET_ERRNO(ERROR_INVALID_PARAM, "buffer size overflow");
     return;
   }
+  size_t clear_size = pixel_count * sizeof(rgb_pixel_t);
   SAFE_MEMSET(p->pixels, clear_size, 0, clear_size);
 }
 
@@ -112,7 +109,7 @@ inline rgb_pixel_t *image_pixel(image_t *p, const int x, const int y) {
   if (!p || !p->pixels || x < 0 || x >= p->w || y < 0 || y >= p->h) {
     return NULL;
   }
-  return &p->pixels[x + (size_t)y * (size_t)p->w];
+  return &p->pixels[x + y * p->w];
 }
 
 void image_resize(const image_t *s, image_t *d) {
@@ -145,23 +142,56 @@ void image_resize_interpolation(const image_t *source, image_t *dest) {
     return;
   }
 
-  // For each axis the product is bounded by
-  // (source_dimension << 16) + dest_dimension.
-  const uint64_t x_ratio = (((uint64_t)src_w << 16) / (uint64_t)dst_w) + 1;
-  const uint64_t y_ratio = (((uint64_t)src_h << 16) / (uint64_t)dst_h) + 1;
+  // Defensive checks to prevent invalid shift (UBSan protection)
+  if (src_w < 1 || src_h < 1 || dst_w < 1 || dst_h < 1) {
+    SET_ERRNO(ERROR_INVALID_PARAM,
+              "Invalid dimensions detected after first check");
+    return;
+  }
+
+  // Use fixed-point arithmetic for better performance
+  // Use uint64_t intermediate to prevent overflow when shifting large
+  // dimensions
+  const uint32_t x_ratio =
+      (uint32_t)((((uint64_t)src_w << 16) / (uint64_t)dst_w) + 1);
+  const uint32_t y_ratio =
+      (uint32_t)((((uint64_t)src_h << 16) / (uint64_t)dst_h) + 1);
+
+  const rgb_pixel_t *src_pixels = source->pixels;
+  rgb_pixel_t *dst_pixels = dest->pixels;
 
   for (int y = 0; y < dst_h; y++) {
-    uint64_t src_y = ((uint64_t)y * y_ratio) >> 16;
-    if (src_y >= (uint64_t)src_h)
-      src_y = (uint64_t)(src_h - 1);
-    const rgb_pixel_t *src_row = source->pixels + (size_t)src_y * (size_t)src_w;
-    rgb_pixel_t *dst_row = dest->pixels + (size_t)y * (size_t)dst_w;
+    const uint32_t src_y = ((uint32_t)(unsigned int)y * y_ratio) >> 16;
+    // Explicitly clamp to valid range [0, src_h-1]
+    const uint32_t safe_src_y =
+        src_y >= (uint32_t)(unsigned int)src_h ? (uint32_t)(src_h - 1) : src_y;
+
+    // Bounds check: ensure safe_src_y is valid
+    if (safe_src_y >= (uint32_t)(unsigned int)src_h) {
+      SET_ERRNO(ERROR_INVALID_PARAM, "safe_src_y out of bounds: %u >= %d",
+                safe_src_y, src_h);
+      return;
+    }
+
+    const rgb_pixel_t *src_row = src_pixels + (safe_src_y * (size_t)src_w);
+
+    rgb_pixel_t *dst_row = dst_pixels + ((size_t)y * (size_t)dst_w);
 
     for (int x = 0; x < dst_w; x++) {
-      uint64_t src_x = ((uint64_t)x * x_ratio) >> 16;
-      if (src_x >= (uint64_t)src_w)
-        src_x = (uint64_t)(src_w - 1);
-      dst_row[x] = src_row[(size_t)src_x];
+      const uint32_t src_x = ((uint32_t)(unsigned int)x * x_ratio) >> 16;
+      // Explicitly clamp to valid range [0, src_w-1]
+      const uint32_t safe_src_x = src_x >= (uint32_t)(unsigned int)src_w
+                                      ? (uint32_t)(src_w - 1)
+                                      : src_x;
+
+      // Bounds check: ensure safe_src_x is valid
+      if (safe_src_x >= (uint32_t)(unsigned int)src_w) {
+        SET_ERRNO(ERROR_INVALID_PARAM, "safe_src_x out of bounds: %u >= %d",
+                  safe_src_x, src_w);
+        return;
+      }
+
+      dst_row[x] = src_row[safe_src_x];
     }
   }
 }
@@ -254,5 +284,3 @@ void precalc_rgb_palettes(const float red, const float green,
     GRAY[n] = (unsigned short)n;
   }
 }
-
-/** @} */

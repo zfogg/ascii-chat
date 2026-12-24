@@ -1,21 +1,15 @@
-/**
- * @weakgroup handshake
- * @{
- */
-
 #pragma once
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define CRYPTO_HANDSHAKE_COMMON_EXPECTED_SERVER_KEY_BUFFER_SIZE 256
 
-#include <ascii-chat/api.h>
 #include <ascii-chat/common/limits.h>
 #include <ascii-chat/crypto/sizes.h>
 
 /**
- * @file
- * @ingroup handshake
+ * @file crypto/handshake/common.h
  * @brief Common declarations and data structures for cryptographic handshake
+ * @ingroup handshake
  */
 
 #include "../../crypto/crypto.h"
@@ -196,8 +190,9 @@ typedef struct crypto_handshake_context_t {
  *
  * The context is automatically registered with the debug naming system.
  */
-ASCIICHAT_API asciichat_error_t crypto_handshake_init(
-    const char *name, crypto_handshake_context_t *ctx, bool is_server);
+asciichat_error_t crypto_handshake_init(const char *name,
+                                        crypto_handshake_context_t *ctx,
+                                        bool is_server);
 
 /**
  * @brief Set crypto parameters from crypto_parameters_packet_t
@@ -248,8 +243,7 @@ void crypto_handshake_destroy(crypto_handshake_context_t *ctx);
  * @return true if handshake is complete and encryption is ready, false
  * otherwise
  */
-ASCIICHAT_API bool
-crypto_handshake_is_ready(const crypto_handshake_context_t *ctx);
+bool crypto_handshake_is_ready(const crypto_handshake_context_t *ctx);
 
 /**
  * @brief Get the crypto context for encryption/decryption
@@ -262,7 +256,5 @@ crypto_handshake_get_context(const crypto_handshake_context_t *ctx);
 #ifdef __cplusplus
 }
 #endif
-
-/** @} */
 
 /** @} */

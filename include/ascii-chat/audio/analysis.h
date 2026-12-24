@@ -1,10 +1,5 @@
 /**
- * @weakgroup audio
- * @{
- */
-
-/**
- * @file
+ * @file audio/analysis.h
  * @ingroup audio
  * @brief Audio Analysis and Debugging Interface
  *
@@ -17,7 +12,6 @@
 
 #pragma once
 
-#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -62,31 +56,31 @@ typedef struct {
  * @brief Initialize audio analysis
  * @return 0 on success, negative on error
  */
-ASCIICHAT_API int audio_analysis_init(void);
+int audio_analysis_init(void);
 
 /**
  * @brief Track sent audio sample
  * @param sample Audio sample value
  */
-ASCIICHAT_API void audio_analysis_track_sent_sample(float sample);
+void audio_analysis_track_sent_sample(float sample);
 
 /**
  * @brief Track sent packet
  * @param size Packet size in bytes
  */
-ASCIICHAT_API void audio_analysis_track_sent_packet(size_t size);
+void audio_analysis_track_sent_packet(size_t size);
 
 /**
  * @brief Track received audio sample
  * @param sample Audio sample value
  */
-ASCIICHAT_API void audio_analysis_track_received_sample(float sample);
+void audio_analysis_track_received_sample(float sample);
 
 /**
  * @brief Track received packet
  * @param size Packet size in bytes
  */
-ASCIICHAT_API void audio_analysis_track_received_packet(size_t size);
+void audio_analysis_track_received_packet(size_t size);
 
 /**
  * @brief Get sent audio statistics
@@ -103,7 +97,7 @@ const audio_analysis_stats_t *audio_analysis_get_received_stats(void);
 /**
  * @brief Print audio analysis report
  */
-ASCIICHAT_API void audio_analysis_print_report(void);
+void audio_analysis_print_report(void);
 
 /**
  * @brief Set AEC3 echo cancellation metrics
@@ -118,10 +112,8 @@ void audio_analysis_set_aec3_metrics(double echo_return_loss,
 /**
  * @brief Cleanup audio analysis
  */
-ASCIICHAT_API void audio_analysis_destroy(void);
+void audio_analysis_destroy(void);
 
 #ifdef __cplusplus
 } /* extern "C" */
 #endif
-
-/** @} */

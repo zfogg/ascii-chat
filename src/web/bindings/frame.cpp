@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup wasm_bindings
- */
-
-/**
- * @weakgroup wasm_bindings
- * @{
- */
-
 #include <algorithm>
 #include <cstdint>
 #include <cstdlib>
@@ -193,5 +183,3 @@ EMSCRIPTEN_BINDINGS(ascii_chat_frame) {
       .class_function("transformRequired",
                       &MirrorFrameBinding::transformRequired);
 }
-
-/** @} */

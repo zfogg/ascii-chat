@@ -3,7 +3,6 @@
 import argparse
 from pathlib import Path
 import re
-import shlex
 import shutil
 import subprocess
 import sys
@@ -69,7 +68,7 @@ def generate(root, build, output):
             "--root",
             str(root),
             "--gcov-executable",
-            f"{shlex.quote(Path(llvm_cov).as_posix())} gcov",
+            f"{llvm_cov} gcov",
             "--xml-pretty",
             "--output",
             str(output),

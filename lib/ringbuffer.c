@@ -1,13 +1,8 @@
 /**
- * @file
+ * @file ringbuffer.c
  * @ingroup ringbuffer
  * @brief 🎯 Lock-free circular buffer for audio streaming with atomic
  * operations
- */
-
-/**
- * @weakgroup ringbuffer
- * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -571,5 +566,3 @@ bool framebuffer_peek_latest_multi_frame(framebuffer_t *fb,
   mutex_unlock(&fb->mutex);
   return result;
 }
-
-/** @} */

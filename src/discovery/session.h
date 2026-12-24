@@ -1,21 +1,17 @@
-/**
- * @weakgroup discovery
- * @{
- */
+
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define DISCOVERY_SESSION_ACDS_ADDRESS_BUFFER_SIZE 64
 #define DISCOVERY_SESSION_ACDS_URL_BUFFER_SIZE 512
 
-#include <ascii-chat/api.h>
 #include <ascii-chat/crypto/handshake/common.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/network/acip/acds_sizes.h>
 #include <ascii-chat/network/connection.h>
 /**
- * @file
- * @ingroup discovery
+ * @file discovery/session.h
  * @brief Discovery session flow management
+ * @ingroup discovery
  *
  * Manages the complete discovery session lifecycle:
  * 1. Connect to ACDS
@@ -120,8 +116,6 @@ typedef struct {
                                      ///< password-protected sessions
   bool is_initiator;
   bool is_host;
-  bool join_only;    ///< Skip host candidacy for a short-lived participant.
-  bool direct_tcp;   ///< Use the disclosed host endpoint when joining.
   bool host_elected; ///< True if we've been elected as host (even if waiting
                      ///< for peer)
 
@@ -256,8 +250,6 @@ typedef struct {
   // Session to join (NULL = create new)
   const char *session_string; ///< Session string to join (or NULL to create)
   const char *password;       ///< Session password (optional)
-  bool join_only;             ///< Join as a participant and never start a host.
-  bool direct_tcp; ///< Join over TCP when the host discloses its address.
 
   // Local server config (if we become host)
   uint16_t local_port; ///< Local port for hosting (default: 27224)
@@ -282,15 +274,13 @@ typedef struct {
  * @param config Session configuration
  * @return New session or NULL on error
  */
-ASCIICHAT_API discovery_session_t *
-discovery_session_create(const discovery_config_t *config);
+discovery_session_t *discovery_session_create(const discovery_config_t *config);
 
 /**
  * @brief Destroy discovery session and free resources
  * @param session Session to destroy
  */
-ASCIICHAT_API asciichat_error_t
-discovery_session_destroy(discovery_session_t *session);
+asciichat_error_t discovery_session_destroy(discovery_session_t *session);
 
 /**
  * @brief Start the discovery session
@@ -300,8 +290,7 @@ discovery_session_destroy(discovery_session_t *session);
  * @param session Session context
  * @return ASCIICHAT_OK on success
  */
-ASCIICHAT_API asciichat_error_t
-discovery_session_start(discovery_session_t *session);
+asciichat_error_t discovery_session_start(discovery_session_t *session);
 
 /**
  * @brief Process session events (call in main loop)
@@ -313,14 +302,14 @@ discovery_session_start(discovery_session_t *session);
  * non-blocking)
  * @return ASCIICHAT_OK on success, error on failure
  */
-ASCIICHAT_API asciichat_error_t
-discovery_session_process(discovery_session_t *session, int64_t timeout_ns);
+asciichat_error_t discovery_session_process(discovery_session_t *session,
+                                            int64_t timeout_ns);
 
 /**
  * @brief Stop the discovery session
  * @param session Session context
  */
-ASCIICHAT_API void discovery_session_stop(discovery_session_t *session);
+void discovery_session_stop(discovery_session_t *session);
 
 /**
  * @brief Get current session state
@@ -335,8 +324,7 @@ discovery_session_get_state(const discovery_session_t *session);
  * @param session Session context
  * @return True if active
  */
-ASCIICHAT_API bool
-discovery_session_is_active(const discovery_session_t *session);
+bool discovery_session_is_active(const discovery_session_t *session);
 
 /**
  * @brief Get session string
@@ -350,23 +338,21 @@ const char *discovery_session_get_string(const discovery_session_t *session);
  * @param session Session context
  * @return True if we are hosting
  */
-ASCIICHAT_API bool
-discovery_session_is_host(const discovery_session_t *session);
+bool discovery_session_is_host(const discovery_session_t *session);
 
 /**
  * @brief Get host context (if we are host)
  * @param session Session context
  * @return Host context or NULL
  */
-ASCIICHAT_API session_host_t *
-discovery_session_get_host(discovery_session_t *session);
+session_host_t *discovery_session_get_host(discovery_session_t *session);
 
 /**
  * @brief Get participant context (if we are participant)
  * @param session Session context
  * @return Participant context or NULL
  */
-ASCIICHAT_API session_participant_t *
+session_participant_t *
 discovery_session_get_participant(discovery_session_t *session);
 
 /**
@@ -378,7 +364,7 @@ asciichat_error_t
 discovery_session_check_host_alive(discovery_session_t *session);
 
 /** Record a host reply using the same clock as liveness deadlines. */
-ASCIICHAT_API void discovery_session_host_pong(discovery_session_t *session);
+void discovery_session_host_pong(discovery_session_t *session);
 
 /**
  * @brief Report host disconnect and await the ACDS recovery decision
@@ -386,15 +372,13 @@ ASCIICHAT_API void discovery_session_host_pong(discovery_session_t *session);
  * @param disconnect_reason Reason code for disconnect
  * @return ASCIICHAT_OK if the host loss report was sent
  */
-ASCIICHAT_API asciichat_error_t discovery_session_handle_host_disconnect(
-    discovery_session_t *session, uint32_t disconnect_reason);
+asciichat_error_t
+discovery_session_handle_host_disconnect(discovery_session_t *session,
+                                         uint32_t disconnect_reason);
 
 #ifdef __cplusplus
 }
 #endif
 
 /** Apply a committed role change after media workers have stopped. */
-ASCIICHAT_API asciichat_error_t
-discovery_session_apply_handoff(discovery_session_t *session);
-
-/** @} */
+asciichat_error_t discovery_session_apply_handoff(discovery_session_t *session);

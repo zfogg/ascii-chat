@@ -53,7 +53,7 @@ TEST_CASE("digital_rain/smoothing_tracks_elapsed_time",
   }
   for (int i = 0; i < 16; i++)
     REQUIRE((a->previous_brightness[i]) ==
-            Catch::Approx(b->previous_brightness[i]).margin(0.005f));
+            Catch::Approx(b->previous_brightness[i]));
   digital_rain_destroy(a);
   digital_rain_destroy(b);
 }

@@ -1,18 +1,12 @@
 /**
- * @weakgroup turn
- * @{
- */
-
-/**
- * @file
- * @ingroup turn
+ * @file turn_credentials.h
  * @brief TURN server credential generation for WebRTC
  *
  * Implements time-limited HMAC-based TURN authentication as specified in
  * RFC 5389 (STUN) and RFC 5766 (TURN).
  *
  * Credential format:
- * - Username: "{timestamp}:{keyed session digest}"
+ * - Username: "{timestamp}:{session_id}"
  * - Password: base64(HMAC-SHA1(secret, username))
  *
  * The timestamp provides time-limited credentials that expire after a
@@ -44,8 +38,7 @@ typedef struct {
   char username
       [NETWORK_WEBRTC_TURN_CREDENTIALS_USERNAME_BUFFER_SIZE]; /**<
                                                                  Format:
-                                                                 "timestamp:session
-                                                                 digest"
+                                                                 "timestamp:session_id"
                                                                */
   char password
       [NETWORK_WEBRTC_TURN_CREDENTIALS_PASSWORD_BUFFER_SIZE]; /**<
@@ -105,5 +98,3 @@ bool turn_credentials_expired(const turn_credentials_t *credentials);
 #endif
 
 #endif // ASCIICHAT_NETWORKING_WEBRTC_TURN_CREDENTIALS_H
-
-/** @} */

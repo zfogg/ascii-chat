@@ -1,8 +1,7 @@
-import { service } from "@ascii-chat/shared/utils";
-import { getConnectionSecurityLines } from "ascii-chat/network/connectionSecurity";
+import { getConnectionSecurityLines } from "../network/connectionSecurity";
 import { ConnectionState } from "../wasm/client";
 import { LOCKED_SETTINGS_HELP } from "./lockedSettings";
-import { AsciiChatModalHeader, Modal } from "./Modal";
+import { Modal, ModalTitle } from "./Modal";
 import { Tooltip } from "./Tooltip";
 
 export interface ConnectionPanelModalProps {
@@ -53,17 +52,22 @@ export function ConnectionPanelModal({
   isConnected,
 }: ConnectionPanelModalProps) {
   const connectionSecurityLines = getConnectionSecurityLines(serverUrl);
-  const settingsDisabled = isConnected
-    || connectionState === ConnectionState.CONNECTING
-    || connectionState === ConnectionState.HANDSHAKE;
+  const settingsDisabled =
+    isConnected ||
+    connectionState === ConnectionState.CONNECTING ||
+    connectionState === ConnectionState.HANDSHAKE;
   return (
     <Modal
       open={isOpen}
       onClose={onClose}
-      className="max-w-lg"
+      backdropClassName="bg-black/60"
+      className="max-w-lg bg-terminal-0 border border-terminal-8 rounded-lg shadow-xl"
     >
-      <AsciiChatModalHeader title="Connection" onClose={onClose} />
       <div className="p-6">
+        <ModalTitle className="text-lg font-semibold text-terminal-fg mb-4">
+          Connection
+        </ModalTitle>
+
         {/* Status */}
         <div className="mb-4 p-3 bg-terminal-bg rounded border border-terminal-8">
           <div className="text-xs text-terminal-8 mb-1">Status</div>
@@ -102,7 +106,7 @@ export function ConnectionPanelModal({
               type="text"
               value={serverUrl}
               onChange={(e) => onServerUrlChange(e.target.value)}
-              placeholder={`ws://localhost:${service.serverWebSocketPort}`}
+              placeholder="ws://localhost:27226"
               disabled={settingsDisabled}
               className="w-full px-3 py-2 bg-terminal-bg border border-terminal-8 rounded text-sm text-terminal-fg font-mono focus:outline-none focus:border-terminal-4 disabled:opacity-50"
             />
@@ -111,23 +115,21 @@ export function ConnectionPanelModal({
 
         {/* Connect / Disconnect */}
         <div className="mb-4">
-          {!isConnected
-            ? (
-              <button
-                onClick={onConnect}
-                className="w-full px-4 py-2 bg-green-700 text-white rounded hover:bg-green-800 text-sm font-medium"
-              >
-                Connect
-              </button>
-            )
-            : (
-              <button
-                onClick={onDisconnect}
-                className="w-full px-4 py-2 bg-red-700 text-white rounded hover:bg-red-800 text-sm font-medium"
-              >
-                Disconnect
-              </button>
-            )}
+          {!isConnected ? (
+            <button
+              onClick={onConnect}
+              className="w-full px-4 py-2 bg-green-700 text-white rounded hover:bg-green-800 text-sm font-medium"
+            >
+              Connect
+            </button>
+          ) : (
+            <button
+              onClick={onDisconnect}
+              className="w-full px-4 py-2 bg-red-700 text-white rounded hover:bg-red-800 text-sm font-medium"
+            >
+              Disconnect
+            </button>
+          )}
         </div>
 
         {/* Public Key */}
@@ -157,7 +159,7 @@ export function ConnectionPanelModal({
         {/* Close */}
         <button
           onClick={onClose}
-          className="green-secondary w-full"
+          className="w-full px-4 py-2 bg-terminal-8 text-terminal-fg rounded hover:bg-terminal-7 text-sm"
         >
           Close
         </button>

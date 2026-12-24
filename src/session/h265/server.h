@@ -1,13 +1,7 @@
-/**
- * @weakgroup session
- * @{
- */
-
 #pragma once
 
 /**
- * @file
- * @ingroup session
+ * @file session/h265/server.h
  * @brief Server-side H.265 decoding pipeline for multi-client streams
  *
  * The server maintains a separate H.265 decoder for each connected client.
@@ -21,10 +15,6 @@
 #include <ascii-chat/asciichat_errno.h>
 #include <stddef.h>
 #include <stdint.h>
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 typedef struct h265_server_context h265_server_context_t;
 typedef struct h265_server_client h265_server_client_t;
@@ -61,11 +51,10 @@ h265_server_client_t *h265_server_get_client_decoder(h265_server_context_t *ctx,
  * @param client Client decoder handle
  * @param h265_packet H.265 encoded packet data (with header)
  * @param packet_size Size of packet
- * @param output_rgba Receives an owned pool buffer on success. Release it with
- * buffer_release().
+ * @param output_rgba Output buffer for RGBA pixel data
  * @param output_width Output: frame width in pixels
  * @param output_height Output: frame height in pixels
- * @param output_size Output: actual RGBA size
+ * @param output_size Input: buffer size, Output: actual RGBA size
  * (width*height*4)
  * @return Error code (ASCIICHAT_OK on success)
  *
@@ -75,7 +64,7 @@ h265_server_client_t *h265_server_get_client_decoder(h265_server_context_t *ctx,
 asciichat_error_t
 h265_server_decode_and_convert(h265_server_client_t *client,
                                const uint8_t *h265_packet, size_t packet_size,
-                               uint8_t **output_rgba, uint16_t *output_width,
+                               uint8_t *output_rgba, uint16_t *output_width,
                                uint16_t *output_height, size_t *output_size);
 
 /**
@@ -98,9 +87,3 @@ void h265_server_remove_client(h265_server_context_t *ctx, uint32_t client_id);
 void h265_server_client_get_stats(h265_server_client_t *client,
                                   uint64_t *total_frames, uint64_t *keyframes,
                                   uint16_t *last_width, uint16_t *last_height);
-
-#ifdef __cplusplus
-}
-#endif
-
-/** @} */

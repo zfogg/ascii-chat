@@ -30,12 +30,13 @@
       "name": "base-debug",
       "inherits": "base",
       "hidden": true,
-      "description": "Shared Debug settings: unity builds disabled, diagnostics available, and shared libraries enabled",
+      "description": "Shared Debug settings: PCH enabled, unity builds disabled, diagnostics available, and shared libraries enabled",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "USE_CPACK": "OFF",
         "ASCIICHAT_ENABLE_UNITY_BUILDS": "OFF",
         "ASCIICHAT_ENABLE_CTEST_DASHBOARD": "ON",
+        "ASCIICHAT_USE_PCH": "ON",
         "ASCIICHAT_ENABLE_ANALYZERS": "OFF",
         "ASCIICHAT_BUILD_WITH_PANIC": "OFF",
         "ASCIICHAT_RELEASE_KEEP_FRAME_POINTERS": "ON",
@@ -77,12 +78,7 @@
       "displayName": "Default (Clang)",
       "description": "Debug build using the Clang toolchain",
       "inherits": "default",
-      "cacheVariables": {
-        "CMAKE_C_COMPILER": "clang",
-        "CMAKE_CXX_COMPILER": "clang++",
-        "CMAKE_UTILS_COMPILER": "LLVM",
-        "CMAKE_UTILS_LINKER": "AUTO"
-      },
+      "cacheVariables": { "CMAKE_C_COMPILER": "clang", "CMAKE_CXX_COMPILER": "clang++" },
       "binaryDir": "${sourceDir}/build/${presetName}"
     },
     {
@@ -90,12 +86,7 @@
       "displayName": "Default (GCC)",
       "description": "Debug build using GCC and GNU binutils",
       "inherits": "default",
-      "cacheVariables": {
-        "CMAKE_C_COMPILER": "gcc",
-        "CMAKE_CXX_COMPILER": "g++",
-        "CMAKE_UTILS_COMPILER": "GNU",
-        "CMAKE_UTILS_LINKER": "AUTO"
-      },
+      "cacheVariables": { "CMAKE_C_COMPILER": "gcc", "CMAKE_CXX_COMPILER": "g++" },
       "binaryDir": "${sourceDir}/build/${presetName}"
     },
     {
@@ -104,12 +95,7 @@
       "description": "Debug build using MSVC and the Visual C++ tools",
       "inherits": ["default", "base-vcpkg"],
       "generator": "Ninja Multi-Config",
-      "cacheVariables": {
-        "CMAKE_C_COMPILER": "cl",
-        "CMAKE_CXX_COMPILER": "cl",
-        "CMAKE_UTILS_COMPILER": "MSVC",
-        "CMAKE_UTILS_LINKER": "AUTO"
-      },
+      "cacheVariables": { "CMAKE_C_COMPILER": "cl", "CMAKE_CXX_COMPILER": "cl" },
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
       "binaryDir": "${sourceDir}/build/${presetName}-ninja"
     },
@@ -118,12 +104,7 @@
       "displayName": "Dev (Clang)",
       "description": "Fast developer build using Clang",
       "inherits": "dev",
-      "cacheVariables": {
-        "CMAKE_C_COMPILER": "clang",
-        "CMAKE_CXX_COMPILER": "clang++",
-        "CMAKE_UTILS_COMPILER": "LLVM",
-        "CMAKE_UTILS_LINKER": "AUTO"
-      },
+      "cacheVariables": { "CMAKE_C_COMPILER": "clang", "CMAKE_CXX_COMPILER": "clang++" },
       "binaryDir": "${sourceDir}/build/${presetName}"
     },
     {
@@ -131,12 +112,7 @@
       "displayName": "Dev (GCC)",
       "description": "Fast developer build using GCC",
       "inherits": "dev",
-      "cacheVariables": {
-        "CMAKE_C_COMPILER": "gcc",
-        "CMAKE_CXX_COMPILER": "g++",
-        "CMAKE_UTILS_COMPILER": "GNU",
-        "CMAKE_UTILS_LINKER": "AUTO"
-      },
+      "cacheVariables": { "CMAKE_C_COMPILER": "gcc", "CMAKE_CXX_COMPILER": "g++" },
       "binaryDir": "${sourceDir}/build/${presetName}"
     },
     {
@@ -146,12 +122,7 @@
       "inherits": ["dev", "base-vcpkg"],
       "generator": "Visual Studio 17 2022",
       "architecture": "x64",
-      "cacheVariables": {
-        "CMAKE_C_COMPILER": "cl",
-        "CMAKE_CXX_COMPILER": "cl",
-        "CMAKE_UTILS_COMPILER": "MSVC",
-        "CMAKE_UTILS_LINKER": "AUTO"
-      },
+      "cacheVariables": { "CMAKE_C_COMPILER": "cl", "CMAKE_CXX_COMPILER": "cl" },
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
       "binaryDir": "${sourceDir}/build/${presetName}"
     },
@@ -163,8 +134,6 @@
       "cacheVariables": {
         "CMAKE_C_COMPILER": "clang",
         "CMAKE_CXX_COMPILER": "clang++",
-        "CMAKE_UTILS_COMPILER": "LLVM",
-        "CMAKE_UTILS_LINKER": "AUTO",
         "USE_MUSL": "ON"
       },
       "binaryDir": "${sourceDir}/build/${presetName}"
@@ -177,8 +146,6 @@
       "cacheVariables": {
         "CMAKE_C_COMPILER": "gcc",
         "CMAKE_CXX_COMPILER": "g++",
-        "CMAKE_UTILS_COMPILER": "GNU",
-        "CMAKE_UTILS_LINKER": "AUTO",
         "USE_MUSL": "ON"
       },
       "binaryDir": "${sourceDir}/build/${presetName}",
@@ -194,8 +161,6 @@
       "cacheVariables": {
         "CMAKE_C_COMPILER": "cl",
         "CMAKE_CXX_COMPILER": "cl",
-        "CMAKE_UTILS_COMPILER": "MSVC",
-        "CMAKE_UTILS_LINKER": "AUTO",
         "ASCIICHAT_ENFORCE_STATIC_RELEASE": "ON",
         "USE_MUSL": "OFF"
       },
@@ -295,7 +260,7 @@
     {
       "name": "tests",
       "displayName": "Tests (Debug)",
-      "description": "Debug build with native tests enabled for unit and integration checks",
+      "description": "Debug build with native tests enabled; use with the tests build preset and unit, integration, benchmark, or all test presets",
       "inherits": "base-debug",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
@@ -322,16 +287,6 @@
         "CMAKE_C_FLAGS": "-std=c2x",
         "ASCIICHAT_ENABLE_COVERAGE": "ON",
         "ASCIICHAT_ENABLE_ANALYZERS": "OFF"
-      }
-    },
-    {
-      "name": "github-benchmarks",
-      "inherits": "github",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release",
-        "BUILD_SHARED_LIBS": "OFF",
-        "ASCIICHAT_ENABLE_COVERAGE": "OFF",
-        "ASCIICHAT_ENABLE_SANITIZERS": "OFF"
       }
     },
     {
@@ -568,6 +523,18 @@
       }
     },
     {
+      "name": "benchmarks",
+      "displayName": "Benchmark Tests",
+      "description": "Run only tests labeled benchmarks against the tests Debug configuration",
+      "configurePreset": "tests",
+      "inherits": "base-test",
+      "filter": {
+        "include": {
+          "label": "^benchmarks$"
+        }
+      }
+    },
+    {
       "name": "github-unit",
       "displayName": "Unit Tests (GitHub CI)",
       "description": "Run only unit-labeled tests using the GitHub Actions CI configuration",
@@ -588,6 +555,18 @@
       "filter": {
         "include": {
           "label": "^integration$"
+        }
+      }
+    },
+    {
+      "name": "github-benchmarks",
+      "displayName": "Benchmark Tests (GitHub CI)",
+      "description": "Run only benchmark-labeled tests using the GitHub Actions CI configuration",
+      "configurePreset": "github",
+      "inherits": "base-test",
+      "filter": {
+        "include": {
+          "label": "^benchmarks$"
         }
       }
     },

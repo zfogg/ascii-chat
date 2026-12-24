@@ -45,9 +45,9 @@
  */
 
 import { forwardRef, type RefObject, useRef } from "react";
-import type { AsciiRendererHandle, AsciiRendererProps } from "./types.js";
-import { useAsciiRendererHandle } from "./useAsciiRendererHandle.js";
-import { useInitAsciiRenderer } from "./useInitAsciiRenderer.js";
+import type { AsciiRendererHandle, AsciiRendererProps } from "./types";
+import { useAsciiRendererHandle } from "./useAsciiRendererHandle";
+import { useInitAsciiRenderer } from "./useInitAsciiRenderer";
 
 const AsciiCanvas = forwardRef<AsciiRendererHandle, AsciiRendererProps>(
   function AsciiCanvas(

@@ -56,14 +56,10 @@ function(asciichat_configure_freetype)
      OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE OR ASCIICHAT_REQUIRE_HVF)
     function(asciichat_build_freetype)
       asciichat_dependency_defaults()
-      if(BUILD_SHARED_LIBS)
-        set(_freetype_linkage shared)
-      else()
-        set(_freetype_linkage static)
+      set(_prefix "${ASCIICHAT_DEPS_CACHE_DIR}/build/installed/freetype")
+      if(USE_MUSL OR PLATFORM_IOS)
+        set(CMAKE_INSTALL_PREFIX "${_prefix}")
       endif()
-      set(_prefix
-          "${DEPENDENCY_CACHE_BUILD_DIR}/freetype/install/${_freetype_linkage}")
-      set(CMAKE_INSTALL_PREFIX "${_prefix}")
       set(FT_DISABLE_PNG ON)
       set(FT_DISABLE_ZLIB ON)
       set(FT_DISABLE_BZIP2 ON)
@@ -88,10 +84,10 @@ function(asciichat_configure_freetype)
       set(PNG_FOUND FALSE)
       set(HARFBUZZ_FOUND FALSE)
       set(BROTLIDEC_FOUND FALSE)
-      dependency_cache_declare(
-        freetype
+      asciichat_fetchcontent_declare(
+        asciichat_freetype
         BINARY_DIR
-        "${DEPENDENCY_CACHE_BUILD_DIR}/freetype"
+        "${ASCIICHAT_DEPS_CACHE_DIR}/build/freetype"
         EXCLUDE_FROM_ALL
         URL
         ${_freetype_url}
@@ -99,65 +95,20 @@ function(asciichat_configure_freetype)
         SHA256=${_freetype_hash}
         DOWNLOAD_EXTRACT_TIMESTAMP
         TRUE)
-      fetchcontent_getproperties(freetype)
-      if(NOT freetype_POPULATED)
-        dependency_cache_populate(freetype)
-      endif()
-      include(
-        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
-      # FreeType generates public configuration headers during configure.
-      set(ASCIICHAT_CACHED_CHILD_CONFIGURE_EARLY ON)
-      set(FREETYPE_CACHE_SHARED "${BUILD_SHARED_LIBS}")
-      set(ASCIICHAT_CACHED_LIBRARY_SHARED "${BUILD_SHARED_LIBS}")
-      asciichat_cached_child_library(
-        freetype
-        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/freetype"
-        "${freetype_SOURCE_DIR}"
-        FREETYPE_SOURCE_DIR
-        freetype
-        freetype
-        freetype
-        _freetype_child_binary)
-      unset(ASCIICHAT_CACHED_CHILD_CONFIGURE_EARLY)
-      unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
-      set(freetype_BINARY_DIR "${_freetype_child_binary}/upstream")
-      include("${_freetype_child_binary}/freetype-link-libraries.cmake")
-      if(ASCIICHAT_FREETYPE_LINK_LIBRARIES)
-        target_link_libraries(
-          freetype
-          INTERFACE ${ASCIICHAT_FREETYPE_LINK_LIBRARIES})
-      endif()
-      set(_asciichat_freetype_source "${freetype_SOURCE_DIR}" PARENT_SCOPE)
-      set(_asciichat_freetype_binary "${freetype_BINARY_DIR}" PARENT_SCOPE)
+      fetchcontent_makeavailable(asciichat_freetype)
       if(APPLE)
-        asciichat_check_freetype_hvf("${freetype_BINARY_DIR}/include"
-                                     "${freetype_SOURCE_DIR}/include")
+        asciichat_check_freetype_hvf("${asciichat_freetype_BINARY_DIR}/include"
+                                     "${asciichat_freetype_SOURCE_DIR}/include")
       endif()
       # Fontconfig's Autotools build consumes an installation, not CMake
       # targets.
-      if(BUILD_SHARED_LIBS)
-        add_custom_target(
-          asciichat-freetype-stage
-          COMMAND
-            "${CMAKE_COMMAND}" --install "${freetype_BINARY_DIR}" --prefix
-            "${_prefix}"
-          DEPENDS freetype
-          VERBATIM)
-      else()
-        add_custom_target(
-          asciichat-freetype-stage
-          COMMAND
-            "${CMAKE_COMMAND}"
-            "-DINSTALL_BUILD=${freetype_BINARY_DIR}"
-            "-DINSTALL_PREFIX=${_prefix}"
-            "-DINPUT_ARCHIVE=$<TARGET_FILE:freetype>"
-            "-DSTAGED_ARCHIVE=${_prefix}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}freetype${CMAKE_STATIC_LIBRARY_SUFFIX}"
-            "-DSTAGED_HEADER=${_prefix}/include/freetype2/ft2build.h"
-            -P
-            "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/StageCachedInstall.cmake"
-          DEPENDS freetype
-          VERBATIM)
-      endif()
+      add_custom_target(
+        asciichat-freetype-stage
+        COMMAND
+          "${CMAKE_COMMAND}" --install "${asciichat_freetype_BINARY_DIR}"
+          --prefix "${_prefix}"
+        DEPENDS freetype
+        VERBATIM)
       set(ASCIICHAT_FREETYPE_PREFIX "${_prefix}"
           CACHE PATH "Private staged FreeType prefix" FORCE)
     endfunction()
@@ -168,8 +119,8 @@ function(asciichat_configure_freetype)
       target_include_directories(
         asciichat-freetype
         INTERFACE
-          "${_asciichat_freetype_binary}/include"
-          "${_asciichat_freetype_source}/include")
+          "${asciichat_freetype_BINARY_DIR}/include"
+          "${asciichat_freetype_SOURCE_DIR}/include")
     endif()
     return()
   endif()
@@ -254,15 +205,6 @@ function(asciichat_configure_freetype)
       endforeach()
     endif()
 
-    add_library(asciichat-freetype INTERFACE)
-    target_include_directories(
-      asciichat-freetype
-      INTERFACE ${FREETYPE_INCLUDE_DIRS})
-    if(ASCIICHAT_MACOS_STATIC_SDK)
-      target_link_libraries(asciichat-freetype INTERFACE ${FREETYPE_LIBRARIES})
-    else()
-      target_link_libraries(asciichat-freetype INTERFACE Freetype::Freetype)
-    endif()
     message(
       STATUS "${BoldGreen}✓${ColorReset} FreeType2: ${FREETYPE_LIBRARIES}")
 

@@ -1,20 +1,9 @@
-/**
- * @file
- * @ingroup acip
- */
-
-/**
- * @weakgroup acip
- * @{
- */
-
 #include <ascii-chat/common/protocol_constants.h>
 #include <ascii-chat/crypto/handshake/client.h>
 #include <ascii-chat/crypto/handshake/server.h>
 #include <ascii-chat/crypto/session.h>
 #include <ascii-chat/network/acip/security.h>
 #include <ascii-chat/network/acip/send.h>
-#include <ascii-chat/network/errors.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/version.h>
 #include <recast/defer.h>
@@ -53,8 +42,6 @@ asciichat_error_t acip_security_receive(acip_security_t *security,
     return SET_ERRNO(ERROR_INVALID_STATE, "Unexpected peer security packet");
   crypto_handshake_context_t *ctx = &security->handshake;
   asciichat_error_t result = ASCIICHAT_OK;
-  if (type == PACKET_TYPE_ERROR_MESSAGE || type == PACKET_TYPE_ACIP_ERROR)
-    return network_error_decode(type, payload, length);
   if (!security->version_received) {
     if (type != PACKET_TYPE_PROTOCOL_VERSION ||
         length != sizeof(protocol_version_packet_t))
@@ -63,14 +50,12 @@ asciichat_error_t acip_security_receive(acip_security_t *security,
     protocol_version_packet_t version;
     memcpy(&version, payload, sizeof(version));
     uint8_t mode = version.supports_encryption;
-    result = network_error_check_protocol_version(&version, true);
-    if (result != ASCIICHAT_OK) {
-      if (ctx->is_server)
-        acip_send_error(transport, result, NULL);
-      return result;
-    }
-    if (mode > ACIP_CRYPTO_FULL)
-      return SET_ERRNO(ERROR_CRYPTO, "Unsupported peer security mode");
+    if (NET_TO_HOST_U16(version.protocol_version) != PROTOCOL_VERSION_MAJOR ||
+        NET_TO_HOST_U16(version.protocol_revision) != PROTOCOL_VERSION_MINOR ||
+        NET_TO_HOST_U16(version.protocol_patch) != PROTOCOL_VERSION_PATCH ||
+        mode > ACIP_CRYPTO_FULL)
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+                       "Unsupported peer security protocol");
     if (ctx->is_server) {
       // Match secure WebSocket policy: defaults do not override a client's
       // explicit no-encrypt.
@@ -375,7 +360,8 @@ asciichat_error_t acip_security_seal(crypto_context_t *crypto,
   return result;
 }
 
-asciichat_error_t acip_security_open(crypto_context_t *crypto, unsigned flow,
+asciichat_error_t acip_security_open(crypto_context_t *crypto,
+                                     acip_traffic_class_t flow,
                                      acip_delivery_t delivery,
                                      const void *packet, size_t length,
                                      uint8_t **output, size_t *written,
@@ -390,5 +376,3 @@ asciichat_error_t acip_security_open(crypto_context_t *crypto, unsigned flow,
       crypto, flow, delivery, (const uint8_t *)packet + sizeof(header),
       length - sizeof(header), output, written, sequence, consumed);
 }
-
-/** @} */

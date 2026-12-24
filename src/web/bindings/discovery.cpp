@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup wasm_bindings
- */
-
-/**
- * @weakgroup wasm_bindings
- * @{
- */
-
 #include "byte_arrays.h"
 #include "protocol_bytes.h"
 #include <emscripten/bind.h>
@@ -329,5 +319,3 @@ EMSCRIPTEN_BINDINGS(ascii_chat_discovery) {
       .function("close", &HandoffBinding::close)
       .function("process", &HandoffBinding::process);
 }
-
-/** @} */

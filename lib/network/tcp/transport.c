@@ -1,7 +1,6 @@
 #include <ascii-chat/network/acip/backpressure.h>
 /**
- * @file
- * @ingroup network
+ * @file network/acip/transport_tcp.c
  * @brief TCP transport implementation for ACIP protocol
  *
  * Implements the acip_transport_t interface for raw TCP sockets.
@@ -9,11 +8,6 @@
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
- */
-
-/**
- * @weakgroup network
- * @{
  */
 
 #include <ascii-chat/buffer.h>
@@ -48,13 +42,6 @@ typedef struct {
                       ///< may send packets)
 } tcp_transport_data_t;
 
-static void tcp_release_wire(socket_send_buffer_t *wire, bool from_pool) {
-  if (from_pool)
-    buffer_release(wire->data);
-  else
-    socket_send_buffer_free(wire);
-}
-
 static asciichat_error_t tcp_sendv(acip_transport_t *transport,
                                    const socket_buffer_t *buffers,
                                    size_t count) {
@@ -77,8 +64,7 @@ static asciichat_error_t tcp_sendv(acip_transport_t *transport,
   } else {
     size_t capacity = sizeof(packet_header_t) + plan.ciphertext_capacity;
     socket_send_buffer_t wire = {0};
-    const bool from_pool = tcp->zerocopy_disabled || plan.domain;
-    if (from_pool) {
+    if (tcp->zerocopy_disabled || plan.domain) {
       wire.data = buffer_alloc(plan.domain, capacity);
       wire.capacity = capacity;
       result = wire.data
@@ -98,7 +84,7 @@ static asciichat_error_t tcp_sendv(acip_transport_t *transport,
                             (uint8_t *)wire.data + sizeof(outer),
                             plan.ciphertext_capacity, &outer, &ciphertext_len);
     if (result != ASCIICHAT_OK) {
-      tcp_release_wire(&wire, from_pool);
+      socket_send_buffer_free(&wire);
       mutex_unlock(&tcp->send_mutex);
       return result;
     }
@@ -124,7 +110,7 @@ static asciichat_error_t tcp_sendv(acip_transport_t *transport,
         result = (asciichat_error_t)socket_sendv_all(tcp->sockfd, &slice, 1,
                                                      timeout - elapsed);
     }
-    tcp_release_wire(&wire, from_pool);
+    socket_send_buffer_free(&wire);
   }
   if (result != ASCIICHAT_OK) {
     tcp->is_connected = false;
@@ -533,5 +519,3 @@ void acip_transport_destroy(acip_transport_t *transport) {
 
   log_debug("[TRANSPORT_DESTROY] ✅ DESTROY_COMPLETE: type=%d", type);
 }
-
-/** @} */

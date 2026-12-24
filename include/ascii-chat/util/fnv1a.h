@@ -1,12 +1,9 @@
 #pragma once
 
 /**
- * @file
- * @ingroup util
- */
-
-/**
+ * @file util/fnv1a.h
  * @brief #️⃣ FNV-1a Hash Function Implementation
+ * @ingroup util
  * @addtogroup util
  * @{
  *
@@ -14,19 +11,18 @@
  * throughout the codebase for consistent hashing with UBSan-safe arithmetic.
  *
  * FNV-1a (Fowler-Noll-Vo) is a fast, non-cryptographic hash function with
- * good distribution properties. Each multiplication keeps the low 32 bits.
+ * good distribution properties. This implementation uses 64-bit arithmetic
+ * to avoid unsigned overflow, then masks to 32-bit for the final result.
  *
  * All functions are static inline for performance, allowing the compiler
  * to inline them at call sites.
  *
  * @note This hash function is NOT for cryptographic purposes.
+ * @note All arithmetic is done in 64-bit space to avoid UBSan warnings.
  */
 
 #include <stddef.h>
 #include <stdint.h>
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L
-#include <stdckdint.h>
-#endif
 
 #ifdef __cplusplus
 extern "C" {
@@ -58,21 +54,10 @@ extern "C" {
 /** @brief FNV-1a 32-bit hash macro */
 #define FNV1A_INIT(hash) uint64_t hash = FNV1A_32_OFFSET_BASIS;
 
-/* FNV-1a uses the low 32 bits of each product. */
-static inline uint32_t fnv1a_32_step(uint32_t hash, uint32_t value) {
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L
-  (void)ckd_mul(&hash, hash ^ value, FNV1A_32_PRIME);
-  return hash;
-#else
-  return (uint32_t)(((uint64_t)(hash ^ value) * FNV1A_32_PRIME) &
-                    FNV1A_32_MASK);
-#endif
-}
-
 /** @brief FNV-1a 32-bit hash macro for a single byte */
 #define FNV1A_32_HASH(hash, byte)                                              \
   do {                                                                         \
-    (hash) = fnv1a_32_step((uint32_t)(hash), (uint32_t)(byte));                \
+    (hash) = (((hash) ^ (uint64_t)(byte)) * FNV1A_32_PRIME) & FNV1A_32_MASK;   \
   } while (0)
 
 /* ============================================================================
@@ -87,6 +72,7 @@ static inline uint32_t fnv1a_32_step(uint32_t hash, uint32_t value) {
  * @return 32-bit hash value
  *
  * This function hashes arbitrary byte data using the FNV-1a algorithm.
+ * It uses 64-bit arithmetic to avoid overflow, then masks to 32-bit.
  *
  * @ingroup util
  */
@@ -103,7 +89,7 @@ static inline uint32_t fnv1a_hash_bytes(const void *data, size_t len) {
 
   while (bytes < end) {
     uint64_t byte = (uint64_t)*bytes++;
-    hash = fnv1a_32_step((uint32_t)hash, (uint32_t)byte);
+    hash = ((hash ^ byte) * FNV1A_32_PRIME) & FNV1A_32_MASK;
   }
 
   return (uint32_t)hash;
@@ -115,6 +101,7 @@ static inline uint32_t fnv1a_hash_bytes(const void *data, size_t len) {
  * @return 32-bit hash value, or 0 if str is NULL
  *
  * This function hashes a null-terminated string using FNV-1a.
+ * It includes the null terminator in the hash calculation.
  *
  * @ingroup util
  */
@@ -130,7 +117,7 @@ static inline uint32_t fnv1a_hash_string(const char *str) {
 
   while (*p) {
     uint64_t byte = (uint64_t)*p++;
-    hash = fnv1a_32_step((uint32_t)hash, (uint32_t)byte);
+    hash = ((hash ^ byte) * FNV1A_32_PRIME) & FNV1A_32_MASK;
   }
 
   return (uint32_t)hash;
@@ -174,7 +161,7 @@ static inline uint32_t fnv1a_hash_uint64(uint64_t value) {
   // Hash each byte of the 64-bit value
   for (int i = 0; i < 8; i++) {
     uint64_t byte = (value >> (i * 8)) & FNV1A_32_MASK;
-    hash = fnv1a_32_step((uint32_t)hash, (uint32_t)byte);
+    hash = ((hash ^ byte) * FNV1A_32_PRIME) & FNV1A_32_MASK;
   }
 
   return (uint32_t)hash;

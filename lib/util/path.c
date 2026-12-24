@@ -1,13 +1,8 @@
 /**
- * @file
+ * @file util/path.c
  * @ingroup util
  * @brief Cross-platform path manipulation with normalization and Windows/Unix
  * separator handling
- */
-
-/**
- * @weakgroup util
- * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -292,22 +287,18 @@ char *expand_path(const char *path) {
 
     return expanded;
   }
-  char *expanded = NULL;
-  SAFE_STRDUP(expanded, path);
-  return expanded;
+  return platform_strdup(path);
 }
 
 char *get_config_dir(void) {
-  char *directory = platform_get_config_dir();
-#ifdef __EMSCRIPTEN__
-  // The browser config-directory stub returns static storage.
-  return directory ? platform_strdup(directory) : NULL;
-#else
-  return directory;
-#endif
+  /* Delegate to platform abstraction layer */
+  return platform_get_config_dir();
 }
 
-char *get_data_dir(void) { return platform_get_data_dir(); }
+char *get_data_dir(void) {
+  /* Delegate to platform abstraction layer */
+  return platform_get_data_dir();
+}
 
 char *get_log_dir(void) {
 #ifdef __EMSCRIPTEN__
@@ -422,7 +413,7 @@ char *get_discovery_database_dir(void) {
         return data_dir;
       }
     }
-    free(data_dir);
+    SAFE_FREE(data_dir);
   }
 
   return NULL;
@@ -784,7 +775,7 @@ asciichat_error_t path_validate_user_path(const char *input, path_role_t role,
         char *config_dir = get_config_dir();
         if (config_dir) {
           SAFE_STRNCPY(safe_base, config_dir, sizeof(safe_base));
-          free(config_dir);
+          SAFE_FREE(config_dir);
         } else {
           return SET_ERRNO(ERROR_LOGGING_INIT,
                            "Failed to determine safe directory for log file");
@@ -903,7 +894,7 @@ asciichat_error_t path_validate_user_path(const char *input, path_role_t role,
   }
 
   char *config_dir = get_config_dir();
-  defer(free(config_dir));
+  defer(SAFE_FREE(config_dir));
   if (config_dir) {
     append_base_if_valid(config_dir, bases, &base_count);
   }
@@ -1023,5 +1014,3 @@ asciichat_error_t path_validate_user_path(const char *input, path_role_t role,
 
   return ASCIICHAT_OK;
 }
-
-/** @} */

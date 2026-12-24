@@ -1,13 +1,3 @@
-/**
- * @weakgroup mcp_server
- * @{
- */
-
-/**
- * @file
- * @ingroup mcp_server
- */
-
 #pragma once
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -22,18 +12,24 @@
 #include <libplatform/filesystem.h>
 #include <libplatform/mutex.h>
 #include <libplatform/system.h>
-#include <stdckdint.h>
 #include <string.h>
 #include <yyjson.h>
 
+// Avoid yyjson's intentional unsigned wraparound in object lookup under integer
+// sanitizers.
 static inline yyjson_val *mcp_get(yyjson_val *obj, const char *name) {
-  yyjson_obj_iter iter;
-  return yyjson_obj_iter_init(obj, &iter) ? yyjson_obj_iter_get(&iter, name)
-                                          : NULL;
+  if (!yyjson_is_obj(obj) || !yyjson_obj_size(obj))
+    return NULL;
+  size_t i, count;
+  yyjson_val *key, *value;
+  yyjson_obj_foreach(obj, i, count, key,
+                     value) if (yyjson_equals_str(key, name)) return value;
+  return NULL;
 }
 
-#define MCP_MAX_INPUT_DEFAULT (24u * 1024u * 1024u)
-#define MCP_UPLOAD_LIMIT_DEFAULT (1024u * 1024u * 1024u)
+#define MCP_MAX_INPUT (24u * 1024u * 1024u)
+#define MCP_MAX_OUTPUT (8u * 1024u * 1024u)
+#define MCP_MAX_DOWNLOAD (64u * 1024u * 1024u)
 #define MCP_SESSION_ID_LENGTH 32
 
 typedef enum { MCP_FILE, MCP_URL, MCP_WEBCAM, MCP_VISUALIZATION } mcp_tool_t;
@@ -44,9 +40,6 @@ typedef struct {
   const char *address6;
   const char *tls_cert, *tls_key, *tls_password;
   unsigned max_jobs;
-  size_t max_frames;
-  size_t max_output_bytes;
-  size_t upload_limit;
   const char *origin;
   int port;
   char downloads_dir[PLATFORM_MAX_PATH_LENGTH];
@@ -54,20 +47,6 @@ typedef struct {
   /**
    */
 } mcp_policy_t;
-
-/** JSON framing allowance plus room for an encoded upload. */
-static inline size_t mcp_request_body_limit(const mcp_policy_t *policy) {
-  const size_t overhead = 4096;
-  size_t upload =
-      policy->upload_limit ? policy->upload_limit : MCP_UPLOAD_LIMIT_DEFAULT;
-  size_t groups = upload / 3 + (upload % 3 != 0);
-  size_t body_limit;
-  if (ckd_mul(&body_limit, groups, 4) ||
-      ckd_add(&body_limit, body_limit, overhead) || body_limit == SIZE_MAX)
-    return SIZE_MAX - 1;
-  return body_limit > MCP_MAX_INPUT_DEFAULT ? body_limit
-                                            : MCP_MAX_INPUT_DEFAULT;
-}
 
 /**
  * @brief When code needs to work with mcp policy, it keeps `hosted`,
@@ -138,5 +117,3 @@ bool mcp_download_name(const char *name, int64_t *expires);
 void mcp_download_prune(const char *directory, int64_t now);
 asciichat_error_t mcp_download_finalize(const mcp_policy_t *policy,
                                         yyjson_mut_doc *doc, int64_t now);
-
-/** @} */

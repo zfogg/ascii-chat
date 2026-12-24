@@ -1,13 +1,8 @@
 /**
- * @file
+ * @file video/simd/common.c
  * @ingroup video
  * @brief 🔧 Shared SIMD utilities: initialization, cleanup, and
  * architecture-specific resource management
- */
-
-/**
- * @weakgroup video
- * @{
  */
 
 #include <ascii-chat/common.h>
@@ -669,5 +664,3 @@ void ascii_simd_init(void) {
 }
 
 // Output buffer functions moved to lib/video/output_buffer.c
-
-/** @} */

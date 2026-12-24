@@ -4,14 +4,8 @@
 
 #include <ascii-chat/util/url.h>
 /**
- * @file
- * @ingroup network
+ * @file network/parallel_connect.c
  * @brief Parallel IPv4/IPv6 connection implementation
- */
-
-/**
- * @weakgroup network
- * @{
  */
 
 #include <ascii-chat/log/log.h>
@@ -381,5 +375,3 @@ asciichat_error_t parallel_connect(const parallel_connect_config_t *config,
            config->port);
   return ASCIICHAT_OK;
 }
-
-/** @} */

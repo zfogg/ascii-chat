@@ -176,13 +176,8 @@ TEST_CASE("gpg_key_expiry/nonexistent_key", "[gpg_key_expiry] [unit]") {
   REQUIRE((is_expired) == (false));
 }
 
-struct ExpiredKeyFixture {
-  ExpiredKeyFixture() { setup_expired_key(); }
-  ~ExpiredKeyFixture() { teardown_expired_key(); }
-};
-
-TEST_CASE_METHOD(ExpiredKeyFixture, "gpg_key_expiry/check_expired_key_detected",
-                 "[gpg_key_expiry] [unit]") {
+TEST_CASE("gpg_key_expiry/check_expired_key_detected",
+          "[gpg_key_expiry] [unit]") {
   bool is_expired = false; // Start with false to ensure it gets set to true
 
   REQUIRE((expired_key_id) != nullptr);

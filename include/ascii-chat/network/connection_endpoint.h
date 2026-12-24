@@ -1,11 +1,5 @@
 /**
- * @weakgroup network
- * @{
- */
-
-/**
- * @file
- * @ingroup network
+ * @file network/connection_endpoint.h
  * @brief Shared endpoint normalization for TCP and WebSocket connections
  *
  * This helper removes repeated URL/scheme parsing across client and discovery
@@ -14,7 +8,6 @@
  */
 #pragma once
 
-#include <ascii-chat/api.h>
 #include <ascii-chat/common/limits.h>
 
 #include <stdbool.h>
@@ -59,13 +52,14 @@ typedef struct {
  * Bare hostnames are treated as TCP endpoints and use default_port when the
  * input does not specify a port.
  */
-ASCIICHAT_API asciichat_error_t
+asciichat_error_t
 connection_endpoint_resolve(const char *input, uint16_t default_port,
                             connection_endpoint_t *endpoint_out);
 
 /** Build an equivalent endpoint URL with an explicitly overridden port. */
-ASCIICHAT_API asciichat_error_t connection_endpoint_override_port(
-    const char *input, uint16_t port, char *output, size_t output_size);
+asciichat_error_t connection_endpoint_override_port(const char *input,
+                                                    uint16_t port, char *output,
+                                                    size_t output_size);
 
 const char *
 connection_endpoint_protocol_name(connection_endpoint_protocol_t protocol);
@@ -73,5 +67,3 @@ connection_endpoint_protocol_name(connection_endpoint_protocol_t protocol);
 #ifdef __cplusplus
 }
 #endif
-
-/** @} */

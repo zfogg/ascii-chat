@@ -70,7 +70,7 @@ function(ascii_build_tooling_runtime)
 
     # Always use shared library (built from OBJECT libraries for all build
     # types)
-    target_link_libraries(ascii-panic-report PRIVATE ascii-chat-static)
+    target_link_libraries(ascii-panic-report PRIVATE ascii-chat-shared)
     # ascii-chat-shared is object-based and gotel/OTLP symbols are not
     # guaranteed to be resolved transitively when this utility is linked
     # against the shared artifact on GNU linkers.
@@ -88,7 +88,7 @@ function(ascii_build_tooling_runtime)
     # don't propagate
     set_target_properties(
       ascii-panic-report
-      PROPERTIES OUTPUT_NAME "ascii-panic-report" LINKER_LANGUAGE CXX)
+      PROPERTIES OUTPUT_NAME "ascii-panic-report")
   endif()
 
 endfunction()

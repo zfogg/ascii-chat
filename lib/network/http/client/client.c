@@ -5,15 +5,10 @@
 #include <ascii-chat/util/url.h>
 #include <recast/defer.h>
 /**
- * @file
- * @ingroup http_transport
+ * @file network/http/client/client.c
+ * @ingroup network
  * @brief 🌐 HTTPS client with BearSSL for fetching public keys from
  * GitHub/GitLab with CA validation
- */
-
-/**
- * @weakgroup http_transport
- * @{
  */
 
 #include <ascii-chat/asciichat_errno.h>
@@ -403,5 +398,3 @@ char *https_get(const char *hostname, const char *path) {
 // NOTE: fetch_github_ssh_keys, fetch_gitlab_ssh_keys, fetch_github_gpg_keys,
 // and fetch_gitlab_gpg_keys have been moved to crypto/keys/https_keys.c
 // They properly belong in the keys module, not the http_client module.
-
-/** @} */

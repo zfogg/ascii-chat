@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup wasm_bindings
- */
-
-/**
- * @weakgroup wasm_bindings
- * @{
- */
-
 #include "byte_arrays.h"
 #include <emscripten/bind.h>
 extern "C" {
@@ -402,5 +392,3 @@ EMSCRIPTEN_BINDINGS(ascii_chat_audio) {
       .function("close", &AudioSessionBinding::close)
       .function("process", &AudioSessionBinding::process);
 }
-
-/** @} */

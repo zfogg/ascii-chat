@@ -1,20 +1,14 @@
 /**
- * @file
+ * @file util/image.c
  * @ingroup util
  * @brief 🖼️ Safe overflow-checked buffer size calculations for images and video
  * frames
- */
-
-/**
- * @weakgroup util
- * @{
  */
 
 #include <ascii-chat/common.h>
 #include <ascii-chat/util/image.h>
 #include <ascii-chat/video/rgba/image.h>
 #include <limits.h>
-#include <stdckdint.h>
 
 asciichat_error_t image_calc_pixel_count(size_t width, size_t height,
                                          size_t *out_pixel_count) {
@@ -29,14 +23,14 @@ asciichat_error_t image_calc_pixel_count(size_t width, size_t height,
                      height);
   }
 
-  size_t pixel_count;
-  if (ckd_mul(&pixel_count, width, height)) {
+  // Check overflow before multiplication
+  if (height > SIZE_MAX / width) {
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Image dimensions too large (would overflow): %zu x %zu",
                      width, height);
   }
 
-  *out_pixel_count = pixel_count;
+  *out_pixel_count = width * height;
   return ASCIICHAT_OK;
 }
 
@@ -55,15 +49,15 @@ asciichat_error_t image_calc_pixel_buffer_size(size_t pixel_count,
     return SET_ERRNO(ERROR_INVALID_PARAM, "bytes_per_pixel must be non-zero");
   }
 
-  size_t pixel_buffer_size;
-  if (ckd_mul(&pixel_buffer_size, pixel_count, bytes_per_pixel)) {
+  // Check overflow before multiplication
+  if (pixel_count > SIZE_MAX / bytes_per_pixel) {
     return SET_ERRNO(
         ERROR_INVALID_PARAM,
         "Pixel buffer too large (would overflow): %zu pixels * %zu bpp",
         pixel_count, bytes_per_pixel);
   }
 
-  *out_size = pixel_buffer_size;
+  *out_size = pixel_count * bytes_per_pixel;
   return ASCIICHAT_OK;
 }
 
@@ -107,15 +101,15 @@ asciichat_error_t image_calc_total_allocation(size_t width, size_t height,
     return err;
   }
 
-  size_t allocation_size;
-  if (ckd_add(&allocation_size, struct_size, pixel_buffer_size)) {
+  // Check overflow when adding struct size
+  if (pixel_buffer_size > SIZE_MAX - struct_size) {
     return SET_ERRNO(
         ERROR_INVALID_PARAM,
         "Total allocation size would overflow: struct=%zu + pixels=%zu",
         struct_size, pixel_buffer_size);
   }
 
-  *out_size = allocation_size;
+  *out_size = struct_size + pixel_buffer_size;
   return ASCIICHAT_OK;
 }
 
@@ -146,5 +140,3 @@ asciichat_error_t image_validate_buffer_size(size_t requested_size) {
 
   return ASCIICHAT_OK;
 }
-
-/** @} */

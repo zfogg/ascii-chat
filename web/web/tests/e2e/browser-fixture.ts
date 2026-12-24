@@ -6,8 +6,8 @@ export async function blockExternalRequests(context: BrowserContext) {
   await context.route("**/*", (route) => {
     const url = new URL(route.request().url());
     if (
-      ["http:", "https:"].includes(url.protocol)
-      && !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)
+      ["http:", "https:"].includes(url.protocol) &&
+      !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)
     ) {
       return route.abort();
     }

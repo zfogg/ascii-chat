@@ -1,12 +1,7 @@
 /**
- * @file
- * @ingroup video_frame
+ * @file video/color_filter.c
  * @brief Monochromatic color filter implementation for video frames
- */
-
-/**
- * @weakgroup video_frame
- * @{
+ * @ingroup video
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -19,7 +14,6 @@
 #include <ascii-chat/video/anim/controller.h>
 #include <ascii-chat/video/rgba/color_filter.h>
 #include <math.h>
-#include <stdckdint.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -411,11 +405,11 @@ char *rainbow_render_ansi_at(const char *ansi_string, float time_seconds) {
     replacements++;
     scan = end + 1;
   }
-  size_t size;
-  if (ckd_mul(&size, replacements, rainbow_code_len) ||
-      ckd_add(&size, size, input_len) || ckd_add(&size, size, 1))
+  if (input_len == SIZE_MAX ||
+      replacements > (SIZE_MAX - input_len - 1) / rainbow_code_len)
     return NULL;
-  char *new_result = SAFE_MALLOC(size, char *);
+  char *new_result =
+      SAFE_MALLOC(input_len + replacements * rainbow_code_len + 1, char *);
   if (!new_result) {
     return NULL;
   }
@@ -462,5 +456,3 @@ char *rainbow_render_ansi_at(const char *ansi_string, float time_seconds) {
 
   return new_result;
 }
-
-/** @} */

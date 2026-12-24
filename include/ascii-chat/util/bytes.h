@@ -1,12 +1,9 @@
 #pragma once
 
 /**
- * @file
- * @ingroup util
- */
-
-/**
+ * @file util/bytes.h
  * @brief 🔢 Byte-Level Access and Arithmetic Utilities
+ * @ingroup util
  * @addtogroup util
  * @{
  *
@@ -38,9 +35,6 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L
-#include <stdckdint.h>
-#endif
 #include <string.h>
 
 #ifdef __cplusplus
@@ -237,18 +231,13 @@ static inline bool bytes_safe_size_mul(size_t a, size_t b, size_t *result) {
     return true; // ERROR: NULL pointer
   }
 
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L
-  if (!ckd_mul(result, a, b))
-    return false;
-#else
-  // Keep the public header usable by C++ and earlier C clients.
-  if (a == 0 || b <= SIZE_MAX / a) {
-    *result = a * b;
-    return false;
+  if (a != 0 && b > SIZE_MAX / a) {
+    *result = 0;
+    return true; // ERROR: Overflow detected
   }
-#endif
-  *result = 0;
-  return true;
+
+  *result = a * b;
+  return false; // SUCCESS
 }
 
 /** @} */

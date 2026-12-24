@@ -1,12 +1,9 @@
 #pragma once
 
 /**
- * @file
- * @ingroup util
- */
-
-/**
+ * @file util/url.h
  * @brief 🌐 Production-Grade URL Validation and Parsing
+ * @ingroup util
  * @addtogroup util
  * @{
  *
@@ -51,7 +48,6 @@
  */
 
 #include "../asciichat_errno.h"
-#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -220,7 +216,7 @@ bool url_is_websocket_scheme(const char *scheme);
  *
  * @ingroup util
  */
-ASCIICHAT_API bool url_is_websocket(const char *url);
+bool url_is_websocket(const char *url);
 
 /**
  * @brief Quick check if a string is a WebSocket URL
@@ -240,7 +236,7 @@ ASCIICHAT_API bool url_is_websocket(const char *url);
  *
  * @ingroup util
  */
-ASCIICHAT_API bool url_looks_like_websocket(const char *url);
+bool url_looks_like_websocket(const char *url);
 
 /**
  * @brief Check if URL scheme is TCP

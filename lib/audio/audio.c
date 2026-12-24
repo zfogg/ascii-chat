@@ -1,22 +1,14 @@
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 
-#include "media_clock.h"
-
-#include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/audio/limits.h>
 #include <ascii-chat/otel.h>
 #include <ascii-chat/stats/runtime.h>
 
 /**
- * @file
+ * @file audio.c
  * @ingroup audio
  * @brief 🔊 Audio capture and playback using PortAudio with buffer management
- */
-
-/**
- * @weakgroup audio
- * @{
  */
 
 #include <ascii-chat/asciichat_errno.h> // For asciichat_errno system
@@ -43,26 +35,8 @@
 #include <math.h>
 #include <options/options.h>
 #include <stdatomic.h>
-#include <stdckdint.h>
 #include <stdlib.h>
 #include <string.h>
-
-bool audio_media_timestamp_ns(uint64_t start_ns, uint64_t interleaved_samples,
-                              uint64_t *timestamp_ns) {
-  // Scale whole seconds and the fractional remainder separately so the
-  // intermediate multiplication fits even for long-running streams.
-  const uint64_t samples_per_second = AUDIO_SAMPLE_RATE * AUDIO_CHANNELS;
-  const uint64_t remainder_ns = interleaved_samples % samples_per_second *
-                                NS_PER_SEC_INT / samples_per_second;
-  uint64_t whole_ns, timestamp;
-  if (ckd_mul(&whole_ns, interleaved_samples / samples_per_second,
-              NS_PER_SEC_INT) ||
-      ckd_add(&timestamp, start_ns, whole_ns) ||
-      ckd_add(&timestamp, timestamp, remainder_ns))
-    return false;
-  *timestamp_ns = timestamp;
-  return true;
-}
 
 // PortAudio callbacks publish bounded, lock-free telemetry samples. The audio
 // worker exports them so the telemetry backend never runs on a device callback.
@@ -234,11 +208,9 @@ static void audio_publish_local_capture(audio_context_t *ctx, float *samples,
                                       read);
     for (size_t i = 0; i < read; i++)
       samples[i] = fmaxf(-1.0f, fminf(1.0f, samples[i] + media[i]));
-    if (ctx->monitor_local_media && !GET_OPTION(audio_no_playback))
+    if (ctx->monitor_local_media)
       audio_ring_buffer_write(ctx->playback_buffer, media, (int)read);
   }
-  if (ctx->monitor_local_media)
-    app_caption_audio(samples, count);
   // Mirror may record and visualize the microphone without a transmission
   // consumer. Do not repeatedly overflow and log from that undrained queue.
   if (!ctx->monitor_local_media ||
@@ -315,7 +287,6 @@ static void *audio_worker_thread(void *arg) {
 
   uint64_t media_start_ns = time_get_ns();
   uint64_t media_samples = 0;
-  bool captions_at_end = false;
   // Only this worker uses the wait guard; condition waits release it while
   // sleeping.
   mutex_lock(&ctx->audio_processing_wait_guard);
@@ -456,8 +427,6 @@ static void *audio_worker_thread(void *arg) {
                 ? (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS)
                 : (size_t)(due - media_samples);
         size_t read = count;
-        const bool media_paused =
-            use_media && media_source_is_paused(ctx->capture_media_source);
         if (test_audio) {
           audio_test_pattern(media, count / AUDIO_CHANNELS,
                              media_samples / AUDIO_CHANNELS, AUDIO_SAMPLE_RATE);
@@ -466,27 +435,12 @@ static void *audio_worker_thread(void *arg) {
         } else
           read =
               media_source_read_audio(ctx->capture_media_source, media, count);
-        if (use_media && ctx->monitor_local_media) {
-          if (!media_paused && read > 0) {
-            app_caption_audio(media, read);
-            captions_at_end = false;
-          }
-          const bool finished =
-              (read == 0 &&
-               media_source_audio_at_end(ctx->capture_media_source)) ||
-              (media_paused && media_source_at_end(ctx->capture_media_source));
-          if (finished && !captions_at_end) {
-            APP_CALLBACK_VOID(captions_finish);
-            captions_at_end = true;
-          }
-        }
         if (read < count)
           memset(media + read, 0, (count - read) * sizeof(float));
-        uint64_t recording_ns;
-        if (audio_media_timestamp_ns(media_start_ns, media_samples,
-                                     &recording_ns))
-          audio_recording_submit(AUDIO_RECORDING_MEDIA, media, count,
-                                 recording_ns);
+        audio_recording_submit(AUDIO_RECORDING_MEDIA, media, count,
+                               media_start_ns +
+                                   media_samples * 1000000000ULL /
+                                       (AUDIO_SAMPLE_RATE * AUDIO_CHANNELS));
         audio_visualization_submit_stereo(AUDIO_VISUALIZATION_SOURCE_MEDIA,
                                           media, count);
         // Keep transmission available, but avoid overrunning an undrained
@@ -496,8 +450,7 @@ static void *audio_worker_thread(void *arg) {
              audio_ring_buffer_available_read(ctx->capture_buffer) + count <=
                  AUDIO_JITTER_HIGH_WATER_MARK))
           audio_ring_buffer_write(ctx->capture_buffer, media, (int)count);
-        if (!test_audio && ctx->monitor_local_media &&
-            !GET_OPTION(audio_no_playback))
+        if (!test_audio && ctx->monitor_local_media)
           audio_ring_buffer_write(ctx->playback_buffer, media, (int)count);
         media_samples += count;
       }
@@ -1044,9 +997,7 @@ audio_ring_buffer_create_internal(bool jitter_buffer_enabled) {
     return NULL;
   }
 
-  // Debug atomic stores inspect both the previous value and tracking fields.
-  // buffer_alloc may return reused, uninitialized storage.
-  SAFE_MEMSET(rb, rb_size, 0, rb_size);
+  SAFE_MEMSET(rb->data, sizeof(rb->data), 0, sizeof(rb->data));
   atomic_store_u64(&rb->write_index, 0);
   atomic_store_u64(&rb->read_index, 0);
   atomic_store_bool(&rb->discard_pending, false);
@@ -1852,15 +1803,12 @@ void audio_destroy(audio_context_t *ctx) {
     SAFE_FREE(ctx->worker_playback_batch);
 
     // Destroy worker synchronization primitives
-    NAMED_UNREGISTER(&ctx->audio_processing_wakeup);
-    NAMED_UNREGISTER(&ctx->audio_processing_wait_guard);
     cond_destroy(&ctx->audio_processing_wakeup);
     mutex_destroy(&ctx->audio_processing_wait_guard);
 
     ctx->initialized = false;
 
     mutex_unlock(&ctx->state_mutex);
-    NAMED_UNREGISTER(&ctx->state_mutex);
     mutex_destroy(&ctx->state_mutex);
 
     NAMED_UNREGISTER(&ctx->worker_should_stop);
@@ -2511,8 +2459,6 @@ asciichat_error_t audio_write_samples(audio_context_t *ctx, const float *buffer,
                          time_get_ns());
   audio_visualization_submit_stereo(AUDIO_VISUALIZATION_SOURCE_REMOTE, buffer,
                                     (size_t)num_samples);
-  if (GET_OPTION(audio_no_playback))
-    return ASCIICHAT_OK;
   asciichat_error_t result =
       audio_ring_buffer_write(ctx->playback_buffer, buffer, num_samples);
 
@@ -2778,5 +2724,3 @@ bool audio_should_enable_microphone(audio_capture_source_t source,
     return !has_media_audio;
   }
 }
-
-/** @} */

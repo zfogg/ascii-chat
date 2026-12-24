@@ -1,16 +1,5 @@
-/**
- * @weakgroup options
- * @{
- */
-
-/**
- * @file
- * @ingroup options
- */
-
 #pragma once
 
-#include <ascii-chat/api.h>
 #include <ascii-chat/options/options.h>
 #include <stdint.h>
 
@@ -98,8 +87,7 @@ asciichat_error_t options_prepare_patch(const options_t *current,
                                         const options_patch_t *patch,
                                         options_t *candidate, bool remote_only);
 /** Capture values and revision together. Callers own the copied snapshot. */
-ASCIICHAT_API asciichat_error_t
-options_read_snapshot(options_snapshot_t *snapshot);
+asciichat_error_t options_read_snapshot(options_snapshot_t *snapshot);
 /** Observers coalesce changes by reading a new snapshot when this revision
  * changes. */
 uint64_t options_revision(void);
@@ -112,9 +100,10 @@ bool options_remote_render_field(const char *name);
 asciichat_error_t options_prepare_json(const options_t *current,
                                        const char *json, size_t length,
                                        options_t *candidate, bool remote_only);
-ASCIICHAT_API asciichat_error_t
-options_apply_json(const char *json, size_t length, uint64_t expected_revision,
-                   options_origin_t origin, options_patch_result_t *result);
+asciichat_error_t options_apply_json(const char *json, size_t length,
+                                     uint64_t expected_revision,
+                                     options_origin_t origin,
+                                     options_patch_result_t *result);
 /** Caller releases JSON with SAFE_FREE. Only public runtime fields are
  * serialized. */
 char *options_values_json(const options_t *values, bool remote_only);
@@ -122,5 +111,3 @@ char *options_values_json(const options_t *values, bool remote_only);
 #ifdef __cplusplus
 }
 #endif
-
-/** @} */

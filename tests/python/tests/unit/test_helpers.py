@@ -3,13 +3,12 @@
 import os
 import psutil
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
 import time
 import wave
 import unittest
-from unittest.mock import ANY, patch
+from unittest.mock import patch
 
 from ascii_chat_tests.cli import clean_environment, cli_command, run_cli, start_cli
 from ascii_chat_tests.media import lavfi_fixture, ppm_image, write_pcm_wav
@@ -20,26 +19,6 @@ from ascii_chat_tests.terminal import TerminalProcess
 
 
 class HelperTests(unittest.TestCase):
-    def test_python_runner_preserves_lsan_without_a_suppression_file(self):
-        runner = Path(__file__).resolve().parents[2] / "tools" / "run_python_test.py"
-        environment = dict(os.environ, LSAN_OPTIONS="exitcode=23")
-        result = subprocess.run(
-            [
-                sys.executable,
-                str(runner),
-                "--",
-                sys.executable,
-                "-c",
-                "import os; print(os.environ['LSAN_OPTIONS'])",
-            ],
-            env=environment,
-            check=True,
-            capture_output=True,
-            text=True,
-            timeout=10,
-        )
-        self.assertEqual(result.stdout.strip(), "exitcode=23")
-
     def test_command_preserves_flag_order_and_arguments(self):
         self.assertEqual(
             cli_command(Path("ascii-chat"), "mirror", "--file", "a b.mp4"),
@@ -52,14 +31,7 @@ class HelperTests(unittest.TestCase):
                 "ascii-chat", "mirror", "--audio=false", timeout=3, capture_output=True
             )
         run.assert_called_once_with(
-            [
-                "ascii-chat",
-                "--no-check-update",
-                "--log-file",
-                ANY,
-                "mirror",
-                "--audio=false",
-            ],
+            ["ascii-chat", "--no-check-update", "mirror", "--audio=false"],
             timeout=3,
             capture_output=True,
         )
@@ -218,7 +190,7 @@ class HelperTests(unittest.TestCase):
                     if psutil.Process(child).status() == psutil.STATUS_ZOMBIE:
                         break
                     os.kill(child, 0)
-                except ProcessLookupError, psutil.NoSuchProcess:
+                except (ProcessLookupError, psutil.NoSuchProcess):
                     break
                 time.sleep(0.05)
             else:

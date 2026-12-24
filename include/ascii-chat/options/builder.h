@@ -1,12 +1,7 @@
 /**
- * @weakgroup options
- * @{
- */
-
-/**
- * @file
- * @ingroup options
+ * @file builder.h
  * @brief Options builder API for flexible command-line option configuration
+ * @ingroup options
  *
  * This module provides a builder pattern for constructing option configurations
  * that can be used by library consumers to create custom tools based on
@@ -188,10 +183,8 @@ typedef enum {
   OPTION_TYPE_STRING,   ///< String value (--name foo)
   OPTION_TYPE_DOUBLE,   ///< Floating point (--ratio 1.5)
   OPTION_TYPE_CALLBACK, ///< Custom parser function
-  OPTION_TYPE_ACTION,   ///< Action that executes and may exit (--list-webcams,
+  OPTION_TYPE_ACTION    ///< Action that executes and may exit (--list-webcams,
                         ///< etc.)
-  OPTION_TYPE_SIZE,     ///< Byte size with optional units
-  OPTION_TYPE_UINT64    ///< Unsigned integer
 } option_type_t;
 
 /**
@@ -406,7 +399,7 @@ typedef struct {
  * - config: Pointer to full options struct (can modify multiple fields)
  * - remaining: Remaining unparsed positional args (for multi-arg parsing)
  * - num_remaining: Count of remaining args
- * - error_msg: Set on failure (caller releases with free())
+ * - error_msg: Set on failure (caller will free)
  *
  * Returns true on success, false on error. The strings and examples are
  * borrowed from the configuration that owns them.
@@ -429,7 +422,7 @@ typedef struct {
    * @param config Pointer to options struct (can modify any field)
    * @param remaining Remaining positional args (or NULL if last)
    * @param num_remaining Count of remaining args
-   * @param error_msg Set error message on failure (caller releases with free())
+   * @param error_msg Set error message on failure (will be freed by caller)
    * @return Number of args consumed (usually 1), or -1 on error
    */
   int (*parse_fn)(const char *arg, void *config, char **remaining,
@@ -1247,7 +1240,7 @@ void options_builder_add_mode(options_builder_t *builder, const char *name,
  * @param[in] mode_bitmask Which modes show this section (use MODE_BITMASK_*
  * constants)
  *
- * @ingroup options
+ * @ingroup options_builder
  */
 void options_builder_add_custom_section(options_builder_t *builder,
                                         const char *heading,
@@ -1495,5 +1488,3 @@ void options_builder_set_string_parser(options_builder_t *builder,
 #ifdef __cplusplus
 }
 #endif
-
-/** @} */

@@ -99,12 +99,6 @@ if(BUILD_EXECUTABLES)
   )
 endif()
 
-# Runtime-only source trees, such as the Docker build context, still build
-# the CLI manual. The API documentation requires the standalone docs project.
-if(NOT EXISTS "${CMAKE_SOURCE_DIR}/docs/CMakeLists.txt")
-  return()
-endif()
-
 # =============================================================================
 # Man3 Target (API Reference - Doxygen-generated man pages only)
 # =============================================================================
@@ -204,8 +198,7 @@ message(STATUS \"Manpage processing: \${RENAMED_COUNT} renamed, \${SKIPPED_COUNT
     COMMAND
       ${CMAKE_COMMAND} -E echo "Injecting author information into manpages..."
     COMMAND
-      ${CMAKE_COMMAND} -DMAN_DIR=${CMAKE_BINARY_DIR}/share/man/man3
-      "-DBRAND_FILE=${ASCIICHAT_OPTION_OUTPUT}/brand.cmake" -P
+      ${CMAKE_COMMAND} -DMAN_DIR=${CMAKE_BINARY_DIR}/share/man/man3 -P
       ${CMAKE_SOURCE_DIR}/cmake/utils/InjectAuthorInfo.cmake
     COMMAND ${CMAKE_COMMAND} -E touch "${CMAKE_BINARY_DIR}/.man3.done"
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
@@ -287,8 +280,7 @@ if(FALSE AND ASCIICHAT_DOXYGEN_EXECUTABLE)
     COMMAND
       ${CMAKE_COMMAND} -E echo "Injecting author information into manpages..."
     COMMAND
-      ${CMAKE_COMMAND} -DMAN_DIR=${CMAKE_BINARY_DIR}/share/man/man3
-      "-DBRAND_FILE=${ASCIICHAT_OPTION_OUTPUT}/brand.cmake" -P
+      ${CMAKE_COMMAND} -DMAN_DIR=${CMAKE_BINARY_DIR}/share/man/man3 -P
       ${CMAKE_SOURCE_DIR}/cmake/utils/InjectAuthorInfo.cmake
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
     COMMENT "Generating man(3) API reference pages"

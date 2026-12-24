@@ -1,5 +1,6 @@
-import { Heading } from "@ascii-chat/shared/components";
-import { AsciiChatDeviceSetupModal } from "@ascii-chat/shared/components/AsciiChatDeviceSetupModal";
+import { reportCameraTrack } from "@ascii-chat/shared/capture/cameraRate";
+import { type AsciiRendererHandle, Heading } from "@ascii-chat/shared/components";
+import { DeviceSetupModal } from "@ascii-chat/shared/components/DeviceSetupModal";
 import { acquireMediaStream } from "@ascii-chat/shared/devices/acquireMediaStream";
 import {
   applyAudioOutputDevice,
@@ -10,15 +11,9 @@ import {
   microphoneConstraints,
 } from "@ascii-chat/shared/devices/mediaDevicePreferences";
 import { playMedia } from "@ascii-chat/shared/devices/playMedia";
+import { captureVisualizationAudio, useCanvasCapture } from "@ascii-chat/shared/hooks";
 import { useCameraExposure } from "@ascii-chat/shared/hooks/useCameraExposure";
 import { type MediaSource, MediaSourceType } from "@ascii-chat/shared/utils";
-import { reportCameraTrack } from "ascii-chat/capture/cameraRate";
-import type { AsciiChatOptions } from "ascii-chat/options";
-import { AudioSource } from "ascii-chat/options";
-import type { AsciiRendererHandle } from "ascii-chat/react";
-import { AsciiChatProvider, useAsciiChatContext } from "ascii-chat/react";
-import { AsciiRenderer as AsciiCanvas } from "ascii-chat/react";
-import { captureVisualizationAudio, useCanvasCapture } from "ascii-chat/video";
 import {
   cleanupMirrorWasm,
   colorFilterValues,
@@ -35,8 +30,10 @@ import {
   runtimeOptions,
   submitAudioVisualizationSamples,
   TextRenderer,
-} from "ascii-chat/wasm";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+} from "@ascii-chat/shared/wasm";
+import { AudioSource } from "@ascii-chat/shared/wasm/options";
+import { AsciiRenderer as AsciiCanvas } from "ascii-chat/react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { registerActiveDemo, unregisterActiveDemo } from "./activeDemo";
 import type { DemoOption } from "./types";
 
@@ -72,34 +69,34 @@ function applyDemoOption(
   sourceFlipX: boolean,
   onMatrixRainChange?: (matrixMode: boolean) => void,
   onSetMatrixMode?: (mode: boolean) => void,
-  onOptions?: (options: AsciiChatOptions) => void,
 ): void {
   const settings = option.settings;
-  const matrixRainNow = settings.matrix_rain ?? false;
+  const matrixRainNow = settings.matrixRain ?? false;
   const fft = settings.fft ?? false;
   const waveform = !fft && (settings.waveform ?? false);
-  const options: AsciiChatOptions = {
-    color_mode: settings.color_mode ?? colorModeValues[defaultBrowserSettings.colorMode],
-    color_filter: settings.color_filter ?? colorFilterValues[defaultBrowserSettings.colorFilter],
-    render_mode: settings.render_mode ?? defaultBrowserSettings.renderMode,
+  activeDemoOptions().applyPatch({
+    color_mode: settings.colorMode ?? colorModeValues[defaultBrowserSettings.colorMode],
+    color_filter: settings.colorFilter
+      ?? colorFilterValues[defaultBrowserSettings.colorFilter],
+    render_mode: settings.renderMode ?? defaultBrowserSettings.renderMode,
     renderer: settings.renderer
-      ?? (defaultBrowserSettings.renderer === "glyph" ? TextRenderer.Glyph : TextRenderer.Luminance),
+      ?? (defaultBrowserSettings.renderer === "glyph"
+        ? TextRenderer.Glyph
+        : TextRenderer.Luminance),
     stabilize: settings.stabilize ?? defaultBrowserSettings.stabilize,
-    palette_type: settings.palette_custom !== undefined
+    palette_type: settings.paletteChars !== undefined
       ? paletteTypes.custom
-      : (settings.palette_type ?? paletteTypes[defaultBrowserSettings.palette]),
-    ...(settings.palette_custom !== undefined ? { palette_custom: settings.palette_custom } : {}),
+      : paletteTypes[settings.palette ?? defaultBrowserSettings.palette],
+    ...(settings.paletteChars !== undefined
+      ? { palette_custom: settings.paletteChars }
+      : {}),
     matrix_rain: matrixRainNow && !fft && !waveform,
     waveform,
     fft,
-    flip_x: settings.flip_x ?? sourceFlipX,
-    flip_y: settings.flip_y ?? false,
-    ...(settings.fps !== undefined ? { fps: settings.fps } : {}),
-    face_follow: settings.face_follow ?? false,
-    zalgo: settings.zalgo ?? 0,
-  };
-  if (onOptions) onOptions(options);
-  else activeDemoOptions().applyPatch(options);
+    flip_x: settings.flipX ?? sourceFlipX,
+    flip_y: settings.flipY ?? false,
+    ...(settings.targetFps !== undefined ? { fps: settings.targetFps } : {}),
+  });
   onSetMatrixMode?.(matrixRainNow);
   if (matrixRainNow !== lastMatrixRain) {
     lastMatrixRain = matrixRainNow;
@@ -107,19 +104,7 @@ function applyDemoOption(
   }
 }
 
-export default function MirrorDemoWidget(props: MirrorDemoWidgetProps) {
-  const initialOptions = props.demoOptions?.[props.defaultOptionIndex ?? 0]?.settings;
-  return (
-    <AsciiChatProvider
-      initialOptions={initialOptions ?? {}}
-      initialDevicePreferences={getMediaDevicePreferences}
-    >
-      <MirrorDemoWidgetContent {...props} />
-    </AsciiChatProvider>
-  );
-}
-
-function MirrorDemoWidgetContent({
+export default function MirrorDemoWidget({
   webcamOnly = false,
   demoVideo = {
     src: "/assets/demo-video-white-knuckles.webm",
@@ -136,26 +121,6 @@ function MirrorDemoWidgetContent({
   columns,
   rows,
 }: MirrorDemoWidgetProps) {
-  const { options, setOptions, devicePreferences, setDevicePreferences } = useAsciiChatContext();
-  const devicePreferencesRef = useRef(devicePreferences);
-  const lastStoredPreferencesRef = useRef(getMediaDevicePreferences());
-  useLayoutEffect(() => {
-    devicePreferencesRef.current = devicePreferences;
-  }, [devicePreferences]);
-  const currentDevicePreferences = useCallback(() => {
-    const stored = getMediaDevicePreferences();
-    const previous = lastStoredPreferencesRef.current;
-    if (
-      stored.cameraId !== previous.cameraId
-      || stored.microphoneId !== previous.microphoneId
-      || stored.speakerId !== previous.speakerId
-    ) {
-      lastStoredPreferencesRef.current = stored;
-      devicePreferencesRef.current = stored;
-      setDevicePreferences(stored);
-    }
-    return devicePreferencesRef.current;
-  }, [setDevicePreferences]);
   const [deviceSetupOpen, setDeviceSetupOpen] = useState(false);
   const [cameraTrack, setCameraTrack] = useState<MediaStreamTrack | null>(null);
   useCameraExposure(cameraTrack);
@@ -186,25 +151,18 @@ function MirrorDemoWidgetContent({
   const audioContextRef = useRef<AudioContext | null>(null);
   const audioInputRef = useRef<GainNode | null>(null);
   const disposeAudioCaptureRef = useRef<(() => void) | null>(null);
-  const mediaElementSourceRef = useRef<MediaElementAudioSourceNode | null>(null);
+  const mediaElementSourceRef = useRef<MediaElementAudioSourceNode | null>(
+    null,
+  );
   const microphoneSourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
   const audioOutputConnectedRef = useRef(false);
   const audioDiagnosticLoggedRef = useRef(false);
 
   const selectedOption = demoOptions?.find((o) => o.id === selectedOptionId) ?? null;
 
-  useEffect(() => {
-    if (!wasmReady || !Object.keys(options).length) return;
-    try {
-      activeDemoOptions().applyPatch(options);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause));
-    }
-  }, [options, wasmReady]);
-
   const { captureFrame } = useCanvasCapture(videoRef, canvasRef, {
-    faceFollow: options.face_follow ?? false,
-    faceFollowDebug: selectedOption?.faceFollowDebug ?? false,
+    faceFollow: selectedOption?.settings.faceFollow ?? false,
+    faceFollowDebug: selectedOption?.settings.faceFollowDebug ?? false,
   });
 
   const addDebugLog = useCallback((msg: string) => {
@@ -225,7 +183,7 @@ function MirrorDemoWidgetContent({
     // Build the initial options from the first demo option's settings.
     const initialOptions: Record<string, number | boolean> = {};
     const initialOption = selectedOption ?? demoOptions?.[defaultOptionIndex];
-    if (initialOption?.settings?.matrix_rain) {
+    if (initialOption?.settings?.matrixRain) {
       initialOptions["matrix_rain"] = true;
     }
     if (initialOption?.settings?.waveform || initialOption?.settings?.fft) {
@@ -234,10 +192,10 @@ function MirrorDemoWidgetContent({
     if (initialOption?.settings?.waveform) initialOptions["waveform"] = true;
     if (initialOption?.settings?.fft) initialOptions["fft"] = true;
 
-    await initMirrorWasm((overrides) => createWasmModule<MirrorModule>("mirror", overrides), {
-      initialOptions,
-      pthreadPoolSize: 0,
-    });
+    await initMirrorWasm(
+      (overrides) => createWasmModule<MirrorModule>("mirror", overrides),
+      { initialOptions, pthreadPoolSize: 0 },
+    );
 
     setWasmReady(true);
   }, [addDebugLog, demoOptions, defaultOptionIndex, selectedOption]);
@@ -279,11 +237,10 @@ function MirrorDemoWidgetContent({
             rendererRef.current?.recreateRenderer();
           },
           setMatrixMode,
-          setOptions,
         );
       }
     },
-    [selectedOption, setOptions],
+    [selectedOption],
   );
 
   const startWebcam = useCallback(async () => {
@@ -298,7 +255,7 @@ function MirrorDemoWidgetContent({
       await initWasm();
       owner.signal.throwIfAborted();
 
-      const preferences = currentDevicePreferences();
+      const preferences = getMediaDevicePreferences();
       const stream = await acquireMediaStream(
         {
           video: cameraConstraints(preferences.cameraId, {
@@ -345,7 +302,9 @@ function MirrorDemoWidgetContent({
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
 
-      setError(`Camera access failed: ${err instanceof Error ? err.message : String(err)}`);
+      setError(
+        `Camera access failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
     } finally {
       if (acquisitionRef.current === owner) setLoading(false);
     }
@@ -385,7 +344,10 @@ function MirrorDemoWidgetContent({
       analyser.disconnect(audioContext.destination);
       audioOutputConnectedRef.current = false;
     }
-    await applyAudioOutputDevice(audioContext, currentDevicePreferences().speakerId);
+    await applyAudioOutputDevice(
+      audioContext,
+      getMediaDevicePreferences().speakerId,
+    );
     await audioContext.resume();
   }, []);
 
@@ -414,7 +376,9 @@ function MirrorDemoWidgetContent({
       owner.signal.throwIfAborted();
       const stream = await acquireMediaStream(
         {
-          audio: microphoneConstraints(currentDevicePreferences().microphoneId),
+          audio: microphoneConstraints(
+            getMediaDevicePreferences().microphoneId,
+          ),
           video: false,
         },
         owner.signal,
@@ -437,7 +401,9 @@ function MirrorDemoWidgetContent({
       if (owner.signal.aborted) return;
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
-      setError(`Microphone access failed: ${err instanceof Error ? err.message : String(err)}`);
+      setError(
+        `Microphone access failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
     } finally {
       if (acquisitionRef.current === owner) setLoading(false);
     }
@@ -492,16 +458,23 @@ function MirrorDemoWidgetContent({
           };
 
           addDebugLog("Waiting for video metadata...");
-          videoRef.current!.addEventListener("loadedmetadata", loadedMetadataHandler, {
-            once: true,
-          });
+          videoRef.current!.addEventListener(
+            "loadedmetadata",
+            loadedMetadataHandler,
+            {
+              once: true,
+            },
+          );
           videoRef.current!.addEventListener("error", errorHandler, {
             once: true,
           });
 
           // Add timeout for debugging
           const timeout = setTimeout(() => {
-            videoRef.current!.removeEventListener("loadedmetadata", loadedMetadataHandler);
+            videoRef.current!.removeEventListener(
+              "loadedmetadata",
+              loadedMetadataHandler,
+            );
             videoRef.current!.removeEventListener("error", errorHandler);
             addDebugLog("Video load timeout - metadata not received");
             reject(new Error("Video metadata load timeout"));
@@ -524,7 +497,10 @@ function MirrorDemoWidgetContent({
         }
 
         addDebugLog("Playing video...");
-        await applyAudioOutputDevice(videoRef.current, currentDevicePreferences().speakerId);
+        await applyAudioOutputDevice(
+          videoRef.current,
+          getMediaDevicePreferences().speakerId,
+        );
         await videoRef.current.play();
         addDebugLog("Video playing, unmuting...");
         videoRef.current.muted = false;
@@ -554,7 +530,11 @@ function MirrorDemoWidgetContent({
           if (!analyser || !renderer || !isWasmReady()) return;
           try {
             const dims = termDimsRef.current;
-            const frame = renderAudioVisualization(dims.cols, dims.rows, "media");
+            const frame = renderAudioVisualization(
+              dims.cols,
+              dims.rows,
+              "media",
+            );
             if (frame) renderer.writeFrame(frame);
           } catch (error) {
             if (!audioDiagnosticLoggedRef.current) {
@@ -614,7 +594,6 @@ function MirrorDemoWidgetContent({
   const switchOption = useCallback(
     (option: DemoOption) => {
       setSelectedOptionId(option.id);
-      if (!isWasmReady() || !source) setOptions(option.settings);
       if (isWasmReady() && source) {
         const sourceFlipX = source === MediaSourceType.WEBCAM;
         applyDemoOption(
@@ -624,16 +603,18 @@ function MirrorDemoWidgetContent({
             rendererRef.current?.recreateRenderer();
           },
           setMatrixMode,
-          setOptions,
         );
-        if (source === MediaSourceType.FILE && (option.settings.waveform || option.settings.fft)) {
+        if (
+          source === MediaSourceType.FILE
+          && (option.settings.waveform || option.settings.fft)
+        ) {
           void startAudioAnalysis().catch((err: unknown) => {
             setError(err instanceof Error ? err.message : String(err));
           });
         }
       }
     },
-    [source, startAudioAnalysis, setOptions],
+    [source, startAudioAnalysis],
   );
 
   useEffect(() => {
@@ -667,7 +648,12 @@ function MirrorDemoWidgetContent({
     }
 
     const interval = setInterval(() => {
-      if (!isWasmReady() || !rendererRef.current || !canvasRef.current || !videoRef.current) {
+      if (
+        !isWasmReady()
+        || !rendererRef.current
+        || !canvasRef.current
+        || !videoRef.current
+      ) {
         return;
       }
 
@@ -675,7 +661,11 @@ function MirrorDemoWidgetContent({
         const analyser = audioInputRef.current;
         if (analyser) {
           const audioSource = source === MediaSourceType.MICROPHONE ? "microphone" : "media";
-          const audioFrame = renderAudioVisualization(termDims.cols, termDims.rows, audioSource);
+          const audioFrame = renderAudioVisualization(
+            termDims.cols,
+            termDims.rows,
+            audioSource,
+          );
           if (audioFrame) rendererRef.current.writeFrame(audioFrame);
           return;
         }
@@ -688,7 +678,12 @@ function MirrorDemoWidgetContent({
       if (frame.data.length !== expectedSize) return;
 
       try {
-        const ascii = convertFrameToAscii(frame.data, frame.width, frame.height, contentFit);
+        const ascii = convertFrameToAscii(
+          frame.data,
+          frame.width,
+          frame.height,
+          contentFit,
+        );
         if (ascii) {
           frameCountRef.current++;
 
@@ -704,7 +699,10 @@ function MirrorDemoWidgetContent({
               }
             }
 
-            const sample = ascii.substring(sampleIdx, Math.min(sampleIdx + 50, ascii.length));
+            const sample = ascii.substring(
+              sampleIdx,
+              Math.min(sampleIdx + 50, ascii.length),
+            );
             const bytes = Array.from(sample)
               .map((c) => c.charCodeAt(0).toString(16).padStart(2, "0"))
               .join(" ");
@@ -731,13 +729,25 @@ function MirrorDemoWidgetContent({
         frameIntervalRef.current = null;
       }
     };
-  }, [source, wasmReady, termDims, captureFrame, selectedOption, addDebugLog, contentFit]);
+  }, [
+    source,
+    wasmReady,
+    termDims,
+    captureFrame,
+    selectedOption,
+    addDebugLog,
+    contentFit,
+  ]);
 
   useEffect(() => {
     const changed = (event: Event) => {
-      const detail = (event as CustomEvent<MediaDevicePreferencesChange>).detail;
+      const detail = (event as CustomEvent<MediaDevicePreferencesChange>)
+        .detail;
       const keys = detail?.changedKeys;
-      if (sourceRef.current === MediaSourceType.WEBCAM && (!keys || keys.includes("cameraId"))) {
+      if (
+        sourceRef.current === MediaSourceType.WEBCAM
+        && (!keys || keys.includes("cameraId"))
+      ) {
         void startWebcam();
       } else if (
         sourceRef.current === MediaSourceType.MICROPHONE
@@ -748,9 +758,10 @@ function MirrorDemoWidgetContent({
       if (!keys || keys.includes("speakerId")) {
         const target = audioContextRef.current ?? videoRef.current;
         if (target) {
-          void applyAudioOutputDevice(target, currentDevicePreferences().speakerId).catch((cause) =>
-            setError(String(cause))
-          );
+          void applyAudioOutputDevice(
+            target,
+            getMediaDevicePreferences().speakerId,
+          ).catch((cause) => setError(String(cause)));
         }
       }
     };
@@ -781,13 +792,16 @@ function MirrorDemoWidgetContent({
     };
   }, [stop]);
 
-  const handleDimensionsChange = useCallback((dims: { cols: number; rows: number }) => {
-    termDimsRef.current = dims;
-    setTermDims(dims);
-  }, []);
+  const handleDimensionsChange = useCallback(
+    (dims: { cols: number; rows: number }) => {
+      termDimsRef.current = dims;
+      setTermDims(dims);
+    },
+    [],
+  );
 
   const hasOptions = demoOptions && demoOptions.length > 0;
-  const isAudioVisualization = options.waveform || options.fft;
+  const isAudioVisualization = selectedOption?.settings.waveform || selectedOption?.settings.fft;
 
   return (
     <div className="mb-8" data-demo-widget>
@@ -842,7 +856,7 @@ function MirrorDemoWidgetContent({
             showFps={false}
             wasmModuleReady={wasmReady}
             matrixMode={matrixMode}
-            zalgo={options.zalgo ?? 0}
+            zalgo={selectedOption?.settings.zalgo ?? 0}
           />
         </div>
 
@@ -921,7 +935,11 @@ function MirrorDemoWidgetContent({
                     disabled={loading}
                     className="px-4 py-2 rounded bg-purple-600 hover:bg-purple-500 hover:scale-110 transform transition-transform cursor-pointer text-white text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {loading ? "Loading..." : isAudioVisualization ? "Demo Audio" : "Demo Video"}
+                    {loading
+                      ? "Loading..."
+                      : isAudioVisualization
+                      ? "Demo Audio"
+                      : "Demo Video"}
                   </button>
                 )}
               </div>
@@ -1031,11 +1049,9 @@ function MirrorDemoWidgetContent({
           Device setup
         </button>
       </p>
-      <AsciiChatDeviceSetupModal
+      <DeviceSetupModal
         open={deviceSetupOpen}
         onClose={() => setDeviceSetupOpen(false)}
-        preferences={devicePreferences}
-        onPreferencesChange={setDevicePreferences}
       />
     </div>
   );

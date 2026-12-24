@@ -1,13 +1,7 @@
-/**
- * @weakgroup acds_strings
- * @{
- */
-
 #pragma once
 
 /**
- * @file
- * @ingroup acds_strings
+ * @file acds/strings.h
  * @brief Session string generation and validation for discovery service
  *
  * Generates and validates memorable session strings in the format:
@@ -18,7 +12,6 @@
  * real wordlists.
  */
 
-#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -85,7 +78,7 @@ asciichat_error_t acds_string_generate(char *output, size_t output_size);
  * Uses libsodium's randombytes for cryptographically secure randomness.
  * Cleans up cached data on program exit via atexit() handler.
  */
-ASCIICHAT_API asciichat_error_t acds_string_init(void);
+asciichat_error_t acds_string_init(void);
 
 /**
  * @brief Check if a string is a valid session string
@@ -116,5 +109,3 @@ void acds_strings_destroy(void);
 #ifdef __cplusplus
 }
 #endif
-
-/** @} */

@@ -90,7 +90,6 @@ render. Font data can come from an `Arc<[u8]>`.
 
 ```sh
 cargo run --release --manifest-path rust/Cargo.toml --example ascii-cat
-cargo run --release --manifest-path rust/Cargo.toml --example ascii-cat -- --output-file output.txt
 cargo run --release --manifest-path rust/Cargo.toml --example ascii-cat -- --color --output-file ascii-cat.gif
 cargo run --release --manifest-path rust/Cargo.toml --example ascii-cat -- --output-file ascii-cat.jpg --encoding png
 cargo test --locked --manifest-path rust/Cargo.toml --all-targets
@@ -101,48 +100,8 @@ With the default Cargo target directory, the release executable is under
 `rust/target/release/examples/`.
 
 Each run fetches a random image from [Cataas](https://cataas.com/cat). Terminal
-and text file output default to monochrome. Use `.txt` to save the frame as UTF-8
-text, or `.jpg`, `.jpeg`, `.png`, or `.gif` to save an image. With no extension
-the example writes PNG. Set `--encoding text|png|jpg|jpeg|gif` to override the
-format while keeping the filename. If the extension and encoding differ,
-`ascii-cat` warns and asks for confirmation when stdin and stdout are
-terminals. With redirected stdin or stdout, or in recognized CI and agent
-sessions, it warns and proceeds. With `--color`, text includes ANSI color
-sequences. An animated source contributes its first image to the output.
-
-## ascii-chat-discovery-rs example
-
-Start a discovery call with a camera or a test pattern on the host. With a
-local discovery service, pass the session string printed by the host:
-
-```sh
-cargo run --release --manifest-path rust/Cargo.toml --example ascii-chat-discovery-rs -- SESSION
-```
-
-Cargo builds `ascii-chat-discovery-rs.exe` on Windows and
-`ascii-chat-discovery-rs` on POSIX.
-
-The example uses a generated camera image and joins the call over the native
-encrypted discovery connection. It exits after printing one verified composite
-frame. Set `--acds-host` and `--acds-port` for another TCP service, or
-`--acds-url` for a WebSocket service. Add `--direct-tcp` when the host was
-started with `--no-webrtc --discovery-expose-ip`.
-
-The library's `discovery::snapshot` accepts a borrowed RGB frame from any
-source and returns the validated text and its cell dimensions. For local media,
-`video::TestPattern` supplies reusable RGB or RGBA buffers, and
-`TerminalRasterizer` draws a complete ANSI frame into an RGBA buffer. Typed
-values such as `Renderer`, `Color`, and `options::PalettePreset` support
-`as_str()`, `Display`, and `FromStr`.
-
-## SDK modules
-
-| Task                                                                    | Rust API                               |
-| ----------------------------------------------------------------------- | -------------------------------------- |
-| Render borrowed pixels and update options between frames                | `RenderContext`, `Options`, `RgbFrame` |
-| Rasterize an ANSI frame, generate or transform pixels, and track a face | `TerminalRasterizer`, `video`, `face`  |
-| Process PCM, encode or decode Opus, and render audio visualizations     | `audio`                                |
-| Drive the session UI and audio/video lifecycle                          | `terminal`, `session`                  |
-| Encode wire packets, validate ASCII frames, and inspect native errors   | `protocol`, `diagnostics`              |
-| Parse Ed25519 keys and secure an application transport                  | `keys`, `client`, `peer`               |
-| Signal a discovery session, perform handoff, or render a hosted call    | `discovery`, `host`                    |
+output defaults to monochrome. A file contains a raster image of the rendered
+cells. Use a `.jpg`, `.jpeg`, `.png`, or `.gif` extension. With no extension the
+example writes PNG. `--encoding` takes precedence over the extension and leaves
+the filename as supplied. An animated source contributes its first image to the
+output.

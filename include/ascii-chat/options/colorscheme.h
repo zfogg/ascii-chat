@@ -1,12 +1,7 @@
 /**
- * @weakgroup options
- * @{
- */
-
-/**
- * @file
- * @ingroup options
+ * @file lib/options/colorscheme.h
  * @brief Color scheme management system for ascii-chat
+ * @ingroup options
  *
  * Provides comprehensive color scheme support with theme-aware adaptation:
  * - Built-in color schemes (pastel, nord, solarized, dracula, gruvbox, monokai)
@@ -47,7 +42,6 @@
 #define COLORSCHEME_SGR_BUFFER_SIZE 32
 
 #include "../common.h"
-#include <ascii-chat/api.h>
 #include <ascii-chat/video/rgba/image.h>
 #include <libplatform/mutex.h>
 #include <libplatform/terminal.h>
@@ -144,8 +138,8 @@ typedef struct {
  * returned palette uses the latest decoded reply and never waits for input.
  * Terminal replies and ordinary keyboard input share the keyboard decoder.
  */
-ASCIICHAT_API void colorscheme_current_palette(colorscheme_palette_t *palette,
-                                               terminal_color_mode_t mode);
+void colorscheme_current_palette(colorscheme_palette_t *palette,
+                                 terminal_color_mode_t mode);
 terminal_background_t colorscheme_current_background(void);
 /** Theme-adaptive neutral search highlight, with contrast against the last RGB
  * reply. */
@@ -179,7 +173,7 @@ void colorscheme_destroy(void);
  *
  * Returns the currently active color scheme. Default is "pastel" if not set.
  */
-ASCIICHAT_API const color_scheme_t *colorscheme_get_active_scheme(void);
+const color_scheme_t *colorscheme_get_active_scheme(void);
 
 /**
  * @brief Set the active color scheme
@@ -189,7 +183,7 @@ ASCIICHAT_API const color_scheme_t *colorscheme_get_active_scheme(void);
  * Changes the active color scheme. Scheme must be either built-in or
  * previously loaded from a TOML file.
  */
-ASCIICHAT_API asciichat_error_t colorscheme_set_active_scheme(const char *name);
+asciichat_error_t colorscheme_set_active_scheme(const char *name);
 
 /**
  * @brief Load a built-in color scheme
@@ -199,8 +193,8 @@ ASCIICHAT_API asciichat_error_t colorscheme_set_active_scheme(const char *name);
  *
  * Loads a built-in color scheme by name. "default" is aliased to "pastel".
  */
-ASCIICHAT_API asciichat_error_t
-colorscheme_load_builtin(const char *name, color_scheme_t *scheme);
+asciichat_error_t colorscheme_load_builtin(const char *name,
+                                           color_scheme_t *scheme);
 
 /**
  * @brief Load a color scheme from a TOML file
@@ -225,9 +219,10 @@ asciichat_error_t colorscheme_load_from_file(const char *path,
  * Compiles RGB colors to ANSI escape codes for the specified terminal mode
  * and background. Applies background-appropriate color variant (light/dark).
  */
-ASCIICHAT_API asciichat_error_t colorscheme_compile_scheme(
-    const color_scheme_t *scheme, terminal_color_mode_t mode,
-    terminal_background_t background, compiled_color_scheme_t *compiled);
+asciichat_error_t colorscheme_compile_scheme(const color_scheme_t *scheme,
+                                             terminal_color_mode_t mode,
+                                             terminal_background_t background,
+                                             compiled_color_scheme_t *compiled);
 
 /**
  * @brief Clean up allocated strings in a compiled color scheme
@@ -235,8 +230,7 @@ ASCIICHAT_API asciichat_error_t colorscheme_compile_scheme(
  *
  * Frees all allocated color code strings and zeros the structure.
  */
-ASCIICHAT_API void
-colorscheme_cleanup_compiled(compiled_color_scheme_t *compiled);
+void colorscheme_cleanup_compiled(compiled_color_scheme_t *compiled);
 
 /**
  * @brief Export a color scheme to TOML format
@@ -299,7 +293,7 @@ void rgb_to_truecolor_ansi(uint8_t r, uint8_t g, uint8_t b, char *buf,
  * 3. OSC 11 terminal query (if supported)
  * 4. Defaults to DARK
  */
-ASCIICHAT_API terminal_background_t detect_terminal_background(void);
+terminal_background_t detect_terminal_background(void);
 
 /* ============================================================================
  * Early Color Initialization (for main() before log_init)
@@ -317,8 +311,8 @@ ASCIICHAT_API terminal_background_t detect_terminal_background(void);
  *
  * Priority: --color-scheme CLI > colors.toml > built-in default
  */
-ASCIICHAT_API asciichat_error_t
-options_colorscheme_init_early(int argc, const char *const argv[]);
+asciichat_error_t options_colorscheme_init_early(int argc,
+                                                 const char *const argv[]);
 
 /* ============================================================================
  * Internal: Shared Mutex for Color Compilation
@@ -337,5 +331,3 @@ extern mutex_t g_colorscheme_mutex;
 #ifdef __cplusplus
 }
 #endif
-
-/** @} */

@@ -1,7 +1,7 @@
 /**
- * @file
- * @ingroup options
+ * @file media.c
  * @brief Media file and stream options
+ * @ingroup options
  *
  * Options for streaming from media files, URLs, seeking, looping,
  * and cookie handling for streaming services.
@@ -10,12 +10,6 @@
  * @date January 2026
  */
 
-/**
- * @weakgroup options
- * @{
- */
-
-#include <ascii-chat/options/help.inc>
 #include <ascii-chat/util/string.h>
 #include <math.h>
 #include <options/registry/common.h>
@@ -31,6 +25,7 @@
 // ============================================================================
 
 #ifndef __EMSCRIPTEN__
+static const bool default_render_kitty_value = false;
 
 static bool validate_kitty_output(const void *data) {
   const options_t *opts = data;
@@ -111,22 +106,6 @@ static bool parse_media_url(const char *arg, void *field, char **error) {
   return parse_media_argument(arg, field, true, error);
 }
 
-static const bool default_media_captions_enabled = false;
-
-static bool parse_captions_file(const char *arg, void *field, char **error) {
-  options_t *opts =
-      (options_t *)((char *)field - offsetof(options_t, captions_file));
-  if (arg && (!*arg || strlen(arg) >= sizeof(opts->captions_file))) {
-    if (error)
-      *error = platform_strdup("Invalid subtitle output path");
-    return false;
-  }
-  SAFE_STRNCPY(opts->captions_file, arg ? arg : "",
-               sizeof(opts->captions_file));
-  opts->captions_file_enabled = true;
-  return true;
-}
-
 // ============================================================================
 // MEDIA CATEGORY - Media file and stream options
 // ============================================================================
@@ -136,9 +115,13 @@ const registry_entry_t g_media_entries[] = {
      'f',
      OPTION_TYPE_STRING,
      offsetof(options_t, media_file),
-     OPT_FLAG_MEDIA_FILE_DEFAULT,
+     "",
      0,
-     OPTION_HELP_MEDIA_FILE,
+     "Append a media file to the playback playlist (repeat --file/--url in "
+     "order). Stream from media file or stdin "
+     "(use '-' for stdin). Supported formats: see man ffmpeg-formats; codecs: "
+     "see man "
+     "ffmpeg-codecs.",
      "MEDIA",
      NULL,
      false,
@@ -154,9 +137,14 @@ const registry_entry_t g_media_entries[] = {
      'u',
      OPTION_TYPE_STRING,
      offsetof(options_t, media_url),
-     OPT_FLAG_MEDIA_URL_DEFAULT,
+     "",
      0,
-     OPTION_HELP_MEDIA_URL,
+     "Append a network URL to the playback playlist (repeat --file/--url in "
+     "order). Direct HTTP/HTTPS/RTSP streams use "
+     "FFmpeg; complex sites (YouTube, TikTok, etc.) use "
+     "yt-dlp. Supported formats: see man ffmpeg-formats; codecs: see man "
+     "ffmpeg-codecs; sites: yt-dlp "
+     "https://github.com/yt-dlp/yt-dlp/blob/master/README.md#supported-sites.",
      "MEDIA",
      NULL,
      false,
@@ -172,9 +160,9 @@ const registry_entry_t g_media_entries[] = {
      'l',
      OPTION_TYPE_BOOL,
      offsetof(options_t, media_loop),
-     OPT_FLAG_MEDIA_LOOP_DEFAULT,
+     &default_media_loop_value,
      sizeof(bool),
-     OPTION_HELP_MEDIA_LOOP,
+     "Loop single media or repeat the complete playlist.",
      "MEDIA",
      NULL,
      false,
@@ -190,9 +178,9 @@ const registry_entry_t g_media_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, pause),
-     OPT_FLAG_MEDIA_PAUSE_DEFAULT,
+     &default_pause_value,
      sizeof(bool),
-     OPTION_HELP_MEDIA_PAUSE,
+     "Start playback paused (toggle with spacebar, requires --file or --url).",
      "MEDIA",
      NULL,
      false,
@@ -208,9 +196,10 @@ const registry_entry_t g_media_entries[] = {
      's',
      OPTION_TYPE_CALLBACK,
      offsetof(options_t, media_seek_timestamp),
-     OPT_FLAG_MEDIA_SEEK_DEFAULT,
+     &default_media_seek_value,
      sizeof(double),
-     OPTION_HELP_MEDIA_SEEK,
+     "Seek to timestamp before playback (format: seconds, MM:SS, or "
+     "HH:MM:SS.ms).",
      "MEDIA",
      NULL,
      false,
@@ -226,9 +215,12 @@ const registry_entry_t g_media_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, yt_dlp_options),
-     OPT_FLAG_MEDIA_YT_DLP_OPTIONS_DEFAULT,
+     NULL,
      sizeof(((options_t *)0)->yt_dlp_options),
-     OPTION_HELP_MEDIA_YT_DLP_OPTIONS,
+     "Arbitrary yt-dlp options passed to the extraction subprocess for URL "
+     "resolution. "
+     "Examples: --no-warnings or --proxy socks5://127.0.0.1:1080 or "
+     "--cookies-from-browser=firefox.",
      "MEDIA",
      NULL,
      false,
@@ -244,9 +236,10 @@ const registry_entry_t g_media_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, video_codec),
-     OPT_FLAG_MEDIA_VIDEO_CODEC_DEFAULT,
+     "auto",
      sizeof(((options_t *)0)->video_codec),
-     OPTION_HELP_MEDIA_VIDEO_CODEC,
+     "Video codec: auto (default) tries HEVC, H.264, then raw RGB. Explicit "
+     "hevc, h264, or raw never falls back.",
      "MEDIA",
      "CODEC",
      false,
@@ -267,9 +260,10 @@ const registry_entry_t g_media_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, render_kitty),
-     OPT_FLAG_MEDIA_RENDER_KITTY_DEFAULT,
+     &default_render_kitty_value,
      sizeof(bool),
-     OPTION_HELP_MEDIA_RENDER_KITTY,
+     "Display a snapshot using Kitty graphics (requires --snapshot). Combine "
+     "with --render-file to save it.",
      "MEDIA",
      NULL,
      false,
@@ -287,9 +281,13 @@ const registry_entry_t g_media_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, render_file),
-     OPT_FLAG_MEDIA_RENDER_FILE_DEFAULT,
+     "",
      sizeof(((options_t *)0)->render_file),
-     OPTION_HELP_MEDIA_RENDER_FILE,
+     "Render ASCII frames to stdout or video/image file. Use '-' for stdout; "
+     "extension determines format: "
+     ".mp4, .mov, .webm, .avi, .gif, .png, .jpg. Named files retain ASCII on "
+     "stdout and show terminal "
+     "progress while finishing; redirect stdout to hide it.",
      "MEDIA",
      "PATH",
      false,
@@ -302,81 +300,13 @@ const registry_entry_t g_media_entries[] = {
      {.input_type = OPTION_INPUT_FILEPATH},
      NULL},
 
-    {"captions",
-     '\0',
-     OPTION_TYPE_BOOL,
-     offsetof(options_t, captions_enabled),
-     &default_media_captions_enabled,
-     sizeof(bool),
-     "Show live captions and make them visible in video recordings.",
-     "MEDIA",
-     NULL,
-     false,
-     "ASCII_CHAT_CAPTIONS",
-     NULL,
-     NULL,
-     false,
-     false,
-     OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY,
-     {0},
-     NULL},
-    {"caption-model",
-     '\0',
-     OPTION_TYPE_STRING,
-     offsetof(options_t, caption_model),
-     "",
-     sizeof(((options_t *)0)->caption_model),
-     "Path to the local Whisper ggml model used for captions.",
-     "MEDIA",
-     "PATH",
-     false,
-     "ASCII_CHAT_CAPTION_MODEL",
-     NULL,
-     NULL,
-     false,
-     false,
-     OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY,
-     {.input_type = OPTION_INPUT_FILEPATH},
-     NULL},
-    {"caption-language",
-     '\0',
-     OPTION_TYPE_STRING,
-     offsetof(options_t, caption_language),
-     "auto",
-     sizeof(((options_t *)0)->caption_language),
-     "Spoken language for caption recognition, or auto.",
-     "MEDIA",
-     "LANGUAGE",
-     false,
-     "ASCII_CHAT_CAPTION_LANGUAGE",
-     NULL,
-     NULL,
-     false,
-     false,
-     OPTION_MODE_CLIENT | OPTION_MODE_MIRROR | OPTION_MODE_DISCOVERY,
-     {0},
-     NULL},
-    {.long_name = "captions-file",
-     .type = OPTION_TYPE_CALLBACK,
-     .offset = offsetof(options_t, captions_file),
-     .default_value_size = sizeof(((options_t *)0)->captions_file),
-     .help_text = "Write timed SRT subtitles alongside the video or to PATH. "
-                  "PATH is required when video goes to stdout.",
-     .group = "MEDIA",
-     .arg_placeholder = "PATH",
-     .env_var_name = "ASCII_CHAT_CAPTIONS_FILE",
-     .parse_fn = parse_captions_file,
-     .optional_arg = true,
-     .mode_bitmask = RENDER_FILE_MODES,
-     .metadata = {.input_type = OPTION_INPUT_FILEPATH}},
-
     {"render-theme",
      '\0',
      OPTION_TYPE_CALLBACK,
      offsetof(options_t, render_theme),
-     OPT_FLAG_MEDIA_RENDER_THEME_DEFAULT,
+     &default_render_theme_value,
      sizeof(int),
-     OPTION_HELP_MEDIA_RENDER_THEME,
+     "Terminal color scheme for rendered output: dark, light, auto.",
      "MEDIA",
      "THEME",
      false,
@@ -395,9 +325,13 @@ const registry_entry_t g_media_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, render_font),
-     OPT_FLAG_MEDIA_RENDER_FONT_DEFAULT,
+     "",
      sizeof(((options_t *)0)->render_font),
-     OPTION_HELP_MEDIA_RENDER_FONT,
+     "Font for render-file output: bundled names (matrix or default), system "
+     "font names, or absolute .ttf/.otf path. "
+     "Default: default (bundled DejaVu Sans Mono). "
+     "Examples: matrix, default, JetBrains Mono, Nerd Font Mono, "
+     "/path/to/font.ttf.",
      "MEDIA",
      "FONT",
      false,
@@ -414,9 +348,10 @@ const registry_entry_t g_media_entries[] = {
      '\0',
      OPTION_TYPE_DOUBLE,
      offsetof(options_t, render_font_size),
-     OPT_FLAG_MEDIA_RENDER_FONT_SIZE_DEFAULT,
+     &default_render_font_size_value,
      sizeof(double),
-     OPTION_HELP_MEDIA_RENDER_FONT_SIZE,
+     "Font size in points for render-file output (default: 0, auto-scales "
+     "video; positive fractional sizes supported).",
      "MEDIA",
      "SIZE",
      false,
@@ -430,5 +365,3 @@ const registry_entry_t g_media_entries[] = {
      NULL},
 
     REGISTRY_TERMINATOR()};
-
-/** @} */

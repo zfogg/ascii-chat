@@ -1,7 +1,11 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
-import { VIDEO_CODEC_CAP_H264, VIDEO_CODEC_CAP_H265, VIDEO_CODEC_CAP_RGBA } from "ascii-chat/network/packetBuilders";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import { useWebcamStream } from "../../src/hooks/useWebcamStream";
+import {
+  VIDEO_CODEC_CAP_H264,
+  VIDEO_CODEC_CAP_H265,
+  VIDEO_CODEC_CAP_RGBA,
+} from "../../src/network/packetBuilders";
 import { DEFAULT_SETTINGS } from "../../src/utils/defaultSettings";
 import { ConnectionState, PacketType } from "../../src/wasm/client";
 
@@ -13,7 +17,7 @@ vi.mock("../../src/utils/orientUpload", () => ({
     frame: { data: Uint8Array; width: number; height: number },
   ) => frame,
 }));
-import type { ClientSession } from "ascii-chat/network/Transport";
+import type { ClientSession } from "../../src/network/Transport";
 
 const captureOptions = vi.hoisted(() => ({
   preference: "raw",
@@ -26,8 +30,7 @@ const testPattern = vi.hoisted(() => ({ enabled: false }));
 vi.mock("../../src/hooks/useVideoEncodings", () => ({
   useVideoEncodings: () => captureOptions,
 }));
-vi.mock("ascii-chat/video", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("ascii-chat/video")>()),
+vi.mock("@ascii-chat/shared", () => ({
   useTestPattern: () => testPattern,
   createTestPatternVideoSource: vi.fn(),
 }));
@@ -88,12 +91,13 @@ async function startCapture(
     paused: { value: false },
     currentTime: { get: () => mediaTime },
     requestVideoFrameCallback: {
-      value: path === "video-callback"
-        ? (next: typeof callback) => {
-          callback = next;
-          return 1;
-        }
-        : undefined,
+      value:
+        path === "video-callback"
+          ? (next: typeof callback) => {
+              callback = next;
+              return 1;
+            }
+          : undefined,
     },
     cancelVideoFrameCallback: { value: vi.fn() },
   });
@@ -132,12 +136,12 @@ async function startCapture(
     "MediaStreamTrackProcessor",
     path === "track"
       ? class {
-        readable = new ReadableStream<VideoFrame>({
-          start(value) {
-            controller = value;
-          },
-        });
-      }
+          readable = new ReadableStream<VideoFrame>({
+            start(value) {
+              controller = value;
+            },
+          });
+        }
       : undefined,
   );
   vi.stubGlobal("requestAnimationFrame", (next: FrameRequestCallback) => {
@@ -154,9 +158,9 @@ async function startCapture(
     ...(initialHostMask === undefined
       ? {}
       : {
-        videoUploadEpoch: 0,
-        hostVideoCodecCapabilities: initialHostMask,
-      }),
+          videoUploadEpoch: 0,
+          hostVideoCodecCapabilities: initialHostMask,
+        }),
   };
   const options = {
     terminalDimensions: { cols: 80, rows: 24 },

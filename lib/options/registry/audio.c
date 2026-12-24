@@ -1,7 +1,7 @@
 /**
- * @file
- * @ingroup options
+ * @file audio.c
  * @brief Audio processing options
+ * @ingroup options
  *
  * Options for audio input/output devices, volume control, audio sources,
  * encoding, and mixing.
@@ -10,12 +10,6 @@
  * @date January 2026
  */
 
-/**
- * @weakgroup options
- * @{
- */
-
-#include <ascii-chat/options/help.inc>
 #include <options/registry/common.h>
 #include <options/registry/metadata.h>
 
@@ -34,14 +28,25 @@ static bool validate_audio_fft_size(const void *data) {
   return false;
 }
 
+static const bool default_audio_spectral = true;
+static const bool default_audio_spectral_mixer = false;
+static const bool default_audio_spectral_gate = true;
+static const bool default_audio_multiband = false;
+static const bool default_audio_adaptive_eq = false;
+static const int default_audio_fft_size = 1024;
+static const bool default_audio_pitch_correct = false;
+static const bool default_audio_spectral_agc = false;
+static const bool default_reduce_noise = true;
+static const bool default_test_audio = false;
 const registry_entry_t g_audio_entries[] = {
     {"test-audio",
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, test_audio),
-     OPT_FLAG_AUDIO_TEST_AUDIO_DEFAULT,
+     &default_test_audio,
      sizeof(bool),
-     OPTION_HELP_AUDIO_TEST_AUDIO,
+     "Send a gentle repeating test signal instead of microphone audio and "
+     "monitor it on speakers; enables audio.",
      "AUDIO",
      NULL,
      false,
@@ -57,9 +62,9 @@ const registry_entry_t g_audio_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, audio_spectral_agc),
-     OPT_FLAG_AUDIO_AUDIO_SPECTRAL_AGC_DEFAULT,
+     &default_audio_spectral_agc,
      sizeof(bool),
-     OPTION_HELP_AUDIO_AUDIO_SPECTRAL_AGC,
+     "Enable spectral RMS gain control with --spectral-audio.",
      "AUDIO",
      NULL,
      false,
@@ -75,9 +80,9 @@ const registry_entry_t g_audio_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, audio_pitch_correct),
-     OPT_FLAG_AUDIO_AUDIO_PITCH_CORRECT_DEFAULT,
+     &default_audio_pitch_correct,
      sizeof(bool),
-     OPTION_HELP_AUDIO_AUDIO_PITCH_CORRECT,
+     "Experimental monophonic semitone correction with --spectral-audio.",
      "AUDIO",
      NULL,
      false,
@@ -93,9 +98,11 @@ const registry_entry_t g_audio_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, audio_spectral),
-     OPT_FLAG_AUDIO_SPECTRAL_AUDIO_DEFAULT,
+     &default_audio_spectral,
      sizeof(bool),
-     OPTION_HELP_AUDIO_SPECTRAL_AUDIO,
+     "Process microphone audio with FFTW (default on; media/test audio bypass "
+     "it). Disable with "
+     "--spectral-audio=false.",
      "AUDIO",
      NULL,
      false,
@@ -111,9 +118,10 @@ const registry_entry_t g_audio_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, reduce_noise),
-     OPT_FLAG_AUDIO_REDUCE_NOISE_DEFAULT,
+     &default_reduce_noise,
      sizeof(bool),
-     OPTION_HELP_AUDIO_REDUCE_NOISE,
+     "Enable neural microphone noise reduction for client-like modes; disable "
+     "with --reduce-noise=false.",
      "AUDIO",
      NULL,
      false,
@@ -129,9 +137,10 @@ const registry_entry_t g_audio_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, audio_spectral_mixer),
-     OPT_FLAG_AUDIO_AUDIO_SPECTRAL_MIXER_DEFAULT,
+     &default_audio_spectral_mixer,
      sizeof(bool),
-     OPTION_HELP_AUDIO_AUDIO_SPECTRAL_MIXER,
+     "Opt in to FFTW processing of the entire server mix, including media and "
+     "test signals (default off).",
      "AUDIO",
      NULL,
      false,
@@ -147,9 +156,9 @@ const registry_entry_t g_audio_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, audio_spectral_gate),
-     OPT_FLAG_AUDIO_AUDIO_SPECTRAL_GATE_DEFAULT,
+     &default_audio_spectral_gate,
      sizeof(bool),
-     OPTION_HELP_AUDIO_AUDIO_SPECTRAL_GATE,
+     "Enable adaptive spectral noise reduction with --spectral-audio.",
      "AUDIO",
      NULL,
      false,
@@ -165,9 +174,9 @@ const registry_entry_t g_audio_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, audio_multiband),
-     OPT_FLAG_AUDIO_AUDIO_MULTIBAND_DEFAULT,
+     &default_audio_multiband,
      sizeof(bool),
-     OPTION_HELP_AUDIO_AUDIO_MULTIBAND,
+     "Enable four-band compression with --spectral-audio.",
      "AUDIO",
      NULL,
      false,
@@ -183,9 +192,9 @@ const registry_entry_t g_audio_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, audio_adaptive_eq),
-     OPT_FLAG_AUDIO_AUDIO_ADAPTIVE_EQ_DEFAULT,
+     &default_audio_adaptive_eq,
      sizeof(bool),
-     OPTION_HELP_AUDIO_AUDIO_ADAPTIVE_EQ,
+     "Enable bounded spectral EQ balancing with --spectral-audio.",
      "AUDIO",
      NULL,
      false,
@@ -201,9 +210,10 @@ const registry_entry_t g_audio_entries[] = {
      '\0',
      OPTION_TYPE_INT,
      offsetof(options_t, audio_fft_size),
-     OPT_FLAG_AUDIO_AUDIO_FFT_SIZE_DEFAULT,
+     &default_audio_fft_size,
      sizeof(int),
-     OPTION_HELP_AUDIO_AUDIO_FFT_SIZE,
+     "Spectral FFT size: 512, 1024, or 2048 (latency versus frequency "
+     "resolution).",
      "AUDIO",
      NULL,
      false,
@@ -220,9 +230,9 @@ const registry_entry_t g_audio_entries[] = {
      'A',
      OPTION_TYPE_BOOL,
      offsetof(options_t, audio_enabled),
-     OPT_FLAG_AUDIO_AUDIO_DEFAULT,
+     &default_audio_enabled_value,
      sizeof(bool),
-     OPTION_HELP_AUDIO_AUDIO,
+     "Enable audio streaming (press 'm' during rendering to toggle).",
      "AUDIO",
      NULL,
      false,
@@ -238,9 +248,9 @@ const registry_entry_t g_audio_entries[] = {
      '\0',
      OPTION_TYPE_INT,
      offsetof(options_t, microphone_channels),
-     OPT_FLAG_AUDIO_MICROPHONE_CHANNELS_DEFAULT,
+     &(const int){1},
      sizeof(int),
-     OPTION_HELP_AUDIO_MICROPHONE_CHANNELS,
+     "Microphone layout: 1 for centered speech, 2 for a stereo pair.",
      "AUDIO",
      NULL,
      false,
@@ -256,9 +266,9 @@ const registry_entry_t g_audio_entries[] = {
      '\0',
      OPTION_TYPE_INT,
      offsetof(options_t, microphone_channel),
-     OPT_FLAG_AUDIO_MICROPHONE_CHANNEL_DEFAULT,
+     &(const int){0},
      sizeof(int),
-     OPTION_HELP_AUDIO_MICROPHONE_CHANNEL,
+     "First zero-based microphone channel; -1 averages all inputs to mono.",
      "AUDIO",
      NULL,
      false,
@@ -274,9 +284,9 @@ const registry_entry_t g_audio_entries[] = {
      '\0',
      OPTION_TYPE_INT,
      offsetof(options_t, microphone_index),
-     OPT_FLAG_AUDIO_MICROPHONE_INDEX_DEFAULT,
+     &default_microphone_index_value,
      sizeof(int),
-     OPTION_HELP_AUDIO_MICROPHONE_INDEX,
+     "Microphone device index for audio input.",
      "AUDIO",
      NULL,
      false,
@@ -294,9 +304,9 @@ const registry_entry_t g_audio_entries[] = {
      '\0',
      OPTION_TYPE_INT,
      offsetof(options_t, speakers_index),
-     OPT_FLAG_AUDIO_SPEAKERS_INDEX_DEFAULT,
+     &default_speakers_index_value,
      sizeof(int),
-     OPTION_HELP_AUDIO_SPEAKERS_INDEX,
+     "Speakers device index to use for audio output.",
      "AUDIO",
      NULL,
      false,
@@ -314,9 +324,9 @@ const registry_entry_t g_audio_entries[] = {
      '\0',
      OPTION_TYPE_CALLBACK,
      offsetof(options_t, microphone_sensitivity),
-     OPT_FLAG_AUDIO_MICROPHONE_VOLUME_DEFAULT,
+     &default_microphone_sensitivity_value,
      sizeof(float),
-     OPTION_HELP_AUDIO_MICROPHONE_VOLUME,
+     "Microphone volume multiplier (0.0-1.0).",
      "AUDIO",
      NULL,
      false,
@@ -332,9 +342,9 @@ const registry_entry_t g_audio_entries[] = {
      '\0',
      OPTION_TYPE_CALLBACK,
      offsetof(options_t, microphone_sensitivity),
-     OPT_FLAG_AUDIO_IVOLUME_DEFAULT,
+     &default_microphone_sensitivity_value,
      sizeof(float),
-     OPTION_HELP_AUDIO_IVOLUME,
+     "Alias for --microphone-volume.",
      "AUDIO",
      NULL,
      false,
@@ -350,9 +360,10 @@ const registry_entry_t g_audio_entries[] = {
      '\0',
      OPTION_TYPE_CALLBACK,
      offsetof(options_t, speakers_volume),
-     OPT_FLAG_AUDIO_SPEAKERS_VOLUME_DEFAULT,
+     &default_speakers_volume_value,
      sizeof(float),
-     OPTION_HELP_AUDIO_SPEAKERS_VOLUME,
+     "Speakers volume multiplier (0.0-1.0; press =/- during rendering to "
+     "adjust).",
      "AUDIO",
      NULL,
      false,
@@ -368,9 +379,9 @@ const registry_entry_t g_audio_entries[] = {
      '\0',
      OPTION_TYPE_CALLBACK,
      offsetof(options_t, speakers_volume),
-     OPT_FLAG_AUDIO_VOLUME_DEFAULT,
+     &default_speakers_volume_value,
      sizeof(float),
-     OPTION_HELP_AUDIO_VOLUME,
+     "Alias for --speakers-volume.",
      "AUDIO",
      NULL,
      false,
@@ -386,9 +397,10 @@ const registry_entry_t g_audio_entries[] = {
      '\0',
      OPTION_TYPE_CALLBACK,
      offsetof(options_t, audio_source),
-     OPT_FLAG_AUDIO_AUDIO_SOURCE_DEFAULT,
+     &default_audio_source_value,
      sizeof(audio_source_t),
-     OPTION_HELP_AUDIO_AUDIO_SOURCE,
+     "Select audio shown by --waveform/--fft: all (default), call, mic, or "
+     "media.",
      "AUDIO",
      NULL,
      false,
@@ -407,9 +419,10 @@ const registry_entry_t g_audio_entries[] = {
      '\0',
      OPTION_TYPE_CALLBACK,
      offsetof(options_t, audio_capture_source),
-     OPT_FLAG_AUDIO_AUDIO_CAPTURE_SOURCE_DEFAULT,
+     &default_audio_capture_source_value,
      sizeof(audio_capture_source_t),
-     OPTION_HELP_AUDIO_AUDIO_CAPTURE_SOURCE,
+     "Select local audio capture and media playback: auto, mic, media, both, "
+     "or remote.",
      "AUDIO",
      NULL,
      false,
@@ -429,9 +442,9 @@ const registry_entry_t g_audio_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, audio_analysis_enabled),
-     OPT_FLAG_AUDIO_AUDIO_ANALYSIS_DEFAULT,
+     &default_audio_analysis_value,
      sizeof(bool),
-     OPTION_HELP_AUDIO_AUDIO_ANALYSIS,
+     "Enable audio analysis (debug).",
      "AUDIO",
      NULL,
      false,
@@ -448,9 +461,9 @@ const registry_entry_t g_audio_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, audio_no_playback),
-     OPT_FLAG_AUDIO_NO_AUDIO_PLAYBACK_DEFAULT,
+     &default_no_audio_playback_value,
      sizeof(bool),
-     OPTION_HELP_AUDIO_NO_AUDIO_PLAYBACK,
+     "Disable speakers output.",
      "AUDIO",
      NULL,
      false,
@@ -466,9 +479,9 @@ const registry_entry_t g_audio_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, encode_audio),
-     OPT_FLAG_AUDIO_ENCODE_AUDIO_DEFAULT,
+     &default_encode_audio_value,
      sizeof(bool),
-     OPTION_HELP_AUDIO_ENCODE_AUDIO,
+     "Enable Opus audio encoding.",
      "AUDIO",
      NULL,
      false,
@@ -484,9 +497,9 @@ const registry_entry_t g_audio_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, encode_audio),
-     OPT_FLAG_AUDIO_NO_ENCODE_AUDIO_DEFAULT,
+     &default_no_encode_audio_value,
      sizeof(bool),
-     OPTION_HELP_AUDIO_NO_ENCODE_AUDIO,
+     "Disable Opus audio encoding.",
      "AUDIO",
      NULL,
      false,
@@ -502,9 +515,10 @@ const registry_entry_t g_audio_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, no_audio_mixer),
-     OPT_FLAG_AUDIO_NO_AUDIO_MIXER_DEFAULT,
+     &default_no_audio_mixer_value,
      sizeof(bool),
-     OPTION_HELP_AUDIO_NO_AUDIO_MIXER,
+     "Use simple audio mixing without ducking or compression (debug mode "
+     "only).",
      "AUDIO",
      NULL,
      false,
@@ -520,9 +534,9 @@ const registry_entry_t g_audio_entries[] = {
      '\0',
      OPTION_TYPE_ACTION,
      0,
-     OPT_FLAG_AUDIO_LIST_MICROPHONES_DEFAULT,
+     NULL,
      0,
-     OPTION_HELP_AUDIO_LIST_MICROPHONES,
+     "List available audio input devices by index and exit.",
      "AUDIO",
      NULL,
      false,
@@ -538,9 +552,9 @@ const registry_entry_t g_audio_entries[] = {
      '\0',
      OPTION_TYPE_ACTION,
      0,
-     OPT_FLAG_AUDIO_LIST_SPEAKERS_DEFAULT,
+     NULL,
      0,
-     OPTION_HELP_AUDIO_LIST_SPEAKERS,
+     "List available audio output devices by index and exit.",
      "AUDIO",
      NULL,
      false,
@@ -554,5 +568,3 @@ const registry_entry_t g_audio_entries[] = {
      NULL},
 
     REGISTRY_TERMINATOR()};
-
-/** @} */

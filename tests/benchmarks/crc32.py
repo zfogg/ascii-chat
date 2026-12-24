@@ -67,11 +67,11 @@ with standalone_output_directory("crc32") as out:
         command = [
             args.cc,
             "-std=c17",
-            *(["-O3", "-g0", "-DNDEBUG"] if args.bench else ["-O2"]),
+            "-O2",
             "-Wall",
             "-Wextra",
             "-Werror",
-            *([] if args.bench else coverage_flags()),
+            *coverage_flags(),
             *baseline,
             *defines,
             "-I",

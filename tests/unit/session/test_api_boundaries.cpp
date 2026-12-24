@@ -35,15 +35,7 @@ static void teardown(void) {
     REQUIRE(((call)) == (ERROR_INVALID_PARAM));                                \
     CLEAR_ERRNO_ALL();                                                         \
   } while (0)
-namespace {
-struct RestoredFixture_session_test_api_boundaries_cpp {
-  RestoredFixture_session_test_api_boundaries_cpp() { setup(); }
-  ~RestoredFixture_session_test_api_boundaries_cpp() { teardown(); }
-};
-} // namespace
-
-TEST_CASE_METHOD(
-    RestoredFixture_session_test_api_boundaries_cpp,
+TEST_CASE(
     "session_api_boundaries/"
     "capture_null_queries_and_rejected_transmission_do_not_take_ownership",
     "[session_api_boundaries] [unit]") {
@@ -86,12 +78,10 @@ TEST_CASE_METHOD(
   image_destroy(image);
   CLEAR_ERRNO_ALL();
 }
-TEST_CASE_METHOD(
-    RestoredFixture_session_test_api_boundaries_cpp,
-    "session_api_boundaries/"
-    "missing_display_is_rejected_and_empty_ascii_does_not_publish_a_"
-    "first_frame",
-    "[session_api_boundaries] [unit]") {
+TEST_CASE("session_api_boundaries/"
+          "missing_display_is_rejected_and_empty_ascii_does_not_publish_a_"
+          "first_frame",
+          "[session_api_boundaries] [unit]") {
   REQUIRE((session_display_get_caps(NULL)) == nullptr);
   REQUIRE((session_display_get_palette_chars(NULL)) == nullptr);
   REQUIRE((session_display_get_luminance_palette(NULL)) == nullptr);
@@ -138,11 +128,9 @@ TEST_CASE_METHOD(
   session_display_reset(display);
   session_display_destroy(display);
 }
-TEST_CASE_METHOD(
-    RestoredFixture_session_test_api_boundaries_cpp,
-    "session_api_boundaries/"
-    "host_invalid_mutations_preserve_the_registered_memory_participant",
-    "[session_api_boundaries] [unit]") {
+TEST_CASE("session_api_boundaries/"
+          "host_invalid_mutations_preserve_the_registered_memory_participant",
+          "[session_api_boundaries] [unit]") {
   REQUIRE((session_host_create(NULL)) == nullptr);
   CLEAR_ERRNO_ALL();
   INVALID(session_host_start(NULL));
@@ -193,8 +181,7 @@ TEST_CASE_METHOD(
   CLEAR_ERRNO_ALL();
   REQUIRE((session_host_destroy(host)) == (ASCIICHAT_OK));
 }
-TEST_CASE_METHOD(
-    RestoredFixture_session_test_api_boundaries_cpp,
+TEST_CASE(
     "session_api_boundaries/"
     "audio_invalid_sources_and_buffers_do_not_change_a_valid_host_context",
     "[session_api_boundaries] [unit]") {
@@ -225,11 +212,10 @@ TEST_CASE_METHOD(
           0);
   session_audio_destroy(audio);
 }
-TEST_CASE_METHOD(RestoredFixture_session_test_api_boundaries_cpp,
-                 "session_api_boundaries/"
-                 "disconnected_participants_reject_media_and_settings_without_"
-                 "consuming_connection_outputs",
-                 "[session_api_boundaries] [unit]") {
+TEST_CASE("session_api_boundaries/"
+          "disconnected_participants_reject_media_and_settings_without_"
+          "consuming_connection_outputs",
+          "[session_api_boundaries] [unit]") {
   INVALID(session_participant_connect(NULL));
   INVALID(session_participant_start_video(NULL));
   INVALID(session_participant_start_audio(NULL));

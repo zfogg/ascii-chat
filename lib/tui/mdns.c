@@ -10,24 +10,18 @@
 #include <ascii-chat/ui/text.h>
 #include <ascii-chat/ui/viewport.h>
 /**
- * @file
- * @ingroup tui
+ * @file tui/mdns.c
  * @brief mDNS service discovery UI wrapper for interactive server selection
  *
  * Pure TUI wrapper that calls discovery_mdns_query() from discovery.c.
  * Provides interactive terminal UI for server selection and address resolution.
  */
 
-/**
- * @weakgroup tui
- * @{
- */
-
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/shutdown.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/network/mdns/discovery.h>
-#include <ascii-chat/session/log_buffer.h>
+#include <ascii-chat/session/session_log_buffer.h>
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/input.h>
 #include <ascii-chat/tui/invitation.h>
@@ -498,5 +492,3 @@ const char *ui_mdns_get_best_address(const ui_mdns_server_t *server) {
 
   return server->address; // Fallback to address field
 }
-
-/** @} */

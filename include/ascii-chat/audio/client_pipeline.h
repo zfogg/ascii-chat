@@ -1,12 +1,7 @@
 /**
- * @weakgroup audio
- * @{
- */
-
-/**
- * @file
- * @ingroup audio
+ * @file client_pipeline.h
  * @brief Unified client-side audio processing pipeline
+ * @ingroup audio
  *
  * This header provides a complete audio processing pipeline for ascii-chat
  * clients, integrating WebRTC AEC3 (production-grade echo cancellation),
@@ -48,7 +43,6 @@
 
 #pragma once
 
-#include <ascii-chat/api.h>
 #include <ascii-chat/audio/limits.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -182,12 +176,11 @@ typedef struct {
  * @brief Get default configuration
  * @return Configuration with sensible defaults for voice chat
  */
-ASCIICHAT_API client_audio_pipeline_config_t
-client_audio_pipeline_default_config(void);
+client_audio_pipeline_config_t client_audio_pipeline_default_config(void);
 
 /** Select the codec profile using current capture options and actual media
  * audio availability. */
-ASCIICHAT_API client_audio_pipeline_config_t
+client_audio_pipeline_config_t
 client_audio_pipeline_config_for_source(bool has_media_audio);
 
 /**
@@ -271,7 +264,7 @@ typedef struct {
  * Allocates and initializes all audio processing components.
  * Must be destroyed with client_audio_pipeline_destroy().
  */
-ASCIICHAT_API client_audio_pipeline_t *
+client_audio_pipeline_t *
 client_audio_pipeline_create(const client_audio_pipeline_config_t *config);
 
 /**
@@ -281,8 +274,7 @@ client_audio_pipeline_create(const client_audio_pipeline_config_t *config);
  * Frees all resources including SpeexDSP states, Opus codec,
  * and all work buffers.
  */
-ASCIICHAT_API void
-client_audio_pipeline_destroy(client_audio_pipeline_t *pipeline);
+void client_audio_pipeline_destroy(client_audio_pipeline_t *pipeline);
 
 /** @} */
 
@@ -298,9 +290,8 @@ client_audio_pipeline_destroy(client_audio_pipeline_t *pipeline);
  *
  * Thread-safe. Changes take effect on next capture/playback call.
  */
-ASCIICHAT_API void
-client_audio_pipeline_set_flags(client_audio_pipeline_t *pipeline,
-                                client_audio_pipeline_flags_t flags);
+void client_audio_pipeline_set_flags(client_audio_pipeline_t *pipeline,
+                                     client_audio_pipeline_flags_t flags);
 
 /**
  * @brief Get current component enable flags
@@ -337,10 +328,9 @@ client_audio_pipeline_get_flags(client_audio_pipeline_t *pipeline);
  * 8. Compressor
  * 9. Opus encode
  */
-ASCIICHAT_API int
-client_audio_pipeline_capture(client_audio_pipeline_t *pipeline,
-                              const float *input, int num_samples,
-                              uint8_t *opus_out, int opus_out_size);
+int client_audio_pipeline_capture(client_audio_pipeline_t *pipeline,
+                                  const float *input, int num_samples,
+                                  uint8_t *opus_out, int opus_out_size);
 
 /** @} */
 
@@ -367,10 +357,9 @@ client_audio_pipeline_capture(client_audio_pipeline_t *pipeline,
  * Note: Output should be fed to speakers AND to echo reference
  * via client_audio_pipeline_feed_echo_ref().
  */
-ASCIICHAT_API int
-client_audio_pipeline_playback(client_audio_pipeline_t *pipeline,
-                               const uint8_t *opus_in, int opus_len,
-                               float *output, int max_samples);
+int client_audio_pipeline_playback(client_audio_pipeline_t *pipeline,
+                                   const uint8_t *opus_in, int opus_len,
+                                   float *output, int max_samples);
 
 /**
  * @brief Get audio frame from jitter buffer for playback callback
@@ -412,10 +401,12 @@ int client_audio_pipeline_get_playback_frame(client_audio_pipeline_t *pipeline,
  *
  * REAL-TIME SAFE: No mutexes, no allocations, no blocking.
  */
-ASCIICHAT_API void client_audio_pipeline_process_duplex(
-    client_audio_pipeline_t *pipeline, const float *render_samples,
-    int render_count, const float *capture_samples, int capture_count,
-    float *processed_output);
+void client_audio_pipeline_process_duplex(client_audio_pipeline_t *pipeline,
+                                          const float *render_samples,
+                                          int render_count,
+                                          const float *capture_samples,
+                                          int capture_count,
+                                          float *processed_output);
 
 /** @} */
 
@@ -452,5 +443,3 @@ void client_audio_pipeline_reset(client_audio_pipeline_t *pipeline);
 #ifdef __cplusplus
 }
 #endif
-
-/** @} */

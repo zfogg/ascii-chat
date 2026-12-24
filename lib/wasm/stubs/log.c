@@ -1,12 +1,7 @@
 /**
- * @file
- * @ingroup wasm_platform
+ * @file lib/wasm/stubs/log.c
  * @brief Logging utility stubs for WASM
- */
-
-/**
- * @weakgroup wasm_platform
- * @{
+ * @ingroup platform
  */
 
 #include <ascii-chat/asciichat_errno.h>
@@ -81,5 +76,3 @@ int terminal_choose_log_fd(log_level_t level) {
 void log_mmap_destroy(void) {
   // No-op - mmap logging not used in WASM
 }
-
-/** @} */

@@ -1,13 +1,7 @@
-/**
- * @weakgroup acds_server
- * @{
- */
-
 #pragma once
 
 /**
- * @file
- * @ingroup acds_server
+ * @file acds/main.h
  * @brief 🔍 ascii-chat Discovery Service (acds) main entry point
  *
  * The discovery service provides session management and WebRTC signaling
@@ -96,8 +90,6 @@ typedef struct {
                                                               ///< address
                                                               ///< (empty = all
                                                               ///< interfaces)
-  const char *database_password; ///< Borrowed only during initialization.
-  size_t database_password_size;
   char database_path
       [DISCOVERY_SERVICE_MAIN_DATABASE_PATH_BUFFER_SIZE];     ///< SQLite
                                                               ///< database
@@ -148,5 +140,3 @@ typedef struct {
  * @return Exit code (0 = success, non-zero = error)
  */
 int acds_main(void);
-
-/** @} */

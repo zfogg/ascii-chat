@@ -1,7 +1,6 @@
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/crypto/session.h>
 #include <ascii-chat/network/acip/security.h>
-#include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/crc32.h>
 #include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/options/rcu.h>
@@ -56,11 +55,6 @@ static void teardown(void) {
   CLEAR_ERRNO_ALL();
   log_destroy();
 }
-struct SecureSocketFixture {
-  SecureSocketFixture() { setup(); }
-  ~SecureSocketFixture() { teardown(); }
-};
-
 static size_t read_secure(packet_type_t expected, bool encrypted, void *output,
                           size_t capacity) {
   packet_envelope_t envelope;
@@ -82,8 +76,7 @@ static size_t read_secure(packet_type_t expected, bool encrypted, void *output,
   return length;
 }
 
-TEST_CASE_METHOD(
-    SecureSocketFixture,
+TEST_CASE(
     "secure_socket_contract/"
     "encrypted_sender_protects_an_entire_network_order_header_and_payload",
     "[secure_socket_contract] [unit]") {
@@ -126,22 +119,18 @@ TEST_CASE_METHOD(
   }
 }
 
-TEST_CASE_METHOD(
-    SecureSocketFixture,
-    "secure_socket_contract/"
-    "handshake_and_explicit_plaintext_bypass_encryption_but_ready_data_"
-    "roundtrips",
-    "[secure_socket_contract] [unit]") {
+TEST_CASE("secure_socket_contract/"
+          "handshake_and_explicit_plaintext_bypass_encryption_but_ready_data_"
+          "roundtrips",
+          "[secure_socket_contract] [unit]") {
   const uint8_t payload[] = {0, 0xff, 'x'};
   uint8_t output[8];
-  sender.handshake_complete = receiver.handshake_complete = false;
   REQUIRE((send_packet_secure(sender_fd, PACKET_TYPE_CRYPTO_CLIENT_HELLO,
                               payload, sizeof(payload), &sender)) ==
           (ASCIICHAT_OK));
   REQUIRE((read_secure(PACKET_TYPE_CRYPTO_CLIENT_HELLO, true, output,
                        sizeof(output))) == (sizeof(payload)));
   REQUIRE(std::memcmp((output), (payload), (sizeof(payload))) == 0);
-  sender.handshake_complete = receiver.handshake_complete = true;
   sender.encrypt_data = false;
   REQUIRE((send_packet_secure(sender_fd, PACKET_TYPE_PING, payload,
                               sizeof(payload), &sender)) == (ASCIICHAT_OK));
@@ -167,13 +156,11 @@ TEST_CASE_METHOD(
           (ERROR_NETWORK_SIZE));
 }
 
-TEST_CASE_METHOD(
-    SecureSocketFixture,
-    "secure_socket_contract/"
-    "authenticated_malformed_inner_packets_are_rejected_and_the_next_"
-    "valid_packet_survives",
-    "[secure_socket_contract] [unit]") {
-  for (unsigned scenario = 0; scenario < 7; ++scenario) {
+TEST_CASE("secure_socket_contract/"
+          "authenticated_malformed_inner_packets_are_rejected_and_the_next_"
+          "valid_packet_survives",
+          "[secure_socket_contract] [unit]") {
+  for (unsigned scenario = 0; scenario < 6; ++scenario) {
     uint8_t plaintext[sizeof(packet_header_t) + 4], ciphertext[256];
     const uint8_t payload[] = {'d', 'a', 't', 'a'};
     packet_header_t header = {
@@ -197,16 +184,12 @@ TEST_CASE_METHOD(
     crypto_session_unlock(session);
     if (scenario == 4)
       ciphertext[length - 1] ^= 1;
-    // A record with a rewritten type must not enter plaintext dispatch after
-    // the handshake, even if framing and the plaintext checksum are valid.
-    const auto outer_type = scenario == 5 ? PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT
-                                          : PACKET_TYPE_ENCRYPTED;
-    REQUIRE(packet_send(sender_fd, outer_type, ciphertext, length) ==
-            ASCIICHAT_OK);
+    REQUIRE((packet_send(sender_fd, PACKET_TYPE_ENCRYPTED, ciphertext,
+                         length)) == (ASCIICHAT_OK));
     packet_envelope_t envelope;
     packet_recv_result_t result = receive_packet_secure_with_timeout(
         receiver_fd, &receiver, true, &envelope, 1000000000ULL);
-    if (scenario < 6) {
+    if (scenario < 5) {
       REQUIRE((result) == (PACKET_RECV_ERROR));
       REQUIRE((envelope.allocated_buffer) == nullptr);
       CLEAR_ERRNO_ALL();
@@ -219,8 +202,7 @@ TEST_CASE_METHOD(
   }
 }
 
-TEST_CASE_METHOD(
-    SecureSocketFixture,
+TEST_CASE(
     "secure_socket_contract/"
     "remote_log_sender_preserves_fields_and_marks_only_truncated_messages",
     "[secure_socket_contract] [unit]") {
@@ -271,8 +253,7 @@ TEST_CASE_METHOD(
           (ERROR_INVALID_PARAM));
 }
 
-TEST_CASE_METHOD(
-    SecureSocketFixture,
+TEST_CASE(
     "secure_socket_contract/"
     "opus_batch_and_rgb_image_senders_use_network_order_with_exact_payloads",
     "[secure_socket_contract] [unit]") {
@@ -332,28 +313,4 @@ TEST_CASE_METHOD(
                                     NULL)) == (ERROR_INVALID_PARAM));
   REQUIRE((av_send_audio_opus_batch(sender_fd, opus, 6, sizes, 48000, 20, 1001,
                                     NULL)) == (ERROR_INVALID_PARAM));
-}
-
-namespace {
-struct RestoredFixture_network_secure_socket_contract_test_cpp {
-  RestoredFixture_network_secure_socket_contract_test_cpp() { setup(); }
-  ~RestoredFixture_network_secure_socket_contract_test_cpp() { teardown(); }
-};
-} // namespace
-
-TEST_CASE_METHOD(
-    RestoredFixture_network_secure_socket_contract_test_cpp,
-    "opus_packet_sizes/rejects_lengths_that_cannot_fit_on_the_wire",
-    "[opus_packet_sizes] [unit]") {
-  const uint8_t sample = 1;
-  const uint16_t frame_size = 1;
-  acip_transport_t transport = {};
-  CHECK(av_send_audio_opus_batch(INVALID_SOCKET_VALUE, &sample, SIZE_MAX,
-                                 &frame_size, 48000, 20, 1,
-                                 NULL) == ERROR_NETWORK_SIZE);
-  CHECK(acip_send_audio_opus(&transport, &sample, (size_t)UINT16_MAX + 1) ==
-        ERROR_NETWORK_SIZE);
-  CHECK(acip_send_audio_opus_batch(&transport, &sample, MAX_PACKET_SIZE,
-                                   &frame_size, 1, 48000,
-                                   20) == ERROR_NETWORK_SIZE);
 }

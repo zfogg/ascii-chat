@@ -1,12 +1,6 @@
 /**
- * @file
- * @ingroup network
+ * @file network/update_checker.c
  * @brief Update checker implementation with GitHub API and cache management
- */
-
-/**
- * @weakgroup network
- * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -22,11 +16,9 @@
 #include <ascii-chat/network/http/client/client.h>
 #include <ascii-chat/network/platform.h>
 #include <ascii-chat/network/update_checker.h>
-#include <ascii-chat/options/service.h>
 #include <ascii-chat/util/path.h>
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/version.h>
-#include <libplatform/atomic.h>
 #include <libplatform/filesystem.h>
 #include <libplatform/socket.h>
 #include <libplatform/system.h>
@@ -35,6 +27,7 @@
 #include <yyjson.h>
 
 #include <errno.h>
+#include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -302,11 +295,8 @@ static bool parse_github_release_json(const char *json, char *tag_name,
   }
 
   yyjson_val *root = yyjson_doc_get_root(doc);
-  yyjson_obj_iter iter;
-  bool valid = yyjson_obj_iter_init(root, &iter);
-  yyjson_obj_iter url_iter = iter;
-  yyjson_val *tag = valid ? yyjson_obj_iter_get(&iter, "tag_name") : NULL;
-  yyjson_val *url = valid ? yyjson_obj_iter_get(&url_iter, "html_url") : NULL;
+  yyjson_val *tag = yyjson_obj_get(root, "tag_name");
+  yyjson_val *url = yyjson_obj_get(root, "html_url");
 
   bool ok = false;
   if (yyjson_is_str(tag) && yyjson_is_str(url)) {
@@ -525,20 +515,16 @@ install_method_t update_check_detect_install_method(void) {
 }
 
 const char *update_check_get_aur_helper(void) {
-  static atomic_t cached_helper;
-  int helper = atomic_load_int(&cached_helper);
-  if (helper == 0) {
+  static _Atomic int cached_helper = -1;
+  int helper = atomic_load(&cached_helper);
+  if (helper == -1) {
     const char *paru[] = {"paru", "--version", NULL};
     const char *yay[] = {"yay", "--version", NULL};
-    char output[NETWORK_UPDATE_CHECKER_LINE_SHORT_BUFFER_SIZE];
-    helper = platform_execute_subprocess("paru", paru, output, sizeof(output),
-                                         NULL, NULL) == 0
-                 ? 1
-             : platform_execute_subprocess("yay", yay, output, sizeof(output),
-                                           NULL, NULL) == 0
-                 ? 2
-                 : -1;
-    atomic_store_int(&cached_helper, helper);
+    helper =
+        platform_execute_subprocess("paru", paru, NULL, 0, NULL, NULL) == 0 ? 1
+        : platform_execute_subprocess("yay", yay, NULL, 0, NULL, NULL) == 0 ? 2
+                                                                            : 0;
+    atomic_store(&cached_helper, helper);
   }
   return helper == 1 ? "paru" : helper == 2 ? "yay" : NULL;
 }
@@ -562,10 +548,10 @@ void update_check_get_upgrade_suggestion(install_method_t method,
   case INSTALL_METHOD_INSTALLER:
 #ifdef _WIN32
     snprintf(buffer, buffer_size,
-             "irm " ASCIICHAT_PROJECT_HOMEPAGE "/install.ps1 | iex");
+             "irm https://ascii-chat.com/install.ps1 | iex");
 #else
     snprintf(buffer, buffer_size,
-             "curl -fsSL " ASCIICHAT_PROJECT_HOMEPAGE "/install.sh | bash");
+             "curl -fsSL https://ascii-chat.com/install.sh | bash");
 #endif
     break;
 
@@ -638,5 +624,3 @@ asciichat_error_t update_check_startup(update_check_result_t *result) {
 
   return ASCIICHAT_OK;
 }
-
-/** @} */

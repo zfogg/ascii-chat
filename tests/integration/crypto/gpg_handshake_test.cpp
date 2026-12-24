@@ -10,7 +10,7 @@
 #include <errno.h>
 #include <libplatform/socket.h>
 #include <libplatform/system.h>
-#include <libplatform/thread.h>
+#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -157,14 +157,14 @@ static int server_protocol_negotiation(socket_t server_fd,
   server_caps.supported_kex_algorithms = htons(KEX_ALGO_X25519);
   server_caps.supported_auth_algorithms = htons(AUTH_ALGO_ED25519);
   server_caps.supported_cipher_algorithms =
-      htons(CIPHER_ALGO_XCHACHA20_POLY1305);
+      htons(CIPHER_ALGO_XSALSA20_POLY1305);
   if (send_crypto_capabilities_packet(server_fd, &server_caps) != 0)
     return -1;
 
   crypto_parameters_packet_t server_params = {0};
   server_params.selected_kex = KEX_ALGO_X25519;
   server_params.selected_auth = AUTH_ALGO_ED25519;
-  server_params.selected_cipher = CIPHER_ALGO_XCHACHA20_POLY1305;
+  server_params.selected_cipher = CIPHER_ALGO_XSALSA20_POLY1305;
   server_params.verification_enabled = 1;
   server_params.kex_public_key_size = CRYPTO_PUBLIC_KEY_SIZE;
   server_params.auth_public_key_size = ED25519_PUBLIC_KEY_SIZE;
@@ -204,7 +204,7 @@ static int client_protocol_negotiation(socket_t client_fd,
   client_caps.supported_auth_algorithms =
       htons(AUTH_ALGO_ED25519 | AUTH_ALGO_NONE);
   client_caps.supported_cipher_algorithms =
-      htons(CIPHER_ALGO_XCHACHA20_POLY1305);
+      htons(CIPHER_ALGO_XSALSA20_POLY1305);
   if (send_crypto_capabilities_packet(client_fd, &client_caps) != 0)
     return -1;
 
@@ -335,9 +335,8 @@ TEST_CASE("gpg_handshake/complete_gpg_handshake_with_authentication",
       .ctx = &client_ctx,
       .result = -1,
   };
-  platform_thread_t client_thread;
-  REQUIRE(platform_thread_create(&client_thread, "handshake-client",
-                                 client_handshake_thread, &client_args) == 0);
+  pthread_t client_thread;
+  pthread_create(&client_thread, NULL, client_handshake_thread, &client_args);
 
   // Server: protocol negotiation
   REQUIRE((server_protocol_negotiation(g_network.server_fd, &server_ctx)) ==
@@ -368,7 +367,7 @@ TEST_CASE("gpg_handshake/complete_gpg_handshake_with_authentication",
     buffer_release(payload);
   }
 
-  thread_join(&client_thread, NULL);
+  pthread_join(client_thread, NULL);
   REQUIRE((client_args.result) == (0));
   REQUIRE((server_ctx.state) == (CRYPTO_HANDSHAKE_READY));
   REQUIRE((client_ctx.state) == (CRYPTO_HANDSHAKE_READY));

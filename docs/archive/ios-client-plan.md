@@ -2,19 +2,13 @@
 
 # ascii-chat iOS Client - Implementation Plan (WIP)
 
-> **Status**: Simulator app, shared render bridge, mode selector, live native settings, camera/audio routing, bundled CA roots, TLS/QUIC dependency wiring, native mirror/client/discovery dispatch, session-string sharing, FPS-aware display scheduling, and architecture-validated device/XCFramework packaging are implemented; physical-device camera/audio validation and live ACDS sessions remain open
-> **Last Updated**: 2026-11-10
+> **Status**: Draft / Research Phase
+> **Last Updated**: 2026-03-06
 > **Goal**: Native iOS app in Swift that uses libasciichat (compiled for iOS) to support server, client, mirror, and discovery modes.
 
 ---
 
 ## Overview
-
-The implementation uses the unified `src/ios/AsciiChatApp.swift` SwiftUI host and
-`src/ios/main.c` dispatcher described below. The earlier proposed split into
-`AsciiChatEngine.swift`, `FrameBufferView.swift`, `ModeView.swift`, and separate
-mode views is intentionally superseded by that shared host so the C mode entry
-points, options API, render bridge, and native controls remain in one lifecycle.
 
 The iOS client runs the **actual C main functions** (`client_main`, `mirror_main`, `server_main`,
 `discovery_main`) natively on iOS. All terminal output is captured into a buffer, rendered through
@@ -114,57 +108,11 @@ RGB24 pixel buffer, and a registered Swift callback receives it every frame.
 
 ## Workstreams
 
-### Current milestone checklist
-
-- [x] Build and link the SwiftUI simulator application against the shared C library.
-- [x] Route ANSI output through the shared libvterm + FreeType renderer into SwiftUI.
-- [x] Expose mirror, client, and discovery entry points through the native mode selector.
-- [x] Request camera authorization through AVFoundation and keep capture in `video/webcam/ios/`.
-- [x] Start with a mode selector and disable native modes until their lifecycle is ready.
-- [x] Declare camera and microphone privacy usage in the app bundle.
-- [x] Provide a repeatable x86_64/arm64 simulator build helper.
-- [x] Defer media preview until the user starts a mode.
-- [x] Surface camera and microphone authorization state at startup.
-- [x] Keep the display awake while a native session is running.
-- [x] Add a device-build helper for the arm64 archive path.
-- [x] Feed shared webcam frames into the SwiftUI preview.
-- [x] Start camera capture after asynchronous permission approval.
-- [x] Configure iOS audio for video-chat routing and speaker output.
-- [x] Re-enumerate audio routes on AVAudioSession changes and refresh Swift device controls on the main thread.
-- [x] Make unavailable modes non-selectable, not merely non-startable.
-- [x] Add VoiceOver labels and hints to startup controls.
-- [x] Reset the shared render bridge before starting a new native session.
-- [x] Cover the startup/media bridge contracts with a manual smoke test.
-- [x] Reuse SwiftUI camera and render buffers between frame polls.
-- [x] Expose camera and microphone startup failures in the prototype UI.
-- [x] Expose native session running/result state to SwiftUI.
-- [x] Skip unchanged terminal frames using a published render sequence.
-- [x] Reject unavailable modes in the C entry point as well as the UI.
-- [x] Permit clean restart after a native session ends.
-- [x] Tear down camera capture state when the preview disappears.
-- [x] Validate simulator architecture and device SDK inputs in build helpers.
-- [x] Expose canonical native mode names from the C entry-point API.
-- [x] Keep native mode execution alive after startup and report C lifecycle errors to SwiftUI.
-- [x] Surface shared C error context for failed native sessions instead of exposing only numeric result codes.
-- [x] Apply the shared platform font resolver to the iOS render bridge so `render_font` (including bundled fonts) is honored.
-- [x] Reconfigure the active shared render surface when persisted font or cell dimensions change in Settings.
-- [x] Replace the PortAudio compatibility surface with an AVAudioEngine-backed stream.
-- [x] Recover AVAudioEngine streams after iOS audio interruptions.
-- [x] Handle foreground/background transitions for active native sessions.
-- [x] Produce and validate an arm64 device archive and XCFramework.
-- [x] Validate device/simulator archive architectures before XCFramework packaging.
-- [x] Connect the simulator client to a locally running native server and verify live shared ASCII frames.
-- [x] Expose the simulator client smoke test as a CMake target with a native server fixture.
-
 ### 1. Compile libasciichat for iOS
 
 **Goal**: Produce `libasciichat.a` (static library) for arm64 iOS and arm64 iOS Simulator.
 
 #### 1a. iOS CMake toolchain file
-
-The repository's existing iOS platform/toolchain configuration is used by the
-simulator build. Keep the platform selection in CMake rather than introducing
-an app-only build path.
 
 Create `cmake/toolchains/iOS.cmake`:
 
@@ -198,24 +146,24 @@ option(BUILD_IOS "Build for iOS device (arm64)" OFF)
 option(BUILD_IOS_SIM "Build for iOS Simulator (arm64)" OFF)
 
 if(BUILD_IOS OR BUILD_IOS_SIM)
-    set(PLATFORM_IOS TRUE)
-    set(PLATFORM_POSIX TRUE)
-    set(PLATFORM_DARWIN TRUE)
-    set(CMAKE_CROSSCOMPILING TRUE)
-    set(CMAKE_SYSTEM_NAME iOS)
-    set(CMAKE_OSX_DEPLOYMENT_TARGET "16.0")
-    set(CMAKE_OSX_ARCHITECTURES "arm64")
-    set(CMAKE_XCODE_ATTRIBUTE_ENABLE_BITCODE NO)
-    set(BUILD_SHARED_LIBS OFF)
-    set(BUILD_TESTING OFF)
-    set(BUILD_EXECUTABLES OFF)
+  set(PLATFORM_IOS TRUE)
+  set(PLATFORM_POSIX TRUE)
+  set(PLATFORM_DARWIN TRUE)
+  set(CMAKE_CROSSCOMPILING TRUE)
+  set(CMAKE_SYSTEM_NAME iOS)
+  set(CMAKE_OSX_DEPLOYMENT_TARGET "16.0")
+  set(CMAKE_OSX_ARCHITECTURES "arm64")
+  set(CMAKE_XCODE_ATTRIBUTE_ENABLE_BITCODE NO)
+  set(BUILD_SHARED_LIBS OFF)
+  set(BUILD_TESTING OFF)
+  set(BUILD_EXECUTABLES OFF)
 
-    if(BUILD_IOS_SIM)
-        set(CMAKE_OSX_SYSROOT "iphonesimulator")
-        message(STATUS "Platform: iOS Simulator (arm64)")
-    else()
-        message(STATUS "Platform: iOS Device (arm64)")
-    endif()
+  if(BUILD_IOS_SIM)
+    set(CMAKE_OSX_SYSROOT "iphonesimulator")
+    message(STATUS "Platform: iOS Simulator (arm64)")
+  else()
+    message(STATUS "Platform: iOS Device (arm64)")
+  endif()
 endif()
 ```
 
@@ -223,10 +171,12 @@ Usage:
 
 ```bash
 # iOS device
-./scripts/build-ios-device.sh build-ios-device
+cmake --preset default -B build-ios -DBUILD_IOS=ON
+cmake --build build-ios
 
 # iOS simulator
-./scripts/build-ios-simulator.sh build-ios-sim
+cmake --preset default -B build-ios-sim -DBUILD_IOS_SIM=ON
+cmake --build build-ios-sim
 ```
 
 #### 1c. Platform detection
@@ -235,10 +185,10 @@ Extend `cmake/init/PlatformDetection.cmake`:
 
 ```cmake
 if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
-    set(PLATFORM_IOS TRUE)
-    set(PLATFORM_POSIX TRUE)
-    set(PLATFORM_DARWIN TRUE)
-    message(STATUS "Platform: iOS (${CMAKE_OSX_ARCHITECTURES})")
+  set(PLATFORM_IOS TRUE)
+  set(PLATFORM_POSIX TRUE)
+  set(PLATFORM_DARWIN TRUE)
+  message(STATUS "Platform: iOS (${CMAKE_OSX_ARCHITECTURES})")
 endif()
 ```
 
@@ -264,9 +214,9 @@ endif()
 
 ```bash
 xcodebuild -create-xcframework \
-  -library build-ios-device/lib/libasciichat.a -headers include/ \
-  -library build-ios-sim/lib/libasciichat.a -headers include/ \
-  -output libasciichat.xcframework
+	-library build-ios/lib/libasciichat.a -headers include/ \
+	-library build-ios-sim/lib/libasciichat.a -headers include/ \
+	-output libasciichat.xcframework
 ```
 
 ---
@@ -401,14 +351,14 @@ That's ~9 platform files + 2 module files vs. the WASM layer's ~22 files.
 
 ```c
 int get_terminal_size(unsigned short *rows, unsigned short *cols) {
-    // Dimensions come from the Swift UI layer via options
-    *cols = GET_OPTION(width) > 0 ? GET_OPTION(width) : 80;
-    *rows = GET_OPTION(height) > 0 ? GET_OPTION(height) : 40;
-    return 0;
+  // Dimensions come from the Swift UI layer via options
+  *cols = GET_OPTION(width) > 0 ? GET_OPTION(width) : 80;
+  *rows = GET_OPTION(height) > 0 ? GET_OPTION(height) : 40;
+  return 0;
 }
 
 term_color_support_t detect_color_support(void) {
-    return TERM_COLOR_TRUECOLOR;  // iOS display supports full color
+  return TERM_COLOR_TRUECOLOR; // iOS display supports full color
 }
 
 bool terminal_supports_utf8(void) { return true; }
@@ -423,72 +373,73 @@ asciichat_error_t terminal_cursor_show(void) { return ASCIICHAT_OK; }
 **keepawake.m** — Objective-C for UIKit:
 
 ```objc
-#import <UIKit/UIKit.h>
 #include "ascii-chat/error.h"
+#import <UIKit/UIKit.h>
 
 asciichat_error_t platform_enable_keepawake(void) {
-    dispatch_async(dispatch_get_main_queue(), ^{
-        [UIApplication sharedApplication].idleTimerDisabled = YES;
-    });
-    return ASCIICHAT_OK;
+  dispatch_async(dispatch_get_main_queue(), ^{
+    [UIApplication sharedApplication].idleTimerDisabled = YES;
+  });
+  return ASCIICHAT_OK;
 }
 
 void platform_disable_keepawake(void) {
-    dispatch_async(dispatch_get_main_queue(), ^{
-        [UIApplication sharedApplication].idleTimerDisabled = NO;
-    });
+  dispatch_async(dispatch_get_main_queue(), ^{
+    [UIApplication sharedApplication].idleTimerDisabled = NO;
+  });
 }
 ```
 
 **filesystem.m** — sandbox-aware paths:
 
 ```objc
-#import <Foundation/Foundation.h>
 #include "ascii-chat/error.h"
 #include "ascii-chat/platform/filesystem.h"
+#import <Foundation/Foundation.h>
 
 const char *platform_get_home_dir(void) {
-    static char home[PATH_MAX];
-    NSString *dir = NSHomeDirectory();
-    strlcpy(home, [dir UTF8String], sizeof(home));
-    return home;
+  static char home[PATH_MAX];
+  NSString *dir = NSHomeDirectory();
+  strlcpy(home, [dir UTF8String], sizeof(home));
+  return home;
 }
 
 // Returns heap-allocated string (caller frees)
 char *platform_get_config_dir(void) {
-    NSArray *paths = NSSearchPathForDirectoriesInDomains(
-        NSApplicationSupportDirectory, NSUserDomainMask, YES);
-    const char *path = [[paths firstObject] UTF8String];
-    size_t len = strlen(path) + 1;
-    char *result = SAFE_MALLOC(len, char *);
-    strlcpy(result, path, len);
-    return result;
+  NSArray *paths = NSSearchPathForDirectoriesInDomains(
+      NSApplicationSupportDirectory, NSUserDomainMask, YES);
+  const char *path = [[paths firstObject] UTF8String];
+  size_t len = strlen(path) + 1;
+  char *result = SAFE_MALLOC(len, char *);
+  strlcpy(result, path, len);
+  return result;
 }
 
 // Returns heap-allocated string (caller frees)
 char *platform_get_data_dir(void) {
-    NSArray *paths = NSSearchPathForDirectoriesInDomains(
-        NSDocumentDirectory, NSUserDomainMask, YES);
-    const char *path = [[paths firstObject] UTF8String];
-    size_t len = strlen(path) + 1;
-    char *result = SAFE_MALLOC(len, char *);
-    strlcpy(result, path, len);
-    return result;
+  NSArray *paths = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory,
+                                                       NSUserDomainMask, YES);
+  const char *path = [[paths firstObject] UTF8String];
+  size_t len = strlen(path) + 1;
+  char *result = SAFE_MALLOC(len, char *);
+  strlcpy(result, path, len);
+  return result;
 }
 
 // Config file search: check app bundle + Documents
 asciichat_error_t platform_find_config_file(const char *filename,
                                             config_file_list_t *list_out) {
-    // 1. Check app bundle
-    NSString *bundlePath = [[NSBundle mainBundle] pathForResource:
-        [NSString stringWithUTF8String:filename] ofType:nil];
-    if (bundlePath) {
-        // Add to list_out...
-        return ASCIICHAT_OK;
-    }
-    // 2. Check Documents directory
-    // ...
-    return SET_ERRNO(ERROR_NOT_FOUND, "Config file not found: %s", filename);
+  // 1. Check app bundle
+  NSString *bundlePath = [[NSBundle mainBundle]
+      pathForResource:[NSString stringWithUTF8String:filename]
+               ofType:nil];
+  if (bundlePath) {
+    // Add to list_out...
+    return ASCIICHAT_OK;
+  }
+  // 2. Check Documents directory
+  // ...
+  return SET_ERRNO(ERROR_NOT_FOUND, "Config file not found: %s", filename);
 }
 ```
 
@@ -496,21 +447,22 @@ asciichat_error_t platform_find_config_file(const char *filename,
 
 ```c
 // Register a callback from Swift that handles user prompts in the UI
-typedef bool (*ios_prompt_callback_t)(const char *prompt, char *response, size_t max_len);
+typedef bool (*ios_prompt_callback_t)(const char *prompt, char *response,
+                                      size_t max_len);
 static ios_prompt_callback_t g_prompt_callback = NULL;
 
 void ios_register_prompt_callback(ios_prompt_callback_t cb) {
-    g_prompt_callback = cb;
+  g_prompt_callback = cb;
 }
 
 bool platform_prompt_yes_no(const char *prompt, bool default_yes) {
-    if (g_prompt_callback) {
-        char response[8] = {0};
-        if (g_prompt_callback(prompt, response, sizeof(response))) {
-            return response[0] == 'y' || response[0] == 'Y';
-        }
+  if (g_prompt_callback) {
+    char response[8] = {0};
+    if (g_prompt_callback(prompt, response, sizeof(response))) {
+      return response[0] == 'y' || response[0] == 'Y';
     }
-    return default_yes;  // Fallback to default
+  }
+  return default_yes; // Fallback to default
 }
 ```
 
@@ -522,10 +474,13 @@ bool platform_prompt_yes_no(const char *prompt, bool default_yes) {
 
 // iOS doesn't support fork/exec/popen
 asciichat_error_t platform_popen(const char *name, const char *command,
-                                  const char *mode, FILE **out_stream) {
-    (void)name; (void)command; (void)mode; (void)out_stream;
-    return SET_ERRNO(ERROR_NOT_SUPPORTED,
-                     "popen not available on iOS: %s", command);
+                                 const char *mode, FILE **out_stream) {
+  (void)name;
+  (void)command;
+  (void)mode;
+  (void)out_stream;
+  return SET_ERRNO(ERROR_NOT_SUPPORTED, "popen not available on iOS: %s",
+                   command);
 }
 
 // yt-dlp subprocess won't work on iOS — media URLs must be
@@ -539,16 +494,19 @@ Implements the `platform_log_hook()` weak symbol defined in `lib/log/log.c`.
 ```c
 // lib/log/ios_log.c
 // Overrides the weak symbol platform_log_hook() from lib/log/log.c
-#include <os/log.h>
 #include <ascii-chat/log/log.h>
+#include <os/log.h>
 
 static os_log_t g_os_log = NULL;
 
 void platform_log_hook(log_level_t level, const char *message) {
-    if (!g_os_log) g_os_log = os_log_create("com.ascii-chat", "lib");
-    os_log_with_type(g_os_log, level >= LOG_ERROR ? OS_LOG_TYPE_ERROR
-                              : level >= LOG_WARN  ? OS_LOG_TYPE_DEFAULT
-                              : OS_LOG_TYPE_DEBUG, "%{public}s", message);
+  if (!g_os_log)
+    g_os_log = os_log_create("com.ascii-chat", "lib");
+  os_log_with_type(g_os_log,
+                   level >= LOG_ERROR  ? OS_LOG_TYPE_ERROR
+                   : level >= LOG_WARN ? OS_LOG_TYPE_DEFAULT
+                                       : OS_LOG_TYPE_DEBUG,
+                   "%{public}s", message);
 }
 ```
 
@@ -579,18 +537,18 @@ Lives alongside the existing `lib/options/registry/mode_defaults.c`.
 
 ```c
 const char *get_default_log_file(void) {
-    return NULL;  // Log to os_log, not file
+  return NULL; // Log to os_log, not file
 }
 
 int get_default_port(void) {
-    return 27224;  // Same as desktop
+  return 27224; // Same as desktop
 }
 
 void apply_ios_defaults(options_t *opts) {
-    // iOS defaults: truecolor, UTF-8, reasonable dimensions.
-    // Called during option parsing before options_state_set().
-    if (opts->color_mode == 0)
-        opts->color_mode = TERM_COLOR_TRUECOLOR;
+  // iOS defaults: truecolor, UTF-8, reasonable dimensions.
+  // Called during option parsing before options_state_set().
+  if (opts->color_mode == 0)
+    opts->color_mode = TERM_COLOR_TRUECOLOR;
 }
 ```
 
@@ -621,60 +579,64 @@ An Objective-C file that provides these symbols using AVAudioEngine:
 
 ```objc
 // lib/audio/ios/portaudio_shim.m
+#include "portaudio.h" // Use the same header for type definitions
 #import <AVFoundation/AVFoundation.h>
-#include "portaudio.h"  // Use the same header for type definitions
 
 // Internal state per stream
 typedef struct {
-    AVAudioEngine *engine;
-    PaStreamCallback *callback;
-    void *user_data;
-    bool is_input;
-    bool is_output;
-    bool is_running;
+  AVAudioEngine *engine;
+  PaStreamCallback *callback;
+  void *user_data;
+  bool is_input;
+  bool is_output;
+  bool is_running;
 } pa_ios_stream_t;
 
 PaError Pa_Initialize(void) {
-    // Configure AVAudioSession for playback + recording
-    AVAudioSession *session = [AVAudioSession sharedInstance];
-    NSError *error = nil;
-    [session setCategory:AVAudioSessionCategoryPlayAndRecord
-             withOptions:AVAudioSessionCategoryOptionDefaultToSpeaker |
-                         AVAudioSessionCategoryOptionAllowBluetooth
-                   error:&error];
-    [session setActive:YES error:&error];
-    return error ? paInternalError : paNoError;
+  // Configure AVAudioSession for playback + recording
+  AVAudioSession *session = [AVAudioSession sharedInstance];
+  NSError *error = nil;
+  [session setCategory:AVAudioSessionCategoryPlayAndRecord
+           withOptions:AVAudioSessionCategoryOptionDefaultToSpeaker |
+                       AVAudioSessionCategoryOptionAllowBluetooth
+                 error:&error];
+  [session setActive:YES error:&error];
+  return error ? paInternalError : paNoError;
 }
 
-PaError Pa_OpenStream(PaStream **stream,
-                      const PaStreamParameters *inputParams,
-                      const PaStreamParameters *outputParams,
-                      double sampleRate, unsigned long framesPerBuffer,
-                      PaStreamFlags flags, PaStreamCallback *callback,
-                      void *userData) {
-    pa_ios_stream_t *s = SAFE_CALLOC(1, sizeof(pa_ios_stream_t), pa_ios_stream_t *);
-    s->engine = [[AVAudioEngine alloc] init];
-    s->callback = callback;
-    s->user_data = userData;
-    s->is_input = (inputParams != NULL);
-    s->is_output = (outputParams != NULL);
+PaError Pa_OpenStream(PaStream **stream, const PaStreamParameters *inputParams,
+                      const PaStreamParameters *outputParams, double sampleRate,
+                      unsigned long framesPerBuffer, PaStreamFlags flags,
+                      PaStreamCallback *callback, void *userData) {
+  pa_ios_stream_t *s =
+      SAFE_CALLOC(1, sizeof(pa_ios_stream_t), pa_ios_stream_t *);
+  s->engine = [[AVAudioEngine alloc] init];
+  s->callback = callback;
+  s->user_data = userData;
+  s->is_input = (inputParams != NULL);
+  s->is_output = (outputParams != NULL);
 
-    if (s->is_input) {
-        // Install tap on inputNode — delivers mic PCM to the PA callback
-        AVAudioFormat *fmt = [[AVAudioFormat alloc]
-            initWithCommonFormat:AVAudioPCMFormatFloat32
-            sampleRate:sampleRate channels:1 interleaved:NO];
-        [s->engine.inputNode installTapOnBus:0 bufferSize:(AVAudioFrameCount)framesPerBuffer
-            format:fmt block:^(AVAudioPCMBuffer *buffer, AVAudioTime *when) {
-            // Call the PortAudio callback with input data
-            // ...
-        }];
-    }
-    // Output: use AVAudioSourceNode to pull from PA callback
-    // ...
+  if (s->is_input) {
+    // Install tap on inputNode — delivers mic PCM to the PA callback
+    AVAudioFormat *fmt =
+        [[AVAudioFormat alloc] initWithCommonFormat:AVAudioPCMFormatFloat32
+                                         sampleRate:sampleRate
+                                           channels:1
+                                        interleaved:NO];
+    [s->engine.inputNode
+        installTapOnBus:0
+             bufferSize:(AVAudioFrameCount)framesPerBuffer
+                 format:fmt
+                  block:^(AVAudioPCMBuffer *buffer, AVAudioTime *when){
+                      // Call the PortAudio callback with input data
+                      // ...
+                  }];
+  }
+  // Output: use AVAudioSourceNode to pull from PA callback
+  // ...
 
-    *stream = (PaStream *)s;
-    return paNoError;
+  *stream = (PaStream *)s;
+  return paNoError;
 }
 
 // Pa_StartStream, Pa_StopStream, Pa_CloseStream, etc. map to
@@ -699,56 +661,54 @@ AVFoundation.framework and AudioToolbox.framework.
 
 # Shared non-desktop stubs (used by both WASM and iOS)
 set(PLATFORM_STUBS_SOURCES
-    lib/platform/stubs/terminal.c
-    lib/platform/stubs/video.c
-    lib/platform/stubs/process.c
-    lib/platform/stubs/actions.c
-    lib/platform/stubs/manpage.c
-)
+    lib/platform/stubs/terminal.c lib/platform/stubs/video.c
+    lib/platform/stubs/process.c lib/platform/stubs/actions.c
+    lib/platform/stubs/manpage.c)
 
 if(PLATFORM_IOS)
-    # POSIX + macOS base (iOS inherits these)
-    list(APPEND PLATFORM_SOURCES
-        lib/platform/posix/threading.c
-        lib/platform/posix/socket.c
-        lib/platform/posix/time.c
-        lib/platform/posix/string.c
-        lib/platform/posix/memory.c
-        lib/platform/posix/pipe.c
-        lib/platform/posix/errno.c
-        lib/platform/posix/backtrace.c
-        lib/platform/posix/lifecycle.c
-        lib/platform/macos/system.c
-        lib/platform/macos/font.c
-        # ... other shared POSIX/macOS files
-    )
-    # Shared non-desktop stubs
-    list(APPEND PLATFORM_SOURCES ${PLATFORM_STUBS_SOURCES})
-    # iOS platform overrides
-    list(APPEND PLATFORM_SOURCES
-        lib/platform/ios/keepawake.m
-        lib/platform/ios/filesystem.m
-        lib/platform/ios/process.c
-        lib/platform/ios/question.c
-    )
-    # iOS files in their own modules
-    list(APPEND LOG_SOURCES lib/log/ios_log.c)
-    list(APPEND OPTIONS_SOURCES lib/options/registry/ios_mode_defaults.c)
+  # POSIX + macOS base (iOS inherits these)
+  list(
+    APPEND
+    PLATFORM_SOURCES
+    lib/platform/posix/threading.c
+    lib/platform/posix/socket.c
+    lib/platform/posix/time.c
+    lib/platform/posix/string.c
+    lib/platform/posix/memory.c
+    lib/platform/posix/pipe.c
+    lib/platform/posix/errno.c
+    lib/platform/posix/backtrace.c
+    lib/platform/posix/lifecycle.c
+    lib/platform/macos/system.c
+    lib/platform/macos/font.c
+    # ... other shared POSIX/macOS files
+  )
+  # Shared non-desktop stubs
+  list(APPEND PLATFORM_SOURCES ${PLATFORM_STUBS_SOURCES})
+  # iOS platform overrides
+  list(
+    APPEND PLATFORM_SOURCES lib/platform/ios/keepawake.m
+    lib/platform/ios/filesystem.m lib/platform/ios/process.c
+    lib/platform/ios/question.c)
+  # iOS files in their own modules
+  list(APPEND LOG_SOURCES lib/log/ios_log.c)
+  list(APPEND OPTIONS_SOURCES lib/options/registry/ios_mode_defaults.c)
 elseif(EMSCRIPTEN)
-    # WASM gets shared stubs + its own stubs + its own implementations
-    list(APPEND PLATFORM_SOURCES ${PLATFORM_STUBS_SOURCES})
-    list(APPEND PLATFORM_SOURCES
-        lib/platform/wasm/thread.c         # No-op mutexes (WASM-specific!)
-        lib/platform/wasm/terminal.c       # EM_JS to xterm.js (WASM-specific!)
-        lib/platform/wasm/console.c        # EM_JS to browser console
-        lib/platform/wasm/system.c
-        lib/platform/wasm/time.c
-        lib/platform/wasm/string.c
-        lib/platform/wasm/init.c
-        lib/platform/wasm/stubs/crypto.c   # Auto-accept (WASM-specific!)
-        lib/platform/wasm/filesystem.c
-        lib/platform/wasm/stubs/log.c
-    )
+  # WASM gets shared stubs + its own stubs + its own implementations
+  list(APPEND PLATFORM_SOURCES ${PLATFORM_STUBS_SOURCES})
+  list(
+    APPEND
+    PLATFORM_SOURCES
+    lib/platform/wasm/thread.c # No-op mutexes (WASM-specific!)
+    lib/platform/wasm/terminal.c # EM_JS to xterm.js (WASM-specific!)
+    lib/platform/wasm/console.c # EM_JS to browser console
+    lib/platform/wasm/system.c
+    lib/platform/wasm/time.c
+    lib/platform/wasm/string.c
+    lib/platform/wasm/init.c
+    lib/platform/wasm/stubs/crypto.c # Auto-accept (WASM-specific!)
+    lib/platform/wasm/filesystem.c
+    lib/platform/wasm/stubs/log.c)
 endif()
 ```
 
@@ -766,13 +726,12 @@ term_renderer instance and the registered Swift callback. It sits between
 // lib/platform/ios/render_bridge.h
 #pragma once
 
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
 
 // Callback type: receives RGB24 pixel buffer every frame
-typedef void (*ios_frame_callback_t)(const uint8_t *pixels,
-                                     int width, int height,
-                                     int pitch, void *ctx);
+typedef void (*ios_frame_callback_t)(const uint8_t *pixels, int width,
+                                     int height, int pitch, void *ctx);
 
 // Register the Swift callback that receives rendered frames
 void ios_register_frame_callback(ios_frame_callback_t cb, void *ctx);
@@ -783,8 +742,8 @@ void ios_output_feed(const char *data, size_t len);
 
 // Initialize the render bridge (creates libvterm + term_renderer)
 // Called before any mode main function starts
-void ios_render_bridge_init(int cols, int rows,
-                            const char *font_path, double font_size);
+void ios_render_bridge_init(int cols, int rows, const char *font_path,
+                            double font_size);
 
 // Teardown
 void ios_render_bridge_destroy(void);
@@ -797,10 +756,10 @@ void ios_render_bridge_flush(void);
 
 ```c
 // lib/platform/ios/render_bridge.c
-#include "render_bridge.h"
 #include "ascii-chat/media/render/renderer.h"
-#include <vterm.h>
+#include "render_bridge.h"
 #include <string.h>
+#include <vterm.h>
 
 static terminal_renderer_t *g_renderer = NULL;
 static ios_frame_callback_t g_frame_cb = NULL;
@@ -812,63 +771,62 @@ static size_t g_write_len = 0;
 static size_t g_write_cap = 0;
 
 void ios_register_frame_callback(ios_frame_callback_t cb, void *ctx) {
-    g_frame_cb = cb;
-    g_frame_ctx = ctx;
+  g_frame_cb = cb;
+  g_frame_ctx = ctx;
 }
 
-void ios_render_bridge_init(int cols, int rows,
-                            const char *font_path, double font_size) {
-    term_renderer_config_t cfg = {
-        .cols = cols,
-        .rows = rows,
-        .font_size_pt = font_size,
-        .theme = TERM_RENDERER_THEME_DARK,
-        .font_is_path = true,
-    };
-    strlcpy(cfg.font_spec, font_path, sizeof(cfg.font_spec));
-    term_renderer_create(&cfg, &g_renderer);
+void ios_render_bridge_init(int cols, int rows, const char *font_path,
+                            double font_size) {
+  term_renderer_config_t cfg = {
+      .cols = cols,
+      .rows = rows,
+      .font_size_pt = font_size,
+      .theme = TERM_RENDERER_THEME_DARK,
+      .font_is_path = true,
+  };
+  strlcpy(cfg.font_spec, font_path, sizeof(cfg.font_spec));
+  term_renderer_create(&cfg, &g_renderer);
 
-    // Pre-allocate write buffer
-    g_write_cap = 64 * 1024;
-    g_write_buf = SAFE_MALLOC(g_write_cap, char *);
-    g_write_len = 0;
+  // Pre-allocate write buffer
+  g_write_cap = 64 * 1024;
+  g_write_buf = SAFE_MALLOC(g_write_cap, char *);
+  g_write_len = 0;
 }
 
 void ios_output_feed(const char *data, size_t len) {
-    // Accumulate writes (a single frame may involve multiple write() calls)
-    if (g_write_len + len > g_write_cap) {
-        g_write_cap = (g_write_len + len) * 2;
-        char *new_buf = SAFE_MALLOC(g_write_cap, char *);
-        memcpy(new_buf, g_write_buf, g_write_len);
-        SAFE_FREE(g_write_buf);
-        g_write_buf = new_buf;
-    }
-    memcpy(g_write_buf + g_write_len, data, len);
-    g_write_len += len;
+  // Accumulate writes (a single frame may involve multiple write() calls)
+  if (g_write_len + len > g_write_cap) {
+    g_write_cap = (g_write_len + len) * 2;
+    char *new_buf = SAFE_MALLOC(g_write_cap, char *);
+    memcpy(new_buf, g_write_buf, g_write_len);
+    SAFE_FREE(g_write_buf);
+    g_write_buf = new_buf;
+  }
+  memcpy(g_write_buf + g_write_len, data, len);
+  g_write_len += len;
 }
 
 void ios_render_bridge_flush(void) {
-    if (!g_renderer || !g_frame_cb || g_write_len == 0) return;
+  if (!g_renderer || !g_frame_cb || g_write_len == 0)
+    return;
 
-    // Feed accumulated ANSI output to libvterm → pixel buffer
-    term_renderer_feed(g_renderer, g_write_buf, g_write_len);
-    g_write_len = 0;
+  // Feed accumulated ANSI output to libvterm → pixel buffer
+  term_renderer_feed(g_renderer, g_write_buf, g_write_len);
+  g_write_len = 0;
 
-    // Deliver pixels to Swift
-    g_frame_cb(
-        term_renderer_pixels(g_renderer),
-        term_renderer_width_px(g_renderer),
-        term_renderer_height_px(g_renderer),
-        term_renderer_pitch(g_renderer),
-        g_frame_ctx
-    );
+  // Deliver pixels to Swift
+  g_frame_cb(term_renderer_pixels(g_renderer),
+             term_renderer_width_px(g_renderer),
+             term_renderer_height_px(g_renderer),
+             term_renderer_pitch(g_renderer), g_frame_ctx);
 }
 
 void ios_render_bridge_destroy(void) {
-    if (g_renderer) term_renderer_destroy(g_renderer);
-    g_renderer = NULL;
-    SAFE_FREE(g_write_buf);
-    g_write_buf = NULL;
+  if (g_renderer)
+    term_renderer_destroy(g_renderer);
+  g_renderer = NULL;
+  SAFE_FREE(g_write_buf);
+  g_write_buf = NULL;
 }
 ```
 
@@ -885,13 +843,13 @@ and matches what the WASM layer does in `lib/platform/wasm/filesystem.c`.
 #include <unistd.h>
 
 ssize_t platform_write(int fd, const void *buf, size_t count) {
-    if (fd == STDOUT_FILENO) {
-        // Route terminal output to libvterm render bridge
-        ios_output_feed((const char *)buf, count);
-        return (ssize_t)count;
-    }
-    // All other FDs (stderr, sockets, files) use real write()
-    return write(fd, buf, count);
+  if (fd == STDOUT_FILENO) {
+    // Route terminal output to libvterm render bridge
+    ios_output_feed((const char *)buf, count);
+    return (ssize_t)count;
+  }
+  // All other FDs (stderr, sockets, files) use real write()
+  return write(fd, buf, count);
 }
 ```
 
@@ -915,23 +873,21 @@ void platform_frame_flush(void);
 
 ```c
 // lib/platform/frame_flush.c (desktop / default implementation)
-#include "frame_flush.h"
 #include "ascii-chat/platform/terminal.h"
+#include "frame_flush.h"
 
-void platform_frame_flush(void) {
-    terminal_flush(STDOUT_FILENO);
-}
+void platform_frame_flush(void) { terminal_flush(STDOUT_FILENO); }
 ```
 
 ```c
 // lib/platform/ios/frame_flush.c (iOS override)
+#include "ascii-chat/platform/terminal.h"
 #include "frame_flush.h"
 #include "render_bridge.h"
-#include "ascii-chat/platform/terminal.h"
 
 void platform_frame_flush(void) {
-    terminal_flush(STDOUT_FILENO);
-    ios_render_bridge_flush();
+  terminal_flush(STDOUT_FILENO);
+  ios_render_bridge_flush();
 }
 ```
 
@@ -958,25 +914,25 @@ The bridge header is now much simpler — just lifecycle + callbacks:
 // ascii-chat-bridge.h
 #pragma once
 
-#include <stdint.h>
 #include <stdbool.h>
+#include <stdint.h>
 
 // -- Render Bridge --
-typedef void (*ios_frame_callback_t)(const uint8_t *pixels,
-                                     int w, int h, int pitch, void *ctx);
+typedef void (*ios_frame_callback_t)(const uint8_t *pixels, int w, int h,
+                                     int pitch, void *ctx);
 void ios_register_frame_callback(ios_frame_callback_t cb, void *ctx);
-void ios_render_bridge_init(int cols, int rows,
-                            const char *font, double font_size);
+void ios_render_bridge_init(int cols, int rows, const char *font,
+                            double font_size);
 void ios_render_bridge_destroy(void);
 
 // -- Audio Bridge --
-typedef void (*ios_audio_callback_t)(const float *samples,
-                                     int frame_count, void *ctx);
+typedef void (*ios_audio_callback_t)(const float *samples, int frame_count,
+                                     void *ctx);
 void ios_register_audio_callback(ios_audio_callback_t cb, void *ctx);
 
 // -- Prompt Bridge --
-typedef bool (*ios_prompt_callback_t)(const char *prompt,
-                                      char *response, size_t max_len);
+typedef bool (*ios_prompt_callback_t)(const char *prompt, char *response,
+                                      size_t max_len);
 void ios_register_prompt_callback(ios_prompt_callback_t cb);
 
 // -- Lifecycle --
@@ -1000,7 +956,8 @@ void ios_stdin_push(const char *data, size_t len);
 // Register a callback that's invoked when the C code first reads stdin.
 // Swift uses this to automatically present the on-screen keyboard.
 typedef void (*ios_keyboard_request_callback_t)(void *ctx);
-void ios_register_keyboard_request_callback(ios_keyboard_request_callback_t cb, void *ctx);
+void ios_register_keyboard_request_callback(ios_keyboard_request_callback_t cb,
+                                            void *ctx);
 
 // -- Options (C code uses GET_OPTION(field) macro internally) --
 // Options are set via argv passed to main(). At runtime, the C code
@@ -1401,88 +1358,71 @@ Intentionally minimal. The C library does the heavy lifting.
 
 #### Phase 1: Library Compilation + iOS Platform Layer (1-2 weeks)
 
-- [x] Configure the iOS simulator/device platform through CMake
-- [x] Keep the iOS target separate from the desktop executable
-- [x] Enable QUIC and WebSocket TLS on iOS, including the selected OpenSSL build
-- [x] Create `lib/platform/ios/` directory with overrides:
-    - [x] `system.c` — `platform_write()` routes STDOUT to render bridge
-    - [x] `render_bridge.c` — libvterm + term_renderer + frame callback
-    - [x] `terminal.c` — dimensions from options, truecolor, no TTY
-    - [x] `keyboard.c` — override `keyboard_init()`/`keyboard_destroy()` to skip TTY setup; reads from stdin_bridge queue
-    - [x] `keepawake.m` — UIApplication.idleTimerDisabled
-    - [x] `filesystem.m` — sandbox-aware paths
-    - [x] `process.c` — simulator uses the existing POSIX process abstraction; iOS-only subprocess work is outside the app client scope
-    - [x] `question.c` — iOS reports the native render/stdin bridge as interactive and reuses the shared prompt controller
-    - [x] `stdin_bridge.c` — condvar + ring buffer for keyboard input from Swift; auto-triggers keyboard UI on first read
-    - [x] `frame_flush.c` — iOS terminal flush bypasses desktop TTY draining
-- [x] Create module files:
-    - [x] `lib/log/ios_log.c` — superseded by the existing shared logging path and `os_log` at the native entry point
-    - [x] `lib/options/registry/ios_mode_defaults.c` — superseded by unified dispatcher defaults and persisted Swift options
-- [x] Add `include/ascii-chat/platform/frame_flush.h` and `lib/platform/frame_flush.c` (desktop default)
-- [x] Refactor all render paths to call `platform_frame_flush()` instead of `terminal_flush()` directly
-- [x] Rename `lib/video/webcam/macos/` → `lib/video/webcam/apple/`
-- [x] Write PortAudio → AVAudioEngine shim (`lib/audio/ios/portaudio_shim.m`)
-- [x] Cross-compile the currently selected dependency set for the iOS simulator
-- [x] Link and validate the Swift iOS simulator app bundle (`ascii-chat-ios-app.app`)
-- [x] Build `libasciichat.a` for arm64 device + x86_64 simulator on the Intel host
-- [x] Add reproducible `.xcframework` packaging command
-- [x] Configure iOS terminal capabilities without TTY syscalls.
-- [x] Complete device configure/build using the Ninja generator and arm64 OpenSSL target.
-- [x] Verify: link into an app target and call the iOS dispatcher with mirror mode
+- [ ] Create `cmake/toolchains/iOS.cmake`
+- [ ] Add `BUILD_IOS` and `BUILD_IOS_SIM` CMake options
+- [ ] Extend `PlatformDetection.cmake` with `PLATFORM_IOS`
+- [ ] Create `lib/platform/ios/` directory with overrides:
+    - [ ] `system.c` — `platform_write()` routes STDOUT to render bridge
+    - [ ] `render_bridge.c` — libvterm + term_renderer + frame callback
+    - [ ] `terminal.c` — dimensions from options, truecolor, no TTY
+    - [ ] `keyboard.c` — override `keyboard_init()`/`keyboard_destroy()` to skip TTY setup; reads from stdin_bridge queue
+    - [ ] `keepawake.m` — UIApplication.idleTimerDisabled
+    - [ ] `filesystem.m` — sandbox-aware paths
+    - [ ] `process.c` — stub popen/fork
+    - [ ] `question.c` — delegate prompts to Swift callback
+    - [ ] `stdin_bridge.c` — condvar + ring buffer for keyboard input from Swift; auto-triggers keyboard UI on first read
+    - [ ] `frame_flush.c` — iOS override of `platform_frame_flush()` (terminal_flush + render bridge flush)
+- [ ] Create module files:
+    - [ ] `lib/log/ios_log.c` — os_log integration
+    - [ ] `lib/options/registry/ios_mode_defaults.c`
+- [ ] Add `lib/platform/frame_flush.h` and `lib/platform/frame_flush.c` (desktop default)
+- [ ] Refactor all render paths to call `platform_frame_flush()` instead of `terminal_flush()` directly
+- [ ] Rename `lib/video/webcam/macos/` → `lib/video/webcam/apple/`
+- [ ] Write PortAudio → AVAudioEngine shim (`lib/audio/ios/portaudio_shim.m`)
+- [ ] Cross-compile dependencies (libsodium, FFmpeg, Opus, zstd, PCRE2, yyjson, libwebsockets, libvterm, FreeType)
+- [ ] Build `libasciichat.a` for arm64 + arm64-simulator
+- [ ] Package as `.xcframework`
+- [ ] Verify: link into empty Xcode project, call `asciichat_main()` with mirror mode
 
 #### Phase 2: Mirror Mode — First Pixels (1 week)
 
 This is the "hello world" milestone: the actual C `mirror_main()` runs on iOS and
 produces pixels on screen.
 
-- [x] SwiftUI app sources, plist, and CMake target live in `src/ios/`
-- [x] Route iOS mode selection through the regular `asciichat_main()` dispatcher
-- [x] Use the shared webcam API and shared video/rendering sources
-- [x] Module map for C library import — the app uses the existing C ABI and silgen bridge
-- [x] `AsciiChatEngine.swift` — superseded by the unified session model and C dispatcher
-- [x] `FrameBufferView.swift` — superseded by the shared Metal render bridge
-- [x] `ModeView.swift` — superseded by the unified SwiftUI content view
-- [x] `MirrorView.swift` — superseded by the unified mode selector and renderer
-- [x] Implement the C render bridge and Swift frame polling bridge
-- [x] Verify bridge output is visible in the iOS simulator
-- [x] Derive native surface grids through the shared C renderer sizing API
-- [x] Keep native mode startup behind an explicit SwiftUI control
-- [x] Verify: mirror mode shows simulator ASCII output from the shared synthetic source
-- [x] Add a repeatable simulator mirror smoke test that installs the app, waits for a non-black shared render frame, and captures a native-resolution screenshot
-- [x] Expose that smoke test as the opt-in `ascii-chat-ios-simulator-smoke` CMake target
-- [x] Settings UI: color mode, palette, render mode, dimensions, and live C options snapshot/apply
-- [x] Add a repeatable simulator settings smoke test for the native SwiftUI options surface
-- [x] Shared TUI rendering: Help and native TUI controls remain visible over the Metal ASCII surface
-      after activation, with simulator screenshot verification through `simctl`
+- [ ] Xcode project setup with SwiftUI in `src/ios/`
+- [ ] Module map for C library import
+- [ ] `AsciiChatEngine.swift` — start/stop modes, frame callback → CGImage
+- [ ] `FrameBufferView.swift` — display CGImage from callback
+- [ ] `ModeView.swift` — shared pixel display with gesture input
+- [ ] `MirrorView.swift` — options form + ModeView
+- [ ] Verify: mirror mode shows ASCII webcam output on device
+- [ ] Settings UI: color mode, palette, render mode, dimensions (passed as argv)
 
 #### Phase 3: Client + Server + Discovery Modes (1-2 weeks)
 
 Because the C code runs unmodified, each mode is just a new options form that
 calls `asciichat_main()` with different argv. The display is the same ModeView.
 
-- [x] Unified SwiftUI settings/mode view — host/port/session settings → starts the shared native dispatcher
-- [x] `ServerView.swift` — server mode remains intentionally out of the client-like iOS selector
-- [x] Unified Discovery settings — session string entry and ShareLink → starts discovery_main
-- [x] `IOSKeyboardHandler.swift` — hardware and control keys → ios_stdin_push()
-- [x] `GestureHandler.swift` — native controls and the shared keyboard handler cover the supported iOS interactions
-- [x] Verify: connect the iOS simulator client to a desktop server over WebSocket loopback and see live ASCII video
+- [ ] `ClientView.swift` — host/port/password form → starts client_main
+- [ ] `ServerView.swift` — port/max-clients form → starts server_main
+- [ ] `DiscoveryView.swift` — session string entry → starts discovery_main
+- [ ] `KeyboardHandler.swift` — on-screen keyboard → ios_stdin_push()
+- [ ] `GestureHandler.swift` — tap/swipe → key sequences
+- [ ] Verify: connect iOS client to desktop server, see ASCII video
 - [ ] Verify: run server on iOS, connect desktop client
-- [x] Verify: discovery mode works through ACDS in the simulator; ACDS joined both participants, WebRTC reached DataChannel-open, and the simulator rendered the stream
+- [ ] Verify: discovery mode works through ACDS
 
 #### Phase 4: Polish (ongoing)
 
-- [x] App icon, launch screen (bundled in the iOS app target; launch storyboard verified in the simulator build)
-- [x] iPad layout (adaptive SwiftUI root, iPad bundle family, and landscape orientations)
-- [x] External keyboard support (physical keyboards send to stdin bridge)
-- [x] Share sheet (share session string)
+- [ ] App icon, launch screen
+- [ ] iPad layout (larger terminal, split view)
+- [ ] External keyboard support (physical keyboards send to stdin bridge)
+- [ ] Share sheet (share session string)
 - [ ] TestFlight distribution
 - [ ] Performance profiling: CGImage vs CALayer vs Metal for pixel display
-- [x] Battery optimization: display-link polling follows the configured C-side FPS (with a 60 FPS auto cadence)
-- [x] Accessibility labels and hints for startup, settings, TUI, and session controls
-- [x] Handle iOS audio interruptions in AVAudioEngine shim (phone calls, etc.)
-- [x] Validate the current ACIP major/minor/patch version in native media and discovery negotiation
-- [x] Clean up failed AVAudioEngine starts without leaving taps, observers, or an active audio session behind
-- [x] Cover shared options snapshot/apply and persisted `UserDefaults` settings in the simulator startup contract
+- [ ] Battery optimization: ensure render loop FPS matches C-side frame rate
+- [ ] Accessibility
+- [ ] Handle iOS audio interruptions in AVAudioEngine shim (phone calls, etc.)
 
 ---
 
@@ -1524,17 +1464,22 @@ calls `asciichat_main()` with different argv. The display is the same ModeView.
 ### 13. Build & Run (Target)
 
 ```bash
-# Build app and library for iOS device
-./scripts/build-ios-device.sh build-ios-device
+# Build library for iOS device
+cmake --preset default -B build-ios -DBUILD_IOS=ON
+cmake --build build-ios
 
-# Build app and library for iOS simulator
-./scripts/build-ios-simulator.sh build-ios-sim
+# Build library for iOS simulator
+cmake --preset default -B build-ios-sim -DBUILD_IOS_SIM=ON
+cmake --build build-ios-sim
 
 # Create XCFramework
-./scripts/package-ios-xcframework.sh \
-  build-ios-device/lib/libasciichat.a \
-  build-ios-sim/lib/libasciichat.a \
-  build/asciichat.xcframework
+xcodebuild -create-xcframework \
+  -library build-ios/lib/libasciichat.a -headers include/ \
+  -library build-ios-sim/lib/libasciichat.a -headers include/ \
+  -output ios/libasciichat.xcframework
+
+# Open Xcode project
+open src/ios/AsciiChat.xcodeproj
 ````
 
 ---

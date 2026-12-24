@@ -1,13 +1,3 @@
-/**
- * @weakgroup quic_transport
- * @{
- */
-
-/**
- * @file
- * @ingroup quic_transport
- */
-
 #pragma once
 
 #include "stream.h"
@@ -148,5 +138,3 @@ void quic_connection_destroy(quic_connection_t **connection);
 asciichat_error_t quic_connection_migrate(quic_connection_t *connection,
                                           const struct sockaddr *local,
                                           socklen_t length, uint64_t now_ns);
-
-/** @} */

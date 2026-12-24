@@ -1,12 +1,7 @@
 /**
- * @file
- * @ingroup wasm_platform
+ * @file platform/wasm/terminal.c
  * @brief Terminal abstraction for WASM/Emscripten via EM_JS bridge web
- */
-
-/**
- * @weakgroup wasm_platform
- * @{
+ * @ingroup platform
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -26,11 +21,9 @@
 // Terminal Bridge Functions
 // ============================================================================
 
-static int js_get_terminal_cols(void) { return OPT_WEB_TERMINAL_WIDTH_DEFAULT; }
+static int js_get_terminal_cols(void) { return 80; }
 
-static int js_get_terminal_rows(void) {
-  return OPT_WEB_TERMINAL_HEIGHT_DEFAULT;
-}
+static int js_get_terminal_rows(void) { return 24; }
 
 static void js_terminal_write(const char *data, int len) {
   (void)data;
@@ -373,5 +366,3 @@ void ui_controller_title_ready(void) {}
 void ui_controller_title_activity(ui_title_activity_t activity) {
   (void)activity;
 }
-
-/** @} */

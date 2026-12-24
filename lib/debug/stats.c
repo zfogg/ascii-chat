@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup debug_util
- */
-
-/**
- * @weakgroup debug_util
- * @{
- */
-
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/debug/debug_helpers.h>
 #include <ascii-chat/debug/memory.h>
@@ -170,5 +160,3 @@ void debug_stats_destroy(void) {
     g_debug_stats_memory_deadline = g_debug_stats_memory_interval = 0;
   }
 }
-
-/** @} */

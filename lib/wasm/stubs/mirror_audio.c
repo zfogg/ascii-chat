@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup wasm_platform
- */
-
-/**
- * @weakgroup wasm_platform
- * @{
- */
-
 #include <ascii-chat/audio/analysis.h>
 #include <ascii-chat/audio/audio.h>
 #include <ascii-chat/audio/client_pipeline.h>
@@ -81,5 +71,3 @@ int wav_writer_write(wav_writer_t *, const float *, int) {
 }
 
 void wav_writer_close(wav_writer_t *) {}
-
-/** @} */

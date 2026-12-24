@@ -12,52 +12,31 @@ if(USE_MUSL OR IOS OR EMSCRIPTEN)
     set(ENABLE_LONG_DOUBLE OFF)
     set(DISABLE_FORTRAN ON)
     set(CMAKE_POSITION_INDEPENDENT_CODE ON)
-    dependency_cache_declare(
-      fftw
+    asciichat_fetchcontent_declare(
+      asciichat_fftw
       SOURCE_DIR
-      "${DEPENDENCY_CACHE_SRC_DIR}/fftw"
+      "${ASCIICHAT_DEPS_CACHE_DIR}/build/fftw-src"
       BINARY_DIR
-      "${DEPENDENCY_CACHE_BUILD_DIR}/fftw"
+      "${ASCIICHAT_DEPS_CACHE_DIR}/build/fftw-build"
       EXCLUDE_FROM_ALL
       URL
       https://www.fftw.org/fftw-3.3.10.tar.gz
       URL_HASH
       SHA256=56c932549852cddcfafdab3820b0200c7742675be92179e59e6215b340e26467)
-    # FFTW has hundreds of translation units. Build it in a persistent child
-    # graph so a new parent Ninja graph does not recompile the cached objects.
-    fetchcontent_getproperties(fftw)
-    if(NOT fftw_POPULATED)
-      cmake_policy(PUSH)
-      if(POLICY CMP0169)
-        cmake_policy(SET CMP0169 OLD)
-      endif()
-      dependency_cache_populate(fftw)
-      cmake_policy(POP)
-    endif()
-    include(
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
-    asciichat_cached_child_library(
-      fftw
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/fftw"
-      "${fftw_SOURCE_DIR}"
-      FFTW_SOURCE_DIR
-      fftw3f
-      fftw3f
-      fftw3f
-      _fftw_child_binary)
+    fetchcontent_makeavailable(asciichat_fftw)
     if(NOT TARGET asciichat-fftw)
       add_library(asciichat-fftw INTERFACE)
       target_link_libraries(asciichat-fftw INTERFACE fftw3f)
       target_include_directories(
         asciichat-fftw
-        INTERFACE "${fftw_SOURCE_DIR}/api")
+        INTERFACE "${asciichat_fftw_SOURCE_DIR}/api")
     endif()
     if(NOT TARGET asciichat-fftw-float)
       add_library(asciichat-fftw-float INTERFACE)
       target_link_libraries(asciichat-fftw-float INTERFACE fftw3f)
       target_include_directories(
         asciichat-fftw-float
-        INTERFACE "${fftw_SOURCE_DIR}/api")
+        INTERFACE "${asciichat_fftw_SOURCE_DIR}/api")
     endif()
   endfunction()
   asciichat_build_fftw()
@@ -121,12 +100,7 @@ find_dependency_library(
 # single-precision variant used by ascii-chat's audio and video transforms.
 # Build that missing variant locally instead of making otherwise valid system
 # dependency configurations fail at a later target-link step.
-if(ASCIICHAT_MACOS_STATIC_SDK)
-  find_library(_asciichat_fftw_float_static_archive NAMES libfftw3f.a)
-  set(_asciichat_fftw_float_library "${_asciichat_fftw_float_static_archive}")
-else()
-  find_library(_asciichat_fftw_float_library NAMES fftw3f)
-endif()
+find_library(_asciichat_fftw_float_library NAMES fftw3f)
 if(NOT _asciichat_fftw_float_library)
   include(FetchContent)
   function(asciichat_build_fftw_float)
@@ -140,34 +114,21 @@ if(NOT _asciichat_fftw_float_library)
     set(ENABLE_LONG_DOUBLE OFF)
     set(DISABLE_FORTRAN ON)
     set(CMAKE_POSITION_INDEPENDENT_CODE ON)
-    dependency_cache_declare(
-      fftw
+    asciichat_fetchcontent_declare(
+      asciichat_fftw_float
       SOURCE_DIR
-      "${DEPENDENCY_CACHE_SRC_DIR}/fftw"
+      "${ASCIICHAT_DEPS_CACHE_DIR}/build/fftw-float-src"
       BINARY_DIR
-      "${DEPENDENCY_CACHE_BUILD_DIR}/fftw"
+      "${ASCIICHAT_DEPS_CACHE_DIR}/build/fftw-float-build"
       EXCLUDE_FROM_ALL
       URL
       https://www.fftw.org/fftw-3.3.10.tar.gz
       URL_HASH
       SHA256=56c932549852cddcfafdab3820b0200c7742675be92179e59e6215b340e26467)
-    fetchcontent_getproperties(fftw)
-    if(NOT fftw_POPULATED)
-      dependency_cache_populate(fftw)
-    endif()
-    include(
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
-    asciichat_cached_child_library(
-      fftw
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/fftw"
-      "${fftw_SOURCE_DIR}"
-      FFTW_SOURCE_DIR
-      fftw3f
-      fftw3f
-      fftw3f
-      _fftw_child_binary)
+    fetchcontent_makeavailable(asciichat_fftw_float)
     set(_asciichat_fftw_float_library fftw3f PARENT_SCOPE)
-    set(_asciichat_fftw_include "${fftw_SOURCE_DIR}/api" PARENT_SCOPE)
+    set(_asciichat_fftw_include "${asciichat_fftw_float_SOURCE_DIR}/api"
+        PARENT_SCOPE)
   endfunction()
   asciichat_build_fftw_float()
 endif()
@@ -192,7 +153,7 @@ if(NOT TARGET asciichat-fftw)
 endif()
 if(NOT TARGET asciichat-fftw-float)
   add_library(asciichat-fftw-float INTERFACE)
-  if(TARGET FFTW3::fftw3f AND NOT ASCIICHAT_MACOS_STATIC_SDK)
+  if(TARGET FFTW3::fftw3f)
     target_link_libraries(asciichat-fftw-float INTERFACE FFTW3::fftw3f)
   elseif(_asciichat_fftw_float_library)
     target_link_libraries(

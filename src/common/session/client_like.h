@@ -1,10 +1,5 @@
 /**
- * @weakgroup session
- * @{
- */
-
-/**
- * @file
+ * @file client_like.h
  * @ingroup session
  * @brief Shared initialization and teardown for client-like modes (mirror,
  * client, discovery)
@@ -62,7 +57,6 @@
 #include "session/display.h"
 #include "session/keyboard_handler.h"
 #include "session/render.h"
-#include <ascii-chat/api.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <stdbool.h>
 
@@ -237,9 +231,6 @@ typedef struct session_client_like_config {
    */
   session_keyboard_handler_fn keyboard_handler;
 
-  /** Optional live caption demand used by mirror audio capture. */
-  bool (*captions_enabled)(void);
-
   /* ================================================================ */
   /* Terminal Behavior                                                  */
   /* ================================================================ */
@@ -269,7 +260,7 @@ typedef struct session_client_like_config {
  * @return Function pointer to the render should_exit callback, or NULL if
  *         session_client_like_run() has not been called yet.
  */
-ASCIICHAT_API bool (*session_client_like_get_render_should_exit(void))(void *);
+bool (*session_client_like_get_render_should_exit(void))(void *);
 
 /**
  * Get the stdin frame reader for ASCII-to-video rendering (stdin render mode
@@ -361,7 +352,5 @@ terminal_fd_reader_t *session_client_like_get_stdin_reader(void);
  * @return ASCIICHAT_OK on success, or the first error code from initialization
  *         or from run_fn. Cleanup always runs regardless of return value.
  */
-ASCIICHAT_API asciichat_error_t
+asciichat_error_t
 session_client_like_run(const session_client_like_config_t *config);
-
-/** @} */

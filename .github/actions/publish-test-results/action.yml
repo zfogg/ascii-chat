@@ -177,6 +177,21 @@ runs:
       with:
         python-version: "3.12"
 
+    - name: Prepare test JUnit files for Codecov
+      id: junit
+      if: always()
+      shell: bash
+      env:
+        TEST_XML_DIR: ${{ inputs.test-xml-dir }}
+      run: |
+        files=$(python .github/scripts/prepare_junit_upload.py "$TEST_XML_DIR")
+        if [ -n "$files" ]; then
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+          echo "has_reports=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "::warning::No valid JUnit reports to upload. Check the preceding build and test steps."
+        fi
+
     - name: Install pinned Codecov CLI from PyPI
       id: codecov-cli
       shell: bash

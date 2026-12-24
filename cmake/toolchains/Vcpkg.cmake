@@ -1,15 +1,25 @@
 # Keep vcpkg's installed packages in ascii-chat's persistent dependency cache.
-if(NOT DEPENDENCY_CACHE_ROOT)
-  get_filename_component(
-    DEPENDENCY_CACHE_SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/../.."
-    ABSOLUTE)
-  set(DEPENDENCY_CACHE_DIR_NAME ".deps-cache")
-  set(DEPENDENCY_CACHE_DEFER_TARGET_CONFIGURATION ON)
-  include(
-    "${DEPENDENCY_CACHE_SOURCE_DIR}/deps/cmake-utils/DependencyCache.cmake")
+if(NOT ASCIICHAT_DEPS_CACHE_ROOT)
+  set(ASCIICHAT_DEPS_CACHE_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.deps-cache"
+      CACHE PATH "Root directory for dependency cache" FORCE)
 endif()
-list(APPEND CMAKE_TRY_COMPILE_PLATFORM_VARIABLES DEPENDENCY_CACHE_ROOT)
-list(REMOVE_DUPLICATES CMAKE_TRY_COMPILE_PLATFORM_VARIABLES)
+set(VCPKG_INSTALLED_DIR "${ASCIICHAT_DEPS_CACHE_ROOT}/vcpkg"
+    CACHE PATH "Persistent vcpkg installed dependency tree" FORCE)
+
+# Build only the vcpkg configuration selected by this single-config CMake
+# build.  Without this, vcpkg builds both release and debug variants even
+# though ascii-chat links exactly one of them.  Keep the custom Dev
+# configuration on vcpkg's Debug variant, matching SelectLibraryConfig.cmake
+# and the runtime DLL staging in PostBuild.cmake.
+if(CMAKE_BUILD_TYPE MATCHES "^(Debug|Dev)$")
+  set(VCPKG_BUILD_TYPE "debug"
+      CACHE STRING "vcpkg dependency configuration to build" FORCE)
+elseif(CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$")
+  set(VCPKG_BUILD_TYPE "release"
+      CACHE STRING "vcpkg dependency configuration to build" FORCE)
+endif()
+message(STATUS "vcpkg: building only ${VCPKG_BUILD_TYPE} dependency variants")
+
 if(NOT DEFINED ENV{VCPKG_ROOT})
   message(
     FATAL_ERROR "VCPKG_ROOT must be set to use the ascii-chat vcpkg toolchain")
@@ -37,72 +47,6 @@ elseif(WIN32)
     set(_asciichat_vcpkg_triplet "x64-windows")
   endif()
 endif()
-
-# Windows Clang ASan uses the release DLL CRT. Select release-only vcpkg
-# packages before project() loads the toolchain so dependencies do not
-# introduce a second, debug CRT into the instrumented process.
-get_filename_component(_asciichat_vcpkg_compiler "${CMAKE_C_COMPILER}" NAME_WE)
-if(
-  CMAKE_HOST_WIN32
-  AND
-  CMAKE_BUILD_TYPE
-  STREQUAL
-  "Debug"
-  AND
-  (NOT DEFINED ASCIICHAT_ENABLE_SANITIZERS OR ASCIICHAT_ENABLE_SANITIZERS)
-  AND
-  NOT
-  _asciichat_vcpkg_compiler
-  STREQUAL
-  "cl"
-  AND
-  _asciichat_vcpkg_triplet
-  MATCHES
-  "^(x64|x86|arm64)-windows$")
-  string(APPEND _asciichat_vcpkg_triplet "-release")
-  set(VCPKG_TARGET_TRIPLET "${_asciichat_vcpkg_triplet}"
-      CACHE STRING "vcpkg target triplet" FORCE)
-endif()
-set(_asciichat_vcpkg_installed_dir "${DEPENDENCY_CACHE_ROOT}/vcpkg")
-if(_asciichat_vcpkg_triplet MATCHES "-windows-release$")
-  # A manifest install can remove packages from the previous triplet.
-  # Keep the ASan-compatible dependencies separate from the regular Windows
-  # cache.
-  set(_asciichat_vcpkg_installed_dir
-      "${DEPENDENCY_CACHE_ROOT}/vcpkg-windows-asan")
-  # Reuse previously populated caches until they are moved to the new path.
-  if(NOT IS_DIRECTORY "${_asciichat_vcpkg_installed_dir}"
-     AND IS_DIRECTORY "${DEPENDENCY_CACHE_ROOT}/vcpkg-windows-release")
-    set(_asciichat_vcpkg_installed_dir
-        "${DEPENDENCY_CACHE_ROOT}/vcpkg-windows-release")
-  endif()
-  if(
-    NOT
-    EXISTS
-    "$ENV{VCPKG_ROOT}/triplets/${_asciichat_vcpkg_triplet}.cmake"
-    AND
-    NOT
-    EXISTS
-    "$ENV{VCPKG_ROOT}/triplets/community/${_asciichat_vcpkg_triplet}.cmake")
-    list(APPEND VCPKG_OVERLAY_TRIPLETS
-         "${CMAKE_CURRENT_LIST_DIR}/../../vcpkg-triplets")
-    list(REMOVE_DUPLICATES VCPKG_OVERLAY_TRIPLETS)
-  endif()
-  set(VCPKG_BUILD_TYPE "release"
-      CACHE STRING "vcpkg dependency configuration to build" FORCE)
-elseif(CMAKE_BUILD_TYPE MATCHES "^(Debug|Dev)$")
-  set(VCPKG_BUILD_TYPE "debug"
-      CACHE STRING "vcpkg dependency configuration to build" FORCE)
-elseif(CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$")
-  set(VCPKG_BUILD_TYPE "release"
-      CACHE STRING "vcpkg dependency configuration to build" FORCE)
-endif()
-set(VCPKG_INSTALLED_DIR "${_asciichat_vcpkg_installed_dir}"
-    CACHE PATH "Persistent vcpkg installed dependency tree" FORCE)
-message(
-  STATUS
-    "vcpkg: selecting ${VCPKG_BUILD_TYPE} dependencies for ${_asciichat_vcpkg_triplet}"
-)
 
 # A restored dependency cache can contain a complete triplet without vcpkg's
 # global manifest status file.  Disable manifest installation only when the
@@ -143,10 +87,7 @@ if(
   "${_asciichat_vcpkg_triplet_root}/share/x264/copyright"
   AND
   EXISTS
-  "${_asciichat_vcpkg_triplet_root}/share/x265/copyright"
-  AND
-  (NOT _asciichat_vcpkg_triplet MATCHES "-windows-release$" OR
-   EXISTS "${_asciichat_vcpkg_triplet_root}/lib/avcodec.lib"))
+  "${_asciichat_vcpkg_triplet_root}/share/x265/copyright")
   if(
     CMAKE_BUILD_TYPE
     STREQUAL

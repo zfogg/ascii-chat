@@ -1,13 +1,3 @@
-/**
- * @weakgroup http_transport
- * @{
- */
-
-/**
- * @file
- * @ingroup http_transport
- */
-
 #pragma once
 
 #include <ascii-chat/asciichat_errno.h>
@@ -49,5 +39,3 @@ asciichat_error_t http2_connection_submit_response(
     http2_connection_t *connection, int32_t stream_id, unsigned status,
     const http_header_t *headers, size_t header_count, const void *body,
     size_t body_length);
-
-/** @} */

@@ -1,10 +1,7 @@
 /**
- * @file
- * @ingroup session
- */
-
-/**
+ * @file session/audio.h
  * @brief 🔊 Session-level audio coordination wrapper
+ * @ingroup session
  * @addtogroup session
  * @{
  *
@@ -39,7 +36,6 @@
 
 #pragma once
 
-#include <ascii-chat/api.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -82,7 +78,7 @@ typedef struct session_audio_ctx session_audio_ctx_t;
  *
  * @ingroup session
  */
-ASCIICHAT_API session_audio_ctx_t *session_audio_create(bool is_host);
+session_audio_ctx_t *session_audio_create(bool is_host);
 
 /**
  * @brief Destroy session audio context and free resources
@@ -93,7 +89,7 @@ ASCIICHAT_API session_audio_ctx_t *session_audio_create(bool is_host);
  *
  * @ingroup session
  */
-ASCIICHAT_API void session_audio_destroy(session_audio_ctx_t *ctx);
+void session_audio_destroy(session_audio_ctx_t *ctx);
 
 /** @} */
 
@@ -112,8 +108,7 @@ ASCIICHAT_API void session_audio_destroy(session_audio_ctx_t *ctx);
  *
  * @ingroup session
  */
-ASCIICHAT_API asciichat_error_t
-session_audio_start_capture(session_audio_ctx_t *ctx);
+asciichat_error_t session_audio_start_capture(session_audio_ctx_t *ctx);
 
 /**
  * @brief Start audio playback (speaker output)
@@ -178,9 +173,8 @@ bool session_audio_is_running(session_audio_ctx_t *ctx);
  *
  * @ingroup session
  */
-ASCIICHAT_API size_t session_audio_read_captured(session_audio_ctx_t *ctx,
-                                                 float *buffer,
-                                                 size_t num_samples);
+size_t session_audio_read_captured(session_audio_ctx_t *ctx, float *buffer,
+                                   size_t num_samples);
 
 /**
  * @brief Write audio samples for playback
@@ -278,10 +272,9 @@ size_t session_audio_mix_excluding(session_audio_ctx_t *ctx,
 /** @} */
 
 /* Configure a borrowed local source before starting audio. */
-ASCIICHAT_API void session_audio_set_capture_source(session_audio_ctx_t *ctx,
-                                                    void *source);
+void session_audio_set_capture_source(session_audio_ctx_t *ctx, void *source);
 
-ASCIICHAT_API void *session_audio_get_context(session_audio_ctx_t *ctx);
+void *session_audio_get_context(session_audio_ctx_t *ctx);
 
 #ifdef __cplusplus
 }

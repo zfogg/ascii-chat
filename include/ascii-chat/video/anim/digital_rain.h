@@ -1,12 +1,9 @@
 #pragma once
 
 /**
- * @file
- * @ingroup video
- */
-
-/**
+ * @file video/anim/digital_rain.h
  * @brief Matrix-style digital rain effect for ASCII frames
+ * @ingroup video
  * @addtogroup video
  * @{
  *
@@ -44,7 +41,6 @@
  */
 
 #include "../../common.h"
-#include <ascii-chat/api.h>
 #include <ascii-chat/video/anim/controller.h>
 #include <libplatform/terminal.h>
 #include <stdbool.h>
@@ -186,7 +182,7 @@ typedef struct digital_rain {
  * @note Caller must call digital_rain_destroy() to free resources
  * @note Returns NULL on memory allocation failure
  */
-ASCIICHAT_API digital_rain_t *digital_rain_init(int num_columns, int num_rows);
+digital_rain_t *digital_rain_init(int num_columns, int num_rows);
 
 /**
  * @brief Destroy digital rain effect context
@@ -195,7 +191,7 @@ ASCIICHAT_API digital_rain_t *digital_rain_init(int num_columns, int num_rows);
  * Frees all resources associated with the digital rain context.
  * Safe to call with NULL pointer.
  */
-ASCIICHAT_API void digital_rain_destroy(digital_rain_t *rain);
+void digital_rain_destroy(digital_rain_t *rain);
 
 /* ============================================================================
  * Effect Application
@@ -229,8 +225,8 @@ ASCIICHAT_API void digital_rain_destroy(digital_rain_t *rain);
  * @note Works with both color and monochrome frames
  * @note Preserves existing ANSI codes (may override colors)
  */
-ASCIICHAT_API char *digital_rain_apply(digital_rain_t *rain, const char *frame,
-                                       float delta_time);
+char *digital_rain_apply(digital_rain_t *rain, const char *frame,
+                         float delta_time);
 
 /**
  * @brief Reset digital rain effect state
@@ -279,8 +275,8 @@ void digital_rain_set_color(digital_rain_t *rain, uint8_t r, uint8_t g,
  * Automatically sets the rain color based on the active color filter.
  * If filter is COLOR_FILTER_NONE, uses default Matrix green.
  */
-ASCIICHAT_API void digital_rain_set_color_from_filter(digital_rain_t *rain,
-                                                      color_filter_t filter);
+void digital_rain_set_color_from_filter(digital_rain_t *rain,
+                                        color_filter_t filter);
 
 /** Approximate ink-coverage group for printable ASCII, or -1 for an unmapped
  * glyph. */

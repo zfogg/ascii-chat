@@ -1,13 +1,3 @@
-/**
- * @weakgroup session
- * @{
- */
-
-/**
- * @file
- * @ingroup session
- */
-
 /** Shared server-mode orchestration. Networking is owned by network_server_t;
  * modes supply one callback set for TCP, WebSocket, and authenticated peers.
  * Listeners are constructed before init_fn and started only after it succeeds.
@@ -99,11 +89,9 @@ ASCIICHAT_API asciichat_mdns_t *session_server_like_get_mdns_ctx(void);
 
 ASCIICHAT_API nat_upnp_context_t *session_server_like_get_upnp_ctx(void);
 
-asciichat_error_t session_server_like_mdns_advertise(const char *name,
-                                                     const char *type,
-                                                     uint16_t port,
-                                                     const char **txt,
-                                                     size_t txt_count);
+ASCIICHAT_API asciichat_error_t session_server_like_mdns_advertise(
+    const char *name, const char *type, uint16_t port, const char **txt,
+    size_t txt_count);
 
 ASCIICHAT_API bool session_server_like_shutdown_requested(void);
 
@@ -112,5 +100,3 @@ ASCIICHAT_API void session_server_like_request_shutdown(void);
 #ifdef __cplusplus
 }
 #endif
-
-/** @} */

@@ -1,13 +1,8 @@
 /**
- * @file
- * @ingroup packet_parsing network
+ * @file network/packet.c
+ * @ingroup network
  * @brief 📦 Packet protocol handler with CRC validation, encryption, and
  * compression
- */
-
-/**
- * @weakgroup packet_parsing
- * @{
  */
 
 #include <ascii-chat/asciichat_errno.h>
@@ -52,14 +47,6 @@ void protocol_version_packet_init(protocol_version_packet_t *version,
   version->supports_encryption = supports_encryption;
 }
 
-packet_header_t packet_encrypted_header(size_t length) {
-  return (packet_header_t){.magic = HOST_TO_NET_U64(PACKET_MAGIC),
-                           .type = HOST_TO_NET_U16(PACKET_TYPE_ENCRYPTED),
-                           .length = HOST_TO_NET_U32((uint32_t)length),
-                           .crc32 = 0,
-                           .client_id = 0};
-}
-
 asciichat_error_t packet_header_build(packet_header_t *header,
                                       packet_type_t type,
                                       const socket_buffer_t *payload,
@@ -70,18 +57,10 @@ asciichat_error_t packet_header_build(packet_header_t *header,
   uint32_t crc = 0;
   for (size_t i = 0; i < count; ++i) {
     if ((!payload[i].data && payload[i].len) ||
-        payload[i].len > packet_type_max_payload(type) - length)
+        payload[i].len > MAX_PACKET_SIZE - length)
       return SET_ERRNO(ERROR_NETWORK_SIZE, "Invalid packet payload size");
     length += payload[i].len;
-    if (type != PACKET_TYPE_ENCRYPTED)
-      crc = asciichat_crc32_update(crc, payload[i].data, payload[i].len);
-  }
-  if (type == PACKET_TYPE_ENCRYPTED) {
-    if (client_id != 0)
-      return SET_ERRNO(ERROR_INVALID_PARAM,
-                       "Encrypted packet client ID must be zero");
-    *header = packet_encrypted_header(length);
-    return ASCIICHAT_OK;
+    crc = asciichat_crc32_update(crc, payload[i].data, payload[i].len);
   }
   *header = (packet_header_t){.magic = HOST_TO_NET_U64(PACKET_MAGIC),
                               .type = HOST_TO_NET_U16(type),
@@ -122,21 +101,11 @@ asciichat_error_t packet_validate(const void *packet, size_t length,
   size_t payload = length - sizeof(header);
   if (NET_TO_HOST_U64(header.magic) != PACKET_MAGIC ||
       NET_TO_HOST_U32(header.length) != payload ||
-      payload >
-          (limit ? MIN(limit, packet_type_max_payload(
-                                  (packet_type_t)NET_TO_HOST_U16(header.type)))
-                 : packet_type_max_payload(
-                       (packet_type_t)NET_TO_HOST_U16(header.type))))
+      payload > (limit ? limit : MAX_PACKET_SIZE))
     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Invalid packet framing or size");
-  if (NET_TO_HOST_U16(header.type) == PACKET_TYPE_ENCRYPTED) {
-    const packet_header_t canonical = packet_encrypted_header(payload);
-    if (memcmp(&header, &canonical, sizeof(header)) != 0)
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Invalid encrypted packet header");
-  } else if (asciichat_crc32((const uint8_t *)packet + sizeof(header),
-                             payload) != NET_TO_HOST_U32(header.crc32)) {
+  if (asciichat_crc32((const uint8_t *)packet + sizeof(header), payload) !=
+      NET_TO_HOST_U32(header.crc32))
     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, "Packet CRC mismatch");
-  }
   if (output)
     *output = header;
   return ASCIICHAT_OK;
@@ -225,9 +194,9 @@ static asciichat_error_t packet_validate_header(const packet_header_t *header,
   }
 
   // Validate packet size with bounds checking
-  if (len > packet_type_max_payload((packet_type_t)type)) {
-    return SET_ERRNO(ERROR_NETWORK_SIZE, "Packet too large: %u > %zu", len,
-                     packet_type_max_payload((packet_type_t)type));
+  if (len > MAX_PACKET_SIZE) {
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Packet too large: %u > %d", len,
+                     MAX_PACKET_SIZE);
   }
 
   // Validate packet type and size constraints
@@ -269,16 +238,6 @@ static asciichat_error_t packet_validate_header(const packet_header_t *header,
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
                        "Invalid ping/pong packet size: %u", len);
     }
-    break;
-  case PACKET_TYPE_RENDER_DIMENSIONS:
-    if (len != sizeof(render_dimensions_packet_t))
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Invalid render dimensions length: %u", len);
-    break;
-  case PACKET_TYPE_VIDEO_UPLOAD_TARGET:
-    if (len != sizeof(video_upload_target_packet_t))
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Invalid video upload target length: %u", len);
     break;
   case PACKET_TYPE_CLIENT_CAPABILITIES:
     // Client capabilities packet can be empty or contain capability data
@@ -356,9 +315,6 @@ static asciichat_error_t packet_validate_header(const packet_header_t *header,
   case PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE:
   case PACKET_TYPE_CRYPTO_NO_ENCRYPTION:
   case PACKET_TYPE_ENCRYPTED:
-    if (crc != 0 || header->client_id != 0)
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Invalid encrypted packet header");
     // Crypto packets are validated by the crypto handshake context
     // This is just a basic sanity check for extremely large packets
     if (len > 65536) { // 64KB should be enough for even large post-quantum
@@ -462,23 +418,25 @@ asciichat_error_t packet_send(socket_t sockfd, packet_type_t type,
   }
 
   if (len > MAX_PACKET_SIZE) {
-    return SET_ERRNO(ERROR_NETWORK_SIZE, "Packet too large: %zu > %zu", len,
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Packet too large: %zu > %d", len,
                      MAX_PACKET_SIZE);
   }
 
   if (len && !data)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing packet payload");
-  packet_header_t header;
-  const socket_buffer_t payload = {data, len};
-  asciichat_error_t result = packet_header_build(&header, type, &payload, 1, 0);
-  if (result != ASCIICHAT_OK)
-    return result;
+  packet_header_t header = {
+      .magic = HOST_TO_NET_U64(PACKET_MAGIC),
+      .type = HOST_TO_NET_U16((uint16_t)type),
+      .length = HOST_TO_NET_U32((uint32_t)len),
+      .crc32 = HOST_TO_NET_U32(len > 0 ? asciichat_crc32(data, len) : 0),
+      .client_id = HOST_TO_NET_U32(
+          0)}; // Always initialize client_id to 0 in network byte order
 
   // Calculate timeout based on packet size (in nanoseconds)
   uint64_t timeout = packet_send_timeout_ns(len);
 
   socket_buffer_t slices[] = {{&header, sizeof(header)}, {data, len}};
-  result = socket_sendv_all(sockfd, slices, 2, timeout);
+  asciichat_error_t result = socket_sendv_all(sockfd, slices, 2, timeout);
   if (result != ASCIICHAT_OK)
     return result;
 
@@ -565,8 +523,7 @@ asciichat_error_t packet_receive(socket_t sockfd, packet_type_t *type,
     }
 
     // Validate CRC32
-    if (pkt_type != PACKET_TYPE_ENCRYPTED &&
-        packet_validate_crc32(payload, pkt_len, expected_crc) != ASCIICHAT_OK) {
+    if (packet_validate_crc32(payload, pkt_len, expected_crc) != ASCIICHAT_OK) {
       // Error context is already set by packet_validate_crc32
       return ERROR_NETWORK_PROTOCOL;
     }
@@ -602,7 +559,7 @@ asciichat_error_t send_packet_secure(socket_t sockfd, packet_type_t type,
   if (sockfd == INVALID_SOCKET_VALUE)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid packet socket");
   if (len > MAX_PACKET_SIZE) {
-    return SET_ERRNO(ERROR_NETWORK_SIZE, "Packet too large: %zu > %zu", len,
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Packet too large: %zu > %d", len,
                      MAX_PACKET_SIZE);
   }
 
@@ -1256,11 +1213,7 @@ av_send_audio_opus_batch(socket_t sockfd, const uint8_t *opus_data,
   size_t header_size =
       16; // sample_rate (4), frame_duration (4), frame_count (4), reserved (4)
   size_t frame_sizes_bytes = (size_t)frame_count * sizeof(uint16_t);
-  size_t total_size;
-  if (checked_size_add(header_size + frame_sizes_bytes, opus_size,
-                       &total_size) != ASCIICHAT_OK ||
-      total_size > MAX_PACKET_SIZE)
-    return SET_ERRNO(ERROR_NETWORK_SIZE, "Opus batch exceeds the packet limit");
+  size_t total_size = header_size + frame_sizes_bytes + opus_size;
   void *packet_data = buffer_alloc(NULL, total_size);
   if (!packet_data) {
     return SET_ERRNO(
@@ -1309,10 +1262,11 @@ asciichat_error_t send_image_frame_packet(socket_t sockfd,
                      image_data, width, height);
   }
 
-  // Raw uploads use the 2K video bound; encoded uploads have separate limits.
-  if (width > MAX_RAW_VIDEO_WIDTH || height > MAX_RAW_VIDEO_HEIGHT) {
+  // Validate dimensions to prevent integer overflow
+  // Max reasonable dimensions: 4K (3840x2160) = ~25MB per frame
+  if (width > 4096 || height > 4096) {
     return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Image dimensions too large: %ux%u (max 2048x1080)", width,
+                     "Image dimensions too large: %ux%u (max 4096x4096)", width,
                      height);
   }
 
@@ -1414,11 +1368,8 @@ packet_recv_result_t receive_packet_secure_with_timeout(
   asciichat_error_t result =
       packet_validate(packet, length, MAX_PACKET_SIZE, NULL);
   packet_type_t type = NET_TO_HOST_U16(header.type);
-  const crypto_context_t *crypto = crypto_ctx;
   if (result == ASCIICHAT_OK && enforce_encryption &&
-      type != PACKET_TYPE_ENCRYPTED &&
-      (!packet_is_initial_handshake_type(type) ||
-       (crypto && crypto->handshake_complete)))
+      type != PACKET_TYPE_ENCRYPTED && !packet_is_initial_handshake_type(type))
     result = SET_ERRNO(ERROR_CRYPTO, "Unencrypted packet in encrypted session");
   if (result != ASCIICHAT_OK) {
     buffer_release(packet);
@@ -1441,5 +1392,3 @@ packet_recv_result_t receive_packet_secure_with_timeout(
   }
   return PACKET_RECV_SUCCESS;
 }
-
-/** @} */

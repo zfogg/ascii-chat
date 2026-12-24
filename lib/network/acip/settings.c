@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup acip
- */
-
-/**
- * @weakgroup acip
- * @{
- */
-
 #include <ascii-chat/common.h>
 #include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/acip/settings.h>
@@ -284,5 +274,3 @@ asciichat_error_t acip_settings_send(acip_transport_t *transport,
   SAFE_FREE(json);
   return result;
 }
-
-/** @} */

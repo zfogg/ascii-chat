@@ -6,15 +6,31 @@ This script tests the ACIP binary protocol by connecting to the ACDS server
 and sending SESSION_CREATE, SESSION_LOOKUP, and SESSION_JOIN packets.
 """
 
+# Apply the shared test policy before importing helpers or starting native children.
+from pathlib import Path as _TestPath
+import sys as _test_sys
+
+_test_sys.path.insert(
+    0,
+    str(
+        next(
+            p
+            for p in _TestPath(__file__).resolve().parents
+            if (p / "tests" / "_environment.py").is_file()
+        )
+        / "tests"
+    ),
+)
+import _environment  # noqa: F401
+
+
 import socket
 import struct
 import sys
 import time
 from dataclasses import dataclass
 
-from ascii_chat_tests.service import ACDS_PORT, ACIP_PORT
-
-# ACIP Packet Types (from include/ascii-chat/network/packet/types.h)
+# ACIP Packet Types (from include/ascii-chat/network/packet/packet.h)
 PACKET_TYPE_ACIP_SESSION_CREATE = 6000
 PACKET_TYPE_ACIP_SESSION_CREATED = 6001
 PACKET_TYPE_ACIP_SESSION_LOOKUP = 6002
@@ -106,7 +122,7 @@ def test_session_create(sock: socket.socket):
     expose_ip_publicly = 0
     reserved_string_len = 0  # Auto-generate session string
     server_address = b"127.0.0.1".ljust(64, b"\x00")  # Server address (null-padded)
-    server_port = ACIP_PORT
+    server_port = 27224  # Default ACIP port
 
     # Multi-key protocol: add total_keys and key_index for upfront key count
     # Format: identity_pubkey(32) + signature(64) + timestamp(8) + capabilities(1) + max_participants(1)
@@ -268,7 +284,7 @@ def test_session_join(sock: socket.socket, session_string: str):
 def main():
     """Run all ACDS protocol tests"""
     host = "127.0.0.1"
-    port = ACDS_PORT
+    port = 27225
 
     print(f"Connecting to ACDS server at {host}:{port}...")
 
@@ -313,21 +329,4 @@ def main():
 
 
 if __name__ == "__main__":
-    # Apply the shared test policy before importing helpers or starting native children.
-    from pathlib import Path as _TestPath
-    import sys as _test_sys
-
-    _test_sys.path.insert(
-        0,
-        str(
-            next(
-                p
-                for p in _TestPath(__file__).resolve().parents
-                if (p / "tests" / "_environment.py").is_file()
-            )
-            / "tests"
-        ),
-    )
-    import _environment  # noqa: F401
-
     sys.exit(main())

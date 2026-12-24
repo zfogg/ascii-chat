@@ -1,12 +1,9 @@
 #pragma once
 
 /**
- * @file
- * @ingroup media
- */
-
-/**
+ * @file media/source.h
  * @brief 🎬 Unified media source abstraction for webcam, files, and stdin
+ * @ingroup media
  * @addtogroup media
  * @{
  *
@@ -82,7 +79,6 @@
  */
 
 #include "../common.h"
-#include <ascii-chat/api.h>
 #include <ascii-chat/video/rgba/image.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -155,8 +151,7 @@ typedef struct media_source_t media_source_t;
  *
  * @ingroup media
  */
-ASCIICHAT_API media_source_t *media_source_create(media_source_type_t type,
-                                                  const char *path);
+media_source_t *media_source_create(media_source_type_t type, const char *path);
 
 /**
  * @brief Destroy media source and free resources
@@ -169,7 +164,7 @@ ASCIICHAT_API media_source_t *media_source_create(media_source_type_t type,
  *
  * @ingroup media
  */
-ASCIICHAT_API void media_source_destroy(media_source_t *source);
+void media_source_destroy(media_source_t *source);
 
 /* ============================================================================
  * Video Operations
@@ -199,7 +194,7 @@ ASCIICHAT_API void media_source_destroy(media_source_t *source);
  *
  * @ingroup media
  */
-ASCIICHAT_API image_t *media_source_read_video(media_source_t *source);
+image_t *media_source_read_video(media_source_t *source);
 
 /**
  * @brief Check if media source has video stream
@@ -213,7 +208,7 @@ ASCIICHAT_API image_t *media_source_read_video(media_source_t *source);
  *
  * @ingroup media
  */
-ASCIICHAT_API bool media_source_has_video(media_source_t *source);
+bool media_source_has_video(media_source_t *source);
 
 /* ============================================================================
  * Audio Operations
@@ -248,8 +243,8 @@ ASCIICHAT_API bool media_source_has_video(media_source_t *source);
  *
  * @ingroup media
  */
-ASCIICHAT_API size_t media_source_read_audio(media_source_t *source,
-                                             float *buffer, size_t num_samples);
+size_t media_source_read_audio(media_source_t *source, float *buffer,
+                               size_t num_samples);
 
 /**
  * @brief Check if media source has audio stream
@@ -263,7 +258,7 @@ ASCIICHAT_API size_t media_source_read_audio(media_source_t *source,
  *
  * @ingroup media
  */
-ASCIICHAT_API bool media_source_has_audio(media_source_t *source);
+bool media_source_has_audio(media_source_t *source);
 
 /* ============================================================================
  * Playback Control
@@ -288,7 +283,7 @@ ASCIICHAT_API bool media_source_has_audio(media_source_t *source);
  *
  * @ingroup media
  */
-ASCIICHAT_API void media_source_set_loop(media_source_t *source, bool loop);
+void media_source_set_loop(media_source_t *source, bool loop);
 
 /**
  * @brief Pause media playback
@@ -308,7 +303,7 @@ ASCIICHAT_API void media_source_set_loop(media_source_t *source, bool loop);
  *
  * @ingroup media
  */
-ASCIICHAT_API void media_source_pause(media_source_t *source);
+void media_source_pause(media_source_t *source);
 
 /**
  * @brief Resume media playback after pause
@@ -322,7 +317,7 @@ ASCIICHAT_API void media_source_pause(media_source_t *source);
  *
  * @ingroup media
  */
-ASCIICHAT_API void media_source_resume(media_source_t *source);
+void media_source_resume(media_source_t *source);
 
 /**
  * @brief Check if media source is paused
@@ -333,7 +328,7 @@ ASCIICHAT_API void media_source_resume(media_source_t *source);
  *
  * @ingroup media
  */
-ASCIICHAT_API bool media_source_is_paused(media_source_t *source);
+bool media_source_is_paused(media_source_t *source);
 
 /**
  * @brief Toggle pause state of media source
@@ -344,7 +339,7 @@ ASCIICHAT_API bool media_source_is_paused(media_source_t *source);
  *
  * @ingroup media
  */
-ASCIICHAT_API void media_source_toggle_pause(media_source_t *source);
+void media_source_toggle_pause(media_source_t *source);
 
 /**
  * @brief Check if media source reached end of stream
@@ -364,9 +359,7 @@ ASCIICHAT_API void media_source_toggle_pause(media_source_t *source);
  *
  * @ingroup media
  */
-ASCIICHAT_API bool media_source_at_end(media_source_t *source);
-/** Whether the audio decoder has reached EOF without looping. */
-ASCIICHAT_API bool media_source_audio_at_end(media_source_t *source);
+bool media_source_at_end(media_source_t *source);
 
 /**
  * @brief Rewind media source to beginning
@@ -385,7 +378,7 @@ ASCIICHAT_API bool media_source_audio_at_end(media_source_t *source);
  *
  * @ingroup media
  */
-ASCIICHAT_API asciichat_error_t media_source_rewind(media_source_t *source);
+asciichat_error_t media_source_rewind(media_source_t *source);
 
 /**
  * @brief Seek media source to timestamp
@@ -412,8 +405,8 @@ ASCIICHAT_API asciichat_error_t media_source_rewind(media_source_t *source);
  *
  * @ingroup media
  */
-ASCIICHAT_API asciichat_error_t media_source_seek(media_source_t *source,
-                                                  double timestamp_sec);
+asciichat_error_t media_source_seek(media_source_t *source,
+                                    double timestamp_sec);
 
 /**
  * @brief Get media source type
@@ -424,7 +417,7 @@ ASCIICHAT_API asciichat_error_t media_source_seek(media_source_t *source,
  *
  * @ingroup media
  */
-ASCIICHAT_API media_source_type_t media_source_get_type(media_source_t *source);
+media_source_type_t media_source_get_type(media_source_t *source);
 
 /**
  * @brief Get media duration in seconds
@@ -443,7 +436,7 @@ ASCIICHAT_API media_source_type_t media_source_get_type(media_source_t *source);
  *
  * @ingroup media
  */
-ASCIICHAT_API double media_source_get_duration(media_source_t *source);
+double media_source_get_duration(media_source_t *source);
 
 /**
  * @brief Get current playback position in seconds
@@ -461,11 +454,7 @@ ASCIICHAT_API double media_source_get_duration(media_source_t *source);
  *
  * @ingroup media
  */
-ASCIICHAT_API double media_source_get_position(media_source_t *source);
-
-/** Return true for a selected text track, including between its cues. */
-bool media_source_video_subtitle(media_source_t *source, char *text,
-                                 size_t capacity);
+double media_source_get_position(media_source_t *source);
 
 /**
  * @brief Get video frame rate in frames per second
@@ -484,7 +473,7 @@ bool media_source_video_subtitle(media_source_t *source, char *text,
  *
  * @ingroup media
  */
-ASCIICHAT_API double media_source_get_video_fps(media_source_t *source);
+double media_source_get_video_fps(media_source_t *source);
 
 /**
  * @brief Set audio context for playback buffer management
@@ -496,8 +485,7 @@ ASCIICHAT_API double media_source_get_video_fps(media_source_t *source);
  *
  * @ingroup media
  */
-ASCIICHAT_API void media_source_set_audio_context(media_source_t *source,
-                                                  void *audio_ctx);
+void media_source_set_audio_context(media_source_t *source, void *audio_ctx);
 
 /**
  * @brief Set exit signal callback for graceful shutdown during I/O
@@ -520,22 +508,21 @@ ASCIICHAT_API void media_source_set_audio_context(media_source_t *source,
  *
  * @ingroup media
  */
-ASCIICHAT_API void
-media_source_set_exit_callback(media_source_t *source,
-                               bool (*should_exit_callback)(void *),
-                               void *user_data);
+void media_source_set_exit_callback(media_source_t *source,
+                                    bool (*should_exit_callback)(void *),
+                                    void *user_data);
 
 /** @} */
 
 /* Audio-only sources retain file audio and select webcam video. Metadata
  * probing does not open the camera. */
-ASCIICHAT_API bool media_source_uses_webcam(media_source_t *source);
-ASCIICHAT_API asciichat_error_t
-media_source_start_video(media_source_t *source);
+bool media_source_uses_webcam(media_source_t *source);
+asciichat_error_t media_source_start_video(media_source_t *source);
 
-ASCIICHAT_API media_source_t *
-media_source_create_interruptible(media_source_type_t type, const char *path,
-                                  bool (*cancel)(void *), void *data);
+media_source_t *media_source_create_interruptible(media_source_type_t type,
+                                                  const char *path,
+                                                  bool (*cancel)(void *),
+                                                  void *data);
 
 #ifdef __cplusplus
 }

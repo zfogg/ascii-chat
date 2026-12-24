@@ -1,6 +1,5 @@
 /**
- * @file
- * @ingroup acds_strings
+ * @file discovery/strings.c
  * @brief Session string generation and validation implementation
  *
  * This module generates memorable session strings in the format:
@@ -8,11 +7,6 @@
  *
  * It maintains cached hashtables of adjectives and nouns for fast O(1)
  * validation, ensuring session strings only contain real words.
- */
-
-/**
- * @weakgroup acds_strings
- * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -253,17 +247,6 @@ static pcre2_code *session_format_regex_get(void) {
 
 asciichat_error_t acds_string_init(void) { return ASCIICHAT_OK; }
 
-static const char *pick_session_word(const char *const *words, size_t count) {
-  const char *word;
-  size_t length;
-  do {
-    word = words[randombytes_uniform((uint32_t)count)];
-    length = strlen(word);
-    // Match the per-word limits in SESSION_STRING_FORMAT_PATTERN.
-  } while (length < 2 || length > 12);
-  return word;
-}
-
 asciichat_error_t acds_string_generate(char *output, size_t output_size) {
   if (!output || output_size < SESSION_STRING_BUFFER_SIZE) {
     return SET_ERRNO(ERROR_INVALID_PARAM,
@@ -275,9 +258,15 @@ asciichat_error_t acds_string_generate(char *output, size_t output_size) {
   // is called No need to call sodium_init() again (redundant initialization
   // removed)
 
-  const char *adj = pick_session_word(adjectives, adjectives_count);
-  const char *noun1 = pick_session_word(nouns, nouns_count);
-  const char *noun2 = pick_session_word(nouns, nouns_count);
+  // Pick random adjective
+  uint32_t adj_idx = randombytes_uniform((uint32_t)adjectives_count);
+  const char *adj = adjectives[adj_idx];
+
+  // Pick two random nouns
+  uint32_t noun1_idx = randombytes_uniform((uint32_t)nouns_count);
+  uint32_t noun2_idx = randombytes_uniform((uint32_t)nouns_count);
+  const char *noun1 = nouns[noun1_idx];
+  const char *noun2 = nouns[noun2_idx];
 
   // Format: adjective-noun-noun
   int written =
@@ -399,5 +388,3 @@ bool is_session_string(const char *str) {
   log_dev("Valid session string: %s", str);
   return true;
 }
-
-/** @} */

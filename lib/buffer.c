@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup buffer
- */
-
-/**
- * @weakgroup buffer
- * @{
- */
-
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/debug/named.h>
@@ -15,7 +5,6 @@
 #include <libplatform/atomic.h>
 #include <libplatform/lifecycle.h>
 #include <libplatform/mutex.h>
-#include <stdckdint.h>
 #include <stdint.h>
 #include <string.h>
 
@@ -223,9 +212,9 @@ asciichat_error_t buffer_acquire(buffer_domain_t *domain, size_t size,
     capacity = size;
   size_t overhead =
       sizeof(buffer_header_t) + sizeof(buffer_header_t *) + alignment - 1;
-  size_t charge;
-  if (ckd_add(&charge, capacity, overhead))
+  if (capacity > SIZE_MAX - overhead)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Buffer capacity overflow");
+  size_t charge = capacity + overhead;
 
   mutex_lock(&domain->mutex);
   if (domain->closing) {
@@ -477,5 +466,3 @@ buffer_domain_t *buffer_control_domain(void) {
   buffer_system_init();
   return control_domain;
 }
-
-/** @} */

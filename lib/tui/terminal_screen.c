@@ -1,7 +1,6 @@
 #include <ascii-chat/otel.h>
 /**
- * @file
- * @ingroup tui
+ * @file tui/terminal_screen.c
  * @brief Reusable "fixed header + scrolling logs" terminal screen abstraction
  *
  * This module extracts the common rendering logic from splash.c and
@@ -15,11 +14,6 @@
  * - Color scheme integration
  */
 
-/**
- * @weakgroup tui
- * @{
- */
-
 #include "ascii-chat/common.h"
 #include "ascii-chat/log/grep.h"
 #include "ascii-chat/log/log.h"
@@ -29,7 +23,7 @@
 #include "ascii-chat/util/display.h"
 #include "ascii-chat/util/time.h"
 #include <ascii-chat/debug/named.h>
-#include <ascii-chat/session/log_buffer.h>
+#include <ascii-chat/session/session_log_buffer.h>
 #include <ascii-chat/tui/controller.h>
 #include <errno.h>
 #include <libplatform/atomic.h>
@@ -415,5 +409,3 @@ void terminal_screen_render(const terminal_screen_config_t *config) {
                              render_screen_snapshot, snapshot, bytes);
   SAFE_FREE(snapshot);
 }
-
-/** @} */

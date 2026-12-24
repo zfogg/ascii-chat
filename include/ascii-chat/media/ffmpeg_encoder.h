@@ -1,10 +1,5 @@
 /**
- * @weakgroup media
- * @{
- */
-
-/**
- * @file
+ * @file media/ffmpeg_encoder.h
  * @ingroup media
  * @brief FFmpeg video/image file encoder — codec selected from file extension
  *
@@ -173,12 +168,6 @@
 #pragma once
 #include <ascii-chat/asciichat_errno.h>
 #include <stdint.h>
-#include <stdio.h>
-
-/** Borrow a stream that receives a copy of muxed stdout recordings.
- * Configure before starting the render session and clear after it ends.
- */
-ASCIICHAT_API void ffmpeg_encoder_set_stdout_copy(FILE *stream);
 
 #ifdef __cplusplus
 extern "C" {
@@ -355,5 +344,3 @@ void ffmpeg_encoder_set_live_timing(ffmpeg_encoder_t *enc);
 #ifdef __cplusplus
 }
 #endif
-
-/** @} */

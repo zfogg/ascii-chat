@@ -1,14 +1,8 @@
 #include <ascii-chat/otel.h>
 #include <ascii-chat/stats/runtime.h>
 /**
- * @file
- * @ingroup network
+ * @file network/rate_limit/rate_limit.c
  * @brief 🚦 Rate limiting implementation with backend abstraction
- */
-
-/**
- * @weakgroup network
- * @{
  */
 
 #include <ascii-chat/log/log.h>
@@ -237,5 +231,3 @@ const char *rate_limiter_event_type_string(rate_event_type_t event_type) {
   }
   return event_type_strings[event_type];
 }
-
-/** @} */

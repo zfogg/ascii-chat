@@ -17,9 +17,9 @@
 #include <ascii-chat/network/acip/backpressure.h>
 #include <recast/defer.h>
 /**
- * @file
- * @ingroup webrtc
+ * @file networking/webrtc/webrtc.c
  * @brief WebRTC peer connection implementation using libdatachannel
+ * @ingroup webrtc
  *
  * Star topology: Session creator = server, others = clients
  * - Server: Creates local offer, waits for client answers
@@ -27,11 +27,6 @@
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
- */
-
-/**
- * @weakgroup webrtc
- * @{
  */
 
 #include <ascii-chat/asciichat_errno.h>
@@ -1183,5 +1178,3 @@ int webrtc_get_rtc_id(webrtc_peer_connection_t *pc) {
   }
   return pc->rtc_id;
 }
-
-/** @} */

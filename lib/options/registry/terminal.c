@@ -1,7 +1,7 @@
 /**
- * @file
- * @ingroup options
+ * @file terminal.c
  * @brief Terminal display options
+ * @ingroup options
  *
  * Options for controlling terminal dimensions, color modes, UTF-8 support,
  * and terminal capabilities.
@@ -10,12 +10,6 @@
  * @date January 2026
  */
 
-/**
- * @weakgroup options
- * @{
- */
-
-#include <ascii-chat/options/help.inc>
 #include <ascii-chat/tui/too_small.h>
 #include <options/registry/common.h>
 #include <options/registry/metadata.h>
@@ -31,9 +25,11 @@ const registry_entry_t g_terminal_entries[] = {
      'x',
      OPTION_TYPE_INT,
      offsetof(options_t, width),
-     OPT_FLAG_TERMINAL_WIDTH_DEFAULT,
+     &default_width_value,
      sizeof(int),
-     OPTION_HELP_TERMINAL_WIDTH,
+     "Terminal width in characters. Can be controlled using $COLUMNS. By "
+     "default your terminal width is detected at "
+     "runtime and this value is updated automatically.",
      "TERMINAL",
      NULL,
      false,
@@ -51,9 +47,11 @@ const registry_entry_t g_terminal_entries[] = {
      'y',
      OPTION_TYPE_INT,
      offsetof(options_t, height),
-     OPT_FLAG_TERMINAL_HEIGHT_DEFAULT,
+     &default_height_value,
      sizeof(int),
-     OPTION_HELP_TERMINAL_HEIGHT,
+     "Terminal height in characters. Can be controlled using $ROWS. By default "
+     "your terminal height is detected at "
+     "runtime and this value is updated automatically.",
      "TERMINAL",
      NULL,
      false,
@@ -71,9 +69,13 @@ const registry_entry_t g_terminal_entries[] = {
      '\0',
      OPTION_TYPE_CALLBACK,
      offsetof(options_t, color_mode),
-     OPT_FLAG_TERMINAL_COLOR_MODE_DEFAULT,
+     &default_color_mode_value,
      sizeof(terminal_color_mode_t),
-     OPTION_HELP_TERMINAL_COLOR_MODE,
+     "Terminal color level (auto, none, 16, 256, truecolor). This controls "
+     "what ANSI escape codes ascii-chat will use "
+     "for console logging and display output if color is enabled. Press 'c' "
+     "during rendering to cycle. See also "
+     "--color.",
      "TERMINAL",
      NULL,
      false,
@@ -92,9 +94,10 @@ const registry_entry_t g_terminal_entries[] = {
      '\0',
      OPTION_TYPE_ACTION,
      0,
-     OPT_FLAG_TERMINAL_SHOW_CAPABILITIES_DEFAULT,
+     NULL,
      0,
-     OPTION_HELP_TERMINAL_SHOW_CAPABILITIES,
+     "Show detected terminal capabilities and exit (useful for debugging and "
+     "scripting).",
      "TERMINAL",
      NULL,
      false,
@@ -110,9 +113,10 @@ const registry_entry_t g_terminal_entries[] = {
      '\0',
      OPTION_TYPE_CALLBACK,
      offsetof(options_t, force_utf8),
-     OPT_FLAG_TERMINAL_UTF8_DEFAULT,
+     &default_force_utf8_value,
      sizeof(int),
-     OPTION_HELP_TERMINAL_UTF8,
+     "UTF-8 support setting: 'auto' (default, auto-detect), 'true' (force "
+     "UTF-8 on), or 'false' (force UTF-8 off).",
      "TERMINAL",
      NULL,
      false,
@@ -131,9 +135,10 @@ const registry_entry_t g_terminal_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, strip_ansi),
-     OPT_FLAG_TERMINAL_STRIP_ANSI_DEFAULT,
+     &default_strip_ansi_value,
      sizeof(bool),
-     OPTION_HELP_TERMINAL_STRIP_ANSI,
+     "Strip ANSI escape sequences from output before printing. Useful for "
+     "scripting and debugging.",
      "TERMINAL",
      NULL,
      false,
@@ -149,9 +154,11 @@ const registry_entry_t g_terminal_entries[] = {
      '\0',
      OPTION_TYPE_CALLBACK,
      offsetof(options_t, color),
-     OPT_FLAG_TERMINAL_COLOR_DEFAULT,
+     &default_color_value,
      sizeof(int),
-     OPTION_HELP_TERMINAL_COLOR,
+     "Color output setting: 'auto' (default, smart detection), 'true' (force "
+     "colors on), or 'false' (force colors "
+     "off).",
      "TERMINAL",
      NULL,
      false,
@@ -168,5 +175,3 @@ const registry_entry_t g_terminal_entries[] = {
      NULL},
 
     REGISTRY_TERMINATOR()};
-
-/** @} */

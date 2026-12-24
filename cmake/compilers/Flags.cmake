@@ -23,8 +23,6 @@
 include(CheckCCompilerFlag)
 include(${CMAKE_CURRENT_LIST_DIR}/SourcePaths.cmake)
 include(CheckLinkerFlag)
-include(CheckCXXSourceCompiles)
-include(CMakePushCheckState)
 include(CheckPIESupported)
 include(CheckCSourceRuns)
 
@@ -145,47 +143,6 @@ function(configure_base_compiler_flags)
     target_link_options(asciichat-project-options INTERFACE -rtlib=compiler-rt)
   endif()
 
-  # Some Linux Clang toolchains do not link an unwinder with compiler-rt.
-  # Keep native C++ exception cleanup linkable in that configuration.
-  if(
-    CMAKE_SYSTEM_NAME
-    STREQUAL
-    "Linux"
-    AND
-    NOT
-    USE_MUSL
-    AND
-    NOT
-    CMAKE_CROSSCOMPILING
-    AND
-    CMAKE_CXX_COMPILER_ID
-    STREQUAL
-    "Clang")
-    block()
-      cmake_push_check_state(RESET)
-      set(CMAKE_TRY_COMPILE_TARGET_TYPE EXECUTABLE)
-      set(CMAKE_REQUIRED_LINK_OPTIONS -rtlib=compiler-rt)
-      set(_unwind_probe
-          [=[
-extern "C" void _Unwind_Resume(void *);
-int main() { _Unwind_Resume(nullptr); }
-]=])
-      check_cxx_source_compiles("${_unwind_probe}"
-                                ASCIICHAT_CLANG_CXX_UNWIND_LINKS)
-      if(NOT ASCIICHAT_CLANG_CXX_UNWIND_LINKS)
-        list(APPEND CMAKE_REQUIRED_LINK_OPTIONS -unwindlib=libgcc)
-        check_cxx_source_compiles("${_unwind_probe}"
-                                  ASCIICHAT_CLANG_CXX_LIBGCC_UNWIND_LINKS)
-        if(ASCIICHAT_CLANG_CXX_LIBGCC_UNWIND_LINKS)
-          target_link_options(
-            asciichat-project-options
-            INTERFACE "$<$<LINK_LANG_AND_ID:CXX,Clang>:-unwindlib=libgcc>")
-        endif()
-      endif()
-      cmake_pop_check_state()
-    endblock()
-  endif()
-
   # Base warning flags for Clang/GCC compilers
   # -Wall: Enable common warnings
   # -Wextra: Enable extra warnings
@@ -256,17 +213,7 @@ endfunction()
 # Use LLD linker for all builds — required for -Wl,-mllvm flags (ThinLTO, PIC)
 # and 2-3x faster than GNU ld / ld64.
 function(configure_lld_linker)
-  if(
-    NOT
-    WIN32
-    AND
-    CMAKE_C_COMPILER_ID
-    MATCHES
-    "Clang"
-    AND
-    (NOT CMAKE_LINKER_TYPE OR CMAKE_LINKER_TYPE STREQUAL "LLD")
-    AND
-    (NOT CMAKE_UTILS_LINKER OR CMAKE_UTILS_LINKER MATCHES "^(AUTO|LLVM)$"))
+  if(NOT WIN32 AND CMAKE_C_COMPILER_ID MATCHES "Clang")
     if(ASCIICHAT_LLD_EXECUTABLE AND EXISTS "${ASCIICHAT_LLD_EXECUTABLE}")
       execute_process(
         COMMAND "${ASCIICHAT_LLD_EXECUTABLE}" --version
@@ -547,7 +494,9 @@ function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA
     )
 
     if(ASCIICHAT_RELEASE_ENABLE_FAST_MATH)
-      set(_fast_math_options
+      target_compile_options(
+        asciichat-project-options
+        INTERFACE
           -fno-math-errno # Don't set errno for math functions (faster)
           -fno-signed-zeros # Allow optimizations that ignore sign of zero
           -freciprocal-math # Allow reciprocal approximations
@@ -557,12 +506,6 @@ function(configure_release_flags PLATFORM_DARWIN PLATFORM_LINUX IS_ROSETTA
           # Allow unsafe math optimizations (enables several flags at once)
           -ffp-contract=fast
           -ffinite-math-only)
-      # Interface flags follow PRIVATE options on the command line.
-      target_compile_options(
-        asciichat-project-options
-        INTERFACE
-          "$<$<NOT:$<STREQUAL:$<TARGET_PROPERTY:NAME>,ascii-chat-audio>>:${_fast_math_options}>"
-      )
     endif()
 
     # GCC-specific optimizations (GCC has more aggressive tree/loop opts than

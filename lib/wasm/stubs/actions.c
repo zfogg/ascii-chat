@@ -1,12 +1,6 @@
 /**
- * @file
- * @ingroup wasm_platform
+ * @file lib/wasm/stubs/actions.c
  * @brief Browser replacements for native command-line actions.
- */
-
-/**
- * @weakgroup wasm_platform
- * @{
  */
 
 #include <ascii-chat/options/actions.h>
@@ -86,5 +80,3 @@ option_action_fn options_action_callback(const char *name, bool immediate) {
   }
   return NULL;
 }
-
-/** @} */

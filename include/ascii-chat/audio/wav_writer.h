@@ -1,20 +1,14 @@
-/**
- * @weakgroup audio
- * @{
- */
-
 #pragma once
 
 /**
- * @file
- * @ingroup audio
+ * @file wav_writer.h
  * @brief Simple WAV file writer for audio debugging
+ * @ingroup audio_debug
  *
  * Provides utilities to dump audio buffers to WAV files for debugging.
  * Enable with environment variable: ASCIICHAT_DUMP_AUDIO=1
  */
 
-#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -45,8 +39,8 @@ typedef struct {
  * @param channels Number of channels (1=mono, 2=stereo)
  * @return WAV writer context or NULL on error
  */
-ASCIICHAT_API wav_writer_t *wav_writer_open(const char *filepath,
-                                            int sample_rate, int channels);
+wav_writer_t *wav_writer_open(const char *filepath, int sample_rate,
+                              int channels);
 
 /**
  * @brief Write audio samples to WAV file
@@ -55,23 +49,21 @@ ASCIICHAT_API wav_writer_t *wav_writer_open(const char *filepath,
  * @param num_samples Number of samples to write
  * @return 0 on success, -1 on error
  */
-ASCIICHAT_API int wav_writer_write(wav_writer_t *writer, const float *samples,
-                                   int num_samples);
+int wav_writer_write(wav_writer_t *writer, const float *samples,
+                     int num_samples);
 
 /**
  * @brief Close WAV file and finalize header
  * @param writer WAV writer context
  */
-ASCIICHAT_API void wav_writer_close(wav_writer_t *writer);
+void wav_writer_close(wav_writer_t *writer);
 
 /**
  * @brief Check if audio dumping is enabled via environment
  * @return true if ASCIICHAT_DUMP_AUDIO=1
  */
-ASCIICHAT_API bool wav_dump_enabled(void);
+bool wav_dump_enabled(void);
 
 #ifdef __cplusplus
 }
 #endif
-
-/** @} */

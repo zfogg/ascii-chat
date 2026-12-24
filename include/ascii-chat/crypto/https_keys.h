@@ -1,14 +1,9 @@
 #pragma once
 
-#include <ascii-chat/api.h>
-
 /**
- * @file
- * @ingroup keys
- */
-
-/**
+ * @file crypto/keys/https_keys.h
  * @brief HTTPS-based key fetching from GitHub and GitLab
+ * @ingroup keys
  * @addtogroup keys
  * @{
  *
@@ -137,10 +132,11 @@ asciichat_error_t fetch_gitlab_ssh_keys(const char *username, char ***keys_out,
  * @warning Network dependency: Requires active network connection.
  * @warning GPG support: GPG key parsing may not work until GPG support is
  * re-enabled.
+ *
+ * @ingroup keys
  */
-ASCIICHAT_API asciichat_error_t fetch_github_gpg_keys(const char *username,
-                                                      char ***keys_out,
-                                                      size_t *num_keys);
+asciichat_error_t fetch_github_gpg_keys(const char *username, char ***keys_out,
+                                        size_t *num_keys);
 
 /**
  * @brief Fetch GPG keys from GitLab using HTTPS
@@ -165,10 +161,11 @@ ASCIICHAT_API asciichat_error_t fetch_github_gpg_keys(const char *username,
  * @warning Network dependency: Requires active network connection.
  * @warning GPG support: GPG key parsing may not work until GPG support is
  * re-enabled.
+ *
+ * @ingroup keys
  */
-ASCIICHAT_API asciichat_error_t fetch_gitlab_gpg_keys(const char *username,
-                                                      char ***keys_out,
-                                                      size_t *num_keys);
+asciichat_error_t fetch_gitlab_gpg_keys(const char *username, char ***keys_out,
+                                        size_t *num_keys);
 
 /** @} */
 
@@ -213,33 +210,37 @@ asciichat_error_t parse_ssh_keys_from_response(const char *response_text,
                                                size_t max_keys);
 
 /**
- * @brief Import usable OpenPGP certificates from an HTTPS response.
+ * @brief Parse GPG keys from HTTPS response text
+ * @param response_text HTTPS response containing GPG keys (must not be NULL)
+ * @param response_len Length of response text
+ * @param keys_out Output array of parsed GPG keys (must not be NULL)
+ * @param num_keys Output parameter for number of keys parsed (must not be NULL)
+ * @param max_keys Maximum number of keys to parse (must be > 0)
+ * @return ASCIICHAT_OK on success, error code on failure
+ *
+ * Parses GPG keys from HTTPS response text (armored format).
+ * Extracts GPG key blocks and allocates memory for each key string.
+ *
+ * @note Response format: Expects GPG keys in armored format.
+ *       Format: "-----BEGIN PGP PUBLIC KEY BLOCK-----" ... "-----END PGP PUBLIC
+ * KEY BLOCK-----"
+ *
+ * @note Key extraction: Finds GPG key blocks (BEGIN/END markers) and extracts
+ * each block. Allocates memory for each complete GPG key block.
+ *
+ * @note Memory allocation: Allocates memory for each key string.
+ *       Caller must free each string and the array.
+ *
+ * @note Maximum keys: Stops parsing after max_keys keys are found.
+ *       Function returns ASCIICHAT_OK even if more keys exist in response.
+ *
+ * @warning Memory leak: Caller must free returned strings and array.
+ *          Function allocates memory that must be freed.
+ *
+ * @warning GPG support: GPG key parsing may not work until GPG support is
+ * re-enabled.
+ *
  * @ingroup keys
- *
- * Imports ASCII armor or binary packets in memory and exports certificates
- * with usable Ed25519 signing keys as separate NUL-terminated armored strings.
- * A certificate can carry the signing key in its primary key or a signing
- * subkey. Certificates without a usable signing key are skipped. This
- * operation leaves the user's key store untouched and does not perform the
- * HTTPS request itself.
- *
- * @param[in] response_text Response bytes containing OpenPGP certificates.
- * @param[in] response_len Byte count, greater than zero.
- * @param[out] keys_out Array of certificate strings on success. Free each
- * string and the array using SAFE_FREE().
- * @param[out] num_keys Number of returned certificates.
- * @param[in] max_keys Maximum number to return, greater than zero.
- * @return ASCIICHAT_OK if at least one certificate is returned, even if the
- * response contains more than max_keys. Invalid arguments produce
- * ERROR_INVALID_PARAM and a response without a usable key produces
- * ERROR_CRYPTO_KEY. After argument validation, failure leaves the array NULL
- * and the count zero.
- *
- * @note Pass the byte count of the HTTP response, excluding any optional
- * terminating NUL. The OpenPGP parser accepts up to 1 MiB of input.
- * @warning The caller must free each returned certificate as well as the
- * containing array.
- * @see parse_gpg_key_binary()
  */
 asciichat_error_t parse_gpg_keys_from_response(const char *response_text,
                                                size_t response_len,

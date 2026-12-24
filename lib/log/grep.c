@@ -1,6 +1,5 @@
 /**
- * @file
- * @ingroup logging
+ * @file filter.c
  * @brief Log filtering with PCRE2 regex matching and highlighting
  *
  * Implements terminal-only log filtering:
@@ -12,11 +11,6 @@
  * - Thread-local match_data via pthread_key_create()
  * - No mutex contention in hot path
  * - Compiled regex is immutable after init
- */
-
-/**
- * @weakgroup logging
- * @{
  */
 
 #include <ascii-chat/common.h>
@@ -1209,5 +1203,3 @@ const char *grep_get_last_pattern(void) {
   // Return the original pattern string of the last pattern
   return g_filter_state.patterns[g_filter_state.pattern_count - 1].original;
 }
-
-/** @} */

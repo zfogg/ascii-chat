@@ -1,14 +1,9 @@
-/**
- * @weakgroup session
- * @{
- */
-
 #pragma once
 
 /**
- * @file
- * @ingroup session
+ * @file session/session_log_buffer.h
  * @brief Thread-safe circular log buffer for session screens (status, splash)
+ * @ingroup session
  *
  * Provides a reusable log capture mechanism for session screens that need to
  * display logs alongside fixed header content without terminal scrolling.
@@ -21,7 +16,6 @@
  * @date February 2026
  */
 
-#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -65,7 +59,7 @@ typedef struct session_log_buffer session_log_buffer_t;
  *
  * @return Pointer to new buffer instance, or NULL on allocation failure
  */
-ASCIICHAT_API session_log_buffer_t *session_log_buffer_create(void);
+session_log_buffer_t *session_log_buffer_create(void);
 
 /**
  * @brief Cleanup session log buffer instance
@@ -74,7 +68,7 @@ ASCIICHAT_API session_log_buffer_t *session_log_buffer_create(void);
  *
  * @param buf Buffer instance to destroy (can be NULL)
  */
-ASCIICHAT_API void session_log_buffer_destroy(session_log_buffer_t *buf);
+void session_log_buffer_destroy(session_log_buffer_t *buf);
 
 /**
  * @brief Clear all log entries from buffer
@@ -95,8 +89,7 @@ void session_log_buffer_clear(session_log_buffer_t *buf);
  * @param buf Buffer instance (must not be NULL)
  * @param message Log message text (already formatted with colors)
  */
-ASCIICHAT_API void session_log_buffer_append(session_log_buffer_t *buf,
-                                             const char *message);
+void session_log_buffer_append(session_log_buffer_t *buf, const char *message);
 
 /**
  * @brief Get recent log entries from buffer
@@ -109,35 +102,10 @@ ASCIICHAT_API void session_log_buffer_append(session_log_buffer_t *buf,
  * @param max_count Maximum number of entries to return
  * @return Number of entries actually copied (may be less than max_count)
  */
-ASCIICHAT_API size_t session_log_buffer_get_recent(
-    session_log_buffer_t *buf, session_log_entry_t *out_entries,
-    size_t max_count);
-
-/**
- * @brief Borrow a reusable snapshot of the complete history.
- *
- * The returned entries are writable and remain valid until
- * session_log_buffer_snapshot_release() is called. Only one snapshot can be
- * borrowed from a buffer at a time. Appending logs remains safe while a
- * snapshot is borrowed. The caller must release the snapshot before destroying
- * the buffer.
- *
- * @param buf Buffer to snapshot.
- * @param out_entries Receives the buffer-owned entries, or NULL on failure.
- * @param out_count Receives the number of copied entries.
- * @return true when the snapshot was acquired.
- */
-ASCIICHAT_API bool
-session_log_buffer_snapshot_acquire(session_log_buffer_t *buf,
-                                    session_log_entry_t **out_entries,
-                                    size_t *out_count);
-
-/** Release a snapshot acquired from this buffer. */
-ASCIICHAT_API void
-session_log_buffer_snapshot_release(session_log_buffer_t *buf);
+size_t session_log_buffer_get_recent(session_log_buffer_t *buf,
+                                     session_log_entry_t *out_entries,
+                                     size_t max_count);
 
 #ifdef __cplusplus
 }
 #endif
-
-/** @} */

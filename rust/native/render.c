@@ -1,11 +1,7 @@
 /* Private C ABI shared by libasciichat and the Rust crate. */
-#include <ascii-chat/audio/processor.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/font.h>
 #include <ascii-chat/media/render/renderer.h>
-#include <ascii-chat/network/crc32.h>
-#include <ascii-chat/options/options.h>
-#include <ascii-chat/options/runtime.h>
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/video/anim/digital_rain.h>
 #include <ascii-chat/video/ascii/palette.h>
@@ -19,7 +15,6 @@
 #include <limits.h>
 
 #include "../../lib/video/ascii/resize.h"
-#include "../../src/common/session/frame_validation.h"
 
 /* The viewport can sample beyond the capture limits without allowing a
  * resized RGB allocation of 4 GiB or larger. */
@@ -47,11 +42,11 @@ typedef struct {
   char *decorated;
 } rust_renderer_t;
 
-ASCIICHAT_API rust_renderer_t *asciichat_rust_v1_new(void) {
+rust_renderer_t *asciichat_rust_v1_new(void) {
   return SAFE_CALLOC(1, sizeof(rust_renderer_t), rust_renderer_t *);
 }
 
-ASCIICHAT_API void asciichat_rust_v1_destroy(rust_renderer_t *renderer) {
+void asciichat_rust_v1_destroy(rust_renderer_t *renderer) {
   if (!renderer)
     return;
   SAFE_FREE(renderer->resize.pixels);
@@ -76,9 +71,9 @@ static int sample_y(const rust_render_options_t *opts) {
   return opts->mode == RENDER_MODE_HALF_BLOCK ? 2 : sample_x(opts);
 }
 
-ASCIICHAT_API int asciichat_rust_v1_configure(rust_renderer_t *renderer,
-                                              const rust_render_options_t *opts,
-                                              int builtin, const char *custom) {
+int asciichat_rust_v1_configure(rust_renderer_t *renderer,
+                                const rust_render_options_t *opts, int builtin,
+                                const char *custom) {
   if (opts->cols <= 0 || opts->rows <= 0 ||
       opts->cols > RUST_VIEWPORT_SAMPLE_WIDTH / sample_x(opts) ||
       opts->rows > RUST_VIEWPORT_SAMPLE_HEIGHT / sample_y(opts))
@@ -122,29 +117,20 @@ ASCIICHAT_API int asciichat_rust_v1_configure(rust_renderer_t *renderer,
     renderer->rain_timestamp = 0;
   }
   renderer->options = *opts;
-  if (opts->color == TERM_COLOR_AUTO) {
-    const terminal_options_t terminal = {.color_mode = TERM_COLOR_AUTO};
-    renderer->options.color =
-        terminal_get_effective_color_mode(&terminal) == TERM_COLOR_NONE
-            ? ASCII_COLOR_NONE
-            : detect_terminal_capabilities(&terminal).color_level;
-  }
   ascii_stabilizer_reset(&renderer->history);
   return ASCIICHAT_OK;
 }
 
-ASCIICHAT_API void asciichat_rust_v1_reset_history(rust_renderer_t *renderer) {
+void asciichat_rust_v1_reset_history(rust_renderer_t *renderer) {
   ascii_stabilizer_reset(&renderer->history);
   if (renderer->rain)
     digital_rain_reset(renderer->rain);
   renderer->rain_timestamp = 0;
 }
 
-ASCIICHAT_API int asciichat_rust_v1_render(rust_renderer_t *renderer,
-                                           const uint8_t *pixels, int width,
-                                           int height, uint64_t timestamp,
-                                           bool decorate, const char **text,
-                                           size_t *length) {
+int asciichat_rust_v1_render(rust_renderer_t *renderer, const uint8_t *pixels,
+                             int width, int height, uint64_t timestamp,
+                             bool decorate, const char **text, size_t *length) {
   const rust_render_options_t *opts = &renderer->options;
   if (width <= 0 || height <= 0 || width > IMAGE_MAX_WIDTH ||
       height > IMAGE_MAX_HEIGHT)
@@ -271,11 +257,9 @@ ASCIICHAT_API int asciichat_rust_v1_render(rust_renderer_t *renderer,
   return ASCIICHAT_OK;
 }
 
-ASCIICHAT_API int asciichat_rust_v1_raster_new(int cols, int rows,
-                                               double points, int theme,
-                                               const char *font,
-                                               const uint8_t *data, size_t size,
-                                               terminal_renderer_t **out) {
+int asciichat_rust_v1_raster_new(int cols, int rows, double points, int theme,
+                                 const char *font, const uint8_t *data,
+                                 size_t size, terminal_renderer_t **out) {
   if (!(points >= 0.0 && points < (double)(LONG_MAX / 64)))
     return ERROR_INVALID_PARAM;
   if (theme == TERM_RENDERER_THEME_AUTO)
@@ -308,11 +292,10 @@ ASCIICHAT_API int asciichat_rust_v1_raster_new(int cols, int rows,
   return term_renderer_create(&config, out);
 }
 
-ASCIICHAT_API int asciichat_rust_v1_raster_feed(terminal_renderer_t *raster,
-                                                const char *text, size_t length,
-                                                int zalgo, const uint8_t **rgba,
-                                                int *width, int *height,
-                                                int *stride) {
+int asciichat_rust_v1_raster_feed(terminal_renderer_t *raster, const char *text,
+                                  size_t length, int zalgo,
+                                  const uint8_t **rgba, int *width, int *height,
+                                  int *stride) {
   int result = term_renderer_set_zalgo(raster, zalgo);
   if (result == ASCIICHAT_OK)
     result = term_renderer_feed(raster, text, length);
@@ -325,65 +308,6 @@ ASCIICHAT_API int asciichat_rust_v1_raster_feed(terminal_renderer_t *raster,
   return ASCIICHAT_OK;
 }
 
-ASCIICHAT_API void
-asciichat_rust_v1_raster_destroy(terminal_renderer_t *raster) {
+void asciichat_rust_v1_raster_destroy(terminal_renderer_t *raster) {
   term_renderer_destroy(raster);
-}
-
-ASCIICHAT_API const char *asciichat_rust_v1_palette_chars(int preset,
-                                                          bool glyph) {
-  const palette_def_t *palette = get_builtin_palette((palette_type_t)preset);
-  if (!palette)
-    return NULL;
-  return glyph
-             ? ascii_palette_for_glyphs((palette_type_t)preset, palette->chars)
-             : palette->chars;
-}
-
-ASCIICHAT_API int
-asciichat_rust_v1_audio_processor_new(int sample_rate, int channels,
-                                      bool bypass, audio_processor_t **out) {
-  audio_processor_config_t config = audio_processor_default_config(sample_rate);
-  config.channels = channels;
-  if (bypass) {
-    config.spectral_enabled = false;
-    config.rnnoise_enabled = false;
-    config.flags = (audio_processor_flags_t){0};
-  }
-  return audio_processor_create(&config, out);
-}
-
-ASCIICHAT_API int asciichat_rust_v1_validate_frame(
-    const char *text, size_t length, uint32_t width, uint32_t height,
-    uint32_t checksum, const void *metadata, size_t metadata_length) {
-  if (asciichat_crc32(text, length) != checksum)
-    return ERROR_INVALID_FRAME;
-  if (!metadata_length)
-    return session_frame_validate(text, length, width, height);
-
-  acip_render_settings_t settings;
-  uint32_t effects = 0;
-  size_t consumed = 0;
-  asciichat_error_t result = frame_render_contract_decode(
-      metadata, metadata_length, &settings, &effects, &consumed);
-  if (result != ASCIICHAT_OK)
-    return result;
-  if (consumed != metadata_length)
-    return ERROR_INVALID_FRAME;
-  return session_frame_validate_contract(text, length, width, height, &settings,
-                                         effects);
-}
-
-ASCIICHAT_API void asciichat_rust_v1_text_free(char *text) { SAFE_FREE(text); }
-
-ASCIICHAT_API bool asciichat_rust_v1_fps_counter(void) {
-  return GET_OPTION(fps_counter);
-}
-
-ASCIICHAT_API double asciichat_rust_v1_speaker_volume(void) {
-  return GET_OPTION(speakers_volume);
-}
-
-ASCIICHAT_API char *asciichat_rust_v1_options_values(void) {
-  return options_values_json(options_get(), false);
 }

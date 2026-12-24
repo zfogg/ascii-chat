@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup video
- */
-
-/**
- * @weakgroup video
- * @{
- */
-
 #include <ascii-chat/debug/named.h>
 #include <ascii-chat/video/anim/controller.h>
 #include <ascii-chat/video/anim/digital_rain.h>
@@ -138,12 +128,6 @@ asciichat_error_t animation_apply(const animation_sample_t *s,
     }
     if (t->type != ANIMATION_TARGET_ANSI || !t->ansi.input || !t->ansi.out)
       break;
-    // Monochrome and palette-based frames have no RGB codes to replace.
-    // A NULL output is the documented no-change result for those frames.
-    if (!strstr(t->ansi.input, "\x1b[38;2;")) {
-      *t->ansi.out = NULL;
-      return ASCIICHAT_OK;
-    }
     *t->ansi.out =
         rainbow_render_ansi_at(t->ansi.input, (float)fmod(s->seconds, 3.5));
     return *t->ansi.out
@@ -168,5 +152,3 @@ asciichat_error_t animation_apply(const animation_sample_t *s,
   return SET_ERRNO(ERROR_INVALID_PARAM,
                    "Animation type does not support this target");
 }
-
-/** @} */

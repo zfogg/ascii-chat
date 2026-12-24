@@ -1,7 +1,7 @@
 /**
- * @file
- * @ingroup webrtc
+ * @file networking/webrtc/webrtc.h
  * @brief WebRTC peer connection management for P2P ACIP transport
+ * @ingroup webrtc
  *
  * Wraps libdatachannel to provide WebRTC DataChannel connectivity for
  * transporting ACIP packets in a star topology. The session creator acts as
@@ -17,7 +17,6 @@
 #include "../../common.h"
 #include "../../network/webrtc/stun.h"
 #include "../../network/webrtc/turn.h"
-#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -183,7 +182,7 @@ typedef struct {
  * Must be called once before creating any peer connections.
  * Thread-safe and idempotent (safe to call multiple times).
  */
-ASCIICHAT_API asciichat_error_t webrtc_init(void);
+asciichat_error_t webrtc_init(void);
 
 /**
  * @brief Cleanup WebRTC library resources
@@ -191,7 +190,7 @@ ASCIICHAT_API asciichat_error_t webrtc_init(void);
  * Should be called at program exit after all connections are closed.
  * Thread-safe and idempotent.
  */
-ASCIICHAT_API void webrtc_destroy(void);
+void webrtc_destroy(void);
 
 // ============================================================================
 // Peer Connection Management
@@ -206,8 +205,9 @@ ASCIICHAT_API void webrtc_destroy(void);
  * Creates a new peer connection with the specified configuration.
  * The connection starts in WEBRTC_STATE_NEW state.
  */
-ASCIICHAT_API asciichat_error_t webrtc_create_peer_connection(
-    const webrtc_config_t *config, webrtc_peer_connection_t **pc_out);
+asciichat_error_t
+webrtc_create_peer_connection(const webrtc_config_t *config,
+                              webrtc_peer_connection_t **pc_out);
 
 /**
  * @brief Close and destroy a peer connection
@@ -274,8 +274,9 @@ asciichat_error_t webrtc_create_offer(webrtc_peer_connection_t *pc);
  * Sets the remote peer's SDP. If this is an offer, triggers automatic
  * answer generation via the local description callback.
  */
-ASCIICHAT_API asciichat_error_t webrtc_set_remote_description(
-    webrtc_peer_connection_t *pc, const char *sdp, const char *type);
+asciichat_error_t webrtc_set_remote_description(webrtc_peer_connection_t *pc,
+                                                const char *sdp,
+                                                const char *type);
 
 // ============================================================================
 // ICE Candidate Exchange
@@ -290,8 +291,9 @@ ASCIICHAT_API asciichat_error_t webrtc_set_remote_description(
  *
  * Adds a remote ICE candidate received via signaling channel.
  */
-ASCIICHAT_API asciichat_error_t webrtc_add_remote_candidate(
-    webrtc_peer_connection_t *pc, const char *candidate, const char *mid);
+asciichat_error_t webrtc_add_remote_candidate(webrtc_peer_connection_t *pc,
+                                              const char *candidate,
+                                              const char *mid);
 
 // ============================================================================
 // DataChannel Management
@@ -307,9 +309,9 @@ ASCIICHAT_API asciichat_error_t webrtc_add_remote_candidate(
  * Creates a new DataChannel. The initiator should create the channel,
  * while the responder receives it via the datachannel callback.
  */
-ASCIICHAT_API asciichat_error_t
-webrtc_create_datachannel(webrtc_peer_connection_t *pc, const char *label,
-                          webrtc_data_channel_t **dc_out);
+asciichat_error_t webrtc_create_datachannel(webrtc_peer_connection_t *pc,
+                                            const char *label,
+                                            webrtc_data_channel_t **dc_out);
 
 /**
  * @brief Send data over DataChannel
@@ -320,8 +322,8 @@ webrtc_create_datachannel(webrtc_peer_connection_t *pc, const char *label,
  *
  * Sends binary data over the DataChannel. Returns error if channel is not open.
  */
-ASCIICHAT_API asciichat_error_t webrtc_datachannel_send(
-    webrtc_data_channel_t *dc, const uint8_t *data, size_t size);
+asciichat_error_t webrtc_datachannel_send(webrtc_data_channel_t *dc,
+                                          const uint8_t *data, size_t size);
 asciichat_error_t
 webrtc_datachannel_get_buffered_amount(webrtc_data_channel_t *dc,
                                        size_t *amount);
@@ -410,7 +412,7 @@ static inline void webrtc_datachannel_close(webrtc_data_channel_t *dc) {
  * Automatically closes the channel if still open.
  * Safe to call with NULL pointer.
  */
-ASCIICHAT_API void webrtc_datachannel_destroy(webrtc_data_channel_t *dc);
+void webrtc_datachannel_destroy(webrtc_data_channel_t *dc);
 
 /**
  * @brief Close a peer connection
@@ -429,7 +431,7 @@ void webrtc_peer_connection_close(webrtc_peer_connection_t *pc);
  * Automatically closes the connection if still open.
  * Safe to call with NULL pointer.
  */
-ASCIICHAT_API void webrtc_peer_connection_destroy(webrtc_peer_connection_t *pc);
+void webrtc_peer_connection_destroy(webrtc_peer_connection_t *pc);
 
 /**
  * @brief Get the internal libdatachannel peer connection ID
@@ -440,7 +442,7 @@ ASCIICHAT_API void webrtc_peer_connection_destroy(webrtc_peer_connection_t *pc);
  * @param pc Peer connection
  * @return libdatachannel peer connection ID, or -1 if pc is NULL
  */
-ASCIICHAT_API int webrtc_get_rtc_id(webrtc_peer_connection_t *pc);
+int webrtc_get_rtc_id(webrtc_peer_connection_t *pc);
 
 /** @} */ // end of webrtc group
 

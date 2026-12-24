@@ -1,23 +1,9 @@
-//! Native ascii-chat rendering, media, and session bindings.
+//! In-process ascii-chat rendering from borrowed RGB888 frames.
 //!
 //! Keep one [RenderContext] per stream. Update it with [RenderContext::set_options]
 //! between frames and write the returned ANSI text or use the RGBA framebuffer.
 
-pub mod audio;
-mod catalog;
-pub mod client;
-pub mod diagnostics;
-pub mod discovery;
-pub mod face;
 mod ffi;
-pub mod host;
-pub mod keys;
-pub mod options;
-pub mod peer;
-pub mod protocol;
-pub mod session;
-pub mod terminal;
-pub mod video;
 
 use std::{ffi::CString, fmt, ptr, ptr::NonNull, slice, sync::Arc, time::Instant};
 
@@ -27,22 +13,20 @@ use ffi::*;
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 #[repr(i32)]
 pub enum Renderer {
-    Luminance = catalog::ASCII_RENDERER_LUMINANCE,
+    Luminance = 0,
     #[default]
-    Glyph = catalog::ASCII_RENDERER_GLYPH,
+    Glyph = 1,
 }
 
 /// ANSI color depth for text and raster output.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 #[repr(i32)]
 pub enum Color {
-    /// Use the native terminal's detected color depth.
-    Auto = -1,
     #[default]
-    None = catalog::TERM_COLOR_NONE,
-    Ansi16 = catalog::TERM_COLOR_16,
-    Ansi256 = catalog::TERM_COLOR_256,
-    TrueColor = catalog::TERM_COLOR_TRUECOLOR,
+    None = 0,
+    Ansi16 = 1,
+    Ansi256 = 2,
+    TrueColor = 3,
 }
 
 /// Which part of a cell receives the source color, or two pixels per cell.
@@ -50,9 +34,9 @@ pub enum Color {
 #[repr(i32)]
 pub enum Mode {
     #[default]
-    Foreground = catalog::RENDER_MODE_FOREGROUND,
-    Background = catalog::RENDER_MODE_BACKGROUND,
-    HalfBlock = catalog::RENDER_MODE_HALF_BLOCK,
+    Foreground = 0,
+    Background = 1,
+    HalfBlock = 2,
 }
 
 /// How source pixels fill the cell viewport. Contain and cover use 2:1 cells.
@@ -69,19 +53,19 @@ pub enum Fit {
 #[repr(i32)]
 pub enum Filter {
     #[default]
-    None = catalog::COLOR_FILTER_NONE,
-    Black = catalog::COLOR_FILTER_BLACK,
-    White = catalog::COLOR_FILTER_WHITE,
-    Green = catalog::COLOR_FILTER_GREEN,
-    Magenta = catalog::COLOR_FILTER_MAGENTA,
-    Fuchsia = catalog::COLOR_FILTER_FUCHSIA,
-    Orange = catalog::COLOR_FILTER_ORANGE,
-    Teal = catalog::COLOR_FILTER_TEAL,
-    Cyan = catalog::COLOR_FILTER_CYAN,
-    Pink = catalog::COLOR_FILTER_PINK,
-    Red = catalog::COLOR_FILTER_RED,
-    Yellow = catalog::COLOR_FILTER_YELLOW,
-    Rainbow = catalog::COLOR_FILTER_RAINBOW,
+    None = 0,
+    Black = 1,
+    White = 2,
+    Green = 3,
+    Magenta = 4,
+    Fuchsia = 5,
+    Orange = 6,
+    Teal = 7,
+    Cyan = 8,
+    Pink = 9,
+    Red = 10,
+    Yellow = 11,
+    Rainbow = 12,
 }
 
 /// Use native SIMD detection, or force the portable scalar implementation.
@@ -199,10 +183,6 @@ pub enum Error {
     InvalidPixels,
     InvalidOptions,
     InvalidFont,
-    InvalidAudio,
-    InvalidKey,
-    InvalidDiscovery,
-    InvalidTerminalInput,
     Native { operation: &'static str, code: i32 },
     InvalidText(std::str::Utf8Error),
 }
@@ -210,21 +190,10 @@ pub enum Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::InvalidPixels => write!(f, "invalid pixel dimensions, stride, or buffer length"),
+            Self::InvalidPixels => write!(f, "invalid RGB888 dimensions, stride, or buffer length"),
             Self::InvalidOptions => write!(f, "invalid render dimensions, palette, or Zalgo level"),
             Self::InvalidFont => write!(f, "invalid font data, name, or point size"),
-            Self::InvalidAudio => write!(f, "invalid audio configuration, frame, or buffer"),
-            Self::InvalidKey => write!(f, "invalid key input or encoding"),
-            Self::InvalidDiscovery => write!(
-                f,
-                "invalid discovery endpoint, session, or capture settings"
-            ),
-            Self::InvalidTerminalInput => write!(f, "invalid terminal input or viewport"),
-            Self::Native { operation, code } => write!(
-                f,
-                "ascii-chat {operation} failed: {} ({code})",
-                diagnostics::description(*code)
-            ),
+            Self::Native { operation, code } => write!(f, "ascii-chat {operation} failed ({code})"),
             Self::InvalidText(error) => write!(f, "ascii-chat returned invalid UTF-8: {error}"),
         }
     }
@@ -242,23 +211,6 @@ pub struct RgbFrame<'a> {
 }
 
 impl<'a> RgbFrame<'a> {
-    /// Bytes backing this frame, including any row padding.
-    pub fn pixels(&self) -> &'a [u8] {
-        self.pixels
-    }
-
-    pub fn width(&self) -> u32 {
-        self.width
-    }
-
-    pub fn height(&self) -> u32 {
-        self.height
-    }
-
-    pub fn stride(&self) -> usize {
-        self.stride
-    }
-
     /// Construct a tightly packed frame.
     pub fn new(pixels: &'a [u8], width: u32, height: u32) -> Result<Self, Error> {
         let stride = (width as usize)
@@ -302,8 +254,7 @@ pub struct RgbaFrame<'a> {
     pub stride: usize,
 }
 
-/// Rasterizes complete ANSI frames using the native terminal renderer.
-pub struct TerminalRasterizer {
+struct Raster {
     handle: NonNull<NativeRaster>,
     columns: u32,
     rows: u32,
@@ -311,21 +262,8 @@ pub struct TerminalRasterizer {
     options: RasterOptions,
 }
 
-impl TerminalRasterizer {
-    /// Create a rasterizer for a viewport measured in terminal cells.
-    pub fn new(
-        columns: u32,
-        rows: u32,
-        matrix: bool,
-        options: &RasterOptions,
-    ) -> Result<Self, Error> {
-        let (cols, lines) = (
-            i32::try_from(columns).map_err(|_| Error::InvalidOptions)?,
-            i32::try_from(rows).map_err(|_| Error::InvalidOptions)?,
-        );
-        if cols == 0 || lines == 0 {
-            return Err(Error::InvalidOptions);
-        }
+impl Raster {
+    fn new(columns: u32, rows: u32, matrix: bool, options: &RasterOptions) -> Result<Self, Error> {
         if !options.points.is_finite() || options.points < 0.0 {
             return Err(Error::InvalidFont);
         }
@@ -349,8 +287,8 @@ impl TerminalRasterizer {
         // allocation for FreeType before returning the newly created raster.
         let code = unsafe {
             asciichat_rust_v1_raster_new(
-                cols,
-                lines,
+                columns as i32,
+                rows as i32,
                 options.points,
                 options.theme as i32,
                 name.as_ref().map_or(ptr::null(), |name| name.as_ptr()),
@@ -372,49 +310,9 @@ impl TerminalRasterizer {
             options: options.clone(),
         })
     }
-
-    /// Rasterize a complete ANSI frame. The pixels borrow the rasterizer.
-    pub fn render(&mut self, text: &str, zalgo: u8) -> Result<RgbaFrame<'_>, Error> {
-        self.render_bytes(text.as_bytes(), zalgo)
-    }
-
-    fn render_bytes(&mut self, text: &[u8], zalgo: u8) -> Result<RgbaFrame<'_>, Error> {
-        if zalgo > 10 {
-            return Err(Error::InvalidOptions);
-        }
-        let (mut pixels, mut width, mut height, mut stride) = (ptr::null(), 0, 0, 0);
-        let code = unsafe {
-            asciichat_rust_v1_raster_feed(
-                self.handle.as_ptr(),
-                text.as_ptr(),
-                text.len(),
-                i32::from(zalgo),
-                &mut pixels,
-                &mut width,
-                &mut height,
-                &mut stride,
-            )
-        };
-        check("raster rendering", code)?;
-        if pixels.is_null() || width <= 0 || height <= 0 || i64::from(stride) < i64::from(width) * 4
-        {
-            return Err(Error::InvalidPixels);
-        }
-        let length = (stride as usize)
-            .checked_mul(height as usize)
-            .filter(|length| *length <= isize::MAX as usize)
-            .ok_or(Error::InvalidPixels)?;
-        Ok(RgbaFrame {
-            // These bytes live in the raster handle and borrow self.
-            pixels: unsafe { slice::from_raw_parts(pixels, length) },
-            width: width as u32,
-            height: height as u32,
-            stride: stride as usize,
-        })
-    }
 }
 
-impl Drop for TerminalRasterizer {
+impl Drop for Raster {
     fn drop(&mut self) {
         // Destroy the FreeType face before releasing its borrowed font bytes.
         unsafe { asciichat_rust_v1_raster_destroy(self.handle.as_ptr()) };
@@ -430,7 +328,7 @@ pub struct RenderContext {
     options: Options,
     start: Instant,
     packed_rgb: Vec<u8>,
-    raster: Option<TerminalRasterizer>,
+    raster: Option<Raster>,
 }
 
 impl RenderContext {
@@ -498,12 +396,33 @@ impl RenderContext {
                 || raster.matrix != matrix
                 || raster.options != *options
         }) {
-            self.raster = Some(TerminalRasterizer::new(columns, rows, matrix, options)?);
+            self.raster = Some(Raster::new(columns, rows, matrix, options)?);
         }
         let (text, len) = self.render_raw(frame, false)?;
-        let raster = self.raster.as_mut().expect("raster was configured");
-        // The text belongs to the separate render handle for the duration of the feed.
-        raster.render_bytes(unsafe { slice::from_raw_parts(text, len) }, zalgo)
+        let raster = self.raster.as_ref().expect("raster was configured");
+        let (mut pixels, mut width, mut height, mut stride) = (ptr::null(), 0, 0, 0);
+        // Both handles remain live and text is borrowed until raster_feed returns.
+        let code = unsafe {
+            asciichat_rust_v1_raster_feed(
+                raster.handle.as_ptr(),
+                text,
+                len,
+                i32::from(zalgo),
+                &mut pixels,
+                &mut width,
+                &mut height,
+                &mut stride,
+            )
+        };
+        check("raster rendering", code)?;
+        let length = stride as usize * height as usize;
+        Ok(RgbaFrame {
+            // These bytes live in the raster handle and borrow self.
+            pixels: unsafe { slice::from_raw_parts(pixels, length) },
+            width: width as u32,
+            height: height as u32,
+            stride: stride as usize,
+        })
     }
 
     fn configure(&self, options: &Options) -> Result<(), Error> {

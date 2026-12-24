@@ -1,7 +1,7 @@
 /**
- * @file
- * @ingroup options
+ * @file actions.c
  * @brief Action option callbacks for ascii-chat
+ * @ingroup options
  *
  * Action options are deferred until after all options are fully parsed and
  * initialized. This ensures that options like --width and --height are properly
@@ -12,11 +12,6 @@
  * --show-capabilities
  */
 
-/**
- * @weakgroup options
- * @{
- */
-
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define OPTIONS_PARSING_ACTIONS_SIZE_BUFFER_SIZE 64
 #define OPTIONS_PARSING_ACTIONS_COLORS_BUFFER_SIZE 64
@@ -24,7 +19,6 @@
 #define OPTIONS_PARSING_ACTIONS_NOTIFICATION_BUFFER_SIZE 1024
 #define OPTIONS_PARSING_ACTIONS_QUESTION_BUFFER_SIZE 4096
 
-#include <ascii-chat/brand.h>
 #include <ascii-chat/tui/notice.h>
 
 #include <options/actions.h>
@@ -38,14 +32,14 @@
 #include <ascii-chat/debug/coverage.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/network/update_checker.h>
-#include <ascii-chat/options/manpage.h>
-#include <ascii-chat/options/presets.h>
 #include <ascii-chat/util/path.h>
 #include <ascii-chat/util/string.h>
 #include <ascii-chat/version.h>
 #include <ascii-chat/video/webcam/webcam.h>
 #include <libflags/builder.h>
 #include <libflags/completions/completions.h>
+#include <libflags/manpage/formatter.h>
+#include <libflags/manpage/manpage.h>
 #include <libplatform/filesystem.h>
 #include <libplatform/question.h>
 #include <libplatform/terminal.h>
@@ -535,24 +529,62 @@ void action_help_discovery(void) {
 // ============================================================================
 
 void action_create_manpage(const char *output_path) {
-  const char *program = "ascii-chat";
-  const char *description = ASCIICHAT_MOTTO_TITLE;
-  options_config_t *config = options_preset_unified(program, description);
-  if (!config)
-    action_exit(ERROR_CONFIG);
+  flags_schema_builder_t *builder =
+      options_config_build_flags_schema(OPTION_MODE_ALL);
+  if (!builder)
+    action_exit(ERROR_FILE_OPERATION);
+  FILE *output = stdout;
+  if (output_path && *output_path && strcmp(output_path, "-") != 0) {
+    output = NULL;
+    const int fd =
+        platform_open("manpage_output", output_path,
+                      PLATFORM_O_WRONLY | PLATFORM_O_CREAT | PLATFORM_O_TRUNC,
+                      FILE_PERM_PRIVATE);
+    if (fd >= 0)
+      output = platform_fdopen("manpage_output_stream", fd, "w");
+  }
+  if (!output) {
+    flags_schema_builder_destroy(builder);
+    action_exit(ERROR_FILE_OPERATION);
+  }
+  const flags_manpage_metadata_t metadata = {.program_name = "ascii-chat",
+                                             .section = "1",
+                                             .description =
+                                                 "Video chat in your terminal"};
+  const bool written =
+      flags_manpage_write(flags_schema_builder_schema(builder), &metadata,
+                          output) &&
+      flags_manpage_write_environment(flags_schema_builder_schema(builder),
+                                      "ASCII_CHAT_", output);
+  if (written) {
+    fputs("\n.SH MCP SERVER\n"
+          "ascii-chat mcp-server exposes ASCII rendering tools through the "
+          "Model Context Protocol.\n"
+          "Use the stdio transport for an MCP client-launched process, or "
+          "\\fB--transport http\\fR\n"
+          "to serve Streamable HTTP at the configured address and port.\n\n"
+          "Example:\n\n"
+          "ascii-chat mcp-server --transport stdio\n\n"
+          "MCP mode reserves stdin for protocol messages and skips startup "
+          "update checks.\n",
+          output);
+  }
+  if (output != stdout)
+    fclose(output);
+  flags_schema_builder_destroy(builder);
+  if (!written)
+    action_exit(ERROR_FILE_OPERATION);
+  log_info("Man page written to %s",
+           output_path && *output_path ? output_path : "stdout");
 
-  const asciichat_error_t result = options_config_generate_manpage_merged(
-      config, program, NULL, output_path, description);
-  options_config_destroy(config);
-  action_exit(result);
+  action_exit(0);
 }
 
 // ============================================================================
 // Config Creation Action
 // ============================================================================
 
-void action_create_config_with_format(const char *output_path,
-                                      flags_config_format_t format) {
+void action_create_config_with_format(const char *output_path, flags_config_format_t format) {
   const char *config_path = NULL;
 
   // Determine output path: use provided path, or NULL for stdout
@@ -565,8 +597,7 @@ void action_create_config_with_format(const char *output_path,
   }
 
   // Create config with default options
-  asciichat_error_t result =
-      config_create_default_with_format(config_path, format);
+  asciichat_error_t result = config_create_default_with_format(config_path, format);
   if (result != ASCIICHAT_OK) {
     asciichat_error_context_t err_ctx;
     if (HAS_ERRNO(&err_ctx)) {
@@ -769,5 +800,3 @@ option_action_fn options_action_callback(const char *name, bool immediate) {
   }
   return NULL;
 }
-
-/** @} */

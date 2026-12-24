@@ -1,7 +1,7 @@
 /**
- * @file
- * @ingroup options
+ * @file security.c
  * @brief Security and authentication options
+ * @ingroup options
  *
  * Options for encryption, key management, and authentication.
  *
@@ -9,12 +9,6 @@
  * @date January 2026
  */
 
-/**
- * @weakgroup options
- * @{
- */
-
-#include <ascii-chat/options/help.inc>
 #include <options/parsers.h>
 #include <options/registry/common.h>
 #include <string.h>
@@ -28,9 +22,9 @@ const registry_entry_t g_security_entries[] = {
      'E',
      OPTION_TYPE_BOOL,
      offsetof(options_t, encrypt_enabled),
-     OPT_FLAG_SECURITY_ENCRYPT_DEFAULT,
+     &default_encrypt_enabled_value,
      sizeof(bool),
-     OPTION_HELP_SECURITY_ENCRYPT,
+     "Explicitly enable ACIP payload encryption, including over WSS.",
      "SECURITY",
      NULL,
      false,
@@ -47,9 +41,11 @@ const registry_entry_t g_security_entries[] = {
      'K',
      OPTION_TYPE_STRING,
      offsetof(options_t, encrypt_key),
-     OPT_FLAG_SECURITY_KEY_DEFAULT,
-     OPTIONS_KEY_INPUT_BUFFER_SIZE,
-     OPTION_HELP_SECURITY_KEY,
+     "",
+     0,
+     "Server identity key (SSH Ed25519 or GPG key file, gpg:FINGERPRINT, "
+     "github:USER[.gpg], gitlab:USER[.gpg], or "
+     "HTTPS URL like https://example.com/key.pub or .gpg).",
      "SECURITY",
      NULL,
      false,
@@ -66,9 +62,9 @@ const registry_entry_t g_security_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, password),
-     OPT_FLAG_SECURITY_PASSWORD_DEFAULT,
-     OPTIONS_SECRET_INPUT_BUFFER_SIZE,
-     OPTION_HELP_SECURITY_PASSWORD,
+     "",
+     0,
+     "Shared password for authentication (8-256 characters).",
      "SECURITY",
      NULL,
      false,
@@ -85,9 +81,10 @@ const registry_entry_t g_security_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, no_encrypt),
-     OPT_FLAG_SECURITY_NO_ENCRYPT_DEFAULT,
+     &default_no_encrypt_value,
      sizeof(bool),
-     OPTION_HELP_SECURITY_NO_ENCRYPT,
+     "Disable ACIP payload encryption; configured keys/password still "
+     "authenticate.",
      "SECURITY",
      NULL,
      false,
@@ -104,9 +101,10 @@ const registry_entry_t g_security_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, no_auth),
-     OPT_FLAG_SECURITY_NO_AUTH_DEFAULT,
+     &default_no_auth_value,
      sizeof(bool),
-     OPTION_HELP_SECURITY_NO_AUTH,
+     "Disable authentication layer (--no-auth). Use with --no-encrypt to "
+     "bypass ACIP entirely.",
      "SECURITY",
      NULL,
      false,
@@ -123,9 +121,13 @@ const registry_entry_t g_security_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, server_key),
-     OPT_FLAG_SECURITY_SERVER_KEY_DEFAULT,
+     "",
      0,
-     OPTION_HELP_SECURITY_SERVER_KEY,
+     "Expected server public key for verification. Supports: raw base64 public "
+     "key (AAAAC3Nz...), "
+     "SSH/GPG key files, gpg:FINGERPRINT, github:USER[.gpg], "
+     "gitlab:USER[.gpg], "
+     "or HTTP(S) URLs like https://github.com/zfogg.[keys|gpg].",
      "SECURITY",
      NULL,
      false,
@@ -141,9 +143,13 @@ const registry_entry_t g_security_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, client_keys),
-     OPT_FLAG_SECURITY_CLIENT_KEYS_DEFAULT,
+     "",
      0,
-     OPTION_HELP_SECURITY_CLIENT_KEYS,
+     "Allowed client keys (comma-separated). Supports: raw base64 public keys "
+     "(AAAAC3Nz...), "
+     "file paths with one key per line, github:USER[.gpg], gitlab:USER[.gpg], "
+     "gpg:KEYID, "
+     "or HTTP(S) URLs like https://github.com/zfogg.[keys|gpg].",
      "SECURITY",
      NULL,
      false,
@@ -159,9 +165,10 @@ const registry_entry_t g_security_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, discovery_insecure),
-     OPT_FLAG_SECURITY_DISCOVERY_INSECURE_DEFAULT,
+     &default_discovery_insecure_value,
      sizeof(bool),
-     OPTION_HELP_SECURITY_DISCOVERY_INSECURE,
+     "Skip server key verification (MITM-vulnerable, requires explicit "
+     "opt-in).",
      "SECURITY",
      NULL,
      false,
@@ -177,9 +184,13 @@ const registry_entry_t g_security_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, discovery_service_key),
-     OPT_FLAG_SECURITY_DISCOVERY_SERVICE_KEY_DEFAULT,
+     "",
      0,
-     OPTION_HELP_SECURITY_DISCOVERY_SERVICE_KEY,
+     "Discovery server public key for verification. Supports: raw base64 "
+     "public key (AAAAC3Nz...), "
+     "SSH/GPG key files, gpg:FINGERPRINT, github:USER[.gpg], "
+     "gitlab:USER[.gpg], "
+     "or HTTP(S) URLs like https://github.com/zfogg.[keys|gpg].",
      "SECURITY",
      NULL,
      false,
@@ -195,9 +206,9 @@ const registry_entry_t g_security_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, require_server_identity),
-     OPT_FLAG_SECURITY_REQUIRE_SERVER_IDENTITY_DEFAULT,
+     NULL,
      sizeof(bool),
-     OPTION_HELP_SECURITY_REQUIRE_SERVER_IDENTITY,
+     "Require servers to provide signed Ed25519 identity.",
      "SECURITY",
      NULL,
      false,
@@ -213,9 +224,9 @@ const registry_entry_t g_security_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, require_client_identity),
-     OPT_FLAG_SECURITY_REQUIRE_CLIENT_IDENTITY_DEFAULT,
+     NULL,
      sizeof(bool),
-     OPTION_HELP_SECURITY_REQUIRE_CLIENT_IDENTITY,
+     "Require clients to provide signed Ed25519 identity.",
      "SECURITY",
      NULL,
      false,
@@ -229,5 +240,3 @@ const registry_entry_t g_security_entries[] = {
      NULL},
 
     REGISTRY_TERMINATOR()};
-
-/** @} */

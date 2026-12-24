@@ -1,12 +1,7 @@
 /**
- * @weakgroup wasm_platform
- * @{
- */
-
-/**
- * @file
- * @ingroup wasm_platform
+ * @file ascii-chat/wasm/stubs/portaudio.h
  * @brief Stub PortAudio header for WASM builds
+ * @ingroup platform
  *
  * WASM builds don't use PortAudio - audio is handled by Web Audio API.
  * This stub provides minimal type definitions so audio.h can compile.
@@ -27,5 +22,3 @@ typedef struct PaStreamCallbackTimeInfo PaStreamCallbackTimeInfo;
 // Stub functions (not implemented for WASM)
 static inline PaError Pa_Initialize(void) { return paNotInitialized; }
 static inline PaError Pa_Terminate(void) { return paNotInitialized; }
-
-/** @} */

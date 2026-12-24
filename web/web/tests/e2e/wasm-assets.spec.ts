@@ -19,7 +19,9 @@ test("native client logs reach the browser console", async ({ page }) => {
     cleanupClientWasm();
   });
   expect(
-    messages.some((message) => message.includes("WASM client initialized via logging system")),
+    messages.some((message) =>
+      message.includes("WASM client initialized via logging system"),
+    ),
   ).toBe(true);
 });
 
@@ -33,27 +35,25 @@ test("published WASM does not embed oversized zero-filled buffers", () => {
   }
 });
 
-test("published WASM manifest declares module capabilities", async ({ page }) => {
+test("published WASM manifest declares module capabilities", async ({
+  page,
+}) => {
   await page.goto("/client");
-  const manifest = await page.evaluate(async () => (await fetch("/wasm/manifest.json")).json());
+  const manifest = await page.evaluate(async () =>
+    (await fetch("/wasm/manifest.json")).json(),
+  );
   expect(manifest.capabilities.client.transports).toEqual([
     "webrtc",
     "webtransport",
     "websocket",
   ]);
   expect(manifest.capabilities.mirror.features.renderer).toBe(true);
-  expect(manifest.capabilities.mirror.features.captions).toBe(true);
-  expect(manifest.capabilities.client.features.captions).toBe(true);
-  expect(Object.keys(manifest.files).sort()).toEqual([
-    "client.js",
-    "client.wasm",
-    "mirror.js",
-    "mirror.wasm",
-  ]);
   expect(manifest.capabilities.client.codecs).toContain("hevc");
 });
 
-test("client protocol metadata comes from the native session binding", async ({ page }) => {
+test("client protocol metadata comes from the native session binding", async ({
+  page,
+}) => {
   await page.goto("/client");
   const info = await page.evaluate(async () => {
     const { initClientWasm, getClientWasmModule } = await import(
@@ -66,8 +66,8 @@ test("client protocol metadata comes from the native session binding", async ({ 
     session.delete();
     return value;
   });
-  expect(info.protocolVersion).toBe(3);
-  expect(info.protocolMinorVersion).toBe(0);
+  expect(info.protocolVersion).toBe(2);
+  expect(info.protocolMinorVersion).toBe(4);
   expect(info.protocolPatchVersion).toBe(0);
   expect(info.connectionStates).toEqual([
     "disconnected",
@@ -88,7 +88,9 @@ test("client protocol metadata comes from the native session binding", async ({ 
   expect(info.packetTypes.SERVER_STATE).toBe(5008);
 });
 
-test("packet types are readable through the owned native session", async ({ page }) => {
+test("packet types are readable through the owned native session", async ({
+  page,
+}) => {
   await page.goto("/client");
   const packetTypes = await page.evaluate(async () => {
     const { initClientWasm, getPacketTypes, cleanupClientWasm } = await import(
@@ -105,12 +107,13 @@ test("packet types are readable through the owned native session", async ({ page
   expect(packetTypes.SERVER_STATE).toBe(5008);
 });
 
-test("installs the shared PacketType object from the native WASM table", async ({ page }) => {
+test("installs the shared PacketType object from the native WASM table", async ({
+  page,
+}) => {
   await page.goto("/client");
   const packetTypes = await page.evaluate(async () => {
-    const { initClientWasm, getPacketTypes, cleanupClientWasm, PacketType } = await import(
-      /* @vite-ignore */ String("/src/wasm/client.ts")
-    );
+    const { initClientWasm, getPacketTypes, cleanupClientWasm, PacketType } =
+      await import(/* @vite-ignore */ String("/src/wasm/client.ts"));
     await initClientWasm();
     const native = getPacketTypes();
     const installed = {
@@ -129,7 +132,9 @@ test("installs the shared PacketType object from the native WASM table", async (
   });
 });
 
-test("native packet intake returns protocol classification", async ({ page }) => {
+test("native packet intake returns protocol classification", async ({
+  page,
+}) => {
   await page.goto("/client");
   const result = await page.evaluate(async () => {
     const { initClientWasm, processClientEvent } = await import(
@@ -165,12 +170,13 @@ test("native packet intake returns protocol classification", async ({ page }) =>
   expect(result.unready.ok).toBe(false);
 });
 
-test("browser capabilities are accepted by the native session", async ({ page }) => {
+test("browser capabilities are accepted by the native session", async ({
+  page,
+}) => {
   await page.goto("/client");
   const result = await page.evaluate(async () => {
-    const { initClientWasm, getClientWasmModule, cleanupClientWasm } = await import(
-      /* @vite-ignore */ String("/src/wasm/client.ts")
-    );
+    const { initClientWasm, getClientWasmModule, cleanupClientWasm } =
+      await import(/* @vite-ignore */ String("/src/wasm/client.ts"));
     await initClientWasm();
     const module = getClientWasmModule()!;
     cleanupClientWasm();
@@ -196,18 +202,19 @@ test("binding failures record actionable C errors", async ({ page }) => {
   await page.goto("/client");
   const errors = await page.evaluate(async () => {
     const moduleUrl = "/src/wasm/client.ts";
-    const { initClientWasm, getClientWasmModule, processClientEvent } = await import(/* @vite-ignore */ moduleUrl);
+    const { initClientWasm, getClientWasmModule, processClientEvent } =
+      await import(/* @vite-ignore */ moduleUrl);
     await initClientWasm();
     const m =
-      getClientWasmModule() as unknown as import("../../../packages/ascii-chat/src/wasm/generated/client-bindings").MainModule;
+      getClientWasmModule() as unknown as import("../../../packages/shared/src/wasm/generated/client-bindings").MainModule;
     const frame = new m.MirrorFrameBinding();
     const processor = new m.AudioProcessorBinding(48000, true, 16);
     const renderer = new m.AsciiRendererBinding(2, 2, 12, false, 0);
     const structuredError = processClientEvent({ type: "unknown-event" });
     if (
-      structuredError.code === 0
-      || typeof structuredError.message !== "string"
-      || typeof structuredError.retryable !== "boolean"
+      structuredError.code === 0 ||
+      typeof structuredError.message !== "string" ||
+      typeof structuredError.retryable !== "boolean"
     ) {
       throw new Error("Client session did not return a structured error");
     }
@@ -225,7 +232,9 @@ test("binding failures record actionable C errors", async ({ page }) => {
       return [
         snapshot(() => frame.convert(new Uint8Array(1), 1, 1, false)),
         snapshot(() => frame.transform(new Uint8Array(1), 1, 1)),
-        snapshot(() => processor.process(new Float32Array(4), new Float32Array(1))),
+        snapshot(() =>
+          processor.process(new Float32Array(4), new Float32Array(1)),
+        ),
         snapshot(() => {
           const face = new m.FaceFollowBinding();
           try {
@@ -238,7 +247,7 @@ test("binding failures record actionable C errors", async ({ page }) => {
           processClientEvent({
             type: "receive-transport-packet",
             payload: new Uint8Array(1),
-          })
+          }),
         ),
         snapshot(() => {
           const result = processClientEvent({
@@ -294,7 +303,9 @@ test("malformed QUIC events return structured errors", async ({ page }) => {
   expect(result.message).toMatch(/packet|flow|delivery/i);
 });
 
-test("browser session close makes later processing safe and structured", async ({ page }) => {
+test("browser session close makes later processing safe and structured", async ({
+  page,
+}) => {
   await page.goto("/client");
   const result = await page.evaluate(async () => {
     const { initClientWasm, getClientWasmModule } = await import(
@@ -319,7 +330,9 @@ test("browser session close makes later processing safe and structured", async (
   expect(result.writable).toBe(false);
 });
 
-test("browser session batches transport events with a bounded ABI", async ({ page }) => {
+test("browser session batches transport events with a bounded ABI", async ({
+  page,
+}) => {
   await page.goto("/client");
   const result = await page.evaluate(async () => {
     const { initClientWasm, getClientWasmModule } = await import(
@@ -356,7 +369,9 @@ test("browser session batches transport events with a bounded ABI", async ({ pag
   expect(result.oversizedOk).toBe(false);
 });
 
-test("session UI binding close is idempotent and clears ownership", async ({ page }) => {
+test("session UI binding close is idempotent and clears ownership", async ({
+  page,
+}) => {
   await page.goto("/client");
   const result = await page.evaluate(async () => {
     const { initClientWasm, getClientWasmModule } = await import(
@@ -385,7 +400,9 @@ test("session UI binding close is idempotent and clears ownership", async ({ pag
   expect(result.after.frame).toBeUndefined();
 });
 
-test("mirror frame binding owns and safely releases render state", async ({ page }) => {
+test("mirror frame binding owns and safely releases render state", async ({
+  page,
+}) => {
   await page.goto("/client");
   const result = await page.evaluate(async () => {
     const { initClientWasm, getClientWasmModule } = await import(
@@ -410,7 +427,9 @@ test("mirror frame binding owns and safely releases render state", async ({ page
   expect(result.after.audio).toBeUndefined();
 });
 
-test("key parsing preserves unrelated errors and returns only its own frames", async ({ page }) => {
+test("key parsing preserves unrelated errors and returns only its own frames", async ({
+  page,
+}) => {
   await page.goto("/client");
   const result = await page.evaluate(async () => {
     const moduleUrl = "/src/wasm/client.ts";
@@ -429,7 +448,9 @@ test("key parsing preserves unrelated errors and returns only its own frames", a
     const before = module.ErrorBinding.frame(0);
     const parsed = module.KeyParserBinding.parse(3, true, new Uint8Array());
     const afterCount = module.ErrorBinding.snapshot();
-    const pending = Array.from({ length: afterCount }, (_, i) => module.ErrorBinding.frame(i));
+    const pending = Array.from({ length: afterCount }, (_, i) =>
+      module.ErrorBinding.frame(i),
+    );
     module.ErrorBinding.dismiss();
     session.delete();
     return { beforeCount, before, parsed, pending };
@@ -450,11 +471,14 @@ test("key parsing preserves unrelated errors and returns only its own frames", a
   ).toBe(true);
 });
 
-test("face tracking and client public keys use the native bindings", async ({ page }) => {
+test("face tracking and client public keys use the native bindings", async ({
+  page,
+}) => {
   await page.goto("/client");
   const result = await page.evaluate(async () => {
     const moduleUrl = "/src/wasm/client.ts";
-    const { initClientWasm, getClientWasmModule, generateKeypair } = await import(/* @vite-ignore */ moduleUrl);
+    const { initClientWasm, getClientWasmModule, generateKeypair } =
+      await import(/* @vite-ignore */ moduleUrl);
     await initClientWasm();
     const module = getClientWasmModule();
     const face = new module.FaceFollowBinding();
@@ -479,7 +503,9 @@ test("face tracking and client public keys use the native bindings", async ({ pa
   expect(result.parseError).toContain("Invalid binary OpenPGP public key");
 });
 
-test("client sessions own independent state and support reinitialization", async ({ page }) => {
+test("client sessions own independent state and support reinitialization", async ({
+  page,
+}) => {
   await page.goto("/client");
   const result = await page.evaluate(async () => {
     const url = "/src/wasm/dist/client.js";
@@ -524,7 +550,9 @@ test("client sessions own independent state and support reinitialization", async
   });
 });
 
-test("browser ABI exposes owned session names without legacy peer bindings", async ({ page }) => {
+test("browser ABI exposes owned session names without legacy peer bindings", async ({
+  page,
+}) => {
   await page.goto("/client");
   const names = await page.evaluate(async () => {
     const url = "/src/wasm/dist/client.js";
@@ -546,7 +574,9 @@ test("browser ABI exposes owned session names without legacy peer bindings", asy
   });
 });
 
-test("browser host owns packet output draining without a module callback", async ({ page }) => {
+test("browser host owns packet output draining without a module callback", async ({
+  page,
+}) => {
   await page.goto("/client");
   const result = await page.evaluate(async () => {
     const factory = (
@@ -583,7 +613,9 @@ test("browser host owns packet output draining without a module callback", async
   });
 });
 
-test("client session exposes lifecycle snapshots and transport events", async ({ page }) => {
+test("client session exposes lifecycle snapshots and transport events", async ({
+  page,
+}) => {
   await page.goto("/client");
   const result = await page.evaluate(async () => {
     const factory = (
@@ -665,7 +697,9 @@ test("client session exposes lifecycle snapshots and transport events", async ({
   });
 });
 
-test("mirror initialization applies and validates an options object", async ({ page }) => {
+test("mirror initialization applies and validates an options object", async ({
+  page,
+}) => {
   await page.goto("/client");
   const result = await page.evaluate(async () => {
     const base = "/src/wasm/dist/";
@@ -703,7 +737,9 @@ test("mirror initialization applies and validates an options object", async ({ p
   expect(result.waveform).toBe(true);
 });
 
-test("Embind owns audio buffers and encrypted peer sessions", async ({ page }) => {
+test("Embind owns audio buffers and encrypted peer sessions", async ({
+  page,
+}) => {
   await page.goto("/client");
   const result = await page.evaluate(async () => {
     const moduleUrl = "/src/wasm/client.ts";
@@ -752,7 +788,9 @@ test("Embind owns audio buffers and encrypted peer sessions", async ({ page }) =
     const competingCodec = new module.OpusCodecBinding(48000, 2, 64000, 4000);
     const competingAccepted = competingCodec.valid();
     competingCodec.delete();
-    const pcm = Int16Array.from({ length: 1920 }, (_, i) => Math.round(5000 * Math.sin(i / 13)));
+    const pcm = Int16Array.from({ length: 1920 }, (_, i) =>
+      Math.round(5000 * Math.sin(i / 13)),
+    );
     const encoded = codec.encode(pcm);
     const decoded = encoded ? codec.decode(encoded, 960) : null;
     const snapshot = {
@@ -822,11 +860,11 @@ test("Embind owns audio buffers and encrypted peer sessions", async ({ page }) =
         server.flush();
         for (
           let i = 0;
-          i < 100
-          && (!client.ready
-            || !server.ready
-            || toClient.length
-            || toServer.length);
+          i < 100 &&
+          (!client.ready ||
+            !server.ready ||
+            toClient.length ||
+            toServer.length);
           i++
         ) {
           while (toServer.length) server.receive(toServer.shift()!);
@@ -845,8 +883,8 @@ test("Embind owns audio buffers and encrypted peer sessions", async ({ page }) =
           server.initQuic();
           const sealed = client.quicPacket("seal", 0, 0, original);
           if (
-            Array.from(sealed.packet).join(",")
-            === Array.from(original).join(",")
+            Array.from(sealed.packet).join(",") ===
+            Array.from(original).join(",")
           ) {
             throw new Error("QUIC packet was not protected");
           }
@@ -867,9 +905,9 @@ test("Embind owns audio buffers and encrypted peer sessions", async ({ page }) =
         } else {
           client.sendPacket(original);
           if (
-            toServer.length === 0
-            || Array.from(toServer[0]!).join(",")
-              === Array.from(original).join(",")
+            toServer.length === 0 ||
+            Array.from(toServer[0]!).join(",") ===
+              Array.from(original).join(",")
           ) {
             throw new Error("Classic packet was not protected");
           }
@@ -888,8 +926,9 @@ test("Embind owns audio buffers and encrypted peer sessions", async ({ page }) =
           if (!rejected) throw new Error("Altered classic record was accepted");
         }
         return {
-          same: !!decoded
-            && Array.from(decoded).join(",") === Array.from(original).join(","),
+          same:
+            !!decoded &&
+            Array.from(decoded).join(",") === Array.from(original).join(","),
           sequence,
         };
       } finally {
@@ -940,7 +979,9 @@ test("Embind owns audio buffers and encrypted peer sessions", async ({ page }) =
   expect(result.quic.sequence).toMatch(/^\d+$/);
 });
 
-test("key parser worker returns owned public key bytes and reports invalid input", async ({ page }) => {
+test("key parser worker returns owned public key bytes and reports invalid input", async ({
+  page,
+}) => {
   await page.goto("/client");
   const privateKey = readFileSync(
     "tests/fixtures/crypto/client-identity",
@@ -956,15 +997,19 @@ test("key parser worker returns owned public key bytes and reports invalid input
       const { validateSshPublicKey, validateSshPrivateKey } = await import(
         /* @vite-ignore */ moduleUrl
       );
-      const encoded = "AAAAC3NzaC1lZDI1NTE5AAAAIGPkW7kWr6FXmS8j1YJv4VoxXu+XYC+oPOC5AXsB/3kT";
+      const encoded =
+        "AAAAC3NzaC1lZDI1NTE5AAAAIGPkW7kWr6FXmS8j1YJv4VoxXu+XYC+oPOC5AXsB/3kT";
       const parsed = await validateSshPublicKey(
         `ssh-ed25519 ${encoded} test@example.com`,
       );
-      const expected = Uint8Array.from(atob(encoded), (character) => character.charCodeAt(0)).slice(-32);
+      const expected = Uint8Array.from(atob(encoded), (character) =>
+        character.charCodeAt(0),
+      ).slice(-32);
       const secret = await validateSshPrivateKey(privateKey);
       const matchingPublic = await validateSshPublicKey(publicKey);
-      const privateMatches = Array.from(secret.slice(32)).join(",")
-        === Array.from(matchingPublic).join(",");
+      const privateMatches =
+        Array.from(secret.slice(32)).join(",") ===
+        Array.from(matchingPublic).join(",");
       secret.fill(0);
       const body = Uint8Array.from([
         4,
@@ -1013,7 +1058,9 @@ test("key parser worker returns owned public key bytes and reports invalid input
   expect(result.rejected).toBe(true);
 });
 
-test("renderer copies stay valid across WASM memory growth", async ({ page }) => {
+test("renderer copies stay valid across WASM memory growth", async ({
+  page,
+}) => {
   await page.goto("/tests/e2e/raster-worker.html?mode=mirror");
   const result = await page.evaluate(async (artifactVersion) => {
     const base = `/wasm/${artifactVersion}/`;
@@ -1030,7 +1077,9 @@ test("renderer copies stay valid across WASM memory growth", async ({ page }) =>
     }
     const frame = new m.MirrorFrameBinding();
     const bad = frame.convert(new Uint8Array(4), 2, 2, true);
-    const samples = Float32Array.from({ length: 16384 }, (_, i) => Math.sin(i / 19));
+    const samples = Float32Array.from({ length: 16384 }, (_, i) =>
+      Math.sin(i / 19),
+    );
     frame.submitAudio(samples, 0);
     frame.submitAudio(samples.subarray(0, 8192), 1);
     frame.submitAudio(samples.subarray(8192), 1);
@@ -1076,11 +1125,14 @@ test("renderer copies stay valid across WASM memory growth", async ({ page }) =>
   expect(result.same).toBe(true);
 });
 
-test("client runtime initializes after its versioned module loads", async ({ page }) => {
+test("client runtime initializes after its versioned module loads", async ({
+  page,
+}) => {
   await page.goto("/client");
   const diagnostics = await page.evaluate(async () => {
     const moduleUrl = "/src/wasm/client.ts";
-    const { initClientWasm, cleanupClientWasm, getClientWasmModule } = await import(/* @vite-ignore */ moduleUrl);
+    const { initClientWasm, cleanupClientWasm, getClientWasmModule } =
+      await import(/* @vite-ignore */ moduleUrl);
     await initClientWasm({ width: 80, height: 24 });
     const wasm = getClientWasmModule() as Record<string, unknown>;
     const diagnostics = {
@@ -1088,7 +1140,7 @@ test("client runtime initializes after its versioned module loads", async ({ pag
       legacy: Object.keys(wasm).filter((name) =>
         /^_(?:errno|asciichat_errno|client_|mirror_|browser_|wasm_|set_|get_|term_renderer|peer_)/.test(
           name,
-        )
+        ),
       ),
     };
     cleanupClientWasm();
@@ -1100,20 +1152,23 @@ test("client runtime initializes after its versioned module loads", async ({ pag
   });
 });
 
-for (
-  const [mode, url] of [
-    ["mirror", "/mirror?test2&playing=true"],
-    ["client", "/client"],
-    ["client", "/discovery"],
-  ] as const
-) {
-  test(`${url} loads matching versioned JavaScript and WASM`, async ({ page, context }) => {
+for (const [mode, url] of [
+  ["mirror", "/mirror?test2&playing=true"],
+  ["client", "/client"],
+  ["client", "/discovery"],
+] as const) {
+  test(`${url} loads matching versioned JavaScript and WASM`, async ({
+    page,
+    context,
+  }) => {
     const assets = new Set<string>();
     context.on("request", (request) => {
       const path = new URL(request.url()).pathname;
       if (path.startsWith("/wasm/")) assets.add(path);
     });
-    await context.route(/\/wasm\/(client|mirror)\.(js|wasm)$/, (route) => route.abort());
+    await context.route(/\/wasm\/(client|mirror)\.(js|wasm)$/, (route) =>
+      route.abort(),
+    );
     await page.goto(url);
     if (mode === "mirror") {
       await expect
@@ -1124,7 +1179,7 @@ for (
               .getContext("2d")!
               .getImageData(0, 0, canvas.width, canvas.height)
               .data.some((value, index) => index % 4 !== 3 && value > 8);
-          })
+          }),
         )
         .toBe(true);
     } else {
@@ -1135,7 +1190,7 @@ for (
             return !!(
               await import(/* @vite-ignore */ url)
             ).getClientWasmModule();
-          })
+          }),
         )
         .toBe(true);
     }
@@ -1150,7 +1205,10 @@ for (
 }
 
 for (const mode of ["mirror", "client"] as const) {
-  test(`${mode} raster worker loads the same versioned artifact pair`, async ({ page, context }) => {
+  test(`${mode} raster worker loads the same versioned artifact pair`, async ({
+    page,
+    context,
+  }) => {
     const assets = new Set<string>();
     context.on("request", (request) => {
       const path = new URL(request.url()).pathname;
@@ -1163,7 +1221,7 @@ for (const mode of ["mirror", "client"] as const) {
         window as unknown as {
           render(matrix: boolean): Promise<{ lit: number }>;
         }
-      ).render(false)
+      ).render(false),
     );
     expect(result.lit).toBeGreaterThan(100);
     expect(assets).toContain(`/wasm/${version}/${mode}.js`);

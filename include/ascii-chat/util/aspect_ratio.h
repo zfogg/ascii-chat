@@ -1,12 +1,9 @@
 #pragma once
 
 /**
- * @file
- * @ingroup util
- */
-
-/**
+ * @file aspect_ratio.h
  * @brief 📐 Aspect Ratio Calculation Functions
+ * @ingroup util
  * @addtogroup util
  * @{
  *
@@ -50,7 +47,6 @@
  * @date October 2025
  */
 
-#include <ascii-chat/api.h>
 #include <stdarg.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -167,10 +163,9 @@ void aspect_ratio2(const ssize_t img_width, const ssize_t img_height,
  *
  * @ingroup util
  */
-ASCIICHAT_API void calculate_fit_dimensions_pixel(int img_width, int img_height,
-                                                  int max_width, int max_height,
-                                                  int *out_width,
-                                                  int *out_height);
+void calculate_fit_dimensions_pixel(int img_width, int img_height,
+                                    int max_width, int max_height,
+                                    int *out_width, int *out_height);
 
 /** @} */
 

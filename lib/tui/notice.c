@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup tui
- */
-
-/**
- * @weakgroup tui
- * @{
- */
-
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/key_identity/display.h>
 #include <ascii-chat/tui/controller.h>
@@ -81,7 +71,6 @@ int ui_notice_render(frame_buffer_t *buffer, const char *text,
   const char *body = text;
   text = notice_label(severity);
   bool rendering_label = true;
-  bool rendering_title = true;
   const char *text_end = text + strlen(text);
   // Reserve the final column to avoid terminal autowrap at the right border.
   int width = cols > 81 ? 80 : cols - 1;
@@ -125,8 +114,7 @@ int ui_notice_render(frame_buffer_t *buffer, const char *text,
       if (buffer) {
         if (control)
           frame_buffer_append(buffer, "?", 1);
-        else if (!rendering_label && !neutral &&
-                 (severity != UI_NOTICE_DANGER || rendering_title)) {
+        else if (!rendering_label && !neutral) {
           if (!word_end || text >= word_end) {
             word_end = text;
             title_word = (*text >= 'A' && *text <= 'Z') ||
@@ -169,11 +157,8 @@ int ui_notice_render(frame_buffer_t *buffer, const char *text,
       frame_buffer_append(buffer, "\n", 1);
     }
     ++rows;
-    if (*text == '\n') {
+    if (*text == '\n')
       ++text;
-      if (!rendering_label)
-        rendering_title = false;
-    }
     if (!*text) {
       if (!rendering_label)
         break;
@@ -606,5 +591,3 @@ void ui_notice_flush_snapshot(int fd, const void *data) {
 }
 
 void ui_notice_dismiss(void) { ui_controller_remove(UI_SCREEN_NOTICE); }
-
-/** @} */

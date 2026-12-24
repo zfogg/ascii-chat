@@ -28,10 +28,10 @@ if(EMSCRIPTEN OR PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
     if(EMSCRIPTEN)
       set(ZSTD_MULTITHREAD_SUPPORT OFF)
     endif()
-    dependency_cache_declare(
-      zstd
+    asciichat_fetchcontent_declare(
+      asciichat_zstd
       BINARY_DIR
-      "${DEPENDENCY_CACHE_BUILD_DIR}/zstd"
+      "${ASCIICHAT_DEPS_CACHE_DIR}/build/zstd"
       EXCLUDE_FROM_ALL
       URL
       https://github.com/meta/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz
@@ -41,53 +41,32 @@ if(EMSCRIPTEN OR PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
       build/cmake
       DOWNLOAD_EXTRACT_TIMESTAMP
       TRUE)
-    fetchcontent_getproperties(zstd)
-    if(NOT zstd_POPULATED)
-      cmake_policy(PUSH)
-      if(POLICY CMP0169)
-        cmake_policy(SET CMP0169 OLD)
-      endif()
-      dependency_cache_populate(zstd)
-      cmake_policy(POP)
-    endif()
-    include(
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
-    set(ZSTD_CACHE_MUSL "${USE_MUSL}")
-    set(ZSTD_CACHE_SHARED "${BUILD_SHARED_LIBS}")
-    if(EMSCRIPTEN)
-      set(ZSTD_CACHE_SHARED OFF)
-    endif()
-    set(ASCIICHAT_CACHED_LIBRARY_SHARED "${ZSTD_CACHE_SHARED}")
-    if(ZSTD_CACHE_SHARED)
+    fetchcontent_makeavailable(asciichat_zstd)
+    if(BUILD_SHARED_LIBS)
       set(_target libzstd_shared)
     else()
       set(_target libzstd_static)
     endif()
-    asciichat_cached_child_library(
-      zstd
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/zstd"
-      "${zstd_SOURCE_DIR}"
-      ZSTD_SOURCE_DIR
-      ${_target}
-      ${_target}
-      zstd
-      _zstd_child_binary)
-    unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
-    target_include_directories(${_target} INTERFACE "${zstd_SOURCE_DIR}/lib")
-    if(WIN32 AND ZSTD_CACHE_SHARED)
-      target_compile_definitions(${_target} INTERFACE ZSTD_DLL_IMPORT=1)
+    if(USE_MUSL)
+      # zstd's dictionary builder uses _GNU_SOURCE as the feature test
+      # for glibc's qsort_r signature. musl has no qsort_r; undefine
+      # the inherited glibc feature macro so zstd uses its qsort path.
+      target_compile_options(${_target} PRIVATE -U_GNU_SOURCE)
+      target_compile_definitions(${_target} PRIVATE __ANDROID__)
+      set_source_files_properties(
+        "${asciichat_zstd_SOURCE_DIR}/lib/dictBuilder/cover.c"
+        PROPERTIES COMPILE_DEFINITIONS __ANDROID__)
     endif()
-    if(UNIX AND NOT EMSCRIPTEN)
-      find_package(Threads REQUIRED)
-      target_link_libraries(${_target} INTERFACE Threads::Threads)
-    endif()
+    target_include_directories(
+      ${_target}
+      PUBLIC "$<BUILD_INTERFACE:${asciichat_zstd_SOURCE_DIR}/lib>")
     add_library(zstd::libzstd ALIAS ${_target})
     if(NOT TARGET asciichat-zstd)
       add_library(asciichat-zstd INTERFACE)
       target_link_libraries(asciichat-zstd INTERFACE "${_target}")
       target_include_directories(
         asciichat-zstd
-        INTERFACE "$<BUILD_INTERFACE:${zstd_SOURCE_DIR}/lib>")
+        INTERFACE "$<BUILD_INTERFACE:${asciichat_zstd_SOURCE_DIR}/lib>")
     endif()
   endfunction()
   asciichat_build_zstd()

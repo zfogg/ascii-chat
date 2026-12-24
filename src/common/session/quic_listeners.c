@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup session
- */
-
-/**
- * @weakgroup session
- * @{
- */
-
 #include "quic_listeners.h"
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/util/ip.h>
@@ -58,7 +48,6 @@ asciichat_error_t session_quic_listeners_open(int port,
   quic_config_t config = {
       .certificate_file = certificate,
       .private_key_file = key,
-      .private_key_password = GET_OPTION(tls_key_password),
       .webtransport_origin = browser ? origin : NULL,
       .webtransport_path = browser ? path : NULL,
       .enable_datagrams = true,
@@ -98,5 +87,3 @@ asciichat_error_t session_quic_listeners_close(quic_endpoint_t **native,
   }
   return ASCIICHAT_OK;
 }
-
-/** @} */

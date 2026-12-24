@@ -1,6 +1,6 @@
 #include "connection_internal.h"
 /**
- * @file
+ * @file client/display.c
  * @ingroup client_display
  * @brief 💻 Client terminal display: TTY detection, frame rendering, and
  * interactive/stdout output routing
@@ -71,16 +71,10 @@
  * @version 2.0
  */
 
-/**
- * @weakgroup client_display
- * @{
- */
-
 #include "../main.h" // Global exit API
 #include "display.h"
 #include "main.h"
 #include "session/display.h"
-#include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/input.h>
 
@@ -290,7 +284,6 @@ void display_full_reset() {
  * @ingroup client_display
  */
 void display_reset_for_new_connection(client_connection_t *connection) {
-  APP_CALLBACK_VOID(captions_reset);
   atomic_store_bool(&connection->display_first_frame, true);
 }
 
@@ -387,5 +380,3 @@ void display_cleanup() {
   // Do not destroy it here - the framework will handle cleanup
   g_display_ctx = NULL;
 }
-
-/** @} */

@@ -1,12 +1,9 @@
 #pragma once
 
 /**
- * @file
- * @ingroup session
- */
-
-/**
+ * @file session/keyboard_handler.h
  * @brief 🎮 Keyboard input handler for interactive session controls
+ * @ingroup session
  * @addtogroup session
  * @{
  *
@@ -21,7 +18,6 @@
  */
 
 #include "session/capture.h"
-#include <ascii-chat/api.h>
 #include <libplatform/keyboard.h>
 
 /* Forward declaration of opaque display context */
@@ -99,9 +95,9 @@ typedef struct session_display_ctx session_display_ctx_t;
  *
  * @ingroup session
  */
-ASCIICHAT_API void session_handle_keyboard_input(session_capture_ctx_t *capture,
-                                                 session_display_ctx_t *display,
-                                                 keyboard_key_t key);
+void session_handle_keyboard_input(session_capture_ctx_t *capture,
+                                   session_display_ctx_t *display,
+                                   keyboard_key_t key);
 
 /** @} */
 /** @} */

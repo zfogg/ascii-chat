@@ -26,7 +26,7 @@ bun run build
 bun run preview
 
 # Format code
-dprint fmt .
+bun run format
 
 # Lint code
 bun run lint
@@ -43,8 +43,8 @@ bun run type-check
 
 - **`bun run dev`** - Start Vite dev server (HMR enabled)
 - **`bun run build`** - Run build.sh (type-check → format → lint → vite build)
-- **`dprint fmt .`** - Format the app using the repository root configuration
-- **`dprint check .`** - Check app formatting without writing
+- **`bun run format`** - Format code with prettier (`prettier --write .`)
+- **`bun run format:check`** - Check formatting without writing
 - **`bun run lint`** - Lint with eslint
 - **`bun run type-check`** - Type-check with TypeScript (`tsc --noEmit`)
 - **`bun run preview`** - Serve production build locally
@@ -54,7 +54,7 @@ bun run type-check
 The `scripts/build.sh` script runs:
 
 1. **Type checking** - `bun run tsc --noEmit`
-2. **Formatting check** - Detect unformatted files. Fix them with `dprint fmt .`
+2. **Formatting check** - Detect unformatted files, auto-fix with `bun run format`
 3. **Linting** - Run eslint, fail on errors
 4. **Vite build** - Compile React + generate sitemap
 5. **404 handling** - Copy `dist/index.html` to `dist/404.html` for SPA routing
@@ -91,7 +91,7 @@ Part of `/web` monorepo. Key dependency:
 
 - TypeScript 5.9.3
 - ESLint 10 + TypeScript plugin
-- dprint
+- Prettier 3.8.1
 - Vite Sitemap plugin
 
 ## Key Files
@@ -110,6 +110,7 @@ Part of `/web` monorepo. Key dependency:
 ├── tailwind.config.js   # Tailwind CSS config
 ├── tsconfig.json        # TypeScript config
 ├── eslint.config.js     # ESLint config (shared from monorepo root)
+├── .prettierrc           # Prettier config (shared from monorepo root)
 ├── package.json         # Dependencies and scripts
 └── vercel.json          # Vercel deployment config
 ```
@@ -160,7 +161,7 @@ bun run dev # Watch mode with HMR
 
 ```bash
 # Add specific files only (never git add . in web/)
-dprint fmt .        # Format before commit
+bun run format      # Auto-format before commit
 git add file1 file2 # Stage individually
 git commit -m "message"
 
@@ -171,7 +172,7 @@ git commit -m "message"
 ## Development Tips
 
 - **HMR works in dev mode** - Changes hot-reload without restart
-- `build.sh` checks formatting. Run `dprint fmt .` to apply fixes.
+- **build.sh auto-formats** - Don't worry about prettier in dev, build catches it
 - **Monorepo commands** - Use `bun run --filter './discovery.ascii-chat.com'` from web root to run scripts in isolation
 - **404 handling** - SPA rewrites + 404.html copy ensure routing works in Vercel
 - **Keys are static files** - No API calls needed, just HTTP GET `/key.pub` and `/key.gpg`

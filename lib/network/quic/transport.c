@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup quic_transport
- */
-
-/**
- * @weakgroup quic_transport
- * @{
- */
-
 #include "transport.h"
 #include "datagram.h"
 
@@ -243,8 +233,7 @@ static asciichat_error_t quic_recv(acip_transport_t *transport, void **buffer,
   received_packet_t *item = quic->head;
   if (!item) {
     lane_unlock(quic);
-    // The receive loop polls an empty queue as part of normal operation.
-    return ERROR_NETWORK_TIMEOUT;
+    return SET_ERRNO(ERROR_NETWORK_TIMEOUT, "No QUIC packet is ready");
   }
   quic->head = item->next;
   if (!quic->head)
@@ -492,9 +481,8 @@ static asciichat_error_t quic_capabilities(acip_transport_t *transport,
   }
   if (!quic_connection_tls_ready(quic->connection)) {
     lane_unlock(quic);
-    // The connection setup loop polls until TLS completes; this is not an
-    // error notification until the loop's overall deadline expires.
-    return ERROR_INVALID_STATE;
+    return SET_ERRNO(ERROR_INVALID_STATE,
+                     "QUIC capabilities are not negotiated yet");
   }
   size_t payload = quic_connection_datagram_payload(quic->connection);
   *out = (acip_transport_capabilities_t){
@@ -658,5 +646,3 @@ asciichat_error_t quic_transport_attach_on_lane_with_waker(
   return attach_transport(connection, NULL, lane, true, wake, context,
                           on_destroy, destroy_context, out);
 }
-
-/** @} */

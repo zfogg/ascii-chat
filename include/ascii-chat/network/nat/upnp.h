@@ -1,12 +1,7 @@
 /**
- * @weakgroup nat
- * @{
- */
-
-/**
- * @file
- * @ingroup nat
+ * @file nat/upnp.h
  * @brief UPnP/NAT-PMP port mapping for TCP and UDP connectivity
+ * @ingroup nat
  *
  * Requests router mappings for TCP listeners and UDP transports. Mapping
  * success does not prove Internet reachability (for example, behind another
@@ -26,7 +21,6 @@
 #define NETWORK_NAT_UPNP_DESCRIPTION_BUFFER_SIZE 128
 
 #include "../../common.h"
-#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -94,9 +88,8 @@ typedef struct nat_upnp_context {
  * }
  * ```
  */
-ASCIICHAT_API asciichat_error_t nat_upnp_open(uint16_t internal_port,
-                                              const char *description,
-                                              nat_upnp_context_t **ctx);
+asciichat_error_t nat_upnp_open(uint16_t internal_port, const char *description,
+                                nat_upnp_context_t **ctx);
 
 /** @brief Open an owned TCP or UDP mapping; close with nat_upnp_close(). */
 asciichat_error_t nat_upnp_open_protocol(uint16_t internal_port,
@@ -112,7 +105,7 @@ asciichat_error_t nat_upnp_open_protocol(uint16_t internal_port,
  *
  * @param ctx Context handle (will be set to NULL on return)
  */
-ASCIICHAT_API void nat_upnp_close(nat_upnp_context_t **ctx);
+void nat_upnp_close(nat_upnp_context_t **ctx);
 
 /**
  * @brief Check if port mapping is still active
@@ -122,7 +115,7 @@ ASCIICHAT_API void nat_upnp_close(nat_upnp_context_t **ctx);
  * @param ctx Context handle
  * @return true if the locally tracked mapping lease has not expired
  */
-ASCIICHAT_API bool nat_upnp_is_active(const nat_upnp_context_t *ctx);
+bool nat_upnp_is_active(const nat_upnp_context_t *ctx);
 
 /** @brief Whether the mapping targets a specific IPv4 bind address, or any
  * wildcard listener. */
@@ -143,7 +136,7 @@ asciichat_error_t nat_upnp_get_endpoint(const nat_upnp_context_t *ctx, char *ip,
  * @param ctx Context handle
  * @return ASCIICHAT_OK if refresh succeeded
  */
-ASCIICHAT_API asciichat_error_t nat_upnp_refresh(nat_upnp_context_t *ctx);
+asciichat_error_t nat_upnp_refresh(nat_upnp_context_t *ctx);
 
 /**
  * @brief Get the public address (IP:port) for advertising to clients
@@ -164,5 +157,3 @@ asciichat_error_t nat_upnp_get_address(const nat_upnp_context_t *ctx,
 #ifdef __cplusplus
 }
 #endif
-
-/** @} */

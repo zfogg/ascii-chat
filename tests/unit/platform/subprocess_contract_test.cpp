@@ -5,6 +5,24 @@
 
 static void setup(void) { log_init(NULL, LOG_FATAL, false, false); }
 #ifndef _WIN32
+#include <libplatform/terminal.h>
+#include <signal.h>
+#include <unistd.h>
+
+TEST_CASE("subprocess_contract/closed_gate_with_ignored_sigpipe_does_not_block",
+          "[subprocess_contract] [unit]") {
+  int gate[2];
+  REQUIRE((pipe(gate)) == (0));
+  close(gate[0]);
+  struct sigaction ignore = {.sa_handler = SIG_IGN}, previous;
+  sigemptyset(&ignore.sa_mask);
+  REQUIRE((sigaction(SIGPIPE, &ignore, &previous)) == (0));
+  bool released = terminal_release_subprocess_gate(gate[1]);
+  REQUIRE((sigaction(SIGPIPE, &previous, NULL)) == (0));
+  close(gate[1]);
+  REQUIRE(!(released));
+}
+
 TEST_CASE("subprocess_contract/"
           "capture_preserves_empty_arguments_and_shell_metacharacters",
           "[subprocess_contract] [unit]") {
@@ -36,7 +54,8 @@ TEST_CASE(
   const char *missing[] = {"missing", NULL};
   REQUIRE(platform_execute_subprocess("/definitely-missing-ascii-chat-program",
                                       missing, output, sizeof(output), NULL,
-                                      NULL) == 127);
+                                      NULL),
+          127);
   REQUIRE(std::strcmp(output, "") == 0);
 }
 TEST_CASE("subprocess_contract/"

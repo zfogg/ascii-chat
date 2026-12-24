@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup server_client
- */
-
-/**
- * @weakgroup server_client
- * @{
- */
-
 #include "connections.h"
 #include "main.h"
 #include "protocol.h"
@@ -174,5 +164,3 @@ asciichat_error_t server_send_audio(client_info_t *client, const void *data,
   mutex_unlock(&client->send_mutex);
   return result;
 }
-
-/** @} */

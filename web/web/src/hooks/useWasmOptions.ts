@@ -1,25 +1,25 @@
 import {
-  type AsciiChatOptions,
   getMirrorModule,
   isWasmReady,
   paletteTypes,
   RenderMode,
   runtimeOptions,
   type RuntimeOptionsStore,
+  type RuntimeValues,
   TextRenderer,
-} from "ascii-chat/wasm";
-import type { AsciiChatSettingsState } from "../components";
+} from "@ascii-chat/shared/wasm";
+import type { BinarySettingsConfig } from "../components";
 import { mapColorFilterToWasm, mapColorModeToWasm } from "../utils";
 import { DEFAULT_PALETTE_CHARS } from "../utils/defaultSettings";
 
 // Compare UI submissions with prior submissions, so an unrelated UI edit cannot
 // overwrite an engine change that React has not observed yet.
-const submitted = new WeakMap<RuntimeOptionsStore, AsciiChatOptions>();
+const submitted = new WeakMap<RuntimeOptionsStore, RuntimeValues>();
 
 /** A C change observed by React is already committed, even before its UI echo. */
 export function acknowledgeEngineSettings(
   store: RuntimeOptionsStore,
-  values: AsciiChatOptions,
+  values: RuntimeValues,
   changed: (name: string) => boolean,
 ) {
   const previous = submitted.get(store);
@@ -37,7 +37,7 @@ export function acknowledgeEngineSettings(
 }
 
 export function applyMirrorWasmSettings(
-  settings: AsciiChatSettingsState,
+  settings: BinarySettingsConfig,
   mediaInput?: boolean,
 ): boolean {
   if (!isWasmReady()) return false;
@@ -46,22 +46,25 @@ export function applyMirrorWasmSettings(
   const store = runtimeOptions(module);
   const animation = settings.animation ?? "matrix";
   const enabled = settings.animationEnabled ?? settings.matrixRain ?? false;
-  const visualization = enabled && (animation === "waveform" || animation === "fft");
-  const values: AsciiChatOptions = {
+  const visualization =
+    enabled && (animation === "waveform" || animation === "fft");
+  const values: RuntimeValues = {
     color_mode: mapColorModeToWasm(settings.colorMode),
     color_filter: mapColorFilterToWasm(
       visualization ? "none" : settings.colorFilter,
     ),
-    render_mode: (settings.renderMode ?? RenderMode.Foreground) as (typeof RenderMode)[keyof typeof RenderMode],
-    renderer: settings.renderer === "glyph"
-      ? TextRenderer.Glyph
-      : TextRenderer.Luminance,
+    render_mode: settings.renderMode ?? RenderMode.Foreground,
+    renderer:
+      settings.renderer === "glyph"
+        ? TextRenderer.Glyph
+        : TextRenderer.Luminance,
     ...(settings.stabilizeExplicit
       ? { stabilize: settings.stabilize ?? true }
       : {}),
     palette_type: paletteTypes[settings.palette],
     palette_custom: settings.paletteChars || DEFAULT_PALETTE_CHARS,
-    palette_explicit: (settings.paletteExplicit ?? false) || settings.palette !== "standard",
+    palette_explicit:
+      (settings.paletteExplicit ?? false) || settings.palette !== "standard",
     matrix_rain: enabled && animation === "matrix",
     waveform: enabled && animation === "waveform",
     fft: enabled && animation === "fft",

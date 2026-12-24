@@ -1,12 +1,7 @@
 /**
- * @file
- * @ingroup module_ui
+ * @file ui/fps_counter.c
  * @brief FPS counter implementation using rolling-window timestamp buffer
- */
-
-/**
- * @weakgroup module_ui
- * @{
+ * @ingroup session
  */
 
 #include <ascii-chat/common.h>
@@ -268,5 +263,3 @@ size_t fps_counter_format(fps_counter_t *counter, char *buffer, size_t capacity,
   }
   return output_length;
 }
-
-/** @} */

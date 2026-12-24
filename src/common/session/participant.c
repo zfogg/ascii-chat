@@ -4,20 +4,15 @@
 #include <ascii-chat/util/password.h>
 #include <sodium.h>
 /**
- * @file
- * @ingroup session
+ * @file session/participant.c
  * @brief 👤 Client-side session participation implementation
+ * @ingroup session
  *
  * Implements the session participant abstraction for client-side connection
  * management and media streaming.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
- */
-
-/**
- * @weakgroup session
- * @{
  */
 
 #include "session/audio.h"
@@ -80,7 +75,7 @@ typedef struct session_participant {
   /** @brief Server key for verification (if any) */
   char server_key[BUFFER_SIZE_MEDIUM];
 
-  char tls_ca_file[OPTIONS_KEY_INPUT_BUFFER_SIZE];
+  char tls_ca_file[OPTIONS_BUFF_SIZE];
   bool quic_audio_datagrams, quic_visual_datagrams;
 
   /** @brief Audio enabled */
@@ -938,5 +933,3 @@ asciichat_error_t session_participant_receive_settings(session_participant_t *p,
     p->callbacks.on_settings_changed(p, &effective, p->user_data);
   return ASCIICHAT_OK;
 }
-
-/** @} */

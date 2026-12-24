@@ -1,51 +1,48 @@
 #include <ascii-chat/discovery/database.h>
 #include <ascii-chat/tests/logging.h>
-#include <atomic>
 #include <catch2/catch_test_macros.hpp>
 #include <libplatform/system.h>
 #include <libplatform/thread.h>
+#include <stdatomic.h>
 #include <string.h>
 
 static sqlite3 *db;
 static acds_config_t config;
 static acip_session_created_t session;
 
-struct DatabaseLifecycleFixture {
-  DatabaseLifecycleFixture() {
-    REQUIRE((database_init(":memory:", &db)) == (ASCIICHAT_OK));
-    memset(&config, 0, sizeof(config));
-    acip_session_create_t request = {0};
-    request.session_type = SESSION_TYPE_DIRECT_TCP;
-    request.max_participants = 4;
-    request.expose_ip_publicly = true;
-    SAFE_STRNCPY(request.server_address, "127.0.0.1",
-                 sizeof(request.server_address));
-    request.server_port = 27224;
-    REQUIRE((database_session_create(db, &request, &config, &session)) ==
-            (ASCIICHAT_OK));
-  }
+static void setup(void) {
+  REQUIRE((database_init(":memory:", &db)) == (ASCIICHAT_OK));
+  memset(&config, 0, sizeof(config));
+  acip_session_create_t request = {0};
+  request.session_type = SESSION_TYPE_DIRECT_TCP;
+  request.max_participants = 4;
+  request.expose_ip_publicly = true;
+  SAFE_STRNCPY(request.server_address, "127.0.0.1",
+               sizeof(request.server_address));
+  request.server_port = 27224;
+  REQUIRE((database_session_create(db, &request, &config, &session)) ==
+          (ASCIICHAT_OK));
+}
 
-  ~DatabaseLifecycleFixture() {
-    database_close(db);
-    db = NULL;
-  }
-};
-TEST_CASE_METHOD(DatabaseLifecycleFixture,
-                 "database_lifecycle/shared_connection_is_serialized",
-                 "[database_lifecycle] [unit]") {
+static void teardown(void) {
+  database_close(db);
+  db = NULL;
+}
+TEST_CASE("database_lifecycle/shared_connection_is_serialized",
+          "[database_lifecycle] [unit]") {
   REQUIRE((sqlite3_db_mutex(db)) != nullptr);
 }
 
 typedef struct {
   sqlite3 *db;
   const uint8_t *session_id;
-  std::atomic_bool *start;
+  atomic_bool *start;
   bool success;
 } concurrent_lookup_t;
 
 static void *concurrent_session_lookup(void *data) {
   concurrent_lookup_t *lookup = static_cast<concurrent_lookup_t *>(data);
-  while (!lookup->start->load())
+  while (!atomic_load(lookup->start))
     platform_sleep_ms(1);
   lookup->success = true;
   for (int i = 0; i < 100; ++i) {
@@ -60,12 +57,11 @@ static void *concurrent_session_lookup(void *data) {
   return NULL;
 }
 
-TEST_CASE_METHOD(
-    DatabaseLifecycleFixture,
+TEST_CASE(
     "database_lifecycle/shared_connection_handles_concurrent_session_lookups",
     "[database_lifecycle] [unit]") {
   enum { WORKERS = 4 };
-  std::atomic_bool start = false;
+  atomic_bool start = false;
   concurrent_lookup_t lookups[WORKERS] = {0};
   platform_thread_t threads[WORKERS];
   int created = 0;
@@ -78,7 +74,7 @@ TEST_CASE_METHOD(
       break;
     ++created;
   }
-  start.store(true);
+  atomic_store(&start, true);
   for (int i = 0; i < created; ++i)
     REQUIRE((thread_join(&threads[i], NULL)) == (ASCIICHAT_OK));
   REQUIRE((created) == (WORKERS));
@@ -86,12 +82,10 @@ TEST_CASE_METHOD(
     REQUIRE(lookups[i].success);
 }
 
-TEST_CASE_METHOD(
-    DatabaseLifecycleFixture,
-    "database_lifecycle/"
-    "key_rotation_is_ordered_bounded_and_revocation_cannot_be_undone_by_"
-    "readding",
-    "[database_lifecycle] [unit]") {
+TEST_CASE("database_lifecycle/"
+          "key_rotation_is_ordered_bounded_and_revocation_cannot_be_undone_by_"
+          "readding",
+          "[database_lifecycle] [unit]") {
   uint8_t first[32] = {1}, second[32] = {2}, missing[32] = {3},
           keys[3][32] = {{0}};
   const char *name = session.session_string;
@@ -124,11 +118,9 @@ TEST_CASE_METHOD(
   REQUIRE(!(database_session_verify_key(NULL, name, first)));
 }
 
-TEST_CASE_METHOD(
-    DatabaseLifecycleFixture,
-    "database_lifecycle/"
-    "host_migration_and_inactivity_cleanup_update_the_persisted_session",
-    "[database_lifecycle] [unit]") {
+TEST_CASE("database_lifecycle/"
+          "host_migration_and_inactivity_cleanup_update_the_persisted_session",
+          "[database_lifecycle] [unit]") {
   uint8_t host[16] = {42};
   REQUIRE((database_session_update_host(db, session.session_id, host,
                                         "127.0.0.2", 30000, 0)) ==
@@ -162,8 +154,7 @@ TEST_CASE_METHOD(
   REQUIRE((database_session_find_by_id(db, session.session_id)) == nullptr);
 }
 
-TEST_CASE_METHOD(
-    DatabaseLifecycleFixture,
+TEST_CASE(
     "database_lifecycle/transport_endpoints_are_hidden_after_host_changes",
     "[database_lifecycle] [unit]") {
   uint8_t metadata[10] = {'A', 'C', 'Q', 'T', 1}, output[10],
@@ -185,8 +176,7 @@ TEST_CASE_METHOD(
   REQUIRE((length) == (0));
 }
 
-TEST_CASE_METHOD(
-    DatabaseLifecycleFixture,
+TEST_CASE(
     "database_lifecycle/transport_storage_failure_rolls_back_session_creation",
     "[database_lifecycle] [unit]") {
   REQUIRE(((sqlite3_exec(db,
@@ -210,11 +200,9 @@ TEST_CASE_METHOD(
   sqlite3_finalize(statement);
 }
 
-TEST_CASE_METHOD(
-    DatabaseLifecycleFixture,
-    "database_lifecycle/"
-    "successor_transports_follow_the_host_and_failed_refresh_rolls_back",
-    "[database_lifecycle] [unit]") {
+TEST_CASE("database_lifecycle/"
+          "successor_transports_follow_the_host_and_failed_refresh_rolls_back",
+          "[database_lifecycle] [unit]") {
   uint8_t old_metadata[10] = {'A', 'C', 'Q', 'T', 1, 0, 0x75, 0x31, 0, 0};
   uint8_t fresh_metadata[10] = {'A', 'C', 'Q', 'T', 1, 0, 0x75, 0x32, 0, 0};
   uint8_t first[16] = {42}, second[16] = {43}, output[10];
@@ -262,10 +250,9 @@ TEST_CASE_METHOD(
   REQUIRE((length) == (0));
 }
 
-TEST_CASE_METHOD(DatabaseLifecycleFixture,
-                 "database_lifecycle/"
-                 "clearing_a_failed_host_cannot_republish_its_old_transport",
-                 "[database_lifecycle] [unit]") {
+TEST_CASE("database_lifecycle/"
+          "clearing_a_failed_host_cannot_republish_its_old_transport",
+          "[database_lifecycle] [unit]") {
   uint8_t metadata[10] = {'A', 'C', 'Q', 'T', 1}, host[16] = {42}, output[10];
   size_t length = 0;
   REQUIRE((database_session_update_host_with_transport(
@@ -288,14 +275,14 @@ TEST_CASE_METHOD(DatabaseLifecycleFixture,
 // on the same connection, even when the two callers repeatedly contend.
 enum { CONCURRENT_HOST_REFRESHES = 128 };
 typedef struct {
-  std::atomic_bool start;
+  atomic_bool start;
   bool refresh_ok, creation_ok;
   uint8_t created[CONCURRENT_HOST_REFRESHES][SESSION_ID_SIZE];
 } host_refresh_race_t;
 
 static void *concurrent_failed_host_refresh(void *data) {
   host_refresh_race_t *race = static_cast<host_refresh_race_t *>(data);
-  while (!race->start.load())
+  while (!atomic_load(&race->start))
     platform_sleep_ms(1);
   race->refresh_ok = true;
   uint8_t host[SESSION_ID_SIZE] = {42};
@@ -313,7 +300,7 @@ static void *concurrent_failed_host_refresh(void *data) {
 
 static void *concurrent_session_creation(void *data) {
   host_refresh_race_t *race = static_cast<host_refresh_race_t *>(data);
-  while (!race->start.load())
+  while (!atomic_load(&race->start))
     platform_sleep_ms(1);
   race->creation_ok = true;
   acip_session_create_t request = {.session_type = SESSION_TYPE_WEBRTC,
@@ -331,23 +318,22 @@ static void *concurrent_session_creation(void *data) {
   return NULL;
 }
 
-TEST_CASE_METHOD(DatabaseLifecycleFixture,
-                 "database_lifecycle/"
-                 "failed_host_refresh_preserves_concurrent_session_creations",
-                 "[database_lifecycle] [unit]") {
+TEST_CASE("database_lifecycle/"
+          "failed_host_refresh_preserves_concurrent_session_creations",
+          "[database_lifecycle] [unit]") {
   REQUIRE(((sqlite3_exec(db,
                          "CREATE TRIGGER reject_host_refresh BEFORE INSERT ON "
                          "session_transport_hosts "
                          "BEGIN SELECT RAISE(FAIL, 'test rejection'); END;",
                          NULL, NULL, NULL))) == (SQLITE_OK));
-  host_refresh_race_t race{};
+  host_refresh_race_t race = {0};
   platform_thread_t refresh, creation;
   REQUIRE((platform_thread_create(&refresh, "host_refresh",
                                   concurrent_failed_host_refresh, &race)) ==
           (ASCIICHAT_OK));
   int result = platform_thread_create(&creation, "session_create",
                                       concurrent_session_creation, &race);
-  race.start.store(true);
+  atomic_store(&race.start, true);
   REQUIRE((thread_join(&refresh, NULL)) == (ASCIICHAT_OK));
   if (result == ASCIICHAT_OK)
     REQUIRE((thread_join(&creation, NULL)) == (ASCIICHAT_OK));

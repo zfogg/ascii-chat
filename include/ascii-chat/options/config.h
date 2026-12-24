@@ -4,16 +4,14 @@
 #include <libflags/config.h>
 
 /**
- * @file
- * @ingroup config
- */
-
-/**
  * @defgroup config Config Module
- * @ingroup options
+ * @ingroup module_core
  * @brief Configuration file discovery, loading, and template generation.
  *
+ * @file config.h
  * @brief TOML, JSON, and YAML configuration file support for ascii-chat
+ * @ingroup config
+ * @addtogroup config
  * @{
  *
  * This module provides functionality for loading configuration files
@@ -129,7 +127,8 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode,
  * @brief Load system config first, then user config (user config overrides
  * system)
  * @param detected_mode The detected mode (client or server)
- * @param strict If true, stop at the first error in a discovered file.
+ * @param strict If true, user config errors are fatal; system config is always
+ * non-strict
  * @param opts Options structure to write configuration to
  * @return ASCIICHAT_OK on success, error code on failure
  *
@@ -141,7 +140,9 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode,
  * This function should be called before options_init() parses command-line
  * arguments.
  *
- * @note Missing optional configuration files are allowed during discovery.
+ * @note System config is always loaded non-strict (missing file is not an
+ * error)
+ * @note User config strictness follows the strict parameter
  *
  * @ingroup config
  */
@@ -167,9 +168,7 @@ options_config_build_flags_schema(option_mode_bitmask_t mode_mask);
 asciichat_error_t config_create_default(const char *config_path);
 
 /** @brief Create a configuration template in the specified format. */
-asciichat_error_t
-config_create_default_with_format(const char *config_path,
-                                  flags_config_format_t format);
+asciichat_error_t config_create_default_with_format(const char *config_path, flags_config_format_t format);
 
 /** @} */
 

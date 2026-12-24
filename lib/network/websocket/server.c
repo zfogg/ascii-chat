@@ -1,19 +1,15 @@
 /**
- * @file
- * @ingroup network
+ * @file network/websocket/server.c
  * @brief WebSocket server implementation
+ * @ingroup network
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date February 2026
  */
 
-/**
- * @weakgroup network
- * @{
- */
-
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define NETWORK_WEBSOCKET_SERVER_WS_TRANSPORT_NAME_BUFFER_SIZE 64
+#define NETWORK_WEBSOCKET_SERVER_PROTO_VER_BUFFER_SIZE 16
 #define NETWORK_WEBSOCKET_SERVER_SSL_ERR_BUFFER_SIZE 256
 #define NETWORK_WEBSOCKET_SERVER_WS_PORT_NAME_BUFFER_SIZE 32
 
@@ -32,7 +28,6 @@
 #include <ascii-chat/ringbuffer.h>
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/version.h>
-#include <crypto/tls.h>
 #include <discovery-service/server.h>
 #include <errno.h>
 #include <libplatform/compiler.h>
@@ -602,7 +597,10 @@ static bool websocket_serve_health(struct lws *wsi) {
   yyjson_mut_doc_set_root(doc, root);
   yyjson_mut_obj_add_str(doc, root, "status", "ok");
   yyjson_mut_obj_add_str(doc, root, "version", ASCII_CHAT_VERSION_FULL);
-  yyjson_mut_obj_add_str(doc, root, "protocol", PROTOCOL_VERSION_STRING);
+  char proto_ver[NETWORK_WEBSOCKET_SERVER_PROTO_VER_BUFFER_SIZE];
+  snprintf(proto_ver, sizeof(proto_ver), "%d.%d.%d", PROTOCOL_VERSION_MAJOR,
+           PROTOCOL_VERSION_MINOR, PROTOCOL_VERSION_PATCH);
+  yyjson_mut_obj_add_str(doc, root, "protocol", proto_ver);
 
   unsigned char buf[LWS_PRE + 1024];
   return websocket_write_json(wsi, doc, buf, sizeof(buf));
@@ -674,19 +672,6 @@ static asciichat_error_t websocket_request_writable_callbacks(struct lws *wsi) {
 static int websocket_server_callback(struct lws *wsi,
                                      enum lws_callback_reasons reason,
                                      void *user, void *in, size_t len) {
-#ifdef LWS_WITH_TLS
-  if (reason == LWS_CALLBACK_OPENSSL_LOAD_EXTRA_SERVER_VERIFY_CERTS) {
-    websocket_server_t *server = lws_get_vhost_user(in);
-    const websocket_server_config_t *config = server ? server->tls_setup : NULL;
-    if (!config)
-      return 0;
-    return tls_load_server_credentials(user, config->tls_cert_path,
-                                       config->tls_key_path,
-                                       config->tls_key_password) == ASCIICHAT_OK
-               ? 0
-               : -1;
-  }
-#endif
   websocket_connection_data_t *conn_data = (websocket_connection_data_t *)user;
   const char *proto_name =
       lws_get_protocol(wsi) ? lws_get_protocol(wsi)->name : "NULL";
@@ -813,7 +798,7 @@ static struct lws_protocols websocket_protocols[3] = {
  * connections during long handshakes or quiet periods with no application data.
  *
  * - secs_since_valid_ping: Send a PING after 30 seconds of idle
- * - secs_since_valid_hangup: Close connection if no PONG after 60 seconds total
+ * - secs_since_valid_hangup: Close connection if no PONG after 35 seconds total
  * idle
  *
  * This prevents lws from closing the connection during the crypto handshake.
@@ -822,7 +807,7 @@ static struct lws_protocols websocket_protocols[3] = {
  */
 static const lws_retry_bo_t keep_alive_policy = {
     .secs_since_valid_ping = 30,   // Send PING after 30s idle
-    .secs_since_valid_hangup = 60, // Allow 30s for the peer to respond
+    .secs_since_valid_hangup = 35, // Hangup if still idle after 35s
 };
 
 asciichat_error_t
@@ -859,7 +844,6 @@ websocket_server_init(websocket_server_t *server,
   // Configure libwebsockets context
   struct lws_context_creation_info info = {0};
   info.port = config->port;
-  info.user = server;
   info.iface = config->bind_address;
   info.protocols = websocket_protocols;
   info.mounts = &health_mount;
@@ -879,10 +863,23 @@ websocket_server_init(websocket_server_t *server,
   if (config->tls_cert_path && config->tls_cert_path[0] != '\0' &&
       config->tls_key_path && config->tls_key_path[0] != '\0') {
 #ifdef LWS_WITH_TLS
-    info.options |= LWS_SERVER_OPTION_CREATE_VHOST_SSL_CTX;
-    server->tls_setup = config;
+    // Validate certificate and key files are readable
+    if (platform_access(config->tls_cert_path, R_OK) != 0) {
+      return SET_ERRNO(ERROR_NETWORK_BIND,
+                       "TLS certificate file not readable: %s (errno=%d)",
+                       config->tls_cert_path, errno);
+    }
+    if (platform_access(config->tls_key_path, R_OK) != 0) {
+      return SET_ERRNO(ERROR_NETWORK_BIND,
+                       "TLS key file not readable: %s (errno=%d)",
+                       config->tls_key_path, errno);
+    }
+
+    info.ssl_cert_filepath = config->tls_cert_path;
+    info.ssl_private_key_filepath = config->tls_key_path;
     server->tls_enabled = true;
-    log_info("WebSocket server configured for WSS (TLS)");
+    log_info("WebSocket server configured for WSS (TLS): cert=%s, key=%s",
+             config->tls_cert_path, config->tls_key_path);
 #else
     log_warn("WebSocket server: TLS support not compiled in libwebsockets; WSS "
              "unavailable");
@@ -920,7 +917,6 @@ websocket_server_init(websocket_server_t *server,
             info.port, (void *)info.protocols, info.options);
 
   server->context = lws_create_context(&info);
-  server->tls_setup = NULL;
   if (!server->context) {
     // Capture any OpenSSL errors that may have occurred during context creation
     unsigned long ssl_err = 0;
@@ -1047,5 +1043,3 @@ void websocket_server_destroy(websocket_server_t *server) {
 
   log_debug("WebSocket server destroyed");
 }
-
-/** @} */

@@ -7,6 +7,7 @@ By default, shows TRANSITIVE dependencies (if A includes B and B includes C, sho
 Use --direct to show only direct includes.
 """
 
+import os
 import re
 import subprocess
 import argparse
@@ -392,28 +393,28 @@ Statistics show both direct and transitive dependency counts.
 
 Examples:
   # Analyze lib and src (default)
-  uv run --frozen python scripts/graph-includes.py
+  uv run --frozen python scripts/analyze_header_deps.py
 
   # Analyze just lib/
-  uv run --frozen python scripts/graph-includes.py lib
+  uv run --frozen python scripts/analyze_header_deps.py lib
 
   # Analyze just src/
-  uv run --frozen python scripts/graph-includes.py src
+  uv run --frozen python scripts/analyze_header_deps.py src
 
   # Analyze lib and tests
-  uv run --frozen python scripts/graph-includes.py lib tests
+  uv run --frozen python scripts/analyze_header_deps.py lib tests
 
   # Use compact neato layout
-  uv run --frozen python scripts/graph-includes.py --layout neato
+  uv run --frozen python scripts/analyze_header_deps.py --layout neato
 
   # Use spread-out sfdp layout
-  uv run --frozen python scripts/graph-includes.py --layout sfdp
+  uv run --frozen python scripts/analyze_header_deps.py --layout sfdp
 
   # Show transitive graph (warning: very dense, hard to read)
-  uv run --frozen python scripts/graph-includes.py --transitive-graph
+  uv run --frozen python scripts/analyze_header_deps.py --transitive-graph
 
   # Custom output file
-  uv run --frozen python scripts/graph-includes.py -o my_deps.dot
+  uv run --frozen python scripts/analyze_header_deps.py -o my_deps.dot
         """,
     )
     parser.add_argument(

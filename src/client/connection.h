@@ -1,23 +1,9 @@
-/**
- * @weakgroup client_connection
- * @{
- */
-
-/**
- * @file
- * @ingroup client_connection
- */
-
 #pragma once
 
 #include "connection.h"
 #include <ascii-chat/asciichat_errno.h>
 #include <stddef.h>
 #include <stdint.h>
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 typedef struct client_connection client_connection_t;
 
@@ -32,9 +18,3 @@ void client_connection_request_stop(client_connection_t *connection);
 asciichat_error_t client_connection_stop(client_connection_t *connection);
 asciichat_error_t client_connection_destroy(client_connection_t **connection);
 asciichat_error_t client_connection_checkpoint(const char *stage);
-
-#ifdef __cplusplus
-}
-#endif
-
-/** @} */

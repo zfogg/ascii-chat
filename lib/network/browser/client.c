@@ -14,9 +14,7 @@
 #include <ascii-chat/network/browser/transport.h>
 #include <ascii-chat/network/compression.h>
 #include <ascii-chat/network/crc32.h>
-#include <ascii-chat/network/errors.h>
 #include <ascii-chat/version.h>
-#include <stdckdint.h>
 #include <string.h>
 
 typedef struct client_state client_state_t;
@@ -24,14 +22,8 @@ static client_state_t *client_state(browser_transport_t *transport);
 bool browser_client_ready(browser_transport_t *transport);
 
 /**
- * @file
- * @ingroup wasm_bindings
+ * @file client_wasm.c
  * @brief WASM entry point for ascii-chat client mode
- */
-
-/**
- * @weakgroup wasm_bindings
- * @{
  */
 
 #include <stdint.h>
@@ -498,7 +490,6 @@ int browser_client_init(browser_transport_t *transport) {
     browser_transport_set_state(transport, BROWSER_TRANSPORT_DISCONNECTED);
     return 0;
   }
-#ifdef __EMSCRIPTEN__
   char *argv[] = {"client", NULL};
   // Keep browser startup on the same shared initialization path as the CLI.
   // options_init() relies on logging, timers, buffers, and platform state
@@ -526,7 +517,6 @@ int browser_client_init(browser_transport_t *transport) {
   if (err != ASCIICHAT_OK) {
     return -1;
   }
-#endif
 
   // Initialize ANSI color code generation
   ansi_fast_init();
@@ -542,9 +532,7 @@ void browser_client_cleanup(browser_transport_t *transport) {
   client_state_t *state = client_state(transport);
   if (!state)
     return;
-#ifdef __EMSCRIPTEN__
   errno_destroy();
-#endif
 
   // Clean up crypto handshake context
   crypto_handshake_destroy(&state->crypto_handshake_ctx);
@@ -672,10 +660,9 @@ int browser_client_encrypt_packet(browser_transport_t *transport,
   }
 
   const size_t overhead = 32 + CRYPTO_NONCE_SIZE + CRYPTO_MAC_SIZE;
-  size_t required_size;
   if (!plaintext || !ciphertext || !out_len ||
-      ckd_add(&required_size, plaintext_len, overhead) ||
-      ciphertext_size < required_size) {
+      plaintext_len > SIZE_MAX - overhead ||
+      ciphertext_size < plaintext_len + overhead) {
     SET_ERRNO(ERROR_INVALID_PARAM,
               "Invalid client encryption buffers or lengths");
     return -1;
@@ -844,8 +831,6 @@ browser_client_handshake_receive(browser_transport_t *transport, uint32_t type,
   if (!state)
     return SET_ERRNO(ERROR_INVALID_STATE,
                      "Client transport is not initialized");
-  if (type == PACKET_TYPE_ERROR_MESSAGE || type == PACKET_TYPE_ACIP_ERROR)
-    return network_error_decode(type, payload, length);
   if (!state->version_received && type != PACKET_TYPE_PROTOCOL_VERSION)
     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
                      "Expected server protocol version first");
@@ -857,11 +842,8 @@ browser_client_handshake_receive(browser_transport_t *transport, uint32_t type,
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
                        "Invalid server protocol version");
     const protocol_version_packet_t *version = payload;
-    asciichat_error_t version_result =
-        network_error_check_protocol_version(version, false);
-    if (version_result != ASCIICHAT_OK)
-      return version_result;
-    if (version->supports_encryption != state->crypto_mode)
+    if (NET_TO_HOST_U16(version->protocol_version) != PROTOCOL_VERSION_MAJOR ||
+        version->supports_encryption != state->crypto_mode)
       return SET_ERRNO(ERROR_CRYPTO,
                        "Server rejected requested security policy");
     state->version_received = true;
@@ -875,13 +857,13 @@ browser_client_handshake_receive(browser_transport_t *transport, uint32_t type,
     caps.supported_auth_algorithms =
         HOST_TO_NET_U16(AUTH_ALGO_ED25519 | AUTH_ALGO_NONE);
     caps.supported_cipher_algorithms =
-        HOST_TO_NET_U16(CIPHER_ALGO_XCHACHA20_POLY1305 | CIPHER_ALGO_NONE);
+        HOST_TO_NET_U16(CIPHER_ALGO_XSALSA20_POLY1305 | CIPHER_ALGO_NONE);
     caps.preferred_kex = KEX_ALGO_X25519;
     caps.preferred_auth = ACIP_CRYPTO_HAS_AUTH(state->crypto_mode)
                               ? AUTH_ALGO_ED25519
                               : AUTH_ALGO_NONE;
     caps.preferred_cipher = ACIP_CRYPTO_HAS_ENCRYPT(state->crypto_mode)
-                                ? CIPHER_ALGO_XCHACHA20_POLY1305
+                                ? CIPHER_ALGO_XSALSA20_POLY1305
                                 : CIPHER_ALGO_NONE;
     caps.requires_verification = state->has_expected_server_identity_key;
     asciichat_error_t result = packet_send_via_transport(
@@ -930,8 +912,7 @@ browser_client_validate_frame(browser_transport_t *transport, const char *text,
   if (!state)
     return SET_ERRNO(ERROR_INVALID_STATE,
                      "Browser client transport is not initialized");
-  if (flags & ~(FRAME_FLAG_RENDER_CONTRACT | FRAME_FLAG_IS_COMPRESSED |
-                FRAME_FLAG_ORDERED_DIMENSIONS | 1u))
+  if (flags & ~(FRAME_FLAG_RENDER_CONTRACT | FRAME_FLAG_IS_COMPRESSED | 1u))
     return SET_ERRNO(ERROR_INVALID_FRAME, "Unknown browser frame flags");
   acip_render_settings_t settings;
   uint32_t effects = 0;
@@ -975,5 +956,3 @@ asciichat_error_t browser_client_decode_frame_data(const void *encoded,
                      "Invalid browser frame decompression bounds");
   return decompress_data_exact(encoded, encoded_length, output, output_length);
 }
-
-/** @} */

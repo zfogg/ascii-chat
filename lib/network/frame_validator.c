@@ -1,12 +1,7 @@
 /**
- * @file
- * @ingroup network
+ * @file network/frame_validator.c
  * @brief Frame validation implementation for IMAGE_FRAME packets
- */
-
-/**
- * @weakgroup network
- * @{
+ * @ingroup network
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -18,13 +13,11 @@
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/format.h>
 #include <ascii-chat/video/rgba/image.h>
-#include <stdckdint.h>
 #include <string.h>
 
 asciichat_error_t frame_check_size_overflow(size_t header_size,
                                             size_t data_size) {
-  size_t total_size;
-  if (ckd_add(&total_size, header_size, data_size)) {
+  if (data_size > SIZE_MAX - header_size) {
     char size_str[NETWORK_FRAME_VALIDATOR_SIZE_BUFFER_SIZE];
     format_bytes_pretty(data_size, size_str, sizeof(size_str));
     SET_ERRNO(ERROR_BUFFER_OVERFLOW, "Frame size overflow: %s", size_str);
@@ -124,5 +117,3 @@ void frame_extract_new_header(const void *data, uint32_t *compressed,
   *compressed = NET_TO_HOST_U32(compressed_net);
   *data_size = NET_TO_HOST_U32(size_net);
 }
-
-/** @} */

@@ -1,16 +1,12 @@
 #pragma once
-#include <ascii-chat/api.h>
 #include <ascii-chat/asciichat_errno.h>
 
 #include <ascii-chat/asciichat_errno.h>
 
 /**
- * @file
- * @ingroup util
- */
-
-/**
+ * @file util/time.h
  * @brief ⏱️ High-precision timing utilities using sokol_time.h and uthash
+ * @ingroup module_utilities
  * @addtogroup module_utilities
  * @{
  *
@@ -156,7 +152,7 @@ void time_sleep_ns(uint64_t ns);
  * uint64_t elapsed = time_elapsed_ns(start, time_get_ns());
  * ```
  */
-ASCIICHAT_API uint64_t time_elapsed_ns(uint64_t start_ns, uint64_t end_ns);
+uint64_t time_elapsed_ns(uint64_t start_ns, uint64_t end_ns);
 
 // ============================================================================
 // Time Unit Constants (moved before inline functions that use them)
@@ -307,7 +303,7 @@ bool timer_start(const char *name);
  * @ingroup module_utilities
  */
 double timer_stop(const char *name);
-ASCIICHAT_API double timer_stop_formatted(const char *name_fmt, ...);
+double timer_stop_formatted(const char *name_fmt, ...);
 
 /**
  * @brief Check if timing system is initialized
@@ -466,8 +462,8 @@ bool timer_is_initialized(void);
  *
  * @ingroup module_utilities
  */
-ASCIICHAT_API int time_pretty(uint64_t nanoseconds, int decimals, char *buffer,
-                              size_t buffer_size);
+int time_pretty(uint64_t nanoseconds, int decimals, char *buffer,
+                size_t buffer_size);
 
 /**
  * @brief Format current monotonic time as pretty duration

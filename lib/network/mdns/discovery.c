@@ -1,7 +1,7 @@
 /**
- * @file
- * @ingroup network_discovery
+ * @file lib/network/mdns/discovery.c
  * @brief Parallel mDNS and ACDS session discovery implementation
+ * @ingroup network_discovery
  *
  * This module provides automated discovery of ascii-chat servers via parallel
  * mDNS (local LAN) and ACDS (internet) lookups.
@@ -12,11 +12,6 @@
  * - Parallel coordination: Concurrent threads with "race to success" semantics
  * - UI wrapper: lan_discovery.c calls discovery_mdns_query() for interactive
  * selection
- */
-
-/**
- * @weakgroup network_discovery
- * @{
  */
 
 #include <ascii-chat/common/limits.h>
@@ -724,5 +719,3 @@ asciichat_error_t discover_session_parallel(const char *session_string,
 
   return ASCIICHAT_OK;
 }
-
-/** @} */

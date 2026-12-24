@@ -1,13 +1,8 @@
 /**
- * @file
+ * @file tests/globals.c
  * @ingroup testing
  * @brief 🔗 Global symbol stubs for test executables to satisfy linker
  * dependencies
- */
-
-/**
- * @weakgroup testing
- * @{
  */
 
 #include <libplatform/atomic.h>
@@ -40,5 +35,3 @@ atomic_t g_should_exit = {0};
  * Terminal color mode and render mode are now accessed via RCU options_get().
  * No global stubs needed - terminal.c uses options_get() directly.
  */
-
-/** @} */

@@ -1,19 +1,14 @@
-/**
- * @weakgroup acds_database
- * @{
- */
+
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 
-#include <ascii-chat/api.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/network/acip/acds_sizes.h>
 #pragma once
 
 /**
- * @file
- * @ingroup acds_database
+ * @file acds/session.h
  * @brief 🎯 Session data structures for discovery service
  *
  * Session and participant data structures for ACDS.
@@ -127,10 +122,8 @@ typedef struct session_entry {
  * @brief Free a session entry and all its resources
  * @param entry Session entry to free
  */
-ASCIICHAT_API void session_entry_destroy(session_entry_t *entry);
+void session_entry_destroy(session_entry_t *entry);
 
 #ifdef __cplusplus
 }
 #endif
-
-/** @} */

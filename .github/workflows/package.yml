@@ -9,10 +9,6 @@ on:
       - "lib/**"
       - "include/**"
       - "cmake/**"
-      - ".raplace/**"
-      - "template/**"
-      - "deploy/crypto/discovery-ssh-ed25519.pub"
-      - "Makefile"
       - "deps/**"
       - "vcpkg-overlay/**"
       - "Dockerfile*"
@@ -31,14 +27,6 @@ on:
       - ".gitmodules"
       - ".github/workflows/package.yml"
   workflow_dispatch:
-    inputs:
-      platforms:
-        description: Docker target platforms
-        type: choice
-        options:
-          - linux/amd64,linux/arm64
-          - linux/amd64
-        default: linux/amd64,linux/arm64
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -50,11 +38,7 @@ env:
 
 jobs:
   build-and-push:
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJSON(inputs.platforms == 'linux/amd64' && '[{"arch":"amd64","runner":"ubuntu-latest"}]' || '[{"arch":"amd64","runner":"ubuntu-latest"},{"arch":"arm64","runner":"ubuntu-24.04-arm"}]') }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
@@ -63,38 +47,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
         with:
+          submodules: recursive
           fetch-depth: 0
-
-      - name: Initialize shallow submodules
-        run: git submodule update --init --recursive --depth 1
 
       - name: Determine image version
         id: version
         run: |
-          application=$(cmake -DKIND=application -P cmake/install/QueryVersion.cmake)
-          library=$(cmake -DKIND=library -P cmake/install/QueryVersion.cmake)
-          protocol=$(cmake -DKIND=protocol -P cmake/install/QueryVersion.cmake)
-          if [[ ! "$application" =~ ^v([0-9]+[.][0-9]+[.][0-9]+)- ]]; then
-            echo "::error::No stable CLI release tag is reachable from HEAD"
-            exit 1
-          fi
-          echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
-          echo "library=${library#lib/v}" >> "$GITHUB_OUTPUT"
-          echo "protocol=$protocol" >> "$GITHUB_OUTPUT"
+          tag=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*')
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
 
-      - name: Render release Dockerfile
-        id: templates
-        run: |
-          make templates-docker
-          description=$(sed -n 's/^LABEL org.opencontainers.image.description=//p' docker/release.dockerfile | jq -er .)
-          printf 'description=%s\n' "$description" >> "$GITHUB_OUTPUT"
-
-      - name: Prepare native dependency stage
-        run: |
-          cat docker/ci-deps.dockerfile > docker/ci-release.dockerfile
-          sed 's|^FROM zfogg/ascii-chat-deps:latest AS builder$|FROM ascii-chat-ci-deps AS builder|' docker/release.dockerfile >> docker/ci-release.dockerfile
-          grep -q '^FROM ascii-chat-ci-deps AS builder$' docker/ci-release.dockerfile
-          test "$(uname -m)" = "${{ matrix.arch == 'arm64' && 'aarch64' || 'x86_64' }}"
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -118,86 +81,20 @@ jobs:
             type=ref,event=pr
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
-            org.opencontainers.image.description=${{ steps.templates.outputs.description }}
+            org.opencontainers.image.description=Video chat in your terminal
             org.opencontainers.image.licenses=MIT
 
       - name: Build and push Docker image
-        id: build
         uses: docker/build-push-action@v5
         with:
           context: .
-          file: docker/ci-release.dockerfile
-          platforms: linux/${{ matrix.arch }}
-          outputs: type=image,name=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=true
+          file: docker/release.dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
           build-args: |
             VERSION=${{ steps.version.outputs.version }}
             SOURCE_COMMIT=${{ github.sha }}
-            ASCIICHAT_LIBRARY_VERSION=${{ steps.version.outputs.library }}
-            ASCIICHAT_PROTOCOL_TAG=${{ steps.version.outputs.protocol }}
+          tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha,scope=docker-release-${{ matrix.arch }}
-          cache-to: type=gha,mode=max,scope=docker-release-${{ matrix.arch }}
-
-      - name: Save image digest
-        env:
-          DIGEST: ${{ steps.build.outputs.digest }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/digests"
-          touch "$RUNNER_TEMP/digests/${DIGEST#sha256:}"
-
-      - name: Upload image digest
-        uses: actions/upload-artifact@v5
-        with:
-          name: docker-digest-${{ matrix.arch }}
-          path: ${{ runner.temp }}/digests/*
-          if-no-files-found: error
-          retention-days: 1
-
-  publish-manifest:
-    needs: build-and-push
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-    steps:
-      - uses: actions/download-artifact@v5
-        with:
-          path: ${{ runner.temp }}/digests
-          pattern: docker-digest-*
-          merge-multiple: true
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Extract metadata for Docker
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          tags: |
-            type=raw,value=latest,enable={{is_default_branch}}
-            type=sha,prefix={{branch}}-
-            type=ref,event=branch
-            type=ref,event=pr
-      - name: Publish multi-platform manifest
-        working-directory: ${{ runner.temp }}/digests
-        env:
-          DOCKER_METADATA_OUTPUT_JSON: ${{ steps.meta.outputs.json }}
-          IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          EXPECTED: ${{ inputs.platforms == 'linux/amd64' && '1' || '2' }}
-        shell: bash
-        run: |
-          mapfile -t digests < <(find . -maxdepth 1 -type f -printf '%f\n' | sort)
-          if [ "${#digests[@]}" -ne "$EXPECTED" ]; then
-            echo "Expected $EXPECTED image digests, got ${#digests[@]}" >&2
-            exit 1
-          fi
-          mapfile -t tags < <(jq -r '.tags[]' <<< "$DOCKER_METADATA_OUTPUT_JSON")
-          tag_args=()
-          for tag in "${tags[@]}"; do tag_args+=(-t "$tag"); done
-          refs=()
-          for digest in "${digests[@]}"; do refs+=("$IMAGE@sha256:$digest"); done
-          docker buildx imagetools create "${tag_args[@]}" "${refs[@]}"
-          docker buildx imagetools inspect "${tags[0]}"
+          cache-from: type=gha,scope=docker-release
+          cache-to: type=gha,mode=max,scope=docker-release

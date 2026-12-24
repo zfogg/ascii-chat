@@ -1,15 +1,4 @@
-/**
- * @weakgroup network
- * @{
- */
-
-/**
- * @file
- * @ingroup network
- */
-
 #pragma once
-#include <ascii-chat/api.h>
 #include <ascii-chat/crypto/handshake/common.h>
 #include <ascii-chat/network/acip/transport.h>
 
@@ -45,9 +34,9 @@ typedef struct {
   unsigned step;
 } network_negotiation_t;
 
-ASCIICHAT_API asciichat_error_t
-network_negotiation_receive(network_negotiation_t *, acip_transport_t *,
-                            packet_type_t, const void *, size_t);
+asciichat_error_t network_negotiation_receive(network_negotiation_t *,
+                                              acip_transport_t *, packet_type_t,
+                                              const void *, size_t);
 
 /** Drive a client wire profile using connection-owned security storage.
  * A single absolute deadline covers negotiation; the caller retains transport
@@ -61,5 +50,3 @@ asciichat_error_t network_client_negotiate(acip_transport_t *,
 #ifdef __cplusplus
 }
 #endif
-
-/** @} */

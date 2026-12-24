@@ -1,14 +1,9 @@
 
 /**
- * @file
+ * @file network/network.c
  * @ingroup network
  * @brief 🌐 Cross-platform socket I/O with timeout management and connection
  * handling
- */
-
-/**
- * @weakgroup network
- * @{
  */
 
 #include <ascii-chat/asciichat_errno.h>
@@ -588,5 +583,3 @@ bool connect_with_timeout(socket_t sockfd, const struct sockaddr *addr,
 
   return true;
 }
-
-/** @} */

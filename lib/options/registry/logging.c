@@ -1,7 +1,7 @@
 /**
- * @file
- * @ingroup options
+ * @file logging.c
  * @brief Logging category options
+ * @ingroup options
  *
  * Binary-level logging and output control options including log files,
  * verbosity levels, and grep filtering.
@@ -10,12 +10,6 @@
  * @date January 2026
  */
 
-/**
- * @weakgroup options
- * @{
- */
-
-#include <ascii-chat/options/help.inc>
 #include <options/parsers.h>
 #include <options/registry/common.h>
 #include <options/registry/metadata.h>
@@ -24,14 +18,22 @@
 // ============================================================================
 // LOGGING CATEGORY - Binary-level logging options
 // ============================================================================
+static const int default_stats_interval = 0;
+static const char default_otel_log_level[] = "info";
+static const char default_otel_enabled_telemetry[] = "traces,logs,metrics";
+static const double default_otel_realtime_sample_rate = 0.01;
+static const int default_otel_realtime_max_per_second = 10;
+static const int default_otel_metrics_interval = 10000;
+static const int default_otel_timeout = 5000;
+static const int default_otel_queue_capacity = 4096;
 const registry_entry_t g_logging_entries[] = {
     {"otel-log-level",
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, otel_log_level),
-     OPT_FLAG_LOGGING_OTEL_LOG_LEVEL_DEFAULT,
+     default_otel_log_level,
      sizeof(((options_t *)0)->otel_log_level),
-     OPTION_HELP_LOGGING_OTEL_LOG_LEVEL,
+     "Minimum exported log level: dev,debug,info,warn,error,fatal.",
      "OTEL",
      "LEVEL",
      false,
@@ -47,9 +49,10 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, otel_endpoint),
-     OPT_FLAG_LOGGING_OTEL_ENDPOINT_DEFAULT,
+     OPT_OTEL_ENDPOINT_DEFAULT,
      sizeof(((options_t *)0)->otel_endpoint),
-     OPTION_HELP_LOGGING_OTEL_ENDPOINT,
+     "Collector base URL; enables telemetry. OTEL_EXPORTER_OTLP_PROTOCOL "
+     "selects http/protobuf or grpc.",
      "OTEL",
      "VALUE",
      false,
@@ -65,9 +68,9 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, otel_ca_file),
-     OPT_FLAG_LOGGING_OTEL_CA_FILE_DEFAULT,
+     NULL,
      sizeof(((options_t *)0)->otel_ca_file),
-     OPTION_HELP_LOGGING_OTEL_CA_FILE,
+     "PEM CA bundle for HTTPS telemetry; replaces system roots.",
      "OTEL",
      "VALUE",
      false,
@@ -83,9 +86,9 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, otel_enabled_telemetry),
-     OPT_FLAG_LOGGING_OTEL_ENABLED_TELEMETRY_DEFAULT,
+     default_otel_enabled_telemetry,
      sizeof(((options_t *)0)->otel_enabled_telemetry),
-     OPTION_HELP_LOGGING_OTEL_ENABLED_TELEMETRY,
+     "Comma-separated traces,logs,metrics, or none.",
      "OTEL",
      "VALUE",
      false,
@@ -101,9 +104,9 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_DOUBLE,
      offsetof(options_t, otel_realtime_sample_rate),
-     OPT_FLAG_LOGGING_OTEL_REALTIME_SAMPLE_RATE_DEFAULT,
+     &default_otel_realtime_sample_rate,
      sizeof(((options_t *)0)->otel_realtime_sample_rate),
-     OPTION_HELP_LOGGING_OTEL_REALTIME_SAMPLE_RATE,
+     "Sampling probability for frame/audio/packet operations (0..1).",
      "OTEL",
      "VALUE",
      false,
@@ -119,9 +122,9 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_INT,
      offsetof(options_t, otel_realtime_max_per_second),
-     OPT_FLAG_LOGGING_OTEL_REALTIME_MAX_PER_SECOND_DEFAULT,
+     &default_otel_realtime_max_per_second,
      sizeof(((options_t *)0)->otel_realtime_max_per_second),
-     OPTION_HELP_LOGGING_OTEL_REALTIME_MAX_PER_SECOND,
+     "Maximum sampled realtime root operations per process per second.",
      "OTEL",
      "VALUE",
      false,
@@ -137,9 +140,9 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_INT,
      offsetof(options_t, otel_metrics_interval),
-     OPT_FLAG_LOGGING_OTEL_METRICS_INTERVAL_DEFAULT,
+     &default_otel_metrics_interval,
      sizeof(((options_t *)0)->otel_metrics_interval),
-     OPTION_HELP_LOGGING_OTEL_METRICS_INTERVAL,
+     "Metrics export interval in milliseconds.",
      "OTEL",
      "VALUE",
      false,
@@ -155,9 +158,9 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_INT,
      offsetof(options_t, otel_timeout),
-     OPT_FLAG_LOGGING_OTEL_TIMEOUT_DEFAULT,
+     &default_otel_timeout,
      sizeof(((options_t *)0)->otel_timeout),
-     OPTION_HELP_LOGGING_OTEL_TIMEOUT,
+     "Export timeout in milliseconds; shutdown flush is capped at 400 ms.",
      "OTEL",
      "VALUE",
      false,
@@ -173,9 +176,9 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_INT,
      offsetof(options_t, otel_queue_capacity),
-     OPT_FLAG_LOGGING_OTEL_QUEUE_CAPACITY_DEFAULT,
+     &default_otel_queue_capacity,
      sizeof(((options_t *)0)->otel_queue_capacity),
-     OPTION_HELP_LOGGING_OTEL_QUEUE_CAPACITY,
+     "Bounded exporter queue capacity (power of two).",
      "OTEL",
      "VALUE",
      false,
@@ -192,9 +195,10 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_INT,
      offsetof(options_t, stats_interval),
-     OPT_FLAG_LOGGING_STATS_INTERVAL_DEFAULT,
+     &default_stats_interval,
      sizeof(int),
-     OPTION_HELP_LOGGING_STATS_INTERVAL,
+     "Write plain statistics to stdout (stderr for MCP) every N seconds (0 "
+     "disables). Press = for live statistics.",
      "LOGGING",
      "SECONDS",
      false,
@@ -211,12 +215,16 @@ const registry_entry_t g_logging_entries[] = {
      'L',
      OPTION_TYPE_CALLBACK,
      offsetof(options_t, log_file),
-     OPT_FLAG_LOGGING_LOG_FILE_DEFAULT, // Use mode_default_getter instead
+     NULL, // Use mode_default_getter instead
      0,
 #ifndef NDEBUG
-     OPTION_HELP_LOGGING_LOG_FILE_DEBUG,
+     "Set FILE as path for log file (default: current directory; filenames: "
+     "server.log, client.log, mirror.log, "
+     "acds.log, discovery.log).",
 #else
-     OPTION_HELP_LOGGING_LOG_FILE_RELEASE,
+     "Set FILE as path for log file (default: $TMPDIR/ascii-chat/ or "
+     "%TEMP%\\ascii-chat\\; filenames: server.log, "
+     "client.log, mirror.log, acds.log, discovery.log).",
 #endif
      "LOGGING",
      "FILE",
@@ -238,9 +246,10 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_CALLBACK,
      offsetof(options_t, log_level),
-     OPT_FLAG_LOGGING_LOG_LEVEL_DEFAULT,
+     &default_log_level_value,
      sizeof(log_level_t),
-     OPTION_HELP_LOGGING_LOG_LEVEL,
+     "Set log level: dev, debug, info, warn, error, fatal. Logs at or above "
+     "this level are written.",
      "LOGGING",
      NULL,
      false,
@@ -259,9 +268,9 @@ const registry_entry_t g_logging_entries[] = {
      'V',
      OPTION_TYPE_CALLBACK,
      offsetof(options_t, verbose_level),
-     OPT_FLAG_LOGGING_VERBOSE_DEFAULT,
+     0,
      sizeof(unsigned short int),
-     OPTION_HELP_LOGGING_VERBOSE,
+     "Increase log verbosity (stackable: -VV, -VVV).",
      "LOGGING",
      NULL,
      false,
@@ -277,9 +286,9 @@ const registry_entry_t g_logging_entries[] = {
      'q',
      OPTION_TYPE_BOOL,
      offsetof(options_t, quiet),
-     OPT_FLAG_LOGGING_QUIET_DEFAULT,
+     &default_quiet_value,
      sizeof(bool),
-     OPTION_HELP_LOGGING_QUIET,
+     "Disable console logging (log to file only).",
      "LOGGING",
      NULL,
      false,
@@ -295,10 +304,17 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, grep_pattern),
-     OPT_FLAG_LOGGING_GREP_DEFAULT, // Default is empty string - not meaningful
-                                    // to display in help
+     NULL, // Default is empty string - not meaningful to display in help
      sizeof(char *),
-     OPTION_HELP_LOGGING_GREP,
+     "Filter console logs with perl compatible regular expressions or fixed "
+     "strings. "
+     "Format 1: /pattern/flags (with flags). Format 2: pattern (plain regex, "
+     "no flags). "
+     "Flags (format 1 only): i(case-insensitive), m(multiline), s(dotall), "
+     "x(extended), g(global highlight), "
+     "I(invert match), F(fixed string), A<n>(n lines after), B<n>(n lines "
+     "before), C<n>(n lines of context). "
+     "Multiple --grep allowed (OR).",
      "LOGGING",
      "PATTERN",
      false,
@@ -315,9 +331,12 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, color_scheme_name),
-     OPT_FLAG_LOGGING_COLOR_SCHEME_DEFAULT,
+     OPT_COLOR_SCHEME_NAME_DEFAULT,
      sizeof(((options_t *)0)->color_scheme_name),
-     OPTION_HELP_LOGGING_COLOR_SCHEME,
+     "Color scheme for logging output. Built-in schemes: pastel, nord, "
+     "solarized, dracula, gruvbox, "
+     "monokai, base16-default. All schemes with light variants auto-adapt to "
+     "terminal background.",
      "LOGGING",
      "NAME",
      false,
@@ -333,9 +352,10 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, json),
-     OPT_FLAG_LOGGING_JSON_DEFAULT,
+     &default_json_value,
      sizeof(bool),
-     OPTION_HELP_LOGGING_JSON,
+     "Enable JSON logging (machine-readable NDJSON format). Disabled by "
+     "default (text format).",
      "LOGGING",
      NULL,
      false,
@@ -351,9 +371,18 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, log_template),
-     OPT_FLAG_LOGGING_LOG_TEMPLATE_DEFAULT,
+     NULL,
      sizeof(((options_t *)0)->log_template),
-     OPTION_HELP_LOGGING_LOG_TEMPLATE,
+     "Custom log format string. Format specifiers: %time(fmt) - time with "
+     "strftime format (see man 3 strftime); "
+     "%level - log level (DEV/DEBUG/INFO/WARN/ERROR/FATAL); %level_aligned - "
+     "level padded to 5 chars; "
+     "%file - full file path; %file_relative - file path relative to project "
+     "root; %line - line number; "
+     "%func - function name; %tid - thread ID; %message - log message; "
+     "%color(LEVEL, text) - colorize text using LEVEL's color from current "
+     "scheme. "
+     "Escape %% for literal %, \\\\ for literal backslash.",
      "LOGGING",
      "TEMPLATE",
      false,
@@ -369,9 +398,12 @@ const registry_entry_t g_logging_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, log_format_console_only),
-     OPT_FLAG_LOGGING_LOG_FORMAT_CONSOLE_DEFAULT,
+     NULL,
      sizeof(bool),
-     OPTION_HELP_LOGGING_LOG_FORMAT_CONSOLE,
+     "Apply custom log template (--log-template) only to console output (file "
+     "logs use default format). See "
+     "--log-template "
+     "for supported format specifiers.",
      "LOGGING",
      NULL,
      false,
@@ -385,5 +417,3 @@ const registry_entry_t g_logging_entries[] = {
      NULL},
 
     REGISTRY_TERMINATOR()};
-
-/** @} */

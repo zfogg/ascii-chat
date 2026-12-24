@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup video
- */
-
-/**
- * @weakgroup video
- * @{
- */
-
 #include <ascii-chat/common.h>
 #include <ascii-chat/otel.h>
 #include <ascii-chat/util/overflow.h>
@@ -23,12 +13,10 @@
 char *ascii_luminance_render(const image_t *image, const char *palette,
                              ascii_color_t mode, bool background, bool dither,
                              const simd_cells_t *ops) {
-  if (mode < ASCII_COLOR_NONE || mode > ASCII_COLOR_TRUE) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid color mode");
+  if (!ops || mode < ASCII_COLOR_NONE || mode > ASCII_COLOR_TRUE) {
+    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid rendering backend or color mode");
     return NULL;
   }
-  if (!ops)
-    ops = simd_cells_backend();
   if (!dither) {
 #if SIMD_SUPPORT_SSE2
     if (ops == &simd_cells_sse2)
@@ -139,5 +127,3 @@ char *ascii_luminance_halfblocks(const uint8_t *rgb, int width, int height,
   }
   return ascii_frame_finish(&frame);
 }
-
-/** @} */

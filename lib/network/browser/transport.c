@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup wasm_bindings
- */
-
-/**
- * @weakgroup wasm_bindings
- * @{
- */
-
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/crypto/session.h>
@@ -15,10 +5,9 @@
 #include <ascii-chat/network/browser/transport.h>
 #include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/util/time.h>
-#include <stdckdint.h>
 #include <string.h>
 
-#define BROWSER_TRANSPORT_MAX_QUEUED_BYTES (20u * 1024u * 1024u)
+#define BROWSER_TRANSPORT_MAX_QUEUED_BYTES (4u * 1024u * 1024u)
 
 typedef struct browser_output {
   struct browser_output *next;
@@ -211,10 +200,8 @@ asciichat_error_t browser_transport_security_packet(
                      "Browser transport security is unavailable");
   const size_t overhead =
       sizeof(packet_header_t) + 32 + CRYPTO_NONCE_SIZE + CRYPTO_MAC_SIZE;
-  size_t sealed_size;
   if (!packet || !output || !out_length || !sequence ||
-      ckd_add(&sealed_size, length, overhead) ||
-      capacity < (seal ? sealed_size : length))
+      length > SIZE_MAX - overhead || capacity < length + (seal ? overhead : 0))
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Invalid browser security packet buffer");
   *out_length = 0;
@@ -223,7 +210,7 @@ asciichat_error_t browser_transport_security_packet(
   size_t result_length = 0;
   bool consumed = false;
   const bool quiet = !seal && delivery == ACIP_DELIVERY_DATAGRAM;
-  asciichat_errno_scope_t scope = {0};
+  asciichat_errno_scope_t scope;
   if (quiet)
     scope = errno_scope_begin();
   const asciichat_error_t result =
@@ -314,7 +301,6 @@ void browser_transport_destroy(browser_transport_t *browser) {
   SAFE_FREE(browser);
 }
 
-#ifdef __EMSCRIPTEN__
 void acip_transport_destroy(acip_transport_t *transport) {
   if (!transport)
     return;
@@ -328,7 +314,6 @@ void acip_transport_destroy(acip_transport_t *transport) {
   }
   browser_transport_destroy((browser_transport_t *)transport->impl_data);
 }
-#endif
 
 acip_transport_t *browser_transport_base(browser_transport_t *browser) {
   return browser ? &browser->transport : NULL;
@@ -376,5 +361,3 @@ browser_transport_output_delivery(const browser_transport_t *browser) {
   return browser && browser->output ? browser->output->delivery
                                     : ACIP_DELIVERY_RELIABLE;
 }
-
-/** @} */

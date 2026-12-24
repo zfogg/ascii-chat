@@ -1,16 +1,14 @@
 /**
- * @file
- * @ingroup packet_parsing
- */
-
-/**
  * @defgroup packet_parsing Shared Packet Parsing Utilities
- * @ingroup acip
+ * @ingroup module_network
  * @brief 📡 Shared protocol parsing utilities for server and client packet
  * handlers
  *
+ * @file network/packet_parsing.h
  * @brief Shared packet parsing utilities to eliminate duplication between
  * server and client handlers
+ * @ingroup packet_parsing
+ * @addtogroup packet_parsing
  * @{
  *
  * This module provides reusable utilities for parsing and validating protocol
@@ -79,13 +77,9 @@
 #include "../../audio/audio.h"
 #include "../../common.h"
 #include "../../util/endian.h"
-#include <ascii-chat/api.h>
 #include <ascii-chat/buffer.h>
 #include <stdbool.h>
 #include <stddef.h>
-
-/** Maximum expanded ASCII frame. This is separate from video codec limits. */
-#define PACKET_MAX_ASCII_FRAME_SIZE ((size_t)256 * 1024 * 1024)
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -331,10 +325,11 @@ static inline void packet_read_u16_net(const void *src, uint16_t *out_value) {
  *
  * @ingroup packet_parsing
  */
-ASCIICHAT_API asciichat_error_t packet_parse_opus_batch(
-    const void *packet_data, size_t packet_len, const uint8_t **out_opus_data,
-    size_t *out_opus_size, const uint16_t **out_frame_sizes,
-    int *out_sample_rate, int *out_frame_duration, int *out_frame_count);
+asciichat_error_t
+packet_parse_opus_batch(const void *packet_data, size_t packet_len,
+                        const uint8_t **out_opus_data, size_t *out_opus_size,
+                        const uint16_t **out_frame_sizes, int *out_sample_rate,
+                        int *out_frame_duration, int *out_frame_count);
 
 /** @} */
 

@@ -1,0 +1,12 @@
+{
+  "": {
+    "swift-dependencies": "/Users/loomen/src/github.com/zfogg/ascii-chat/src/ios/.build/x86_64-apple-macosx/debug/AsciiChatIOSModelPackageTests.build/primary.swiftdeps"
+  },
+  "/Users/loomen/src/github.com/zfogg/ascii-chat/src/ios/.build/x86_64-apple-macosx/debug/AsciiChatIOSModelPackageTests.derived/runner.swift": {
+    "dependencies": "/Users/loomen/src/github.com/zfogg/ascii-chat/src/ios/.build/x86_64-apple-macosx/debug/AsciiChatIOSModelPackageTests.build/runner.d",
+    "object": "/Users/loomen/src/github.com/zfogg/ascii-chat/src/ios/.build/x86_64-apple-macosx/debug/AsciiChatIOSModelPackageTests.build/runner.swift.o",
+    "swiftmodule": "/Users/loomen/src/github.com/zfogg/ascii-chat/src/ios/.build/x86_64-apple-macosx/debug/AsciiChatIOSModelPackageTests.build/runner~partial.swiftmodule",
+    "swift-dependencies": "/Users/loomen/src/github.com/zfogg/ascii-chat/src/ios/.build/x86_64-apple-macosx/debug/AsciiChatIOSModelPackageTests.build/runner.swiftdeps",
+    "diagnostics": "/Users/loomen/src/github.com/zfogg/ascii-chat/src/ios/.build/x86_64-apple-macosx/debug/AsciiChatIOSModelPackageTests.build/runner.dia"
+  }
+}

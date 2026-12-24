@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup http_api
- */
-
-/**
- * @weakgroup http_api
- * @{
- */
-
 #include "http_renderer.h"
 
 #include <ascii-chat/common/error_codes.h>
@@ -138,7 +128,7 @@ asciichat_error_t http_renderer_init(http_renderer_t **out,
   if (!renderer->config.max_jobs)
     renderer->config.max_jobs = 1;
   if (!renderer->config.max_output_bytes)
-    renderer->config.max_output_bytes = HTTP_RENDERER_MAX_OUTPUT_DEFAULT;
+    renderer->config.max_output_bytes = HTTP_RENDERER_MAX_OUTPUT;
   if (mutex_init(&renderer->lock, "http_renderer") != 0) {
     SAFE_FREE(renderer);
     return SET_ERRNO(ERROR_THREAD, "Cannot initialize HTTP renderer lock");
@@ -256,10 +246,8 @@ void http_render_result_destroy(http_render_result_t *result) {
   if (!result)
     return;
   SAFE_FREE(result->ascii);
-  for (size_t i = 0; i < result->frame_count; ++i) {
+  for (size_t i = 0; i < result->frame_count; ++i)
     SAFE_FREE(result->frames[i].text);
-    SAFE_FREE(result->frames[i].path);
-  }
   SAFE_FREE(result->frames);
   result->frame_count = 0;
   result->frame_capacity = 0;
@@ -270,25 +258,17 @@ void http_render_result_destroy(http_render_result_t *result) {
 
 static asciichat_error_t
 http_render_result_reserve_frame(http_render_result_t *result) {
-  size_t limit = result->max_frames ? result->max_frames
-                                    : HTTP_RENDERER_MAX_FRAMES_DEFAULT;
-  if (result->frame_count >= limit)
+  if (result->frame_count >= HTTP_RENDERER_MAX_FRAMES)
     return SET_ERRNO(ERROR_BUFFER_OVERFLOW,
                      "Rendered frame count exceeds the configured limit");
   if (result->frame_count == result->frame_capacity) {
-    if (limit > SIZE_MAX / sizeof(*result->frames))
-      limit = SIZE_MAX / sizeof(*result->frames);
-    if (result->frame_count >= limit)
-      return SET_ERRNO(ERROR_BUFFER_OVERFLOW,
-                       "Rendered frame list is too large");
-    size_t capacity = result->frame_capacity > limit / 2 ? limit
-                      : result->frame_capacity ? result->frame_capacity * 2
-                                               : (limit < 4 ? limit : 4);
-    http_render_frame_t *frames = SAFE_REALLOC(
-        result->frames, capacity * sizeof(*frames), http_render_frame_t *);
-    if (!frames)
+    size_t capacity = result->frame_capacity ? result->frame_capacity * 2 : 4;
+    if (capacity > HTTP_RENDERER_MAX_FRAMES)
+      capacity = HTTP_RENDERER_MAX_FRAMES;
+    result->frames =
+        realloc(result->frames, capacity * sizeof(*result->frames));
+    if (!result->frames)
       return SET_ERRNO(ERROR_MEMORY, "Cannot allocate rendered frame list");
-    result->frames = frames;
     memset(result->frames + result->frame_capacity, 0,
            (capacity - result->frame_capacity) * sizeof(*result->frames));
     result->frame_capacity = capacity;
@@ -323,9 +303,7 @@ http_render_result_add_file_frame(http_render_result_t *result,
   if (err != ASCIICHAT_OK)
     return err;
   http_render_frame_t *frame = &result->frames[result->frame_count++];
-  size_t length = strlen(path) + 1;
-  frame->path = SAFE_MALLOC(length, char *);
-  memcpy(frame->path, path, length);
+  SAFE_STRNCPY(frame->path, path, sizeof(frame->path));
   frame->timestamp_ms = timestamp_ms;
   return ASCIICHAT_OK;
 }
@@ -407,56 +385,62 @@ http_renderer_render_file(const char *path,
     ffmpeg_decoder_destroy(decoder);
     return SET_ERRNO(ERROR_MEDIA_INIT, "Cannot start image decoder");
   }
+  image_t *image = NULL;
   uint64_t deadline =
-      started + (request->timeout_ms ? request->timeout_ms
-                                     : HTTP_RENDERER_TIMEOUT_MS_DEFAULT) *
-                    NS_PER_MS_INT;
-  size_t total = 0;
-  size_t limit = request->max_output_bytes ? request->max_output_bytes
-                                           : HTTP_RENDERER_MAX_OUTPUT_DEFAULT;
-  result->max_frames = request->max_frames ? request->max_frames
-                                           : HTTP_RENDERER_MAX_FRAMES_DEFAULT;
-  while (result->frame_count < result->max_frames) {
+      started +
+      (request->timeout_ms ? request->timeout_ms : 10000) * NS_PER_MS_INT;
+  for (;;) {
     if (cancelled && atomic_load_bool(cancelled)) {
-      result->cancelled = true;
       ffmpeg_decoder_destroy(decoder);
+      result->cancelled = true;
       return SET_ERRNO(ERROR_INVALID_STATE, "HTTP image render cancelled");
     }
-    if (time_get_ns() >= deadline) {
-      result->timed_out = true;
-      ffmpeg_decoder_destroy(decoder);
-      return SET_ERRNO(ERROR_MEDIA_DECODE, "Image decoding timed out");
-    }
-    // The decoder retains ownership and recycles the frame after the next
-    // successful poll. Render it before asking the decoder for another frame.
-    image_t *image = NULL;
     asciichat_error_context_t failure = {0};
     ffmpeg_frame_status_t status =
         ffmpeg_decoder_poll_video(decoder, &image, &failure);
-    if (status == FFMPEG_FRAME_WAITING) {
-      platform_sleep_ms(1);
-      continue;
-    }
-    if (status == FFMPEG_FRAME_EOF)
+    if (status == FFMPEG_FRAME_READY)
       break;
-    if (status == FFMPEG_FRAME_FAILED || !image) {
-      if (failure.code != ASCIICHAT_OK)
-        errno_import(&failure);
+    if (status == FFMPEG_FRAME_FAILED || status == FFMPEG_FRAME_EOF) {
+      errno_import(&failure);
       ffmpeg_decoder_destroy(decoder);
-      return SET_ERRNO(ERROR_MEDIA_INIT, "Video frame decoding failed");
+      return SET_ERRNO(ERROR_MEDIA_INIT,
+                       "Uploaded data does not contain a decodable image");
     }
+    if (time_get_ns() >= deadline) {
+      ffmpeg_decoder_destroy(decoder);
+      return SET_ERRNO(ERROR_MEDIA_DECODE, "Image decoding timed out");
+    }
+    platform_sleep_ms(1);
+  }
+  if (!image) {
+    ffmpeg_decoder_destroy(decoder);
+    return SET_ERRNO(ERROR_MEDIA_INIT,
+                     "Uploaded data does not contain a decodable image");
+  }
+  if (image->w > 8192 || image->h > 8192) {
+    image_destroy(image);
+    ffmpeg_decoder_destroy(decoder);
+    return SET_ERRNO(ERROR_BUFFER_OVERFLOW,
+                     "Decoded image dimensions exceed the configured limit");
+  }
+  size_t total = 0;
+  size_t limit = request->max_output_bytes ? request->max_output_bytes
+                                           : 8u * 1024u * 1024u;
+  for (;;) {
     if (image->w > 8192 || image->h > 8192) {
+      image_destroy(image);
       ffmpeg_decoder_destroy(decoder);
       return SET_ERRNO(ERROR_BUFFER_OVERFLOW,
                        "Decoded image dimensions exceed the configured limit");
     }
     char *ascii = http_renderer_render_image(image, request);
+    image_destroy(image);
     if (!ascii) {
       ffmpeg_decoder_destroy(decoder);
       return SET_ERRNO(ERROR_MEDIA_INIT, "Cannot convert image to ASCII");
     }
     size_t length = strlen(ascii);
-    if (length > limit - total) {
+    if (length > limit - (total > limit ? limit : total)) {
       free(ascii);
       ffmpeg_decoder_destroy(decoder);
       return SET_ERRNO(ERROR_BUFFER_OVERFLOW,
@@ -476,6 +460,33 @@ http_renderer_render_file(const char *path,
     }
     total += length;
     free(ascii);
+    if (result->frame_count >= HTTP_RENDERER_MAX_FRAMES)
+      break;
+    if (cancelled && atomic_load_bool(cancelled)) {
+      result->cancelled = true;
+      ffmpeg_decoder_destroy(decoder);
+      return SET_ERRNO(ERROR_INVALID_STATE, "HTTP image render cancelled");
+    }
+    asciichat_error_context_t failure = {0};
+    image = NULL;
+    ffmpeg_frame_status_t status =
+        ffmpeg_decoder_poll_video(decoder, &image, &failure);
+    if (status == FFMPEG_FRAME_EOF)
+      break;
+    if (status == FFMPEG_FRAME_FAILED) {
+      ffmpeg_decoder_destroy(decoder);
+      return SET_ERRNO(ERROR_MEDIA_INIT, "Video frame decoding failed");
+    }
+    while (status == FFMPEG_FRAME_WAITING) {
+      if (time_get_ns() >= deadline) {
+        ffmpeg_decoder_destroy(decoder);
+        return SET_ERRNO(ERROR_MEDIA_DECODE, "Image decoding timed out");
+      }
+      platform_sleep_ms(1);
+      status = ffmpeg_decoder_poll_video(decoder, &image, &failure);
+    }
+    if (!image)
+      break;
   }
   ffmpeg_decoder_destroy(decoder);
   result->elapsed_ms = (time_get_ns() - started) / 1000000;
@@ -483,5 +494,3 @@ http_renderer_render_file(const char *path,
              ? ASCIICHAT_OK
              : SET_ERRNO(ERROR_MEDIA_INIT, "Renderer returned no frames");
 }
-
-/** @} */

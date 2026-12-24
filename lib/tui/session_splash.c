@@ -1,12 +1,3 @@
-/**
- * @file
- * @ingroup tui
- */
-
-/**
- * @weakgroup tui
- * @{
- */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define TUI_SESSION_SPLASH_TAGLINE_WITH_VERSION_BUFFER_SIZE 128
@@ -14,7 +5,6 @@
 #define TUI_SESSION_SPLASH_PLAIN_UPDATE_BUFFER_SIZE 1024
 #define TUI_SESSION_SPLASH_PLAIN_CONNECTION_BUFFER_SIZE 512
 
-#include <ascii-chat/brand.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/tui/invitation.h>
 #include <ascii-chat/tui/session.h>
@@ -44,7 +34,7 @@ void ui_session_splash_render(frame_buffer_t *buf, terminal_size_t term_size,
   char
       tagline_with_version[TUI_SESSION_SPLASH_TAGLINE_WITH_VERSION_BUFFER_SIZE];
   snprintf(tagline_with_version, sizeof(tagline_with_version),
-           ASCIICHAT_MOTTO_TITLE " + %s", ASCII_CHAT_VERSION_STRING);
+           "Video chat in your terminal + %s", ASCII_CHAT_VERSION_STRING);
   const char *tagline = tagline_with_version;
   frame_buffer_render_divider(buf, term_size.cols - 1, unicode,
                               ctx->use_colors);
@@ -153,5 +143,3 @@ void ui_session_splash_render(frame_buffer_t *buf, terminal_size_t term_size,
   frame_buffer_render_divider(buf, term_size.cols - 1, unicode,
                               ctx->use_colors);
 }
-
-/** @} */

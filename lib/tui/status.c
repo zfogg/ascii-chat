@@ -1,19 +1,13 @@
 /**
- * @file
- * @ingroup tui
+ * @file lib/tui/status.c
  * @brief Status screen display with live log feed at FPS rate
- */
-
-/**
- * @weakgroup tui
- * @{
  */
 
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/grep.h>
 #include <ascii-chat/log/search.h>
 #include <ascii-chat/network/connection.h>
-#include <ascii-chat/session/log_buffer.h>
+#include <ascii-chat/session/session_log_buffer.h>
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/errno_stacks.h>
 #include <ascii-chat/tui/input.h>
@@ -283,5 +277,3 @@ void ui_status_update(network_server_t *server, const char *session_string,
     *last_update_ns = now_us;
   }
 }
-
-/** @} */

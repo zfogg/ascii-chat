@@ -1,15 +1,4 @@
-/**
- * @weakgroup crypto
- * @{
- */
-
-/**
- * @file
- * @ingroup crypto
- */
-
 #pragma once
-#include <ascii-chat/api.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/crypto/crypto.h>
@@ -19,9 +8,6 @@
 extern "C" {
 #endif
 
-/* The v3 record header is sent in the clear and authenticated as AAD. */
-#define CRYPTO_RECORD_HEADER_SIZE 32
-#define CRYPTO_RECORD_MAX_PACKET_SIZE (CRYPTO_MAX_PLAINTEXT_SIZE - 24)
 #define CRYPTO_RECORD_CHANNELS 3
 #define CRYPTO_RECORD_CONTROL_CHANNEL 0
 #define CRYPTO_RECORD_RELIABLE 0
@@ -54,29 +40,29 @@ typedef struct crypto_record {
 typedef asciichat_error_t (*crypto_record_validate_fn)(void *, unsigned,
                                                        unsigned, const void *,
                                                        size_t);
-ASCIICHAT_API asciichat_error_t crypto_record_init(crypto_record_t *,
-                                                   crypto_context_t *,
-                                                   bool server);
-/** Seal a v3 record payload. The caller sends the canonical ACIP encrypted
- * packet header before this payload. Both headers are authenticated. */
-ASCIICHAT_API asciichat_error_t
-crypto_record_seal_into(crypto_record_t *, unsigned channel, unsigned delivery,
-                        const void *, size_t, uint8_t *, size_t, size_t *);
-ASCIICHAT_API asciichat_error_t crypto_record_seal_into_domain(
-    crypto_record_t *, unsigned channel, unsigned delivery, const void *,
-    size_t, uint8_t *, size_t, size_t *, buffer_domain_t *);
-ASCIICHAT_API asciichat_error_t crypto_record_open_sequence(
-    crypto_record_t *, unsigned channel, unsigned delivery, const void *,
-    size_t, uint8_t **, size_t *, uint64_t *, crypto_record_validate_fn,
-    void *);
-ASCIICHAT_API asciichat_error_t crypto_record_prepare_epoch(crypto_record_t *);
-ASCIICHAT_API asciichat_error_t crypto_record_commit_epoch(crypto_record_t *);
-ASCIICHAT_API asciichat_error_t crypto_record_retire_epoch_flow(
-    crypto_record_t *, unsigned channel, uint64_t epoch);
-ASCIICHAT_API void crypto_record_cleanup(crypto_record_t *);
+asciichat_error_t crypto_record_init(crypto_record_t *, crypto_context_t *,
+                                     bool server);
+/** Output buffers belong to the buffer library. No packet headers or CRCs are
+ * added here. */
+asciichat_error_t crypto_record_seal_into(crypto_record_t *, unsigned channel,
+                                          unsigned delivery, const void *,
+                                          size_t, uint8_t *, size_t, size_t *);
+asciichat_error_t
+crypto_record_seal_into_domain(crypto_record_t *, unsigned channel,
+                               unsigned delivery, const void *, size_t,
+                               uint8_t *, size_t, size_t *, buffer_domain_t *);
+asciichat_error_t
+crypto_record_open_sequence(crypto_record_t *, unsigned channel,
+                            unsigned delivery, const void *, size_t, uint8_t **,
+                            size_t *, uint64_t *, crypto_record_validate_fn,
+                            void *);
+asciichat_error_t crypto_record_prepare_epoch(crypto_record_t *);
+asciichat_error_t crypto_record_commit_epoch(crypto_record_t *);
+asciichat_error_t crypto_record_retire_epoch_flow(crypto_record_t *,
+                                                  unsigned channel,
+                                                  uint64_t epoch);
+void crypto_record_cleanup(crypto_record_t *);
 
 #ifdef __cplusplus
 }
 #endif
-
-/** @} */

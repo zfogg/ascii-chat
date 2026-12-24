@@ -1,6 +1,5 @@
 /**
- * @file
- * @ingroup query_tool
+ * @file query.c
  * @brief Query tool runtime library implementation
  *
  * This provides the QUERY_INIT/QUERY_SHUTDOWN macros that applications use
@@ -9,11 +8,6 @@
  * Platform support:
  * - Unix (macOS/Linux): Uses fork/exec to spawn controller
  * - Windows: Uses CreateProcess to spawn controller
- */
-
-/**
- * @weakgroup query_tool
- * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -418,5 +412,3 @@ bool query_is_active(void) {
 }
 
 int query_get_port(void) { return g_query_port; }
-
-/** @} */

@@ -1,10 +1,5 @@
 /**
- * @weakgroup session
- * @{
- */
-
-/**
- * @file
+ * @file session/render.h
  * @ingroup session
  * @brief Centralized render loop abstraction for all display modes
  *
@@ -26,9 +21,8 @@
 
 #pragma once
 
-#include "capture.h"
-#include "display.h"
-#include <ascii-chat/api.h>
+#include "session/capture.h"
+#include "session/display.h"
 #include <ascii-chat/asciichat_errno.h>
 
 #ifdef __cplusplus
@@ -213,7 +207,7 @@ typedef void (*session_keyboard_handler_fn)(session_capture_ctx_t *capture,
  *
  * @ingroup session
  */
-ASCIICHAT_API asciichat_error_t session_render_loop(
+asciichat_error_t session_render_loop(
     session_capture_ctx_t *capture, session_display_ctx_t *display,
     session_should_exit_fn should_exit, session_capture_fn capture_cb,
     session_sleep_for_frame_fn sleep_cb,
@@ -222,5 +216,3 @@ ASCIICHAT_API asciichat_error_t session_render_loop(
 #ifdef __cplusplus
 }
 #endif
-
-/** @} */

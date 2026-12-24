@@ -57,6 +57,22 @@ function(configure_clang_pre_project)
     endif()
   endif()
 
+  # Check for ccache and use it if available (from centralized
+  # FindPrograms.cmake)
+  if(NOT CMAKE_C_COMPILER_LAUNCHER AND ASCIICHAT_CCACHE_EXECUTABLE)
+    set(CMAKE_C_COMPILER_LAUNCHER "${ASCIICHAT_CCACHE_EXECUTABLE}"
+        CACHE STRING "C compiler launcher" FORCE)
+  else()
+    if(DEFINED CMAKE_C_COMPILER_LAUNCHER
+       AND CMAKE_C_COMPILER_LAUNCHER MATCHES "(^|[;/])ccache(\\.exe)?($|[; ])")
+      message(
+        STATUS
+          "${BoldYellow}ccache${ColorReset} not found; clearing compiler launcher."
+      )
+      unset(CMAKE_C_COMPILER_LAUNCHER CACHE)
+    endif()
+  endif()
+
   # =============================================================================
   # SINGLE SOURCE OF TRUTH: Determine LLVM root directory via llvm-config or
   # clang path

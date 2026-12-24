@@ -1,11 +1,6 @@
 /**
- * @weakgroup acds_strings
- * @{
- */
-
-/**
- * @file
- * @ingroup acds_strings
+ * @file discovery/nouns.h
+ * @ingroup discovery
  * @brief Wordlist and utilities for generating friendly session and client
  * names
  *
@@ -21,7 +16,6 @@
 #ifndef ASCII_CHAT_DISCOVERY_NOUNS_H
 #define ASCII_CHAT_DISCOVERY_NOUNS_H
 
-#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stddef.h>
 
@@ -85,7 +79,7 @@ extern const size_t nouns_count;
  * @see generate_client_name() for client display names with uniqueness
  * guarantees
  */
-ASCIICHAT_API int generate_client_id(char *buffer, size_t buffer_size);
+int generate_client_id(char *buffer, size_t buffer_size);
 
 /**
  * @brief Generate a unique display name for a connected client
@@ -139,5 +133,3 @@ int generate_client_name(char *buffer, size_t buffer_size,
 #ifdef __cplusplus
 }
 #endif
-
-/** @} */

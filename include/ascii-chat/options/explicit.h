@@ -1,12 +1,7 @@
 /**
- * @weakgroup options
- * @{
- */
-
-/**
- * @file
- * @ingroup options
+ * @file explicit.h
  * @brief Read a per-snapshot option selection.
+ * @ingroup options
  */
 #pragma once
 
@@ -18,5 +13,3 @@
  * @return True when the setting was explicitly selected.
  */
 #define IS_OPTION_EXPLICIT(name, opts) ((opts) && (opts)->name##_explicit)
-
-/** @} */

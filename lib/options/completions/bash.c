@@ -1,14 +1,9 @@
 /**
- * @file
- * @ingroup options
+ * @file bash.c
  * @brief Bash shell completion script generator
+ * @ingroup options
  *
  * Generates bash completions dynamically from the options registry.
- */
-
-/**
- * @weakgroup options
- * @{
  */
 
 #include <ascii-chat/common.h>
@@ -422,5 +417,3 @@ asciichat_error_t completions_generate_bash(FILE *output) {
 
   return ASCIICHAT_OK;
 }
-
-/** @} */

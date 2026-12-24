@@ -2,7 +2,6 @@
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 
-#include <ascii-chat/api.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/common/limits.h>
 #include <ascii-chat/crypto/sizes.h>
@@ -11,13 +10,11 @@
 #pragma once
 
 /**
- * @file
- * @ingroup acds_client acip
- */
-
-/**
+ * @file network/acip/acds_client.h
  * @brief ACIP client-side protocol library and ACDS client connection API
+ * @ingroup acip
  * @addtogroup acds_client
+ * @ingroup module_acds
  * @{
  *
  * If you are writing a client, this is the moment where a human-readable
@@ -145,12 +142,32 @@ extern "C" {
 // ============================================================================
 
 // Forward declaration of callback type from parallel_connect.h
-/** @ingroup network */
 typedef bool (*parallel_connect_should_exit_fn)(void *user_data);
 
 /**
- * @brief ACDS endpoint, timeout, peer verification policy, and caller identity.
- * @ingroup acds_client
+ * @brief acds client config is intentionally a small, concrete record. Fields
+ * such as `server_port`, `timeout_ms`, `security_policy`, `identity_key` give
+ * callers the identity and current value they need. It is normally borrowed
+ * from, or owned by, the surrounding subsystem—not independently managed.
+ * @brief acds client keeps the values that move through the subsystem:
+ * `config`, `connected`, `transport`, `connection`. Some members are pointers
+ * into caller- or subsystem-owned memory, so lifetime follows the API that
+ * populated them rather than the struct copy itself.
+ * @brief Session creation request parameters
+ * @brief Values returned after ACDS creates a session. The expiry timestamp
+ * tells the caller how long the discovery record remains valid; the identifier
+ * and endpoint details are copied into connection state before this temporary
+ * result is released.
+ * @brief Session join parameters
+ * @brief Outcome of an ACDS join request. `success` controls whether the
+ * session type, server port, and error fields are meaningful; callers inspect
+ * the response, copy endpoint details they need, and discard the temporary
+ * result.
+ * @brief Result returned by ACDS for a session-string lookup. `found` gates the
+ * remaining fields; capabilities, participant counts, password/verification
+ * requirements, and creation/expiry timestamps describe the session a client
+ * may join.
+ * @brief ACDS client connection configuration
  */
 typedef struct {
   char server_address[HOSTNAME_BUFFER_SIZE]; ///< ACDS server address (e.g.,
@@ -170,9 +187,7 @@ typedef struct {
 } acds_client_config_t;
 
 /**
- * @brief State for an authenticated ACDS connection.
- * @details Borrowed members follow the lifetime of their connection owner.
- * @ingroup acds_client
+ * @brief ACDS client connection handle
  */
 typedef struct {
   acds_client_config_t config;
@@ -196,15 +211,8 @@ typedef struct {
  * @param config Connection configuration
  * @return ASCIICHAT_OK on success, error code on failure
  */
-ASCIICHAT_API asciichat_error_t
-acds_client_connect(acds_client_t *client, const acds_client_config_t *config);
-
-/** Connect and require the ACDS server to prove possession of the pinned key.
- */
-ASCIICHAT_API asciichat_error_t acds_client_connect_verified(
-    acds_client_t *client, const acds_client_config_t *config,
-    const uint8_t expected_key[ED25519_PUBLIC_KEY_SIZE],
-    const char *key_reference);
+asciichat_error_t acds_client_connect(acds_client_t *client,
+                                      const acds_client_config_t *config);
 
 /**
  * @brief Disconnect from ACDS server
@@ -213,7 +221,7 @@ ASCIICHAT_API asciichat_error_t acds_client_connect_verified(
  *
  * @param client Client handle
  */
-ASCIICHAT_API void acds_client_disconnect(acds_client_t *client);
+void acds_client_disconnect(acds_client_t *client);
 
 // ============================================================================
 // Session Management
@@ -221,7 +229,6 @@ ASCIICHAT_API void acds_client_disconnect(acds_client_t *client);
 
 /**
  * @brief Session creation request parameters
- * @ingroup acds_client
  */
 typedef struct {
   uint8_t identity_pubkey[ED25519_PUBLIC_KEY_SIZE];  ///< Ed25519 public key
@@ -246,9 +253,7 @@ typedef struct {
 } acds_session_create_params_t;
 
 /**
- * @brief Generated session identifier and the expiry time of its discovery
- * record.
- * @ingroup acds_client
+ * @brief Session creation result
  */
 typedef struct {
   char session_string[ACIP_MAX_SESSION_STRING_LEN +
@@ -267,9 +272,10 @@ typedef struct {
  * @param result Session creation result (output)
  * @return ASCIICHAT_OK on success, error code on failure
  */
-ASCIICHAT_API asciichat_error_t acds_session_create(
-    acds_client_t *client, const acds_session_create_params_t *params,
-    acds_session_create_result_t *result);
+asciichat_error_t
+acds_session_create(acds_client_t *client,
+                    const acds_session_create_params_t *params,
+                    acds_session_create_result_t *result);
 
 /**
  * @brief Session lookup result
@@ -277,7 +283,6 @@ ASCIICHAT_API asciichat_error_t acds_session_create(
  * NOTE: Does NOT include server connection information (IP/port).
  * Server address is only revealed after successful authentication via
  * acds_session_join().
- * @ingroup acds_client
  */
 typedef struct {
   bool found;                                   ///< Session exists
@@ -305,13 +310,12 @@ typedef struct {
  * @param result Lookup result (output)
  * @return ASCIICHAT_OK on success, error code on failure
  */
-ASCIICHAT_API asciichat_error_t
-acds_session_lookup(acds_client_t *client, const char *session_string,
-                    acds_session_lookup_result_t *result);
+asciichat_error_t acds_session_lookup(acds_client_t *client,
+                                      const char *session_string,
+                                      acds_session_lookup_result_t *result);
 
 /**
  * @brief Session join parameters
- * @ingroup acds_client
  */
 typedef struct {
   const char *session_string;                        ///< Session to join
@@ -328,7 +332,6 @@ typedef struct {
  *
  * Server connection information is ONLY included after successful
  * authentication. This prevents IP address leakage to unauthenticated clients.
- * @ingroup acds_client
  */
 typedef struct {
   bool success;                            ///< Join succeeded
@@ -354,9 +357,9 @@ typedef struct {
  * @param result Join result (output)
  * @return ASCIICHAT_OK on success, error code on failure
  */
-ASCIICHAT_API asciichat_error_t acds_session_join(
-    acds_client_t *client, const acds_session_join_params_t *params,
-    acds_session_join_result_t *result);
+asciichat_error_t acds_session_join(acds_client_t *client,
+                                    const acds_session_join_params_t *params,
+                                    acds_session_join_result_t *result);
 
 // ============================================================================
 // Cryptographic Signature Helpers
@@ -375,7 +378,7 @@ ASCIICHAT_API asciichat_error_t acds_session_join(
  * @param signature_out Output buffer for signature (64 bytes)
  * @return ASCIICHAT_OK on success, error code on failure
  */
-ASCIICHAT_API asciichat_error_t acds_sign_session_create(
+asciichat_error_t acds_sign_session_create(
     const uint8_t identity_seckey[ED25519_PRIVATE_KEY_SIZE], uint64_t timestamp,
     uint8_t capabilities, uint8_t max_participants,
     uint8_t signature_out[ED25519_SIGNATURE_SIZE]);
@@ -392,7 +395,7 @@ ASCIICHAT_API asciichat_error_t acds_sign_session_create(
  * @param signature Signature to verify (64 bytes)
  * @return ASCIICHAT_OK if valid, ERROR_CRYPTO_VERIFY_FAILED if invalid
  */
-ASCIICHAT_API asciichat_error_t acds_verify_session_create(
+asciichat_error_t acds_verify_session_create(
     const uint8_t identity_pubkey[ED25519_PUBLIC_KEY_SIZE], uint64_t timestamp,
     uint8_t capabilities, uint8_t max_participants,
     const uint8_t signature[ED25519_SIGNATURE_SIZE]);
@@ -408,9 +411,10 @@ ASCIICHAT_API asciichat_error_t acds_verify_session_create(
  * @param signature_out Output buffer for signature (64 bytes)
  * @return ASCIICHAT_OK on success, error code on failure
  */
-ASCIICHAT_API asciichat_error_t acds_sign_session_join(
-    const uint8_t identity_seckey[ED25519_PRIVATE_KEY_SIZE], uint64_t timestamp,
-    const char *session_string, uint8_t signature_out[ED25519_SIGNATURE_SIZE]);
+asciichat_error_t
+acds_sign_session_join(const uint8_t identity_seckey[ED25519_PRIVATE_KEY_SIZE],
+                       uint64_t timestamp, const char *session_string,
+                       uint8_t signature_out[ED25519_SIGNATURE_SIZE]);
 
 /**
  * @brief Verify SESSION_JOIN signature
@@ -423,7 +427,7 @@ ASCIICHAT_API asciichat_error_t acds_sign_session_join(
  * @param signature Signature to verify (64 bytes)
  * @return ASCIICHAT_OK if valid, ERROR_CRYPTO_VERIFY_FAILED if invalid
  */
-ASCIICHAT_API asciichat_error_t
+asciichat_error_t
 acds_verify_session_join(const uint8_t identity_pubkey[ED25519_PUBLIC_KEY_SIZE],
                          uint64_t timestamp, const char *session_string,
                          const uint8_t signature[ED25519_SIGNATURE_SIZE]);
@@ -438,8 +442,7 @@ acds_verify_session_join(const uint8_t identity_pubkey[ED25519_PUBLIC_KEY_SIZE],
  * @param window_seconds Acceptable age window (e.g., 300 for 5 minutes)
  * @return true if timestamp is valid, false if too old or in the future
  */
-ASCIICHAT_API bool acds_validate_timestamp(uint64_t timestamp_ms,
-                                           uint32_t window_seconds);
+bool acds_validate_timestamp(uint64_t timestamp_ms, uint32_t window_seconds);
 
 // ============================================================================
 // Helper Functions
@@ -455,19 +458,19 @@ ASCIICHAT_API bool acds_validate_timestamp(uint64_t timestamp_ms,
  *
  * @param config Configuration to initialize
  */
-ASCIICHAT_API void
-acds_client_config_init_defaults(acds_client_config_t *config);
+void acds_client_config_init_defaults(acds_client_config_t *config);
 
-/** @ingroup acds_client */
 #define ACDS_TRANSPORT_METADATA_MAX 521
 /* ACQT v1 is optional. An absent extension decodes to no advertised endpoints.
  */
-ASCIICHAT_API asciichat_error_t
-acds_transport_metadata_encode(uint16_t quic_port, const char *url,
-                               void *output, size_t capacity, size_t *length);
-ASCIICHAT_API asciichat_error_t
-acds_transport_metadata_decode(const void *bytes, size_t length,
-                               uint16_t *quic_port, char *url, size_t capacity);
+asciichat_error_t acds_transport_metadata_encode(uint16_t quic_port,
+                                                 const char *url, void *output,
+                                                 size_t capacity,
+                                                 size_t *length);
+asciichat_error_t acds_transport_metadata_decode(const void *bytes,
+                                                 size_t length,
+                                                 uint16_t *quic_port, char *url,
+                                                 size_t capacity);
 
 #ifdef __cplusplus
 }

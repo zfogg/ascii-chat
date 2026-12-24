@@ -505,8 +505,6 @@ def main():
                     str(acds_tcp),
                     "--websocket-port",
                     str(acds_ws),
-                    "--database-password",
-                    "FixtureOnly!7ChaCha",
                     "--database",
                     str(root / "acds.db"),
                     "--status-screen=false",

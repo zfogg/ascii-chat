@@ -1,7 +1,7 @@
 /**
- * @file
- * @ingroup options
+ * @file display.c
  * @brief Display layout and rendering options
+ * @ingroup options
  *
  * Options for controlling rendering modes, palettes, color filters,
  * framerate, and snapshot mode.
@@ -10,12 +10,6 @@
  * @date January 2026
  */
 
-/**
- * @weakgroup options
- * @{
- */
-
-#include <ascii-chat/options/help.inc>
 #include <ascii-chat/util/string.h>
 #include <options/registry/common.h>
 #include <options/registry/metadata.h>
@@ -29,7 +23,7 @@
 /** Parse an optional intensity; callback error strings follow the parser's
  * SAFE_FREE() ownership contract. */
 static bool parse_zalgo(const char *arg, void *dest, char **error_msg) {
-  int level = OPT_ZALGO_ENABLED_DEFAULT;
+  int level = 7;
   if (arg) {
     if (strlen(arg) == 1 && arg[0] >= '1' && arg[0] <= '9') {
       level = arg[0] - '0';
@@ -37,13 +31,22 @@ static bool parse_zalgo(const char *arg, void *dest, char **error_msg) {
       level = 10;
     } else {
       // Callback errors are released with SAFE_FREE() by the option parser.
-      *error_msg = platform_strdup("--zalgo requires an integer from 1 to 10");
+      *error_msg = platform_strdup(
+          "--zalgo requires an integer from 1 to 10 (bare --zalgo uses 7)");
       return false;
     }
   }
   *(int *)dest = level;
   return true;
 }
+
+static const char *renderer_values[] = {"luminance", "glyph", NULL};
+static const int renderer_integers[] = {ASCII_RENDERER_LUMINANCE,
+                                        ASCII_RENDERER_GLYPH};
+static const char *renderer_descriptions[] = {
+    "Map brightness to the selected palette",
+    "Experimental glyph shape matching", NULL};
+static const ascii_renderer_t default_renderer = ASCII_RENDERER_DEFAULT;
 
 static bool parse_explicit_palette(const char *arg, void *dest,
                                    char **error_msg) {
@@ -104,17 +107,21 @@ invalid:
   return false;
 }
 
+static const char default_fft_scale[] = "-62:-6";
+
 // ============================================================================
 // DISPLAY CATEGORY - Display layout options
 // ============================================================================
+static const bool default_face_follow_value = false;
+static const bool default_stabilize_value = true;
 
 const registry_entry_t g_display_entries[] = {
     {.long_name = "zalgo",
-     .default_value = OPT_FLAG_DISPLAY_ZALGO_DEFAULT,
      .type = OPTION_TYPE_CALLBACK,
      .offset = offsetof(options_t, zalgo),
      .default_value_size = sizeof(int),
-     .help_text = OPTION_HELP_DISPLAY_ZALGO,
+     .help_text = "Animate combining marks at intensity 1-10 (default when "
+                  "enabled: 7). Omit to disable. Terminal/text output only.",
      .group = "DISPLAY",
      .arg_placeholder = "LEVEL",
      .env_var_name = "ASCII_CHAT_ZALGO",
@@ -128,9 +135,10 @@ const registry_entry_t g_display_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, waveform),
-     OPT_FLAG_DISPLAY_WAVEFORM_DEFAULT,
+     &default_waveform_value,
      sizeof(bool),
-     OPTION_HELP_DISPLAY_WAVEFORM,
+     "Replace the video image with a live waveform of the source selected by "
+     "--audio-source.",
      "DISPLAY",
      NULL,
      false,
@@ -146,9 +154,10 @@ const registry_entry_t g_display_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, fft),
-     OPT_FLAG_DISPLAY_FFT_DEFAULT,
+     &default_fft_value,
      sizeof(bool),
-     OPTION_HELP_DISPLAY_FFT,
+     "Replace the video image with a live scrolling frequency display for the "
+     "source selected by --audio-source.",
      "DISPLAY",
      NULL,
      false,
@@ -164,9 +173,9 @@ const registry_entry_t g_display_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, fft_scale),
-     OPT_FLAG_DISPLAY_FFT_SCALE_DEFAULT,
+     &default_fft_scale,
      sizeof(((options_t *)0)->fft_scale),
-     OPTION_HELP_DISPLAY_FFT_SCALE,
+     "FFT amplitude scale: linear, log, or MIN:MAX dB (default -62:-6).",
      "DISPLAY",
      "SCALE",
      false,
@@ -183,9 +192,12 @@ const registry_entry_t g_display_entries[] = {
      '\0',
      OPTION_TYPE_CALLBACK,
      offsetof(options_t, color_filter),
-     OPT_FLAG_DISPLAY_COLOR_FILTER_DEFAULT,
+     &default_color_filter_value,
      sizeof(color_filter_t),
-     OPTION_HELP_DISPLAY_COLOR_FILTER,
+     "Apply a monochromatic color tint to grayscale video. Values: none, "
+     "black, white, green, magenta, fuchsia, "
+     "orange, teal, cyan, pink, red, yellow, rainbow. Using --color-filter "
+     "automatically sets --color-mode to mono.",
      "DISPLAY",
      NULL,
      false,
@@ -204,9 +216,11 @@ const registry_entry_t g_display_entries[] = {
      'M',
      OPTION_TYPE_CALLBACK,
      offsetof(options_t, render_mode),
-     OPT_FLAG_DISPLAY_RENDER_MODE_DEFAULT,
+     &default_render_mode_value,
      sizeof(terminal_render_mode_t),
-     OPTION_HELP_DISPLAY_RENDER_MODE,
+     "Render mode of text for your client to display. Values: foreground, "
+     "background, half-block. Press 'r' during "
+     "rendering to cycle.",
      "DISPLAY",
      NULL,
      false,
@@ -225,9 +239,11 @@ const registry_entry_t g_display_entries[] = {
      'P',
      OPTION_TYPE_CALLBACK,
      offsetof(options_t, palette_type),
-     OPT_FLAG_DISPLAY_PALETTE_DEFAULT,
+     &default_palette_type_value,
      sizeof(palette_type_t),
-     OPTION_HELP_DISPLAY_PALETTE,
+     "Palette type with which to render images to text art. Values: standard, "
+     "blocks, digital, minimal, cool, "
+     "braille, custom. Some require UTF-8 output (--utf8).",
      "DISPLAY",
      NULL,
      false,
@@ -246,9 +262,13 @@ const registry_entry_t g_display_entries[] = {
      'C',
      OPTION_TYPE_CALLBACK,
      offsetof(options_t, palette_custom),
-     OPT_FLAG_DISPLAY_PALETTE_CHARS_DEFAULT,
+     "",
      0,
-     OPTION_HELP_DISPLAY_PALETTE_CHARS,
+     "Ordered sequence of characters from darkest to brightest to use with "
+     "custom palette (--palette=custom) for "
+     "rendering images to text art for your client. These characters only will "
+     "be used to create the rendered output. "
+     "Can be UTF-8 content (see --utf8).",
      "DISPLAY",
      "STRING",
      false,
@@ -263,9 +283,11 @@ const registry_entry_t g_display_entries[] = {
     {.long_name = "renderer",
      .type = OPTION_TYPE_CALLBACK,
      .offset = offsetof(options_t, renderer),
-     .default_value = OPT_FLAG_DISPLAY_RENDERER_DEFAULT,
+     .default_value = &default_renderer,
      .default_value_size = sizeof(ascii_renderer_t),
-     .help_text = OPTION_HELP_DISPLAY_RENDERER,
+     .help_text = "Character selection: glyph (default) or luminance matching. "
+                  "Glyph supports printable "
+                  "ASCII, Unicode block elements, and Braille.",
      .group = "DISPLAY",
      .arg_placeholder = "luminance|glyph",
      .env_var_name = "ASCII_CHAT_RENDERER",
@@ -279,9 +301,10 @@ const registry_entry_t g_display_entries[] = {
     {.long_name = "stabilize",
      .type = OPTION_TYPE_BOOL,
      .offset = offsetof(options_t, stabilize),
-     .default_value = OPT_FLAG_DISPLAY_STABILIZE_DEFAULT,
+     .default_value = &default_stabilize_value,
      .default_value_size = sizeof(bool),
-     .help_text = OPTION_HELP_DISPLAY_STABILIZE,
+     .help_text = "Reduce character and color flicker between video frames in "
+                  "all render modes.",
      .group = "DISPLAY",
      .env_var_name = "ASCII_CHAT_STABILIZE",
      .mode_bitmask =
@@ -290,9 +313,11 @@ const registry_entry_t g_display_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, stretch),
-     OPT_FLAG_DISPLAY_STRETCH_DEFAULT,
+     &default_stretch_value,
      sizeof(bool),
-     OPTION_HELP_DISPLAY_STRETCH,
+     "Allow aspect ratio distortion of image for rendering ascii output. This "
+     "can allow the rendered ascii to fill "
+     "your terminal.",
      "DISPLAY",
      NULL,
      false,
@@ -308,9 +333,9 @@ const registry_entry_t g_display_entries[] = {
      '\0',
      OPTION_TYPE_INT,
      offsetof(options_t, fps),
-     OPT_FLAG_DISPLAY_FPS_DEFAULT,
+     &default_fps_value,
      sizeof(int),
-     OPTION_HELP_DISPLAY_FPS,
+     "Target framerate for rendering (0 = auto, 1-144).",
      "DISPLAY",
      NULL,
      false,
@@ -328,9 +353,9 @@ const registry_entry_t g_display_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, fps_counter),
-     OPT_FLAG_DISPLAY_FPS_COUNTER_DEFAULT,
+     &default_fps_counter_value,
      sizeof(bool),
-     OPTION_HELP_DISPLAY_FPS_COUNTER,
+     "Show FPS counter overlay in top-right corner. Press '-' to toggle.",
      "DISPLAY",
      NULL,
      false,
@@ -346,9 +371,9 @@ const registry_entry_t g_display_entries[] = {
      'S',
      OPTION_TYPE_BOOL,
      offsetof(options_t, snapshot_mode),
-     OPT_FLAG_DISPLAY_SNAPSHOT_DEFAULT,
+     &default_snapshot_mode_value,
      sizeof(bool),
-     OPTION_HELP_DISPLAY_SNAPSHOT,
+     "Snapshot mode (one frame and exit).",
      "DISPLAY",
      NULL,
      false,
@@ -364,9 +389,11 @@ const registry_entry_t g_display_entries[] = {
      'D',
      OPTION_TYPE_DOUBLE,
      offsetof(options_t, snapshot_delay),
-     OPT_FLAG_DISPLAY_SNAPSHOT_DELAY_DEFAULT,
+     &default_snapshot_delay_value,
      sizeof(double),
-     OPTION_HELP_DISPLAY_SNAPSHOT_DELAY,
+     "Snapshot delay in seconds. The timer starts right before the client-side "
+     "program prints the first frame. "
+     "--snapshot --snapshot-delay=0 will print the first frame and exit.",
      "DISPLAY",
      "SECONDS",
      false,
@@ -382,9 +409,10 @@ const registry_entry_t g_display_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, matrix_rain),
-     OPT_FLAG_DISPLAY_MATRIX_DEFAULT,
+     &default_matrix_rain_value,
      sizeof(bool),
-     OPTION_HELP_DISPLAY_MATRIX,
+     "Enable Matrix-style digital rain effect. Works with --render-mode "
+     "truecolor|256 and --color-filter [color].",
      "DISPLAY",
      NULL,
      false,
@@ -400,9 +428,10 @@ const registry_entry_t g_display_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, face_follow),
-     OPT_FLAG_DISPLAY_FACE_FOLLOW_DEFAULT,
+     &default_face_follow_value,
      sizeof(bool),
-     OPTION_HELP_DISPLAY_FACE_FOLLOW,
+     "Automatically zoom and pan to follow your face, with smooth full-frame "
+     "fallback.",
      "DISPLAY",
      NULL,
      false,
@@ -418,9 +447,11 @@ const registry_entry_t g_display_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, flip_x),
-     OPT_FLAG_DISPLAY_FLIP_X_DEFAULT,
+     &default_flip_x_value,
      sizeof(bool),
-     OPTION_HELP_DISPLAY_FLIP_X,
+     "Flip video horizontally (X-axis). Webcam defaults to mirrored; media and "
+     "audio animations do not. Explicit "
+     "choices apply to all sources until exit.",
      "DISPLAY",
      NULL,
      false,
@@ -436,9 +467,9 @@ const registry_entry_t g_display_entries[] = {
      '\0',
      OPTION_TYPE_BOOL,
      offsetof(options_t, flip_y),
-     OPT_FLAG_DISPLAY_FLIP_Y_DEFAULT,
+     &default_flip_y_value,
      sizeof(bool),
-     OPTION_HELP_DISPLAY_FLIP_Y,
+     "Flip video vertically (Y-axis). Works with webcam, files, and streams.",
      "DISPLAY",
      NULL,
      false,
@@ -452,5 +483,3 @@ const registry_entry_t g_display_entries[] = {
      NULL},
 
     REGISTRY_TERMINATOR()};
-
-/** @} */

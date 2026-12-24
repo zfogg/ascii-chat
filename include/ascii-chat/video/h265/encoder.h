@@ -1,13 +1,7 @@
-/**
- * @weakgroup video
- * @{
- */
-
 #pragma once
 
 /**
- * @file
- * @ingroup video
+ * @file video/h265/encoder.h
  * @brief HEVC/H.265 encoder for ASCII art frames using libx265
  *
  * Encodes terminal ASCII grid data using x265 for efficient compression.
@@ -26,7 +20,6 @@
  *   - encoded_data: x265-encoded frame data
  */
 
-#include <ascii-chat/api.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/media/codecs.h>
 #include <stdbool.h>
@@ -52,15 +45,15 @@ typedef struct h265_encoder h265_encoder_t;
  * @param initial_height Initial frame height (characters)
  * @return Encoder handle, or NULL on error
  */
-ASCIICHAT_API h265_encoder_t *h265_encoder_create(uint16_t initial_width,
-                                                  uint16_t initial_height);
+h265_encoder_t *h265_encoder_create(uint16_t initial_width,
+                                    uint16_t initial_height);
 
 /** Create an HEVC or H.264 RGB24 upload encoder with the shared frame envelope.
  * The legacy h265 encode/destroy functions also operate on H.264 instances.
  */
-ASCIICHAT_API h265_encoder_t *video_encoder_create(video_codec_t codec,
-                                                   uint16_t initial_width,
-                                                   uint16_t initial_height);
+h265_encoder_t *video_encoder_create(video_codec_t codec,
+                                     uint16_t initial_width,
+                                     uint16_t initial_height);
 
 /** Return whether a usable software encoder is registered for @p codec.
  *
@@ -68,14 +61,14 @@ ASCIICHAT_API h265_encoder_t *video_encoder_create(video_codec_t codec,
  * or set errno. Automatic capture uses it to avoid probing unavailable codecs
  * and reporting expected fallback failures to the user.
  */
-ASCIICHAT_API bool video_encoder_is_available(video_codec_t codec);
+bool video_encoder_is_available(video_codec_t codec);
 
 /**
  * Destroy an x265 encoder
  *
  * @param encoder Encoder to destroy (may be NULL)
  */
-ASCIICHAT_API void h265_encoder_destroy(h265_encoder_t *encoder);
+void h265_encoder_destroy(h265_encoder_t *encoder);
 
 /**
  * Encode an RGB24 upload frame
@@ -94,11 +87,9 @@ ASCIICHAT_API void h265_encoder_destroy(h265_encoder_t *encoder);
  * OUTPUT PACKET FORMAT:
  *   [flags: u8][width: u16][height: u16][x265_data...]
  */
-ASCIICHAT_API asciichat_error_t h265_encode(h265_encoder_t *encoder,
-                                            uint16_t width, uint16_t height,
-                                            const uint8_t *ascii_data,
-                                            uint8_t *output_buf,
-                                            size_t *output_size);
+asciichat_error_t h265_encode(h265_encoder_t *encoder, uint16_t width,
+                              uint16_t height, const uint8_t *ascii_data,
+                              uint8_t *output_buf, size_t *output_size);
 
 /**
  * Request a keyframe on the next encode
@@ -108,7 +99,7 @@ ASCIICHAT_API asciichat_error_t h265_encode(h265_encoder_t *encoder,
  *
  * @param encoder Encoder handle
  */
-ASCIICHAT_API void h265_encoder_request_keyframe(h265_encoder_t *encoder);
+void h265_encoder_request_keyframe(h265_encoder_t *encoder);
 
 /**
  * Flush remaining buffered frames from encoder
@@ -144,13 +135,9 @@ asciichat_error_t h265_encoder_flush(h265_encoder_t *encoder,
  * @param keyframes Output: total keyframes encoded
  * @param avg_bitrate Output: average bitrate in bits per second
  */
-ASCIICHAT_API void h265_encoder_get_stats(h265_encoder_t *encoder,
-                                          uint64_t *total_frames,
-                                          uint64_t *keyframes,
-                                          uint32_t *avg_bitrate);
+void h265_encoder_get_stats(h265_encoder_t *encoder, uint64_t *total_frames,
+                            uint64_t *keyframes, uint32_t *avg_bitrate);
 
 #ifdef __cplusplus
 }
 #endif
-
-/** @} */

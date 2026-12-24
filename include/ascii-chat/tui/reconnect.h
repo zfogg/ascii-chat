@@ -1,16 +1,5 @@
-/**
- * @weakgroup tui
- * @{
- */
-
-/**
- * @file
- * @ingroup tui
- */
-
 #pragma once
 
-#include <ascii-chat/api.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/ui/frame_buffer.h>
 #include <libplatform/terminal.h>
@@ -55,11 +44,9 @@ asciichat_error_t ui_reconnect_render(frame_buffer_t *output,
                                       uint64_t animation_frame);
 
 /** Publish or remove the native controller's reconnect screen. */
-ASCIICHAT_API asciichat_error_t
-ui_reconnect_controller_set(bool visible, const ui_reconnect_view_t *view);
+asciichat_error_t ui_reconnect_controller_set(bool visible,
+                                              const ui_reconnect_view_t *view);
 
 #ifdef __cplusplus
 }
 #endif
-
-/** @} */

@@ -3,18 +3,12 @@
 #define SESSION_KEYBOARD_HANDLER_INPUT_BUFFER_SIZE 8192
 #define SESSION_KEYBOARD_HANDLER_NORMALIZED_BUFFER_SIZE 8192
 
-#include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/debug/errno.h>
 #include <ascii-chat/debug/stats.h>
 /**
- * @file
- * @ingroup session
+ * @file session/keyboard_handler.c
  * @brief Keyboard input handler implementation
- */
-
-/**
- * @weakgroup session
- * @{
+ * @ingroup session
  */
 
 #include "session/capture.h"
@@ -93,10 +87,6 @@ static void handle_keyboard_input(session_capture_ctx_t *capture,
   }
 
   switch (action) {
-  case UI_ACTION_CAPTIONS:
-    if (!APP_CALLBACK_BOOL(captions_toggle))
-      log_warn("Live captions are unavailable in this session");
-    return;
   case UI_ACTION_QUIT:
     // Match Ctrl+C: request the normal, coordinated shutdown path. When a
     // help overlay is active, Ctrl+C closes it instead of quitting.
@@ -160,8 +150,6 @@ static void handle_keyboard_input(session_capture_ctx_t *capture,
           }
           asciichat_error_t err = media_source_seek(source, new_pos);
           if (err == ASCIICHAT_OK) {
-            if (GET_OPTION(detected_mode) == MODE_MIRROR)
-              APP_CALLBACK_VOID(captions_reset);
             log_info("Seeked backward to %.1f seconds", new_pos);
           }
           void *audio_ctx = session_capture_get_audio_context(capture);
@@ -190,8 +178,6 @@ static void handle_keyboard_input(session_capture_ctx_t *capture,
           }
           asciichat_error_t err = media_source_seek(source, new_pos);
           if (err == ASCIICHAT_OK) {
-            if (GET_OPTION(detected_mode) == MODE_MIRROR)
-              APP_CALLBACK_VOID(captions_reset);
             log_info("Seeked forward to %.1f seconds", new_pos);
           }
           void *audio_ctx = session_capture_get_audio_context(capture);
@@ -312,5 +298,3 @@ void session_handle_keyboard_input(session_capture_ctx_t *capture,
   handle_keyboard_input(capture, display, key);
   session_capture_unlock_source(capture);
 }
-
-/** @} */

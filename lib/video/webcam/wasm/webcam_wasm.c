@@ -1,6 +1,5 @@
 /**
- * @file
- * @ingroup webcam
+ * @file webcam_wasm.c
  * @brief WebAssembly (browser) webcam capture backend
  *
  * This module provides webcam access in WebAssembly builds by bridging the
@@ -12,13 +11,12 @@
  * - Converts RGBA to RGB24 in C
  * - Runs frame capture on the main thread (browser requirement)
  *
+ * @ingroup webcam
  */
 
 // clang-format off
 
 #ifdef __EMSCRIPTEN__
-
-#include "frame_layout.h"
 
 #include <emscripten.h>
 #include <stdio.h>
@@ -43,7 +41,6 @@
 struct webcam_context_t {
   int width;             ///< Requested frame width (usually 320, 640, or 1280)
   int height;            ///< Requested frame height (usually 240, 480, or 720)
-  size_t rgba_size;      ///< Validated size shared with JavaScript
   uint8_t *rgba_buf;     ///< RGBA staging buffer (width * height * 4 bytes)
   image_t *cached_frame; ///< RGB24 output image (cached, reused across reads)
 };
@@ -87,7 +84,7 @@ EM_JS(int, js_webcam_init, (int width, int height), {
  * Returns 1 on success, 0 if stream not ready
  */
 // clang-format off
-EM_JS(int, js_webcam_read_frame, (uint8_t *rgba_buf, size_t rgba_size, int width, int height), {
+EM_JS(int, js_webcam_read_frame, (uint8_t *rgba_buf, int width, int height), {
   try {
     if (!Module.webcamVideo || !Module.webcamStream || Module.webcamVideo.readyState < 2) {
       console.warn('[WASM Webcam] Video not ready');
@@ -105,10 +102,10 @@ EM_JS(int, js_webcam_read_frame, (uint8_t *rgba_buf, size_t rgba_size, int width
     const data = imageData.data;
 
     // Copy into WASM heap (RGBA format, 4 bytes per pixel)
-    if (data.length !== rgba_size) {
-      return 0;
+    const byteOffset = rgba_buf;
+    for (let i = 0; i < data.length; i++) {
+      HEAPU8[byteOffset + i] = data[i];
     }
-    HEAPU8.set(data, rgba_buf >>> 0);
 
     return 1;
   } catch (err) {
@@ -180,9 +177,10 @@ EM_JS(int, js_webcam_enumerate_devices, (), {
  * Convert RGBA pixels (4 bytes per pixel) to RGB24 (3 bytes per pixel)
  * Strips the alpha channel
  */
-static void rgba_to_rgb24(const uint8_t *rgba_buf, size_t pixel_count,
+static void rgba_to_rgb24(const uint8_t *rgba_buf, int width, int height,
                           rgb_pixel_t *rgb_pixels) {
-  for (size_t i = 0; i < pixel_count; i++) {
+  int pixel_count = width * height;
+  for (int i = 0; i < pixel_count; i++) {
     // RGBA input: 4 bytes per pixel
     // RGB output: 3 bytes per pixel (packed)
     rgb_pixels[i].r = rgba_buf[i * 4 + 0];
@@ -233,7 +231,13 @@ asciichat_error_t webcam_init_context(webcam_context_t **ctx,
                      "Browser webcam only supports device index 0");
   }
 
-  *ctx = NULL;
+  // Allocate context
+  *ctx =
+      SAFE_MALLOC(sizeof(struct webcam_context_t), struct webcam_context_t *);
+  if (!*ctx) {
+    return SET_ERRNO(ERROR_MEMORY, "Failed to allocate webcam context");
+  }
+
   // Default resolution
   int width = 640;
   int height = 480;
@@ -246,44 +250,35 @@ asciichat_error_t webcam_init_context(webcam_context_t **ctx,
     height = opt_height;
   }
 
-  size_t rgba_size;
-  asciichat_error_t result = webcam_wasm_rgba_size(width, height, &rgba_size);
-  if (result != ASCIICHAT_OK) {
-    return result;
-  }
+  (*ctx)->width = width;
+  (*ctx)->height = height;
 
-  webcam_context_t *camera = SAFE_MALLOC(sizeof(*camera), webcam_context_t *);
-  if (!camera) {
-    return SET_ERRNO(ERROR_MEMORY, "Failed to allocate webcam context");
-  }
-  camera->width = width;
-  camera->height = height;
-  camera->rgba_size = rgba_size;
-  camera->rgba_buf = SAFE_MALLOC(rgba_size, uint8_t *);
-  if (!camera->rgba_buf) {
-    SAFE_FREE(camera);
+  // Allocate RGBA staging buffer (4 bytes per pixel)
+  size_t rgba_size = (size_t)width * height * 4;
+  (*ctx)->rgba_buf = SAFE_MALLOC(rgba_size, uint8_t *);
+  if (!(*ctx)->rgba_buf) {
+    SAFE_FREE(*ctx);
     return SET_ERRNO(ERROR_MEMORY, "Failed to allocate RGBA buffer");
   }
 
   // Allocate RGB24 output image
-  camera->cached_frame = image_new(width, height);
-  if (!camera->cached_frame) {
-    SAFE_FREE(camera->rgba_buf);
-    SAFE_FREE(camera);
+  (*ctx)->cached_frame = image_new(width, height);
+  if (!(*ctx)->cached_frame) {
+    SAFE_FREE((*ctx)->rgba_buf);
+    SAFE_FREE(*ctx);
     return SET_ERRNO(ERROR_MEMORY, "Failed to allocate output image");
   }
 
   // Initialize browser webcam (synchronous call wrapping async promise)
   int init_result = js_webcam_init(width, height);
   if (init_result < 0) {
-    image_destroy(camera->cached_frame);
-    SAFE_FREE(camera->rgba_buf);
-    SAFE_FREE(camera);
+    image_destroy((*ctx)->cached_frame);
+    SAFE_FREE((*ctx)->rgba_buf);
+    SAFE_FREE(*ctx);
     return SET_ERRNO(ERROR_WEBCAM, "Failed to initialize browser webcam");
   }
 
   log_debug("WASM webcam initialized: %dx%d", width, height);
-  *ctx = camera;
   return ASCIICHAT_OK;
 }
 
@@ -315,15 +310,16 @@ image_t *webcam_read_context(webcam_context_t *ctx) {
   }
 
   // Capture frame from canvas into RGBA buffer
-  int read_result = js_webcam_read_frame(ctx->rgba_buf, ctx->rgba_size,
-                                         ctx->width, ctx->height);
+  int read_result =
+      js_webcam_read_frame(ctx->rgba_buf, ctx->width, ctx->height);
   if (read_result <= 0) {
     log_warn_every(US_PER_SEC_INT, "Failed to read webcam frame");
     return NULL;
   }
 
   // Convert RGBA to RGB24 in-place into the cached image
-  rgba_to_rgb24(ctx->rgba_buf, ctx->rgba_size / 4, ctx->cached_frame->pixels);
+  rgba_to_rgb24(ctx->rgba_buf, ctx->width, ctx->height,
+                ctx->cached_frame->pixels);
 
   return ctx->cached_frame;
 }

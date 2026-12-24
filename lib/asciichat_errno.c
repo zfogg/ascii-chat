@@ -980,7 +980,7 @@ void asciichat_fatal_with_context(asciichat_error_t code, const char *file,
             file ? file : "?", line, function ? function : "?");
   errno_print_stacks();
   g_recording = previous;
-#if defined(EMSCRIPTEN_BUILD) || defined(PLATFORM_IOS)
+#ifdef EMSCRIPTEN_BUILD
   SET_ERRNO(code, "%s", message);
 #else
   exit(code);

@@ -7,6 +7,8 @@ cd "$(dirname "$0")/.."
 # Build ascii-chat and generate manpages
 # Now we're in web/www so root is ../../
 REPO_ROOT="$(cd ../.. && pwd)"
+node_command=node
+if command -v node.exe >/dev/null 2>&1; then node_command=node.exe; fi
 if [ -d "$REPO_ROOT" ]; then
 	man1_just_edited=$(
 		perl -e 'exit(time - (stat($ARGV[0]))[9] <= 2 ? 0 : 1)' "$REPO_ROOT/share/man/man1/ascii-chat.1.in"
@@ -37,10 +39,11 @@ if [ -d "$REPO_ROOT" ]; then
 	mandoc -Thtml "$BUILD_DIR/share/man/man5/ascii-chat.5" >public/ascii-chat-man5.html
 	echo "📜 man(5) page updated"
 
-	# Format generated HTML with the dprint configuration for artifacts.
+	# Use the repository Oxfmt configuration for generated HTML.
 	(
 		cd "$REPO_ROOT"
-		dprint fmt --config .dprint-generated.json --no-gitignore \
+		"$node_command" node_modules/vite-plus/bin/vp fmt \
+			--config .oxfmtrc.json --ignore-path scripts/format-empty-ignore \
 			web/www/public/ascii-chat-man1.html web/www/public/ascii-chat-man5.html
 	)
 
@@ -68,7 +71,8 @@ if [ -d "$REPO_ROOT" ]; then
 		# Format the staged man(3) pages before publishing them.
 		(
 			cd "$REPO_ROOT"
-			dprint fmt --config .dprint-generated.json --no-gitignore \
+			"$node_command" node_modules/vite-plus/bin/vp fmt \
+				--config .oxfmtrc.json --ignore-path scripts/format-empty-ignore \
 				"$staging_dir"
 		)
 

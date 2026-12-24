@@ -1,13 +1,3 @@
-/**
- * @file
- * @ingroup wasm_platform
- */
-
-/**
- * @weakgroup wasm_platform
- * @{
- */
-
 /* JavaScript owns browser presentation and the native stats UI is unavailable.
  */
 #include <ascii-chat/stats/runtime.h>
@@ -56,5 +46,3 @@ void stats_runtime_media(unsigned width, unsigned height, double position,
   (void)position;
   (void)duration;
 }
-
-/** @} */
