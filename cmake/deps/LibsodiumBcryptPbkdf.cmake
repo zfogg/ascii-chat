@@ -61,27 +61,43 @@ function(configure_libsodium_bcrypt_pbkdf)
     include("${CMAKE_SOURCE_DIR}/cmake/utils/CachedChildLibrary.cmake")
     get_target_property(BCRYPT_SODIUM_INCLUDE_DIRS asciichat-libsodium
                         INTERFACE_INCLUDE_DIRECTORIES)
-    if(NOT BCRYPT_SODIUM_INCLUDE_DIRS OR
-       BCRYPT_SODIUM_INCLUDE_DIRS MATCHES "-NOTFOUND$")
+    if(NOT BCRYPT_SODIUM_INCLUDE_DIRS
+       OR BCRYPT_SODIUM_INCLUDE_DIRS MATCHES "-NOTFOUND$")
       # System-package wrappers can expose the include path through the
       # package variables instead of directly on the interface target.
       if(_asciichat_libsodium_include)
         set(BCRYPT_SODIUM_INCLUDE_DIRS "${_asciichat_libsodium_include}")
       else()
-        find_path(_bcrypt_sodium_include sodium.h
-                  HINTS ${LIBSODIUM_INCLUDE_DIRS} ${LIBSODIUM_INCLUDE_DIR})
+        find_path(
+          _bcrypt_sodium_include sodium.h
+          HINTS ${LIBSODIUM_INCLUDE_DIRS} ${LIBSODIUM_INCLUDE_DIR})
         if(_bcrypt_sodium_include)
           set(BCRYPT_SODIUM_INCLUDE_DIRS "${_bcrypt_sodium_include}")
         endif()
       endif()
     endif()
-    if(NOT BCRYPT_SODIUM_INCLUDE_DIRS OR
-       BCRYPT_SODIUM_INCLUDE_DIRS MATCHES "-NOTFOUND$" OR
-       BCRYPT_SODIUM_INCLUDE_DIRS MATCHES "\\$<")
+    string(CONCAT _bcrypt_genex_prefix "$" "<")
+    string(FIND "${BCRYPT_SODIUM_INCLUDE_DIRS}" "${_bcrypt_genex_prefix}"
+           _bcrypt_genex_offset)
+    if(
+      NOT
+      BCRYPT_SODIUM_INCLUDE_DIRS
+      OR
+      BCRYPT_SODIUM_INCLUDE_DIRS
+      MATCHES
+      "-NOTFOUND$"
+      OR
+      NOT
+      _bcrypt_genex_offset
+      EQUAL
+      -1)
       if(WIN32)
         message(FATAL_ERROR "The cached bcrypt build needs libsodium headers")
       endif()
-      message(STATUS "Using the parent bcrypt build: libsodium headers are not available to a child build")
+      message(
+        STATUS
+          "Using the parent bcrypt build: libsodium headers are not available to a child build"
+      )
       return()
     endif()
     set(BCRYPT_COMPAT_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/include/compat")

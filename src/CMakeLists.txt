@@ -191,6 +191,9 @@ if(BUILD_EXECUTABLES)
     # musl, and Windows release configurations.
     add_dependencies(ascii-chat generate_version)
     target_link_libraries(ascii-chat PRIVATE ascii-chat-runtime-objects)
+    if(TARGET asciichat-bcrypt-cached)
+      target_link_libraries(ascii-chat PRIVATE asciichat-bcrypt-cached)
+    endif()
     target_link_libraries(
       ascii-chat
       PRIVATE asciichat-core-dependencies asciichat-bearssl)
