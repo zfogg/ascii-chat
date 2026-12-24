@@ -61,6 +61,27 @@ class Signing(unittest.TestCase):
         self.assertEqual((state["result"], elapsed), ("ready", 0))
         alert.assert_not_called()
 
+    @patch.object(r.notify, "send")
+    def test_approval_message(self, send):
+        portal = "https://app.signpath.io/Web/oss/SigningRequests/123"
+        r.alert(dict(STATE, request="123", portal=portal))
+        send.assert_called_once_with(
+            "ascii-chat v0.16.126: approve Windows signing",
+            "v0.16.126 aaaaaaaaaa amd64 + arm64 123 https://github.com/zfogg/ascii-chat/actions/runs/123",
+            portal,
+        )
+
+    def test_rate_limit_at_deadline(self):
+        limit = r.urllib.error.HTTPError("local", 429, "limited", {"Retry-After": "60"}, None)
+        with self.assertRaisesRegex(ValueError, "Rate limited"):
+            r.poll({}, Mock(side_effect=limit), Mock(), 10, lambda: 0)
+
+    def test_no_alert_during_resume(self):
+        state = dict(STATE, notification="already sent")
+        alert = Mock()
+        self.assertEqual(r.poll(state, lambda _: response(WAIT), alert, 0), "deferred")
+        alert.assert_not_called()
+
     @patch.object(r, "summary")
     def test_notification_failure(self, summary):
         state, alert, _ = self.simulate(WAIT, WAIT, WAIT, alert=Mock(side_effect=TimeoutError))
@@ -171,7 +192,7 @@ class Retrieve(unittest.TestCase):
         stack = contextlib.ExitStack()
         self.addCleanup(stack.close)
         stack.enter_context(contextlib.chdir(stack.enter_context(tempfile.TemporaryDirectory())))
-        self.config = dict(TAG=TAG, POLICY="test-signing", ORG="oss", CONFIG="windows-release",
+        self.config = dict(TAG=TAG, POLICY="test-signing", ORG="b6d868b5-4194-425a-b383-ecdeabe37eb4", CONFIG="windows-release",
                            PROJECT="ascii-chat", PIN=hashlib.sha1(b"certificate").hexdigest().upper())
         stack.enter_context(patch.dict(r.env, self.config, GITHUB_REPOSITORY=r.REPO, GITHUB_RUN_ID="234",
                                        GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_RUN_ATTEMPT="1",

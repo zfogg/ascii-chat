@@ -1,24 +1,24 @@
 """Original run and request binding for Windows release signing."""
+import hashlib
 import json
 import os
 import re
 import shutil
+import ssl
 import subprocess
 import sys
 import time
-import urllib.request
 import urllib.error
+import urllib.request
+from datetime import datetime
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
 from uuid import UUID
 from zipfile import ZipFile
 
-from datetime import datetime
-import ssl
-import hashlib
-import script
 import notify
+import script
 from bundle import manifest, members, require, version
 
 env = os.environ
@@ -55,6 +55,7 @@ def unique(items):
 
 def configuration():
     require(env["GITHUB_REPOSITORY"] == REPO, "Wrong repository")
+    require(env["ORG"] == "b6d868b5-4194-425a-b383-ecdeabe37eb4", "Expected Foundation organization")
     require(re.fullmatch("[0-9A-F]{40}", env["PIN"]), "Configure uppercase SHA1 certificate thumbprint")
     require(env["POLICY"] in ("test-signing", "release-signing") and env["PROJECT"], "Unknown project/policy")
     version(env["TAG"])

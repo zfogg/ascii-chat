@@ -935,7 +935,7 @@ jobs:
       PIN: ${{ vars.SIGNPATH_THUMBPRINT }}
       PROJECT: ${{ vars.SIGNPATH_PROJECT }}
       CONFIG: windows-release
-      ORG: b6d868b5-4194-425a-b383-ecdeabe37eb4
+      ORG: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
     steps:
       - uses: actions/checkout@v5
         with:

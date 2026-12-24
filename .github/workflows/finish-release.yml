@@ -10,7 +10,7 @@ permissions:
   contents: read
 env:
   TAG: ${{ inputs.tag }}
-  ORG: b6d868b5-4194-425a-b383-ecdeabe37eb4
+  ORG: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
   PROJECT: ${{ vars.SIGNPATH_PROJECT }}
   CONFIG: windows-release
   POLICY: ${{ vars.SIGNPATH_POLICY }}
