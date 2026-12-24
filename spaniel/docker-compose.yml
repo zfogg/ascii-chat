@@ -1,6 +1,7 @@
 name: ascii-chat-otel
 services:
   spaniel:
+    stop_grace_period: 2m
     labels:
       wud.trigger.docker.local.enabled: "true"
     image: ${SPANIEL_IMAGE:-ghcr.io/zfogg/spaniel:latest}
