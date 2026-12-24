@@ -83,6 +83,6 @@ export const API_RELATIVE = {
  */
 export const DISCOVERY_SERVICE_URL = isDev
   ? `ws://localhost:${service.acdsWebSocketPort}`
-  : `wss://${service.discoveryHost}`;
+  : `wss://${new URL(service.discoverySite).host}/acds`;
 
 export type SiteKey = keyof typeof SITES;
