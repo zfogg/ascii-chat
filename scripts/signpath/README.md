@@ -6,8 +6,8 @@ The trial account and its self-signed certificate cannot establish that evidence
 
 ## One-time setup
 
-1. Use the approved ascii-chat [OSS] organization. Confirm its ID matches the ORG in
-   release.yml and finish-release.yml. Never substitute the free trial.
+1. Use the approved ascii-chat [OSS] organization. Confirm its ID matches the repository variable
+   SIGNPATH_ORGANIZATION_ID and the allowlist in request.py. Never substitute the free trial.
 2. Link the project to https://github.com/zfogg/ascii-chat and GitHub.com as the trusted
    build system. Install the SignPath GitHub App for this repository as required by
    [origin verification](https://docs.signpath.io/trusted-build-systems/github).
