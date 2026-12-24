@@ -93,11 +93,24 @@ jobs:
           echo "${{ needs.retrieve.outputs.checksums }}  SHA256SUMS" | sha256sum -c -
           sha256sum -c SHA256SUMS
           test "$(find . -type f | wc -l)" -eq "$((1 + $(wc -l < SHA256SUMS)))"
-      - uses: actions/attest-build-provenance@v3
+      - name: Extract verified Windows subjects for provenance
+        run: |
+          version="${TAG#v}"
+          for arch in amd64 arm64; do
+            suffix="$version-Windows-$arch.zip"
+            unzip "release-assets/ascii-chat-$suffix" bin/ascii-chat.exe -d "subjects/$arch"
+            unzip "release-assets/libasciichat-$suffix" bin/asciichat.dll -d "subjects/$arch"
+          done
+          unzip "release-assets/ascii-chat-$version-Windows-amd64.zip" doc/completions/ascii-chat.ps1 -d subjects/amd64
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
+          create-storage-record: false
           subject-path: |
             release-assets/*-Windows-*
             release-assets/*.ps1
+            subjects/*/bin/*.exe
+            subjects/*/bin/*.dll
+            subjects/amd64/doc/completions/*.ps1
 
       - name: Read the OpenPGP signing key
         id: openpgp
