@@ -463,6 +463,9 @@ else()
         if(NOT USE_MUSL)
             find_package(PkgConfig REQUIRED)
             pkg_check_modules(LIBSYSTEMD REQUIRED libsystemd)
+            target_include_directories(ascii-chat-core PRIVATE ${LIBSYSTEMD_INCLUDE_DIRS})
+            target_link_libraries(ascii-chat-core PRIVATE ${LIBSYSTEMD_LIBRARIES})
+            target_compile_definitions(ascii-chat-core PRIVATE HAVE_LIBSYSTEMD=1)
             target_include_directories(ascii-chat-platform PRIVATE ${LIBSYSTEMD_INCLUDE_DIRS})
             target_link_libraries(ascii-chat-platform PRIVATE ${LIBSYSTEMD_LIBRARIES})
             target_compile_definitions(ascii-chat-platform PRIVATE HAVE_LIBSYSTEMD=1)
@@ -578,6 +581,18 @@ create_ascii_chat_module(ascii-chat-simd "${SIMD_SRCS}")
 # the same version as the linked libraries.
 
 create_ascii_chat_module(ascii-chat-video "${VIDEO_SRCS}")
+# The defer transformer parses video sources from the compilation database
+# before external FFmpeg headers are installed; keep this target's include
+# search path explicit instead of relying only on the project interface target.
+target_include_directories(ascii-chat-video BEFORE PRIVATE ${FFMPEG_INCLUDE_DIRS})
+if(USE_MUSL)
+    set(_musl_ffmpeg_include_dir "${CMAKE_BINARY_DIR}/_deps/installed/ffmpeg/include")
+    target_include_directories(ascii-chat-video BEFORE PRIVATE "${_musl_ffmpeg_include_dir}")
+    # Defer copies source properties to transformed sources; target-only include
+    # directories are not present when defer parses the original compilation DB.
+    set_source_files_properties(${VIDEO_SRCS} PROPERTIES
+        INCLUDE_DIRECTORIES "${_musl_ffmpeg_include_dir}")
+endif()
 include(${CMAKE_SOURCE_DIR}/cmake/deps/FaceDetection.cmake)
 ascii_chat_add_face_detector(ascii-chat-video)
 
@@ -807,6 +822,51 @@ endif()
 # Module 10: Network (depends on: util, platform, crypto, core)
 # -----------------------------------------------------------------------------
 create_ascii_chat_module(ascii-chat-network "${NETWORK_SRCS}")
+# Prefer the package target so manifest/vcpkg builds carry the correct
+# include and transitive-link settings on every platform.  Keep the direct
+# search as a fallback for distro/Homebrew installs that do not ship a CMake
+# package file.
+find_package(nghttp2 CONFIG QUIET)
+if(TARGET nghttp2::nghttp2)
+    set(ASCIICHAT_NGHTTP2_TARGET nghttp2::nghttp2)
+elseif(TARGET nghttp2::nghttp2_static)
+    set(ASCIICHAT_NGHTTP2_TARGET nghttp2::nghttp2_static)
+elseif(TARGET nghttp2_static)
+    # The vendored gotel build exposes the static target without a namespace.
+    # Prefer it on cross builds so a host Homebrew dylib cannot leak into an
+    # iOS/tvOS simulator or device link.
+    set(ASCIICHAT_NGHTTP2_TARGET nghttp2_static)
+else()
+    find_path(ASCIICHAT_NGHTTP2_INCLUDE_DIR nghttp2/nghttp2.h NO_CMAKE_FIND_ROOT_PATH)
+    find_library(ASCIICHAT_NGHTTP2_LIBRARY NAMES nghttp2 nghttp2_static NO_CMAKE_FIND_ROOT_PATH)
+    if(UNIX AND (NOT ASCIICHAT_NGHTTP2_INCLUDE_DIR OR NOT ASCIICHAT_NGHTTP2_LIBRARY))
+        # vcpkg's toolchain can disable the default system prefixes even when
+        # the distro package is installed.  Retry the canonical Unix prefixes.
+        find_path(ASCIICHAT_NGHTTP2_SYSTEM_INCLUDE_DIR nghttp2/nghttp2.h
+            PATHS /usr/include /usr/local/include
+            NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+        find_library(ASCIICHAT_NGHTTP2_SYSTEM_LIBRARY NAMES nghttp2 nghttp2_static
+            PATHS /usr/lib /usr/lib64 /usr/lib/x86_64-linux-gnu
+                /usr/lib/aarch64-linux-gnu /usr/lib/arm-linux-gnueabihf
+                /usr/local/lib
+            NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+        if(NOT ASCIICHAT_NGHTTP2_INCLUDE_DIR)
+            set(ASCIICHAT_NGHTTP2_INCLUDE_DIR ${ASCIICHAT_NGHTTP2_SYSTEM_INCLUDE_DIR})
+        endif()
+        if(NOT ASCIICHAT_NGHTTP2_LIBRARY)
+            set(ASCIICHAT_NGHTTP2_LIBRARY ${ASCIICHAT_NGHTTP2_SYSTEM_LIBRARY})
+        endif()
+    endif()
+    if(NOT ASCIICHAT_NGHTTP2_INCLUDE_DIR OR NOT ASCIICHAT_NGHTTP2_LIBRARY)
+        message(FATAL_ERROR "nghttp2 development files are required for the shared HTTP/2 server")
+    endif()
+    set(ASCIICHAT_NGHTTP2_TARGET ${ASCIICHAT_NGHTTP2_LIBRARY})
+    target_include_directories(ascii-chat-network PRIVATE ${ASCIICHAT_NGHTTP2_INCLUDE_DIR})
+endif()
+target_link_libraries(ascii-chat-network PRIVATE ${ASCIICHAT_NGHTTP2_TARGET})
+if(NOT EMSCRIPTEN AND ASCIICHAT_LIBUV_TARGET)
+    target_link_libraries(ascii-chat-network PRIVATE ${ASCIICHAT_LIBUV_TARGET})
+endif()
 if(NOT EMSCRIPTEN)
     target_link_libraries(ascii-chat-network PRIVATE asciichat-quic)
 endif()
@@ -1177,6 +1237,7 @@ add_library(ascii-chat-shared SHARED
     # which don't automatically bring in their module dependencies
     target_link_libraries(ascii-chat-shared PRIVATE
         asciichat-icu
+        ${ASCIICHAT_NGHTTP2_TARGET}
         ${LIBSODIUM_LIBRARIES}
         zstd::libzstd
         ${OPUS_LIBRARIES}
@@ -1435,18 +1496,6 @@ endif()
 # Apply sanitizers to shared library
 apply_sanitizers_to_target(ascii-chat-shared)
 
-# Add build timing for ascii-chat-shared library
-add_custom_command(TARGET ascii-chat-shared PRE_LINK
-    COMMAND ${CMAKE_COMMAND} -DACTION=start -DTARGET_NAME=ascii-chat-shared -DSOURCE_DIR=${CMAKE_SOURCE_DIR} -P ${CMAKE_SOURCE_DIR}/cmake/utils/Timer.cmake
-    COMMENT "Starting ascii-chat-shared timer"
-    VERBATIM
-)
-add_custom_command(TARGET ascii-chat-shared POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -DACTION=end -DTARGET_NAME=ascii-chat-shared -DSOURCE_DIR=${CMAKE_SOURCE_DIR} -P ${CMAKE_SOURCE_DIR}/cmake/utils/Timer.cmake
-    COMMENT "Finishing ascii-chat-shared timer"
-    VERBATIM
-)
-
 # =============================================================================
 # macOS dSYM Generation for Shared Library (Debug/Dev builds only)
 # =============================================================================
@@ -1651,6 +1700,7 @@ add_dependencies(ascii-chat-static-lib build-ascii-chat-static-lib)
 # (IMPORTED libraries can't have INTERFACE_LINK_LIBRARIES in older CMake)
 add_library(ascii-chat-static-lib-deps INTERFACE)
 target_link_libraries(ascii-chat-static-lib-deps INTERFACE ${UTF8PROC_LIBRARIES} asciichat-icu)
+target_link_libraries(ascii-chat-static-lib-deps INTERFACE ${ASCIICHAT_NGHTTP2_TARGET})
 if(NOT EMSCRIPTEN)
     target_link_libraries(ascii-chat-static-lib-deps INTERFACE asciichat-quic)
 endif()
@@ -1834,18 +1884,14 @@ if(ASCIICHAT_SYMBOL_NM_EXECUTABLE)
 
     # User-friendly 'static-lib' target - builds AND validates the static library
     add_custom_target(static-lib
-        COMMAND ${CMAKE_COMMAND} -DACTION=check -DTARGET_NAME=static-lib -DSOURCE_DIR=${CMAKE_SOURCE_DIR} -P ${CMAKE_SOURCE_DIR}/cmake/utils/Timer.cmake
-        COMMAND_ECHO NONE
-        DEPENDS ${STATIC_LIB_OUTPUT}.validated build-timer-start
+        DEPENDS ${STATIC_LIB_OUTPUT}.validated
         VERBATIM
     )
 else()
     message(STATUS "Symbol validation: ${BoldYellow}disabled${ColorReset} (llvm-nm not found)")
     # User-friendly 'static-lib' target - builds the static library (no validation)
     add_custom_target(static-lib
-        COMMAND ${CMAKE_COMMAND} -DACTION=check -DTARGET_NAME=static-lib -DSOURCE_DIR=${CMAKE_SOURCE_DIR} -P ${CMAKE_SOURCE_DIR}/cmake/utils/Timer.cmake
-        COMMAND_ECHO NONE
-        DEPENDS ${STATIC_LIB_OUTPUT} build-timer-start
+        DEPENDS ${STATIC_LIB_OUTPUT}
         VERBATIM
     )
 endif()
