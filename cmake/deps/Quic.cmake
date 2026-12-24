@@ -293,7 +293,8 @@ function(asciichat_configure_quic)
   endif()
   string(APPEND _ngtcp2_build "/${_ngtcp2_source_key}")
   set(_nghttp3_build
-      "${DEPENDENCY_CACHE_BUILD_DIR}/nghttp3/${_quic_generator_cache}/${_nghttp3_source_key}")
+      "${DEPENDENCY_CACHE_BUILD_DIR}/nghttp3/${_quic_generator_cache}/${_nghttp3_source_key}"
+  )
   set(ASCIICHAT_NGTCP2_BUILD_DIR "${_ngtcp2_build}" PARENT_SCOPE)
   set(ASCIICHAT_NGHTTP3_BUILD_DIR "${_nghttp3_build}" PARENT_SCOPE)
   # Multi-config generators place each library and import library beneath

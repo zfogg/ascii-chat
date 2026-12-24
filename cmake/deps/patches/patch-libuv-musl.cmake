@@ -16,16 +16,19 @@ endif()
 set(_file "${LIBUV_SOURCE_DIR}/src/unix/thread.c")
 file(READ "${_file}" _original)
 set(_patched "${_original}")
-string(FIND "${_original}"
+string(
+  FIND "${_original}"
   "#elif defined(__linux__) && !defined(__GLIBC__)\nint uv__thread_setname"
   _already_patched)
 if(_already_patched EQUAL -1)
-  string(REPLACE
+  string(
+    REPLACE
     "#else\nint uv__thread_setname(const char* name) {\n  char namebuf[UV_PTHREAD_MAX_NAMELEN_NP];"
     "#elif defined(__linux__) && !defined(__GLIBC__)\nint uv__thread_setname(const char* name) {\n  return UV_ENOSYS;\n}\n#else\nint uv__thread_setname(const char* name) {\n  char namebuf[UV_PTHREAD_MAX_NAMELEN_NP];"
     _patched "${_patched}")
 endif()
-string(REPLACE
+string(
+  REPLACE
   "#if (defined(__ANDROID_API__) && __ANDROID_API__ < 26) || \\\n    defined(_AIX) || \\\n    defined(__MVS__) || \\\n    defined(__PASE__)"
   "#if defined(__linux__) && !defined(__GLIBC__) || \\\n    (defined(__ANDROID_API__) && __ANDROID_API__ < 26) || \\\n    defined(_AIX) || \\\n    defined(__MVS__) || \\\n    defined(__PASE__)"
   _patched "${_patched}")

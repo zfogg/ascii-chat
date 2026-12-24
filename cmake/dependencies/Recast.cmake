@@ -68,13 +68,20 @@ if(NOT RECAST_NATIVE_BINARY
   string(SHA256 _recast_host_source_key "${_recast_host_source}")
   string(SUBSTRING "${_recast_host_source_key}" 0 12 _recast_host_source_key)
   set(_recast_host_build
-      "${_recast_host_cache}/recast/${_recast_host_generator}/llvm23-v3/${_recast_host_source_key}/build")
-  set(_recast_cmake_utils_source "${DEPENDENCY_CACHE_SRC_DIR}/cmake-utils/8b395af3979a")
+      "${_recast_host_cache}/recast/${_recast_host_generator}/llvm23-v3/${_recast_host_source_key}/build"
+  )
+  set(_recast_cmake_utils_source
+      "${DEPENDENCY_CACHE_SRC_DIR}/cmake-utils/8b395af3979a")
   dependency_cache_declare(
-    recast_cmake_utils SOURCE_DIR "${_recast_cmake_utils_source}"
-    BINARY_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/cmake-utils/recast"
-    GIT_REPOSITORY https://github.com/zfogg/cmake-utils.git
-    GIT_TAG 8b395af3979a49fa1ae86c68cf507d17515c115f)
+    recast_cmake_utils
+    SOURCE_DIR
+    "${_recast_cmake_utils_source}"
+    BINARY_DIR
+    "${DEPENDENCY_CACHE_BUILD_DIR}/cmake-utils/recast"
+    GIT_REPOSITORY
+    https://github.com/zfogg/cmake-utils.git
+    GIT_TAG
+    8b395af3979a49fa1ae86c68cf507d17515c115f)
   dependency_cache_populate(recast_cmake_utils)
   set(_recast_host_link_flags)
   if(UNIX AND NOT APPLE)
@@ -147,7 +154,8 @@ if(NOT RECAST_NATIVE_BINARY
     asciichat-recast-host
     SOURCE_DIR "${_recast_host_source}"
     BINARY_DIR "${_recast_host_build}"
-    PREFIX "${_recast_host_cache}/recast/${_recast_host_generator}/llvm23-v3/${_recast_host_source_key}/metadata"
+    PREFIX
+      "${_recast_host_cache}/recast/${_recast_host_generator}/llvm23-v3/${_recast_host_source_key}/metadata"
     CMAKE_ARGS
       -G
       Ninja

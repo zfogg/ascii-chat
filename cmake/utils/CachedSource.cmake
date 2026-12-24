@@ -25,9 +25,18 @@ function(asciichat_cached_source_copy output source name)
   list(SORT _files)
   set(_identity "cached-source-v1")
   foreach(_file IN LISTS _files)
-    if(_file MATCHES "(^|/)(\\.git|build|install|\\.deps-cache|\\.venv|\\.ruff_cache|\\.pytest_cache|__pycache__|node_modules)(/|$)"
-       OR _file MATCHES "(^|/)[^/]+\\.egg-info(/|$)"
-       OR _file MATCHES "\\.(o|obj|a|lib|dll|so|dylib|pyc)$")
+    if(
+      _file
+      MATCHES
+      "(^|/)(\\.git|build|install|\\.deps-cache|\\.venv|\\.ruff_cache|\\.pytest_cache|__pycache__|node_modules)(/|$)"
+      OR
+      _file
+      MATCHES
+      "(^|/)[^/]+\\.egg-info(/|$)"
+      OR
+      _file
+      MATCHES
+      "\\.(o|obj|a|lib|dll|so|dylib|pyc)$")
       continue()
     endif()
     file(SHA256 "${source}/${_file}" _hash)
@@ -69,13 +78,27 @@ function(asciichat_cached_source_copy output source name)
       PATTERN
       ".deps-cache"
       EXCLUDE
-      PATTERN ".venv" EXCLUDE
-      PATTERN ".ruff_cache" EXCLUDE
-      PATTERN ".pytest_cache" EXCLUDE
-      PATTERN "__pycache__" EXCLUDE
-      PATTERN "node_modules" EXCLUDE
-      PATTERN "*.egg-info" EXCLUDE
-      PATTERN "*.pyc" EXCLUDE
+      PATTERN
+      ".venv"
+      EXCLUDE
+      PATTERN
+      ".ruff_cache"
+      EXCLUDE
+      PATTERN
+      ".pytest_cache"
+      EXCLUDE
+      PATTERN
+      "__pycache__"
+      EXCLUDE
+      PATTERN
+      "node_modules"
+      EXCLUDE
+      PATTERN
+      "*.egg-info"
+      EXCLUDE
+      PATTERN
+      "*.pyc"
+      EXCLUDE
       PATTERN
       "*.o"
       EXCLUDE
@@ -140,13 +163,27 @@ function(asciichat_cached_source_copy output source name)
         PATTERN
         ".deps-cache"
         EXCLUDE
-        PATTERN ".venv" EXCLUDE
-        PATTERN ".ruff_cache" EXCLUDE
-        PATTERN ".pytest_cache" EXCLUDE
-        PATTERN "__pycache__" EXCLUDE
-        PATTERN "node_modules" EXCLUDE
-        PATTERN "*.egg-info" EXCLUDE
-        PATTERN "*.pyc" EXCLUDE
+        PATTERN
+        ".venv"
+        EXCLUDE
+        PATTERN
+        ".ruff_cache"
+        EXCLUDE
+        PATTERN
+        ".pytest_cache"
+        EXCLUDE
+        PATTERN
+        "__pycache__"
+        EXCLUDE
+        PATTERN
+        "node_modules"
+        EXCLUDE
+        PATTERN
+        "*.egg-info"
+        EXCLUDE
+        PATTERN
+        "*.pyc"
+        EXCLUDE
         PATTERN
         "*.o"
         EXCLUDE

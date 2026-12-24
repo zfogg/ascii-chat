@@ -62,7 +62,8 @@ function(configure_libuv)
     # BUILD_SHARED_LIBS.  Force the musl provider to expose uv_a even when
     # a prior native configure left LIBUV_BUILD_SHARED cached as ON.
     set(LIBUV_BUILD_SHARED OFF CACHE BOOL "" FORCE)
-    set(_libuv_patch "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/patch-libuv-musl.cmake")
+    set(_libuv_patch
+        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/patch-libuv-musl.cmake")
     dependency_cache_declare(
       libuv
       BINARY_DIR
@@ -74,14 +75,18 @@ function(configure_libuv)
       v1.51.0
       GIT_SHALLOW
       TRUE
-      PATCH_COMMAND "${CMAKE_COMMAND}" "-DLIBUV_SOURCE_DIR=<SOURCE_DIR>"
-      -P "${_libuv_patch}")
+      PATCH_COMMAND
+      "${CMAKE_COMMAND}"
+      "-DLIBUV_SOURCE_DIR=<SOURCE_DIR>"
+      -P
+      "${_libuv_patch}")
     dependency_cache_populate(libuv)
     if(FETCHCONTENT_SOURCE_DIR_LIBUV)
       set(LIBUV_SOURCE_DIR "${libuv_SOURCE_DIR}")
       include("${_libuv_patch}")
     endif()
-    include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+    include(
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
     set(LIBUV_MUSL_INCLUDE_DIR "${MUSL_INCLUDE_DIR}")
     set(LIBUV_KERNEL_HEADERS_DIR "${KERNEL_HEADERS_DIR}")
     set(LIBUV_CLANG_ISOLATE OFF)
@@ -90,10 +95,17 @@ function(configure_libuv)
       set(LIBUV_CLANG_ISOLATE ON)
     endif()
     asciichat_cached_child_library(
-      libuv "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/libuv" "${libuv_SOURCE_DIR}"
-      LIBUV_SOURCE_DIR uv_a uv_a uv _libuv_child_binary)
+      libuv
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/libuv"
+      "${libuv_SOURCE_DIR}"
+      LIBUV_SOURCE_DIR
+      uv_a
+      uv_a
+      uv
+      _libuv_child_binary)
     target_include_directories(uv_a INTERFACE "${libuv_SOURCE_DIR}/include")
-    foreach(_libuv_include IN ITEMS "${MUSL_INCLUDE_DIR}" "${KERNEL_HEADERS_DIR}")
+    foreach(_libuv_include IN ITEMS "${MUSL_INCLUDE_DIR}"
+            "${KERNEL_HEADERS_DIR}")
       if(_libuv_include)
         target_include_directories(uv_a SYSTEM INTERFACE "${_libuv_include}")
       endif()

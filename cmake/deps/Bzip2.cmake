@@ -19,18 +19,30 @@ if(PLATFORM_IOS OR USE_MUSL)
     asciichat_dependency_defaults()
     dependency_cache_declare(
       bzip2
-      URL https://www.sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz
-      URL_HASH SHA256=ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269
-      DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+      URL
+      https://www.sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz
+      URL_HASH
+      SHA256=ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269
+      DOWNLOAD_EXTRACT_TIMESTAMP
+      TRUE)
     fetchcontent_getproperties(bzip2)
     if(NOT bzip2_POPULATED)
       dependency_cache_populate(bzip2)
     endif()
-    include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+    include(
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
     asciichat_cached_child_library(
-      bzip2 "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/bzip2" "${bzip2_SOURCE_DIR}"
-      BZIP2_SOURCE_DIR bzip2 asciichat-bzip2-cached bz2 _bzip2_child_binary)
-    target_include_directories(asciichat-bzip2-cached INTERFACE "${bzip2_SOURCE_DIR}")
+      bzip2
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/bzip2"
+      "${bzip2_SOURCE_DIR}"
+      BZIP2_SOURCE_DIR
+      bzip2
+      asciichat-bzip2-cached
+      bz2
+      _bzip2_child_binary)
+    target_include_directories(
+      asciichat-bzip2-cached
+      INTERFACE "${bzip2_SOURCE_DIR}")
     get_target_property(_bzip2_archive asciichat-bzip2-cached IMPORTED_LOCATION)
     set(BZIP2_LIBRARY "${_bzip2_archive}" PARENT_SCOPE)
     set(BZIP2_LIBRARIES "${_bzip2_archive}" PARENT_SCOPE)

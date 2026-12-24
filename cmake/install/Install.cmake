@@ -565,16 +565,24 @@ endif()
 if(TARGET asciichat-sqlite3)
   if(TARGET asciichat-sqlite3-cached)
     if(NOT BUILD_SHARED_LIBS)
-      install(FILES "$<TARGET_FILE:asciichat-sqlite3-cached>"
-              DESTINATION lib COMPONENT Development)
+      install(
+        FILES "$<TARGET_FILE:asciichat-sqlite3-cached>"
+        DESTINATION lib
+        COMPONENT Development)
     elseif(WIN32)
-      install(FILES "$<TARGET_FILE:asciichat-sqlite3-cached>"
-              DESTINATION bin COMPONENT Runtime)
-      install(FILES "$<TARGET_LINKER_FILE:asciichat-sqlite3-cached>"
-              DESTINATION lib COMPONENT Development)
+      install(
+        FILES "$<TARGET_FILE:asciichat-sqlite3-cached>"
+        DESTINATION bin
+        COMPONENT Runtime)
+      install(
+        FILES "$<TARGET_LINKER_FILE:asciichat-sqlite3-cached>"
+        DESTINATION lib
+        COMPONENT Development)
     else()
-      install(FILES "$<TARGET_FILE:asciichat-sqlite3-cached>"
-              DESTINATION lib COMPONENT Runtime)
+      install(
+        FILES "$<TARGET_FILE:asciichat-sqlite3-cached>"
+        DESTINATION lib
+        COMPONENT Runtime)
     endif()
   else()
     install(
