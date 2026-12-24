@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: 5b830a0537c5d33f44c9fbe6298a098fd092b9a7
+          ref: 1a426a3fad4b52b04512a0eed98039ba0cd73059
           fetch-depth: 0
           persist-credentials: false
       - run: |
@@ -42,9 +42,11 @@ jobs:
               --build-arg VERSION="$VERSION" --build-arg ASCIICHAT_LIBRARY_VERSION="$LIB" \
               --build-arg ASCIICHAT_PROTOCOL_TAG="$PROTO" --build-arg SOURCE_COMMIT="$(git rev-parse HEAD)" \
               -f docker/ci-release.dockerfile .; then
-              docker run --rm --entrypoint sh "check:$pass" -ec '
+              docker run --rm -v "$PWD/cmake/assets/fonts:/fonts:ro" --entrypoint sh "check:$pass" -ec '
                 ascii-chat --version
                 ascii-chat mirror --test-pattern --snapshot --snapshot-delay 0 --width 40 --height 20 --render-font default --render-file /tmp/font.png
+                ascii-chat mirror --test-pattern --snapshot --snapshot-delay 0 --width 40 --height 20 --render-font /fonts/DejaVuSansMono.ttf --render-file /tmp/dejavu.png
+                test "$(od -An -tx1 -N8 /tmp/dejavu.png | tr -d " ")" = 89504e470d0a1a0a
                 test "$(od -An -tx1 -N8 /tmp/font.png | tr -d " ")" = 89504e470d0a1a0a
               ' || status=1
             else
