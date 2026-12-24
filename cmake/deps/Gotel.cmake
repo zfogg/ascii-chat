@@ -18,7 +18,7 @@ endif()
 asciichat_cached_source_copy(
   _asciichat_gotel_source "${_asciichat_gotel_repo}/deps/ascii-chat-deps/gotel"
   gotel)
-set(_asciichat_sequel_revision 3f08afb271af2ff10fbf7caf27cb0bd739d2421c)
+set(_asciichat_sequel_revision 0a45141f713f9df9cca57c3811bf236ad3f1b2ba)
 string(SUBSTRING "${_asciichat_sequel_revision}" 0 12
        _asciichat_sequel_revision_short)
 
