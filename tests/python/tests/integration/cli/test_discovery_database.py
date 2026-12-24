@@ -94,6 +94,89 @@ def test_database_password_sources_conflict(binary, tmp_path, test_environment, 
     assert not (tmp_path / "service.db.migration").exists()
 
 
+@pytest.mark.parametrize("other", ["cli", "file"])
+def test_direct_environment_password_conflicts(
+    binary, tmp_path, test_environment, other
+):
+    secret = tmp_path / "password"
+    secret.write_text(KEY)
+    if os.name != "nt":
+        secret.chmod(0o600)
+    option = (
+        ["--database-password", KEY]
+        if other == "cli"
+        else ["--database-password-file", str(secret)]
+    )
+    code, output = command(
+        binary,
+        tmp_path,
+        test_environment,
+        "discovery-service",
+        "--database",
+        str(tmp_path / "new.db"),
+        *option,
+        env={"ASCII_CHAT_DATABASE_PASSWORD": SECRET_CANARY},
+    )
+    assert code
+    assert b"one discovery database password source" in output
+    assert SECRET_CANARY.encode() not in output
+    assert not (tmp_path / "new.db").exists()
+
+
+def test_direct_environment_password_migrates(binary, tmp_path, test_environment):
+    source = tmp_path / "service.db"
+    shutil.copyfile(FIXTURES / "legacy-plaintext.db", source)
+    code, output = command(
+        binary,
+        tmp_path,
+        test_environment,
+        "discovery-service",
+        "--database",
+        str(source),
+        "--database-migrate",
+        env={"ASCII_CHAT_DATABASE_PASSWORD": KEY},
+    )
+    assert code == 0, output
+    assert KEY.encode() not in output
+    assert not source.read_bytes().startswith(b"SQLite format 3\0")
+
+
+@pytest.mark.skipif(os.name == "nt", reason="requires a Unix pseudo-terminal")
+def test_cli_password_warns_in_terminal(binary, tmp_path, test_environment):
+    import pty
+
+    source = tmp_path / "service.db"
+    shutil.copyfile(FIXTURES / "legacy-plaintext.db", source)
+    master, slave = pty.openpty()
+    try:
+        result = subprocess.run(
+            [
+                str(binary),
+                "--log-level",
+                "dev",
+                "discovery-service",
+                "--database",
+                str(source),
+                "--database-migrate",
+                "--database-password",
+                KEY,
+            ],
+            cwd=tmp_path,
+            env=test_environment,
+            stdin=slave,
+            capture_output=True,
+            timeout=25,
+        )
+    finally:
+        os.close(master)
+        os.close(slave)
+    output = result.stdout + result.stderr
+    assert result.returncode == 0, output
+    assert b"shell history" in output
+    assert b"ASCII_CHAT_DATABASE_PASSWORD" in output
+    assert KEY.encode() not in output
+
+
 @pytest.mark.parametrize("relative_path", ["config.toml", "nested/config.toml"])
 def test_generated_configuration_omits_database_secrets(
     binary, tmp_path, test_environment, relative_path

@@ -69,12 +69,22 @@ typedef struct {
 static asciichat_error_t load_database_password(const options_t *opts,
                                                 database_password_t *password) {
   const char *file_path = opts->discovery_database_password_file;
-  if (opts->discovery_database_password_cli && *file_path)
+  const bool env_password = options_database_environment_password_present();
+  if ((opts->discovery_database_password_cli && (*file_path || env_password)) ||
+      (*file_path && env_password))
     return SET_ERRNO(ERROR_CONFIG,
                      "Use one discovery database password source");
 
   if (opts->discovery_database_password_cli) {
+    if (platform_isatty(STDIN_FILENO))
+      log_warn("--database-password can expose the password in shell history "
+               "and process listings. Use ASCII_CHAT_DATABASE_PASSWORD or "
+               "--database-password-file instead, and delete this command "
+               "from your shell history file.");
     password->size = options_database_password_take(password->bytes);
+  } else if (env_password) {
+    password->size =
+        options_database_environment_password_take(password->bytes);
   } else if (*file_path) {
     FILE *file = platform_fopen_private_read(file_path);
     if (!file)
@@ -100,7 +110,8 @@ static asciichat_error_t load_database_password(const options_t *opts,
   } else {
     return SET_ERRNO(ERROR_CONFIG,
                      "A persistent discovery database needs "
-                     "--database-password-file or --database-password");
+                     "--database-password-file, ASCII_CHAT_DATABASE_PASSWORD, "
+                     "or --database-password");
   }
 
   if (strcmp(opts->discovery_database_path, ":memory:") == 0)

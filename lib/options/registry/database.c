@@ -19,6 +19,7 @@
 #include <options/registry/common.h>
 
 #include <ascii-chat/util/password.h>
+#include <libplatform/system.h>
 #include <sodium.h>
 
 #define PASSWORD_OPTION "database-password"
@@ -32,14 +33,31 @@ bool options_database_cli_only(const char *name) {
 
 static char cli_password[PASSWORD_POLICY_MAX_BYTES + 1];
 static size_t cli_password_size;
+static char env_password[PASSWORD_POLICY_MAX_BYTES + 1];
+static size_t env_password_size;
+static bool env_password_present;
 
 void options_database_password_forget(void) {
   sodium_memzero(cli_password, sizeof(cli_password));
   cli_password_size = 0;
+  sodium_memzero(env_password, sizeof(env_password));
+  env_password_size = 0;
+  env_password_present = false;
 }
 
 bool options_database_password_scrub(int argc, char **argv) {
   bool valid = true, found = false;
+  const char *environment = platform_getenv("ASCII_CHAT_DATABASE_PASSWORD");
+  if (environment) {
+    env_password_present = true;
+    env_password_size = strlen(environment);
+    if (env_password_size == 0 || env_password_size > PASSWORD_POLICY_MAX_BYTES)
+      valid = false;
+    else
+      memcpy(env_password, environment, env_password_size);
+    if (platform_unsetenv("ASCII_CHAT_DATABASE_PASSWORD") != 0)
+      valid = false;
+  }
   for (int i = 1; i < argc; ++i) {
     char *arg = argv[i];
 
@@ -79,6 +97,17 @@ bool options_database_password_scrub(int argc, char **argv) {
 size_t options_database_password_take(char *out) {
   const size_t size = cli_password_size;
   memcpy(out, cli_password, size);
+  options_database_password_forget();
+  return size;
+}
+
+bool options_database_environment_password_present(void) {
+  return env_password_present;
+}
+
+size_t options_database_environment_password_take(char *out) {
+  const size_t size = env_password_size;
+  memcpy(out, env_password, size);
   options_database_password_forget();
   return size;
 }

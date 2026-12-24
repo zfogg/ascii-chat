@@ -520,9 +520,12 @@
  * On Unix use mode 0400 or 0600. On Windows restrict access through file ACLs.
  * The file holds one UTF-8 password, optionally followed by LF or CRLF. The
  * shipped systemd unit loads `/etc/ascii-chat/acds-db-password` with
- * `LoadCredential=`. Literal `--database-password PASSWORD` values may appear
- * in process listings or shell history. `--database :memory:` selects
- * ephemeral storage. The password and password-file options are mutually exclusive.
+ * `LoadCredential=`. Alternatively, set `ASCII_CHAT_DATABASE_PASSWORD` to the
+ * password. Environment variables may be exposed to processes or diagnostics;
+ * a protected file is preferred. Literal `--database-password PASSWORD` values
+ * may appear in process listings or shell history. Interactive use warns to
+ * remove the command from shell history. `--database :memory:` selects
+ * ephemeral storage. Supply only one password source.
  *
  * Use 12–256 Unicode code points and at least three of uppercase letters,
  * lowercase letters, decimal digits, and punctuation or symbols. A password
