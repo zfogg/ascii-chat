@@ -154,8 +154,16 @@ TEST_CASE_METHOD(
   REQUIRE((gpg_get_public_key("0000000000000000", again, NULL)) != (0));
 }
 
-TEST_CASE("gpg_live/invalid_arguments_are_rejected_before_running_gpg",
-          "[gpg_live] [unit]") {
+namespace {
+struct RestoredFixture_crypto_gpg_live_test_cpp {
+  RestoredFixture_crypto_gpg_live_test_cpp() { setup(); }
+  ~RestoredFixture_crypto_gpg_live_test_cpp() { teardown(); }
+};
+} // namespace
+
+TEST_CASE_METHOD(RestoredFixture_crypto_gpg_live_test_cpp,
+                 "gpg_live/invalid_arguments_are_rejected_before_running_gpg",
+                 "[gpg_live] [unit]") {
   uint8_t message[] = "message", signature[512] = {0};
   size_t length = 999;
   REQUIRE((gpg_sign_with_key(NULL, message, sizeof(message), signature,
@@ -249,10 +257,12 @@ static void wire_cleanup(void) {
   wire_client = wire_peer = INVALID_SOCKET_VALUE;
   log_destroy();
 }
-TEST_CASE("gpg_agent_wire/"
-          "binary_nulls_and_percent_escapes_preserve_signature_bytes_and_bad_"
-          "frames_are_rejected",
-          "[gpg_agent_wire] [unit]") {
+TEST_CASE_METHOD(
+    RestoredFixture_crypto_gpg_live_test_cpp,
+    "gpg_agent_wire/"
+    "binary_nulls_and_percent_escapes_preserve_signature_bytes_and_bad_"
+    "frames_are_rejected",
+    "[gpg_agent_wire] [unit]") {
   for (unsigned malformed = 0; malformed < 4; ++malformed) {
     socket_t listener =
         socket_create("gpg-wire-listen", AF_INET, SOCK_STREAM, 0);

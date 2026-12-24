@@ -82,9 +82,18 @@ static void await_color(uint64_t previous_epoch, rgb_pixel_t color) {
   }
   FAIL("Media replacement never committed a frame");
 }
-TEST_CASE("session_capture_playlists/"
-          "replacement_commits_a_new_source_once_and_rejects_concurrent_loads",
-          "[session_capture_playlists] [unit]") {
+namespace {
+struct RestoredFixture_session_test_capture_playlists_cpp {
+  RestoredFixture_session_test_capture_playlists_cpp() { setup(); }
+  ~RestoredFixture_session_test_capture_playlists_cpp() { teardown(); }
+};
+} // namespace
+
+TEST_CASE_METHOD(
+    RestoredFixture_session_test_capture_playlists_cpp,
+    "session_capture_playlists/"
+    "replacement_commits_a_new_source_once_and_rejects_concurrent_loads",
+    "[session_capture_playlists] [unit]") {
   uint64_t epoch = session_capture_source_epoch(capture);
   REQUIRE((session_capture_open_media(capture, blue)) == (ASCIICHAT_OK));
   REQUIRE((session_capture_source_epoch(capture)) == (epoch));
@@ -95,10 +104,12 @@ TEST_CASE("session_capture_playlists/"
   REQUIRE(!(session_capture_cancel_open(capture)));
   REQUIRE(session_capture_media_active(capture));
 }
-TEST_CASE("session_capture_playlists/"
-          "cancellation_retains_the_old_source_even_if_the_worker_has_already_"
-          "opened_the_file",
-          "[session_capture_playlists] [unit]") {
+TEST_CASE_METHOD(
+    RestoredFixture_session_test_capture_playlists_cpp,
+    "session_capture_playlists/"
+    "cancellation_retains_the_old_source_even_if_the_worker_has_already_"
+    "opened_the_file",
+    "[session_capture_playlists] [unit]") {
   media_source_t *original =
       static_cast<media_source_t *>(session_capture_get_media_source(capture));
   uint64_t epoch = session_capture_source_epoch(capture);
@@ -118,9 +129,11 @@ TEST_CASE("session_capture_playlists/"
   REQUIRE((session_capture_open_media(capture, blue)) == (ASCIICHAT_OK));
   await_color(epoch, (rgb_pixel_t){0, 0, 255});
 }
-TEST_CASE("session_capture_playlists/"
-          "quoted_playlist_supports_forward_and_backward_manual_selection",
-          "[session_capture_playlists] [unit]") {
+TEST_CASE_METHOD(
+    RestoredFixture_session_test_capture_playlists_cpp,
+    "session_capture_playlists/"
+    "quoted_playlist_supports_forward_and_backward_manual_selection",
+    "[session_capture_playlists] [unit]") {
   char playlist[2 * PLATFORM_MAX_PATH_LENGTH + 8];
   safe_snprintf(playlist, sizeof(playlist), "\"%s\" \"%s\"", red, blue);
   uint64_t epoch = session_capture_source_epoch(capture);
@@ -134,9 +147,11 @@ TEST_CASE("session_capture_playlists/"
   await_color(epoch, (rgb_pixel_t){255, 0, 0});
   REQUIRE(!(session_capture_at_end(capture)));
 }
-TEST_CASE("session_capture_playlists/"
-          "invalid_playlist_and_missing_media_leave_the_current_source_usable",
-          "[session_capture_playlists] [unit]") {
+TEST_CASE_METHOD(
+    RestoredFixture_session_test_capture_playlists_cpp,
+    "session_capture_playlists/"
+    "invalid_playlist_and_missing_media_leave_the_current_source_usable",
+    "[session_capture_playlists] [unit]") {
   uint64_t epoch = session_capture_source_epoch(capture);
   media_source_t *original =
       static_cast<media_source_t *>(session_capture_get_media_source(capture));

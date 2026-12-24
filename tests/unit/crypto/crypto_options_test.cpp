@@ -1,3 +1,4 @@
+#include "../../cli_action_test.hpp"
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators_all.hpp>
 #include <iterator>
@@ -507,24 +508,12 @@ TEST_CASE("crypto_options/relative_file_paths", "[crypto_options] [unit]") {
 
 // Test that --help returns success (previously called exit(0))
 TEST_CASE("crypto_options/help_display", "[crypto_options] [unit]") {
-  const char *argv[] = {"program", "--help"};
-
-  // options_init now returns a value instead of calling exit()
-  asciichat_error_t result = options_init(2, (char **)argv);
-
-  // Help display should return success (sets help flag in options)
-  REQUIRE((result) == (ASCIICHAT_OK));
+  require_cli_action({"--help"}, "USAGE");
 }
 
 // Test that --version returns success (previously called exit(0))
 TEST_CASE("crypto_options/version_display", "[crypto_options] [unit]") {
-  const char *argv[] = {"program", "--version"};
-
-  // options_init now returns a value instead of calling exit()
-  asciichat_error_t result = options_init(2, (char **)argv);
-
-  // Version display should return success (sets version flag in options)
-  REQUIRE((result) == (ASCIICHAT_OK));
+  require_cli_action({"--version"}, "ascii-chat");
 }
 
 // =============================================================================

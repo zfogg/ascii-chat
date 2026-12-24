@@ -44,7 +44,15 @@ static void teardown(void) {
   log_destroy();
 }
 #ifndef NDEBUG
-TEST_CASE(
+namespace {
+struct RestoredFixture_util_path_contract_test_cpp {
+  RestoredFixture_util_path_contract_test_cpp() { setup(); }
+  ~RestoredFixture_util_path_contract_test_cpp() { teardown(); }
+};
+} // namespace
+
+TEST_CASE_METHOD(
+    RestoredFixture_util_path_contract_test_cpp,
     "path_contract/"
     "debug_default_log_directory_is_allowed_from_another_working_directory",
     "[path_contract] [unit]") {
@@ -64,10 +72,12 @@ TEST_CASE(
 }
 #endif
 
-TEST_CASE("path_contract/"
-          "xdg_paths_override_home_and_empty_environment_falls_back_without_"
-          "allocating_garbage",
-          "[path_contract] [unit]") {
+TEST_CASE_METHOD(
+    RestoredFixture_util_path_contract_test_cpp,
+    "path_contract/"
+    "xdg_paths_override_home_and_empty_environment_falls_back_without_"
+    "allocating_garbage",
+    "[path_contract] [unit]") {
   char expected[PLATFORM_MAX_PATH_LENGTH];
   safe_snprintf(expected, sizeof(expected), "%s/ascii-chat/", directory);
   char *config = get_config_dir(), *data = get_data_dir();
@@ -102,10 +112,12 @@ TEST_CASE("path_contract/"
   SAFE_FREE(expanded);
 }
 
-TEST_CASE("path_contract/"
-          "role_specific_rejections_clear_output_for_invalid_protected_and_"
-          "outside_paths",
-          "[path_contract] [unit]") {
+TEST_CASE_METHOD(
+    RestoredFixture_util_path_contract_test_cpp,
+    "path_contract/"
+    "role_specific_rejections_clear_output_for_invalid_protected_and_"
+    "outside_paths",
+    "[path_contract] [unit]") {
   const path_role_t roles[] = {PATH_ROLE_CONFIG_FILE, PATH_ROLE_LOG_FILE,
                                PATH_ROLE_KEY_PRIVATE, PATH_ROLE_KEY_PUBLIC,
                                PATH_ROLE_CLIENT_KEYS};
@@ -132,7 +144,8 @@ TEST_CASE("path_contract/"
   }
 }
 
-TEST_CASE(
+TEST_CASE_METHOD(
+    RestoredFixture_util_path_contract_test_cpp,
     "path_contract/"
     "existing_colored_application_log_is_accepted_without_changing_its_bytes",
     "[path_contract] [unit]") {
@@ -159,10 +172,12 @@ TEST_CASE(
   REQUIRE(std::memcmp((readback), (contents), (sizeof(contents))) == 0);
 }
 
-TEST_CASE("path_contract/"
-          "log_directory_uses_the_platform_temp_directory_in_release_and_"
-          "source_root_in_debug",
-          "[path_contract] [unit]") {
+TEST_CASE_METHOD(
+    RestoredFixture_util_path_contract_test_cpp,
+    "path_contract/"
+    "log_directory_uses_the_platform_temp_directory_in_release_and_"
+    "source_root_in_debug",
+    "[path_contract] [unit]") {
   char *logs = get_log_dir();
   REQUIRE((logs) != nullptr);
 #ifdef NDEBUG
@@ -176,7 +191,8 @@ TEST_CASE("path_contract/"
 #endif
   SAFE_FREE(logs);
 }
-TEST_CASE(
+TEST_CASE_METHOD(
+    RestoredFixture_util_path_contract_test_cpp,
     "path_contract/"
     "root_containment_and_component_boundaries_do_not_confuse_sibling_paths",
     "[path_contract] [unit]") {

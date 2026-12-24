@@ -24,6 +24,7 @@
 atomic_t g_should_exit;
 client_manager_t g_client_manager;
 h265_server_context_t *volatile g_h265_server;
+mixer_t *volatile g_audio_mixer = nullptr;
 
 static client_info_t *client;
 static uint8_t last_packet[4096];

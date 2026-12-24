@@ -102,9 +102,18 @@ static void make_key(private_key_t *secret, public_key_t *public_key,
   sodium_memzero(seed, sizeof(seed));
 }
 
-TEST_CASE("ssh_agent_live/"
-          "empty_agent_then_add_list_and_sign_with_independent_verification",
-          "[ssh_agent_live] [unit]") {
+namespace {
+struct RestoredFixture_crypto_ssh_agent_live_test_cpp {
+  RestoredFixture_crypto_ssh_agent_live_test_cpp() { setup(); }
+  ~RestoredFixture_crypto_ssh_agent_live_test_cpp() { teardown(); }
+};
+} // namespace
+
+TEST_CASE_METHOD(
+    RestoredFixture_crypto_ssh_agent_live_test_cpp,
+    "ssh_agent_live/"
+    "empty_agent_then_add_list_and_sign_with_independent_verification",
+    "[ssh_agent_live] [unit]") {
   private_key_t secret;
   public_key_t public_key;
   make_key(&secret, &public_key, 7);
@@ -128,7 +137,8 @@ TEST_CASE("ssh_agent_live/"
   sodium_memzero(&secret, sizeof(secret));
 }
 
-TEST_CASE(
+TEST_CASE_METHOD(
+    RestoredFixture_crypto_ssh_agent_live_test_cpp,
     "ssh_agent_live/"
     "signing_selects_the_requested_key_and_supports_agent_backed_private_keys",
     "[ssh_agent_live] [unit]") {
@@ -158,8 +168,10 @@ TEST_CASE(
   sodium_memzero(&second, sizeof(second));
 }
 
-TEST_CASE("ssh_agent_live/missing_key_refusal_does_not_publish_a_signature",
-          "[ssh_agent_live] [unit]") {
+TEST_CASE_METHOD(
+    RestoredFixture_crypto_ssh_agent_live_test_cpp,
+    "ssh_agent_live/missing_key_refusal_does_not_publish_a_signature",
+    "[ssh_agent_live] [unit]") {
   private_key_t secret;
   public_key_t public_key;
   make_key(&secret, &public_key, 30);
@@ -180,7 +192,8 @@ TEST_CASE("ssh_agent_live/missing_key_refusal_does_not_publish_a_signature",
   sodium_memzero(&secret, sizeof(secret));
 }
 
-TEST_CASE(
+TEST_CASE_METHOD(
+    RestoredFixture_crypto_ssh_agent_live_test_cpp,
     "ssh_agent_live/"
     "openssh_generated_plain_and_encrypted_keys_sign_the_matching_public_key",
     "[ssh_agent_live] [unit]") {
@@ -283,9 +296,11 @@ static size_t read_blob(const char *path, uint8_t *blob, size_t capacity) {
   return length;
 }
 
-TEST_CASE("ssh_agent_live/"
-          "encrypted_openssh_truncations_are_rejected_before_decryption_reads",
-          "[ssh_agent_live] [unit]") {
+TEST_CASE_METHOD(
+    RestoredFixture_crypto_ssh_agent_live_test_cpp,
+    "ssh_agent_live/"
+    "encrypted_openssh_truncations_are_rejected_before_decryption_reads",
+    "[ssh_agent_live] [unit]") {
   char path[PLATFORM_MAX_PATH_LENGTH], malformed[PLATFORM_MAX_PATH_LENGTH];
   safe_snprintf(path, sizeof(path), "%s/encrypted-source", directory);
   safe_snprintf(malformed, sizeof(malformed), "%s/encrypted-malformed",
@@ -311,8 +326,10 @@ TEST_CASE("ssh_agent_live/"
   sodium_memzero(blob, sizeof(blob));
 }
 
-TEST_CASE("ssh_agent_live/truncated_and_oversized_openssh_fields_are_rejected",
-          "[ssh_agent_live] [unit]") {
+TEST_CASE_METHOD(
+    RestoredFixture_crypto_ssh_agent_live_test_cpp,
+    "ssh_agent_live/truncated_and_oversized_openssh_fields_are_rejected",
+    "[ssh_agent_live] [unit]") {
   char path[PLATFORM_MAX_PATH_LENGTH], malformed[PLATFORM_MAX_PATH_LENGTH];
   safe_snprintf(path, sizeof(path), "%s/source", directory);
   safe_snprintf(malformed, sizeof(malformed), "%s/malformed", directory);
@@ -391,8 +408,10 @@ TEST_CASE("ssh_agent_live/truncated_and_oversized_openssh_fields_are_rejected",
   sodium_memzero(text, sizeof(text));
 }
 
-TEST_CASE("ssh_key_bounds/fields_must_fit_within_their_declared_sections",
-          "[ssh_key_bounds] [unit]") {
+TEST_CASE_METHOD(
+    RestoredFixture_crypto_ssh_agent_live_test_cpp,
+    "ssh_key_bounds/fields_must_fit_within_their_declared_sections",
+    "[ssh_key_bounds] [unit]") {
   REQUIRE(sodium_init() >= 0);
   char path[PLATFORM_MAX_PATH_LENGTH];
   int fd;

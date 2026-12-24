@@ -660,7 +660,8 @@ asciichat_error_t media_source_start_video(media_source_t *source) {
   if (!source)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing media source");
   if ((!source->audio_only && source->type != MEDIA_SOURCE_WEBCAM) ||
-      source->webcam_ctx || GET_OPTION(test_pattern))
+      source->webcam_ctx || GET_OPTION(test_pattern) || GET_OPTION(waveform) ||
+      GET_OPTION(fft))
     return ASCIICHAT_OK;
   if (source->type != MEDIA_SOURCE_WEBCAM)
     source->webcam_index = (unsigned short)GET_OPTION(webcam_index);
@@ -674,9 +675,9 @@ asciichat_error_t media_source_start_video(media_source_t *source) {
 }
 
 bool media_source_uses_webcam(media_source_t *source) {
-  return source &&
-         ((source->type == MEDIA_SOURCE_WEBCAM && !GET_OPTION(test_pattern)) ||
-          (source->audio_only && !GET_OPTION(test_pattern)));
+  return source && !GET_OPTION(test_pattern) && !GET_OPTION(waveform) &&
+         !GET_OPTION(fft) &&
+         (source->type == MEDIA_SOURCE_WEBCAM || source->audio_only);
 }
 
 image_t *media_source_read_video(media_source_t *source) {

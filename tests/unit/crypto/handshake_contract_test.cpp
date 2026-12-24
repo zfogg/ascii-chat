@@ -23,7 +23,15 @@ static void teardown(void) {
   CLEAR_ERRNO_ALL();
   log_destroy();
 }
-TEST_CASE(
+namespace {
+struct RestoredFixture_crypto_handshake_contract_test_cpp {
+  RestoredFixture_crypto_handshake_contract_test_cpp() { setup(); }
+  ~RestoredFixture_crypto_handshake_contract_test_cpp() { teardown(); }
+};
+} // namespace
+
+TEST_CASE_METHOD(
+    RestoredFixture_crypto_handshake_contract_test_cpp,
     "handshake_contract/"
     "packet_lengths_enforce_negotiated_boundaries_and_reject_unknown_types",
     "[handshake_contract] [unit]") {
@@ -73,7 +81,8 @@ TEST_CASE(
           (ERROR_INVALID_PARAM));
 }
 
-TEST_CASE(
+TEST_CASE_METHOD(
+    RestoredFixture_crypto_handshake_contract_test_cpp,
     "handshake_contract/"
     "negotiated_sizes_use_host_order_for_server_and_network_order_for_client",
     "[handshake_contract] [unit]") {
@@ -109,8 +118,10 @@ TEST_CASE(
           (ERROR_INVALID_PARAM));
 }
 
-TEST_CASE("handshake_contract/exposes_crypto_only_after_handshake_completion",
-          "[handshake_contract] [unit]") {
+TEST_CASE_METHOD(
+    RestoredFixture_crypto_handshake_contract_test_cpp,
+    "handshake_contract/exposes_crypto_only_after_handshake_completion",
+    "[handshake_contract] [unit]") {
   REQUIRE(crypto_handshake_is_ready(&first));
   REQUIRE((crypto_handshake_get_context(&first)) == (&first.crypto_ctx));
   REQUIRE((crypto_handshake_get_context(NULL)) == nullptr);

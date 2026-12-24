@@ -334,8 +334,17 @@ TEST_CASE_METHOD(
                                     NULL)) == (ERROR_INVALID_PARAM));
 }
 
-TEST_CASE("opus_packet_sizes/rejects_lengths_that_cannot_fit_on_the_wire",
-          "[opus_packet_sizes] [unit]") {
+namespace {
+struct RestoredFixture_network_secure_socket_contract_test_cpp {
+  RestoredFixture_network_secure_socket_contract_test_cpp() { setup(); }
+  ~RestoredFixture_network_secure_socket_contract_test_cpp() { teardown(); }
+};
+} // namespace
+
+TEST_CASE_METHOD(
+    RestoredFixture_network_secure_socket_contract_test_cpp,
+    "opus_packet_sizes/rejects_lengths_that_cannot_fit_on_the_wire",
+    "[opus_packet_sizes] [unit]") {
   const uint8_t sample = 1;
   const uint16_t frame_size = 1;
   acip_transport_t transport = {};

@@ -19,9 +19,18 @@ static void teardown(void) {
   CLEAR_ERRNO_ALL();
   log_destroy();
 }
-TEST_CASE("crypto_records/"
-          "rejects_raw_secretbox_packets_without_accepting_an_alternate_format",
-          "[crypto_records] [unit]") {
+namespace {
+struct RestoredFixture_crypto_record_test_cpp {
+  RestoredFixture_crypto_record_test_cpp() { setup(); }
+  ~RestoredFixture_crypto_record_test_cpp() { teardown(); }
+};
+} // namespace
+
+TEST_CASE_METHOD(
+    RestoredFixture_crypto_record_test_cpp,
+    "crypto_records/"
+    "rejects_raw_secretbox_packets_without_accepting_an_alternate_format",
+    "[crypto_records] [unit]") {
   crypto_context_t sender, receiver;
   REQUIRE((crypto_init(&sender) == CRYPTO_OK &&
            crypto_init(&receiver) == CRYPTO_OK));
@@ -79,7 +88,8 @@ static uint8_t *make_packet(packet_type_t type, size_t payload_length,
   return packet;
 }
 
-TEST_CASE(
+TEST_CASE_METHOD(
+    RestoredFixture_crypto_record_test_cpp,
     "crypto_records/v3_transmits_and_authenticates_the_full_visible_header",
     "[crypto_records] [unit]") {
   crypto_context_t sender, receiver;
@@ -144,7 +154,8 @@ TEST_CASE(
   crypto_destroy(&receiver);
 }
 
-TEST_CASE(
+TEST_CASE_METHOD(
+    RestoredFixture_crypto_record_test_cpp,
     "crypto_records/authenticates_channels_and_delivery_and_rejects_replays",
     "[crypto_records] [unit]") {
   crypto_context_t client_crypto, server_crypto;
@@ -354,8 +365,10 @@ static void rekey_deliver(rekey_peer_t *from, rekey_peer_t *to, uint64_t now) {
   buffer_release(plain);
 }
 
-TEST_CASE("crypto_records/rotates_twice_and_bounds_control_and_key_retirement",
-          "[crypto_records] [unit]") {
+TEST_CASE_METHOD(
+    RestoredFixture_crypto_record_test_cpp,
+    "crypto_records/rotates_twice_and_bounds_control_and_key_retirement",
+    "[crypto_records] [unit]") {
   crypto_context_t client_crypto, server_crypto;
   REQUIRE((crypto_init(&client_crypto) == CRYPTO_OK &&
            crypto_init(&server_crypto) == CRYPTO_OK));
@@ -487,9 +500,11 @@ TEST_CASE("crypto_records/rotates_twice_and_bounds_control_and_key_retirement",
   crypto_destroy(&client_crypto);
 }
 
-TEST_CASE("crypto_records/"
-          "accepts_inflight_epochs_until_authenticated_channel_retirement",
-          "[crypto_records] [unit]") {
+TEST_CASE_METHOD(
+    RestoredFixture_crypto_record_test_cpp,
+    "crypto_records/"
+    "accepts_inflight_epochs_until_authenticated_channel_retirement",
+    "[crypto_records] [unit]") {
   crypto_context_t client_crypto, server_crypto;
   REQUIRE((crypto_init(&client_crypto) == CRYPTO_OK &&
            crypto_init(&server_crypto) == CRYPTO_OK));

@@ -706,7 +706,9 @@ if(BUILD_TESTS)
   target_compile_options(unit_tests PRIVATE -Wno-c++11-narrowing)
   target_compile_definitions(
     unit_tests
-    PRIVATE M_PI=3.14159265358979323846 BUILDING_STATIC_LIB)
+    PRIVATE
+      M_PI=3.14159265358979323846 BUILDING_STATIC_LIB
+      ASCIICHAT_TEST_BUILD_DIR="${CMAKE_BINARY_DIR}")
   # A few unit fixtures provide process-local C seams for hardware-backed
   # APIs (currently the webcam recording fixture).  The production object
   # graph is intentionally linked into this executable so the CLI and tests
@@ -825,7 +827,7 @@ if(BUILD_TESTS)
     TIMEOUT
     ${CTEST_TEST_TIMEOUT}
     ENVIRONMENT
-    "TESTING=1;BUILD_DIR=${CMAKE_BINARY_DIR}"
+    "TESTING=1"
     SKIP_RETURN_CODE
     4)
 

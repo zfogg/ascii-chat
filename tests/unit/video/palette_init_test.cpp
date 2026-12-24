@@ -25,8 +25,17 @@ static void cleanup(void) {
   log_destroy();
 }
 
-TEST_CASE("palette_init/concurrent_first_renderers_observe_a_complete_cache",
-          "[palette_init] [unit]") {
+namespace {
+struct RestoredFixture_video_palette_init_test_cpp {
+  RestoredFixture_video_palette_init_test_cpp() { setup(); }
+  ~RestoredFixture_video_palette_init_test_cpp() { cleanup(); }
+};
+} // namespace
+
+TEST_CASE_METHOD(
+    RestoredFixture_video_palette_init_test_cpp,
+    "palette_init/concurrent_first_renderers_observe_a_complete_cache",
+    "[palette_init] [unit]") {
   for (unsigned round = 0; round < 20; round++) {
     simd_caches_destroy_all();
     atomic_t ready = {0}, start = {0};

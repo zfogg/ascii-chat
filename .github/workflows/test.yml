@@ -250,10 +250,9 @@ jobs:
 
       - name: Build test suite
         run: |
-          # Unit jobs only need the shared production objects and the unit
-          # executable. The aggregate `tests` target also builds integration,
-          # benchmark, and platform fixture binaries.
-          cmake --build build --target unit_tests
+          # The unit label also includes standalone and contract executables,
+          # and CLI-action tests launch the real application.
+          cmake --build build --target tests ascii-chat
 
           echo "Test executables built:"
           ls -la build/bin/test_* 2>/dev/null || echo "No test executables found in build/bin/"
@@ -261,6 +260,8 @@ jobs:
           ls -la build/bin/ 2>/dev/null || echo "build/bin/ directory not found"
 
       - name: Run unit tests
+        env:
+          BUILD_DIR: ${{ github.workspace }}/build
         run: |
           echo "Running tests with build type: ${{ matrix.build_type }}"
 

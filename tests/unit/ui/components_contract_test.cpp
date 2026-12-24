@@ -25,9 +25,17 @@
 
 static void setup(void) { options_state_init(); }
 static void teardown(void) { options_state_destroy(); }
-TEST_CASE("ui_components/"
-          "explicit_utf8_overrides_detection_and_auto_uses_capabilities",
-          "[ui_components] [unit]") {
+namespace {
+struct RestoredFixture_ui_components_contract_test_cpp {
+  RestoredFixture_ui_components_contract_test_cpp() { setup(); }
+  ~RestoredFixture_ui_components_contract_test_cpp() { teardown(); }
+};
+} // namespace
+
+TEST_CASE_METHOD(RestoredFixture_ui_components_contract_test_cpp,
+                 "ui_components/"
+                 "explicit_utf8_overrides_detection_and_auto_uses_capabilities",
+                 "[ui_components] [unit]") {
   options_t options = *options_get();
   options.force_utf8 = UTF8_SETTING_FALSE;
   REQUIRE((options_state_set(&options)) == (ASCIICHAT_OK));
@@ -40,7 +48,8 @@ TEST_CASE("ui_components/"
   REQUIRE((terminal_should_use_utf8()) == (terminal_supports_utf8()));
 }
 
-TEST_CASE(
+TEST_CASE_METHOD(
+    RestoredFixture_ui_components_contract_test_cpp,
     "ui_components/popup_borders_follow_utf8_policy_and_no_color_is_plain",
     "[ui_components] [unit]") {
   options_t options = *options_get();
@@ -66,8 +75,9 @@ TEST_CASE(
   frame_buffer_destroy(buffer);
 }
 
-TEST_CASE("ui_components/pages_and_vertical_scroll_are_independent",
-          "[ui_components] [unit]") {
+TEST_CASE_METHOD(RestoredFixture_ui_components_contract_test_cpp,
+                 "ui_components/pages_and_vertical_scroll_are_independent",
+                 "[ui_components] [unit]") {
   ui_viewport_t v = {.page_size = 100, .selected = 50};
   ui_viewport_range_t r = ui_viewport_update(&v, 250, 20);
   REQUIRE((r.pages) == (3));
@@ -89,8 +99,9 @@ TEST_CASE("ui_components/pages_and_vertical_scroll_are_independent",
   REQUIRE((r.first) == (1));
   REQUIRE((r.count) == (2));
 }
-TEST_CASE("ui_components/viewport_empty_resize_and_unknown_keys",
-          "[ui_components] [unit]") {
+TEST_CASE_METHOD(RestoredFixture_ui_components_contract_test_cpp,
+                 "ui_components/viewport_empty_resize_and_unknown_keys",
+                 "[ui_components] [unit]") {
   ui_viewport_t v = {.selected = 400, .first_visible = 99};
   ui_viewport_range_t r = ui_viewport_update(&v, 0, 0);
   REQUIRE((r.count) == (0));
@@ -104,8 +115,10 @@ TEST_CASE("ui_components/viewport_empty_resize_and_unknown_keys",
   ui_viewport_update(&v, 10, 20);
   REQUIRE((v.first_visible) == (0));
 }
-TEST_CASE("ui_components/scrollbar_thumb_is_proportional_and_reaches_both_ends",
-          "[ui_components] [unit]") {
+TEST_CASE_METHOD(
+    RestoredFixture_ui_components_contract_test_cpp,
+    "ui_components/scrollbar_thumb_is_proportional_and_reaches_both_ends",
+    "[ui_components] [unit]") {
   ui_scrollbar_geometry_t g = ui_scrollbar_measure(100, 20, 0, 10);
   REQUIRE(g.visible);
   REQUIRE((g.start) == (0));
@@ -120,8 +133,9 @@ TEST_CASE("ui_components/scrollbar_thumb_is_proportional_and_reaches_both_ends",
   REQUIRE((g.length) == (1));
   REQUIRE((g.start) == (9));
 }
-TEST_CASE("ui_components/unicode_and_ansi_cells_keep_column_boundaries",
-          "[ui_components] [unit]") {
+TEST_CASE_METHOD(RestoredFixture_ui_components_contract_test_cpp,
+                 "ui_components/unicode_and_ansi_cells_keep_column_boundaries",
+                 "[ui_components] [unit]") {
   char text[256];
   ui_text_cell(text, sizeof(text), "\033[31m界abc\033[0m", 4, UI_ALIGN_RIGHT);
   REQUIRE(utf8_is_valid(text));
@@ -133,7 +147,8 @@ TEST_CASE("ui_components/unicode_and_ansi_cells_keep_column_boundaries",
   ui_text_cell(text, sizeof(text), NULL, 3, UI_ALIGN_LEFT);
   REQUIRE(std::strcmp((text), ("   ")) == 0);
 }
-TEST_CASE(
+TEST_CASE_METHOD(
+    RestoredFixture_ui_components_contract_test_cpp,
     "ui_components/table_columns_align_and_flexible_width_absorbs_remainder",
     "[ui_components] [unit]") {
   const ui_table_column_t columns[] = {{"Name", 0, UI_ALIGN_LEFT},
@@ -145,8 +160,9 @@ TEST_CASE(
   REQUIRE((line[0]) == ('>'));
   REQUIRE((strstr(line, "   42")) != nullptr);
 }
-TEST_CASE("ui_components/unicode_line_editor_deletes_whole_codepoints",
-          "[ui_components] [unit]") {
+TEST_CASE_METHOD(RestoredFixture_ui_components_contract_test_cpp,
+                 "ui_components/unicode_line_editor_deletes_whole_codepoints",
+                 "[ui_components] [unit]") {
   char text[64] = "a界b";
   size_t length = strlen(text), cursor = length;
   ui_input_edit_key(text, sizeof(text), &length, &cursor, KEY_LEFT);
@@ -157,7 +173,8 @@ TEST_CASE("ui_components/unicode_line_editor_deletes_whole_codepoints",
   ui_input_edit_key(text, sizeof(text), &length, &cursor, 'X');
   REQUIRE(std::strcmp((text), ("aXb")) == 0);
 }
-TEST_CASE(
+TEST_CASE_METHOD(
+    RestoredFixture_ui_components_contract_test_cpp,
     "ui_components/buttons_navigate_wrap_and_disabled_actions_do_not_activate",
     "[ui_components] [unit]") {
   const ui_button_t b[] = {
@@ -173,8 +190,9 @@ TEST_CASE(
   REQUIRE((ui_buttons_key(&s, b, 3, 'x')) == (-1));
   REQUIRE((ui_buttons_key(&s, b, 3, 'c')) == (2));
 }
-TEST_CASE("ui_components/layout_never_returns_a_negative_body",
-          "[ui_components] [unit]") {
+TEST_CASE_METHOD(RestoredFixture_ui_components_contract_test_cpp,
+                 "ui_components/layout_never_returns_a_negative_body",
+                 "[ui_components] [unit]") {
   ui_layout_t layout;
   REQUIRE((ui_layout_measure((terminal_size_t){.rows = 24, .cols = 80}, 4, 3, 1,
                              &layout)) == (ASCIICHAT_OK));
@@ -191,8 +209,9 @@ TEST_CASE("ui_components/layout_never_returns_a_negative_body",
   REQUIRE(ui_layout_measure((terminal_size_t){.rows = INT_MAX, .cols = 80}, 0,
                             0, 0, &layout) == ERROR_INVALID_PARAM);
 }
-TEST_CASE("ui_components/invalid_widget_arguments_set_context",
-          "[ui_components] [unit]") {
+TEST_CASE_METHOD(RestoredFixture_ui_components_contract_test_cpp,
+                 "ui_components/invalid_widget_arguments_set_context",
+                 "[ui_components] [unit]") {
   char out[16];
   CLEAR_ERRNO();
   ui_text_cell(NULL, 0, "x", 1, UI_ALIGN_LEFT);
@@ -210,8 +229,10 @@ TEST_CASE("ui_components/invalid_widget_arguments_set_context",
   ui_progress_format(out, sizeof(out), 0.5, 100);
   REQUIRE(HAS_ERRNO_CODE(ERROR_BUFFER_OVERFLOW));
 }
-TEST_CASE("ui_components/help_measure_includes_settings_and_popup_chrome",
-          "[ui_components] [unit]") {
+TEST_CASE_METHOD(
+    RestoredFixture_ui_components_contract_test_cpp,
+    "ui_components/help_measure_includes_settings_and_popup_chrome",
+    "[ui_components] [unit]") {
   const ui_help_entry_t entries[] = {{"Ctrl-U / Left", "Older logs"},
                                      {"0", "Sync primitives"}};
   const char *settings[] = {"Current Settings:", "Volume : 100%",
@@ -228,8 +249,9 @@ TEST_CASE("ui_components/help_measure_includes_settings_and_popup_chrome",
   REQUIRE((size.rows) == (16));
 }
 
-TEST_CASE("ui_components/help_keys_fit_small_plain_buffers",
-          "[ui_components] [unit]") {
+TEST_CASE_METHOD(RestoredFixture_ui_components_contract_test_cpp,
+                 "ui_components/help_keys_fit_small_plain_buffers",
+                 "[ui_components] [unit]") {
   options_t options = *options_get();
   options.color_mode = TERM_COLOR_NONE;
   REQUIRE((options_state_set(&options)) == (ASCIICHAT_OK));
@@ -242,7 +264,8 @@ TEST_CASE("ui_components/help_keys_fit_small_plain_buffers",
   REQUIRE(std::strcmp((keys), ("")) == 0);
 }
 
-TEST_CASE(
+TEST_CASE_METHOD(
+    RestoredFixture_ui_components_contract_test_cpp,
     "ui_components/"
     "input_insertion_preserves_utf8_and_rejects_overflow_without_mutation",
     "[ui_components] [unit]") {
@@ -265,8 +288,9 @@ TEST_CASE(
   frame_buffer_destroy(frame);
 }
 
-TEST_CASE("ui_components/table_ellipsis_follows_effective_utf8_setting",
-          "[ui_components] [unit]") {
+TEST_CASE_METHOD(RestoredFixture_ui_components_contract_test_cpp,
+                 "ui_components/table_ellipsis_follows_effective_utf8_setting",
+                 "[ui_components] [unit]") {
   options_t options = *options_get();
   options.force_utf8 = UTF8_SETTING_FALSE;
   REQUIRE((options_state_set(&options)) == (ASCIICHAT_OK));

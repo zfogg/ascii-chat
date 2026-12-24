@@ -43,8 +43,16 @@ static void prepare_parent(const char *server, char *path) {
   REQUIRE((platform_mkdir_recursive(parent, 0700)) == (ASCIICHAT_OK));
 }
 
-TEST_CASE("discovery_cache/saved_key_is_standard_openssh_and_roundtrips",
-          "[discovery_cache] [unit]") {
+namespace {
+struct RestoredFixture_crypto_discovery_cache_test_cpp {
+  RestoredFixture_crypto_discovery_cache_test_cpp() { setup(); }
+  ~RestoredFixture_crypto_discovery_cache_test_cpp() { teardown(); }
+};
+} // namespace
+
+TEST_CASE_METHOD(RestoredFixture_crypto_discovery_cache_test_cpp,
+                 "discovery_cache/saved_key_is_standard_openssh_and_roundtrips",
+                 "[discovery_cache] [unit]") {
   uint8_t key[32], loaded[32];
   for (size_t i = 0; i < sizeof(key); ++i)
     key[i] = (uint8_t)(i * 7 + 1);
@@ -80,8 +88,9 @@ TEST_CASE("discovery_cache/saved_key_is_standard_openssh_and_roundtrips",
   REQUIRE((discovery_keys_clear_cache("cache.example")) == (ASCIICHAT_OK));
 }
 
-TEST_CASE("discovery_cache/first_use_creates_all_cache_directories",
-          "[discovery_cache] [unit]") {
+TEST_CASE_METHOD(RestoredFixture_crypto_discovery_cache_test_cpp,
+                 "discovery_cache/first_use_creates_all_cache_directories",
+                 "[discovery_cache] [unit]") {
   uint8_t key[32] = {1}, loaded[32];
   REQUIRE((discovery_keys_save_cached("new.example", key)) == (ASCIICHAT_OK));
   REQUIRE((discovery_keys_load_cached("new.example", loaded)) ==
@@ -89,7 +98,8 @@ TEST_CASE("discovery_cache/first_use_creates_all_cache_directories",
   REQUIRE(std::memcmp((loaded), (key), (sizeof(key))) == 0);
 }
 
-TEST_CASE(
+TEST_CASE_METHOD(
+    RestoredFixture_crypto_discovery_cache_test_cpp,
     "discovery_cache/"
     "explicit_key_rotation_requires_acceptance_and_preserves_rejected_key",
     "[discovery_cache] [unit]") {
@@ -133,9 +143,10 @@ TEST_CASE(
   platform_unsetenv("ASCII_CHAT_QUESTION_PROMPT_RESPONSE");
 }
 
-TEST_CASE("discovery_cache/"
-          "rejects_missing_and_malformed_keys_without_publishing_output",
-          "[discovery_cache] [unit]") {
+TEST_CASE_METHOD(RestoredFixture_crypto_discovery_cache_test_cpp,
+                 "discovery_cache/"
+                 "rejects_missing_and_malformed_keys_without_publishing_output",
+                 "[discovery_cache] [unit]") {
   uint8_t loaded[32];
   memset(loaded, 0xa5, sizeof(loaded));
   char path[PLATFORM_MAX_PATH_LENGTH];
@@ -157,7 +168,9 @@ TEST_CASE("discovery_cache/"
     REQUIRE((loaded[i]) == (0xa5));
 }
 
-TEST_CASE("discovery_cache/invalid_parameters", "[discovery_cache] [unit]") {
+TEST_CASE_METHOD(RestoredFixture_crypto_discovery_cache_test_cpp,
+                 "discovery_cache/invalid_parameters",
+                 "[discovery_cache] [unit]") {
   uint8_t key[32] = {0};
   char path[128];
   REQUIRE((discovery_keys_get_cache_path(NULL, path, sizeof(path))) ==

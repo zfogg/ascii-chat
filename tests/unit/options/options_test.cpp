@@ -1,3 +1,4 @@
+#include "../../cli_action_test.hpp"
 #include <catch2/catch_test_macros.hpp>
 #include <cmath>
 #include <cstring>
@@ -921,10 +922,9 @@ TEST_CASE("options::flag_options", "[options] [unit]") {
   save_options(&backup);
 
   // NOTE: --quiet is now a global option, removed from this tes
-  char *argv[] = {"program",    "client",    "--show-capabilities",
-                  "--utf8",     "--audio",   "--stretch",
-                  "--snapshot", "--encrypt", NULL};
-  int result = test_options_init_with_fork(argv, 8, true);
+  char *argv[] = {"program",   "client",     "--utf8",    "--audio",
+                  "--stretch", "--snapshot", "--encrypt", NULL};
+  int result = test_options_init_with_fork(argv, 7, true);
   REQUIRE(result == 0);
 
   restore_options(&backup);
@@ -936,54 +936,19 @@ TEST_CASE("options::flag_options", "[options] [unit]") {
  */
 
 TEST_CASE("options::help_client", "[options] [unit]") {
-  auto argv_storage = make_argv({"client", "--help"});
-  char **argv = argv_storage.data();
-  int argc = static_cast<int>(argv_storage.size()) - 1;
-  options_backup_t backup;
-  save_options(&backup);
-  int exit_code = test_options_init_with_fork(argv, argc, true);
-  if (exit_code == 0) {
-    const options_t *opts = options_get();
-
-    // Help should display and exit cleanly
-  }
-  REQUIRE(exit_code == 0);
-  options_state_destroy();
-  restore_options(&backup);
+  require_cli_action({"client", "--help"}, "USAGE");
 }
 
 TEST_CASE("options::help_server", "[options] [unit]") {
-  auto argv_storage = make_argv({"server", "--help"});
-  char **argv = argv_storage.data();
-  int argc = static_cast<int>(argv_storage.size()) - 1;
-  options_backup_t backup;
-  save_options(&backup);
-  int exit_code = test_options_init_with_fork(argv, argc, false);
-  if (exit_code == 0) {
-    const options_t *opts = options_get();
-
-    // Help should display and exit cleanly
-  }
-  REQUIRE(exit_code == 0);
-  options_state_destroy();
-  restore_options(&backup);
+  require_cli_action({"server", "--help"}, "USAGE");
 }
 
 TEST_CASE("options::help_short", "[options] [unit]") {
-  auto argv_storage = make_argv({"client", "-h"});
-  char **argv = argv_storage.data();
-  int argc = static_cast<int>(argv_storage.size()) - 1;
-  options_backup_t backup;
-  save_options(&backup);
-  int exit_code = test_options_init_with_fork(argv, argc, true);
-  if (exit_code == 0) {
-    const options_t *opts = options_get();
+  require_cli_action({"client", "-h"}, "USAGE");
+}
 
-    // Help should display and exit cleanly
-  }
-  REQUIRE(exit_code == 0);
-  options_state_destroy();
-  restore_options(&backup);
+TEST_CASE("options::show_capabilities", "[options] [unit]") {
+  require_cli_action({"client", "--show-capabilities"}, "Terminal");
 }
 
 /* ============================================================================
@@ -1440,8 +1405,8 @@ TEST_CASE("options::palette_custom_chars", "[options] [unit]") {
 
 TEST_CASE("options::test_flag_values", "[options] [unit]") {
   auto argv_storage =
-      make_argv({"client", "--audio", "--stretch", "--snapshot", "--encrypt",
-                 "--utf8", "--show-capabilities", "--flip-x"});
+      make_argv({"client", "--audio=true", "--stretch", "--snapshot",
+                 "--encrypt", "--utf8", "--flip-x"});
   char **argv = argv_storage.data();
   int argc = static_cast<int>(argv_storage.size()) - 1;
   options_backup_t backup;
@@ -1457,7 +1422,6 @@ TEST_CASE("options::test_flag_values", "[options] [unit]") {
     REQUIRE(opts->snapshot_mode == 1);
     REQUIRE(opts->encrypt_enabled == 1);
     REQUIRE(opts->force_utf8 == 1);
-    REQUIRE(opts->show_capabilities == 1);
     REQUIRE(opts->flip_x == true);
   }
   REQUIRE(exit_code == 0);
