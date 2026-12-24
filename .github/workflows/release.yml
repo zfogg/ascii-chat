@@ -904,7 +904,8 @@ jobs:
           $zip = [IO.Compression.ZipFile]::Open((Resolve-Path $sdk), 'Update')
           try {
             foreach ($entry in 'bin/asciichat.dll','lib/asciichat.lib') {
-              [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "build_shared/$entry", $entry)
+              $source = (Resolve-Path "build_shared/$entry").Path
+              [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $source, $entry)
             }
           } finally { $zip.Dispose() }
           python scripts/signpath/bundle.py dist $tag $arch
