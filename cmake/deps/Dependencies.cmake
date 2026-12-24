@@ -24,7 +24,7 @@
 #   3. Libsodium.cmake - libsodium cryptography library
 #   4. Portaudio.cmake - portaudio audio I/O library
 #   5. BearSSL.cmake - BearSSL SSL/TLS library
-#   6. Criterion.cmake - Criterion test framework (Unix only)
+#   6. Catch2.cmake - Catch2 v3 test framework
 #   7. WindowsSDK.cmake - Windows SDK detection (Windows + Clang only)
 #   8. PlatformLibraries.cmake - Platform-specific system libraries
 # =============================================================================
@@ -33,6 +33,7 @@
 # Windows: vcpkg Package Manager Configuration
 # =============================================================================
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Vcpkg.cmake)
+include(${CMAKE_SOURCE_DIR}/cmake/utils/MuslToolchainTarget.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Libuv.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Utf8proc.cmake)
 
@@ -64,6 +65,7 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/Portaudio.cmake)
 
 # Opus - Audio codec for real-time compression
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Opus.cmake)
+include(${CMAKE_SOURCE_DIR}/cmake/deps/Rnnoise.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/FFTW.cmake)
 
 # WebRTC Audio Processing - Production-grade echo cancellation with AEC3
@@ -72,6 +74,11 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/WebRTC.cmake)
 
 # OpenSSL - SSL/TLS library (required by libdatachannel, libwebsockets, and TURN credentials)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/OpenSSL.cmake)
+include(${CMAKE_SOURCE_DIR}/cmake/deps/Systemd.cmake)
+# Zlib - Compression library (required by ngtcp2 and libwebsockets)
+# Configure it before QUIC so the isolated ngtcp2 project receives the same
+# include and library selections as the parent build.
+include(${CMAKE_SOURCE_DIR}/cmake/deps/Zlib.cmake)
 if(NOT EMSCRIPTEN)
     include(${CMAKE_SOURCE_DIR}/cmake/deps/Quic.cmake)
     asciichat_configure_quic()
@@ -83,13 +90,10 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/BearSSL.cmake)
 # libdatachannel - WebRTC DataChannels for P2P ACIP transport
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Libdatachannel.cmake)
 
-# Zlib - Compression library (required by libwebsockets, especially for musl builds)
-include(${CMAKE_SOURCE_DIR}/cmake/deps/Zlib.cmake)
-
 # libwebsockets - WebSocket transport for browser clients (uses zlib for compression and mbedTLS for WSS)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Libwebsockets.cmake)
 
-# miniupnpc - UPnP/NAT-PMP for direct TCP without WebRTC (optional, graceful fallback)
+# miniupnpc - UPnP/NAT-PMP for direct TCP without WebRTC (required)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Miniupnpc.cmake)
 
 # SQLite3 - Database for ACDS sessions and rate limiting
@@ -106,6 +110,20 @@ configure_mdns()
 # yyjson - Fast JSON library for structured logging
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Yyjson.cmake)
 configure_yyjson()
+
+# Configure the shared libplatform target before libflags.  libflags must
+# reuse this target rather than creating a second copy of libplatform inside
+# its FetchContent build tree.
+include(${CMAKE_SOURCE_DIR}/cmake/dependencies/Libplatform.cmake)
+
+# libflags consumes the application's selected PCRE2, yyjson, tomlc17, and
+# libplatform targets. Configure it only after those providers exist so an
+# ascii-chat build never creates duplicate private copies of those libraries.
+include(${CMAKE_SOURCE_DIR}/cmake/deps/Libflags.cmake)
+
+# gotel consumes the already-selected SQLite, PCRE2, OpenSSL, and platform
+# targets; configure it after those providers and before project libraries.
+include(${CMAKE_SOURCE_DIR}/cmake/deps/Gotel.cmake)
 
 # x264 - H.264/AVC encoder (needed by FFmpeg for libx264 support)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/X264.cmake)
@@ -131,8 +149,8 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/Libvterm.cmake)
 # =============================================================================
 # Test Dependencies
 # =============================================================================
-# Criterion test framework and related dependencies (Unix only)
-include(${CMAKE_SOURCE_DIR}/cmake/deps/Criterion.cmake)
+# Catch2 v3 test framework
+include(${CMAKE_SOURCE_DIR}/cmake/deps/Catch2.cmake)
 
 # =============================================================================
 # Platform-Specific Configuration (LATE)
@@ -140,81 +158,25 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/Criterion.cmake)
 
 # Platform-specific system libraries (Windows, macOS frameworks, Linux libs)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/PlatformLibraries.cmake)
+include(${CMAKE_SOURCE_DIR}/cmake/deps/CoreTargets.cmake)
 
-# Native telemetry is an explicit dependency; browser builds keep no-op hooks.
 if(NOT EMSCRIPTEN)
-    set(GOTEL_BUILD_TEST_SUPPORT ${BUILD_TESTS} CACHE BOOL "Build reusable telemetry test helpers" FORCE)
-    set(GOTEL_WITH_SQLITE ON CACHE BOOL "Build SQLite telemetry adapter" FORCE)
-    set(GOTEL_WITH_GRPC ON CACHE BOOL "Build native OTLP/gRPC telemetry transport" FORCE)
-    set(GOTEL_UTF8PROC_TARGET utf8proc CACHE STRING "Use ascii-chat's utf8proc target" FORCE)
-    add_library(asciichat-gotel-pcre2 INTERFACE)
-    target_include_directories(asciichat-gotel-pcre2 INTERFACE ${PCRE2_INCLUDE_DIRS})
-    target_link_libraries(asciichat-gotel-pcre2 INTERFACE ${PCRE2_LIBRARIES})
-    set(GOTEL_PCRE2_TARGET asciichat-gotel-pcre2 CACHE STRING "Use ascii-chat's PCRE2 dependency" FORCE)
-    add_library(asciichat-gotel-sqlite INTERFACE)
-    if(SQLITE3_INCLUDE_DIRS)
-        target_include_directories(asciichat-gotel-sqlite INTERFACE ${SQLITE3_INCLUDE_DIRS})
+    set(_required_dependencies
+        ABSEIL_FOUND BEARSSL_FOUND FFMPEG_FOUND FFTW_FOUND
+        LIBDATACHANNEL_FOUND LIBSODIUM_FOUND LIBWEBSOCKETS_FOUND
+        MINIUPNPC_FOUND OPENSSL_FOUND OPUS_FOUND PCRE2_FOUND
+        SQLITE3_FOUND ZLIB_FOUND ZSTD_FOUND)
+    if(NOT PLATFORM_IOS)
+        list(APPEND _required_dependencies PORTAUDIO_FOUND)
     endif()
-    target_link_libraries(asciichat-gotel-sqlite INTERFACE ${SQLITE3_LIBRARIES})
-    set(GOTEL_SQLITE_TARGET asciichat-gotel-sqlite CACHE STRING "Use ascii-chat's SQLite3 dependency" FORCE)
-    # Keep the vendored C++ facade aligned with ascii-chat's C++26 toolchain.
-    # gotel defaults to C++27, which current release compilers do not support.
-    set(GOTEL_CXX_STANDARD 26 CACHE STRING "C++ standard for the gotel facade" FORCE)
-    set(_asciichat_parent_shared_libs ${BUILD_SHARED_LIBS})
-    if(CMAKE_BUILD_TYPE STREQUAL "Release")
-        set(BUILD_SHARED_LIBS OFF)
-    else()
-        set(BUILD_SHARED_LIBS ${ASCIICHAT_SHARED_DEPS})
-    endif()
-    add_subdirectory(${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/gotel/c
-                     ${CMAKE_BINARY_DIR}/gotel)
-    if(PLATFORM_IOS AND TARGET otlp_c)
-        # gotel's upstream Apple TLS path calls the macOS-only
-        # SecTrustCopyAnchorCertificates API. Keep the submodule pristine and
-        # stage an iOS-safe translation unit from the parent build instead.
-        get_target_property(_asciichat_otlp_sources otlp_c SOURCES)
-        set(_asciichat_otlp_tls_source "${CMAKE_BINARY_DIR}/generated/gotel/tls.c")
-        file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/generated/gotel")
-        file(READ "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/gotel/c/src/tls.c" _asciichat_otlp_tls)
-        string(REPLACE "#elif defined(__APPLE__)\n#include <Security/Security.h>"
-                       "#elif defined(__APPLE__)\n#include <TargetConditionals.h>\n#if !TARGET_OS_IPHONE\n#include <Security/Security.h>\n#endif"
-                       _asciichat_otlp_tls "${_asciichat_otlp_tls}")
-        string(REPLACE "#elif defined(__APPLE__)\n    CFArrayRef roots"
-                       "#elif defined(__APPLE__) && !TARGET_OS_IPHONE\n    CFArrayRef roots"
-                       _asciichat_otlp_tls "${_asciichat_otlp_tls}")
-        file(WRITE "${_asciichat_otlp_tls_source}" "${_asciichat_otlp_tls}")
-        list(FILTER _asciichat_otlp_sources EXCLUDE REGEX "/tls\\.c$")
-        set_property(TARGET otlp_c PROPERTY SOURCES ${_asciichat_otlp_sources})
-        target_sources(otlp_c PRIVATE "${_asciichat_otlp_tls_source}")
-        # The vendored target may reintroduce its source list during its own
-        # configure step.  Keep the iOS-only API gap isolated to this target.
-        set(_asciichat_otlp_ios_compat "${CMAKE_BINARY_DIR}/generated/gotel/ios_compat.h")
-        file(WRITE "${_asciichat_otlp_ios_compat}"
-             "#include <TargetConditionals.h>\n#if TARGET_OS_IPHONE\n#define SecTrustCopyAnchorCertificates(...) errSecParam\n#endif\n")
-        target_compile_options(otlp_c PRIVATE "-include" "${_asciichat_otlp_ios_compat}")
-    endif()
-    if(USE_MUSL AND TARGET gotel_cxx AND ALPINE_LIBCXX_INCLUDE_DIR)
-        target_include_directories(gotel_cxx SYSTEM PRIVATE
-                                   "${ALPINE_LIBCXX_INCLUDE_DIR}")
-    endif()
-    if(WIN32 AND CMAKE_C_COMPILER_ID MATCHES "Clang")
-        # These dependencies use the standard C runtime APIs and compile with
-        # upstream warning settings; keep their diagnostics scoped to them.
-        foreach(_target gotel otlp_c sequel)
-            if(TARGET ${_target})
-                target_compile_definitions(${_target} PRIVATE _CRT_SECURE_NO_WARNINGS)
-            endif()
-        endforeach()
-        if(TARGET otlp_c)
-            target_compile_options(otlp_c PRIVATE -Wno-sign-conversion)
+    foreach(_required_dependency IN LISTS _required_dependencies)
+        if(NOT ${_required_dependency})
+            message(FATAL_ERROR "Required dependency check failed: ${_required_dependency} is not true")
         endif()
-        if(TARGET nghttp2_static)
-            target_compile_options(nghttp2_static PRIVATE -Wno-shorten-64-to-32)
+    endforeach()
+    foreach(_required_target OpenSSL::SSL OpenSSL::Crypto libdatachannel webrtc_audio_processing)
+        if(NOT TARGET ${_required_target})
+            message(FATAL_ERROR "Required dependency target is missing: ${_required_target}")
         endif()
-    endif()
-    include(${CMAKE_SOURCE_DIR}/cmake/deps/OtelExporter.cmake)
-    set(BUILD_SHARED_LIBS ${_asciichat_parent_shared_libs})
-    add_compile_definitions(GOTEL_WITH_SQLITE=1)
-    include_directories($<TARGET_PROPERTY:gotel,INTERFACE_INCLUDE_DIRECTORIES>
-                        $<TARGET_PROPERTY:otlp_c,INTERFACE_INCLUDE_DIRECTORIES>)
+    endforeach()
 endif()

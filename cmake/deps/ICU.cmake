@@ -77,6 +77,10 @@ elseif(USE_MUSL OR PLATFORM_IOS)
         set(_icu_cflags "${CMAKE_C_FLAGS} ${_icu_target_flags} -isysroot ${CMAKE_OSX_SYSROOT} -arch ${CMAKE_OSX_ARCHITECTURES}")
         set(_icu_cxxflags "${CMAKE_CXX_FLAGS} ${_icu_target_flags} -isysroot ${CMAKE_OSX_SYSROOT} -arch ${CMAKE_OSX_ARCHITECTURES}")
     endif()
+    # ICU's cross build reuses the host tools from --with-cross-build. Building
+    # another copy of those tools with the iOS sysroot fails because utilities
+    # such as pkgdata use host-only APIs (for example system()).
+    set(_icu_cross_options ${_icu_options} --disable-tools)
     file(MAKE_DIRECTORY "${_icu_prefix}/include")
     ExternalProject_Add(asciichat-icu-cross
         SOURCE_DIR "${_icu_source}" DOWNLOAD_COMMAND ""
