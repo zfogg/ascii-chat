@@ -41,6 +41,18 @@ int main(void) {
   endif()
 endfunction()
 
+# CI restores the parent build and dependency trees independently. A parent
+# configure stamp is only valid while the corresponding child cache exists.
+function(asciichat_check_quic_configure_stamp target)
+  externalproject_get_property(${target} BINARY_DIR STAMP_DIR)
+  if(NOT EXISTS "${BINARY_DIR}/CMakeCache.txt")
+    file(REMOVE "${STAMP_DIR}/${target}-configure")
+    foreach(config IN LISTS CMAKE_CONFIGURATION_TYPES)
+      file(REMOVE "${STAMP_DIR}/${config}/${target}-configure")
+    endforeach()
+  endif()
+endfunction()
+
 function(asciichat_configure_quic)
   # The two upstream projects both define a global `check` target. Configure
   # them in separate CMake builds so their target names and options cannot
@@ -449,6 +461,7 @@ endif()
       ${_quic_build_tail}
     BUILD_BYPRODUCTS ${_ngtcp2_byproducts}
     EXCLUDE_FROM_ALL TRUE)
+  asciichat_check_quic_configure_stamp(asciichat-ngtcp2-build)
   if(TARGET asciichat-quic-tls-check)
     add_dependencies(asciichat-ngtcp2-build asciichat-quic-tls-check)
   endif()
@@ -471,6 +484,7 @@ endif()
       ${_quic_build_tail}
     BUILD_BYPRODUCTS ${_nghttp3_byproducts}
     EXCLUDE_FROM_ALL TRUE)
+  asciichat_check_quic_configure_stamp(asciichat-nghttp3-build)
 
   add_library(asciichat-ngtcp2 ${_quic_shared_type} IMPORTED GLOBAL)
   set_target_properties(

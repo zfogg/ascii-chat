@@ -1585,6 +1585,11 @@ add_library(ascii-chat-static-lib STATIC IMPORTED GLOBAL)
 set_target_properties(
   ascii-chat-static-lib
   PROPERTIES IMPORTED_LOCATION ${STATIC_LIB_OUTPUT})
+if(TARGET asciichat-libfacedetection)
+  target_link_libraries(
+    ascii-chat-static-lib
+    INTERFACE asciichat-libfacedetection)
+endif()
 if(TARGET asciichat-bcrypt-cached)
   target_link_libraries(ascii-chat-static-lib INTERFACE asciichat-bcrypt-cached)
 endif()
