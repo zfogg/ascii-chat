@@ -21,6 +21,8 @@ jobs:
     outputs:
       ready: ${{ steps.get.outputs.ready }}
       sha: ${{ steps.get.outputs.sha }}
+      object: ${{ steps.get.outputs.object }}
+      checksums: ${{ steps.get.outputs.checksums }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -58,6 +60,12 @@ jobs:
         with:
           name: verified-inputs
           path: dist
+      - name: Verify exact bytes before Windows verification
+        shell: bash
+        working-directory: dist
+        run: |
+          echo "${{ needs.retrieve.outputs.checksums }}  SHA256SUMS" | sha256sum -c -
+          sha256sum -c SHA256SUMS
       - shell: pwsh
         run: ./scripts/signpath/verify.ps1 -Tag $env:TAG -Arch ${{ matrix.arch }}
 
@@ -79,6 +87,12 @@ jobs:
         with:
           name: verified-inputs
           path: release-assets
+      - name: Verify exact bytes before publication
+        working-directory: release-assets
+        run: |
+          echo "${{ needs.retrieve.outputs.checksums }}  SHA256SUMS" | sha256sum -c -
+          sha256sum -c SHA256SUMS
+          test "$(find . -type f | wc -l)" -eq "$((1 + $(wc -l < SHA256SUMS)))"
       - uses: actions/attest-build-provenance@v3
         with:
           subject-path: |
@@ -106,12 +120,13 @@ jobs:
           FINGERPRINT: ${{ steps.openpgp.outputs.fingerprint }}
         run: |
           printf '%s' "$KEY" | gpg --batch --import
-          for file in release-assets/*-Windows-* release-assets/*.ps1; do
+          for file in release-assets/*-Windows-* release-assets/*.ps1 release-assets/SHA256SUMS; do
             gpg --detach-sign --armor --batch --pinentry-mode loopback --passphrase-fd 0 --local-user "$FINGERPRINT" "$file" <<< "$PASSWORD"
           done
           test "$(git ls-remote origin "refs/tags/$TAG^{}" | cut -f1)" = "$(git rev-parse HEAD)"
       - name: Create and publish release after every package job passes
         env:
+          EXPECTED_OBJECT: ${{ needs.retrieve.outputs.object }}
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag }}
           RELEASE_OPENPGP_FINGERPRINT: ${{ steps.openpgp.outputs.fingerprint }}
@@ -180,6 +195,7 @@ jobs:
             jq -r '.body' <<<"$generated_notes"
             printf '\n## Source Tarball\n\nFor package maintainers (Homebrew, AUR, etc.):\n- `%s`\n- SHA256: `%s`\n' "${source_tarball##*/}" "$source_sha256"
           } > release-notes.md
+          test "$(git ls-remote origin "refs/tags/$RELEASE_TAG" | cut -f1)" = "$EXPECTED_OBJECT"
           gh release create --verify-tag "$RELEASE_TAG" "${assets[@]}" \
             --repo "$GITHUB_REPOSITORY" \
             --title "ascii-chat $RELEASE_TAG" \

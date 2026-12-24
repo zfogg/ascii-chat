@@ -1,0 +1,26 @@
+name: Windows signing regression tests
+on:
+  pull_request:
+    paths:
+      - scripts/signpath/**
+      - .github/workflows/*release.yml
+      - .github/workflows/test-signpath.yml
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: python -m unittest discover -s scripts/signpath -v
+      - name: Validate signing XML against the SignPath schema
+        shell: pwsh
+        run: |
+          $url = 'https://app.signpath.io/Web/artifact-configuration/v1.xsd'
+          $schema = Join-Path $env:RUNNER_TEMP 'signpath.xsd'
+          Invoke-WebRequest $url -OutFile $schema
+          $doc = [xml](Get-Content scripts/signpath/windows.xml -Raw)
+          [void]$doc.Schemas.Add('http://signpath.io/artifact-configuration/v1', $schema)
+          $doc.Validate($null)
