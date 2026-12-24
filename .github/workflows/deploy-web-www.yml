@@ -33,6 +33,17 @@ jobs:
           --scope joopal-hackers-projects
           --token "$VERCEL_TOKEN"
 
+      - name: Stage only the published installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --json tagName --jq .tagName)
+          gh release download "$tag" -p install.ps1 -p install.ps1.asc -D "$RUNNER_TEMP"
+          gpg --dearmor <deploy/crypto/release-signing-openpgp-ed25519.asc >"$RUNNER_TEMP/release.gpg"
+          gpgv --keyring "$RUNNER_TEMP/release.gpg" "$RUNNER_TEMP/install.ps1.asc" "$RUNNER_TEMP/install.ps1"
+          python scripts/signpath/script.py web/www/install.ps1 "$RUNNER_TEMP/install.ps1"
+          cp "$RUNNER_TEMP/install.ps1" web/www/public/install.ps1
+
       - name: Deploy production
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -40,3 +51,8 @@ jobs:
           pnpm dlx vercel@latest deploy --prod --yes
           --scope joopal-hackers-projects
           --token "$VERCEL_TOKEN"
+
+      - name: Compare production installer with release bytes
+        run: |
+          curl -fsSL --retry 3 https://ascii-chat.com/install.ps1 -o "$RUNNER_TEMP/deployed.ps1"
+          cmp "$RUNNER_TEMP/install.ps1" "$RUNNER_TEMP/deployed.ps1"

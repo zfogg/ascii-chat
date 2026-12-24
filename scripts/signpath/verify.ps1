@@ -51,6 +51,8 @@ if (!$Unsigned) {
         try { $store.Add($cert) } finally { $store.Close() }
     }
     Test-OwnedFile dist/install.ps1
+    Test-OwnedFile dist/ascii-chat-install.ps1
+    Test-OwnedFile dist/libasciichat-install.ps1
 }
 Test-OwnedFile $exe
 Test-OwnedFile $dll
@@ -97,6 +99,7 @@ cmake "-DEXECUTABLE=$exe" "-DEXPECTED_VERSION=$Tag" -P cmake/scripts/VerifyRelea
 & $exe --help | Out-Null
 $audit = (Get-Command llvm-readobj).Source.Replace('\','/')
 bash cmake/utils/check_static_linking.sh ($exe.Replace('\','/')) windows $audit
+bash cmake/utils/check_static_linking.sh ($dll.Replace('\','/')) windows $audit
 @"
 __declspec(dllimport) int get_ip_version(const char *);
 int main(void) { return get_ip_version("127.0.0.1") != 4; }

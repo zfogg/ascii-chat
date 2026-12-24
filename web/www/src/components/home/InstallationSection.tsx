@@ -43,6 +43,14 @@ export default function InstallationSection() {
       >
         📦 Installation
       </Heading>
+      <p className="mb-4 text-sm text-gray-300">
+        <a className="text-cyan-300 underline" href="https://github.com/zfogg/ascii-chat#code-signing-policy">
+          Code signing policy
+        </a>{" "}
+        · Free code signing provided by <a href="https://about.signpath.io/">SignPath.io</a>, certificate by{" "}
+        <a href="https://signpath.org/">SignPath Foundation</a>. Onboarding is in progress. Self-signed test builds
+        are for verification only.
+      </p>
 
       <div className="space-y-6">
         <div>

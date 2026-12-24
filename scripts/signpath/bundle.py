@@ -21,7 +21,7 @@ def version(tag):
 
 def inventory(tag):
     v = version(tag)
-    files = {"install.ps1": [], f"ascii-chat-{v}-Windows-amd64.msi": []}
+    files = {"install.ps1": [], "ascii-chat-install.ps1": [], "libasciichat-install.ps1": [], f"ascii-chat-{v}-Windows-amd64.msi": []}
     for arch in ("amd64", "arm64"):
         suffix = f"{v}-Windows-{arch}.zip"
         runtime = ["bin/ascii-chat.exe"]
@@ -71,4 +71,3 @@ def manifest(root, tag, arch=None):
 
 if __name__ == "__main__":
     print(json.dumps(manifest(Path(sys.argv[1]), *sys.argv[2:]), sort_keys=True, indent=2))
-

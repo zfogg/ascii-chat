@@ -1,9 +1,11 @@
 name: Publish Chocolatey packages
 
 on:
-  workflow_run:
-    workflows: [Release]
-    types: [completed]
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
   workflow_dispatch:
     inputs:
       tag:
@@ -16,45 +18,21 @@ permissions:
 
 jobs:
   publish:
-    if: >-
-      (github.event_name == 'workflow_dispatch') ||
-      (github.event.workflow_run.conclusion == 'success')
     runs-on: windows-latest
     env:
       CHOCO_API_KEY: ${{ secrets.CHOCO_API_KEY }}
       REPOSITORY: ${{ github.repository }}
       MANUAL_TAG: ${{ inputs.tag }}
-      RUN_SHA: ${{ github.event.workflow_run.head_sha }}
-      RUN_EVENT: ${{ github.event.workflow_run.event }}
-      RUN_TITLE: ${{ github.event.workflow_run.display_title }}
     steps:
       - name: Select release
+        env:
+          GH_TOKEN: ${{ github.token }}
         id: selection
         shell: bash
         run: |
-          git init source
-          git -C source remote add origin "https://github.com/$REPOSITORY.git"
-          if [[ -n "$MANUAL_TAG" ]]; then
-            tag="$MANUAL_TAG"
-          elif [[ "$RUN_EVENT" == repository_dispatch ]]; then
-            if [[ ! "$RUN_TITLE" =~ ^Release\ (v[0-9]+\.[0-9]+\.[0-9]+)\ ([0-9a-f]{40})$ ]]; then
-              echo "::error::Release run is missing its tag and source commit"
-              exit 1
-            fi
-            tag="${BASH_REMATCH[1]}"
-            RUN_SHA="${BASH_REMATCH[2]}"
-          else
-            [[ -n "$RUN_SHA" ]] || { echo "Release workflow SHA is missing" >&2; exit 1; }
-            git -C source fetch --quiet --depth=1 origin "$RUN_SHA"
-            tag="$(git -C source tag --points-at FETCH_HEAD --list 'v*' | head -n 1)"
-          fi
-          [[ "$tag" =~ ^v[0-9]+.[0-9]+.[0-9]+$ ]] || { echo "Invalid release tag: $tag" >&2; exit 1; }
-          git -C source fetch --quiet --depth=1 origin "refs/tags/$tag:refs/tags/$tag"
-          tag_sha="$(git -C source rev-list -n 1 "$tag")"
-          if [[ -n "$RUN_SHA" && "$tag_sha" != "$RUN_SHA" ]]; then
-            echo "Release tag $tag points to $tag_sha, not triggering commit $RUN_SHA" >&2
-            exit 1
-          fi
+          tag="$MANUAL_TAG"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          gh release view "$tag" -R "$REPOSITORY" --json isDraft --jq .isDraft | grep -x false
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
 
@@ -111,9 +89,9 @@ jobs:
             export "$hash_name"
           done
           gomplate.exe --config="" --file "$TEMPLATE_ROOT/chocolatey/ascii-chat.nuspec.tmpl" --out "$work/ascii-chat/ascii-chat.nuspec"
-          gomplate.exe --config="" --file "$TEMPLATE_ROOT/chocolatey/ascii-chat-install.ps1.tmpl" --out "$work/ascii-chat/tools/chocolateyInstall.ps1"
+          bash scripts/package-managers/chocolatey-assets.sh "ascii-chat" "$work/ascii-chat/tools"
           gomplate.exe --config="" --file "$TEMPLATE_ROOT/chocolatey/libasciichat.nuspec.tmpl" --out "$work/libasciichat/libasciichat.nuspec"
-          gomplate.exe --config="" --file "$TEMPLATE_ROOT/chocolatey/libasciichat-install.ps1.tmpl" --out "$work/libasciichat/tools/chocolateyInstall.ps1"
+          bash scripts/package-managers/chocolatey-assets.sh "libasciichat" "$work/libasciichat/tools"
           choco pack "$work/ascii-chat/ascii-chat.nuspec" --outputdirectory "$work/out"
           choco pack "$work/libasciichat/libasciichat.nuspec" --outputdirectory "$work/out"
 

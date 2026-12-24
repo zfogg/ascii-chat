@@ -44,6 +44,9 @@ jobs:
           echo "version=$VERSION" >> $GITHUB_OUTPUT
           echo "library_version=$LIBRARY_VERSION" >> $GITHUB_OUTPUT
 
+      - name: Test release guards
+        run: python -m unittest discover -s scripts/signpath
+
       - name: Initialize submodules
         run: git submodule update --init --recursive --depth 1
 
@@ -310,6 +313,10 @@ jobs:
             name="${artifact##*/}"
             # The restored build cache can contain packages from an earlier release.
             # Keep only this release's versioned outputs and the shared uninstaller.
+            # Upload the shared script and its detached signature exactly once.
+            if [[ "$name" == ascii-chat-uninstall.sh && "${{ matrix.runner }}" == ubuntu-24.04-arm ]]; then
+              continue
+            fi
             if [[ "$name" != *"-${version}-"* && "$name" != "ascii-chat-uninstall.sh" ]]; then
               continue
             fi
@@ -891,7 +898,7 @@ jobs:
           $tag = "${{ needs.create-release.outputs.version }}"
           $arch = "${{ matrix.arch }}"
           $version = $tag.Substring(1)
-          cmake --fresh --preset windows-release -B build_shared -DBUILD_SHARED_LIBS=ON -DASCIICHAT_ENFORCE_STATIC_RELEASE=OFF -DASCIICHAT_ENABLE_ANALYZERS=OFF -DASCIICHAT_ENABLE_NSIS=OFF "-DPROJECT_VERSION_FROM_GIT=$version" "-DASCIICHAT_LIB_VERSION=${{ needs.create-release.outputs.library_version }}" "-DVCPKG_TARGET_TRIPLET=${{ matrix.vcpkg-static-triplet }}" "-DASCIICHAT_TARGET_ARM64=${{ matrix.arch == 'arm64' && 'ON' || 'OFF' }}" -DASCIICHAT_SKIP_RUNTIME_GENERATED_DOCS=ON
+          cmake --fresh --preset windows-release -B build_shared -DBUILD_SHARED_LIBS=OFF -DASCIICHAT_WINDOWS_SDK_DLL=ON -DASCIICHAT_ENFORCE_STATIC_RELEASE=ON -DASCIICHAT_ENABLE_ANALYZERS=OFF -DASCIICHAT_ENABLE_NSIS=OFF "-DPROJECT_VERSION_FROM_GIT=$version" "-DASCIICHAT_LIB_VERSION=${{ needs.create-release.outputs.library_version }}" "-DVCPKG_TARGET_TRIPLET=${{ matrix.vcpkg-static-triplet }}" "-DASCIICHAT_TARGET_ARM64=${{ matrix.arch == 'arm64' && 'ON' || 'OFF' }}" -DASCIICHAT_SKIP_RUNTIME_GENERATED_DOCS=ON
           cmake --build build_shared --target ascii-chat-shared
           $sdk = "dist/libasciichat-$version-Windows-$arch.zip"
           $zip = [IO.Compression.ZipFile]::Open((Resolve-Path $sdk), 'Update')
