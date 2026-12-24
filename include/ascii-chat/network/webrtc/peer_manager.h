@@ -1,7 +1,7 @@
 /**
- * @file
- * @ingroup webrtc
+ * @file networking/webrtc/peer_manager.h
  * @brief WebRTC peer connection manager for session participants
+ * @ingroup webrtc
  *
  * Manages WebRTC peer connections for ascii-chat session participants.
  * Handles SDP/ICE exchange, peer connection lifecycle, and integration
@@ -29,24 +29,22 @@
 
 #pragma once
 
-#include "../../common.h"
-#include "../../network/acip/messages.h"
-#include "../../network/acip/transport.h"
-#include "../../network/webrtc/webrtc.h"
-#include <ascii-chat/api.h>
 #include <ascii-chat/crypto/sizes.h>
-#include <stdbool.h>
 #include <stdint.h>
+#include <stdbool.h>
+#include "../../common.h"
+#include "../../network/webrtc/webrtc.h"
+#include "../../network/acip/transport.h"
+#include "../../network/acip/messages.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 /**
- * @brief For webrtc peer manager config, this is the live record that ties
- * `role`, `bind_address`, `stun_servers`, `stun_count` together. The owning
- * code creates it, updates it while work is active, and releases its handles
- * and pointed-to storage before freeing the record.
+ * @brief For webrtc peer manager config, this is the live record that ties `role`, `bind_address`, `stun_servers`,
+ * `stun_count` together. The owning code creates it, updates it while work is active, and releases its handles and
+ * pointed-to storage before freeing the record.
  * @brief Hooks that deliver local SDP offers/answers and ICE candidates to ACDS
  * @addtogroup webrtc
  * @brief Manage WebRTC peer connections for session participants
@@ -60,10 +58,8 @@ typedef struct webrtc_peer_manager webrtc_peer_manager_t;
  * @brief Peer connection role (server or client)
  */
 typedef enum {
-  WEBRTC_ROLE_CREATOR =
-      0, ///< Session creator - accepts offers, generates answers
-  WEBRTC_ROLE_JOINER =
-      1, ///< Session joiner - generates offers, receives answers
+  WEBRTC_ROLE_CREATOR = 0, ///< Session creator - accepts offers, generates answers
+  WEBRTC_ROLE_JOINER = 1,  ///< Session joiner - generates offers, receives answers
 } webrtc_peer_role_t;
 
 /**
@@ -80,9 +76,8 @@ typedef enum {
  * - Use it for ACIP communication
  * - Call acip_transport_destroy() to free it
  */
-typedef void (*webrtc_transport_ready_callback_t)(
-    acip_transport_t *transport, const uint8_t participant_id[SESSION_ID_SIZE],
-    void *user_data);
+typedef void (*webrtc_transport_ready_callback_t)(acip_transport_t *transport,
+                                                  const uint8_t participant_id[SESSION_ID_SIZE], void *user_data);
 
 /**
  * @brief Callback when ICE candidate gathering is unusually slow
@@ -95,36 +90,31 @@ typedef void (*webrtc_transport_ready_callback_t)(
  * timeout. Trickle ICE may still connect the peer, so this callback does not
  * imply that the peer connection will be closed.
  */
-typedef void (*webrtc_gathering_timeout_callback_t)(
-    const uint8_t participant_id[SESSION_ID_SIZE], uint32_t timeout_ms,
-    uint64_t elapsed_ms, void *user_data);
+typedef void (*webrtc_gathering_timeout_callback_t)(const uint8_t participant_id[SESSION_ID_SIZE], uint32_t timeout_ms,
+                                                    uint64_t elapsed_ms, void *user_data);
 
 /**
  * @brief Peer manager configuration
  */
 typedef struct {
-  webrtc_peer_role_t role; ///< Session role (creator or joiner)
-  const char
-      *bind_address; ///< Optional local interface address for ICE sockets
-  stun_server_t *stun_servers; ///< STUN servers for ICE
-  size_t stun_count;           ///< Number of STUN servers
-  turn_server_t *turn_servers; ///< TURN servers for relay
-  size_t turn_count;           ///< Number of TURN servers
-  bool relay_only;             ///< Restrict ICE to TURN relay candidates
-  const char *turn_username;   ///< Optional TURN credential override
-  const char *turn_credential; ///< Optional TURN credential override
-  webrtc_transport_ready_callback_t
-      on_transport_ready; ///< Called when DataChannel ready
-  webrtc_gathering_timeout_callback_t
-      on_gathering_timeout; ///< Called when ICE gathering times out
-  void *user_data;          ///< Passed to callbacks
+  webrtc_peer_role_t role;                                  ///< Session role (creator or joiner)
+  const char *bind_address;                                 ///< Optional local interface address for ICE sockets
+  stun_server_t *stun_servers;                              ///< STUN servers for ICE
+  size_t stun_count;                                        ///< Number of STUN servers
+  turn_server_t *turn_servers;                              ///< TURN servers for relay
+  size_t turn_count;                                        ///< Number of TURN servers
+  bool relay_only;                                          ///< Restrict ICE to TURN relay candidates
+  const char *turn_username;                                ///< Optional TURN credential override
+  const char *turn_credential;                              ///< Optional TURN credential override
+  webrtc_transport_ready_callback_t on_transport_ready;     ///< Called when DataChannel ready
+  webrtc_gathering_timeout_callback_t on_gathering_timeout; ///< Called when ICE gathering times out
+  void *user_data;                                          ///< Passed to callbacks
 } webrtc_peer_manager_config_t;
 
 /**
  * @brief Callback to send SDP via ACDS signaling
  * @param session_id Session UUID (16 bytes)
- * @param recipient_id Recipient participant UUID (16 bytes, all zeros for
- * broadcast)
+ * @param recipient_id Recipient participant UUID (16 bytes, all zeros for broadcast)
  * @param sdp_type SDP type ("offer" or "answer")
  * @param sdp SDP string (null-terminated)
  * @param user_data User context pointer
@@ -132,16 +122,14 @@ typedef struct {
  *
  * Implementation should send PACKET_TYPE_ACIP_WEBRTC_SDP via ACDS.
  */
-typedef asciichat_error_t (*webrtc_send_sdp_callback_t)(
-    const uint8_t session_id[SESSION_ID_SIZE],
-    const uint8_t recipient_id[SESSION_ID_SIZE], const char *sdp_type,
-    const char *sdp, void *user_data);
+typedef asciichat_error_t (*webrtc_send_sdp_callback_t)(const uint8_t session_id[SESSION_ID_SIZE],
+                                                        const uint8_t recipient_id[SESSION_ID_SIZE],
+                                                        const char *sdp_type, const char *sdp, void *user_data);
 
 /**
  * @brief Callback to send ICE candidate via ACDS signaling
  * @param session_id Session UUID (16 bytes)
- * @param recipient_id Recipient participant UUID (16 bytes, all zeros for
- * broadcast)
+ * @param recipient_id Recipient participant UUID (16 bytes, all zeros for broadcast)
  * @param candidate ICE candidate string (null-terminated)
  * @param mid Media stream ID (null-terminated)
  * @param user_data User context pointer
@@ -149,14 +137,12 @@ typedef asciichat_error_t (*webrtc_send_sdp_callback_t)(
  *
  * Implementation should send PACKET_TYPE_ACIP_WEBRTC_ICE via ACDS.
  */
-typedef asciichat_error_t (*webrtc_send_ice_callback_t)(
-    const uint8_t session_id[SESSION_ID_SIZE],
-    const uint8_t recipient_id[SESSION_ID_SIZE], const char *candidate,
-    const char *mid, void *user_data);
+typedef asciichat_error_t (*webrtc_send_ice_callback_t)(const uint8_t session_id[SESSION_ID_SIZE],
+                                                        const uint8_t recipient_id[SESSION_ID_SIZE],
+                                                        const char *candidate, const char *mid, void *user_data);
 
 /**
- * @brief Hooks that deliver local SDP offers/answers and ICE candidates to
- * ACDS.
+ * @brief Hooks that deliver local SDP offers/answers and ICE candidates to ACDS.
  */
 typedef struct {
   webrtc_send_sdp_callback_t send_sdp; ///< Send SDP via ACDS
@@ -181,10 +167,9 @@ typedef struct {
  * - ICE candidate exchange
  * - ACIP transport wrapping when DataChannel opens
  */
-asciichat_error_t webrtc_peer_manager_create(
-    const webrtc_peer_manager_config_t *config,
-    const webrtc_signaling_callbacks_t *signaling_callbacks,
-    webrtc_peer_manager_t **manager_out);
+asciichat_error_t webrtc_peer_manager_create(const webrtc_peer_manager_config_t *config,
+                                             const webrtc_signaling_callbacks_t *signaling_callbacks,
+                                             webrtc_peer_manager_t **manager_out);
 
 /**
  * @brief Destroy peer manager and close all connections
@@ -193,7 +178,7 @@ asciichat_error_t webrtc_peer_manager_create(
  * Closes all active peer connections gracefully and frees resources.
  * Safe to call with NULL pointer.
  */
-ASCIICHAT_API void webrtc_peer_manager_destroy(webrtc_peer_manager_t *manager);
+void webrtc_peer_manager_destroy(webrtc_peer_manager_t *manager);
 
 // ============================================================================
 // Signaling Message Processing
@@ -206,14 +191,12 @@ ASCIICHAT_API void webrtc_peer_manager_destroy(webrtc_peer_manager_t *manager);
  * @return ASCIICHAT_OK on success, error code on failure
  *
  * Processes SDP offer or answer from remote peer:
- * - **Creator role + offer**: Create peer connection, set remote SDP, generate
- * answer
+ * - **Creator role + offer**: Create peer connection, set remote SDP, generate answer
  * - **Joiner role + answer**: Set remote SDP on existing peer connection
  *
  * Sends response SDP via signaling callbacks.
  */
-ASCIICHAT_API asciichat_error_t webrtc_peer_manager_handle_sdp(
-    webrtc_peer_manager_t *manager, const acip_webrtc_sdp_t *sdp);
+asciichat_error_t webrtc_peer_manager_handle_sdp(webrtc_peer_manager_t *manager, const acip_webrtc_sdp_t *sdp);
 
 /**
  * @brief Handle incoming ICE candidate from ACDS
@@ -224,8 +207,7 @@ ASCIICHAT_API asciichat_error_t webrtc_peer_manager_handle_sdp(
  * Adds remote ICE candidate to the appropriate peer connection.
  * If peer connection doesn't exist yet, queues candidate for later.
  */
-ASCIICHAT_API asciichat_error_t webrtc_peer_manager_handle_ice(
-    webrtc_peer_manager_t *manager, const acip_webrtc_ice_t *ice);
+asciichat_error_t webrtc_peer_manager_handle_ice(webrtc_peer_manager_t *manager, const acip_webrtc_ice_t *ice);
 
 // ============================================================================
 // Connection Initiation (Joiner Role)
@@ -243,18 +225,14 @@ ASCIICHAT_API asciichat_error_t webrtc_peer_manager_handle_ice(
  *
  * Creator role uses webrtc_peer_manager_handle_sdp() to accept offers instead.
  */
-asciichat_error_t
-webrtc_peer_manager_connect(webrtc_peer_manager_t *manager,
-                            const uint8_t session_id[SESSION_ID_SIZE],
-                            const uint8_t participant_id[SESSION_ID_SIZE]);
+asciichat_error_t webrtc_peer_manager_connect(webrtc_peer_manager_t *manager, const uint8_t session_id[SESSION_ID_SIZE],
+                                              const uint8_t participant_id[SESSION_ID_SIZE]);
 
 /** Return the current state for a participant's peer connection. */
-bool webrtc_peer_manager_get_state(
-    webrtc_peer_manager_t *manager,
-    const uint8_t participant_id[SESSION_ID_SIZE], webrtc_state_t *state_out);
-asciichat_error_t
-webrtc_peer_manager_remove_peer(webrtc_peer_manager_t *manager,
-                                const uint8_t participant_id[SESSION_ID_SIZE]);
+bool webrtc_peer_manager_get_state(webrtc_peer_manager_t *manager, const uint8_t participant_id[SESSION_ID_SIZE],
+                                   webrtc_state_t *state_out);
+asciichat_error_t webrtc_peer_manager_remove_peer(webrtc_peer_manager_t *manager,
+                                                  const uint8_t participant_id[SESSION_ID_SIZE]);
 
 // ============================================================================
 // Connection Health Monitoring
@@ -276,14 +254,12 @@ webrtc_peer_manager_remove_peer(webrtc_peer_manager_t *manager,
  *
  * @note Thread-safe - uses internal locking
  */
-int webrtc_peer_manager_check_gathering_timeouts(webrtc_peer_manager_t *manager,
-                                                 uint32_t timeout_ms);
+int webrtc_peer_manager_check_gathering_timeouts(webrtc_peer_manager_t *manager, uint32_t timeout_ms);
 
 /** Deliver ready transports on the thread that created the manager.
  * Serialize this call with peer removal and manager destruction.
  * NULL is a no-op. Foreign-thread calls leave pending transports untouched. */
-ASCIICHAT_API asciichat_error_t
-webrtc_peer_manager_dispatch_ready(webrtc_peer_manager_t *manager);
+asciichat_error_t webrtc_peer_manager_dispatch_ready(webrtc_peer_manager_t *manager);
 
 /** @} */ // end of webrtc_peer_manager group
 
