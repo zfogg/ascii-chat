@@ -934,6 +934,13 @@ if(NOT TARGET ascii-chat-runtime-objects)
       ascii-chat-runtime-objects
       INTERFACE $<TARGET_OBJECTS:${_runtime_module}>)
   endforeach()
+  # TARGET_OBJECTS does not forward the video module's private link
+  # dependencies.
+  if(TARGET asciichat-libfacedetection)
+    target_link_libraries(
+      ascii-chat-runtime-objects
+      INTERFACE asciichat-libfacedetection)
+  endif()
 endif()
 
 # These combine all modules into a single library for external projects.

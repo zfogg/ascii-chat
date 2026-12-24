@@ -325,6 +325,16 @@
       }
     },
     {
+      "name": "github-benchmarks",
+      "inherits": "github",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "BUILD_SHARED_LIBS": "OFF",
+        "ASCIICHAT_ENABLE_COVERAGE": "OFF",
+        "ASCIICHAT_ENABLE_SANITIZERS": "OFF"
+      }
+    },
+    {
       "name": "docker",
       "displayName": "Docker",
       "description": "Container-oriented Debug configuration with tests enabled and C++20 selected for WebRTC AEC3 compatibility",

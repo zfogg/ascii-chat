@@ -63,6 +63,11 @@ function(
       DEPENDENCY_CACHE_ROOT
       VCPKG_TARGET_TRIPLET
       VCPKG_HOST_TRIPLET)
+  # The Windows toolchain otherwise treats every Debug child as an ASan
+  # build and switches it to a different, release-only vcpkg installation.
+  if(WIN32)
+    list(APPEND _variables ASCIICHAT_ENABLE_SANITIZERS)
+  endif()
   if(USE_MUSL)
     # The musl toolchain resolves its target SDK before compiler detection,
     # including when a dependency is configured as a separate child project.
@@ -154,6 +159,8 @@ function(
       GOTEL_SOURCE_IDENTITY
       GOTEL_INTEGRATION_HASH
       GOTEL_CACHE_TEST_SUPPORT
+      GOTEL_NGHTTP2_INCLUDES
+      GOTEL_NGHTTP2_LIBRARY
       GOTEL_PCRE2_INCLUDES
       GOTEL_PCRE2_LIBRARY
       GOTEL_SQLITE_INCLUDES

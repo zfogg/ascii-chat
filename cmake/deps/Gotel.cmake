@@ -75,11 +75,19 @@ if(
   get_target_property(GOTEL_UTF8PROC_LIBRARY asciichat-utf8proc
                       IMPORTED_LOCATION)
   if(WIN32)
+    set(GOTEL_NGHTTP2_INCLUDES
+        "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/include")
+    set(_nghttp2_dirs "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib")
+    if(VCPKG_BUILD_TYPE STREQUAL "debug")
+      list(PREPEND _nghttp2_dirs
+           "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/lib")
+    endif()
     find_library(
-      _asciichat_gotel_nghttp2_library
-      NAMES nghttp2
-      PATHS "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib" NO_DEFAULT_PATH
-    )
+      GOTEL_NGHTTP2_LIBRARY
+      NAMES nghttp2 nghttp2d NAMES_PER_DIR
+      PATHS ${_nghttp2_dirs} NO_DEFAULT_PATH
+      NO_CACHE)
+    set(_asciichat_gotel_nghttp2_library "${GOTEL_NGHTTP2_LIBRARY}")
   endif()
   set(_asciichat_cached_gotel TRUE)
   foreach(
@@ -97,7 +105,10 @@ if(
       set(_asciichat_cached_gotel FALSE)
     endif()
   endforeach()
-  if(WIN32 AND NOT _asciichat_gotel_nghttp2_library)
+  if(
+    WIN32 AND
+    (NOT GOTEL_NGHTTP2_LIBRARY OR NOT EXISTS "${GOTEL_NGHTTP2_INCLUDES}/nghttp2/nghttp2.h")
+  )
     set(_asciichat_cached_gotel FALSE)
   endif()
 endif()
@@ -583,7 +594,23 @@ if(USE_MUSL AND NOT TARGET nghttp2_static)
   endif()
 endif()
 
-if(NOT USE_MUSL)
+if(WIN32 AND ASCIICHAT_GOTEL_CACHE_CHILD)
+  # The parent already selected the matching vcpkg library. Supplying its
+  # target prevents Gotel's gRPC adapter from fetching a second nghttp2.
+  add_library(asciichat-vcpkg-nghttp2 UNKNOWN IMPORTED GLOBAL)
+  set_target_properties(
+    asciichat-vcpkg-nghttp2
+    PROPERTIES
+      IMPORTED_LOCATION "${GOTEL_NGHTTP2_LIBRARY}" INTERFACE_INCLUDE_DIRECTORIES
+      "${GOTEL_NGHTTP2_INCLUDES}")
+  if(VCPKG_TARGET_TRIPLET MATCHES "-static$")
+    target_compile_definitions(
+      asciichat-vcpkg-nghttp2
+      INTERFACE NGHTTP2_STATICLIB)
+  endif()
+  set(GOTEL_NGHTTP2_TARGET asciichat-vcpkg-nghttp2
+      CACHE STRING "Existing nghttp2 target for gotel gRPC" FORCE)
+elseif(NOT USE_MUSL)
   unset(GOTEL_NGHTTP2_TARGET CACHE)
   unset(GOTEL_NGHTTP2_TARGET)
   # A package-manager target is already configured on Windows/vcpkg. Reuse
@@ -660,7 +687,9 @@ unset(_asciichat_gotel_parent_c_flags)
 
 # Expose one application-owned interface after Gotel has configured its gRPC
 # provider. Consumers must not rediscover nghttp2 or link a host package.
-if(TARGET nghttp2_static)
+if(GOTEL_NGHTTP2_TARGET AND TARGET "${GOTEL_NGHTTP2_TARGET}")
+  set(_asciichat_nghttp2_target "${GOTEL_NGHTTP2_TARGET}")
+elseif(TARGET nghttp2_static)
   set(_asciichat_nghttp2_target nghttp2_static)
 elseif(TARGET nghttp2)
   set(_asciichat_nghttp2_target nghttp2)

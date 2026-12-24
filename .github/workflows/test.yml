@@ -262,13 +262,14 @@ jobs:
       - name: Run unit tests
         env:
           BUILD_DIR: ${{ github.workspace }}/build
+          DEPS_CACHE_PATH: ${{ steps.cache-build.outputs['deps-cache-path'] }}
         run: |
           echo "Running tests with build type: ${{ matrix.build_type }}"
 
           # CLI-action tests launch ascii-chat as a child. Its cached shared
           # dependencies need the same runtime search path as memory tests.
           if [ "$RUNNER_OS" = "Linux" ]; then
-            library_dirs=$(find "$PWD/.cmake-cache" -type f \( -name '*.so' -o -name '*.so.*' \) -printf '%h\n' | sort -u | paste -sd: -)
+            library_dirs=$(find "$(realpath -e "$DEPS_CACHE_PATH")" -type f \( -name '*.so' -o -name '*.so.*' \) -printf '%h\n' | sort -u | paste -sd: -)
             export LD_LIBRARY_PATH="$PWD/build/lib:$library_dirs:${LD_LIBRARY_PATH:-}"
           fi
 
@@ -608,7 +609,7 @@ jobs:
         id: cache-build
         uses: ./.github/actions/cache-build
         with:
-          cache-version: v9
+          cache-version: v10-benchmarks
 
       - name: Configure optimized benchmarks
         shell: bash
@@ -632,7 +633,7 @@ jobs:
             CLANGXX_BIN="clang++"
           fi
 
-          cmake --preset github -B build \
+          cmake --preset github-benchmarks -B build \
             -DCMAKE_C_COMPILER="$CLANG_BIN" \
             -DCMAKE_CXX_COMPILER="$CLANGXX_BIN"
 
