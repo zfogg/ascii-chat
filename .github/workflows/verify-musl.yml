@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: 1a426a3fad4b52b04512a0eed98039ba0cd73059
+          ref: 997f9e7c3d28034f0c85b9fc3a9058178a495049
           fetch-depth: 0
           persist-credentials: false
       - run: |
@@ -29,6 +29,7 @@ jobs:
           grep -q '^FROM ascii-chat-ci-deps AS builder$' docker/ci-release.dockerfile
           sed -i '/^    cmake --build build\/release-musl --target ascii-chat man1/i\    bash scripts/check-musl-fontconfig.sh \&\& \\' docker/ci-release.dockerfile
           grep check-musl docker/ci-release.dockerfile
+          sed -i '/^RUN --mount=type=cache,id=asciichat-deps-/i ARG VALIDATION_PASS' docker/ci-release.dockerfile
           echo "VERSION=$(cmake -DKIND=application -P cmake/install/QueryVersion.cmake | sed -E 's/^v//;s/-.*//')" >> "$GITHUB_ENV"
           echo "LIB=$(cmake -DKIND=library -P cmake/install/QueryVersion.cmake | sed 's|^lib/v||')" >> "$GITHUB_ENV"
           echo "PROTO=$(cmake -DKIND=protocol -P cmake/install/QueryVersion.cmake)" >> "$GITHUB_ENV"
@@ -38,7 +39,7 @@ jobs:
           status=0
           for pass in cold warm; do
             echo "::group::$pass build"
-            if docker buildx build --progress plain --load --no-cache-filter builder -t "check:$pass" \
+            if docker buildx build --progress plain --load --build-arg VALIDATION_PASS="$pass" -t "check:$pass" \
               --build-arg VERSION="$VERSION" --build-arg ASCIICHAT_LIBRARY_VERSION="$LIB" \
               --build-arg ASCIICHAT_PROTOCOL_TAG="$PROTO" --build-arg SOURCE_COMMIT="$(git rev-parse HEAD)" \
               -f docker/ci-release.dockerfile .; then
