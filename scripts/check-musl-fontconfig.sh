@@ -24,6 +24,8 @@ host=$(value MUSL_TARGET)
 test -n "$host"
 grep -F -- "--build=$build" "$log"
 grep -F -- "--host=$host" "$log"
+test -s "$child/external/src/fontconfig-project-build/src/fcarch.o"
+test ! -e "$child/external/src/fontconfig-project-build/src/fcarch"
 test -s "$prefix/lib/libfontconfig.a"
 if ar t "$prefix/lib/libfontconfig.a" | grep -E '\.a$|^r?crt[1in]\.o$'; then
 	echo "Unexpected runtime input in libfontconfig.a" >&2
