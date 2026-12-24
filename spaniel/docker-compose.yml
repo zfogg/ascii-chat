@@ -1,6 +1,8 @@
 name: ascii-chat-otel
 services:
   spaniel:
+    labels:
+      wud.trigger.docker.local.enabled: "true"
     image: ${SPANIEL_IMAGE:-ghcr.io/zfogg/spaniel:latest}
     pull_policy: always
     restart: unless-stopped
