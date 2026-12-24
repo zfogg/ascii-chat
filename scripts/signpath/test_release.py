@@ -44,6 +44,37 @@ class Signing(unittest.TestCase):
         with self.assertRaises(ValueError):
             r.eligible(state, True, 2000)
 
+    def test_completion_response_crosses_deadline(self):
+        for received in (1799.99, 1800, 1800.01):
+            with self.subTest(received=received):
+                now = 1799.9
+                state = STATE.copy()
+
+                def read(_):
+                    nonlocal now
+                    self.assertLess(now, r.WINDOW)
+                    now = received
+                    return response("Completed")
+
+                if received < r.WINDOW:
+                    self.assertEqual(r.poll(state, read, Mock(), r.WINDOW, lambda: now), "ready")
+                else:
+                    with self.assertRaisesRegex(ValueError, "before the deadline"):
+                        r.poll(state, read, Mock(), r.WINDOW, lambda: now)
+
+    def test_slow_alert_requires_fresh_pending_status(self):
+        now = 1799
+
+        def alert(_):
+            nonlocal now
+            now = 1801
+            return "receipt"
+
+        read = Mock(side_effect=[response(WAIT), response("Completed")])
+        with self.assertRaisesRegex(ValueError, "before the deadline"):
+            r.poll(STATE.copy(), read, alert, r.WINDOW, lambda: now, Mock())
+        self.assertEqual(read.call_count, 2)
+
     def test_timeout_then_resume(self):
         state, alert, elapsed = self.simulate("InProgress", WAIT, WAIT)
         self.assertEqual(elapsed, 30)
