@@ -30,6 +30,7 @@ if(PLATFORM_IOS OR USE_MUSL)
       "-fPIC -I${_expat_prefix}/include -I${ASCIICHAT_FREETYPE_PREFIX}/include/freetype2"
   )
   set(_fontconfig_host)
+  set(FONTCACHE_BUILD "")
   if(PLATFORM_IOS)
     set(_fontconfig_cc "${CMAKE_C_COMPILER}")
     string(TOLOWER "${CMAKE_OSX_SYSROOT}" _fontconfig_sysroot)
@@ -68,6 +69,7 @@ if(PLATFORM_IOS OR USE_MUSL)
       set(_fontconfig_host "--host=${_fontconfig_arch}-apple-darwin")
     endif()
   else()
+    set(_fontconfig_host "--host=${MUSL_TARGET}")
     set(_fontconfig_cc "${ASCIICHAT_CLANG_EXECUTABLE}")
     string(APPEND _fontconfig_cflags
            " ${MUSL_KERNEL_CFLAGS} ${ASCIICHAT_MUSL_TARGET_FLAG}")
@@ -86,7 +88,9 @@ if(PLATFORM_IOS OR USE_MUSL)
     endforeach()
   endif()
   if(USE_MUSL)
-    string(APPEND _fontconfig_ldflags " ${MUSL_DEP_LDFLAGS}")
+    # Autoconf puts LDFLAGS before conftest.c. LLD can resolve backward
+    # references to musl and compiler-rt even from later static archives.
+    string(APPEND _fontconfig_ldflags " -fuse-ld=lld ${MUSL_DEP_LDFLAGS}")
   endif()
   dependency_cache_declare(
     fontconfig
@@ -99,6 +103,24 @@ if(PLATFORM_IOS OR USE_MUSL)
   fetchcontent_getproperties(fontconfig)
   if(NOT fontconfig_POPULATED)
     dependency_cache_populate(fontconfig)
+  endif()
+  if(USE_MUSL)
+    find_program(
+      FONTCACHE_CC_FOR_BUILD
+      NAMES cc gcc clang NO_CMAKE_FIND_ROOT_PATH
+      REQUIRED)
+    execute_process(
+      COMMAND
+        "${CMAKE_COMMAND}"
+        -E
+        env
+        "CC_FOR_BUILD=${FONTCACHE_CC_FOR_BUILD}"
+        --
+        sh
+        "${fontconfig_SOURCE_DIR}/config.guess"
+      OUTPUT_VARIABLE _fontconfig_build OUTPUT_STRIP_TRAILING_WHITESPACE
+      COMMAND_ERROR_IS_FATAL ANY)
+    set(FONTCACHE_BUILD "--build=${_fontconfig_build}")
   endif()
   set(FONTCACHE_PREFIX "${FONTCONFIG_PREFIX}")
   set(FONTCACHE_EXPAT_PREFIX "${_expat_prefix}")

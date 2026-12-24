@@ -10,7 +10,11 @@ set(_env
     "PKG_CONFIG_PATH=${FONTCACHE_EXPAT_PREFIX}/lib/pkgconfig:${FONTCACHE_FREETYPE_PREFIX}/lib/pkgconfig"
     "PKG_CONFIG_LIBDIR=${FONTCACHE_EXPAT_PREFIX}/lib/pkgconfig:${FONTCACHE_FREETYPE_PREFIX}/lib/pkgconfig"
     --)
+set(_subdirs "fontconfig fc-case fc-lang src conf.d its po po-conf")
 if(FONTCACHE_MUSL)
+  # Fontconfig 2.14.2 generates the case and language tables with host Python.
+  set(_subdirs "fontconfig fc-case fc-lang src conf.d")
+  list(INSERT _env -1 "CC_FOR_BUILD=${FONTCACHE_CC_FOR_BUILD}")
   set(_wrapper "${CMAKE_BINARY_DIR}/configure-wrapper.sh")
   file(
     CONFIGURE
@@ -59,15 +63,13 @@ externalproject_add(
     --enable-static
     --disable-shared
     --with-baseconfigdir=${FONTCACHE_PREFIX}/etc/fonts
+    ${FONTCACHE_BUILD}
     ${FONTCACHE_HOST}
     # Only the library and its configuration data are needed by consumers.
     # Building upstream tests and command-line tools also tries to use APIs
     # unavailable to iOS targets.
-  BUILD_COMMAND
-    ${_env} make "SUBDIRS=fontconfig fc-case fc-lang src conf.d its po po-conf"
-  INSTALL_COMMAND
-    ${_env} make "SUBDIRS=fontconfig fc-case fc-lang src conf.d its po po-conf"
-    install
+  BUILD_COMMAND ${_env} make "SUBDIRS=${_subdirs}"
+  INSTALL_COMMAND ${_env} make "SUBDIRS=${_subdirs}" install
   INSTALL_BYPRODUCTS "${FONTCACHE_PREFIX}/lib/libfontconfig.a"
   LOG_CONFIGURE TRUE
   LOG_BUILD TRUE
