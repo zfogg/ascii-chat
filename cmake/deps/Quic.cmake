@@ -253,8 +253,17 @@ function(asciichat_configure_quic)
     )
   endif()
 
-  set(_ngtcp2_source "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/ngtcp2")
-  set(_nghttp3_source "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/nghttp3")
+  include("${CMAKE_SOURCE_DIR}/cmake/utils/CachedSource.cmake")
+  asciichat_cached_source_copy(
+    _ngtcp2_source "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/ngtcp2" ngtcp2)
+  asciichat_cached_source_copy(
+    _nghttp3_source "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/nghttp3" nghttp3)
+  # A cached CMake build is bound to its source directory. Give each source
+  # revision its own build tree, shared by checkouts with identical sources.
+  string(SHA256 _ngtcp2_source_key "${_ngtcp2_source}")
+  string(SUBSTRING "${_ngtcp2_source_key}" 0 12 _ngtcp2_source_key)
+  string(SHA256 _nghttp3_source_key "${_nghttp3_source}")
+  string(SUBSTRING "${_nghttp3_source_key}" 0 12 _nghttp3_source_key)
   # External CMake projects cannot share a binary directory across
   # generators. Keep each generator/toolset's build tree in the dependency
   # cache so Ninja, Visual Studio, and other valid host setups coexist.
@@ -282,8 +291,10 @@ function(asciichat_configure_quic)
     string(SUBSTRING "${_quic_openssl_key}" 0 12 _quic_openssl_key)
     string(APPEND _ngtcp2_build "/${_quic_openssl_key}")
   endif()
+  string(APPEND _ngtcp2_build "/${_ngtcp2_source_key}")
   set(_nghttp3_build
-      "${DEPENDENCY_CACHE_BUILD_DIR}/nghttp3/${_quic_generator_cache}")
+      "${DEPENDENCY_CACHE_BUILD_DIR}/nghttp3/${_quic_generator_cache}/${_nghttp3_source_key}"
+  )
   set(ASCIICHAT_NGTCP2_BUILD_DIR "${_ngtcp2_build}" PARENT_SCOPE)
   set(ASCIICHAT_NGHTTP3_BUILD_DIR "${_nghttp3_build}" PARENT_SCOPE)
   # Multi-config generators place each library and import library beneath
@@ -301,15 +312,6 @@ function(asciichat_configure_quic)
   else()
     set(_quic_config_suffix)
     set(_quic_config_args)
-  endif()
-  if(EXISTS "${_nghttp3_build}/CMakeCache.txt")
-    file(READ "${_nghttp3_build}/CMakeCache.txt" _nghttp3_cache)
-    string(
-      FIND "${_nghttp3_cache}"
-      "CMAKE_HOME_DIRECTORY:INTERNAL=${_nghttp3_source}" _nghttp3_source_match)
-    if(_nghttp3_source_match EQUAL -1)
-      file(REMOVE_RECURSE "${_nghttp3_build}")
-    endif()
   endif()
   set(_ngtcp2_library
       "${_ngtcp2_build}/lib${_quic_config_suffix}/${_quic_library_prefix}ngtcp2${_quic_library_suffix}"

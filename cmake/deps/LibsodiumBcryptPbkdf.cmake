@@ -57,13 +57,48 @@ function(configure_libsodium_bcrypt_pbkdf)
   if(NOT EXISTS "${DEP_DIR}/src/openbsd-compat/blowfish.c")
     message(FATAL_ERROR "libsodium-bcrypt-pbkdf source file not found")
   endif()
-  if(WIN32 AND NOT EMSCRIPTEN AND NOT PLATFORM_IOS)
+  if(NOT EMSCRIPTEN AND NOT PLATFORM_IOS)
     include("${CMAKE_SOURCE_DIR}/cmake/utils/CachedChildLibrary.cmake")
     get_target_property(BCRYPT_SODIUM_INCLUDE_DIRS asciichat-libsodium
                         INTERFACE_INCLUDE_DIRECTORIES)
     if(NOT BCRYPT_SODIUM_INCLUDE_DIRS
        OR BCRYPT_SODIUM_INCLUDE_DIRS MATCHES "-NOTFOUND$")
-      message(FATAL_ERROR "The cached bcrypt build needs libsodium headers")
+      # System-package wrappers can expose the include path through the
+      # package variables instead of directly on the interface target.
+      if(_asciichat_libsodium_include)
+        set(BCRYPT_SODIUM_INCLUDE_DIRS "${_asciichat_libsodium_include}")
+      else()
+        find_path(
+          _bcrypt_sodium_include sodium.h
+          HINTS ${LIBSODIUM_INCLUDE_DIRS} ${LIBSODIUM_INCLUDE_DIR})
+        if(_bcrypt_sodium_include)
+          set(BCRYPT_SODIUM_INCLUDE_DIRS "${_bcrypt_sodium_include}")
+        endif()
+      endif()
+    endif()
+    string(CONCAT _bcrypt_genex_prefix "$" "<")
+    string(FIND "${BCRYPT_SODIUM_INCLUDE_DIRS}" "${_bcrypt_genex_prefix}"
+           _bcrypt_genex_offset)
+    if(
+      NOT
+      BCRYPT_SODIUM_INCLUDE_DIRS
+      OR
+      BCRYPT_SODIUM_INCLUDE_DIRS
+      MATCHES
+      "-NOTFOUND$"
+      OR
+      NOT
+      _bcrypt_genex_offset
+      EQUAL
+      -1)
+      if(WIN32)
+        message(FATAL_ERROR "The cached bcrypt build needs libsodium headers")
+      endif()
+      message(
+        STATUS
+          "Using the parent bcrypt build: libsodium headers are not available to a child build"
+      )
+      return()
     endif()
     set(BCRYPT_COMPAT_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/include/compat")
     set(BCRYPT_SANITIZER_COMPILE_FLAGS "${ASCIICHAT_SANITIZER_COMPILE_FLAGS}")

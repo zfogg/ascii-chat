@@ -35,97 +35,51 @@ if(
         ${_asciichat_parent_fetchcontent_updates_disconnected})
     unset(_asciichat_parent_fetchcontent_updates_disconnected)
     set(_vterm_source "${libvterm_SOURCE_DIR}")
-    if(EMSCRIPTEN OR WIN32)
-      include(
-        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
-      if(EMSCRIPTEN)
-        set(ASCIICHAT_CACHED_LIBRARY_SHARED OFF)
-      else()
-        set(ASCIICHAT_CACHED_LIBRARY_SHARED "${BUILD_SHARED_LIBS}")
-      endif()
-      asciichat_cached_child_library(
-        libvterm
-        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/libvterm"
-        "${_vterm_source}"
-        LIBVTERM_SOURCE_DIR
-        vterm
-        asciichat-vterm
-        vterm
-        _vterm_child_binary)
-      target_include_directories(
-        asciichat-vterm
-        INTERFACE "${_vterm_source}/include")
-      if(WIN32 AND NOT EMSCRIPTEN AND ASCIICHAT_CACHED_LIBRARY_SHARED)
-        install(
-          FILES "$<TARGET_FILE:asciichat-vterm>"
-          DESTINATION bin
-          COMPONENT Runtime)
-      endif()
-      return()
+    include(
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+    if(EMSCRIPTEN)
+      set(ASCIICHAT_CACHED_LIBRARY_SHARED OFF)
+    else()
+      set(ASCIICHAT_CACHED_LIBRARY_SHARED "${BUILD_SHARED_LIBS}")
     endif()
-    set(_vterm_binary "${DEPENDENCY_CACHE_BUILD_DIR}/libvterm")
-    file(MAKE_DIRECTORY "${_vterm_binary}/encoding")
-    file(GLOB _tables CONFIGURE_DEPENDS "${_vterm_source}/src/encoding/*.tbl")
-    set(_generated)
-    foreach(_table IN LISTS _tables)
-      get_filename_component(_name "${_table}" NAME_WE)
-      set(_output "${_vterm_binary}/encoding/${_name}.inc")
-      add_custom_command(
-        OUTPUT "${_output}"
-        COMMAND
-          "${CMAKE_COMMAND}"
-          "-DPERL=${PERL_EXECUTABLE}"
-          "-DGENERATOR=${_vterm_source}/tbl2inc_c.pl"
-          "-DINPUT=${_table}"
-          "-DOUTPUT=${_output}"
-          -P
-          "${CMAKE_CURRENT_LIST_DIR}/../scripts/GenerateVtermEncoding.cmake"
-        DEPENDS
-          "${_table}" "${_vterm_source}/tbl2inc_c.pl"
-          "${CMAKE_CURRENT_LIST_DIR}/../scripts/GenerateVtermEncoding.cmake"
-        VERBATIM)
-      list(APPEND _generated "${_output}")
-    endforeach()
-    file(GLOB _sources CONFIGURE_DEPENDS "${_vterm_source}/src/*.c")
-    # Compile encoding.c beside the generated tables, even with an old source
-    # cache.
-    list(REMOVE_ITEM _sources "${_vterm_source}/src/encoding.c")
-    configure_file(
-      "${_vterm_source}/src/encoding.c" "${_vterm_binary}/encoding.c"
-      COPYONLY)
-    add_library(asciichat-vterm ${_sources} "${_vterm_binary}/encoding.c"
-                ${_generated})
+    file(
+      SHA256
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../scripts/GenerateVtermEncoding.cmake"
+      LIBVTERM_GENERATOR_ID)
+    asciichat_cached_child_library(
+      libvterm
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/libvterm"
+      "${_vterm_source}"
+      LIBVTERM_SOURCE_DIR
+      vterm
+      asciichat-vterm
+      vterm
+      _vterm_child_binary)
     target_include_directories(
       asciichat-vterm
-      PUBLIC "${_vterm_source}/include"
-      PRIVATE "${_vterm_source}/src" "${_vterm_binary}")
-    if(WIN32)
-      # Upstream uses the portable C string APIs, not Microsoft's secure CRT
-      # variants.
-      target_compile_definitions(
-        asciichat-vterm
-        PRIVATE _CRT_SECURE_NO_WARNINGS)
-    endif()
-    if(EMSCRIPTEN)
-      target_compile_options(asciichat-vterm PRIVATE -msimd128)
-    endif()
-    if(USE_MUSL)
-      # Clang needs an explicit target and its libc header-isolation flag;
-      # musl-gcc already selects the target and uses GCC's -nostdinc.
-      if(CMAKE_C_COMPILER_ID STREQUAL "Clang"
-         OR CMAKE_C_COMPILER MATCHES "(^|[/\\\\])clang(\\.exe)?$")
-        target_compile_options(
-          asciichat-vterm
-          PRIVATE -nostdlibinc "${ASCIICHAT_MUSL_TARGET_FLAG}")
+      INTERFACE "${_vterm_source}/include")
+    if(WIN32 AND NOT EMSCRIPTEN AND ASCIICHAT_CACHED_LIBRARY_SHARED)
+      install(
+        FILES "$<TARGET_FILE:asciichat-vterm>"
+        DESTINATION bin
+        COMPONENT Runtime)
+    elseif(NOT EMSCRIPTEN)
+      if(ASCIICHAT_CACHED_LIBRARY_SHARED)
+        install(
+          FILES "$<TARGET_FILE:asciichat-vterm>"
+          DESTINATION lib
+          COMPONENT Runtime)
+        install(
+          FILES "$<TARGET_FILE:asciichat-vterm>"
+          DESTINATION lib
+          COMPONENT Development)
+      else()
+        install(
+          FILES "$<TARGET_FILE:asciichat-vterm>"
+          DESTINATION lib
+          COMPONENT Development)
       endif()
-      target_include_directories(
-        asciichat-vterm
-        SYSTEM
-        PRIVATE "${MUSL_INCLUDE_DIR}" "${KERNEL_HEADERS_DIR}")
     endif()
-    set_target_properties(
-      asciichat-vterm
-      PROPERTIES C_STANDARD 99 POSITION_INDEPENDENT_CODE ON)
 
   endfunction()
   asciichat_build_vterm()

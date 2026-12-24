@@ -20,11 +20,9 @@ set(LIBPLATFORM_UTF8PROC_TARGET asciichat-utf8proc
 # always come from the same revision, including local edits.
 set(_ascii_chat_libplatform_source
     "${_ascii_chat_repo_root}/deps/ascii-chat-deps/libplatform")
-if(EMSCRIPTEN OR WIN32)
-  include("${_ascii_chat_repo_root}/cmake/utils/CachedSource.cmake")
-  asciichat_cached_source_copy(_ascii_chat_libplatform_source
-                               "${_ascii_chat_libplatform_source}" libplatform)
-endif()
+include("${_ascii_chat_repo_root}/cmake/utils/CachedSource.cmake")
+asciichat_cached_source_copy(_ascii_chat_libplatform_source
+                             "${_ascii_chat_libplatform_source}" libplatform)
 set(_ascii_chat_libplatform_build "${DEPENDENCY_CACHE_BUILD_DIR}/libplatform")
 if(NOT TARGET libplatform::libplatform)
   set(LIBPLATFORM_PRIVATE_LINK_LIBRARIES "")
@@ -34,14 +32,36 @@ if(NOT TARGET libplatform::libplatform)
       list(APPEND LIBPLATFORM_PRIVATE_LINK_LIBRARIES ${_platform_dependency})
     endif()
   endforeach()
-  if(EMSCRIPTEN OR WIN32)
+  if(
+    EMSCRIPTEN
+    OR
+    WIN32
+    OR
+    APPLE
+    OR
+    (CMAKE_SYSTEM_NAME STREQUAL "Linux" AND
+      (NOT USE_MUSL OR (NOT BUILD_SHARED_LIBS AND NOT LIBPLATFORM_BUILD_SHARED)))
+  )
     include("${_ascii_chat_repo_root}/cmake/utils/CachedChildLibrary.cmake")
     set(ASCIICHAT_CACHED_LIBRARY_SHARED OFF)
     set(LIBPLATFORM_UTF8PROC_ARCHIVE "")
     set(ASCIICHAT_LIBPLATFORM_DEBUG_MEMORY OFF)
     get_target_property(LIBPLATFORM_UTF8PROC_SOURCE_DIR asciichat-utf8proc
                         INTERFACE_INCLUDE_DIRECTORIES)
-    if(WIN32 AND NOT EMSCRIPTEN)
+    if(USE_MUSL)
+      set(LIBPLATFORM_CACHE_MUSL ON)
+      set(LIBPLATFORM_MUSL_FONTCONFIG_INCLUDE "${FONTCONFIG_PREFIX}/include")
+      set(LIBPLATFORM_MUSL_EXECINFO_INCLUDE "${LIBEXECINFO_INCLUDE_DIRS}")
+      set(_libplatform_project
+          "${_ascii_chat_repo_root}/cmake/deps/libplatform-musl")
+      file(
+        SHA256 "${_ascii_chat_repo_root}/cmake/deps/libplatform/CMakeLists.txt"
+        LIBPLATFORM_INTEGRATION_ID)
+    else()
+      set(_libplatform_project "${_ascii_chat_repo_root}/cmake/deps/libplatform"
+      )
+    endif()
+    if(NOT EMSCRIPTEN)
       if(DEFINED LIBPLATFORM_BUILD_SHARED)
         set(ASCIICHAT_CACHED_LIBRARY_SHARED "${LIBPLATFORM_BUILD_SHARED}")
       else()
@@ -59,7 +79,7 @@ if(NOT TARGET libplatform::libplatform)
     endif()
     asciichat_cached_child_library(
       libplatform
-      "${_ascii_chat_repo_root}/cmake/deps/libplatform"
+      "${_libplatform_project}"
       "${_ascii_chat_libplatform_source}"
       LIBPLATFORM_SOURCE_DIR
       libplatform
@@ -67,6 +87,15 @@ if(NOT TARGET libplatform::libplatform)
       platform
       _libplatform_child_binary)
     add_dependencies(asciichat-libplatform-build asciichat-utf8proc-build)
+    if(USE_MUSL)
+      foreach(_platform_child_dependency IN ITEMS asciichat-fontconfig-build
+              asciichat-libexecinfo-build)
+        if(TARGET ${_platform_child_dependency})
+          add_dependencies(asciichat-libplatform-build
+                           ${_platform_child_dependency})
+        endif()
+      endforeach()
+    endif()
     target_include_directories(
       asciichat-libplatform-cached
       INTERFACE "${_ascii_chat_libplatform_source}/include")
@@ -78,6 +107,30 @@ if(NOT TARGET libplatform::libplatform)
     target_link_libraries(
       asciichat-libplatform-cached
       INTERFACE asciichat-utf8proc)
+    if(PLATFORM_IOS)
+      target_link_libraries(
+        asciichat-libplatform-cached
+        INTERFACE "-framework Foundation")
+    endif()
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT EMSCRIPTEN)
+      find_package(Threads REQUIRED)
+      target_link_libraries(
+        asciichat-libplatform-cached
+        INTERFACE
+          ${LIBPLATFORM_PRIVATE_LINK_LIBRARIES} Threads::Threads
+          ${CMAKE_DL_LIBS})
+      if(ASCIICHAT_CACHED_LIBRARY_SHARED)
+        install(
+          FILES "$<TARGET_FILE:asciichat-libplatform-cached>"
+          DESTINATION lib
+          COMPONENT Runtime)
+      else()
+        install(
+          FILES "$<TARGET_FILE:asciichat-libplatform-cached>"
+          DESTINATION lib
+          COMPONENT Development)
+      endif()
+    endif()
     if(WIN32 AND NOT EMSCRIPTEN)
       target_link_libraries(
         asciichat-libplatform-cached
@@ -103,6 +156,11 @@ if(NOT TARGET libplatform::libplatform)
     unset(LIBPLATFORM_UTF8PROC_ARCHIVE)
     unset(LIBPLATFORM_UTF8PROC_SOURCE_DIR)
     unset(ASCIICHAT_LIBPLATFORM_DEBUG_MEMORY)
+    unset(LIBPLATFORM_CACHE_MUSL)
+    unset(LIBPLATFORM_MUSL_FONTCONFIG_INCLUDE)
+    unset(LIBPLATFORM_MUSL_EXECINFO_INCLUDE)
+    unset(LIBPLATFORM_INTEGRATION_ID)
+    unset(_libplatform_project)
     unset(_platform_definitions)
   else()
     add_subdirectory(

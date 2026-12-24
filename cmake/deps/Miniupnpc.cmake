@@ -60,7 +60,73 @@ if(PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
       miniupnpc
       DOWNLOAD_EXTRACT_TIMESTAMP
       TRUE)
-    dependency_cache_makeavailable(miniupnpc)
+    fetchcontent_getproperties(miniupnpc)
+    if(NOT miniupnpc_POPULATED)
+      dependency_cache_populate(miniupnpc)
+    endif()
+    include(
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+    set(MINIUPNPC_CACHE_SHARED "${BUILD_SHARED_LIBS}")
+    set(ASCIICHAT_CACHED_LIBRARY_SHARED "${BUILD_SHARED_LIBS}")
+    if(BUILD_SHARED_LIBS)
+      set(_miniupnpc_target libminiupnpc-shared)
+    else()
+      set(_miniupnpc_target libminiupnpc-static)
+    endif()
+    asciichat_cached_child_library(
+      miniupnpc
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/miniupnpc"
+      "${miniupnpc_SOURCE_DIR}"
+      MINIUPNPC_SOURCE_DIR
+      ${_miniupnpc_target}
+      ${_miniupnpc_target}
+      miniupnpc
+      _miniupnpc_child_binary)
+    unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
+    if(NOT BUILD_SHARED_LIBS)
+      target_compile_definitions(
+        ${_miniupnpc_target}
+        INTERFACE MINIUPNP_STATICLIB)
+    endif()
+    target_include_directories(
+      ${_miniupnpc_target}
+      INTERFACE "${miniupnpc_SOURCE_DIR}/miniupnpc/include")
+    if(WIN32)
+      target_link_libraries(${_miniupnpc_target} INTERFACE ws2_32 iphlpapi)
+    endif()
+    add_library(miniupnpc::miniupnpc ALIAS ${_miniupnpc_target})
+    if(BUILD_SHARED_LIBS AND WIN32)
+      install(
+        FILES "$<TARGET_FILE:${_miniupnpc_target}>"
+        DESTINATION bin
+        COMPONENT Runtime)
+      install(
+        FILES "$<TARGET_LINKER_FILE:${_miniupnpc_target}>"
+        DESTINATION lib
+        COMPONENT Development)
+    elseif(BUILD_SHARED_LIBS)
+      if(APPLE)
+        set(_miniupnpc_install_pattern "libminiupnpc*.dylib")
+      else()
+        set(_miniupnpc_install_pattern "libminiupnpc.so*")
+      endif()
+      install(
+        DIRECTORY "${_miniupnpc_child_binary}/lib/"
+        DESTINATION lib
+        COMPONENT Development
+        FILES_MATCHING
+        PATTERN "${_miniupnpc_install_pattern}")
+    else()
+      install(
+        FILES "$<TARGET_FILE:${_miniupnpc_target}>"
+        DESTINATION lib
+        COMPONENT Development)
+    endif()
+    install(
+      DIRECTORY "${miniupnpc_SOURCE_DIR}/miniupnpc/include/"
+      DESTINATION include/miniupnpc
+      COMPONENT Development)
+    set(_miniupnpc_source "${miniupnpc_SOURCE_DIR}" PARENT_SCOPE)
   endfunction()
   asciichat_build_miniupnpc()
   set(_asciichat_miniupnpc_found TRUE)
@@ -70,7 +136,7 @@ if(PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
     target_link_libraries(asciichat-miniupnpc INTERFACE miniupnpc::miniupnpc)
     target_include_directories(
       asciichat-miniupnpc
-      INTERFACE "${miniupnpc_SOURCE_DIR}/miniupnpc/include")
+      INTERFACE "${_miniupnpc_source}/miniupnpc/include")
   endif()
   if(TARGET asciichat-project-options)
     target_compile_definitions(

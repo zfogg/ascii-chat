@@ -39,13 +39,13 @@ endif()
 # =============================================================================
 # Kernel headers for musl (needed for ALSA, V4L2, etc.)
 # =============================================================================
-set(KERNEL_HEADERS_DIR "${MUSL_DEPS_DIR_STATIC}/kernel-headers")
+set(KERNEL_HEADERS_DIR "${DEPENDENCY_CACHE_SRC_DIR}/linux-headers")
 # The toolchain is loaded before this module, so dependency subprojects that
 # consume the global C/C++ flags would otherwise miss the staged kernel
 # headers.  Keep the explicit path in both language flag sets after the cache
 # location is known.
-string(APPEND CMAKE_C_FLAGS " -isystem ${KERNEL_HEADERS_DIR}")
-string(APPEND CMAKE_CXX_FLAGS " -isystem ${KERNEL_HEADERS_DIR}")
+string(APPEND CMAKE_C_FLAGS " -isystem \"${KERNEL_HEADERS_DIR}\"")
+string(APPEND CMAKE_CXX_FLAGS " -isystem \"${KERNEL_HEADERS_DIR}\"")
 
 # Find and copy kernel headers if needed
 set(_asciichat_kernel_header_found FALSE)
@@ -61,9 +61,10 @@ foreach(HEADER_PATH ${KERNEL_HEADER_SEARCH_PATHS})
 endforeach()
 
 if(_asciichat_kernel_header_found)
-  if(NOT EXISTS "${KERNEL_HEADERS_DIR}/linux")
+  file(MAKE_DIRECTORY "${KERNEL_HEADERS_DIR}")
+  file(LOCK "${KERNEL_HEADERS_DIR}/.populate.lock" GUARD FILE TIMEOUT 1200)
+  if(NOT EXISTS "${KERNEL_HEADERS_DIR}/.complete")
     message(STATUS "Copying kernel headers to ${KERNEL_HEADERS_DIR}...")
-    file(MAKE_DIRECTORY "${KERNEL_HEADERS_DIR}")
 
     if(EXISTS "/usr/include/linux")
       file(COPY "/usr/include/linux" DESTINATION "${KERNEL_HEADERS_DIR}")
@@ -96,6 +97,7 @@ if(_asciichat_kernel_header_found)
       file(COPY "/usr/include/asm-generic" DESTINATION "${KERNEL_HEADERS_DIR}")
     endif()
 
+    file(WRITE "${KERNEL_HEADERS_DIR}/.complete" "kernel headers staged\n")
     message(STATUS "Kernel headers copied successfully")
   else()
     message(
@@ -113,7 +115,7 @@ if(_asciichat_kernel_header_found)
       ASCIICHAT_CLANG_RESOURCE_DIR OUTPUT_STRIP_TRAILING_WHITESPACE
     COMMAND_ERROR_IS_FATAL ANY)
   set(MUSL_KERNEL_CFLAGS
-      "--target=${MUSL_TARGET} -nostdinc -isystem ${ASCIICHAT_CLANG_RESOURCE_DIR}/include -isystem ${MUSL_INCLUDE_DIR} -isystem ${KERNEL_HEADERS_DIR} -fPIC"
+      "--target=${MUSL_TARGET} -nostdinc -isystem \"${ASCIICHAT_CLANG_RESOURCE_DIR}/include\" -isystem \"${MUSL_INCLUDE_DIR}\" -isystem \"${KERNEL_HEADERS_DIR}\" -fPIC"
   )
   if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64|ARM64")
     # Debian's AArch64 libgcc outlines atomics through lse-init.o, which

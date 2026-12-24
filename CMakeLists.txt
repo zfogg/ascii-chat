@@ -100,6 +100,22 @@ include(${CMAKE_SOURCE_DIR}/cmake/platform/iOS.cmake)
 
 configure_selected_compiler_pre_project()
 
+# The musl toolchain needs its platform-specific cached headers and runtime
+# during compiler detection, before CMake has identified the compiler.
+if(USE_MUSL)
+  set(DEPENDENCY_CACHE_MUSL ON)
+  if((NOT DEFINED ASCIICHAT_ENABLE_SANITIZERS OR ASCIICHAT_ENABLE_SANITIZERS)
+     AND CMAKE_BUILD_TYPE MATCHES "^(Debug|Sanitize|TSan)$")
+    set(DEPENDENCY_CACHE_SANITIZERS ON)
+  endif()
+  if(_ASCIICHAT_PRE_PROJECT_COMPILER STREQUAL "GCC")
+    set(DEPENDENCY_CACHE_COMPILER_HINT GNU)
+  elseif(_ASCIICHAT_PRE_PROJECT_COMPILER STREQUAL "CLANG")
+    set(DEPENDENCY_CACHE_COMPILER_HINT Clang)
+  endif()
+  cmake_utils_dependency_cache_configure()
+endif()
+
 # Enable C++ for project dependencies and source instrumentation
 if(APPLE)
   set(PROJECT_LANGUAGES C CXX OBJC)
@@ -117,6 +133,20 @@ project(
   DESCRIPTION "${PROJECT_DESCRIPTION_ONELINE}"
   HOMEPAGE_URL "${PROJECT_HOMEPAGE_URL}"
   LANGUAGES ${PROJECT_LANGUAGES})
+
+if(
+  USE_MUSL
+  AND
+  DEPENDENCY_CACHE_COMPILER_HINT
+  AND
+  NOT
+  CMAKE_C_COMPILER_ID
+  STREQUAL
+  DEPENDENCY_CACHE_COMPILER_HINT)
+  message(
+    FATAL_ERROR
+      "The selected musl compiler does not match the cache compiler family")
+endif()
 
 # The toolchain and compiler are known after project().
 set(DEPENDENCY_CACHE_MUSL "${USE_MUSL}")

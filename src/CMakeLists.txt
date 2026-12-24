@@ -98,6 +98,18 @@ if(BUILD_EXECUTABLES)
     if(_asciichat_gotel_cache_dir)
       list(APPEND _dependency_rpaths "${_asciichat_gotel_cache_dir}/lib")
     endif()
+    if(
+      BUILD_SHARED_LIBS
+      AND
+      NOT
+      CMAKE_BUILD_TYPE
+      MATCHES
+      "^(Release|RelWithDebInfo)$"
+      AND
+      TARGET
+      asciichat-rnp-cached)
+      list(APPEND _dependency_rpaths "$<TARGET_FILE_DIR:asciichat-rnp-cached>")
+    endif()
     if(ASCIICHAT_NGTCP2_BUILD_DIR AND ASCIICHAT_NGHTTP3_BUILD_DIR)
       list(
         APPEND _dependency_rpaths "${ASCIICHAT_NGTCP2_BUILD_DIR}/lib"
@@ -191,6 +203,9 @@ if(BUILD_EXECUTABLES)
     # musl, and Windows release configurations.
     add_dependencies(ascii-chat generate_version)
     target_link_libraries(ascii-chat PRIVATE ascii-chat-runtime-objects)
+    if(TARGET asciichat-bcrypt-cached)
+      target_link_libraries(ascii-chat PRIVATE asciichat-bcrypt-cached)
+    endif()
     target_link_libraries(
       ascii-chat
       PRIVATE asciichat-core-dependencies asciichat-bearssl)

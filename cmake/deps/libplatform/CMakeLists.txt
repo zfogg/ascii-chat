@@ -1,5 +1,8 @@
 cmake_minimum_required(VERSION 3.30)
 project(cached_libplatform LANGUAGES C)
+if(PLATFORM_IOS)
+  enable_language(OBJC)
+endif()
 get_filename_component(_repo "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
 set(BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(LIBPLATFORM_BUILD_SHARED "${ASCIICHAT_CACHED_LIBRARY_SHARED}"

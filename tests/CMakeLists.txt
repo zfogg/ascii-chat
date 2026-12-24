@@ -699,9 +699,12 @@ if(BUILD_TESTS)
   target_include_directories(
     unit_tests
     PRIVATE
-      ${CMAKE_SOURCE_DIR}/include ${CMAKE_SOURCE_DIR}/src/common
-      ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/lib
+      ${CMAKE_SOURCE_DIR}/include
+      ${CMAKE_SOURCE_DIR}/src/common
+      ${CMAKE_SOURCE_DIR}/src
+      ${CMAKE_SOURCE_DIR}/lib
       ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libplatform/include
+      ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libplatform/lib
       ${_ascii_tests_mimalloc_include})
   target_compile_options(unit_tests PRIVATE -Wno-c++11-narrowing)
   target_compile_definitions(

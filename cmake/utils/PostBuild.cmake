@@ -196,7 +196,18 @@ function(copy_windows_dlls TARGET_NAME)
       asciichat-libflags-cached
       asciichat-sqlite3-cached
       asciichat-rnp-json-c
-      asciichat-rnp-sexpp)
+      asciichat-rnp-sexpp
+      freetype
+      zlib
+      expat
+      opus
+      libzstd_shared
+      libminiupnpc-shared
+      pcre2-8-shared
+      portaudio
+      websockets_shared
+      datachannel
+      mimalloc)
       if(TARGET ${_cached_runtime_target})
         get_target_property(_cached_runtime_imported ${_cached_runtime_target}
                             IMPORTED)
@@ -211,6 +222,40 @@ function(copy_windows_dlls TARGET_NAME)
               "$<TARGET_FILE:${_cached_runtime_target}>"
               "$<TARGET_FILE_DIR:${TARGET_NAME}>"
             COMMENT "Staging cached ${_cached_runtime_target} runtime"
+            VERBATIM)
+        endif()
+      endif()
+    endforeach()
+
+    foreach(_abseil_target IN LISTS ASCIICHAT_ABSEIL_TARGETS)
+      if(TARGET ${_abseil_target})
+        get_target_property(_abseil_type ${_abseil_target} TYPE)
+        if(_abseil_type STREQUAL "SHARED_LIBRARY")
+          add_custom_command(
+            TARGET ${TARGET_NAME}
+            POST_BUILD
+            COMMAND
+              "${CMAKE_COMMAND}" -E copy_if_different
+              "$<TARGET_FILE:${_abseil_target}>"
+              "$<TARGET_FILE_DIR:${TARGET_NAME}>"
+            COMMENT "Staging cached Abseil runtime"
+            VERBATIM)
+        endif()
+      endif()
+    endforeach()
+
+    foreach(_catch2_target IN LISTS ASCIICHAT_CATCH2_TARGETS)
+      if(TARGET ${_catch2_target})
+        get_target_property(_catch2_type ${_catch2_target} TYPE)
+        if(_catch2_type STREQUAL "SHARED_LIBRARY")
+          add_custom_command(
+            TARGET ${TARGET_NAME}
+            POST_BUILD
+            COMMAND
+              "${CMAKE_COMMAND}" -E copy_if_different
+              "$<TARGET_FILE:${_catch2_target}>"
+              "$<TARGET_FILE_DIR:${TARGET_NAME}>"
+            COMMENT "Staging cached Catch2 runtime"
             VERBATIM)
         endif()
       endif()

@@ -88,7 +88,7 @@ function(ascii_build_tooling_runtime)
     # don't propagate
     set_target_properties(
       ascii-panic-report
-      PROPERTIES OUTPUT_NAME "ascii-panic-report")
+      PROPERTIES OUTPUT_NAME "ascii-panic-report" LINKER_LANGUAGE CXX)
   endif()
 
 endfunction()

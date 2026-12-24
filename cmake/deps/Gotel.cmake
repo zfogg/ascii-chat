@@ -22,20 +22,12 @@ set(_asciichat_sequel_revision 3f08afb271af2ff10fbf7caf27cb0bd739d2421c)
 string(SUBSTRING "${_asciichat_sequel_revision}" 0 12
        _asciichat_sequel_revision_short)
 
-# On Windows shared builds, keep telemetry and its generated OTLP/Sequel build
-# graph in one persistent child project. Other configurations retain the
-# existing provider until their equivalent child graph is available.
+# Keep telemetry and its generated OTLP/Sequel build graph in one persistent
+# child project when its providers can be passed to a standalone build.
 set(_asciichat_cached_gotel FALSE)
 if(
-  WIN32
-  AND
-  BUILD_SHARED_LIBS
-  AND
-  NOT
-  BUILD_STATIC_LIBS
-  AND
-  NOT
-  BUILD_TESTS
+  (WIN32 AND USE_VCPKG OR
+   CMAKE_SYSTEM_NAME STREQUAL "Linux" OR PLATFORM_IOS)
   AND
   NOT
   ASCIICHAT_GOTEL_CACHE_CHILD
@@ -47,27 +39,48 @@ if(
   asciichat-utf8proc
   AND
   TARGET
-  asciichat-pcre2
-  AND
-  USE_VCPKG)
+  asciichat-pcre2)
   get_target_property(GOTEL_PCRE2_INCLUDES asciichat-pcre2
                       INTERFACE_INCLUDE_DIRECTORIES)
   get_target_property(GOTEL_PCRE2_LIBRARY asciichat-pcre2
                       INTERFACE_LINK_LIBRARIES)
+  if(TARGET "${GOTEL_PCRE2_LIBRARY}")
+    if(WIN32)
+      get_target_property(_gotel_pcre2_location "${GOTEL_PCRE2_LIBRARY}"
+                          IMPORTED_IMPLIB)
+    endif()
+    if(NOT _gotel_pcre2_location OR _gotel_pcre2_location MATCHES "-NOTFOUND$")
+      get_target_property(_gotel_pcre2_location "${GOTEL_PCRE2_LIBRARY}"
+                          IMPORTED_LOCATION)
+    endif()
+    if(NOT _gotel_pcre2_location OR _gotel_pcre2_location MATCHES "-NOTFOUND$")
+      get_target_property(_gotel_pcre2_location "${GOTEL_PCRE2_LIBRARY}"
+                          INTERFACE_LINK_LIBRARIES)
+    endif()
+    if(_gotel_pcre2_location AND NOT _gotel_pcre2_location MATCHES "-NOTFOUND$")
+      set(GOTEL_PCRE2_LIBRARY "${_gotel_pcre2_location}")
+    endif()
+  endif()
   get_target_property(GOTEL_SQLITE_INCLUDES asciichat-sqlite3
                       INTERFACE_INCLUDE_DIRECTORIES)
   get_target_property(GOTEL_SQLITE_RUNTIME asciichat-sqlite3-cached
                       IMPORTED_LOCATION)
   get_target_property(GOTEL_SQLITE_LIBRARY asciichat-sqlite3-cached
                       IMPORTED_IMPLIB)
+  if(NOT WIN32 OR NOT BUILD_SHARED_LIBS)
+    set(GOTEL_SQLITE_LIBRARY "${GOTEL_SQLITE_RUNTIME}")
+  endif()
   get_target_property(GOTEL_UTF8PROC_INCLUDES asciichat-utf8proc
                       INTERFACE_INCLUDE_DIRECTORIES)
   get_target_property(GOTEL_UTF8PROC_LIBRARY asciichat-utf8proc
                       IMPORTED_LOCATION)
-  find_library(
-    _asciichat_gotel_nghttp2_library
-    NAMES nghttp2
-    PATHS "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib" NO_DEFAULT_PATH)
+  if(WIN32)
+    find_library(
+      _asciichat_gotel_nghttp2_library
+      NAMES nghttp2
+      PATHS "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib" NO_DEFAULT_PATH
+    )
+  endif()
   set(_asciichat_cached_gotel TRUE)
   foreach(
     _input
@@ -79,19 +92,22 @@ if(
     GOTEL_SQLITE_RUNTIME
     GOTEL_SQLITE_LIBRARY
     GOTEL_UTF8PROC_INCLUDES
-    GOTEL_UTF8PROC_LIBRARY
-    _asciichat_gotel_nghttp2_library)
+    GOTEL_UTF8PROC_LIBRARY)
     if(NOT ${_input} OR NOT IS_ABSOLUTE "${${_input}}")
       set(_asciichat_cached_gotel FALSE)
     endif()
   endforeach()
+  if(WIN32 AND NOT _asciichat_gotel_nghttp2_library)
+    set(_asciichat_cached_gotel FALSE)
+  endif()
 endif()
 if(_asciichat_cached_gotel)
-  message(STATUS "Using cached shared Gotel build")
+  message(STATUS "Using cached Gotel build")
   include("${CMAKE_CURRENT_LIST_DIR}/../utils/CachedChildLibrary.cmake")
   file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" GOTEL_INTEGRATION_HASH)
   set(GOTEL_SOURCE_IDENTITY "${_asciichat_gotel_source}")
-  set(ASCIICHAT_CACHED_LIBRARY_SHARED ON)
+  set(GOTEL_CACHE_TEST_SUPPORT "${BUILD_TESTS}")
+  set(ASCIICHAT_CACHED_LIBRARY_SHARED "${BUILD_SHARED_LIBS}")
   asciichat_cached_child_library(
     gotel
     "${CMAKE_CURRENT_LIST_DIR}/gotel"
@@ -103,18 +119,56 @@ if(_asciichat_cached_gotel)
     _gotel_child_binary)
   unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
   add_dependencies(asciichat-gotel-build asciichat-sqlite3mc-build
-                   asciichat-utf8proc-build)
+                   asciichat-utf8proc-build asciichat-pcre2)
+  if(TARGET asciichat-openssl-musl)
+    add_dependencies(asciichat-gotel-build asciichat-openssl-musl)
+  endif()
   add_library(gotel::gotel ALIAS gotel)
-  foreach(_library IN ITEMS otlp_c sequel gotel_cxx)
-    add_library(${_library} SHARED IMPORTED GLOBAL)
+  if(BUILD_TESTS)
+    add_library(asciichat-gotel-testing STATIC IMPORTED GLOBAL)
     set_target_properties(
-      ${_library}
+      asciichat-gotel-testing
       PROPERTIES
         IMPORTED_LOCATION
-        "${_gotel_child_binary}/bin/${_library}${CMAKE_SHARED_LIBRARY_SUFFIX}"
-        IMPORTED_IMPLIB
-        "${_gotel_child_binary}/lib/${CMAKE_IMPORT_LIBRARY_PREFIX}${_library}${CMAKE_IMPORT_LIBRARY_SUFFIX}"
+        "${_gotel_child_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}gotel-testing${CMAKE_STATIC_LIBRARY_SUFFIX}"
     )
+    target_include_directories(
+      asciichat-gotel-testing
+      INTERFACE "${_asciichat_gotel_source}/c/include")
+    target_link_libraries(asciichat-gotel-testing INTERFACE gotel)
+    add_dependencies(asciichat-gotel-testing asciichat-gotel-build)
+    add_library(gotel::testing ALIAS asciichat-gotel-testing)
+  endif()
+  foreach(_library IN ITEMS otlp_c sequel gotel_cxx)
+    if(BUILD_SHARED_LIBS)
+      add_library(${_library} SHARED IMPORTED GLOBAL)
+    else()
+      add_library(${_library} STATIC IMPORTED GLOBAL)
+    endif()
+    if(WIN32 AND BUILD_SHARED_LIBS)
+      set_target_properties(
+        ${_library}
+        PROPERTIES
+          IMPORTED_LOCATION
+          "${_gotel_child_binary}/bin/${_library}${CMAKE_SHARED_LIBRARY_SUFFIX}"
+          IMPORTED_IMPLIB
+          "${_gotel_child_binary}/lib/${CMAKE_IMPORT_LIBRARY_PREFIX}${_library}${CMAKE_IMPORT_LIBRARY_SUFFIX}"
+      )
+    elseif(BUILD_SHARED_LIBS)
+      set_target_properties(
+        ${_library}
+        PROPERTIES
+          IMPORTED_LOCATION
+          "${_gotel_child_binary}/lib/${CMAKE_SHARED_LIBRARY_PREFIX}${_library}${CMAKE_SHARED_LIBRARY_SUFFIX}"
+      )
+    else()
+      set_target_properties(
+        ${_library}
+        PROPERTIES
+          IMPORTED_LOCATION
+          "${_gotel_child_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${_library}${CMAKE_STATIC_LIBRARY_SUFFIX}"
+      )
+    endif()
     add_dependencies(${_library} asciichat-gotel-build)
   endforeach()
   add_library(otlp-c::otlp_c ALIAS otlp_c)
@@ -124,36 +178,174 @@ if(_asciichat_cached_gotel)
       "${DEPENDENCY_CACHE_SRC_DIR}/sequel/${_asciichat_sequel_revision_short}/include"
   )
   set(_gotel_otlp_include "${DEPENDENCY_CACHE_SRC_DIR}/otlp-c/include")
+  if(NOT WIN32)
+    include(FetchContent)
+    set(_gotel_sequel_source
+        "${DEPENDENCY_CACHE_SRC_DIR}/sequel/${_asciichat_sequel_revision_short}"
+    )
+    if(EXISTS "${_gotel_sequel_source}/CMakeLists.txt")
+      dependency_cache_declare(
+        sequel SOURCE_DIR "${_gotel_sequel_source}" BINARY_DIR
+        "${DEPENDENCY_CACHE_BUILD_DIR}/sequel/${_asciichat_sequel_revision_short}"
+      )
+    else()
+      dependency_cache_declare(
+        sequel
+        GIT_REPOSITORY
+        https://github.com/zfogg/sequel.git
+        GIT_TAG
+        "${_asciichat_sequel_revision}"
+        SOURCE_DIR
+        "${_gotel_sequel_source}"
+        BINARY_DIR
+        "${DEPENDENCY_CACHE_BUILD_DIR}/sequel/${_asciichat_sequel_revision_short}"
+      )
+    endif()
+    dependency_cache_populate(sequel)
+    if(EXISTS "${DEPENDENCY_CACHE_SRC_DIR}/otlp-c/CMakeLists.txt")
+      dependency_cache_declare(
+        otlp_c SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/otlp-c" BINARY_DIR
+        "${DEPENDENCY_CACHE_BUILD_DIR}/otlp-c")
+    else()
+      dependency_cache_declare(
+        otlp_c
+        GIT_REPOSITORY
+        https://github.com/riboseinc/otlp-c.git
+        GIT_TAG
+        0798449d66331c3953b8ba9354164cfbf2f3bdaf
+        SOURCE_DIR
+        "${DEPENDENCY_CACHE_SRC_DIR}/otlp-c"
+        BINARY_DIR
+        "${DEPENDENCY_CACHE_BUILD_DIR}/otlp-c")
+    endif()
+    dependency_cache_populate(otlp_c)
+  endif()
   file(MAKE_DIRECTORY "${_gotel_sequel_include}" "${_gotel_otlp_include}")
   target_include_directories(sequel INTERFACE "${_gotel_sequel_include}")
   target_include_directories(otlp_c INTERFACE "${_gotel_otlp_include}")
-  target_compile_definitions(otlp_c INTERFACE OTLP_C_SHARED_LIB=1)
+  if(BUILD_SHARED_LIBS)
+    target_compile_definitions(otlp_c INTERFACE OTLP_C_SHARED_LIB=1)
+  endif()
   target_include_directories(
     gotel
     INTERFACE "${_asciichat_gotel_source}/c/include")
   target_compile_definitions(gotel INTERFACE GOTEL_WITH_SQLITE=1)
+  if(NOT BUILD_SHARED_LIBS)
+    target_compile_definitions(gotel INTERFACE GOTEL_STATIC)
+    target_compile_definitions(gotel_cxx INTERFACE GOTEL_CXX_STATIC)
+    target_compile_definitions(sequel INTERFACE SEQUEL_STATIC)
+  endif()
   target_link_libraries(gotel INTERFACE otlp_c sequel asciichat-sqlite3)
+  if(NOT WIN32)
+    if(NOT TARGET OpenSSL::SSL)
+      find_package(OpenSSL REQUIRED)
+    endif()
+    target_link_libraries(gotel INTERFACE OpenSSL::SSL OpenSSL::Crypto)
+    if(NOT BUILD_SHARED_LIBS)
+      find_package(Threads REQUIRED)
+      target_link_libraries(
+        gotel
+        INTERFACE
+          asciichat-utf8proc asciichat-pcre2 Threads::Threads m ${CMAKE_DL_LIBS}
+      )
+    endif()
+  endif()
   target_include_directories(
     gotel_cxx
     INTERFACE "${_asciichat_gotel_source}/c/src/cxx/include")
   target_link_libraries(gotel_cxx INTERFACE gotel)
   add_library(asciichat-nghttp2 INTERFACE)
+  if(NOT WIN32)
+    set(_gotel_nghttp2_source "${DEPENDENCY_CACHE_SRC_DIR}/nghttp2/43b29f991403"
+    )
+    set(_gotel_nghttp2_build "${_gotel_child_binary}/dependencies/nghttp2/gotel"
+    )
+    if(EXISTS "${_gotel_nghttp2_source}/CMakeLists.txt")
+      dependency_cache_declare(
+        gotel_nghttp2 SOURCE_DIR "${_gotel_nghttp2_source}" BINARY_DIR
+        "${_gotel_nghttp2_build}")
+    else()
+      dependency_cache_declare(
+        gotel_nghttp2
+        GIT_REPOSITORY
+        https://github.com/nghttp2/nghttp2.git
+        GIT_TAG
+        43b29f991403b5419dd0bea2840581078ead9bf8
+        SOURCE_DIR
+        "${_gotel_nghttp2_source}"
+        BINARY_DIR
+        "${_gotel_nghttp2_build}")
+    endif()
+    dependency_cache_populate(gotel_nghttp2)
+    file(MAKE_DIRECTORY "${_gotel_nghttp2_build}/lib/includes")
+    if(BUILD_SHARED_LIBS)
+      set(_asciichat_gotel_nghttp2_library
+          "${_gotel_child_binary}/lib/${CMAKE_SHARED_LIBRARY_PREFIX}nghttp2${CMAKE_SHARED_LIBRARY_SUFFIX}"
+      )
+    else()
+      set(_asciichat_gotel_nghttp2_library
+          "${_gotel_child_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}nghttp2${CMAKE_STATIC_LIBRARY_SUFFIX}"
+      )
+      target_compile_definitions(asciichat-nghttp2 INTERFACE NGHTTP2_STATICLIB)
+      target_link_libraries(otlp_c INTERFACE asciichat-nghttp2)
+    endif()
+    target_include_directories(
+      asciichat-nghttp2
+      INTERFACE
+        "${_gotel_nghttp2_source}/lib/includes"
+        "${_gotel_nghttp2_build}/lib/includes")
+    add_dependencies(asciichat-nghttp2 asciichat-gotel-build)
+  endif()
   target_link_libraries(
     asciichat-nghttp2
     INTERFACE "${_asciichat_gotel_nghttp2_library}")
+  if(WIN32 AND NOT BUILD_SHARED_LIBS)
+    target_link_libraries(
+      gotel
+      INTERFACE asciichat-utf8proc asciichat-pcre2 shell32 advapi32)
+    target_link_libraries(
+      otlp_c
+      INTERFACE
+        asciichat-nghttp2 OpenSSL::SSL OpenSSL::Crypto ws2_32 crypt32 bcrypt)
+  endif()
   include_directories("${_asciichat_gotel_source}/c/include"
                       "${_gotel_otlp_include}" "${_gotel_sequel_include}")
   add_compile_definitions(GOTEL_WITH_SQLITE=1)
   foreach(_library IN ITEMS gotel gotel_cxx otlp_c sequel)
+    if(WIN32 AND BUILD_SHARED_LIBS)
+      install(
+        FILES "$<TARGET_FILE:${_library}>"
+        DESTINATION bin
+        COMPONENT Runtime)
+      install(
+        FILES "$<TARGET_LINKER_FILE:${_library}>"
+        DESTINATION lib
+        COMPONENT Development)
+    elseif(BUILD_SHARED_LIBS)
+      install(
+        FILES "$<TARGET_FILE:${_library}>"
+        DESTINATION lib
+        COMPONENT Runtime)
+    else()
+      install(
+        FILES "$<TARGET_FILE:${_library}>"
+        DESTINATION lib
+        COMPONENT Development)
+    endif()
+  endforeach()
+  if(NOT WIN32 AND BUILD_SHARED_LIBS)
     install(
-      FILES "$<TARGET_FILE:${_library}>"
-      DESTINATION bin
-      COMPONENT Runtime)
+      DIRECTORY "${_gotel_child_binary}/lib/"
+      DESTINATION lib
+      COMPONENT Runtime
+      FILES_MATCHING
+      PATTERN "libnghttp2.so*")
+  elseif(NOT WIN32)
     install(
-      FILES "$<TARGET_LINKER_FILE:${_library}>"
+      FILES "${_asciichat_gotel_nghttp2_library}"
       DESTINATION lib
       COMPONENT Development)
-  endforeach()
+  endif()
   return()
 endif()
 
@@ -366,10 +558,7 @@ if(USE_MUSL AND NOT TARGET nghttp2_static)
         "${CMAKE_DISABLE_FIND_PACKAGE_${_package}}")
     set(CMAKE_DISABLE_FIND_PACKAGE_${_package} TRUE)
   endforeach()
-  dependency_cache_declare(
-    nghttp2 GIT_REPOSITORY https://github.com/nghttp2/nghttp2.git GIT_TAG
-    43b29f991403b5419dd0bea2840581078ead9bf8)
-  dependency_cache_makeavailable(nghttp2)
+  dependency_cache_makeavailable(gotel_nghttp2)
   foreach(
     _package
     Libngtcp2

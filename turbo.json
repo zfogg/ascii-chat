@@ -12,6 +12,13 @@
     "source": {
       "dependsOn": ["^source"]
     },
+    "@ascii-chat/shared#source": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/web/packages/ascii-chat/src/capture/cameraRate.ts",
+        "$TURBO_ROOT$/web/packages/ascii-chat/src/service.ts"
+      ]
+    },
     "build:artifact": {
       "dependsOn": ["^source"],
       "env": [
@@ -35,7 +42,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/LICENSE.txt",
-        "$TURBO_ROOT$/scripts/lib/wasm-version.mjs"
+        "$TURBO_ROOT$/web/web/scripts/wasm-version.mjs"
       ],
       "env": ["ASCII_CHAT_PACKAGE_WASM_HASH"],
       "passThroughEnv": ["ASCII_CHAT_WASM_ARTIFACT_DIR"],

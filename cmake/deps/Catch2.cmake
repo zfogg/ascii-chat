@@ -46,33 +46,48 @@ if(BUILD_TESTS OR ASCIICHAT_TEST_FFMPEG_HTTPS)
       GIT_SHALLOW
       TRUE
       EXCLUDE_FROM_ALL)
-    dependency_cache_makeavailable(catch2)
+    fetchcontent_getproperties(catch2)
+    if(NOT catch2_POPULATED)
+      dependency_cache_populate(catch2)
+    endif()
+    file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" CATCH2_INTEGRATION_ID)
+    set(CATCH2_CACHE_SHARED "${BUILD_SHARED_LIBS}")
+    include("${CMAKE_CURRENT_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+    set(ASCIICHAT_CACHED_CHILD_CONFIGURE_EARLY ON)
+    asciichat_cached_child_library(
+      catch2
+      "${CMAKE_CURRENT_LIST_DIR}/catch2"
+      "${catch2_SOURCE_DIR}"
+      CATCH2_SOURCE_DIR
+      catch2-cache
+      asciichat-catch2-artifact
+      catch2
+      _catch2_child_binary)
+    unset(ASCIICHAT_CACHED_CHILD_CONFIGURE_EARLY)
+    include("${_catch2_child_binary}/catch2-targets.cmake")
+    foreach(_catch2_target Catch2::Catch2 Catch2::Catch2WithMain)
+      add_dependencies(${_catch2_target} asciichat-catch2-build)
+    endforeach()
+    set(ASCIICHAT_CATCH2_TARGETS Catch2::Catch2 Catch2::Catch2WithMain)
+    if(WIN32 AND BUILD_SHARED_LIBS)
+      if(CMAKE_RUNTIME_OUTPUT_DIRECTORY)
+        set(_catch2_runtime_dir "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
+      else()
+        set(_catch2_runtime_dir "${CMAKE_CURRENT_BINARY_DIR}")
+      endif()
+      foreach(_catch2_target IN LISTS ASCIICHAT_CATCH2_TARGETS)
+        add_custom_command(
+          TARGET asciichat-catch2-build
+          POST_BUILD
+          COMMAND "${CMAKE_COMMAND}" -E make_directory "${_catch2_runtime_dir}"
+          COMMAND
+            "${CMAKE_COMMAND}" -E copy_if_different
+            "$<TARGET_FILE:${_catch2_target}>" "${_catch2_runtime_dir}"
+          VERBATIM)
+      endforeach()
+    endif()
+    list(PREPEND CMAKE_MODULE_PATH "${catch2_SOURCE_DIR}/extras")
     set(ASCIICHAT_CATCH2_FROM_SOURCE TRUE)
-    # Dependency include directories can put vcpkg's Catch2 headers ahead
-    # of the pinned source tree. Keep the source and headers from this
-    # FetchContent instance paired together.
-    foreach(_catch2_target Catch2 Catch2Main)
-      if(TARGET ${_catch2_target})
-        target_include_directories(
-          ${_catch2_target}
-          BEFORE
-          PRIVATE "${catch2_SOURCE_DIR}/src")
-      endif()
-    endforeach()
-    foreach(_catch2_target Catch2 Catch2Main)
-      if(TARGET ${_catch2_target})
-        if(WIN32)
-          # The project deliberately uses the release MSVC STL ABI
-          # for native dependencies, including Debug builds.
-          target_compile_definitions(
-            ${_catch2_target}
-            PRIVATE _ITERATOR_DEBUG_LEVEL=0)
-        endif()
-        # Catch2 is third-party code. Keep it outside ascii-chat's
-        # sanitizer instrumentation: Catch2 intentionally relies on
-        # unsigned wraparound in its RNG and hashing implementation.
-      endif()
-    endforeach()
   endif()
   include(Catch)
   message(STATUS "Catch2: enabled native test framework")

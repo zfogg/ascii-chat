@@ -93,20 +93,45 @@ string(
     /* Initialization failed, clean up cipher tables */]=]
   _sqlite3mc_code "${_sqlite3mc_code}")
 set(_sqlite3mc_use_cached FALSE)
-if(
-  WIN32
-  AND
-  BUILD_SHARED_LIBS
-  AND
-  NOT
-  BUILD_STATIC_LIBS
-  AND
-  TARGET
-  asciichat-libsodium)
+if(TARGET asciichat-libsodium)
   get_target_property(SQLITE_SODIUM_INCLUDE_DIRS asciichat-libsodium
                       INTERFACE_INCLUDE_DIRECTORIES)
   get_target_property(SQLITE_SODIUM_LIBRARIES asciichat-libsodium
                       INTERFACE_LINK_LIBRARIES)
+  if(NOT SQLITE_SODIUM_LIBRARIES
+     OR SQLITE_SODIUM_LIBRARIES MATCHES "-NOTFOUND$")
+    if(WIN32)
+      get_target_property(SQLITE_SODIUM_LIBRARIES asciichat-libsodium
+                          IMPORTED_IMPLIB)
+    endif()
+    if(NOT SQLITE_SODIUM_LIBRARIES
+       OR SQLITE_SODIUM_LIBRARIES MATCHES "-NOTFOUND$")
+      get_target_property(SQLITE_SODIUM_LIBRARIES asciichat-libsodium
+                          IMPORTED_LOCATION)
+    endif()
+  endif()
+  # Package discovery may wrap the selected absolute library in an imported
+  # interface target. Resolve that one level for the standalone child build.
+  if(TARGET "${SQLITE_SODIUM_LIBRARIES}")
+    if(WIN32)
+      get_target_property(_sqlite_sodium_location "${SQLITE_SODIUM_LIBRARIES}"
+                          IMPORTED_IMPLIB)
+    endif()
+    if(NOT _sqlite_sodium_location
+       OR _sqlite_sodium_location MATCHES "-NOTFOUND$")
+      get_target_property(_sqlite_sodium_location "${SQLITE_SODIUM_LIBRARIES}"
+                          IMPORTED_LOCATION)
+    endif()
+    if(NOT _sqlite_sodium_location
+       OR _sqlite_sodium_location MATCHES "-NOTFOUND$")
+      get_target_property(_sqlite_sodium_location "${SQLITE_SODIUM_LIBRARIES}"
+                          INTERFACE_LINK_LIBRARIES)
+    endif()
+    if(_sqlite_sodium_location
+       AND NOT _sqlite_sodium_location MATCHES "-NOTFOUND$")
+      set(SQLITE_SODIUM_LIBRARIES "${_sqlite_sodium_location}")
+    endif()
+  endif()
   if(
     SQLITE_SODIUM_INCLUDE_DIRS
     AND
@@ -130,12 +155,13 @@ file(CONFIGURE OUTPUT "${_sqlite3mc_c}" CONTENT "@_sqlite3mc_code@" @ONLY)
 unset(_sqlite3mc_code)
 
 if(_sqlite3mc_use_cached)
-  message(STATUS "Using cached shared SQLite3MC build")
+  message(STATUS "Using cached SQLite3MC build")
   include("${CMAKE_SOURCE_DIR}/cmake/utils/CachedChildLibrary.cmake")
   set(SQLITE_PATCHED_SOURCE "${_sqlite3mc_c}")
   set(SQLITE_CODEC_SOURCE "${CMAKE_SOURCE_DIR}/lib/discovery/database_crypto.c")
   file(SHA256 "${SQLITE_CODEC_SOURCE}" SQLITE_CODEC_HASH)
-  set(ASCIICHAT_CACHED_LIBRARY_SHARED ON)
+  set(ASCIICHAT_CACHED_LIBRARY_SHARED "${BUILD_SHARED_LIBS}")
+  set(SQLITE_CACHE_MUSL "${USE_MUSL}")
   asciichat_cached_child_library(
     sqlite3mc
     "${CMAKE_SOURCE_DIR}/cmake/deps/sqlite3mc"
@@ -150,7 +176,15 @@ if(_sqlite3mc_use_cached)
     add_dependencies(asciichat-sqlite3mc-build "${LIBSODIUM_BUILD_TARGET}")
   endif()
   add_library(asciichat-sqlite3 INTERFACE)
-  target_link_libraries(asciichat-sqlite3 INTERFACE asciichat-sqlite3-cached)
+  target_link_libraries(
+    asciichat-sqlite3
+    INTERFACE asciichat-sqlite3-cached asciichat-libsodium)
+  if(UNIX)
+    find_package(Threads REQUIRED)
+    target_link_libraries(
+      asciichat-sqlite3
+      INTERFACE Threads::Threads m ${CMAKE_DL_LIBS})
+  endif()
   target_include_directories(
     asciichat-sqlite3
     SYSTEM

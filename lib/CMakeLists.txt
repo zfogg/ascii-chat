@@ -429,17 +429,10 @@ target_link_libraries(
   INTERFACE asciichat-platform asciichat-utf8proc)
 
 # Add kernel headers for musl builds (needed for V4L2)
-if(
-  USE_MUSL
-  AND
-  DEFINED
-  MUSL_DEPS_DIR
-  AND
-  EXISTS
-  "${MUSL_DEPS_DIR}/musl-deps/kernel-headers")
+if(USE_MUSL AND KERNEL_HEADERS_DIR AND EXISTS "${KERNEL_HEADERS_DIR}")
   target_include_directories(
     ascii-chat-runtime
-    INTERFACE "${MUSL_DEPS_DIR}/musl-deps/kernel-headers")
+    INTERFACE "${KERNEL_HEADERS_DIR}")
 endif()
 
 # Platform-specific system libraries
@@ -1116,6 +1109,10 @@ if(BUILD_SHARED_LIBS AND NOT USE_MUSL)
       endif()
     endif()
 
+    if(NOT CMAKE_BUILD_TYPE STREQUAL "Release" AND TARGET asciichat-rnp-cached)
+      list(APPEND _shared_rpath_list "$<TARGET_FILE_DIR:asciichat-rnp-cached>")
+    endif()
+
     # Let CMake encode each runtime search path for the platform linker.
     if(CMAKE_BUILD_TYPE STREQUAL "Release")
       # Release: use only our explicit RPATH, don't add linked library paths
@@ -1581,6 +1578,12 @@ add_library(ascii-chat-static-lib STATIC IMPORTED GLOBAL)
 set_target_properties(
   ascii-chat-static-lib
   PROPERTIES IMPORTED_LOCATION ${STATIC_LIB_OUTPUT})
+if(TARGET asciichat-bcrypt-cached)
+  target_link_libraries(ascii-chat-static-lib INTERFACE asciichat-bcrypt-cached)
+endif()
+if(TARGET asciichat-tomlc17-cached)
+  target_link_libraries(ascii-chat-static-lib INTERFACE asciichat-tomlc17)
+endif()
 if(WIN32)
   target_compile_definitions(
     ascii-chat-static-lib

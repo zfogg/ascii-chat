@@ -10,91 +10,63 @@
 #   - asciichat-alsa: canonical interface target
 # =============================================================================
 
-# Musl build: Build from source in MuslDependencies.cmake
+# Keep ALSA's Autotools graph and installation in the platform cache.
 if(USE_MUSL)
-  message(
-    STATUS "Configuring ${BoldBlue}ALSA${ColorReset} from source (musl)...")
-
-  include(ExternalProject)
-
-  # Keep the corrected musl build isolated from archives produced before
-  # header isolation was added; the old installed libasound.a must not
-  # satisfy the cache check below.
+  include(${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake)
   set(ALSA_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/alsa-lib/install")
-  # Bump the build directory when configure flags change so stale glibc
-  # configure results cannot be reused by a musl release build.
-  set(ALSA_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/alsa-lib/build")
-
-  # Only add external project if library doesn't exist
-  if(NOT EXISTS "${ALSA_PREFIX}/lib/libasound.a")
-    message(STATUS "  ALSA library not found in cache, will build from source")
-    string(REPLACE ";" " " _alsa_standard_libraries
-           "${CMAKE_C_STANDARD_LIBRARIES}")
-    string(REPLACE "\"" "" _alsa_standard_libraries
-           "${_alsa_standard_libraries}")
-    set(_alsa_ldflags "${CMAKE_EXE_LINKER_FLAGS} ${_alsa_standard_libraries}")
-    externalproject_add(
-      asciichat-alsa-musl
-      URL https://www.alsa-project.org/files/pub/lib/alsa-lib-1.2.12.tar.bz2
-      URL_HASH
-        SHA256=4868cd908627279da5a634f468701625be8cc251d84262c7e5b6a218391ad0d2
-      DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-      SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/alsa-lib"
-      PREFIX ${ALSA_BUILD_DIR}
-      STAMP_DIR ${ALSA_BUILD_DIR}/stamps
-      UPDATE_DISCONNECTED 1
-      BUILD_ALWAYS 0
-      CONFIGURE_COMMAND
-        ${CMAKE_COMMAND}
-        -E
-        env
-        "CC=${ASCIICHAT_CLANG_EXECUTABLE}"
-        "CFLAGS=-nostdlibinc -isystem ${MUSL_INCLUDE_DIR} ${MUSL_KERNEL_CFLAGS} ${ASCIICHAT_MUSL_TARGET_FLAG}"
-        "LDFLAGS=${_alsa_ldflags}"
-        <SOURCE_DIR>/configure
-        --host=${MUSL_TARGET}
-        --prefix=${ALSA_PREFIX}
-        --enable-static
-        --disable-shared
-        --disable-maintainer-mode
-      BUILD_COMMAND
-        ${CMAKE_COMMAND}
-        -E
-        env
-        "CC=${ASCIICHAT_CLANG_EXECUTABLE}"
-        "CFLAGS=-nostdlibinc -isystem ${MUSL_INCLUDE_DIR} ${MUSL_KERNEL_CFLAGS} ${ASCIICHAT_MUSL_TARGET_FLAG}"
-        "LDFLAGS=${_alsa_ldflags}"
-        make
-        -j
-      INSTALL_COMMAND make install
-      BUILD_BYPRODUCTS ${ALSA_PREFIX}/lib/libasound.a
-      LOG_DOWNLOAD TRUE
-      LOG_CONFIGURE TRUE
-      LOG_BUILD TRUE
-      LOG_INSTALL TRUE
-      LOG_OUTPUT_ON_FAILURE TRUE)
-  else()
-    message(
-      STATUS
-        "  ${BoldBlue}ALSA${ColorReset} library found in cache: ${BoldMagenta}${ALSA_PREFIX}/lib/libasound.a${ColorReset}"
-    )
-    # Create a dummy target so dependencies can reference it
-    add_custom_target(asciichat-alsa-musl)
+  file(MAKE_DIRECTORY "${ALSA_PREFIX}/include")
+  dependency_cache_declare(
+    alsa-lib
+    URL
+    https://www.alsa-project.org/files/pub/lib/alsa-lib-1.2.12.tar.bz2
+    URL_HASH
+    SHA256=4868cd908627279da5a634f468701625be8cc251d84262c7e5b6a218391ad0d2
+    DOWNLOAD_EXTRACT_TIMESTAMP
+    TRUE)
+  fetchcontent_getproperties(alsa-lib)
+  if(NOT alsa-lib_POPULATED)
+    dependency_cache_populate(alsa-lib)
   endif()
-
-  # Set ALSA variables for PortAudio to find
+  string(REPLACE ";" " " _alsa_standard_libraries
+         "${CMAKE_C_STANDARD_LIBRARIES}")
+  string(REPLACE "\\\"" "" _alsa_standard_libraries
+         "${_alsa_standard_libraries}")
+  set(ALSACACHE_PREFIX "${ALSA_PREFIX}")
+  set(ALSACACHE_CC "${ASCIICHAT_CLANG_EXECUTABLE}")
+  set(ALSACACHE_CFLAGS
+      "-fPIC -isystem ${MUSL_INCLUDE_DIR} ${MUSL_KERNEL_CFLAGS}")
+  if(ALSACACHE_CC MATCHES "clang" OR CMAKE_C_COMPILER_ID MATCHES "Clang")
+    string(PREPEND ALSACACHE_CFLAGS "-nostdlibinc ")
+    string(APPEND ALSACACHE_CFLAGS " ${ASCIICHAT_MUSL_TARGET_FLAG}")
+  endif()
+  set(ALSACACHE_LDFLAGS "${CMAKE_EXE_LINKER_FLAGS} ${_alsa_standard_libraries}")
+  set(ALSACACHE_HOST "${MUSL_TARGET}")
+  file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" ALSACACHE_INTEGRATION_ID)
+  include("${CMAKE_CURRENT_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+  asciichat_cached_child_library(
+    alsa-lib
+    "${CMAKE_CURRENT_LIST_DIR}/alsa-lib"
+    "${alsa-lib_SOURCE_DIR}"
+    ALSA_SOURCE_DIR
+    alsa-cache
+    asciichat-alsa-cached
+    asound
+    _alsa_child_binary)
+  target_include_directories(
+    asciichat-alsa-cached
+    INTERFACE "${ALSA_PREFIX}/include")
+  find_package(Threads REQUIRED)
+  target_link_libraries(
+    asciichat-alsa-cached
+    INTERFACE Threads::Threads ${CMAKE_DL_LIBS} rt m)
+  add_custom_target(asciichat-alsa-musl)
+  add_dependencies(asciichat-alsa-musl asciichat-alsa-lib-build)
   set(_asciichat_alsa_libraries "${ALSA_PREFIX}/lib/libasound.a")
   set(_asciichat_alsa_include_dirs "${ALSA_PREFIX}/include")
   if(NOT TARGET asciichat-alsa)
     add_library(asciichat-alsa INTERFACE)
-    target_link_libraries(
-      asciichat-alsa
-      INTERFACE "${ALSA_PREFIX}/lib/libasound.a")
-    target_include_directories(
-      asciichat-alsa
-      INTERFACE "${ALSA_PREFIX}/include")
+    target_link_libraries(asciichat-alsa INTERFACE asciichat-alsa-cached)
   endif()
-
   return()
 endif()
 

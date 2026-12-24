@@ -1,13 +1,23 @@
 cmake_minimum_required(VERSION 3.30)
 project(cached_sqlite3mc LANGUAGES C)
 
-add_library(
-  asciichat-sqlite3mc
-  SHARED "${SQLITE_PATCHED_SOURCE}" "${SQLITE_CODEC_SOURCE}")
+if(ASCIICHAT_CACHED_LIBRARY_SHARED)
+  set(_sqlite_library_type SHARED)
+else()
+  set(_sqlite_library_type STATIC)
+endif()
+add_library(asciichat-sqlite3mc ${_sqlite_library_type}
+            "${SQLITE_PATCHED_SOURCE}" "${SQLITE_CODEC_SOURCE}")
 target_include_directories(
   asciichat-sqlite3mc
   PRIVATE "${SQLITE_SOURCE_DIR}" ${SQLITE_SODIUM_INCLUDE_DIRS})
 target_link_libraries(asciichat-sqlite3mc PRIVATE ${SQLITE_SODIUM_LIBRARIES})
+if(UNIX)
+  find_package(Threads REQUIRED)
+  target_link_libraries(
+    asciichat-sqlite3mc
+    PRIVATE Threads::Threads m ${CMAKE_DL_LIBS})
+endif()
 target_compile_definitions(
   asciichat-sqlite3mc
   PRIVATE
@@ -42,6 +52,9 @@ if(WIN32)
   target_compile_definitions(
     asciichat-sqlite3mc
     PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+if(SQLITE_CACHE_MUSL)
+  target_compile_definitions(asciichat-sqlite3mc PRIVATE fcntl64=fcntl)
 endif()
 set_target_properties(
   asciichat-sqlite3mc

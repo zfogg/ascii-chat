@@ -40,7 +40,7 @@ function(asciichat_validate_musl_target target)
         if(
           "${_value}"
           MATCHES
-          "/alpine-libcxx/"
+          "/(alpine-libcxx|libcxx)/"
           OR
           "${_value}"
           MATCHES

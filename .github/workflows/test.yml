@@ -265,6 +265,13 @@ jobs:
         run: |
           echo "Running tests with build type: ${{ matrix.build_type }}"
 
+          # CLI-action tests launch ascii-chat as a child. Its cached shared
+          # dependencies need the same runtime search path as memory tests.
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            library_dirs=$(find "$PWD/.cmake-cache" -type f \( -name '*.so' -o -name '*.so.*' \) -printf '%h\n' | sort -u | paste -sd: -)
+            export LD_LIBRARY_PATH="$PWD/build/lib:$library_dirs:${LD_LIBRARY_PATH:-}"
+          fi
+
           # Debug: check CTestTestfile
           echo "=== CTestTestfile.cmake ==="
           cat build/CTestTestfile.cmake 2>/dev/null || echo "No CTestTestfile.cmake in build/"

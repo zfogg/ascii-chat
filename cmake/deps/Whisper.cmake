@@ -43,66 +43,82 @@ function(asciichat_add_bundled_whisper)
   set(GGML_BMI2 OFF)
   set(GGML_FMA OFF)
   set(GGML_F16C OFF)
-  if(EMSCRIPTEN OR WIN32)
-    fetchcontent_getproperties(whisper.cpp)
-    if(NOT whisper.cpp_POPULATED)
-      cmake_policy(PUSH)
-      if(POLICY CMP0169)
-        cmake_policy(SET CMP0169 OLD)
-      endif()
-      dependency_cache_populate(whisper.cpp)
-      cmake_policy(POP)
+  fetchcontent_getproperties(whisper.cpp)
+  if(NOT whisper.cpp_POPULATED)
+    cmake_policy(PUSH)
+    if(POLICY CMP0169)
+      cmake_policy(SET CMP0169 OLD)
     endif()
-    include(
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
-    asciichat_cached_child_library(
-      whisper.cpp
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/whisper.cpp"
-      "${whisper.cpp_SOURCE_DIR}"
-      WHISPER_SOURCE_DIR
-      whisper-cache
-      whisper
-      whisper
-      _whisper_child_binary
-      ggml
-      ggml-base
-      ggml-cpu)
-    foreach(_target IN ITEMS ggml ggml-base ggml-cpu)
-      add_library(${_target} STATIC IMPORTED GLOBAL)
-      set_target_properties(
-        ${_target}
-        PROPERTIES
-          IMPORTED_LOCATION
-          "${_whisper_child_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${_target}${CMAKE_STATIC_LIBRARY_SUFFIX}"
-      )
-      add_dependencies(${_target} asciichat-whisper.cpp-build)
-    endforeach()
-    target_include_directories(
-      whisper
-      INTERFACE
-        "${whisper.cpp_SOURCE_DIR}/include"
-        "${whisper.cpp_SOURCE_DIR}/ggml/include")
-    target_link_libraries(whisper INTERFACE ggml ggml-cpu ggml-base)
-    target_link_libraries(ggml INTERFACE ggml-cpu ggml-base)
-    target_link_libraries(ggml-cpu INTERFACE ggml-base)
-    return()
+    dependency_cache_populate(whisper.cpp)
+    cmake_policy(POP)
   endif()
-  dependency_cache_makeavailable(whisper.cpp)
-  asciichat_add_whisper_x86_dispatch()
+  include(
+    "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+  # The child includes these files, so changes must invalidate its build.
+  if(NOT EMSCRIPTEN)
+    file(SHA256 "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/WhisperX86.cmake"
+         _dispatch_hash)
+    file(SHA256 "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/whisper-x86-dispatch.c.in"
+         _dispatch_template_hash)
+    set(WHISPER_DISPATCH_ID "${_dispatch_hash}:${_dispatch_template_hash}")
+    set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+  endif()
+  if(APPLE AND (NOT DEFINED GGML_BLAS OR GGML_BLAS))
+    set(_whisper_extra_libraries ggml-blas)
+  endif()
+  asciichat_cached_child_library(
+    whisper.cpp
+    "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/whisper.cpp"
+    "${whisper.cpp_SOURCE_DIR}"
+    WHISPER_SOURCE_DIR
+    whisper-cache
+    whisper
+    whisper
+    _whisper_child_binary
+    ggml
+    ggml-base
+    ggml-cpu
+    ${_whisper_extra_libraries})
+  foreach(_target IN ITEMS ggml ggml-base ggml-cpu ${_whisper_extra_libraries})
+    add_library(${_target} STATIC IMPORTED GLOBAL)
+    set_target_properties(
+      ${_target}
+      PROPERTIES
+        IMPORTED_LOCATION
+        "${_whisper_child_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${_target}${CMAKE_STATIC_LIBRARY_SUFFIX}"
+    )
+    add_dependencies(${_target} asciichat-whisper.cpp-build)
+  endforeach()
+  target_include_directories(
+    whisper
+    INTERFACE
+      "${whisper.cpp_SOURCE_DIR}/include"
+      "${whisper.cpp_SOURCE_DIR}/ggml/include")
+  target_link_libraries(whisper INTERFACE ggml ggml-cpu ggml-base)
+  target_link_libraries(ggml INTERFACE ggml-cpu ggml-base)
+  target_link_libraries(ggml-cpu INTERFACE ggml-base)
+  set_target_properties(
+    whisper
+    PROPERTIES IMPORTED_LINK_INTERFACE_LANGUAGES CXX)
+  if(UNIX AND NOT EMSCRIPTEN)
+    find_package(Threads REQUIRED)
+    target_link_libraries(whisper INTERFACE Threads::Threads ${CMAKE_DL_LIBS} m)
+    if(APPLE)
+      if(TARGET ggml-blas)
+        target_link_libraries(ggml INTERFACE ggml-blas)
+        target_link_libraries(ggml-blas INTERFACE ggml-base)
+        if(GGML_BLAS_VENDOR AND NOT GGML_BLAS_VENDOR STREQUAL "Apple")
+          set(BLA_VENDOR "${GGML_BLAS_VENDOR}")
+          find_package(BLAS REQUIRED)
+          target_link_libraries(ggml-blas INTERFACE BLAS::BLAS)
+        else()
+          target_link_libraries(ggml-blas INTERFACE "-framework Accelerate")
+        endif()
+      endif()
+      if(NOT DEFINED GGML_ACCELERATE OR GGML_ACCELERATE)
+        target_link_libraries(ggml-cpu INTERFACE "-framework Accelerate")
+      endif()
+    endif()
+  endif()
 
-  # Unoptimized inference falls too far behind real-time audio, even with
-  # the tiny model. Keep the CLI debuggable while optimizing this dependency.
-  if(CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"
-     OR CMAKE_C_COMPILER_ID STREQUAL "MSVC")
-    set(_debug_optimization /O2)
-  elseif(CMAKE_C_COMPILER_ID MATCHES "Clang|GNU")
-    set(_debug_optimization -O2)
-  endif()
-  if(_debug_optimization)
-    foreach(_target IN ITEMS whisper ggml ggml-base ggml-cpu)
-      target_compile_options(
-        ${_target}
-        PRIVATE "$<$<CONFIG:Debug,Dev>:${_debug_optimization}>")
-    endforeach()
-  endif()
 endfunction()

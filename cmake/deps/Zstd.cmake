@@ -41,51 +41,45 @@ if(EMSCRIPTEN OR PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
       build/cmake
       DOWNLOAD_EXTRACT_TIMESTAMP
       TRUE)
-    if(EMSCRIPTEN)
-      fetchcontent_getproperties(zstd)
-      if(NOT zstd_POPULATED)
-        cmake_policy(PUSH)
-        if(POLICY CMP0169)
-          cmake_policy(SET CMP0169 OLD)
-        endif()
-        dependency_cache_populate(zstd)
-        cmake_policy(POP)
+    fetchcontent_getproperties(zstd)
+    if(NOT zstd_POPULATED)
+      cmake_policy(PUSH)
+      if(POLICY CMP0169)
+        cmake_policy(SET CMP0169 OLD)
       endif()
-      include(
-        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
-      asciichat_cached_child_library(
-        zstd
-        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/zstd"
-        "${zstd_SOURCE_DIR}"
-        ZSTD_SOURCE_DIR
-        libzstd_static
-        libzstd_static
-        zstd
-        _zstd_child_binary)
-    else()
-      dependency_cache_makeavailable(zstd)
+      dependency_cache_populate(zstd)
+      cmake_policy(POP)
     endif()
-    if(BUILD_SHARED_LIBS)
+    include(
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+    set(ZSTD_CACHE_MUSL "${USE_MUSL}")
+    set(ZSTD_CACHE_SHARED "${BUILD_SHARED_LIBS}")
+    if(EMSCRIPTEN)
+      set(ZSTD_CACHE_SHARED OFF)
+    endif()
+    set(ASCIICHAT_CACHED_LIBRARY_SHARED "${ZSTD_CACHE_SHARED}")
+    if(ZSTD_CACHE_SHARED)
       set(_target libzstd_shared)
     else()
       set(_target libzstd_static)
     endif()
-    if(USE_MUSL)
-      # zstd's dictionary builder uses _GNU_SOURCE as the feature test
-      # for glibc's qsort_r signature. musl has no qsort_r; undefine
-      # the inherited glibc feature macro so zstd uses its qsort path.
-      target_compile_options(${_target} PRIVATE -U_GNU_SOURCE)
-      target_compile_definitions(${_target} PRIVATE __ANDROID__)
-      set_source_files_properties(
-        "${zstd_SOURCE_DIR}/lib/dictBuilder/cover.c"
-        PROPERTIES COMPILE_DEFINITIONS __ANDROID__)
+    asciichat_cached_child_library(
+      zstd
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/zstd"
+      "${zstd_SOURCE_DIR}"
+      ZSTD_SOURCE_DIR
+      ${_target}
+      ${_target}
+      zstd
+      _zstd_child_binary)
+    unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
+    target_include_directories(${_target} INTERFACE "${zstd_SOURCE_DIR}/lib")
+    if(WIN32 AND ZSTD_CACHE_SHARED)
+      target_compile_definitions(${_target} INTERFACE ZSTD_DLL_IMPORT=1)
     endif()
-    if(EMSCRIPTEN)
-      target_include_directories(${_target} INTERFACE "${zstd_SOURCE_DIR}/lib")
-    else()
-      target_include_directories(
-        ${_target}
-        PUBLIC "$<BUILD_INTERFACE:${zstd_SOURCE_DIR}/lib>")
+    if(UNIX AND NOT EMSCRIPTEN)
+      find_package(Threads REQUIRED)
+      target_link_libraries(${_target} INTERFACE Threads::Threads)
     endif()
     add_library(zstd::libzstd ALIAS ${_target})
     if(NOT TARGET asciichat-zstd)

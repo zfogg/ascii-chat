@@ -26,7 +26,7 @@ dependencies:
   recast:
     source: deps/recast
     version: submodule
-    cache: "${DEPENDENCY_CACHE_DIR}/host-tools/recast-llvm23"
+    cache: "${DEPENDENCY_CACHE_BUILD_DIR}/host-tools/recast"
     target: recast-native
     role: host
   icu:

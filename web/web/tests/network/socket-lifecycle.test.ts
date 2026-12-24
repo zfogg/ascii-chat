@@ -122,6 +122,6 @@ describe("socket establishment ownership", () => {
     new DataView(invalid.buffer).setUint32(10, 0xffffffff);
     second.dispatchEvent(new MessageEvent("message", { data: invalid.buffer }));
     expect(errors.at(-1)?.message).toContain("header");
-    expect(second.close).toHaveBeenCalledWith(1002, "Invalid ACIP packet");
+    expect(second.close).toHaveBeenCalledWith(4002, "Invalid ACIP packet");
   });
 });

@@ -38,7 +38,54 @@ if(
       SHA256=1692f77d1739bacf3f94337188b78583cf09bab7e420d2dc6c5605a4f86785a1
       DOWNLOAD_EXTRACT_TIMESTAMP
       TRUE)
-    dependency_cache_makeavailable(abseil)
+    fetchcontent_getproperties(abseil)
+    if(NOT abseil_POPULATED)
+      dependency_cache_populate(abseil)
+    endif()
+    file(SHA256 "${CMAKE_CURRENT_FUNCTION_LIST_FILE}" ABSEIL_INTEGRATION_ID)
+    set(ABSEIL_CACHE_SHARED "${BUILD_SHARED_LIBS}")
+    include(
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+    set(ASCIICHAT_CACHED_CHILD_CONFIGURE_EARLY ON)
+    asciichat_cached_child_library(
+      abseil
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/abseil"
+      "${abseil_SOURCE_DIR}"
+      ABSEIL_SOURCE_DIR
+      abseil-cache
+      asciichat-abseil-artifact
+      abseil
+      _abseil_child_binary)
+    unset(ASCIICHAT_CACHED_CHILD_CONFIGURE_EARLY)
+    find_package(Threads REQUIRED)
+    include("${_abseil_child_binary}/abseil-targets.cmake")
+    include("${_abseil_child_binary}/abseil-archives.cmake")
+    foreach(_abseil_target IN LISTS ASCIICHAT_ABSEIL_TARGETS)
+      add_dependencies(${_abseil_target} asciichat-abseil-build)
+    endforeach()
+    if(WIN32 AND BUILD_SHARED_LIBS)
+      if(CMAKE_RUNTIME_OUTPUT_DIRECTORY)
+        set(_abseil_runtime_dir "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
+      else()
+        set(_abseil_runtime_dir "${CMAKE_CURRENT_BINARY_DIR}")
+      endif()
+      foreach(_abseil_target IN LISTS ASCIICHAT_ABSEIL_TARGETS)
+        get_target_property(_abseil_type ${_abseil_target} TYPE)
+        if(_abseil_type STREQUAL "SHARED_LIBRARY")
+          add_custom_command(
+            TARGET asciichat-abseil-build
+            POST_BUILD
+            COMMAND
+              "${CMAKE_COMMAND}" -E make_directory "${_abseil_runtime_dir}"
+            COMMAND
+              "${CMAKE_COMMAND}" -E copy_if_different
+              "$<TARGET_FILE:${_abseil_target}>" "${_abseil_runtime_dir}"
+            VERBATIM)
+        endif()
+      endforeach()
+    endif()
+    set(ASCIICHAT_ABSEIL_TARGETS "${ASCIICHAT_ABSEIL_TARGETS}" PARENT_SCOPE)
+    set(abseil_SOURCE_DIR "${abseil_SOURCE_DIR}" PARENT_SCOPE)
   endfunction()
   asciichat_build_abseil()
   if(NOT TARGET asciichat-abseil)

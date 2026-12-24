@@ -1,13 +1,900 @@
 """Keep dependency build artifacts and patch bookkeeping out of the cache root."""
 
 from pathlib import Path
+import hashlib
 import os
+import platform
+import shutil
 import subprocess
+import tarfile
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[4]
 pytestmark = pytest.mark.unit
+
+
+@pytest.mark.parametrize("shared", [False, True])
+@pytest.mark.skipif(
+    platform.system() != "Linux" or not shutil.which("clang"),
+    reason="requires Linux and Clang",
+)
+def test_opus_cached_child_preserves_link_requirements(tmp_path, shared):
+    source = tmp_path / "source"
+    upstream = tmp_path / "opus source"
+    (upstream / "include").mkdir(parents=True)
+    source.mkdir()
+    (upstream / "CMakeLists.txt").write_text(
+        "cmake_minimum_required(VERSION 3.30)\nproject(opus C)\n"
+        'file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/include")\n'
+        "if(OPUS_BUILD_SHARED_LIBRARY)\n  set(BUILD_SHARED_LIBS ON)\nendif()\n"
+        "add_library(opus opus.c)\n"
+        "if(OPUS_BUILD_SHARED_LIBRARY)\n  target_link_libraries(opus PRIVATE m)\nendif()\n",
+        encoding="utf-8",
+    )
+    (upstream / "opus.c").write_text(
+        "#include <math.h>\ndouble opus_fixture(double x) { return sqrt(x); }\n",
+        encoding="utf-8",
+    )
+    (source / "main.c").write_text(
+        "double opus_fixture(double); int main(void) { volatile double v = 4; return opus_fixture(v) != 2; }\n",
+        encoding="utf-8",
+    )
+    (source / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+project(opus_cache_fixture C)
+set(ASCIICHAT_BUILD_DEPS_FROM_SOURCE ON)
+set(BUILD_SHARED_LIBS {"ON" if shared else "OFF"})
+set(DEPENDENCY_CACHE_ROOT "{(tmp_path / "cache").as_posix()}")
+set(FETCHCONTENT_SOURCE_DIR_OPUS "{upstream.as_posix()}")
+include("{ROOT.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
+include("{ROOT.as_posix()}/cmake/deps/Opus.cmake")
+add_executable(smoke main.c)
+target_link_libraries(smoke PRIVATE asciichat-opus)
+''',
+        encoding="utf-8",
+    )
+    environment = os.environ.copy()
+    environment["CMAKE_BUILD_PARALLEL_LEVEL"] = "1"
+    for name in ("first", "second"):
+        build = tmp_path / name
+        subprocess.run(
+            [
+                "cmake",
+                "-G",
+                "Ninja",
+                "-S",
+                str(source),
+                "-B",
+                str(build),
+                "-DCMAKE_BUILD_TYPE=Debug",
+                f"-DCMAKE_C_COMPILER={shutil.which('clang')}",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        result = subprocess.run(
+            ["cmake", "--build", str(build), "--target", "smoke"],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        subprocess.run([str(build / "smoke")], check=True)
+        if name == "second":
+            assert "ninja: no work to do" in result.stdout
+            assert "Building C object upstream/CMakeFiles/opus.dir" not in result.stdout
+
+
+@pytest.mark.parametrize("shared", [False, True])
+@pytest.mark.skipif(
+    platform.system() != "Linux" or not shutil.which("clang"),
+    reason="requires Linux and Clang",
+)
+def test_freetype_cached_child_preserves_link_requirements(tmp_path, shared):
+    source = tmp_path / "source"
+    upstream = tmp_path / "freetype source"
+    (upstream / "include").mkdir(parents=True)
+    source.mkdir()
+    (upstream / "CMakeLists.txt").write_text(
+        "cmake_minimum_required(VERSION 3.30)\nproject(freetype C)\n"
+        'file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/include")\n'
+        "add_library(freetype freetype.c)\n"
+        "target_link_libraries(freetype PRIVATE m)\n",
+        encoding="utf-8",
+    )
+    (upstream / "freetype.c").write_text(
+        "#include <math.h>\ndouble ft_fixture(double x) { return sqrt(x); }\n",
+        encoding="utf-8",
+    )
+    (source / "main.c").write_text(
+        "double ft_fixture(double); int main(void) { volatile double v = 4; return ft_fixture(v) != 2; }\n",
+        encoding="utf-8",
+    )
+    (source / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+project(freetype_cache_fixture C)
+set(ASCIICHAT_BUILD_DEPS_FROM_SOURCE ON)
+set(BUILD_SHARED_LIBS {"ON" if shared else "OFF"})
+set(DEPENDENCY_CACHE_ROOT "{(tmp_path / "cache").as_posix()}")
+set(FETCHCONTENT_SOURCE_DIR_FREETYPE "{upstream.as_posix()}")
+include("{ROOT.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
+include("{ROOT.as_posix()}/cmake/deps/FreeType2.cmake")
+add_executable(smoke main.c)
+target_link_libraries(smoke PRIVATE asciichat-freetype)
+''',
+        encoding="utf-8",
+    )
+    environment = os.environ.copy()
+    environment["CMAKE_BUILD_PARALLEL_LEVEL"] = "1"
+    for name in ("first", "second"):
+        build = tmp_path / name
+        subprocess.run(
+            [
+                "cmake",
+                "-G",
+                "Ninja",
+                "-S",
+                str(source),
+                "-B",
+                str(build),
+                "-DCMAKE_BUILD_TYPE=Debug",
+                f"-DCMAKE_C_COMPILER={shutil.which('clang')}",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        result = subprocess.run(
+            ["cmake", "--build", str(build), "--target", "smoke"],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        subprocess.run([str(build / "smoke")], check=True)
+        if name == "second":
+            assert "ninja: no work to do" in result.stdout
+            assert (
+                "Building C object upstream/CMakeFiles/freetype.dir"
+                not in result.stdout
+            )
+
+
+@pytest.mark.skipif(
+    platform.system() != "Linux"
+    or platform.machine() not in ("x86_64", "amd64")
+    or not Path("/usr/lib/musl/include/stdlib.h").exists()
+    or not shutil.which("clang"),
+    reason="requires the Linux x86-64 Clang musl toolchain",
+)
+def test_fftw_musl_child_reused_by_new_parent(tmp_path):
+    source = tmp_path / "source"
+    upstream = tmp_path / "fftw source"
+    (upstream / "api").mkdir(parents=True)
+    source.mkdir()
+    (upstream / "CMakeLists.txt").write_text(
+        "cmake_minimum_required(VERSION 3.30)\nproject(fftw C)\n"
+        "add_library(fftw3f STATIC fftw.c)\n",
+        encoding="utf-8",
+    )
+    (upstream / "fftw.c").write_text(
+        "int fftw_fixture(void) { return 42; }\n", encoding="utf-8"
+    )
+    (upstream / "api/fftw3.h").write_text("int fftw_fixture(void);\n", encoding="utf-8")
+    (source / "main.c").write_text(
+        "#include <fftw3.h>\nint main(void) { return fftw_fixture() != 42; }\n",
+        encoding="utf-8",
+    )
+    cache = tmp_path / "cache with ' quote"
+    (source / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+set(DEPENDENCY_CACHE_ROOT "{cache.as_posix()}" CACHE PATH "" FORCE)
+set(DEPENDENCY_CACHE_DEFER_TARGET_CONFIGURATION ON)
+include("{ROOT.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
+set(USE_MUSL ON)
+set(DEPENDENCY_CACHE_MUSL ON)
+set(DEPENDENCY_CACHE_COMPILER_HINT Clang)
+cmake_utils_dependency_cache_configure()
+set(CMAKE_TOOLCHAIN_FILE "{ROOT.as_posix()}/cmake/toolchains/Musl.cmake")
+project(fftw_cache_fixture C)
+set(FETCHCONTENT_SOURCE_DIR_FFTW "{upstream.as_posix()}")
+include("{ROOT.as_posix()}/cmake/deps/FFTW.cmake")
+add_executable(smoke main.c)
+target_link_libraries(smoke PRIVATE asciichat-fftw-float)
+''',
+        encoding="utf-8",
+    )
+    environment = os.environ.copy()
+    environment["CMAKE_BUILD_PARALLEL_LEVEL"] = "1"
+    for name in ("first", "second"):
+        build = tmp_path / name
+        subprocess.run(
+            [
+                "cmake",
+                "-G",
+                "Ninja",
+                "-S",
+                str(source),
+                "-B",
+                str(build),
+                "-DCMAKE_BUILD_TYPE=Debug",
+                f"-DCMAKE_C_COMPILER={shutil.which('clang')}",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        result = subprocess.run(
+            ["cmake", "--build", str(build), "--target", "smoke"],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        subprocess.run([str(build / "smoke")], check=True)
+        if name == "second":
+            assert "ninja: no work to do" in result.stdout
+            assert (
+                "Building C object upstream/CMakeFiles/fftw3f.dir" not in result.stdout
+            )
+
+
+@pytest.mark.parametrize("shared", [False, True])
+@pytest.mark.skipif(
+    platform.system() != "Linux" or not shutil.which("clang++"),
+    reason="requires Linux and Clang C++",
+)
+def test_catch2_cached_child_preserves_exported_targets(tmp_path, shared):
+    source = tmp_path / "source"
+    upstream = tmp_path / "catch2 source"
+    (upstream / "src").mkdir(parents=True)
+    (upstream / "extras").mkdir()
+    source.mkdir()
+    (upstream / "CMakeLists.txt").write_text(
+        "cmake_minimum_required(VERSION 3.30)\nproject(Catch2 CXX)\n"
+        "add_library(Catch2 src/catch.cpp)\n"
+        "add_library(Catch2WithMain src/main.cpp)\n"
+        "target_link_libraries(Catch2WithMain PUBLIC Catch2)\n",
+        encoding="utf-8",
+    )
+    (upstream / "src/catch.cpp").write_text(
+        "int cached_catch() { return 42; }\n", encoding="utf-8"
+    )
+    (upstream / "src/main.cpp").write_text(
+        "int cached_catch(); int main() { return cached_catch() != 42; }\n",
+        encoding="utf-8",
+    )
+    (upstream / "extras/Catch.cmake").write_text(
+        "function(catch_discover_tests target)\n"
+        "  add_test(NAME cached COMMAND ${target})\nendfunction()\n",
+        encoding="utf-8",
+    )
+    (source / "dummy.cpp").write_text("int dummy() { return 0; }\n", encoding="utf-8")
+    (source / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+project(catch2_cache_fixture C CXX)
+set(BUILD_TESTS ON)
+set(ASCIICHAT_TEST_FRAMEWORKS catch2)
+set(CMAKE_DISABLE_FIND_PACKAGE_Catch2 TRUE)
+set(BUILD_SHARED_LIBS {"ON" if shared else "OFF"})
+set(DEPENDENCY_CACHE_ROOT "{(tmp_path / "cache").as_posix()}")
+set(FETCHCONTENT_SOURCE_DIR_CATCH2 "{upstream.as_posix()}")
+include("{ROOT.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
+include("{ROOT.as_posix()}/cmake/deps/Catch2.cmake")
+enable_testing()
+add_executable(smoke dummy.cpp)
+target_link_libraries(smoke PRIVATE Catch2::Catch2WithMain)
+catch_discover_tests(smoke)
+''',
+        encoding="utf-8",
+    )
+    environment = os.environ.copy()
+    environment["CMAKE_BUILD_PARALLEL_LEVEL"] = "1"
+    for name in ("first", "second"):
+        build = tmp_path / name
+        subprocess.run(
+            [
+                "cmake",
+                "-G",
+                "Ninja",
+                "-S",
+                str(source),
+                "-B",
+                str(build),
+                "-DCMAKE_BUILD_TYPE=Debug",
+                f"-DCMAKE_CXX_COMPILER={shutil.which('clang++')}",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        result = subprocess.run(
+            ["cmake", "--build", str(build), "--target", "smoke"],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        subprocess.run(
+            ["ctest", "--test-dir", str(build), "--output-on-failure"],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        if name == "second":
+            assert "ninja: no work to do" in result.stdout
+            assert "Building CXX object a/CMakeFiles/Catch2" not in result.stdout
+
+
+@pytest.mark.parametrize("shared", [False, True])
+@pytest.mark.skipif(
+    platform.system() != "Linux" or not shutil.which("clang++"),
+    reason="requires Linux and Clang C++",
+)
+def test_abseil_cached_child_exports_full_target_graph(tmp_path, shared):
+    source = tmp_path / "source"
+    upstream = tmp_path / "abseil source"
+    source.mkdir()
+    upstream.mkdir()
+    (upstream / "CMakeLists.txt").write_text(
+        "cmake_minimum_required(VERSION 3.30)\nproject(absl CXX)\n"
+        "foreach(name base strings extra)\n"
+        '  add_library(${name} "${name}.cpp")\n'
+        "  add_library(absl::${name} ALIAS ${name})\n"
+        "  install(TARGETS ${name} EXPORT abslTargets)\n"
+        "endforeach()\n",
+        encoding="utf-8",
+    )
+    for name in ("base", "strings", "extra"):
+        (upstream / f"{name}.cpp").write_text(
+            f"int {name}() {{ return 1; }}\n", encoding="utf-8"
+        )
+    (source / "main.cpp").write_text(
+        "int base(); int strings(); int extra(); "
+        "int main() { return base() + strings() + extra() != 3; }\n",
+        encoding="utf-8",
+    )
+    (source / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+project(abseil_cache_fixture C CXX)
+set(ASCIICHAT_BUILD_DEPS_FROM_SOURCE ON)
+set(BUILD_SHARED_LIBS {"ON" if shared else "OFF"})
+set(DEPENDENCY_CACHE_ROOT "{(tmp_path / "cache").as_posix()}")
+set(FETCHCONTENT_SOURCE_DIR_ABSEIL "{upstream.as_posix()}")
+include("{ROOT.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
+include("{ROOT.as_posix()}/cmake/deps/Abseil.cmake")
+add_executable(smoke main.cpp)
+target_link_libraries(smoke PRIVATE asciichat-abseil absl::extra)
+''',
+        encoding="utf-8",
+    )
+    environment = os.environ.copy()
+    environment["CMAKE_BUILD_PARALLEL_LEVEL"] = "1"
+    for name in ("first", "second"):
+        build = tmp_path / name
+        subprocess.run(
+            [
+                "cmake",
+                "-G",
+                "Ninja",
+                "-S",
+                str(source),
+                "-B",
+                str(build),
+                "-DCMAKE_BUILD_TYPE=Release",
+                f"-DCMAKE_CXX_COMPILER={shutil.which('clang++')}",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        result = subprocess.run(
+            ["cmake", "--build", str(build), "--target", "smoke"],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        subprocess.run([str(build / "smoke")], check=True)
+        if name == "second":
+            assert "ninja: no work to do" in result.stdout
+            assert "Building CXX object a/CMakeFiles/" not in result.stdout
+
+
+@pytest.mark.skipif(
+    platform.system() != "Linux"
+    or not Path("/usr/include/linux/types.h").exists()
+    or not shutil.which("clang"),
+    reason="requires Linux kernel headers and Clang",
+)
+def test_musl_kernel_headers_use_source_cache(tmp_path):
+    source_cache = tmp_path / "cache/Debug/src/Linux-amd64-musl-clang"
+    build_cache = tmp_path / "cache/Debug/build/Linux-amd64-musl-clang"
+    script = tmp_path / "headers.cmake"
+    script.write_text(
+        f'''set(USE_MUSL ON)
+set(DEPENDENCY_CACHE_SRC_DIR "{source_cache.as_posix()}")
+set(MUSL_DEPS_DIR_STATIC "{build_cache.as_posix()}")
+set(CMAKE_SYSTEM_PROCESSOR x86_64)
+set(CMAKE_C_COMPILER "{shutil.which("clang")}")
+set(MUSL_INCLUDE_DIR /usr/lib/musl/include)
+set(MUSL_TARGET x86_64-linux-musl)
+include("{ROOT.as_posix()}/cmake/utils/MuslDep.cmake")
+''',
+        encoding="utf-8",
+    )
+    for run in ("first", "second"):
+        result = subprocess.run(
+            ["cmake", "-P", str(script)], check=True, capture_output=True, text=True
+        )
+        if run == "second":
+            assert "Using cached" in result.stdout
+            assert "Copying kernel headers" not in result.stdout
+    assert (source_cache / "linux-headers/.complete").is_file()
+    assert (source_cache / "linux-headers/linux/types.h").is_file()
+
+
+@pytest.mark.skipif(
+    os.name == "nt", reason="musl compiler wrappers are POSIX shell scripts"
+)
+def test_musl_wrappers_use_dependency_cache_root(tmp_path):
+    source = tmp_path / "Debug/src/Linux-amd64-musl-gcc"
+    binary = source / "gcc/usr/bin"
+    binary.mkdir(parents=True)
+    for name in ("gcc", "g++"):
+        executable = binary / name
+        executable.write_text(
+            f"#!/bin/sh\nprintf '{name} %s\\n' \"$1\"\n", encoding="utf-8"
+        )
+        executable.chmod(0o755)
+    environment = os.environ.copy()
+    environment["DEPENDENCY_CACHE_ROOT"] = str(tmp_path)
+    environment["DEPENDENCY_CACHE_SRC_DIR"] = str(source)
+    for wrapper, expected in (
+        ("musl-gcc-wrapper.sh", "gcc"),
+        ("musl-g++-wrapper.sh", "g++"),
+    ):
+        result = subprocess.run(
+            ["sh", str(ROOT / "cmake/toolchains" / wrapper), "--version"],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        assert result.stdout == f"{expected} --version\n"
+
+
+@pytest.mark.parametrize("family", ["clang", "gcc"])
+@pytest.mark.skipif(
+    os.name == "nt"
+    or platform.system() != "Linux"
+    or platform.machine() not in ("x86_64", "amd64")
+    or not Path("/usr/lib/musl/include/stdlib.h").exists(),
+    reason="requires the Linux x86-64 musl toolchain",
+)
+def test_musl_cache_is_resolved_before_compiler_detection(tmp_path, family):
+    c_compiler = shutil.which("clang" if family == "clang" else "gcc")
+    cxx_compiler = shutil.which("clang++" if family == "clang" else "g++")
+    if (
+        not c_compiler
+        or not cxx_compiler
+        or (family == "gcc" and not shutil.which("musl-gcc"))
+    ):
+        pytest.skip(f"{family} musl compiler is unavailable")
+    cache = tmp_path / "cache with ' quote"
+    source_cache = cache / f"Debug/src/Linux-sanitizers-amd64-musl-{family}"
+    if family == "gcc":
+        binary = source_cache / "gcc/usr/bin"
+        binary.mkdir(parents=True)
+        (binary / "gcc").symlink_to(shutil.which("musl-gcc"))
+        (binary / "g++").symlink_to(cxx_compiler)
+    source = tmp_path / "source"
+    source.mkdir()
+    hint = "Clang" if family == "clang" else "GNU"
+    (source / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+set(DEPENDENCY_CACHE_ROOT "{cache.as_posix()}" CACHE PATH "" FORCE)
+set(DEPENDENCY_CACHE_DEFER_TARGET_CONFIGURATION ON)
+include("{ROOT.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
+set(DEPENDENCY_CACHE_MUSL ON)
+set(DEPENDENCY_CACHE_SANITIZERS ON)
+set(DEPENDENCY_CACHE_COMPILER_HINT {hint})
+cmake_utils_dependency_cache_configure()
+set(CMAKE_TOOLCHAIN_FILE "{ROOT.as_posix()}/cmake/toolchains/Musl.cmake")
+project(musl_bootstrap C CXX)
+if(NOT CMAKE_C_COMPILER_ID STREQUAL DEPENDENCY_CACHE_COMPILER_HINT)
+  message(FATAL_ERROR "Compiler family differs from cache hint")
+endif()
+if(NOT DEPENDENCY_CACHE_SRC_DIR STREQUAL "{source_cache.as_posix()}")
+  message(FATAL_ERROR "Incorrect musl cache path: ${{DEPENDENCY_CACHE_SRC_DIR}}")
+endif()
+add_executable(smoke main.c)
+''',
+        encoding="utf-8",
+    )
+    (source / "main.c").write_text("int main(void) { return 0; }\n", encoding="utf-8")
+    build = tmp_path / "build"
+    environment = os.environ.copy()
+    environment.pop("DEPENDENCY_CACHE_ROOT", None)
+    environment.pop("DEPENDENCY_CACHE_SRC_DIR", None)
+    environment["CMAKE_BUILD_PARALLEL_LEVEL"] = "1"
+    subprocess.run(
+        [
+            "cmake",
+            "-G",
+            "Ninja",
+            "-S",
+            str(source),
+            "-B",
+            str(build),
+            "-DCMAKE_BUILD_TYPE=Debug",
+            f"-DCMAKE_C_COMPILER={c_compiler}",
+            f"-DCMAKE_CXX_COMPILER={cxx_compiler}",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        env=environment,
+    )
+    subprocess.run(
+        ["cmake", "--build", str(build)],
+        check=True,
+        capture_output=True,
+        text=True,
+        env=environment,
+    )
+    subprocess.run([str(build / "smoke")], check=True)
+
+
+@pytest.mark.skipif(
+    os.name == "nt"
+    or platform.system() != "Linux"
+    or platform.machine() not in ("x86_64", "amd64")
+    or not Path("/usr/lib/musl/include/stdlib.h").exists()
+    or not shutil.which("clang"),
+    reason="requires the Linux x86-64 Clang musl toolchain",
+)
+def test_musl_cached_child_reused_by_new_parent(tmp_path):
+    source = tmp_path / "source"
+    child = tmp_path / "child"
+    source.mkdir()
+    child.mkdir()
+    cache = tmp_path / "cache with ' quote"
+    (child / "CMakeLists.txt").write_text(
+        "cmake_minimum_required(VERSION 3.30)\nproject(cached_demo C)\n"
+        'add_library(demo STATIC "${DEMO_SOURCE_DIR}/value.c")\n'
+        'set_target_properties(demo PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")\n',
+        encoding="utf-8",
+    )
+    (source / "value.c").write_text("int demo(void) { return 42; }\n", encoding="utf-8")
+    (source / "main.c").write_text(
+        "int demo(void); int main(void) { return demo() != 42; }\n", encoding="utf-8"
+    )
+    (source / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+set(DEPENDENCY_CACHE_ROOT "{cache.as_posix()}" CACHE PATH "" FORCE)
+set(DEPENDENCY_CACHE_DEFER_TARGET_CONFIGURATION ON)
+include("{ROOT.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
+set(USE_MUSL ON)
+set(DEPENDENCY_CACHE_MUSL ON)
+set(DEPENDENCY_CACHE_COMPILER_HINT Clang)
+cmake_utils_dependency_cache_configure()
+set(CMAKE_TOOLCHAIN_FILE "{ROOT.as_posix()}/cmake/toolchains/Musl.cmake")
+project(musl_child_fixture C)
+include("{ROOT.as_posix()}/cmake/utils/CachedChildLibrary.cmake")
+asciichat_cached_child_library(demo "{child.as_posix()}" "${{CMAKE_SOURCE_DIR}}" DEMO_SOURCE_DIR demo demo demo child_binary)
+add_executable(smoke main.c)
+target_link_libraries(smoke PRIVATE demo)
+''',
+        encoding="utf-8",
+    )
+    environment = os.environ.copy()
+    environment["CMAKE_BUILD_PARALLEL_LEVEL"] = "1"
+    for name in ("first", "second"):
+        build = tmp_path / name
+        subprocess.run(
+            [
+                "cmake",
+                "-G",
+                "Ninja",
+                "-S",
+                str(source),
+                "-B",
+                str(build),
+                "-DCMAKE_BUILD_TYPE=Debug",
+                f"-DCMAKE_C_COMPILER={shutil.which('clang')}",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        result = subprocess.run(
+            ["cmake", "--build", str(build), "--target", "smoke"],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        subprocess.run([str(build / "smoke")], check=True)
+        if name == "second":
+            assert "ninja: no work to do" in result.stdout
+            assert "Building C object CMakeFiles/demo.dir" not in result.stdout
+
+
+@pytest.mark.skipif(
+    platform.system() != "Linux" or not shutil.which("clang"),
+    reason="requires Linux and Clang",
+)
+def test_mimalloc_cached_child_preserves_link_requirements(tmp_path):
+    source = tmp_path / "source"
+    upstream = tmp_path / "mimalloc source"
+    (upstream / "include").mkdir(parents=True)
+    source.mkdir()
+    (upstream / "CMakeLists.txt").write_text(
+        "cmake_minimum_required(VERSION 3.30)\nproject(mimalloc C)\n"
+        "add_library(mimalloc-static STATIC mimalloc.c)\n"
+        "target_link_libraries(mimalloc-static PRIVATE m)\n",
+        encoding="utf-8",
+    )
+    (upstream / "include/mimalloc.h").write_text(
+        "double mi_fixture(double);\n", encoding="utf-8"
+    )
+    (upstream / "mimalloc.c").write_text(
+        "#include <math.h>\ndouble mi_fixture(double x) { return sqrt(x); }\n",
+        encoding="utf-8",
+    )
+    (source / "main.c").write_text(
+        "#include <mimalloc.h>\nint main(void) { volatile double v = 4; return mi_fixture(v) != 2; }\n",
+        encoding="utf-8",
+    )
+    (source / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+project(mimalloc_cache_fixture C)
+set(USE_MIMALLOC ON)
+set(BUILD_SHARED_LIBS OFF)
+set(ASCIICHAT_BUILD_DEPS_FROM_SOURCE ON)
+set(DEPENDENCY_CACHE_ROOT "{(tmp_path / "cache").as_posix()}")
+set(FETCHCONTENT_SOURCE_DIR_MIMALLOC "{upstream.as_posix()}")
+include("{ROOT.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
+include("{ROOT.as_posix()}/cmake/deps/Mimalloc.cmake")
+add_executable(smoke main.c)
+target_link_libraries(smoke PRIVATE asciichat-mimalloc)
+''',
+        encoding="utf-8",
+    )
+    environment = os.environ.copy()
+    environment["CMAKE_BUILD_PARALLEL_LEVEL"] = "1"
+    for name in ("first", "second"):
+        build = tmp_path / name
+        subprocess.run(
+            [
+                "cmake",
+                "-G",
+                "Ninja",
+                "-S",
+                str(source),
+                "-B",
+                str(build),
+                "-DCMAKE_BUILD_TYPE=Release",
+                f"-DCMAKE_C_COMPILER={shutil.which('clang')}",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        result = subprocess.run(
+            ["cmake", "--build", str(build), "--target", "smoke"],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        subprocess.run([str(build / "smoke")], check=True)
+        if name == "second":
+            assert "ninja: no work to do" in result.stdout
+            assert (
+                "Building C object upstream/CMakeFiles/mimalloc-static.dir"
+                not in result.stdout
+            )
+
+
+@pytest.mark.skipif(
+    os.name == "nt"
+    or platform.system() != "Linux"
+    or platform.machine() not in ("x86_64", "amd64")
+    or not Path("/usr/lib/musl/include/stdlib.h").exists()
+    or not shutil.which("clang")
+    or not shutil.which("clang++"),
+    reason="requires the Linux x86-64 musl and Clang toolchains",
+)
+def test_musl_libcxx_reuses_staged_packages_offline(tmp_path):
+    builtins = subprocess.run(
+        [
+            "clang",
+            "--target=x86_64-linux-musl",
+            "-rtlib=compiler-rt",
+            "-print-libgcc-file-name",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+    if not Path(builtins).is_file():
+        pytest.skip("musl-target compiler-rt builtins are unavailable")
+    source = tmp_path / "source"
+    for relative in (
+        "cmake/platform/Musl.cmake",
+        "cmake/utils/MuslToolchainTarget.cmake",
+        "cmake/toolchains/MuslFlags.cmake",
+    ):
+        destination = source / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / relative, destination)
+    cache = tmp_path / "cache with ' quote"
+    staged = cache / "Debug/src/Linux-amd64-musl-clang/libcxx/usr"
+    (staged / "lib").mkdir(parents=True)
+    (staged / "include/c++/v1").mkdir(parents=True)
+    for name in ("libc++.a", "libc++abi.a", "libunwind.a"):
+        (staged / "lib" / name).touch()
+    (source / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+project(libcxx_cache_fixture C CXX)
+set(DEPENDENCY_CACHE_ROOT "{cache.as_posix()}" CACHE PATH "" FORCE)
+set(DEPENDENCY_CACHE_MUSL ON CACHE BOOL "" FORCE)
+set(USE_MUSL ON)
+set(MUSL_TARGET x86_64-linux-musl)
+set(MUSL_INCLUDE_DIR /usr/lib/musl/include)
+set(MUSL_LIBDIR /usr/lib/musl/lib)
+add_library(asciichat-project-options INTERFACE)
+include("{ROOT.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
+include("${{CMAKE_SOURCE_DIR}}/cmake/platform/Musl.cmake")
+configure_musl_post_project()
+if(NOT ALPINE_LIBCXX_STATIC STREQUAL "${{DEPENDENCY_CACHE_SRC_DIR}}/libcxx/usr/lib/libc++.a")
+  message(FATAL_ERROR "Incorrect cached libc++ path: ${{ALPINE_LIBCXX_STATIC}}")
+endif()
+''',
+        encoding="utf-8",
+    )
+    environment = os.environ.copy()
+    for name in (
+        "HTTP_PROXY",
+        "HTTPS_PROXY",
+        "ALL_PROXY",
+        "http_proxy",
+        "https_proxy",
+        "all_proxy",
+    ):
+        environment[name] = "http://127.0.0.1:9"
+    environment["NO_PROXY"] = environment["no_proxy"] = ""
+    previous_flags = None
+    for name in ("first", "first", "second"):
+        result = subprocess.run(
+            [
+                "cmake",
+                "-G",
+                "Ninja",
+                "-S",
+                str(source),
+                "-B",
+                str(tmp_path / name),
+                "-DCMAKE_BUILD_TYPE=Debug",
+                "-DCMAKE_C_COMPILER=clang",
+                "-DCMAKE_CXX_COMPILER=clang++",
+                "-DCMAKE_C_COMPILER_TARGET=x86_64-linux-musl",
+                "-DCMAKE_CXX_COMPILER_TARGET=x86_64-linux-musl",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=environment,
+        )
+        assert "Downloading musl-compatible libc++" not in result.stdout
+        cache_lines = (tmp_path / name / "CMakeCache.txt").read_text().splitlines()
+        flags = next(
+            line for line in cache_lines if line.startswith("CMAKE_CXX_FLAGS:STRING=")
+        )
+        if previous_flags is not None:
+            assert flags == previous_flags
+        previous_flags = flags
+
+
+def test_downloaded_source_revision_selects_child_build(tmp_path):
+    """Old archive timestamps must not make a new revision reuse stale objects."""
+    source = tmp_path / "source"
+    child = tmp_path / "child"
+    source.mkdir()
+    child.mkdir()
+    (child / "CMakeLists.txt").write_text(
+        "cmake_minimum_required(VERSION 3.30)\nproject(child C)\n"
+        'add_library(demo STATIC "${DEMO_SOURCE_DIR}/value.c")\n'
+        'set_target_properties(demo PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")\n',
+        encoding="utf-8",
+    )
+    (source / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+project(source_identity C)
+set(DEPENDENCY_CACHE_ROOT "{(tmp_path / "cache").as_posix()}")
+include("{ROOT.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
+dependency_cache_declare(demo URL "file://${{ARCHIVE}}" URL_HASH "SHA256=${{ARCHIVE_HASH}}" DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+dependency_cache_populate(demo)
+include("{ROOT.as_posix()}/cmake/utils/CachedChildLibrary.cmake")
+asciichat_cached_child_library(demo "{child.as_posix()}" "${{demo_SOURCE_DIR}}" DEMO_SOURCE_DIR demo cached-demo demo child_binary)
+add_executable(smoke main.c)
+target_compile_definitions(smoke PRIVATE EXPECTED=${{EXPECTED}})
+target_link_libraries(smoke PRIVATE cached-demo)
+''',
+        encoding="utf-8",
+    )
+    (source / "main.c").write_text(
+        "int demo_value(void);\nint main(void) { return demo_value() != EXPECTED; }\n",
+        encoding="utf-8",
+    )
+    archives = []
+    for version in (1, 2):
+        value = tmp_path / f"value-{version}.c"
+        value.write_text(
+            f"int demo_value(void) {{ return {version}; }}\n", encoding="utf-8"
+        )
+        archive = tmp_path / f"v{version}.tar.gz"
+        with tarfile.open(archive, "w:gz") as tar:
+            info = tar.gettarinfo(str(value), arcname="src/value.c")
+            info.mtime = 946684800
+            with value.open("rb") as contents:
+                tar.addfile(info, contents)
+        archives.append((archive, hashlib.sha256(archive.read_bytes()).hexdigest()))
+
+    def configure_and_build(name, version):
+        archive, digest = archives[version - 1]
+        build = tmp_path / name
+        subprocess.run(
+            [
+                "cmake",
+                "-G",
+                "Ninja",
+                "-S",
+                str(source),
+                "-B",
+                str(build),
+                "-DCMAKE_BUILD_TYPE=Debug",
+                "-DCMAKE_C_COMPILER=clang",
+                f"-DARCHIVE={archive.as_posix()}",
+                f"-DARCHIVE_HASH={digest}",
+                f"-DEXPECTED={version}",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        result = subprocess.run(
+            ["cmake", "--build", str(build)],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        subprocess.run(
+            [str(build / ("smoke.exe" if os.name == "nt" else "smoke"))], check=True
+        )
+        return result.stdout
+
+    configure_and_build("first", 1)
+    configure_and_build("second", 2)
+    archives[1][0].rename(tmp_path / "v2.offline")
+    assert "ninja: no work to do." in configure_and_build("third", 2)
+    configure_and_build("first", 1)
+    cached_sources = list((tmp_path / "cache" / "Debug" / "src").glob("*/demo/value.c"))
+    assert len(cached_sources) == 1
+    assert "return 1;" in cached_sources[0].read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize(

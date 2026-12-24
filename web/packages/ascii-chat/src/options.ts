@@ -8,10 +8,10 @@ import {
   paletteTypes,
   RenderMode,
   TextRenderer,
-} from "./catalog";
+} from "./catalog.js";
 
-export * from "./catalog";
-export * from "./codecs";
+export * from "./catalog.js";
+export * from "./codecs.js";
 
 /** The glyph renderer's default atlas covers printable ASCII, from space to tilde. */
 export const defaultGlyphPalette = Array.from({ length: 95 }, (_, index) => String.fromCharCode(index + 32)).join("");
