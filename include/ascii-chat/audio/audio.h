@@ -1,18 +1,14 @@
 #pragma once
 
 /**
- * @file
- * @ingroup audio
- */
-
-/**
+ * @file audio.h
  * @brief 🔊 Audio Capture and Playback Interface for ascii-chat
+ * @ingroup audio
  * @addtogroup audio
  * @{
  *
- * This header provides audio capture and playback functionality using
- * PortAudio, enabling real-time audio streaming for ascii-chat video chat
- * sessions.
+ * This header provides audio capture and playback functionality using PortAudio,
+ * enabling real-time audio streaming for ascii-chat video chat sessions.
  *
  * CORE FEATURES:
  * ==============
@@ -29,8 +25,7 @@
  * - Single full-duplex stream for simultaneous capture and playback
  * - Single callback receives both render and capture at EXACT same instant
  * - Perfect timing for WebRTC AEC3 echo cancellation (no ring buffer delay)
- * - Ring buffers only for network I/O (playback from jitter buffer, capture to
- * encoder)
+ * - Ring buffers only for network I/O (playback from jitter buffer, capture to encoder)
  * - Automatic device enumeration and selection
  *
  * AUDIO PARAMETERS:
@@ -62,12 +57,14 @@
  * @date October 2025
  */
 
-#include <ascii-chat/api.h>
 #include <ascii-chat/audio/format.h>
-#include <libplatform/atomic.h>
 #include <stdbool.h>
-#ifdef __EMSCRIPTEN__
-#include <ascii-chat/wasm/stubs/portaudio.h>
+#include <ascii-chat/atomic.h>
+#if defined(__APPLE__)
+#include <TargetConditionals.h>
+#endif
+#if defined(__APPLE__) && TARGET_OS_IPHONE
+typedef struct PaStream PaStream;
 #else
 #include <portaudio.h>
 #endif
@@ -75,21 +72,17 @@
 #include <sched.h>
 #include <sys/resource.h>
 #elif defined(__APPLE__)
-#include <mach/kern_return.h>
 #include <mach/mach.h>
 #include <mach/thread_policy.h>
+#include <mach/kern_return.h>
 #endif
 
 #include "../common.h"
+#include "../platform/thread.h"
+#include "../platform/mutex.h"
+#include "../platform/cond.h"
 #include "../ringbuffer.h"
-#include <ascii-chat/options/options.h>
-#include <libplatform/cond.h>
-#include <libplatform/mutex.h>
-#include <libplatform/thread.h>
-
-#ifdef __cplusplus
-extern "C" {
-#endif
+#include "../options/options.h"
 
 /* ============================================================================
  * Data Structures
@@ -97,11 +90,6 @@ extern "C" {
  */
 
 /**
- * @brief When code needs to work with audio device info, it keeps `index`,
- * `max_input_channels`, `max_output_channels`, `default_sample_rate` here
- * instead of scattering it across globals. Initialization establishes the
- * handles and sizes; teardown must release any allocation, lock, thread, or
- * callback context recorded in those fields.
  * @brief Audio context for full-duplex capture and playback
  *
  * Manages a single PortAudio full-duplex stream for simultaneous audio
@@ -116,15 +104,13 @@ extern "C" {
  *
  * Architecture:
  * - PortAudio Callback (Real-Time, <2ms): Lock-free ring buffer copies only
- * - Audio callbacks: Bounded stateful sample-rate conversion when device rates
- * differ
+ * - Audio callbacks: Bounded stateful sample-rate conversion when device rates differ
  * - Worker Thread (Non-Real-Time): Heavy processing (AEC3, filters)
  *
  * Ring Buffers:
  * - raw_capture_rb: Callback → Worker (raw mic samples)
  * - raw_render_rb: Callback → Worker (raw speaker samples for AEC3 reference)
- * - processed_capture_rb: Worker → Network (after AEC3/filters, ready for
- * encoder)
+ * - processed_capture_rb: Worker → Network (after AEC3/filters, ready for encoder)
  * - processed_playback_rb: Worker → Callback (ready for speakers)
  * - network_playback_rb: Network → Worker (decoded Opus from network)
  *
@@ -136,84 +122,58 @@ extern "C" {
  */
 typedef struct {
   // PortAudio streams
-  PaStream *duplex_stream; ///< PortAudio full-duplex stream (simultaneous
-                           ///< input+output)
-  PaStream
-      *input_stream; ///< Separate input stream (when full-duplex unavailable)
-  PaStream
-      *output_stream; ///< Separate output stream (when full-duplex unavailable)
+  PaStream *duplex_stream; ///< PortAudio full-duplex stream (simultaneous input+output)
+  PaStream *input_stream;  ///< Separate input stream (when full-duplex unavailable)
+  PaStream *output_stream; ///< Separate output stream (when full-duplex unavailable)
 
   // New architecture: 5 ring buffers for lock-free callback → worker → network
-  audio_ring_buffer_t
-      *raw_capture_rb; ///< Callback → Worker: Raw mic samples (no processing)
-  audio_ring_buffer_t *raw_render_rb; ///< Callback → Worker: Raw speaker
-                                      ///< samples (AEC3 reference)
-  audio_ring_buffer_t
-      *processed_playback_rb; ///< Worker → Callback: Ready for speakers
+  audio_ring_buffer_t *raw_capture_rb;        ///< Callback → Worker: Raw mic samples (no processing)
+  audio_ring_buffer_t *raw_render_rb;         ///< Callback → Worker: Raw speaker samples (AEC3 reference)
+  audio_ring_buffer_t *processed_playback_rb; ///< Worker → Callback: Ready for speakers
 
   // Legacy ring buffers (will be migrated to new architecture)
-  audio_ring_buffer_t *capture_buffer;  ///< OLD: Worker → Network (will become
-                                        ///< processed_capture_rb)
-  audio_ring_buffer_t *playback_buffer; ///< OLD: Network → Worker (will become
-                                        ///< network_playback_rb)
-  audio_ring_buffer_t *render_buffer;   ///< Ring buffer for render reference
-                                        ///< (separate streams mode)
+  audio_ring_buffer_t *capture_buffer;  ///< OLD: Worker → Network (will become processed_capture_rb)
+  audio_ring_buffer_t *playback_buffer; ///< OLD: Network → Worker (will become network_playback_rb)
+  audio_ring_buffer_t *render_buffer;   ///< Ring buffer for render reference (separate streams mode)
 
   // Worker thread for heavy processing (AEC3, filters)
-  platform_thread_t worker_thread;     ///< Worker thread for audio processing
-  mutex_t audio_processing_wait_guard; ///< Coordinates device-worker sleep with
-                                       ///< shutdown
-  cond_t audio_processing_wakeup;      ///< Capture/AEC work, monitor refill, or
-                                       ///< shutdown notification
+  asciichat_thread_t worker_thread;    ///< Worker thread for audio processing
+  mutex_t audio_processing_wait_guard; ///< Coordinates device-worker sleep with shutdown
+  cond_t audio_processing_wakeup;      ///< Capture/AEC work, monitor refill, or shutdown notification
   bool worker_running;                 ///< True if worker thread is running
   atomic_t worker_should_stop;         ///< Signal worker thread to exit
 
   // Pre-allocated worker buffers (avoid malloc in worker loop)
-  float *worker_capture_batch; ///< Pre-allocated buffer for batch capture
-                               ///< processing
-  float *
-      worker_render_batch; ///< Pre-allocated buffer for batch render processing
-  float *worker_playback_batch; ///< Pre-allocated buffer for batch playback
-                                ///< processing
+  float *worker_capture_batch;  ///< Pre-allocated buffer for batch capture processing
+  float *worker_render_batch;   ///< Pre-allocated buffer for batch render processing
+  float *worker_playback_batch; ///< Pre-allocated buffer for batch playback processing
 
   // State flags
-  bool initialized;      ///< True if context has been initialized
-  bool running;          ///< True if duplex stream is active
-  bool separate_streams; ///< True if using separate input/output streams
-  bool playback_only; ///< True for playback-only mode (mirror), skip microphone
-                      ///< capture
-  atomic_t
-      shutting_down; ///< True when shutdown started - callback outputs silence
-  mutex_t state_mutex; ///< Mutex protecting context state
+  bool initialized;       ///< True if context has been initialized
+  bool running;           ///< True if duplex stream is active
+  bool separate_streams;  ///< True if using separate input/output streams
+  bool playback_only;     ///< True for playback-only mode (mirror), skip microphone capture
+  atomic_t shutting_down; ///< True when shutdown started - callback outputs silence
+  mutex_t state_mutex;    ///< Mutex protecting context state
 
   // Audio pipeline and device info
-  void *audio_pipeline; ///< Client audio pipeline for AEC3 echo cancellation
-                        ///< (opaque pointer)
-  bool monitor_local_media; ///< Play local file audio in solo sessions
-  uint64_t test_audio_playback_position; ///< Output callback's synthesized
-                                         ///< monitor sample clock
-  void *capture_media_source; ///< Borrowed local media audio; configure before
-                              ///< starting duplex
-  double sample_rate;         ///< Actual sample rate of streams (48kHz)
+  void *audio_pipeline;                  ///< Client audio pipeline for AEC3 echo cancellation (opaque pointer)
+  bool monitor_local_media;              ///< Play local file audio in solo sessions
+  uint64_t test_audio_playback_position; ///< Output callback's synthesized monitor sample clock
+  void *capture_media_source;            ///< Borrowed local media audio; configure before starting duplex
+  double sample_rate;                    ///< Actual sample rate of streams (48kHz)
   unsigned input_device_channels;
   unsigned output_device_channels;
   audio_resampler_t capture_resampler;
   audio_resampler_t playback_resampler;
-  double input_device_rate;    ///< Native sample rate of input device
-  double output_device_rate;   ///< Native sample rate of output device
-  double input_resample_phase; ///< Source position carried between native-rate
-                               ///< input blocks
-  float input_resample_previous; ///< Last input sample used at a block boundary
-  bool input_resample_has_previous;  ///< Whether a prior input block has been
-                                     ///< processed
-  double output_resample_phase;      ///< 48 kHz source position carried between
-                                     ///< output callbacks
-  float output_resample_previous;    ///< Last source sample used at an output
-                                     ///< boundary
-  bool output_resample_has_previous; ///< Whether a prior output block has been
-                                     ///< processed
-  /**
-   */
+  double input_device_rate;          ///< Native sample rate of input device
+  double output_device_rate;         ///< Native sample rate of output device
+  double input_resample_phase;       ///< Source position carried between native-rate input blocks
+  float input_resample_previous;     ///< Last input sample used at a block boundary
+  bool input_resample_has_previous;  ///< Whether a prior input block has been processed
+  double output_resample_phase;      ///< 48 kHz source position carried between output callbacks
+  float output_resample_previous;    ///< Last source sample used at an output boundary
+  bool output_resample_has_previous; ///< Whether a prior output block has been processed
 } audio_context_t;
 
 /* ============================================================================
@@ -238,7 +198,7 @@ typedef struct {
  *
  * @ingroup audio
  */
-ASCIICHAT_API asciichat_error_t audio_init(audio_context_t *ctx);
+asciichat_error_t audio_init(audio_context_t *ctx);
 
 /**
  * @brief Destroy audio context and clean up resources
@@ -253,7 +213,7 @@ ASCIICHAT_API asciichat_error_t audio_init(audio_context_t *ctx);
  *
  * @ingroup audio
  */
-ASCIICHAT_API void audio_destroy(audio_context_t *ctx);
+void audio_destroy(audio_context_t *ctx);
 
 /**
  * @brief Terminate PortAudio and free all device resources
@@ -265,7 +225,7 @@ ASCIICHAT_API void audio_destroy(audio_context_t *ctx);
  * @note This is only needed if you want to ensure all memory is freed at exit.
  *       In normal operation, the OS will clean up when the process terminates.
  */
-ASCIICHAT_API void audio_terminate_portaudio_final(void);
+void audio_terminate_portaudio_final(void);
 
 /**
  * @brief Set audio pipeline for echo cancellation
@@ -276,13 +236,12 @@ ASCIICHAT_API void audio_terminate_portaudio_final(void);
  * The pipeline is fed playback samples from the output callback,
  * allowing AEC3 to properly synchronize render and capture signals.
  *
- * @note Safe to call at any time, including before/after audio streams are
- * started.
+ * @note Safe to call at any time, including before/after audio streams are started.
  * @note Pass NULL to disable pipeline integration.
  *
  * @ingroup audio
  */
-ASCIICHAT_API void audio_set_pipeline(audio_context_t *ctx, void *pipeline);
+void audio_set_pipeline(audio_context_t *ctx, void *pipeline);
 
 /** @} */
 
@@ -300,8 +259,7 @@ ASCIICHAT_API void audio_set_pipeline(audio_context_t *ctx, void *pipeline);
  * output (speakers) simultaneously. This is CRITICAL for proper AEC3 echo
  * cancellation because:
  *
- * - Single callback receives both render and capture samples at the EXACT same
- * instant
+ * - Single callback receives both render and capture samples at the EXACT same instant
  * - No timing mismatch between input/output callbacks
  * - No ring buffer delay for AEC3 reference signal
  * - Perfect synchronization for echo cancellation
@@ -318,7 +276,7 @@ ASCIICHAT_API void audio_set_pipeline(audio_context_t *ctx, void *pipeline);
  *
  * @ingroup audio
  */
-ASCIICHAT_API asciichat_error_t audio_start_duplex(audio_context_t *ctx);
+asciichat_error_t audio_start_duplex(audio_context_t *ctx);
 
 /**
  * @brief Stop full-duplex audio
@@ -332,7 +290,7 @@ ASCIICHAT_API asciichat_error_t audio_start_duplex(audio_context_t *ctx);
  *
  * @ingroup audio
  */
-ASCIICHAT_API asciichat_error_t audio_stop_duplex(audio_context_t *ctx);
+asciichat_error_t audio_stop_duplex(audio_context_t *ctx);
 
 /** @} */
 
@@ -361,9 +319,7 @@ ASCIICHAT_API asciichat_error_t audio_stop_duplex(audio_context_t *ctx);
  *
  * @ingroup audio
  */
-ASCIICHAT_API asciichat_error_t audio_read_samples(audio_context_t *ctx,
-                                                   float *buffer,
-                                                   int num_samples);
+asciichat_error_t audio_read_samples(audio_context_t *ctx, float *buffer, int num_samples);
 
 /**
  * @brief Write audio samples to playback buffer
@@ -385,9 +341,7 @@ ASCIICHAT_API asciichat_error_t audio_read_samples(audio_context_t *ctx,
  *
  * @ingroup audio
  */
-ASCIICHAT_API asciichat_error_t audio_write_samples(audio_context_t *ctx,
-                                                    const float *buffer,
-                                                    int num_samples);
+asciichat_error_t audio_write_samples(audio_context_t *ctx, const float *buffer, int num_samples);
 
 /** @} */
 
@@ -414,10 +368,10 @@ ASCIICHAT_API asciichat_error_t audio_write_samples(audio_context_t *ctx,
  *          Only use in audio threads that process data quickly.
  *
  * @warning LIMITATION: This function only affects the calling thread. When used
- *          with PortAudio, the audio callbacks run in PortAudio's internal
- * threads, not the thread that calls audio_start_duplex. Some PortAudio
- *          backends (WASAPI, CoreAudio) automatically use real-time priority
- * for their callback threads. For other backends, this function has limited
+ *          with PortAudio, the audio callbacks run in PortAudio's internal threads,
+ *          not the thread that calls audio_start_duplex. Some PortAudio
+ *          backends (WASAPI, CoreAudio) automatically use real-time priority for
+ *          their callback threads. For other backends, this function has limited
  *          effect when called from the main thread.
  *
  * @ingroup audio
@@ -431,9 +385,7 @@ asciichat_error_t audio_set_realtime_priority(void);
  * @{
  */
 
-/** @brief Maximum length of audio device name
- * @ingroup audio
- */
+/** @brief Maximum length of audio device name */
 #define AUDIO_DEVICE_NAME_MAX 256
 
 /**
@@ -444,66 +396,54 @@ asciichat_error_t audio_set_realtime_priority(void);
  *
  * @ingroup audio
  */
-/**
- * @brief Audio context for full-duplex capture and playback
- */
 typedef struct {
   int index;                        ///< PortAudio device index
   char name[AUDIO_DEVICE_NAME_MAX]; ///< Human-readable device name
-  int max_input_channels;     ///< Maximum input channels (0 if output only)
-  int max_output_channels;    ///< Maximum output channels (0 if input only)
-  double default_sample_rate; ///< Default sample rate in Hz
-  bool is_default_input;      ///< True if this is the default input device
-  bool is_default_output;     ///< True if this is the default output device
+  int max_input_channels;           ///< Maximum input channels (0 if output only)
+  int max_output_channels;          ///< Maximum output channels (0 if input only)
+  double default_sample_rate;       ///< Default sample rate in Hz
+  bool is_default_input;            ///< True if this is the default input device
+  bool is_default_output;           ///< True if this is the default output device
 } audio_device_info_t;
 
 /**
  * @brief List available audio input devices (microphones)
- * @param out_devices Pointer to store allocated array of devices (must not be
- * NULL)
+ * @param out_devices Pointer to store allocated array of devices (must not be NULL)
  * @param out_count Pointer to store device count (must not be NULL)
  * @return ASCIICHAT_OK on success, error code on failure
  *
  * Enumerates all audio input devices (microphones) available on the system.
- * The caller is responsible for freeing the returned array with
- * audio_free_device_list().
+ * The caller is responsible for freeing the returned array with audio_free_device_list().
  *
- * @note This function initializes PortAudio temporarily if not already
- * initialized.
+ * @note This function initializes PortAudio temporarily if not already initialized.
  * @note Devices with maxInputChannels > 0 are included.
  *
  * @warning Must call audio_free_device_list() to free the returned array.
  *
  * @ingroup audio
  */
-ASCIICHAT_API asciichat_error_t audio_list_input_devices(
-    audio_device_info_t **out_devices, unsigned int *out_count);
+asciichat_error_t audio_list_input_devices(audio_device_info_t **out_devices, unsigned int *out_count);
 
 /**
  * @brief List available audio output devices (speakers)
- * @param out_devices Pointer to store allocated array of devices (must not be
- * NULL)
+ * @param out_devices Pointer to store allocated array of devices (must not be NULL)
  * @param out_count Pointer to store device count (must not be NULL)
  * @return ASCIICHAT_OK on success, error code on failure
  *
- * Enumerates all audio output devices (speakers/headphones) available on the
- * system. The caller is responsible for freeing the returned array with
- * audio_free_device_list().
+ * Enumerates all audio output devices (speakers/headphones) available on the system.
+ * The caller is responsible for freeing the returned array with audio_free_device_list().
  *
- * @note This function initializes PortAudio temporarily if not already
- * initialized.
+ * @note This function initializes PortAudio temporarily if not already initialized.
  * @note Devices with maxOutputChannels > 0 are included.
  *
  * @warning Must call audio_free_device_list() to free the returned array.
  *
  * @ingroup audio
  */
-asciichat_error_t audio_list_output_devices(audio_device_info_t **out_devices,
-                                            unsigned int *out_count);
+asciichat_error_t audio_list_output_devices(audio_device_info_t **out_devices, unsigned int *out_count);
 
 /**
- * @brief Free device list allocated by
- * audio_list_input_devices/audio_list_output_devices
+ * @brief Free device list allocated by audio_list_input_devices/audio_list_output_devices
  * @param devices Device array to free (can be NULL)
  *
  * Frees the device array allocated by audio_list_input_devices() or
@@ -511,7 +451,7 @@ asciichat_error_t audio_list_output_devices(audio_device_info_t **out_devices,
  *
  * @ingroup audio
  */
-ASCIICHAT_API void audio_free_device_list(audio_device_info_t *devices);
+void audio_free_device_list(audio_device_info_t *devices);
 
 /** @} */
 
@@ -522,28 +462,25 @@ ASCIICHAT_API void audio_free_device_list(audio_device_info_t *devices);
 
 /**
  * @brief Dequantize network audio samples from int32 to float
- * @param samples_ptr Pointer to quantized samples (network byte order uint32_t
- * values)
+ * @param samples_ptr Pointer to quantized samples (network byte order uint32_t values)
  * @param total_samples Number of samples to convert
  * @param out_samples Output buffer for float samples (must be pre-allocated)
  * @return ASCIICHAT_OK on success, error code on failure
  *
- * Converts quantized audio samples from network byte order (uint32_t) to
- * floating point format. Performs the following transformation:
+ * Converts quantized audio samples from network byte order (uint32_t) to floating
+ * point format. Performs the following transformation:
  * - Read uint32_t in network byte order
  * - Convert to int32_t via ntohl()
  * - Scale to float range [-1.0, 1.0] by dividing by 2147483647.0
  *
  * This helper eliminates code duplication between server and client handlers.
  *
- * @note out_samples must be pre-allocated by caller with space for
- * total_samples floats
+ * @note out_samples must be pre-allocated by caller with space for total_samples floats
  * @note samples_ptr should point to total_samples * sizeof(uint32_t) bytes
  *
  * @ingroup audio
  */
-ASCIICHAT_API asciichat_error_t audio_dequantize_samples(
-    const uint8_t *samples_ptr, uint32_t total_samples, float *out_samples);
+asciichat_error_t audio_dequantize_samples(const uint8_t *samples_ptr, uint32_t total_samples, float *out_samples);
 
 /** @} */
 
@@ -562,29 +499,26 @@ ASCIICHAT_API asciichat_error_t audio_dequantize_samples(
  *
  * @note The ring buffer is thread-safe and can be used concurrently by capture
  *       and playback threads.
- * @note Ring buffer includes jitter buffer threshold for network latency
- * compensation.
+ * @note Ring buffer includes jitter buffer threshold for network latency compensation.
  * @note Use audio_ring_buffer_create_for_capture() for capture buffers.
  *
  * @warning Must call audio_ring_buffer_destroy() to free resources.
  *
  * @ingroup audio
  */
-ASCIICHAT_API audio_ring_buffer_t *audio_ring_buffer_create(void);
+audio_ring_buffer_t *audio_ring_buffer_create(void);
 /** Allocate an explicitly formatted mono/stereo queue. */
-ASCIICHAT_API audio_ring_buffer_t *
-audio_ring_buffer_create_format(unsigned channels, bool capture);
+audio_ring_buffer_t *audio_ring_buffer_create_format(unsigned channels, bool capture);
 /** Set initial 20-160 ms target before starting producer/consumer threads. */
-ASCIICHAT_API void audio_ring_buffer_set_jitter_target(audio_ring_buffer_t *rb,
-                                                       uint32_t samples);
+void audio_ring_buffer_set_jitter_target(audio_ring_buffer_t *rb, uint32_t samples);
 
 /**
  * @brief Create a new audio ring buffer for capture (without jitter buffering)
  * @return Pointer to newly created audio ring buffer, or NULL on failure
  *
- * Creates an audio ring buffer optimized for direct microphone input from
- * PortAudio. Unlike playback buffers, capture buffers disable jitter buffering
- * since PortAudio writes directly from the microphone with no network latency.
+ * Creates an audio ring buffer optimized for direct microphone input from PortAudio.
+ * Unlike playback buffers, capture buffers disable jitter buffering since PortAudio
+ * writes directly from the microphone with no network latency.
  *
  * @note The ring buffer is thread-safe and can be used concurrently by capture
  *       and playback threads.
@@ -594,7 +528,7 @@ ASCIICHAT_API void audio_ring_buffer_set_jitter_target(audio_ring_buffer_t *rb,
  *
  * @ingroup audio
  */
-ASCIICHAT_API audio_ring_buffer_t *audio_ring_buffer_create_for_capture(void);
+audio_ring_buffer_t *audio_ring_buffer_create_for_capture(void);
 
 /**
  * @brief Destroy an audio ring buffer
@@ -607,29 +541,25 @@ ASCIICHAT_API audio_ring_buffer_t *audio_ring_buffer_create_for_capture(void);
  *
  * @ingroup audio
  */
-ASCIICHAT_API void audio_ring_buffer_destroy(audio_ring_buffer_t *rb);
+void audio_ring_buffer_destroy(audio_ring_buffer_t *rb);
 
 /**
  * @brief Register audio ring buffer atomic fields for debug tracking
  * @param rb Audio ring buffer (must not be NULL)
- * @param context_name Descriptive context name for registration (e.g.
- * client_id)
+ * @param context_name Descriptive context name for registration (e.g. client_id)
  *
- * Registers all atomic fields within the audio ring buffer with the named
- * registry for debug tracking and --sync-state output. Should be called after
- * creation.
+ * Registers all atomic fields within the audio ring buffer with the named registry
+ * for debug tracking and --sync-state output. Should be called after creation.
  *
  * @ingroup audio
  */
-void audio_ring_buffer_register_atomics(audio_ring_buffer_t *rb,
-                                        const char *context_name);
+void audio_ring_buffer_register_atomics(audio_ring_buffer_t *rb, const char *context_name);
 
 /**
  * @brief Unregister audio ring buffer atomic fields
  * @param rb Audio ring buffer (must not be NULL)
  *
- * Unregisters all atomic fields registered by
- * audio_ring_buffer_register_atomics().
+ * Unregisters all atomic fields registered by audio_ring_buffer_register_atomics().
  *
  * @ingroup audio
  */
@@ -644,8 +574,8 @@ void audio_ring_buffer_unregister_atomics(audio_ring_buffer_t *rb);
  *
  * @ingroup audio
  */
-ASCIICHAT_API void audio_ring_buffer_clear(audio_ring_buffer_t *rb);
-void audio_ring_buffer_discard_pending(audio_ring_buffer_t *rb);
+void audio_ring_buffer_clear(audio_ring_buffer_t *rb);
+ASCIICHAT_API void audio_ring_buffer_discard_pending(audio_ring_buffer_t *rb);
 
 /**
  * @brief Write audio samples to ring buffer
@@ -666,9 +596,7 @@ void audio_ring_buffer_discard_pending(audio_ring_buffer_t *rb);
  *
  * @ingroup audio
  */
-ASCIICHAT_API asciichat_error_t audio_ring_buffer_write(audio_ring_buffer_t *rb,
-                                                        const float *data,
-                                                        int samples);
+asciichat_error_t audio_ring_buffer_write(audio_ring_buffer_t *rb, const float *data, int samples);
 
 /**
  * @brief Read audio samples from ring buffer
@@ -690,16 +618,13 @@ ASCIICHAT_API asciichat_error_t audio_ring_buffer_write(audio_ring_buffer_t *rb,
  *
  * @ingroup audio
  */
-ASCIICHAT_API size_t audio_ring_buffer_read(audio_ring_buffer_t *rb,
-                                            float *data, size_t samples);
+size_t audio_ring_buffer_read(audio_ring_buffer_t *rb, float *data, size_t samples);
 
 /**
- * @brief Peek at available samples without consuming them (for AEC3 render
- * signal)
+ * @brief Peek at available samples without consuming them (for AEC3 render signal)
  *
- * This function reads samples from the jitter buffer WITHOUT advancing the
- * read_index. Used to feed audio to AEC3 for echo cancellation even during
- * jitter buffer fill period.
+ * This function reads samples from the jitter buffer WITHOUT advancing the read_index.
+ * Used to feed audio to AEC3 for echo cancellation even during jitter buffer fill period.
  *
  * @param rb Ring buffer to peek from
  * @param data Output buffer for samples
@@ -708,8 +633,7 @@ ASCIICHAT_API size_t audio_ring_buffer_read(audio_ring_buffer_t *rb,
  *
  * @ingroup audio
  */
-size_t audio_ring_buffer_peek(audio_ring_buffer_t *rb, float *data,
-                              size_t samples);
+size_t audio_ring_buffer_peek(audio_ring_buffer_t *rb, float *data, size_t samples);
 
 /**
  * @brief Get number of samples available for reading
@@ -725,7 +649,7 @@ size_t audio_ring_buffer_peek(audio_ring_buffer_t *rb, float *data,
  *
  * @ingroup audio
  */
-ASCIICHAT_API size_t audio_ring_buffer_available_read(audio_ring_buffer_t *rb);
+size_t audio_ring_buffer_available_read(audio_ring_buffer_t *rb);
 
 /**
  * @brief Get number of sample slots available for writing
@@ -759,10 +683,9 @@ size_t audio_ring_buffer_available_write(audio_ring_buffer_t *rb);
  * @param src_rate Source sample rate (e.g., 48000)
  * @param dst_rate Destination sample rate (e.g., 44100)
  *
- * Performs simple linear interpolation resampling from one sample rate to
- * another. Suitable for real-time audio where computational efficiency is more
- * important than perfect audio quality. For higher quality, consider a
- * polyphase resampler.
+ * Performs simple linear interpolation resampling from one sample rate to another.
+ * Suitable for real-time audio where computational efficiency is more important
+ * than perfect audio quality. For higher quality, consider a polyphase resampler.
  *
  * Example usage:
  * @code
@@ -777,8 +700,8 @@ size_t audio_ring_buffer_available_write(audio_ring_buffer_t *rb);
  *
  * @ingroup audio
  */
-void resample_linear(const float *src, size_t src_samples, float *dst,
-                     size_t dst_samples, double src_rate, double dst_rate);
+void resample_linear(const float *src, size_t src_samples, float *dst, size_t dst_samples, double src_rate,
+                     double dst_rate);
 
 /** @} */
 
@@ -823,8 +746,7 @@ typedef struct {
  *
  * @param data Pointer to packet data (must not be NULL)
  * @param len Length of packet data in bytes
- * @param[out] out_batch Pointer to audio_batch_info_t struct to fill with
- * parsed data
+ * @param[out] out_batch Pointer to audio_batch_info_t struct to fill with parsed data
  *
  * @return ASCIICHAT_OK if parsing succeeded
  * @return ERROR_INVALID_PARAM if data is NULL or out_batch is NULL
@@ -833,9 +755,10 @@ typedef struct {
  * Usage:
  * @code
  * audio_batch_info_t batch;
- * asciichat_error_t result = audio_parse_batch_header(packet_data, packet_len,
- * &batch); if (result != ASCIICHAT_OK) { log_error("Failed to parse audio
- * batch: %d", result); return;
+ * asciichat_error_t result = audio_parse_batch_header(packet_data, packet_len, &batch);
+ * if (result != ASCIICHAT_OK) {
+ *     log_error("Failed to parse audio batch: %d", result);
+ *     return;
  * }
  *
  * // Now batch.batch_count, batch.sample_rate, etc. are ready to use
@@ -845,8 +768,7 @@ typedef struct {
  *
  * @ingroup audio
  */
-ASCIICHAT_API asciichat_error_t audio_parse_batch_header(
-    const void *data, size_t len, audio_batch_info_t *out_batch);
+asciichat_error_t audio_parse_batch_header(const void *data, size_t len, audio_batch_info_t *out_batch);
 
 /**
  * @brief Validate audio batch parameters for sanity
@@ -908,52 +830,40 @@ bool audio_is_supported_sample_rate(uint32_t sample_rate);
  *
  * @ingroup audio
  */
-ASCIICHAT_API void audio_flush_playback_buffers(audio_context_t *ctx);
+void audio_flush_playback_buffers(audio_context_t *ctx);
 
 /**
- * @brief Determine if microphone should be enabled based on audio source
- * setting and media state
+ * @brief Determine if microphone should be enabled based on audio source setting and media state
  *
  * Smart helper function for determining microphone input availability based on:
- * - User's --audio-capture-source preference (auto, microphone, media, both,
- * remote)
+ * - User's --audio-capture-source preference (auto, microphone, media, both, remote)
  * - Whether media audio is currently being played (--file or --url)
  *
  * @param source Audio capture policy from --audio-capture-source option
- * @param has_media_audio True if media with audio is being played, false
- * otherwise
+ * @param has_media_audio True if media with audio is being played, false otherwise
  *
  * @return true if microphone should be enabled, false otherwise
  *
  * Behavior by capture source value:
- * - AUDIO_CAPTURE_SOURCE_AUTO: Enable microphone only when no media audio
- * (smart default)
+ * - AUDIO_CAPTURE_SOURCE_AUTO: Enable microphone only when no media audio (smart default)
  * - AUDIO_CAPTURE_SOURCE_MIC: Always enable microphone (ignore media state)
  * - AUDIO_CAPTURE_SOURCE_MEDIA: Never enable microphone (media-only)
- * - AUDIO_CAPTURE_SOURCE_BOTH: Always enable microphone (allow simultaneous
- * capture)
+ * - AUDIO_CAPTURE_SOURCE_BOTH: Always enable microphone (allow simultaneous capture)
  * - AUDIO_CAPTURE_SOURCE_REMOTE: Disable microphone and local media capture
  *
  * Usage:
  * @code
  * bool has_media = (media_file && strlen(media_file) > 0);
- * bool enable_mic =
- * audio_should_enable_microphone(GET_OPTION(audio_capture_source), has_media);
+ * bool enable_mic = audio_should_enable_microphone(GET_OPTION(audio_capture_source), has_media);
  * if (enable_mic) {
  *     audio_ctx->playback_only = false;  // Allow microphone capture
  * } else {
- *     audio_ctx->playback_only = true;   // Disable microphone to prevent
- * interference
+ *     audio_ctx->playback_only = true;   // Disable microphone to prevent interference
  * }
  * @endcode
  *
  * @ingroup audio
  */
-ASCIICHAT_API bool audio_should_enable_microphone(audio_capture_source_t source,
-                                                  bool has_media_audio);
-
-#ifdef __cplusplus
-}
-#endif
+bool audio_should_enable_microphone(audio_capture_source_t source, bool has_media_audio);
 
 /** @} */
