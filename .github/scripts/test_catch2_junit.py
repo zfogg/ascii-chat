@@ -5,7 +5,11 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 
-from prepare_junit_upload import consolidate_junit_reports, merge_reports, valid_junit_reports
+from prepare_junit_upload import (
+    consolidate_junit_reports,
+    merge_reports,
+    valid_junit_reports,
+)
 
 
 class Catch2JUnitTests(unittest.TestCase):
