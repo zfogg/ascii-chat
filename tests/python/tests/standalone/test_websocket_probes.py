@@ -60,6 +60,7 @@ include("{root.as_posix()}/cmake/deps/Libwebsockets.cmake")
             "cmake",
             "-G",
             "Ninja",
+            "-DCMAKE_BUILD_TYPE=Debug",
             "-S",
             str(fixture),
             "-B",

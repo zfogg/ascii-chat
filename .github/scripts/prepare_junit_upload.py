@@ -22,5 +22,24 @@ def valid_junit_reports(directory: Path) -> list[Path]:
     return reports
 
 
+def merge_reports(directory: Path) -> Path | None:
+    # A comma-separated list of thousands of Catch2 paths exceeds the OS
+    # environment limit when Actions passes the files input to Codecov.
+    merged = ET.Element("testsuites")
+    for path in valid_junit_reports(directory):
+        root = ET.parse(path).getroot()
+        if root.tag == "testsuite":
+            merged.append(root)
+        else:
+            merged.extend(root.findall("testsuite"))
+    if not len(merged):
+        return None
+    output = directory.parent / "codecov-junit.xml"
+    ET.ElementTree(merged).write(output, encoding="utf-8", xml_declaration=True)
+    return output
+
+
 if __name__ == "__main__":
-    print(",".join(path.as_posix() for path in valid_junit_reports(Path(sys.argv[1]))))
+    report = merge_reports(Path(sys.argv[1]))
+    if report:
+        print(report.as_posix())

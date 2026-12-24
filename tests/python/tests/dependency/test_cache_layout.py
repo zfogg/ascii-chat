@@ -1061,17 +1061,17 @@ file(WRITE "${{RESULT_FILE}}" "${{copy}}")
 ''',
         encoding="utf-8",
     )
-    for platform, apply in (
+    for platform_name, apply in (
         ("Linux-amd64-clang", "OFF"),
         ("Windows-amd64-clang", "ON"),
     ):
-        result = tmp_path / f"{platform}.txt"
+        result = tmp_path / f"{platform_name}.txt"
         command = [
             "cmake",
             f"-DVENDOR={vendor.as_posix()}",
             f"-DPATCH={patch.as_posix()}",
-            f"-DDEPENDENCY_CACHE_SRC_DIR={(tmp_path / 'src' / platform).as_posix()}",
-            f"-DDEPENDENCY_CACHE_BUILD_DIR={(tmp_path / 'build' / platform).as_posix()}",
+            f"-DDEPENDENCY_CACHE_SRC_DIR={(tmp_path / 'src' / platform_name).as_posix()}",
+            f"-DDEPENDENCY_CACHE_BUILD_DIR={(tmp_path / 'build' / platform_name).as_posix()}",
             f"-DRESULT_FILE={result.as_posix()}",
             f"-DAPPLY_PATCH={apply}",
             "-P",

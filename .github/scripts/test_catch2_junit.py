@@ -5,10 +5,26 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 
-from prepare_junit_upload import valid_junit_reports
+from prepare_junit_upload import merge_reports, valid_junit_reports
 
 
 class Catch2JUnitTests(unittest.TestCase):
+    def test_merge_preserves_failures_and_does_not_reingest_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "xml"
+            root.mkdir()
+            (root / "a.xml").write_text('<testsuite><testcase name="a"/></testsuite>')
+            (root / "b.xml").write_text(
+                '<testsuites><testsuite><testcase name="b"><failure>detail</failure>'
+                "</testcase></testsuite></testsuites>"
+            )
+            for _ in range(2):
+                output = merge_reports(root)
+                assert output is not None
+                cases = ET.parse(output).findall("testsuite/testcase")
+                self.assertEqual([case.get("name") for case in cases], ["a", "b"])
+                self.assertEqual(cases[1].findtext("failure"), "detail")
+
     def test_direct_junit_report(self):
         suite = (
             '<testsuite name="stats" tests="3">'

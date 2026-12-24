@@ -75,14 +75,20 @@ if(BUILD_TESTS OR ASCIICHAT_TEST_FFMPEG_HTTPS)
       else()
         set(_catch2_runtime_dir "${CMAKE_CURRENT_BINARY_DIR}")
       endif()
-      foreach(_catch2_target IN LISTS ASCIICHAT_CATCH2_TARGETS)
+      # TARGET_FILE on an imported target adds an implicit dependency on
+      # its producer. Stage the child manifest's DLLs without a self-edge.
+      include("${_catch2_child_binary}/catch2-artifacts.cmake")
+      foreach(_artifact IN LISTS ASCIICHAT_CATCH2_ARTIFACTS)
+        if(NOT _artifact MATCHES "[.]dll$")
+          continue()
+        endif()
         add_custom_command(
           TARGET asciichat-catch2-build
           POST_BUILD
           COMMAND "${CMAKE_COMMAND}" -E make_directory "${_catch2_runtime_dir}"
           COMMAND
-            "${CMAKE_COMMAND}" -E copy_if_different
-            "$<TARGET_FILE:${_catch2_target}>" "${_catch2_runtime_dir}"
+            "${CMAKE_COMMAND}" -E copy_if_different "${_artifact}"
+            "${_catch2_runtime_dir}"
           VERBATIM)
       endforeach()
     endif()

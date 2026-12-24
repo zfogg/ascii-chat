@@ -1,5 +1,6 @@
 """Regression coverage for discovery-owned session creation and rendering."""
 
+import base64
 import time
 
 import pytest
@@ -50,6 +51,9 @@ def discovery_host(binary, tmp_path):
             "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
         )
     )
+    public_key = tmp_path / "identity.pub"
+    blob = b"\x00\x00\x00\x0bssh-ed25519\x00\x00\x00\x20" + identity.read_bytes()[-32:]
+    public_key.write_bytes(b"ssh-ed25519 " + base64.b64encode(blob) + b"\n")
     services = []
     try:
         acds_port, websocket_port, host_port = (free_port(), free_port(), free_port())
@@ -82,6 +86,8 @@ def discovery_host(binary, tmp_path):
         acds.wait_for("Server accepting connections")
 
         common = [
+            "--discovery-service-key",
+            str(public_key),
             "--discovery-service",
             "127.0.0.1",
             "--discovery-service-port",
