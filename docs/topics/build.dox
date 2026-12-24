@@ -353,6 +353,9 @@
  * changing listener ports or the image description. The release workflow runs
  * that target automatically. The web image renders its frontend snapshots in
  * a builder stage using the initialized `deps/raplace` submodule.
+ * The container publishing workflow builds Linux amd64 and arm64 images on
+ * native runners with separate dependency caches, then publishes a combined
+ * manifest after both builds succeed. A manual run can select amd64 alone.
  *
  * The HTML documentation refreshes its CLI, library and protocol version
  * badges from the cached Git queries before running Doxygen. Run the

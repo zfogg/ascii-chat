@@ -280,6 +280,9 @@ importers:
       openpgp:
         specifier: ^6.3.3
         version: 6.3.3
+      use-sync-external-store:
+        specifier: ^1.7.0
+        version: 1.7.0(react@19.3.1)
     devDependencies:
       '@ascii-chat/shared':
         specifier: workspace:*

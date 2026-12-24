@@ -38,7 +38,9 @@ export default defineConfig({
       fileName: (_format, entry) => `${entry}.js`,
     },
     rolldownOptions: {
-      external: (id) => isBuiltin(id) || /^(react|react-dom)(\/|$)/.test(id),
+      // This CommonJS shim requires React. Let the consumer's bundler resolve
+      // it alongside the React peer instead of embedding a dynamic require.
+      external: (id) => isBuiltin(id) || /^(react|react-dom|use-sync-external-store)(\/|$)/.test(id),
       output: { chunkFileNames: "[name]-[hash].js" },
     },
   },

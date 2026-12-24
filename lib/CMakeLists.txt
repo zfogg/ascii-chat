@@ -1109,6 +1109,10 @@ if(BUILD_SHARED_LIBS AND NOT USE_MUSL)
       endif()
     endif()
 
+    if(NOT CMAKE_BUILD_TYPE STREQUAL "Release" AND TARGET asciichat-rnp-cached)
+      list(APPEND _shared_rpath_list "$<TARGET_FILE_DIR:asciichat-rnp-cached>")
+    endif()
+
     # Let CMake encode each runtime search path for the platform linker.
     if(CMAKE_BUILD_TYPE STREQUAL "Release")
       # Release: use only our explicit RPATH, don't add linked library paths

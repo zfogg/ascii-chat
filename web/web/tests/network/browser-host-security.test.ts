@@ -1,4 +1,5 @@
 import { BrowserHostSession } from "ascii-chat/network/BrowserHostSession";
+import { OUTBOUND_BUDGET } from "ascii-chat/network/OutboundQueue";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { ConnectionState, PacketType } from "../../src/wasm/client";
 
@@ -113,7 +114,7 @@ describe("browser host peer isolation", () => {
     const bad = makePeer(2),
       good = makePeer(3);
     const congested = message === "Reliable outbound queue is congested";
-    if (congested) bad.bridge.getBufferedAmount = () => 8 * 1024 * 1024;
+    if (congested) bad.bridge.getBufferedAmount = () => OUTBOUND_BUDGET;
     else {
       bad.crypto.sendPacket.mockImplementation(() => {
         throw new Error(message);

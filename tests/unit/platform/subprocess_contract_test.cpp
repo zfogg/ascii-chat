@@ -9,7 +9,7 @@ static void setup(void) { log_init(NULL, LOG_FATAL, false, false); }
 #include <unistd.h>
 
 extern "C" {
-#include <deps/ascii-chat-deps/libplatform/lib/posix/terminal.h>
+#include <posix/terminal.h>
 }
 
 TEST_CASE("subprocess_contract/closed_gate_with_ignored_sigpipe_does_not_block",

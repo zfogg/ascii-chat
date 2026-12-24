@@ -98,8 +98,12 @@ if(WIN32)
     )
   endif()
 else()
-  # Try to find bzip2 via CMake config first, then fall back to pkg-config.
+  # Debian and Ubuntu ship headers and the library without a bzip2.pc file.
+  # Prefer CMake's module finder after an upstream config package.
   find_package(BZip2 QUIET CONFIG)
+  if(NOT TARGET BZip2::BZip2)
+    find_package(BZip2 QUIET MODULE)
+  endif()
 
   if(NOT TARGET BZip2::BZip2)
     include(FindPkgConfig)
