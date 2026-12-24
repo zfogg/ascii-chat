@@ -1,0 +1,37 @@
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <powershell-file path="install.ps1"><authenticode-sign /></powershell-file>
+    <zip-file path="ascii-chat-${version}-Windows-amd64.zip">
+      <pe-file path="bin/ascii-chat.exe" product-name="ascii-chat" original-filename="ascii-chat.exe" product-version="${version}">
+        <authenticode-sign />
+      </pe-file>
+      <powershell-file path="doc/completions/ascii-chat.ps1"><authenticode-sign /></powershell-file>
+    </zip-file>
+    <zip-file path="libasciichat-${version}-Windows-amd64.zip">
+      <pe-file path="bin/asciichat.dll" product-name="ascii-chat" original-filename="asciichat.dll" product-version="${version}">
+        <authenticode-sign />
+      </pe-file>
+    </zip-file>
+    <msi-file path="ascii-chat-${version}-Windows-amd64.msi">
+      <pe-file path="bin/ascii-chat.exe" product-name="ascii-chat" original-filename="ascii-chat.exe" product-version="${version}">
+        <authenticode-sign />
+      </pe-file>
+      <powershell-file path="doc/completions/ascii-chat.ps1"><authenticode-sign /></powershell-file>
+      <authenticode-sign />
+    </msi-file>
+    <zip-file path="ascii-chat-${version}-Windows-arm64.zip">
+      <pe-file path="bin/ascii-chat.exe" product-name="ascii-chat" original-filename="ascii-chat.exe" product-version="${version}">
+        <authenticode-sign />
+      </pe-file>
+    </zip-file>
+    <zip-file path="libasciichat-${version}-Windows-arm64.zip">
+      <pe-file path="bin/asciichat.dll" product-name="ascii-chat" original-filename="asciichat.dll" product-version="${version}">
+        <authenticode-sign />
+      </pe-file>
+    </zip-file>
+  </zip-file>
+</artifact-configuration>
+
