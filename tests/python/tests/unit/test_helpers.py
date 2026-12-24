@@ -9,7 +9,7 @@ import tempfile
 import time
 import wave
 import unittest
-from unittest.mock import patch
+from unittest.mock import ANY, patch
 
 from ascii_chat_tests.cli import clean_environment, cli_command, run_cli, start_cli
 from ascii_chat_tests.media import lavfi_fixture, ppm_image, write_pcm_wav
@@ -52,7 +52,14 @@ class HelperTests(unittest.TestCase):
                 "ascii-chat", "mirror", "--audio=false", timeout=3, capture_output=True
             )
         run.assert_called_once_with(
-            ["ascii-chat", "--no-check-update", "mirror", "--audio=false"],
+            [
+                "ascii-chat",
+                "--no-check-update",
+                "--log-file",
+                ANY,
+                "mirror",
+                "--audio=false",
+            ],
             timeout=3,
             capture_output=True,
         )
@@ -211,7 +218,7 @@ class HelperTests(unittest.TestCase):
                     if psutil.Process(child).status() == psutil.STATUS_ZOMBIE:
                         break
                     os.kill(child, 0)
-                except (ProcessLookupError, psutil.NoSuchProcess):
+                except ProcessLookupError, psutil.NoSuchProcess:
                     break
                 time.sleep(0.05)
             else:

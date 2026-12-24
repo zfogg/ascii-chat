@@ -104,6 +104,25 @@ else()
   if(NOT TARGET BZip2::BZip2)
     find_package(BZip2 QUIET MODULE)
   endif()
+  # Clang's compiler ABI probe does not always populate the Debian multiarch
+  # suffix. Ask the host packaging tools when the normal search missed it.
+  if(NOT TARGET BZip2::BZip2
+     AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT CMAKE_CROSSCOMPILING)
+    find_program(_dpkg_architecture dpkg-architecture)
+    if(_dpkg_architecture)
+      execute_process(
+        COMMAND "${_dpkg_architecture}" -qDEB_HOST_MULTIARCH
+        OUTPUT_VARIABLE _bzip2_arch OUTPUT_STRIP_TRAILING_WHITESPACE)
+      find_library(
+        BZIP2_LIBRARY_RELEASE
+        NAMES bz2
+        HINTS "/usr/lib/${_bzip2_arch}")
+      find_path(BZIP2_INCLUDE_DIR bzlib.h HINTS /usr/include)
+      if(BZIP2_LIBRARY_RELEASE AND BZIP2_INCLUDE_DIR)
+        find_package(BZip2 REQUIRED MODULE)
+      endif()
+    endif()
+  endif()
 
   if(NOT TARGET BZip2::BZip2)
     include(FindPkgConfig)

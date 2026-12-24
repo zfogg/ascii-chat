@@ -59,9 +59,14 @@ static void fallback_setup(void) {
                            "/missing/llvm-symbolizer")) == (0));
   REQUIRE((platform_setenv("ADDR2LINE_PATH", script)) == (0));
 }
-TEST_CASE("symbol_cache_fallback/"
-          "addr2line_handles_mixed_resolution_and_caches_owned_results",
-          "[symbol_cache_fallback] [unit]") {
+struct SymbolFallbackFixture {
+  ~SymbolFallbackFixture() { fallback_cleanup(); }
+};
+TEST_CASE_METHOD(SymbolFallbackFixture,
+                 "symbol_cache_fallback/"
+                 "addr2line_handles_mixed_resolution_and_caches_owned_results",
+                 "[symbol_cache_fallback] [unit]") {
+  fallback_setup();
   REQUIRE((symbol_cache_init_default()) == (ASCIICHAT_OK));
   void *addresses[] = {(void *)0x1111, (void *)0x2222, (void *)0x3333,
                        (void *)0x4444};

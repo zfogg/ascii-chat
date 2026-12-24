@@ -215,6 +215,7 @@ def test_fps_toggle_does_not_halve_media_rate(binary, test_environment, source_a
         "--no-check-update",
         "mirror",
         *source_args,
+        "--no-audio-playback",
         "--renderer",
         "luminance",
         "--width",

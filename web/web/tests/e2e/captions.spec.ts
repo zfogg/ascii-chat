@@ -11,7 +11,7 @@ import {
 } from "./server-fixture";
 
 const lighthouse = path.resolve("../../tests/fixtures/video/lighthouse.mp4");
-const tooltip = "Use AI to automatically generate captions from the audio";
+const tooltip = "Use AI to automatically generate captions from the audio.";
 
 async function routeCaptionWorker(page: Page) {
   // Keep the actual browser capture, audio graph, and worker-message path.
@@ -36,14 +36,16 @@ async function routeCaptionWorker(page: Page) {
 }
 
 async function enableCaptions(page: Page) {
-  const settings = page.getByRole("button", { name: "Settings", exact: true });
-  if (await settings.getAttribute("aria-expanded") !== "true") await settings.click();
-  const captions = page.getByRole("button", { name: "Captions", exact: true });
-  await expect(captions).toHaveAttribute("aria-pressed", "false");
-  await captions.focus();
+  const captions = page.getByRole("switch", { name: "Captions", exact: true });
+  if (!(await captions.isVisible())) {
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+  }
+  await expect(captions).toHaveAttribute("aria-checked", "false");
+  await page.getByRole("button", { name: "Captions help", exact: true }).focus();
   await expect(page.getByRole("tooltip", { name: tooltip, exact: true })).toBeVisible();
   await captions.click();
-  await expect(captions).toHaveAttribute("aria-pressed", "true");
+  await expect(captions).toHaveAttribute("aria-checked", "true");
+  await page.getByRole("button", { name: "Done", exact: true }).click();
   return captions;
 }
 
@@ -66,8 +68,9 @@ test("Mirror renders progressively with real Whisper", async ({ page, context })
       headers: { "access-control-allow-origin": "*" },
     }));
   await page.goto("/mirror");
-  await enableCaptions(page);
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
   await expect(page.getByRole("slider", { name: "Frame rate", exact: true })).toHaveValue("60");
+  await enableCaptions(page);
   await expect(page.getByText("Listening", { exact: true })).toBeVisible({ timeout: 45000 });
   await expect.poll(() => whisperLogs.join("\n")).toContain("whisper_model_load");
   await page.getByRole("button", { name: "Upload file", exact: true }).click();
@@ -105,10 +108,12 @@ test("Mirror captions receive uploaded file audio", async ({ page }) => {
   await page.getByLabel("Choose media file").setInputFiles(lighthouse);
   await expect(page.getByText("mirror caption audio reached worker")).toBeVisible({ timeout: 20000 });
   await expect(page.locator("html")).toHaveAttribute("data-audio-worklet-ready-on-play", "true");
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
   await captions.click();
-  await expect(captions).toHaveAttribute("aria-pressed", "false");
+  await expect(captions).toHaveAttribute("aria-checked", "false");
   await expect(page.getByText("mirror caption audio reached worker")).toHaveCount(0);
   await captions.click();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
   await expect(page.getByText("mirror caption audio reached worker")).toBeVisible({ timeout: 10000 });
 });
 

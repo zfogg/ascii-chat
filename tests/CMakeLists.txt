@@ -817,6 +817,9 @@ if(BUILD_TESTS)
     "${TEST_XML_DIR}"
     OUTPUT_SUFFIX
     ".xml"
+    EXTRA_ARGS
+    --reporter
+    console::out=-
     DL_PATHS
     ${_catch2_test_dll_paths}
     # Keep the CTest label scalar. Catch2 tags remain available through
@@ -1474,7 +1477,7 @@ if(NOT BUILDING_OBJECT_LIBS)
       asciichat-alsa-musl
       asciichat-libsodium-musl
       asciichat-zstd
-      asciichat-libexecinfo-musl
+      asciichat-libexecinfo
       asciichat-opus)
     # Link Alpine libc++ for musl builds (function defined in Musl.cmake)
     link_alpine_libcxx(test-static-lib)
