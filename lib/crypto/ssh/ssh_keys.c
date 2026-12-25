@@ -202,6 +202,16 @@ parse_openssh_v1_blob(const uint8_t *blob, size_t blob_len, const char *label,
     memcpy(pubkey_out, header_pk, ED25519_PUBLIC_KEY_SIZE);
   off = pub_end;
 
+  // private section: [len][check1:4][check2:4][keytype][pub][priv(64)][comment]
+  // Validate the declared private section bounds even when only checking the
+  // header or when the private payload is encrypted.
+  if (!ssh_field_fits(off, 4, blob_len))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated privkey length: %s", label);
+  uint32_t priv_len = read_u32_be(blob + off);
+  off += 4;
+  if (!ssh_field_fits(off, priv_len, blob_len) || priv_len < 8)
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated privkey section: %s", label);
+
   if (!seed_out) {
     return ASCIICHAT_OK;
   }
@@ -209,14 +219,6 @@ parse_openssh_v1_blob(const uint8_t *blob, size_t blob_len, const char *label,
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "Expected unencrypted OpenSSH private section: %s", label);
   }
-
-  // private section: [len][check1:4][check2:4][keytype][pub][priv(64)][comment]
-  if (!ssh_field_fits(off, 4, blob_len))
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated privkey length: %s", label);
-  uint32_t priv_len = read_u32_be(blob + off);
-  off += 4;
-  if (!ssh_field_fits(off, priv_len, blob_len) || priv_len < 8)
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated privkey section: %s", label);
   size_t priv_end = off + priv_len;
 
   uint32_t check1 = read_u32_be(blob + off);
@@ -318,7 +320,7 @@ static asciichat_error_t read_ssh_key_file(const char *key_path,
 #ifndef EMSCRIPTEN_BUILD
 static bool ssh_private_key_from_agent(const char *key_path,
                                        private_key_t *key_out) {
-  uint8_t pk[ED25519_PUBLIC_KEY_SIZE];
+  uint8_t pk[ED25519_PUBLIC_KEY_SIZE] = {0};
   asciichat_errno_scope_t probe = errno_scope_begin();
   asciichat_error_t rc =
       ssh_extract_ed25519_pubkey_from_private_file(key_path, pk);
@@ -725,13 +727,6 @@ static asciichat_error_t parse_ssh_private_key_impl(const char *source,
               sizeof("-----BEGIN OPENSSH PRIVATE KEY-----") - 1) == 0;
   const char *key_path = inline_key ? "inline OpenSSH private key" : source;
 
-#ifndef EMSCRIPTEN_BUILD
-  if (!inline_key && !validate_only &&
-      ssh_private_key_from_agent(key_path, key_out)) {
-    return ASCIICHAT_OK;
-  }
-#endif
-
   char *file_content = NULL;
   const char *pem_text = text;
   if (!inline_key) {
@@ -767,6 +762,21 @@ static asciichat_error_t parse_ssh_private_key_impl(const char *source,
                             ciphername, sizeof(ciphername), header_pk, NULL);
   if (hdr_rc != ASCIICHAT_OK)
     return hdr_rc;
+  if (!is_encrypted) {
+    uint8_t unenc_seed[ED25519_SEED_SIZE] = {0};
+    defer(sodium_memzero(unenc_seed, sizeof(unenc_seed)));
+    hdr_rc = parse_openssh_v1_blob(raw_blob, raw_blob_len, key_path, NULL, NULL,
+                                   0, header_pk, unenc_seed);
+    if (hdr_rc != ASCIICHAT_OK)
+      return hdr_rc;
+  }
+
+#ifndef EMSCRIPTEN_BUILD
+  if (!inline_key && !validate_only &&
+      ssh_private_key_from_agent(key_path, key_out)) {
+    return ASCIICHAT_OK;
+  }
+#endif
 
 #ifdef EMSCRIPTEN_BUILD
   if (is_encrypted) {

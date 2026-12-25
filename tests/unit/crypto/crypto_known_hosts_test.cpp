@@ -7,14 +7,22 @@
  * crypto implementation
  */
 
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/types.h>
+#ifndef _WIN32
+#include <fcntl.h>
 #include <unistd.h>
+#endif
+extern "C" {
+#include <libplatform/filesystem.h>
+#include <libplatform/system.h>
+}
 
 #include <ascii-chat/crypto/known_hosts.h>
 #include <ascii-chat/tests/logging.h>
-#include <libplatform/system.h>
 
 // Custom setup function that combines logging setup and known_hosts cleanup
 void setup_crypto_known_hosts_tests(void) {
@@ -74,7 +82,7 @@ struct KnownHostsFixture {
   platform_application_config_t previous_config;
   KnownHostsFixture() : previous_config(*platform_application_config()) {
     platform_application_config_t identity = previous_config;
-    identity.app_name = "ascii-chat";
+    identity.name = "ascii-chat";
     identity.config_directory = "ascii-chat";
     identity.data_directory = "ascii-chat";
     (void)platform_set_application_config(&identity);
