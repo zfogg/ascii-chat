@@ -398,12 +398,16 @@ separate_arguments(
   _quic_probe_link_list
   UNIX_COMMAND "${ASCIICHAT_QUIC_PROBE_LINK_FLAGS}")
 set(CMAKE_REQUIRED_LIBRARIES
-    "${OPENSSL_SSL_LIBRARY};${OPENSSL_CRYPTO_LIBRARY};${CMAKE_DL_LIBS};${_quic_probe_link_list}"
+    "${OPENSSL_SSL_LIBRARY};${OPENSSL_CRYPTO_LIBRARY};${CMAKE_DL_LIBS};-Wl,--start-group;${_quic_probe_link_list};-Wl,--end-group"
 )
 check_c_source_compiles("#include <openssl/ssl.h>
 int main(void) { SSL_set_quic_tls_cbs(NULL, NULL, NULL); return 0; }
 " ASCIICHAT_OPENSSL_QUIC_TLS_LINKS)
 if(NOT ASCIICHAT_OPENSSL_QUIC_TLS_LINKS)
+  if(EXISTS "${CMAKE_BINARY_DIR}/CMakeFiles/CMakeConfigureLog.yaml")
+    file(READ "${CMAKE_BINARY_DIR}/CMakeFiles/CMakeConfigureLog.yaml" _probe_log)
+    message(STATUS "quic-tls-probe CMakeConfigureLog.yaml:\n${_probe_log}")
+  endif()
   message(FATAL_ERROR "QUIC requires a linkable SSL_set_quic_tls_cbs in staged musl OpenSSL")
 endif()
 ]=])
@@ -421,7 +425,6 @@ endif()
         "-DCMAKE_C_COMPILER:FILEPATH=${CMAKE_C_COMPILER}"
         "-DCMAKE_C_COMPILER_TARGET:STRING=${CMAKE_C_COMPILER_TARGET}"
         "-DCMAKE_C_COMPILER_WORKS:BOOL=ON"
-        "-DCMAKE_LINKER_TYPE:STRING=${CMAKE_LINKER_TYPE}"
         "-DCMAKE_C_FLAGS:STRING=${CMAKE_C_FLAGS}"
         "-DCMAKE_EXE_LINKER_FLAGS:STRING="
         "-DASCIICHAT_QUIC_PROBE_LINK_FLAGS:STRING=${_quic_probe_link_flags}"

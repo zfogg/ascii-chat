@@ -177,7 +177,7 @@ if(USE_MUSL)
       "CC=${ASCIICHAT_CLANG_EXECUTABLE}"
       "CFLAGS=${MUSL_KERNEL_CFLAGS} ${ASCIICHAT_MUSL_TARGET_FLAG} -fPIC -I${LIBGPG_ERROR_PREFIX}/include"
       "LDFLAGS=${MUSL_DEP_LDFLAGS} -L${LIBGPG_ERROR_PREFIX}/lib"
-      "LIBS=-lc -lm"
+      "LIBS=-Wl,--start-group -lc -lm ${ASCIICHAT_COMPILER_RT_BUILTINS} -Wl,--end-group"
       "PKG_CONFIG_PATH=${LIBGPG_ERROR_PREFIX}/lib/pkgconfig"
       <SOURCE_DIR>/configure
       --host=${MUSL_TARGET}

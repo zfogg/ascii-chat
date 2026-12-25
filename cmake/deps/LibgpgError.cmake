@@ -172,7 +172,7 @@ if(USE_MUSL)
       "CC=${ASCIICHAT_CLANG_EXECUTABLE}"
       "CFLAGS=${MUSL_KERNEL_CFLAGS} ${ASCIICHAT_MUSL_TARGET_FLAG} -fPIC"
       "LDFLAGS=${MUSL_DEP_LDFLAGS}"
-      "LIBS=-lc -lm"
+      "LIBS=-Wl,--start-group -lc -lm ${ASCIICHAT_COMPILER_RT_BUILTINS} -Wl,--end-group"
       "ac_cv_sizeof_pthread_mutex_t=40"
       <SOURCE_DIR>/configure
       --host=${MUSL_TARGET}
