@@ -69,7 +69,9 @@ if(
       INTERFACE ${libwebsockets_INCLUDE_DIRS})
     target_link_libraries(
       libwebsockets
-      INTERFACE "${_asciichat_lws_static_archive}" OpenSSL::SSL ZLIB::ZLIB)
+      INTERFACE
+        "${_asciichat_lws_static_archive}" OpenSSL::SSL ZLIB::ZLIB
+        "-framework CoreFoundation" "-framework SystemConfiguration")
     return()
   endif()
 
@@ -96,6 +98,11 @@ if(
   endif()
   add_library(libwebsockets INTERFACE)
   target_link_libraries(libwebsockets INTERFACE ${_asciichat_lws_provider})
+  if(APPLE)
+    target_link_libraries(
+      libwebsockets
+      INTERFACE "-framework CoreFoundation" "-framework SystemConfiguration")
+  endif()
   return()
 endif()
 

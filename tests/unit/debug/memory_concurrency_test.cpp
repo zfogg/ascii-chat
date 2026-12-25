@@ -75,7 +75,7 @@ TEST_CASE("memory_concurrency/"
   length = fread(text, 1, sizeof(text) - 1, report);
   text[length] = '\0';
   REQUIRE((strstr(text, "=== Memory Report ===")) != nullptr);
-  REQUIRE((strstr(text, allocation_heading)) == nullptr);
+  REQUIRE((strstr(text, "memory_concurrency_test.cpp:")) == nullptr);
   REQUIRE((strstr(text, "realloc-report-fixture.c")) == nullptr);
 }
 #endif

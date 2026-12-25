@@ -160,17 +160,15 @@ find_package(zstd QUIET CONFIG)
 if(NOT zstd_FOUND)
   # Fall back to pkg-config if CMake config not found
   include(FindPkgConfig)
-  pkg_check_modules(zstd REQUIRED libzstd)
+  pkg_check_modules(zstd REQUIRED IMPORTED_TARGET libzstd)
 
   # Create interface library for compatibility (use zstd::libzstd for
-  # consistency)
+  # consistency). Link PkgConfig::zstd (full library paths) rather than bare
+  # ${zstd_LIBRARIES} ("zstd"), which would resolve to the `zstd` target below
+  # and form a circular dependency.
   if(NOT TARGET zstd::libzstd)
     add_library(zstd::libzstd INTERFACE IMPORTED)
-    target_include_directories(
-      zstd::libzstd
-      SYSTEM
-      INTERFACE ${zstd_INCLUDE_DIRS})
-    target_link_libraries(zstd::libzstd INTERFACE ${zstd_LIBRARIES})
+    target_link_libraries(zstd::libzstd INTERFACE PkgConfig::zstd)
   endif()
 
   # Also create zstd::zstd as an alias for backward compatibility
