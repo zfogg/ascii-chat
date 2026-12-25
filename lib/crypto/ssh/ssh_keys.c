@@ -829,7 +829,7 @@ static asciichat_error_t parse_ssh_private_key_impl(const char *source,
     if (rc != ASCIICHAT_OK)
       return rc;
 
-    if (!inline_key && !validate_only && ssh_agent_is_available()) {
+    if (!inline_key && !validate_only && ssh_agent_ensure_running()) {
       ssh_private_key_cache_in_agent(key_path, key_out);
     }
     return ASCIICHAT_OK;
@@ -845,7 +845,14 @@ static asciichat_error_t parse_ssh_private_key_impl(const char *source,
   }
   defer(ssh_key_free(skey));
 
-  return libssh_extract_ed25519(skey, key_path, key_out);
+  asciichat_error_t rc = libssh_extract_ed25519(skey, key_path, key_out);
+  if (rc != ASCIICHAT_OK)
+    return rc;
+
+  if (!inline_key && !validate_only && ssh_agent_is_available()) {
+    ssh_private_key_cache_in_agent(key_path, key_out);
+  }
+  return ASCIICHAT_OK;
 #endif
 }
 

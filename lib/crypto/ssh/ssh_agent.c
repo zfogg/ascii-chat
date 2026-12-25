@@ -19,7 +19,11 @@
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/util/bytes.h> // For write_u32_be, read_u32_be
 #include <libplatform/agent.h>
+#include <libplatform/filesystem.h>
 #include <libplatform/pipe.h>
+#include <libplatform/process.h>
+#include <libplatform/system.h>
+#include <libplatform/thread.h>
 #include <sodium.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -29,6 +33,7 @@
 #include <fcntl.h>
 #include <io.h>
 #include <sys/stat.h>
+#include <windows.h>
 #else
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -55,6 +60,126 @@ bool ssh_agent_is_available(void) {
   }
   log_dev("ssh-agent not available");
   return false;
+}
+
+bool ssh_agent_ensure_running(void) {
+  if (ssh_agent_is_available()) {
+    return true;
+  }
+
+  // Respect explicit SSH_AUTH_SOCK overrides (e.g. empty string in tests or a
+  // caller-managed socket path).
+  const char *env_sock = platform_getenv("SSH_AUTH_SOCK");
+  if (env_sock != NULL) {
+    return false;
+  }
+
+#ifdef _WIN32
+  // Try starting the Windows OpenSSH Authentication Agent service.
+  SC_HANDLE scm = OpenSCManagerA(NULL, NULL, SC_MANAGER_CONNECT);
+  if (scm) {
+    static const char *const service_names[] = {
+        "ssh-agent",
+        "OpenSSH Authentication Agent",
+    };
+    for (size_t i = 0; i < ARRAY_SIZE(service_names); ++i) {
+      SC_HANDLE svc = OpenServiceA(scm, service_names[i],
+                                   SERVICE_START | SERVICE_QUERY_STATUS);
+      if (!svc)
+        continue;
+      BOOL started = StartServiceA(svc, 0, NULL);
+      DWORD err = started ? ERROR_SUCCESS : GetLastError();
+      CloseServiceHandle(svc);
+      if (started || err == ERROR_SERVICE_ALREADY_RUNNING) {
+        for (int attempt = 0; attempt < 20; ++attempt) {
+          if (ssh_agent_is_available()) {
+            CloseServiceHandle(scm);
+            log_debug("Started Windows '%s' service on demand",
+                      service_names[i]);
+            return true;
+          }
+          platform_sleep_us(100000);
+        }
+      } else {
+        log_debug("Could not start Windows '%s' service (err=%lu)",
+                  service_names[i], (unsigned long)err);
+      }
+    }
+    CloseServiceHandle(scm);
+  }
+  return ssh_agent_is_available();
+#else
+  // 1. Check well-known user runtime sockets (systemd ssh-agent.socket,
+  //    gnome-keyring/gcr, gpg-agent ssh support).
+  const char *runtime_dir = platform_getenv("XDG_RUNTIME_DIR");
+  if (runtime_dir && *runtime_dir) {
+    static const char *const suffixes[] = {
+        "ssh-agent.socket",
+        "gcr/ssh",
+        "gnupg/S.gpg-agent.ssh",
+    };
+    char candidate[PLATFORM_MAX_PATH_LENGTH];
+    for (size_t i = 0; i < ARRAY_SIZE(suffixes); ++i) {
+      int n = safe_snprintf(candidate, sizeof(candidate), "%s/%s", runtime_dir,
+                            suffixes[i]);
+      if (n > 0 && (size_t)n < sizeof(candidate)) {
+        pipe_t p = platform_pipe_connect(candidate);
+        if (p != INVALID_PIPE_VALUE) {
+          platform_pipe_close(p);
+          platform_setenv("SSH_AUTH_SOCK", candidate);
+          log_debug("Discovered running ssh-agent socket at %s", candidate);
+          return true;
+        }
+      }
+    }
+
+    // 2. Try starting systemd user ssh-agent.socket if available.
+    const char *systemctl_argv[] = {"systemctl", "--user", "start",
+                                    "ssh-agent.socket", NULL};
+    if (platform_execute_subprocess(systemctl_argv[0], systemctl_argv, NULL, 0,
+                                    NULL, NULL) == 0) {
+      int n = safe_snprintf(candidate, sizeof(candidate), "%s/ssh-agent.socket",
+                            runtime_dir);
+      if (n > 0 && (size_t)n < sizeof(candidate)) {
+        for (int attempt = 0; attempt < 10; ++attempt) {
+          pipe_t p = platform_pipe_connect(candidate);
+          if (p != INVALID_PIPE_VALUE) {
+            platform_pipe_close(p);
+            platform_setenv("SSH_AUTH_SOCK", candidate);
+            log_debug("Started systemd user ssh-agent.socket at %s", candidate);
+            return true;
+          }
+          platform_sleep_us(100000);
+        }
+      }
+    }
+  }
+
+  // 3. Fallback: launch a user ssh-agent process directly and adopt its
+  //    SSH_AUTH_SOCK for this process.
+  const char *agent_argv[] = {"ssh-agent", "-s", NULL};
+  char output[1024] = {0};
+  if (platform_execute_subprocess(agent_argv[0], agent_argv, output,
+                                  sizeof(output), NULL, NULL) == 0) {
+    const char *marker = "SSH_AUTH_SOCK=";
+    const char *start = strstr(output, marker);
+    if (start) {
+      start += strlen(marker);
+      const char *end = strpbrk(start, ";\r\n");
+      if (end && end > start &&
+          (size_t)(end - start) < PLATFORM_MAX_PATH_LENGTH) {
+        char sock[PLATFORM_MAX_PATH_LENGTH];
+        size_t len = (size_t)(end - start);
+        memcpy(sock, start, len);
+        sock[len] = '\0';
+        platform_setenv("SSH_AUTH_SOCK", sock);
+        log_debug("Launched ssh-agent on demand at %s", sock);
+        return ssh_agent_is_available();
+      }
+    }
+  }
+  return false;
+#endif
 }
 
 bool ssh_agent_has_key(const public_key_t *public_key) {

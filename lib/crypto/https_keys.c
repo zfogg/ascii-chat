@@ -22,8 +22,10 @@
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/network/http/client/client.h>
 #include <ascii-chat/util/string.h>
+#include <ascii-chat/util/time.h>
 #include <ascii-chat/util/url.h> // For url_parse()
 #include <libplatform/filesystem.h>
+#include <libplatform/mutex.h>
 #include <libplatform/process.h>
 #include <recast/defer.h>
 #include <stdio.h>
@@ -38,6 +40,131 @@
 // Helper Functions
 // =============================================================================
 
+// =============================================================================
+// In-Memory HTTPS Key Fetch Cache (deduplicates repeated handshake lookups)
+// =============================================================================
+
+#define HTTPS_KEY_CACHE_SLOTS 16
+#define HTTPS_KEY_CACHE_TTL_NS (60ULL * 1000000000ULL)
+
+typedef struct {
+  char *url;
+  char *body;
+  size_t body_len;
+  uint64_t fetched_ns;
+} https_key_cache_entry_t;
+
+static mutex_t g_https_key_cache_mutex;
+static bool g_https_key_cache_mutex_ready = false;
+static https_key_cache_entry_t g_https_key_cache[HTTPS_KEY_CACHE_SLOTS];
+
+static void https_key_cache_cleanup(void) {
+  if (!g_https_key_cache_mutex_ready)
+    return;
+  mutex_lock(&g_https_key_cache_mutex);
+  for (size_t i = 0; i < HTTPS_KEY_CACHE_SLOTS; i++) {
+    free(g_https_key_cache[i].url);
+    free(g_https_key_cache[i].body);
+    g_https_key_cache[i].url = NULL;
+    g_https_key_cache[i].body = NULL;
+    g_https_key_cache[i].body_len = 0;
+    g_https_key_cache[i].fetched_ns = 0;
+  }
+  mutex_unlock(&g_https_key_cache_mutex);
+  mutex_destroy(&g_https_key_cache_mutex);
+  g_https_key_cache_mutex_ready = false;
+}
+
+static void https_key_cache_ensure_init(void) {
+  static atomic_bool init_started = false;
+  if (g_https_key_cache_mutex_ready)
+    return;
+  bool expected = false;
+  if (atomic_compare_exchange_strong(&init_started, &expected, true)) {
+    mutex_init(&g_https_key_cache_mutex, "https_key_cache");
+    atexit(https_key_cache_cleanup);
+    g_https_key_cache_mutex_ready = true;
+  } else {
+    while (!g_https_key_cache_mutex_ready) {
+      platform_sleep_us(100);
+    }
+  }
+}
+
+static bool https_key_cache_get(const char *url, char **response_text,
+                                size_t *response_len) {
+  https_key_cache_ensure_init();
+  uint64_t now = time_get_ns();
+  mutex_lock(&g_https_key_cache_mutex);
+  defer(mutex_unlock(&g_https_key_cache_mutex));
+  for (size_t i = 0; i < HTTPS_KEY_CACHE_SLOTS; i++) {
+    https_key_cache_entry_t *e = &g_https_key_cache[i];
+    if (!e->url || !e->body)
+      continue;
+    if (strcmp(e->url, url) != 0)
+      continue;
+    if (now >= e->fetched_ns &&
+        (now - e->fetched_ns) <= HTTPS_KEY_CACHE_TTL_NS) {
+      char *copy = SAFE_MALLOC(e->body_len + 1, char *);
+      if (!copy)
+        return false;
+      memcpy(copy, e->body, e->body_len + 1);
+      *response_text = copy;
+      *response_len = e->body_len;
+      log_debug("HTTPS key cache hit for %s (%zu bytes)", url, e->body_len);
+      return true;
+    }
+  }
+  return false;
+}
+
+static void https_key_cache_put(const char *url, const char *body,
+                                size_t body_len) {
+  if (!url || !body || body_len == 0)
+    return;
+  https_key_cache_ensure_init();
+  uint64_t now = time_get_ns();
+  mutex_lock(&g_https_key_cache_mutex);
+  defer(mutex_unlock(&g_https_key_cache_mutex));
+
+  size_t slot = 0;
+  uint64_t oldest = UINT64_MAX;
+  for (size_t i = 0; i < HTTPS_KEY_CACHE_SLOTS; i++) {
+    if (g_https_key_cache[i].url &&
+        strcmp(g_https_key_cache[i].url, url) == 0) {
+      slot = i;
+      break;
+    }
+    if (!g_https_key_cache[i].url) {
+      slot = i;
+      oldest = 0;
+      break;
+    }
+    if (g_https_key_cache[i].fetched_ns < oldest) {
+      oldest = g_https_key_cache[i].fetched_ns;
+      slot = i;
+    }
+  }
+
+  size_t url_len = strlen(url);
+  char *url_copy = malloc(url_len + 1);
+  char *body_copy = malloc(body_len + 1);
+  if (!url_copy || !body_copy) {
+    free(url_copy);
+    free(body_copy);
+    return;
+  }
+  memcpy(url_copy, url, url_len + 1);
+  memcpy(body_copy, body, body_len + 1);
+
+  free(g_https_key_cache[slot].url);
+  free(g_https_key_cache[slot].body);
+  g_https_key_cache[slot].url = url_copy;
+  g_https_key_cache[slot].body = body_copy;
+  g_https_key_cache[slot].body_len = body_len;
+  g_https_key_cache[slot].fetched_ns = now;
+}
+
 /**
  * Internal helper to fetch keys via HTTPS
  * Parses URL to extract hostname and path, then calls https_get
@@ -47,6 +174,10 @@ static asciichat_error_t https_fetch_keys(const char *url, char **response_text,
   if (!url || !response_text || !response_len) {
     SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
     return ERROR_INVALID_PARAM;
+  }
+
+  if (https_key_cache_get(url, response_text, response_len)) {
+    return ASCIICHAT_OK;
   }
 
   // Parse URL to extract hostname and path
@@ -65,8 +196,10 @@ static asciichat_error_t https_fetch_keys(const char *url, char **response_text,
     return ERROR_NETWORK;
   }
 
+  size_t len = strlen(response);
+  https_key_cache_put(url, response, len);
   *response_text = response;
-  *response_len = strlen(response);
+  *response_len = len;
   return ASCIICHAT_OK;
 }
 
@@ -454,7 +587,7 @@ asciichat_error_t parse_gpg_keys_from_response(const char *response_text,
   *keys_out = NULL;
   rnp_ffi_t ffi = NULL;
   rnp_identifier_iterator_t iterator = NULL;
-  defer(rnp_ffi_destroy(ffi));
+  defer(openpgp_ffi_destroy(ffi));
   defer(rnp_identifier_iterator_destroy(iterator));
   if (rnp_ffi_create(&ffi, "GPG", "GPG"))
     return SET_ERRNO(ERROR_CRYPTO_INIT,

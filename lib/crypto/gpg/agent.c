@@ -24,7 +24,9 @@
 #include <assuan.h>
 #include <gpg-error.h>
 #include <libplatform/filesystem.h>
+#include <libplatform/process.h>
 #include <libplatform/system.h>
+#include <libplatform/thread.h>
 #include <recast/recast.h>
 
 #include <sodium.h>
@@ -266,14 +268,25 @@ gpg_agent_t *gpg_agent_connect(void) {
     char path[PLATFORM_MAX_PATH_LENGTH];
     if (openpgp_gnupg_home(home, sizeof(home)) != ASCIICHAT_OK)
       return NULL;
+#ifdef _WIN32
+    // Modern Gpg4win places S.gpg-agent in %LOCALAPPDATA%\gnupg rather than
+    // %APPDATA%\gnupg, so probe the Windows runtime location first when
+    // GNUPGHOME is not explicitly set.
+    const char *configured_home = SAFE_GETENV("GNUPGHOME");
+    if (!configured_home || !*configured_home) {
+      ctx = connect_windows_agent_runtime(home);
+    }
+    if (!ctx) {
+      int n = safe_snprintf(path, sizeof(path), "%s/S.gpg-agent", home);
+      if (n >= 0 && (size_t)n < sizeof(path))
+        ctx = connect_agent_path(path);
+    }
+    if (!ctx && configured_home && *configured_home)
+      ctx = connect_windows_agent_runtime(home);
+#else
     int n = safe_snprintf(path, sizeof(path), "%s/S.gpg-agent", home);
     if (n >= 0 && (size_t)n < sizeof(path))
       ctx = connect_agent_path(path);
-
-#ifdef _WIN32
-    if (!ctx)
-      ctx = connect_windows_agent_runtime(home);
-#else
     if (!ctx) {
       char canonical[PLATFORM_MAX_PATH_LENGTH];
       const char *resolved = realpath(home, canonical);
@@ -327,6 +340,81 @@ gpg_agent_t *gpg_agent_connect(void) {
   defer_cancel(release_ctx);
   log_debug("Connected to GPG agent successfully");
   return agent;
+}
+
+static bool gpg_agent_try_launch(void) {
+  // Never spawn a system gpg-agent when the caller explicitly pinned a socket.
+  const char *explicit_socket = SAFE_GETENV("ASCII_CHAT_GPG_AGENT_SOCKET");
+  if (explicit_socket && *explicit_socket) {
+    return false;
+  }
+
+  char home[PLATFORM_MAX_PATH_LENGTH];
+  if (openpgp_gnupg_home(home, sizeof(home)) != ASCIICHAT_OK) {
+    return false;
+  }
+
+#ifdef _WIN32
+  // Prefer native Gpg4win gpgconf.exe over PATH (which may resolve to MSYS2
+  // gpgconf that mangles Windows drive paths).
+  static const char *const candidates[] = {
+      "C:\\Program Files (x86)\\GnuPG\\bin\\gpgconf.exe",
+      "C:\\Program Files\\GnuPG\\bin\\gpgconf.exe",
+      "gpgconf",
+  };
+  for (size_t i = 0; i < ARRAY_SIZE(candidates); ++i) {
+    if (i < 2 && !platform_is_regular_file(candidates[i])) {
+      continue;
+    }
+    const char *argv[] = {candidates[i], "--homedir", home,
+                          "--launch",    "gpg-agent", NULL};
+    if (platform_execute_subprocess(argv[0], argv, NULL, 0, NULL, NULL) == 0) {
+      log_debug("Launched gpg-agent via %s for homedir %s", candidates[i],
+                home);
+      return true;
+    }
+  }
+  return false;
+#else
+  const char *argv[] = {"gpgconf",  "--homedir", home,
+                        "--launch", "gpg-agent", NULL};
+  if (platform_execute_subprocess(argv[0], argv, NULL, 0, NULL, NULL) == 0) {
+    log_debug("Launched gpg-agent via gpgconf for homedir %s", home);
+    return true;
+  }
+  return false;
+#endif
+}
+
+gpg_agent_t *gpg_agent_connect_or_launch(void) {
+  asciichat_errno_scope_t first_try = errno_scope_begin();
+  gpg_agent_t *agent = gpg_agent_connect();
+  if (agent) {
+    errno_scope_end(first_try, ASCIICHAT_ERRNO_DISMISSED);
+    return agent;
+  }
+  errno_scope_end(first_try, ASCIICHAT_ERRNO_DISMISSED);
+
+  if (!gpg_agent_try_launch()) {
+    SET_ERRNO(ERROR_NOT_FOUND, "Cannot connect to or launch gpg-agent");
+    return NULL;
+  }
+
+  // Wait briefly for the freshly launched gpg-agent socket to become ready.
+  for (int attempt = 0; attempt < 10; ++attempt) {
+    asciichat_errno_scope_t retry = errno_scope_begin();
+    agent = gpg_agent_connect();
+    if (agent) {
+      errno_scope_end(retry, ASCIICHAT_ERRNO_DISMISSED);
+      return agent;
+    }
+    errno_scope_end(retry, ASCIICHAT_ERRNO_DISMISSED);
+    platform_sleep_us(100000); // 100ms
+  }
+
+  SET_ERRNO(ERROR_NOT_FOUND,
+            "Launched gpg-agent but could not connect to its socket");
+  return NULL;
 }
 
 void gpg_agent_disconnect(gpg_agent_t *agent) {
@@ -439,7 +527,7 @@ bool gpg_agent_has_key(const char *keygrip) {
     return false;
   }
 
-  gpg_agent_t *agent = gpg_agent_connect();
+  gpg_agent_t *agent = gpg_agent_connect_or_launch();
   if (!agent) {
     return false;
   }

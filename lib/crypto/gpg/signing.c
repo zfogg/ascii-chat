@@ -69,7 +69,7 @@ static asciichat_error_t
 sign_raw_challenge(const char *key_id, const char *grip, const uint8_t *message,
                    size_t message_len, uint8_t *signature_out) {
   asciichat_errno_scope_t agent_attempt = errno_scope_begin();
-  gpg_agent_t *connection = gpg_agent_connect();
+  gpg_agent_t *connection = gpg_agent_connect_or_launch();
   errno_scope_end(agent_attempt, ASCIICHAT_ERRNO_DISMISSED);
   if (connection != NULL) {
     defer(gpg_agent_disconnect(connection));

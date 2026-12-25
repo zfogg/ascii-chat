@@ -544,6 +544,7 @@ static asciichat_error_t parse_private_key_impl(const char *key_path,
 
     public_key_t ed25519_keys[64];
     size_t ed25519_count = 0;
+    (void)ssh_agent_ensure_running();
     for (size_t i = 0; i < num_fetched_keys; i++) {
       public_key_t pub_key = {0};
       if (!keys[i] || parse_public_key(keys[i], &pub_key) != ASCIICHAT_OK ||
@@ -583,9 +584,6 @@ static asciichat_error_t parse_private_key_impl(const char *key_path,
             "ssh-agent. Run 'ssh-add %s' to unlock it via your agent's "
             "pinentry/askpass.",
             matched_ssh_path, key_path, matched_ssh_path);
-      }
-      if (!key_out->use_ssh_agent && ssh_agent_is_available()) {
-        (void)ssh_agent_add_key(key_out, matched_ssh_path);
       }
       return ASCIICHAT_OK;
     }

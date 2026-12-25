@@ -87,6 +87,18 @@ typedef struct gpg_agent gpg_agent_t;
 gpg_agent_t *gpg_agent_connect(void);
 
 /**
+ * @brief Connect to gpg-agent, launching it on demand if not running.
+ * @return Opaque agent handle on success, NULL on error.
+ *
+ * Only call this when GPG private-key agent operations are actually needed.
+ * Does not launch gpg-agent when `ASCII_CHAT_GPG_AGENT_SOCKET` is explicitly
+ * set (e.g., in tests or custom socket setups).
+ *
+ * @ingroup crypto
+ */
+gpg_agent_t *gpg_agent_connect_or_launch(void);
+
+/**
  * @brief Disconnect from gpg-agent
  * @param agent Connected handle from gpg_agent_connect().
  *
