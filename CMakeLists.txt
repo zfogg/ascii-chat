@@ -554,7 +554,19 @@ foreach(_target IN LISTS _defer_root_targets _defer_src_targets)
 endforeach()
 # Recast reads the same staged headers as the compiler. Both need the
 # external projects to install their headers before processing sources.
-foreach(_dependency IN ITEMS ffmpeg-musl ffmpeg-release openssl-musl rnp-build)
+foreach(
+  _dependency
+  IN
+  ITEMS
+  ffmpeg-musl
+  ffmpeg-release
+  openssl-musl
+  rnp-build
+  libssh-ready
+  libassuan-ready
+  libgpg-error-ready
+  libassuan-musl
+  libgpg-error-musl)
   if(TARGET "${_dependency}")
     foreach(_target IN LISTS _defer_targets)
       add_dependencies("${_target}" "${_dependency}")
