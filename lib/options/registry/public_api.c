@@ -30,20 +30,19 @@
 #include <stdlib.h>
 #include <string.h>
 
-static bool registry_flags_validate(const flags_context_t *context,
-                                    const char *name,
-                                    const flags_value_t *value, char *error,
-                                    size_t error_size, void *user_data) {
-  (void)context;
-  (void)name;
-  (void)error;
-  (void)error_size;
-  const registry_entry_t *entry = user_data;
+static bool registry_flags_validate_impl(const registry_entry_t *entry,
+                                         const flags_value_t *value,
+                                         bool allow_zero_dimensions) {
   if (entry && value && entry->type == OPTION_TYPE_INT) {
     if (value->integer < INT_MIN || value->integer > INT_MAX)
       return false;
     if (entry->metadata.numeric_range.min != 0 ||
         entry->metadata.numeric_range.max != 0) {
+      if (allow_zero_dimensions && value->integer == 0 &&
+          (entry->offset == offsetof(options_t, width) ||
+           entry->offset == offsetof(options_t, height))) {
+        return true;
+      }
       return value->integer >= entry->metadata.numeric_range.min &&
              value->integer <= entry->metadata.numeric_range.max;
     }
@@ -60,6 +59,29 @@ static bool registry_flags_validate(const flags_context_t *context,
   if (!entry || strcmp(entry->long_name, "snapshot-delay") != 0 || !value)
     return true;
   return value->number >= 0.0;
+}
+
+static bool registry_flags_validate(const flags_context_t *context,
+                                    const char *name,
+                                    const flags_value_t *value, char *error,
+                                    size_t error_size, void *user_data) {
+  (void)context;
+  (void)name;
+  (void)error;
+  (void)error_size;
+  return registry_flags_validate_impl(user_data, value, false);
+}
+
+static bool registry_flags_validate_config(const flags_context_t *context,
+                                           const char *name,
+                                           const flags_value_t *value,
+                                           char *error, size_t error_size,
+                                           void *user_data) {
+  (void)context;
+  (void)name;
+  (void)error;
+  (void)error_size;
+  return registry_flags_validate_impl(user_data, value, true);
 }
 
 static void registry_flags_change(flags_context_t *context, const char *name,
@@ -195,7 +217,8 @@ static bool registry_flag_is_secret(const char *name) {
 
 static asciichat_error_t registry_add_flag(flags_schema_builder_t *builder,
                                            const registry_entry_t *entry,
-                                           bool for_help, bool is_seed) {
+                                           bool for_help, bool for_config,
+                                           bool is_seed) {
   // The help schema can supply display defaults. The parsing schema uses
   // the value in the registry when initializing option storage.
   flags_option_spec_t option = {
@@ -228,7 +251,8 @@ static asciichat_error_t registry_add_flag(flags_schema_builder_t *builder,
           (entry->type == OPTION_TYPE_INT ||
            entry->type == OPTION_TYPE_DOUBLE ||
            entry->type == OPTION_TYPE_SIZE || entry->type == OPTION_TYPE_UINT64)
-              ? registry_flags_validate
+              ? (for_config ? registry_flags_validate_config
+                            : registry_flags_validate)
               : NULL,
       .validation_regex = entry->metadata.validation_pattern,
       .on_change =
@@ -284,7 +308,7 @@ static asciichat_error_t registry_add_flag(flags_schema_builder_t *builder,
 
 static asciichat_error_t registry_add_flags(flags_schema_builder_t *builder,
                                             option_mode_bitmask_t mode_mask,
-                                            bool for_help) {
+                                            bool for_help, bool for_config) {
   // Callers may append several groups to the same builder.
   // This pass adds the options backed by the native registry.
   if (!builder)
@@ -337,7 +361,7 @@ static asciichat_error_t registry_add_flags(flags_schema_builder_t *builder,
     // key. The builder can then report a failure at the flag that caused it.
     // The parse and help entry points both propagate that same result.
     asciichat_error_t result =
-        registry_add_flag(builder, entry, for_help, is_seed);
+        registry_add_flag(builder, entry, for_help, for_config, is_seed);
     if (result != ASCIICHAT_OK)
       return result;
   }
@@ -347,13 +371,19 @@ static asciichat_error_t registry_add_flags(flags_schema_builder_t *builder,
 asciichat_error_t
 registry_add_all_to_flags_builder(flags_schema_builder_t *builder,
                                   option_mode_bitmask_t mode_mask) {
-  return registry_add_flags(builder, mode_mask, false);
+  return registry_add_flags(builder, mode_mask, false, false);
+}
+
+asciichat_error_t
+registry_add_all_to_flags_config_builder(flags_schema_builder_t *builder,
+                                         option_mode_bitmask_t mode_mask) {
+  return registry_add_flags(builder, mode_mask, false, true);
 }
 
 asciichat_error_t
 registry_add_all_to_flags_help_builder(flags_schema_builder_t *builder,
                                        option_mode_bitmask_t mode_mask) {
-  return registry_add_flags(builder, mode_mask, true);
+  return registry_add_flags(builder, mode_mask, true, false);
 }
 
 asciichat_error_t

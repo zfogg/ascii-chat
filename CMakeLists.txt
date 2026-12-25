@@ -499,7 +499,7 @@ target_sources(ascii-chat-options PRIVATE "${MANPAGE_TEMPLATE_EMBEDDED}")
 foreach(_package_manager HOMEBREW SCOOP AUR)
   if(ASCIICHAT_INSTALLED_BY_${_package_manager})
     target_compile_definitions(
-      asciichat-project-options
+      project-options
       INTERFACE ASCIICHAT_INSTALLED_BY_${_package_manager}=1)
   endif()
 endforeach()
@@ -554,14 +554,7 @@ foreach(_target IN LISTS _defer_root_targets _defer_src_targets)
 endforeach()
 # Recast reads the same staged headers as the compiler. Both need the
 # external projects to install their headers before processing sources.
-foreach(
-  _dependency
-  IN
-  ITEMS
-  asciichat-ffmpeg-musl
-  asciichat-ffmpeg-release
-  asciichat-openssl-musl
-  asciichat-rnp-build)
+foreach(_dependency IN ITEMS ffmpeg-musl ffmpeg-release openssl-musl rnp-build)
   if(TARGET "${_dependency}")
     foreach(_target IN LISTS _defer_targets)
       add_dependencies("${_target}" "${_dependency}")
@@ -569,9 +562,9 @@ foreach(
   endif()
 endforeach()
 set(RECAST_SOURCE_HOOK ascii_panic_defer_source)
-get_target_property(_asciichat_sqlite_includes asciichat-sqlite3
+get_target_property(_asciichat_sqlite_includes sqlite3
                     INTERFACE_INCLUDE_DIRECTORIES)
-get_target_property(_asciichat_libflags_includes asciichat-libflags
+get_target_property(_asciichat_libflags_includes libflags
                     INTERFACE_INCLUDE_DIRECTORIES)
 set(RECAST_EXTRA_INCLUDE_DIRS ${_asciichat_sqlite_includes}
     ${_asciichat_libflags_includes})
@@ -766,13 +759,13 @@ if(EXISTS ${CMAKE_SOURCE_DIR}/tests/CMakeLists.txt)
 endif()
 
 # Explicit local telemetry probe; never built or run by the test suite.
-if(TARGET asciichat-gotel)
+if(TARGET gotel)
   add_executable(
     ascii-chat-sql-diagnostics-probe
     EXCLUDE_FROM_ALL spaniel/probe.c)
   target_link_libraries(
     ascii-chat-sql-diagnostics-probe
-    PRIVATE ascii-chat-static asciichat-mimalloc asciichat-sqlite3)
+    PRIVATE ascii-chat-static mimalloc sqlite3)
   target_include_directories(
     ascii-chat-sql-diagnostics-probe
     PRIVATE ${CMAKE_BINARY_DIR}/generated)

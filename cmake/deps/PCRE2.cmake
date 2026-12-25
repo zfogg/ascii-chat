@@ -21,7 +21,7 @@
 #   - VCPKG_ROOT, VCPKG_TARGET_TRIPLET: (Windows only) vcpkg configuration
 #
 # Output:
-#   - asciichat-pcre2: canonical INTERFACE target for consumers
+#   - pcre2: canonical INTERFACE target for consumers
 # =============================================================================
 
 include(${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake)
@@ -113,11 +113,11 @@ if(EMSCRIPTEN OR PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
       "${pcre2_SOURCE_DIR}/src/pcre2.h.in"
       "${pcre2_BINARY_DIR}/interface/pcre2.h"
       @ONLY)
-    if(NOT TARGET asciichat-pcre2)
-      add_library(asciichat-pcre2 INTERFACE)
-      target_link_libraries(asciichat-pcre2 INTERFACE "${_target}")
+    if(NOT TARGET pcre2)
+      add_library(pcre2 INTERFACE)
+      target_link_libraries(pcre2 INTERFACE "${_target}")
       target_include_directories(
-        asciichat-pcre2
+        pcre2
         INTERFACE "${pcre2_BINARY_DIR}/interface")
     endif()
   endfunction()

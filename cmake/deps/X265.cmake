@@ -8,7 +8,7 @@
 #   - Linux/macOS (non-musl): Uses pkg-config for system packages
 #   - Windows: Uses vcpkg
 #
-# Output: `x265::x265` and `asciichat-x265`; `X265_PREFIX` is retained as
+# Output: `x265::x265` and `x265`; `X265_PREFIX` is retained as
 # install metadata for FFmpeg's autotools configure step.
 # =============================================================================
 
@@ -21,13 +21,13 @@ set(X265_HASH "7d23cdcdbd510728202c0dfbf7c51eda26a395de2096c504c2b10d6035711102"
 # =============================================================================
 if(WIN32)
   message(STATUS "⚠ x265 supplied by vcpkg FFmpeg")
-  add_library(asciichat-x265 INTERFACE)
+  add_library(x265 INTERFACE)
   return()
 endif()
 
 if(EMSCRIPTEN)
   message(STATUS "⚠ x265 not needed for Emscripten web targets")
-  add_library(asciichat-x265 INTERFACE)
+  add_library(x265 INTERFACE)
   return()
 endif()
 
@@ -44,7 +44,7 @@ if(USE_MUSL OR PLATFORM_IOS)
       STATUS
         "x265 disabled for GCC musl builds (host C++ runtime is not musl-compatible)"
     )
-    add_library(asciichat-x265 INTERFACE)
+    add_library(x265 INTERFACE)
     return()
   endif()
   include(${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake)
@@ -109,7 +109,7 @@ if(USE_MUSL OR PLATFORM_IOS)
         "$<BUILD_INTERFACE:${x265_SOURCE_DIR}/source>"
         "$<BUILD_INTERFACE:${_x265_child_binary}/upstream>")
     add_custom_target(
-      asciichat-x265-stage
+      x265-stage
       COMMAND
         "${CMAKE_COMMAND}" --install "${_x265_child_binary}/upstream" --prefix
         "${_prefix}"
@@ -123,9 +123,9 @@ if(USE_MUSL OR PLATFORM_IOS)
   if(NOT TARGET x265::x265)
     add_library(x265::x265 ALIAS x265-static)
   endif()
-  if(NOT TARGET asciichat-x265)
-    add_library(asciichat-x265 INTERFACE)
-    target_link_libraries(asciichat-x265 INTERFACE x265-static)
+  if(NOT TARGET x265)
+    add_library(x265 INTERFACE)
+    target_link_libraries(x265 INTERFACE x265-static)
   endif()
   return()
 endif()
@@ -169,7 +169,7 @@ if(NOT TARGET x265::x265)
         INTERFACE_ASCIICHAT_SDK_ARCHIVES "${_asciichat_x265_static_library}")
   endif()
 endif()
-if(NOT TARGET asciichat-x265)
-  add_library(asciichat-x265 INTERFACE)
-  target_link_libraries(asciichat-x265 INTERFACE x265::x265)
+if(NOT TARGET x265)
+  add_library(x265 INTERFACE)
+  target_link_libraries(x265 INTERFACE x265::x265)
 endif()

@@ -189,14 +189,14 @@ function(copy_windows_dlls TARGET_NAME)
       IN
       ITEMS
       ctoon
-      asciichat-yyjson-cached
-      asciichat-libplatform-cached
-      asciichat-vterm
-      asciichat-rnp-cached
-      asciichat-libflags-cached
-      asciichat-sqlite3-cached
-      asciichat-rnp-json-c
-      asciichat-rnp-sexpp
+      yyjson
+      libplatform
+      vterm
+      rnp
+      libflags
+      sqlite3
+      rnp-json-c
+      rnp-sexpp
       freetype
       zlib
       expat
@@ -367,12 +367,10 @@ function(copy_windows_dlls TARGET_NAME)
     endif()
 
     # QUIC dependencies are built outside vcpkg and must be staged too.
-    if(TARGET asciichat-ngtcp2
-       AND TARGET asciichat-ngtcp2-crypto AND TARGET asciichat-nghttp3)
-      get_target_property(_quic_runtime_type asciichat-ngtcp2 TYPE)
+    if(TARGET ngtcp2 AND TARGET ngtcp2-crypto AND TARGET nghttp3)
+      get_target_property(_quic_runtime_type ngtcp2 TYPE)
       if(_quic_runtime_type STREQUAL "SHARED_LIBRARY")
-        foreach(_quic_runtime asciichat-ngtcp2 asciichat-ngtcp2-crypto
-                asciichat-nghttp3)
+        foreach(_quic_runtime ngtcp2 ngtcp2-crypto nghttp3)
           add_custom_command(
             TARGET ${TARGET_NAME}
             POST_BUILD
@@ -393,8 +391,7 @@ function(copy_windows_dlls TARGET_NAME)
     # the complete runtime batch above.
     if(DEFINED DEPENDENCY_CACHE_DIR)
       # Copy the runtime matching the libraries selected at configure time.
-      get_target_property(_ffmpeg_link_dirs asciichat-ffmpeg
-                          INTERFACE_LINK_DIRECTORIES)
+      get_target_property(_ffmpeg_link_dirs ffmpeg INTERFACE_LINK_DIRECTORIES)
       if(NOT _ffmpeg_link_dirs
          OR _ffmpeg_link_dirs STREQUAL "_ffmpeg_link_dirs-NOTFOUND")
         set(_ffmpeg_link_dirs "")

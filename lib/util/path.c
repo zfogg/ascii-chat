@@ -297,83 +297,9 @@ char *expand_path(const char *path) {
   return expanded;
 }
 
-char *get_config_dir(void) {
-#ifdef __EMSCRIPTEN__
-  char *directory = platform_get_config_dir();
-  // The browser config-directory stub returns static storage.
-  return directory ? platform_strdup(directory) : NULL;
-#elif defined(_WIN32)
-  const char *appdata = platform_getenv("APPDATA");
-  if (appdata && appdata[0] != '\0') {
-    size_t len = strlen(appdata) + strlen("\\ascii-chat\\") + 1;
-    char *dir = (char *)malloc(len);
-    if (!dir)
-      return NULL;
-    snprintf(dir, len, "%s\\ascii-chat\\", appdata);
-    return dir;
-  }
-  return platform_get_config_dir();
-#else
-  const char *xdg_config_home = platform_getenv("XDG_CONFIG_HOME");
-  if (xdg_config_home && xdg_config_home[0] != '\0') {
-    size_t len = strlen(xdg_config_home) + strlen("/ascii-chat/") + 1;
-    char *dir = (char *)malloc(len);
-    if (!dir)
-      return NULL;
-    snprintf(dir, len, "%s/ascii-chat/", xdg_config_home);
-    return dir;
-  }
-  const char *home = platform_getenv("HOME");
-  if (home && home[0] != '\0') {
-    size_t len = strlen(home) + strlen("/.config/ascii-chat/") + 1;
-    char *dir = (char *)malloc(len);
-    if (!dir)
-      return NULL;
-    snprintf(dir, len, "%s/.config/ascii-chat/", home);
-    return dir;
-  }
-  return NULL;
-#endif
-}
+char *get_config_dir(void) { return platform_get_config_dir("ascii-chat"); }
 
-char *get_data_dir(void) {
-#ifdef __EMSCRIPTEN__
-  return platform_get_data_dir();
-#elif defined(_WIN32)
-  const char *local_appdata = platform_getenv("LOCALAPPDATA");
-  if (!local_appdata || local_appdata[0] == '\0')
-    local_appdata = platform_getenv("APPDATA");
-  if (local_appdata && local_appdata[0] != '\0') {
-    size_t len = strlen(local_appdata) + strlen("\\ascii-chat\\") + 1;
-    char *dir = (char *)malloc(len);
-    if (!dir)
-      return NULL;
-    snprintf(dir, len, "%s\\ascii-chat\\", local_appdata);
-    return dir;
-  }
-  return platform_get_data_dir();
-#else
-  const char *xdg_data_home = platform_getenv("XDG_DATA_HOME");
-  if (xdg_data_home && xdg_data_home[0] != '\0') {
-    size_t len = strlen(xdg_data_home) + strlen("/ascii-chat/") + 1;
-    char *dir = (char *)malloc(len);
-    if (!dir)
-      return NULL;
-    snprintf(dir, len, "%s/ascii-chat/", xdg_data_home);
-    return dir;
-  }
-  const char *home = platform_getenv("HOME");
-  if (home && home[0] != '\0') {
-    size_t len = strlen(home) + strlen("/.local/share/ascii-chat/") + 1;
-    char *dir = (char *)malloc(len);
-    if (!dir)
-      return NULL;
-    snprintf(dir, len, "%s/.local/share/ascii-chat/", home);
-    return dir;
-  }
-  return NULL;
-#endif
-}
+char *get_data_dir(void) { return platform_get_data_dir("ascii-chat"); }
 
 char *get_log_dir(void) {
 #ifdef __EMSCRIPTEN__

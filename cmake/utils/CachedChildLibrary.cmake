@@ -663,7 +663,7 @@ function(
     list(APPEND _byproducts ${ASCIICHAT_CATCH2_ARTIFACTS})
   endif()
   add_custom_target(
-    asciichat-${name}-build
+    ${name}-build
     COMMAND
       "${CMAKE_COMMAND}"
       "-DCACHED_DEPENDENCY_SOURCE=${project}"
@@ -705,6 +705,6 @@ function(
       ${output_target}
       PROPERTIES IMPORTED_LOCATION "${_archive}")
   endif()
-  add_dependencies(${output_target} asciichat-${name}-build)
+  add_dependencies(${output_target} ${name}-build)
   set(${out_binary} "${_binary}" PARENT_SCOPE)
 endfunction()

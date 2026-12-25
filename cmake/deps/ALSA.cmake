@@ -7,7 +7,7 @@
 # For native builds: Uses system package manager
 #
 # Output:
-#   - asciichat-alsa: canonical interface target
+#   - alsa: canonical interface target
 # =============================================================================
 
 # Keep ALSA's Autotools graph and installation in the platform cache.
@@ -45,24 +45,16 @@ if(USE_MUSL)
     "${alsa-lib_SOURCE_DIR}"
     ALSA_SOURCE_DIR
     alsa-cache
-    asciichat-alsa-cached
+    alsa
     asound
     _alsa_child_binary)
-  target_include_directories(
-    asciichat-alsa-cached
-    INTERFACE "${ALSA_PREFIX}/include")
+  target_include_directories(alsa INTERFACE "${ALSA_PREFIX}/include")
   find_package(Threads REQUIRED)
-  target_link_libraries(
-    asciichat-alsa-cached
-    INTERFACE Threads::Threads ${CMAKE_DL_LIBS} rt m)
-  add_custom_target(asciichat-alsa-musl)
-  add_dependencies(asciichat-alsa-musl asciichat-alsa-lib-build)
+  target_link_libraries(alsa INTERFACE Threads::Threads ${CMAKE_DL_LIBS} rt m)
+  add_custom_target(alsa-musl)
+  add_dependencies(alsa-musl alsa-lib-build)
   set(_asciichat_alsa_libraries "${ALSA_PREFIX}/lib/libasound.a")
   set(_asciichat_alsa_include_dirs "${ALSA_PREFIX}/include")
-  if(NOT TARGET asciichat-alsa)
-    add_library(asciichat-alsa INTERFACE)
-    target_link_libraries(asciichat-alsa INTERFACE asciichat-alsa-cached)
-  endif()
   return()
 endif()
 
@@ -72,12 +64,10 @@ if(UNIX AND NOT APPLE AND NOT EMSCRIPTEN)
   find_package(PkgConfig REQUIRED)
   pkg_check_modules(_asciichat_alsa alsa REQUIRED)
 
-  if(NOT TARGET asciichat-alsa)
-    add_library(asciichat-alsa INTERFACE)
-    target_link_libraries(asciichat-alsa INTERFACE ${_asciichat_alsa_LDFLAGS})
-    target_include_directories(
-      asciichat-alsa
-      INTERFACE ${_asciichat_alsa_INCLUDE_DIRS})
+  if(NOT TARGET alsa)
+    add_library(alsa INTERFACE)
+    target_link_libraries(alsa INTERFACE ${_asciichat_alsa_LDFLAGS})
+    target_include_directories(alsa INTERFACE ${_asciichat_alsa_INCLUDE_DIRS})
   endif()
 
   message(STATUS "${BoldGreen}✓${ColorReset} ALSA: ${_asciichat_alsa_LDFLAGS}")

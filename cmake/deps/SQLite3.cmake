@@ -93,21 +93,19 @@ string(
     /* Initialization failed, clean up cipher tables */]=]
   _sqlite3mc_code "${_sqlite3mc_code}")
 set(_sqlite3mc_use_cached FALSE)
-if(TARGET asciichat-libsodium)
-  get_target_property(SQLITE_SODIUM_INCLUDE_DIRS asciichat-libsodium
+if(TARGET libsodium)
+  get_target_property(SQLITE_SODIUM_INCLUDE_DIRS libsodium
                       INTERFACE_INCLUDE_DIRECTORIES)
-  get_target_property(SQLITE_SODIUM_LIBRARIES asciichat-libsodium
-                      INTERFACE_LINK_LIBRARIES)
+  get_target_property(
+    SQLITE_SODIUM_LIBRARIES libsodium INTERFACE_LINK_LIBRARIES)
   if(NOT SQLITE_SODIUM_LIBRARIES
      OR SQLITE_SODIUM_LIBRARIES MATCHES "-NOTFOUND$")
     if(WIN32)
-      get_target_property(SQLITE_SODIUM_LIBRARIES asciichat-libsodium
-                          IMPORTED_IMPLIB)
+      get_target_property(SQLITE_SODIUM_LIBRARIES libsodium IMPORTED_IMPLIB)
     endif()
     if(NOT SQLITE_SODIUM_LIBRARIES
        OR SQLITE_SODIUM_LIBRARIES MATCHES "-NOTFOUND$")
-      get_target_property(SQLITE_SODIUM_LIBRARIES asciichat-libsodium
-                          IMPORTED_LOCATION)
+      get_target_property(SQLITE_SODIUM_LIBRARIES libsodium IMPORTED_LOCATION)
     endif()
   endif()
   # Package discovery may wrap the selected absolute library in an imported
@@ -167,30 +165,22 @@ if(_sqlite3mc_use_cached)
     "${CMAKE_SOURCE_DIR}/cmake/deps/sqlite3mc"
     "${_sqlite3mc_source}"
     SQLITE_SOURCE_DIR
-    asciichat-sqlite3mc
-    asciichat-sqlite3-cached
+    sqlite3mc
+    sqlite3
     asciichat-sqlite3mc
     _sqlite3mc_child_binary)
   unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
   if(LIBSODIUM_BUILD_TARGET AND TARGET "${LIBSODIUM_BUILD_TARGET}")
-    add_dependencies(asciichat-sqlite3mc-build "${LIBSODIUM_BUILD_TARGET}")
+    add_dependencies(sqlite3mc-build "${LIBSODIUM_BUILD_TARGET}")
   endif()
-  add_library(asciichat-sqlite3 INTERFACE)
-  target_link_libraries(
-    asciichat-sqlite3
-    INTERFACE asciichat-sqlite3-cached asciichat-libsodium)
+  target_link_libraries(sqlite3 INTERFACE libsodium)
   if(UNIX)
     find_package(Threads REQUIRED)
-    target_link_libraries(
-      asciichat-sqlite3
-      INTERFACE Threads::Threads m ${CMAKE_DL_LIBS})
+    target_link_libraries(sqlite3 INTERFACE Threads::Threads m ${CMAKE_DL_LIBS})
   endif()
-  target_include_directories(
-    asciichat-sqlite3
-    SYSTEM
-    INTERFACE "${_sqlite3mc_source}")
+  target_include_directories(sqlite3 SYSTEM INTERFACE "${_sqlite3mc_source}")
   set(_asciichat_sqlite3_found TRUE)
-  set(_asciichat_sqlite3_link asciichat-sqlite3)
+  set(_asciichat_sqlite3_link sqlite3)
   set(_asciichat_sqlite3_include "${_sqlite3mc_source}")
   return()
 endif()
@@ -201,11 +191,11 @@ set(_sqlite3mc_codec "${CMAKE_CURRENT_BINARY_DIR}/sqlite3mc_codec.c")
 file(WRITE "${_sqlite3mc_codec}"
      "#include \"${CMAKE_SOURCE_DIR}/lib/discovery/database_crypto.c\"\n"
 )
-add_library(asciichat-sqlite3 "${_sqlite3mc_c}" "${_sqlite3mc_codec}")
-target_compile_definitions(asciichat-sqlite3 PRIVATE ASCIICHAT_SQLITE3MC_CODEC)
-target_link_libraries(asciichat-sqlite3 PRIVATE asciichat-libsodium)
+add_library(sqlite3 "${_sqlite3mc_c}" "${_sqlite3mc_codec}")
+target_compile_definitions(sqlite3 PRIVATE ASCIICHAT_SQLITE3MC_CODEC)
+target_link_libraries(sqlite3 PRIVATE libsodium)
 set_target_properties(
-  asciichat-sqlite3
+  sqlite3
   PROPERTIES
     C_STANDARD
     11
@@ -221,12 +211,9 @@ set_target_properties(
     default
     INTERPROCEDURAL_OPTIMIZATION
     OFF)
-target_include_directories(
-  asciichat-sqlite3
-  SYSTEM
-  PUBLIC "${_sqlite3mc_source}")
+target_include_directories(sqlite3 SYSTEM PUBLIC "${_sqlite3mc_source}")
 target_compile_definitions(
-  asciichat-sqlite3
+  sqlite3
   PRIVATE
     SQLITE_THREADSAFE=1
     SQLITE_DEFAULT_PAGE_SIZE=4096
@@ -261,18 +248,16 @@ foreach(_sqlite3mc_symbol IN LISTS _sqlite3mc_sodium_symbols)
 endforeach()
 
 if(WIN32)
-  target_compile_definitions(asciichat-sqlite3 PRIVATE _CRT_SECURE_NO_WARNINGS)
+  target_compile_definitions(sqlite3 PRIVATE _CRT_SECURE_NO_WARNINGS)
 endif()
 if(USE_MUSL)
-  target_compile_definitions(asciichat-sqlite3 PRIVATE fcntl64=fcntl)
+  target_compile_definitions(sqlite3 PRIVATE fcntl64=fcntl)
 endif()
 if(UNIX)
   find_package(Threads REQUIRED)
-  target_link_libraries(
-    asciichat-sqlite3
-    PRIVATE Threads::Threads m ${CMAKE_DL_LIBS})
+  target_link_libraries(sqlite3 PRIVATE Threads::Threads m ${CMAKE_DL_LIBS})
 endif()
 
 set(_asciichat_sqlite3_found TRUE)
-set(_asciichat_sqlite3_link asciichat-sqlite3)
+set(_asciichat_sqlite3_link sqlite3)
 set(_asciichat_sqlite3_include "${_sqlite3mc_source}")

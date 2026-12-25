@@ -1,7 +1,7 @@
 include_guard(GLOBAL)
 include(${CMAKE_SOURCE_DIR}/cmake/utils/DependencyTargets.cmake)
 
-add_library(asciichat-core-dependencies INTERFACE)
+add_library(core-dependencies INTERFACE)
 
 function(_asciichat_wrap_target canonical)
   if(TARGET "${canonical}")
@@ -31,89 +31,85 @@ function(_asciichat_wrap_target canonical)
   message(FATAL_ERROR "Required dependency target is missing: ${canonical}")
 endfunction()
 
-_asciichat_wrap_target(asciichat-portaudio portaudio portaudio_static)
-_asciichat_wrap_target(asciichat-opus Opus::opus opus)
-_asciichat_wrap_target(asciichat-fftw FFTW3::fftw3 fftw3 fftw3f)
-_asciichat_wrap_target(asciichat-fftw-float FFTW3::fftw3f fftw3f)
-_asciichat_wrap_target(asciichat-zstd zstd::libzstd zstd::zstd)
-_asciichat_wrap_target(asciichat-libsodium asciichat-libsodium
-                       unofficial-sodium::sodium sodium)
+_asciichat_wrap_target(portaudio portaudio portaudio_static)
+_asciichat_wrap_target(opus Opus::opus opus)
+_asciichat_wrap_target(fftw FFTW3::fftw3 fftw3 fftw3f)
+_asciichat_wrap_target(fftw-float FFTW3::fftw3f fftw3f)
+_asciichat_wrap_target(zstd zstd::libzstd zstd::zstd)
+_asciichat_wrap_target(libsodium libsodium unofficial-sodium::sodium sodium)
 
 foreach(
   _target
   IN
   ITEMS
-  asciichat-libuv
-  asciichat-portaudio
-  asciichat-opus
-  asciichat-fftw
-  asciichat-fftw-float
-  asciichat-zstd
-  asciichat-libsodium
-  asciichat-rnnoise)
-  target_link_libraries(asciichat-core-dependencies INTERFACE "${_target}")
+  libuv
+  portaudio
+  opus
+  fftw
+  fftw-float
+  zstd
+  libsodium
+  rnnoise)
+  target_link_libraries(core-dependencies INTERFACE "${_target}")
 endforeach()
 
-if(TARGET asciichat-rnp)
-  target_link_libraries(
-    asciichat-core-dependencies
-    INTERFACE asciichat-rnp asciichat-sqlite3)
+if(TARGET rnp)
+  target_link_libraries(core-dependencies INTERFACE rnp sqlite3)
 endif()
 
-if(TARGET asciichat-alsa)
-  target_link_libraries(asciichat-core-dependencies INTERFACE asciichat-alsa)
+if(TARGET alsa)
+  target_link_libraries(core-dependencies INTERFACE alsa)
 endif()
 
 # Canonical dependency contract.  Each dependency module may use a native
 # imported target, a source-built target, or a package target internally; the
 # rest of ascii-chat consumes only these stable names.
-_asciichat_wrap_target(asciichat-libplatform libplatform::libplatform)
-_asciichat_wrap_target(asciichat-libflags ${ASCIICHAT_LIBFLAGS_TARGET})
+_asciichat_wrap_target(libplatform libplatform::libplatform)
+_asciichat_wrap_target(libflags ${ASCIICHAT_LIBFLAGS_TARGET})
 if(NOT EMSCRIPTEN)
-  _asciichat_wrap_target(asciichat-libuv)
+  _asciichat_wrap_target(libuv)
 endif()
-_asciichat_wrap_target(asciichat-utf8proc utf8proc)
-_asciichat_wrap_target(asciichat-yyjson yyjson::yyjson yyjson)
-_asciichat_wrap_target(asciichat-pcre2)
-_asciichat_wrap_target(asciichat-sqlite3)
-_asciichat_wrap_target(asciichat-libwebsockets libwebsockets::libwebsockets
-                       websockets websockets_shared)
-_asciichat_wrap_target(asciichat-libdatachannel libdatachannel)
-_asciichat_wrap_target(asciichat-miniupnpc)
-_asciichat_wrap_target(asciichat-freetype Freetype::Freetype PkgConfig::FREETYPE
-                       freetype)
+_asciichat_wrap_target(utf8proc utf8proc)
+_asciichat_wrap_target(yyjson yyjson::yyjson yyjson)
+_asciichat_wrap_target(pcre2)
+_asciichat_wrap_target(sqlite3)
+_asciichat_wrap_target(libwebsockets libwebsockets::libwebsockets websockets
+                       websockets_shared)
+_asciichat_wrap_target(libdatachannel libdatachannel)
+_asciichat_wrap_target(miniupnpc)
+_asciichat_wrap_target(freetype Freetype::Freetype PkgConfig::FREETYPE freetype)
 if(NOT WIN32)
-  _asciichat_wrap_target(asciichat-fontconfig PkgConfig::FONTCONFIG
+  _asciichat_wrap_target(fontconfig PkgConfig::FONTCONFIG
                          ${FONTCONFIG_LINK_LIBRARIES})
 endif()
-_asciichat_wrap_target(asciichat-vterm asciichat-vterm PkgConfig::VTERM vterm)
-_asciichat_wrap_target(asciichat-openssl OpenSSL::SSL OpenSSL::Crypto)
-_asciichat_wrap_target(asciichat-bearssl)
+_asciichat_wrap_target(vterm vterm PkgConfig::VTERM vterm)
+_asciichat_wrap_target(openssl OpenSSL::SSL OpenSSL::Crypto)
+_asciichat_wrap_target(bearssl)
 if(PLATFORM_LINUX)
-  if(TARGET asciichat-systemd)
-    _asciichat_wrap_target(asciichat-systemd asciichat-systemd)
+  if(TARGET systemd)
+    _asciichat_wrap_target(systemd systemd)
   endif()
 endif()
-_asciichat_wrap_target(asciichat-webrtc-aec3 webrtc_audio_processing)
-_asciichat_wrap_target(asciichat-ffmpeg)
-_asciichat_wrap_target(asciichat-x264 x264::x264)
-_asciichat_wrap_target(asciichat-x265 x265::x265 x265-static)
-_asciichat_wrap_target(asciichat-bzip2 BZip2::BZip2)
-_asciichat_wrap_target(asciichat-expat EXPAT::EXPAT expat)
-_asciichat_wrap_target(asciichat-fftw asciichat-fftw)
-_asciichat_wrap_target(asciichat-fftw-float asciichat-fftw-float)
-_asciichat_wrap_target(asciichat-gotel gotel::gotel gotel)
-_asciichat_wrap_target(asciichat-ngtcp2 asciichat-ngtcp2 ngtcp2_static ngtcp2)
-_asciichat_wrap_target(asciichat-nghttp3 asciichat-nghttp3 nghttp3)
-_asciichat_wrap_target(asciichat-quic asciichat-quic)
-_asciichat_wrap_target(asciichat-zlib asciichat-zlib ZLIB::ZLIB ZLIB::zlib)
-_asciichat_wrap_target(asciichat-zstd asciichat-zstd zstd::libzstd)
-_asciichat_wrap_target(asciichat-libsodium asciichat-libsodium)
-_asciichat_wrap_target(asciichat-opus asciichat-opus)
+_asciichat_wrap_target(webrtc-aec3 webrtc_audio_processing)
+_asciichat_wrap_target(ffmpeg)
+_asciichat_wrap_target(x264 x264::x264)
+_asciichat_wrap_target(x265 x265::x265 x265-static)
+_asciichat_wrap_target(bzip2 BZip2::BZip2)
+_asciichat_wrap_target(expat EXPAT::EXPAT expat)
+_asciichat_wrap_target(fftw fftw)
+_asciichat_wrap_target(fftw-float fftw-float)
+_asciichat_wrap_target(gotel gotel::gotel gotel)
+_asciichat_wrap_target(ngtcp2 ngtcp2 ngtcp2_static ngtcp2)
+_asciichat_wrap_target(nghttp3 nghttp3 nghttp3)
+_asciichat_wrap_target(quic quic)
+_asciichat_wrap_target(zlib zlib ZLIB::ZLIB ZLIB::zlib)
+_asciichat_wrap_target(zstd zstd zstd::libzstd)
+_asciichat_wrap_target(libsodium libsodium)
+_asciichat_wrap_target(opus opus)
 if(NOT PLATFORM_IOS AND NOT EMSCRIPTEN)
-  _asciichat_wrap_target(asciichat-portaudio asciichat-portaudio)
+  _asciichat_wrap_target(portaudio portaudio)
 endif()
-_asciichat_wrap_target(asciichat-rnnoise asciichat-rnnoise)
+_asciichat_wrap_target(rnnoise rnnoise)
 
 # Export the namespaced spelling alongside the historical target names.  The
 # latter remain for compatibility with existing CMake consumers, while new
@@ -163,26 +159,24 @@ foreach(
   mimalloc
   mdns
   tomlc17)
-  if(TARGET "asciichat-${_dependency_name}")
+  if(TARGET "${_dependency_name}")
     _asciichat_publish_dependency_alias("${_dependency_name}"
-                                        "asciichat-${_dependency_name}")
+                                        "${_dependency_name}")
   endif()
 endforeach()
 
-if(NOT TARGET asciichat-abseil)
-  add_library(asciichat-abseil INTERFACE)
+if(NOT TARGET abseil)
+  add_library(abseil INTERFACE)
   foreach(_absl_target IN ITEMS absl::base absl::strings absl::synchronization)
     if(TARGET "${_absl_target}")
-      target_link_libraries(asciichat-abseil INTERFACE "${_absl_target}")
+      target_link_libraries(abseil INTERFACE "${_absl_target}")
     endif()
   endforeach()
 endif()
 
-if(NOT TARGET asciichat-openssl)
-  add_library(asciichat-openssl INTERFACE)
-  target_link_libraries(
-    asciichat-openssl
-    INTERFACE OpenSSL::SSL OpenSSL::Crypto)
+if(NOT TARGET openssl)
+  add_library(openssl INTERFACE)
+  target_link_libraries(openssl INTERFACE OpenSSL::SSL OpenSSL::Crypto)
 endif()
 
 # The aggregate is also the transitive closure for the executable.  Keep these
@@ -192,56 +186,54 @@ foreach(
   _target
   IN
   ITEMS
-  asciichat-icu
-  asciichat-ctoon
-  asciichat-ffmpeg
-  asciichat-quic
-  asciichat-ngtcp2
+  icu
+  ctoon
+  ffmpeg
+  quic
+  ngtcp2
   ngtcp2
   ngtcp2_static
   ngtcp2_crypto_ossl_static
-  asciichat-nghttp3
   nghttp3
-  asciichat-gotel
+  nghttp3
+  gotel
   gotel::gotel
   gotel
-  asciichat-gotel-pcre2
-  asciichat-gotel-sqlite
-  asciichat-utf8proc
+  gotel-pcre2
+  gotel-sqlite
+  utf8proc
   utf8proc
   libplatform-utf8proc
-  asciichat-libflags
+  libflags
   libflags::flags
-  asciichat-nghttp2
+  nghttp2
   nghttp2::nghttp2
   nghttp2
   nghttp2_static
-  asciichat-vcpkg-nghttp2
-  asciichat-webrtc-aec3
+  vcpkg-nghttp2
+  webrtc-aec3
   webrtc_audio_processing
-  asciichat-vterm
-  asciichat-miniupnpc
-  asciichat-libdatachannel
-  asciichat-libwebsockets
-  asciichat-freetype
-  asciichat-fontconfig
-  asciichat-openssl
-  asciichat-bearssl
-  asciichat-sqlite3
-  asciichat-pcre2
-  asciichat-libsodium
-  asciichat-zstd
-  asciichat-portaudio
-  asciichat-opus
-  asciichat-ffmpeg
-  asciichat-mimalloc)
+  vterm
+  miniupnpc
+  libdatachannel
+  libwebsockets
+  freetype
+  fontconfig
+  openssl
+  bearssl
+  sqlite3
+  pcre2
+  libsodium
+  zstd
+  portaudio
+  opus
+  ffmpeg
+  mimalloc)
   if(TARGET "${_target}")
-    target_link_libraries(asciichat-core-dependencies INTERFACE "${_target}")
+    target_link_libraries(core-dependencies INTERFACE "${_target}")
   endif()
 endforeach()
 
-if(TARGET asciichat-libexecinfo)
-  target_link_libraries(
-    asciichat-core-dependencies
-    INTERFACE asciichat-libexecinfo)
+if(TARGET libexecinfo)
+  target_link_libraries(core-dependencies INTERFACE libexecinfo)
 endif()

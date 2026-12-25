@@ -491,7 +491,7 @@ if(USE_MUSL)
 
     include(ExternalProject)
     externalproject_add(
-      asciichat-openssl-musl
+      openssl-musl
       SOURCE_DIR "${OPENSSL_SOURCE_DIR}"
       CONFIGURE_COMMAND ""
       BUILD_COMMAND
@@ -558,11 +558,11 @@ if(USE_MUSL)
         INTERFACE_LINK_LIBRARIES OpenSSL::Crypto)
   endif()
 
-  if(TARGET asciichat-openssl-musl)
-    add_dependencies(OpenSSL::Crypto asciichat-openssl-musl)
-    add_dependencies(OpenSSL::SSL asciichat-openssl-musl)
+  if(TARGET openssl-musl)
+    add_dependencies(OpenSSL::Crypto openssl-musl)
+    add_dependencies(OpenSSL::SSL openssl-musl)
   else()
-    add_custom_target(asciichat-openssl-musl)
+    add_custom_target(openssl-musl)
   endif()
   set(OPENSSL_FOUND TRUE)
 

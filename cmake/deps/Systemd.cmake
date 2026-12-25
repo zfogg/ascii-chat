@@ -3,14 +3,12 @@ if(NOT USE_MUSL)
   if(PLATFORM_LINUX)
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(_asciichat_systemd REQUIRED libsystemd)
-    add_library(asciichat-systemd INTERFACE)
+    add_library(systemd INTERFACE)
     target_include_directories(
-      asciichat-systemd
+      systemd
       INTERFACE ${_asciichat_systemd_INCLUDE_DIRS})
-    target_link_libraries(
-      asciichat-systemd
-      INTERFACE ${_asciichat_systemd_LIBRARIES})
-    target_compile_definitions(asciichat-systemd INTERFACE HAVE_LIBSYSTEMD=1)
+    target_link_libraries(systemd INTERFACE ${_asciichat_systemd_LIBRARIES})
+    target_compile_definitions(systemd INTERFACE HAVE_LIBSYSTEMD=1)
   endif()
   return()
 endif()
@@ -70,7 +68,7 @@ set(_util_linux_cflags
 set(_util_linux_ldflags
     "${ASCIICHAT_MUSL_TARGET_FLAG} -fuse-ld=lld -static -L${MUSL_LIBDIR}")
 externalproject_add(
-  asciichat-util-linux-musl
+  util-linux-musl
   SOURCE_DIR "${UTIL_LINUX_SOURCE}"
   BINARY_DIR "${UTIL_LINUX_BUILD}"
   CONFIGURE_COMMAND
@@ -134,10 +132,10 @@ set(_systemd_ldflags
 )
 
 externalproject_add(
-  asciichat-systemd-build
+  systemd-build
   SOURCE_DIR "${SYSTEMD_SOURCE}"
   BINARY_DIR "${SYSTEMD_BUILD}"
-  DEPENDS asciichat-util-linux-musl
+  DEPENDS util-linux-musl
   CONFIGURE_COMMAND
     ${CMAKE_COMMAND}
     -E
@@ -178,10 +176,10 @@ externalproject_add(
   USES_TERMINAL_BUILD TRUE
   USES_TERMINAL_INSTALL TRUE)
 
-add_library(asciichat-systemd STATIC IMPORTED GLOBAL)
+add_library(systemd STATIC IMPORTED GLOBAL)
 set_target_properties(
-  asciichat-systemd
+  systemd
   PROPERTIES
     IMPORTED_LOCATION "${SYSTEMD_PREFIX}/lib/libsystemd.a"
     INTERFACE_INCLUDE_DIRECTORIES "${SYSTEMD_PREFIX}/include")
-add_dependencies(asciichat-systemd asciichat-systemd-build)
+add_dependencies(systemd systemd-build)

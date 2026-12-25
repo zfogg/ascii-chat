@@ -89,7 +89,7 @@ if(WIN32 OR EMSCRIPTEN)
     file(WRITE "${_rnnoise_initial_cache}" "${_rnnoise_cache_text}")
   endif()
   add_custom_target(
-    asciichat-rnnoise-build
+    rnnoise-build
     COMMAND
       "${CMAKE_COMMAND}"
       "-DCACHED_DEPENDENCY_SOURCE=${_rnnoise_project}"
@@ -105,14 +105,14 @@ if(WIN32 OR EMSCRIPTEN)
     BYPRODUCTS "${_rnnoise_archive}"
     COMMENT "Checking cached RNNoise build"
     VERBATIM)
-  add_library(asciichat-rnnoise STATIC IMPORTED GLOBAL)
+  add_library(rnnoise STATIC IMPORTED GLOBAL)
   set_target_properties(
-    asciichat-rnnoise
+    rnnoise
     PROPERTIES
       IMPORTED_LOCATION "${_rnnoise_archive}" INTERFACE_INCLUDE_DIRECTORIES
       "${ASCIICHAT_RNNOISE_SOURCE_DIR}/include;${ASCIICHAT_RNNOISE_SOURCE_DIR}/src"
   )
-  add_dependencies(asciichat-rnnoise asciichat-rnnoise-build)
+  add_dependencies(rnnoise rnnoise-build)
   return()
 endif()
 
@@ -176,7 +176,7 @@ else()
 endif()
 
 externalproject_add(
-  asciichat-rnnoise-build
+  rnnoise-build
   SOURCE_DIR "${ASCIICHAT_RNNOISE_SOURCE_DIR}"
   BINARY_DIR "${ASCIICHAT_RNNOISE_BUILD_DIR}"
   PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/rnnoise/project"
@@ -239,18 +239,18 @@ externalproject_add(
   TEST_COMMAND ""
   INSTALL_DIR "${ASCIICHAT_RNNOISE_INSTALL_DIR}")
 
-add_library(asciichat-rnnoise ${_rnnoise_library_type} IMPORTED GLOBAL)
+add_library(rnnoise ${_rnnoise_library_type} IMPORTED GLOBAL)
 set_target_properties(
-  asciichat-rnnoise
+  rnnoise
   PROPERTIES
     IMPORTED_LOCATION "${_rnnoise_library}" INTERFACE_INCLUDE_DIRECTORIES
     "${ASCIICHAT_RNNOISE_INSTALL_DIR}/include")
 if(_rnnoise_import_library)
   set_target_properties(
-    asciichat-rnnoise
+    rnnoise
     PROPERTIES IMPORTED_IMPLIB "${_rnnoise_import_library}")
 endif()
-add_dependencies(asciichat-rnnoise asciichat-rnnoise-build)
+add_dependencies(rnnoise rnnoise-build)
 
 unset(_rnnoise_library_type)
 unset(_rnnoise_library)

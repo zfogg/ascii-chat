@@ -1,10 +1,8 @@
 # Use the installed package or upstream targets, including its allocator feature
 # options.
 if(PLATFORM_IOS)
-  if(TARGET asciichat-project-options)
-    target_compile_definitions(
-      asciichat-project-options
-      INTERFACE USE_MIMALLOC=0)
+  if(TARGET project-options)
+    target_compile_definitions(project-options INTERFACE USE_MIMALLOC=0)
   endif()
   return()
 endif()
@@ -114,27 +112,25 @@ endif()
 get_target_property(_mimalloc_type ${_mimalloc_target} TYPE)
 if(_mimalloc_type STREQUAL "SHARED_LIBRARY")
   set(MIMALLOC_IS_SHARED_LIB TRUE)
-  if(TARGET asciichat-project-options)
-    target_compile_definitions(asciichat-project-options INTERFACE USE_MIMALLOC)
+  if(TARGET project-options)
+    target_compile_definitions(project-options INTERFACE USE_MIMALLOC)
   endif()
 else()
   set(MIMALLOC_IS_SHARED_LIB FALSE)
-  if(TARGET asciichat-project-options)
+  if(TARGET project-options)
     target_compile_definitions(
-      asciichat-project-options
+      project-options
       INTERFACE USE_MIMALLOC MI_STATIC_LIB)
   endif()
 endif()
 get_target_property(_mimalloc_include_dirs ${_mimalloc_target}
                     INTERFACE_INCLUDE_DIRECTORIES)
 
-if(NOT TARGET asciichat-mimalloc)
-  add_library(asciichat-mimalloc INTERFACE)
-  target_link_libraries(asciichat-mimalloc INTERFACE ${_mimalloc_target})
+if(NOT TARGET mimalloc)
+  add_library(mimalloc INTERFACE)
+  target_link_libraries(mimalloc INTERFACE ${_mimalloc_target})
   if(_mimalloc_include_dirs)
-    target_include_directories(
-      asciichat-mimalloc
-      INTERFACE ${_mimalloc_include_dirs})
+    target_include_directories(mimalloc INTERFACE ${_mimalloc_include_dirs})
   endif()
 endif()
 if(NOT _mimalloc_include_dirs)
@@ -160,7 +156,5 @@ if(_mimalloc_source_dir AND EXISTS "${_mimalloc_source_dir}/include/mimalloc.h")
   endif()
 endif()
 if(_mimalloc_include_dirs)
-  target_include_directories(
-    asciichat-mimalloc
-    INTERFACE ${_mimalloc_include_dirs})
+  target_include_directories(mimalloc INTERFACE ${_mimalloc_include_dirs})
 endif()

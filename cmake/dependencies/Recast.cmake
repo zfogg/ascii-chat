@@ -151,7 +151,7 @@ if(NOT RECAST_NATIVE_BINARY
         "${_recast_host_build}/bin/recast${CMAKE_EXECUTABLE_SUFFIX}")
   endif()
   externalproject_add(
-    asciichat-recast-host
+    recast-host
     SOURCE_DIR "${_recast_host_source}"
     BINARY_DIR "${_recast_host_build}"
     PREFIX
@@ -177,7 +177,7 @@ if(NOT RECAST_NATIVE_BINARY
     BUILD_BYPRODUCTS "${_recast_host_binary}"
     USES_TERMINAL_CONFIGURE USES_TERMINAL_BUILD)
   externalproject_add_step(
-    asciichat-recast-host verify-version
+    recast-host verify-version
     COMMAND "${_recast_host_binary}" --version
     DEPENDEES build
     ALWAYS TRUE
@@ -193,7 +193,7 @@ if(NOT TARGET recast-native)
   set_target_properties(
     recast-native
     PROPERTIES IMPORTED_LOCATION "${RECAST_NATIVE_BINARY}")
-  if(TARGET asciichat-recast-host)
-    add_dependencies(recast-native asciichat-recast-host)
+  if(TARGET recast-host)
+    add_dependencies(recast-native recast-host)
   endif()
 endif()

@@ -30,10 +30,10 @@ if(
         set(VCPKG_APPLOCAL_DEPS OFF)
       endif()
     endif()
-    if(NOT TARGET asciichat-libdatachannel)
-      add_library(asciichat-libdatachannel INTERFACE)
+    if(NOT TARGET libdatachannel)
+      add_library(libdatachannel INTERFACE)
       target_link_libraries(
-        asciichat-libdatachannel
+        libdatachannel
         INTERFACE LibDataChannel::LibDataChannel)
     endif()
     set(_libdatachannel_available TRUE)
@@ -43,10 +43,10 @@ if(
   if(PkgConfig_FOUND)
     pkg_check_modules(LIBDATACHANNEL_PC QUIET IMPORTED_TARGET libdatachannel)
     if(TARGET PkgConfig::LIBDATACHANNEL_PC)
-      if(NOT TARGET asciichat-libdatachannel)
-        add_library(asciichat-libdatachannel INTERFACE)
+      if(NOT TARGET libdatachannel)
+        add_library(libdatachannel INTERFACE)
         target_link_libraries(
-          asciichat-libdatachannel
+          libdatachannel
           INTERFACE PkgConfig::LIBDATACHANNEL_PC)
       endif()
       set(_libdatachannel_available TRUE)
@@ -139,19 +139,18 @@ function(asciichat_build_libdatachannel)
     juice
     usrsctp)
   unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
-  if(TARGET asciichat-openssl-musl)
-    add_dependencies(asciichat-libdatachannel-build asciichat-openssl-musl)
+  if(TARGET openssl-musl)
+    add_dependencies(libdatachannel-build openssl-musl)
   endif()
   foreach(_library IN ITEMS juice usrsctp)
-    add_library(asciichat-libdatachannel-${_library} STATIC IMPORTED GLOBAL)
+    add_library(libdatachannel-${_library} STATIC IMPORTED GLOBAL)
     set_target_properties(
-      asciichat-libdatachannel-${_library}
+      libdatachannel-${_library}
       PROPERTIES
         IMPORTED_LOCATION
         "${_libdatachannel_child_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${_library}${CMAKE_STATIC_LIBRARY_SUFFIX}"
     )
-    add_dependencies(asciichat-libdatachannel-${_library}
-                     asciichat-libdatachannel-build)
+    add_dependencies(libdatachannel-${_library} libdatachannel-build)
   endforeach()
   set_target_properties(
     datachannel
@@ -168,7 +167,7 @@ function(asciichat_build_libdatachannel)
   if(NOT BUILD_SHARED_LIBS)
     target_link_libraries(
       datachannel
-      INTERFACE asciichat-libdatachannel-usrsctp asciichat-libdatachannel-juice)
+      INTERFACE libdatachannel-usrsctp libdatachannel-juice)
   endif()
   target_link_libraries(
     datachannel
@@ -180,11 +179,11 @@ function(asciichat_build_libdatachannel)
       PARENT_SCOPE)
 endfunction()
 asciichat_build_libdatachannel()
-if(NOT TARGET asciichat-libdatachannel)
-  add_library(asciichat-libdatachannel INTERFACE)
-  target_link_libraries(asciichat-libdatachannel INTERFACE datachannel)
+if(NOT TARGET libdatachannel)
+  add_library(libdatachannel INTERFACE)
+  target_link_libraries(libdatachannel INTERFACE datachannel)
   target_include_directories(
-    asciichat-libdatachannel
+    libdatachannel
     INTERFACE "${_asciichat_libdatachannel_source}/include")
 endif()
 set(_libdatachannel_available TRUE)

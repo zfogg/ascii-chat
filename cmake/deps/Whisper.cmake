@@ -87,7 +87,7 @@ function(asciichat_add_bundled_whisper)
         IMPORTED_LOCATION
         "${_whisper_child_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${_target}${CMAKE_STATIC_LIBRARY_SUFFIX}"
     )
-    add_dependencies(${_target} asciichat-whisper.cpp-build)
+    add_dependencies(${_target} whisper.cpp-build)
   endforeach()
   target_include_directories(
     whisper

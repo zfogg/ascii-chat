@@ -8,7 +8,7 @@ function(ascii_chat_add_face_detector target)
     _face_source "${root}/deps/ascii-chat-deps/libfacedetection"
     libfacedetection)
   if(EMSCRIPTEN OR WIN32)
-    if(NOT TARGET asciichat-libfacedetection)
+    if(NOT TARGET libfacedetection)
       include("${root}/cmake/utils/CachedChildLibrary.cmake")
       asciichat_cached_child_library(
         libfacedetection
@@ -16,7 +16,7 @@ function(ascii_chat_add_face_detector target)
         "${_face_source}"
         FACEDETECTION_SOURCE_DIR
         facedetection
-        asciichat-libfacedetection
+        libfacedetection
         facedetection
         _face_child_binary)
     endif()
@@ -25,7 +25,7 @@ function(ascii_chat_add_face_detector target)
       ${target}
       PRIVATE
         "${_face_source}/src" "${root}/deps/ascii-chat-deps" "${root}/include")
-    target_link_libraries(${target} PRIVATE asciichat-libfacedetection)
+    target_link_libraries(${target} PRIVATE libfacedetection)
     set_source_files_properties(
       "${root}/lib/video/face_detect.cpp"
       PROPERTIES SKIP_PRECOMPILE_HEADERS ON SKIP_UNITY_BUILD_INCLUSION ON)

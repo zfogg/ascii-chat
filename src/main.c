@@ -646,7 +646,7 @@ static int run_application(int argc, char *argv[]) {
   if (windows_service_is_active()) {
     // SCM starts services in the system directory. Keep relative paths and
     // debug logs in the service account's writable application directory.
-    char *service_dir = platform_get_config_dir();
+    char *service_dir = platform_get_config_dir("ascii-chat");
     if (!service_dir)
       return SET_ERRNO(
           ERROR_CONFIG,

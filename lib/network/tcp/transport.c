@@ -26,6 +26,7 @@
 #include <ascii-chat/network/network.h>
 #include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/util/endian.h>
+#include <defer.h>
 #include <libplatform/socket.h>
 #include <options/options.h>
 #include <string.h>
@@ -60,22 +61,24 @@ static asciichat_error_t tcp_sendv(acip_transport_t *transport,
                                    size_t count) {
   tcp_transport_data_t *tcp = transport->impl_data;
   mutex_lock(&tcp->send_mutex);
-  if (!tcp->is_connected) {
-    mutex_unlock(&tcp->send_mutex);
+  defer(mutex_unlock(&tcp->send_mutex));
+  if (!tcp->is_connected)
     return SET_ERRNO(ERROR_NETWORK, "TCP transport disconnected");
-  }
   acip_packet_plan_t plan;
   asciichat_error_t result =
       acip_packet_plan(transport->crypto_ctx, buffers, count, &plan);
-  if (result != ASCIICHAT_OK) {
-    mutex_unlock(&tcp->send_mutex);
+  if (result != ASCIICHAT_OK)
     return result;
-  }
   uint64_t timeout = packet_send_timeout_ns(plan.plaintext_size);
   if (!plan.encrypt) {
+    platform_clear_error_state();
     result = socket_sendv_all(tcp->sockfd, buffers, count, timeout);
-    if (result != ASCIICHAT_OK && !HAS_ERRNO(NULL))
-      SET_ERRNO_SYS(ERROR_NETWORK, "TCP socket send failed");
+    if (result != ASCIICHAT_OK && !HAS_ERRNO(NULL)) {
+      if (socket_get_last_error() != 0)
+        SET_ERRNO_SYS(ERROR_NETWORK, "TCP socket send failed");
+      else
+        SET_ERRNO(ERROR_NETWORK_TIMEOUT, "TCP send deadline expired");
+    }
   } else {
     size_t capacity = sizeof(packet_header_t) + plan.ciphertext_capacity;
     socket_send_buffer_t wire = {0};
@@ -89,21 +92,17 @@ static asciichat_error_t tcp_sendv(acip_transport_t *transport,
     } else {
       result = socket_send_buffer_alloc(capacity, &wire);
     }
-    if (result != ASCIICHAT_OK) {
-      mutex_unlock(&tcp->send_mutex);
+    if (result != ASCIICHAT_OK)
       return result;
-    }
+    defer(tcp_release_wire(&wire, from_pool));
     size_t ciphertext_len = 0;
     packet_header_t outer;
     result =
         acip_packet_encrypt(transport->crypto_ctx, &plan, plan.domain,
                             (uint8_t *)wire.data + sizeof(outer),
                             plan.ciphertext_capacity, &outer, &ciphertext_len);
-    if (result != ASCIICHAT_OK) {
-      tcp_release_wire(&wire, from_pool);
-      mutex_unlock(&tcp->send_mutex);
+    if (result != ASCIICHAT_OK)
       return result;
-    }
     memcpy(wire.data, &outer, sizeof(outer));
     size_t wire_len = sizeof(outer) + ciphertext_len;
     bool supported = false, copied = false;
@@ -123,20 +122,23 @@ static asciichat_error_t tcp_sendv(acip_transport_t *transport,
       if (elapsed >= timeout)
         result = SET_ERRNO(ERROR_NETWORK_TIMEOUT, "TCP send deadline expired");
       else {
+        platform_clear_error_state();
         result = (asciichat_error_t)socket_sendv_all(tcp->sockfd, &slice, 1,
                                                      timeout - elapsed);
-        if (result != ASCIICHAT_OK && !HAS_ERRNO(NULL))
-          SET_ERRNO_SYS(ERROR_NETWORK, "TCP socket send failed");
+        if (result != ASCIICHAT_OK && !HAS_ERRNO(NULL)) {
+          if (socket_get_last_error() != 0)
+            SET_ERRNO_SYS(ERROR_NETWORK, "TCP socket send failed");
+          else
+            SET_ERRNO(ERROR_NETWORK_TIMEOUT, "TCP send deadline expired");
+        }
       }
     }
-    tcp_release_wire(&wire, from_pool);
   }
   if (result != ASCIICHAT_OK) {
     tcp->is_connected = false;
     socket_shutdown(tcp->sockfd, SHUT_RDWR);
     result = SET_ERRNO(ERROR_NETWORK, "TCP packet transmission failed");
   }
-  mutex_unlock(&tcp->send_mutex);
   return result;
 }
 

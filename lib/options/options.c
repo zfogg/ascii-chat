@@ -68,6 +68,7 @@
 #include <ascii-chat/options/json.h>
 #include <ascii-chat/source_root.h>
 #include <ctype.h>
+#include <defer.h>
 #include <options/actions.h>
 #include <options/common.h>
 #include <options/options.h>
@@ -1698,11 +1699,10 @@ static asciichat_error_t parse_mode_options(options_t *opts,
   flags_schema_builder_t *flags_builder = flags_schema_builder_create();
   if (!flags_builder)
     return SET_ERRNO(ERROR_MEMORY, "Failed to create libflags schema builder");
+  defer(flags_schema_builder_destroy(flags_builder));
   if (registry_add_all_to_flags_builder(flags_builder, mode_bitmask) !=
-      ASCIICHAT_OK) {
-    flags_schema_builder_destroy(flags_builder);
+      ASCIICHAT_OK)
     return SET_ERRNO(ERROR_CONFIG, "Failed to build libflags option schema");
-  }
   // The application interprets positional addresses and media after flags are
   // parsed.
   const flags_positional_spec_t positionals = {
@@ -1710,48 +1710,36 @@ static asciichat_error_t parse_mode_options(options_t *opts,
   if (!flags_schema_builder_add_positional(flags_builder, &positionals) ||
       !flags_schema_builder_set_argument_order(flags_builder,
                                                FLAGS_POSITIONAL_PERMUTE) ||
-      !add_ascii_chat_dependencies(flags_builder)) {
-    flags_schema_builder_destroy(flags_builder);
+      !add_ascii_chat_dependencies(flags_builder))
     return SET_ERRNO(ERROR_CONFIG, "Failed to configure libflags mode schema");
-  }
   flags_context_t *flags_context = flags_create(
       flags_schema_builder_schema(flags_builder), opts, sizeof(*opts));
-  if (!flags_context) {
-    flags_schema_builder_destroy(flags_builder);
+  if (!flags_context)
     return SET_ERRNO(ERROR_MEMORY, "Failed to create libflags option context");
-  }
+  defer(flags_destroy_preserving_storage(flags_context));
   const flags_environment_config_t environment = {.prefix = "ASCII_CHAT_",
                                                   .derive_names = true};
   if (!flags_set_environment_config(flags_context, &environment) ||
-      !flags_apply_environment(flags_context)) {
-    flags_destroy_preserving_storage(flags_context);
-    flags_schema_builder_destroy(flags_builder);
+      !flags_apply_environment(flags_context))
     return SET_ERRNO(ERROR_CONFIG, "Failed to apply environment options");
-  }
   flags_parse_result_t parsed = {0};
   const asciichat_errno_scope_t parse_scope = errno_checkpoint();
   if (!flags_parse(flags_context, mode_argc, mode_argv, &parsed)) {
     asciichat_error_context_t error;
-    const asciichat_error_t result =
-        errno_peek_since(parse_scope, &error)
-            ? error.code
-            : report_flag_parse_error(flags_context, mode_argc, mode_argv);
-    flags_destroy_preserving_storage(flags_context);
-    flags_schema_builder_destroy(flags_builder);
-    return result;
+    return errno_peek_since(parse_scope, &error)
+               ? error.code
+               : report_flag_parse_error(flags_context, mode_argc, mode_argv);
   }
   if (flags_was_explicitly_set(flags_context, "width"))
     opts->auto_width = false;
   if (flags_was_explicitly_set(flags_context, "height"))
     opts->auto_height = false;
   if (flags_was_explicitly_set(flags_context, "key") &&
-      opts->encrypt_key[0] == '\0') {
-    flags_destroy_preserving_storage(flags_context);
-    flags_schema_builder_destroy(flags_builder);
+      opts->encrypt_key[0] == '\0')
     return SET_ERRNO(ERROR_USAGE, "Encryption key cannot be empty");
-  }
   if (parsed.positional_argc > 0) {
     char *error_message = NULL;
+    defer(free(error_message));
     int consumed = 0;
     if (detected_mode == MODE_CLIENT || detected_mode == MODE_DISCOVERY) {
       consumed = parse_client_address(
@@ -1770,13 +1758,8 @@ static asciichat_error_t parse_mode_options(options_t *opts,
     if (consumed < 0 || consumed != parsed.positional_argc) {
       const char *detail =
           error_message ? error_message : "invalid positional argument";
-      asciichat_error_t positional_error = SET_ERRNO(ERROR_USAGE, "%s", detail);
-      free(error_message);
-      flags_destroy_preserving_storage(flags_context);
-      flags_schema_builder_destroy(flags_builder);
-      return positional_error;
+      return SET_ERRNO(ERROR_USAGE, "%s", detail);
     }
-    free(error_message);
     parsed.positional_argc = 0;
   }
   asciichat_error_t result;
@@ -1796,8 +1779,6 @@ static asciichat_error_t parse_mode_options(options_t *opts,
   if (result == ASCIICHAT_OK)
     options_resolve_flip_x(opts,
                            flags_was_explicitly_set(flags_context, "flip-x"));
-  flags_destroy_preserving_storage(flags_context);
-  flags_schema_builder_destroy(flags_builder);
   if (result != ASCIICHAT_OK)
     return result;
   if (remaining_argc)

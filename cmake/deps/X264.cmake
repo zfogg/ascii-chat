@@ -8,7 +8,7 @@
 #   - Linux/macOS (non-musl): Uses pkg-config for system packages
 #   - Windows: Uses vcpkg
 #
-# Output: `x264::x264` and `asciichat-x264`; `X264_PREFIX` is retained as
+# Output: `x264::x264` and `x264`; `X264_PREFIX` is retained as
 # install metadata for FFmpeg's autotools configure step.
 # =============================================================================
 
@@ -22,7 +22,7 @@ set(X264_HASH "44ce79258656d7dbe06165321cb989cc242a66effa308e25d2f0a197b50f8398"
 # =============================================================================
 if(WIN32)
   message(STATUS "⚠ x264 supplied by vcpkg FFmpeg")
-  add_library(asciichat-x264 INTERFACE)
+  add_library(x264 INTERFACE)
   return()
 endif()
 
@@ -30,7 +30,7 @@ endif()
 # require a host x264 pkg-config module when generating the browser targets.
 if(EMSCRIPTEN OR PLATFORM_IOS)
   message(STATUS "⚠ x264 not needed for this platform's FFmpeg configuration")
-  add_library(asciichat-x264 INTERFACE)
+  add_library(x264 INTERFACE)
   return()
 endif()
 
@@ -156,7 +156,7 @@ if(USE_MUSL)
       WORLD_EXECUTE)
 
     externalproject_add(
-      asciichat-x264-musl
+      x264-musl
       SOURCE_DIR "${X264_SOURCE_DIR}"
       PREFIX "${X264_BUILD_DIR}/external"
       BINARY_DIR "${X264_BUILD_DIR}/work"
@@ -205,13 +205,13 @@ if(USE_MUSL)
         IMPORTED_LOCATION "${X264_PREFIX}/lib/libx264.a"
         INTERFACE_INCLUDE_DIRECTORIES "${X264_PREFIX}/include")
   endif()
-  if(TARGET asciichat-x264-musl)
-    add_dependencies(x264::x264 asciichat-x264-musl)
+  if(TARGET x264-musl)
+    add_dependencies(x264::x264 x264-musl)
   endif()
 
-  if(NOT TARGET asciichat-x264)
-    add_library(asciichat-x264 INTERFACE)
-    target_link_libraries(asciichat-x264 INTERFACE x264::x264)
+  if(NOT TARGET x264)
+    add_library(x264 INTERFACE)
+    target_link_libraries(x264 INTERFACE x264::x264)
   endif()
   message(
     STATUS
@@ -258,7 +258,7 @@ if(NOT TARGET x264::x264)
         INTERFACE_ASCIICHAT_SDK_ARCHIVES "${_asciichat_x264_static_library}")
   endif()
 endif()
-if(NOT TARGET asciichat-x264)
-  add_library(asciichat-x264 INTERFACE)
-  target_link_libraries(asciichat-x264 INTERFACE x264::x264)
+if(NOT TARGET x264)
+  add_library(x264 INTERFACE)
+  target_link_libraries(x264 INTERFACE x264::x264)
 endif()

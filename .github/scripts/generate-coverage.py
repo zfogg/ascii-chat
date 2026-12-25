@@ -80,8 +80,9 @@ def generate(root, build, output):
             "separate",
             # Inner pixel/glyph rendering loops can legitimately exceed gcovr's
             # default 2^32 suspicious-hit threshold during integration suites.
-            "--gcov-ignore-parse-errors",
-            "suspicious_hits.warn_once_per_file",
+            # Disable the threshold so legitimate high hit counts are preserved.
+            "--gcov-suspicious-hits-threshold",
+            "0",
             # CTest/JUnit reports whether test sources executed. Native coverage
             # measures the product implementation exercised by those tests.
             "--filter",

@@ -9,7 +9,7 @@
 #   - Windows: Uses vcpkg
 #
 # Output:
-#   - asciichat-bzip2 / asciichat::bzip2 - canonical consumer targets
+#   - bzip2 / asciichat::bzip2 - canonical consumer targets
 # =============================================================================
 
 # Source builds use a standalone child graph so object files stay in build/.
@@ -37,13 +37,11 @@ if(PLATFORM_IOS OR USE_MUSL)
       "${bzip2_SOURCE_DIR}"
       BZIP2_SOURCE_DIR
       bzip2
-      asciichat-bzip2-cached
+      bzip2
       bz2
       _bzip2_child_binary)
-    target_include_directories(
-      asciichat-bzip2-cached
-      INTERFACE "${bzip2_SOURCE_DIR}")
-    get_target_property(_bzip2_archive asciichat-bzip2-cached IMPORTED_LOCATION)
+    target_include_directories(bzip2 INTERFACE "${bzip2_SOURCE_DIR}")
+    get_target_property(_bzip2_archive bzip2 IMPORTED_LOCATION)
     set(BZIP2_LIBRARY "${_bzip2_archive}" PARENT_SCOPE)
     set(BZIP2_LIBRARIES "${_bzip2_archive}" PARENT_SCOPE)
     set(BZIP2_INCLUDE_DIR "${bzip2_SOURCE_DIR}" PARENT_SCOPE)
@@ -52,14 +50,10 @@ if(PLATFORM_IOS OR USE_MUSL)
   endfunction()
   asciichat_build_bzip2()
   if(NOT TARGET BZip2::BZip2)
-    add_library(BZip2::BZip2 ALIAS asciichat-bzip2-cached)
-  endif()
-  if(NOT TARGET asciichat-bzip2)
-    add_library(asciichat-bzip2 INTERFACE)
-    target_link_libraries(asciichat-bzip2 INTERFACE BZip2::BZip2)
+    add_library(BZip2::BZip2 ALIAS bzip2)
   endif()
   if(NOT TARGET asciichat::bzip2)
-    add_library(asciichat::bzip2 ALIAS asciichat-bzip2)
+    add_library(asciichat::bzip2 ALIAS bzip2)
   endif()
   return()
 endif()
@@ -140,12 +134,12 @@ endif()
 
 # Some distro BZip2 config files report success without publishing the
 # conventional target.  Normalize both discovery paths to one target.
-if(NOT TARGET asciichat-bzip2)
-  add_library(asciichat-bzip2 INTERFACE)
-  target_link_libraries(asciichat-bzip2 INTERFACE BZip2::BZip2)
+if(NOT TARGET bzip2)
+  add_library(bzip2 INTERFACE)
+  target_link_libraries(bzip2 INTERFACE BZip2::BZip2)
 endif()
 if(NOT TARGET asciichat::bzip2)
-  add_library(asciichat::bzip2 ALIAS asciichat-bzip2)
+  add_library(asciichat::bzip2 ALIAS bzip2)
 endif()
 
 message(STATUS "${BoldGreen}✓${ColorReset} bzip2 found")

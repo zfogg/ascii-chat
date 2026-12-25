@@ -52,30 +52,22 @@ if(
       "${_vterm_source}"
       LIBVTERM_SOURCE_DIR
       vterm
-      asciichat-vterm
+      vterm
       vterm
       _vterm_child_binary)
-    target_include_directories(
-      asciichat-vterm
-      INTERFACE "${_vterm_source}/include")
+    target_include_directories(vterm INTERFACE "${_vterm_source}/include")
     if(WIN32 AND NOT EMSCRIPTEN AND ASCIICHAT_CACHED_LIBRARY_SHARED)
-      install(
-        FILES "$<TARGET_FILE:asciichat-vterm>"
-        DESTINATION bin
-        COMPONENT Runtime)
+      install(FILES "$<TARGET_FILE:vterm>" DESTINATION bin COMPONENT Runtime)
     elseif(NOT EMSCRIPTEN)
       if(ASCIICHAT_CACHED_LIBRARY_SHARED)
+        install(FILES "$<TARGET_FILE:vterm>" DESTINATION lib COMPONENT Runtime)
         install(
-          FILES "$<TARGET_FILE:asciichat-vterm>"
-          DESTINATION lib
-          COMPONENT Runtime)
-        install(
-          FILES "$<TARGET_FILE:asciichat-vterm>"
+          FILES "$<TARGET_FILE:vterm>"
           DESTINATION lib
           COMPONENT Development)
       else()
         install(
-          FILES "$<TARGET_FILE:asciichat-vterm>"
+          FILES "$<TARGET_FILE:vterm>"
           DESTINATION lib
           COMPONENT Development)
       endif()
@@ -86,6 +78,6 @@ if(
 else()
   find_package(PkgConfig REQUIRED)
   pkg_check_modules(_asciichat_vterm REQUIRED IMPORTED_TARGET vterm)
-  add_library(asciichat-vterm INTERFACE)
-  target_link_libraries(asciichat-vterm INTERFACE PkgConfig::_asciichat_vterm)
+  add_library(vterm INTERFACE)
+  target_link_libraries(vterm INTERFACE PkgConfig::_asciichat_vterm)
 endif()

@@ -105,14 +105,14 @@ function(configure_musl_post_project)
         "The musl compiler toolchain was not loaded. Configure a fresh build tree with cmake --fresh."
     )
   endif()
-  target_compile_definitions(asciichat-project-options INTERFACE USE_MUSL)
-  target_compile_options(asciichat-project-options INTERFACE -U_FORTIFY_SOURCE)
+  target_compile_definitions(project-options INTERFACE USE_MUSL)
+  target_compile_options(project-options INTERFACE -U_FORTIFY_SOURCE)
 
   # Compiler target, CRT startup files and search boundaries belong to the
   # toolchain.
   # Retention and hardening are policy for our own binaries and libraries.
   target_link_options(
-    asciichat-project-options
+    project-options
     INTERFACE
       "LINKER:--undefined=ascii_chat_custom_section"
       "LINKER:--undefined=ascii_chat_comment_string"
@@ -547,7 +547,7 @@ function(configure_musl_post_project)
   # Disable fortify source for our code (musl doesn't support it)
   # Note: We now use Alpine's musl-native libc++ which doesn't have fortify
   # calls
-  target_compile_options(asciichat-project-options INTERFACE -U_FORTIFY_SOURCE)
+  target_compile_options(project-options INTERFACE -U_FORTIFY_SOURCE)
 
   # Disable precompiled headers
   set(CMAKE_DISABLE_PRECOMPILE_HEADERS ON

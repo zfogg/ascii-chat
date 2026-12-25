@@ -483,7 +483,7 @@ static bool show_first_use_instructions(void) {
   }
   const char *override = platform_getenv("ASCII_CHAT_FIRST_USE_DIR");
   char *dir = override && *override ? platform_strdup(override)
-                                    : platform_get_data_dir();
+                                    : platform_get_data_dir("ascii-chat");
   if (!dir) {
     errno_scope_end(scope, ASCIICHAT_ERRNO_DISMISSED);
     return false;

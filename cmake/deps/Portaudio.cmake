@@ -39,8 +39,8 @@ if(PLATFORM_IOS OR EMSCRIPTEN)
   # PortAudio is not suitable for iOS
   # iOS uses AVAudioEngine and the browser uses Web Audio for audio I/O.
   # Create a stub target for compatibility
-  if(NOT TARGET asciichat-portaudio)
-    add_library(asciichat-portaudio INTERFACE)
+  if(NOT TARGET portaudio)
+    add_library(portaudio INTERFACE)
   endif()
 
   message(
@@ -132,7 +132,7 @@ if(USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
       find_package(Threads REQUIRED)
       target_link_libraries(
         ${_target}
-        INTERFACE asciichat-alsa Threads::Threads ${CMAKE_DL_LIBS} m)
+        INTERFACE alsa Threads::Threads ${CMAKE_DL_LIBS} m)
     else()
       include("${_portaudio_child_binary}/portaudio-link-libraries.cmake")
       if(ASCIICHAT_PORTAUDIO_LINK_LIBRARIES)
@@ -147,11 +147,11 @@ if(USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
     else()
       set(_target portaudio_static)
     endif()
-    if(TARGET asciichat-alsa-musl)
-      if(TARGET asciichat-portaudio-build)
-        add_dependencies(asciichat-portaudio-build asciichat-alsa-musl)
+    if(TARGET alsa-musl)
+      if(TARGET portaudio-build)
+        add_dependencies(portaudio-build alsa-musl)
       else()
-        add_dependencies(${_target} asciichat-alsa-musl)
+        add_dependencies(${_target} alsa-musl)
       endif()
     endif()
   endfunction()
@@ -161,13 +161,11 @@ if(USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
   else()
     set(_asciichat_portaudio_target portaudio_static)
   endif()
-  if(NOT TARGET asciichat-portaudio)
-    add_library(asciichat-portaudio INTERFACE)
-    target_link_libraries(
-      asciichat-portaudio
-      INTERFACE "${_asciichat_portaudio_target}")
+  if(NOT TARGET portaudio)
+    add_library(portaudio INTERFACE)
+    target_link_libraries(portaudio INTERFACE "${_asciichat_portaudio_target}")
     target_include_directories(
-      asciichat-portaudio
+      portaudio
       INTERFACE "${_asciichat_portaudio_source}/include")
   endif()
   return()
@@ -292,16 +290,14 @@ endif()
 
 # Stable target consumed by application code. Keep provider-specific variables
 # local to this module; callers link the interface target.
-if(NOT TARGET asciichat-portaudio)
-  add_library(asciichat-portaudio INTERFACE)
+if(NOT TARGET portaudio)
+  add_library(portaudio INTERFACE)
   if(_asciichat_portaudio_link)
-    target_link_libraries(
-      asciichat-portaudio
-      INTERFACE ${_asciichat_portaudio_link})
+    target_link_libraries(portaudio INTERFACE ${_asciichat_portaudio_link})
   endif()
   if(_asciichat_portaudio_include)
     target_include_directories(
-      asciichat-portaudio
+      portaudio
       INTERFACE ${_asciichat_portaudio_include})
   endif()
 endif()

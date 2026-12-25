@@ -38,7 +38,7 @@ elseif(UNIX)
 endif()
 
 # Media source files (only when FFmpeg is available)
-if(TARGET asciichat-ffmpeg)
+if(TARGET ffmpeg)
   list(
     APPEND
     VIDEO_SRCS

@@ -31,7 +31,7 @@ project(opus_paths NONE)
 include("{root.as_posix()}/cmake/utils/FindDependency.cmake")
 # A restored configure cache can contain pkg-config hints from an old prefix.
 macro(find_dependency_library)
-    add_library(asciichat-opus INTERFACE)
+    add_library(opus INTERFACE)
     set(OPUS_FOUND TRUE)
     set(OPUS_INCLUDE_DIRS "${{CMAKE_CURRENT_SOURCE_DIR}}/removed prefix/include")
 endmacro()

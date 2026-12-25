@@ -60,7 +60,8 @@ options_config_build_flags_schema(option_mode_bitmask_t mode_mask) {
   flags_schema_builder_t *builder = flags_schema_builder_create();
   if (!builder)
     return NULL;
-  if (registry_add_all_to_flags_builder(builder, mode_mask) != ASCIICHAT_OK) {
+  if (registry_add_all_to_flags_config_builder(builder, mode_mask) !=
+      ASCIICHAT_OK) {
     flags_schema_builder_destroy(builder);
     return NULL;
   }

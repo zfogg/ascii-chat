@@ -66,7 +66,7 @@ if(PLATFORM_IOS)
       STATUS "  libsodium library not found in cache, will build from source")
 
     externalproject_add(
-      asciichat-libsodium-ios
+      libsodium-ios
       URL
         https://github.com/jedisct1/libsodium/releases/download/1.0.20-RELEASE/libsodium-1.0.20.tar.gz
       URL_HASH
@@ -101,20 +101,20 @@ if(PLATFORM_IOS)
       STATUS
         "  ${BoldBlue}libsodium${ColorReset} library found in cache: ${BoldMagenta}${LIBSODIUM_PREFIX}/lib/libsodium.a${ColorReset}"
     )
-    add_custom_target(asciichat-libsodium-ios)
+    add_custom_target(libsodium-ios)
   endif()
 
   set(_asciichat_libsodium_link "${LIBSODIUM_PREFIX}/lib/libsodium.a")
   set(_asciichat_libsodium_include "${LIBSODIUM_PREFIX}/include")
-  set(LIBSODIUM_BUILD_TARGET asciichat-libsodium-ios)
+  set(LIBSODIUM_BUILD_TARGET libsodium-ios)
   file(MAKE_DIRECTORY "${_asciichat_libsodium_include}")
-  add_library(asciichat-libsodium STATIC IMPORTED GLOBAL)
+  add_library(libsodium STATIC IMPORTED GLOBAL)
   set_target_properties(
-    asciichat-libsodium
+    libsodium
     PROPERTIES
       IMPORTED_LOCATION "${_asciichat_libsodium_link}"
       INTERFACE_INCLUDE_DIRECTORIES "${_asciichat_libsodium_include}")
-  add_dependencies(asciichat-libsodium asciichat-libsodium-ios)
+  add_dependencies(libsodium libsodium-ios)
   set(_asciichat_libsodium_found TRUE)
   return()
 endif()
@@ -123,14 +123,14 @@ endif()
 if(DEFINED EMSCRIPTEN)
   set(LIBSODIUM_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/libsodium/install")
   file(MAKE_DIRECTORY "${LIBSODIUM_PREFIX}/include")
-  add_library(asciichat-libsodium STATIC IMPORTED GLOBAL)
+  add_library(libsodium STATIC IMPORTED GLOBAL)
   set_target_properties(
-    asciichat-libsodium
+    libsodium
     PROPERTIES
       IMPORTED_LOCATION "${LIBSODIUM_PREFIX}/lib/libsodium.a"
       INTERFACE_INCLUDE_DIRECTORIES "${LIBSODIUM_PREFIX}/include")
   set(_asciichat_libsodium_found TRUE)
-  set(_asciichat_libsodium_link asciichat-libsodium)
+  set(_asciichat_libsodium_link libsodium)
   set(_asciichat_libsodium_include "${LIBSODIUM_PREFIX}/include")
 
   if(
@@ -210,7 +210,7 @@ if(DEFINED EMSCRIPTEN)
     SOURCE_DIR
     "${_libsodium_source_dir}"
     SOURCE_SUBDIR
-    asciichat-autotools
+    autotools
     UPDATE_DISCONNECTED
     ON)
   dependency_cache_makeavailable(libsodium)
@@ -231,7 +231,7 @@ if(DEFINED EMSCRIPTEN)
   set(LIBSODIUM_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/libsodium/build")
 
   externalproject_add(
-    asciichat-libsodium-wasm
+    libsodium-wasm
     SOURCE_DIR ${libsodium_SOURCE_DIR}
     BINARY_DIR ${LIBSODIUM_BUILD_DIR}
     PREFIX ${LIBSODIUM_BUILD_DIR}
@@ -258,9 +258,9 @@ if(DEFINED EMSCRIPTEN)
     LOG_INSTALL TRUE
     LOG_OUTPUT_ON_FAILURE TRUE)
 
-  add_dependencies(asciichat-libsodium asciichat-libsodium-wasm)
+  add_dependencies(libsodium libsodium-wasm)
 
-  set(LIBSODIUM_BUILD_TARGET asciichat-libsodium-wasm)
+  set(LIBSODIUM_BUILD_TARGET libsodium-wasm)
 
   message(
     STATUS
@@ -281,7 +281,7 @@ if(USE_MUSL)
   # (ExternalProject cache check happens regardless, but this forces rebuild of
   # external project)
   externalproject_add(
-    asciichat-libsodium-musl
+    libsodium-musl
     URL
       https://github.com/jedisct1/libsodium/releases/download/1.0.20-RELEASE/libsodium-1.0.20.tar.gz
     URL_HASH
@@ -328,16 +328,16 @@ if(USE_MUSL)
 
   set(_asciichat_libsodium_link "${LIBSODIUM_PREFIX}/lib/libsodium.a")
   set(_asciichat_libsodium_include "${LIBSODIUM_PREFIX}/include")
-  set(LIBSODIUM_BUILD_TARGET asciichat-libsodium-musl)
+  set(LIBSODIUM_BUILD_TARGET libsodium-musl)
   file(MAKE_DIRECTORY "${LIBSODIUM_PREFIX}/include")
-  add_library(asciichat-libsodium STATIC IMPORTED GLOBAL)
+  add_library(libsodium STATIC IMPORTED GLOBAL)
   set_target_properties(
-    asciichat-libsodium
+    libsodium
     PROPERTIES
       IMPORTED_LOCATION "${LIBSODIUM_PREFIX}/lib/libsodium.a"
       INTERFACE_INCLUDE_DIRECTORIES "${LIBSODIUM_PREFIX}/include")
-  add_dependencies(asciichat-libsodium asciichat-libsodium-musl)
-  set(_asciichat_libsodium_link asciichat-libsodium)
+  add_dependencies(libsodium libsodium-musl)
+  set(_asciichat_libsodium_link libsodium)
   set(_asciichat_libsodium_found TRUE)
   return()
 endif()
@@ -360,7 +360,7 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release"
       STATUS "  libsodium library not found in cache, will build from source")
 
     externalproject_add(
-      asciichat-libsodium-linux
+      libsodium-linux
       URL
         https://github.com/jedisct1/libsodium/releases/download/1.0.20-RELEASE/libsodium-1.0.20.tar.gz
       URL_HASH
@@ -386,22 +386,22 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release"
       STATUS
         "  ${BoldBlue}libsodium${ColorReset} library found in cache: ${BoldMagenta}${LIBSODIUM_PREFIX}/lib/libsodium.a${ColorReset}"
     )
-    add_custom_target(asciichat-libsodium-linux)
+    add_custom_target(libsodium-linux)
   endif()
 
   set(_asciichat_libsodium_found TRUE)
   set(_asciichat_libsodium_link "${LIBSODIUM_PREFIX}/lib/libsodium.a")
   set(_asciichat_libsodium_include "${LIBSODIUM_PREFIX}/include")
-  set(LIBSODIUM_BUILD_TARGET asciichat-libsodium-linux)
+  set(LIBSODIUM_BUILD_TARGET libsodium-linux)
   file(MAKE_DIRECTORY "${LIBSODIUM_PREFIX}/include")
-  add_library(asciichat-libsodium STATIC IMPORTED GLOBAL)
+  add_library(libsodium STATIC IMPORTED GLOBAL)
   set_target_properties(
-    asciichat-libsodium
+    libsodium
     PROPERTIES
       IMPORTED_LOCATION "${LIBSODIUM_PREFIX}/lib/libsodium.a"
       INTERFACE_INCLUDE_DIRECTORIES "${LIBSODIUM_PREFIX}/include")
-  add_dependencies(asciichat-libsodium asciichat-libsodium-linux)
-  set(_asciichat_libsodium_link asciichat-libsodium)
+  add_dependencies(libsodium libsodium-linux)
+  set(_asciichat_libsodium_link libsodium)
   return()
 endif()
 

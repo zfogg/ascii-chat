@@ -1,5 +1,5 @@
 if(EMSCRIPTEN)
-  add_library(asciichat-webrtc-aec3 INTERFACE)
+  add_library(webrtc-aec3 INTERFACE)
   return()
 endif()
 
@@ -227,7 +227,7 @@ function(asciichat_build_aec3)
     set_target_properties(${_target} PROPERTIES IMPORTED_LOCATION "${_archive}")
   endforeach()
   add_custom_target(
-    asciichat-webrtc-aec3-build
+    webrtc-aec3-build
     COMMAND
       "${CMAKE_COMMAND}"
       "-DCACHED_DEPENDENCY_SOURCE=${_aec3_project}"
@@ -244,7 +244,7 @@ function(asciichat_build_aec3)
     COMMENT "Checking cached WebRTC audio processing build"
     VERBATIM)
   foreach(_target IN ITEMS AudioProcess aec3 api base)
-    add_dependencies(${_target} asciichat-webrtc-aec3-build)
+    add_dependencies(${_target} webrtc-aec3-build)
   endforeach()
   target_include_directories(
     AudioProcess
@@ -270,22 +270,21 @@ function(asciichat_build_aec3)
 
 endfunction()
 asciichat_build_aec3()
-if(NOT TARGET asciichat-webrtc-aec3)
-  add_library(asciichat-webrtc-aec3 INTERFACE)
+if(NOT TARGET webrtc-aec3)
+  add_library(webrtc-aec3 INTERFACE)
   if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     # These archives reference one another. Rescan the group until all
     # symbols resolve, including when the consumer is a shared library.
     target_link_libraries(
-      asciichat-webrtc-aec3
-      INTERFACE
-        "$<LINK_GROUP:RESCAN,AudioProcess,aec3,api,base>" asciichat-abseil)
+      webrtc-aec3
+      INTERFACE "$<LINK_GROUP:RESCAN,AudioProcess,aec3,api,base>" abseil)
   else()
     target_link_libraries(
-      asciichat-webrtc-aec3
-      INTERFACE AudioProcess aec3 api base asciichat-abseil)
+      webrtc-aec3
+      INTERFACE AudioProcess aec3 api base abseil)
   endif()
   target_include_directories(
-    asciichat-webrtc-aec3
+    webrtc-aec3
     INTERFACE
       "${WEBRTC_AEC3_SOURCE_DIR}" "${WEBRTC_AEC3_SOURCE_DIR}/base"
       "${WEBRTC_AEC3_SOURCE_DIR}/base/abseil" "${WEBRTC_AEC3_SOURCE_DIR}/api"

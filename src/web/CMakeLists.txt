@@ -152,7 +152,7 @@ asciichat_cached_source_copy(
   libplatform)
 asciichat_cached_source_copy(_yyjson_cached_source
                              "${DEPS_ROOT}/ascii-chat-deps/yyjson" yyjson)
-get_target_property(_utf8proc_cached_source asciichat-utf8proc
+get_target_property(_utf8proc_cached_source utf8proc
                     INTERFACE_INCLUDE_DIRECTORIES)
 include_directories(
   ${CMAKE_BINARY_DIR}/generated
@@ -246,12 +246,12 @@ set(LIBFLAGS_LIBPLATFORM_SOURCE_DIR "${LIBPLATFORM_CACHED_SOURCE_DIR}")
 set(LIBFLAGS_TOMLC17_SOURCE_DIR "${TOMLC17_SOURCE_DIR}")
 asciichat_cached_source_copy(LIBFLAGS_CYAML_SOURCE_DIR
                              "${DEPS_ROOT}/ascii-chat-deps/cyaml" cyaml)
-set(LIBFLAGS_PCRE2_TARGET asciichat-pcre2)
-get_target_property(LIBFLAGS_PCRE2_INCLUDE_DIRS asciichat-pcre2
+set(LIBFLAGS_PCRE2_TARGET pcre2)
+get_target_property(LIBFLAGS_PCRE2_INCLUDE_DIRS pcre2
                     INTERFACE_INCLUDE_DIRECTORIES)
-set(LIBFLAGS_UTF8PROC_TARGET asciichat-utf8proc)
+set(LIBFLAGS_UTF8PROC_TARGET utf8proc)
 set(LIBFLAGS_YYJSON_INCLUDE_DIRS "${_yyjson_cached_source}/src")
-set(LIBFLAGS_YYJSON_TARGET asciichat-yyjson)
+set(LIBFLAGS_YYJSON_TARGET yyjson)
 include("${_cmake_dir}/utils/CachedChildLibrary.cmake")
 asciichat_cached_child_library(
   yyjson
@@ -259,12 +259,10 @@ asciichat_cached_child_library(
   "${_yyjson_cached_source}"
   YYJSON_SOURCE_DIR
   yyjson
-  asciichat-yyjson
+  yyjson
   yyjson
   _yyjson_child_binary)
-target_include_directories(
-  asciichat-yyjson
-  INTERFACE "${LIBFLAGS_YYJSON_INCLUDE_DIRS}")
+target_include_directories(yyjson INTERFACE "${LIBFLAGS_YYJSON_INCLUDE_DIRS}")
 asciichat_cached_child_library(
   tomlc17
   "${_cmake_dir}/deps/tomlc17"
@@ -291,7 +289,7 @@ asciichat_cached_child_library(
 target_include_directories(
   cyaml_static
   INTERFACE "${LIBFLAGS_CYAML_SOURCE_DIR}/src")
-get_target_property(LIBPLATFORM_UTF8PROC_SOURCE_DIR asciichat-utf8proc
+get_target_property(LIBPLATFORM_UTF8PROC_SOURCE_DIR utf8proc
                     INTERFACE_INCLUDE_DIRECTORIES)
 asciichat_cached_child_library(
   libflags
@@ -302,7 +300,7 @@ asciichat_cached_child_library(
   libflags
   flags
   _libflags_child_binary)
-add_dependencies(asciichat-libflags-build asciichat-pcre2-build)
+add_dependencies(libflags-build pcre2-build)
 add_library(libflags::libflags ALIAS libflags)
 target_include_directories(
   libflags
@@ -316,8 +314,8 @@ target_compile_definitions(
 target_link_libraries(
   libflags
   INTERFACE
-    libplatform::libplatform libflags-tomlc17 cyaml_static asciichat-utf8proc
-    asciichat-pcre2 asciichat-yyjson)
+    libplatform::libplatform libflags-tomlc17 cyaml_static utf8proc pcre2 yyjson
+)
 
 # Generated font data (created by cmake/targets/Fonts.cmake at configure time)
 # Fonts are generated in the parent build directory before WASM configure runs
@@ -587,14 +585,12 @@ endif()
 # These are set by Libsodium.cmake, PCRE2.cmake, Libvterm.cmake, etc.
 
 add_dependencies(wasm-common generate_version)
-target_link_libraries(wasm-common PUBLIC asciichat-icu)
+target_link_libraries(wasm-common PUBLIC icu)
 target_link_libraries(wasm-common PUBLIC ${ASCIICHAT_LIBPLATFORM_TARGET})
 
 target_link_libraries(
   wasm-common
-  PRIVATE
-    asciichat-utf8proc asciichat-libsodium asciichat-pcre2 asciichat-vterm
-    libflags::libflags)
+  PRIVATE utf8proc libsodium pcre2 vterm libflags::libflags)
 
 # Live H.264 and HEVC use browser WebCodecs outside the Emscripten modules.
 
@@ -640,12 +636,12 @@ target_link_libraries(
   mirror-web
   PRIVATE
     wasm-common
-    asciichat-icu
-    asciichat-utf8proc
-    asciichat-libsodium
-    asciichat-pcre2
-    asciichat-fftw-float
-    asciichat-vterm)
+    icu
+    utf8proc
+    libsodium
+    pcre2
+    fftw-float
+    vterm)
 
 # Apply sanitizers
 apply_sanitizers_to_target(mirror-web)
@@ -714,15 +710,15 @@ target_link_libraries(
   client-web
   PRIVATE
     wasm-common
-    asciichat-icu
-    asciichat-utf8proc
-    asciichat-fftw-float
-    asciichat-libsodium
-    asciichat-pcre2
-    asciichat-opus
-    asciichat-rnnoise
-    asciichat-zstd
-    asciichat-vterm)
+    icu
+    utf8proc
+    fftw-float
+    libsodium
+    pcre2
+    opus
+    rnnoise
+    zstd
+    vterm)
 
 # Apply sanitizers
 apply_sanitizers_to_target(client-web)
@@ -830,15 +826,15 @@ target_link_libraries(
   crypto-web
   PRIVATE
     wasm-common
-    asciichat-icu
-    asciichat-utf8proc
-    asciichat-fftw-float
-    asciichat-libsodium
-    asciichat-pcre2
-    asciichat-opus
-    asciichat-rnnoise
-    asciichat-zstd
-    asciichat-vterm
+    icu
+    utf8proc
+    fftw-float
+    libsodium
+    pcre2
+    opus
+    rnnoise
+    zstd
+    vterm
     ${ASCIICHAT_LIBPLATFORM_TARGET})
 target_link_options(
   crypto-web
@@ -935,12 +931,12 @@ target_link_libraries(
   renderer-web
   PRIVATE
     wasm-common
-    asciichat-icu
-    asciichat-utf8proc
-    asciichat-libsodium
-    asciichat-pcre2
-    asciichat-fftw-float
-    asciichat-vterm)
+    icu
+    utf8proc
+    libsodium
+    pcre2
+    fftw-float
+    vterm)
 add_custom_command(
   TARGET renderer-web
   POST_BUILD
@@ -1078,9 +1074,8 @@ if(EMSCRIPTEN AND CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
   # must exist before any scan or transformation can run on a clean build.
   get_property(_wasm_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
   foreach(_wasm_target IN LISTS _wasm_targets)
-    if(TARGET asciichat-libsodium-wasm
-       AND _wasm_target MATCHES "^(defer-|recast-)")
-      add_dependencies(${_wasm_target} asciichat-libsodium-wasm)
+    if(TARGET libsodium-wasm AND _wasm_target MATCHES "^(defer-|recast-)")
+      add_dependencies(${_wasm_target} libsodium-wasm)
     endif()
   endforeach()
 endif()

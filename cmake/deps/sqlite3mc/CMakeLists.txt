@@ -6,20 +6,18 @@ if(ASCIICHAT_CACHED_LIBRARY_SHARED)
 else()
   set(_sqlite_library_type STATIC)
 endif()
-add_library(asciichat-sqlite3mc ${_sqlite_library_type}
-            "${SQLITE_PATCHED_SOURCE}" "${SQLITE_CODEC_SOURCE}")
+add_library(sqlite3mc ${_sqlite_library_type} "${SQLITE_PATCHED_SOURCE}"
+            "${SQLITE_CODEC_SOURCE}")
 target_include_directories(
-  asciichat-sqlite3mc
+  sqlite3mc
   PRIVATE "${SQLITE_SOURCE_DIR}" ${SQLITE_SODIUM_INCLUDE_DIRS})
-target_link_libraries(asciichat-sqlite3mc PRIVATE ${SQLITE_SODIUM_LIBRARIES})
+target_link_libraries(sqlite3mc PRIVATE ${SQLITE_SODIUM_LIBRARIES})
 if(UNIX)
   find_package(Threads REQUIRED)
-  target_link_libraries(
-    asciichat-sqlite3mc
-    PRIVATE Threads::Threads m ${CMAKE_DL_LIBS})
+  target_link_libraries(sqlite3mc PRIVATE Threads::Threads m ${CMAKE_DL_LIBS})
 endif()
 target_compile_definitions(
-  asciichat-sqlite3mc
+  sqlite3mc
   PRIVATE
     ASCIICHAT_SQLITE3MC_CODEC
     SQLITE_THREADSAFE=1
@@ -49,16 +47,16 @@ foreach(_symbol IN LISTS _sodium_symbols)
     PROPERTY COMPILE_DEFINITIONS "${_symbol}=asciichat_sqlite3mc_${_symbol}")
 endforeach()
 if(WIN32)
-  target_compile_definitions(
-    asciichat-sqlite3mc
-    PRIVATE _CRT_SECURE_NO_WARNINGS)
+  target_compile_definitions(sqlite3mc PRIVATE _CRT_SECURE_NO_WARNINGS)
 endif()
 if(SQLITE_CACHE_MUSL)
-  target_compile_definitions(asciichat-sqlite3mc PRIVATE fcntl64=fcntl)
+  target_compile_definitions(sqlite3mc PRIVATE fcntl64=fcntl)
 endif()
 set_target_properties(
-  asciichat-sqlite3mc
+  sqlite3mc
   PROPERTIES
+    OUTPUT_NAME
+    asciichat-sqlite3mc
     C_STANDARD
     11
     C_EXTENSIONS
@@ -79,7 +77,7 @@ set_target_properties(
     "${CMAKE_BINARY_DIR}/lib")
 foreach(_config DEBUG DEV RELEASE RELWITHDEBINFO MINSIZEREL)
   set_target_properties(
-    asciichat-sqlite3mc
+    sqlite3mc
     PROPERTIES
       "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
       "RUNTIME_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/bin"

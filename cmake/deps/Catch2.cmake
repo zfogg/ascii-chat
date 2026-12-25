@@ -60,13 +60,13 @@ if(BUILD_TESTS OR ASCIICHAT_TEST_FFMPEG_HTTPS)
       "${catch2_SOURCE_DIR}"
       CATCH2_SOURCE_DIR
       catch2-cache
-      asciichat-catch2-artifact
+      catch2-artifact
       catch2
       _catch2_child_binary)
     unset(ASCIICHAT_CACHED_CHILD_CONFIGURE_EARLY)
     include("${_catch2_child_binary}/catch2-targets.cmake")
     foreach(_catch2_target Catch2::Catch2 Catch2::Catch2WithMain)
-      add_dependencies(${_catch2_target} asciichat-catch2-build)
+      add_dependencies(${_catch2_target} catch2-build)
     endforeach()
     set(ASCIICHAT_CATCH2_TARGETS Catch2::Catch2 Catch2::Catch2WithMain)
     if(WIN32 AND BUILD_SHARED_LIBS)
@@ -83,7 +83,7 @@ if(BUILD_TESTS OR ASCIICHAT_TEST_FFMPEG_HTTPS)
           continue()
         endif()
         add_custom_command(
-          TARGET asciichat-catch2-build
+          TARGET catch2-build
           POST_BUILD
           COMMAND "${CMAKE_COMMAND}" -E make_directory "${_catch2_runtime_dir}"
           COMMAND

@@ -24,7 +24,9 @@
 static void get_temp_db_path(char *buf, size_t buflen) {
   char dir[PLATFORM_MAX_PATH_LENGTH] = "/tmp";
   platform_get_temp_dir(dir, sizeof(dir));
-  snprintf(buf, buflen, "%s/acds_test_%d.db", dir, getpid());
+  int written = snprintf(buf, buflen, "%s/acds_test_%d.db", dir, getpid());
+  REQUIRE(written >= 0);
+  REQUIRE((size_t)written + sizeof("-wal") - 1 < buflen);
 }
 
 // Helper to clean up test database

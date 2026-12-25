@@ -2,7 +2,7 @@ include_guard(GLOBAL)
 get_filename_component(
   _ascii_chat_repo_root "${CMAKE_CURRENT_LIST_DIR}/../.."
   ABSOLUTE)
-if(NOT TARGET asciichat-utf8proc)
+if(NOT TARGET utf8proc)
   include("${_ascii_chat_repo_root}/cmake/utils/CachedSource.cmake")
   asciichat_cached_source_copy(
     _utf8proc_source "${_ascii_chat_repo_root}/deps/ascii-chat-deps/utf8proc"
@@ -79,7 +79,7 @@ if(NOT TARGET asciichat-utf8proc)
     file(WRITE "${_utf8proc_init}" "${_utf8proc_init_text}")
   endif()
   add_custom_target(
-    asciichat-utf8proc-build
+    utf8proc-build
     COMMAND
       "${CMAKE_COMMAND}"
       "-DCACHED_DEPENDENCY_SOURCE=${_utf8proc_project}"
@@ -95,11 +95,11 @@ if(NOT TARGET asciichat-utf8proc)
     BYPRODUCTS "${_utf8proc_archive}"
     COMMENT "Checking cached utf8proc build"
     VERBATIM)
-  add_library(asciichat-utf8proc STATIC IMPORTED GLOBAL)
+  add_library(utf8proc STATIC IMPORTED GLOBAL)
   set_target_properties(
-    asciichat-utf8proc
+    utf8proc
     PROPERTIES
       IMPORTED_LOCATION "${_utf8proc_archive}" INTERFACE_INCLUDE_DIRECTORIES
       "${_utf8proc_source}" INTERFACE_COMPILE_DEFINITIONS UTF8PROC_STATIC=1)
-  add_dependencies(asciichat-utf8proc asciichat-utf8proc-build)
+  add_dependencies(utf8proc utf8proc-build)
 endif()

@@ -18,6 +18,7 @@
 #include <ascii-chat/video/ascii/render/render.h>
 #include <ascii-chat/video/ascii/simd/cells.h>
 #include <ascii-chat/video/rgba/image.h>
+#include <defer.h>
 #include <libplatform/system.h>
 #include <string.h>
 
@@ -403,10 +404,9 @@ http_renderer_render_file(const char *path,
       path, http_renderer_cancel_requested, cancelled);
   if (!decoder)
     return SET_ERRNO(ERROR_MEDIA_INIT, "Cannot decode uploaded image");
-  if (ffmpeg_decoder_start_prefetch(decoder) != ASCIICHAT_OK) {
-    ffmpeg_decoder_destroy(decoder);
+  defer(ffmpeg_decoder_destroy(decoder));
+  if (ffmpeg_decoder_start_prefetch(decoder) != ASCIICHAT_OK)
     return SET_ERRNO(ERROR_MEDIA_INIT, "Cannot start image decoder");
-  }
   uint64_t deadline =
       started + (request->timeout_ms ? request->timeout_ms
                                      : HTTP_RENDERER_TIMEOUT_MS_DEFAULT) *
@@ -419,12 +419,10 @@ http_renderer_render_file(const char *path,
   while (result->frame_count < result->max_frames) {
     if (cancelled && atomic_load_bool(cancelled)) {
       result->cancelled = true;
-      ffmpeg_decoder_destroy(decoder);
       return SET_ERRNO(ERROR_INVALID_STATE, "HTTP image render cancelled");
     }
     if (time_get_ns() >= deadline) {
       result->timed_out = true;
-      ffmpeg_decoder_destroy(decoder);
       return SET_ERRNO(ERROR_MEDIA_DECODE, "Image decoding timed out");
     }
     // The decoder retains ownership and recycles the frame after the next
@@ -442,42 +440,30 @@ http_renderer_render_file(const char *path,
     if (status == FFMPEG_FRAME_FAILED || !image) {
       if (failure.code != ASCIICHAT_OK)
         errno_import(&failure);
-      ffmpeg_decoder_destroy(decoder);
       return SET_ERRNO(ERROR_MEDIA_INIT, "Video frame decoding failed");
     }
-    if (image->w > 8192 || image->h > 8192) {
-      ffmpeg_decoder_destroy(decoder);
+    if (image->w > 8192 || image->h > 8192)
       return SET_ERRNO(ERROR_BUFFER_OVERFLOW,
                        "Decoded image dimensions exceed the configured limit");
-    }
     char *ascii = http_renderer_render_image(image, request);
-    if (!ascii) {
-      ffmpeg_decoder_destroy(decoder);
+    if (!ascii)
       return SET_ERRNO(ERROR_MEDIA_INIT, "Cannot convert image to ASCII");
-    }
+    defer(SAFE_FREE(ascii));
     size_t length = strlen(ascii);
-    if (length > limit - total) {
-      SAFE_FREE(ascii);
-      ffmpeg_decoder_destroy(decoder);
+    if (length > limit - total)
       return SET_ERRNO(ERROR_BUFFER_OVERFLOW,
                        "Rendered output exceeds the configured limit");
-    }
     if (http_render_result_add_text_frame(
             result, ascii, length, (time_get_ns() - started) / 1000000) !=
-        ASCIICHAT_OK) {
-      SAFE_FREE(ascii);
-      ffmpeg_decoder_destroy(decoder);
+        ASCIICHAT_OK)
       return SET_ERRNO(ERROR_BUFFER_OVERFLOW, "Cannot store rendered frame");
-    }
     if (!result->ascii) {
       result->ascii = SAFE_MALLOC(length + 1, char *);
       SAFE_MEMCPY(result->ascii, length + 1, ascii, length + 1);
       result->ascii_length = length;
     }
     total += length;
-    SAFE_FREE(ascii);
   }
-  ffmpeg_decoder_destroy(decoder);
   result->elapsed_ms = (time_get_ns() - started) / 1000000;
   return result->frame_count
              ? ASCIICHAT_OK
