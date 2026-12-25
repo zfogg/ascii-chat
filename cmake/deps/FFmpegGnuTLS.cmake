@@ -34,10 +34,7 @@ if(_ffmpeg_gnutls_cached)
   return()
 endif()
 
-# Let Clang supply compiler-rt itself so Libtool only archives object files.
-set(_ffmpeg_gnutls_ldflags
-    "-fuse-ld=lld -static-pie -nostartfiles -rtlib=compiler-rt -unwindlib=none -L${MUSL_LIBDIR} ${MUSL_LIBDIR}/rcrt1.o ${MUSL_LIBDIR}/crti.o ${MUSL_LIBDIR}/crtn.o -L${_ffmpeg_gnutls_prefix}/lib"
-)
+set(_ffmpeg_gnutls_ldflags "${MUSL_DEP_LDFLAGS} -L${_ffmpeg_gnutls_prefix}/lib")
 
 function(_asciichat_ffmpeg_tls_project name url sha256)
   cmake_parse_arguments(
@@ -63,6 +60,7 @@ function(_asciichat_ffmpeg_tls_project name url sha256)
       "CFLAGS=${MUSL_KERNEL_CFLAGS} -O2 -std=gnu17"
       "CPPFLAGS=-I${_ffmpeg_gnutls_prefix}/include"
       "LDFLAGS=${_ffmpeg_gnutls_ldflags}"
+      "LIBS=-lc -lm"
       "PKG_CONFIG_PATH="
       "PKG_CONFIG_LIBDIR=${_ffmpeg_gnutls_pkgconfig}"
       <SOURCE_DIR>/configure
