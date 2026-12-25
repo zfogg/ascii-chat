@@ -1262,6 +1262,7 @@ function ClientPageContent({
   const createSession = () => {
     if (callMode) {
       setCallElapsed(0);
+      setCallAnswered(false);
       setCallTimedOut(false);
       setCallNotificationFailed(false);
       setCallStarted(Date.now());
