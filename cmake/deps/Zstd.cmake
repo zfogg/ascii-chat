@@ -157,31 +157,58 @@ endif()
 # Try to find zstd via CMake config first, then fall back to pkg-config
 find_package(zstd QUIET CONFIG)
 
-if(NOT zstd_FOUND)
+if(zstd_FOUND)
+  if(NOT TARGET zstd::libzstd)
+    if(BUILD_SHARED_LIBS AND TARGET zstd::libzstd_shared)
+      add_library(zstd::libzstd INTERFACE IMPORTED GLOBAL)
+      target_link_libraries(zstd::libzstd INTERFACE zstd::libzstd_shared)
+    elseif(TARGET zstd::libzstd_static)
+      add_library(zstd::libzstd INTERFACE IMPORTED GLOBAL)
+      target_link_libraries(zstd::libzstd INTERFACE zstd::libzstd_static)
+    elseif(TARGET zstd::libzstd_shared)
+      add_library(zstd::libzstd INTERFACE IMPORTED GLOBAL)
+      target_link_libraries(zstd::libzstd INTERFACE zstd::libzstd_shared)
+    endif()
+  endif()
+  if(NOT TARGET zstd)
+    add_library(zstd INTERFACE)
+    target_link_libraries(zstd INTERFACE zstd::libzstd)
+  endif()
+else()
   # Fall back to pkg-config if CMake config not found
   include(FindPkgConfig)
-  pkg_check_modules(zstd REQUIRED libzstd)
-
-  # Create interface library for compatibility (use zstd::libzstd for
-  # consistency)
+  pkg_check_modules(ZSTD_PKG REQUIRED libzstd)
+  pkg_get_variable(_zstd_pkg_libdir libzstd libdir)
+  find_library(
+    _asciichat_zstd_library
+    NAMES zstd
+    HINTS
+      ${ZSTD_PKG_LIBRARY_DIRS}
+      ${_zstd_pkg_libdir}
+      /usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}
+      /usr/lib/x86_64-linux-gnu
+      /usr/lib/aarch64-linux-gnu
+      /usr/lib
+      /usr/local/lib
+    REQUIRED)
+  if(NOT TARGET zstd-system)
+    add_library(zstd-system UNKNOWN IMPORTED GLOBAL)
+    set_target_properties(
+      zstd-system
+      PROPERTIES
+        IMPORTED_LOCATION "${_asciichat_zstd_library}"
+        INTERFACE_INCLUDE_DIRECTORIES "${ZSTD_PKG_INCLUDE_DIRS}")
+  endif()
+  if(NOT TARGET zstd)
+    add_library(zstd INTERFACE)
+    target_link_libraries(zstd INTERFACE zstd-system)
+  endif()
   if(NOT TARGET zstd::libzstd)
-    add_library(zstd::libzstd INTERFACE IMPORTED)
-    target_include_directories(
-      zstd::libzstd
-      SYSTEM
-      INTERFACE ${zstd_INCLUDE_DIRS})
-    target_link_libraries(zstd::libzstd INTERFACE ${zstd_LIBRARIES})
+    add_library(zstd::libzstd ALIAS zstd)
   endif()
-
-  # Also create zstd::zstd as an alias for backward compatibility
   if(NOT TARGET zstd::zstd)
-    add_library(zstd::zstd ALIAS zstd::libzstd)
+    add_library(zstd::zstd ALIAS zstd)
   endif()
-endif()
-
-if(NOT TARGET zstd)
-  add_library(zstd INTERFACE)
-  target_link_libraries(zstd INTERFACE zstd::libzstd)
 endif()
 
 message(STATUS "${BoldGreen}✓${ColorReset} zstd found")

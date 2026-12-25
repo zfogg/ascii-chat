@@ -32,21 +32,47 @@ set(MATRIX_FONT_GEN
 function(asciichat_prepare_matrix_font)
   get_filename_component(_font_dir "${MATRIX_FONT_SRC}" DIRECTORY)
   file(MAKE_DIRECTORY "${_font_dir}")
-  file(LOCK "${_font_dir}/populate.lock" GUARD FUNCTION TIMEOUT 120)
+  # Wait until any preceding downloader finishes (each holder is bounded by its
+  # own retry/timeout budget and GUARD FUNCTION releases the lock on return or
+  # fatal error), keeping the lock held through the final atomic rename.
+  file(LOCK "${_font_dir}/populate.lock" GUARD FUNCTION)
   if(NOT EXISTS "${MATRIX_FONT_SRC}")
-    file(
-      DOWNLOAD
-      "${MATRIX_FONT_URL}"
-      "${MATRIX_FONT_SRC}.tmp"
-      SHOW_PROGRESS
-      TLS_VERIFY
-      ON
-      STATUS
-      _font_download_status)
-    list(GET _font_download_status 0 _font_download_code)
-    if(NOT _font_download_code EQUAL 0)
+    set(_font_download_ok FALSE)
+    set(_font_backoff 1)
+    foreach(_font_attempt RANGE 1 5)
+      file(
+        DOWNLOAD
+        "${MATRIX_FONT_URL}"
+        "${MATRIX_FONT_SRC}.tmp"
+        SHOW_PROGRESS
+        INACTIVITY_TIMEOUT
+        30
+        TIMEOUT
+        60
+        TLS_VERIFY
+        ON
+        STATUS
+        _font_download_status)
+      list(GET _font_download_status 0 _font_download_code)
+      if(_font_download_code EQUAL 0)
+        set(_font_download_ok TRUE)
+        break()
+      endif()
+      file(REMOVE "${MATRIX_FONT_SRC}.tmp")
+      if(_font_attempt LESS 5)
+        message(
+          WARNING
+            "Matrix font download attempt ${_font_attempt}/5 failed (${_font_download_status}); retrying in ${_font_backoff}s..."
+        )
+        execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep "${_font_backoff}")
+        math(EXPR _font_backoff "${_font_backoff} * 2")
+      endif()
+    endforeach()
+    if(NOT _font_download_ok)
       message(
-        FATAL_ERROR "Matrix font download failed: ${_font_download_status}")
+        FATAL_ERROR
+          "Matrix font download failed after 5 attempts: ${_font_download_status}"
+      )
     endif()
     file(RENAME "${MATRIX_FONT_SRC}.tmp" "${MATRIX_FONT_SRC}")
   endif()

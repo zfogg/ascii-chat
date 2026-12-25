@@ -90,7 +90,7 @@ void actions_execute_deferred(void);
  * Enumerates all webcam devices and prints them to stdout.
  * Exits with code 0 on success, 1 on error.
  */
-void action_list_webcams(void);
+ASCIICHAT_API void action_list_webcams(void);
 
 /**
  * @brief List available microphone devices and exit
@@ -98,7 +98,7 @@ void action_list_webcams(void);
  * Enumerates all audio input devices and prints them to stdout.
  * Exits with code 0 on success, 1 on error.
  */
-void action_list_microphones(void);
+ASCIICHAT_API void action_list_microphones(void);
 
 /**
  * @brief List available speaker devices and exit
@@ -106,7 +106,7 @@ void action_list_microphones(void);
  * Enumerates all audio output devices and prints them to stdout.
  * Exits with code 0 on success, 1 on error.
  */
-void action_list_speakers(void);
+ASCIICHAT_API void action_list_speakers(void);
 
 /**
  * @brief Show terminal capabilities and exit
@@ -119,7 +119,7 @@ void action_list_speakers(void);
  * and dimensions are calculated, so that --width and --height flags
  * are properly reflected in the output.
  */
-void action_show_capabilities(void);
+ASCIICHAT_API void action_show_capabilities(void);
 
 /**
  * @brief Execute show capabilities immediately (for binary-level execution)
@@ -128,7 +128,7 @@ void action_show_capabilities(void);
  * Uses detected terminal size (doesn't respect --width/--height).
  * Exits with code 0.
  */
-void action_show_capabilities_immediate(void);
+ASCIICHAT_API void action_show_capabilities_immediate(void);
 
 /**
  * @brief Show version information and exit
@@ -229,7 +229,7 @@ void action_completions(const char *shell_name, const char *output_path);
  * Performs update check against GitHub releases API and displays results.
  * Exits with code 0 on success, 1 on error.
  */
-void action_check_update(void);
+ASCIICHAT_API void action_check_update(void);
 
 /**
  * @brief Execute update check immediately (for binary-level execution)
@@ -238,11 +238,12 @@ void action_check_update(void);
  * specified before mode detection.
  * Exits with code 0 on success, 1 on error.
  */
-void action_check_update_immediate(void);
+ASCIICHAT_API void action_check_update_immediate(void);
 
 /** Return the registered callback for a no-argument action, or NULL. */
 typedef void (*option_action_fn)(void);
-option_action_fn options_action_callback(const char *name, bool immediate);
+ASCIICHAT_API option_action_fn options_action_callback(const char *name,
+                                                       bool immediate);
 
 #ifdef __cplusplus
 }

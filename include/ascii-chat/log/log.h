@@ -341,7 +341,7 @@ void log_terminal_colored_msg_impl(log_level_t level, const char *file,
  * Writes to both log file and stderr without timestamps or log levels.
  * @ingroup logging
  */
-void log_plain_msg(const char *fmt, ...);
+ASCIICHAT_API void log_plain_msg(const char *fmt, ...);
 
 /**
  * @brief Plain logging to stderr with newline
@@ -352,7 +352,7 @@ void log_plain_msg(const char *fmt, ...);
  * trailing newline.
  * @ingroup logging
  */
-void log_plain_stderr_msg(const char *fmt, ...);
+ASCIICHAT_API void log_plain_stderr_msg(const char *fmt, ...);
 
 /**
  * @brief Plain logging to stdout with newline
@@ -363,7 +363,7 @@ void log_plain_stderr_msg(const char *fmt, ...);
  * trailing newline. Used for informational output like device listings.
  * @ingroup logging
  */
-void log_plain_stdout_msg(const char *fmt, ...);
+ASCIICHAT_API void log_plain_stdout_msg(const char *fmt, ...);
 
 /**
  * @brief Plain logging to stderr without trailing newline

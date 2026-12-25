@@ -19,13 +19,18 @@ static void memory_report_cleanup(void) {
     fclose(report_file);
     report_file = NULL;
   }
-  if (report_directory[0])
+  if (report_directory[0]) {
     platform_rmdir_recursive(report_directory);
+    report_directory[0] = '\0';
+  }
   debug_memory_set_quiet_mode(true);
 }
 TEST_CASE("memory_concurrency/"
           "aligned_ownership_and_reallocation_are_reflected_in_live_reports",
           "[memory_concurrency] [unit]") {
+  struct MemoryReportGuard {
+    ~MemoryReportGuard() { memory_report_cleanup(); }
+  } guard;
   REQUIRE((platform_mkdtemp(report_directory, sizeof(report_directory),
                             "memory-report")) == (ASCIICHAT_OK));
   char path[PLATFORM_MAX_PATH_LENGTH];
@@ -48,9 +53,21 @@ TEST_CASE("memory_concurrency/"
   char text[32768];
   size_t length = fread(text, 1, sizeof(text) - 1, report);
   text[length] = '\0';
-  REQUIRE((strstr(text, "Allocation from ")) != nullptr);
-  REQUIRE((strstr(text, "memory_concurrency_test.cpp:")) != nullptr);
-  REQUIRE((strstr(text, "1 live 256 B total")) != nullptr);
+  char plain[32768];
+  size_t plain_len = 0;
+  for (size_t i = 0; i < length && plain_len + 1 < sizeof(plain); ++i) {
+    if (text[i] == '\x1b' && i + 1 < length && text[i + 1] == '[') {
+      i += 2;
+      while (i < length && text[i] != 'm')
+        ++i;
+      continue;
+    }
+    plain[plain_len++] = text[i];
+  }
+  plain[plain_len] = '\0';
+  REQUIRE((strstr(plain, "Allocation from ")) != nullptr);
+  REQUIRE((strstr(plain, "memory_concurrency_test.cpp:")) != nullptr);
+  REQUIRE((strstr(plain, "1 live 256 B total")) != nullptr);
   debug_free(aligned, __FILE__, __LINE__);
   aligned = NULL;
   unsigned char *block = static_cast<unsigned char *>(
@@ -75,7 +92,7 @@ TEST_CASE("memory_concurrency/"
   length = fread(text, 1, sizeof(text) - 1, report);
   text[length] = '\0';
   REQUIRE((strstr(text, "=== Memory Report ===")) != nullptr);
-  REQUIRE((strstr(text, allocation_heading)) == nullptr);
+  REQUIRE((strstr(text, "memory_concurrency_test.cpp:")) == nullptr);
   REQUIRE((strstr(text, "realloc-report-fixture.c")) == nullptr);
 }
 #endif
