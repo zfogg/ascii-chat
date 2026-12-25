@@ -172,6 +172,7 @@ if(USE_MUSL)
       "CC=${ASCIICHAT_CLANG_EXECUTABLE}"
       "CFLAGS=${MUSL_KERNEL_CFLAGS} ${ASCIICHAT_MUSL_TARGET_FLAG} -fPIC"
       "LDFLAGS=${MUSL_DEP_LDFLAGS}"
+      "LIBS=-lc -lm"
       <SOURCE_DIR>/configure
       --host=${MUSL_TARGET}
       --prefix=${LIBGPG_ERROR_PREFIX}

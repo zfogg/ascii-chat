@@ -433,6 +433,18 @@ function(
         CMAKE_INSTALL_RPATH)
     endif()
   endif()
+  if(name STREQUAL "libssh")
+    list(
+      APPEND
+      _variables
+      OPENSSL_ROOT_DIR
+      OPENSSL_INCLUDE_DIR
+      OPENSSL_SSL_LIBRARY
+      OPENSSL_CRYPTO_LIBRARY
+      OPENSSL_USE_STATIC_LIBS
+      PLATFORM_IOS
+      USE_MUSL)
+  endif()
   if(name STREQUAL "libflags")
     list(
       APPEND
