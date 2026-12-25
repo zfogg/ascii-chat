@@ -28,6 +28,10 @@ on:
       - "codecov.yml"
       - ".github/scripts/*coverage*.py"
       - ".github/scripts/*junit*.py"
+      - ".github/scripts/check-memory.sh"
+      - "scripts/valgrind-*"
+      - "pyproject.toml"
+      - "uv.lock"
       - ".github/actions/generate-coverage/**"
       - ".github/actions/publish-test-results/**"
   pull_request:
@@ -51,6 +55,10 @@ on:
       - "codecov.yml"
       - ".github/scripts/*coverage*.py"
       - ".github/scripts/*junit*.py"
+      - ".github/scripts/check-memory.sh"
+      - "scripts/valgrind-*"
+      - "pyproject.toml"
+      - "uv.lock"
       - ".github/actions/generate-coverage/**"
       - ".github/actions/publish-test-results/**"
 
@@ -67,6 +75,7 @@ concurrency:
 env:
   CC: clang
   CXX: clang++
+  SCCACHE_IDLE_TIMEOUT: "7200"
 
 jobs:
   preflight:
@@ -131,8 +140,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          fetch-depth: 1
-          fetch-tags: true
+          fetch-depth: 0
 
       - name: Initialize shallow submodules
         run: git submodule update --init --recursive --depth 1
@@ -243,10 +251,9 @@ jobs:
 
       - name: Build test suite
         run: |
-          # Unit jobs only need the shared production objects and the unit
-          # executable. The aggregate `tests` target also builds integration,
-          # benchmark, and platform fixture binaries.
-          cmake --build build --target unit_tests
+          # The unit label also includes standalone and contract executables,
+          # and CLI-action tests launch the real application.
+          cmake --build build --target tests ascii-chat
 
           echo "Test executables built:"
           ls -la build/bin/test_* 2>/dev/null || echo "No test executables found in build/bin/"
@@ -254,8 +261,18 @@ jobs:
           ls -la build/bin/ 2>/dev/null || echo "build/bin/ directory not found"
 
       - name: Run unit tests
+        env:
+          BUILD_DIR: ${{ github.workspace }}/build
+          DEPS_CACHE_PATH: ${{ steps.cache-build.outputs['deps-cache-path'] }}
         run: |
           echo "Running tests with build type: ${{ matrix.build_type }}"
+
+          # CLI-action tests launch ascii-chat as a child. Its cached shared
+          # dependencies need the same runtime search path as memory tests.
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            library_dirs=$(find "$(realpath -e "$DEPS_CACHE_PATH")" -type f \( -name '*.so' -o -name '*.so.*' \) -printf '%h\n' | sort -u | paste -sd: -)
+            export LD_LIBRARY_PATH="$PWD/build/lib:$library_dirs:${LD_LIBRARY_PATH:-}"
+          fi
 
           # Debug: check CTestTestfile
           echo "=== CTestTestfile.cmake ==="
@@ -367,8 +384,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          fetch-depth: 1
-          fetch-tags: true
+          fetch-depth: 0
 
       - name: Initialize shallow submodules
         run: git submodule update --init --recursive --depth 1
@@ -559,6 +575,9 @@ jobs:
     needs: preflight
     name: Benchmark Tests
     runs-on: ${{ matrix.os }}
+    env:
+      # Keep the compiler cache alive through the long benchmark suite.
+      SCCACHE_IDLE_TIMEOUT: "7200"
     strategy:
       fail-fast: false
       matrix:
@@ -568,8 +587,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          fetch-depth: 1
-          fetch-tags: true
+          fetch-depth: 0
 
       - name: Initialize shallow submodules
         run: git submodule update --init --recursive --depth 1
@@ -592,7 +610,7 @@ jobs:
         id: cache-build
         uses: ./.github/actions/cache-build
         with:
-          cache-version: v9
+          cache-version: v10-benchmarks
 
       - name: Configure optimized benchmarks
         shell: bash
@@ -616,7 +634,7 @@ jobs:
             CLANGXX_BIN="clang++"
           fi
 
-          cmake --preset github -B build \
+          cmake --preset github-benchmarks -B build \
             -DCMAKE_C_COMPILER="$CLANG_BIN" \
             -DCMAKE_CXX_COMPILER="$CLANGXX_BIN"
 
@@ -742,50 +760,78 @@ jobs:
 
   memory-tests:
     needs: preflight
-    runs-on: ubuntu-latest
-
+    name: Memory tests (${{ matrix.detector }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - detector: asan
+            sanitizers: "ON"
+            extra-packages: libbz2-dev
+          - detector: valgrind
+            sanitizers: "OFF"
+            extra-packages: libbz2-dev valgrind libc6-dbg ffmpeg pulseaudio libasound2-plugins libasound2-dev portaudio19-dev
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          fetch-depth: 1
-          fetch-tags: true
+          fetch-depth: 0
 
       - name: Initialize shallow submodules
         run: git submodule update --init --recursive --depth 1
 
-      - name: Install dependencies with caching
+      - name: Install dependencies
         uses: ./.github/actions/install-deps
         with:
           os: ubuntu
-          extra-packages: valgrind
+          extra-packages: ${{ matrix.extra-packages }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python for Valgrind sessions
+        if: matrix.detector == 'valgrind'
+        uses: astral-sh/setup-uv@v6
+        with:
+          cache-dependency-glob: "{pyproject.toml,uv.lock}"
+
+      - name: Install Valgrind session dependencies
+        if: matrix.detector == 'valgrind'
+        run: |
+          uv python install 3.15
+          uv sync --frozen
+          bash scripts/valgrind-build-portaudio.sh "$PWD/.valgrind-portaudio"
 
       - name: Cache build, dependencies, and ccache
         id: cache-build
         uses: ./.github/actions/cache-build
         with:
-          cache-version: v7
+          cache-version: memory-${{ matrix.detector }}-v2
+          deps-cache-directory: .cmake-cache
+          build-directory: build-memory-${{ matrix.detector }}
+          build-cache-key: ${{ matrix.detector }}
+          ccache-cache-key: ${{ matrix.detector }}
 
-      - name: Clean test executables and libraries only
+      - name: Configure ascii-chat for ${{ matrix.detector }}
         run: |
-          # Only clean test executables and old libraries
-          # Keep CMakeCache.txt and CMakeFiles to preserve configure cache
-          rm -rf build/bin/test_*
-          rm -rf build/lib/*.a
-
-      - name: Configure with AddressSanitizer
-        run: |
-          # Use CMake build system with AddressSanitizer
-          FLAGS="-std=c2x -fsanitize=address"
-
-          # The restored build cache may come from a static musl release build.
-          # Start from a clean configure so sanitizer builds use the host libc.
-          rm -rf build/
-          cmake -B build --preset github \
+          extra_args=()
+          if [ "${{ matrix.detector }}" = valgrind ]; then
+            extra_args+=(
+              -DASCIICHAT_USE_SYSTEM_LIBWEBSOCKETS=OFF
+              -DCMAKE_C_FLAGS_DEBUG="-g -gdwarf-4"
+              -DCMAKE_CXX_FLAGS_DEBUG="-g -gdwarf-4"
+            )
+          fi
+          cmake --preset github -B "build-memory-${{ matrix.detector }}" \
+            -DDEPENDENCY_CACHE_ROOT="$PWD/.cmake-cache" \
+            -DBZIP2_INCLUDE_DIR=/usr/include \
+            -DBZIP2_LIBRARIES=/usr/lib/x86_64-linux-gnu/libbz2.so \
+            -DBZIP2_LIBRARY_RELEASE=/usr/lib/x86_64-linux-gnu/libbz2.so \
             -DCMAKE_BUILD_TYPE=Debug \
-            -DCMAKE_C_FLAGS="${FLAGS}" \
-            -DASCIICHAT_ENABLE_COVERAGE=OFF
+            -DASCIICHAT_ENABLE_SANITIZERS=${{ matrix.sanitizers }} \
+            -DASCIICHAT_ENABLE_COVERAGE=OFF \
+            -DUSE_MIMALLOC=OFF \
+            -DBUILD_TESTS=OFF "${extra_args[@]}"
 
       - name: Save configure cache (memory-tests)
         if: always()
@@ -805,34 +851,38 @@ jobs:
           ccache-cache-key: ${{ steps.cache-build.outputs['ccache-cache-key'] }}
           ccache-cache-hit: ${{ steps.cache-build.outputs['ccache-cache-hit'] }}
 
-      - name: Build with AddressSanitizer
+      - name: Build ascii-chat
         run: |
-          cmake --build build --target ascii-chat
+          cmake --build "build-memory-${{ matrix.detector }}" --target ascii-chat
 
-      - name: Run memory leak detection
+      - name: Verify detector and run ASan checks
+        if: matrix.detector == 'asan'
         run: |
-          echo "Testing binary memory usage..."
-          # NOTE: THese are started with "&" and run in the background with no logs.
-          timeout 10s valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes \
-            ./build/bin/ascii-chat server > valgrind-server.log 2>&1 &
-          SERVER_PID=$!
-          # Run server in the background so the command doesn't block until the process is dead so we can start the client.
-          timeout 10s valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes \
-            ./build/bin/ascii-chat client --test-pattern > valgrind-client.log 2>&1 &
-          CLIENT_PID=$!
-          # Wait for both processes - timeout exit code 124 is expected (processes ran for full duration)
-          wait $SERVER_PID || true
-          wait $CLIENT_PID || true
+          library_dirs=$(find "$PWD/.cmake-cache" -type f \( -name '*.so' -o -name '*.so.*' \) -printf '%h\n' | sort -u | paste -sd: -)
+          test -n "$library_dirs"
+          export LD_LIBRARY_PATH="$PWD/build-memory-asan/lib:$library_dirs:${LD_LIBRARY_PATH:-}"
+          bash .github/scripts/check-memory.sh "${{ matrix.detector }}" \
+            "$PWD/build-memory-${{ matrix.detector }}/bin/ascii-chat" "$PWD/memory-logs"
 
-      - name: Analyze memory reports
+      - name: Run live Valgrind sessions
+        if: matrix.detector == 'valgrind'
         run: |
-          echo "=== Binary Memory Analysis ==="
-          if grep -q "definitely lost" valgrind-*.log; then
-            echo "❌ Memory leaks detected"
-            grep "definitely lost" valgrind-*.log
-          else
-            echo "✅ No memory leaks detected"
+          set -euo pipefail
+          cache="$PWD/.cmake-cache"
+          library_dirs=$(find "$cache" -type f \( -name '*.so' -o -name '*.so.*' \) -printf '%h\n' | sort -u | paste -sd: -)
+          test -n "$library_dirs"
+          export LD_LIBRARY_PATH="$PWD/.valgrind-portaudio/lib:$PWD/build-memory-valgrind/lib:$library_dirs:${LD_LIBRARY_PATH:-}"
+          mkdir -p memory-logs
+          ldd -r "$PWD/build-memory-valgrind/bin/ascii-chat" > memory-logs/libraries.txt 2>&1
+          cat memory-logs/libraries.txt
+          if grep -Eq 'not found|undefined symbol:' memory-logs/libraries.txt; then
+            echo 'A required runtime library or symbol could not be resolved' >&2
+            exit 1
           fi
+          bash .github/scripts/check-memory.sh valgrind --self-test "$PWD/memory-logs/detector"
+          uv run --frozen python scripts/valgrind-sessions.py \
+            --binary "$PWD/build-memory-valgrind/bin/ascii-chat" \
+            --logs "$PWD/memory-logs/sessions" --scenario all
 
       - name: Save build cache (memory-tests)
         if: always()
@@ -852,14 +902,13 @@ jobs:
           ccache-cache-key: ${{ steps.cache-build.outputs['ccache-cache-key'] }}
           ccache-cache-hit: ${{ steps.cache-build.outputs['ccache-cache-hit'] }}
 
-      - name: Upload memory test artifacts
+      - name: Upload memory reports
         if: always()
         uses: actions/upload-artifact@v5
         with:
-          name: memory-test-results
-          path: |
-            valgrind-*.log
-          retention-days: 7
+          name: memory-tests-${{ matrix.detector }}
+          path: memory-logs/
+          if-no-files-found: ignore
 
   functional-tests:
     needs: preflight
@@ -873,8 +922,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          fetch-depth: 1
-          fetch-tags: true
+          fetch-depth: 0
 
       - name: Initialize shallow submodules
         run: git submodule update --init --recursive --depth 1

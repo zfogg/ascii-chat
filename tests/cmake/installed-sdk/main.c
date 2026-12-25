@@ -2,6 +2,7 @@
 #include <ascii-chat/common.h>
 #include <ascii-chat/network/acip/settings.h>
 #include <ascii-chat/session/capture.h>
+#include <ascii-chat/util/password.h>
 #include <ascii-chat/version.h>
 #include <ascii-chat/video/anim/waveform.h>
 #include <ascii-chat/video/ascii/render/render.h>
@@ -99,11 +100,15 @@ int main(int argc, char **argv) {
   bool renderers = check_renderers();
   bool visualization = check_visualization();
   bool acip = check_acip();
+  const char password[] = "SDK-fixture-21!";
+  bool password_policy =
+      password_validate(password, sizeof(password) - 1) == PASSWORD_POLICY_OK;
   asciichat_shared_destroy();
-  if (!rendered || !renderers || !visualization || !acip) {
+  if (!rendered || !renderers || !visualization || !acip || !password_policy) {
     fprintf(stderr,
-            "SDK checks: media=%d renderers=%d visualization=%d ACIP=%d\n",
-            rendered, renderers, visualization, acip);
+            "SDK checks: media=%d renderers=%d visualization=%d ACIP=%d "
+            "password=%d\n",
+            rendered, renderers, visualization, acip, password_policy);
     return 3;
   }
   puts(ASCII_CHAT_VERSION_STRING);

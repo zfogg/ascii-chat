@@ -1,5 +1,5 @@
-export { useCanvasCapture } from "@ascii-chat/shared/hooks";
-export { useMirrorRenderLoop } from "@ascii-chat/shared/hooks";
+export { useCanvasCapture } from "ascii-chat/video";
+export { useMirrorRenderLoop } from "ascii-chat/video";
 export { useClientConnection } from "./useClientConnection";
 export { MediaSourceType, useClientLike } from "./useClientLike";
 export type { MediaSource, UseClientLikeOptions, UseClientLikeReturn } from "./useClientLike";

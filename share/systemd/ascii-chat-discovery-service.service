@@ -9,8 +9,10 @@ Wants=network-online.target
 
 [Service]
 Type=notify
+LoadCredential=acds-db-password:/etc/ascii-chat/acds-db-password
 ExecStart=@ASCII_CHAT_EXECUTABLE@ acds 0.0.0.0 :: \
   --port 27225 \
+  --database-password-file %d/acds-db-password \
   --database /var/lib/ascii-chat/acds.db \
   --key /etc/ascii-chat/acds_identity.key
 ExecReload=/bin/kill -HUP $MAINPID

@@ -29,7 +29,7 @@
 #include "ascii-chat/util/display.h"
 #include "ascii-chat/util/time.h"
 #include <ascii-chat/debug/named.h>
-#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/session/log_buffer.h>
 #include <ascii-chat/tui/controller.h>
 #include <errno.h>
 #include <libplatform/atomic.h>

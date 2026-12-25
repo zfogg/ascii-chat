@@ -1,10 +1,9 @@
-from ascii_chat_tests.patterns import require_match
-
 """Join a WebRTC-advertised host over authenticated TCP."""
-import re
 
 import pytest
-from ascii_chat_tests.process import Service, free_port, server_options
+from ascii_chat_tests.discovery_database import discovery_rows
+from ascii_chat_tests.patterns import require_match
+from ascii_chat_tests.process import Service, free_port
 
 pytestmark = [pytest.mark.integration, pytest.mark.network]
 
@@ -21,7 +20,8 @@ def test_discovery_direct_tcp(binary, tmp_path):
             "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
         )
     )
-    acds_port, acds_ws, tcp_port, ws_port = [free_port() for _ in range(4)]
+    acds_port, acds_ws, tcp_port, client_port = [free_port() for _ in range(4)]
+    database = directory / "acds.db"
     # This route/media fixture authenticates the password. Identity/TOFU
     # policy is exercised separately by the crypto and connection suites.
     environment = {
@@ -43,8 +43,10 @@ def test_discovery_direct_tcp(binary, tmp_path):
                 str(acds_port),
                 "--websocket-port",
                 str(acds_ws),
+                "--database-password",
+                "FixtureOnly!7ChaCha",
                 "--database",
-                str(directory / "acds.db"),
+                str(database),
                 "--status-screen=false",
             ],
             environment,
@@ -60,16 +62,29 @@ def test_discovery_direct_tcp(binary, tmp_path):
             binary,
             directory,
             "host",
-            "server",
-            server_options(tcp_port, ws_port)
-            + discovery
-            + ["--discovery", "--webrtc", "--password", "route-test-password"],
+            "--test-pattern",
+            discovery
+            + [
+                "--port",
+                str(tcp_port),
+                "--discovery-expose-ip",
+                "--password",
+                "route-test-password",
+                "--audio=false",
+            ],
             environment,
         )
         host.wait_for("Session created:")
         session = require_match(
             r"Session created: ([a-z]+-[a-z]+-[a-z]+)", host.text()
         )[1]
+        assert discovery_rows(
+            binary,
+            database,
+            "SELECT session_type, server_address, server_port, has_password "
+            "FROM sessions WHERE session_string = ?",
+            session,
+        ) == [["1", "127.0.0.1", str(tcp_port), "1"]]
         client = Service(
             binary,
             directory,
@@ -78,6 +93,8 @@ def test_discovery_direct_tcp(binary, tmp_path):
             discovery
             + [
                 "--no-webrtc",
+                "--port",
+                str(client_port),
                 "--password",
                 "route-test-password",
                 "--test-pattern",
@@ -93,12 +110,10 @@ def test_discovery_direct_tcp(binary, tmp_path):
             environment,
         )
         client.wait_for("Discovery connection route: direct TCP (--no-webrtc)")
-        host.wait_for("state=changing")
+        host.wait_for("Crypto handshake completed successfully (mutual authentication)")
+        host.wait_for("started streaming")
         client.wait_for("Received first ASCII frame")
         text = client.text()
-        assert re.search(r"Added new transport client [^\n]+type=1,", host.text()), (
-            host.text()[-4000:]
-        )
         assert "Authenticated WebRTC connection adopted" not in host.text(), (
             host.text()[-4000:]
         )

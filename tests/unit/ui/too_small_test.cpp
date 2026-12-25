@@ -1,6 +1,24 @@
 #include <ascii-chat/tui/too_small.h>
 #include <catch2/catch_test_macros.hpp>
+#include <climits>
 #include <string.h>
+
+TEST_CASE("ui_frame_buffer/rejects_overflow_without_losing_content",
+          "[ui_frame_buffer] [unit]") {
+  CHECK(frame_buffer_create(INT_MAX, INT_MAX) == nullptr);
+  frame_buffer_t *buffer = frame_buffer_create(1, 1);
+  REQUIRE(buffer != nullptr);
+  frame_buffer_append(buffer, "x", 1);
+  frame_buffer_append(buffer, "y", SIZE_MAX);
+  CHECK(frame_buffer_get_length(buffer) == 1);
+  CHECK(frame_buffer_get_content(buffer)[0] == 'x');
+
+  const char suffix[] = "abcdefghijklmnop";
+  frame_buffer_append(buffer, suffix, sizeof(suffix) - 1);
+  REQUIRE(frame_buffer_get_length(buffer) == sizeof(suffix));
+  CHECK(frame_buffer_get_content(buffer)[sizeof(suffix) - 1] == 'p');
+  frame_buffer_destroy(buffer);
+}
 
 TEST_CASE("ui_too_small/media_boundaries", "[ui_too_small] [unit]") {
   terminal_size_t minimum = {.cols = UI_MEDIA_MIN_COLS,

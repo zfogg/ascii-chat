@@ -16,6 +16,7 @@
 #include <ascii-chat/ui/help_menu.h>
 #include <ascii-chat/ui/popup.h>
 #include <ascii-chat/ui/text.h>
+#include <ascii-chat/util/env.h>
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/util/utf8.h>
 #include <libplatform/filesystem.h>
@@ -576,7 +577,14 @@ bool ui_notice_confirm_kind(ui_prompt_kind_t kind,
   else
     ui_notice_log(severity, __FILE__, __LINE__, __func__,
                   "CONFIRMATION REQUIRED", "%s", text);
-  bool accepted = platform_prompt_yes_no_timeout(text, false, timeout_seconds);
+  bool accepted = false;
+  char test_response[64];
+  if (env_pop_prompt_response(test_response, sizeof(test_response))) {
+    accepted = platform_strcasecmp(test_response, "yes") == 0 ||
+               platform_strcasecmp(test_response, "y") == 0;
+  } else {
+    accepted = platform_prompt_yes_no_timeout(text, false, timeout_seconds);
+  }
   g_prompt_kind = previous_kind;
   g_prompt_severity = previous;
   return accepted;

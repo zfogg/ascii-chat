@@ -16,7 +16,7 @@
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
 #ifndef EMSCRIPTEN_BUILD
-#include "rnp_backend.h"
+#include "rnp.h"
 #endif
 #include <ascii-chat/crypto/gpg/openpgp.h>
 #include <ascii-chat/crypto/sha1.h>
@@ -637,10 +637,9 @@ openpgp_parse_secret_key_packet(const uint8_t *packet_body, size_t body_len,
   return ASCIICHAT_OK;
 }
 
-asciichat_error_t
-openpgp_parse_binary_seckey(const uint8_t *data, size_t data_len,
-                            uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE],
-                            uint8_t ed25519_sk[ED25519_SEED_SIZE]) {
+static asciichat_error_t
+parse_binary_seckey(const uint8_t *data, size_t data_len, uint8_t *ed25519_pk,
+                    uint8_t *ed25519_sk, bool validate_only) {
   if (!data || data_len == 0 || !ed25519_pk || !ed25519_sk) {
     return SET_ERRNO(
         ERROR_INVALID_PARAM,
@@ -670,6 +669,9 @@ openpgp_parse_binary_seckey(const uint8_t *data, size_t data_len,
                            "Encrypted OpenPGP private keys are not supported "
                            "in the browser");
 #else
+          const char *password = SAFE_GETENV("ASCII_CHAT_KEY_PASSWORD");
+          if (validate_only && (!password || !password[0]))
+            return openpgp_import_public(data, data_len, ed25519_pk);
           return openpgp_import_secret(data, data_len, ed25519_pk, ed25519_sk);
 #endif
         }
@@ -684,10 +686,10 @@ openpgp_parse_binary_seckey(const uint8_t *data, size_t data_len,
                    "No unencrypted Ed25519 secret key found in OpenPGP data");
 }
 
-asciichat_error_t
-openpgp_parse_armored_seckey(const char *armored_text,
-                             uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE],
-                             uint8_t ed25519_sk[ED25519_SEED_SIZE]) {
+static asciichat_error_t parse_armored_seckey(const char *armored_text,
+                                              uint8_t *ed25519_pk,
+                                              uint8_t *ed25519_sk,
+                                              bool validate_only) {
   if (!armored_text || !ed25519_pk || !ed25519_sk) {
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Invalid parameters for armored seckey parsing");
@@ -757,63 +759,31 @@ openpgp_parse_armored_seckey(const char *armored_text,
     SAFE_FREE(binary_data);
   });
 
-  // Parse OpenPGP packets to find the secret key packet (tag 5)
-  size_t offset = 0;
-  bool found_seckey = false;
+  return parse_binary_seckey(binary_data, binary_len, ed25519_pk, ed25519_sk,
+                             validate_only);
+}
 
-  while (offset < binary_len) {
-    openpgp_packet_header_t header;
-    asciichat_error_t header_result = openpgp_parse_packet_header(
-        binary_data + offset, binary_len - offset, &header);
-    if (header_result != ASCIICHAT_OK) {
-      return header_result;
-    }
+asciichat_error_t openpgp_parse_binary_seckey(const uint8_t *data, size_t size,
+                                              uint8_t *public_key,
+                                              uint8_t *seed) {
+  return parse_binary_seckey(data, size, public_key, seed, false);
+}
 
-    log_debug("Packet at offset %zu: tag=%u, length=%zu", offset, header.tag,
-              header.length);
+asciichat_error_t openpgp_parse_armored_seckey(const char *text,
+                                               uint8_t *public_key,
+                                               uint8_t *seed) {
+  return parse_armored_seckey(text, public_key, seed, false);
+}
 
-    // Check if this is a secret key packet (tag 5)
-    if (header.tag == OPENPGP_TAG_SECRET_KEY) {
-      openpgp_secret_key_t seckey;
-      asciichat_error_t parse_result = openpgp_parse_secret_key_packet(
-          binary_data + offset + header.header_len, header.length, &seckey);
-
-      if (parse_result == ASCIICHAT_OK) {
-        // Check if key is encrypted
-        if (seckey.is_encrypted) {
-#ifdef EMSCRIPTEN_BUILD
-          return SET_ERRNO(ERROR_NOT_SUPPORTED,
-                           "Encrypted OpenPGP private keys are not supported "
-                           "in the browser; use an unencrypted key");
-#else
-          return openpgp_import_secret(binary_data, binary_len, ed25519_pk,
-                                       ed25519_sk);
-#endif
-        }
-
-        // Unencrypted key - extract directly
-        memcpy(ed25519_pk, seckey.pubkey, ED25519_PUBLIC_KEY_SIZE);
-        memcpy(ed25519_sk, seckey.seckey, ED25519_SEED_SIZE);
-        found_seckey = true;
-        log_debug(
-            "Extracted Ed25519 keypair from OpenPGP armored secret key block");
-        break;
-      } else {
-        // Not an Ed25519 key, try next packet
-        log_debug("Skipping non-Ed25519 secret key packet");
-      }
-    }
-
-    // Move to next packet
-    offset += header.header_len + header.length;
-  }
-
-  if (!found_seckey) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "No Ed25519 secret key found in PGP armored block");
-  }
-
-  return ASCIICHAT_OK;
+asciichat_error_t openpgp_validate_seckey(const void *data, size_t size,
+                                          bool armored) {
+  uint8_t public_key[ED25519_PUBLIC_KEY_SIZE] = {0};
+  uint8_t seed[ED25519_SEED_SIZE] = {0};
+  asciichat_error_t result =
+      armored ? parse_armored_seckey(data, public_key, seed, true)
+              : parse_binary_seckey(data, size, public_key, seed, true);
+  sodium_memzero(seed, sizeof(seed));
+  return result;
 }
 
 /** @} */

@@ -270,6 +270,15 @@ typedef struct {
   uint8_t recent_way[GLYPH_MATCH_CACHE_SIZE / 2];
 } glyph_frame_cache_t;
 
+typedef struct {
+  glyph_atlas_t atlas;
+  glyph_frame_cache_t cache;
+} glyph_render_workspace_t;
+
+// Keep scratch storage out of the render thread's stack and reuse it across
+// frames. Concurrent render threads each get their own workspace.
+static _Thread_local glyph_render_workspace_t glyph_workspace;
+
 static size_t glyph_palette_candidates(const char *palette,
                                        int candidates[GLYPH_COUNT]) {
   bool allowed[GLYPH_COUNT] = {false};
@@ -738,12 +747,15 @@ char *ascii_glyph_render(const image_t *image, ascii_color_t mode,
   if (!candidate_count)
     return NULL;
 
-  glyph_atlas_t atlas;
-  atlas.count = candidate_count;
-  atlas.shape_correlation = ops->glyph_shape_correlation
-                                ? ops->glyph_shape_correlation
-                                : glyph_shape_correlation_scalar;
-  glyph_atlas_prepare(&atlas, candidates);
+  glyph_render_workspace_t *workspace = &glyph_workspace;
+  glyph_atlas_t *atlas = &workspace->atlas;
+  atlas->count = candidate_count;
+  atlas->shape_correlation = ops->glyph_shape_correlation
+                                 ? ops->glyph_shape_correlation
+                                 : glyph_shape_correlation_scalar;
+  glyph_atlas_prepare(atlas, candidates);
+  // Cached matches hold indices into this frame's palette-specific atlas.
+  memset(&workspace->cache, 0, sizeof(workspace->cache));
   image_t cells = *image;
   cells.w /= 8;
   cells.h /= 8;
@@ -752,7 +764,6 @@ char *ascii_glyph_render(const image_t *image, ascii_color_t mode,
     return NULL;
   frame.temporal_preselected = true;
 
-  glyph_frame_cache_t cache = {0};
   for (int y = 0; y < cells.h; ++y) {
     for (int x = 0; x < cells.w; ++x) {
       const rgb_pixel_t *pixels =
@@ -765,8 +776,8 @@ char *ascii_glyph_render(const image_t *image, ascii_color_t mode,
               : NULL;
       uint32_t previous_key = previous && previous->valid ? previous->glyph : 0;
       glyph_fit_t fit =
-          glyph_match_cell(&cache, &atlas, &cell, previous_key, mode);
-      glyph_prepare_cell(&frame, x, &atlas, &cell, fit, previous, mode,
+          glyph_match_cell(&workspace->cache, atlas, &cell, previous_key, mode);
+      glyph_prepare_cell(&frame, x, atlas, &cell, fit, previous, mode,
                          background);
     }
     glyph_emit_row(&frame, y, ops, mode, background, y + 1 < cells.h);

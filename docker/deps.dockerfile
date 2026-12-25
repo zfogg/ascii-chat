@@ -25,11 +25,6 @@ RUN apt-get update && \
 RUN chmod +x /tmp/install-deps.sh && /tmp/install-deps.sh && \
     apt-get clean && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /var/tmp/*
 
-# Ensure SQLite3 development files are available (needed for ACDS)
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends libsqlite3-dev && \
-    apt-get clean && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /var/tmp/*
-
 # Install yyjson via Homebrew
 RUN useradd -m -s /bin/bash linuxbrew && \
     echo 'linuxbrew ALL=(ALL) NOPASSWD:ALL' >>/etc/sudoers
@@ -66,7 +61,6 @@ RUN rm -rf /build/deps/ascii-chat-deps /build/deps/doxygen-awesome-css && \
 # .dockerignore excludes .deps-cache/, build/, .git, tests/, etc.
 COPY . /build/
 
-# In production this is set by a script in scripts/update-coolify-version.zsh
 ENV LIB_VERSION=0.3.0
 
 # Run cmake configure to populate .deps-cache/ with all FetchContent downloads.

@@ -16,10 +16,10 @@ mkdir -p public
 
 # Generate key.pub from SSH_PUBLIC_KEY env var
 if [ -z "$SSH_PUBLIC_KEY" ]; then
-	echo "Error: SSH_PUBLIC_KEY env var not set"
-	exit 1
+	cp ../../deploy/crypto/discovery-ssh-ed25519.pub public/key.pub
+else
+	printf "%s\n" "$SSH_PUBLIC_KEY" >public/key.pub
 fi
-echo "$SSH_PUBLIC_KEY" >public/key.pub
 echo "Generated public/key.pub from SSH_PUBLIC_KEY"
 
 # Generate key.gpg from GPG_PUBLIC_KEY env var

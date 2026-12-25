@@ -1434,6 +1434,9 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
       }
       if (was_first_frame && presented == ASCIICHAT_OK)
         ui_controller_remove(UI_SCREEN_SPLASH);
+      if (was_first_frame && ctx->snapshot_mode && presented == ASCIICHAT_OK)
+        log_info("Call's first frame of ASCII art printed (%zu bytes)",
+                 total_size);
       ssize_t written = presented == ASCIICHAT_OK ? (ssize_t)total_size : -1;
       log_debug_every(US_PER_SEC_INT,
                       "FRAME_WRITE_TTY: Wrote %zd bytes (requested %zu)",
@@ -1473,6 +1476,9 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
         goto cleanup_frame;
       }
       SAFE_FREE(write_buf);
+      if (was_first_frame)
+        log_info("Call's first frame of ASCII art printed (%zu bytes)",
+                 frame_len);
     }
 
     if (ctx->snapshot_mode) {
@@ -1495,6 +1501,9 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
       }
 
       // Start snapshot timer on first ASCII frame rendered
+      if (was_first_frame)
+        log_info("Call's first frame of ASCII art printed (%zu bytes)",
+                 frame_len);
       if (GET_OPTION(snapshot_mode) && !g_snapshot_first_frame_rendered) {
         g_snapshot_first_frame_rendered = true;
         g_snapshot_first_frame_rendered_ns = time_get_ns();
@@ -1679,8 +1688,8 @@ asciichat_error_t session_display_write_audio(session_display_ctx_t *ctx,
     uint32_t read_idx = (uint32_t)atomic_load_u64(&rb->read_index);
 
     // Calculate available space in ring buffer
-    uint32_t available =
-        (read_idx - write_idx - 1) & (AUDIO_RING_BUFFER_SIZE - 1);
+    uint32_t available = ((read_idx + AUDIO_RING_BUFFER_SIZE - 1) - write_idx) &
+                         (AUDIO_RING_BUFFER_SIZE - 1);
 
     if ((uint32_t)num_samples > available) {
       // Buffer full - just skip this write to avoid distortion from overwriting

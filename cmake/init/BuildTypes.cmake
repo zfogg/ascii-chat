@@ -61,12 +61,12 @@ function(configure_build_type_post_project)
     configure_debug_build_flags("Debug")
 
     target_compile_definitions(
-      asciichat-project-options
+      project-options
       INTERFACE CMAKE_BUILD_TYPE_DEBUG ASCIICHAT_DIAGNOSTIC_UI)
     target_compile_definitions(
-      asciichat-project-options
+      project-options
       INTERFACE ENABLE_ERRNO_BACKTRACES)
-    target_compile_definitions(asciichat-project-options INTERFACE DEBUG_LOCKS)
+    target_compile_definitions(project-options INTERFACE DEBUG_LOCKS)
 
     # Configure sanitizers (automatically handles mimalloc conflicts)
     # Note: Sanitizers are compatible with instrumentation - they work at
@@ -85,12 +85,12 @@ function(configure_build_type_post_project)
     configure_debug_build_flags("Dev")
     # No sanitizers in Dev mode
     target_compile_definitions(
-      asciichat-project-options
+      project-options
       INTERFACE CMAKE_BUILD_TYPE_DEBUG ASCIICHAT_DIAGNOSTIC_UI)
     target_compile_definitions(
-      asciichat-project-options
+      project-options
       INTERFACE ENABLE_ERRNO_BACKTRACES ASCIICHAT_DIAGNOSTIC_UI)
-    target_compile_definitions(asciichat-project-options INTERFACE DEBUG_LOCKS)
+    target_compile_definitions(project-options INTERFACE DEBUG_LOCKS)
     fix_macos_asan_runtime()
 
     # Note: Coverage build type removed - use ASCIICHAT_ENABLE_COVERAGE option
@@ -111,21 +111,21 @@ function(configure_build_type_post_project)
 
     # RelWithDebInfo is an explicitly diagnostic build, including the errno TUI.
     target_compile_definitions(
-      asciichat-project-options
+      project-options
       INTERFACE ENABLE_ERRNO_BACKTRACES ASCIICHAT_DIAGNOSTIC_UI)
     message(STATUS "RelWithDebInfo: Enabled errno backtraces for debugging")
 
     # Windows-specific: Add debug info format for RelWithDebInfo
     if(WIN32 AND CMAKE_C_COMPILER_ID MATCHES "Clang")
-      target_compile_options(asciichat-project-options INTERFACE -gcodeview)
-      target_link_options(asciichat-project-options INTERFACE -Wl,/DEBUG:FULL)
+      target_compile_options(project-options INTERFACE -gcodeview)
+      target_link_options(project-options INTERFACE -Wl,/DEBUG:FULL)
       message(
         STATUS "RelWithDebInfo: Enabled PDB generation with optimized code")
     endif()
 
   elseif(CMAKE_BUILD_TYPE STREQUAL "Sanitize")
     # Sanitize mode - focus on AddressSanitizer
-    target_compile_definitions(asciichat-project-options INTERFACE DEBUG_MEMORY)
+    target_compile_definitions(project-options INTERFACE DEBUG_MEMORY)
     configure_debug_build_flags("Debug")
     configure_sanitizers(${USE_MIMALLOC} "Sanitize")
     copy_asan_runtime_dll()
@@ -133,7 +133,7 @@ function(configure_build_type_post_project)
   elseif(CMAKE_BUILD_TYPE STREQUAL "TSan")
     # Thread Sanitizer mode
     target_compile_definitions(
-      asciichat-project-options
+      project-options
       INTERFACE DEBUG_MEMORY DEBUG_THREADS)
     configure_sanitizers(${USE_MIMALLOC} "TSan")
   endif()

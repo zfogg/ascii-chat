@@ -67,10 +67,10 @@
  * why a plaintext path still reads the header: policy and bounds are shared by
  * every transport.
  *
- * In the encrypted path, the existing ACIP nonce and authenticated ciphertext
- * are wrapped in the negotiated record format. The transport sees one prepared
- * envelope; application code never assembles a second, transport-specific
- * crypto format.
+ * The encrypted path prepares one ACR3 envelope. The outer ACIP header and
+ * clear ACR3 record header are XChaCha20-Poly1305 associated data. The record
+ * carries a nonce, the encrypted inner ACIP packet, and a tag. See
+ * @ref crypto_records for the byte layout.
  *
  * ## Testing the contract
  *

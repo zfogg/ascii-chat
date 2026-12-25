@@ -40,7 +40,7 @@ function(asciichat_validate_musl_target target)
         if(
           "${_value}"
           MATCHES
-          "/alpine-libcxx/"
+          "/(alpine-libcxx|libcxx)/"
           OR
           "${_value}"
           MATCHES
@@ -101,7 +101,7 @@ function(asciichat_validate_project_musl)
       ascii-chat
       ascii-chat-static
       ascii-chat-shared
-      asciichat-core-dependencies)
+      core-dependencies)
       asciichat_validate_musl_target("${_target}")
     endforeach()
   endif()

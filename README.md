@@ -415,7 +415,7 @@ So I designed ACIP. It's a binary protocol over TCP built for low-latency, encry
 
 ACIP is a binary packet protocol over TCP. It starts with a TCP handshake and capability negotiation, followed by a cryptographic handshake using X25519 Diffie-Hellman key exchange with Ed25519 authentication. Clients send their terminal dimensions, color support, and audio capabilities. The server sends session info, connected clients, and grid layout.
 
-All packets are encrypted with XSalsa20-Poly1305 (AEAD cipher). Ephemeral session keys provide perfect forward secrecy. Optional SSH/GPG key verification prevents MITM attacks. Session keys rotate periodically for long-lived connections.
+ACIP v3 authenticates visible packet headers and encrypts session payloads with XChaCha20-Poly1305. Ephemeral session keys provide perfect forward secrecy. Optional SSH/GPG key verification prevents MITM attacks. Session keys rotate periodically for long-lived connections.
 
 Clients must complete the crypto handshake before sending media. TCP guarantees packet order, and ACIP relies on this. Senders adapt to slow receivers via TCP flow control. Hardware-accelerated CRC32 checksums detect corruption.
 
@@ -512,7 +512,7 @@ ascii-chat is built on a modern, reusable C library called **libasciichat** that
 - **Image Processing**: The `video` module converts images and videos to ASCII art with hardware acceleration via SIMD (AVX2, NEON, SSE) for 1-4x performance gains. Includes grid layout algorithms for multi-client rendering.
 - **Platform Abstraction**: Write once, run anywhere. Cross-platform abstractions for threads, mutexes, read-write locks, condition variables, sockets, and terminal I/O that work identically on Windows, macOS, and Linux.
 - **Media Support**: Audio capture, mixing, and playback via PortAudio; webcam integration with V4L2 (Linux), AVFoundation (macOS), and Media Foundation (Windows); frame buffering and synchronization. File media support via ffmpeg.
-- **Cryptography**: End-to-end encryption with libsodium (X25519 key exchange, XSalsa20-Poly1305 AEAD, Ed25519 signatures) and SSH key authentication with agent support.
+- **Cryptography**: End-to-end encryption with libsodium (X25519 key exchange, XChaCha20-Poly1305 authenticated records, Ed25519 signatures) and SSH key authentication with agent support.
 - **Debugging & Profiling**: Built-in memory leak detection with source file/line tracking, lock contention analysis, AddressSanitizer integration, and comprehensive logging infrastructure.
 - **Memory Management**: Bounded aligned buffers with explicit ownership, reusable worker storage, and packet queues with byte limits and explicit overflow policies.
 
@@ -579,17 +579,20 @@ ascii-chat is built on operating system code and several libraries.
 - [**PCRE2**](https://www.pcre.org/) - Regular expressions for strings; validation and parsing and search
 - [**ICU**](https://icu.unicode.org/) - Unicode and locale support
 - [**libsodium**](https://libsodium.org/) - End-to-end encryption and authentication
-- [**libsodium-bcrypt-pbkdf**](https://github.com/imaami/libsodium-bcrypt-pbkdf) - Decrypt password-protected SSH Ed25519 keys
-- [**OpenSSL**](https://www.openssl.org/) - TLS for network transports and the crypto backend for OpenPGP
-- [**RNP**](https://github.com/rnpgp/rnp) - Embedded OpenPGP keyring and packet operations, with json-c bundled as an RNP dependency
-- [**BearSSL**](https://bearssl.org/) - HTTPS client for GitHub/GitLab key fetching; AES for SSH key decryption
+- [**libsodium-bcrypt-pbkdf**](https://github.com/imaami/libsodium-bcrypt-pbkdf) - Key derivation for AEAD-encrypted OpenSSH Ed25519 private keys
+- [**OpenSSL**](https://www.openssl.org/) - TLS for network transports and the crypto backend for OpenPGP and libssh
+- [**RNP**](https://github.com/rnpgp/rnp) - Embedded OpenPGP keyring and packet operations, with `json-c` and `sexpp` bundled as RNP dependencies
+- [**libassuan**](https://gnupg.org/software/libassuan/) - Assuan IPC client for communicating with `gpg-agent`
+- [**libgpg-error**](https://gnupg.org/software/libgpg-error/) - Common error codes and runtime support for `libassuan`
+- [**libssh**](https://www.libssh.org/) - OpenSSH Ed25519 public and private key parsing and decryption
+- [**BearSSL**](https://bearssl.org/) - HTTPS client for GitHub/GitLab key fetching; AES-GCM for AEAD-encrypted OpenSSH private keys
 - [**zlib**](https://zlib.net/) - Compression support required by libwebsockets and FFmpeg
 - [**zstd**](https://facebook.github.io/zstd/) - Network data compression
 - [**Opus**](https://opus-codec.org/) - Audio codec for low-latency voice transmission
 - [**Abseil**](https://abseil.io/) - C++ support library used by WebRTC audio processing
 - [**WebRTC AEC3**](https://github.com/nicnacnic/webrtc_AEC3) - WebRTC acoustic echo cancellation so you can talk to each other without hearing yourself
 - [**Sokol**](https://github.com/floooh/sokol) - Header-only cross-platform utilities (timing, audio)
-- [**SQLite3**](https://www.sqlite.org/) - Discovery session storage and read-only GnuPG keyboxd lookup
+- [**SQLite3 Multiple Ciphers**](https://github.com/utelle/SQLite3MultipleCiphers) - Encrypted discovery session storage and plaintext SQLite support for rate limiting and GnuPG keyboxd
 - [**libdatachannel**](https://github.com/paullouisageneau/libdatachannel) - WebRTC DataChannels
 - [**libwebsockets**](https://libwebsockets.org/) - WebSocket server for browser clients
 - [**miniupnpc**](https://miniupnp.tuxfamily.org/) - Opens ports in your router to ascii-chat so clients can connect
@@ -774,4 +777,8 @@ build/bin/benchmarks "[benchmark]"
 - **Note:** Colored frames are many times larger than monochrome frames due
   to the ANSI color codes.
 
-- We don't really save bandwidth by sending color ascii video. I did the math with Claude Code.
+- Sending truecolor ASCII art at 60 fps at a decent resolution is actually more
+  expensive in bandwidth than sending individual pixels, if we consider a
+  terminal character to be a pixel of an ASCII art image. We do save space by
+  using HEVC and H.264 when possible from client to server before converting to
+  ASCII art, though you can also request raw RGB encoding.

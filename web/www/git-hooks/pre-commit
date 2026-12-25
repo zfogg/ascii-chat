@@ -1,6 +1,6 @@
 #!/bin/bash
 
-if ! bun run build; then
+if ! node "$(git rev-parse --show-toplevel)/scripts/build-web.mjs" www; then
   echo "❌ Build failed - commit aborted" >&2
   exit 1
 fi

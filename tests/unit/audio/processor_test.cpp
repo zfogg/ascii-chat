@@ -44,6 +44,7 @@ TEST_CASE("audio_processor/disabled_processing_preserves_in_place_samples",
   audio_processor_config_t config = audio_processor_default_config(48000);
   audio_processor_t *processor = NULL;
   config.spectral_enabled = false;
+  config.rnnoise_enabled = false;
   config.flags = (audio_processor_flags_t){0};
   REQUIRE((audio_processor_create(&config, &processor)) == (ASCIICHAT_OK));
   memcpy(split, input, sizeof(input));

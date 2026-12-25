@@ -1,4 +1,4 @@
-import type { SessionUiEvent } from "@ascii-chat/shared/wasm";
+import type { SessionUiEvent } from "ascii-chat/wasm";
 export function sessionUiMedia(
   event: SessionUiEvent,
   video: HTMLVideoElement | null,

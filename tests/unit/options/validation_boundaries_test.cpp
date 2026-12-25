@@ -152,9 +152,10 @@ TEST_CASE("option_validation_boundaries/"
     REQUIRE(!(parsers[i]("definitely-invalid", &value, &error)));
     REQUIRE((error) != nullptr);
     REQUIRE((value) == (12345));
-    SAFE_FREE(error);
+    free(error);
+    error = nullptr;
     REQUIRE(!(parsers[i]("value", NULL, &error)));
-    SAFE_FREE(error);
+    free(error);
   }
   int value = 0;
   char *error = NULL;
@@ -171,7 +172,7 @@ TEST_CASE("option_validation_boundaries/"
   REQUIRE(std::strcmp((options->palette_custom), (" .:#")) == 0);
   REQUIRE((options->palette_type) == (PALETTE_CUSTOM));
   REQUIRE(!(parse_palette_chars("", options->palette_custom, &error)));
-  SAFE_FREE(error);
+  free(error);
   SAFE_FREE(options);
 }
 
@@ -188,9 +189,9 @@ TEST_CASE("option_validation_boundaries/"
   REQUIRE((opts.num_identity_keys) == (MAX_SESSION_KEYS));
   REQUIRE((options_collect_identity_keys(&opts, MAX_SESSION_KEYS + 2, args)) ==
           (-1));
-  char path[OPTIONS_BUFF_SIZE + 7];
+  char path[sizeof(options_identity_key_t) + 7];
   memcpy(path, "--key=", 6);
-  memset(path + 6, 'a', OPTIONS_BUFF_SIZE);
+  memset(path + 6, 'a', sizeof(options_identity_key_t));
   memcpy(path + 6, "github:", 7);
   path[sizeof(path) - 1] = '\0';
   args[1] = path;

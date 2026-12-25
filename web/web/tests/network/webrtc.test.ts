@@ -1,10 +1,10 @@
+import { AcdsType, parseSignal, signalPacket } from "ascii-chat/network/acdsProtocol";
+import { WebRTCBridge } from "ascii-chat/network/WebRTCBridge";
+import { type DiscoveryOptions, discoveryRTCConfiguration, WebRTCSession } from "ascii-chat/network/WebRTCSession";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { AcdsType, parseSignal, signalPacket } from "../../src/network/acdsProtocol";
-import { WebRTCBridge } from "../../src/network/WebRTCBridge";
-import { type DiscoveryOptions, discoveryRTCConfiguration, WebRTCSession } from "../../src/network/WebRTCSession";
 import { ConnectionState, PacketType } from "../../src/wasm/client";
 
-vi.mock("../../src/wasm/client", async (original) => ({
+vi.mock("ascii-chat/network/client", async (original) => ({
   ...(await original<typeof import("../../src/wasm/client")>()),
   processClientEvent(event: Record<string, unknown>) {
     if (event["type"] === "send-packet") {
@@ -47,7 +47,7 @@ const signalingHarness = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("../../src/network/ClientConnection", () => ({
+vi.mock("ascii-chat/network/ClientConnection", () => ({
   ClientConnection: class {
     private stateCallback: ((state: number) => void) | null = null;
     private packetCallback:
@@ -87,8 +87,8 @@ vi.mock("../../src/network/ClientConnection", () => ({
   },
 }));
 
-vi.mock("../../src/network/DiscoveryProtocol", async () => {
-  const { SessionRejectedError } = await import("../../src/network/acdsProtocol");
+vi.mock("ascii-chat/network/DiscoveryProtocol", async () => {
+  const { SessionRejectedError } = await import("ascii-chat/network/acdsProtocol");
   return {
     DiscoveryProtocol: class {
       constructor(private send: (type: number, payload: Uint8Array) => void) {}

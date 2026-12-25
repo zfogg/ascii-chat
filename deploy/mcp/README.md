@@ -4,6 +4,12 @@ This stack runs the restricted ascii-chat MCP server behind Caddy. The default p
 
 ## Files and configuration
 
+The checked-in listener config, Caddyfile, and egress script are rendered from
+`.raplace/service.toml`. Change `mcp_port` or `mcp_origin` there and run
+`make templates-deployment` from the repository root. Review the generated
+files alongside the source change. The Compose `.env` still controls
+operator settings such as the public hostname and host bind ports.
+
 - `compose.yml`: production image, Caddy, an egress guard, resource limits and bounded ephemeral storage.
 - `compose.dev.yml`: builds the MCP image from this checkout using `docker/Dockerfile`, tagged `ascii-chat-mcp:dev`.
 - `ascii-chat/config.toml`: mounted read-only as `/tmp/ascii-chat-config.toml`; this location is allowed by ascii-chat's config path validator. It configures restricted HTTP mode, port, four jobs, and downloads. The production download URL comes from TOML; the base file therefore returns that URL even when run on localhost. The development override sets `ASCII_CHAT_DOWNLOADS_URL_PREFIX` from `MCP_PUBLIC_URL` for local testing; environment values override TOML. The binary's `--config` argument precedes `mcp-server`.

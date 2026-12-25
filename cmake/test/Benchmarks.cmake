@@ -4,6 +4,7 @@ include(ExternalProject)
 
 set(benchmark_cmake_args
     -DCMAKE_BUILD_TYPE:STRING=Release
+    -DBUILD_SHARED_LIBS:BOOL=OFF
     -DCMAKE_EXPORT_COMPILE_COMMANDS:BOOL=ON
     -DBUILD_TESTS:BOOL=ON
     -DASCIICHAT_BENCHMARK_SUBBUILD:INTERNAL=ON
@@ -33,14 +34,25 @@ foreach(
   CMAKE_OSX_ARCHITECTURES
   CMAKE_OSX_DEPLOYMENT_TARGET
   CMAKE_OSX_SYSROOT
-  ASCIICHAT_DEPS_CACHE_ROOT
+  DEPENDENCY_CACHE_ROOT
   ASCIICHAT_BUILD_DEPS_FROM_SOURCE
   USE_VCPKG
   VCPKG_TARGET_TRIPLET
   DEFER_NATIVE_BINARY
   Python3_EXECUTABLE)
   if(DEFINED ${var} AND NOT "${${var}}" STREQUAL "")
-    string(REPLACE ";" "|" value "${${var}}")
+    set(value "${${var}}")
+    # A Debug parent can use DLLs, including the release-only ASan triplet.
+    # Let the child's toolchain populate its own static package search paths.
+    if(WIN32 AND VCPKG_TARGET_TRIPLET MATCHES "^([^-]+)-windows(-release)?$")
+      set(_static_triplet "${CMAKE_MATCH_1}-windows-static")
+      if(var STREQUAL "VCPKG_TARGET_TRIPLET")
+        set(value "${_static_triplet}")
+      elseif(var STREQUAL "CMAKE_PREFIX_PATH")
+        list(FILTER value EXCLUDE REGEX "/${VCPKG_TARGET_TRIPLET}(/|$)")
+      endif()
+    endif()
+    string(REPLACE ";" "|" value "${value}")
     list(APPEND benchmark_cmake_args "-D${var}:STRING=${value}")
   endif()
 endforeach()

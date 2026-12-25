@@ -59,14 +59,20 @@
  * Non-terminal output and finite snapshots use synchronous output, without the
  * interactive warning. Recording happens before terminal presentation and is not
  * suppressed by the warning. Shutdown joins the presentation thread before keyboard,
- * log, option, and named-registry teardown.
+ * log, option, and named-registry teardown. During signal shutdown the join is
+ * bounded: if a terminal stops accepting output, the presentation thread retains
+ * its snapshots and terminal handle until process exit instead of freeing memory
+ * still in use or blocking shutdown indefinitely. Diagnostic and statistics
+ * workers are stopped before their process-wide state is reclaimed.
  *
  * Interactive presentation takes ownership of the terminal's alternate screen
  * when the controller starts. The alternate screen begins at the home position
  * with the cursor hidden and has no application scrollback, so live TUI and ASCII
  * frames cannot be scrolled independently of the screen. Controller shutdown
- * restores the normal screen, cursor, and terminal attributes; redirected output
- * and snapshot mode do not enter the alternate screen.
+ * restores the normal screen, cursor, and terminal attributes when output is
+ * available. If a blocked terminal prevents the presenter from stopping, shutdown
+ * skips further terminal writes. Redirected output and snapshot mode do not enter
+ * the alternate screen.
  *
  * ## Audio visualizations
  *

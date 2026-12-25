@@ -82,6 +82,31 @@ typedef enum {
   INSTALL_METHOD_UNKNOWN,   ///< Unknown installation method
 } install_method_t;
 
+/** Callback used to probe whether an HTTPS release URL is reachable. */
+typedef bool (*update_check_url_probe_fn)(const char *hostname,
+                                          const char *path, void *user_data);
+
+/**
+ * @brief Verify that a release URL is valid HTTPS and reachable (not 404)
+ *
+ * Uses @p probe to check the parsed hostname and path.
+ *
+ * @param release_url Release URL to verify (must be https://...)
+ * @param probe Probe callback returning true if the resource is reachable
+ * @param user_data Optional context passed to @p probe
+ * @return ASCIICHAT_OK if reachable, error otherwise
+ */
+asciichat_error_t update_check_verify_release_url_with_probe(
+    const char *release_url, update_check_url_probe_fn probe, void *user_data);
+
+/**
+ * @brief Verify that a release URL is valid HTTPS and returns HTTP 200
+ *
+ * @param release_url Release URL to verify (must be https://...)
+ * @return ASCIICHAT_OK if reachable (HTTP 200), error otherwise
+ */
+asciichat_error_t update_check_verify_release_url(const char *release_url);
+
 /**
  * @brief Check for updates from GitHub releases API
  *

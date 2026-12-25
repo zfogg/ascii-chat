@@ -8,7 +8,9 @@
  * @{
  */
 
+#include "aead.h"
 #include <ascii-chat/crypto/record.h>
+#include <ascii-chat/network/packet/packet.h>
 #include <recast/defer.h>
 
 #include <ascii-chat/buffer.h>
@@ -16,8 +18,16 @@
 #include <sodium.h>
 #include <string.h>
 
-#define CRYPTO_RECORD_PREFIX_SIZE 24
-#define CRYPTO_RECORD_EPOCH_SIZE 8
+/* The packet header is canonical for encrypted packets. Framing validates
+ * its fixed fields before passing a payload to the record layer. */
+#define RECORD_AAD_SIZE (sizeof(packet_header_t) + CRYPTO_RECORD_HEADER_SIZE)
+
+static void record_aad(uint8_t aad[RECORD_AAD_SIZE], const uint8_t *record,
+                       size_t length) {
+  packet_header_t header = packet_encrypted_header(length);
+  memcpy(aad, &header, sizeof(header));
+  memcpy(aad + sizeof(header), record, CRYPTO_RECORD_HEADER_SIZE);
+}
 
 static bool valid_flow(unsigned traffic_class, unsigned delivery) {
   return (unsigned)traffic_class <= (CRYPTO_RECORD_CHANNELS - 1) &&
@@ -69,46 +79,38 @@ asciichat_error_t crypto_record_seal_into_domain(
                      "Record encryption is not ready for this flow");
   if (!packet || !length)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing record plaintext");
-  if (length > CRYPTO_MAX_PLAINTEXT_SIZE - CRYPTO_RECORD_PREFIX_SIZE ||
+  if (length > CRYPTO_RECORD_MAX_PACKET_SIZE ||
       state->send_sequence[traffic_class][delivery] == UINT64_MAX)
     return SET_ERRNO(ERROR_NETWORK_SIZE,
                      "Record packet or sequence limit exceeded");
-  size_t plain_length = CRYPTO_RECORD_PREFIX_SIZE + length;
-  size_t cipher_capacity =
-      plain_length + state->crypto->nonce_size + state->crypto->mac_size;
-  if (capacity < CRYPTO_RECORD_EPOCH_SIZE + cipher_capacity)
+  const size_t cipher_capacity =
+      length + state->crypto->nonce_size + state->crypto->mac_size;
+  if (capacity < CRYPTO_RECORD_HEADER_SIZE + cipher_capacity)
     return SET_ERRNO(ERROR_NETWORK_SIZE,
                      "Record ciphertext output is too small");
-  buffer_domain_t *record_buffer_domain =
-      requested_domain ? requested_domain
-                       : (traffic_class == CRYPTO_RECORD_CONTROL_CHANNEL
-                              ? buffer_control_domain()
-                              : NULL);
-  uint8_t *plain = buffer_alloc(record_buffer_domain, plain_length);
-  if (!plain) {
-    return SET_ERRNO(ERROR_MEMORY, "Cannot allocate Record packet");
-  }
-  memcpy(plain, "ACR1", 4);
-  plain[4] = state->server ? 1 : 0;
-  plain[5] = (uint8_t)traffic_class;
-  plain[6] = (uint8_t)delivery;
-  plain[7] = 0;
+  (void)requested_domain;
+
   uint64_t sequence = state->send_sequence[traffic_class][delivery] + 1;
-  uint64_t network_sequence = HOST_TO_NET_U64(sequence);
-  memcpy(plain + 8, &network_sequence, sizeof(network_sequence));
   uint64_t network_epoch = HOST_TO_NET_U64(state->key_epoch);
-  memcpy(plain + 16, &network_epoch, sizeof(network_epoch));
-  memcpy(plain + CRYPTO_RECORD_PREFIX_SIZE, packet, length);
-  size_t cipher_length = 0;
-  crypto_result_t crypto_result = crypto_encrypt(
-      state->crypto, plain, plain_length, wire + CRYPTO_RECORD_EPOCH_SIZE,
-      cipher_capacity, &cipher_length);
-  buffer_release(plain);
-  if (crypto_result != CRYPTO_OK) {
-    return SET_ERRNO(ERROR_CRYPTO, "Cannot encrypt Record packet");
-  }
+  uint64_t network_sequence = HOST_TO_NET_U64(sequence);
+  uint64_t network_length = HOST_TO_NET_U64((uint64_t)length);
   memcpy(wire, &network_epoch, sizeof(network_epoch));
-  cipher_length += CRYPTO_RECORD_EPOCH_SIZE;
+  memcpy(wire + 8, "ACR3", 4);
+  wire[12] = state->server ? 1 : 0;
+  wire[13] = (uint8_t)traffic_class;
+  wire[14] = (uint8_t)delivery;
+  wire[15] = 0;
+  memcpy(wire + 16, &network_sequence, sizeof(network_sequence));
+  memcpy(wire + 24, &network_length, sizeof(network_length));
+
+  uint8_t aad[RECORD_AAD_SIZE];
+  record_aad(aad, wire, CRYPTO_RECORD_HEADER_SIZE + cipher_capacity);
+  size_t cipher_length = 0;
+  if (crypto_encrypt_aad(state->crypto, packet, length,
+                         wire + CRYPTO_RECORD_HEADER_SIZE, cipher_capacity,
+                         &cipher_length, aad, sizeof(aad)) != CRYPTO_OK)
+    return SET_ERRNO(ERROR_CRYPTO, "Cannot encrypt Record packet");
+  cipher_length += CRYPTO_RECORD_HEADER_SIZE;
   state->send_sequence[traffic_class][delivery] = sequence;
   *out_length = cipher_length;
   return ASCIICHAT_OK;
@@ -130,11 +132,11 @@ asciichat_error_t crypto_record_open_sequence(
        !valid_flow(traffic_class, delivery)))
     return SET_ERRNO(ERROR_INVALID_STATE,
                      "Record decryption is not ready for this flow");
-  const size_t record_overhead = CRYPTO_RECORD_EPOCH_SIZE +
+  const size_t record_overhead = CRYPTO_RECORD_HEADER_SIZE +
                                  (size_t)state->crypto->nonce_size +
                                  (size_t)state->crypto->mac_size;
-  if (!packet || length < record_overhead ||
-      length > CRYPTO_RECORD_EPOCH_SIZE + CRYPTO_MAX_PLAINTEXT_SIZE +
+  if (!packet || length <= record_overhead ||
+      length > CRYPTO_RECORD_HEADER_SIZE + CRYPTO_RECORD_MAX_PACKET_SIZE +
                    (size_t)state->crypto->nonce_size +
                    (size_t)state->crypto->mac_size)
     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
@@ -166,8 +168,11 @@ asciichat_error_t crypto_record_open_sequence(
       return SET_ERRNO(ERROR_CRYPTO, "Unknown or retired record key epoch");
     }
   }
-  cipher += CRYPTO_RECORD_EPOCH_SIZE;
-  cipher_length -= CRYPTO_RECORD_EPOCH_SIZE;
+  const uint8_t *record = packet;
+  uint8_t aad[RECORD_AAD_SIZE];
+  record_aad(aad, record, length);
+  cipher += CRYPTO_RECORD_HEADER_SIZE;
+  cipher_length -= CRYPTO_RECORD_HEADER_SIZE;
   uint8_t *plain = buffer_alloc(NULL, cipher_length);
   if (!plain) {
     if (pending)
@@ -177,29 +182,31 @@ asciichat_error_t crypto_record_open_sequence(
   defer(if (plain) buffer_release(plain));
   size_t plain_length = 0;
   crypto_result_t crypto_result =
-      crypto_decrypt(decrypt_crypto, cipher, cipher_length, plain,
-                     cipher_length, &plain_length);
+      crypto_decrypt_aad(decrypt_crypto, cipher, cipher_length, plain,
+                         cipher_length, &plain_length, aad, sizeof(aad));
   if (pending)
     sodium_memzero(&pending_crypto, sizeof(pending_crypto));
   if (crypto_result != CRYPTO_OK) {
     return SET_ERRNO(ERROR_CRYPTO, "Cannot authenticate Record packet");
   }
-  if (plain_length < CRYPTO_RECORD_PREFIX_SIZE || memcmp(plain, "ACR1", 4) ||
-      plain[4] != (state->server ? 0 : 1) ||
+  uint64_t network_length;
+  memcpy(&network_length, record + 24, sizeof(network_length));
+  if (NET_TO_HOST_U64(network_length) != plain_length ||
+      memcmp(record + 8, "ACR3", 4) || record[12] != (state->server ? 0 : 1) ||
       (traffic_class != CRYPTO_RECORD_ANY_CHANNEL &&
-       plain[5] != traffic_class) ||
-      plain[5] >= CRYPTO_RECORD_CHANNELS || plain[6] != (uint8_t)delivery ||
-      plain[7] || memcmp(plain + 16, &network_epoch, sizeof(network_epoch))) {
+       record[13] != traffic_class) ||
+      record[13] >= CRYPTO_RECORD_CHANNELS || record[14] != (uint8_t)delivery ||
+      record[15]) {
     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
                      "Invalid authenticated record flow metadata");
   }
-  traffic_class = plain[5];
+  traffic_class = record[13];
   if (epoch == state->previous_epoch && state->previous_valid &&
       !state->previous_allowed[traffic_class]) {
     return SET_ERRNO(ERROR_CRYPTO, "Retired record channel epoch");
   }
   uint64_t network_sequence;
-  memcpy(&network_sequence, plain + 8, sizeof(network_sequence));
+  memcpy(&network_sequence, record + 16, sizeof(network_sequence));
   uint64_t sequence = NET_TO_HOST_U64(network_sequence);
   uint64_t high = state->receive_high[traffic_class][delivery];
   uint64_t seen = state->datagram_seen[traffic_class];
@@ -209,10 +216,8 @@ asciichat_error_t crypto_record_open_sequence(
         (seen & (UINT64_C(1) << (high - sequence)))))) {
     return SET_ERRNO(ERROR_CRYPTO, "Replayed or stale Record packet");
   }
-  size_t inner_length = plain_length - CRYPTO_RECORD_PREFIX_SIZE;
   asciichat_error_t result =
-      validate ? validate(context, traffic_class, delivery,
-                          plain + CRYPTO_RECORD_PREFIX_SIZE, inner_length)
+      validate ? validate(context, traffic_class, delivery, plain, plain_length)
                : ASCIICHAT_OK;
   if (result != ASCIICHAT_OK) {
     return result;
@@ -239,10 +244,9 @@ asciichat_error_t crypto_record_open_sequence(
   state->last_receive_epoch = epoch;
   state->last_receive_channel = traffic_class;
   state->last_receive_delivery = delivery;
-  memmove(plain, plain + CRYPTO_RECORD_PREFIX_SIZE, inner_length);
   *out = plain;
   plain = NULL;
-  *out_length = inner_length;
+  *out_length = plain_length;
   if (sequence_out)
     *sequence_out = sequence;
   return ASCIICHAT_OK;

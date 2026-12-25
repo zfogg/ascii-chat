@@ -1,5 +1,5 @@
+import { ClientConnection } from "ascii-chat/network/ClientConnection";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { ClientConnection } from "../../src/network/ClientConnection";
 import {
   configureClientCrypto,
   ConnectionState,
@@ -16,7 +16,7 @@ const sockets = vi.hoisted(() => ({
     isConnected(): boolean;
   }>,
 }));
-vi.mock("../../src/network/SocketBridge", () => ({
+vi.mock("ascii-chat/network/SocketBridge", () => ({
   SocketBridge: class {
     private connected = false;
     constructor(private options: { onStateChange: (state: string) => void }) {
@@ -41,7 +41,7 @@ vi.mock("../../src/network/SocketBridge", () => ({
     }
   },
 }));
-vi.mock("../../src/wasm/client", async (importOriginal) => ({
+vi.mock("ascii-chat/network/client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../src/wasm/client")>()),
   initClientWasm: vi.fn().mockResolvedValue(undefined),
   cleanupClientWasm: vi.fn(),

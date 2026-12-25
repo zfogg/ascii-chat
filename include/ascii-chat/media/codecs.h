@@ -19,6 +19,7 @@
 
 #pragma once
 
+#include <ascii-chat/media/codec-values.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -31,10 +32,12 @@ extern "C" {
  * @ingroup media
  */
 typedef enum {
-  VIDEO_CODEC_RGBA = 0, ///< Raw RGBA (4 bytes per pixel, uncompressed)
-  VIDEO_CODEC_H265 = 1, ///< H.265 (HEVC) video codec
-  VIDEO_CODEC_JPEG = 2, ///< JPEG still frame codec
-  VIDEO_CODEC_H264 = 3, ///< H.264 (AVC) video codec
+  VIDEO_CODEC_RGBA = ASCIICHAT_VIDEO_CODEC_ID_RGBA, ///< Raw RGBA (4 bytes per
+                                                    ///< pixel, uncompressed)
+  VIDEO_CODEC_H265 =
+      ASCIICHAT_VIDEO_CODEC_ID_H265, ///< H.265 (HEVC) video codec
+  VIDEO_CODEC_JPEG = ASCIICHAT_VIDEO_CODEC_ID_JPEG, ///< JPEG still frame codec
+  VIDEO_CODEC_H264 = ASCIICHAT_VIDEO_CODEC_ID_H264, ///< H.264 (AVC) video codec
 } video_codec_t;
 
 /**
@@ -68,8 +71,9 @@ typedef enum {
  * @ingroup media
  */
 typedef enum {
-  AUDIO_CODEC_RAW = 0,  ///< Raw PCM audio (uncompressed)
-  AUDIO_CODEC_OPUS = 1, ///< Opus audio codec
+  AUDIO_CODEC_RAW =
+      ASCIICHAT_AUDIO_CODEC_ID_RAW, ///< Raw PCM audio (uncompressed)
+  AUDIO_CODEC_OPUS = ASCIICHAT_AUDIO_CODEC_ID_OPUS, ///< Opus audio codec
 } audio_codec_t;
 
 /**
@@ -90,7 +94,8 @@ typedef enum {
  * @ingroup media
  */
 #define AUDIO_CAP_STEREO                                                       \
-  ((uint32_t)(1u << 8)) ///< Interleaved stereo PCM and stereo Opus output
+  ((uint32_t)(1u << ASCIICHAT_AUDIO_STEREO_BIT)) ///< Interleaved stereo PCM and
+                                                 ///< stereo Opus output
 #define AUDIO_CODEC_CAP_ALL                                                    \
   (AUDIO_CODEC_CAP_RAW | AUDIO_CODEC_CAP_OPUS | AUDIO_CAP_STEREO)
 

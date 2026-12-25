@@ -12,6 +12,8 @@
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/network/errors.h>
 #include <ascii-chat/network/network.h>
+#include <ascii-chat/util/endian.h>
+#include <ascii-chat/version.h>
 #include <string.h>
 
 bool network_error_is_local_rejection(asciichat_error_t code) {
@@ -73,6 +75,23 @@ asciichat_error_t network_error_from_acip(uint8_t code) {
     return ERROR_INTERNAL;
   }
 }
+asciichat_error_t
+network_error_check_protocol_version(const protocol_version_packet_t *version,
+                                     bool exact) {
+  unsigned major = NET_TO_HOST_U16(version->protocol_version);
+  unsigned minor = NET_TO_HOST_U16(version->protocol_revision);
+  unsigned patch = NET_TO_HOST_U16(version->protocol_patch);
+  if (major != PROTOCOL_VERSION_MAJOR ||
+      (exact &&
+       (minor != PROTOCOL_VERSION_MINOR || patch != PROTOCOL_VERSION_PATCH)))
+    return SET_ERRNO(
+        ERROR_NETWORK_PROTOCOL,
+        "ACIP protocol mismatch: peer uses %u.%u.%u, local version is %u.%u.%u",
+        major, minor, patch, (unsigned)PROTOCOL_VERSION_MAJOR,
+        (unsigned)PROTOCOL_VERSION_MINOR, (unsigned)PROTOCOL_VERSION_PATCH);
+  return ASCIICHAT_OK;
+}
+
 asciichat_error_t network_error_decode(packet_type_t type, const void *payload,
                                        size_t size) {
   asciichat_error_t code;

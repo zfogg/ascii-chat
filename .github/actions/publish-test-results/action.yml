@@ -99,13 +99,29 @@ runs:
           find . -name "*.xml" -type f 2>/dev/null | sed -n '1,10p'
         fi
 
+    - name: Prepare consolidated JUnit report
+      id: junit
+      if: always()
+      shell: bash
+      env:
+        TEST_XML_DIR: ${{ inputs.test-xml-dir }}
+        RUNNER_TEMP_DIR: ${{ runner.temp }}
+      run: |
+        files=$(python3 .github/scripts/prepare_junit_upload.py "$TEST_XML_DIR" "$RUNNER_TEMP_DIR/ascii-chat-junit.xml")
+        if [ -n "$files" ]; then
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+          echo "has_reports=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "::warning::No JUnit reports were generated."
+        fi
+
     # Publish test results to GitHub checks (Linux)
     - name: Publish Test Results to GitHub (Linux)
       uses: EnricoMi/publish-unit-test-result-action@v2
-      if: always() && runner.os == 'Linux'
+      if: always() && runner.os == 'Linux' && steps.junit.outputs.has_reports == 'true'
       with:
         files: |
-          ${{ inputs.test-xml-dir }}/*.xml
+          ${{ steps.junit.outputs.files }}
         check_name: |
           ${{ inputs.test-type == 'unit' && format('{0} Tests ({1}-{2})', 'Unit', inputs.os-name, inputs.build-type) ||
               inputs.test-type == 'integration' && format('{0} Tests ({1})', 'Integration', inputs.os-name) ||
@@ -121,10 +137,10 @@ runs:
     # Publish test results to GitHub checks (macOS)
     - name: Publish Test Results to GitHub (macOS)
       uses: EnricoMi/publish-unit-test-result-action/macos@v2
-      if: always() && runner.os == 'macOS'
+      if: always() && runner.os == 'macOS' && steps.junit.outputs.has_reports == 'true'
       with:
         files: |
-          ${{ inputs.test-xml-dir }}/*.xml
+          ${{ steps.junit.outputs.files }}
         check_name: |
           ${{ inputs.test-type == 'unit' && format('{0} Tests ({1}-{2})', 'Unit', inputs.os-name, inputs.build-type) ||
               inputs.test-type == 'integration' && format('{0} Tests ({1})', 'Integration', inputs.os-name) ||
@@ -140,10 +156,10 @@ runs:
     # Publish test results to GitHub checks (Windows)
     - name: Publish Test Results to GitHub (Windows)
       uses: EnricoMi/publish-unit-test-result-action/windows@v2
-      if: always() && runner.os == 'Windows'
+      if: always() && runner.os == 'Windows' && steps.junit.outputs.has_reports == 'true'
       with:
         files: |
-          ${{ inputs.test-xml-dir }}/*.xml
+          ${{ steps.junit.outputs.files }}
         check_name: |
           ${{ inputs.test-type == 'unit' && format('{0} Tests ({1}-{2})', 'Unit', inputs.os-name, inputs.build-type) ||
               inputs.test-type == 'integration' && format('{0} Tests ({1})', 'Integration', inputs.os-name) ||
@@ -161,27 +177,13 @@ runs:
       with:
         python-version: "3.12"
 
-    - name: Prepare test JUnit files for Codecov
-      id: junit
-      if: always()
-      shell: bash
-      env:
-        TEST_XML_DIR: ${{ inputs.test-xml-dir }}
-      run: |
-        files=$(python .github/scripts/prepare_junit_upload.py "$TEST_XML_DIR")
-        if [ -n "$files" ]; then
-          echo "files=$files" >> "$GITHUB_OUTPUT"
-          echo "has_reports=true" >> "$GITHUB_OUTPUT"
-        else
-          echo "::warning::No valid JUnit reports to upload. Check the preceding build and test steps."
-        fi
-
     - name: Install pinned Codecov CLI from PyPI
       id: codecov-cli
       shell: bash
       run: |
         python3 -m pip install --disable-pip-version-check codecov-cli==11.3.1
-        echo "binary=$(command -v codecovcli)" >> "$GITHUB_OUTPUT"
+        binary=$(python3 -c "import shutil, sys; path = shutil.which('codecovcli'); sys.exit(1) if not path else print(path)")
+        echo "binary=$binary" >> "$GITHUB_OUTPUT"
 
     # Upload test results to Codecov
     - name: Upload Test Results to Codecov

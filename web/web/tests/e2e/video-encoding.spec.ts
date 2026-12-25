@@ -80,6 +80,8 @@ test.beforeAll(async () => {
       String(acdsPort),
       "--websocket-port",
       String(acdsPort + 1),
+      "--database-password",
+      "FixtureOnly!7ChaCha",
       "--database",
       path.join(root, "acds.db"),
       "--status-screen=false",

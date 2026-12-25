@@ -26,10 +26,12 @@ typedef struct quic_endpoint quic_endpoint_t;
 typedef struct http_server http_server_t;
 
 typedef struct {
-  const char *alpn;             /**< NULL selects "acip/1". */
-  const char *certificate_file; /**< Required for listeners. */
-  const char *private_key_file; /**< Required for listeners. */
-  const char *ca_file;          /**< NULL selects system trust for clients. */
+  const char *alpn; /**< NULL selects "acip/1". */
+  const char
+      *certificate_file; /**< Certificate path or PEM required for listeners. */
+  const char *
+      private_key_file; /**< PEM private key or path, required for listeners. */
+  const char *ca_file; /**< PEM trust bundle or path. NULL uses system trust. */
   const char *webtransport_origin; /**< Exact HTTPS origin; enables the server
                                       HTTP/3 listener. */
   const char
@@ -45,6 +47,8 @@ typedef struct {
   /** Optional shared HTTP handler for generic HTTP/3 requests on this endpoint.
    */
   http_server_t *http_server;
+  const char
+      *private_key_password; /**< Optional passphrase for the listener key. */
 } quic_config_t;
 
 /** Attach the shared HTTP handler before accepting new HTTP/3 streams. */

@@ -192,6 +192,8 @@ def run(options, transport):
                     str(identity),
                     "--websocket-port",
                     str(acds_ws),
+                    "--database-password",
+                    "FixtureOnly!7ChaCha",
                     "--database",
                     str(output / "acds.db"),
                     "--status-screen=false",

@@ -1,0 +1,62 @@
+[value.option.enum.log-level]
+stem = "g_log_level"
+integer = true
+description = true
+
+[[value.option.enum.log-level.entries]]
+macro = "OPT_LOG_LEVEL_DEV"
+native = "LOG_DEV"
+description = "Development (most verbose, includes function traces)"
+
+[[value.option.enum.log-level.entries]]
+macro = "OPT_LOG_LEVEL_DEBUG"
+native = "LOG_DEBUG"
+description = "Debug (includes internal state tracking)"
+
+[[value.option.enum.log-level.entries]]
+macro = "OPT_LOG_LEVEL_INFO"
+native = "LOG_INFO"
+description = "Informational (key lifecycle events)"
+
+[[value.option.enum.log-level.entries]]
+macro = "OPT_LOG_LEVEL_WARN"
+native = "LOG_WARN"
+description = "Warnings (unusual conditions)"
+
+[[value.option.enum.log-level.entries]]
+macro = "OPT_LOG_LEVEL_ERROR"
+native = "LOG_ERROR"
+description = "Errors only"
+
+[[value.option.enum.log-level.entries]]
+macro = "OPT_LOG_LEVEL_FATAL"
+native = "LOG_FATAL"
+description = "Fatal errors only"
+
+[value.option.enum.completions]
+stem = "g_completion_shell"
+integer = false
+description = false
+
+[[value.option.enum.completions.entries]]
+macro = "OPT_COMPLETION_SHELL_BASH"
+
+[[value.option.enum.completions.entries]]
+macro = "OPT_COMPLETION_SHELL_FISH"
+
+[[value.option.enum.completions.entries]]
+macro = "OPT_COMPLETION_SHELL_ZSH"
+
+[[value.option.enum.completions.entries]]
+macro = "OPT_COMPLETION_SHELL_POWERSHELL"
+
+[value.option.enum.transport]
+stem = "g_mcp_transport"
+integer = false
+description = false
+
+[[value.option.enum.transport.entries]]
+value = "http"
+
+[[value.option.enum.transport.entries]]
+value = "stdio"

@@ -7,9 +7,17 @@
 #include <ascii-chat/log/mmap.h>
 #include <ascii-chat/tests/logging.h>
 #include <errno.h>
+#include <libplatform/filesystem.h>
 #include <stdio.h>
+#include <string>
 #include <sys/stat.h>
 #include <unistd.h>
+
+static std::string temp_log_path(const char *filename) {
+  char dir[PLATFORM_MAX_PATH_LENGTH] = "/tmp";
+  platform_get_temp_dir(dir, sizeof(dir));
+  return std::string(dir) + "/" + filename;
+}
 
 // Each test uses unique paths to avoid race conditions with parallel execution
 // The paths include the test name to ensure isolation
@@ -22,7 +30,8 @@ static void cleanup_files(const char *log_path) {
 // Test initialization and destruction
 // Use verbose logging with debug level enabled and stdout/stderr not disabled
 TEST_CASE("mmap_logging/init_destroy", "[mmap_logging] [unit]") {
-  const char *log_path = "/tmp/mmap_test_init_destroy.log";
+  std::string log_path_str = temp_log_path("mmap_test_init_destroy.log");
+  const char *log_path = log_path_str.c_str();
   cleanup_files(log_path);
 
   asciichat_error_t result = log_mmap_init_simple(log_path, 0);
@@ -39,7 +48,8 @@ TEST_CASE("mmap_logging/init_destroy", "[mmap_logging] [unit]") {
 
 // Test that log file is created
 TEST_CASE("mmap_logging/creates_log_file", "[mmap_logging] [unit]") {
-  const char *log_path = "/tmp/mmap_test_creates_log.log";
+  std::string log_path_str = temp_log_path("mmap_test_creates_log.log");
+  const char *log_path = log_path_str.c_str();
   cleanup_files(log_path);
 
   asciichat_error_t result = log_mmap_init_simple(log_path, 0);
@@ -59,7 +69,8 @@ TEST_CASE("mmap_logging/creates_log_file", "[mmap_logging] [unit]") {
 
 // Test that written text is in the file
 TEST_CASE("mmap_logging/text_is_readable", "[mmap_logging] [unit]") {
-  const char *log_path = "/tmp/mmap_test_text_readable.log";
+  std::string log_path_str = temp_log_path("mmap_test_text_readable.log");
+  const char *log_path = log_path_str.c_str();
   cleanup_files(log_path);
 
   asciichat_error_t result = log_mmap_init_simple(log_path, 0);
@@ -82,7 +93,8 @@ TEST_CASE("mmap_logging/text_is_readable", "[mmap_logging] [unit]") {
 
 // Test writing and statistics
 TEST_CASE("mmap_logging/write_and_stats", "[mmap_logging] [unit]") {
-  const char *log_path = "/tmp/mmap_test_write_stats.log";
+  std::string log_path_str = temp_log_path("mmap_test_write_stats.log");
+  const char *log_path = log_path_str.c_str();
   cleanup_files(log_path);
 
   asciichat_error_t result = log_mmap_init_simple(log_path, 0);
@@ -107,7 +119,8 @@ TEST_CASE("mmap_logging/write_and_stats", "[mmap_logging] [unit]") {
 
 // Test sync for errors
 TEST_CASE("mmap_logging/error_triggers_sync", "[mmap_logging] [unit]") {
-  const char *log_path = "/tmp/mmap_test_error_sync.log";
+  std::string log_path_str = temp_log_path("mmap_test_error_sync.log");
+  const char *log_path = log_path_str.c_str();
   cleanup_files(log_path);
 
   asciichat_error_t result = log_mmap_init_simple(log_path, 0);
@@ -128,7 +141,8 @@ TEST_CASE("mmap_logging/error_triggers_sync", "[mmap_logging] [unit]") {
 
 // Test config struct initialization
 TEST_CASE("mmap_logging/config_struct_init", "[mmap_logging] [unit]") {
-  const char *log_path = "/tmp/mmap_test_config.log";
+  std::string log_path_str = temp_log_path("mmap_test_config.log");
+  const char *log_path = log_path_str.c_str();
   cleanup_files(log_path);
 
   log_mmap_config_t config = {
@@ -156,7 +170,8 @@ TEST_CASE("mmap_logging/config_struct_init", "[mmap_logging] [unit]") {
 
 // Test double init (should destroy first, then reinit)
 TEST_CASE("mmap_logging/double_init", "[mmap_logging] [unit]") {
-  const char *log_path = "/tmp/mmap_test_double_init.log";
+  std::string log_path_str = temp_log_path("mmap_test_double_init.log");
+  const char *log_path = log_path_str.c_str();
   cleanup_files(log_path);
 
   asciichat_error_t result1 = log_mmap_init_simple(log_path, 0);
@@ -174,7 +189,8 @@ TEST_CASE("mmap_logging/double_init", "[mmap_logging] [unit]") {
 
 // Test that mmap logging is lock-free (basic sanity check)
 TEST_CASE("mmap_logging/lock_free_sanity", "[mmap_logging] [unit]") {
-  const char *log_path = "/tmp/mmap_test_lockfree.log";
+  std::string log_path_str = temp_log_path("mmap_test_lockfree.log");
+  const char *log_path = log_path_str.c_str();
   cleanup_files(log_path);
 
   asciichat_error_t result = log_mmap_init_simple(log_path, 0);

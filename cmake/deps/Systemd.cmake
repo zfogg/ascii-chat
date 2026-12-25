@@ -3,14 +3,12 @@ if(NOT USE_MUSL)
   if(PLATFORM_LINUX)
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(_asciichat_systemd REQUIRED libsystemd)
-    add_library(asciichat-systemd INTERFACE)
+    add_library(systemd INTERFACE)
     target_include_directories(
-      asciichat-systemd
+      systemd
       INTERFACE ${_asciichat_systemd_INCLUDE_DIRS})
-    target_link_libraries(
-      asciichat-systemd
-      INTERFACE ${_asciichat_systemd_LIBRARIES})
-    target_compile_definitions(asciichat-systemd INTERFACE HAVE_LIBSYSTEMD=1)
+    target_link_libraries(systemd INTERFACE ${_asciichat_systemd_LIBRARIES})
+    target_compile_definitions(systemd INTERFACE HAVE_LIBSYSTEMD=1)
   endif()
   return()
 endif()
@@ -25,11 +23,9 @@ find_program(ASCIICHAT_MESON_EXECUTABLE meson REQUIRED)
 find_program(ASCIICHAT_MAKE_EXECUTABLE make REQUIRED)
 
 set(SYSTEMD_VERSION 256.9)
-set(SYSTEMD_PREFIX "${ASCIICHAT_DEPS_CACHE_DIR}/musl/systemd-${SYSTEMD_VERSION}"
-)
-set(SYSTEMD_CACHE_DIR
-    "${ASCIICHAT_DEPS_CACHE_DIR}/musl/systemd-${SYSTEMD_VERSION}")
-set(SYSTEMD_SOURCE "${SYSTEMD_CACHE_DIR}/src")
+set(SYSTEMD_CACHE_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/systemd")
+set(SYSTEMD_PREFIX "${SYSTEMD_CACHE_DIR}/install")
+set(SYSTEMD_SOURCE "${DEPENDENCY_CACHE_SRC_DIR}/systemd")
 set(SYSTEMD_BUILD "${SYSTEMD_CACHE_DIR}/build")
 set(SYSTEMD_ARCHIVE "${SYSTEMD_CACHE_DIR}/systemd-${SYSTEMD_VERSION}.tar.gz")
 file(MAKE_DIRECTORY "${SYSTEMD_CACHE_DIR}")
@@ -41,11 +37,10 @@ file(MAKE_DIRECTORY "${SYSTEMD_PREFIX}/include")
 # libraries from util-linux with the musl toolchain; using Ubuntu's glibc
 # archives here would invalidate the fully-static musl artifact.
 set(UTIL_LINUX_VERSION 2.40.4)
-set(UTIL_LINUX_CACHE_DIR
-    "${ASCIICHAT_DEPS_CACHE_DIR}/musl/util-linux-${UTIL_LINUX_VERSION}")
+set(UTIL_LINUX_CACHE_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/util-linux")
 set(UTIL_LINUX_ARCHIVE
     "${UTIL_LINUX_CACHE_DIR}/util-linux-${UTIL_LINUX_VERSION}.tar.xz")
-set(UTIL_LINUX_SOURCE "${UTIL_LINUX_CACHE_DIR}/src")
+set(UTIL_LINUX_SOURCE "${DEPENDENCY_CACHE_SRC_DIR}/util-linux")
 set(UTIL_LINUX_BUILD "${UTIL_LINUX_CACHE_DIR}/build")
 set(UTIL_LINUX_PREFIX "${UTIL_LINUX_CACHE_DIR}/prefix")
 file(MAKE_DIRECTORY "${UTIL_LINUX_CACHE_DIR}")
@@ -58,7 +53,7 @@ if(NOT EXISTS "${UTIL_LINUX_ARCHIVE}")
     SHOW_PROGRESS)
 endif()
 if(NOT EXISTS "${UTIL_LINUX_SOURCE}/configure")
-  file(MAKE_DIRECTORY "${UTIL_LINUX_SOURCE}")
+  file(MAKE_DIRECTORY "${DEPENDENCY_CACHE_SRC_DIR}")
   execute_process(
     COMMAND ${CMAKE_COMMAND} -E tar xf "${UTIL_LINUX_ARCHIVE}"
     WORKING_DIRECTORY "${UTIL_LINUX_CACHE_DIR}")
@@ -73,7 +68,7 @@ set(_util_linux_cflags
 set(_util_linux_ldflags
     "${ASCIICHAT_MUSL_TARGET_FLAG} -fuse-ld=lld -static -L${MUSL_LIBDIR}")
 externalproject_add(
-  asciichat-util-linux-musl
+  util-linux-musl
   SOURCE_DIR "${UTIL_LINUX_SOURCE}"
   BINARY_DIR "${UTIL_LINUX_BUILD}"
   CONFIGURE_COMMAND
@@ -120,7 +115,7 @@ if(NOT EXISTS "${SYSTEMD_ARCHIVE}")
     SHOW_PROGRESS)
 endif()
 if(NOT EXISTS "${SYSTEMD_SOURCE}/meson.build")
-  file(MAKE_DIRECTORY "${SYSTEMD_SOURCE}")
+  file(MAKE_DIRECTORY "${DEPENDENCY_CACHE_SRC_DIR}")
   execute_process(
     COMMAND ${CMAKE_COMMAND} -E tar xzf "${SYSTEMD_ARCHIVE}"
     WORKING_DIRECTORY "${SYSTEMD_CACHE_DIR}")
@@ -137,10 +132,10 @@ set(_systemd_ldflags
 )
 
 externalproject_add(
-  asciichat-systemd-build
+  systemd-build
   SOURCE_DIR "${SYSTEMD_SOURCE}"
   BINARY_DIR "${SYSTEMD_BUILD}"
-  DEPENDS asciichat-util-linux-musl
+  DEPENDS util-linux-musl
   CONFIGURE_COMMAND
     ${CMAKE_COMMAND}
     -E
@@ -181,10 +176,10 @@ externalproject_add(
   USES_TERMINAL_BUILD TRUE
   USES_TERMINAL_INSTALL TRUE)
 
-add_library(asciichat-systemd STATIC IMPORTED GLOBAL)
+add_library(systemd STATIC IMPORTED GLOBAL)
 set_target_properties(
-  asciichat-systemd
+  systemd
   PROPERTIES
     IMPORTED_LOCATION "${SYSTEMD_PREFIX}/lib/libsystemd.a"
     INTERFACE_INCLUDE_DIRECTORIES "${SYSTEMD_PREFIX}/include")
-add_dependencies(asciichat-systemd asciichat-systemd-build)
+add_dependencies(systemd systemd-build)

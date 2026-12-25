@@ -252,7 +252,7 @@ try {
       ...(item.secondKey ? ["--key", join(directory, "wrong")] : []),
       ...(item.keys ? (item.discovery ? keys.slice(0, 2) : keys) : []),
       ...(item.discovery
-        ? ["--database", join(directory, item.name + ".db")]
+        ? ["--database-password", "FixtureOnly!7ChaCha", "--database", join(directory, item.name + ".db")]
         : []),
       ...(item.serverFlags
         ?? (!item.secure && item.encryption === false ? ["--no-encrypt"] : [])),

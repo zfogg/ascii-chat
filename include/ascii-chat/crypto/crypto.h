@@ -18,7 +18,8 @@
  * The interface provides:
  * - Cryptographic context management
  * - X25519 key exchange (Diffie-Hellman)
- * - XSalsa20-Poly1305 encryption/decryption
+ * - ACIP v3 XChaCha20-Poly1305 authenticated records
+ * - Raw XSalsa20-Poly1305 encryption/decryption helpers
  * - Argon2id password-based key derivation
  * - HMAC-SHA256 authentication
  * - Session rekeying protocol
@@ -26,7 +27,7 @@
  * @note Key Exchange: Uses ephemeral X25519 keys for perfect forward secrecy.
  *       Each connection generates new keys automatically.
  *
- * @note Encryption: XSalsa20-Poly1305 provides authenticated encryption with
+ * @note Raw helpers: XSalsa20-Poly1305 provides authenticated encryption with
  *       automatic MAC verification. Nonces are generated as session_id ||
  * counter to avoid nonce reuse; this alone does not detect replayed ciphertext.
  *
@@ -90,9 +91,9 @@ extern "C" {
  * @{
  */
 
-/** @brief Maximum plaintext size (1MB) */
-#define CRYPTO_MAX_PLAINTEXT_SIZE ((size_t)1024 * 1024)
-/** @brief Maximum ciphertext size (plaintext + MAC, ~1MB + 16 bytes) */
+/** @brief Maximum plaintext size (20 MiB), including the ACIP record. */
+#define CRYPTO_MAX_PLAINTEXT_SIZE ((size_t)20 * 1024 * 1024)
+/** @brief Maximum ciphertext size (plaintext + MAC). */
 #define CRYPTO_MAX_CIPHERTEXT_SIZE (CRYPTO_MAX_PLAINTEXT_SIZE + CRYPTO_MAC_SIZE)
 
 /** @} */
@@ -607,7 +608,7 @@ ASCIICHAT_API crypto_result_t crypto_derive_password_encryption_key(
  * CRYPTO_ERROR_NONCE_EXHAUSTED if counter reaches 0 or UINT64_MAX (extremely
  * unlikely, but triggers rekeying).
  *
- * @note Maximum plaintext size: CRYPTO_MAX_PLAINTEXT_SIZE (1MB)
+ * @note Maximum plaintext size: CRYPTO_MAX_PLAINTEXT_SIZE (20 MiB)
  *
  * @note Rekeying: Automatically increments rekey_packet_count. Check
  * crypto_should_rekey() after encryption to determine if rekeying should be

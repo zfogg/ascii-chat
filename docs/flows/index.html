@@ -1364,7 +1364,7 @@
         summary: {
           title: "Client ↔ Server over TCP / WebSocket / WebRTC",
           text:
-            "Packet header: magic+type+length+CRC32+client_id. After crypto handshake, all session data is XSalsa20-Poly1305 encrypted.",
+            "After the handshake, ACIP v3 encrypts the inner packet with XChaCha20-Poly1305 and authenticates both visible headers.",
         },
         nodes: [
           {
@@ -1449,7 +1449,7 @@
             label: "Key Exchange",
             sublabel: "X25519 ephemeral DH",
             description:
-              "Server sends KEY_EXCHANGE_INIT: [ephemeral X25519 pubkey][identity Ed25519 pubkey][Ed25519 signature]. Client validates signature, sends its own KEY_EXCHANGE_RESP. Both derive shared secret via crypto_box_beforenm() (X25519 DH).",
+              "Server sends KEY_EXCHANGE_INIT: [ephemeral X25519 pubkey][identity Ed25519 pubkey][Ed25519 signature]. Client validates signature, sends its own KEY_EXCHANGE_RESP. Both derive shared secret via libsodium X25519.",
             files: [
               {
                 path: "lib/crypto/handshake/server.c",
@@ -1466,7 +1466,7 @@
               {
                 path: "lib/crypto/crypto.c",
                 fn: "crypto_derive_shared_secret()",
-                note: "libsodium crypto_box_beforenm() → shared XSalsa20 key",
+                note: "libsodium X25519 derives the shared secret",
               },
               {
                 path: "lib/crypto/known_hosts.c",
@@ -1514,7 +1514,7 @@
             label: "Handshake Done",
             sublabel: "encrypted session begins",
             description:
-              "Server sends PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE. Both sides now have the shared XSalsa20-Poly1305 key. All subsequent packets use type PACKET_TYPE_ENCRYPTED (1200), with the real type embedded in the plaintext.",
+              "Server sends PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE. Encrypted traffic uses PACKET_TYPE_ENCRYPTED (1200). The visible ACIP and ACR3 headers are authenticated, and the inner ACIP packet is encrypted.",
             files: [
               {
                 path: "include/ascii-chat/network/packet/packet.h",

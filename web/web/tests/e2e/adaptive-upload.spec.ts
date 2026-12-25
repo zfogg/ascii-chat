@@ -1,4 +1,5 @@
 import { writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { expect, test } from "./browser-fixture";
 
 test("real browser upload reduces load on collapse and recovers with fresh decoded video and continuous audio", async ({
@@ -29,15 +30,17 @@ test("real browser upload reduces load on collapse and recovers with fresh decod
     }
   });
   test.skip(!h264Supported, "H.264 WebCodecs is unsupported in this browser");
-  const result = await page.evaluate(async () => {
-    const encoderUrl = "/src/network/VideoUploadEncoder.ts";
+  const encoderUrl = "/@fs/"
+    + fileURLToPath(new URL("../../../packages/ascii-chat/src/video/index.ts", import.meta.url))
+      .replaceAll("\\", "/").replace(/^\/+/, "");
+  const result = await page.evaluate(async (encoderUrl) => {
     const queueUrl = "/src/network/OutboundQueue.ts";
     const { VideoUploadEncoder } = (await import(
       /* @vite-ignore */ encoderUrl
-    )) as typeof import("../../src/network/VideoUploadEncoder");
+    )) as typeof import("ascii-chat/video");
     const { OutboundQueue } = (await import(
       /* @vite-ignore */ queueUrl
-    )) as typeof import("../../src/network/OutboundQueue");
+    )) as typeof import("ascii-chat/network/OutboundQueue");
     document.body.innerHTML =
       "<h1>Adaptive browser upload</h1><canvas id=\"received\" width=\"640\" height=\"360\"></canvas><pre id=\"metrics\"></pre>";
     const canvas = new OffscreenCanvas(640, 360);
@@ -242,7 +245,7 @@ test("real browser upload reduces load on collapse and recovers with fresh decod
       audioReceived,
       decoded,
     };
-  });
+  }, encoderUrl);
   const evidencePath = testInfo.outputPath("collapse-recovery.json");
   await writeFile(evidencePath, JSON.stringify(result, null, 2));
   await testInfo.attach("collapse-recovery.json", {

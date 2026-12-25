@@ -259,6 +259,10 @@ openpgp_parse_binary_seckey(const uint8_t *data, size_t data_len,
                             uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE],
                             uint8_t ed25519_sk[ED25519_SEED_SIZE]);
 
+/** Validate an OpenPGP secret key without an interactive passphrase prompt. */
+asciichat_error_t openpgp_validate_seckey(const void *data, size_t size,
+                                          bool armored);
+
 /** @} */
 
 /**

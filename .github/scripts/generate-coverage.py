@@ -3,6 +3,7 @@
 import argparse
 from pathlib import Path
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -68,7 +69,7 @@ def generate(root, build, output):
             "--root",
             str(root),
             "--gcov-executable",
-            f"{llvm_cov} gcov",
+            f"{shlex.quote(Path(llvm_cov).as_posix())} gcov",
             "--xml-pretty",
             "--output",
             str(output),
@@ -77,6 +78,11 @@ def generate(root, build, output):
             # implementation instead of rejecting their distinct source locations.
             "--merge-mode-functions",
             "separate",
+            # Inner pixel/glyph rendering loops can legitimately exceed gcovr's
+            # default 2^32 suspicious-hit threshold during integration suites.
+            # Disable the threshold so legitimate high hit counts are preserved.
+            "--gcov-suspicious-hits-threshold",
+            "0",
             # CTest/JUnit reports whether test sources executed. Native coverage
             # measures the product implementation exercised by those tests.
             "--filter",

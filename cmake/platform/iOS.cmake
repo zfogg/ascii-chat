@@ -33,15 +33,6 @@ if(BUILD_IOS OR BUILD_IOS_SIM)
   set(BUILD_TESTING OFF CACHE BOOL "iOS disables tests" FORCE)
   set(BUILD_EXECUTABLES OFF CACHE BOOL "iOS disables executables" FORCE)
 
-  # Set centralized iOS dependencies cache directory
-  # Used by all iOS dependencies (OpenSSL, BearSSL, zstd, yyjson, libsodium,
-  # FreeType, libvterm, WebRTC, etc.)
-  # Note: ASCIICHAT_DEPS_CACHE_DIR already includes CMAKE_BUILD_TYPE, so just
-  # append /ios
-  set(IOS_DEPS_CACHE_DIR "${ASCIICHAT_DEPS_CACHE_DIR}/ios"
-      CACHE PATH "iOS deps cache" FORCE)
-  file(MAKE_DIRECTORY "${IOS_DEPS_CACHE_DIR}")
-
   if(BUILD_IOS_SIM)
     set(CMAKE_OSX_SYSROOT "iphonesimulator")
     set(IOS_BUILD_VARIANT "sim")
@@ -52,5 +43,4 @@ if(BUILD_IOS OR BUILD_IOS_SIM)
     message(STATUS "Platform: iOS Device (arm64)")
   endif()
 
-  message(STATUS "iOS deps cache: ${IOS_DEPS_CACHE_DIR}")
 endif()

@@ -4,6 +4,7 @@
 //! between frames and write the returned ANSI text or use the RGBA framebuffer.
 
 pub mod audio;
+mod catalog;
 pub mod client;
 pub mod diagnostics;
 pub mod discovery;
@@ -26,9 +27,9 @@ use ffi::*;
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 #[repr(i32)]
 pub enum Renderer {
-    Luminance = 0,
+    Luminance = catalog::ASCII_RENDERER_LUMINANCE,
     #[default]
-    Glyph = 1,
+    Glyph = catalog::ASCII_RENDERER_GLYPH,
 }
 
 /// ANSI color depth for text and raster output.
@@ -38,10 +39,10 @@ pub enum Color {
     /// Use the native terminal's detected color depth.
     Auto = -1,
     #[default]
-    None = 0,
-    Ansi16 = 1,
-    Ansi256 = 2,
-    TrueColor = 3,
+    None = catalog::TERM_COLOR_NONE,
+    Ansi16 = catalog::TERM_COLOR_16,
+    Ansi256 = catalog::TERM_COLOR_256,
+    TrueColor = catalog::TERM_COLOR_TRUECOLOR,
 }
 
 /// Which part of a cell receives the source color, or two pixels per cell.
@@ -49,9 +50,9 @@ pub enum Color {
 #[repr(i32)]
 pub enum Mode {
     #[default]
-    Foreground = 0,
-    Background = 1,
-    HalfBlock = 2,
+    Foreground = catalog::RENDER_MODE_FOREGROUND,
+    Background = catalog::RENDER_MODE_BACKGROUND,
+    HalfBlock = catalog::RENDER_MODE_HALF_BLOCK,
 }
 
 /// How source pixels fill the cell viewport. Contain and cover use 2:1 cells.
@@ -68,19 +69,19 @@ pub enum Fit {
 #[repr(i32)]
 pub enum Filter {
     #[default]
-    None = 0,
-    Black = 1,
-    White = 2,
-    Green = 3,
-    Magenta = 4,
-    Fuchsia = 5,
-    Orange = 6,
-    Teal = 7,
-    Cyan = 8,
-    Pink = 9,
-    Red = 10,
-    Yellow = 11,
-    Rainbow = 12,
+    None = catalog::COLOR_FILTER_NONE,
+    Black = catalog::COLOR_FILTER_BLACK,
+    White = catalog::COLOR_FILTER_WHITE,
+    Green = catalog::COLOR_FILTER_GREEN,
+    Magenta = catalog::COLOR_FILTER_MAGENTA,
+    Fuchsia = catalog::COLOR_FILTER_FUCHSIA,
+    Orange = catalog::COLOR_FILTER_ORANGE,
+    Teal = catalog::COLOR_FILTER_TEAL,
+    Cyan = catalog::COLOR_FILTER_CYAN,
+    Pink = catalog::COLOR_FILTER_PINK,
+    Red = catalog::COLOR_FILTER_RED,
+    Yellow = catalog::COLOR_FILTER_YELLOW,
+    Rainbow = catalog::COLOR_FILTER_RAINBOW,
 }
 
 /// Use native SIMD detection, or force the portable scalar implementation.

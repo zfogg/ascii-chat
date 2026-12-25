@@ -10,7 +10,7 @@
 #   - Linux/macOS (non-musl): Uses pkg-config for system packages
 #   - Windows: Uses vcpkg
 #
-# Output: the `asciichat-zstd` interface target.
+# Output: the `zstd` interface target.
 # =============================================================================
 
 include(${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake)
@@ -28,10 +28,10 @@ if(EMSCRIPTEN OR PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
     if(EMSCRIPTEN)
       set(ZSTD_MULTITHREAD_SUPPORT OFF)
     endif()
-    asciichat_fetchcontent_declare(
-      asciichat_zstd
+    dependency_cache_declare(
+      zstd
       BINARY_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/build/zstd"
+      "${DEPENDENCY_CACHE_BUILD_DIR}/zstd"
       EXCLUDE_FROM_ALL
       URL
       https://github.com/meta/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz
@@ -41,32 +41,53 @@ if(EMSCRIPTEN OR PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
       build/cmake
       DOWNLOAD_EXTRACT_TIMESTAMP
       TRUE)
-    fetchcontent_makeavailable(asciichat_zstd)
-    if(BUILD_SHARED_LIBS)
+    fetchcontent_getproperties(zstd)
+    if(NOT zstd_POPULATED)
+      cmake_policy(PUSH)
+      if(POLICY CMP0169)
+        cmake_policy(SET CMP0169 OLD)
+      endif()
+      dependency_cache_populate(zstd)
+      cmake_policy(POP)
+    endif()
+    include(
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+    set(ZSTD_CACHE_MUSL "${USE_MUSL}")
+    set(ZSTD_CACHE_SHARED "${BUILD_SHARED_LIBS}")
+    if(EMSCRIPTEN)
+      set(ZSTD_CACHE_SHARED OFF)
+    endif()
+    set(ASCIICHAT_CACHED_LIBRARY_SHARED "${ZSTD_CACHE_SHARED}")
+    if(ZSTD_CACHE_SHARED)
       set(_target libzstd_shared)
     else()
       set(_target libzstd_static)
     endif()
-    if(USE_MUSL)
-      # zstd's dictionary builder uses _GNU_SOURCE as the feature test
-      # for glibc's qsort_r signature. musl has no qsort_r; undefine
-      # the inherited glibc feature macro so zstd uses its qsort path.
-      target_compile_options(${_target} PRIVATE -U_GNU_SOURCE)
-      target_compile_definitions(${_target} PRIVATE __ANDROID__)
-      set_source_files_properties(
-        "${asciichat_zstd_SOURCE_DIR}/lib/dictBuilder/cover.c"
-        PROPERTIES COMPILE_DEFINITIONS __ANDROID__)
-    endif()
-    target_include_directories(
+    asciichat_cached_child_library(
+      zstd
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/zstd"
+      "${zstd_SOURCE_DIR}"
+      ZSTD_SOURCE_DIR
       ${_target}
-      PUBLIC "$<BUILD_INTERFACE:${asciichat_zstd_SOURCE_DIR}/lib>")
+      ${_target}
+      zstd
+      _zstd_child_binary)
+    unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
+    target_include_directories(${_target} INTERFACE "${zstd_SOURCE_DIR}/lib")
+    if(WIN32 AND ZSTD_CACHE_SHARED)
+      target_compile_definitions(${_target} INTERFACE ZSTD_DLL_IMPORT=1)
+    endif()
+    if(UNIX AND NOT EMSCRIPTEN)
+      find_package(Threads REQUIRED)
+      target_link_libraries(${_target} INTERFACE Threads::Threads)
+    endif()
     add_library(zstd::libzstd ALIAS ${_target})
-    if(NOT TARGET asciichat-zstd)
-      add_library(asciichat-zstd INTERFACE)
-      target_link_libraries(asciichat-zstd INTERFACE "${_target}")
+    if(NOT TARGET zstd)
+      add_library(zstd INTERFACE)
+      target_link_libraries(zstd INTERFACE "${_target}")
       target_include_directories(
-        asciichat-zstd
-        INTERFACE "$<BUILD_INTERFACE:${asciichat_zstd_SOURCE_DIR}/lib>")
+        zstd
+        INTERFACE "$<BUILD_INTERFACE:${zstd_SOURCE_DIR}/lib>")
     endif()
   endfunction()
   asciichat_build_zstd()
@@ -109,19 +130,19 @@ if(WIN32)
     NAMES zstd
     PATHS "${VCPKG_LIB_PATH}"
     REQUIRED)
-  add_library(asciichat-zstd-system UNKNOWN IMPORTED GLOBAL)
+  add_library(zstd-system UNKNOWN IMPORTED GLOBAL)
   set_target_properties(
-    asciichat-zstd-system
+    zstd-system
     PROPERTIES
       IMPORTED_LOCATION "${_asciichat_zstd_library}"
       INTERFACE_INCLUDE_DIRECTORIES "${_asciichat_zstd_include}")
-  add_library(asciichat-zstd INTERFACE)
-  target_link_libraries(asciichat-zstd INTERFACE asciichat-zstd-system)
+  add_library(zstd INTERFACE)
+  target_link_libraries(zstd INTERFACE zstd-system)
   if(NOT TARGET zstd::libzstd)
-    add_library(zstd::libzstd ALIAS asciichat-zstd)
+    add_library(zstd::libzstd ALIAS zstd)
   endif()
   if(NOT TARGET zstd::zstd)
-    add_library(zstd::zstd ALIAS asciichat-zstd)
+    add_library(zstd::zstd ALIAS zstd)
   endif()
   message(
     STATUS "${BoldGreen}✓${ColorReset} zstd (vcpkg): ${_asciichat_zstd_library}"
@@ -136,31 +157,58 @@ endif()
 # Try to find zstd via CMake config first, then fall back to pkg-config
 find_package(zstd QUIET CONFIG)
 
-if(NOT zstd_FOUND)
+if(zstd_FOUND)
+  if(NOT TARGET zstd::libzstd)
+    if(BUILD_SHARED_LIBS AND TARGET zstd::libzstd_shared)
+      add_library(zstd::libzstd INTERFACE IMPORTED GLOBAL)
+      target_link_libraries(zstd::libzstd INTERFACE zstd::libzstd_shared)
+    elseif(TARGET zstd::libzstd_static)
+      add_library(zstd::libzstd INTERFACE IMPORTED GLOBAL)
+      target_link_libraries(zstd::libzstd INTERFACE zstd::libzstd_static)
+    elseif(TARGET zstd::libzstd_shared)
+      add_library(zstd::libzstd INTERFACE IMPORTED GLOBAL)
+      target_link_libraries(zstd::libzstd INTERFACE zstd::libzstd_shared)
+    endif()
+  endif()
+  if(NOT TARGET zstd)
+    add_library(zstd INTERFACE)
+    target_link_libraries(zstd INTERFACE zstd::libzstd)
+  endif()
+else()
   # Fall back to pkg-config if CMake config not found
   include(FindPkgConfig)
-  pkg_check_modules(zstd REQUIRED libzstd)
-
-  # Create interface library for compatibility (use zstd::libzstd for
-  # consistency)
+  pkg_check_modules(ZSTD_PKG REQUIRED libzstd)
+  pkg_get_variable(_zstd_pkg_libdir libzstd libdir)
+  find_library(
+    _asciichat_zstd_library
+    NAMES zstd
+    HINTS
+      ${ZSTD_PKG_LIBRARY_DIRS}
+      ${_zstd_pkg_libdir}
+      /usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}
+      /usr/lib/x86_64-linux-gnu
+      /usr/lib/aarch64-linux-gnu
+      /usr/lib
+      /usr/local/lib
+    REQUIRED)
+  if(NOT TARGET zstd-system)
+    add_library(zstd-system UNKNOWN IMPORTED GLOBAL)
+    set_target_properties(
+      zstd-system
+      PROPERTIES
+        IMPORTED_LOCATION "${_asciichat_zstd_library}"
+        INTERFACE_INCLUDE_DIRECTORIES "${ZSTD_PKG_INCLUDE_DIRS}")
+  endif()
+  if(NOT TARGET zstd)
+    add_library(zstd INTERFACE)
+    target_link_libraries(zstd INTERFACE zstd-system)
+  endif()
   if(NOT TARGET zstd::libzstd)
-    add_library(zstd::libzstd INTERFACE IMPORTED)
-    target_include_directories(
-      zstd::libzstd
-      SYSTEM
-      INTERFACE ${zstd_INCLUDE_DIRS})
-    target_link_libraries(zstd::libzstd INTERFACE ${zstd_LIBRARIES})
+    add_library(zstd::libzstd ALIAS zstd)
   endif()
-
-  # Also create zstd::zstd as an alias for backward compatibility
   if(NOT TARGET zstd::zstd)
-    add_library(zstd::zstd ALIAS zstd::libzstd)
+    add_library(zstd::zstd ALIAS zstd)
   endif()
-endif()
-
-if(NOT TARGET asciichat-zstd)
-  add_library(asciichat-zstd INTERFACE)
-  target_link_libraries(asciichat-zstd INTERFACE zstd::libzstd)
 endif()
 
 message(STATUS "${BoldGreen}✓${ColorReset} zstd found")

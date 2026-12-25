@@ -25,12 +25,16 @@
  *
  * A native client connects explicitly and may provide a private CA:
  * @code{.sh}
- * ascii-chat client quic://chat.example:27224 --tls-ca-file CA.pem
+ * ascii-chat client quic://chat.example:27224 --tls-ca-cert CA.pem
  * @endcode
  *
  * `--quic-port 0` uses the TCP server port for the listener. TCP remains
  * available. A certificate must match the hostname or IP used by the client;
- * clients use the system trust store unless `--tls-ca-file` is supplied.
+ * clients use the system trust store unless `--tls-ca-cert` is supplied.
+ * `--tls-cert`, `--tls-key`, and `--tls-ca-cert` accept a readable PEM file
+ * or the complete PEM text with real line breaks. Pass the password for a
+ * protected TLS key through `--tls-key-password` or
+ * `ASCII_CHAT_TLS_KEY_PASSWORD`, as text or a readable text file.
  *
  * @section quic_layers Transport and security
  *

@@ -1,5 +1,6 @@
+import { BrowserHostSession } from "ascii-chat/network/BrowserHostSession";
+import { OUTBOUND_BUDGET } from "ascii-chat/network/OutboundQueue";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { BrowserHostSession } from "../../src/network/BrowserHostSession";
 import { ConnectionState, PacketType } from "../../src/wasm/client";
 
 const harness = vi.hoisted(() => ({
@@ -33,7 +34,7 @@ const harness = vi.hoisted(() => ({
       | ((id: number, bytes: Uint8Array) => void),
   },
 }));
-vi.mock("../../src/network/ClientConnection", () => ({
+vi.mock("ascii-chat/network/ClientConnection", () => ({
   ClientConnection: class {
     onStateChange(callback: typeof harness.state) {
       harness.state = callback;
@@ -51,7 +52,7 @@ vi.mock("../../src/network/ClientConnection", () => ({
     }
   },
 }));
-vi.mock("../../src/network/DiscoveryProtocol", () => ({
+vi.mock("ascii-chat/network/DiscoveryProtocol", () => ({
   DiscoveryProtocol: class {
     enter() {}
     close() {}
@@ -67,12 +68,12 @@ vi.mock("../../src/network/DiscoveryProtocol", () => ({
     }
   },
 }));
-vi.mock("../../src/wasm/client", async (original) => ({
+vi.mock("ascii-chat/network/client", async (original) => ({
   ...(await original<typeof import("../../src/wasm/client")>()),
   getClientModule: () => harness.module,
 }));
 
-vi.mock("../../src/network/BrowserHostRuntime", () => ({
+vi.mock("ascii-chat/network/BrowserHostRuntime", () => ({
   BrowserHostRuntime: class {
     constructor(callback: (id: number, bytes: Uint8Array) => void) {
       harness.module.runtimePacketCallback = callback;
@@ -113,7 +114,7 @@ describe("browser host peer isolation", () => {
     const bad = makePeer(2),
       good = makePeer(3);
     const congested = message === "Reliable outbound queue is congested";
-    if (congested) bad.bridge.getBufferedAmount = () => 8 * 1024 * 1024;
+    if (congested) bad.bridge.getBufferedAmount = () => OUTBOUND_BUDGET;
     else {
       bad.crypto.sendPacket.mockImplementation(() => {
         throw new Error(message);

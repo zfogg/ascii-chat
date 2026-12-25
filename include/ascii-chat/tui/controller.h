@@ -102,7 +102,7 @@ void ui_controller_packet_end(void);
 ASCIICHAT_API void ui_controller_restore_terminal(void);
 /** Restore terminal output without acquiring controller/UI locks. */
 ASCIICHAT_API void ui_controller_restore_terminal_output(void);
-void ui_controller_redraw(void);
+ASCIICHAT_API void ui_controller_redraw(void);
 
 /** Invalidate a media snapshot already queued for presentation. */
 void ui_controller_invalidate_media(void);

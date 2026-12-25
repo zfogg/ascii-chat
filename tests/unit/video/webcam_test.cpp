@@ -57,8 +57,21 @@ TEST_CASE("webcam/test_pattern_circle_wraps_and_cadence_is_opt_in",
   rgb_pixel_t edge = image->pixels[200 * 800 + 799];
   REQUIRE((edge.r != 255 || edge.g != 255 || edge.b != 255));
   REQUIRE((test_pattern_render(p, 1, 0, true)) == (ASCIICHAT_OK));
-  for (int i = 0; i < 800 * 400; i++)
-    REQUIRE((image->pixels[i].r) == (0));
+  int marker = 400 / 16;
+  int marker_left = (800 - marker) / 2;
+  int marker_top = (400 - marker) / 2;
+  for (int y = marker_top; y < marker_top + marker; y++)
+    for (int x = marker_left; x < marker_left + marker; x++) {
+      rgb_pixel_t px = image->pixels[y * 800 + x];
+      REQUIRE((px.r) == (0));
+      REQUIRE((px.g) == (0));
+      REQUIRE((px.b) == (0));
+    }
+  REQUIRE((test_pattern_render(p, 1, 1000.0 / 60.0, true)) == (ASCIICHAT_OK));
+  rgb_pixel_t bit0 = image->pixels[marker_top * 800 + marker_left];
+  REQUIRE((bit0.r) == (255));
+  REQUIRE((bit0.g) == (255));
+  REQUIRE((bit0.b) == (255));
   test_pattern_destroy(p);
 }
 

@@ -168,12 +168,14 @@ mimalloc|mimalloc|libmimalloc-dev|mimalloc-devel|mimalloc
 zstd|zstd|libzstd-dev|libzstd-devel|zstd
 zlib|zlib|zlib1g-dev|zlib-devel|zlib
 libsodium|libsodium|libsodium-dev|libsodium-devel|libsodium
+libgpg-error|libgpg-error|libgpg-error-dev|libgpg-error-devel|libgpg-error
+libassuan|libassuan|libassuan-dev|libassuan-devel|libassuan
+libssh|libssh|libssh-dev|libssh-devel|libssh
 portaudio|portaudio|portaudio19-dev|portaudio-devel|portaudio
 opus|opus|libopus-dev|opus-devel|opus
 fftw|fftw|libfftw3-dev|fftw-devel|fftw
 doxygen|doxygen|doxygen|doxygen|doxygen
 mandoc|mandoc|mandoc|mandoc|mandoc
-sqlite3|sqlite3|libsqlite3-dev|sqlite-devel|sqlite
 miniupnpc|miniupnpc|libminiupnpc-dev|miniupnpc-devel|miniupnpc
 libnatpmp|libnatpmp|-|-|libnatpmp
 ffmpeg|ffmpeg|libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev|ffmpeg-devel|ffmpeg
@@ -282,7 +284,13 @@ install_native() {
 			die 'Homebrew is required to install the selected native packages.'
 			return 1
 		}
-		brew install "$@"
+		brew install "$@" || {
+			local pkg fail=0
+			for pkg in "$@"; do
+				brew install "$pkg" || fail=1
+			done
+			return "$fail"
+		}
 		;;
 	apt)
 		if [[ $apt_updated == false ]]; then

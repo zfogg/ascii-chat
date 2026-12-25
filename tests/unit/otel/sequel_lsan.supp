@@ -1,0 +1,4 @@
+# sequel's sequel_analysis_free releases out->_storage but omits out->formatted
+# allocated in sequel_analysis_format_sanitized / sequel_analyze_n.
+leak:sequel_format_append_text
+leak:sequel_analyze_n

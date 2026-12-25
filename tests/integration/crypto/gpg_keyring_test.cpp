@@ -1,4 +1,10 @@
+#ifndef _WIN32
+#include <sys/un.h>
+#include <unistd.h>
+#endif
+
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/crypto/ed25519.h>
 #include <ascii-chat/crypto/gpg/agent.h>
 #include <ascii-chat/crypto/gpg/export.h>
 #include <ascii-chat/crypto/gpg/gpg_keys.h>
@@ -28,12 +34,13 @@
 
 #ifdef _WIN32
 #include <windows.h>
+#else
+#include <sys/un.h>
+#include <unistd.h>
 #endif
 
 namespace {
-const auto fixture_root =
-    std::filesystem::path(__FILE__).parent_path().parent_path().parent_path() /
-    "fixtures" / "openpgp";
+const std::filesystem::path fixture_root = ASCIICHAT_OPENPGP_FIXTURES;
 constexpr char fingerprint[] = "55D56ACA2AD602CE9F8E7BBD4C8EB0BC2A0E8DC4";
 constexpr char other[] = "435C0BC369DE19C45CCAC4CCFE53509156A84F8B";
 constexpr char password[] = "ascii-chat-fixture";
@@ -114,8 +121,6 @@ struct TestAgent {
 #ifdef _WIN32
     const auto parent = std::filesystem::temp_directory_path();
 #else
-#include <sys/un.h>
-#include <unistd.h>
     const auto parent = std::filesystem::path("/tmp");
 #endif
     const auto location = parent / (std::string("ac-agent-") + suffix);
@@ -175,6 +180,11 @@ struct TestAgent {
       if (byte != '\n') {
         line += byte;
         continue;
+      }
+      if (line == "BYE") {
+        constexpr char bye_ok[] = "OK closing connection\n";
+        socket_send(peer, bye_ok, sizeof(bye_ok) - 1, 0);
+        break;
       }
       lines.push_back(line);
       if (line.starts_with("OPTION putenv=")) {
@@ -259,16 +269,16 @@ TEST_CASE_METHOD(
   auto exchange =
       std::async(std::launch::async, [&server] { return server.transcript(); });
   const auto connection = gpg_agent_connect();
-  if (connection >= 0)
+  if (connection != nullptr)
     gpg_agent_disconnect(connection);
   const auto lines = exchange.get();
   if (invalid) {
-    CHECK(connection == -1);
+    CHECK(connection == nullptr);
     CHECK(lines.empty());
     return;
   }
 
-  REQUIRE(connection >= 0);
+  REQUIRE(connection != nullptr);
   CHECK(std::ranges::find(lines, "OPTION ttyname=/dev/pts/42") != lines.end());
   CHECK(std::ranges::find(lines, "OPTION display=:17") != lines.end());
   CHECK(std::ranges::find(lines, "OPTION putenv=WAYLAND_DISPLAY=wayland-42") !=
@@ -385,6 +395,8 @@ TEST_CASE_METHOD(NoGpg, "OpenPGP binary exports and keyboxd work without gpg",
                  "[gpg_keyring][integration]") {
   const auto keybox = (fixture_root / "keyboxd").string();
   home.set(keybox.c_str());
+  const char *database_fixture = "keyboxd/public-keys.d/pubring.db";
+  const auto database_before = read_fixture(database_fixture);
   const auto public_packet = read_fixture("public.pgp");
   const auto secret_packet = read_fixture("secret.pgp");
   const auto signature = read_fixture("message.sig");
@@ -404,6 +416,7 @@ TEST_CASE_METHOD(NoGpg, "OpenPGP binary exports and keyboxd work without gpg",
               secret_packet.size(), secret_public.data(),
               seed.data()) == ASCIICHAT_OK);
   CHECK(secret_public == public_key);
+  CHECK(read_fixture(database_fixture) == database_before);
   sodium_memzero(seed.data(), seed.size());
   CHECK(gpg_verify_signature_with_binary(
             reinterpret_cast<const uint8_t *>(signature.data()),
@@ -588,9 +601,27 @@ TEST_CASE_METHOD(
   CHECK(gpg_verify_signature(public_key.data(), message, message_size,
                              signature.data()) == ERROR_INVALID_SIGNATURE);
 
+  const auto identity = std::string("gpg:") + fingerprint;
+  private_key_t key{};
+  REQUIRE(parse_private_key(identity.c_str(), &key) == ASCIICHAT_OK);
+  REQUIRE(key.use_gpg_agent);
+  std::array<uint8_t, ED25519_SIGNATURE_SIZE> challenge_signature{};
+  REQUIRE(ed25519_sign_message(&key, message, message_size,
+                               challenge_signature.data()) == ASCIICHAT_OK);
+  CHECK(challenge_signature == signature);
+  CHECK(ed25519_verify_signature(public_key.data(), message, message_size,
+                                 challenge_signature.data(),
+                                 fingerprint) == ASCIICHAT_OK);
+  CHECK(ed25519_verify_signature(public_key.data(), message, message_size,
+                                 challenge_signature.data(),
+                                 nullptr) == ERROR_INVALID_SIGNATURE);
+
   passphrase.set("incorrect passphrase");
   CHECK(gpg_sign_detached_ed25519(fingerprint, message, message_size,
                                   signature.data()) == ERROR_INVALID_PASSWORD);
+  CHECK(ed25519_sign_message(&key, message, message_size,
+                             challenge_signature.data()) ==
+        ERROR_INVALID_PASSWORD);
 }
 
 TEST_CASE("OpenPGP entry points report invalid parameters",
@@ -643,7 +674,33 @@ TEST_CASE("OpenPGP entry points report invalid parameters",
                                          fingerprint) == ERROR_INVALID_PARAM);
 
   CLEAR_ERRNO_ALL();
-  gpg_agent_disconnect(-1);
+  gpg_agent_disconnect(nullptr);
   CHECK(GET_ERRNO() == ERROR_INVALID_PARAM);
+  CLEAR_ERRNO_ALL();
+}
+
+TEST_CASE("Ed25519 signing rejects two agents and uses libsodium with neither",
+          "[gpg_keyring][integration]") {
+  private_key_t key{};
+  key.type = KEY_TYPE_ED25519;
+  REQUIRE(crypto_sign_keypair(key.public_key, key.key.ed25519) == 0);
+
+  std::array<uint8_t, ED25519_SIGNATURE_SIZE> actual{}, expected{};
+  REQUIRE(crypto_sign_detached(expected.data(), nullptr, message, message_size,
+                               key.key.ed25519) == 0);
+  REQUIRE(ed25519_sign_message(&key, message, message_size, actual.data()) ==
+          ASCIICHAT_OK);
+  CHECK(actual == expected);
+
+  key.use_gpg_agent = true;
+  key.use_ssh_agent = true;
+  CLEAR_ERRNO_ALL();
+  CHECK(ed25519_sign_message(&key, message, message_size, actual.data()) ==
+        ERROR_INVALID_PARAM);
+  asciichat_error_context_t error{};
+  REQUIRE(errno_has(&error));
+  CHECK(error.code == ERROR_INVALID_PARAM);
+  CHECK(std::string(error.context_message) ==
+        "Ed25519 signing key cannot use both gpg-agent and ssh-agent");
   CLEAR_ERRNO_ALL();
 }

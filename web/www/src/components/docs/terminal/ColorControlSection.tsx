@@ -1,6 +1,6 @@
 import { Heading } from "@ascii-chat/shared/components";
 import { CodeBlock } from "@ascii-chat/shared/components";
-import { ColorMode } from "@ascii-chat/shared/wasm";
+import { ColorMode } from "ascii-chat/wasm";
 import type { DemoOption } from "../../demo";
 import { MirrorDemoWidget } from "../../demo";
 import TrackedLink from "../../TrackedLink";
@@ -10,25 +10,25 @@ const COLOR_MODE_OPTIONS: DemoOption[] = [
     id: "none",
     label: "Monochrome",
     description: "--color-mode none",
-    settings: { colorMode: ColorMode.None },
+    settings: { color_mode: ColorMode.None },
   },
   {
     id: "16",
     label: "16-color",
     description: "--color-mode 16",
-    settings: { colorMode: ColorMode.Ansi16 },
+    settings: { color_mode: ColorMode.Ansi16 },
   },
   {
     id: "256",
     label: "256-color",
     description: "--color-mode 256",
-    settings: { colorMode: ColorMode.Ansi256 },
+    settings: { color_mode: ColorMode.Ansi256 },
   },
   {
     id: "truecolor",
     label: "Truecolor",
     description: "--color-mode truecolor",
-    settings: { colorMode: ColorMode.Truecolor },
+    settings: { color_mode: ColorMode.Truecolor },
   },
 ];
 

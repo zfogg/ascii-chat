@@ -80,6 +80,7 @@
 #include "display.h"
 #include "main.h"
 #include "session/display.h"
+#include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/input.h>
 
@@ -289,6 +290,7 @@ void display_full_reset() {
  * @ingroup client_display
  */
 void display_reset_for_new_connection(client_connection_t *connection) {
+  APP_CALLBACK_VOID(captions_reset);
   atomic_store_bool(&connection->display_first_frame, true);
 }
 

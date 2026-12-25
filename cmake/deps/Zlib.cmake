@@ -1,5 +1,5 @@
 # Required zlib dependency. Discovery state stays function-local; consumers
-# use only asciichat-zlib and its compatibility aliases.
+# use only zlib and its compatibility aliases.
 
 include(${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake)
 
@@ -8,35 +8,103 @@ function(asciichat_configure_zlib)
 
   if(PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
     set(ZLIB_BUILD_EXAMPLES OFF)
-    asciichat_fetchcontent_declare(
-      asciichat_zlib
+    dependency_cache_declare(
+      zlib
       BINARY_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/build/zlib"
+      "${DEPENDENCY_CACHE_BUILD_DIR}/zlib"
       EXCLUDE_FROM_ALL
       URL
+      https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
       https://zlib.net/fossils/zlib-1.3.1.tar.gz
       URL_HASH
       SHA256=9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23
       DOWNLOAD_EXTRACT_TIMESTAMP
       TRUE)
-    fetchcontent_makeavailable(asciichat_zlib)
+    fetchcontent_getproperties(zlib)
+    if(NOT zlib_POPULATED)
+      dependency_cache_populate(zlib)
+    endif()
+    include(
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+    set(ZLIB_CACHE_SHARED "${BUILD_SHARED_LIBS}")
+    set(ASCIICHAT_CACHED_LIBRARY_SHARED "${BUILD_SHARED_LIBS}")
+    if(BUILD_SHARED_LIBS)
+      set(_zlib_target zlib)
+    else()
+      set(_zlib_target zlibstatic)
+    endif()
+    asciichat_cached_child_library(
+      zlib
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/zlib"
+      "${zlib_SOURCE_DIR}"
+      ZLIB_SOURCE_DIR
+      ${_zlib_target}
+      ${_zlib_target}
+      z
+      _zlib_child_binary)
+    unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
+    # zlib.h includes zconf.h relative to itself. Stage both public headers
+    # together so consumers never accidentally pick the bundled host header.
+    set(_zlib_public "${_zlib_child_binary}/public-headers")
+    file(MAKE_DIRECTORY "${_zlib_public}")
+    file(LOCK "${_zlib_child_binary}/.build.lock" GUARD FUNCTION TIMEOUT 1200)
+    include(CheckIncludeFile)
+    check_include_file(unistd.h ASCIICHAT_ZLIB_HAVE_UNISTD_H)
+    set(Z_HAVE_UNISTD_H "${ASCIICHAT_ZLIB_HAVE_UNISTD_H}")
+    configure_file(
+      "${zlib_SOURCE_DIR}/zconf.h.cmakein" "${_zlib_public}/zconf.h"
+      @ONLY)
+    configure_file(
+      "${zlib_SOURCE_DIR}/zlib.h" "${_zlib_public}/zlib.h"
+      COPYONLY)
+    if(BUILD_SHARED_LIBS AND WIN32)
+      install(FILES "$<TARGET_FILE:zlib>" DESTINATION bin COMPONENT Runtime)
+      install(
+        FILES "$<TARGET_LINKER_FILE:zlib>"
+        DESTINATION lib
+        COMPONENT Development)
+    elseif(BUILD_SHARED_LIBS)
+      # Preserve the versioned library and its SONAME links together.
+      if(APPLE)
+        set(_zlib_install_pattern "libz*.dylib")
+      else()
+        set(_zlib_install_pattern "libz.so*")
+      endif()
+      install(
+        DIRECTORY "${_zlib_child_binary}/lib/"
+        DESTINATION lib
+        COMPONENT Development
+        FILES_MATCHING
+        PATTERN "${_zlib_install_pattern}")
+    else()
+      install(
+        FILES "$<TARGET_FILE:${_zlib_target}>"
+        DESTINATION lib
+        COMPONENT Development)
+    endif()
+    install(
+      FILES "${_zlib_public}/zlib.h" "${_zlib_public}/zconf.h"
+      DESTINATION include
+      COMPONENT Development)
     if(BUILD_SHARED_LIBS)
       set(_provider zlib)
     else()
       set(_provider zlibstatic)
     endif()
-    add_library(asciichat-zlib INTERFACE)
-    target_link_libraries(asciichat-zlib INTERFACE "${_provider}")
-    target_include_directories(
-      asciichat-zlib
-      INTERFACE "${asciichat_zlib_BINARY_DIR}" "${asciichat_zlib_SOURCE_DIR}")
+    add_library(zlib INTERFACE)
+    target_link_libraries(zlib INTERFACE "${_provider}")
+    target_include_directories(zlib INTERFACE "${_zlib_public}")
     if(BUILD_SHARED_LIBS)
-      set(_provider_library "${asciichat_zlib_BINARY_DIR}/libz.so")
+      if(WIN32)
+        get_target_property(_provider_library zlib IMPORTED_IMPLIB)
+      else()
+        get_target_property(_provider_library zlib IMPORTED_LOCATION)
+      endif()
     else()
-      set(_provider_library "${asciichat_zlib_BINARY_DIR}/libz.a")
+      get_target_property(_provider_library zlibstatic IMPORTED_LOCATION)
     endif()
     set_property(
-      TARGET asciichat-zlib
+      TARGET zlib
       PROPERTY ASCIICHAT_PROVIDER_LIBRARY "${_provider_library}")
   else()
     find_package(ZLIB QUIET PATHS "${VCPKG_LIB_PATH}/.." NO_DEFAULT_PATH)
@@ -75,31 +143,30 @@ function(asciichat_configure_zlib)
         NAMES zlib.h
         PATHS "${_vcpkg_root}/include"
         REQUIRED)
-      add_library(asciichat-zlib-provider UNKNOWN IMPORTED)
+      add_library(zlib-provider UNKNOWN IMPORTED)
       set_target_properties(
-        asciichat-zlib-provider
+        zlib-provider
         PROPERTIES
           IMPORTED_LOCATION "${_zlib_library}" INTERFACE_INCLUDE_DIRECTORIES
           "${_zlib_include}")
-      set(_provider asciichat-zlib-provider)
+      set(_provider zlib-provider)
     endif()
 
     if(NOT _provider)
       message(FATAL_ERROR "zlib is required but no target provider was found")
     endif()
 
-    add_library(asciichat-zlib INTERFACE)
-    target_link_libraries(asciichat-zlib INTERFACE "${_provider}")
+    add_library(zlib INTERFACE)
+    target_link_libraries(zlib INTERFACE "${_provider}")
   endif()
 
   if(NOT TARGET ZLIB::ZLIB)
-    add_library(ZLIB::ZLIB ALIAS asciichat-zlib)
+    add_library(ZLIB::ZLIB ALIAS zlib)
   endif()
   if(NOT TARGET ZLIB::zlib)
-    add_library(ZLIB::zlib ALIAS asciichat-zlib)
+    add_library(ZLIB::zlib ALIAS zlib)
   endif()
-  message(
-    STATUS "${BoldGreen}✓${ColorReset} zlib configured through asciichat-zlib")
+  message(STATUS "${BoldGreen}✓${ColorReset} zlib configured through zlib")
 endfunction()
 
 asciichat_configure_zlib()

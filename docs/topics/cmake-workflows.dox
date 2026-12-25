@@ -44,6 +44,45 @@
  * `ASCII_CHAT_QUESTION_PROMPT_RESPONSE=y` for each generator invocation so
  * existing generated scripts can be overwritten during unattended builds.
  *
+ * Define packet IDs and handler routes together in
+ * `include/ascii-chat/network/packet/types.h`. The native build uses
+ * `lib/network/packet/gen_dispatch.config.json` to generate the legacy server
+ * lookup from that registry. CMake regenerates it when the registry or config
+ * changes. clangd can use the checked-in
+ * `include/ascii-chat/network/packet/server_dispatch.h` before generation.
+ * Compilation and the Development package use the generated
+ * header from the build directory. With clangd, use the compile_commands.json
+ * generated for the checkout you have open.
+ * Run `asciichat-dispatch-table --config FILE` to inspect the generated C.
+ * The build tool uses C++ and bundled yyjson and requires no Python environment.
+ *
+ * ## Developer scripts
+ *
+ * Run `scripts/watch.sh --help` for rebuild-and-restart commands for server,
+ * client, mirror, and discovery. Put mode arguments after `--`. Use
+ * `scripts/watch-docs.sh --help` for the Doxygen watcher.
+ *
+ * Run `uv run --frozen python scripts/session-smoke.py --help` to exercise
+ * TCP, WebSocket, or secure WebSocket with the native binary. Each run starts
+ * a private loopback server and prints the locations of its logs.
+ * `scripts/profile-ws.py` reads callback timing from named server logs.
+ * `scripts/backtrace.py` can attach to an explicit PID, launch a command
+ * under LLDB, or start a loopback or browser debugging session.
+ *
+ * The maintained discovery and frame-rate tests can be run directly:
+ *
+ * ```sh
+ * uv run --frozen pytest tests/python/tests/integration/discovery/test_discovery_webrtc.py --discovery-debug-ice --ascii-chat-binary /path/to/ascii-chat
+ * uv run --frozen pytest tests/python/tests/performance/fps --ascii-chat-binary /path/to/ascii-chat
+ * ```
+ *
+ * Hardware, terminal, and two-host probes live in `tests/manual/`. Run a
+ * probe's `--help` for its binary path, SSH host, or device requirements.
+ * For new commands, use lowercase hyphenated filenames, give CLI commands
+ * side-effect-free help, and resolve default checkout paths from the script's
+ * location. Shared Bash functions live in `scripts/lib/common.sh`. Sourceable
+ * Zsh and PowerShell aliases stay in `scripts/developer-helpers.*`.
+ *
  * ## Musl toolchain
  *
  * `USE_MUSL=ON` selects `cmake/toolchains/Musl.cmake` before `project()`.
@@ -100,4 +139,37 @@
  * Authored code atlas files under `web/openai-sites/code-atlas/dist/` remain
  * eligible for formatting. Malva formats CSS embedded in markup. Git checks
  * out `.sh` files with LF line endings on every platform.
- */
+ *
+ * @section cmake_workflows_option_catalog Shared option catalog
+
+ * The TOML files in @c .raplace/ define the option catalog shared by the CLI,
+ * WASM and browser. Edit @c palette.toml for palettes, @c help.toml for CLI
+ * help and browser tooltips, or @c terminal.toml, @c audio.toml and
+ * @c command.toml for the corresponding enum values. Common spellings live
+ * in @c constant.toml. Add files under @c .raplace/ as the catalog grows.
+ * Raplace reads @c config.toml first when present and sorts the remaining TOML
+ * filenames by a keyed hash. The <a href="https://github.com/zfogg/raplace/blob/main/docs/config-file-reference.md">Raplace configuration file reference</a>
+ * describes the available keys and merge rules.
+ *
+ * CMake builds the host Raplace tool from @c deps/raplace with Cargo and
+ * renders the catalog during configure and build. Raplace's CMake module reads
+ * the output paths and snapshot groups from @c .raplace/cmake.json. Native and WASM builds
+ * keep separate archives and indexes under their build directories. Select
+ * a prebuilt host tool with @c -DASCIICHAT_RAPLACE_EXECUTABLE=/path/to/raplace.
+ *
+ * Native builds require Rust and Cargo 1.89 or newer unless a prebuilt host
+ * Raplace executable is supplied. The Makefile renders the CMake inputs
+ * before configure. Direct CMake configure performs the same bootstrap.
+ * The build writes compiled inputs and the Doxygen ACDS topic to the build
+ * directory. Changes to option data only recompile affected consumers.
+ *
+ * Run @c make @c templates after editing catalog data to refresh the checked-in
+ * TypeScript, HTML, Rust, and Python snapshots. From a website package,
+ * @c vp @c run @c template updates the web snapshots without an SDK or WASM
+ * build. CI compares each snapshot to a fresh render.
+ *
+ * The ports, discovery host, and key URLs live in @c service.toml. The discovery
+ * site imports the public SSH key from @c deploy/crypto/discovery-ssh-ed25519.pub.
+ * Deployments can still supply an explicit SSH key. Core trust and GPG key
+ * handling continue through the existing key-loading paths.
+*/

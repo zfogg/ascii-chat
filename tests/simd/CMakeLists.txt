@@ -10,11 +10,9 @@ elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64|ARM64")
   set(ASCIICHAT_IS_ARM64 TRUE)
   add_compile_options(-march=armv8-a)
 endif()
-add_library(asciichat-project-options INTERFACE)
+add_library(project-options INTERFACE)
 include("${REPO_ROOT}/cmake/compilers/SIMD.cmake")
-link_libraries(asciichat-project-options)
-set(LIBPLATFORM_BUILD_TESTS OFF
-    CACHE BOOL "Disable standalone libplatform tests" FORCE)
+link_libraries(project-options)
 set(LIBPLATFORM_BUILD_SHARED OFF
     CACHE BOOL "Build libplatform statically for SIMD tests" FORCE)
 set(LIBPLATFORM_UTF8PROC_SOURCE_DIR

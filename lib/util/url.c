@@ -184,9 +184,11 @@ asciichat_error_t hostname_to_ascii(const char *hostname, char *output,
 }
 
 bool url_is_valid(const char *url) {
+  asciichat_errno_scope_t scope = errno_scope_begin();
   url_parts_t parts = {0};
   asciichat_error_t result = url_parse(url, &parts);
   url_parts_destroy(&parts);
+  errno_scope_end(scope, ASCIICHAT_ERRNO_HANDLED);
   return result == ASCIICHAT_OK;
 }
 

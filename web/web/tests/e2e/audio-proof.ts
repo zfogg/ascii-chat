@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 
 export const moduleUrl = `/@fs/${
   fileURLToPath(
-    new URL("../../../packages/shared/src/wasm/mirror.ts", import.meta.url),
+    new URL("../../../packages/ascii-chat/src/wasm/mirror.ts", import.meta.url),
   )
     .replaceAll("\\", "/")
     .replace(/^\/+/, "")
@@ -109,7 +109,7 @@ export async function selectAudioVisualization(
     .filter({ has: page.locator("option[value=\"waveform\"]") });
   const settings = page.getByRole("button", { name: "Settings", exact: true });
   await settings.click();
-  const animation = page.getByRole("button", { name: /^(🟢 )?Animation$/ });
+  const animation = page.getByRole("switch", { name: "Animation", exact: true });
   await expect(animation).toBeVisible();
   if (!(await selection.count())) await animation.click();
   await expect(selection).toBeVisible();
@@ -120,7 +120,7 @@ export async function selectAudioVisualization(
   await expect
     .poll(() => new URL(page.url()).searchParams.get("animation"))
     .toBe(mode);
-  await settings.click();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
   await expect
     .poll(() => page.evaluate(() => window.audioProof?.inputRms ?? 0), {
       timeout: 20000,

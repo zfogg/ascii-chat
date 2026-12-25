@@ -1,6 +1,6 @@
 import { cleanup, renderHook } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vite-plus/test";
-import { useCanvasCapture } from "../../../packages/shared/src/hooks/useCanvasCapture";
+import { useCanvasCapture } from "../../../packages/ascii-chat/src/video/useCanvasCapture";
 afterEach(cleanup);
 it("draws codec input without reading pixels, and preserves raw capture", () => {
   const context = {

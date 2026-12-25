@@ -2,7 +2,11 @@
   "compilerOptions": {
     "target": "ES2024",
     "useDefineForClassFields": true,
-    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2024",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "module": "ESNext",
     "skipLibCheck": true,
     "moduleResolution": "bundler",
@@ -27,17 +31,10 @@
     "noPropertyAccessFromIndexSignature": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "paths": {
-      "ascii-chat": ["../src/web/renderer/src/index.ts"],
-      "ascii-chat/*": ["../src/web/renderer/src/*"],
-      "@ascii-chat/shared/wasm/options": [
-        "./packages/shared/src/wasm/options.ts"
-      ],
-      "@ascii-chat/shared/wasm/generated/*": [
-        "./packages/shared/src/wasm/generated/*"
-      ]
-    },
     "exactOptionalPropertyTypes": true,
-    "useUnknownInCatchVariables": true
+    "useUnknownInCatchVariables": true,
+    "customConditions": [
+      "ascii-chat-source"
+    ]
   }
 }

@@ -12,12 +12,21 @@
 
 set -e
 
+if [[ ${1:-} == -h || ${1:-} == --help ]]; then
+	printf 'Usage: %s [VERSION]\n\nCreate a source release tarball with bundled dependencies. VERSION defaults to the current Git version.\n' "$0"
+	exit 0
+fi
+if (($# > 1)) || [[ ${1:-} == -* ]]; then
+	printf 'Usage: %s [VERSION]\n' "$0" >&2
+	exit 2
+fi
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$REPO_ROOT"
 
 # Get version from argument or latest tag
-if [[ -n "$1" ]]; then
+if [[ -n "${1:-}" ]]; then
 	VERSION="$1"
 else
 	VERSION="$("${REPO_ROOT}/scripts/version.sh")"

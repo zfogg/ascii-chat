@@ -22,7 +22,7 @@
 #include <ascii-chat/util/string.h>
 #include <recast/defer.h>
 #if !defined(__EMSCRIPTEN__)
-#include "rnp_backend.h"
+#include "rnp.h"
 #include <rnp/rnp_err.h>
 #endif
 #include <sodium.h>
@@ -255,7 +255,7 @@ read_metadata_hex(const char *text, uint8_t *output, size_t size,
   rnp_ffi_t ffi = NULL;
   rnp_key_handle_t key = NULL;
   char *hex = NULL;
-  defer(rnp_ffi_destroy(ffi));
+  defer(openpgp_ffi_destroy(ffi));
   defer(rnp_key_handle_destroy(key));
   defer(rnp_buffer_destroy(hex));
   asciichat_error_t result = load_metadata_key(text, &ffi, &key);
@@ -346,7 +346,7 @@ asciichat_error_t check_gpg_key_expiry(const char *gpg_key_text,
   *is_expired = false;
   rnp_ffi_t ffi = NULL;
   rnp_key_handle_t key = NULL;
-  defer(rnp_ffi_destroy(ffi));
+  defer(openpgp_ffi_destroy(ffi));
   defer(rnp_key_handle_destroy(key));
   asciichat_errno_scope_t lookup = errno_scope_begin();
   asciichat_error_t result = load_metadata_key(gpg_key_text, &ffi, &key);
@@ -424,7 +424,7 @@ asciichat_error_t extract_gpg_key_comment(const char *gpg_key_text,
   rnp_ffi_t ffi = NULL;
   rnp_key_handle_t key = NULL;
   char *uid = NULL;
-  defer(rnp_ffi_destroy(ffi));
+  defer(openpgp_ffi_destroy(ffi));
   defer(rnp_key_handle_destroy(key));
   defer(rnp_buffer_destroy(uid));
   asciichat_error_t result = load_metadata_key(gpg_key_text, &ffi, &key);

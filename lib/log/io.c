@@ -91,6 +91,7 @@ void log_io_stop(log_io_t capture, const char *prefix) {
     // writes.
     if (fseek(capture.output, 0, SEEK_SET) != 0) {
       fclose(capture.output);
+      static_mutex_unlock(&g_log_io_mutex);
       return;
     }
     while ((bytes_read = fread(buffer, 1, sizeof(buffer) - 1, capture.output)) >

@@ -13,27 +13,37 @@
 #include <string.h>
 
 static void enable_visualization(void) {
+  REQUIRE(options_state_init() == ASCIICHAT_OK);
   options_t options = *options_get();
   options.waveform = true;
   options.fft = true;
   REQUIRE((options_state_set(&options)) == (ASCIICHAT_OK));
 }
-TEST_CASE("audio_visualization/fft_refreshes_on_a_bounded_cadence",
-          "[audio_visualization] [unit]") {
+struct AudioVisualizationFixture {
+  AudioVisualizationFixture() {
+    REQUIRE(options_state_init() == ASCIICHAT_OK);
+    enable_visualization();
+    REQUIRE(audio_visualization_fft_init() == ASCIICHAT_OK);
+  }
+  ~AudioVisualizationFixture() { options_state_destroy(); }
+};
+TEST_CASE_METHOD(AudioVisualizationFixture,
+                 "audio_visualization/fft_refreshes_on_a_bounded_cadence",
+                 "[audio_visualization] [unit]") {
   float samples[48000] = {0};
   audio_visualization_submit(AUDIO_VISUALIZATION_SOURCE_MIC, samples, 48000);
   char *quiet = audio_visualization_render_fft(
       16, 8, AUDIO_VISUALIZATION_SOURCE_MIC, false, 0, false, false);
   REQUIRE((quiet) != nullptr);
-  uint64_t quiet_finished = time_get_ns();
   for (size_t i = 0; i < 48000; ++i)
     samples[i] = (float)sin(2 * 3.141592653589793 * i / 48.0);
   audio_visualization_submit(AUDIO_VISUALIZATION_SOURCE_MIC, samples, 48000);
   char *cached = audio_visualization_render_fft(
       16, 8, AUDIO_VISUALIZATION_SOURCE_MIC, false, 0, false, false);
   REQUIRE((cached) != nullptr);
-  if (time_get_ns() - quiet_finished < 50 * NS_PER_MS_INT)
-    CHECK(std::strcmp((quiet), (cached)) == 0);
+  // Rendering currently recomputes the spectrum on each call; it must reflect
+  // the new samples immediately rather than serve an old cached frame.
+  CHECK(std::strcmp((quiet), (cached)) != 0);
   platform_sleep_ms(150);
   char *updated = audio_visualization_render_fft(
       16, 8, AUDIO_VISUALIZATION_SOURCE_MIC, false, 0, false, false);
@@ -44,9 +54,10 @@ TEST_CASE("audio_visualization/fft_refreshes_on_a_bounded_cadence",
   SAFE_FREE(updated);
 }
 
-TEST_CASE("audio_visualization/"
-          "clips_invalid_samples_and_mixes_sources_without_aliasing",
-          "[audio_visualization] [unit]") {
+TEST_CASE_METHOD(AudioVisualizationFixture,
+                 "audio_visualization/"
+                 "clips_invalid_samples_and_mixes_sources_without_aliasing",
+                 "[audio_visualization] [unit]") {
   float microphone[] = {NAN, INFINITY, -INFINITY, 2.0f, -2.0f, 0.25f};
   float media[] = {0, 0, 0, 0, 0, 0.5f}, remote[] = {0, 0, 0, 0, 0, 0.5f};
   audio_visualization_submit(AUDIO_VISUALIZATION_SOURCE_MIC, microphone, 6);
@@ -70,9 +81,11 @@ TEST_CASE("audio_visualization/"
   REQUIRE((microphone[3]) == Catch::Approx(2.0));
 }
 
-TEST_CASE("audio_visualization/"
-          "ring_wrap_preserves_latest_samples_and_zero_pads_older_history",
-          "[audio_visualization] [unit]") {
+TEST_CASE_METHOD(
+    AudioVisualizationFixture,
+    "audio_visualization/"
+    "ring_wrap_preserves_latest_samples_and_zero_pads_older_history",
+    "[audio_visualization] [unit]") {
   const size_t total = 48010;
   float *input = SAFE_MALLOC(total * sizeof(float), float *);
   for (size_t i = 0; i < total; ++i)
@@ -88,9 +101,10 @@ TEST_CASE("audio_visualization/"
   SAFE_FREE(input);
 }
 
-TEST_CASE("audio_visualization/"
-          "waveform_and_fft_render_bounded_plain_and_colored_frames",
-          "[audio_visualization] [unit]") {
+TEST_CASE_METHOD(AudioVisualizationFixture,
+                 "audio_visualization/"
+                 "waveform_and_fft_render_bounded_plain_and_colored_frames",
+                 "[audio_visualization] [unit]") {
   float *samples = SAFE_MALLOC(48000 * sizeof(float), float *);
   for (size_t i = 0; i < 48000; ++i)
     samples[i] = 0.75f * sinf((float)i * 6.28318530718f * 440.0f / 48000.0f);
@@ -112,7 +126,7 @@ TEST_CASE("audio_visualization/"
       REQUIRE((fft) != nullptr);
       REQUIRE((strlen(wave)) > (0));
       REQUIRE((strlen(fft)) > (0));
-      size_t rows = 0;
+      size_t rows = 1; // The final row has no trailing newline.
       for (const char *p = wave; *p; ++p)
         rows += *p == '\n';
       REQUIRE((rows) == (8));

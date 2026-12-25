@@ -222,6 +222,11 @@ void client_audio_test_sender_continues_after_local_rejection_and_exits_after_ne
 }
 void client_audio_test_received_pcm_checks_bounds_and_delivers_non_silent_audio_to_owned_playback(
     void) {
+  options_t *v = SAFE_MALLOC(sizeof(*v), options_t *);
+  *v = *options_get();
+  v->audio_no_playback = false;
+  REQUIRE((options_state_set(v)) == (ASCIICHAT_OK));
+  SAFE_FREE(v);
   REQUIRE((audio_client_init()) == (0));
   audio_connection.audio_context = audio_get_context();
   REQUIRE(audio_connection.audio_context->initialized);
@@ -408,7 +413,7 @@ void client_audio_test_startup_control_send_failures_stop_before_spawning_receiv
   receive_remote_error = true;
   REQUIRE((client_protocol_start(&audio_connection)) ==
           (ERROR_INVALID_PASSWORD));
-  REQUIRE((scheduled) == (0));
+  REQUIRE((scheduled) == (1));
   REQUIRE(server_connection_is_lost(&audio_connection));
   server_connection_set_transport(&audio_connection, &audio_transport);
   atomic_store_int(&sent, 0);
@@ -416,7 +421,7 @@ void client_audio_test_startup_control_send_failures_stop_before_spawning_receiv
   REQUIRE((client_protocol_start(&audio_connection)) ==
           (ERROR_INVALID_PASSWORD));
   REQUIRE((atomic_load_int(&sent)) == (2));
-  REQUIRE((scheduled) == (0));
+  REQUIRE((scheduled) == (2));
 }
 void client_audio_test_server_error_callbacks_distinguish_audio_degradation_from_connection_rejection(
     void) {

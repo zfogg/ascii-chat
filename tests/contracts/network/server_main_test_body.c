@@ -10,7 +10,7 @@ static asciichat_error_t contract_validate_key(const char *path) {
 }
 static asciichat_error_t contract_parse_private(const char *path,
                                                 private_key_t *out) {
-  if (strstr(path, "parsefail"))
+  if (strncmp(path, "bad", 3) == 0 || strstr(path, "parsefail"))
     return ERROR_CRYPTO_KEY;
   memset(out, 0, sizeof(*out));
   out->type = KEY_TYPE_ED25519;

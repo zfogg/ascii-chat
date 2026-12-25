@@ -216,6 +216,7 @@
 
 #include <ascii-chat/tui/notice.h>
 
+#include "../captions.h"
 #include "main.h"
 #include "session/capture.h"
 #include "session/client_like.h"
@@ -322,6 +323,7 @@ int mirror_main(void) {
       .run_user_data = NULL,
       .kind = SESSION_CLIENT_LIKE_KIND_MIRROR,
       .keyboard_handler = mirror_keyboard_handler,
+      .captions_enabled = native_captions_enabled,
       .print_newline_on_tty_exit =
           true, // Mirror prints newline to separate frame from prompt
   };

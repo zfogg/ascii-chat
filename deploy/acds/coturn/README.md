@@ -22,6 +22,10 @@ This directory contains the deployment configuration for the ascii-chat STUN/TUR
 
 ## Files
 
+The listener ports come from `.raplace/service.toml`. After changing them, run
+`make templates-deployment` from the repository root to refresh the coturn
+config, Compose health check, deployment script, and browser test page.
+
 - `docker-compose.yml` - Docker Compose configuration for coturn container
 - `turnserver.conf` - Coturn server configuration
 - `coturn.service` - Systemd service unit file

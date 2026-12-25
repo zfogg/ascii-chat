@@ -38,8 +38,10 @@
           >Crypto Module - lib/crypto/</a>
         </h1>
         <p class="Pp">
-          End-to-end encrypted communication for ascii-chat using modern
-          cryptography (X25519, XSalsa20-Poly1305, Ed25519).
+          End-to-end encrypted communication for ascii-chat uses X25519,
+          XChaCha20-Poly1305 authenticated records, and Ed25519. The low-level
+          crypto_encrypt and crypto_decrypt helpers retain their
+          XSalsa20-Poly1305 API.
         </p>
         <p class="Pp"></p>
         <section class="Ss">
@@ -50,7 +52,7 @@
 <br/>
   &#x251C;&#x2500;&#x2500; X25519 key exchange (Diffie-Hellman)
 <br/>
-  &#x251C;&#x2500;&#x2500; XSalsa20-Poly1305 encryption/decryption
+  &#x251C;&#x2500;&#x2500; ACIP v3 XChaCha20-Poly1305 records and raw XSalsa20-Poly1305 helpers
 <br/>
   &#x251C;&#x2500;&#x2500; HMAC-SHA256 authentication
 <br/>
@@ -339,9 +341,9 @@ if (verify_key_in_buffer(server_identity_key, github_keys, keys_len)) {
           </ul>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="XSalsa20-Poly1305_Encryption">
-            <a class="permalink" href="#XSalsa20-Poly1305_Encryption"
-            >XSalsa20-Poly1305 Encryption</a>
+          <h2 class="Ss" id="Raw_XSalsa20-Poly1305_Helpers">
+            <a class="permalink" href="#Raw_XSalsa20-Poly1305_Helpers"
+            >Raw XSalsa20-Poly1305 Helpers</a>
           </h2>
           <ul class="Bl-bullet">
             <li><b>Authenticated encryption:</b> Detects tampering</li>
@@ -437,8 +439,8 @@ if (verify_key_in_buffer(server_identity_key, github_keys, keys_len)) {
           </h2>
           <ul class="Bl-bullet">
             <li>
-              <b>libsodium</b> - Modern cryptography (X25519, XSalsa20-Poly1305,
-              Argon2id, Ed25519)
+              <b>libsodium</b> - Modern cryptography (X25519,
+              XChaCha20-Poly1305, XSalsa20-Poly1305, Argon2id, Ed25519)
             </li>
             <li>
               <b>BearSSL</b> - TLS for HTTPS key fetching (OpenSSL
@@ -493,7 +495,10 @@ ctest --test-dir build -R crypto</pre>
           <p class="Pp">&#x2705; <b>Encryption:</b></p>
           <p class="Pp"></p>
           <ul class="Bl-bullet">
-            <li>XSalsa20-Poly1305 (AEAD)</li>
+            <li>
+              XChaCha20-Poly1305 authenticated packet records with visible
+              headers as associated data
+            </li>
             <li>Unique nonces per packet (session_id || counter)</li>
             <li>Automatic MAC verification</li>
             <li>Constant-time comparison</li>

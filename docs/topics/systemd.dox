@@ -8,7 +8,7 @@ packaged units discard stdout and stderr.
 When systemd provides `NOTIFY_SOCKET`, the process sends `READY=1` and startup
 `STATUS=` notifications. Support is optional at runtime, so the same binary
 works outside systemd. Install the packaged units with
-`scripts/install-systemd-confs.sh`; pass `--user` for user services and
+`scripts/install-systemd-units.sh`; pass `--user` for user services and
 `--uninstall` to remove them. System-wide changes require root.
 
 @section systemd_mcp MCP HTTP server
@@ -18,14 +18,14 @@ It serves `/mcp` on `127.0.0.1:27228` and `[::1]:27228` by default.
 
 For a user session, install and enable the unit with:
 @code{.sh}
-./scripts/install-systemd-confs.sh --user
+./scripts/install-systemd-units.sh --user
 systemctl --user enable --now ascii-chat-mcp-server.service
 journalctl --user -u ascii-chat-mcp-server.service -f
 @endcode
 
 For a system-wide service, install the units and enable the MCP unit with:
 @code{.sh}
-sudo ./scripts/install-systemd-confs.sh
+sudo ./scripts/install-systemd-units.sh
 sudo systemctl enable --now ascii-chat-mcp-server.service
 sudo journalctl -u ascii-chat-mcp-server.service -f
 @endcode

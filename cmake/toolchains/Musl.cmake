@@ -20,17 +20,54 @@ else()
     FATAL_ERROR "Unsupported musl architecture: ${CMAKE_SYSTEM_PROCESSOR}")
 endif()
 set(MUSL_TARGET "${MUSL_ARCH}-linux-musl" CACHE STRING "musl target")
-if(CMAKE_C_COMPILER MATCHES "(^|/)(gcc|g(cc)?-[0-9]+)$")
-  set(_asciichat_musl_gcc "${CMAKE_CURRENT_LIST_DIR}/musl-gcc-wrapper.sh")
-  set(_asciichat_gxx "${CMAKE_CURRENT_LIST_DIR}/musl-g++-wrapper.sh")
+if(NOT DEPENDENCY_CACHE_SRC_DIR OR NOT DEPENDENCY_CACHE_BUILD_DIR)
+  message(
+    FATAL_ERROR
+      "Resolve the dependency cache target directories before loading the musl toolchain"
+  )
+endif()
+if(DEPENDENCY_CACHE_ROOT)
+  # The GCC wrappers are executed as separate processes during compiler probes.
+  set(ENV{DEPENDENCY_CACHE_ROOT} "${DEPENDENCY_CACHE_ROOT}")
+endif()
+if(DEPENDENCY_CACHE_SRC_DIR)
+  set(ENV{DEPENDENCY_CACHE_SRC_DIR} "${DEPENDENCY_CACHE_SRC_DIR}")
+endif()
+if(CMAKE_C_COMPILER MATCHES "(^|/)(gcc|g(cc)?-[0-9]+|musl-gcc-wrapper\\.sh)$")
+  set(_asciichat_wrapper_dir "${DEPENDENCY_CACHE_BUILD_DIR}/gcc/toolchain")
+  file(MAKE_DIRECTORY "${_asciichat_wrapper_dir}")
+  string(REPLACE "'" "'\"'\"'" _asciichat_cache_root_shell
+         "${DEPENDENCY_CACHE_ROOT}")
+  string(REPLACE "'" "'\"'\"'" _asciichat_cache_src_shell
+         "${DEPENDENCY_CACHE_SRC_DIR}")
+  foreach(_asciichat_driver IN ITEMS gcc g++)
+    set(_asciichat_wrapper
+        "${CMAKE_CURRENT_LIST_DIR}/musl-${_asciichat_driver}-wrapper.sh")
+    string(REPLACE "'" "'\"'\"'" _asciichat_wrapper_shell
+           "${_asciichat_wrapper}")
+    configure_file(
+      "${CMAKE_CURRENT_LIST_DIR}/musl-cache-wrapper.sh.in"
+      "${_asciichat_wrapper_dir}/musl-${_asciichat_driver}-wrapper.sh"
+      @ONLY
+        FILE_PERMISSIONS
+        OWNER_READ
+        OWNER_WRITE
+        OWNER_EXECUTE
+        GROUP_READ
+        GROUP_EXECUTE
+        WORLD_READ
+        WORLD_EXECUTE)
+  endforeach()
+  set(_asciichat_musl_gcc "${_asciichat_wrapper_dir}/musl-gcc-wrapper.sh")
+  set(_asciichat_gxx "${_asciichat_wrapper_dir}/musl-g++-wrapper.sh")
   set(CMAKE_C_COMPILER "${_asciichat_musl_gcc}"
       CACHE FILEPATH "GCC musl C compiler" FORCE)
   set(CMAKE_CXX_COMPILER "${_asciichat_gxx}"
       CACHE FILEPATH "GCC C++ compiler" FORCE)
-  set(MUSL_GCC_RUNTIME_DIR "${ASCIICHAT_DEPS_CACHE_DIR}/alpine-gcc/usr/lib"
+  set(MUSL_GCC_RUNTIME_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/gcc/runtime"
       CACHE PATH "Cached Alpine GCC runtime libraries" FORCE)
   file(GLOB _asciichat_libstdcpp_roots LIST_DIRECTORIES true
-       "${ASCIICHAT_DEPS_CACHE_DIR}/alpine-libstdcxx/usr/include/c++/*")
+       "${DEPENDENCY_CACHE_SRC_DIR}/libstdcxx/usr/include/c++/*")
   list(SORT _asciichat_libstdcpp_roots)
   if(_asciichat_libstdcpp_roots)
     list(GET _asciichat_libstdcpp_roots 0 MUSL_LIBSTDCPP_INCLUDE_DIR)
@@ -87,37 +124,45 @@ asciichat_musl_compile_flags(_musl_c_flags _musl_cxx_flags)
 string(APPEND CMAKE_C_FLAGS_INIT " ${_musl_c_flags}")
 string(APPEND CMAKE_CXX_FLAGS_INIT " ${_musl_cxx_flags}")
 
+if(NOT CMAKE_LINKER_TYPE)
+  if(CMAKE_C_COMPILER MATCHES "musl-gcc|(^|/)(gcc|g(cc)?-[0-9]+)$")
+    set(CMAKE_LINKER_TYPE BFD CACHE STRING "musl linker type")
+  else()
+    set(CMAKE_LINKER_TYPE LLD CACHE STRING "musl linker type")
+  endif()
+endif()
+
 if(CMAKE_C_COMPILER MATCHES "musl-gcc|(^|/)(gcc|g(cc)?-[0-9]+)$")
   set(_musl_exe_link
-      "-static-pie -nostdlib -L${MUSL_GCC_RUNTIME_DIR} -L${MUSL_LIBDIR} ${MUSL_LIBDIR}/rcrt1.o ${MUSL_LIBDIR}/crti.o"
+      "-static-pie -nostdlib -L\"${MUSL_GCC_RUNTIME_DIR}\" -L\"${MUSL_LIBDIR}\" \"${MUSL_LIBDIR}/rcrt1.o\" \"${MUSL_LIBDIR}/crti.o\""
   )
-  set(_musl_shared_link "-nostdlib -L${MUSL_LIBDIR} ${MUSL_LIBDIR}/crti.o")
+  set(_musl_shared_link
+      "-nostdlib -L\"${MUSL_LIBDIR}\" \"${MUSL_LIBDIR}/crti.o\"")
   execute_process(
     COMMAND "${CMAKE_C_COMPILER}" -print-libgcc-file-name
     OUTPUT_VARIABLE _musl_libgcc OUTPUT_STRIP_TRAILING_WHITESPACE
     COMMAND_ERROR_IS_FATAL ANY)
 else()
   set(_musl_exe_link
-      "-fuse-ld=lld -static-pie -nostdlib -nostdlib++ -L${MUSL_LIBDIR} ${MUSL_LIBDIR}/rcrt1.o ${MUSL_LIBDIR}/crti.o"
+      "-static-pie -nostdlib -nostdlib++ -L\"${MUSL_LIBDIR}\" \"${MUSL_LIBDIR}/rcrt1.o\" \"${MUSL_LIBDIR}/crti.o\""
   )
   set(_musl_shared_link
-      "-fuse-ld=lld -nostdlib -nostdlib++ -L${MUSL_LIBDIR} ${MUSL_LIBDIR}/crti.o"
-  )
+      "-nostdlib -nostdlib++ -L\"${MUSL_LIBDIR}\" \"${MUSL_LIBDIR}/crti.o\"")
 endif()
 string(APPEND CMAKE_EXE_LINKER_FLAGS_INIT " ${_musl_exe_link}")
 string(APPEND CMAKE_SHARED_LINKER_FLAGS_INIT " ${_musl_shared_link}")
 string(APPEND CMAKE_MODULE_LINKER_FLAGS_INIT " ${_musl_shared_link}")
 if(_musl_libgcc)
   set(CMAKE_C_STANDARD_LIBRARIES_INIT
-      "${_musl_libgcc} -lc -lm ${MUSL_LIBDIR}/crtn.o")
+      "\"${_musl_libgcc}\" -lc -lm \"${MUSL_LIBDIR}/crtn.o\"")
 else()
-  set(CMAKE_C_STANDARD_LIBRARIES_INIT "-lc -lm ${MUSL_LIBDIR}/crtn.o")
+  set(CMAKE_C_STANDARD_LIBRARIES_INIT "-lc -lm \"${MUSL_LIBDIR}/crtn.o\"")
 endif()
 set(CMAKE_CXX_STANDARD_LIBRARIES_INIT "${CMAKE_C_STANDARD_LIBRARIES_INIT}")
 # Do not inherit the host compiler's GCC runtime libraries into musl links.
 # Clang/LLVM's compiler-rt archive is selected explicitly by the musl linker
 # contract; libgcc_s is neither available nor permitted in the final binary.
-set(CMAKE_C_STANDARD_LIBRARIES "-lc -lm ${MUSL_LIBDIR}/crtn.o")
+set(CMAKE_C_STANDARD_LIBRARIES "-lc -lm \"${MUSL_LIBDIR}/crtn.o\"")
 set(CMAKE_CXX_STANDARD_LIBRARIES "${CMAKE_C_STANDARD_LIBRARIES}")
 
 # Programs execute on the host; headers, libraries and packages belong to the
@@ -127,10 +172,9 @@ list(
   CMAKE_FIND_ROOT_PATH
   "${MUSL_LIBDIR}"
   "${MUSL_INCLUDE_DIR}"
-  "${ASCIICHAT_DEPS_CACHE_DIR}"
-  "${ASCIICHAT_DEPS_CACHE_DIR}/installed"
-  "${ASCIICHAT_DEPS_CACHE_DIR}/build"
-  "${ASCIICHAT_DEPS_CACHE_DIR}/build/installed")
+  "${DEPENDENCY_CACHE_SRC_DIR}"
+  "${DEPENDENCY_CACHE_BUILD_DIR}"
+  "${DEPENDENCY_CACHE_BUILD_DIR}/installed")
 set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
 set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
 set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
@@ -142,5 +186,8 @@ list(
   MUSL_INCLUDE_DIR
   MUSL_LIBDIR
   ASCIICHAT_MUSL_SYSROOT
-  ASCIICHAT_DEPS_CACHE_DIR
+  DEPENDENCY_CACHE_DIR
+  DEPENDENCY_CACHE_ROOT
+  DEPENDENCY_CACHE_SRC_DIR
+  DEPENDENCY_CACHE_BUILD_DIR
   KERNEL_HEADERS_DIR)

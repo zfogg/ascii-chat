@@ -49,6 +49,8 @@ try {
       String(base),
       "--websocket-port",
       String(base + 1),
+      "--database-password",
+      "FixtureOnly!7ChaCha",
       "--database",
       path.join(directory, `native-audio-${Date.now()}.db`),
       "--status-screen=false",

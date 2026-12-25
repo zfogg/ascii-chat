@@ -283,17 +283,42 @@ runs:
       if: inputs.os == 'macos'
       shell: bash
       run: |
-        # Don't use set -e here - we need to survive install-deps failures
+        # Don't use set -e here - GitHub Actions enables -e by default on bash steps.
+        set +e
         set -uo pipefail
 
-        echo "Running scripts/install-deps.sh to install build dependencies..."
-        # install-deps.sh handles all Homebrew package installation
-        # GitHub runners have pre-installed packages with version conflicts
-        # Allow complete failure without stopping the workflow
-        bash scripts/install-deps.sh
-        install_status=$?
-        if [ $install_status -ne 0 ]; then
-          echo "WARNING: install-deps.sh exited with code $install_status, continuing with pre-installed packages"
+        if [ "$(uname -m)" = "x86_64" ]; then
+          echo "macOS Intel (x86_64) is Homebrew Tier 3 with no binary bottles."
+          echo "Skipping full install-deps.sh to avoid multi-hour source builds (e.g. llvm/cmake)."
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          export HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
+          for pair in \
+            "cmake:cmake" \
+            "ninja:ninja" \
+            "pkg-config:pkg-config" \
+            "nasm:nasm" \
+            "gperf:gperf" \
+            "meson:meson" \
+            "autoconf:autoconf" \
+            "automake:automake" \
+            "glibtool:libtool"; do
+            cmd="${pair%%:*}"
+            pkg="${pair##*:}"
+            if ! command -v "$cmd" >/dev/null 2>&1; then
+              echo "Installing missing build tool: $pkg"
+              brew install "$pkg" || true
+            fi
+          done
+        else
+          echo "Running scripts/install-deps.sh to install build dependencies..."
+          # install-deps.sh handles all Homebrew package installation
+          # GitHub runners have pre-installed packages with version conflicts
+          # Allow complete failure without stopping the workflow
+          bash scripts/install-deps.sh
+          install_status=$?
+          if [ $install_status -ne 0 ]; then
+            echo "WARNING: install-deps.sh exited with code $install_status, continuing with pre-installed packages"
+          fi
         fi
 
         # Install any extra packages requested by the workflow
@@ -391,6 +416,15 @@ runs:
       if: inputs.os != 'windows'
       shell: bash
       run: |
+        if ! command -v uv >/dev/null 2>&1; then
+          if command -v brew >/dev/null 2>&1; then
+            brew install uv || true
+          fi
+          if ! command -v uv >/dev/null 2>&1; then
+            curl -LsSf https://astral.sh/uv/install.sh | sh
+          fi
+          export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+        fi
         uv_path=$(command -v uv)
         echo "$(dirname "$uv_path")" >> "$GITHUB_PATH"
         uv --version
@@ -466,7 +500,24 @@ runs:
 
           Write-Host "Scoop not found. Installing scoop..."
           Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser -Force
-          Invoke-RestMethod get.scoop.sh | Invoke-Expression
+          $scoopUrls = @(
+            'https://get.scoop.sh',
+            'https://raw.githubusercontent.com/ScoopInstaller/Install/master/install.ps1'
+          )
+          $installed = $false
+          for ($attempt = 1; $attempt -le 5 -and -not $installed; $attempt++) {
+            foreach ($url in $scoopUrls) {
+              try {
+                Invoke-RestMethod -Uri $url -TimeoutSec 30 | Invoke-Expression
+                $installed = $true
+                break
+              } catch {
+                Write-Host "Scoop install attempt $attempt ($url) failed: $($_.Exception.Message)"
+                Start-Sleep -Seconds 5
+              }
+            }
+          }
+          if (-not $installed) { throw "Failed to install Scoop after 5 attempts" }
         }
 
         function Ensure-ScoopBucket {

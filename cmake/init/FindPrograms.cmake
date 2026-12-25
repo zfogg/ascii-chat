@@ -7,7 +7,6 @@
 # Naming convention: ASCIICHAT_<NAME>_EXECUTABLE
 #
 # Programs found:
-#   - ASCIICHAT_CCACHE_EXECUTABLE: ccache compiler cache
 #   - ASCIICHAT_LLVM_CONFIG_EXECUTABLE: llvm-config for LLVM toolchain info
 #   - ASCIICHAT_CLANG_EXECUTABLE: clang C compiler
 #   - ASCIICHAT_CLANG_PLUS_PLUS_EXECUTABLE: clang++ C++ compiler
@@ -46,10 +45,6 @@
 #   - Can run before or after project() - uses CMAKE_HOST_SYSTEM_NAME
 #
 # Usage in other modules:
-#   if(ASCIICHAT_CCACHE_EXECUTABLE)
-#       set(CMAKE_C_COMPILER_LAUNCHER "${ASCIICHAT_CCACHE_EXECUTABLE}")
-#   endif()
-#
 #   # Finding additional LLVM tools:
 #   find_program(MY_TOOL my-tool HINTS ${ASCIICHAT_LLVM_TOOL_SEARCH_PATHS})
 # =============================================================================
@@ -168,23 +163,6 @@ endif()
 set(ASCIICHAT_LLVM_SEARCH_PATHS "${_LLVM_SEARCH_PATHS}"
     CACHE INTERNAL "LLVM search paths")
 unset(_LLVM_SEARCH_PATHS)
-
-# =============================================================================
-# ccache - Compiler cache for faster rebuilds
-# =============================================================================
-if(WIN32)
-  set(_CCACHE_HINTS "$ENV{USERPROFILE}/scoop/shims"
-      "$ENV{LOCALAPPDATA}/Programs/ccache")
-elseif(APPLE)
-  set(_CCACHE_HINTS ${HOMEBREW_PREFIX}/bin /usr/local/bin)
-else()
-  set(_CCACHE_HINTS /usr/lib/ccache /usr/local/bin)
-endif()
-find_program(
-  ASCIICHAT_CCACHE_EXECUTABLE ccache
-  HINTS ${_CCACHE_HINTS}
-  DOC "ccache compiler cache")
-unset(_CCACHE_HINTS)
 
 # =============================================================================
 # LLVM Version Configuration
@@ -795,10 +773,6 @@ unset(_BASH_SEARCH_PATHS)
 if(ASCIICHAT_VERBOSE_FIND_PROGRAMS)
   message(
     STATUS "FindPrograms: ASCIICHAT_LLVM_BINDIR = ${ASCIICHAT_LLVM_BINDIR}")
-  message(
-    STATUS
-      "FindPrograms: ASCIICHAT_CCACHE_EXECUTABLE = ${ASCIICHAT_CCACHE_EXECUTABLE}"
-  )
   message(
     STATUS
       "FindPrograms: ASCIICHAT_LLVM_CONFIG_EXECUTABLE = ${ASCIICHAT_LLVM_CONFIG_EXECUTABLE}"
