@@ -287,14 +287,38 @@ runs:
         set +e
         set -uo pipefail
 
-        echo "Running scripts/install-deps.sh to install build dependencies..."
-        # install-deps.sh handles all Homebrew package installation
-        # GitHub runners have pre-installed packages with version conflicts
-        # Allow complete failure without stopping the workflow
-        bash scripts/install-deps.sh
-        install_status=$?
-        if [ $install_status -ne 0 ]; then
-          echo "WARNING: install-deps.sh exited with code $install_status, continuing with pre-installed packages"
+        if [ "$(uname -m)" = "x86_64" ]; then
+          echo "macOS Intel (x86_64) is Homebrew Tier 3 with no binary bottles."
+          echo "Skipping full install-deps.sh to avoid multi-hour source builds (e.g. llvm/cmake)."
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          export HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
+          for pair in \
+            "cmake:cmake" \
+            "ninja:ninja" \
+            "pkg-config:pkg-config" \
+            "nasm:nasm" \
+            "gperf:gperf" \
+            "meson:meson" \
+            "autoconf:autoconf" \
+            "automake:automake" \
+            "glibtool:libtool"; do
+            cmd="${pair%%:*}"
+            pkg="${pair##*:}"
+            if ! command -v "$cmd" >/dev/null 2>&1; then
+              echo "Installing missing build tool: $pkg"
+              brew install "$pkg" || true
+            fi
+          done
+        else
+          echo "Running scripts/install-deps.sh to install build dependencies..."
+          # install-deps.sh handles all Homebrew package installation
+          # GitHub runners have pre-installed packages with version conflicts
+          # Allow complete failure without stopping the workflow
+          bash scripts/install-deps.sh
+          install_status=$?
+          if [ $install_status -ne 0 ]; then
+            echo "WARNING: install-deps.sh exited with code $install_status, continuing with pre-installed packages"
+          fi
         fi
 
         # Install any extra packages requested by the workflow
