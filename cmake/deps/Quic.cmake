@@ -413,6 +413,12 @@ endif()
 ]=])
     set(_quic_probe_link_flags
         "${CMAKE_EXE_LINKER_FLAGS} ${CMAKE_C_STANDARD_LIBRARIES}")
+    string(REPLACE ";" " " _quic_probe_link_flags "${_quic_probe_link_flags}")
+    set(_quic_probe_cache "${_quic_probe_source}/probe-cache.cmake")
+    file(
+      WRITE "${_quic_probe_cache}"
+      "set(ASCIICHAT_QUIC_PROBE_LINK_FLAGS [==[${_quic_probe_link_flags}]==] CACHE STRING \"\")\n"
+    )
     externalproject_add(
       quic-tls-check
       SOURCE_DIR "${_quic_probe_source}"
@@ -422,12 +428,13 @@ endif()
       BUILD_COMMAND ""
       INSTALL_COMMAND ""
       CMAKE_ARGS
+        "-C"
+        "${_quic_probe_cache}"
         "-DCMAKE_C_COMPILER:FILEPATH=${CMAKE_C_COMPILER}"
         "-DCMAKE_C_COMPILER_TARGET:STRING=${CMAKE_C_COMPILER_TARGET}"
         "-DCMAKE_C_COMPILER_WORKS:BOOL=ON"
         "-DCMAKE_C_FLAGS:STRING=${CMAKE_C_FLAGS}"
         "-DCMAKE_EXE_LINKER_FLAGS:STRING="
-        "-DASCIICHAT_QUIC_PROBE_LINK_FLAGS:STRING=${_quic_probe_link_flags}"
         "-DOPENSSL_INCLUDE_DIR:PATH=${OPENSSL_INCLUDE_DIR}"
         "-DOPENSSL_SSL_LIBRARY:FILEPATH=${OPENSSL_SSL_LIBRARY}"
         "-DOPENSSL_CRYPTO_LIBRARY:FILEPATH=${OPENSSL_CRYPTO_LIBRARY}")

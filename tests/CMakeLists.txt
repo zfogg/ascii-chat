@@ -2351,6 +2351,9 @@ if(TARGET ascii-chat-static)
     add_executable(
       test-quic-tls
       EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/tests/standalone/network/quic_tls.c)
+    if(TARGET tests)
+      add_dependencies(tests test-quic-tls)
+    endif()
     target_link_libraries(test-quic-tls PRIVATE ascii-chat-static quic mimalloc)
     apply_sanitizers_to_target(test-quic-tls)
     target_include_directories(
