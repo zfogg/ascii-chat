@@ -5,16 +5,22 @@ on:
     branches:
       - deploy-web-www
 
-permissions:
-  contents: read
-
 jobs:
   deploy:
     name: Deploy ascii-chat.com
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     steps:
       - name: Check out release branch
         uses: actions/checkout@v5
+
+      - name: Attest the Windows installer script
+        uses: actions/attest@v4
+        with:
+          subject-path: web/www/public/install.ps1
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v6
