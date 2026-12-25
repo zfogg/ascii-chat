@@ -1857,19 +1857,27 @@ asciichat_error_t discovery_session_start(discovery_session_t *session) {
     result = network_client_negotiate(session->acds_transport, handshake_ctx,
                                       mode, NETWORK_PROTOCOL_DISCOVERY);
   if (result != ASCIICHAT_OK) {
-    if (result == ERROR_CRYPTO_VERIFICATION || result == ERROR_CRYPTO_AUTH ||
-        result == ERROR_CRYPTO) {
-      char ssh_cache_path[PLATFORM_MAX_PATH_LENGTH] = "(unavailable)";
-      char gpg_cache_path[PLATFORM_MAX_PATH_LENGTH] = "(unavailable)";
-      (void)discovery_keys_get_cache_path(session->acds_address, ssh_cache_path,
-                                          sizeof(ssh_cache_path));
-      (void)discovery_keys_get_gpg_cache_path(
-          session->acds_address, gpg_cache_path, sizeof(gpg_cache_path));
-      NOTICE(DANGER, "DISCOVERY KEY VERIFICATION FAILED",
-             "Discovery server identity verification failed for %s.\n"
-             "If the server rotated its keys, delete the cached public keys "
-             "from your app data directory and try again:\n  %s\n  %s",
-             session->acds_address, ssh_cache_path, gpg_cache_path);
+    if (result == ERROR_CRYPTO_VERIFICATION || result == ERROR_CRYPTO_AUTH) {
+      if (handshake_ctx->verify_server_key) {
+        char ssh_cache_path[PLATFORM_MAX_PATH_LENGTH] = "(unavailable)";
+        char gpg_cache_path[PLATFORM_MAX_PATH_LENGTH] = "(unavailable)";
+        (void)discovery_keys_get_cache_path(
+            session->acds_address, ssh_cache_path, sizeof(ssh_cache_path));
+        (void)discovery_keys_get_gpg_cache_path(
+            session->acds_address, gpg_cache_path, sizeof(gpg_cache_path));
+        NOTICE(DANGER, "DISCOVERY KEY VERIFICATION FAILED",
+               "Discovery server identity verification failed for %s.\n"
+               "If the server rotated its keys, delete the cached public keys "
+               "from your app data directory and try again:\n  %s\n  %s",
+               session->acds_address, ssh_cache_path, gpg_cache_path);
+      } else {
+        NOTICE(DANGER, "DISCOVERY IDENTITY VERIFICATION REQUIRED",
+               "Discovery server %s rejected this connection.\n"
+               "Remove --discovery-insecure or configure "
+               "--discovery-service-key so ascii-chat verifies the server "
+               "identity and try again.",
+               session->acds_address);
+      }
     }
     set_error(session, result, "Discovery handshake failed");
     return result;

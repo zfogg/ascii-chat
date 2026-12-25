@@ -451,12 +451,16 @@ discovery_keys_verify(const char *acds_server, const char *key_spec,
                              acds_server, gpg_cache_path,
                              sizeof(gpg_cache_path)) == ASCIICHAT_OK;
 
+    bool have_ssh_cached =
+        have_ssh_path && platform_is_regular_file(ssh_cache_path);
+    bool have_gpg_cached =
+        have_gpg_path && platform_is_regular_file(gpg_cache_path);
     bool have_cached = false;
     uint8_t cached_key[ED25519_PUBLIC_KEY_SIZE];
-    if (have_ssh_path && platform_is_regular_file(ssh_cache_path) &&
+    if (have_ssh_cached &&
         discovery_keys_load_file(ssh_cache_path, cached_key) == ASCIICHAT_OK) {
       have_cached = true;
-    } else if (have_gpg_path && platform_is_regular_file(gpg_cache_path) &&
+    } else if (have_gpg_cached &&
                discovery_keys_load_file(gpg_cache_path, cached_key) ==
                    ASCIICHAT_OK) {
       have_cached = true;
@@ -469,13 +473,17 @@ discovery_keys_verify(const char *acds_server, const char *key_spec,
     public_key_t gpg_key = {0};
     bool ssh_cached = false;
     bool gpg_cached = false;
+    const char *ssh_save_path =
+        (!have_ssh_cached && have_ssh_path) ? ssh_cache_path : NULL;
+    const char *gpg_save_path =
+        (!have_gpg_cached && have_gpg_path) ? gpg_cache_path : NULL;
+    // Backfill whichever cache file is missing only after confirming it matches
+    // any existing cached key below.
     asciichat_error_t ssh_result = fetch_and_cache_key_url(
-        ACDS_OFFICIAL_KEY_SSH_URL,
-        have_cached ? NULL : (have_ssh_path ? ssh_cache_path : NULL), &ssh_key,
+        ACDS_OFFICIAL_KEY_SSH_URL, have_cached ? NULL : ssh_save_path, &ssh_key,
         &ssh_cached);
     asciichat_error_t gpg_result = fetch_and_cache_key_url(
-        ACDS_OFFICIAL_KEY_GPG_URL,
-        have_cached ? NULL : (have_gpg_path ? gpg_cache_path : NULL), &gpg_key,
+        ACDS_OFFICIAL_KEY_GPG_URL, have_cached ? NULL : gpg_save_path, &gpg_key,
         &gpg_cached);
 
     if (ssh_result == ASCIICHAT_OK && gpg_result == ASCIICHAT_OK &&
@@ -531,7 +539,15 @@ discovery_keys_verify(const char *acds_server, const char *key_spec,
           have_gpg_path ? gpg_cache_path : "(unavailable)");
     }
 
-    if (!have_cached && !ssh_cached && ssh_result == ASCIICHAT_OK) {
+    if (have_cached) {
+      if (ssh_save_path && ssh_result == ASCIICHAT_OK) {
+        (void)discovery_keys_save_cached(acds_server, ssh_key.key);
+      }
+      if (gpg_save_path && gpg_result == ASCIICHAT_OK) {
+        (void)fetch_and_cache_key_url(ACDS_OFFICIAL_KEY_GPG_URL, gpg_save_path,
+                                      &gpg_key, &gpg_cached);
+      }
+    } else if (!ssh_cached && ssh_result == ASCIICHAT_OK) {
       (void)discovery_keys_save_cached(acds_server, new_pubkey);
     }
     memcpy(pubkey_out, new_pubkey, ED25519_PUBLIC_KEY_SIZE);
