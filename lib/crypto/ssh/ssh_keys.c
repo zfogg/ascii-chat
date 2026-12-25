@@ -400,8 +400,8 @@ static asciichat_error_t libssh_extract_ed25519(ssh_key skey, const char *label,
   }
 
   char *unenc_pem = NULL;
-  if (ssh_pki_export_privkey_base64_format(skey, NULL, NULL, NULL, &unenc_pem,
-                                           SSH_FILE_FORMAT_OPENSSH) != SSH_OK ||
+  if (ssh_pki_export_privkey_base64(skey, NULL, NULL, NULL, &unenc_pem) !=
+          SSH_OK ||
       !unenc_pem) {
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "libssh failed to export decrypted Ed25519 key: %s",
