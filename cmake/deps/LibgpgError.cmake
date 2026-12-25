@@ -173,6 +173,7 @@ if(USE_MUSL)
       "CFLAGS=${MUSL_KERNEL_CFLAGS} ${ASCIICHAT_MUSL_TARGET_FLAG} -fPIC"
       "LDFLAGS=${MUSL_DEP_LDFLAGS}"
       "LIBS=-lc -lm"
+      "ac_cv_sizeof_pthread_mutex_t=40"
       <SOURCE_DIR>/configure
       --host=${MUSL_TARGET}
       --prefix=${LIBGPG_ERROR_PREFIX}
