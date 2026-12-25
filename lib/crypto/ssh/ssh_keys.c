@@ -442,8 +442,19 @@ static asciichat_error_t libssh_extract_ed25519(ssh_key skey, const char *label,
 
 /**
  * Decrypt OpenSSH AEAD-encrypted Ed25519 private keys (aes256-gcm@openssh.com
- * and chacha20-poly1305@openssh.com). libssh 0.11.x crashes with a NULL
- * cipher->decrypt dereference for AEAD ciphers in pki_private_key_decrypt().
+ * and chacha20-poly1305@openssh.com).
+ *
+ * TODO(libssh): Check upstream libssh (0.11.4 currently) for AEAD private-key
+ * container support in src/pki_container_openssh.c:pki_private_key_decrypt().
+ * In libssh 0.11.4, ssh_ciphertab entries for aes256-gcm@openssh.com and
+ * chacha20-poly1305@openssh.com only populate .aead_decrypt (leaving .decrypt
+ * NULL), and pki_private_key_decrypt() neither reads the trailing 16-byte AEAD
+ * tag nor checks cipher.decrypt != NULL before calling cipher.decrypt().
+ * Once upstream libssh fixes this, bump the libssh version in
+ * cmake/deps/Libssh.cmake, route AEAD ciphers through
+ * ssh_pki_import_privkey_base64(), and deprecate/remove this custom binary
+ * AEAD implementation (along with the libsodium-bcrypt-pbkdf / BearSSL
+ * includes here).
  */
 static asciichat_error_t
 decrypt_openssh_aead_ed25519(const uint8_t *blob, size_t blob_len,
