@@ -14,8 +14,8 @@ from urllib.request import Request, urlopen
 
 
 CALL_ORIGIN = "https://web.ascii-chat.com"
-TAILNET_ACDS = "wss://3pee.egret-sunfish.ts.net/acds"
-NATIVE_ACDS = "3pee.egret-sunfish.ts.net:27225"
+PUBLIC_ACDS = "wss://discovery.ascii-chat.com/acds"
+NATIVE_ACDS = "discovery.ascii-chat.com:27225"
 CREATION_LOG = Path("/acds/acds-events.json")
 
 
@@ -71,7 +71,7 @@ def notify(session_name):
         if not token or not user:
             return 503
         join = urlencode(
-            {"session": session_name, "signalingUrl": TAILNET_ACDS, "connect": "true"}
+            {"session": session_name, "signalingUrl": PUBLIC_ACDS, "connect": "true"}
         )
         request = Request(
             "https://api.pushover.net/1/messages.json",

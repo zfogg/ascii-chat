@@ -1,6 +1,6 @@
 const VISUALIZATION_READ_SAMPLES = 1024;
-const CALL_ACDS = "wss://3pee.egret-sunfish.ts.net:8443/acds";
-const TAILNET_CALL_ACDS = "wss://3pee.egret-sunfish.ts.net/acds";
+const CALL_ACDS = "wss://discovery.ascii-chat.com/acds";
+const CALL_RING_URL = "https://discovery.ascii-chat.com/ring";
 const CALL_WAIT_MS = 60 * 60 * 1000;
 import { fetchSessionStrings } from "@ascii-chat/shared/utils";
 import { FramePresentationScheduler } from "ascii-chat/network/FramePresentationScheduler";
@@ -351,7 +351,7 @@ function ClientPageContent({
             if (callMode) {
               const request = new AbortController();
               ringRequest.current = request;
-              void fetch("https://3pee.egret-sunfish.ts.net:8443/ring", {
+              void fetch(CALL_RING_URL, {
                 method: "POST",
                 body: name,
                 signal: request.signal,
@@ -366,7 +366,7 @@ function ClientPageContent({
           sessionName: sessionName.trim(),
           password: sessionPassword,
           signalingUrl: callMode ? CALL_ACDS : signalingUrl,
-          allowDirectWithoutRelay: callMode || signalingUrl === TAILNET_CALL_ACDS,
+          allowDirectWithoutRelay: callMode || signalingUrl === CALL_ACDS,
           ...(discoveryApplicationEncryption === undefined
             ? {}
             : { applicationEncryption: discoveryApplicationEncryption }),
