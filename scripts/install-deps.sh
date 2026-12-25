@@ -284,7 +284,13 @@ install_native() {
 			die 'Homebrew is required to install the selected native packages.'
 			return 1
 		}
-		brew install "$@"
+		brew install "$@" || {
+			local pkg fail=0
+			for pkg in "$@"; do
+				brew install "$pkg" || fail=1
+			done
+			return "$fail"
+		}
 		;;
 	apt)
 		if [[ $apt_updated == false ]]; then
