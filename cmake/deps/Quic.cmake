@@ -394,7 +394,9 @@ cmake_minimum_required(VERSION 3.25)
 project(asciichat_quic_tls_probe LANGUAGES C)
 include(CheckCSourceCompiles)
 set(CMAKE_REQUIRED_INCLUDES "${OPENSSL_INCLUDE_DIR}")
-set(CMAKE_REQUIRED_LIBRARIES "${OPENSSL_SSL_LIBRARY};${OPENSSL_CRYPTO_LIBRARY};${CMAKE_DL_LIBS};${CMAKE_C_STANDARD_LIBRARIES}")
+set(CMAKE_REQUIRED_LIBRARIES
+    "${OPENSSL_SSL_LIBRARY};${OPENSSL_CRYPTO_LIBRARY};${CMAKE_DL_LIBS};${ASCIICHAT_QUIC_PROBE_LINK_FLAGS}"
+)
 check_c_source_compiles("#include <openssl/ssl.h>
 int main(void) { SSL_set_quic_tls_cbs(NULL, NULL, NULL); return 0; }
 " ASCIICHAT_OPENSSL_QUIC_TLS_LINKS)
@@ -402,6 +404,12 @@ if(NOT ASCIICHAT_OPENSSL_QUIC_TLS_LINKS)
   message(FATAL_ERROR "QUIC requires a linkable SSL_set_quic_tls_cbs in staged musl OpenSSL")
 endif()
 ]=])
+    set(_quic_probe_link_flags
+        "${CMAKE_EXE_LINKER_FLAGS} ${CMAKE_C_STANDARD_LIBRARIES}")
+    separate_arguments(
+      _quic_probe_link_list
+      UNIX_COMMAND "${_quic_probe_link_flags}")
+    list(JOIN _quic_probe_link_list ";" _quic_probe_link_semicolon)
     externalproject_add(
       quic-tls-check
       SOURCE_DIR "${_quic_probe_source}"
@@ -416,8 +424,8 @@ endif()
         "-DCMAKE_C_COMPILER_WORKS:BOOL=ON"
         "-DCMAKE_LINKER_TYPE:STRING=${CMAKE_LINKER_TYPE}"
         "-DCMAKE_C_FLAGS:STRING=${CMAKE_C_FLAGS}"
-        "-DCMAKE_EXE_LINKER_FLAGS:STRING=${CMAKE_EXE_LINKER_FLAGS}"
-        "-DCMAKE_C_STANDARD_LIBRARIES:STRING=${CMAKE_C_STANDARD_LIBRARIES}"
+        "-DCMAKE_EXE_LINKER_FLAGS:STRING="
+        "-DASCIICHAT_QUIC_PROBE_LINK_FLAGS:STRING=${_quic_probe_link_semicolon}"
         "-DOPENSSL_INCLUDE_DIR:PATH=${OPENSSL_INCLUDE_DIR}"
         "-DOPENSSL_SSL_LIBRARY:FILEPATH=${OPENSSL_SSL_LIBRARY}"
         "-DOPENSSL_CRYPTO_LIBRARY:FILEPATH=${OPENSSL_CRYPTO_LIBRARY}")

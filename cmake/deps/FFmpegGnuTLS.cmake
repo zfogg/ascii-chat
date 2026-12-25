@@ -35,13 +35,39 @@ if(_ffmpeg_gnutls_cached)
 endif()
 
 if(ASCIICHAT_LLD_EXECUTABLE)
-  set(_ffmpeg_gnutls_ldflags
-      "-fuse-ld=${ASCIICHAT_LLD_EXECUTABLE} ${MUSL_DEP_LDFLAGS} -L${_ffmpeg_gnutls_prefix}/lib"
-  )
+  set(_ffmpeg_gnutls_lld_flag "-fuse-ld=${ASCIICHAT_LLD_EXECUTABLE}")
 else()
-  set(_ffmpeg_gnutls_ldflags
-      "-fuse-ld=lld ${MUSL_DEP_LDFLAGS} -L${_ffmpeg_gnutls_prefix}/lib")
+  set(_ffmpeg_gnutls_lld_flag "-fuse-ld=lld")
 endif()
+set(_ffmpeg_gnutls_ldflags "-L${_ffmpeg_gnutls_prefix}/lib")
+# GMP's GMP_PROG_CC_WORKS probe compiles and links conftest.c using $CC $CFLAGS
+# $CPPFLAGS without $LDFLAGS. Provide a thin wrapper so link-mode invocations
+# still receive the musl CRT/stdlib flags on both amd64 and arm64.
+set(_ffmpeg_gnutls_cc_wrapper "${_ffmpeg_gnutls_prefix}/bin/musl-cc.sh")
+file(MAKE_DIRECTORY "${_ffmpeg_gnutls_prefix}/bin")
+file(
+  WRITE "${_ffmpeg_gnutls_cc_wrapper}"
+  "#!/bin/sh
+case \" \$* \" in
+  *\" -c \"*|*\" -E \"*|*\" -S \"*|*\" -M \"*|*\" -MM \"*|*\" --version \"*|*\" -v \"*)
+    exec \"${ASCIICHAT_CLANG_EXECUTABLE}\" \"\$@\"
+    ;;
+  *)
+    exec \"${ASCIICHAT_CLANG_EXECUTABLE}\" \"\$@\" ${_ffmpeg_gnutls_lld_flag} ${MUSL_DEP_LDFLAGS} -lc -lm
+    ;;
+esac
+")
+file(
+  CHMOD
+  "${_ffmpeg_gnutls_cc_wrapper}"
+  PERMISSIONS
+  OWNER_READ
+  OWNER_WRITE
+  OWNER_EXECUTE
+  GROUP_READ
+  GROUP_EXECUTE
+  WORLD_READ
+  WORLD_EXECUTE)
 
 function(_asciichat_ffmpeg_tls_project name url sha256)
   cmake_parse_arguments(
@@ -63,11 +89,10 @@ function(_asciichat_ffmpeg_tls_project name url sha256)
       "${CMAKE_COMMAND}"
       -E
       env
-      "CC=${ASCIICHAT_CLANG_EXECUTABLE}"
+      "CC=${_ffmpeg_gnutls_cc_wrapper}"
       "CFLAGS=${MUSL_KERNEL_CFLAGS} -O2 -std=gnu17"
       "CPPFLAGS=-I${_ffmpeg_gnutls_prefix}/include"
       "LDFLAGS=${_ffmpeg_gnutls_ldflags}"
-      "LIBS=-lc -lm"
       "PKG_CONFIG_PATH="
       "PKG_CONFIG_LIBDIR=${_ffmpeg_gnutls_pkgconfig}"
       <SOURCE_DIR>/configure
