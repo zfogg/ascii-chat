@@ -36,6 +36,9 @@ endif()
 
 # Enable CTest if any tests are being built (Catch2 or lib runtime)
 if(BUILD_TESTS)
+  if(WIN32)
+    add_compile_definitions(_CRT_SECURE_NO_WARNINGS)
+  endif()
   enable_testing()
   if(UNIX AND NOT APPLE)
     add_test(

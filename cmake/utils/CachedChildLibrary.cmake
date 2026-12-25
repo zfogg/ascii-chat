@@ -608,9 +608,13 @@ function(
     file(MAKE_DIRECTORY "${_binary}/interface")
   endif()
   if(name STREQUAL "rnp" AND WIN32 AND ASCIICHAT_CACHED_LIBRARY_SHARED)
-    list(
-      APPEND _byproducts "${_binary}/bin/json-c${CMAKE_SHARED_LIBRARY_SUFFIX}"
-      "${_binary}/bin/sexpp${CMAKE_SHARED_LIBRARY_SUFFIX}")
+    foreach(_rnp_extra json-c sexpp)
+      list(
+        APPEND _byproducts
+        "${_binary}/bin/${_rnp_extra}${CMAKE_SHARED_LIBRARY_SUFFIX}"
+        "${_binary}/lib/${CMAKE_IMPORT_LIBRARY_PREFIX}${_rnp_extra}${CMAKE_IMPORT_LIBRARY_SUFFIX}"
+      )
+    endforeach()
   endif()
   if(name STREQUAL "gotel" AND GOTEL_CACHE_TEST_SUPPORT)
     list(
