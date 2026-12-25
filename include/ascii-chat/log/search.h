@@ -21,7 +21,7 @@
 #pragma once
 
 #include <ascii-chat/asciichat_errno.h>
-#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/session/log_buffer.h>
 #include <libplatform/keyboard.h>
 #include <stdbool.h>
 #include <stddef.h>

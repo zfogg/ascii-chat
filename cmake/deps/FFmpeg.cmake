@@ -126,6 +126,7 @@ function(asciichat_configure_ffmpeg)
 
     set(FFMPEG_FOUND TRUE)
     set(FFMPEG_INCLUDE_DIRS "${FFMPEG_PREFIX}/include")
+    file(MAKE_DIRECTORY "${FFMPEG_INCLUDE_DIRS}")
     # iOS frameworks needed for FFmpeg
     set(FFMPEG_LIBRARIES
         "${FFMPEG_PREFIX}/lib/libavformat.a"
