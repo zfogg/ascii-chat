@@ -34,8 +34,14 @@ if(_ffmpeg_gnutls_cached)
   return()
 endif()
 
-set(_ffmpeg_gnutls_ldflags
-    "-fuse-ld=lld ${MUSL_DEP_LDFLAGS} -L${_ffmpeg_gnutls_prefix}/lib")
+if(ASCIICHAT_LLD_EXECUTABLE)
+  set(_ffmpeg_gnutls_ldflags
+      "-fuse-ld=${ASCIICHAT_LLD_EXECUTABLE} ${MUSL_DEP_LDFLAGS} -L${_ffmpeg_gnutls_prefix}/lib"
+  )
+else()
+  set(_ffmpeg_gnutls_ldflags
+      "-fuse-ld=lld ${MUSL_DEP_LDFLAGS} -L${_ffmpeg_gnutls_prefix}/lib")
+endif()
 
 function(_asciichat_ffmpeg_tls_project name url sha256)
   cmake_parse_arguments(

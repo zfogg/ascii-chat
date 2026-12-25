@@ -392,6 +392,15 @@ runs:
       if: inputs.os != 'windows'
       shell: bash
       run: |
+        if ! command -v uv >/dev/null 2>&1; then
+          if command -v brew >/dev/null 2>&1; then
+            brew install uv || true
+          fi
+          if ! command -v uv >/dev/null 2>&1; then
+            curl -LsSf https://astral.sh/uv/install.sh | sh
+          fi
+          export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+        fi
         uv_path=$(command -v uv)
         echo "$(dirname "$uv_path")" >> "$GITHUB_PATH"
         uv --version
