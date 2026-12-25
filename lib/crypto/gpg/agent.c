@@ -25,7 +25,7 @@
 #include <gpg-error.h>
 #include <libplatform/filesystem.h>
 #include <libplatform/system.h>
-#include <recast/defer.h>
+#include <recast/recast.h>
 
 #include <sodium.h>
 #include <stdio.h>
@@ -52,24 +52,6 @@ typedef struct {
   size_t len;
   bool overflow;
 } pksign_data_buffer_t;
-
-static gpg_error_t pksign_data_cb(void *opaque, const void *buffer,
-                                  size_t length) {
-  pksign_data_buffer_t *buf = (pksign_data_buffer_t *)opaque;
-  if (!buf) {
-    return gpg_error(GPG_ERR_INV_ARG);
-  }
-  if (!buffer || length == 0) {
-    return 0;
-  }
-  if (length > sizeof(buf->data) - buf->len) {
-    buf->overflow = true;
-    return gpg_error(GPG_ERR_BUFFER_TOO_SHORT);
-  }
-  memcpy(buf->data + buf->len, buffer, length);
-  buf->len += length;
-  return 0;
-}
 
 static asciichat_error_t send_agent_option(assuan_context_t ctx,
                                            const char *name, const char *value,
@@ -400,8 +382,22 @@ asciichat_error_t gpg_agent_sign(gpg_agent_t *agent, const char *keygrip,
 
   // 3. Request signature using PKSIGN
   pksign_data_buffer_t data_buf = {0};
-  err = assuan_transact(agent->ctx, "PKSIGN", pksign_data_cb, &data_buf, NULL,
-                        NULL, NULL, NULL);
+  closure(pksign_data_cb, gpg_error_t,
+          (void *opaque, const void *buffer, size_t length), (ref(data_buf)), {
+            (void)opaque;
+            if (!buffer || length == 0) {
+              return 0;
+            }
+            if (length > sizeof(data_buf.data) - data_buf.len) {
+              data_buf.overflow = true;
+              return gpg_error(GPG_ERR_BUFFER_TOO_SHORT);
+            }
+            memcpy(data_buf.data + data_buf.len, buffer, length);
+            data_buf.len += length;
+            return 0;
+          });
+  err = assuan_transact(agent->ctx, "PKSIGN", pksign_data_cb, NULL, NULL, NULL,
+                        NULL, NULL);
   if (err != 0) {
     if (data_buf.overflow) {
       return SET_ERRNO(ERROR_CRYPTO,
