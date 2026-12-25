@@ -96,6 +96,19 @@ def notify(session_name):
 class RingHandler(BaseHTTPRequestHandler):
     timeout = 10
 
+    def do_OPTIONS(self):
+        origin = self.headers.get("Origin")
+        if self.path != "/ring" or origin != CALL_ORIGIN:
+            self.send_error(403)
+            return
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", origin)
+        self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Max-Age", "600")
+        self.send_header("Vary", "Origin")
+        self.end_headers()
+
     def do_POST(self):
         origin = self.headers.get("Origin")
         if self.path != "/ring" or origin != CALL_ORIGIN:
