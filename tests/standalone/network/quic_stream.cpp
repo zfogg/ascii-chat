@@ -220,24 +220,30 @@ TEST_CASE("QUIC stream and datagram framing",
     REQUIRE(!state.count);
     quic_stream_reset(&reader);
   }
-  header.type = HOST_TO_NET_U16(PACKET_TYPE_ENCRYPTED);
-  memcpy(packet, &header, sizeof(header));
-  for (int traffic = ACIP_TRAFFIC_CONTROL; traffic <= ACIP_TRAFFIC_VISUAL;
-       ++traffic) {
-    quic_stream_reader_t reader = {0};
-    uint8_t encrypted_preamble[ACIP_QUIC_STREAM_PREAMBLE_SIZE];
-    capture_t encrypted_state = {.expected = (acip_traffic_class_t)traffic,
-                                 .packet = packet,
-                                 .size = sizeof(packet)};
-    REQUIRE(quic_stream_preamble((acip_traffic_class_t)traffic,
-                                 encrypted_preamble) == ASCIICHAT_OK);
-    REQUIRE(quic_stream_read(&reader, encrypted_preamble,
-                             sizeof(encrypted_preamble), capture,
-                             &encrypted_state) == ASCIICHAT_OK);
-    REQUIRE(quic_stream_read(&reader, packet, sizeof(packet), capture,
-                             &encrypted_state) == ASCIICHAT_OK);
-    REQUIRE(encrypted_state.count == 1);
-    quic_stream_reset(&reader);
+  {
+    uint8_t encrypted_packet[sizeof(packet)];
+    memcpy(encrypted_packet, packet, sizeof(packet));
+    packet_header_t encrypted_header =
+        packet_encrypted_header(sizeof(encrypted_packet) - sizeof(header));
+    memcpy(encrypted_packet, &encrypted_header, sizeof(encrypted_header));
+    for (int traffic = ACIP_TRAFFIC_CONTROL; traffic <= ACIP_TRAFFIC_VISUAL;
+         ++traffic) {
+      quic_stream_reader_t reader = {0};
+      uint8_t encrypted_preamble[ACIP_QUIC_STREAM_PREAMBLE_SIZE];
+      capture_t encrypted_state = {.expected = (acip_traffic_class_t)traffic,
+                                   .packet = encrypted_packet,
+                                   .size = sizeof(encrypted_packet)};
+      REQUIRE(quic_stream_preamble((acip_traffic_class_t)traffic,
+                                   encrypted_preamble) == ASCIICHAT_OK);
+      REQUIRE(quic_stream_read(&reader, encrypted_preamble,
+                               sizeof(encrypted_preamble), capture,
+                               &encrypted_state) == ASCIICHAT_OK);
+      REQUIRE(quic_stream_read(&reader, encrypted_packet,
+                               sizeof(encrypted_packet), capture,
+                               &encrypted_state) == ASCIICHAT_OK);
+      REQUIRE(encrypted_state.count == 1);
+      quic_stream_reset(&reader);
+    }
   }
   header.type = HOST_TO_NET_U16(PACKET_TYPE_IMAGE_FRAME);
   memcpy(packet, &header, sizeof(header));

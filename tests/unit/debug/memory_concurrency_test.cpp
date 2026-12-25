@@ -53,9 +53,21 @@ TEST_CASE("memory_concurrency/"
   char text[32768];
   size_t length = fread(text, 1, sizeof(text) - 1, report);
   text[length] = '\0';
-  REQUIRE((strstr(text, "Allocation from ")) != nullptr);
-  REQUIRE((strstr(text, "memory_concurrency_test.cpp:")) != nullptr);
-  REQUIRE((strstr(text, "1 live 256 B total")) != nullptr);
+  char plain[32768];
+  size_t plain_len = 0;
+  for (size_t i = 0; i < length && plain_len + 1 < sizeof(plain); ++i) {
+    if (text[i] == '\x1b' && i + 1 < length && text[i + 1] == '[') {
+      i += 2;
+      while (i < length && text[i] != 'm')
+        ++i;
+      continue;
+    }
+    plain[plain_len++] = text[i];
+  }
+  plain[plain_len] = '\0';
+  REQUIRE((strstr(plain, "Allocation from ")) != nullptr);
+  REQUIRE((strstr(plain, "memory_concurrency_test.cpp:")) != nullptr);
+  REQUIRE((strstr(plain, "1 live 256 B total")) != nullptr);
   debug_free(aligned, __FILE__, __LINE__);
   aligned = NULL;
   unsigned char *block = static_cast<unsigned char *>(
