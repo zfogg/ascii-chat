@@ -21,9 +21,34 @@ fi
 git checkout-index --all --prefix="$native_scratch/tree/"
 
 target="$root/build/raplace/hooks/cargo"
-cargo build --release --locked --manifest-path "$package/Cargo.toml" --target-dir "$target"
-raplace="$target/release/raplace"
-if [ -f "$raplace.exe" ]; then raplace="$raplace.exe"; fi
+case "$(uname -s 2>/dev/null || true)" in
+MINGW* | MSYS* | CYGWIN*) raplace="$target/release/raplace.exe" ;;
+*)
+	raplace="$target/release/raplace"
+	if [ -f "$raplace.exe" ] && [ ! -f "$raplace" ]; then raplace="$raplace.exe"; fi
+	;;
+esac
+
+# Avoid invoking cargo on every commit; only rebuild if the binary is missing
+# or older than the raplace crate manifest, lockfile, or sources.
+needs_build=0
+if [ ! -f "$raplace" ]; then
+	needs_build=1
+elif [ "$package/Cargo.toml" -nt "$raplace" ] || [ "$package/Cargo.lock" -nt "$raplace" ]; then
+	needs_build=1
+elif [ -f "$package/build.rs" ] && [ "$package/build.rs" -nt "$raplace" ]; then
+	needs_build=1
+elif [ -d "$package/src" ] && [ -n "$(find "$package/src" -type f -newer "$raplace" -print -quit)" ]; then
+	needs_build=1
+fi
+if [ "$needs_build" -eq 1 ]; then
+	cargo build --release --locked --manifest-path "$package/Cargo.toml" --target-dir "$target"
+	if [ -f "$target/release/raplace.exe" ]; then
+		case "$(uname -s 2>/dev/null || true)" in
+		MINGW* | MSYS* | CYGWIN*) raplace="$target/release/raplace.exe" ;;
+		esac
+	fi
+fi
 
 # Render against the staged tree with the same snapshot manifest used by make templates.
 (
