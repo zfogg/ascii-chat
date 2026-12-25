@@ -58,7 +58,12 @@ with tempfile.TemporaryDirectory() as directory:
     previous = Path.cwd()
     os.chdir(directory)
     assert lib.asciichat_shared_init(None, False, False) == 0
-    args = [b"ascii-chat", b"client", b"--audio-spectral-gate=false"]
+    args = [
+        b"ascii-chat",
+        b"client",
+        b"--audio-spectral-gate=false",
+        b"--reduce-noise=false",
+    ]
     if case == "test":
         args += [b"--test-audio"]
     elif case == "disabled":

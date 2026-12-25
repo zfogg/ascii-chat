@@ -844,6 +844,8 @@ if(BUILD_TESTS)
     ${CTEST_TEST_TIMEOUT}
     ENVIRONMENT
     "TESTING=1"
+    ENVIRONMENT_MODIFICATION
+    "LSAN_OPTIONS=string_append::suppressions=${CMAKE_CURRENT_SOURCE_DIR}/unit/otel/sequel_lsan.supp"
     SKIP_RETURN_CODE
     4)
 

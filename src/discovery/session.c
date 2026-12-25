@@ -1347,6 +1347,7 @@ static void discovery_handoff_receive(discovery_session_t *session,
       !memcmp(message.participant, session->participant_id, SESSION_ID_SIZE)) {
     asciichat_error_t result = ASCIICHAT_OK;
     if (!session->host_ctx) {
+      asciichat_errno_scope_t host_scope = errno_scope_begin();
       session_host_config_t config = {.port = GET_OPTION(port),
                                       .ipv4_address = "0.0.0.0",
                                       .max_clients = MAX_SESSION_PARTICIPANTS,
@@ -1357,6 +1358,10 @@ static void discovery_handoff_receive(discovery_session_t *session,
       session->host_ctx = session_host_create(&config);
       result = session->host_ctx ? session_host_start(session->host_ctx)
                                  : ERROR_MEMORY;
+      if (result != ASCIICHAT_OK)
+        errno_scope_end(host_scope, ASCIICHAT_ERRNO_HANDLED);
+      else
+        errno_scope_end(host_scope, ASCIICHAT_ERRNO_KEEP);
     }
     if (result != ASCIICHAT_OK && session->host_ctx) {
       session_host_destroy(session->host_ctx);
@@ -2113,12 +2118,15 @@ discovery_session_start_host(discovery_session_t *session) {
     }
 
     // Start listening
+    asciichat_errno_scope_t host_scope = errno_scope_begin();
     asciichat_error_t hstart = session_host_start(session->host_ctx);
     if (hstart != ASCIICHAT_OK) {
+      errno_scope_end(host_scope, ASCIICHAT_ERRNO_HANDLED);
       log_error("Failed to start host: %d", hstart);
       set_error(session, hstart, "Failed to start host");
       return ASCIICHAT_OK;
     }
+    errno_scope_end(host_scope, ASCIICHAT_ERRNO_KEEP);
 
     log_info("Host started, listening for connections");
   }

@@ -85,6 +85,7 @@ with tempfile.TemporaryDirectory() as directory:
             config.jitter_margin_ms,
         ) == (48000, 20, 32000, 2048, 60)
         config.flags = Flags(echo_cancel=True)
+        config.processor.rnnoise_enabled = False
         config.channels = config.encoder_channels = channels
         pipeline = lib.client_audio_pipeline_create(c.byref(config))
         assert pipeline
