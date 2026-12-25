@@ -32,9 +32,10 @@ set(MATRIX_FONT_GEN
 function(asciichat_prepare_matrix_font)
   get_filename_component(_font_dir "${MATRIX_FONT_SRC}" DIRECTORY)
   file(MAKE_DIRECTORY "${_font_dir}")
-  # Cover all 5 download attempts (5 * 60s) + 15s total backoff + margin.
-  # GUARD FUNCTION keeps the lock held through the final atomic rename.
-  file(LOCK "${_font_dir}/populate.lock" GUARD FUNCTION TIMEOUT 420)
+  # Wait until any preceding downloader finishes (each holder is bounded by its
+  # own retry/timeout budget and GUARD FUNCTION releases the lock on return or
+  # fatal error), keeping the lock held through the final atomic rename.
+  file(LOCK "${_font_dir}/populate.lock" GUARD FUNCTION)
   if(NOT EXISTS "${MATRIX_FONT_SRC}")
     set(_font_download_ok FALSE)
     set(_font_backoff 1)
