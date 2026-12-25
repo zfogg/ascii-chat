@@ -4,8 +4,20 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators_all.hpp>
 #include <iterator>
+#include <libplatform/filesystem.h>
 #include <stdbool.h>
 #include <string.h>
+#include <string>
+
+static std::string logging_temp_dir() {
+  char dir[PLATFORM_MAX_PATH_LENGTH] = "/tmp";
+  platform_get_temp_dir(dir, sizeof(dir));
+  return std::string(dir);
+}
+
+static std::string logging_temp_file(const char *name) {
+  return logging_temp_dir() + "/" + name;
+}
 
 // Global setup to reduce verbose output during tests
 void setup_quiet_logging(void);
@@ -363,7 +375,8 @@ TEST_CASE("logging/log_level_edge_cases", "[logging] [unit]") {
 
 TEST_CASE("logging/log_file_operations", "[logging] [unit]") {
   // Test log file operations
-  const char *test_log_file = "/tmp/test_logging.log";
+  std::string test_log_file_str = logging_temp_file("test_logging.log");
+  const char *test_log_file = test_log_file_str.c_str();
 
   // Clean up any existing test file
   unlink(test_log_file);
@@ -405,8 +418,10 @@ TEST_CASE("logging/log_file_initialization_failure", "[logging] [unit]") {
 
 TEST_CASE("logging/log_file_reinitialization", "[logging] [unit]") {
   // Test reinitializing logging
-  const char *test_log_file1 = "/tmp/test_logging1.log";
-  const char *test_log_file2 = "/tmp/test_logging2.log";
+  std::string test_log_file1_str = logging_temp_file("test_logging1.log");
+  std::string test_log_file2_str = logging_temp_file("test_logging2.log");
+  const char *test_log_file1 = test_log_file1_str.c_str();
+  const char *test_log_file2 = test_log_file2_str.c_str();
 
   // Clean up any existing test files
   unlink(test_log_file1);
@@ -468,7 +483,8 @@ TEST_CASE("logging/terminal_output_control", "[logging] [unit]") {
 
 TEST_CASE("logging/terminal_output_with_file_logging", "[logging] [unit]") {
   // Test terminal output control when logging to file
-  const char *test_log_file = "/tmp/test_terminal_output.log";
+  std::string test_log_file_str = logging_temp_file("test_terminal_output.log");
+  const char *test_log_file = test_log_file_str.c_str();
 
   // Clean up any existing test file
   unlink(test_log_file);
@@ -499,7 +515,8 @@ TEST_CASE("logging/terminal_output_with_file_logging", "[logging] [unit]") {
 
 TEST_CASE("logging/log_truncation_manual", "[logging] [unit]") {
   // Test manual log truncation
-  const char *test_log_file = "/tmp/test_log_truncation.log";
+  std::string test_log_file_str = logging_temp_file("test_log_truncation.log");
+  const char *test_log_file = test_log_file_str.c_str();
 
   // Clean up any existing test file
   unlink(test_log_file);
@@ -622,7 +639,8 @@ TEST_CASE("logging/thread_safety_level_changes", "[logging] [unit]") {
 
 TEST_CASE("logging/log_rotation_simulation", "[logging] [unit]") {
   // Test log rotation by creating a large log file
-  const char *test_log_file = "/tmp/test_log_rotation.log";
+  std::string test_log_file_str = logging_temp_file("test_log_rotation.log");
+  const char *test_log_file = test_log_file_str.c_str();
 
   // Clean up any existing test file
   unlink(test_log_file);
@@ -765,7 +783,8 @@ static void safe_setenv(const char *name, const char *value) {
 TEST_CASE("logging/log_level_env_string_values", "[logging] [unit]") {
   char test_log_file[256];
   safe_snprintf(test_log_file, sizeof(test_log_file),
-                "/tmp/test_log_env_strings_%d.log", getpid());
+                "%s/test_log_env_strings_%d.log", logging_temp_dir().c_str(),
+                getpid());
 
   // Test DEBUG
   safe_setenv("LOG_LEVEL", "DEBUG");
@@ -861,7 +880,8 @@ TEST_CASE("logging/log_level_env_string_values", "[logging] [unit]") {
 TEST_CASE("logging/log_level_env_case_insensitive", "[logging] [unit]") {
   char test_log_file[256];
   safe_snprintf(test_log_file, sizeof(test_log_file),
-                "/tmp/test_log_env_case_%d.log", getpid());
+                "%s/test_log_env_case_%d.log", logging_temp_dir().c_str(),
+                getpid());
 
   // Test lowercase "debug"
   safe_setenv("LOG_LEVEL", "debug");
@@ -913,7 +933,8 @@ TEST_CASE("logging/log_level_env_case_insensitive", "[logging] [unit]") {
 TEST_CASE("logging/log_level_env_numeric_values", "[logging] [unit]") {
   char test_log_file[256];
   safe_snprintf(test_log_file, sizeof(test_log_file),
-                "/tmp/test_log_env_numeric_%d.log", getpid());
+                "%s/test_log_env_numeric_%d.log", logging_temp_dir().c_str(),
+                getpid());
 
   // Test "0" (DEBUG)
   safe_setenv("LOG_LEVEL", "0");
@@ -970,7 +991,8 @@ TEST_CASE("logging/log_level_env_numeric_values", "[logging] [unit]") {
 TEST_CASE("logging/log_level_env_unset_uses_default", "[logging] [unit]") {
   char test_log_file[256];
   safe_snprintf(test_log_file, sizeof(test_log_file),
-                "/tmp/test_log_env_unset_%d.log", getpid());
+                "%s/test_log_env_unset_%d.log", logging_temp_dir().c_str(),
+                getpid());
 
   // Ensure LOG_LEVEL is not set
   safe_setenv("LOG_LEVEL", NULL);
@@ -1005,7 +1027,8 @@ TEST_CASE("logging/log_level_env_unset_uses_default", "[logging] [unit]") {
 TEST_CASE("logging/log_level_env_invalid_uses_default", "[logging] [unit]") {
   char test_log_file[256];
   safe_snprintf(test_log_file, sizeof(test_log_file),
-                "/tmp/test_log_env_invalid_%d.log", getpid());
+                "%s/test_log_env_invalid_%d.log", logging_temp_dir().c_str(),
+                getpid());
 
   // Set invalid LOG_LEVEL values
   safe_setenv("LOG_LEVEL", "INVALID_VALUE");
@@ -1050,7 +1073,8 @@ TEST_CASE("logging/log_level_env_invalid_uses_default", "[logging] [unit]") {
 TEST_CASE("logging/log_level_env_dos_protection", "[logging] [unit]") {
   char test_log_file[256];
   safe_snprintf(test_log_file, sizeof(test_log_file),
-                "/tmp/test_log_env_dos_%d.log", getpid());
+                "%s/test_log_env_dos_%d.log", logging_temp_dir().c_str(),
+                getpid());
 
   // Create a very large string (1000 characters)
   char large_value[1001];
@@ -1099,7 +1123,8 @@ TEST_CASE("logging/log_level_env_dos_protection", "[logging] [unit]") {
 TEST_CASE("logging/log_level_env_boundary_64_chars", "[logging] [unit]") {
   char test_log_file[256];
   safe_snprintf(test_log_file, sizeof(test_log_file),
-                "/tmp/test_log_env_boundary_%d.log", getpid());
+                "%s/test_log_env_boundary_%d.log", logging_temp_dir().c_str(),
+                getpid());
 
   // Test exactly 64 characters (should trigger protection)
   char exactly_64[65];
@@ -1159,7 +1184,8 @@ TEST_CASE("logging/log_level_env_boundary_64_chars", "[logging] [unit]") {
 TEST_CASE("logging/log_level_env_before_init", "[logging] [unit]") {
   char test_log_file[256];
   safe_snprintf(test_log_file, sizeof(test_log_file),
-                "/tmp/test_log_env_before_init_%d.log", getpid());
+                "%s/test_log_env_before_init_%d.log",
+                logging_temp_dir().c_str(), getpid());
 
   // Set LOG_LEVEL before any log_init call
   safe_setenv("LOG_LEVEL", "DEBUG");

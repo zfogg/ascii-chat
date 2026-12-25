@@ -13,7 +13,7 @@ get_filename_component(
   ABSOLUTE)
 
 include("${_ascii_chat_repo_root}/cmake/utils/CachedUtf8proc.cmake")
-set(LIBPLATFORM_UTF8PROC_TARGET asciichat-utf8proc
+set(LIBPLATFORM_UTF8PROC_TARGET utf8proc
     CACHE STRING "utf8proc target shared with ascii-chat" FORCE)
 
 # Key cached copies by the checkout contents so headers and implementation
@@ -26,8 +26,7 @@ asciichat_cached_source_copy(_ascii_chat_libplatform_source
 set(_ascii_chat_libplatform_build "${DEPENDENCY_CACHE_BUILD_DIR}/libplatform")
 if(NOT TARGET libplatform::libplatform)
   set(LIBPLATFORM_PRIVATE_LINK_LIBRARIES "")
-  foreach(_platform_dependency IN ITEMS asciichat-libexecinfo
-          asciichat-fontconfig)
+  foreach(_platform_dependency IN ITEMS libexecinfo fontconfig)
     if(TARGET ${_platform_dependency})
       list(APPEND LIBPLATFORM_PRIVATE_LINK_LIBRARIES ${_platform_dependency})
     endif()
@@ -46,7 +45,7 @@ if(NOT TARGET libplatform::libplatform)
     set(ASCIICHAT_CACHED_LIBRARY_SHARED OFF)
     set(LIBPLATFORM_UTF8PROC_ARCHIVE "")
     set(ASCIICHAT_LIBPLATFORM_DEBUG_MEMORY OFF)
-    get_target_property(LIBPLATFORM_UTF8PROC_SOURCE_DIR asciichat-utf8proc
+    get_target_property(LIBPLATFORM_UTF8PROC_SOURCE_DIR utf8proc
                         INTERFACE_INCLUDE_DIRECTORIES)
     if(USE_MUSL)
       set(LIBPLATFORM_CACHE_MUSL ON)
@@ -67,10 +66,10 @@ if(NOT TARGET libplatform::libplatform)
       else()
         set(ASCIICHAT_CACHED_LIBRARY_SHARED "${BUILD_SHARED_LIBS}")
       endif()
-      get_target_property(LIBPLATFORM_UTF8PROC_ARCHIVE asciichat-utf8proc
+      get_target_property(LIBPLATFORM_UTF8PROC_ARCHIVE utf8proc
                           IMPORTED_LOCATION)
-      if(TARGET asciichat-project-options)
-        get_target_property(_platform_definitions asciichat-project-options
+      if(TARGET project-options)
+        get_target_property(_platform_definitions project-options
                             INTERFACE_COMPILE_DEFINITIONS)
         if("DEBUG_MEMORY" IN_LIST _platform_definitions)
           set(ASCIICHAT_LIBPLATFORM_DEBUG_MEMORY ON)
@@ -83,75 +82,64 @@ if(NOT TARGET libplatform::libplatform)
       "${_ascii_chat_libplatform_source}"
       LIBPLATFORM_SOURCE_DIR
       libplatform
-      asciichat-libplatform-cached
+      libplatform
       platform
       _libplatform_child_binary)
-    add_dependencies(asciichat-libplatform-build asciichat-utf8proc-build)
+    add_dependencies(libplatform-build utf8proc-build)
     if(USE_MUSL)
-      foreach(_platform_child_dependency IN ITEMS asciichat-fontconfig-build
-              asciichat-libexecinfo-build)
+      foreach(_platform_child_dependency IN ITEMS fontconfig-build
+              libexecinfo-build)
         if(TARGET ${_platform_child_dependency})
-          add_dependencies(asciichat-libplatform-build
-                           ${_platform_child_dependency})
+          add_dependencies(libplatform-build ${_platform_child_dependency})
         endif()
       endforeach()
     endif()
     target_include_directories(
-      asciichat-libplatform-cached
+      libplatform
       INTERFACE "${_ascii_chat_libplatform_source}/include")
     if(NOT ASCIICHAT_CACHED_LIBRARY_SHARED)
-      target_compile_definitions(
-        asciichat-libplatform-cached
-        INTERFACE PLATFORM_STATIC)
+      target_compile_definitions(libplatform INTERFACE PLATFORM_STATIC)
     endif()
-    target_link_libraries(
-      asciichat-libplatform-cached
-      INTERFACE asciichat-utf8proc)
-    if(PLATFORM_IOS)
-      target_link_libraries(
-        asciichat-libplatform-cached
-        INTERFACE "-framework Foundation")
+    target_link_libraries(libplatform INTERFACE utf8proc)
+    if(APPLE)
+      target_link_libraries(libplatform INTERFACE "-framework Foundation")
     endif()
     if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT EMSCRIPTEN)
       find_package(Threads REQUIRED)
       target_link_libraries(
-        asciichat-libplatform-cached
+        libplatform
         INTERFACE
           ${LIBPLATFORM_PRIVATE_LINK_LIBRARIES} Threads::Threads
           ${CMAKE_DL_LIBS})
       if(ASCIICHAT_CACHED_LIBRARY_SHARED)
         install(
-          FILES "$<TARGET_FILE:asciichat-libplatform-cached>"
+          FILES "$<TARGET_FILE:libplatform>"
           DESTINATION lib
           COMPONENT Runtime)
       else()
         install(
-          FILES "$<TARGET_FILE:asciichat-libplatform-cached>"
+          FILES "$<TARGET_FILE:libplatform>"
           DESTINATION lib
           COMPONENT Development)
       endif()
     endif()
     if(WIN32 AND NOT EMSCRIPTEN)
-      target_link_libraries(
-        asciichat-libplatform-cached
-        INTERFACE ws2_32 dbghelp)
+      target_link_libraries(libplatform INTERFACE ws2_32 dbghelp)
       if(NOT ASCIICHAT_CACHED_LIBRARY_SHARED)
-        target_link_libraries(
-          asciichat-libplatform-cached
-          INTERFACE crypt32 advapi32)
+        target_link_libraries(libplatform INTERFACE crypt32 advapi32)
       else()
         install(
-          FILES "$<TARGET_FILE:asciichat-libplatform-cached>"
+          FILES "$<TARGET_FILE:libplatform>"
           DESTINATION bin
           COMPONENT Runtime)
       endif()
       if(MSVC)
         target_compile_options(
-          asciichat-libplatform-cached
+          libplatform
           INTERFACE "$<$<COMPILE_LANGUAGE:C>:/experimental:c11atomics>")
       endif()
     endif()
-    add_library(libplatform::libplatform ALIAS asciichat-libplatform-cached)
+    add_library(libplatform::libplatform ALIAS libplatform)
     unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
     unset(LIBPLATFORM_UTF8PROC_ARCHIVE)
     unset(LIBPLATFORM_UTF8PROC_SOURCE_DIR)
@@ -170,9 +158,8 @@ if(NOT TARGET libplatform::libplatform)
 endif()
 
 # Compile the tracked allocator when ascii-chat enables it for its callers.
-if(NOT EMSCRIPTEN
-   AND TARGET asciichat-project-options AND TARGET libplatform-objects)
-  get_target_property(_asciichat_compile_definitions asciichat-project-options
+if(NOT EMSCRIPTEN AND TARGET project-options AND TARGET libplatform-objects)
+  get_target_property(_asciichat_compile_definitions project-options
                       INTERFACE_COMPILE_DEFINITIONS)
   if("DEBUG_MEMORY" IN_LIST _asciichat_compile_definitions)
     target_compile_definitions(libplatform-objects PRIVATE DEBUG_MEMORY)

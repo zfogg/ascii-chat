@@ -34,7 +34,7 @@ set(CRYPTO_SRCS
     ${CMAKE_CURRENT_SOURCE_DIR}/ssh/ssh_agent.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ssh/ssh_keys.c)
 
-if(NOT TARGET asciichat-bcrypt-cached)
+if(NOT TARGET libsodium-bcrypt-pbkdf)
   list(
     APPEND CRYPTO_SRCS
     ${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}/src/openbsd-compat/bcrypt_pbkdf.c

@@ -196,24 +196,24 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/CoreTargets.cmake)
 if(NOT EMSCRIPTEN)
   foreach(
     _required_target
-    asciichat-abseil
-    asciichat-bearssl
-    asciichat-ffmpeg
-    asciichat-fftw
-    asciichat-libdatachannel
-    asciichat-libsodium
-    asciichat-libwebsockets
-    asciichat-miniupnpc
-    asciichat-openssl
-    asciichat-opus
-    asciichat-pcre2
-    asciichat-portaudio
-    asciichat-sqlite3
-    asciichat-zlib
-    asciichat-zstd
+    abseil
+    bearssl
+    ffmpeg
+    fftw
+    libdatachannel
+    libsodium
+    libwebsockets
+    miniupnpc
+    openssl
+    opus
+    pcre2
+    portaudio
+    sqlite3
+    zlib
+    zstd
     OpenSSL::SSL
     OpenSSL::Crypto
-    asciichat-webrtc-aec3)
+    webrtc-aec3)
     if(NOT TARGET ${_required_target})
       message(
         FATAL_ERROR "Required dependency target is missing: ${_required_target}"

@@ -58,7 +58,7 @@ add_custom_command(
   DEPENDS
     librnp ${_rnp_public_headers} "${_rnp_binary}/src/lib/rnp/rnp_export.h"
   VERBATIM)
-add_custom_target(rnp-cached-ready DEPENDS "${_rnp_header_stamp}")
+add_custom_target(rnp-ready DEPENDS "${_rnp_header_stamp}")
 if(BUILD_SHARED_LIBS AND BUILD_STATIC_LIBS)
-  add_dependencies(rnp-cached-ready librnp-static json-c-static sexpp-static)
+  add_dependencies(rnp-ready librnp-static json-c-static sexpp-static)
 endif()

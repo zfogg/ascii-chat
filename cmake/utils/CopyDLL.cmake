@@ -160,7 +160,7 @@ function(stage_dlls_for_target)
   # parallel copy processes from racing while staging the same DLLs.
   string(MD5 _copy_id
          "${CMAKE_RUNTIME_OUTPUT_DIRECTORY};${ARG_SOURCE_DIR};${ARG_NAMES}")
-  set(_copy_target "asciichat-stage-runtime-${_copy_id}")
+  set(_copy_target "stage-runtime-${_copy_id}")
   if(NOT TARGET ${_copy_target})
     if(ARG_ALWAYS)
       add_custom_target(

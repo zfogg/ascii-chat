@@ -102,7 +102,7 @@ ascii_chat_add_third_party(
   "${ASCIICHAT_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/LICENSE"
   SOURCE_URL
   "https://github.com/zfogg/libsodium-bcrypt-pbkdf")
-if(TARGET asciichat-rnp)
+if(TARGET rnp)
   # RNP is the direct dependency. Keep its bundled providers' copyright
   # and license terms together with RNP's license when redistributing them.
   include(FetchContent)

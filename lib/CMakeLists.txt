@@ -181,7 +181,14 @@ set(CORE_SRCS
     ${CMAKE_SOURCE_DIR}/lib/terminal/fd/reader.c
     ${CMAKE_SOURCE_DIR}/lib/terminal/fd/writer.c)
 
-if(NOT TARGET asciichat-tomlc17-cached)
+set(_tomlc17_is_archive FALSE)
+if(TARGET tomlc17)
+  get_target_property(_tomlc17_type tomlc17 TYPE)
+  if(_tomlc17_type STREQUAL "STATIC_LIBRARY")
+    set(_tomlc17_is_archive TRUE)
+  endif()
+endif()
+if(NOT _tomlc17_is_archive)
   list(APPEND CORE_SRCS ${TOMLC17_SOURCE_DIR}/src/tomlc17.c)
 endif()
 
@@ -361,8 +368,8 @@ macro(create_ascii_chat_module MODULE_NAME MODULE_SRCS)
       PRIVATE MI_DEBUG=${MIMALLOC_DEBUG_LEVEL})
   endif()
 
-  if(USE_MIMALLOC AND TARGET asciichat-mimalloc)
-    target_link_libraries(${MODULE_NAME} PRIVATE asciichat-mimalloc)
+  if(USE_MIMALLOC AND TARGET mimalloc)
+    target_link_libraries(${MODULE_NAME} PRIVATE mimalloc)
   endif()
 
   # Musl flag
@@ -379,9 +386,7 @@ endmacro()
 # -----------------------------------------------------------------------------
 list(FILTER UTIL_SRCS EXCLUDE REGEX "/utf8proc/utf8proc[.]c$")
 create_ascii_chat_module(ascii-chat-util "${UTIL_SRCS}")
-target_link_libraries(
-  ascii-chat-util
-  PRIVATE asciichat-utf8proc asciichat-icu asciichat-libflags)
+target_link_libraries(ascii-chat-util PRIVATE utf8proc icu libflags)
 
 # PCRE2: Define PCRE2_CODE_UNIT_WIDTH=8 for 8-bit API (UTF-8 support)
 # CRITICAL: Must be defined before including pcre2.h in any source file
@@ -391,7 +396,7 @@ target_compile_definitions(ascii-chat-util PUBLIC PCRE2_CODE_UNIT_WIDTH=8)
 # Add PCRE2 include directory (must be before linking)
 # PUBLIC because pcre2.h is included from public header
 # include/ascii-chat/util/pcre2.h
-target_link_libraries(ascii-chat-util PUBLIC asciichat-pcre2)
+target_link_libraries(ascii-chat-util PUBLIC pcre2)
 
 # -----------------------------------------------------------------------------
 # Module 2: Data Structures (depends on: util)
@@ -417,16 +422,14 @@ target_link_libraries(
   ascii-chat-runtime
   INTERFACE ${ASCIICHAT_LIBPLATFORM_TARGET})
 if(NOT EMSCRIPTEN)
-  target_link_libraries(ascii-chat-runtime INTERFACE asciichat-libuv)
+  target_link_libraries(ascii-chat-runtime INTERFACE libuv)
 endif()
 target_link_libraries(
   ascii-chat-runtime
   INTERFACE ascii-chat-util ascii-chat-data-structures)
 
 # Link render-file dependencies to platform module (for terminal renderers)
-target_link_libraries(
-  ascii-chat-runtime
-  INTERFACE asciichat-platform asciichat-utf8proc)
+target_link_libraries(ascii-chat-runtime INTERFACE platform utf8proc)
 
 # Add kernel headers for musl builds (needed for V4L2)
 if(USE_MUSL AND KERNEL_HEADERS_DIR AND EXISTS "${KERNEL_HEADERS_DIR}")
@@ -470,7 +473,7 @@ else()
     target_link_libraries(
       ascii-chat-runtime
       INTERFACE ${CMAKE_THREAD_LIBS_INIT})
-    target_link_libraries(ascii-chat-runtime INTERFACE asciichat-systemd)
+    target_link_libraries(ascii-chat-runtime INTERFACE systemd)
     target_compile_definitions(ascii-chat-runtime INTERFACE HAVE_LIBSYSTEMD=1)
   endif()
 endif()
@@ -483,9 +486,9 @@ if(NOT EMSCRIPTEN)
 endif()
 create_ascii_chat_module(ascii-chat-crypto "${CRYPTO_SRCS}")
 # For OBJECT libs, link external deps only (no module deps)
-target_link_libraries(ascii-chat-crypto PRIVATE asciichat-libsodium)
-if(TARGET asciichat-bcrypt-cached)
-  target_link_libraries(ascii-chat-crypto PRIVATE asciichat-bcrypt-cached)
+target_link_libraries(ascii-chat-crypto PRIVATE libsodium)
+if(TARGET libsodium-bcrypt-pbkdf)
+  target_link_libraries(ascii-chat-crypto PRIVATE libsodium-bcrypt-pbkdf)
 endif()
 if(NOT EMSCRIPTEN)
   target_link_libraries(ascii-chat-crypto PRIVATE OpenSSL::SSL)
@@ -496,12 +499,10 @@ endif()
 target_compile_definitions(ascii-chat-crypto PRIVATE PCRE2_CODE_UNIT_WIDTH=8)
 
 # Add PCRE2 include directory
-target_link_libraries(ascii-chat-crypto PRIVATE asciichat-pcre2)
+target_link_libraries(ascii-chat-crypto PRIVATE pcre2)
 
 # Add BearSSL (required crypto library)
-target_link_libraries(
-  ascii-chat-crypto
-  PRIVATE asciichat-bearssl asciichat-rnp asciichat-sqlite3)
+target_link_libraries(ascii-chat-crypto PRIVATE bearssl rnp sqlite3)
 
 # Configure libsodium-bcrypt-pbkdf source files
 # These files need src/ directory in include path to find their own internal
@@ -584,7 +585,7 @@ create_ascii_chat_module(ascii-chat-video "${VIDEO_SRCS}")
 # The defer transformer parses video sources from the compilation database
 # before external FFmpeg headers are installed; keep this target's include
 # search path explicit instead of relying only on the project interface target.
-target_link_libraries(ascii-chat-video PRIVATE asciichat-ffmpeg)
+target_link_libraries(ascii-chat-video PRIVATE ffmpeg)
 if(USE_MUSL)
   set(_musl_ffmpeg_include_dir
       "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/install/include")
@@ -604,25 +605,25 @@ ascii_chat_add_face_detector(ascii-chat-video)
 # Link external dependencies (FFmpeg, freetype, fontconfig)
 # Module dependencies (util, platform, core, simd) are resolved through OBJECT
 # library merging
-target_link_libraries(ascii-chat-video PRIVATE asciichat-fftw-float)
+target_link_libraries(ascii-chat-video PRIVATE fftw-float)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   # V4L2 capture uses swscale and needs generated FFmpeg headers before
   # compiling.
-  target_link_libraries(ascii-chat-runtime INTERFACE asciichat-ffmpeg)
+  target_link_libraries(ascii-chat-runtime INTERFACE ffmpeg)
 endif()
 if(VTERM_MUSL_TARGET)
   add_dependencies(ascii-chat-video ${VTERM_MUSL_TARGET})
 endif()
 
 # libvterm for terminal rendering in render-file
-target_link_libraries(ascii-chat-video PRIVATE asciichat-vterm)
+target_link_libraries(ascii-chat-video PRIVATE vterm)
 
 # FreeType2 for font rendering in render-file
-target_link_libraries(ascii-chat-video PRIVATE asciichat-freetype)
+target_link_libraries(ascii-chat-video PRIVATE freetype)
 
 # Fontconfig for font selection in render-file
-if(TARGET asciichat-fontconfig)
-  target_link_libraries(ascii-chat-video PRIVATE asciichat-fontconfig)
+if(TARGET fontconfig)
+  target_link_libraries(ascii-chat-video PRIVATE fontconfig)
 endif()
 
 # Mark generated font files as generated (for OBJECT libraries, must be before
@@ -641,14 +642,13 @@ add_dependencies(ascii-chat-video generate_fonts)
 target_compile_definitions(ascii-chat-video PRIVATE PCRE2_CODE_UNIT_WIDTH=8)
 
 # Add PCRE2 include directory
-target_link_libraries(ascii-chat-video PRIVATE asciichat-pcre2)
+target_link_libraries(ascii-chat-video PRIVATE pcre2)
 
 # -----------------------------------------------------------------------------
 # Module 6: Audio Processing (depends on: util, platform, data-structures)
 # Add WebRTC AEC3 include directories BEFORE creating the module
-if(TARGET asciichat-webrtc-aec3)
-  get_target_property(WEBRTC_INCLUDES asciichat-webrtc-aec3
-                      INTERFACE_INCLUDE_DIRECTORIES)
+if(TARGET webrtc-aec3)
+  get_target_property(WEBRTC_INCLUDES webrtc-aec3 INTERFACE_INCLUDE_DIRECTORIES)
   if(WEBRTC_INCLUDES)
     # Set globally so they apply during compilation
     include_directories(${WEBRTC_INCLUDES})
@@ -674,14 +674,13 @@ create_ascii_chat_module(ascii-chat-audio "${AUDIO_SRCS}")
 if(CMAKE_C_COMPILER_ID MATCHES "Clang|GNU")
   target_compile_options(ascii-chat-audio PRIVATE -fno-fast-math)
 endif()
-target_link_libraries(ascii-chat-audio PRIVATE asciichat-rnnoise)
-add_dependencies(ascii-chat-audio asciichat-rnnoise-build)
+target_link_libraries(ascii-chat-audio PRIVATE rnnoise)
+add_dependencies(ascii-chat-audio rnnoise-build)
 
 # For OBJECT libs, link external deps only
 target_link_libraries(
   ascii-chat-audio
-  PRIVATE
-    asciichat-portaudio asciichat-opus asciichat-webrtc-aec3 asciichat-platform)
+  PRIVATE portaudio opus webrtc-aec3 platform)
 
 # -----------------------------------------------------------------------------
 # Application infrastructure modules
@@ -725,9 +724,7 @@ foreach(_core_target IN LISTS _CORE_MODULE_TARGETS)
   target_compile_definitions(${_core_target} PRIVATE PCRE2_CODE_UNIT_WIDTH=8)
   target_link_libraries(
     ${_core_target}
-    PRIVATE
-      asciichat-sqlite3 asciichat-utf8proc asciichat-yyjson asciichat-pcre2
-      asciichat-libflags asciichat-tomlc17)
+    PRIVATE sqlite3 utf8proc yyjson pcre2 libflags tomlc17)
   if(NOT WIN32)
     target_link_libraries(${_core_target} PRIVATE m)
   endif()
@@ -736,24 +733,22 @@ endforeach()
 # The UI partition contains lib/tui/update_banner.c, which includes <uv.h>
 # directly. Apply the selected libuv target's include paths while compiling it.
 if(NOT EMSCRIPTEN)
-  target_link_libraries(ascii-chat-ui PRIVATE asciichat-libuv)
+  target_link_libraries(ascii-chat-ui PRIVATE libuv)
 endif()
 
-target_link_libraries(
-  ascii-chat-logging
-  PRIVATE OpenSSL::SSL asciichat-libwebsockets)
+target_link_libraries(ascii-chat-logging PRIVATE OpenSSL::SSL libwebsockets)
 
 if(LIBWEBSOCKETS_BUILD_TARGET)
   add_dependencies(ascii-chat-discovery ${LIBWEBSOCKETS_BUILD_TARGET})
 endif()
 if(USE_MUSL)
-  add_dependencies(ascii-chat-runtime asciichat-libexecinfo-build)
+  add_dependencies(ascii-chat-runtime libexecinfo-build)
 endif()
 
 # yyjson - Fast JSON library for structured logging and JSON parsing
 
 # Add yyjson include directory
-target_link_libraries(ascii-chat-video PRIVATE asciichat-yyjson)
+target_link_libraries(ascii-chat-video PRIVATE yyjson)
 
 # Link yyjson library
 if(USE_MUSL)
@@ -764,7 +759,7 @@ if(USE_MUSL)
 endif()
 
 # Link yyjson (required)
-target_link_libraries(ascii-chat-logging PRIVATE asciichat-yyjson)
+target_link_libraries(ascii-chat-logging PRIVATE yyjson)
 
 # -----------------------------------------------------------------------------
 # Module 9: Panic Instrumentation Runtime (depends on infrastructure modules)
@@ -806,13 +801,12 @@ if(WIN32 AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
       COMPILE_OPTIONS
       "-include;${CMAKE_BINARY_DIR}/generated/compilers/mingw/pthread.h")
 endif()
-target_link_libraries(ascii-chat-network PRIVATE asciichat-libuv)
-target_link_libraries(ascii-chat-network PRIVATE asciichat-mdns)
-if(TARGET asciichat-miniupnpc)
+target_link_libraries(ascii-chat-network PRIVATE libuv)
+target_link_libraries(ascii-chat-network PRIVATE mdns)
+if(TARGET miniupnpc)
   target_include_directories(
     ascii-chat-network
-    PRIVATE
-      "$<TARGET_PROPERTY:asciichat-miniupnpc,INTERFACE_INCLUDE_DIRECTORIES>")
+    PRIVATE "$<TARGET_PROPERTY:miniupnpc,INTERFACE_INCLUDE_DIRECTORIES>")
   if(EXISTS "/usr/include/miniupnpc/miniupnpc.h")
     target_include_directories(
       ascii-chat-network
@@ -822,17 +816,17 @@ endif()
 # nghttp2 is already propagated by the gotel transport dependency.  Adding
 # the separately discovered package here creates two incompatible Windows
 # libraries on the final link line.
-if(TARGET asciichat-libuv)
-  target_link_libraries(ascii-chat-network PRIVATE asciichat-libuv)
+if(TARGET libuv)
+  target_link_libraries(ascii-chat-network PRIVATE libuv)
 endif()
 if(NOT EMSCRIPTEN)
-  target_link_libraries(ascii-chat-network PRIVATE asciichat-quic)
+  target_link_libraries(ascii-chat-network PRIVATE quic)
 endif()
 # The HTTP/2 implementation is compiled into this module, so its discovered
 # nghttp2 target must be part of the module's link interface.  In particular,
 # this keeps system nghttp2 available when gotel is configured without its
 # optional HTTP/2 transport.
-target_link_libraries(ascii-chat-network PRIVATE asciichat-nghttp2)
+target_link_libraries(ascii-chat-network PRIVATE nghttp2)
 # clang-cl disables C++ exceptions by default, but this adapter catches
 # exceptions from the libdatachannel C++ API.
 if(WIN32)
@@ -850,13 +844,11 @@ endif()
 target_compile_definitions(ascii-chat-network PRIVATE MDNS_NO_MAIN)
 target_link_libraries(ascii-chat-network PRIVATE mdns::mdns)
 # yyjson for /health JSON endpoint
-target_link_libraries(ascii-chat-network PRIVATE asciichat-yyjson)
+target_link_libraries(ascii-chat-network PRIVATE yyjson)
 
 # PCRE2: Add include directory and define PCRE2_CODE_UNIT_WIDTH=8
 # Network module uses PCRE2 in sdp.c and ice.c
-target_link_libraries(
-  ascii-chat-network
-  PRIVATE asciichat-pcre2 asciichat-libwebsockets)
+target_link_libraries(ascii-chat-network PRIVATE pcre2 libwebsockets)
 if(LIBWEBSOCKETS_BUILD_TARGET)
   add_dependencies(ascii-chat-network ${LIBWEBSOCKETS_BUILD_TARGET})
 endif()
@@ -875,15 +867,15 @@ if(NOT BUILDING_OBJECT_LIBS)
       ascii-chat-ui
       ascii-chat-session
       ascii-chat-discovery
-      asciichat-pcre2
-      asciichat-zstd
-      asciichat-sqlite3 # Rate limiting SQLite backend
-      asciichat-libdatachannel # WebRTC DataChannels for P2P transport
+      pcre2
+      zstd
+      sqlite3 # Rate limiting SQLite backend
+      libdatachannel # WebRTC DataChannels for P2P transport
       OpenSSL::Crypto # Required by libdatachannel for TLS/DTLS
   )
   # Link libwebsockets
   # miniupnpc is a required native dependency.
-  target_link_libraries(ascii-chat-network PUBLIC asciichat-miniupnpc)
+  target_link_libraries(ascii-chat-network PUBLIC miniupnpc)
   # Also link libnatpmp on macOS
   if(NATPMP_LIBRARY)
     target_include_directories(ascii-chat-network PRIVATE ${NATPMP_INCLUDE_DIR})
@@ -894,13 +886,9 @@ else()
   # for TLS/DTLS)
   target_link_libraries(
     ascii-chat-network
-    PUBLIC
-      asciichat-pcre2 asciichat-zstd asciichat-sqlite3 asciichat-libdatachannel
-      asciichat-miniupnpc OpenSSL::Crypto)
+    PUBLIC pcre2 zstd sqlite3 libdatachannel miniupnpc OpenSSL::Crypto)
   # Link libwebsockets
-  target_link_libraries(
-    ascii-chat-network
-    PRIVATE asciichat-libwebsockets asciichat-miniupnpc)
+  target_link_libraries(ascii-chat-network PRIVATE libwebsockets miniupnpc)
   # Also link libnatpmp on macOS
   if(NATPMP_LIBRARY)
     target_include_directories(ascii-chat-network PRIVATE ${NATPMP_INCLUDE_DIR})
@@ -941,10 +929,8 @@ if(NOT TARGET ascii-chat-runtime-objects)
   endforeach()
   # TARGET_OBJECTS does not forward the video module's private link
   # dependencies.
-  if(TARGET asciichat-libfacedetection)
-    target_link_libraries(
-      ascii-chat-runtime-objects
-      INTERFACE asciichat-libfacedetection)
+  if(TARGET libfacedetection)
+    target_link_libraries(ascii-chat-runtime-objects INTERFACE libfacedetection)
   endif()
 endif()
 
@@ -993,21 +979,19 @@ if(BUILD_SHARED_LIBS AND NOT USE_MUSL)
     ascii-chat-shared
     PUBLIC ${ASCIICHAT_LIBPLATFORM_TARGET})
   if(NOT EMSCRIPTEN)
-    target_link_libraries(ascii-chat-shared PRIVATE asciichat-quic)
+    target_link_libraries(ascii-chat-shared PRIVATE quic)
   endif()
   target_link_libraries(
     ascii-chat-shared
-    PRIVATE
-      asciichat-utf8proc asciichat-libflags asciichat-rnnoise asciichat-rnp
-      asciichat-sqlite3)
-  if(TARGET asciichat-bcrypt-cached)
-    target_link_libraries(ascii-chat-shared PRIVATE asciichat-bcrypt-cached)
+    PRIVATE utf8proc libflags rnnoise rnp sqlite3)
+  if(TARGET libsodium-bcrypt-pbkdf)
+    target_link_libraries(ascii-chat-shared PRIVATE libsodium-bcrypt-pbkdf)
   endif()
-  if(TARGET asciichat-tomlc17-cached)
-    target_link_libraries(ascii-chat-shared PRIVATE asciichat-tomlc17)
+  if(_tomlc17_is_archive)
+    target_link_libraries(ascii-chat-shared PRIVATE tomlc17)
   endif()
-  if(TARGET asciichat-libfacedetection)
-    target_link_libraries(ascii-chat-shared PRIVATE asciichat-libfacedetection)
+  if(TARGET libfacedetection)
+    target_link_libraries(ascii-chat-shared PRIVATE libfacedetection)
   endif()
   if(ASCIICHAT_ENABLE_UNITY_BUILDS)
     set_target_properties(ascii-chat-shared PROPERTIES UNITY_BUILD ON)
@@ -1121,8 +1105,11 @@ if(BUILD_SHARED_LIBS AND NOT USE_MUSL)
       endif()
     endif()
 
-    if(NOT CMAKE_BUILD_TYPE STREQUAL "Release" AND TARGET asciichat-rnp-cached)
-      list(APPEND _shared_rpath_list "$<TARGET_FILE_DIR:asciichat-rnp-cached>")
+    if(NOT CMAKE_BUILD_TYPE STREQUAL "Release" AND TARGET rnp)
+      get_target_property(_rnp_imported rnp IMPORTED)
+      if(_rnp_imported)
+        list(APPEND _shared_rpath_list "$<TARGET_FILE_DIR:rnp>")
+      endif()
     endif()
 
     # Let CMake encode each runtime search path for the platform linker.
@@ -1206,12 +1193,12 @@ if(BUILD_SHARED_LIBS AND NOT USE_MUSL)
 
   # Add yyjson include directory
   # Add yyjson include directory (required)
-  target_link_libraries(ascii-chat-shared PRIVATE asciichat-yyjson)
+  target_link_libraries(ascii-chat-shared PRIVATE yyjson)
 
   # Add PCRE2 include directory and library directory for the shared library
   # PUBLIC because public header include/ascii-chat/util/pcre2.h includes
   # pcre2.h (required)
-  target_link_libraries(ascii-chat-shared PUBLIC asciichat-pcre2)
+  target_link_libraries(ascii-chat-shared PUBLIC pcre2)
   # PCRE2_CODE_UNIT_WIDTH=8 must be defined before including pcre2.h
   target_compile_definitions(ascii-chat-shared PUBLIC PCRE2_CODE_UNIT_WIDTH=8)
 
@@ -1244,14 +1231,14 @@ if(BUILD_SHARED_LIBS AND NOT USE_MUSL)
   target_link_libraries(
     ascii-chat-shared
     PRIVATE
-      asciichat-icu
-      asciichat-nghttp2
-      asciichat-libsodium
-      asciichat-zstd
-      asciichat-opus
-      asciichat-sqlite3
-      asciichat-pcre2
-      asciichat-yyjson)
+      icu
+      nghttp2
+      libsodium
+      zstd
+      opus
+      sqlite3
+      pcre2
+      yyjson)
 
   # Coverage instrumentation is propagated through the shared target's
   # compile and link options. Do not link the compiler's profile runtime
@@ -1267,7 +1254,7 @@ if(BUILD_SHARED_LIBS AND NOT USE_MUSL)
     target_link_libraries(
       ascii-chat-shared
       PRIVATE
-        asciichat-portaudio
+        portaudio
         "-framework CoreFoundation"
         ${ASCIICHAT_CLIPBOARD_FRAMEWORK}
         ${COREAUDIO_FRAMEWORK}
@@ -1276,24 +1263,22 @@ if(BUILD_SHARED_LIBS AND NOT USE_MUSL)
         ${CORESERVICES_FRAMEWORK}
         ${IOKIT_FRAMEWORK})
   elseif(PLATFORM_LINUX AND JACK_LIB)
-    target_link_libraries(
-      ascii-chat-shared
-      PRIVATE asciichat-portaudio ${JACK_LIB})
+    target_link_libraries(ascii-chat-shared PRIVATE portaudio ${JACK_LIB})
   else()
-    target_link_libraries(ascii-chat-shared PRIVATE asciichat-portaudio)
+    target_link_libraries(ascii-chat-shared PRIVATE portaudio)
   endif()
 
   # Link libsystemd (required for keepawake) on Linux only.
   if(PLATFORM_LINUX AND NOT USE_MUSL)
-    target_link_libraries(ascii-chat-shared PRIVATE asciichat-systemd)
+    target_link_libraries(ascii-chat-shared PRIVATE systemd)
   endif()
 
   # Link WebRTC and other network libraries
   target_link_libraries(
     ascii-chat-shared
-    PRIVATE asciichat-libdatachannel OpenSSL::SSL OpenSSL::Crypto)
-  if(TARGET asciichat-miniupnpc)
-    target_link_libraries(ascii-chat-shared PRIVATE asciichat-miniupnpc)
+    PRIVATE libdatachannel OpenSSL::SSL OpenSSL::Crypto)
+  if(TARGET miniupnpc)
+    target_link_libraries(ascii-chat-shared PRIVATE miniupnpc)
     if(NATPMP_LIBRARY)
       target_include_directories(
         ascii-chat-shared
@@ -1302,9 +1287,9 @@ if(BUILD_SHARED_LIBS AND NOT USE_MUSL)
     endif()
   endif()
   # Link BearSSL (required)
-  target_link_libraries(ascii-chat-shared PRIVATE asciichat-bearssl)
+  target_link_libraries(ascii-chat-shared PRIVATE bearssl)
   # Link libwebsockets
-  target_link_libraries(ascii-chat-shared PRIVATE asciichat-libwebsockets)
+  target_link_libraries(ascii-chat-shared PRIVATE libwebsockets)
 
   # Suppress linker warnings about duplicate debug symbols in libdatachannel
   # (libdatachannel embeds debug symbols with invalid timestamps - linker
@@ -1327,7 +1312,7 @@ if(BUILD_SHARED_LIBS AND NOT USE_MUSL)
   # Add system library dependencies (only for shared library, which is not built
   # for musl)
   if(WIN32)
-    set(CORE_LIBS asciichat-core-dependencies)
+    set(CORE_LIBS core-dependencies)
     target_link_libraries(
       ascii-chat-shared
       PRIVATE
@@ -1345,10 +1330,10 @@ if(BUILD_SHARED_LIBS AND NOT USE_MUSL)
         Winmm # For timeBeginPeriod/timeEndPeriod
         ${CORE_LIBS})
     # Link BearSSL (required)
-    target_link_libraries(ascii-chat-shared PRIVATE asciichat-bearssl)
+    target_link_libraries(ascii-chat-shared PRIVATE bearssl)
     # Link miniupnpc if available (UPnP/NAT-PMP support)
-    if(TARGET asciichat-miniupnpc)
-      target_link_libraries(ascii-chat-shared PRIVATE asciichat-miniupnpc)
+    if(TARGET miniupnpc)
+      target_link_libraries(ascii-chat-shared PRIVATE miniupnpc)
       if(NATPMP_LIBRARY)
         target_include_directories(
           ascii-chat-shared
@@ -1358,7 +1343,7 @@ if(BUILD_SHARED_LIBS AND NOT USE_MUSL)
     endif()
     # Windows DLL needs mimalloc built in (no LD_PRELOAD mechanism)
     if(USE_MIMALLOC)
-      target_link_libraries(ascii-chat-shared PRIVATE asciichat-mimalloc)
+      target_link_libraries(ascii-chat-shared PRIVATE mimalloc)
     endif()
     # Delay-load datachannel.dll to avoid loading it for simple commands like
     # --help/--version.
@@ -1374,7 +1359,7 @@ if(BUILD_SHARED_LIBS AND NOT USE_MUSL)
     # Non-musl builds use normal dependencies
     # Note: Core dependencies are PkgConfig::* IMPORTED targets that include
     # library paths automatically
-    set(CORE_LIBS asciichat-core-dependencies)
+    set(CORE_LIBS core-dependencies)
 
     # Check for JACK (required if PortAudio was built with JACK support)
     find_package(PkgConfig REQUIRED)
@@ -1382,23 +1367,23 @@ if(BUILD_SHARED_LIBS AND NOT USE_MUSL)
 
     target_link_libraries(
       ascii-chat-shared
-      PRIVATE ${CORE_LIBS} m asciichat-sqlite3 asciichat-platform)
+      PRIVATE ${CORE_LIBS} m sqlite3 platform)
     # Link miniupnpc if available (UPnP/NAT-PMP support)
-    if(TARGET asciichat-miniupnpc)
-      target_link_libraries(ascii-chat-shared PRIVATE asciichat-miniupnpc)
+    if(TARGET miniupnpc)
+      target_link_libraries(ascii-chat-shared PRIVATE miniupnpc)
       if(NATPMP_LIBRARY)
         target_link_libraries(ascii-chat-shared PRIVATE ${NATPMP_LIBRARY})
       endif()
     endif()
     # Link BearSSL (required)
-    target_link_libraries(ascii-chat-shared PRIVATE asciichat-bearssl)
+    target_link_libraries(ascii-chat-shared PRIVATE bearssl)
     # Audio codec and processing
-    target_link_libraries(ascii-chat-shared PRIVATE asciichat-opus)
+    target_link_libraries(ascii-chat-shared PRIVATE opus)
     # Link mimalloc into shared library (required for SAFE_MALLOC macros)
     # Use force_load/whole-archive to export all mimalloc symbols from the
     # shared library
     if(USE_MIMALLOC)
-      target_link_libraries(ascii-chat-shared PRIVATE asciichat-mimalloc)
+      target_link_libraries(ascii-chat-shared PRIVATE mimalloc)
     endif()
     if(PLATFORM_DARWIN)
       target_link_libraries(
@@ -1427,33 +1412,33 @@ if(BUILD_SHARED_LIBS AND NOT USE_MUSL)
   # - Release builds: compilation and linking of source files that #include
   # their headers
   # The linker automatically deduplicates any multiple references
-  if(TARGET asciichat-webrtc-aec3)
-    target_link_libraries(ascii-chat-shared PRIVATE asciichat-webrtc-aec3)
+  if(TARGET webrtc-aec3)
+    target_link_libraries(ascii-chat-shared PRIVATE webrtc-aec3)
   endif()
 
   # Link libdatachannel for WebRTC P2P connections
-  if(TARGET asciichat-libdatachannel)
-    target_link_libraries(ascii-chat-shared PRIVATE asciichat-libdatachannel)
+  if(TARGET libdatachannel)
+    target_link_libraries(ascii-chat-shared PRIVATE libdatachannel)
   endif()
 
   # Link FFmpeg for media file streaming
-  if(TARGET asciichat-ffmpeg)
-    target_link_libraries(ascii-chat-shared PRIVATE asciichat-ffmpeg)
+  if(TARGET ffmpeg)
+    target_link_libraries(ascii-chat-shared PRIVATE ffmpeg)
   endif()
 
   # Link FreeType2 and Fontconfig for font rendering
   # Use PUBLIC to ensure these are transitively linked when linking static
   # library
-  target_link_libraries(ascii-chat-shared PRIVATE asciichat-freetype)
-  if(TARGET asciichat-fontconfig)
-    target_link_libraries(ascii-chat-shared PRIVATE asciichat-fontconfig)
+  target_link_libraries(ascii-chat-shared PRIVATE freetype)
+  if(TARGET fontconfig)
+    target_link_libraries(ascii-chat-shared PRIVATE fontconfig)
   endif()
 
   # Link vterm for terminal emulation
-  target_link_libraries(ascii-chat-shared PRIVATE asciichat-vterm)
+  target_link_libraries(ascii-chat-shared PRIVATE vterm)
 
   # Link yyjson for JSON support
-  target_link_libraries(ascii-chat-shared PRIVATE asciichat-yyjson)
+  target_link_libraries(ascii-chat-shared PRIVATE yyjson)
 
   # Suppress linker warnings about duplicate debug symbols in libdatachannel
   # (libdatachannel embeds debug symbols with invalid timestamps - linker
@@ -1590,16 +1575,14 @@ add_library(ascii-chat-static-lib STATIC IMPORTED GLOBAL)
 set_target_properties(
   ascii-chat-static-lib
   PROPERTIES IMPORTED_LOCATION ${STATIC_LIB_OUTPUT})
-if(TARGET asciichat-libfacedetection)
-  target_link_libraries(
-    ascii-chat-static-lib
-    INTERFACE asciichat-libfacedetection)
+if(TARGET libfacedetection)
+  target_link_libraries(ascii-chat-static-lib INTERFACE libfacedetection)
 endif()
-if(TARGET asciichat-bcrypt-cached)
-  target_link_libraries(ascii-chat-static-lib INTERFACE asciichat-bcrypt-cached)
+if(TARGET libsodium-bcrypt-pbkdf)
+  target_link_libraries(ascii-chat-static-lib INTERFACE libsodium-bcrypt-pbkdf)
 endif()
-if(TARGET asciichat-tomlc17-cached)
-  target_link_libraries(ascii-chat-static-lib INTERFACE asciichat-tomlc17)
+if(_tomlc17_is_archive)
+  target_link_libraries(ascii-chat-static-lib INTERFACE tomlc17)
 endif()
 if(WIN32)
   target_compile_definitions(
@@ -1625,11 +1608,11 @@ endif()
 # For musl builds, ensure all musl dependency targets are built first
 set(MUSL_DEPS "")
 if(USE_MUSL)
-  if(TARGET asciichat-ffmpeg-musl)
-    list(APPEND MUSL_DEPS asciichat-ffmpeg-musl)
+  if(TARGET ffmpeg-musl)
+    list(APPEND MUSL_DEPS ffmpeg-musl)
   endif()
-  if(TARGET asciichat-openssl-musl)
-    list(APPEND MUSL_DEPS asciichat-openssl-musl)
+  if(TARGET openssl-musl)
+    list(APPEND MUSL_DEPS openssl-musl)
   endif()
 endif()
 
@@ -1639,86 +1622,83 @@ add_custom_target(
 
 # Make the imported library depend on the build target
 add_dependencies(ascii-chat-static-lib build-ascii-chat-static-lib)
-if(TARGET asciichat-bcrypt-cached)
-  target_link_libraries(ascii-chat-static-lib INTERFACE asciichat-bcrypt-cached)
+if(TARGET libsodium-bcrypt-pbkdf)
+  target_link_libraries(ascii-chat-static-lib INTERFACE libsodium-bcrypt-pbkdf)
 endif()
-if(TARGET asciichat-tomlc17-cached)
-  target_link_libraries(ascii-chat-static-lib INTERFACE asciichat-tomlc17)
+if(_tomlc17_is_archive)
+  target_link_libraries(ascii-chat-static-lib INTERFACE tomlc17)
 endif()
 
 # Create an INTERFACE library for dependency propagation
 # (IMPORTED libraries can't have INTERFACE_LINK_LIBRARIES in older CMake)
 add_library(ascii-chat-static INTERFACE)
 # Object-based test runners consume this list without the combined archive.
-if(TARGET asciichat-bcrypt-cached)
-  target_link_libraries(ascii-chat-static INTERFACE asciichat-bcrypt-cached)
+if(TARGET libsodium-bcrypt-pbkdf)
+  target_link_libraries(ascii-chat-static INTERFACE libsodium-bcrypt-pbkdf)
 endif()
-if(TARGET asciichat-tomlc17-cached)
-  target_link_libraries(ascii-chat-static INTERFACE asciichat-tomlc17)
+if(_tomlc17_is_archive)
+  target_link_libraries(ascii-chat-static INTERFACE tomlc17)
 endif()
 target_link_libraries(
   ascii-chat-static
-  INTERFACE
-    asciichat-libplatform asciichat-utf8proc asciichat-icu asciichat-rnnoise)
+  INTERFACE libplatform utf8proc icu rnnoise)
 if(NOT EMSCRIPTEN)
-  target_link_libraries(
-    ascii-chat-static
-    INTERFACE asciichat-quic asciichat-rnp)
+  target_link_libraries(ascii-chat-static INTERFACE quic rnp)
 endif()
 
-if(TARGET asciichat-libfacedetection)
-  target_link_libraries(ascii-chat-static INTERFACE asciichat-libfacedetection)
+if(TARGET libfacedetection)
+  target_link_libraries(ascii-chat-static INTERFACE libfacedetection)
 endif()
 
 # Link bundled dependencies (not available via package managers)
 # BearSSL and WebRTC AEC3 are embedded in the static library
 # BearSSL is required
-target_link_libraries(ascii-chat-static INTERFACE asciichat-bearssl)
+target_link_libraries(ascii-chat-static INTERFACE bearssl)
 if(NOT EMSCRIPTEN)
   if(TARGET ascii-chat-shared)
-    target_link_libraries(ascii-chat-shared PRIVATE asciichat-libuv)
+    target_link_libraries(ascii-chat-shared PRIVATE libuv)
   endif()
-  target_link_libraries(ascii-chat-static INTERFACE asciichat-libuv)
-  target_link_libraries(ascii-chat-static INTERFACE asciichat-nghttp2)
+  target_link_libraries(ascii-chat-static INTERFACE libuv)
+  target_link_libraries(ascii-chat-static INTERFACE nghttp2)
 endif()
-target_link_libraries(ascii-chat-static INTERFACE asciichat-webrtc-aec3)
+target_link_libraries(ascii-chat-static INTERFACE webrtc-aec3)
 
 # External dependencies - users must install these via package manager
 # These are linked but NOT embedded in the static library
 target_link_libraries(
   ascii-chat-static
   INTERFACE
-    asciichat-pcre2
-    asciichat-libsodium
-    asciichat-zstd
-    asciichat-portaudio
-    asciichat-opus
-    asciichat-sqlite3
-    asciichat-webrtc-aec3
-    asciichat-freetype
-    asciichat-vterm
-    asciichat-libdatachannel
-    asciichat-libwebsockets
+    pcre2
+    libsodium
+    zstd
+    portaudio
+    opus
+    sqlite3
+    webrtc-aec3
+    freetype
+    vterm
+    libdatachannel
+    libwebsockets
     OpenSSL::SSL
     OpenSSL::Crypto)
-if(TARGET asciichat-fontconfig)
-  target_link_libraries(ascii-chat-static INTERFACE asciichat-fontconfig)
+if(TARGET fontconfig)
+  target_link_libraries(ascii-chat-static INTERFACE fontconfig)
 endif()
 
 # Link mimalloc
 if(USE_MIMALLOC)
-  if(TARGET asciichat-mimalloc)
-    target_link_libraries(ascii-chat-static INTERFACE asciichat-mimalloc)
+  if(TARGET mimalloc)
+    target_link_libraries(ascii-chat-static INTERFACE mimalloc)
   endif()
 endif()
 
 # Link FFmpeg for media file streaming
-if(TARGET asciichat-ffmpeg)
-  target_link_libraries(ascii-chat-static INTERFACE asciichat-ffmpeg)
+if(TARGET ffmpeg)
+  target_link_libraries(ascii-chat-static INTERFACE ffmpeg)
 endif()
 
 # Link yyjson for structured logging (required)
-target_link_libraries(ascii-chat-static INTERFACE asciichat-yyjson)
+target_link_libraries(ascii-chat-static INTERFACE yyjson)
 
 # Platform-specific system libraries
 if(WIN32)
@@ -1777,7 +1757,7 @@ else()
     # The combined archive includes the platform keepawake implementation
     # on Linux; systemd is not available on Windows or Darwin.
     if(PLATFORM_LINUX)
-      target_link_libraries(ascii-chat-static INTERFACE asciichat-systemd)
+      target_link_libraries(ascii-chat-static INTERFACE systemd)
     endif()
   endif()
 endif()
@@ -1785,8 +1765,8 @@ endif()
 # Link libdatachannel for WebRTC P2P connections (static library)
 # The libdatachannel INTERFACE target's dependencies propagate to
 # ascii-chat-static-lib
-if(TARGET asciichat-libdatachannel)
-  target_link_libraries(ascii-chat-static INTERFACE asciichat-libdatachannel)
+if(TARGET libdatachannel)
+  target_link_libraries(ascii-chat-static INTERFACE libdatachannel)
 endif()
 
 # Link OpenSSL for TURN credentials (required by network module)
@@ -1800,8 +1780,8 @@ endif()
 # Link required miniupnpc for UPnP/NAT-PMP port mapping
 # This is linked to ascii-chat-network module, but must also be exposed via the
 # INTERFACE library for final executables since libasciichat.a includes upnp.c
-if(TARGET asciichat-miniupnpc)
-  target_link_libraries(ascii-chat-static INTERFACE asciichat-miniupnpc)
+if(TARGET miniupnpc)
+  target_link_libraries(ascii-chat-static INTERFACE miniupnpc)
   # Also link libnatpmp on macOS (separate library for NAT-PMP protocol)
   if(NATPMP_LIBRARY)
     target_include_directories(
@@ -1900,18 +1880,18 @@ target_link_libraries(
 # See cmake/scripts/create_static_archive.cmake for implementation details
 
 # FFTW symbols are used unconditionally by the native audio module.
-target_link_libraries(ascii-chat-audio PRIVATE asciichat-fftw)
-target_link_libraries(ascii-chat-audio PRIVATE asciichat-fftw-float)
+target_link_libraries(ascii-chat-audio PRIVATE fftw)
+target_link_libraries(ascii-chat-audio PRIVATE fftw-float)
 if(TARGET ascii-chat-shared)
-  target_link_libraries(ascii-chat-shared PRIVATE asciichat-fftw)
-  target_link_libraries(ascii-chat-shared PRIVATE asciichat-fftw-float)
+  target_link_libraries(ascii-chat-shared PRIVATE fftw)
+  target_link_libraries(ascii-chat-shared PRIVATE fftw-float)
   if(TARGET FFTW3::fftw3f)
     target_link_libraries(ascii-chat-shared PRIVATE FFTW3::fftw3f)
   endif()
 endif()
-target_link_libraries(ascii-chat-static INTERFACE asciichat-fftw)
-target_link_libraries(ascii-chat-static INTERFACE asciichat-fftw-float)
-target_link_libraries(ascii-chat-runtime PRIVATE asciichat-fftw-float)
+target_link_libraries(ascii-chat-static INTERFACE fftw)
+target_link_libraries(ascii-chat-static INTERFACE fftw-float)
+target_link_libraries(ascii-chat-runtime PRIVATE fftw-float)
 
 if(NOT EMSCRIPTEN)
   if(NOT TARGET gotel::gotel)

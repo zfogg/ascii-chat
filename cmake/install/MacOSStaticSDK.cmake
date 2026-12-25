@@ -18,15 +18,7 @@ function(_asciichat_mark_sdk_archives directory)
 endfunction()
 
 _asciichat_mark_sdk_archives("${CMAKE_SOURCE_DIR}")
-foreach(
-  _target
-  IN
-  ITEMS
-  asciichat-bearssl-archive
-  asciichat-rnnoise
-  asciichat-ngtcp2
-  asciichat-ngtcp2-crypto
-  asciichat-nghttp3)
+foreach(_target IN ITEMS bearssl-archive rnnoise ngtcp2 ngtcp2-crypto nghttp3)
   if(TARGET "${_target}")
     get_target_property(_type "${_target}" TYPE)
     if(_type STREQUAL "STATIC_LIBRARY")

@@ -50,7 +50,7 @@ set(FETCHCONTENT_SOURCE_DIR_OPUS "{upstream.as_posix()}")
 include("{ROOT.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
 include("{ROOT.as_posix()}/cmake/deps/Opus.cmake")
 add_executable(smoke main.c)
-target_link_libraries(smoke PRIVATE asciichat-opus)
+target_link_libraries(smoke PRIVATE opus)
 ''',
         encoding="utf-8",
     )
@@ -123,7 +123,7 @@ set(FETCHCONTENT_SOURCE_DIR_FREETYPE "{upstream.as_posix()}")
 include("{ROOT.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
 include("{ROOT.as_posix()}/cmake/deps/FreeType2.cmake")
 add_executable(smoke main.c)
-target_link_libraries(smoke PRIVATE asciichat-freetype)
+target_link_libraries(smoke PRIVATE freetype)
 ''',
         encoding="utf-8",
     )
@@ -204,7 +204,7 @@ project(fftw_cache_fixture C)
 set(FETCHCONTENT_SOURCE_DIR_FFTW "{upstream.as_posix()}")
 include("{ROOT.as_posix()}/cmake/deps/FFTW.cmake")
 add_executable(smoke main.c)
-target_link_libraries(smoke PRIVATE asciichat-fftw-float)
+target_link_libraries(smoke PRIVATE fftw-float)
 ''',
         encoding="utf-8",
     )
@@ -371,7 +371,7 @@ set(FETCHCONTENT_SOURCE_DIR_ABSEIL "{upstream.as_posix()}")
 include("{ROOT.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
 include("{ROOT.as_posix()}/cmake/deps/Abseil.cmake")
 add_executable(smoke main.cpp)
-target_link_libraries(smoke PRIVATE asciichat-abseil absl::extra)
+target_link_libraries(smoke PRIVATE abseil absl::extra)
 ''',
         encoding="utf-8",
     )
@@ -723,7 +723,7 @@ set(FETCHCONTENT_SOURCE_DIR_MIMALLOC "{upstream.as_posix()}")
 include("{ROOT.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
 include("{ROOT.as_posix()}/cmake/deps/Mimalloc.cmake")
 add_executable(smoke main.c)
-target_link_libraries(smoke PRIVATE asciichat-mimalloc)
+target_link_libraries(smoke PRIVATE mimalloc)
 ''',
         encoding="utf-8",
     )
@@ -812,7 +812,7 @@ set(USE_MUSL ON)
 set(MUSL_TARGET x86_64-linux-musl)
 set(MUSL_INCLUDE_DIR /usr/lib/musl/include)
 set(MUSL_LIBDIR /usr/lib/musl/lib)
-add_library(asciichat-project-options INTERFACE)
+add_library(project-options INTERFACE)
 include("{ROOT.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
 include("${{CMAKE_SOURCE_DIR}}/cmake/platform/Musl.cmake")
 configure_musl_post_project()
@@ -1155,7 +1155,7 @@ set(DEPENDENCY_CACHE_BUILD_DIR "{(cache / "build").as_posix()}")
 set(DEPENDENCY_CACHE_SRC_DIR "{(cache / "src").as_posix()}")
 include("{ROOT.as_posix()}/cmake/deps/Rnnoise.cmake")
 add_executable(app main.c)
-target_link_libraries(app PRIVATE asciichat-rnnoise)
+target_link_libraries(app PRIVATE rnnoise)
 ''',
         encoding="utf-8",
     )
@@ -1225,7 +1225,7 @@ include("{ROOT.as_posix()}/cmake/utils/CachedUtf8proc.cmake")
         check=True,
     )
     subprocess.run(
-        ["cmake", "--build", str(build), "--target", "asciichat-utf8proc-build"],
+        ["cmake", "--build", str(build), "--target", "utf8proc-build"],
         check=True,
     )
     assert list((cache / "builds/utf8proc").glob("*/build/lib/libutf8proc.a"))
@@ -1243,7 +1243,7 @@ set(DEPENDENCY_CACHE_BUILD_DIR "{cache.as_posix()}")
 set(DEPENDENCY_CACHE_SRC_DIR "{(tmp_path / "src-cache").as_posix()}")
 include("{ROOT.as_posix()}/cmake/utils/CachedUtf8proc.cmake")
 add_executable(app main.c)
-target_link_libraries(app PRIVATE asciichat-utf8proc)
+target_link_libraries(app PRIVATE utf8proc)
 ''',
         encoding="utf-8",
     )
@@ -1299,7 +1299,7 @@ set(USE_MUSL ON)
 set(FETCHCONTENT_SOURCE_DIR_FFTW "${{CMAKE_CURRENT_SOURCE_DIR}}/fftw")
 include("{ROOT.as_posix()}/cmake/deps/FFTW.cmake")
 add_executable(app main.c)
-target_link_libraries(app PRIVATE asciichat-fftw-float)
+target_link_libraries(app PRIVATE fftw-float)
 ''',
         encoding="utf-8",
     )
@@ -1541,8 +1541,8 @@ project(platform_cache C)
 set(DEPENDENCY_CACHE_SRC_DIR "{(tmp_path / "cache/src").as_posix()}")
 set(DEPENDENCY_CACHE_BUILD_DIR "{(tmp_path / "cache/build").as_posix()}")
 set(BUILD_SHARED_LIBS ON)
-add_library(asciichat-project-options INTERFACE)
-target_compile_definitions(asciichat-project-options INTERFACE DEBUG_MEMORY)
+add_library(project-options INTERFACE)
+target_compile_definitions(project-options INTERFACE DEBUG_MEMORY)
 include("{ROOT.as_posix()}/cmake/dependencies/Libplatform.cmake")
 add_executable(app main.c)
 target_link_libraries(app PRIVATE libplatform::libplatform)

@@ -91,24 +91,24 @@ else()
     # Use CMAKE_LIBRARY_ARCHITECTURE for correct multiarch path on ARM/x86_64
     if(CMAKE_LIBRARY_ARCHITECTURE)
       target_link_directories(
-        asciichat-project-options
+        project-options
         INTERFACE
           /usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}
           /lib/${CMAKE_LIBRARY_ARCHITECTURE} /usr/lib /lib)
     else()
-      target_link_directories(asciichat-project-options INTERFACE /usr/lib /lib)
+      target_link_directories(project-options INTERFACE /usr/lib /lib)
     endif()
   endif()
 endif()
 
 # Stable dependency-module contract for platform libraries.  Consumers link
 # this interface target instead of reaching into platform-specific variables.
-if(NOT TARGET asciichat-platform)
-  add_library(asciichat-platform INTERFACE)
+if(NOT TARGET platform)
+  add_library(platform INTERFACE)
 endif()
 if(WIN32)
   target_link_libraries(
-    asciichat-platform
+    platform
     INTERFACE
       ${WS2_32_LIB}
       ${USER32_LIB}
@@ -121,7 +121,7 @@ if(WIN32)
       ${OLE32_LIB})
 elseif(PLATFORM_DARWIN)
   target_link_libraries(
-    asciichat-platform
+    platform
     INTERFACE
       ${FOUNDATION_FRAMEWORK}
       ${AVFOUNDATION_FRAMEWORK}
@@ -133,8 +133,8 @@ elseif(PLATFORM_DARWIN)
       ${AUDIOTOOLBOX_FRAMEWORK}
       ${CORESERVICES_FRAMEWORK})
 elseif(PLATFORM_LINUX)
-  target_link_libraries(asciichat-platform INTERFACE Threads::Threads)
+  target_link_libraries(platform INTERFACE Threads::Threads)
   if(JACK_LIB AND NOT USE_MUSL)
-    target_link_libraries(asciichat-platform INTERFACE ${JACK_LIB})
+    target_link_libraries(platform INTERFACE ${JACK_LIB})
   endif()
 endif()

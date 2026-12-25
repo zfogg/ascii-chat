@@ -13,14 +13,14 @@ if(NOT PLATFORM_IOS AND NOT USE_MUSL)
     NAMES bearssl.h
     PATHS /usr/local/include /usr/include NO_DEFAULT_PATH)
   if(BEARSSL_SYSTEM_LIB AND BEARSSL_SYSTEM_INC)
-    add_library(asciichat-bearssl-archive UNKNOWN IMPORTED GLOBAL)
+    add_library(bearssl-archive UNKNOWN IMPORTED GLOBAL)
     set_target_properties(
-      asciichat-bearssl-archive
+      bearssl-archive
       PROPERTIES
         IMPORTED_LOCATION "${BEARSSL_SYSTEM_LIB}" INTERFACE_INCLUDE_DIRECTORIES
         "${BEARSSL_SYSTEM_INC}")
-    add_library(asciichat-bearssl INTERFACE)
-    target_link_libraries(asciichat-bearssl INTERFACE asciichat-bearssl-archive)
+    add_library(bearssl INTERFACE)
+    target_link_libraries(bearssl INTERFACE bearssl-archive)
     return()
   endif()
 endif()
@@ -137,7 +137,7 @@ set(BEARSSL_BUILD_DIR
     "${DEPENDENCY_CACHE_BUILD_DIR}/bearssl/${_bearssl_identity}")
 set(BEARSSL_LIB "${BEARSSL_BUILD_DIR}/${_bearssl_library}")
 add_custom_target(
-  asciichat-bearssl-build
+  bearssl-build
   COMMAND
     "${CMAKE_COMMAND}"
     "-DBEARSSL_SOURCE=${BEARSSL_SOURCE_DIR}"
@@ -154,12 +154,12 @@ add_custom_target(
   BYPRODUCTS "${BEARSSL_LIB}"
   COMMENT "Checking cached BearSSL build"
   VERBATIM)
-add_library(asciichat-bearssl-archive STATIC IMPORTED GLOBAL)
+add_library(bearssl-archive STATIC IMPORTED GLOBAL)
 set_target_properties(
-  asciichat-bearssl-archive
+  bearssl-archive
   PROPERTIES
     IMPORTED_LOCATION "${BEARSSL_LIB}" INTERFACE_INCLUDE_DIRECTORIES
     "${BEARSSL_SOURCE_DIR}/inc")
-add_dependencies(asciichat-bearssl-archive asciichat-bearssl-build)
-add_library(asciichat-bearssl INTERFACE)
-target_link_libraries(asciichat-bearssl INTERFACE asciichat-bearssl-archive)
+add_dependencies(bearssl-archive bearssl-build)
+add_library(bearssl INTERFACE)
+target_link_libraries(bearssl INTERFACE bearssl-archive)

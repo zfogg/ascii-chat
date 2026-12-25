@@ -9,5 +9,5 @@ set(ASCIICHAT_ENABLE_CRC32_HW FALSE)
 if(NOT ASCIICHAT_CRC32_HW STREQUAL "off"
    AND (ASCIICHAT_IS_X86_64 OR ASCIICHAT_IS_ARM64))
   set(ASCIICHAT_ENABLE_CRC32_HW TRUE)
-  target_compile_definitions(asciichat-project-options INTERFACE HAVE_CRC32_HW)
+  target_compile_definitions(project-options INTERFACE HAVE_CRC32_HW)
 endif()

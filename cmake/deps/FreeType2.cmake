@@ -8,7 +8,7 @@
 # For native builds: Uses system package manager unless HVF is required
 #
 # Contract:
-#   - asciichat-freetype: canonical target carrying all usage requirements
+#   - freetype: canonical target carrying all usage requirements
 # =============================================================================
 
 include(${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake)
@@ -137,7 +137,7 @@ function(asciichat_configure_freetype)
       # targets.
       if(BUILD_SHARED_LIBS)
         add_custom_target(
-          asciichat-freetype-stage
+          freetype-stage
           COMMAND
             "${CMAKE_COMMAND}" --install "${freetype_BINARY_DIR}" --prefix
             "${_prefix}"
@@ -145,7 +145,7 @@ function(asciichat_configure_freetype)
           VERBATIM)
       else()
         add_custom_target(
-          asciichat-freetype-stage
+          freetype-stage
           COMMAND
             "${CMAKE_COMMAND}"
             "-DINSTALL_BUILD=${freetype_BINARY_DIR}"
@@ -162,11 +162,9 @@ function(asciichat_configure_freetype)
           CACHE PATH "Private staged FreeType prefix" FORCE)
     endfunction()
     asciichat_build_freetype()
-    if(NOT TARGET asciichat-freetype)
-      add_library(asciichat-freetype INTERFACE)
-      target_link_libraries(asciichat-freetype INTERFACE freetype)
+    if(TARGET freetype)
       target_include_directories(
-        asciichat-freetype
+        freetype
         INTERFACE
           "${_asciichat_freetype_binary}/include"
           "${_asciichat_freetype_source}/include")
@@ -191,10 +189,8 @@ function(asciichat_configure_freetype)
       find_package(Freetype REQUIRED)
       set(_asciichat_freetype_target Freetype::Freetype)
     endif()
-    add_library(asciichat-freetype INTERFACE)
-    target_link_libraries(
-      asciichat-freetype
-      INTERFACE "${_asciichat_freetype_target}")
+    add_library(freetype INTERFACE)
+    target_link_libraries(freetype INTERFACE "${_asciichat_freetype_target}")
     message(
       STATUS
         "${BoldGreen}✓${ColorReset} FreeType2: ${_asciichat_freetype_target}")
@@ -254,14 +250,12 @@ function(asciichat_configure_freetype)
       endforeach()
     endif()
 
-    add_library(asciichat-freetype INTERFACE)
-    target_include_directories(
-      asciichat-freetype
-      INTERFACE ${FREETYPE_INCLUDE_DIRS})
+    add_library(freetype INTERFACE)
+    target_include_directories(freetype INTERFACE ${FREETYPE_INCLUDE_DIRS})
     if(ASCIICHAT_MACOS_STATIC_SDK)
-      target_link_libraries(asciichat-freetype INTERFACE ${FREETYPE_LIBRARIES})
+      target_link_libraries(freetype INTERFACE ${FREETYPE_LIBRARIES})
     else()
-      target_link_libraries(asciichat-freetype INTERFACE Freetype::Freetype)
+      target_link_libraries(freetype INTERFACE Freetype::Freetype)
     endif()
     message(
       STATUS "${BoldGreen}✓${ColorReset} FreeType2: ${FREETYPE_LIBRARIES}")
@@ -309,10 +303,10 @@ function(asciichat_configure_freetype)
       NAMES bz2 bzip2
       PATHS "${VCPKG_LIB_PATH}"
       REQUIRED)
-    if(NOT TARGET asciichat-freetype)
-      add_library(asciichat-freetype UNKNOWN IMPORTED GLOBAL)
+    if(NOT TARGET freetype)
+      add_library(freetype UNKNOWN IMPORTED GLOBAL)
       set_target_properties(
-        asciichat-freetype
+        freetype
         PROPERTIES
           IMPORTED_LOCATION "${_asciichat_freetype_library}"
           INTERFACE_INCLUDE_DIRECTORIES "${_asciichat_freetype_include}"

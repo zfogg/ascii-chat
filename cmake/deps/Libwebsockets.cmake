@@ -26,17 +26,15 @@ if(
       NAMES websockets
       PATHS "${VCPKG_LIB_PATH}"
       REQUIRED)
-    add_library(asciichat-libwebsockets UNKNOWN IMPORTED GLOBAL)
+    add_library(libwebsockets UNKNOWN IMPORTED GLOBAL)
     set_target_properties(
-      asciichat-libwebsockets
+      libwebsockets
       PROPERTIES
         IMPORTED_LOCATION "${_asciichat_lws_library}"
         INTERFACE_INCLUDE_DIRECTORIES "${_asciichat_lws_include}"
         INTERFACE_LINK_LIBRARIES "OpenSSL::SSL;ZLIB::ZLIB;ws2_32")
-    if(TARGET asciichat-project-options)
-      target_compile_definitions(
-        asciichat-project-options
-        INTERFACE HAVE_LIBWEBSOCKETS=1)
+    if(TARGET project-options)
+      target_compile_definitions(project-options INTERFACE HAVE_LIBWEBSOCKETS=1)
     endif()
     return()
   endif()
@@ -55,10 +53,8 @@ if(
   endif()
   message(
     STATUS "${BoldGreen}✓${ColorReset} libwebsockets found (installed package)")
-  if(TARGET asciichat-project-options)
-    target_compile_definitions(
-      asciichat-project-options
-      INTERFACE HAVE_LIBWEBSOCKETS=1)
+  if(TARGET project-options)
+    target_compile_definitions(project-options INTERFACE HAVE_LIBWEBSOCKETS=1)
   endif()
 
   if(ASCIICHAT_MACOS_STATIC_SDK)
@@ -67,12 +63,12 @@ if(
       NAMES libwebsockets.a
       PATHS ${libwebsockets_STATIC_LIBRARY_DIRS} NO_DEFAULT_PATH
       REQUIRED)
-    add_library(asciichat-libwebsockets INTERFACE)
+    add_library(libwebsockets INTERFACE)
     target_include_directories(
-      asciichat-libwebsockets
+      libwebsockets
       INTERFACE ${libwebsockets_INCLUDE_DIRS})
     target_link_libraries(
-      asciichat-libwebsockets
+      libwebsockets
       INTERFACE "${_asciichat_lws_static_archive}" OpenSSL::SSL ZLIB::ZLIB)
     return()
   endif()
@@ -87,21 +83,19 @@ if(
   elseif(TARGET libwebsockets::libwebsockets)
     set(_asciichat_lws_provider libwebsockets::libwebsockets)
   elseif(libwebsockets_LINK_LIBRARIES)
-    add_library(asciichat-libwebsockets-provider INTERFACE)
+    add_library(libwebsockets-provider INTERFACE)
     target_link_libraries(
-      asciichat-libwebsockets-provider
+      libwebsockets-provider
       INTERFACE ${libwebsockets_LINK_LIBRARIES})
-    set(_asciichat_lws_provider asciichat-libwebsockets-provider)
+    set(_asciichat_lws_provider libwebsockets-provider)
   else()
     message(
       FATAL_ERROR
         "libwebsockets was found, but it did not provide a link target or library"
     )
   endif()
-  add_library(asciichat-libwebsockets INTERFACE)
-  target_link_libraries(
-    asciichat-libwebsockets
-    INTERFACE ${_asciichat_lws_provider})
+  add_library(libwebsockets INTERFACE)
+  target_link_libraries(libwebsockets INTERFACE ${_asciichat_lws_provider})
   return()
 endif()
 
@@ -184,10 +178,9 @@ function(asciichat_build_libwebsockets)
     include("${_lws_patch}")
   endif()
   set(_lws_cached FALSE)
-  if(TARGET asciichat-zlib)
-    get_target_property(LWS_CACHE_ZLIB_LIBRARY asciichat-zlib
-                        ASCIICHAT_PROVIDER_LIBRARY)
-    get_target_property(LWS_CACHE_ZLIB_INCLUDE asciichat-zlib
+  if(TARGET zlib)
+    get_target_property(LWS_CACHE_ZLIB_LIBRARY zlib ASCIICHAT_PROVIDER_LIBRARY)
+    get_target_property(LWS_CACHE_ZLIB_INCLUDE zlib
                         INTERFACE_INCLUDE_DIRECTORIES)
     if(NOT LWS_CACHE_ZLIB_LIBRARY OR NOT LWS_CACHE_ZLIB_INCLUDE)
       # System providers do not publish the source-built provider metadata.
@@ -234,8 +227,7 @@ function(asciichat_build_libwebsockets)
       target_link_libraries(
         ${_lws_target}
         INTERFACE
-          asciichat-zlib OpenSSL::SSL OpenSSL::Crypto Threads::Threads
-          ${CMAKE_DL_LIBS})
+          zlib OpenSSL::SSL OpenSSL::Crypto Threads::Threads ${CMAKE_DL_LIBS})
       if(UNIX AND NOT APPLE)
         target_link_libraries(${_lws_target} INTERFACE m)
       elseif(APPLE)
@@ -248,9 +240,9 @@ function(asciichat_build_libwebsockets)
           ${_lws_target}
           INTERFACE ws2_32 userenv psapi iphlpapi crypt32)
       endif()
-      add_dependencies(asciichat-libwebsockets-build asciichat-zlib)
-      if(TARGET asciichat-openssl-musl)
-        add_dependencies(asciichat-libwebsockets-build asciichat-openssl-musl)
+      add_dependencies(libwebsockets-build zlib)
+      if(TARGET openssl-musl)
+        add_dependencies(libwebsockets-build openssl-musl)
       endif()
       set(_lws_cached TRUE)
     endif()
@@ -264,10 +256,10 @@ function(asciichat_build_libwebsockets)
   # being built here. Keep those external headers after the selected sources.
   foreach(_target websockets websockets_shared)
     if(TARGET ${_target})
-      if(TARGET asciichat-openssl-musl AND NOT _lws_cached)
+      if(TARGET openssl-musl AND NOT _lws_cached)
         # The upstream build uses OpenSSL paths directly. Its compile steps
         # must wait for the external project to install the musl headers.
-        add_dependencies(${_target} asciichat-openssl-musl)
+        add_dependencies(${_target} openssl-musl)
       endif()
       foreach(_include IN LISTS OPENSSL_INCLUDE_DIR OPENSSL_INCLUDE_DIRS)
         if(NOT _lws_cached)
@@ -285,27 +277,25 @@ function(asciichat_build_libwebsockets)
       endforeach()
     endif()
   endforeach()
-  if(NOT TARGET asciichat-libwebsockets)
-    add_library(asciichat-libwebsockets INTERFACE)
+  if(NOT TARGET libwebsockets)
+    add_library(libwebsockets INTERFACE)
     if(BUILD_SHARED_LIBS)
-      target_link_libraries(asciichat-libwebsockets INTERFACE websockets_shared)
+      target_link_libraries(libwebsockets INTERFACE websockets_shared)
     else()
-      target_link_libraries(asciichat-libwebsockets INTERFACE websockets)
+      target_link_libraries(libwebsockets INTERFACE websockets)
     endif()
     target_include_directories(
-      asciichat-libwebsockets
+      libwebsockets
       INTERFACE
         "${libwebsockets_SOURCE_DIR}/include" "${libwebsockets_BINARY_DIR}")
   endif()
-  if(TARGET asciichat-project-options)
+  if(TARGET project-options)
     target_include_directories(
-      asciichat-project-options
+      project-options
       INTERFACE "${libwebsockets_BINARY_DIR}")
   endif()
 endfunction()
 asciichat_build_libwebsockets()
-if(TARGET asciichat-project-options)
-  target_compile_definitions(
-    asciichat-project-options
-    INTERFACE HAVE_LIBWEBSOCKETS=1)
+if(TARGET project-options)
+  target_compile_definitions(project-options INTERFACE HAVE_LIBWEBSOCKETS=1)
 endif()

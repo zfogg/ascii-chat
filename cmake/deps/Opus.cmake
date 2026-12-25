@@ -23,7 +23,7 @@
 #   - FETCHCONTENT_BASE_DIR: Shared source cache directory
 #
 # Output:
-#   - asciichat-opus: canonical INTERFACE target for consumers
+#   - opus: canonical INTERFACE target for consumers
 # =============================================================================
 
 include(${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake)
@@ -83,13 +83,11 @@ if(EMSCRIPTEN OR PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
     set(_opus_cached_source "${opus_SOURCE_DIR}" PARENT_SCOPE)
   endfunction()
   asciichat_build_opus()
-  if(NOT TARGET asciichat-opus)
-    add_library(asciichat-opus INTERFACE)
-    target_link_libraries(asciichat-opus INTERFACE Opus::opus)
+  if(NOT TARGET opus)
+    add_library(opus INTERFACE)
+    target_link_libraries(opus INTERFACE Opus::opus)
     set(_opus_source "${_opus_cached_source}")
-    target_include_directories(
-      asciichat-opus
-      INTERFACE "${_opus_source}/include")
+    target_include_directories(opus INTERFACE "${_opus_source}/include")
   endif()
   return()
 endif()
@@ -116,8 +114,7 @@ find_dependency_library(
   REQUIRED)
 
 # Match the header layout exported by Opus::opus and pkg-config.
-get_target_property(_opus_interface_includes asciichat-opus
-                    INTERFACE_INCLUDE_DIRECTORIES)
+get_target_property(_opus_interface_includes opus INTERFACE_INCLUDE_DIRECTORIES)
 if(NOT _opus_interface_includes
    OR _opus_interface_includes STREQUAL "_opus_interface_includes-NOTFOUND")
   set(_opus_interface_includes)
@@ -147,7 +144,5 @@ if(NOT _opus_header_include_dir)
     REQUIRED)
 endif()
 if(_opus_header_include_dir)
-  target_include_directories(
-    asciichat-opus
-    INTERFACE "${_opus_header_include_dir}")
+  target_include_directories(opus INTERFACE "${_opus_header_include_dir}")
 endif()

@@ -27,24 +27,22 @@ add_library(cyaml_static INTERFACE)
 target_include_directories(
   cyaml_static
   INTERFACE "${LIBFLAGS_CYAML_SOURCE_DIR}/src")
-add_library(asciichat-utf8proc INTERFACE)
+add_library(utf8proc INTERFACE)
 target_include_directories(
-  asciichat-utf8proc
+  utf8proc
   INTERFACE "${LIBPLATFORM_UTF8PROC_SOURCE_DIR}")
-add_library(asciichat-pcre2 INTERFACE)
-add_library(asciichat-yyjson INTERFACE)
+add_library(pcre2 INTERFACE)
+add_library(yyjson INTERFACE)
 if(ASCIICHAT_CACHED_LIBRARY_SHARED)
   target_link_libraries(libplatform INTERFACE "${LIBFLAGS_PLATFORM_LIBRARY}")
   target_link_libraries(cyaml_static INTERFACE "${LIBFLAGS_CYAML_LIBRARY}")
-  target_link_libraries(
-    asciichat-utf8proc
-    INTERFACE "${LIBFLAGS_UTF8PROC_LIBRARY}")
-  target_link_libraries(asciichat-pcre2 INTERFACE "${LIBFLAGS_PCRE2_LIBRARY}")
-  target_link_libraries(asciichat-yyjson INTERFACE "${LIBFLAGS_YYJSON_LIBRARY}")
+  target_link_libraries(utf8proc INTERFACE "${LIBFLAGS_UTF8PROC_LIBRARY}")
+  target_link_libraries(pcre2 INTERFACE "${LIBFLAGS_PCRE2_LIBRARY}")
+  target_link_libraries(yyjson INTERFACE "${LIBFLAGS_YYJSON_LIBRARY}")
 endif()
-set(LIBFLAGS_UTF8PROC_TARGET asciichat-utf8proc)
-set(LIBFLAGS_PCRE2_TARGET asciichat-pcre2)
-set(LIBFLAGS_YYJSON_TARGET asciichat-yyjson)
+set(LIBFLAGS_UTF8PROC_TARGET utf8proc)
+set(LIBFLAGS_PCRE2_TARGET pcre2)
+set(LIBFLAGS_YYJSON_TARGET yyjson)
 include("${LIBFLAGS_SOURCE_DIR}/deps/cmake-utils/CxxApi.cmake")
 include("${LIBFLAGS_SOURCE_DIR}/cmake/LibflagsTarget.cmake")
 add_subdirectory("${LIBFLAGS_SOURCE_DIR}/lib" upstream EXCLUDE_FROM_ALL)

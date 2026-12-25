@@ -1,4 +1,4 @@
-if(TARGET asciichat-expat)
+if(TARGET expat)
   return()
 endif()
 include(${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake)
@@ -70,10 +70,10 @@ function(asciichat_build_expat)
   set(_expat_install_binary "${expat_BINARY_DIR}")
   set(_asciichat_expat_source "${expat_SOURCE_DIR}" PARENT_SCOPE)
   set(_asciichat_expat_binary "${expat_BINARY_DIR}" PARENT_SCOPE)
-  if(NOT TARGET asciichat-expat-stage)
+  if(NOT TARGET expat-stage)
     if(BUILD_SHARED_LIBS)
       add_custom_target(
-        asciichat-expat-stage
+        expat-stage
         COMMAND
           "${CMAKE_COMMAND}" --install "${_expat_install_binary}" --prefix
           "${_prefix}"
@@ -81,7 +81,7 @@ function(asciichat_build_expat)
         VERBATIM)
     else()
       add_custom_target(
-        asciichat-expat-stage
+        expat-stage
         COMMAND
           "${CMAKE_COMMAND}"
           "-DINSTALL_BUILD=${_expat_install_binary}"
@@ -97,16 +97,16 @@ function(asciichat_build_expat)
   endif()
 endfunction()
 asciichat_build_expat()
-if(NOT TARGET asciichat-expat)
-  add_library(asciichat-expat INTERFACE)
-  if(TARGET expat)
-    target_link_libraries(asciichat-expat INTERFACE expat)
-  elseif(TARGET expat::expat)
-    target_link_libraries(asciichat-expat INTERFACE expat::expat)
-  else()
-    message(FATAL_ERROR "Expat target is required")
-  endif()
+if(TARGET expat)
   target_include_directories(
-    asciichat-expat
+    expat
     INTERFACE "${_asciichat_expat_source}/lib" "${_asciichat_expat_binary}")
+elseif(TARGET expat::expat)
+  add_library(expat INTERFACE)
+  target_link_libraries(expat INTERFACE expat::expat)
+  target_include_directories(
+    expat
+    INTERFACE "${_asciichat_expat_source}/lib" "${_asciichat_expat_binary}")
+else()
+  message(FATAL_ERROR "Expat target is required")
 endif()

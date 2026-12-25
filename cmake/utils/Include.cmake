@@ -21,7 +21,7 @@ function(configure_include_directories)
   # instrumented include directories later during ascii_panic_finalize().
   # Note: All installable dependencies are in deps/ascii-chat-deps/
   target_include_directories(
-    asciichat-project-includes
+    project-includes
     INTERFACE
       ${CMAKE_BINARY_DIR}/generated # Configuration-generated public headers
       ${CMAKE_SOURCE_DIR}/include # Public API headers
@@ -34,7 +34,7 @@ function(configure_include_directories)
   # Windows: Add compat directory for POSIX header stubs (unistd.h, etc.)
   if(WIN32)
     target_include_directories(
-      asciichat-project-includes
+      project-includes
       INTERFACE ${CMAKE_SOURCE_DIR}/include/compat)
   endif()
   # deps/ must use SYSTEM to ensure -isystem (not -iquote) for angle bracket
@@ -42,56 +42,50 @@ function(configure_include_directories)
   # Code uses: #include <ascii-chat-deps/uthash/src/uthash.h>
   # Also includes utf8proc: #include <ascii-chat-deps/utf8proc/utf8proc.h>
   target_include_directories(
-    asciichat-project-includes
+    project-includes
     SYSTEM
     INTERFACE ${CMAKE_SOURCE_DIR}/deps)
-  target_link_libraries(asciichat-project-includes INTERFACE asciichat-libflags)
+  target_link_libraries(project-includes INTERFACE libflags)
 
   # Add dependency include directories (matching pkg-config approach)
   if(WIN32)
     # Use triplet-specific include path (set earlier based on build type)
     if(DEFINED VCPKG_INCLUDE_PATH)
       target_include_directories(
-        asciichat-project-includes
+        project-includes
         INTERFACE ${VCPKG_INCLUDE_PATH})
     endif()
 
     # Add core dependencies with SYSTEM flag (avoid conflicts)
-    target_link_libraries(
-      asciichat-project-includes
-      INTERFACE asciichat-core-dependencies)
+    target_link_libraries(project-includes INTERFACE core-dependencies)
 
   else()
     # Don't add system include paths when using musl; the Clang target
     # toolchain supplies the selected musl include roots.
     if(NOT USE_MUSL)
       # Use pkg-config flags (matches Makefile CFLAGS approach)
-      target_link_libraries(
-        asciichat-project-includes
-        INTERFACE asciichat-core-dependencies)
+      target_link_libraries(project-includes INTERFACE core-dependencies)
     else()
       # pkg-config commonly reports the host libc as -I/usr/include.  A
       # musl target must not inherit that path: clang would then select
       # glibc headers before the target's musl headers.
       # When using musl, strip /usr/include from all include paths
-      get_target_property(_asciichat_core_includes asciichat-core-dependencies
+      get_target_property(_asciichat_core_includes core-dependencies
                           INTERFACE_INCLUDE_DIRECTORIES)
       list(
         FILTER _asciichat_core_includes EXCLUDE REGEX
         "^-I/usr/include([^ ]*)?$|^/usr/include$|^/usr/include/.*-linux-gnu(/|$)"
       )
-      get_target_property(CORE_COMPILE_OPTIONS asciichat-core-dependencies
+      get_target_property(CORE_COMPILE_OPTIONS core-dependencies
                           INTERFACE_COMPILE_OPTIONS)
       if(CORE_COMPILE_OPTIONS)
         list(FILTER CORE_COMPILE_OPTIONS EXCLUDE REGEX
              "^-I/usr/include$|^-I/usr/include/.*-linux-gnu(/|$)")
         set_property(
-          TARGET asciichat-core-dependencies
+          TARGET core-dependencies
           PROPERTY INTERFACE_COMPILE_OPTIONS "${CORE_COMPILE_OPTIONS}")
       endif()
-      target_link_libraries(
-        asciichat-project-includes
-        INTERFACE asciichat-core-dependencies)
+      target_link_libraries(project-includes INTERFACE core-dependencies)
 
       # Dependency include directories are carried by their imported
       # targets; do not copy legacy include variables into consumers.
@@ -116,16 +110,16 @@ function(configure_include_directories)
     # Keep the target libc ahead of any transitive pkg-config include
     # roots (some imported targets still expose /usr/include).
     target_include_directories(
-      asciichat-project-includes
+      project-includes
       BEFORE
       INTERFACE "${MUSL_INCLUDE_DIR}")
     target_include_directories(
-      asciichat-project-includes
+      project-includes
       SYSTEM
       INTERFACE ${KERNEL_HEADERS_DIR})
     if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
       target_include_directories(
-        asciichat-project-includes
+        project-includes
         SYSTEM
         INTERFACE "$<$<COMPILE_LANGUAGE:CXX>:${ALPINE_LIBCXX_INCLUDE_DIR}>")
     endif()
@@ -134,12 +128,11 @@ function(configure_include_directories)
   # Dependency roots (including mimalloc's vcpkg root) may also contain an
   # older FFmpeg. Its public structs must match the selected libraries, so
   # use a normal include path before those roots, not a trailing SYSTEM path.
-  if(TARGET asciichat-ffmpeg)
-    get_target_property(_ffmpeg_includes asciichat-ffmpeg
-                        INTERFACE_INCLUDE_DIRECTORIES)
+  if(TARGET ffmpeg)
+    get_target_property(_ffmpeg_includes ffmpeg INTERFACE_INCLUDE_DIRECTORIES)
     if(_ffmpeg_includes)
       target_include_directories(
-        asciichat-project-includes
+        project-includes
         BEFORE
         INTERFACE ${_ffmpeg_includes})
     endif()

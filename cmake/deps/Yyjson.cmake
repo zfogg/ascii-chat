@@ -42,22 +42,15 @@ macro(_yyjson_build_from_submodule source_dir label)
     "${_yyjson_cached_source}"
     YYJSON_SOURCE_DIR
     yyjson
-    asciichat-yyjson-cached
+    yyjson
     yyjson
     _yyjson_child_binary)
   unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
   unset(ASCIICHAT_YYJSON_DISABLE_UTILS)
-  target_include_directories(
-    asciichat-yyjson-cached
-    INTERFACE "${_yyjson_cached_source}/src")
+  target_include_directories(yyjson INTERFACE "${_yyjson_cached_source}/src")
   if(WIN32 AND BUILD_SHARED_LIBS)
-    target_compile_definitions(
-      asciichat-yyjson-cached
-      INTERFACE YYJSON_IMPORTS=1)
-    install(
-      FILES "$<TARGET_FILE:asciichat-yyjson-cached>"
-      DESTINATION bin
-      COMPONENT Runtime)
+    target_compile_definitions(yyjson INTERFACE YYJSON_IMPORTS=1)
+    install(FILES "$<TARGET_FILE:yyjson>" DESTINATION bin COMPONENT Runtime)
   elseif(BUILD_SHARED_LIBS)
     # Preserve the versioned library and its soname symlinks from upstream.
     install(
@@ -66,14 +59,6 @@ macro(_yyjson_build_from_submodule source_dir label)
       COMPONENT Runtime
       FILES_MATCHING
       PATTERN "*yyjson*")
-  endif()
-
-  if(NOT TARGET asciichat-yyjson)
-    add_library(asciichat-yyjson INTERFACE)
-    target_link_libraries(asciichat-yyjson INTERFACE asciichat-yyjson-cached)
-    target_include_directories(
-      asciichat-yyjson
-      INTERFACE "${_yyjson_cached_source}/src")
   endif()
 
   message(
@@ -142,12 +127,12 @@ function(configure_yyjson)
   endif()
 
   # System package found
-  if(NOT TARGET asciichat-yyjson)
-    add_library(asciichat-yyjson INTERFACE)
-    target_link_libraries(asciichat-yyjson INTERFACE yyjson::yyjson)
+  if(NOT TARGET yyjson)
+    add_library(yyjson INTERFACE)
+    target_link_libraries(yyjson INTERFACE yyjson::yyjson)
   endif()
 
   message(
     STATUS "Configured ${BoldGreen}yyjson${ColorReset} from system package")
-  message(STATUS "  Target: asciichat-yyjson")
+  message(STATUS "  Target: yyjson")
 endfunction()

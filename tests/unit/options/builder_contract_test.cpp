@@ -28,7 +28,7 @@ static bool parse_custom(const char *argument, void *destination,
   errno = 0;
   unsigned long value = strtoul(argument, &end, 10);
   if (errno || !*argument || *end) {
-    SAFE_STRDUP(*error, "Expected an unsigned integer");
+    *error = platform_strdup("Expected an unsigned integer");
     return false;
   }
   *(uintptr_t *)destination = value;
@@ -227,7 +227,7 @@ static int parse_pair(const char *argument, void *destination, char **remaining,
   if (strcmp(argument, "reject") == 0)
     return -1;
   if (count < 1 || strcmp(remaining[0], "value") != 0) {
-    SAFE_STRDUP(*error, "Expected pair NAME value");
+    *error = platform_strdup("Expected pair NAME value");
     return -1;
   }
   SAFE_STRNCPY(sample->label, argument, sizeof(sample->label));

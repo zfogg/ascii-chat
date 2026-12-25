@@ -31,27 +31,18 @@ if(USE_MUSL)
       "${libexecinfo_SOURCE_DIR}"
       LIBEXECINFO_SOURCE_DIR
       execinfo
-      asciichat-libexecinfo-cached
+      libexecinfo
       execinfo
       _libexecinfo_child_binary)
     target_include_directories(
-      asciichat-libexecinfo-cached
+      libexecinfo
       INTERFACE "${libexecinfo_SOURCE_DIR}")
-    target_link_libraries(
-      asciichat-libexecinfo-cached
-      INTERFACE ${CMAKE_DL_LIBS} m)
-    get_target_property(_libexecinfo_archive asciichat-libexecinfo-cached
-                        IMPORTED_LOCATION)
+    target_link_libraries(libexecinfo INTERFACE ${CMAKE_DL_LIBS} m)
+    get_target_property(_libexecinfo_archive libexecinfo IMPORTED_LOCATION)
     set(LIBEXECINFO_LIBRARIES "${_libexecinfo_archive}" PARENT_SCOPE)
     set(LIBEXECINFO_INCLUDE_DIRS "${libexecinfo_SOURCE_DIR}" PARENT_SCOPE)
   endfunction()
   asciichat_build_libexecinfo()
-  if(NOT TARGET asciichat-libexecinfo)
-    add_library(asciichat-libexecinfo INTERFACE)
-    target_link_libraries(
-      asciichat-libexecinfo
-      INTERFACE asciichat-libexecinfo-cached)
-  endif()
   return()
 endif()
 
@@ -62,7 +53,7 @@ if(UNIX AND NOT APPLE)
     STATUS
       "${BoldGreen}✓${ColorReset} libexecinfo: using glibc built-in (no separate library needed)"
   )
-  add_library(asciichat-libexecinfo INTERFACE)
+  add_library(libexecinfo INTERFACE)
 
 elseif(APPLE)
   # macOS: Has execinfo.h in libc
@@ -70,13 +61,13 @@ elseif(APPLE)
     STATUS
       "${BoldGreen}✓${ColorReset} libexecinfo: using macOS libc built-in (no separate library needed)"
   )
-  add_library(asciichat-libexecinfo INTERFACE)
+  add_library(libexecinfo INTERFACE)
 
 elseif(WIN32)
   # Windows: No execinfo.h equivalent
   message(
     STATUS "${BoldYellow}⚠${ColorReset} libexecinfo not needed on Windows")
-  add_library(asciichat-libexecinfo INTERFACE)
+  add_library(libexecinfo INTERFACE)
 
 else()
   message(FATAL_ERROR "Unsupported platform for libexecinfo")

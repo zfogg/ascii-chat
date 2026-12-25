@@ -1,5 +1,5 @@
 # Required zlib dependency. Discovery state stays function-local; consumers
-# use only asciichat-zlib and its compatibility aliases.
+# use only zlib and its compatibility aliases.
 
 include(${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake)
 
@@ -90,9 +90,9 @@ function(asciichat_configure_zlib)
     else()
       set(_provider zlibstatic)
     endif()
-    add_library(asciichat-zlib INTERFACE)
-    target_link_libraries(asciichat-zlib INTERFACE "${_provider}")
-    target_include_directories(asciichat-zlib INTERFACE "${_zlib_public}")
+    add_library(zlib INTERFACE)
+    target_link_libraries(zlib INTERFACE "${_provider}")
+    target_include_directories(zlib INTERFACE "${_zlib_public}")
     if(BUILD_SHARED_LIBS)
       if(WIN32)
         get_target_property(_provider_library zlib IMPORTED_IMPLIB)
@@ -103,7 +103,7 @@ function(asciichat_configure_zlib)
       get_target_property(_provider_library zlibstatic IMPORTED_LOCATION)
     endif()
     set_property(
-      TARGET asciichat-zlib
+      TARGET zlib
       PROPERTY ASCIICHAT_PROVIDER_LIBRARY "${_provider_library}")
   else()
     find_package(ZLIB QUIET PATHS "${VCPKG_LIB_PATH}/.." NO_DEFAULT_PATH)
@@ -142,31 +142,30 @@ function(asciichat_configure_zlib)
         NAMES zlib.h
         PATHS "${_vcpkg_root}/include"
         REQUIRED)
-      add_library(asciichat-zlib-provider UNKNOWN IMPORTED)
+      add_library(zlib-provider UNKNOWN IMPORTED)
       set_target_properties(
-        asciichat-zlib-provider
+        zlib-provider
         PROPERTIES
           IMPORTED_LOCATION "${_zlib_library}" INTERFACE_INCLUDE_DIRECTORIES
           "${_zlib_include}")
-      set(_provider asciichat-zlib-provider)
+      set(_provider zlib-provider)
     endif()
 
     if(NOT _provider)
       message(FATAL_ERROR "zlib is required but no target provider was found")
     endif()
 
-    add_library(asciichat-zlib INTERFACE)
-    target_link_libraries(asciichat-zlib INTERFACE "${_provider}")
+    add_library(zlib INTERFACE)
+    target_link_libraries(zlib INTERFACE "${_provider}")
   endif()
 
   if(NOT TARGET ZLIB::ZLIB)
-    add_library(ZLIB::ZLIB ALIAS asciichat-zlib)
+    add_library(ZLIB::ZLIB ALIAS zlib)
   endif()
   if(NOT TARGET ZLIB::zlib)
-    add_library(ZLIB::zlib ALIAS asciichat-zlib)
+    add_library(ZLIB::zlib ALIAS zlib)
   endif()
-  message(
-    STATUS "${BoldGreen}✓${ColorReset} zlib configured through asciichat-zlib")
+  message(STATUS "${BoldGreen}✓${ColorReset} zlib configured through zlib")
 endfunction()
 
 asciichat_configure_zlib()

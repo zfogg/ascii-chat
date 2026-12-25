@@ -84,9 +84,7 @@ if(BUILD_EXECUTABLES)
       "${CMAKE_CURRENT_SOURCE_DIR}/caption_model.c"
       "${CMAKE_CURRENT_SOURCE_DIR}/caption_export.c"
       "${PROJECT_SOURCE_DIR}/lib/audio/captions/whisper.c")
-  target_link_libraries(
-    ascii-chat
-    PRIVATE whisper asciichat-utf8proc asciichat-libuv)
+  target_link_libraries(ascii-chat PRIVATE whisper utf8proc libuv)
 
   # Prefer the distribution ABI for system shared libraries at build/run time.
   # Homebrew may appear in the global prefix path, but its libuv can require a
@@ -107,8 +105,11 @@ if(BUILD_EXECUTABLES)
       "^(Release|RelWithDebInfo)$"
       AND
       TARGET
-      asciichat-rnp-cached)
-      list(APPEND _dependency_rpaths "$<TARGET_FILE_DIR:asciichat-rnp-cached>")
+      rnp)
+      get_target_property(_rnp_imported rnp IMPORTED)
+      if(_rnp_imported)
+        list(APPEND _dependency_rpaths "$<TARGET_FILE_DIR:rnp>")
+      endif()
     endif()
     if(ASCIICHAT_NGTCP2_BUILD_DIR AND ASCIICHAT_NGHTTP3_BUILD_DIR)
       list(
@@ -153,9 +154,9 @@ if(BUILD_EXECUTABLES)
       PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/windows_service.c)
     target_link_libraries(ascii-chat PRIVATE shell32 advapi32)
   endif()
-  target_link_libraries(ascii-chat PRIVATE asciichat-core-dependencies)
+  target_link_libraries(ascii-chat PRIVATE core-dependencies)
   target_link_libraries(ascii-chat PRIVATE ${ASCIICHAT_LIBFLAGS_TARGET})
-  target_link_libraries(ascii-chat PRIVATE asciichat-rnnoise)
+  target_link_libraries(ascii-chat PRIVATE rnnoise)
 
   # Clang with compiler-rt does not always add the system unwinder when linking
   # static C++ dependencies such as WebRTC audio processing.
@@ -203,48 +204,44 @@ if(BUILD_EXECUTABLES)
     # musl, and Windows release configurations.
     add_dependencies(ascii-chat generate_version)
     target_link_libraries(ascii-chat PRIVATE ascii-chat-runtime-objects)
-    if(TARGET asciichat-bcrypt-cached)
-      target_link_libraries(ascii-chat PRIVATE asciichat-bcrypt-cached)
+    if(TARGET libsodium-bcrypt-pbkdf)
+      target_link_libraries(ascii-chat PRIVATE libsodium-bcrypt-pbkdf)
     endif()
-    target_link_libraries(
-      ascii-chat
-      PRIVATE asciichat-core-dependencies asciichat-bearssl)
+    target_link_libraries(ascii-chat PRIVATE core-dependencies bearssl)
 
     if(WIN32)
       # Windows static release: link all dependencies directly
       target_link_libraries(
         ascii-chat
-        PRIVATE
-          asciichat-libsodium asciichat-opus asciichat-sqlite3 asciichat-pcre2
-          asciichat-yyjson asciichat-portaudio)
+        PRIVATE libsodium opus sqlite3 pcre2 yyjson portaudio)
       # zstd
       target_link_libraries(ascii-chat PRIVATE zstd::libzstd)
       # WebRTC audio processing (safe to link directly in Release - no ASan
       # conflict)
-      target_link_libraries(ascii-chat PRIVATE asciichat-webrtc-aec3)
+      target_link_libraries(ascii-chat PRIVATE webrtc-aec3)
       # libdatachannel and its dependencies (static linking)
-      target_link_libraries(ascii-chat PRIVATE asciichat-libdatachannel)
+      target_link_libraries(ascii-chat PRIVATE libdatachannel)
       target_link_libraries(ascii-chat PRIVATE OpenSSL::SSL OpenSSL::Crypto)
       # libwebsockets
-      target_link_libraries(ascii-chat PRIVATE asciichat-libwebsockets)
+      target_link_libraries(ascii-chat PRIVATE libwebsockets)
       # FreeType and Fontconfig
-      target_link_libraries(ascii-chat PRIVATE asciichat-freetype)
-      if(TARGET asciichat-fontconfig)
-        target_link_libraries(ascii-chat PRIVATE asciichat-fontconfig)
+      target_link_libraries(ascii-chat PRIVATE freetype)
+      if(TARGET fontconfig)
+        target_link_libraries(ascii-chat PRIVATE fontconfig)
       endif()
       # vterm
-      target_link_libraries(ascii-chat PRIVATE asciichat-vterm)
+      target_link_libraries(ascii-chat PRIVATE vterm)
       # miniupnpc
-      if(TARGET asciichat-miniupnpc)
-        target_link_libraries(ascii-chat PRIVATE asciichat-miniupnpc)
+      if(TARGET miniupnpc)
+        target_link_libraries(ascii-chat PRIVATE miniupnpc)
         if(NATPMP_LIBRARY)
           target_include_directories(ascii-chat PRIVATE ${NATPMP_INCLUDE_DIR})
           target_link_libraries(ascii-chat PRIVATE ${NATPMP_LIBRARY})
         endif()
       endif()
       # mimalloc
-      if(TARGET asciichat-mimalloc)
-        target_link_libraries(ascii-chat PRIVATE asciichat-mimalloc)
+      if(TARGET mimalloc)
+        target_link_libraries(ascii-chat PRIVATE mimalloc)
       endif()
       # Windows system libraries
       target_link_libraries(
@@ -282,7 +279,7 @@ if(BUILD_EXECUTABLES)
       target_link_directories(
         ascii-chat
         PRIVATE ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
-      set(CORE_LIBS asciichat-core-dependencies)
+      set(CORE_LIBS core-dependencies)
       target_link_libraries(
         ascii-chat
         PRIVATE
@@ -300,9 +297,9 @@ if(BUILD_EXECUTABLES)
           iphlpapi
           ${CORE_LIBS})
       # Link BearSSL (required)
-      target_link_libraries(ascii-chat PRIVATE asciichat-bearssl)
+      target_link_libraries(ascii-chat PRIVATE bearssl)
       # Link FFmpeg libraries
-      target_link_libraries(ascii-chat PRIVATE asciichat-ffmpeg)
+      target_link_libraries(ascii-chat PRIVATE ffmpeg)
       # Note: On Windows, we do NOT link webrtc_audio_processing directly to the
       # executable.
       # The shared library (asciichat.dll) already links it, and direct C++
@@ -314,8 +311,8 @@ if(BUILD_EXECUTABLES)
 
       # Link mimalloc explicitly - the shared library links it PRIVATE so
       # symbols don't propagate
-      if(TARGET asciichat-mimalloc)
-        target_link_libraries(ascii-chat PRIVATE asciichat-mimalloc)
+      if(TARGET mimalloc)
+        target_link_libraries(ascii-chat PRIVATE mimalloc)
       endif()
 
       # Delay-load datachannel.dll to defer loading when it's not needed.
@@ -331,7 +328,7 @@ if(BUILD_EXECUTABLES)
     else()
       # Unix: Also need explicit dependencies when linking against shared
       # library
-      set(CORE_LIBS asciichat-core-dependencies)
+      set(CORE_LIBS core-dependencies)
       target_link_libraries(ascii-chat PRIVATE ${CORE_LIBS})
       if(APPLE)
         target_link_libraries(
@@ -339,19 +336,19 @@ if(BUILD_EXECUTABLES)
           PRIVATE "-framework SystemConfiguration")
       endif()
       # Link BearSSL (required)
-      target_link_libraries(ascii-chat PRIVATE asciichat-bearssl)
+      target_link_libraries(ascii-chat PRIVATE bearssl)
       # Link against FFmpeg libraries (set by FFmpeg.cmake for all build types)
-      if(TARGET asciichat-ffmpeg)
-        target_link_libraries(ascii-chat PRIVATE asciichat-ffmpeg)
+      if(TARGET ffmpeg)
+        target_link_libraries(ascii-chat PRIVATE ffmpeg)
       endif()
       # Link WebRTC audio processing for echo cancellation
-      if(TARGET asciichat-webrtc-aec3)
-        target_link_libraries(ascii-chat PRIVATE asciichat-webrtc-aec3)
+      if(TARGET webrtc-aec3)
+        target_link_libraries(ascii-chat PRIVATE webrtc-aec3)
       endif()
       # Link mimalloc explicitly - the shared library links it PRIVATE so
       # symbols don't propagate
-      if(TARGET asciichat-mimalloc)
-        target_link_libraries(ascii-chat PRIVATE asciichat-mimalloc)
+      if(TARGET mimalloc)
+        target_link_libraries(ascii-chat PRIVATE mimalloc)
       endif()
 
       # Suppress linker warnings about duplicate debug symbols in libdatachannel
@@ -539,8 +536,7 @@ if(BUILD_EXECUTABLES)
     # Add dependencies on all musl libraries (they'll build automatically)
     # Note: Do NOT add ascii-chat-shared as a dependency - we'll link OBJECT
     # libraries directly
-    add_dependencies(ascii-chat asciichat-alsa-musl asciichat-libsodium-musl
-                     asciichat-libexecinfo-build)
+    add_dependencies(ascii-chat alsa-musl libsodium-musl libexecinfo-build)
 
     # Link against musl-built static libraries from individual dependency
     # directories
@@ -563,15 +559,15 @@ if(BUILD_EXECUTABLES)
     target_link_libraries(
       ascii-chat
       PRIVATE
-        asciichat-portaudio
+        portaudio
         ${ALSA_PREFIX}/lib/libasound.a
         ${LIBSODIUM_PREFIX}/lib/libsodium.a
-        asciichat-libexecinfo
-        asciichat-pcre2
-        asciichat-zlib
-        asciichat-utf8proc
-        asciichat-mimalloc
-        asciichat-miniupnpc
+        libexecinfo
+        pcre2
+        zlib
+        utf8proc
+        mimalloc
+        miniupnpc
         -lm
         -lpthread)
 
@@ -579,21 +575,21 @@ if(BUILD_EXECUTABLES)
     target_link_libraries(ascii-chat PRIVATE ${VTERM_LDFLAGS})
 
     # Link FreeType for font rendering in render-file
-    target_link_libraries(ascii-chat PRIVATE asciichat-freetype)
+    target_link_libraries(ascii-chat PRIVATE freetype)
 
     # Link FFmpeg for media file streaming (musl-built static libraries -
     # required)
-    target_link_libraries(ascii-chat PRIVATE asciichat-ffmpeg)
+    target_link_libraries(ascii-chat PRIVATE ffmpeg)
 
     # Link libwebsockets for WebSocket transport (musl-built static library -
     # required)
-    target_link_libraries(ascii-chat PRIVATE asciichat-libwebsockets)
+    target_link_libraries(ascii-chat PRIVATE libwebsockets)
     # libdatachannel and its dependencies (must be linked explicitly for static
     # builds)
     # The libdatachannel INTERFACE target's dependencies don't propagate through
     # the combined static library, so we link them directly here
-    if(TARGET asciichat-libdatachannel)
-      target_link_libraries(ascii-chat PRIVATE asciichat-libdatachannel)
+    if(TARGET libdatachannel)
+      target_link_libraries(ascii-chat PRIVATE libdatachannel)
       # OpenSSL for libdatachannel TURN credentials (musl-built)
       if(OPENSSL_SSL_LIBRARY AND OPENSSL_CRYPTO_LIBRARY)
         target_link_libraries(
@@ -667,16 +663,16 @@ if(BUILD_EXECUTABLES)
   endif()
 
   if(USE_MIMALLOC)
-    message(STATUS "ascii-chat linking mimalloc through asciichat-mimalloc")
-    if(TARGET asciichat-mimalloc)
-      add_dependencies(ascii-chat asciichat-mimalloc)
+    message(STATUS "ascii-chat linking mimalloc through mimalloc")
+    if(TARGET mimalloc)
+      add_dependencies(ascii-chat mimalloc)
     endif()
 
     # Static mimalloc must appear after the object/static libraries that use
     # it. The dependency graph can otherwise place the archive first and lld
     # will discard it before seeing the mi_* references.
-    if(NOT MIMALLOC_IS_SHARED_LIB AND TARGET asciichat-mimalloc)
-      target_link_libraries(ascii-chat PRIVATE asciichat-mimalloc)
+    if(NOT MIMALLOC_IS_SHARED_LIB AND TARGET mimalloc)
+      target_link_libraries(ascii-chat PRIVATE mimalloc)
     endif()
   endif()
 
@@ -879,7 +875,7 @@ if(BUILD_WEB AND BUILD_EXECUTABLES)
   # Link libsodium - use static when available (musl builds, iOS, etc.)
   # The canonical libsodium target carries the selected archive.
   # For dynamic builds, it points to .so/.dylib
-  target_link_libraries(ascii-chat-strings PRIVATE asciichat-libsodium)
+  target_link_libraries(ascii-chat-strings PRIVATE libsodium)
   if(WIN32)
     target_link_libraries(
       ascii-chat-strings

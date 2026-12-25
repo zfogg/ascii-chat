@@ -28,7 +28,7 @@ function(asciichat_ffmpeg_opus_pkgconfig output)
     set(_opus_dependency Opus::opus)
   else()
     set(_opus_include "${_opus_header_include_dir}")
-    get_target_property(_opus_archive asciichat-opus INTERFACE_LINK_LIBRARIES)
+    get_target_property(_opus_archive opus INTERFACE_LINK_LIBRARIES)
     if(TARGET "${_opus_archive}")
       get_target_property(_opus_archive "${_opus_archive}"
                           INTERFACE_LINK_LIBRARIES)
@@ -58,7 +58,7 @@ function(asciichat_ffmpeg_opus_pkgconfig output)
       "${_opus_pc}/libopus.a"
     DEPENDS ${_opus_dependency}
     VERBATIM)
-  add_custom_target(asciichat-ffmpeg-opus DEPENDS "${_opus_pc}/libopus.a")
+  add_custom_target(ffmpeg-opus DEPENDS "${_opus_pc}/libopus.a")
   set(${output} "${_opus_pc}" PARENT_SCOPE)
 endfunction()
 
@@ -73,7 +73,7 @@ function(asciichat_configure_ffmpeg)
 
     include(ExternalProject)
 
-    if(NOT TARGET asciichat-x265-stage OR NOT TARGET x265::x265)
+    if(NOT TARGET x265-stage OR NOT TARGET x265::x265)
       message(FATAL_ERROR "iOS FFmpeg requires the cache-backed x265 provider")
     endif()
     string(TOLOWER "${CMAKE_OSX_SYSROOT}" _ffmpeg_sysroot)
@@ -144,7 +144,7 @@ function(asciichat_configure_ffmpeg)
         STATUS "  FFmpeg libraries not found in cache, will build from source")
 
       externalproject_add(
-        asciichat-ffmpeg-ios
+        ffmpeg-ios
         URL https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.xz
         URL_HASH SHA256=${FFMPEG_HASH}
         DOWNLOAD_EXTRACT_TIMESTAMP TRUE
@@ -191,7 +191,7 @@ function(asciichat_configure_ffmpeg)
           --enable-swresample
         BUILD_COMMAND ${_ffmpeg_env} make
         INSTALL_COMMAND ${_ffmpeg_env} make install
-        DEPENDS asciichat-x265-stage
+        DEPENDS x265-stage
         BUILD_BYPRODUCTS
           ${FFMPEG_PREFIX}/lib/libavformat.a ${FFMPEG_PREFIX}/lib/libavcodec.a
           ${FFMPEG_PREFIX}/lib/libavutil.a ${FFMPEG_PREFIX}/lib/libswscale.a
@@ -206,7 +206,7 @@ function(asciichat_configure_ffmpeg)
         STATUS
           "  ${BoldBlue}FFmpeg${ColorReset} libraries found in cache: ${BoldMagenta}${FFMPEG_PREFIX}/lib/libavformat.a${ColorReset}"
       )
-      add_custom_target(asciichat-ffmpeg-ios)
+      add_custom_target(ffmpeg-ios)
     endif()
 
     set(FFMPEG_FOUND TRUE)
@@ -227,13 +227,13 @@ function(asciichat_configure_ffmpeg)
         "-liconv"
         "-lc++"
         x265::x265)
-    add_library(asciichat-ffmpeg INTERFACE IMPORTED GLOBAL)
+    add_library(ffmpeg INTERFACE IMPORTED GLOBAL)
     set_target_properties(
-      asciichat-ffmpeg
+      ffmpeg
       PROPERTIES
         INTERFACE_INCLUDE_DIRECTORIES "${FFMPEG_INCLUDE_DIRS}"
         INTERFACE_LINK_LIBRARIES "${FFMPEG_LIBRARIES}")
-    add_dependencies(asciichat-ffmpeg asciichat-ffmpeg-ios)
+    add_dependencies(ffmpeg ffmpeg-ios)
 
     message(
       STATUS "${BoldGreen}✓${ColorReset} FFmpeg configured (iOS cross-compile):"
@@ -294,11 +294,10 @@ function(asciichat_configure_ffmpeg)
     set(_ffmpeg_pkgconfig_dirs "${_ffmpeg_opus_pkgconfig}"
         "${_ffmpeg_gnutls_pkgconfig}" "${X264_PREFIX}/lib/pkgconfig")
     set(_ffmpeg_codec_flags --enable-encoder=libx264 --enable-libx264)
-    set(_ffmpeg_codec_link_targets x264::x264 asciichat-opus)
-    set(_ffmpeg_dependencies asciichat-ffmpeg-gnutls-ready asciichat-ffmpeg-opus
-    )
-    if(TARGET asciichat-x264-musl)
-      list(APPEND _ffmpeg_dependencies asciichat-x264-musl)
+    set(_ffmpeg_codec_link_targets x264::x264 opus)
+    set(_ffmpeg_dependencies ffmpeg-gnutls-ready ffmpeg-opus)
+    if(TARGET x264-musl)
+      list(APPEND _ffmpeg_dependencies x264-musl)
     endif()
     if(TARGET x265::x265)
       string(APPEND _ffmpeg_ldflags " -L${X265_PREFIX}/lib")
@@ -306,7 +305,7 @@ function(asciichat_configure_ffmpeg)
       list(APPEND _ffmpeg_pkgconfig_dirs "${X265_PREFIX}/lib/pkgconfig")
       list(APPEND _ffmpeg_codec_flags --enable-encoder=libx265 --enable-libx265)
       list(APPEND _ffmpeg_codec_link_targets x265::x265)
-      list(APPEND _ffmpeg_dependencies asciichat-x265-stage)
+      list(APPEND _ffmpeg_dependencies x265-stage)
     endif()
     if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64|ARM64")
       string(APPEND _ffmpeg_ldflags " -mno-outline-atomics -nodefaultlibs")
@@ -329,10 +328,10 @@ function(asciichat_configure_ffmpeg)
         "${CMAKE_COMMAND}" -E env "PKG_CONFIG_PATH="
         "PKG_CONFIG_LIBDIR=${_ffmpeg_pkgconfig}" --)
     if(_ffmpeg_musl_cached)
-      add_custom_target(asciichat-ffmpeg-musl)
+      add_custom_target(ffmpeg-musl)
     else()
       externalproject_add(
-        asciichat-ffmpeg-musl
+        ffmpeg-musl
         URL "https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.xz"
         URL_HASH "SHA256=${FFMPEG_HASH}"
         DOWNLOAD_EXTRACT_TIMESTAMP TRUE
@@ -377,9 +376,9 @@ function(asciichat_configure_ffmpeg)
         LOG_INSTALL TRUE
         LOG_OUTPUT_ON_FAILURE TRUE)
     endif()
-    add_library(asciichat-ffmpeg INTERFACE IMPORTED GLOBAL)
+    add_library(ffmpeg INTERFACE IMPORTED GLOBAL)
     set_target_properties(
-      asciichat-ffmpeg
+      ffmpeg
       PROPERTIES
         INTERFACE_INCLUDE_DIRECTORIES "${FFMPEG_INCLUDE_DIRS}"
         # FFmpeg's static archives have mutual dependencies.  A rescan group
@@ -387,8 +386,8 @@ function(asciichat_configure_ffmpeg)
         INTERFACE_LINK_LIBRARIES
         "-Wl,--start-group;${_ffmpeg_archives};${_ffmpeg_codec_link_targets};${_ffmpeg_gnutls_archives};-Wl,--end-group"
     )
-    add_dependencies(asciichat-ffmpeg asciichat-ffmpeg-musl)
-    set(FFMPEG_LIBRARIES asciichat-ffmpeg)
+    add_dependencies(ffmpeg ffmpeg-musl)
+    set(FFMPEG_LIBRARIES ffmpeg)
     set(FFMPEG_FOUND TRUE)
     return()
   endif()
@@ -430,8 +429,8 @@ function(asciichat_configure_ffmpeg)
         _ffmpeg_windows_libs
         "${_ffmpeg_x264_library}"
         "${_ffmpeg_x265_library}"
-        asciichat-opus
-        asciichat-zlib
+        opus
+        zlib
         bcrypt
         mfplat
         mfuuid
@@ -439,10 +438,10 @@ function(asciichat_configure_ffmpeg)
         user32
         ws2_32)
     endif()
-    if(NOT TARGET asciichat-ffmpeg)
-      add_library(asciichat-ffmpeg INTERFACE IMPORTED GLOBAL)
+    if(NOT TARGET ffmpeg)
+      add_library(ffmpeg INTERFACE IMPORTED GLOBAL)
       set_target_properties(
-        asciichat-ffmpeg
+        ffmpeg
         PROPERTIES
           INTERFACE_INCLUDE_DIRECTORIES "${FFMPEG_INCLUDE_DIR}"
           # vcpkg's static FFmpeg enables the Windows Schannel backend.
@@ -450,7 +449,7 @@ function(asciichat_configure_ffmpeg)
           INTERFACE_LINK_LIBRARIES "${_ffmpeg_windows_libs};secur32;strmiids")
     endif()
     set(FFMPEG_INCLUDE_DIRS "${FFMPEG_INCLUDE_DIR}")
-    set(FFMPEG_LIBRARIES asciichat-ffmpeg)
+    set(FFMPEG_LIBRARIES ffmpeg)
     set(FFMPEG_FOUND TRUE)
     return()
   endif()
@@ -635,11 +634,11 @@ function(asciichat_configure_ffmpeg)
         )
         list(
           APPEND FFMPEG_CODEC_FLAGS --enable-libopus --enable-encoder=libopus)
-        set(_ffmpeg_opus_dependency asciichat-ffmpeg-opus)
+        set(_ffmpeg_opus_dependency ffmpeg-opus)
       endif()
 
       externalproject_add(
-        asciichat-ffmpeg-release
+        ffmpeg-release
         SOURCE_DIR "${FFMPEG_SOURCE_DIR}"
         CONFIGURE_COMMAND
           ${_ffmpeg_opus_env}
@@ -705,7 +704,7 @@ function(asciichat_configure_ffmpeg)
     # FFmpeg needs the same encoder libraries as the application.
     if(ASCIICHAT_MACOS_STATIC_SDK)
       set(_asciichat_ffmpeg_sdk_archives ${FFMPEG_LIBRARIES})
-      list(APPEND FFMPEG_LIBRARIES asciichat-x264 asciichat-x265)
+      list(APPEND FFMPEG_LIBRARIES x264 x265)
     else()
       find_package(PkgConfig QUIET)
       if(PKG_CONFIG_FOUND)
@@ -715,7 +714,7 @@ function(asciichat_configure_ffmpeg)
       endif()
     endif()
     if(NOT EMSCRIPTEN)
-      list(APPEND FFMPEG_LIBRARIES asciichat-opus)
+      list(APPEND FFMPEG_LIBRARIES opus)
     endif()
 
     # Add macOS frameworks only on macOS
@@ -852,26 +851,24 @@ function(asciichat_configure_ffmpeg)
     message(STATUS "  - FFMPEG_LINK_LIBRARIES: ${FFMPEG_LINK_LIBRARIES}")
   endif()
 
-  if(FFMPEG_FOUND AND NOT TARGET asciichat-ffmpeg)
-    add_library(asciichat-ffmpeg INTERFACE)
-    target_link_libraries(asciichat-ffmpeg INTERFACE ${FFMPEG_LIBRARIES})
+  if(FFMPEG_FOUND AND NOT TARGET ffmpeg)
+    add_library(ffmpeg INTERFACE)
+    target_link_libraries(ffmpeg INTERFACE ${FFMPEG_LIBRARIES})
     if(_asciichat_ffmpeg_sdk_archives)
       set_property(
-        TARGET asciichat-ffmpeg
+        TARGET ffmpeg
         PROPERTY
           INTERFACE_ASCIICHAT_SDK_ARCHIVES "${_asciichat_ffmpeg_sdk_archives}")
     endif()
     if(FFMPEG_INCLUDE_DIRS)
-      target_include_directories(
-        asciichat-ffmpeg
-        INTERFACE ${FFMPEG_INCLUDE_DIRS})
+      target_include_directories(ffmpeg INTERFACE ${FFMPEG_INCLUDE_DIRS})
     endif()
     if(FFMPEG_LIBRARY_DIRS)
-      target_link_directories(asciichat-ffmpeg INTERFACE ${FFMPEG_LIBRARY_DIRS})
+      target_link_directories(ffmpeg INTERFACE ${FFMPEG_LIBRARY_DIRS})
     endif()
   endif()
-  if(TARGET asciichat-ffmpeg-release AND TARGET asciichat-ffmpeg)
-    add_dependencies(asciichat-ffmpeg asciichat-ffmpeg-release)
+  if(TARGET ffmpeg-release AND TARGET ffmpeg)
+    add_dependencies(ffmpeg ffmpeg-release)
   endif()
 endfunction()
 

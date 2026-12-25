@@ -10,7 +10,7 @@
 #   - Linux/macOS (non-musl): Uses pkg-config for system packages
 #   - Windows: Uses vcpkg
 #
-# Output: the `asciichat-zstd` interface target.
+# Output: the `zstd` interface target.
 # =============================================================================
 
 include(${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake)
@@ -82,11 +82,11 @@ if(EMSCRIPTEN OR PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
       target_link_libraries(${_target} INTERFACE Threads::Threads)
     endif()
     add_library(zstd::libzstd ALIAS ${_target})
-    if(NOT TARGET asciichat-zstd)
-      add_library(asciichat-zstd INTERFACE)
-      target_link_libraries(asciichat-zstd INTERFACE "${_target}")
+    if(NOT TARGET zstd)
+      add_library(zstd INTERFACE)
+      target_link_libraries(zstd INTERFACE "${_target}")
       target_include_directories(
-        asciichat-zstd
+        zstd
         INTERFACE "$<BUILD_INTERFACE:${zstd_SOURCE_DIR}/lib>")
     endif()
   endfunction()
@@ -130,19 +130,19 @@ if(WIN32)
     NAMES zstd
     PATHS "${VCPKG_LIB_PATH}"
     REQUIRED)
-  add_library(asciichat-zstd-system UNKNOWN IMPORTED GLOBAL)
+  add_library(zstd-system UNKNOWN IMPORTED GLOBAL)
   set_target_properties(
-    asciichat-zstd-system
+    zstd-system
     PROPERTIES
       IMPORTED_LOCATION "${_asciichat_zstd_library}"
       INTERFACE_INCLUDE_DIRECTORIES "${_asciichat_zstd_include}")
-  add_library(asciichat-zstd INTERFACE)
-  target_link_libraries(asciichat-zstd INTERFACE asciichat-zstd-system)
+  add_library(zstd INTERFACE)
+  target_link_libraries(zstd INTERFACE zstd-system)
   if(NOT TARGET zstd::libzstd)
-    add_library(zstd::libzstd ALIAS asciichat-zstd)
+    add_library(zstd::libzstd ALIAS zstd)
   endif()
   if(NOT TARGET zstd::zstd)
-    add_library(zstd::zstd ALIAS asciichat-zstd)
+    add_library(zstd::zstd ALIAS zstd)
   endif()
   message(
     STATUS "${BoldGreen}✓${ColorReset} zstd (vcpkg): ${_asciichat_zstd_library}"
@@ -179,9 +179,9 @@ if(NOT zstd_FOUND)
   endif()
 endif()
 
-if(NOT TARGET asciichat-zstd)
-  add_library(asciichat-zstd INTERFACE)
-  target_link_libraries(asciichat-zstd INTERFACE zstd::libzstd)
+if(NOT TARGET zstd)
+  add_library(zstd INTERFACE)
+  target_link_libraries(zstd INTERFACE zstd::libzstd)
 endif()
 
 message(STATUS "${BoldGreen}✓${ColorReset} zstd found")

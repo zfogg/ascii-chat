@@ -50,20 +50,20 @@ add_executable(source-dependencies main.cpp)
 target_link_libraries(
   source-dependencies
   PRIVATE
-    asciichat-zlib
-    asciichat-zstd
-    asciichat-pcre2
-    asciichat-opus
-    asciichat-portaudio
-    asciichat-freetype
-    asciichat-abseil
-    asciichat-miniupnpc
-    asciichat-expat
-    asciichat-vterm
-    asciichat-libwebsockets
-    asciichat-libdatachannel
-    asciichat-webrtc-aec3
-    asciichat-mimalloc
-    asciichat-utf8proc)
+    zlib
+    zstd
+    pcre2
+    opus
+    portaudio
+    freetype
+    abseil
+    miniupnpc
+    expat
+    vterm
+    libwebsockets
+    libdatachannel
+    webrtc-aec3
+    mimalloc
+    utf8proc)
 enable_testing()
 add_test(NAME source-dependencies COMMAND source-dependencies)

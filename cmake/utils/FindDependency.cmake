@@ -238,7 +238,7 @@ function(find_dependency_library)
   # provider came from vcpkg, pkg-config, Homebrew, or an imported archive.
   if(_dep_found)
     string(TOLOWER "${_DEP_NAME}" _dep_target_name)
-    set(_dep_target "asciichat-${_dep_target_name}")
+    set(_dep_target "${_dep_target_name}")
     if(NOT TARGET "${_dep_target}")
       add_library("${_dep_target}" INTERFACE)
       if(_dep_libraries)

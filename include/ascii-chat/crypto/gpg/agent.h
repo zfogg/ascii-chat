@@ -172,6 +172,18 @@ asciichat_error_t gpg_agent_sign(intptr_t sock, const char *keygrip,
                                  uint8_t *signature_out,
                                  size_t *signature_len_out);
 
+/**
+ * @brief Check whether gpg-agent holds the private key for a keygrip
+ *
+ * Connects to gpg-agent and sends `HAVEKEY <keygrip>`.
+ *
+ * @param keygrip 40-character hexadecimal GPG keygrip
+ * @return true if gpg-agent reports OK for the keygrip, false otherwise
+ *
+ * @ingroup crypto
+ */
+bool gpg_agent_has_key(const char *keygrip);
+
 /** @} */
 
 /** @} */ /* crypto */

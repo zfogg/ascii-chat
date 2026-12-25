@@ -92,12 +92,21 @@ TEST_CASE_METHOD(
   platform_unsetenv("XDG_DATA_HOME");
   config = get_config_dir();
   data = get_data_dir();
+  REQUIRE((config) != nullptr);
+  REQUIRE((data) != nullptr);
+#if defined(__APPLE__)
+  REQUIRE(std::strstr(config, "/Library/Application Support/ascii-chat/") !=
+          nullptr);
+  REQUIRE(std::strstr(data, "/Library/Application Support/ascii-chat/") !=
+          nullptr);
+#elif !defined(_WIN32)
   safe_snprintf(expected, sizeof(expected), "%s/.config/ascii-chat/",
                 directory);
   REQUIRE(std::strcmp((config), (expected)) == 0);
   safe_snprintf(expected, sizeof(expected), "%s/.local/share/ascii-chat/",
                 directory);
   REQUIRE(std::strcmp((data), (expected)) == 0);
+#endif
   std::free(config);
   std::free(data);
   char *expanded = expand_path("~/keys/server.pub");
@@ -105,8 +114,10 @@ TEST_CASE_METHOD(
   REQUIRE(std::strcmp((expanded), (expected)) == 0);
   SAFE_FREE(expanded);
   platform_unsetenv("HOME");
+#if !defined(__APPLE__) && !defined(_WIN32)
   REQUIRE((get_config_dir()) == nullptr);
   REQUIRE((get_data_dir()) == nullptr);
+#endif
   REQUIRE((expand_path("~/key")) == nullptr);
   expanded = expand_path("relative-key.pub");
   REQUIRE(std::strcmp((expanded), ("relative-key.pub")) == 0);

@@ -30,7 +30,7 @@ foreach(
   endif()
 endforeach()
 if(_ffmpeg_gnutls_cached)
-  add_custom_target(asciichat-ffmpeg-gnutls-ready)
+  add_custom_target(ffmpeg-gnutls-ready)
   return()
 endif()
 
@@ -48,7 +48,7 @@ function(_asciichat_ffmpeg_tls_project name url sha256)
   endif()
   list(TRANSFORM _tls_ARCHIVES PREPEND "${_ffmpeg_gnutls_prefix}/lib/")
   externalproject_add(
-    asciichat-ffmpeg-${name}
+    ffmpeg-${name}
     PREFIX
       "${DEPENDENCY_CACHE_BUILD_DIR}/${name}/${_ffmpeg_gnutls_identity}/build"
     SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/${name}"
@@ -98,7 +98,7 @@ _asciichat_ffmpeg_tls_project(
   libnettle.a
   libhogweed.a
   DEPENDS
-  asciichat-ffmpeg-gmp
+  ffmpeg-gmp
   OPTIONS
   --disable-documentation
   BUILD_TARGETS
@@ -121,8 +121,8 @@ _asciichat_ffmpeg_tls_project(
   ARCHIVES
   libgnutls.a
   DEPENDS
-  asciichat-ffmpeg-nettle
-  asciichat-ffmpeg-libtasn1
+  ffmpeg-nettle
+  ffmpeg-libtasn1
   OPTIONS
   --disable-doc
   --disable-tools
@@ -139,7 +139,7 @@ _asciichat_ffmpeg_tls_project(
   --with-included-unistring
   --with-default-trust-store-file=/etc/ssl/certs/ca-certificates.crt)
 add_custom_target(
-  asciichat-ffmpeg-gnutls-ready
+  ffmpeg-gnutls-ready
   COMMAND "${CMAKE_COMMAND}" -E touch "${_ffmpeg_gnutls_ready}"
-  DEPENDS asciichat-ffmpeg-gnutls
+  DEPENDS ffmpeg-gnutls
   VERBATIM)

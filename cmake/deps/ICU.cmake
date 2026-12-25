@@ -1,6 +1,6 @@
 # ICU common/data supply UTS #46 IDNA. Never use host libraries in cross builds.
 include_guard(GLOBAL)
-add_library(asciichat-icu INTERFACE)
+add_library(icu INTERFACE)
 if(EMSCRIPTEN)
   # The Emscripten port omits data. Stage just its version-matched IDNA
   # resource.
@@ -53,12 +53,12 @@ if(EMSCRIPTEN)
     "${_icu_data_source}"
     ICU_DATA_SOURCE_DIR
     icu-data
-    asciichat-icu-data
+    icu-data
     icu-idna-data
     _icu_data_child_binary)
-  target_link_libraries(asciichat-icu INTERFACE asciichat-icu-data)
-  target_compile_options(asciichat-icu INTERFACE -sUSE_ICU=1)
-  target_link_options(asciichat-icu INTERFACE -sUSE_ICU=1)
+  target_link_libraries(icu INTERFACE icu-data)
+  target_compile_options(icu INTERFACE -sUSE_ICU=1)
+  target_link_options(icu INTERFACE -sUSE_ICU=1)
 elseif(USE_MUSL OR PLATFORM_IOS)
   include(ExternalProject)
   include(${CMAKE_CURRENT_LIST_DIR}/../toolchains/MuslFlags.cmake)
@@ -78,7 +78,7 @@ elseif(USE_MUSL OR PLATFORM_IOS)
       --disable-icuio
       --with-data-packaging=static)
   externalproject_add(
-    asciichat-icu-host
+    icu-host
     URL
       https://github.com/unicode-org/icu/releases/download/release-78.3/icu4c-78.3-sources.tgz
     URL_HASH
@@ -159,7 +159,7 @@ elseif(USE_MUSL OR PLATFORM_IOS)
   endif()
   file(MAKE_DIRECTORY "${_icu_prefix}/include")
   externalproject_add(
-    asciichat-icu-cross
+    icu-cross
     SOURCE_DIR "${_icu_source}"
     DOWNLOAD_COMMAND ""
     BINARY_DIR "${_icu_cache}/build"
@@ -184,16 +184,16 @@ elseif(USE_MUSL OR PLATFORM_IOS)
     INSTALL_COMMAND ${_icu_make} install
     INSTALL_BYPRODUCTS
       "${_icu_prefix}/lib/libicuuc.a" "${_icu_prefix}/lib/libicudata.a"
-    DEPENDS asciichat-icu-host
+    DEPENDS icu-host
     LOG_CONFIGURE TRUE
     LOG_BUILD TRUE
     LOG_INSTALL TRUE
     LOG_OUTPUT_ON_FAILURE TRUE)
-  add_dependencies(asciichat-icu asciichat-icu-cross)
-  target_include_directories(asciichat-icu INTERFACE "${_icu_prefix}/include")
-  target_compile_definitions(asciichat-icu INTERFACE U_STATIC_IMPLEMENTATION)
+  add_dependencies(icu icu-cross)
+  target_include_directories(icu INTERFACE "${_icu_prefix}/include")
+  target_compile_definitions(icu INTERFACE U_STATIC_IMPLEMENTATION)
   target_link_libraries(
-    asciichat-icu
+    icu
     INTERFACE "${_icu_prefix}/lib/libicuuc.a" "${_icu_prefix}/lib/libicudata.a")
 elseif(UNIX AND NOT APPLE)
   # pkg-config supplies the distro's multiarch library directories even when
@@ -201,7 +201,7 @@ elseif(UNIX AND NOT APPLE)
   find_package(PkgConfig REQUIRED)
   pkg_check_modules(ASCIICHAT_ICU REQUIRED IMPORTED_TARGET icu-uc>=60)
   set(ICU_VERSION "${ASCIICHAT_ICU_VERSION}")
-  target_link_libraries(asciichat-icu INTERFACE PkgConfig::ASCIICHAT_ICU)
+  target_link_libraries(icu INTERFACE PkgConfig::ASCIICHAT_ICU)
 elseif(WIN32)
   # The staged vcpkg ICU config can leave imported locations pointing at a
   # different installation. Publish stable imported targets from this
@@ -234,10 +234,8 @@ elseif(WIN32)
         "${_asciichat_icu_include}")
   endif()
   set(ICU_VERSION "78.1")
-  target_include_directories(
-    asciichat-icu
-    INTERFACE "${_asciichat_icu_include}")
-  target_link_libraries(asciichat-icu INTERFACE ICU::uc ICU::data)
+  target_include_directories(icu INTERFACE "${_asciichat_icu_include}")
+  target_link_libraries(icu INTERFACE ICU::uc ICU::data)
 else()
   if(APPLE AND HOMEBREW_PREFIX)
     list(PREPEND CMAKE_PREFIX_PATH "${HOMEBREW_PREFIX}/opt/icu4c")
@@ -249,7 +247,7 @@ else()
   find_package(ICU 60 REQUIRED COMPONENTS uc data)
   if(DEFINED _icu_saved_suffixes)
     set(CMAKE_FIND_LIBRARY_SUFFIXES "${_icu_saved_suffixes}")
-    target_compile_definitions(asciichat-icu INTERFACE U_STATIC_IMPLEMENTATION)
+    target_compile_definitions(icu INTERFACE U_STATIC_IMPLEMENTATION)
   endif()
   # Match CompilerDetection.cmake: Windows ASan uses the release DLL CRT.
   # ICU's C API does not exchange C++ objects or CRT-owned allocations here.
@@ -279,5 +277,5 @@ else()
         "${_icu_installed}/bin/icuuc${_icu_major}.dll"
         "${_icu_installed}/bin/icudt${_icu_major}.dll")
   endif()
-  target_link_libraries(asciichat-icu INTERFACE ICU::uc ICU::data)
+  target_link_libraries(icu INTERFACE ICU::uc ICU::data)
 endif()

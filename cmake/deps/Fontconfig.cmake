@@ -117,22 +117,19 @@ if(PLATFORM_IOS OR USE_MUSL)
     "${fontconfig_SOURCE_DIR}"
     FONTCONFIG_SOURCE_DIR
     fontconfig-cache
-    asciichat-fontconfig-static
+    fontconfig-static
     fontconfig
     _fontconfig_child_binary)
-  add_dependencies(asciichat-fontconfig-build asciichat-expat-stage
-                   asciichat-freetype-stage)
+  add_dependencies(fontconfig-build expat-stage freetype-stage)
   set_target_properties(
-    asciichat-fontconfig-static
+    fontconfig-static
     PROPERTIES
       INTERFACE_INCLUDE_DIRECTORIES "${_asciichat_fontconfig_include_dirs}"
-      INTERFACE_LINK_LIBRARIES "asciichat-expat;asciichat-freetype")
-  add_library(asciichat-fontconfig INTERFACE)
-  target_link_libraries(
-    asciichat-fontconfig
-    INTERFACE asciichat-fontconfig-static)
-  set(_asciichat_fontconfig_pkg_LDFLAGS asciichat-fontconfig-static)
-  set(_asciichat_fontconfig_link_libraries asciichat-fontconfig-static)
+      INTERFACE_LINK_LIBRARIES "expat;freetype")
+  add_library(fontconfig INTERFACE)
+  target_link_libraries(fontconfig INTERFACE fontconfig-static)
+  set(_asciichat_fontconfig_pkg_LDFLAGS fontconfig-static)
+  set(_asciichat_fontconfig_link_libraries fontconfig-static)
   return()
 endif()
 
@@ -164,7 +161,7 @@ elseif(APPLE)
     foreach(_dependency fontconfig expat freetype intl png16)
       if(_dependency STREQUAL "freetype")
         # Share the renderer's selected FreeType, including pinned HVF builds.
-        list(APPEND _fontconfig_static_paths asciichat-freetype)
+        list(APPEND _fontconfig_static_paths freetype)
         continue()
       endif()
       set(_brew_package "${_dependency}")
@@ -219,14 +216,14 @@ endif()
 
 # Keep the dependency target contract identical for system and source-built
 # fontconfig. CoreTargets consumes this stable target name on Unix platforms.
-if((UNIX OR APPLE) AND NOT TARGET asciichat-fontconfig)
-  add_library(asciichat-fontconfig INTERFACE)
+if((UNIX OR APPLE) AND NOT TARGET fontconfig)
+  add_library(fontconfig INTERFACE)
   target_link_libraries(
-    asciichat-fontconfig
+    fontconfig
     INTERFACE ${_asciichat_fontconfig_link_libraries})
   if(_asciichat_fontconfig_include_dirs)
     target_include_directories(
-      asciichat-fontconfig
+      fontconfig
       INTERFACE ${_asciichat_fontconfig_include_dirs})
   endif()
 endif()

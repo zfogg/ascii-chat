@@ -59,7 +59,7 @@ function(configure_libsodium_bcrypt_pbkdf)
   endif()
   if(NOT EMSCRIPTEN AND NOT PLATFORM_IOS)
     include("${CMAKE_SOURCE_DIR}/cmake/utils/CachedChildLibrary.cmake")
-    get_target_property(BCRYPT_SODIUM_INCLUDE_DIRS asciichat-libsodium
+    get_target_property(BCRYPT_SODIUM_INCLUDE_DIRS libsodium
                         INTERFACE_INCLUDE_DIRECTORIES)
     if(NOT BCRYPT_SODIUM_INCLUDE_DIRS
        OR BCRYPT_SODIUM_INCLUDE_DIRS MATCHES "-NOTFOUND$")
@@ -108,12 +108,11 @@ function(configure_libsodium_bcrypt_pbkdf)
       "${DEP_DIR}"
       BCRYPT_SOURCE_DIR
       libsodium-bcrypt-pbkdf
-      asciichat-bcrypt-cached
+      libsodium-bcrypt-pbkdf
       libsodium-bcrypt-pbkdf
       _bcrypt_binary)
     if(LIBSODIUM_BUILD_TARGET AND TARGET "${LIBSODIUM_BUILD_TARGET}")
-      add_dependencies(asciichat-libsodium-bcrypt-pbkdf-build
-                       "${LIBSODIUM_BUILD_TARGET}")
+      add_dependencies(libsodium-bcrypt-pbkdf-build "${LIBSODIUM_BUILD_TARGET}")
     endif()
   endif()
 endfunction()
@@ -153,7 +152,7 @@ if(PLATFORM_IOS)
     set(DEP_DIR "${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}")
 
     externalproject_add(
-      asciichat-libsodium-bcrypt-pbkdf-ios
+      libsodium-bcrypt-pbkdf-ios
       SOURCE_DIR "${DEP_DIR}"
       CONFIGURE_COMMAND ""
       BUILD_COMMAND
@@ -188,22 +187,19 @@ if(PLATFORM_IOS)
   endif()
 
   # Create imported target for iOS
-  if(NOT TARGET asciichat-libsodium-bcrypt-pbkdf)
-    add_library(asciichat-libsodium-bcrypt-pbkdf STATIC IMPORTED GLOBAL)
+  if(NOT TARGET libsodium-bcrypt-pbkdf)
+    add_library(libsodium-bcrypt-pbkdf STATIC IMPORTED GLOBAL)
     set_target_properties(
-      asciichat-libsodium-bcrypt-pbkdf
+      libsodium-bcrypt-pbkdf
       PROPERTIES
         IMPORTED_LOCATION "${LIBSODIUM_BCRYPT_PBKDF_LIBRARY}"
         INTERFACE_INCLUDE_DIRECTORIES "${LIBSODIUM_BCRYPT_PBKDF_INCLUDE_DIR}")
   endif()
   if(NOT TARGET asciichat::libsodium-bcrypt-pbkdf)
-    add_library(
-      asciichat::libsodium-bcrypt-pbkdf
-      ALIAS asciichat-libsodium-bcrypt-pbkdf)
+    add_library(asciichat::libsodium-bcrypt-pbkdf ALIAS libsodium-bcrypt-pbkdf)
   endif()
-  if(TARGET asciichat-libsodium-bcrypt-pbkdf-ios)
-    add_dependencies(asciichat-libsodium-bcrypt-pbkdf
-                     asciichat-libsodium-bcrypt-pbkdf-ios)
+  if(TARGET libsodium-bcrypt-pbkdf-ios)
+    add_dependencies(libsodium-bcrypt-pbkdf libsodium-bcrypt-pbkdf-ios)
   endif()
 
   message(

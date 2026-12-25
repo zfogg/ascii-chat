@@ -27,13 +27,6 @@ function(configure_tomlc17)
     "${PATCHES_DIR}/tomlc17-0-fix-align8-overflow.patch"
     "${PATCHES_DIR}/tomlc17-1-fix-windows-deprecation.patch")
   set(TOMLC17_SOURCE_DIR "${DEP_DIR}" PARENT_SCOPE)
-  if(NOT TARGET asciichat-tomlc17)
-    add_library(asciichat-tomlc17 INTERFACE)
-    target_include_directories(asciichat-tomlc17 INTERFACE "${DEP_DIR}/src")
-  endif()
-  if(NOT TARGET asciichat::tomlc17)
-    add_library(asciichat::tomlc17 ALIAS asciichat-tomlc17)
-  endif()
   # Apply patch #0: align8 overflow fix (all platforms)
   apply_patch(
     TARGET_DIR
@@ -88,9 +81,15 @@ function(configure_tomlc17)
       "${DEP_DIR}"
       TOMLC17_SOURCE_DIR
       tomlc17
-      asciichat-tomlc17-cached
+      tomlc17
       tomlc17
       _tomlc17_binary)
-    target_link_libraries(asciichat-tomlc17 INTERFACE asciichat-tomlc17-cached)
+    target_include_directories(tomlc17 INTERFACE "${DEP_DIR}/src")
+  elseif(NOT TARGET tomlc17)
+    add_library(tomlc17 INTERFACE)
+    target_include_directories(tomlc17 INTERFACE "${DEP_DIR}/src")
+  endif()
+  if(NOT TARGET asciichat::tomlc17)
+    add_library(asciichat::tomlc17 ALIAS tomlc17)
   endif()
 endfunction()

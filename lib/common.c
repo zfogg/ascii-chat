@@ -31,14 +31,18 @@
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/error_popup.h>
 #include <ascii-chat/tui/input.h>
+#include <ascii-chat/tui/notice.h>
 #include <ascii-chat/tui/terminal_screen.h> // For terminal_screen_cleanup
-#include <ascii-chat/util/time.h>           // For timer_system_destroy()
-#include <ascii-chat/video/ascii/common.h>  // For simd_caches_destroy_all()
+#include <ascii-chat/util/env.h>
+#include <ascii-chat/util/time.h>          // For timer_system_destroy()
+#include <ascii-chat/video/ascii/common.h> // For simd_caches_destroy_all()
 #include <ascii-chat/video/ascii/palette.h>
 #include <libplatform/atomic.h>
+#include <libplatform/filesystem.h>
 #include <libplatform/keyboard.h> // For keyboard_destroy()
 #include <libplatform/memory.h>
 #include <libplatform/process.h>
+#include <libplatform/question.h>
 #include <libplatform/socket.h>
 #include <libplatform/symbols.h> // For symbols cache init
 #include <libplatform/system.h>
@@ -198,6 +202,20 @@ static asciichat_error_t shared_init(const char *log_file, bool is_client,
 #endif
 
     // 3. PLATFORM - Initialize platform-specific functionality (Winsock, etc)
+    static const platform_application_config_t app_config = {
+        .name = "ascii-chat",
+        .config_directory = "ascii-chat",
+        .data_directory = "ascii-chat",
+    };
+    platform_set_application_config(&app_config);
+    static const platform_question_callbacks_t question_callbacks = {
+        .pop_response = env_pop_prompt_response,
+        .input = (int (*)(const char *, char *, size_t,
+                          prompt_opts_t))ui_input_prompt,
+        .notice_kind = ui_notice_prompt_kind,
+    };
+    platform_question_set_callbacks(&question_callbacks);
+
     if (platform_init() != ASCIICHAT_OK) {
       FATAL(ERROR_PLATFORM_INIT, "Failed to initialize platform");
     }

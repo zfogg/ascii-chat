@@ -25,8 +25,10 @@
 #include <ascii-chat/util/parsing.h>
 #include <ascii-chat/video/ascii/palette.h>
 #include <ascii-chat/video/ascii/render/render.h>
+#include <defer.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
+#include <utf8proc.h>
 
 asciichat_error_t validate_glyph_palette(const options_t *opts) {
   if (!opts)
@@ -337,6 +339,15 @@ int validate_opt_ip_address(const char *value_str, char *parsed_address,
       SAFE_SNPRINTF(error_msg, error_msg_size, "Address value is required");
     }
     return -1;
+  }
+
+  // Normalize Unicode compatibility forms (e.g., fullwidth
+  // "ｌｏｃａｌｈｏｓｔ")
+  utf8proc_uint8_t *normalized =
+      utf8proc_NFKC((const utf8proc_uint8_t *)value_str);
+  defer(free(normalized));
+  if (normalized) {
+    value_str = (const char *)normalized;
   }
 
   // Parse IPv6 address (remove brackets if present)

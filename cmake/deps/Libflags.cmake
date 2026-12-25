@@ -7,7 +7,10 @@ set(LIBFLAGS_DEPS_CACHE_ROOT "${DEPENDENCY_CACHE_ROOT}"
     CACHE PATH "Shared dependency cache supplied by ascii-chat" FORCE)
 set(_asciichat_libflags_platform_source
     "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libplatform")
-if(TARGET asciichat-libplatform-cached AND TARGET libplatform::libplatform)
+if(TARGET libplatform)
+  get_target_property(_libplatform_imported libplatform IMPORTED)
+endif()
+if(_libplatform_imported AND TARGET libplatform::libplatform)
   get_target_property(_asciichat_platform_includes libplatform::libplatform
                       INTERFACE_INCLUDE_DIRECTORIES)
   if(_asciichat_platform_includes)
@@ -22,7 +25,7 @@ set(LIBFLAGS_LIBPLATFORM_SOURCE_DIR "${_asciichat_libflags_platform_source}"
 # Do not pass the host libc include root into a musl target.  libflags adds
 # these paths as private compile includes, so an explicit /usr/include would
 # otherwise reintroduce glibc headers after -nostdinc.
-get_target_property(_asciichat_libflags_pcre2_include_dirs asciichat-pcre2
+get_target_property(_asciichat_libflags_pcre2_include_dirs pcre2
                     INTERFACE_INCLUDE_DIRECTORIES)
 if(_asciichat_libflags_pcre2_include_dirs STREQUAL
    "_asciichat_libflags_pcre2_include_dirs-NOTFOUND")
@@ -45,14 +48,15 @@ if(USE_MUSL)
   set(LIBFLAGS_PCRE2_LIBRARIES "${_libflags_pcre2_target}"
       CACHE STRING "PCRE2 target shared with ascii-chat" FORCE)
 endif()
-set(LIBFLAGS_PCRE2_LIBRARIES asciichat-pcre2
+set(LIBFLAGS_PCRE2_LIBRARIES pcre2
     CACHE STRING "PCRE2 target shared with ascii-chat" FORCE)
-get_target_property(_asciichat_libflags_yyjson_include_dirs asciichat-yyjson
+get_target_property(_asciichat_libflags_yyjson_include_dirs yyjson
                     INTERFACE_INCLUDE_DIRECTORIES)
-if(NOT _asciichat_libflags_yyjson_include_dirs
-   AND NOT TARGET asciichat-yyjson-cached)
-  get_target_property(
-    _yyjson_provider asciichat-yyjson INTERFACE_LINK_LIBRARIES)
+if(TARGET yyjson)
+  get_target_property(_yyjson_imported yyjson IMPORTED)
+endif()
+if(NOT _asciichat_libflags_yyjson_include_dirs AND NOT _yyjson_imported)
+  get_target_property(_yyjson_provider yyjson INTERFACE_LINK_LIBRARIES)
   if(TARGET "${_yyjson_provider}")
     get_target_property(_asciichat_libflags_yyjson_include_dirs
                         "${_yyjson_provider}" INTERFACE_INCLUDE_DIRECTORIES)
@@ -69,7 +73,7 @@ if(NOT _asciichat_libflags_yyjson_include_dirs)
 endif()
 set(LIBFLAGS_YYJSON_INCLUDE_DIRS "${_asciichat_libflags_yyjson_include_dirs}"
     CACHE STRING "yyjson headers shared with ascii-chat" FORCE)
-set(LIBFLAGS_YYJSON_LIBRARIES asciichat-yyjson
+set(LIBFLAGS_YYJSON_LIBRARIES yyjson
     CACHE STRING "yyjson target shared with ascii-chat" FORCE)
 set(LIBFLAGS_TOMLC17_SOURCE_DIR "${TOMLC17_SOURCE_DIR}"
     CACHE PATH "tomlc17 source shared with ascii-chat" FORCE)
@@ -124,48 +128,40 @@ if(
   NOT
   EMSCRIPTEN
   AND
-  TARGET
-  asciichat-libplatform-cached
+  _libplatform_imported
   AND
   TARGET
-  asciichat-utf8proc
+  utf8proc
   AND
   TARGET
-  asciichat-yyjson
+  yyjson
   AND
   TARGET
   cyaml_static)
-  get_target_property(_libflags_platform_type asciichat-libplatform-cached TYPE)
+  get_target_property(_libflags_platform_type libplatform TYPE)
   if(_libflags_platform_type STREQUAL "STATIC_LIBRARY")
     set(LIBFLAGS_PLATFORM_STATIC ON)
   else()
     set(LIBFLAGS_PLATFORM_STATIC OFF)
   endif()
   if(WIN32 AND _libflags_platform_type STREQUAL "SHARED_LIBRARY")
-    get_target_property(LIBFLAGS_PLATFORM_LIBRARY asciichat-libplatform-cached
-                        IMPORTED_IMPLIB)
+    get_target_property(LIBFLAGS_PLATFORM_LIBRARY libplatform IMPORTED_IMPLIB)
   else()
-    get_target_property(LIBFLAGS_PLATFORM_LIBRARY asciichat-libplatform-cached
-                        IMPORTED_LOCATION)
+    get_target_property(LIBFLAGS_PLATFORM_LIBRARY libplatform IMPORTED_LOCATION)
   endif()
-  get_target_property(LIBFLAGS_UTF8PROC_LIBRARY asciichat-utf8proc
-                      IMPORTED_LOCATION)
-  if(TARGET asciichat-yyjson-cached)
-    get_target_property(_libflags_yyjson_type asciichat-yyjson-cached TYPE)
+  get_target_property(LIBFLAGS_UTF8PROC_LIBRARY utf8proc IMPORTED_LOCATION)
+  if(_yyjson_imported)
+    get_target_property(_libflags_yyjson_type yyjson TYPE)
     if(WIN32 AND _libflags_yyjson_type STREQUAL "SHARED_LIBRARY")
-      get_target_property(LIBFLAGS_YYJSON_LIBRARY asciichat-yyjson-cached
-                          IMPORTED_IMPLIB)
+      get_target_property(LIBFLAGS_YYJSON_LIBRARY yyjson IMPORTED_IMPLIB)
     else()
-      get_target_property(LIBFLAGS_YYJSON_LIBRARY asciichat-yyjson-cached
-                          IMPORTED_LOCATION)
+      get_target_property(LIBFLAGS_YYJSON_LIBRARY yyjson IMPORTED_LOCATION)
     endif()
   else()
-    get_target_property(LIBFLAGS_YYJSON_LIBRARY asciichat-yyjson
-                        INTERFACE_LINK_LIBRARIES)
+    get_target_property(LIBFLAGS_YYJSON_LIBRARY yyjson INTERFACE_LINK_LIBRARIES)
   endif()
   get_target_property(LIBFLAGS_CYAML_LIBRARY cyaml_static IMPORTED_LOCATION)
-  get_target_property(LIBFLAGS_PCRE2_LIBRARY asciichat-pcre2
-                      INTERFACE_LINK_LIBRARIES)
+  get_target_property(LIBFLAGS_PCRE2_LIBRARY pcre2 INTERFACE_LINK_LIBRARIES)
   foreach(_provider IN ITEMS LIBFLAGS_PCRE2_LIBRARY LIBFLAGS_YYJSON_LIBRARY)
     if(TARGET "${${_provider}}")
       get_target_property(
@@ -213,7 +209,7 @@ if(
       endif()
     endif()
   endforeach()
-  get_target_property(LIBPLATFORM_UTF8PROC_SOURCE_DIR asciichat-utf8proc
+  get_target_property(LIBPLATFORM_UTF8PROC_SOURCE_DIR utf8proc
                       INTERFACE_INCLUDE_DIRECTORIES)
   set(_asciichat_use_cached_libflags TRUE)
   foreach(
@@ -230,8 +226,11 @@ if(
       set(_asciichat_use_cached_libflags FALSE)
     endif()
   endforeach()
-  if(NOT BUILD_SHARED_LIBS AND NOT TARGET asciichat-tomlc17-cached)
-    set(_asciichat_use_cached_libflags FALSE)
+  if(NOT BUILD_SHARED_LIBS)
+    get_target_property(_tomlc17_type tomlc17 TYPE)
+    if(NOT _tomlc17_type STREQUAL "STATIC_LIBRARY")
+      set(_asciichat_use_cached_libflags FALSE)
+    endif()
   endif()
 endif()
 if(_asciichat_use_cached_libflags)
@@ -243,68 +242,56 @@ if(_asciichat_use_cached_libflags)
     "${_ascii_chat_libflags_source}"
     LIBFLAGS_SOURCE_DIR
     libflags
-    asciichat-libflags-cached
+    libflags
     flags
     _libflags_binary)
   unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
-  add_dependencies(asciichat-libflags-build asciichat-libplatform-build
-                   asciichat-utf8proc-build asciichat-cyaml-build)
-  if(TARGET asciichat-yyjson-build)
-    add_dependencies(asciichat-libflags-build asciichat-yyjson-build)
+  add_dependencies(libflags-build libplatform-build utf8proc-build cyaml-build)
+  if(TARGET yyjson-build)
+    add_dependencies(libflags-build yyjson-build)
   endif()
-  if(TARGET asciichat-pcre2-build)
-    add_dependencies(asciichat-libflags-build asciichat-pcre2-build)
+  if(TARGET pcre2-build)
+    add_dependencies(libflags-build pcre2-build)
   endif()
   if(NOT BUILD_SHARED_LIBS)
-    add_dependencies(asciichat-libflags-build asciichat-tomlc17-build)
-    target_compile_definitions(asciichat-libflags-cached INTERFACE FLAGS_STATIC)
-    target_link_libraries(
-      asciichat-libflags-cached
-      INTERFACE asciichat-tomlc17 cyaml_static)
+    add_dependencies(libflags-build tomlc17-build)
+    target_compile_definitions(libflags INTERFACE FLAGS_STATIC)
+    target_link_libraries(libflags INTERFACE tomlc17 cyaml_static)
   endif()
   target_include_directories(
-    asciichat-libflags-cached
+    libflags
     INTERFACE
       "${_ascii_chat_libflags_source}/include"
       "${_asciichat_libflags_platform_source}/include"
       "${TOMLC17_SOURCE_DIR}/src")
   target_compile_definitions(
-    asciichat-libflags-cached
+    libflags
     INTERFACE LIBFLAGS_HAS_PCRE2=1 PCRE2_STATIC=1 LIBFLAGS_HAS_YYJSON=1)
   target_link_libraries(
-    asciichat-libflags-cached
-    INTERFACE
-      libplatform::libplatform asciichat-utf8proc asciichat-pcre2
-      asciichat-yyjson)
+    libflags
+    INTERFACE libplatform::libplatform utf8proc pcre2 yyjson)
   if(WIN32)
-    target_link_libraries(asciichat-libflags-cached INTERFACE ws2_32)
+    target_link_libraries(libflags INTERFACE ws2_32)
   elseif(UNIX)
-    target_link_libraries(asciichat-libflags-cached INTERFACE m)
+    target_link_libraries(libflags INTERFACE m)
   endif()
-  set(ASCIICHAT_LIBFLAGS_TARGET asciichat-libflags-cached
+  set(ASCIICHAT_LIBFLAGS_TARGET libflags
       CACHE INTERNAL "libflags target selected by ascii-chat" FORCE)
   if(WIN32 AND BUILD_SHARED_LIBS)
+    install(FILES "$<TARGET_FILE:libflags>" DESTINATION bin COMPONENT Runtime)
     install(
-      FILES "$<TARGET_FILE:asciichat-libflags-cached>"
-      DESTINATION bin
-      COMPONENT Runtime)
-    install(
-      FILES "$<TARGET_LINKER_FILE:asciichat-libflags-cached>"
+      FILES "$<TARGET_LINKER_FILE:libflags>"
       DESTINATION lib
       COMPONENT Development)
   elseif(BUILD_SHARED_LIBS)
-    install(
-      FILES "$<TARGET_FILE:asciichat-libflags-cached>"
-      DESTINATION lib
-      COMPONENT Runtime)
+    install(FILES "$<TARGET_FILE:libflags>" DESTINATION lib COMPONENT Runtime)
   else()
     install(
-      FILES "$<TARGET_FILE:asciichat-libflags-cached>"
+      FILES "$<TARGET_FILE:libflags>"
       DESTINATION lib
       COMPONENT Development)
     install(
-      FILES "$<TARGET_FILE:asciichat-tomlc17-cached>"
-      "$<TARGET_FILE:cyaml_static>"
+      FILES "$<TARGET_FILE:tomlc17>" "$<TARGET_FILE:cyaml_static>"
       DESTINATION lib
       COMPONENT Development)
   endif()

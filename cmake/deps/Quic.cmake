@@ -111,7 +111,7 @@ function(asciichat_configure_quic)
   if(WIN32)
     # The isolated ngtcp2 project links its OpenSSL-backed DLL directly;
     # unlike the parent target it does not inherit the Windows system
-    # libraries from asciichat-quic's interface link requirements.  Keep
+    # libraries from quic's interface link requirements.  Keep
     # the linker syntax native to the selected compiler: GNU linkers
     # consume MinGW import libraries as -l names, while MSVC linkers need
     # /DEFAULTLIB directives.
@@ -403,7 +403,7 @@ if(NOT ASCIICHAT_OPENSSL_QUIC_TLS_LINKS)
 endif()
 ]=])
     externalproject_add(
-      asciichat-quic-tls-check
+      quic-tls-check
       SOURCE_DIR "${_quic_probe_source}"
       BINARY_DIR "${_quic_probe_build}"
       DOWNLOAD_COMMAND ""
@@ -417,7 +417,7 @@ endif()
         "-DOPENSSL_INCLUDE_DIR:PATH=${OPENSSL_INCLUDE_DIR}"
         "-DOPENSSL_SSL_LIBRARY:FILEPATH=${OPENSSL_SSL_LIBRARY}"
         "-DOPENSSL_CRYPTO_LIBRARY:FILEPATH=${OPENSSL_CRYPTO_LIBRARY}")
-    add_dependencies(asciichat-quic-tls-check asciichat-openssl-musl)
+    add_dependencies(quic-tls-check openssl-musl)
   else()
     # Cached OpenSSL is already installed, so retain the immediate probe.
     asciichat_check_quic_tls()
@@ -431,7 +431,7 @@ endif()
          "-DCMAKE_BUILD_RPATH:STRING=${ASCIICHAT_OPENSSL_RUNTIME_DIR}")
   endif()
   externalproject_add(
-    asciichat-ngtcp2-build
+    ngtcp2-build
     SOURCE_DIR "${_ngtcp2_source}"
     BINARY_DIR "${_ngtcp2_build}"
     DOWNLOAD_COMMAND ""
@@ -461,13 +461,13 @@ endif()
       ${_quic_build_tail}
     BUILD_BYPRODUCTS ${_ngtcp2_byproducts}
     EXCLUDE_FROM_ALL TRUE)
-  asciichat_check_quic_configure_stamp(asciichat-ngtcp2-build)
-  if(TARGET asciichat-quic-tls-check)
-    add_dependencies(asciichat-ngtcp2-build asciichat-quic-tls-check)
+  asciichat_check_quic_configure_stamp(ngtcp2-build)
+  if(TARGET quic-tls-check)
+    add_dependencies(ngtcp2-build quic-tls-check)
   endif()
 
   externalproject_add(
-    asciichat-nghttp3-build
+    nghttp3-build
     SOURCE_DIR "${_nghttp3_source}"
     BINARY_DIR "${_nghttp3_build}"
     DOWNLOAD_COMMAND ""
@@ -484,56 +484,54 @@ endif()
       ${_quic_build_tail}
     BUILD_BYPRODUCTS ${_nghttp3_byproducts}
     EXCLUDE_FROM_ALL TRUE)
-  asciichat_check_quic_configure_stamp(asciichat-nghttp3-build)
+  asciichat_check_quic_configure_stamp(nghttp3-build)
 
-  add_library(asciichat-ngtcp2 ${_quic_shared_type} IMPORTED GLOBAL)
+  add_library(ngtcp2 ${_quic_shared_type} IMPORTED GLOBAL)
   set_target_properties(
-    asciichat-ngtcp2
+    ngtcp2
     PROPERTIES IMPORTED_LOCATION "${_ngtcp2_library}")
   if(WIN32 AND _quic_shared)
     set_target_properties(
-      asciichat-ngtcp2
+      ngtcp2
       PROPERTIES IMPORTED_IMPLIB "${_ngtcp2_import_library}")
   endif()
-  add_library(asciichat-ngtcp2-crypto ${_quic_shared_type} IMPORTED GLOBAL)
+  add_library(ngtcp2-crypto ${_quic_shared_type} IMPORTED GLOBAL)
   set_target_properties(
-    asciichat-ngtcp2-crypto
+    ngtcp2-crypto
     PROPERTIES IMPORTED_LOCATION "${_ngtcp2_crypto_library}")
   if(WIN32 AND _quic_shared)
     set_target_properties(
-      asciichat-ngtcp2-crypto
+      ngtcp2-crypto
       PROPERTIES IMPORTED_IMPLIB "${_ngtcp2_crypto_import_library}")
   endif()
-  add_library(asciichat-nghttp3 ${_quic_shared_type} IMPORTED GLOBAL)
+  add_library(nghttp3 ${_quic_shared_type} IMPORTED GLOBAL)
   set_target_properties(
-    asciichat-nghttp3
+    nghttp3
     PROPERTIES IMPORTED_LOCATION "${_nghttp3_library}")
   if(WIN32 AND _quic_shared)
     set_target_properties(
-      asciichat-nghttp3
+      nghttp3
       PROPERTIES IMPORTED_IMPLIB "${_nghttp3_import_library}")
   endif()
 
-  add_library(asciichat-quic INTERFACE)
-  add_dependencies(
-    asciichat-quic asciichat-ngtcp2-build asciichat-nghttp3-build)
+  add_library(quic INTERFACE)
+  add_dependencies(quic ngtcp2-build nghttp3-build)
   target_include_directories(
-    asciichat-quic
+    quic
     INTERFACE
       "${_ngtcp2_source}/lib/includes" "${_ngtcp2_build}/lib/includes"
       "${_ngtcp2_source}/crypto/includes" "${_nghttp3_source}/lib/includes"
       "${_nghttp3_build}/lib/includes")
   if(NOT _quic_shared)
     target_compile_definitions(
-      asciichat-quic
+      quic
       INTERFACE NGTCP2_STATICLIB NGHTTP3_STATICLIB)
   endif()
   target_link_libraries(
-    asciichat-quic
-    INTERFACE
-      asciichat-ngtcp2-crypto asciichat-ngtcp2 asciichat-nghttp3 OpenSSL::SSL)
+    quic
+    INTERFACE ngtcp2-crypto ngtcp2 nghttp3 OpenSSL::SSL)
   if(WIN32)
-    target_link_libraries(asciichat-quic INTERFACE ws2_32 bcrypt crypt32)
+    target_link_libraries(quic INTERFACE ws2_32 bcrypt crypt32)
   endif()
 
 endfunction()
