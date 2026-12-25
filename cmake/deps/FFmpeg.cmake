@@ -80,7 +80,7 @@ function(asciichat_configure_ffmpeg)
           "cd <SOURCE_DIR> && ./configure \
                 --prefix=${FFMPEG_PREFIX} \
                 --enable-cross-compile \
-                --arch=arm64 \
+                --arch=${IOS_ARCH} \
                 --cc=clang \
                 --sysroot=${IOS_SDK_PATH} \
                 --enable-static \
@@ -100,8 +100,7 @@ function(asciichat_configure_ffmpeg)
                 --enable-protocol=file,http,https,rtsp,rtmp,hls \
                 --enable-demuxer=mov,matroska,avi,gif,image2,mp3,wav,flac,ogg,hls \
                 --enable-decoder=h264,hevc,vp8,vp9,av1,mpeg4,png,gif,mjpeg,mp3,aac,flac,vorbis,opus,pcm_s16le \
-                --enable-encoder=hevc_videotoolbox,libx265 \
-                --enable-libx265 \
+                --enable-encoder=hevc_videotoolbox \
                 --enable-parser=h264,hevc,vp8,vp9,av1,mpeg4video,aac,mpegaudio \
                 --enable-swscale \
                 --enable-swresample"

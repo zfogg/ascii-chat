@@ -64,9 +64,15 @@ if(PLATFORM_IOS)
   set(OPENSSL_PREFIX
       "${IOS_DEPS_CACHE_DIR}/openssl-${OPENSSL_VERSION}-${_OPENSSL_IOS_VARIANT}"
   )
-  set(OPENSSL_BUILD_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/openssl-ios-${OPENSSL_VERSION}-${_OPENSSL_IOS_VARIANT}-build"
-  )
+  if(IOS_ARCH STREQUAL "arm64")
+    set(OPENSSL_BUILD_DIR
+        "${ASCIICHAT_DEPS_CACHE_DIR}/openssl-ios-${OPENSSL_VERSION}-${_OPENSSL_IOS_VARIANT}-build"
+    )
+  else()
+    set(OPENSSL_BUILD_DIR
+        "${ASCIICHAT_DEPS_CACHE_DIR}/openssl-ios-${OPENSSL_VERSION}-${_OPENSSL_IOS_VARIANT}-${IOS_ARCH}-build"
+    )
+  endif()
   set(OPENSSL_SOURCE_DIR "${OPENSSL_BUILD_DIR}/src/openssl")
   set(OPENSSL_LIBDIR "lib")
 
@@ -128,16 +134,21 @@ if(PLATFORM_IOS)
 
     # Configure OpenSSL for iOS using clang directly (more reliable than
     # ios64-cross)
-    message(STATUS "  Configuring OpenSSL for iOS (arm64)...")
+    if(IOS_ARCH STREQUAL "x86_64")
+      set(_OPENSSL_IOS_TARGET "darwin64-x86_64-cc")
+    else()
+      set(_OPENSSL_IOS_TARGET "darwin64-arm64-cc")
+    endif()
+    message(STATUS "  Configuring OpenSSL for iOS (${IOS_ARCH}, ${_OPENSSL_IOS_TARGET})...")
 
     execute_process(
       COMMAND
         bash -c
         "
                 export CC='${CMAKE_C_COMPILER}'
-                export CFLAGS='-arch arm64 -isysroot ${IOS_SDK_PATH} ${_OPENSSL_IOS_MIN_VERSION_FLAG} -fPIC'
-                export LDFLAGS='-arch arm64 -isysroot ${IOS_SDK_PATH} -fPIC'
-                '${OPENSSL_SOURCE_DIR}/Configure' darwin64-arm64-cc --prefix=${OPENSSL_PREFIX} --libdir=lib no-shared no-tests < /dev/null
+                export CFLAGS='-arch ${IOS_ARCH} -isysroot ${IOS_SDK_PATH} ${_OPENSSL_IOS_MIN_VERSION_FLAG} -fPIC'
+                export LDFLAGS='-arch ${IOS_ARCH} -isysroot ${IOS_SDK_PATH} -fPIC'
+                '${OPENSSL_SOURCE_DIR}/Configure' ${_OPENSSL_IOS_TARGET} --prefix=${OPENSSL_PREFIX} --libdir=lib no-shared no-tests < /dev/null
             "
       WORKING_DIRECTORY "${OPENSSL_SOURCE_DIR}"
       TIMEOUT 60

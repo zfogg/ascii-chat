@@ -72,7 +72,7 @@ if(PLATFORM_IOS)
         -E
         env
         "CC=clang"
-        "CFLAGS=-fPIC -isysroot ${IOS_SDK_PATH} -arch arm64 -miphoneos-version-min=16.0"
+        "CFLAGS=-fPIC -isysroot ${IOS_SDK_PATH} -arch ${IOS_ARCH} ${IOS_MIN_VERSION_FLAG}"
         make
         -j
       INSTALL_COMMAND

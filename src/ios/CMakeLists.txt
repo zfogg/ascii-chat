@@ -2,6 +2,35 @@ if(NOT PLATFORM_IOS)
     return()
 endif()
 
+if(NOT CMAKE_Swift_COMPILER)
+    if(BUILD_IOS_SIM)
+        execute_process(
+            COMMAND xcrun --sdk iphonesimulator --find swiftc
+            OUTPUT_VARIABLE _ios_swiftc
+            OUTPUT_STRIP_TRAILING_WHITESPACE)
+    else()
+        execute_process(
+            COMMAND xcrun --sdk iphoneos --find swiftc
+            OUTPUT_VARIABLE _ios_swiftc
+            OUTPUT_STRIP_TRAILING_WHITESPACE)
+    endif()
+    if(_ios_swiftc)
+        set(CMAKE_Swift_COMPILER "${_ios_swiftc}" CACHE FILEPATH "iOS Swift compiler" FORCE)
+    endif()
+endif()
+if(NOT CMAKE_Swift_COMPILER_TARGET)
+    set(_ios_swift_arch "${IOS_ARCH}")
+    if(NOT _ios_swift_arch)
+        set(_ios_swift_arch "${CMAKE_OSX_ARCHITECTURES}")
+    endif()
+    if(BUILD_IOS_SIM)
+        set(CMAKE_Swift_COMPILER_TARGET "${_ios_swift_arch}-apple-ios${CMAKE_OSX_DEPLOYMENT_TARGET}-simulator"
+            CACHE STRING "Swift target triple for iOS Simulator" FORCE)
+    else()
+        set(CMAKE_Swift_COMPILER_TARGET "${_ios_swift_arch}-apple-ios${CMAKE_OSX_DEPLOYMENT_TARGET}"
+            CACHE STRING "Swift target triple for iOS Device" FORCE)
+    endif()
+endif()
 enable_language(Swift)
 
 unset(IOS_CA_CERTIFICATE_BUNDLE CACHE)

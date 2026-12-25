@@ -64,6 +64,8 @@
 #include <stdbool.h>
 #ifdef __EMSCRIPTEN__
 #include <ascii-chat/wasm/stubs/portaudio.h>
+#elif defined(PLATFORM_IOS)
+#include <ascii-chat/audio/ios_portaudio.h>
 #else
 #include <portaudio.h>
 #endif

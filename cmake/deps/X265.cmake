@@ -31,6 +31,12 @@ if(EMSCRIPTEN)
   return()
 endif()
 
+if(PLATFORM_IOS)
+  message(STATUS "⚠ x265 skipped for iOS (use hevc_videotoolbox)")
+  add_library(asciichat-x265 INTERFACE)
+  return()
+endif()
+
 # =============================================================================
 # musl: Build from source
 # =============================================================================

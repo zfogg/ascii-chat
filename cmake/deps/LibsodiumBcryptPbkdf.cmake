@@ -62,7 +62,7 @@ if(PLATFORM_IOS)
         env
         "CC=clang"
         "AR=ar"
-        "CFLAGS=-fPIC -isysroot ${IOS_SDK_PATH} -arch arm64 -miphoneos-version-min=16.0"
+        "CFLAGS=-fPIC -isysroot ${IOS_SDK_PATH} -arch ${IOS_ARCH} ${IOS_MIN_VERSION_FLAG}"
         HAVE_EXPLICIT_BZERO=0
         make
         lib

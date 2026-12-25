@@ -35,10 +35,14 @@ if(PLATFORM_IOS)
 
   # Determine iOS SDK path
   if(BUILD_IOS_SIM)
-    set(IOS_SDK_PATH "$(xcrun --sdk iphonesimulator --show-sdk-path)")
+    execute_process(
+      COMMAND xcrun --sdk iphonesimulator --show-sdk-path
+      OUTPUT_VARIABLE IOS_SDK_PATH OUTPUT_STRIP_TRAILING_WHITESPACE)
     set(IOS_SDK_NAME "iphonesimulator")
   else()
-    set(IOS_SDK_PATH "$(xcrun --sdk iphoneos --show-sdk-path)")
+    execute_process(
+      COMMAND xcrun --sdk iphoneos --show-sdk-path
+      OUTPUT_VARIABLE IOS_SDK_PATH OUTPUT_STRIP_TRAILING_WHITESPACE)
     set(IOS_SDK_NAME "iphoneos")
   endif()
 
@@ -63,11 +67,11 @@ if(PLATFORM_IOS)
         --enable-static
         --disable-shared
         --with-pic
-        --host=arm-apple-darwin
+        --host=$<IF:$<STREQUAL:${IOS_ARCH},x86_64>,x86_64-apple-darwin,arm-apple-darwin>
         CC=clang
-        CFLAGS=-isysroot\ ${IOS_SDK_PATH}\ -arch\ arm64\ -miphoneos-version-min=16.0
+        CFLAGS=-isysroot\ ${IOS_SDK_PATH}\ -arch\ ${IOS_ARCH}\ ${IOS_MIN_VERSION_FLAG}
         LD=ld
-        LDFLAGS=-isysroot\ ${IOS_SDK_PATH}\ -arch\ arm64
+        LDFLAGS=-isysroot\ ${IOS_SDK_PATH}\ -arch\ ${IOS_ARCH}
       BUILD_COMMAND make -j
       INSTALL_COMMAND make install
       BUILD_BYPRODUCTS ${LIBSODIUM_PREFIX}/lib/libsodium.a

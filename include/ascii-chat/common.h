@@ -238,7 +238,7 @@ ASCIICHAT_NORETURN void asciichat_fatal_with_context(asciichat_error_t code,
  * - MI_OVERRIDE=OFF (musl): must explicitly use mi_malloc/mi_free
  */
 
-#ifdef USE_MIMALLOC
+#if defined(USE_MIMALLOC) && USE_MIMALLOC
 #include <mimalloc.h>
 #define ALLOC_MALLOC(size) mi_malloc(size)
 #define ALLOC_CALLOC(count, size) mi_calloc((count), (size))
