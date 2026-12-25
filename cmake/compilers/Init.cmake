@@ -41,7 +41,7 @@ if(CMAKE_UTILS_COMPILER STREQUAL "MSVC"
   endif()
 endif()
 if(USE_MUSL AND NOT CMAKE_UTILS_LINKER_ORDER)
-  set(CMAKE_UTILS_LINKER_ORDER "LLVM;BFD;SYSTEM;LD"
+  set(CMAKE_UTILS_LINKER_ORDER "MATCHING;SYSTEM;LD"
       CACHE
         STRING "Musl linker preference (avoid gold --no-dynamic-linker)" FORCE)
 endif()

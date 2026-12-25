@@ -35,7 +35,7 @@ function(configure_musl_pre_project BUILD_TYPE_PARAM)
     USE_MUSL "Build against musl libc with Clang" ${_default}
     "CMAKE_HOST_SYSTEM_NAME STREQUAL Linux" OFF)
   if(USE_MUSL AND NOT CMAKE_UTILS_LINKER_ORDER)
-    set(CMAKE_UTILS_LINKER_ORDER "LLVM;BFD;SYSTEM;LD"
+    set(CMAKE_UTILS_LINKER_ORDER "MATCHING;SYSTEM;LD"
         CACHE
           STRING "Musl linker preference (avoid gold --no-dynamic-linker)" FORCE
     )
