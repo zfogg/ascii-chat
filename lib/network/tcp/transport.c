@@ -27,6 +27,7 @@
 #include <ascii-chat/network/packet/packet.h>
 #include <ascii-chat/util/endian.h>
 #include <defer.h>
+#include <libplatform/errno.h>
 #include <libplatform/socket.h>
 #include <options/options.h>
 #include <string.h>

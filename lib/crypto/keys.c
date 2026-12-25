@@ -15,6 +15,7 @@
 
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/crypto/gpg/agent.h>
 #include <ascii-chat/crypto/gpg/export.h> // For gpg_get_public_key()
 #include <ascii-chat/crypto/gpg/gpg_keys.h>
 #include <ascii-chat/crypto/gpg/openpgp.h>
@@ -22,6 +23,7 @@
 #include <ascii-chat/crypto/key_types.h>
 #include <ascii-chat/crypto/keys.h>
 #include <ascii-chat/crypto/sizes.h>
+#include <ascii-chat/crypto/ssh/ssh_agent.h>
 #include <ascii-chat/crypto/ssh/ssh_keys.h>
 #include <ascii-chat/network/http/client/client.h> // For https_get()
 #include <ascii-chat/util/path.h>
@@ -312,6 +314,100 @@ static asciichat_error_t load_openpgp_private_key(const char *path,
   return parse_openpgp_private_key(data, size, armored, validate_only, key);
 }
 
+typedef struct {
+  const char *ssh_dir;
+  const public_key_t *targets;
+  size_t target_count;
+  char matched_path[PLATFORM_MAX_PATH_LENGTH];
+  bool found;
+} ssh_dir_match_ctx_t;
+
+static bool match_ssh_dir_entry(const platform_dir_entry_t *entry,
+                                void *user_data) {
+  ssh_dir_match_ctx_t *ctx = user_data;
+  if (!entry || entry->is_dir || !entry->name)
+    return true;
+  size_t name_len = strlen(entry->name);
+  if (name_len <= 4 || strcmp(entry->name + name_len - 4, ".pub") != 0)
+    return true;
+
+  char pub_path[PLATFORM_MAX_PATH_LENGTH];
+  int pub_len = safe_snprintf(pub_path, sizeof(pub_path), "%s%c%s",
+                              ctx->ssh_dir, PATH_DELIM, entry->name);
+  if (pub_len < 0 || (size_t)pub_len >= sizeof(pub_path))
+    return true;
+
+  char priv_path[PLATFORM_MAX_PATH_LENGTH];
+  int priv_len =
+      safe_snprintf(priv_path, sizeof(priv_path), "%s%c%.*s", ctx->ssh_dir,
+                    PATH_DELIM, (int)(name_len - 4), entry->name);
+  if (priv_len < 0 || (size_t)priv_len >= sizeof(priv_path) ||
+      !platform_is_regular_file(priv_path))
+    return true;
+
+  FILE *f = platform_fopen("ssh_pub_match", pub_path, "r");
+  if (!f)
+    return true;
+  defer(SAFE_FCLOSE(f));
+
+  char line[BUFFER_SIZE_LARGE];
+  if (!fgets(line, sizeof(line), f))
+    return true;
+
+  public_key_t local_pub = {0};
+  if (parse_public_key(line, &local_pub) != ASCIICHAT_OK ||
+      local_pub.type != KEY_TYPE_ED25519)
+    return true;
+
+  for (size_t i = 0; i < ctx->target_count; i++) {
+    if (memcmp(local_pub.key, ctx->targets[i].key, ED25519_PUBLIC_KEY_SIZE) ==
+        0) {
+      SAFE_STRNCPY(ctx->matched_path, priv_path, sizeof(ctx->matched_path));
+      ctx->found = true;
+      return false; // Stop iterating once the matching key is found
+    }
+  }
+  return true;
+}
+
+static bool find_matching_ssh_private_key_in_home(const public_key_t *targets,
+                                                  size_t target_count,
+                                                  char *matched_path_out,
+                                                  size_t matched_path_size) {
+  const char *home = platform_get_home_dir();
+  if (!home || !*home || !targets || target_count == 0)
+    return false;
+  char ssh_dir[PLATFORM_MAX_PATH_LENGTH];
+  int len =
+      safe_snprintf(ssh_dir, sizeof(ssh_dir), "%s%c.ssh", home, PATH_DELIM);
+  if (len < 0 || (size_t)len >= sizeof(ssh_dir) ||
+      !platform_is_directory(ssh_dir))
+    return false;
+
+  ssh_dir_match_ctx_t ctx = {
+      .ssh_dir = ssh_dir,
+      .targets = targets,
+      .target_count = target_count,
+      .found = false,
+  };
+  (void)platform_dir_foreach(ssh_dir, match_ssh_dir_entry, &ctx);
+  if (!ctx.found)
+    return false;
+  SAFE_STRNCPY(matched_path_out, ctx.matched_path, matched_path_size);
+  return true;
+}
+
+static void free_fetched_keys(char ***keys_ptr, size_t count) {
+  if (!keys_ptr || !*keys_ptr)
+    return;
+  char **keys = *keys_ptr;
+  for (size_t i = 0; i < count; i++) {
+    SAFE_FREE(keys[i]);
+  }
+  SAFE_FREE(keys);
+  *keys_ptr = NULL;
+}
+
 static asciichat_error_t parse_private_key_impl(const char *key_path,
                                                 private_key_t *key_out,
                                                 bool validate_only) {
@@ -330,6 +426,147 @@ static asciichat_error_t parse_private_key_impl(const char *key_path,
       return validate_only ? validate_ssh_private_key(text)
                            : parse_ssh_private_key(text, key_out);
     return SET_ERRNO(ERROR_CRYPTO_KEY, "Unsupported inline private key format");
+  }
+
+  // Check for remote GitHub/GitLab identity references:
+  //   - github:<user> / gitlab:<user>         -> fetch SSH keys, match in
+  //   ssh-agent
+  //   - github:<user>.gpg / gitlab:<user>.gpg -> fetch GPG keys, match in
+  //   gpg-agent
+  if (strncmp(key_path, "github:", 7) == 0 ||
+      strncmp(key_path, "gitlab:", 7) == 0) {
+    const char *username = key_path + 7;
+    if (!*username) {
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "Empty username in key specification");
+    }
+    if (validate_only) {
+      return ASCIICHAT_OK;
+    }
+
+    const bool is_github = (strncmp(key_path, "github:", 7) == 0);
+    const size_t user_len = strlen(username);
+    const bool is_gpg =
+        (user_len > 4 && strcmp(username + user_len - 4, ".gpg") == 0);
+
+    char **keys = NULL;
+    size_t num_fetched_keys = 0;
+    asciichat_error_t fetch_result;
+    if (is_github) {
+      fetch_result =
+          is_gpg ? fetch_github_gpg_keys(username, &keys, &num_fetched_keys)
+                 : fetch_github_ssh_keys(username, &keys, &num_fetched_keys);
+    } else {
+      fetch_result =
+          is_gpg ? fetch_gitlab_gpg_keys(username, &keys, &num_fetched_keys)
+                 : fetch_gitlab_ssh_keys(username, &keys, &num_fetched_keys);
+    }
+    if (fetch_result != ASCIICHAT_OK || num_fetched_keys == 0) {
+      return SET_ERRNO(
+          ERROR_CRYPTO_KEY, "Failed to fetch %s keys from %s for user: %s",
+          is_gpg ? "GPG" : "SSH", is_github ? "GitHub" : "GitLab", username);
+    }
+    defer(free_fetched_keys(&keys, num_fetched_keys));
+
+    if (is_gpg) {
+      uint8_t public_key[ED25519_PUBLIC_KEY_SIZE];
+      char keygrip[MAX_GPG_KEYGRIP_LEN] = {0};
+      char matched_local_grip[MAX_GPG_KEYGRIP_LEN] = {0};
+      bool found_in_local_db = false;
+      for (size_t i = 0; i < num_fetched_keys; i++) {
+        if (!keys[i])
+          continue;
+        bool local_hit = false;
+        if (gpg_find_agent_key_in_armored(keys[i], strlen(keys[i]), public_key,
+                                          keygrip,
+                                          &local_hit) == ASCIICHAT_OK) {
+          key_out->type = KEY_TYPE_ED25519;
+          key_out->use_gpg_agent = true;
+          key_out->use_ssh_agent = false;
+          memcpy(key_out->public_key, public_key, ED25519_PUBLIC_KEY_SIZE);
+          memset(key_out->key.ed25519, 0, ED25519_PRIVATE_KEY_SIZE);
+          memcpy(key_out->key.ed25519 + ED25519_SEED_SIZE, public_key,
+                 ED25519_PUBLIC_KEY_SIZE);
+          platform_strncpy(key_out->gpg_keygrip, sizeof(key_out->gpg_keygrip),
+                           keygrip, sizeof(key_out->gpg_keygrip) - 1);
+          safe_snprintf(key_out->key_comment, sizeof(key_out->key_comment),
+                        "%s", key_path);
+          log_debug("Matched GPG key from %s in gpg-agent (keygrip: %.40s)",
+                    key_path, keygrip);
+          return ASCIICHAT_OK;
+        }
+        if (local_hit && !found_in_local_db) {
+          found_in_local_db = true;
+          platform_strncpy(matched_local_grip, sizeof(matched_local_grip),
+                           keygrip, sizeof(matched_local_grip) - 1);
+        }
+      }
+      if (found_in_local_db) {
+        return SET_ERRNO(
+            ERROR_CRYPTO_KEY,
+            "Matched GPG key (keygrip %.40s) for %s in your local GnuPG "
+            "database, but gpg-agent does not have it unlocked. Start "
+            "gpg-agent and unlock this key via pinentry.",
+            matched_local_grip, key_path);
+      }
+      return SET_ERRNO(
+          ERROR_CRYPTO_KEY,
+          "No Ed25519 GPG key from %s was found in gpg-agent or your local "
+          "GnuPG database",
+          key_path);
+    }
+
+    public_key_t ed25519_keys[64];
+    size_t ed25519_count = 0;
+    for (size_t i = 0; i < num_fetched_keys; i++) {
+      public_key_t pub_key = {0};
+      if (!keys[i] || parse_public_key(keys[i], &pub_key) != ASCIICHAT_OK ||
+          pub_key.type != KEY_TYPE_ED25519) {
+        continue;
+      }
+      if (ssh_agent_has_key(&pub_key)) {
+        key_out->type = KEY_TYPE_ED25519;
+        key_out->use_ssh_agent = true;
+        key_out->use_gpg_agent = false;
+        memcpy(key_out->public_key, pub_key.key, ED25519_PUBLIC_KEY_SIZE);
+        memset(key_out->key.ed25519, 0, ED25519_PRIVATE_KEY_SIZE);
+        memcpy(key_out->key.ed25519 + ED25519_SEED_SIZE, pub_key.key,
+               ED25519_PUBLIC_KEY_SIZE);
+        safe_snprintf(key_out->key_comment, sizeof(key_out->key_comment), "%s",
+                      key_path);
+        log_debug("Matched SSH key from %s in ssh-agent", key_path);
+        return ASCIICHAT_OK;
+      }
+      if (ed25519_count < sizeof(ed25519_keys) / sizeof(ed25519_keys[0])) {
+        ed25519_keys[ed25519_count++] = pub_key;
+      }
+    }
+
+    char matched_ssh_path[PLATFORM_MAX_PATH_LENGTH];
+    if (ed25519_count > 0 && find_matching_ssh_private_key_in_home(
+                                 ed25519_keys, ed25519_count, matched_ssh_path,
+                                 sizeof(matched_ssh_path))) {
+      log_debug("Found matching local SSH key %s for %s; loading",
+                matched_ssh_path, key_path);
+      asciichat_error_t load_err =
+          parse_ssh_private_key(matched_ssh_path, key_out);
+      if (load_err != ASCIICHAT_OK) {
+        return SET_ERRNO(
+            ERROR_CRYPTO_KEY,
+            "Matched SSH key '%s' for %s, but could not unlock or load it into "
+            "ssh-agent. Run 'ssh-add %s' to unlock it via your agent's "
+            "pinentry/askpass.",
+            matched_ssh_path, key_path, matched_ssh_path);
+      }
+      if (!key_out->use_ssh_agent && ssh_agent_is_available()) {
+        (void)ssh_agent_add_key(key_out, matched_ssh_path);
+      }
+      return ASCIICHAT_OK;
+    }
+
+    return SET_ERRNO(
+        ERROR_CRYPTO_KEY,
+        "No Ed25519 SSH key from %s was found in ssh-agent or ~/.ssh",
+        key_path);
   }
 
   // Check for GPG key format: "gpg:KEYID" where KEYID is 8, 16, or 40 hex chars

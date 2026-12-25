@@ -94,6 +94,26 @@ asciichat_error_t gpg_get_public_key(const char *key_id,
                                      uint8_t *public_key_out,
                                      char *keygrip_out);
 
+/**
+ * @brief Find an Ed25519 signing key in armored OpenPGP data whose private key
+ * is available in gpg-agent, or report if a matching key exists in the local
+ * GnuPG database (GNUPGHOME / ~/.gnupg) and needs gpg-agent / pinentry unlock.
+ *
+ * @param armored_key ASCII-armored OpenPGP public key data
+ * @param armored_len Length of armored_key in bytes
+ * @param[out] public_key_out 32-byte buffer for the raw Ed25519 public key
+ * @param[out] keygrip_out At least 41-byte buffer for the 40-char hex keygrip
+ * @param[out] found_in_local_db Optional: set to true if a matching secret key
+ *             was found in GnuPG's local database but is not yet available in
+ *             gpg-agent (in which case keygrip_out receives its keygrip)
+ * @return ASCIICHAT_OK on gpg-agent match, ERROR_NOT_FOUND if none matched
+ */
+asciichat_error_t gpg_find_agent_key_in_armored(const char *armored_key,
+                                                size_t armored_len,
+                                                uint8_t *public_key_out,
+                                                char *keygrip_out,
+                                                bool *found_in_local_db);
+
 /** @} */
 /** @} */ /* crypto */
 

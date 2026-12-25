@@ -618,4 +618,27 @@ bool gpg_agent_is_available(void) {
   return true;
 }
 
+bool gpg_agent_has_key(const char *keygrip) {
+  if (!keygrip || strlen(keygrip) != 40 ||
+      strspn(keygrip, "0123456789abcdefABCDEF") != 40) {
+    return false;
+  }
+
+  intptr_t sock = gpg_agent_connect();
+  if (sock < 0) {
+    return false;
+  }
+
+  char cmd[64];
+  char response[GPG_AGENT_MAX_RESPONSE];
+  safe_snprintf(cmd, sizeof(cmd), "HAVEKEY %s", keygrip);
+  bool found =
+      send_agent_command((socket_t)sock, cmd) == 0 &&
+      read_agent_line((socket_t)sock, response, sizeof(response), NULL) == 0 &&
+      is_ok_response(response);
+
+  gpg_agent_disconnect(sock);
+  return found;
+}
+
 /** @} */
