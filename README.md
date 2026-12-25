@@ -766,4 +766,8 @@ build/bin/benchmarks "[benchmark]"
 - **Note:** Colored frames are many times larger than monochrome frames due
   to the ANSI color codes.
 
-- We don't really save bandwidth by sending color ascii video. I did the math with Claude Code.
+- Sending truecolor ASCII art at 60 fps at a decent resolution is actually more
+  expensive in bandwidth than sending individual pixels, if we consider a
+  terminal character to be a pixel of an ASCII art image. We do save space by
+  using HEVC and H.264 when possible from client to server before converting to
+  ASCII art, though you can also request raw RGB encoding.
