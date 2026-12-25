@@ -3,7 +3,12 @@
 # choose dependencies through their CMake targets.
 function(_asciichat_mark_sdk_archives directory)
   get_property(_targets DIRECTORY "${directory}" PROPERTY BUILDSYSTEM_TARGETS)
-  foreach(_target IN LISTS _targets)
+  get_property(_imported DIRECTORY "${directory}" PROPERTY IMPORTED_TARGETS)
+  foreach(_target IN LISTS _targets _imported)
+    if(_target STREQUAL "ascii-chat-static-lib"
+       OR _target STREQUAL "ascii-chat-macos-sdk")
+      continue()
+    endif()
     get_target_property(_type "${_target}" TYPE)
     if(_type STREQUAL "STATIC_LIBRARY")
       set_property(
