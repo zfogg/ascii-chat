@@ -1,5 +1,7 @@
-#include "../../catch2_c_test.hpp"
+#include <catch2/catch_test_macros.hpp>
 
-ASCIICHAT_C_TEST(peer_ready_test_dispatches_on_owner_and_releases_once,
-                 "peer_ready/dispatches_on_owner_and_releases_once",
-                 "[peer_ready] [contract]")
+extern "C" void peer_ready_test_dispatches_on_owner_and_releases_once(void);
+TEST_CASE("peer_ready/dispatches_on_owner_and_releases_once",
+          "[peer_ready] [contract]") {
+  peer_ready_test_dispatches_on_owner_and_releases_once();
+}
