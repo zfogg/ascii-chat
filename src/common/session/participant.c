@@ -492,7 +492,8 @@ static void *participant_video_capture_thread(void *arg) {
     if (processed) {
       // Send to host via IMAGE_FRAME packet
       asciichat_error_t err = acip_send_image_frame(
-          p->transport, processed->pixels, processed->w, processed->h, 0);
+          p->transport, processed->pixels, processed->w, processed->h,
+          PIXEL_FORMAT_RGB);
       if (err != ASCIICHAT_OK) {
         log_warn_every(5 * US_PER_SEC_INT, "Failed to send video frame: %d",
                        err);

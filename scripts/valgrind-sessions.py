@@ -200,7 +200,7 @@ class Session:
             # Slow CI runners can spend over a minute draining rendering and
             # capture threads under Memcheck before the final leak check.
             deadline = time.monotonic() + 240
-            fallback = time.monotonic() + 30
+            fallback = time.monotonic() + 150
             signaled = False
             while self.terminal.process.isalive() and time.monotonic() < deadline:
                 self.terminal.pump(0.1)

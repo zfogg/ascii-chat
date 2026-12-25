@@ -1689,7 +1689,8 @@ asciichat_error_t session_display_write_audio(session_display_ctx_t *ctx,
 
     // Calculate available space in ring buffer
     uint32_t available =
-        (read_idx - write_idx - 1) & (AUDIO_RING_BUFFER_SIZE - 1);
+        ((read_idx + AUDIO_RING_BUFFER_SIZE - 1) - write_idx) &
+        (AUDIO_RING_BUFFER_SIZE - 1);
 
     if ((uint32_t)num_samples > available) {
       // Buffer full - just skip this write to avoid distortion from overwriting

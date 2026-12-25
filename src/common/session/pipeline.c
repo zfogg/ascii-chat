@@ -768,9 +768,12 @@ asciichat_error_t session_pipeline_run_main(
     log_debug_every(US_PER_SEC_INT, "[PIPELINE_DEBUG] should_exit=%d, stop=%d",
                     exit_check, atomic_load_bool(&pipeline->stop));
 
-    platform_wakeup_wait(pipeline->display_ready, 100 * NS_PER_MS_INT);
     pipeline_frame_t *frame =
         atomic_ptr_exchange(&pipeline->display_pending, NULL);
+    if (!frame) {
+      platform_wakeup_wait(pipeline->display_ready, 16 * NS_PER_MS_INT);
+      frame = atomic_ptr_exchange(&pipeline->display_pending, NULL);
+    }
 
     if (!frame) {
       if (atomic_load_bool(&pipeline->capture_finished) &&

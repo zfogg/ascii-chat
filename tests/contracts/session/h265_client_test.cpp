@@ -16,7 +16,13 @@ static void teardown(void) {
   CLEAR_ERRNO_ALL();
   log_destroy();
 }
-TEST_CASE("session_h265_client/"
+
+struct H265ClientFixture {
+  H265ClientFixture() { setup(); }
+  ~H265ClientFixture() { teardown(); }
+};
+
+TEST_CASE_METHOD(H265ClientFixture, "session_h265_client/"
           "neutral_rgb_frame_encodes_and_decodes_with_correct_geometry_and_"
           "keyframe_stats",
           "[session_h265_client] [contract]") {
@@ -52,7 +58,8 @@ TEST_CASE("session_h265_client/"
   REQUIRE((frames) == (2));
   REQUIRE((keyframes) == (2));
 }
-TEST_CASE(
+TEST_CASE_METHOD(
+    H265ClientFixture,
     "session_h265_client/"
     "insufficient_output_and_missing_arguments_do_not_advance_encoder_stats",
     "[session_h265_client] [contract]") {
@@ -77,7 +84,7 @@ TEST_CASE(
   h265_client_context_destroy(NULL);
   h265_client_request_keyframe(NULL);
 }
-TEST_CASE("session_h265_client/"
+TEST_CASE_METHOD(H265ClientFixture, "session_h265_client/"
           "source_configuration_owns_caller_text_for_each_supported_kind",
           "[session_h265_client] [contract]") {
   const h265_media_source_t sources[] = {H265_SOURCE_FILE, H265_SOURCE_URL,

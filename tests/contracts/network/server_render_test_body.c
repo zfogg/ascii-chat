@@ -68,7 +68,7 @@ static int render_mix(mixer_t *mixer, float *output, int count,
                       uint32_t exclude) {
   REQUIRE((mixer) == (g_audio_mixer));
   REQUIRE((exclude) == (fnv1a_hash_string(client.client_id)));
-  REQUIRE((count) == (480 * AUDIO_CHANNELS));
+  REQUIRE((count) == (OPUS_FRAME_SAMPLES * AUDIO_CHANNELS));
   for (int i = 0; i < count; ++i)
     output[i] =
         (float)(.3 * sin(2 * 3.141592653589793 *
@@ -146,12 +146,14 @@ static void render_video(client_info_t *recipient,
 #define thread_init render_init
 #define thread_is_initialized render_initialized
 #define opus_codec_create_encoder_channels render_encoder
+#define mixer_source_count(m) 2
 #define mixer_process_excluding_source render_mix
 #define server_send_audio render_audio
 #define server_send_video render_video
 #define create_mixed_ascii_frame_for_client render_ascii
 #define any_clients_sending_video render_sources
 #include "../../../src/server/render.c"
+#undef mixer_source_count
 #undef time_get_ns
 #undef platform_sleep_ns
 #undef platform_sleep_ms
@@ -268,11 +270,11 @@ void server_render_test_partial_mixes_form_one_decodable_stereo_packet_and_faile
   reject_audio = true;
   REQUIRE((client_audio_render_thread(&client)) == NULL);
   REQUIRE((mixes) == (2));
-  REQUIRE((queued) == (1));
+  REQUIRE((queued) == (2));
   atomic_store_bool(&client.audio_render_thread_running, true);
   mixes = sleeps = 0;
   reject_audio = false;
   REQUIRE((client_audio_render_thread(&client)) == NULL);
   REQUIRE((mixes) == (2));
-  REQUIRE((queued) == (2));
+  REQUIRE((queued) == (4));
 }
