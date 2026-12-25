@@ -9,6 +9,10 @@ if [ ! -f "$hooks/pre-commit.raplace" ]; then
 	printf '%s\n' 'Initialize the shared hooks with make setup.' >&2
 	exit 1
 fi
-sh "$hooks/pre-commit.dprint"
+if [ -f scripts/dprint-pre-commit-fast.sh ]; then
+	sh scripts/dprint-pre-commit-fast.sh
+else
+	sh "$hooks/pre-commit.dprint"
+fi
 sh "$hooks/pre-commit.raplace"
 sh scripts/pre-commit-local.sh

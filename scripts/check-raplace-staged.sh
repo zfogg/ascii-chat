@@ -43,11 +43,6 @@ elif [ -d "$package/src" ] && [ -n "$(find "$package/src" -type f -newer "$rapla
 fi
 if [ "$needs_build" -eq 1 ]; then
 	cargo build --release --locked --manifest-path "$package/Cargo.toml" --target-dir "$target"
-	if [ -f "$target/release/raplace.exe" ]; then
-		case "$(uname -s 2>/dev/null || true)" in
-		MINGW* | MSYS* | CYGWIN*) raplace="$target/release/raplace.exe" ;;
-		esac
-	fi
 fi
 
 # Render against the staged tree with the same snapshot manifest used by make templates.
