@@ -51,17 +51,20 @@ if(
     if(NOT libssh_POPULATED)
       dependency_cache_populate(libssh)
     endif()
-    set(ASCIICHAT_CACHED_CHILD_CONFIGURE_EARLY ON)
     set(ASCIICHAT_CACHED_LIBRARY_SHARED OFF)
     asciichat_cached_child_library(
       libssh
       "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/libssh"
       "${libssh_SOURCE_DIR}"
       LIBSSH_SOURCE_DIR
-      ssh
+      libssh-ready
       libssh
       ssh
       _libssh_child_binary)
+    if(TARGET openssl-musl)
+      add_dependencies(libssh-build openssl-musl)
+    endif()
+    file(MAKE_DIRECTORY "${_libssh_child_binary}/interface")
     target_include_directories(
       libssh
       INTERFACE "${_libssh_child_binary}/interface")

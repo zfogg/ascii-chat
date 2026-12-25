@@ -48,12 +48,21 @@ foreach(_config DEBUG DEV RELEASE RELWITHDEBINFO MINSIZEREL)
 endforeach()
 
 # Stage public headers alongside generated libssh_version.h so the parent only
-# needs one clean include directory.
+# needs one clean include directory (staged at build time so deferred/musl
+# builds where OpenSSL is built first work cleanly).
 set(_interface_dir "${CMAKE_BINARY_DIR}/interface/libssh")
-file(MAKE_DIRECTORY "${_interface_dir}")
-file(
-  COPY "${LIBSSH_SOURCE_DIR}/include/libssh/" DESTINATION "${_interface_dir}")
-if(EXISTS "${CMAKE_BINARY_DIR}/libssh-build/include/libssh/libssh_version.h")
-  file(COPY "${CMAKE_BINARY_DIR}/libssh-build/include/libssh/libssh_version.h"
-       DESTINATION "${_interface_dir}")
-endif()
+set(_libssh_header_stamp "${CMAKE_BINARY_DIR}/interface/.headers.stamp")
+add_custom_command(
+  OUTPUT "${_libssh_header_stamp}"
+  COMMAND "${CMAKE_COMMAND}" -E make_directory "${_interface_dir}"
+  COMMAND
+    "${CMAKE_COMMAND}" -E copy_directory "${LIBSSH_SOURCE_DIR}/include/libssh"
+    "${_interface_dir}"
+  COMMAND
+    "${CMAKE_COMMAND}" -E copy_if_different
+    "${CMAKE_BINARY_DIR}/libssh-build/include/libssh/libssh_version.h"
+    "${_interface_dir}/libssh_version.h"
+  COMMAND "${CMAKE_COMMAND}" -E touch "${_libssh_header_stamp}"
+  DEPENDS ssh
+  VERBATIM)
+add_custom_target(libssh-ready DEPENDS ssh "${_libssh_header_stamp}")
