@@ -42,6 +42,10 @@
 #include <libplatform/terminal.h>
 #include <libwebsockets.h>
 #include <openssl/err.h>
+#include <openssl/opensslv.h>
+#if OPENSSL_VERSION_NUMBER >= 0x30000000L
+#include <openssl/provider.h>
+#endif
 #include <string.h>
 #include <time.h>
 #include <yyjson.h>
@@ -915,6 +919,16 @@ websocket_server_init(websocket_server_t *server,
   info.timeout_secs = 360000; // 100 hours - effectively disabled
 
   // Create libwebsockets context
+  // Clear any stale OpenSSL errors and ensure the default provider is loaded
+  // (RNP's OpenSSL 3/4 backend loads and unloads the process-global "default"
+  // provider on rnp_ffi_destroy(), which disables automatic fallback loading
+  // for subsequent OpenSSL callers like libwebsockets).
+#if OPENSSL_VERSION_NUMBER >= 0x30000000L
+  if (!OSSL_PROVIDER_available(NULL, "default")) {
+    (void)OSSL_PROVIDER_load(NULL, "default");
+  }
+#endif
+  ERR_clear_error();
   // Log diagnostic info before attempting creation
   log_debug("lws_create_context: port=%u, protocols=%p, options=0x%x",
             info.port, (void *)info.protocols, info.options);
