@@ -6,7 +6,7 @@ function(_asciichat_mark_sdk_archives directory)
   get_property(_imported DIRECTORY "${directory}" PROPERTY IMPORTED_TARGETS)
   foreach(_target IN LISTS _targets _imported)
     if(_target STREQUAL "ascii-chat-static-lib"
-       OR _target STREQUAL "ascii-chat-macos-sdk")
+       OR _target STREQUAL "ascii-chat-macos-sdk" OR NOT TARGET "${_target}")
       continue()
     endif()
     get_target_property(_type "${_target}" TYPE)
