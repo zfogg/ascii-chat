@@ -149,9 +149,16 @@ if(BUILD_EXECUTABLES)
     target_link_options(ascii-chat PRIVATE "LINKER:/force:multiple")
   endif()
   if(WIN32)
+    set(ASCIICHAT_WINDOWS_ICON_PATH "${CMAKE_SOURCE_DIR}/images/ascii-chat.ico")
+    configure_file(
+      "${CMAKE_CURRENT_SOURCE_DIR}/ascii-chat.rc.in"
+      "${CMAKE_CURRENT_BINARY_DIR}/ascii-chat.rc"
+      @ONLY)
     target_sources(
       ascii-chat
-      PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/windows_service.c)
+      PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/windows_service.c
+        ${CMAKE_CURRENT_BINARY_DIR}/ascii-chat.rc)
     target_link_libraries(ascii-chat PRIVATE shell32 advapi32)
   endif()
   target_link_libraries(ascii-chat PRIVATE core-dependencies)
