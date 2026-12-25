@@ -9,6 +9,39 @@ if [ ! -f "$package/cmake/Raplace.cmake" ]; then
 	exit 1
 fi
 
+staged=$(git diff --cached --name-only --diff-filter=ACMRD)
+[ -n "$staged" ] || exit 0
+
+# Fast exit when nothing staged touches .raplace/, template/, [import] files,
+# rendered snapshot outputs, deps/raplace, or this script.
+imports=$(awk '
+	/^[[:space:]]*\[import\][[:space:]]*$/ { in_import = 1; next }
+	/^[[:space:]]*\[/ { in_import = 0; next }
+	in_import && /=[[:space:]]*"[^"]+"/ {
+		s = $0
+		sub(/^[^=]*=[[:space:]]*"/, "", s)
+		sub(/".*$/, "", s)
+		if (s != "") print s
+	}
+' "$root"/.raplace/*.toml 2>/dev/null | awk '!seen[$0]++' || true)
+
+outputs=$(git ls-files -- template | sed -n 's|^template/\(.*\)\.j2$|\1|p')
+
+if ! printf '%s\n' "$staged" | awk -v imports="$imports" -v outputs="$outputs" '
+	BEGIN {
+		rel["deps/raplace"] = 1
+		rel["scripts/check-raplace-staged.sh"] = 1
+		n = split(imports, a, "\n")
+		for (i = 1; i <= n; i++) if (a[i] != "") rel[a[i]] = 1
+		n = split(outputs, b, "\n")
+		for (i = 1; i <= n; i++) if (b[i] != "") rel[b[i]] = 1
+	}
+	($0 in rel || $0 ~ /^\.raplace\// || $0 ~ /^template\//) { found = 1; exit 0 }
+	END { exit found ? 0 : 1 }
+'; then
+	exit 0
+fi
+
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
 trap 'exit 1' HUP INT TERM
@@ -17,8 +50,12 @@ if command -v cygpath >/dev/null 2>&1; then
 	native_scratch=$(cygpath -am "$scratch")
 fi
 
-# Keep Git's active index, including the temporary index for a path-only commit.
-git checkout-index --all --prefix="$native_scratch/tree/"
+# Check out only .raplace/, template/, [import] files, and existing snapshot outputs.
+{
+	git ls-files -z -- .raplace template
+	printf '%s\n' "$imports" "$outputs" | awk 'NF && !seen[$0]++' | tr '\n' '\0'
+} | tr '\0' '\n' | awk 'NF && !seen[$0]++' | tr '\n' '\0' | xargs -0 git ls-files -z -- >"$scratch/existing.z"
+git checkout-index --stdin -z -f --prefix="$native_scratch/tree/" <"$scratch/existing.z"
 
 target="$root/build/raplace/hooks/cargo"
 case "$(uname -s 2>/dev/null || true)" in

@@ -1,18 +1,67 @@
 #!/bin/sh
 set -eu
 
-cd "$(git rev-parse --show-toplevel)"
+root=$(git rev-parse --show-toplevel)
+cd "$root"
 export PATH="$PWD/node_modules/.bin:$PWD/web/node_modules/.bin:$PATH"
 
-hooks=deps/dprint-pre-commit/git-hooks
-if [ ! -f "$hooks/pre-commit.raplace" ]; then
-	printf '%s\n' 'Initialize the shared hooks with make setup.' >&2
-	exit 1
-fi
-if [ -f scripts/dprint-pre-commit-fast.sh ]; then
-	sh scripts/dprint-pre-commit-fast.sh
+# Single staged-file query shared across all hook steps.
+staged_acmr=$(git diff --cached --name-only --diff-filter=ACMR)
+if [ -z "$staged_acmr" ]; then
+	staged=$(git diff --cached --name-only --diff-filter=D)
+	[ -n "$staged" ] || exit 0
 else
-	sh "$hooks/pre-commit.dprint"
+	staged="$staged_acmr"
 fi
-sh "$hooks/pre-commit.raplace"
-sh scripts/pre-commit-local.sh
+
+# 1. dprint formatting on staged ACMR files (in-place when no unstaged edits).
+if [ -n "$staged_acmr" ]; then
+	if ! command -v dprint >/dev/null 2>&1; then
+		printf '%s\n' 'dprint is missing. Install dprint and make sure it is on PATH.' >&2
+		exit 1
+	fi
+	if printf '%s\n' "$staged_acmr" | tr '\n' '\0' | xargs -0 git diff --quiet -- 2>/dev/null; then
+		# Fast path: staged files match working tree, format directly in place.
+		printf '%s\n' "$staged_acmr" | tr '\n' '\0' | xargs -0 dprint fmt --allow-no-files --incremental=false --
+		if ! printf '%s\n' "$staged_acmr" | tr '\n' '\0' | xargs -0 git diff --quiet -- 2>/dev/null; then
+			printf '%s\n' "$staged_acmr" | tr '\n' '\0' | xargs -0 git add --
+		fi
+	else
+		# Safe path: preserve unstaged working-tree edits via scratch snapshot.
+		sh scripts/dprint-pre-commit-fast.sh
+	fi
+fi
+
+# 2. Raplace snapshot check — only run when a raplace input, output, or [import] is staged.
+if [ -f deps/raplace/cmake/Raplace.cmake ] && [ -f scripts/check-raplace-staged.sh ]; then
+	case "$staged" in
+	*.raplace/* | .raplace/* | *template/* | template/* | *deps/raplace* | *scripts/check-raplace-staged.sh* | *deploy/* | *rust/src/catalog.rs* | *tests/python/ascii_chat_tests/service.py* | *tests/python/ascii_chat_tests/brand.py* | *docker/Dockerfile* | *docker/release.dockerfile* | *scripts/service.sh* | *web/discovery/* | *web/packages/ascii-chat/src/catalog.ts* | *web/packages/ascii-chat/src/codecs.ts* | *web/packages/ascii-chat/src/service.ts* | *web/packages/shared/src/brand.ts* | *web/www/index.html* | *web/www/public/install.ps1* | *web/www/public/install.sh*)
+		sh scripts/check-raplace-staged.sh
+		;;
+	esac
+fi
+
+# 3. Auto-stage pre-generated web/manpage assets when relevant sources are staged.
+case "$staged_acmr" in
+*web/www/* | *web/packages/*)
+	manpage_files=$(command -p ls web/www/public/ascii-chat*-man*.html 2>/dev/null || true)
+	for manpage_file in $manpage_files; do
+		if [ -f "$manpage_file" ] && git diff --cached --quiet -- "$manpage_file" && ! git diff --quiet -- "$manpage_file"; then
+			git add -- "$manpage_file"
+			echo "📦 Auto-staged man page asset: $manpage_file"
+		fi
+	done
+	;;
+esac
+case "$staged_acmr" in
+*web/web/* | *src/web/* | *web/packages/*)
+	if printf '%s\n' "$staged_acmr" | grep -E "^(web/web/|src/web/|web/packages/)" | grep -qv "^web/web/src/wasm/dist/"; then
+		for wasm_file in web/web/src/wasm/dist/mirror.js web/web/src/wasm/dist/mirror.wasm; do
+			if [ -f "$wasm_file" ] && git diff --cached --quiet -- "$wasm_file" && ! git diff --quiet -- "$wasm_file"; then
+				git add -- "$wasm_file"
+				echo "📦 Auto-staged WASM asset: $wasm_file"
+			fi
+		done
+	fi
+	;;
+esac

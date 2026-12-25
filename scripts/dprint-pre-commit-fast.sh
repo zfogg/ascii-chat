@@ -33,31 +33,11 @@ git diff --cached --name-only -z --diff-filter=ACMR >"$staged_z"
 # Check out only staged files and formatter config files instead of the entire repo.
 git checkout-index --stdin -z -f --prefix="$scratch/tree/" <"$staged_z"
 
+# Copy root formatter config files.
 for cfg in dprint.json .clang-format .editorconfig pyproject.toml ruff.toml .ruff.toml; do
 	if [ -f "$root/$cfg" ] && [ ! -e "$scratch/tree/$cfg" ]; then
 		cp -- "$root/$cfg" "$scratch/tree/$cfg"
 	fi
-done
-
-# Also copy any nested formatter configs along parent directories of staged files.
-tr '\0' '\n' <"$staged_z" | awk -F/ '
-	{
-		dir = ""
-		for (i = 1; i < NF; i++) {
-			dir = (dir == "" ? $i : dir "/" $i)
-			if (!(dir in seen)) {
-				seen[dir] = 1
-				print dir
-			}
-		}
-	}
-' | while IFS= read -r dir; do
-	for cfg in dprint.json .clang-format .editorconfig pyproject.toml ruff.toml .ruff.toml; do
-		if [ -f "$root/$dir/$cfg" ] && [ ! -e "$scratch/tree/$dir/$cfg" ]; then
-			mkdir -p -- "$scratch/tree/$dir"
-			cp -- "$root/$dir/$cfg" "$scratch/tree/$dir/$cfg"
-		fi
-	done
 done
 
 patch="$scratch/format.patch"
