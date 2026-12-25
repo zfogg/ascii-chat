@@ -10,7 +10,17 @@ set(_env
     "PKG_CONFIG_PATH=${FONTCACHE_EXPAT_PREFIX}/lib/pkgconfig:${FONTCACHE_FREETYPE_PREFIX}/lib/pkgconfig"
     "PKG_CONFIG_LIBDIR=${FONTCACHE_EXPAT_PREFIX}/lib/pkgconfig:${FONTCACHE_FREETYPE_PREFIX}/lib/pkgconfig"
     --)
+set(_make_args "SUBDIRS=fontconfig fc-case fc-lang src conf.d its po po-conf")
 if(FONTCACHE_MUSL)
+  # Fontconfig 2.14.2 generates the case and language tables with host Python.
+  # Keep executable startup/runtime inputs on configure's link probes only.
+  # Otherwise Libtool embeds the compiler-rt archive inside libfontconfig.a.
+  set(_make_args "SUBDIRS=fontconfig fc-case fc-lang src conf.d" "LDFLAGS="
+      "noinst_PROGRAMS=")
+  # fcarch just prints the cache architecture. Compile its ABI assertions
+  # with the target compiler without linking or running a target utility.
+  set(_check_arch COMMAND ${_env} make -C src fcarch.o)
+  list(INSERT _env -1 "CC_FOR_BUILD=${FONTCACHE_CC_FOR_BUILD}")
   set(_wrapper "${CMAKE_BINARY_DIR}/configure-wrapper.sh")
   file(
     CONFIGURE
@@ -59,15 +69,13 @@ externalproject_add(
     --enable-static
     --disable-shared
     --with-baseconfigdir=${FONTCACHE_PREFIX}/etc/fonts
+    ${FONTCACHE_BUILD}
     ${FONTCACHE_HOST}
     # Only the library and its configuration data are needed by consumers.
     # Building upstream tests and command-line tools also tries to use APIs
     # unavailable to iOS targets.
-  BUILD_COMMAND
-    ${_env} make "SUBDIRS=fontconfig fc-case fc-lang src conf.d its po po-conf"
-  INSTALL_COMMAND
-    ${_env} make "SUBDIRS=fontconfig fc-case fc-lang src conf.d its po po-conf"
-    install
+  BUILD_COMMAND ${_env} make ${_make_args} ${_check_arch}
+  INSTALL_COMMAND ${_env} make ${_make_args} install
   INSTALL_BYPRODUCTS "${FONTCACHE_PREFIX}/lib/libfontconfig.a"
   LOG_CONFIGURE TRUE
   LOG_BUILD TRUE
