@@ -487,3 +487,88 @@ TEST_CASE_METHOD(
   CHECK(parse_ssh_private_key(path, &parsed) == ERROR_CRYPTO_KEY);
   CLEAR_ERRNO_ALL();
 }
+
+TEST_CASE("ssh_key_gcm/decrypts_aes256_gcm_and_extracts_header_pubkey",
+          "[ssh_key_gcm] [unit]") {
+  REQUIRE(sodium_init() >= 0);
+
+  char key_path[PLATFORM_MAX_PATH_LENGTH];
+  int fd = -1;
+  REQUIRE(platform_create_temp_file(key_path, sizeof(key_path),
+                                    "openssh-gcm-key", &fd) == 0);
+  platform_close(fd);
+  platform_delete_temp_file(key_path);
+
+  char pub_path[PLATFORM_MAX_PATH_LENGTH];
+  safe_snprintf(pub_path, sizeof(pub_path), "%s.pub", key_path);
+  defer(platform_delete_temp_file(key_path));
+  defer(platform_delete_temp_file(pub_path));
+
+  const char *gen_argv[] = {"ssh-keygen", "-q",
+                            "-t",         "ed25519",
+                            "-Z",         "aes256-gcm@openssh.com",
+                            "-N",         "gcm-test-passphrase",
+                            "-f",         key_path,
+                            NULL};
+  if (platform_execute_subprocess(gen_argv[0], gen_argv, NULL, 0, NULL, NULL) !=
+      0) {
+    SKIP("ssh-keygen with aes256-gcm@openssh.com is not available");
+  }
+
+  // Read expected Ed25519 public key from .pub, then delete .pub to verify
+  // .pub-less header extraction and decryption.
+  public_key_t expected_pub{};
+  FILE *pub_f = platform_fopen("test_gcm_pub", pub_path, "r");
+  REQUIRE(pub_f != nullptr);
+  char pub_line[BUFFER_SIZE_LARGE] = {0};
+  REQUIRE(fgets(pub_line, sizeof(pub_line), pub_f) != nullptr);
+  SAFE_FCLOSE(pub_f);
+  REQUIRE(parse_public_key(pub_line, &expected_pub) == ASCIICHAT_OK);
+  REQUIRE(expected_pub.type == KEY_TYPE_ED25519);
+  platform_delete_temp_file(pub_path);
+
+  // Extract public key directly from the encrypted private key header without
+  // any passphrase or .pub file.
+  uint8_t header_pub[ED25519_PUBLIC_KEY_SIZE] = {0};
+  REQUIRE(ssh_extract_ed25519_pubkey_from_private_file(key_path, header_pub) ==
+          ASCIICHAT_OK);
+  CHECK(sodium_memcmp(header_pub, expected_pub.key, ED25519_PUBLIC_KEY_SIZE) ==
+        0);
+
+  // Save/restore SSH_AUTH_SOCK and ASCII_CHAT_KEY_PASSWORD so we never touch
+  // any live ssh-agent or caller environment.
+  const char *orig_pw = SAFE_GETENV("ASCII_CHAT_KEY_PASSWORD");
+  std::string saved_pw = orig_pw ? orig_pw : "";
+  bool had_pw = (orig_pw != nullptr);
+  const char *orig_sock = SAFE_GETENV("SSH_AUTH_SOCK");
+  std::string saved_sock = orig_sock ? orig_sock : "";
+  bool had_sock = (orig_sock != nullptr);
+  defer({
+    if (had_pw) {
+      platform_setenv("ASCII_CHAT_KEY_PASSWORD", saved_pw.c_str());
+    } else {
+      platform_unsetenv("ASCII_CHAT_KEY_PASSWORD");
+    }
+    if (had_sock) {
+      platform_setenv("SSH_AUTH_SOCK", saved_sock.c_str());
+    } else {
+      platform_unsetenv("SSH_AUTH_SOCK");
+    }
+  });
+  platform_setenv("SSH_AUTH_SOCK", "");
+
+  // Wrong passphrase must fail GCM authentication.
+  private_key_t parsed{};
+  defer(sodium_memzero(&parsed, sizeof(parsed)));
+  platform_setenv("ASCII_CHAT_KEY_PASSWORD", "wrong-passphrase");
+  CHECK(parse_ssh_private_key(key_path, &parsed) == ERROR_CRYPTO_KEY);
+  CLEAR_ERRNO_ALL();
+
+  // Correct passphrase must decrypt aes256-gcm@openssh.com and match pubkey.
+  platform_setenv("ASCII_CHAT_KEY_PASSWORD", "gcm-test-passphrase");
+  REQUIRE(parse_ssh_private_key(key_path, &parsed) == ASCIICHAT_OK);
+  CHECK(parsed.type == KEY_TYPE_ED25519);
+  CHECK(sodium_memcmp(parsed.public_key, expected_pub.key,
+                      ED25519_PUBLIC_KEY_SIZE) == 0);
+  CLEAR_ERRNO_ALL();
+}

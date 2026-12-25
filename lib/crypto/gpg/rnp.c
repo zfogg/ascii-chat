@@ -12,6 +12,13 @@
 #include <rnp/rnp_err.h>
 #include <sodium.h>
 #include <sqlite3.h>
+#ifndef EMSCRIPTEN_BUILD
+#include <openssl/err.h>
+#include <openssl/opensslv.h>
+#if OPENSSL_VERSION_NUMBER >= 0x30000000L
+#include <openssl/provider.h>
+#endif
+#endif
 
 #include <ctype.h>
 #include <stdio.h>
@@ -313,7 +320,7 @@ asciichat_error_t openpgp_local_store(bool secret, rnp_ffi_t *ffi_out) {
     return result;
 
   rnp_ffi_t ffi = NULL;
-  defer(rnp_ffi_destroy(ffi));
+  defer(openpgp_ffi_destroy(ffi));
   if (rnp_ffi_create(&ffi, "KBX", "G10") ||
       rnp_ffi_set_pass_provider(ffi, openpgp_password, NULL))
     return SET_ERRNO(ERROR_CRYPTO_INIT, "Cannot initialize OpenPGP key store");
@@ -359,7 +366,7 @@ asciichat_error_t openpgp_local_key(const char *id, bool secret,
   *ffi_out = NULL;
   *key_out = NULL;
   rnp_ffi_t ffi = NULL;
-  defer(rnp_ffi_destroy(ffi));
+  defer(openpgp_ffi_destroy(ffi));
   asciichat_error_t result = openpgp_local_store(secret, &ffi);
   if (result != ASCIICHAT_OK)
     return result;
@@ -516,7 +523,7 @@ static asciichat_error_t imported_signing_key(const void *data, size_t size,
                      "Invalid OpenPGP key input or output");
 
   rnp_ffi_t ffi = NULL;
-  defer(rnp_ffi_destroy(ffi));
+  defer(openpgp_ffi_destroy(ffi));
   if (rnp_ffi_create(&ffi, "GPG", "GPG") ||
       rnp_ffi_set_pass_provider(ffi, openpgp_password, NULL))
     return SET_ERRNO(ERROR_CRYPTO_INIT, "Cannot initialize OpenPGP import");
@@ -561,4 +568,19 @@ asciichat_error_t
 openpgp_import_public(const void *data, size_t size,
                       uint8_t public_key[ED25519_PUBLIC_KEY_SIZE]) {
   return imported_signing_key(data, size, public_key, NULL);
+}
+
+void openpgp_ffi_destroy(rnp_ffi_t ffi) {
+  if (!ffi)
+    return;
+  rnp_ffi_destroy(ffi);
+#if !defined(EMSCRIPTEN_BUILD) && OPENSSL_VERSION_NUMBER >= 0x30000000L
+  // RNP's OpenSSL 3/4 backend explicitly loads and unloads the process-global
+  // "default" provider, which disables automatic fallback loading for later
+  // OpenSSL callers (libwebsockets, QUIC/ngtcp2, TLS).
+  if (!OSSL_PROVIDER_available(NULL, "default")) {
+    (void)OSSL_PROVIDER_load(NULL, "default");
+  }
+  ERR_clear_error();
+#endif
 }

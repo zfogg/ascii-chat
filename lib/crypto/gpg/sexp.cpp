@@ -46,6 +46,65 @@ bool normalize_ed25519_part(const sexp::sexp_simple_string_t &raw,
   return true;
 }
 
+/**
+ * @brief Extract and normalize the `(r <bytes>)` and `(s <bytes>)` components
+ * from an `(eddsa ...)` S-expression list into a 64-byte raw Ed25519 signature.
+ */
+asciichat_error_t
+extract_eddsa_components(const sexp::sexp_list_t &eddsa,
+                         uint8_t parsed[ED25519_SIGNATURE_SIZE]) {
+  bool has_r = false;
+  bool has_s = false;
+
+  // Walk all child lists in arbitrary order, tolerating extra metadata tags.
+  for (size_t i = 1; i < eddsa.size(); ++i) {
+    const auto *field = eddsa.sexp_list_at(i);
+    if (!field || field->size() < 2) {
+      continue;
+    }
+    const auto *name = field->sexp_simple_string_at(0);
+    if (!name) {
+      continue;
+    }
+
+    if (*name == "r") {
+      if (has_r || field->size() != 2) {
+        return SET_ERRNO(
+            ERROR_CRYPTO,
+            "Invalid Ed25519 signature S-expression: malformed r field");
+      }
+      const auto *val = field->sexp_simple_string_at(1);
+      if (!val || !normalize_ed25519_part(*val, parsed)) {
+        return SET_ERRNO(
+            ERROR_CRYPTO,
+            "Invalid Ed25519 signature S-expression: invalid r value");
+      }
+      has_r = true;
+    } else if (*name == "s") {
+      if (has_s || field->size() != 2) {
+        return SET_ERRNO(
+            ERROR_CRYPTO,
+            "Invalid Ed25519 signature S-expression: malformed s field");
+      }
+      const auto *val = field->sexp_simple_string_at(1);
+      if (!val ||
+          !normalize_ed25519_part(*val, parsed + ED25519_SIGNATURE_PART_SIZE)) {
+        return SET_ERRNO(
+            ERROR_CRYPTO,
+            "Invalid Ed25519 signature S-expression: invalid s value");
+      }
+      has_s = true;
+    }
+  }
+
+  if (!has_r || !has_s) {
+    return SET_ERRNO(
+        ERROR_CRYPTO,
+        "Invalid Ed25519 signature S-expression: missing r or s component");
+  }
+  return ASCIICHAT_OK;
+}
+
 } // namespace
 
 extern "C" asciichat_error_t
@@ -58,6 +117,7 @@ gpg_parse_ed25519_sig_sexp(const uint8_t *data, size_t len,
   }
 
   try {
+    // Parse the top-level canonical S-expression and reject trailing bytes.
     std::string input(reinterpret_cast<const char *>(data), len);
     std::istringstream stream(input, std::ios::binary);
     sexp::sexp_input_stream_t sis(&stream);
@@ -75,6 +135,7 @@ gpg_parse_ed25519_sig_sexp(const uint8_t *data, size_t len,
           "Invalid Ed25519 signature S-expression: trailing bytes");
     }
 
+    // Verify the outer (sig-val ...) envelope.
     const auto *root = root_obj->sexp_list_view();
     if (!root || root->size() < 2) {
       return SET_ERRNO(ERROR_CRYPTO,
@@ -88,6 +149,7 @@ gpg_parse_ed25519_sig_sexp(const uint8_t *data, size_t len,
           "Invalid Ed25519 signature S-expression: missing sig-val tag");
     }
 
+    // Locate the unique (eddsa ...) child list, ignoring sibling tags.
     const sexp::sexp_list_t *eddsa = nullptr;
     for (size_t i = 1; i < root->size(); ++i) {
       const auto *child = root->sexp_list_at(i);
@@ -111,54 +173,11 @@ gpg_parse_ed25519_sig_sexp(const uint8_t *data, size_t len,
           "Invalid Ed25519 signature S-expression: missing eddsa body");
     }
 
+    // Extract into a staging buffer so sig_out is untouched on error.
     uint8_t parsed[ED25519_SIGNATURE_SIZE] = {0};
-    bool has_r = false;
-    bool has_s = false;
-
-    for (size_t i = 1; i < eddsa->size(); ++i) {
-      const auto *field = eddsa->sexp_list_at(i);
-      if (!field || field->size() < 2) {
-        continue;
-      }
-      const auto *name = field->sexp_simple_string_at(0);
-      if (!name) {
-        continue;
-      }
-
-      if (*name == "r") {
-        if (has_r || field->size() != 2) {
-          return SET_ERRNO(
-              ERROR_CRYPTO,
-              "Invalid Ed25519 signature S-expression: malformed r field");
-        }
-        const auto *val = field->sexp_simple_string_at(1);
-        if (!val || !normalize_ed25519_part(*val, parsed)) {
-          return SET_ERRNO(
-              ERROR_CRYPTO,
-              "Invalid Ed25519 signature S-expression: invalid r value");
-        }
-        has_r = true;
-      } else if (*name == "s") {
-        if (has_s || field->size() != 2) {
-          return SET_ERRNO(
-              ERROR_CRYPTO,
-              "Invalid Ed25519 signature S-expression: malformed s field");
-        }
-        const auto *val = field->sexp_simple_string_at(1);
-        if (!val || !normalize_ed25519_part(
-                        *val, parsed + ED25519_SIGNATURE_PART_SIZE)) {
-          return SET_ERRNO(
-              ERROR_CRYPTO,
-              "Invalid Ed25519 signature S-expression: invalid s value");
-        }
-        has_s = true;
-      }
-    }
-
-    if (!has_r || !has_s) {
-      return SET_ERRNO(
-          ERROR_CRYPTO,
-          "Invalid Ed25519 signature S-expression: missing r or s component");
+    asciichat_error_t rc = extract_eddsa_components(*eddsa, parsed);
+    if (rc != ASCIICHAT_OK) {
+      return rc;
     }
 
     std::memcpy(sig_out, parsed, ED25519_SIGNATURE_SIZE);

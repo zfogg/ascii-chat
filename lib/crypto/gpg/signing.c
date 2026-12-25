@@ -28,7 +28,7 @@ asciichat_error_t gpg_sign_with_key(const char *key_id, const uint8_t *message,
   rnp_input_t input = NULL;
   rnp_output_t output = NULL;
   rnp_op_sign_t operation = NULL;
-  defer(rnp_ffi_destroy(ffi));
+  defer(openpgp_ffi_destroy(ffi));
   defer(rnp_key_handle_destroy(key));
   defer(rnp_input_destroy(input));
   defer(rnp_output_destroy(output));
@@ -88,7 +88,7 @@ sign_raw_challenge(const char *key_id, const char *grip, const uint8_t *message,
 
   rnp_ffi_t ffi = NULL;
   rnp_key_handle_t key = NULL;
-  defer(rnp_ffi_destroy(ffi));
+  defer(openpgp_ffi_destroy(ffi));
   defer(rnp_key_handle_destroy(key));
   asciichat_error_t rc = openpgp_local_key(key_id, true, &ffi, &key);
   if (rc != ASCIICHAT_OK)
