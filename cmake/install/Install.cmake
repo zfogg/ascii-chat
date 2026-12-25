@@ -296,11 +296,24 @@ install(
   FILES_MATCHING
   PATTERN "*.h")
 
-# The public crypto headers include sodium.h. Windows ships the development
-# headers with the matched library because vcpkg is a build-time provider.
-if(WIN32)
+# The public crypto headers include sodium.h. Self-contained static SDK
+# archives (Windows, macOS static Release, and Linux musl) ship the development
+# headers alongside libasciichat.a so sdk-consumer builds from the SDK root.
+if(WIN32 OR (APPLE AND NOT BUILD_SHARED_LIBS) OR USE_MUSL)
   get_target_property(_sdk_sodium_includes libsodium
                       INTERFACE_INCLUDE_DIRECTORIES)
+  if(NOT _sdk_sodium_includes)
+    get_target_property(_sdk_sodium_libs libsodium INTERFACE_LINK_LIBRARIES)
+    foreach(_sdk_sodium_lib IN LISTS _sdk_sodium_libs)
+      if(TARGET "${_sdk_sodium_lib}")
+        get_target_property(_sdk_sodium_includes "${_sdk_sodium_lib}"
+                            INTERFACE_INCLUDE_DIRECTORIES)
+        if(_sdk_sodium_includes)
+          break()
+        endif()
+      endif()
+    endforeach()
+  endif()
   foreach(_sdk_sodium_include IN LISTS _sdk_sodium_includes)
     if(EXISTS "${_sdk_sodium_include}/sodium.h")
       install(
