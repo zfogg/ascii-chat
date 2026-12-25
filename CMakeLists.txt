@@ -562,9 +562,9 @@ foreach(
   ffmpeg-release
   openssl-musl
   rnp-build
-  libssh-ready
-  libassuan-ready
-  libgpg-error-ready
+  libssh-build
+  libassuan-build
+  libgpg-error-build
   libassuan-musl
   libgpg-error-musl)
   if(TARGET "${_dependency}")
