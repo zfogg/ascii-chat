@@ -190,7 +190,8 @@
  * **Purpose:** Support for GPG keys and GPG agent integration
  *
  * **Submodules:**
- * - **agent.h** - GPG agent communication protocol
+ * - **agent.h / agent.c** - GPG agent Assuan IPC client built on `libassuan` + `libgpg-error` (with on-demand `gpg-agent` launch via `gpgconf`)
+ * - **sexp.cpp** - `rnp-sexpp` parser for `PKSIGN` Ed25519 S-expression responses
  * - **export.h** - Export keys from GPG keyring
  * - **signing.h** - Signing operations with GPG
  * - **verification.h** - Signature verification with GPG
@@ -557,9 +558,11 @@
  *
  * **Dependencies:**
  * - `libsodium` - Modern cryptography (X25519, XChaCha20-Poly1305, XSalsa20-Poly1305, Argon2id, Ed25519)
- * - `BearSSL` - TLS for HTTPS key fetching
- * - `OpenSSL` - System integration (gpg-agent communication)
- * - `libgpgme` (optional) - GPG operations
+ * - `OpenSSL` - Crypto backend for RNP, libssh, and TLS transports
+ * - `RNP` (`rnp`, `rnp-json-c`, `rnp-sexpp`) - Embedded OpenPGP keyring/packet operations and `PKSIGN` S-expression parsing
+ * - `libassuan` + `libgpg-error` - Native Assuan IPC with `gpg-agent`
+ * - `libssh` - OpenSSH Ed25519 key parsing and decryption
+ * - `BearSSL` + `libsodium-bcrypt-pbkdf` - HTTPS key fetching (with in-memory TTL caching) and AEAD OpenSSH key decryption
  *
  * **Testing:**
  * ```bash
@@ -581,7 +584,7 @@
  * **Initialization:**
  * - `crypto_init()` - ~100μs (libsodium init + key generation)
  * - `ssh_keys_parse()` - ~50μs (format detection + parsing)
- * - `gpg_export_public_key()` - ~500ms (calls external gpg process)
+ * - `gpg_export_public_key()` - Embedded RNP/SQLite keyring lookup (no external `gpg` process required)
  *
  * **Handshake:**
  * - Key exchange - ~500μs (X25519 computation)

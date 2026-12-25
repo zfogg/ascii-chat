@@ -43,10 +43,14 @@
  * ```
  *
  * **Supported Operations**:
- * - Parse SSH public key from string
- * - Parse SSH private key from file
+ * - Parse SSH public and private keys via `libssh` (with native AEAD decryption
+ *   for `aes256-gcm@openssh.com` and `chacha20-poly1305@openssh.com` containers)
+ * - Match `github:` / `gitlab:` Ed25519 keys against `ssh-agent` or local
+ *   `~/.ssh` private key headers (even without a matching `.pub` file)
  * - Validate key file permissions
- * - Support for encrypted private keys (with password prompt)
+ * - Support for encrypted private keys (with password prompt or
+ *   `ASCII_CHAT_KEY_PASSWORD`) and automatic caching in `ssh-agent` (launched
+ *   on demand when `SSH_AUTH_SOCK` is not explicitly overridden)
  * - Convert Ed25519 to X25519 for key exchange
  *
  * **Example**:
@@ -79,16 +83,22 @@
  * - Resolve Ed25519 signing keys by an 8- or 16-digit key ID or a full fingerprint and read their keygrip and expiration.
  * - Sign and verify detached OpenPGP packets with RNP and OpenSSL.
  * - Sign and verify raw Ed25519 authentication challenges with libsodium.
- * - Sign with agent-managed keys over Assuan when an existing gpg-agent is available.
+ * - Sign with agent-managed keys over Assuan via `libassuan` + `libgpg-error`,
+ *   parsing `PKSIGN` S-expression responses with `rnp-sexpp`.
  *
  * On Windows, local key lookup reads `GNUPGHOME` first, then
- * `HKCU\Software\GNU\GnuPG:HomeDir`, then the `gnupg` directory in `APPDATA`.
+ * `HKCU\Software\GNU\GnuPG:HomeDir`, then the `gnupg` directory in `APPDATA`,
+ * while `S.gpg-agent` socket discovery probes `%LOCALAPPDATA%\gnupg` before
+ * `%APPDATA%\gnupg` when `GNUPGHOME` is unset.
  *
  * Software keys use the native OpenPGP path. Protected software keys can read
  * their passphrase from `ASCII_CHAT_KEY_PASSWORD`. Interactive OpenPGP unlocks
  * allow up to three attempts. With `ASCII_CHAT_KEY_PASSWORD` set, ascii-chat
- * tries that passphrase once. Agent-managed keys use the
- * socket in the configured GnuPG home or `ASCII_CHAT_GPG_AGENT_SOCKET`.
+ * tries that passphrase once. Agent-managed keys connect to the socket in the
+ * configured GnuPG home or `ASCII_CHAT_GPG_AGENT_SOCKET`. When private-key
+ * agent operations are needed and `ASCII_CHAT_GPG_AGENT_SOCKET` is not
+ * explicitly overridden, ascii-chat can launch `gpg-agent` on demand via
+ * `gpgconf` (preferring native Gpg4win `gpgconf.exe` on Windows).
  * On Unix, ascii-chat also checks standard runtime directories. If those
  * checks fail, it can use an installed `gpgconf` to locate a custom socket.
  * It forwards the current terminal, display, and locale settings to the agent

@@ -568,10 +568,13 @@ ascii-chat is built on operating system code and several libraries.
 - [**PCRE2**](https://www.pcre.org/) - Regular expressions for strings; validation and parsing and search
 - [**ICU**](https://icu.unicode.org/) - Unicode and locale support
 - [**libsodium**](https://libsodium.org/) - End-to-end encryption and authentication
-- [**libsodium-bcrypt-pbkdf**](https://github.com/imaami/libsodium-bcrypt-pbkdf) - Decrypt password-protected SSH Ed25519 keys
-- [**OpenSSL**](https://www.openssl.org/) - TLS for network transports and the crypto backend for OpenPGP
-- [**RNP**](https://github.com/rnpgp/rnp) - Embedded OpenPGP keyring and packet operations, with json-c bundled as an RNP dependency
-- [**BearSSL**](https://bearssl.org/) - HTTPS client for GitHub/GitLab key fetching; AES for SSH key decryption
+- [**libsodium-bcrypt-pbkdf**](https://github.com/imaami/libsodium-bcrypt-pbkdf) - Key derivation for AEAD-encrypted OpenSSH Ed25519 private keys
+- [**OpenSSL**](https://www.openssl.org/) - TLS for network transports and the crypto backend for OpenPGP and libssh
+- [**RNP**](https://github.com/rnpgp/rnp) - Embedded OpenPGP keyring and packet operations, with `json-c` and `sexpp` bundled as RNP dependencies
+- [**libassuan**](https://gnupg.org/software/libassuan/) - Assuan IPC client for communicating with `gpg-agent`
+- [**libgpg-error**](https://gnupg.org/software/libgpg-error/) - Common error codes and runtime support for `libassuan`
+- [**libssh**](https://www.libssh.org/) - OpenSSH Ed25519 public and private key parsing and decryption
+- [**BearSSL**](https://bearssl.org/) - HTTPS client for GitHub/GitLab key fetching; AES-GCM for AEAD-encrypted OpenSSH private keys
 - [**zlib**](https://zlib.net/) - Compression support required by libwebsockets and FFmpeg
 - [**zstd**](https://facebook.github.io/zstd/) - Network data compression
 - [**Opus**](https://opus-codec.org/) - Audio codec for low-latency voice transmission
