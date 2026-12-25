@@ -48,8 +48,9 @@ bool normalize_ed25519_part(const sexp::sexp_simple_string_t &raw,
 
 } // namespace
 
-extern "C" asciichat_error_t gpg_parse_ed25519_sig_sexp(
-    const uint8_t *data, size_t len, uint8_t sig_out[ED25519_SIGNATURE_SIZE]) {
+extern "C" asciichat_error_t
+gpg_parse_ed25519_sig_sexp(const uint8_t *data, size_t len,
+                           uint8_t sig_out[ED25519_SIGNATURE_SIZE]) {
   if (!data || len == 0 || !sig_out) {
     return SET_ERRNO(
         ERROR_INVALID_PARAM,
@@ -144,8 +145,8 @@ extern "C" asciichat_error_t gpg_parse_ed25519_sig_sexp(
               "Invalid Ed25519 signature S-expression: malformed s field");
         }
         const auto *val = field->sexp_simple_string_at(1);
-        if (!val ||
-            !normalize_ed25519_part(*val, parsed + ED25519_SIGNATURE_PART_SIZE)) {
+        if (!val || !normalize_ed25519_part(
+                        *val, parsed + ED25519_SIGNATURE_PART_SIZE)) {
           return SET_ERRNO(
               ERROR_CRYPTO,
               "Invalid Ed25519 signature S-expression: invalid s value");

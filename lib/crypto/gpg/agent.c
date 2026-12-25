@@ -155,6 +155,7 @@ static assuan_context_t connect_agent_path(const char *path) {
   if (!path || !*path)
     return NULL;
 
+  (void)gpg_err_init();
   (void)assuan_sock_init();
 
   assuan_context_t ctx = NULL;
@@ -372,9 +373,8 @@ asciichat_error_t gpg_agent_sign(gpg_agent_t *agent, const char *keygrip,
   // 1. Set the key to use (SIGKEY command)
   char sigkey_cmd[CRYPTO_GPG_AGENT_SIGKEY_CMD_BUFFER_SIZE];
   safe_snprintf(sigkey_cmd, sizeof(sigkey_cmd), "SIGKEY %s", keygrip);
-  gpg_error_t err =
-      assuan_transact(agent->ctx, sigkey_cmd, NULL, NULL, NULL, NULL, NULL,
-                      NULL);
+  gpg_error_t err = assuan_transact(agent->ctx, sigkey_cmd, NULL, NULL, NULL,
+                                    NULL, NULL, NULL);
   if (err != 0) {
     return SET_ERRNO(ERROR_CRYPTO, "SIGKEY failed: %s", gpg_strerror(err));
   }

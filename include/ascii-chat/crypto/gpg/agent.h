@@ -168,8 +168,9 @@ asciichat_error_t gpg_agent_sign(gpg_agent_t *agent, const char *keygrip,
  *
  * @ingroup crypto
  */
-asciichat_error_t gpg_parse_ed25519_sig_sexp(
-    const uint8_t *data, size_t len, uint8_t sig_out[ED25519_SIGNATURE_SIZE]);
+asciichat_error_t
+gpg_parse_ed25519_sig_sexp(const uint8_t *data, size_t len,
+                           uint8_t sig_out[ED25519_SIGNATURE_SIZE]);
 
 /**
  * @brief Check whether gpg-agent holds the private key for a keygrip

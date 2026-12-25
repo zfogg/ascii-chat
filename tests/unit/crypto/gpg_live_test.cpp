@@ -435,7 +435,7 @@ TEST_CASE("gpg_agent_wire/"
   log_init(NULL, LOG_FATAL, false, false);
   REQUIRE(socket_init() == 0);
 
-  const char *prev_socket_env = getenv("ASCII_CHAT_GPG_AGENT_SOCKET");
+  const char *prev_socket_env = SAFE_GETENV("ASCII_CHAT_GPG_AGENT_SOCKET");
   std::string saved_socket_env = prev_socket_env ? prev_socket_env : "";
   bool had_socket_env = (prev_socket_env != nullptr);
 
@@ -449,8 +449,8 @@ TEST_CASE("gpg_agent_wire/"
     char suffix[17] = {};
     sodium_bin2hex(suffix, sizeof(suffix), rnd.data(), rnd.size());
 #ifdef _WIN32
-    auto dir =
-        std::filesystem::temp_directory_path() / (std::string("ac-w-") + suffix);
+    auto dir = std::filesystem::temp_directory_path() /
+               (std::string("ac-w-") + suffix);
 #else
     auto dir = std::filesystem::path("/tmp") / (std::string("ac-w-") + suffix);
 #endif
@@ -461,13 +461,15 @@ TEST_CASE("gpg_agent_wire/"
     sockaddr_in address{};
     address.sin_family = AF_INET;
     address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-    socket_t listener = socket_create("gpg-wire-listen", AF_INET, SOCK_STREAM, 0);
+    socket_t listener =
+        socket_create("gpg-wire-listen", AF_INET, SOCK_STREAM, 0);
 #else
     sockaddr_un address{};
     address.sun_family = AF_UNIX;
     REQUIRE(endpoint.size() < sizeof(address.sun_path));
     std::memcpy(address.sun_path, endpoint.c_str(), endpoint.size() + 1);
-    socket_t listener = socket_create("gpg-wire-listen", AF_UNIX, SOCK_STREAM, 0);
+    socket_t listener =
+        socket_create("gpg-wire-listen", AF_UNIX, SOCK_STREAM, 0);
 #endif
     REQUIRE(listener != INVALID_SOCKET_VALUE);
     REQUIRE(socket_bind(listener, reinterpret_cast<const sockaddr *>(&address),
@@ -511,7 +513,8 @@ TEST_CASE("gpg_agent_wire/"
       pollfd pfd{listener, POLLIN, 0};
       if (socket_poll(&pfd, 1, 5'000'000'000LL) <= 0)
         return;
-      socket_t peer = socket_accept(listener, nullptr, nullptr, "gpg-wire-peer");
+      socket_t peer =
+          socket_accept(listener, nullptr, nullptr, "gpg-wire-peer");
       if (peer == INVALID_SOCKET_VALUE)
         return;
       socket_set_timeout(peer, 5'000'000'000ULL);
@@ -573,9 +576,9 @@ TEST_CASE("gpg_agent_wire/"
     std::memset(actual, 0xa5, sizeof(actual));
     size_t signature_len = 999;
     const uint8_t message[] = "wire";
-    asciichat_error_t result = gpg_agent_sign(
-        client, "0123456789012345678901234567890123456789", message,
-        sizeof(message), actual, &signature_len);
+    asciichat_error_t result =
+        gpg_agent_sign(client, "0123456789012345678901234567890123456789",
+                       message, sizeof(message), actual, &signature_len);
 
     gpg_agent_disconnect(client);
     server_future.get();
