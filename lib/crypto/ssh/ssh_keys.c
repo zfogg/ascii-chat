@@ -92,9 +92,12 @@ decrypt_openssh_private_key(const uint8_t *encrypted_blob, size_t blob_len,
   // OpenSSH uses: key_len + iv_len derived from bcrypt_pbkdf
   // For AES-256-CTR/CBC: key=32 bytes, iv=16 bytes = 48 bytes total
   // For aes256-gcm@openssh.com: key=32 bytes, iv=12 bytes = 44 bytes total
+  // For chacha20-poly1305@openssh.com: 64 bytes (K_1[32] + K_2[32]), iv=0
   const bool is_gcm = strcmp(cipher_name, "aes256-gcm@openssh.com") == 0;
-  const size_t key_size = 32;
-  const size_t iv_size = is_gcm ? 12 : 16;
+  const bool is_chachapoly =
+      strcmp(cipher_name, "chacha20-poly1305@openssh.com") == 0;
+  const size_t key_size = is_chachapoly ? 64 : 32;
+  const size_t iv_size = is_chachapoly ? 0 : (is_gcm ? 12 : 16);
   const size_t derived_size = key_size + iv_size;
 
   SAFE_MALLOC_DEFER_FREE(derived, derived_size, uint8_t *);
@@ -115,13 +118,36 @@ decrypt_openssh_private_key(const uint8_t *encrypted_blob, size_t blob_len,
   const uint8_t *key = derived;
   const uint8_t *derived_iv = derived + key_size;
 
-  // Decrypt using BearSSL
+  // Decrypt using BearSSL / libsodium
   SAFE_MALLOC_DEFER_FREE(decrypted, blob_len, uint8_t *);
   if (!decrypted) {
     return SET_ERRNO(ERROR_MEMORY, "Failed to allocate memory for decryption");
   }
 
-  if (is_gcm) {
+  if (is_chachapoly) {
+    if (!auth_tag) {
+      return SET_ERRNO(ERROR_CRYPTO_KEY,
+                       "Missing Poly1305 authentication tag for %s",
+                       cipher_name);
+    }
+    // OpenSSH chacha20-poly1305@openssh.com for private keys uses seqnr=0
+    // (8-byte all-zero DJB ChaCha20 nonce) and aadlen=0:
+    //   - poly_key = ChaCha20(K_1, nonce=0, counter=0)[0..31]
+    //   - verify Poly1305(ciphertext, poly_key) == auth_tag
+    //   - plaintext = ChaCha20(K_1, nonce=0, counter=1) XOR ciphertext
+    const uint8_t nonce8[crypto_stream_chacha20_NONCEBYTES] = {0};
+    uint8_t poly_key[crypto_onetimeauth_poly1305_KEYBYTES] = {0};
+    defer(sodium_memzero(poly_key, sizeof(poly_key)));
+    crypto_stream_chacha20(poly_key, sizeof(poly_key), nonce8, key);
+    if (crypto_onetimeauth_poly1305_verify(auth_tag, encrypted_blob, blob_len,
+                                           poly_key) != 0) {
+      return SET_ERRNO(ERROR_CRYPTO_KEY,
+                       "Incorrect passphrase or corrupted SSH private key "
+                       "(Poly1305 authentication failed)");
+    }
+    crypto_stream_chacha20_xor_ic(decrypted, encrypted_blob, blob_len, nonce8,
+                                  1, key);
+  } else if (is_gcm) {
     if (!auth_tag) {
       return SET_ERRNO(ERROR_CRYPTO_KEY,
                        "Missing GCM authentication tag for %s", cipher_name);
@@ -567,12 +593,13 @@ ssh_private_key_read_encryption(ssh_private_key_parse_t *state,
   // Check if we support this encryption method
   if (strcmp(state->ciphername, "aes256-ctr") != 0 &&
       strcmp(state->ciphername, "aes256-cbc") != 0 &&
-      strcmp(state->ciphername, "aes256-gcm@openssh.com") != 0) {
+      strcmp(state->ciphername, "aes256-gcm@openssh.com") != 0 &&
+      strcmp(state->ciphername, "chacha20-poly1305@openssh.com") != 0) {
     ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "Unsupported cipher '%s' for encrypted SSH key: %s\n"
                      "Supported ciphers: aes256-ctr, aes256-cbc, "
-                     "aes256-gcm@openssh.com",
+                     "aes256-gcm@openssh.com, chacha20-poly1305@openssh.com",
                      state->ciphername, key_path);
   }
 
@@ -731,15 +758,16 @@ static asciichat_error_t ssh_private_key_decrypt(ssh_private_key_parse_t *state,
                      key_path);
   }
 
-  // Extract encrypted blob and optional trailing 16-byte GCM tag
+  // Extract encrypted blob and optional trailing 16-byte AEAD tag
   const uint8_t *encrypted_blob = state->key_blob + encrypted_data_start;
   const uint8_t *auth_tag = NULL;
-  if (strcmp(state->ciphername, "aes256-gcm@openssh.com") == 0) {
+  if (strcmp(state->ciphername, "aes256-gcm@openssh.com") == 0 ||
+      strcmp(state->ciphername, "chacha20-poly1305@openssh.com") == 0) {
     if (state->key_blob_len - (encrypted_data_start + encrypted_data_len) <
         16) {
       ssh_private_key_cleanup(state);
       return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "Encrypted private key truncated at GCM tag: %s",
+                       "Encrypted private key truncated at AEAD tag: %s",
                        key_path);
     }
     auth_tag = state->key_blob + encrypted_data_start + encrypted_data_len;
