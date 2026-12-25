@@ -33,6 +33,12 @@ if(WIN32 OR EMSCRIPTEN)
   # trees invoke it under a lock; an unchanged child graph performs no work.
   set(_rnnoise_project "${CMAKE_CURRENT_LIST_DIR}/rnnoise")
   file(SHA256 "${_rnnoise_project}/CMakeLists.txt" _rnnoise_project_hash)
+  set(_rnnoise_parent_c_flags "${CMAKE_C_FLAGS}")
+  if(
+    WIN32 AND NOT "${CMAKE_C_FLAGS}" MATCHES
+    "(^|[ \t])[-/]D_CRT_SECURE_NO_WARNINGS([= \t]|$)")
+    string(APPEND CMAKE_C_FLAGS " -D_CRT_SECURE_NO_WARNINGS")
+  endif()
   set(_rnnoise_identity
       "${_rnnoise_project_hash}|${ASCIICHAT_RNNOISE_SOURCE_DIR}|${CMAKE_GENERATOR}|${CMAKE_GENERATOR_PLATFORM}|${CMAKE_GENERATOR_TOOLSET}|${CMAKE_SYSTEM_NAME}|${CMAKE_SYSTEM_PROCESSOR}|${CMAKE_C_COMPILER}|${CMAKE_C_COMPILER_VERSION}|${CMAKE_C_COMPILER_TARGET}|${CMAKE_TOOLCHAIN_FILE}|${CMAKE_SYSROOT}|${CMAKE_BUILD_TYPE}|${CMAKE_C_STANDARD}|${CMAKE_C_FLAGS}|${CMAKE_C_FLAGS_DEBUG}|${CMAKE_C_FLAGS_RELEASE}|${CMAKE_MSVC_RUNTIME_LIBRARY}|${CMAKE_POSITION_INDEPENDENT_CODE}|${CMAKE_C_FLAGS_RELWITHDEBINFO}|${CMAKE_C_FLAGS_MINSIZEREL}|${VCPKG_TARGET_TRIPLET}|${VCPKG_HOST_TRIPLET}|${ASCIICHAT_ENABLE_SANITIZERS}"
   )
@@ -75,6 +81,7 @@ if(WIN32 OR EMSCRIPTEN)
         "set(${_variable} [==[${${_variable}}]==] CACHE STRING \"\" FORCE)\n")
     endif()
   endforeach()
+  set(CMAKE_C_FLAGS "${_rnnoise_parent_c_flags}")
   string(
     APPEND _rnnoise_cache_text
     "set(RNNOISE_SOURCE_DIR [==[${ASCIICHAT_RNNOISE_SOURCE_DIR}]==] CACHE PATH \"\" FORCE)\n"

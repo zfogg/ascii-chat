@@ -156,9 +156,27 @@ function(asciichat_configure_quic)
     VCPKG_INSTALLED_DIR
     VCPKG_TARGET_TRIPLET)
     if(DEFINED ${_variable} AND NOT "${${_variable}}" STREQUAL "")
-      list(APPEND _quic_common_args "-D${_variable}:STRING=${${_variable}}")
+      set(_quic_var_value "${${_variable}}")
+      if(
+        WIN32
+        AND
+        _variable
+        STREQUAL
+        "CMAKE_C_FLAGS"
+        AND
+        NOT
+        "${_quic_var_value}"
+        MATCHES
+        "(^|[ \t])[-/]D_CRT_SECURE_NO_WARNINGS([= \t]|$)")
+        string(APPEND _quic_var_value " -D_CRT_SECURE_NO_WARNINGS")
+      endif()
+      list(APPEND _quic_common_args "-D${_variable}:STRING=${_quic_var_value}")
     endif()
   endforeach()
+  if(WIN32 AND (NOT DEFINED CMAKE_C_FLAGS OR "${CMAKE_C_FLAGS}" STREQUAL ""))
+    list(APPEND _quic_common_args
+         "-DCMAKE_C_FLAGS:STRING=-D_CRT_SECURE_NO_WARNINGS")
+  endif()
   # Explicitly clear a previously cached parent toolchain in a reused
   # generator-specific directory; ngtcp2/nghttp3 receive their dependency
   # locations through the arguments below and do not need vcpkg's toolchain.
