@@ -523,9 +523,9 @@ asciichat_error_t crypto_handshake_client_key_exchange(
       response_size += 1; // Just the length byte (0)
     }
 
-    bool include_server_verify_proof =
-        ctx->verify_server_key && server_has_identity &&
-        ctx->crypto_ctx.key_exchange_complete;
+    bool include_server_verify_proof = ctx->verify_server_key &&
+                                       server_has_identity &&
+                                       ctx->crypto_ctx.key_exchange_complete;
     if (include_server_verify_proof) {
       response_size += AUTH_HMAC_SIZE;
     }

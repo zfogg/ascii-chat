@@ -236,15 +236,16 @@ static asciichat_error_t save_raw_cache_file(const char *path,
   size_t written = fwrite(content, 1, len, f);
   fclose(f);
   if (written != len) {
-    return SET_ERRNO_SYS(ERROR_FILE_OPERATION,
-                         "Failed to write cache file: %s", path);
+    return SET_ERRNO_SYS(ERROR_FILE_OPERATION, "Failed to write cache file: %s",
+                         path);
   }
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t
-fetch_and_cache_key_url(const char *url, const char *cache_path,
-                        public_key_t *key_out, bool *cached_out) {
+static asciichat_error_t fetch_and_cache_key_url(const char *url,
+                                                 const char *cache_path,
+                                                 public_key_t *key_out,
+                                                 bool *cached_out) {
   if (cached_out) {
     *cached_out = false;
   }
@@ -443,9 +444,9 @@ discovery_keys_verify(const char *acds_server, const char *key_spec,
     // download and cache BOTH SSH and GPG keyfiles from the official site.
     char ssh_cache_path[PLATFORM_MAX_PATH_LENGTH];
     char gpg_cache_path[PLATFORM_MAX_PATH_LENGTH];
-    bool have_ssh_path = discovery_keys_get_cache_path(
-                             acds_server, ssh_cache_path,
-                             sizeof(ssh_cache_path)) == ASCIICHAT_OK;
+    bool have_ssh_path =
+        discovery_keys_get_cache_path(acds_server, ssh_cache_path,
+                                      sizeof(ssh_cache_path)) == ASCIICHAT_OK;
     bool have_gpg_path = discovery_keys_get_gpg_cache_path(
                              acds_server, gpg_cache_path,
                              sizeof(gpg_cache_path)) == ASCIICHAT_OK;
@@ -484,9 +485,9 @@ discovery_keys_verify(const char *acds_server, const char *key_spec,
              "Delete the cached public keys and try again:\n  %s\n  %s",
              acds_server, have_ssh_path ? ssh_cache_path : "(unavailable)",
              have_gpg_path ? gpg_cache_path : "(unavailable)");
-      return SET_ERRNO(
-          ERROR_CRYPTO_VERIFICATION,
-          "Published SSH and GPG keys for %s do not match", acds_server);
+      return SET_ERRNO(ERROR_CRYPTO_VERIFICATION,
+                       "Published SSH and GPG keys for %s do not match",
+                       acds_server);
     }
 
     if (ssh_result == ASCIICHAT_OK) {
