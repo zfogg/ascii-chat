@@ -71,8 +71,18 @@ endif()
 if(PLATFORM_IOS)
   include(ExternalProject)
 
-  set(LIBGPG_ERROR_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/libgpg-error/install")
-  set(LIBGPG_ERROR_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/libgpg-error/build")
+  file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _libgpg_error_script_id)
+  string(
+    SHA256 _libgpg_error_musl_id
+    "${_libgpg_error_script_id}|${ASCIICHAT_CLANG_EXECUTABLE}|${MUSL_TARGET}|${MUSL_KERNEL_CFLAGS}|${CMAKE_BUILD_TYPE}"
+  )
+  string(SUBSTRING "${_libgpg_error_musl_id}" 0 16 _libgpg_error_musl_id)
+  set(LIBGPG_ERROR_PREFIX
+      "${DEPENDENCY_CACHE_BUILD_DIR}/libgpg-error/${_libgpg_error_musl_id}/install"
+  )
+  set(LIBGPG_ERROR_BUILD_DIR
+      "${DEPENDENCY_CACHE_BUILD_DIR}/libgpg-error/${_libgpg_error_musl_id}/build"
+  )
 
   string(TOLOWER "${CMAKE_OSX_SYSROOT}" _ios_sysroot_lower)
   if(BUILD_IOS_SIM OR _ios_sysroot_lower MATCHES "iphonesimulator")
@@ -152,8 +162,18 @@ endif()
 if(USE_MUSL)
   include(ExternalProject)
 
-  set(LIBGPG_ERROR_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/libgpg-error/install")
-  set(LIBGPG_ERROR_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/libgpg-error/build")
+  file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _libgpg_error_script_id)
+  string(
+    SHA256 _libgpg_error_musl_id
+    "${_libgpg_error_script_id}|${ASCIICHAT_CLANG_EXECUTABLE}|${MUSL_TARGET}|${MUSL_KERNEL_CFLAGS}|${CMAKE_BUILD_TYPE}"
+  )
+  string(SUBSTRING "${_libgpg_error_musl_id}" 0 16 _libgpg_error_musl_id)
+  set(LIBGPG_ERROR_PREFIX
+      "${DEPENDENCY_CACHE_BUILD_DIR}/libgpg-error/${_libgpg_error_musl_id}/install"
+  )
+  set(LIBGPG_ERROR_BUILD_DIR
+      "${DEPENDENCY_CACHE_BUILD_DIR}/libgpg-error/${_libgpg_error_musl_id}/build"
+  )
   set(_libgpg_error_cc_wrapper "${LIBGPG_ERROR_BUILD_DIR}/musl-cc.sh")
   file(MAKE_DIRECTORY "${LIBGPG_ERROR_BUILD_DIR}")
   file(
@@ -164,7 +184,7 @@ case \" \$* \" in
     exec \"${ASCIICHAT_CLANG_EXECUTABLE}\" \"\$@\"
     ;;
   *)
-    exec \"${ASCIICHAT_CLANG_EXECUTABLE}\" \"\$@\" -Wl,--start-group -lc -lm \"${ASCIICHAT_COMPILER_RT_BUILTINS}\" -Wl,--end-group
+    exec \"${ASCIICHAT_CLANG_EXECUTABLE}\" \"\$@\" -Wl,--start-group -lc -lm \"${MUSL_COMPILER_RT_PATH}\" -Wl,--end-group
     ;;
 esac
 ")
@@ -197,8 +217,7 @@ esac
       "CC=${_libgpg_error_cc_wrapper}"
       "CFLAGS=${MUSL_KERNEL_CFLAGS} ${ASCIICHAT_MUSL_TARGET_FLAG} -fPIC"
       "LDFLAGS=${MUSL_DEP_LDFLAGS}"
-      "LIBS=-Wl,--start-group -lc -lm ${ASCIICHAT_COMPILER_RT_BUILTINS} -Wl,--end-group"
-      "ac_cv_sizeof_pthread_mutex_t=40"
+      "LIBS=-Wl,--start-group -lc -lm ${MUSL_COMPILER_RT_PATH} -Wl,--end-group"
       <SOURCE_DIR>/configure
       --host=${MUSL_TARGET}
       --prefix=${LIBGPG_ERROR_PREFIX}
@@ -242,8 +261,18 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release"
    AND UNIX AND NOT APPLE AND NOT USE_MUSL AND NOT BUILD_SHARED_LIBS)
   include(ExternalProject)
 
-  set(LIBGPG_ERROR_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/libgpg-error/install")
-  set(LIBGPG_ERROR_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/libgpg-error/build")
+  file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _libgpg_error_script_id)
+  string(
+    SHA256 _libgpg_error_musl_id
+    "${_libgpg_error_script_id}|${ASCIICHAT_CLANG_EXECUTABLE}|${MUSL_TARGET}|${MUSL_KERNEL_CFLAGS}|${CMAKE_BUILD_TYPE}"
+  )
+  string(SUBSTRING "${_libgpg_error_musl_id}" 0 16 _libgpg_error_musl_id)
+  set(LIBGPG_ERROR_PREFIX
+      "${DEPENDENCY_CACHE_BUILD_DIR}/libgpg-error/${_libgpg_error_musl_id}/install"
+  )
+  set(LIBGPG_ERROR_BUILD_DIR
+      "${DEPENDENCY_CACHE_BUILD_DIR}/libgpg-error/${_libgpg_error_musl_id}/build"
+  )
 
   if(NOT EXISTS "${LIBGPG_ERROR_PREFIX}/lib/libgpg-error.a")
     externalproject_add(

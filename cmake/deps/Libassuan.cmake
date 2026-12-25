@@ -75,8 +75,16 @@ endif()
 if(PLATFORM_IOS)
   include(ExternalProject)
 
-  set(LIBASSUAN_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan/install")
-  set(LIBASSUAN_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan/build")
+  file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _libassuan_script_id)
+  string(
+    SHA256 _libassuan_musl_id
+    "${_libassuan_script_id}|${LIBGPG_ERROR_PREFIX}|${ASCIICHAT_CLANG_EXECUTABLE}|${MUSL_TARGET}|${MUSL_KERNEL_CFLAGS}|${CMAKE_BUILD_TYPE}"
+  )
+  string(SUBSTRING "${_libassuan_musl_id}" 0 16 _libassuan_musl_id)
+  set(LIBASSUAN_PREFIX
+      "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan/${_libassuan_musl_id}/install")
+  set(LIBASSUAN_BUILD_DIR
+      "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan/${_libassuan_musl_id}/build")
 
   string(TOLOWER "${CMAKE_OSX_SYSROOT}" _ios_sysroot_lower)
   if(BUILD_IOS_SIM OR _ios_sysroot_lower MATCHES "iphonesimulator")
@@ -156,8 +164,16 @@ endif()
 if(USE_MUSL)
   include(ExternalProject)
 
-  set(LIBASSUAN_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan/install")
-  set(LIBASSUAN_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan/build")
+  file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _libassuan_script_id)
+  string(
+    SHA256 _libassuan_musl_id
+    "${_libassuan_script_id}|${LIBGPG_ERROR_PREFIX}|${ASCIICHAT_CLANG_EXECUTABLE}|${MUSL_TARGET}|${MUSL_KERNEL_CFLAGS}|${CMAKE_BUILD_TYPE}"
+  )
+  string(SUBSTRING "${_libassuan_musl_id}" 0 16 _libassuan_musl_id)
+  set(LIBASSUAN_PREFIX
+      "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan/${_libassuan_musl_id}/install")
+  set(LIBASSUAN_BUILD_DIR
+      "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan/${_libassuan_musl_id}/build")
 
   externalproject_add(
     libassuan-musl
@@ -177,7 +193,7 @@ if(USE_MUSL)
       "CC=${ASCIICHAT_CLANG_EXECUTABLE}"
       "CFLAGS=${MUSL_KERNEL_CFLAGS} ${ASCIICHAT_MUSL_TARGET_FLAG} -fPIC -I${LIBGPG_ERROR_PREFIX}/include"
       "LDFLAGS=${MUSL_DEP_LDFLAGS} -L${LIBGPG_ERROR_PREFIX}/lib"
-      "LIBS=-Wl,--start-group -lc -lm ${ASCIICHAT_COMPILER_RT_BUILTINS} -Wl,--end-group"
+      "LIBS=-Wl,--start-group -lc -lm ${MUSL_COMPILER_RT_PATH} -Wl,--end-group"
       "PKG_CONFIG_PATH=${LIBGPG_ERROR_PREFIX}/lib/pkgconfig"
       <SOURCE_DIR>/configure
       --host=${MUSL_TARGET}
@@ -220,8 +236,16 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release"
    AND UNIX AND NOT APPLE AND NOT USE_MUSL AND NOT BUILD_SHARED_LIBS)
   include(ExternalProject)
 
-  set(LIBASSUAN_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan/install")
-  set(LIBASSUAN_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan/build")
+  file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _libassuan_script_id)
+  string(
+    SHA256 _libassuan_musl_id
+    "${_libassuan_script_id}|${LIBGPG_ERROR_PREFIX}|${ASCIICHAT_CLANG_EXECUTABLE}|${MUSL_TARGET}|${MUSL_KERNEL_CFLAGS}|${CMAKE_BUILD_TYPE}"
+  )
+  string(SUBSTRING "${_libassuan_musl_id}" 0 16 _libassuan_musl_id)
+  set(LIBASSUAN_PREFIX
+      "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan/${_libassuan_musl_id}/install")
+  set(LIBASSUAN_BUILD_DIR
+      "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan/${_libassuan_musl_id}/build")
 
   if(NOT EXISTS "${LIBASSUAN_PREFIX}/lib/libassuan.a")
     externalproject_add(
