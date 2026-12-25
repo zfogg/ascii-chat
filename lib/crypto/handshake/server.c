@@ -467,6 +467,44 @@ asciichat_error_t crypto_handshake_server_auth_challenge(
         crypto_result_to_string(crypto_result));
   }
 
+  // Optionally require clients to prove they verified the server's identity
+  // key (used by hardened discovery-service deployments).
+  if (ctx->require_client_server_verification) {
+    bool proof_valid = false;
+    if (payload_len >= authenticated_size + 1) {
+      uint8_t gpg_len = payload[authenticated_size];
+      size_t proof_offset = authenticated_size + 1 + gpg_len;
+      if (gpg_len <= 40 && payload_len == proof_offset + AUTH_HMAC_SIZE) {
+        static const char kVerifyLabel[] =
+            "ascii-chat-server-identity-verified-v1";
+        uint8_t expected_proof[AUTH_HMAC_SIZE];
+        crypto_auth_hmacsha256_state st;
+        crypto_auth_hmacsha256_init(&st, ctx->crypto_ctx.shared_key,
+                                    CRYPTO_SHARED_KEY_SIZE);
+        crypto_auth_hmacsha256_update(&st, (const unsigned char *)kVerifyLabel,
+                                      sizeof(kVerifyLabel) - 1);
+        crypto_auth_hmacsha256_update(&st, ctx->server_public_key.key,
+                                      ED25519_PUBLIC_KEY_SIZE);
+        crypto_auth_hmacsha256_update(&st, ctx->crypto_ctx.public_key,
+                                      ctx->crypto_ctx.public_key_size);
+        crypto_auth_hmacsha256_final(&st, expected_proof);
+        proof_valid = (sodium_memcmp(payload + proof_offset, expected_proof,
+                                     AUTH_HMAC_SIZE) == 0);
+      }
+    }
+    if (!proof_valid) {
+      auth_failure_packet_t failure = {0};
+      failure.reason_flags = AUTH_FAIL_SIGNATURE_INVALID;
+      (void)packet_send_via_transport(transport, PACKET_TYPE_CRYPTO_AUTH_FAILED,
+                                      &failure, sizeof(failure), 0);
+      return SET_ERRNO(
+          ERROR_CRYPTO_VERIFICATION,
+          "Client did not prove it verified the discovery server's identity - "
+          "rejecting connection");
+    }
+    log_debug("Client proved discovery server identity verification");
+  }
+
   // Do authentication challenge if client provided identity key OR server
   // requires password
   if (client_sent_identity || ctx->crypto_ctx.has_password ||

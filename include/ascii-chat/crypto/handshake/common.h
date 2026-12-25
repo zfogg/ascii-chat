@@ -145,6 +145,9 @@ typedef struct crypto_handshake_context_t {
   bool verify_server_key; /**< Client: verify server key against known_hosts */
   bool require_client_auth; /**< Server: require client authentication
                                (whitelist) */
+  bool require_client_server_verification; /**< Server: reject clients that do
+                                              not prove they verified the
+                                              server's identity key */
   bool allow_unlisted_client_identity; ///< Require proof of key possession
                                        ///< without whitelist membership
                                        ///< (discovery)
