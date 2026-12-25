@@ -65,6 +65,10 @@ if(TARGET libassuan)
   target_link_libraries(core-dependencies INTERFACE libassuan)
 endif()
 
+if(TARGET libssh)
+  target_link_libraries(core-dependencies INTERFACE libssh)
+endif()
+
 if(TARGET alsa)
   target_link_libraries(core-dependencies INTERFACE alsa)
 endif()
@@ -78,6 +82,7 @@ if(NOT EMSCRIPTEN)
   _asciichat_wrap_target(libuv)
   _asciichat_wrap_target(libgpg-error libgpg-error)
   _asciichat_wrap_target(libassuan libassuan)
+  _asciichat_wrap_target(libssh libssh)
 endif()
 _asciichat_wrap_target(utf8proc utf8proc)
 _asciichat_wrap_target(yyjson yyjson::yyjson yyjson)
@@ -133,6 +138,7 @@ foreach(
   libuv
   libgpg-error
   libassuan
+  libssh
   utf8proc
   yyjson
   pcre2
@@ -229,6 +235,7 @@ foreach(
   miniupnpc
   libgpg-error
   libassuan
+  libssh
   libdatachannel
   libwebsockets
   freetype

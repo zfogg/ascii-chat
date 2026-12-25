@@ -43,6 +43,10 @@
     {
       "name": "libassuan",
       "platform": "!windows | mingw"
+    },
+    {
+      "name": "libssh",
+      "platform": "!windows | mingw"
     }
   ],
   "overrides": [

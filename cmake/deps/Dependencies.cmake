@@ -163,6 +163,7 @@ if(NOT EMSCRIPTEN)
   include(${CMAKE_SOURCE_DIR}/cmake/deps/RNP.cmake)
   include(${CMAKE_SOURCE_DIR}/cmake/deps/LibgpgError.cmake)
   include(${CMAKE_SOURCE_DIR}/cmake/deps/Libassuan.cmake)
+  include(${CMAKE_SOURCE_DIR}/cmake/deps/Libssh.cmake)
 endif()
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Expat.cmake)
 
@@ -206,6 +207,7 @@ if(NOT EMSCRIPTEN)
     libdatachannel
     libgpg-error
     libsodium
+    libssh
     libwebsockets
     miniupnpc
     openssl

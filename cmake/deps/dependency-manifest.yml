@@ -119,6 +119,12 @@ dependencies:
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan"
     target: libassuan
     role: target
+  libssh:
+    source: system-or-cache
+    version: "0.11.4"
+    cache: "${DEPENDENCY_CACHE_BUILD_DIR}/libssh"
+    target: libssh
+    role: target
   systemd:
     source: system-or-cache
     version: module-defined
