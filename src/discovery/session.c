@@ -1360,8 +1360,6 @@ static void discovery_handoff_receive(discovery_session_t *session,
                                  : ERROR_MEMORY;
       if (result != ASCIICHAT_OK)
         errno_scope_end(host_scope, ASCIICHAT_ERRNO_HANDLED);
-      else
-        errno_scope_end(host_scope, ASCIICHAT_ERRNO_KEEP);
     }
     if (result != ASCIICHAT_OK && session->host_ctx) {
       session_host_destroy(session->host_ctx);
@@ -2126,7 +2124,6 @@ discovery_session_start_host(discovery_session_t *session) {
       set_error(session, hstart, "Failed to start host");
       return ASCIICHAT_OK;
     }
-    errno_scope_end(host_scope, ASCIICHAT_ERRNO_KEEP);
 
     log_info("Host started, listening for connections");
   }
