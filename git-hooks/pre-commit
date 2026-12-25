@@ -5,6 +5,13 @@ root=$(git rev-parse --show-toplevel)
 cd "$root"
 export PATH="$PWD/node_modules/.bin:$PWD/web/node_modules/.bin:$PATH"
 
+git_dir=$(git rev-parse --absolute-git-dir)
+index=$(git rev-parse --path-format=absolute --git-path index)
+is_path_commit=0
+case "$index" in
+"$git_dir"/next-index-*.lock) is_path_commit=1 ;;
+esac
+
 # Single staged-file query shared across all hook steps.
 staged_acmr=$(git diff --cached --name-only --diff-filter=ACMR)
 if [ -z "$staged_acmr" ]; then
@@ -14,20 +21,26 @@ else
 	staged="$staged_acmr"
 fi
 
-# 1. dprint formatting on staged ACMR files (in-place when no unstaged edits).
+# 1. dprint formatting on staged ACMR files using NUL-delimited paths (-z).
 if [ -n "$staged_acmr" ]; then
 	if ! command -v dprint >/dev/null 2>&1; then
 		printf '%s\n' 'dprint is missing. Install dprint and make sure it is on PATH.' >&2
 		exit 1
 	fi
-	if printf '%s\n' "$staged_acmr" | tr '\n' '\0' | xargs -0 git diff --quiet -- 2>/dev/null; then
-		# Fast path: staged files match working tree, format directly in place.
-		printf '%s\n' "$staged_acmr" | tr '\n' '\0' | xargs -0 dprint fmt --allow-no-files --incremental=false --
-		if ! printf '%s\n' "$staged_acmr" | tr '\n' '\0' | xargs -0 git diff --quiet -- 2>/dev/null; then
-			printf '%s\n' "$staged_acmr" | tr '\n' '\0' | xargs -0 git add --
+	temp_root=$(CDPATH= cd -- "${TMPDIR:-/tmp}" && pwd -P)
+	scratch=
+	trap '[ -z "$scratch" ] || rm -rf -- "$scratch"' EXIT
+	scratch=$(mktemp -d "$temp_root/pre-commit-dprint.XXXXXXXXXX")
+	staged_z="$scratch/staged.z"
+	git diff --cached --name-only -z --diff-filter=ACMR >"$staged_z"
+	if [ "$is_path_commit" -eq 0 ] && xargs -0 git diff --quiet -- <"$staged_z" 2>/dev/null; then
+		# Fast path: not a path-only commit and staged files match working tree.
+		xargs -0 dprint fmt --allow-no-files --incremental=false -- <"$staged_z"
+		if ! xargs -0 git diff --quiet -- <"$staged_z" 2>/dev/null; then
+			xargs -0 git add -- <"$staged_z"
 		fi
 	else
-		# Safe path: preserve unstaged working-tree edits via scratch snapshot.
+		# Safe path: preserve unstaged edits and handle path-only commits via snapshot.
 		sh scripts/dprint-pre-commit-fast.sh
 	fi
 fi
