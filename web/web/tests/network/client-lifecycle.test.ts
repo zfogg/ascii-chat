@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
+import { ClientConnection } from "ascii-chat/network/ClientConnection";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { useClientConnection } from "../../src/hooks/useClientConnection";
-import { ClientConnection } from "../../src/network/ClientConnection";
 import { DEFAULT_SETTINGS } from "../../src/utils/defaultSettings";
 import { ConnectionState } from "../../src/wasm/client";
 
@@ -22,7 +22,7 @@ const harness = vi.hoisted(() => ({
     packet: (packet: Uint8Array) => void;
   }[],
 }));
-vi.mock("../../src/wasm/client", async (original) => ({
+vi.mock("ascii-chat/network/client", async (original) => ({
   ...(await original<typeof import("../../src/wasm/client")>()),
   initClientWasm: harness.init,
   configureClientCrypto: harness.crypto,
@@ -53,7 +53,7 @@ vi.mock("../../src/wasm/client", async (original) => ({
       : { code: 0, state: ConnectionState.CONNECTED };
   }),
 }));
-vi.mock("../../src/network/SocketBridge", () => ({
+vi.mock("ascii-chat/network/SocketBridge", () => ({
   SocketBridge: class {
     close = vi.fn();
     constructor(options: {

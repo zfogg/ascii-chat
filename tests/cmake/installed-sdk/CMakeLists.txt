@@ -9,10 +9,15 @@ target_include_directories(sdk-consumer PRIVATE "${sdk_include_root}")
 target_link_libraries(
   sdk-consumer
   PRIVATE "$<LINK_ONLY:ascii-chat::${SDK_COMPONENT}>")
+if(SDK_COMPONENT STREQUAL "static")
+  target_compile_definitions(sdk-consumer PRIVATE BUILDING_STATIC_LIB)
+endif()
 if(WIN32 AND DEFINED ascii-chat_MSVC_RUNTIME_LIBRARY)
   set_property(
     TARGET sdk-consumer
     PROPERTY MSVC_RUNTIME_LIBRARY "${ascii-chat_MSVC_RUNTIME_LIBRARY}")
 endif()
 enable_testing()
-add_test(NAME installed-sdk COMMAND sdk-consumer)
+add_test(
+  NAME installed-sdk
+  COMMAND sdk-consumer "${CMAKE_CURRENT_SOURCE_DIR}/frame.ppm")

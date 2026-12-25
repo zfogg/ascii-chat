@@ -1,0 +1,4 @@
+#!/bin/sh
+export DEPENDENCY_CACHE_ROOT='@_asciichat_cache_root_shell@'
+export DEPENDENCY_CACHE_SRC_DIR='@_asciichat_cache_src_shell@'
+exec '@_asciichat_wrapper_shell@' "$@"

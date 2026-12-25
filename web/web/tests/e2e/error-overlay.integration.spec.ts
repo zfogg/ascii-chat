@@ -95,7 +95,7 @@ test("renders a five-frame errno stack as paired source and message rows", async
 
   try {
     await page.goto(
-      `/client?serverUrl=${encodeURIComponent(`ws://127.0.0.1:${port}`)}&settings=true&connect=true`,
+      `/client?serverUrl=${encodeURIComponent(`ws://127.0.0.1:${port}`)}&connect=true`,
     );
 
     const dialog = page.getByRole("alertdialog", { name: "ascii-chat error" });
@@ -314,7 +314,7 @@ for (const encryption of [false, true]) {
 declare global {
   interface Window {
     __errorPeer?: import("../../src/wasm/client").BrowserSession;
-    __errorConnection?: import("../../src/network/ClientConnection").ClientConnection;
+    __errorConnection?: import("ascii-chat/network/ClientConnection").ClientConnection;
     __errorStates: number[];
     __errorReports: string[];
     sendErrorTestPacket(bytes: number[]): Promise<void>;
@@ -480,7 +480,7 @@ for (const terminalCode of [48, 53]) {
 declare global {
   interface Window {
     __rtcError?: {
-      session: import("../../src/network/WebRTCSession").WebRTCSession;
+      session: import("ascii-chat/network/WebRTCSession").WebRTCSession;
       remote: RTCPeerConnection;
       crypto: import("../../src/wasm/client").BrowserSession;
       received: number[];

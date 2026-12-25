@@ -6,8 +6,8 @@ endif()
 
 include("${CMAKE_SOURCE_DIR}/cmake/toolchains/MuslFlags.cmake")
 
-if(NOT TARGET asciichat-musl-toolchain)
-  add_library(asciichat-musl-toolchain INTERFACE)
+if(NOT TARGET musl-toolchain)
+  add_library(musl-toolchain INTERFACE)
   asciichat_musl_compile_flags(
     _asciichat_musl_c_flags _asciichat_musl_cxx_flags)
   separate_arguments(
@@ -17,21 +17,21 @@ if(NOT TARGET asciichat-musl-toolchain)
     _asciichat_musl_cxx_flags
     NATIVE_COMMAND "${_asciichat_musl_cxx_flags}")
   target_compile_options(
-    asciichat-musl-toolchain
+    musl-toolchain
     INTERFACE
       "$<$<COMPILE_LANGUAGE:C>:${_asciichat_musl_c_flags}>"
       "$<$<COMPILE_LANGUAGE:CXX>:${_asciichat_musl_cxx_flags}>")
   target_link_options(
-    asciichat-musl-toolchain
+    musl-toolchain
     INTERFACE
-      "-fuse-ld=lld"
       "-static-pie"
       "-nostdlib"
-      "-nostdlib++"
+      "$<$<NOT:$<CXX_COMPILER_ID:GNU>>:-nostdlib++>"
+      "$<$<CXX_COMPILER_ID:GNU>:-L${MUSL_GCC_RUNTIME_DIR}>"
       "-L${MUSL_LIBDIR}"
       "${MUSL_LIBDIR}/rcrt1.o"
       "${MUSL_LIBDIR}/crti.o")
   target_link_libraries(
-    asciichat-musl-toolchain
+    musl-toolchain
     INTERFACE "-lc" "-lm" "${MUSL_LIBDIR}/crtn.o")
 endif()

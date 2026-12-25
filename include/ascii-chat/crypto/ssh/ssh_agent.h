@@ -83,6 +83,19 @@ extern "C" {
  */
 bool ssh_agent_is_available(void);
 
+/**
+ * @brief Ensure ssh-agent is running and reachable, starting it on demand if
+ * needed.
+ * @return true if ssh-agent is available after the check/start, false otherwise
+ *
+ * Only call this when SSH private-key agent operations are actually needed.
+ * Does not launch a system agent when `SSH_AUTH_SOCK` is explicitly set in the
+ * environment (e.g. tests or custom sockets).
+ *
+ * @ingroup crypto
+ */
+bool ssh_agent_ensure_running(void);
+
 /** @} */
 
 /**

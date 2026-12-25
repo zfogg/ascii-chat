@@ -21,6 +21,7 @@
 #ifndef ASCII_CHAT_DISCOVERY_NOUNS_H
 #define ASCII_CHAT_DISCOVERY_NOUNS_H
 
+#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stddef.h>
 
@@ -84,7 +85,7 @@ extern const size_t nouns_count;
  * @see generate_client_name() for client display names with uniqueness
  * guarantees
  */
-int generate_client_id(char *buffer, size_t buffer_size);
+ASCIICHAT_API int generate_client_id(char *buffer, size_t buffer_size);
 
 /**
  * @brief Generate a unique display name for a connected client

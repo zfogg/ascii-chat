@@ -10,13 +10,16 @@ option(BUILD_SHARED_LIBS "Exercise shared dependency targets" OFF)
 get_filename_component(
   ASCIICHAT_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.."
   ABSOLUTE)
-if(NOT ASCIICHAT_DEPS_CACHE_DIR)
-  set(ASCIICHAT_DEPS_CACHE_DIR
-      "${ASCIICHAT_ROOT}/.deps-cache/source-dependencies"
+if(NOT DEPENDENCY_CACHE_DIR)
+  set(DEPENDENCY_CACHE_DIR "${ASCIICHAT_ROOT}/.deps-cache/source-dependencies"
       CACHE
         PATH "ascii-chat dependency cache for the standalone dependency fixture"
   )
 endif()
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Debug)
+endif()
+include("${ASCIICHAT_ROOT}/deps/cmake-utils/DependencyCache.cmake")
 if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64|ARM64")
   set(ASCIICHAT_TARGET_ARM64 TRUE)
   set(ENABLE_SIMD_NEON ON)
@@ -47,20 +50,20 @@ add_executable(source-dependencies main.cpp)
 target_link_libraries(
   source-dependencies
   PRIVATE
-    asciichat-zlib
-    asciichat-zstd
-    asciichat-pcre2
-    asciichat-opus
-    asciichat-portaudio
-    asciichat-freetype
-    asciichat-abseil
-    asciichat-miniupnpc
-    asciichat-expat
-    asciichat-vterm
-    asciichat-libwebsockets
-    asciichat-libdatachannel
-    asciichat-webrtc-aec3
-    asciichat-mimalloc
-    asciichat-utf8proc)
+    zlib
+    zstd
+    pcre2
+    opus
+    portaudio
+    freetype
+    abseil
+    miniupnpc
+    expat
+    vterm
+    libwebsockets
+    libdatachannel
+    webrtc-aec3
+    mimalloc
+    utf8proc)
 enable_testing()
 add_test(NAME source-dependencies COMMAND source-dependencies)

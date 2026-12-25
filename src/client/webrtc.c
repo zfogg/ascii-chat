@@ -391,6 +391,7 @@ void webrtc_cleanup_transport(void) {
     log_debug("Cleaning up WebRTC data channel transport");
     g_webrtc_transport = NULL;
   }
+  g_session_context.is_set = false;
 
   mutex_unlock(&g_signaling_mutex);
 }

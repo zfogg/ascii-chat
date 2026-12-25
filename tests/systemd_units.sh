@@ -24,6 +24,6 @@ done
 mcp_unit="$root/share/systemd/ascii-chat-mcp-server.service"
 grep -Fxq 'ExecStart=@ASCII_CHAT_EXECUTABLE@ mcp-server --transport=http --address=127.0.0.1 --address6=::1' "$mcp_unit"
 grep -Fxq 'WantedBy=default.target' "$mcp_unit"
-test -x "$root/scripts/install-systemd-confs.sh"
-"$root/scripts/install-systemd-confs.sh" --help >/dev/null
+test -x "$root/scripts/install-systemd-units.sh"
+"$root/scripts/install-systemd-units.sh" --help >/dev/null
 echo "systemd unit checks passed"

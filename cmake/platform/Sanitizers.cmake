@@ -360,6 +360,13 @@ function(configure_asan_ubsan_sanitizers)
           -fno-omit-frame-pointer
           -fno-optimize-sibling-calls
           -shared-libsan)
+        if(CMAKE_SYSTEM_NAME STREQUAL "Linux"
+           AND CMAKE_C_COMPILER_ID MATCHES "Clang")
+          list(
+            APPEND ASCIICHAT_SANITIZER_COMPILE_FLAGS
+            "$<$<COMPILE_LANG_AND_ID:CXX,Clang>:-fsanitize-ignorelist=${CMAKE_CURRENT_FUNCTION_LIST_DIR}/libstdcxx-integer.ignore>"
+          )
+        endif()
       endif()
       # Find the clang runtime library directory for rpath
       # First try --print-runtime-dir (may return non-existent path on some
@@ -550,7 +557,7 @@ function(fix_macos_asan_runtime)
       get_filename_component(CLANG_VERSION_NAME "${CLANG_VERSION_DIR}" NAME)
       # Explicitly link against the correct ASan runtime from LLVM
       target_link_options(
-        asciichat-project-options
+        project-options
         INTERFACE -L${_llvm_lib_dir}/clang/${CLANG_VERSION_NAME}/lib/darwin)
       # NOTE: Don't add -rpath explicitly - clang automatically adds it when
       # using -fsanitize
@@ -574,14 +581,14 @@ function(apply_sanitizers_to_target TARGET_NAME)
 
   # Remove stale Clang-only sanitizer suppressions from the common project
   # options target before they propagate to GCC targets.
-  if(CMAKE_C_COMPILER_ID STREQUAL "GNU" AND TARGET asciichat-project-options)
-    get_target_property(_asciichat_project_options asciichat-project-options
+  if(CMAKE_C_COMPILER_ID STREQUAL "GNU" AND TARGET project-options)
+    get_target_property(_asciichat_project_options project-options
                         INTERFACE_COMPILE_OPTIONS)
     if(_asciichat_project_options)
       list(FILTER _asciichat_project_options EXCLUDE REGEX
            "implicit-conversion|nullability|sanitize=integer")
       set_property(
-        TARGET asciichat-project-options
+        TARGET project-options
         PROPERTY INTERFACE_COMPILE_OPTIONS "${_asciichat_project_options}")
     endif()
   endif()

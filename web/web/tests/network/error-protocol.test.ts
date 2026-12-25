@@ -1,10 +1,10 @@
-import { describe, expect, it } from "vite-plus/test";
 import {
   decodeRemoteError,
   encodeBrowserError,
   presentRemoteError,
   RemoteErrorAction,
-} from "../../src/network/errorProtocol";
+} from "ascii-chat/network/errorProtocol";
+import { describe, expect, it } from "vite-plus/test";
 
 describe("browser error protocol bridge", () => {
   it("presents a malformed rejection once as a fatal protocol error", () => {

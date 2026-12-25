@@ -17,7 +17,7 @@
 #
 # The function uses a marker file system to avoid re-applying patches.
 # Marker files are stored in
-# ${ASCIICHAT_DEPS_CACHE_ROOT}/patches/<dep_name>/patch_<num>
+# ${DEPENDENCY_CACHE_BUILD_DIR}/patches/<dep_name>/patch_<num>
 # =============================================================================
 
 # Apply a single patch to a dependency
@@ -72,7 +72,12 @@ function(apply_patch)
   get_filename_component(DEP_NAME "${PATCH_TARGET_DIR}" NAME)
 
   # Create marker file path
-  set(PATCH_MARKER_DIR "${ASCIICHAT_DEPS_CACHE_ROOT}/patches/${DEP_NAME}")
+  if(NOT DEPENDENCY_CACHE_BUILD_DIR)
+    message(
+      FATAL_ERROR
+        "DEPENDENCY_CACHE_BUILD_DIR must be set before applying patches")
+  endif()
+  set(PATCH_MARKER_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/patches/${DEP_NAME}")
   file(MAKE_DIRECTORY "${PATCH_MARKER_DIR}")
   set(PATCH_MARKER "${PATCH_MARKER_DIR}/patch_${PATCH_PATCH_NUM}")
 

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>crypto_context_t(3)</title>
   </head>
@@ -58,7 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">crypto_context_t - Cryptographic context structure.</p>
+        <p class="Pp">
+          crypto_context_t - Endpoint cryptographic state for handshake, packet
+          protection, authentication, and rekeying.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -106,17 +81,17 @@
             <br />
             <b>uint16_t</b> <b>signature_size</b>
             <br />
-            <b>bool</b> <b>initialized</b>
+            bool <b>initialized</b>
             <br />
-            <b>bool</b> <b>has_password</b>
+            bool <b>has_password</b>
             <br />
-            <b>bool</b> <b>key_exchange_complete</b>
+            bool <b>key_exchange_complete</b>
             <br />
-            <b>bool</b> <b>peer_key_received</b>
+            bool <b>peer_key_received</b>
             <br />
-            <b>bool</b> <b>handshake_complete</b>
+            bool <b>handshake_complete</b>
             <br />
-            <b>bool</b> <b>encrypt_data</b>
+            bool <b>encrypt_data</b>
             <br />
             <b>uint8_t</b> <b>auth_nonce</b> [32]
             <br />
@@ -132,7 +107,7 @@
             <br />
             time_t <b>rekey_last_request_time</b>
             <br />
-            <b>bool</b> <b>rekey_in_progress</b>
+            bool <b>rekey_in_progress</b>
             <br />
             <b>uint8_t</b> <b>rekey_failure_count</b>
             <br />
@@ -142,7 +117,7 @@
             <br />
             <b>uint8_t</b> <b>temp_shared_key</b> [32]
             <br />
-            <b>bool</b> <b>has_temp_key</b>
+            bool <b>has_temp_key</b>
             <br />
             <b>uint64_t</b> <b>rekey_packet_threshold</b>
             <br />
@@ -154,6 +129,13 @@
             <br />
             <b>uint64_t</b> <b>rekey_count</b>
             <br />
+            struct <b>crypto_session</b> * <b>session</b>
+            <br />
+            Endpoint cryptographic state for handshake, packet protection,
+            authentication, and rekeying. bool <b>server_role</b>
+            <br />
+            bool <b>server_role_known</b>
+            <br />
             <br />
           </p>
         </section>
@@ -163,23 +145,28 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Cryptographic context structure.</p>
         <p class="Pp">
-          Manages all cryptographic state for a single connection, including key
-          exchange, encryption/decryption, authentication, and session rekeying.
+          The context owns ephemeral X25519 material, the derived shared and
+          optional password keys, negotiated wire sizes, authentication nonces,
+          packet counters, and temporary keys during a rotation. Transports
+          borrow it when sealing or opening packets. It is initialized through
+          the crypto API and destroyed with <b>crypto_destroy()</b><b>
+            so secret fields are wiped rather than copied or freed by
+            callers.</b>
         </p>
         <p class="Pp"></p>
         <p class="Pp"><b>Note</b></p>
         <div class="Bd-indent">
-          Nonce generation: Nonces are constructed as <b>session_id</b> ||
-          counter<b>
+          Nonce generation: Nonces are constructed as
+          <b>session_id</b> || counter<b>
             where session_id is 16 bytes and counter fills the remaining bytes.
-            This prevents both within-session and cross-session replay
-            attacks.</b>
+            This construction aims to avoid nonce reuse, not to detect
+            replays.</b>
           <p class="Pp"></p>
           <p class="Pp">
-            Session ID: Generated once per connection and remains constant. Used
-            to prevent cross-session replay attacks.
+            Session ID: Randomly generated for each connection and again on
+            rekey. It contributes to nonce uniqueness; the decryptor does not
+            check it.
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -206,7 +193,22 @@
           </ul>
         </div>
         <p class="Pp">
-          Definition at line <b>112</b> of file
+          Endpoint cryptographic state for handshake, packet protection,
+          authentication, and rekeying.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The context owns ephemeral X25519 material, the derived shared and
+          optional password keys, negotiated wire sizes, authentication nonces,
+          packet counters, and temporary keys during a rotation. Transports
+          borrow it when sealing or opening packets. It must be initialized
+          through the crypto API and destroyed through <b>crypto_destroy()</b><b
+          >
+            so secret fields are wiped rather than copied or freed by
+            callers.</b>
+        </p>
+        <p class="Pp">
+          Definition at line <b>144</b> of file
           <b>include/ascii-chat/crypto/crypto.h</b>.
         </p>
       </section>
@@ -221,7 +223,7 @@
           </h2>
           <p class="Pp">Authentication challenge nonce size (e.g., 32)</p>
           <p class="Pp">
-            Definition at line <b>128</b> of file
+            Definition at line <b>168</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
@@ -230,15 +232,16 @@
             <b>crypto_handshake_server_auth_challenge()</b>,
             <b>crypto_handshake_server_complete()</b>,
             <b>crypto_handshake_set_parameters()</b>,
-            <b>crypto_handshake_validate_packet_size()</b>,
-            <b>crypto_init()</b>, and <b>crypto_process_auth_challenge()</b>.
+            <b>crypto_handshake_validate_packet_size()</b>, <b
+            >crypto_init()</b>, and
+            <b>crypto_process_auth_challenge()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b> crypto_context_t::auth_hmac[32]</h2>
           <p class="Pp">Client's HMAC response (or expected on server)</p>
           <p class="Pp">
-            Definition at line <b>148</b> of file
+            Definition at line <b>196</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
         </section>
@@ -248,7 +251,7 @@
             Authentication state Server-generated challenge nonce
           </p>
           <p class="Pp">
-            Definition at line <b>147</b> of file
+            Definition at line <b>195</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
@@ -267,7 +270,7 @@
             Authentication public key size (32 for Ed25519, 1952 for Dilithium3)
           </p>
           <p class="Pp">
-            Definition at line <b>134</b> of file
+            Definition at line <b>178</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
@@ -281,46 +284,55 @@
           <h2 class="Ss"><b>uint64_t</b> crypto_context_t::bytes_decrypted</h2>
           <p class="Pp">Total bytes decrypted</p>
           <p class="Pp">
-            Definition at line <b>173</b> of file
+            Definition at line <b>233</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>crypto_decrypt()</b>, <b>crypto_destroy()</b>,
-            <b>crypto_get_status()</b>, and <b>crypto_init()</b>.
+            Referenced by <b>crypto_decrypt_aad()</b>,
+            <b>crypto_destroy()</b>, <b>crypto_get_status()</b>, and
+            <b>crypto_init()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> crypto_context_t::bytes_encrypted</h2>
           <p class="Pp">Performance tracking Total bytes encrypted</p>
           <p class="Pp">
-            Definition at line <b>172</b> of file
+            Definition at line <b>232</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>crypto_destroy()</b>, <b>crypto_encrypt()</b>,
-            <b>crypto_get_status()</b>, and <b>crypto_init()</b>.
+            Referenced by <b>crypto_destroy()</b>,
+            <b>crypto_encrypt_aad()</b>, <b>crypto_get_status()</b>, and
+            <b>crypto_init()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> crypto_context_t::encrypt_data</h2>
+          <h2 class="Ss" id="bool_crypto_context_t::encrypt_data">
+            <a class="permalink" href="#bool_crypto_context_t::encrypt_data"
+            >bool crypto_context_t::encrypt_data</a>
+          </h2>
           <p class="Pp">
             Whether payload encryption is enabled (false = auth-only mode)
           </p>
           <p class="Pp">
-            Definition at line <b>144</b> of file
+            Definition at line <b>190</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acds_handshake_receive()</b>,
             <b>acds_receive_packet()</b>, <b>acip_packet_plan()</b>,
-            <b>acip_security_init_options()</b>, <b>acip_security_receive()</b>,
-            <b>acip_security_start()</b>, <b>crypto_client_should_rekey()</b>,
-            <b>crypto_decrypt_packet_or_passthrough()</b>,
-            <b>crypto_encrypt_packet_or_passthrough()</b>,
+            <b>acip_security_activate()</b>, <b
+            >acip_security_init_options()</b>,
+            <b>acip_security_receive()</b>, <b
+            >acip_security_request_rekey()</b>,
+            <b>acip_security_start()</b>, <b
+            >browser_client_acds_handshake_begin()</b>,
+            <b>browser_client_handshake_begin()</b>,
             <b>crypto_handshake_server_send_parameters()</b>,
             <b>crypto_handshake_set_parameters()</b>, <b>crypto_init()</b>,
-            <b>network_negotiation_receive()</b>, <b>packet_send_error()</b>,
-            <b>packet_send_remote_log()</b>, and <b>send_packet_secure()</b>.
+            <b>crypto_record_init()</b>, <b>network_negotiation_receive()</b>,
+            <b>packet_send_error()</b>, <b>packet_send_remote_log()</b>, and
+            <b>send_packet_secure()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -331,42 +343,53 @@
             Encryption key size (e.g., 32 for XSalsa20, 32 for AES-256)
           </p>
           <p class="Pp">
-            Definition at line <b>127</b> of file
+            Definition at line <b>166</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>crypto_decrypt()</b>,
-            <b>crypto_derive_password_key()</b>, <b>crypto_encrypt()</b>,
+            Referenced by <b>crypto_decrypt_aad()</b>,
+            <b>crypto_derive_password_key()</b>, <b>crypto_encrypt_aad()</b>,
             <b>crypto_handshake_set_parameters()</b>, <b>crypto_init()</b>, and
             <b>crypto_verify_password()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> crypto_context_t::handshake_complete</h2>
+          <h2 class="Ss" id="bool_crypto_context_t::handshake_complete">
+            <a
+              class="permalink"
+              href="#bool_crypto_context_t::handshake_complete"
+            >bool crypto_context_t::handshake_complete</a>
+          </h2>
           <p class="Pp">Whether full handshake is complete</p>
           <p class="Pp">
-            Definition at line <b>143</b> of file
+            Definition at line <b>189</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>crypto_handshake_client_auth_response()</b>,
+            <b>crypto_handshake_client_complete()</b>,
             <b>crypto_handshake_server_auth_challenge()</b>,
-            <b>crypto_init()</b>, <b>crypto_process_auth_response()</b>, and
-            <b>crypto_should_rekey()</b>.
+            <b>crypto_handshake_server_complete()</b>, <b>crypto_init()</b>,
+            <b>crypto_process_auth_response()</b>, <b>crypto_record_init()</b>,
+            <b>crypto_should_rekey()</b>, and
+            <b>receive_packet_secure_with_timeout()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> crypto_context_t::has_password</h2>
+          <h2 class="Ss" id="bool_crypto_context_t::has_password">
+            <a class="permalink" href="#bool_crypto_context_t::has_password"
+            >bool crypto_context_t::has_password</a>
+          </h2>
           <p class="Pp">Whether password-based encryption is enabled</p>
           <p class="Pp">
-            Definition at line <b>140</b> of file
+            Definition at line <b>186</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>crypto_compute_auth_response()</b>,
-            <b>crypto_decrypt()</b>, <b>crypto_encrypt()</b>,
-            <b>crypto_get_status()</b>,
-            <b>crypto_handshake_client_auth_response()</b>,
+            <b>crypto_decrypt_aad()</b>, <b>crypto_encrypt_aad()</b>,
+            <b>crypto_get_status()</b>, <b
+            >crypto_handshake_client_auth_response()</b>,
             <b>crypto_handshake_server_auth_challenge()</b>,
             <b>crypto_handshake_server_complete()</b>, <b>crypto_init()</b>,
             <b>crypto_init_with_password()</b>, <b>crypto_is_ready()</b>,
@@ -375,20 +398,23 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> crypto_context_t::has_temp_key</h2>
+          <h2 class="Ss" id="bool_crypto_context_t::has_temp_key">
+            <a class="permalink" href="#bool_crypto_context_t::has_temp_key"
+            >bool crypto_context_t::has_temp_key</a>
+          </h2>
           <p class="Pp">True if temporary keys are valid</p>
           <p class="Pp">
-            Definition at line <b>165</b> of file
+            Definition at line <b>223</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>crypto_handshake_process_rekey_complete()</b>,
-            <b>crypto_handshake_process_rekey_response()</b>,
-            <b>crypto_handshake_rekey_complete()</b>,
-            <b>crypto_handshake_rekey_response()</b>, <b>crypto_init()</b>,
-            <b>crypto_rekey_abort()</b>, <b>crypto_rekey_commit()</b>,
-            <b>crypto_rekey_init()</b>, <b>crypto_rekey_process_request()</b>,
-            and <b>crypto_rekey_process_response()</b>.
+            Referenced by <b>crypto_init()</b>,
+            <b>crypto_record_commit_epoch()</b>, <b
+            >crypto_record_open_sequence()</b>,
+            <b>crypto_record_prepare_epoch()</b>, <b>crypto_rekey_abort()</b>,
+            <b>crypto_rekey_commit()</b>, <b>crypto_rekey_init()</b>,
+            <b>crypto_rekey_process_request()</b>, and
+            <b>crypto_rekey_process_response()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -397,7 +423,7 @@
             HMAC size (e.g., 32 for HMAC-SHA256, 64 for HMAC-SHA512)
           </p>
           <p class="Pp">
-            Definition at line <b>126</b> of file
+            Definition at line <b>164</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
@@ -409,45 +435,56 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> crypto_context_t::initialized</h2>
+          <h2 class="Ss" id="bool_crypto_context_t::initialized">
+            <a class="permalink" href="#bool_crypto_context_t::initialized"
+            >bool crypto_context_t::initialized</a>
+          </h2>
           <p class="Pp">
             State tracking flags Whether context has been initialized
           </p>
           <p class="Pp">
-            Definition at line <b>139</b> of file
+            Definition at line <b>185</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>crypto_create_auth_challenge()</b>,
-            <b>crypto_create_public_key_packet()</b>, <b>crypto_decrypt()</b>,
+            <b>crypto_create_public_key_packet()</b>, <b
+            >crypto_decrypt_aad()</b>,
             <b>crypto_derive_password_key()</b>, <b>crypto_destroy()</b>,
-            <b>crypto_encrypt()</b>, <b>crypto_get_public_key()</b>,
-            <b>crypto_get_status()</b>, <b>crypto_init()</b>,
-            <b>crypto_is_ready()</b>, <b>crypto_process_auth_challenge()</b>,
+            <b>crypto_encrypt_aad()</b>, <b>crypto_get_public_key()</b>,
+            <b>crypto_get_status()</b>, <b>crypto_init()</b>, <b
+            >crypto_is_ready()</b>,
+            <b>crypto_process_auth_challenge()</b>,
             <b>crypto_process_auth_response()</b>,
-            <b>crypto_process_public_key_packet()</b>,
+            <b>crypto_process_public_key_packet()</b>, <b
+            >crypto_record_init()</b>,
             <b>crypto_rekey_commit()</b>, <b>crypto_rekey_init()</b>,
             <b>crypto_rekey_process_request()</b>,
-            <b>crypto_rekey_process_response()</b>,
-            <b>crypto_set_peer_public_key()</b>, <b>crypto_should_rekey()</b>,
-            and <b>crypto_verify_password()</b>.
+            <b>crypto_rekey_process_response()</b>, <b
+            >crypto_set_peer_public_key()</b>,
+            <b>crypto_should_rekey()</b>, and <b>crypto_verify_password()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> crypto_context_t::key_exchange_complete
+          <h2 class="Ss" id="bool_crypto_context_t::key_exchange_complete">
+            <a
+              class="permalink"
+              href="#bool_crypto_context_t::key_exchange_complete"
+            >bool crypto_context_t::key_exchange_complete</a>
           </h2>
           <p class="Pp">Whether DH key exchange is complete</p>
           <p class="Pp">
-            Definition at line <b>141</b> of file
+            Definition at line <b>187</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>crypto_compute_auth_response()</b>,
-            <b>crypto_decrypt()</b>, <b>crypto_encrypt()</b>,
-            <b>crypto_get_status()</b>,
-            <b>crypto_handshake_server_complete()</b>, <b>crypto_init()</b>,
-            <b>crypto_is_ready()</b>, <b>crypto_set_peer_public_key()</b>, and
+            <b>crypto_decrypt_aad()</b>, <b>crypto_encrypt_aad()</b>,
+            <b>crypto_get_status()</b>, <b
+            >crypto_handshake_server_complete()</b>,
+            <b>crypto_init()</b>, <b>crypto_is_ready()</b>, <b
+            >crypto_record_init()</b>,
+            <b>crypto_set_peer_public_key()</b>, and
             <b>crypto_verify_auth_response()</b>.
           </p>
         </section>
@@ -455,14 +492,17 @@
           <h2 class="Ss"><b>uint8_t</b> crypto_context_t::mac_size</h2>
           <p class="Pp">MAC size (e.g., 16 for Poly1305, 16 for GCM)</p>
           <p class="Pp">
-            Definition at line <b>125</b> of file
+            Definition at line <b>163</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>crypto_create_encrypted_packet()</b>,
-            <b>crypto_decrypt()</b>, <b>crypto_encrypt()</b>,
-            <b>crypto_handshake_set_parameters()</b>, <b>crypto_init()</b>, and
-            <b>packet_decrypt_envelope()</b>.
+            Referenced by <b>acip_packet_plan()</b>,
+            <b>acip_packet_seal()</b>, <b>crypto_create_encrypted_packet()</b>,
+            <b>crypto_decrypt_aad()</b>, <b>crypto_encrypt_aad()</b>,
+            <b>crypto_handshake_set_parameters()</b>, <b>crypto_init()</b>,
+            <b>crypto_record_init()</b>, <b>crypto_record_open_sequence()</b>,
+            and
+            <b>crypto_record_seal_into_domain()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -472,12 +512,13 @@
             encryption)
           </p>
           <p class="Pp">
-            Definition at line <b>151</b> of file
+            Definition at line <b>200</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>crypto_encrypt()</b>, <b>crypto_get_status()</b>,
-            <b>crypto_init()</b>, and <b>crypto_rekey_commit()</b>.
+            Referenced by <b>crypto_encrypt_aad()</b>,
+            <b>crypto_get_status()</b>, <b>crypto_init()</b>, and
+            <b>crypto_rekey_commit()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -487,14 +528,17 @@
             (e.g., 24 for XSalsa20, 12 for ChaCha20)
           </p>
           <p class="Pp">
-            Definition at line <b>124</b> of file
+            Definition at line <b>162</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>crypto_create_encrypted_packet()</b>,
-            <b>crypto_decrypt()</b>, <b>crypto_encrypt()</b>,
-            <b>crypto_handshake_set_parameters()</b>, <b>crypto_init()</b>, and
-            <b>packet_decrypt_envelope()</b>.
+            Referenced by <b>acip_packet_plan()</b>,
+            <b>acip_packet_seal()</b>, <b>crypto_create_encrypted_packet()</b>,
+            <b>crypto_decrypt_aad()</b>, <b>crypto_encrypt_aad()</b>,
+            <b>crypto_handshake_set_parameters()</b>, <b>crypto_init()</b>,
+            <b>crypto_record_init()</b>, <b>crypto_record_open_sequence()</b>,
+            and
+            <b>crypto_record_seal_into_domain()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -504,13 +548,13 @@
             key from password
           </p>
           <p class="Pp">
-            Definition at line <b>120</b> of file
+            Definition at line <b>155</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>crypto_compute_auth_response()</b>,
-            <b>crypto_decrypt()</b>, <b>crypto_derive_password_key()</b>,
-            <b>crypto_destroy()</b>, <b>crypto_encrypt()</b>,
+            <b>crypto_decrypt_aad()</b>, <b>crypto_derive_password_key()</b>,
+            <b>crypto_destroy()</b>, <b>crypto_encrypt_aad()</b>,
             <b>crypto_verify_auth_response()</b>, and
             <b>crypto_verify_password()</b>.
           </p>
@@ -519,7 +563,7 @@
           <h2 class="Ss"><b>uint8_t</b> crypto_context_t::password_salt[32]</h2>
           <p class="Pp">Salt used for password derivation</p>
           <p class="Pp">
-            Definition at line <b>121</b> of file
+            Definition at line <b>158</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
@@ -528,10 +572,15 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> crypto_context_t::peer_key_received</h2>
+          <h2 class="Ss" id="bool_crypto_context_t::peer_key_received">
+            <a
+              class="permalink"
+              href="#bool_crypto_context_t::peer_key_received"
+            >bool crypto_context_t::peer_key_received</a>
+          </h2>
           <p class="Pp">Whether peer's public key has been received</p>
           <p class="Pp">
-            Definition at line <b>142</b> of file
+            Definition at line <b>188</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
@@ -545,16 +594,19 @@
           </h2>
           <p class="Pp">Peer's ephemeral public key</p>
           <p class="Pp">
-            Definition at line <b>116</b> of file
+            Definition at line <b>149</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>crypto_set_peer_public_key()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>crypto_session_lock()</b>, and
+            <b>crypto_set_peer_public_key()</b>.
+          </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b> crypto_context_t::private_key[32]</h2>
           <p class="Pp">Our ephemeral private key</p>
           <p class="Pp">
-            Definition at line <b>115</b> of file
+            Definition at line <b>148</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
@@ -569,7 +621,7 @@
             Key exchange private key size (32 for X25519, 1568 for Kyber1024)
           </p>
           <p class="Pp">
-            Definition at line <b>132</b> of file
+            Definition at line <b>174</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
@@ -581,14 +633,17 @@
           <h2 class="Ss"><b>uint8_t</b> crypto_context_t::public_key[32]</h2>
           <p class="Pp">X25519 key exchange keys Our ephemeral public key</p>
           <p class="Pp">
-            Definition at line <b>114</b> of file
+            Definition at line <b>146</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>crypto_create_public_key_packet()</b>,
-            <b>crypto_generate_keypair()</b>, <b>crypto_get_public_key()</b>,
-            <b>crypto_handshake_client_key_exchange()</b>, and
-            <b>crypto_handshake_server_start()</b>.
+            Referenced by <b>browser_client_public_key_bytes()</b>,
+            <b>crypto_create_public_key_packet()</b>, <b
+            >crypto_generate_keypair()</b>,
+            <b>crypto_get_public_key()</b>,
+            <b>crypto_handshake_client_key_exchange()</b>,
+            <b>crypto_handshake_server_start()</b>, and
+            <b>crypto_session_lock()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -598,20 +653,21 @@
             exchange public key size (32 for X25519, 1568 for Kyber1024)
           </p>
           <p class="Pp">
-            Definition at line <b>131</b> of file
+            Definition at line <b>172</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_security_receive()</b>,
-            <b>crypto_create_public_key_packet()</b>,
-            <b>crypto_get_public_key()</b>,
+            <b>crypto_create_public_key_packet()</b>, <b
+            >crypto_get_public_key()</b>,
             <b>crypto_handshake_client_key_exchange()</b>,
             <b>crypto_handshake_server_auth_challenge()</b>,
             <b>crypto_handshake_server_send_parameters()</b>,
             <b>crypto_handshake_server_start()</b>,
             <b>crypto_handshake_set_parameters()</b>,
-            <b>crypto_handshake_validate_packet_size()</b>,
-            <b>crypto_init()</b>, <b>crypto_process_public_key_packet()</b>, and
+            <b>crypto_handshake_validate_packet_size()</b>, <b
+            >crypto_init()</b>,
+            <b>crypto_process_public_key_packet()</b>, and
             <b>crypto_set_peer_public_key()</b>.
           </p>
         </section>
@@ -619,12 +675,13 @@
           <h2 class="Ss"><b>uint64_t</b> crypto_context_t::rekey_count</h2>
           <p class="Pp">Number of successful rekeys performed</p>
           <p class="Pp">
-            Definition at line <b>174</b> of file
+            Definition at line <b>234</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>crypto_get_rekey_status()</b>,
-            <b>crypto_init()</b>, and <b>crypto_rekey_commit()</b>.
+            <b>crypto_init()</b>, <b>crypto_record_commit_epoch()</b>,
+            <b>crypto_record_init()</b>, and <b>crypto_rekey_commit()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -633,7 +690,7 @@
           </h2>
           <p class="Pp">Consecutive rekey failures (for exponential backoff)</p>
           <p class="Pp">
-            Definition at line <b>159</b> of file
+            Definition at line <b>213</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
@@ -643,22 +700,27 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> crypto_context_t::rekey_in_progress</h2>
+          <h2 class="Ss" id="bool_crypto_context_t::rekey_in_progress">
+            <a
+              class="permalink"
+              href="#bool_crypto_context_t::rekey_in_progress"
+            >bool crypto_context_t::rekey_in_progress</a>
+          </h2>
           <p class="Pp">Rekey handshake currently in progress</p>
           <p class="Pp">
-            Definition at line <b>158</b> of file
+            Definition at line <b>212</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>crypto_get_rekey_status()</b>,
-            <b>crypto_handshake_process_rekey_complete()</b>,
-            <b>crypto_handshake_process_rekey_response()</b>,
-            <b>crypto_handshake_rekey_complete()</b>,
-            <b>crypto_handshake_rekey_response()</b>, <b>crypto_init()</b>,
-            <b>crypto_rekey_abort()</b>, <b>crypto_rekey_commit()</b>,
-            <b>crypto_rekey_init()</b>, <b>crypto_rekey_process_request()</b>,
-            <b>crypto_rekey_process_response()</b>, and
-            <b>crypto_should_rekey()</b>.
+            <b>crypto_init()</b>, <b>crypto_record_commit_epoch()</b>,
+            <b>crypto_record_init()</b>, <b>crypto_record_open_sequence()</b>,
+            <b>crypto_record_prepare_epoch()</b>, <b>crypto_rekey_abort()</b>,
+            <b>crypto_rekey_commit()</b>, <b>crypto_rekey_init()</b>,
+            <b>crypto_rekey_process_request()</b>,
+            <b>crypto_rekey_process_response()</b>,
+            <b>crypto_rekey_session_cleanup()</b>, and <b
+            >crypto_should_rekey()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -672,13 +734,10 @@
             Timestamp of last rekey request (for DDoS protection)
           </p>
           <p class="Pp">
-            Definition at line <b>157</b> of file
+            Definition at line <b>210</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>crypto_handshake_process_rekey_request()</b>, and
-            <b>crypto_init()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>crypto_init()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="time_t_crypto_context_t::rekey_last_time">
@@ -691,7 +750,7 @@
             Timestamp of last successful rekey (or initial handshake)
           </p>
           <p class="Pp">
-            Definition at line <b>156</b> of file
+            Definition at line <b>208</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
@@ -708,14 +767,15 @@
             Session rekeying state Packets encrypted since last rekey/handshake
           </p>
           <p class="Pp">
-            Definition at line <b>155</b> of file
+            Definition at line <b>207</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>crypto_encrypt()</b>,
+            Referenced by <b>crypto_encrypt_aad()</b>,
             <b>crypto_get_rekey_status()</b>, <b>crypto_init()</b>,
-            <b>crypto_rekey_commit()</b>, <b>crypto_rekey_init()</b>, and
-            <b>crypto_should_rekey()</b>.
+            <b>crypto_rekey_commit()</b>, <b>crypto_rekey_init()</b>,
+            <b>crypto_rekey_session_tick()</b>, and <b
+            >crypto_should_rekey()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -727,12 +787,13 @@
             1,000,000)
           </p>
           <p class="Pp">
-            Definition at line <b>168</b> of file
+            Definition at line <b>227</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>crypto_get_rekey_status()</b>,
-            <b>crypto_init()</b>, and <b>crypto_should_rekey()</b>.
+            <b>crypto_init()</b>, <b>crypto_rekey_session_tick()</b>, and
+            <b>crypto_should_rekey()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -744,19 +805,20 @@
           </h2>
           <p class="Pp">Rekey after N seconds (default: 3600 = 1 hour)</p>
           <p class="Pp">
-            Definition at line <b>169</b> of file
+            Definition at line <b>228</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>crypto_get_rekey_status()</b>,
-            <b>crypto_init()</b>, and <b>crypto_should_rekey()</b>.
+            <b>crypto_init()</b>, <b>crypto_rekey_session_tick()</b>, and
+            <b>crypto_should_rekey()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint16_t</b> crypto_context_t::salt_size</h2>
           <p class="Pp">Salt size (32 for Argon2id)</p>
           <p class="Pp">
-            Definition at line <b>135</b> of file
+            Definition at line <b>180</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
@@ -766,12 +828,65 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>uint8_t</b> crypto_context_t::session_id[16]</h2>
+          <h2 class="Ss" id="bool_crypto_context_t::server_role">
+            <a class="permalink" href="#bool_crypto_context_t::server_role"
+            >bool crypto_context_t::server_role</a>
+          </h2>
           <p class="Pp">
-            Unique session ID (16 bytes, prevents cross-session replay)
+            Definition at line <b>242</b> of file
+            <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
-            Definition at line <b>152</b> of file
+            Referenced by <b>crypto_handshake_init()</b>,
+            <b>crypto_handshake_init_with_password()</b>, <b
+            >crypto_session_lock()</b>, and <b
+            >quic_connection_enable_security()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_crypto_context_t::server_role_known">
+            <a
+              class="permalink"
+              href="#bool_crypto_context_t::server_role_known"
+            >bool crypto_context_t::server_role_known</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>242</b> of file
+            <b>include/ascii-chat/crypto/crypto.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>crypto_handshake_init()</b>,
+            <b>crypto_handshake_init_with_password()</b>, <b
+            >crypto_session_lock()</b>, and <b
+            >quic_connection_enable_security()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="struct_">
+            <a class="permalink" href="#struct_"
+            >struct
+              <b>crypto_session</b>* crypto_context_t::session</a>
+          </h2>
+          <p class="Pp">
+            Owned shared record/rekey state; contexts are not copyable owners.
+          </p>
+          <p class="Pp">
+            Definition at line <b>240</b> of file
+            <b>include/ascii-chat/crypto/crypto.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_packet_encrypt()</b>,
+            <b>crypto_record_commit_epoch()</b>, <b
+            >crypto_record_open_sequence()</b>,
+            <b>crypto_session_create()</b>, <b>crypto_session_destroy()</b>, and
+            <b>crypto_session_lock()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> crypto_context_t::session_id[16]</h2>
+          <p class="Pp">Random 16-byte nonce prefix, regenerated on rekey</p>
+          <p class="Pp">
+            Definition at line <b>202</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
@@ -783,16 +898,14 @@
           <h2 class="Ss"><b>uint8_t</b> crypto_context_t::shared_key[32]</h2>
           <p class="Pp">Computed shared secret from DH</p>
           <p class="Pp">
-            Definition at line <b>117</b> of file
+            Definition at line <b>152</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>crypto_compute_auth_response()</b>,
-            <b>crypto_decrypt()</b>, <b>crypto_destroy()</b>,
-            <b>crypto_encrypt()</b>,
-            <b>crypto_handshake_process_rekey_complete()</b>,
-            <b>crypto_handshake_rekey_complete()</b>,
-            <b>crypto_process_auth_response()</b>, <b>crypto_rekey_commit()</b>,
+            <b>crypto_decrypt_aad()</b>, <b>crypto_destroy()</b>,
+            <b>crypto_encrypt_aad()</b>, <b>crypto_process_auth_response()</b>,
+            <b>crypto_record_open_sequence()</b>, <b>crypto_rekey_commit()</b>,
             <b>crypto_set_peer_public_key()</b>, and
             <b>crypto_verify_auth_response()</b>.
           </p>
@@ -801,7 +914,7 @@
           <h2 class="Ss"><b>uint16_t</b> crypto_context_t::shared_key_size</h2>
           <p class="Pp">Shared secret size (32 for X25519, 32 for Kyber1024)</p>
           <p class="Pp">
-            Definition at line <b>133</b> of file
+            Definition at line <b>176</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
@@ -813,7 +926,7 @@
           <h2 class="Ss"><b>uint16_t</b> crypto_context_t::signature_size</h2>
           <p class="Pp">Signature size (64 for Ed25519, 3309 for Dilithium3)</p>
           <p class="Pp">
-            Definition at line <b>136</b> of file
+            Definition at line <b>181</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
@@ -830,13 +943,14 @@
           </h2>
           <p class="Pp">New ephemeral private key (not yet active)</p>
           <p class="Pp">
-            Definition at line <b>163</b> of file
+            Definition at line <b>219</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>crypto_rekey_abort()</b>,
-            <b>crypto_rekey_commit()</b>, <b>crypto_rekey_init()</b>,
-            <b>crypto_rekey_process_request()</b>, and
+            Referenced by <b>crypto_record_commit_epoch()</b>,
+            <b>crypto_rekey_abort()</b>, <b>crypto_rekey_commit()</b>,
+            <b>crypto_rekey_init()</b>, <b>crypto_rekey_process_request()</b>,
+            and
             <b>crypto_rekey_process_response()</b>.
           </p>
         </section>
@@ -849,15 +963,15 @@
             (not yet active)
           </p>
           <p class="Pp">
-            Definition at line <b>162</b> of file
+            Definition at line <b>217</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>crypto_handshake_rekey_request()</b>,
-            <b>crypto_handshake_rekey_response()</b>,
+            Referenced by <b>crypto_record_commit_epoch()</b>,
             <b>crypto_rekey_abort()</b>, <b>crypto_rekey_commit()</b>,
-            <b>crypto_rekey_init()</b>, and
-            <b>crypto_rekey_process_request()</b>.
+            <b>crypto_rekey_init()</b>, <b>crypto_rekey_process_request()</b>,
+            and
+            <b>crypto_rekey_session_tick()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -866,14 +980,14 @@
           </h2>
           <p class="Pp">New shared secret (not yet active)</p>
           <p class="Pp">
-            Definition at line <b>164</b> of file
+            Definition at line <b>221</b> of file
             <b>include/ascii-chat/crypto/crypto.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>crypto_handshake_process_rekey_complete()</b>,
-            <b>crypto_handshake_rekey_complete()</b>,
-            <b>crypto_rekey_abort()</b>, <b>crypto_rekey_commit()</b>,
-            <b>crypto_rekey_process_request()</b>, and
+            Referenced by <b>crypto_record_commit_epoch()</b>,
+            <b>crypto_record_open_sequence()</b>, <b>crypto_rekey_abort()</b>,
+            <b>crypto_rekey_commit()</b>, <b>crypto_rekey_process_request()</b>,
+            and
             <b>crypto_rekey_process_response()</b>.
           </p>
           <p class="Pp"></p>
@@ -888,7 +1002,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.16.125</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

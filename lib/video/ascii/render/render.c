@@ -19,16 +19,14 @@ char *ascii_render_image(const image_t *image,
     SET_ERRNO(ERROR_INVALID_PARAM, "Missing ASCII rendering options");
     return NULL;
   }
-  const simd_cells_t *backend =
-      options->backend ? options->backend : simd_cells_backend();
   switch (options->kind) {
   case ASCII_RENDERER_LUMINANCE:
     return ascii_luminance_render(image, options->palette, options->color,
                                   options->background, options->dither,
-                                  backend);
+                                  options->backend);
   case ASCII_RENDERER_GLYPH:
-    return ascii_glyph_render(image, options->color, backend, options->palette,
-                              options->background);
+    return ascii_glyph_render(image, options->color, options->backend,
+                              options->palette, options->background);
   }
   SET_ERRNO(ERROR_INVALID_PARAM, "Unknown ASCII renderer");
   return NULL;

@@ -211,8 +211,7 @@ endif()
 # .deps-cache/docker/ for Docker)
 
 # Use centralized dependency cache variables from CMakeLists.txt
-# ASCIICHAT_DEPS_CACHE_ROOT, ASCIICHAT_DEPS_CACHE_DIR, and
-# ASCIICHAT_DEPS_CACHE_MUSL are set in CMakeLists.txt
+# The shared dependency cache supplies the root and configuration paths.
 
 # DependencyCache.cmake already sets FetchContent's source/build directory.
 # Do not override its layout a second time during initialization.
@@ -252,7 +251,7 @@ endif()
 # artifacts. The installed tree contains both Debug and Release libraries for
 # the selected triplet, so the triplet remains the next path component.
 if(WIN32 AND USE_VCPKG)
-  set(VCPKG_INSTALLED_DIR "${ASCIICHAT_DEPS_CACHE_ROOT}/vcpkg"
+  set(VCPKG_INSTALLED_DIR "${DEPENDENCY_CACHE_ROOT}/vcpkg"
       CACHE PATH "Persistent vcpkg installed dependency tree" FORCE)
 endif()
 

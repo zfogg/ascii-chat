@@ -2,14 +2,14 @@
 
 # Crypto Module - lib/crypto/
 
-End-to-end encrypted communication for ascii-chat using modern cryptography (X25519, XSalsa20-Poly1305, Ed25519).
+End-to-end encrypted communication for ascii-chat uses X25519, XChaCha20-Poly1305 authenticated records, and Ed25519. The low-level crypto_encrypt and crypto_decrypt helpers retain their XSalsa20-Poly1305 API.
 
 ## Quick Overview
 
 ```
 Core Crypto (libsodium)
   ├── X25519 key exchange (Diffie-Hellman)
-  ├── XSalsa20-Poly1305 encryption/decryption
+  ├── ACIP v3 XChaCha20-Poly1305 records and raw XSalsa20-Poly1305 helpers
   ├── HMAC-SHA256 authentication
   └── Argon2id password-based KDF
 
@@ -185,7 +185,7 @@ if (verify_key_in_buffer(server_identity_key, github_keys, keys_len)) {
 - **32-byte keys:** Compact, secure
 - **libsodium:** Hardware-optimized, constant-time
 
-### XSalsa20-Poly1305 Encryption
+### Raw XSalsa20-Poly1305 Helpers
 
 - **Authenticated encryption:** Detects tampering
 - **Nonce-based:** Different nonce per packet avoids reuse; replay detection requires additional receive state
@@ -227,7 +227,7 @@ if (verify_key_in_buffer(server_identity_key, github_keys, keys_len)) {
 
 ## Dependencies
 
-- **libsodium** - Modern cryptography (X25519, XSalsa20-Poly1305, Argon2id, Ed25519)
+- **libsodium** - Modern cryptography (X25519, XChaCha20-Poly1305, XSalsa20-Poly1305, Argon2id, Ed25519)
 - **BearSSL** - TLS for HTTPS key fetching (OpenSSL compatibility)
 - **OpenSSL** (optional) - For gpg-agent communication
 
@@ -277,7 +277,7 @@ ctest --test-dir build -R crypto
 
 ✅ **Encryption:**
 
-- XSalsa20-Poly1305 (AEAD)
+- XChaCha20-Poly1305 authenticated packet records with visible headers as associated data
 - Unique nonces per packet (session_id || counter)
 - Automatic MAC verification
 - Constant-time comparison

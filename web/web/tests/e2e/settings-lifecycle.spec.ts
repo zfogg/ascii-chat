@@ -17,6 +17,7 @@ test("device preview releases streams and can reopen", async ({ page }) => {
     await page
       .getByRole("button", { name: "Device setup", exact: true })
       .click();
+    await page.getByRole("button", { name: "Test camera", exact: true }).click();
     const preview = page.getByLabel("Camera preview");
     await expect
       .poll(() => preview.evaluate((video: HTMLVideoElement) => video.currentTime))

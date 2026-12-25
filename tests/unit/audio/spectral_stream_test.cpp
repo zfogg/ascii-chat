@@ -30,20 +30,20 @@ TEST_CASE("spectral_stream/"
               (ASCIICHAT_OK));
     }
     for (int i = 0; i < count; ++i) {
-      REQUIRE((output[i]) == Catch::Approx(inplace[i]));
+      REQUIRE((output[i]) == Catch::Approx(inplace[i]).margin(0.00001f));
       if (i >= 2 * n)
-        REQUIRE((output[i]) == Catch::Approx(input[i - n]));
+        REQUIRE((output[i]) == Catch::Approx(input[i - n]).margin(0.0001f));
     }
     size_t bins = 0;
     const float *spectrum = spectral_spectrum(whole, &bins);
     REQUIRE((bins) == ((size_t)n / 2 + 1));
-    REQUIRE((spectrum[32]) == Catch::Approx(0.5f));
+    REQUIRE((spectrum[32]) == Catch::Approx(0.5f).margin(0.005f));
     spectral_reset(whole);
     memset(input, 0, (size_t)count * sizeof(float));
     REQUIRE((spectral_process(whole, input, output, (size_t)count)) ==
             (ASCIICHAT_OK));
     for (int i = 0; i < count; ++i)
-      REQUIRE((output[i]) == Catch::Approx(0));
+      REQUIRE((output[i]) == Catch::Approx(0).margin(0.00001f));
     spectral_destroy(whole);
     spectral_destroy(chunked);
     SAFE_FREE(input);

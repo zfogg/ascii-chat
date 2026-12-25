@@ -49,10 +49,10 @@ if(PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
     endif()
     set(UPNPC_BUILD_TESTS OFF)
     set(UPNPC_BUILD_SAMPLE OFF)
-    asciichat_fetchcontent_declare(
-      asciichat_miniupnpc
+    dependency_cache_declare(
+      miniupnpc
       BINARY_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/build/miniupnpc"
+      "${DEPENDENCY_CACHE_BUILD_DIR}/miniupnpc"
       EXCLUDE_FROM_ALL
       URL
       https://github.com/miniupnp/miniupnp/archive/refs/tags/miniupnpc_2_2_7.tar.gz
@@ -60,22 +60,86 @@ if(PLATFORM_IOS OR USE_MUSL OR ASCIICHAT_BUILD_DEPS_FROM_SOURCE)
       miniupnpc
       DOWNLOAD_EXTRACT_TIMESTAMP
       TRUE)
-    fetchcontent_makeavailable(asciichat_miniupnpc)
+    fetchcontent_getproperties(miniupnpc)
+    if(NOT miniupnpc_POPULATED)
+      dependency_cache_populate(miniupnpc)
+    endif()
+    include(
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+    set(MINIUPNPC_CACHE_SHARED "${BUILD_SHARED_LIBS}")
+    set(ASCIICHAT_CACHED_LIBRARY_SHARED "${BUILD_SHARED_LIBS}")
+    if(BUILD_SHARED_LIBS)
+      set(_miniupnpc_target libminiupnpc-shared)
+    else()
+      set(_miniupnpc_target libminiupnpc-static)
+    endif()
+    asciichat_cached_child_library(
+      miniupnpc
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/miniupnpc"
+      "${miniupnpc_SOURCE_DIR}"
+      MINIUPNPC_SOURCE_DIR
+      ${_miniupnpc_target}
+      ${_miniupnpc_target}
+      miniupnpc
+      _miniupnpc_child_binary)
+    unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
+    if(NOT BUILD_SHARED_LIBS)
+      target_compile_definitions(
+        ${_miniupnpc_target}
+        INTERFACE MINIUPNP_STATICLIB)
+    endif()
+    target_include_directories(
+      ${_miniupnpc_target}
+      INTERFACE "${miniupnpc_SOURCE_DIR}/miniupnpc/include")
+    if(WIN32)
+      target_link_libraries(${_miniupnpc_target} INTERFACE ws2_32 iphlpapi)
+    endif()
+    add_library(miniupnpc::miniupnpc ALIAS ${_miniupnpc_target})
+    if(BUILD_SHARED_LIBS AND WIN32)
+      install(
+        FILES "$<TARGET_FILE:${_miniupnpc_target}>"
+        DESTINATION bin
+        COMPONENT Runtime)
+      install(
+        FILES "$<TARGET_LINKER_FILE:${_miniupnpc_target}>"
+        DESTINATION lib
+        COMPONENT Development)
+    elseif(BUILD_SHARED_LIBS)
+      if(APPLE)
+        set(_miniupnpc_install_pattern "libminiupnpc*.dylib")
+      else()
+        set(_miniupnpc_install_pattern "libminiupnpc.so*")
+      endif()
+      install(
+        DIRECTORY "${_miniupnpc_child_binary}/lib/"
+        DESTINATION lib
+        COMPONENT Development
+        FILES_MATCHING
+        PATTERN "${_miniupnpc_install_pattern}")
+    else()
+      install(
+        FILES "$<TARGET_FILE:${_miniupnpc_target}>"
+        DESTINATION lib
+        COMPONENT Development)
+    endif()
+    install(
+      DIRECTORY "${miniupnpc_SOURCE_DIR}/miniupnpc/include/"
+      DESTINATION include/miniupnpc
+      COMPONENT Development)
+    set(_miniupnpc_source "${miniupnpc_SOURCE_DIR}" PARENT_SCOPE)
   endfunction()
   asciichat_build_miniupnpc()
   set(_asciichat_miniupnpc_found TRUE)
   set(_asciichat_miniupnpc_link miniupnpc::miniupnpc)
-  if(NOT TARGET asciichat-miniupnpc)
-    add_library(asciichat-miniupnpc INTERFACE)
-    target_link_libraries(asciichat-miniupnpc INTERFACE miniupnpc::miniupnpc)
+  if(NOT TARGET miniupnpc)
+    add_library(miniupnpc INTERFACE)
+    target_link_libraries(miniupnpc INTERFACE miniupnpc::miniupnpc)
     target_include_directories(
-      asciichat-miniupnpc
-      INTERFACE "${asciichat_miniupnpc_SOURCE_DIR}/miniupnpc/include")
+      miniupnpc
+      INTERFACE "${_miniupnpc_source}/miniupnpc/include")
   endif()
-  if(TARGET asciichat-project-options)
-    target_compile_definitions(
-      asciichat-project-options
-      INTERFACE HAVE_MINIUPNPC=1)
+  if(TARGET project-options)
+    target_compile_definitions(project-options INTERFACE HAVE_MINIUPNPC=1)
   endif()
   return()
 endif()
@@ -107,10 +171,10 @@ find_dependency_library(
 
 # Discovery results are intentionally target-only.  Read the canonical target
 # contract instead of depending on the removed *_FOUND/*_LIBRARIES variables.
-if(TARGET asciichat-miniupnpc)
+if(TARGET miniupnpc)
   set(_asciichat_miniupnpc_found TRUE)
-  set(_asciichat_miniupnpc_link asciichat-miniupnpc)
-  get_target_property(_asciichat_miniupnpc_include asciichat-miniupnpc
+  set(_asciichat_miniupnpc_link miniupnpc)
+  get_target_property(_asciichat_miniupnpc_include miniupnpc
                       INTERFACE_INCLUDE_DIRECTORIES)
   if(_asciichat_miniupnpc_include STREQUAL
      "_asciichat_miniupnpc_include-NOTFOUND")
@@ -152,19 +216,15 @@ if(_asciichat_miniupnpc_found)
   set(_asciichat_miniupnpc_include "${MINIUPNPC_HEADER_INCLUDE_DIR}")
   message(STATUS "miniupnpc found: ${_asciichat_miniupnpc_link}")
   message(STATUS "  UPnP/NAT-PMP support: ENABLED")
-  if(TARGET asciichat-project-options)
-    target_compile_definitions(
-      asciichat-project-options
-      INTERFACE HAVE_MINIUPNPC=1)
+  if(TARGET project-options)
+    target_compile_definitions(project-options INTERFACE HAVE_MINIUPNPC=1)
   endif()
 
   # On Windows static builds, tell miniupnpc headers not to use
   # __declspec(dllimport)
   if(WIN32 AND VCPKG_TARGET_TRIPLET MATCHES "static")
-    if(TARGET asciichat-project-options)
-      target_compile_definitions(
-        asciichat-project-options
-        INTERFACE MINIUPNP_STATICLIB=1)
+    if(TARGET project-options)
+      target_compile_definitions(project-options INTERFACE MINIUPNP_STATICLIB=1)
     endif()
   endif()
 
@@ -223,9 +283,9 @@ if(_asciichat_miniupnpc_found)
 
   if(MINIUPNPC_HAS_7ARG_GETVALIDIGD)
     message(STATUS "  UPNP_GetValidIGD: 7-argument version (API >= 14)")
-    if(TARGET asciichat-project-options)
+    if(TARGET project-options)
       target_compile_definitions(
-        asciichat-project-options
+        project-options
         INTERFACE MINIUPNPC_GETVALIDIGD_7ARG=1)
     endif()
   else()
@@ -256,28 +316,24 @@ endif()
 if(NOT _asciichat_miniupnpc_found)
   message(FATAL_ERROR "miniupnpc is required for native builds")
 endif()
-if(NOT TARGET asciichat-miniupnpc)
-  add_library(asciichat-miniupnpc INTERFACE)
+if(NOT TARGET miniupnpc)
+  add_library(miniupnpc INTERFACE)
   if(TARGET PkgConfig::MINIUPNPC)
-    target_link_libraries(asciichat-miniupnpc INTERFACE PkgConfig::MINIUPNPC)
+    target_link_libraries(miniupnpc INTERFACE PkgConfig::MINIUPNPC)
   else()
-    target_link_libraries(
-      asciichat-miniupnpc
-      INTERFACE ${_asciichat_miniupnpc_link})
+    target_link_libraries(miniupnpc INTERFACE ${_asciichat_miniupnpc_link})
   endif()
   if(_asciichat_miniupnpc_include)
     target_include_directories(
-      asciichat-miniupnpc
+      miniupnpc
       INTERFACE "${_asciichat_miniupnpc_include}")
   endif()
   if(EXISTS "/usr/include/miniupnpc/miniupnpc.h")
-    target_include_directories(
-      asciichat-miniupnpc
-      INTERFACE "/usr/include/miniupnpc")
+    target_include_directories(miniupnpc INTERFACE "/usr/include/miniupnpc")
   endif()
 endif()
-if(TARGET asciichat-miniupnpc AND MINIUPNPC_HEADER_INCLUDE_DIR)
+if(TARGET miniupnpc AND MINIUPNPC_HEADER_INCLUDE_DIR)
   target_include_directories(
-    asciichat-miniupnpc
+    miniupnpc
     INTERFACE "${MINIUPNPC_HEADER_INCLUDE_DIR}")
 endif()

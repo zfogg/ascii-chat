@@ -1,0 +1,6 @@
+# Database flag defaults. Values can differ from options_t.
+
+[value.option.flag_default]
+DATABASE_DATABASE = { c = "OPT_STATE_DISCOVERY_DATABASE_PATH_DEFAULT" }
+DATABASE_MIGRATE = { c = "OPT_STATE_DISCOVERY_DATABASE_MIGRATE_DEFAULT", type = "bool" }
+DATABASE_PASSWORD_FILE = { c = "OPT_STATE_DISCOVERY_DATABASE_PASSWORD_FILE_DEFAULT" }

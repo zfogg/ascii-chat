@@ -22,18 +22,20 @@
 #include <ascii-chat/network/http/client/client.h>
 #include <ascii-chat/network/platform.h>
 #include <ascii-chat/network/update_checker.h>
+#include <ascii-chat/options/service.h>
 #include <ascii-chat/util/path.h>
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/version.h>
+#include <libplatform/atomic.h>
 #include <libplatform/filesystem.h>
 #include <libplatform/socket.h>
 #include <libplatform/system.h>
+#include <recast/closure.h>
 #include <recast/defer.h>
 
 #include <yyjson.h>
 
 #include <errno.h>
-#include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -341,6 +343,57 @@ bool update_check_try_fresh_cache(update_check_result_t *result) {
          update_check_is_cache_fresh(result);
 }
 
+asciichat_error_t update_check_verify_release_url_with_probe(
+    const char *release_url, update_check_url_probe_fn probe, void *user_data) {
+  if (!release_url || !release_url[0] || !probe) {
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Invalid release URL or probe callback");
+  }
+
+  const char *prefix = "https://";
+  size_t prefix_len = strlen(prefix);
+  if (strncmp(release_url, prefix, prefix_len) != 0) {
+    return SET_ERRNO(ERROR_FORMAT, "Release URL must use https://: %s",
+                     release_url);
+  }
+
+  const char *host_start = release_url + prefix_len;
+  const char *slash = strchr(host_start, '/');
+  size_t host_len = slash ? (size_t)(slash - host_start) : strlen(host_start);
+  if (host_len == 0 || host_len >= HOSTNAME_BUFFER_SIZE) {
+    return SET_ERRNO(ERROR_FORMAT, "Invalid hostname in release URL: %s",
+                     release_url);
+  }
+
+  char hostname[HOSTNAME_BUFFER_SIZE];
+  memcpy(hostname, host_start, host_len);
+  hostname[host_len] = '\0';
+
+  const char *path = slash ? slash : "/";
+  if (!probe(hostname, path, user_data)) {
+    return SET_ERRNO(ERROR_NETWORK,
+                     "Release URL returned HTTP error (404 or unreachable): %s",
+                     release_url);
+  }
+
+  return ASCIICHAT_OK;
+}
+
+asciichat_error_t update_check_verify_release_url(const char *release_url) {
+  closure(https_probe, bool,
+          (const char *hostname, const char *path, void *user_data), (), {
+            (void)user_data;
+            char *body = https_get(hostname, path);
+            if (!body) {
+              return false;
+            }
+            SAFE_FREE(body);
+            return true;
+          });
+  return update_check_verify_release_url_with_probe(release_url, https_probe,
+                                                    NULL);
+}
+
 asciichat_error_t update_check_perform(update_check_result_t *result) {
   if (!result) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "NULL result pointer");
@@ -387,7 +440,10 @@ asciichat_error_t update_check_perform(update_check_result_t *result) {
         strcmp(cached.latest_version, result->latest_version) == 0) {
       result->dismissed_until = cached.dismissed_until;
     }
-    (void)update_check_save_cache(result);
+    const char *explicit_cache_dir = SAFE_GETENV("ASCII_CHAT_UPDATE_CACHE_DIR");
+    if (explicit_cache_dir && explicit_cache_dir[0]) {
+      (void)update_check_save_cache(result);
+    }
     return ASCIICHAT_OK;
   }
 #endif
@@ -414,6 +470,16 @@ asciichat_error_t update_check_perform(update_check_result_t *result) {
     // Don't save cache on parse failure — retry next startup
     result->check_succeeded = false;
     return SET_ERRNO(ERROR_FORMAT, "Failed to parse GitHub API JSON");
+  }
+
+  // Verify that the release URL itself is reachable (not 404) before
+  // presenting or caching it to the user.
+  asciichat_error_t url_err = update_check_verify_release_url(release_url);
+  if (url_err != ASCIICHAT_OK) {
+    log_error("Refusing unreachable/404 release URL: %s", release_url);
+    result->check_succeeded = false;
+    result->update_available = false;
+    return url_err;
   }
 
   // Fill in result
@@ -524,16 +590,20 @@ install_method_t update_check_detect_install_method(void) {
 }
 
 const char *update_check_get_aur_helper(void) {
-  static _Atomic int cached_helper = -1;
-  int helper = atomic_load(&cached_helper);
-  if (helper == -1) {
+  static atomic_t cached_helper;
+  int helper = atomic_load_int(&cached_helper);
+  if (helper == 0) {
     const char *paru[] = {"paru", "--version", NULL};
     const char *yay[] = {"yay", "--version", NULL};
-    helper =
-        platform_execute_subprocess("paru", paru, NULL, 0, NULL, NULL) == 0 ? 1
-        : platform_execute_subprocess("yay", yay, NULL, 0, NULL, NULL) == 0 ? 2
-                                                                            : 0;
-    atomic_store(&cached_helper, helper);
+    char output[NETWORK_UPDATE_CHECKER_LINE_SHORT_BUFFER_SIZE];
+    helper = platform_execute_subprocess("paru", paru, output, sizeof(output),
+                                         NULL, NULL) == 0
+                 ? 1
+             : platform_execute_subprocess("yay", yay, output, sizeof(output),
+                                           NULL, NULL) == 0
+                 ? 2
+                 : -1;
+    atomic_store_int(&cached_helper, helper);
   }
   return helper == 1 ? "paru" : helper == 2 ? "yay" : NULL;
 }
@@ -557,10 +627,10 @@ void update_check_get_upgrade_suggestion(install_method_t method,
   case INSTALL_METHOD_INSTALLER:
 #ifdef _WIN32
     snprintf(buffer, buffer_size,
-             "irm https://ascii-chat.com/install.ps1 | iex");
+             "irm " ASCIICHAT_PROJECT_HOMEPAGE "/install.ps1 | iex");
 #else
     snprintf(buffer, buffer_size,
-             "curl -fsSL https://ascii-chat.com/install.sh | bash");
+             "curl -fsSL " ASCIICHAT_PROJECT_HOMEPAGE "/install.sh | bash");
 #endif
     break;
 

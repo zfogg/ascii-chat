@@ -1,8 +1,11 @@
 """Forward a newly created ACDS call to Pushover once per discovery session."""
 
 from contextlib import closing
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
+import json
 import os
+from pathlib import Path
 import re
 import sqlite3
 import time
@@ -13,19 +16,42 @@ from urllib.request import Request, urlopen
 CALL_ORIGIN = "https://web.ascii-chat.com"
 TAILNET_ACDS = "wss://3pee.egret-sunfish.ts.net/acds"
 NATIVE_ACDS = "3pee.egret-sunfish.ts.net:27225"
+CREATION_LOG = Path("/acds/acds-events.json")
+
+
+def find_recent_creation(session_name, now):
+    # Use ACDS's successful SESSION_CREATED event without opening its encrypted DB.
+    with CREATION_LOG.open("rb") as log:
+        stat = os.fstat(log.fileno())
+        if stat.st_mtime < now - 120:
+            return None
+        log.seek(max(0, stat.st_size - 2 * 1024 * 1024))
+        for line in reversed(log.read().splitlines()):
+            try:
+                record = json.loads(line)
+                header = record["header"]
+                if header.get("level") != "INFO":
+                    continue
+                timestamp = datetime.strptime(header["timestamp"], "%H:%M:%S.%f")
+            except (ValueError, KeyError, TypeError, AttributeError):
+                continue
+            match = re.fullmatch(
+                r"Session created: ([a-z0-9-]+) \(UUID: ([a-f0-9]+)\.\.\., .*\)",
+                record.get("body", {}).get("message", ""),
+            )
+            if not match or match[1] != session_name:
+                continue
+            # Docker runs in UTC. Compare seconds since midnight across a rollover.
+            seconds = timestamp.hour * 3600 + timestamp.minute * 60 + timestamp.second
+            age = (now - seconds) % 86400
+            if age <= 120:
+                return f"{now - age} {match[1]} {match[2]}".encode("ascii")
+    return None
 
 
 def notify(session_name):
     now = int(time.time())
-    now_ms = time.time_ns() // 1_000_000
-    with closing(sqlite3.connect("file:/acds/acds.db?mode=ro", uri=True)) as discovery:
-        session = discovery.execute(
-            """SELECT session_id FROM sessions
-               WHERE session_string = ? AND created_at BETWEEN ? AND ? AND expires_at > ?
-               AND EXISTS (SELECT 1 FROM participants
-                           WHERE participants.session_string = sessions.session_string)""",
-            (session_name, now_ms - 120_000, now_ms, now_ms),
-        ).fetchone()
+    session = find_recent_creation(session_name, now)
     if session is None:
         return 404
 
@@ -34,7 +60,7 @@ def notify(session_name):
             "CREATE TABLE IF NOT EXISTS rings (id BLOB PRIMARY KEY, sent_at INTEGER NOT NULL)"
         )
         rings.execute("DELETE FROM rings WHERE sent_at < ?", (now - 86400,))
-        if rings.execute("SELECT 1 FROM rings WHERE id = ?", session).fetchone():
+        if rings.execute("SELECT 1 FROM rings WHERE id = ?", (session,)).fetchone():
             return 204
         if rings.execute(
             "SELECT 1 FROM rings WHERE sent_at > ? LIMIT 1", (now - 30,)
@@ -62,7 +88,7 @@ def notify(session_name):
         )
         with urlopen(request, timeout=8):
             rings.execute(
-                "INSERT INTO rings (id, sent_at) VALUES (?, ?)", (*session, now)
+                "INSERT INTO rings (id, sent_at) VALUES (?, ?)", (session, now)
             )
     return 204
 

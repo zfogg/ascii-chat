@@ -8,7 +8,7 @@ const mock = vi.hoisted(() => ({
   fallbackConnect: vi.fn(),
   fallbackDisconnect: vi.fn(),
 }));
-vi.mock("../../src/network/WebTransportClientSession", () => ({
+vi.mock("ascii-chat/network/WebTransportClientSession", () => ({
   WebTransportClientSession: class {
     transportType = "webtransport";
     constructor(options: unknown) {
@@ -27,7 +27,7 @@ vi.mock("../../src/network/WebTransportClientSession", () => ({
     }
   },
 }));
-vi.mock("../../src/network/ClientConnection", () => ({
+vi.mock("ascii-chat/network/ClientConnection", () => ({
   ClientConnection: class {
     transportType = "websocket";
     constructor(options: unknown) {
@@ -46,7 +46,7 @@ vi.mock("../../src/network/ClientConnection", () => ({
     }
   },
 }));
-import { WebTransportFallbackSession } from "../../src/network/WebTransportFallbackSession";
+import { WebTransportFallbackSession } from "ascii-chat/network/WebTransportFallbackSession";
 
 const options = {
   serverUrl: "https://server.example/acip",

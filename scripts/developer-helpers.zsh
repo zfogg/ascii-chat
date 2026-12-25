@@ -10,9 +10,11 @@
 # How to use: `source ./scripts/developer-helpers.zsh && dtbash ls build_docker`
 
 # Variables and Helpers
-_repo_root=$(git rev-parse --show-toplevel)
+_script_path=${(%):-%x}
+_repo_root=${_script_path:A:h:h}
+unset _script_path
 
-source "$_repo_root/scripts/color.zsh"
+source "$_repo_root/scripts/lib/colors.zsh"
 
 # Alias and function helper API
 

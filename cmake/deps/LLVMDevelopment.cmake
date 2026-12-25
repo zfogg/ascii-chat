@@ -4,7 +4,7 @@ include_guard(GLOBAL)
 # contains only the headers and libraries needed for this tool; it does not
 # provide a complete LLVM CMake package.
 function(asciichat_find_llvm_development)
-  if(TARGET asciichat-llvm-support AND TARGET asciichat-libclang)
+  if(TARGET llvm-support AND TARGET libclang)
     return()
   endif()
   set(_root "${ASCIICHAT_LLVM_DEV_ROOT}")
@@ -129,19 +129,19 @@ function(asciichat_find_llvm_development)
       NAMES libclang.dll
       PATHS "${_root}/bin" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH
       REQUIRED)
-    add_library(asciichat-llvm-support INTERFACE IMPORTED GLOBAL)
+    add_library(llvm-support INTERFACE IMPORTED GLOBAL)
     set_property(
-      TARGET asciichat-llvm-support
+      TARGET llvm-support
       PROPERTY INTERFACE_INCLUDE_DIRECTORIES "${_llvm_include}")
     set_property(
-      TARGET asciichat-llvm-support
+      TARGET llvm-support
       PROPERTY
         INTERFACE_LINK_LIBRARIES
         "${_llvm_support};${_llvm_demangle};advapi32;shell32;ole32;version;ws2_32;dbghelp;bcrypt;ntdll"
     )
-    add_library(asciichat-libclang SHARED IMPORTED GLOBAL)
+    add_library(libclang SHARED IMPORTED GLOBAL)
     set_target_properties(
-      asciichat-libclang
+      libclang
       PROPERTIES
         IMPORTED_IMPLIB "${_clang_library}" IMPORTED_LOCATION
         "${_clang_runtime}" INTERFACE_INCLUDE_DIRECTORIES "${_clang_include}")
@@ -242,24 +242,24 @@ function(asciichat_find_llvm_development)
       NAMES clang libclang
       HINTS "${_llvm_libdir}" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH
       REQUIRED)
-    add_library(asciichat-llvm-support INTERFACE IMPORTED GLOBAL)
+    add_library(llvm-support INTERFACE IMPORTED GLOBAL)
     set_property(
-      TARGET asciichat-llvm-support
+      TARGET llvm-support
       PROPERTY INTERFACE_INCLUDE_DIRECTORIES "${_llvm_includedir}")
     set_property(
-      TARGET asciichat-llvm-support
+      TARGET llvm-support
       PROPERTY INTERFACE_LINK_DIRECTORIES "${_llvm_libdir}")
     set_property(
-      TARGET asciichat-llvm-support
+      TARGET llvm-support
       PROPERTY INTERFACE_LINK_LIBRARIES "${_llvm_link_flags}")
     if(_llvm_has_rtti STREQUAL "NO")
       set_property(
-        TARGET asciichat-llvm-support
+        TARGET llvm-support
         PROPERTY INTERFACE_COMPILE_OPTIONS "-fno-rtti")
     endif()
-    add_library(asciichat-libclang UNKNOWN IMPORTED GLOBAL)
+    add_library(libclang UNKNOWN IMPORTED GLOBAL)
     set_target_properties(
-      asciichat-libclang
+      libclang
       PROPERTIES
         IMPORTED_LOCATION "${_clang_library}" INTERFACE_INCLUDE_DIRECTORIES
         "${_clang_include}")

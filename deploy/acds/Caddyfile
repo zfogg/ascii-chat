@@ -1,0 +1,22 @@
+{
+	admin off
+}
+
+discovery.ascii-chat.com {
+	handle /acds {
+		reverse_proxy https://discovery:27227 {
+			transport http {
+				tls_server_name 127.0.0.1
+				tls_trust_pool file /etc/caddy/acds-cert.pem
+			}
+		}
+	}
+	handle /health {
+		respond 200
+	}
+	handle {
+		reverse_proxy https://ascii-chat-discovery.vercel.app {
+			header_up Host ascii-chat-discovery.vercel.app
+		}
+	}
+}

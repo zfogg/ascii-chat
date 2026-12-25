@@ -61,13 +61,8 @@ if(PLATFORM_IOS)
     set(_OPENSSL_IOS_VARIANT "device")
     set(_OPENSSL_IOS_MIN_VERSION_FLAG "-miphoneos-version-min=16.0")
   endif()
-  set(OPENSSL_PREFIX
-      "${IOS_DEPS_CACHE_DIR}/openssl-${OPENSSL_VERSION}-${_OPENSSL_IOS_VARIANT}"
-  )
-  set(OPENSSL_BUILD_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/openssl-ios-${OPENSSL_VERSION}-${_OPENSSL_IOS_VARIANT}-build"
-  )
-  set(OPENSSL_SOURCE_DIR "${OPENSSL_BUILD_DIR}/src/openssl")
+  set(OPENSSL_SOURCE_DIR
+      "${DEPENDENCY_CACHE_SRC_DIR}/openssl/${OPENSSL_VERSION}")
   set(OPENSSL_LIBDIR "lib")
 
   # Get actual iOS SDK path using xcrun
@@ -83,16 +78,35 @@ if(PLATFORM_IOS)
 
   message(STATUS "  iOS SDK path: ${IOS_SDK_PATH}")
 
+  # Device and simulator archives use different ABIs even on the same CPU.
+  # Keep their generated files and install trees separate while sharing the
+  # unmodified versioned source checkout and downloaded archive.
+  file(SHA256 "${CMAKE_CURRENT_LIST_FILE}" _openssl_ios_integration_id)
+  string(
+    SHA256 _openssl_ios_identity
+    "${_OPENSSL_IOS_VARIANT}|${OPENSSL_VERSION}|${ASCIICHAT_OPENSSL_SOURCE_SHA256}|${_openssl_ios_integration_id}|${CMAKE_C_COMPILER}|${CMAKE_C_COMPILER_VERSION}|${CMAKE_OSX_ARCHITECTURES}|${IOS_SDK_PATH}|${CMAKE_OSX_DEPLOYMENT_TARGET}"
+  )
+  string(SUBSTRING "${_openssl_ios_identity}" 0 16 _openssl_ios_identity)
+  set(OPENSSL_BUILD_DIR
+      "${DEPENDENCY_CACHE_BUILD_DIR}/openssl/${_OPENSSL_IOS_VARIANT}/${OPENSSL_VERSION}/${_openssl_ios_identity}"
+  )
+  set(OPENSSL_PREFIX "${OPENSSL_BUILD_DIR}/install")
+  set(_openssl_ios_work_dir "${OPENSSL_BUILD_DIR}/build")
+  set(_openssl_ios_source_root "${DEPENDENCY_CACHE_SRC_DIR}/openssl")
+  file(MAKE_DIRECTORY "${_openssl_ios_source_root}/.downloads")
+  file(
+    LOCK "${_openssl_ios_source_root}/.populate.lock" GUARD FILE TIMEOUT 1200)
+
   # Build OpenSSL synchronously at configure time if not cached
   if(NOT EXISTS "${OPENSSL_PREFIX}/${OPENSSL_LIBDIR}/libssl.a"
      OR NOT EXISTS "${OPENSSL_PREFIX}/${OPENSSL_LIBDIR}/libcrypto.a")
     message(
       STATUS "  OpenSSL library not found in cache, will build from source...")
 
-    file(MAKE_DIRECTORY "${OPENSSL_BUILD_DIR}")
-    file(MAKE_DIRECTORY "${OPENSSL_SOURCE_DIR}")
+    file(MAKE_DIRECTORY "${_openssl_ios_work_dir}")
 
-    set(OPENSSL_TARBALL "${OPENSSL_BUILD_DIR}/openssl-${OPENSSL_VERSION}.tar.gz"
+    set(OPENSSL_TARBALL
+        "${_openssl_ios_source_root}/.downloads/openssl-${OPENSSL_VERSION}.tar.gz"
     )
     if(NOT EXISTS "${OPENSSL_TARBALL}")
       message(STATUS "  Downloading OpenSSL ${OPENSSL_VERSION}...")
@@ -117,12 +131,12 @@ if(PLATFORM_IOS)
       message(STATUS "  Extracting OpenSSL...")
       execute_process(
         COMMAND ${CMAKE_COMMAND} -E tar xzf "${OPENSSL_TARBALL}"
-        WORKING_DIRECTORY "${OPENSSL_BUILD_DIR}"
+        WORKING_DIRECTORY "${_openssl_ios_source_root}"
         RESULT_VARIABLE EXTRACT_RESULT)
       if(NOT EXTRACT_RESULT EQUAL 0)
         message(FATAL_ERROR "Failed to extract OpenSSL tarball")
       endif()
-      file(RENAME "${OPENSSL_BUILD_DIR}/openssl-${OPENSSL_VERSION}"
+      file(RENAME "${_openssl_ios_source_root}/openssl-${OPENSSL_VERSION}"
            "${OPENSSL_SOURCE_DIR}")
     endif()
 
@@ -132,14 +146,20 @@ if(PLATFORM_IOS)
 
     execute_process(
       COMMAND
-        bash -c
-        "
-                export CC='${CMAKE_C_COMPILER}'
-                export CFLAGS='-arch arm64 -isysroot ${IOS_SDK_PATH} ${_OPENSSL_IOS_MIN_VERSION_FLAG} -fPIC'
-                export LDFLAGS='-arch arm64 -isysroot ${IOS_SDK_PATH} -fPIC'
-                '${OPENSSL_SOURCE_DIR}/Configure' darwin64-arm64-cc --prefix=${OPENSSL_PREFIX} --libdir=lib no-shared no-tests < /dev/null
-            "
-      WORKING_DIRECTORY "${OPENSSL_SOURCE_DIR}"
+        "${CMAKE_COMMAND}"
+        -E
+        env
+        "CC=${CMAKE_C_COMPILER}"
+        "CFLAGS=-arch arm64 -isysroot ${IOS_SDK_PATH} ${_OPENSSL_IOS_MIN_VERSION_FLAG} -fPIC"
+        "LDFLAGS=-arch arm64 -isysroot ${IOS_SDK_PATH} -fPIC"
+        "${OPENSSL_SOURCE_DIR}/Configure"
+        darwin64-arm64-cc
+        "--prefix=${OPENSSL_PREFIX}"
+        --libdir=lib
+        no-shared
+        no-tests
+      INPUT_FILE /dev/null
+      WORKING_DIRECTORY "${_openssl_ios_work_dir}"
       TIMEOUT 60
       RESULT_VARIABLE CONFIG_RESULT
       OUTPUT_VARIABLE CONFIG_OUTPUT
@@ -162,7 +182,7 @@ if(PLATFORM_IOS)
     message(STATUS "  Building OpenSSL (this takes a few minutes)...")
     execute_process(
       COMMAND make -j${ASCIICHAT_OPENSSL_BUILD_JOBS}
-      WORKING_DIRECTORY "${OPENSSL_SOURCE_DIR}"
+      WORKING_DIRECTORY "${_openssl_ios_work_dir}"
       RESULT_VARIABLE BUILD_RESULT
       OUTPUT_VARIABLE BUILD_OUTPUT
       ERROR_VARIABLE BUILD_ERROR)
@@ -174,7 +194,7 @@ if(PLATFORM_IOS)
     message(STATUS "  Installing OpenSSL...")
     execute_process(
       COMMAND make install_sw
-      WORKING_DIRECTORY "${OPENSSL_SOURCE_DIR}"
+      WORKING_DIRECTORY "${_openssl_ios_work_dir}"
       RESULT_VARIABLE INSTALL_RESULT
       OUTPUT_VARIABLE INSTALL_OUTPUT
       ERROR_VARIABLE INSTALL_ERROR)
@@ -210,6 +230,7 @@ if(PLATFORM_IOS)
       INTERFACE_LINK_LIBRARIES OpenSSL::Crypto)
 
   set(OPENSSL_FOUND TRUE)
+  set(OPENSSL_USE_STATIC_LIBS TRUE)
   set(OPENSSL_ROOT_DIR "${OPENSSL_PREFIX}"
       CACHE PATH "OpenSSL root directory" FORCE)
   set(OPENSSL_CRYPTO_LIBRARY "${OPENSSL_PREFIX}/${OPENSSL_LIBDIR}/libcrypto.a"
@@ -367,10 +388,11 @@ if(USE_MUSL)
   message(STATUS "Configuring ${BoldBlue}OpenSSL${ColorReset} from source...")
 
   set(OPENSSL_VERSION "${ASCIICHAT_OPENSSL_SOURCE_VERSION}")
-  set(OPENSSL_PREFIX "${MUSL_DEPS_DIR_STATIC}/openssl-${OPENSSL_VERSION}")
-  set(OPENSSL_BUILD_DIR
-      "${MUSL_DEPS_DIR_STATIC}/openssl-${OPENSSL_VERSION}-build")
-  set(OPENSSL_SOURCE_DIR "${OPENSSL_BUILD_DIR}/src/openssl")
+  set(OPENSSL_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/openssl")
+  set(OPENSSL_PREFIX "${OPENSSL_BUILD_DIR}/install/${OPENSSL_VERSION}")
+  set(OPENSSL_SOURCE_DIR
+      "${DEPENDENCY_CACHE_SRC_DIR}/openssl/${OPENSSL_VERSION}/pristine")
+  set(OPENSSL_WORK_DIR "${OPENSSL_BUILD_DIR}/build/${OPENSSL_VERSION}")
 
   # Detect target architecture for OpenSSL Configure
   if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
@@ -387,10 +409,15 @@ if(USE_MUSL)
   # static.  They require the host compiler's glibc/GCC startup files and
   # cannot be linked by the musl-only toolchain.  Include this setting in
   # the signature so existing caches are invalidated and rebuilt.
-  set(OPENSSL_CONFIG_SIGNATURE
-      "target=${OPENSSL_TARGET};version=${OPENSSL_VERSION};shared=OFF;modules=OFF;apps=OFF;quic=ON;zlib=OFF;async=OFF;cflags=${MUSL_KERNEL_CFLAGS}"
+  # Pass a single token to ExternalProject: a semicolon-delimited signature
+  # is otherwise split into multiple command arguments and truncated.
+  string(
+    SHA256 OPENSSL_CONFIG_SIGNATURE
+    "target=${OPENSSL_TARGET};version=${OPENSSL_VERSION};shared=OFF;modules=OFF;apps=OFF;quic=ON;zlib=OFF;async=OFF;cc=${ASCIICHAT_CLANG_EXECUTABLE};cflags=${MUSL_KERNEL_CFLAGS};layout=out-of-source-v1"
   )
   set(OPENSSL_CONFIG_STAMP "${OPENSSL_BUILD_DIR}/.config-signature")
+  file(MAKE_DIRECTORY "${OPENSSL_BUILD_DIR}")
+  file(LOCK "${OPENSSL_BUILD_DIR}/.build.lock" GUARD FILE TIMEOUT 1200)
 
   # The musl release build does not provide zlib. Keep OpenSSL's optional
   # compression support disabled so libdatachannel's static OpenSSL target
@@ -409,7 +436,7 @@ if(USE_MUSL)
         INTERNAL "Whether musl OpenSSL must be built before dependent probes"
         FORCE)
   if(_OPENSSL_RECONFIGURE_REQUIRED)
-    file(REMOVE_RECURSE "${OPENSSL_SOURCE_DIR}" "${OPENSSL_PREFIX}")
+    file(REMOVE_RECURSE "${OPENSSL_WORK_DIR}" "${OPENSSL_PREFIX}")
   endif()
 
   # Build OpenSSL synchronously at configure time if not cached
@@ -424,7 +451,8 @@ if(USE_MUSL)
     message(STATUS "  This may take a few minutes on first build...")
 
     file(MAKE_DIRECTORY "${OPENSSL_BUILD_DIR}")
-    file(MAKE_DIRECTORY "${OPENSSL_BUILD_DIR}/src")
+    file(
+      MAKE_DIRECTORY "${DEPENDENCY_CACHE_SRC_DIR}/openssl/${OPENSSL_VERSION}")
 
     set(OPENSSL_TARBALL "${OPENSSL_BUILD_DIR}/openssl-${OPENSSL_VERSION}.tar.gz"
     )
@@ -463,12 +491,14 @@ if(USE_MUSL)
 
     include(ExternalProject)
     externalproject_add(
-      asciichat-openssl-musl
+      openssl-musl
       SOURCE_DIR "${OPENSSL_SOURCE_DIR}"
       CONFIGURE_COMMAND ""
       BUILD_COMMAND
         ${CMAKE_COMMAND}
         -DOPENSSL_SOURCE_DIR:PATH=${OPENSSL_SOURCE_DIR}
+        -DOPENSSL_WORK_DIR:PATH=${OPENSSL_WORK_DIR}
+        -DOPENSSL_LOCK_FILE:FILEPATH=${OPENSSL_BUILD_DIR}/.build.lock
         -DOPENSSL_TARGET:STRING=${OPENSSL_TARGET}
         -DOPENSSL_PREFIX:PATH=${OPENSSL_PREFIX}
         -DOPENSSL_CC:FILEPATH=${ASCIICHAT_CLANG_EXECUTABLE}
@@ -528,11 +558,11 @@ if(USE_MUSL)
         INTERFACE_LINK_LIBRARIES OpenSSL::Crypto)
   endif()
 
-  if(TARGET asciichat-openssl-musl)
-    add_dependencies(OpenSSL::Crypto asciichat-openssl-musl)
-    add_dependencies(OpenSSL::SSL asciichat-openssl-musl)
+  if(TARGET openssl-musl)
+    add_dependencies(OpenSSL::Crypto openssl-musl)
+    add_dependencies(OpenSSL::SSL openssl-musl)
   else()
-    add_custom_target(asciichat-openssl-musl)
+    add_custom_target(openssl-musl)
   endif()
   set(OPENSSL_FOUND TRUE)
 
@@ -567,10 +597,11 @@ if(
       "Configuring ${BoldBlue}OpenSSL ${OPENSSL_VERSION}${ColorReset} from source..."
   )
 
-  set(OPENSSL_PREFIX "${ASCIICHAT_DEPS_CACHE_DIR}/openssl-${OPENSSL_VERSION}")
-  set(OPENSSL_BUILD_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/openssl-${OPENSSL_VERSION}-build")
-  set(OPENSSL_SOURCE_DIR "${OPENSSL_BUILD_DIR}/src/openssl")
+  set(OPENSSL_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/openssl")
+  set(OPENSSL_PREFIX "${OPENSSL_BUILD_DIR}/install/${OPENSSL_VERSION}")
+  set(OPENSSL_SOURCE_DIR
+      "${DEPENDENCY_CACHE_SRC_DIR}/openssl/${OPENSSL_VERSION}/pristine")
+  set(OPENSSL_WORK_DIR "${OPENSSL_BUILD_DIR}/build/${OPENSSL_VERSION}")
   set(OPENSSL_TARGET_STAMP "${OPENSSL_BUILD_DIR}/.target")
   set(OPENSSL_NO_ASM OFF)
   # Emscripten cannot load host shared objects and cannot use OpenSSL's
@@ -630,7 +661,7 @@ if(
   set(OPENSSL_LIBDIR "lib")
 
   set(OPENSSL_CONFIG_SIGNATURE
-      "target=${OPENSSL_TARGET};no_asm=${OPENSSL_NO_ASM};afalg=disabled-wasm;shared=${OPENSSL_BUILD_SHARED};version=${OPENSSL_VERSION};prefix=${OPENSSL_CONFIGURE_PREFIX};cc=${CMAKE_C_COMPILER};cc_version=${CMAKE_C_COMPILER_VERSION}"
+      "target=${OPENSSL_TARGET};no_asm=${OPENSSL_NO_ASM};afalg=disabled-wasm;shared=${OPENSSL_BUILD_SHARED};version=${OPENSSL_VERSION};prefix=${OPENSSL_CONFIGURE_PREFIX};cc=${CMAKE_C_COMPILER};cc_version=${CMAKE_C_COMPILER_VERSION};layout=out-of-source-v1"
   )
 
   if(OPENSSL_BUILD_SHARED)
@@ -688,7 +719,7 @@ if(
   endif()
 
   if(_OPENSSL_RECONFIGURE_REQUIRED)
-    file(REMOVE_RECURSE "${OPENSSL_SOURCE_DIR}")
+    file(REMOVE_RECURSE "${OPENSSL_WORK_DIR}")
     file(REMOVE_RECURSE "${OPENSSL_PREFIX}")
   endif()
 
@@ -701,7 +732,8 @@ if(
     )
 
     file(MAKE_DIRECTORY "${OPENSSL_BUILD_DIR}")
-    file(MAKE_DIRECTORY "${OPENSSL_SOURCE_DIR}")
+    file(MAKE_DIRECTORY "${DEPENDENCY_CACHE_SRC_DIR}/openssl/${OPENSSL_VERSION}"
+         "${OPENSSL_WORK_DIR}")
 
     # Download OpenSSL source
     set(OPENSSL_TARBALL "${OPENSSL_BUILD_DIR}/openssl-${OPENSSL_VERSION}.tar.gz"
@@ -756,7 +788,7 @@ if(
       COMMAND
         ${_OPENSSL_ENV_CMD} "${OPENSSL_SOURCE_DIR}/Configure"
         ${OPENSSL_CONFIGURE_ARGS}
-      WORKING_DIRECTORY "${OPENSSL_SOURCE_DIR}"
+      WORKING_DIRECTORY "${OPENSSL_WORK_DIR}"
       RESULT_VARIABLE CONFIG_RESULT
       OUTPUT_VARIABLE CONFIG_OUTPUT
       ERROR_VARIABLE CONFIG_ERROR)
@@ -767,7 +799,7 @@ if(
     message(STATUS "  Building OpenSSL (this takes a few minutes)...")
     execute_process(
       COMMAND ${_OPENSSL_ENV_CMD} make -j${ASCIICHAT_OPENSSL_BUILD_JOBS}
-      WORKING_DIRECTORY "${OPENSSL_SOURCE_DIR}"
+      WORKING_DIRECTORY "${OPENSSL_WORK_DIR}"
       RESULT_VARIABLE BUILD_RESULT)
     if(NOT BUILD_RESULT EQUAL 0)
       message(FATAL_ERROR "Failed to build OpenSSL")
@@ -777,7 +809,7 @@ if(
     message(STATUS "  Installing OpenSSL...")
     execute_process(
       COMMAND ${_OPENSSL_ENV_CMD} make install_sw ${OPENSSL_INSTALL_ARGS}
-      WORKING_DIRECTORY "${OPENSSL_SOURCE_DIR}"
+      WORKING_DIRECTORY "${OPENSSL_WORK_DIR}"
       RESULT_VARIABLE INSTALL_RESULT)
     if(NOT INSTALL_RESULT EQUAL 0)
       message(FATAL_ERROR "Failed to install OpenSSL")
@@ -882,7 +914,7 @@ set(_OPENSSL_STATIC_FOUND FALSE)
 if(APPLE AND CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT BUILD_SHARED_LIBS)
   set(_OPENSSL_HOMEBREW_PATH "")
   set(OPENSSL_PREFIX
-      "${ASCIICHAT_DEPS_CACHE_DIR}/openssl-${ASCIICHAT_OPENSSL_SOURCE_VERSION}/usr/local"
+      "${DEPENDENCY_CACHE_BUILD_DIR}/openssl/install/${ASCIICHAT_OPENSSL_SOURCE_VERSION}/usr/local"
   )
   set(OPENSSL_LIBDIR "lib")
 

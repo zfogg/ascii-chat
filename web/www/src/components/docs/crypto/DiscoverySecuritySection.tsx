@@ -109,10 +109,10 @@ ascii-chat discovery-service \\
   --port 27225
 
 # Only require server identity (clients can be anonymous)
-ascii-chat discovery-service --require-server-identity
+ascii-chat discovery-service --database-password-file /run/credentials/acds-db --require-server-identity
 
 # Only require client identity (servers can be anonymous)
-ascii-chat discovery-service --require-client-identity`}
+ascii-chat discovery-service --database-password-file /run/credentials/acds-db --require-client-identity`}
           </CodeBlock>
 
           <div className="bg-purple-900/20 border border-purple-700/50 rounded-lg p-4 mt-4">

@@ -17,6 +17,7 @@ dependencies = [
   "pygments-base16>=1.0.3",
   "pytest>=9,<10",
   "pytest-xdist>=3.8,<4",
+  "h2>=4.3,<5",
   "psutil>=6",
   "filelock>=3.16",
   "fonttools>=4.60,<5",
@@ -82,6 +83,7 @@ ignore = ["E402", "E701", "E702"]
 [tool.ty.environment]
 python-platform = "all"
 extra-paths = [
+  "tests/python",
   "deps/ascii-chat-deps/gotel/c/testing/python",
   "deps/ascii-chat-deps/gotel/python/src",
 ]

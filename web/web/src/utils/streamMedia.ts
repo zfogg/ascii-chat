@@ -1,6 +1,7 @@
 import wasmURL from "@ffmpeg/core/wasm?url";
 import coreURL from "@ffmpeg/core?url";
 import { bufferedAhead, type MediaProbe, nativeAudioSupported, startupBuffer } from "./mediaBuffer";
+import type { MediaSubtitle, SubtitleReceiver } from "./mediaSubtitles";
 import { MAX_MEDIA_FILE_SIZE } from "./mediaUpload";
 import { playMedia } from "./playMedia";
 
@@ -19,6 +20,7 @@ export function streamMedia(
   allowNative: boolean,
   onPaused: (paused: boolean) => void,
   onError: (error: unknown) => void,
+  subtitles?: SubtitleReceiver,
 ): Promise<StreamPlayback | File | null> {
   const videoCodec = "avc1.42C02A";
   if (file.size > MAX_MEDIA_FILE_SIZE) {
@@ -253,6 +255,7 @@ export function streamMedia(
       event: MessageEvent<{
         type: "probe" | "encoding" | "data" | "done" | "error";
         probe: MediaProbe;
+        subtitles: MediaSubtitle[];
         data: Uint8Array<ArrayBuffer>;
         message: string;
       }>,
@@ -264,6 +267,7 @@ export function streamMedia(
         return;
       }
       if (message.type === "probe") {
+        subtitles?.ready(message.subtitles);
         if (allowNative && nativeAudioSupported(message.probe)) {
           cleanup();
           resolve(file);
@@ -324,6 +328,6 @@ export function streamMedia(
       }
     };
     status("Loading video converter...");
-    worker.postMessage({ type: "load", file, coreURL, wasmURL });
+    worker.postMessage({ type: "load", file, coreURL, wasmURL, subtitleLocale: subtitles?.locale });
   });
 }

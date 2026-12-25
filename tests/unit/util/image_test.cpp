@@ -1,3 +1,4 @@
+#include "video/webcam/wasm/frame_layout.h"
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators_all.hpp>
 #include <iterator>
@@ -9,6 +10,7 @@
 
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/tests/logging.h>
+#include <ascii-chat/util/image.h>
 #include <ascii-chat/video/ascii/ascii.h>
 #include <ascii-chat/video/rgba/image.h>
 
@@ -43,6 +45,14 @@ static image_new_test_case_t image_new_cases[] = {
     {SIZE_MAX, SIZE_MAX, false, "Overflow protection (SIZE_MAX)"},
     {IMAGE_MAX_WIDTH, IMAGE_MAX_HEIGHT, true, "Maximum allowed dimensions"},
 };
+
+TEST_CASE("image/8k_webcam_frame_dimensions", "[image] [unit]") {
+  size_t bytes = 0;
+  REQUIRE(webcam_wasm_rgba_size(7680, 4320, &bytes) == ASCIICHAT_OK);
+  REQUIRE(bytes == 132710400u);
+  REQUIRE(webcam_wasm_rgba_size(7681, 4320, &bytes) == ERROR_INVALID_PARAM);
+  REQUIRE(webcam_wasm_rgba_size(7680, 4321, &bytes) == ERROR_INVALID_PARAM);
+}
 
 TEST_CASE("image/image_new_dimensions", "[image] [unit]") {
   auto &&generated_case = GENERATE(Catch::Generators::from_range(
@@ -550,4 +560,24 @@ TEST_CASE("image/image_memory_allocation_failure_simulation",
   // by using very large dimensions that might cause allocation failure
   image_t *img = image_new(SIZE_MAX, SIZE_MAX);
   REQUIRE((img) == nullptr);
+}
+
+TEST_CASE("image/wasm_webcam_validates_dimensions_before_sizing_rgba",
+          "[image] [webcam] [unit]") {
+  size_t rgba_size = 0;
+  REQUIRE(webcam_wasm_rgba_size(640, 480, &rgba_size) == ASCIICHAT_OK);
+  CHECK(rgba_size == 1228800);
+  REQUIRE(webcam_wasm_rgba_size(IMAGE_MAX_WIDTH, IMAGE_MAX_HEIGHT,
+                                &rgba_size) == ASCIICHAT_OK);
+  CHECK(rgba_size == (size_t)IMAGE_MAX_WIDTH * IMAGE_MAX_HEIGHT * 4);
+
+  const size_t max_rgba_size = rgba_size;
+  CHECK(webcam_wasm_rgba_size(0, 480, &rgba_size) == ERROR_INVALID_PARAM);
+  CHECK(webcam_wasm_rgba_size(640, 0, &rgba_size) == ERROR_INVALID_PARAM);
+  CHECK(webcam_wasm_rgba_size(IMAGE_MAX_WIDTH + 1, 1, &rgba_size) ==
+        ERROR_INVALID_PARAM);
+  CHECK(webcam_wasm_rgba_size(1, IMAGE_MAX_HEIGHT + 1, &rgba_size) ==
+        ERROR_INVALID_PARAM);
+  CHECK(webcam_wasm_rgba_size(65536, 65536, &rgba_size) == ERROR_INVALID_PARAM);
+  CHECK(rgba_size == max_rgba_size);
 }

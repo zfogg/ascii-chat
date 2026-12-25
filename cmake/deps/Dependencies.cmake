@@ -19,7 +19,7 @@
 #   - USE_MUSL: Whether using musl libc
 #   - CMAKE_BUILD_TYPE: Build type
 #   - VCPKG_ROOT: (Windows only) vcpkg installation path
-#   - ASCIICHAT_DEPS_CACHE_DIR: Dependency cache directory
+#   - DEPENDENCY_CACHE_DIR: Dependency cache directory
 #
 # Dependency modules included:
 #   1. Vcpkg.cmake - vcpkg configuration (Windows only)
@@ -142,6 +142,9 @@ include(${CMAKE_SOURCE_DIR}/cmake/dependencies/Ctoon.cmake)
 # its FetchContent build tree.
 include(${CMAKE_SOURCE_DIR}/cmake/deps/FreeType2.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Fontconfig.cmake)
+if(USE_MUSL)
+  include(${CMAKE_SOURCE_DIR}/cmake/deps/Libexecinfo.cmake)
+endif()
 include(${CMAKE_SOURCE_DIR}/cmake/dependencies/Libplatform.cmake)
 
 # libflags consumes the application's selected PCRE2, yyjson, tomlc17, and
@@ -158,6 +161,9 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/X264.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Bzip2.cmake)
 if(NOT EMSCRIPTEN)
   include(${CMAKE_SOURCE_DIR}/cmake/deps/RNP.cmake)
+  include(${CMAKE_SOURCE_DIR}/cmake/deps/LibgpgError.cmake)
+  include(${CMAKE_SOURCE_DIR}/cmake/deps/Libassuan.cmake)
+  include(${CMAKE_SOURCE_DIR}/cmake/deps/Libssh.cmake)
 endif()
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Expat.cmake)
 
@@ -168,7 +174,9 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/X265.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/deps/FFmpeg.cmake)
 
 # libexecinfo - Backtrace support (musl only)
-include(${CMAKE_SOURCE_DIR}/cmake/deps/Libexecinfo.cmake)
+if(NOT USE_MUSL)
+  include(${CMAKE_SOURCE_DIR}/cmake/deps/Libexecinfo.cmake)
+endif()
 
 # Libvterm - Terminal emulation for render-file (depends on
 # FreeType2/Fontconfig)
@@ -191,24 +199,27 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/CoreTargets.cmake)
 if(NOT EMSCRIPTEN)
   foreach(
     _required_target
-    asciichat-abseil
-    asciichat-bearssl
-    asciichat-ffmpeg
-    asciichat-fftw
-    asciichat-libdatachannel
-    asciichat-libsodium
-    asciichat-libwebsockets
-    asciichat-miniupnpc
-    asciichat-openssl
-    asciichat-opus
-    asciichat-pcre2
-    asciichat-portaudio
-    asciichat-sqlite3
-    asciichat-zlib
-    asciichat-zstd
+    abseil
+    bearssl
+    ffmpeg
+    fftw
+    libassuan
+    libdatachannel
+    libgpg-error
+    libsodium
+    libssh
+    libwebsockets
+    miniupnpc
+    openssl
+    opus
+    pcre2
+    portaudio
+    sqlite3
+    zlib
+    zstd
     OpenSSL::SSL
     OpenSSL::Crypto
-    asciichat-webrtc-aec3)
+    webrtc-aec3)
     if(NOT TARGET ${_required_target})
       message(
         FATAL_ERROR "Required dependency target is missing: ${_required_target}"

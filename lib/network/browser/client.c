@@ -14,6 +14,7 @@
 #include <ascii-chat/network/browser/transport.h>
 #include <ascii-chat/network/compression.h>
 #include <ascii-chat/network/crc32.h>
+#include <ascii-chat/network/errors.h>
 #include <ascii-chat/version.h>
 #include <stdckdint.h>
 #include <string.h>
@@ -843,6 +844,8 @@ browser_client_handshake_receive(browser_transport_t *transport, uint32_t type,
   if (!state)
     return SET_ERRNO(ERROR_INVALID_STATE,
                      "Client transport is not initialized");
+  if (type == PACKET_TYPE_ERROR_MESSAGE || type == PACKET_TYPE_ACIP_ERROR)
+    return network_error_decode(type, payload, length);
   if (!state->version_received && type != PACKET_TYPE_PROTOCOL_VERSION)
     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
                      "Expected server protocol version first");
@@ -854,8 +857,11 @@ browser_client_handshake_receive(browser_transport_t *transport, uint32_t type,
       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
                        "Invalid server protocol version");
     const protocol_version_packet_t *version = payload;
-    if (NET_TO_HOST_U16(version->protocol_version) != PROTOCOL_VERSION_MAJOR ||
-        version->supports_encryption != state->crypto_mode)
+    asciichat_error_t version_result =
+        network_error_check_protocol_version(version, false);
+    if (version_result != ASCIICHAT_OK)
+      return version_result;
+    if (version->supports_encryption != state->crypto_mode)
       return SET_ERRNO(ERROR_CRYPTO,
                        "Server rejected requested security policy");
     state->version_received = true;
@@ -869,13 +875,13 @@ browser_client_handshake_receive(browser_transport_t *transport, uint32_t type,
     caps.supported_auth_algorithms =
         HOST_TO_NET_U16(AUTH_ALGO_ED25519 | AUTH_ALGO_NONE);
     caps.supported_cipher_algorithms =
-        HOST_TO_NET_U16(CIPHER_ALGO_XSALSA20_POLY1305 | CIPHER_ALGO_NONE);
+        HOST_TO_NET_U16(CIPHER_ALGO_XCHACHA20_POLY1305 | CIPHER_ALGO_NONE);
     caps.preferred_kex = KEX_ALGO_X25519;
     caps.preferred_auth = ACIP_CRYPTO_HAS_AUTH(state->crypto_mode)
                               ? AUTH_ALGO_ED25519
                               : AUTH_ALGO_NONE;
     caps.preferred_cipher = ACIP_CRYPTO_HAS_ENCRYPT(state->crypto_mode)
-                                ? CIPHER_ALGO_XSALSA20_POLY1305
+                                ? CIPHER_ALGO_XCHACHA20_POLY1305
                                 : CIPHER_ALGO_NONE;
     caps.requires_verification = state->has_expected_server_identity_key;
     asciichat_error_t result = packet_send_via_transport(

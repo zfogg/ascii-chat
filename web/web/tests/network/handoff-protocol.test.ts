@@ -1,5 +1,5 @@
+import { HANDOFF_PACKET, HandoffProtocol } from "ascii-chat/network/HandoffProtocol";
 import { expect, it, vi } from "vite-plus/test";
-import { HANDOFF_PACKET, HandoffProtocol } from "../../src/network/HandoffProtocol";
 const module = vi.hoisted(() => ({
   HandoffBinding: class {
     private sequence = 0;
@@ -57,7 +57,7 @@ const module = vi.hoisted(() => ({
     return bytes;
   },
 }));
-vi.mock("../../src/wasm/client", () => ({
+vi.mock("ascii-chat/network/client", () => ({
   getClientModule: () => module,
 }));
 it("keeps the original probe clock and sequence through slow host startup", async () => {

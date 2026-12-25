@@ -5,7 +5,7 @@ import * as net from "net";
 import { tmpdir } from "os";
 import * as path from "path";
 
-function getAsciiChatBinaryPath(): string {
+export function getAsciiChatBinaryPath(): string {
   const configuredPath = process.env["ASCII_CHAT_TEST_BINARY"];
   if (configuredPath) return path.resolve(configuredPath);
   const binaryName = `ascii-chat${process.platform === "win32" ? ".exe" : ""}`;

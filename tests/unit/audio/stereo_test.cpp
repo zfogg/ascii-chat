@@ -25,8 +25,17 @@ static void cleanup(void) {
   options_state_destroy();
   log_destroy();
 }
-TEST_CASE("stereo/routes_interface_inputs_without_mixing_unrelated_channels",
-          "[stereo] [unit]") {
+namespace {
+struct RestoredFixture_audio_stereo_test_cpp {
+  RestoredFixture_audio_stereo_test_cpp() { setup(); }
+  ~RestoredFixture_audio_stereo_test_cpp() { cleanup(); }
+};
+} // namespace
+
+TEST_CASE_METHOD(
+    RestoredFixture_audio_stereo_test_cpp,
+    "stereo/routes_interface_inputs_without_mixing_unrelated_channels",
+    "[stereo] [unit]") {
   const float input[] = {0.1f, 0.3f, -0.7f, 0.9f, 0.2f, 0.4f, -0.6f, 0.8f};
   float output[4];
   REQUIRE((audio_route_capture(input, 2, 4, 1, 2, output)) == (ASCIICHAT_OK));
@@ -46,8 +55,10 @@ TEST_CASE("stereo/routes_interface_inputs_without_mixing_unrelated_channels",
           (ERROR_INVALID_PARAM));
 }
 
-TEST_CASE("stereo/mono_conversion_preserves_center_and_cancels_opposite_phase",
-          "[stereo] [unit]") {
+TEST_CASE_METHOD(
+    RestoredFixture_audio_stereo_test_cpp,
+    "stereo/mono_conversion_preserves_center_and_cancels_opposite_phase",
+    "[stereo] [unit]") {
   float pcm[8] = {0.2f, -0.4f, 0.6f, -0.8f};
   REQUIRE((audio_convert_channels(pcm, 4, 1, pcm, 2)) == (ASCIICHAT_OK));
   for (size_t i = 0; i < 4; i++)
@@ -59,7 +70,8 @@ TEST_CASE("stereo/mono_conversion_preserves_center_and_cancels_opposite_phase",
   REQUIRE((pcm[0]) == (0));
 }
 
-TEST_CASE(
+TEST_CASE_METHOD(
+    RestoredFixture_audio_stereo_test_cpp,
     "stereo/"
     "resampling_preserves_channels_and_is_independent_of_callback_partition",
     "[stereo] [unit]") {
@@ -92,7 +104,8 @@ TEST_CASE(
   REQUIRE((sentinel[0]) == (42));
 }
 
-TEST_CASE(
+TEST_CASE_METHOD(
+    RestoredFixture_audio_stereo_test_cpp,
     "stereo/"
     "invalid_resampler_arguments_set_errno_without_mutating_state_or_output",
     "[stereo] [unit]") {
@@ -115,10 +128,12 @@ TEST_CASE(
       {&state, input, output, 0, 48000, 48000},
       {&state, input, output, 2, NAN, 48000},
       {&state, input, output, 2, INFINITY, 48000},
+      {&state, input, output, 2, -INFINITY, 48000},
       {&state, input, output, 2, 7999, 48000},
       {&state, input, output, 2, 192001, 48000},
       {&state, input, output, 2, 48000, NAN},
       {&state, input, output, 2, 48000, INFINITY},
+      {&state, input, output, 2, 48000, -INFINITY},
       {&state, input, output, 2, 48000, 7999},
       {&state, input, output, 2, 48000, 192001},
   };
@@ -138,7 +153,8 @@ TEST_CASE(
   CLEAR_ERRNO_ALL();
 }
 
-TEST_CASE(
+TEST_CASE_METHOD(
+    RestoredFixture_audio_stereo_test_cpp,
     "stereo/opus_preserves_distinct_tones_and_explicit_mono_decoder_downmix",
     "[stereo] [unit]") {
   opus_codec_t *encoder =
@@ -183,8 +199,9 @@ TEST_CASE(
   opus_codec_destroy(mono_decoder);
 }
 
-TEST_CASE("stereo/jitter_drift_and_fades_do_not_swap_or_mix_channels",
-          "[stereo] [unit]") {
+TEST_CASE_METHOD(RestoredFixture_audio_stereo_test_cpp,
+                 "stereo/jitter_drift_and_fades_do_not_swap_or_mix_channels",
+                 "[stereo] [unit]") {
   audio_ring_buffer_t *rb = audio_ring_buffer_create_format(2, false);
   REQUIRE((rb) != nullptr);
   float input[8000], output[960];
@@ -204,8 +221,9 @@ TEST_CASE("stereo/jitter_drift_and_fades_do_not_swap_or_mix_channels",
   audio_ring_buffer_destroy(rb);
 }
 
-TEST_CASE("stereo/processor_filters_do_not_leak_and_dynamics_share_gain",
-          "[stereo] [unit]") {
+TEST_CASE_METHOD(RestoredFixture_audio_stereo_test_cpp,
+                 "stereo/processor_filters_do_not_leak_and_dynamics_share_gain",
+                 "[stereo] [unit]") {
   audio_processor_config_t config = audio_processor_default_config(48000);
   config.channels = 2;
   config.spectral_enabled = false;
@@ -234,8 +252,10 @@ TEST_CASE("stereo/processor_filters_do_not_leak_and_dynamics_share_gain",
   audio_processor_destroy(processor);
 }
 
-TEST_CASE("stereo/recording_keeps_channel_alignment_after_partial_submission",
-          "[stereo] [unit]") {
+TEST_CASE_METHOD(
+    RestoredFixture_audio_stereo_test_cpp,
+    "stereo/recording_keeps_channel_alignment_after_partial_submission",
+    "[stereo] [unit]") {
   audio_recording_t *recording = NULL;
   REQUIRE((audio_recording_create_channels(&recording, 2)) == (ASCIICHAT_OK));
   audio_recording_start(recording, 1000000000ULL);
@@ -252,8 +272,10 @@ TEST_CASE("stereo/recording_keeps_channel_alignment_after_partial_submission",
   audio_recording_destroy(recording);
 }
 
-TEST_CASE("stereo/recording_preserves_channels_and_uses_frame_timestamps",
-          "[stereo] [unit]") {
+TEST_CASE_METHOD(
+    RestoredFixture_audio_stereo_test_cpp,
+    "stereo/recording_preserves_channels_and_uses_frame_timestamps",
+    "[stereo] [unit]") {
   audio_recording_t *recording = NULL;
   REQUIRE((audio_recording_create_channels(&recording, 2)) == (ASCIICHAT_OK));
   audio_recording_start(recording, 1000000000ULL);
@@ -272,7 +294,8 @@ TEST_CASE("stereo/recording_preserves_channels_and_uses_frame_timestamps",
   audio_recording_destroy(recording);
 }
 
-TEST_CASE(
+TEST_CASE_METHOD(
+    RestoredFixture_audio_stereo_test_cpp,
     "stereo/server_mix_minus_excludes_self_without_leaking_left_into_right",
     "[stereo] [unit]") {
   mixer_t *mixer = mixer_create_channels(3, 48000, 2);
@@ -308,7 +331,8 @@ TEST_CASE(
   audio_ring_buffer_destroy(remote);
 }
 
-TEST_CASE(
+TEST_CASE_METHOD(
+    RestoredFixture_audio_stereo_test_cpp,
     "stereo/"
     "stereo_aec_and_codec_process_complete_ten_and_twenty_millisecond_frames",
     "[stereo] [unit]") {
@@ -341,10 +365,12 @@ TEST_CASE(
   client_audio_pipeline_destroy(pipeline);
 }
 
-TEST_CASE("stereo/"
-          "stereo_media_resampling_and_eof_preserve_duration_and_independent_"
-          "channels",
-          "[stereo] [unit]") {
+TEST_CASE_METHOD(
+    RestoredFixture_audio_stereo_test_cpp,
+    "stereo/"
+    "stereo_media_resampling_and_eof_preserve_duration_and_independent_"
+    "channels",
+    "[stereo] [unit]") {
   char path[1024];
   int fd = -1;
   REQUIRE((platform_create_temp_file(path, sizeof(path), "stereo-media",
@@ -385,8 +411,9 @@ TEST_CASE("stereo/"
   platform_delete_temp_file(path);
 }
 
-TEST_CASE("stereo/session_source_queues_keep_complete_stereo_frames",
-          "[stereo] [unit]") {
+TEST_CASE_METHOD(RestoredFixture_audio_stereo_test_cpp,
+                 "stereo/session_source_queues_keep_complete_stereo_frames",
+                 "[stereo] [unit]") {
   session_audio_ctx_t *session = session_audio_create(true);
   REQUIRE((session) != nullptr);
   REQUIRE((session_audio_add_source(session, 1)) == (ASCIICHAT_OK));
@@ -409,8 +436,9 @@ TEST_CASE("stereo/session_source_queues_keep_complete_stereo_frames",
   session_audio_destroy(session);
 }
 
-TEST_CASE("stereo/capture_and_transmission_layouts_are_independent",
-          "[stereo] [unit]") {
+TEST_CASE_METHOD(RestoredFixture_audio_stereo_test_cpp,
+                 "stereo/capture_and_transmission_layouts_are_independent",
+                 "[stereo] [unit]") {
   client_audio_pipeline_config_t defaults =
       client_audio_pipeline_default_config();
   REQUIRE((defaults.channels) == (2));

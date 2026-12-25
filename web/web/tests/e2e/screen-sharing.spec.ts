@@ -39,7 +39,12 @@ test("rebuilt client executes full C initialization with matching versioned asse
     );
     if (match) {
       assets.push(
-        response.body().then((body) => ({
+        response.body().catch(async (error) => {
+          if (!String(error).includes("evicted from inspector cache")) throw error;
+          const asset = await page.request.get(response.url());
+          expect(asset.ok()).toBe(true);
+          return asset.body();
+        }).then((body) => ({
           url: response.url(),
           version: match[1]!,
           file: match[2]!,
@@ -839,6 +844,8 @@ for (const mode of ["client", "discovery"]) {
           String(acds),
           "--websocket-port",
           String(acds + 1),
+          "--database-password",
+          "FixtureOnly!7ChaCha",
           "--database",
           info.outputPath("acds.sqlite"),
           "--status-screen=false",
@@ -1023,9 +1030,9 @@ for (const mode of ["client", "discovery"]) {
         .poll(() => leftColorBalance(observer), { timeout: 20000 })
         .toBeGreaterThan(500);
       await page.getByRole("button", { name: "Settings", exact: true }).click();
-      const horizontal = page.getByRole("button", { name: /Flip Horizontal/ });
+      const horizontal = page.getByRole("switch", { name: "Flip horizontally" });
       await horizontal.click();
-      await expect(horizontal).toHaveAttribute("aria-pressed", "true");
+      await expect(horizontal).toHaveAttribute("aria-checked", "true");
       await expect
         .poll(() => leftColorBalance(observer), { timeout: 20000 })
         .toBeLessThan(-500);
@@ -1033,8 +1040,8 @@ for (const mode of ["client", "discovery"]) {
         .poll(() => leftColorBalance(page), { timeout: 20000 })
         .toBeLessThan(-500);
       await horizontal.click();
-      await expect(horizontal).toHaveAttribute("aria-pressed", "false");
-      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await expect(horizontal).toHaveAttribute("aria-checked", "false");
+      await page.getByRole("button", { name: "Done", exact: true }).click();
       await expect
         .poll(() => leftColorBalance(observer), { timeout: 20000 })
         .toBeGreaterThan(500);

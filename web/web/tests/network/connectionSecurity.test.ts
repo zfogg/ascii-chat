@@ -1,5 +1,5 @@
+import { getConnectionSecurityLines } from "ascii-chat/network/connectionSecurity";
 import { describe, expect, it } from "vite-plus/test";
-import { getConnectionSecurityLines } from "../../src/network/connectionSecurity";
 
 describe("connection security display", () => {
   it("identifies HTTPS as WebTransport with required ACIP encryption", () => {
@@ -9,7 +9,7 @@ describe("connection security display", () => {
       { label: "Transport", value: "WebTransport (HTTP/3 TLS encrypted)" },
       {
         label: "Application encryption",
-        value: "X25519 + XSalsa20-Poly1305 AEAD",
+        value: "X25519 + XChaCha20-Poly1305 AEAD",
       },
     ]);
   });

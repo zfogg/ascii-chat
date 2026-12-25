@@ -15,6 +15,7 @@
  * @{
  */
 
+#include <ascii-chat/options/help.inc>
 #include <options/registry/common.h>
 #include <options/registry/metadata.h>
 
@@ -27,9 +28,9 @@ const registry_entry_t g_configuration_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      offsetof(options_t, config_file),
-     "",
+     OPT_FLAG_CONFIGURATION_CONFIG_DEFAULT,
      OPTIONS_BUFF_SIZE,
-     "Load configuration from a TOML, JSON, or YAML file.",
+     OPTION_HELP_CONFIGURATION_CONFIG,
      "CONFIGURATION",
      "FILE",
      false,
@@ -45,10 +46,9 @@ const registry_entry_t g_configuration_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      0,
-     NULL,
+     OPT_FLAG_CONFIGURATION_CONFIG_CREATE_DEFAULT,
      0,
-     "Create a configuration template in TOML (default), JSON, or YAML. "
-     "Write to FILE or stdout.",
+     OPTION_HELP_CONFIGURATION_CONFIG_CREATE,
      "CONFIGURATION",
      "[yaml|yml|toml|json] [FILE]",
      false,
@@ -64,10 +64,9 @@ const registry_entry_t g_configuration_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      0,
-     NULL,
+     OPT_FLAG_CONFIGURATION_COMPLETIONS_DEFAULT,
      0,
-     "Generate shell completions (bash, fish, zsh, powershell) and output to "
-     "stdout (or optional file path).",
+     OPTION_HELP_CONFIGURATION_COMPLETIONS,
      "CONFIGURATION",
      "SHELL [FILE]",
      false,
@@ -84,9 +83,9 @@ const registry_entry_t g_configuration_entries[] = {
      '\0',
      OPTION_TYPE_STRING,
      0,
-     NULL,
+     OPT_FLAG_CONFIGURATION_MAN_PAGE_CREATE_DEFAULT,
      0,
-     "Generate man page and write to FILE or stdout if not specified.",
+     OPTION_HELP_CONFIGURATION_MAN_PAGE_CREATE,
      "CONFIGURATION",
      "[FILE]",
      false,

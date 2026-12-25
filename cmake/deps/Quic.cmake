@@ -41,6 +41,18 @@ int main(void) {
   endif()
 endfunction()
 
+# CI restores the parent build and dependency trees independently. A parent
+# configure stamp is only valid while the corresponding child cache exists.
+function(asciichat_check_quic_configure_stamp target)
+  externalproject_get_property(${target} BINARY_DIR STAMP_DIR)
+  if(NOT EXISTS "${BINARY_DIR}/CMakeCache.txt")
+    file(REMOVE "${STAMP_DIR}/${target}-configure")
+    foreach(config IN LISTS CMAKE_CONFIGURATION_TYPES)
+      file(REMOVE "${STAMP_DIR}/${config}/${target}-configure")
+    endforeach()
+  endif()
+endfunction()
+
 function(asciichat_configure_quic)
   # The two upstream projects both define a global `check` target. Configure
   # them in separate CMake builds so their target names and options cannot
@@ -99,7 +111,7 @@ function(asciichat_configure_quic)
   if(WIN32)
     # The isolated ngtcp2 project links its OpenSSL-backed DLL directly;
     # unlike the parent target it does not inherit the Windows system
-    # libraries from asciichat-quic's interface link requirements.  Keep
+    # libraries from quic's interface link requirements.  Keep
     # the linker syntax native to the selected compiler: GNU linkers
     # consume MinGW import libraries as -l names, while MSVC linkers need
     # /DEFAULTLIB directives.
@@ -144,9 +156,32 @@ function(asciichat_configure_quic)
     VCPKG_INSTALLED_DIR
     VCPKG_TARGET_TRIPLET)
     if(DEFINED ${_variable} AND NOT "${${_variable}}" STREQUAL "")
-      list(APPEND _quic_common_args "-D${_variable}:STRING=${${_variable}}")
+      set(_quic_var_value "${${_variable}}")
+      if(
+        WIN32
+        AND
+        NOT
+        MINGW
+        AND
+        _variable
+        STREQUAL
+        "CMAKE_C_FLAGS"
+        AND
+        NOT
+        "${_quic_var_value}"
+        MATCHES
+        "(^|[ \t])[-/]D_CRT_SECURE_NO_WARNINGS([= \t]|$)")
+        string(APPEND _quic_var_value " -D_CRT_SECURE_NO_WARNINGS")
+      endif()
+      list(APPEND _quic_common_args "-D${_variable}:STRING=${_quic_var_value}")
     endif()
   endforeach()
+  if(
+    WIN32 AND NOT MINGW AND
+    (NOT DEFINED CMAKE_C_FLAGS OR "${CMAKE_C_FLAGS}" STREQUAL ""))
+    list(APPEND _quic_common_args
+         "-DCMAKE_C_FLAGS:STRING=-D_CRT_SECURE_NO_WARNINGS")
+  endif()
   # Explicitly clear a previously cached parent toolchain in a reused
   # generator-specific directory; ngtcp2/nghttp3 receive their dependency
   # locations through the arguments below and do not need vcpkg's toolchain.
@@ -165,7 +200,7 @@ function(asciichat_configure_quic)
       "-DCMAKE_THREAD_LIBS_INIT:STRING=-pthread")
     foreach(
       _variable
-      ASCIICHAT_DEPS_CACHE_DIR
+      DEPENDENCY_CACHE_DIR
       ASCIICHAT_MUSL_SYSROOT
       MUSL_TARGET
       MUSL_INCLUDE_DIR
@@ -198,7 +233,7 @@ function(asciichat_configure_quic)
     # which cannot be represented by a child FILEPATH cache entry.
     set(_quic_vcpkg_root "${VCPKG_INSTALLED_DIR}")
     if(NOT _quic_vcpkg_root)
-      set(_quic_vcpkg_root "${ASCIICHAT_DEPS_CACHE_ROOT}/vcpkg")
+      set(_quic_vcpkg_root "${DEPENDENCY_CACHE_ROOT}/vcpkg")
     endif()
     set(_quic_vcpkg_debug_libdir
         "${_quic_vcpkg_root}/${VCPKG_TARGET_TRIPLET}/debug/lib")
@@ -253,8 +288,17 @@ function(asciichat_configure_quic)
     )
   endif()
 
-  set(_ngtcp2_source "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/ngtcp2")
-  set(_nghttp3_source "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/nghttp3")
+  include("${CMAKE_SOURCE_DIR}/cmake/utils/CachedSource.cmake")
+  asciichat_cached_source_copy(
+    _ngtcp2_source "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/ngtcp2" ngtcp2)
+  asciichat_cached_source_copy(
+    _nghttp3_source "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/nghttp3" nghttp3)
+  # A cached CMake build is bound to its source directory. Give each source
+  # revision its own build tree, shared by checkouts with identical sources.
+  string(SHA256 _ngtcp2_source_key "${_ngtcp2_source}")
+  string(SUBSTRING "${_ngtcp2_source_key}" 0 12 _ngtcp2_source_key)
+  string(SHA256 _nghttp3_source_key "${_nghttp3_source}")
+  string(SUBSTRING "${_nghttp3_source_key}" 0 12 _nghttp3_source_key)
   # External CMake projects cannot share a binary directory across
   # generators. Keep each generator/toolset's build tree in the dependency
   # cache so Ninja, Visual Studio, and other valid host setups coexist.
@@ -271,7 +315,7 @@ function(asciichat_configure_quic)
     string(APPEND _quic_generator_cache "-" "${_quic_toolset_cache}")
   endif()
   set(_ngtcp2_build
-      "${ASCIICHAT_DEPS_CACHE_DIR}/asciichat-ngtcp2-${_quic_generator_cache}")
+      "${DEPENDENCY_CACHE_BUILD_DIR}/ngtcp2/${_quic_generator_cache}")
   if(WIN32)
     # Import library names stay the same across OpenSSL versions. Separate the
     # child build trees so another configure cannot replace the linked DLL.
@@ -280,10 +324,14 @@ function(asciichat_configure_quic)
       "${OPENSSL_VERSION}|${OPENSSL_INCLUDE_DIR}|${_quic_ssl_file}|${_quic_crypto_file}"
     )
     string(SUBSTRING "${_quic_openssl_key}" 0 12 _quic_openssl_key)
-    string(APPEND _ngtcp2_build "-${_quic_openssl_key}")
+    string(APPEND _ngtcp2_build "/${_quic_openssl_key}")
   endif()
+  string(APPEND _ngtcp2_build "/${_ngtcp2_source_key}")
   set(_nghttp3_build
-      "${ASCIICHAT_DEPS_CACHE_DIR}/asciichat-nghttp3-${_quic_generator_cache}")
+      "${DEPENDENCY_CACHE_BUILD_DIR}/nghttp3/${_quic_generator_cache}/${_nghttp3_source_key}"
+  )
+  set(ASCIICHAT_NGTCP2_BUILD_DIR "${_ngtcp2_build}" PARENT_SCOPE)
+  set(ASCIICHAT_NGHTTP3_BUILD_DIR "${_nghttp3_build}" PARENT_SCOPE)
   # Multi-config generators place each library and import library beneath
   # its configuration directory.  This includes Ninja Multi-Config, which
   # is the native MSVC preset; treating only Visual Studio as multi-config
@@ -299,15 +347,6 @@ function(asciichat_configure_quic)
   else()
     set(_quic_config_suffix)
     set(_quic_config_args)
-  endif()
-  if(EXISTS "${_nghttp3_build}/CMakeCache.txt")
-    file(READ "${_nghttp3_build}/CMakeCache.txt" _nghttp3_cache)
-    string(
-      FIND "${_nghttp3_cache}"
-      "CMAKE_HOME_DIRECTORY:INTERNAL=${_nghttp3_source}" _nghttp3_source_match)
-    if(_nghttp3_source_match EQUAL -1)
-      file(REMOVE_RECURSE "${_nghttp3_build}")
-    endif()
   endif()
   set(_ngtcp2_library
       "${_ngtcp2_build}/lib${_quic_config_suffix}/${_quic_library_prefix}ngtcp2${_quic_library_suffix}"
@@ -368,7 +407,7 @@ function(asciichat_configure_quic)
     # OpenSSL is an ExternalProject on a cold musl cache.  Run the real
     # header-and-link probe in a child configure after that target installs,
     # but before ngtcp2 configures against the staged prefix.
-    set(_quic_probe_source "${ASCIICHAT_DEPS_CACHE_DIR}/quic-tls-probe")
+    set(_quic_probe_source "${DEPENDENCY_CACHE_DIR}/quic-tls-probe")
     set(_quic_probe_build "${_quic_probe_source}-build")
     file(MAKE_DIRECTORY "${_quic_probe_source}")
     file(
@@ -378,16 +417,33 @@ cmake_minimum_required(VERSION 3.25)
 project(asciichat_quic_tls_probe LANGUAGES C)
 include(CheckCSourceCompiles)
 set(CMAKE_REQUIRED_INCLUDES "${OPENSSL_INCLUDE_DIR}")
-set(CMAKE_REQUIRED_LIBRARIES "${OPENSSL_SSL_LIBRARY};${OPENSSL_CRYPTO_LIBRARY};${CMAKE_DL_LIBS}")
+separate_arguments(
+  _quic_probe_link_list
+  UNIX_COMMAND "${ASCIICHAT_QUIC_PROBE_LINK_FLAGS}")
+set(CMAKE_REQUIRED_LIBRARIES
+    "${OPENSSL_SSL_LIBRARY};${OPENSSL_CRYPTO_LIBRARY};${CMAKE_DL_LIBS};-Wl,--start-group;${_quic_probe_link_list};-Wl,--end-group"
+)
 check_c_source_compiles("#include <openssl/ssl.h>
 int main(void) { SSL_set_quic_tls_cbs(NULL, NULL, NULL); return 0; }
 " ASCIICHAT_OPENSSL_QUIC_TLS_LINKS)
 if(NOT ASCIICHAT_OPENSSL_QUIC_TLS_LINKS)
+  if(EXISTS "${CMAKE_BINARY_DIR}/CMakeFiles/CMakeConfigureLog.yaml")
+    file(READ "${CMAKE_BINARY_DIR}/CMakeFiles/CMakeConfigureLog.yaml" _probe_log)
+    message(STATUS "quic-tls-probe CMakeConfigureLog.yaml:\n${_probe_log}")
+  endif()
   message(FATAL_ERROR "QUIC requires a linkable SSL_set_quic_tls_cbs in staged musl OpenSSL")
 endif()
 ]=])
+    set(_quic_probe_link_flags
+        "${CMAKE_EXE_LINKER_FLAGS} ${CMAKE_C_STANDARD_LIBRARIES}")
+    string(REPLACE ";" " " _quic_probe_link_flags "${_quic_probe_link_flags}")
+    set(_quic_probe_cache "${_quic_probe_source}/probe-cache.cmake")
+    file(
+      WRITE "${_quic_probe_cache}"
+      "set(ASCIICHAT_QUIC_PROBE_LINK_FLAGS [==[${_quic_probe_link_flags}]==] CACHE STRING \"\")\n"
+    )
     externalproject_add(
-      asciichat-quic-tls-check
+      quic-tls-check
       SOURCE_DIR "${_quic_probe_source}"
       BINARY_DIR "${_quic_probe_build}"
       DOWNLOAD_COMMAND ""
@@ -395,13 +451,17 @@ endif()
       BUILD_COMMAND ""
       INSTALL_COMMAND ""
       CMAKE_ARGS
+        "-C"
+        "${_quic_probe_cache}"
         "-DCMAKE_C_COMPILER:FILEPATH=${CMAKE_C_COMPILER}"
+        "-DCMAKE_C_COMPILER_TARGET:STRING=${CMAKE_C_COMPILER_TARGET}"
+        "-DCMAKE_C_COMPILER_WORKS:BOOL=ON"
         "-DCMAKE_C_FLAGS:STRING=${CMAKE_C_FLAGS}"
-        "-DCMAKE_EXE_LINKER_FLAGS:STRING=${CMAKE_EXE_LINKER_FLAGS} ${CMAKE_C_STANDARD_LIBRARIES}"
+        "-DCMAKE_EXE_LINKER_FLAGS:STRING="
         "-DOPENSSL_INCLUDE_DIR:PATH=${OPENSSL_INCLUDE_DIR}"
         "-DOPENSSL_SSL_LIBRARY:FILEPATH=${OPENSSL_SSL_LIBRARY}"
         "-DOPENSSL_CRYPTO_LIBRARY:FILEPATH=${OPENSSL_CRYPTO_LIBRARY}")
-    add_dependencies(asciichat-quic-tls-check asciichat-openssl-musl)
+    add_dependencies(quic-tls-check openssl-musl)
   else()
     # Cached OpenSSL is already installed, so retain the immediate probe.
     asciichat_check_quic_tls()
@@ -415,7 +475,7 @@ endif()
          "-DCMAKE_BUILD_RPATH:STRING=${ASCIICHAT_OPENSSL_RUNTIME_DIR}")
   endif()
   externalproject_add(
-    asciichat-ngtcp2-build
+    ngtcp2-build
     SOURCE_DIR "${_ngtcp2_source}"
     BINARY_DIR "${_ngtcp2_build}"
     DOWNLOAD_COMMAND ""
@@ -445,12 +505,13 @@ endif()
       ${_quic_build_tail}
     BUILD_BYPRODUCTS ${_ngtcp2_byproducts}
     EXCLUDE_FROM_ALL TRUE)
-  if(TARGET asciichat-quic-tls-check)
-    add_dependencies(asciichat-ngtcp2-build asciichat-quic-tls-check)
+  asciichat_check_quic_configure_stamp(ngtcp2-build)
+  if(TARGET quic-tls-check)
+    add_dependencies(ngtcp2-build quic-tls-check)
   endif()
 
   externalproject_add(
-    asciichat-nghttp3-build
+    nghttp3-build
     SOURCE_DIR "${_nghttp3_source}"
     BINARY_DIR "${_nghttp3_build}"
     DOWNLOAD_COMMAND ""
@@ -467,55 +528,54 @@ endif()
       ${_quic_build_tail}
     BUILD_BYPRODUCTS ${_nghttp3_byproducts}
     EXCLUDE_FROM_ALL TRUE)
+  asciichat_check_quic_configure_stamp(nghttp3-build)
 
-  add_library(asciichat-ngtcp2 ${_quic_shared_type} IMPORTED GLOBAL)
+  add_library(ngtcp2 ${_quic_shared_type} IMPORTED GLOBAL)
   set_target_properties(
-    asciichat-ngtcp2
+    ngtcp2
     PROPERTIES IMPORTED_LOCATION "${_ngtcp2_library}")
   if(WIN32 AND _quic_shared)
     set_target_properties(
-      asciichat-ngtcp2
+      ngtcp2
       PROPERTIES IMPORTED_IMPLIB "${_ngtcp2_import_library}")
   endif()
-  add_library(asciichat-ngtcp2-crypto ${_quic_shared_type} IMPORTED GLOBAL)
+  add_library(ngtcp2-crypto ${_quic_shared_type} IMPORTED GLOBAL)
   set_target_properties(
-    asciichat-ngtcp2-crypto
+    ngtcp2-crypto
     PROPERTIES IMPORTED_LOCATION "${_ngtcp2_crypto_library}")
   if(WIN32 AND _quic_shared)
     set_target_properties(
-      asciichat-ngtcp2-crypto
+      ngtcp2-crypto
       PROPERTIES IMPORTED_IMPLIB "${_ngtcp2_crypto_import_library}")
   endif()
-  add_library(asciichat-nghttp3 ${_quic_shared_type} IMPORTED GLOBAL)
+  add_library(nghttp3 ${_quic_shared_type} IMPORTED GLOBAL)
   set_target_properties(
-    asciichat-nghttp3
+    nghttp3
     PROPERTIES IMPORTED_LOCATION "${_nghttp3_library}")
   if(WIN32 AND _quic_shared)
     set_target_properties(
-      asciichat-nghttp3
+      nghttp3
       PROPERTIES IMPORTED_IMPLIB "${_nghttp3_import_library}")
   endif()
 
-  add_library(asciichat-quic INTERFACE)
-  add_dependencies(
-    asciichat-quic asciichat-ngtcp2-build asciichat-nghttp3-build)
+  add_library(quic INTERFACE)
+  add_dependencies(quic ngtcp2-build nghttp3-build)
   target_include_directories(
-    asciichat-quic
+    quic
     INTERFACE
       "${_ngtcp2_source}/lib/includes" "${_ngtcp2_build}/lib/includes"
       "${_ngtcp2_source}/crypto/includes" "${_nghttp3_source}/lib/includes"
       "${_nghttp3_build}/lib/includes")
   if(NOT _quic_shared)
     target_compile_definitions(
-      asciichat-quic
+      quic
       INTERFACE NGTCP2_STATICLIB NGHTTP3_STATICLIB)
   endif()
   target_link_libraries(
-    asciichat-quic
-    INTERFACE
-      asciichat-ngtcp2-crypto asciichat-ngtcp2 asciichat-nghttp3 OpenSSL::SSL)
+    quic
+    INTERFACE ngtcp2-crypto ngtcp2 nghttp3 OpenSSL::SSL)
   if(WIN32)
-    target_link_libraries(asciichat-quic INTERFACE ws2_32 bcrypt crypt32)
+    target_link_libraries(quic INTERFACE ws2_32 bcrypt crypt32)
   endif()
 
 endfunction()

@@ -47,10 +47,9 @@ server, hardware, and FPS benchmarks remain in the broader manual E2E suite;
 the native-only network-log test in `session-ui.spec.ts` is explicitly excluded
 from PR checks.
 
-The browser job verifies and publishes the tracked WASM artifacts. A stale or
-missing manifest fails the check; rebuild `mirror-web` and `client-web` and
-publish their bundle before submitting C/WASM changes. No native build or camera
-hardware is required for this focused suite.
+The browser job downloads the WASM bundle built by the web-build job, verifies
+its manifest and declarations against the checked-out source, and publishes it
+for the tests. No camera hardware is required for this focused suite.
 
 ## Broader browser suite
 

@@ -406,7 +406,7 @@ typedef struct {
  * - config: Pointer to full options struct (can modify multiple fields)
  * - remaining: Remaining unparsed positional args (for multi-arg parsing)
  * - num_remaining: Count of remaining args
- * - error_msg: Set on failure (caller will free)
+ * - error_msg: Set on failure (caller releases with free())
  *
  * Returns true on success, false on error. The strings and examples are
  * borrowed from the configuration that owns them.
@@ -429,7 +429,7 @@ typedef struct {
    * @param config Pointer to options struct (can modify any field)
    * @param remaining Remaining positional args (or NULL if last)
    * @param num_remaining Count of remaining args
-   * @param error_msg Set error message on failure (will be freed by caller)
+   * @param error_msg Set error message on failure (caller releases with free())
    * @return Number of args consumed (usually 1), or -1 on error
    */
   int (*parse_fn)(const char *arg, void *config, char **remaining,
@@ -562,7 +562,7 @@ typedef struct {
  * @param struct_size sizeof(your_options_t) for the target options struct
  * @return New builder (must be freed with options_builder_destroy)
  */
-options_builder_t *options_builder_create(size_t struct_size);
+ASCIICHAT_API options_builder_t *options_builder_create(size_t struct_size);
 
 /**
  * @brief Create builder from preset config
@@ -579,7 +579,7 @@ options_builder_t *options_builder_from_preset(const options_config_t *preset);
  *
  * @param builder Builder to free (can be NULL)
  */
-void options_builder_destroy(options_builder_t *builder);
+ASCIICHAT_API void options_builder_destroy(options_builder_t *builder);
 
 /**
  * @brief Build immutable options config
@@ -590,7 +590,8 @@ void options_builder_destroy(options_builder_t *builder);
  * @param builder Builder with options and dependencies
  * @return Immutable config (must be freed with options_config_destroy)
  */
-options_config_t *options_builder_build(options_builder_t *builder);
+ASCIICHAT_API options_config_t *
+options_builder_build(options_builder_t *builder);
 
 /**
  * @brief Free options config
@@ -600,7 +601,7 @@ options_config_t *options_builder_build(options_builder_t *builder);
  *
  * @param config Config to free (can be NULL)
  */
-void options_config_destroy(options_config_t *config);
+ASCIICHAT_API void options_config_destroy(options_config_t *config);
 
 // ============================================================================
 // Adding Options
@@ -619,11 +620,11 @@ void options_config_destroy(options_config_t *config);
  * @param required If true, option must be provided
  * @param env_var_name Environment variable fallback (or NULL)
  */
-void options_builder_add_bool(options_builder_t *builder, const char *long_name,
-                              char short_name, size_t offset,
-                              bool default_value, const char *help_text,
-                              const char *group, bool required,
-                              const char *env_var_name);
+ASCIICHAT_API void
+options_builder_add_bool(options_builder_t *builder, const char *long_name,
+                         char short_name, size_t offset, bool default_value,
+                         const char *help_text, const char *group,
+                         bool required, const char *env_var_name);
 
 /**
  * @brief Add integer option
@@ -1302,11 +1303,10 @@ asciichat_error_t options_config_set_defaults(const options_config_t *config,
  * @param remaining_argv Optional: receives array of non-option args
  * @return ASCIICHAT_OK on success, ERROR_USAGE on parse errors
  */
-asciichat_error_t options_config_parse(const options_config_t *config, int argc,
-                                       char **argv, void *options_struct,
-                                       option_mode_bitmask_t detected_mode,
-                                       int *remaining_argc,
-                                       char ***remaining_argv);
+ASCIICHAT_API asciichat_error_t
+options_config_parse(const options_config_t *config, int argc, char **argv,
+                     void *options_struct, option_mode_bitmask_t detected_mode,
+                     int *remaining_argc, char ***remaining_argv);
 
 /**
  * @brief Validate options struct

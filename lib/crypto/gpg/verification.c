@@ -4,7 +4,7 @@
  * @brief Verify OpenPGP packets with RNP and raw signatures with libsodium.
  */
 
-#include "rnp_backend.h"
+#include "rnp.h"
 
 #include <ascii-chat/crypto/gpg/export.h>
 #include <ascii-chat/crypto/gpg/signing.h>
@@ -62,7 +62,7 @@ gpg_verify_signature_with_binary(const uint8_t *signature, size_t signature_len,
   rnp_input_t data = NULL;
   rnp_input_t packet = NULL;
   rnp_op_verify_t operation = NULL;
-  defer(rnp_ffi_destroy(ffi));
+  defer(openpgp_ffi_destroy(ffi));
   defer(rnp_key_handle_destroy(expected));
   defer(rnp_input_destroy(data));
   defer(rnp_input_destroy(packet));

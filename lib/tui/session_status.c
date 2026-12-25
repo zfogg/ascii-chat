@@ -26,7 +26,7 @@
 /** Server status presentation shared by native and browser sessions. */
 #include <ascii-chat/log/grep.h>
 #include <ascii-chat/log/search.h>
-#include <ascii-chat/session/session_log_buffer.h>
+#include <ascii-chat/session/log_buffer.h>
 #include <ascii-chat/tui/status.h>
 #include <ascii-chat/tui/terminal_screen.h>
 #include <ascii-chat/ui/popup.h>
@@ -50,6 +50,8 @@ void ui_status_render_header(frame_buffer_t *buf, terminal_size_t term_size,
   // Calculate uptime
   time_t now = time(NULL);
   time_t uptime_secs = now - status->start_time;
+  if (uptime_secs < 0)
+    uptime_secs = 0;
   int uptime_hours = (int)(uptime_secs / SEC_PER_HOUR);
   int uptime_mins = (int)((uptime_secs % SEC_PER_HOUR) / SEC_PER_MIN);
   int uptime_secs_rem = (int)(uptime_secs % 60);
@@ -75,7 +77,7 @@ void ui_status_render_header(frame_buffer_t *buf, terminal_size_t term_size,
   char status_line_truncated
       [TUI_SESSION_STATUS_STATUS_LINE_TRUNCATED_BUFFER_SIZE];
   char status_line_colored[TUI_SESSION_STATUS_STATUS_LINE_COLORED_BUFFER_SIZE];
-  char uptime_str[TUI_SESSION_STATUS_UPTIME_BUFFER_SIZE];
+  char uptime_str[TUI_SESSION_STATUS_UPTIME_BUFFER_SIZE] = "00:00:00";
   format_uptime_hms(uptime_hours, uptime_mins, uptime_secs_rem, uptime_str,
                     sizeof(uptime_str));
   bool generic_log_header =
@@ -341,16 +343,12 @@ void terminal_screen_compose(frame_buffer_t *output, terminal_size_t size,
   session_log_entry_t *entries = NULL;
   size_t count = 0;
   size_t scroll_total = 0, scroll_offset = 0;
+  bool snapshot_acquired =
+      config->show_logs && available > 0 &&
+      session_log_buffer_snapshot_acquire(logs, &entries, &count);
   if (config->show_logs && available > 0) {
-    if (log_search_is_active())
-      log_search_filter_buffer(logs, &entries, &count);
-    else {
-      entries = SAFE_MALLOC(SESSION_LOG_BUFFER_SIZE * sizeof(*entries),
-                            session_log_entry_t *);
-      if (entries)
-        count = session_log_buffer_get_recent(logs, entries,
-                                              SESSION_LOG_BUFFER_SIZE);
-    }
+    if (snapshot_acquired && log_search_is_active())
+      log_search_filter_entries(entries, &count);
     log_row_ref_t *rows =
         SAFE_MALLOC((size_t)available * sizeof(*rows), log_row_ref_t *);
     if (rows) {
@@ -403,7 +401,8 @@ void terminal_screen_compose(frame_buffer_t *output, terminal_size_t size,
       SAFE_FREE(rows);
     }
   }
-  SAFE_FREE(entries);
+  if (snapshot_acquired)
+    session_log_buffer_snapshot_release(logs);
 
   // Preserve the existing repaint-in-place behavior, also supplying CR for
   // browser terminals.

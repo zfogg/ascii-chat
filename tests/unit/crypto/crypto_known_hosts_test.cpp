@@ -7,14 +7,22 @@
  * crypto implementation
  */
 
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/types.h>
+#ifndef _WIN32
+#include <fcntl.h>
 #include <unistd.h>
+#endif
+extern "C" {
+#include <libplatform/filesystem.h>
+#include <libplatform/system.h>
+}
 
 #include <ascii-chat/crypto/known_hosts.h>
 #include <ascii-chat/tests/logging.h>
-#include <libplatform/system.h>
 
 // Custom setup function that combines logging setup and known_hosts cleanup
 void setup_crypto_known_hosts_tests(void) {
@@ -61,7 +69,7 @@ void teardown_crypto_known_hosts_tests(void) {
   char test_dir[512];
   safe_snprintf(test_dir, sizeof(test_dir), "/tmp/.ascii-chat-test-%d",
                 (int)getpid());
-  (void)rmdir(test_dir);
+  (void)platform_rmdir_recursive(test_dir);
 
   // Unset the XDG_CONFIG_HOME we set in setup
   platform_unsetenv("XDG_CONFIG_HOME");
@@ -70,13 +78,29 @@ void teardown_crypto_known_hosts_tests(void) {
   log_set_level(LOG_DEBUG);
 }
 
+struct KnownHostsFixture {
+  platform_application_config_t previous_config;
+  KnownHostsFixture() : previous_config(*platform_application_config()) {
+    platform_application_config_t identity = previous_config;
+    identity.name = "ascii-chat";
+    identity.config_directory = "ascii-chat";
+    identity.data_directory = "ascii-chat";
+    (void)platform_set_application_config(&identity);
+    setup_crypto_known_hosts_tests();
+  }
+  ~KnownHostsFixture() {
+    teardown_crypto_known_hosts_tests();
+    (void)platform_set_application_config(&previous_config);
+  }
+};
+
 // Declare test suite with custom init/fini functions
 // =============================================================================
 // Known Hosts Path Tests
 // =============================================================================
 
-TEST_CASE("crypto_known_hosts/get_known_hosts_path",
-          "[crypto_known_hosts] [unit]") {
+TEST_CASE_METHOD(KnownHostsFixture, "crypto_known_hosts/get_known_hosts_path",
+                 "[crypto_known_hosts] [unit]") {
   const char *path = get_known_hosts_path();
 
   log_info("well test");
@@ -128,8 +152,8 @@ static add_known_host_test_case_t add_known_host_cases[] = {
      -1,
      "empty hostname should fail"}};
 
-TEST_CASE("crypto_known_hosts/add_known_host_tests",
-          "[crypto_known_hosts] [unit]") {
+TEST_CASE_METHOD(KnownHostsFixture, "crypto_known_hosts/add_known_host_tests",
+                 "[crypto_known_hosts] [unit]") {
   auto &&generated_case = GENERATE(Catch::Generators::from_range(
       std::begin(add_known_host_cases), std::end(add_known_host_cases)));
   auto *tc = &generated_case;
@@ -153,8 +177,9 @@ TEST_CASE("crypto_known_hosts/add_known_host_tests",
 // Check Known Host Tests
 // =============================================================================
 
-TEST_CASE("crypto_known_hosts/check_known_host_exists_match",
-          "[crypto_known_hosts] [unit]") {
+TEST_CASE_METHOD(KnownHostsFixture,
+                 "crypto_known_hosts/check_known_host_exists_match",
+                 "[crypto_known_hosts] [unit]") {
   // First add a known host
   const char *hostname = "test.example.com";
   uint16_t port = 8080;
@@ -172,8 +197,9 @@ TEST_CASE("crypto_known_hosts/check_known_host_exists_match",
   REQUIRE((check_result) == (1));
 }
 
-TEST_CASE("crypto_known_hosts/check_known_host_exists_mismatch",
-          "[crypto_known_hosts] [unit]") {
+TEST_CASE_METHOD(KnownHostsFixture,
+                 "crypto_known_hosts/check_known_host_exists_mismatch",
+                 "[crypto_known_hosts] [unit]") {
   // First add a known host
   const char *hostname = "test2.example.com";
   uint16_t port = 8080;
@@ -197,8 +223,9 @@ TEST_CASE("crypto_known_hosts/check_known_host_exists_mismatch",
   REQUIRE((check_result) == (ERROR_CRYPTO_VERIFICATION));
 }
 
-TEST_CASE("crypto_known_hosts/check_known_host_not_exists",
-          "[crypto_known_hosts] [unit]") {
+TEST_CASE_METHOD(KnownHostsFixture,
+                 "crypto_known_hosts/check_known_host_not_exists",
+                 "[crypto_known_hosts] [unit]") {
   const char *hostname = "nonexistent.example.com";
   uint16_t port = 8080;
   const uint8_t server_key[32] = {
@@ -210,8 +237,9 @@ TEST_CASE("crypto_known_hosts/check_known_host_not_exists",
   REQUIRE((check_result) == (ASCIICHAT_OK));
 }
 
-TEST_CASE("crypto_known_hosts/check_known_host_null_params",
-          "[crypto_known_hosts] [unit]") {
+TEST_CASE_METHOD(KnownHostsFixture,
+                 "crypto_known_hosts/check_known_host_null_params",
+                 "[crypto_known_hosts] [unit]") {
   const uint8_t server_key[32] = {
       0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef, 0x01, 0x23, 0x45,
       0x67, 0x89, 0xab, 0xcd, 0xef, 0x01, 0x23, 0x45, 0x67, 0x89, 0xab,
@@ -226,8 +254,9 @@ TEST_CASE("crypto_known_hosts/check_known_host_null_params",
 // Remove Known Host Tests
 // =============================================================================
 
-TEST_CASE("crypto_known_hosts/remove_known_host_exists",
-          "[crypto_known_hosts] [unit]") {
+TEST_CASE_METHOD(KnownHostsFixture,
+                 "crypto_known_hosts/remove_known_host_exists",
+                 "[crypto_known_hosts] [unit]") {
   // First add a known host
   const char *hostname = "remove.example.com";
   uint16_t port = 8080;
@@ -248,8 +277,9 @@ TEST_CASE("crypto_known_hosts/remove_known_host_exists",
   REQUIRE((check_result) == (ASCIICHAT_OK));
 }
 
-TEST_CASE("crypto_known_hosts/remove_known_host_not_exists",
-          "[crypto_known_hosts] [unit]") {
+TEST_CASE_METHOD(KnownHostsFixture,
+                 "crypto_known_hosts/remove_known_host_not_exists",
+                 "[crypto_known_hosts] [unit]") {
   const char *hostname = "nonexistent.example.com";
   uint16_t port = 8080;
 
@@ -260,8 +290,9 @@ TEST_CASE("crypto_known_hosts/remove_known_host_not_exists",
   REQUIRE((result) == (ASCIICHAT_OK));
 }
 
-TEST_CASE("crypto_known_hosts/remove_known_host_null_params",
-          "[crypto_known_hosts] [unit]") {
+TEST_CASE_METHOD(KnownHostsFixture,
+                 "crypto_known_hosts/remove_known_host_null_params",
+                 "[crypto_known_hosts] [unit]") {
   asciichat_error_t result = remove_known_host(NULL, 8080);
   REQUIRE((result) != (ASCIICHAT_OK));
   REQUIRE((result) == (ERROR_INVALID_PARAM));
@@ -271,8 +302,8 @@ TEST_CASE("crypto_known_hosts/remove_known_host_null_params",
 // MITM Warning Tests
 // =============================================================================
 
-TEST_CASE("crypto_known_hosts/display_mitm_warning",
-          "[crypto_known_hosts] [unit]") {
+TEST_CASE_METHOD(KnownHostsFixture, "crypto_known_hosts/display_mitm_warning",
+                 "[crypto_known_hosts] [unit]") {
   const char *hostname = "mitm.example.com";
   uint16_t port = 8080;
   const uint8_t expected_key[32] = {
@@ -297,8 +328,9 @@ TEST_CASE("crypto_known_hosts/display_mitm_warning",
 // Edge Cases and Error Handling
 // =============================================================================
 
-TEST_CASE("crypto_known_hosts/add_known_host_duplicate",
-          "[crypto_known_hosts] [unit]") {
+TEST_CASE_METHOD(KnownHostsFixture,
+                 "crypto_known_hosts/add_known_host_duplicate",
+                 "[crypto_known_hosts] [unit]") {
   const char *hostname = "duplicate.example.com";
   uint16_t port = 8080;
   const uint8_t server_key[32] = {
@@ -315,8 +347,8 @@ TEST_CASE("crypto_known_hosts/add_known_host_duplicate",
   REQUIRE((result2 == ASCIICHAT_OK || result2 != ASCIICHAT_OK));
 }
 
-TEST_CASE("crypto_known_hosts/large_known_hosts_file",
-          "[crypto_known_hosts] [unit]") {
+TEST_CASE_METHOD(KnownHostsFixture, "crypto_known_hosts/large_known_hosts_file",
+                 "[crypto_known_hosts] [unit]") {
   // Test handling of large known hosts files
   uint16_t port = 8080;
   const uint8_t server_key[32] = {
@@ -342,8 +374,8 @@ TEST_CASE("crypto_known_hosts/large_known_hosts_file",
   REQUIRE((check_result) == (1));
 }
 
-TEST_CASE("crypto_known_hosts/port_boundary_values",
-          "[crypto_known_hosts] [unit]") {
+TEST_CASE_METHOD(KnownHostsFixture, "crypto_known_hosts/port_boundary_values",
+                 "[crypto_known_hosts] [unit]") {
   const char *hostname = "boundary.example.com";
   const uint8_t server_key[32] = {
       0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef, 0x01, 0x23, 0x45,
@@ -364,7 +396,8 @@ TEST_CASE("crypto_known_hosts/port_boundary_values",
   REQUIRE((result3 == ASCIICHAT_OK || result3 == ERROR_INVALID_PARAM));
 }
 
-TEST_CASE("crypto_known_hosts/key_validation", "[crypto_known_hosts] [unit]") {
+TEST_CASE_METHOD(KnownHostsFixture, "crypto_known_hosts/key_validation",
+                 "[crypto_known_hosts] [unit]") {
   const char *hostname = "keytest.example.com";
   uint16_t port = 8080;
 

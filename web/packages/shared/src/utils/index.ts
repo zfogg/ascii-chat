@@ -1,3 +1,4 @@
+export { service } from "../service";
 export { useScrollToHash } from "./anchors";
 export { fetchSessionStrings } from "./fetchSessionStrings";
 export { getCommitSha } from "./getCommitSha";

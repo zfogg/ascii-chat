@@ -1,5 +1,5 @@
+import { UploadQuality } from "ascii-chat/video";
 import { describe, expect, it } from "vite-plus/test";
-import { UploadQuality } from "../../src/network/UploadQuality";
 
 describe("upload feedback policy", () => {
   it("cuts network bitrate and spatial/temporal load, then recovers gradually to ceilings", () => {

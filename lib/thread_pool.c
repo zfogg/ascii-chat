@@ -286,12 +286,16 @@ void thread_pool_destroy(thread_pool_t *pool) {
     pool->work_queue = NULL;
     mutex_unlock(&pool->work_queue_mutex);
 
-    // Destroy condition variable and work queue mutex
+    // Remove registered addresses before destroying their storage: the
+    // diagnostics worker can snapshot them concurrently.
+    NAMED_UNREGISTER(&pool->work_available);
+    NAMED_UNREGISTER(&pool->work_queue_mutex);
     cond_destroy(&pool->work_available);
     mutex_destroy(&pool->work_queue_mutex);
   }
 
   // Destroy threads mutex
+  NAMED_UNREGISTER(&pool->threads_mutex);
   mutex_destroy(&pool->threads_mutex);
 
   NAMED_UNREGISTER(pool);

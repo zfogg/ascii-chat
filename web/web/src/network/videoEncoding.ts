@@ -1,5 +1,5 @@
+import { type CompressedVideoEncoding, type VideoChunk, VideoUploadEncoder } from "ascii-chat/video";
 import { VIDEO_CODEC_CAP_H264, VIDEO_CODEC_CAP_H265 } from "./packetBuilders";
-import { type CompressedVideoEncoding, type VideoChunk, VideoUploadEncoder } from "./VideoUploadEncoder";
 export type VideoEncoding = "auto" | CompressedVideoEncoding | "raw";
 
 /** Explicit HEVC requests must never silently fall back to raw pixels. */
@@ -56,7 +56,10 @@ export async function selectVideoEncoder(
       return encoder;
     } catch (error) {
       encoder.destroy();
-      if (encoding !== "auto") throw error;
+      if (encoding !== "auto") {
+        const message = error instanceof Error ? error.message : String(error);
+        throw new Error(`${message} Use ?codec=raw.`, { cause: error });
+      }
       console.info(
         `[Client] ${encoder.label} unavailable; trying next encoding`,
         error,

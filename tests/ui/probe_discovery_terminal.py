@@ -129,6 +129,8 @@ service = subprocess.Popen(
         str(acds_port),
         "--websocket-port",
         str(ws_port),
+        "--database-password",
+        "FixtureOnly!7ChaCha",
         "--database",
         str(OUT / "acds.db"),
         "--status-screen=false",

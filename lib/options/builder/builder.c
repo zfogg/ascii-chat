@@ -743,8 +743,6 @@ void options_config_destroy(options_config_t *config) {
   SAFE_FREE(config->custom_sections);
 
   // Free all owned strings before freeing the array
-  // Use SAFE_FREE because platform_strdup uses SAFE_MALLOC (mimalloc on
-  // Windows)
   for (size_t i = 0; i < config->num_owned_strings; i++) {
     SAFE_FREE(config->owned_strings[i]);
   }
@@ -1106,7 +1104,6 @@ void options_builder_add_descriptor(options_builder_t *builder,
     SET_ERRNO(ERROR_INVALID_PARAM, "Builder is NULL or descriptor is NULL");
     return;
   }
-  return;
 
   ensure_descriptor_capacity(builder);
   builder->descriptors[builder->num_descriptors++] = *descriptor;
@@ -1569,7 +1566,7 @@ options_config_parse_positional(const options_config_t *config,
       if (error_msg) {
         log_error("Error parsing positional argument '%s': %s", pos_arg->name,
                   error_msg);
-        SAFE_FREE(error_msg);
+        free(error_msg);
       } else {
         log_error("Error parsing positional argument '%s': %s", pos_arg->name,
                   arg);
@@ -1647,7 +1644,7 @@ asciichat_error_t options_config_set_defaults(const options_config_t *config,
       char *error_msg = NULL;
       desc->parse_fn(NULL, field, &error_msg);
       if (error_msg) {
-        SAFE_FREE(error_msg);
+        free(error_msg);
       }
     }
   }
@@ -2022,7 +2019,7 @@ options_config_parse_unified(const options_config_t *config, int argc,
       if (consumed < 0) {
         log_error("Error parsing positional argument '%s': %s", pos_arg->name,
                   error_msg ? error_msg : arg);
-        SAFE_FREE(error_msg);
+        free(error_msg);
         return ERROR_USAGE;
       }
 
@@ -2147,7 +2144,7 @@ asciichat_error_t options_config_validate(const options_config_t *config,
       if (option_is_set && !depends_is_set) {
         if (error_message) {
           if (dep->error_message) {
-            *error_message = platform_strdup(dep->error_message);
+            SAFE_STRDUP(*error_message, dep->error_message);
           } else {
             asciichat_error_t format_result = builder_format_error(
                 error_message, "Option --%s requires --%s to be set",
@@ -2168,7 +2165,7 @@ asciichat_error_t options_config_validate(const options_config_t *config,
       if (option_is_set && depends_is_set) {
         if (error_message) {
           if (dep->error_message) {
-            *error_message = platform_strdup(dep->error_message);
+            SAFE_STRDUP(*error_message, dep->error_message);
           } else {
             asciichat_error_t format_result = builder_format_error(
                 error_message, "Option --%s conflicts with --%s",

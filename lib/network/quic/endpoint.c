@@ -200,7 +200,8 @@ asciichat_error_t quic_endpoint_open(const struct sockaddr *address,
   asciichat_error_t result =
       listener
           ? quic_tls_server_create(alpn, config->certificate_file,
-                                   config->private_key_file, &endpoint->tls)
+                                   config->private_key_file,
+                                   config->private_key_password, &endpoint->tls)
           : quic_tls_client_create(alpn, config->ca_file, &endpoint->tls);
   if (result == ASCIICHAT_OK) {
     endpoint->tls->enable_datagrams = config->enable_datagrams;

@@ -2,18 +2,33 @@ include_guard(GLOBAL)
 include("${CMAKE_CURRENT_LIST_DIR}/Common.cmake")
 
 function(configure_gcc_pre_project)
-  find_program(_gcc gcc REQUIRED)
-  find_program(_gxx g++ REQUIRED)
+  if(CMAKE_C_COMPILER)
+    set(_gcc "${CMAKE_C_COMPILER}")
+  else()
+    find_program(_gcc gcc REQUIRED)
+  endif()
+  if(CMAKE_CXX_COMPILER)
+    set(_gxx "${CMAKE_CXX_COMPILER}")
+  else()
+    get_filename_component(_gcc_dir "${_gcc}" DIRECTORY)
+    get_filename_component(_gcc_name "${_gcc}" NAME)
+    string(REPLACE "gcc" "g++" _gxx_name "${_gcc_name}")
+    find_program(_gxx NAMES "${_gxx_name}" g++ HINTS "${_gcc_dir}" REQUIRED)
+  endif()
   find_program(_ar ar REQUIRED)
   find_program(_ranlib ranlib REQUIRED)
   find_program(_nm nm REQUIRED)
   find_program(_objdump objdump REQUIRED)
+  if(NOT CMAKE_C_COMPILER)
+    set(CMAKE_C_COMPILER "${_gcc}" CACHE FILEPATH "GCC C compiler")
+  endif()
+  if(NOT CMAKE_CXX_COMPILER)
+    set(CMAKE_CXX_COMPILER "${_gxx}" CACHE FILEPATH "GCC C++ compiler")
+  endif()
   foreach(
     _pair
     IN
     ITEMS
-    "CMAKE_C_COMPILER;${_gcc}"
-    "CMAKE_CXX_COMPILER;${_gxx}"
     "ASCIICHAT_GCC_AR_EXECUTABLE;${_ar}"
     "ASCIICHAT_GCC_RANLIB_EXECUTABLE;${_ranlib}"
     "ASCIICHAT_GCC_NM_EXECUTABLE;${_nm}"

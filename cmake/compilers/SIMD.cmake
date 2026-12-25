@@ -68,12 +68,8 @@ if(NOT ASCIICHAT_SIMD_MODE MATCHES "^(auto|scalar)$")
 endif()
 foreach(isa SSE2 SSSE3 AVX2 NEON SVE)
   if(ENABLE_SIMD_${isa})
-    target_compile_definitions(
-      asciichat-project-options
-      INTERFACE SIMD_SUPPORT_${isa}=1)
+    target_compile_definitions(project-options INTERFACE SIMD_SUPPORT_${isa}=1)
   else()
-    target_compile_definitions(
-      asciichat-project-options
-      INTERFACE SIMD_SUPPORT_${isa}=0)
+    target_compile_definitions(project-options INTERFACE SIMD_SUPPORT_${isa}=0)
   endif()
 endforeach()

@@ -1,0 +1,7 @@
+# Configuration flag defaults. Values can differ from options_t.
+
+[value.option.flag_default]
+CONFIGURATION_CONFIG = { c = "OPT_STATE_CONFIG_FILE_DEFAULT" }
+CONFIGURATION_CONFIG_CREATE = { c = "NULL" }
+CONFIGURATION_COMPLETIONS = { c = "NULL" }
+CONFIGURATION_MAN_PAGE_CREATE = { c = "NULL" }

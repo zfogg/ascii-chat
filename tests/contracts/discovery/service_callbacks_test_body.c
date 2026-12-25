@@ -526,6 +526,8 @@ static void startup_identity(void) {
   options_t *v = SAFE_MALLOC(sizeof(*v), options_t *);
   *v = *options_get();
   SAFE_STRNCPY(v->encrypt_key, startup_path, sizeof(v->encrypt_key));
+  SAFE_STRNCPY(v->discovery_database_path,
+               ":memory:", sizeof(v->discovery_database_path));
   v->port = 27002;
   REQUIRE((options_state_set(v)) == (ASCIICHAT_OK));
   SAFE_FREE(v);
@@ -562,6 +564,8 @@ void service_callbacks_test_startup_options_trim_and_bound_servers_and_install_i
   REQUIRE(strcmp((startup_config.address6), ("::1")) == 0);
   REQUIRE(strcmp((startup_config.log_file), ("authority-test.log")) == 0);
   REQUIRE(strcmp((startup_config.database_path), (":memory:")) == 0);
+  REQUIRE(startup_config.database_password == NULL);
+  REQUIRE(startup_config.database_password_size == 0);
   REQUIRE(startup_config.require_server_identity);
   REQUIRE(startup_config.require_client_identity);
   REQUIRE((startup_config.stun_count) == (4));
@@ -646,7 +650,9 @@ void service_callbacks_test_startup_discards_overlong_ice_urls_and_credentials_i
 }
 void service_callbacks_test_entry_point_wires_lifecycle_callbacks_and_restores_interrupt_handler(
     void) {
+  startup_identity();
   REQUIRE((acds_main()) == (ERROR_NETWORK));
+  REQUIRE(platform_unlink(startup_path) == 0);
   REQUIRE((startup_interrupt) == NULL);
   REQUIRE((startup_run_config.init_fn) != NULL);
   REQUIRE((startup_run_config.cleanup_fn) != NULL);

@@ -1,6 +1,7 @@
 import { Heading } from "@ascii-chat/shared/components";
 import { CodeBlock } from "@ascii-chat/shared/components";
-import { defaultPalettes } from "@ascii-chat/shared/wasm";
+import { paletteTypes } from "ascii-chat/options";
+import { defaultPalettes } from "ascii-chat/wasm";
 import type { DemoOption } from "../../demo";
 import { MirrorDemoWidget } from "../../demo";
 
@@ -9,37 +10,37 @@ const PALETTE_OPTIONS: DemoOption[] = [
     id: "blocks",
     label: "Blocks",
     description: "--palette blocks",
-    settings: { palette: "blocks" },
+    settings: { palette_type: paletteTypes.blocks },
   },
   {
     id: "digital",
     label: "Digital",
     description: "--palette digital",
-    settings: { palette: "digital" },
+    settings: { palette_type: paletteTypes.digital },
   },
   {
     id: "cool",
     label: "Cool",
     description: "--palette cool",
-    settings: { palette: "cool" },
+    settings: { palette_type: paletteTypes.cool },
   },
   {
     id: "minimal",
     label: "Minimal",
     description: "--palette minimal",
-    settings: { palette: "minimal" },
+    settings: { palette_type: paletteTypes.minimal },
   },
   {
     id: "standard",
     label: "Standard",
     description: "--palette standard",
-    settings: { palette: "standard" },
+    settings: { palette_type: paletteTypes.standard },
   },
   {
     id: "braille",
     label: "Braille",
     description: "--palette braille",
-    settings: { palette: "braille" },
+    settings: { palette_type: paletteTypes.braille },
   },
 ];
 

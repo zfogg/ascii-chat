@@ -297,17 +297,9 @@ char *expand_path(const char *path) {
   return expanded;
 }
 
-char *get_config_dir(void) {
-  char *directory = platform_get_config_dir();
-#ifdef __EMSCRIPTEN__
-  // The browser config-directory stub returns static storage.
-  return directory ? platform_strdup(directory) : NULL;
-#else
-  return directory;
-#endif
-}
+char *get_config_dir(void) { return platform_get_config_dir("ascii-chat"); }
 
-char *get_data_dir(void) { return platform_get_data_dir(); }
+char *get_data_dir(void) { return platform_get_data_dir("ascii-chat"); }
 
 char *get_log_dir(void) {
 #ifdef __EMSCRIPTEN__

@@ -1,0 +1,293 @@
+[value.option.enum.color]
+stem = "g_color_setting"
+integer = true
+description = true
+
+[[value.option.enum.color.entries]]
+macro = "OPT_VALUE_AUTO"
+native = "COLOR_SETTING_AUTO"
+description = "Smart detection (colors if TTY and not piping/CLAUDECODE)"
+
+[[value.option.enum.color.entries]]
+macro = "OPT_VALUE_TRUE"
+native = "COLOR_SETTING_TRUE"
+description = "Force colors ON (override TTY/pipe/CLAUDECODE)"
+
+[[value.option.enum.color.entries]]
+macro = "OPT_VALUE_FALSE"
+native = "COLOR_SETTING_FALSE"
+description = "Force colors OFF (disable all colors)"
+
+[value.option.enum.utf8]
+stem = "g_utf8_setting"
+integer = true
+description = true
+
+[[value.option.enum.utf8.entries]]
+macro = "OPT_VALUE_AUTO"
+native = "UTF8_SETTING_AUTO"
+description = "Auto-detect UTF-8 support from terminal capabilities"
+
+[[value.option.enum.utf8.entries]]
+macro = "OPT_VALUE_TRUE"
+native = "UTF8_SETTING_TRUE"
+description = "Force UTF-8 ON (always use UTF-8 regardless of terminal)"
+
+[[value.option.enum.utf8.entries]]
+macro = "OPT_VALUE_FALSE"
+native = "UTF8_SETTING_FALSE"
+description = "Force UTF-8 OFF (disable UTF-8 support)"
+
+[value.option.enum.color-mode]
+stem = "g_color_mode"
+integer = true
+description = true
+browser = "ColorMode"
+
+[[value.option.enum.color-mode.entries]]
+macro = "OPT_COLOR_MODE_AUTO"
+native = "TERM_COLOR_AUTO"
+description = "Auto-detect from terminal"
+browser = "Auto"
+id = -1
+label = "Auto"
+
+[[value.option.enum.color-mode.entries]]
+macro = "OPT_COLOR_MODE_NONE"
+native = "TERM_COLOR_NONE"
+description = "Monochrome only"
+browser = "None"
+id = 0
+label = "Monochrome"
+
+[[value.option.enum.color-mode.entries]]
+macro = "OPT_COLOR_MODE_MONO"
+native = "TERM_COLOR_NONE"
+description = "Monochrome only (alias)"
+
+[[value.option.enum.color-mode.entries]]
+macro = "OPT_COLOR_MODE_16"
+native = "TERM_COLOR_16"
+description = "16 colors (ANSI)"
+browser = "Ansi16"
+id = 1
+label = "16-color"
+
+[[value.option.enum.color-mode.entries]]
+macro = "OPT_COLOR_MODE_256"
+native = "TERM_COLOR_256"
+description = "256 colors (xterm)"
+browser = "Ansi256"
+id = 2
+label = "256-color"
+
+[[value.option.enum.color-mode.entries]]
+macro = "OPT_COLOR_MODE_TRUECOLOR"
+native = "TERM_COLOR_TRUECOLOR"
+description = "24-bit truecolor (modern terminals)"
+browser = "Truecolor"
+id = 3
+label = "Truecolor (24-bit)"
+
+[value.option.enum.color-filter]
+stem = "g_color_filter"
+integer = true
+description = true
+browser = "ColorFilter"
+
+[[value.option.enum.color-filter.entries]]
+macro = "OPT_COLOR_FILTER_NONE"
+native = "COLOR_FILTER_NONE"
+description = "No filtering (default)"
+browser = "None"
+id = 0
+label = "None"
+
+[[value.option.enum.color-filter.entries]]
+macro = "OPT_COLOR_FILTER_BLACK"
+native = "COLOR_FILTER_BLACK"
+description = "Dark content on white background"
+browser = "Black"
+id = 1
+label = "Black"
+
+[[value.option.enum.color-filter.entries]]
+macro = "OPT_COLOR_FILTER_WHITE"
+native = "COLOR_FILTER_WHITE"
+description = "White content on black background"
+browser = "White"
+id = 2
+label = "White"
+
+[[value.option.enum.color-filter.entries]]
+macro = "OPT_COLOR_FILTER_GREEN"
+native = "COLOR_FILTER_GREEN"
+description = "Green color tint (#00FF41)"
+browser = "Green"
+id = 3
+label = "Green"
+
+[[value.option.enum.color-filter.entries]]
+macro = "OPT_COLOR_FILTER_MAGENTA"
+native = "COLOR_FILTER_MAGENTA"
+description = "Magenta color tint (#FF00FF)"
+browser = "Magenta"
+id = 4
+label = "Magenta"
+
+[[value.option.enum.color-filter.entries]]
+macro = "OPT_COLOR_FILTER_FUCHSIA"
+native = "COLOR_FILTER_FUCHSIA"
+description = "Fuchsia color tint (#FF00AA)"
+browser = "Fuchsia"
+id = 5
+label = "Fuchsia"
+
+[[value.option.enum.color-filter.entries]]
+macro = "OPT_COLOR_FILTER_ORANGE"
+native = "COLOR_FILTER_ORANGE"
+description = "Orange color tint (#FF8800)"
+browser = "Orange"
+id = 6
+label = "Orange"
+
+[[value.option.enum.color-filter.entries]]
+macro = "OPT_COLOR_FILTER_TEAL"
+native = "COLOR_FILTER_TEAL"
+description = "Teal color tint (#00DDDD)"
+browser = "Teal"
+id = 7
+label = "Teal"
+
+[[value.option.enum.color-filter.entries]]
+macro = "OPT_COLOR_FILTER_CYAN"
+native = "COLOR_FILTER_CYAN"
+description = "Cyan color tint (#00FFFF)"
+browser = "Cyan"
+id = 8
+label = "Cyan"
+
+[[value.option.enum.color-filter.entries]]
+macro = "OPT_COLOR_FILTER_PINK"
+native = "COLOR_FILTER_PINK"
+description = "Pink color tint (#FFB6C1)"
+browser = "Pink"
+id = 9
+label = "Pink"
+
+[[value.option.enum.color-filter.entries]]
+macro = "OPT_COLOR_FILTER_RED"
+native = "COLOR_FILTER_RED"
+description = "Red color tint (#FF3333)"
+browser = "Red"
+id = 10
+label = "Red"
+
+[[value.option.enum.color-filter.entries]]
+macro = "OPT_COLOR_FILTER_YELLOW"
+native = "COLOR_FILTER_YELLOW"
+description = "Yellow color tint (#FFEB99)"
+browser = "Yellow"
+id = 11
+label = "Yellow"
+
+[[value.option.enum.color-filter.entries]]
+macro = "OPT_COLOR_FILTER_RAINBOW"
+native = "COLOR_FILTER_RAINBOW"
+description = "Rainbow color tint"
+browser = "Rainbow"
+id = 12
+label = "Rainbow (3.5s cycle)"
+
+[value.option.enum.render-mode]
+stem = "g_render"
+integer = true
+description = true
+browser = "RenderMode"
+
+[[value.option.enum.render-mode.entries]]
+macro = "OPT_RENDER_MODE_FOREGROUND"
+native = "RENDER_MODE_FOREGROUND"
+description = "Render using foreground characters only"
+browser = "Foreground"
+id = 0
+label = "Foreground"
+
+[[value.option.enum.render-mode.entries]]
+macro = "OPT_RENDER_MODE_FG"
+native = "RENDER_MODE_FOREGROUND"
+description = "Render using foreground characters only (alias)"
+
+[[value.option.enum.render-mode.entries]]
+macro = "OPT_RENDER_MODE_BACKGROUND"
+native = "RENDER_MODE_BACKGROUND"
+description = "Render using background colors only"
+browser = "Background"
+id = 1
+label = "Background"
+
+[[value.option.enum.render-mode.entries]]
+macro = "OPT_RENDER_MODE_BG"
+native = "RENDER_MODE_BACKGROUND"
+description = "Render using background colors only (alias)"
+
+[[value.option.enum.render-mode.entries]]
+macro = "OPT_RENDER_MODE_HALF_BLOCK"
+native = "RENDER_MODE_HALF_BLOCK"
+description = "Use half-block characters for 2x vertical resolution"
+browser = "HalfBlock"
+id = 2
+label = "Half-block"
+
+[value.option.enum.render-theme]
+stem = "g_render_theme"
+integer = true
+description = true
+
+[[value.option.enum.render-theme.entries]]
+macro = "OPT_RENDER_THEME_DARK"
+native = "0"
+description = "Dark background (black), light text"
+
+[[value.option.enum.render-theme.entries]]
+macro = "OPT_RENDER_THEME_LIGHT"
+native = "1"
+description = "Light background (white), dark text"
+
+[[value.option.enum.render-theme.entries]]
+macro = "OPT_RENDER_THEME_AUTO"
+native = "2"
+description = "Auto-detect based on system (macOS) or terminal setting (Linux)"
+
+[value.option.enum.renderer]
+stem = "renderer"
+integer = true
+description = true
+browser = "TextRenderer"
+
+[[value.option.enum.renderer.entries]]
+value = "luminance"
+native = "ASCII_RENDERER_LUMINANCE"
+description = "Map brightness to the selected palette"
+browser = "Luminance"
+id = 0
+label = "Luminance"
+
+[[value.option.enum.renderer.entries]]
+value = "glyph"
+native = "ASCII_RENDERER_GLYPH"
+description = "Experimental glyph shape matching"
+browser = "Glyph"
+id = 1
+label = "Glyph matching"
+
+[value.option.enum.test-pattern]
+stem = "pattern"
+integer = false
+description = false
+
+[[value.option.enum.test-pattern.entries]]
+value = "0"
+
+[[value.option.enum.test-pattern.entries]]
+value = "1"

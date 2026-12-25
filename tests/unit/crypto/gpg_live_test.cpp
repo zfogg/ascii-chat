@@ -14,13 +14,25 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <array>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <future>
+#include <string>
+#include <vector>
+
+#ifndef _WIN32
+#include <sys/un.h>
+#endif
+
 static char directory[PLATFORM_MAX_PATH_LENGTH], fingerprint[41];
 static char *old_home;
-static intptr_t agent_socket = -1;
+static gpg_agent_t *agent_handle = nullptr;
 static void teardown(void) {
-  if (agent_socket >= 0)
-    gpg_agent_disconnect(agent_socket);
-  agent_socket = -1;
+  if (agent_handle != nullptr)
+    gpg_agent_disconnect(agent_handle);
+  agent_handle = nullptr;
   if (directory[0]) {
     const char *args[] = {"gpgconf", "--homedir", directory,
                           "--kill",  "gpg-agent", NULL};
@@ -154,8 +166,16 @@ TEST_CASE_METHOD(
   REQUIRE((gpg_get_public_key("0000000000000000", again, NULL)) != (0));
 }
 
-TEST_CASE("gpg_live/invalid_arguments_are_rejected_before_running_gpg",
-          "[gpg_live] [unit]") {
+namespace {
+struct RestoredFixture_crypto_gpg_live_test_cpp {
+  RestoredFixture_crypto_gpg_live_test_cpp() { setup(); }
+  ~RestoredFixture_crypto_gpg_live_test_cpp() { teardown(); }
+};
+} // namespace
+
+TEST_CASE_METHOD(RestoredFixture_crypto_gpg_live_test_cpp,
+                 "gpg_live/invalid_arguments_are_rejected_before_running_gpg",
+                 "[gpg_live] [unit]") {
   uint8_t message[] = "message", signature[512] = {0};
   size_t length = 999;
   REQUIRE((gpg_sign_with_key(NULL, message, sizeof(message), signature,
@@ -224,11 +244,11 @@ TEST_CASE_METHOD(
   char grip[41];
   REQUIRE((gpg_get_public_key(fingerprint, public_key, grip)) == (0));
   REQUIRE(gpg_agent_is_available());
-  agent_socket = gpg_agent_connect();
-  REQUIRE((agent_socket) >= (0));
+  agent_handle = gpg_agent_connect();
+  REQUIRE((agent_handle) != nullptr);
   const uint8_t message[] = {'a', 'g', 'e', 'n', 't', 0, 0xff};
   size_t signature_length = 0;
-  REQUIRE((gpg_agent_sign(agent_socket, grip, message, sizeof(message),
+  REQUIRE((gpg_agent_sign(agent_handle, grip, message, sizeof(message),
                           signature, &signature_length)) == (0));
   REQUIRE((signature_length) == (64));
   REQUIRE((crypto_hash_sha512(digest, message, sizeof(message))) == (0));
@@ -238,96 +258,354 @@ TEST_CASE_METHOD(
   REQUIRE((crypto_sign_verify_detached(signature, digest, sizeof(digest),
                                        public_key)) != (0));
 }
-static socket_t wire_client = INVALID_SOCKET_VALUE,
-                wire_peer = INVALID_SOCKET_VALUE;
-static void wire_setup(void) { log_init(NULL, LOG_FATAL, false, false); }
-static void wire_cleanup(void) {
-  if (wire_client != INVALID_SOCKET_VALUE)
-    socket_close(wire_client);
-  if (wire_peer != INVALID_SOCKET_VALUE)
-    socket_close(wire_peer);
-  wire_client = wire_peer = INVALID_SOCKET_VALUE;
-  log_destroy();
+namespace {
+std::vector<uint8_t> build_canonical_part(const char *tag,
+                                          const std::vector<uint8_t> &bytes) {
+  std::string header = "(" + std::to_string(std::strlen(tag)) + ":" + tag +
+                       std::to_string(bytes.size()) + ":";
+  std::vector<uint8_t> out(header.begin(), header.end());
+  out.insert(out.end(), bytes.begin(), bytes.end());
+  out.push_back(')');
+  return out;
 }
+
+std::vector<uint8_t> build_eddsa_sexp(const std::vector<uint8_t> &r,
+                                      const std::vector<uint8_t> &s,
+                                      bool reverse_order = false,
+                                      const std::string &extra_eddsa = "",
+                                      const std::string &extra_outer = "") {
+  std::vector<uint8_t> out;
+  auto append_str = [&out](const std::string &str) {
+    out.insert(out.end(), str.begin(), str.end());
+  };
+  append_str("(7:sig-val(5:eddsa");
+  if (!extra_eddsa.empty())
+    append_str(extra_eddsa);
+  auto r_part = build_canonical_part("r", r);
+  auto s_part = build_canonical_part("s", s);
+  if (reverse_order) {
+    out.insert(out.end(), s_part.begin(), s_part.end());
+    out.insert(out.end(), r_part.begin(), r_part.end());
+  } else {
+    out.insert(out.end(), r_part.begin(), r_part.end());
+    out.insert(out.end(), s_part.begin(), s_part.end());
+  }
+  append_str(")");
+  if (!extra_outer.empty())
+    append_str(extra_outer);
+  append_str(")");
+  return out;
+}
+
+std::string assuan_escape(const std::vector<uint8_t> &bytes,
+                          bool corrupt_escape = false) {
+  static const char hex[] = "0123456789ABCDEF";
+  std::string out;
+  for (uint8_t b : bytes) {
+    if (b == '%' || b == '\r' || b == '\n') {
+      out.push_back('%');
+      out.push_back(corrupt_escape ? 'Z' : hex[b >> 4]);
+      out.push_back(hex[b & 0x0f]);
+    } else {
+      out.push_back(static_cast<char>(b));
+    }
+  }
+  return out;
+}
+} // namespace
+
+TEST_CASE("gpg_sexp/ed25519_sig_parser_handles_lengths_ordering_and_extras",
+          "[gpg_sexp] [unit]") {
+  std::vector<uint8_t> r32(32), s32(32);
+  for (size_t i = 0; i < 32; ++i) {
+    r32[i] = static_cast<uint8_t>(i);
+    s32[i] = static_cast<uint8_t>(0x80 + i);
+  }
+  r32[4] = '%';
+  r32[5] = '\n';
+  s32[0] = 0x81; // MSB set (typical trigger for 33-byte MPI encoding)
+
+  std::array<uint8_t, 64> expected{};
+  std::memcpy(expected.data(), r32.data(), 32);
+  std::memcpy(expected.data() + 32, s32.data(), 32);
+
+  SECTION("standard 32-byte r and s") {
+    auto sexp = build_eddsa_sexp(r32, s32);
+    std::array<uint8_t, 64> actual{};
+    REQUIRE(gpg_parse_ed25519_sig_sexp(sexp.data(), sexp.size(),
+                                       actual.data()) == ASCIICHAT_OK);
+    REQUIRE(actual == expected);
+  }
+
+  SECTION("31-byte r and s are left-padded with zero") {
+    std::vector<uint8_t> r31(r32.begin() + 1, r32.end());
+    std::vector<uint8_t> s31(s32.begin() + 1, s32.end());
+    auto sexp = build_eddsa_sexp(r31, s31);
+    std::array<uint8_t, 64> expected_padded = expected;
+    expected_padded[0] = 0x00;
+    expected_padded[32] = 0x00;
+    std::array<uint8_t, 64> actual{};
+    actual.fill(0xa5);
+    REQUIRE(gpg_parse_ed25519_sig_sexp(sexp.data(), sexp.size(),
+                                       actual.data()) == ASCIICHAT_OK);
+    REQUIRE(actual == expected_padded);
+  }
+
+  SECTION("33-byte r and s with leading zero byte are stripped to 32 bytes") {
+    std::vector<uint8_t> r33 = {0x00};
+    r33.insert(r33.end(), r32.begin(), r32.end());
+    std::vector<uint8_t> s33 = {0x00};
+    s33.insert(s33.end(), s32.begin(), s32.end());
+    auto sexp = build_eddsa_sexp(r33, s33);
+    std::array<uint8_t, 64> actual{};
+    REQUIRE(gpg_parse_ed25519_sig_sexp(sexp.data(), sexp.size(),
+                                       actual.data()) == ASCIICHAT_OK);
+    REQUIRE(actual == expected);
+  }
+
+  SECTION("reordered fields (s before r) and extra tags are accepted") {
+    auto sexp = build_eddsa_sexp(r32, s32, true, "(5:flags5:eddsa)",
+                                 "(4:hash6:sha512)");
+    std::array<uint8_t, 64> actual{};
+    REQUIRE(gpg_parse_ed25519_sig_sexp(sexp.data(), sexp.size(),
+                                       actual.data()) == ASCIICHAT_OK);
+    REQUIRE(actual == expected);
+  }
+
+  SECTION("malformed inputs are rejected without modifying sig_out") {
+    std::array<uint8_t, 64> sentinel{};
+    sentinel.fill(0xa5);
+    std::array<uint8_t, 64> actual = sentinel;
+
+    CHECK(gpg_parse_ed25519_sig_sexp(nullptr, 10, actual.data()) ==
+          ERROR_INVALID_PARAM);
+    CHECK(gpg_parse_ed25519_sig_sexp(r32.data(), 0, actual.data()) ==
+          ERROR_INVALID_PARAM);
+    CHECK(gpg_parse_ed25519_sig_sexp(r32.data(), 32, nullptr) ==
+          ERROR_INVALID_PARAM);
+
+    // 33-byte r with non-zero leading byte must fail
+    std::vector<uint8_t> r33_bad = {0x01};
+    r33_bad.insert(r33_bad.end(), r32.begin(), r32.end());
+    auto overflow_sexp = build_eddsa_sexp(r33_bad, s32);
+    CHECK(gpg_parse_ed25519_sig_sexp(overflow_sexp.data(), overflow_sexp.size(),
+                                     actual.data()) == ERROR_CRYPTO);
+    CHECK(actual == sentinel);
+
+    // Empty s value must fail
+    auto empty_s = build_eddsa_sexp(r32, {});
+    CHECK(gpg_parse_ed25519_sig_sexp(empty_s.data(), empty_s.size(),
+                                     actual.data()) == ERROR_CRYPTO);
+    CHECK(actual == sentinel);
+
+    // Wrong algorithm tag
+    const std::string wrong_alg = "(7:sig-val(3:rsa(1:s1:x)))";
+    CHECK(gpg_parse_ed25519_sig_sexp(
+              reinterpret_cast<const uint8_t *>(wrong_alg.data()),
+              wrong_alg.size(), actual.data()) == ERROR_CRYPTO);
+    CHECK(actual == sentinel);
+
+    // Missing s component
+    const std::string missing_s = "(7:sig-val(5:eddsa(1:r1:x)))";
+    CHECK(gpg_parse_ed25519_sig_sexp(
+              reinterpret_cast<const uint8_t *>(missing_s.data()),
+              missing_s.size(), actual.data()) == ERROR_CRYPTO);
+    CHECK(actual == sentinel);
+
+    // Truncated S-expression
+    auto truncated = build_eddsa_sexp(r32, s32);
+    truncated.pop_back();
+    CHECK(gpg_parse_ed25519_sig_sexp(truncated.data(), truncated.size(),
+                                     actual.data()) == ERROR_CRYPTO);
+    CHECK(actual == sentinel);
+
+    // Trailing garbage
+    auto trailing = build_eddsa_sexp(r32, s32);
+    trailing.push_back('X');
+    CHECK(gpg_parse_ed25519_sig_sexp(trailing.data(), trailing.size(),
+                                     actual.data()) == ERROR_CRYPTO);
+    CHECK(actual == sentinel);
+  }
+}
+
 TEST_CASE("gpg_agent_wire/"
           "binary_nulls_and_percent_escapes_preserve_signature_bytes_and_bad_"
           "frames_are_rejected",
           "[gpg_agent_wire] [unit]") {
-  for (unsigned malformed = 0; malformed < 4; ++malformed) {
+  log_init(NULL, LOG_FATAL, false, false);
+  REQUIRE(socket_init() == 0);
+
+  const char *prev_socket_env = SAFE_GETENV("ASCII_CHAT_GPG_AGENT_SOCKET");
+  std::string saved_socket_env = prev_socket_env ? prev_socket_env : "";
+  bool had_socket_env = (prev_socket_env != nullptr);
+
+  for (unsigned mode = 0; mode < 4; ++mode) {
+    // mode 0: valid 32-byte r/s with embedded NUL, %, \r, \n
+    // mode 1: valid 33-byte signed-MPI r and 31-byte s across two D lines
+    // mode 2: truncated S-expression
+    // mode 3: agent returns ERR on PKSIGN
+    std::array<unsigned char, 8> rnd{};
+    randombytes_buf(rnd.data(), rnd.size());
+    char suffix[17] = {};
+    sodium_bin2hex(suffix, sizeof(suffix), rnd.data(), rnd.size());
+#ifdef _WIN32
+    auto dir = std::filesystem::temp_directory_path() /
+               (std::string("ac-w-") + suffix);
+#else
+    auto dir = std::filesystem::path("/tmp") / (std::string("ac-w-") + suffix);
+#endif
+    REQUIRE(std::filesystem::create_directory(dir));
+    std::string endpoint = (dir / "S.gpg-agent").string();
+
+#ifdef _WIN32
+    sockaddr_in address{};
+    address.sin_family = AF_INET;
+    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     socket_t listener =
         socket_create("gpg-wire-listen", AF_INET, SOCK_STREAM, 0);
-    REQUIRE((listener) != (INVALID_SOCKET_VALUE));
-    struct sockaddr_in address = {.sin_family = AF_INET,
-                                  .sin_addr.s_addr = htonl(INADDR_LOOPBACK)};
-    REQUIRE((socket_bind(listener, (struct sockaddr *)&address,
-                         sizeof(address))) == (0));
-    REQUIRE((socket_listen(listener, 1)) == (0));
-    socklen_t address_len = sizeof(address);
-    REQUIRE((socket_getsockname(listener, (struct sockaddr *)&address,
-                                &address_len)) == (0));
-    wire_client = socket_create("gpg-wire-client", AF_INET, SOCK_STREAM, 0);
-    REQUIRE((wire_client) != (INVALID_SOCKET_VALUE));
-    REQUIRE((socket_connect(wire_client, (struct sockaddr *)&address,
-                            address_len)) == (0));
-    wire_peer = socket_accept(listener, NULL, NULL, "gpg-wire-peer");
-    socket_close(listener);
-    REQUIRE((wire_peer) != (INVALID_SOCKET_VALUE));
-    uint8_t expected[64];
-    for (unsigned i = 0; i < sizeof(expected); ++i)
-      expected[i] = (uint8_t)i;
-    expected[4] = '%';
-    uint8_t sexp[128];
-    const char prefix[] = "(7:sig-val(5:eddsa(1:r32:";
-    size_t length = sizeof(prefix) - 1;
-    memcpy(sexp, prefix, length);
-    memcpy(sexp + length, expected, 32);
-    length += 32;
-    memcpy(sexp + length, ")(1:s32:", 8);
-    length += 8;
-    memcpy(sexp + length, expected + 32, 32);
-    length += 32;
-    memcpy(sexp + length, ")))", 3);
-    length += 3;
-    if (malformed == 2)
-      --length;
-    uint8_t response[512];
-    size_t used = 8;
-    memcpy(response, "OK\nOK\nD ", used);
-    const char hex[] = "0123456789ABCDEF";
-    for (size_t i = 0; i < length; ++i) {
-      if (sexp[i] == '%' || sexp[i] == '\r' || sexp[i] == '\n') {
-        response[used++] = '%';
-        response[used++] = malformed == 1 ? 'Z' : (uint8_t)hex[sexp[i] >> 4];
-        response[used++] = (uint8_t)hex[sexp[i] & 15];
-      } else {
-        response[used++] = sexp[i];
-      }
+#else
+    sockaddr_un address{};
+    address.sun_family = AF_UNIX;
+    REQUIRE(endpoint.size() < sizeof(address.sun_path));
+    std::memcpy(address.sun_path, endpoint.c_str(), endpoint.size() + 1);
+    socket_t listener =
+        socket_create("gpg-wire-listen", AF_UNIX, SOCK_STREAM, 0);
+#endif
+    REQUIRE(listener != INVALID_SOCKET_VALUE);
+    REQUIRE(socket_bind(listener, reinterpret_cast<const sockaddr *>(&address),
+                        sizeof(address)) == 0);
+    REQUIRE(socket_listen(listener, 1) == 0);
+#ifdef _WIN32
+    socklen_t addr_len = sizeof(address);
+    REQUIRE(socket_getsockname(listener, reinterpret_cast<sockaddr *>(&address),
+                               &addr_len) == 0);
+    {
+      std::ofstream file(endpoint, std::ios::binary);
+      file << ntohs(address.sin_port) << "\n0123456789abcdef";
+      REQUIRE(file.good());
     }
-    const char *closing = malformed == 3 ? "\nERR 1 rejected\n" : "\nOK\n";
-    memcpy(response + used, closing, strlen(closing));
-    used += strlen(closing);
-    REQUIRE((socket_send(wire_peer, response, used, 0)) == ((ssize_t)used));
+#endif
+
+    std::vector<uint8_t> r_expected(32), s_expected(32);
+    for (size_t i = 0; i < 32; ++i) {
+      r_expected[i] = static_cast<uint8_t>(i);
+      s_expected[i] = static_cast<uint8_t>(32 + i);
+    }
+    r_expected[4] = '%';
+    r_expected[5] = '\r';
+    r_expected[6] = '\n';
+    if (mode == 1) {
+      s_expected[0] = 0x00;
+    }
+
+    std::vector<uint8_t> r_wire = r_expected;
+    std::vector<uint8_t> s_wire = s_expected;
+    if (mode == 1) {
+      r_wire.insert(r_wire.begin(), 0x00);
+      s_wire.erase(s_wire.begin());
+    }
+    auto sexp = build_eddsa_sexp(r_wire, s_wire);
+    if (mode == 2) {
+      sexp.pop_back();
+    }
+
+    auto server_future = std::async(std::launch::async, [listener, sexp, mode] {
+      pollfd pfd{listener, POLLIN, 0};
+      if (socket_poll(&pfd, 1, 5'000'000'000LL) <= 0)
+        return;
+      socket_t peer =
+          socket_accept(listener, nullptr, nullptr, "gpg-wire-peer");
+      if (peer == INVALID_SOCKET_VALUE)
+        return;
+      socket_set_timeout(peer, 5'000'000'000ULL);
+#ifdef _WIN32
+      char nonce[16];
+      for (int i = 0; i < 16; ++i) {
+        if (socket_recv(peer, &nonce[i], 1, 0) != 1) {
+          socket_close(peer);
+          return;
+        }
+      }
+#endif
+      const char greeting[] = "OK test agent\n";
+      (void)socket_send(peer, greeting, sizeof(greeting) - 1, 0);
+      std::string line;
+      char ch = 0;
+      while (socket_recv(peer, &ch, 1, 0) == 1) {
+        if (ch != '\n') {
+          if (ch != '\r')
+            line.push_back(ch);
+          continue;
+        }
+        if (line == "BYE") {
+          const char bye_ok[] = "OK closing connection\n";
+          (void)socket_send(peer, bye_ok, sizeof(bye_ok) - 1, 0);
+          break;
+        }
+        if (line == "PKSIGN") {
+          if (mode == 3) {
+            const char err_resp[] = "ERR 1 rejected\n";
+            (void)socket_send(peer, err_resp, sizeof(err_resp) - 1, 0);
+          } else if (mode == 1) {
+            size_t mid = sexp.size() / 2;
+            std::vector<uint8_t> part1(sexp.begin(), sexp.begin() + mid);
+            std::vector<uint8_t> part2(sexp.begin() + mid, sexp.end());
+            std::string resp = "S INQUIRE_MAXLEN 100\nD " +
+                               assuan_escape(part1) + "\nD " +
+                               assuan_escape(part2) + "\nOK\n";
+            (void)socket_send(peer, resp.data(), resp.size(), 0);
+          } else {
+            std::string resp = "D " + assuan_escape(sexp) + "\nOK\n";
+            (void)socket_send(peer, resp.data(), resp.size(), 0);
+          }
+        } else {
+          const char ok[] = "OK\n";
+          (void)socket_send(peer, ok, sizeof(ok) - 1, 0);
+        }
+        line.clear();
+      }
+      socket_close(peer);
+    });
+
+    REQUIRE(platform_setenv("ASCII_CHAT_GPG_AGENT_SOCKET", endpoint.c_str()) ==
+            0);
+    gpg_agent_t *client = gpg_agent_connect();
+    REQUIRE(client != nullptr);
+
     uint8_t actual[64];
-    memset(actual, 0xa5, sizeof(actual));
+    std::memset(actual, 0xa5, sizeof(actual));
     size_t signature_len = 999;
     const uint8_t message[] = "wire";
-    int result = gpg_agent_sign(
-        (intptr_t)wire_client, "0123456789012345678901234567890123456789",
-        message, sizeof(message), actual, &signature_len);
-    if (malformed) {
-      REQUIRE((result) != (0));
-      REQUIRE((signature_len) == (999));
+    asciichat_error_t result =
+        gpg_agent_sign(client, "0123456789012345678901234567890123456789",
+                       message, sizeof(message), actual, &signature_len);
+
+    gpg_agent_disconnect(client);
+    server_future.get();
+    socket_close(listener);
+    std::error_code ec;
+    std::filesystem::remove(endpoint, ec);
+    std::filesystem::remove(dir, ec);
+
+    if (mode >= 2) {
+      REQUIRE(result != ASCIICHAT_OK);
+      REQUIRE(signature_len == 999);
       for (size_t i = 0; i < sizeof(actual); ++i)
-        REQUIRE((actual[i]) == (0xa5));
+        REQUIRE(actual[i] == 0xa5);
     } else {
-      REQUIRE((result) == (0));
-      REQUIRE((signature_len) == (64));
-      REQUIRE(std::memcmp((actual), (expected), (64)) == 0);
+      REQUIRE(result == ASCIICHAT_OK);
+      REQUIRE(signature_len == 64);
+      REQUIRE(std::memcmp(actual, r_expected.data(), 32) == 0);
+      REQUIRE(std::memcmp(actual + 32, s_expected.data(), 32) == 0);
     }
-    socket_close(wire_client);
-    socket_close(wire_peer);
-    wire_client = wire_peer = INVALID_SOCKET_VALUE;
   }
+
+  if (had_socket_env)
+    platform_setenv("ASCII_CHAT_GPG_AGENT_SOCKET", saved_socket_env.c_str());
+  else
+    platform_unsetenv("ASCII_CHAT_GPG_AGENT_SOCKET");
+  socket_cleanup();
+  log_destroy();
 }
 TEST_CASE_METHOD(
     LiveGnuPG,

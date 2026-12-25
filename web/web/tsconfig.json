@@ -2,30 +2,33 @@
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
     "paths": {
-      "@/*": ["./src/*"],
-      "@wasm/*": ["./public/wasm/*"],
-      "@ascii-chat/shared": ["../packages/shared/src/index.ts"],
+      "@/*": [
+        "./src/*"
+      ],
+      "@wasm/*": [
+        "./public/wasm/*"
+      ],
+      "@ascii-chat/shared": [
+        "../packages/shared/src/index.ts"
+      ],
       "@ascii-chat/shared/components": [
         "../packages/shared/src/components/index.ts"
       ],
       "@ascii-chat/shared/components/*": [
         "../packages/shared/src/components/*"
       ],
-      "@ascii-chat/shared/hooks": ["../packages/shared/src/hooks/index.ts"],
-      "@ascii-chat/shared/wasm": ["../packages/shared/src/wasm/index.ts"],
-      "@ascii-chat/shared/utils": ["../packages/shared/src/utils/index.ts"],
-      "@ascii-chat/shared/styles/*": ["../packages/shared/src/styles/*"],
-      "ascii-chat": ["../../src/web/renderer/src/index.ts"],
-      "ascii-chat/*": ["../../src/web/renderer/src/*"],
-      "@ascii-chat/shared/wasm/options": [
-        "../packages/shared/src/wasm/options.ts"
+      "@ascii-chat/shared/utils": [
+        "../packages/shared/src/utils/index.ts"
       ],
-      "@ascii-chat/shared/wasm/generated/*": [
-        "../packages/shared/src/wasm/generated/*"
+      "@ascii-chat/shared/styles/*": [
+        "../packages/shared/src/styles/*"
       ]
     },
     "skipLibCheck": true,
     "moduleResolution": "bundler"
   },
-  "include": ["src", "tests"]
+  "include": [
+    "src",
+    "tests"
+  ]
 }

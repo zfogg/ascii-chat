@@ -95,6 +95,7 @@
 #pragma once
 
 #include "../options/options.h" // Provides options_t struct definition
+#include <ascii-chat/api.h>
 #include <libplatform/atomic.h>
 #include <libplatform/mutex.h>
 #include <stdbool.h>
@@ -109,7 +110,7 @@ extern "C" {
  * Call once on the CLI startup thread before initializing logging or starting
  * workers. Full options parsing supplies the active settings during execution.
  */
-void options_init_terminal_defaults(int argc, char **argv);
+ASCIICHAT_API void options_init_terminal_defaults(int argc, char **argv);
 
 /**
  * @brief Initialize RCU options system
@@ -119,7 +120,7 @@ void options_init_terminal_defaults(int argc, char **argv);
  *
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t options_state_init(void);
+ASCIICHAT_API asciichat_error_t options_state_init(void);
 
 /**
  * @brief Set options from a parsed options struct
@@ -133,7 +134,7 @@ asciichat_error_t options_state_init(void);
  * @param opts Pointer to options struct to publish (will be copied)
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t options_state_set(const options_t *opts);
+ASCIICHAT_API asciichat_error_t options_state_set(const options_t *opts);
 
 /**
  * @brief Shutdown RCU options system
@@ -141,7 +142,7 @@ asciichat_error_t options_state_set(const options_t *opts);
  * Frees the current options struct and cleans up resources.
  * Should be called at program shutdown after all threads have exited.
  */
-void options_state_destroy(void);
+ASCIICHAT_API void options_state_destroy(void);
 
 /**
  * @brief Get pointer to current options struct (lock-free, thread-safe)
@@ -202,19 +203,10 @@ void options_state_destroy(void);
  *
  * @ingroup options
  */
-const options_t *options_get(void);
+ASCIICHAT_API const options_t *options_get(void);
 
 /** Number of retired borrowed snapshots retained until shutdown. */
-size_t options_retired_snapshot_count(void);
-
-/**
- * @brief Clean up schema resources
- *
- * Frees the dynamically allocated options schema array and all associated
- * strings. Should be called at program shutdown after options_state_destroy().
- * Safe to call multiple times or if schema was never built.
- */
-void options_cleanup_schema(void);
+ASCIICHAT_API size_t options_retired_snapshot_count(void);
 
 #ifdef __cplusplus
 }

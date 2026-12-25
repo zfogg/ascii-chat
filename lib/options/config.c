@@ -60,7 +60,8 @@ options_config_build_flags_schema(option_mode_bitmask_t mode_mask) {
   flags_schema_builder_t *builder = flags_schema_builder_create();
   if (!builder)
     return NULL;
-  if (registry_add_all_to_flags_builder(builder, mode_mask) != ASCIICHAT_OK) {
+  if (registry_add_all_to_flags_config_builder(builder, mode_mask) !=
+      ASCIICHAT_OK) {
     flags_schema_builder_destroy(builder);
     return NULL;
   }
@@ -176,8 +177,16 @@ static asciichat_error_t config_confirm_write(const char *path,
   const char *filename = strrchr(path, PATH_DELIM);
   filename = filename ? filename + 1 : path;
   const char *extension = strrchr(filename, '.');
-  if (!extension || !extension[1])
+  if (!extension || !extension[1]) {
+    // Extensionless files are loaded as TOML. Stdout bypasses this check.
+    if (format == FLAGS_CONFIG_JSON || format == FLAGS_CONFIG_YAML)
+      return SET_ERRNO(ERROR_CONFIG, "Use %s for this configuration file: %s",
+                       format == FLAGS_CONFIG_JSON
+                           ? "a .json extension"
+                           : "a .yaml or .yml extension",
+                       path);
     return ASCIICHAT_OK;
+  }
 
   char question[OPTIONS_CONFIG_QUESTION_BUFFER_SIZE];
   if (format != FLAGS_CONFIG_AUTO &&
@@ -238,7 +247,7 @@ config_create_default_with_format(const char *config_path,
   if (config_path && config_path[0] != '\0' && strcmp(config_path, "-") != 0) {
     expanded_path = expand_path(config_path);
     if (!expanded_path)
-      expanded_path = platform_strdup(config_path);
+      SAFE_STRDUP(expanded_path, config_path);
     if (!expanded_path)
       return SET_ERRNO(ERROR_MEMORY, "Failed to resolve config file path");
 
@@ -276,20 +285,19 @@ config_create_default_with_format(const char *config_path,
                        output_path, platform_strerror(errno));
     }
 
-    char *directory = platform_strdup(output_path);
-    if (!directory)
-      return SET_ERRNO(ERROR_MEMORY,
-                       "Failed to allocate memory for config directory");
-    char *separator = strrchr(directory, PATH_DELIM);
-    if (separator) {
-      *separator = '\0';
+    const char *separator = strrchr(output_path, PATH_DELIM);
+    if (separator && separator != output_path) {
+      char directory[PLATFORM_MAX_PATH_LENGTH];
+      const size_t length = (size_t)(separator - output_path);
+      if (length >= sizeof(directory))
+        return SET_ERRNO(ERROR_CONFIG,
+                         "Configuration directory path is too long");
+      memcpy(directory, output_path, length);
+      directory[length] = '\0';
       asciichat_error_t mkdir_result =
           platform_mkdir_recursive(directory, DIR_PERM_PRIVATE);
-      SAFE_FREE(directory);
       if (mkdir_result != ASCIICHAT_OK)
         return mkdir_result;
-    } else {
-      SAFE_FREE(directory);
     }
   }
 

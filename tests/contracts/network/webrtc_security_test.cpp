@@ -324,51 +324,68 @@ static void fixture(uint8_t mode, const char *password, bool identity,
            mode, identity, rejection);
 }
 
+static bool webrtc_fixture_ready = false;
+
 static void setup(void) {
   log_init(NULL, LOG_WARN, false, false);
   errno_suppress(true);
-  REQUIRE((socket_init()) == (ASCIICHAT_OK));
-  REQUIRE((webrtc_init()) == (ASCIICHAT_OK));
+  if (!webrtc_fixture_ready) {
+    REQUIRE((socket_init()) == (ASCIICHAT_OK));
+    REQUIRE((webrtc_init()) == (ASCIICHAT_OK));
+    webrtc_fixture_ready = true;
+  }
 }
 
 static void teardown(void) {
-  webrtc_destroy();
   buffer_stats_t stats;
   buffer_domain_stats(buffer_default_domain(), &stats);
   REQUIRE((stats.outstanding) == (0));
   buffer_system_cleanup();
   REQUIRE((buffer_process_reserved()) == (0));
-  socket_cleanup();
   log_destroy();
 }
-TEST_CASE("webrtc_security/plaintext", "[webrtc_security] [contract]") {
+
+struct WebrtcSecurityFixture {
+  WebrtcSecurityFixture() { setup(); }
+  ~WebrtcSecurityFixture() { teardown(); }
+};
+
+TEST_CASE_METHOD(WebrtcSecurityFixture, "webrtc_security/plaintext",
+                 "[webrtc_security] [contract]") {
   fixture(ACIP_CRYPTO_NONE, NULL, false, 0);
 }
 
-TEST_CASE("webrtc_security/encrypted", "[webrtc_security] [contract]") {
+TEST_CASE_METHOD(WebrtcSecurityFixture, "webrtc_security/encrypted",
+                 "[webrtc_security] [contract]") {
   fixture(ACIP_CRYPTO_ENCRYPT, NULL, false, 0);
 }
 
-TEST_CASE("webrtc_security/password_full", "[webrtc_security] [contract]") {
+TEST_CASE_METHOD(WebrtcSecurityFixture, "webrtc_security/password_full",
+                 "[webrtc_security] [contract]") {
   fixture(ACIP_CRYPTO_FULL, "peer-test-password", false, 0);
 }
 
-TEST_CASE("webrtc_security/password_auth", "[webrtc_security] [contract]") {
+TEST_CASE_METHOD(WebrtcSecurityFixture, "webrtc_security/password_auth",
+                 "[webrtc_security] [contract]") {
   fixture(ACIP_CRYPTO_AUTH, "peer-test-password", false, 0);
 }
 
-TEST_CASE("webrtc_security/identity_auth", "[webrtc_security] [contract]") {
+TEST_CASE_METHOD(WebrtcSecurityFixture, "webrtc_security/identity_auth",
+                 "[webrtc_security] [contract]") {
   fixture(ACIP_CRYPTO_AUTH, NULL, true, 0);
 }
 
-TEST_CASE("webrtc_security/reject_password", "[webrtc_security] [contract]") {
+TEST_CASE_METHOD(WebrtcSecurityFixture, "webrtc_security/reject_password",
+                 "[webrtc_security] [contract]") {
   fixture(ACIP_CRYPTO_FULL, "peer-test-password", false, 1);
 }
 
-TEST_CASE("webrtc_security/reject_identity", "[webrtc_security] [contract]") {
+TEST_CASE_METHOD(WebrtcSecurityFixture, "webrtc_security/reject_identity",
+                 "[webrtc_security] [contract]") {
   fixture(ACIP_CRYPTO_FULL, NULL, true, 2);
 }
 
-TEST_CASE("webrtc_security/reject_signature", "[webrtc_security] [contract]") {
+TEST_CASE_METHOD(WebrtcSecurityFixture, "webrtc_security/reject_signature",
+                 "[webrtc_security] [contract]") {
   fixture(ACIP_CRYPTO_AUTH, NULL, true, 3);
 }

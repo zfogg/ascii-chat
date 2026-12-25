@@ -637,6 +637,8 @@ for (const mode of ["client", "discovery"] as const) {
           String(acds),
           "--websocket-port",
           String(acds + 1),
+          "--database-password",
+          "FixtureOnly!7ChaCha",
           "--database",
           info.outputPath("acds.sqlite"),
           "--status-screen=false",

@@ -181,6 +181,86 @@ function(copy_windows_dlls TARGET_NAME)
 
     include(${CMAKE_SOURCE_DIR}/cmake/utils/CopyDLL.cmake)
 
+    # Cached source-built DLLs live in their child build directories instead of
+    # the application's bin directory. Stage imported shared targets after
+    # their build dependencies have produced them.
+    foreach(
+      _cached_runtime_target
+      IN
+      ITEMS
+      ctoon
+      yyjson
+      libplatform
+      vterm
+      rnp
+      libflags
+      sqlite3
+      rnp-json-c
+      rnp-sexpp
+      freetype
+      zlib
+      expat
+      opus
+      libzstd_shared
+      libminiupnpc-shared
+      pcre2-8-shared
+      portaudio
+      websockets_shared
+      datachannel
+      mimalloc)
+      if(TARGET ${_cached_runtime_target})
+        get_target_property(_cached_runtime_imported ${_cached_runtime_target}
+                            IMPORTED)
+        get_target_property(_cached_runtime_type ${_cached_runtime_target} TYPE)
+        if(_cached_runtime_imported
+           AND _cached_runtime_type STREQUAL "SHARED_LIBRARY")
+          add_custom_command(
+            TARGET ${TARGET_NAME}
+            POST_BUILD
+            COMMAND
+              "${CMAKE_COMMAND}" -E copy_if_different
+              "$<TARGET_FILE:${_cached_runtime_target}>"
+              "$<TARGET_FILE_DIR:${TARGET_NAME}>"
+            COMMENT "Staging cached ${_cached_runtime_target} runtime"
+            VERBATIM)
+        endif()
+      endif()
+    endforeach()
+
+    foreach(_abseil_target IN LISTS ASCIICHAT_ABSEIL_TARGETS)
+      if(TARGET ${_abseil_target})
+        get_target_property(_abseil_type ${_abseil_target} TYPE)
+        if(_abseil_type STREQUAL "SHARED_LIBRARY")
+          add_custom_command(
+            TARGET ${TARGET_NAME}
+            POST_BUILD
+            COMMAND
+              "${CMAKE_COMMAND}" -E copy_if_different
+              "$<TARGET_FILE:${_abseil_target}>"
+              "$<TARGET_FILE_DIR:${TARGET_NAME}>"
+            COMMENT "Staging cached Abseil runtime"
+            VERBATIM)
+        endif()
+      endif()
+    endforeach()
+
+    foreach(_catch2_target IN LISTS ASCIICHAT_CATCH2_TARGETS)
+      if(TARGET ${_catch2_target})
+        get_target_property(_catch2_type ${_catch2_target} TYPE)
+        if(_catch2_type STREQUAL "SHARED_LIBRARY")
+          add_custom_command(
+            TARGET ${TARGET_NAME}
+            POST_BUILD
+            COMMAND
+              "${CMAKE_COMMAND}" -E copy_if_different
+              "$<TARGET_FILE:${_catch2_target}>"
+              "$<TARGET_FILE_DIR:${TARGET_NAME}>"
+            COMMENT "Staging cached Catch2 runtime"
+            VERBATIM)
+        endif()
+      endif()
+    endforeach()
+
     # Telemetry libraries are built outside the application's bin directory.
     foreach(_telemetry_target IN ITEMS gotel gotel_cxx otlp_c sequel)
       if(TARGET ${_telemetry_target})
@@ -224,8 +304,12 @@ function(copy_windows_dlls TARGET_NAME)
         if(TARGET ${_source_runtime_target})
           get_target_property(_source_runtime_type ${_source_runtime_target}
                               TYPE)
-          if(_source_runtime_type STREQUAL "SHARED_LIBRARY"
-             OR _source_runtime_type STREQUAL "EXECUTABLE")
+          get_target_property(_source_runtime_imported ${_source_runtime_target}
+                              IMPORTED)
+          if(
+            NOT _source_runtime_imported AND
+            (_source_runtime_type STREQUAL "SHARED_LIBRARY"
+              OR _source_runtime_type STREQUAL "EXECUTABLE"))
             add_custom_command(
               TARGET ${TARGET_NAME}
               POST_BUILD
@@ -283,12 +367,10 @@ function(copy_windows_dlls TARGET_NAME)
     endif()
 
     # QUIC dependencies are built outside vcpkg and must be staged too.
-    if(TARGET asciichat-ngtcp2
-       AND TARGET asciichat-ngtcp2-crypto AND TARGET asciichat-nghttp3)
-      get_target_property(_quic_runtime_type asciichat-ngtcp2 TYPE)
+    if(TARGET ngtcp2 AND TARGET ngtcp2-crypto AND TARGET nghttp3)
+      get_target_property(_quic_runtime_type ngtcp2 TYPE)
       if(_quic_runtime_type STREQUAL "SHARED_LIBRARY")
-        foreach(_quic_runtime asciichat-ngtcp2 asciichat-ngtcp2-crypto
-                asciichat-nghttp3)
+        foreach(_quic_runtime ngtcp2 ngtcp2-crypto nghttp3)
           add_custom_command(
             TARGET ${TARGET_NAME}
             POST_BUILD
@@ -307,10 +389,9 @@ function(copy_windows_dlls TARGET_NAME)
     # Stage FFmpeg separately only when it came from outside vcpkg. When
     # vcpkg supplied it, the active configuration's DLLs were included in
     # the complete runtime batch above.
-    if(DEFINED ASCIICHAT_DEPS_CACHE_DIR)
+    if(DEFINED DEPENDENCY_CACHE_DIR)
       # Copy the runtime matching the libraries selected at configure time.
-      get_target_property(_ffmpeg_link_dirs asciichat-ffmpeg
-                          INTERFACE_LINK_DIRECTORIES)
+      get_target_property(_ffmpeg_link_dirs ffmpeg INTERFACE_LINK_DIRECTORIES)
       if(NOT _ffmpeg_link_dirs
          OR _ffmpeg_link_dirs STREQUAL "_ffmpeg_link_dirs-NOTFOUND")
         set(_ffmpeg_link_dirs "")

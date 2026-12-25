@@ -255,9 +255,18 @@ asciichat_error_t
 options_registry_add_all_to_builder(options_builder_t *builder);
 
 /** Populate a libflags schema builder from the application option registry. */
+/** Populate a schema for rendering help with presentation-specific defaults. */
+asciichat_error_t
+registry_add_all_to_flags_help_builder(flags_schema_builder_t *builder,
+                                       option_mode_bitmask_t mode_mask);
+
 asciichat_error_t
 registry_add_all_to_flags_builder(flags_schema_builder_t *builder,
                                   option_mode_bitmask_t mode_mask);
+
+asciichat_error_t
+registry_add_all_to_flags_config_builder(flags_schema_builder_t *builder,
+                                         option_mode_bitmask_t mode_mask);
 
 /**
  * @brief Get option descriptor by name
@@ -374,9 +383,9 @@ const option_metadata_t *options_registry_get_metadata(const char *long_name);
  * }
  * ```
  */
-const char **options_registry_get_enum_values(const char *option_name,
-                                              const char ***descriptions,
-                                              size_t *count);
+ASCIICHAT_API const char **
+options_registry_get_enum_values(const char *option_name,
+                                 const char ***descriptions, size_t *count);
 
 /**
  * @brief Get numeric range for an option

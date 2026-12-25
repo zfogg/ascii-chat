@@ -45,14 +45,14 @@ function(configure_libuv)
           PATHS "${VCPKG_LIB_PATH}"
           REQUIRED)
       endif()
-      add_library(asciichat-libuv UNKNOWN IMPORTED GLOBAL)
+      add_library(libuv UNKNOWN IMPORTED GLOBAL)
       set_target_properties(
-        asciichat-libuv
+        libuv
         PROPERTIES
           IMPORTED_LOCATION "${ASCIICHAT_LIBUV_LIBRARY}"
           INTERFACE_INCLUDE_DIRECTORIES "${ASCIICHAT_LIBUV_INCLUDE_DIR}"
           INTERFACE_LINK_LIBRARIES userenv)
-      set(ASCIICHAT_LIBUV_TARGET asciichat-libuv)
+      set(ASCIICHAT_LIBUV_TARGET libuv)
     endif()
   elseif(USE_MUSL)
     include(FetchContent)
@@ -62,76 +62,56 @@ function(configure_libuv)
     # BUILD_SHARED_LIBS.  Force the musl provider to expose uv_a even when
     # a prior native configure left LIBUV_BUILD_SHARED cached as ON.
     set(LIBUV_BUILD_SHARED OFF CACHE BOOL "" FORCE)
-    asciichat_fetchcontent_declare(
-      asciichat_libuv
+    set(_libuv_patch
+        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/patch-libuv-musl.cmake")
+    dependency_cache_declare(
+      libuv
       BINARY_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/build/libuv"
+      "${DEPENDENCY_CACHE_BUILD_DIR}/libuv"
       EXCLUDE_FROM_ALL
       GIT_REPOSITORY
       https://github.com/libuv/libuv.git
       GIT_TAG
       v1.51.0
       GIT_SHALLOW
-      TRUE)
-    # We need the populated source directory to patch libuv's provider
-    # selector before its subdirectory is configured.  CMake 4.4 makes
-    # the legacy populate call fatal unless this policy is scoped here.
-    cmake_policy(SET CMP0169 OLD)
-    fetchcontent_populate(asciichat_libuv)
-    # libuv's exported-target selector incorrectly keys off the parent
-    # BUILD_SHARED_LIBS value, although its build options use
-    # LIBUV_BUILD_SHARED.  Keep that provider-local choice consistent so
-    # musl never attempts to alias a shared target it did not create.
-    set(_asciichat_libuv_cmake "${asciichat_libuv_SOURCE_DIR}/CMakeLists.txt")
-    file(READ "${_asciichat_libuv_cmake}" _asciichat_libuv_cmake_text)
-    string(
-      REPLACE "if(BUILD_SHARED_LIBS)\n  set(LIB_SELECTED uv)"
-      "if(LIBUV_BUILD_SHARED)\n  set(LIB_SELECTED uv)"
-      _asciichat_libuv_cmake_text "${_asciichat_libuv_cmake_text}")
-    file(WRITE "${_asciichat_libuv_cmake}" "${_asciichat_libuv_cmake_text}")
-    add_subdirectory(
-      "${asciichat_libuv_SOURCE_DIR}" "${asciichat_libuv_BINARY_DIR}"
-      EXCLUDE_FROM_ALL)
-    # musl does not provide the glibc three-argument pthread name APIs.
-    # Keep libuv's optional thread-name helpers buildable and let callers
-    # receive UV_ENOSYS for the unsupported operation.
-    set(_asciichat_libuv_thread_source
-        "${asciichat_libuv_SOURCE_DIR}/src/unix/thread.c")
-    file(READ "${_asciichat_libuv_thread_source}" _asciichat_libuv_thread_text)
-    string(
-      REPLACE
-      "#else\nint uv__thread_setname(const char* name) {\n  char namebuf[UV_PTHREAD_MAX_NAMELEN_NP];"
-      "#elif defined(__linux__) && !defined(__GLIBC__)\nint uv__thread_setname(const char* name) {\n  return UV_ENOSYS;\n}\n#else\nint uv__thread_setname(const char* name) {\n  char namebuf[UV_PTHREAD_MAX_NAMELEN_NP];"
-      _asciichat_libuv_thread_text "${_asciichat_libuv_thread_text}")
-    string(
-      REPLACE
-      "#if (defined(__ANDROID_API__) && __ANDROID_API__ < 26) || \\\n    defined(_AIX) || \\\n    defined(__MVS__) || \\\n    defined(__PASE__)"
-      "#if defined(__linux__) && !defined(__GLIBC__) || \\\n    (defined(__ANDROID_API__) && __ANDROID_API__ < 26) || \\\n    defined(_AIX) || \\\n    defined(__MVS__) || \\\n    defined(__PASE__)"
-      _asciichat_libuv_thread_text "${_asciichat_libuv_thread_text}")
-    string(
-      REPLACE
-      "#else\nint uv__thread_getname(uv_thread_t* tid, char* name, size_t size) {\n  int r;"
-      "#else\nint uv__thread_getname(uv_thread_t* tid, char* name, size_t size) {\n  int r;"
-      _asciichat_libuv_thread_text "${_asciichat_libuv_thread_text}")
-    file(WRITE "${_asciichat_libuv_thread_source}"
-         "${_asciichat_libuv_thread_text}")
-    # A musl target triple alone still finds the host's glibc headers.
-    # Keep Clang's builtin headers, but select musl and the isolated Linux
-    # headers explicitly so libuv does not reference glibc-only symbols.
-    # GCC uses -nostdinc from the shared musl toolchain flags; it does not
-    # accept Clang's -nostdlibinc spelling.
+      TRUE
+      PATCH_COMMAND
+      "${CMAKE_COMMAND}"
+      "-DLIBUV_SOURCE_DIR=<SOURCE_DIR>"
+      -P
+      "${_libuv_patch}")
+    dependency_cache_populate(libuv)
+    if(FETCHCONTENT_SOURCE_DIR_LIBUV)
+      set(LIBUV_SOURCE_DIR "${libuv_SOURCE_DIR}")
+      include("${_libuv_patch}")
+    endif()
+    include(
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+    set(LIBUV_MUSL_INCLUDE_DIR "${MUSL_INCLUDE_DIR}")
+    set(LIBUV_KERNEL_HEADERS_DIR "${KERNEL_HEADERS_DIR}")
+    set(LIBUV_CLANG_ISOLATE OFF)
     if(CMAKE_C_COMPILER_ID MATCHES "Clang"
        OR CMAKE_C_COMPILER MATCHES "(^|[/\\\\])clang(\\.exe)?$")
-      target_compile_options(uv_a PRIVATE -nostdlibinc)
+      set(LIBUV_CLANG_ISOLATE ON)
     endif()
-    # Consumers compile sources that include <uv.h>; propagate the musl
-    # and kernel header roots through the static target.
-    target_include_directories(
+    asciichat_cached_child_library(
+      libuv
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/libuv"
+      "${libuv_SOURCE_DIR}"
+      LIBUV_SOURCE_DIR
       uv_a
-      SYSTEM
-      PUBLIC
-        "$<BUILD_INTERFACE:${MUSL_INCLUDE_DIR}>"
-        "$<BUILD_INTERFACE:${KERNEL_HEADERS_DIR}>")
+      uv_a
+      uv
+      _libuv_child_binary)
+    target_include_directories(uv_a INTERFACE "${libuv_SOURCE_DIR}/include")
+    foreach(_libuv_include IN ITEMS "${MUSL_INCLUDE_DIR}"
+            "${KERNEL_HEADERS_DIR}")
+      if(_libuv_include)
+        target_include_directories(uv_a SYSTEM INTERFACE "${_libuv_include}")
+      endif()
+    endforeach()
+    find_package(Threads REQUIRED)
+    target_link_libraries(uv_a INTERFACE Threads::Threads ${CMAKE_DL_LIBS} rt m)
     set(ASCIICHAT_LIBUV_TARGET uv_a)
   else()
     # Prefer the distro libuv on Linux.  Homebrew can be earlier in
@@ -160,14 +140,14 @@ function(configure_libuv)
             /usr/lib /usr/local/lib NO_DEFAULT_PATH)
       endif()
       if(_asciichat_libuv_include AND _asciichat_libuv_library)
-        add_library(asciichat-libuv UNKNOWN IMPORTED GLOBAL)
+        add_library(libuv UNKNOWN IMPORTED GLOBAL)
         set_target_properties(
-          asciichat-libuv
+          libuv
           PROPERTIES
             IMPORTED_LOCATION "${_asciichat_libuv_library}"
             INTERFACE_INCLUDE_DIRECTORIES "${_asciichat_libuv_include}"
             INTERFACE_LINK_LIBRARIES "dl;pthread")
-        set(ASCIICHAT_LIBUV_TARGET asciichat-libuv)
+        set(ASCIICHAT_LIBUV_TARGET libuv)
       endif()
     endif()
     if(NOT ASCIICHAT_LIBUV_TARGET)
@@ -185,9 +165,9 @@ function(configure_libuv)
           REQUIRED)
         set(_libuv_system_libraries ${ASCIICHAT_LIBUV_STATIC_LIBRARIES})
         list(REMOVE_ITEM _libuv_system_libraries uv)
-        add_library(asciichat-libuv-static STATIC IMPORTED)
+        add_library(libuv-static STATIC IMPORTED)
         set_target_properties(
-          asciichat-libuv-static
+          libuv-static
           PROPERTIES
             IMPORTED_LOCATION
             "${ASCIICHAT_LIBUV_STATIC_ARCHIVE}"
@@ -197,7 +177,7 @@ function(configure_libuv)
             "${ASCIICHAT_LIBUV_STATIC_CFLAGS_OTHER}"
             INTERFACE_LINK_LIBRARIES
             "${_libuv_system_libraries}")
-        set(ASCIICHAT_LIBUV_TARGET asciichat-libuv-static)
+        set(ASCIICHAT_LIBUV_TARGET libuv-static)
       endif()
     endif()
   endif()
@@ -208,12 +188,12 @@ function(configure_libuv)
 
   # Export one stable target.  Provider-specific targets and discovery
   # variables stay private to this module.
-  if(NOT TARGET asciichat-libuv)
-    add_library(asciichat-libuv INTERFACE)
-    target_link_libraries(asciichat-libuv INTERFACE "${ASCIICHAT_LIBUV_TARGET}")
+  if(NOT TARGET libuv)
+    add_library(libuv INTERFACE)
+    target_link_libraries(libuv INTERFACE "${ASCIICHAT_LIBUV_TARGET}")
   endif()
   if(NOT TARGET asciichat::libuv)
-    add_library(asciichat::libuv ALIAS asciichat-libuv)
+    add_library(asciichat::libuv ALIAS libuv)
   endif()
 endfunction()
 

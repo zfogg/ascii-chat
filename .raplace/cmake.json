@@ -1,0 +1,72 @@
+{
+  "outputs": [
+    "ascii-chat/options/value.h",
+    "ascii-chat/options/service.h",
+    "ascii-chat/options/enum.inc",
+    "ascii-chat/options/mode.h",
+    "ascii-chat/options/mode-names.inc",
+    "ascii-chat/options/mode-usage.inc",
+    "ascii-chat/options/mode-descriptors.inc",
+    "ascii-chat/options/help.inc",
+    "ascii-chat/options/text.inc",
+    "service.cmake",
+    "docs/topics/acds.dox",
+    "ascii-chat/brand.h",
+    "brand.cmake",
+    "ascii-chat/options/default.h",
+    "ascii-chat/options/state.inc",
+    "ascii-chat/options/flag-help.inc",
+    "ascii-chat/media/codec-values.h"
+  ],
+  "configureDepends": [
+    ".raplace/service.toml",
+    "template/service.cmake.j2",
+    ".raplace/brand.toml",
+    "template/brand.cmake.j2"
+  ],
+  "snapshots": {
+    "web": [
+      "web/packages/ascii-chat/src/catalog.ts",
+      "web/packages/ascii-chat/src/service.ts",
+      "web/discovery/src/config/key.ts",
+      "web/discovery/index.html",
+      "web/packages/shared/src/brand.ts",
+      "web/www/index.html",
+      "web/www/public/install.sh",
+      "web/www/public/install.ps1",
+      "web/packages/ascii-chat/src/codecs.ts"
+    ],
+    "sdk": [
+      "rust/src/catalog.rs",
+      "tests/python/ascii_chat_tests/service.py",
+      "tests/python/ascii_chat_tests/brand.py"
+    ],
+    "packaging": [
+      "deploy/package-managers/brand.sh",
+      "deploy/package-managers/homebrew/ascii-chat.rb.tmpl",
+      "deploy/package-managers/winget/ascii-chat.locale.en-US.yaml.tmpl",
+      "deploy/package-managers/homebrew/libasciichat.rb.tmpl",
+      "deploy/package-managers/scoop/ascii-chat.json.tmpl",
+      "deploy/package-managers/scoop/libasciichat.json.tmpl",
+      "deploy/package-managers/chocolatey/ascii-chat.nuspec.tmpl",
+      "deploy/package-managers/chocolatey/libasciichat.nuspec.tmpl",
+      "deploy/package-managers/npackd/repository.xml.tmpl"
+    ],
+    "deployment": [
+      "deploy/mcp/ascii-chat/config.toml",
+      "deploy/mcp/caddy/Caddyfile",
+      "deploy/mcp/egress/egress-guard",
+      "deploy/acds/coturn/turnserver.conf",
+      "deploy/acds/coturn/docker-compose.yml",
+      "deploy/acds/coturn/deploy.sh",
+      "deploy/acds/coturn/test-stun-turn.html"
+    ],
+    "docker": [
+      "docker/Dockerfile",
+      "docker/release.dockerfile"
+    ],
+    "scripts": [
+      "scripts/service.sh"
+    ]
+  }
+}

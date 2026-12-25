@@ -16,12 +16,17 @@
 #include <ascii-chat/discovery/session.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/tests/logging.h>
+#include <libplatform/filesystem.h>
 #include <string.h>
 #include <unistd.h>
 
 // Helper to create a temporary database path
 static void get_temp_db_path(char *buf, size_t buflen) {
-  snprintf(buf, buflen, "/tmp/acds_test_%d.db", getpid());
+  char dir[PLATFORM_MAX_PATH_LENGTH] = "/tmp";
+  platform_get_temp_dir(dir, sizeof(dir));
+  int written = snprintf(buf, buflen, "%s/acds_test_%d.db", dir, getpid());
+  REQUIRE(written >= 0);
+  REQUIRE((size_t)written + sizeof("-wal") - 1 < buflen);
 }
 
 // Helper to clean up test database

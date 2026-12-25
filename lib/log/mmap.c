@@ -297,10 +297,15 @@ void log_mmap_destroy(void) {
   /* Sync to disk */
   platform_mmap_sync(&g_mmap_log.mmap, true);
 
+  /* Disable mmap logging before unmapping so any log_debug() calls below
+   * (or concurrent threads) do not write into the unmapped region. */
+  uint64_t final_pos = atomic_load_u64(&g_mmap_log.write_pos);
+  g_mmap_log.initialized = false;
+  g_mmap_log.text_region = NULL;
+
   /* Truncate file to actual content size to save space
    * This converts the large mmap file (4MB with newlines) to just the actual
    * log content */
-  uint64_t final_pos = atomic_load_u64(&g_mmap_log.write_pos);
   if (final_pos < g_mmap_log.text_capacity &&
       strlen(g_mmap_log.file_path) > 0) {
 #ifdef _WIN32

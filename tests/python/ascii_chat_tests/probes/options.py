@@ -19,7 +19,7 @@ def main():
         return fn
 
     values = function(
-        "registry_get_enum_values",
+        "options_registry_get_enum_values",
         c.POINTER(c.c_char_p),
         c.c_char_p,
         c.c_void_p,

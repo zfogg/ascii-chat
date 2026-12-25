@@ -1,17 +1,11 @@
-import { createTestPatternVideoSource, type TestPatternVideoSource, useTestPattern } from "@ascii-chat/shared";
-import { useLayoutEffect } from "react";
-import { useCallback, useEffect, useRef, useState } from "react";
 import {
   cameraAcquisitionFps,
   cameraNeedsFrameLimit,
   reportCameraFrame,
   reportCameraTrack,
   reportCameraVideoFrame,
-} from "../../../packages/shared/src/capture/cameraRate";
-import { drawFaceFollow } from "../../../packages/shared/src/capture/faceFollow";
-import { VideoFrameClock } from "../../../packages/shared/src/hooks/videoFrameClock";
-import type { BinarySettingsConfig } from "../components";
-import { publishBrowserError } from "../errors/errorBus";
+} from "ascii-chat/capture/cameraRate";
+import { drawFaceFollow } from "ascii-chat/capture/faceFollow";
 import {
   buildCapabilitiesPacket,
   buildImageFrameH265Payload,
@@ -21,11 +15,18 @@ import {
   VIDEO_CODEC_CAP_H265,
   VIDEO_CODEC_CAP_RGBA,
   VideoUploadEncoder,
-} from "../network";
-import type { AsciiFrame } from "../network/AsciiFrameParser";
-import type { ClientSession } from "../network/Transport";
-import type { CompressedVideoEncoding } from "../network/VideoUploadEncoder";
-import { videoUploadDimensions } from "../network/VideoUploadTarget";
+} from "ascii-chat/network";
+import type { AsciiFrame } from "ascii-chat/network/AsciiFrameParser";
+import type { ClientSession } from "ascii-chat/network/Transport";
+import { AsciiChatContext } from "ascii-chat/react";
+import type { CompressedVideoEncoding } from "ascii-chat/video";
+import { createTestPatternVideoSource, type TestPatternVideoSource, useTestPattern } from "ascii-chat/video";
+import { VideoFrameClock } from "ascii-chat/video";
+import { videoUploadDimensions } from "ascii-chat/video";
+import { useLayoutEffect } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import type { AsciiChatSettingsState } from "../components";
+import { publishBrowserError } from "../errors/errorBus";
 import { resolveCameraDeviceId } from "../utils/mediaDevicePreferences";
 import { MEDIA_DEVICE_PREFERENCES_CHANGED, type MediaDevicePreferencesChange } from "../utils/mediaDevicePreferences";
 import { orientUpload } from "../utils/orientUpload";
@@ -48,7 +49,7 @@ interface UseWebcamStreamOptions {
   terminalDimensions: { cols: number; rows: number };
   clientRef: React.RefObject<ClientSession | null>;
   connectionState: ConnectionState;
-  settings: BinarySettingsConfig;
+  settings: AsciiChatSettingsState;
   receiveFps?: number;
   captureFrame: (
     drawVideo?: boolean,
@@ -69,6 +70,11 @@ interface UseWebcamStreamOptions {
 }
 
 export function useWebcamStream(options: UseWebcamStreamOptions) {
+  const context = useContext(AsciiChatContext);
+  const devicePreferencesRef = useRef(context?.devicePreferences);
+  useLayoutEffect(() => {
+    devicePreferencesRef.current = context?.devicePreferences;
+  }, [context?.devicePreferences]);
   const testPattern = useTestPattern();
   const {
     clientRef,
@@ -803,7 +809,11 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
 
       const preferredCameraId = providedStream || testPattern.enabled
         ? ""
-        : await resolveCameraDeviceId();
+        : await resolveCameraDeviceId(
+          devicePreferencesRef.current && !new URLSearchParams(window.location.search).has("videoDeviceIndex")
+            ? { selectedCameraId: devicePreferencesRef.current.cameraId }
+            : {},
+        );
       const videoConstraints: MediaTrackConstraints = {
         width: { ideal: w },
         height: { ideal: h },
@@ -1262,6 +1272,7 @@ export function useWebcamStream(options: UseWebcamStreamOptions) {
     startWebcam,
     stopWebcam,
     isWebcamRunning,
+    captureLoopFrameCountRef,
     sendFileFrame: (
       frame: { data: Uint8Array; width: number; height: number },
       canvas: HTMLCanvasElement,

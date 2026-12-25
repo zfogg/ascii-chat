@@ -1,6 +1,6 @@
 import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vite-plus/test";
-import processorSource from "../../../packages/shared/src/audio/visualization-worklet.js?raw";
+import processorSource from "../../../packages/ascii-chat/src/audio/visualization-worklet.js?raw";
 
 describe("continuous visualization PCM", () => {
   function processor() {

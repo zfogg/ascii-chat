@@ -25,12 +25,12 @@ const wasm = vi.hoisted(() => ({
   },
   host: undefined as BrowserHostBindingMock | undefined,
 }));
-vi.mock("../../src/wasm/client", () => ({
+vi.mock("ascii-chat/network/client", () => ({
   initClientWasm: async () => {},
   getClientModule: () => wasm,
   PacketType: {},
 }));
-vi.mock("../../src/network/BrowserVideoDecoder", () => ({
+vi.mock("ascii-chat/network/BrowserVideoDecoder", () => ({
   BrowserVideoDecoder: class {},
   browserVideoDecodeCapabilities: async () => 1,
 }));
@@ -54,7 +54,7 @@ it("pipelines two batches, bounds backlog, and resumes on acknowledgement withou
     onmessage?: (event: { data: object }) => void;
   } = { postMessage: vi.fn() };
   vi.stubGlobal("self", scope);
-  await import("../../src/network/browserHost.worker");
+  await import("ascii-chat/network/browserHost.worker");
   const send = async (data: object) => {
     scope.onmessage!({ data });
     for (let i = 0; i < 8; i++) await Promise.resolve();
@@ -98,7 +98,7 @@ it("delivers synchronous admission readiness to the logical client before C id r
     onmessage?: (event: { data: object }) => void;
   } = { postMessage: vi.fn() };
   vi.stubGlobal("self", scope);
-  await import("../../src/network/browserHost.worker");
+  await import("ascii-chat/network/browserHost.worker");
   const readiness = new Uint8Array(22);
   const send = async (data: object) => {
     scope.onmessage!({ data });

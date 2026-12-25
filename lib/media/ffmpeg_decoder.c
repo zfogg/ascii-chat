@@ -12,6 +12,7 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define MEDIA_FFMPEG_DECODER_DECODER_NAME_BUFFER_SIZE 256
 
+#include <ascii-chat-deps/utf8proc/utf8proc.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/debug/named.h>
@@ -33,6 +34,7 @@
 #include <inttypes.h>
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
+#include <libavutil/avstring.h>
 #include <libavutil/imgutils.h>
 #include <libavutil/log.h>
 #include <libavutil/opt.h>
@@ -85,13 +87,37 @@ static void ffmpeg_silent_log_callback(void *avcl, int level, const char *fmt,
  * ============================================================================
  */
 
+#define SUBTITLE_TEXT_BYTES 512
+#define SUBTITLE_PENDING_CUES 32
+#define SUBTITLE_FILE_BYTES (2 * 1024 * 1024)
+
+typedef struct {
+  double start, end;
+  char text[SUBTITLE_TEXT_BYTES];
+} media_subtitle_cue_t;
+
+typedef struct {
+  AVCodecContext *codec;
+  AVFormatContext *external;
+  AVIOContext *external_io;
+  AVPacket *external_packet;
+  uint8_t *file;
+  size_t file_size, offset;
+  bool external_eof;
+  int stream_index;
+  media_subtitle_cue_t cues[SUBTITLE_PENDING_CUES];
+  size_t count;
+  char prefetched[SUBTITLE_TEXT_BYTES];
+  char presented[SUBTITLE_TEXT_BYTES];
+} media_subtitles_t;
+
 /**
  * @brief FFmpeg decoder state for video and audio decoding
  *
- * Handles video/audio decoding from files, stdin, and URLs using FFmpeg.
- * Supports double-buffered prefetching for smooth playback.
+ * Supports double-buffered video prefetch for files, stdin, and URLs.
  */
 struct ffmpeg_decoder_t {
+  media_subtitles_t *subtitles;
   // Format context
   AVFormatContext *format_ctx; ///< FFmpeg format/container context
 
@@ -122,6 +148,7 @@ struct ffmpeg_decoder_t {
   image_t *prefetch_image_a;         ///< First prefetch buffer
   image_t *prefetch_image_b;         ///< Second prefetch buffer
   image_t *current_prefetch_image;   ///< Currently available prefetched frame
+  double prefetched_video_pts, presented_video_pts;
   _Atomic bool
       prefetch_frame_ready; ///< Whether current_prefetch_image has valid data
   asciichat_error_context_t prefetch_failure;
@@ -392,6 +419,368 @@ static int traced_format_probe(AVFormatContext *format,
   ffmpeg_otel_result(result, false);
   return result;
 }
+static bool subtitle_language_matches(const char *tag, const char *language) {
+  static const char *const aliases[][3] = {
+      {"ar", "ara"},        {"bg", "bul"},        {"ca", "cat"},
+      {"cs", "ces", "cze"}, {"da", "dan"},        {"de", "deu", "ger"},
+      {"el", "ell", "gre"}, {"en", "eng"},        {"es", "spa"},
+      {"fa", "fas", "per"}, {"fi", "fin"},        {"fr", "fra", "fre"},
+      {"he", "heb"},        {"hi", "hin"},        {"hr", "hrv"},
+      {"hu", "hun"},        {"id", "ind"},        {"it", "ita"},
+      {"ja", "jpn"},        {"ko", "kor"},        {"ms", "msa", "may"},
+      {"nl", "nld", "dut"}, {"no", "nor"},        {"pl", "pol"},
+      {"pt", "por"},        {"ro", "ron", "rum"}, {"ru", "rus"},
+      {"sk", "slk", "slo"}, {"sr", "srp"},        {"sv", "swe"},
+      {"th", "tha"},        {"tr", "tur"},        {"uk", "ukr"},
+      {"vi", "vie"},        {"zh", "zho", "chi"},
+  };
+  const size_t length = strcspn(tag, "-_");
+  if (strlen(language) == length && !av_strncasecmp(tag, language, length))
+    return true;
+  for (size_t i = 0; i < sizeof(aliases) / sizeof(*aliases); ++i) {
+    if (strcmp(aliases[i][0], language))
+      continue;
+    for (size_t j = 1; j < 3 && aliases[i][j]; ++j) {
+      if (length == strlen(aliases[i][j]) &&
+          !av_strncasecmp(tag, aliases[i][j], length))
+        return true;
+    }
+    break;
+  }
+  return false;
+}
+
+bool ffmpeg_decoder_select_subtitles(ffmpeg_decoder_t *decoder,
+                                     const char *language) {
+  if (!decoder || decoder->subtitles || !decoder->format_ctx ||
+      decoder->prefetch_thread_running)
+    return false;
+  const bool automatic =
+      !language || !*language || strcmp(language, "auto") == 0;
+  AVStream *selected = NULL;
+  int best_score = 0;
+  for (unsigned i = 0; i < decoder->format_ctx->nb_streams; ++i) {
+    AVStream *stream = decoder->format_ctx->streams[i];
+    const AVCodecDescriptor *descriptor =
+        avcodec_descriptor_get(stream->codecpar->codec_id);
+    if (!descriptor || !(descriptor->props & AV_CODEC_PROP_TEXT_SUB) ||
+        !avcodec_find_decoder(stream->codecpar->codec_id))
+      continue;
+    const AVDictionaryEntry *tag =
+        av_dict_get(stream->metadata, "language", NULL, 0);
+    if (!automatic &&
+        (!tag || !subtitle_language_matches(tag->value, language)))
+      continue;
+    const int score = (stream->disposition & AV_DISPOSITION_FORCED ? 1 : 3) +
+                      (stream->disposition & AV_DISPOSITION_DEFAULT ? 1 : 0);
+    if (score > best_score) {
+      selected = stream;
+      best_score = score;
+    }
+  }
+  if (!selected)
+    return false;
+  const AVCodec *codec = avcodec_find_decoder(selected->codecpar->codec_id);
+  AVCodecContext *context = avcodec_alloc_context3(codec);
+  if (!context)
+    return false;
+  if (avcodec_parameters_to_context(context, selected->codecpar) < 0 ||
+      avcodec_open2(context, codec, NULL) < 0) {
+    avcodec_free_context(&context);
+    return false;
+  }
+  context->pkt_timebase = selected->time_base;
+  decoder->subtitles =
+      SAFE_CALLOC(1, sizeof(*decoder->subtitles), media_subtitles_t *);
+  decoder->subtitles->codec = context;
+  decoder->subtitles->stream_index = selected->index;
+  return true;
+}
+
+static void append_subtitle_text(char *text, size_t capacity, const char *input,
+                                 bool ass) {
+  size_t length = strlen(text);
+  while (*input && length + 1 < capacity) {
+    if (ass && *input == '{') {
+      const char *close = strchr(input + 1, '}');
+      if (close) {
+        input = close + 1;
+        continue;
+      }
+    }
+    if (ass && input[0] == '\\' &&
+        (input[1] == 'N' || input[1] == 'n' || input[1] == 'h')) {
+      input += 2;
+      if (length && text[length - 1] != ' ')
+        text[length++] = ' ';
+      continue;
+    }
+    int32_t codepoint;
+    const utf8proc_ssize_t bytes =
+        utf8proc_iterate((const uint8_t *)input, -1, &codepoint);
+    if (bytes <= 0) {
+      ++input;
+      continue;
+    }
+    if (codepoint == '\t' || codepoint == '\r' || codepoint == '\n' ||
+        codepoint == ' ') {
+      if (length && text[length - 1] != ' ')
+        text[length++] = ' ';
+    } else if (utf8proc_category(codepoint) != UTF8PROC_CATEGORY_CC) {
+      if ((size_t)bytes >= capacity - length)
+        break;
+      memcpy(text + length, input, (size_t)bytes);
+      length += (size_t)bytes;
+    }
+    input += bytes;
+  }
+  text[length] = '\0';
+}
+
+static void decode_subtitle_packet(media_subtitles_t *state, AVPacket *packet,
+                                   AVRational time_base) {
+  if (!state || packet->stream_index != state->stream_index)
+    return;
+  AVSubtitle subtitle = {0};
+  int produced = 0;
+  int result =
+      avcodec_decode_subtitle2(state->codec, &subtitle, &produced, packet);
+  if (result >= 0 && produced && packet->pts != AV_NOPTS_VALUE) {
+    const double scale = av_q2d(time_base);
+    const double pts = (double)packet->pts * scale;
+    double duration = (double)subtitle.end_display_time / 1000.0;
+    if (packet->duration > 0 &&
+        (duration <= 0 || duration > (double)packet->duration * scale))
+      duration = (double)packet->duration * scale;
+    media_subtitle_cue_t cue = {.start =
+                                    pts + subtitle.start_display_time / 1000.0,
+                                .end = pts + duration};
+    for (unsigned i = 0; i < subtitle.num_rects; ++i) {
+      const AVSubtitleRect *rect = subtitle.rects[i];
+      if (i > 0)
+        append_subtitle_text(cue.text, sizeof(cue.text), " ", false);
+      if (rect->text)
+        append_subtitle_text(cue.text, sizeof(cue.text), rect->text, false);
+      else if (rect->ass) {
+        const char *plain = rect->ass;
+        /* FFmpeg's ASS rectangle format puts the text after eight fields. */
+        for (int field = 0; plain && field < 8; ++field) {
+          const char *comma = strchr(plain, ',');
+          plain = comma ? comma + 1 : NULL;
+        }
+        if (plain)
+          append_subtitle_text(cue.text, sizeof(cue.text), plain, true);
+      }
+    }
+    if (cue.text[0] && cue.end > cue.start) {
+      if (state->count == SUBTITLE_PENDING_CUES) {
+        memmove(state->cues, state->cues + 1,
+                (state->count - 1) * sizeof(*state->cues));
+        --state->count;
+      }
+      state->cues[state->count++] = cue;
+    }
+  }
+  avsubtitle_free(&subtitle);
+}
+
+static void subtitle_destroy(media_subtitles_t *state) {
+  if (!state)
+    return;
+  avcodec_free_context(&state->codec);
+  avformat_close_input(&state->external);
+  av_packet_free(&state->external_packet);
+  if (state->external_io) {
+    av_freep(&state->external_io->buffer);
+    avio_context_free(&state->external_io);
+  }
+  SAFE_FREE(state->file);
+  SAFE_FREE(state);
+}
+
+static void subtitle_read_external_packet(media_subtitles_t *state) {
+  if (av_read_frame(state->external, state->external_packet) < 0) {
+    state->external_eof = true;
+    return;
+  }
+  const AVRational time_base =
+      state->external->streams[state->stream_index]->time_base;
+  decode_subtitle_packet(state, state->external_packet, time_base);
+  av_packet_unref(state->external_packet);
+}
+
+static int subtitle_file_read(void *opaque, uint8_t *buffer, int size) {
+  media_subtitles_t *state = opaque;
+  const size_t remaining = state->file_size - state->offset;
+  const size_t count = remaining < (size_t)size ? remaining : (size_t)size;
+  if (!count)
+    return AVERROR_EOF;
+  memcpy(buffer, state->file + state->offset, count);
+  state->offset += count;
+  return (int)count;
+}
+
+static int64_t subtitle_file_seek(void *opaque, int64_t displacement,
+                                  int whence) {
+  media_subtitles_t *state = opaque;
+  if (whence == AVSEEK_SIZE)
+    return (int64_t)state->file_size;
+  int64_t base;
+  switch (whence & ~AVSEEK_FORCE) {
+  case SEEK_SET:
+    base = 0;
+    break;
+  case SEEK_CUR:
+    base = (int64_t)state->offset;
+    break;
+  case SEEK_END:
+    base = (int64_t)state->file_size;
+    break;
+  default:
+    return AVERROR(EINVAL);
+  }
+  if (displacement < -base || displacement > (int64_t)state->file_size - base)
+    return AVERROR(EINVAL);
+  state->offset = (size_t)(base + displacement);
+  return (int64_t)state->offset;
+}
+
+typedef struct {
+  ffmpeg_decoder_t *decoder;
+  uint64_t deadline;
+} subtitle_fetch_t;
+
+static int subtitle_fetch_interrupted(void *opaque) {
+  const subtitle_fetch_t *fetch = opaque;
+  return time_get_ns() >= fetch->deadline ||
+         ffmpeg_interrupt_callback(fetch->decoder);
+}
+
+bool ffmpeg_decoder_select_remote_subtitles(ffmpeg_decoder_t *decoder,
+                                            const char *url, const char *format,
+                                            const char *headers,
+                                            const char *cookies,
+                                            const char *proxy) {
+  if (!decoder || decoder->subtitles || decoder->prefetch_thread_running ||
+      !url || !format ||
+      (av_strncasecmp(url, "http://", 7) && av_strncasecmp(url, "https://", 8)))
+    return false;
+  const char *demuxer = !strcmp(format, "vtt")   ? "webvtt"
+                        : !strcmp(format, "srt") ? "srt"
+                                                 : NULL;
+  const AVInputFormat *input = demuxer ? av_find_input_format(demuxer) : NULL;
+  if (!input)
+    return false;
+
+  AVDictionary *options = NULL;
+  av_dict_set(&options, "protocol_whitelist", "http,https,httpproxy,tcp,tls",
+              0);
+  av_dict_set(&options, "rw_timeout", "2500000", 0);
+  if (headers && *headers)
+    av_dict_set(&options, "headers", headers, 0);
+  if (cookies && *cookies)
+    av_dict_set(&options, "cookies", cookies, 0);
+  if (proxy)
+    av_dict_set(&options, "http_proxy", proxy, 0);
+  AVIOContext *network = NULL;
+  subtitle_fetch_t fetch = {decoder, time_get_ns() + 3 * NS_PER_SEC_INT};
+  AVIOInterruptCB interrupt = {subtitle_fetch_interrupted, &fetch};
+  const int opened =
+      avio_open2(&network, url, AVIO_FLAG_READ, &interrupt, &options);
+  av_dict_free(&options);
+  if (opened < 0)
+    return false;
+
+  media_subtitles_t *state =
+      SAFE_CALLOC(1, sizeof(*state), media_subtitles_t *);
+  state->file = SAFE_MALLOC(SUBTITLE_FILE_BYTES, uint8_t *);
+  int read = 0;
+  while (state->file_size < SUBTITLE_FILE_BYTES) {
+    read = avio_read(network, state->file + state->file_size,
+                     (int)(SUBTITLE_FILE_BYTES - state->file_size));
+    if (read <= 0)
+      break;
+    state->file_size += (size_t)read;
+  }
+  avio_closep(&network);
+  if (!state->file_size || read != AVERROR_EOF)
+    goto failed;
+
+  state->external = avformat_alloc_context();
+  uint8_t *buffer = av_malloc(AVIO_BUFFER_SIZE);
+  if (!state->external || !buffer) {
+    av_free(buffer);
+    goto failed;
+  }
+  state->external_io =
+      avio_alloc_context(buffer, AVIO_BUFFER_SIZE, 0, state, subtitle_file_read,
+                         NULL, subtitle_file_seek);
+  if (!state->external_io) {
+    av_free(buffer);
+    goto failed;
+  }
+  state->external->pb = state->external_io;
+  state->external->flags |= AVFMT_FLAG_CUSTOM_IO;
+  if (avformat_open_input(&state->external, NULL, input, NULL) < 0 ||
+      state->external->nb_streams != 1)
+    goto failed;
+
+  AVStream *stream = state->external->streams[0];
+  const AVCodec *codec = avcodec_find_decoder(stream->codecpar->codec_id);
+  if (!codec)
+    goto failed;
+  state->codec = avcodec_alloc_context3(codec);
+  state->external_packet = av_packet_alloc();
+  if (!state->codec || !state->external_packet ||
+      avcodec_parameters_to_context(state->codec, stream->codecpar) < 0 ||
+      avcodec_open2(state->codec, codec, NULL) < 0)
+    goto failed;
+  state->codec->pkt_timebase = stream->time_base;
+  state->stream_index = stream->index;
+  while (!state->count && !state->external_eof)
+    subtitle_read_external_packet(state);
+  if (!state->count)
+    goto failed;
+  decoder->subtitles = state;
+  return true;
+
+failed:
+  subtitle_destroy(state);
+  return false;
+}
+
+static void capture_video_subtitle(media_subtitles_t *state, double position,
+                                   char *text) {
+  if (state->external) {
+    while (!state->external_eof && state->count < SUBTITLE_PENDING_CUES &&
+           (!state->count || state->cues[state->count - 1].start <= position)) {
+      subtitle_read_external_packet(state);
+    }
+  }
+  size_t kept = 0;
+  for (size_t i = 0; i < state->count; ++i) {
+    const media_subtitle_cue_t *cue = &state->cues[i];
+    if (cue->end <= position)
+      continue;
+    if (cue->start <= position) {
+      append_subtitle_text(text, SUBTITLE_TEXT_BYTES, " ", false);
+      append_subtitle_text(text, SUBTITLE_TEXT_BYTES, cue->text, false);
+    }
+    state->cues[kept++] = *cue;
+  }
+  state->count = kept;
+}
+
+bool ffmpeg_decoder_video_subtitle(ffmpeg_decoder_t *decoder, char *text,
+                                   size_t capacity) {
+  if (!decoder || !decoder->subtitles || !text || !capacity)
+    return false;
+  mutex_lock(&decoder->prefetch_mutex);
+  SAFE_STRNCPY(text, decoder->subtitles->presented, capacity);
+  mutex_unlock(&decoder->prefetch_mutex);
+  return true;
+}
+
 static int traced_packet_read(AVFormatContext *format, AVPacket *packet) {
   ASCII_OTEL_SCOPE(FFMPEG_PACKET_READ);
   int result = av_read_frame(format, packet);
@@ -474,6 +863,7 @@ static void *ffmpeg_decoder_prefetch_thread_func(void *arg) {
     uint64_t generation = decoder->seek_generation;
     uint64_t read_start_ns = time_get_ns();
     bool frame_decoded = false;
+    char subtitle[SUBTITLE_TEXT_BYTES] = {0};
     bool reached_eof = false;
     bool packet_rejected = false;
     asciichat_errno_scope_t decode_scope = errno_checkpoint();
@@ -538,6 +928,13 @@ static void *ffmpeg_decoder_prefetch_thread_func(void *arg) {
         } else {
           // Check if this is a video packet
           if (decoder->packet->stream_index != decoder->video_stream_idx) {
+            if (decoder->subtitles && !decoder->subtitles->external) {
+              const AVRational time_base =
+                  decoder->format_ctx->streams[decoder->packet->stream_index]
+                      ->time_base;
+              decode_subtitle_packet(decoder->subtitles, decoder->packet,
+                                     time_base);
+            }
             av_packet_unref(decoder->packet);
             continue;
           }
@@ -704,6 +1101,13 @@ static void *ffmpeg_decoder_prefetch_thread_func(void *arg) {
                   test_px[0].r, test_px[0].g, test_px[0].b);
       }
 
+      if (decoder->subtitles) {
+        double position = decoder->last_video_pts;
+        if (decoder->subtitles->external &&
+            decoder->format_ctx->start_time != AV_NOPTS_VALUE)
+          position -= (double)decoder->format_ctx->start_time / AV_TIME_BASE;
+        capture_video_subtitle(decoder->subtitles, position, subtitle);
+      }
       frame_decoded = true;
       break; // Exit while loop
     }
@@ -769,6 +1173,10 @@ static void *ffmpeg_decoder_prefetch_thread_func(void *arg) {
 
       // Update the current prefetch image (main thread will pull from this)
       decoder->current_prefetch_image = decode_buffer;
+      decoder->prefetched_video_pts = decoder->last_video_pts;
+      if (decoder->subtitles)
+        SAFE_STRNCPY(decoder->subtitles->prefetched, subtitle,
+                     SUBTITLE_TEXT_BYTES);
       atomic_store_explicit(&decoder->prefetch_frame_ready, true,
                             memory_order_release);
 
@@ -1526,6 +1934,8 @@ void ffmpeg_decoder_destroy(ffmpeg_decoder_t *decoder) {
     avcodec_free_context(&decoder->audio_codec_ctx);
   }
 
+  subtitle_destroy(decoder->subtitles);
+
   // Free format context
   if (decoder->format_ctx) {
     avformat_close_input(&decoder->format_ctx);
@@ -1580,6 +1990,7 @@ ffmpeg_decoder_poll_video(ffmpeg_decoder_t *decoder, image_t **frame,
     else if (decoder->current_read_buffer == decoder->prefetch_image_b)
       decoder->buffer_b_in_use = false;
     *frame = decoder->current_prefetch_image;
+    decoder->presented_video_pts = decoder->prefetched_video_pts;
     decoder->prefetch_frame_ready = false;
     if (*frame == decoder->prefetch_image_a)
       decoder->buffer_a_in_use = true;
@@ -1587,6 +1998,9 @@ ffmpeg_decoder_poll_video(ffmpeg_decoder_t *decoder, image_t **frame,
       decoder->buffer_b_in_use = true;
     decoder->current_read_buffer = *frame;
     decoder->current_image = *frame;
+    if (decoder->subtitles)
+      SAFE_STRNCPY(decoder->subtitles->presented,
+                   decoder->subtitles->prefetched, SUBTITLE_TEXT_BYTES);
     cond_signal(&decoder->prefetch_cond);
     mutex_unlock(&decoder->prefetch_mutex);
     return FFMPEG_FRAME_READY;
@@ -1733,6 +2147,14 @@ double ffmpeg_decoder_get_video_fps(ffmpeg_decoder_t *decoder) {
  * Audio Operations
  * ============================================================================
  */
+
+double ffmpeg_decoder_get_video_nominal_fps(ffmpeg_decoder_t *decoder) {
+  if (!decoder || decoder->video_stream_idx < 0)
+    return -1.0;
+  AVStream *stream = decoder->format_ctx->streams[decoder->video_stream_idx];
+  const double nominal = av_q2d_safe(stream->r_frame_rate);
+  return nominal > 0.0 ? nominal : ffmpeg_decoder_get_video_fps(decoder);
+}
 
 size_t ffmpeg_decoder_read_audio_samples(ffmpeg_decoder_t *decoder,
                                          float *buffer, size_t num_samples) {
@@ -1943,6 +2365,26 @@ asciichat_error_t ffmpeg_decoder_seek_to_timestamp(ffmpeg_decoder_t *decoder,
     avcodec_flush_buffers(decoder->audio_codec_ctx);
   }
 
+  if (decoder->subtitles) {
+    avcodec_flush_buffers(decoder->subtitles->codec);
+    decoder->subtitles->count = 0;
+    if (decoder->subtitles->external) {
+      media_subtitles_t *state = decoder->subtitles;
+      int64_t subtitle_target = target_ts;
+      if (decoder->format_ctx->start_time != AV_NOPTS_VALUE)
+        subtitle_target -= decoder->format_ctx->start_time;
+      const AVRational time_base =
+          state->external->streams[state->stream_index]->time_base;
+      const int64_t cue_timestamp =
+          av_rescale_q(subtitle_target, AV_TIME_BASE_Q, time_base);
+      state->external_eof =
+          avformat_seek_file(state->external, state->stream_index, INT64_MIN,
+                             cue_timestamp, INT64_MAX, 0) < 0;
+    }
+    decoder->subtitles->prefetched[0] = '\0';
+    decoder->subtitles->presented[0] = '\0';
+  }
+
   // Reset state
   atomic_store_bool(&decoder->eof_reached, false);
   decoder->video_draining = false;
@@ -1987,6 +2429,10 @@ double ffmpeg_decoder_get_duration(ffmpeg_decoder_t *decoder) {
   }
 
   return (double)decoder->format_ctx->duration / AV_TIME_BASE;
+}
+
+double ffmpeg_decoder_get_video_position(const ffmpeg_decoder_t *decoder) {
+  return decoder ? decoder->presented_video_pts : -1.0;
 }
 
 double ffmpeg_decoder_get_position(ffmpeg_decoder_t *decoder) {

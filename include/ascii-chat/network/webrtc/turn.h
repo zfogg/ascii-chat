@@ -43,6 +43,7 @@
 
 #pragma once
 
+#include <ascii-chat/options/service.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -115,12 +116,6 @@ typedef struct __attribute__((packed)) {
  * @{
  * @ingroup turn
  */
-
-/** @brief Standard TURN port (RFC 5766) */
-#define TURN_DEFAULT_PORT 3478
-
-/** @brief TURN over TLS port (RFC 5766) */
-#define TURN_TLS_DEFAULT_PORT 5349
 
 /** @brief Recommended credential expiration time (seconds) */
 #define TURN_CREDENTIAL_EXPIRY_SECS (24 * 60 * 60) // 24 hours

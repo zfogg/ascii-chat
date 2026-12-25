@@ -18,6 +18,8 @@
  * authored guides and notes. The sections below are the source-oriented architecture
  * map; each topic page connects its design notes to the relevant files and symbols.
  *
+ * - @ref native_sdk "Native SDK"
+ *
  * @section topics_utilities 🛠️ Utilities
  *
  * @copybrief module_utilities
@@ -144,6 +146,7 @@
  *
  * - @ref topic_server "Server"
  * - @ref md_docs_2recording "Recording session audio and ASCII video"
+ * - @ref md_docs_2live-captions "Live captions"
  * - @ref topic_server_main "Server Main"
  * - @ref topic_server_client "Server Client"
  * - @ref topic_server_protocol "Server Protocol"
@@ -173,6 +176,7 @@
  * - @ref md_docs_2windows-build-performance "Windows build performance"
  * - @ref md_docs_2test-patterns "Shared native and browser test patterns"
  * - @ref md_docs_2wasm-interop "Browser WASM bindings and standalone renderer"
+ * - @ref md_docs_2browser-modals "Browser settings and crypto modals"
  * - @ref md_docs_2acip-preparation "ACIP packet preparation validation"
  * - @ref md_docs_2discovery-key-sets "Discovery session authentication keys"
  * - @ref md_docs_2host-designation "Discovery host designation"

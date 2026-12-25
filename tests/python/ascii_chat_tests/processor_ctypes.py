@@ -15,6 +15,7 @@ class Config(c.Structure):
         ("sample_rate", c.c_int),
         ("flags", Flags),
         ("spectral_enabled", c.c_bool),
+        ("rnnoise_enabled", c.c_bool),
         ("spectral", SpectralConfig),
         ("agc_level", c.c_int),
         ("agc_max_gain", c.c_int),

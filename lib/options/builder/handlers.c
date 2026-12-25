@@ -179,8 +179,10 @@ static asciichat_error_t apply_env_int(void *field, const char *env_value,
                                        const option_descriptor_t *desc) {
   if (env_value) {
     char *endptr;
+    errno = 0;
     long parsed = strtol(env_value, &endptr, 10);
-    if (*endptr == '\0' && parsed >= INT_MIN && parsed <= INT_MAX) {
+    if (errno != ERANGE && endptr != env_value && *endptr == '\0' &&
+        parsed >= INT_MIN && parsed <= INT_MAX) {
       int value = (int)parsed;
       memcpy(field, &value, sizeof(int));
     }
@@ -264,7 +266,7 @@ static asciichat_error_t apply_env_callback(void *field, const char *env_value,
              error_msg ? error_msg : "parse failed");
   }
   if (error_msg) {
-    SAFE_FREE(error_msg);
+    free(error_msg);
   }
   return ASCIICHAT_OK;
 }
@@ -425,7 +427,7 @@ static asciichat_error_t apply_cli_callback(void *field, const char *opt_value,
     if (!desc->parse_fn(opt_value, field, &error_msg)) {
       asciichat_error_t err = SET_ERRNO(ERROR_USAGE, "Parse error: %s",
                                         error_msg ? error_msg : "unknown");
-      SAFE_FREE(error_msg);
+      free(error_msg);
       return err;
     }
   }

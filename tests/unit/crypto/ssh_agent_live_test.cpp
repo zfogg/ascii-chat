@@ -7,8 +7,10 @@
 #include <libplatform/filesystem.h>
 #include <libplatform/system.h>
 #include <libplatform/thread.h>
+#include <recast/defer.h>
 #include <sodium.h>
 #include <string.h>
+#include <vector>
 
 static bool agent_started;
 static char directory[PLATFORM_MAX_PATH_LENGTH],
@@ -100,9 +102,18 @@ static void make_key(private_key_t *secret, public_key_t *public_key,
   sodium_memzero(seed, sizeof(seed));
 }
 
-TEST_CASE("ssh_agent_live/"
-          "empty_agent_then_add_list_and_sign_with_independent_verification",
-          "[ssh_agent_live] [unit]") {
+namespace {
+struct ssh_agent_live_fixture {
+  ssh_agent_live_fixture() { setup(); }
+  ~ssh_agent_live_fixture() { teardown(); }
+};
+} // namespace
+
+TEST_CASE_METHOD(
+    ssh_agent_live_fixture,
+    "ssh_agent_live/"
+    "empty_agent_then_add_list_and_sign_with_independent_verification",
+    "[ssh_agent_live] [unit]") {
   private_key_t secret;
   public_key_t public_key;
   make_key(&secret, &public_key, 7);
@@ -126,7 +137,8 @@ TEST_CASE("ssh_agent_live/"
   sodium_memzero(&secret, sizeof(secret));
 }
 
-TEST_CASE(
+TEST_CASE_METHOD(
+    ssh_agent_live_fixture,
     "ssh_agent_live/"
     "signing_selects_the_requested_key_and_supports_agent_backed_private_keys",
     "[ssh_agent_live] [unit]") {
@@ -156,8 +168,10 @@ TEST_CASE(
   sodium_memzero(&second, sizeof(second));
 }
 
-TEST_CASE("ssh_agent_live/missing_key_refusal_does_not_publish_a_signature",
-          "[ssh_agent_live] [unit]") {
+TEST_CASE_METHOD(
+    ssh_agent_live_fixture,
+    "ssh_agent_live/missing_key_refusal_does_not_publish_a_signature",
+    "[ssh_agent_live] [unit]") {
   private_key_t secret;
   public_key_t public_key;
   make_key(&secret, &public_key, 30);
@@ -178,7 +192,8 @@ TEST_CASE("ssh_agent_live/missing_key_refusal_does_not_publish_a_signature",
   sodium_memzero(&secret, sizeof(secret));
 }
 
-TEST_CASE(
+TEST_CASE_METHOD(
+    ssh_agent_live_fixture,
     "ssh_agent_live/"
     "openssh_generated_plain_and_encrypted_keys_sign_the_matching_public_key",
     "[ssh_agent_live] [unit]") {
@@ -281,9 +296,11 @@ static size_t read_blob(const char *path, uint8_t *blob, size_t capacity) {
   return length;
 }
 
-TEST_CASE("ssh_agent_live/"
-          "encrypted_openssh_truncations_are_rejected_before_decryption_reads",
-          "[ssh_agent_live] [unit]") {
+TEST_CASE_METHOD(
+    ssh_agent_live_fixture,
+    "ssh_agent_live/"
+    "encrypted_openssh_truncations_are_rejected_before_decryption_reads",
+    "[ssh_agent_live] [unit]") {
   char path[PLATFORM_MAX_PATH_LENGTH], malformed[PLATFORM_MAX_PATH_LENGTH];
   safe_snprintf(path, sizeof(path), "%s/encrypted-source", directory);
   safe_snprintf(malformed, sizeof(malformed), "%s/encrypted-malformed",
@@ -309,8 +326,10 @@ TEST_CASE("ssh_agent_live/"
   sodium_memzero(blob, sizeof(blob));
 }
 
-TEST_CASE("ssh_agent_live/truncated_and_oversized_openssh_fields_are_rejected",
-          "[ssh_agent_live] [unit]") {
+TEST_CASE_METHOD(
+    ssh_agent_live_fixture,
+    "ssh_agent_live/truncated_and_oversized_openssh_fields_are_rejected",
+    "[ssh_agent_live] [unit]") {
   char path[PLATFORM_MAX_PATH_LENGTH], malformed[PLATFORM_MAX_PATH_LENGTH];
   safe_snprintf(path, sizeof(path), "%s/source", directory);
   safe_snprintf(malformed, sizeof(malformed), "%s/malformed", directory);
@@ -387,4 +406,315 @@ TEST_CASE("ssh_agent_live/truncated_and_oversized_openssh_fields_are_rejected",
   REQUIRE((parse_ssh_private_key(malformed, &secret)) == (ERROR_CRYPTO_KEY));
   sodium_memzero(blob, sizeof(blob));
   sodium_memzero(text, sizeof(text));
+}
+
+TEST_CASE_METHOD(
+    ssh_agent_live_fixture,
+    "ssh_key_bounds/fields_must_fit_within_their_declared_sections",
+    "[ssh_key_bounds] [unit]") {
+  REQUIRE(sodium_init() >= 0);
+  char path[PLATFORM_MAX_PATH_LENGTH];
+  int fd;
+  REQUIRE(platform_create_temp_file(path, sizeof(path), "openssh-sections",
+                                    &fd) == 0);
+  platform_close(fd);
+  defer(platform_delete_temp_file(path));
+
+  private_key_t secret;
+  public_key_t public_key;
+  make_key(&secret, &public_key, 14);
+  defer(sodium_memzero(&secret, sizeof(secret)));
+
+  const uint8_t magic[] = "openssh-key-v1";
+  std::vector<uint8_t> blob(std::begin(magic), std::end(magic));
+  auto append_u32 = [&](uint32_t value) {
+    uint8_t bytes[4];
+    write_u32_be(bytes, value);
+    blob.insert(blob.end(), std::begin(bytes), std::end(bytes));
+  };
+  auto append_field = [&](const void *data, uint32_t size) {
+    append_u32(size);
+    if (size) {
+      const auto *bytes = static_cast<const uint8_t *>(data);
+      blob.insert(blob.end(), bytes, bytes + size);
+    }
+  };
+  append_field("none", 4);
+  append_field("none", 4);
+  append_field(nullptr, 0);
+  append_u32(1);
+
+  const size_t public_length_offset = blob.size();
+  append_u32(0);
+  const size_t public_start = blob.size();
+  append_field("ssh-ed25519", 11);
+  append_field(public_key.key, ED25519_PUBLIC_KEY_SIZE);
+  const auto public_length = static_cast<uint32_t>(blob.size() - public_start);
+  write_u32_be(blob.data() + public_length_offset, public_length);
+
+  const size_t private_length_offset = blob.size();
+  append_u32(0);
+  const size_t private_start = blob.size();
+  append_u32(1);
+  append_u32(1);
+  append_field("ssh-ed25519", 11);
+  append_field(public_key.key, ED25519_PUBLIC_KEY_SIZE);
+  append_field(secret.key.ed25519, sizeof(secret.key.ed25519));
+  const auto private_key_end =
+      static_cast<uint32_t>(blob.size() - private_start);
+  append_field(nullptr, 0);
+  for (uint8_t padding = 1; (blob.size() - private_start) % 8; ++padding)
+    blob.push_back(padding);
+  const auto private_length =
+      static_cast<uint32_t>(blob.size() - private_start);
+  write_u32_be(blob.data() + private_length_offset, private_length);
+  defer(sodium_memzero(blob.data(), blob.size()));
+
+  private_key_t parsed{};
+  defer(sodium_memzero(&parsed, sizeof(parsed)));
+  write_blob(path, blob.data(), blob.size());
+  REQUIRE(parse_ssh_private_key(path, &parsed) == ASCIICHAT_OK);
+  CHECK(sodium_memcmp(secret.key.ed25519, parsed.key.ed25519,
+                      sizeof(secret.key.ed25519)) == 0);
+
+  write_u32_be(blob.data() + public_length_offset, public_length - 1);
+  write_blob(path, blob.data(), blob.size());
+  CHECK(parse_ssh_private_key(path, &parsed) == ERROR_CRYPTO_KEY);
+  write_u32_be(blob.data() + public_length_offset, public_length);
+
+  write_u32_be(blob.data() + private_length_offset, private_key_end - 1);
+  write_blob(path, blob.data(), blob.size());
+  CHECK(parse_ssh_private_key(path, &parsed) == ERROR_CRYPTO_KEY);
+  CLEAR_ERRNO_ALL();
+}
+
+TEST_CASE("ssh_key_gcm/decrypts_aes256_gcm_and_extracts_header_pubkey",
+          "[ssh_key_gcm] [unit]") {
+  REQUIRE(sodium_init() >= 0);
+
+  char key_path[PLATFORM_MAX_PATH_LENGTH];
+  int fd = -1;
+  REQUIRE(platform_create_temp_file(key_path, sizeof(key_path),
+                                    "openssh-gcm-key", &fd) == 0);
+  platform_close(fd);
+  platform_delete_temp_file(key_path);
+
+  char pub_path[PLATFORM_MAX_PATH_LENGTH];
+  safe_snprintf(pub_path, sizeof(pub_path), "%s.pub", key_path);
+  defer(platform_delete_temp_file(key_path));
+  defer(platform_delete_temp_file(pub_path));
+
+  const char *gen_argv[] = {"ssh-keygen", "-q",
+                            "-t",         "ed25519",
+                            "-Z",         "aes256-gcm@openssh.com",
+                            "-N",         "gcm-test-passphrase",
+                            "-f",         key_path,
+                            NULL};
+  if (platform_execute_subprocess(gen_argv[0], gen_argv, NULL, 0, NULL, NULL) !=
+      0) {
+    SKIP("ssh-keygen with aes256-gcm@openssh.com is not available");
+  }
+
+  // Read expected Ed25519 public key from .pub, then delete .pub to verify
+  // .pub-less header extraction and decryption.
+  public_key_t expected_pub{};
+  FILE *pub_f = platform_fopen("test_gcm_pub", pub_path, "r");
+  REQUIRE(pub_f != nullptr);
+  char pub_line[BUFFER_SIZE_LARGE] = {0};
+  REQUIRE(fgets(pub_line, sizeof(pub_line), pub_f) != nullptr);
+  SAFE_FCLOSE(pub_f);
+  REQUIRE(parse_public_key(pub_line, &expected_pub) == ASCIICHAT_OK);
+  REQUIRE(expected_pub.type == KEY_TYPE_ED25519);
+  platform_delete_temp_file(pub_path);
+
+  // Extract public key directly from the encrypted private key header without
+  // any passphrase or .pub file.
+  uint8_t header_pub[ED25519_PUBLIC_KEY_SIZE] = {0};
+  REQUIRE(ssh_extract_ed25519_pubkey_from_private_file(key_path, header_pub) ==
+          ASCIICHAT_OK);
+  CHECK(sodium_memcmp(header_pub, expected_pub.key, ED25519_PUBLIC_KEY_SIZE) ==
+        0);
+
+  // Save/restore SSH_AUTH_SOCK and ASCII_CHAT_KEY_PASSWORD so we never touch
+  // any live ssh-agent or caller environment.
+  const char *orig_pw = SAFE_GETENV("ASCII_CHAT_KEY_PASSWORD");
+  std::string saved_pw = orig_pw ? orig_pw : "";
+  bool had_pw = (orig_pw != nullptr);
+  const char *orig_sock = SAFE_GETENV("SSH_AUTH_SOCK");
+  std::string saved_sock = orig_sock ? orig_sock : "";
+  bool had_sock = (orig_sock != nullptr);
+  defer({
+    if (had_pw) {
+      platform_setenv("ASCII_CHAT_KEY_PASSWORD", saved_pw.c_str());
+    } else {
+      platform_unsetenv("ASCII_CHAT_KEY_PASSWORD");
+    }
+    if (had_sock) {
+      platform_setenv("SSH_AUTH_SOCK", saved_sock.c_str());
+    } else {
+      platform_unsetenv("SSH_AUTH_SOCK");
+    }
+  });
+  platform_setenv("SSH_AUTH_SOCK", "");
+
+  // Wrong passphrase must fail GCM authentication.
+  private_key_t parsed{};
+  defer(sodium_memzero(&parsed, sizeof(parsed)));
+  platform_setenv("ASCII_CHAT_KEY_PASSWORD", "wrong-passphrase");
+  CHECK(parse_ssh_private_key(key_path, &parsed) == ERROR_CRYPTO_KEY);
+  CLEAR_ERRNO_ALL();
+
+  // Correct passphrase must decrypt aes256-gcm@openssh.com and match pubkey.
+  platform_setenv("ASCII_CHAT_KEY_PASSWORD", "gcm-test-passphrase");
+  REQUIRE(parse_ssh_private_key(key_path, &parsed) == ASCIICHAT_OK);
+  CHECK(parsed.type == KEY_TYPE_ED25519);
+  CHECK(sodium_memcmp(parsed.public_key, expected_pub.key,
+                      ED25519_PUBLIC_KEY_SIZE) == 0);
+  CLEAR_ERRNO_ALL();
+}
+
+TEST_CASE("ssh_key_chachapoly/decrypts_chacha20_poly1305_openssh",
+          "[ssh_key_chachapoly] [unit]") {
+  REQUIRE(sodium_init() >= 0);
+
+  char key_path[PLATFORM_MAX_PATH_LENGTH];
+  int fd = -1;
+  REQUIRE(platform_create_temp_file(key_path, sizeof(key_path),
+                                    "openssh-chacha-key", &fd) == 0);
+  platform_close(fd);
+  platform_delete_temp_file(key_path);
+
+  char pub_path[PLATFORM_MAX_PATH_LENGTH];
+  safe_snprintf(pub_path, sizeof(pub_path), "%s.pub", key_path);
+  defer(platform_delete_temp_file(key_path));
+  defer(platform_delete_temp_file(pub_path));
+
+  const char *gen_argv[] = {"ssh-keygen", "-q",
+                            "-t",         "ed25519",
+                            "-Z",         "chacha20-poly1305@openssh.com",
+                            "-N",         "chacha-test-passphrase",
+                            "-f",         key_path,
+                            NULL};
+  if (platform_execute_subprocess(gen_argv[0], gen_argv, NULL, 0, NULL, NULL) !=
+      0) {
+    SKIP("ssh-keygen with chacha20-poly1305@openssh.com is not available");
+  }
+
+  public_key_t expected_pub{};
+  FILE *pub_f = platform_fopen("test_chacha_pub", pub_path, "r");
+  REQUIRE(pub_f != nullptr);
+  char pub_line[BUFFER_SIZE_LARGE] = {0};
+  REQUIRE(fgets(pub_line, sizeof(pub_line), pub_f) != nullptr);
+  SAFE_FCLOSE(pub_f);
+  REQUIRE(parse_public_key(pub_line, &expected_pub) == ASCIICHAT_OK);
+  REQUIRE(expected_pub.type == KEY_TYPE_ED25519);
+  platform_delete_temp_file(pub_path);
+
+  uint8_t header_pub[ED25519_PUBLIC_KEY_SIZE] = {0};
+  REQUIRE(ssh_extract_ed25519_pubkey_from_private_file(key_path, header_pub) ==
+          ASCIICHAT_OK);
+  CHECK(sodium_memcmp(header_pub, expected_pub.key, ED25519_PUBLIC_KEY_SIZE) ==
+        0);
+
+  const char *orig_pw = SAFE_GETENV("ASCII_CHAT_KEY_PASSWORD");
+  std::string saved_pw = orig_pw ? orig_pw : "";
+  bool had_pw = (orig_pw != nullptr);
+  const char *orig_sock = SAFE_GETENV("SSH_AUTH_SOCK");
+  std::string saved_sock = orig_sock ? orig_sock : "";
+  bool had_sock = (orig_sock != nullptr);
+  defer({
+    if (had_pw) {
+      platform_setenv("ASCII_CHAT_KEY_PASSWORD", saved_pw.c_str());
+    } else {
+      platform_unsetenv("ASCII_CHAT_KEY_PASSWORD");
+    }
+    if (had_sock) {
+      platform_setenv("SSH_AUTH_SOCK", saved_sock.c_str());
+    } else {
+      platform_unsetenv("SSH_AUTH_SOCK");
+    }
+  });
+  platform_setenv("SSH_AUTH_SOCK", "");
+
+  private_key_t parsed{};
+  defer(sodium_memzero(&parsed, sizeof(parsed)));
+  platform_setenv("ASCII_CHAT_KEY_PASSWORD", "wrong-passphrase");
+  CHECK(parse_ssh_private_key(key_path, &parsed) == ERROR_CRYPTO_KEY);
+  CLEAR_ERRNO_ALL();
+
+  platform_setenv("ASCII_CHAT_KEY_PASSWORD", "chacha-test-passphrase");
+  REQUIRE(parse_ssh_private_key(key_path, &parsed) == ASCIICHAT_OK);
+  CHECK(parsed.type == KEY_TYPE_ED25519);
+  CHECK(sodium_memcmp(parsed.public_key, expected_pub.key,
+                      ED25519_PUBLIC_KEY_SIZE) == 0);
+  CLEAR_ERRNO_ALL();
+}
+
+TEST_CASE("ssh_key_ctr/decrypts_aes256_ctr_via_libssh",
+          "[ssh_key_ctr] [unit]") {
+  REQUIRE(sodium_init() >= 0);
+
+  char key_path[PLATFORM_MAX_PATH_LENGTH];
+  int fd = -1;
+  REQUIRE(platform_create_temp_file(key_path, sizeof(key_path),
+                                    "openssh-ctr-key", &fd) == 0);
+  platform_close(fd);
+  platform_delete_temp_file(key_path);
+
+  char pub_path[PLATFORM_MAX_PATH_LENGTH];
+  safe_snprintf(pub_path, sizeof(pub_path), "%s.pub", key_path);
+  defer(platform_delete_temp_file(key_path));
+  defer(platform_delete_temp_file(pub_path));
+
+  const char *gen_argv[] = {
+      "ssh-keygen", "-q",         "-t", "ed25519",
+      "-Z",         "aes256-ctr", "-N", "ctr-test-passphrase",
+      "-f",         key_path,     NULL};
+  if (platform_execute_subprocess(gen_argv[0], gen_argv, NULL, 0, NULL, NULL) !=
+      0) {
+    SKIP("ssh-keygen with aes256-ctr is not available");
+  }
+
+  public_key_t expected_pub{};
+  FILE *pub_f = platform_fopen("test_ctr_pub", pub_path, "r");
+  REQUIRE(pub_f != nullptr);
+  char pub_line[BUFFER_SIZE_LARGE] = {0};
+  REQUIRE(fgets(pub_line, sizeof(pub_line), pub_f) != nullptr);
+  SAFE_FCLOSE(pub_f);
+  REQUIRE(parse_public_key(pub_line, &expected_pub) == ASCIICHAT_OK);
+  REQUIRE(expected_pub.type == KEY_TYPE_ED25519);
+  platform_delete_temp_file(pub_path);
+
+  const char *orig_pw = SAFE_GETENV("ASCII_CHAT_KEY_PASSWORD");
+  std::string saved_pw = orig_pw ? orig_pw : "";
+  bool had_pw = (orig_pw != nullptr);
+  const char *orig_sock = SAFE_GETENV("SSH_AUTH_SOCK");
+  std::string saved_sock = orig_sock ? orig_sock : "";
+  bool had_sock = (orig_sock != nullptr);
+  defer({
+    if (had_pw) {
+      platform_setenv("ASCII_CHAT_KEY_PASSWORD", saved_pw.c_str());
+    } else {
+      platform_unsetenv("ASCII_CHAT_KEY_PASSWORD");
+    }
+    if (had_sock) {
+      platform_setenv("SSH_AUTH_SOCK", saved_sock.c_str());
+    } else {
+      platform_unsetenv("SSH_AUTH_SOCK");
+    }
+  });
+  platform_setenv("SSH_AUTH_SOCK", "");
+
+  private_key_t parsed{};
+  defer(sodium_memzero(&parsed, sizeof(parsed)));
+  platform_setenv("ASCII_CHAT_KEY_PASSWORD", "wrong-passphrase");
+  CHECK(parse_ssh_private_key(key_path, &parsed) == ERROR_CRYPTO_KEY);
+  CLEAR_ERRNO_ALL();
+
+  platform_setenv("ASCII_CHAT_KEY_PASSWORD", "ctr-test-passphrase");
+  REQUIRE(parse_ssh_private_key(key_path, &parsed) == ASCIICHAT_OK);
+  CHECK(parsed.type == KEY_TYPE_ED25519);
+  CHECK(sodium_memcmp(parsed.public_key, expected_pub.key,
+                      ED25519_PUBLIC_KEY_SIZE) == 0);
+  CLEAR_ERRNO_ALL();
 }

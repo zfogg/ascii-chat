@@ -38,8 +38,8 @@ function(ascii_build_tooling_runtime)
       ascii-panic-runtime
       PUBLIC ${CMAKE_SOURCE_DIR}/lib ${CMAKE_BINARY_DIR}/generated)
 
-    if(TARGET asciichat-mimalloc)
-      target_link_libraries(ascii-panic-runtime PRIVATE asciichat-mimalloc)
+    if(TARGET mimalloc)
+      target_link_libraries(ascii-panic-runtime PRIVATE mimalloc)
     endif()
 
     # Link pthread on Unix (Windows uses platform abstraction)
@@ -64,13 +64,13 @@ function(ascii_build_tooling_runtime)
       ascii-panic-report
       PRIVATE ${CMAKE_SOURCE_DIR}/lib ${CMAKE_BINARY_DIR}/generated)
 
-    if(TARGET asciichat-mimalloc)
-      target_link_libraries(ascii-panic-report PRIVATE asciichat-mimalloc)
+    if(TARGET mimalloc)
+      target_link_libraries(ascii-panic-report PRIVATE mimalloc)
     endif()
 
     # Always use shared library (built from OBJECT libraries for all build
     # types)
-    target_link_libraries(ascii-panic-report PRIVATE ascii-chat-shared)
+    target_link_libraries(ascii-panic-report PRIVATE ascii-chat-static)
     # ascii-chat-shared is object-based and gotel/OTLP symbols are not
     # guaranteed to be resolved transitively when this utility is linked
     # against the shared artifact on GNU linkers.
@@ -88,7 +88,7 @@ function(ascii_build_tooling_runtime)
     # don't propagate
     set_target_properties(
       ascii-panic-report
-      PROPERTIES OUTPUT_NAME "ascii-panic-report")
+      PROPERTIES OUTPUT_NAME "ascii-panic-report" LINKER_LANGUAGE CXX)
   endif()
 
 endfunction()

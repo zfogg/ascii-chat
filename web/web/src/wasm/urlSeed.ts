@@ -1,4 +1,4 @@
-import { configureWasmSeed, setWasmSeedPolicy, type WasmSeedTarget } from "@ascii-chat/shared/wasm";
+import { configureWasmSeed, setWasmSeedPolicy, type WasmSeedTarget } from "ascii-chat/wasm";
 
 /** Route seed changes through the initialized C module before changing history. */
 export function installWasmUrlSeed(): void {

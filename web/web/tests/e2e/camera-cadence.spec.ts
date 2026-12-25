@@ -6,7 +6,7 @@ import { ServerFixture, waitForPort } from "./server-fixture";
 
 const mirrorModuleUrl = `/@fs/${
   fileURLToPath(
-    new URL("../../../packages/shared/src/wasm/mirror.ts", import.meta.url),
+    new URL("../../../packages/ascii-chat/src/wasm/mirror.ts", import.meta.url),
   )
     .replaceAll("\\", "/")
     .replace(/^\/+/, "")
@@ -417,15 +417,15 @@ test("Device setup toggles actual exposure and off resets inherited manual expos
     );
   await expect.poll(mode).toBe("continuous");
   await page.getByRole("button", { name: "Device setup", exact: true }).click();
-  const toggle = page.getByRole("checkbox", {
+  const toggle = page.getByRole("switch", {
     name: "Fast camera exposure",
     exact: true,
   });
   await expect(toggle).not.toBeChecked();
-  await toggle.check();
+  await toggle.click();
   await expect.poll(mode).toBe("manual");
   await expect(page).toHaveURL(/fastCameraExposure=true/);
-  await toggle.uncheck();
+  await toggle.click();
   await expect.poll(mode).toBe("continuous");
 });
 
@@ -468,6 +468,8 @@ test("Discovery connect=true starts signaling without a click", async ({
       "39544",
       "--websocket-port",
       "39545",
+      "--database-password",
+      "FixtureOnly!7ChaCha",
       "--database",
       testInfo.outputPath("startup.sqlite"),
       "--stun-servers",

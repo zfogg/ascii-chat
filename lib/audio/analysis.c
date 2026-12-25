@@ -119,6 +119,8 @@ static bool g_aec3_metrics_available = false; // Whether we have AEC3 metrics
 // 3. Short duration (< 500ms typically)
 #define BEEP_WINDOW_SIZE                                                       \
   480 // 10ms at 48kHz - check for tonal patterns in 10ms chunks
+// Continuous tonal audio stops qualifying as a beep after 500 ms.
+#define BEEP_MAX_SAMPLES 24000
 static float g_received_beep_window[BEEP_WINDOW_SIZE];
 static int g_received_beep_window_idx = 0;
 static uint64_t g_received_beep_events = 0;
@@ -356,13 +358,11 @@ void audio_analysis_track_received_sample(float sample) {
       if (g_received_last_silence_end_sample > 0) {
         uint64_t samples_between = g_received_silence_start_sample -
                                    g_received_last_silence_end_sample;
-        uint32_t ms_between =
-            (uint32_t)(samples_between * 1000 /
-                       48000); // Convert samples to ms at 48kHz
-
-        // Track the gap interval if we have room
+        // At 48 kHz there are exactly 48 samples per millisecond.
+        uint64_t ms_between = samples_between / 48;
         if (g_received_gap_count < MAX_GAP_SAMPLES) {
-          g_received_gap_intervals_ms[g_received_gap_count++] = ms_between;
+          g_received_gap_intervals_ms[g_received_gap_count++] =
+              ms_between > UINT32_MAX ? UINT32_MAX : (uint32_t)ms_between;
         }
       }
 
@@ -475,7 +475,7 @@ void audio_analysis_track_received_sample(float sample) {
         // Starting a new beep burst
         g_in_beep_burst = true;
         g_beep_burst_samples = BEEP_WINDOW_SIZE;
-      } else {
+      } else if (g_beep_burst_samples < BEEP_MAX_SAMPLES) {
         g_beep_burst_samples += BEEP_WINDOW_SIZE;
       }
     } else {
@@ -483,7 +483,8 @@ void audio_analysis_track_received_sample(float sample) {
         // Beep burst ended
         // Only count as beep event if it was short (< 500ms = 24000 samples)
         // Long tonal sounds are likely music, not artifacts
-        if (g_beep_burst_samples > 0 && g_beep_burst_samples < 24000) {
+        if (g_beep_burst_samples > 0 &&
+            g_beep_burst_samples < BEEP_MAX_SAMPLES) {
           g_received_beep_events++;
           g_received_stats.beep_events = g_received_beep_events;
         }

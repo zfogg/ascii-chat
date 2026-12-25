@@ -1,5 +1,5 @@
+import type { WebTransportPacket } from "ascii-chat/network/WebTransportBridge";
 import { describe, expect, it, vi } from "vite-plus/test";
-import type { WebTransportPacket } from "../../src/network/WebTransportBridge";
 
 const state = vi.hoisted(() => ({
   onPacket: null as ((packet: WebTransportPacket) => void) | null,
@@ -84,7 +84,7 @@ function packet(type: number, payload: Uint8Array): Uint8Array {
 function wrap(inner: Uint8Array): Uint8Array {
   return packet(1200, inner);
 }
-vi.mock("../../src/wasm/client", () => ({
+vi.mock("ascii-chat/network/client", () => ({
   processClientEvent: state.process,
   drainClientOutputs: () => ({ code: 0, outputs: [] }),
   ConnectionState: { CONNECTED: 3 },
@@ -92,7 +92,7 @@ vi.mock("../../src/wasm/client", () => ({
     throw new Error("WASM failure");
   },
 }));
-vi.mock("../../src/network/WebTransportBridge", () => ({
+vi.mock("ascii-chat/network/WebTransportBridge", () => ({
   createBrowserWebTransportBridge: (
     _url: string,
     onPacket: typeof state.onPacket,
@@ -110,7 +110,7 @@ vi.mock("../../src/network/WebTransportBridge", () => ({
     };
   },
 }));
-import { WebTransportAcipChannel } from "../../src/network/WebTransportAcipChannel";
+import { WebTransportAcipChannel } from "ascii-chat/network/WebTransportAcipChannel";
 
 describe("WebTransport ACIP channel", () => {
   it("runs the prepared WASM handshake with encryption required before readiness", async () => {

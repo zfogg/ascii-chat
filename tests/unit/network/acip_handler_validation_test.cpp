@@ -440,6 +440,21 @@ TEST_CASE(
                                  NULL, 0, &client)) == (ASCIICHAT_OK));
 }
 
+TEST_CASE("acip_handlers/rekey_packets_are_owned_by_the_transport",
+          "[acip_handlers] [unit]") {
+  acip_transport_t transport = {0};
+  acip_client_callbacks_t client = {0};
+  acip_server_callbacks_t server = {0};
+  for (auto type :
+       {PACKET_TYPE_CRYPTO_REKEY_REQUEST, PACKET_TYPE_CRYPTO_REKEY_RESPONSE,
+        PACKET_TYPE_CRYPTO_REKEY_COMPLETE}) {
+    REQUIRE(acip_handle_client_packet(&transport, type, NULL, 0, &client) ==
+            ERROR_INVALID_PARAM);
+    REQUIRE(acip_handle_server_packet(&transport, type, NULL, 0, NULL,
+                                      &server) == ERROR_INVALID_PARAM);
+  }
+}
+
 TEST_CASE("acip_handlers/session_create_participant_and_key_boundaries",
           "[acip_handlers] [unit]") {
   acip_session_create_t req = {.max_participants = MAX_SESSION_PARTICIPANTS,
@@ -480,6 +495,26 @@ static asciichat_error_t capture_upload(acip_transport_t *transport,
 }
 
 static const acip_transport_methods_t upload_methods = {.send = capture_upload};
+
+TEST_CASE("acip_upload/raw RGBA carries four bytes per pixel and enforces 2K",
+          "[acip_upload] [unit]") {
+  upload_observation records{};
+  acip_transport_t transport{};
+  transport.methods = &upload_methods;
+  transport.user_data = &records;
+  const uint8_t rgba[] = {1, 2, 3, 4, 5, 6, 7, 8};
+  REQUIRE(acip_send_image_frame(&transport, rgba, 2, 1, PIXEL_FORMAT_RGBA) ==
+          ASCIICHAT_OK);
+  REQUIRE(records.packets.size() == 1);
+  REQUIRE(records.packets[0].data.size() ==
+          sizeof(image_frame_packet_t) + sizeof(rgba));
+  CHECK(memcmp(records.packets[0].data.data() + sizeof(image_frame_packet_t),
+               rgba, sizeof(rgba)) == 0);
+  REQUIRE(acip_send_image_frame(&transport, rgba, 2049, 1, PIXEL_FORMAT_RGBA) ==
+          ERROR_NETWORK_SIZE);
+  REQUIRE(acip_send_image_frame(&transport, rgba, 1, 1081, PIXEL_FORMAT_RGBA) ==
+          ERROR_NETWORK_SIZE);
+}
 
 TEST_CASE(
     "acip_upload/video upload targets change raw frame dimensions and bytes",

@@ -21,8 +21,10 @@ export default defineConfig({
     "runtime-settings.spec.ts",
     "face-follow.spec.ts",
     "screen-sharing.spec.ts",
+    "captions.spec.ts",
   ],
-  grepInvert: /connected web client shows its C network logs|native host applies live browser settings/,
+  grepInvert:
+    /connected web client shows its C network logs|native host applies live browser settings|@native-captions/,
   workers: 1,
   timeout: 60_000,
   retries: 0,

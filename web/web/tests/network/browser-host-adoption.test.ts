@@ -1,11 +1,11 @@
+import { BrowserHostSession } from "ascii-chat/network/BrowserHostSession";
 import { afterEach, expect, it, vi } from "vite-plus/test";
-import { BrowserHostSession } from "../../src/network/BrowserHostSession";
 import { ConnectionState } from "../../src/wasm/client";
 const runtime = vi.hoisted(() => ({
   ready: undefined as undefined | (() => void),
   close: vi.fn(),
 }));
-vi.mock("../../src/network/BrowserHostRuntime", () => ({
+vi.mock("ascii-chat/network/BrowserHostRuntime", () => ({
   BrowserHostRuntime: class {
     start() {
       return new Promise<void>((resolve) => {

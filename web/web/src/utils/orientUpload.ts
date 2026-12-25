@@ -1,4 +1,4 @@
-import { getMirrorModule, transformCaptureRgba } from "@ascii-chat/shared/wasm";
+import { getMirrorModule, transformCaptureRgba } from "ascii-chat/wasm";
 
 interface CapturedFrame {
   data: Uint8Array;

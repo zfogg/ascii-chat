@@ -1,4 +1,4 @@
-import { Modal, ModalTitle } from "@ascii-chat/shared/components/Modal";
+import { AsciiChatModal as Modal, AsciiChatModalHeader } from "@ascii-chat/shared/components/modal/AsciiChatModal";
 import { useUrlState } from "../hooks/useUrlState";
 import "./ModeInstructions.css";
 
@@ -48,18 +48,16 @@ export function ModeInstructions({ mode }: { mode: InstructionMode }) {
         open={open}
         rootClassName="mode-instructions-dialog"
         onClose={() => setOpen(false)}
-        className="max-w-lg rounded border border-terminal-8 bg-terminal-0 p-6 text-terminal-fg shadow-xl"
+        className="max-w-lg"
       >
-        <ModalTitle className="text-xl font-bold text-terminal-cyan">
-          {title}
-        </ModalTitle>
-        <ol className="my-5 list-decimal space-y-3 pl-5">
+        <AsciiChatModalHeader title={title} onClose={() => setOpen(false)} />
+        <ol className="m-6 list-decimal space-y-3 pl-5">
           {steps.map((step) => <li key={step}>{step}</li>)}
         </ol>
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="rounded border border-terminal-8 px-4 py-2 hover:border-terminal-cyan"
+          className="green-secondary m-6 mt-0"
         >
           Close
         </button>

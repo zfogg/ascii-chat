@@ -1,11 +1,11 @@
+import { brand } from "@ascii-chat/shared/brand";
 /**
  * Page metadata for SEO
  */
 export const pageMetadata = {
   home: {
-    title: "ascii-chat - Video chat in your terminal",
-    description:
-      "Real-time terminal-based video chat with ASCII art rendering, end-to-end encryption, and audio support. Works on Linux, macOS, and Windows.",
+    title: brand.title,
+    description: brand.sitePlatforms,
   },
   docs: {
     title: "Docs - ascii-chat",
@@ -60,7 +60,7 @@ export const pageMetadata = {
   crypto: {
     title: "Cryptography & Security - Docs - ascii-chat",
     description:
-      "End-to-end encryption in ascii-chat: X25519, XSalsa20-Poly1305, SSH key authentication, TOFU, and security best practices.",
+      "End-to-end encryption in ascii-chat: X25519, XChaCha20-Poly1305, SSH key authentication, TOFU, and security best practices.",
   },
   man1: {
     title: "ascii-chat(1) - ascii-chat Manual",

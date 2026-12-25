@@ -1,7 +1,7 @@
 include_guard(GLOBAL)
 
-add_library(asciichat-project-options INTERFACE)
-add_library(asciichat-project-includes INTERFACE)
+add_library(project-options INTERFACE)
+add_library(project-includes INTERFACE)
 
 # Apply policy to our targets after all subdirectories have declared their
 # targets.
@@ -9,6 +9,10 @@ add_library(asciichat-project-includes INTERFACE)
 function(asciichat_apply_project_settings directory)
   get_property(_targets DIRECTORY "${directory}" PROPERTY BUILDSYSTEM_TARGETS)
   foreach(_target IN LISTS _targets)
+    get_target_property(_host_tool "${_target}" ASCIICHAT_HOST_TOOL)
+    if(_host_tool)
+      continue()
+    endif()
     get_target_property(_type "${_target}" TYPE)
     if(
       NOT _type MATCHES
@@ -80,8 +84,7 @@ function(asciichat_apply_project_settings directory)
       set_property(
         TARGET "${_target}"
         APPEND
-        PROPERTY
-          LINK_LIBRARIES asciichat-project-options asciichat-project-includes)
+        PROPERTY LINK_LIBRARIES project-options project-includes)
     endif()
   endforeach()
   get_property(_children DIRECTORY "${directory}" PROPERTY SUBDIRECTORIES)

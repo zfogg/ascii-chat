@@ -19,8 +19,8 @@ include(CheckIncludeFile)
 # Available on: glibc (Linux), with libexecinfo (musl), macOS
 # Not available on: Windows, some embedded systems
 set(_saved_required_includes "${CMAKE_REQUIRED_INCLUDES}")
-if(USE_MUSL AND TARGET asciichat-libexecinfo)
-  get_target_property(_libexecinfo_includes asciichat-libexecinfo
+if(USE_MUSL AND TARGET libexecinfo)
+  get_target_property(_libexecinfo_includes libexecinfo
                       INTERFACE_INCLUDE_DIRECTORIES)
   if(_libexecinfo_includes)
     list(APPEND CMAKE_REQUIRED_INCLUDES ${_libexecinfo_includes})
@@ -34,9 +34,7 @@ if(HAVE_EXECINFO_H)
     STATUS
       "${BoldGreen}Found${ColorReset} header: ${BoldCyan}execinfo.h${ColorReset} (backtrace support)"
   )
-  target_compile_definitions(
-    asciichat-project-options
-    INTERFACE HAVE_EXECINFO_H=1)
+  target_compile_definitions(project-options INTERFACE HAVE_EXECINFO_H=1)
 else()
   message(
     STATUS
@@ -55,9 +53,7 @@ if(APPLE)
       STATUS
         "${BoldGreen}Found${ColorReset} header: ${BoldCyan}mach-o/dyld.h${ColorReset} (macOS dyld)"
     )
-    target_compile_definitions(
-      asciichat-project-options
-      INTERFACE HAVE_MACH_O_DYLD_H=1)
+    target_compile_definitions(project-options INTERFACE HAVE_MACH_O_DYLD_H=1)
   else()
     message(
       WARNING

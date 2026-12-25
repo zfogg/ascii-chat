@@ -376,7 +376,6 @@ static void *pipeline_capture_thread(void *arg) {
   if (snapshot_mode) {
     // Initialize duration estimate BEFORE encoding frames so PTS scaling works
     // from frame 1
-    extern uint64_t g_snapshot_actual_duration_ms;
     double snapshot_delay = GET_OPTION(snapshot_delay);
     g_snapshot_actual_duration_ms = (uint64_t)(snapshot_delay * 1000.0);
     if (snapshot_delay > 0.0 && snapshot_uses_frame_target) {
@@ -527,8 +526,6 @@ static void *pipeline_capture_thread(void *arg) {
 
         // Update with actual measured duration so encoder can scale frames
         // accurately
-        extern uint64_t g_snapshot_actual_duration_ms;
-        extern uint64_t g_snapshot_last_capture_elapsed_ns;
         uint64_t actual_ms = snapshot_uses_frame_target
                                  ? (uint64_t)(snapshot_delay * 1000.0)
                                  : (uint64_t)(elapsed * 1000.0);
@@ -771,9 +768,12 @@ asciichat_error_t session_pipeline_run_main(
     log_debug_every(US_PER_SEC_INT, "[PIPELINE_DEBUG] should_exit=%d, stop=%d",
                     exit_check, atomic_load_bool(&pipeline->stop));
 
-    platform_wakeup_wait(pipeline->display_ready, 100 * NS_PER_MS_INT);
     pipeline_frame_t *frame =
         atomic_ptr_exchange(&pipeline->display_pending, NULL);
+    if (!frame) {
+      platform_wakeup_wait(pipeline->display_ready, 16 * NS_PER_MS_INT);
+      frame = atomic_ptr_exchange(&pipeline->display_pending, NULL);
+    }
 
     if (!frame) {
       if (atomic_load_bool(&pipeline->capture_finished) &&

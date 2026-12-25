@@ -18,7 +18,9 @@ pytestmark = [pytest.mark.integration, pytest.mark.cli]
 def test_config_create_format_and_output_path(
     binary, tmp_path, test_environment, format_name, prefix
 ):
-    output = tmp_path / "settings"
+    output = tmp_path / (
+        "settings" if format_name == "toml" else f"settings.{format_name}"
+    )
     command = [str(binary), "--config-create", format_name]
 
     def run(args):
@@ -34,6 +36,21 @@ def test_config_create_format_and_output_path(
     assert output.read_bytes().replace(b"\r\n", b"\n") == stdout.stdout.replace(
         b"\r\n", b"\n"
     )
+
+
+@pytest.mark.parametrize("format_name", ["json", "yaml", "yml"])
+def test_config_create_rejects_extensionless_non_toml(
+    binary, tmp_path, test_environment, format_name
+):
+    output = tmp_path / "settings"
+    result = subprocess.run(
+        [str(binary), "--config-create", format_name, str(output)],
+        env=dict(test_environment, ASCII_CHAT_QUESTION_PROMPT_RESPONSE="y"),
+        capture_output=True,
+        timeout=30,
+    )
+    assert result.returncode != 0
+    assert not output.exists()
 
 
 def test_config_create_filepath_confirms_overwrite(binary, tmp_path, test_environment):

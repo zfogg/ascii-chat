@@ -14,6 +14,7 @@
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/util/parsing.h>
 #include <ascii-chat/util/pcre2.h>
+#include <ctype.h>
 #include <errno.h>
 #include <libflags/values.h>
 #include <limits.h>
@@ -277,6 +278,13 @@ asciichat_error_t parse_port(const char *str, uint16_t *out_port) {
   if (str[0] == '0' && str[1] != '\0') {
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Invalid port number: %s (leading zeros)", str);
+  }
+  for (const char *p = str; *p != '\0'; ++p) {
+    if (!isdigit((unsigned char)*p)) {
+      return SET_ERRNO(ERROR_INVALID_PARAM,
+                       "Invalid port number: %s (must contain only digits)",
+                       str);
+    }
   }
   if (!flags_parse_port(str, out_port))
     return SET_ERRNO(ERROR_INVALID_PARAM,
