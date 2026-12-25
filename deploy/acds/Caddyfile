@@ -2,6 +2,23 @@
 	admin off
 }
 
+discovery-service.ascii-chat.com {
+	handle /acds {
+		reverse_proxy https://discovery:27227 {
+			transport http {
+				tls_server_name 127.0.0.1
+				tls_trust_pool file /etc/caddy/acds-cert.pem
+			}
+		}
+	}
+	handle /ring {
+		reverse_proxy http://ring:8080
+	}
+	handle /health {
+		respond 200
+	}
+}
+
 discovery.ascii-chat.com {
 	handle /acds {
 		reverse_proxy https://discovery:27227 {

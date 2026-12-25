@@ -14,8 +14,8 @@ from urllib.request import Request, urlopen
 
 
 CALL_ORIGIN = "https://web.ascii-chat.com"
-PUBLIC_ACDS = "wss://discovery.ascii-chat.com/acds"
-NATIVE_ACDS = "discovery.ascii-chat.com:27225"
+PUBLIC_ACDS = "wss://discovery-service.ascii-chat.com/acds"
+NATIVE_ACDS = "discovery-service.ascii-chat.com:27225"
 CREATION_LOG = Path("/acds/acds-events.json")
 
 

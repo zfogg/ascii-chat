@@ -1,6 +1,6 @@
 const VISUALIZATION_READ_SAMPLES = 1024;
-const CALL_ACDS = "wss://discovery.ascii-chat.com/acds";
-const CALL_RING_URL = "https://discovery.ascii-chat.com/ring";
+const CALL_ACDS = "wss://discovery-service.ascii-chat.com/acds";
+const CALL_RING_URL = "https://discovery-service.ascii-chat.com/ring";
 const CALL_WAIT_MS = 60 * 60 * 1000;
 import { fetchSessionStrings } from "@ascii-chat/shared/utils";
 import { FramePresentationScheduler } from "ascii-chat/network/FramePresentationScheduler";
