@@ -298,7 +298,6 @@ runs:
             "pkg-config:pkg-config" \
             "nasm:nasm" \
             "gperf:gperf" \
-            "meson:meson" \
             "autoconf:autoconf" \
             "automake:automake" \
             "glibtool:libtool"; do
@@ -309,6 +308,12 @@ runs:
               brew install "$pkg" || true
             fi
           done
+          if ! command -v meson >/dev/null 2>&1; then
+            echo "Installing meson via pip (avoids Homebrew python@3.15 source build)..."
+            python3 -m pip install --user meson || python3 -m pip install --user --break-system-packages meson || true
+            user_bin="$(python3 -m site --user-base)/bin"
+            echo "$user_bin" >> "$GITHUB_PATH"
+          fi
         else
           echo "Running scripts/install-deps.sh to install build dependencies..."
           # install-deps.sh handles all Homebrew package installation
