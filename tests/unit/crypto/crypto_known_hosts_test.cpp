@@ -71,8 +71,19 @@ void teardown_crypto_known_hosts_tests(void) {
 }
 
 struct KnownHostsFixture {
-  KnownHostsFixture() { setup_crypto_known_hosts_tests(); }
-  ~KnownHostsFixture() { teardown_crypto_known_hosts_tests(); }
+  platform_application_config_t previous_config;
+  KnownHostsFixture() : previous_config(*platform_application_config()) {
+    platform_application_config_t identity = previous_config;
+    identity.app_name = "ascii-chat";
+    identity.config_directory = "ascii-chat";
+    identity.data_directory = "ascii-chat";
+    (void)platform_set_application_config(&identity);
+    setup_crypto_known_hosts_tests();
+  }
+  ~KnownHostsFixture() {
+    teardown_crypto_known_hosts_tests();
+    (void)platform_set_application_config(&previous_config);
+  }
 };
 
 // Declare test suite with custom init/fini functions

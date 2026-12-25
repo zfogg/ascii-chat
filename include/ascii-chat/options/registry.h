@@ -383,9 +383,9 @@ const option_metadata_t *options_registry_get_metadata(const char *long_name);
  * }
  * ```
  */
-const char **options_registry_get_enum_values(const char *option_name,
-                                              const char ***descriptions,
-                                              size_t *count);
+ASCIICHAT_API const char **
+options_registry_get_enum_values(const char *option_name,
+                                 const char ***descriptions, size_t *count);
 
 /**
  * @brief Get numeric range for an option

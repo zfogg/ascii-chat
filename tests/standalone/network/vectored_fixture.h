@@ -543,8 +543,8 @@ static inline void media_wire_compatibility(void) {
                    ERROR_INVALID_PARAM);
   VECTORED_REQUIRE(acip_send_audio_opus_batch(&transport, "abcdef", 6, sizes, 2,
                                               48000, 20) == ASCIICHAT_OK);
-  VECTORED_REQUIRE(acip_send_image_frame(&transport, "abcdefghijkl", 2, 2, 0) ==
-                   ASCIICHAT_OK);
+  VECTORED_REQUIRE(acip_send_image_frame(&transport, "abcdefghijkl", 2, 2,
+                                         PIXEL_FORMAT_RGB) == ASCIICHAT_OK);
   acip_frame_workspace_t workspace = {0};
   VECTORED_REQUIRE(acip_send_ascii_frame(&transport, &workspace, text,
                                          sizeof(text), 64, 64,

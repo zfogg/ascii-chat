@@ -93,8 +93,8 @@ const char *palette_type_to_string(palette_type_t type);
  * @param input Invalid enum value string
  * @return Suggested enum value, or NULL if no close match
  */
-const char *asciichat_suggest_enum_value(const char *option_name,
-                                         const char *input);
+ASCIICHAT_API const char *asciichat_suggest_enum_value(const char *option_name,
+                                                       const char *input);
 
 #ifdef __cplusplus
 }

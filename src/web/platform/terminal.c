@@ -16,6 +16,9 @@
 #include <ascii-chat/common/limits.h>
 #include <ascii-chat/terminal/fd/reader.h>
 #include <ascii-chat/tui/controller.h>
+#include <ascii-chat/tui/input.h>
+#include <ascii-chat/tui/notice.h>
+#include <emscripten.h>
 #include <libplatform/terminal.h>
 #include <options/options.h>
 #include <stdbool.h>
@@ -372,6 +375,47 @@ asciichat_error_t ui_controller_write(int fd, const char *data, size_t len) {
 void ui_controller_title_ready(void) {}
 void ui_controller_title_activity(ui_title_activity_t activity) {
   (void)activity;
+}
+
+static ui_prompt_kind_t g_wasm_prompt_kind = UI_PROMPT_INPUT;
+
+// clang-format off
+EM_JS(int, js_browser_input_prompt,
+      (const char *prompt_ptr, char *buffer, size_t max_len), {
+        if (typeof window === 'undefined' ||
+            typeof window.prompt !== 'function') {
+          return -2;
+        }
+        var message = prompt_ptr ? UTF8ToString(prompt_ptr) : '';
+        var answer = window.prompt(message);
+        if (answer === null) {
+          return -1;
+        }
+        stringToUTF8(answer, buffer, max_len);
+        return 0;
+      });
+// clang-format on
+
+ui_prompt_kind_t ui_notice_prompt_kind(void) { return g_wasm_prompt_kind; }
+
+asciichat_error_t ui_input_prompt(const char *prompt, char *buffer,
+                                  size_t max_len, prompt_opts_t opts) {
+  if (!buffer || max_len == 0) {
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid prompt output buffer");
+  }
+  buffer[0] = '\0';
+  ui_prompt_kind_t previous_kind = g_wasm_prompt_kind;
+  g_wasm_prompt_kind = opts.kind;
+  int rc = js_browser_input_prompt(prompt ? prompt : "", buffer, max_len);
+  g_wasm_prompt_kind = previous_kind;
+  if (rc == 0) {
+    return ASCIICHAT_OK;
+  }
+  if (rc == -1) {
+    return SET_ERRNO(ERROR_GENERAL, "Browser prompt cancelled by user");
+  }
+  return SET_ERRNO(ERROR_NOT_SUPPORTED,
+                   "Browser window.prompt() is unavailable in this context");
 }
 
 /** @} */
