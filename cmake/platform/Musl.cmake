@@ -34,6 +34,12 @@ function(configure_musl_pre_project BUILD_TYPE_PARAM)
   cmake_dependent_option(
     USE_MUSL "Build against musl libc with Clang" ${_default}
     "CMAKE_HOST_SYSTEM_NAME STREQUAL Linux" OFF)
+  if(USE_MUSL AND NOT CMAKE_UTILS_LINKER_ORDER)
+    set(CMAKE_UTILS_LINKER_ORDER "LLVM;BFD;SYSTEM;LD"
+        CACHE
+          STRING "Musl linker preference (avoid gold --no-dynamic-linker)" FORCE
+    )
+  endif()
   if(USE_MUSL AND NOT CMAKE_TOOLCHAIN_FILE)
     get_filename_component(
       _musl_toolchain

@@ -31,8 +31,7 @@ if(
   OR
   USE_MUSL
   OR
-  (CMAKE_BUILD_TYPE STREQUAL "Release" AND UNIX AND NOT APPLE
-       AND NOT BUILD_SHARED_LIBS))
+  (CMAKE_BUILD_TYPE STREQUAL "Release" AND UNIX AND NOT BUILD_SHARED_LIBS))
   include("${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake")
   include("${CMAKE_CURRENT_LIST_DIR}/../utils/CachedChildLibrary.cmake")
 
