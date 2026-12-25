@@ -144,7 +144,7 @@ function(asciichat_build_aec3)
   # compile the sources again.
   set(_aec3_project "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/webrtc-aec3")
   file(SHA256 "${_aec3_project}/CMakeLists.txt" _aec3_project_hash)
-  if(WIN32)
+  if(WIN32 AND NOT MINGW)
     foreach(_language C CXX)
       if(NOT "${CMAKE_${_language}_FLAGS}" MATCHES
          "(^|[ \t])[-/]D_CRT_SECURE_NO_WARNINGS([= \t]|$)")

@@ -16,7 +16,7 @@ macro(asciichat_dependency_defaults)
   set(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS ON)
   set(BUILD_TESTING OFF)
   set(BUILD_TESTS OFF)
-  if(WIN32)
+  if(WIN32 AND NOT MINGW)
     foreach(_language C CXX)
       if(NOT "${CMAKE_${_language}_FLAGS}" MATCHES
          "(^|[ \t])[-/]D_CRT_SECURE_NO_WARNINGS([= \t]|$)")

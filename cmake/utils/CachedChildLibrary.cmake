@@ -23,7 +23,7 @@ function(
   endif()
   set(_asciichat_first_party_deps
       libflags gotel sequel libplatform libplatform-musl ascii-chat)
-  if(WIN32 AND NOT name IN_LIST _asciichat_first_party_deps)
+  if(WIN32 AND NOT MINGW AND NOT name IN_LIST _asciichat_first_party_deps)
     foreach(_language C CXX)
       if(NOT "${CMAKE_${_language}_FLAGS}" MATCHES
          "(^|[ \t])[-/]D_CRT_SECURE_NO_WARNINGS([= \t]|$)")

@@ -160,6 +160,9 @@ function(asciichat_configure_quic)
       if(
         WIN32
         AND
+        NOT
+        MINGW
+        AND
         _variable
         STREQUAL
         "CMAKE_C_FLAGS"
@@ -173,7 +176,9 @@ function(asciichat_configure_quic)
       list(APPEND _quic_common_args "-D${_variable}:STRING=${_quic_var_value}")
     endif()
   endforeach()
-  if(WIN32 AND (NOT DEFINED CMAKE_C_FLAGS OR "${CMAKE_C_FLAGS}" STREQUAL ""))
+  if(
+    WIN32 AND NOT MINGW AND
+    (NOT DEFINED CMAKE_C_FLAGS OR "${CMAKE_C_FLAGS}" STREQUAL ""))
     list(APPEND _quic_common_args
          "-DCMAKE_C_FLAGS:STRING=-D_CRT_SECURE_NO_WARNINGS")
   endif()

@@ -36,7 +36,7 @@ endif()
 
 # Enable CTest if any tests are being built (Catch2 or lib runtime)
 if(BUILD_TESTS)
-  if(WIN32)
+  if(WIN32 AND NOT MINGW)
     add_compile_definitions(_CRT_SECURE_NO_WARNINGS)
   endif()
   enable_testing()

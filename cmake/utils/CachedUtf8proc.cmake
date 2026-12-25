@@ -35,7 +35,14 @@ if(NOT TARGET utf8proc)
       VCPKG_HOST_TRIPLET)
   set(_utf8proc_parent_c_flags "${CMAKE_C_FLAGS}")
   if(
-    WIN32 AND NOT "${CMAKE_C_FLAGS}" MATCHES
+    WIN32
+    AND
+    NOT
+    MINGW
+    AND
+    NOT
+    "${CMAKE_C_FLAGS}"
+    MATCHES
     "(^|[ \t])[-/]D_CRT_SECURE_NO_WARNINGS([= \t]|$)")
     string(APPEND CMAKE_C_FLAGS " -D_CRT_SECURE_NO_WARNINGS")
   endif()
