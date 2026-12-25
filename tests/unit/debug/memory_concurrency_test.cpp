@@ -19,13 +19,18 @@ static void memory_report_cleanup(void) {
     fclose(report_file);
     report_file = NULL;
   }
-  if (report_directory[0])
+  if (report_directory[0]) {
     platform_rmdir_recursive(report_directory);
+    report_directory[0] = '\0';
+  }
   debug_memory_set_quiet_mode(true);
 }
 TEST_CASE("memory_concurrency/"
           "aligned_ownership_and_reallocation_are_reflected_in_live_reports",
           "[memory_concurrency] [unit]") {
+  struct MemoryReportGuard {
+    ~MemoryReportGuard() { memory_report_cleanup(); }
+  } guard;
   REQUIRE((platform_mkdtemp(report_directory, sizeof(report_directory),
                             "memory-report")) == (ASCIICHAT_OK));
   char path[PLATFORM_MAX_PATH_LENGTH];

@@ -178,10 +178,18 @@ else()
   # Fall back to pkg-config if CMake config not found
   include(FindPkgConfig)
   pkg_check_modules(ZSTD_PKG REQUIRED libzstd)
+  pkg_get_variable(_zstd_pkg_libdir libzstd libdir)
   find_library(
     _asciichat_zstd_library
     NAMES zstd
-    HINTS ${ZSTD_PKG_LIBRARY_DIRS}
+    HINTS
+      ${ZSTD_PKG_LIBRARY_DIRS}
+      ${_zstd_pkg_libdir}
+      /usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}
+      /usr/lib/x86_64-linux-gnu
+      /usr/lib/aarch64-linux-gnu
+      /usr/lib
+      /usr/local/lib
     REQUIRED)
   if(NOT TARGET zstd-system)
     add_library(zstd-system UNKNOWN IMPORTED GLOBAL)
