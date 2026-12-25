@@ -154,6 +154,31 @@ if(USE_MUSL)
 
   set(LIBGPG_ERROR_PREFIX "${DEPENDENCY_CACHE_BUILD_DIR}/libgpg-error/install")
   set(LIBGPG_ERROR_BUILD_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/libgpg-error/build")
+  set(_libgpg_error_cc_wrapper "${LIBGPG_ERROR_BUILD_DIR}/musl-cc.sh")
+  file(MAKE_DIRECTORY "${LIBGPG_ERROR_BUILD_DIR}")
+  file(
+    WRITE "${_libgpg_error_cc_wrapper}"
+    "#!/bin/sh
+case \" \$* \" in
+  *\" -c \"*|*\" -E \"*|*\" -S \"*|*\" -M \"*|*\" -MM \"*|*\" --version \"*|*\" -v \"*)
+    exec \"${ASCIICHAT_CLANG_EXECUTABLE}\" \"\$@\"
+    ;;
+  *)
+    exec \"${ASCIICHAT_CLANG_EXECUTABLE}\" \"\$@\" -Wl,--start-group -lc -lm \"${ASCIICHAT_COMPILER_RT_BUILTINS}\" -Wl,--end-group
+    ;;
+esac
+")
+  file(
+    CHMOD
+    "${_libgpg_error_cc_wrapper}"
+    PERMISSIONS
+    OWNER_READ
+    OWNER_WRITE
+    OWNER_EXECUTE
+    GROUP_READ
+    GROUP_EXECUTE
+    WORLD_READ
+    WORLD_EXECUTE)
 
   externalproject_add(
     libgpg-error-musl
@@ -169,7 +194,7 @@ if(USE_MUSL)
       ${CMAKE_COMMAND}
       -E
       env
-      "CC=${ASCIICHAT_CLANG_EXECUTABLE}"
+      "CC=${_libgpg_error_cc_wrapper}"
       "CFLAGS=${MUSL_KERNEL_CFLAGS} ${ASCIICHAT_MUSL_TARGET_FLAG} -fPIC"
       "LDFLAGS=${MUSL_DEP_LDFLAGS}"
       "LIBS=-Wl,--start-group -lc -lm ${ASCIICHAT_COMPILER_RT_BUILTINS} -Wl,--end-group"
@@ -187,11 +212,12 @@ if(USE_MUSL)
       ${CMAKE_COMMAND}
       -E
       env
-      "CC=${ASCIICHAT_CLANG_EXECUTABLE}"
+      "CC=${_libgpg_error_cc_wrapper}"
       "CFLAGS=${MUSL_KERNEL_CFLAGS} ${ASCIICHAT_MUSL_TARGET_FLAG} -fPIC"
       "LDFLAGS=${MUSL_DEP_LDFLAGS}"
       make
       -j
+      "CC=${_libgpg_error_cc_wrapper}"
     INSTALL_COMMAND make install
     BUILD_BYPRODUCTS "${LIBGPG_ERROR_PREFIX}/lib/libgpg-error.a"
     LOG_DOWNLOAD TRUE
