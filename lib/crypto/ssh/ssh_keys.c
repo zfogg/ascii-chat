@@ -1,8 +1,7 @@
 /**
  * @file
  * @ingroup keys
- * @brief 🔐 SSH key parsing and management for RSA, ECDSA, and Ed25519 key
- * types
+ * @brief SSH key parsing and decryption backed by libssh
  */
 
 /**
@@ -10,1169 +9,708 @@
  * @{
  */
 
-/* Storage capacities in elements; text buffers include the terminating NUL. */
-#define CRYPTO_SSH_SSH_KEYS_CIPHERNAME_BUFFER_SIZE 32
-#define CRYPTO_SSH_SSH_KEYS_KDFNAME_BUFFER_SIZE 32
-
-/* Existing buffer budgets in bytes, including NUL for text storage. */
 #define SSH_PASSWORD_INPUT_BUFFER_SIZE 1024
 
-/* Existing buffer budgets in bytes, including NUL for text storage. */
-#define SSH_BCRYPT_SALT_SIZE 16
-
-#include <ascii-chat/crypto/sizes.h>
-#include <ascii-chat/tui/notice.h>
-#include <recast/defer.h>
-
-#include <ascii-chat-deps/bearssl/inc/bearssl.h>
-#include <ascii-chat-deps/libsodium-bcrypt-pbkdf/include/sodium_bcrypt_pbkdf.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/crypto.h> // Includes <sodium.h>
-#include <ascii-chat/crypto/regex.h>
+#include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/crypto/ssh/ssh_agent.h>
 #include <ascii-chat/crypto/ssh/ssh_keys.h>
+#include <ascii-chat/tui/notice.h>
 #include <ascii-chat/util/bytes.h>
 #include <ascii-chat/util/password.h>
 #include <ascii-chat/util/path.h>
 #include <ascii-chat/util/string.h>
 #include <libplatform/filesystem.h>
+#include <recast/defer.h>
+
+#ifndef EMSCRIPTEN_BUILD
+#include <ascii-chat-deps/bearssl/inc/bearssl.h>
+#include <ascii-chat-deps/libsodium-bcrypt-pbkdf/include/sodium_bcrypt_pbkdf.h>
+#include <libssh/libssh.h>
+#endif
+
 #include <stdckdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
-
-#ifndef _WIN32
-#include <sys/wait.h>
-#include <unistd.h>
-#endif
 #include <sys/stat.h>
 
-// =============================================================================
-// Helper Functions
-// =============================================================================
-
-// Forward declarations
-static asciichat_error_t base64_decode_ssh_key(const char *base64,
-                                               size_t base64_len,
-                                               uint8_t **blob_out,
-                                               size_t *blob_len);
-#ifndef EMSCRIPTEN_BUILD
-static asciichat_error_t decrypt_openssh_private_key(
-    const uint8_t *encrypted_blob, size_t blob_len, const char *passphrase,
-    const uint8_t *salt, size_t salt_len, uint32_t rounds,
-    const char *cipher_name, uint8_t **decrypted_out, size_t *decrypted_len);
-
-/**
- * @brief Decrypt OpenSSH encrypted private key using AES-CTR or AES-CBC
- *
- * Uses BearSSL for AES decryption and sodium_bcrypt_pbkdf for key derivation.
- *
- * @param encrypted_blob Encrypted data (including IV)
- * @param blob_len Length of encrypted data
- * @param passphrase User's passphrase
- * @param salt bcrypt salt from KDF options
- * @param salt_len Salt length (typically 16 bytes)
- * @param rounds Number of bcrypt rounds
- * @param cipher_name Cipher algorithm ("aes256-ctr" or "aes256-cbc")
- * @param iv Initialization vector (16 bytes)
- * @param decrypted_out Output buffer for decrypted data
- * @param decrypted_len Output length of decrypted data
- * @return ASCIICHAT_OK on success, error code on failure
- */
-static asciichat_error_t decrypt_openssh_private_key(
-    const uint8_t *encrypted_blob, size_t blob_len, const char *passphrase,
-    const uint8_t *salt, size_t salt_len, uint32_t rounds,
-    const char *cipher_name, uint8_t **decrypted_out, size_t *decrypted_len) {
-  // OpenSSH uses: key_len + iv_len derived from bcrypt_pbkdf
-  // For AES-256: key=32 bytes, iv=16 bytes = 48 bytes total
-  const size_t key_size = 32;
-  const size_t iv_size = 16;
-  const size_t derived_size = key_size + iv_size;
-
-  SAFE_MALLOC_DEFER_FREE(derived, derived_size, uint8_t *);
-  if (!derived) {
-    return SET_ERRNO(ERROR_MEMORY,
-                     "Failed to allocate memory for key derivation");
-  }
-  defer(sodium_memzero(derived, derived_size));
-
-  // Use libsodium-bcrypt-pbkdf (OpenBSD implementation)
-  if (sodium_bcrypt_pbkdf(passphrase, strlen(passphrase), salt, salt_len,
-                          derived, derived_size, rounds) != 0) {
-    return SET_ERRNO(
-        ERROR_CRYPTO_KEY,
-        "Failed to derive decryption key with sodium_bcrypt_pbkdf");
-  }
-
-  const uint8_t *key = derived;
-  const uint8_t *derived_iv = derived + key_size;
-
-  // Decrypt using BearSSL
-  SAFE_MALLOC_DEFER_FREE(decrypted, blob_len, uint8_t *);
-  if (!decrypted) {
-    return SET_ERRNO(ERROR_MEMORY, "Failed to allocate memory for decryption");
-  }
-
-  if (strcmp(cipher_name, "aes256-ctr") == 0) {
-    // AES-256-CTR decryption using BearSSL
-    // OpenSSH derives a full 16-byte IV from bcrypt_pbkdf
-    // BearSSL expects: 12-byte nonce + 4-byte counter (big-endian uint32)
-    // We split the 16-byte IV: first 12 bytes as nonce, last 4 bytes as initial
-    // counter
-    br_aes_ct_ctr_keys aes_ctx;
-    br_aes_ct_ctr_init(&aes_ctx, key, key_size);
-
-    // Extract initial counter value from bytes 12-15 of derived IV (big-endian)
-    uint32_t initial_counter =
-        ((uint32_t)derived_iv[12] << 24) | ((uint32_t)derived_iv[13] << 16) |
-        ((uint32_t)derived_iv[14] << 8) | ((uint32_t)derived_iv[15]);
-
-    // Decrypt in-place
-    memcpy(decrypted, encrypted_blob, blob_len);
-    br_aes_ct_ctr_run(&aes_ctx, derived_iv, initial_counter, decrypted,
-                      blob_len);
-  } else if (strcmp(cipher_name, "aes256-cbc") == 0) {
-    // AES-256-CBC decryption using BearSSL
-    br_aes_ct_cbcdec_keys aes_ctx;
-    br_aes_ct_cbcdec_init(&aes_ctx, key, key_size);
-
-    // Copy IV to working buffer
-    uint8_t working_iv[AES_IV_SIZE];
-    memcpy(working_iv, derived_iv, sizeof(working_iv));
-
-    // Decrypt in-place
-    memcpy(decrypted, encrypted_blob, blob_len);
-    br_aes_ct_cbcdec_run(&aes_ctx, working_iv, decrypted, blob_len);
-  } else {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Unsupported cipher: %s", cipher_name);
-  }
-
-  *decrypted_out = decrypted;
-  decrypted = NULL;
-  *decrypted_len = blob_len;
-
-  return ASCIICHAT_OK;
-}
+#ifndef _WIN32
+#include <unistd.h>
 #endif
 
-// Base64 decode SSH key blob
-static asciichat_error_t base64_decode_ssh_key(const char *base64,
-                                               size_t base64_len,
-                                               uint8_t **blob_out,
-                                               size_t *blob_len) {
-  if (!base64 || !blob_out || !blob_len) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Invalid parameters for base64 decode");
-  }
-
-  // Allocate max possible size
-  *blob_out = SAFE_MALLOC(base64_len, uint8_t *);
-
-  const char *end;
-  int result =
-      sodium_base642bin(*blob_out, base64_len, base64, base64_len,
-                        NULL, // ignore chars
-                        blob_len, &end, sodium_base64_VARIANT_ORIGINAL);
-
-  if (result != 0) {
-    SAFE_FREE(*blob_out);
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to decode base64 SSH key data");
-  }
-
-  return ASCIICHAT_OK;
-}
-
 // =============================================================================
-// SSH Key Parsing Implementation
+// Internal OpenSSH Binary & PEM Helpers
 // =============================================================================
-
-asciichat_error_t
-parse_ssh_ed25519_line(const char *line,
-                       uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE]) {
-  if (!line || !ed25519_pk) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Invalid parameters: line=%p, ed25519_pk=%p", line,
-                     ed25519_pk);
-  }
-
-  // Use regex to parse and extract SSH public key components
-  char *base64_key = NULL, *comment = NULL;
-  if (!crypto_regex_match_public_key(line, &base64_key, &comment)) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "SSH key line does not match expected format");
-  }
-
-  defer(SAFE_FREE(base64_key));
-  defer(SAFE_FREE(comment));
-
-  // Base64 decode
-  uint8_t *blob;
-  size_t blob_len;
-  if (base64_decode_ssh_key(base64_key, strlen(base64_key), &blob, &blob_len) !=
-      0) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to decode SSH key base64 data");
-  }
-
-  defer(SAFE_FREE(blob));
-
-  // Parse SSH key blob structure:
-  // [4 bytes: length of "ssh-ed25519"]
-  // [11 bytes: "ssh-ed25519"]
-  // [4 bytes: length of public key (32)]
-  // [32 bytes: Ed25519 public key]
-
-  if (blob_len < SSH_KEY_HEADER_SIZE) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "SSH key blob too small: %zu bytes (expected at least %d)",
-                     blob_len, SSH_KEY_HEADER_SIZE);
-  }
-
-  // Extract Ed25519 public key (last 32 bytes)
-  memcpy(ed25519_pk, blob + blob_len - ED25519_PUBLIC_KEY_SIZE,
-         ED25519_PUBLIC_KEY_SIZE);
-
-  return ASCIICHAT_OK;
-}
-
-typedef struct {
-  char *file_content;
-  uint8_t *key_blob;
-  size_t key_blob_len;
-  size_t offset;
-  size_t private_end;
-  uint32_t ciphername_len;
-  size_t ciphername_pos;
-  bool is_encrypted;
-  uint32_t kdfname_len;
-  size_t kdfname_pos;
-  uint32_t kdfoptions_len;
-  uint32_t bcrypt_rounds;
-  uint32_t salt_len;
-  char *password;
-  uint8_t *decrypted_blob;
-  size_t decrypted_blob_len;
-  size_t dec_offset;
-  char ciphername[CRYPTO_SSH_SSH_KEYS_CIPHERNAME_BUFFER_SIZE];
-  uint8_t bcrypt_salt[SSH_BCRYPT_SALT_SIZE];
-  uint8_t ed25519_pubkey[ED25519_PUBLIC_KEY_SIZE];
-  /**
-   * @brief The useful part of ssh private key parse is in `file_content`,
-   * `key_blob`, `key_blob_len`, `offset`: together they describe what is
-   * pending, who owns it, and how much data is valid. Keep the object with its
-   * parent operation and use the parent cleanup path.
-   */
-} ssh_private_key_parse_t;
 
 static bool ssh_field_fits(size_t offset, size_t length, size_t end) {
   size_t field_end;
   return !ckd_add(&field_end, offset, length) && field_end <= end;
 }
 
-static void ssh_private_key_clear_password(ssh_private_key_parse_t *state) {
-  if (state->password) {
-    sodium_memzero(state->password, strlen(state->password));
-    SAFE_FREE(state->password);
+static asciichat_error_t base64_decode_ssh_key(const char *base64,
+                                               size_t base64_len,
+                                               uint8_t **blob_out,
+                                               size_t *blob_len) {
+  if (!base64 || base64_len == 0 || !blob_out || !blob_len) {
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid base64 decode parameters");
   }
+
+  size_t max_decoded_len = (base64_len * 3) / 4 + 4;
+  SAFE_MALLOC_DEFER_FREE(blob, max_decoded_len, uint8_t *);
+  if (!blob) {
+    return SET_ERRNO(ERROR_MEMORY,
+                     "Failed to allocate memory for base64 decode");
+  }
+
+  size_t decoded_len = 0;
+  if (sodium_base642bin(blob, max_decoded_len, base64, base64_len, " \t\r\n",
+                        &decoded_len, NULL,
+                        sodium_base64_VARIANT_ORIGINAL) != 0) {
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to decode base64 SSH key");
+  }
+
+  *blob_out = blob;
+  blob = NULL;
+  *blob_len = decoded_len;
+  return ASCIICHAT_OK;
 }
 
-static void ssh_private_key_cleanup(ssh_private_key_parse_t *state) {
-  ssh_private_key_clear_password(state);
-  if (state->decrypted_blob) {
-    sodium_memzero(state->decrypted_blob, state->decrypted_blob_len);
-    SAFE_FREE(state->decrypted_blob);
+static asciichat_error_t decode_openssh_pem_blob(const char *pem_text,
+                                                 const char *label,
+                                                 uint8_t **blob_out,
+                                                 size_t *blob_len_out) {
+  const char *start = strstr(pem_text, "-----BEGIN OPENSSH PRIVATE KEY-----");
+  const char *end = strstr(pem_text, "-----END OPENSSH PRIVATE KEY-----");
+  if (!start || !end || end <= start) {
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Invalid OpenSSH private key PEM markers: %s", label);
   }
-  if (state->key_blob) {
-    sodium_memzero(state->key_blob, state->key_blob_len);
-    SAFE_FREE(state->key_blob);
+  start += strlen("-----BEGIN OPENSSH PRIVATE KEY-----");
+  while (start < end && (*start == '\r' || *start == '\n')) {
+    start++;
   }
-  if (state->file_content)
-    sodium_memzero(state->file_content, strlen(state->file_content));
-  SAFE_FREE(state->file_content);
+  if (start >= end) {
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Empty OpenSSH private key body: %s",
+                     label);
+  }
+  return base64_decode_ssh_key(start, (size_t)(end - start), blob_out,
+                               blob_len_out);
+}
+
+/**
+ * Parse an OpenSSH openssh-key-v1 binary blob header (and optionally the
+ * unencrypted private section) to extract the Ed25519 public key and seed.
+ */
+static asciichat_error_t
+parse_openssh_v1_blob(const uint8_t *blob, size_t blob_len, const char *label,
+                      bool *is_encrypted, char *ciphername_out,
+                      size_t ciphername_cap,
+                      uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE],
+                      uint8_t seed_out[ED25519_SEED_SIZE]) {
+  static const char magic[] = "openssh-key-v1";
+  size_t off = 0;
+  if (blob_len < sizeof(magic) || memcmp(blob, magic, sizeof(magic)) != 0) {
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Invalid OpenSSH private key magic header: %s", label);
+  }
+  off += sizeof(magic);
+
+  // ciphername
+  if (!ssh_field_fits(off, 4, blob_len))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated ciphername: %s", label);
+  uint32_t cipher_len = read_u32_be(blob + off);
+  off += 4;
+  if (!ssh_field_fits(off, cipher_len, blob_len))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated ciphername data: %s", label);
+  bool encrypted = !(cipher_len == 4 && memcmp(blob + off, "none", 4) == 0);
+  if (is_encrypted)
+    *is_encrypted = encrypted;
+  if (ciphername_out && ciphername_cap > 0) {
+    size_t copy_len =
+        cipher_len < ciphername_cap - 1 ? cipher_len : ciphername_cap - 1;
+    memcpy(ciphername_out, blob + off, copy_len);
+    ciphername_out[copy_len] = '\0';
+  }
+  off += cipher_len;
+
+  // kdfname
+  if (!ssh_field_fits(off, 4, blob_len))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated kdfname: %s", label);
+  uint32_t kdf_len = read_u32_be(blob + off);
+  off += 4;
+  if (!ssh_field_fits(off, kdf_len, blob_len))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated kdfname data: %s", label);
+  off += kdf_len;
+
+  // kdfoptions
+  if (!ssh_field_fits(off, 4, blob_len))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated kdfoptions: %s", label);
+  uint32_t kdfopt_len = read_u32_be(blob + off);
+  off += 4;
+  if (!ssh_field_fits(off, kdfopt_len, blob_len))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated kdfoptions data: %s", label);
+  off += kdfopt_len;
+
+  // num_keys
+  if (!ssh_field_fits(off, 4, blob_len))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated num_keys: %s", label);
+  uint32_t num_keys = read_u32_be(blob + off);
+  off += 4;
+  if (num_keys != 1)
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Unsupported OpenSSH key count (%u): %s",
+                     num_keys, label);
+
+  // public key blob: [len][keytype][pubkey_bytes]
+  if (!ssh_field_fits(off, 4, blob_len))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated pubkey length: %s", label);
+  uint32_t pub_blob_len = read_u32_be(blob + off);
+  off += 4;
+  if (!ssh_field_fits(off, pub_blob_len, blob_len))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated pubkey blob: %s", label);
+  size_t pub_end = off + pub_blob_len;
+
+  if (!ssh_field_fits(off, 4, pub_end))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated pubkey type length: %s",
+                     label);
+  uint32_t kt_len = read_u32_be(blob + off);
+  off += 4;
+  if (!ssh_field_fits(off, kt_len, pub_end) || kt_len != 11 ||
+      memcmp(blob + off, "ssh-ed25519", 11) != 0) {
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "OpenSSH key is not Ed25519 (only ssh-ed25519 supported): "
+                     "%s",
+                     label);
+  }
+  off += kt_len;
+
+  if (!ssh_field_fits(off, 4, pub_end))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated Ed25519 pubkey length: %s",
+                     label);
+  uint32_t pk_len = read_u32_be(blob + off);
+  off += 4;
+  if (pk_len != ED25519_PUBLIC_KEY_SIZE ||
+      !ssh_field_fits(off, pk_len, pub_end))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid Ed25519 pubkey size (%u): %s",
+                     pk_len, label);
+
+  uint8_t header_pk[ED25519_PUBLIC_KEY_SIZE];
+  memcpy(header_pk, blob + off, ED25519_PUBLIC_KEY_SIZE);
+  if (pubkey_out)
+    memcpy(pubkey_out, header_pk, ED25519_PUBLIC_KEY_SIZE);
+  off = pub_end;
+
+  if (!seed_out) {
+    return ASCIICHAT_OK;
+  }
+  if (encrypted) {
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Expected unencrypted OpenSSH private section: %s", label);
+  }
+
+  // private section: [len][check1:4][check2:4][keytype][pub][priv(64)][comment]
+  if (!ssh_field_fits(off, 4, blob_len))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated privkey length: %s", label);
+  uint32_t priv_len = read_u32_be(blob + off);
+  off += 4;
+  if (!ssh_field_fits(off, priv_len, blob_len) || priv_len < 8)
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated privkey section: %s", label);
+  size_t priv_end = off + priv_len;
+
+  uint32_t check1 = read_u32_be(blob + off);
+  uint32_t check2 = read_u32_be(blob + off + 4);
+  off += 8;
+  if (check1 != check2) {
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "OpenSSH private key checkints mismatch: %s", label);
+  }
+
+  // keytype
+  if (!ssh_field_fits(off, 4, priv_end))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated private keytype: %s", label);
+  uint32_t p_kt_len = read_u32_be(blob + off);
+  off += 4;
+  if (!ssh_field_fits(off, p_kt_len, priv_end))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated private keytype data: %s",
+                     label);
+  off += p_kt_len;
+
+  // public key copy
+  if (!ssh_field_fits(off, 4, priv_end))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated private pubkey: %s", label);
+  uint32_t p_pk_len = read_u32_be(blob + off);
+  off += 4;
+  if (!ssh_field_fits(off, p_pk_len, priv_end))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated private pubkey data: %s",
+                     label);
+  off += p_pk_len;
+
+  // private key bytes: [32-byte seed][32-byte pubkey]
+  if (!ssh_field_fits(off, 4, priv_end))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated Ed25519 secret length: %s",
+                     label);
+  uint32_t sk_len = read_u32_be(blob + off);
+  off += 4;
+  if (sk_len != ED25519_PRIVATE_KEY_SIZE ||
+      !ssh_field_fits(off, sk_len, priv_end)) {
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid Ed25519 secret length (%u): %s",
+                     sk_len, label);
+  }
+
+  if (sodium_memcmp(blob + off + ED25519_SEED_SIZE, header_pk,
+                    ED25519_PUBLIC_KEY_SIZE) != 0) {
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "OpenSSH private key public key mismatch: %s", label);
+  }
+  memcpy(seed_out, blob + off, ED25519_SEED_SIZE);
+  return ASCIICHAT_OK;
+}
+
+static asciichat_error_t read_ssh_key_file(const char *key_path,
+                                           char **content_out) {
+  char *normalized = NULL;
+  defer(SAFE_FREE(normalized));
+  const char *validated_path = key_path;
+#ifndef EMSCRIPTEN_BUILD
+  asciichat_error_t path_rc =
+      path_validate_user_path(key_path, PATH_ROLE_KEY_PRIVATE, &normalized);
+  if (path_rc != ASCIICHAT_OK)
+    return path_rc;
+  validated_path = normalized;
+#endif
+
+  FILE *f = platform_fopen("file_stream", validated_path, "rb");
+  if (!f) {
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Failed to open SSH private key file: %s", key_path);
+  }
+  defer(SAFE_FCLOSE(f));
+
+  if (fseek(f, 0, SEEK_END) != 0)
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot seek SSH key file: %s",
+                     key_path);
+  long file_size = ftell(f);
+  if (file_size <= 0 || file_size > 1024 * 1024) {
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid SSH key file size (%ld): %s",
+                     file_size, key_path);
+  }
+  if (fseek(f, 0, SEEK_SET) != 0)
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot rewind SSH key file: %s",
+                     key_path);
+
+  size_t len = (size_t)file_size;
+  char *buf = SAFE_MALLOC(len + 1, char *);
+  if (!buf)
+    return SET_ERRNO(ERROR_MEMORY, "Failed to allocate SSH key buffer");
+  if (fread(buf, 1, len, f) != len) {
+    sodium_memzero(buf, len + 1);
+    SAFE_FREE(buf);
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to read SSH key file: %s",
+                     key_path);
+  }
+  buf[len] = '\0';
+  *content_out = buf;
+  return ASCIICHAT_OK;
 }
 
 #ifndef EMSCRIPTEN_BUILD
 static bool ssh_private_key_from_agent(const char *key_path,
                                        private_key_t *key_out) {
-  // First, check if we can get the key from ssh-agent (password-free)
-  // This requires reading the public key from the .pub file
-  char pub_key_path[BUFFER_SIZE_LARGE];
-  safe_snprintf(pub_key_path, sizeof(pub_key_path), "%s.pub", key_path);
-
-  FILE *pub_f = platform_fopen("file_stream", pub_key_path, "r");
-  if (pub_f) {
-    defer(SAFE_FCLOSE(pub_f));
-    char pub_line[BUFFER_SIZE_LARGE];
-    if (fgets(pub_line, sizeof(pub_line), pub_f)) {
-      public_key_t pub_key = {0};
-      pub_key.type = KEY_TYPE_ED25519;
-
-      if (parse_ssh_ed25519_line(pub_line, pub_key.key) == ASCIICHAT_OK) {
-        // Check if this key is in ssh-agent
-        if (ssh_agent_has_key(&pub_key)) {
-          log_dev("Key found in ssh-agent - using cached key (no password "
-                  "required)");
-          // Key is in agent, we can use it
-          memset(key_out, 0, sizeof(*key_out));
-          key_out->type = KEY_TYPE_ED25519;
-          key_out->use_ssh_agent = true;
-          memcpy(key_out->key.ed25519 + 32, pub_key.key,
-                 CRYPTO_PUBLIC_KEY_SIZE); // Copy public key to second half
-          memcpy(key_out->public_key, pub_key.key,
-                 ED25519_PUBLIC_KEY_SIZE); // Also store in public_key field
-          // Note: We don't have the private key seed, but ssh-agent will sign
-          // for us
-          return true;
-        } else {
-          log_debug("Key not found in ssh-agent - will decrypt from file");
-        }
-      }
-    }
-  }
-  return false;
-}
-
-#endif
-
-static asciichat_error_t
-ssh_private_key_read_file(ssh_private_key_parse_t *state,
-                          const char *key_path) {
-  // Validate the SSH key file first
-  asciichat_error_t validation_result = validate_ssh_key_file(key_path);
-  if (validation_result != ASCIICHAT_OK) {
-    return validation_result;
+  uint8_t pk[ED25519_PUBLIC_KEY_SIZE];
+  asciichat_errno_scope_t probe = errno_scope_begin();
+  asciichat_error_t rc =
+      ssh_extract_ed25519_pubkey_from_private_file(key_path, pk);
+  errno_scope_end(probe, ASCIICHAT_ERRNO_DISMISSED);
+  if (rc != ASCIICHAT_OK) {
+    return false;
   }
 
-  // Read the private key file
-  FILE *f = platform_fopen("file_stream", key_path, "r");
-  if (!f) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot read private key file: %s",
-                     key_path);
+  public_key_t pub_key = {0};
+  pub_key.type = KEY_TYPE_ED25519;
+  memcpy(pub_key.key, pk, ED25519_PUBLIC_KEY_SIZE);
+  if (!ssh_agent_has_key(&pub_key)) {
+    return false;
   }
 
-  defer(SAFE_FCLOSE(f));
-
-  // Read the entire file
-  state->file_content = NULL;
-  size_t file_size = 0;
-  char buffer[BUFFER_SIZE_XXLARGE];
-  size_t bytes_read;
-
-  while ((bytes_read = fread(buffer, 1, sizeof(buffer), f)) > 0) {
-    state->file_content =
-        SAFE_REALLOC(state->file_content, file_size + bytes_read + 1, char *);
-    if (!state->file_content) {
-      return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "Out of memory reading private key file");
-    }
-    memcpy(state->file_content + file_size, buffer, bytes_read);
-    file_size += bytes_read;
-  }
-
-  if (file_size == 0) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Private key file is empty: %s",
-                     key_path);
-  }
-
-  state->file_content[file_size] = '\0';
-  return ASCIICHAT_OK;
-}
-
-static asciichat_error_t
-ssh_private_key_decode_pem(ssh_private_key_parse_t *state,
-                           const char *key_path) {
-  // Use regex to extract base64 data from OpenSSH PEM format
-  char *pem_base64_data = NULL;
-  if (!crypto_regex_extract_pem_base64(state->file_content, &pem_base64_data)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid OpenSSH private key format: %s",
-                     key_path);
-  }
-
-  // Remove any whitespace/newlines from the base64 data
-  const size_t pem_length = strlen(pem_base64_data);
-  char *clean_base64 = SAFE_MALLOC(pem_length + 1, char *);
-  if (!clean_base64) {
-    sodium_memzero(pem_base64_data, pem_length);
-    SAFE_FREE(pem_base64_data);
-    ssh_private_key_cleanup(state);
-    return ERROR_MEMORY;
-  }
-  char *clean_ptr = clean_base64;
-  for (const char *p = pem_base64_data; *p; p++) {
-    if (*p != '\n' && *p != '\r' && *p != ' ' && *p != '\t') {
-      *clean_ptr++ = *p;
-    }
-  }
-  *clean_ptr = '\0';
-  sodium_memzero(pem_base64_data, pem_length);
-  SAFE_FREE(pem_base64_data);
-
-  // Decode the base64 data
-
-  asciichat_error_t decode_result =
-      base64_decode_ssh_key(clean_base64, strlen(clean_base64),
-                            &state->key_blob, &state->key_blob_len);
-  sodium_memzero(clean_base64, (size_t)(clean_ptr - clean_base64));
-  SAFE_FREE(clean_base64);
-
-  if (decode_result != ASCIICHAT_OK) {
-    ssh_private_key_cleanup(state);
-    return decode_result;
-  }
-  return ASCIICHAT_OK;
-}
-
-static asciichat_error_t
-ssh_private_key_read_header(ssh_private_key_parse_t *state,
-                            const char *key_path) {
-  // Parse the OpenSSH private key structure
-  // Format: [4 bytes: magic] [4 bytes: ciphername length] [ciphername] [4
-  // bytes: kdfname length] [kdfname]
-  //         [4 bytes: kdfoptions length] [kdfoptions] [4 bytes: num keys] [4
-  //         bytes: pubkey length] [pubkey] [4 bytes: privkey length] [privkey]
-
-  if (state->key_blob_len < 15) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "OpenSSH private key blob too small: %s",
-                     key_path);
-  }
-
-  // Check magic number (should be "openssh-key-v1\0")
-  if (memcmp(state->key_blob, "openssh-key-v1\0", 15) != 0) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid OpenSSH private key magic: %s",
-                     key_path);
-  }
-
-  state->offset = 15; // Skip magic
-
-  // Read ciphername
-  if (!ssh_field_fits(state->offset, 4, state->key_blob_len)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "OpenSSH private key truncated at ciphername: %s",
-                     key_path);
-  }
-
-  state->ciphername_len = read_u32_be(&state->key_blob[state->offset]);
-  state->offset += 4;
-
-  if (!ssh_field_fits(state->offset, state->ciphername_len,
-                      state->key_blob_len)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "OpenSSH private key truncated at ciphername data: %s",
-                     key_path);
-  }
-
-  // Store the position of ciphername for later use
-  state->ciphername_pos = state->offset;
-
-  // Check if key is encrypted
-  state->is_encrypted =
-      !(state->ciphername_len == 4 &&
-        memcmp(state->key_blob + state->offset, "none", 4) == 0);
-
-  state->offset += state->ciphername_len;
-
-  // Skip kdfname and kdfoptions (we don't support encryption)
-  if (!ssh_field_fits(state->offset, 4, state->key_blob_len)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "OpenSSH private key truncated at kdfname: %s", key_path);
-  }
-
-  state->kdfname_len = read_u32_be(&state->key_blob[state->offset]);
-  state->offset += 4;
-
-  // Store the position of kdfname for later use
-  state->kdfname_pos = state->offset;
-
-  if (state->kdfname_len > state->key_blob_len - state->offset) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "OpenSSH private key truncated at kdfname data: %s",
-                     key_path);
-  }
-
-  state->offset += state->kdfname_len;
-
-  if (!ssh_field_fits(state->offset, 4, state->key_blob_len)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "OpenSSH private key truncated at kdfoptions: %s",
-                     key_path);
-  }
-
-  state->kdfoptions_len = read_u32_be(&state->key_blob[state->offset]);
-  state->offset += 4;
-  if (state->kdfoptions_len > state->key_blob_len - state->offset) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "OpenSSH private key truncated at kdfoptions data: %s",
-                     key_path);
-  }
-  state->offset += state->kdfoptions_len;
-  return ASCIICHAT_OK;
-}
-
-#ifndef EMSCRIPTEN_BUILD
-static asciichat_error_t
-ssh_private_key_read_encryption(ssh_private_key_parse_t *state,
-                                const char *key_path) {
-  // Parse the cipher name from the stored position
-
-  if (state->ciphername_len > 0 &&
-      state->ciphername_len < sizeof(state->ciphername)) {
-    memcpy(state->ciphername, state->key_blob + state->ciphername_pos,
-           state->ciphername_len);
-  }
-
-  // Parse the KDF name from the stored position
-  char kdfname[CRYPTO_SSH_SSH_KEYS_KDFNAME_BUFFER_SIZE] = {0};
-  if (state->kdfname_len > 0 && state->kdfname_len < sizeof(kdfname)) {
-    memcpy(kdfname, state->key_blob + state->kdfname_pos, state->kdfname_len);
-  }
-
-  log_debug("Cipher: %s, KDF: %s", state->ciphername, kdfname);
-
-  // Check if we support this encryption method
-  if (strcmp(state->ciphername, "aes256-ctr") != 0 &&
-      strcmp(state->ciphername, "aes256-cbc") != 0) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Unsupported cipher '%s' for encrypted SSH key: %s\n"
-                     "Supported ciphers: aes256-ctr, aes256-cbc",
-                     state->ciphername, key_path);
-  }
-
-  if (strcmp(kdfname, "bcrypt") != 0) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Unsupported KDF '%s' for encrypted SSH key: %s\n"
-                     "Only bcrypt KDF is supported",
-                     kdfname, key_path);
-  }
-
-  // Parse KDF options (bcrypt salt and rounds)
-  if (state->kdfoptions_len < 8) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid KDF options length: %s",
-                     key_path);
-  }
-
-  // Parse KDF options: [salt_length:4][salt:N][rounds:4]
-  size_t kdf_opt_offset = state->offset - state->kdfoptions_len;
-
-  // Read salt length
-  if (!ssh_field_fits(kdf_opt_offset, 4, state->offset)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "KDF options truncated at salt length: %s", key_path);
-  }
-  state->salt_len = read_u32_be(&state->key_blob[kdf_opt_offset]);
-  kdf_opt_offset += 4;
-
-  // Read salt
-  if (state->salt_len != 16) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Unexpected bcrypt salt length %u (expected 16): %s",
-                     state->salt_len, key_path);
-  }
-  if (!ssh_field_fits(kdf_opt_offset, state->salt_len, state->offset)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "KDF options truncated at salt data: %s",
-                     key_path);
-  }
-
-  memcpy(state->bcrypt_salt, state->key_blob + kdf_opt_offset, state->salt_len);
-  kdf_opt_offset += state->salt_len;
-
-  // Read rounds
-  if (!ssh_field_fits(kdf_opt_offset, 4, state->offset)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "KDF options truncated at rounds: %s",
-                     key_path);
-  }
-  state->bcrypt_rounds = read_u32_be(&state->key_blob[kdf_opt_offset]);
-  return ASCIICHAT_OK;
-}
-
-static asciichat_error_t
-ssh_private_key_read_password(ssh_private_key_parse_t *state,
-                              const char *key_path) {
-  // Check for password in environment variable first
-  const char *env_password = platform_getenv("ASCII_CHAT_KEY_PASSWORD");
-  state->password = NULL;
-  if (env_password && strlen(env_password) > 0) {
-    // Use password from environment variable
-    state->password = SAFE_CALLOC(PASSWORD_MAX_LEN, 1, char *);
-    if (!state->password) {
-      ssh_private_key_cleanup(state);
-      return SET_ERRNO(ERROR_MEMORY, "Failed to allocate memory for password");
-    }
-    asciichat_error_t result = secret_resolve_value(
-        env_password, state->password, PASSWORD_MAX_LEN, true);
-    if (result != ASCIICHAT_OK) {
-      ssh_private_key_cleanup(state);
-      return result;
-    }
-  } else {
-    // Prompt for password interactively - allocate buffer for input
-    state->password = SAFE_CALLOC(SSH_PASSWORD_INPUT_BUFFER_SIZE, 1, char *);
-    if (!state->password) {
-      ssh_private_key_cleanup(state);
-      return SET_ERRNO(ERROR_MEMORY, "Failed to allocate memory for password");
-    }
-    if (prompt_password_simple_kind(
-            "Encrypted SSH key - enter passphrase", state->password,
-            SSH_PASSWORD_INPUT_BUFFER_SIZE, UI_PROMPT_SSH_PASSPHRASE) != 0) {
-      ssh_private_key_cleanup(state);
-      return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "Failed to read passphrase for encrypted key: %s",
-                       key_path);
-    }
-  }
-  return ASCIICHAT_OK;
-}
-
-static asciichat_error_t ssh_private_key_decrypt(ssh_private_key_parse_t *state,
-                                                 const char *key_path) {
-  // Native OpenSSH key decryption using bcrypt_pbkdf + BearSSL AES
-
-  // Skip past the unencrypted public key section to get to encrypted private
-  // keys Format:
-  // [num_keys:4][pubkey_len:4][pubkey:N]...[encrypted_len:4][encrypted:N]
-
-  // Read num_keys
-  if (!ssh_field_fits(state->offset, 4, state->key_blob_len)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Encrypted key truncated at num_keys: %s", key_path);
-  }
-  uint32_t num_keys = read_u32_be(&state->key_blob[state->offset]);
-  state->offset += 4;
-  log_debug("num_keys=%u", num_keys);
-
-  // Skip all public keys
-  for (uint32_t i = 0; i < num_keys; i++) {
-    if (!ssh_field_fits(state->offset, 4, state->key_blob_len)) {
-      ssh_private_key_cleanup(state);
-      return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "Encrypted key truncated at pubkey %u length: %s", i,
-                       key_path);
-    }
-    uint32_t pubkey_len = read_u32_be(&state->key_blob[state->offset]);
-    state->offset += 4;
-    log_debug("Skipping public key %u: %u bytes", i, pubkey_len);
-
-    if (!ssh_field_fits(state->offset, pubkey_len, state->key_blob_len)) {
-      ssh_private_key_cleanup(state);
-      return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "Encrypted key truncated at pubkey %u data: %s", i,
-                       key_path);
-    }
-    state->offset += pubkey_len;
-  }
-
-  // Read encrypted private keys length
-  if (!ssh_field_fits(state->offset, 4, state->key_blob_len)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Encrypted key truncated at encrypted_len: %s", key_path);
-  }
-  uint32_t encrypted_len = read_u32_be(&state->key_blob[state->offset]);
-  state->offset += 4;
-
-  // Now offset points to the actual encrypted data
-  size_t encrypted_data_start = state->offset;
-  size_t encrypted_data_len = encrypted_len;
-
-  if (encrypted_data_len > state->key_blob_len - encrypted_data_start) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Encrypted private key data truncated: %s", key_path);
-  }
-
-  if (encrypted_data_len < 16) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Encrypted data too small: %s",
-                     key_path);
-  }
-
-  // Extract encrypted blob (includes everything from offset onwards)
-  const uint8_t *encrypted_blob = state->key_blob + encrypted_data_start;
-
-  // Call native decryption function
-  state->decrypted_blob = NULL;
-  state->decrypted_blob_len = 0;
-
-  // Note: decrypt_openssh_private_key derives IV from bcrypt_pbkdf, not from
-  // encrypted data
-  asciichat_error_t decrypt_result = decrypt_openssh_private_key(
-      encrypted_blob, encrypted_data_len, state->password, state->bcrypt_salt,
-      state->salt_len, state->bcrypt_rounds, state->ciphername,
-      &state->decrypted_blob, &state->decrypted_blob_len);
-
-  // Clean up password immediately after use
-  ssh_private_key_clear_password(state);
-
-  if (decrypt_result != ASCIICHAT_OK) {
-    ssh_private_key_cleanup(state);
-    return decrypt_result;
-  }
-  return ASCIICHAT_OK;
-}
-
-static asciichat_error_t
-ssh_private_key_read_decrypted_type(ssh_private_key_parse_t *state,
-                                    const char *key_path) {
-  // Parse the decrypted private key structure
-  // OpenSSH format (decrypted):
-  //   [checkint1:4][checkint2:4][keytype:string][pubkey:string][privkey:string][comment:string][padding:N]
-
-  if (state->decrypted_blob_len < 8) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Decrypted data too small (no checkints): %s", key_path);
-  }
-
-  // Verify checkints (first 8 bytes should be two identical 32-bit values)
-  uint32_t checkint1 = read_u32_be(&state->decrypted_blob[0]);
-  uint32_t checkint2 = read_u32_be(&state->decrypted_blob[4]);
-  if (checkint1 != checkint2) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(
-        ERROR_CRYPTO_KEY,
-        "Incorrect passphrase or corrupted key (checkint mismatch): %s\n"
-        "Expected matching checkints, got 0x%08x != 0x%08x",
-        key_path, checkint1, checkint2);
-  }
-
-  // Parse the decrypted private key structure manually
-  // Format after checkints:
-  // [keytype:string][pubkey:string][privkey:string][comment:string][padding:N]
-  state->dec_offset = 8; // Skip checkints
-
-  // Read keytype length
-  if (!ssh_field_fits(state->dec_offset, 4, state->decrypted_blob_len)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Decrypted key truncated at keytype length: %s", key_path);
-  }
-  uint32_t keytype_len = read_u32_be(&state->decrypted_blob[state->dec_offset]);
-  state->dec_offset += 4;
-
-  // Read keytype
-  if (!ssh_field_fits(state->dec_offset, keytype_len,
-                      state->decrypted_blob_len)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Decrypted key truncated at keytype data: %s", key_path);
-  }
-  char keytype[BUFFER_SIZE_SMALL / 4] = {0}; // SSH key type strings are short
-  if (keytype_len > 0 && keytype_len < sizeof(keytype)) {
-    memcpy(keytype, state->decrypted_blob + state->dec_offset, keytype_len);
-  }
-  state->dec_offset += keytype_len;
-
-  // Check if it's Ed25519
-  if (strcmp(keytype, "ssh-ed25519") != 0) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Unsupported key type after decryption: '%s'", keytype);
-  }
-  return ASCIICHAT_OK;
-}
-
-static asciichat_error_t
-ssh_private_key_read_decrypted_material(ssh_private_key_parse_t *state,
-                                        const char *key_path,
-                                        private_key_t *key_out) {
-  // Read public key length
-  if (!ssh_field_fits(state->dec_offset, 4, state->decrypted_blob_len)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Decrypted key truncated at pubkey length: %s", key_path);
-  }
-  uint32_t pubkey_data_len =
-      read_u32_be(&state->decrypted_blob[state->dec_offset]);
-  state->dec_offset += 4;
-
-  // Read public key (32 bytes for Ed25519)
-  if (pubkey_data_len != 32) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Invalid Ed25519 public key length: %u (expected 32)",
-                     pubkey_data_len);
-  }
-  if (!ssh_field_fits(state->dec_offset, pubkey_data_len,
-                      state->decrypted_blob_len)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Decrypted key truncated at pubkey data: %s", key_path);
-  }
-  uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE];
-  memcpy(ed25519_pk, state->decrypted_blob + state->dec_offset,
-         ED25519_PUBLIC_KEY_SIZE);
-  state->dec_offset += 32;
-
-  // Read private key length
-  if (!ssh_field_fits(state->dec_offset, 4, state->decrypted_blob_len)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Decrypted key truncated at privkey length: %s", key_path);
-  }
-  uint32_t privkey_data_len =
-      read_u32_be(&state->decrypted_blob[state->dec_offset]);
-  state->dec_offset += 4;
-
-  // Read private key (64 bytes for Ed25519: 32-byte seed + 32-byte public key)
-  if (privkey_data_len != 64) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Invalid Ed25519 private key length: %u (expected 64)",
-                     privkey_data_len);
-  }
-  if (!ssh_field_fits(state->dec_offset, privkey_data_len,
-                      state->decrypted_blob_len)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "Decrypted key truncated at privkey data: %s", key_path);
-  }
-  uint8_t ed25519_sk[ED25519_PRIVATE_KEY_SIZE];
-  memcpy(ed25519_sk, state->decrypted_blob + state->dec_offset,
-         ED25519_PRIVATE_KEY_SIZE);
-  state->dec_offset += 64;
-
-  // Populate key_out (ed25519_sk contains: 32-byte seed + 32-byte public key)
   memset(key_out, 0, sizeof(*key_out));
   key_out->type = KEY_TYPE_ED25519;
-  memcpy(key_out->key.ed25519, ed25519_sk,
-         ED25519_SEED_SIZE); // Seed (first 32 bytes)
-  memcpy(key_out->key.ed25519 + 32, ed25519_sk + 32,
-         ED25519_SEED_SIZE); // Public key (next 32 bytes)
-  memcpy(key_out->public_key, ed25519_pk, sizeof(ed25519_pk));
+  key_out->use_ssh_agent = true;
+  memcpy(key_out->public_key, pk, ED25519_PUBLIC_KEY_SIZE);
+  memcpy(key_out->key.ed25519 + ED25519_SEED_SIZE, pk, ED25519_PUBLIC_KEY_SIZE);
   SAFE_STRNCPY(key_out->key_comment, "ssh-ed25519",
                sizeof(key_out->key_comment) - 1);
-  sodium_memzero(ed25519_sk, sizeof(ed25519_sk));
-
-  // Clean up decrypted data (sensitive!)
-  ssh_private_key_cleanup(state);
-
-  log_debug("Successfully parsed decrypted Ed25519 key");
-  return ASCIICHAT_OK;
+  log_debug("Using ssh-agent for key %s (password-free)", key_path);
+  return true;
 }
 
 static void ssh_private_key_cache_in_agent(const char *key_path,
                                            const private_key_t *key_out) {
-  // Attempt to add the decrypted key to ssh-agent for future password-free use
-  log_debug("Attempting to add decrypted key to ssh-agent");
   asciichat_error_t agent_result = ssh_agent_add_key(key_out, key_path);
   if (agent_result == ASCIICHAT_OK) {
-    log_debug("Successfully added key to ssh-agent - password will not be "
-              "required on next run");
+    log_debug("Added decrypted SSH key %s to ssh-agent", key_path);
   } else {
-    // Non-fatal: key is already decrypted and loaded, just won't be cached in
-    // agent
-    log_warn("Failed to add key to ssh-agent (non-fatal): %s",
-             asciichat_error_format(NULL, agent_result));
-    log_warn("You can manually add it with: ssh-add %s", key_path);
+    log_debug("Could not cache SSH key in ssh-agent (non-fatal): %s",
+              asciichat_error_format(NULL, agent_result));
   }
 }
 
-static asciichat_error_t
-ssh_private_key_parse_encrypted(ssh_private_key_parse_t *state,
-                                const char *key_path, private_key_t *key_out) {
-  asciichat_error_t result = ssh_private_key_read_encryption(state, key_path);
-  if (result != ASCIICHAT_OK)
-    return result;
-  result = ssh_private_key_read_password(state, key_path);
-  if (result != ASCIICHAT_OK)
-    return result;
-  result = ssh_private_key_decrypt(state, key_path);
-  if (result != ASCIICHAT_OK)
-    return result;
-  result = ssh_private_key_read_decrypted_type(state, key_path);
-  if (result != ASCIICHAT_OK)
-    return result;
-  result = ssh_private_key_read_decrypted_material(state, key_path, key_out);
-  if (result != ASCIICHAT_OK)
-    return result;
-  ssh_private_key_cache_in_agent(key_path, key_out);
-  return ASCIICHAT_OK;
-}
-#endif
-
-static asciichat_error_t
-ssh_private_key_read_public(ssh_private_key_parse_t *state,
-                            const char *key_path) {
-  // Read number of keys
-  if (!ssh_field_fits(state->offset, 4, state->key_blob_len)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "OpenSSH private key truncated at num keys: %s", key_path);
+static asciichat_error_t read_ssh_passphrase(const char *key_path,
+                                             char **password_out) {
+  const char *env_password = platform_getenv("ASCII_CHAT_KEY_PASSWORD");
+  if (env_password && env_password[0] != '\0') {
+    char *pw = SAFE_CALLOC(PASSWORD_MAX_LEN, 1, char *);
+    if (!pw)
+      return SET_ERRNO(ERROR_MEMORY, "Failed to allocate passphrase buffer");
+    asciichat_error_t rc =
+        secret_resolve_value(env_password, pw, PASSWORD_MAX_LEN, true);
+    if (rc != ASCIICHAT_OK) {
+      sodium_memzero(pw, PASSWORD_MAX_LEN);
+      SAFE_FREE(pw);
+      return rc;
+    }
+    *password_out = pw;
+    return ASCIICHAT_OK;
   }
 
-  uint32_t num_keys = read_u32_be(&state->key_blob[state->offset]);
-  state->offset += 4;
-
-  log_debug("num_keys=%u, offset=%zu, key_blob_len=%zu", num_keys,
-            state->offset, state->key_blob_len);
-  log_debug("After num_keys, offset=%zu", state->offset);
-
-  if (num_keys != 1) {
-    ssh_private_key_cleanup(state);
+  char *pw = SAFE_CALLOC(SSH_PASSWORD_INPUT_BUFFER_SIZE, 1, char *);
+  if (!pw)
+    return SET_ERRNO(ERROR_MEMORY, "Failed to allocate passphrase buffer");
+  if (prompt_password_simple_kind("Encrypted SSH key - enter passphrase", pw,
+                                  SSH_PASSWORD_INPUT_BUFFER_SIZE,
+                                  UI_PROMPT_SSH_PASSPHRASE) != 0) {
+    sodium_memzero(pw, SSH_PASSWORD_INPUT_BUFFER_SIZE);
+    SAFE_FREE(pw);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "OpenSSH private key contains %u keys (expected 1): %s",
-                     num_keys, key_path);
-  }
-
-  // Read public key
-  if (!ssh_field_fits(state->offset, 4, state->key_blob_len)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "OpenSSH private key truncated at pubkey length: %s",
+                     "Failed to read passphrase for encrypted key: %s",
                      key_path);
   }
-
-  log_debug(
-      "About to read pubkey_len at offset=%zu, bytes: %02x %02x %02x %02x",
-      state->offset, state->key_blob[state->offset],
-      state->key_blob[state->offset + 1], state->key_blob[state->offset + 2],
-      state->key_blob[state->offset + 3]);
-
-  uint32_t pubkey_len = read_u32_be(&state->key_blob[state->offset]);
-  state->offset += 4;
-
-  log_debug("pubkey_len=%u, offset=%zu", pubkey_len, state->offset);
-
-  if (!ssh_field_fits(state->offset, pubkey_len, state->key_blob_len)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "OpenSSH private key truncated at pubkey data: %s",
-                     key_path);
-  }
-
-  const size_t public_end = state->offset + pubkey_len;
-  // Parse the public key to extract the Ed25519 public key for validation
-  if (pubkey_len < 4) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "OpenSSH public key too small: %s",
-                     key_path);
-  }
-
-  uint32_t key_type_len = read_u32_be(&state->key_blob[state->offset]);
-  state->offset += 4;
-
-  // Check if it's an Ed25519 key
-  if (key_type_len != 11 ||
-      !ssh_field_fits(state->offset, key_type_len, public_end) ||
-      memcmp(state->key_blob + state->offset, "ssh-ed25519", 11) != 0) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "OpenSSH private key is not Ed25519: %s",
-                     key_path);
-  }
-
-  state->offset += key_type_len; // Skip the key type string
-  log_debug("After skipping key type, offset=%zu", state->offset);
-
-  // Read the public key length
-  if (!ssh_field_fits(state->offset, 4, public_end)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "OpenSSH private key truncated at public key length: %s",
-                     key_path);
-  }
-
-  uint32_t pubkey_data_len = read_u32_be(&state->key_blob[state->offset]);
-  state->offset += 4;
-  log_debug("Public key data length: %u, offset=%zu", pubkey_data_len,
-            state->offset);
-
-  log_debug("Public key data length: %u (expected 32 for Ed25519)",
-            pubkey_data_len);
-
-  // For Ed25519, the public key should be 32 bytes, but let's be more flexible
-  if (pubkey_data_len < 32) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "OpenSSH public key data too small (%u bytes, expected at "
-                     "least 32): %s",
-                     pubkey_data_len, key_path);
-  }
-
-  // Read Ed25519 public key (first 32 bytes) for validation
-  if (!ssh_field_fits(state->offset, pubkey_data_len, public_end)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "OpenSSH private key truncated at public key: %s",
-                     key_path);
-  }
-
-  memcpy(state->ed25519_pubkey, state->key_blob + state->offset,
-         ED25519_PUBLIC_KEY_SIZE);
-  state->offset = public_end;
+  *password_out = pw;
   return ASCIICHAT_OK;
 }
 
-static asciichat_error_t
-ssh_private_key_read_private_header(ssh_private_key_parse_t *state,
-                                    const char *key_path) {
-  // Read private key
-  if (!ssh_field_fits(state->offset, 4, state->key_blob_len)) {
-    ssh_private_key_cleanup(state);
+static asciichat_error_t libssh_extract_ed25519(ssh_key skey, const char *label,
+                                                private_key_t *key_out) {
+  if (ssh_key_type(skey) != SSH_KEYTYPE_ED25519) {
     return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "OpenSSH private key truncated at privkey length: %s",
-                     key_path);
+                     "Unsupported SSH key type '%s' in %s (only ssh-ed25519 "
+                     "is supported)",
+                     ssh_key_type_to_char(ssh_key_type(skey)), label);
   }
 
-  uint32_t privkey_len = read_u32_be(&state->key_blob[state->offset]);
-  state->offset += 4;
-
-  if (!ssh_field_fits(state->offset, privkey_len, state->key_blob_len)) {
-    ssh_private_key_cleanup(state);
+  char *unenc_pem = NULL;
+  if (ssh_pki_export_privkey_base64(skey, NULL, NULL, NULL, &unenc_pem) !=
+          SSH_OK ||
+      !unenc_pem) {
     return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "OpenSSH private key truncated at privkey data: %s",
-                     key_path);
+                     "libssh failed to export decrypted Ed25519 key: %s",
+                     label);
   }
+  defer({
+    sodium_memzero(unenc_pem, strlen(unenc_pem));
+    ssh_string_free_char(unenc_pem);
+  });
 
-  state->private_end = state->offset + privkey_len;
+  uint8_t *blob = NULL;
+  size_t blob_len = 0;
+  asciichat_error_t rc =
+      decode_openssh_pem_blob(unenc_pem, label, &blob, &blob_len);
+  if (rc != ASCIICHAT_OK)
+    return rc;
+  defer({
+    sodium_memzero(blob, blob_len);
+    SAFE_FREE(blob);
+  });
 
-  // Parse the private key structure
-  // Format: [4 bytes: checkint1] [4 bytes: checkint2] [4 bytes: key type
-  // length] [key type]
-  //         [4 bytes: public key length] [public key] [4 bytes: private key
-  //         length] [private key] [4 bytes: comment length] [comment]
+  uint8_t pk[ED25519_PUBLIC_KEY_SIZE] = {0};
+  uint8_t seed[ED25519_SEED_SIZE] = {0};
+  defer(sodium_memzero(seed, sizeof(seed)));
+  rc = parse_openssh_v1_blob(blob, blob_len, label, NULL, NULL, 0, pk, seed);
+  if (rc != ASCIICHAT_OK)
+    return rc;
 
-  if (privkey_len < 8) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "OpenSSH private key data too small: %s",
-                     key_path);
-  }
-
-  // Verify checkints (should be equal)
-  uint32_t checkint1 = read_u32_be(&state->key_blob[state->offset]);
-  uint32_t checkint2 = read_u32_be(&state->key_blob[state->offset + 4]);
-  state->offset += 8;
-
-  if (checkint1 != checkint2) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "OpenSSH private key checkints don't match: %s", key_path);
-  }
-
-  // Skip key type
-  if (!ssh_field_fits(state->offset, 4, state->private_end)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "OpenSSH private key truncated at key type length: %s",
-                     key_path);
-  }
-
-  uint32_t key_type_len_priv = read_u32_be(&state->key_blob[state->offset]);
-  state->offset += 4;
-  if (!ssh_field_fits(state->offset, key_type_len_priv, state->private_end)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "OpenSSH private key type length overflow: %u",
-                     key_type_len_priv);
-  }
-  state->offset += key_type_len_priv;
-
-  // Skip public key
-  if (!ssh_field_fits(state->offset, 4, state->private_end)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "OpenSSH private key truncated at pubkey length: %s",
-                     key_path);
-  }
-
-  uint32_t pubkey_len_priv = read_u32_be(&state->key_blob[state->offset]);
-  state->offset += 4;
-  if (!ssh_field_fits(state->offset, pubkey_len_priv, state->private_end)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "OpenSSH private key public key length overflow: %u",
-                     pubkey_len_priv);
-  }
-  state->offset += pubkey_len_priv;
-
-  return ASCIICHAT_OK;
-}
-
-static asciichat_error_t
-ssh_private_key_read_private(ssh_private_key_parse_t *state,
-                             const char *key_path, private_key_t *key_out) {
-  // Read private key
-  if (!ssh_field_fits(state->offset, 4, state->private_end)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "OpenSSH private key truncated at privkey length: %s",
-                     key_path);
-  }
-
-  uint32_t privkey_data_len = read_u32_be(&state->key_blob[state->offset]);
-  state->offset += 4;
-
-  if (!ssh_field_fits(state->offset, privkey_data_len, state->private_end)) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "OpenSSH private key truncated at privkey data: %s",
-                     key_path);
-  }
-
-  // The private key data should be at least 64 bytes (32 bytes private key + 32
-  // bytes public key) But OpenSSH format may have additional data
-  if (privkey_data_len < 64) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(
-        ERROR_CRYPTO_KEY,
-        "OpenSSH private key data length is %u (expected at least 64): %s",
-        privkey_data_len, key_path);
-  }
-
-  // Extract the Ed25519 private key (first 32 bytes)
-  uint8_t ed25519_privkey[ED25519_SEED_SIZE];
-  memcpy(ed25519_privkey, state->key_blob + state->offset,
-         sizeof(ed25519_privkey));
-
-  // Verify the public key matches
-  // The public key in the privkey section is raw Ed25519, while the one in
-  // pubkey section is SSH format We need to compare the raw public key from
-  // privkey with the raw public key extracted from pubkey Use constant-time
-  // comparison for cryptographic material
-  if (sodium_memcmp(state->key_blob + state->offset + 32, state->ed25519_pubkey,
-                    32) != 0) {
-    ssh_private_key_cleanup(state);
-    return SET_ERRNO(ERROR_CRYPTO_KEY,
-                     "OpenSSH private key public key mismatch: %s", key_path);
-  }
-
-  // Initialize the private key structure
-  memset(key_out, 0, sizeof(private_key_t));
+  memset(key_out, 0, sizeof(*key_out));
   key_out->type = KEY_TYPE_ED25519;
-
-  // Store the actual private key (seed + public key = 64 bytes)
-  // Ed25519 private key format: [32 bytes seed][32 bytes public key]
-  memcpy(key_out->key.ed25519, ed25519_privkey,
-         CRYPTO_PUBLIC_KEY_SIZE); // Store the seed (first 32 bytes)
-  memcpy(key_out->key.ed25519 + 32, state->ed25519_pubkey,
-         ED25519_PUBLIC_KEY_SIZE); // Store the public key (next 32 bytes)
-
-  // Also store the public key in the public_key field for easy access
-  memcpy(key_out->public_key, state->ed25519_pubkey, ED25519_PUBLIC_KEY_SIZE);
-
-  // Set a comment
+  memcpy(key_out->key.ed25519, seed, ED25519_SEED_SIZE);
+  memcpy(key_out->key.ed25519 + ED25519_SEED_SIZE, pk, ED25519_PUBLIC_KEY_SIZE);
+  memcpy(key_out->public_key, pk, ED25519_PUBLIC_KEY_SIZE);
   SAFE_STRNCPY(key_out->key_comment, "ssh-ed25519",
                sizeof(key_out->key_comment) - 1);
-
-  ssh_private_key_cleanup(state);
   return ASCIICHAT_OK;
+}
+
+/**
+ * Decrypt OpenSSH AEAD-encrypted Ed25519 private keys (aes256-gcm@openssh.com
+ * and chacha20-poly1305@openssh.com).
+ *
+ * TODO(libssh): Check upstream libssh (0.11.4 currently) for AEAD private-key
+ * container support in src/pki_container_openssh.c:pki_private_key_decrypt().
+ * In libssh 0.11.4, ssh_ciphertab entries for aes256-gcm@openssh.com and
+ * chacha20-poly1305@openssh.com only populate .aead_decrypt (leaving .decrypt
+ * NULL), and pki_private_key_decrypt() neither reads the trailing 16-byte AEAD
+ * tag nor checks cipher.decrypt != NULL before calling cipher.decrypt().
+ * Once upstream libssh fixes this, bump the libssh version in
+ * cmake/deps/Libssh.cmake, route AEAD ciphers through
+ * ssh_pki_import_privkey_base64(), and deprecate/remove this custom binary
+ * AEAD implementation (along with the libsodium-bcrypt-pbkdf / BearSSL
+ * includes here).
+ */
+static asciichat_error_t
+decrypt_openssh_aead_ed25519(const uint8_t *blob, size_t blob_len,
+                             const char *ciphername, const char *password,
+                             const char *label, private_key_t *key_out) {
+  static const char magic[] = "openssh-key-v1";
+  size_t off = sizeof(magic);
+
+  if (!ssh_field_fits(off, 4, blob_len))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated ciphername: %s", label);
+  uint32_t clen = read_u32_be(blob + off);
+  off += 4;
+  if (!ssh_field_fits(off, clen, blob_len))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated ciphername data: %s", label);
+  off += clen;
+
+  if (!ssh_field_fits(off, 4, blob_len))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated kdfname: %s", label);
+  uint32_t klen = read_u32_be(blob + off);
+  off += 4;
+  if (!ssh_field_fits(off, klen, blob_len) || klen != 6 ||
+      memcmp(blob + off, "bcrypt", 6) != 0)
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Unsupported KDF in %s", label);
+  off += klen;
+
+  if (!ssh_field_fits(off, 4, blob_len))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated kdfoptions: %s", label);
+  uint32_t opt_len = read_u32_be(blob + off);
+  off += 4;
+  if (!ssh_field_fits(off, opt_len, blob_len))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated kdfoptions data: %s", label);
+  size_t opt_end = off + opt_len;
+  if (!ssh_field_fits(off, 4, opt_end))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated bcrypt salt len: %s", label);
+  uint32_t salt_len = read_u32_be(blob + off);
+  off += 4;
+  if (salt_len == 0 || !ssh_field_fits(off, salt_len, opt_end))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated bcrypt salt: %s", label);
+  const uint8_t *salt = blob + off;
+  off += salt_len;
+  if (!ssh_field_fits(off, 4, opt_end))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated bcrypt rounds: %s", label);
+  uint32_t rounds = read_u32_be(blob + off);
+  off = opt_end;
+
+  if (!ssh_field_fits(off, 4, blob_len))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated num_keys: %s", label);
+  uint32_t num_keys = read_u32_be(blob + off);
+  off += 4;
+  if (num_keys != 1)
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Unsupported key count: %s", label);
+  if (!ssh_field_fits(off, 4, blob_len))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated pubkey len: %s", label);
+  uint32_t pub_len = read_u32_be(blob + off);
+  off += 4;
+  if (!ssh_field_fits(off, pub_len, blob_len))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated pubkey: %s", label);
+  off += pub_len;
+
+  if (!ssh_field_fits(off, 4, blob_len))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated encrypted len: %s", label);
+  uint32_t enc_len = read_u32_be(blob + off);
+  off += 4;
+  if (enc_len < 16 || !ssh_field_fits(off, enc_len, blob_len) ||
+      blob_len - (off + enc_len) < 16)
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated AEAD payload/tag: %s", label);
+  const uint8_t *enc = blob + off;
+  const uint8_t *tag = blob + off + enc_len;
+
+  const bool is_chacha =
+      strcmp(ciphername, "chacha20-poly1305@openssh.com") == 0;
+  const size_t derived_len = is_chacha ? 64 : 44;
+  uint8_t derived[64] = {0};
+  defer(sodium_memzero(derived, sizeof(derived)));
+  if (sodium_bcrypt_pbkdf(password, strlen(password), salt, salt_len, derived,
+                          derived_len, rounds) != 0) {
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "bcrypt_pbkdf failed: %s", label);
+  }
+
+  SAFE_MALLOC_DEFER_FREE(dec, enc_len, uint8_t *);
+  if (!dec)
+    return SET_ERRNO(ERROR_MEMORY, "Failed to allocate decrypted buffer");
+  defer(sodium_memzero(dec, enc_len));
+
+  if (is_chacha) {
+    const uint8_t nonce8[crypto_stream_chacha20_NONCEBYTES] = {0};
+    uint8_t poly_key[crypto_onetimeauth_poly1305_KEYBYTES] = {0};
+    defer(sodium_memzero(poly_key, sizeof(poly_key)));
+    crypto_stream_chacha20(poly_key, sizeof(poly_key), nonce8, derived);
+    if (crypto_onetimeauth_poly1305_verify(tag, enc, enc_len, poly_key) != 0) {
+      return SET_ERRNO(ERROR_CRYPTO_KEY,
+                       "Incorrect passphrase or corrupted SSH key "
+                       "(Poly1305 authentication failed): %s",
+                       label);
+    }
+    crypto_stream_chacha20_xor_ic(dec, enc, enc_len, nonce8, 1, derived);
+  } else {
+    br_aes_ct_ctr_keys aes_ctx;
+    br_aes_ct_ctr_init(&aes_ctx, derived, 32);
+    br_gcm_context gcm;
+    br_gcm_init(&gcm, &aes_ctx.vtable, br_ghash_ctmul);
+    br_gcm_reset(&gcm, derived + 32, 12);
+    br_gcm_flip(&gcm);
+    memcpy(dec, enc, enc_len);
+    br_gcm_run(&gcm, 0, dec, enc_len);
+    if (br_gcm_check_tag(&gcm, tag) != 1) {
+      return SET_ERRNO(ERROR_CRYPTO_KEY,
+                       "Incorrect passphrase or corrupted SSH key "
+                       "(GCM authentication failed): %s",
+                       label);
+    }
+  }
+
+  size_t doff = 0;
+  if (enc_len < 8 || read_u32_be(dec) != read_u32_be(dec + 4))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Decrypted checkints mismatch: %s",
+                     label);
+  doff += 8;
+  if (!ssh_field_fits(doff, 4, enc_len))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated decrypted keytype: %s",
+                     label);
+  uint32_t dkt = read_u32_be(dec + doff);
+  doff += 4;
+  if (!ssh_field_fits(doff, dkt, enc_len) || dkt != 11 ||
+      memcmp(dec + doff, "ssh-ed25519", 11) != 0)
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Decrypted key is not ssh-ed25519: %s",
+                     label);
+  doff += dkt;
+  if (!ssh_field_fits(doff, 4, enc_len))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated decrypted pubkey: %s", label);
+  uint32_t dpk = read_u32_be(dec + doff);
+  doff += 4;
+  if (dpk != ED25519_PUBLIC_KEY_SIZE || !ssh_field_fits(doff, dpk, enc_len))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid decrypted pubkey len: %s",
+                     label);
+  const uint8_t *pk_bytes = dec + doff;
+  doff += dpk;
+  if (!ssh_field_fits(doff, 4, enc_len))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated decrypted privkey: %s",
+                     label);
+  uint32_t dsk = read_u32_be(dec + doff);
+  doff += 4;
+  if (dsk != ED25519_PRIVATE_KEY_SIZE || !ssh_field_fits(doff, dsk, enc_len))
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid decrypted privkey len: %s",
+                     label);
+
+  memset(key_out, 0, sizeof(*key_out));
+  key_out->type = KEY_TYPE_ED25519;
+  memcpy(key_out->key.ed25519, dec + doff, ED25519_PRIVATE_KEY_SIZE);
+  memcpy(key_out->public_key, pk_bytes, ED25519_PUBLIC_KEY_SIZE);
+  SAFE_STRNCPY(key_out->key_comment, "ssh-ed25519",
+               sizeof(key_out->key_comment) - 1);
+  return ASCIICHAT_OK;
+}
+#endif // !EMSCRIPTEN_BUILD
+
+// =============================================================================
+// Public API
+// =============================================================================
+
+asciichat_error_t
+parse_ssh_ed25519_line(const char *line,
+                       uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE]) {
+  if (!line || !ed25519_pk) {
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
+  }
+
+  while (*line == ' ' || *line == '\t')
+    line++;
+
+  if (strncmp(line, "ssh-ed25519 ", 12) != 0) {
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Invalid SSH public key: must start with 'ssh-ed25519 '");
+  }
+
+  const char *b64_start = line + 12;
+  while (*b64_start == ' ' || *b64_start == '\t')
+    b64_start++;
+
+  const char *b64_end = b64_start;
+  while (*b64_end != '\0' && *b64_end != ' ' && *b64_end != '\t' &&
+         *b64_end != '\r' && *b64_end != '\n') {
+    b64_end++;
+  }
+  size_t b64_len = (size_t)(b64_end - b64_start);
+  if (b64_len == 0) {
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Empty base64 in SSH public key");
+  }
+
+#ifndef EMSCRIPTEN_BUILD
+  (void)ssh_init();
+  char *b64_copy = SAFE_MALLOC(b64_len + 1, char *);
+  if (!b64_copy)
+    return SET_ERRNO(ERROR_MEMORY, "Failed to allocate base64 copy");
+  defer(SAFE_FREE(b64_copy));
+  memcpy(b64_copy, b64_start, b64_len);
+  b64_copy[b64_len] = '\0';
+
+  ssh_key pubkey = NULL;
+  if (ssh_pki_import_pubkey_base64(b64_copy, SSH_KEYTYPE_ED25519, &pubkey) !=
+          SSH_OK ||
+      !pubkey) {
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "libssh failed to parse ssh-ed25519 public key");
+  }
+  defer(ssh_key_free(pubkey));
+
+  char *canon_b64 = NULL;
+  if (ssh_pki_export_pubkey_base64(pubkey, &canon_b64) != SSH_OK ||
+      !canon_b64) {
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "libssh failed to export ssh-ed25519 public key");
+  }
+  defer(ssh_string_free_char(canon_b64));
+
+  uint8_t *wire_blob = NULL;
+  size_t wire_len = 0;
+  asciichat_error_t rc = base64_decode_ssh_key(canon_b64, strlen(canon_b64),
+                                               &wire_blob, &wire_len);
+  if (rc != ASCIICHAT_OK)
+    return rc;
+  defer(SAFE_FREE(wire_blob));
+
+  if (wire_len != 4 + 11 + 4 + ED25519_PUBLIC_KEY_SIZE) {
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Unexpected ssh-ed25519 public key blob length: %zu",
+                     wire_len);
+  }
+  memcpy(ed25519_pk, wire_blob + wire_len - ED25519_PUBLIC_KEY_SIZE,
+         ED25519_PUBLIC_KEY_SIZE);
+  return ASCIICHAT_OK;
+#else
+  uint8_t *blob = NULL;
+  size_t blob_len = 0;
+  asciichat_error_t rc =
+      base64_decode_ssh_key(b64_start, b64_len, &blob, &blob_len);
+  if (rc != ASCIICHAT_OK)
+    return rc;
+  defer(SAFE_FREE(blob));
+
+  if (blob_len < 4 + 11 + 4 + ED25519_PUBLIC_KEY_SIZE) {
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "SSH public key blob too small: %zu",
+                     blob_len);
+  }
+  uint32_t kt_len = read_u32_be(blob);
+  if (kt_len != 11 || memcmp(blob + 4, "ssh-ed25519", 11) != 0) {
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "SSH public key is not ssh-ed25519");
+  }
+  uint32_t pk_len = read_u32_be(blob + 15);
+  if (pk_len != ED25519_PUBLIC_KEY_SIZE || blob_len < 19 + pk_len) {
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid Ed25519 public key size: %u",
+                     pk_len);
+  }
+  memcpy(ed25519_pk, blob + 19, ED25519_PUBLIC_KEY_SIZE);
+  return ASCIICHAT_OK;
+#endif
 }
 
 static asciichat_error_t parse_ssh_private_key_impl(const char *source,
@@ -1180,63 +718,142 @@ static asciichat_error_t parse_ssh_private_key_impl(const char *source,
                                                     bool validate_only) {
   if (!source || !key_out)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing OpenSSH private key input");
+
   const char *text = source + strspn(source, " \t\r\n");
   const bool inline_key =
       strncmp(text, "-----BEGIN OPENSSH PRIVATE KEY-----",
               sizeof("-----BEGIN OPENSSH PRIVATE KEY-----") - 1) == 0;
   const char *key_path = inline_key ? "inline OpenSSH private key" : source;
+
 #ifndef EMSCRIPTEN_BUILD
-  if (!inline_key && ssh_private_key_from_agent(key_path, key_out))
+  if (!inline_key && !validate_only &&
+      ssh_private_key_from_agent(key_path, key_out)) {
     return ASCIICHAT_OK;
+  }
 #endif
 
-  // Each stage retains the existing failure cleanup; later stages run only on
-  // success.
-  ssh_private_key_parse_t state = {0};
-  asciichat_error_t result;
-  if (inline_key) {
-    const size_t size = strlen(text) + 1;
-    state.file_content = SAFE_MALLOC(size, char *);
-    if (!state.file_content)
-      return SET_ERRNO(ERROR_MEMORY, "Cannot copy inline OpenSSH private key");
-    memcpy(state.file_content, text, size);
-  } else {
-    result = ssh_private_key_read_file(&state, key_path);
-    if (result != ASCIICHAT_OK)
-      return result;
+  char *file_content = NULL;
+  const char *pem_text = text;
+  if (!inline_key) {
+    asciichat_error_t rc = read_ssh_key_file(key_path, &file_content);
+    if (rc != ASCIICHAT_OK)
+      return rc;
+    pem_text = file_content;
   }
-  result = ssh_private_key_decode_pem(&state, key_path);
-  if (result != ASCIICHAT_OK)
-    return result;
-  result = ssh_private_key_read_header(&state, key_path);
-  if (result != ASCIICHAT_OK)
-    return result;
+  defer({
+    if (file_content) {
+      sodium_memzero(file_content, strlen(file_content));
+      SAFE_FREE(file_content);
+    }
+  });
 
-  if (state.is_encrypted) {
+  // Validate OpenSSH header & detect whether the key is encrypted.
+  uint8_t *raw_blob = NULL;
+  size_t raw_blob_len = 0;
+  asciichat_error_t hdr_rc =
+      decode_openssh_pem_blob(pem_text, key_path, &raw_blob, &raw_blob_len);
+  if (hdr_rc != ASCIICHAT_OK)
+    return hdr_rc;
+  defer({
+    sodium_memzero(raw_blob, raw_blob_len);
+    SAFE_FREE(raw_blob);
+  });
+
+  bool is_encrypted = false;
+  char ciphername[64] = {0};
+  uint8_t header_pk[ED25519_PUBLIC_KEY_SIZE] = {0};
+  hdr_rc =
+      parse_openssh_v1_blob(raw_blob, raw_blob_len, key_path, &is_encrypted,
+                            ciphername, sizeof(ciphername), header_pk, NULL);
+  if (hdr_rc != ASCIICHAT_OK)
+    return hdr_rc;
+
 #ifdef EMSCRIPTEN_BUILD
-    ssh_private_key_cleanup(&state);
+  if (is_encrypted) {
     return SET_ERRNO(
         ERROR_NOT_SUPPORTED,
         "Passphrase-protected SSH keys are not supported in the browser");
+  }
+  uint8_t seed[ED25519_SEED_SIZE] = {0};
+  defer(sodium_memzero(seed, sizeof(seed)));
+  asciichat_error_t rc = parse_openssh_v1_blob(raw_blob, raw_blob_len, key_path,
+                                               NULL, NULL, 0, header_pk, seed);
+  if (rc != ASCIICHAT_OK)
+    return rc;
+  memset(key_out, 0, sizeof(*key_out));
+  key_out->type = KEY_TYPE_ED25519;
+  memcpy(key_out->key.ed25519, seed, ED25519_SEED_SIZE);
+  memcpy(key_out->key.ed25519 + ED25519_SEED_SIZE, header_pk,
+         ED25519_PUBLIC_KEY_SIZE);
+  memcpy(key_out->public_key, header_pk, ED25519_PUBLIC_KEY_SIZE);
+  SAFE_STRNCPY(key_out->key_comment, "ssh-ed25519",
+               sizeof(key_out->key_comment) - 1);
+  return ASCIICHAT_OK;
 #else
-    const char *password = platform_getenv("ASCII_CHAT_KEY_PASSWORD");
-    if (validate_only && (!password || !password[0])) {
-      result = ssh_private_key_read_encryption(&state, key_path);
-      if (result == ASCIICHAT_OK)
-        ssh_private_key_cleanup(&state);
-      return result;
+  (void)ssh_init();
+
+  if (is_encrypted) {
+    const char *env_pw = platform_getenv("ASCII_CHAT_KEY_PASSWORD");
+    if (validate_only && (!env_pw || env_pw[0] == '\0')) {
+      return ASCIICHAT_OK;
     }
-    return ssh_private_key_parse_encrypted(&state, key_path, key_out);
-#endif
+
+    char *password = NULL;
+    asciichat_error_t pw_rc = read_ssh_passphrase(key_path, &password);
+    if (pw_rc != ASCIICHAT_OK)
+      return pw_rc;
+    defer({
+      sodium_memzero(password, strlen(password));
+      SAFE_FREE(password);
+    });
+
+    asciichat_error_t rc = ASCIICHAT_OK;
+    if (strcmp(ciphername, "aes256-gcm@openssh.com") == 0 ||
+        strcmp(ciphername, "chacha20-poly1305@openssh.com") == 0) {
+      rc = decrypt_openssh_aead_ed25519(raw_blob, raw_blob_len, ciphername,
+                                        password, key_path, key_out);
+    } else {
+      ssh_key skey = NULL;
+      if (ssh_pki_import_privkey_base64(pem_text, password, NULL, NULL,
+                                        &skey) != SSH_OK ||
+          !skey) {
+        return SET_ERRNO(
+            ERROR_CRYPTO_KEY,
+            "Failed to decrypt SSH private key with libssh (wrong passphrase "
+            "or corrupted key): %s",
+            key_path);
+      }
+      defer(ssh_key_free(skey));
+      rc = libssh_extract_ed25519(skey, key_path, key_out);
+    }
+    if (rc != ASCIICHAT_OK)
+      return rc;
+
+    if (!inline_key && !validate_only && ssh_agent_ensure_running()) {
+      ssh_private_key_cache_in_agent(key_path, key_out);
+    }
+    return ASCIICHAT_OK;
   }
 
-  result = ssh_private_key_read_public(&state, key_path);
-  if (result != ASCIICHAT_OK)
-    return result;
-  result = ssh_private_key_read_private_header(&state, key_path);
-  if (result != ASCIICHAT_OK)
-    return result;
-  return ssh_private_key_read_private(&state, key_path, key_out);
+  ssh_key skey = NULL;
+  if (ssh_pki_import_privkey_base64(pem_text, NULL, NULL, NULL, &skey) !=
+          SSH_OK ||
+      !skey) {
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "libssh failed to parse OpenSSH private key: %s",
+                     key_path);
+  }
+  defer(ssh_key_free(skey));
+
+  asciichat_error_t rc = libssh_extract_ed25519(skey, key_path, key_out);
+  if (rc != ASCIICHAT_OK)
+    return rc;
+
+  if (!inline_key && !validate_only && ssh_agent_is_available()) {
+    ssh_private_key_cache_in_agent(key_path, key_out);
+  }
+  return ASCIICHAT_OK;
+#endif
 }
 
 asciichat_error_t parse_ssh_private_key(const char *source,
@@ -1251,6 +868,34 @@ asciichat_error_t validate_ssh_private_key(const char *source) {
   return result;
 }
 
+asciichat_error_t ssh_extract_ed25519_pubkey_from_private_file(
+    const char *key_path, uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]) {
+  if (!key_path || !pubkey_out)
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Missing SSH key path or output");
+
+  char *file_content = NULL;
+  asciichat_error_t rc = read_ssh_key_file(key_path, &file_content);
+  if (rc != ASCIICHAT_OK)
+    return rc;
+  defer({
+    sodium_memzero(file_content, strlen(file_content));
+    SAFE_FREE(file_content);
+  });
+
+  uint8_t *blob = NULL;
+  size_t blob_len = 0;
+  rc = decode_openssh_pem_blob(file_content, key_path, &blob, &blob_len);
+  if (rc != ASCIICHAT_OK)
+    return rc;
+  defer({
+    sodium_memzero(blob, blob_len);
+    SAFE_FREE(blob);
+  });
+
+  return parse_openssh_v1_blob(blob, blob_len, key_path, NULL, NULL, 0,
+                               pubkey_out, NULL);
+}
+
 asciichat_error_t validate_ssh_key_file(const char *key_path) {
   if (!key_path) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters: key_path=%p",
@@ -1260,8 +905,6 @@ asciichat_error_t validate_ssh_key_file(const char *key_path) {
   char *normalized_path = NULL;
   defer(SAFE_FREE(normalized_path));
 #ifdef EMSCRIPTEN_BUILD
-  // Browser callers stage imported key text at this private virtual-FS path;
-  // native path expansion and whitelist checks do not apply to that sandbox.
   static const char wasm_key_prefix[] = "/tmp/ascii-chat-key-";
   if (strncmp(key_path, wasm_key_prefix, sizeof(wasm_key_prefix) - 1) != 0) {
     return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid browser SSH key path");
@@ -1276,14 +919,12 @@ asciichat_error_t validate_ssh_key_file(const char *key_path) {
   const char *validated_path = normalized_path;
 #endif
 
-  // Check if file exists and is readable
   FILE *test_file = platform_fopen("file_stream", validated_path, "rb");
   if (test_file == NULL) {
     return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot read key file: %s", key_path);
   }
+  defer(SAFE_FCLOSE(test_file));
 
-  // Check if this is an SSH key file or GPG armored key by looking for the
-  // header
   char header[BUFFER_SIZE_SMALL];
   bool is_valid_key_file = false;
   size_t header_len = fread(header, 1, sizeof(header) - 1, test_file);
@@ -1305,14 +946,12 @@ asciichat_error_t validate_ssh_key_file(const char *key_path) {
       is_valid_key_file = packet_tag == 5u;
     }
   }
-  (void)fclose(test_file);
 
   if (!is_valid_key_file) {
     return SET_ERRNO(ERROR_CRYPTO_KEY, "File is not a valid SSH or GPG key: %s",
                      key_path);
   }
 
-  // Check permissions for SSH key files (should be 600 or 400)
 #ifndef _WIN32
   struct stat st;
   if (stat(validated_path, &st) == 0) {
@@ -1343,13 +982,10 @@ ed25519_to_x25519_public(const uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE],
                      "Invalid parameters: ed25519_pk=%p, x25519_pk=%p",
                      ed25519_pk, x25519_pk);
   }
-
-  // Convert Ed25519 public key to X25519 public key
   if (crypto_sign_ed25519_pk_to_curve25519(x25519_pk, ed25519_pk) != 0) {
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "Failed to convert Ed25519 public key to X25519");
   }
-
   return ASCIICHAT_OK;
 }
 
@@ -1361,13 +997,10 @@ ed25519_to_x25519_private(const uint8_t ed25519_sk[ED25519_PRIVATE_KEY_SIZE],
                      "Invalid parameters: ed25519_sk=%p, x25519_sk=%p",
                      ed25519_sk, x25519_sk);
   }
-
-  // Convert Ed25519 private key to X25519 private key
   if (crypto_sign_ed25519_sk_to_curve25519(x25519_sk, ed25519_sk) != 0) {
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "Failed to convert Ed25519 private key to X25519");
   }
-
   return ASCIICHAT_OK;
 }
 

@@ -54,3 +54,8 @@ asciichat_error_t openpgp_find_key(rnp_ffi_t ffi, const char *id, bool secret,
                                    rnp_key_handle_t *key_out);
 bool openpgp_password(rnp_ffi_t ffi, void *context, rnp_key_handle_t key,
                       const char *purpose, char *output, size_t capacity);
+/**
+ * Destroy an RNP FFI handle and preserve the OpenSSL 3/4 default provider
+ * (RNP unloads the process-global "default" provider on destroy).
+ */
+void openpgp_ffi_destroy(rnp_ffi_t ffi);

@@ -503,6 +503,9 @@ target_link_libraries(ascii-chat-crypto PRIVATE pcre2)
 
 # Add BearSSL (required crypto library)
 target_link_libraries(ascii-chat-crypto PRIVATE bearssl rnp sqlite3)
+if(NOT EMSCRIPTEN)
+  target_link_libraries(ascii-chat-crypto PRIVATE libassuan libgpg-error libssh)
+endif()
 
 # Configure libsodium-bcrypt-pbkdf source files
 # These files need src/ directory in include path to find their own internal
@@ -979,7 +982,9 @@ if(BUILD_SHARED_LIBS AND NOT USE_MUSL)
     ascii-chat-shared
     PUBLIC ${ASCIICHAT_LIBPLATFORM_TARGET})
   if(NOT EMSCRIPTEN)
-    target_link_libraries(ascii-chat-shared PRIVATE quic)
+    target_link_libraries(
+      ascii-chat-shared
+      PRIVATE quic libassuan libgpg-error libssh)
   endif()
   target_link_libraries(
     ascii-chat-shared
@@ -1643,7 +1648,9 @@ target_link_libraries(
   ascii-chat-static
   INTERFACE libplatform utf8proc icu rnnoise)
 if(NOT EMSCRIPTEN)
-  target_link_libraries(ascii-chat-static INTERFACE quic rnp)
+  target_link_libraries(
+    ascii-chat-static
+    INTERFACE quic rnp libassuan libgpg-error libssh)
 endif()
 
 if(TARGET libfacedetection)

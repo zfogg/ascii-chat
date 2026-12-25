@@ -57,6 +57,18 @@ if(TARGET rnp)
   target_link_libraries(core-dependencies INTERFACE rnp sqlite3)
 endif()
 
+if(TARGET libgpg-error)
+  target_link_libraries(core-dependencies INTERFACE libgpg-error)
+endif()
+
+if(TARGET libassuan)
+  target_link_libraries(core-dependencies INTERFACE libassuan)
+endif()
+
+if(TARGET libssh)
+  target_link_libraries(core-dependencies INTERFACE libssh)
+endif()
+
 if(TARGET alsa)
   target_link_libraries(core-dependencies INTERFACE alsa)
 endif()
@@ -68,6 +80,9 @@ _asciichat_wrap_target(libplatform libplatform::libplatform)
 _asciichat_wrap_target(libflags ${ASCIICHAT_LIBFLAGS_TARGET})
 if(NOT EMSCRIPTEN)
   _asciichat_wrap_target(libuv)
+  _asciichat_wrap_target(libgpg-error libgpg-error)
+  _asciichat_wrap_target(libassuan libassuan)
+  _asciichat_wrap_target(libssh libssh)
 endif()
 _asciichat_wrap_target(utf8proc utf8proc)
 _asciichat_wrap_target(yyjson yyjson::yyjson yyjson)
@@ -121,6 +136,9 @@ foreach(
   libplatform
   libflags
   libuv
+  libgpg-error
+  libassuan
+  libssh
   utf8proc
   yyjson
   pcre2
@@ -215,6 +233,9 @@ foreach(
   webrtc_audio_processing
   vterm
   miniupnpc
+  libgpg-error
+  libassuan
+  libssh
   libdatachannel
   libwebsockets
   freetype

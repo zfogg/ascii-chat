@@ -181,6 +181,11 @@ struct TestAgent {
         line += byte;
         continue;
       }
+      if (line == "BYE") {
+        constexpr char bye_ok[] = "OK closing connection\n";
+        socket_send(peer, bye_ok, sizeof(bye_ok) - 1, 0);
+        break;
+      }
       lines.push_back(line);
       if (line.starts_with("OPTION putenv=")) {
         constexpr char unknown[] = "ERR 67109038 Unknown option\n";
@@ -264,16 +269,16 @@ TEST_CASE_METHOD(
   auto exchange =
       std::async(std::launch::async, [&server] { return server.transcript(); });
   const auto connection = gpg_agent_connect();
-  if (connection >= 0)
+  if (connection != nullptr)
     gpg_agent_disconnect(connection);
   const auto lines = exchange.get();
   if (invalid) {
-    CHECK(connection == -1);
+    CHECK(connection == nullptr);
     CHECK(lines.empty());
     return;
   }
 
-  REQUIRE(connection >= 0);
+  REQUIRE(connection != nullptr);
   CHECK(std::ranges::find(lines, "OPTION ttyname=/dev/pts/42") != lines.end());
   CHECK(std::ranges::find(lines, "OPTION display=:17") != lines.end());
   CHECK(std::ranges::find(lines, "OPTION putenv=WAYLAND_DISPLAY=wayland-42") !=
@@ -669,7 +674,7 @@ TEST_CASE("OpenPGP entry points report invalid parameters",
                                          fingerprint) == ERROR_INVALID_PARAM);
 
   CLEAR_ERRNO_ALL();
-  gpg_agent_disconnect(-1);
+  gpg_agent_disconnect(nullptr);
   CHECK(GET_ERRNO() == ERROR_INVALID_PARAM);
   CLEAR_ERRNO_ALL();
 }

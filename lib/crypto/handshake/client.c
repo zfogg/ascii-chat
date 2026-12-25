@@ -502,10 +502,19 @@ asciichat_error_t crypto_handshake_client_key_exchange(
     size_t response_size = ctx->crypto_ctx.public_key_size +
                            ed25519_pubkey_size + ed25519_sig_size;
 
-    // Check if client has a GPG key ID to send
-    uint8_t gpg_key_id_len = 0;
+    // Check if client has a GPG key ID (or gpg-agent keygrip for github:/URL
+    // GPG keys) to send so the server knows to verify SHA-512-prehashed
+    // gpg-agent Ed25519 signatures.
+    const char *gpg_key_ref = NULL;
     if (ctx->client_gpg_key_id[0] != '\0') {
-      gpg_key_id_len = (uint8_t)strlen(ctx->client_gpg_key_id);
+      gpg_key_ref = ctx->client_gpg_key_id;
+    } else if (ctx->client_private_key.use_gpg_agent &&
+               ctx->client_private_key.gpg_keygrip[0] != '\0') {
+      gpg_key_ref = ctx->client_private_key.gpg_keygrip;
+    }
+    uint8_t gpg_key_id_len = 0;
+    if (gpg_key_ref) {
+      gpg_key_id_len = (uint8_t)strlen(gpg_key_ref);
       if (gpg_key_id_len > 40) {
         gpg_key_id_len = 40; // Truncate to max length (full fingerprint)
       }
@@ -550,10 +559,10 @@ asciichat_error_t crypto_handshake_client_key_exchange(
 
     // Append GPG key ID if present
     if (gpg_key_id_len > 0) {
-      memcpy(key_response + offset, ctx->client_gpg_key_id, gpg_key_id_len);
+      memcpy(key_response + offset, gpg_key_ref, gpg_key_id_len);
       offset += gpg_key_id_len;
       log_debug("Including client GPG key ID in KEY_EXCHANGE_RESPONSE: %.*s",
-                gpg_key_id_len, ctx->client_gpg_key_id);
+                gpg_key_id_len, gpg_key_ref);
     }
 
     result = packet_send_via_transport(transport,
@@ -665,10 +674,18 @@ static asciichat_error_t send_key_auth_response(crypto_handshake_context_t *ctx,
   size_t auth_packet_size =
       ctx->crypto_ctx.signature_size + ctx->crypto_ctx.auth_challenge_size;
 
-  // Check if client has a GPG key ID to send
-  uint8_t gpg_key_id_len = 0;
+  // Check if client has a GPG key ID (or gpg-agent keygrip for github:/URL
+  // GPG keys) to send
+  const char *gpg_key_ref = NULL;
   if (ctx->client_gpg_key_id[0] != '\0') {
-    gpg_key_id_len = (uint8_t)strlen(ctx->client_gpg_key_id);
+    gpg_key_ref = ctx->client_gpg_key_id;
+  } else if (ctx->client_private_key.use_gpg_agent &&
+             ctx->client_private_key.gpg_keygrip[0] != '\0') {
+    gpg_key_ref = ctx->client_private_key.gpg_keygrip;
+  }
+  uint8_t gpg_key_id_len = 0;
+  if (gpg_key_ref) {
+    gpg_key_id_len = (uint8_t)strlen(gpg_key_ref);
     if (gpg_key_id_len > 40) {
       gpg_key_id_len = 40; // Truncate to max length (full fingerprint)
     }
@@ -697,10 +714,10 @@ static asciichat_error_t send_key_auth_response(crypto_handshake_context_t *ctx,
 
   // Copy GPG key ID if present
   if (gpg_key_id_len > 0) {
-    memcpy(auth_packet + offset, ctx->client_gpg_key_id, gpg_key_id_len);
+    memcpy(auth_packet + offset, gpg_key_ref, gpg_key_id_len);
     offset += gpg_key_id_len;
     log_debug("Including client GPG key ID in AUTH_RESPONSE: %.*s",
-              gpg_key_id_len, ctx->client_gpg_key_id);
+              gpg_key_id_len, gpg_key_ref);
   }
 
   sodium_memzero(signature, sizeof(signature));

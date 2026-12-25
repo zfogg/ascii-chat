@@ -122,6 +122,12 @@ ASCIICHAT_API asciichat_error_t parse_ssh_private_key(const char *key_path,
                                                       private_key_t *key_out);
 /** Validate an OpenSSH input without prompting for a passphrase. */
 ASCIICHAT_API asciichat_error_t validate_ssh_private_key(const char *source);
+/**
+ * @brief Extract the unencrypted Ed25519 public key from an OpenSSH private key
+ * file without decrypting it or prompting for a passphrase.
+ */
+asciichat_error_t ssh_extract_ed25519_pubkey_from_private_file(
+    const char *key_path, uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]);
 
 /**
  * @brief Validate SSH key file permissions and format

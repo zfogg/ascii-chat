@@ -76,7 +76,7 @@ RUN apt-get update && \
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
       ca-certificates curl wget unzip openssh-client yt-dlp \
-      libportaudio2 libopus0 libsodium23 libzstd1 \
+      libportaudio2 libopus0 libsodium23 libzstd1 libgpg-error0 libassuan0 libssh-4 \
       libssl3 libfreetype6 libfontconfig1 libvterm0 && \
     apt-get clean && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /var/tmp/*
 

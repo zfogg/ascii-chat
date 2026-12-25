@@ -20,7 +20,7 @@ asciichat_error_t gpg_get_public_key(const char *key_id,
                      "Missing OpenPGP key ID or public key output");
   rnp_ffi_t ffi = NULL;
   rnp_key_handle_t key = NULL;
-  defer(rnp_ffi_destroy(ffi));
+  defer(openpgp_ffi_destroy(ffi));
   defer(rnp_key_handle_destroy(key));
   asciichat_error_t rc = openpgp_local_key(key_id, false, &ffi, &key);
   if (rc != ASCIICHAT_OK)
@@ -52,7 +52,7 @@ asciichat_error_t gpg_find_agent_key_in_armored(const char *armored_key,
   rnp_ffi_t ffi = NULL;
   if (rnp_ffi_create(&ffi, "GPG", "GPG") != RNP_SUCCESS || !ffi)
     return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot initialize OpenPGP context");
-  defer(rnp_ffi_destroy(ffi));
+  defer(openpgp_ffi_destroy(ffi));
 
   asciichat_error_t rc =
       openpgp_import(ffi, armored_key, armored_len, RNP_LOAD_SAVE_PUBLIC_KEYS);
@@ -67,7 +67,7 @@ asciichat_error_t gpg_find_agent_key_in_armored(const char *armored_key,
 
   rnp_ffi_t local_ffi = NULL;
   bool local_store_checked = false;
-  defer(rnp_ffi_destroy(local_ffi));
+  defer(openpgp_ffi_destroy(local_ffi));
 
   const char *grip = NULL;
   while (rnp_identifier_iterator_next(iter, &grip) == RNP_SUCCESS && grip) {
