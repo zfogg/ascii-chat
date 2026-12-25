@@ -13,12 +13,14 @@ struct SplashInitFixture {
   SplashInitFixture() { setup(); }
 };
 
-TEST_CASE_METHOD(SplashInitFixture, "splash_init/notification_first_call_is_serialized",
-          "[splash_init] [contract]") {
+TEST_CASE_METHOD(SplashInitFixture,
+                 "splash_init/notification_first_call_is_serialized",
+                 "[splash_init] [contract]") {
   REQUIRE(competing_initializers(false));
 }
 
-TEST_CASE_METHOD(SplashInitFixture, "splash_init/discovery_first_call_is_serialized",
-          "[splash_init] [contract]") {
+TEST_CASE_METHOD(SplashInitFixture,
+                 "splash_init/discovery_first_call_is_serialized",
+                 "[splash_init] [contract]") {
   REQUIRE(competing_initializers(true));
 }

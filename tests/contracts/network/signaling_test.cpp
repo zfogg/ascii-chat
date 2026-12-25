@@ -120,8 +120,10 @@ TEST_CASE_METHOD(
   }
 }
 
-TEST_CASE_METHOD(SignalingFixture, "signaling/disconnected_and_unconfigured_signaling_cannot_send",
-          "[signaling] [contract]") {
+TEST_CASE_METHOD(
+    SignalingFixture,
+    "signaling/disconnected_and_unconfigured_signaling_cannot_send",
+    "[signaling] [contract]") {
   webrtc_signaling_callbacks_t cb = webrtc_get_signaling_callbacks();
   REQUIRE((cb.send_sdp(session, remote, "offer", "v=0", cb.user_data)) ==
           (ERROR_INVALID_STATE));

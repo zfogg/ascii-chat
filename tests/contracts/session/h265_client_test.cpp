@@ -22,10 +22,12 @@ struct H265ClientFixture {
   ~H265ClientFixture() { teardown(); }
 };
 
-TEST_CASE_METHOD(H265ClientFixture, "session_h265_client/"
-          "neutral_rgb_frame_encodes_and_decodes_with_correct_geometry_and_"
-          "keyframe_stats",
-          "[session_h265_client] [contract]") {
+TEST_CASE_METHOD(
+    H265ClientFixture,
+    "session_h265_client/"
+    "neutral_rgb_frame_encodes_and_decodes_with_correct_geometry_and_"
+    "keyframe_stats",
+    "[session_h265_client] [contract]") {
   REQUIRE((h265_client_init_media_source(client, H265_SOURCE_TEST_PATTERN,
                                          NULL)) == (ASCIICHAT_OK));
   uint8_t packet[65536], output[64 * 32];
@@ -84,9 +86,11 @@ TEST_CASE_METHOD(
   h265_client_context_destroy(NULL);
   h265_client_request_keyframe(NULL);
 }
-TEST_CASE_METHOD(H265ClientFixture, "session_h265_client/"
-          "source_configuration_owns_caller_text_for_each_supported_kind",
-          "[session_h265_client] [contract]") {
+TEST_CASE_METHOD(
+    H265ClientFixture,
+    "session_h265_client/"
+    "source_configuration_owns_caller_text_for_each_supported_kind",
+    "[session_h265_client] [contract]") {
   const h265_media_source_t sources[] = {H265_SOURCE_FILE, H265_SOURCE_URL,
                                          H265_SOURCE_WEBCAM};
   for (size_t i = 0; i < sizeof(sources) / sizeof(sources[0]); ++i) {

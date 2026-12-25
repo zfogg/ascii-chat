@@ -1688,9 +1688,8 @@ asciichat_error_t session_display_write_audio(session_display_ctx_t *ctx,
     uint32_t read_idx = (uint32_t)atomic_load_u64(&rb->read_index);
 
     // Calculate available space in ring buffer
-    uint32_t available =
-        ((read_idx + AUDIO_RING_BUFFER_SIZE - 1) - write_idx) &
-        (AUDIO_RING_BUFFER_SIZE - 1);
+    uint32_t available = ((read_idx + AUDIO_RING_BUFFER_SIZE - 1) - write_idx) &
+                         (AUDIO_RING_BUFFER_SIZE - 1);
 
     if ((uint32_t)num_samples > available) {
       // Buffer full - just skip this write to avoid distortion from overwriting

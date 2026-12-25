@@ -91,8 +91,10 @@ TEST_CASE_METHOD(
                       ("Unknown")) == 0);
 }
 
-TEST_CASE_METHOD(NatQualityFixture, "nat_quality/bandwidth_override_does_not_wrap_large_peer_values",
-          "[nat_quality] [contract]") {
+TEST_CASE_METHOD(
+    NatQualityFixture,
+    "nat_quality/bandwidth_override_does_not_wrap_large_peer_values",
+    "[nat_quality] [contract]") {
   nat_quality_t a = {.upload_kbps = 3500000000u,
                      .nat_type = ACIP_NAT_TYPE_SYMMETRIC};
   nat_quality_t b = {.upload_kbps = 3500000000u, .lan_reachable = true};
@@ -146,10 +148,12 @@ static void *stun_reply(void *data) {
   return NULL;
 }
 
-TEST_CASE_METHOD(NatQualityFixture, "nat_quality/"
-          "real_stun_probe_records_only_supported_observations_and_recovers_"
-          "from_bad_replies",
-          "[nat_quality] [contract]") {
+TEST_CASE_METHOD(
+    NatQualityFixture,
+    "nat_quality/"
+    "real_stun_probe_records_only_supported_observations_and_recovers_"
+    "from_bad_replies",
+    "[nat_quality] [contract]") {
   REQUIRE((nat_detect_quality(NULL, NULL, 0)) == (ERROR_INVALID_PARAM));
   CLEAR_ERRNO_ALL();
   errno_notifications_enable(true);
