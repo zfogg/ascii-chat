@@ -19,6 +19,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stddef.h>
 
@@ -77,7 +78,7 @@ const char **options_get_enum_values(const char *option_name,
  * @param option_name Option long name
  * @return true if option has enum values, false otherwise
  */
-bool options_is_enum_option(const char *option_name);
+ASCIICHAT_API bool options_is_enum_option(const char *option_name);
 
 /* ═══════════════════════════════════════════════════════════════════════════
  * Enum Value Constants - Used throughout the codebase

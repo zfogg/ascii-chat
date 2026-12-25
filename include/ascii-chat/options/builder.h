@@ -562,7 +562,7 @@ typedef struct {
  * @param struct_size sizeof(your_options_t) for the target options struct
  * @return New builder (must be freed with options_builder_destroy)
  */
-options_builder_t *options_builder_create(size_t struct_size);
+ASCIICHAT_API options_builder_t *options_builder_create(size_t struct_size);
 
 /**
  * @brief Create builder from preset config
@@ -579,7 +579,7 @@ options_builder_t *options_builder_from_preset(const options_config_t *preset);
  *
  * @param builder Builder to free (can be NULL)
  */
-void options_builder_destroy(options_builder_t *builder);
+ASCIICHAT_API void options_builder_destroy(options_builder_t *builder);
 
 /**
  * @brief Build immutable options config
@@ -590,7 +590,8 @@ void options_builder_destroy(options_builder_t *builder);
  * @param builder Builder with options and dependencies
  * @return Immutable config (must be freed with options_config_destroy)
  */
-options_config_t *options_builder_build(options_builder_t *builder);
+ASCIICHAT_API options_config_t *
+options_builder_build(options_builder_t *builder);
 
 /**
  * @brief Free options config
@@ -600,7 +601,7 @@ options_config_t *options_builder_build(options_builder_t *builder);
  *
  * @param config Config to free (can be NULL)
  */
-void options_config_destroy(options_config_t *config);
+ASCIICHAT_API void options_config_destroy(options_config_t *config);
 
 // ============================================================================
 // Adding Options
@@ -619,11 +620,11 @@ void options_config_destroy(options_config_t *config);
  * @param required If true, option must be provided
  * @param env_var_name Environment variable fallback (or NULL)
  */
-void options_builder_add_bool(options_builder_t *builder, const char *long_name,
-                              char short_name, size_t offset,
-                              bool default_value, const char *help_text,
-                              const char *group, bool required,
-                              const char *env_var_name);
+ASCIICHAT_API void
+options_builder_add_bool(options_builder_t *builder, const char *long_name,
+                         char short_name, size_t offset, bool default_value,
+                         const char *help_text, const char *group,
+                         bool required, const char *env_var_name);
 
 /**
  * @brief Add integer option
@@ -1302,11 +1303,10 @@ asciichat_error_t options_config_set_defaults(const options_config_t *config,
  * @param remaining_argv Optional: receives array of non-option args
  * @return ASCIICHAT_OK on success, ERROR_USAGE on parse errors
  */
-asciichat_error_t options_config_parse(const options_config_t *config, int argc,
-                                       char **argv, void *options_struct,
-                                       option_mode_bitmask_t detected_mode,
-                                       int *remaining_argc,
-                                       char ***remaining_argv);
+ASCIICHAT_API asciichat_error_t
+options_config_parse(const options_config_t *config, int argc, char **argv,
+                     void *options_struct, option_mode_bitmask_t detected_mode,
+                     int *remaining_argc, char ***remaining_argv);
 
 /**
  * @brief Validate options struct
