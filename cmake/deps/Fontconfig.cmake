@@ -208,8 +208,8 @@ elseif(APPLE)
       list(APPEND _fontconfig_static_paths "${_${_dependency}_static_archive}")
     endforeach()
     # fontconfig's static pkg-config closure also uses the system math,
-    # compression, and zlib libraries on macOS.
-    list(APPEND _fontconfig_static_paths bz2 z m)
+    # compression, zlib, and iconv (for libintl) libraries on macOS.
+    list(APPEND _fontconfig_static_paths bz2 z m iconv)
     set(_asciichat_fontconfig_link_libraries ${_fontconfig_static_paths})
   else()
     # pkg_check_modules supplies the normal system linker flags.

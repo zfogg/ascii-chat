@@ -179,8 +179,10 @@ static asciichat_error_t apply_env_int(void *field, const char *env_value,
                                        const option_descriptor_t *desc) {
   if (env_value) {
     char *endptr;
+    errno = 0;
     long parsed = strtol(env_value, &endptr, 10);
-    if (*endptr == '\0' && parsed >= INT_MIN && parsed <= INT_MAX) {
+    if (errno != ERANGE && endptr != env_value && *endptr == '\0' &&
+        parsed >= INT_MIN && parsed <= INT_MAX) {
       int value = (int)parsed;
       memcpy(field, &value, sizeof(int));
     }

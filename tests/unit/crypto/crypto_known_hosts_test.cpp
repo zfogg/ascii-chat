@@ -69,7 +69,7 @@ void teardown_crypto_known_hosts_tests(void) {
   char test_dir[512];
   safe_snprintf(test_dir, sizeof(test_dir), "/tmp/.ascii-chat-test-%d",
                 (int)getpid());
-  (void)rmdir(test_dir);
+  (void)platform_rmdir_recursive(test_dir);
 
   // Unset the XDG_CONFIG_HOME we set in setup
   platform_unsetenv("XDG_CONFIG_HOME");

@@ -208,6 +208,19 @@ TEST_CASE_METHOD(
     "path_contract/"
     "root_containment_and_component_boundaries_do_not_confuse_sibling_paths",
     "[path_contract] [unit]") {
+#ifdef _WIN32
+  REQUIRE(path_is_within_base("C:\\tmp\\child", "C:\\"));
+  REQUIRE(path_is_within_base("C:\\", "C:\\"));
+  REQUIRE(!(path_is_within_base("relative", "C:\\")));
+  REQUIRE(path_is_within_base("C:\\base\\inside\\..\\file", "C:\\base\\"));
+  REQUIRE(!(path_is_within_base("C:\\base-sibling\\file", "C:\\base\\")));
+  REQUIRE(!(path_is_within_base("C:\\base\\..\\escape", "C:\\base")));
+  const char *bases[] = {NULL, "", "relative", "C:\\base"};
+  REQUIRE(path_is_within_any_base("C:\\base\\file", bases, 4));
+  REQUIRE(!(path_is_within_any_base("C:\\elsewhere\\file", bases, 4)));
+  REQUIRE(!(path_is_within_any_base(NULL, bases, 4)));
+  REQUIRE(!(path_is_within_any_base("C:\\base\\file", NULL, 0)));
+#else
   REQUIRE(path_is_within_base("/tmp/child", "/"));
   REQUIRE(path_is_within_base("/", "/"));
   REQUIRE(!(path_is_within_base("relative", "/")));
@@ -219,6 +232,7 @@ TEST_CASE_METHOD(
   REQUIRE(!(path_is_within_any_base("/elsewhere/file", bases, 4)));
   REQUIRE(!(path_is_within_any_base(NULL, bases, 4)));
   REQUIRE(!(path_is_within_any_base("/base/file", NULL, 0)));
+#endif
   REQUIRE(std::strcmp((path_last_components("/a//b/file", 2)), ("b/file")) ==
           0);
   REQUIRE(std::strcmp((path_last_components("C:\\a\\b\\file", 2)),

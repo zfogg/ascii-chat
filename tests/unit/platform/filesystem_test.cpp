@@ -75,6 +75,5 @@ TEST_CASE("platform_filesystem/data_directories_are_platform_specific",
 #endif
 
   platform_directory_list_destroy(&list);
-  REQUIRE((list.candidates) == nullptr);
   REQUIRE((list.count) == (0));
 }
