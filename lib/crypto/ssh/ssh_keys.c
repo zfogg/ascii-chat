@@ -422,7 +422,6 @@ ssh_private_key_read_file(ssh_private_key_parse_t *state,
   }
 
   if (file_size == 0) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY, "Private key file is empty: %s",
                      key_path);
   }
@@ -437,7 +436,6 @@ ssh_private_key_decode_pem(ssh_private_key_parse_t *state,
   // Use regex to extract base64 data from OpenSSH PEM format
   char *pem_base64_data = NULL;
   if (!crypto_regex_extract_pem_base64(state->file_content, &pem_base64_data)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid OpenSSH private key format: %s",
                      key_path);
   }
@@ -448,7 +446,6 @@ ssh_private_key_decode_pem(ssh_private_key_parse_t *state,
   if (!clean_base64) {
     sodium_memzero(pem_base64_data, pem_length);
     SAFE_FREE(pem_base64_data);
-    ssh_private_key_cleanup(state);
     return ERROR_MEMORY;
   }
   char *clean_ptr = clean_base64;
@@ -470,7 +467,6 @@ ssh_private_key_decode_pem(ssh_private_key_parse_t *state,
   SAFE_FREE(clean_base64);
 
   if (decode_result != ASCIICHAT_OK) {
-    ssh_private_key_cleanup(state);
     return decode_result;
   }
   return ASCIICHAT_OK;
@@ -486,14 +482,12 @@ ssh_private_key_read_header(ssh_private_key_parse_t *state,
   //         bytes: pubkey length] [pubkey] [4 bytes: privkey length] [privkey]
 
   if (state->key_blob_len < 15) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY, "OpenSSH private key blob too small: %s",
                      key_path);
   }
 
   // Check magic number (should be "openssh-key-v1\0")
   if (memcmp(state->key_blob, "openssh-key-v1\0", 15) != 0) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid OpenSSH private key magic: %s",
                      key_path);
   }
@@ -502,7 +496,6 @@ ssh_private_key_read_header(ssh_private_key_parse_t *state,
 
   // Read ciphername
   if (!ssh_field_fits(state->offset, 4, state->key_blob_len)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "OpenSSH private key truncated at ciphername: %s",
                      key_path);
@@ -513,7 +506,6 @@ ssh_private_key_read_header(ssh_private_key_parse_t *state,
 
   if (!ssh_field_fits(state->offset, state->ciphername_len,
                       state->key_blob_len)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "OpenSSH private key truncated at ciphername data: %s",
                      key_path);
@@ -531,7 +523,6 @@ ssh_private_key_read_header(ssh_private_key_parse_t *state,
 
   // Skip kdfname and kdfoptions (we don't support encryption)
   if (!ssh_field_fits(state->offset, 4, state->key_blob_len)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "OpenSSH private key truncated at kdfname: %s", key_path);
   }
@@ -543,7 +534,6 @@ ssh_private_key_read_header(ssh_private_key_parse_t *state,
   state->kdfname_pos = state->offset;
 
   if (state->kdfname_len > state->key_blob_len - state->offset) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "OpenSSH private key truncated at kdfname data: %s",
                      key_path);
@@ -552,7 +542,6 @@ ssh_private_key_read_header(ssh_private_key_parse_t *state,
   state->offset += state->kdfname_len;
 
   if (!ssh_field_fits(state->offset, 4, state->key_blob_len)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "OpenSSH private key truncated at kdfoptions: %s",
                      key_path);
@@ -561,7 +550,6 @@ ssh_private_key_read_header(ssh_private_key_parse_t *state,
   state->kdfoptions_len = read_u32_be(&state->key_blob[state->offset]);
   state->offset += 4;
   if (state->kdfoptions_len > state->key_blob_len - state->offset) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "OpenSSH private key truncated at kdfoptions data: %s",
                      key_path);
@@ -595,7 +583,6 @@ ssh_private_key_read_encryption(ssh_private_key_parse_t *state,
       strcmp(state->ciphername, "aes256-cbc") != 0 &&
       strcmp(state->ciphername, "aes256-gcm@openssh.com") != 0 &&
       strcmp(state->ciphername, "chacha20-poly1305@openssh.com") != 0) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "Unsupported cipher '%s' for encrypted SSH key: %s\n"
                      "Supported ciphers: aes256-ctr, aes256-cbc, "
@@ -604,7 +591,6 @@ ssh_private_key_read_encryption(ssh_private_key_parse_t *state,
   }
 
   if (strcmp(kdfname, "bcrypt") != 0) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "Unsupported KDF '%s' for encrypted SSH key: %s\n"
                      "Only bcrypt KDF is supported",
@@ -613,7 +599,6 @@ ssh_private_key_read_encryption(ssh_private_key_parse_t *state,
 
   // Parse KDF options (bcrypt salt and rounds)
   if (state->kdfoptions_len < 8) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid KDF options length: %s",
                      key_path);
   }
@@ -623,7 +608,6 @@ ssh_private_key_read_encryption(ssh_private_key_parse_t *state,
 
   // Read salt length
   if (!ssh_field_fits(kdf_opt_offset, 4, state->offset)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "KDF options truncated at salt length: %s", key_path);
   }
@@ -632,13 +616,11 @@ ssh_private_key_read_encryption(ssh_private_key_parse_t *state,
 
   // Read salt
   if (state->salt_len != 16) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "Unexpected bcrypt salt length %u (expected 16): %s",
                      state->salt_len, key_path);
   }
   if (!ssh_field_fits(kdf_opt_offset, state->salt_len, state->offset)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY, "KDF options truncated at salt data: %s",
                      key_path);
   }
@@ -648,7 +630,6 @@ ssh_private_key_read_encryption(ssh_private_key_parse_t *state,
 
   // Read rounds
   if (!ssh_field_fits(kdf_opt_offset, 4, state->offset)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY, "KDF options truncated at rounds: %s",
                      key_path);
   }
@@ -666,26 +647,22 @@ ssh_private_key_read_password(ssh_private_key_parse_t *state,
     // Use password from environment variable
     state->password = SAFE_CALLOC(PASSWORD_MAX_LEN, 1, char *);
     if (!state->password) {
-      ssh_private_key_cleanup(state);
       return SET_ERRNO(ERROR_MEMORY, "Failed to allocate memory for password");
     }
     asciichat_error_t result = secret_resolve_value(
         env_password, state->password, PASSWORD_MAX_LEN, true);
     if (result != ASCIICHAT_OK) {
-      ssh_private_key_cleanup(state);
       return result;
     }
   } else {
     // Prompt for password interactively - allocate buffer for input
     state->password = SAFE_CALLOC(SSH_PASSWORD_INPUT_BUFFER_SIZE, 1, char *);
     if (!state->password) {
-      ssh_private_key_cleanup(state);
       return SET_ERRNO(ERROR_MEMORY, "Failed to allocate memory for password");
     }
     if (prompt_password_simple_kind(
             "Encrypted SSH key - enter passphrase", state->password,
             SSH_PASSWORD_INPUT_BUFFER_SIZE, UI_PROMPT_SSH_PASSPHRASE) != 0) {
-      ssh_private_key_cleanup(state);
       return SET_ERRNO(ERROR_CRYPTO_KEY,
                        "Failed to read passphrase for encrypted key: %s",
                        key_path);
@@ -704,7 +681,6 @@ static asciichat_error_t ssh_private_key_decrypt(ssh_private_key_parse_t *state,
 
   // Read num_keys
   if (!ssh_field_fits(state->offset, 4, state->key_blob_len)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "Encrypted key truncated at num_keys: %s", key_path);
   }
@@ -715,7 +691,6 @@ static asciichat_error_t ssh_private_key_decrypt(ssh_private_key_parse_t *state,
   // Skip all public keys
   for (uint32_t i = 0; i < num_keys; i++) {
     if (!ssh_field_fits(state->offset, 4, state->key_blob_len)) {
-      ssh_private_key_cleanup(state);
       return SET_ERRNO(ERROR_CRYPTO_KEY,
                        "Encrypted key truncated at pubkey %u length: %s", i,
                        key_path);
@@ -725,7 +700,6 @@ static asciichat_error_t ssh_private_key_decrypt(ssh_private_key_parse_t *state,
     log_debug("Skipping public key %u: %u bytes", i, pubkey_len);
 
     if (!ssh_field_fits(state->offset, pubkey_len, state->key_blob_len)) {
-      ssh_private_key_cleanup(state);
       return SET_ERRNO(ERROR_CRYPTO_KEY,
                        "Encrypted key truncated at pubkey %u data: %s", i,
                        key_path);
@@ -735,7 +709,6 @@ static asciichat_error_t ssh_private_key_decrypt(ssh_private_key_parse_t *state,
 
   // Read encrypted private keys length
   if (!ssh_field_fits(state->offset, 4, state->key_blob_len)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "Encrypted key truncated at encrypted_len: %s", key_path);
   }
@@ -747,13 +720,11 @@ static asciichat_error_t ssh_private_key_decrypt(ssh_private_key_parse_t *state,
   size_t encrypted_data_len = encrypted_len;
 
   if (encrypted_data_len > state->key_blob_len - encrypted_data_start) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "Encrypted private key data truncated: %s", key_path);
   }
 
   if (encrypted_data_len < 16) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY, "Encrypted data too small: %s",
                      key_path);
   }
@@ -765,7 +736,6 @@ static asciichat_error_t ssh_private_key_decrypt(ssh_private_key_parse_t *state,
       strcmp(state->ciphername, "chacha20-poly1305@openssh.com") == 0) {
     if (state->key_blob_len - (encrypted_data_start + encrypted_data_len) <
         16) {
-      ssh_private_key_cleanup(state);
       return SET_ERRNO(ERROR_CRYPTO_KEY,
                        "Encrypted private key truncated at AEAD tag: %s",
                        key_path);
@@ -788,7 +758,6 @@ static asciichat_error_t ssh_private_key_decrypt(ssh_private_key_parse_t *state,
   ssh_private_key_clear_password(state);
 
   if (decrypt_result != ASCIICHAT_OK) {
-    ssh_private_key_cleanup(state);
     return decrypt_result;
   }
   return ASCIICHAT_OK;
@@ -802,7 +771,6 @@ ssh_private_key_read_decrypted_type(ssh_private_key_parse_t *state,
   //   [checkint1:4][checkint2:4][keytype:string][pubkey:string][privkey:string][comment:string][padding:N]
 
   if (state->decrypted_blob_len < 8) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "Decrypted data too small (no checkints): %s", key_path);
   }
@@ -811,7 +779,6 @@ ssh_private_key_read_decrypted_type(ssh_private_key_parse_t *state,
   uint32_t checkint1 = read_u32_be(&state->decrypted_blob[0]);
   uint32_t checkint2 = read_u32_be(&state->decrypted_blob[4]);
   if (checkint1 != checkint2) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(
         ERROR_CRYPTO_KEY,
         "Incorrect passphrase or corrupted key (checkint mismatch): %s\n"
@@ -826,7 +793,6 @@ ssh_private_key_read_decrypted_type(ssh_private_key_parse_t *state,
 
   // Read keytype length
   if (!ssh_field_fits(state->dec_offset, 4, state->decrypted_blob_len)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "Decrypted key truncated at keytype length: %s", key_path);
   }
@@ -836,7 +802,6 @@ ssh_private_key_read_decrypted_type(ssh_private_key_parse_t *state,
   // Read keytype
   if (!ssh_field_fits(state->dec_offset, keytype_len,
                       state->decrypted_blob_len)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "Decrypted key truncated at keytype data: %s", key_path);
   }
@@ -848,7 +813,6 @@ ssh_private_key_read_decrypted_type(ssh_private_key_parse_t *state,
 
   // Check if it's Ed25519
   if (strcmp(keytype, "ssh-ed25519") != 0) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "Unsupported key type after decryption: '%s'", keytype);
   }
@@ -861,7 +825,6 @@ ssh_private_key_read_decrypted_material(ssh_private_key_parse_t *state,
                                         private_key_t *key_out) {
   // Read public key length
   if (!ssh_field_fits(state->dec_offset, 4, state->decrypted_blob_len)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "Decrypted key truncated at pubkey length: %s", key_path);
   }
@@ -871,14 +834,12 @@ ssh_private_key_read_decrypted_material(ssh_private_key_parse_t *state,
 
   // Read public key (32 bytes for Ed25519)
   if (pubkey_data_len != 32) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "Invalid Ed25519 public key length: %u (expected 32)",
                      pubkey_data_len);
   }
   if (!ssh_field_fits(state->dec_offset, pubkey_data_len,
                       state->decrypted_blob_len)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "Decrypted key truncated at pubkey data: %s", key_path);
   }
@@ -889,7 +850,6 @@ ssh_private_key_read_decrypted_material(ssh_private_key_parse_t *state,
 
   // Read private key length
   if (!ssh_field_fits(state->dec_offset, 4, state->decrypted_blob_len)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "Decrypted key truncated at privkey length: %s", key_path);
   }
@@ -899,14 +859,12 @@ ssh_private_key_read_decrypted_material(ssh_private_key_parse_t *state,
 
   // Read private key (64 bytes for Ed25519: 32-byte seed + 32-byte public key)
   if (privkey_data_len != 64) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "Invalid Ed25519 private key length: %u (expected 64)",
                      privkey_data_len);
   }
   if (!ssh_field_fits(state->dec_offset, privkey_data_len,
                       state->decrypted_blob_len)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "Decrypted key truncated at privkey data: %s", key_path);
   }
@@ -928,7 +886,6 @@ ssh_private_key_read_decrypted_material(ssh_private_key_parse_t *state,
   sodium_memzero(ed25519_sk, sizeof(ed25519_sk));
 
   // Clean up decrypted data (sensitive!)
-  ssh_private_key_cleanup(state);
 
   log_debug("Successfully parsed decrypted Ed25519 key");
   return ASCIICHAT_OK;
@@ -979,7 +936,6 @@ ssh_private_key_read_public(ssh_private_key_parse_t *state,
                             const char *key_path) {
   // Read number of keys
   if (!ssh_field_fits(state->offset, 4, state->key_blob_len)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "OpenSSH private key truncated at num keys: %s", key_path);
   }
@@ -992,7 +948,6 @@ ssh_private_key_read_public(ssh_private_key_parse_t *state,
   log_debug("After num_keys, offset=%zu", state->offset);
 
   if (num_keys != 1) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "OpenSSH private key contains %u keys (expected 1): %s",
                      num_keys, key_path);
@@ -1000,7 +955,6 @@ ssh_private_key_read_public(ssh_private_key_parse_t *state,
 
   // Read public key
   if (!ssh_field_fits(state->offset, 4, state->key_blob_len)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "OpenSSH private key truncated at pubkey length: %s",
                      key_path);
@@ -1018,7 +972,6 @@ ssh_private_key_read_public(ssh_private_key_parse_t *state,
   log_debug("pubkey_len=%u, offset=%zu", pubkey_len, state->offset);
 
   if (!ssh_field_fits(state->offset, pubkey_len, state->key_blob_len)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "OpenSSH private key truncated at pubkey data: %s",
                      key_path);
@@ -1027,7 +980,6 @@ ssh_private_key_read_public(ssh_private_key_parse_t *state,
   const size_t public_end = state->offset + pubkey_len;
   // Parse the public key to extract the Ed25519 public key for validation
   if (pubkey_len < 4) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY, "OpenSSH public key too small: %s",
                      key_path);
   }
@@ -1039,7 +991,6 @@ ssh_private_key_read_public(ssh_private_key_parse_t *state,
   if (key_type_len != 11 ||
       !ssh_field_fits(state->offset, key_type_len, public_end) ||
       memcmp(state->key_blob + state->offset, "ssh-ed25519", 11) != 0) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY, "OpenSSH private key is not Ed25519: %s",
                      key_path);
   }
@@ -1049,7 +1000,6 @@ ssh_private_key_read_public(ssh_private_key_parse_t *state,
 
   // Read the public key length
   if (!ssh_field_fits(state->offset, 4, public_end)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "OpenSSH private key truncated at public key length: %s",
                      key_path);
@@ -1065,7 +1015,6 @@ ssh_private_key_read_public(ssh_private_key_parse_t *state,
 
   // For Ed25519, the public key should be 32 bytes, but let's be more flexible
   if (pubkey_data_len < 32) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "OpenSSH public key data too small (%u bytes, expected at "
                      "least 32): %s",
@@ -1074,7 +1023,6 @@ ssh_private_key_read_public(ssh_private_key_parse_t *state,
 
   // Read Ed25519 public key (first 32 bytes) for validation
   if (!ssh_field_fits(state->offset, pubkey_data_len, public_end)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "OpenSSH private key truncated at public key: %s",
                      key_path);
@@ -1091,7 +1039,6 @@ ssh_private_key_read_private_header(ssh_private_key_parse_t *state,
                                     const char *key_path) {
   // Read private key
   if (!ssh_field_fits(state->offset, 4, state->key_blob_len)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "OpenSSH private key truncated at privkey length: %s",
                      key_path);
@@ -1101,7 +1048,6 @@ ssh_private_key_read_private_header(ssh_private_key_parse_t *state,
   state->offset += 4;
 
   if (!ssh_field_fits(state->offset, privkey_len, state->key_blob_len)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "OpenSSH private key truncated at privkey data: %s",
                      key_path);
@@ -1116,7 +1062,6 @@ ssh_private_key_read_private_header(ssh_private_key_parse_t *state,
   //         length] [private key] [4 bytes: comment length] [comment]
 
   if (privkey_len < 8) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY, "OpenSSH private key data too small: %s",
                      key_path);
   }
@@ -1127,14 +1072,12 @@ ssh_private_key_read_private_header(ssh_private_key_parse_t *state,
   state->offset += 8;
 
   if (checkint1 != checkint2) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "OpenSSH private key checkints don't match: %s", key_path);
   }
 
   // Skip key type
   if (!ssh_field_fits(state->offset, 4, state->private_end)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "OpenSSH private key truncated at key type length: %s",
                      key_path);
@@ -1143,7 +1086,6 @@ ssh_private_key_read_private_header(ssh_private_key_parse_t *state,
   uint32_t key_type_len_priv = read_u32_be(&state->key_blob[state->offset]);
   state->offset += 4;
   if (!ssh_field_fits(state->offset, key_type_len_priv, state->private_end)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "OpenSSH private key type length overflow: %u",
                      key_type_len_priv);
@@ -1152,7 +1094,6 @@ ssh_private_key_read_private_header(ssh_private_key_parse_t *state,
 
   // Skip public key
   if (!ssh_field_fits(state->offset, 4, state->private_end)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "OpenSSH private key truncated at pubkey length: %s",
                      key_path);
@@ -1161,7 +1102,6 @@ ssh_private_key_read_private_header(ssh_private_key_parse_t *state,
   uint32_t pubkey_len_priv = read_u32_be(&state->key_blob[state->offset]);
   state->offset += 4;
   if (!ssh_field_fits(state->offset, pubkey_len_priv, state->private_end)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "OpenSSH private key public key length overflow: %u",
                      pubkey_len_priv);
@@ -1176,7 +1116,6 @@ ssh_private_key_read_private(ssh_private_key_parse_t *state,
                              const char *key_path, private_key_t *key_out) {
   // Read private key
   if (!ssh_field_fits(state->offset, 4, state->private_end)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "OpenSSH private key truncated at privkey length: %s",
                      key_path);
@@ -1186,7 +1125,6 @@ ssh_private_key_read_private(ssh_private_key_parse_t *state,
   state->offset += 4;
 
   if (!ssh_field_fits(state->offset, privkey_data_len, state->private_end)) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "OpenSSH private key truncated at privkey data: %s",
                      key_path);
@@ -1195,7 +1133,6 @@ ssh_private_key_read_private(ssh_private_key_parse_t *state,
   // The private key data should be at least 64 bytes (32 bytes private key + 32
   // bytes public key) But OpenSSH format may have additional data
   if (privkey_data_len < 64) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(
         ERROR_CRYPTO_KEY,
         "OpenSSH private key data length is %u (expected at least 64): %s",
@@ -1214,7 +1151,6 @@ ssh_private_key_read_private(ssh_private_key_parse_t *state,
   // comparison for cryptographic material
   if (sodium_memcmp(state->key_blob + state->offset + 32, state->ed25519_pubkey,
                     32) != 0) {
-    ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "OpenSSH private key public key mismatch: %s", key_path);
   }
@@ -1237,7 +1173,6 @@ ssh_private_key_read_private(ssh_private_key_parse_t *state,
   SAFE_STRNCPY(key_out->key_comment, "ssh-ed25519",
                sizeof(key_out->key_comment) - 1);
 
-  ssh_private_key_cleanup(state);
   return ASCIICHAT_OK;
 }
 
