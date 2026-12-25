@@ -33,6 +33,12 @@ if(NOT TARGET utf8proc)
       DEPENDENCY_CACHE_BUILD_DIR
       VCPKG_TARGET_TRIPLET
       VCPKG_HOST_TRIPLET)
+  set(_utf8proc_parent_c_flags "${CMAKE_C_FLAGS}")
+  if(
+    WIN32 AND NOT "${CMAKE_C_FLAGS}" MATCHES
+    "(^|[ \t])[-/]D_CRT_SECURE_NO_WARNINGS([= \t]|$)")
+    string(APPEND CMAKE_C_FLAGS " -D_CRT_SECURE_NO_WARNINGS")
+  endif()
   set(_utf8proc_init_text "")
   foreach(_variable IN LISTS _utf8proc_variables)
     if(DEFINED ${_variable} AND NOT "${${_variable}}" STREQUAL "")
@@ -48,6 +54,7 @@ if(NOT TARGET utf8proc)
       )
     endif()
   endforeach()
+  set(CMAKE_C_FLAGS "${_utf8proc_parent_c_flags}")
   if(CMAKE_CROSSCOMPILING AND NOT CMAKE_TOOLCHAIN_FILE)
     string(
       APPEND _utf8proc_init_text
