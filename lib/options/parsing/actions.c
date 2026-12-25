@@ -758,7 +758,8 @@ option_action_fn options_action_callback(const char *name, bool immediate) {
       {"list-webcams", action_list_webcams, action_list_webcams},
       {"list-microphones", action_list_microphones, action_list_microphones},
       {"list-speakers", action_list_speakers, action_list_speakers},
-      {"show-capabilities", action_show_capabilities, NULL},
+      {"show-capabilities", action_show_capabilities,
+       action_show_capabilities_immediate},
       {"check-update", action_check_update, action_check_update_immediate},
   };
   if (!name)

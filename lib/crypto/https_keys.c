@@ -25,6 +25,7 @@
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/util/url.h> // For url_parse()
 #include <libplatform/filesystem.h>
+#include <libplatform/lifecycle.h>
 #include <libplatform/mutex.h>
 #include <libplatform/process.h>
 #include <recast/defer.h>
@@ -55,11 +56,11 @@ typedef struct {
 } https_key_cache_entry_t;
 
 static mutex_t g_https_key_cache_mutex;
-static bool g_https_key_cache_mutex_ready = false;
+static lifecycle_t g_https_key_cache_lc = LIFECYCLE_INIT;
 static https_key_cache_entry_t g_https_key_cache[HTTPS_KEY_CACHE_SLOTS];
 
 static void https_key_cache_cleanup(void) {
-  if (!g_https_key_cache_mutex_ready)
+  if (!lifecycle_shutdown_forever(&g_https_key_cache_lc))
     return;
   mutex_lock(&g_https_key_cache_mutex);
   for (size_t i = 0; i < HTTPS_KEY_CACHE_SLOTS; i++) {
@@ -72,28 +73,29 @@ static void https_key_cache_cleanup(void) {
   }
   mutex_unlock(&g_https_key_cache_mutex);
   mutex_destroy(&g_https_key_cache_mutex);
-  g_https_key_cache_mutex_ready = false;
 }
 
-static void https_key_cache_ensure_init(void) {
-  static atomic_bool init_started = false;
-  if (g_https_key_cache_mutex_ready)
-    return;
-  bool expected = false;
-  if (atomic_compare_exchange_strong(&init_started, &expected, true)) {
+static bool https_key_cache_ensure_init(void) {
+  if (lifecycle_is_initialized(&g_https_key_cache_lc))
+    return true;
+  if (lifecycle_init_once(&g_https_key_cache_lc)) {
     mutex_init(&g_https_key_cache_mutex, "https_key_cache");
     atexit(https_key_cache_cleanup);
-    g_https_key_cache_mutex_ready = true;
-  } else {
-    while (!g_https_key_cache_mutex_ready) {
-      platform_sleep_us(100);
-    }
+    lifecycle_init_commit(&g_https_key_cache_lc);
+    return true;
   }
+  while (!lifecycle_is_initialized(&g_https_key_cache_lc)) {
+    if (lifecycle_is_dead(&g_https_key_cache_lc))
+      return false;
+    platform_sleep_us(100);
+  }
+  return true;
 }
 
 static bool https_key_cache_get(const char *url, char **response_text,
                                 size_t *response_len) {
-  https_key_cache_ensure_init();
+  if (!https_key_cache_ensure_init())
+    return false;
   uint64_t now = time_get_ns();
   mutex_lock(&g_https_key_cache_mutex);
   defer(mutex_unlock(&g_https_key_cache_mutex));
@@ -122,7 +124,8 @@ static void https_key_cache_put(const char *url, const char *body,
                                 size_t body_len) {
   if (!url || !body || body_len == 0)
     return;
-  https_key_cache_ensure_init();
+  if (!https_key_cache_ensure_init())
+    return;
   uint64_t now = time_get_ns();
   mutex_lock(&g_https_key_cache_mutex);
   defer(mutex_unlock(&g_https_key_cache_mutex));

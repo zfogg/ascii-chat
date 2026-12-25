@@ -143,6 +143,7 @@ parse_openssh_v1_blob(const uint8_t *blob, size_t blob_len, const char *label,
   off += 4;
   if (!ssh_field_fits(off, kdf_len, blob_len))
     return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated kdfname data: %s", label);
+  const uint8_t *kdf_ptr = blob + off;
   off += kdf_len;
 
   // kdfoptions
@@ -152,6 +153,23 @@ parse_openssh_v1_blob(const uint8_t *blob, size_t blob_len, const char *label,
   off += 4;
   if (!ssh_field_fits(off, kdfopt_len, blob_len))
     return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated kdfoptions data: %s", label);
+  if (kdf_len == 6 && memcmp(kdf_ptr, "bcrypt", 6) == 0) {
+    if (kdfopt_len < 8)
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "Truncated bcrypt kdfoptions: %s",
+                       label);
+    const uint8_t *kdfopt_ptr = blob + off;
+    uint32_t salt_len = read_u32_be(kdfopt_ptr);
+    if (salt_len < 16 || salt_len > kdfopt_len - 8 ||
+        (size_t)4 + salt_len + 4 != kdfopt_len) {
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid bcrypt salt length: %s",
+                       label);
+    }
+    uint32_t rounds = read_u32_be(kdfopt_ptr + 4 + salt_len);
+    if (rounds == 0 || rounds > 65536) {
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid bcrypt rounds (%u): %s",
+                       rounds, label);
+    }
+  }
   off += kdfopt_len;
 
   // num_keys
@@ -356,6 +374,17 @@ static void ssh_private_key_cache_in_agent(const char *key_path,
     log_debug("Could not cache SSH key in ssh-agent (non-fatal): %s",
               asciichat_error_format(NULL, agent_result));
   }
+}
+
+static int ssh_no_prompt_auth_cb(const char *prompt, char *buf, size_t len,
+                                 int echo, int verify, void *userdata) {
+  (void)prompt;
+  (void)buf;
+  (void)len;
+  (void)echo;
+  (void)verify;
+  (void)userdata;
+  return -1;
 }
 
 static asciichat_error_t read_ssh_passphrase(const char *key_path,
@@ -824,7 +853,8 @@ static asciichat_error_t parse_ssh_private_key_impl(const char *source,
                                         password, key_path, key_out);
     } else {
       ssh_key skey = NULL;
-      if (ssh_pki_import_privkey_base64(pem_text, password, NULL, NULL,
+      if (ssh_pki_import_privkey_base64(pem_text, password,
+                                        ssh_no_prompt_auth_cb, NULL,
                                         &skey) != SSH_OK ||
           !skey) {
         return SET_ERRNO(
@@ -846,8 +876,8 @@ static asciichat_error_t parse_ssh_private_key_impl(const char *source,
   }
 
   ssh_key skey = NULL;
-  if (ssh_pki_import_privkey_base64(pem_text, NULL, NULL, NULL, &skey) !=
-          SSH_OK ||
+  if (ssh_pki_import_privkey_base64(pem_text, NULL, ssh_no_prompt_auth_cb, NULL,
+                                    &skey) != SSH_OK ||
       !skey) {
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "libssh failed to parse OpenSSH private key: %s",
