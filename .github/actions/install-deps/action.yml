@@ -283,7 +283,8 @@ runs:
       if: inputs.os == 'macos'
       shell: bash
       run: |
-        # Don't use set -e here - we need to survive install-deps failures
+        # Don't use set -e here - GitHub Actions enables -e by default on bash steps.
+        set +e
         set -uo pipefail
 
         echo "Running scripts/install-deps.sh to install build dependencies..."
@@ -466,7 +467,24 @@ runs:
 
           Write-Host "Scoop not found. Installing scoop..."
           Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser -Force
-          Invoke-RestMethod get.scoop.sh | Invoke-Expression
+          $scoopUrls = @(
+            'https://get.scoop.sh',
+            'https://raw.githubusercontent.com/ScoopInstaller/Install/master/install.ps1'
+          )
+          $installed = $false
+          for ($attempt = 1; $attempt -le 5 -and -not $installed; $attempt++) {
+            foreach ($url in $scoopUrls) {
+              try {
+                Invoke-RestMethod -Uri $url -TimeoutSec 30 | Invoke-Expression
+                $installed = $true
+                break
+              } catch {
+                Write-Host "Scoop install attempt $attempt ($url) failed: $($_.Exception.Message)"
+                Start-Sleep -Seconds 5
+              }
+            }
+          }
+          if (-not $installed) { throw "Failed to install Scoop after 5 attempts" }
         }
 
         function Ensure-ScoopBucket {
