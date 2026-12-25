@@ -9,19 +9,19 @@ dependencies:
     source: deps/ascii-chat-deps/libplatform
     version: submodule
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/libplatform"
-    target: asciichat-libplatform
+    target: libplatform
     role: target
   libflags:
     source: deps/ascii-chat-deps/libflags
     version: submodule
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/libflags"
-    target: asciichat-libflags
+    target: libflags
     role: target
   gotel:
     source: deps/ascii-chat-deps/gotel
     version: submodule
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/gotel"
-    target: asciichat-gotel
+    target: gotel
     role: target
   recast:
     source: deps/recast
@@ -33,241 +33,241 @@ dependencies:
     source: external
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/icu"
-    target: asciichat-icu
+    target: icu
     role: target
   ffmpeg:
     source: external
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/install"
-    target: asciichat-ffmpeg
+    target: ffmpeg
     role: target
   zstd:
     source: system-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/zstd"
-    target: asciichat-zstd
+    target: zstd
     role: target
   libsodium:
     source: system-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/libsodium"
-    target: asciichat-libsodium
+    target: libsodium
     role: target
   portaudio:
     source: system-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/portaudio"
-    target: asciichat-portaudio
+    target: portaudio
     role: target
   alsa:
     source: system-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/alsa"
-    target: asciichat-alsa
+    target: alsa
     role: target
   opus:
     source: system-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/opus"
-    target: asciichat-opus
+    target: opus
     role: target
   rnnoise:
     source: source-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/rnnoise"
-    target: asciichat-rnnoise
+    target: rnnoise
     role: target
   fftw:
     source: system-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/fftw"
-    target: asciichat-fftw
+    target: fftw
     role: target
   abseil:
     source: system-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/abseil"
-    target: asciichat-abseil
+    target: abseil
     role: target
   webrtc-aec3:
     source: source-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/webrtc-aec3"
-    target: asciichat-webrtc-aec3
+    target: webrtc-aec3
     role: target
   openssl:
     source: system-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/openssl"
-    target: asciichat-openssl
+    target: openssl
     role: target
   rnp:
     source: source-or-cache
     version: "0.18.1"
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/rnp"
-    target: asciichat-rnp
+    target: rnp
     role: target
   systemd:
     source: system-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/systemd"
-    target: asciichat-systemd
+    target: systemd
     role: target
   zlib:
     source: system-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/zlib"
-    target: asciichat-zlib
+    target: zlib
     role: target
   bearssl:
     source: submodule-or-cache
     version: submodule
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/bearssl"
-    target: asciichat-bearssl
+    target: bearssl
     role: target
   libdatachannel:
     source: source-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/libdatachannel"
-    target: asciichat-libdatachannel
+    target: libdatachannel
     role: target
   libwebsockets:
     source: system-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/libwebsockets"
-    target: asciichat-libwebsockets
+    target: libwebsockets
     role: target
   miniupnpc:
     source: system-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/miniupnpc"
-    target: asciichat-miniupnpc
+    target: miniupnpc
     role: target
   sqlite3:
     source: system-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/sqlite3"
-    target: asciichat-sqlite3
+    target: sqlite3
     role: target
   pcre2:
     source: system-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/pcre2"
-    target: asciichat-pcre2
+    target: pcre2
     role: target
   libvterm:
     source: submodule-or-cache
     version: submodule
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/libvterm"
-    target: asciichat-vterm
+    target: vterm
     role: target
   libexecinfo:
     source: system-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/libexecinfo"
-    target: asciichat-libexecinfo
+    target: libexecinfo
     role: target
   bzip2:
     source: system-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/bzip2"
-    target: asciichat-bzip2
+    target: bzip2
     role: target
   expat:
     source: source-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/expat"
-    target: asciichat-expat
+    target: expat
     role: target
   freetype:
     source: system-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/freetype"
-    target: asciichat-freetype
+    target: freetype
     role: target
   fontconfig:
     source: system-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/fontconfig"
-    target: asciichat-fontconfig
+    target: fontconfig
     role: target
   libuv:
     source: source-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/libuv"
-    target: asciichat-libuv
+    target: libuv
     role: target
   mimalloc:
     source: system-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/mimalloc"
-    target: asciichat-mimalloc
+    target: mimalloc
     role: target
   utf8proc:
     source: submodule-or-cache
     version: submodule
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/utf8proc"
-    target: asciichat-utf8proc
+    target: utf8proc
     role: target
   yyjson:
     source: submodule-or-cache
     version: submodule
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/yyjson"
-    target: asciichat-yyjson
+    target: yyjson
     role: target
   ngtcp2:
     source: submodule-or-cache
     version: submodule
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/ngtcp2"
-    target: asciichat-ngtcp2
+    target: ngtcp2
     role: target
   nghttp3:
     source: submodule-or-cache
     version: submodule
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/nghttp3"
-    target: asciichat-nghttp3
+    target: nghttp3
     role: target
   nghttp2:
     source: source-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/nghttp2"
-    target: asciichat-nghttp2
+    target: nghttp2
     role: target
   quic:
     source: source-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/quic"
-    target: asciichat-quic
+    target: quic
     role: target
   x264:
     source: source-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/x264"
-    target: asciichat-x264
+    target: x264
     role: target
   x265:
     source: source-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/x265"
-    target: asciichat-x265
+    target: x265
     role: target
   mdns:
     source: source-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/mdns"
-    target: asciichat-mdns
+    target: mdns
     role: target
   ctoon:
     source: source-or-cache
     version: module-defined
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/ctoon"
-    target: asciichat-ctoon
+    target: ctoon
     role: target
   tomlc17:
     source: submodule-or-cache
     version: submodule
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/tomlc17"
-    target: asciichat-tomlc17
+    target: tomlc17
     role: target
   catch2:
     source: package-or-cache

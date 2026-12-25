@@ -92,19 +92,19 @@ static crypto_options_test_case_t crypto_options_cases[] = {
      0},
     {"Set server key file (client only)",
      4,
-     {"program", "client", "--server-key", "/etc/ascii-chat/server_key"},
-     true,                         // --server-key is CLIENT ONLY (client verifies server's public key)
-     false,                        // expect_no_encrypt
-     false,                        // expect_key_set
-     true,                         // expect_server_key_set
-     false,                        // expect_client_keys_set
-     "",                           // expected_key
-     "/etc/ascii-chat/server_key", // expected_server_key
-     "",                           // expected_client_keys
-     0},                           // expected_result
+     {"program", "client", "--server-key", "github:zfogg"},
+     true,           // --server-key is CLIENT ONLY (client verifies server's public key)
+     false,          // expect_no_encrypt
+     false,          // expect_key_set
+     true,           // expect_server_key_set
+     false,          // expect_client_keys_set
+     "",             // expected_key
+     "github:zfogg", // expected_server_key
+     "",             // expected_client_keys
+     0},             // expected_result
     {"Set client keys file (server only)",
      4,
-     {"program", "server", "--client-keys", "/etc/ascii-chat/authorized_keys"},
+     {"program", "server", "--client-keys", "gitlab:zfogg"},
      false,
      false,
      false,
@@ -112,7 +112,7 @@ static crypto_options_test_case_t crypto_options_cases[] = {
      true,
      "",
      "",
-     "/etc/ascii-chat/authorized_keys",
+     "gitlab:zfogg",
      0},
     {"Multiple crypto options",
      5,

@@ -167,7 +167,7 @@ if(_sqlite3mc_use_cached)
     SQLITE_SOURCE_DIR
     sqlite3mc
     sqlite3
-    asciichat-sqlite3mc
+    sqlite3mc
     _sqlite3mc_child_binary)
   unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
   if(LIBSODIUM_BUILD_TARGET AND TARGET "${LIBSODIUM_BUILD_TARGET}")
@@ -204,7 +204,7 @@ set_target_properties(
     POSITION_INDEPENDENT_CODE
     ON
     OUTPUT_NAME
-    asciichat-sqlite3mc
+    sqlite3mc
     WINDOWS_EXPORT_ALL_SYMBOLS
     ON
     C_VISIBILITY_PRESET

@@ -82,8 +82,9 @@ struct ConfigDirectories {
     REQUIRE(platform_set_application_config(&identity) == 0);
     user = root / "user" / application_directory;
 #else
-    user = root / "user" / "application";
-    system = root / "system" / "application";
+    const char *config_dir = platform_application_config()->config_directory;
+    user = root / "user" / config_dir;
+    system = root / "system" / config_dir;
     REQUIRE(std::filesystem::create_directories(system));
 #endif
     REQUIRE(std::filesystem::create_directories(user));

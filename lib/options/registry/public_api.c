@@ -233,8 +233,11 @@ static asciichat_error_t registry_add_flag(flags_schema_builder_t *builder,
       .metavar = entry->arg_placeholder,
       .environment_name = entry->env_var_name,
       .behavior = FLAGS_BEHAVIOR_VALUE,
-      .default_operation = entry->type == OPTION_TYPE_BOOL ? FLAGS_VALUE_TOGGLE
-                                                           : FLAGS_VALUE_ASSIGN,
+      .default_operation =
+          (entry->type == OPTION_TYPE_BOOL &&
+           !(entry->default_value && *(const bool *)entry->default_value))
+              ? FLAGS_VALUE_TOGGLE
+              : FLAGS_VALUE_ASSIGN,
       .argument_requirement =
           entry->type == OPTION_TYPE_BOOL || entry->type == OPTION_TYPE_ACTION
               ? FLAGS_ARGUMENT_NONE

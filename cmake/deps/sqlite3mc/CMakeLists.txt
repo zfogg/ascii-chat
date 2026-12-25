@@ -56,7 +56,7 @@ set_target_properties(
   sqlite3mc
   PROPERTIES
     OUTPUT_NAME
-    asciichat-sqlite3mc
+    sqlite3mc
     C_STANDARD
     11
     C_EXTENSIONS

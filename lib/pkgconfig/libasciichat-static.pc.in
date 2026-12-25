@@ -26,7 +26,7 @@ Requires.private: libsodium >= 1.0.18, libzstd, portaudio-2.0, opus, libpcre2-8,
 Libs: -L${libdir} -lasciichat
 
 # System libraries and platform-specific frameworks
-Libs.private: -lasciichat-sqlite3mc @ASCIICHAT_STATIC_LIBS_PRIVATE@
+Libs.private: -lsqlite3mc @ASCIICHAT_STATIC_LIBS_PRIVATE@
 
 # Include directories and required compile flags
 # -fPIC is needed when linking the static library into a shared library
