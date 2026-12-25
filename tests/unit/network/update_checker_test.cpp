@@ -187,7 +187,10 @@ TEST_CASE("update_checker/"
           "[update_checker] [unit]") {
   set_test_config_root();
   const char *existing = getenv("ASCII_CHAT_UPDATE_CACHE_DIR");
-  char *saved = existing ? platform_strdup(existing) : NULL;
+  char *saved = NULL;
+  if (existing) {
+    SAFE_STRDUP(saved, existing);
+  }
   char directory[1024], override[1024], cache_path[1024];
   snprintf(directory, sizeof(directory), "%s/override", test_config_root);
   snprintf(cache_path, sizeof(cache_path), "%s/last_update_check", directory);

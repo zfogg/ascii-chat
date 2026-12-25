@@ -579,11 +579,13 @@ function(
     list(APPEND _byproducts "${_runtime}")
   endif()
   foreach(_extra_library IN LISTS ARGN)
-    if(name STREQUAL "rnp" AND UNIX AND ASCIICHAT_CACHED_LIBRARY_SHARED)
-      list(
-        APPEND _byproducts
-        "${_binary}/lib/${CMAKE_SHARED_LIBRARY_PREFIX}${_extra_library}${CMAKE_SHARED_LIBRARY_SUFFIX}"
-      )
+    if(name STREQUAL "rnp" AND ASCIICHAT_CACHED_LIBRARY_SHARED)
+      if(UNIX)
+        list(
+          APPEND _byproducts
+          "${_binary}/lib/${CMAKE_SHARED_LIBRARY_PREFIX}${_extra_library}${CMAKE_SHARED_LIBRARY_SUFFIX}"
+        )
+      endif()
     else()
       list(
         APPEND _byproducts
@@ -693,6 +695,7 @@ function(
     include("${_binary}/catch2-artifacts.cmake")
     list(APPEND _byproducts ${ASCIICHAT_CATCH2_ARTIFACTS})
   endif()
+  list(REMOVE_DUPLICATES _byproducts)
   add_custom_target(
     ${name}-build
     COMMAND

@@ -256,8 +256,9 @@ static char *store_dynamic_string(const char *str) {
     g_dynamic_strings_capacity = new_capacity;
   }
 
-  // Allocate and copy the string
-  char *stored = platform_strdup(str);
+  // Allocate and copy the string with SAFE_STRDUP (matches SAFE_FREE)
+  char *stored = NULL;
+  SAFE_STRDUP(stored, str);
   if (!stored) {
     SET_ERRNO(ERROR_MEMORY, "Failed to allocate new string");
     return NULL;
