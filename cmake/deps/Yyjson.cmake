@@ -106,12 +106,13 @@ function(configure_yyjson)
   if(NOT yyjson_FOUND)
     # Fall back to pkg-config if CMake config not found
     include(FindPkgConfig)
-    pkg_check_modules(yyjson QUIET IMPORTED_TARGET yyjson)
+    pkg_check_modules(YYJSON_PKG QUIET IMPORTED_TARGET GLOBAL yyjson)
+    set(yyjson_FOUND "${YYJSON_PKG_FOUND}")
 
     # Create interface library for compatibility
     if(yyjson_FOUND AND NOT TARGET yyjson::yyjson)
-      add_library(yyjson::yyjson INTERFACE IMPORTED)
-      target_link_libraries(yyjson::yyjson INTERFACE PkgConfig::yyjson)
+      add_library(yyjson::yyjson INTERFACE IMPORTED GLOBAL)
+      target_link_libraries(yyjson::yyjson INTERFACE PkgConfig::YYJSON_PKG)
     endif()
   endif()
 
