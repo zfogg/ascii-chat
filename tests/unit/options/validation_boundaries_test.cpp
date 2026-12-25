@@ -189,9 +189,9 @@ TEST_CASE("option_validation_boundaries/"
   REQUIRE((opts.num_identity_keys) == (MAX_SESSION_KEYS));
   REQUIRE((options_collect_identity_keys(&opts, MAX_SESSION_KEYS + 2, args)) ==
           (-1));
-  char path[OPTIONS_BUFF_SIZE + 7];
+  char path[sizeof(options_identity_key_t) + 7];
   memcpy(path, "--key=", 6);
-  memset(path + 6, 'a', OPTIONS_BUFF_SIZE);
+  memset(path + 6, 'a', sizeof(options_identity_key_t));
   memcpy(path + 6, "github:", 7);
   path[sizeof(path) - 1] = '\0';
   args[1] = path;

@@ -9,6 +9,7 @@
 #include <stdint.h>
 #include <string.h>
 #include <unistd.h>
+#include <vector>
 
 #include <ascii-chat/audio/audio.h>
 #include <ascii-chat/buffer.h>
@@ -606,12 +607,12 @@ TEST_CASE("audio_ring_buffer/buffer_overflow", "[audio_ring_buffer] [unit]") {
   REQUIRE((arb) != nullptr);
 
   // First test: Try to write more than buffer capacity - should be rejected
-  float oversized_samples[AUDIO_RING_BUFFER_SIZE + 100];
+  std::vector<float> oversized_samples(AUDIO_RING_BUFFER_SIZE + 100);
   for (int i = 0; i < AUDIO_RING_BUFFER_SIZE + 100; i++) {
     oversized_samples[i] = (float)i * 0.001f;
   }
   asciichat_error_t result = audio_ring_buffer_write(
-      arb, oversized_samples, AUDIO_RING_BUFFER_SIZE + 100);
+      arb, oversized_samples.data(), AUDIO_RING_BUFFER_SIZE + 100);
   REQUIRE(
       (result) !=
       (ASCIICHAT_OK)); // Should fail when trying to write more than buffer size
@@ -628,11 +629,11 @@ TEST_CASE("audio_ring_buffer/buffer_overflow", "[audio_ring_buffer] [unit]") {
   // samples) We need to write enough samples to exceed the available space
   // Available space after writing 10 samples = AUDIO_RING_BUFFER_SIZE - 10 - 1
   // = 8181 So we need to write more than 8181 samples to cause overflow
-  float overflow_samples[AUDIO_RING_BUFFER_SIZE - 1];
+  std::vector<float> overflow_samples(AUDIO_RING_BUFFER_SIZE - 1);
   for (int i = 0; i < AUDIO_RING_BUFFER_SIZE - 1; i++) {
     overflow_samples[i] = (float)(i + 1000) * 0.001f;
   }
-  result = audio_ring_buffer_write(arb, overflow_samples,
+  result = audio_ring_buffer_write(arb, overflow_samples.data(),
                                    AUDIO_RING_BUFFER_SIZE - 1);
   REQUIRE((result) == (ASCIICHAT_OK));
 

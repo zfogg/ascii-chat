@@ -1517,8 +1517,6 @@ static bool add_ascii_chat_dependencies(flags_schema_builder_t *builder) {
   static const flags_dependency_t dependencies[] = {
       {"database-password", "database-password-file",
        FLAGS_DEPENDENCY_CONFLICTS, database_password_conflict},
-      {"url", "file", FLAGS_DEPENDENCY_CONFLICTS,
-       "Option --url cannot be used with --file"},
       {"url", "loop", FLAGS_DEPENDENCY_CONFLICTS,
        "Option --url cannot be used with --loop"},
       {"no-encrypt", "encrypt", FLAGS_DEPENDENCY_CONFLICTS,
@@ -1741,6 +1739,16 @@ static asciichat_error_t parse_mode_options(options_t *opts,
     flags_destroy_preserving_storage(flags_context);
     flags_schema_builder_destroy(flags_builder);
     return result;
+  }
+  if (flags_was_explicitly_set(flags_context, "width"))
+    opts->auto_width = false;
+  if (flags_was_explicitly_set(flags_context, "height"))
+    opts->auto_height = false;
+  if (flags_was_explicitly_set(flags_context, "key") &&
+      opts->encrypt_key[0] == '\0') {
+    flags_destroy_preserving_storage(flags_context);
+    flags_schema_builder_destroy(flags_builder);
+    return SET_ERRNO(ERROR_USAGE, "Encryption key cannot be empty");
   }
   if (parsed.positional_argc > 0) {
     char *error_message = NULL;

@@ -118,16 +118,44 @@ TEST_CASE("crypto_pem/parse_pem_certificate", "[crypto_pem] [unit]") {
   SAFE_FREE(anchors.buf);
 }
 
-// NOTE: DER test disabled - test_ca_der has invalid signature (all zeros)
-// BearSSL correctly rejects certificates with invalid signatures during X.509
-// validation in certificate_to_trust_anchor_inner(). To re-enable, replace
-// test_ca_der with a valid DER-encoded certificate (e.g., convert ISRG Root X1
-// PEM to DER format).
 TEST_CASE("crypto_pem/parse_der_certificate", "[crypto_pem] [unit]") {
-  anchor_list anchors = ANCHOR_LIST_INIT;
+  // Decode the valid ISRG Root X1 PEM fixture into DER bytes.
+  unsigned char der[2048];
+  size_t der_len = 0;
+  unsigned acc = 0;
+  int bits = 0;
+  const char *p = strstr(test_ca_pem, "-----BEGIN CERTIFICATE-----");
+  REQUIRE(p != nullptr);
+  p += strlen("-----BEGIN CERTIFICATE-----");
+  const char *end = strstr(p, "-----END CERTIFICATE-----");
+  REQUIRE(end != nullptr);
+  for (; p < end; ++p) {
+    unsigned char c = static_cast<unsigned char>(*p);
+    int v = -1;
+    if (c >= 'A' && c <= 'Z')
+      v = c - 'A';
+    else if (c >= 'a' && c <= 'z')
+      v = c - 'a' + 26;
+    else if (c >= '0' && c <= '9')
+      v = c - '0' + 52;
+    else if (c == '+')
+      v = 62;
+    else if (c == '/')
+      v = 63;
+    else
+      continue;
+    acc = (acc << 6) | static_cast<unsigned>(v);
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      REQUIRE(der_len < sizeof(der));
+      der[der_len++] = static_cast<unsigned char>((acc >> bits) & 0xffu);
+    }
+  }
+  REQUIRE(der_len > 0);
 
-  size_t num = read_trust_anchors_from_memory(&anchors, test_ca_der,
-                                              sizeof(test_ca_der));
+  anchor_list anchors = ANCHOR_LIST_INIT;
+  size_t num = read_trust_anchors_from_memory(&anchors, der, der_len);
 
   REQUIRE((num) > (0));
   REQUIRE((num) == (1));

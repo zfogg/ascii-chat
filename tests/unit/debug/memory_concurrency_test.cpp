@@ -49,7 +49,7 @@ TEST_CASE("memory_concurrency/"
   size_t length = fread(text, 1, sizeof(text) - 1, report);
   text[length] = '\0';
   const char *allocation_heading =
-      "Allocation from tests/unit/debug/memory_concurrency_test.c:";
+      "Allocation from tests/unit/debug/memory_concurrency_test.cpp:";
   REQUIRE((strstr(text, allocation_heading)) != nullptr);
   REQUIRE((strstr(text, "1 live 256 B total")) != nullptr);
   debug_free(aligned, __FILE__, __LINE__);

@@ -78,15 +78,15 @@ static crypto_options_test_case_t crypto_options_cases[] = {
     // Note: --help and --version tests are separate (they call exit(0))
     // Use "" instead of NULL for static char arrays (Catch2 fork compatibility)
     {"Disable encryption", 3, {"program", "client", "--no-encrypt"}, true, true, false, false, false, "", "", "", 0},
-    {"Set password key",
+    {"Set remote key",
      4,
-     {"program", "client", "--key", "mypassword"},
+     {"program", "client", "--key", "github:zfogg"},
      true,
      false,
      true,
      false,
      false,
-     "mypassword",
+     "github:zfogg",
      "",
      "",
      0},
@@ -116,13 +116,13 @@ static crypto_options_test_case_t crypto_options_cases[] = {
      0},
     {"Multiple crypto options",
      5,
-     {"program", "client", "--no-encrypt", "--key", "password"},
+     {"program", "client", "--no-encrypt", "--key", "github:zfogg"},
      true,
      true,
      true,
      false,
      false,
-     "password",
+     "github:zfogg",
      "",
      "",
      0},  // Authentication remains available without payload encryption
@@ -150,15 +150,15 @@ static crypto_options_test_case_t crypto_options_cases[] = {
      "",
      "",
      0},
-    {"GPG key reference",
+    {"HTTPS key reference",
      4,
-     {"program", "client", "--key", "gpg:0x1234567890ABCDEF"},
+     {"program", "client", "--key", "https://example.com/keys.pub"},
      true,
      false,
      true,
      false,
      false,
-     "gpg:0x1234567890ABCDEF",
+     "https://example.com/keys.pub",
      "",
      "",
      0},
@@ -186,15 +186,15 @@ static crypto_options_test_case_t crypto_options_cases[] = {
      "",
      "",
      0},
-    {"Long password key",
+    {"Long HTTPS key URL",
      4,
-     {"program", "client", "--key", "very-long-password-with-special-chars!@#$%^&*()"},
+     {"program", "client", "--key", "https://example.com/users/very-long-key-path-with-segments/authorized_keys.pub"},
      true,
      false,
      true,
      false,
      false,
-     "very-long-password-with-special-chars!@#$%^&*()",
+     "https://example.com/users/very-long-key-path-with-segments/authorized_keys.pub",
      "",
      "",
      0},
@@ -464,7 +464,7 @@ TEST_CASE_METHOD(crypto_options_fixture, "crypto_options/option_combinations",
   static const char *server_mode = "server";
   static const char *no_encrypt_opt = "--no-encrypt";
   static const char *key_opt = "--key";
-  static const char *key_val = "gpg:0x1234567890ABCDEF";
+  static const char *key_val = "github:zfogg";
 
   const char *argv[10] = {NULL};
   int argc = 0;
@@ -549,7 +549,7 @@ TEST_CASE_METHOD(crypto_options_fixture, "crypto_options/many_options",
   char client[] = "client";
   char no_encrypt[] = "--no-encrypt";
   char key[] = "--key";
-  char password[] = "password";
+  char password[] = "github:zfogg";
   char server_key[] = "--server-key";
   char server_key_value[] = "/etc/server_key";
   char *argv[] = {program,  client,     no_encrypt,      key,

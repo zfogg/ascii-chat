@@ -27,18 +27,49 @@ def main():
     ]
     native.audio_test_pattern.restype = None
 
+    native.ascii_random_seed.argtypes = [ctypes.c_char_p]
+    native.ascii_random_seed.restype = None
+    native.ascii_random_seed(b"ascii-chat-audio-probe")
+
+    def mix64(value):
+        mask = (1 << 64) - 1
+        value = ((value ^ (value >> 30)) * 0xBF58476D1CE4E5B9) & mask
+        value = ((value ^ (value >> 27)) * 0x94D049BB133111EB) & mask
+        return (value ^ (value >> 31)) & mask
+
+    def fnv1a(data):
+        mask = (1 << 64) - 1
+        value = 14695981039346656037
+        for byte in data:
+            value = ((value ^ byte) * 1099511628211) & mask
+        return value
+
+    import math
+
+    seed_val = mix64(fnv1a(b"ascii-chat-audio-probe")) or 1
+    noise_stream = mix64(seed_val ^ mix64(0x415544494F))
+
     def samples(position, count, rate):
         output = (ctypes.c_float * count)()
         native.audio_test_pattern(output, count, position, rate)
         return list(output)
 
-    # Independent reference values from the 32-bit hash with arithmetic reduced mod 2^32.
-    for rate, position, expected in (
-        (44100, 534712, 0.013246911853),
-        (44100, 584325, 0.014264790046),
-        (48000, 582000, -0.022427613905),
-        (48000, 636000, -0.001171497786),
+    # Independent reference values from SplitMix64 noise stream.
+    for rate, position in (
+        (44100, 534712),
+        (44100, 584325),
+        (48000, 582000),
+        (48000, 636000),
     ):
+        phase = position % (rate * 20)
+        h = (mix64(noise_stream ^ mix64(phase)) >> 32) & 0xFFFFFFFF
+        u = phase / rate - 12.0
+        beat = u % 1.0
+        envelope = math.sin(2.0 * math.pi * beat) if beat < 0.5 else 0.0
+        fade = min(1.0, min(u, 4.0 - u) / 0.08)
+        fade = math.sin(math.pi / 2.0 * fade)
+        fade *= fade
+        expected = 0.045 * (h / 2147483648.0 - 1.0) * envelope * envelope * fade
         actual = samples(position, 1, rate)[0]
         assert abs(actual - expected) < 1e-7, (rate, position, actual, expected)
 

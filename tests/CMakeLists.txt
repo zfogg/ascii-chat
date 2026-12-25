@@ -155,6 +155,7 @@ if(BUILD_TESTS)
         console::out=-
         DL_PATHS
         ${_catch2_test_dll_paths}
+        $<$<BOOL:${WIN32}>:$<TARGET_RUNTIME_DLL_DIRS:${target}>>
         PROPERTIES
         LABELS
         benchmarks
@@ -794,8 +795,18 @@ if(BUILD_TESTS)
   endif()
   set(_catch2_test_dll_paths "${CMAKE_BINARY_DIR}/bin")
   if(WIN32)
-    foreach(_runtime IN ITEMS asciichat-ngtcp2 asciichat-ngtcp2-crypto
-            asciichat-nghttp3)
+    list(APPEND _catch2_test_dll_paths "$<TARGET_RUNTIME_DLL_DIRS:unit_tests>")
+    foreach(
+      _runtime
+      IN
+      ITEMS
+      asciichat-ngtcp2
+      asciichat-ngtcp2-crypto
+      asciichat-nghttp3
+      gotel
+      otlp_c
+      sequel
+      asciichat-sqlite3-cached)
       if(TARGET ${_runtime})
         list(APPEND _catch2_test_dll_paths "$<TARGET_FILE_DIR:${_runtime}>")
       endif()

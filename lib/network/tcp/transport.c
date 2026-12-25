@@ -74,6 +74,8 @@ static asciichat_error_t tcp_sendv(acip_transport_t *transport,
   uint64_t timeout = packet_send_timeout_ns(plan.plaintext_size);
   if (!plan.encrypt) {
     result = socket_sendv_all(tcp->sockfd, buffers, count, timeout);
+    if (result != ASCIICHAT_OK && !HAS_ERRNO(NULL))
+      SET_ERRNO_SYS(ERROR_NETWORK, "TCP socket send failed");
   } else {
     size_t capacity = sizeof(packet_header_t) + plan.ciphertext_capacity;
     socket_send_buffer_t wire = {0};
@@ -120,9 +122,12 @@ static asciichat_error_t tcp_sendv(acip_transport_t *transport,
       uint64_t elapsed = time_get_ns() - send_start;
       if (elapsed >= timeout)
         result = SET_ERRNO(ERROR_NETWORK_TIMEOUT, "TCP send deadline expired");
-      else
+      else {
         result = (asciichat_error_t)socket_sendv_all(tcp->sockfd, &slice, 1,
                                                      timeout - elapsed);
+        if (result != ASCIICHAT_OK && !HAS_ERRNO(NULL))
+          SET_ERRNO_SYS(ERROR_NETWORK, "TCP socket send failed");
+      }
     }
     tcp_release_wire(&wire, from_pool);
   }

@@ -129,9 +129,16 @@ find_similar_option_with_mode(const char *unknown_opt,
   if (!best || distance > LEVENSHTEIN_SUGGESTION_THRESHOLD)
     return NULL;
   static char suggestion[OPTIONS_COMMON_SUGGESTION_BUFFER_SIZE];
-  safe_snprintf(suggestion, sizeof(suggestion), "Did you mean '--%s'?",
-                best->long_name);
-  (void)current_mode_bitmask;
+  if (current_mode_bitmask && best->mode_bitmask != 0 &&
+      !(best->mode_bitmask & OPTION_MODE_BINARY) &&
+      !(best->mode_bitmask & current_mode_bitmask)) {
+    safe_snprintf(suggestion, sizeof(suggestion),
+                  "Did you mean '--%s'? (only available in modes: %s)",
+                  best->long_name, format_available_modes(best->mode_bitmask));
+  } else {
+    safe_snprintf(suggestion, sizeof(suggestion), "Did you mean '--%s'?",
+                  best->long_name);
+  }
   return suggestion;
 }
 #include <ascii-chat/util/parsing.h>

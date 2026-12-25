@@ -39,8 +39,16 @@ static bool registry_flags_validate(const flags_context_t *context,
   (void)error;
   (void)error_size;
   const registry_entry_t *entry = user_data;
-  if (entry && value && entry->type == OPTION_TYPE_INT)
-    return value->integer >= INT_MIN && value->integer <= INT_MAX;
+  if (entry && value && entry->type == OPTION_TYPE_INT) {
+    if (value->integer < INT_MIN || value->integer > INT_MAX)
+      return false;
+    if (entry->metadata.numeric_range.min != 0 ||
+        entry->metadata.numeric_range.max != 0) {
+      return value->integer >= entry->metadata.numeric_range.min &&
+             value->integer <= entry->metadata.numeric_range.max;
+    }
+    return true;
+  }
   if (entry && value &&
       (entry->type == OPTION_TYPE_SIZE || entry->type == OPTION_TYPE_UINT64)) {
     uint64_t limit =

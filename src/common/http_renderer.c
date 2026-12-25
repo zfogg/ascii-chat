@@ -457,7 +457,7 @@ http_renderer_render_file(const char *path,
     }
     size_t length = strlen(ascii);
     if (length > limit - total) {
-      free(ascii);
+      SAFE_FREE(ascii);
       ffmpeg_decoder_destroy(decoder);
       return SET_ERRNO(ERROR_BUFFER_OVERFLOW,
                        "Rendered output exceeds the configured limit");
@@ -465,7 +465,7 @@ http_renderer_render_file(const char *path,
     if (http_render_result_add_text_frame(
             result, ascii, length, (time_get_ns() - started) / 1000000) !=
         ASCIICHAT_OK) {
-      free(ascii);
+      SAFE_FREE(ascii);
       ffmpeg_decoder_destroy(decoder);
       return SET_ERRNO(ERROR_BUFFER_OVERFLOW, "Cannot store rendered frame");
     }
@@ -475,7 +475,7 @@ http_renderer_render_file(const char *path,
       result->ascii_length = length;
     }
     total += length;
-    free(ascii);
+    SAFE_FREE(ascii);
   }
   ffmpeg_decoder_destroy(decoder);
   result->elapsed_ms = (time_get_ns() - started) / 1000000;
