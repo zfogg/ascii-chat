@@ -1231,6 +1231,7 @@ static asciichat_error_t parse_ssh_private_key_impl(const char *source,
   // Each stage retains the existing failure cleanup; later stages run only on
   // success.
   ssh_private_key_parse_t state = {0};
+  defer(ssh_private_key_cleanup(&state));
   asciichat_error_t result;
   if (inline_key) {
     const size_t size = strlen(text) + 1;
@@ -1252,17 +1253,13 @@ static asciichat_error_t parse_ssh_private_key_impl(const char *source,
 
   if (state.is_encrypted) {
 #ifdef EMSCRIPTEN_BUILD
-    ssh_private_key_cleanup(&state);
     return SET_ERRNO(
         ERROR_NOT_SUPPORTED,
         "Passphrase-protected SSH keys are not supported in the browser");
 #else
     const char *password = platform_getenv("ASCII_CHAT_KEY_PASSWORD");
     if (validate_only && (!password || !password[0])) {
-      result = ssh_private_key_read_encryption(&state, key_path);
-      if (result == ASCIICHAT_OK)
-        ssh_private_key_cleanup(&state);
-      return result;
+      return ssh_private_key_read_encryption(&state, key_path);
     }
     return ssh_private_key_parse_encrypted(&state, key_path, key_out);
 #endif
@@ -1294,6 +1291,7 @@ asciichat_error_t ssh_extract_ed25519_pubkey_from_private_file(
   if (!key_path || !pubkey_out)
     return SET_ERRNO(ERROR_INVALID_PARAM, "Missing SSH key path or output");
   ssh_private_key_parse_t state = {0};
+  defer(ssh_private_key_cleanup(&state));
   asciichat_error_t result = ssh_private_key_read_file(&state, key_path);
   if (result != ASCIICHAT_OK)
     return result;
@@ -1307,7 +1305,6 @@ asciichat_error_t ssh_extract_ed25519_pubkey_from_private_file(
   if (result != ASCIICHAT_OK)
     return result;
   memcpy(pubkey_out, state.ed25519_pubkey, ED25519_PUBLIC_KEY_SIZE);
-  ssh_private_key_cleanup(&state);
   return ASCIICHAT_OK;
 }
 
