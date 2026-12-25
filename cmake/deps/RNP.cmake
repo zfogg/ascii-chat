@@ -117,6 +117,9 @@ function(asciichat_configure_rnp)
     endforeach()
     set_target_properties(rnp PROPERTIES IMPORTED_LINK_INTERFACE_LANGUAGES CXX)
     target_include_directories(rnp INTERFACE "${_rnp_child_binary}/interface")
+    target_include_directories(
+      rnp-sexpp
+      INTERFACE "${rnp_SOURCE_DIR}/src/libsexpp/include")
     if(NOT BUILD_SHARED_LIBS)
       target_compile_definitions(rnp INTERFACE RNP_STATIC)
     endif()
@@ -183,6 +186,10 @@ function(asciichat_configure_rnp)
     )
     add_dependencies(rnp-sexpp rnp-build)
     target_include_directories(rnp INTERFACE "${_rnp_child_binary}/interface")
+    target_include_directories(
+      rnp-sexpp
+      INTERFACE "${rnp_SOURCE_DIR}/src/libsexpp/include")
+    target_link_libraries(rnp INTERFACE rnp-sexpp)
     install(
       FILES "$<TARGET_FILE:rnp>" "$<TARGET_FILE:rnp-json-c>"
       "$<TARGET_FILE:rnp-sexpp>"
@@ -274,7 +281,10 @@ function(asciichat_configure_rnp)
     endforeach()
   endif()
   add_library(rnp INTERFACE)
-  target_link_libraries(rnp INTERFACE librnp)
+  target_link_libraries(rnp INTERFACE librnp sexpp)
+  target_include_directories(
+    rnp
+    INTERFACE "${rnp_SOURCE_DIR}/src/libsexpp/include")
   if(NOT BUILD_SHARED_LIBS)
     target_compile_definitions(rnp INTERFACE RNP_STATIC)
   elseif(BUILD_STATIC_LIBS)

@@ -14,13 +14,13 @@
  * with GPG keys. Allows private keys to stay in GPG agent without being loaded
  * into application memory.
  *
- * @note GPG agent protocol: Implements Assuan protocol for communicating with
+ * @note GPG agent protocol: Uses libassuan to speak the Assuan protocol with
  * gpg-agent. Keys stay in agent and are never loaded into application memory.
  *
  * @note Platform support:
- *       - Unix: Connects to the agent's Unix-domain socket.
- *       - Windows: Reads the loopback port and authentication nonce from
- *         GnuPG's `S.gpg-agent` endpoint file and connects over loopback.
+ *       - Unix: Connects to the agent's Unix-domain socket via libassuan.
+ *       - Windows: Connects through GnuPG's `S.gpg-agent` redirection file
+ *         (loopback port and authentication nonce) natively via libassuan.
  *
  * @note Key format: Only Ed25519 GPG keys are supported.
  *       RSA/ECDSA GPG keys are NOT supported.
@@ -36,6 +36,7 @@
  */
 
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/crypto/sizes.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -45,15 +46,21 @@ extern "C" {
 #endif
 
 /**
+ * @brief Opaque handle to an active gpg-agent Assuan connection.
+ * @ingroup crypto
+ */
+typedef struct gpg_agent gpg_agent_t;
+
+/**
  * @name GPG Agent Connection Management
  * @{
  */
 
 /**
  * @brief Connect to gpg-agent
- * @return Connected socket handle on success, -1 on error.
+ * @return Opaque agent handle on success, NULL on error.
  *
- * Establishes connection to GPG agent using Assuan protocol.
+ * Establishes a connection to GPG agent using libassuan.
  * @note Socket location: `ASCII_CHAT_GPG_AGENT_SOCKET` overrides discovery.
  * By default, checks `S.gpg-agent` in the GnuPG home. Unix also checks
  * the user's runtime directory, including GnuPG's hashed subdirectory for
@@ -65,39 +72,32 @@ extern "C" {
  * the `gnupg` directory in `LOCALAPPDATA` or its hashed subdirectory for a
  * custom home.
  *
- * @note Assuan protocol: After connection, sends initial commands:
- *       - Receives "OK Pleased to meet you" greeting
- *       - Sends terminal, display, locale, and other Pinentry session settings
+ * @note Assuan protocol: After connection, receives the agent greeting and
+ * sends terminal, display, locale, and other Pinentry session settings.
  *
  * @note Connection ownership: Caller must call gpg_agent_disconnect() when
- * done. Failing to disconnect will leak socket handles.
+ * done. Failing to disconnect will leak connection resources.
  *
  * @warning Agent requirement: GPG agent must be running and accessible.
- *          Returns -1 if agent is not available (not running, wrong path,
+ *          Returns NULL if agent is not available (not running, wrong path,
  * etc.).
- *
- * @warning Socket cleanup: Must call gpg_agent_disconnect() to close socket.
- *          Failing to do so will leak file descriptors/handles.
  *
  * @ingroup crypto
  */
-intptr_t gpg_agent_connect(void);
+gpg_agent_t *gpg_agent_connect(void);
 
 /**
  * @brief Disconnect from gpg-agent
- * @param sock Connected socket handle from gpg_agent_connect().
+ * @param agent Connected handle from gpg_agent_connect().
  *
- * Closes connection to GPG agent and releases socket resources.
- * A negative handle records ERROR_INVALID_PARAM on the error stack.
- *
- * @note Assuan protocol: No goodbye message needed - just closes socket.
- *       GPG agent handles disconnections gracefully.
+ * Sends BYE, closes the connection to GPG agent, and releases resources.
+ * A NULL handle records ERROR_INVALID_PARAM on the error stack.
  *
  * @warning Always call this after gpg_agent_connect() to avoid resource leaks.
  *
  * @ingroup crypto
  */
-void gpg_agent_disconnect(intptr_t sock);
+void gpg_agent_disconnect(gpg_agent_t *agent);
 
 /**
  * @brief Check if GPG agent is available
@@ -105,18 +105,6 @@ void gpg_agent_disconnect(intptr_t sock);
  *
  * Checks if GPG agent is running by attempting to connect and immediately
  * disconnecting. Uses gpg_agent_connect() internally.
- *
- * @note Agent detection: Attempts actual connection to verify agent is running.
- *       Returns false if connection fails for any reason.
- *
- * @note Connection test: Creates temporary connection and closes it
- * immediately. Does not leave connection open.
- *
- * @note Performance: Involves actual socket connection - may be slow if agent
- * is not running. Consider caching result if calling frequently.
- *
- * @warning Agent may not be running: Function returns false if agent is not
- * running, its endpoint is missing, or permissions prevent access.
  *
  * @ingroup crypto
  */
@@ -131,7 +119,7 @@ bool gpg_agent_is_available(void);
 
 /**
  * @brief Sign a message using GPG agent
- * @param sock Connected socket handle from gpg_agent_connect().
+ * @param agent Connected handle from gpg_agent_connect().
  * @param keygrip GPG keygrip (40-char hex string, must not be NULL)
  * @param message Message to sign (must not be NULL)
  * @param message_len Message length (must be > 0)
@@ -151,26 +139,37 @@ bool gpg_agent_is_available(void);
  *       2. `SETHASH 10 <hex_hash>` sends the SHA-512 digest of the message.
  *       3. `PKSIGN` requests a signature.
  *
- * @note Key selection: Uses keygrip to identify key in agent.
- *       Keygrip is 40-char hex string computed from public key material.
- *
  * @note Signature format: Returns raw Ed25519 signature (64 bytes).
  *       Format: R || S (32 bytes each) for Ed25519.
  *
- * @note Connection requirement: Requires active connection from
- * gpg_agent_connect(). Does not create or close connection - caller manages
- * connection lifecycle.
- *
- * @warning Buffer size: signature_out must be at least 64 bytes for Ed25519.
- *          Function writes up to 64 bytes and sets signature_len_out
- * accordingly.
- *
  * @ingroup crypto
  */
-asciichat_error_t gpg_agent_sign(intptr_t sock, const char *keygrip,
+asciichat_error_t gpg_agent_sign(gpg_agent_t *agent, const char *keygrip,
                                  const uint8_t *message, size_t message_len,
                                  uint8_t *signature_out,
                                  size_t *signature_len_out);
+
+/**
+ * @brief Parse a canonical/advanced S-expression Ed25519 signature from
+ * gpg-agent
+ *
+ * Parses `(sig-val (eddsa (r <bytes>) (s <bytes>)))` into a 64-byte raw
+ * Ed25519 signature (`R || S`), normalizing variable-length big-endian `r`/`s`
+ * encodings (left-padding shorter values and stripping leading `0x00` bytes
+ * from 33-byte signed-MPI encodings) and tolerating field reordering and extra
+ * tags.
+ *
+ * @param data Pointer to S-expression bytes (must not be NULL)
+ * @param len Length of S-expression bytes (must be > 0)
+ * @param sig_out Output buffer receiving the 64-byte Ed25519 signature
+ * @return ASCIICHAT_OK on success, ERROR_INVALID_PARAM for invalid arguments,
+ * or ERROR_CRYPTO if the S-expression is malformed or not a valid Ed25519
+ * signature.
+ *
+ * @ingroup crypto
+ */
+asciichat_error_t gpg_parse_ed25519_sig_sexp(
+    const uint8_t *data, size_t len, uint8_t sig_out[ED25519_SIGNATURE_SIZE]);
 
 /**
  * @brief Check whether gpg-agent holds the private key for a keygrip

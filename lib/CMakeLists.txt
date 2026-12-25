@@ -503,6 +503,9 @@ target_link_libraries(ascii-chat-crypto PRIVATE pcre2)
 
 # Add BearSSL (required crypto library)
 target_link_libraries(ascii-chat-crypto PRIVATE bearssl rnp sqlite3)
+if(NOT EMSCRIPTEN)
+  target_link_libraries(ascii-chat-crypto PRIVATE libassuan libgpg-error)
+endif()
 
 # Configure libsodium-bcrypt-pbkdf source files
 # These files need src/ directory in include path to find their own internal

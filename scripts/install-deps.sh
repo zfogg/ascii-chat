@@ -168,6 +168,8 @@ mimalloc|mimalloc|libmimalloc-dev|mimalloc-devel|mimalloc
 zstd|zstd|libzstd-dev|libzstd-devel|zstd
 zlib|zlib|zlib1g-dev|zlib-devel|zlib
 libsodium|libsodium|libsodium-dev|libsodium-devel|libsodium
+libgpg-error|libgpg-error|libgpg-error-dev|libgpg-error-devel|libgpg-error
+libassuan|libassuan|libassuan-dev|libassuan-devel|libassuan
 portaudio|portaudio|portaudio19-dev|portaudio-devel|portaudio
 opus|opus|libopus-dev|opus-devel|opus
 fftw|fftw|libfftw3-dev|fftw-devel|fftw

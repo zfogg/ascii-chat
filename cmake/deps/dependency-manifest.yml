@@ -107,6 +107,18 @@ dependencies:
     cache: "${DEPENDENCY_CACHE_BUILD_DIR}/rnp"
     target: rnp
     role: target
+  libgpg-error:
+    source: system-or-cache
+    version: "1.55"
+    cache: "${DEPENDENCY_CACHE_BUILD_DIR}/libgpg-error"
+    target: libgpg-error
+    role: target
+  libassuan:
+    source: system-or-cache
+    version: "3.0.2"
+    cache: "${DEPENDENCY_CACHE_BUILD_DIR}/libassuan"
+    target: libassuan
+    role: target
   systemd:
     source: system-or-cache
     version: module-defined
