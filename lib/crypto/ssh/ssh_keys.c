@@ -59,10 +59,12 @@ static asciichat_error_t base64_decode_ssh_key(const char *base64,
                                                uint8_t **blob_out,
                                                size_t *blob_len);
 #ifndef EMSCRIPTEN_BUILD
-static asciichat_error_t decrypt_openssh_private_key(
-    const uint8_t *encrypted_blob, size_t blob_len, const char *passphrase,
-    const uint8_t *salt, size_t salt_len, uint32_t rounds,
-    const char *cipher_name, uint8_t **decrypted_out, size_t *decrypted_len);
+static asciichat_error_t
+decrypt_openssh_private_key(const uint8_t *encrypted_blob, size_t blob_len,
+                            const uint8_t *auth_tag, const char *passphrase,
+                            const uint8_t *salt, size_t salt_len,
+                            uint32_t rounds, const char *cipher_name,
+                            uint8_t **decrypted_out, size_t *decrypted_len);
 
 /**
  * @brief Decrypt OpenSSH encrypted private key using AES-CTR or AES-CBC
@@ -81,14 +83,18 @@ static asciichat_error_t decrypt_openssh_private_key(
  * @param decrypted_len Output length of decrypted data
  * @return ASCIICHAT_OK on success, error code on failure
  */
-static asciichat_error_t decrypt_openssh_private_key(
-    const uint8_t *encrypted_blob, size_t blob_len, const char *passphrase,
-    const uint8_t *salt, size_t salt_len, uint32_t rounds,
-    const char *cipher_name, uint8_t **decrypted_out, size_t *decrypted_len) {
+static asciichat_error_t
+decrypt_openssh_private_key(const uint8_t *encrypted_blob, size_t blob_len,
+                            const uint8_t *auth_tag, const char *passphrase,
+                            const uint8_t *salt, size_t salt_len,
+                            uint32_t rounds, const char *cipher_name,
+                            uint8_t **decrypted_out, size_t *decrypted_len) {
   // OpenSSH uses: key_len + iv_len derived from bcrypt_pbkdf
-  // For AES-256: key=32 bytes, iv=16 bytes = 48 bytes total
+  // For AES-256-CTR/CBC: key=32 bytes, iv=16 bytes = 48 bytes total
+  // For aes256-gcm@openssh.com: key=32 bytes, iv=12 bytes = 44 bytes total
+  const bool is_gcm = strcmp(cipher_name, "aes256-gcm@openssh.com") == 0;
   const size_t key_size = 32;
-  const size_t iv_size = 16;
+  const size_t iv_size = is_gcm ? 12 : 16;
   const size_t derived_size = key_size + iv_size;
 
   SAFE_MALLOC_DEFER_FREE(derived, derived_size, uint8_t *);
@@ -115,7 +121,26 @@ static asciichat_error_t decrypt_openssh_private_key(
     return SET_ERRNO(ERROR_MEMORY, "Failed to allocate memory for decryption");
   }
 
-  if (strcmp(cipher_name, "aes256-ctr") == 0) {
+  if (is_gcm) {
+    if (!auth_tag) {
+      return SET_ERRNO(ERROR_CRYPTO_KEY,
+                       "Missing GCM authentication tag for %s", cipher_name);
+    }
+    br_aes_ct_ctr_keys aes_ctx;
+    br_aes_ct_ctr_init(&aes_ctx, key, key_size);
+    br_gcm_context gcm;
+    br_gcm_init(&gcm, &aes_ctx.vtable, br_ghash_ctmul);
+    br_gcm_reset(&gcm, derived_iv, iv_size);
+    br_gcm_flip(&gcm);
+    memcpy(decrypted, encrypted_blob, blob_len);
+    br_gcm_run(&gcm, 0, decrypted, blob_len);
+    if (br_gcm_check_tag(&gcm, auth_tag) != 1) {
+      sodium_memzero(decrypted, blob_len);
+      return SET_ERRNO(ERROR_CRYPTO_KEY,
+                       "Incorrect passphrase or corrupted SSH private key "
+                       "(GCM authentication failed)");
+    }
+  } else if (strcmp(cipher_name, "aes256-ctr") == 0) {
     // AES-256-CTR decryption using BearSSL
     // OpenSSH derives a full 16-byte IV from bcrypt_pbkdf
     // BearSSL expects: 12-byte nonce + 4-byte counter (big-endian uint32)
@@ -541,11 +566,13 @@ ssh_private_key_read_encryption(ssh_private_key_parse_t *state,
 
   // Check if we support this encryption method
   if (strcmp(state->ciphername, "aes256-ctr") != 0 &&
-      strcmp(state->ciphername, "aes256-cbc") != 0) {
+      strcmp(state->ciphername, "aes256-cbc") != 0 &&
+      strcmp(state->ciphername, "aes256-gcm@openssh.com") != 0) {
     ssh_private_key_cleanup(state);
     return SET_ERRNO(ERROR_CRYPTO_KEY,
                      "Unsupported cipher '%s' for encrypted SSH key: %s\n"
-                     "Supported ciphers: aes256-ctr, aes256-cbc",
+                     "Supported ciphers: aes256-ctr, aes256-cbc, "
+                     "aes256-gcm@openssh.com",
                      state->ciphername, key_path);
   }
 
@@ -704,8 +731,19 @@ static asciichat_error_t ssh_private_key_decrypt(ssh_private_key_parse_t *state,
                      key_path);
   }
 
-  // Extract encrypted blob (includes everything from offset onwards)
+  // Extract encrypted blob and optional trailing 16-byte GCM tag
   const uint8_t *encrypted_blob = state->key_blob + encrypted_data_start;
+  const uint8_t *auth_tag = NULL;
+  if (strcmp(state->ciphername, "aes256-gcm@openssh.com") == 0) {
+    if (state->key_blob_len - (encrypted_data_start + encrypted_data_len) <
+        16) {
+      ssh_private_key_cleanup(state);
+      return SET_ERRNO(ERROR_CRYPTO_KEY,
+                       "Encrypted private key truncated at GCM tag: %s",
+                       key_path);
+    }
+    auth_tag = state->key_blob + encrypted_data_start + encrypted_data_len;
+  }
 
   // Call native decryption function
   state->decrypted_blob = NULL;
@@ -714,9 +752,9 @@ static asciichat_error_t ssh_private_key_decrypt(ssh_private_key_parse_t *state,
   // Note: decrypt_openssh_private_key derives IV from bcrypt_pbkdf, not from
   // encrypted data
   asciichat_error_t decrypt_result = decrypt_openssh_private_key(
-      encrypted_blob, encrypted_data_len, state->password, state->bcrypt_salt,
-      state->salt_len, state->bcrypt_rounds, state->ciphername,
-      &state->decrypted_blob, &state->decrypted_blob_len);
+      encrypted_blob, encrypted_data_len, auth_tag, state->password,
+      state->bcrypt_salt, state->salt_len, state->bcrypt_rounds,
+      state->ciphername, &state->decrypted_blob, &state->decrypted_blob_len);
 
   // Clean up password immediately after use
   ssh_private_key_clear_password(state);
@@ -1249,6 +1287,28 @@ asciichat_error_t validate_ssh_private_key(const char *source) {
   asciichat_error_t result = parse_ssh_private_key_impl(source, &key, true);
   sodium_memzero(&key, sizeof(key));
   return result;
+}
+
+asciichat_error_t ssh_extract_ed25519_pubkey_from_private_file(
+    const char *key_path, uint8_t pubkey_out[ED25519_PUBLIC_KEY_SIZE]) {
+  if (!key_path || !pubkey_out)
+    return SET_ERRNO(ERROR_INVALID_PARAM, "Missing SSH key path or output");
+  ssh_private_key_parse_t state = {0};
+  asciichat_error_t result = ssh_private_key_read_file(&state, key_path);
+  if (result != ASCIICHAT_OK)
+    return result;
+  result = ssh_private_key_decode_pem(&state, key_path);
+  if (result != ASCIICHAT_OK)
+    return result;
+  result = ssh_private_key_read_header(&state, key_path);
+  if (result != ASCIICHAT_OK)
+    return result;
+  result = ssh_private_key_read_public(&state, key_path);
+  if (result != ASCIICHAT_OK)
+    return result;
+  memcpy(pubkey_out, state.ed25519_pubkey, ED25519_PUBLIC_KEY_SIZE);
+  ssh_private_key_cleanup(&state);
+  return ASCIICHAT_OK;
 }
 
 asciichat_error_t validate_ssh_key_file(const char *key_path) {

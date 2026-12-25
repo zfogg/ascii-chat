@@ -328,36 +328,63 @@ static bool match_ssh_dir_entry(const platform_dir_entry_t *entry,
   if (!entry || entry->is_dir || !entry->name)
     return true;
   size_t name_len = strlen(entry->name);
-  if (name_len <= 4 || strcmp(entry->name + name_len - 4, ".pub") != 0)
-    return true;
-
-  char pub_path[PLATFORM_MAX_PATH_LENGTH];
-  int pub_len = safe_snprintf(pub_path, sizeof(pub_path), "%s%c%s",
-                              ctx->ssh_dir, PATH_DELIM, entry->name);
-  if (pub_len < 0 || (size_t)pub_len >= sizeof(pub_path))
-    return true;
-
-  char priv_path[PLATFORM_MAX_PATH_LENGTH];
-  int priv_len =
-      safe_snprintf(priv_path, sizeof(priv_path), "%s%c%.*s", ctx->ssh_dir,
-                    PATH_DELIM, (int)(name_len - 4), entry->name);
-  if (priv_len < 0 || (size_t)priv_len >= sizeof(priv_path) ||
-      !platform_is_regular_file(priv_path))
-    return true;
-
-  FILE *f = platform_fopen("ssh_pub_match", pub_path, "r");
-  if (!f)
-    return true;
-  defer(SAFE_FCLOSE(f));
-
-  char line[BUFFER_SIZE_LARGE];
-  if (!fgets(line, sizeof(line), f))
+  if (name_len == 0)
     return true;
 
   public_key_t local_pub = {0};
-  if (parse_public_key(line, &local_pub) != ASCIICHAT_OK ||
-      local_pub.type != KEY_TYPE_ED25519)
-    return true;
+  char priv_path[PLATFORM_MAX_PATH_LENGTH];
+
+  if (name_len > 4 && strcmp(entry->name + name_len - 4, ".pub") == 0) {
+    char pub_path[PLATFORM_MAX_PATH_LENGTH];
+    int pub_len = safe_snprintf(pub_path, sizeof(pub_path), "%s%c%s",
+                                ctx->ssh_dir, PATH_DELIM, entry->name);
+    if (pub_len < 0 || (size_t)pub_len >= sizeof(pub_path))
+      return true;
+
+    int priv_len =
+        safe_snprintf(priv_path, sizeof(priv_path), "%s%c%.*s", ctx->ssh_dir,
+                      PATH_DELIM, (int)(name_len - 4), entry->name);
+    if (priv_len < 0 || (size_t)priv_len >= sizeof(priv_path) ||
+        !platform_is_regular_file(priv_path))
+      return true;
+
+    FILE *f = platform_fopen("ssh_pub_match", pub_path, "r");
+    if (!f)
+      return true;
+    defer(SAFE_FCLOSE(f));
+
+    char line[BUFFER_SIZE_LARGE];
+    if (!fgets(line, sizeof(line), f))
+      return true;
+
+    if (parse_public_key(line, &local_pub) != ASCIICHAT_OK ||
+        local_pub.type != KEY_TYPE_ED25519)
+      return true;
+  } else {
+    // Also inspect OpenSSH private key files directly (no .pub required) by
+    // reading the unencrypted public key from the openssh-key-v1 header.
+    if (strcmp(entry->name, "config") == 0 ||
+        strncmp(entry->name, "config.", 7) == 0 ||
+        strcmp(entry->name, "known_hosts") == 0 ||
+        strncmp(entry->name, "known_hosts.", 12) == 0 ||
+        strcmp(entry->name, "authorized_keys") == 0 ||
+        strncmp(entry->name, "authorized_keys.", 16) == 0)
+      return true;
+
+    int priv_len = safe_snprintf(priv_path, sizeof(priv_path), "%s%c%s",
+                                 ctx->ssh_dir, PATH_DELIM, entry->name);
+    if (priv_len < 0 || (size_t)priv_len >= sizeof(priv_path) ||
+        !platform_is_regular_file(priv_path))
+      return true;
+
+    asciichat_errno_scope_t probe = errno_scope_begin();
+    asciichat_error_t rc =
+        ssh_extract_ed25519_pubkey_from_private_file(priv_path, local_pub.key);
+    errno_scope_end(probe, ASCIICHAT_ERRNO_DISMISSED);
+    if (rc != ASCIICHAT_OK)
+      return true;
+    local_pub.type = KEY_TYPE_ED25519;
+  }
 
   for (size_t i = 0; i < ctx->target_count; i++) {
     if (memcmp(local_pub.key, ctx->targets[i].key, ED25519_PUBLIC_KEY_SIZE) ==
