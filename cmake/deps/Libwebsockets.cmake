@@ -46,64 +46,68 @@ if(
   endif()
   if(ASCIICHAT_MACOS_STATIC_SDK OR NOT libwebsockets_FOUND)
     include(FindPkgConfig)
-    pkg_check_modules(libwebsockets REQUIRED IMPORTED_TARGET libwebsockets)
-    if(NOT TARGET libwebsockets::libwebsockets)
+    pkg_check_modules(libwebsockets QUIET IMPORTED_TARGET libwebsockets)
+    if(libwebsockets_FOUND AND NOT TARGET libwebsockets::libwebsockets)
       add_library(libwebsockets::libwebsockets ALIAS PkgConfig::libwebsockets)
     endif()
   endif()
-  message(
-    STATUS "${BoldGreen}✓${ColorReset} libwebsockets found (installed package)")
-  if(TARGET project-options)
-    target_compile_definitions(project-options INTERFACE HAVE_LIBWEBSOCKETS=1)
-  endif()
+  if(libwebsockets_FOUND)
+    message(
+      STATUS
+        "${BoldGreen}✓${ColorReset} libwebsockets found (installed package)")
+    if(TARGET project-options)
+      target_compile_definitions(
+        project-options INTERFACE HAVE_LIBWEBSOCKETS=1)
+    endif()
 
-  if(ASCIICHAT_MACOS_STATIC_SDK)
-    find_library(
-      _asciichat_lws_static_archive
-      NAMES libwebsockets.a
-      PATHS ${libwebsockets_STATIC_LIBRARY_DIRS} NO_DEFAULT_PATH
-      REQUIRED)
+    if(ASCIICHAT_MACOS_STATIC_SDK)
+      find_library(
+        _asciichat_lws_static_archive
+        NAMES libwebsockets.a
+        PATHS ${libwebsockets_STATIC_LIBRARY_DIRS} NO_DEFAULT_PATH
+        REQUIRED)
+      add_library(libwebsockets INTERFACE)
+      target_include_directories(
+        libwebsockets
+        INTERFACE ${libwebsockets_INCLUDE_DIRS})
+      target_link_libraries(
+        libwebsockets
+        INTERFACE
+          "${_asciichat_lws_static_archive}" OpenSSL::SSL ZLIB::ZLIB
+          "-framework CoreFoundation" "-framework SystemConfiguration")
+      return()
+    endif()
+
+    # Prefer the shared target when the package exports both static and shared
+    # variants. Linking the static target into libasciichat can fail when the
+    # package was not compiled as position-independent code.
+    if(TARGET websockets_shared)
+      set(_asciichat_lws_provider websockets_shared)
+    elseif(TARGET websockets)
+      set(_asciichat_lws_provider websockets)
+    elseif(TARGET libwebsockets::libwebsockets)
+      set(_asciichat_lws_provider libwebsockets::libwebsockets)
+    elseif(libwebsockets_LINK_LIBRARIES)
+      add_library(libwebsockets-provider INTERFACE)
+      target_link_libraries(
+        libwebsockets-provider
+        INTERFACE ${libwebsockets_LINK_LIBRARIES})
+      set(_asciichat_lws_provider libwebsockets-provider)
+    else()
+      message(
+        FATAL_ERROR
+          "libwebsockets was found, but it did not provide a link target or library"
+      )
+    endif()
     add_library(libwebsockets INTERFACE)
-    target_include_directories(
-      libwebsockets
-      INTERFACE ${libwebsockets_INCLUDE_DIRS})
-    target_link_libraries(
-      libwebsockets
-      INTERFACE
-        "${_asciichat_lws_static_archive}" OpenSSL::SSL ZLIB::ZLIB
-        "-framework CoreFoundation" "-framework SystemConfiguration")
+    target_link_libraries(libwebsockets INTERFACE ${_asciichat_lws_provider})
+    if(APPLE)
+      target_link_libraries(
+        libwebsockets
+        INTERFACE "-framework CoreFoundation" "-framework SystemConfiguration")
+    endif()
     return()
   endif()
-
-  # Prefer the shared target when the package exports both static and shared
-  # variants. Linking the static target into libasciichat can fail when the
-  # package was not compiled as position-independent code.
-  if(TARGET websockets_shared)
-    set(_asciichat_lws_provider websockets_shared)
-  elseif(TARGET websockets)
-    set(_asciichat_lws_provider websockets)
-  elseif(TARGET libwebsockets::libwebsockets)
-    set(_asciichat_lws_provider libwebsockets::libwebsockets)
-  elseif(libwebsockets_LINK_LIBRARIES)
-    add_library(libwebsockets-provider INTERFACE)
-    target_link_libraries(
-      libwebsockets-provider
-      INTERFACE ${libwebsockets_LINK_LIBRARIES})
-    set(_asciichat_lws_provider libwebsockets-provider)
-  else()
-    message(
-      FATAL_ERROR
-        "libwebsockets was found, but it did not provide a link target or library"
-    )
-  endif()
-  add_library(libwebsockets INTERFACE)
-  target_link_libraries(libwebsockets INTERFACE ${_asciichat_lws_provider})
-  if(APPLE)
-    target_link_libraries(
-      libwebsockets
-      INTERFACE "-framework CoreFoundation" "-framework SystemConfiguration")
-  endif()
-  return()
 endif()
 
 include(${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake)
