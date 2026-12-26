@@ -137,8 +137,7 @@ function(configure_clang_pre_project)
       message(
         FATAL_ERROR
           "Failed to determine LLVM root directory from clang path: ${ASCIICHAT_CLANG_EXECUTABLE}\n"
-          "Expected clang at: ${_clang_bin}"
-      )
+          "Expected clang at: ${_clang_bin}")
     endif()
     unset(_clang_bin)
     message(
