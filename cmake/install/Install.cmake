@@ -404,16 +404,25 @@ if(ASCIICHAT_MACOS_STATIC_SDK)
       libpcre2-8
       libuv
       miniupnpc
-      libwebsockets
-      fftw3
-      fftw3f
       fontconfig
       freetype2
       openssl
       zlib
-      libnghttp2
-      absl_base
-      absl_strings)
+      libnghttp2)
+  # Dependencies built from source into static archives (e.g. on Intel macOS
+  # without Homebrew bottles) are merged directly into libasciichat.a by
+  # MacOSStaticSDK.cmake and have no pkg-config .pc file to require.
+  find_package(PkgConfig QUIET)
+  foreach(_sdk_optional_pc IN ITEMS libwebsockets fftw3 fftw3f absl_base
+                                    absl_strings)
+    if(PkgConfig_FOUND)
+      string(MAKE_C_IDENTIFIER "${_sdk_optional_pc}" _sdk_pc_prefix)
+      pkg_check_modules("_sdk_pc_${_sdk_pc_prefix}" QUIET "${_sdk_optional_pc}")
+      if(_sdk_pc_${_sdk_pc_prefix}_FOUND)
+        list(APPEND ASCIICHAT_MACOS_SDK_MODULES "${_sdk_optional_pc}")
+      endif()
+    endif()
+  endforeach()
   get_target_property(_sdk_ffmpeg_archives ffmpeg
                       INTERFACE_ASCIICHAT_SDK_ARCHIVES)
   if(NOT _sdk_ffmpeg_archives)
@@ -426,8 +435,11 @@ if(ASCIICHAT_MACOS_STATIC_SDK)
       libswscale
       libswresample)
   endif()
-  if(USE_MIMALLOC)
-    list(APPEND ASCIICHAT_MACOS_SDK_MODULES mimalloc)
+  if(USE_MIMALLOC AND PkgConfig_FOUND)
+    pkg_check_modules(_sdk_pc_mimalloc QUIET mimalloc)
+    if(_sdk_pc_mimalloc_FOUND)
+      list(APPEND ASCIICHAT_MACOS_SDK_MODULES mimalloc)
+    endif()
   endif()
   set(ASCIICHAT_MACOS_SDK_FRAMEWORKS
       Foundation

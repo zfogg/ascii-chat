@@ -637,8 +637,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-15-intel
-          - os: macos-15
+          - os: macos-26-intel
+          - os: macos-latest
 
     steps:
       - name: Checkout code
@@ -719,7 +719,7 @@ jobs:
           RELEASE_VERSION="${RELEASE_TAG#v}"
           # Pin an HVF-capable FreeType instead of relying on the runner's Homebrew version.
           REQUIRE_HVF=OFF
-          if [ "${{ matrix.os }}" != "macos-15-intel" ]; then
+          if [ "${{ matrix.os }}" != "macos-26-intel" ]; then
             REQUIRE_HVF=ON
           fi
           CMAKE_ARGS="--fresh --preset release -DASCIICHAT_REQUIRE_HVF=$REQUIRE_HVF -DASCIICHAT_USE_SYSTEM_FFMPEG=OFF -DPROJECT_VERSION_FROM_GIT=$RELEASE_VERSION -DASCIICHAT_LIB_VERSION=${{ needs.create-release.outputs.library_version }} -DASCIICHAT_ENFORCE_STATIC_RELEASE=ON"
@@ -753,7 +753,7 @@ jobs:
           cmake --build build_release --target all
           cmake --build build_release --target static-lib
           cmake --build build_release --target shared-lib
-          if [ "${{ matrix.os }}" = "macos-15-intel" ]; then
+          if [ "${{ matrix.os }}" = "macos-26-intel" ]; then
             # Homebrew's Intel Doxygen currently segfaults on this project.
             # Documentation is still built for the other release platforms and
             # the source tarball; skip only this unstable packaging step.
