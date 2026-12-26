@@ -84,8 +84,16 @@ if(NOT RECAST_NATIVE_BINARY
     8b395af3979a49fa1ae86c68cf507d17515c115f)
   dependency_cache_populate(recast_cmake_utils)
   set(_recast_host_link_flags)
-  if(APPLE AND EXISTS "/usr/bin/clang++"
-     AND NOT _recast_host_cxx MATCHES "^(/opt/homebrew|/usr/local)")
+  if(
+    APPLE
+    AND
+    EXISTS
+    "/usr/bin/clang++"
+    AND
+    NOT
+    _recast_host_cxx
+    MATCHES
+    "^(/opt/homebrew|/usr/local)")
     # Downloaded LLVM tarballs ship libclang.dylib linked against system libc++,
     # while their static libc++.a conflicts if mixed; use AppleClang for recast.
     set(_recast_host_cc "/usr/bin/clang")
