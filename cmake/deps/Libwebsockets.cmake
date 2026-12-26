@@ -56,8 +56,7 @@ if(
       STATUS
         "${BoldGreen}✓${ColorReset} libwebsockets found (installed package)")
     if(TARGET project-options)
-      target_compile_definitions(
-        project-options INTERFACE HAVE_LIBWEBSOCKETS=1)
+      target_compile_definitions(project-options INTERFACE HAVE_LIBWEBSOCKETS=1)
     endif()
 
     if(ASCIICHAT_MACOS_STATIC_SDK)
