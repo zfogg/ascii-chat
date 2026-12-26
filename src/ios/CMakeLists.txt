@@ -100,9 +100,30 @@ if(BUILD_IOS_SIM AND CMAKE_BUILD_TYPE STREQUAL "Debug")
     file(GLOB _ios_san_libs
         "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/*/lib/darwin/libclang_rt.asan_iossim_dynamic.dylib"
         "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/*/lib/darwin/libclang_rt.ubsan_iossim_dynamic.dylib")
+    set(_ios_san_unique "")
     foreach(_san_lib IN LISTS _ios_san_libs)
-        target_link_options(ascii-chat-ios-app PRIVATE "LINKER:${_san_lib}")
+        get_filename_component(_san_name "${_san_lib}" NAME)
+        if(NOT "${_san_name}" IN_LIST _ios_san_unique)
+            list(APPEND _ios_san_unique "${_san_name}")
+            target_link_options(ascii-chat-ios-app PRIVATE "LINKER:${_san_lib}")
+            add_custom_command(TARGET ascii-chat-ios-app POST_BUILD
+                COMMAND "${CMAKE_COMMAND}" -E make_directory
+                        "$<TARGET_BUNDLE_DIR:ascii-chat-ios-app>/Frameworks"
+                COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                        "${_san_lib}"
+                        "$<TARGET_BUNDLE_DIR:ascii-chat-ios-app>/Frameworks/${_san_name}"
+                COMMAND /usr/bin/codesign --force --sign -
+                        "$<TARGET_BUNDLE_DIR:ascii-chat-ios-app>/Frameworks/${_san_name}"
+                COMMENT "Embedding ${_san_name} into iOS simulator bundle"
+            )
+        endif()
     endforeach()
+    target_link_options(ascii-chat-ios-app PRIVATE "LINKER:-rpath,@executable_path/Frameworks")
+    add_custom_command(TARGET ascii-chat-ios-app POST_BUILD
+        COMMAND /usr/bin/codesign --force --sign -
+                "$<TARGET_BUNDLE_DIR:ascii-chat-ios-app>"
+        COMMENT "Ad-hoc signing iOS simulator bundle"
+    )
 endif()
 
 target_link_options(ascii-chat-ios-app PRIVATE

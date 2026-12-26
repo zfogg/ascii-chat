@@ -41,7 +41,7 @@ for ((attempt = 1; attempt <= settle_seconds; attempt++)); do
 	# The selector screen is also non-black. The running surface has the
 	# semitransparent red stop control in the display corner, so require that
 	# control as a second signal that the native mode actually started.
-	red_control_mean="$(magick "$screenshot_path" -crop 25%x20%+75%+0 -alpha off -fx 'r>0.35 && g<0.25 && b<0.25 ? 1 : 0' -format '%[fx:mean]' info:)"
+	red_control_mean="$(magick "$screenshot_path" -gravity NorthEast -crop 25%x20%+0+0 +repage -alpha off -fx 'r>0.35 && g<0.25 && b<0.25 ? 1 : 0' -format '%[fx:mean]' info:)"
 	if awk -v mean="$surface_mean" -v red="$red_control_mean" 'BEGIN { exit !(mean > 0.005 && red > 0.0001) }'; then
 		echo "iOS simulator mirror smoke passed: $screenshot_path (surface mean=$surface_mean red-control=$red_control_mean)"
 		exit 0

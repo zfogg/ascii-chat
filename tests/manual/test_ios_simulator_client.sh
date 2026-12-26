@@ -34,7 +34,7 @@ for ((attempt = 1; attempt <= settle_seconds; attempt++)); do
 	sleep 1
 	xcrun simctl io "$device_id" screenshot "$screenshot_path" >/dev/null
 	surface_mean="$(magick "$screenshot_path" -crop 100%x80%+0+100 -alpha off -colorspace gray -format '%[fx:mean]' info:)"
-	red_control_mean="$(magick "$screenshot_path" -crop 25%x20%+75%+0 -alpha off \
+	red_control_mean="$(magick "$screenshot_path" -gravity NorthEast -crop 25%x20%+0+0 +repage -alpha off \
 		-fx 'r>0.35 && g<0.25 && b<0.25 ? 1 : 0' -format '%[fx:mean]' info:)"
 	if awk -v mean="$surface_mean" -v red="$red_control_mean" \
 		'BEGIN { exit !(mean > 0.005 && red > 0.0001) }'; then

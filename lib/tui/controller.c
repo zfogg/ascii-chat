@@ -14,6 +14,9 @@
 #include <ascii-chat/otel.h>
 #include <ascii-chat/stats/runtime.h>
 #include <ascii-chat/tui/controller.h>
+#ifdef PLATFORM_IOS
+#include <ascii-chat/os/ios/render_bridge.h>
+#endif
 #include <ascii-chat/tui/errno_stacks.h>
 #include <ascii-chat/tui/error_popup.h>
 #include <ascii-chat/tui/invitation.h>
@@ -503,7 +506,12 @@ static size_t write_output_chunk(int fd, const void *data, size_t length) {
                  (unsigned long long)time_get_ns());
   }
   uint64_t write_started_ns = trace ? time_get_ns() : 0;
+#ifdef PLATFORM_IOS
+  ssize_t ios_written = ios_render_bridge_write(fd, data, length);
+  size_t written = ios_written > 0 ? (size_t)ios_written : 0;
+#else
   size_t written = platform_write_all(fd, data, length);
+#endif
   uint64_t returned_ns = trace ? time_get_ns() : 0;
   if (trace) {
     log_file_msg(
