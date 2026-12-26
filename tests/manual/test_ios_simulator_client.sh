@@ -4,7 +4,7 @@ set -euo pipefail
 # Run this with a native ascii-chat server already listening on the selected
 # host and port. It exercises the real SwiftUI -> client_main() path.
 repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
-app_path="${1:-$repo_root/build-ios-sim-verify/bin/ascii-chat-ios-app.app}"
+app_path="${1:-$repo_root/build-ios-sim-verify/bin/ascii-chat.app}"
 device_id="${IOS_SIM_DEVICE:-$(xcrun simctl list devices | sed -n 's/.*(\([0-9A-F-]\{36\}\)) (Booted).*/\1/p' | head -1)}"
 screenshot_path="${IOS_SIM_SCREENSHOT:-$repo_root/build-ios-sim-verify/ios-client-smoke.png}"
 server_address="${IOS_SIM_CLIENT_ADDRESS:-127.0.0.1}"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-app_path="${1:?usage: $0 path/to/ascii-chat-ios-app.app [architecture]}"
+app_path="${1:?usage: $0 path/to/ascii-chat.app [architecture]}"
 expected_arch="${2:-}"
 
 if [[ ! -d "$app_path" ]]; then
@@ -9,7 +9,7 @@ if [[ ! -d "$app_path" ]]; then
 	exit 1
 fi
 
-executable="$app_path/ascii-chat-ios-app"
+executable="$app_path/ascii-chat"
 info="$app_path/Info.plist"
 for required in "$executable" "$info" "$app_path/AppIcon.png" "$app_path/LaunchScreen.storyboard" "$app_path/ca-certificates.pem"; do
 	if [[ ! -f "$required" ]]; then

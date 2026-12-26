@@ -9,7 +9,7 @@
 	<key>CFBundleDisplayName</key>
 	<string>ascii-chat</string>
 	<key>CFBundleExecutable</key>
-	<string>ascii-chat-ios-app</string>
+	<string>ascii-chat</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

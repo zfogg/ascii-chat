@@ -5,7 +5,7 @@ set -euo pipefail
 # drives the same SwiftUI -> asciichat_ios_main() -> render bridge path used by
 # the simulator screenshots checked into development artifacts.
 repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
-app_path="${1:-$repo_root/build-ios-sim-verify/bin/ascii-chat-ios-app.app}"
+app_path="${1:-$repo_root/build-ios-sim-verify/bin/ascii-chat.app}"
 device_id="${IOS_SIM_DEVICE:-$(xcrun simctl list devices | sed -n 's/.*(\([0-9A-F-]\{36\}\)) (Booted).*/\1/p' | head -1)}"
 screenshot_path="${IOS_SIM_SCREENSHOT:-$repo_root/build-ios-sim-verify/ios-mirror-smoke.png}"
 

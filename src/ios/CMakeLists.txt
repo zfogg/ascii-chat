@@ -135,6 +135,7 @@ target_link_options(ascii-chat-ios-app PRIVATE
 )
 
 set_target_properties(ascii-chat-ios-app PROPERTIES
+    OUTPUT_NAME "ascii-chat"
     Swift_LANGUAGE_VERSION 5
     MACOSX_BUNDLE TRUE
     MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/Info.plist"
@@ -149,7 +150,7 @@ if(BUILD_IOS_SIM)
     add_custom_target(ascii-chat-ios-simulator-smoke
         DEPENDS ascii-chat-ios-app
         COMMAND "${CMAKE_SOURCE_DIR}/tests/manual/test_ios_simulator_render.sh"
-                "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/ascii-chat-ios-app.app"
+                "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/ascii-chat.app"
         WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
         USES_TERMINAL
         COMMENT "Running iOS simulator mirror smoke test"
@@ -157,7 +158,7 @@ if(BUILD_IOS_SIM)
     add_custom_target(ascii-chat-ios-settings-smoke
         DEPENDS ascii-chat-ios-app
         COMMAND "${CMAKE_SOURCE_DIR}/tests/manual/test_ios_simulator_settings.sh"
-                "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/ascii-chat-ios-app.app"
+                "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/ascii-chat.app"
         WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
         USES_TERMINAL
         COMMENT "Running iOS simulator settings smoke test"
@@ -165,7 +166,7 @@ if(BUILD_IOS_SIM)
     add_custom_target(ascii-chat-ios-simulator-client-smoke
         DEPENDS ascii-chat-ios-app
         COMMAND "${CMAKE_SOURCE_DIR}/tests/manual/test_ios_simulator_client.sh"
-                "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/ascii-chat-ios-app.app"
+                "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/ascii-chat.app"
         WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
         USES_TERMINAL
         COMMENT "Running iOS simulator client smoke test against a local server"
@@ -184,7 +185,7 @@ endif()
 add_custom_target(ascii-chat-ios-bundle-check
     DEPENDS ascii-chat-ios-app
     COMMAND "${CMAKE_SOURCE_DIR}/tests/manual/test_ios_bundle.sh"
-            "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/ascii-chat-ios-app.app"
+            "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/ascii-chat.app"
             "${_ios_bundle_architecture}"
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
     USES_TERMINAL
