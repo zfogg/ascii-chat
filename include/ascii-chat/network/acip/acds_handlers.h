@@ -1,5 +1,11 @@
 /**
- * @file network/acip/acds_handlers.h
+ * @weakgroup acds_server
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup acds_server
  * @brief ACIP Discovery Server (ACDS) packet handlers
  *
  * Provides O(1) array-based packet dispatching for ascii-chat Discovery Server.
@@ -15,6 +21,7 @@
 #include "../../network/acip/acds.h"
 #include "../../network/acip/messages.h"
 #include "../../network/acip/transport.h"
+#include <ascii-chat/api.h>
 #include <stddef.h>
 
 #ifdef __cplusplus
@@ -121,12 +128,13 @@ typedef struct {
  * @param callbacks Application callbacks
  * @return ASCIICHAT_OK on success, error code on failure
  */
-asciichat_error_t
-acip_handle_acds_packet(acip_transport_t *transport, packet_type_t type,
-                        const void *payload, size_t payload_len,
-                        const char *client_ip,
-                        const acip_acds_callbacks_t *callbacks);
+ASCIICHAT_API asciichat_error_t acip_handle_acds_packet(
+    acip_transport_t *transport, packet_type_t type, const void *payload,
+    size_t payload_len, const char *client_ip,
+    const acip_acds_callbacks_t *callbacks);
 
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -1,6 +1,6 @@
 /**
- * @file instrument_cov.c
- * @ingroup tooling
+ * @file
+ * @ingroup panic
  * @brief SanitizerCoverage runtime hooks for code coverage tracking
  *
  * Implements the runtime interface for Clang's SanitizerCoverage
@@ -17,15 +17,21 @@
  * @see include/ascii-chat/tooling/panic/instrument_log.h
  */
 
+/**
+ * @weakgroup panic
+ * @{
+ */
+
 // SPDX-License-Identifier: MIT
 // SanitizerCoverage hooks for ascii-chat instrumentation runtime
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/tooling/panic/instrument_log.h>
 
 #include <stdint.h>
 
-void __sanitizer_cov_trace_pc_guard(uint32_t *guard) {
+ASCIICHAT_API void __sanitizer_cov_trace_pc_guard(uint32_t *guard) {
   if (guard == NULL || *guard == 0U) {
     return;
   }
@@ -37,7 +43,8 @@ void __sanitizer_cov_trace_pc_guard(uint32_t *guard) {
 #endif
 }
 
-void __sanitizer_cov_trace_pc_guard_init(uint32_t *start, uint32_t *stop) {
+ASCIICHAT_API void __sanitizer_cov_trace_pc_guard_init(uint32_t *start,
+                                                       uint32_t *stop) {
   if (start == NULL || stop == NULL || start == stop) {
     return;
   }
@@ -53,3 +60,5 @@ void __sanitizer_cov_trace_pc_guard_init(uint32_t *start, uint32_t *stop) {
     }
   }
 }
+
+/** @} */

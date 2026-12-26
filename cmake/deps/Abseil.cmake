@@ -7,7 +7,7 @@
 # For native builds: Uses system package manager or builds from source
 #
 # Contract:
-#   - asciichat-abseil: canonical target carrying Abseil usage requirements
+#   - abseil: canonical target carrying Abseil usage requirements
 # =============================================================================
 
 include(${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake)
@@ -27,10 +27,10 @@ if(
       # Upstream's DLL exports also apply to GNU-style Clang with the MSVC ABI.
       set(ABSL_BUILD_MONOLITHIC_SHARED_LIBS ${BUILD_SHARED_LIBS})
     endif()
-    asciichat_fetchcontent_declare(
-      asciichat_abseil
+    dependency_cache_declare(
+      abseil
       BINARY_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/build/abseil"
+      "${DEPENDENCY_CACHE_BUILD_DIR}/abseil"
       EXCLUDE_FROM_ALL
       URL
       https://github.com/abseil/abseil-cpp/archive/refs/tags/20250814.1.tar.gz
@@ -38,15 +38,62 @@ if(
       SHA256=1692f77d1739bacf3f94337188b78583cf09bab7e420d2dc6c5605a4f86785a1
       DOWNLOAD_EXTRACT_TIMESTAMP
       TRUE)
-    fetchcontent_makeavailable(asciichat_abseil)
+    fetchcontent_getproperties(abseil)
+    if(NOT abseil_POPULATED)
+      dependency_cache_populate(abseil)
+    endif()
+    file(SHA256 "${CMAKE_CURRENT_FUNCTION_LIST_FILE}" ABSEIL_INTEGRATION_ID)
+    set(ABSEIL_CACHE_SHARED "${BUILD_SHARED_LIBS}")
+    include(
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+    set(ASCIICHAT_CACHED_CHILD_CONFIGURE_EARLY ON)
+    asciichat_cached_child_library(
+      abseil
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/abseil"
+      "${abseil_SOURCE_DIR}"
+      ABSEIL_SOURCE_DIR
+      abseil-cache
+      abseil-artifact
+      abseil
+      _abseil_child_binary)
+    unset(ASCIICHAT_CACHED_CHILD_CONFIGURE_EARLY)
+    find_package(Threads REQUIRED)
+    include("${_abseil_child_binary}/abseil-targets.cmake")
+    include("${_abseil_child_binary}/abseil-archives.cmake")
+    foreach(_abseil_target IN LISTS ASCIICHAT_ABSEIL_TARGETS)
+      add_dependencies(${_abseil_target} abseil-build)
+    endforeach()
+    if(WIN32 AND BUILD_SHARED_LIBS)
+      if(CMAKE_RUNTIME_OUTPUT_DIRECTORY)
+        set(_abseil_runtime_dir "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
+      else()
+        set(_abseil_runtime_dir "${CMAKE_CURRENT_BINARY_DIR}")
+      endif()
+      foreach(_abseil_target IN LISTS ASCIICHAT_ABSEIL_TARGETS)
+        get_target_property(_abseil_type ${_abseil_target} TYPE)
+        if(_abseil_type STREQUAL "SHARED_LIBRARY")
+          add_custom_command(
+            TARGET abseil-build
+            POST_BUILD
+            COMMAND
+              "${CMAKE_COMMAND}" -E make_directory "${_abseil_runtime_dir}"
+            COMMAND
+              "${CMAKE_COMMAND}" -E copy_if_different
+              "$<TARGET_FILE:${_abseil_target}>" "${_abseil_runtime_dir}"
+            VERBATIM)
+        endif()
+      endforeach()
+    endif()
+    set(ASCIICHAT_ABSEIL_TARGETS "${ASCIICHAT_ABSEIL_TARGETS}" PARENT_SCOPE)
+    set(abseil_SOURCE_DIR "${abseil_SOURCE_DIR}" PARENT_SCOPE)
   endfunction()
   asciichat_build_abseil()
-  if(NOT TARGET asciichat-abseil)
-    add_library(asciichat-abseil INTERFACE)
-    target_link_libraries(asciichat-abseil INTERFACE absl::base absl::strings)
+  if(NOT TARGET abseil)
+    add_library(abseil INTERFACE)
+    target_link_libraries(abseil INTERFACE absl::base absl::strings)
     target_include_directories(
-      asciichat-abseil
-      INTERFACE "$<BUILD_INTERFACE:${asciichat_abseil_SOURCE_DIR}>")
+      abseil
+      INTERFACE "$<BUILD_INTERFACE:${abseil_SOURCE_DIR}>")
   endif()
   return()
 endif()
@@ -58,10 +105,8 @@ if(UNIX AND NOT APPLE)
   pkg_check_modules(_asciichat_abseil IMPORTED_TARGET absl QUIET)
 
   if(_asciichat_abseil_FOUND AND TARGET PkgConfig::_asciichat_abseil)
-    add_library(asciichat-abseil INTERFACE)
-    target_link_libraries(
-      asciichat-abseil
-      INTERFACE PkgConfig::_asciichat_abseil)
+    add_library(abseil INTERFACE)
+    target_link_libraries(abseil INTERFACE PkgConfig::_asciichat_abseil)
     message(
       STATUS "${BoldGreen}✓${ColorReset} Abseil: ${_asciichat_abseil_LDFLAGS}")
   else()
@@ -97,8 +142,8 @@ if(UNIX AND NOT APPLE)
       endif()
     endif()
     if(TARGET absl::base)
-      add_library(asciichat-abseil INTERFACE)
-      target_link_libraries(asciichat-abseil INTERFACE absl::base absl::strings)
+      add_library(abseil INTERFACE)
+      target_link_libraries(abseil INTERFACE absl::base absl::strings)
       message(STATUS "${BoldGreen}✓${ColorReset} Abseil found via CMake")
     else()
       message(
@@ -114,26 +159,24 @@ elseif(APPLE)
   pkg_check_modules(_asciichat_abseil IMPORTED_TARGET absl QUIET)
 
   if(_asciichat_abseil_FOUND AND TARGET PkgConfig::_asciichat_abseil)
-    add_library(asciichat-abseil INTERFACE)
-    target_link_libraries(
-      asciichat-abseil
-      INTERFACE PkgConfig::_asciichat_abseil)
+    add_library(abseil INTERFACE)
+    target_link_libraries(abseil INTERFACE PkgConfig::_asciichat_abseil)
     message(
       STATUS "${BoldGreen}✓${ColorReset} Abseil: ${_asciichat_abseil_LDFLAGS}")
   else()
     message(
       STATUS "${BoldYellow}⚠${ColorReset} Abseil not found in system packages")
     find_package(absl CONFIG REQUIRED)
-    add_library(asciichat-abseil INTERFACE)
-    target_link_libraries(asciichat-abseil INTERFACE absl::base absl::strings)
+    add_library(abseil INTERFACE)
+    target_link_libraries(abseil INTERFACE absl::base absl::strings)
   endif()
 
 elseif(WIN32)
   # Windows: Use vcpkg
   find_package(absl CONFIG QUIET PATHS "${VCPKG_LIB_PATH}/.." NO_DEFAULT_PATH)
   if(TARGET absl::base)
-    add_library(asciichat-abseil INTERFACE)
-    target_link_libraries(asciichat-abseil INTERFACE absl::base absl::strings)
+    add_library(abseil INTERFACE)
+    target_link_libraries(abseil INTERFACE absl::base absl::strings)
     message(STATUS "${BoldGreen}✓${ColorReset} Abseil (Windows vcpkg)")
 
     # Fixup: vcpkg abseil injects raw MSVC linker flags (-ignore:4221) in
@@ -177,7 +220,7 @@ else()
   message(FATAL_ERROR "Unsupported platform for Abseil")
 endif()
 
-if(NOT TARGET asciichat-abseil)
+if(NOT TARGET abseil)
   message(
     FATAL_ERROR "Abseil is required for the native WebRTC audio dependency")
 endif()

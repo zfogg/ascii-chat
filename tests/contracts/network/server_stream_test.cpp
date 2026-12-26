@@ -45,6 +45,15 @@ static void setup(void) {
 }
 
 static void teardown(void) {
+  for (int i = 0; i < 3; ++i)
+    atomic_store_bool(&g_client_manager.clients[i].is_sending_video, false);
+  size_t reset_size = 0;
+  bool reset_changed = false;
+  int reset_sources = 0;
+  char *reset_frame = create_mixed_ascii_frame_for_client(
+      "source-0", 80, 24, false, &reset_size, &reset_changed, &reset_sources,
+      NULL);
+  SAFE_FREE(reset_frame);
   for (int i = 0; i < 3; ++i) {
     client_info_t *client = &g_client_manager.clients[i];
     video_frame_buffer_destroy(client->incoming_video_buffer);

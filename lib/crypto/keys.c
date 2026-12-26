@@ -1,8 +1,13 @@
 /**
- * @file crypto/keys/keys.c
+ * @file
  * @ingroup keys
  * @brief 🔑 High-level key management interface with SSH, GPG, and HTTPS key
  * support
+ */
+
+/**
+ * @weakgroup keys
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -10,6 +15,7 @@
 
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/common.h>
+#include <ascii-chat/crypto/gpg/agent.h>
 #include <ascii-chat/crypto/gpg/export.h> // For gpg_get_public_key()
 #include <ascii-chat/crypto/gpg/gpg_keys.h>
 #include <ascii-chat/crypto/gpg/openpgp.h>
@@ -17,6 +23,7 @@
 #include <ascii-chat/crypto/key_types.h>
 #include <ascii-chat/crypto/keys.h>
 #include <ascii-chat/crypto/sizes.h>
+#include <ascii-chat/crypto/ssh/ssh_agent.h>
 #include <ascii-chat/crypto/ssh/ssh_keys.h>
 #include <ascii-chat/network/http/client/client.h> // For https_get()
 #include <ascii-chat/util/path.h>
@@ -243,15 +250,349 @@ asciichat_error_t parse_public_key(const char *input, public_key_t *key_out) {
   return SET_ERRNO(ERROR_CRYPTO_KEY, "Unsupported key format: %s", input);
 }
 
-asciichat_error_t parse_private_key(const char *key_path,
-                                    private_key_t *key_out) {
-  if (!key_path || !key_out) {
-    return SET_ERRNO(ERROR_INVALID_PARAM,
-                     "Invalid parameters for private key parsing");
+static const char *private_key_text(const char *source) {
+  return source + strspn(source, " \t\r\n");
+}
+
+bool private_key_is_inline(const char *source) {
+  return source && strncmp(private_key_text(source), "-----BEGIN ",
+                           sizeof("-----BEGIN ") - 1) == 0;
+}
+
+static bool openpgp_private_key_is_armored(const char *text) {
+  return strncmp(text, "-----BEGIN PGP PRIVATE KEY",
+                 sizeof("-----BEGIN PGP PRIVATE KEY") - 1) == 0 ||
+         strncmp(text, "-----BEGIN PGP SECRET KEY",
+                 sizeof("-----BEGIN PGP SECRET KEY") - 1) == 0;
+}
+
+static asciichat_error_t parse_openpgp_private_key(const void *data,
+                                                   size_t size, bool armored,
+                                                   bool validate_only,
+                                                   private_key_t *key) {
+  if (validate_only)
+    return openpgp_validate_seckey(data, size, armored);
+  uint8_t seed[ED25519_SEED_SIZE] = {0};
+  defer(sodium_memzero(seed, sizeof(seed)));
+  asciichat_error_t result =
+      armored ? openpgp_parse_armored_seckey(data, key->public_key, seed)
+              : openpgp_parse_binary_seckey(data, size, key->public_key, seed);
+  if (result != ASCIICHAT_OK)
+    return result;
+  key->type = KEY_TYPE_ED25519;
+  memcpy(key->key.ed25519, seed, sizeof(seed));
+  memcpy(key->key.ed25519 + ED25519_SEED_SIZE, key->public_key,
+         ED25519_PUBLIC_KEY_SIZE);
+  safe_snprintf(key->key_comment, sizeof(key->key_comment),
+                "OpenPGP Ed25519 key");
+  return ASCIICHAT_OK;
+}
+
+static asciichat_error_t load_openpgp_private_key(const char *path,
+                                                  bool armored,
+                                                  bool validate_only,
+                                                  private_key_t *key) {
+  asciichat_error_t result = validate_ssh_key_file(path);
+  if (result != ASCIICHAT_OK)
+    return result;
+  FILE *file = platform_fopen("file_stream", path, "rb");
+  if (!file)
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot open OpenPGP private key file");
+  defer(SAFE_FCLOSE(file));
+  if (fseek(file, 0, SEEK_END) != 0)
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot seek OpenPGP private key file");
+  const long file_size = ftell(file);
+  if (file_size <= 0 || file_size > 1024 * 1024 ||
+      fseek(file, 0, SEEK_SET) != 0)
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid OpenPGP private key file size");
+  const size_t size = (size_t)file_size;
+  SAFE_MALLOC_DEFER_FREE(data, size + 1, char *);
+  defer(sodium_memzero(data, size + 1));
+  if (fread(data, 1, size, file) != size)
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Cannot read OpenPGP private key file");
+  data[size] = '\0';
+  return parse_openpgp_private_key(data, size, armored, validate_only, key);
+}
+
+typedef struct {
+  const char *ssh_dir;
+  const public_key_t *targets;
+  size_t target_count;
+  char matched_path[PLATFORM_MAX_PATH_LENGTH];
+  bool found;
+} ssh_dir_match_ctx_t;
+
+static bool match_ssh_dir_entry(const platform_dir_entry_t *entry,
+                                void *user_data) {
+  ssh_dir_match_ctx_t *ctx = user_data;
+  if (!entry || entry->is_dir || !entry->name)
+    return true;
+  size_t name_len = strlen(entry->name);
+  if (name_len == 0)
+    return true;
+
+  public_key_t local_pub = {0};
+  char priv_path[PLATFORM_MAX_PATH_LENGTH];
+
+  if (name_len > 4 && strcmp(entry->name + name_len - 4, ".pub") == 0) {
+    char pub_path[PLATFORM_MAX_PATH_LENGTH];
+    int pub_len = safe_snprintf(pub_path, sizeof(pub_path), "%s%c%s",
+                                ctx->ssh_dir, PATH_DELIM, entry->name);
+    if (pub_len < 0 || (size_t)pub_len >= sizeof(pub_path))
+      return true;
+
+    int priv_len =
+        safe_snprintf(priv_path, sizeof(priv_path), "%s%c%.*s", ctx->ssh_dir,
+                      PATH_DELIM, (int)(name_len - 4), entry->name);
+    if (priv_len < 0 || (size_t)priv_len >= sizeof(priv_path) ||
+        !platform_is_regular_file(priv_path))
+      return true;
+
+    FILE *f = platform_fopen("ssh_pub_match", pub_path, "r");
+    if (!f)
+      return true;
+    defer(SAFE_FCLOSE(f));
+
+    char line[BUFFER_SIZE_LARGE];
+    if (!fgets(line, sizeof(line), f))
+      return true;
+
+    if (parse_public_key(line, &local_pub) != ASCIICHAT_OK ||
+        local_pub.type != KEY_TYPE_ED25519)
+      return true;
+  } else {
+    // Also inspect OpenSSH private key files directly (no .pub required) by
+    // reading the unencrypted public key from the openssh-key-v1 header.
+    if (strcmp(entry->name, "config") == 0 ||
+        strncmp(entry->name, "config.", 7) == 0 ||
+        strcmp(entry->name, "known_hosts") == 0 ||
+        strncmp(entry->name, "known_hosts.", 12) == 0 ||
+        strcmp(entry->name, "authorized_keys") == 0 ||
+        strncmp(entry->name, "authorized_keys.", 16) == 0)
+      return true;
+
+    int priv_len = safe_snprintf(priv_path, sizeof(priv_path), "%s%c%s",
+                                 ctx->ssh_dir, PATH_DELIM, entry->name);
+    if (priv_len < 0 || (size_t)priv_len >= sizeof(priv_path) ||
+        !platform_is_regular_file(priv_path))
+      return true;
+
+    asciichat_errno_scope_t probe = errno_scope_begin();
+    asciichat_error_t rc =
+        ssh_extract_ed25519_pubkey_from_private_file(priv_path, local_pub.key);
+    errno_scope_end(probe, ASCIICHAT_ERRNO_DISMISSED);
+    if (rc != ASCIICHAT_OK)
+      return true;
+    local_pub.type = KEY_TYPE_ED25519;
   }
 
-  // Clear output structure
-  memset(key_out, 0, sizeof(private_key_t));
+  for (size_t i = 0; i < ctx->target_count; i++) {
+    if (memcmp(local_pub.key, ctx->targets[i].key, ED25519_PUBLIC_KEY_SIZE) ==
+        0) {
+      SAFE_STRNCPY(ctx->matched_path, priv_path, sizeof(ctx->matched_path));
+      ctx->found = true;
+      return false; // Stop iterating once the matching key is found
+    }
+  }
+  return true;
+}
+
+static bool find_matching_ssh_private_key_in_home(const public_key_t *targets,
+                                                  size_t target_count,
+                                                  char *matched_path_out,
+                                                  size_t matched_path_size) {
+  const char *home = platform_get_home_dir();
+  if (!home || !*home || !targets || target_count == 0)
+    return false;
+  char ssh_dir[PLATFORM_MAX_PATH_LENGTH];
+  int len =
+      safe_snprintf(ssh_dir, sizeof(ssh_dir), "%s%c.ssh", home, PATH_DELIM);
+  if (len < 0 || (size_t)len >= sizeof(ssh_dir) ||
+      !platform_is_directory(ssh_dir))
+    return false;
+
+  ssh_dir_match_ctx_t ctx = {
+      .ssh_dir = ssh_dir,
+      .targets = targets,
+      .target_count = target_count,
+      .found = false,
+  };
+  (void)platform_dir_foreach(ssh_dir, match_ssh_dir_entry, &ctx);
+  if (!ctx.found)
+    return false;
+  SAFE_STRNCPY(matched_path_out, ctx.matched_path, matched_path_size);
+  return true;
+}
+
+static void free_fetched_keys(char ***keys_ptr, size_t count) {
+  if (!keys_ptr || !*keys_ptr)
+    return;
+  char **keys = *keys_ptr;
+  for (size_t i = 0; i < count; i++) {
+    SAFE_FREE(keys[i]);
+  }
+  SAFE_FREE(keys);
+  *keys_ptr = NULL;
+}
+
+static asciichat_error_t parse_private_key_impl(const char *key_path,
+                                                private_key_t *key_out,
+                                                bool validate_only) {
+  if (!key_path || !*key_path || !key_out)
+    return SET_ERRNO(ERROR_INVALID_PARAM,
+                     "Missing private key input or output");
+  memset(key_out, 0, sizeof(*key_out));
+
+  if (private_key_is_inline(key_path)) {
+    const char *text = private_key_text(key_path);
+    if (openpgp_private_key_is_armored(text))
+      return parse_openpgp_private_key(text, strlen(text), true, validate_only,
+                                       key_out);
+    if (strncmp(text, "-----BEGIN OPENSSH PRIVATE KEY-----",
+                sizeof("-----BEGIN OPENSSH PRIVATE KEY-----") - 1) == 0)
+      return validate_only ? validate_ssh_private_key(text)
+                           : parse_ssh_private_key(text, key_out);
+    return SET_ERRNO(ERROR_CRYPTO_KEY, "Unsupported inline private key format");
+  }
+
+  // Check for remote GitHub/GitLab identity references:
+  //   - github:<user> / gitlab:<user>         -> fetch SSH keys, match in
+  //   ssh-agent
+  //   - github:<user>.gpg / gitlab:<user>.gpg -> fetch GPG keys, match in
+  //   gpg-agent
+  if (strncmp(key_path, "github:", 7) == 0 ||
+      strncmp(key_path, "gitlab:", 7) == 0) {
+    const char *username = key_path + 7;
+    if (!*username) {
+      return SET_ERRNO(ERROR_CRYPTO_KEY, "Empty username in key specification");
+    }
+    if (validate_only) {
+      return ASCIICHAT_OK;
+    }
+
+    const bool is_github = (strncmp(key_path, "github:", 7) == 0);
+    const size_t user_len = strlen(username);
+    const bool is_gpg =
+        (user_len > 4 && strcmp(username + user_len - 4, ".gpg") == 0);
+
+    char **keys = NULL;
+    size_t num_fetched_keys = 0;
+    asciichat_error_t fetch_result;
+    if (is_github) {
+      fetch_result =
+          is_gpg ? fetch_github_gpg_keys(username, &keys, &num_fetched_keys)
+                 : fetch_github_ssh_keys(username, &keys, &num_fetched_keys);
+    } else {
+      fetch_result =
+          is_gpg ? fetch_gitlab_gpg_keys(username, &keys, &num_fetched_keys)
+                 : fetch_gitlab_ssh_keys(username, &keys, &num_fetched_keys);
+    }
+    if (fetch_result != ASCIICHAT_OK || num_fetched_keys == 0) {
+      return SET_ERRNO(
+          ERROR_CRYPTO_KEY, "Failed to fetch %s keys from %s for user: %s",
+          is_gpg ? "GPG" : "SSH", is_github ? "GitHub" : "GitLab", username);
+    }
+    defer(free_fetched_keys(&keys, num_fetched_keys));
+
+    if (is_gpg) {
+      uint8_t public_key[ED25519_PUBLIC_KEY_SIZE];
+      char keygrip[MAX_GPG_KEYGRIP_LEN] = {0};
+      char matched_local_grip[MAX_GPG_KEYGRIP_LEN] = {0};
+      bool found_in_local_db = false;
+      for (size_t i = 0; i < num_fetched_keys; i++) {
+        if (!keys[i])
+          continue;
+        bool local_hit = false;
+        if (gpg_find_agent_key_in_armored(keys[i], strlen(keys[i]), public_key,
+                                          keygrip,
+                                          &local_hit) == ASCIICHAT_OK) {
+          key_out->type = KEY_TYPE_ED25519;
+          key_out->use_gpg_agent = true;
+          key_out->use_ssh_agent = false;
+          memcpy(key_out->public_key, public_key, ED25519_PUBLIC_KEY_SIZE);
+          memset(key_out->key.ed25519, 0, ED25519_PRIVATE_KEY_SIZE);
+          memcpy(key_out->key.ed25519 + ED25519_SEED_SIZE, public_key,
+                 ED25519_PUBLIC_KEY_SIZE);
+          platform_strncpy(key_out->gpg_keygrip, sizeof(key_out->gpg_keygrip),
+                           keygrip, sizeof(key_out->gpg_keygrip) - 1);
+          safe_snprintf(key_out->key_comment, sizeof(key_out->key_comment),
+                        "%s", key_path);
+          log_debug("Matched GPG key from %s in gpg-agent (keygrip: %.40s)",
+                    key_path, keygrip);
+          return ASCIICHAT_OK;
+        }
+        if (local_hit && !found_in_local_db) {
+          found_in_local_db = true;
+          platform_strncpy(matched_local_grip, sizeof(matched_local_grip),
+                           keygrip, sizeof(matched_local_grip) - 1);
+        }
+      }
+      if (found_in_local_db) {
+        return SET_ERRNO(
+            ERROR_CRYPTO_KEY,
+            "Matched GPG key (keygrip %.40s) for %s in your local GnuPG "
+            "database, but gpg-agent does not have it unlocked. Start "
+            "gpg-agent and unlock this key via pinentry.",
+            matched_local_grip, key_path);
+      }
+      return SET_ERRNO(
+          ERROR_CRYPTO_KEY,
+          "No Ed25519 GPG key from %s was found in gpg-agent or your local "
+          "GnuPG database",
+          key_path);
+    }
+
+    public_key_t ed25519_keys[64];
+    size_t ed25519_count = 0;
+    (void)ssh_agent_ensure_running();
+    for (size_t i = 0; i < num_fetched_keys; i++) {
+      public_key_t pub_key = {0};
+      if (!keys[i] || parse_public_key(keys[i], &pub_key) != ASCIICHAT_OK ||
+          pub_key.type != KEY_TYPE_ED25519) {
+        continue;
+      }
+      if (ssh_agent_has_key(&pub_key)) {
+        key_out->type = KEY_TYPE_ED25519;
+        key_out->use_ssh_agent = true;
+        key_out->use_gpg_agent = false;
+        memcpy(key_out->public_key, pub_key.key, ED25519_PUBLIC_KEY_SIZE);
+        memset(key_out->key.ed25519, 0, ED25519_PRIVATE_KEY_SIZE);
+        memcpy(key_out->key.ed25519 + ED25519_SEED_SIZE, pub_key.key,
+               ED25519_PUBLIC_KEY_SIZE);
+        safe_snprintf(key_out->key_comment, sizeof(key_out->key_comment), "%s",
+                      key_path);
+        log_debug("Matched SSH key from %s in ssh-agent", key_path);
+        return ASCIICHAT_OK;
+      }
+      if (ed25519_count < sizeof(ed25519_keys) / sizeof(ed25519_keys[0])) {
+        ed25519_keys[ed25519_count++] = pub_key;
+      }
+    }
+
+    char matched_ssh_path[PLATFORM_MAX_PATH_LENGTH];
+    if (ed25519_count > 0 && find_matching_ssh_private_key_in_home(
+                                 ed25519_keys, ed25519_count, matched_ssh_path,
+                                 sizeof(matched_ssh_path))) {
+      log_debug("Found matching local SSH key %s for %s; loading",
+                matched_ssh_path, key_path);
+      asciichat_error_t load_err =
+          parse_ssh_private_key(matched_ssh_path, key_out);
+      if (load_err != ASCIICHAT_OK) {
+        return SET_ERRNO(
+            ERROR_CRYPTO_KEY,
+            "Matched SSH key '%s' for %s, but could not unlock or load it into "
+            "ssh-agent. Run 'ssh-add %s' to unlock it via your agent's "
+            "pinentry/askpass.",
+            matched_ssh_path, key_path, matched_ssh_path);
+      }
+      return ASCIICHAT_OK;
+    }
+
+    return SET_ERRNO(
+        ERROR_CRYPTO_KEY,
+        "No Ed25519 SSH key from %s was found in ssh-agent or ~/.ssh",
+        key_path);
+  }
 
   // Check for GPG key format: "gpg:KEYID" where KEYID is 8, 16, or 40 hex chars
   // - 8 chars: short key ID (last 8 chars of fingerprint)
@@ -320,151 +661,43 @@ asciichat_error_t parse_private_key(const char *key_path,
     return ASCIICHAT_OK;
   }
 
-  // Try to load file and detect format
   char *normalized_path = NULL;
   defer(SAFE_FREE(normalized_path));
-  asciichat_error_t path_result = path_validate_user_path(
+  asciichat_error_t result = path_validate_user_path(
       key_path, PATH_ROLE_KEY_PRIVATE, &normalized_path);
-  if (path_result != ASCIICHAT_OK) {
-    return path_result;
-  }
-
-  // Read file content to detect format
-  FILE *f = platform_fopen("file_stream", normalized_path, "rb");
-  if (!f) {
-    return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to open private key file: %s",
-                     key_path);
-  }
-
-  // Read first 50 bytes to detect format
+  if (result != ASCIICHAT_OK)
+    return result;
+  FILE *file = platform_fopen("file_stream", normalized_path, "rb");
+  if (!file)
+    return SET_ERRNO(ERROR_CRYPTO_KEY,
+                     "Cannot open identity key file for reading");
   char header[CRYPTO_KEYS_HEADER_BUFFER_SIZE];
-  size_t bytes_read = fread(header, 1, sizeof(header) - 1, f);
-  header[bytes_read] = '\0';
-  fclose(f);
+  const size_t size = fread(header, 1, sizeof(header) - 1, file);
+  SAFE_FCLOSE(file);
+  header[size] = '\0';
 
-  log_debug("Read %zu bytes from %s", bytes_read, key_path);
-
-  // Check for PGP armored secret key format
-  if (strstr(header, "-----BEGIN PGP PRIVATE KEY") != NULL ||
-      strstr(header, "-----BEGIN PGP SECRET KEY") != NULL) {
-    log_debug("Detected PGP armored secret key format in %s", key_path);
-    // Load entire file for OpenPGP parsing
-    f = platform_fopen("file_stream", normalized_path, "r");
-    if (!f) {
-      return SET_ERRNO(ERROR_CRYPTO_KEY, "Failed to open GPG key file: %s",
-                       key_path);
-    }
-
-    // Get file size
-    fseek(f, 0, SEEK_END);
-    long file_size = ftell(f);
-    fseek(f, 0, SEEK_SET);
-
-    if (file_size <= 0 || file_size > 1024 * 1024) { // Sanity check: max 1MB
-      fclose(f);
-
-      return SET_ERRNO(ERROR_CRYPTO_KEY, "Invalid GPG key file size: %ld bytes",
-                       file_size);
-    }
-
-    SAFE_MALLOC_DEFER_FREE(file_content, (size_t)file_size + 1, char *);
-    size_t content_read = fread(file_content, 1, (size_t)file_size, f);
-    file_content[content_read] = '\0';
-    fclose(f);
-
-    // Parse OpenPGP armored secret key
-    uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE];
-    uint8_t ed25519_sk[ED25519_SEED_SIZE];
-    asciichat_error_t openpgp_result =
-        openpgp_parse_armored_seckey(file_content, ed25519_pk, ed25519_sk);
-
-    if (openpgp_result != ASCIICHAT_OK) {
-      return openpgp_result;
-    }
-
-    // Populate private_key_t structure
-    key_out->type = KEY_TYPE_ED25519;
-    key_out->use_gpg_agent = false;
-    key_out->use_ssh_agent = false;
-
-    // Store keypair in Ed25519 format (64 bytes: 32-byte seed + 32-byte public
-    // key) libsodium expects the seed in first 32 bytes and public key in
-    // second 32 bytes
-    memcpy(key_out->key.ed25519, ed25519_sk,
-           ED25519_SEED_SIZE); // Secret key (seed)
-    memcpy(key_out->key.ed25519 + ED25519_SEED_SIZE, ed25519_pk,
-           ED25519_PUBLIC_KEY_SIZE); // Public key
-    memcpy(key_out->public_key, ed25519_pk,
-           ED25519_PUBLIC_KEY_SIZE); // Also store in public_key field
-
-    // Store comment
-    safe_snprintf(key_out->key_comment, sizeof(key_out->key_comment),
-                  "GPG Ed25519 key from %s", key_path);
-
-    log_debug("Loaded unencrypted GPG Ed25519 key from %s", key_path);
-    return ASCIICHAT_OK;
-  }
-
-  uint8_t first_packet = bytes_read > 0 ? (uint8_t)header[0] : 0;
-  unsigned int first_packet_tag =
+  const bool armored = openpgp_private_key_is_armored(private_key_text(header));
+  const uint8_t first_packet = (uint8_t)header[0];
+  const unsigned int tag =
       (first_packet & 0x80u)
           ? ((first_packet & 0x40u) ? (first_packet & 0x3fu)
                                     : ((first_packet >> 2) & 0x0fu))
           : 0u;
-  if (bytes_read > 0 && first_packet_tag == 5u) {
-    f = platform_fopen("file_stream", normalized_path, "rb");
-    if (!f) {
-      return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "Failed to open binary OpenPGP key file: %s", key_path);
-    }
-    if (fseek(f, 0, SEEK_END) != 0) {
-      (void)fclose(f);
+  if (armored || tag == 5u)
+    return load_openpgp_private_key(normalized_path, armored, validate_only,
+                                    key_out);
+  return validate_only ? validate_ssh_private_key(normalized_path)
+                       : parse_ssh_private_key(normalized_path, key_out);
+}
 
-      return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "Failed to seek binary OpenPGP key file: %s", key_path);
-    }
-    long file_size = ftell(f);
-    if (file_size <= 0 || file_size > 1024 * 1024 ||
-        fseek(f, 0, SEEK_SET) != 0) {
-      (void)fclose(f);
+asciichat_error_t parse_private_key(const char *source, private_key_t *key) {
+  return parse_private_key_impl(source, key, false);
+}
 
-      return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "Invalid binary OpenPGP key file size: %ld bytes",
-                       file_size);
-    }
-    SAFE_MALLOC_DEFER_FREE(file_content, (size_t)file_size, uint8_t *);
-    size_t content_read = fread(file_content, 1, (size_t)file_size, f);
-    (void)fclose(f);
-    if (content_read != (size_t)file_size) {
-      return SET_ERRNO(ERROR_CRYPTO_KEY,
-                       "Failed to read binary OpenPGP key file: %s", key_path);
-    }
-
-    uint8_t ed25519_pk[ED25519_PUBLIC_KEY_SIZE];
-    uint8_t ed25519_sk[ED25519_SEED_SIZE];
-    asciichat_error_t openpgp_result = openpgp_parse_binary_seckey(
-        file_content, content_read, ed25519_pk, ed25519_sk);
-    sodium_memzero(file_content, content_read);
-
-    if (openpgp_result != ASCIICHAT_OK)
-      return openpgp_result;
-
-    key_out->type = KEY_TYPE_ED25519;
-    key_out->use_gpg_agent = false;
-    key_out->use_ssh_agent = false;
-    memcpy(key_out->key.ed25519, ed25519_sk, ED25519_SEED_SIZE);
-    memcpy(key_out->key.ed25519 + ED25519_SEED_SIZE, ed25519_pk,
-           ED25519_PUBLIC_KEY_SIZE);
-    memcpy(key_out->public_key, ed25519_pk, ED25519_PUBLIC_KEY_SIZE);
-    safe_snprintf(key_out->key_comment, sizeof(key_out->key_comment),
-                  "GPG Ed25519 key from %s", key_path);
-    sodium_memzero(ed25519_sk, sizeof(ed25519_sk));
-    return ASCIICHAT_OK;
-  }
-
-  // Fall back to SSH private key parsing
-  asciichat_error_t result = parse_ssh_private_key(normalized_path, key_out);
-
+asciichat_error_t validate_private_key_input(const char *source) {
+  private_key_t key = {0};
+  asciichat_error_t result = parse_private_key_impl(source, &key, true);
+  sodium_memzero(&key, sizeof(key));
   return result;
 }
 
@@ -850,3 +1083,5 @@ asciichat_error_t hex_decode(const char *hex, uint8_t *output,
 
   return ASCIICHAT_OK;
 }
+
+/** @} */

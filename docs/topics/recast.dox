@@ -84,13 +84,15 @@
  * closure affect that object. Use `()` for an empty capture list and `(void)`
  * for no parameters. Declare a name for every parameter in a nonempty list.
  *
- * Recast expands direct calls into GNU C statement expressions. Use a distinct
- * closure name within the translation unit and call it inside the local
- * scope where the captures are live. Give a value-returning body one final
- * return statement. Use an ordinary function and an explicit context pointer
- * for a callback API. When both
- * transforms are enabled, closure lowering runs first, so cleanup inside a
- * closure body can run on exit from that invocation.
+ * Recast expands direct calls into GNU C statement expressions. When a closure
+ * name is passed as a C function pointer (for example to a synchronous callback
+ * API), Recast hoists a `static` function (with a `_Thread_local` capture
+ * environment when captures are present) so the closure can be passed directly
+ * by name without changing the callback API. Use a distinct closure name within
+ * the translation unit and call it inside the local scope where the captures
+ * are live. Give a direct-call value-returning body one final return statement.
+ * When both transforms are enabled, closure lowering runs first, so cleanup
+ * inside a closure body can run on exit from that invocation.
  *
  * @section recast_build Pipeline in ascii-chat
  *

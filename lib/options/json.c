@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup options
+ */
+
+/**
+ * @weakgroup options
+ * @{
+ */
+
 #include <ascii-chat/options/builder/internal.h>
 #include <ascii-chat/options/json.h>
 #include <ascii-chat/options/registry/core.h>
@@ -127,3 +137,5 @@ asciichat_error_t options_json_parse_value(const char *name, yyjson_val *v,
   SAFE_FREE(scratch);
   return err;
 }
+
+/** @} */

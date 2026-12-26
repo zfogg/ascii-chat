@@ -1,6 +1,12 @@
 /**
- * @file network/connection_endpoint.c
+ * @file
+ * @ingroup network
  * @brief Shared endpoint normalization for TCP and WebSocket connections
+ */
+
+/**
+ * @weakgroup network
+ * @{
  */
 
 #include <ascii-chat/common.h>
@@ -143,3 +149,5 @@ asciichat_error_t connection_endpoint_override_port(const char *input,
                      "Connection endpoint exceeds the port override buffer");
   return ASCIICHAT_OK;
 }
+
+/** @} */

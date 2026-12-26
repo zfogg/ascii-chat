@@ -1,14 +1,20 @@
 /**
- * @file util/parsing.c
+ * @file
  * @ingroup util
  * @brief 🔍 Safe string parsing utilities for integers, sizes, and protocol
  * messages
+ */
+
+/**
+ * @weakgroup util
+ * @{
  */
 
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/util/parsing.h>
 #include <ascii-chat/util/pcre2.h>
+#include <ctype.h>
 #include <errno.h>
 #include <libflags/values.h>
 #include <limits.h>
@@ -273,6 +279,13 @@ asciichat_error_t parse_port(const char *str, uint16_t *out_port) {
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Invalid port number: %s (leading zeros)", str);
   }
+  for (const char *p = str; *p != '\0'; ++p) {
+    if (!isdigit((unsigned char)*p)) {
+      return SET_ERRNO(ERROR_INVALID_PARAM,
+                       "Invalid port number: %s (must contain only digits)",
+                       str);
+    }
+  }
   if (!flags_parse_port(str, out_port))
     return SET_ERRNO(ERROR_INVALID_PARAM,
                      "Invalid port number: %s (must be 0-65535)", str);
@@ -320,3 +333,5 @@ asciichat_error_t parse_uint32(const char *str, uint32_t *out_value,
   *out_value = (uint32_t)value;
   return ASCIICHAT_OK;
 }
+
+/** @} */

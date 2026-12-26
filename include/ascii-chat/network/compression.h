@@ -1,9 +1,12 @@
 #pragma once
 
 /**
- * @file compression.h
- * @brief 📦 Network Packet Compression Utilities
+ * @file
  * @ingroup compression
+ */
+
+/**
+ * @brief 📦 Network Packet Compression Utilities
  * @addtogroup compression
  * @{
  *
@@ -46,6 +49,7 @@
  */
 
 #include "../asciichat_errno.h"
+#include <ascii-chat/api.h>
 #include <ascii-chat/buffer.h>
 #include <stdbool.h>
 #include <stdlib.h>
@@ -130,8 +134,10 @@ asciichat_error_t decompress_data(const void *input, size_t input_size,
                                   void *output, size_t output_size);
 
 /** Decode an exact-size payload, rejecting short output as well as overflow. */
-asciichat_error_t decompress_data_exact(const void *input, size_t input_size,
-                                        void *output, size_t expected_size);
+ASCIICHAT_API asciichat_error_t decompress_data_exact(const void *input,
+                                                      size_t input_size,
+                                                      void *output,
+                                                      size_t expected_size);
 
 /**
  * @brief Determine if compression should be used for given data sizes
@@ -167,7 +173,9 @@ bool should_compress(size_t original_size, size_t compressed_size);
  * allocation; callers must use the type's cleanup path when the buffer or queue
  * is no longer needed. Output is borrowed until the next call or destruction;
  * never queue it without copying. The caller serializes access to the
- * workspace. */
+ * workspace.
+ * @ingroup compression
+ */
 typedef struct {
   void *codec;
   buffer_workspace_t output;

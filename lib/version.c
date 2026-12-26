@@ -1,8 +1,13 @@
 /**
- * @file version.c
- * @ingroup util
+ * @file
+ * @ingroup common
  * @brief 🏷️ Binary-embedded version information in custom ELF/Mach-O sections
  * for runtime inspection
+ */
+
+/**
+ * @weakgroup common
+ * @{
  */
 
 #include <ascii-chat/version.h>
@@ -138,3 +143,5 @@ int version_compare(semantic_version_t a, semantic_version_t b) {
   // All components equal
   return 0;
 }
+
+/** @} */

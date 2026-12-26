@@ -1,12 +1,17 @@
 /**
- * @file instrument_log.c
- * @ingroup tooling
+ * @file
+ * @ingroup panic
  * @brief Debug instrumentation logging runtime implementation
  *
  * Implements the runtime logging infrastructure for source-code
  * instrumentation. Captures execution traces with filtering, rate limiting, and
  * coverage analysis. See include/ascii-chat/tooling/panic/instrument_log.h for
  * the public API.
+ */
+
+/**
+ * @weakgroup panic
+ * @{
  */
 
 // SPDX-License-Identifier: MIT
@@ -1256,3 +1261,5 @@ static int asciichat_instr_write_full(int fd, const char *buffer, size_t len) {
   }
   return 0;
 }
+
+/** @} */

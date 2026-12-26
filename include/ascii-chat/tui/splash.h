@@ -1,8 +1,13 @@
 /**
- * @file tui/splash.h
+ * @weakgroup tui
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup tui
  * @brief Intro and status screen display for ascii-chat with animated rainbow
  * effects
- * @ingroup session
  *
  * Provides splash screen functionality for displaying:
  * - Intro screen with animated rainbow ASCII art (client/mirror/discovery
@@ -19,6 +24,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <stdbool.h>
 
 #ifdef __cplusplus
@@ -35,7 +41,7 @@ typedef struct session_display_ctx session_display_ctx_t;
  * Delegates to the standard terminal_screen log initialization.
  * Call once at startup before rendering splash screen.
  *
- * @ingroup session
+ * @ingroup tui
  */
 void splash_log_init(void);
 
@@ -44,7 +50,7 @@ void splash_log_init(void);
  *
  * Delegates to the standard terminal_screen log cleanup.
  *
- * @ingroup session
+ * @ingroup tui
  */
 void splash_log_destroy(void);
 
@@ -54,7 +60,7 @@ void splash_log_destroy(void);
  * Delegates to the standard terminal_screen log clear.
  * Useful when starting fresh splash animation.
  *
- * @ingroup session
+ * @ingroup tui
  */
 void splash_log_clear(void);
 
@@ -66,7 +72,7 @@ void splash_log_clear(void);
  *
  * @param message Log message to append
  *
- * @ingroup session
+ * @ingroup tui
  */
 void splash_log_append(const char *message);
 
@@ -98,9 +104,9 @@ void splash_log_append(const char *message);
  * @note Call splash_intro_done() when first frame is ready to render
  * @note Uses lock-free option access via GET_OPTION() macro
  *
- * @ingroup session
+ * @ingroup tui
  */
-int splash_intro_start(session_display_ctx_t *ctx);
+ASCIICHAT_API int splash_intro_start(session_display_ctx_t *ctx);
 
 /**
  * @brief Signal that intro splash should end (first frame ready to render)
@@ -118,9 +124,9 @@ int splash_intro_start(session_display_ctx_t *ctx);
  * @note The animation thread checks this flag and exits gracefully
  * @note MUST call splash_wait_for_animation() before displaying ASCII frames
  *
- * @ingroup session
+ * @ingroup tui
  */
-int splash_intro_done(void);
+ASCIICHAT_API int splash_intro_done(void);
 
 /**
  * @brief Wait for splash animation thread to fully exit
@@ -134,9 +140,9 @@ int splash_intro_done(void);
  *       Normal frame handoff always waits for the writer to finish.
  * @note MUST be called before first display_render_frame() call
  *
- * @ingroup session
+ * @ingroup tui
  */
-void splash_wait_for_animation(void);
+ASCIICHAT_API void splash_wait_for_animation(void);
 
 /**
  * @brief Check if splash screen should display
@@ -147,7 +153,7 @@ void splash_wait_for_animation(void);
  * @param is_intro true for intro screen checks, false for status screen
  * @return true if splash should display, false if should skip
  *
- * @ingroup session
+ * @ingroup tui
  */
 bool splash_should_display(bool is_intro);
 
@@ -161,7 +167,7 @@ bool splash_should_display(bool is_intro);
  * @note Safe to call multiple times (idempotent)
  * @note Must only be called after splash_intro_start() was called
  *
- * @ingroup session
+ * @ingroup tui
  */
 void splash_restore_stderr(void);
 
@@ -177,7 +183,7 @@ void splash_restore_stderr(void);
  * @note This should be called before splash_intro_start()
  * @note Thread-safe via internal mutex
  *
- * @ingroup session
+ * @ingroup tui
  */
 void splash_set_update_notification(const char *notification);
 
@@ -191,7 +197,7 @@ void splash_set_update_notification(const char *notification);
  * @note Thread-safe (uses atomic operations)
  * @note Safe to call multiple times
  *
- * @ingroup session
+ * @ingroup tui
  */
 void splash_clear_display_context(void);
 
@@ -209,7 +215,7 @@ void splash_clear_display_context(void);
  * @note Safe to call multiple times
  * @note Must NOT dereference display_ctx (unlike splash_intro_done)
  *
- * @ingroup session
+ * @ingroup tui
  */
 void splash_notify_first_frame(void);
 
@@ -224,17 +230,20 @@ void splash_notify_first_frame(void);
  * @note Thread-safe (uses atomic operations)
  * @note Can be called from render loop to skip frame output during splash
  *
- * @ingroup session
+ * @ingroup tui
  */
-bool splash_is_running(void);
+ASCIICHAT_API bool splash_is_running(void);
 
 /** Store discovery presentation before or during splash startup. The string is
  * copied. */
-void splash_set_discovery_session(const char *session_string, bool joining);
+ASCIICHAT_API void splash_set_discovery_session(const char *session_string,
+                                                bool joining);
 
 /** Reset discovery presentation after the animation has been joined. */
-void splash_clear_discovery_session(void);
+ASCIICHAT_API void splash_clear_discovery_session(void);
 
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

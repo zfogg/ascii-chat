@@ -11,7 +11,7 @@ RUN bash /tmp/install-deps.sh --update-alternatives-llvm=true \
     --package llvm --package coreutils --package pkg-config --package make \
     --package autoconf --package automake --package libtool --package go \
     --package ninja --package meson --package gperf --package musl --package nasm \
-    --package zstd --package zlib --package libsodium --package portaudio \
+    --package zstd --package zlib --package libsodium --package libgpg-error --package libassuan --package libssh --package portaudio \
     --package opus --package fftw --package doxygen --package mandoc \
     --package miniupnpc --package ffmpeg --package x264 --package x265 \
     --package abseil --package libwebsockets --package libuv --package icu \

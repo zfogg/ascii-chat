@@ -1,5 +1,5 @@
 /**
- * @file crypto/pem.c
+ * @file
  * @ingroup crypto
  * @brief 📄 PEM format encoding/decoding utilities for certificates and keys
  * (adapted from BearSSL)
@@ -26,6 +26,11 @@
  * ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
  * CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
+ */
+
+/**
+ * @weakgroup crypto
+ * @{
  */
 
 #include <ascii-chat/asciichat_errno.h>
@@ -170,7 +175,7 @@ static int looks_like_DER(const unsigned char *buf, size_t len) {
     }
     len -= (size_t)fb;
     dlen = 0;
-    while (fb-- > 0) {
+    for (; fb > 0; --fb) {
       if (dlen > (len >> 8)) {
         return 0;
       }
@@ -494,3 +499,5 @@ size_t read_trust_anchors_from_memory(anchor_list *dst,
   free_certificates(xcs, num);
   return num;
 }
+
+/** @} */

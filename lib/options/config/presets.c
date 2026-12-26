@@ -1,7 +1,12 @@
 /**
- * @file presets.c
- * @brief Preset option configurations for ascii-chat modes
+ * @file
  * @ingroup options
+ * @brief Preset option configurations for ascii-chat modes
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -11,6 +16,7 @@
 #define OPTIONS_CONFIG_PRESETS_COMBINED_BUF4_BUFFER_SIZE 256
 #define OPTIONS_CONFIG_PRESETS_COMBINED_BUF5_BUFFER_SIZE 256
 
+#include <ascii-chat/brand.h>
 #include <ascii-chat/common.h>
 #include <ascii-chat/discovery/adjectives.h>
 #include <ascii-chat/discovery/nouns.h>
@@ -67,7 +73,7 @@ options_config_t *options_preset_unified(const char *program_name,
   }
 
   b->program_name = program_name ? program_name : "ascii-chat";
-  b->description = description ? description : "Video chat in your terminal";
+  b->description = description ? description : ASCIICHAT_MOTTO_TITLE;
 
   // Add ALL options from registry (binary + all modes)
   asciichat_error_t err = options_registry_add_all_to_builder(b);
@@ -127,9 +133,9 @@ options_config_t *options_preset_unified(const char *program_name,
       "0.0.0.0",
       "::",
       "192.168.1.1:8080",
-      "[2001:db8::42]:27224",
-      "233.27.48.203:27224",
-      "62fb:759e:2bce:21d7:9e5d:13f8:3c11:5084:27224",
+      "[2001:db8::42]:" OPT_PORT_DEFAULT,
+      "233.27.48.203:" OPT_PORT_DEFAULT,
+      "62fb:759e:2bce:21d7:9e5d:13f8:3c11:5084:" OPT_PORT_DEFAULT,
       "ws://example.com:8080",
       "wss://secure.example.com:443"};
   // Discovery mode: [session-string] - session string or empty to start new
@@ -195,18 +201,20 @@ options_config_t *options_preset_unified(const char *program_name,
       b, "mcp-server",
       "[--transport http|stdio] [--server] [bind-address] [bind-address]", true,
       "MCP rendering tools (stdio locally, HTTP with --transport http, default "
-      "port 27228)");
+      "port " OPT_MCP_PORT_DEFAULT_STRING ")");
   options_builder_add_example(b, OPTION_MODE_MCP_SERVER, "",
                               "Local MCP tools over stdio", false);
-  options_builder_add_example(
-      b, OPTION_MODE_MCP_SERVER,
-      "--transport http --address 127.0.0.1 --port 27228",
-      "Local MCP tools over Streamable HTTP", false);
+  options_builder_add_example(b, OPTION_MODE_MCP_SERVER,
+                              "--transport http --address 127.0.0.1 "
+                              "--port " OPT_MCP_PORT_DEFAULT_STRING,
+                              "Local MCP tools over Streamable HTTP", false);
   options_builder_add_usage(b, "server", "[bind-address] [bind-address]", true,
                             "Start server (can specify 0-2 bind addresses, one "
                             "IPv4 and the other IPv6)");
-  options_builder_add_usage(b, "client", "[address]", true,
-                            "Connect to server (defaults to localhost:27224)");
+  options_builder_add_usage(
+      b, "client", "[address]", true,
+      "Connect to server (defaults to " OPT_ADDRESS_DEFAULT ":" OPT_PORT_DEFAULT
+      ")");
   options_builder_add_usage(
       b, "mirror", "[file|url]", true,
       "View local webcam or media file or URL as ASCII art");
@@ -214,8 +222,22 @@ options_config_t *options_preset_unified(const char *program_name,
                             "[bind-address] [bind-address]", true,
                             "Start discovery service (can specify 0-2 bind "
                             "addresses, one IPv4 and the other IPv6)");
+  options_builder_add_usage(b, "api-server", NULL, true,
+                            "Start the HTTP image-to-ASCII API");
+  options_builder_add_usage(
+      b, "mcp-server",
+      "[--transport http|stdio] [--server] [bind-address] [bind-address]", true,
+      "MCP rendering tools (stdio locally, HTTP with --transport http, default "
+      "port 27228)");
   options_builder_add_usage(b, NULL, "[mode] --help", false,
                             "Show help for a specific mode");
+
+  options_builder_add_example(b, OPTION_MODE_MCP_SERVER, "",
+                              "Local MCP tools over stdio", false);
+  options_builder_add_example(
+      b, OPTION_MODE_MCP_SERVER,
+      "--transport http --address 127.0.0.1 --port 27228",
+      "Local MCP tools over Streamable HTTP", false);
 
   // Add examples for binary-level help and discovery mode
   options_builder_add_example(b, OPTION_MODE_BINARY, NULL,
@@ -360,16 +382,16 @@ options_config_t *options_preset_unified(const char *program_name,
       "either client or server automatically and "
       "uses the discovery-service to make peer connections with session "
       "strings");
-  options_builder_add_mode(b, "server",
-                           "Run as multi-client video chat server");
   options_builder_add_mode(b, "client",
                            "Run as video chat client (connect to server)");
+  options_builder_add_mode(b, "server",
+                           "Run as multi-client video chat server");
   options_builder_add_mode(b, "mirror",
                            "View local media as ASCII art (no server)");
   options_builder_add_mode(b, "discovery-service",
                            "Secure P2P session signalling");
-  options_builder_add_mode(b, "mcp-server", "MCP media rendering tools");
   options_builder_add_mode(b, "api-server", "HTTP image-to-ASCII API");
+  options_builder_add_mode(b, "mcp-server", "MCP media rendering tools");
 
   // Add custom help sections for interactive modes (client, mirror, and
   // discovery)
@@ -494,3 +516,5 @@ options_config_t *options_preset_unified(const char *program_name,
   options_builder_destroy(b);
   return config;
 }
+
+/** @} */

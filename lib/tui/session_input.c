@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup tui
+ */
+
+/**
+ * @weakgroup tui
+ * @{
+ */
+
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/tui/session.h>
@@ -117,6 +127,8 @@ ui_session_action_t ui_session_key(keyboard_key_t key, double *saved_volume) {
     return UI_ACTION_QUIT;
   case 'Q':
     return UI_ACTION_FORCE_QUIT;
+  case 't':
+    return UI_ACTION_CAPTIONS;
   case KEY_QUESTION:
     return UI_ACTION_HELP;
   case '[':
@@ -315,3 +327,5 @@ ui_session_action_t ui_session_key(keyboard_key_t key, double *saved_volume) {
     return UI_ACTION_NONE;
   }
 }
+
+/** @} */

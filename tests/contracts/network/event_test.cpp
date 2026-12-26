@@ -3,12 +3,13 @@
 #include <ascii-chat/common.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/network/crc32.h>
+#include <ascii-chat/network/event.h>
 #include <ascii-chat/network/network.h>
 #include <ascii-chat/network/packet/decoder.h>
-#include <ascii-chat/os/event.h>
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/time.h>
 #include <catch2/catch_test_macros.hpp>
+#include <exception>
 #include <string.h>
 
 static size_t packets;
@@ -85,14 +86,14 @@ typedef struct {
 } fixture_t;
 
 static void queue_observed(void *arg, size_t bytes) {
-  fixture_t *fixture = arg;
+  fixture_t *fixture = static_cast<fixture_t *>(arg);
   fixture->queued_bytes = bytes;
   if (bytes > fixture->peak_queued_bytes)
     fixture->peak_queued_bytes = bytes;
 }
 
 static void write_done(void *arg, asciichat_error_t result) {
-  fixture_t *fixture = arg;
+  fixture_t *fixture = static_cast<fixture_t *>(arg);
   if (fixture->expire && fixture->push)
     ASCIICHAT_WORKER_ASSERT(result == ASCIICHAT_OK || result == ERROR_NETWORK);
   else
@@ -103,7 +104,7 @@ static void write_done(void *arg, asciichat_error_t result) {
     platform_event_stream_close(fixture->stream, ASCIICHAT_OK);
 }
 static void work(void *arg) {
-  fixture_t *fixture = arg;
+  fixture_t *fixture = static_cast<fixture_t *>(arg);
   socket_buffer_t buffer = {fixture->data, fixture->length};
   ASCIICHAT_WORKER_ASSERT(
       (platform_event_stream_write(fixture->stream, &buffer, 1, write_done,
@@ -119,7 +120,7 @@ static void work_done(platform_event_stream_t *stream, void *arg,
 }
 static void read_data(platform_event_stream_t *stream, const void *data,
                       size_t length, void *arg) {
-  fixture_t *fixture = arg;
+  fixture_t *fixture = static_cast<fixture_t *>(arg);
   if (fixture->push) {
     fixture->acknowledged = true;
     if (fixture->completions == 3)
@@ -133,7 +134,7 @@ static void read_data(platform_event_stream_t *stream, const void *data,
       (ASCIICHAT_OK));
 }
 static void closed(void *arg, asciichat_error_t result) {
-  fixture_t *fixture = arg;
+  fixture_t *fixture = static_cast<fixture_t *>(arg);
   ASCIICHAT_WORKER_ASSERT((result) ==
                           ((fixture->cancel   ? ERROR_NETWORK
                             : fixture->expire ? ERROR_NETWORK_TIMEOUT
@@ -145,7 +146,7 @@ static void closed(void *arg, asciichat_error_t result) {
   platform_event_loop_stop(fixture->loop);
 }
 static void accepted(platform_event_stream_t *stream, void *arg) {
-  fixture_t *fixture = arg;
+  fixture_t *fixture = static_cast<fixture_t *>(arg);
   ++fixture->accepted;
   fixture->stream = stream;
   platform_event_stream_observe_queue(stream, queue_observed, fixture);
@@ -164,7 +165,7 @@ static void accepted(platform_event_stream_t *stream, void *arg) {
   CLEAR_ERRNO_ALL();
   if (fixture->push) {
     size_t length = fixture->expire ? 8 * 1024 * 1024 : 256 * 1024;
-    char *bytes = buffer_alloc(NULL, length);
+    char *bytes = static_cast<char *>(buffer_alloc(NULL, length));
     ASCIICHAT_WORKER_ASSERT((bytes) != (NULL));
     memset(bytes, 0x5a, length);
     socket_buffer_t buffer = {bytes, length};
@@ -207,7 +208,7 @@ static void accepted(platform_event_stream_t *stream, void *arg) {
   }
 }
 static void *run_loop(void *arg) {
-  fixture_t *fixture = arg;
+  fixture_t *fixture = static_cast<fixture_t *>(arg);
   socket_io_stats_reset();
   ASCIICHAT_WORKER_ASSERT((platform_event_loop_run(fixture->loop)) ==
                           (ASCIICHAT_OK));
@@ -312,15 +313,15 @@ static void event_test(bool expire, bool cancel, bool push, bool zerocopy,
   socket_close(client);
 }
 
-void accepted_start_failure_test(void);
+extern "C" void accepted_start_failure_test(void);
 
-static void setup(void) {
+void network_event_test_setup(void) {
   log_init(NULL, LOG_WARN, false, false);
   errno_suppress(true);
   ASCIICHAT_WORKER_ASSERT((socket_init()) == (ASCIICHAT_OK));
 }
 
-static void teardown(void) {
+void network_event_test_teardown(void) {
   buffer_stats_t stats;
   buffer_domain_stats(buffer_default_domain(), &stats);
   ASCIICHAT_WORKER_ASSERT((stats.outstanding) == (0));
@@ -329,52 +330,119 @@ static void teardown(void) {
   socket_cleanup();
   log_destroy();
 }
-TEST_CASE("network_events/accepted_start_failure",
-          "[network_events] [contract]") {
-  accepted_start_failure_test();
-}
+void event_test_accepted_start_failure(void) { accepted_start_failure_test(); }
 
-TEST_CASE("network_events/decoder_fragmentation_and_reuse",
-          "[network_events] [contract]") {
-  decoder_tests();
-}
+void event_test_decoder_fragmentation_and_reuse(void) { decoder_tests(); }
 
-TEST_CASE("network_events/echo", "[network_events] [contract]") {
-  event_test(false, false, false, false, false);
-}
+void event_test_echo(void) { event_test(false, false, false, false, false); }
 
-TEST_CASE("network_events/deadline", "[network_events] [contract]") {
-  event_test(true, false, false, false, false);
-}
+void event_test_deadline(void) { event_test(true, false, false, false, false); }
 
-TEST_CASE("network_events/cancel_echo", "[network_events] [contract]") {
+void event_test_cancel_echo(void) {
   event_test(false, true, false, false, false);
 }
 
-TEST_CASE("network_events/push", "[network_events] [contract]") {
-  event_test(false, false, true, false, false);
-}
+void event_test_push(void) { event_test(false, false, true, false, false); }
 
-TEST_CASE("network_events/zerocopy_push", "[network_events] [contract]") {
+void event_test_zerocopy_push(void) {
   event_test(false, false, true, true, false);
 }
 
-TEST_CASE("network_events/cancel_zerocopy", "[network_events] [contract]") {
+void event_test_cancel_zerocopy(void) {
   event_test(false, true, false, true, false);
 }
 
-TEST_CASE("network_events/expire_push", "[network_events] [contract]") {
+void event_test_expire_push(void) {
   event_test(true, false, true, false, false);
 }
 
-TEST_CASE("network_events/expire_zerocopy", "[network_events] [contract]") {
+void event_test_expire_zerocopy(void) {
   event_test(true, false, true, true, false);
 }
 
-TEST_CASE("network_events/drain_push", "[network_events] [contract]") {
+void event_test_drain_push(void) {
   event_test(false, false, true, false, true);
 }
 
-TEST_CASE("network_events/drain_zerocopy", "[network_events] [contract]") {
+void event_test_drain_zerocopy(void) {
   event_test(false, false, true, true, true);
+}
+
+namespace {
+struct ContractFixture {
+  ContractFixture() { network_event_test_setup(); }
+  ~ContractFixture() noexcept(false) {
+    if (std::uncaught_exceptions()) {
+      try {
+        network_event_test_teardown();
+      } catch (...) {
+        // Catch2 has already recorded the cleanup assertion; preserve the
+        // original test failure while unwinding.
+      }
+    } else {
+      network_event_test_teardown();
+    }
+  }
+};
+} // namespace
+
+TEST_CASE_METHOD(ContractFixture, "network_events/accepted_start_failure",
+                 "[network_events] [contract]") {
+  event_test_accepted_start_failure();
+}
+
+TEST_CASE_METHOD(ContractFixture,
+                 "network_events/decoder_fragmentation_and_reuse",
+                 "[network_events] [contract]") {
+  event_test_decoder_fragmentation_and_reuse();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_events/echo",
+                 "[network_events] [contract]") {
+  event_test_echo();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_events/deadline",
+                 "[network_events] [contract]") {
+  event_test_deadline();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_events/cancel_echo",
+                 "[network_events] [contract]") {
+  event_test_cancel_echo();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_events/push",
+                 "[network_events] [contract]") {
+  event_test_push();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_events/zerocopy_push",
+                 "[network_events] [contract]") {
+  event_test_zerocopy_push();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_events/cancel_zerocopy",
+                 "[network_events] [contract]") {
+  event_test_cancel_zerocopy();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_events/expire_push",
+                 "[network_events] [contract]") {
+  event_test_expire_push();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_events/expire_zerocopy",
+                 "[network_events] [contract]") {
+  event_test_expire_zerocopy();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_events/drain_push",
+                 "[network_events] [contract]") {
+  event_test_drain_push();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_events/drain_zerocopy",
+                 "[network_events] [contract]") {
+  event_test_drain_zerocopy();
 }

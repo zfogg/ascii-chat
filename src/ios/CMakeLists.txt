@@ -89,7 +89,7 @@ target_compile_options(ascii-chat-ios-app PRIVATE
 
 target_link_libraries(ascii-chat-ios-app PRIVATE
     ascii-chat-static-lib
-    asciichat-core-dependencies
+    core-dependencies
     ${FFMPEG_LIBRARIES}
     ${UTF8PROC_LIBRARIES}
     ${FFTW_LIBRARIES}

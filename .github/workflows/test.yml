@@ -67,6 +67,7 @@ concurrency:
 env:
   CC: clang
   CXX: clang++
+  SCCACHE_IDLE_TIMEOUT: "7200"
 
 jobs:
   preflight:

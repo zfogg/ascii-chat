@@ -103,6 +103,7 @@ def test(path, fixtures=None):
         signal.tofile(target / "input.f32")
         reference.tofile(target / "native.f32")
     config.spectral_enabled = False
+    config.rnnoise_enabled = False
     config.flags = Flags()
     np.testing.assert_array_equal(signal, process([128, 960, 7], inplace=True))
     print(

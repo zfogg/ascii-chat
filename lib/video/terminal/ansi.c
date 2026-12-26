@@ -1,8 +1,13 @@
 /**
- * @file video/terminal/ansi.c
+ * @file
  * @ingroup video
  * @brief ANSI escape sequence utilities and fast color code generation with
  * SIMD-accelerated terminal output
+ */
+
+/**
+ * @weakgroup video
+ * @{
  */
 
 /* Existing buffer budgets in bytes, including NUL for text storage. */
@@ -542,3 +547,5 @@ char *append_color_fg_for_mode(char *dst, uint8_t r, uint8_t g, uint8_t b,
     return dst;
   }
 }
+
+/** @} */

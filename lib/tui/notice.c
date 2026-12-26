@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup tui
+ */
+
+/**
+ * @weakgroup tui
+ * @{
+ */
+
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/key_identity/display.h>
 #include <ascii-chat/tui/controller.h>
@@ -6,6 +16,7 @@
 #include <ascii-chat/ui/help_menu.h>
 #include <ascii-chat/ui/popup.h>
 #include <ascii-chat/ui/text.h>
+#include <ascii-chat/util/env.h>
 #include <ascii-chat/util/time.h>
 #include <ascii-chat/util/utf8.h>
 #include <libplatform/filesystem.h>
@@ -71,6 +82,7 @@ int ui_notice_render(frame_buffer_t *buffer, const char *text,
   const char *body = text;
   text = notice_label(severity);
   bool rendering_label = true;
+  bool rendering_title = true;
   const char *text_end = text + strlen(text);
   // Reserve the final column to avoid terminal autowrap at the right border.
   int width = cols > 81 ? 80 : cols - 1;
@@ -114,7 +126,8 @@ int ui_notice_render(frame_buffer_t *buffer, const char *text,
       if (buffer) {
         if (control)
           frame_buffer_append(buffer, "?", 1);
-        else if (!rendering_label && !neutral) {
+        else if (!rendering_label && !neutral &&
+                 (severity != UI_NOTICE_DANGER || rendering_title)) {
           if (!word_end || text >= word_end) {
             word_end = text;
             title_word = (*text >= 'A' && *text <= 'Z') ||
@@ -157,8 +170,11 @@ int ui_notice_render(frame_buffer_t *buffer, const char *text,
       frame_buffer_append(buffer, "\n", 1);
     }
     ++rows;
-    if (*text == '\n')
+    if (*text == '\n') {
       ++text;
+      if (!rendering_label)
+        rendering_title = false;
+    }
     if (!*text) {
       if (!rendering_label)
         break;
@@ -561,7 +577,14 @@ bool ui_notice_confirm_kind(ui_prompt_kind_t kind,
   else
     ui_notice_log(severity, __FILE__, __LINE__, __func__,
                   "CONFIRMATION REQUIRED", "%s", text);
-  bool accepted = platform_prompt_yes_no_timeout(text, false, timeout_seconds);
+  bool accepted = false;
+  char test_response[64];
+  if (env_pop_prompt_response(test_response, sizeof(test_response))) {
+    accepted = platform_strcasecmp(test_response, "yes") == 0 ||
+               platform_strcasecmp(test_response, "y") == 0;
+  } else {
+    accepted = platform_prompt_yes_no_timeout(text, false, timeout_seconds);
+  }
   g_prompt_kind = previous_kind;
   g_prompt_severity = previous;
   return accepted;
@@ -591,3 +614,5 @@ void ui_notice_flush_snapshot(int fd, const void *data) {
 }
 
 void ui_notice_dismiss(void) { ui_controller_remove(UI_SCREEN_NOTICE); }
+
+/** @} */

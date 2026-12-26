@@ -1,5 +1,6 @@
 /**
- * @file network/acip/send.c
+ * @file
+ * @ingroup acip
  * @brief ACIP protocol packet sending functions (transport-agnostic)
  *
  * Implementation of send functions that work with any transport.
@@ -7,6 +8,11 @@
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup acip
+ * @{
  */
 
 /* Existing buffer budgets in bytes, including NUL for text storage. */
@@ -208,7 +214,7 @@ asciichat_error_t packet_send_via_transportv(acip_transport_t *transport,
                           options.traffic_class == ACIP_TRAFFIC_AUDIO) ||
                          (transport->prefer_visual_datagrams &&
                           options.traffic_class == ACIP_TRAFFIC_VISUAL &&
-                          (!encoded || client_id == 0));
+                          len <= 64 * 1024 && (!encoded || client_id == 0));
   if (prefer_datagram) {
     acip_transport_capabilities_t caps;
     asciichat_error_t result =
@@ -242,11 +248,10 @@ asciichat_error_t packet_send_via_transport(acip_transport_t *transport,
 // Packet Receive Helper (receives via transport, parses header)
 // =============================================================================
 
-asciichat_error_t packet_receive_via_transport(acip_transport_t *transport,
-                                               packet_type_t *type,
-                                               void **payload,
-                                               size_t *payload_len,
-                                               void **alloc_buffer) {
+static asciichat_error_t
+packet_receive_with_policy(acip_transport_t *transport, packet_type_t *type,
+                           void **payload, size_t *payload_len,
+                           void **alloc_buffer, bool require_encryption) {
   ASCII_OTEL_SCOPE(PACKET_RECEIVE_VIA_TRANSPORT);
   if (!transport || !type || !payload || !payload_len || !alloc_buffer) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
@@ -291,7 +296,14 @@ receive_again:;
     *alloc_buffer = NULL;
     return result;
   }
-  if (NET_TO_HOST_U16(wire_header.type) == PACKET_TYPE_ENCRYPTED) {
+  bool encrypted = NET_TO_HOST_U16(wire_header.type) == PACKET_TYPE_ENCRYPTED;
+  if (require_encryption && !encrypted) {
+    buffer_release(*alloc_buffer);
+    *alloc_buffer = NULL;
+    return SET_ERRNO(ERROR_CRYPTO,
+                     "Transport requires an encrypted wire record");
+  }
+  if (encrypted) {
     packet_envelope_t envelope = {
         .type = PACKET_TYPE_ENCRYPTED,
         .data = (uint8_t *)recv_buffer + sizeof(wire_header),
@@ -309,6 +321,14 @@ receive_again:;
     }
     recv_buffer = envelope.allocated_buffer;
     recv_len = sizeof(packet_header_t) + envelope.len;
+    if (require_encryption &&
+        (envelope.type == PACKET_TYPE_ENCRYPTED ||
+         packet_validate(recv_buffer, recv_len, 0, NULL) != ASCIICHAT_OK)) {
+      buffer_release(*alloc_buffer);
+      *alloc_buffer = NULL;
+      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+                       "Invalid encrypted inner packet");
+    }
   }
   const packet_header_t *header = (const packet_header_t *)recv_buffer;
   *type = (packet_type_t)NET_TO_HOST_U16(header->type);
@@ -335,6 +355,22 @@ receive_again:;
   stats_runtime_packet(transport->stats_peer, *type, plen, false, true);
 
   return ASCIICHAT_OK;
+}
+
+asciichat_error_t packet_receive_via_transport(acip_transport_t *transport,
+                                               packet_type_t *type,
+                                               void **payload,
+                                               size_t *payload_len,
+                                               void **alloc_buffer) {
+  return packet_receive_with_policy(transport, type, payload, payload_len,
+                                    alloc_buffer, false);
+}
+
+asciichat_error_t packet_receive_encrypted_via_transport(
+    acip_transport_t *transport, packet_type_t *type, void **payload,
+    size_t *payload_len, void **alloc_buffer) {
+  return packet_receive_with_policy(transport, type, payload, payload_len,
+                                    alloc_buffer, true);
 }
 
 // ASCII/Video frame functions moved to:
@@ -404,6 +440,9 @@ asciichat_error_t acip_send_audio_opus(acip_transport_t *transport,
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
   }
 
+  if (opus_len > UINT16_MAX)
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Opus frame exceeds its wire length");
+
   // Convert single opus frame to batch format (frame_count=1) with standard
   // parameters Standard: 48kHz sample rate, 20ms frame duration
   uint16_t frame_sizes[1] = {(uint16_t)opus_len};
@@ -429,10 +468,14 @@ acip_send_audio_opus_batch(acip_transport_t *transport, const void *opus_data,
   *(uint32_t *)(header + 8) = HOST_TO_NET_U32(frame_count);
   *(uint32_t *)(header + 12) = 0; // reserved
 
-  if (frame_count > MAX_PACKET_SIZE / sizeof(uint16_t) ||
-      opus_len > MAX_PACKET_SIZE)
-    return SET_ERRNO(ERROR_NETWORK_SIZE, "Opus batch too large");
-  size_t sizes_len = (size_t)frame_count * sizeof(uint16_t);
+  size_t sizes_len, packet_size;
+  if (checked_size_mul(frame_count, sizeof(uint16_t), &sizes_len) !=
+          ASCIICHAT_OK ||
+      checked_size_add(sizeof(header), sizes_len, &packet_size) !=
+          ASCIICHAT_OK ||
+      checked_size_add(packet_size, opus_len, &packet_size) != ASCIICHAT_OK ||
+      packet_size > MAX_PACKET_SIZE)
+    return SET_ERRNO(ERROR_NETWORK_SIZE, "Opus batch exceeds the packet limit");
   uint16_t inline_sizes[ACIP_OPUS_INLINE_FRAME_CAPACITY];
   uint16_t *sizes = frame_count <= ACIP_OPUS_INLINE_FRAME_CAPACITY
                         ? inline_sizes
@@ -601,3 +644,5 @@ acip_send_session_joined(acip_transport_t *transport,
   return packet_send_via_transport(transport, PACKET_TYPE_ACIP_SESSION_JOINED,
                                    response, sizeof(*response), 0);
 }
+
+/** @} */

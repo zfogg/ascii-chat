@@ -1,7 +1,12 @@
 /**
- * @file network/webrtc/ice.h
- * @brief ICE (Interactive Connectivity Establishment) for WebRTC
+ * @weakgroup webrtc
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup webrtc
+ * @brief ICE (Interactive Connectivity Establishment) for WebRTC
  *
  * Handles ICE candidate gathering, exchange, and connectivity checking.
  * ICE is the mechanism that allows WebRTC peers to discover and connect
@@ -61,6 +66,7 @@
 
 #include "../../asciichat_errno.h"
 #include "../../common.h"
+#include <ascii-chat/api.h>
 #include <ascii-chat/common/limits.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -320,7 +326,7 @@ bool ice_is_connected(struct webrtc_peer_connection *pc);
  * @param pc Peer connection to query
  * @return libdatachannel peer connection ID, or -1 if pc is NULL
  */
-int webrtc_get_rtc_id(struct webrtc_peer_connection *pc);
+ASCIICHAT_API int webrtc_get_rtc_id(struct webrtc_peer_connection *pc);
 
 /**
  * @brief Get selected candidate pair
@@ -360,3 +366,5 @@ const char *ice_protocol_name(ice_protocol_t protocol);
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

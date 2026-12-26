@@ -68,6 +68,26 @@ if(BUILD_IOS OR BUILD_IOS_SIM)
     message(STATUS "Platform: iOS Device (${IOS_ARCH})")
   endif()
 
+  if(DEPENDENCY_CACHE_ROOT)
+    set(_ios_cache_root "${DEPENDENCY_CACHE_ROOT}")
+  elseif(ASCIICHAT_DEPS_CACHE_ROOT)
+    set(_ios_cache_root "${ASCIICHAT_DEPS_CACHE_ROOT}")
+  else()
+    set(_ios_cache_root "${CMAKE_SOURCE_DIR}/.deps-cache")
+  endif()
+  if(NOT ASCIICHAT_DEPS_CACHE_ROOT)
+    set(ASCIICHAT_DEPS_CACHE_ROOT "${_ios_cache_root}"
+        CACHE PATH "Compatibility deps cache root for iOS" FORCE)
+  endif()
+  if(NOT ASCIICHAT_DEPS_CACHE_DIR)
+    set(_ios_cache_type "${CMAKE_BUILD_TYPE}")
+    if(NOT _ios_cache_type)
+      set(_ios_cache_type "Debug")
+    endif()
+    set(ASCIICHAT_DEPS_CACHE_DIR "${_ios_cache_root}/${_ios_cache_type}"
+        CACHE PATH "Compatibility deps cache dir for iOS" FORCE)
+  endif()
+
   if(IOS_ARCH STREQUAL "arm64")
     set(IOS_DEPS_CACHE_DIR "${ASCIICHAT_DEPS_CACHE_DIR}/ios"
         CACHE PATH "iOS deps cache" FORCE)

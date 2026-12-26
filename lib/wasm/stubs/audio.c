@@ -1,7 +1,12 @@
 /**
- * @file lib/wasm/stubs/audio.c
+ * @file
+ * @ingroup wasm_platform
  * @brief Audio stubs for WASM (audio not supported in browser environment)
- * @ingroup platform
+ */
+
+/**
+ * @weakgroup wasm_platform
+ * @{
  */
 
 #include <ascii-chat/asciichat_errno.h>
@@ -38,3 +43,5 @@ int audio_analysis_init(void) { return ASCIICHAT_OK; }
 asciichat_error_t audio_stop_duplex(audio_context_t *) { return ASCIICHAT_OK; }
 
 void audio_terminate_portaudio_final(void) {}
+
+/** @} */

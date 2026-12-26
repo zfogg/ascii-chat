@@ -12,6 +12,7 @@
 #include <ascii-chat/util/endian.h>
 #include <ascii-chat/util/time.h>
 #include <catch2/catch_test_macros.hpp>
+#include <exception>
 #include <string.h>
 
 typedef struct {
@@ -23,7 +24,7 @@ typedef struct {
 } fixture_t;
 
 static asciichat_error_t opened(network_connection_t *connection, void *arg) {
-  fixture_t *f = arg;
+  fixture_t *f = static_cast<fixture_t *>(arg);
   ASCIICHAT_WORKER_ASSERT(network_connection_transport(connection));
   network_connection_set_context(connection, f);
   atomic_fetch_add_int(&f->opened, 1);
@@ -36,7 +37,7 @@ static asciichat_error_t opened(network_connection_t *connection, void *arg) {
 static asciichat_error_t packet(network_connection_t *connection,
                                 packet_type_t type, const void *data,
                                 size_t length, void *arg) {
-  fixture_t *f = arg;
+  fixture_t *f = static_cast<fixture_t *>(arg);
   ASCIICHAT_WORKER_ASSERT((network_connection_context(connection)) == (f));
   ASCIICHAT_WORKER_ASSERT(type == PACKET_TYPE_PING &&
                           length == sizeof(uint64_t));
@@ -47,7 +48,7 @@ static asciichat_error_t packet(network_connection_t *connection,
                                    PACKET_TYPE_PONG, data, length, 0);
 }
 static asciichat_error_t closing(network_connection_t *connection, void *arg) {
-  fixture_t *f = arg;
+  fixture_t *f = static_cast<fixture_t *>(arg);
   ASCIICHAT_WORKER_ASSERT(network_connection_transport(connection));
   ASCIICHAT_WORKER_ASSERT((network_connection_context(connection)) == (f));
   atomic_fetch_add_int(&f->closing, 1);
@@ -56,14 +57,14 @@ static asciichat_error_t closing(network_connection_t *connection, void *arg) {
   return ASCIICHAT_OK;
 }
 static void closed(network_connection_t *connection, void *arg) {
-  fixture_t *f = arg;
+  fixture_t *f = static_cast<fixture_t *>(arg);
   ASCIICHAT_WORKER_ASSERT(!network_connection_transport(connection));
   ASCIICHAT_WORKER_ASSERT((network_connection_state(connection)) ==
                           (NETWORK_CLOSED));
   atomic_fetch_add_int(&f->closed, 1);
 }
 static void *run(void *arg) {
-  fixture_t *f = arg;
+  fixture_t *f = static_cast<fixture_t *>(arg);
   f->result = network_server_run(f->server);
   return NULL;
 }
@@ -113,7 +114,7 @@ static void wait_count(atomic_t *count, int expected) {
   REQUIRE((atomic_load_int(count)) == (expected));
 }
 static void stop_visit(network_connection_t *connection, void *arg) {
-  fixture_t *f = arg;
+  fixture_t *f = static_cast<fixture_t *>(arg);
   REQUIRE((network_connection_context(connection)) == (f));
   network_connection_request_stop(connection);
   // A registry visitor pins application state even while the close path runs.
@@ -129,19 +130,19 @@ typedef struct rtc_endpoint {
 static void rtc_description(webrtc_peer_connection_t *pc, const char *sdp,
                             const char *type, void *arg) {
   (void)pc;
-  rtc_endpoint_t *endpoint = arg;
+  rtc_endpoint_t *endpoint = static_cast<rtc_endpoint_t *>(arg);
   REQUIRE((webrtc_set_remote_description(endpoint->other->pc, sdp, type)) ==
           (ASCIICHAT_OK));
 }
 static void rtc_candidate(webrtc_peer_connection_t *pc, const char *candidate,
                           const char *mid, void *arg) {
   (void)pc;
-  rtc_endpoint_t *endpoint = arg;
+  rtc_endpoint_t *endpoint = static_cast<rtc_endpoint_t *>(arg);
   REQUIRE((webrtc_add_remote_candidate(endpoint->other->pc, candidate, mid)) ==
           (ASCIICHAT_OK));
 }
 static void rtc_opened(webrtc_data_channel_t *dc, void *arg) {
-  rtc_endpoint_t *endpoint = arg;
+  rtc_endpoint_t *endpoint = static_cast<rtc_endpoint_t *>(arg);
   endpoint->dc = dc;
   atomic_store_int(&endpoint->opened, 1);
 }
@@ -190,7 +191,7 @@ static void scenario(int backend, bool reject, bool stall, int corrupt,
       .max_connections = 4,
       .handshake_timeout_ms = 250,
       .partial_timeout_ms = 250,
-      .idle_timeout_ms = stall && rtc ? 250 : 0,
+      .idle_timeout_ms = stall && rtc ? 250u : 0u,
       .callbacks = {opened, packet, closing, closed},
       .user_data = &f};
   REQUIRE((network_server_create(&config, &f.server)) == (ASCIICHAT_OK));
@@ -236,7 +237,7 @@ static void scenario(int backend, bool reject, bool stall, int corrupt,
   REQUIRE((open_result == ASCIICHAT_OK ||
            (reject && open_result == ERROR_NETWORK_CONNECT)));
   if (backend >= 3)
-    REQUIRE(std::strcmp((network_connection_peer(client)), ("localhost")) == 0);
+    REQUIRE(strcmp((network_connection_peer(client)), ("localhost")) == 0);
   wait_count(&f.opened, 1);
   if (rtc && (reject || stall)) {
     acip_transport_t *transport = network_connection_transport(client);
@@ -253,7 +254,7 @@ static void scenario(int backend, bool reject, bool stall, int corrupt,
                                       sizeof(message), NULL)) ==
           (ASCIICHAT_OK));
     CHECK((code) == (ERROR_INTERNAL));
-    CHECK((strstr(message, "Injected partial startup failure")) == nullptr);
+    CHECK((strstr(message, "Injected partial startup failure")) == NULL);
     buffer_release(allocation);
   }
   uint64_t partial_started = time_get_ns();
@@ -354,7 +355,7 @@ typedef struct {
 } cancellation_t;
 
 static bool cancel_connect(void *data) {
-  cancellation_t *cancel = data;
+  cancellation_t *cancel = static_cast<cancellation_t *>(data);
   REQUIRE(cancel);
   return ++cancel->calls >= cancel->cancel_after;
 }
@@ -444,13 +445,13 @@ static void cancelled_upgrade(void) {
   socket_close(listener);
 }
 
-static void setup(void) {
+void network_connection_test_setup(void) {
   log_init(NULL, LOG_WARN, false, false);
   errno_suppress(true);
   REQUIRE((socket_init()) == (ASCIICHAT_OK));
 }
 
-static void teardown(void) {
+void network_connection_test_teardown(void) {
   buffer_stats_t stats;
   buffer_domain_stats(buffer_default_domain(), &stats);
   REQUIRE((stats.outstanding) == (0));
@@ -459,13 +460,9 @@ static void teardown(void) {
   socket_cleanup();
   log_destroy();
 }
-TEST_CASE("network_connections/establishment_controls",
-          "[network_connections] [contract]") {
-  establishment_controls();
-}
+void connection_test_establishment_controls(void) { establishment_controls(); }
 
-TEST_CASE("network_connections/tcp_packet_rejection_is_delivered_before_close",
-          "[network_connections] [contract]") {
+void connection_test_tcp_packet_rejection_is_delivered_before_close(void) {
   fixture_t f = {.packet_rejection = ERROR_SESSION_FULL};
   uint16_t port = unused_port();
   network_server_config_t config = {
@@ -503,9 +500,8 @@ TEST_CASE("network_connections/tcp_packet_rejection_is_delivered_before_close",
                                       sizeof(message), NULL)) ==
           (ASCIICHAT_OK));
     CHECK((code) == (ERROR_SESSION_FULL));
-    CHECK(std::strcmp((message),
-                      (asciichat_error_string(ERROR_SESSION_FULL))) == 0);
-    CHECK((strstr(message, "Private admission")) == nullptr);
+    CHECK(strcmp((message), (asciichat_error_string(ERROR_SESSION_FULL))) == 0);
+    CHECK((strstr(message, "Private admission")) == NULL);
   }
   buffer_release(allocation);
   wait_count(&f.closed, 1);
@@ -514,63 +510,46 @@ TEST_CASE("network_connections/tcp_packet_rejection_is_delivered_before_close",
   REQUIRE((thread_join(&thread, NULL)) == (ASCIICHAT_OK));
   REQUIRE((f.result) == (ASCIICHAT_OK));
   network_server_destroy(&f.server);
-  REQUIRE((f.server) == nullptr);
+  REQUIRE((f.server) == NULL);
 }
 
-TEST_CASE("network_connections/tcp_echo", "[network_connections] [contract]") {
-  scenario(0, false, false, 0, false);
-}
+void connection_test_tcp_echo(void) { scenario(0, false, false, 0, false); }
 
-TEST_CASE("network_connections/tcp_reject",
-          "[network_connections] [contract]") {
-  scenario(0, true, false, 0, false);
-}
+void connection_test_tcp_reject(void) { scenario(0, true, false, 0, false); }
 
-TEST_CASE("network_connections/tcp_stall", "[network_connections] [contract]") {
-  scenario(0, false, true, 0, false);
-}
+void connection_test_tcp_stall(void) { scenario(0, false, true, 0, false); }
 
-TEST_CASE("network_connections/tcp_failed_join",
-          "[network_connections] [contract]") {
+void connection_test_tcp_failed_join(void) {
   scenario(0, false, false, 1, false);
 }
 
-TEST_CASE("network_connections/tcp_partial_start",
-          "[network_connections] [contract]") {
+void connection_test_tcp_partial_start(void) {
   scenario(0, false, false, 2, false);
 }
 
-TEST_CASE("network_connections/tcp_close", "[network_connections] [contract]") {
-  scenario(0, false, false, 0, true);
-}
+void connection_test_tcp_close(void) { scenario(0, false, false, 0, true); }
 
-TEST_CASE("network_connections/websocket_echo",
-          "[network_connections] [contract]") {
+void connection_test_websocket_echo(void) {
   scenario(1, false, false, 0, false);
 }
 
-TEST_CASE("network_connections/websocket_reject",
-          "[network_connections] [contract]") {
+void connection_test_websocket_reject(void) {
   scenario(1, true, false, 0, false);
 }
 
-TEST_CASE("network_connections/websocket_stall",
-          "[network_connections] [contract]") {
+void connection_test_websocket_stall(void) {
   scenario(1, false, true, 0, false);
 }
 
-TEST_CASE("network_connections/websocket_failed_join",
-          "[network_connections] [contract]") {
+void connection_test_websocket_failed_join(void) {
   scenario(1, false, false, 1, false);
 }
 
-TEST_CASE("network_connections/websocket_partial_start",
-          "[network_connections] [contract]") {
+void connection_test_websocket_partial_start(void) {
   scenario(1, false, false, 2, false);
 }
 
-TEST_CASE("network_connections/websocket_close",
-          "[network_connections] [contract]") {
+void connection_test_websocket_close(void) {
   scenario(1, false, false, 0, true);
 }
 
@@ -586,14 +565,15 @@ typedef struct {
 } concurrent_close_worker_t;
 
 static void *held_websocket_service(void *arg) {
-  concurrent_close_t *fixture = arg;
+  concurrent_close_t *fixture = static_cast<concurrent_close_t *>(arg);
   while (!atomic_load_bool(&fixture->release))
     platform_sleep_ms(1);
   return NULL;
 }
 
 static void *close_websocket_concurrently(void *arg) {
-  concurrent_close_worker_t *worker = arg;
+  concurrent_close_worker_t *worker =
+      static_cast<concurrent_close_worker_t *>(arg);
   atomic_fetch_add_int(&worker->fixture->entered, 1);
   worker->fixture->results[worker->index] =
       acip_transport_close(worker->fixture->transport);
@@ -601,19 +581,19 @@ static void *close_websocket_concurrently(void *arg) {
   return NULL;
 }
 
-TEST_CASE("network_connections/websocket_concurrent_close",
-          "[network_connections] [contract]") {
+void connection_test_websocket_concurrent_close(void) {
   acip_websocket_runtime_t *runtime = NULL;
   REQUIRE((acip_websocket_runtime_create(&runtime)) == (ASCIICHAT_OK));
   acip_transport_t *transport = acip_websocket_client_transport_create(
       "concurrent_close", "ws://127.0.0.1:1", NULL);
-  REQUIRE((transport) != nullptr);
+  REQUIRE((transport) != NULL);
   REQUIRE((acip_transport_close(transport)) == (ASCIICHAT_OK));
 
   // Retire the original thread before replacing its handle. Close interrupts
   // it, but the transport owner retains responsibility for joining it.
   concurrent_close_t fixture = {.transport = transport};
-  websocket_transport_data_t *ws = transport->impl_data;
+  websocket_transport_data_t *ws =
+      static_cast<websocket_transport_data_t *>(transport->impl_data);
   REQUIRE((thread_join(&ws->service_thread, NULL)) == (ASCIICHAT_OK));
   ws->service_running = false;
   // Keep a replacement thread blocked: concurrent close calls must return
@@ -649,72 +629,216 @@ TEST_CASE("network_connections/websocket_concurrent_close",
   acip_websocket_runtime_destroy(&runtime);
 }
 
-TEST_CASE("network_connections/webrtc_echo",
-          "[network_connections] [contract]") {
+void connection_test_webrtc_echo(void) {
   REQUIRE((webrtc_init()) == (ASCIICHAT_OK));
   scenario(2, false, false, 0, false);
   webrtc_destroy();
 }
 
-TEST_CASE("network_connections/webrtc_reject",
-          "[network_connections] [contract]") {
+void connection_test_webrtc_reject(void) {
   REQUIRE((webrtc_init()) == (ASCIICHAT_OK));
   scenario(2, true, false, 0, false);
   webrtc_destroy();
 }
 
-TEST_CASE("network_connections/webrtc_idle_timeout_reports_error",
-          "[network_connections] [contract]") {
+void connection_test_webrtc_idle_timeout_reports_error(void) {
   REQUIRE((webrtc_init()) == (ASCIICHAT_OK));
   scenario(2, false, true, 0, false);
   webrtc_destroy();
 }
 
-TEST_CASE("network_connections/webrtc_failed_join",
-          "[network_connections] [contract]") {
+void connection_test_webrtc_failed_join(void) {
   REQUIRE((webrtc_init()) == (ASCIICHAT_OK));
   scenario(2, false, false, 1, false);
   webrtc_destroy();
 }
 
-TEST_CASE("network_connections/webrtc_partial_start",
-          "[network_connections] [contract]") {
+void connection_test_webrtc_partial_start(void) {
   REQUIRE((webrtc_init()) == (ASCIICHAT_OK));
   scenario(2, false, false, 2, false);
   webrtc_destroy();
 }
 
-TEST_CASE("network_connections/webrtc_close",
-          "[network_connections] [contract]") {
+void connection_test_webrtc_close(void) {
   REQUIRE((webrtc_init()) == (ASCIICHAT_OK));
   scenario(2, false, false, 0, true);
   webrtc_destroy();
 }
 
-TEST_CASE("network_connections/stalled_upgrade_deadline",
-          "[network_connections] [contract]") {
+void connection_test_stalled_upgrade_deadline(void) {
   stalled_upgrade_deadline();
 }
 
-TEST_CASE("network_connections/cancelled_upgrade",
-          "[network_connections] [contract]") {
-  cancelled_upgrade();
-}
+void connection_test_cancelled_upgrade(void) { cancelled_upgrade(); }
 
-TEST_CASE("network_connections/unicode_hostname_tcp_echo",
-          "[network_connections] [contract]") {
+void connection_test_unicode_hostname_tcp_echo(void) {
   scenario(4, false, false, 0, false);
 }
-TEST_CASE("network_connections/unicode_hostname_websocket_echo",
-          "[network_connections] [contract]") {
+void connection_test_unicode_hostname_websocket_echo(void) {
   scenario(3, false, false, 0, false);
 }
 
-TEST_CASE("network_connections/"
-          "explicit_zero_websocket_ports_are_rejected_before_connection",
-          "[network_connections] [contract]") {
+void connection_test_explicit_zero_websocket_ports_are_rejected_before_connection(
+    void) {
   REQUIRE((acip_websocket_client_transport_create(
-              "zero_port", "ws://localhost:0", NULL)) == nullptr);
+              "zero_port", "ws://localhost:0", NULL)) == NULL);
   REQUIRE((acip_websocket_client_transport_create(
-              "zero_port", "wss://localhost:0", NULL)) == nullptr);
+              "zero_port", "wss://localhost:0", NULL)) == NULL);
+}
+
+namespace {
+struct ContractFixture {
+  ContractFixture() { network_connection_test_setup(); }
+  ~ContractFixture() noexcept(false) {
+    if (std::uncaught_exceptions()) {
+      try {
+        network_connection_test_teardown();
+      } catch (...) {
+        // Catch2 has already recorded the cleanup assertion; preserve the
+        // original test failure while unwinding.
+      }
+    } else {
+      network_connection_test_teardown();
+    }
+  }
+};
+} // namespace
+
+TEST_CASE_METHOD(ContractFixture, "network_connections/establishment_controls",
+                 "[network_connections] [contract]") {
+  connection_test_establishment_controls();
+}
+
+TEST_CASE_METHOD(
+    ContractFixture,
+    "network_connections/tcp_packet_rejection_is_delivered_before_close",
+    "[network_connections] [contract]") {
+  connection_test_tcp_packet_rejection_is_delivered_before_close();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_connections/tcp_echo",
+                 "[network_connections] [contract]") {
+  connection_test_tcp_echo();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_connections/tcp_reject",
+                 "[network_connections] [contract]") {
+  connection_test_tcp_reject();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_connections/tcp_stall",
+                 "[network_connections] [contract]") {
+  connection_test_tcp_stall();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_connections/tcp_failed_join",
+                 "[network_connections] [contract]") {
+  connection_test_tcp_failed_join();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_connections/tcp_partial_start",
+                 "[network_connections] [contract]") {
+  connection_test_tcp_partial_start();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_connections/tcp_close",
+                 "[network_connections] [contract]") {
+  connection_test_tcp_close();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_connections/websocket_echo",
+                 "[network_connections] [contract]") {
+  connection_test_websocket_echo();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_connections/websocket_reject",
+                 "[network_connections] [contract]") {
+  connection_test_websocket_reject();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_connections/websocket_stall",
+                 "[network_connections] [contract]") {
+  connection_test_websocket_stall();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_connections/websocket_failed_join",
+                 "[network_connections] [contract]") {
+  connection_test_websocket_failed_join();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_connections/websocket_partial_start",
+                 "[network_connections] [contract]") {
+  connection_test_websocket_partial_start();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_connections/websocket_close",
+                 "[network_connections] [contract]") {
+  connection_test_websocket_close();
+}
+
+TEST_CASE_METHOD(ContractFixture,
+                 "network_connections/websocket_concurrent_close",
+                 "[network_connections] [contract]") {
+  connection_test_websocket_concurrent_close();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_connections/webrtc_echo",
+                 "[network_connections] [contract]") {
+  connection_test_webrtc_echo();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_connections/webrtc_reject",
+                 "[network_connections] [contract]") {
+  connection_test_webrtc_reject();
+}
+
+TEST_CASE_METHOD(ContractFixture,
+                 "network_connections/webrtc_idle_timeout_reports_error",
+                 "[network_connections] [contract]") {
+  connection_test_webrtc_idle_timeout_reports_error();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_connections/webrtc_failed_join",
+                 "[network_connections] [contract]") {
+  connection_test_webrtc_failed_join();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_connections/webrtc_partial_start",
+                 "[network_connections] [contract]") {
+  connection_test_webrtc_partial_start();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_connections/webrtc_close",
+                 "[network_connections] [contract]") {
+  connection_test_webrtc_close();
+}
+
+TEST_CASE_METHOD(ContractFixture,
+                 "network_connections/stalled_upgrade_deadline",
+                 "[network_connections] [contract]") {
+  connection_test_stalled_upgrade_deadline();
+}
+
+TEST_CASE_METHOD(ContractFixture, "network_connections/cancelled_upgrade",
+                 "[network_connections] [contract]") {
+  connection_test_cancelled_upgrade();
+}
+
+TEST_CASE_METHOD(ContractFixture,
+                 "network_connections/unicode_hostname_tcp_echo",
+                 "[network_connections] [contract]") {
+  connection_test_unicode_hostname_tcp_echo();
+}
+
+TEST_CASE_METHOD(ContractFixture,
+                 "network_connections/unicode_hostname_websocket_echo",
+                 "[network_connections] [contract]") {
+  connection_test_unicode_hostname_websocket_echo();
+}
+
+TEST_CASE_METHOD(ContractFixture,
+                 "network_connections/"
+                 "explicit_zero_websocket_ports_are_rejected_before_connection",
+                 "[network_connections] [contract]") {
+  connection_test_explicit_zero_websocket_ports_are_rejected_before_connection();
 }

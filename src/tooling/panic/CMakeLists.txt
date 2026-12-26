@@ -301,9 +301,7 @@ if(WIN32)
   else()
     message(FATAL_ERROR "Could not find zstd target")
   endif()
-  target_link_libraries(
-    ascii-instr-panic
-    PRIVATE asciichat-zlib ${_zstd_target})
+  target_link_libraries(ascii-instr-panic PRIVATE zlib ${_zstd_target})
 else()
   # Linux/macOS: Use shared Clang/LLVM libraries
   find_library(

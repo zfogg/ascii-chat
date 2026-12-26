@@ -1,7 +1,12 @@
 /**
- * @file lib/network/mdns/discovery.h
- * @brief Parallel mDNS and ACDS session discovery
+ * @weakgroup network_discovery
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup network_discovery
+ * @brief Parallel mDNS and ACDS session discovery
  *
  * Implements concurrent lookup on both mDNS (local LAN) and ACDS (internet
  * discovery) with "race to success" semantics - whichever discovery method
@@ -72,6 +77,7 @@
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define NETWORK_MDNS_DISCOVERY_ERROR_MESSAGE_BUFFER_SIZE 256
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/common/limits.h>
 #include <ascii-chat/crypto/sizes.h>
 
@@ -254,8 +260,8 @@ void discovery_mdns_destroy(ui_mdns_server_t *servers);
  * @param pubkey Binary public key (32 bytes)
  * @param hex_out Output hex string buffer (must be at least 65 bytes)
  */
-void pubkey_to_hex(const uint8_t pubkey[ED25519_PUBLIC_KEY_SIZE],
-                   char hex_out[HEX_STRING_SIZE_32]);
+ASCIICHAT_API void pubkey_to_hex(const uint8_t pubkey[ED25519_PUBLIC_KEY_SIZE],
+                                 char hex_out[HEX_STRING_SIZE_32]);
 
 /**
  * @brief Convert hex string to Ed25519 public key
@@ -272,3 +278,5 @@ asciichat_error_t hex_to_pubkey(const char *hex_str,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

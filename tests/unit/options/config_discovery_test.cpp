@@ -67,8 +67,8 @@ struct ConfigDirectories {
 #ifdef _WIN32
     // Windows searches Local AppData through the shell API, independently of
     // the process's APPDATA setting. Reserve a unique application name there.
-    std::unique_ptr<char, decltype(&std::free)> data(platform_get_data_dir(),
-                                                     std::free);
+    std::unique_ptr<char, decltype(&std::free)> data(
+        platform_get_data_dir("ascii-chat"), std::free);
     REQUIRE(data);
     std::filesystem::path local(data.get());
     if (!local.has_filename())
@@ -82,8 +82,9 @@ struct ConfigDirectories {
     REQUIRE(platform_set_application_config(&identity) == 0);
     user = root / "user" / application_directory;
 #else
-    user = root / "user" / "application";
-    system = root / "system" / "application";
+    const char *config_dir = platform_application_config()->config_directory;
+    user = root / "user" / config_dir;
+    system = root / "system" / config_dir;
     REQUIRE(std::filesystem::create_directories(system));
 #endif
     REQUIRE(std::filesystem::create_directories(user));

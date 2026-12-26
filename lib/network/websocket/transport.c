@@ -10,7 +10,8 @@
 #include <ascii-chat/util/url.h>
 #include <recast/defer.h>
 /**
- * @file network/websocket/transport.c
+ * @file
+ * @ingroup network
  * @brief WebSocket transport implementation for ACIP protocol
  *
  * Implements the acip_transport_t interface for WebSocket connections.
@@ -39,6 +40,11 @@
  * @date February 2026
  */
 
+/**
+ * @weakgroup network
+ * @{
+ */
+
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/crypto/crypto.h>
 #include <ascii-chat/debug/memory.h>
@@ -49,6 +55,7 @@
 #include <ascii-chat/network/acip/transport.h>
 #include <ascii-chat/network/crc32.h>
 #include <ascii-chat/network/packet/packet.h>
+#include <ascii-chat/options/service.h>
 #include <ascii-chat/ringbuffer.h>
 #include <ascii-chat/util/endian.h>
 #include <errno.h>
@@ -922,28 +929,25 @@ static asciichat_error_t websocket_append_fragment(websocket_recv_msg_t frag,
   uint8_t *assembled_buffer = *assembly_buffer;
   size_t assembled_size = *assembly_size;
   size_t assembled_capacity = *assembly_capacity;
+  const size_t MAX_REASSEMBLY_SIZE = MAX_PACKET_SIZE + sizeof(packet_header_t);
+  if (assembled_size > MAX_REASSEMBLY_SIZE ||
+      frag.len > MAX_REASSEMBLY_SIZE - assembled_size) {
+    buffer_release(frag.data);
+    return SET_ERRNO(ERROR_NETWORK_SIZE,
+                     "WebSocket frame exceeds maximum packet size");
+  }
   // Grow assembled buffer if needed
   size_t required_size = assembled_size + frag.len;
   if (required_size > assembled_capacity) {
-    // Start with 8KB, grow by 1.5x, but cap at 4MB to prevent unbounded
-    // allocation
-    const size_t MAX_REASSEMBLY_SIZE = (4 * 1024 * 1024); // 4MB limit
-
+    // Bound reassembly by one complete maximum ACIP wire packet.
     size_t new_capacity =
         (assembled_capacity == 0) ? 8192 : (assembled_capacity * 3 / 2);
     if (new_capacity < required_size) {
       new_capacity = required_size;
     }
 
-    // Enforce maximum reassembly buffer size
-    if (new_capacity > MAX_REASSEMBLY_SIZE) {
-      log_error(
-          "[WS_REASSEMBLE] Frame too large: need %zu bytes, max allowed is %zu",
-          new_capacity, MAX_REASSEMBLY_SIZE);
-      buffer_release(frag.data);
-      return SET_ERRNO(ERROR_NETWORK,
-                       "WebSocket frame exceeds maximum size (4MB)");
-    }
+    if (new_capacity > MAX_REASSEMBLY_SIZE)
+      new_capacity = MAX_REASSEMBLY_SIZE;
 
     uint8_t *new_buffer = buffer_alloc(NULL, new_capacity);
     if (!new_buffer) {
@@ -1086,12 +1090,8 @@ static asciichat_error_t websocket_recv(acip_transport_t *transport,
         mutex_unlock(&ws_data->recv_mutex);
         // Poll deadlines preserve partial packets and are handled by the
         // receive loop.
-        bool previous = errno_notifications_suppress(true);
-        asciichat_error_t deadline_result = SET_ERRNO(
-            assembled_size ? ERROR_NETWORK_INCOMPLETE : ERROR_NETWORK_TIMEOUT,
-            "WebSocket receive deadline expired");
-        errno_notifications_suppress(previous);
-        return deadline_result;
+        return assembled_size ? ERROR_NETWORK_INCOMPLETE
+                              : ERROR_NETWORK_TIMEOUT;
       }
       // Check connection state - but don't fail immediately if connection
       // closes while reassembling. Instead, return what we have so the handler
@@ -1191,7 +1191,7 @@ static asciichat_error_t websocket_recv(acip_transport_t *transport,
           (data[10] << 24) | (data[11] << 16) | (data[12] << 8) | data[13];
 
       // Sanity check: payload length should be reasonable (< 5MB)
-      if (msg_payload_len > 0 && msg_payload_len <= 5 * 1024 * 1024) {
+      if (msg_payload_len > 0 && msg_payload_len <= MAX_PACKET_SIZE) {
         // Total packet size = header(14 bytes up to and including length field)
         // + payload Actually full header is 22 bytes but we can work with just
         // the length field
@@ -1536,7 +1536,9 @@ websocket_parse_endpoint(const char *url, websocket_endpoint_t *endpoint) {
         "Invalid WebSocket endpoint or insufficient storage capacity");
   }
   endpoint->use_ssl = strlen(parts.scheme) == 3;
-  endpoint->port = parts.port ? parts.port : endpoint->use_ssl ? 443 : 27226;
+  const int default_port =
+      endpoint->use_ssl ? 443 : OPT_WEBSOCKET_PORT_SERVER_DEFAULT;
+  endpoint->port = parts.port ? parts.port : default_port;
   SAFE_STRNCPY(endpoint->host, host, sizeof(endpoint->host));
   SAFE_STRNCPY(endpoint->path, path, sizeof(endpoint->path));
   url_parts_destroy(&parts);
@@ -1547,7 +1549,7 @@ websocket_parse_endpoint(const char *url, websocket_endpoint_t *endpoint) {
  * @brief Create a client context with persistent protocols, buffering, and
  * keep-alive policy.
  */
-static struct lws_context *websocket_create_client_context(void) {
+static struct lws_context *websocket_create_client_context(bool lifetime_only) {
   // Create libwebsockets context
   // Protocol array must persist for lifetime of context - use static
   // Register "http" protocol for WebSocket connections - matches server-side
@@ -1588,6 +1590,10 @@ static struct lws_context *websocket_create_client_context(void) {
   // OpenSSL) The LWS_SERVER_OPTION_DO_SSL_GLOBAL_INIT flag works for both
   // servers and clients
   info.options = LWS_SERVER_OPTION_DO_SSL_GLOBAL_INIT;
+  // The lifetime-only context keeps global TLS initialized but never opens a
+  // connection. Avoid creating its unused default vhost (and SSL_CTX).
+  if (lifetime_only)
+    info.options |= LWS_SERVER_OPTION_EXPLICIT_VHOSTS;
   info.extensions = NULL; // Disable client compression due to
                           // lws_set_extension_option() assertion
 
@@ -1598,11 +1604,11 @@ static struct lws_context *websocket_create_client_context(void) {
   info.pt_serv_buf_size = 512 * 1024; // 512KB per-thread service buffer
 
   // Configure keep-alive to prevent idle disconnects during handshake
-  // PING every 30 seconds if idle, close after 35 seconds total with no
+  // PING every 30 seconds if idle, close after 60 seconds total with no
   // response
   static const lws_retry_bo_t client_keep_alive_policy = {
       .secs_since_valid_ping = 30,   // Send PING after 30s idle
-      .secs_since_valid_hangup = 35, // Hangup if still idle after 35s
+      .secs_since_valid_hangup = 60, // Allow 30s for the peer to respond
   };
   info.retry_and_idle_policy = &client_keep_alive_policy;
 
@@ -1630,7 +1636,7 @@ acip_websocket_runtime_create(acip_websocket_runtime_t **out) {
   // libwebsockets 4.5 calls OPENSSL_cleanup when its last TLS context goes
   // away. An application reference prevents connection teardown from ending TLS
   // lifetime.
-  runtime->context = websocket_create_client_context();
+  runtime->context = websocket_create_client_context(true);
   if (!runtime->context) {
     SAFE_FREE(runtime);
     return SET_ERRNO(ERROR_NETWORK, "Could not initialize WebSocket runtime");
@@ -1778,7 +1784,7 @@ acip_websocket_client_transport_create(const char *name, const char *url,
   websocket_transport_data_t *ws_data =
       (websocket_transport_data_t *)transport->impl_data;
 
-  ws_data->context = websocket_create_client_context();
+  ws_data->context = websocket_create_client_context(false);
 
   if (!ws_data->context) {
     cond_destroy(&ws_data->state_cond);
@@ -2067,3 +2073,5 @@ acip_websocket_server_transport_create(const char *name, struct lws *wsi,
   }
   return transport;
 }
+
+/** @} */

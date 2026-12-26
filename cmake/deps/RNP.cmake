@@ -63,11 +63,9 @@ function(asciichat_configure_rnp)
     include("${_rnp_repo}/cmake/utils/CachedChildLibrary.cmake")
     # The child must use the same target zlib as its parent, including for
     # cross builds where finding a host installation would be incorrect.
-    if(TARGET asciichat-zlib)
-      get_target_property(_rnp_zlib_library asciichat-zlib
-                          ASCIICHAT_PROVIDER_LIBRARY)
-      get_target_property(_rnp_zlib_include asciichat-zlib
-                          INTERFACE_INCLUDE_DIRECTORIES)
+    if(TARGET zlib)
+      get_target_property(_rnp_zlib_library zlib ASCIICHAT_PROVIDER_LIBRARY)
+      get_target_property(_rnp_zlib_include zlib INTERFACE_INCLUDE_DIRECTORIES)
       if(_rnp_zlib_library AND _rnp_zlib_include)
         set(ZLIB_LIBRARY "${_rnp_zlib_library}")
         set(ZLIB_INCLUDE_DIR "${_rnp_zlib_include}")
@@ -89,54 +87,49 @@ function(asciichat_configure_rnp)
       "${_rnp_repo}/cmake/deps/rnp"
       "${_rnp_repo}"
       ASCIICHAT_RNP_REPO_ROOT
-      rnp-cached-ready
-      asciichat-rnp-cached
+      rnp-ready
+      rnp
       rnp
       _rnp_child_binary
       json-c
       sexpp)
-    foreach(_dependency IN ITEMS asciichat-zlib-build asciichat-bzip2-build
-            asciichat-openssl-musl)
+    foreach(_dependency IN ITEMS zlib-build bzip2-build openssl-musl)
       if(TARGET ${_dependency})
-        add_dependencies(asciichat-rnp-build ${_dependency})
+        add_dependencies(rnp-build ${_dependency})
       endif()
     endforeach()
     foreach(_library IN ITEMS json-c sexpp)
       if(BUILD_SHARED_LIBS)
-        add_library(asciichat-rnp-${_library} SHARED IMPORTED GLOBAL)
+        add_library(rnp-${_library} SHARED IMPORTED GLOBAL)
         set(_rnp_dependency_path
             "${_rnp_child_binary}/lib/${CMAKE_SHARED_LIBRARY_PREFIX}${_library}${CMAKE_SHARED_LIBRARY_SUFFIX}"
         )
       else()
-        add_library(asciichat-rnp-${_library} STATIC IMPORTED GLOBAL)
+        add_library(rnp-${_library} STATIC IMPORTED GLOBAL)
         set(_rnp_dependency_path
             "${_rnp_child_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${_library}${CMAKE_STATIC_LIBRARY_SUFFIX}"
         )
       endif()
       set_target_properties(
-        asciichat-rnp-${_library}
+        rnp-${_library}
         PROPERTIES IMPORTED_LOCATION "${_rnp_dependency_path}")
-      add_dependencies(asciichat-rnp-${_library} asciichat-rnp-build)
+      add_dependencies(rnp-${_library} rnp-build)
     endforeach()
-    set_target_properties(
-      asciichat-rnp-cached
-      PROPERTIES IMPORTED_LINK_INTERFACE_LANGUAGES CXX)
+    set_target_properties(rnp PROPERTIES IMPORTED_LINK_INTERFACE_LANGUAGES CXX)
+    target_include_directories(rnp INTERFACE "${_rnp_child_binary}/interface")
     target_include_directories(
-      asciichat-rnp-cached
-      INTERFACE "${_rnp_child_binary}/interface")
+      rnp-sexpp
+      INTERFACE "${rnp_SOURCE_DIR}/src/libsexpp/include")
     if(NOT BUILD_SHARED_LIBS)
-      target_compile_definitions(asciichat-rnp-cached INTERFACE RNP_STATIC)
+      target_compile_definitions(rnp INTERFACE RNP_STATIC)
     endif()
     target_link_libraries(
-      asciichat-rnp-cached
-      INTERFACE
-        asciichat-rnp-json-c asciichat-rnp-sexpp OpenSSL::Crypto ZLIB::ZLIB
-        ${CMAKE_DL_LIBS})
+      rnp
+      INTERFACE rnp-json-c rnp-sexpp OpenSSL::Crypto ZLIB::ZLIB ${CMAKE_DL_LIBS}
+    )
     if(TARGET BZip2::BZip2)
-      target_link_libraries(asciichat-rnp-cached INTERFACE BZip2::BZip2)
+      target_link_libraries(rnp INTERFACE BZip2::BZip2)
     endif()
-    add_library(asciichat-rnp INTERFACE)
-    target_link_libraries(asciichat-rnp INTERFACE asciichat-rnp-cached)
     if(BUILD_SHARED_LIBS)
       install(
         DIRECTORY "${_rnp_child_binary}/lib/"
@@ -166,40 +159,40 @@ function(asciichat_configure_rnp)
       "${_rnp_repo}/cmake/deps/rnp"
       "${_rnp_repo}"
       ASCIICHAT_RNP_REPO_ROOT
-      rnp-cached-ready
-      asciichat-rnp-cached
+      rnp-ready
+      rnp
       rnp
       _rnp_child_binary
       json-c
       sexpp)
-    add_library(asciichat-rnp-json-c SHARED IMPORTED GLOBAL)
+    add_library(rnp-json-c SHARED IMPORTED GLOBAL)
     set_target_properties(
-      asciichat-rnp-json-c
+      rnp-json-c
       PROPERTIES
         IMPORTED_LOCATION
         "${_rnp_child_binary}/bin/json-c${CMAKE_SHARED_LIBRARY_SUFFIX}"
         IMPORTED_IMPLIB
         "${_rnp_child_binary}/lib/${CMAKE_IMPORT_LIBRARY_PREFIX}json-c${CMAKE_IMPORT_LIBRARY_SUFFIX}"
     )
-    add_dependencies(asciichat-rnp-json-c asciichat-rnp-build)
-    add_library(asciichat-rnp-sexpp SHARED IMPORTED GLOBAL)
+    add_dependencies(rnp-json-c rnp-build)
+    add_library(rnp-sexpp SHARED IMPORTED GLOBAL)
     set_target_properties(
-      asciichat-rnp-sexpp
+      rnp-sexpp
       PROPERTIES
         IMPORTED_LOCATION
         "${_rnp_child_binary}/bin/sexpp${CMAKE_SHARED_LIBRARY_SUFFIX}"
         IMPORTED_IMPLIB
         "${_rnp_child_binary}/lib/${CMAKE_IMPORT_LIBRARY_PREFIX}sexpp${CMAKE_IMPORT_LIBRARY_SUFFIX}"
     )
-    add_dependencies(asciichat-rnp-sexpp asciichat-rnp-build)
+    add_dependencies(rnp-sexpp rnp-build)
+    target_include_directories(rnp INTERFACE "${_rnp_child_binary}/interface")
     target_include_directories(
-      asciichat-rnp-cached
-      INTERFACE "${_rnp_child_binary}/interface")
-    add_library(asciichat-rnp INTERFACE)
-    target_link_libraries(asciichat-rnp INTERFACE asciichat-rnp-cached)
+      rnp-sexpp
+      INTERFACE "${rnp_SOURCE_DIR}/src/libsexpp/include")
+    target_link_libraries(rnp INTERFACE rnp-sexpp)
     install(
-      FILES "$<TARGET_FILE:asciichat-rnp-cached>"
-      "$<TARGET_FILE:asciichat-rnp-json-c>" "$<TARGET_FILE:asciichat-rnp-sexpp>"
+      FILES "$<TARGET_FILE:rnp>" "$<TARGET_FILE:rnp-json-c>"
+      "$<TARGET_FILE:rnp-sexpp>"
       DESTINATION bin
       COMPONENT Runtime)
     return()
@@ -246,7 +239,7 @@ function(asciichat_configure_rnp)
   endif()
 
   if(NOT TARGET ZLIB::ZLIB)
-    add_library(ZLIB::ZLIB ALIAS asciichat-zlib)
+    add_library(ZLIB::ZLIB ALIAS zlib)
   endif()
 
   # RNP also derives HAVE_ZLIB_H/HAVE_BZLIB_H from these variables. The
@@ -287,12 +280,15 @@ function(asciichat_configure_rnp)
         PRIVATE "${dirent_SOURCE_DIR}/include")
     endforeach()
   endif()
-  add_library(asciichat-rnp INTERFACE)
-  target_link_libraries(asciichat-rnp INTERFACE librnp)
+  add_library(rnp INTERFACE)
+  target_link_libraries(rnp INTERFACE librnp sexpp)
+  target_include_directories(
+    rnp
+    INTERFACE "${rnp_SOURCE_DIR}/src/libsexpp/include")
   if(NOT BUILD_SHARED_LIBS)
-    target_compile_definitions(asciichat-rnp INTERFACE RNP_STATIC)
+    target_compile_definitions(rnp INTERFACE RNP_STATIC)
   elseif(BUILD_STATIC_LIBS)
-    add_dependencies(asciichat-rnp librnp-static)
+    add_dependencies(rnp librnp-static)
   endif()
   if(BUILD_SHARED_LIBS)
     install(

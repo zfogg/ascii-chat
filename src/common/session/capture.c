@@ -10,20 +10,26 @@
 /* Existing buffer budgets in bytes, including NUL for text storage. */
 #define CAPTURE_TRACKER_NAME_BUFFER_SIZE 32
 
+#include <ascii-chat/app_callbacks.h>
 #include <ascii-chat/debug/named.h>
 #include <ascii-chat/otel.h>
 #include <ascii-chat/stats/runtime.h>
 #include <libplatform/atomic.h>
 /**
- * @file session/capture.c
- * @brief 📹 Unified media capture implementation
+ * @file
  * @ingroup session
+ * @brief 📹 Unified media capture implementation
  *
  * Implements the session capture abstraction layer for unified media source
  * handling across client, mirror, and discovery modes.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup session
+ * @{
  */
 
 #include "session/capture.h"
@@ -933,6 +939,8 @@ static void capture_commit_media(session_capture_ctx_t *ctx) {
   atomic_fetch_add_u64(&ctx->source_epoch, 1);
   atomic_store_bool(&ctx->awaiting_presentation, !ctx->loader_created);
   mutex_unlock(&ctx->load_mutex);
+  if (GET_OPTION(detected_mode) == MODE_MIRROR)
+    APP_CALLBACK_VOID(captions_reset);
   ascii_otel_ui_usage("media_input_prompt", "load_succeeded", 0);
   ASCII_OTEL_ATTR_STRING("media.transition.outcome", "committed");
   log_info("Opened media: %s", path);
@@ -1057,6 +1065,16 @@ static image_t *capture_read_frame(session_capture_ctx_t *ctx) {
                              ? media_source_read_video(ctx->webcam_source)
                              : ctx->empty_frame)
                       : media_source_read_video(ctx->source);
+  }
+  if (GET_OPTION(detected_mode) == MODE_MIRROR) {
+    const app_callbacks_t *callbacks = app_callbacks_get();
+    if (callbacks && callbacks->captions_media_text) {
+      char subtitle[512];
+      const bool selected =
+          is_file && !alternate &&
+          media_source_video_subtitle(ctx->source, subtitle, sizeof(subtitle));
+      callbacks->captions_media_text(selected ? subtitle : NULL);
+    }
   }
   if (frame && is_file && !alternate) {
     double now = (double)time_get_ns() / 1e9;
@@ -1233,6 +1251,9 @@ void session_capture_sleep_for_fps(session_capture_ctx_t *ctx) {
     return;
   }
 
+  if (!ctx->target_fps) {
+    return;
+  }
   uint64_t frame_interval_ns = NS_PER_SEC_INT / ctx->target_fps;
   if (frame_interval_ns == 0) {
     return;
@@ -1422,3 +1443,5 @@ void session_capture_complete_open(session_capture_ctx_t *ctx, uint64_t epoch) {
     ui_controller_remove(UI_SCREEN_RENDER_PROGRESS);
   mutex_unlock(&ctx->load_mutex);
 }
+
+/** @} */

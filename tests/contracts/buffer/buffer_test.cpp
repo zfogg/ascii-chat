@@ -10,6 +10,7 @@
 #include <ascii-chat/video/rgba/image.h>
 #include <ascii-chat/video/rgba/video_frame.h>
 #include <catch2/catch_test_macros.hpp>
+#include <exception>
 #include <libplatform/atomic.h>
 #include <libplatform/compiler.h>
 #include <libplatform/system.h>
@@ -85,7 +86,8 @@ static void workspace_contracts(void) {
   REQUIRE((workspace.data) == (original));
   REQUIRE((buffer_workspace_reserve(&workspace, domain, 500)) ==
           (ASCIICHAT_OK));
-  REQUIRE((strcmp(workspace.data, "retained")) == (0));
+  REQUIRE((strcmp(static_cast<const char *>(workspace.data), "retained")) ==
+          (0));
   original = workspace.data;
   REQUIRE((buffer_workspace_reserve(&workspace, domain, 8192)) !=
           (ASCIICHAT_OK));
@@ -150,7 +152,8 @@ static void queue_contracts(void) {
           (ASCIICHAT_OK));
   buffer_release(data);
   packet = packet_queue_dequeue(queue);
-  REQUIRE((packet && strcmp(packet->data, "abc") == 0));
+  REQUIRE(
+      (packet && strcmp(static_cast<const char *>(packet->data), "abc") == 0));
   packet_queue_free_packet(packet);
   REQUIRE((packet_queue_push_copy(queue, PACKET_TYPE_PING, NULL, 0, 0)) ==
           (ASCIICHAT_OK));
@@ -166,10 +169,11 @@ typedef struct {
 } stress_t;
 
 static void *allocate_worker(void *arg) {
-  stress_t *stress = arg;
+  stress_t *stress = static_cast<stress_t *>(arg);
   for (unsigned i = 0; i < 5000; i++) {
     size_t size = 64u << (i % 8);
-    unsigned char *data = buffer_alloc(stress->domain, size);
+    unsigned char *data =
+        static_cast<unsigned char *>(buffer_alloc(stress->domain, size));
     ASCIICHAT_WORKER_ASSERT(data);
     memset(data, (int)(i & 255), size);
     const void *shared = buffer_share(data);
@@ -183,7 +187,7 @@ static void *allocate_worker(void *arg) {
 }
 
 static void *trim_worker(void *arg) {
-  stress_t *stress = arg;
+  stress_t *stress = static_cast<stress_t *>(arg);
   while (atomic_load_u64(&stress->running))
     buffer_domain_trim(stress->domain);
   return NULL;
@@ -224,7 +228,7 @@ typedef struct {
 } producer_t;
 
 static void *queue_producer(void *arg) {
-  producer_t *producer = arg;
+  producer_t *producer = static_cast<producer_t *>(arg);
   for (unsigned i = producer->start; i < producer->start + 1000; i++) {
     void *data = buffer_alloc(NULL, 2 * sizeof(unsigned));
     ASCIICHAT_WORKER_ASSERT(data);
@@ -244,7 +248,7 @@ static void *queue_producer(void *arg) {
 }
 
 static void *queue_consumer(void *arg) {
-  queue_stress_t *stress = arg;
+  queue_stress_t *stress = static_cast<queue_stress_t *>(arg);
   for (;;) {
     queued_packet_t *packet = packet_queue_try_dequeue(stress->queue);
     if (!packet) {
@@ -254,7 +258,7 @@ static void *queue_consumer(void *arg) {
       platform_sleep_ns(100000);
       continue;
     }
-    const unsigned *data = packet->data;
+    const unsigned *data = static_cast<const unsigned *>(packet->data);
     ASCIICHAT_WORKER_ASSERT(packet->data_len == 2 * sizeof(unsigned) &&
                             data[0] < 2000 && data[1] == ~data[0]);
     ASCIICHAT_WORKER_ASSERT((atomic_fetch_add_u64(&stress->seen[data[0]], 1)) ==
@@ -267,8 +271,8 @@ static void *queue_consumer(void *arg) {
 
 static void concurrent_queue_contracts(void) {
   queue_stress_t *stress = SAFE_CALLOC(1, sizeof(*stress), queue_stress_t *);
-  stress->queue = packet_queue_create_config(
-      &(packet_queue_config_t){32, 512, PACKET_QUEUE_REJECT});
+  packet_queue_config_t config = {32, 512, PACKET_QUEUE_REJECT};
+  stress->queue = packet_queue_create_config(&config);
   REQUIRE(stress->queue);
   atomic_store_u64(&stress->producers, 2);
   producer_t producers[2] = {{stress, 0}, {stress, 1000}};
@@ -380,7 +384,7 @@ static void client_admission_respects_process_budget(void) {
   // releasable.
   void *control =
       buffer_alloc(buffer_control_domain(), BUFFER_CONTROL_RESERVE / 2);
-  REQUIRE((control) != nullptr);
+  REQUIRE((control) != NULL);
   buffer_release(control);
   for (size_t i = 0; i < MAX_CLIENTS; ++i) {
     if (incoming[i])
@@ -397,7 +401,7 @@ static void client_admission_respects_process_budget(void) {
   buffer_domain_trim(buffer_default_domain());
   video_frame_buffer_t *recovered =
       video_frame_buffer_create("after-budget-release");
-  REQUIRE((recovered) != nullptr);
+  REQUIRE((recovered) != NULL);
   video_frame_buffer_destroy(recovered);
 }
 
@@ -497,7 +501,7 @@ typedef struct {
 } cold_start_worker_t;
 
 static void *allocate_on_cold_start(void *arg) {
-  cold_start_worker_t *worker = arg;
+  cold_start_worker_t *worker = static_cast<cold_start_worker_t *>(arg);
   atomic_fetch_add(worker->ready, 1);
   while (!atomic_load(worker->start))
     platform_sleep_us(100);
@@ -553,13 +557,13 @@ static void concurrent_cold_start(void) {
   }
 }
 
-static void setup(void) {
+void buffer_buffer_test_setup(void) {
   log_init(NULL, LOG_WARN, false, false);
   errno_suppress(true);
   buffer_system_init();
 }
 
-static void teardown(void) {
+void buffer_buffer_test_teardown(void) {
   buffer_stats_t stats;
   buffer_domain_stats(buffer_default_domain(), &stats);
   REQUIRE((stats.outstanding) == (0));
@@ -567,55 +571,105 @@ static void teardown(void) {
   REQUIRE((buffer_process_reserved()) == (0));
   log_destroy();
 }
-TEST_CASE("buffer_ownership/allocation_contracts",
-          "[buffer_ownership] [contract]") {
-  allocation_contracts();
-}
+void buffer_test_allocation_contracts(void) { allocation_contracts(); }
 
-TEST_CASE("buffer_ownership/workspace_contracts",
-          "[buffer_ownership] [contract]") {
-  workspace_contracts();
-}
+void buffer_test_workspace_contracts(void) { workspace_contracts(); }
 
-TEST_CASE("buffer_ownership/queue_contracts", "[buffer_ownership] [contract]") {
-  queue_contracts();
-}
+void buffer_test_queue_contracts(void) { queue_contracts(); }
 
-TEST_CASE("buffer_ownership/concurrent_contracts",
-          "[buffer_ownership] [contract]") {
-  concurrent_contracts();
-}
+void buffer_test_concurrent_contracts(void) { concurrent_contracts(); }
 
-TEST_CASE("buffer_ownership/concurrent_queue_contracts",
-          "[buffer_ownership] [contract]") {
+void buffer_test_concurrent_queue_contracts(void) {
   concurrent_queue_contracts();
 }
 
-TEST_CASE("buffer_ownership/concurrent_references",
-          "[buffer_ownership] [contract]") {
-  concurrent_references();
-}
+void buffer_test_concurrent_references(void) { concurrent_references(); }
 
-TEST_CASE("buffer_ownership/process_budget_contracts",
-          "[buffer_ownership] [contract]") {
-  process_budget_contracts();
-}
+void buffer_test_process_budget_contracts(void) { process_budget_contracts(); }
 
-TEST_CASE("buffer_ownership/media_contracts", "[buffer_ownership] [contract]") {
-  media_contracts();
-}
+void buffer_test_media_contracts(void) { media_contracts(); }
 
-TEST_CASE("buffer_ownership/client_admission_respects_process_budget",
-          "[buffer_ownership] [contract]") {
+void buffer_test_client_admission_respects_process_budget(void) {
   client_admission_respects_process_budget();
 }
 
-TEST_CASE("buffer_ownership/websocket_control_reserve_contract",
-          "[buffer_ownership] [contract]") {
+void buffer_test_websocket_control_reserve_contract(void) {
   websocket_control_reserve_contract();
 }
 
-TEST_CASE("buffer_ownership/concurrent_cold_start",
-          "[buffer_ownership] [contract]") {
-  concurrent_cold_start();
+void buffer_test_concurrent_cold_start(void) { concurrent_cold_start(); }
+
+namespace {
+struct BufferFixture {
+  BufferFixture() { buffer_buffer_test_setup(); }
+  ~BufferFixture() noexcept(false) {
+    if (std::uncaught_exceptions()) {
+      try {
+        buffer_buffer_test_teardown();
+      } catch (...) {
+        // Catch2 has already recorded the cleanup assertion; preserve the
+        // original test failure while unwinding.
+      }
+    } else {
+      buffer_buffer_test_teardown();
+    }
+  }
+};
+} // namespace
+
+TEST_CASE_METHOD(BufferFixture, "buffer_ownership/allocation_contracts",
+                 "[buffer_ownership] [contract]") {
+  buffer_test_allocation_contracts();
+}
+
+TEST_CASE_METHOD(BufferFixture, "buffer_ownership/workspace_contracts",
+                 "[buffer_ownership] [contract]") {
+  buffer_test_workspace_contracts();
+}
+
+TEST_CASE_METHOD(BufferFixture, "buffer_ownership/queue_contracts",
+                 "[buffer_ownership] [contract]") {
+  buffer_test_queue_contracts();
+}
+
+TEST_CASE_METHOD(BufferFixture, "buffer_ownership/concurrent_contracts",
+                 "[buffer_ownership] [contract]") {
+  buffer_test_concurrent_contracts();
+}
+
+TEST_CASE_METHOD(BufferFixture, "buffer_ownership/concurrent_queue_contracts",
+                 "[buffer_ownership] [contract]") {
+  buffer_test_concurrent_queue_contracts();
+}
+
+TEST_CASE_METHOD(BufferFixture, "buffer_ownership/concurrent_references",
+                 "[buffer_ownership] [contract]") {
+  buffer_test_concurrent_references();
+}
+
+TEST_CASE_METHOD(BufferFixture, "buffer_ownership/process_budget_contracts",
+                 "[buffer_ownership] [contract]") {
+  buffer_test_process_budget_contracts();
+}
+
+TEST_CASE_METHOD(BufferFixture, "buffer_ownership/media_contracts",
+                 "[buffer_ownership] [contract]") {
+  buffer_test_media_contracts();
+}
+
+TEST_CASE_METHOD(BufferFixture,
+                 "buffer_ownership/client_admission_respects_process_budget",
+                 "[buffer_ownership] [contract]") {
+  buffer_test_client_admission_respects_process_budget();
+}
+
+TEST_CASE_METHOD(BufferFixture,
+                 "buffer_ownership/websocket_control_reserve_contract",
+                 "[buffer_ownership] [contract]") {
+  buffer_test_websocket_control_reserve_contract();
+}
+
+TEST_CASE_METHOD(BufferFixture, "buffer_ownership/concurrent_cold_start",
+                 "[buffer_ownership] [contract]") {
+  buffer_test_concurrent_cold_start();
 }

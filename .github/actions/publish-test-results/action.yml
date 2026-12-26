@@ -197,7 +197,8 @@ runs:
       shell: bash
       run: |
         python3 -m pip install --disable-pip-version-check codecov-cli==11.3.1
-        echo "binary=$(command -v codecovcli)" >> "$GITHUB_OUTPUT"
+        binary=$(python3 -c "import shutil, sys; path = shutil.which('codecovcli'); sys.exit(1) if not path else print(path)")
+        echo "binary=$binary" >> "$GITHUB_OUTPUT"
 
     # Upload test results to Codecov
     - name: Upload Test Results to Codecov

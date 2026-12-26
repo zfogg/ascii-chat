@@ -95,7 +95,8 @@ int platform_access(const char *pathname, int mode) {
   return -1; // Not accessible in WASM
 }
 
-char *platform_get_data_dir(void) {
+char *platform_get_data_dir(const char *app_name) {
+  (void)app_name;
   return NULL; // No data directory in WASM
 }
 

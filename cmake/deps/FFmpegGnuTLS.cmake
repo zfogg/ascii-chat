@@ -30,14 +30,44 @@ foreach(
   endif()
 endforeach()
 if(_ffmpeg_gnutls_cached)
-  add_custom_target(asciichat-ffmpeg-gnutls-ready)
+  add_custom_target(ffmpeg-gnutls-ready)
   return()
 endif()
 
-# Let Clang supply compiler-rt itself so Libtool only archives object files.
-set(_ffmpeg_gnutls_ldflags
-    "-fuse-ld=lld -static-pie -nostartfiles -rtlib=compiler-rt -unwindlib=none -L${MUSL_LIBDIR} ${MUSL_LIBDIR}/rcrt1.o ${MUSL_LIBDIR}/crti.o ${MUSL_LIBDIR}/crtn.o -L${_ffmpeg_gnutls_prefix}/lib"
-)
+if(ASCIICHAT_LLD_EXECUTABLE)
+  set(_ffmpeg_gnutls_lld_flag "-fuse-ld=${ASCIICHAT_LLD_EXECUTABLE}")
+else()
+  set(_ffmpeg_gnutls_lld_flag "-fuse-ld=lld")
+endif()
+set(_ffmpeg_gnutls_ldflags "-L${_ffmpeg_gnutls_prefix}/lib")
+# GMP's GMP_PROG_CC_WORKS probe compiles and links conftest.c using $CC $CFLAGS
+# $CPPFLAGS without $LDFLAGS. Provide a thin wrapper so link-mode invocations
+# still receive the musl CRT/stdlib flags on both amd64 and arm64.
+set(_ffmpeg_gnutls_cc_wrapper "${_ffmpeg_gnutls_prefix}/bin/musl-cc.sh")
+file(MAKE_DIRECTORY "${_ffmpeg_gnutls_prefix}/bin")
+file(
+  WRITE "${_ffmpeg_gnutls_cc_wrapper}"
+  "#!/bin/sh
+case \" \$* \" in
+  *\" -c \"*|*\" -E \"*|*\" -S \"*|*\" -M \"*|*\" -MM \"*|*\" --version \"*|*\" -v \"*)
+    exec \"${ASCIICHAT_CLANG_EXECUTABLE}\" \"\$@\"
+    ;;
+  *)
+    exec \"${ASCIICHAT_CLANG_EXECUTABLE}\" \"\$@\" ${_ffmpeg_gnutls_lld_flag} ${MUSL_DEP_LDFLAGS} -lc -lm
+    ;;
+esac
+")
+file(
+  CHMOD
+  "${_ffmpeg_gnutls_cc_wrapper}"
+  PERMISSIONS
+  OWNER_READ
+  OWNER_WRITE
+  OWNER_EXECUTE
+  GROUP_READ
+  GROUP_EXECUTE
+  WORLD_READ
+  WORLD_EXECUTE)
 
 function(_asciichat_ffmpeg_tls_project name url sha256)
   cmake_parse_arguments(
@@ -48,7 +78,7 @@ function(_asciichat_ffmpeg_tls_project name url sha256)
   endif()
   list(TRANSFORM _tls_ARCHIVES PREPEND "${_ffmpeg_gnutls_prefix}/lib/")
   externalproject_add(
-    asciichat-ffmpeg-${name}
+    ffmpeg-${name}
     PREFIX
       "${DEPENDENCY_CACHE_BUILD_DIR}/${name}/${_ffmpeg_gnutls_identity}/build"
     SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/${name}"
@@ -59,7 +89,7 @@ function(_asciichat_ffmpeg_tls_project name url sha256)
       "${CMAKE_COMMAND}"
       -E
       env
-      "CC=${ASCIICHAT_CLANG_EXECUTABLE}"
+      "CC=${_ffmpeg_gnutls_cc_wrapper}"
       "CFLAGS=${MUSL_KERNEL_CFLAGS} -O2 -std=gnu17"
       "CPPFLAGS=-I${_ffmpeg_gnutls_prefix}/include"
       "LDFLAGS=${_ffmpeg_gnutls_ldflags}"
@@ -98,7 +128,7 @@ _asciichat_ffmpeg_tls_project(
   libnettle.a
   libhogweed.a
   DEPENDS
-  asciichat-ffmpeg-gmp
+  ffmpeg-gmp
   OPTIONS
   --disable-documentation
   BUILD_TARGETS
@@ -121,8 +151,8 @@ _asciichat_ffmpeg_tls_project(
   ARCHIVES
   libgnutls.a
   DEPENDS
-  asciichat-ffmpeg-nettle
-  asciichat-ffmpeg-libtasn1
+  ffmpeg-nettle
+  ffmpeg-libtasn1
   OPTIONS
   --disable-doc
   --disable-tools
@@ -139,7 +169,7 @@ _asciichat_ffmpeg_tls_project(
   --with-included-unistring
   --with-default-trust-store-file=/etc/ssl/certs/ca-certificates.crt)
 add_custom_target(
-  asciichat-ffmpeg-gnutls-ready
+  ffmpeg-gnutls-ready
   COMMAND "${CMAKE_COMMAND}" -E touch "${_ffmpeg_gnutls_ready}"
-  DEPENDS asciichat-ffmpeg-gnutls
+  DEPENDS ffmpeg-gnutls
   VERBATIM)

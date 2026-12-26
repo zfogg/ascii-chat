@@ -3,7 +3,12 @@
 # choose dependencies through their CMake targets.
 function(_asciichat_mark_sdk_archives directory)
   get_property(_targets DIRECTORY "${directory}" PROPERTY BUILDSYSTEM_TARGETS)
-  foreach(_target IN LISTS _targets)
+  get_property(_imported DIRECTORY "${directory}" PROPERTY IMPORTED_TARGETS)
+  foreach(_target IN LISTS _targets _imported)
+    if(_target STREQUAL "ascii-chat-static-lib"
+       OR _target STREQUAL "ascii-chat-macos-sdk" OR NOT TARGET "${_target}")
+      continue()
+    endif()
     get_target_property(_type "${_target}" TYPE)
     if(_type STREQUAL "STATIC_LIBRARY")
       set_property(
@@ -18,15 +23,7 @@ function(_asciichat_mark_sdk_archives directory)
 endfunction()
 
 _asciichat_mark_sdk_archives("${CMAKE_SOURCE_DIR}")
-foreach(
-  _target
-  IN
-  ITEMS
-  asciichat-bearssl-archive
-  asciichat-rnnoise
-  asciichat-ngtcp2
-  asciichat-ngtcp2-crypto
-  asciichat-nghttp3)
+foreach(_target IN ITEMS bearssl-archive rnnoise ngtcp2 ngtcp2-crypto nghttp3)
   if(TARGET "${_target}")
     get_target_property(_type "${_target}" TYPE)
     if(_type STREQUAL "STATIC_LIBRARY")
@@ -53,6 +50,29 @@ set(_sdk_archives
 list(APPEND _sdk_archives "$<TARGET_FILE:ICU::uc>" "$<TARGET_FILE:ICU::data>")
 if(NATPMP_LIBRARY)
   list(APPEND _sdk_archives "${NATPMP_LIBRARY}")
+endif()
+foreach(_dep_target IN ITEMS libassuan libgpg-error libgpg_error)
+  if(TARGET "${_dep_target}")
+    get_target_property(_dep_libs "${_dep_target}" INTERFACE_LINK_LIBRARIES)
+    if(_dep_libs)
+      foreach(_dep_lib IN LISTS _dep_libs)
+        if(_dep_lib MATCHES "\\.a$" AND EXISTS "${_dep_lib}")
+          list(APPEND _sdk_archives "${_dep_lib}")
+        endif()
+      endforeach()
+    endif()
+  endif()
+endforeach()
+# Homebrew's libgpg-error.a is built with NLS and depends on gettext's
+# libintl.a.
+find_library(
+  _sdk_intl_archive
+  NAMES libintl.a
+  HINTS /opt/homebrew/opt/gettext/lib /usr/local/opt/gettext/lib NO_DEFAULT_PATH
+)
+if(_sdk_intl_archive
+   AND _sdk_intl_archive MATCHES "\\.a$" AND EXISTS "${_sdk_intl_archive}")
+  list(APPEND _sdk_archives "${_sdk_intl_archive}")
 endif()
 set(_sdk_archives "$<REMOVE_DUPLICATES:${_sdk_archives}>")
 

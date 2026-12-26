@@ -1,7 +1,12 @@
 /**
- * @file lib/wasm/stubs/video.c
+ * @file
+ * @ingroup wasm_platform
  * @brief Video utility stubs for WASM
- * @ingroup platform
+ */
+
+/**
+ * @weakgroup wasm_platform
+ * @{
  */
 
 #include <ascii-chat/asciichat_errno.h>
@@ -15,3 +20,5 @@ asciichat_error_t image_validate_dimensions(size_t width, size_t height) {
   }
   return ERROR_INVALID_PARAM;
 }
+
+/** @} */

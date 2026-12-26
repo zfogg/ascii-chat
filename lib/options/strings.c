@@ -1,7 +1,7 @@
 /**
- * @file strings.c
- * @brief Centralized enum and mode string conversion - single source of truth
+ * @file
  * @ingroup options
+ * @brief Centralized enum and mode string conversion - single source of truth
  *
  * This module provides bidirectional conversion between enums and strings:
  * - Mode enum ↔ mode string ("server", "client", "mirror", etc.)
@@ -9,6 +9,11 @@
  * - Fuzzy matching suggestions via levenshtein distance
  *
  * All mode and enum string conversions should use this module.
+ */
+
+/**
+ * @weakgroup options
+ * @{
  */
 
 /* Existing buffer budgets in bytes, including NUL for text storage. */
@@ -35,7 +40,6 @@
 typedef struct {
   asciichat_mode_t mode;
   const char *name;
-  const char *description;
 } mode_string_mapping_t;
 
 /**
@@ -46,14 +50,8 @@ typedef struct {
  * explicitly invoke it with "ascii-chat default" or "ascii-chat discovery".
  */
 static const mode_string_mapping_t mode_registry[] = {
-    {MODE_SERVER, "server", "Multi-client video chat server"},
-    {MODE_CLIENT, "client", "Connect to ascii-chat server"},
-    {MODE_MIRROR, "mirror", "Local webcam preview (no networking)"},
-    {MODE_DISCOVERY_SERVICE, "discovery-service",
-     "Session discovery server (ACDS)"},
-    {MODE_MCP_SERVER, "mcp-server", "MCP rendering server"},
-    {MODE_API_SERVER, "api-server", "HTTP image-to-ASCII API"},
-    {MODE_INVALID, NULL, NULL} // Terminator
+#include <ascii-chat/options/mode-names.inc>
+    {MODE_INVALID, NULL} // Terminator
 };
 
 const char *asciichat_mode_to_string(asciichat_mode_t mode) {
@@ -75,6 +73,9 @@ asciichat_mode_t asciichat_string_to_mode(const char *str) {
   if (!str) {
     return MODE_INVALID;
   }
+
+  if (strcmp(str, "acds") == 0)
+    return MODE_DISCOVERY_SERVICE;
 
   for (size_t i = 0; mode_registry[i].name != NULL; i++) {
     if (strcmp(mode_registry[i].name, str) == 0) {
@@ -215,3 +216,5 @@ const char *asciichat_suggest_enum_value(const char *option_name,
       options_registry_get_enum_values(option_name, NULL, &value_count);
   return values ? levenshtein_find_similar(input, values) : NULL;
 }
+
+/** @} */

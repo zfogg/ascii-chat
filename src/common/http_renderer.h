@@ -1,10 +1,22 @@
+/**
+ * @weakgroup http_api
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup http_api
+ */
+
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/common.h>
 #include <libplatform/atomic.h>
 #include <libplatform/filesystem.h>
 #include <libplatform/mutex.h>
 #include <libplatform/thread.h>
+#include <ascii-chat/options/default.h>
 #include <options/options.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -13,8 +25,6 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-#define HTTP_RENDERER_MAX_OUTPUT (8u * 1024u * 1024u)
 
 typedef enum {
   HTTP_RENDER_SOURCE_UPLOAD,
@@ -31,12 +41,10 @@ typedef enum {
   HTTP_RENDER_OUTPUT_FILES
 } http_render_output_type_t;
 
-#define HTTP_RENDERER_MAX_FRAMES 120
-
 typedef struct {
   char *text;
   size_t text_length;
-  char path[PLATFORM_MAX_PATH_LENGTH];
+  char *path;
   uint64_t timestamp_ms;
 } http_render_frame_t;
 
@@ -62,6 +70,7 @@ typedef struct {
   http_render_output_type_t output_type;
   uint32_t timeout_ms;
   size_t max_output_bytes;
+  size_t max_frames;
   bool restricted;
   void *user_data;
 } http_render_request_t;
@@ -72,6 +81,7 @@ typedef struct {
   http_render_frame_t *frames;
   size_t frame_count;
   size_t frame_capacity;
+  size_t max_frames;
   char output_path[PLATFORM_MAX_PATH_LENGTH];
   char mime_type[128];
   uint64_t elapsed_ms;
@@ -107,6 +117,10 @@ typedef struct {
   char stage_file[PLATFORM_MAX_PATH_LENGTH];
   char output_path[PLATFORM_MAX_PATH_LENGTH];
   unsigned timeout_ms;
+  size_t max_frames;
+  size_t max_output_bytes;
+  bool inline_base64;
+  char mime_type[128];
   bool capture_webcam;
   http_render_output_type_t output_type;
   http_render_options_t options;
@@ -121,6 +135,8 @@ typedef struct {
   uint64_t elapsed_ms;
   bool timed_out;
   char output_path[PLATFORM_MAX_PATH_LENGTH];
+  char *base64;
+  char mime_type[128];
 } http_renderer_process_result_t;
 
 typedef void (*http_renderer_job_fn)(void *context, atomic_t *cancelled);
@@ -139,12 +155,11 @@ struct http_renderer_job {
   struct http_renderer_job *next;
 };
 
-void http_render_request_init(http_render_request_t *request);
-void http_render_result_destroy(http_render_result_t *result);
-asciichat_error_t
-http_render_result_add_text_frame(http_render_result_t *result,
-                                  const char *text, size_t length,
-                                  uint64_t timestamp_ms);
+ASCIICHAT_API void http_render_request_init(http_render_request_t *request);
+ASCIICHAT_API void http_render_result_destroy(http_render_result_t *result);
+ASCIICHAT_API asciichat_error_t http_render_result_add_text_frame(
+    http_render_result_t *result, const char *text, size_t length,
+    uint64_t timestamp_ms);
 asciichat_error_t
 http_render_result_add_file_frame(http_render_result_t *result,
                                   const char *path, uint64_t timestamp_ms);
@@ -154,32 +169,31 @@ void http_renderer_process(http_renderer_process_request_t *request,
 void http_renderer_process_result_destroy(
     http_renderer_process_result_t *result);
 
-asciichat_error_t
-http_renderer_render_file(const char *path,
-                          const http_render_request_t *request,
-                          http_render_result_t *result, atomic_t *cancelled);
+ASCIICHAT_API asciichat_error_t http_renderer_render_file(
+    const char *path, const http_render_request_t *request,
+    http_render_result_t *result, atomic_t *cancelled);
 
-asciichat_error_t http_renderer_job_start(http_renderer_job_t *job,
-                                          const char *name,
-                                          http_renderer_job_fn execute,
-                                          void *context);
-void http_renderer_job_cancel(http_renderer_job_t *job);
-bool http_renderer_job_is_done(const http_renderer_job_t *job);
-void http_renderer_job_join(http_renderer_job_t *job);
+ASCIICHAT_API asciichat_error_t
+http_renderer_job_start(http_renderer_job_t *job, const char *name,
+                        http_renderer_job_fn execute, void *context);
+ASCIICHAT_API void http_renderer_job_cancel(http_renderer_job_t *job);
+ASCIICHAT_API bool http_renderer_job_is_done(const http_renderer_job_t *job);
+ASCIICHAT_API void http_renderer_job_join(http_renderer_job_t *job);
 void http_renderer_job_reset(http_renderer_job_t *job);
 
-asciichat_error_t http_renderer_init(http_renderer_t **out,
-                                     const http_renderer_config_t *config);
-asciichat_error_t http_renderer_submit(http_renderer_t *renderer,
-                                       const http_render_request_t *request,
-                                       void *user_data,
-                                       http_renderer_job_t **out_job);
-asciichat_error_t http_renderer_cancel(http_renderer_job_t *job);
-void http_renderer_reap(http_renderer_t *renderer, bool all);
+ASCIICHAT_API asciichat_error_t
+http_renderer_init(http_renderer_t **out, const http_renderer_config_t *config);
+ASCIICHAT_API asciichat_error_t http_renderer_submit(
+    http_renderer_t *renderer, const http_render_request_t *request,
+    void *user_data, http_renderer_job_t **out_job);
+ASCIICHAT_API asciichat_error_t http_renderer_cancel(http_renderer_job_t *job);
+ASCIICHAT_API void http_renderer_reap(http_renderer_t *renderer, bool all);
 void http_renderer_stop(http_renderer_t *renderer);
-void http_renderer_destroy(http_renderer_t **renderer);
+ASCIICHAT_API void http_renderer_destroy(http_renderer_t **renderer);
 void http_renderer_job_wait(http_renderer_job_t *job);
 
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

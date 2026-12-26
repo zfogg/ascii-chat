@@ -11,6 +11,9 @@
 #include <libplatform/terminal.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <time.h>
 
 void platform_backtrace_print(int skip_frames,
@@ -115,9 +118,17 @@ void platform_normalize_path_separators(char *path) {
 }
 
 // Config directory stub
-char *platform_get_config_dir(void) {
-  static char config_dir[] = "/config";
-  return config_dir; // WASM virtual filesystem config directory
+char *platform_get_config_dir(const char *app_name) {
+  const char *dir_name = (app_name && app_name[0] != '\0')
+                             ? app_name
+                             : platform_application_config()->config_directory;
+  size_t len = strlen("/config/") + strlen(dir_name) + 2;
+  char *dir = malloc(len);
+  if (!dir) {
+    return NULL;
+  }
+  snprintf(dir, len, "/config/%s/", dir_name);
+  return dir;
 }
 
 // Current working directory stub

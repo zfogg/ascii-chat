@@ -4,15 +4,20 @@
 #include <ascii-chat/util/password.h>
 #include <sodium.h>
 /**
- * @file session/participant.c
- * @brief 👤 Client-side session participation implementation
+ * @file
  * @ingroup session
+ * @brief 👤 Client-side session participation implementation
  *
  * Implements the session participant abstraction for client-side connection
  * management and media streaming.
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup session
+ * @{
  */
 
 #include "session/audio.h"
@@ -75,7 +80,7 @@ typedef struct session_participant {
   /** @brief Server key for verification (if any) */
   char server_key[BUFFER_SIZE_MEDIUM];
 
-  char tls_ca_file[OPTIONS_BUFF_SIZE];
+  char tls_ca_file[OPTIONS_KEY_INPUT_BUFFER_SIZE];
   bool quic_audio_datagrams, quic_visual_datagrams;
 
   /** @brief Audio enabled */
@@ -486,8 +491,9 @@ static void *participant_video_capture_thread(void *arg) {
         session_capture_process_for_transmission(p->video_capture, raw_frame);
     if (processed) {
       // Send to host via IMAGE_FRAME packet
-      asciichat_error_t err = acip_send_image_frame(
-          p->transport, processed->pixels, processed->w, processed->h, 0);
+      asciichat_error_t err =
+          acip_send_image_frame(p->transport, processed->pixels, processed->w,
+                                processed->h, PIXEL_FORMAT_RGB);
       if (err != ASCIICHAT_OK) {
         log_warn_every(5 * US_PER_SEC_INT, "Failed to send video frame: %d",
                        err);
@@ -933,3 +939,5 @@ asciichat_error_t session_participant_receive_settings(session_participant_t *p,
     p->callbacks.on_settings_changed(p, &effective, p->user_data);
   return ASCIICHAT_OK;
 }
+
+/** @} */

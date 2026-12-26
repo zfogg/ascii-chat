@@ -3,10 +3,15 @@
 
 #include <ascii-chat/video/ascii/render/render.h>
 /**
- * @file video/ascii.c
+ * @file
  * @ingroup video
  * @brief 🖼️ Image-to-ASCII conversion with SIMD acceleration, color matching,
  * and terminal optimization
+ */
+
+/**
+ * @weakgroup video
+ * @{
  */
 
 #include <ascii-chat/tui/controller.h>
@@ -15,6 +20,7 @@
 #include <ascii-chat/ui/frame_buffer.h>
 #include <ascii-chat/util/utf8.h>
 #include <math.h>
+#include <stdckdint.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -27,6 +33,7 @@
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
 
+#include "resize.h"
 #include <ascii-chat/common.h>
 #include <ascii-chat/util/aspect_ratio.h>
 #include <ascii-chat/util/overflow.h>
@@ -64,12 +71,6 @@ static _Thread_local unsigned g_resize_workspace_depth;
 static void image_resize_cover(const image_t *source, image_t *dest,
                                ssize_t viewport_width,
                                ssize_t viewport_height) {
-  if (!source || !dest || source->w <= 0 || source->h <= 0 || dest->w <= 0 ||
-      dest->h <= 0 || viewport_width <= 0 || viewport_height <= 0) {
-    SET_ERRNO(ERROR_INVALID_PARAM, "invalid image or viewport dimensions");
-    return;
-  }
-
   const double source_aspect = (double)source->w / (double)source->h;
   const double viewport_aspect =
       (double)viewport_width / ((double)viewport_height * 2.0);
@@ -94,22 +95,29 @@ static void image_resize_cover(const image_t *source, image_t *dest,
   unsigned workspace_index =
       g_resize_workspace_depth++ % ASCII_RESIZE_WORKSPACE_POOL_SIZE;
   int *source_columns = g_resize_columns_workspace[workspace_index];
-  for (int x = 0; x < dest->w; ++x)
-    source_columns[x] = crop_x + (int)(((int64_t)x * crop_width) / dest->w);
-  int previous_source_y = -1;
-  for (int y = 0; y < dest->h; y++) {
-    int source_y = crop_y + (int)(((int64_t)y * crop_height) / dest->h);
-    rgb_pixel_t *dest_row = dest->pixels + ((size_t)y * (size_t)dest->w);
-    if (source_y == previous_source_y) {
-      memcpy(dest_row, dest_row - dest->w, (size_t)dest->w * sizeof(*dest_row));
-      continue;
+  for (int left = 0; left < dest->w;) {
+    int columns = dest->w - left;
+    if (columns > IMAGE_MAX_WIDTH)
+      columns = IMAGE_MAX_WIDTH;
+    for (int x = 0; x < columns; ++x)
+      source_columns[x] =
+          crop_x + (int)(((int64_t)(left + x) * crop_width) / dest->w);
+    int previous_source_y = -1;
+    for (int y = 0; y < dest->h; y++) {
+      int source_y = crop_y + (int)(((int64_t)y * crop_height) / dest->h);
+      rgb_pixel_t *dest_row = dest->pixels + (size_t)y * dest->w + left;
+      if (source_y == previous_source_y) {
+        memcpy(dest_row, dest_row - dest->w,
+               (size_t)columns * sizeof(*dest_row));
+        continue;
+      }
+      previous_source_y = source_y;
+      const rgb_pixel_t *source_row =
+          source->pixels + (size_t)source_y * source->w;
+      for (int x = 0; x < columns; x++)
+        dest_row[x] = source_row[source_columns[x]];
     }
-    previous_source_y = source_y;
-    const rgb_pixel_t *source_row =
-        source->pixels + ((size_t)source_y * (size_t)source->w);
-    for (int x = 0; x < dest->w; x++) {
-      dest_row[x] = source_row[source_columns[x]];
-    }
+    left += columns;
   }
   --g_resize_workspace_depth;
 }
@@ -121,18 +129,35 @@ static void image_resize_contain(const image_t *source, image_t *dest,
   ssize_t fitted_columns, fitted_rows;
   aspect_ratio(source->w, source->h, columns, rows, false, &fitted_columns,
                &fitted_rows);
-  int width = (int)(fitted_columns * dest->w / columns);
-  int height = (int)(fitted_rows * dest->h / rows);
+  int width = (int)((int64_t)fitted_columns * dest->w / columns);
+  int height = (int)((int64_t)fitted_rows * dest->h / rows);
   int left = (dest->w - width) / 2;
   int top = (dest->h - height) / 2;
   for (int y = 0; y < height; ++y) {
     int source_y = (int)((int64_t)y * source->h / height);
+    const rgb_pixel_t *source_row =
+        source->pixels + (size_t)source_y * (size_t)source->w;
+    rgb_pixel_t *dest_row =
+        dest->pixels + (size_t)(y + top) * (size_t)dest->w + left;
     for (int x = 0; x < width; ++x) {
       int source_x = (int)((int64_t)x * source->w / width);
-      dest->pixels[(y + top) * dest->w + x + left] =
-          source->pixels[source_y * source->w + source_x];
+      dest_row[x] = source_row[source_x];
     }
   }
+}
+
+void ascii_resize_viewport(const image_t *source, image_t *dest, ssize_t cols,
+                           ssize_t rows, bool contain) {
+  if (!source || !source->pixels || !dest || !dest->pixels || source->w <= 0 ||
+      source->h <= 0 || dest->w <= 0 || dest->h <= 0 || cols <= 0 ||
+      rows <= 0 || cols > INT_MAX || rows > INT_MAX) {
+    SET_ERRNO(ERROR_INVALID_PARAM, "invalid image or viewport dimensions");
+    return;
+  }
+  if (contain)
+    image_resize_contain(source, dest, cols, rows);
+  else
+    image_resize_cover(source, dest, cols, rows);
 }
 
 asciichat_error_t ascii_write_init(int fd, bool reset_terminal) {
@@ -378,8 +403,10 @@ char *ascii_convert_with_buffers_stabilized(
 
   // Half-block mode doubles height for 2x vertical resolution (AFTER aspect
   // ratio)
-  if (caps->render_mode == RENDER_MODE_HALF_BLOCK) {
-    resized_height = resized_height * 2;
+  if (caps->render_mode == RENDER_MODE_HALF_BLOCK &&
+      ckd_mul(&resized_height, resized_height, 2)) {
+    SET_ERRNO(ERROR_INVALID_PARAM, "Half-block viewport height overflows");
+    return NULL;
   }
 
   // Fitting is performed inside the pixel viewport, so ANSI padding is not
@@ -428,10 +455,7 @@ char *ascii_convert_with_buffers_stabilized(
   if (use_aspect_ratio && !stretch) {
     // Fit using terminal cells; half-block pixel height is only the sampling
     // resolution.
-    if (contain)
-      image_resize_contain(original, resized, width, height);
-    else
-      image_resize_cover(original, resized, width, height);
+    ascii_resize_viewport(original, resized, width, height, contain);
   } else {
     image_resize(original, resized);
   }
@@ -520,13 +544,13 @@ char *ascii_convert_with_buffers_stabilized(
     for (size_t i = 0; i < sizeof(values) / sizeof(values[0]); ++i) {
       configuration ^= values[i];
       // FNV multiplication intentionally wraps modulo 2^64.
-      configuration *= 1099511628211ULL;
+      (void)ckd_mul(&configuration, configuration, UINT64_C(1099511628211));
     }
     if (palette_chars) {
       for (const unsigned char *p = (const unsigned char *)palette_chars; *p;
            ++p) {
         configuration ^= *p;
-        configuration *= 1099511628211ULL;
+        (void)ckd_mul(&configuration, configuration, UINT64_C(1099511628211));
       }
     }
     size_t history_height =
@@ -714,11 +738,16 @@ char *ascii_pad_frame_width(const char *frame, size_t pad_left) {
 
   // Total length of the source plus padding.
   const size_t frame_len = strlen(frame);
-  const size_t left_padding_len = line_count * pad_left;
-  const size_t total_len = frame_len + left_padding_len;
+  size_t padding_len, buffer_size;
+  if (ckd_mul(&padding_len, line_count, pad_left) ||
+      ckd_add(&buffer_size, frame_len, padding_len) ||
+      ckd_add(&buffer_size, buffer_size, 1)) {
+    SET_ERRNO(ERROR_INVALID_PARAM, "Padded frame width exceeds buffer limits");
+    return NULL;
+  }
 
   char *buffer;
-  buffer = SAFE_MALLOC(total_len + 1, char *);
+  buffer = SAFE_MALLOC(buffer_size, char *);
 
   // Build the padded frame.
   bool at_line_start = true;
@@ -728,8 +757,7 @@ char *ascii_pad_frame_width(const char *frame, size_t pad_left) {
   while (*src) {
     if (at_line_start) {
       // Insert the requested amount of spaces in front of every visual row.
-      size_t remaining =
-          (size_t)((ptrdiff_t)(buffer + total_len + 1) - (ptrdiff_t)position);
+      size_t remaining = buffer_size - (size_t)(position - buffer);
       SAFE_MEMSET(position, remaining, ' ', (size_t)pad_left);
       position += pad_left;
       at_line_start = false;
@@ -762,12 +790,14 @@ asciichat_error_t ascii_grid_layout(int source_count, int width, int height,
   int best_cols = 1;
   int best_rows = source_count;
 
-  // Try all possible grid configurations
-  for (int test_cols = 1; test_cols <= source_count; test_cols++) {
-    int test_rows = (int)ceil((double)source_count / test_cols);
+  // A cell needs at least ten columns even before separators.
+  for (int test_cols = 1; test_cols <= source_count && test_cols <= width / 10;
+       test_cols++) {
+    int remainder = source_count % test_cols;
+    int test_rows = source_count / test_cols + (remainder != 0);
 
-    // Skip configurations with too many empty cells
-    int empty_cells = (test_cols * test_rows) - source_count;
+    // Skip configurations with too many empty cells.
+    int empty_cells = remainder ? test_cols - remainder : 0;
     if (empty_cells > source_count / 2)
       continue; // Don't waste more than 50% space
 
@@ -791,7 +821,8 @@ asciichat_error_t ascii_grid_layout(int source_count, int width, int height,
       aspect_score = 0;
 
     // Bonus for better space utilization
-    float utilization = (float)source_count / (float)(test_cols * test_rows);
+    float utilization =
+        (float)source_count / (float)((int64_t)test_cols * test_rows);
 
     // For 2 clients specifically, heavily weight the aspect score
     // This makes 2 clients naturally go horizontal on wide terminals and
@@ -855,9 +886,14 @@ char *ascii_create_grid(ascii_frame_source_t *sources, int source_count,
   if (source_count > 1 && (cell_width < 10 || cell_height < 3)) {
     // Too small for grid layout, just use first source
     char *result;
-    result = SAFE_MALLOC(sources[0].frame_size + 1, char *);
+    size_t buffer_size;
+    if (ckd_add(&buffer_size, sources[0].frame_size, 1)) {
+      SET_ERRNO(ERROR_INVALID_PARAM, "Grid source exceeds buffer limits");
+      return NULL;
+    }
+    result = SAFE_MALLOC(buffer_size, char *);
     if (sources[0].frame_data && sources[0].frame_size > 0) {
-      SAFE_MEMCPY(result, sources[0].frame_size + 1, sources[0].frame_data,
+      SAFE_MEMCPY(result, buffer_size, sources[0].frame_data,
                   sources[0].frame_size);
       result[sources[0].frame_size] = '\0';
       *out_size = sources[0].frame_size;
@@ -887,20 +923,21 @@ char *ascii_create_grid(ascii_frame_source_t *sources, int source_count,
   if (source_count == 1 && sources[0].frame_data) {
     int lines = 0;
     size_t length = strnlen(sources[0].frame_data, sources[0].frame_size);
-    for (size_t i = 0; i < length; ++i)
+    for (size_t i = 0; i < length && lines < height; ++i)
       if (sources[0].frame_data[i] == '\n')
         ++lines;
-    if (length && sources[0].frame_data[length - 1] != '\n')
+    if (lines < height && length && sources[0].frame_data[length - 1] != '\n')
       ++lines;
     vertical_padding = lines < height ? (height - lines) / 2 : 0;
   }
 
+  const unsigned row_stride = (unsigned)cell_height + 1;
   for (int row = 0; row < height; ++row) {
-    int grid_row = row / (cell_height + 1);
-    int cell_row = row % (cell_height + 1);
+    int grid_row = (int)((unsigned)row / row_stride);
+    int cell_row = (int)((unsigned)row % row_stride);
     int columns = 0;
     for (int col = 0; col < grid_cols; ++col) {
-      int src = grid_row * grid_cols + col;
+      int64_t src = (int64_t)grid_row * grid_cols + col;
       bool separator = cell_row == cell_height && grid_row < grid_rows - 1;
       int visible = 0;
       if (!separator && src < source_count && sources[src].frame_data &&
@@ -986,11 +1023,15 @@ char *ascii_pad_frame_height(const char *frame, size_t pad_top) {
   // Calculate buffer size needed
   // Each padding row needs: 1 newline character per padding row
   size_t frame_len = strlen(frame);
-  size_t top_padding_len = pad_top; // 1 newline per padding row
-  size_t total_len = top_padding_len + frame_len;
+  size_t buffer_size;
+  if (ckd_add(&buffer_size, frame_len, pad_top) ||
+      ckd_add(&buffer_size, buffer_size, 1)) {
+    SET_ERRNO(ERROR_INVALID_PARAM, "Padded frame height exceeds buffer limits");
+    return NULL;
+  }
 
   char *buffer;
-  buffer = SAFE_MALLOC(total_len + 1, char *);
+  buffer = SAFE_MALLOC(buffer_size, char *);
 
   char *position = buffer;
 
@@ -1075,3 +1116,5 @@ char *image_print_with_capabilities(const image_t *image,
     return image_print(image, palette);
   }
 }
+
+/** @} */

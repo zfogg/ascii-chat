@@ -137,8 +137,8 @@ void client_crypto_test_discovery_identity_is_verified_and_bound_to_the_expected
   REQUIRE((startup_connects) == (1));
   REQUIRE((startup_lookups) == (1));
   REQUIRE((startup_disconnects) == (1));
-  REQUIRE(strcmp((startup_observed.server_address), ("127.0.0.2")) == 0);
-  REQUIRE((startup_observed.server_port) == (27002));
+  REQUIRE(strcmp((startup_observed.server_address), ("127.0.0.2:27002")) == 0);
+  REQUIRE((startup_observed.server_port) == (ACIP_DISCOVERY_DEFAULT_PORT));
   REQUIRE((startup_observed.timeout_ms) == (5000));
   REQUIRE((connection.crypto_ctx) ==
           (network_connection_handshake(startup_owner)));

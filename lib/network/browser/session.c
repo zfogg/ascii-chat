@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup wasm_bindings
+ */
+
+/**
+ * @weakgroup wasm_bindings
+ * @{
+ */
+
 #include <ascii-chat/crypto/policy.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/network/acip/prepare.h>
@@ -6,7 +16,6 @@
 #include <ascii-chat/network/browser/session.h>
 #include <ascii-chat/network/browser/transport.h>
 #include <ascii-chat/util/endian.h>
-#include <emscripten.h>
 #include <string.h>
 
 struct browser_session {
@@ -127,6 +136,10 @@ bool browser_session_ready(browser_session_t *peer) {
   return peer && peer->security.ready;
 }
 
+browser_transport_t *browser_session_transport(browser_session_t *peer) {
+  return peer ? peer->browser : NULL;
+}
+
 size_t browser_session_queued_bytes(const browser_session_t *peer) {
   return peer ? browser_transport_queued_bytes(peer->browser) : 0;
 }
@@ -193,12 +206,12 @@ asciichat_error_t browser_session_receive(browser_session_t *peer,
     caps.supported_auth_algorithms =
         HOST_TO_NET_U16(AUTH_ALGO_ED25519 | AUTH_ALGO_NONE);
     caps.supported_cipher_algorithms =
-        HOST_TO_NET_U16(CIPHER_ALGO_XSALSA20_POLY1305 | CIPHER_ALGO_NONE);
+        HOST_TO_NET_U16(CIPHER_ALGO_XCHACHA20_POLY1305 | CIPHER_ALGO_NONE);
     caps.preferred_kex = KEX_ALGO_X25519;
     caps.preferred_auth = ACIP_CRYPTO_HAS_AUTH(peer->security.mode)
                               ? AUTH_ALGO_ED25519
                               : AUTH_ALGO_NONE;
-    caps.preferred_cipher = CIPHER_ALGO_XSALSA20_POLY1305;
+    caps.preferred_cipher = CIPHER_ALGO_XCHACHA20_POLY1305;
     caps.requires_verification = peer->security.handshake.verify_server_key;
     result = packet_send_via_transport(browser_transport_base(peer->browser),
                                        PACKET_TYPE_CRYPTO_CAPABILITIES, &caps,
@@ -226,9 +239,10 @@ asciichat_error_t browser_session_receive(browser_session_t *peer,
   bool consumed = false;
   uint64_t sequence;
   asciichat_error_t result = acip_security_open(
-      &peer->security.handshake.crypto_ctx, CRYPTO_RECORD_ANY_CHANNEL,
-      ACIP_DELIVERY_RELIABLE, data, length, (uint8_t **)&peer->received,
-      &peer->received_length, &sequence, &consumed);
+      &peer->security.handshake.crypto_ctx,
+      (acip_traffic_class_t)CRYPTO_RECORD_ANY_CHANNEL, ACIP_DELIVERY_RELIABLE,
+      data, length, (uint8_t **)&peer->received, &peer->received_length,
+      &sequence, &consumed);
   if (consumed) {
     buffer_release(peer->received);
     peer->received = NULL;
@@ -288,3 +302,5 @@ asciichat_error_t browser_session_security_output(browser_session_t *peer,
 double browser_session_security_epoch(browser_session_t *peer) {
   return peer ? browser_transport_security_epoch(peer->browser) : -1;
 }
+
+/** @} */

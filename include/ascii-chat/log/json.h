@@ -1,11 +1,17 @@
 /**
- * @file json.h
+ * @weakgroup logging
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup logging
  * @brief 📝 JSON structured logging output
  */
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/log/log.h>
 #include <stdint.h>
 
@@ -52,6 +58,12 @@ void log_json_write(int fd, log_level_t level, uint64_t time_nanoseconds,
                     const char *file, int line, const char *func,
                     const char *message);
 
+/** @internal Write a JSON record and report whether the full line reached fd.
+ */
+bool log_json_write_record(int fd, log_level_t level, uint64_t time_nanoseconds,
+                           const char *file, int line, const char *func,
+                           const char *message);
+
 /**
  * @brief Set the JSON output file descriptor.
  *
@@ -63,7 +75,14 @@ void log_json_write(int fd, log_level_t level, uint64_t time_nanoseconds,
  *
  * @note This function is thread-safe (uses atomic operations)
  */
-void log_set_json_output(int fd);
+ASCIICHAT_API void log_set_json_output(int fd);
+
+/**
+ * @brief Open an owned JSON log file and recover it if its path disappears.
+ * @param path Path to the log file
+ * @return ASCIICHAT_OK on success, or an error if the file could not be opened
+ */
+ASCIICHAT_API asciichat_error_t log_set_json_file(const char *path);
 
 /**
  * @brief Async-safe JSON logging for signal handlers
@@ -89,3 +108,5 @@ void log_json_async_safe(int fd, log_level_t level, const char *file, int line,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -21,6 +21,16 @@ function(
       endif()
     endforeach()
   endif()
+  set(_asciichat_first_party_deps
+      libflags gotel sequel libplatform libplatform-musl ascii-chat)
+  if(WIN32 AND NOT MINGW AND NOT name IN_LIST _asciichat_first_party_deps)
+    foreach(_language C CXX)
+      if(NOT "${CMAKE_${_language}_FLAGS}" MATCHES
+         "(^|[ \t])[-/]D_CRT_SECURE_NO_WARNINGS([= \t]|$)")
+        string(APPEND CMAKE_${_language}_FLAGS " -D_CRT_SECURE_NO_WARNINGS")
+      endif()
+    endforeach()
+  endif()
   # Windows Clang sanitizer builds use the release DLL CRT in ascii-chat.
   # Child projects must make the same choice when the parent did not set an
   # explicit CMake runtime policy value.
@@ -238,6 +248,8 @@ function(
       FONTCACHE_LDFLAGS
       FONTCACHE_GPERF
       FONTCACHE_HOST
+      FONTCACHE_BUILD
+      FONTCACHE_CC_FOR_BUILD
       FONTCACHE_MUSL
       FONTCACHE_INTEGRATION_ID)
   endif()
@@ -431,6 +443,18 @@ function(
         CMAKE_INSTALL_RPATH)
     endif()
   endif()
+  if(name STREQUAL "libssh")
+    list(
+      APPEND
+      _variables
+      OPENSSL_ROOT_DIR
+      OPENSSL_INCLUDE_DIR
+      OPENSSL_SSL_LIBRARY
+      OPENSSL_CRYPTO_LIBRARY
+      OPENSSL_USE_STATIC_LIBS
+      PLATFORM_IOS
+      USE_MUSL)
+  endif()
   if(name STREQUAL "libflags")
     list(
       APPEND
@@ -450,6 +474,9 @@ function(
   endif()
   if(name STREQUAL "tomlc17")
     list(APPEND _variables TOMLC17_SANITIZER_COMPILE_FLAGS)
+  endif()
+  if(name STREQUAL "libassuan")
+    list(APPEND _variables LIBGPG_ERROR_INCLUDE_DIR)
   endif()
   list(REMOVE_DUPLICATES _variables)
   set(_cache_text "")
@@ -552,11 +579,13 @@ function(
     list(APPEND _byproducts "${_runtime}")
   endif()
   foreach(_extra_library IN LISTS ARGN)
-    if(name STREQUAL "rnp" AND UNIX AND ASCIICHAT_CACHED_LIBRARY_SHARED)
-      list(
-        APPEND _byproducts
-        "${_binary}/lib/${CMAKE_SHARED_LIBRARY_PREFIX}${_extra_library}${CMAKE_SHARED_LIBRARY_SUFFIX}"
-      )
+    if(name STREQUAL "rnp" AND ASCIICHAT_CACHED_LIBRARY_SHARED)
+      if(UNIX)
+        list(
+          APPEND _byproducts
+          "${_binary}/lib/${CMAKE_SHARED_LIBRARY_PREFIX}${_extra_library}${CMAKE_SHARED_LIBRARY_SUFFIX}"
+        )
+      endif()
     else()
       list(
         APPEND _byproducts
@@ -581,9 +610,13 @@ function(
     file(MAKE_DIRECTORY "${_binary}/interface")
   endif()
   if(name STREQUAL "rnp" AND WIN32 AND ASCIICHAT_CACHED_LIBRARY_SHARED)
-    list(
-      APPEND _byproducts "${_binary}/bin/json-c${CMAKE_SHARED_LIBRARY_SUFFIX}"
-      "${_binary}/bin/sexpp${CMAKE_SHARED_LIBRARY_SUFFIX}")
+    foreach(_rnp_extra json-c sexpp)
+      list(
+        APPEND _byproducts
+        "${_binary}/bin/${_rnp_extra}${CMAKE_SHARED_LIBRARY_SUFFIX}"
+        "${_binary}/lib/${CMAKE_IMPORT_LIBRARY_PREFIX}${_rnp_extra}${CMAKE_IMPORT_LIBRARY_SUFFIX}"
+      )
+    endforeach()
   endif()
   if(name STREQUAL "gotel" AND GOTEL_CACHE_TEST_SUPPORT)
     list(
@@ -662,8 +695,9 @@ function(
     include("${_binary}/catch2-artifacts.cmake")
     list(APPEND _byproducts ${ASCIICHAT_CATCH2_ARTIFACTS})
   endif()
+  list(REMOVE_DUPLICATES _byproducts)
   add_custom_target(
-    asciichat-${name}-build
+    ${name}-build
     COMMAND
       "${CMAKE_COMMAND}"
       "-DCACHED_DEPENDENCY_SOURCE=${project}"
@@ -705,6 +739,6 @@ function(
       ${output_target}
       PROPERTIES IMPORTED_LOCATION "${_archive}")
   endif()
-  add_dependencies(${output_target} asciichat-${name}-build)
+  add_dependencies(${output_target} ${name}-build)
   set(${out_binary} "${_binary}" PARENT_SCOPE)
 endfunction()

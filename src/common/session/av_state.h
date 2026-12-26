@@ -1,11 +1,15 @@
-/** @file session/av_state.h
- * Shared audio/video run state for native workers and asynchronous host
- * adapters. The owner serializes transitions; workers may query should_run
- * atomically. Adapters release their resources before finish_stop, including
- * failed starts.
+/**
+ * @weakgroup session
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup session
  */
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <libplatform/atomic.h>
 
 typedef enum {
@@ -39,28 +43,32 @@ typedef struct {
  * @return Owned state, or NULL on allocation failure. Embedded states may still
  * use zero initialization.
  */
-session_av_state_t *session_av_state_create(void);
+ASCIICHAT_API session_av_state_t *session_av_state_create(void);
 /**
  * @brief Free a state allocated by session_av_state_create(); NULL is accepted.
  * @note Stop resources and settle pending startup callbacks before destroying
  * the state. Do not pass stack-allocated or embedded states.
  */
-void session_av_state_destroy(session_av_state_t *state);
+ASCIICHAT_API void session_av_state_destroy(session_av_state_t *state);
 /** @brief Read the owner-managed startup generation; returns zero for NULL or a
  * new state. */
-uint32_t session_av_state_generation(const session_av_state_t *state);
+ASCIICHAT_API uint32_t
+session_av_state_generation(const session_av_state_t *state);
 
 /** Returns a nonzero startup token, or zero when already
  * starting/active/stopping. */
-uint32_t session_av_state_begin(session_av_state_t *state);
+ASCIICHAT_API uint32_t session_av_state_begin(session_av_state_t *state);
 /** Only the current startup can become active; cancelled completions return
  * false. */
-bool session_av_state_complete(session_av_state_t *state, uint32_t generation);
-bool session_av_state_is_current(session_av_state_t *state,
-                                 uint32_t generation);
-bool session_av_state_is_active(session_av_state_t *state);
+ASCIICHAT_API bool session_av_state_complete(session_av_state_t *state,
+                                             uint32_t generation);
+ASCIICHAT_API bool session_av_state_is_current(session_av_state_t *state,
+                                               uint32_t generation);
+ASCIICHAT_API bool session_av_state_is_active(session_av_state_t *state);
 bool session_av_state_should_run(session_av_state_t *state);
 /** Invalidate pending startup before the adapter stops and joins/releases
  * resources. */
-void session_av_state_begin_stop(session_av_state_t *state);
-void session_av_state_finish_stop(session_av_state_t *state);
+ASCIICHAT_API void session_av_state_begin_stop(session_av_state_t *state);
+ASCIICHAT_API void session_av_state_finish_stop(session_av_state_t *state);
+
+/** @} */

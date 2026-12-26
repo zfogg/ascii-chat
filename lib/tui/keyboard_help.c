@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup tui
+ */
+
+/**
+ * @weakgroup tui
+ * @{
+ */
+
 #include "session/display.h"
 #include <ascii-chat/common.h>
 #include <ascii-chat/otel.h>
@@ -106,3 +116,5 @@ void keyboard_help_render(session_display_ctx_t *ctx) {
   if (ctx && keyboard_help_is_active(ctx))
     ui_controller_redraw();
 }
+
+/** @} */

@@ -1,7 +1,7 @@
 /**
- * @file networking/webrtc/peer_manager.c
- * @brief WebRTC peer connection manager implementation
+ * @file
  * @ingroup webrtc
+ * @brief WebRTC peer connection manager implementation
  *
  * Implements WebRTC peer connection management for session participants.
  * Handles role-based SDP exchange (creator accepts offers, joiner initiates)
@@ -11,11 +11,14 @@
  * @date January 2026
  */
 
+/**
+ * @weakgroup webrtc
+ * @{
+ */
+
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define NETWORK_WEBRTC_PEER_MANAGER_REMOTE_ICE_UFRAG_BUFFER_SIZE 257
 #define NETWORK_WEBRTC_PEER_MANAGER_INCOMING_ICE_UFRAG_BUFFER_SIZE 257
-#define NETWORK_WEBRTC_PEER_MANAGER_HEX_BUFFER_SIZE 64
-#define NETWORK_WEBRTC_PEER_MANAGER_ASCII_BUFFER_SIZE 20
 
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/log/log.h>
@@ -819,20 +822,6 @@ asciichat_error_t webrtc_peer_manager_handle_ice(webrtc_peer_manager_t *manager,
   log_debug("  [3] After ACDS recv - header.candidate_len=%u",
             NET_TO_HOST_U16(ice->candidate_len));
 
-  // Hex dump first 100 bytes of payload for debugging
-  const uint8_t *payload = (const uint8_t *)(ice + 1);
-  log_debug("  [3] Hex dump of payload (first 100 bytes):");
-  for (int i = 0; i < 100 && i < (int)candidate_str_len + 20; i += 16) {
-    char hex[NETWORK_WEBRTC_PEER_MANAGER_HEX_BUFFER_SIZE] = {0};
-    char ascii[NETWORK_WEBRTC_PEER_MANAGER_ASCII_BUFFER_SIZE] = {0};
-    for (int j = 0; j < 16 && (i + j) < 100; j++) {
-      snprintf(hex + j * 3, sizeof(hex) - j * 3, "%02x ", payload[i + j]);
-      ascii[j] =
-          (payload[i + j] >= 32 && payload[i + j] < 127) ? payload[i + j] : '.';
-    }
-    log_debug("    [%04x] %-48s %s", i, hex, ascii);
-  }
-
   // Do not pass a candidate to libdatachannel until a preceding SDP packet has
   // finished installing the remote ICE transport.
   mutex_lock(&manager->signaling_mutex);
@@ -1012,3 +1001,5 @@ int webrtc_peer_manager_check_gathering_timeouts(webrtc_peer_manager_t *manager,
 
   return timeout_count;
 }
+
+/** @} */

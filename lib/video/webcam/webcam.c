@@ -1,9 +1,14 @@
 
 /**
- * @file os/webcam.c
+ * @file
  * @ingroup webcam
  * @brief 📷 Cross-platform webcam abstraction layer for Media Foundation
  * (Windows) and V4L2 (Linux)
+ */
+
+/**
+ * @weakgroup webcam
+ * @{
  */
 
 #include <stdio.h>
@@ -157,3 +162,5 @@ void webcam_free_device_list(webcam_device_info_t *devices) {
   // No-op on unsupported platforms
 }
 #endif
+
+/** @} */

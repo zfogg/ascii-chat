@@ -1,13 +1,15 @@
 /**
+ * @file
+ * @ingroup common
+ */
+
+/**
  * @defgroup common Common Definitions
  * @ingroup module_core
  * @brief ⚙️ Code shared throughout the library
  *
- * @file common.h
  * @brief ⚙️ Common definitions, error codes, macros, and types shared throughout
  * the application
- * @ingroup common
- * @addtogroup common
  * @{
  *
  * This header provides core functionality used throughout ascii-chat:
@@ -109,10 +111,9 @@ extern "C" {
 #endif
 #endif
 
-ASCIICHAT_NORETURN void asciichat_fatal_with_context(asciichat_error_t code,
-                                                     const char *file, int line,
-                                                     const char *function,
-                                                     const char *format, ...);
+ASCIICHAT_API ASCIICHAT_NORETURN void
+asciichat_fatal_with_context(asciichat_error_t code, const char *file, int line,
+                             const char *function, const char *format, ...);
 
 #ifdef __cplusplus
 }
@@ -341,7 +342,7 @@ static inline void *asciichat_safe_realloc(void *ptr, size_t size) {
 #endif
 
 /* SIMD-aligned memory allocation macros for optimal NEON/AVX performance */
-#ifdef USE_MIMALLOC
+#if defined(USE_MIMALLOC) && USE_MIMALLOC
 /* Use mimalloc's aligned allocation (works on all platforms) */
 #define SAFE_MALLOC_ALIGNED(size, alignment, cast)                             \
   ({                                                                           \
@@ -656,8 +657,15 @@ static inline void *asciichat_safe_realloc(void *ptr, size_t size) {
 #ifdef __cplusplus
 extern "C" {
 #endif
-asciichat_error_t asciichat_shared_init(const char *log_file, bool is_client,
-                                        bool quiet_startup);
+ASCIICHAT_API asciichat_error_t asciichat_shared_init(const char *log_file,
+                                                      bool is_client,
+                                                      bool quiet_startup);
+/** Release an owned text buffer returned by the native rendering SDK. */
+ASCIICHAT_API void asciichat_free(void *buffer);
+
+/** Initialize shared services for a caller that owns console input and output.
+ */
+ASCIICHAT_API asciichat_error_t asciichat_shared_init_embedded(void);
 #ifdef __cplusplus
 }
 #endif
@@ -676,7 +684,7 @@ asciichat_error_t asciichat_shared_init(const char *log_file, bool is_client,
  * @note Cleanup order is the reverse of initialization order.
  * @note Library code never calls atexit() - only application code should.
  */
-void asciichat_shared_destroy(void);
+ASCIICHAT_API void asciichat_shared_destroy(void);
 
 /* ============================================================================
  * Error Handling Macros

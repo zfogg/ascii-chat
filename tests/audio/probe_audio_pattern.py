@@ -57,13 +57,27 @@ def main():
             assert np.array_equal(
                 render(start, 1024, rate), np.r_[signal, signal][start : start + 1024]
             )
-        # The noise hash is intentionally computed modulo 2^32. Check its output
-        # independently at positions that overflow both multiplications.
+        # The noise stream is derived from ascii_random_seed + SplitMix64.
+        lib.ascii_random_seed.argtypes = [c.c_char_p]
+        lib.ascii_random_seed.restype = None
+        lib.ascii_random_seed(b"ascii-chat-audio-probe")
+
+        def mix64(value):
+            mask = (1 << 64) - 1
+            value = ((value ^ (value >> 30)) * 0xBF58476D1CE4E5B9) & mask
+            value = ((value ^ (value >> 27)) * 0x94D049BB133111EB) & mask
+            return (value ^ (value >> 31)) & mask
+
+        seed_val = 14695981039346656037
+        for byte in b"ascii-chat-audio-probe":
+            seed_val = ((seed_val ^ byte) * 1099511628211) & ((1 << 64) - 1)
+        seed_val = mix64(seed_val) or 1
+        noise_stream = mix64(seed_val ^ mix64(0x415544494F))
+
         for position in (12 * rate + rate // 8, 13 * rate + rate // 4):
-            h = (position * 747796405 + 2891336453) & 0xFFFFFFFF
-            h = (((h >> ((h >> 28) + 4)) ^ h) * 277803737) & 0xFFFFFFFF
-            h = (h >> 22) ^ h
-            u = position / rate - 12
+            phase = position % (rate * 20)
+            h = (mix64(noise_stream ^ mix64(phase)) >> 32) & 0xFFFFFFFF
+            u = phase / rate - 12
             beat = u % 1
             envelope = np.sin(2 * np.pi * beat) if beat < 0.5 else 0
             expected = 0.045 * (h / 2147483648.0 - 1) * envelope * envelope

@@ -65,7 +65,7 @@ add_custom_target({target})
                 "--build",
                 str(build),
                 "--target",
-                *(f"asciichat-{name}-build" for name in targets),
+                *(f"{name}-build" for name in targets),
             ],
             check=True,
         )

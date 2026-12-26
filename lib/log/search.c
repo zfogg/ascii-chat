@@ -4,11 +4,17 @@
 
 #include <ascii-chat/otel.h>
 /**
- * @file log/search.c
+ * @file
+ * @ingroup logging
  * @brief Interactive search filtering implementation
  *
  * Implements vim-style `/` search functionality for terminal screens.
  * Supports full /pattern/flags syntax with real-time filtering.
+ */
+
+/**
+ * @weakgroup logging
+ * @{
  */
 
 #include "ascii-chat/common.h"
@@ -623,6 +629,17 @@ asciichat_error_t log_search_filter_buffer(session_log_buffer_t *log_buf,
   size_t buffer_count = session_log_buffer_get_recent(log_buf, buffer_entries,
                                                       SESSION_LOG_BUFFER_SIZE);
 
+  log_search_filter_entries(buffer_entries, &buffer_count);
+  *out_entries = buffer_entries;
+  *out_count = buffer_count;
+  return ASCIICHAT_OK;
+}
+
+void log_search_filter_entries(session_log_entry_t *buffer_entries,
+                               size_t *count) {
+  if (!buffer_entries || !count)
+    return;
+  size_t buffer_count = *count;
   // Check if filtering is active (either regex patterns or fixed string)
   mutex_lock(&g_search_state.mutex);
   bool has_regex_patterns = (g_search_state.active_pattern_count > 0);
@@ -633,19 +650,7 @@ asciichat_error_t log_search_filter_buffer(session_log_buffer_t *log_buf,
   if (!filtering_active) {
     // No filtering active - return all entries
     mutex_unlock(&g_search_state.mutex);
-    *out_entries = buffer_entries;
-    *out_count = buffer_count;
-    return ASCIICHAT_OK;
-  }
-
-  // Filter entries with PCRE2
-  session_log_entry_t *filtered =
-      SAFE_MALLOC(SESSION_LOG_BUFFER_SIZE * sizeof(session_log_entry_t),
-                  session_log_entry_t *);
-  if (!filtered) {
-    mutex_unlock(&g_search_state.mutex);
-    SAFE_FREE(buffer_entries);
-    return SET_ERRNO(ERROR_MEMORY, "Failed to allocate filtered buffer");
+    return;
   }
 
   size_t filtered_count = 0;
@@ -665,10 +670,7 @@ asciichat_error_t log_search_filter_buffer(session_log_buffer_t *log_buf,
   if (!match_data && g_search_state.active_pattern_count > 0) {
     // Couldn't create match data - fall back to returning all entries
     mutex_unlock(&g_search_state.mutex);
-    SAFE_FREE(filtered);
-    *out_entries = buffer_entries;
-    *out_count = buffer_count;
-    return ASCIICHAT_OK;
+    return;
   }
 
   // Parse pattern once before loop (for fixed string mode)
@@ -752,7 +754,7 @@ asciichat_error_t log_search_filter_buffer(session_log_buffer_t *log_buf,
     }
 
     if (matches) {
-      filtered[filtered_count++] = buffer_entries[i];
+      buffer_entries[filtered_count++] = buffer_entries[i];
     }
   }
 
@@ -763,10 +765,7 @@ asciichat_error_t log_search_filter_buffer(session_log_buffer_t *log_buf,
 
   mutex_unlock(&g_search_state.mutex);
 
-  SAFE_FREE(buffer_entries);
-  *out_entries = filtered;
-  *out_count = filtered_count;
-  return ASCIICHAT_OK;
+  *count = filtered_count;
 }
 
 /* ============================================================================
@@ -1045,3 +1044,5 @@ const char *log_search_get_input_buffer(void) {
 bool log_search_get_case_insensitive(void) {
   return g_search_state.case_insensitive;
 }
+
+/** @} */

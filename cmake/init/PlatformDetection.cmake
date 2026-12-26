@@ -129,7 +129,7 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 
 elseif(WIN32)
   target_compile_definitions(
-    asciichat-project-options
+    project-options
     INTERFACE _WIN32 WIN32_LEAN_AND_MEAN NOMINMAX)
   set(PLATFORM_WINDOWS TRUE)
   set(IS_APPLE_SILICON 0)
@@ -153,6 +153,6 @@ endif()
 
 # Enable GNU extensions for POSIX functions (matches Makefile)
 if(PLATFORM_POSIX AND NOT WIN32)
-  target_compile_definitions(asciichat-project-options INTERFACE _GNU_SOURCE)
+  target_compile_definitions(project-options INTERFACE _GNU_SOURCE)
 endif()
 

@@ -17,23 +17,23 @@ if(BUILD_SHARED_LIBS)
 else()
   set(BUILD_STATIC_LIBS ON)
 endif()
-add_library(asciichat-pcre2 INTERFACE)
-target_include_directories(asciichat-pcre2 INTERFACE ${GOTEL_PCRE2_INCLUDES})
-target_link_libraries(asciichat-pcre2 INTERFACE ${GOTEL_PCRE2_LIBRARY})
+add_library(pcre2 INTERFACE)
+target_include_directories(pcre2 INTERFACE ${GOTEL_PCRE2_INCLUDES})
+target_link_libraries(pcre2 INTERFACE ${GOTEL_PCRE2_LIBRARY})
 if(BUILD_SHARED_LIBS)
-  add_library(asciichat-sqlite3 SHARED IMPORTED GLOBAL)
+  add_library(sqlite3 SHARED IMPORTED GLOBAL)
 else()
-  add_library(asciichat-sqlite3 STATIC IMPORTED GLOBAL)
+  add_library(sqlite3 STATIC IMPORTED GLOBAL)
 endif()
 set_target_properties(
-  asciichat-sqlite3
+  sqlite3
   PROPERTIES
     IMPORTED_LOCATION "${GOTEL_SQLITE_RUNTIME}" IMPORTED_IMPLIB
     "${GOTEL_SQLITE_LIBRARY}" INTERFACE_INCLUDE_DIRECTORIES
     "${GOTEL_SQLITE_INCLUDES}")
-add_library(asciichat-utf8proc STATIC IMPORTED GLOBAL)
+add_library(utf8proc STATIC IMPORTED GLOBAL)
 set_target_properties(
-  asciichat-utf8proc
+  utf8proc
   PROPERTIES
     IMPORTED_LOCATION "${GOTEL_UTF8PROC_LIBRARY}" INTERFACE_INCLUDE_DIRECTORIES
     "${GOTEL_UTF8PROC_INCLUDES}" INTERFACE_COMPILE_DEFINITIONS UTF8PROC_STATIC=1
@@ -43,7 +43,7 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 include("${ASCIICHAT_GOTEL_REPO_ROOT}/cmake/deps/Gotel.cmake")
-add_custom_target(gotel-cached-ready DEPENDS gotel gotel_cxx otlp_c sequel)
+add_custom_target(gotel-ready DEPENDS gotel gotel_cxx otlp_c sequel)
 if(GOTEL_CACHE_TEST_SUPPORT)
-  add_dependencies(gotel-cached-ready gotel-testing)
+  add_dependencies(gotel-ready gotel-testing)
 endif()

@@ -1,6 +1,7 @@
 #include <ascii-chat/network/acip/backpressure.h>
 /**
- * @file network/acip/transport_webrtc.c
+ * @file
+ * @ingroup webrtc
  * @brief WebRTC DataChannel transport implementation for ACIP protocol
  *
  * Implements the acip_transport_t interface for WebRTC DataChannels.
@@ -27,6 +28,11 @@
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup webrtc
+ * @{
  */
 
 #include <ascii-chat/buffer.h>
@@ -71,8 +77,9 @@
  * @brief Receive queue element (variable-length message)
  */
 typedef struct {
-  uint8_t *data; ///< Message data (allocated, caller must free)
-  size_t len;    ///< Message length in bytes
+  uint8_t *data;        ///< Message data (allocated, caller must free)
+  size_t len;           ///< Message length in bytes
+  bool render_boundary; ///< Geometry or its immediately following frame.
 } webrtc_recv_msg_t;
 
 /**
@@ -90,9 +97,10 @@ typedef struct {
   size_t partial_len;
   size_t partial_capacity;
   uint64_t partial_since_ns;
-  mutex_t queue_mutex; ///< Protect queue operations
-  cond_t queue_cond;   ///< Signal when messages arrive
-  bool is_connected;   ///< Connection state
+  bool render_dimensions_pending; ///< Protected by queue_mutex.
+  mutex_t queue_mutex;            ///< Protect queue operations
+  cond_t queue_cond;              ///< Signal when messages arrive
+  bool is_connected;              ///< Connection state
   bool
       data_channel_closed; ///< DataChannel close is terminal for this transport
   bool close_requested; ///< Whether this transport has closed its borrowed peer
@@ -121,7 +129,7 @@ static void webrtc_abort(webrtc_transport_data_t *wrtc) {
 // =============================================================================
 
 static bool queued_message_is_media(const webrtc_recv_msg_t *msg) {
-  if (msg->len < sizeof(packet_header_t))
+  if (msg->render_boundary || msg->len < sizeof(packet_header_t))
     return false;
   packet_header_t header;
   memcpy(&header, msg->data, sizeof(header));
@@ -132,7 +140,7 @@ static bool queued_message_is_media(const webrtc_recv_msg_t *msg) {
 }
 
 static bool queued_message_is_video(const webrtc_recv_msg_t *msg) {
-  if (msg->len < sizeof(packet_header_t))
+  if (msg->render_boundary || msg->len < sizeof(packet_header_t))
     return false;
   packet_header_t header;
   memcpy(&header, msg->data, sizeof(header));
@@ -216,7 +224,7 @@ static void webrtc_on_message(webrtc_data_channel_t *channel,
   }
 
   // Ordered DataChannels may split a large ACIP packet across messages.
-  const size_t limit = 8 * 1024 * 1024;
+  const size_t limit = 20 * 1024 * 1024;
   mutex_lock(&wrtc->queue_mutex);
   if (len > limit || wrtc->partial_len > limit - len) {
     mutex_unlock(&wrtc->queue_mutex);
@@ -310,7 +318,8 @@ static void webrtc_on_message(webrtc_data_channel_t *channel,
       else
         result = packet_decrypt_envelope(&envelope, crypto);
     } else if (crypto && crypto->encrypt_data && crypto_is_ready(crypto) &&
-               !packet_is_initial_handshake_type(envelope.type)) {
+               (crypto->handshake_complete ||
+                !packet_is_initial_handshake_type(envelope.type))) {
       result = SET_ERRNO(
           ERROR_CRYPTO,
           "Plaintext application packet on encrypted WebRTC connection");
@@ -330,6 +339,11 @@ static void webrtc_on_message(webrtc_data_channel_t *channel,
     }
     msg.data = envelope.allocated_buffer;
     msg.len = sizeof(packet_header_t) + envelope.len;
+    bool dimensions = envelope.type == PACKET_TYPE_RENDER_DIMENSIONS;
+    msg.render_boundary =
+        dimensions || (wrtc->render_dimensions_pending &&
+                       envelope.type == PACKET_TYPE_ASCII_FRAME);
+    wrtc->render_dimensions_pending = dimensions;
     if (ringbuffer_is_full(wrtc->recv_queue)) {
       discard_stale_media(wrtc);
     }
@@ -608,9 +622,9 @@ static asciichat_error_t webrtc_recv(acip_transport_t *transport, void **buffer,
     if (elapsed >= timeout) {
       bool partial = wrtc->partial_len != 0;
       mutex_unlock(&wrtc->queue_mutex);
-      return SET_ERRNO(partial ? ERROR_NETWORK_INCOMPLETE
-                               : ERROR_NETWORK_TIMEOUT,
-                       "WebRTC receive deadline expired");
+      // A receive deadline is a normal polling result. Publishing it as an
+      // error races the caller's dismissal and can repeatedly cover the UI.
+      return partial ? ERROR_NETWORK_INCOMPLETE : ERROR_NETWORK_TIMEOUT;
     }
     if (!webrtc_transport_is_connected_impl(wrtc)) {
       mutex_unlock(&wrtc->queue_mutex);
@@ -993,3 +1007,5 @@ acip_transport_t *acip_webrtc_transport_create_secure(
                                  &security->handshake.crypto_ctx, security,
                                  on_ready, user_data);
 }
+
+/** @} */

@@ -1,12 +1,17 @@
 /**
- * @file discovery/webrtc.c
+ * @file
+ * @ingroup discovery
  * @brief WebRTC P2P signaling for discovery mode failover
  *
  * Implements direct peer-to-peer SDP/ICE exchange for discovery mode migration.
  * Unlike client mode (which uses ACDS relay), failover uses direct TCP
  * connections to send WebRTC signaling messages.
  *
- * @ingroup discovery
+ */
+
+/**
+ * @weakgroup discovery
+ * @{
  */
 
 #include "webrtc.h"
@@ -309,3 +314,5 @@ void discovery_webrtc_cleanup_transport(void) {
 
   mutex_unlock(&g_webrtc_mutex);
 }
+
+/** @} */

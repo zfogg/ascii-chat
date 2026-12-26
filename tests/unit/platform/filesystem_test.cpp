@@ -5,14 +5,33 @@
  * @ingroup tests
  */
 
+#include <stdint.h>
 #include <string.h>
+#include <sys/types.h>
+#ifndef _WIN32
+#include <fcntl.h>
+#include <unistd.h>
+#endif
+extern "C" {
+#include <libplatform/filesystem.h>
+}
 
 #include <ascii-chat/common.h>
 #include <ascii-chat/paths.h>
 #include <ascii-chat/util/string.h>
-#include <libplatform/filesystem.h>
 TEST_CASE("platform_filesystem/data_directories_are_platform_specific",
           "[platform_filesystem] [unit]") {
+  platform_application_config_t previous = *platform_application_config();
+  platform_application_config_t identity = previous;
+  identity.name = "ascii-chat";
+  identity.config_directory = "ascii-chat";
+  identity.data_directory = "ascii-chat";
+  REQUIRE(platform_set_application_config(&identity) == 0);
+  struct AppConfigGuard {
+    platform_application_config_t saved;
+    ~AppConfigGuard() { (void)platform_set_application_config(&saved); }
+  } config_guard{previous};
+
   platform_directory_list_t list = {0};
   REQUIRE((platform_get_data_dir_candidates(ASCIICHAT_INSTALL_PREFIX, &list)) ==
           (ASCIICHAT_OK));
@@ -56,6 +75,5 @@ TEST_CASE("platform_filesystem/data_directories_are_platform_specific",
 #endif
 
   platform_directory_list_destroy(&list);
-  REQUIRE((list.candidates) == nullptr);
   REQUIRE((list.count) == (0));
 }

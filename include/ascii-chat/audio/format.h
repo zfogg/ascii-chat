@@ -1,5 +1,16 @@
+/**
+ * @weakgroup audio
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup audio
+ */
+
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/audio/limits.h>
 #include <stdbool.h>
@@ -22,9 +33,9 @@ asciichat_error_t audio_route_capture(const float *input, size_t frames,
                                       float *output);
 /** Convert interleaved mono/stereo PCM. In-place conversion is supported in
  * both directions. */
-asciichat_error_t audio_convert_channels(const float *input, size_t frames,
-                                         unsigned input_channels, float *output,
-                                         unsigned output_channels);
+ASCIICHAT_API asciichat_error_t audio_convert_channels(
+    const float *input, size_t frames, unsigned input_channels, float *output,
+    unsigned output_channels);
 
 /**
  * @brief When code needs to work with audio resampler, it keeps `phase`,
@@ -49,3 +60,5 @@ size_t audio_resample_stereo(audio_resampler_t *state, const float *input,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

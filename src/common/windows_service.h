@@ -1,3 +1,13 @@
+/**
+ * @weakgroup platform
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup platform
+ */
+
 #pragma once
 
 #include <stdbool.h>
@@ -12,3 +22,5 @@ static inline bool windows_service_is_active(void) { return false; }
 
 static inline void windows_service_ready(void) {}
 #endif
+
+/** @} */

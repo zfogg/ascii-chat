@@ -2,7 +2,7 @@ include_guard(GLOBAL)
 
 function(asciichat_prepare_packet_dispatch)
   set(_dir "${CMAKE_BINARY_DIR}/generated/ascii-chat/network/packet")
-  if(NOT TARGET asciichat-server-dispatch)
+  if(NOT TARGET server-dispatch)
     set(_repo "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../..")
     set(_tool_source "${_repo}/src/dispatch_table")
     set(_tool_build "${CMAKE_BINARY_DIR}/dispatch-table-tool")
@@ -12,9 +12,9 @@ function(asciichat_prepare_packet_dispatch)
       if(CMAKE_HOST_WIN32)
         set(_exe_suffix ".exe")
       endif()
-      set(_tool "${_tool_build}/bin/asciichat-dispatch-table${_exe_suffix}")
+      set(_tool "${_tool_build}/bin/dispatch-table${_exe_suffix}")
       externalproject_add(
-        asciichat-dispatch-table-host
+        dispatch-table-host
         SOURCE_DIR "${_tool_source}"
         BINARY_DIR "${_tool_build}"
         CONFIGURE_COMMAND
@@ -38,11 +38,11 @@ function(asciichat_prepare_packet_dispatch)
         BUILD_ALWAYS TRUE
         BUILD_BYPRODUCTS "${_tool}"
         INSTALL_COMMAND "")
-      set(_tool_target asciichat-dispatch-table-host)
+      set(_tool_target dispatch-table-host)
     else()
       add_subdirectory("${_tool_source}" "${_tool_build}")
-      set(_tool "$<TARGET_FILE:asciichat-dispatch-table>")
-      set(_tool_target asciichat-dispatch-table)
+      set(_tool "$<TARGET_FILE:dispatch-table>")
+      set(_tool_target dispatch-table)
     endif()
 
     set(_config_dir "${_repo}/lib/network/packet")
@@ -62,14 +62,14 @@ function(asciichat_prepare_packet_dispatch)
       DEPENDS "${_tool}" "${_config}" "${_packet_header}"
       COMMENT "Generating server packet dispatch table"
       VERBATIM)
-    add_custom_target(asciichat-server-dispatch ALL DEPENDS "${_include}")
-    add_dependencies(asciichat-server-dispatch ${_tool_target})
+    add_custom_target(server-dispatch ALL DEPENDS "${_include}")
+    add_dependencies(server-dispatch ${_tool_target})
   endif()
 endfunction()
 
 function(asciichat_use_packet_dispatch target)
   asciichat_prepare_packet_dispatch()
-  add_dependencies(${target} asciichat-server-dispatch)
+  add_dependencies(${target} server-dispatch)
   target_include_directories(
     ${target}
     BEFORE

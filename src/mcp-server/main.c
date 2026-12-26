@@ -62,7 +62,7 @@ int mcp_server_main(void) {
       SAFE_STRNCPY(s->policy.downloads_dir, override,
                    sizeof(s->policy.downloads_dir));
     } else {
-      data_dir = platform_get_data_dir();
+      data_dir = platform_get_data_dir("ascii-chat");
       if (!data_dir) {
         SAFE_FREE(s);
         return SET_ERRNO(ERROR_CONFIG, "Cannot determine MCP data directory");

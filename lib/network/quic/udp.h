@@ -1,3 +1,13 @@
+/**
+ * @weakgroup quic_transport
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup quic_transport
+ */
+
 #pragma once
 
 #include "connection.h"
@@ -61,3 +71,5 @@ void quic_udp_endpoint_destroy(quic_udp_endpoint_t **endpoint);
 asciichat_error_t quic_udp_migrate(quic_udp_endpoint_t *endpoint,
                                    const struct sockaddr *address,
                                    socklen_t length, uint64_t now_ns);
+
+/** @} */

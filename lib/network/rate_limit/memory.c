@@ -1,9 +1,15 @@
 /**
- * @file network/rate_limit/memory.c
+ * @file
+ * @ingroup network
  * @brief 🧠 In-memory rate limiting backend using uthash
  *
  * Thread-safe implementation for ascii-chat server where persistence is not
  * needed.
+ */
+
+/**
+ * @weakgroup network
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -297,3 +303,5 @@ const rate_limiter_backend_ops_t memory_backend_ops = {
     .cleanup = memory_cleanup,
     .destroy = memory_destroy,
 };
+
+/** @} */

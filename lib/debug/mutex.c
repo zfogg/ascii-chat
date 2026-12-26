@@ -10,13 +10,18 @@
 
 #include <ascii-chat/debug/stats.h>
 /**
- * @file debug/mutex.c
+ * @file
  * @ingroup debug_util
  * @brief Per-thread mutex lock stack for deadlock detection
  * @date February 2026
  *
  * Tracks which mutexes are held and pending per thread.
  * Detects circular wait patterns (classic deadlock condition).
+ */
+
+/**
+ * @weakgroup debug_util
+ * @{
  */
 
 #include <ascii-chat/api.h>
@@ -1114,3 +1119,5 @@ void mutex_stack_pop(uintptr_t mutex_key) {
 }
 
 #endif
+
+/** @} */

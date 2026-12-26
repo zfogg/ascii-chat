@@ -77,6 +77,11 @@ def generate(root, build, output):
             # implementation instead of rejecting their distinct source locations.
             "--merge-mode-functions",
             "separate",
+            # Inner pixel/glyph rendering loops can legitimately exceed gcovr's
+            # default 2^32 suspicious-hit threshold during integration suites.
+            # Disable the threshold so legitimate high hit counts are preserved.
+            "--gcov-suspicious-hits-threshold",
+            "0",
             # CTest/JUnit reports whether test sources executed. Native coverage
             # measures the product implementation exercised by those tests.
             "--filter",

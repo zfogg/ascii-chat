@@ -38,8 +38,8 @@ function(ascii_build_tooling_runtime)
       ascii-panic-runtime
       PUBLIC ${CMAKE_SOURCE_DIR}/lib ${CMAKE_BINARY_DIR}/generated)
 
-    if(TARGET asciichat-mimalloc)
-      target_link_libraries(ascii-panic-runtime PRIVATE asciichat-mimalloc)
+    if(TARGET mimalloc)
+      target_link_libraries(ascii-panic-runtime PRIVATE mimalloc)
     endif()
 
     # Link pthread on Unix (Windows uses platform abstraction)
@@ -64,8 +64,8 @@ function(ascii_build_tooling_runtime)
       ascii-panic-report
       PRIVATE ${CMAKE_SOURCE_DIR}/lib ${CMAKE_BINARY_DIR}/generated)
 
-    if(TARGET asciichat-mimalloc)
-      target_link_libraries(ascii-panic-report PRIVATE asciichat-mimalloc)
+    if(TARGET mimalloc)
+      target_link_libraries(ascii-panic-report PRIVATE mimalloc)
     endif()
 
     # Always use shared library (built from OBJECT libraries for all build

@@ -3,11 +3,16 @@
 #include <ascii-chat/stats/runtime.h>
 
 /**
- * @file common.c
+ * @file
  * @ingroup common
  * @brief 🔧 Core utilities: memory management, safe macros, and cross-platform
  * helpers
  *
+ */
+
+/**
+ * @weakgroup common
+ * @{
  */
 
 // Platform abstraction includes memory sizing functions
@@ -22,19 +27,22 @@
 #include <ascii-chat/debug/named.h>  // For named_destroy()
 #include <ascii-chat/debug/sync.h>   // Synchronization diagnostics lifecycle
 #include <ascii-chat/discovery/strings.h> // For RCU-based options access
-#include <ascii-chat/log/asan.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/tui/controller.h>
 #include <ascii-chat/tui/error_popup.h>
 #include <ascii-chat/tui/input.h>
+#include <ascii-chat/tui/notice.h>
 #include <ascii-chat/tui/terminal_screen.h> // For terminal_screen_cleanup
-#include <ascii-chat/util/time.h>           // For timer_system_destroy()
-#include <ascii-chat/video/ascii/common.h>  // For simd_caches_destroy_all()
+#include <ascii-chat/util/env.h>
+#include <ascii-chat/util/time.h>          // For timer_system_destroy()
+#include <ascii-chat/video/ascii/common.h> // For simd_caches_destroy_all()
 #include <ascii-chat/video/ascii/palette.h>
 #include <libplatform/atomic.h>
+#include <libplatform/filesystem.h>
 #include <libplatform/keyboard.h> // For keyboard_destroy()
 #include <libplatform/memory.h>
 #include <libplatform/process.h>
+#include <libplatform/question.h>
 #include <libplatform/socket.h>
 #include <libplatform/symbols.h> // For symbols cache init
 #include <libplatform/system.h>
@@ -128,8 +136,11 @@ __attribute__((constructor)) static void register_common_fork_handlers(void) {
 }
 #endif
 
-asciichat_error_t asciichat_shared_init(const char *log_file, bool is_client,
-                                        bool quiet_startup) {
+static asciichat_error_t shared_init(const char *log_file, bool is_client,
+                                     bool quiet_startup, bool own_keyboard) {
+#ifdef __EMSCRIPTEN__
+  (void)own_keyboard;
+#endif
   // Initialize shared subsystems BEFORE options_init()
   // This allows options_init() to use properly configured logging with colors
   //
@@ -185,12 +196,26 @@ asciichat_error_t asciichat_shared_init(const char *log_file, bool is_client,
     // 2. KEYBOARD SYSTEM - Initialize keyboard input AFTER logging (may fail if
     // stdin/tty not available) Failure is not fatal -
     // keyboard_read_nonblocking() safely handles uninitialized state
-    if (terminal_is_stdin_tty()) {
+    if (own_keyboard && terminal_is_stdin_tty()) {
       keyboard_init();
     }
 #endif
 
     // 3. PLATFORM - Initialize platform-specific functionality (Winsock, etc)
+    static const platform_application_config_t app_config = {
+        .name = "ascii-chat",
+        .config_directory = "ascii-chat",
+        .data_directory = "ascii-chat",
+    };
+    platform_set_application_config(&app_config);
+    static const platform_question_callbacks_t question_callbacks = {
+        .pop_response = env_pop_prompt_response,
+        .input = (int (*)(const char *, char *, size_t,
+                          prompt_opts_t))ui_input_prompt,
+        .notice_kind = ui_notice_prompt_kind,
+    };
+    platform_question_set_callbacks(&question_callbacks);
+
     if (platform_init() != ASCIICHAT_OK) {
       FATAL(ERROR_PLATFORM_INIT, "Failed to initialize platform");
     }
@@ -215,6 +240,15 @@ asciichat_error_t asciichat_shared_init(const char *log_file, bool is_client,
   return ASCIICHAT_OK;
 }
 
+asciichat_error_t asciichat_shared_init(const char *log_file, bool is_client,
+                                        bool quiet_startup) {
+  return shared_init(log_file, is_client, quiet_startup, true);
+}
+
+asciichat_error_t asciichat_shared_init_embedded(void) {
+  return shared_init(NULL, true, true, false);
+}
+
 /**
  * @brief Clean up all shared library subsystems
  *
@@ -230,6 +264,8 @@ asciichat_error_t asciichat_shared_init(const char *log_file, bool is_client,
  * @note This function is safe to call even if init failed or wasn't called.
  * @note All subsystem cleanup functions must remain idempotent.
  */
+void asciichat_free(void *buffer) { SAFE_FREE(buffer); }
+
 void asciichat_shared_destroy(void) {
   // Guard against double cleanup (can be called explicitly + via atexit)
   static bool shutdown_done = false;
@@ -238,11 +274,14 @@ void asciichat_shared_destroy(void) {
   }
   shutdown_done = true;
 
-  // Ctrl-C has already stopped the application pipeline. Diagnostic workers
-  // may be inside logging/registry code and joining them from the atexit
-  // thread can deadlock. Restore the terminal output state and let the OS
-  // reclaim those process-owned workers after the remaining atexit handlers.
+  // Ctrl-C has already stopped the application pipeline. Join readers before
+  // restoring the terminal; the UI itself bounds its wait for a blocked writer.
   if (shutdown_is_requested()) {
+    debug_sync_cleanup_thread();
+    debug_errno_cleanup_thread();
+    debug_stats_cleanup_thread();
+    stats_runtime_stop();
+    ui_controller_shutdown();
     ui_controller_restore_terminal_output();
     return;
   }
@@ -397,3 +436,5 @@ void asciichat_shared_destroy(void) {
   // No more shutdown diagnostics may scroll pending terminal errors away.
   ui_error_popup_flush();
 }
+
+/** @} */

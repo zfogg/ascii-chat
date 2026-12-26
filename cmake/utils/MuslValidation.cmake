@@ -101,7 +101,7 @@ function(asciichat_validate_project_musl)
       ascii-chat
       ascii-chat-static
       ascii-chat-shared
-      asciichat-core-dependencies)
+      core-dependencies)
       asciichat_validate_musl_target("${_target}")
     endforeach()
   endif()

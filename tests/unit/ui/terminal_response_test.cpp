@@ -142,6 +142,7 @@ TEST_CASE("terminal_response/background_queries_refresh_and_preserve_shortcuts",
                            "o\033]11;rgb:00/00/00\aq", "o\033]11;rgb:f/f/f\aq",
                            "o\033]11;rgb:0000/0000/0000\aq"};
   for (unsigned i = 0; i < 4; ++i) {
+    platform_sleep_ms(2);
     query_reply = replies[i];
     uint8_t r, g, b;
     REQUIRE(keyboard_stream_query_background(next_byte, send_test_query, &r, &g,

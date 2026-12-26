@@ -7,9 +7,9 @@
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/sizes.h>
 /**
- * @file network/acip/client.c
+ * @file
+ * @ingroup acds_client
  * @brief ACIP client-side protocol implementation
- * @ingroup acip
  *
  * Provides client-side ACIP protocol implementation for:
  * - Session discovery and management
@@ -18,6 +18,11 @@
  *
  * ACIP (ascii-chat IP Protocol) is the wire protocol for session
  * discovery and WebRTC signaling. ACDS is the reference server implementation.
+ */
+
+/**
+ * @weakgroup acds_client
+ * @{
  */
 
 #include <ascii-chat/buffer.h>
@@ -34,7 +39,6 @@
 #include <ascii-chat/util/time.h>
 #include <libplatform/socket.h>
 
-#include <ascii-chat/network/crc32.h>
 #include <ascii-chat/network/errors.h>
 #include <errno.h>
 #include <string.h>
@@ -541,6 +545,9 @@ asciichat_error_t acds_handshake_receive(crypto_handshake_context_t *ctx,
   if (!ctx || !transport || (!payload && length))
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid handshake packet");
   switch (type) {
+  case PACKET_TYPE_ERROR_MESSAGE:
+  case PACKET_TYPE_ACIP_ERROR:
+    return network_error_decode(type, payload, length);
   case PACKET_TYPE_CRYPTO_PARAMETERS:
     if (ctx->state != CRYPTO_HANDSHAKE_INIT ||
         length != sizeof(crypto_parameters_packet_t))
@@ -571,34 +578,13 @@ asciichat_error_t acds_handshake_receive(crypto_handshake_context_t *ctx,
 asciichat_error_t acds_receive_packet(acip_transport_t *transport,
                                       packet_type_t *type, void **payload,
                                       size_t *length, void **allocation) {
-  asciichat_error_t result = packet_receive_via_transport(
-      transport, type, payload, length, allocation);
-  if (result != ASCIICHAT_OK ||
-      acip_transport_get_type(transport) != ACIP_TRANSPORT_WEBSOCKET ||
-      !transport->crypto_ctx || !transport->crypto_ctx->encrypt_data)
-    return result;
-  if (*type != PACKET_TYPE_ENCRYPTED)
-    return SET_ERRNO(ERROR_CRYPTO,
-                     "Discovery signaling requires encrypted packets");
-  packet_envelope_t envelope = {.type = *type,
-                                .data = *payload,
-                                .len = *length,
-                                .allocated_buffer = *allocation};
-  result = packet_decrypt_envelope(&envelope, transport->crypto_ctx);
-  *allocation = envelope.allocated_buffer;
-  *type = envelope.type;
-  *payload = envelope.data;
-  *length = envelope.len;
-  if (result == ASCIICHAT_OK) {
-    const packet_header_t *inner = envelope.allocated_buffer;
-    if (NET_TO_HOST_U64(inner->magic) != PACKET_MAGIC ||
-        envelope.type == PACKET_TYPE_ENCRYPTED ||
-        asciichat_crc32(envelope.data, envelope.len) !=
-            NET_TO_HOST_U32(inner->crc32))
-      return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
-                       "Invalid encrypted discovery packet");
-  }
-  return result;
+  if (transport &&
+      acip_transport_get_type(transport) == ACIP_TRANSPORT_WEBSOCKET &&
+      transport->crypto_ctx && transport->crypto_ctx->encrypt_data)
+    return packet_receive_encrypted_via_transport(transport, type, payload,
+                                                  length, allocation);
+  return packet_receive_via_transport(transport, type, payload, length,
+                                      allocation);
 }
 
 asciichat_error_t acds_transport_metadata_encode(uint16_t port, const char *url,
@@ -652,3 +638,5 @@ asciichat_error_t acds_transport_metadata_decode(const void *data,
   url[size] = 0;
   return ASCIICHAT_OK;
 }
+
+/** @} */

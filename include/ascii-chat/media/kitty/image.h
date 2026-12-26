@@ -22,8 +22,10 @@ extern "C" {
  * Padding at the end of each input row is excluded. The stream remains
  * caller-owned.
  */
-asciichat_error_t kitty_image_write(FILE *stream, const uint8_t *rgba,
-                                    int width, int height, int pitch);
+ASCIICHAT_API asciichat_error_t kitty_image_write(FILE *stream,
+                                                  const uint8_t *rgba,
+                                                  int width, int height,
+                                                  int pitch);
 
 #ifdef __cplusplus
 }

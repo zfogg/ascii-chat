@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup http_transport
+ */
+
+/**
+ * @weakgroup http_transport
+ * @{
+ */
+
 #include "http2.h"
 #include "server_internal.h"
 #include <ascii-chat/common.h>
@@ -8,6 +18,7 @@
 #include <ascii-chat/stats/runtime.h>
 #include <ascii-chat/util/string.h>
 #include <ascii-chat/util/time.h>
+#include <crypto/tls.h>
 #include <libplatform/atomic.h>
 #include <libplatform/thread.h>
 #include <openssl/err.h>
@@ -94,6 +105,7 @@ struct http_response {
   size_t header_count;
   char *body;
   size_t body_length;
+  size_t body_capacity;
   size_t max_body_length;
   bool finished;
   bool deferred;
@@ -304,18 +316,6 @@ static int http_select_alpn(SSL *ssl, const unsigned char **out,
     return SSL_TLSEXT_ERR_NOACK;
   (void)ssl;
   return SSL_TLSEXT_ERR_OK;
-}
-
-static int tls_password_cb(char *buf, int size, int rwflag, void *userdata) {
-  (void)rwflag;
-  const char *password = userdata;
-  if (!password || size <= 0)
-    return 0;
-  size_t length = strlen(password);
-  if (length >= (size_t)size)
-    return 0;
-  memcpy(buf, password, length);
-  return (int)length;
 }
 
 static bool tls_flush(http_server_client_t *c) {
@@ -716,6 +716,7 @@ asciichat_error_t http_response_retain(http_response_t *r,
     }
     memcpy(copy->body, r->body, r->body_length);
     copy->body_length = r->body_length;
+    copy->body_capacity = r->body_length;
   }
   copy->retained = true;
   mutex_lock(&r->server->response_mutex);
@@ -771,17 +772,37 @@ asciichat_error_t http_response_write(http_response_t *r, const void *d,
                                       size_t n) {
   if (!r || (!d && n) || r->finished)
     return SET_ERRNO(ERROR_INVALID_STATE, "HTTP response is not writable");
-  if (n > r->max_body_length || r->body_length > r->max_body_length - n)
+  if (n > r->max_body_length || r->body_length > r->max_body_length - n ||
+      r->body_length >= SIZE_MAX - n)
     return SET_ERRNO(ERROR_NETWORK_SIZE,
                      "HTTP response body exceeds configured limit");
-  char *p = SAFE_REALLOC(r->body, r->body_length + n + 1, char *);
-  if (!p)
-    return SET_ERRNO(ERROR_MEMORY, "Cannot allocate HTTP response body");
-  r->body = p;
-  memcpy(p + r->body_length, d, n);
+  if (!n)
+    return ASCIICHAT_OK;
+  size_t required = r->body_length + n + 1;
+  if (required > r->body_capacity) {
+    size_t capacity = r->body_capacity ? r->body_capacity : required;
+    size_t maximum =
+        r->max_body_length < SIZE_MAX ? r->max_body_length + 1 : SIZE_MAX;
+    while (capacity < required)
+      capacity = capacity > maximum / 2 ? maximum : capacity * 2;
+    char *p = SAFE_REALLOC(r->body, capacity, char *);
+    if (!p)
+      return SET_ERRNO(ERROR_MEMORY, "Cannot allocate HTTP response body");
+    r->body = p;
+    r->body_capacity = capacity;
+  }
+  memcpy(r->body + r->body_length, d, n);
   r->body_length += n;
-  p[r->body_length] = 0;
+  r->body[r->body_length] = 0;
   return ASCIICHAT_OK;
+}
+void http_response_clear_body(http_response_t *r) {
+  if (r && !r->finished) {
+    SAFE_FREE(r->body);
+    r->body = NULL;
+    r->body_length = 0;
+    r->body_capacity = 0;
+  }
 }
 size_t http_response_body_length(const http_response_t *r) {
   return r ? r->body_length : 0;
@@ -832,8 +853,8 @@ asciichat_error_t http_response_finish(http_response_t *r) {
     n += safe_snprintf(out + n, cap - (size_t)n, "\r\n");
     if (r->body_length)
       memcpy(out + n, r->body, r->body_length);
-    n += (int)r->body_length;
-    result = client_write_plain(r->client, out, (size_t)n, true);
+    result =
+        client_write_plain(r->client, out, (size_t)n + r->body_length, true);
     SAFE_FREE(out);
   }
   if (r->inflight_accounted && !r->deferred) {
@@ -1091,7 +1112,12 @@ static void read_cb(uv_stream_t *s, ssize_t n, const uv_buf_t *b) {
     int plain = SSL_read(c->tls, plain_buffer, (int)b->len);
     SAFE_FREE(base);
     if (plain <= 0) {
-      client_close(c);
+      const int tls_error = SSL_get_error(c->tls, plain);
+      SAFE_FREE(plain_buffer);
+      if ((tls_error != SSL_ERROR_WANT_READ &&
+           tls_error != SSL_ERROR_WANT_WRITE) ||
+          !tls_flush(c))
+        client_close(c);
       return;
     }
     base = plain_buffer;
@@ -1363,24 +1389,16 @@ asciichat_error_t http_server_init(http_server_t **out,
     }
     SSL_CTX_set_app_data(s->tls_context, s);
     SSL_CTX_set_alpn_select_cb(s->tls_context, http_select_alpn, s);
-    if (cfg->tls_key_password) {
-      SSL_CTX_set_default_passwd_cb_userdata(s->tls_context,
-                                             (void *)cfg->tls_key_password);
-    }
-    if (cfg->tls_key_password)
-      SSL_CTX_set_default_passwd_cb(s->tls_context, tls_password_cb);
-    if (SSL_CTX_use_certificate_chain_file(s->tls_context,
-                                           cfg->tls_cert_path) != 1 ||
-        SSL_CTX_use_PrivateKey_file(s->tls_context, cfg->tls_key_path,
-                                    SSL_FILETYPE_PEM) != 1 ||
-        SSL_CTX_check_private_key(s->tls_context) != 1) {
+    asciichat_error_t tls_result =
+        tls_load_server_credentials(s->tls_context, cfg->tls_cert_path,
+                                    cfg->tls_key_path, cfg->tls_key_password);
+    if (tls_result != ASCIICHAT_OK) {
       SSL_CTX_free(s->tls_context);
       s->tls_context = NULL;
       rate_limiter_destroy(s->rate_limiter);
       mutex_destroy(&s->response_mutex);
       SAFE_FREE(s);
-      return SET_ERRNO(ERROR_NETWORK,
-                       "Cannot load HTTP TLS certificate or key");
+      return tls_result;
     }
   }
   s->request_rate_limit.max_events =
@@ -1514,6 +1532,10 @@ void http_server_destroy(http_server_t **p) {
     return;
   http_server_t *s = *p;
   http_server_stop(s);
+  // The async handles keep the event loop alive from initialization onward.
+  // A server destroyed before start has no loop thread to close them.
+  if (!s->foreground_running && !uv_is_closing((uv_handle_t *)&s->stop_async))
+    stop_async_cb(&s->stop_async);
   while (uv_run(&s->loop, UV_RUN_NOWAIT) != 0)
     ;
   uv_loop_close(&s->loop);
@@ -1524,3 +1546,5 @@ void http_server_destroy(http_server_t **p) {
   SAFE_FREE(s);
   *p = NULL;
 }
+
+/** @} */

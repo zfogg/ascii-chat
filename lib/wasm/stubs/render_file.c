@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup wasm_platform
+ */
+
+/**
+ * @weakgroup wasm_platform
+ * @{
+ */
+
 #include <ascii-chat/media/render/renderer.h>
 
 asciichat_error_t render_file_create(const char *, int, int, int, int,
@@ -22,3 +32,5 @@ asciichat_error_t render_file_destroy(render_file_ctx_t *) {
 }
 
 void render_file_set_snapshot_actual_duration(render_file_ctx_t *, double) {}
+
+/** @} */

@@ -9,179 +9,52 @@
 #   - Windows: Uses vcpkg
 #
 # Output:
-#   - asciichat-bzip2 / asciichat::bzip2 - canonical consumer targets
+#   - bzip2 / asciichat::bzip2 - canonical consumer targets
 # =============================================================================
 
-# =============================================================================
-# iOS: Build from source for iOS cross-compilation
-# =============================================================================
-if(PLATFORM_IOS)
-  message(
-    STATUS
-      "Configuring ${BoldBlue}bzip2${ColorReset} from source (iOS cross-compile)..."
-  )
-  include(ExternalProject)
-
-  set(BZIP2_PREFIX "${IOS_DEPS_CACHE_DIR}/bzip2")
-  set(BZIP2_LIBRARY "${BZIP2_PREFIX}/lib/libbz2.a")
-  set(BZIP2_INCLUDE_DIR "${BZIP2_PREFIX}/include")
-
-  if(NOT EXISTS "${BZIP2_LIBRARY}")
-    message(STATUS "  bzip2 library not found in cache, will build from source")
-
-    set(BZIP2_BUILD_DIR "${IOS_DEPS_CACHE_DIR}/bzip2-build")
-    file(MAKE_DIRECTORY "${BZIP2_BUILD_DIR}")
-
-    # Get iOS SDK path
-    if(BUILD_IOS_SIM)
-      execute_process(
-        COMMAND xcrun --sdk iphonesimulator --show-sdk-path
-        OUTPUT_VARIABLE IOS_SDK_PATH OUTPUT_STRIP_TRAILING_WHITESPACE)
-    else()
-      execute_process(
-        COMMAND xcrun --sdk iphoneos --show-sdk-path
-        OUTPUT_VARIABLE IOS_SDK_PATH OUTPUT_STRIP_TRAILING_WHITESPACE)
-    endif()
-
-    message(STATUS "  Downloading bzip2 1.0.8...")
-    file(
-      DOWNLOAD
-      "https://www.sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz"
-      "${BZIP2_BUILD_DIR}/bzip2-1.0.8.tar.gz"
-      EXPECTED_HASH
-      SHA256=ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269
-      TIMEOUT
-      30
-      SHOW_PROGRESS)
-
-    message(STATUS "  Extracting bzip2...")
-    execute_process(
-      COMMAND ${CMAKE_COMMAND} -E tar xzf bzip2-1.0.8.tar.gz
-      WORKING_DIRECTORY "${BZIP2_BUILD_DIR}"
-      RESULT_VARIABLE EXTRACT_RESULT)
-    if(NOT EXTRACT_RESULT EQUAL 0)
-      message(FATAL_ERROR "Failed to extract bzip2")
-    endif()
-
-    externalproject_add(
-      asciichat-bzip2-ios
-      SOURCE_DIR "${BZIP2_BUILD_DIR}/bzip2-1.0.8"
-      CONFIGURE_COMMAND ""
-      BUILD_COMMAND
-        ${CMAKE_COMMAND}
-        -E
-        env
-        "CC=clang"
-        "CFLAGS=-fPIC -isysroot ${IOS_SDK_PATH} -arch ${IOS_ARCH} ${IOS_MIN_VERSION_FLAG}"
-        make
-        -j
-      INSTALL_COMMAND
-        ${CMAKE_COMMAND} -E make_directory "${BZIP2_PREFIX}/lib"
-        "${BZIP2_PREFIX}/include"
-      COMMAND
-        ${CMAKE_COMMAND} -E copy "${BZIP2_BUILD_DIR}/bzip2-1.0.8/libbz2.a"
-        "${BZIP2_LIBRARY}"
-      COMMAND
-        ${CMAKE_COMMAND} -E copy "${BZIP2_BUILD_DIR}/bzip2-1.0.8/bzlib.h"
-        "${BZIP2_INCLUDE_DIR}/bzlib.h"
-      BUILD_BYPRODUCTS "${BZIP2_LIBRARY}"
-      LOG_BUILD TRUE
-      LOG_INSTALL TRUE
-      LOG_OUTPUT_ON_FAILURE TRUE)
-  else()
-    message(
-      STATUS
-        "  ${BoldBlue}bzip2${ColorReset} library found in iOS cache: ${BoldMagenta}${BZIP2_LIBRARY}${ColorReset}"
-    )
-  endif()
-
-  # Create imported target
-  if(NOT TARGET BZip2::BZip2)
-    add_library(BZip2::BZip2 STATIC IMPORTED GLOBAL)
-    set_target_properties(
-      BZip2::BZip2
-      PROPERTIES
-        IMPORTED_LOCATION "${BZIP2_LIBRARY}" INTERFACE_INCLUDE_DIRECTORIES
-        "${BZIP2_INCLUDE_DIR}")
-  endif()
-  if(TARGET asciichat-bzip2-ios)
-    add_dependencies(BZip2::BZip2 asciichat-bzip2-ios)
-  endif()
-  if(NOT TARGET asciichat-bzip2)
-    add_library(asciichat-bzip2 INTERFACE)
-    target_link_libraries(asciichat-bzip2 INTERFACE BZip2::BZip2)
-  endif()
-  if(NOT TARGET asciichat::bzip2)
-    add_library(asciichat::bzip2 ALIAS asciichat-bzip2)
-  endif()
-
-  message(STATUS "${BoldGreen}✓${ColorReset} bzip2 (iOS): ${BZIP2_LIBRARY}")
-  return()
-endif()
-
-# =============================================================================
-# musl: Build from source
-# =============================================================================
-if(USE_MUSL)
-  message(
-    STATUS "Configuring ${BoldBlue}bzip2${ColorReset} from source (musl)...")
-
-  set(BZIP2_PREFIX "${MUSL_DEPS_DIR_STATIC}/bzip2")
-  set(BZIP2_LIBRARY "${BZIP2_PREFIX}/lib/libbz2.a")
-  set(BZIP2_INCLUDE_DIR "${BZIP2_PREFIX}/include")
-
-  if(NOT EXISTS "${BZIP2_LIBRARY}")
-    externalproject_add(
-      asciichat-bzip2-musl
-      URL https://www.sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz
+# Source builds use a standalone child graph so object files stay in build/.
+if(PLATFORM_IOS OR USE_MUSL)
+  include(${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake)
+  function(asciichat_build_bzip2)
+    asciichat_dependency_defaults()
+    dependency_cache_declare(
+      bzip2
+      URL
+      https://www.sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz
       URL_HASH
-        SHA256=ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269
-      DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-      PREFIX ${MUSL_DEPS_DIR_STATIC}/bzip2-build
-      STAMP_DIR ${MUSL_DEPS_DIR_STATIC}/bzip2-build/stamps
-      UPDATE_DISCONNECTED 1
-      BUILD_ALWAYS 0
-      CONFIGURE_COMMAND ""
-      BUILD_COMMAND
-        bash -c
-        "cd <SOURCE_DIR> && env CC=${ASCIICHAT_CLANG_EXECUTABLE} CFLAGS='${ASCIICHAT_MUSL_TARGET_FLAG} -fPIC' make -j"
-      INSTALL_COMMAND
-        bash -c
-        "mkdir -p ${BZIP2_PREFIX}/lib ${BZIP2_PREFIX}/include && cp <SOURCE_DIR>/bzlib.h ${BZIP2_PREFIX}/include/ && cp <SOURCE_DIR>/libbz2.a ${BZIP2_PREFIX}/lib/"
-      BUILD_BYPRODUCTS ${BZIP2_LIBRARY}
-      LOG_BUILD TRUE
-      LOG_INSTALL TRUE
-      LOG_OUTPUT_ON_FAILURE TRUE)
-  else()
-    message(
-      STATUS
-        "  ${BoldBlue}bzip2${ColorReset} library found in cache: ${BoldMagenta}${BZIP2_LIBRARY}${ColorReset}"
-    )
-    add_custom_target(asciichat-bzip2-musl)
-  endif()
-
-  # Create imported target for bzip2 to match system find_package behavior
+      SHA256=ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269
+      DOWNLOAD_EXTRACT_TIMESTAMP
+      TRUE)
+    fetchcontent_getproperties(bzip2)
+    if(NOT bzip2_POPULATED)
+      dependency_cache_populate(bzip2)
+    endif()
+    include(
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+    asciichat_cached_child_library(
+      bzip2
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/bzip2"
+      "${bzip2_SOURCE_DIR}"
+      BZIP2_SOURCE_DIR
+      bzip2
+      bzip2
+      bz2
+      _bzip2_child_binary)
+    target_include_directories(bzip2 INTERFACE "${bzip2_SOURCE_DIR}")
+    get_target_property(_bzip2_archive bzip2 IMPORTED_LOCATION)
+    set(BZIP2_LIBRARY "${_bzip2_archive}" PARENT_SCOPE)
+    set(BZIP2_LIBRARIES "${_bzip2_archive}" PARENT_SCOPE)
+    set(BZIP2_INCLUDE_DIR "${bzip2_SOURCE_DIR}" PARENT_SCOPE)
+    set(BZIP2_INCLUDE_DIRS "${bzip2_SOURCE_DIR}" PARENT_SCOPE)
+    set(BZIP2_FOUND TRUE PARENT_SCOPE)
+  endfunction()
+  asciichat_build_bzip2()
   if(NOT TARGET BZip2::BZip2)
-    add_library(BZip2::BZip2 STATIC IMPORTED GLOBAL)
-    set_target_properties(
-      BZip2::BZip2
-      PROPERTIES
-        IMPORTED_LOCATION "${BZIP2_LIBRARY}" INTERFACE_INCLUDE_DIRECTORIES
-        "${BZIP2_INCLUDE_DIR}")
-  endif()
-  if(NOT TARGET asciichat-bzip2)
-    add_library(asciichat-bzip2 INTERFACE)
-    target_link_libraries(asciichat-bzip2 INTERFACE BZip2::BZip2)
+    add_library(BZip2::BZip2 ALIAS bzip2)
   endif()
   if(NOT TARGET asciichat::bzip2)
-    add_library(asciichat::bzip2 ALIAS asciichat-bzip2)
+    add_library(asciichat::bzip2 ALIAS bzip2)
   endif()
-
-  # Create placeholder directories so CMake validation doesn't fail at configure
-  # time
-  file(MAKE_DIRECTORY "${BZIP2_INCLUDE_DIR}")
-
-  message(STATUS "${BoldGreen}✓${ColorReset} bzip2 (musl): ${BZIP2_LIBRARY}")
   return()
 endif()
 
@@ -219,8 +92,36 @@ if(WIN32)
     )
   endif()
 else()
-  # Try to find bzip2 via CMake config first, then fall back to pkg-config.
+  # Debian and Ubuntu ship headers and the library without a bzip2.pc file.
+  # Prefer CMake's module finder after an upstream config package.
   find_package(BZip2 QUIET CONFIG)
+  if(NOT TARGET BZip2::BZip2)
+    find_package(BZip2 QUIET MODULE)
+  endif()
+  # Clang's compiler ABI probe does not always populate the Debian multiarch
+  # suffix. Ask the host packaging tools when the normal search missed it.
+  if(NOT TARGET BZip2::BZip2
+     AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT CMAKE_CROSSCOMPILING)
+    find_program(_dpkg_architecture dpkg-architecture)
+    if(_dpkg_architecture)
+      execute_process(
+        COMMAND "${_dpkg_architecture}" -qDEB_HOST_MULTIARCH
+        OUTPUT_VARIABLE _bzip2_arch OUTPUT_STRIP_TRAILING_WHITESPACE)
+      find_library(
+        BZIP2_LIBRARY_RELEASE
+        NAMES bz2
+        HINTS "/usr/lib/${_bzip2_arch}")
+      find_path(BZIP2_INCLUDE_DIR bzlib.h HINTS /usr/include)
+      if(BZIP2_LIBRARY_RELEASE AND BZIP2_INCLUDE_DIR)
+        find_package(BZip2 REQUIRED MODULE)
+      endif()
+    endif()
+  endif()
+
+  if(NOT TARGET BZip2::BZip2)
+    # Bypass package redirects installed by dependency subprojects.
+    include("${CMAKE_ROOT}/Modules/FindBZip2.cmake")
+  endif()
 
   if(NOT TARGET BZip2::BZip2)
     include(FindPkgConfig)
@@ -233,12 +134,12 @@ endif()
 
 # Some distro BZip2 config files report success without publishing the
 # conventional target.  Normalize both discovery paths to one target.
-if(NOT TARGET asciichat-bzip2)
-  add_library(asciichat-bzip2 INTERFACE)
-  target_link_libraries(asciichat-bzip2 INTERFACE BZip2::BZip2)
+if(NOT TARGET bzip2)
+  add_library(bzip2 INTERFACE)
+  target_link_libraries(bzip2 INTERFACE BZip2::BZip2)
 endif()
 if(NOT TARGET asciichat::bzip2)
-  add_library(asciichat::bzip2 ALIAS asciichat-bzip2)
+  add_library(asciichat::bzip2 ALIAS bzip2)
 endif()
 
 message(STATUS "${BoldGreen}✓${ColorReset} bzip2 found")

@@ -7,8 +7,8 @@
 #include <ascii-chat/stats/runtime.h>
 #include <ascii-chat/tui/input.h>
 /**
- * @file discovery/main.c
- * @ingroup discovery_main
+ * @file
+ * @ingroup discovery
  * @brief ascii-chat Discovery Mode Entry Point
  *
  * Discovery mode enables zero-configuration video chat where participants
@@ -39,6 +39,11 @@
  * @version 1.0
  */
 
+/**
+ * @weakgroup discovery
+ * @{
+ */
+
 #include <ascii-chat/tui/notice.h>
 #include <recast/defer.h>
 
@@ -60,6 +65,7 @@
 #include <ascii-chat/network/acip/client.h>
 #include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/packet/parsing.h>
+#include <ascii-chat/network/webrtc/webrtc.h>
 #include <ascii-chat/otel.h>
 #include <ascii-chat/tui/splash.h>
 #include <ascii-chat/video/h265/encoder.h>
@@ -163,6 +169,7 @@ typedef struct {
 
 static void *discovery_host_audio_capture(void *user_data) {
   discovery_host_audio_capture_t *capture = user_data;
+  bool reported_audio = false;
   float samples[(OPUS_FRAME_SAMPLES * AUDIO_CHANNELS)];
   while (atomic_load_bool(&capture->running) && !should_exit()) {
     size_t count = session_audio_read_captured(
@@ -175,6 +182,10 @@ static void *discovery_host_audio_capture(void *user_data) {
         capture->host, capture->participant_id, samples, count);
     if (capture->result != ASCIICHAT_OK)
       break;
+    if (!reported_audio) {
+      log_info("Discovery captured host audio");
+      reported_audio = true;
+    }
   }
   atomic_store_bool(&capture->running, false);
   return NULL;
@@ -196,6 +207,7 @@ static void discovery_host_audio_join(discovery_host_audio_capture_t *capture) {
 
 static void *discovery_audio_send_thread(void *user_data) {
   discovery_video_receiver_t *ctx = user_data;
+  bool reported_audio = false;
   float samples[(OPUS_FRAME_SAMPLES * AUDIO_CHANNELS)];
   uint8_t encoded[CLIENT_AUDIO_PIPELINE_MAX_OPUS_PACKET];
   while (atomic_load_bool(&ctx->running) && !should_exit()) {
@@ -224,6 +236,10 @@ static void *discovery_audio_send_thread(void *user_data) {
       atomic_store_bool(&ctx->running, false);
       break;
     }
+    if (!reported_audio) {
+      log_info("Discovery sent Opus audio");
+      reported_audio = true;
+    }
   }
   return NULL;
 }
@@ -249,6 +265,7 @@ static asciichat_error_t discovery_play_samples(const float *samples,
   discovery_video_receiver_t *receiver = context;
   if (!receiver->audio)
     return ASCIICHAT_OK;
+  app_caption_audio(samples, count);
   size_t observed_count = count;
   double energy = 0;
   if (GET_OPTION(test_audio))
@@ -446,8 +463,8 @@ static void on_discovery_error(asciichat_error_t error, const char *message,
                                void *user_data) {
   discovery_ui_state_t *ui = user_data;
   mutex_lock(&ui->mutex);
-  SAFE_STRNCPY(ui->error, message ? message : "Unknown discovery error",
-               sizeof(ui->error));
+  snprintf(ui->error, sizeof(ui->error), "%s",
+           message ? message : "Unknown discovery error");
   ui->error_code = error;
   mutex_unlock(&ui->mutex);
   log_error("%s", asciichat_error_format(
@@ -542,6 +559,12 @@ role_dispatch:
       return ASCIICHAT_OK;
     }
     result = discovery_session_process(g_discovery, 50 * NS_PER_MS_INT);
+    // Error callbacks request shutdown as well as recording the terminal
+    // state. Preserve that failure before the next iteration observes exit;
+    // otherwise the attempt appears successful with an outstanding error.
+    if (g_discovery->state == DISCOVERY_STATE_FAILED)
+      return g_discovery->error != ASCIICHAT_OK ? g_discovery->error
+                                                : ERROR_NETWORK;
     if (result != ASCIICHAT_OK && result != ERROR_NETWORK_TIMEOUT) {
       log_error("Discovery session process failed %s",
                 asciichat_error_format(NULL, result));
@@ -988,6 +1011,13 @@ role_dispatch:
             }
             send_end = time_get_ns();
             image_destroy(processed);
+            if (!fatal_video && result == ERROR_NETWORK && should_exit()) {
+              // The receive worker can close the transport while an upload
+              // is still being encoded during a local shutdown.
+              errno_scope_end(frame_scope, ASCIICHAT_ERRNO_HANDLED);
+              result = ASCIICHAT_OK;
+              break;
+            }
             if (!fatal_video && result == ERROR_BUFFER_FULL) {
               LOG_ERRNO_IF_SET(
                   "Dropping video frame while the upload queue is full");
@@ -1223,6 +1253,9 @@ int discovery_main(void) {
   }
 
   acip_websocket_runtime_destroy(&websocket_runtime);
+  // Peer connections and their workers are gone; release libdatachannel's
+  // process-wide worker pool before reporting leaks.
+  webrtc_destroy();
   splash_clear_discovery_session();
   char discovery_error[sizeof(ui.error)];
   mutex_lock(&ui.mutex);
@@ -1241,3 +1274,5 @@ int discovery_main(void) {
   mutex_destroy(&ui.mutex);
   return (session_result == ASCIICHAT_OK) ? 0 : (int)session_result;
 }
+
+/** @} */

@@ -1,8 +1,13 @@
 /**
- * @file config.c
+ * @file
  * @ingroup config
  * @brief 📋 TOML configuration file parser with schema validation and CLI
  * override support
+ */
+
+/**
+ * @weakgroup config
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -1246,12 +1251,12 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode,
     config_path_expanded = expand_path(config_path);
     if (!config_path_expanded) {
       // If expansion fails, try using as-is (might already be absolute)
-      config_path_expanded = platform_strdup(config_path);
+      SAFE_STRDUP(config_path_expanded, config_path);
     }
   } else {
     // Use default location with XDG support
     char *config_dir = get_config_dir();
-    defer(SAFE_FREE(config_dir));
+    defer(free(config_dir));
     if (config_dir) {
       size_t len = strlen(config_dir) + strlen("config.toml") + 1;
       config_path_expanded = SAFE_MALLOC(len, char *);
@@ -1289,7 +1294,7 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode,
   // the sandbox validator, which is intended for untrusted path-valued
   // options and can reject valid drive-qualified paths.
   if (config_path) {
-    validated_config_path = platform_strdup(config_path_expanded);
+    SAFE_STRDUP(validated_config_path, config_path_expanded);
     if (!validated_config_path) {
       SAFE_FREE(config_path_expanded);
       return SET_ERRNO(ERROR_MEMORY, "Failed to copy config file path");
@@ -1736,7 +1741,7 @@ asciichat_error_t config_create_default(const char *config_path) {
     // Expand and validate the path
     config_path_expanded = expand_path(config_path);
     if (!config_path_expanded) {
-      config_path_expanded = platform_strdup(config_path);
+      SAFE_STRDUP(config_path_expanded, config_path);
     }
 
     if (!config_path_expanded) {
@@ -1779,7 +1784,8 @@ asciichat_error_t config_create_default(const char *config_path) {
     }
 
     // Create directory if needed
-    char *dir_path = platform_strdup(config_path_expanded);
+    char *dir_path = NULL;
+    SAFE_STRDUP(dir_path, config_path_expanded);
     if (!dir_path) {
       return SET_ERRNO(ERROR_MEMORY,
                        "Failed to allocate memory for directory path");
@@ -1875,7 +1881,7 @@ asciichat_error_t config_load_system_and_user(asciichat_mode_t detected_mode,
         }
         SAFE_FREE(path);
       }
-      SAFE_FREE(config_dir);
+      free(config_dir);
     }
   }
 
@@ -1928,3 +1934,5 @@ asciichat_error_t config_load_system_and_user(asciichat_mode_t detected_mode,
 
   return result;
 }
+
+/** @} */

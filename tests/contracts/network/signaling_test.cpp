@@ -30,6 +30,8 @@ static void setup(void) {
   log_init(NULL, LOG_FATAL, false, false);
   REQUIRE((options_state_init()) == (ASCIICHAT_OK));
   send_result = ASCIICHAT_OK;
+  sends = 0;
+  packet_length = 0;
 }
 static void teardown(void) {
   webrtc_set_acds_transport(NULL);
@@ -48,6 +50,11 @@ static webrtc_signaling_callbacks_t callbacks(bool direct) {
   return webrtc_get_signaling_callbacks();
 }
 
+struct SignalingFixture {
+  SignalingFixture() { setup(); }
+  ~SignalingFixture() { teardown(); }
+};
+
 static const uint8_t *payload(packet_type_t type, size_t length) {
   REQUIRE((packet_length) == (sizeof(packet_header_t) + length));
   packet_header_t header;
@@ -59,7 +66,8 @@ static const uint8_t *payload(packet_type_t type, size_t length) {
   return data;
 }
 
-TEST_CASE(
+TEST_CASE_METHOD(
+    SignalingFixture,
     "signaling/"
     "sdp_offer_and_answer_preserve_identity_payload_and_network_byte_order",
     "[signaling] [contract]") {
@@ -85,7 +93,8 @@ TEST_CASE(
   }
 }
 
-TEST_CASE(
+TEST_CASE_METHOD(
+    SignalingFixture,
     "signaling/"
     "ice_candidate_and_mid_have_separate_terminators_and_candidate_only_length",
     "[signaling] [contract]") {
@@ -111,8 +120,10 @@ TEST_CASE(
   }
 }
 
-TEST_CASE("signaling/disconnected_and_unconfigured_signaling_cannot_send",
-          "[signaling] [contract]") {
+TEST_CASE_METHOD(
+    SignalingFixture,
+    "signaling/disconnected_and_unconfigured_signaling_cannot_send",
+    "[signaling] [contract]") {
   webrtc_signaling_callbacks_t cb = webrtc_get_signaling_callbacks();
   REQUIRE((cb.send_sdp(session, remote, "offer", "v=0", cb.user_data)) ==
           (ERROR_INVALID_STATE));
@@ -136,7 +147,8 @@ TEST_CASE("signaling/disconnected_and_unconfigured_signaling_cannot_send",
   REQUIRE((sends) == (0));
 }
 
-TEST_CASE(
+TEST_CASE_METHOD(
+    SignalingFixture,
     "signaling/"
     "invalid_or_oversized_payloads_are_rejected_and_transport_errors_propagate",
     "[signaling] [contract]") {
@@ -168,7 +180,8 @@ TEST_CASE(
   }
 }
 
-TEST_CASE(
+TEST_CASE_METHOD(
+    SignalingFixture,
     "signaling/data_channel_cleanup_does_not_release_the_borrowed_transport",
     "[signaling] [contract]") {
   REQUIRE((webrtc_get_transport()) == nullptr);

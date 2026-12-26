@@ -1,9 +1,14 @@
+/**
+ * @weakgroup consensus
+ * @{
+ */
+
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/sizes.h>
 /**
- * @file network/consensus/topology.h
- * @brief Ring topology management
+ * @file
  * @ingroup consensus
+ * @brief Ring topology management
  */
 
 #pragma once
@@ -114,3 +119,5 @@ asciichat_error_t consensus_topology_get_all(
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

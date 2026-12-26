@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup video
+ */
+
+/**
+ * @weakgroup video
+ * @{
+ */
+
 #include <ascii-chat/common.h>
 #include <ascii-chat/otel.h>
 #include <ascii-chat/util/overflow.h>
@@ -20,6 +30,11 @@ outbuf_t *ascii_render_set_output_target(outbuf_t *target) {
 
 static void prepare_output(ascii_frame_t *frame, size_t capacity,
                            outbuf_t *target) {
+  /* Large frames usually compress well. Grow the buffer on demand instead of
+   * allocating the full worst-case ANSI output before emitting any cells. */
+  const size_t eager_capacity = 16u * 1024u * 1024u;
+  if (capacity > eager_capacity)
+    capacity = eager_capacity;
   frame->output_target = target;
   if (target) {
     if (target->cap < capacity) {
@@ -235,3 +250,5 @@ void ascii_frame_emit_halfrow(ascii_frame_t *frame, ascii_color_t mode,
   emit_row_end(&frame->output, mode != ASCII_COLOR_NONE, more_rows);
   ++frame->row;
 }
+
+/** @} */

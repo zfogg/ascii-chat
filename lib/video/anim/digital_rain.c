@@ -1,7 +1,12 @@
 /**
- * @file video/anim/digital_rain.c
+ * @file
  * @ingroup video
  * @brief Matrix-style digital rain effect implementation
+ */
+
+/**
+ * @weakgroup video
+ * @{
  */
 
 #include "backends.h"
@@ -14,6 +19,7 @@
 #include <ascii-chat/video/rgba/color_filter.h>
 #include <math.h>
 #include <recast/defer.h>
+#include <stdckdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -433,9 +439,10 @@ char *digital_rain_render_at(digital_rain_t *rain, const char *frame,
                                    &rain->color_b);
 
   size_t input_len = strlen(frame);
-  if (input_len > (SIZE_MAX - 1024) / 48)
+  size_t output_capacity;
+  if (ckd_mul(&output_capacity, input_len, 48) ||
+      ckd_add(&output_capacity, output_capacity, 1024))
     return NULL;
-  size_t output_capacity = input_len * 48 + 1024;
   char *output = SAFE_MALLOC(output_capacity, char *);
   if (!output)
     return NULL;
@@ -543,3 +550,5 @@ char *digital_rain_render_at(digital_rain_t *rain, const char *frame,
   rain->first_frame = false;
   return output;
 }
+
+/** @} */

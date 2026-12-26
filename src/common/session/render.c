@@ -1,6 +1,6 @@
 #include <ascii-chat/otel.h>
 /**
- * @file session/render.c
+ * @file
  * @ingroup session
  * @brief Unified render loop implementation for all display modes
  *
@@ -10,6 +10,11 @@
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup session
+ * @{
  */
 
 #include "session/capture.h"
@@ -549,3 +554,5 @@ asciichat_error_t session_render_loop(
 
   return capture_result;
 }
+
+/** @} */

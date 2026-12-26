@@ -228,3 +228,17 @@ foreach(relative_path IN ITEMS src/common/file-utils.cpp src/lib/crypto/mem.h)
     )
   endif()
 endforeach()
+
+# vcpkg's pthreads4w header (_ptw32.h) evaluates `defined(HAVE_STDINT_H) &&
+# HAVE_STDINT_H == 1`, which fails to preprocess when CMake defines
+# HAVE_STDINT_H with an empty value.
+set(path "${RNP_SOURCE_DIR}/src/lib/config.h.in")
+file(READ "${path}" source)
+if(source MATCHES "#cmakedefine HAVE_STDINT_H\r?\n")
+  string(REPLACE "#cmakedefine HAVE_STDINT_H\n" "#cmakedefine HAVE_STDINT_H 1\n"
+         source "${source}")
+  string(REPLACE "#cmakedefine HAVE_STDINT_H\r\n"
+         "#cmakedefine HAVE_STDINT_H 1\r\n" source "${source}"
+  )
+  file(WRITE "${path}" "${source}")
+endif()

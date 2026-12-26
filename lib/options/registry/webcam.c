@@ -1,7 +1,7 @@
 /**
- * @file webcam.c
- * @brief Webcam capture options
+ * @file
  * @ingroup options
+ * @brief Webcam capture options
  *
  * Options for selecting and configuring webcam devices, test patterns,
  * and device listing.
@@ -10,6 +10,12 @@
  * @date January 2026
  */
 
+/**
+ * @weakgroup options
+ * @{
+ */
+
+#include <ascii-chat/options/help.inc>
 #include <ascii-chat/util/string.h>
 #include <options/registry/common.h>
 #include <options/registry/metadata.h>
@@ -28,8 +34,6 @@ static bool parse_test_pattern(const char *arg, void *dest, char **error_msg) {
   return true;
 }
 
-const char *pattern_values[] = {"0", "1", NULL};
-
 // ============================================================================
 // WEBCAM CATEGORY - Webcam capture options
 // ============================================================================
@@ -39,9 +43,9 @@ const registry_entry_t g_webcam_entries[] = {
      'c',
      OPTION_TYPE_INT,
      offsetof(options_t, webcam_index),
-     &default_webcam_index_value,
+     OPT_FLAG_WEBCAM_WEBCAM_INDEX_DEFAULT,
      sizeof(((options_t *)0)->webcam_index),
-     "Webcam device index to use for video input.",
+     OPTION_HELP_WEBCAM_WEBCAM_INDEX,
      "WEBCAM",
      NULL,
      false,
@@ -59,10 +63,9 @@ const registry_entry_t g_webcam_entries[] = {
      '\0',
      OPTION_TYPE_CALLBACK,
      offsetof(options_t, test_pattern),
-     NULL,
+     OPT_FLAG_WEBCAM_TEST_PATTERN_DEFAULT,
      sizeof(bool),
-     "Use synthetic video: 0 = gradient and square (default), 1 = rainbow and "
-     "circle.",
+     OPTION_HELP_WEBCAM_TEST_PATTERN,
      "WEBCAM",
      "[0|1]",
      false,
@@ -78,9 +81,9 @@ const registry_entry_t g_webcam_entries[] = {
      '\0',
      OPTION_TYPE_ACTION,
      0,
-     NULL,
+     OPT_FLAG_WEBCAM_LIST_WEBCAMS_DEFAULT,
      0,
-     "List available webcam devices by index and exit.",
+     OPTION_HELP_WEBCAM_LIST_WEBCAMS,
      "WEBCAM",
      NULL,
      false,
@@ -94,3 +97,5 @@ const registry_entry_t g_webcam_entries[] = {
      NULL},
 
     REGISTRY_TERMINATOR()};
+
+/** @} */

@@ -4,10 +4,15 @@
 
 #include <ascii-chat/otel.h>
 /**
- * @file crypto/handshake/common.c
+ * @file
  * @ingroup handshake
  * @brief Common handshake functions: initialization, cleanup, encryption,
  * rekeying
+ */
+
+/**
+ * @weakgroup handshake
+ * @{
  */
 
 #include <ascii-chat/asciichat_errno.h>
@@ -75,7 +80,12 @@ crypto_handshake_set_parameters(crypto_handshake_context_t *ctx,
                      "Invalid parameters: ctx=%p, params=%p", ctx, params);
   }
 
-  ctx->crypto_ctx.encrypt_data = params->selected_cipher != CIPHER_ALGO_NONE;
+  if (params->selected_cipher != CIPHER_ALGO_NONE &&
+      params->selected_cipher != CIPHER_ALGO_XCHACHA20_POLY1305)
+    return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+                     "ACIP protocol mismatch: unsupported record cipher");
+  ctx->crypto_ctx.encrypt_data =
+      params->selected_cipher == CIPHER_ALGO_XCHACHA20_POLY1305;
 
   // Client receives network byte order and must convert
   // Server uses host byte order and must NOT convert
@@ -371,3 +381,5 @@ crypto_handshake_get_context(const crypto_handshake_context_t *ctx) {
     return NULL;
   return &ctx->crypto_ctx;
 }
+
+/** @} */

@@ -1,6 +1,6 @@
 /**
- * @file musl_c23_compat.c
- * @ingroup util
+ * @file
+ * @ingroup platform
  * @brief 🔄 musl C23 compatibility wrappers for __isoc23_* symbol aliases
  * (glibc 2.38+ compatibility)
  *
@@ -11,6 +11,11 @@
  * References:
  * - https://reviews.llvm.org/D158943
  * - https://groups.google.com/g/osv-dev/c/zDx0qThbtEE
+ */
+
+/**
+ * @weakgroup platform
+ * @{
  */
 
 #include <limits.h>
@@ -416,3 +421,5 @@ int random_r(struct random_data *restrict buf, int32_t *restrict result) {
 
   return 0;
 }
+
+/** @} */

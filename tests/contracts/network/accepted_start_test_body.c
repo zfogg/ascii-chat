@@ -1,12 +1,6 @@
-<<<<<<<< HEAD:tests/contracts/network/accepted_start_test_body.c
 #include "../../catch2_c_assertions.h"
 #include <ascii-chat/common.h>
 #include <ascii-chat/network/tcp/async.h>
-========
-#include <ascii-chat/common.h>
-#include <ascii-chat/network/tcp/async.h>
-#include <catch2/catch_test_macros.hpp>
->>>>>>>> 66dd08144 (chore: checkpoint pre-ios-rebase worktree):tests/contracts/network/accepted_start_test.cpp
 
 static platform_event_close_fn failed_close;
 static void *failed_arg;

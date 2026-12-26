@@ -1,9 +1,24 @@
+/**
+ * @weakgroup session
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup session
+ */
+
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/buffer.h>
 #include <ascii-chat/network/acip/client.h>
 #include <ascii-chat/network/acip/settings.h>
 #include <libplatform/terminal.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /* Callbacks borrow decoded buffers for the duration of the call. Device and UI
  * ownership remain with the mode; one receive worker owns this protocol state.
@@ -41,6 +56,12 @@ typedef struct {
   uint64_t packets_received;
   uint64_t frames_received;
   uint64_t frames_skipped_viewport;
+  render_dimensions_packet_t
+      pending_dimensions; // Announced, awaiting its frame.
+  render_dimensions_packet_t received_dimensions; // Latest validated geometry.
+  render_dimensions_packet_t
+      rendered_dimensions;   // Published only at presentation.
+  uint32_t rendered_effects; // Validated FRAME_RENDER_CONTRACT_* flags.
   uint64_t audio_packets_received;
   uint32_t active_client_count;
   bool server_state_initialized;
@@ -57,24 +78,30 @@ typedef struct {
    */
 } session_protocol_t;
 
-void session_protocol_init(session_protocol_t *protocol,
-                           acip_transport_t *transport,
-                           session_protocol_media_t media,
-                           acip_client_callbacks_t control);
+ASCIICHAT_API void session_protocol_init(session_protocol_t *protocol,
+                                         acip_transport_t *transport,
+                                         session_protocol_media_t media,
+                                         acip_client_callbacks_t control);
 /* Dispatch borrows its payload from the shared connection executor. */
-asciichat_error_t session_protocol_dispatch(session_protocol_t *protocol,
-                                            packet_type_t type,
-                                            const void *payload, size_t length);
+ASCIICHAT_API asciichat_error_t
+session_protocol_dispatch(session_protocol_t *protocol, packet_type_t type,
+                          const void *payload, size_t length);
 
 /* Physical capability advertisement for the initial join. */
-void session_protocol_build_capabilities(
-    unsigned short width, unsigned short height,
-    terminal_capabilities_packet_t *packet);
+ASCIICHAT_API void
+session_protocol_build_capabilities(unsigned short width, unsigned short height,
+                                    terminal_capabilities_packet_t *packet);
 typedef asciichat_error_t (*session_protocol_send_settings_fn)(
     const options_t *values, uint32_t request, void *context);
 /* Call on the connection owner thread. UI publishes automatic dimensions
  * through options. Each connection retains its own last successfully advertised
  * size; failed sends are retried. */
-asciichat_error_t session_protocol_update_settings(
+ASCIICHAT_API asciichat_error_t session_protocol_update_settings(
     terminal_size_t *advertised, uint64_t *advertised_revision,
     session_protocol_send_settings_fn send, void *context);
+
+#ifdef __cplusplus
+}
+#endif
+
+/** @} */

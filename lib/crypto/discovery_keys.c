@@ -1,10 +1,15 @@
 /**
- * @file crypto/discovery_keys.c
- * @brief Discovery Server Public Key Trust Management Implementation
+ * @file
  * @ingroup crypto
+ * @brief Discovery Server Public Key Trust Management Implementation
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date January 2026
+ */
+
+/**
+ * @weakgroup crypto
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -72,7 +77,8 @@ static bool is_official_server(const char *acds_server) {
   }
 
   // Check official production server
-  if (strcmp(server_lower, ACDS_OFFICIAL_SERVER) == 0) {
+  if (strcmp(server_lower, ACDS_OFFICIAL_SERVER) == 0 ||
+      strcmp(server_lower, "discovery.ascii-chat.com") == 0) {
     return true;
   }
 
@@ -157,7 +163,7 @@ asciichat_error_t discovery_keys_get_cache_path(const char *acds_server,
                 "%s" ACDS_KEYS_CACHE_DIR PATH_SEPARATOR_STR
                 "%s" PATH_SEPARATOR_STR "key.pub",
                 config_dir, acds_server);
-  SAFE_FREE(config_dir);
+  free(config_dir);
 
   return ASCIICHAT_OK;
 }
@@ -408,3 +414,5 @@ discovery_keys_verify(const char *acds_server, const char *key_spec,
   log_debug("ACDS key verification successful for: %s", acds_server);
   return ASCIICHAT_OK;
 }
+
+/** @} */

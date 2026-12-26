@@ -13,6 +13,7 @@
 
 typedef struct {
   atomic_t bytes, sent, closed;
+  atomic_t block_send, send_entered, release_send;
   atomic_t traffic_class;
   asciichat_error_t failure;
   bool omit_context;
@@ -24,8 +25,13 @@ static size_t queued(acip_transport_t *transport) {
 static asciichat_error_t backend_send(acip_transport_t *transport,
                                       const void *data, size_t size) {
   ASCIICHAT_WORKER_ASSERT(data && size >= sizeof(packet_header_t));
-  backend_t *backend = transport->impl_data;
+  backend_t *backend = static_cast<backend_t *>(transport->impl_data);
   atomic_fetch_add_u64(&backend->sent, 1);
+  if (atomic_load_bool(&backend->block_send)) {
+    atomic_store_bool(&backend->send_entered, true);
+    while (!atomic_load_bool(&backend->release_send))
+      platform_sleep_ms(1);
+  }
   if (backend->failure != ASCIICHAT_OK) {
     if (backend->omit_context) {
       SET_ERRNO(ERROR_INVALID_STATE, "Unrelated backend diagnostic");
@@ -41,7 +47,9 @@ static asciichat_error_t backend_send(acip_transport_t *transport,
   return ASCIICHAT_OK;
 }
 static asciichat_error_t close_backend(acip_transport_t *transport) {
-  atomic_store_bool(&((backend_t *)transport->impl_data)->closed, true);
+  backend_t *backend = static_cast<backend_t *>(transport->impl_data);
+  atomic_store_bool(&backend->closed, true);
+  atomic_store_bool(&backend->release_send, true);
   return ASCIICHAT_OK;
 }
 static const acip_transport_methods_t methods = {
@@ -53,7 +61,7 @@ backend_send_classified(acip_transport_t *transport,
                         const acip_send_options_t *options) {
   ASCIICHAT_WORKER_ASSERT(count == 1 && options &&
                           options->delivery == ACIP_DELIVERY_RELIABLE);
-  backend_t *backend = transport->impl_data;
+  backend_t *backend = static_cast<backend_t *>(transport->impl_data);
   atomic_store_u64(&backend->traffic_class, options->traffic_class);
   return backend_send(transport, buffers[0].data, buffers[0].len);
 }
@@ -71,7 +79,8 @@ static asciichat_error_t blocked_shutdown_send(acip_transport_t *transport,
                                                const void *data, size_t size) {
   (void)data;
   (void)size;
-  shutdown_backend_t *backend = transport->impl_data;
+  shutdown_backend_t *backend =
+      static_cast<shutdown_backend_t *>(transport->impl_data);
   atomic_store_bool(&backend->entered, true);
   while (!atomic_load_bool(&backend->interrupted))
     platform_sleep_ms(1);
@@ -79,7 +88,8 @@ static asciichat_error_t blocked_shutdown_send(acip_transport_t *transport,
 }
 
 static asciichat_error_t close_shutdown_backend(acip_transport_t *transport) {
-  shutdown_backend_t *backend = transport->impl_data;
+  shutdown_backend_t *backend =
+      static_cast<shutdown_backend_t *>(transport->impl_data);
   if (atomic_fetch_add_u64(&backend->closing, 1))
     atomic_store_bool(&backend->overlaps, true);
   interrupt_shutdown_backend(transport);
@@ -99,7 +109,7 @@ static acip_transport_t *create(void) {
 }
 static acip_admission_t submit(acip_transport_t *transport, uint16_t type,
                                uint32_t stream, size_t size, bool keyframe) {
-  uint8_t *payload = buffer_alloc(NULL, size);
+  uint8_t *payload = static_cast<uint8_t *>(buffer_alloc(NULL, size));
   ASCIICHAT_WORKER_ASSERT(payload);
   memset(payload, 0, size);
   payload[0] = keyframe ? 1 : 0;
@@ -127,10 +137,8 @@ static void await_submitted(acip_transport_t *transport, uint64_t expected) {
   }
 }
 
-TEST_CASE(
-    "transport_backpressure/"
-    "plaintext_class_reaches_backend_and_unsupported_delivery_is_rejected",
-    "[transport_backpressure] [contract]") {
+void backpressure_test_plaintext_class_reaches_backend_and_unsupported_delivery_is_rejected(
+    void) {
   log_init(NULL, LOG_ERROR, false, false);
   errno_suppress(true);
   static const acip_transport_methods_t classified_methods = {
@@ -178,9 +186,8 @@ TEST_CASE(
   log_destroy();
 }
 
-TEST_CASE("transport_backpressure/"
-          "destruction_serializes_backend_close_after_a_blocked_send_fails",
-          "[transport_backpressure] [contract]") {
+void backpressure_test_destruction_serializes_backend_close_after_a_blocked_send_fails(
+    void) {
   static const acip_transport_methods_t shutdown_methods = {
       .send = blocked_shutdown_send,
       .close = close_shutdown_backend,
@@ -197,7 +204,7 @@ TEST_CASE("transport_backpressure/"
     platform_sleep_ms(1);
   }
   acip_outbound_destroy(&transport);
-  REQUIRE((transport.outbound) == nullptr);
+  REQUIRE((transport.outbound) == NULL);
   REQUIRE((atomic_load_u64(&backend.closes)) == (2));
   REQUIRE(!(atomic_load_bool(&backend.overlaps)));
 }
@@ -206,7 +213,7 @@ typedef struct {
   uint32_t stream;
 } producer_t;
 static void *produce(void *arg) {
-  producer_t *producer = arg;
+  producer_t *producer = static_cast<producer_t *>(arg);
   for (int i = 0; i < 250; ++i)
     ASCIICHAT_WORKER_ASSERT(
         (submit(producer->transport, PACKET_TYPE_IMAGE_FRAME, producer->stream,
@@ -214,12 +221,11 @@ static void *produce(void *arg) {
   return NULL;
 }
 
-TEST_CASE("transport_backpressure/slow_peer_does_not_block_healthy_peer",
-          "[transport_backpressure] [contract]") {
+void backpressure_test_slow_peer_does_not_block_healthy_peer(void) {
   log_init(NULL, LOG_ERROR, false, false);
   errno_suppress(true);
   acip_transport_t *slow = create(), *healthy = create();
-  backend_t *backend = slow->impl_data;
+  backend_t *backend = static_cast<backend_t *>(slow->impl_data);
   atomic_store_u64(&backend->bytes, 300000);
   for (int i = 0; i < 100; ++i)
     REQUIRE((submit(slow, PACKET_TYPE_IMAGE_FRAME, 0, 10000, false)) ==
@@ -254,8 +260,7 @@ TEST_CASE("transport_backpressure/slow_peer_does_not_block_healthy_peer",
   log_destroy();
 }
 
-TEST_CASE("transport_backpressure/codec_recovery_requires_keyframe",
-          "[transport_backpressure] [contract]") {
+void backpressure_test_codec_recovery_requires_keyframe(void) {
   log_init(NULL, LOG_ERROR, false, false);
   errno_suppress(true);
   backend_t *backend;
@@ -264,7 +269,7 @@ TEST_CASE("transport_backpressure/codec_recovery_requires_keyframe",
     uint16_t type =
         codec ? PACKET_TYPE_IMAGE_FRAME_H264 : PACKET_TYPE_IMAGE_FRAME_H265;
     acip_transport_t *transport = create();
-    backend = transport->impl_data;
+    backend = static_cast<backend_t *>(transport->impl_data);
     atomic_store_u64(&backend->bytes, 300000);
     REQUIRE((submit(transport, type, 0, 1000, false)) ==
             (ACIP_ADMISSION_NEEDS_KEYFRAME));
@@ -288,9 +293,7 @@ TEST_CASE("transport_backpressure/codec_recovery_requires_keyframe",
   log_destroy();
 }
 
-TEST_CASE(
-    "transport_backpressure/concurrent_streams_obey_budget_and_keep_control",
-    "[transport_backpressure] [contract]") {
+void backpressure_test_concurrent_streams_obey_budget_and_keep_control(void) {
   log_init(NULL, LOG_ERROR, false, false);
   errno_suppress(true);
   acip_outbound_stats_t stats;
@@ -331,7 +334,7 @@ typedef struct {
 } failing_producer_t;
 
 static void *submit_control(void *arg) {
-  failing_producer_t *producer = arg;
+  failing_producer_t *producer = static_cast<failing_producer_t *>(arg);
   packet_header_t header = {.type = HOST_TO_NET_U16(PACKET_TYPE_STREAM_START)};
   socket_buffer_t buffer = {&header, sizeof(header)};
   acip_admission_t admission;
@@ -350,21 +353,54 @@ static void *submit_control(void *arg) {
   return NULL;
 }
 
+void backpressure_test_control_bypasses_audio_waiting_for_backend(void) {
+  log_init(NULL, LOG_ERROR, false, false);
+  errno_suppress(true);
+  acip_transport_t *transport = create();
+  backend_t *backend = static_cast<backend_t *>(transport->impl_data);
+  atomic_store_u64(&backend->bytes, 1);
+  REQUIRE(submit(transport, PACKET_TYPE_AUDIO_OPUS_BATCH, 1, 32, false) ==
+          ACIP_ADMISSION_ACCEPTED);
+  failing_producer_t producer = {.transport = transport};
+  platform_thread_t thread;
+  REQUIRE(platform_thread_create(&thread, "priority_control", submit_control,
+                                 &producer) == ASCIICHAT_OK);
+  uint64_t deadline = time_get_ns() + 2 * NS_PER_SEC_INT;
+  while (!atomic_load_u64(&backend->sent) && time_get_ns() < deadline)
+    platform_sleep_ms(1);
+  bool sent_before_drain = atomic_load_u64(&backend->sent) != 0;
+  // Always unblock and join the producer before making assertions.
+  atomic_store_u64(&backend->bytes, 0);
+  REQUIRE(thread_join(&thread, NULL) == ASCIICHAT_OK);
+  REQUIRE(sent_before_drain);
+  REQUIRE(producer.result == ASCIICHAT_OK);
+  acip_transport_destroy(transport);
+  buffer_system_cleanup();
+  log_destroy();
+}
+
 static void check_stopped_control(bool interrupt) {
   log_init(NULL, LOG_ERROR, false, false);
   errno_suppress(true);
   acip_transport_t *transport = create();
-  backend_t *backend = transport->impl_data;
-  atomic_store_u64(&backend->bytes, 1);
+  backend_t *backend = static_cast<backend_t *>(transport->impl_data);
+  atomic_store_bool(&backend->block_send, true);
+  REQUIRE(submit(transport, PACKET_TYPE_IMAGE_FRAME, 0, 32, false) ==
+          ACIP_ADMISSION_ACCEPTED);
+  uint64_t start = time_get_ns();
+  while (!atomic_load_bool(&backend->send_entered)) {
+    REQUIRE(time_get_ns() - start < NS_PER_SEC_INT);
+    platform_sleep_ms(1);
+  }
   failing_producer_t producer = {.transport = transport};
   platform_thread_t thread;
   REQUIRE((platform_thread_create(&thread, "closing_control", submit_control,
                                   &producer)) == (ASCIICHAT_OK));
-  uint64_t start = time_get_ns();
+  start = time_get_ns();
   for (;;) {
     acip_outbound_stats_t stats;
     REQUIRE((acip_outbound_snapshot(transport, &stats)) == (ASCIICHAT_OK));
-    if (stats.accepted == 1)
+    if (stats.accepted == 2)
       break;
     REQUIRE((time_get_ns() - start) < (NS_PER_SEC_INT));
     platform_sleep_ms(1);
@@ -375,10 +411,18 @@ static void check_stopped_control(bool interrupt) {
     REQUIRE((acip_transport_close(transport)) == (ASCIICHAT_OK));
   REQUIRE((thread_join(&thread, NULL)) == (ASCIICHAT_OK));
   REQUIRE((producer.result) == (ERROR_NETWORK));
-  REQUIRE((atomic_load_u64(&backend->sent)) == (0));
+  REQUIRE((atomic_load_u64(&backend->sent)) == (1));
   REQUIRE((atomic_load_bool(&backend->closed)) == (!interrupt));
+  atomic_store_bool(&backend->release_send, true);
   acip_outbound_stats_t stats;
-  REQUIRE((acip_outbound_snapshot(transport, &stats)) == (ASCIICHAT_OK));
+  start = time_get_ns();
+  do {
+    REQUIRE((acip_outbound_snapshot(transport, &stats)) == (ASCIICHAT_OK));
+    if (!stats.application_bytes)
+      break;
+    REQUIRE(time_get_ns() - start < 2 * NS_PER_SEC_INT);
+    platform_sleep_ms(1);
+  } while (true);
   REQUIRE((stats.application_bytes) == (0));
   failing_producer_t later = {.transport = transport};
   submit_control(&later);
@@ -388,15 +432,13 @@ static void check_stopped_control(bool interrupt) {
   log_destroy();
 }
 
-TEST_CASE("transport_backpressure/"
-          "close_wakes_controls_waiting_behind_undrainable_backend_bytes",
-          "[transport_backpressure] [contract]") {
+void backpressure_test_close_wakes_controls_waiting_behind_undrainable_backend_bytes(
+    void) {
   check_stopped_control(false);
 }
 
-TEST_CASE("transport_backpressure/"
-          "interrupt_wakes_controls_even_without_a_backend_interrupt_method",
-          "[transport_backpressure] [contract]") {
+void backpressure_test_interrupt_wakes_controls_even_without_a_backend_interrupt_method(
+    void) {
   check_stopped_control(true);
 }
 
@@ -405,12 +447,18 @@ static void check_backend_failure(asciichat_error_t code, bool omit_context,
   log_init(NULL, LOG_ERROR, false, false);
   errno_suppress(true);
   acip_transport_t *transport = create();
-  backend_t *backend = transport->impl_data;
+  backend_t *backend = static_cast<backend_t *>(transport->impl_data);
   backend->failure = code;
   backend->omit_context = omit_context;
   backend->wrap_context = wrap_context;
-  atomic_store_u64(&backend->bytes,
-                   1); // Hold both controls until they are queued.
+  atomic_store_bool(&backend->block_send, true);
+  REQUIRE(submit(transport, PACKET_TYPE_IMAGE_FRAME, 0, 32, false) ==
+          ACIP_ADMISSION_ACCEPTED);
+  uint64_t start = time_get_ns();
+  while (!atomic_load_bool(&backend->send_entered)) {
+    REQUIRE(time_get_ns() - start < NS_PER_SEC_INT);
+    platform_sleep_ms(1);
+  }
   failing_producer_t producers[2] = {{.transport = transport},
                                      {.transport = transport}};
   platform_thread_t threads[2];
@@ -418,33 +466,31 @@ static void check_backend_failure(asciichat_error_t code, bool omit_context,
     REQUIRE((platform_thread_create(&threads[i], "failing_control",
                                     submit_control, &producers[i])) ==
             (ASCIICHAT_OK));
-  uint64_t start = time_get_ns();
+  start = time_get_ns();
   for (;;) {
     acip_outbound_stats_t stats;
     REQUIRE((acip_outbound_snapshot(transport, &stats)) == (ASCIICHAT_OK));
-    if (stats.accepted == 2)
+    if (stats.accepted == 3)
       break;
     REQUIRE(time_get_ns() - start < 2 * NS_PER_SEC_INT);
     platform_sleep_ms(1);
   }
-  atomic_store_u64(&backend->bytes, 0);
+  atomic_store_bool(&backend->release_send, true);
   for (size_t i = 0; i < 2; ++i) {
     REQUIRE((thread_join(&threads[i], NULL)) == (ASCIICHAT_OK));
     REQUIRE((producers[i].result) == (code));
     REQUIRE(producers[i].has_cause);
     REQUIRE((producers[i].cause.code) == (code));
-    REQUIRE(std::strcmp((producers[i].cause.context_message),
-                        (omit_context ? "Outbound backend submission failed"
-                         : wrap_context
-                             ? "Backend failure wrapper"
-                             : "Backend rejected outgoing packet")) == 0);
+    REQUIRE(strcmp((producers[i].cause.context_message),
+                   (omit_context   ? "Outbound backend submission failed"
+                    : wrap_context ? "Backend failure wrapper"
+                                   : "Backend rejected outgoing packet")) == 0);
     if (!omit_context) {
       REQUIRE(producers[i].detail.has_system_error);
       REQUIRE((producers[i].detail.system_errno) == (EPIPE));
-      REQUIRE(std::strcmp((producers[i].detail.function), ("backend_send")) ==
-              0);
-      REQUIRE(std::strcmp((producers[i].detail.context_message),
-                          ("Backend rejected outgoing packet")) == 0);
+      REQUIRE(strcmp((producers[i].detail.function), ("backend_send")) == 0);
+      REQUIRE(strcmp((producers[i].detail.context_message),
+                     ("Backend rejected outgoing packet")) == 0);
       if (wrap_context)
         REQUIRE((producers[i].cause.cause_id) ==
                 (producers[i].detail.error_id));
@@ -456,8 +502,8 @@ static void check_backend_failure(asciichat_error_t code, bool omit_context,
   submit_control(&later);
   REQUIRE((later.result) == (code));
   REQUIRE(later.has_cause);
-  REQUIRE(std::strcmp((later.cause.context_message),
-                      (producers[0].cause.context_message)) == 0);
+  REQUIRE(strcmp((later.cause.context_message),
+                 (producers[0].cause.context_message)) == 0);
   if (wrap_context) {
     REQUIRE((later.cause.cause_id) == (later.detail.error_id));
     REQUIRE((later.detail.cause_id) == (producers[0].detail.cause_id));
@@ -471,37 +517,28 @@ static void check_backend_failure(asciichat_error_t code, bool omit_context,
   log_destroy();
 }
 
-TEST_CASE("transport_backpressure/"
-          "unsupported_backend_preserves_failure_for_all_producers",
-          "[transport_backpressure] [contract]") {
+void backpressure_test_unsupported_backend_preserves_failure_for_all_producers(
+    void) {
   check_backend_failure(ERROR_NOT_SUPPORTED, false, false);
 }
 
-TEST_CASE(
-    "transport_backpressure/fatal_backend_preserves_failure_for_all_producers",
-    "[transport_backpressure] [contract]") {
+void backpressure_test_fatal_backend_preserves_failure_for_all_producers(void) {
   check_backend_failure(ERROR_CRYPTO, false, false);
 }
 
-TEST_CASE(
-    "transport_backpressure/backend_status_cannot_inherit_unrelated_context",
-    "[transport_backpressure] [contract]") {
+void backpressure_test_backend_status_cannot_inherit_unrelated_context(void) {
   check_backend_failure(ERROR_NETWORK_TIMEOUT, true, false);
 }
 
-TEST_CASE(
-    "transport_backpressure/wrapped_backend_preserves_nested_system_error",
-    "[transport_backpressure] [contract]") {
+void backpressure_test_wrapped_backend_preserves_nested_system_error(void) {
   check_backend_failure(ERROR_NETWORK, false, true);
 }
 
-TEST_CASE(
-    "transport_backpressure/asynchronous_media_failure_reaches_next_producer",
-    "[transport_backpressure] [contract]") {
+void backpressure_test_asynchronous_media_failure_reaches_next_producer(void) {
   log_init(NULL, LOG_ERROR, false, false);
   errno_suppress(true);
   acip_transport_t *transport = create();
-  backend_t *backend = transport->impl_data;
+  backend_t *backend = static_cast<backend_t *>(transport->impl_data);
   backend->failure = ERROR_NOT_SUPPORTED;
   REQUIRE((submit(transport, PACKET_TYPE_IMAGE_FRAME, 0, 1000, false)) ==
           (ACIP_ADMISSION_ACCEPTED));
@@ -517,42 +554,60 @@ TEST_CASE(
   submit_control(&later);
   REQUIRE((later.result) == (ERROR_NOT_SUPPORTED));
   REQUIRE(later.has_cause);
-  REQUIRE(std::strcmp((later.cause.context_message),
-                      ("Backend rejected outgoing packet")) == 0);
+  REQUIRE(strcmp((later.cause.context_message),
+                 ("Backend rejected outgoing packet")) == 0);
   REQUIRE((atomic_load_u64(&backend->sent)) == (1));
   acip_transport_destroy(transport);
   buffer_system_cleanup();
   log_destroy();
 }
 
-TEST_CASE("transport_backpressure/"
-          "expired_control_reports_timeout_without_backend_send",
-          "[transport_backpressure] [contract]") {
+void backpressure_test_expired_control_reports_timeout_without_backend_send(
+    void) {
   log_init(NULL, LOG_ERROR, false, false);
   errno_suppress(true);
   acip_transport_t *transport = create();
-  backend_t *backend = transport->impl_data;
-  atomic_store_u64(&backend->bytes, 1);
+  backend_t *backend = static_cast<backend_t *>(transport->impl_data);
+  atomic_store_bool(&backend->block_send, true);
+  REQUIRE(submit(transport, PACKET_TYPE_IMAGE_FRAME, 0, 32, false) ==
+          ACIP_ADMISSION_ACCEPTED);
+  uint64_t start = time_get_ns();
+  while (!atomic_load_bool(&backend->send_entered)) {
+    REQUIRE(time_get_ns() - start < NS_PER_SEC_INT);
+    platform_sleep_ms(1);
+  }
   failing_producer_t producer = {.transport = transport};
-  submit_control(&producer);
+  platform_thread_t thread;
+  REQUIRE(platform_thread_create(&thread, "expired_control", submit_control,
+                                 &producer) == ASCIICHAT_OK);
+  start = time_get_ns();
+  for (;;) {
+    acip_outbound_stats_t stats;
+    REQUIRE(acip_outbound_snapshot(transport, &stats) == ASCIICHAT_OK);
+    if (stats.accepted == 2)
+      break;
+    REQUIRE(time_get_ns() - start < NS_PER_SEC_INT);
+    platform_sleep_ms(1);
+  }
+  platform_sleep_ms(11000);
+  atomic_store_bool(&backend->release_send, true);
+  REQUIRE(thread_join(&thread, NULL) == ASCIICHAT_OK);
   REQUIRE((producer.result) == (ERROR_NETWORK_TIMEOUT));
   REQUIRE(producer.has_cause);
   REQUIRE((producer.cause.code) == (ERROR_NETWORK_TIMEOUT));
-  REQUIRE(std::strcmp((producer.cause.context_message),
-                      ("Outbound reliable packet expired before submission")) ==
-          0);
-  REQUIRE((atomic_load_u64(&backend->sent)) == (0));
+  REQUIRE(strcmp((producer.cause.context_message),
+                 ("Outbound reliable packet expired before submission")) == 0);
+  REQUIRE((atomic_load_u64(&backend->sent)) == (1));
   acip_transport_destroy(transport);
   buffer_system_cleanup();
   log_destroy();
 }
 
-TEST_CASE("transport_backpressure/congestion_recovers_without_terminal_error",
-          "[transport_backpressure] [contract]") {
+void backpressure_test_congestion_recovers_without_terminal_error(void) {
   log_init(NULL, LOG_ERROR, false, false);
   errno_suppress(true);
   acip_transport_t *transport = create();
-  backend_t *backend = transport->impl_data;
+  backend_t *backend = static_cast<backend_t *>(transport->impl_data);
   atomic_store_u64(&backend->bytes, ACIP_OUTBOUND_BUDGET);
   CLEAR_ERRNO_ALL();
   asciichat_errno_scope_t scope = errno_checkpoint();
@@ -571,8 +626,7 @@ TEST_CASE("transport_backpressure/congestion_recovers_without_terminal_error",
   log_destroy();
 }
 
-TEST_CASE("transport_backpressure/evicts_oldest_inactive_encoded_stream_state",
-          "[transport_backpressure] [contract]") {
+void backpressure_test_evicts_oldest_inactive_encoded_stream_state(void) {
   log_init(NULL, LOG_ERROR, false, false);
   errno_suppress(true);
   acip_transport_t *transport = create();
@@ -586,4 +640,95 @@ TEST_CASE("transport_backpressure/evicts_oldest_inactive_encoded_stream_state",
   acip_transport_destroy(transport);
   buffer_system_cleanup();
   log_destroy();
+}
+TEST_CASE("transport_backpressure/control_bypasses_waiting_audio",
+          "[transport_backpressure] [contract]") {
+  backpressure_test_control_bypasses_audio_waiting_for_backend();
+}
+
+TEST_CASE(
+    "transport_backpressure/"
+    "plaintext_class_reaches_backend_and_unsupported_delivery_is_rejected",
+    "[transport_backpressure] [contract]") {
+  backpressure_test_plaintext_class_reaches_backend_and_unsupported_delivery_is_rejected();
+}
+
+TEST_CASE("transport_backpressure/"
+          "destruction_serializes_backend_close_after_a_blocked_send_fails",
+          "[transport_backpressure] [contract]") {
+  backpressure_test_destruction_serializes_backend_close_after_a_blocked_send_fails();
+}
+
+TEST_CASE("transport_backpressure/slow_peer_does_not_block_healthy_peer",
+          "[transport_backpressure] [contract]") {
+  backpressure_test_slow_peer_does_not_block_healthy_peer();
+}
+
+TEST_CASE("transport_backpressure/codec_recovery_requires_keyframe",
+          "[transport_backpressure] [contract]") {
+  backpressure_test_codec_recovery_requires_keyframe();
+}
+
+TEST_CASE(
+    "transport_backpressure/concurrent_streams_obey_budget_and_keep_control",
+    "[transport_backpressure] [contract]") {
+  backpressure_test_concurrent_streams_obey_budget_and_keep_control();
+}
+
+TEST_CASE("transport_backpressure/"
+          "close_wakes_controls_waiting_behind_undrainable_backend_bytes",
+          "[transport_backpressure] [contract]") {
+  backpressure_test_close_wakes_controls_waiting_behind_undrainable_backend_bytes();
+}
+
+TEST_CASE("transport_backpressure/"
+          "interrupt_wakes_controls_even_without_a_backend_interrupt_method",
+          "[transport_backpressure] [contract]") {
+  backpressure_test_interrupt_wakes_controls_even_without_a_backend_interrupt_method();
+}
+
+TEST_CASE("transport_backpressure/"
+          "unsupported_backend_preserves_failure_for_all_producers",
+          "[transport_backpressure] [contract]") {
+  backpressure_test_unsupported_backend_preserves_failure_for_all_producers();
+}
+
+TEST_CASE(
+    "transport_backpressure/fatal_backend_preserves_failure_for_all_producers",
+    "[transport_backpressure] [contract]") {
+  backpressure_test_fatal_backend_preserves_failure_for_all_producers();
+}
+
+TEST_CASE(
+    "transport_backpressure/backend_status_cannot_inherit_unrelated_context",
+    "[transport_backpressure] [contract]") {
+  backpressure_test_backend_status_cannot_inherit_unrelated_context();
+}
+
+TEST_CASE(
+    "transport_backpressure/wrapped_backend_preserves_nested_system_error",
+    "[transport_backpressure] [contract]") {
+  backpressure_test_wrapped_backend_preserves_nested_system_error();
+}
+
+TEST_CASE(
+    "transport_backpressure/asynchronous_media_failure_reaches_next_producer",
+    "[transport_backpressure] [contract]") {
+  backpressure_test_asynchronous_media_failure_reaches_next_producer();
+}
+
+TEST_CASE("transport_backpressure/"
+          "expired_control_reports_timeout_without_backend_send",
+          "[transport_backpressure] [contract]") {
+  backpressure_test_expired_control_reports_timeout_without_backend_send();
+}
+
+TEST_CASE("transport_backpressure/congestion_recovers_without_terminal_error",
+          "[transport_backpressure] [contract]") {
+  backpressure_test_congestion_recovers_without_terminal_error();
+}
+
+TEST_CASE("transport_backpressure/evicts_oldest_inactive_encoded_stream_state",
+          "[transport_backpressure] [contract]") {
+  backpressure_test_evicts_oldest_inactive_encoded_stream_state();
 }

@@ -1,9 +1,17 @@
-/** @file otel.c Native telemetry lifecycle and ascii-chat instrumentation. */
+/**
+ * @file
+ * @ingroup telemetry
+ */
+
+/**
+ * @weakgroup telemetry
+ * @{
+ */
+
 #define ASCIICHAT_OTEL_IMPLEMENTATION
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define OTEL_NAME_BUFFER_SIZE 256
-#define OTEL_VERSION_BUFFER_SIZE 32
 #define OTEL_BODY_BUFFER_SIZE 4096
 #define OTEL_URL_BUFFER_SIZE 2048
 #define OTEL_NAME_EXTENDED_BUFFER_SIZE 1200
@@ -526,15 +534,14 @@ void ascii_otel_packet(ascii_otel_scope_t *scope, uint16_t type,
   if (!scope->retained || !scope->scope.span)
     return;
   const char *packet = acip_packet_type_name(type);
-  char name[OTEL_NAME_BUFFER_SIZE], version[OTEL_VERSION_BUFFER_SIZE];
+  char name[OTEL_NAME_BUFFER_SIZE];
   safe_snprintf(name, sizeof(name), "%s.%s",
                 operations[scope->scope.operation].name, packet);
-  safe_snprintf(version, sizeof(version), "%d.%d.%d", PROTOCOL_VERSION_MAJOR,
-                PROTOCOL_VERSION_MINOR, PROTOCOL_VERSION_PATCH);
   (void)otel_status(otlp_span_set_name(scope->scope.span, name),
                     "otlp_span_set_name");
   gotel_attr_string(&scope->scope, "network.protocol.name", "acip");
-  gotel_attr_string(&scope->scope, "network.protocol.version", version);
+  gotel_attr_string(&scope->scope, "network.protocol.version",
+                    PROTOCOL_VERSION_STRING);
   gotel_attr_string(&scope->scope, "network.packet.name", packet);
   gotel_attr_int(&scope->scope, "network.packet.type", type);
   gotel_attr_int(&scope->scope, "network.packet.size", (int64_t)payload_size);
@@ -564,10 +571,7 @@ void ascii_otel_shutdown(void) {
   bool producers_active =
       atomic_load_explicit(&readers, memory_order_seq_cst) != 0;
   if (worker_started) {
-    // Interrupt any exporter request before waiting for the worker. Waiting
-    // first makes cancellation unreachable when the worker is blocked in
-    // DNS/TLS/HTTP, which turns a bounded shutdown into a process hang.
-    (void)otel_status(gotel_drain(h), "Drain telemetry exporter");
+    // The worker alone advances the exporter, including its final drain.
     while (!atomic_load_explicit(&worker_done, memory_order_acquire) &&
            time_get_ns() - started < budget_ns)
       platform_sleep_ms(1);
@@ -585,6 +589,8 @@ void ascii_otel_shutdown(void) {
 #endif
     }
     if (joined != 0) {
+      // Cancellation is thread-safe while the worker still owns the exporter.
+      (void)otel_status(gotel_shutdown(h), "Cancel telemetry exporter");
       log_warn("Telemetry worker did not stop within its deadline; exporter "
                "retained until process exit");
       return;
@@ -923,6 +929,8 @@ ascii_otel_operation_t ascii_otel_failure_operation(asciichat_error_t code,
   if (code == ERROR_NETWORK_PROTOCOL || code == ERROR_NETWORK_SIZE ||
       code == ERROR_UNKNOWN_PACKET)
     return ASCII_OTEL_FAILURE_PROTOCOL;
+  if (code == ERROR_FILE_OPERATION || code == ERROR_FILE_NOT_FOUND)
+    return ASCII_OTEL_FAILURE_FILESYSTEM;
   if ((code >= ERROR_SESSION_NOT_FOUND && code <= ERROR_SESSION_FULL) ||
       code == ERROR_ACDS_STRING_TAKEN || code == ERROR_ACDS_STRING_INVALID ||
       (origin && !strncmp(origin, "ascii-chat.discovery.", 21)))
@@ -946,9 +954,10 @@ void ascii_otel_error_code(asciichat_error_t code, const char *message) {
   ascii_otel_operation_t operation = ascii_otel_failure_operation(code, origin);
   if (operation == ASCII_OTEL_OPERATION_COUNT)
     return;
-  const char *category = operation == ASCII_OTEL_FAILURE_CRYPTO ? "crypto"
-                         : operation == ASCII_OTEL_FAILURE_PROTOCOL
-                             ? "protocol"
+  const char *category = operation == ASCII_OTEL_FAILURE_CRYPTO     ? "crypto"
+                         : operation == ASCII_OTEL_FAILURE_PROTOCOL ? "protocol"
+                         : operation == ASCII_OTEL_FAILURE_FILESYSTEM
+                             ? "filesystem"
                              : "discovery";
   gotel_context_t parent = ascii_otel_context();
   ascii_otel_scope_t report
@@ -1039,3 +1048,5 @@ void ascii_otel_sqlite_catalog(sqlite3 *db,
     log_warn("Could not attach SQLite telemetry");
   release();
 }
+
+/** @} */

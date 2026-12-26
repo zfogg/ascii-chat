@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup wasm_platform
+ */
+
+/**
+ * @weakgroup wasm_platform
+ * @{
+ */
+
 #include <ascii-chat/video/h265/encoder.h>
 
 asciichat_error_t h265_encode(h265_encoder_t *, uint16_t, uint16_t,
@@ -19,3 +29,5 @@ asciichat_error_t h265_encoder_flush(h265_encoder_t *, uint8_t *,
 }
 
 void h265_encoder_request_keyframe(h265_encoder_t *) {}
+
+/** @} */

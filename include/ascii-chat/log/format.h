@@ -1,7 +1,12 @@
 /**
- * @file lib/log/format.h
- * @brief 📝 Log format parser - tokenize and compile custom log format strings
+ * @weakgroup logging
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup logging
+ * @brief 📝 Log format parser - tokenize and compile custom log format strings
  *
  * Internal header for log format parsing. This module handles parsing of format
  * strings like "[%time(%H:%M:%S)] [%level_aligned] %message" into a compiled
@@ -10,6 +15,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/log/log.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -112,14 +118,15 @@ extern "C" {
  * @note Errors are logged with details about what failed
  * @ingroup logging
  */
-log_template_t *log_template_parse(const char *format_str, bool console_only);
+ASCIICHAT_API log_template_t *log_template_parse(const char *format_str,
+                                                 bool console_only);
 
 /**
  * @brief Free compiled format structure
  * @param format Pointer to format to free (safe to call with NULL)
  * @ingroup logging
  */
-void log_template_free(log_template_t *format);
+ASCIICHAT_API void log_template_free(log_template_t *format);
 
 /**
  * @brief Apply format to a log entry and write result to buffer
@@ -153,14 +160,17 @@ void log_template_free(log_template_t *format);
  *
  * @ingroup logging
  */
-int log_template_apply(const log_template_t *format, char *buf, size_t buf_size,
-                       log_level_t level, const char *timestamp,
-                       const char *file, int line, const char *func,
-                       uint64_t tid, const char *message, bool use_colors,
-                       uint64_t time_nanoseconds);
+ASCIICHAT_API int log_template_apply(const log_template_t *format, char *buf,
+                                     size_t buf_size, log_level_t level,
+                                     const char *timestamp, const char *file,
+                                     int line, const char *func, uint64_t tid,
+                                     const char *message, bool use_colors,
+                                     uint64_t time_nanoseconds);
 
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */
 
 /** @} */

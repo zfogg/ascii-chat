@@ -1,12 +1,14 @@
 /**
+ * @file
+ * @ingroup logging
+ */
+
+/**
  * @defgroup logging Logging System
  * @ingroup module_core
  * @brief 📝 Logging API with multiple log levels and terminal output control
  *
- * @file log.h
  * @brief 📝 Logging API with multiple log levels and terminal output control
- * @ingroup logging
- * @addtogroup logging
  * @{
  *
  * This header provides a comprehensive logging system with:
@@ -25,6 +27,7 @@
 #ifndef ASCII_CHAT_LOG_LOG_H
 #define ASCII_CHAT_LOG_LOG_H
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/asciichat_errno.h>
 #include <ascii-chat/log/color.h>
 
@@ -48,7 +51,7 @@ struct color_scheme_t; /* Opaque - full definition in ui/colors.h, only included
                           in logging.c */
 typedef struct color_scheme_t color_scheme_t;
 struct session_log_buffer; /* Opaque - full definition in
-                              session/session_log_buffer.h */
+                              session/log_buffer.h */
 typedef struct session_log_buffer session_log_buffer_t;
 
 /* Include log types (must be before network/log.h to avoid circular dependency)
@@ -156,14 +159,14 @@ extern "C" {
  *       - Terminal output uses atomic fprintf/fwrite to fd
  *       - No mutex is ever acquired in the hot path
  */
-void log_init(const char *filename, log_level_t level, bool force_stderr,
-              bool use_mmap);
+ASCIICHAT_API void log_init(const char *filename, log_level_t level,
+                            bool force_stderr, bool use_mmap);
 
 /**
  * @brief Destroy the logging system and close log file
  * @ingroup logging
  */
-void log_destroy(void);
+ASCIICHAT_API void log_destroy(void);
 
 /**
  * @brief Initialize the logging system internal state (system-level init)
@@ -190,7 +193,7 @@ void log_system_destroy(void);
  * @param level Minimum log level to output
  * @ingroup logging
  */
-void log_set_level(log_level_t level);
+ASCIICHAT_API void log_set_level(log_level_t level);
 
 /**
  * @brief Get the current minimum log level
@@ -209,14 +212,15 @@ log_level_t log_get_level(void);
  * @return ASCIICHAT_OK on success, error code on failure
  * @ingroup logging
  */
-asciichat_error_t log_set_format(const char *format_str, bool console_only);
+ASCIICHAT_API asciichat_error_t log_set_format(const char *format_str,
+                                               bool console_only);
 
 /**
  * @brief Control stderr output to terminal
  * @param enabled true to enable terminal output, false to disable
  * @ingroup logging
  */
-void log_set_terminal_output(bool enabled);
+ASCIICHAT_API void log_set_terminal_output(bool enabled);
 
 /**
  * @brief Get current terminal output setting
@@ -236,7 +240,7 @@ bool log_get_terminal_output(void);
  *
  * @ingroup logging
  */
-void log_set_force_stderr(bool enabled);
+ASCIICHAT_API void log_set_force_stderr(bool enabled);
 
 /**
  * @brief Get current force_stderr setting
@@ -260,7 +264,7 @@ void log_disable_file_output(void);
  * Checks if the log file exceeds MAX_LOG_SIZE and truncates it if necessary.
  * @ingroup logging
  */
-void log_truncate_if_large(void);
+ASCIICHAT_API void log_truncate_if_large(void);
 
 /**
  * @brief Log a message at a specific level
@@ -273,8 +277,8 @@ void log_truncate_if_large(void);
  * @param ... Format arguments
  * @ingroup logging
  */
-void log_msg(log_level_t level, const char *file, int line, const char *func,
-             const char *fmt, ...);
+ASCIICHAT_API void log_msg(log_level_t level, const char *file, int line,
+                           const char *func, const char *fmt, ...);
 
 /**
  * @brief Log a message to terminal only (no file output)
@@ -337,7 +341,7 @@ void log_terminal_colored_msg_impl(log_level_t level, const char *file,
  * Writes to both log file and stderr without timestamps or log levels.
  * @ingroup logging
  */
-void log_plain_msg(const char *fmt, ...);
+ASCIICHAT_API void log_plain_msg(const char *fmt, ...);
 
 /**
  * @brief Plain logging to stderr with newline
@@ -348,7 +352,7 @@ void log_plain_msg(const char *fmt, ...);
  * trailing newline.
  * @ingroup logging
  */
-void log_plain_stderr_msg(const char *fmt, ...);
+ASCIICHAT_API void log_plain_stderr_msg(const char *fmt, ...);
 
 /**
  * @brief Plain logging to stdout with newline
@@ -359,7 +363,7 @@ void log_plain_stderr_msg(const char *fmt, ...);
  * trailing newline. Used for informational output like device listings.
  * @ingroup logging
  */
-void log_plain_stdout_msg(const char *fmt, ...);
+ASCIICHAT_API void log_plain_stdout_msg(const char *fmt, ...);
 
 /**
  * @brief Plain logging to stderr without trailing newline
@@ -381,7 +385,7 @@ void log_plain_stderr_nonewline_msg(const char *fmt, ...);
  * Writes to log file only, without terminal output.
  * @ingroup logging
  */
-void log_file_msg(const char *fmt, ...);
+ASCIICHAT_API void log_file_msg(const char *fmt, ...);
 
 /**
  * @brief Print a labeled message with color
@@ -404,7 +408,7 @@ void log_labeled(const char *label, log_color_t color, const char *message,
  * @return ANSI color code string
  * @ingroup logging
  */
-const char *log_level_color(log_color_t color);
+ASCIICHAT_API const char *log_level_color(log_color_t color);
 
 /** Resolve a color after the caller has selected an output policy.
  * Explicitly colored non-terminal output uses the portable 16-color palette.
@@ -420,10 +424,10 @@ const char *log_level_color_for_output(log_color_t color, bool enabled);
  * array.
  * @ingroup logging
  */
-const char **log_get_color_array(void);
+ASCIICHAT_API const char **log_get_color_array(void);
 
 /** Theme- and capability-aware neutral text color from the active scheme. */
-const char *log_get_foreground_color(void);
+ASCIICHAT_API const char *log_get_foreground_color(void);
 
 /** Current detected terminal color depth, shared by UI components. */
 int log_get_color_mode(void);
@@ -434,7 +438,7 @@ int log_get_color_mode(void);
  * Useful when terminal capabilities change or need to be refreshed.
  * @ingroup logging
  */
-void log_redetect_terminal_capabilities(void);
+ASCIICHAT_API void log_redetect_terminal_capabilities(void);
 
 /**
  * @brief Initialize logging color system with current terminal capabilities
@@ -444,7 +448,7 @@ void log_redetect_terminal_capabilities(void);
  *
  * @ingroup logging
  */
-void log_init_colors(void);
+ASCIICHAT_API void log_init_colors(void);
 
 /**
  * @brief Set the color scheme for logging output
@@ -455,7 +459,7 @@ void log_init_colors(void);
  *
  * @ingroup logging
  */
-void log_set_color_scheme(const color_scheme_t *scheme);
+ASCIICHAT_API void log_set_color_scheme(const color_scheme_t *scheme);
 
 /**
  * @brief Lock terminal output for exclusive access by the calling thread
@@ -474,7 +478,7 @@ void log_set_color_scheme(const color_scheme_t *scheme);
  * @return The previous terminal lock state (for nested calls)
  * @ingroup logging
  */
-bool log_lock_terminal(void);
+ASCIICHAT_API bool log_lock_terminal(void);
 
 /**
  * @brief Release terminal lock and flush buffered messages
@@ -530,11 +534,10 @@ struct acip_transport;
  * @param ... Format arguments
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-asciichat_error_t log_net_message(struct acip_transport *transport,
-                                  log_level_t level,
-                                  remote_log_direction_t direction,
-                                  const char *file, int line, const char *func,
-                                  const char *fmt, ...);
+ASCIICHAT_API asciichat_error_t
+log_net_message(struct acip_transport *transport, log_level_t level,
+                remote_log_direction_t direction, const char *file, int line,
+                const char *func, const char *fmt, ...);
 
 /**
  * @name Logging Macros
@@ -751,27 +754,39 @@ asciichat_error_t log_net_message(struct acip_transport *transport,
  * @{
  */
 
-/** @brief Rate-limited DEV logging */
+/** @brief Rate-limited DEV logging
+ * @ingroup logging
+ */
 #define log_dev_every(interval_us, fmt, ...)                                   \
   log_every(DEV, interval_us, fmt, ##__VA_ARGS__)
 
-/** @brief Rate-limited DEBUG logging */
+/** @brief Rate-limited DEBUG logging
+ * @ingroup logging
+ */
 #define log_debug_every(interval_us, fmt, ...)                                 \
   log_every(DEBUG, interval_us, fmt, ##__VA_ARGS__)
 
-/** @brief Rate-limited INFO logging */
+/** @brief Rate-limited INFO logging
+ * @ingroup logging
+ */
 #define log_info_every(interval_us, fmt, ...)                                  \
   log_every(INFO, interval_us, fmt, ##__VA_ARGS__)
 
-/** @brief Rate-limited WARN logging */
+/** @brief Rate-limited WARN logging
+ * @ingroup logging
+ */
 #define log_warn_every(interval_us, fmt, ...)                                  \
   log_every(WARN, interval_us, fmt, ##__VA_ARGS__)
 
-/** @brief Rate-limited ERROR logging */
+/** @brief Rate-limited ERROR logging
+ * @ingroup logging
+ */
 #define log_error_every(interval_us, fmt, ...)                                 \
   log_every(ERROR, interval_us, fmt, ##__VA_ARGS__)
 
-/** @brief Rate-limited FATAL logging */
+/** @brief Rate-limited FATAL logging
+ * @ingroup logging
+ */
 #define log_fatal_every(interval_us, fmt, ...)                                 \
   log_every(FATAL, interval_us, fmt, ##__VA_ARGS__)
 
@@ -865,22 +880,34 @@ asciichat_error_t log_net_message(struct acip_transport *transport,
  * @{
  */
 
-/** @brief Log DEV message every nth call */
+/** @brief Log DEV message every nth call
+ * @ingroup logging
+ */
 #define log_dev_nth(n, fmt, ...) log_nth(DEV, n, fmt, ##__VA_ARGS__)
 
-/** @brief Log DEBUG message every nth call */
+/** @brief Log DEBUG message every nth call
+ * @ingroup logging
+ */
 #define log_debug_nth(n, fmt, ...) log_nth(DEBUG, n, fmt, ##__VA_ARGS__)
 
-/** @brief Log INFO message every nth call */
+/** @brief Log INFO message every nth call
+ * @ingroup logging
+ */
 #define log_info_nth(n, fmt, ...) log_nth(INFO, n, fmt, ##__VA_ARGS__)
 
-/** @brief Log WARN message every nth call */
+/** @brief Log WARN message every nth call
+ * @ingroup logging
+ */
 #define log_warn_nth(n, fmt, ...) log_nth(WARN, n, fmt, ##__VA_ARGS__)
 
-/** @brief Log ERROR message every nth call */
+/** @brief Log ERROR message every nth call
+ * @ingroup logging
+ */
 #define log_error_nth(n, fmt, ...) log_nth(ERROR, n, fmt, ##__VA_ARGS__)
 
-/** @brief Log FATAL message every nth call */
+/** @brief Log FATAL message every nth call
+ * @ingroup logging
+ */
 #define log_fatal_nth(n, fmt, ...) log_nth(FATAL, n, fmt, ##__VA_ARGS__)
 
 /** @} */
@@ -890,22 +917,34 @@ asciichat_error_t log_net_message(struct acip_transport *transport,
  * @{
  */
 
-/** @brief Log DEV message exactly once */
+/** @brief Log DEV message exactly once
+ * @ingroup logging
+ */
 #define log_dev_once(fmt, ...) log_once(DEV, fmt, ##__VA_ARGS__)
 
-/** @brief Log DEBUG message exactly once */
+/** @brief Log DEBUG message exactly once
+ * @ingroup logging
+ */
 #define log_debug_once(fmt, ...) log_once(DEBUG, fmt, ##__VA_ARGS__)
 
-/** @brief Log INFO message exactly once */
+/** @brief Log INFO message exactly once
+ * @ingroup logging
+ */
 #define log_info_once(fmt, ...) log_once(INFO, fmt, ##__VA_ARGS__)
 
-/** @brief Log WARN message exactly once */
+/** @brief Log WARN message exactly once
+ * @ingroup logging
+ */
 #define log_warn_once(fmt, ...) log_once(WARN, fmt, ##__VA_ARGS__)
 
-/** @brief Log ERROR message exactly once */
+/** @brief Log ERROR message exactly once
+ * @ingroup logging
+ */
 #define log_error_once(fmt, ...) log_once(ERROR, fmt, ##__VA_ARGS__)
 
-/** @brief Log FATAL message exactly once */
+/** @brief Log FATAL message exactly once
+ * @ingroup logging
+ */
 #define log_fatal_once(fmt, ...) log_once(FATAL, fmt, ##__VA_ARGS__)
 
 /** @} */
@@ -923,6 +962,7 @@ asciichat_error_t log_net_message(struct acip_transport *transport,
 
 /* Forward declaration - full definition in log/mmap.h */
 struct log_mmap_config;
+/** @ingroup logging */
 typedef struct log_mmap_config log_mmap_config_t;
 
 /**
@@ -1014,7 +1054,7 @@ void log_set_session_log_buffer(session_log_buffer_t *buf);
 void log_clear_session_log_buffer(void);
 /** Borrowed history retained from log_init through log_system_destroy,
  * independent of screens. */
-session_log_buffer_t *log_get_history_buffer(void);
+ASCIICHAT_API session_log_buffer_t *log_get_history_buffer(void);
 
 /**
  * @brief Get the currently registered session log buffer
@@ -1071,8 +1111,10 @@ const char *get_level_string_padded(log_level_t level);
 // For signal handlers and initialization paths where file logging is not safe
 // Automatically chooses between text and JSON based on --json flag
 // Captures call site (file, line, function) for better debugging
-void log_console_impl(log_level_t level, const char *file, int line,
-                      const char *func, const char *message);
+ASCIICHAT_API void log_console_impl(log_level_t level, const char *file,
+                                    int line, const char *func,
+                                    const char *message);
+/** @ingroup logging */
 #define log_console(level, message)                                            \
   log_console_impl((level), __FILE__, __LINE__, __func__, (message))
 

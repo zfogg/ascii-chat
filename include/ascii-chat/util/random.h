@@ -1,5 +1,16 @@
+/**
+ * @weakgroup util
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup util
+ */
+
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/common/error_codes.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -12,7 +23,7 @@ extern "C" {
 /** Select a seed from UTF-8 bytes, or from the clock if text is NULL.
  * Call at startup before starting work that consumes random values.
  */
-void ascii_random_seed(const char *text);
+ASCIICHAT_API void ascii_random_seed(const char *text);
 
 /** Initialize an embedded instance once. NULL selects a clock seed. */
 asciichat_error_t ascii_random_seed_once(const char *text, size_t length);
@@ -38,3 +49,5 @@ static inline float ascii_random_unit(uint64_t stream, uint64_t index) {
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

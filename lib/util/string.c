@@ -1,8 +1,13 @@
 /**
- * @file util/string.c
+ * @file
  * @ingroup util
  * @brief 🔤 String manipulation utilities: ASCII escaping, trimming, case
  * conversion, and formatting
+ */
+
+/**
+ * @weakgroup util
+ * @{
  */
 
 #include <ascii-chat/common.h>
@@ -399,3 +404,5 @@ void strip_ansi_codes(const char *input, char *output, size_t output_size) {
 
   output[out_idx] = '\0';
 }
+
+/** @} */

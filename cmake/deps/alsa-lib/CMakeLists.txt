@@ -24,8 +24,12 @@ externalproject_add(
     --enable-static
     --disable-shared
     --disable-maintainer-mode
-  BUILD_COMMAND ${_env} make
-  INSTALL_COMMAND ${_env} make install
+    # Only libasound and its headers are consumed. The top-level targets also
+    # link unrelated host utilities such as aserver against static musl.
+  BUILD_COMMAND ${_env} make -C include
+  COMMAND ${_env} make -C src
+  INSTALL_COMMAND ${_env} make -C include install
+  COMMAND ${_env} make -C src install
   INSTALL_BYPRODUCTS "${ALSACACHE_PREFIX}/lib/libasound.a"
   LOG_CONFIGURE TRUE
   LOG_BUILD TRUE

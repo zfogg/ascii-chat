@@ -1,7 +1,12 @@
 /**
- * @file yt_dlp.h
- * @brief yt-dlp stream URL extraction
+ * @weakgroup media
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup media
+ * @brief yt-dlp stream URL extraction
  *
  * Encapsulates yt-dlp subprocess logic for extracting playable stream URLs
  * from URLs that yt-dlp supports (YouTube, Twitch, etc.)
@@ -10,6 +15,7 @@
 #pragma once
 
 #include "../asciichat_errno.h"
+#include "../common/limits.h"
 #include <stdbool.h>
 #include <stddef.h>
 
@@ -38,6 +44,21 @@ yt_dlp_extract_with_options(const char *url, const char *yt_dlp_options,
                             yt_dlp_request_options_t *video_options,
                             yt_dlp_request_options_t *audio_options,
                             bool (*cancel)(void *), void *data);
+
+/** An authored track advertised separately from the media streams. */
+typedef struct {
+  char url[MEDIA_STREAM_URL_SIZE];
+  char format[4];
+  yt_dlp_request_options_t request;
+} yt_dlp_subtitle_t;
+
+/** Resolve media and optionally return a matching WebVTT or SubRip track. */
+asciichat_error_t yt_dlp_extract_with_subtitle(
+    const char *url, const char *yt_dlp_options, char *output_url,
+    size_t output_size, char *audio_url, size_t audio_size,
+    yt_dlp_request_options_t *video_options,
+    yt_dlp_request_options_t *audio_options, const char *subtitle_language,
+    yt_dlp_subtitle_t *subtitle, bool (*cancel)(void *), void *data);
 
 /**
  * @brief For yt dlp request options, this is the live record that ties
@@ -100,3 +121,5 @@ bool yt_dlp_is_available(void);
 #endif
 
 /** @} */ /* media */
+
+/** @} */

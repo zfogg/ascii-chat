@@ -1,7 +1,7 @@
 include_guard(GLOBAL)
 
-add_library(asciichat-project-options INTERFACE)
-add_library(asciichat-project-includes INTERFACE)
+add_library(project-options INTERFACE)
+add_library(project-includes INTERFACE)
 
 # Apply policy to our targets after all subdirectories have declared their
 # targets.
@@ -80,8 +80,7 @@ function(asciichat_apply_project_settings directory)
       set_property(
         TARGET "${_target}"
         APPEND
-        PROPERTY
-          LINK_LIBRARIES asciichat-project-options asciichat-project-includes)
+        PROPERTY LINK_LIBRARIES project-options project-includes)
     endif()
   endforeach()
   get_property(_children DIRECTORY "${directory}" PROPERTY SUBDIRECTORIES)
@@ -91,8 +90,8 @@ function(asciichat_apply_project_settings directory)
 endfunction()
 
 function(asciichat_finalize_project_settings)
-  if(PLATFORM_IOS AND TARGET asciichat-project-options)
-    get_target_property(_proj_compile_opts asciichat-project-options
+  if(PLATFORM_IOS AND TARGET project-options)
+    get_target_property(_proj_compile_opts project-options
                         INTERFACE_COMPILE_OPTIONS)
     if(_proj_compile_opts)
       set(_filtered_compile_opts "")
@@ -105,10 +104,10 @@ function(asciichat_finalize_project_settings)
         endif()
       endforeach()
       set_target_properties(
-        asciichat-project-options
+        project-options
         PROPERTIES INTERFACE_COMPILE_OPTIONS "${_filtered_compile_opts}")
     endif()
-    get_target_property(_proj_link_opts asciichat-project-options
+    get_target_property(_proj_link_opts project-options
                         INTERFACE_LINK_OPTIONS)
     if(_proj_link_opts)
       set(_filtered_link_opts "")
@@ -121,7 +120,7 @@ function(asciichat_finalize_project_settings)
         endif()
       endforeach()
       set_target_properties(
-        asciichat-project-options
+        project-options
         PROPERTIES INTERFACE_LINK_OPTIONS "${_filtered_link_opts}")
     endif()
   endif()

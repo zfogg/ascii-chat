@@ -17,86 +17,18 @@ include(${CMAKE_SOURCE_DIR}/cmake/compilers/ProjectSettings.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/init/BuildTypes.cmake)
 # INFO: CMAKE_BUILD_TYPE is now configured.
 
-# =============================================================================
-# Dependency Cache (must come early in the configuration process)
-# =============================================================================
-# Platform roots, configuration directories, and FetchContent share one owner.
-include(${CMAKE_SOURCE_DIR}/cmake/init/DependencyCache.cmake)
-
-# Web-specific build-type cache directory for WASM/Emscripten builds
-# Keeps web dependencies separate from native build dependencies
-if(NOT DEFINED WEB_DEPS_CACHE_DIR OR WEB_DEPS_CACHE_DIR STREQUAL "")
-  set(WEB_DEPS_CACHE_DIR "${ASCIICHAT_DEPS_CACHE_ROOT}/wasm/${CMAKE_BUILD_TYPE}"
-      CACHE PATH "WASM dependency cache for current build type" FORCE)
-endif()
-
-# Web-specific source cache for FetchContent (keeps web sources separate)
-# Sources are shared across build types but kept in wasm/ subdirectory
-if(NOT DEFINED WEB_FETCHCONTENT_BASE_DIR
-   OR WEB_FETCHCONTENT_BASE_DIR STREQUAL "")
-  set(WEB_FETCHCONTENT_BASE_DIR "${ASCIICHAT_DEPS_CACHE_ROOT}/wasm/src"
-      CACHE PATH "WASM FetchContent source cache" FORCE)
-endif()
-
-# Validate paths are not empty (which would create directories at root /)
-if(
-  NOT
-  ASCIICHAT_DEPS_CACHE_ROOT
-  OR
-  ASCIICHAT_DEPS_CACHE_ROOT
-  STREQUAL
-  ""
-  OR
-  ASCIICHAT_DEPS_CACHE_ROOT
-  STREQUAL
-  "/")
-  message(
-    FATAL_ERROR
-      "ASCIICHAT_DEPS_CACHE_ROOT is invalid: '${ASCIICHAT_DEPS_CACHE_ROOT}'\n"
-      "CMAKE_SOURCE_DIR: '${CMAKE_SOURCE_DIR}'\n"
-      "This should not happen - please report this bug.")
-endif()
-if(
-  NOT
-  ASCIICHAT_DEPS_CACHE_DIR
-  OR
-  ASCIICHAT_DEPS_CACHE_DIR
-  STREQUAL
-  ""
-  OR
-  ASCIICHAT_DEPS_CACHE_DIR
-  MATCHES
-  "^/$"
-  OR
-  ASCIICHAT_DEPS_CACHE_DIR
-  MATCHES
-  "^/[^/]+$")
-  message(
-    FATAL_ERROR
-      "ASCIICHAT_DEPS_CACHE_DIR is invalid: '${ASCIICHAT_DEPS_CACHE_DIR}'\n"
-      "ASCIICHAT_DEPS_CACHE_ROOT: '${ASCIICHAT_DEPS_CACHE_ROOT}'\n"
-      "CMAKE_BUILD_TYPE: '${CMAKE_BUILD_TYPE}'\n"
-      "This should not happen - please report this bug.")
-endif()
-
-# Note: ASCIICHAT_DEPS_CACHE_MUSL is set in Musl.cmake's
-# configure_musl_post_project()
-# after USE_MUSL is properly defined. Don't set it here as USE_MUSL isn't
-# defined yet.
-
-# Print dependency cache message (after Init.cmake defines colors)
-message(
-  STATUS
-    "Using dependency cache: ${BoldCyan}${ASCIICHAT_DEPS_CACHE_DIR}${ColorReset}"
-)
+# Resolve the cache root before the toolchain is loaded; target-specific
+# source and build directories are selected after project().
+set(DEPENDENCY_CACHE_DIR_NAME ".deps-cache"
+    CACHE STRING "Dependency cache directory name")
+set(DEPENDENCY_CACHE_DEFER_TARGET_CONFIGURATION ON)
+include(${CMAKE_SOURCE_DIR}/deps/cmake-utils/DependencyCache.cmake)
 
 # =============================================================================
 # Initialization
 # =============================================================================
 if(NOT ASCIICHAT_FORMAT_ONLY)
-  if(NOT DEPENDENCY_CACHE_DIR AND ASCIICHAT_DEPS_CACHE_DIR)
-    set(DEPENDENCY_CACHE_DIR "${ASCIICHAT_DEPS_CACHE_DIR}")
-  endif()
+  include("${CMAKE_SOURCE_DIR}/cmake/init/SubmoduleCheck.cmake")
   include("${CMAKE_SOURCE_DIR}/deps/raplace/cmake/Raplace.cmake")
   set(ASCIICHAT_RAPLACE_EXECUTABLE ""
       CACHE FILEPATH "Path to a prebuilt host Raplace executable")
@@ -141,8 +73,6 @@ if(ASCIICHAT_FORMAT_ONLY)
   return()
 endif()
 
-include(${CMAKE_SOURCE_DIR}/cmake/init/SubmoduleCheck.cmake)
-
 include(${CMAKE_SOURCE_DIR}/cmake/install/Version.cmake)
 version_detect() # Sets PROJECT_VERSION_FROM_GIT and PROJECT_VERSION_DATE
 library_version_detect() # Sets ASCIICHAT_LIB_VERSION (library version from
@@ -170,6 +100,22 @@ include(${CMAKE_SOURCE_DIR}/cmake/platform/iOS.cmake)
 
 configure_selected_compiler_pre_project()
 
+# The musl toolchain needs its platform-specific cached headers and runtime
+# during compiler detection, before CMake has identified the compiler.
+if(USE_MUSL)
+  set(DEPENDENCY_CACHE_MUSL ON)
+  if((NOT DEFINED ASCIICHAT_ENABLE_SANITIZERS OR ASCIICHAT_ENABLE_SANITIZERS)
+     AND CMAKE_BUILD_TYPE MATCHES "^(Debug|Sanitize|TSan)$")
+    set(DEPENDENCY_CACHE_SANITIZERS ON)
+  endif()
+  if(_ASCIICHAT_PRE_PROJECT_COMPILER STREQUAL "GCC")
+    set(DEPENDENCY_CACHE_COMPILER_HINT GNU)
+  elseif(_ASCIICHAT_PRE_PROJECT_COMPILER STREQUAL "CLANG")
+    set(DEPENDENCY_CACHE_COMPILER_HINT Clang)
+  endif()
+  cmake_utils_dependency_cache_configure()
+endif()
+
 # Enable C++ for project dependencies and source instrumentation
 if(APPLE)
   set(PROJECT_LANGUAGES C CXX OBJC)
@@ -188,13 +134,34 @@ project(
   HOMEPAGE_URL "${PROJECT_HOMEPAGE_URL}"
   LANGUAGES ${PROJECT_LANGUAGES})
 
+if(
+  USE_MUSL
+  AND
+  DEPENDENCY_CACHE_COMPILER_HINT
+  AND
+  NOT
+  CMAKE_C_COMPILER_ID
+  STREQUAL
+  DEPENDENCY_CACHE_COMPILER_HINT)
+  message(
+    FATAL_ERROR
+      "The selected musl compiler does not match the cache compiler family")
+endif()
+
+# The toolchain and compiler are known after project().
+set(DEPENDENCY_CACHE_MUSL "${USE_MUSL}")
+if((NOT DEFINED ASCIICHAT_ENABLE_SANITIZERS OR ASCIICHAT_ENABLE_SANITIZERS)
+   AND CMAKE_BUILD_TYPE MATCHES "^(Debug|Sanitize|TSan)$")
+  set(DEPENDENCY_CACHE_SANITIZERS ON)
+endif()
+cmake_utils_dependency_cache_configure()
+if(BUILD_IOS OR BUILD_IOS_SIM)
+  set(IOS_DEPS_CACHE_DIR "${DEPENDENCY_CACHE_BUILD_DIR}")
+endif()
+
 # Import the shared cache-launcher implementation after project() and before
 # any project or dependency targets are created.
-include(${CMAKE_SOURCE_DIR}/deps/cmake-utils/CacheLauncher.cmake)
-
-# Configure the shared compiler cache launcher after project() has enabled the
-# languages, before any project or dependency targets are created.
-cmake_utils_configure_cache_launcher()
+include(${CMAKE_SOURCE_DIR}/cmake/compilers/CacheLauncher.cmake)
 
 # This codebase has no C++ module units. Avoid scheduling module dependency
 # scans for ordinary C++ sources, which fail on the Windows Clang toolchain.
@@ -322,6 +289,10 @@ endif()
 # Compiler config
 # =============================================================================
 include(${CMAKE_SOURCE_DIR}/cmake/compilers/Detection.cmake)
+if(ASCIICHAT_WORKTREE_SCCACHE
+   AND NOT CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$")
+  configure_source_path_flags()
+endif()
 configure_base_compiler_flags()
 if(CMAKE_C_COMPILER_ID STREQUAL "Clang")
   configure_clang_post_project()
@@ -338,6 +309,41 @@ include(${CMAKE_SOURCE_DIR}/cmake/platform/WindowsWorkarounds.cmake)
 fix_windows_clang_linking()
 find_msvc_libraries()
 include(${CMAKE_SOURCE_DIR}/cmake/platform/Sanitizers.cmake)
+
+if(ASCIICHAT_BENCHMARK_SUBBUILD)
+  if(
+    NOT
+    BUILD_TESTS
+    OR
+    CMAKE_CONFIGURATION_TYPES
+    OR
+    NOT
+    CMAKE_BUILD_TYPE
+    STREQUAL
+    "Release"
+    OR
+    ASCIICHAT_ENABLE_SANITIZERS
+    OR
+    ASCIICHAT_ENABLE_COVERAGE)
+    message(
+      FATAL_ERROR
+        "Benchmarks require a single-config Release test build with sanitizers and coverage disabled. Build the benchmark-tests target from the regular test build."
+    )
+  endif()
+  foreach(kind C CXX EXE_LINKER SHARED_LINKER)
+    foreach(suffix "" _RELEASE)
+      set(flag_variable "CMAKE_${kind}_FLAGS${suffix}")
+      if(
+        "${${flag_variable}}" MATCHES
+        "[-/]fsanitize=|--coverage|-fprofile-(instr-generate|arcs)|-ftest-coverage"
+      )
+        message(
+          FATAL_ERROR
+            "${flag_variable} adds instrumentation to the benchmark build")
+      endif()
+    endforeach()
+  endforeach()
+endif()
 
 # Configure build type after both CompilerFlags.cmake and Sanitizers.cmake are
 # included
@@ -372,6 +378,10 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/PkgConfigSetup.cmake)
 # Disable analyzers for external dependencies to keep build clean
 asciichat_disable_analyzers()
 
+# libflags and the application share this platform-patched source copy.
+include(${CMAKE_SOURCE_DIR}/cmake/deps/Tomlc17.cmake)
+configure_tomlc17()
+
 # Common musl setup (kernel headers, compiler validation, variables)
 # This must come BEFORE Dependencies.cmake which includes all modular dependency
 # files
@@ -384,13 +394,8 @@ include(${CMAKE_SOURCE_DIR}/cmake/deps/Dependencies.cmake)
 asciichat_sanitize_gnu_imported_link_options()
 include(${CMAKE_SOURCE_DIR}/cmake/utils/MuslValidation.cmake)
 
-include(${CMAKE_SOURCE_DIR}/cmake/deps/Tomlc17.cmake)
-configure_tomlc17()
-
 include(${CMAKE_SOURCE_DIR}/cmake/deps/LibsodiumBcryptPbkdf.cmake)
-if(NOT PLATFORM_IOS)
-  configure_libsodium_bcrypt_pbkdf()
-endif()
+configure_libsodium_bcrypt_pbkdf()
 
 include(${CMAKE_SOURCE_DIR}/cmake/deps/Uthash.cmake)
 configure_uthash()
@@ -421,9 +426,8 @@ asciichat_enable_analyzers_for_targets()
 # Note: Using include() instead of add_subdirectory() so defer/panic tooling
 # runs in the same scope as source variable definitions
 # =============================================================================
-if(PLATFORM_IOS)
-  add_compile_definitions(PLATFORM_IOS=1)
-endif()
+# Load the pinned API helper after dependencies have loaded their copies.
+include(${CMAKE_SOURCE_DIR}/deps/cmake-utils/CxxApi.cmake)
 include(${CMAKE_SOURCE_DIR}/lib/CMakeLists.txt)
 asciichat_sanitize_musl_include_properties()
 
@@ -492,25 +496,16 @@ set_source_files_properties(
   PROPERTIES GENERATED TRUE)
 target_sources(ascii-chat-options PRIVATE "${MANPAGE_TEMPLATE_EMBEDDED}")
 
-# Define resource paths for development builds
-# Point to BINARY_DIR where configured templates are located (not SOURCE_DIR raw
-# templates)
-# These are used by embedded_resources.c to locate resources when running from
-# the build directory
-target_compile_definitions(
-  asciichat-project-options
-  INTERFACE ASCIICHAT_RESOURCE_DIR="${CMAKE_BINARY_DIR}")
-
 foreach(_package_manager HOMEBREW SCOOP AUR)
   if(ASCIICHAT_INSTALLED_BY_${_package_manager})
     target_compile_definitions(
-      asciichat-project-options
+      project-options
       INTERFACE ASCIICHAT_INSTALLED_BY_${_package_manager}=1)
   endif()
 endforeach()
 
-set(RECAST_TOOL_ROOT "${CMAKE_SOURCE_DIR}/deps/recast" CACHE PATH
-    "Recast source tree")
+set(RECAST_TOOL_ROOT "${CMAKE_SOURCE_DIR}/deps/recast"
+    CACHE PATH "Recast source tree")
 include("${CMAKE_SOURCE_DIR}/deps/recast/Recast.cmake")
 if(RECAST_BACKEND STREQUAL "NATIVE")
   # Recast is always a host-side tool. Build it through the shared host-tools
@@ -560,17 +555,32 @@ foreach(_target IN LISTS _defer_root_targets _defer_src_targets)
     list(APPEND _defer_targets "${_target}")
   endif()
 endforeach()
-# Musl builds generate FFmpeg headers as part of an external build. Both the
-# compiler and defer's parser need those headers before processing sources.
-if(USE_MUSL AND TARGET asciichat-ffmpeg-musl)
-  foreach(_target IN LISTS _defer_targets)
-    add_dependencies("${_target}" asciichat-ffmpeg-musl)
-  endforeach()
-endif()
+# Recast reads the same staged headers as the compiler. Both need the
+# external projects to install their headers before processing sources.
+foreach(
+  _dependency
+  IN
+  ITEMS
+  ffmpeg-musl
+  ffmpeg-release
+  ffmpeg-ios
+  openssl-musl
+  rnp-build
+  libssh-build
+  libassuan-build
+  libgpg-error-build
+  libassuan-musl
+  libgpg-error-musl)
+  if(TARGET "${_dependency}")
+    foreach(_target IN LISTS _defer_targets)
+      add_dependencies("${_target}" "${_dependency}")
+    endforeach()
+  endif()
+endforeach()
 set(RECAST_SOURCE_HOOK ascii_panic_defer_source)
-get_target_property(_asciichat_sqlite_includes asciichat-sqlite3
+get_target_property(_asciichat_sqlite_includes sqlite3
                     INTERFACE_INCLUDE_DIRECTORIES)
-get_target_property(_asciichat_libflags_includes asciichat-libflags
+get_target_property(_asciichat_libflags_includes libflags
                     INTERFACE_INCLUDE_DIRECTORIES)
 set(RECAST_EXTRA_INCLUDE_DIRS ${_asciichat_sqlite_includes}
     ${_asciichat_libflags_includes})
@@ -612,7 +622,9 @@ if(BUILD_WEB)
   if(EXISTS "${WASM_BUILD_DIR}/CMakeCache.txt")
     load_cache(
       "${WASM_BUILD_DIR}"
-      READ_WITH_PREFIX _WASM_ ASCIICHAT_MSYS2_ROOT ASCIICHAT_LIB_VERSION)
+      READ_WITH_PREFIX
+        _WASM_ ASCIICHAT_MSYS2_ROOT ASCIICHAT_LIB_VERSION CMAKE_BUILD_TYPE
+        DEPENDENCY_CACHE_ROOT)
   endif()
   if(
     NOT
@@ -623,6 +635,16 @@ if(BUILD_WEB)
     "${ASCIICHAT_LIB_VERSION}"
     STREQUAL
     "${_WASM_ASCIICHAT_LIB_VERSION}"
+    OR
+    NOT
+    "${CMAKE_BUILD_TYPE}"
+    STREQUAL
+    "${_WASM_CMAKE_BUILD_TYPE}"
+    OR
+    NOT
+    "${DEPENDENCY_CACHE_ROOT}"
+    STREQUAL
+    "${_WASM_DEPENDENCY_CACHE_ROOT}"
     OR
     (ASCIICHAT_MSYS2_ROOT AND NOT "${ASCIICHAT_MSYS2_ROOT}" STREQUAL "${_WASM_ASCIICHAT_MSYS2_ROOT}")
   )
@@ -637,7 +659,7 @@ if(BUILD_WEB)
     if(NOT EXISTS "${_asciichat_wasm_recast_binary}")
       find_program(_asciichat_host_cxx NAMES clang++ c++ g++ REQUIRED)
       set(_asciichat_wasm_recast_host_build
-          "${ASCIICHAT_DEPS_CACHE_DIR}/recast-wasm-host")
+          "${DEPENDENCY_CACHE_BUILD_DIR}/recast-wasm-host")
       execute_process(
         COMMAND
           "${CMAKE_COMMAND}"
@@ -649,6 +671,8 @@ if(BUILD_WEB)
           "${CMAKE_GENERATOR}"
           "-DCMAKE_CXX_COMPILER=${_asciichat_host_cxx}"
           "-DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}"
+          "-DRECAST_DEPS_CACHE_DIR=${DEPENDENCY_CACHE_ROOT}"
+          "-DRECAST_LLVM_DEV_ROOT=${ASCIICHAT_LLVM_DEV_ROOT}"
           -DRECAST_BUILD_DOCS=OFF
           -DBUILD_TESTING=OFF
         RESULT_VARIABLE _asciichat_recast_configure_result
@@ -691,10 +715,10 @@ if(BUILD_WEB)
         -B
         "${WASM_BUILD_DIR}"
         "${WASM_SOURCE_DIR}"
+        -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}
         -DCMAKE_TOOLCHAIN_FILE=${EMSCRIPTEN_TOOLCHAIN_FILE}
-        -DFETCHCONTENT_BASE_DIR=${WEB_FETCHCONTENT_BASE_DIR}
-        -DASCIICHAT_DEPS_CACHE_ROOT=${ASCIICHAT_DEPS_CACHE_ROOT}
-        -DASCIICHAT_DEPS_CACHE_DIR=${WEB_DEPS_CACHE_DIR}
+        "-DASCIICHAT_RAPLACE_EXECUTABLE=${ASCIICHAT_RAPLACE_HOST}"
+        -DDEPENDENCY_CACHE_ROOT=${DEPENDENCY_CACHE_ROOT}
         -DPARENT_CMAKE_BINARY_DIR=${CMAKE_BINARY_DIR}
         -DASCIICHAT_LIB_VERSION=${ASCIICHAT_LIB_VERSION}
         "-DRECAST_SOURCE_ROOT=${CMAKE_SOURCE_DIR}"
@@ -753,13 +777,13 @@ if(EXISTS ${CMAKE_SOURCE_DIR}/tests/CMakeLists.txt)
 endif()
 
 # Explicit local telemetry probe; never built or run by the test suite.
-if(TARGET asciichat-gotel)
+if(TARGET gotel)
   add_executable(
     ascii-chat-sql-diagnostics-probe
     EXCLUDE_FROM_ALL spaniel/probe.c)
   target_link_libraries(
     ascii-chat-sql-diagnostics-probe
-    PRIVATE ascii-chat-static asciichat-mimalloc asciichat-sqlite3)
+    PRIVATE ascii-chat-static mimalloc sqlite3)
   target_include_directories(
     ascii-chat-sql-diagnostics-probe
     PRIVATE ${CMAKE_BINARY_DIR}/generated)
@@ -780,7 +804,7 @@ endif()
 
 # =============================================================================
 # Project meta stuff like documentation, installation packages, and custom
-# targets like clang-tidy and clang-format
+# targets like clang-tidy and dprint formatting
 # =============================================================================
 option(ASCIICHAT_BUILD_DOCS "Build Doxygen HTML/API documentation" ON)
 if(ASCIICHAT_BUILD_DOCS AND EXISTS "${CMAKE_SOURCE_DIR}/docs")

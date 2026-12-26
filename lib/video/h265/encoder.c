@@ -2,8 +2,14 @@
 #include <ascii-chat/stats/runtime.h>
 #include <recast/defer.h>
 /**
- * @file video/h265/encoder.c
+ * @file
+ * @ingroup video
  * @brief FFmpeg HEVC encoder for ASCII art frames
+ */
+
+/**
+ * @weakgroup video
+ * @{
  */
 
 #include <ascii-chat/common.h>
@@ -613,3 +619,5 @@ void h265_encoder_get_stats(h265_encoder_t *encoder, uint64_t *total_frames,
   if (avg_bitrate)
     *avg_bitrate = encoder->avg_bitrate;
 }
+
+/** @} */

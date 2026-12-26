@@ -693,7 +693,8 @@ void server_client_test_compatibility_callbacks_validate_protocol_audio_and_remo
 void server_client_test_image_callback_rejects_invalid_dimensions_and_handles_an_absent_video_buffer(
     void) {
   client_info_t *client = admit();
-  image_frame_packet_t header = {.width = 2, .height = 2};
+  image_frame_packet_t header = {
+      .width = 2, .height = 2, .pixel_format = PIXEL_FORMAT_RGB};
   uint8_t pixels[12] = {0};
   acip_server_on_image_frame(NULL, pixels, sizeof(pixels), client, NULL);
   acip_server_on_image_frame(&header, NULL, sizeof(pixels), client, NULL);

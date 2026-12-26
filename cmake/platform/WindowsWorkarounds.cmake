@@ -120,9 +120,7 @@ function(find_msvc_libraries)
           PATH
           "MSVC library directory used by native and isolated dependency builds"
           FORCE)
-    target_link_directories(
-      asciichat-project-options
-      INTERFACE "${MSVC_LIB_PATH}")
+    target_link_directories(project-options INTERFACE "${MSVC_LIB_PATH}")
     message(
       STATUS
         "Added ${BoldGreen}MSVC${ColorReset} library path: ${BoldCyan}${MSVC_LIB_PATH}${ColorReset}"

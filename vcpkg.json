@@ -36,6 +36,18 @@
     {
       "name": "fontconfig",
       "platform": "!windows"
+    },
+    {
+      "name": "libgpg-error",
+      "platform": "!windows | mingw"
+    },
+    {
+      "name": "libassuan",
+      "platform": "!windows | mingw"
+    },
+    {
+      "name": "libssh",
+      "platform": "!windows | mingw"
     }
   ],
   "overrides": [

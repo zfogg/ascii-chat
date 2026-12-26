@@ -71,9 +71,11 @@
  *   - GitLab URL (`gitlab:username`)
  * - Verified against known_hosts file
  *
- * @note **Native Decryption**: Encrypted SSH keys are decrypted natively using bcrypt_pbkdf
- *       (from libsodium-bcrypt-pbkdf) + BearSSL AES-256-CTR. No external tools required.
- *       Alternatively, use `$SSH_AUTH_SOCK` (ssh-agent) for password-free authentication.
+ * @note **Native Decryption**: Encrypted SSH keys are parsed and decrypted via `libssh`
+ *       (with native `libsodium-bcrypt-pbkdf` + AEAD support for `aes256-gcm@openssh.com`
+ *       and `chacha20-poly1305@openssh.com`), with no external `ssh-keygen` required.
+ *       Decrypted keys are cached in `ssh-agent` (launched on demand when `SSH_AUTH_SOCK`
+ *       is not explicitly overridden) for password-free subsequent connections.
  *
  * @section client_crypto_known_hosts Known Hosts Verification
  *

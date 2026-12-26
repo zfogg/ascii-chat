@@ -1,8 +1,13 @@
 /**
- * @file video/output_buffer.c
+ * @file
  * @ingroup video
  * @brief 📝 Output buffer helpers for efficient string building in ASCII
  * rendering pipeline
+ */
+
+/**
+ * @weakgroup video
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -12,6 +17,7 @@
 #include <ascii-chat/video/ascii/common.h>
 #include <ascii-chat/video/ascii/output_buffer.h>
 #include <ascii-chat/video/ascii/sgr.h>
+#include <stdckdint.h>
 
 /*****************************************************************************/
 // char* output buffer helpers
@@ -27,19 +33,18 @@
 void ob_reserve(outbuf_t *ob, size_t need) {
   if (!ob)
     return;
-  if (need > SIZE_MAX - ob->len)
+  size_t required;
+  if (ckd_add(&required, ob->len, need))
     FATAL(ERROR_MEMORY, "Output buffer size overflow");
-  size_t required = ob->len + need;
   if (ob->cap && required <= ob->cap)
     return;
   size_t capacity = ob->cap ? ob->cap : 4096;
   while (capacity < required) {
     size_t increment = capacity / 2 + 1;
-    if (capacity > SIZE_MAX - increment) {
+    if (ckd_add(&capacity, capacity, increment)) {
       capacity = required;
       break;
     }
-    capacity += increment;
   }
   ob->buf = SAFE_REALLOC(ob->buf, capacity, char *);
   ob->cap = capacity;
@@ -205,3 +210,5 @@ void emit_row_end(outbuf_t *out, bool colored, bool newline) {
   if (newline)
     ob_putc(out, '\n');
 }
+
+/** @} */

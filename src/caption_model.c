@@ -153,15 +153,10 @@ int caption_model_resolve(const char *custom, bool live, char *path,
   if (override && override[0]) {
     written = safe_snprintf(directory, sizeof(directory), "%s", override);
   } else {
-    char *root = platform_get_data_dir();
+    char *root = platform_get_data_dir("ascii-chat");
     if (!root)
       return -1;
-#ifdef _WIN32
-    written = safe_snprintf(directory, sizeof(directory),
-                            "%s/ascii-chat/models", root);
-#else
     written = safe_snprintf(directory, sizeof(directory), "%s/models", root);
-#endif
     free(root);
   }
   if (written < 0 || (size_t)written >= sizeof(directory) ||

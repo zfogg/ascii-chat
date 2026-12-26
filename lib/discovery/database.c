@@ -3,12 +3,18 @@
 #include <ascii-chat/otel.h>
 #include <ascii-chat/stats/runtime.h>
 /**
- * @file acds/database.c
+ * @file
+ * @ingroup acds_database
  * @brief 💾 SQLite-based session management implementation
  *
  * SQLite is the single source of truth for all session data.
  * All session operations go directly to the database.
  * WAL mode provides good concurrent read performance.
+ */
+
+/**
+ * @weakgroup acds_database
+ * @{
  */
 
 #include <ascii-chat/discovery/database.h>
@@ -26,6 +32,7 @@
 // SQL Query Constants (Defined Once - Compile-time string concatenation)
 // ============================================================================
 
+#include "database_crypto.h"
 #include "queries.h"
 
 /** Generate a random RFC 4122 version 4 UUID. */
@@ -187,7 +194,18 @@ static void load_session_participants(sqlite3 *db, session_entry_t *session) {
 // Database Lifecycle
 // ============================================================================
 
-asciichat_error_t database_init(const char *db_path, sqlite3 **db) {
+static int read_wal_mode(void *context, int columns, char **values,
+                         char **names) {
+  (void)names;
+  if (columns == 1 && values[0] && strcmp(values[0], "wal") == 0)
+    *(bool *)context = true;
+  return 0;
+}
+
+asciichat_error_t
+discovery_database_init(const char *db_path, const char *password,
+                        size_t password_size, sqlite3 **db,
+                        discovery_database_open_fn open_database) {
   ASCII_OTEL_SCOPE(DATABASE_INIT);
   if (!db_path || !db) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "db_path or db is NULL");
@@ -195,18 +213,17 @@ asciichat_error_t database_init(const char *db_path, sqlite3 **db) {
 
   log_info("Opening database: %s", db_path);
 
-  // Signaling workers share this connection; macOS SQLite defaults to
-  // multi-thread mode.
-  int rc = sqlite3_open_v2(
-      db_path, db,
-      SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX, NULL);
+  int rc = open_database(db_path, password, password_size, db);
   if (rc != SQLITE_OK) {
     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
-    const char *err = sqlite3_errmsg(*db);
     sqlite3_close(*db);
     *db = NULL;
-    return SET_ERRNO(ERROR_CONFIG, "Failed to open database: %s", err);
+    return SET_ERRNO(
+        ERROR_CONFIG,
+        "Failed to open discovery database (SQLite status %d). Check the "
+        "password, file integrity and whether plaintext migration is needed",
+        rc);
   }
 
   const gotel_query_catalog_t query_catalog = {
@@ -214,8 +231,20 @@ asciichat_error_t database_init(const char *db_path, sqlite3 **db) {
   ascii_otel_sqlite_catalog(*db, &query_catalog);
   // Enable Write-Ahead Logging for concurrent reads
   char *err_msg = NULL;
-  rc = sqlite3_exec(*db, database_queries[DATABASE_QUERY_EnableWAL].sql, NULL,
-                    NULL, &err_msg);
+  bool wal_enabled = false;
+  rc = sqlite3_exec(*db, database_queries[DATABASE_QUERY_EnableWAL].sql,
+                    read_wal_mode, &wal_enabled, &err_msg);
+  if (password && (rc != SQLITE_OK || !wal_enabled)) {
+    if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
+      ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
+    sqlite3_free(err_msg);
+    sqlite3_close(*db);
+    *db = NULL;
+    return SET_ERRNO(
+        ERROR_CONFIG,
+        "Cannot enable WAL for encrypted discovery database (SQLite status %d)",
+        rc);
+  }
   if (rc != SQLITE_OK) {
     if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED)
       ascii_otel_metric(ASCII_OTEL_METRIC_DB_BUSY, 1);
@@ -335,6 +364,20 @@ asciichat_error_t database_init(const char *db_path, sqlite3 **db) {
   log_info(
       "Database initialized successfully (SQLite as single source of truth)");
   return ASCIICHAT_OK;
+}
+
+static int open_plaintext(const char *path, const char *password, size_t size,
+                          sqlite3 **db) {
+  (void)password;
+  (void)size;
+  // Signaling workers share this connection.
+  return sqlite3_open_v2(
+      path, db,
+      SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX, NULL);
+}
+
+asciichat_error_t database_init(const char *db_path, sqlite3 **db) {
+  return discovery_database_init(db_path, NULL, 0, db, open_plaintext);
 }
 
 void database_close(sqlite3 *db) {
@@ -950,25 +993,25 @@ static void database_session_join_response(session_entry_t *session,
   bool reveal_ip = session->has_password || session->expose_ip_publicly;
   log_debug("reveal_ip=%d", reveal_ip);
 
+  // Relay credentials are independent of whether the host reveals its IP.
+  if (session->session_type == SESSION_TYPE_WEBRTC &&
+      config->turn_secret[0] != '\0') {
+    turn_credentials_t turn_creds;
+    asciichat_error_t turn_result = turn_generate_credentials(
+        session_string, config->turn_secret, 86400, &turn_creds);
+    if (turn_result == ASCIICHAT_OK) {
+      SAFE_STRNCPY(resp->turn_username, turn_creds.username,
+                   sizeof(resp->turn_username));
+      SAFE_STRNCPY(resp->turn_password, turn_creds.password,
+                   sizeof(resp->turn_password));
+      log_debug("Generated TURN credentials for session %s", session_string);
+    }
+  }
+
   if (reveal_ip) {
     SAFE_STRNCPY(resp->server_address, session->server_address,
                  sizeof(resp->server_address));
     resp->server_port = session->server_port;
-    // Generate TURN credentials for WebRTC sessions
-    if (session->session_type == SESSION_TYPE_WEBRTC &&
-        config->turn_secret[0] != '\0') {
-      turn_credentials_t turn_creds;
-      asciichat_error_t turn_result = turn_generate_credentials(
-          session_string, config->turn_secret, 86400, &turn_creds);
-      if (turn_result == ASCIICHAT_OK) {
-        SAFE_STRNCPY(resp->turn_username, turn_creds.username,
-                     sizeof(resp->turn_username));
-        SAFE_STRNCPY(resp->turn_password, turn_creds.password,
-                     sizeof(resp->turn_password));
-        log_debug("Generated TURN credentials for session %s", session_string);
-      }
-    }
-
     log_info("Participant joined session %s (participants=%d/%d, server=%s:%d, "
              "type=%s)",
              session_string, session->current_participants + 1,
@@ -2036,3 +2079,5 @@ asciichat_error_t database_session_update_host_with_transport(
   sqlite3_mutex_leave(mutex);
   return result;
 }
+
+/** @} */

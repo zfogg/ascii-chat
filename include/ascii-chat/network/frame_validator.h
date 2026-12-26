@@ -1,12 +1,18 @@
 /**
- * @file network/frame_validator.h
- * @brief Frame validation utilities for IMAGE_FRAME packets
+ * @weakgroup network
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup network
+ * @brief Frame validation utilities for IMAGE_FRAME packets
  */
 
 #pragma once
 
 #include "../common.h"
+#include <ascii-chat/api.h>
 #include <stdbool.h>
 #include <stddef.h>
 
@@ -33,7 +39,8 @@ extern "C" {
  *
  * @ingroup network
  */
-asciichat_error_t frame_validate_legacy(size_t len, size_t expected_rgb_size);
+ASCIICHAT_API asciichat_error_t frame_validate_legacy(size_t len,
+                                                      size_t expected_rgb_size);
 
 /**
  * @brief Validate new frame format with optional compression
@@ -57,8 +64,8 @@ asciichat_error_t frame_validate_new(void *data, size_t len,
  *
  * @ingroup network
  */
-asciichat_error_t frame_check_size_overflow(size_t header_size,
-                                            size_t data_size);
+ASCIICHAT_API asciichat_error_t frame_check_size_overflow(size_t header_size,
+                                                          size_t data_size);
 
 /**
  * @brief Extract width and height from frame header
@@ -87,3 +94,5 @@ void frame_extract_new_header(const void *data, uint32_t *compressed,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

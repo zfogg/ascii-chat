@@ -1,3 +1,13 @@
+/**
+ * @weakgroup video
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup video
+ */
+
 #include <ascii-chat/video/ascii/simd/cells.h>
 #include <stdint.h>
 #include <string.h>
@@ -72,3 +82,5 @@ static inline void store_vec(void *p, vec_t v) { memcpy(p, &v, sizeof(v)); }
 #endif
 #define ABS(v) SELECT(LT(v, SET(0)), SUB(SET(0), v), v)
 #define SQUARE(v) MUL(v, v)
+
+/** @} */

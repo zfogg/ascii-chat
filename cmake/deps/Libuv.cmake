@@ -45,14 +45,14 @@ function(configure_libuv)
           PATHS "${VCPKG_LIB_PATH}"
           REQUIRED)
       endif()
-      add_library(asciichat-libuv UNKNOWN IMPORTED GLOBAL)
+      add_library(libuv UNKNOWN IMPORTED GLOBAL)
       set_target_properties(
-        asciichat-libuv
+        libuv
         PROPERTIES
           IMPORTED_LOCATION "${ASCIICHAT_LIBUV_LIBRARY}"
           INTERFACE_INCLUDE_DIRECTORIES "${ASCIICHAT_LIBUV_INCLUDE_DIR}"
           INTERFACE_LINK_LIBRARIES userenv)
-      set(ASCIICHAT_LIBUV_TARGET asciichat-libuv)
+      set(ASCIICHAT_LIBUV_TARGET libuv)
     endif()
   elseif(PLATFORM_IOS)
     include(FetchContent)
@@ -174,14 +174,14 @@ function(configure_libuv)
             /usr/lib /usr/local/lib NO_DEFAULT_PATH)
       endif()
       if(_asciichat_libuv_include AND _asciichat_libuv_library)
-        add_library(asciichat-libuv UNKNOWN IMPORTED GLOBAL)
+        add_library(libuv UNKNOWN IMPORTED GLOBAL)
         set_target_properties(
-          asciichat-libuv
+          libuv
           PROPERTIES
             IMPORTED_LOCATION "${_asciichat_libuv_library}"
             INTERFACE_INCLUDE_DIRECTORIES "${_asciichat_libuv_include}"
             INTERFACE_LINK_LIBRARIES "dl;pthread")
-        set(ASCIICHAT_LIBUV_TARGET asciichat-libuv)
+        set(ASCIICHAT_LIBUV_TARGET libuv)
       endif()
     endif()
     if(NOT ASCIICHAT_LIBUV_TARGET)
@@ -199,9 +199,9 @@ function(configure_libuv)
           REQUIRED)
         set(_libuv_system_libraries ${ASCIICHAT_LIBUV_STATIC_LIBRARIES})
         list(REMOVE_ITEM _libuv_system_libraries uv)
-        add_library(asciichat-libuv-static STATIC IMPORTED)
+        add_library(libuv-static STATIC IMPORTED)
         set_target_properties(
-          asciichat-libuv-static
+          libuv-static
           PROPERTIES
             IMPORTED_LOCATION
             "${ASCIICHAT_LIBUV_STATIC_ARCHIVE}"
@@ -211,7 +211,7 @@ function(configure_libuv)
             "${ASCIICHAT_LIBUV_STATIC_CFLAGS_OTHER}"
             INTERFACE_LINK_LIBRARIES
             "${_libuv_system_libraries}")
-        set(ASCIICHAT_LIBUV_TARGET asciichat-libuv-static)
+        set(ASCIICHAT_LIBUV_TARGET libuv-static)
       endif()
     endif()
   endif()
@@ -222,12 +222,12 @@ function(configure_libuv)
 
   # Export one stable target.  Provider-specific targets and discovery
   # variables stay private to this module.
-  if(NOT TARGET asciichat-libuv)
-    add_library(asciichat-libuv INTERFACE)
-    target_link_libraries(asciichat-libuv INTERFACE "${ASCIICHAT_LIBUV_TARGET}")
+  if(NOT TARGET libuv)
+    add_library(libuv INTERFACE)
+    target_link_libraries(libuv INTERFACE "${ASCIICHAT_LIBUV_TARGET}")
   endif()
   if(NOT TARGET asciichat::libuv)
-    add_library(asciichat::libuv ALIAS asciichat-libuv)
+    add_library(asciichat::libuv ALIAS libuv)
   endif()
 endfunction()
 

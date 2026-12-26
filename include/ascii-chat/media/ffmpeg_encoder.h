@@ -1,5 +1,10 @@
 /**
- * @file media/ffmpeg_encoder.h
+ * @weakgroup media
+ * @{
+ */
+
+/**
+ * @file
  * @ingroup media
  * @brief FFmpeg video/image file encoder — codec selected from file extension
  *
@@ -168,6 +173,12 @@
 #pragma once
 #include <ascii-chat/asciichat_errno.h>
 #include <stdint.h>
+#include <stdio.h>
+
+/** Borrow a stream that receives a copy of muxed stdout recordings.
+ * Configure before starting the render session and clear after it ends.
+ */
+ASCIICHAT_API void ffmpeg_encoder_set_stdout_copy(FILE *stream);
 
 #ifdef __cplusplus
 extern "C" {
@@ -204,17 +215,16 @@ typedef struct ffmpeg_encoder_s ffmpeg_encoder_t;
  * @see ffmpeg_encoder_write_frame, ffmpeg_encoder_destroy,
  * ffmpeg_encoder_formats
  */
-asciichat_error_t ffmpeg_encoder_create(const char *output_path, int width_px,
-                                        int height_px, int fps,
-                                        ffmpeg_encoder_t **out);
+ASCIICHAT_API asciichat_error_t ffmpeg_encoder_create(const char *output_path,
+                                                      int width_px,
+                                                      int height_px, int fps,
+                                                      ffmpeg_encoder_t **out);
 
 /** Create an encoder that scales RGBA input to the requested video dimensions.
  */
-asciichat_error_t ffmpeg_encoder_create_scaled(const char *output_path,
-                                               int source_width,
-                                               int source_height, int width_px,
-                                               int height_px, int fps,
-                                               ffmpeg_encoder_t **out);
+ASCIICHAT_API asciichat_error_t ffmpeg_encoder_create_scaled(
+    const char *output_path, int source_width, int source_height, int width_px,
+    int height_px, int fps, ffmpeg_encoder_t **out);
 
 /**
  * Write a single video frame to the output file.
@@ -252,9 +262,8 @@ asciichat_error_t ffmpeg_encoder_create_scaled(const char *output_path,
  *
  * @see ffmpeg_encoder_create, ffmpeg_encoder_destroy
  */
-asciichat_error_t ffmpeg_encoder_write_frame(ffmpeg_encoder_t *enc,
-                                             const uint8_t *rgb, int pitch,
-                                             uint64_t captured_ns);
+ASCIICHAT_API asciichat_error_t ffmpeg_encoder_write_frame(
+    ffmpeg_encoder_t *enc, const uint8_t *rgb, int pitch, uint64_t captured_ns);
 
 /**
  * Write audio samples to the output file.
@@ -288,9 +297,8 @@ asciichat_error_t ffmpeg_encoder_write_frame(ffmpeg_encoder_t *enc,
  *
  * @see ffmpeg_encoder_create, ffmpeg_encoder_write_frame
  */
-asciichat_error_t ffmpeg_encoder_write_audio(ffmpeg_encoder_t *enc,
-                                             const float *samples,
-                                             int num_samples);
+ASCIICHAT_API asciichat_error_t ffmpeg_encoder_write_audio(
+    ffmpeg_encoder_t *enc, const float *samples, int num_samples);
 
 /**
  * Set the actual wall-clock duration for snapshot mode frame timing.
@@ -313,8 +321,9 @@ asciichat_error_t ffmpeg_encoder_write_audio(ffmpeg_encoder_t *enc,
  *
  * @see ffmpeg_encoder_create, ffmpeg_encoder_destroy
  */
-void ffmpeg_encoder_set_snapshot_actual_duration(ffmpeg_encoder_t *enc,
-                                                 double actual_duration_sec);
+ASCIICHAT_API void
+ffmpeg_encoder_set_snapshot_actual_duration(ffmpeg_encoder_t *enc,
+                                            double actual_duration_sec);
 
 /**
  * Close and finalize the output file, releasing all encoder resources.
@@ -337,10 +346,12 @@ void ffmpeg_encoder_set_snapshot_actual_duration(ffmpeg_encoder_t *enc,
  *
  * @see ffmpeg_encoder_create
  */
-asciichat_error_t ffmpeg_encoder_destroy(ffmpeg_encoder_t *enc);
+ASCIICHAT_API asciichat_error_t ffmpeg_encoder_destroy(ffmpeg_encoder_t *enc);
 
-void ffmpeg_encoder_set_live_timing(ffmpeg_encoder_t *enc);
+ASCIICHAT_API void ffmpeg_encoder_set_live_timing(ffmpeg_encoder_t *enc);
 
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

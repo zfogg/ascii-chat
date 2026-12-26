@@ -1,8 +1,13 @@
 /**
- * @file network/websocket/internal.h
+ * @weakgroup network
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup network
  * @brief Internal WebSocket implementation types shared between transport.c and
  * server.c
- * @ingroup network
  */
 
 #ifndef ASCIICHAT_NETWORK_WEBSOCKET_INTERNAL_H
@@ -108,3 +113,5 @@ void websocket_transport_write_pending(struct lws *wsi,
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

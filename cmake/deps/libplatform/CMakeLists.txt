@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.30)
 project(cached_libplatform LANGUAGES C)
-if(PLATFORM_IOS)
+if(APPLE)
   enable_language(OBJC)
 endif()
 get_filename_component(_repo "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)

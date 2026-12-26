@@ -1,3 +1,13 @@
+/**
+ * @weakgroup quic_transport
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup quic_transport
+ */
+
 #pragma once
 
 #include <ascii-chat/asciichat_errno.h>
@@ -35,6 +45,7 @@ typedef struct {
 asciichat_error_t quic_tls_server_create(const char *alpn,
                                          const char *certificate_file,
                                          const char *private_key_file,
+                                         const char *private_key_password,
                                          quic_tls_t **out);
 /** Create a TLS 1.3 client context. NULL ca_file selects the system trust
  * store. */
@@ -58,3 +69,5 @@ asciichat_error_t quic_tls_session_create(quic_tls_t *tls,
 asciichat_error_t quic_tls_verify_ready(quic_tls_t *tls, SSL *ssl);
 void quic_tls_session_destroy(SSL **ssl);
 void quic_tls_destroy(quic_tls_t **tls);
+
+/** @} */

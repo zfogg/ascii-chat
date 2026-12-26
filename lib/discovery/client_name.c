@@ -1,3 +1,13 @@
+/**
+ * @file
+ * @ingroup acds_strings
+ */
+
+/**
+ * @weakgroup acds_strings
+ * @{
+ */
+
 #include <ascii-chat/discovery/nouns.h>
 #include <ascii-chat/network/client.h>
 #include <ascii-chat/uthash.h>
@@ -62,3 +72,5 @@ int generate_client_name(char *buffer, size_t buffer_size,
            transport_name, port);
   return 0;
 }
+
+/** @} */

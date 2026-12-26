@@ -1,207 +1,458 @@
 /**
- * @file crypto/gpg/agent.c
+ * @file
  * @ingroup crypto
- * @brief GPG agent connection and communication implementation
+ * @brief GPG agent connection and communication implementation via libassuan
+ */
+
+/**
+ * @weakgroup crypto
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define CRYPTO_GPG_AGENT_SIGKEY_CMD_BUFFER_SIZE 128
 #define CRYPTO_GPG_AGENT_SETHASH_CMD_BUFFER_SIZE 256
 
+#include "rnp.h"
 #include <ascii-chat/common.h>
 #include <ascii-chat/crypto/gpg/agent.h>
 #include <ascii-chat/crypto/keys.h>
+#include <ascii-chat/crypto/sha1.h>
 #include <ascii-chat/crypto/sizes.h>
 #include <ascii-chat/log/log.h>
 #include <ascii-chat/util/string.h>
-#include <libplatform/agent.h>
-#include <libplatform/pipe.h>
+#include <assuan.h>
+#include <gpg-error.h>
+#include <libplatform/filesystem.h>
+#include <libplatform/process.h>
 #include <libplatform/system.h>
+#include <libplatform/thread.h>
+#include <recast/recast.h>
 
-#include <ctype.h>
-#include <errno.h>
 #include <sodium.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #ifndef _WIN32
-#include <sys/socket.h>
-#include <sys/un.h>
 #include <unistd.h>
+#else
+#include <windows.h>
 #endif
 
-// Maximum response size from gpg-agent
+// Maximum accumulated data size from gpg-agent PKSIGN
 #define GPG_AGENT_MAX_RESPONSE 8192
+/* Assuan caps a command at 1002 bytes, including the newline. */
+#define GPG_AGENT_COMMAND_CAPACITY 1002
 
-/**
- * Read a line from gpg-agent (Assuan protocol)
- * Returns: 0 on success, -1 on error
- */
-static int read_agent_line(pipe_t pipe, char *buf, size_t buf_size,
-                           size_t *line_len) {
-  size_t pos = 0;
-  while (pos < buf_size - 1) {
-    char c;
-    ssize_t n = platform_pipe_read(pipe, &c, 1);
-    if (n <= 0) {
-      if (n == 0) {
-        log_error("GPG agent connection closed");
-      } else {
-        log_error("Error reading from GPG agent");
-      }
-      return -1;
+struct gpg_agent {
+  assuan_context_t ctx;
+};
+
+typedef struct {
+  uint8_t data[GPG_AGENT_MAX_RESPONSE];
+  size_t len;
+  bool overflow;
+} pksign_data_buffer_t;
+
+static asciichat_error_t send_agent_option(assuan_context_t ctx,
+                                           const char *name, const char *value,
+                                           bool putenv) {
+  if (!value || !*value)
+    return ASCIICHAT_OK;
+
+  char command[GPG_AGENT_COMMAND_CAPACITY];
+  // OPTION values are literal, so a line break cannot be escaped losslessly.
+  if (strpbrk(value, "\r\n"))
+    return SET_ERRNO(ERROR_CONFIG, "Line break in GnuPG agent option %s", name);
+  int len = safe_snprintf(command, sizeof(command), "OPTION %s%s=%s",
+                          putenv ? "putenv=" : "", name, value);
+  if (len < 0 || (size_t)len >= sizeof(command))
+    return SET_ERRNO(ERROR_CONFIG, "GnuPG agent option %s is too long", name);
+
+  gpg_error_t err =
+      assuan_transact(ctx, command, NULL, NULL, NULL, NULL, NULL, NULL);
+  if (err == 0)
+    return ASCIICHAT_OK;
+  // Older agents may lack putenv.
+  if (putenv && gpg_err_code(err) == GPG_ERR_UNKNOWN_OPTION)
+    return ASCIICHAT_OK;
+  return SET_ERRNO(ERROR_CRYPTO, "GnuPG agent rejected option %s: %s", name,
+                   gpg_strerror(err));
+}
+
+static const char *agent_locale(const char *category) {
+  const char *value = SAFE_GETENV("LC_ALL");
+  if (value && *value)
+    return value;
+  value = SAFE_GETENV(category);
+  return value && *value ? value : SAFE_GETENV("LANG");
+}
+
+static asciichat_error_t send_agent_session(assuan_context_t ctx) {
+  static const struct {
+    const char *env;
+    const char *option;
+  } variables[] = {
+      {"GPG_TTY", "ttyname"},
+      {"TERM", "ttytype"},
+      {"DISPLAY", "display"},
+      {"XAUTHORITY", "xauthority"},
+      {"XMODIFIERS", NULL},
+      {"WAYLAND_DISPLAY", NULL},
+      {"XDG_SESSION_TYPE", NULL},
+      {"QT_QPA_PLATFORM", NULL},
+      {"GTK_IM_MODULE", NULL},
+      {"DBUS_SESSION_BUS_ADDRESS", NULL},
+      {"QT_IM_MODULE", NULL},
+      {"INSIDE_EMACS", NULL},
+      {"PINENTRY_USER_DATA", "pinentry-user-data"},
+      {"PINENTRY_GEOM_HINT", NULL},
+  };
+  for (size_t i = 0; i < ARRAY_SIZE(variables); ++i) {
+    const char *value = SAFE_GETENV(variables[i].env);
+#ifndef _WIN32
+    char terminal[PLATFORM_MAX_PATH_LENGTH];
+    if (i == 0 && (!value || !*value) &&
+        ttyname_r(STDIN_FILENO, terminal, sizeof(terminal)) == 0)
+      value = terminal;
+#endif
+    const char *name =
+        variables[i].option ? variables[i].option : variables[i].env;
+    asciichat_error_t result =
+        send_agent_option(ctx, name, value, !variables[i].option);
+    if (result != ASCIICHAT_OK)
+      return result;
+  }
+
+  // Follow the environment's locale precedence without changing the process
+  // locale.
+  asciichat_error_t result =
+      send_agent_option(ctx, "lc-ctype", agent_locale("LC_CTYPE"), false);
+  if (result != ASCIICHAT_OK)
+    return result;
+  return send_agent_option(ctx, "lc-messages", agent_locale("LC_MESSAGES"),
+                           false);
+}
+
+static assuan_context_t connect_agent_path(const char *path) {
+  if (!path || !*path)
+    return NULL;
+
+  (void)gpg_err_init();
+  (void)assuan_sock_init();
+
+  assuan_context_t ctx = NULL;
+  gpg_error_t err = assuan_new(&ctx);
+  if (err != 0 || !ctx) {
+    log_debug("assuan_new failed: %s", gpg_strerror(err));
+    return NULL;
+  }
+  defer_named(release_ctx, assuan_release(ctx));
+
+  err = assuan_socket_connect(ctx, path, ASSUAN_INVALID_PID, 0);
+  if (err != 0) {
+    log_debug("assuan_socket_connect(%s) failed: %s", path, gpg_strerror(err));
+    return NULL;
+  }
+
+  defer_cancel(release_ctx);
+  return ctx;
+}
+
+static void gnupg_socket_suffix(const char *home, size_t hash_bytes,
+                                char suffix[27]) {
+  static const char alphabet[] = "ybndrfg8ejkmcpqxot1uwisza345h769";
+  uint8_t hash[SHA1_DIGEST_LENGTH];
+  SHA1_CTX sha;
+  SHA1Init(&sha);
+  SHA1Update(&sha, home, (unsigned int)strlen(home));
+  SHA1Final(hash, &sha);
+
+  suffix[0] = 'd';
+  suffix[1] = '.';
+  unsigned bits = 0;
+  unsigned value = 0;
+  size_t position = 2;
+  for (size_t index = 0; index < hash_bytes; index++) {
+    value = (value << 8) | hash[index];
+    bits += 8;
+    while (bits >= 5) {
+      bits -= 5;
+      suffix[position++] = alphabet[(value >> bits) & 31];
     }
-
-    if (c == '\n') {
-      buf[pos] = '\0';
-      if (line_len)
-        *line_len = pos;
-      return 0;
-    }
-
-    buf[pos++] = c;
+    value &= (1U << bits) - 1;
   }
-
-  log_error("GPG agent response too long");
-  return -1;
+  suffix[position] = '\0';
 }
 
-/**
- * Send a command to gpg-agent
- */
-static int send_agent_command(pipe_t pipe, const char *command) {
-  size_t len = strlen(command);
-  char *cmd_with_newline;
-  cmd_with_newline = SAFE_MALLOC(len + 2, char *);
-  if (!cmd_with_newline) {
-    log_error("Failed to allocate memory for command");
-    return -1;
+#ifdef _WIN32
+static bool normalize_windows_agent_home(const char *home, char *normalized) {
+  wchar_t wide[PLATFORM_MAX_PATH_LENGTH];
+  wchar_t absolute[PLATFORM_MAX_PATH_LENGTH];
+  if (!MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, home, -1, wide,
+                           PLATFORM_MAX_PATH_LENGTH))
+    return false;
+  DWORD length =
+      GetFullPathNameW(wide, PLATFORM_MAX_PATH_LENGTH, absolute, NULL);
+  if (!length || length >= PLATFORM_MAX_PATH_LENGTH ||
+      !WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, absolute, -1,
+                           normalized, PLATFORM_MAX_PATH_LENGTH, NULL, NULL))
+    return false;
+  for (char *c = normalized; *c; ++c) {
+    if (*c == '\\')
+      *c = '/';
+    else if (*c >= 'A' && *c <= 'Z')
+      *c = (char)(*c - 'A' + 'a');
   }
-
-  memcpy(cmd_with_newline, command, len);
-  cmd_with_newline[len] = '\n';
-  cmd_with_newline[len + 1] = '\0';
-
-  ssize_t sent = platform_pipe_write(pipe, cmd_with_newline, len + 1);
-  SAFE_FREE(cmd_with_newline);
-
-  if (sent != (ssize_t)(len + 1)) {
-    log_error("Failed to send command to GPG agent");
-    return -1;
-  }
-
-  return 0;
+  size_t size = strlen(normalized);
+  while (size > 3 && normalized[size - 1] == '/')
+    normalized[--size] = '\0';
+  return true;
 }
 
-/**
- * Check if response is OK
- */
-static bool is_ok_response(const char *line) {
-  return strncmp(line, "OK", 2) == 0;
+static assuan_context_t connect_windows_agent_runtime(const char *home) {
+  const char *roaming = SAFE_GETENV("APPDATA");
+  char normalized[PLATFORM_MAX_PATH_LENGTH];
+  if (!normalize_windows_agent_home(home, normalized))
+    return NULL;
+
+  char default_home[PLATFORM_MAX_PATH_LENGTH];
+  char normalized_default[PLATFORM_MAX_PATH_LENGTH];
+  int len = roaming ? safe_snprintf(default_home, sizeof(default_home),
+                                    "%s/gnupg", roaming)
+                    : -1;
+  bool use_default =
+      len >= 0 && (size_t)len < sizeof(default_home) &&
+      normalize_windows_agent_home(default_home, normalized_default) &&
+      strcmp(normalized, normalized_default) == 0;
+
+  char subdir[27] = "";
+  // Match GnuPG's ten-byte hash of the normalized Windows home path.
+  if (!use_default)
+    gnupg_socket_suffix(normalized, 10, subdir);
+  const char *local = SAFE_GETENV("LOCALAPPDATA");
+  if (!local || !*local)
+    return NULL;
+  char path[PLATFORM_MAX_PATH_LENGTH];
+  len = safe_snprintf(path, sizeof(path), "%s/gnupg/%s%sS.gpg-agent", local,
+                      subdir, *subdir ? "/" : "");
+  if (len < 0 || (size_t)len >= sizeof(path))
+    return NULL;
+  return connect_agent_path(path);
 }
+#else
+static assuan_context_t connect_configured_agent(const char *home) {
+  // Let GnuPG interpret installation-specific gpgconf.ctl settings, including
+  // variable substitutions. Standard paths and the explicit override never
+  // need the helper, and listing the socket does not start the agent.
+  const char *argv[] = {"gpgconf",     "--homedir",    home,
+                        "--list-dirs", "agent-socket", NULL};
+  char path[PLATFORM_MAX_PATH_LENGTH] = {0};
+  if (platform_execute_subprocess(argv[0], argv, path, sizeof(path), NULL,
+                                  NULL) != 0 ||
+      path[0] != '/')
+    return NULL;
+  path[strcspn(path, "\r\n")] = '\0';
+  return connect_agent_path(path);
+}
+#endif
 
-int gpg_agent_connect(void) {
-  char agent_path[PLATFORM_MAX_PATH_LENGTH];
-  if (platform_get_gpg_agent_socket(agent_path, sizeof(agent_path)) != 0) {
-    log_error("Failed to get GPG agent path");
-    return -1;
-  }
-
-  log_debug("Connecting to GPG agent at: %s", agent_path);
-
-  // Use platform abstraction for pipe/socket connection
-  pipe_t pipe = platform_pipe_connect(agent_path);
-  if (!platform_pipe_is_valid(pipe)) {
-    log_error("Failed to connect to GPG agent");
-    return -1;
-  }
-
-  // Read initial greeting
-  char response[GPG_AGENT_MAX_RESPONSE];
-  if (read_agent_line(pipe, response, sizeof(response), NULL) != 0) {
-    log_error("Failed to read GPG agent greeting");
-    platform_pipe_close(pipe);
-    return -1;
-  }
-
-  if (!is_ok_response(response)) {
-    log_error("Unexpected GPG agent greeting: %s", response);
-    platform_pipe_close(pipe);
-    return -1;
-  }
-
-  log_debug("Connected to GPG agent successfully");
-
-  // Set loopback pinentry mode to avoid interactive prompts
-  // This allows GPG agent to work in non-interactive environments
-  if (send_agent_command(pipe, "OPTION pinentry-mode=loopback") != 0) {
-    log_warn("Failed to set loopback pinentry mode (continuing anyway)");
+gpg_agent_t *gpg_agent_connect(void) {
+  const char *explicit_socket = SAFE_GETENV("ASCII_CHAT_GPG_AGENT_SOCKET");
+  assuan_context_t ctx = NULL;
+  if (explicit_socket && *explicit_socket) {
+    ctx = connect_agent_path(explicit_socket);
   } else {
-    // Read response for OPTION command
-    if (read_agent_line(pipe, response, sizeof(response), NULL) != 0) {
-      log_warn("Failed to read OPTION command response (continuing anyway)");
-    } else if (is_ok_response(response)) {
-      log_debug("Loopback pinentry mode enabled");
-    } else {
-      log_warn(
-          "Failed to enable loopback pinentry mode: %s (continuing anyway)",
-          response);
+    char home[PLATFORM_MAX_PATH_LENGTH];
+    char path[PLATFORM_MAX_PATH_LENGTH];
+    if (openpgp_gnupg_home(home, sizeof(home)) != ASCIICHAT_OK)
+      return NULL;
+#ifdef _WIN32
+    // Modern Gpg4win places S.gpg-agent in %LOCALAPPDATA%\gnupg rather than
+    // %APPDATA%\gnupg, so probe the Windows runtime location first when
+    // GNUPGHOME is not explicitly set.
+    const char *configured_home = SAFE_GETENV("GNUPGHOME");
+    if (!configured_home || !*configured_home) {
+      ctx = connect_windows_agent_runtime(home);
+    }
+    if (!ctx) {
+      int n = safe_snprintf(path, sizeof(path), "%s/S.gpg-agent", home);
+      if (n >= 0 && (size_t)n < sizeof(path))
+        ctx = connect_agent_path(path);
+    }
+    if (!ctx && configured_home && *configured_home)
+      ctx = connect_windows_agent_runtime(home);
+#else
+    int n = safe_snprintf(path, sizeof(path), "%s/S.gpg-agent", home);
+    if (n >= 0 && (size_t)n < sizeof(path))
+      ctx = connect_agent_path(path);
+    if (!ctx) {
+      char canonical[PLATFORM_MAX_PATH_LENGTH];
+      const char *resolved = realpath(home, canonical);
+      char suffix[27];
+      gnupg_socket_suffix(resolved ? resolved : home, 15, suffix);
+      const char *locations[] = {"/run", "/var/run", "/run/gnupg",
+                                 "/var/run/gnupg"};
+      const char *configured_home = SAFE_GETENV("GNUPGHOME");
+      const char *subdir = configured_home && *configured_home ? suffix : "";
+      const char *user_home = platform_get_home_dir();
+      if (*subdir && user_home) {
+        char default_home[PLATFORM_MAX_PATH_LENGTH];
+        int length = safe_snprintf(default_home, sizeof(default_home),
+                                   "%s/.gnupg", user_home);
+        if (length > 0 && (size_t)length < sizeof(default_home) &&
+            realpath(default_home, path) &&
+            strcmp(resolved ? resolved : home, path) == 0)
+          subdir = "";
+      }
+      for (size_t index = 0; index < ARRAY_SIZE(locations); index++) {
+        n = safe_snprintf(path, sizeof(path),
+                          "%s/user/%lu/gnupg/%s%sS.gpg-agent", locations[index],
+                          (unsigned long)getuid(), subdir, *subdir ? "/" : "");
+        if (n >= 0 && (size_t)n < sizeof(path))
+          ctx = connect_agent_path(path);
+        if (ctx)
+          break;
+      }
+      if (!ctx)
+        ctx = connect_configured_agent(home);
+    }
+#endif
+  }
+  if (!ctx) {
+    SET_ERRNO(ERROR_NOT_FOUND, "Cannot connect to the GnuPG agent socket");
+    return NULL;
+  }
+  defer_named(release_ctx, assuan_release(ctx));
+
+  if (send_agent_session(ctx) != ASCIICHAT_OK) {
+    return NULL;
+  }
+
+  gpg_agent_t *agent = SAFE_CALLOC(1, sizeof(*agent), gpg_agent_t *);
+  if (!agent) {
+    SET_ERRNO(ERROR_MEMORY, "Failed to allocate GnuPG agent handle");
+    return NULL;
+  }
+
+  agent->ctx = ctx;
+  defer_cancel(release_ctx);
+  log_debug("Connected to GPG agent successfully");
+  return agent;
+}
+
+static bool gpg_agent_try_launch(void) {
+  // Never spawn a system gpg-agent when the caller explicitly pinned a socket.
+  const char *explicit_socket = SAFE_GETENV("ASCII_CHAT_GPG_AGENT_SOCKET");
+  if (explicit_socket && *explicit_socket) {
+    return false;
+  }
+
+  char home[PLATFORM_MAX_PATH_LENGTH];
+  if (openpgp_gnupg_home(home, sizeof(home)) != ASCIICHAT_OK) {
+    return false;
+  }
+
+#ifdef _WIN32
+  // Prefer native Gpg4win gpgconf.exe over PATH (which may resolve to MSYS2
+  // gpgconf that mangles Windows drive paths).
+  static const char *const candidates[] = {
+      "C:\\Program Files (x86)\\GnuPG\\bin\\gpgconf.exe",
+      "C:\\Program Files\\GnuPG\\bin\\gpgconf.exe",
+      "gpgconf",
+  };
+  for (size_t i = 0; i < ARRAY_SIZE(candidates); ++i) {
+    if (i < 2 && !platform_is_regular_file(candidates[i])) {
+      continue;
+    }
+    const char *argv[] = {candidates[i], "--homedir", home,
+                          "--launch",    "gpg-agent", NULL};
+    if (platform_execute_subprocess(argv[0], argv, NULL, 0, NULL, NULL) == 0) {
+      log_debug("Launched gpg-agent via %s for homedir %s", candidates[i],
+                home);
+      return true;
     }
   }
-
-  return (int)(intptr_t)pipe;
+  return false;
+#else
+  const char *argv[] = {"gpgconf",  "--homedir", home,
+                        "--launch", "gpg-agent", NULL};
+  if (platform_execute_subprocess(argv[0], argv, NULL, 0, NULL, NULL) == 0) {
+    log_debug("Launched gpg-agent via gpgconf for homedir %s", home);
+    return true;
+  }
+  return false;
+#endif
 }
 
-void gpg_agent_disconnect(int handle_as_int) {
-  if (handle_as_int >= 0) {
-    pipe_t pipe = (pipe_t)(intptr_t)handle_as_int;
-    send_agent_command(pipe, "BYE");
-    platform_pipe_close(pipe);
+gpg_agent_t *gpg_agent_connect_or_launch(void) {
+  asciichat_errno_scope_t first_try = errno_scope_begin();
+  gpg_agent_t *agent = gpg_agent_connect();
+  if (agent) {
+    errno_scope_end(first_try, ASCIICHAT_ERRNO_DISMISSED);
+    return agent;
   }
+  errno_scope_end(first_try, ASCIICHAT_ERRNO_DISMISSED);
+
+  if (!gpg_agent_try_launch()) {
+    SET_ERRNO(ERROR_NOT_FOUND, "Cannot connect to or launch gpg-agent");
+    return NULL;
+  }
+
+  // Wait briefly for the freshly launched gpg-agent socket to become ready.
+  for (int attempt = 0; attempt < 10; ++attempt) {
+    asciichat_errno_scope_t retry = errno_scope_begin();
+    agent = gpg_agent_connect();
+    if (agent) {
+      errno_scope_end(retry, ASCIICHAT_ERRNO_DISMISSED);
+      return agent;
+    }
+    errno_scope_end(retry, ASCIICHAT_ERRNO_DISMISSED);
+    platform_sleep_us(100000); // 100ms
+  }
+
+  SET_ERRNO(ERROR_NOT_FOUND,
+            "Launched gpg-agent but could not connect to its socket");
+  return NULL;
 }
 
-int gpg_agent_sign(int handle_as_int, const char *keygrip,
-                   const uint8_t *message, size_t message_len,
-                   uint8_t *signature_out, size_t *signature_len_out) {
-  if (handle_as_int < 0 || !keygrip || !message || !signature_out ||
-      !signature_len_out) {
-    log_error("Invalid arguments");
-    return -1;
+void gpg_agent_disconnect(gpg_agent_t *agent) {
+  if (!agent) {
+    SET_ERRNO(ERROR_INVALID_PARAM, "Invalid GnuPG agent handle");
+    return;
   }
+  if (agent->ctx) {
+    assuan_release(agent->ctx);
+    agent->ctx = NULL;
+  }
+  SAFE_FREE(agent);
+}
 
-  pipe_t handle = (pipe_t)(intptr_t)handle_as_int;
-  char response[GPG_AGENT_MAX_RESPONSE];
+asciichat_error_t gpg_agent_sign(gpg_agent_t *agent, const char *keygrip,
+                                 const uint8_t *message, size_t message_len,
+                                 uint8_t *signature_out,
+                                 size_t *signature_len_out) {
+  if (!agent || !agent->ctx || !keygrip || strlen(keygrip) != 40 ||
+      strspn(keygrip, "0123456789abcdefABCDEF") != 40 || !message ||
+      !message_len || !signature_out || !signature_len_out)
+    return SET_ERRNO(
+        ERROR_INVALID_PARAM,
+        "Invalid GnuPG agent, keygrip, message, or signature output");
 
   // 1. Set the key to use (SIGKEY command)
   char sigkey_cmd[CRYPTO_GPG_AGENT_SIGKEY_CMD_BUFFER_SIZE];
   safe_snprintf(sigkey_cmd, sizeof(sigkey_cmd), "SIGKEY %s", keygrip);
-  if (send_agent_command(handle, sigkey_cmd) != 0) {
-    log_error("Failed to send SIGKEY command");
-    return -1;
+  gpg_error_t err = assuan_transact(agent->ctx, sigkey_cmd, NULL, NULL, NULL,
+                                    NULL, NULL, NULL);
+  if (err != 0) {
+    return SET_ERRNO(ERROR_CRYPTO, "SIGKEY failed: %s", gpg_strerror(err));
   }
 
-  if (read_agent_line(handle, response, sizeof(response), NULL) != 0) {
-    log_error("Failed to read SIGKEY response");
-    return -1;
-  }
-
-  if (!is_ok_response(response)) {
-    log_error("SIGKEY failed: %s", response);
-    return -1;
-  }
-
-  // 2. For EdDSA/Ed25519, GPG agent requires SETHASH with a hash algorithm
-  // GPG agent doesn't support --inquire for SETHASH - the command syntax is:
-  //   SETHASH (--hash=<name>)|(<algonumber>) <hexstring>
-  // For Ed25519, we hash the message with SHA512 (algo 10) first
-
-  // Hash the message with SHA512 using libsodium
+  // 2. For EdDSA/Ed25519, GPG agent requires SETHASH with SHA512 (algo 10)
   uint8_t hash[crypto_hash_sha512_BYTES];
   crypto_hash_sha512(hash, message, message_len);
 
-  // Build SETHASH command with SHA512 hash (algo 10)
-  // Format: "SETHASH 10 <128 hex chars for 64-byte SHA512 hash>"
   char sethash_cmd[CRYPTO_GPG_AGENT_SETHASH_CMD_BUFFER_SIZE];
   int offset = safe_snprintf(sethash_cmd, sizeof(sethash_cmd), "SETHASH 10 ");
   for (size_t i = 0; i < crypto_hash_sha512_BYTES; i++) {
@@ -211,156 +462,82 @@ int gpg_agent_sign(int handle_as_int, const char *keygrip,
   }
 
   log_debug("Sending SETHASH command with SHA512 hash");
-  if (send_agent_command(handle, sethash_cmd) != 0) {
-    log_error("Failed to send SETHASH command");
-    return -1;
-  }
-
-  // Read SETHASH response
-  if (read_agent_line(handle, response, sizeof(response), NULL) != 0) {
-    log_error("Failed to read SETHASH response");
-    return -1;
-  }
-
-  if (!is_ok_response(response)) {
-    log_error("SETHASH failed: %s", response);
-    return -1;
+  err = assuan_transact(agent->ctx, sethash_cmd, NULL, NULL, NULL, NULL, NULL,
+                        NULL);
+  if (err != 0) {
+    return SET_ERRNO(ERROR_CRYPTO, "SETHASH failed: %s", gpg_strerror(err));
   }
 
   // 3. Request signature using PKSIGN
-  if (send_agent_command(handle, "PKSIGN") != 0) {
-    log_error("Failed to send PKSIGN command");
-    return -1;
+  pksign_data_buffer_t data_buf = {0};
+  closure(pksign_data_cb, gpg_error_t,
+          (void *opaque, const void *buffer, size_t length), (ref(data_buf)), {
+            (void)opaque;
+            if (!buffer || length == 0) {
+              return 0;
+            }
+            if (length > sizeof(data_buf.data) - data_buf.len) {
+              data_buf.overflow = true;
+              return gpg_error(GPG_ERR_BUFFER_TOO_SHORT);
+            }
+            memcpy(data_buf.data + data_buf.len, buffer, length);
+            data_buf.len += length;
+            return 0;
+          });
+  err = assuan_transact(agent->ctx, "PKSIGN", pksign_data_cb, NULL, NULL, NULL,
+                        NULL, NULL);
+  if (err != 0) {
+    if (data_buf.overflow) {
+      return SET_ERRNO(ERROR_CRYPTO,
+                       "GPG agent signature response exceeds buffer");
+    }
+    return SET_ERRNO(ERROR_CRYPTO, "GnuPG agent rejected signing: %s",
+                     gpg_strerror(err));
   }
 
-  // Read response - skip status/error lines and wait for data line (D ...)
-  // GPG agent sends informational ERR lines that are not fatal (e.g., "Not
-  // implemented") Keep reading until we get the actual signature data
-  bool found_data = false;
-  size_t response_len = 0;
-  for (int attempts = 0; attempts < 20; attempts++) {
-    if (read_agent_line(handle, response, sizeof(response), &response_len) !=
-        0) {
-      log_error("Failed to read PKSIGN response");
-      return -1;
-    }
-
-    log_debug("PKSIGN response line %d (%zu bytes)", attempts + 1,
-              response_len);
-
-    // Skip status lines (S INQUIRE_MAXLEN, etc)
-    if (response[0] == 'S' && response[1] == ' ') {
-      log_debug("Skipping PKSIGN status line: %s", response);
-      continue;
-    }
-
-    // Skip informational ERR lines (GPG agent sends these even on success)
-    // Common ERR codes: 67109141 (IPC cancelled), 67108933 (Not implemented)
-    if (strncmp(response, "ERR", 3) == 0) {
-      log_debug("Skipping PKSIGN error line (informational): %s", response);
-      continue;
-    }
-
-    // Check if it's a data line (D followed by space)
-    if (response[0] == 'D' && response[1] == ' ') {
-      log_debug("Found signature data line");
-      found_data = true;
-      break;
-    }
-
-    // Check for OK (success without data would be unexpected)
-    if (strncmp(response, "OK", 2) == 0) {
-      log_warn("PKSIGN returned OK without data line");
-      continue; // Keep trying in case D line follows
-    }
-
-    // Check if GPG agent is sending another INQUIRE (shouldn't happen)
-    if (strncmp(response, "INQUIRE", 7) == 0) {
-      log_error("Unexpected INQUIRE after PKSIGN: %s", response);
-      return -1;
-    }
-
-    // Unknown response type
-    log_warn("Unexpected PKSIGN response (attempt %d): %s", attempts + 1,
-             response);
+  if (data_buf.len == 0) {
+    return SET_ERRNO(ERROR_INVALID_SIGNATURE,
+                     "GnuPG agent returned no signature data");
   }
 
-  if (!found_data) {
-    log_error("Expected D line from PKSIGN after %d attempts", 20);
-    return -1;
+  uint8_t parsed[ED25519_SIGNATURE_SIZE];
+  asciichat_error_t parse_rc =
+      gpg_parse_ed25519_sig_sexp(data_buf.data, data_buf.len, parsed);
+  if (parse_rc != ASCIICHAT_OK) {
+    return parse_rc;
   }
 
-  // Assuan escapes binary bytes as %HH. Decode before reading canonical
-  // S-expression fields.
-  uint8_t decoded[GPG_AGENT_MAX_RESPONSE];
-  size_t decoded_len = 0;
-  for (size_t input = 2; input < response_len; ++input) {
-    if (decoded_len == sizeof(decoded)) {
-      log_error("GPG agent signature response exceeds buffer");
-      return -1;
-    }
-    if (response[input] == '%') {
-      if (response_len - input < 3 ||
-          !isxdigit((unsigned char)response[input + 1]) ||
-          !isxdigit((unsigned char)response[input + 2])) {
-        log_error("Invalid percent escape in GPG agent signature");
-        return -1;
-      }
-      char hex[3] = {response[input + 1], response[input + 2], 0};
-      decoded[decoded_len++] = (uint8_t)strtoul(hex, NULL, 16);
-      input += 2;
-    } else {
-      decoded[decoded_len++] = (uint8_t)response[input];
-    }
-  }
-  static const char prefix[] = "(7:sig-val(5:eddsa(1:r32:";
-  static const char separator[] = ")(1:s32:";
-  static const char suffix[] = ")))";
-  const size_t prefix_len = sizeof(prefix) - 1;
-  const size_t separator_len = sizeof(separator) - 1;
-  const size_t expected_len =
-      prefix_len + 32 + separator_len + 32 + sizeof(suffix) - 1;
-  if (decoded_len != expected_len || memcmp(decoded, prefix, prefix_len) != 0 ||
-      memcmp(decoded + prefix_len + 32, separator, separator_len) != 0 ||
-      memcmp(decoded + expected_len - (sizeof(suffix) - 1), suffix,
-             sizeof(suffix) - 1) != 0) {
-    log_error("Invalid Ed25519 signature S-expression from GPG agent");
-    return -1;
-  }
-  memcpy(signature_out, decoded + prefix_len, ED25519_SIGNATURE_PART_SIZE);
-  memcpy(signature_out + ED25519_SIGNATURE_PART_SIZE,
-         decoded + prefix_len + 32 + separator_len,
-         ED25519_SIGNATURE_PART_SIZE);
-  *signature_len_out = 64;
-
-  // DEBUG: Print signature in hex
-  char sig_hex[HEX_STRING_SIZE_64];
-  for (int i = 0; i < 64; i++) {
-    safe_snprintf(sig_hex + i * 2, 3, "%02x", (unsigned char)signature_out[i]);
-  }
-  sig_hex[128] = '\0';
-  log_debug("Extracted signature (64 bytes): %s", sig_hex);
-
-  // Read final OK
-  if (read_agent_line(handle, response, sizeof(response), &response_len) != 0) {
-    log_error("Failed to read final PKSIGN response");
-    return -1;
-  }
-
-  if (!is_ok_response(response)) {
-    log_error("PKSIGN final response not OK: %s", response);
-    return -1;
-  }
-
-  log_debug("Successfully signed message with GPG agent");
-  return 0;
+  memcpy(signature_out, parsed, ED25519_SIGNATURE_SIZE);
+  *signature_len_out = ED25519_SIGNATURE_SIZE;
+  return ASCIICHAT_OK;
 }
 
 bool gpg_agent_is_available(void) {
-  int sock = gpg_agent_connect();
-  if (sock < 0) {
+  gpg_agent_t *agent = gpg_agent_connect();
+  if (!agent) {
     return false;
   }
-  gpg_agent_disconnect(sock);
+  gpg_agent_disconnect(agent);
   return true;
 }
+
+bool gpg_agent_has_key(const char *keygrip) {
+  if (!keygrip || strlen(keygrip) != 40 ||
+      strspn(keygrip, "0123456789abcdefABCDEF") != 40) {
+    return false;
+  }
+
+  gpg_agent_t *agent = gpg_agent_connect_or_launch();
+  if (!agent) {
+    return false;
+  }
+  defer(gpg_agent_disconnect(agent));
+
+  char cmd[64];
+  safe_snprintf(cmd, sizeof(cmd), "HAVEKEY %s", keygrip);
+  gpg_error_t err =
+      assuan_transact(agent->ctx, cmd, NULL, NULL, NULL, NULL, NULL, NULL);
+  return err == 0;
+}
+
+/** @} */

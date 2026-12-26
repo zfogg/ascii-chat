@@ -224,8 +224,8 @@ class CoverageReportTests(unittest.TestCase):
         project.write_text(
             "cmake_minimum_required(VERSION 3.30)\nproject(ffmpeg_fixture C)\n"
             "add_executable(fixture main.c)\n"
-            "add_library(asciichat-ffmpeg INTERFACE)\n"
-            f'target_link_directories(asciichat-ffmpeg INTERFACE "{(dll_dir.parent / "lib").as_posix()}")\n'
+            "add_library(ffmpeg INTERFACE)\n"
+            f'target_link_directories(ffmpeg INTERFACE "{(dll_dir.parent / "lib").as_posix()}")\n'
             "set(WIN32 TRUE)\nunset(ENV{VCPKG_ROOT})\n"
             f'set(ASCIICHAT_DEPS_CACHE_DIR "{(self.root / "deps").as_posix()}")\n'
             'include("${CMAKE_SOURCE_DIR}/cmake/utils/CopyDLL.cmake")\n'

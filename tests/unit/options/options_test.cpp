@@ -845,7 +845,7 @@ TEST_CASE("options::invalid_snapshot_delays", "[options] [unit]") {
  */
 
 TEST_CASE("options::valid_encryption_key", "[options] [unit]") {
-  auto argv_storage = make_argv({"client", "--key", "mysecretkey"});
+  auto argv_storage = make_argv({"client", "--key", "github:zfogg"});
   char **argv = argv_storage.data();
   int argc = static_cast<int>(argv_storage.size()) - 1;
   options_backup_t backup;
@@ -854,7 +854,7 @@ TEST_CASE("options::valid_encryption_key", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-    REQUIRE(std::strcmp(opts->encrypt_key, "mysecretkey") == 0);
+    REQUIRE(std::strcmp(opts->encrypt_key, "github:zfogg") == 0);
     REQUIRE(opts->encrypt_enabled == 0);
   }
   REQUIRE(exit_code == 0);
@@ -1032,7 +1032,7 @@ TEST_CASE("options::complex_client_combination", "[options] [unit]") {
                   "--snapshot",
                   "--snapshot-delay=2.5",
                   "--encrypt",
-                  "--key=mysecretpassword",
+                  "--key=github:zfogg",
                   NULL};
   int argc = 16;
 
@@ -1433,7 +1433,7 @@ TEST_CASE("options::test_flag_values", "[options] [unit]") {
 }
 
 TEST_CASE("options::encryption_key_value", "[options] [unit]") {
-  auto argv_storage = make_argv({"client", "--key", "mysecretpassword123"});
+  auto argv_storage = make_argv({"client", "--key", "github:zfogg"});
   char **argv = argv_storage.data();
   int argc = static_cast<int>(argv_storage.size()) - 1;
   options_backup_t backup;
@@ -1442,7 +1442,7 @@ TEST_CASE("options::encryption_key_value", "[options] [unit]") {
   if (exit_code == 0) {
     const options_t *opts = options_get();
 
-    REQUIRE(std::strcmp(opts->encrypt_key, "mysecretpassword123") == 0);
+    REQUIRE(std::strcmp(opts->encrypt_key, "github:zfogg") == 0);
     REQUIRE(opts->encrypt_enabled == 0);
   }
   REQUIRE(exit_code == 0);
@@ -1486,11 +1486,12 @@ TEST_CASE("options::test_webcam_values", "[options] [unit]") {
 }
 
 TEST_CASE("options::test_comprehensive_client_values", "[options] [unit]") {
-  auto argv_storage = make_argv(
-      {"client", "10.0.0.1:9999", "--width=200", "--height=100",
-       "--webcam-index=2", "--flip-x", "--color-mode=256",
-       "--render-mode=background", "--palette=digital", "--audio", "--stretch",
-       "--snapshot", "--snapshot-delay=5.0", "--encrypt", "--key=testkey123"});
+  auto argv_storage =
+      make_argv({"client", "10.0.0.1:9999", "--width=200", "--height=100",
+                 "--webcam-index=2", "--flip-x", "--color-mode=256",
+                 "--render-mode=background", "--renderer=luminance",
+                 "--palette=digital", "--audio", "--stretch", "--snapshot",
+                 "--snapshot-delay=5.0", "--encrypt", "--key=github:zfogg"});
   char **argv = argv_storage.data();
   int argc = static_cast<int>(argv_storage.size()) - 1;
   options_backup_t backup;
@@ -1516,7 +1517,7 @@ TEST_CASE("options::test_comprehensive_client_values", "[options] [unit]") {
     REQUIRE(std::fabs(opts->snapshot_delay - 5.0f) <= 0.01f);
     // opts->log_file removed - now a global option
     REQUIRE(opts->encrypt_enabled == 1);
-    REQUIRE(std::strcmp(opts->encrypt_key, "testkey123") == 0);
+    REQUIRE(std::strcmp(opts->encrypt_key, "github:zfogg") == 0);
     // Should be enabled by color-mode
     REQUIRE(opts->auto_width == 0);
     REQUIRE(opts->auto_height == 0);
@@ -1684,7 +1685,8 @@ TEST_CASE("options::test_truecolor_alias", "[options] [unit]") {
 }
 
 TEST_CASE("options::test_palette_digital", "[options] [unit]") {
-  auto argv_storage = make_argv({"client", "--palette", "digital"});
+  auto argv_storage =
+      make_argv({"client", "--renderer", "luminance", "--palette", "digital"});
   char **argv = argv_storage.data();
   int argc = static_cast<int>(argv_storage.size()) - 1;
   options_backup_t backup;
@@ -1897,7 +1899,7 @@ TEST_CASE("options::test_manual_dimensions_disable_auto", "[options] [unit]") {
 }
 
 TEST_CASE("options::test_encryption_auto_enable", "[options] [unit]") {
-  auto argv_storage = make_argv({"client", "--key", "mypassword"});
+  auto argv_storage = make_argv({"client", "--key", "github:zfogg"});
   char **argv = argv_storage.data();
   int argc = static_cast<int>(argv_storage.size()) - 1;
   options_backup_t backup;
@@ -1907,7 +1909,7 @@ TEST_CASE("options::test_encryption_auto_enable", "[options] [unit]") {
     const options_t *opts = options_get();
 
     REQUIRE(opts->encrypt_enabled == 0);
-    REQUIRE(std::strcmp(opts->encrypt_key, "mypassword") == 0);
+    REQUIRE(std::strcmp(opts->encrypt_key, "github:zfogg") == 0);
   }
   REQUIRE(exit_code == 0);
   options_state_destroy();

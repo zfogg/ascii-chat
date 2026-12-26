@@ -43,7 +43,7 @@ endif()
 
 # CToon is a normal C library. Its target follows BUILD_SHARED_LIBS, including
 # static linkage required by the musl toolchain.
-if(NOT TARGET asciichat-ctoon)
-  add_library(asciichat-ctoon INTERFACE)
-  target_link_libraries(asciichat-ctoon INTERFACE ctoon::ctoon)
+if(NOT TARGET ctoon)
+  add_library(ctoon INTERFACE)
+  target_link_libraries(ctoon INTERFACE ctoon::ctoon)
 endif()

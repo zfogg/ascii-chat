@@ -1,3 +1,13 @@
+/**
+ * @weakgroup video
+ * @{
+ */
+
+/**
+ * @file
+ * @ingroup video
+ */
+
 #pragma once
 
 #include <stdbool.h>
@@ -13,3 +23,5 @@ char *visualization_encode(const char *cells, const unsigned char *colors,
                            bool column_colors, unsigned int width,
                            unsigned int height, bool use_color, bool flip_x,
                            bool flip_y);
+
+/** @} */

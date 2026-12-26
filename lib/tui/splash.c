@@ -1,8 +1,8 @@
 /**
- * @file tui/splash.c
+ * @file
+ * @ingroup tui
  * @brief Intro and status screen display implementation with animated rainbow
  * effects
- * @ingroup session
  *
  * Implements splash screen functionality including:
  * - TTY detection with stdin/stdout checks
@@ -13,6 +13,11 @@
  *
  * @author Zachary Fogg <me@zfo.gg>
  * @date February 2026
+ */
+
+/**
+ * @weakgroup tui
+ * @{
  */
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
@@ -536,3 +541,5 @@ void splash_set_update_notification(const char *notification) {
 
   mutex_unlock(&g_update_notification_mutex);
 }
+
+/** @} */

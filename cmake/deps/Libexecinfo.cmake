@@ -11,73 +11,38 @@
 #   - LIBEXECINFO_INCLUDE_DIRS: libexecinfo include directories (PARENT_SCOPE)
 # =============================================================================
 
-# Musl build: Build from source since musl doesn't have execinfo.h
+# Build musl's backtrace provider in a reusable child graph.
 if(USE_MUSL)
-  message(
-    STATUS
-      "Configuring ${BoldBlue}libexecinfo${ColorReset} from source (musl)...")
-
-  include(ExternalProject)
-
-  set(LIBEXECINFO_PREFIX "${MUSL_DEPS_DIR_STATIC}/libexecinfo")
-  set(LIBEXECINFO_BUILD_DIR "${MUSL_DEPS_DIR_STATIC}/libexecinfo-build")
-
-  # Only add external project if library doesn't exist
-  if(NOT EXISTS "${LIBEXECINFO_PREFIX}/lib/libexecinfo.a")
-    message(
-      STATUS "  libexecinfo library not found in cache, will build from source")
-    externalproject_add(
-      asciichat-libexecinfo-musl
-      GIT_REPOSITORY https://github.com/mikroskeem/libexecinfo.git
-      GIT_TAG master
-      PREFIX ${LIBEXECINFO_BUILD_DIR}
-      STAMP_DIR ${LIBEXECINFO_BUILD_DIR}/stamps
-      UPDATE_DISCONNECTED 1
-      BUILD_ALWAYS 0
-      CONFIGURE_COMMAND ""
-      BUILD_COMMAND
-        ${CMAKE_COMMAND}
-        -E
-        env
-        "CC=${ASCIICHAT_CLANG_EXECUTABLE}"
-        "CFLAGS=${ASCIICHAT_MUSL_TARGET_FLAG} -fPIC"
-        make
-        -j
-        -C
-        <SOURCE_DIR>
-      INSTALL_COMMAND
-        env
-        CC=${ASCIICHAT_CLANG_EXECUTABLE}
-        make
-        -C
-        <SOURCE_DIR>
-        install
-        PREFIX=${LIBEXECINFO_PREFIX}
-      BUILD_IN_SOURCE 1
-      BUILD_BYPRODUCTS ${LIBEXECINFO_PREFIX}/lib/libexecinfo.a
-      LOG_DOWNLOAD TRUE
-      LOG_BUILD TRUE
-      LOG_INSTALL TRUE
-      LOG_OUTPUT_ON_FAILURE TRUE)
-  else()
-    message(
-      STATUS
-        "  ${BoldBlue}libexecinfo${ColorReset} library found in cache: ${BoldMagenta}${LIBEXECINFO_PREFIX}/lib/libexecinfo.a${ColorReset}"
-    )
-    # Create a dummy target so dependencies can reference it
-    add_custom_target(asciichat-libexecinfo-musl)
-  endif()
-
-  if(NOT TARGET asciichat-libexecinfo)
-    add_library(asciichat-libexecinfo INTERFACE)
-    target_link_libraries(
-      asciichat-libexecinfo
-      INTERFACE "${LIBEXECINFO_PREFIX}/lib/libexecinfo.a")
+  include(${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake)
+  function(asciichat_build_libexecinfo)
+    asciichat_dependency_defaults()
+    dependency_cache_declare(
+      libexecinfo GIT_REPOSITORY https://github.com/mikroskeem/libexecinfo.git
+      GIT_TAG d79eee9b042198a841411668368fcad18a3da506)
+    fetchcontent_getproperties(libexecinfo)
+    if(NOT libexecinfo_POPULATED)
+      dependency_cache_populate(libexecinfo)
+    endif()
+    include(
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+    asciichat_cached_child_library(
+      libexecinfo
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/libexecinfo"
+      "${libexecinfo_SOURCE_DIR}"
+      LIBEXECINFO_SOURCE_DIR
+      execinfo
+      libexecinfo
+      execinfo
+      _libexecinfo_child_binary)
     target_include_directories(
-      asciichat-libexecinfo
-      INTERFACE "${LIBEXECINFO_PREFIX}/include")
-  endif()
-
+      libexecinfo
+      INTERFACE "${libexecinfo_SOURCE_DIR}")
+    target_link_libraries(libexecinfo INTERFACE ${CMAKE_DL_LIBS} m)
+    get_target_property(_libexecinfo_archive libexecinfo IMPORTED_LOCATION)
+    set(LIBEXECINFO_LIBRARIES "${_libexecinfo_archive}" PARENT_SCOPE)
+    set(LIBEXECINFO_INCLUDE_DIRS "${libexecinfo_SOURCE_DIR}" PARENT_SCOPE)
+  endfunction()
+  asciichat_build_libexecinfo()
   return()
 endif()
 
@@ -88,7 +53,7 @@ if(UNIX AND NOT APPLE)
     STATUS
       "${BoldGreen}✓${ColorReset} libexecinfo: using glibc built-in (no separate library needed)"
   )
-  add_library(asciichat-libexecinfo INTERFACE)
+  add_library(libexecinfo INTERFACE)
 
 elseif(APPLE)
   # macOS: Has execinfo.h in libc
@@ -96,13 +61,13 @@ elseif(APPLE)
     STATUS
       "${BoldGreen}✓${ColorReset} libexecinfo: using macOS libc built-in (no separate library needed)"
   )
-  add_library(asciichat-libexecinfo INTERFACE)
+  add_library(libexecinfo INTERFACE)
 
 elseif(WIN32)
   # Windows: No execinfo.h equivalent
   message(
     STATUS "${BoldYellow}⚠${ColorReset} libexecinfo not needed on Windows")
-  add_library(asciichat-libexecinfo INTERFACE)
+  add_library(libexecinfo INTERFACE)
 
 else()
   message(FATAL_ERROR "Unsupported platform for libexecinfo")

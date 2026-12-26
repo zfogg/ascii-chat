@@ -11,13 +11,7 @@
  * @{
  */
 
-#include <ascii-chat/options/default.h>
 #include <ascii-chat/options/help.inc>
-const char OPTION_HELP_DEBUG_FACE_FOLLOW_DEBUG[] = "Enable face-following debug overlay (debug builds only).";
-const char OPTION_HELP_DEBUG_SYNC_STATE[] = "Print synchronization state at optional time offset (debug builds only).";
-const char OPTION_HELP_DEBUG_ERRNO_STACKS[] = "Print errno stack traces at optional time offset (debug builds only).";
-const char OPTION_HELP_DEBUG_BACKTRACE[] = "Print backtrace with optional time offset (debug builds only).";
-const char OPTION_HELP_DEBUG_MEMORY_REPORT[] = "Print memory report at optional interval (debug builds only).";
 #include <options/registry/common.h>
 
 #ifndef NDEBUG
