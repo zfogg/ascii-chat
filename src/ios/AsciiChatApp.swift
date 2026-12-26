@@ -14,6 +14,18 @@ import UIKit
 private let iosAutomaticRenderFontSize: Double = 112.0
 private let iosMaximumRenderFontSize: Double = 160.0
 
+private func iosComputeAutoFontSize(pixelWidth: Int, pixelHeight: Int) -> Double {
+    // Guarantee at least the shared minimum media grid (64x28) in both
+    // portrait and landscape so phone screens never fall into "Terminal too
+    // small" while staying as large and legible as possible.
+    let minCols: Double = 64.0
+    let minRows: Double = 28.0
+    let maxForWidth = Double(pixelWidth) / (minCols * 0.83)
+    let maxForHeight = Double(pixelHeight) / (minRows * 1.67)
+    let fit = floor(min(maxForWidth, maxForHeight))
+    return min(max(fit, 8.0), 48.0)
+}
+
 private extension Notification.Name {
     static let iosStopSession = Notification.Name("ascii-chat.ios.stop-session")
     static let iosSessionStarted = Notification.Name("ascii-chat.ios.session-started")
@@ -88,6 +100,8 @@ private func ios_render_bridge_configure(_ cols: Int32, _ rows: Int32, _ fontSiz
 @_silgen_name("ios_render_bridge_configure_font")
 private func ios_render_bridge_configure_font(_ cols: Int32, _ rows: Int32, _ fontSizePt: Double,
                                              _ fontSpec: UnsafePointer<CChar>?)
+@_silgen_name("asciichat_ios_notify_resize")
+private func asciichat_ios_notify_resize(_ cols: Int32, _ rows: Int32)
 
 @_silgen_name("term_renderer_calculate_surface_grid")
 private func term_renderer_calculate_surface_grid(_ pixelWidth: Int32, _ pixelHeight: Int32, _ fontSizePt: Double,
@@ -219,6 +233,9 @@ private final class CRenderView: MTKView {
     private var displayedFrames = 0
     private var textureFrameIndex = 0
     private var lastFpsLog = CACurrentMediaTime()
+    private var lastConfiguredCols: Int32 = 0
+    private var lastConfiguredRows: Int32 = 0
+    private var lastConfiguredFontSize: Double = 0
     private var displayLink: CADisplayLink?
     private let commandQueue: MTLCommandQueue?
     private let ciContext: CIContext?
@@ -348,13 +365,7 @@ private final class CRenderView: MTKView {
         // The iOS display is much denser than a terminal. Use the top of the
         // native readable range by default so glyphs have real visual weight;
         // users can still reduce this through the live settings slider.
-        let fontSizePt = configuredFontSize > 0 ? configuredFontSize : iosAutomaticRenderFontSize
-        // The terminal renderer uses a cell height of approximately twice its
-        // glyph advance. Choose rows from the drawable aspect ratio so the C
-        // bitmap is scaled uniformly by Metal instead of squeezing glyphs.
-        // The bundled font's measured advance is about 0.83 pixels per point
-        // at the renderer's 96-DPI FreeType setup. Keep the cell advance large
-        // enough that glyphs remain legible on the native-resolution drawable.
+        let fontSizePt = configuredFontSize > 0 ? configuredFontSize : iosComputeAutoFontSize(pixelWidth: pixelWidth, pixelHeight: pixelHeight)
         let persisted = UserDefaults.standard.data(forKey: "ascii-chat.ios.options.patch")
             .flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
         let configuredWidth = (persisted["width"] as? NSNumber)?.intValue ?? 0
@@ -365,8 +376,23 @@ private final class CRenderView: MTKView {
                                                    Int32(configuredWidth), Int32(configuredHeight), &cols, &rows) == 0 else {
             return
         }
+        let sizeChanged = (cols != lastConfiguredCols || rows != lastConfiguredRows || fontSizePt != lastConfiguredFontSize)
         let fontSpec = (persisted["render_font"] as? String) ?? ""
         fontSpec.withCString { ios_render_bridge_configure_font(cols, rows, fontSizePt, $0) }
+        if sizeChanged {
+            lastConfiguredCols = cols
+            lastConfiguredRows = rows
+            lastConfiguredFontSize = fontSizePt
+            // Release old-orientation Metal textures so displayFrame recreates them cleanly.
+            sourceTexture = nil
+            sourceTextureReady = nil
+            sourceWidth = 0
+            sourceHeight = 0
+            sourceBytesPerRow = 0
+            lastSequence = 0
+            asciichat_ios_notify_resize(cols, rows)
+            NSLog("iOS layout resize px=(%d,%d) font=%.1f grid=(%d,%d)", pixelWidth, pixelHeight, fontSizePt, cols, rows)
+        }
         layer.contentsScale = scale
     }
 
@@ -1316,7 +1342,7 @@ struct ContentView: View {
         // Keep the native surface readable even when an older or malformed
         // persisted options value is missing. Match the automatic 96pt iOS
         // 112pt baseline used by the bridge.
-        let effectiveFontSize = fontSize > 0 ? fontSize : iosAutomaticRenderFontSize
+        let effectiveFontSize = fontSize > 0 ? fontSize : iosComputeAutoFontSize(pixelWidth: width, pixelHeight: height)
         var cols: Int32 = 0
         var rows: Int32 = 0
         guard term_renderer_calculate_surface_grid(Int32(width), Int32(height), effectiveFontSize, 0, 0, &cols, &rows) == 0 else {
@@ -1831,14 +1857,62 @@ final class AsciiChatAppDelegate: UIResponder, UIApplicationDelegate {
 
 private final class IOSRootViewController: UIViewController {
     weak var closeButton: UIButton?
+    private var sessionActive = false
+
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
+        return sessionActive ? [.portrait, .landscapeLeft, .landscapeRight] : .portrait
+    }
+
+    override var preferredInterfaceOrientationForPresentation: UIInterfaceOrientation {
+        return .portrait
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
         NotificationCenter.default.addObserver(forName: .iosSessionStarted, object: nil, queue: .main) { [weak self] _ in
-            self?.closeButton?.isHidden = false
+            guard let self else { return }
+            self.sessionActive = true
+            self.closeButton?.isHidden = false
+            self.setNeedsUpdateOfSupportedInterfaceOrientations()
         }
+#if targetEnvironment(simulator)
+        for (name, mask) in [
+            ("com.ascii-chat.ios.rotate-landscape", UIInterfaceOrientationMask.landscapeLeft),
+            ("com.ascii-chat.ios.rotate-portrait", UIInterfaceOrientationMask.portrait),
+        ] {
+            CFNotificationCenterAddObserver(
+                CFNotificationCenterGetDarwinNotifyCenter(),
+                Unmanaged.passUnretained(self).toOpaque(),
+                { _, observer, name, _, _ in
+                    guard let observer, let name else { return }
+                    let vc = Unmanaged<IOSRootViewController>.fromOpaque(observer).takeUnretainedValue()
+                    let isLandscape = (name.rawValue as String).hasSuffix("landscape")
+                    DispatchQueue.main.async {
+                        if #available(iOS 16.0, *), let scene = vc.view.window?.windowScene {
+                            let targetMask: UIInterfaceOrientationMask = isLandscape ? .landscapeLeft : .portrait
+                            scene.requestGeometryUpdate(.iOS(interfaceOrientations: targetMask)) { error in
+                                NSLog("iOS sim rotate error: %@", error.localizedDescription)
+                            }
+                        }
+                    }
+                },
+                name as CFString,
+                nil,
+                .deliverImmediately
+            )
+            _ = mask
+        }
+#endif
         NotificationCenter.default.addObserver(forName: .iosSessionEnded, object: nil, queue: .main) { [weak self] _ in
-            self?.closeButton?.isHidden = true
+            guard let self else { return }
+            self.sessionActive = false
+            self.closeButton?.isHidden = true
+            self.setNeedsUpdateOfSupportedInterfaceOrientations()
+            if #available(iOS 16.0, *), let scene = self.view.window?.windowScene {
+                scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { error in
+                    NSLog("iOS return-to-portrait error: %@", error.localizedDescription)
+                }
+            }
         }
     }
 

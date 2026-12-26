@@ -178,7 +178,7 @@ int asciichat_ios_main(asciichat_ios_mode_t mode) {
   char *mode_name = mode == ASCIICHAT_IOS_MODE_CLIENT ? client : mirror;
   /* Synthetic frames are a simulator mirror aid; network clients must use
    * their negotiated remote media instead. */
-  char *argv[] = {program, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
+  char *argv[20] = {program};
   int argc = 1;
   /* --color is a binary-level option and must precede the mode token. */
   argv[argc++] = color_enabled;
@@ -276,3 +276,16 @@ void asciichat_ios_request_stop(void) {
 #if defined(ASCIICHAT_IOS_SIMULATOR) && !defined(NDEBUG)
 void __asan_version_mismatch_check_v8(void) {}
 #endif
+
+void asciichat_ios_notify_resize(int cols, int rows) {
+  if (cols <= 0 || rows <= 0 || cols > 1024 || rows > 1024) {
+    return;
+  }
+  if (!atomic_load_explicit(&g_ios_running, memory_order_acquire)) {
+    return;
+  }
+  os_log(OS_LOG_DEFAULT, "iOS native resize cols=%d rows=%d", cols, rows);
+  (void)options_set_int("width", cols);
+  (void)options_set_int("height", rows);
+  ui_controller_redraw();
+}

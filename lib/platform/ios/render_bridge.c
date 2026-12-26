@@ -107,23 +107,53 @@ void ios_render_bridge_configure_font(int cols, int rows, double font_size_pt, c
   }
   mutex_lock(&g_renderer_mutex);
   const char *requested_font = font_spec ? font_spec : "";
-  if (g_requested_cols != cols || g_requested_rows != rows || g_requested_font_size_pt != font_size_pt ||
-      strncmp(g_requested_font_spec, requested_font, sizeof(g_requested_font_spec)) != 0) {
+  const bool changed =
+      (g_requested_cols != cols || g_requested_rows != rows || g_requested_font_size_pt != font_size_pt ||
+       strncmp(g_requested_font_spec, requested_font, sizeof(g_requested_font_spec)) != 0);
+  if (changed) {
+    const int prev_cols = g_requested_cols;
+    const int prev_rows = g_requested_rows;
+    const double prev_font_size = g_requested_font_size_pt;
+    char prev_font_spec[sizeof(g_requested_font_spec)];
+    strlcpy(prev_font_spec, g_requested_font_spec, sizeof(prev_font_spec));
+
     g_requested_cols = cols;
     g_requested_rows = rows;
     g_requested_font_size_pt = font_size_pt;
     strlcpy(g_requested_font_spec, requested_font, sizeof(g_requested_font_spec));
-    if (g_renderer)
-      term_renderer_destroy(g_renderer);
+
+    // Match the web/WASM handleContainerResize lifecycle: create the
+    // replacement renderer first and keep the old renderer intact until the
+    // replacement succeeds with valid pixel dimensions.
+    terminal_renderer_t *old_renderer = g_renderer;
     g_renderer = NULL;
     g_renderer_initialized = false;
+    const bool ok = ios_render_bridge_init();
+    if (!ok || term_renderer_width_px(g_renderer) <= 0 || term_renderer_height_px(g_renderer) <= 0) {
+      if (g_renderer) {
+        term_renderer_destroy(g_renderer);
+      }
+      g_renderer = old_renderer;
+      g_renderer_initialized = (old_renderer != NULL);
+      g_requested_cols = prev_cols;
+      g_requested_rows = prev_rows;
+      g_requested_font_size_pt = prev_font_size;
+      strlcpy(g_requested_font_spec, prev_font_spec, sizeof(g_requested_font_spec));
+      mutex_unlock(&g_renderer_mutex);
+      return;
+    }
+    if (old_renderer) {
+      term_renderer_destroy(old_renderer);
+    }
     g_pending_frame_length = 0;
     atomic_store_explicit(&g_render_sequence, 0, memory_order_release);
   }
   mutex_unlock(&g_renderer_mutex);
   log_info("iOS bridge configured cols=%d rows=%d font=%.1f spec=%s", cols, rows, font_size_pt,
            requested_font[0] ? requested_font : "default");
-  (void)ios_render_bridge_init();
+  if (!changed) {
+    (void)ios_render_bridge_init();
+  }
 }
 
 void ios_render_bridge_get_dimensions(int *cols, int *rows) {
