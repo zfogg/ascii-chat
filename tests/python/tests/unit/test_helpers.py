@@ -196,7 +196,9 @@ class HelperTests(unittest.TestCase):
                 "if child == 0:\n"
                 " time.sleep(30)\n"
                 "else:\n"
-                " pathlib.Path(sys.argv[1]).write_text(str(child))\n"
+                " tmp = pathlib.Path(sys.argv[1] + '.tmp')\n"
+                " tmp.write_text(str(child))\n"
+                " os.replace(tmp, sys.argv[1])\n"
                 " time.sleep(30)\n"
             )
             terminal = TerminalProcess(
@@ -206,10 +208,15 @@ class HelperTests(unittest.TestCase):
             )
             try:
                 deadline = time.monotonic() + 10
-                while not pid_file.exists() and time.monotonic() < deadline:
+                child = None
+                while time.monotonic() < deadline:
+                    if pid_file.exists():
+                        text = pid_file.read_text().strip()
+                        if text.isdigit():
+                            child = int(text)
+                            break
                     time.sleep(0.05)
-                self.assertTrue(pid_file.exists(), "child did not start")
-                child = int(pid_file.read_text())
+                self.assertIsNotNone(child, "child did not start")
             finally:
                 terminal.close()
             deadline = time.monotonic() + 5
