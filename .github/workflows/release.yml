@@ -332,10 +332,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Pin the x86_64 release runner to the same supported Ubuntu baseline
-          # as the ARM64 job. ubuntu-latest is moving to Ubuntu 26, whose
-          # toolchain/dependency set is not yet supported by the release build.
-          - runner: ubuntu-24.04
+          - runner: ubuntu-latest
           - runner: ubuntu-24.04-arm
           #- runner: ubuntu-latest-arm64
 
@@ -938,7 +935,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: windows-2025
+          - runner: windows-latest
             arch: amd64
             vcpkg-triplet: "x64-windows"
             vcpkg-static-triplet: "x64-windows-static"
