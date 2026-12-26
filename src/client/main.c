@@ -1,4 +1,5 @@
 #include "connection_internal.h"
+#include "main_internal.h"
 #include <ascii-chat/network/acip/settings.h>
 #include <ascii-chat/util/password.h>
 #include <sodium.h>
@@ -165,16 +166,7 @@ struct webrtc_peer_manager *g_peer_manager = NULL;
  *
  * Used by client_run() callback to manage the connection/reconnection loop.
  */
-typedef struct {
-  const char *discovered_address;      // From LAN/session discovery
-  int discovered_port;                 // From LAN/session discovery
-  int reconnect_attempt;               // Current reconnection attempt number
-  char password[PASSWORD_BUFFER_SIZE]; // Retained across attempts, wiped by
-                                       // session cleanup.
-  bool has_ever_connected;             // Track if connection ever succeeded
-} client_session_state_t;
-
-static client_session_state_t g_client_session = {0};
+client_session_state_t g_client_session = {0};
 static acip_websocket_runtime_t *g_websocket_runtime;
 
 /* Signal handling is now centralized in src/main.c via setup_signal_handlers()
@@ -233,34 +225,7 @@ static void shutdown_client(void) {
   log_destroy();
 }
 
-typedef struct {
-  int (*capture_init)(void);
-  int (*audio_client_init)(void);
-  void (*display_set_context)(session_display_ctx_t *display);
-  void (*display_full_reset)(void);
-  void (*display_poll_keyboard)(client_connection_t *connection);
-  asciichat_error_t (*connection_create)(client_connection_t **out);
-  asciichat_error_t (*connection_start)(client_connection_t *connection,
-                                        const char *address, uint16_t port,
-                                        char *password, size_t capacity);
-  asciichat_error_t (*connection_destroy)(client_connection_t **connection);
-  bool (*connection_is_active)(client_connection_t *connection);
-  bool (*connection_lost)(client_connection_t *connection);
-  asciichat_error_t (*connection_remote_error)(client_connection_t *connection);
-  bool (*(*get_render_should_exit)(void))(void *);
-  uint64_t (*time_get_ns)(void);
-  void (*sleep_ms)(uint32_t delay_ms);
-  ui_mdns_server_t *(*mdns_query)(const ui_mdns_config_t *config, int *count);
-  int (*mdns_select_live)(const ui_mdns_server_t *servers, int count,
-                          uint64_t deadline, ui_mdns_server_t *out);
-  void (*mdns_free_results)(ui_mdns_server_t *servers);
-  asciichat_error_t (*ws_runtime_create)(acip_websocket_runtime_t **out);
-  asciichat_error_t (*settings_send)(acip_transport_t *transport,
-                                     const options_t *values, uint32_t request,
-                                     uint32_t mask);
-} client_owner_ops_t;
-
-static const client_owner_ops_t g_default_client_owner_ops = {
+const client_owner_ops_t g_default_client_owner_ops = {
     .capture_init = capture_init,
     .audio_client_init = audio_client_init,
     .display_set_context = display_set_context,
@@ -282,8 +247,7 @@ static const client_owner_ops_t g_default_client_owner_ops = {
     .settings_send = acip_settings_send,
 };
 
-static const client_owner_ops_t *g_client_owner_ops =
-    &g_default_client_owner_ops;
+const client_owner_ops_t *g_client_owner_ops = &g_default_client_owner_ops;
 
 /**
  * Initialize all client subsystems
@@ -361,8 +325,8 @@ static int initialize_client_systems(void) {
  * @param user_data       Unused (NULL)
  * @return true to attempt reconnection, false to exit
  */
-static bool client_should_reconnect(asciichat_error_t last_error,
-                                    int attempt_number, void *user_data) {
+bool client_should_reconnect(asciichat_error_t last_error, int attempt_number,
+                             void *user_data) {
   if (last_error == ERROR_CRYPTO_AUTH || last_error == ERROR_CRYPTO_KEY ||
       last_error == ERROR_CRYPTO_VERIFICATION || last_error == ERROR_CONFIG ||
       last_error == ERROR_INVALID_PASSWORD ||
@@ -612,9 +576,8 @@ static asciichat_error_t client_run_attempt(session_capture_ctx_t *capture,
 
 /* Every attempt, including dialing/startup failure, leaves through this owner.
  */
-static asciichat_error_t client_run(session_capture_ctx_t *capture,
-                                    session_display_ctx_t *display,
-                                    void *user_data) {
+asciichat_error_t client_run(session_capture_ctx_t *capture,
+                             session_display_ctx_t *display, void *user_data) {
   (void)user_data;
   const char *address = g_client_session.discovered_address;
   if (!g_websocket_runtime && address &&
@@ -653,7 +616,7 @@ static asciichat_error_t client_run(session_capture_ctx_t *capture,
 }
 
 /* Runs once after splash startup, before capture/audio and the retry loop. */
-static asciichat_error_t client_select_destination(void *user_data) {
+asciichat_error_t client_select_destination(void *user_data) {
   (void)user_data;
   const options_t *opts = options_get();
   if (!opts)
@@ -694,7 +657,7 @@ static asciichat_error_t client_select_destination(void *user_data) {
   return ASCIICHAT_OK;
 }
 
-static int client_initialize_devices(void) {
+int client_initialize_devices(void) {
 
   // Initialize client-specific systems (NOT shared with session_client_like)
   // This includes application devices and the application client context.
@@ -746,7 +709,7 @@ static int client_initialize_devices(void) {
   return 0;
 }
 
-static asciichat_error_t client_prepare_destination(void *user_data) {
+asciichat_error_t client_prepare_destination(void *user_data) {
   asciichat_error_t result = client_select_destination(user_data);
   if (result != ASCIICHAT_OK)
     return result;

@@ -3037,7 +3037,8 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
   asciichat_add_contract_test(client-audio test-client-audio)
   set_property(TEST client-audio APPEND PROPERTY LABELS unit)
 
-  add_executable(test-client-owner contracts/network/client_owner_test.cpp)
+  add_executable(test-client-owner contracts/network/client_owner_test.cpp
+                 ${CMAKE_SOURCE_DIR}/src/client/main.c)
   asciichat_configure_contract(test-client-owner)
   target_link_libraries(
     test-client-owner
