@@ -26,7 +26,7 @@ set(DOXYLAYOUTFILE_OUT "${CMAKE_BINARY_DIR}/DoxygenLayout.xml")
 # =============================================================================
 # Only generate man pages if executable is built (not for iOS library-only
 # builds)
-if(BUILD_EXECUTABLES)
+if(BUILD_CLI)
   file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/share/man/man1")
 
   # Determine the executable path (handles Windows .exe extension)

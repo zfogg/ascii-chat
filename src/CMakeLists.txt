@@ -55,19 +55,16 @@ set(APP_SRCS ${APP_SRCS} PARENT_SCOPE)
 #   - USE_MIMALLOC, USE_MUSL known
 #
 # Outputs:
-#   - ascii-chat executable target (only if BUILD_EXECUTABLES is ON)
+#   - ascii-chat executable target (only if BUILD_CLI is ON)
 # =============================================================================
 
 # Unified binary with both server and client modes
-# Gated behind BUILD_EXECUTABLES flag for cross-compilation (iOS, WASM, etc.)
-if(NOT DEFINED BUILD_EXECUTABLES)
-  set(BUILD_EXECUTABLES ON) # Default: build executables
-endif()
+# Gated behind BUILD_CLI flag for cross-compilation (iOS, WASM, etc.)
 
 include("${CMAKE_SOURCE_DIR}/cmake/tools/PacketDispatch.cmake")
 asciichat_prepare_packet_dispatch()
 
-if(BUILD_EXECUTABLES)
+if(BUILD_CLI)
   add_executable(ascii-chat ${APP_SRCS})
   asciichat_use_packet_dispatch(ascii-chat)
 
@@ -844,13 +841,13 @@ if(BUILD_EXECUTABLES)
     endif()
   endif()
 
-endif() # BUILD_EXECUTABLES - close ascii-chat executable block
+endif() # BUILD_CLI - close ascii-chat executable block
 
 # =============================================================================
 # Session String Generator (web utilities)
 # =============================================================================
 
-if(BUILD_WEB AND BUILD_EXECUTABLES)
+if(BUILD_WASM AND BUILD_CLI)
   # Minimal standalone executable: just adjectives, nouns, and main
   set(_strings_srcs
       ${CMAKE_CURRENT_SOURCE_DIR}/strings/main.c

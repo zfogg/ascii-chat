@@ -61,7 +61,7 @@ import re, shlex, sys
 args = shlex.split(sys.argv[1])
 for arg in args:
     match = re.fullmatch(r"-D([a-zA-Z_][a-zA-Z_0-9]*)(:[a-zA-Z]+)?=.*", arg)
-    if not match or match[1] in ("BUILD_WEB", "CMAKE_BUILD_TYPE", "CMAKE_CONFIGURATION_TYPES"):
+    if not match or match[1] in ("BUILD_WASM", "CMAKE_BUILD_TYPE", "CMAKE_CONFIGURATION_TYPES"):
         sys.exit(f"Unsupported CMake definition: {arg}")
     print(arg)
 ' "$2") || die 'invalid --cmake-args'
@@ -101,7 +101,7 @@ for name in "${names[@]}"; do
 done
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-cmake --preset release -B "$build_dir" "${cmake_args[@]}" -DBUILD_WEB=ON
+cmake --preset release -B "$build_dir" "${cmake_args[@]}" -DBUILD_WASM=ON
 tr -d '\r' <"$build_dir/web/CMakeCache.txt" | grep -x 'CMAKE_BUILD_TYPE:STRING=Release' >/dev/null ||
 	die "$build_dir/web must be configured as Release"
 cmake --build "$build_dir" --target mirror-web client-web

@@ -116,7 +116,7 @@
  * | `ASCIICHAT_USE_PCH=OFF` | Disable precompiled headers |
  * | `ASCIICHAT_ENABLE_UNITY_BUILDS=ON` | Batch sources for faster builds |
  * | `USE_MUSL=ON` | Select the Linux musl path |
- * | `BUILD_WEB=ON` | Build WASM/browser targets; requires `emcc` and `em++` on `PATH` |
+ * | `BUILD_WASM=ON` | Build WASM/browser targets; requires `emcc` and `em++` on `PATH` |
  * | `ASCIICHAT_ENFORCE_STATIC_RELEASE=OFF` | Permit a non-static release configuration |
  * | `ASCIICHAT_FORMAT_ONLY=ON` | Configure only formatting-related paths |
  * | `USE_CPACK=ON` | Enable package generation |

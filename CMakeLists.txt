@@ -597,14 +597,14 @@ ascii_query_finalize()
 # =============================================================================
 # Optional Web Components
 # =============================================================================
-if(BUILD_WEB)
+if(BUILD_WASM)
   message(
-    STATUS "Web components ${BoldGreen}enabled${ColorReset} (BUILD_WEB=ON)")
+    STATUS "Web components ${BoldGreen}enabled${ColorReset} (BUILD_WASM=ON)")
   set(EMSCRIPTEN_TOOLCHAIN_FILE
       "${CMAKE_CURRENT_SOURCE_DIR}/cmake/toolchains/Emscripten.cmake")
 else()
   message(
-    STATUS "Web components ${BoldYellow}disabled${ColorReset} (BUILD_WEB=OFF)")
+    STATUS "Web components ${BoldYellow}disabled${ColorReset} (BUILD_WASM=OFF)")
 endif()
 
 # WASM build configuration
@@ -614,7 +614,7 @@ endif()
 # --build.
 # WASM is built separately because it requires a different compiler (emcc) than
 # the native project
-if(BUILD_WEB)
+if(BUILD_WASM)
   set(WASM_SOURCE_DIR "${CMAKE_SOURCE_DIR}/src/web")
   set(WASM_BUILD_DIR "${CMAKE_BINARY_DIR}/web")
   set(WASM_CONFIG_STAMP "${CMAKE_BINARY_DIR}/.wasm_configured")

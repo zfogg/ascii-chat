@@ -47,7 +47,9 @@ if(BUILD_IOS OR BUILD_IOS_SIM)
       CACHE BOOL "Disable bitcode" FORCE)
   set(BUILD_SHARED_LIBS OFF CACHE BOOL "iOS uses static libs" FORCE)
   set(BUILD_TESTING OFF CACHE BOOL "iOS disables tests" FORCE)
-  set(BUILD_EXECUTABLES OFF CACHE BOOL "iOS disables executables" FORCE)
+  if(NOT DEFINED BUILD_CLI)
+    set(BUILD_CLI OFF CACHE BOOL "Build command-line executables" FORCE)
+  endif()
 
   # Set centralized iOS dependencies cache directory
   # Used by all iOS dependencies (OpenSSL, BearSSL, zstd, yyjson, libsodium,

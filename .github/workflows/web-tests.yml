@@ -102,7 +102,7 @@ jobs:
 
       - name: Build the WASM inputs for the websites and the ascii-chat npm package
         run: |
-          cmake --preset default-clang -B build -DBUILD_WEB=ON -DBUILD_TESTING=OFF
+          cmake --preset default-clang -B build -DBUILD_WASM=ON -DBUILD_TESTING=OFF
           cmake --build build --target mirror-web client-web renderer-web crypto-web --parallel 4
 
       - name: Stage regenerated website WASM bundle

@@ -24,7 +24,7 @@ CTest uses all available cores across executables; Criterion uses one worker per
 Use the repository's Arch WSL environment first for ordinary Linux-native C and Criterion work. It avoids container startup and filesystem/volume overhead and is the preferred development path on Windows. Keep the source in or access it from the WSL-visible worktree, reuse the main worktree's `.deps-cache/`, and use a dedicated build directory when needed:
 
 ```powershell
-wsl.exe -d Arch -- bash -lc 'cmake --preset tests -B /tmp/ascii-chat-tests -DBUILD_WEB=OFF -DBUILD_TESTS=ON'
+wsl.exe -d Arch -- bash -lc 'cmake --preset tests -B /tmp/ascii-chat-tests -DBUILD_WASM=OFF -DBUILD_TESTS=ON'
 wsl.exe -d Arch -- bash -lc 'cmake --build /tmp/ascii-chat-tests --target tests'
 wsl.exe -d Arch -- bash -lc 'ctest --test-dir /tmp/ascii-chat-tests --no-tests=error --output-on-failure --parallel'
 ```
